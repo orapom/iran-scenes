@@ -1,5 +1,5 @@
 // The palace walls' stones, for visitors who come near (from the set view, half a kilometre off, the walls are their
-// textured cores): every face clothed with its own stones, rounded river cobbles and split blocks in rough courses with
+// textured cores): every face clothed with its own stones, flat-faced angular rubble in rough courses with
 // wide gypsum mortar between, squared blocks up the corners and round the doors, a ring of wedge stones over each arch
 // (f110, f029, b017), and loose rubble along the broken tops. Laid out in patches of ground 13 m square, each patch
 // the first time the eye comes within range, one per frame, and drawn only while it is near.
@@ -13,23 +13,23 @@ export const meta = {
   kind: 'material', place: 'bishapur', made: 'code',
   size: { w: 0.35, d: 0.12, h: 0.25 },
   sources: ['f110', 'f029', 'b017', 'f003', 'places/bishapur/NOTES.md#palace'],
-  budget: { tris: 1500000 },
+  budget: { tris: 2100000 },
 };
 
-const PATCH = 13, BUILD = 82, SHOW = 92, CLOSE = 20;   // metres from the eye to a patch's middle
+const PATCH = 13, BUILD = 58, SHOW = 64, CLOSE = 17;   // metres from the eye to a patch's middle
 // one stone, face on: a low dome over a rounded or squared outline (unit: 1 wide, 1 high, 1 proud)
 function faceStone(seed, squared) {
-  const r = mulberry(seed), A = squared ? [41, 49, 131, 139, 221, 229, 311, 319] : Array.from({ length: 9 }, (_, k) => k * 40 + (r() - 0.5) * 24);
-  const pw = squared ? 14 : 3 + r() * 2.5, out = A.map((a) => { const t = a * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), q = 0.5 / Math.pow(Math.pow(Math.abs(c), pw) + Math.pow(Math.abs(s), pw), 1 / pw) * (squared ? 0.97 + r() * 0.05 : 0.86 + r() * 0.2); return [c * q, s * q]; });
+  const r = mulberry(seed), A = squared ? [41, 49, 131, 139, 221, 229, 311, 319] : Array.from({ length: 9 }, (_, k) => k * 40 + (r() - 0.5) * 34);
+  const pw = squared ? 14 : 3.5 + r() * 4, out = A.map((a) => { const t = a * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), q = 0.5 / Math.pow(Math.pow(Math.abs(c), pw) + Math.pow(Math.abs(s), pw), 1 / pw) * (squared ? 0.95 + r() * 0.08 : 0.8 + r() * 0.27); return [c * q, s * q]; });
   const tx = (r() - 0.5) * 0.5, ty = (r() - 0.5) * 0.5, z = (x, y, h) => h * (1 + x * tx + y * ty);
-  const rings = squared ? [[1, -0.6], [0.93, 0.72], [0.62, 1]] : [[1, -0.5], [0.87, 0.6], [0.5, 1]], P = [], I = [], n = out.length;
-  for (const [k, h] of rings) for (const [x, y] of out) P.push(x * k, y * k, h < 0 ? h : z(x * k, y * k, h) + (r() - 0.5) * 0.1);
+  const rings = squared ? [[1, -0.6], [0.93, 0.72], [0.62, 1]] : [[1, -0.5], [0.94, 0.7], [0.74, 1]], P = [], I = [], n = out.length;
+  for (const [k, h] of rings) for (const [x, y] of out) P.push(x * k, y * k, h < 0 ? h : z(x * k, y * k, h) + (r() - 0.5) * (squared ? 0.16 : 0.34));
   P.push(0, 0, z(0, 0, 1.02));
   for (let a = 0; a < 2; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n; I.push(p, q, q + n, p, q + n, p + n); }
   for (let i = 0; i < n; i++) I.push(2 * n + i, 2 * n + (i + 1) % n, 3 * n);
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
   // the rim sits in the mortar, in its own shade
-  const C = []; for (let i = 0; i <= 3 * n; i++) { const v = i < n ? 0.5 : i < 2 * n ? 0.9 : 1.02; C.push(v, v, v); } g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g;
+  const C = []; for (let i = 0; i <= 3 * n; i++) { const v = i < n ? 0.62 : i < 2 * n ? 0.93 : 1.02; C.push(v, v, v); } g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g;
 }
 const plain = (g) => { const n = g.attributes.position.count, C = new Float32Array(n * 3), p = g.attributes.position; for (let i = 0; i < n; i++) C.fill(0.72 + 0.34 * Math.min(1, Math.max(0, p.getY(i) + 0.55)), i * 3, i * 3 + 3); g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g; };
 function looseStone(seed) {
@@ -53,7 +53,7 @@ const inArch = (a, u, y, g) => { const t = (u - a.u) / (a.w / 2 + g); if (Math.a
 // buff limestone, some grey, some ochre, some pale fresh breaks (f110, b017)
 function toneOf(r, y) {
   const q = r(), b = (0.72 + r() * 0.42) * (y < 0.5 ? 0.86 + y * 0.28 : 1);
-  const c = q < 0.45 ? [0.86, 0.76, 0.62] : q < 0.66 ? [0.82, 0.76, 0.67] : q < 0.82 ? [0.69, 0.65, 0.58] : q < 0.91 ? [0.85, 0.69, 0.5] : [0.97, 0.91, 0.8];
+  const c = q < 0.42 ? [0.87, 0.81, 0.71] : q < 0.66 ? [0.84, 0.81, 0.75] : q < 0.84 ? [0.7, 0.68, 0.64] : q < 0.92 ? [0.86, 0.75, 0.6] : [0.98, 0.95, 0.88];
   return [c[0] * b, c[1] * b, c[2] * b];
 }
 
@@ -93,7 +93,7 @@ export function palaceStones(faces, tops, arches, mat) {
         if (y0 > hiMax) break;
         let u = a + r() * 0.12 - 0.1; const odd = COURSE.findIndex((q) => q[0] === y0) % 2;
         while (u < b) {
-          const e0 = u - R.u0, e1 = R.u1 - u, long = R.u1 - R.u0 > 0.9, neat = fbm(u * 0.16 + sd, y0 * 0.22, 2) > 0.52;
+          const e0 = u - R.u0, e1 = R.u1 - u, long = R.u1 - R.u0 > 0.9, neat = fbm(u * 0.16 + sd, y0 * 0.22, 2) > 0.6;
           // the corners: squared blocks, long and short in turn
           if (long && (e0 < 0.3 || (e1 < 0.62 && e1 > 0.08))) {
             const l = e0 < 0.3 ? (odd ? 0.5 : 0.3) : Math.min(e1, odd ? 0.3 : 0.5), u0 = e0 < 0.3 ? R.u0 : R.u1 - l, uc = u0 + l / 2, yc = y0 + ch / 2;
@@ -101,16 +101,16 @@ export function palaceStones(faces, tops, arches, mat) {
             if (at(uc, yc, ch * 0.45) && !R.a.some((q) => inArch(q, uc, yc, 0.28))) put(n, c, uc, yc, l - 0.018, ch - 0.02, 0.045 + r() * 0.02, 0, 4 + Math.floor(r() * 2), toneOf(r, y0));
             u = u0 + l + 0.005; if (e0 >= 0.3) break; continue;
           }
-          let l = neat ? 0.24 + r() * 0.2 : 0.14 + Math.pow(r(), 1.3) * 0.4; let uc = u + l / 2; const hh = neat ? ch * 0.93 : ch * (0.78 + r() * 0.5), yc = y0 + ch / 2 + (neat ? 0 : (r() - 0.5) * ch * 0.45); u += l + (neat ? 0.012 : 0.004 + r() * 0.03);
+          let l = neat ? 0.24 + r() * 0.2 : 0.12 + Math.pow(r(), 1.4) * 0.36; let uc = u + l / 2; const hh = neat ? ch * 0.93 : ch * (0.78 + r() * 0.5), yc = y0 + ch / 2 + (neat ? 0 : (r() - 0.5) * ch * 0.45); u += l + (neat ? 0.012 : 0.004 + r() * 0.03);
           if (uc > b + 0.05 || !at(uc, yc, hh * 0.3) || !at(uc, yc - hh * 0.35, 0)) continue;
           // a stone that would cross an edge or an opening is cut to fit
           let ul = 0, ur = 0; while (ul < l / 2 && at(uc - ul - 0.03, yc, 0)) ul += 0.03; while (ur < l / 2 && at(uc + ur + 0.03, yc, 0)) ur += 0.03;
           if (ul + ur < l - 0.05) { uc += (ur - ul) / 2; l = ul + ur; if (l < 0.07) continue; }
-          if (R.a.some((q) => inArch(q, uc, yc, 0.24 + l * 0.3))) continue;
+          if (R.a.some((q) => inArch(q, uc, yc, 0.3 + l * 0.25))) continue;
           // mortar and old plaster still over the stones in places, more low down (f029, b052)
           if (fbm(uc * 0.7 + sd, yc * 0.9 + sd * 0.3, 2) + (yc < 1 ? 0.05 : 0) > 0.655 || r() < 0.03) continue;
           if (!neat && r() < 0.5) { const s = 0.05 + r() * 0.07, v = yc + (r() < 0.5 ? -1 : 1) * hh * 0.55, w = uc + (r() - 0.5) * l; if (at(w, v, 0.05)) put(n, c, w, v, s * (1 + r()), s, 0.03, r() * 3, Math.floor(r() * 4), toneOf(r, y0)); }   // the pinning stones
-          put(n, c, uc, yc, l * (neat ? 1 : 1.17), hh * (neat ? 1.02 : 1.22), 0.035 + r() * 0.055, neat ? (r() - 0.5) * 0.03 : (r() - 0.5) * 0.45, neat ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4), toneOf(r, y0));
+          put(n, c, uc, yc, l * (neat ? 1 : 1.17), hh * (neat ? 1.02 : 1.22), neat ? 0.03 + r() * 0.03 : 0.022 + r() * 0.04, neat ? (r() - 0.5) * 0.03 : (r() - 0.5) * 0.45, neat ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4), toneOf(r, y0));
         }
       }
     }
@@ -118,13 +118,13 @@ export function palaceStones(faces, tops, arches, mat) {
     for (const q of P.arches) for (let k = 0; k < q.count; k++) {
       const t = Math.PI * (k + 0.5) / q.count, x = Math.cos(t) * (q.w / 2 + q.depth / 2), y = q.sp + Math.sin(t) * (q.rise + q.depth / 2), nl = Math.atan2(Math.sin(t) / (q.rise + q.depth / 2), Math.cos(t) / (q.w / 2 + q.depth / 2));
       const flip = q.n[1] > 0 || q.n[0] < 0 ? 1 : -1, w = Math.PI * (q.w / 2 + q.rise + q.depth) / 2 / q.count;
-      put(q.n, q.c, q.u + x, y, q.depth * (q.squared ? 1 : 0.8 + r() * 0.45), w * (q.squared ? 0.95 : 0.8 + r() * 0.3), 0.06 + r() * 0.03, flip * nl, q.squared ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4), toneOf(r, 2));
+      put(q.n, q.c, q.u + x, y, q.depth * (q.rough ? 0.8 + r() * 0.35 : 1), w * (q.rough ? 0.78 + r() * 0.2 : 0.95), (q.rough ? 0.045 : 0.06) + r() * 0.03, flip * nl, q.squared ? 4 + Math.floor(r() * 2) : Math.floor(r() * 4), toneOf(r, 2));
     }
     // loose rubble on the broken tops
     for (const [x0, z0, x1, z1, h0, h1, h2, h3] of P.tops) {
-      const sl = Math.hypot(1, (h1 + h2 - h0 - h3) / 2 / (x1 - x0), (h3 + h2 - h0 - h1) / 2 / (z1 - z0)); let k = (x1 - x0) * (z1 - z0) * 6.5 * Math.min(9, 1 + (sl - 1) * 4); k = Math.floor(k) + (r() < k % 1 ? 1 : 0);
+      const sl = Math.hypot(1, (h1 + h2 - h0 - h3) / 2 / (x1 - x0), (h3 + h2 - h0 - h1) / 2 / (z1 - z0)); let k = (x1 - x0) * (z1 - z0) * 15 * Math.min(9, 1 + (sl - 1) * 4); k = Math.floor(k) + (r() < k % 1 ? 1 : 0);
       for (; k > 0; k--) {
-        const s = r(), t = r(), x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * t, y = (h0 * (1 - s) + h1 * s) * (1 - t) + (h3 * (1 - s) + h2 * s) * t, z2 = 0.12 + Math.pow(r(), 1.6) * 0.34;
+        const s = r(), t = r(), x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * t, y = (h0 * (1 - s) + h1 * s) * (1 - t) + (h3 * (1 - s) + h2 * s) * t, z2 = 0.09 + Math.pow(r(), 2.8) * 0.36;
         const a = r() * 6.283, b = (r() - 0.5) * 0.8, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), lx = z2 * (1 + r() * 0.5), ly = z2 * (0.55 + r() * 0.35), g = 6 + Math.floor(r() * 3);
         S[g].push([ca * lx, 0, -sa * lx, 0, sa * sb * ly, cb * ly, ca * sb * ly, 0, sa * cb * z2, -sb * z2, ca * cb * z2, 0, x, y + ly * 0.28, z, 1]); const c = toneOf(r, 1); T[g].push([c[0] * 0.93, c[1] * 0.95, c[2] * 0.98]);
       }
@@ -132,9 +132,11 @@ export function palaceStones(faces, tops, arches, mat) {
     P.g = new Group(); P.near = new Group(); P.far = new Group(); P.g.add(P.near, P.far);
     geos().forEach((g, k) => {
       if (!S[k].length) return;
+      // (the loose ones largest first: from afar only the larger half is drawn)
+      if (k > 5) { const o = S[k].map((_, i) => i).sort((a, b) => Math.hypot(S[k][b][8], S[k][b][9], S[k][b][10]) - Math.hypot(S[k][a][8], S[k][a][9], S[k][a][10])); S[k] = o.map((i) => S[k][i]); T[k] = o.map((i) => T[k][i]); }
       const m = new InstancedMesh(g, mat, S[k].length); S[k].forEach((e, i) => { M.fromArray(e); m.setMatrixAt(i, M); m.setColorAt(i, col.setRGB(...T[k][i])); });
       m.castShadow = k > 5; m.receiveShadow = true; m.userData.noCollide = true; m.computeBoundingSphere(); P.near.add(m);
-      const f = new InstancedMesh(farGeos()[k], mat, S[k].length); f.instanceMatrix = m.instanceMatrix; f.instanceColor = m.instanceColor; f.boundingSphere = m.boundingSphere; f.receiveShadow = true; f.userData.noCollide = true; P.far.add(f);
+      const f = new InstancedMesh(farGeos()[k], mat, S[k].length); f.instanceMatrix = m.instanceMatrix; f.instanceColor = m.instanceColor; f.boundingSphere = m.boundingSphere; if (k > 5) f.count = Math.ceil(S[k].length * 0.5); f.receiveShadow = true; f.userData.noCollide = true; P.far.add(f);
     });
     G.add(P.g);
   }

@@ -407,3 +407,6 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | UNESCO: Sassanid Archaeological Landscape of Fars Region | https://whc.unesco.org/en/list/1568 | World Heritage listing (history) |
 | Published palace plan with a scale bar (f266) and a site plan (b061) | see their rows above | palace quarter layout |
 | Reconstruction illustration (b003) | see its row above | the look of the city when complete (for the future `complete` era) |
+| Feasibility study of a dome over the cruciform palace of Bishapur (Bagh-e Nazar 86, 2020) | https://bagh-sj.com/article_109656_en.html | the hall's piers ~6 m thick, the square over 22 m, a dome possible (complete state; found 2026-12-22, read as an abstract) |
+| Reconstruction pictures b003, b086 | see their rows above | that published reconstructions show the hall domed (looked at only) |
+| Encyclopaedia Iranica: čahārṭāq | https://www.iranicaonline.org/ (page number not checked) | the hall dome's span given as 22.75 m, its roofing called debated (found 2026-12-22, read as a search summary) |

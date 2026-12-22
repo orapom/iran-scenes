@@ -14,7 +14,8 @@ export function buffer() {
   function quad(a, b, c, d, n, col, ns) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
     let cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
-    if (Math.abs(cx) + Math.abs(cy) + Math.abs(cz) < 1e-7) { const ex = c[0] - b[0], ey = c[1] - b[1], ez = c[2] - b[2]; cx = uy * ez - uz * ey; cy = uz * ex - ux * ez; cz = ux * ey - uy * ex; }
+    // (a triangle: two corners in one point; when that is a and b, the edge c-b against d-a gives the normal)
+    if (Math.abs(cx) + Math.abs(cy) + Math.abs(cz) < 1e-7) { const ex = c[0] - b[0], ey = c[1] - b[1], ez = c[2] - b[2], ab = Math.abs(ux) + Math.abs(uy) + Math.abs(uz) < 1e-6, px = ab ? ex : ux, py = ab ? ey : uy, pz = ab ? ez : uz, qx = ab ? wx : ex, qy = ab ? wy : ey, qz = ab ? wz : ez; cx = py * qz - pz * qy; cy = pz * qx - px * qz; cz = px * qy - py * qx; }
     if (n[1] > 0.9 && !ns) { const l = Math.hypot(cx, cy, cz) || 1, s = cy < 0 ? -1 : 1; if (Math.abs(cy) / l < 0.985) { n = [cx * s / l, cy * s / l, cz * s / l]; } }   // a sloping top
     const flip = cx * n[0] + cy * n[1] + cz * n[2] < 0, ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
     const uv = (p) => (ay > 0.72 ? [p[0] / RUBBLE_TILE, p[2] / RUBBLE_TILE] : ax > az ? [p[2] / RUBBLE_TILE, p[1] / RUBBLE_TILE] : [p[0] / RUBBLE_TILE, p[1] / RUBBLE_TILE]);
@@ -139,14 +140,14 @@ export function lay(ops, top, o) {
 export function ruinColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.5 + p[2] * 0.37, p[1] * 0.6 + p[2] * 0.21, 3), g = fbm(p[0] * 2.3 + 9, p[2] * 2.3 + p[1] * 1.7, 2);
   let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
-  if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.9 - e * 0.14), c * (0.84 - e * 0.13), c * (0.73 - e * 0.2)]; }
+  if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.98 - e * 0.16), c * (0.93 - e * 0.15), c * (0.84 - e * 0.2)]; }
   // old gypsum plaster: brown-grey, stained in runs, pale where it has flaked (f029, f190)
-  if (kind === 'back' || kind === 'coat') { const run = fbm((p[0] + p[2]) * 1.4, p[1] * 0.35, 3), k = (0.3 + run * 0.7) * (0.75 + g * 0.5) * (1 - foot * 1.6), w = Math.max(0, Math.min(1, (f - 0.5) * 5)); return [k * (0.84 + 0.1 * w), k * (0.71 + 0.16 * w), k * (0.55 + 0.2 * w)]; }
+  if (kind === 'back' || kind === 'coat') { const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), k = (0.48 + run * 0.27) * (0.5 + g * 1.05) * (1 - foot * 1.6) * (1 - 0.35 * Math.max(0, 1 - Math.abs(p[1] - 3.3) / 0.5)), w = Math.max(0, Math.min(1, (f - 0.5) * 5)); return [k * (0.88 + 0.08 * w), k * (0.79 + 0.13 * w), k * (0.68 + 0.18 * w)]; }
   if (kind === 'soffit') c *= 0.62;
-  c *= 1 - foot; return [c * 0.98, c * 0.92, c * 0.82];
+  c *= 1 - foot; return [c, c * 0.955, c * 0.885];
 }
 export function wholeColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.31 + p[2] * 0.23, p[1] * 0.4 + p[2] * 0.17, 3), ao = 1 - Math.max(0, 1 - p[1] / 0.9) * 0.14;
   const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1);
-  return kind === 'top' ? [c * 0.9, c * 0.84, c * 0.73] : [c, c * 0.95, c * 0.86];
+  return kind === 'top' ? [c * 0.9, c * 0.86, c * 0.78] : [c, c * 0.97, c * 0.915];
 }

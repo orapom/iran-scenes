@@ -4,6 +4,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the palace quarter, pass 1 (both states, walkable)
+- **Added:** the blocking masses are replaced by the whole published plan (f266, b061), one file per part in
+  `src/scenes/bishapur/palace/`: the cruciform hall with its 64 niches, the passage round it, the rooms at the N corner,
+  the mosaic iwan, the mosaic court with its piers, the SW rooms and cells, the SE wing, the floors, the modern
+  shelters and scaffold, fallen blocks and boards, the upper stair to the Temple of Anahita, the sunken wall of Valerian's
+  palace, the museum, grass and visitors.
+- Today: rubble walls laid stone by stone near by (squared blocks at corners and jambs, wedge rings over the arches,
+  loose rubble on the ragged tops), a cracked gypsum floor with grass in patches, stained plaster in the niches.
+- Complete (~270): walls whole, arms and passages vaulted, a dome on four squinches to 23 m, niche frames in painted
+  stucco, a meander band, mosaic borders, oil lamps by night.
+- Explore: every room, door, passage and stair of the plan walked in both states; the site map (`sitemap.js`) covers the
+  whole city and each built area's jump lands in it. By night the palace's stone keeps its shapes in moonlight.
+- **Reviewed by:** Codex (gpt-6.3-astra, `reviews/2026-12-22-codex-palace.md`: realism 5, accuracy 6, whole scene; none of
+  its findings is about the palace itself) and own review against f029, f110, b017, b014, b052, f190, f183, b008, b105.
+- **Without evidence, kept plain or assumed:** the dome (disputed), the complete outer walls' faces, the mosaics'
+  border pattern, where the meander band ran, the iwan's cover (left open), the museum's walls (no close photo).
+- **Still missing:** the stucco remains under the small shelter; the rough worn tops of the upper stair's walls; the
+  rest of Valerian's palace (unexcavated); the Islamic-period madrasa W of the temple; people of 270 AD in the complete
+  state. The land round the palace is far too dark (b105, b008: green grass), for the landscape's next pass.
+- Frame time: over budget, see README (the machine was heavily loaded; a quiet measurement is still needed).
+
 ## 2026-12-22: Temple of Anahita, pass 5
 - Door frames now the walls' pale stone (a mirrored placement had flipped their faces); door openings dark as in the photos; no black slots in the court's corners.
 - Stair corridor head: broad stone tops and landing round the slot, no terrain ditch.

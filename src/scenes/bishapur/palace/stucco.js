@@ -52,10 +52,12 @@ export function build(ctx = {}) {
   // the lamps by night: a flame and its glow on the niche's back
   const fl = new MeshBasicMaterial({ color: 0x000000 }), c2 = document.createElement('canvas'); c2.width = c2.height = 64; const h = c2.getContext('2d'), rg = h.createRadialGradient(32, 40, 2, 32, 34, 32); rg.addColorStop(0, 'rgba(255,190,100,1)'); rg.addColorStop(0.35, 'rgba(230,120,40,.5)'); rg.addColorStop(1, 'rgba(120,40,10,0)'); h.fillStyle = rg; h.fillRect(0, 0, 64, 64);
   const gt = new CanvasTexture(c2); gt.colorSpace = SRGBColorSpace; const gm = new MeshBasicMaterial({ map: gt, transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0, side: 2 });
-  const lit = N.filter((_, i) => i % 2 === 0), f = new InstancedMesh(new SphereGeometry(0.035, 6, 6), fl, lit.length), gl = new InstancedMesh(new PlaneGeometry(NICHE.w * 0.98, 1.9), gm, lit.length), gw = new InstancedMesh(new PlaneGeometry(6.2, 6.4), gm, lit.length);
+  const lit = N.filter((_, i) => (i >> 2) % 2 === 0), f = new InstancedMesh(new SphereGeometry(0.035, 6, 6), fl, lit.length), gl = new InstancedMesh(new PlaneGeometry(NICHE.w * 0.98, 1.9), gm, lit.length), gw = new InstancedMesh(new PlaneGeometry(6.2, 6.4), gm, lit.length);
   lit.forEach((q, i) => { f.setMatrixAt(i, place(q, 0, NICHE.sill + 0.12, -0.2)); gl.setMatrixAt(i, place(q, 0, NICHE.sill + 0.96, -NICHE.d + 0.02)); gw.setMatrixAt(i, place(q, 0, NICHE.sill + 1.2, 0.03)); });
-  for (const m of [f, gl, gw]) { m.userData.noCollide = true; m.visible = false; G.add(m); }
-  G.userData.applyColors = (col, night) => { const on = night > 0.05; for (const m of [f, gl, gw]) m.visible = on; fl.color.setRGB(2.2 * night, 1.3 * night, 0.5 * night); gm.opacity = 0.5 * night; };
+  // and on the floor before it
+  const gf = new InstancedMesh(new PlaneGeometry(5, 5).rotateX(-Math.PI / 2), gm, lit.length); lit.forEach((q, i) => gf.setMatrixAt(i, place(q, 0, 0.03, 0.9)));
+  for (const m of [f, gl, gw, gf]) { m.userData.noCollide = true; m.visible = false; G.add(m); }
+  G.userData.applyColors = (col, night) => { const on = night > 0.05; for (const m of [f, gl, gw, gf]) m.visible = on; fl.color.setRGB(2.2 * night, 1.3 * night, 0.5 * night); gm.opacity = 0.5 * night; };
   void archY;
   return G;
 }

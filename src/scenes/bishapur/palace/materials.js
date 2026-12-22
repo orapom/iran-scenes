@@ -13,13 +13,16 @@ export const meta = {
 
 export function rubbleMat(detail) {
   const rt = rubbleTex(512), m = new MeshStandardMaterial({ color: new Color('#f6eee0'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
+  const bounce = m.userData.bounce = { value: new Color(0, 0, 0) };   // the light off the ground, as on the stones (mats.js)
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uBounce = bounce;
     sh.uniforms.uGrit = { value: detail.map };
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit; float palNear;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit; uniform vec3 uBounce; float palNear;')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * 0.62;')
       .replace('#include <map_fragment>', `
-        palNear = 1.0 - smoothstep(72.0, 90.0, length(vViewPosition));
+        palNear = 1.0 - smoothstep(50.0, 64.0, length(vViewPosition));
         vec3 far = texture2D(map, vMapUv).rgb, g1 = texture2D(uGrit, vMapUv * 1.9).rgb, g2 = texture2D(uGrit, vMapUv * 0.37 + 0.3).rgb;
-        diffuseColor.rgb *= mix(far, vec3(1.22, 1.12, 0.98) * (0.55 + 0.75 * g1 * g1) * (0.62 + 0.6 * g2), palNear);`)
+        diffuseColor.rgb *= mix(far, vec3(0.78, 0.735, 0.685) * (0.62 + 0.62 * g1 * g1) * (0.68 + 0.5 * g2), palNear);`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, palNear * 0.6));');
   };
   m.customProgramCacheKey = () => 'bsp-palace-rubble';

@@ -17,7 +17,7 @@ export function walls(ctx, ops, key, name, o = {}) {
     for (const sg of [-1, 1]) {
       const c = X ? (sg > 0 ? z1 : z0) : (sg > 0 ? x1 : x0), y = X ? T(u, c) : T(c, u); if (y < crown) continue;
       if (q.niche && q.open !== undefined && q.open !== sg) continue;
-      ctx.arches.push({ n: X ? [0, sg] : [sg, 0], c, u, w: wd, sp: q.arch.sp, rise: q.arch.rise, sill: q.sill ?? -1, count: q.niche ? 7 : 17, depth: q.niche ? 0.24 : 0.3, squared: !q.niche });
+      ctx.arches.push({ n: X ? [0, sg] : [sg, 0], c, u, w: wd, sp: q.arch.sp, rise: q.arch.rise, sill: q.sill ?? -1, count: q.niche ? 9 : 17, depth: 0.3, squared: true, rough: !!q.niche });
     }
   }
   return G;

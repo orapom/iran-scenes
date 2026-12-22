@@ -84,6 +84,36 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | Mosaic court | 23 × 20 m; shed roof ~25 × 8 m | English and Persian Wikipedia; satellite |
 | Valerian palace | ~150 m from the hall | https://en.wikipedia.org/wiki/Valerian_Palace |
 
+## Palace
+Grades: A published, B from the plan or satellite picture, C from photos, D estimate. Scene values are in
+`src/scenes/bishapur/palace/plan.js` (origin the hall's centre, x to the NE, z to the SE, y over the floor).
+
+| Fact | Measured | In the scene | Source, grade |
+|---|---|---|---|
+| Plan scale and turn | 8.05 px/m, turned 35°, fits the satellite picture within ~1 m | same | f266 over satellite z18, B |
+| Hall, whole mass | ~42 × 43 m | 41.8 × 43.2 m | f266, B |
+| Hall's square | ~22.9 × 23.2 m (over 22 m published) | 22.9 × 23.2 m | f266, B; dome study, A |
+| Arms | 9 × 7 m published | 9.1 × 7.0 m (NE, SW), 8.6 × 7.7 m (NW, SE) | Wikipedia, A; f266, B |
+| Hall's floor area | 781 m² | 788 m² | Wikipedia, A |
+| Niches | 64: 4 in each arm's end, 3 in each arm's side, 3 in each flank of the square | 64 | f266, f110, B |
+| Niche | ~0.8 m wide, sill 1.05 m, crown 3.5 m, 2.07 and 3.64 m from the door's axis | 0.82 m, 1.05 m, 3.47 m, same | f110, C |
+| Arms' doors | 1.65-1.8 m wide, crown 5.3 m | 1.75 m, 5.33 m | f110, C |
+| Passage round the hall | ~2 m wide | 1.8-2.4 m | f266, f183, B |
+| NE arm's end wall today | ~7 m, falling to ~4 m at the E corner | 7.1 m, 4.0 m | f110, f029, C |
+| Wall behind the NE door today | nearly to the arch | up to ~5.2 m | f110, f029, C |
+| Other hall walls today | 2.7-4 m | 2.65-4.15 m | b014, b052, f219, C |
+| Mosaic court's shed | 20.5 × 7.5 m | 21.0 × 7.7 m | satellite z18, B; f190 |
+| Complete hall height | ~23 m | dome crown 23 m (inside) | Wikipedia, A |
+| Valerian's wall | blocks 0.7 × 0.45 m, ~32 m long, in a trench | same | b046, C; satellite, B |
+
+- **The dome:** the excavators assumed one ~20 m across; Livius doubts the walls could carry it, Iranica calls the roofing debated
+  and gives a span of 22.75 m; a study of 2020 finds the piers' ~6 m thickness in keeping with domed four-arch buildings of
+  the time. The complete state shows it, plain, on four squinches (the squinches are an assumption, D).
+- **Stucco colours** (red, yellow, black on white) and motifs (leaf scrolls, meanders) are published; their places on the wall are not.
+- **Positions:** OpenStreetMap's temple and hall nodes disagree with the plan by ~6 m; the palace is placed from the plan,
+  relative to the temple. The plan has the temple's stair on the SE side's axis, the scene 2.6 m NE of it.
+- **Colours today** (sRGB means): hall floor 177,170,167 (b052), 203,195,183 (b014); wall in even shade 113,109,101 (f029).
+
 ## Colours
 | Fact | Value | Source |
 |---|---|---|

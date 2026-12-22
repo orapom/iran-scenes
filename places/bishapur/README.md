@@ -4,8 +4,8 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/bishapur.js`, parts in `src/scenes/bishapur/`
 - **Live:** https://orapom.github.io/iran-scenes/bishapur/
-- **State:** built (era `today`); refined part by part: landscape, columns and city done (5 passes each), the Temple of
-  Anahita in progress (pass 2), the palace quarter and the `complete` era not started.
+- **State:** built, refined part by part: landscape, columns, city and the Temple of Anahita done (5 passes each), the
+  palace quarter at pass 1. The `complete` era has the temple and the palace; the columns and the city come later.
 
 ## What it is
 The ruined Sasanian city of Bishapur, about 15 km west of Kazerun, at the mouth of the Tang-e Chogan gorge on the
@@ -43,7 +43,8 @@ was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do n
 | carved stone | `src/scenes/bishapur/sculta/` (`gen-cols.mjs`, `cols.sculta`, `gen-temple.mjs`, `temple.sculta`, `convert.mjs`, `load.js`, `mesh.js`, `temple-mesh.js`) | capitals, attic bases, the temple's door frames and bull capital modelled with a headless CSG modeller, baked AO, packed into JS modules |
 | city ruins | `src/scenes/bishapur/city.js` | near walls stone by stone (mortar core, face stones, broken tops, talus) in three detail levels; far ruin field on the 35°-turned street grid; the vault; the north rampart with half-round towers |
 | Temple of Anahita | `src/scenes/bishapur/temple.js` and one file per part in `temple/`: `plan.js` (measures, both states), `geom.js` (block layer), `court-walls.js`, `corridor.js` (vaulted ring), `outer-walls.js`, `wall-tops.js`, `floor.js` (and the complete state's pool), `stair.js`, `carved.js` (sculta door frames, capitals, stumps), `outside.js`, `plants.js` | the sunken court laid course by course, the SW gable (broken today, whole in the complete state), four doors into the vaulted corridor ring, the stair, wall tops, paths and plants; walkable |
-| palace quarter | `src/scenes/bishapur/palace.js` | still blocking: the cruciform hall, ambulatory walls, the mosaic court's shed roof, Valerian's palace, the museum |
+| palace quarter | `src/scenes/bishapur/palace.js` and `palace/`: `plan.js` (the published plan, heights of both states), `masonry.js` and `part.js` (plan to walls), `hall.js`, `ambulatory.js`, `north-rooms.js`, `mosaic-iwan.js`, `mosaic-court.js`, `west-rooms.js`, `se-wing.js`, `floors.js`, `upper-stair.js`, `valerian.js`, `museum.js`, `dome.js`, `stucco.js` (complete only), `shelters.js`, `props.js`, `plants.js`, `visitors.js` (today only), `stones.js` (face stones), `materials.js`, `floor-material.js` | walls cut from plan rectangles with doors, niches and vaults; from afar textured cores, within ~60 m laid stone by stone in 13 m patches; walkable throughout |
+| site map | `src/scenes/bishapur/sitemap.js` | the whole walled city on two floors, built parts open on a click |
 
 ## Day and night
 Day: a spring-morning sun (bearing ~102°, ~17.5° up) over the SE mountain, side- and back-lighting the columns.
@@ -52,9 +53,10 @@ lights (along the road E and SE, N of the river, at the museum). No reference ph
 (the nearest is one at dusk), so the night is not from photos.
 
 ## Eras
-`today` and `complete` (`?era=complete`, ~270, the reign of Shapur I). So far only the Temple of Anahita changes
-between them: whole walls and gables with intact double-bull capitals and a flooded court (evidence in SOURCES.md,
-reasoning in NOTES.md). The columns, city and palace stay as today in both states until their own passes.
+`today` and `complete` (`?era=complete`, ~270, the reign of Shapur I). The Temple of Anahita (whole
+walls and gables, intact double-bull capitals, a flooded court) and the palace (whole walls, vaults, the dome, painted
+niche frames, mosaic borders) change between them (evidence in SOURCES.md, reasoning in NOTES.md). The columns and the
+city stay as today in both states until their own passes.
 
 ## Known gaps
 - Landscape: the NE rock still soft and in full shade (needs real overhang geometry); the SE mountain too pale and even,
@@ -64,7 +66,8 @@ reasoning in NOTES.md). The columns, city and palace stay as today in both state
 - City: walls round the street too low and set back (`b041` shows 2-3 m walls at the street edge); the vault's end wall
   too neat; the street floor too even.
 - Temple of Anahita (pass 4): terrain cut round the stair coarse, rubble neck boxy, blocks too regular; wall tops not walkable.
-- Palace quarter still blocking masses (its ambulatory wall floats over the temple pit); era `complete` only for the temple.
+- Palace (pass 1): the upper stair's wall tops too flat; stones a little too even in size; complete outer walls and dome plain
+  for want of evidence; the ground round it far too dark (landscape).
 - Night: the columns are lost against the mountain, especially on the phone (outside review, medium confidence).
 - Frame time well over the 6 ms budget (below).
 
@@ -76,6 +79,9 @@ processes:
   start-up 1.17 s.
 - Latest (anahita-temple pass 2, 22 Dec, load average 5-10): day 15.0 ms, night 14.8 ms, phone 8.4 ms, start-up
   1.74-1.78 s. The landscape (terrain shader, grass) is most of the cost; the temple ~0.2 ms.
+- Palace pass 1 (22 Dec, load average 80-130, so high): set view, day 16-26 ms with ~1 ms of it the palace (measured shown and
+  hidden in turn); standing in the hall 15-16 ms, ~7 ms of it the palace today, ~2 ms complete; phone 10-14 ms;
+  start-up 2.7-6 s, of which the scene builds in ~2 s (the palace ~0.2 s, the terrain ~0.9 s).
 A measurement on a quiet machine is still needed.
 
 ## History of the place

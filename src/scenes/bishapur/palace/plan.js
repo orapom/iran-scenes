@@ -146,7 +146,7 @@ export const SEWING = () => [
 // ---- how high each part stands: complete, level; today, what the photos show
 const n2 = (x, z, k) => fbm(x * 0.33 + k * 7.1, z * 0.33 - k * 3.3, 3) - 0.5, ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerpAt = (pts, u) => { if (u <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const [a, p] = pts[i - 1], [b, q] = pts[i]; return p + (q - p) * (u - a) / (b - a); } return pts[pts.length - 1][1]; };
-const rag = (x, z, k, amp) => n2(x, z, k) * amp * 2 + (fbm(x * 1.9 + k, z * 1.9, 2) - 0.5) * 0.45;
+const rag = (x, z, k, amp) => n2(x, z, k) * amp * 2 + (fbm(x * 1.9 + k, z * 1.9, 2) - 0.5) * 0.8;
 // the NE arm's end wall (f110, f029: 7 m over the door, stepping down to the E corner; the rubble N of it 6 m)
 const NEND = [[-4.6, 5.3], [-3.2, 6.1], [-1.4, 6.5], [-0.4, 7.1], [0.9, 6.9], [1.7, 6.2], [3, 5.2], [4.6, 4.0]];
 function hallToday(x, z) {
@@ -168,7 +168,7 @@ function hallToday(x, z) {
 }
 const T = {
   hall: hallToday,
-  ring: (x, z) => Math.max(0.3, (x < -21 ? 2.0 + ss(5, 20, z) * 0.5 : z > 20 ? 1.9 : x > 21 ? 2.7 : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
+  ring: (x, z) => Math.max(0.3, (x < -21 ? 2.0 + ss(5, 20, z) * 0.5 : z > 20 ? 1.9 : x > 21 ? 2.7 + 2.5 * ss(-5, -2.5, z) * ss(9, 6, z) : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
   nrooms: (x, z) => Math.max(0.5, (x > 28.8 && z > -21 ? 3.6 : z < -26 ? 3.9 : 3.5) + rag(x, z, 3, 0.95)),       // b105, b008
   iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.0 : z < -10.4 ? (x < 34 ? 3.6 : x < 56 ? 2.9 : 1.5) : x > 46 ? 2.5 : 2.6) + rag(x, z, 4, 0.6)),   // b105
   court: (x, z) => Math.max(0.4, (z > 17 && z < 21 ? 3.3 : z < -31 ? 2.2 : x < -44 ? 1.9 : 2.1) + rag(x, z, 5, 0.5)),            // f190, f183

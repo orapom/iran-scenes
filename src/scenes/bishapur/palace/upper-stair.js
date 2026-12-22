@@ -27,6 +27,7 @@ export function build(ctx = {}) {
     const z = Z0 + i * RUN, y = y0 + (i + 1) * rise, cut = r() < 0.5 ? [X0, X1] : [X0, X0 + STAIR.w * (0.35 + r() * 0.3), X1];
     for (let j = 0; j < cut.length - 1; j++) S.block(up, cut[j] + 0.005, cut[j + 1] - 0.005, z + 0.004, z + RUN + 0.12, rise + 0.25, y, c0(), { rnd: r, rough: fresh ? 0.05 : 0.3, chip: fresh ? 0.03 : 0.5, ch: fresh ? 0.012 : 0.04 });
   }
+  S.box(X0 - 1.5, top - 1.2, Z0 + N * RUN + 0.02, X1 + 1.3, top - 0.035, Z0 + N * RUN + 2.2, [0.62, 0.57, 0.48]);   // their bed, over the trench's end
   // a few slabs from the top step to the ambulatory's mouth
   for (let x = X0 - 1.5; x < X1 + 0.6;) { const w = 0.6 + r() * 0.5; for (let z = Z0 + N * RUN; z < Z0 + N * RUN + 1.9;) { const d = 0.55 + r() * 0.4; S.block(up, x + 0.01, x + w - 0.01, z + 0.01, z + d - 0.01, 0.4, top - r() * 0.015, c0(), { rnd: r, rough: fresh ? 0.06 : 0.35, chip: 0.3 }); z += d; } x += w; }
   // the walls on both sides, coursed, from the walk up to the ground beside them; worn tops

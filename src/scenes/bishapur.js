@@ -15,6 +15,7 @@ import { columns } from './bishapur/columns.js';
 import { city } from './bishapur/city.js';
 import { temple } from './bishapur/temple.js';
 import { palace } from './bishapur/palace.js';
+import { gypsumFloor } from './bishapur/palace/floor-material.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
 const SUN_NDC = [0.62, 0.70];
@@ -46,9 +47,9 @@ function build(ctx) {
   // (the temple's blocks carry their own tones in vertex colours)
   const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   // the palace: its face stones, its gypsum (floors, coats, the complete state's walls), the painted stucco
-  const palStone = stoneMat(stone, '#ebe5d8', { scale: 1.5, roughness: 0.93, amp: 0.7, vertexColors: true, bounce: true });
-  const floorM = stoneMat(stone, '#f6f1e8', { scale: 0.33, roughness: 0.95, amp: 0.5, bump: 0.16, vertexColors: true, bounce: true });
-  const plaster = stoneMat(stone, '#f3ede2', { scale: 0.7, roughness: 0.95, amp: 0.45, vertexColors: true, bounce: true });
+  const palStone = stoneMat(stone, '#fbf1ea', { scale: 1.5, roughness: 0.93, amp: 0.7, vertexColors: true, bounce: true });
+  const floorM = gypsumFloor(stone, ctx.era !== 'complete');
+  const plaster = stoneMat(stone, '#f7f3ec', { scale: 0.7, roughness: 0.95, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true });
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
   const COL = columns(colStone, colBase); scene.add(COL); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
@@ -92,7 +93,7 @@ function build(ctx) {
   const K = {
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
-    bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.035, 0.045, 0.07),
+    bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.035, 0.045, 0.07), palDay: new Color(0.45, 0.415, 0.37), palNight: new Color(0.085, 0.11, 0.165),
   };
   const phoneLook = new Vector3();
   return {
@@ -133,7 +134,9 @@ function build(ctx) {
       back.intensity = 0; key.intensity = 0;
       lampM.emissiveIntensity = night * 2.2; P.userData.applyColors(col, night);
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
-      for (const m of [colStone, colBase, ashlar, palStone, plaster, floorM, paint]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
+      // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
+      for (const m of [palStone, plaster, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(1 - night).lerp(K.palNight, night);
+      for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
     },
   };
 }
