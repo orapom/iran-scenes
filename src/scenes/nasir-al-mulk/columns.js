@@ -1,5 +1,5 @@
-// The twelve spiral-fluted stone columns of the west prayer hall (Nasir al-Mulk): one sculta column (20 flutes in a
-// steep spiral that turns upright under a ring of hanging teeth, a bell with eight palmettes, a carved square impost),
+// The twelve spiral-fluted stone columns of the west prayer hall (Nasir al-Mulk): one sculta column (20 broad flutes in a
+// spiral that turns upright in one knee under a ring of hanging teeth, a bell with eight palmettes, a carved square impost),
 // instanced in two rows of six. The spiral turns the other way in every other column (r08; the survey paper p02 says so).
 import { Group, InstancedMesh, Matrix4, Mesh, CylinderGeometry, MeshBasicMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -26,7 +26,7 @@ function mirrored(g) {
 // the grooves between the flutes a little darker: old dust and the light they do not get
 function groove(g) {
   const p = g.attributes.position, c = g.attributes.color;
-  for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (Math.hypot(p.getX(i), p.getZ(i)) - 0.23) / 0.036)), k = 0.5 + 0.5 * Math.sqrt(t); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); }
+  for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (Math.hypot(p.getX(i), p.getZ(i)) - 0.247) / 0.022)), k = 0.72 + 0.28 * Math.sqrt(t); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); }
 }
 
 // at: the column positions (default: the hall's twelve), [x, z, mirrored?]
@@ -43,11 +43,11 @@ export function build(ctx = {}, at = null) {
     list.forEach(([x, z], i) => im.setMatrixAt(i, m4.makeTranslation(x, 0, z)));
     im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = 'column-' + name; g.add(im); if (when) sets.push([im, list, when]);
   };
-  // the spiral, the steps in which it dies away and the upright flutes: one mesh, and its mirror image for every other column
-  const cyl = (part) => { const q = scultaGeometry(part, 'cyl', { m: 0.8, k: 2, aoMin: /shaft/.test(part) ? 0.5 : 0.42, aoPow: 1.0 }); if (/shaft|upright|bend|foot/.test(part)) groove(q); return q; };
+  // the shaft, and its mirror image for every other column
+  const cyl = (part) => { const q = scultaGeometry(part, 'cyl', { m: 0.8, k: 2, aoMin: /shaft/.test(part) ? 0.6 : 0.3, aoPow: 1.0 }); if (/shaft/.test(part)) groove(q); return q; };
   const near = (d) => d < NEAR, far = (d) => d >= NEAR;
   for (const [pre, when, tag] of [['', near, ''], ['far_', far, '-far']]) {
-    const fluted = mergeGeometries(['shaft', 'upright', ...Array.from({ length: 8 }, (_, i) => 'bend' + i)].map((n) => cyl(pre + n)));
+    const fluted = cyl(pre + 'shaft');
     mk(fluted, pos.filter((p) => !p[2]), 'shaft' + tag, when); mk(mirrored(fluted), pos.filter((p) => p[2]), 'shaft-mirrored' + tag, when);
     mk(mergeGeometries(['foot', 'neck', 'bell'].map((n) => cyl(pre + n))), pos, 'capital' + tag, when);
   }

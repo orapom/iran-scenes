@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 10, columns — new shafts and capitals (Codex: unavailable)
+- **Reviewed by:** the orchestrating session before the pass (REVIEW-10, findings 1 and 2). Codex: unavailable; still owed. Not reviewed since.
+- **Fixed:** 1 the shaft's flutes are broad and rounded with a sharp groove, start upright under the teeth and bend into the twist in one
+  crisp knee (r01, r06); 2 the bell has one upright palmette on each face and each corner: a pointed ribbed leaf between nested fingers (r01).
+- **Kept:** 20 flutes, not the review's 12: r01 shows about nine on the visible side, and their spacing gives 19 to 21 round the shaft.
+- **How:** sculta lofts the flutes straight and `convert.mjs` turns them into the spiral; the far columns' shaft has its own lighter loft.
+- **Checked:** the opening view on top of the live site, day and night on desktop, day on the phone, no console errors; 669k triangles by
+  day (763k before). Not checked: explore mode, the phone at night, frame time (machine overloaded).
+- **Left:** the teeth are smaller and closer than in r01; finding 4 (middle vaults) and 8 (night light).
+
 ## 2026-12-22: pass 10 — rugs redrawn, brick window reveals, brighter glass (Codex: unavailable)
 - **Reviewed by:** the orchestrating session before the pass (REVIEW-10: realism 6, accuracy 7). Codex: unavailable (usage limit); still
   owed. Not reviewed since.
