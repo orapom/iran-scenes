@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 09c
+- Changed: passage ceilings with painted medallions
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-09c.md
+
 ## 2026-12-22: build step 09b
 - Changed: room walls with niches, panels, dado and pine doors
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

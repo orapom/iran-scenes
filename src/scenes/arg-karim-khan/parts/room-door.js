@@ -1,7 +1,7 @@
 // The low doors between the rooms: a pine frame lining the opening, a raised threshold and one panelled leaf folded back
 // flat on the passage side (r0362, r0271), at every cross wall and at the talar's side doors.
 import { Group, Mesh, MeshStandardMaterial, Color } from 'three';
-import { WINGS, FLOOR, TALAR } from '../wing-layout.js';
+import { FLOOR, TALAR } from '../wing-layout.js';
 import { doorTimber } from '../materials/window-wood.js';
 import { bar, merge } from './window-kit.js';
 import { roomDepth } from './room-vault.js';

@@ -4,7 +4,7 @@
 // niches on the sides (r0249, r0271, r0480). The two gilded west rooms and the first north rooms keep floral painting in
 // their upper niches (r0468, r0254).
 import { Group, Mesh } from 'three';
-import { WINGS, FLOOR } from '../wing-layout.js';
+import { FLOOR } from '../wing-layout.js';
 import { limePlaster } from '../materials/lime-plaster.js';
 import { arabesque } from '../materials/arabesque-paint.js';
 import { roomBays, RIB } from './room-vault.js';
@@ -30,7 +30,7 @@ export function build(ctx, wings = null, M = {}) {
       const wide = b.kind === 'wide', half = b.half - .23, lastOne = !wing.bays.some((q) => q.s === b.s && q.j === b.j + 1), painted = wide && b.j === 1 && k !== 'south';
       // the two side walls: X runs along the room; `at(v)` is the place of a depth on this wall
       for (const e of [-1, 1]) {
-        const outer = b.s * e > 0, hasDoor = outer ? !lastOne : true, talar = !outer && b.j === 0, x = talar ? half + .23 : outer && lastOne ? half + .23 : half;
+        const outer = b.s * e > 0, hasDoor = outer ? !lastOne : true, talar = !outer && b.j === 0, x = talar && wing.talar ? Math.abs(b.u) - wing.talar - .85 : outer && lastOne ? half + .23 : half;
         const f = { o: pt(b.u + e * x, mid), a: e > 0 ? r.n : neg(r.n), n: e > 0 ? neg(r.a) : r.a }, m = basis(f), at = (v) => (e > 0 ? mid - v : v - mid), g = [], put = (...q) => g.push(...q);
         const door = hasDoor ? at(talar ? 3.7 : mid) : null, dw = DOOR_HALF + .12;
         const box = (x0, x1, y0, y1, t = .045, o = .03) => put(bar(x0, y0, x1, y0 + t, o, o + .01), bar(x0, y1 - t, x1, y1, o, o + .01), bar(x0, y0 + t, x0 + t, y1 - t, o, o + .01), bar(x1 - t, y0 + t, x1, y1 - t, o, o + .01));

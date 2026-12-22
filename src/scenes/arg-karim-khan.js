@@ -17,6 +17,7 @@ import { build as orosiInside } from './arg-karim-khan/parts/orosi-inside.js';
 import { build as roomVaults } from './arg-karim-khan/parts/room-vault.js';
 import { build as roomWalls } from './arg-karim-khan/parts/room-walls.js';
 import { build as roomDoors } from './arg-karim-khan/parts/room-door.js';
+import { build as passageCeilings } from './arg-karim-khan/parts/passage-ceiling.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -43,7 +44,7 @@ export default {
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
     root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS));
-    for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
+    for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();
     square.holes.push(new Path().moveTo(-36.4,-59.4).lineTo(-7.6,-59.4).lineTo(-7.6,-46.8).lineTo(-36.4,-46.8).closePath());
