@@ -4,6 +4,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 4 of the whole
+- **Changed:** mirror work of regular three-sided pieces lit by the nearest chandeliers, which now glow; the vault tiles
+  no longer stretched; the gold dome's plates evener by day and night; in the gold iwan a gilded band and muted tile
+  round the door's head instead of flat blue (photos c5, c7); tile cartouches on the arcade piers; night light falling
+  off from each bay's foot, warm pools and a sheen on the paving; Goharshad's minarets in a net of pale lozenges on
+  blue-grey (air5), an ochre zigzag round the foot of the turquoise domes (qud3); the Quds pavilion with grey-pink marble
+  piers and core and a true hemisphere; the Jomhouri basin knee-high with bell jets and flower baskets; the Jame Razavi
+  iwans in blue-grey, white and turquoise; the city in mixed brick, concrete and render under metal, tar and brick roofs.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass4-fable.md`). Not followed: a smaller Saqqakhaneh dome (in photo
+  c1 the dome is a quarter of the eave's width, as built). The dark lettering on the turquoise domes is left out until
+  its text is confirmed. Codex: unavailable (usage limit).
+- **Left:** see Known gaps in README.md; a Codex review.
+
 ## 2026-12-22: pass 3 of the whole
 - **Changed:** the inside of the Azadi gold iwan built after its photo (marble dado, gilded sheets with enamel flowers in
   framed panels, the enamel roundel over the door, a lapis band; `kit/gold-recess.js`); the Jame Razavi courtyard's own

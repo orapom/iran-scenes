@@ -1,6 +1,6 @@
 // The gold iwan: the deep hall behind the pishtaq, all gold. Gilded side walls, the vault (a pointed barrel breaking
 // into a stalactite half-dome, its ribs and the muqarnas clusters in the back corners, from sculta), the back wall in
-// two tiers of niches with the tall gilded-lattice door and the lattice window over it, the dark-blue tile band, and
+// two tiers of niches with the tall gilded-lattice door and the lattice window over it, the gilded band, and
 // the marble step up from the courtyard. By night the niches glow from the lamps inside them.
 // Frame: x east, y up, the pishtaq's face at z = ZP.
 import {
@@ -104,7 +104,7 @@ export function build(ctx) {
   const step = new Mesh(box(-OW, OW, 0, 0.25, ZB, ZP + 0.4), new MeshStandardMaterial({ color: 0xd8d5ce, roughness: 0.3 })); step.receiveShadow = true; G.add(step);
   G.userData.applyColors = nightHook(ctx, G, (k) => {
     const bw = G.userData.backWall;
-    if (bw) { bw.latM.emissiveIntensity = 0.35 * k; bw.darkM.emissiveIntensity = 0.5 * k; bw.tileM.emissiveIntensity = k; bw.nicheGlow.opacity = 0.4 * k; bw.tileM.emissive.setHex(0x3a2c14); }
+    if (bw) { bw.latM.emissiveIntensity = 0.35 * k; bw.darkM.emissiveIntensity = 0.5 * k; bw.tileM.emissiveIntensity = k; bw.bandM.emissiveIntensity = 0.55 * k; bw.nicheGlow.opacity = 0.4 * k; bw.tileM.emissive.setHex(0x3a2c14); }
   });
   return G;
 }

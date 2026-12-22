@@ -11,6 +11,7 @@ import { BOUNDS, COURTS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine
 import { mats } from './imam-reza-shrine/kit/mats.js';
 import { courtyard } from './imam-reza-shrine/kit/court.js';
 import { hall } from './imam-reza-shrine/kit/hall.js';
+import { nearLamps } from './imam-reza-shrine/kit/chandelier.js';
 import { minaretInto } from './imam-reza-shrine/kit/tower.js';
 import * as domes from './imam-reza-shrine/kit/dome.js';
 import * as lightStrings from './imam-reza-shrine/kit/light-strings.js';
@@ -78,7 +79,7 @@ function build(ctx) {
       courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });
       halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = d < 14 && eye.y < 14, shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
       // inside a hall, away from its doors to the open, nothing of the outside is drawn but the courts next door
-      const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
+      const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { nearLamps(eye); hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
       for (const o of [P.goldDome, P.minaret, P.lantern, P.roofRooms, P.domes, P.fabric.userData.city, ...towers]) o.visible = !indoors;
       if (scene.fog) scene.fog.density = MathUtils.lerp(0.0011, 0.0007, MathUtils.clamp((eye.y - 15) / 60, 0, 1));
       if (eye.y < 6 && COURTS.slice(0, 5).some((c) => dist(c.rect, eye) === 0)) P.fabric.userData.city.visible = false;   // walls hide it there

@@ -26,8 +26,8 @@ export const meta = {
 export function build(ctx) {
   const { U, env, goldTex } = shared(ctx);
   const G = new Group(); G.name = meta.id;
-  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', color: 0xe4c286, rough: 0.17, white: 0.6, flood: 1.45, floodY: new Vector3(22, 14, 0.85), env: 1.35, upMin: 0.3 });
-  plates.normalScale.set(0.1, 0.1);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
+  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome-even', even: 0.72, color: 0xe4c286, rough: 0.17, white: 0.6, flood: 1.45, floodY: new Vector3(22, 14, 0.85), env: 1.35, upMin: 0.3 });
+  plates.normalScale.set(0.05, 0.05);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
   {
     const { x, z, r } = DOME;
     // Proportions from c2 (the dome over the drum, in drum diameters D = 16.6 m): the bulb 0.41 D tall as seen from below (10 m, the low view foreshortens it), its sides near

@@ -1,13 +1,17 @@
 // A crystal chandelier: three gilt rings on a stem with candle lamps, curtains of cut-glass strands swagged between the
 // rings and a drop below. Three geometries (metal, lamps, crystal), instanced by the halls; about 2.4 m wide at scale 1.
-import { CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2 } from 'three';
+import { AdditiveBlending, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
 import { mats } from './mats.js';
 import { merge } from './geo.js';
 export const meta = {
   id: 'imam-reza-shrine/chandelier', name: { fa: 'چلچراغ بلور', en: 'Crystal chandelier' }, kind: 'prop', place: 'imam-reza-shrine', made: 'code',
   size: { w: 2.5, d: 2.5, h: 3.4 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'], budget: { tris: 5200 },
 };
-let GEO = null, MAT = null;
+let GEO = null, MAT = null, HALO = null;
+// where the chandeliers hang, for the mirror work: the six nearest the eye light it (aine.js)
+const HUNG = []; export const NEAR = { value: Array.from({ length: 6 }, () => new Vector3(0, -999, 0)) };
+export function nearLamps(eye) { const q = HUNG.map((p) => [p.distanceToSquared(eye), p]).sort((a, b) => a[0] - b[0]); NEAR.value.forEach((v, i) => (q[i] ? v.copy(q[i][1]) : v.set(0, -999, 0))); }
+function halo() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 63); q.addColorStop(0, 'rgba(255,240,205,0.9)'); q.addColorStop(0.18, 'rgba(255,232,190,0.42)'); q.addColorStop(0.5, 'rgba(255,220,170,0.1)'); q.addColorStop(1, 'rgba(255,215,160,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new CanvasTexture(c); }
 function strands() { // hanging strings of faceted beads, open between them
   const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
   for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { const x = 16 + i * 32, y = 16 + j * 32, s = j === 7 ? 15 : 12; for (const [dx, col] of [[-1, '#ffffff'], [1, '#9fb0c0']]) { g.fillStyle = (i + j) % 3 ? col : dx < 0 ? '#e9dcc0' : '#ffffff'; g.beginPath(); g.moveTo(x, y - s - 3); g.lineTo(x + dx * s * 0.8, y); g.lineTo(x, y + s + 3); g.fill(); } }
@@ -26,7 +30,9 @@ function geometry() {
 }
 export function chandeliers(ctx, at) { // at: [x, y, z, scale]
   const K = mats(ctx), G = new Group(), M = new Matrix4(); G.name = 'chandeliers';
-  MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 0.55 }); MAT.emissiveMap = MAT.map;
-  geometry().forEach((g, j) => { const q = new InstancedMesh(g, [K.goldIn, K.lampIn, MAT][j], at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); }); return G;
+  MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 0.95 }); MAT.emissiveMap = MAT.map;
+  geometry().forEach((g, j) => { const q = new InstancedMesh(g, [K.goldIn, K.lampIn, MAT][j], at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); });
+  const P = []; for (const [x, y, z, s] of at) { HUNG.push(new Vector3(x, y + 0.4 * s, z)); P.push(x, y + 0.35 * s, z); }   // the soft light round each one
+  HALO ||= new PointsMaterial({ map: halo(), size: 5.2, transparent: true, opacity: 0.62, depthWrite: false, blending: AdditiveBlending, fog: false }); const p = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)), HALO); p.userData.noCollide = true; G.add(p); return G;
 }
 export function build(ctx) { const G = chandeliers(ctx, [[0, 1, 0, 1]]); G.name = meta.id; return G; }

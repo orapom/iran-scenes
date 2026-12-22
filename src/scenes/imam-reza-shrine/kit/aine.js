@@ -4,6 +4,7 @@
 // (its alpha: 1 painted, 0 mirror).
 import { CanvasTexture, DoubleSide, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 import { shrineShared } from '../../../lib/shrine/context.js';
+import { NEAR } from './chandelier.js';
 export const meta = {
   id: 'imam-reza-shrine/mirror-work', name: { fa: 'آینه‌کاری رواق‌ها', en: 'Mirror work of the halls' }, kind: 'material', place: 'imam-reza-shrine', made: 'code',
   sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'],
@@ -20,15 +21,15 @@ export function sheet(kind) {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.repeat.set(1, 1); return t;
 }
 export function aine(S, kind) {
-  const m = new MeshStandardMaterial({ color: '#eef1f4', metalness: 1, roughness: 0.1, envMap: S.env.room, envMapIntensity: 1.35, side: DoubleSide, map: sheet(kind) });
-  m.onBeforeCompile = (sh) => {
+  const m = new MeshStandardMaterial({ color: '#eef1f4', metalness: 1, roughness: 0.34, envMap: S.env.room, envMapIntensity: 1.35, side: DoubleSide, map: sheet(kind) });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uNear = NEAR;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn;').replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec4 q = vec4(position, 1.0); mat3 r = mat3(modelMatrix);
       #ifdef USE_INSTANCING
       q = instanceMatrix * q; r = r * mat3(instanceMatrix);
       #endif
       vWp = (modelMatrix * q).xyz; vWn = r * normal; }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; vec3 fac, lean; float paint, edge, glint;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; uniform vec3 uNear[6]; vec3 fac, lean; float paint, edge, glint;')
       .replace('#include <map_fragment>', `
         { vec4 t = texture2D(map, vMapUv); paint = smoothstep(0.3, 0.6, t.a);
           vec3 aw = abs(normalize(vWn)); vec2 p = aw.x > aw.y && aw.x > aw.z ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
@@ -37,9 +38,11 @@ export function aine(S, kind) {
           fac = fract(sin(vec3(dot(key, vec3(12.99, 78.23, 37.7)), dot(key, vec3(39.35, 11.13, 83.1)), dot(key, vec3(73.1, 27.9, 51.7)))) * 43758.55);
           vec3 b = up > 0.5 ? vec3(1.0 - f.x, 1.0 - f.y, f.x + f.y - 1.0) : vec3(f, 1.0 - f.x - f.y); edge = 1.0 - smoothstep(0.03, 0.10, min(b.x, min(b.y, b.z)));
           // regular three-sided pyramids: each triangle is cut in three from its middle and every cut leans its own way
-          float bi = b.x < b.y ? (b.x < b.z ? 0.0 : 2.0) : (b.y < b.z ? 1.0 : 2.0), an = bi * 2.0944 + up * 3.1416 + (fac.x - 0.5) * 0.9; lean = vec3(cos(an), sin(an), 0.0) * (0.55 + 0.35 * fac.y); lean = aw.x > aw.y && aw.x > aw.z ? lean.zyx : (aw.y > aw.z ? lean.xzy : lean);
-          fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); glint = smoothstep(0.95, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0)));
-          diffuseColor.rgb *= vec3(0.96, 0.98, 1.0) * (0.24 + 0.72 * fac.z * fac.z); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.4); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
+          float bi = b.x < b.y ? (b.x < b.z ? 0.0 : 2.0) : (b.y < b.z ? 1.0 : 2.0), an = bi * 2.0944 + up * 3.1416 + (fac.x - 0.5) * 0.12; lean = vec3(cos(an), sin(an), 0.0) * (0.6 + 0.12 * fac.y); lean = aw.x > aw.y && aw.x > aw.z ? lean.zyx : (aw.y > aw.z ? lean.xzy : lean);
+          fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); vec3 Nw = normalize(vWn); if (dot(Nw, v) < 0.0) Nw = -Nw; vec3 rv = reflect(-v, Nw); float hot = 0.0;
+          for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6);
+          glint = smoothstep(0.965 - 0.2 * hot, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0)));
+          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * (0.17 + 0.3 * fac.z) * (0.62 + 1.25 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.25); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.55, max(paint, edge * 0.5));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * 0.62 * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')

@@ -214,27 +214,25 @@ export function netTexture() {
   return { map: t1, normalMap: t2 };
 }
 
-// (round 7) what goes on and in the modelled back wall (c2): the dark-blue tile band across it at 7.2-8.0 m (its
-// text is not published: plain, between gilded rules), the navy tile panel framing the central door's head, the door's
+// (round 7) what goes on and in the modelled back wall (c2): the gilded band across it at 7.2-8.0 m (its
+// text is not published: scrollwork between plain rules), the navy tile panel framing the central door's head, the door's
 // gilded lattice (a diagonal grille over the upper part, upright bars below) set 0.5 m back, the low side doors' dark
 // leaves and the small window at the back of the tympanum's niche (lit by night)
 export function backWall(G, U, env) {
   const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
-  const navyT = mk(1024, 80, (g, w, h) => {
-    g.fillStyle = '#1e2752'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '60,80,140' : '10,14,40'},${0.15 + Math.random() * 0.2})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 2 + Math.random() * 4); }
-    g.fillStyle = '#c9a85a'; g.fillRect(0, 4, w, 4); g.fillRect(0, h - 8, w, 4);
-    g.fillStyle = '#e8e2cf'; g.fillRect(0, 10, w, 2); g.fillRect(0, h - 12, w, 2);
-  });
-  const tileM = new MeshStandardMaterial({ map: navyT, roughness: 0.3, envMap: env.day, envMapIntensity: 0.5, emissive: new Color(0x0d1226), emissiveIntensity: 0 });
-  const band = box(-OW, OW, 7.2, 8.0, ZB + 0.07 - 0.01, ZB + 0.13); const bm = new Mesh(band, tileM); bm.receiveShadow = true; G.add(bm);
+  const sp4 = painter(512, 256, 4.2, 2.1, -2.1, 173); sp4.arabesque(rectPts(-2.1, 2.1, 0, 2.1), { bg: '#3b466e', S: 0.5, style: 1, border: false });
+  const spT = mk(512, 256, (g) => g.drawImage(sp4.ca, 0, 0));
+  const goldBand = mk(1024, 80, (g, w, h) => { g.fillStyle = '#c99b45'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(96,58,12,0.55)'; g.lineWidth = 3; for (let x = 0; x < w; x += 40) { const s = (x / 40) % 2 ? 1 : -1; g.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20, q = 20 * (1 - t * 0.85); g.lineTo(x + 20 + Math.cos(s * t * 8) * q, h / 2 + Math.sin(s * t * 8) * q); } g.stroke(); } g.fillStyle = '#e6c57c'; g.fillRect(0, 3, w, 5); g.fillRect(0, h - 8, w, 5); });
+  const bandM = new MeshStandardMaterial({ map: goldBand, metalness: 0.75, roughness: 0.32, envMap: env.day, envMapIntensity: 1.1, emissive: new Color(0xffc060), emissiveMap: goldBand, emissiveIntensity: 0 });
+  const tileM = new MeshStandardMaterial({ map: spT, roughness: 0.3, envMap: env.day, envMapIntensity: 0.5, emissive: new Color(0x0d1226), emissiveIntensity: 0 });
+  const band = box(-OW, OW, 7.2, 8.0, ZB + 0.07 - 0.01, ZB + 0.13); const bm = new Mesh(band, bandM); bm.receiveShadow = true; G.add(bm);
   { const uv = band.attributes.uv; const p = band.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + OW) / (2 * OW), (p.getY(i) - 7.2) / 0.8); }
   // the navy spandrel panel round the door's head
   const doorPts = persianArch(-1.85, 1.85, 0, 5.2, 1.3, 16);
   const ap = persianArch(-1.85, 1.85, 5.2, 5.2, 1.3, 16).slice(1, -1);
   const head = shapeOf([[-2.1, 5.2], ...ap, [2.1, 5.2], [2.1, 6.95], [-2.1, 6.95]].reverse());
   const hg = new ShapeGeometry(head); hg.translate(0, 0, ZB + 0.075);
-  { const uv = hg.attributes.uv; const p = hg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 2.1) / 4.2 * 0.4, 0.5); }
+  { const uv = hg.attributes.uv; const p = hg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 2.1) / 4.2, (p.getY(i) - 5.2) / 2.1); }
   G.add(new Mesh(hg, tileM));
   // the door's lattice
   const latT = mk(256, 384, (g, w, h) => {
@@ -259,6 +257,6 @@ export function backWall(G, U, env) {
   for (const [x, y, z, k] of [[-3.83, 6.35, ZB - 0.3, 1.0], [3.83, 6.35, ZB - 0.3, 1.0], [-3.83, 3.85, ZB - 0.25, 0.9], [3.83, 3.85, ZB - 0.25, 0.9], [0, 9.9, ZB - 0.6, 1.6]]) {
     const sp = new Sprite(nicheGlow); sp.position.set(x, y, z); sp.scale.set(k, k, 1); G.add(sp);
   }
-  G.userData.backWall = { tileM, latM, darkM, nicheGlow };
+  G.userData.backWall = { bandM, tileM, latM, darkM, nicheGlow };
 }
 export const tex = (c, srgb) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; };

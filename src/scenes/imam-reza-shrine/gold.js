@@ -87,7 +87,7 @@ export function goldMaterial(U, tex, env, o = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vNw;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWq = (modelMatrix * vec4(transformed, 1.0)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp, uRep; uniform vec3 uGoldFlood, uFloodY, uGlowCol; uniform sampler2D tGData; varying vec3 vWq; varying vec3 vNw; vec3 gFac = vec3(0.5); float gFacK = 0.0;')
-      .replace('#include <map_fragment>', m.map ? `vec4 gT = texture2D(map, vMapUv * uRep); diffuseColor.rgb *= gT.rgb;` : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.25);')
+      .replace('#include <map_fragment>', m.map ? `vec4 gT = texture2D(map, vMapUv * uRep); ${o.even ? `gT = mix(gT, vec4(0.9, 0.87, 0.82, 0.2), ${o.even.toFixed(2)});` : ''} diffuseColor.rgb *= gT.rgb;` : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.25);')
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${o.facets ? `{
           // mirror mosaic (aine-kari): small diamond facets of mirror glass set in the gilding, each at its own tilt
@@ -115,7 +115,7 @@ export function goldMaterial(U, tex, env, o = {}) {
           float h = clamp((vWq.y - uFloodY.x) / uFloodY.y, 0.0, 1.0);
           float face = 0.45 + 0.55 * clamp(dot(normalize(vNw), normalize(vec3(-0.15, 0.25, 1.0))), 0.0, 1.0);
           float up = mix(1.0, ${(o.upMin ?? 0.55).toFixed(2)}, h);
-          totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * mix(uGoldFlood * diffuseColor.rgb, vec3(1.2, 0.84, 0.16) * (0.6 + 0.55 * gFac.z), ${(o.white ?? 0).toFixed(2)}) * mix(1.0, face, uFloodY.z) * up * (0.55 + 0.7 * pow(gT.r, 3.0));
+          totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * mix(uGoldFlood * diffuseColor.rgb, vec3(1.2, 0.84, 0.16) * ${o.even ? '0.88' : '(0.6 + 0.55 * gFac.z)'}, ${(o.white ?? 0).toFixed(2)}) * mix(1.0, face, uFloodY.z) * up * (0.55 + 0.7 * pow(gT.r, 3.0));
           ${o.data ? 'totalEmissiveRadiance += uLamp * gDd.r * uGlowCol * 1.4;' : ''}
           ${o.aoE ? `totalEmissiveRadiance *= mix(1.0, vColor.r, ${o.aoE.toFixed(2)});` : ''}
         }`);

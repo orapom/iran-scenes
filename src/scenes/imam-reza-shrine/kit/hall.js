@@ -19,7 +19,7 @@ const DADO = 1.7, SH = 4;                              // the marble dado's heig
 function pendentive([ax, bx, az, bz], cx, cz, r, y0, y1, N = 64, L = 7) {
   const P = [], U = [], I = [];
   for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a), R = Math.min(c > 1e-6 ? (bx - cx) / c : c < -1e-6 ? (ax - cx) / c : 1e9, s > 1e-6 ? (bz - cz) / s : s < -1e-6 ? (az - cz) / s : 1e9);
-    for (let j = 0; j <= L; j++) { const t = j / L, k = r + (R - r) * Math.cos(t * Math.PI / 2), y = y0 + (y1 - y0) * Math.sin(t * Math.PI / 2); P.push(cx + c * k, y, cz + s * k); U.push(a * r / SH, (y + k) / SH); if (i < N && j < L) { const q = i * (L + 1) + j; I.push(q, q + L + 1, q + 1, q + 1, q + L + 1, q + L + 2); } } }
+    for (let j = 0; j <= L; j++) { const t = j / L, k = r + (R - r) * Math.cos(t * Math.PI / 2), y = y0 + (y1 - y0) * Math.sin(t * Math.PI / 2); P.push(cx + c * k, y, cz + s * k); if (y1 - y0 < 2) U.push((cx + c * k) / SH, (cz + s * k) / SH); else U.push(a * r / SH, (y + k) / SH); if (i < N && j < L) { const q = i * (L + 1) + j; I.push(q, q + L + 1, q + 1, q + 1, q + L + 1, q + L + 2); } } }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 export function hall(ctx, H) {
