@@ -7,6 +7,7 @@ import { mats } from './mats.js';
 import { bins, box, deep, planarUV, plate, reveal } from './geo.js';
 import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
+import { goldSheet } from './gold-recess.js';
 import { archPts, persianArch, rectPts } from '../paint.js';
 export const meta = {
   id: 'imam-reza-shrine/iwan-kit', name: { fa: 'ایوان صحن‌ها', en: 'Courtyard iwan' }, kind: 'building-part', place: 'imam-reza-shrine', made: 'code',
@@ -23,7 +24,9 @@ export function iwan(ctx, I) {
   B.add(shell, box(-w / 2, w / 2, apex + 0.05, h, -d, F - 0.03), box(-aw / 2, aw / 2, ph + 1, apex + 0.06, -d, -rd - 0.05)); B.add(K.stone, box(-w / 2 - 0.12, w / 2 + 0.12, h, h + 0.25, F - 0.3, F + 0.12)); B.add(K.roofing, box(-w / 2 - 0.05, w / 2 + 0.05, h, h + 0.2, -d, F - 0.3));
   // the recess: side walls and back in bays of two storeys, the hood over them
   const bay = look === 'gold' ? K.gold : K.front(mk), st = sp * 0.86, wall = (x0, x1, pts) => { const n = Math.max(1, Math.round((x1 - x0) / 3)), g = plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - x0) / (x1 - x0) * n, P.getY(i) / (st + 0.3) * 0.96); return deep(g, 0.55); };
-  const door = open ? archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15) : null; B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
+  const door = open ? archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15) : null;
+  if (look === 'gold') { const one = (x0, x1, pts) => planarUV(plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), x0, x1 - x0, st + 0.3), sd = goldSheet(K, rd + F, st + 0.3, null); B.add(goldSheet(K, aw, st + 0.3, [pw, ph]), one(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd)); B.add(sd, one(-F, rd).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), one(-rd, F).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0)); }
+  else B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
   const hood = muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
   const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.55);
   { const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
@@ -35,7 +38,11 @@ export function iwan(ctx, I) {
     for (const s of [-1, 1]) B.add(K.wood, box(s * pw / 2, s * (pw / 2 - 0.12), 0, ph * 0.72, -rd - 1.6, -rd - 0.1));
   } else { const q = archPts(-pw / 2, pw / 2, 0, ph * 0.7, 8, 0.15); B.add(K.wood, plate(q, [], -rd + 0.05)); }
   for (const s of [-1, 1]) B.add(K.lampGlass, new SphereGeometry(0.16, 8, 6).translate(s * aw * 0.3, sp * 0.6, -rd * 0.5));
-  if (I.flank) for (const s of [-1, 1]) { // the two-storey wings beside the new courts' iwans: a door bay below, a window above
+  if (I.flank > 1) for (const s of [-1, 1]) { // the great wings of the Razavi iwans: one broad pointed arch in a tall frame (photo air5)
+    const fw = I.flank, a = s * w / 2, b = s * (w / 2 + fw), x0 = Math.min(a, b), H2 = h * 0.52, S2 = { aw: fw * 0.5, sp: H2 * 0.48, rise: fw * 0.23 }, m2 = sheet(K, 'brick', { w: fw, h: H2 }, S2), q = persianArch(-S2.aw / 2, S2.aw / 2, 0, S2.sp, S2.rise), cx = (a + b) / 2;
+    B.add(m2, deep(planarUV(plate(rectPts(-fw / 2, fw / 2, 0, H2), [q], 0), -fw / 2, fw, H2), 0).translate(cx, 0, 0.3), reveal(q.slice(1).concat([q[0]]).reverse(), 0.3, -3.2, (x, y) => [0.02, y / H2]).translate(cx, 0, 0));
+    B.add(K.front('pale', true, 0), deep(planarUV(plate(q, [], 0), -S2.aw / 2 - 0.6, S2.aw + 1.2, S2.sp + S2.rise + 2.4), 1).translate(cx, 0, -3.2)); B.add(shell, box(x0, x0 + fw, 0, H2 - 0.02, -d * 0.5, -3.25), box(x0, cx - S2.aw / 2 - 0.02, 0, H2 - 0.02, -3.25, 0.27), box(cx + S2.aw / 2 + 0.02, x0 + fw, 0, H2 - 0.02, -3.25, 0.27), box(x0, x0 + fw, S2.sp + S2.rise + 0.05, H2 - 0.02, -3.25, 0.27)); B.add(K.stone, box(x0, x0 + fw, H2, H2 + 0.25, -0.2, 0.42)); B.add(K.roofing, box(x0, x0 + fw, H2 - 0.02, H2 + 0.1, -d * 0.5, -0.2)); }
+  else if (I.flank) for (const s of [-1, 1]) { // the two-storey wings beside the new courts' iwans: a door bay below, a window above
     const a = s * w / 2, b = s * (w / 2 + 4.2), H2 = h * 0.72, g = plate(rectPts(Math.min(a, b), Math.max(a, b), 0, H2), [], F - 0.12), P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) u.setXY(i, (P.getX(i) - Math.min(a, b)) / 4.2, P.getY(i) / H2);
     B.add(K.front('pale', false, 1), deep(g, 0.4)); B.add(shell, box(a, b, 0, H2 - 0.02, -Math.min(d, 4), F - 0.16)); B.add(K.stone, box(a, b + s * 0.1, H2, H2 + 0.2, -Math.min(d, 4), F)); }
   if (I.clock) { // a square turret with a dial on each face under a small gilt dome
@@ -50,7 +57,7 @@ export function iwan(ctx, I) {
   G.add(...B.mesh('iwan').children);
   const hb = bins(); hb.add(hm, hood); // the hood keeps its baked shade
   const { Mesh } = K.three; const hmesh = new Mesh(hood, hm); hmesh.receiveShadow = true; G.add(hmesh);
-  if (I.towers) for (const s of [-1, 1]) { const t = minaretInto(K, { r: w > 20 ? 2.3 : 1.5, foot: 0, top: I.towers, look: w > 20 ? 'razavi' : 'brick', }); t.position.set(s * (w / 2 + (w > 20 ? 2.6 : 1.7)), 0, -2.2); G.add(t); }
+  if (I.towers) for (const s of [-1, 1]) { const t = minaretInto(K, { r: w > 20 ? 3.4 : 1.5, foot: 0, top: I.towers, look: w > 20 ? 'razavi' : 'brick', }); t.position.set(s * (w / 2 + (w > 20 ? 7.2 : 1.7)), 0, w > 20 ? -8 : -2.2); G.add(t); }
   G.userData = {}; return G;
 }
 export function build(ctx) { return iwan(ctx, { w: 14, h: 18, d: 10, open: true, look: 'tile' }); }

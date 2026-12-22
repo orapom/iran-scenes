@@ -8,12 +8,12 @@ export const meta = {
   sources: ['src/scenes/imam-reza-shrine/PLAN.md#iwans'],
 };
 export const PAL = {
-  tile: { out: '#6f7da0', c: ['#e6e2d6', '#2c3a72', '#4b8fa6'], band: '#1f2d68', rim: '#e4e0d4', strip: '#8792ad', frieze: '#c9b477', span: '#2a3a7c', panel: ['#2e7f96', '#c9a75c', '#26367a'], rope: '#3b9aa8', dado: '#cbb9ac' },
-  gold: { out: '#8a97ae', c: ['#efeadd', '#2f3d78', '#5aa0b0'], band: '#5d6fa0', rim: '#efeadd', strip: '#7f8cab', frieze: '#31407c', span: '#54417a', panel: ['#2c3568', '#8792ad', '#2c3568'], rope: '#d7a548', dado: '#d3c3b8', slim: true },
+  tile: { out: '#6f7da0', c: ['#e6e2d6', '#2c3a72', '#4b8fa6'], band: '#1f2d68', rim: '#e4e0d4', strip: '#8792ad', frieze: '#c9b477', span: '#2a3a7c', panel: ['#34557f', '#6f7da0', '#2c3c7c'], rope: '#3b9aa8', dado: '#cbb9ac' },
+  gold: { out: '#8a97ae', c: ['#efeadd', '#2f3d78', '#5aa0b0'], band: '#5d6fa0', rim: '#efeadd', strip: '#7f8cab', frieze: '#31407c', span: '#4a4478', panel: ['#2c3568', '#8792ad', '#2c3568'], rope: '#d7a548', dado: '#d3c3b8', slim: true },
   abbasi: { out: '#a9adae', c: ['#ece6cf', '#4a6394', '#cfb35e'], band: '#b5ad86', rim: '#f0ead6', strip: '#6a83ab', frieze: '#5f7ba6', span: '#c3bd9c', panel: ['#44609a', '#bda75e', '#6f8fa8'], rope: '#d9c072', dado: '#c9b4a4' },
-  mosaic: { out: '#3f7b8e', c: ['#eadfbf', '#1d3a78', '#d0a94c'], band: '#1a2f6c', rim: '#eadfbf', strip: '#b98f58', frieze: '#1f3f86', span: '#1f5f92', panel: ['#1b8496', '#c98f34', '#1d3a80'], rope: '#2c94a4', dado: '#c9c2ae' },
-  pale: { out: '#a3abb0', c: ['#f0ece0', '#33447c', '#4f93a2'], band: '#304384', rim: '#efebdf', strip: '#6f86a4', frieze: '#2f4580', span: '#5b6ea0', panel: ['#3f8a9c', '#caa968', '#3c5290'], rope: '#4aa0a8', dado: '#d5d2ca' },
-  brick: { out: '#9aa3a8', c: ['#efece4', '#26344f', '#3f7f86'], band: '#4d5d70', rim: '#eeebe2', strip: '#7c8b96', frieze: '#7a3a34', span: '#66443f', panel: ['#2f6f7c', '#8d5a44', '#33445e'], rope: '#5e8f96', dado: '#cdc9c0' },
+  mosaic: { out: '#3f7b8e', c: ['#eadfbf', '#1d3a78', '#d0a94c'], band: '#1a2f6c', rim: '#eadfbf', strip: '#b98f58', frieze: '#1f3f86', span: '#1f5f92', panel: ['#23507f', '#2b6680', '#23457c'], rope: '#2c94a4', dado: '#c9c2ae' },
+  pale: { out: '#a3abb0', c: ['#f0ece0', '#33447c', '#4f93a2'], band: '#304384', rim: '#efebdf', strip: '#6f86a4', frieze: '#2f4580', span: '#5b6ea0', panel: ['#4a8494', '#9aa0a0', '#3f558c'], rope: '#4aa0a8', dado: '#d5d2ca' },
+  brick: { out: '#6d5a5e', c: ['#efece4', '#2f3a5c', '#5f9aa2'], band: '#66758f', rim: '#f0ede4', strip: '#6a575b', frieze: '#56607f', span: '#6a5a68', panel: ['#5f4e55', '#5a4c58', '#5f4e55'], rope: '#8fb0b4', dado: '#1f5148' },
 };
 export function sheet(K, look, I, { aw, sp, rise }) {
   const { w, h } = I, L = PAL[look] || PAL.tile;
@@ -27,7 +27,7 @@ export function sheet(K, look, I, { aw, sp, rise }) {
     // the spandrels
     const s1 = Math.min(x1 - 0.12, aw / 2 + Math.max(0.5, (x1 - aw / 2) * 0.35)), y2 = y1 - fh - 0.2; p.arabesque(rectPts(-s1, s1, sp - 0.4, y2), { bg: L.span, S: 0.8, style: 3, borderCol: L.rim, bw: 0.07 });
     // the sides: framed panels one over the other, or slim dark niches between them (the gold iwans)
-    const c = (aw / 2 + 0.3 + x1) / 2, hw = Math.max(0.3, (x1 - aw / 2 - 0.3) / 2 - 0.08); for (const s of [-1, 1]) for (let y = D + 0.15, j = 0; y < y1 - fh - 0.6; j++) { const slim = L.slim && j % 2, e = Math.min(y + (slim ? 3 : 2.2), y1 - fh - 0.2), q = rectPts(s * c - hw, s * c + hw, y, e - 0.12); if (Math.abs(s * c) + 0.1 < s1 && y > sp - 0.6) break; p.arabesque(q, { bg: L.panel[j % 3], S: Math.min(0.5, hw), style: j % 2, borderCol: L.rim, bw: 0.05 }); const a = archPts(s * c - hw * 0.55, s * c + hw * 0.55, y + 0.15, e - 0.45 - hw * 0.5, 8, 0.2); if (slim) { p.fill(a, '#141a2c', 0.4, 0.3, 0.3); p.stroke(a, L.rim, 0.06, 0.7); } y = e; }
+    const c = (aw / 2 + 0.3 + x1) / 2, hw = Math.max(0.3, (x1 - aw / 2 - 0.3) / 2 - 0.08); for (const s of [-1, 1]) for (let y = D + 0.15, j = 0; y < y1 - fh - 0.6; j++) { const slim = L.slim && j % 2, e = Math.min(y + (slim ? 3 : 2.2), y1 - fh - 0.2), q = rectPts(s * c - hw, s * c + hw, y, e - 0.12); if (Math.abs(s * c) + 0.1 < s1 && y > sp - 0.6) break; p.arabesque(q, { bg: L.panel[slim ? 1 : 0], v: 0, S: Math.min(0.5, hw), style: 0, borderCol: L.rim, bw: 0.05 }); const a = archPts(s * c - hw * 0.55, s * c + hw * 0.55, y + 0.15, e - 0.45 - hw * 0.5, 8, 0.2); if (slim) { p.fill(a, '#141a2c', 0.4, 0.3, 0.3); p.stroke(a, L.rim, 0.06, 0.7); } y = e; }
     const ar = persianArch(-aw / 2, aw / 2, 0, sp, rise); p.stroke(ar, L.rim, 0.78, 0.6); p.stroke(ar, L.rope, 0.6, 0.85); p.stroke(ar, L.rim, 0.14, 0.8);
     p.fill(rectPts(-b, b, 0, D), L.dado, 0, 0.35, 0.62); for (let x = -b; x < b; x += 1.1) p.stroke([[x, 0], [x, D]], '#9d8f86', 0.02, 0.5, true); p.stroke([[-b, D], [b, D]], L.rim, 0.1, 0.7, true); p.weather(-b, b, h, 2); return p;
   }, `iwan-${look}-${w}-${h}`);

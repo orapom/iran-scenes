@@ -4,6 +4,7 @@ import { CylinderGeometry, Group, Mesh } from 'three';
 import { mats } from './mats.js';
 import { bins, box, compact, floorPlane, plate, side } from './geo.js';
 import { range } from './range.js';
+import { razaviRange } from './razavi-range.js';
 import { iwan } from './iwan.js';
 import { lamps } from './lamp-standard.js';
 import { fountain } from './fountain.js';
@@ -14,13 +15,13 @@ export const meta = {
   id: 'imam-reza-shrine/courtyard', name: { fa: 'صحن', en: 'Courtyard' }, kind: 'building', place: 'imam-reza-shrine', made: 'code',
   size: { w: 88, d: 52, h: 28 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#courtyards'], budget: { tris: 200000 },
 };
-const TALL = { jomhouri: 8.6, quds: 8.6, razavi: 14, goharshad: 12, kowsar: 10.5, ghadir: 10.5, mojtaba: 10.5 };
+const TALL = { jomhouri: 8.6, quds: 8.6, razavi: 11, goharshad: 12, kowsar: 10.5, ghadir: 10.5, mojtaba: 10.5 };
 export function courtyard(ctx, C, o = {}) {
   const K = mats(ctx), G = new Group(), R = C.rect, H = TALL[C.id] || 12, D = C.depth, walls = new Group(), ground = new Group(); G.name = 'court-' + C.id; ground.name = 'ground-' + C.id;
   for (const k of ['s', 'n', 'e', 'w']) {
     if ((C.skip || []).includes(k)) continue; const T = side(R, k), iw = C.iwans.filter((i) => i.side === k).map((i) => ({ ...i, s: T.s(i.at) })).sort((a, b) => a.s - b.s), segs = []; let s = 0;
-    for (const i of iw) { segs.push([s, i.s - i.w / 2 - (i.flank ? 4.2 : 0)]); s = i.s + i.w / 2 + (i.flank ? 4.2 : 0); } segs.push([s, T.L]);
-    const g = new Group(); g.position.set(T.x, 0, T.z); g.rotation.y = T.rot; g.add(...range(ctx, { segs: segs.filter(([a, b]) => b - a > 0.05), H, d: D, look: C.style, one: C.storeys === 1 }));
+    for (const i of iw) { segs.push([s, i.s - i.w / 2 - (i.flank === true ? 4.2 : i.flank || 0)]); s = i.s + i.w / 2 + (i.flank === true ? 4.2 : i.flank || 0); } segs.push([s, T.L]);
+    const g = new Group(); g.position.set(T.x, 0, T.z); g.rotation.y = T.rot; { const q = segs.filter(([a, b]) => b - a > 0.05); g.add(...(C.style === 'razavi' ? razaviRange(ctx, { segs: q, H, d: D }) : range(ctx, { segs: q, H, d: D, look: C.style, one: C.storeys === 1 }))); }
     for (const i of iw) { const q = iwan(ctx, i); q.position.x = i.s; g.add(q); if (i.open) { const f = new Mesh(floorPlane(i.s - i.w * 0.32, i.s + i.w * 0.32, -i.d - 0.6, 0.02, 0.012, 1), K.marble); f.receiveShadow = true; const h = new Group(); h.position.copy(g.position); h.rotation.copy(g.rotation); h.add(f); ground.add(h); } } walls.add(g);
   }
   const cb = bins(); for (const [x, sx] of [[R.x0, -1], [R.x1, 1]]) for (const [z, sz] of [[R.z0, -1], [R.z1, 1]]) { const kx = sx < 0 ? 'w' : 'e', kz = sz < 0 ? 's' : 'n'; if ((C.skip || []).some((q) => q === kx || q === kz)) continue; cb.add(K.brick, box(x, x + sx * D, 0, H - 0.45, z, z + sz * D)); } if (!(C.skip || []).length) walls.add(cb.mesh('corners'));
@@ -34,7 +35,7 @@ export function courtyard(ctx, C, o = {}) {
   const B = bins(), S = bins(), things = [];
   for (const p of POOLS.filter((q) => inR(q, R))) pool(K, B, S, ground, posts, p, things);
   for (const k of KIOSKS.filter((q) => inR(q, R))) kiosk(K, S, k);
-  for (const [x0, x1, z0, z1] of CARPETS) if (inR({ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, R) && !(C.id === 'enghelab' && z0 < 30)) for (let z = z0; z + 1.2 <= z1; z += 1.45) { const g = floorPlane(x0, x1, z, z + 1.2, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, [0, 1, 0, 1][i] * Math.round((x1 - x0) / 0.7), i < 2 ? 1 : 0); B.add(K.carpet, g); }
+  for (const [x0, x1, z0, z1] of CARPETS) if (inR({ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, R) && !(C.id === 'enghelab' && z0 < 30)) for (let z = z0; z + 1.2 <= z1; z += 1.24) { const g = floorPlane(x0, x1, z, z + 1.2, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, [0, 1, 0, 1][i] * Math.round((x1 - x0) / 0.7), i < 2 ? 1 : 0); B.add(K.carpet, g); }
   // lamp posts along the sides of the large courts
   const lp = []; if (R.x1 - R.x0 > 80 && C.id !== 'enghelab') { for (let x = R.x0 + 12; x < R.x1 - 6; x += 24) for (const z of [R.z0 + 9, R.z1 - 9]) if (!POOLS.some((p) => Math.abs(p.x - x) < p.w / 2 + 2 && Math.abs(p.z - z) < p.d / 2 + 2)) lp.push([x, z]); }
   if (lp.length) lamps(K, G, lp, posts, C.id !== 'azadi');

@@ -4,6 +4,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 3 of the whole
+- **Changed:** the inside of the Azadi gold iwan built after its photo (marble dado, gilded sheets with enamel flowers in
+  framed panels, the enamel roundel over the door, a lapis band; `kit/gold-recess.js`); the Jame Razavi courtyard's own
+  arcades (buff brick, single tall arches, windows over niches, dark green star-tile dado; `kit/razavi-range.js`), its
+  iwans taller with broad arched wings, the minarets behind the wings; one calm ground up the sides of every iwan screen
+  instead of a ladder of colours; vaulted bays under the hall domes; the Imam Khomeini portico's ceiling in pale stucco;
+  finer, whiter mirror work; pointed arches on the zarih; crimson carpets laid closer; a warmer city, clearer from the
+  air; a flatter, smoother gold dome on the Quds pavilion.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass3-fable.md`). Codex: unavailable (usage limit).
+- **Left:** its points on arcade relief, the Jomhouri basin's lobes and warm pools of light at night go to pass 4;
+  see also Known gaps in README.md.
+
 ## 2026-12-22: pass 2 of the whole
 - **Changed:** tile motifs at half their old size everywhere, quieter colours on the yellow iwan of the Enghelab court;
   mirror work in darker silver with sharp glints; the tomb chamber open to its dome again; the gold dome smoother, its

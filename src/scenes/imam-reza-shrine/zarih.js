@@ -28,7 +28,7 @@ export function build(ctx) {
   for (const [len, n, off, rot] of [[w, 3, d / 2, 0], [w, 3, d / 2, Math.PI], [d, 4, w / 2, Math.PI / 2], [d, 4, w / 2, -Math.PI / 2]]) {
     const b = len / n, T = (g) => g.translate(0, 0, off).rotateY(rot), at = (g, x, y, z) => T(g.translate(x, y, z)), holes = [];
     for (let i = 0; i < n; i++) {
-      const c = -len / 2 + (i + 0.5) * b, hw = b * 0.36, a = archPts(c - hw, c + hw, y0 + 0.1, sp, 12, 0.16), o = archPts(c - hw - 0.055, c + hw + 0.055, y0 + 0.1, sp, 12, 0.16); holes.push(a);
+      const c = -len / 2 + (i + 0.5) * b, hw = b * 0.36, a = archPts(c - hw, c + hw, y0 + 0.1, sp - 0.05, 12, 0.34), o = archPts(c - hw - 0.055, c + hw + 0.055, y0 + 0.1, sp - 0.05, 12, 0.34); holes.push(a);
       const q = plate(a, [], -0.07), u = q.attributes.uv, p = q.attributes.position; for (let k = 0; k < p.count; k++) u.setXY(k, (p.getX(k) - c) / 0.2, p.getY(k) / 0.2); B.add(net, T(q)); B.add(gold, T(reveal(a, 0.045, -0.09))); B.add(K.goldIn, T(plate([...o, ...a.slice().reverse()], [], 0.045)));
       B.add(gold, at(metre(box(c - hw, c + hw, sp - 0.16, sp - 0.02, -0.07, -0.02)), 0, 0, 0)); // the gilt panel across the arch's foot
       B.add(K.goldIn, at(new SphereGeometry(0.075, 14, 8).scale(1, 1, 0.4), c, 2.46, 0.02)); for (let k = 0; k < 10; k++) { const t = k * Math.PI / 5; B.add(K.goldIn, at(new SphereGeometry(0.026, 6, 5), c + Math.cos(t) * 0.11, 2.46 + Math.sin(t) * 0.11, 0.015)); }

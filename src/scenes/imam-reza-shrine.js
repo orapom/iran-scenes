@@ -80,6 +80,8 @@ function build(ctx) {
       // inside a hall, away from its doors to the open, nothing of the outside is drawn but the courts next door
       const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
       for (const o of [P.goldDome, P.minaret, P.lantern, P.roofRooms, P.domes, P.fabric.userData.city, ...towers]) o.visible = !indoors;
+      if (scene.fog) scene.fog.density = MathUtils.lerp(0.0011, 0.0007, MathUtils.clamp((eye.y - 15) / 60, 0, 1));
+      if (eye.y < 6 && COURTS.slice(0, 5).some((c) => dist(c.rect, eye) === 0)) P.fabric.userData.city.visible = false;   // walls hide it there
       const nr = MathUtils.clamp(eye.y * 0.03, 0.12, 4); if (Math.abs(camera.near - nr) > 0.02) { camera.near = nr; camera.updateProjectionMatrix(); }
       P.zarih.visible = dist(HALLS[0].rect, eye) < 30 && eye.y < 14;
       hooks.update(t, dt, cam);

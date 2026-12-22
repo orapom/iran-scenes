@@ -18,7 +18,7 @@ export const meta = {
 export const BAY = 4.5, BAY_H = 12;      // the painted bay: metres it stands for
 const wrap = (c, srgb = true) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; };
 const LOOK = {
-  tile: { ground: '#26336c', field: '#2a3872', frame: '#8b97b4', edge: '#dcd9cf', band: '#26326a', hood: '#e8e5dc', dado: '#cfcdc6', S: 0.5 },
+  tile: { ground: '#26336c', field: '#2a3872', frame: '#7483a8', edge: '#dcd9cf', band: '#26326a', hood: '#e8e5dc', dado: '#cfcdc6', S: 0.5 },
   mosaic: { ground: '#1f3f78', field: '#23568a', frame: '#b98f58', edge: '#e5dcc4', band: '#1d2f60', hood: '#d9c9a4', dado: '#c9c2ae', S: 0.45 },
   pale: { panel: '#4d628e', ground: '#4a5f86', field: '#3f6f8c', frame: '#a9adb0', edge: '#e6e2d6', band: '#2c3f78', hood: '#cfc7b2', dado: '#d5d2ca', S: 0.42 },
   brick: { ground: '#c9b086', field: '#2d6f86', frame: '#c8ab7c', edge: '#2f8ea0', band: '#23558a', hood: '#d8c39a', dado: '#cdc5b4', S: 0.45 },
@@ -27,7 +27,7 @@ export const OPEN = { low: { w: 3.1, y: 0, sp: 2.7, sh: 0.12, d: 1.0 }, up: { w:
 export const openPts = (o) => archPts(-o.w / 2, o.w / 2, o.y, o.sp, 10, o.sh);
 
 // one bay, 4.5 x 12 m: frame bands, spandrels, the niches' backs (stalactite hood, door below, window above)
-const ALT = { tile: { ground: '#303f7e', field: '#a9a690', hood: '#d9d4c6' }, mosaic: { ground: '#1b7088', field: '#b98a3c', hood: '#d2b77c' }, pale: { ground: '#3c5f86', field: '#8a93a8', panel: '#3f6f8c', hood: '#d8d2c0' } };
+const ALT = { tile: { ground: '#303f7e', field: '#4a5a90', hood: '#d9d4c6' }, mosaic: { ground: '#1b7088', field: '#7d6a44', hood: '#d2b77c' }, pale: { ground: '#3c5f86', field: '#57698f', panel: '#3f6f8c', hood: '#d8d2c0' } };
 function paintBay(k, seed, one, v) {
   const L = v ? { ...LOOK[k], ...ALT[k] } : LOOK[k], p = painter(768, 2048, BAY, BAY_H, -BAY / 2, seed), h = BAY / 2;
   p.fill(rectPts(-h, h, 0, BAY_H), L.frame);
@@ -95,9 +95,9 @@ function pave(kind) {
   return { map: wrap(c), P };
 }
 function carpetTexture() { // red prayer runners: rows of niches between dark borders, 1.2 m deep
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#7c2418'; g.fillRect(0, 0, 256, 512);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#7d1c22'; g.fillRect(0, 0, 256, 512);
   for (const [i, col, w] of [[6, '#2a1512', 12], [18, '#c49a5a', 4], [26, '#3a1a2c', 10], [38, '#b98a4c', 3]]) { g.strokeStyle = col; g.lineWidth = w; g.strokeRect(i, i, 256 - 2 * i, 512 - 2 * i); }
-  g.fillStyle = '#93301f'; g.beginPath(); g.moveTo(56, 470); g.lineTo(56, 190); g.quadraticCurveTo(60, 110, 128, 66); g.quadraticCurveTo(196, 110, 200, 190); g.lineTo(200, 470); g.fill(); g.strokeStyle = '#d2ab68'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = '#97262b'; g.beginPath(); g.moveTo(56, 470); g.lineTo(56, 190); g.quadraticCurveTo(60, 110, 128, 66); g.quadraticCurveTo(196, 110, 200, 190); g.lineTo(200, 470); g.fill(); g.strokeStyle = '#d2ab68'; g.lineWidth = 4; g.stroke();
   g.fillStyle = '#caa05c'; for (let y = 210; y < 460; y += 40) for (let x = 82; x < 190; x += 31) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
   return wrap(c);
 }
@@ -135,7 +135,7 @@ export function mats(ctx) {
   // paving by night: the lamps' warm light on it, uneven as real pools of light are
   const wash = (m) => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f?.call(m, sh, r); sh.uniforms.uLamp = U.uLamp; if (!sh.fragmentShader.includes('uniform float uLamp')) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWsh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWsh = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWsh;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ vec2 q = vWsh.xz / 24.0; float pl = 0.5 + 0.5 * cos(q.x * 6.2832) * cos(q.y * 6.2832); totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * (0.16 + 0.2 * pl); }'); };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWsh;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ vec2 q = vWsh.xz / 24.0; float pl = 0.5 + 0.5 * cos(q.x * 6.2832) * cos(q.y * 6.2832); totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * (0.22 + 0.26 * pl); }'); };
     const key = m.customProgramCacheKey; m.customProgramCacheKey = () => key.call(m) + '-wash'; return m; };
   const roofing = (metal) => lazy('roofing' + metal, () => { const m = new MeshStandardMaterial({ color: metal ? '#a9adb0' : '#aaa294', roughness: metal ? 0.55 : 0.95, metalness: metal ? 0.3 : 0 }); m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -143,7 +143,7 @@ export function mats(ctx) {
       { vec2 p = vWp.xz; float fw = length(fwidth(p)); vec2 a = floor(p / vec2(1.1, 9.0)), b = floor((p + 3.0) / vec2(17.0, 13.0)); float t = 0.82 + 0.2 * rh(a) * (1.0 - smoothstep(0.4, 1.4, fw)) + 0.3 * (rh(b) - 0.4); vec2 f = fract(p / vec2(1.1, 9.0)); t *= 1.0 - 0.2 * step(f.x, 0.05) * (1.0 - smoothstep(0.05, 0.3, fw)); vec2 q = p / 6.0, i = floor(q), u = fract(q); u = u * u * (3.0 - 2.0 * u); float n = mix(mix(rh(i), rh(i + vec2(1, 0)), u.x), mix(rh(i + vec2(0, 1)), rh(i + 1.0), u.x), u.y); t *= 0.8 + 0.35 * n;
         ${metal ? 't *= 0.86 + 0.18 * sin(p.x * 21.0) * (1.0 - smoothstep(0.05, 0.2, fw));' : ''} diffuseColor.rgb *= t; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.44, 0.46), step(0.72, rh(b + 5.0)) * 0.55); }`); sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(1.0, 0.8, 0.56) * 0.07;'); }; m.customProgramCacheKey = () => 'irs-roof' + metal; return m; });
   K = {
-    S, U, wrap, three: { Mesh },
+    S, U, wrap, three: { Mesh }, memo: lazy,
     // any plain material lit from below by the courtyard lamps at night, or (inside: true) by its own lamps day and night
     lit: (m, k, inside) => { m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += ${inside ? '(0.8 + 0.2 * uLamp)' : 'uLamp'} * diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * ${k.toFixed(2)};`); }; m.customProgramCacheKey = () => 'irs-lit' + k + !!inside; return m; },
     shaft: (k) => lazy('shaft-' + k, () => frontMaterial(U, shaftTexture(k, wrap), null, null, 'shaft')),
@@ -175,6 +175,9 @@ export function mats(ctx) {
     get brick() { return flat('brick', '#cdbb9b', 0.9, 0.5); }, get roof() { return std('roof', { color: '#b5aa96', roughness: 0.95 }); }, get plaster() { return flat('plaster', '#d9d2c2', 0.85, 0.45); },
     get stone() { return lazy('stone', () => K.lit(new MeshStandardMaterial({ color: '#c9c5bb', roughness: 0.5 }), 0.22)); }, get dado() { return lazy('dado', () => K.lit(new MeshStandardMaterial({ color: '#b58a5a', roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.4 }), 1.1)); },
     get mirror() { return lazy('mirror', () => aine(S, 'wall')); },
+    // carved white stucco ceilings (the Imam Khomeini hall)
+    get stuccoIn() { return lazy('stuccoIn', () => { const m = K.chased('gold').clone(); m.color.set('#efe9da'); m.metalness = 0; m.roughness = 0.8; m.emissive.set('#000000'); m.emissiveMap = null; return K.lit(m, 0.42, true); }); },
+    get goldSmooth() { return lazy('goldSmooth', () => { const m = goldMaterial(S, plates(), { world: 3.2, key: 'irs-smooth' }); m.side = DoubleSide; m.normalScale?.set(0.12, 0.12); return m; }); },
     get gold() { return lazy('gold', () => { const m = goldMaterial(S, plates(), { world: 2.4, key: 'irs' }); m.side = DoubleSide; return m; }); },
     get goldIn() { return std('goldIn', { color: '#f0c060', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 }); }, get silver() { return std('silver', { color: '#d5d8da', metalness: 1, roughness: 0.25, envMap: S.env.room, envMapIntensity: 1.2 }); },
     get turquoise() { return lazy('turq', () => { const m = new MeshStandardMaterial({ color: '#2f9fb0', roughness: 0.28, envMap: S.env.day, envMapIntensity: 0.55, map: tileGrid('#ffffff') }); m.userData.shrineEnv = true; m.userData.envDay = 0.55; m.userData.envNight = 0.5; m.emissive = new Color('#2f9fb0'); m.userData.lamp = 0.14; return m; }); },
@@ -184,7 +187,7 @@ export function mats(ctx) {
     get leaf() { return lazy('leaf', () => K.lit(new MeshStandardMaterial({ color: '#4c6b35', roughness: 0.9 }), 0.25)); }, get asphalt() { return std('asphalt', { color: '#55565a', roughness: 0.95 }); },
     get lampIn() { return lazy('lampIn', () => new MeshBasicMaterial({ color: '#ffe9c4' })); },
     // far blocks of flats: rows of windows by world height, a share of them lit at night
-    get flats() { return lazy('flats', () => { const m = new MeshStandardMaterial({ color: '#b3a891', roughness: 0.95 }); m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp;
+    get flats() { return lazy('flats', () => { const m = new MeshStandardMaterial({ color: '#c4ae88', roughness: 0.95 }); m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz; vNo = normal;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vWp; varying vec3 vNo; float gW, gR;').replace('#include <color_fragment>', `#include <color_fragment>
         { vec2 q = vec2((abs(vNo.x) > 0.5 ? vWp.z : vWp.x) / 3.4, vWp.y / 3.3); vec2 f = fract(q); gR = fract(sin(dot(floor(q), vec2(12.9, 78.2)) + floor(vWp.x / 44.0) * 3.1) * 43758.5); gW = abs(vNo.y) > 0.5 ? 0.0 : step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.78);
