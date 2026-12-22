@@ -97,7 +97,11 @@ opening (`src/warm.js`). A scene need do nothing, but it can help or spoil it:
 - **Never switch a light's `visible` or `castShadow`** once the scene runs: every lit shader is then made anew. Keep the
   light and set its `intensity` to 0.
 - A material that gets a texture after it was built needs `material.needsUpdate = true`, hidden or not.
-- `warm: false` in what `build` returns turns it off; `object.userData.noWarm = true` leaves out an object and all in it.
+- **The first picture** (23 Dec 2026): just before the first drawing the engine asks for all its shaders together, the shadows' and a
+  mirror's too, so the graphics driver makes them side by side (`src/first-shaders.js`); a scene need do nothing and should not
+  do it itself. `node tools/check-first-draw.mjs <ids> <base url> [<another build's url>]` prints how long the first drawing
+  takes, the shaders missed, and how many pixels differ between two builds.
+- `warm: false` in what `build` returns turns both off; `object.userData.noWarm = true` leaves out an object and all in it.
 - Check: `node tools/check-freeze.mjs <base url> <ids>` prints the longest frame of each first time, and what it was spent on;
   `__view.warm.info()` (`?debug=1`) tells what was made and what is left.
 

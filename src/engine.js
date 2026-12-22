@@ -20,6 +20,7 @@ import { birdMesh } from './bird.js';
 import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 import { warmUp } from './warm.js';
+import { firstShaders } from './first-shaders.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -374,7 +375,10 @@ function* mountSteps(host, sceneDef, opts = {}) {
   // three.js draws the shadow map before it counts the lights, so the first frame made the shadow shaders for no lights and
   // the next shadow (often the first step into explore mode) made them all again: count the lights first
   renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
-  if (place.warm !== false && opts.warm !== false) warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o) });   // shaders of what is not drawn yet, ahead of need (warm.js)
+  if (place.warm !== false && opts.warm !== false) {
+    warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o) });   // shaders of what is not drawn yet, ahead of need (warm.js)
+    firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
+  }
   ready = true;
   resize();
   if (!asleep) requestAnimationFrame(() => { cv.style.opacity = '1'; });
