@@ -98,11 +98,18 @@ return { camera, flock, update, applyColors,
   rises or falls less than `step` from one place to the next; a higher wall, a parapet or a drop over an edge stops
   the visitor (and they slide along it). Give only things that are walked on or stand on the ground without
   overhanging: anything with a hollow under it (a lintel, a roof) belongs in `solids`.
-- **Solids**: every triangle of these objects is set against the body's band, from `step` to `head` m above the
-  ground under it: one crossing the band blocks its cells (walls, columns, statues, glass screens), a low flat one
-  raises the ground there (a boardwalk, a plinth step), one wholly above the head is ignored (lintels, capitals), so
-  doorways stay open. Pass a function to read them as they are when exploring starts; they are read again if their
-  geometry changes. Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
+- **Solids** (22 Dec 2026: judged cell by cell, `src/explore-solids.js`): in each cell, the part of a triangle that lies
+  over it is set against the ground of that very cell. Reaching into the body's band, from `step` to `head` m above
+  it, blocks the cell (walls, columns, statues, glass screens); low and flat raises the ground there (a boardwalk, a
+  plinth step); above the head is ignored. So an arched wall in one piece blocks at its jambs and not under its arch,
+  and a slab or skirting running past a stair blocks only where it is in the way. On an upper floor (`levels`) cells
+  with no ground of that floor are skipped. Pass a function to read solids as they are when exploring starts; they are
+  read again if their geometry changes. Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
+- **Levels of detail** (22 Dec 2026): of a `THREE.LOD` among the solids or the ground, one level always counts, whichever
+  is drawn: the first that has geometry and is not all `noCollide`. No unseen stand-ins are needed for it. Anything
+  else that is hidden (`visible = false`) is no obstacle; a material with `visible: false` still is.
+- **Checks**: `node tools/check-explore-solids.mjs` (walls, arches, slabs, random triangles; run it after any change to
+  explore-solids.js) and `node tools/walk-explore.mjs <url> <x0,z0> <x1,z1>`, which walks a scene with real key presses.
 - **Floors** (`levels`, 22 Dec 2026): `ground` and `solids` are the first floor (id `levelId`, default `'g'`); give each
   further floor as `levels: [{ id, ground: [...], solids: () => [...], posts, bounds, cell }]` (`ground` may be a
   function; `bounds` and `cell` default to the scene's: give a small floor its own bounds). Use the site map's

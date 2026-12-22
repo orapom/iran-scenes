@@ -14,10 +14,11 @@
 // and the bounds. All of that is read once (on the first enter) into two grids over the bounds:
 //   - a height field of the `ground` objects: one top-down orthographic render of their world height into a
 //     texture (no per-triangle raycasts), so steps, landings, wall tops and edges are exact to a cell;
-//   - the `solids`: every triangle that crosses the body's band (from `step` to `head` above the ground under it)
-//     blocks its cells, a low flat one (a boardwalk, a plinth step) raises the ground there, and one wholly above the
-//     head (a lintel, a capital) is ignored, so doorways stay open. Solids are read from the scene graph as it is when
-//     exploring starts, and read again if they change (parts that build later count as they appear).
+//   - the `solids`, cell by cell (explore-solids.js): where a triangle reaches into the body's band (from `step` to `head`
+//     above the ground of that cell) the cell is blocked, where it is low and flat (a boardwalk, a plinth step) it raises
+//     the ground, and where it is above the head (a lintel, an arch) it is ignored, so doorways stay open. Solids are
+//     read from the scene graph as it is when exploring starts, and read again if they change (parts that build later
+//     count as they appear).
 // Several floors (`levels`): each floor has these two grids of its own, made when it is first needed. A stair is given
 // in the ground of both floors it joins; where the floor underfoot ends and another goes on within a step, the walk
 // carries over to it.
@@ -25,7 +26,8 @@
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
-import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3 } from 'three';
+import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3, Raycaster } from 'three';
+import { solidsOnGrid, levelOf } from './explore-solids.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
 export function withExplore(def, hook) {
@@ -99,7 +101,10 @@ export function explorer(ctx, cfg) {
         gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0); }`,
     });
     const rt = new WebGLRenderTarget(nx, nz, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
-    const marked = []; for (const o of ground) o.traverse((m) => { if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); } });
+    const marked = [], shown = [], lods = new Map(); for (const o of ground) o.traverse((m) => {
+      if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); }
+      if (m.isLOD) { const l = levelOf(m, lods, true); if (l) for (const c of m.children) { shown.push([c, c.visible]); c.visible = c === l; } }   // the same level every time
+    });
     const prevRT = renderer.getRenderTarget(), prevOv = scene.overrideMaterial, prevCC = renderer.getClearColor(new Color()), prevCA = renderer.getClearAlpha();
     const prevSh = renderer.shadowMap.needsUpdate, prevAuto = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
@@ -108,7 +113,7 @@ export function explorer(ctx, cfg) {
     const px = new Uint8Array(N * 4); renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, px);
     scene.overrideMaterial = prevOv; renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCC, prevCA);
     renderer.shadowMap.autoUpdate = prevAuto; renderer.shadowMap.needsUpdate = prevSh;
-    for (const m of marked) m.layers.disable(LAYER);
+    for (const m of marked) m.layers.disable(LAYER); for (const [c, v] of shown) c.visible = v;
     rt.dispose(); mat.dispose();
     // screen right is +gx, screen up is -gz: image row 0 (the bottom) is the largest gz
     const H = new Float32Array(N).fill(NaN), K = 16777215;
@@ -136,15 +141,15 @@ export function explorer(ctx, cfg) {
     const { nx, nz, cell, gx0, gz0 } = G;
     if (!G.H0) G.H0 = G.H.slice(); else G.H.set(G.H0);
     for (let k = 0; k < G.blk.length; k++) if (G.blk[k] === 1) G.blk[k] = 0;
-    const H0 = G.H0, H = G.H, blk = G.blk, inv = 1 / cell;
+    const blk = G.blk, inv = 1 / cell;
     const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
-    const line = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2) + 1; for (let s = 0; s <= n; s++) { const t = s / n; mark(Math.floor(ax + (bx - ax) * t), Math.floor(az + (bz - az) * t)); } };
+    const tri = solidsOnGrid(G, { step: STEP, head: HEAD, upper: cur !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
     const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
-    let tris = 0;
+    let tris = 0; const lods = new Map();
     for (const root of solidList()) root.traverse((o) => {
       if (!o.isMesh || !o.geometry?.attributes.position || o.userData.noCollide) return;
-      let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
-      if (!vis) return;
+      // (of a LOD always the same level, whichever is drawn now; what is hidden otherwise is no obstacle)
+      for (let p = o; p; p = p.parent) if (p.parent?.isLOD ? levelOf(p.parent, lods) !== p : !p.visible) return;
       const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count;
       const inst = o.isInstancedMesh ? o.count : 1;
       for (let k = 0; k < inst; k++) {
@@ -154,35 +159,7 @@ export function explorer(ctx, cfg) {
         const nt = idx ? idx.count / 3 : nv / 3;
         for (let t = 0; t < nt; t++) {
           const a = (idx ? idx.getX(t * 3) : t * 3) * 3, b = (idx ? idx.getX(t * 3 + 1) : t * 3 + 1) * 3, c = (idx ? idx.getX(t * 3 + 2) : t * 3 + 2) * 3;
-          const ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2], cx = P[c], cy = P[c + 1], cz = P[c + 2];
-          const i0 = Math.floor(Math.min(ax, bx, cx)), i1 = Math.floor(Math.max(ax, bx, cx)), j0 = Math.floor(Math.min(az, bz, cz)), j1 = Math.floor(Math.max(az, bz, cz));
-          if (i1 < 0 || j1 < 0 || i0 >= nx || j0 >= nz) continue;
-          tris++;
-          const ci = MathUtils.clamp(Math.floor((ax + bx + cx) / 3), 0, nx - 1), cj = MathUtils.clamp(Math.floor((az + bz + cz) / 3), 0, nz - 1);
-          const lo = Math.min(ay, by, cy), hi = Math.max(ay, by, cy);
-          let f = H0[cj * nx + ci]; if (Number.isNaN(f)) f = lo;
-          if (lo > f + HEAD) continue;                              // wholly over the head: a lintel, a capital
-          const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
-          if (hi < f + STEP) {                                      // low: a flat one raises the ground
-            if (Math.abs(area) < 1e-6) continue;
-            const ny = Math.abs(area) * cell * cell / (Math.hypot(...cross(ax, ay, az, bx, by, bz, cx, cy, cz, cell)) || 1);
-            if (ny < 0.6) continue;
-            for (let j = Math.max(0, j0); j <= Math.min(nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(nx - 1, i1); i++) {
-              const px = i + 0.5, pz = j + 0.5;
-              const w1 = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, w2 = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area, w3 = 1 - w1 - w2;
-              if (w1 < -0.05 || w2 < -0.05 || w3 < -0.05) continue;
-              const y = w1 * ay + w2 * by + w3 * cy, q = j * nx + i;
-              if (!(H[q] >= y)) H[q] = y;
-            }
-            continue;
-          }
-          // crosses the band: block its footprint (its edges, and inside it when it lies flat enough to have one)
-          line(ax, az, bx, bz); line(bx, bz, cx, cz); line(cx, cz, ax, az);
-          if (Math.abs(area) > 2) for (let j = Math.max(0, j0); j <= Math.min(nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(nx - 1, i1); i++) {
-            const px = i + 0.5, pz = j + 0.5;
-            const w1 = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, w2 = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area;
-            if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) mark(i, j);
-          }
+          if (tri(P, a, b, c)) tris++;
         }
       }
     });
@@ -191,10 +168,6 @@ export function explorer(ctx, cfg) {
       for (let j = Math.floor(gj - rr); j <= Math.ceil(gj + rr); j++) for (let i = Math.floor(gi - rr); i <= Math.ceil(gi + rr); i++) if (Math.hypot(i + 0.5 - gi, j + 0.5 - gj) <= rr + 0.5) mark(i, j);
     }
     G.sig = signature(); G.tris = tris; G.checked = performance.now();
-  }
-  function cross(ax, ay, az, bx, by, bz, cx, cy, cz, cell) {   // the triangle's normal in metres (x, y, z)
-    const ux = (bx - ax) * cell, uy = by - ay, uz = (bz - az) * cell, vx = (cx - ax) * cell, vy = cy - ay, vz = (cz - az) * cell;
-    return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
   }
 
   // ------------------------------------------------------------------ lookups (world x, z)
@@ -248,13 +221,33 @@ export function explorer(ctx, cfg) {
     }
     return best || low || LV[0];
   }
-  function nearestFree(x, z) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
+  function nearestFree(x, z, shut) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
     for (let r = 0; r <= 40; r += 0.25) {
       const n = Math.max(1, Math.round(r * TAU / 0.3));
-      for (let k = 0; k < n; k++) { const a = k / n * TAU, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = hAt(px, pz); if (!Number.isNaN(h) && free(px, pz, h)) return [px, pz]; }
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = hAt(px, pz); if (!Number.isNaN(h) && free(px, pz, h) && !(shut && pocket(px, pz, h, shut))) return [px, pz]; }
     }
     return null;
   }
+
+  // is (x, z), with the ground at h, in a pocket too small to walk in (under 40 m2 and no way out)? Its cells go into `shut`.
+  function pocket(x, z, h, shut) {
+    if (G.terrain) return false;
+    if (shut.has(cellOf(x, z))) return true;
+    const st = [[x, z]], seen = new Set([cellOf(x, z)]), most = 40 / (G.cell * G.cell);
+    for (let n = 0; n < st.length; n++) {
+      if (n > most) return false;
+      const [px, pz] = st[n], from = hAt(px, pz);
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {   // to the cell beside it (along the grid, which may be turned)
+        const qx = px + (a * C + b * S) * G.cell, qz = pz + (b * C - a * S) * G.cell, c = cellOf(qx, qz);
+        if (seen.has(c)) continue;
+        if (free(qx, qz, from)) { seen.add(c); st.push([qx, qz]); }
+        else if (MANY && LV.some((l) => l !== cur && near(l, qx, qz, from - STEP, from + STEP) && on(l, () => free(qx, qz, from)))) return false;   // a stair
+      }
+    }
+    for (const c of seen) shut.add(c); return true;
+  }
+  // from the air at pos down to the ground at h: is something solid in the way (a boulder, a dome)?
+  const under = (h) => new Raycaster(pos.clone(), new Vector3(0, -1, 0), 0, Math.max(0, pos.y - h - 0.3)).intersectObjects(solidList(), true).length > 0;
 
   // ------------------------------------------------------------------ the state
   const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
@@ -272,8 +265,10 @@ export function explorer(ctx, cfg) {
       if (fly) { lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
       else {
         if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
-        const h = hAt(pos.x, pos.z);
-        if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; } }
+        const h = hAt(pos.x, pos.z), shut = new Set();
+        if (Number.isNaN(h) || !free(pos.x, pos.z, h) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
+          const p = nearestFree(pos.x, pos.z, shut) || nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; }
+        }
         floor = floorAt(pos.x, pos.z); landing = true; lift = 0;
       }
       changed();
@@ -306,7 +301,7 @@ export function explorer(ctx, cfg) {
     floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
     state = 'on'; enterT = 0; stillLoop();
     if (api.zoomReset) api.zoomReset();
-    pad.hidden = false; showHint();
+    pad.hidden = false; restStick(); showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
     changed();
   }
