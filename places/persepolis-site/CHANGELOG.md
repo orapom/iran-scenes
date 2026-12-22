@@ -5,6 +5,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: what stands far off is drawn lighter
+- **Changed:** `far.js`: heavy meshes get up to three lighter shapes, made in a worker while the visitor moves about and used only where the
+  difference is under a pixel; what is itself under a pixel is left out. Triangles a frame, before / after: unfinished tomb looking back
+  4.63 / 2.24 M (today), 4.92 / 1.55 M (complete); over the terrace 4.18 / 2.70 M and 4.52 / 2.57 M. The opening view is unchanged. The bushes on the
+  slope stand in patches. The light shapes hold 52 to 71 MB and are let go with the view, so nothing is added by switching eras.
+- **Reviewed by:** the orchestrator, pictures with and without it side by side (at most 0.18 % of the pixels differ), both states, day and night;
+  the era-switch check passes, no console errors.
+- **Left:** frame time on a quiet machine; the tombs' panels and night (under way); the quarry blocks' fine ripple; the big stones before the
+  Apadana's stair look like clay.
+
 ## 2026-12-22: the tombs' rock in its real colours
 - **Changed:** `tomb-rock.js`, one rock for the cliffs, fronts and quarry: warm tan to orange on the recessed front, grey-brown outside, near-black
   water streaks from the top edge and the pale band at the foot, its colours sampled from eight photographs; no repeat close up;

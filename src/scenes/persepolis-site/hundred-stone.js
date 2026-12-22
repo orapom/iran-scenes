@@ -35,7 +35,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     }
     const c = toSite(...centre); cam.position.copy(c).addScaledVector(dir, far / 2); cam.lookAt(c); cam.updateMatrixWorld();
     const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
     mat.dispose();

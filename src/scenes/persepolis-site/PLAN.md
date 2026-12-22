@@ -629,3 +629,23 @@ The reliefs appear some seconds after a visitor comes within 120 m. Start-up: ab
 **Left out, for the next pass**: the labels of the nations on the southern tomb's rails; each bearer's dress as the survey's tables give it (types only) and heads in true profile; the king's hands and face, deeper and softer; the repair sockets and cramps along the cleft; visitors and spring grass in the courts;
 the fence on the ridge; the eastern fortification and its towers between the terrace and the platform; the rock-cut cistern; real rock forms on the slope from close photographs; the vaults as places to climb into; the unfinished tomb's scaffold of recent years; plaster forms, doors and
 furnishing of the two buildings; a lighter slope for phones, and the slope made after the first frame.
+
+## The far level
+`far.js` (23 Dec 2026). Every heavy mesh (over 2 500 triangles) gets up to three lighter ones, made in a worker while the visitor moves
+about by drawing together the points in one cell (5, 14 or 38 cm). A level is drawn only where its cell is smaller than 0.9 pixel for the
+camera that draws the frame; what is itself under about a pixel is left out; meshes of one material that are all at the last level are drawn
+as one. The swap lasts only for the drawing of the frame: shadows, walls, floors and rays always meet the full shape. At the opening views
+nothing is swapped. When the view is taken down `gone()` lets the light meshes and the worker go.
+
+Calls and triangles, full / with the far level (1280 × 800, day; measured 23 Dec 2026):
+
+view | today | complete
+---|---|---
+opening view | 140, 1.73 M / the same | 102, 1.72 M / the same
+north tomb, looking back | 344, 3.74 M / 342, 2.66 M | 212, 4.06 M / 211, 2.39 M
+unfinished tomb, looking back | 442, 4.63 M / 347, 2.24 M | 297, 4.92 M / 296, 1.55 M
+over the terrace, 60 m up | 390, 4.18 M / 385, 2.70 M | 254, 4.52 M / 250, 2.57 M
+over the south, 60 m up, 420 m off | 412, 4.26 M / 318, 2.12 M | –
+
+Pixels that differ by more than 24 of 255: at most 0.18 % of the picture, all edges and relief of a pixel's size. Memory: 52 MB of light meshes
+at the unfinished tomb, 71 MB once the north tomb has been visited too, beside about 1 150 MB for the scene; none is carried over an era switch.

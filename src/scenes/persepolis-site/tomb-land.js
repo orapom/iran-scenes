@@ -2,7 +2,7 @@
 // the terrace's eastern edge, the floors of the tombs and the platform before the northern one, the natural rock over each facade. Beds of pale limestone breaking off in low steps, scree and dry grass
 // between them, bushes in the cracks, the visitors' trodden ways up. The site's own land (ground.js, 5 to 30 m apart) is laid under it by fitLand(). Round each tomb the mesh is finer and
 // ends in a clean edge at the cut's walls (tomb-face.js takes their tops from here). As built: the same mountain without the modern paths, the way up from the terrace a beaten one (A, low).
-import { Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color, MathUtils, IcosahedronGeometry, MeshStandardMaterial } from 'three';
+import { Mesh, Group, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color, MathUtils, IcosahedronGeometry, MeshStandardMaterial } from 'three';
 import { TDEM } from './tomb-dem.js';
 import { landH, groundMaterial } from './ground.js';
 import { terraceGroup, topH, inside } from './frame.js';
@@ -160,8 +160,10 @@ function bushes(C) {
   const L = [], add = (x, z, s, t) => L.push([x, groundAt(x, z, C), z, s, t]); let n = 0;
   while (L.length < 1700 && n++ < 9000) { const near = r() < 0.45, id = near ? (r() < 0.55 ? 'N' : 'S') : null, q = near ? fromTomb(id, (r() - 0.5) * 60, 0, -24 + r() * 80) : [274 + r() * 180, 0, 30 + r() * 480], x = q[0], z = q[2]; if (onPath(x, z) < 1.7 || rect(BUILD.S, x, z) < 1.2 || (platX(x, z) > 293 && x < 326 && z > 113 && z < 163) || (x < 292 && r() < 0.6)) continue; let hole = false; for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > 1.6 && w < COLLAR[i].end + 1) { const c = cut(i, w); if (u > c[0] - 0.7 && u < c[1] + 0.7) hole = true; } } if (hole || vn(x * 0.08, z * 0.08, 6) < 0.4) continue; add(x, z, 0.12 + r() * r() * 0.42, r()); }
   for (let k = 0; k < 260; k++) { const [x, , z] = fromTomb('U', (r() - 0.5) * 70, 0, -30 + r() * 80), [u, w] = toTomb('U', x, z), c = pit(w); if (w > 1.5 && w < 28 && u > c[0] - 0.6 && u < c[1] + 0.6) continue; if (Math.abs(u) < 7.5 && w > -1.6 && w < 2) continue; add(x, z, 0.1 + r() * r() * 0.35, r()); }
-  const m = new InstancedMesh(g, new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), L.length), o = new Object3D(), c = new Color(); L.forEach(([x, y, z, s, t], i) => { o.position.set(x, y + s * 0.12, z); o.rotation.set(0, t * 40, 0); o.scale.set(s * (0.9 + 0.5 * t), s * (0.8 + 0.4 * t), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, t < 0.6 ? c.setRGB(0.28 + 0.1 * t, 0.235 + 0.07 * t, 0.12) : c.setRGB(0.12, 0.135 + 0.02 * t, 0.07)); });
-  m.name = 'tomb-bushes'; m.userData.noCollide = true; m.computeBoundingSphere(); return m;
+  // in patches of about 90 m, so that those far off or out of sight are left out of the frame (far.js)
+  const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), o = new Object3D(), c = new Color(), all = new Group(), by = new Map(); all.name = 'tomb-bushes'; for (const q of L) { const k = `${Math.floor(q[0] / 90)} ${Math.floor(q[2] / 90)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(q); }
+  for (const P of by.values()) { const m = new InstancedMesh(g, mat, P.length); P.forEach(([x, y, z, s, t], i) => { o.position.set(x, y + s * 0.12, z); o.rotation.set(0, t * 40, 0); o.scale.set(s * (0.9 + 0.5 * t), s * (0.8 + 0.4 * t), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, t < 0.6 ? c.setRGB(0.28 + 0.1 * t, 0.235 + 0.07 * t, 0.12) : c.setRGB(0.12, 0.135 + 0.02 * t, 0.07)); }); m.name = 'tomb-bushes'; m.userData.noCollide = true; m.computeBoundingSphere(); all.add(m); }
+  return all;
 }
 export const meta = {
   id: 'persepolis-site/tomb-land', name: { fa: 'دامنهٔ کوه رحمت در پای آرامگاه‌ها', en: 'The mountain\'s foot at the tombs' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

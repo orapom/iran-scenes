@@ -27,6 +27,7 @@ import { sinkTerrace } from './persepolis-site/hadish-south.js';
 import { sinkTripylon } from './persepolis-site/tripylon-ground.js';
 import { sinkTreasury } from './persepolis-site/treasury-ground.js';
 import { fitLand } from './persepolis-site/tomb-land.js';
+import { farLevels } from './persepolis-site/far.js';
 import { partsQuery, resolveParts, buildParts, partSteps, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
@@ -79,6 +80,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
   for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury') || k.startsWith('tomb'))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData;
+  const far = farLevels(scene, Object.values(P), [toSite(...CAM.pos), toSite(...PHONE.pos)]);   // lighter meshes for what stands far off (far.js)
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
   const key = lights.key;
@@ -189,9 +191,9 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   // what one walks on at the tombs, and what stops one: from the parts' own lists
   const TB = (k) => ['N', 'S'].flatMap((id) => { const c = P['tomb-crypt']?.userData.of?.[id]?.userData, f = P['tomb-court']?.userData.of?.[id]?.userData; return k === 'floor' ? [...(f?.floor || []), ...(id === 'N' ? P['tomb-platform']?.userData.floor || [] : [])] : k === 'crypt' ? [c?.floor, c?.sill] : k === 'cryptWall' ? [c?.solid] : []; }).filter(Boolean);
   const ms = Math.round(performance.now() - t0);
-  if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P }; console.log('persepolis-site build', ms, 'ms', times); }
+  if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P, far }; console.log('persepolis-site build', ms, 'ms', times); }
   return {
-    gone: () => forget(scene),   // (casters.js)
+    gone: () => { far.gone(); forget(scene); },   // (casters.js)
     camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
     sky: { ndc: sunNdc },
     flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
