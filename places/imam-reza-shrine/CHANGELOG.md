@@ -4,6 +4,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: the paving's reflection drawn only when needed
+- **Changed:** `floor.js` keeps the reflection while the eye stands still: the opening view went from 20 to 8 ms at
+  2560×1600 on the same busy machine. Nothing looks different (checked from two views, day and night).
+- **Reviewed by:** none (speed only).
+- **Left:** the view from the air is still 15 to 16 ms.
+
 ## 2026-12-22: pass 4 of the whole
 - **Changed:** mirror work of regular three-sided pieces lit by the nearest chandeliers, which now glow; the vault tiles
   no longer stretched; the gold dome's plates evener by day and night; in the gold iwan a gilded band and muted tile

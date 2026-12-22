@@ -45,3 +45,14 @@ built inside. City beyond the mapped neighbours: plausible blocks (D).
 ## Materials {#materials}
 Photos in places/imam-reza-shrine/SOURCES.md: Enghelab tile (c2, c7, c14), Quds pavilion and paving (qud3), Jomhouri
 (jom0, jom3, jom6), mirror ceilings (cei1, cei2).
+
+## Details taken from photos {#photo-details}
+- Quds pavilion: eight sides of three round arches on square grey-pink marble piers, green lozenge spandrels, a
+  white-on-lapis band, stepped diamonds on the drum, a hemisphere of smooth gilded sheets (qud0, qud3).
+- Jomhouri basin: knee-high pale stone rim with a half-round bay on each side, bell jets in the bays, a tall middle jet,
+  flower baskets (jom0).
+- Goharshad's minarets: a net of pale lozenges on blue-grey tile (air5); turquoise domes with an ochre zigzag foot (qud3).
+- Jame Razavi: iwans flanked by broad arched wings about half their height, minarets behind the wings in white with
+  lapis and turquoise lozenges, arcades of buff brick with single tall arches (air5, mashhad-imam-reza-shrine-2020).
+  The heights of its iwans are estimated from these photos, not measured.
+- Azadi gold iwan: marble dado, gilded sheets with small enamel flowers, a roundel over the door (emam-reza-2020).

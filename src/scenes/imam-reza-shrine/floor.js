@@ -77,9 +77,13 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
   refl.rotation.x = -Math.PI / 2; refl.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   refl.receiveShadow = true;
   const before = refl.onBeforeRender;
-  let blank = false;
+  let blank = false, drawn = -1e9; const seen = new Float64Array(16);
   refl.onBeforeRender = function (r, scene, camera) {
-    if (refl.userData.mirror === false) { if (!blank) { blank = true; const t = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(); r.setRenderTarget(t); } return; } blank = false;   // seen from elsewhere: no second drawing of the scene
+    if (refl.userData.mirror === false) { if (!blank) { blank = true; drawn = -1e9; const t = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(); r.setRenderTarget(t); } return; } blank = false;   // seen from elsewhere: no second drawing of the scene
+    // the picture in the paving is kept while the eye all but stands still (it is laid on with the matrix it was drawn
+    // with, so it stays in place) and drawn again when the eye has moved, or eight times a second for birds and light
+    const e = camera.matrixWorld.elements, now = performance.now(); let mv = 0; for (let i = 0; i < 12; i++) mv = Math.max(mv, Math.abs(e[i] - seen[i]) * 6); for (let i = 12; i < 15; i++) mv = Math.max(mv, Math.abs(e[i] - seen[i]));
+    const p5 = camera.projectionMatrix.elements[5]; if (mv < 0.03 && p5 === seen[15] && now - drawn < 125) return; for (let i = 0; i < 15; i++) seen[i] = e[i]; seen[15] = p5; drawn = now;
     const hidden = skip(scene).filter((o) => o.visible); for (const o of hidden) o.visible = false;
     before.call(this, r, scene, camera);
     for (const o of hidden) o.visible = true;
@@ -89,7 +93,7 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
     update() {
       renderer.getDrawingBufferSize(size);
       const W = Math.max(256, Math.round(size.x * res)), H = Math.max(256, Math.round(size.y * res));
-      if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+      if (rt.width !== W || rt.height !== H) { rt.setSize(W, H); drawn = -1e9; }
     },
   };
 }

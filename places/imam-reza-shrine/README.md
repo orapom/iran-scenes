@@ -57,8 +57,10 @@ over the Jomhouri and Quds courts, polished marble reflecting the front; the hal
 - The shape of the zarih's cornice and reliefs is generic; only its size and its fourteen windows are sourced.
 
 ## Frame time
-About 12% above the earlier one-view scene at the opening view, measured side by side at 2560×1600 on a busy machine
-(18.7 against 16.7 ms by day, 18.5 against 15.0 by night), so the absolute figure on a quiet M3 Pro is still to be taken.
+Measured at 2560×1600 on 22 Dec 2026, with other heavy work running on the machine (load 55 to 110), so a quiet M3 Pro
+will do better: opening view 8 ms by day and by night (the earlier one-view scene: 16.7 and 15), Goharshad 7, tomb
+chamber 9 to 10, Jame Razavi 7 to 11, from the air 15 to 16 (over the 10 ms limit). The wet paving's reflection is kept
+while the eye stands still and drawn again when it moves or eight times a second; those frames cost about 7 ms more.
 
 ## History of the place
 Imam Ali al-Reza, the eighth Imam of the Twelver Shia, died in 818 and was buried at Sanabad near Tus, beside the grave
