@@ -507,3 +507,61 @@ the vestibule, into the western rooms; jambs, walls and columns stop it; every p
 
 **Left out, for the next pass**: the human heads of the hall's capitals and the horned beasts of the court's; nobles turned to face us, their neck rings and bow cases one by one; softer, rounder modelling of the beasts and faces; the bearers'
 dress nation by nation (types only); the trees at the ends of the nobles' rows; the glass screens at the eastern doorway; the masons' marks; visitors.
+
+## Part 8: the Treasury and the Harem
+
+With the museum, the harem's main wing as rebuilt in the 1930s. Status 22 Dec 2026, pass 1: built in both states (`treasury*.js`, listed in `treasury.js`, registered in `parts.js`). Everything is laid out in the terrace frame itself. **M** measured in the
+excavation report's drawings (figs 63-75, 102-108, page scans of the 1953 publication) or its text, **T** a trace on the ground, the satellite or a photo, **A** analogy or estimate. Reference images: records-treasury.md in the work folder.
+
+**How the plan was read.** The report's two reconstructed plans (the Treasury 1:400, fig. 65; the harem 1:600, fig. 105) have their walls filled in grey. The grey was cut out of the page scans by machine, and rooms, doors and niches taken from it
+in metres (the work folder's `treasury-tools/rooms.py`, `plan2js.py`, `genplan.py`), scaled by the report's own outer sizes. A building is its outline less what is open in it, so today's footings and the walls as built come from the same lists (`treasury-plan.js`, `treasury-mass.js`).
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Treasury | 77.6 x 133.9 m outside, about 75 rooms, two courts | M, text and fig. 65; walls ±0.1 m, high |
+| Its place | north-western corner at tx 176.6, tz 205.05 | T: satellite, the streets' widths in figs 63 and 103; ±2 m |
+| Northern store hall | 5 x 20 columns; great store hall 9 x 11 (once 11 x 11); southern halls 5 x 6 and 5 x 4 | M; high |
+| Bases | torus 0.71 m, 0.16 m high, one moulding, on a plinth 0.735 m square (halls, porticoes); a torus alone in the oldest rooms | M, fig. 72 (1:20); high |
+| Shafts | wood wound with reeds under plaster, 0.57-0.6 m thick, painted with lozenges and scrolls in the two great halls | T, fragments; the pattern redrawn from fig. 72, not traced |
+| Outer face | piers 5.5-5.7 m apart, recesses 0.36 m deep, three-stepped niches to 0.9 m, a slot 1.45 m high in each pier | M, text and fig. 69; high. The southern wall's last 21 m and the western's last 10 plain |
+| Floors | brown-red in every room but the two under the flights | T, the report; high |
+| Audience reliefs | 6.26 x 2.66 m each, in the eastern and southern porticoes of the northern court | M, plates 119-123 (1:20); length ±0.1 m |
+| Harem, main wing | 37 m wide, 133 m long; hall 15.8 x 15.6 m, 4 x 3 columns; portico 4 x 2 | M, figs 103, 105; high |
+| Doorways of the hall | opening 1.38 x 4.17 m, guardrooms 1.035 x 3.64 m, windows and niches 0.86 x 1.385 m | M, fig. 106 (1:50); high |
+| Antae | 7.8 m high, 1.57 x 1.05 m | M, text and fig. 106; high |
+| West wing | three tiers of apartments under the Hadish, 108 m long; columns 6.195 m to the beams | M, figs 102, 104, 105, 108; high |
+| Levels | both buildings' floors 8.4-8.7 m over the datum, the street by the Hundred Columns 9.3 | M; high. Treasury and main wing at y -3.09; see below for the west wing |
+
+**Three joins this model had to make.** (1) The Hall of a Hundred Columns and the Hadish stand 5 m closer to each other here than in the survey: the harem's northern court is 2.6 m shorter than it should be, and the west wing stands 2.7 m off the Hadish's rock, its wall that
+much thicker. (2) The Hadish hangs 1.14 m too low (part 6): the west wing keeps to it and a ramp 3.5 m long leads up to the main wing at its eastern end; in reality all is level. (3) The Tripylon reaches 2-4 m into the harem's north-western corner: the narrow stair room, the vestibule and one side room there
+are left out. All three end when `topH` and the palaces' places are settled for the whole south.
+
+**Today**: footings half a metre high under rounded caps of earth, lime and straw (the restorers' work: the report, photographs), a few bases missing; the eastern relief in its housing, the southern's wall bare (it is in the national museum); the harem's rebuilt wing with its red timber, eastern shop windows, light roof over the
+small court, show cases (T, photographs and satellite; what the cases hold is only in kind, A). The museum's inner partitions follow the ancient plan: the changes made for its use are not known here (A).
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Walls, rooms, doors, courts | M: the report's reconstructed plans |
+| Treasury's low roofs 7.7 m | T: the ramp and the stair reach it at 7.67 to 7.81 m |
+| Great halls' roofs 10.3 m, openings under their eaves | A, low: the report's suggestion of a clerestory |
+| Greenish-grey finish on every wall | T, high: found on the walls of both buildings; the tone here a guess |
+| Painted rosette frames on the northern court's doorways | T, fig. 68 in colour; their height A |
+| Brackets of two fans on the wooden columns | A: the restorers' own; no wooden capital was found |
+| Three porticoes of the southern court walled up | M: the final phase |
+| Parapets, braziers, door heights 2.75 and 2.5 m | A, low |
+| The harem's roofs 4.2, 7.1 and 7.8 m | T for the hall and portico (the antae's height and the cuts in them, the restored front on plate 191), T for the west wing's columned rooms, the rest A |
+
+**The terrace round it**: `sinkTreasury()` (in `treasury-ground.js`, called in the scene file) takes the terrace's rough top, its southern wall and the neighbours' ground down over the whole south-east; a rough stone wall holds the higher ground in the west. Along the eastern street a plain mud wall 3 m high **stands in** for the garrison's
+quarters and the eastern fortification until they are built.
+
+**Files**: `treasury-plan.js`, `treasury-mass.js` (the wall builder), `treasury-stone.js`, `treasury-ground.js`, `treasury-walls.js` (today), `treasury-hall.js` (as built), `treasury-columns.js`, `treasury-timber.js` (wooden columns, ceilings, eaves, merlons), `treasury-relief.js`, `treasury-frames.js`,
+`treasury-atlas.js` (16 x 8 m of relief), `treasury-museum.js`.
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 800 and (today) 375 x 812, console clean; beside photographs from the hillside, the northern hall, the great hall and the museum's court. The walk goes from the Hundred Columns' corner stair into the harem, through the museum's portico, hall and southern doorway, into the Treasury by both its doors, along the
+streets, down the Hadish's rock stair into the west wing and up the ramp into the main wing; walls and columns stop it; every place on the site map is reached; as built the first flight of the ramp to the roof can be climbed. The default view is the same picture as without the part (112 of 4 million pixels differ, the birds among them) at the same
+frame time. Each piece adds 0.5-2.4 ms in its nearest view, all together about 2 ms (dpr 1, loaded machine).
+
+**Left out, for the next pass**: the garrison's quarters, the eastern fortification and the pavilion below palace H; the museum's real room divisions and what its cases hold; its small annexe in the west, the modern shelters over the west wing; the southern court's stone drains, the brick sills, door leaves, the pedestals of the lost statues in the northern court; the benches along the great hall's
+walls; the second flight of the northern stair and the roofs as places to walk; the masons' marks; the reliefs' faces, hands and weapons, softer and deeper; the king's garment patterns; visitors.

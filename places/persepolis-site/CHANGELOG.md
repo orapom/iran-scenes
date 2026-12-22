@@ -5,6 +5,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the Treasury and the Harem, today and complete
+- **Added:** both buildings from one plan traced off the excavation report's drawings. Today: the capped wall footings, about
+  300 column bases, the eastern audience relief in its housing, the harem's rebuilt main wing (the museum) outside and in,
+  streets, pines and night lamps. Complete: the halls with painted columns, two courts, both reliefs, the ramp to the roof, the
+  harem's service rooms, main wing and west wing under their roofs. Walkable, and on the site map. Measures: PLAN.md, "Part 8".
+- **Reviewed by:** the orchestrator against the photos and on the merged build (day and night, no console errors).
+  Codex: unavailable (usage limit), to be done at the next pass, with the Tripylon's.
+- **Left:** the reliefs' figures are flat and stiff; the complete interiors are plain (no door leaves, goods or furniture) and
+  its corridors bare; the museum's rooms and cases are not from sources; three joins to the neighbours are forced (PLAN.md);
+  the Treasury's place is good to about 2 m; heights are a judgement; frame times to measure on an idle machine.
+
 ## 2026-12-22: the Tripylon (Council Hall), today and complete
 - **Added:** the three carved doorways with the enthroned king and the king walking under his parasol, the four-column hall,
   the two porticoes, the northern stairway with its nobles, guards and beasts, the southern stair, inner court, vestibule and
