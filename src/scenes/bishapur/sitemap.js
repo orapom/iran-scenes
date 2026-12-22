@@ -5,7 +5,7 @@
 // stand ~6 m S of OpenStreetMap's outlines (NOTES.md, "Site map"): a gap in the scene. The streets, the wall and the gates are the scene's own
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
-import { RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
+import { SCARP, RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
 import { US, VS, MAINU, MAINV, RING, WALL, GATES, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
@@ -46,6 +46,7 @@ export const sitemap = {
     // ---- Tang-e Chogan with its six reliefs
     ...gorgeAreas,
     { id: 'gorge', name: { fa: 'تنگ چوگان', en: 'Tang-e Chogan' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-cliffs', poly: [[905, -350], [938, -350], [938, -322], [905, -322]], goto: { pos: [850, 38, -395], yaw: rad(80), pitch: -0.1, fly: true, level: 'gorge' } },
+    { id: 'south-scarp', name: { fa: 'دیوارهٔ کوه جنوبی', en: 'Wall of the S mountain' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-south-scarp', poly: [...SCARP.slice(1, 12).map(([x, z]) => [x, z - 12]), ...SCARP.slice(1, 12).reverse().map(([x, z]) => [x, z + 10])], goto: { pos: [1180, null, -192], yaw: rad(68), pitch: 0.28, level: 'gorge' } },
     { id: 'gorge-weir', name: { fa: 'آب‌بند، راه گذشتن از رود', en: 'Weir, the way over the river' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-roads', nolabel: true, poly: [[886, -367], [890, -360], [936, -382], [932, -389]], goto: { pos: [894, null, -355.5], yaw: rad(115), pitch: -0.05, level: 'gorge' } },
     { id: 'gorge-orchard', name: { fa: 'باغ پرتقال (حالت امروز)', en: 'Orange orchard (today)' }, kind: 'garden', floor: 'g', built: true, part: 'bishapur/gorge-plants', nolabel: true, poly: line(ORCHARD), goto: { pos: [1110, 26, -240], yaw: rad(10), pitch: -0.3, fly: true, level: 'gorge' } },
     // ---- the columns and the ruins round them

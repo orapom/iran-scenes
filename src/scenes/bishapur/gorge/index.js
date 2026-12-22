@@ -1,8 +1,9 @@
 // Tang-e Chogan close by: put together out of its parts the first time a visitor comes near, in slices, and shown only while they are
-// there (gate.js keeps the door). One thing per file: ground, cliff, relief-1 .. relief-6 in their panels, water, roads, furniture, plants, visitors.
+// there (gate.js keeps the door). One thing per file: ground, cliff, dome, relief-1 .. relief-6 in their panels, water, roads, furniture, plants, visitors.
 import { Group } from 'three';
 import { steps as ground, cutter } from './ground.js';
 import { steps as cliffs } from './cliff.js';
+import { steps as dome } from './dome.js';
 import { cliffMat } from './cliff-material.js';
 import { build as water } from './water.js';
 import { build as roads } from './roads.js';
@@ -19,8 +20,8 @@ import * as r6 from './relief-6.js';
 const rested = async (g, pause) => { for (;;) { const q = g.next(); if (q.done) return q.value; await pause(); } };
 export async function build(ctx, pause) {
   const G = new Group(), whole = ctx.era === 'complete', rock = cliffMat(ctx.detail, ctx.noise), face = whole ? cliffMat(ctx.detail, ctx.noise, true) : rock; G.name = 'tang-e-chogan';
-  const land = await rested(ground({ ...ctx, rock }), pause), C = await rested(cliffs({ ...ctx, rock }), pause); G.add(land, C);
-  for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) { G.add(m.mount(C.userData.open[i + 1], face, ctx.era)); await pause(); }
+  const land = await rested(ground({ ...ctx, rock }), pause), C = await rested(cliffs({ ...ctx, rock }), pause); const D = await rested(dome({ ...ctx, rock }), pause); G.add(land, C, D);
+  for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) if (C.userData.open[i + 1]) { G.add(m.mount(C.userData.open[i + 1], face, ctx.era)); await pause(); }   // (the year 270: IV, V and VI are not carved yet)
   const W = water(ctx); await pause(); const R = roads({ ...ctx, concrete: ctx.stone, detail: ctx.detail }); await pause(); const F = furniture(ctx); await pause(); const P = plants(ctx); await pause(); G.add(W, R, F, P);
   const crowd = whole ? null : (await import('./visitors.js')).crowd(ctx); if (crowd) G.add(crowd.group);
   const cut = cutter(ctx.rings); let day = true;

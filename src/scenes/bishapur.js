@@ -28,6 +28,7 @@ import { turf } from './bishapur/palace/turf.js';
 import { coatMat } from './bishapur/palace/coat-material.js';
 import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 import { gorge } from './bishapur/gorge/gate.js';
+import { build as southScarp } from './bishapur/gorge/scarp.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
 const SUN_NDC = [0.62, 0.70];
@@ -45,7 +46,7 @@ function build(ctx) {
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
-  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); const FG = [fineGround(TPATCH, 0.8, L.mat, FINE), ...PPATCH.map((B, i) => fineGround(B, 2, L.mat, i < 2 ? FINE : B))]; scene.add(...FG); scene.add(river()); mark('land');
+  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); const FG = [fineGround(TPATCH, 0.8, L.mat, FINE), ...PPATCH.map((B, i) => fineGround(B, 2, L.mat, i < 2 ? FINE : B))]; scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); scene.add(SCARP); mark('land');
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
@@ -180,9 +181,10 @@ function build(ctx) {
       if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
+      SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },
   };
 }
 
-export default { id: 'bishapur', eras: ['today', 'complete'], shared: [STATE], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build, sitemap: () => import('./bishapur/sitemap.js') };
+export default { id: 'bishapur', eras: ['today', 'complete'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build, sitemap: () => import('./bishapur/sitemap.js') };

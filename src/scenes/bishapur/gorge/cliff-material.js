@@ -33,11 +33,13 @@ export function cliffMat(detail, noise, fresh = false) {
       // seepage: dark runs down the face, wider under the ledges
       float wob = (b.g - 0.5) * 0.35 + (c.r - 0.5) * 0.08, r1 = texture2D(uNz, vec2(vA.x * 0.043 + wob * 0.15, vP.y * 0.012)).g, r2 = texture2D(uNz, vec2(vA.x * 0.16 + 0.4 + wob * 0.3, vP.y * 0.034)).r, zone = smoothstep(0.42, 0.62, a.r);
       float run = smoothstep(0.50, 0.70, r1 + (r2 - 0.5) * 0.5 + (c.g - 0.5) * 0.15) * smoothstep(0.75, 0.2, N0.y) * (0.25 + 0.75 * zone), runW = smoothstep(0.56, 0.72, r2 + (r1 - 0.5) * 0.3) * (1.0 - run);
-      rock = mix(rock, vec3(0.2, 0.185, 0.165), run * 0.62); rock = mix(rock, vec3(0.84, 0.78, 0.68), runW * 0.3);
+      rock = mix(rock, vec3(0.2, 0.19, 0.18), run * 0.5); rock = mix(rock, vec3(0.84, 0.78, 0.68), runW * 0.3);
       // the beds: a dark line under each, broken along the way
-      float bd = vA.y / 3.1 + (a.r - 0.5) * 0.9 + (c.r - 0.5) * 0.1, fb = fract(bd), on = step(0.42, fract(b.b * 2.0 + floor(bd) * 0.37));
+      float bd = vA.y / 3.1 + (c.r - 0.5) * 0.16, fb = fract(bd), on = step(0.42, fract(b.b * 2.0 + floor(bd) * 0.37));
       float px = fwidth(bd) + 0.002, seam = (smoothstep(0.90 - px, 0.955, fb) * (1.0 - smoothstep(0.985, 1.0 + px, fb))) * on * (1.0 - K) * (0.35 + 0.65 * smoothstep(90.0, 25.0, dist)) * smoothstep(0.35, 0.6, c.a);
       rock *= 1.0 - 0.45 * seam;
+      // the soft hollow at each bed's foot lies in its own shade, the hard lip over it is washed pale
+      float hol = smoothstep(0.0, 0.05, fb) * smoothstep(0.34, 0.2, fb), lipp = smoothstep(0.72, 0.9, fb) * smoothstep(1.0, 0.97, fb); rock *= 1.0 - (1.0 - K) * (0.38 * hol - 0.14 * lipp) * smoothstep(0.38, 0.62, a.a * 0.5 + b.a * 0.5) * (1.0 - smoothstep(0.25, 0.6, px));
       float pit = smoothstep(0.70, 0.78, e.g * 0.6 + c.b * 0.4) * smoothstep(60.0, 12.0, dist) * (1.0 - 0.7 * K); rock *= 1.0 - 0.5 * pit;
       // soil and dry grass on ledges and tops
       vec3 flat1 = mix(vec3(0.44, 0.36, 0.25), vec3(0.33, 0.32, 0.16), smoothstep(0.42, 0.6, c.g * 0.6 + a.b * 0.4)); rock = mix(rock, flat1, up * smoothstep(0.3, 0.55, b.g + 0.12) * 0.75 * (1.0 - K));
@@ -51,6 +53,7 @@ export function cliffMat(detail, noise, fresh = false) {
       { vec3 q0 = dFdx(vP), q1 = dFdy(vP); float h0 = dFdx(gH), h1 = dFdy(gH); vec3 r0 = cross(q1, N0), r3 = cross(N0, q0); float det = dot(q0, r0);
         vec3 gr = sign(det) * (h0 * r0 + h1 * r3); float k = smoothstep(140.0, 20.0, dist); vec3 nb = normalize(abs(det) * N0 - gr * (0.18 + 0.82 * k)); normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.3;   // (dry limestone: no glints off its grain)
         reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * (0.62 - 0.38 * N0.y);`);
   };
   m.customProgramCacheKey = () => 'bsp-gorge-rock' + (fresh ? 'f' : '');

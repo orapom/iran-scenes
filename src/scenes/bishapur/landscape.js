@@ -18,7 +18,7 @@ import { rng } from '../../tex.js';
 import { inStreet } from './dig.js';
 import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
-import { weight as gorgeWeight } from './gorge/plan.js';
+import { weight as gorgeWeight, scree } from './gorge/plan.js';
 import { gorgeLook } from './gorge/look.js';
 import { STATE, inCity } from './outline.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
@@ -57,6 +57,11 @@ const C = {
 const tmp = new Color();
 // the ground's colour at (x, z) (the rock's colour is drawn in the shader), the rock weight and an occlusion
 export function groundLook(x, z, y, slope, curv, out) {
+  const L = lookOf(x, z, y, slope, curv, out), s = scree(x, z); if (s <= 0) return L;
+  // the scree under the S mountain's wall (f138, f156): buff rubble, bushes and grass between, no beds in it
+  const n = fbm(x * 0.05, z * 0.02 + 3, 3), m = fbm(x * 0.2, z * 0.12, 2); tmp.setRGB(0.62, 0.5, 0.34).lerp(C.sage, sstep(0.46, 0.6, n) * 0.6).multiplyScalar(0.8 + m * 0.55); if (m > 0.62) tmp.lerp(C.green, 0.5); out.lerp(tmp, s); return { rock: L.rock * (1 - 0.92 * s), ao: L.ao };
+}
+function lookOf(x, z, y, slope, curv, out) {
   const gw = gorgeWeight(x, z);
   if (gw > 0.5) { const rock = gorgeLook(x, z, slope, fbm, out, STATE.complete), hollow = Math.max(0, curv); return { rock, ao: sat(0.95 + curv * 0.3) * (1 - rock) + sat(1.02 - hollow * 0.8) * rock }; }   // Tang-e Chogan
   const n = fbm(x * 0.011, z * 0.011, 4), m = fbm(x * 0.06 + 31, z * 0.06 + 17, 3), f = fbm(x * 0.35 + 5, z * 0.35, 2);
@@ -379,7 +384,7 @@ export function river() {
     if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   });
   // in two pieces: the one in the gorge gives way to gorge/water.js when the visitor is there
-  const mat = new MeshStandardMaterial({ color: 0x3d4a44, roughness: 0.08, metalness: 0.0 }), G = new Group(), inG = (a) => pos[a * 3] > 566 && pos[a * 3] < 1236;
+  const mat = new MeshStandardMaterial({ color: 0x3d4a44, roughness: 0.08, metalness: 0.0 }), G = new Group(), inG = (a) => pos[a * 3] > 566 && pos[a * 3] < 1416;
   for (const name of ['river', 'river-gorge']) {
     const I = []; for (let t = 0; t < idx.length; t += 3) if (inG(idx[t]) === (name === 'river-gorge')) I.push(idx[t], idx[t + 1], idx[t + 2]);
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(I); g.computeVertexNormals();
@@ -538,7 +543,7 @@ export function crownGeo(rnd, blobs, spreadX, spreadY, flat, detail) {
   return g;
 }
 // loose sprays of leaves standing out of a crown, both faces (its edge is then never a smooth ball's)
-function sprayGeo(crown, rnd, n) {
+export function sprayGeo(crown, rnd, n) {
   const p = crown.attributes.position, q = crown.attributes.normal, P = [], N = [], C = [];
   for (let i = 0; i < n; i++) {
     const j = Math.floor(rnd() * p.count), v = [q.getX(j), q.getY(j), q.getZ(j)], c = [p.getX(j) + v[0] * 0.05, p.getY(j) + v[1] * 0.05, p.getZ(j) + v[2] * 0.05]; if (v[1] < -0.35) continue;
@@ -596,7 +601,7 @@ export function trees(rnd, leaf) {
   for (let i = 0, n = 0; i < 32000 && n < 1700; i++) {
     const x = 560 + rnd() * 1300, z = -700 + rnd() * 1600, m = mountainMask(demAt(x, z));
     if (m < 0.005 || m > 0.45 || rnd() > 0.3 + m || fbm(x * 0.012, z * 0.012, 2) < 0.4) continue;
-    const r = 0.8 + Math.pow(rnd(), 2) * 2.4; add(x, z, r * 0.9 + 0.3 + rnd(), r, 5); n++;
+    const r0 = 0.8 + Math.pow(rnd(), 2) * 2.4, r = gorgeWeight(x, z) > 0.3 ? 0.4 + r0 * 0.36 : r0; add(x, z, r * 0.9 + 0.3 + rnd(), r, 5); n++;
   }
   // low shrubs over the ruin field (thorny cushions, young Christ's thorn), dark dots among the grass
   for (let i = 0, n = 0; i < 9000 && n < 1300; i++) {
@@ -649,7 +654,7 @@ export function trees(rnd, leaf) {
     const det = ki < 2 || ki === 4 ? 2 : ki === 6 ? 0 : 1, sprays = [170, 150, 90, 30, 110, 26, 14][ki], tg = [crownGeo(rnd, K.blobs, K.sx, K.sy, K.flat, det), trunkGeo(rnd, K.stems)];
     const cgs = [tg[0], crownGeo(RV, K.blobs - 1, K.sx * 1.15, K.sy * 1.3, K.flat * 1.25, det), crownGeo(RV, K.blobs + 1, K.sx * 0.8, K.sy * 1.7, K.flat * 1.1, det)].map((g) => mergeGeometries([g, sprayGeo(g, RV, sprays)]));
     // (river trees within the gorge in lists of their own: gorge/plants.js has better ones there for close by)
-    const inG = (t) => ki === 2 && t.x > 640 && t.x < 1240, lists = [[], [], [], [], [], []], trunks = new InstancedMesh(tg[1], tm, items.length), low = inG({ x: 700 }) ? new InstancedMesh(tg[1], tm, items.length) : null; let nl = 0;
+    const inG = (t) => ki === 2 && t.x > 640 && t.x < 1420, lists = [[], [], [], [], [], []], trunks = new InstancedMesh(tg[1], tm, items.length), low = inG({ x: 700 }) ? new InstancedMesh(tg[1], tm, items.length) : null; let nl = 0;
     items.forEach((t, i) => {
       const yaw = rnd() * 6.3, trunkH = t.h - t.r * (ki === 2 ? 1.6 : 0.9);
       o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); if (inG(t)) { low.setMatrixAt(nl++, o.matrix); o.scale.setScalar(0); o.updateMatrix(); } trunks.setMatrixAt(i, o.matrix);

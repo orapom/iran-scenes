@@ -27,7 +27,7 @@ export function build(ctx = {}) {
   const G = new Group(); G.name = 'gorge-roads'; if (ctx.era === 'complete') return G;
   const over = (o) => (x, z) => groundY(x, z) + o, add = (g, m, name) => { const o = new Mesh(g, m); o.castShadow = o.receiveShadow = true; o.name = name; G.add(o); return o; };
   const asphalt = Object.assign(ctx.detail ? stoneMat(ctx.detail, '#8d8983', { scale: 0.35, bump: 0.12, amp: 0.8 }) : new MeshStandardMaterial({ color: 0x8d8983, roughness: 0.95 }), { side: 2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), concrete = ctx.concrete || new MeshStandardMaterial({ color: 0xb0a89a, roughness: 0.95 }), steel = new MeshStandardMaterial({ color: 0x8b9290, roughness: 0.55, metalness: 0.4 });
-  const S = smooth(dense(ROAD.filter((p) => p[0] < 1300), 2), 4), high = smooth(dense([...HIGHWAY].slice(1), 3), 3), W = 616;
+  const S = smooth(dense(ROAD.filter((p) => p[0] < 1500), 2), 4), high = smooth(dense([...HIGHWAY].slice(1), 3), 3), W = 616;
   const road = add(strip(S, 6.6, (x, z, e) => groundY(x, z) + 0.1 - 0.0035 * e * e), asphalt, 'gorge-road'); road.castShadow = false;
   const crown = (x, z) => Math.max(deck(x, z, groundY(x, z), false), groundY(x + 3, z), groundY(x - 3, z));
   for (const L of [high, dense([HIGHWAY[0], [571, -533], [548, -592]], 3)]) add(strip(L, 8, (x, z, e) => crown(x, z) + 0.16 - 0.002 * e * e, 0.5), asphalt, 'kazerun-road').castShadow = false;
@@ -38,7 +38,7 @@ export function build(ctx = {}) {
   // the weir and the bank behind it, the steps to relief II
   C.push(strip(dense(WEIR, 2), 1.5, () => WEIR_Y, 2.2)); const [p, q] = STEPS, sl = Math.hypot(q[0] - p[0], q[1] - p[1]), top = groundY(...p) + 0.05, foot = groundY(...q), n = Math.max(4, Math.round((top - foot) / 0.17)), sa = Math.atan2(q[0] - p[0], q[1] - p[1]);
   for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; C.push(box(2.2, 0.8, sl / n + 0.04, mix(p[0], q[0], k), mix(top, foot, k) - 0.33, mix(p[1], q[1], k), sa)); }
-  for (let i = 0; i < BUND.length - 1; i++) { const [u, v] = [BUND[i], BUND[i + 1]], d = Math.hypot(v[0] - u[0], v[1] - u[1]), m = Math.ceil(d / 6); for (let k = 0; k < m; k++) { const x = mix(u[0], v[0], (k + 0.5) / m), z = mix(u[1], v[1], (k + 0.5) / m); C.push(box(d / m + 0.1, 2.4, 0.45, x, groundY(x + 2, z - 2) - 0.25, z, Math.atan2(-(v[1] - u[1]), v[0] - u[0]))); } }
+  for (let i = 0; i < BUND.length - 1; i++) { const [u, v] = [BUND[i], BUND[i + 1]], d = Math.hypot(v[0] - u[0], v[1] - u[1]), m = Math.ceil(d / 6); for (let k = 0; k < m; k++) { const x = mix(u[0], v[0], (k + 0.5) / m), z = mix(u[1], v[1], (k + 0.5) / m); C.push(box(d / m + 0.1, 2, 0.4, x, groundY(x + 2, z - 2) - 0.75, z, Math.atan2(-(v[1] - u[1]), v[0] - u[0]))); } }
   add(mergeGeometries(C.map((g) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; })), concrete, 'gorge-concrete');
   add(strip(dense(CAUSEWAY, 2), 2.8, (x, z) => deck(x, z, groundY(x, z), false) + 0.03, 1.2), ctx.gravel || concrete, 'gorge-causeway');
   // the pipe over the river on its piers

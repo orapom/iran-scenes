@@ -38,10 +38,10 @@ export const HIGHWAY = [[593, -480], [616, -419], [640, -351], [646, -334], [660
 export const WEIR = [[889, -363.5], [933, -385.5]], CAUSEWAY = [[933, -385.5], [926, -403], [914, -423], [908, -434], [905.5, -441], [917, -457]];
 export const STEPS = [[1062.5, -203], [1056.5, -193]];   // down from the road to relief II
 export const PIPE = [[1131, -211], [1198, -262]];
-export const ORCHARD = [[1007, -337], [1036, -345], [1090, -330], [1122, -325], [1147, -353], [1195, -364], [1262, -378], [1262, -252], [1207, -254], [1100, -298], [1050, -319]];
-export const BUND = [[990, -352], [1007, -331], [1050, -312], [1100, -291], [1160, -268], [1196, -256], [1262, -248]];   // the wall between gravel and orchard
+export const ORCHARD = [[1007, -337], [1036, -345], [1090, -330], [1122, -325], [1147, -353], [1195, -364], [1262, -378], [1395, -395], [1500, -372], [1490, -345], [1440, -298], [1370, -262], [1290, -247], [1207, -254], [1100, -298], [1050, -319]];
+export const BUND = [[990, -352], [1007, -331], [1050, -312], [1100, -291], [1160, -268], [1196, -256], [1290, -241], [1370, -256], [1414, -276]];   // the wall between gravel and orchard
 // where one may walk or fly here; the city's own ground (its bounds) and this one lie over each other along their shared edge
-export const BOUNDS = [[676, -112], [676, -296], [628, -326], [594, -402], [566, -478], [560, -545], [700, -545], [860, -590], [900, -540], [960, -500], [1100, -470], [1230, -470], [1236, -150], [1100, -128], [960, -118]];
+export const BOUNDS = [[676, -112], [676, -296], [628, -326], [594, -402], [566, -478], [560, -545], [700, -545], [860, -590], [900, -540], [960, -500], [1100, -470], [1230, -470], [1262, -460], [1330, -488], [1408, -520], [1412, -150], [1236, -132], [1100, -128], [960, -118]];
 export const CHANNEL = 3.45;   // the scar of the old water channel along the N cliff: this far over the path
 
 // nearest point of a polyline: distance (signed: + to the left walking along it, seen with north up), and the place along it
@@ -57,6 +57,30 @@ function near(P, x, z) {
 export const nearest = near;
 const val = (P, q, i) => mix(P[q.k][i], P[q.k + 1][i], q.t);
 export const rockN = (x, z) => near(FOOT_N, x, z), rockS = (x, z) => { const q = near(FOOT_S, x, z); q.d = -q.d; return q; };   // d > 0: in the rock
+
+// The wall of the S mountain over the gorge (f138, f156, b087, b101): x, z of its upper edge as the satellite picture shows it (z17), the
+// edge's height and the height of the wall's foot, where the scree begins (elevation data, the wall's share of the slope from f138)
+export const SCARP = [[1040, -150, 78, 66], [1085, -139, 92, 60], [1140, -125, 112, 57], [1200, -92, 130, 57], [1250, -56, 152, 58], [1290, -33, 172, 62], [1340, -20, 194, 66], [1390, -33, 214, 68], [1430, -21, 234, 74],
+  [1520, -15, 262, 86], [1600, 0, 285, 100], [1660, 25, 306, 114], [1720, 58, 328, 132], [1800, 78, 352, 140], [1880, 112, 378, 150], [1960, 150, 404, 160]];
+export const scarpWeight = (x) => sm(1045, 1120, x) * (1 - sm(1880, 1955, x));
+// the mountain's height with that step in it: behind the edge the dip slope as the data has it, before it scree at some 25-30 degrees
+export function scarpY(x, z, h, fbm, dem) {
+  if (x < 1040 || x > 1960 || z < -320 || z > 330) return h;
+  const q = near(SCARP, x, z), D = -q.d, w = scarpWeight(x), top = val(SCARP, q, 2), base = val(SCARP, q, 3); let y;
+  if (D > 0) y = mix(base, mix(top, h, sm(10, 120, D)), sm(7, 12.5, D)); else y = mix(base + D * 0.46 + (fbm(x * 0.045, z * 0.03, 3) - 0.5) * 4 * sm(0, -25, D), mix(dem + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5, h, sm(-120, -190, D)), sm(-10, -120, D));
+  if (D <= 0) y = Math.min(y, base + 2 + D * 0.24);   // (the radar smears the wall's height out over the scree: f138 has the wall two thirds of the whole)
+  return mix(h, y, w);
+}
+// 1 on the scree below the wall
+export function scree(x, z) { if (x < 1040 || x > 1960 || z < -260 || z > 160) return 0; const D = -near(SCARP, x, z).d; return D > 6 ? 0 : sm(-150, -95, D) * scarpWeight(x); }
+// how far a point lies from the edge, for the crags' detail (none on the step itself)
+export const offScarp = (x, z) => (x < 1040 || x > 1960 || z < -320 || z > 330 ? 1 : mix(1, sm(14, 70, Math.abs(near(SCARP, x, z).d)), scarpWeight(x)));
+// the N mountain's face over the wall: steep beds to a brow some 85 m behind the foot, the brow rising to the E (b097, f148: ~105 m over VI
+// against the panel's width; the elevation data has it lower still), then a gentler slope up into the mountain
+export function domeY(x, z, d, foot, fbm) {
+  const Hb = Math.min(132, Math.max(38, 62 + (x - 960) * 0.28)) + Math.max(0, -600 - z) * 0.38, k = 1 - sat(d / 85);
+  return foot + Hb * (1 - Math.pow(k, 2.05)) + Math.max(0, d - 80) * 0.42 + (fbm(x * 0.018, z * 0.018, 3) - 0.45) * 16 * sm(20, 80, d) + 160 * sm(-740, -900, z) + 160 * sm(1290, 1480, x);
+}
 
 // ------------------------------------------------------------------ the land
 // the river's level (the scene's plain lies ~5 m over the radar's there; the fall along the gorge, ~0.5 %, is the elevation data's)
@@ -78,7 +102,7 @@ export function gorgeY(x, z, rock, fbm) {
   // the bank, the gravel with its bars, the channel in it
   const k = sm(W + 7, W - 1, a); if (k > 0) y = mix(y, bd + 0.25 + 0.5 * fbm(x * 0.045 + 3, z * 0.07, 2) + (a / (W + 1)) * 0.35 - 0.95 * sm(8.5, 3.4, a), k);
   const st = near(STREAM, x, z), e = Math.abs(st.d); if (e < 6 && dN < 0) y = Math.min(y, mix(fl - 1.35, y, sm(1.6, 6, e)));
-  if (dN > 0) { const w = val(FOOT_N, n, 2), top = fl + w; y = fl + w * sm(-0.6, 3.6, dN) + (Math.max(rock, top + (dN - 3) * 0.5) - top) * sm(2, 40, dN); }
+  if (dN > 0) { const w = val(FOOT_N, n, 2), top = fl + w; y = fl + w * sm(-0.6, 3.6, dN) + (Math.max(rock, top + (dN - 3) * 0.5) - top) * sm(2, 40, dN); if (dN > 3) y = Math.min(y, domeY(x, z, dN, top, fbm)); }
   else if (dS > 0) { const w = val(FOOT_S, s, 2), top = y + w; y = y + w * sm(-0.6, 3.6, dS) + (Math.max(rock, top) - top) * sm(1, 44, dS); }
   return y;
 }

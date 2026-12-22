@@ -9,18 +9,18 @@ import { mulberry } from '../palace/plan.js';
 export const meta = {
   id: 'bishapur/gorge-willow', name: { fa: 'بید و گز کنار آب', en: 'Willow and tamarisk by the water' },
   kind: 'tree', place: 'bishapur', made: 'code', size: { w: 4, d: 4, h: 4.5 },
-  sources: ['f148', 'f156', 'f308', 'b101'], budget: { tris: 7500 },
+  sources: ['f148', 'f156', 'f308', 'b101'], budget: { tris: 45000 },
 };
-export function willowGeo(seed, twigs = 170, per = 20, leaf = 0.05) {
+export function willowGeo(seed, twigs = 170, per = 30, leaf = 0.04) {
   const r = mulberry(seed), P = [], N = [], C = [], T = [], tri = (a, b, c, n, k, t) => { for (const [q, w] of [[a, t[0]], [b, t[1]], [c, t[2]]]) { P.push(...q); N.push(...n); C.push(...k); T.push(w); } };
   const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), len = (v) => Math.hypot(...v), unit = (v) => { const l = len(v) || 1; return v.map((q) => q / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const limb = (a, b, w0, w1) => { const d = unit(add(b, a, -1)), u = unit(cross(d, [0.3, 0.2, 0.9])), v = cross(d, u), ring = (p, w) => [0, 1, 2, 3].map((i) => add(add(p, u, Math.cos(i * 1.571) * w), v, Math.sin(i * 1.571) * w)), A = ring(a, w0), B = ring(b, w1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, n = unit(add(add(A[i], A[j]), a, -2)), k = [0.62, 0.5, 0.4]; tri(A[i], B[i], A[j], n, k, [0, 0, 0]); tri(A[j], B[i], B[j], n, k, [0, 0, 0]); } };
+  const limb = (a, b, w0, w1) => { const d = unit(add(b, a, -1)), u = unit(cross(d, [0.3, 0.2, 0.9])), v = cross(d, u), ring = (p, w) => [0, 1, 2, 3].map((i) => add(add(p, u, Math.cos(i * 1.571) * w), v, Math.sin(i * 1.571) * w)), A = ring(a, w0), B = ring(b, w1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, n = unit(add(add(A[i], A[j]), a, -2)), k = [0.82, 0.66, 0.95]; tri(A[i], B[i], A[j], n, k, [0, 0, 0]); tri(A[j], B[i], B[j], n, k, [0, 0, 0]); } };
   const stems = 5, nodes = [];
   for (let s = 0; s < stems; s++) { const a = s / stems * 6.283 + r() * 0.8, o = 0.12 + r() * 0.3; let p = [Math.cos(a) * 0.04, -0.03, Math.sin(a) * 0.04], w = 0.032; for (let i = 1; i <= 4; i++) { const h = i / 4 * (0.66 + r() * 0.24), q = [Math.cos(a + r() * 0.5 - 0.25) * o * Math.pow(i / 4, 1.3) * 1.7, h, Math.sin(a + r() * 0.5 - 0.25) * o * Math.pow(i / 4, 1.3) * 1.7]; limb(p, q, w, w * 0.72); p = q; w *= 0.72; if (i > 1) nodes.push(q); } }
   for (let t = 0; t < twigs; t++) {
     const b = nodes[Math.floor(r() * nodes.length)], a = r() * 6.283, e = r() * 1.1 - 0.15, l = 0.28 + r() * 0.45; let p = b, d = unit([Math.cos(a), 0.3 + e, Math.sin(a)]); const m = 5, seg = l / m, shade = 0.72 + r() * 0.5; if (t % 3 === 0) limb(b, add(b, d, l * 0.6), 0.006, 0.003);
     for (let i = 0; i < m; i++) { d = unit(add(d, [0, -0.2, 0])); const q = add(p, d, seg);
-      for (let k = 0; k < per / m * 2; k++) { const c = add(p, d, r() * seg), sd = unit([r() - 0.5, r() * 0.5 - 0.35, r() - 0.5]), L = leaf * (0.7 + r() * 0.7), tip = add(c, unit(add(sd, d, 0.7)), L), wv = unit(cross(sd, d)), hw = L * 0.13, md = add(add(c, tip), [0, 0, 0]).map((v) => v / 2), out = unit([c[0] * 1.1, (c[1] - 0.45) * 1.3 + 0.25, c[2] * 1.1]), inn = Math.min(1, 0.42 + 0.75 * Math.hypot(c[0], (c[1] - 0.5) * 1.6, c[2])), g = shade * inn * (0.8 + r() * 0.4), col = [g * (0.95 + r() * 0.15), g, g * 0.9]; tri(c, add(md, wv, hw), tip, out, col, [0.3 + c[1], 0.3 + c[1], 0.3 + c[1]]); tri(c, tip, add(md, wv, -hw), out, col, [0.3 + c[1], 0.3 + c[1], 0.3 + c[1]]); }
+      for (let k = 0; k < per / m * 2; k++) { const c = add(p, d, r() * seg), sd = unit([r() - 0.5, r() * 0.5 - 0.35, r() - 0.5]), L = leaf * (0.7 + r() * 0.7), tip = add(c, unit(add(sd, d, 0.7)), L), wv = unit(cross(sd, d)), hw = L * 0.15, md = add(add(c, tip), [0, 0, 0]).map((v) => v / 2), out = unit([c[0] * 1.1, (c[1] - 0.45) * 1.3 + 0.25, c[2] * 1.1]), inn = Math.min(1, 0.42 + 0.75 * Math.hypot(c[0], (c[1] - 0.5) * 1.6, c[2])), g = shade * inn * (0.8 + r() * 0.4), col = [g * (0.95 + r() * 0.15), g, g * 0.9]; tri(c, add(md, wv, hw), tip, out, col, [0.3 + c[1], 0.3 + c[1], 0.3 + c[1]]); tri(c, tip, add(md, wv, -hw), out, col, [0.3 + c[1], 0.3 + c[1], 0.3 + c[1]]); }
       p = q; }
   }
   const g = new BufferGeometry(); for (const [k, v, n] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['aT', T, 1]]) g.setAttribute(k, new Float32BufferAttribute(v, n)); return g;
@@ -39,8 +39,8 @@ export function willowMat() {
   m.customProgramCacheKey = () => 'bsp-willow'; return m;
 }
 // list: [x, y, z, radius, height, tint r g b]; far: the material of the stand-in crowns; near by within `range` metres, cell by cell
-export function grove(list, far, { cell = 26, range = 36, seed = 1, twigs, per, leaf, name = 'gorge-willow' } = {}) {
-  const G = new Group(), near = [willowGeo(seed, twigs, per, leaf), willowGeo(seed + 7, twigs, per, leaf)], r = mulberry(seed + 3), blob = [crownGeo(r, 7, 0.6, 0.55, 0.8, 1), crownGeo(r, 6, 0.55, 0.7, 0.9, 1)], mat = willowMat(), o = new Object3D(), c = new Color(), cells = new Map(), p = new Vector3(); G.name = name;
+export function grove(list, far, { cell = 26, range = 36, seed = 1, twigs, per, leaf, make, name = 'gorge-willow' } = {}) {
+  const G = new Group(), near = [0, 7].map((k) => (make ? make(seed + k) : willowGeo(seed + k, twigs, per, leaf))), r = mulberry(seed + 3), blob = [crownGeo(r, 7, 0.6, 0.55, 0.8, 1), crownGeo(r, 6, 0.55, 0.7, 0.9, 1)], mat = willowMat(), o = new Object3D(), c = new Color(), cells = new Map(), p = new Vector3(); G.name = name;
   blob.forEach((g, i) => {   // (with a trunk: its tint undoes the leaves' green)
     g.scale(0.62, 0.33, 0.62); g.translate(0, 0.62, 0); let t = new CylinderGeometry(0.045, 0.075, 0.6, 5, 1); t.translate(0, 0.27, 0); t.deleteAttribute('uv'); t = t.toNonIndexed(); const n = t.attributes.position.count, k = new Float32Array(n * 3); for (let q = 0; q < n; q++) k.set([1.1, 0.75, 1.2], q * 3); t.setAttribute('color', new Float32BufferAttribute(k, 3)); blob[i] = mergeGeometries([g, t]);
   });

@@ -4,6 +4,26 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Tang-e Chogan, pass 2
+The mountains on both sides of the gorge get their real shape. **No figure is carved yet.**
+- **S mountain** (new `gorge/scarp.js`; `gorge/plan.js` SCARP, `site.js`): the upright, dark, fluted wall over its scree, along the edge the satellite picture shows (f138, f156, b087, b101). Before: a combed
+  drape. It is always drawn (34,000 triangles) and gives the opening view its prow.
+- **N mountain** (new `gorge/dome.js`, `gorge/rock-form.js`): beds rising to the east and clefts from top to foot, on the wall at the path and the face over it alike (b097, f148, f308). The brow over
+  the reliefs is ~60 m lower than before, nearer the elevation data. The dome in the opening view is stepped now, not round.
+- **Rock close by** (`cliff.js`, `cliff-material.js`): broken into chunks, hollows under the hard beds, no more glints.
+- **Trees** (new `gorge/broadleaf.js`; `willow.js`, `plants.js`): broad dark trees by the path; smaller willow leaves, bark-coloured stems; brush and dry grass W of the weir; bushes over the N face.
+- **River** (`look.js`, `water.js`): nearly white gravel with green drifts, twice the cobbles; dark water that mirrors the cliffs; boulders along the orchard's bank.
+- **180 m farther up the valley** (to x 1420): land, both mountains, river, stream, road and the whole orchard; one can walk and fly there.
+- **Complete state (270):** reliefs IV, V and VI are bare rock, as they were carved later. This settles pass 1's open question the way the part's brief says. The map still names a panel before them.
+- **Site map:** the S wall, with a jump.
+- Tested: 10 of 10 map jumps of the gorge in both states; road, path, weir, bank and steps free to walk in both (today the N path ends at the fence past VI); the today / complete switch 6 times, on foot
+  and flying; console clean. The city's own jumps were tested before the last changes, which touch only the gorge.
+- **Reviewed by:** Codex: unavailable (not installed where this ran). The builder's own look: `reviews/2026-12-22-self-tang-e-chogan-2.md`.
+- **Left:** all the carving; the scree under the S wall reaches too high and is too smooth (f138); the rock by the path too rounded and light (b101); more big trees; the valley on to the cave's slope. The
+  pause-free switch between the states waits for the shared engine to run builds in slices.
+- **Frame time:** over the budget. Set view at 2560x1600, least of 40 frames, old and new in turn, three runs each on a busy machine: today 13.5 / 14.7 / 14.0 before, 13.9 / 15.3 / 12.6 ms after; complete
+  15.3 / 15.9 / 14.7 before, 15.3 / 14.7 / 14.4 ms after. In the gorge 12.4-16.4 before, 14.0-16.1 ms after. Taken before the last trims (fewer triangles, a lower scree). Start-up 2.3-5.1 s.
+
 ## 2026-12-22: Tang-e Chogan, pass 1
 The gorge from the city's NE corner to past the last relief, walkable, with the six panels in their places. **No figure is carved yet:** the panels are blank but for their ledges, posts and wear.
 - **Positions checked** on the satellite picture: all six OpenStreetMap nodes lie on the cliffs' edge (NOTES.md, "Tang-e Chogan"). Published sizes used for all six; I's height (5.5 m) is an estimate.

@@ -4,7 +4,7 @@
 import { groundY } from '../site.js';
 import { BOUNDS, FOOT_N, FOOT_S, THREAD, STREAM, nearest, rockN, rockS, inPoly, deck, mix } from './plan.js';
 
-const MARKS = [[760, -330], [860, -420], [950, -350], [1060, -300], [1160, -280]];
+const MARKS = [[760, -330], [860, -420], [950, -350], [1060, -300], [1160, -280], [1300, -330], [1390, -330]];
 export function gorge(ctx, { scene, renderer, city, onshow }) {
   let G = null, asked = false, on = false, last = null, posts = [], cells = new Map();
   const away = (p) => MARKS.reduce((m, [x, z]) => Math.min(m, Math.hypot(p.x - x, p.y - 20, p.z - z)), 1e9), pause = () => new Promise((r) => setTimeout(r)), whole = ctx.era === 'complete';

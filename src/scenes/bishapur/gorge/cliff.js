@@ -5,24 +5,18 @@
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group } from 'three';
 import { groundY } from '../site.js';
 import { build as rockMat } from './cliff-material.js';
+import { n3, f3, h3, form, chunk } from './rock-form.js';
 import { FOOT_N, FOOT_S, RELIEFS, CHANNEL, along, floorY, sm, mix, sat } from './plan.js';
 
 export const meta = {
   id: 'bishapur/gorge-cliffs', name: { fa: 'صخره‌های تنگ چوگان', en: 'Cliffs of Tang-e Chogan' },
   kind: 'terrain', place: 'bishapur', made: 'code',
-  size: { w: 370, d: 380, h: 60 },
+  size: { w: 640, d: 530, h: 80 },
   sources: ['places/bishapur/NOTES.md#tang-e-chogan', 'b101', 'f148', 'f151', 'f153', 'f156', 'f158'],
-  budget: { tris: 240000 },
+  budget: { tris: 380000 },
 };
 
-// ---- noise in space (the ground's own is flat)
-const h3 = (x, y, z) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1274126177); n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-export function n3(x, y, z) {
-  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = x - i, v = y - j, w = z - k, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), c = w * w * (3 - 2 * w);
-  const e = (q) => { const p = h3(i, j, k + q), r = h3(i + 1, j, k + q), s = h3(i, j + 1, k + q), t = h3(i + 1, j + 1, k + q); return (p + (r - p) * a) * (1 - b) + (s + (t - s) * a) * b; };
-  const e0 = e(0); return e0 + (e(1) - e0) * c;
-}
-export const f3 = (x, y, z, o = 3) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += n3(x * f, y * f, z * f) * a; f *= 2.07; a *= 0.5; } return s / (1 - Math.pow(0.5, o)); };
+export { n3, f3 };
 
 const APRON = { 1: 0.35, 2: 0.6, 3: 0.22, 4: 0.12, 5: 0.24, 6: 0.72 };   // how far the rock below a panel steps out for each metre down
 // where a panel sits: its middle at the cliff's foot line, the ground's level there, its plane (metres out from the foot line; behind it the rock)
@@ -34,21 +28,21 @@ export function seat(r) {
 // in steps, so that index.js can rest between them
 export function* steps(ctx = {}) {
   const G = new Group(), whole = ctx.era === 'complete', mats = ctx.rock || rockMat(); G.name = 'gorge-cliffs'; G.userData.open = {};
-  for (const [name, FOOT, side, x0, x1] of [['n', FOOT_N, 1, 788, 1239], ['s', FOOT_S, -1, 872, 1239]]) {
+  for (const [name, FOOT, side, x0, x1] of [['n', FOOT_N, 1, 788, 1419], ['s', FOOT_S, -1, 872, 1419]]) {
     const S = [0]; for (let i = 1; i < FOOT.length; i++) S.push(S[i - 1] + Math.hypot(FOOT[i][0] - FOOT[i - 1][0], FOOT[i][1] - FOOT[i - 1][1]));
     const at = (s) => { let i = 0; while (i < S.length - 2 && S[i + 1] < s) i++; const k = (s - S[i]) / (S[i + 1] - S[i]); return [mix(FOOT[i][0], FOOT[i + 1][0], k), mix(FOOT[i][1], FOOT[i + 1][1], k), mix(FOOT[i][2], FOOT[i + 1][2], k)]; };
     const sAt = (x) => { let i = 0; while (i < FOOT.length - 2 && FOOT[i + 1][0] < x) i++; return mix(S[i], S[i + 1], (x - FOOT[i][0]) / (FOOT[i + 1][0] - FOOT[i][0])); };
     // the panels of this bank: where along the cliff they begin and end
-    const panels = RELIEFS.filter((r) => r.bank === name).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2, b: m + r.w / 2 }; });
+    const panels = RELIEFS.filter((r) => r.bank === name && !(whole && r.id > 3)).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2, b: m + r.w / 2 }; });
     // columns: finer round the panels, one exactly at each edge
-    const cols = []; { const edges = panels.flatMap((p) => [p.a, p.b]).sort((p, q) => p - q); let s = sAt(x0), e = 0; const end = sAt(x1); while (s < end) { cols.push(s); const nearP = panels.some((p) => s > p.a - 7 && s < p.b + 7); let n = s + (nearP ? 0.34 : 0.6); if (e < edges.length && n > edges[e] - 0.12 && s < edges[e]) { n = edges[e]; e++; } s = n; } }
-    const NW = 58, NS = 34, NR = NW + NS + 1, nc = cols.length, pos = new Float32Array(nc * NR * 3), A = [1, 1, 1, 1].map(() => new Float32Array(nc * NR)), col = new Float32Array(nc * NR * 3).fill(1); let time = performance.now();
-    const chimney = name === 'n' ? (panels[2].b + panels[3].a) / 2 : -1e9, chan = name === 'n' && !whole ? [panels[0].a - 26, panels[3].b + 22] : null, rowOf = panels.map(() => [0, 0]);
+    const cols = []; { const edges = panels.flatMap((p) => [p.a, p.b]).sort((p, q) => p - q); let s = sAt(x0), e = 0; const end = sAt(x1); while (s < end) { cols.push(s); const nearP = panels.some((p) => s > p.a - 7 && s < p.b + 7); let n = s + (nearP ? 0.34 : s > sAt(1190) ? 1.3 : 0.6); if (e < edges.length && n > edges[e] - 0.12 && s < edges[e]) { n = edges[e]; e++; } s = n; } }
+    const NW = 58, NS = 32, NR = NW + NS + 1, nc = cols.length, pos = new Float32Array(nc * NR * 3), A = [1, 1, 1, 1].map(() => new Float32Array(nc * NR)), col = new Float32Array(nc * NR * 3).fill(1); let time = performance.now();
+    const chimney = name === 'n' ? sAt(1052.3) : -1e9, chan = name === 'n' && !whole ? [panels[0].a - 26, panels[3].b + 22] : null, rowOf = panels.map(() => [0, 0]);
     for (let i = 0; i < nc; i++) {
       const s = cols[i], [px, pz, top] = at(s), pa = at(s - 4), pb = at(s + 4), l = Math.hypot(pb[0] - pa[0], pb[1] - pa[1]); let nx = -(pb[1] - pa[1]) / l * side, nz = (pb[0] - pa[0]) / l * side;
       for (const p of panels) { const k = sm(5, 1.4, Math.max(p.a - s, s - p.b)); if (k > 0) { nx = mix(nx, p.r.n[0], k); nz = mix(nz, p.r.n[1], k); const m = Math.hypot(nx, nz); nx /= m; nz /= m; } }
       const base = groundY(px + nx * 3, pz + nz * 3), Hw = Math.max(1.5, top);
-      const cleft = 2.6 * Math.pow(1 - Math.abs(n3(s / 13, 4.7, side) * 2 - 1), 7) + 0.9 * Math.pow(1 - Math.abs(n3(s / 4.3, 9.1, side) * 2 - 1), 8), plinth = 0.5 + 1.3 * sm(0.35, 0.7, f3(s / 9, 2.2, side, 2)), chim = 4.2 * Math.exp(-(((s - chimney) / 0.95) ** 2));
+      const cleft = (side > 0 ? 0.5 : 1) * 2.6 * Math.pow(1 - Math.abs(n3(s / 13, 4.7, side) * 2 - 1), 7) + 0.9 * Math.pow(1 - Math.abs(n3(s / 4.3, 9.1, side) * 2 - 1), 8), plinth = 0.5 + 1.3 * sm(0.35, 0.7, f3(s / 9, 2.2, side, 2)), chim = 4.2 * Math.exp(-(((s - chimney) / 0.95) ** 2));
       for (let j = 0; j < NR; j++) {
         let x, y, z, ao = 1, k = 0; const o = (i * NR + j);
         if (j <= NW) {
@@ -66,23 +60,24 @@ export function* steps(ctx = {}) {
           }
           let out = -3.3 * Math.pow(t, 1.35) + plinth * sm(3.8, 1.2, v) - cleft * sm(0, 4, v) * (1 - near) - chim * sm(1.4, 5, v) * (1 - near * 0.4);
           const bed = y - 0.28 * px * side, lay = bed / 3.1 + (f3(px * 0.06, y * 0.06, pz * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
-          const rough = (f3(px * 0.15, y * 0.15, pz * 0.15, 2) - 0.5) * 3.4 + (f3(px * 0.5 + 9, y * 0.5, pz * 0.5, 2) - 0.5) * 1.5 + (Math.abs(n3(px * 1.1, y * 1.1, pz * 1.1) * 2 - 1) - 0.5) * 0.4 + (fl * fl * 0.95 - 0.3) * (0.4 + 0.9 * h3(Math.floor(lay), 3, 1));
+          const F = side > 0 ? form(px, y, pz) : null, rough = (f3(px * 0.15, y * 0.15, pz * 0.15, 2) - 0.5) * 2.4 + chunk(px, y, pz, 3.4) * 1.15 + chunk(px + 7, y, pz, 1.25) * 0.42 + (F ? F.o * 0.62 * sm(0.5, 4, v) : (fl * fl * 0.95 - 0.3) * (0.4 + 0.9 * h3(Math.floor(lay), 3, 1)));
           const small = (f3(px * 0.7, y * 0.7, pz * 0.7, 2) - 0.5) * (0.35 + 0.9 * sm(0.4, 2.2, Math.max(0, (target ? 1 : 0) * (panels.reduce((m, p) => Math.min(m, Math.hypot(Math.max(p.a - s, s - p.b, 0), Math.max(p.y0 - y, y - p.y1, 0))), 99)))));
           out = mix(out + rough * sm(-0.6, 1.4, v), target + small * sm(0, 1, 1.1 - near + 0.35), near);
           if (chan && s > chan[0] && s < chan[1]) {   // the old channel's bed: a flat shelf cut in, the rock over it hollowed, broken off in places
             const c = floorY(px) + CHANNEL, g = sm(-0.32, -0.12, y - c) * sm(0.75, 0.3, y - c), lost = sm(0.38, 0.5, n3(s / 7, 1.3, 5)); out -= 0.6 * g * lost * (1 - 0.8 * sm(0.3, 0.9, near) * (panels.some((p) => s > p.a && s < p.b && c > p.y0 - 0.3 && c < p.y1) ? 1 : 0));
           }
           if (j === 0) out += 0.6; x = px + nx * out; z = pz + nz * out; k = near;
-          ao = sat(0.80 + rough * 0.11 - (cleft + chim) * 0.12 + 0.12 * t) * mix(0.72, 1, sm(-0.4, 2, v)); for (const p of panels) if (s > p.a - 0.3 && s < p.b + 0.3 && y > p.y1) ao *= mix(0.62, 1, sm(0, 1.6, y - p.y1));
-          A[1][o] = bed;
+          ao = sat(0.84 + Math.max(-2, Math.min(2, rough)) * 0.09 - (cleft + chim) * 0.12 + 0.12 * t) * mix(0.72, 1, sm(-0.4, 2, v)); for (const p of panels) if (s > p.a - 0.3 && s < p.b + 0.3 && y > p.y1) ao *= mix(0.62, 1, sm(0, 1.6, y - p.y1));
+          A[1][o] = F ? F.b : bed; if (F) ao *= mix(F.a, 1, near);
         } else {   // on up the slope
-          const e = (j - NW) / NS, d = 3.3 + 31 * Math.pow(e, 1.25); x = px - nx * d; z = pz - nz * d; const field = groundY(x, z);
+          const e = (j - NW) / NS, d = 3.3 + 27 * Math.pow(e, 1.25); x = px - nx * d; z = pz - nz * d; const field = groundY(x, z);
           const bed = field - 0.28 * x * side, lay = bed / 3.1 + (f3(x * 0.06, field * 0.06, z * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
           const r = (f3(x * 0.14, field * 0.14, z * 0.14, 3) - 0.5) * 4.2 + (f3(x * 0.6, field * 0.6, z * 0.6, 2) - 0.5) * 1.3 + (fl < 0.8 ? fl / 0.8 : (1 - fl) / 0.2) * 1.5 - 0.7, prev = (o - 1) * 3 + 1;
           y = field + r * sm(1.02, 0.8, e) * sm(0, 0.12, e) + 0.35 - 3 * sm(0.9, 1, e); y = mix(Math.max(y, pos[(i * NR + NW) * 3 + 1] - 0.3), y, sm(0.05, 0.3, e)); if (e < 0.8) y = Math.max(y, pos[prev] - 0.35);
           ao = sat(0.86 + r * 0.07); A[1][o] = bed;
+          if (side > 0) { const F = form(x, field, z), k = Math.min(3.6, F.o) * sm(0, 0.15, e) - 9 * sm(0.68, 1, e); x += nx * k; z += nz * k; y = Math.max(field + (r * 0.3 - 0.2) * sm(0, 0.12, e) - 4 * sm(0.68, 1, e), e > 0.6 ? -99 : pos[prev] - 1.2); ao = F.a; A[1][o] = F.b; }
         }
-        y -= 3.2 * (1 - Math.min(sm(x0, x0 + 12, px), sm(1239, 1230, px))) * sat((y - base) / 2);   // at its two ends the sheet sinks into the ground
+        y -= 3.2 * (1 - Math.min(sm(x0, x0 + 12, px), sm(1419, 1408, px))) * sat((y - base) / 2);   // at its two ends the sheet sinks into the ground
         pos[o * 3] = x; pos[o * 3 + 1] = y; pos[o * 3 + 2] = z; A[0][o] = s * side; A[2][o] = k * 0.35; A[3][o] = ao;
       }
       if (performance.now() - time > 7) { yield; time = performance.now(); }

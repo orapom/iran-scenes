@@ -197,7 +197,12 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 - **Heights of the ground:** the radar puts the river ~3 m below the columns at the bridge; the scene's city field lies ~5 m higher there, so the gorge's floor follows the scene (6.9 m at the bridge,
   rising 0.66 %) (D). The hill S of the mouth is the elevation data's (59 m).
 - **River, stream, road, path, weir, orchard, pipe, steps:** OpenStreetMap and the satellite picture (B). The bridge's form, the weir's and the pipe's: D.
-- **Complete state:** nothing is published about paths or a crossing here; boulders where the weir is now, trodden earth for the road (D).
+- **Complete state:** only I-III, of Shapur I, can stand in the year 270; IV-VI are bare rock. Nothing is published about paths or a crossing here; boulders where the weir is now, trodden earth for the road (D).
+- **S mountain's wall:** its upper edge runs from (1000, -155) over (1200, -92), (1340, -20) and (1520, -15) to (1700, 50) (B, satellite z17). Edge heights 78 m at the W end, 194 m at x 1340, 285 m at x 1600
+  (elevation data, about 20 m added for its smoothing: D). The wall is about two thirds of the whole height at its left end in f138 (C); the foot's heights are D.
+- **N mountain over the reliefs:** ~105 m to the brow over VI, against a panel's width in f148 (C); the elevation data gives 60-100 m there. Beds rise to the east at ~16 degrees (C, f308); beds ~6 m thick (D);
+  eight clefts between x + z = 583 and 806, their places after b097 (D).
+- **Farther east:** orchard, river and road to x 1420 from the satellite picture (B).
 - **From the shapur-cave session, not checked here:** cave mouth 29.80784 N, 51.61180 E, scene x 3960, z -3280, ~1320 m above sea level.
 
 ## The king's statue

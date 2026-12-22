@@ -4,7 +4,7 @@
 import { DEM } from './dem.js';
 import { digDist, digRise } from './dig.js';
 import { STATE, ditch } from './outline.js';
-import { weight as gorgeWeight, gorgeY, THREAD } from './gorge/plan.js';
+import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp } from './gorge/plan.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
@@ -173,7 +173,7 @@ export function cragDetail(x, z, y, slope, box) {
     ds += (fbm(x * 0.11 + 1, z * 0.11, 2) - 0.5) * 1.2;
     d += ds * (1 - wn);
   }
-  return d * fade * Math.min(1, m * 2);
+  return d * fade * Math.min(1, m * 2) * offScarp(x, z);
 }
 
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
@@ -181,6 +181,7 @@ export function groundY(x, z) {
   let h = demAt(x, z);
   h = neRock(x, z, h);
   h += rockRelief(x, z, h) * (1 - 0.65 * neSide(x, z));
+  h = scarpY(x, z, h, fbm, demAt(x, z));
   const rock = h, gw = gorgeWeight(x, z); if (gw >= 1) return gorgeY(x, z, rock, fbm);
   const d0 = Math.hypot(x, z);
   // within the city the SRTM's tree and village noise is smoothed out; the field stays near the columns' level
