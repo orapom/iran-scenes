@@ -9,3 +9,69 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T02:11,28de07a,1,before,ground and plants,today,4.5,4,40,claude-opus-5-6,none,code,0,smooth flat dunes and faceted trees
 2026-12-23T02:11,28de07a,1,before,night light,today,5.5,5,60,claude-opus-5-6,none,code,0,separate scallops with a dark gate
 2026-12-23T02:11,28de07a,1,before,whole,complete,0,0,0,claude-opus-5-6,none,code,0,no reconstruction yet
+2026-12-23T03:04,b3f0463,1,after,whole,today,5.5,6.5,75,claude-opus-5-6,none,code,0,sun stands in the northern sky and ruins are sharp-edged slabs
+2026-12-23T03:04,b3f0463,1,after,ziggurat,today,6,7,85,claude-opus-5-6,none,code,0,mud mound smooth where the real one is gullied
+2026-12-23T03:04,b3f0463,1,after,gates and stairs,today,6,6.5,80,claude-opus-5-6,none,code,0,clean symmetrical masonry without wear or the arch of r48
+2026-12-23T03:04,b3f0463,1,after,ring wall and courts,today,5,6,70,claude-opus-5-6,none,code,0,walls are plain boxes; court little shown
+2026-12-23T03:04,b3f0463,1,after,temples,today,4.5,6,65,claude-opus-5-6,none,code,0,wall stumps are flat-topped extruded slabs
+2026-12-23T03:04,b3f0463,1,after,temenos wall,today,4.5,5.5,65,claude-opus-5-6,none,code,0,stepped flat blocks instead of eroded mud brick
+2026-12-23T03:04,b3f0463,1,after,outer wall and royal quarter,today,4.5,5.5,55,claude-opus-5-6,none,code,0,palace stumps are crisp slabs; outer wall not clearly shown
+2026-12-23T03:04,b3f0463,1,after,ground and plants,today,5,5.5,70,claude-opus-5-6,none,code,0,smeared dark texture and few repeated bushes
+2026-12-23T03:04,b3f0463,1,after,night light,today,5.5,6.5,75,claude-opus-5-6,none,code,0,hard-edged black patches and even glow without lamp falloff
+2026-12-23T03:04,b3f0463,1,after,whole,complete,5.5,6,75,claude-opus-5-6,none,code,0,large blank surfaces and sun in the northern sky
+2026-12-23T03:04,b3f0463,1,after,ziggurat,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,shaded south-east face loses its buttresses and reads flat
+2026-12-23T03:04,b3f0463,1,after,gates and stairs,complete,6,6,80,claude-opus-5-6,none,code,0,new brick too uniform; rectangular patch over the door
+2026-12-23T03:04,b3f0463,1,after,ring wall and courts,complete,5,5.5,70,claude-opus-5-6,none,code,0,plain plaster boxes; ring-court spot stands outside the court
+2026-12-23T03:04,b3f0463,1,after,temples,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,bare court walls with no fittings or roof detail
+2026-12-23T03:04,b3f0463,1,after,temenos wall,complete,5,5.5,70,claude-opus-5-6,none,code,0,featureless plaster over long lengths
+2026-12-23T03:04,b3f0463,1,after,outer wall and royal quarter,complete,4.5,5.5,60,claude-opus-5-6,none,code,0,palace is a blank box with an empty court
+2026-12-23T03:04,b3f0463,1,after,ground and plants,complete,5,5,65,claude-opus-5-6,none,code,0,smeared ground texture and segmented palm trunks
+2026-12-23T03:04,b3f0463,1,after,night light,complete,5,5,70,claude-opus-5-6,none,code,0,whole tower glows evenly without visible sources
+2026-12-23T03:04,b3f0463,1,after,interiors,complete,4,4.5,40,claude-opus-5-6,none,code,0,dim empty corridor with no furnishings
+2026-12-23T03:04,b3f0463,1,after,tombs,complete,4,4.5,50,claude-opus-5-6,none,code,0,vault is smooth plaster where the evidence is brick
+2026-12-23T03:04,b3f0463,1,after,guardians,complete,5,5.5,60,claude-opus-5-6,none,code,0,tube legs with open seams at the body
+2026-12-23T03:04,b3f0463,1,after,people and camp,complete,4.5,4,60,claude-opus-5-6,none,code,0,same plain robe on every man; no women
+2026-12-23T03:15,draft,2,after,whole,today,5.5,6.5,80,claude-opus-5-6,none,code,0,clean stepped blocks instead of a weathered ruin
+2026-12-23T03:15,draft,2,after,ziggurat,today,5.5,6.5,85,claude-opus-5-6,none,code,0,mud top like dunes and south-east scarp missing
+2026-12-23T03:15,draft,2,after,gates and stairs,today,6,6.5,75,claude-opus-5-6,none,code,0,no arch over the south-west flight; steps unworn
+2026-12-23T03:15,draft,2,after,ring wall and courts,today,5,6,75,claude-opus-5-6,none,code,0,ring wall reads as a low grey kerb with gaps
+2026-12-23T03:15,draft,2,after,temples,today,4.5,5,60,claude-opus-5-6,none,code,0,pillow-like mounds with cut vertical sides
+2026-12-23T03:15,draft,2,after,temenos wall,today,4.5,5,60,claude-opus-5-6,none,code,0,flat ribbon with one repeated brick patch
+2026-12-23T03:15,draft,2,after,outer wall and royal quarter,today,4.5,5,50,claude-opus-5-6,none,code,0,palace a raised slab with no tomb pits to see
+2026-12-23T03:15,draft,2,after,ground and plants,today,5,5,60,claude-opus-5-6,none,code,0,smeared dark texture and no gullies
+2026-12-23T03:15,draft,2,after,night light,today,6,6.5,80,claude-opus-5-6,none,code,0,upper walls as bright as lower and no falloff
+2026-12-23T03:15,draft,2,after,whole,complete,5,6,70,claude-opus-5-6,none,code,0,flat even brick and an empty plain
+2026-12-23T03:15,draft,2,after,ziggurat,complete,5,6,75,claude-opus-5-6,none,code,0,stages bare; south-east buttresses vanish in shade
+2026-12-23T03:15,draft,2,after,gates and stairs,complete,6,5.5,80,claude-opus-5-6,none,code,0,glazed frames and guardians at every gate inferred
+2026-12-23T03:15,draft,2,after,ring wall and courts,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,close wall is blurred noise; court frame unusable
+2026-12-23T03:15,draft,2,after,temples,complete,4,5,55,claude-opus-5-6,none,code,0,bare plaster boxes with nothing for worship
+2026-12-23T03:15,draft,2,after,temenos wall,complete,5,5,65,claude-opus-5-6,none,code,0,blank plaster faces and visible seams
+2026-12-23T03:15,draft,2,after,outer wall and royal quarter,complete,4,5,50,claude-opus-5-6,none,code,0,palace a blank box; outer wall only seen far off
+2026-12-23T03:15,draft,2,after,ground and plants,complete,4.5,5,50,claude-opus-5-6,none,code,0,same ground as the ruin with no wear of a used city
+2026-12-23T03:15,draft,2,after,night light,complete,5,5,65,claude-opus-5-6,none,code,0,walls floodlit with no visible source
+2026-12-23T03:15,draft,2,after,interiors,complete,3.5,4.5,30,claude-opus-5-6,none,code,0,empty flat-lit corridor with blank walls
+2026-12-23T03:15,draft,2,after,tombs,complete,5,5.5,55,claude-opus-5-6,none,code,0,even brown light and nothing but a plain slab
+2026-12-23T03:15,draft,2,after,guardians,complete,4.5,5,60,claude-opus-5-6,none,code,0,doll-like bull with tube legs
+2026-12-23T03:15,draft,2,after,people and camp,complete,4.5,4,45,claude-opus-5-6,none,code,0,modern-looking robes and skullcaps; clone huts
+2026-12-23T03:27,next,3,after,whole,today,6,7,75,claude-opus-5-6,none,code,0,sun drawn in the northern sky while the walls are lit from behind the camera
+2026-12-23T03:27,next,3,after,ziggurat,today,6,7,85,claude-opus-5-6,none,code,0,smooth rounded mud mound without gullies and razor-straight brick edges
+2026-12-23T03:27,next,3,after,gates and stairs,today,6.5,6.5,80,claude-opus-5-6,none,code,0,brick arch over the stair missing - a flat lintel stands there
+2026-12-23T03:27,next,3,after,ring wall and courts,today,5.5,6,65,claude-opus-5-6,none,code,0,paving is a faded print on sand - ring wall too low and weak in the opening view
+2026-12-23T03:27,next,3,after,temples,today,5,5.5,60,claude-opus-5-6,none,code,0,wall stumps are rippled sand dunes instead of brick and mud walls
+2026-12-23T03:27,next,3,after,temenos wall,today,4.5,5,50,claude-opus-5-6,none,code,0,low sand ridge with pasted brick patches
+2026-12-23T03:27,next,3,after,outer wall and royal quarter,today,4.5,5.5,50,claude-opus-5-6,none,code,0,palace is one sand slab with sharp cut edge - outer wall not shown near
+2026-12-23T03:27,next,3,after,ground and plants,today,5,5.5,60,claude-opus-5-6,none,code,0,one stretched dark streak pattern everywhere - no gullies or grass flats
+2026-12-23T03:27,next,3,after,night light,today,6.5,7,80,claude-opus-5-6,none,code,0,even scallops on every wall and stair left black
+2026-12-23T03:27,next,3,after,whole,complete,5.5,6,70,claude-opus-5-6,none,code,0,bare plaster boxes and empty plain round a good ziggurat
+2026-12-23T03:27,next,3,after,ziggurat,complete,6,6.5,80,claude-opus-5-6,none,code,0,shaded face reads as one flat sheet without buttresses
+2026-12-23T03:27,next,3,after,gates and stairs,complete,6.5,6.5,80,claude-opus-5-6,none,code,0,door ends in a dark brick wall when seen from the court
+2026-12-23T03:27,next,3,after,ring wall and courts,complete,5.5,6,65,claude-opus-5-6,none,code,0,ring wall nearly plain - court furniture seen only from the air
+2026-12-23T03:27,next,3,after,temples,complete,4.5,5.5,55,claude-opus-5-6,none,code,0,bare plaster box courts - Nusku court has raw desert ground
+2026-12-23T03:27,next,3,after,temenos wall,complete,5.5,5.5,65,claude-opus-5-6,none,code,0,flat plaster towers with a wall foot that steps above the ground
+2026-12-23T03:27,next,3,after,outer wall and royal quarter,complete,4.5,5.5,50,claude-opus-5-6,none,code,0,palace is a blank box without buttresses or doors in use
+2026-12-23T03:27,next,3,after,ground and plants,complete,5,5,55,claude-opus-5-6,none,code,0,untrodden desert right up to the walls and palms in loose scatter
+2026-12-23T03:27,next,3,after,night light,complete,5,4.5,65,claude-opus-5-6,none,code,0,whole stages floodlit from below with no fires to explain it
+2026-12-23T03:27,next,3,after,interiors,complete,4,4.5,30,claude-opus-5-6,none,code,0,empty corridor with no light source - furnishing or wear
+2026-12-23T03:27,next,3,after,tombs,complete,5,5.5,45,claude-opus-5-6,none,code,0,even brown light and a plain grey slab - stair not shown
+2026-12-23T03:27,next,3,after,guardians,complete,5.5,5.5,60,claude-opus-5-6,none,code,0,tube legs and gold horns - a toy finish instead of glazed terracotta
+2026-12-23T03:27,next,3,after,people and camp,complete,4.5,4.5,50,claude-opus-5-6,none,code,0,modern-looking long robes - men only - identical huts

@@ -9,7 +9,7 @@ import { masonry } from './masonry-material.js';
 
 export const meta = {
   id: 'chogha-zanbil/core-today', name: { fa: 'هستهٔ خشتی فروریخته', en: 'Slumped mud-brick core' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
-  size: { w: 99, d: 99, h: 24.4 }, sources: ['NOTES.md#today'], budget: { tris: 90000 },
+  size: { w: 99, d: 99, h: 25.4 }, sources: ['NOTES.md#today'], budget: { tris: 90000 },
 };
 
 const n1 = simplex2(4412), n2 = simplex2(4413), n3 = simplex2(4414), n4 = simplex2(4415);
@@ -40,6 +40,22 @@ export const CUTS = [
   { side: 'SW', d0: 27.2, d1: 36.2, w: 1.6, y1: 11.2, y0: 17.3 },
 ];
 
+// the mound over the walls of the third stage: one broad back whose crest runs from the stump to the east corner. The crest is
+// read off the classic photograph (t: metres to the right of its middle); the south-east side ends in a broken scarp
+const CREST = [[46, 15.2], [36, 19.2], [27, 22.1], [20, 23.0], [15, 22.6], [7, 24.1], [0, 25.2], [-7, 25.2], [-11, 23.8], [-20, 22.0], [-30, 19], [-46, 15]];
+function mound(x, z) {
+  const t = (x - z) * Math.SQRT1_2, u = (x + z) * Math.SQRT1_2, v = Math.min(1, Math.abs(u) / Math.max(4, 33.5 * Math.SQRT2 - Math.abs(t)));
+  const c = (lerpP(CREST, t - 2) + lerpP(CREST, t) + lerpP(CREST, t + 2)) / 3, a = t * 0.36 + fbm2(n1, x * 0.07, z * 0.07, 2) * 1.6;
+  let h = 14.7 + (c - 14.7) * (1 - v ** 1.45);
+  // shallow rain gullies running down from the crest, finer ones between them
+  const g = ridged(n4, a, v * 1.3, 2), g2 = ridged(n3, a * 3.1 + 5, v * 2.2, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
+  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 0.95 + g2 * g2 * 0.3) + s * 0.3 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.08;
+  // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
+  const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(20.5, 18, z) * smooth(-33, -30, z);
+  if (on > 0 && x > lip - 1) { const foot = 14.3 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
+  return h;
+}
+
 export function height(x, z) {
   const ax = Math.abs(x), az = Math.abs(z), d = Math.max(ax, az);
   const wob = fbm2(n2, x * 0.06, z * 0.06, 3) * 0.5 * (d < 34 ? 1 : 0.25);
@@ -47,7 +63,8 @@ export function height(x, z) {
   const in1 = smooth(33.5, 26, d), slope = Math.max(in1, 0.45 * smooth(49, 47, d) * smooth(41, 44, d));
   const r = Math.hypot(x, z), g = ridged(n4, Math.atan2(z, x) * 13 + fbm2(n1, x * 0.05, z * 0.05, 2) * 0.8, r * 0.05, 3);
   h -= slope * g * g * mix(0.45, 1.1, smooth(28, 40, d)) * smooth(3, 14, r);
-  h += in1 * (ridged(n3, x * 0.042 + 3, z * 0.042, 2) - 0.42) * 2.0 + fbm2(n2, x * 0.13, z * 0.13, 2) * 0.35 * in1 + fbm2(n1, x * 0.35, z * 0.35, 3) * 0.09 * (0.4 + slope) + fbm2(n3, x * 1.1, z * 1.1, 2) * 0.04;
+  h += fbm2(n1, x * 0.35, z * 0.35, 3) * 0.09 * (0.4 + slope) + fbm2(n3, x * 1.1, z * 1.1, 2) * 0.04;
+  if (d < 34) { const o = Math.max(smooth(23, 25, z) * smooth(14, 9, x), smooth(-25.5, -27, x), smooth(32.5, 34, d)); h = mix(mound(x, z), h, o); }
   // the stump of the upper temple: a steep block of mud wall standing over everything
   const jag = fbm2(n2, x * 0.22, z * 0.22, 2) * 0.35, slump = 24.2 - 2.9 * smooth(-1.2, 6.5, x) - 0.6 * smooth(12, 9, z) + fbm2(n1, x * 0.2, z * 0.2, 2) * 0.35; if (x > -1.5 && x < 9 && z > 7 && z < 21) h = Math.max(h, mix(h, slump, smooth(7, 11, z) * smooth(20.5, 15, z) * smooth(9, 5, x)));   // (its far shoulder has melted into the mound)
   const T = smooth(-9.4 + jag, -8.3 + jag, x) * smooth(1.2 + jag, -0.6 + jag, x) * smooth(9 + jag, 12, z) * smooth(22.3 + jag * 0.4, 21.7 + jag * 0.4, z);

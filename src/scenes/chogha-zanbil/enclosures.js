@@ -3,6 +3,7 @@
 // 2.65 m over the court (measured, r51), the temenos stands as plastered stumps; the finished heights are inferred.
 import { Mason, M } from './mason.js';
 import { inHollow } from './land.js';
+import { worn } from './worn.js';
 import { flight } from './ziggurat-today.js';
 import { place } from './footing.js';
 import { RING, RING_GATES, TEMENOS, TEMENOS_GATES, OUTER, OUTER_GATES, nearest } from './plan.js';
@@ -27,9 +28,10 @@ export function along(m, line, gates, o) {
       for (let j = 0; j < k; j++) {
         const p = s0 + (s1 - s0) * j / k, q = s0 + (s1 - s0) * (j + 1) / k; if (q - p < 0.05) continue; const cx = a[0] + ux * (p + q) / 2, cz = a[1] + uz * (p + q) / 2, f = o.foot(cx, cz), len = q - p; m.at(cx, cz, deg);
         const h = o.top(cx, cz, f); if (h == null) { m.back(); continue; }
-        if (o.rag) m.rag(-len / 2, len / 2, f - 1.2, h, -o.t / 2, o.t / 2, { along: 'x', piece: o.rag, amp: o.amp ?? 0.15, lamp: o.lamp ?? 0 });
+        if (o.worn) { const t = o.t / 2, pad = (j === 0 ? 0 : 1), end = (j === k - 1 ? 0 : 1); worn(m, [-len / 2, -t, len / 2, t], { base: f - 1.2, foot: f, h, step: 1.6, solid: (x, z) => Math.abs(z) < t && x > -len / 2 - pad && x < len / 2 + end, W: pad ? [] : undefined, E: end ? [] : undefined }); }
+        else if (o.rag) m.rag(-len / 2, len / 2, f - 1.2, h, -o.t / 2, o.t / 2, { along: 'x', piece: o.rag, amp: o.amp ?? 0.15, lamp: o.lamp ?? 0 });
         else { m.box(-len / 2, len / 2, f - 1.2, h, -o.t / 2, o.t / 2, { faces: 'NSt', foot: f, lamp: o.lamp ?? 0 }); if (o.cren) m.crenels(-len / 2, len / 2, h, -o.t / 2, o.t / 2, { pitch: o.pitch ?? 1.4, edges: o.edges ?? 'NS' }); }
-        if (o.butt) { const c = Math.max(1, Math.round(len / o.butt)); for (let u = 0; u < c; u++) { const x = -len / 2 + (u + 0.5) * len / c, w = (o.bw ?? 2.6) / 2, d = o.bd ?? 0.4; for (const g of o.both === false ? [1] : [-1, 1]) m.box(x - w, x + w, f - 1.2, h - (o.rag ? 0.1 : 0.004), g > 0 ? o.t / 2 : -o.t / 2 - d, g > 0 ? o.t / 2 + d : -o.t / 2, { faces: g > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: o.lamp ?? 0 }); } }
+        if (o.butt) { const c = Math.max(1, Math.round(len / o.butt)); for (let u = 0; u < c; u++) { const x = -len / 2 + (u + 0.5) * len / c, w = (o.bw ?? 2.6) / 2, d = o.bd ?? 0.4; for (const g of o.both === false ? [1] : [-1, 1]) if (o.worn) worn(m, g > 0 ? [x - w, o.t / 2 - 0.4, x + w, o.t / 2 + d] : [x - w, -o.t / 2 - d, x + w, -o.t / 2 + 0.4], { base: f - 1.2, foot: f, h: h + 0.05 }); else m.box(x - w, x + w, f - 1.2, h - (o.rag ? 0.1 : 0.004), g > 0 ? o.t / 2 : -o.t / 2 - d, g > 0 ? o.t / 2 + d : -o.t / 2, { faces: g > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: o.lamp ?? 0 }); } }
         m.back();
       }
     }
@@ -46,7 +48,7 @@ export function makeEnclosures(c) {
     if (g.at && RING_GATES.includes(g)) { const [ox, oz] = place(k.f, 0, 2.2), out = inHollow(ox, oz) ? -1 : 1, y1 = L.land(...place(k.f, 0, 1.4 * out)); k.at(0, 0, out > 0 ? 180 : 0); flight(k, 4.4, -0.05, 0, y1, w, 9); k.back(); }   // down from the plain to the court
     if (!g.tower) { if (!now) k.lintel(-w, w, f + 3.6, f + H, -D / 2, D / 2, true); return; }
     const T = g.tower, d = D / 2 + T * 0.34;
-    for (const s of [-1, 1]) { const x0 = s > 0 ? w : -w - T, x1 = s > 0 ? w + T : -w; if (now) k.rag(x0, x1, f - 1, f + Math.min(H + 0.35, 1.9), -d, d, { piece: 3, amp: 0.2 }); else { k.box(x0, x1, f - 1, f + H + 1.6, -d, d, { foot: f, lamp: 0.8 }); for (const z of [-1, 1]) for (const x of [0.27, 0.73]) k.box(x0 + T * x - T * 0.09, x0 + T * x + T * 0.09, f - 1, f + H + 1.2, z > 0 ? d : -d - 0.3, z > 0 ? d + 0.3 : -d, { faces: z > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: 0.8 }); k.crenels(x0, x1, f + H + 1.6, -d, d, { pitch: 1.2 }); } }
+    for (const s of [-1, 1]) { const x0 = s > 0 ? w : -w - T, x1 = s > 0 ? w + T : -w; if (now && H < 2) worn(k, [x0, -d, x1, d], { base: f - 1, foot: f, h: f + H + 0.35 }); else if (now) k.rag(x0, x1, f - 1, f + 1.9, -d, d, { piece: 3, amp: 0.2 }); else { k.box(x0, x1, f - 1, f + H + 1.6, -d, d, { foot: f, lamp: 0.8 }); for (const z of [-1, 1]) for (const x of [0.27, 0.73]) k.box(x0 + T * x - T * 0.09, x0 + T * x + T * 0.09, f - 1, f + H + 1.2, z > 0 ? d : -d - 0.3, z > 0 ? d + 0.3 : -d, { faces: z > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: 0.8 }); k.crenels(x0, x1, f + H + 1.6, -d, d, { pitch: 1.2 }); } }
     if (!now) { k.lintel(-w, w, f + dh, f + H + 0.8, -D / 2, D / 2, true, { mat: M.brick }); for (const z of [-1, 1]) k.box(-w, w, f + dh + 0.7, f + dh + 1.6, z > 0 ? D / 2 : -D / 2 - 0.05, z > 0 ? D / 2 + 0.05 : -D / 2, { mat: M.plaque, faces: 'NSEWtu', solid: false }); k.crenels(-w, w, f + H + 0.8, -D / 2, D / 2, { pitch: 1.2, solid: false }); }
   };
   // the ring wall: its foot at the court; the plain outside comes up to within a metre of its top today
@@ -55,7 +57,7 @@ export function makeEnclosures(c) {
   for (const x of [-38, -26, 22, 33]) { m.box(x - 4.2, x + 4.2, -0.4, now ? 1.5 : 4.3, 74.2, 75.2); m.box(x - 5.2, x - 4.2, -0.4, now ? 1.4 : 4.3, 73.4, 78.4); m.box(x + 4.2, x + 5.2, -0.4, now ? 1.4 : 4.3, 73.4, 78.4); m.box(x - 4.2, x + 4.2, -0.4, now ? 1.3 : 4.3, 77.4, 78.4); if (!now) m.box(x - 5.2, x + 5.2, 4.3, 4.6, 73.4, 78.4); }
   // the temenos: bays of 9 m between small towers on its outer face, thickest on the south-east
   const lost = (x, z) => (x > 152 && z > 72) || (x < -150 && x > -225 && z > 160 && x > -160) || (x < -36 && x > -84 && z > 175) || (x < -219 && z > 88 && z < 108);
-  along(m, TEMENOS, TEMENOS_GATES, { closed: true, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 14, bw: 5, bd: 1.5, both: false, rag: now ? 4 : 0, amp: 0.5, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
+  along(m, TEMENOS, TEMENOS_GATES, { closed: true, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 14, bw: 5, bd: 1.5, both: false, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
   const near = m.mesh(brick, 'enclosures');
   if (!now) {   // the outer wall whole; today it is a bank of the land itself (land.js)
     along(far, OUTER, OUTER_GATES, { closed: true, t: 5, foot: lvl, top: (x, z, f) => f + 7.5, butt: 21, bw: 6, bd: 1.6, both: false, cren: true, pitch: 2.1, piece: 21, gate: gate(8, 5, 4.6) });

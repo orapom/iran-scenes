@@ -3,7 +3,9 @@
 // stand today or whole, with roofs, lintels and crenels. All in the building's own frame (metres, x and z as on its plan).
 //   plan: { outer: [[x0, z0, x1, z1], ...], rooms: [{ r: [x0, z0, x1, z1], open, name, h, floor }], doors: [[x0, z0, x1, z1, h, arch]] }
 import { M } from './mason.js';
+import { worn } from './worn.js';
 
+const cell = (S, v) => { if (v <= S[0] || v >= S[S.length - 1]) return -1; let a = 0, b = S.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (S[c] <= v) a = c; else b = c; } return a; };
 export function blockPlan(P) {
   const XS = new Set(), ZS = new Set(), rooms = P.rooms.map((r) => (Array.isArray(r) ? { r } : r)), doors = P.doors || [];
   for (const [a, b, c, d] of [...P.outer, ...rooms.map((r) => r.r), ...doors]) { XS.add(a); XS.add(c); ZS.add(b); ZS.add(d); }
@@ -24,7 +26,7 @@ export function blockPlan(P) {
     const run = (n0, n1, k, S) => { const o = []; for (let a = n0; a <= n1; a++) { const t = k(a); if (o.length && o[o.length - 1][2] === t) o[o.length - 1][1] = S[a + 1]; else o.push([S[a], S[a + 1], t]); } return o.filter((e) => e[2] !== 1); };
     walls.push({ b: [X[i], Z[j], X[i1 + 1], Z[j1 + 1]], N: run(i, i1, (a) => kind(a, j - 1), X), S: run(i, i1, (a) => kind(a, j1 + 1), X), W: run(j, j1, (a) => kind(i - 1, a), Z), E: run(j, j1, (a) => kind(i1 + 1, a), Z) });
   }
-  return { walls, rooms, doors, outer: P.outer, solid: (x, z) => at(P.outer, x, z) && !at(rooms.map((r) => r.r), x, z) && !at(doors, x, z) };
+  return { walls, rooms, doors, outer: P.outer, solid: (x, z) => kind(cell(X, x), cell(Z, z)) === 1 };
 }
 
 const SHADE = [1, 1, 0.9, 0.34, 0.55];
@@ -32,7 +34,7 @@ const SHADE = [1, 1, 0.9, 0.34, 0.55];
 export function raise(m, P, o = {}) {
   const B = P.walls ? P : blockPlan(P), today = o.era === 'today', h = o.h ?? 5, base = o.base ?? -0.5, mat = o.mat ?? M.plaster, R = m.R, was = m.mat; m.mat = mat;
   if (today) {
-    for (const w of B.walls) { const [x0, z0, x1, z1] = w.b, k = o.low ?? 0.9, n = 0.5 + R() * 0.7; m.rag(x0, x1, base, k * n + 0.12, z0, z1, { piece: o.piece ?? 3.2, amp: o.amp ?? 0.16, lamp: 0 }); }
+    for (const w of B.walls) { worn(m, w.b, { base, h: o.low ?? 0.9, solid: B.solid, N: w.N, S: w.S, W: w.W, E: w.E, mat }); }
   } else {
     for (const w of B.walls) {
       const [x0, z0, x1, z1] = w.b; m.each((g, f) => g.box(f, x0, x1, z0, z1, h)); const q = m.quiet; m.quiet = true;

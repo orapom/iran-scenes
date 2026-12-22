@@ -1,7 +1,7 @@
 // The royal quarter in the city's east corner: the palace of the tombs with the five vaulted royal graves under its western
 // halls, the second palace of which parts were found, the third with its two square courts (palace-plans.js).
-// Tombs: brick stair down a narrow well, a vault with a steep, almost parabolic arch about 4 m wide and 4 m high, plastered with
-// gypsum, a low platform for the dead at its end (NOTES.md#tombs).
+// Tombs: brick stair down a narrow well, a brick vault with a steep, almost parabolic arch about 4 m wide and 4 m high,
+// a low platform for the dead at its end (what lay on it is not shown) (NOTES.md#tombs).
 import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { raise, blockPlan } from './blocks.js';
@@ -29,11 +29,11 @@ function tomb(m, t, now) {
   // the wall of the doorway, 1.8 m high
   m.box(x - 2.1, x - 0.5, DEEP, DEEP + 4.1, s1, s1 + 0.5, { faces: 'SN', mat: M.gypsum, ao: 0.5 }); m.box(x + 0.5, x + 2.1, DEEP, DEEP + 4.1, s1, s1 + 0.5, { faces: 'SN', mat: M.gypsum, ao: 0.5 });
   m.box(x - 0.5, x + 0.5, DEEP + 1.8, DEEP + 5.6, s1, s1 + 0.5, { faces: 'SNu', mat: M.gypsum, ao: 0.5 }); for (const g of [-1, 1]) m.box(g < 0 ? x - 0.52 : x + 0.5, g < 0 ? x - 0.5 : x + 0.52, DEEP, DEEP + 1.8, s1, s1 + 0.5, { faces: g < 0 ? 'E' : 'W', mat: M.gypsum, ao: 0.45 });
-  m.at(x, s1 + 0.5, 90); m.vault(0, L, DEEP, 2.1, { kind: 'point', rise: 4.0, k: 16, mat: M.gypsum, ao: 0.42, n: 3 }); m.box(L, L + 0.2, DEEP, DEEP + 4.2, -2.1, 2.1, { faces: 'W', mat: M.gypsum, ao: 0.4 }); m.box(0, L, DEEP - 0.2, DEEP, -2.1, 2.1, { faces: 't', mat: M.pave, ao: 0.45 });
+  m.at(x, s1 + 0.5, 90); m.vault(0, L, DEEP, 2.1, { kind: 'point', rise: 4.0, k: 16, mat: M.brick, ao: 0.42, n: 3 }); m.box(L, L + 0.2, DEEP, DEEP + 4.2, -2.1, 2.1, { faces: 'W', mat: M.brick, ao: 0.4 }); m.box(-0.5, L + 0.3, DEEP - 0.3, DEEP + 4.4, -2.3, 2.3, { faces: 'EWSNt', mat: M.brick, ao: 0.4 }); m.box(0, L, DEEP - 0.2, DEEP, -2.1, 2.1, { faces: 't', mat: M.pave, ao: 0.45 });
   m.quiet = q; m.back();
   m.on('tomb', () => m.each((g, f) => { g.box(f, x - 0.5, x + 0.5, s1, s1 + 0.55, DEEP); g.box(f, x - 1.75, x + 1.75, s1 + 0.5, s1 + 0.5 + L, DEEP); g.over(f, x - 0.5, x + 0.5, s1, s1 + 0.5, DEEP + 1.95, DEEP + 5); }));
   // the platforms: one had two couches of brick under gypsum
-  const e = s1 + 0.5 + L; m.on('tomb', () => { m.box(x - 1.7, x + 1.7, DEEP, DEEP + 0.34, e - 2.3, e - 0.2, { mat: M.gypsum, ao: 0.5 }); if (!now) { for (const [a, b, r] of [[-1.3, -0.5, 0.16], [-0.6, 0.4, 0.12], [1.2, -0.7, 0.14]]) m.turned(x + a, e - 2.8 + b * 0.4, [[r * 0.5, DEEP], [r, DEEP + r * 1.2], [r * 0.7, DEEP + r * 2.4], [r * 0.8, DEEP + r * 2.6], [0, DEEP + r * 2.6]], { mat: M.plaster, seg: 14 }); } });
+  const e = s1 + 0.5 + L; m.on('tomb', () => { m.box(x - 1.7, x + 1.7, DEEP, DEEP + 0.34, e - 2.3, e - 0.2, { mat: M.gypsum, ao: 0.5 }); });
 }
 
 export function makePalaces(c) {

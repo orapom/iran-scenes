@@ -44,7 +44,7 @@ site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 
 | Glazed humped bull at the north-east gate; griffin pieces at others | found; pairs at all four gates are **inferred** |
 | Temples', palaces', walls' and tombs' plans | from the excavation plans (simplified); wall heights, roofs, door heights **inferred** |
 | The fourteen platforms, round altars, offering tables, water jars, reservoir with nine slots | found; heights of the finished tables and altars **inferred** |
-| Royal tombs under Palace I (vaults, stairs) | found; contents not shown |
+| Royal tombs under Palace I (vaults, stairs) | brick vaults, stairs and low platforms shown; what lay on them is not |
 | Tents and reed huts of pilgrims, brick stacks and kiln, palms and gardens, clothing of the people, fire bowls | **inferred**: accounts of the site suppose huts and tents, as few houses were found |
 | Inscriptions | every 11th course is only a tone band; no text is drawn |
 
@@ -61,7 +61,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | shared measures of both | `ziggurat-measures.js` |
 | courts, altars, platforms, reservoir; jars | `courts.js`, `vessels.js` |
 | three enclosure walls and gates | `enclosures.js` |
-| temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js` |
+| temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
 | tents, huts, kiln, signs | `camp.js` |
 | fire bowls, lamp housings | `fires.js` |
 | people | `folk.js` (shared library) |

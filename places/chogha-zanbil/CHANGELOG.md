@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: passes 2 and 3, after the independent review of pass 1
+- `today`: the stumps of temples, palaces and temenos are no longer boxes: rounded, uneven, washed tops, sides with fallen plaster and bare
+  mud brick, a skirt of mud at the foot (`worn.js`; photos r22, r39). The mound is rebuilt on its crest line as read off r51: one broad back with shallow gullies and a broken scarp on the
+  south-east; the two torn bands on the south-west are solid broken courses (`torn.js`), no longer loose bricks on sand.
+- `complete`: the royal tombs have brick vaults as excavated; the light leak along their foot is closed; the invented jars are gone.
+- Guardians: legs joined to the body without open rims. Rooms are lit by day by the light from their doors.
+- Reviewed by: independent Opus reviews after pass 1 (`2026-12-23-opus-after.md`), of the draft of pass 2 (`…-after-pass2.md`, never published by
+  itself: the mound's shape was its first finding) and after pass 3 (`…-after-pass3.md`), all in `reviews/`.
+- Scores (whole, realism/accuracy): `today` 4.5/4.5 before, 5.5/6.5 after pass 1, 6/7 now; `complete` 0, 5.5/6, 5.5/6. Method: the crest line and wall
+  tops read off the classic photo with its solved camera, which raised the opening view more than any added detail.
+- Left: the sun shown in the north (shared sky library, reported); bare halls; plain long walls; too regular brick close up; hard-edged
+  night light; Elamite dress; ground clods; no frame time at 2560×1600 yet.
+
 ## 2026-12-23: pass 1 of the new build: the whole holy city, today and about 1250 BC
 - **Changed:** built anew. The camera solved from the classic panorama and every face of the ruin set from it; a new brick;
   the whole plan (ring wall, temenos, outer wall, temples, palaces with tombs to go down into, courts with altars and

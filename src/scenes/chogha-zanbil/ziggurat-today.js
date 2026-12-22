@@ -5,6 +5,7 @@ import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, BAY, S1 } from './ziggurat-measures.js';
 import { height, coreMesh } from './core-today.js';
+import { torn } from './torn.js';
 import { bricks } from './loose-bricks.js';
 import { masonry } from './masonry-material.js';
 import { FLAT, Footing } from './footing.js';
@@ -19,7 +20,7 @@ function facing(m, d, y0, top, s0, s1, o = {}) {
   const half = o.half ?? d, pr = o.proud ?? 0.42, t = o.t ?? 1.6, T = typeof top === 'function' ? top : () => top; let s = s1;
   while (s > s0 + 0.02) {
     const k = Math.floor((half - s + 1e-4) / (BAY / 2)), e = Math.max(s0, half - (k + 1) * BAY / 2), out = k % 2 === 0 ? pr : 0;
-    m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.22, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat }); s = e;
+    m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.12, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat }); s = e;
   }
 }
 const step = (...P) => (s) => { for (const [a, h] of P) if (s >= a) return h; return P[P.length - 1][1]; };   // tops from the largest s down
@@ -28,9 +29,8 @@ const step = (...P) => (s) => { for (const [a, h] of P) if (s >= a) return h; re
 const FACES = {
   SW: [
     [S1.half, 1.3, step([15, 6.1], [10.2, 6.5]), 10, 49.9], [S1.half, 1.3, step([-15.4, 6.2], [-99, 4.9]), -49.9, -10],
-    [42.4, 5.4, step([35.4, 10.9], [-99, 9.5]), 33.2, 42.8], [41.8, 5.6, 9.4, 6.8, 33.4, { mat: M.torn, proud: 0.12, amp: 1.0 }], [42.2, 5.6, 9.3, 2.2, 7, {}], [42.2, 4.6, step([-12, 8.4], [-22, 7.2], [-33, 9.3], [-99, 8.7]), -42.6, -2.2, { amp: 0.6 }],
+    [42.4, 5.4, step([35.4, 10.9], [-99, 9.5]), 33.2, 42.8], [42.2, 5.6, 9.3, 2.2, 7, {}], [42.2, 4.6, step([-12, 8.4], [-22, 7.2], [-33, 9.3], [-99, 8.7]), -42.6, -2.2, { amp: 0.6 }],
     [40.3, 9.0, 11.2, 14, 40.7, { proud: 0.1 }], [40.3, 9.0, step([-11, 11.7], [-99, 11.4]), -40.7, -2.2, { proud: 0.12 }], [40.3, 9.0, 11.6, 2.2, 14, { proud: 0.12 }],
-    [38.6, 10.8, 12.2, 9, 31, { mat: M.torn, proud: 0.05, amp: 0.9 }],
     [34.8, 11.2, step([22, 14.8], [14.6, 15.8], [11, 16.9], [-99, 17.8]), 1.6, 35.2], [34.8, 11.2, step([-9.8, 17.8], [-14.2, 16.1], [-21, 14.9], [-24, 13.9], [-99, 13.3]), -35.2, -1.6],
     [25.4, 17.2, step([4.8, 19.4], [-6, 20.9], [-99, 19]), -6, 10, { proud: 0.05, amp: 0.3 }], [29, 16.4, step([-12.6, 21.4], [-17, 21.3], [-99, 20]), -20, -6.4, { proud: 0.02, t: 4.4, amp: 0.3 }], [32, 16.6, 18.5, -9.8, 6, { proud: 0.05, amp: 0.4 }],
   ],
@@ -38,7 +38,6 @@ const FACES = {
     [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 7.8, 49.9], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -7.6],
     [40.3, 8.4, step([-14, 11.9], [-99, 11.3]), -40.7, -0.4, { proud: 0.08 }], [40.3, 8.2, 11.8, -0.4, 40.7, { proud: 0.08 }], [42.6, 8.0, 12.6, -13.4, -6.8, { proud: 0.02, t: 3 }], [42.9, 8.0, 12.5, -5.6, 0.4, { proud: 0.02, t: 3 }],
     [34.8, 11.2, step([24, 14.1], [17.2, 14.6], [-99, 15.0]), -35.2, 35.2],
-    [27.0, 14.6, step([15, 17.6], [6, 18.0], [-16, 18.3], [-99, 17]), -21, 30, { mat: M.torn, proud: 0.3, amp: 1.4 }],
     [30.5, 14.2, 17.0, 8.2, 10.4, { proud: 0.02 }],
   ],
   NW: [
@@ -88,6 +87,7 @@ export function makeToday(feet, material) {
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, 48, P.half - 1.2, { faces: 't', mat: M.pave });
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
     gate(m, k);
+    if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }
     // the five rain gutters in each side's first stage: dark slots at the foot
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
     m.back();

@@ -1,0 +1,54 @@
+// What rain leaves of an earth wall: a stump with a rounded, uneven top, washed shoulders, sides that lean out, and a skirt of
+// its own mud at the foot (photos r22, r39). One continuous height over the whole plan, so that pieces of wall that meet join.
+//   worn(m, [x0, z0, x1, z1], { base, foot, h, solid(x, z), N, S, W, E, mat })
+//   N S W E: the stretches of each side that look out, [[from, to], ...]; absent = all of it, [] = none
+import { simplex2, fbm2 } from './noise.js';
+import { M } from './mason.js';
+
+const n1 = simplex2(7071), n2 = simplex2(7072), MUD = 14, DIRS = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// the stations along a side: close together at the shoulders, a step or so apart between them
+function cuts(a, b, step) {
+  const L = b - a, e = Math.min(0.42, L * 0.3), l = [a, a + e * 0.3, a + e], n = Math.max(1, Math.round((L - 2 * e) / step));
+  for (let i = 1; i < n; i++) l.push(a + e + (L - 2 * e) * i / n);
+  l.push(b - e, b - e * 0.3, b); return l;
+}
+
+export function worn(m, [x0, z0, x1, z1], o) {
+  if (x1 - x0 < 0.02 || z1 - z0 < 0.02) return;
+  const { h, foot = 0, base = foot - 0.5 } = o, inside = o.solid ?? ((x, z) => x > x0 && x < x1 && z > z0 && z < z1), dy = m.dy, step = o.step ?? 1.1;
+  // how whole the wall is above a point: 0 at its edge, 1 well inside
+  const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
+  const top = (x, z) => {
+    const [wx, wz] = m.world(x, z), k = 0.78 + 0.42 * fbm2(n1, wx * 0.11, wz * 0.11, 2) + 0.16 * n2(wx * 0.55, wz * 0.55), full = Math.max(0.12, (h - foot) * clamp(k, 0.3, 1.25));
+    return foot + full - Math.min(0.26, full * 0.35) * (1 - whole(x, z)) + 0.05 * n1(wx * 1.9, wz * 1.9) + 0.09 * Math.max(0, n2(wx * 0.8 + 9, wz * 0.8));
+  };
+  const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
+  const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };
+  const was = m.quiet; m.quiet = true;
+  for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) {
+    const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
+    m.quad(q.map(([a, b]) => [X[a], Y[a][b], Z[b]]), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
+  }
+  // the sides: s along, `at` its line, g outwards; mitred where the wall turns a corner outwards
+  const side = (ax, S, at, g, runs) => {
+    const P = (s, t) => (ax ? [s, t] : [t, s]), open = (s, d) => !inside(...P(s + d * 0.05, at - g * 0.05));
+    for (const [a, b] of runs ?? [[S[0], S[S.length - 1]]]) {
+      const l = [a, ...S.filter((s) => s > a + 0.01 && s < b - 0.01), b], ca = open(a, -1) ? -1 : 0, cb = open(b, 1) ? 1 : 0;
+      const col = l.map((s, i) => {
+        const y = top(...P(s, at)), [wx, wz] = m.world(...P(s, at)), k = 0.65 + 0.5 * n2(wx * 0.4, wz * 0.4), c = i === 0 ? ca : i === l.length - 1 ? cb : 0, H = y - foot;
+        const v = (out, yy) => { const p = P(s + c * out, at + g * out); return [p[0], yy, p[1]]; };
+        return { s, y, v: [v(0, y), v(0.04 + 0.05 * k, y - H * 0.3), v(0.07 + 0.09 * k, foot + Math.min(0.24, H * 0.4)), v(0.3 + 0.25 * k, foot + 0.04), v(0.6 + 0.3 * k, base)] };
+      });
+      for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
+        const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k) => { const u = up[k], f = Math.sqrt(1 - u * u) * g; return ax ? [0, u, f] : [f, u, 0]; }, n0 = n(r), n1_ = n(Math.min(3, r + 1)), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n1_, n1_, n0, n0], t = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]].map((w) => [ax ? w[0] : w[2], w[1]]);
+        const flip = ax ? g < 0 : g > 0, o2 = { mat: r < 2 ? o.mat ?? M.plaster : MUD, foot, ao: r === 2 ? 0.85 : 1 };
+        if (flip) m.quad([p[1], p[0], p[3], p[2]], [nn[1], nn[0], nn[3], nn[2]], [t[1], t[0], t[3], t[2]], o2); else m.quad(p, nn, t, o2);
+      }
+    }
+  };
+  side(true, X, z1, 1, o.S); side(true, X, z0, -1, o.N); side(false, Z, x1, 1, o.E); side(false, Z, x0, -1, o.W);
+  m.quiet = was;
+  m.each((g, f) => g.fn(f, x0, x1, z0, z1, (x, z) => { const i = clamp(X.findIndex((v) => v >= x), 1, X.length - 1), j = clamp(Z.findIndex((v) => v >= z), 1, Z.length - 1), u = clamp((x - X[i - 1]) / (X[i] - X[i - 1]), 0, 1), v = clamp((z - Z[j - 1]) / (Z[j] - Z[j - 1]), 0, 1); return (Y[i - 1][j - 1] * (1 - u) + Y[i][j - 1] * u) * (1 - v) + (Y[i - 1][j] * (1 - u) + Y[i][j] * u) * v; }));
+}
