@@ -5,6 +5,7 @@ import { travellers } from './serai.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
+import { stalls } from './bazaar-front.js';
 import { rng } from '../../tex.js';
 
 export const meta = {
@@ -28,14 +29,18 @@ export function folk(ctx, shops, old, camera) {
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
   put(-1.55, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
+  if (!old) for (const [x, z, yaw] of stalls) {   // the seller at the back, women and men at the table (negah-2)
+    const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], add = (a, b, turn, outfit) => { const p = P(a, b); still.push({ x: p[0], y: 0.12, z: p[1], rot: yaw + turn, pose: 'stand', outfit }); };
+    add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
+  }
   if (old) still.push(...bathers(), ...travellers());
-  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 1, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
+  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {
     groups: [A.group, B.group], A, B,
     update(t, dt, cam) {
       const people = A.people; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
-        const p = people[i], w = W[i]; if (!w) continue; const g = w.q.project(p.x, p.z);
+        const p = people[i], w = W[i]; if (!w) continue; const ex = p.x - cam.x, ez = p.z - cam.z, near = Math.hypot(ex, ez); if (near < 1.1 && cam.y < 3) { const k = (1.1 - near) * Math.min(1, dt * 4) / Math.max(0.05, near); p.x += ex * k; p.z += ez * k; } const g = w.q.project(p.x, p.z);
         if (g.s > w.q.len - 1.2) w.dir = -1; else if (g.s < 1.2) w.dir = 1;
         const d = w.q.dir(g.s), t0 = Math.abs(w.t) * w.dir, off = Math.max(-0.5, Math.min(0.5, (t0 - g.t) * 0.5)), dx = d[0] * w.dir - d[1] * off, dz = d[1] * w.dir + d[0] * off, want = Math.atan2(dx, dz); let e = want - p.rot; e = Math.atan2(Math.sin(e), Math.cos(e)); p.rot += Math.max(-1.6 * dt, Math.min(1.6 * dt, e));
       }

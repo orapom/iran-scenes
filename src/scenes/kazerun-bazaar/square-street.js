@@ -3,6 +3,7 @@
 // adverts on the real ones are left as plain paper. Their places along the pavement are after the photos, not surveyed.
 import { Group } from 'three';
 import { Bufs } from './geo.js';
+import { car, COLS } from './car.js';
 import { mats } from './mats.js';
 
 export const meta = {
@@ -54,6 +55,7 @@ export function squareStreet(B) {
   streetPosts.length = 0; pavement(B); const S = (e, t, col) => { const p = on(e, t, 5.2); shelter(B, p[0], p[1], turn(e), col); }; S(E1, 0.3, [0.5, 0.17, 0.05]); S(E1, 0.75, [0.5, 0.52, 0.53]);
   const W = [[E1, 0.52, 1], [E2, 0.12, 0], [E2, 0.42, 1], [E2, 0.78, 0]].map(([e, t, kind]) => { const p = on(e, t, 4.4); return pole(B, p[0], p[1], turn(e) + (kind ? 0 : 0), kind); });
   for (let i = 1; i < W.length; i++) for (let a = 0; a < 3; a++) { const p = W[i - 1][a], q = W[i][a], n = 10; let o = p; for (let j = 1; j <= n; j++) { const t = j / n, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - 0.45 * Math.sin(t * Math.PI), p[2] + (q[2] - p[2]) * t]; B.of('paint').bar(o, m, 0.022, { col: [0.04, 0.04, 0.04] }); o = m; } }
+  for (const [e, t, out, i] of [[E1, 0.12, 8, 1], [E1, 0.27, 8.1, 0], [E1, 0.43, 7.9, 1], [E1, 0.6, 8, 3], [E1, 0.78, 8.1, 1], [E2, 0.06, 8, 0], [E2, 0.2, 8.1, 1], [E2, 0.34, 8, 6], [E1, 0.36, 11.2, 1], [E2, 0.12, 11.4, 5]]) { const q = on(e, t, out); car(B, q[0], q[1], Math.atan2(-e.d[0], -e.d[1]), COLS[i]); for (const k of [-1.2, 1.2]) streetPosts.push([q[0] + e.d[0] * k, q[1] + e.d[1] * k, 1]); }   // the queue of taxis
   const p = on(E2, 0.62, 9.5); bus(B, p[0], p[1], Math.atan2(-E2.d[0], -E2.d[1]));
 }
 export function build(ctx) { const B = new Bufs(); shelter(B, -7, 0, 0, [0.5, 0.17, 0.05]); pole(B, 0, 0, 0, 1); bus(B, 5, 0, 0); return B.meshes(mats(ctx), new Group()); }

@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, tenth pass
+- **State:** built, eleventh pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -44,6 +44,9 @@ a little further back so that the wall's top and the sky show. The same camera s
 | hall under the seminary's dome | `seminary-hall.js` | today only; the inside is inferred |
 | patterns of the felts | `felts.js` | code, drawn after `ava-4` and `koj-4` |
 | dome from the inside, soft shade in corners | `cupola.js`, `soft.js` | shared by the rooms of this scene |
+| muqarnas of the Shohada mosque | `muqarnas.js` | code, after `com-shohada-bazaar-mosque-of-kazerun-2, -3` |
+| stalls, pictures of the roof boards | `street-stall.js`, `posters.js` | after `negah-2`, `com-shohada-square-of-kazerun-1, -2` |
+| goods put out in the lanes | `goods/spill.js` | after `ava-1` |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
@@ -81,7 +84,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - The Haj Taj mosque's front is inferred and its inside is not built.
 - The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today. No animals stand in the caravanserai's court yet.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
-- Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
+- Shop signs and the monument's ribbon are blank and the roof boards carry wordless pictures: the real ones carry names of people and firms. Which stall stands where before the gates is invented.
 
 ## Frame time
 GPU at 2560×1600 (M3 Pro, `?debug=1`, 23 Dec 2026, day), best / median, on a heavily loaded machine: set view 3.8 / 8.2 ms, Shohada Square 3.5 / 3.8, the shoe shops' lane 5.1 / 7.8; the 1920s, measured one pass earlier: square 6.4 / 14.1, inside the bath 6.9 / 18.8, over the budget. To be measured again when the machine is quiet. Start-up about 2 s, of which the scene about 1 s.

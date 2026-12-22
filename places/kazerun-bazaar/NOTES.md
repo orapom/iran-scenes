@@ -105,7 +105,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 | Tiles | navy lettered band round the portal, turquoise spandrels, cream glazed-brick edges, a twisted turquoise rope round the arches, white vases at the foot of the bands; wings in a pale ten-pointed star net with turquoise and orange | photos 1-3 |
 | Court | buff paving about 15 m deep behind the gallery, lower than its neighbours (their shadows fall into it); a pale round basin about 4.5 m across, a little south-west of the middle | satellite image (B) |
 | Prayer hall | a pale flat roof south-west of the court, on the side of the qibla (front looks 57° east of north, so the hall faces 237°); 24 x 14 m taken. Inside not known: columns, mihrab, minbar and carpets are inferred (D) | satellite image (B) |
-| Muqarnas | navy and white cells in turquoise ribs, a star at the crown | photos 2, 3 |
+| Muqarnas | navy facets and white kites in turquoise ribs, in clusters that hang from points on the walls with deep hollows between; eight lobes at the crown. Tiers, clusters and overhang by eye | photos 2, 3 |
 | Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in the left side wall (the one in the right wall is inferred, not seen) | photos 2, 3 |
 | Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |
 | Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |
@@ -137,3 +137,9 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 ## Shrines not built
 - Abafath: a place on a map service and in OpenStreetMap, (78, -14); the satellite image shows flat roofs there and no dome. Nothing else was found.
 - Shah Hamzeh: said to be in the bazaar; an 1850s traveller saw domes like pineapples in stucco. The image shows no dome at the inferred place.
+
+## The front on Shohada Square and the monument
+- Front (`negah-2`, `com-shohada-square-of-kazerun-1, -2`): cream render, a peaked blue moulding over each shop with rust-red cloth hung out from it, blue glass strip,
+  big faded picture boards on the roof, an ogee gate under an unfinished steel frame. Before the gates tables of herbs and fruit under parasols, a dense crowd, mostly women in black chadors; a queue of yellow taxis and white saloons at the kerb.
+- Monument (`com-shohada-square-of-kazerun-10`): three cream slabs seen round an open steel shaft, unequal in height, widening to a slanted shoulder, a half-round opening beside the inner edge; a ribbon about 1 m broad winds about two and a half
+  times round them and ends in a flame above their tops. All sizes by eye against the lamp mast and the trees; a slab hidden behind the shaft cannot be ruled out.

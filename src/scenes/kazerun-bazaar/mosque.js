@@ -5,6 +5,7 @@
 // image the buff court holds a pale round basin and runs back to a pale roof on the side of the qibla: the prayer hall (mosque-hall.js).
 import { Group } from 'three';
 import { Bufs } from './geo.js';
+import { hood } from './muqarnas.js';
 import { mats } from './mats.js';
 import { Q, mosqueMats } from './mosque-tiles.js';
 import { hall } from './mosque-hall.js';
@@ -66,7 +67,7 @@ export function mosque(B) {
   }
   // two black pennants and a floodlight on the ledge over the door, as in the photos
   p.bar(back(-0.95, Q.start + 0.08, 0.12), back(0.95, Q.start + 0.08, 0.12), 0.05, { col: STEEL, ...ins }); p.box(-0.1, Q.start + 0.1, -Q.d + 0.16, 0.6, 0.12, 0.16, { col: [0.6, 0.6, 0.58], ...ins }); for (const e of [-1, 1]) { const v = [back(e * 0.98, Q.start - 0.1, 0.16), back(e * 0.76, Q.start + 0.02, 0.2), back(e * 0.8, Q.start + 0.8, 0.14), back(e * 0.86, Q.start + 0.82, 0.14)]; B.of('cloth').quad(...(e > 0 ? v.reverse() : v), { col: [0.012, 0.012, 0.016], ...ins }); }
-  hood(C);
+  hood(B);
 
   // the wings: tiled face, lattice windows, brick behind
   for (const e of [-1, 1]) {
@@ -98,32 +99,6 @@ export function mosque(B) {
     for (let i = 0; i < n; i++) { const L = 2 * R * Math.sin(Math.PI / n), h = top - 0.5 * (i % 3) * 0.6; K.quad(P(i, y0), P(i + 1, y0), P(i + 1, h), P(i, h), { lamp: 0.25, uv: [[i * L, y0], [i * L + L, y0], [i * L + L, h], [i * L, h]] }); K.quad(P(i + 1, y0, R - 0.12), P(i, y0, R - 0.12), P(i, h, R - 0.12), P(i + 1, h, R - 0.12), { sky: 0.5 });
       if (i % 2 === 0) p.bar(P(i, y0, R + 0.03), P(i, top + 0.7, R + 0.03), 0.17, { col: STEEL }); for (const y of [y0 + 2.4, y0 + 4.9, top - 0.4]) p.bar(P(i, y, R + 0.02), P(i + 1, y, R + 0.02), 0.12, { col: STEEL }); if (i % 4 === 1) p.bar(P(i, y0 + 0.6, R + 0.03), P(i + 1, y0 + 4.7, R + 0.03), 0.09, { col: STEEL }); }
   }
-}
-// the hood: tiers of small faceted niches, each standing forward over the one below, on plans that turn from the portal's rectangle into a round
-function hood(b) {
-  const n = 7, y0 = Q.start, yT = Q.apex - 0.42, dy = (yT - y0) / n, line = (k) => {
-    const y = y0 + k * dy, t = k / n, a = archAt(Q.hw, Q.spring, Q.apex, y - dy * 0.9) + 0.01, d = Q.d * Math.sqrt(Math.max(0.02, 1 - (t * 0.985) ** 2)), pw = 2 / Math.max(2, 9 - k * 1.4), hang = [0, 0.02, 0.2, 0.3, 0.27, 0.17, 0.07, 0][k], L = [], S = [0], m = 160;
-    for (let i = 0; i <= m; i++) { const q = Math.PI - i / m * Math.PI, c = Math.cos(q), s = Math.sin(q); const g = 1 - hang * (0.5 + 0.5 * Math.cos(i / m * Math.PI * 6)) * Math.sin(i / m * Math.PI) ** 0.7; L.push([Math.sign(c) * Math.abs(c) ** pw * a * g, -(s ** pw) * d * g]); if (i) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); }
-    return { len: S[m], y, at: (u) => { const s = Math.min(1, Math.max(0, u)) * S[m]; let i = 1; while (i < m && S[i] < s) i++; const f = (s - S[i - 1]) / (S[i] - S[i - 1] || 1); return [L[i - 1][0] + (L[i][0] - L[i - 1][0]) * f, L[i - 1][1] + (L[i][1] - L[i - 1][1]) * f]; } };
-  }, LN = Array.from({ length: n + 1 }, (_, k) => line(k)), X = [-1, -0.72, -0.42, 0, 0.42, 0.72, 1], dep = [0, 1.1, 1.55, 1.55, 1.55, 1.1, 0], top = (x) => 0.93 - 0.5 * Math.abs(x) ** 1.7;
-  const quad = (p0, p1, p2, p3, uv, sky) => b.quad(p0, p1, p2, p3, { uv: uv.map(([u, v]) => [u / 2, v]), sky, lamp: sky.map((s) => 0.2 + s * 0.4) });
-  for (let k = 0; k < n; k++) {
-    const A = LN[k], F = LN[k + 1], c = Math.max(4, Math.round(A.len / 0.86)) + (k % 2), y = A.y;
-    const P = (i, x, q0, h) => { const q = k ? q0 : Math.min(q0, 1), u = (i + 0.5 + x / 2) / c, a = A.at(u), f = F.at(u); return [f[0] + (a[0] - f[0]) * q, y + h * dy, f[1] + (a[1] - f[1]) * q]; };
-    for (let i = 0; i < c; i++) for (let j = 0; j < 6; j++) {
-      const [x, z] = [X[j], X[j + 1]], [d, e] = [dep[j], dep[j + 1]], [t, s] = [top(x), top(z)], u = (x + 1) / 2, v = (z + 1) / 2, o = (q) => 1 - 0.62 * q;
-      const rows = [[0, 1, 0.75], [0.5, 1, 0.34], [0.8, 0.6, 0.14], [1, 0, 0.6]]; for (let m = 0; m < 3; m++) { const [h0, q0, s0] = rows[m], [h1, q1, s1] = rows[m + 1]; quad(P(i, x, d * q0, t * h0), P(i, z, e * q0, s * h0), P(i, z, e * q1, s * h1), P(i, x, d * q1, t * h1), [[u, h0], [v, h0], [v, h1], [u, h1]], [s0 * o(0.3 * d), s0 * o(0.3 * e), s1, s1]); }
-      quad(P(i, x, 0, t), P(i, z, 0, s), P(i, z, 0, 1), P(i, x, 0, 1), [[1.05 + u * 0.9, t], [1.05 + v * 0.9, s], [1.05 + v * 0.9, 0.95], [1.05 + u * 0.9, 0.95]], [0.75, 0.75, 0.7, 0.7]);
-      if (d < 1 || e < 1) {   // the feet, seen from below
-        const V = [[x, Math.max(1, d), u], [z, Math.max(1, e), v], [z, e, v], [x, d, u]], w = d < 1 ? V : [V[1], V[2], V[3], V[0]]; quad(...w.map(([a, g]) => P(i, a, g, 0)), w.map(([, g, r]) => [1.1 + r * 0.8, 0.5 - Math.min(1, g) * 0.4]), [0.6, 0.6, 0.6, 0.6]);
-      }
-    }
-  }
-  for (let i = 0; i < 48; i++) {   // the flat between the walls' corners and the first tier
-    const A = LN[0], a = A.at(i / 48), c = A.at((i + 1) / 48), out = ([x, z]) => { const t = Math.min(Q.hw / Math.max(1e-3, Math.abs(x)), Q.d / Math.max(1e-3, -z)); return [x * t, z * t]; }, p = out(a), q = out(c), o = [0.55, 0.55, 0.5, 0.5]; if (Math.hypot(p[0] - a[0], p[1] - a[1]) + Math.hypot(q[0] - c[0], q[1] - c[1]) < 0.02) continue;
-    quad([a[0], A.y, a[1]], [c[0], A.y, c[1]], [q[0], A.y, q[1]], [p[0], A.y, p[1]], [a, c, q, p].map(([x, z]) => [1.5 + x * 0.19, 0.95 + z * 0.33]), o);
-  }
-  const E = LN[n]; for (let i = 0; i < 20; i++) for (let j = 0; j < 4; j++) { const p = (u, v) => { const [x, z] = E.at(u), k = Math.cos(v * Math.PI / 2); return [x * k, yT + 0.4 * Math.sin(v * Math.PI / 2), z * k]; }, u0 = i / 20, u1 = (i + 1) / 20, v0 = j / 4, v1 = (j + 1) / 4; quad(p(u0, v0), p(u1, v0), p(u1, v1), p(u0, v1), [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => { const a = u * Math.PI, r = (1 - v) * 0.44; return [1.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r]; }), [0.55, 0.55, 0.6, 0.6]); }
 }
 // in the scene: the mesh group on its place, and its painter
 export function mosqueAt(M, renderer) {

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: eleventh pass, the front on the square
+- **Changed:** the monument rebuilt after its photo (three unequal slabs with half-round openings, a broad ribbon ending in a flame); the mosque's muqarnas as hanging clusters of ribbed facets; the bazaar's front in one cream render
+  with peaked blue mouldings, rust-red awnings, wordless pictures on the roof boards, steel frames over the gates; stalls with parasols, sellers and buyers before the gates; a queue of taxis; drums of herbs, sacks, suitcases, cartons and
+  rails of dresses put out in the lanes; trees without dark balls in the crown; two builds of each figure; walkers step round the visitor.
+- **Reviewed by:** the builder, against the findings of the independent review of the ninth pass; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median: grocers' lane 5.6 / 6.6 ms, front with the stalls 4.8 / 5.4, monument 3.7 / 8.4, mosque 3.8 / 4.2.
+- **Left:** faces, collars and chador folds of the people (shared library), rounder cars, lettering that cannot be read, night floodlights with fall-off, 1920s mosque details, seminary rooms.
+
 ## 2026-12-23: tenth pass, after the first part-by-part scores
 - **Changed:** the felt workshop as `ava-4` and `koj-4` show it (round and square felts with toothed edges, rugs laid out in dyed wool on a striped sheet); spun metal with its own reflections, by day and under lamps;
   bolts of cloth with one pattern each and a rolled end; goods on shelves no longer in ruled rows; plaster with fewer, larger losses and few cracks; the old vaults dark in their depth, as in `koj-3`;

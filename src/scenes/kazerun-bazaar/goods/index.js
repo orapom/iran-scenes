@@ -6,11 +6,12 @@ import { Bufs } from '../geo.js';
 import { rng } from '../../../tex.js';
 import * as pots from './pots.js'; import * as cloth from './cloth.js'; import * as clothes from './clothes.js'; import * as shoes from './shoes.js';
 import * as giveh from './giveh.js'; import * as grocer from './grocer.js'; import * as spices from './spices.js'; import * as felt from './felt.js';
+import { spill } from './spill.js';
 import * as gold from './gold.js'; import * as saddle from './saddle.js'; import * as butcher from './butcher.js'; import * as potshop from './potshop.js';
 
 const TODAY = { pots, potshop, cloth, clothes, shoes, grocer, spices, felt, gold }, OLD = { pots, cloth, clothes: giveh, shoes: giveh, grocer, spices, felt, gold: saddle, butcher };
 const FARCOL = { pots: [0.6, 0.6, 0.58], cloth: [0.3, 0.12, 0.16], clothes: [0.16, 0.13, 0.17], shoes: [0.35, 0.33, 0.32], grocer: [0.5, 0.4, 0.25], spices: [0.36, 0.2, 0.08], felt: [0.4, 0.32, 0.23], gold: [0.6, 0.38, 0.12] };
-const UP = new Vector3(0, 1, 0), CLOSE = 9;
+const UP = new Vector3(0, 1, 0), CLOSE = 7;
 // the same stock with half as many facets in everything round or folded
 function lite() { const B = new Bufs(), of = B.of.bind(B); B.of = (k) => { const b = of(k); if (!b.lite) { b.lite = true; const sheet = b.sheet, lathe = b.lathe; b.sheet = (u, v, ...a) => sheet.call(b, Math.max(1, Math.ceil(u / 2)), Math.max(1, Math.ceil(v / 2)), ...a); b.lathe = (x, y, z, p, n, ...a) => lathe.call(b, x, y, z, p, Math.max(5, Math.ceil(n / 2)), ...a); } return b; }; return B; }
 
@@ -21,7 +22,7 @@ export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}
   const parts = [], capNear = 22;
   for (const [key, list] of Object.entries(sets)) {
     const [t, v] = key.split('/'), B = new Bufs(), F = new Bufs(), g = new Group(), h = new Group();
-    const E = lite(), e3 = new Group(); for (const X of [B, E]) { T[t].stock(X, rng(11 + v * 17), old); if (t === 'potshop') for (const b of Object.values(X.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]); }   // no lamps by day in the pot shops
+    const E = lite(), e3 = new Group(); for (const X of [B, E]) { T[t].stock(X, rng(11 + v * 17), old); if (!old) spill(X, rng(40 + v * 7), t, +v); if (t === 'potshop') for (const b of Object.values(X.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]); }   // no lamps by day in the pot shops
     for (const X of [B, E]) for (const b of Object.values(X.b)) for (let i = 0; i < b.p.length; i += 3) { const x = Math.abs(b.p[i]); if (x > 1.2) b.p[i] = Math.sign(b.p[i]) * (1.2 + 0.21 * (1 - Math.exp((1.2 - x) / 0.21))); }   // nothing past the middle of the pier: the next shop's goods begin there
     B.meshes(M, g); E.meshes(M, e3);
     const c = (!old && FARCOL[t]) || { pots: [0.4, 0.2, 0.12], cloth: [0.28, 0.14, 0.1], clothes: [0.5, 0.47, 0.4], shoes: [0.5, 0.47, 0.4] }[t] || [0.33, 0.26, 0.18]; for (let i = 0; i < 14; i++) { const e = i % 2 ? 1 : -1, z = i < 4 ? 0.35 : -0.6 - (i % 5) * 0.75, w = 0.6 + r() * 0.7; F.of('paint').box(e * (0.85 + r() * 0.1), i < 4 ? 0 : (i % 3) * 0.75 + 0.2, z, 0.5, w, 0.6, { col: c.map((x) => x * (0.6 + r() * 0.9)), sky: i < 4 ? 0.5 : 0.24, lamp: i < 4 ? 0.6 : 1.1 }); }
