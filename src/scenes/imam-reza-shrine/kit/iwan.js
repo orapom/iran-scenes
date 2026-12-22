@@ -11,6 +11,7 @@ import { ribMaterial } from './ribs.js';
 import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
 import { goldSheet } from './gold-recess.js';
+import { recessSheet } from './recess.js';
 import { archPts, persianArch, rectPts } from '../paint.js';
 export const meta = {
   id: 'imam-reza-shrine/iwan-kit', name: { fa: 'ایوان صحن‌ها', en: 'Courtyard iwan' }, kind: 'building-part', place: 'imam-reza-shrine', made: 'code',
@@ -27,9 +28,9 @@ export function iwan(ctx, I) {
   B.add(shell, box(-w / 2, w / 2, apex + 0.05, h, -d, F - 0.03), box(-aw / 2, aw / 2, ph + 1, apex + 0.06, -d, -rd - 0.05)); B.add(K.stone, box(-w / 2 - 0.12, w / 2 + 0.12, h, h + 0.25, F - 0.3, F + 0.12)); B.add(K.roofing, box(-w / 2 - 0.05, w / 2 + 0.05, h, h + 0.2, -d, F - 0.3));
   // the recess: side walls and back in bays of two storeys, the hood over them
   const bay = look === 'gold' ? K.gold : K.front(mk), st = sp * 0.86, wall = (x0, x1, pts) => { const n = Math.max(1, Math.round((x1 - x0) / 3)), g = plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - x0) / (x1 - x0) * n, P.getY(i) / (st + 0.3) * 0.96); return deep(g, 0.55); };
-  const door = open ? archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15) : null;
+  const door = !open ? null : look === 'gold' ? rectPts(-pw / 2, pw / 2, 0, ph) : archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15); // the gold iwan's door is square-headed (photo emam-reza-2020)
   if (look === 'gold') { const one = (x0, x1, pts) => planarUV(plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), x0, x1 - x0, st + 0.3), sd = goldSheet(K, rd + F, st + 0.3, null); B.add(goldSheet(K, aw, st + 0.3, [pw, ph]), one(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd)); B.add(sd, one(-F, rd).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), one(-rd, F).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0)); }
-  else B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
+  else B.add(recessSheet(K, look, aw, st + 0.3, [pw, ph * 0.72]), deep(planarUV(plate(rectPts(-aw / 2, aw / 2, 0, st + 0.3), door ? [door] : [], 0), -aw / 2, aw, st + 0.3), 0.55).translate(0, 0, -rd)), B.add(bay, wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
   // the gold iwan and the new courts' have a ribbed half-vault (photos), the others stalactites
   const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); if (gold) B.add(sunMaterial(K, gold), put(star.toranj)); }
   const hood = star ? star.skin : muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);

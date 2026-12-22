@@ -49,7 +49,7 @@ export function build(ctx) {
     // (round 8) c7, taken from far off, and c14: the crown runs up in two near-straight slopes to a clear point; from
     // close by (c2) that point hides behind the shoulder and the dome looks rounder than it is
     const RW = r + 0.2, prof = [[r + 0.05, YB], [r + 0.18, YB + 0.5], [RW, YB + 1.5], [r + 0.18, YB + 3.0], [RW * 0.98, YB + 4.2], [RW * 0.955, YB + 5.1], [RW * 0.92, YB + 6.0],
-      [RW * 0.86, YB + 6.9], [RW * 0.76, YB + 7.7], [RW * 0.63, YB + 8.45], [RW * 0.48, YB + 9.1], [RW * 0.33, YB + 9.6], [RW * 0.18, YB + 10.0], [RW * 0.08, YB + 10.22], [0.2, YB + 10.4], [0, YB + 10.45]];
+      [RW * 0.855, YB + 6.9], [RW * 0.74, YB + 7.7], [RW * 0.6, YB + 8.4], [RW * 0.45, YB + 9.0], [RW * 0.3, YB + 9.55], [RW * 0.155, YB + 10.03], [RW * 0.065, YB + 10.3], [0.2, YB + 10.4], [0, YB + 10.45]];
     const dome = new Mesh(lathe(prof, 128), plates); dome.position.set(x, 0, z); dome.castShadow = true; G.add(dome);
     // the inscription girdle on the drum's top, a plain upright band
     const circB = 2 * Math.PI * (r + 0.04);

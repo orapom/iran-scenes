@@ -4,6 +4,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 10 (short)
+- **Changed, from the Codex review of pass 9:** the tiled iwans' rear walls are no longer small arcades: a dado, panels
+  round rosettes, a framed door, a band, and an upper storey that differs from court to court (`kit/recess.js`); the
+  Azadi gold iwan's door is square-headed; the gold dome's crown a little straighter and more pointed; the mirror work
+  calmer from afar, its glass laid in broad facets.
+- **Reviewed by:** the session, against the photos; Codex reviews this version at the start of the next pass.
+- **Left:** the rear walls follow two photos (holy-shrine-of-imam-reza-mashad, mashhad-imam-reza-shrine-2020); those of
+  Goharshad, Jomhouri and Quds are estimates. The golden minaret's balcony still needs open bays; mirror work still busy
+  in the great halls; what pass 9 left.
+
 ## 2026-12-22: pass 9 (short)
 - **Changed:** the halls' floors: pools of light under the chandeliers and contact shade along walls and round pillars
   (`kit/floor-light.js`); the Quds pavilion's piers, stilted arches and spandrels in the proportions of photo qud0, its
