@@ -9,3 +9,5 @@
 12:14 P1 next pass starts at PARTS.md rows marked no: tomb chamber, inner dome, zarih, entrance and side halls, great halls inside; photos int2015-1/2, bl03, bl04, bl12, bl17, ls28-30, nd18, nd24, rf00
 12:16 P1 the orchestrator's note on the first frames (reviews/) read; its open points taken into this pass
 12:17 P1 view moved to photo bl07's camera, dome lozenges, brick, caps, sign glow corrected after the note; day, night, phone looked at
+12:17 P1 PUBLISHED 6d26084; frame 8-11 ms under load, over the 6 ms aim: measure again when calm
+P1 complete
