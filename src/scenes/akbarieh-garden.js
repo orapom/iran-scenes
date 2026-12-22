@@ -206,4 +206,5 @@ export default {
   id: 'akbarieh-garden',
   label: { province: 'خراسان جنوبی', city: 'بیرجند', place: 'باغ اکبریه' },
   build,
+  sitemap: () => import('./akbarieh-garden/sitemap.js'),
 };

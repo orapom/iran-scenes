@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map; the garden beyond the court
+- **Changed:** the site map (`sitemap.js`, `layout.js`): the walled garden with its plots, the mansion on two floors, the
+  buildings beside and behind it, the rear court with its horseshoe pool, the stables and the entrance court, from the
+  nomination file's plan and the field-survey plan; unbuilt parts are hatched.
+- **Reviewed by:** Codex: unavailable (usage limit); own check against the photos.
+- **Left:** see the end of the next entry; every hatched area of the site map.
+
 ## 2026-12-22: the ceremonial building inside: stairs, gallery, Mirror Hall, domed room
 - **Changed:** the doorway and "ground-floor hall" of the pass before were invented and are gone. In their place, after
   the photos and the nomination file's description: two windows with a framed notice at the back of the entrance vault,

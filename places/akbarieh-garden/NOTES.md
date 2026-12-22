@@ -61,3 +61,21 @@ interior plan has been found. Grades: B from the plan, C from photos, D estimate
 | Domed room | square, on the axis behind the hall; octagonal opening, lantern with small amber windows. Scene 4.8 m | C/D, `gardesh-02.jpg`, `tripyar-05.jpg` |
 | Lantern | about 21.5 m south of the basin's centre (scene 20.4 m) | B, fig. 2-281 |
 | Ground-floor middle room | about 20 m2, a star-shaped basin in a brick floor, lattice window to the landing (not built) | nomination p. 300, `lastsecond-14.jpg`, `lastsecond-20.jpg` |
+
+## Site map
+The scene against the earth: +x west, -z south. The axis of OSM way 240605761 gives `north` = 186.05 degrees; the middle of
+its north wall is the plan's gate (z = 198.4), which puts scene (0, 0, 0) at 32.852388 N, 59.228102 E (within ~0.6 m at the
+gate). Altitude about 1497 m from open 30 m elevation tiles (SRTM). Plan pixels to metres: `layout.js` `px()`, 4.95 px per
+metre, the court's basin centre at pixel (1147, 812). Plots and their crops: `stewardship-plan.jpg`.
+
+## The garden beyond the court
+| Fact | Value | Grade, source |
+|---|---|---|
+| Walls | mud brick on three sides; x -43.9 to +45.4, north wall at z 198.4; scene height 3.0 m | B plan; height D |
+| Middle basin | centre z 87.4, about 5.2 x 5.6 m, in a small square 13 x 14 m; three risers up to the upper avenue | B plan; `img-02.jpg` |
+| Cross walks | at z 87.4 (3.6 m wide) and z 44.5 (3 m wide) | B plan |
+| Water channels | two, along the avenue behind the pines, x about +-5.7 | B, fig. 2-285 |
+| Fall of the ground | court about 2.5 to 2.7 m above the middle basin: in `img-02.jpg` the front's base stands 28 px above the horizon at 11.2 px per metre; the 30 m elevation tiles fall about 8 m from z 40 to z 198 | C / B; scene 2.4 %, then 3.5 % |
+| North gate | on the axis, white plaster, twice the height of the walls | nomination p. 295 (no photo found) |
+| Avenue hedges | clipped, about chest high (scene 1.3 m) beside a 4.1 m walk | C, `itto-14.jpg`, `tripyar-09.jpg` |
+| Pines | two close rows a side, bare boles to about half their height | C, `tripyar-09.jpg`, `itto-14.jpg`, `img-02.jpg` |
