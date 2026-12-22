@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the Hall of a Hundred Columns, the Army Road and the Unfinished Gate, today and complete
+- **Added:** the hall at its measured plan (68.5 m square, 10 x 10 columns 6.23 m apart), its portico of 16 with the two
+  guardian bulls, eight carved doorways, windows, niches, corridors and guardrooms; the northern court; the Army Road's rooms
+  and eastern stretch with the northern shelter; the Unfinished Gate, unfinished in both states. As built also the walls,
+  timber ceiling, curtains, parapets and braziers. Walkable, and on the site map. Measures: PLAN.md, "Part 5".
+- **Reviewed by:** the orchestrator against the photos and on the merged build (day and night, no console errors).
+  Codex: unavailable (usage limit), to be done at the next pass.
+- **Left:** relief figures simple close up, the throne-bearers by type and not nation by nation; the portico's human-headed
+  capitals shown as plain bulls; column flutes and bases turn plain only ~12 m away; losses follow the photos in kind, not
+  stone by stone; the unfinished jambs smoother than the real cracked blocks; as-built roof heights of low confidence;
+  hairline gaps of sky in a few niche joints; the 32-column hall, garrison and visitors not built; frame times to measure on an idle machine.
+
 ## 2026-12-22: the Tachara, today and complete
 - **Added:** the palace at its measured plan (29.0 x 41.7 m): the platform, the southern double stair and the western stair
   with their reliefs, 29 stone doorways and windows with carved jambs, the two tall antae, the court. As built also the

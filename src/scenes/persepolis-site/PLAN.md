@@ -322,3 +322,71 @@ sign by sign. The guard and the flower stem on the corner stones at the stairs' 
 through the portico, the hall, the northern and western doorways, and jambs stop it; the default view is the same picture and frame
 time as without the palace. Frame cost in views of the palace: +0 to 2.6 ms (preview machine, busy). The scene file has to add the
 parts and their walking ground (the work folder's `tachara-scene.patch`).
+
+## Part 5: the Hall of a Hundred Columns
+
+With its court, the Army Road and the Unfinished Gate. Status 22 Dec 2026, pass 1: built in both states (`hundred*.js`, listed in `hundred.js`,
+registered in `parts.js`). Hall frame: u east, v south, origin the hall's centre. **M** measured in the excavation report's drawings (figs 58-62, page
+scans of the 1953 publication) or its text, **T** a trace on the ground, the satellite or a photo, **A** analogy or estimate. Reference images:
+records-hundred.md in the work folder. Every wall, frame and column in coordinates: `hundred-plan.js`.
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Place | hall centre at tx 185.5, tz 155.9 | T: satellite turned to the terrace axes, its offset taken from the gate and the Apadana; ±1 m |
+| Turn | the complex stands ~0.4° clockwise of the terrace axes; kept parallel here, the gate shifted 1.2 m east instead | T, satellite; medium |
+| Levels | hall floor 11.64-11.71 m over the datum, y 0.03; court 11.75-12.2, y 0.06; street under the south edge 9.30, y -2.4 | M, fig. 58; high |
+| Hall | 68.50 m square inside; 10 x 10 columns, 6.227 m apart | M, text and fig. 59; high |
+| Walls | north 3.45 m, the others 3.1 m; outer walls 3.4-3.9 m, niched outside in three steps | M, figs 58, 59; niches' spacing T |
+| Portico | 56 m wide, 2 x 8 columns on the hall's lines, its front at v -52.4 | M; high |
+| Corridors and rooms | 2.7-2.9 m wide on three sides, partitions with 1.9 m openings; two pairs of guardrooms | M / the report's reconstruction; high |
+| Column | 12.96 m with its impost, hall and portico alike | M (computed in the report); high |
+| Its parts | bell base 1.0, torus 0.22, shaft 6.45, capital 3.9, bulls 1.39 m; shaft 0.94 m across at the foot | A: the Apadana's north portico x 0.672, checked on a photograph of the re-erected column (10.9 against 10.6 m to its broken top); medium. 36 flutes: C, a count on photographs, low |
+| Doorways, north (2) | opening 4.0 x 9.18 m, 12.1 m with the cornice, 3.25 m deep | M, fig. 62 A; high |
+| Doorways, south (2) | 3.12 x 8.35, 10.87 m high, 2.92 m deep | M, fig. 62 B; high |
+| Doorways, east, west (2 + 2) | 2.10 x 6.29, 8.58 m high, 3.2 m deep | M, fig. 62 C; high |
+| Doorways, guardrooms (2) | 2.02 x 6.29, 8.5 m high | M, fig. 62 D; high |
+| Windows (7), niches (29) | opening 1.39 x 2.3 m, sill 1.31 m, 5.02 m high; niches 0.75 m deep | M, fig. 61 A; high. The report's text counts nine niches in three walls and two in the north |
+| Where they stand | doorways midway between the third and fourth column lines, windows and niches on the lines between | M, fig. 59 (every opening within 0.3 m of the grid); high |
+| Guardian bulls | stone 6.5 x 1.75 m, front 1.7 m before the portico; the beast the gate's x 0.9 | M (plan), A (height 4.9 m); medium |
+| Court | 69 m wide, 57 m to the gate; double wall with rooms on the west, wall with rooms and a recess of 2 x 8 wooden columns on the east | M / the report's broken lines, T on the satellite; medium |
+| Unfinished Gate | 55 x 38 m, room 27 x 26 m, passage 5 m; jambs 6.7 m long; four bases 9.06 m apart | M, figs 58, 59, T; medium. The western half was never dug: planned only |
+| Its bases | steps 2.52 x 0.62 m and 2.08 x 0.53 m, torus 0.3 m, drum 1.8 m across, unfluted | M, fig. 61 B; high |
+| Its double-bull capital | the shared bull unit at full size (2.1 m) | M, fig. 61 C; high |
+| Army Road | 9.4 m between its walls as the gate's part has it, rooms 7 m deep north, 4.3 m south | T, satellite. The satellite gives about 8.2 m for the road: gate.js's own figure to settle |
+
+**What each doorway carries** (the report's description and plates 94-117): north, the king in audience under his canopy over five rows of ten guards; south,
+the enthroned king over three rows of throne-bearers (four, five, five), the winged symbol above; west, north doorway, the hero and a bird-headed monster; west,
+south, a lion; east, north, a horned lion-monster with a scorpion's tail; east, south, a bull; guardrooms, two guards, the first behind a tall shield. The king faces north everywhere,
+the hero faces into the hall, the guards face the portico.
+
+**Today**: what stands of each frame (`now` in the plan) follows the plan of the remains and photographs; the niches' losses are placed by kind, not one by one (A).
+The bases lost in the 1930s plan are low lumps, though most have been set out again since (satellite). About one base in four carries a stump. One portico column was
+re-erected whole (photographs, its shadow on the satellite). Fallen stones lie in the rows the satellite shows. The footings are modern restorations.
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Order and height of the columns; double bulls in the hall | M; the portico's had human-headed bulls (the report): shown as bulls, a gap |
+| Roof: beams at 12.24 m, top at 13.9 m, stepped parapet | T for cedar (the ash on the floor), A for the layout, low |
+| Hall roof higher than the corridors', an opening over each niche | the report's suggestion, not proved; low |
+| No doors; curtains | the report found no pivots and thinks curtains alone hard to believe; low |
+| Pale walls, white coat on the floor | T: patches of white plaster on the hall's floor; walls A, low |
+| Bull walls (antae) in stone to the eaves | A, low |
+| Court floor of trodden mud plaster, walls 5.4 m, road walls 6.2 m | T (mud-plaster floor), A for the heights, low |
+| The gate: walls risen to 1-2.7 m, scaffold, waiting blocks | A, low: it was left unfinished, how far its walls had risen is not known |
+| Braziers | A, low |
+
+**The terrace round it**: `terrace.js` has the ground 0.3-1.2 m too high here and 3.4 m at the hall's southern edge, where the real ground drops 2.4 m to the street.
+`hundred-ground.js` lays its own floor and sinks the terrace's mesh under it (`levelTerrace()`, called in the scene file); south of the street the old level comes back in a bank until the Treasury is built.
+
+**Files**: `hundred-plan.js`, `hundred-stone.js` (the Tachara's stone under this place's own light, shadow and roofs), `hundred-frame.js`, `hundred-frames.js`, `hundred-figures.js`,
+`hundred-atlas.js` (16 x 8.25 m of relief), `hundred-column.js`, `hundred-columns.js`, `hundred-bulls.js`, `hundred-walls.js`, `hundred-hall.js`, `hundred-ground.js`, `hundred-road.js`, `hundred-gate.js`.
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 800 and (today) 375 x 812, console clean; the walk goes from the court over the timber walk through the portico, the hall and
+its southern doorway, the western doorway and guardroom, through the gate, along the road, and down the corner stair to the street; jambs, columns and niches stop it. The default view is the same picture as
+without the part (only the moving birds differ). Frame time: all the part's pieces together add 1.4-6 ms from inside the hall and court (dpr 1), on a machine under very heavy load; not measured on a quiet one.
+The reliefs appear 6-8 s after a visitor comes near (longer under load).
+
+**Left out, for the next pass**: the human-headed bulls of the portico's capitals; the eagle-headed double capital by the road; the 32-columned hall and the garrison east of the court; the
+stair up to the Council Hall; the guards' and bearers' dress nation by nation (types only); the wooden columns and roof of the court's eastern recess; visitors.

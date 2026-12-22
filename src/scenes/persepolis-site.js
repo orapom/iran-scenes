@@ -19,6 +19,7 @@ import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
 import { groundMaterial } from './persepolis-site/ground.js';
 import { flyControl } from './persepolis-site/fly.js';
 import { PARTS, WHOLE } from './persepolis-site/parts.js';
+import { levelTerrace } from './persepolis-site/hundred-ground.js';
 import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
@@ -60,11 +61,12 @@ function build(ctx) {
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
   const B = buildParts(PARTS, env, want.filter((id) => id !== 'lamps'));
   Object.assign(times, B.times);
+  if (B.out.front && B.out['hundred-ground']) levelTerrace(B.out.front);   // the terrace's rough top sinks under the hall's floor
   const P = B.out, land = P.ground, front = P.front, stair = P.stair, pines = P.trees;
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara'))]) if (P[id]) scene.add(P[id]);
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred'))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData;
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
@@ -183,10 +185,10 @@ function build(ctx) {
     // it; the grid is laid in the terrace frame. The ground is read from the land, the front and the stair; the gate,
     // the furniture and the trees count as solids as they stand when exploring starts; the lamp masts are posts.
     explore: {
-      bounds: [[-118, -108], [128, -108], [128, 249], [-118, 249]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
+      bounds: [[-118, -108], [128, -108], [128, -20], [230, -20], [230, 206], [128, 206], [128, 249], [-118, 249]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
-      ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
-      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall']].filter(Boolean),
+      ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], P['hundred-ground'], P['hundred-road']?.getObjectByName('hundred-road-surface'), ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
+      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate']].filter(Boolean),
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
       fly: { maxY: ST.yPlain + 75, up: 18 },
       debug: q.get('debug') === '1',
