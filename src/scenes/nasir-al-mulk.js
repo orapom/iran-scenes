@@ -167,8 +167,8 @@ function build(ctx) {
       // the glass is the brightest thing, the coloured sun the only hard light; the hall round it stands in soft daylight
       // from the windows and the rugs, light enough to read the vaults (r04, r07, r11)
       sun.intensity = 62 * day; U.uGlassK.value = 1; U.uBounceK.value = 17 * day; U.uFillK.value = 0.72 * day;
-      inMat.color.setRGB(1, 1, 1).multiplyScalar(MathUtils.lerp(2.6, 0.17, n));
-      haloMat.opacity = 0.14 * day; beamK = 0.0015 * day;
+      inMat.color.setRGB(1, 1, 1).multiplyScalar(MathUtils.lerp(3.7, 0.17, n));
+      haloMat.opacity = 0.26 * day; winG.userData.blow.value = day; beamK = 0.0015 * day;
       // outside: the sun scaled to the same exposure, the sky by day; by night floodlights and a little moonlight,
       // the hall's glass glowing from the lamps behind it (r27, r28, r29), the turrets lit in colour (r28)
       U.uOutSun.value = 0.0645; U.uSkyK.value = MathUtils.lerp(1.6, 0.1, n); U.uSkyCol.value.set(n > 0.5 ? '#7a86d0' : '#c8d4e4');

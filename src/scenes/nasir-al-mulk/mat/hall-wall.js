@@ -8,16 +8,23 @@ import { brickTexture } from '../tex.js';
 import { qiblaWallTexture, Q } from '../tex/qibla-wall.js';
 import { wallPanel } from '../tex/wall-panels.js';
 import { HALL, WIN } from '../layout.js';
+import { K } from '../arch-profile.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-hall-wall', name: { fa: 'دیوار شبستان', en: 'Prayer hall walls' }, kind: 'material', place: 'nasir-al-mulk',
   made: 'code', size: null, sources: ['SOURCES.md r01 r04 r05 r08 r10 r11 r13 p02', 'NOTES.md#hall'], budget: { textures: '4 canvases, 110 to 1140 px' },
 };
+// the length along a window recess's arch from its springing, at l from its middle and y over the springing (a round shoulder, a straight flank)
+function revealGLSL() {
+  const hw = WIN.recessW / 2, rise = WIN.recessCrown - WIN.recessSpring, rs = K * hw, cx = hw - rs, d = Math.hypot(cx, rise), tS = Math.PI - (Math.atan2(rise, cx) + Math.acos(rs / d)), f = (v) => v.toFixed(4);
+  return `float revealLen(float l, float y) { float t = atan(y, l - ${f(cx)}); return t < ${f(tS)} && l > ${f(cx)} ? ${f(rs)} * max(t, 0.0) : ${f(rs * tS)} + length(vec2(${f(cx + rs * Math.cos(tS))} - l, y - ${f(rs * Math.sin(tS))})); }`;
+}
 export function build(ctx = {}) {
   const brick = brickTexture();
   return glassPatch(new MeshStandardMaterial({ map: brick, vertexColors: true, roughness: 0.8 }), ctx.U || lightUniforms(), {
-    key: 'wall4', uniforms: { tQ: { value: qiblaWallTexture() }, tN: { value: wallPanel(2.6, 2.9, 'lav', 4, 230) }, tP: { value: wallPanel(0.42, 1.0, 'gold', 1, 420) }, tW: { value: wallPanel(0.88, 2.2, 'cobalt', 2, 300) } }, sky: 0.8,
+    key: 'wall5', uniforms: { tQ: { value: qiblaWallTexture() }, tN: { value: wallPanel(2.6, 2.9, 'lav', 4, 230) }, tP: { value: wallPanel(0.42, 1.0, 'gold', 1, 420) }, tW: { value: wallPanel(0.88, 2.2, 'cobalt', 2, 300) } }, sky: 0.8,
     decl: `uniform sampler2D tQ, tN, tP, tW;
+      ${revealGLSL()}
       float h2(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
       float nz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
       // a pointed head's height at u (half width w): 1 in the middle, 0 at the jambs
@@ -25,6 +32,9 @@ export function build(ctx = {}) {
       // a tile border by the distance inside its edge: cream, cobalt with gold dots, cream, turquoise
       vec4 band(float e, float s) { if (e < 0.0 || e > 0.16) return vec4(0.0); vec3 c = e < 0.015 || (e > 0.115 && e < 0.13) ? vec3(0.82, 0.74, 0.55) : e < 0.115 ? mix(vec3(0.1, 0.16, 0.38), vec3(0.75, 0.42, 0.5), smoothstep(0.034, 0.028, length(vec2(e - 0.065, (fract(s * 9.0) - 0.5) / 9.0)))) : vec3(0.12, 0.42, 0.45); return vec4(c, 1.0); }`,
     map: `vec3 wn = abs(normalize(vWn)); vec2 wq = wn.y > 0.7 ? vWp.xz : wn.x > wn.z ? vWp.zy : vWp.xy;
+      // the window recesses' arches: the same brick, its courses following the curve from jamb to jamb (r05, r10, r12)
+      bool reveal = vWp.z < ${(-HALL.WALL_Y - 0.01).toFixed(2)} && vWp.y > ${WIN.recessSpring.toFixed(2)} && abs(vWp.x) < ${HALL.END_X.toFixed(2)} && wn.z < 0.5;
+      if (reveal) { float l = abs(mod(vWp.x + ${(3.5 * HALL.PITCH).toFixed(3)}, ${HALL.PITCH.toFixed(3)}) - ${(HALL.PITCH / 2).toFixed(3)}); wq = vec2(vWp.z, ${WIN.recessSpring.toFixed(3)} + revealLen(l, vWp.y - ${WIN.recessSpring.toFixed(3)})); }
       vec3 wc; float dA0 = 0.98, X = -vWp.x;   // X: toward the north, so the qibla wall is at X < 0
       if (vWp.y < dA0 && vWp.z > ${(-HALL.WALL_Y - HALL.T_WALL + 0.02).toFixed(2)}) {      // the skirting: tall slabs 0.7 to 1 m wide, stained at the foot, worn pale along the top edge
         float sl = (wn.x > wn.z ? vWp.z + 0.31 : vWp.x) / 0.84, id = floor(sl + 0.13 * sin(floor(sl) * 5.1)), fx = abs(fract(sl) - 0.5) * 0.84, e = 0.42 - fx, px = max(fwidth(sl) * 0.84, 0.002);
@@ -34,9 +44,9 @@ export function build(ctx = {}) {
         wc *= mix(0.62, 1.0, smoothstep(0.0, 0.22 + 0.12 * n1, vWp.y));                                                // damp and scuffs at the foot
         wc *= mix(0.45, 1.0, smoothstep(0.004, 0.004 + px * 1.5, e)); wc *= 1.0 + 0.14 * smoothstep(0.022, 0.008, e) * smoothstep(0.004, 0.008, e);
         wc *= vWp.y > dA0 - 0.012 ? 0.5 : vWp.y > dA0 - 0.05 ? 1.22 : vWp.y > dA0 - 0.06 ? 0.7 : 1.0;                           // the rounded top edge catches the light
-      } else if (wn.y > 0.5) wc = texture2D(map, wq / 2.2).rgb;
+      } else if (wn.y > 0.5 && !reveal) wc = texture2D(map, wq / 2.2).rgb;
       else {                                                                                                     // the brick: 21 x 5.4 cm, joints 6 to 8 mm deep
-        vec2 b = vec2(wq.x / 0.215, vWp.y / 0.0545), fw = fwidth(b); float row = floor(b.y); b.x += 0.5 * mod(row, 2.0) + 0.05 * (h2(vec2(row, 9.0)) - 0.5); vec2 q = floor(b), f = fract(b);
+        vec2 b = vec2(wq.x / 0.215, (reveal ? wq.y : vWp.y) / 0.0545), fw = fwidth(b); float row = floor(b.y); b.x += 0.5 * mod(row, 2.0) + 0.05 * (h2(vec2(row, 9.0)) - 0.5); vec2 q = floor(b), f = fract(b);
         float t = h2(q), t2 = h2(q + 17.3), near = 1.0 - smoothstep(0.22, 0.75, fw.y), big = nz(wq * vec2(0.9, 1.4) + 5.0);
         vec3 br = mix(vec3(0.80, 0.645, 0.43), vec3(0.93, 0.80, 0.60), t); br = mix(br, vec3(0.78, 0.56, 0.38), step(0.86, t2) * 0.7); br = mix(br, vec3(0.90, 0.84, 0.71), step(t2, 0.12) * 0.7);
         br *= 0.93 + 0.14 * nz(wq * vec2(60.0, 110.0) + t * 40.0) * near;

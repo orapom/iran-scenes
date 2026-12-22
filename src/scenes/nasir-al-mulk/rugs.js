@@ -1,5 +1,5 @@
 // The prayer hall's rugs (Nasir al-Mulk; r01, r02, r04, r07, r08, r11, r15): one in each bay of each aisle, seven designs, each rug
-// with its own dye, wear, size and slightly waved outline, laid by hand: none quite straight, some lapping over the next, some
+// with its own dye, wear and size, its edges straight, laid by hand: none quite square to the hall, some lapping over the next, some
 // with a hand's breadth of turquoise tile between; along both rows a narrow runner from each column to the next, its ends short of the
 // columns, so the tiles show round every foot (r02, r15). Each has its thickness, and a soft shadow at its edge and round the columns.
 import { Group, Mesh, BufferGeometry, BufferAttribute, MeshBasicMaterial, MeshStandardMaterial, Color, Matrix4, Euler, Vector3 } from 'three';
@@ -23,10 +23,10 @@ const PILE = `#include <map_fragment>
     diffuseColor.rgb *= 0.9 + 0.16 * (1.0 - abs(normalize(cameraPosition - vWp).y)); }`;
 const rnd = (k) => { const v = Math.sin(k * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 
-// a rug: wid across, len along (x, z), its top THICK over its underside, edges a little waved, sides folded down; `edge`: its outline
+// a rug: wid across, len along (x, z), its top THICK over its underside, edges all but straight, sides folded down; `edge`: its outline
 const THICK = 0.013;
 function sheet(wid, len, seed) {
-  const nx = 8, nz = 12, P = [], U = [], I = [], id = (i, j) => j * (nx + 1) + i, pt = (i, j) => { const u = i / nx - 0.5, v = j / nz - 0.5, x = u * wid, z = v * len; return [x + 0.02 * Math.sin(z * 2.3 + seed) * Math.abs(u) * 2, z + 0.024 * Math.sin(x * 2.9 + seed * 1.7) * Math.abs(v) * 2]; };
+  const nx = 8, nz = 12, P = [], U = [], I = [], id = (i, j) => j * (nx + 1) + i, pt = (i, j) => { const u = i / nx - 0.5, v = j / nz - 0.5, x = u * wid, z = v * len; return [x + 0.004 * Math.sin(z * 1.6 + seed) * Math.abs(u) * 2, z + 0.005 * Math.sin(x * 1.9 + seed * 1.7) * Math.abs(v) * 2]; };
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const [x, z] = pt(i, j); P.push(x, THICK, z); U.push(i / nx, 1 - j / nz); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) I.push(id(i, j), id(i, j + 1), id(i + 1, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1));
   const edge = []; for (let i = 0; i < nx; i++) edge.push([i, 0]); for (let j = 0; j < nz; j++) edge.push([nx, j]); for (let i = nx; i > 0; i--) edge.push([i, nz]); for (let j = nz; j > 0; j--) edge.push([0, j]);
@@ -49,7 +49,7 @@ export function build(ctx = {}) {
   const aisles = [[-(W + R) / 2 - 0.12, 2.94, [1, 0, 2, 5, 0, 4, 6]], [0, 3.06, [2, 0, 3, 0, 5, 1, 4]], [(W + R) / 2 + 0.14, 3.0, [4, 6, 1, 2, 0, 3, 5]]];
   aisles.forEach(([zc, wid, order], j) => bayX.forEach((x, i) => {
     const s = j * 7 + i + 1, a = rnd(s), b = rnd(s + 40), d = rnd(s + 80), len = 3.78 + a * 0.5;
-    lay(wid - b * 0.2, len, s, mk(maps[order[i]], 0.2 + 0.8 * rnd(s + 120), new Color(0.94 + 0.12 * a, 0.9 + 0.12 * b, 0.9 + 0.12 * d).multiplyScalar(0.9 + 0.2 * d), 'rug'),
+    lay(wid - b * 0.2, len, s, mk(maps[order[i]], 0.15 + 0.5 * rnd(s + 120), new Color(0.94 + 0.12 * a, 0.9 + 0.12 * b, 0.9 + 0.12 * d).multiplyScalar(0.9 + 0.2 * d), 'rug'),
       x + (b - 0.5) * 0.16, 0.004 + 0.007 * (s % 3), zc + (d - 0.5) * 0.1, Math.PI / 2 + (s % 2 ? Math.PI : 0) + (a - 0.5) * 0.06, 'rug-' + s);
   }));
   const runT = runnerTexture(), runM = [0, 1, 2].map((k) => mk(runT, 0.3 + 0.3 * k, new Color([1, 0.92, 1.06][k], [1, 0.86, 1][k], [1, 0.9, 0.95][k]), 'rug')), stops = [-HALL.END_X - 0.25, ...colX, HALL.END_X + 0.25];

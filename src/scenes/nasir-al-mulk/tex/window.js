@@ -121,7 +121,7 @@ export function haloTexture() {
   g.globalCompositeOperation = 'destination-in';
   const eg = g.createLinearGradient(0, 0, W, 0); eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(0.15, '#000'); eg.addColorStop(0.85, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = eg; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(6px)'; g.fillStyle = 'rgba(0,0,0,0.92)'; outline(); g.fill();
+  g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(6px)'; g.fillStyle = 'rgba(0,0,0,0.62)'; outline(); g.fill();
   g.filter = 'none'; g.globalCompositeOperation = 'source-over';
   return tex(c, true, false);
 }

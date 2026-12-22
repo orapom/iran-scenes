@@ -71,7 +71,7 @@ export function lightUniforms(fresh = false) {
 // patch a MeshStandardMaterial: inside the hall the glass-lit sun, the pools' bounce, the window fill and the lamps;
 // outside the plain sun (scaled), the sky and the floodlights. opts: { key, uniforms, decl, map, sky (0..1, how open
 // to the sky the surfaces are), out: 'auto' | true | false, vdecl, vmain (vertex shader: declarations, body), rough, normal (statements after the roughness and the normal are read),
-// chain: true keeps the material's own shader changes (the shared people), whose program key goes into this one's }
+// soft: how much blurrier than on the floor the coloured light falls (in mip levels), chain: true keeps the material's own shader changes (the shared people), whose program key goes into this one's }
 export function glassPatch(mat, U = lightUniforms(), extra = {}) {
   const sky = (extra.sky ?? 1).toFixed(3), out = extra.out ?? 'auto';
   const outsideExpr = out === true ? '1.0' : out === false ? '0.0'
@@ -116,7 +116,7 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
                 vec3 q = floor(vWp * 2.6 + sin(vWp.yzx * 3.1) * 0.7); float r1 = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5); fc = mix(fc, r1 < 0.34 ? vec3(0.12, 0.2, 1.3) : r1 < 0.62 ? vec3(1.2, 0.75, 0.15) : r1 < 0.8 ? vec3(0.1, 0.9, 0.5) : vec3(0.1), 0.62); }
                 add += fc * uFloodK * (0.06 + 0.94 * max(dot(nw, L), 0.0)) * 1.9 / (0.7 + d2 * 0.16) * (1.0 - d2 / 170.0); } } }
           } else {
-            if (reflectedLight.directDiffuse.r + reflectedLight.directSpecular.r > 1e-4) { vec3 gt = mix(vec3(1.0), glassTint(vWp, 0.0), uSunOn); reflectedLight.directDiffuse *= gt; reflectedLight.directSpecular *= gt;
+            if (reflectedLight.directDiffuse.r + reflectedLight.directSpecular.r > 1e-4) { vec3 gt = mix(vec3(1.0), glassTint(vWp, ${(extra.soft ?? 0).toFixed(2)}), uSunOn); reflectedLight.directDiffuse *= gt; reflectedLight.directSpecular *= gt;
               #ifdef USE_SHEEN
                 sheenSpecularDirect *= gt;
               #endif
@@ -133,7 +133,7 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             // the glow of the windows, from the east, cool high up
             add += mix(uFillCol, vec3(0.78, 0.84, 0.95), hy) * uFillK * (0.45 + 0.55 * max(0.0, -nw.z)) / (1.0 + 0.06 * (vWp.z + 6.0));
             // close to the glass the reveals and piers stand in its own strong light, warm from the sunlit panes (r10, r15)
-            float wd = max(vWp.z - uWinZ, 0.0); add += vec3(1.0, 0.80, 0.46) * uFillK * 2.6 * exp(-wd * 0.95) * smoothstep(4.9, 3.2, vWp.y) * smoothstep(0.0, 1.4, vWp.y) * (0.35 + 0.65 * abs(nw.x));
+            float wd = max(vWp.z - uWinZ, 0.0); add += vec3(1.0, 0.80, 0.46) * uFillK * exp(-wd * 0.95) * smoothstep(4.9, 4.1, vWp.y) * smoothstep(0.0, 1.4, vWp.y) * (0.9 + 1.7 * abs(nw.x) + 3.6 * max(-nw.y, 0.0) * smoothstep(1.7, 0.9, wd));
             // the lamps (night): each a warm source in its bowl, unshadowed. The opal disc under the bowl throws most
             // of it down in a cone (a bright pool on the rugs under each lamp, r11), a wider lobe lights the columns
             // and walls round it, the open rim sends a pale glow up onto the vault above; little reaches the middle
@@ -148,7 +148,7 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
           }
           reflectedLight.indirectDiffuse += add * BRDF_Lambert(diffuseColor.rgb); }`);
   };
-  mat.customProgramCacheKey = () => 'nasir-glass10-' + prevKey + (extra.key || '') + '-' + out + sky;
+  mat.customProgramCacheKey = () => 'nasir-glass11-' + (extra.soft ?? 0) + prevKey + (extra.key || '') + '-' + out + sky;
   return mat;
 }
 

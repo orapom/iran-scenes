@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 10 — rugs redrawn, brick window reveals, brighter glass (Codex: unavailable)
+- **Reviewed by:** the orchestrating session before the pass (REVIEW-10: realism 6, accuracy 7). Codex: unavailable (usage limit); still
+  owed. Not reviewed since.
+- **Fixed (review 10):** 3 the window recesses' arches are brick, courses following the curve, lit by the glass, no longer like boards;
+  5 rugs with a clear field, scalloped corners, lobed medallions and straight edges; 6 clear panes brighter, a stronger glow round the
+  windows by day; 7 softer coloured light on the columns.
+- **Tried and put back to pass 9:** 4 the middle vaults' muted tiles (too dark against r08); 1 and 2 the new shafts and capitals (drawn,
+  not yet converted to a mesh).
+- **Checked:** the final build on top of the live site, day and night, desktop and phone, no console errors; the first 13 walking routes
+  (hall, court, iwans, east hall, stairs, gallery, roof) with the real keys, none stopped; the remaining routes not walked again.
+- **Left:** 1, 2 and 4 above; 8 night light against a real night photo; the Kufic panels unread; frame time not measured (machine
+  overloaded) and still over budget.
+
 ## 2026-12-22: pass 9 — columns, glass, vault tiles and rugs rebuilt from the photos; people (Codex gpt-6.3-astra)
 - **Reviewed by:** Codex gpt-6.3-astra before the pass (`reviews/2026-12-22-CODEX-9.md`: realism 5.5, accuracy 7). Not reviewed since.
 - **Fixed:** 1 daylight: stronger sun, narrower penumbra, the piers and reveals lit by the glass, a less red bounce, people and columns cast

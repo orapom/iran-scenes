@@ -31,11 +31,12 @@ export function build(ctx = {}) {
   const inMat = new MeshBasicMaterial({ map: W.look, alphaTest: 0.5, toneMapped: true, color: new Color(1, 1, 1), side: DoubleSide });
   // the glass glows (the colour x3.4 by day), the wooden frames stay dark brown against it (r05, r10): where the
   // `light` picture is black (wood) the brightness is cut to a quarter
+  const blow = { value: 1 };
   inMat.onBeforeCompile = (sh) => {
-    sh.uniforms.tLight = { value: W.light };
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tLight;')
+    sh.uniforms.tLight = { value: W.light }; sh.uniforms.uBlow = blow;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tLight; uniform float uBlow;')
       .replace('#include <map_fragment>', `#include <map_fragment>
-        { vec3 lt = texture2D(tLight, vMapUv).rgb; diffuseColor.rgb *= mix(0.13, 1.0, smoothstep(0.02, 0.12, max(lt.r, max(lt.g, lt.b)))); }`);
+        { vec3 lt = texture2D(tLight, vMapUv).rgb; diffuseColor.rgb *= mix(0.13, 1.0, smoothstep(0.02, 0.12, max(lt.r, max(lt.g, lt.b)))) * (1.0 + 1.5 * uBlow * smoothstep(0.25, 0.75, min(lt.r, min(lt.g, lt.b)))); }`);   // the clear panes all but white out (r07, r12)
   };
   inMat.customProgramCacheKey = () => 'nasir-orosi-in';
   const inside = new Mesh(mergeGeometries(panes(false).map((p, i) => p.translate(bayX[i], 0, -WIN.y + 0.01))), inMat);
@@ -60,6 +61,6 @@ export function build(ctx = {}) {
   const halo = new Mesh(mergeGeometries(bayX.map((x) => new PlaneGeometry(4.6, 6).translate(x, 2.15, -HALL.WALL_Y + 0.04))), haloMat);
   halo.renderOrder = 2; halo.name = 'orosi-glare'; halo.userData.noCollide = true;
   g.add(inside, outside, shut, leaves, halo, frame.build(ctx));
-  g.userData = { inMat, outMat, haloMat, halo };
+  g.userData = { blow, inMat, outMat, haloMat, halo };
   return g;
 }
