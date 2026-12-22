@@ -62,7 +62,8 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - The pilgrims' faces and hair look modelled at arm's length; no umbrellas, bags, wheelchairs or children.
 - The lower balcony (6.5 m) is reached from the map or by flying: its real stairs are not known; the roof edge (3.5 m) is an estimate; the real Mas'a side
   has no Ottoman arcade.
-- The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
+- The third expansion's mezzanines and the plaza east of the Mas'a are not built; its upper hall is built in the style of the
+  floors below (no photo known to show it: notes/halls.md, "Upper block").
 - Each section's own gaps are listed in `notes/`.
 - Frame time over budget (see below).
 

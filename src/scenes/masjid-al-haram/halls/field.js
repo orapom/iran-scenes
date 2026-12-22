@@ -4,6 +4,7 @@
 //   fahd    the King Fahd halls: 6.67 m, so that their three domes fall on every third bay
 //   north   the third expansion: naves that run out from FAN between arcades (a column every 5.1 m), lintels across them
 // Bay sizes and their sources: notes/halls.md. A node is [x, z, turn, scale, square pier]; an edge [x, z, turn, length, 'beam' if flat].
+import { inUpper, onUp } from './upper-plan.js';
 import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
 import { MAIN, NORTH, FAN, SKYLIGHTS, NORTH_DOMES, FAHD_X, FAHD_WELL, STAIRS_S, STAIRS_N, STAIRS_NORTH, PORCHES, inside, edgeDist } from './outlines.js';
@@ -86,6 +87,8 @@ export function floorFree(x, z, storey) {
   const h = hallAt(x, z); if (!h) return false;
   const P = h === 'north' ? NORTH : MAIN; if (edgeDist(P, x, z) < 3.5 || porch(x, z)) return false;
   if (inRect(STAIRS_S, x, z, 1.5) || (storey && inRect(STAIRS_N, x, z, 1.5)) || onFlight(x, z, 1.5)) return false;
+  if (storey && onUp(x, z, 1.5)) return false;
+  if (storey === 2 && !inUpper(x, z, 3.5)) return false;
   if (storey && (inside(FAHD_WELL, x, z) || inSky(x, z, 1) || inDome(x, z, 1))) return false;
   return true;
 }

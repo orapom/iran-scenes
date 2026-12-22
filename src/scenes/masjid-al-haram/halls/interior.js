@@ -5,7 +5,7 @@
 import { Group, BufferGeometry, Float32BufferAttribute, PlaneGeometry, Matrix4, Vector3 } from 'three';
 import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
-import { MAIN, NORTH, MAIN_1, NORTH_1, FAN, FAHD_X, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, SKYLIGHTS, NORTH_DOMES, PORCHES, DOORS, inside, through, inset, edgeDist } from './outlines.js';
+import { MAIN, NORTH, MAIN_1, NORTH_1, FAN, FAHD_X, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, STAIRS_UP, SKYLIGHTS, NORTH_DOMES, PORCHES, DOORS, inside, through, inset, edgeDist } from './outlines.js';
 import { fields, hallAt, floorFree, skyRect, FAHD, FIRST, NORTH_GRID } from './field.js';
 import { parts, STYLE, STOREY } from './arcade.js';
 import { parts as northParts, LINTEL } from './arcade-north.js';
@@ -16,6 +16,8 @@ import { clock, wallFan, wallLantern, sign } from './fixtures.js';
 import { carpet, CARPETS } from './ornament.js';
 import { archFace, scrollStrip, capitalSide, ceilingFahd, ceilingFirst, ceilingNorth } from './carving.js';
 import { indoorMaterials } from './indoor.js';
+import { build as upperOf } from './upper.js';
+import { inUpper, Y2, CEIL } from './upper-plan.js';
 import { planMap } from './plan-map.js';
 import { flat, rect, pool, mesh } from './geo.js';
 
@@ -24,7 +26,7 @@ export const meta = {
   size: { w: 480, d: 530, h: 23 }, sources: ['places/masjid-al-haram/notes/halls.md'], budget: { tris: 900000 },
 };
 const G0 = OTTO.depth + RING.gap, F1 = RING.floors[1];
-export const STOREYS = [{ y: 0, s: 1 }, { y: F1, s: 9.3 / STOREY }];
+export const STOREYS = [{ y: 0, s: 1 }, { y: F1, s: 9.3 / STOREY }, { y: Y2, s: (CEIL - Y2) / STOREY }];
 const inv = new Matrix4();
 const h2 = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const circle = ([x, z, r], n = 24, m = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [x + Math.cos(a) * (r + m), z + Math.sin(a) * (r + m)]; });
@@ -72,12 +74,13 @@ export function build({ M }) {
   add(flat(MAIN_1, [backHole, FAHD_WELL, stS], F1 + 0.012), I.floor, 'floor-1'); add(flat(NORTH_1, [...wellsN, ...flN], F1 + 0.012), I.floor, 'floor-1-north');
   const cFahd = I.ceilFahd(FAHD.x0 + FAHD.p / 2, FAHD.z0 + FAHD.p / 2, FAHD.p), cFirst = I.ceilFirst(FIRST.p / 2, FIRST.p / 2, FIRST.p), cNorth = I.ceilFan(FAN);
   const ringC = ringCeil(), ringM = I.ceilRing;
-  for (const [y, st, hole, fl, out1] of [[12.28, stS, FAHD_WELL, flN, MAIN_1], [22.48, stN, FAHD_WELL, [], in1]]) {
+  for (const [y, st, hole, fl, out1] of [[12.28, stS, FAHD_WELL, flN, MAIN_1], [22.48, stN, FAHD_WELL, STAIRS_UP.map((f) => flightRect(f)), in1]]) {
     add(flat(out1, [courtHole, FAHD_WELL, st], y + 0.012, true), cFirst, 'ceiling-first'); add(flat(fahdPoly, [hole, st], y, true), cFahd, 'ceiling-fahd');
     add(flat(NORTH_1, [...wellsN, ...fl], y, true), cNorth, 'ceiling-north');
     add(ringC.clone().translate(0, y - 0.02, 0), ringM, 'ceiling-ring');
   }
   lining(add, I.lining);
+  const UPPER = upperOf({ I, wells: wellsN }); G.add(UPPER);
   function ringCeil() {   // one coffer to each radial bay, with its own 0..1
     const F = frames(G0, RING.bay), n = F.length, D = [0.9, 8.6, 16.6, 24.6, 32.4, 36], pos = [], uv = [], nor = [];
     const at = (i, d) => { const f = F[i % n]; return [f.x - f.tx * RING.bay / 2 + f.nx * d, f.z - f.tz * RING.bay / 2 + f.nz * d]; };
@@ -132,23 +135,24 @@ export function build({ M }) {
   // down), chosen again when it turns; the camera is read as the floor is drawn, a frame late
   const last = { x: 1e9, z: 1e9, s: -1, hx: 0, hz: 1, c: -2 }, look = new Vector3(0, 0, -1), view = { hx: 0, hz: 1, c: -2 };
   G.getObjectByName('floor-g').frustumCulled = false; G.getObjectByName('floor-g').onBeforeRender = (rr, sc, cam) => { if (!cam.isPerspectiveCamera) return; look.set(0, 0, -1).transformDirection(cam.matrixWorld).transformDirection(inv.copy(G.matrixWorld).invert()); const l = Math.hypot(look.x, look.z); if (l < 0.75) { view.c = -2; return; } view.hx = look.x / l; view.hz = look.z / l; view.c = Math.cos(Math.min(3.1, Math.atan(Math.tan(cam.fov / 114.59) * Math.max(1, cam.aspect)) / l + 0.42)); };
+  for (const list of [N, E, L, B]) for (const n of list) n.up = inUpper(n[0], n[1]);
   function gather(x, z, s, turned) {
     const { hx, hz, c: cone } = view, gap = through(x, z), seen = (a, b, d) => (!gap || gap(a, b)) && (d < 13 || (a - x) * hx + (b - z) * hz > d * cone - 7);
     for (const k in pools) if (!turned || k !== 'carpet') pools[k].begin();
     const o = pools, wells = Math.hypot(Math.max(0, Math.abs(x + 171) - 9), Math.max(0, Math.abs(z + 4) - 30)) < 40 || z < -200;
-    for (let t = 0; t < 2; t++) {
-      if (t !== s && !wells) continue;
-      const { y, s: k } = STOREYS[t], far = t === s ? 135 : 52, nr = t === s ? 21 : 0;
+    for (let t = 0; t < 3; t++) {
+      if (t !== s && (!wells || (t === 2 && z > -190))) continue;
+      const { y, s: k } = STOREYS[t], far = t === s ? 135 : Math.abs(t - s) === 1 ? 52 : 34, no = (n) => t === 2 && !n.up, nr = t === s ? 21 : 0;
       for (const n of N) {
-        const d = Math.hypot(n[0] - x, n[1] - z); if (d > far || !seen(n[0], n[1], d)) continue; const q = n.style, w = n[3], put = (p) => o[p].push(n[0], y, n[1], n[2], w, k, w);
+        const d = Math.hypot(n[0] - x, n[1] - z); if (d > far || no(n) || !seen(n[0], n[1], d)) continue; const q = n.style, w = n[3], put = (p) => o[p].push(n[0], y, n[1], n[2], w, k, w);
         if (n[4]) { put('pier_' + q); if (q !== 'north') put((d < nr ? 'pcapN_' : 'pcapF_') + q); if (t === s && d < 50) onPier(n, y, k); }
         else { put((d < nr ? 'shaftN_' : 'shaftF_') + q); put((d < nr ? 'capN_' : 'capF_') + q); if (q === 'north') { if (d < 90) put('colGlow'); if (d < 45) put('colCaps'); } else if (t === s && d < 45 && h2(Math.round(n[0] * 3), Math.round(n[1] * 3) + 7) < 0.3) { const a = n[2] + Math.floor(h2(n[0], n[1]) * 4) * Math.PI / 2, r = 0.53 * w; o.wfan.push(n[0] + Math.sin(a) * r, y + 3.5 * k, n[1] + Math.cos(a) * r, a); } }
       }
-      for (const e of E) { const d = Math.hypot(e[0] - x, e[1] - z); if (d > far || !seen(e[0], e[1], d)) continue; if (e[4]) o[d < nr + 8 ? 'beamN' : 'beamF'].push(e[0], y, e[1], e[2], e[3] / LINTEL, k, 1); else o[(d < nr + 4 ? 'archN_' : 'archF_') + e.style].push(e[0], y, e[1], e[2], e[3] / STYLE[e.style].bay, k, e.style === 'first' ? 0.8 : 1); }
-      const top = t ? 22.45 : 12.25;
-      for (const b of B) { const d = Math.hypot(b[0] - x, b[1] - z); if (d < (t === s ? 40 : 14) && seen(b[0], b[1], d)) o['cof_' + b[5]].push(b[0], top, b[1], b[2], b[3], k, b[4]); }
+      for (const e of E) { const d = Math.hypot(e[0] - x, e[1] - z); if (d > far || no(e) || !seen(e[0], e[1], d)) continue; if (e[4]) o[d < nr + 8 ? 'beamN' : 'beamF'].push(e[0], y, e[1], e[2], e[3] / LINTEL, k, 1); else o[(d < nr + 4 ? 'archN_' : 'archF_') + e.style].push(e[0], y, e[1], e[2], e[3] / STYLE[e.style].bay, k, e.style === 'first' ? 0.8 : 1); }
+      const top = [12.25, 22.45, CEIL - 0.03][t];
+      for (const b of B) { const d = Math.hypot(b[0] - x, b[1] - z); if (d < (t === s ? 40 : 14) && !no(b) && seen(b[0], b[1], d)) o['cof_' + b[5]].push(b[0], top, b[1], b[2], b[3], k, b[4]); }
       for (const c of CK) if (Math.hypot(c[0] - x, c[1] - z) < 60) { o.ckF.push(c[0], top, c[1], c[2], 1, k, 1); o.ckB.push(c[0], top, c[1], c[2], 1, k, 1); }
-      for (const [lx, lz, kind, c] of L) { const d = Math.hypot(lx - x, lz - z); if (d > (kind === 'fan' ? 50 : far) || !seen(lx, lz, d)) continue; if (kind === 'fan') { o.fan.push(lx, top, lz, h2(lx, lz) * 6, 1, 1, 1); continue; } const v = kind === 'ch' ? Math.max(0.7, k * 0.95) : kind === 'oc' ? k * 1.1 : c * k; const f = d > 34 ? 'f' : ''; o[kind + 'B' + f].push(lx, top, lz, 0, c, v, c); o[kind + 'G' + f].push(lx, top, lz, 0, c, v, c); if (d < 110) o.halo.push(lx, top - (kind === 'ch' ? 4.1 : kind === 'oc' ? 3.8 : 4.5) * v, lz, 0, (kind === 'la' ? 1.1 : 2.6) * c, 1, (kind === 'la' ? 1.1 : 2.6) * c * (kind === 'ch' ? 0.02 : 0.8)); }
+      for (const l of L) { const [lx, lz, kind, c] = l; if (no(l)) continue; const d = Math.hypot(lx - x, lz - z); if (d > (kind === 'fan' ? 50 : far) || !seen(lx, lz, d)) continue; if (kind === 'fan') { o.fan.push(lx, top, lz, h2(lx, lz) * 6, 1, 1, 1); continue; } const v = kind === 'ch' ? Math.max(0.7, k * 0.95) : kind === 'oc' ? k * 1.1 : c * k; const f = d > 34 ? 'f' : ''; o[kind + 'B' + f].push(lx, top, lz, 0, c, v, c); o[kind + 'G' + f].push(lx, top, lz, 0, c, v, c); if (d < 110) o.halo.push(lx, top - (kind === 'ch' ? 4.1 : kind === 'oc' ? 3.8 : 4.5) * v, lz, 0, (kind === 'la' ? 1.1 : 2.6) * c, 1, (kind === 'la' ? 1.1 : 2.6) * c * (kind === 'ch' ? 0.02 : 0.8)); }
       if (!turned) eachSlot(x, z, t === s ? 62 : 34, t, near, ([cx, cz, ry]) => (!gap || gap(cx, cz, 3)) && o.carpet.push(cx, y + 0.035, cz, ry));
     }
     for (const [lx, ly, lz, c] of BIG) if (Math.hypot(lx - x, lz - z) < 150) { const q = lz < -150 ? 'oc' : 'ch'; o[q + 'B'].push(lx, ly, lz, 0, c, 2, c); o[q + 'G'].push(lx, ly, lz, 0, c, 2, c); o.halo.push(lx, ly - 8.2, lz, 0, 2.6 * c, 1, 2.6 * c * (q === 'oc' ? 0.8 : 0.02)); }
@@ -171,7 +175,7 @@ export function build({ M }) {
       if (!north && h < 0.3) { const [px, pz] = at(side + Math.PI / 2, r); o.sign.push(px, y0 + 3.2, pz, side + Math.PI / 2); }
     }
   }
-  return { group: G, I, archM, near, N, E,
+  return { group: G, I, upper: UPPER, archM, near, N, E,
     update(eye, s) {
       I.U.uEye.value.copy(eye); const moved = Math.hypot(eye.x - last.x, eye.z - last.z) > 5 || s !== last.s, turned = Math.abs(view.c - last.c) > 0.08 || (view.c > -2 && view.hx * last.hx + view.hz * last.hz < 0.978);
       if (moved || turned) { last.s = s; last.hx = view.hx; last.hz = view.hz; last.c = view.c; if (moved) { last.x = eye.x; last.z = eye.z; } gather(last.x, last.z, s, !moved); }

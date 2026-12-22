@@ -6,10 +6,11 @@ import { Group, InstancedMesh, MeshStandardMaterial, PlaneGeometry, CylinderGeom
 import { polygon } from '../path.js';
 import { archPanel } from '../ottoman.js';
 import { OTTO, RING } from '../plan.js';
-import { MAIN, MAIN_1, NORTH_1, NORTH_UP, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, SKYLIGHTS, NORTH_DOMES, inset, edgeDist } from './outlines.js';
+import { MAIN, MAIN_1, NORTH_1, NORTH_UP, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, STAIRS_UP, SKYLIGHTS, NORTH_DOMES, inset, edgeDist } from './outlines.js';
 import { skyRect, skyFrame, hallAt } from './field.js';
 import { circle, flightRect } from './interior.js';
 import { dome } from './domes.js';
+import { wall, SLOTS, DOORS_UP, DOOR } from './upper-plan.js';
 import { slab, rect, box, merge, mesh, setAt } from './geo.js';
 import { carpet, CARPETS } from './ornament.js';
 
@@ -24,6 +25,12 @@ export function along(P, y, h, t, skip, out = []) {
   P.forEach((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (skip?.(i)) return; const g = box(l + t * 0.8, h, t, 0, y + h / 2, 0); g.rotateY(Math.atan2(-(b[1] - a[1]), b[0] - a[0])); g.translate((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2); out.push(g); });
   return out;
 }
+// a railing along the lines [[a, b], ...] at height y: a handrail, three bars and a post every 1.3 m
+export function railing(lines, y) {
+  return lines.flatMap(([a, b]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.3)), G = [box(l, 0.07, 0.1, 0, y + 1.02, 0), ...[0.2, 0.46, 0.72].map((h) => box(l, 0.035, 0.035, 0, y + h, 0)), ...Array.from({ length: n + 1 }, (_, k) => box(0.06, 1.0, 0.06, l * (k / n - 0.5), y + 0.5, 0))];
+    return G.map((g) => { g.rotateY(Math.atan2(-(b[1] - a[1]), b[0] - a[0])); return g.translate((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2); }); });
+}
+const edges = (P, skip) => P.map((a, i) => [a, P[(i + 1) % P.length]]).filter((_, i) => i !== skip);
 export function build({ M }) {
   const G = new Group(); G.name = 'halls-shell';
   const add = (g, m, n, sh = false) => { const o = mesh(g, m, n, sh); G.add(o); return o; };
@@ -32,13 +39,13 @@ export function build({ M }) {
   const floor1 = add(slab(MAIN_1, [polygon(G0 + 9.15), FAHD_WELL, rect(STAIRS_S)], F1 - 0.88, F1), M.stoneW, 'first-floor');
   const floor1N = add(slab(NORTH_1, [...wells, ...STAIRS_NORTH.map((f) => flightRect(f))], F1 - 0.88, F1), M.stoneW, 'first-floor-north');
   const roof = add(slab(inM, [polygon(G0 + 0.3), ...FAHD_DOMES.map(([x, z]) => circle([x, z, 6.7])), rect(STAIRS_N)], ROOF - 0.9, ROOF), M.stoneW, 'roof', true);
-  const roofN = add(slab(NORTH_1, wells, ROOF - 0.9, ROOF), M.stoneW, 'terrace-north', true);
+  const roofN = add(slab(NORTH_1, [...wells, ...STAIRS_UP.map((f) => flightRect(f))], ROOF - 0.9, ROOF), M.stoneW, 'terrace-north', true);
   const deck = add(slab(NORTH_UP, wells, UP - 0.9, UP), M.stoneW, 'deck-north', true);
   // ---- the upper block: white walls with a row of arched windows, a cornice, a parapet
-  const walls = add(merge(along(NORTH_UP, ROOF, UP + 1.3 - ROOF, 0.9)), M.stoneW, 'upper-walls', true);
-  add(merge([...along(NORTH_UP, UP - 0.9, 0.5, 1.5), ...along(NORTH_UP, ROOF + 0.2, 1.1, 1.15), ...along(NORTH_UP, UP + 1.2, 0.25, 1.3)]), M.stone, 'upper-bands');
+  const walls = add(merge([...wall(ROOF, ROOF + DOOR.h, 0.9, true), ...wall(ROOF + DOOR.h, UP + 1.3, 0.9, false)]), M.stoneW, 'upper-walls', true);
+  add(merge([...along(NORTH_UP, UP - 0.9, 0.5, 1.5), ...wall(ROOF + 0.2, ROOF + 1.3, 1.15, true, 0.35), ...DOORS_UP.flatMap(([x, z, r]) => [box(0.35, DOOR.h, 1.3, -DOOR.w / 2 - 0.17, DOOR.h / 2, 0), box(0.35, DOOR.h, 1.3, DOOR.w / 2 + 0.17, DOOR.h / 2, 0), box(DOOR.w + 1.1, 0.6, 1.4, 0, DOOR.h + 0.3, 0)].map((g) => g.rotateY(r).translate(x, ROOF, z))), ...along(NORTH_UP, UP + 1.2, 0.25, 1.3)]), M.stone, 'upper-bands');
   {
-    const at = []; NORTH_UP.forEach((a, i) => { const b = NORTH_UP[(i + 1) % NORTH_UP.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor((l - 2) / 4.4); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); at.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, ry]); } });
+    const at = SLOTS.filter((s) => !s[3]);
     const frame = archPanel(3.4, 8.2, 4.6, 6.6, 0.55, 1.2), hole = new PlaneGeometry(2.4, 6.4).translate(0, 3.2, 0), back = hole.clone().rotateY(Math.PI);
     const f = new InstancedMesh(frame, M.stoneW, at.length), h = new InstancedMesh(merge([hole.translate(0, 0, 0.5), back.translate(0, 0, -0.5)]), M.openingW, at.length);
     at.forEach(([x, z, r], i) => { setAt(f, i, x, 25.4, z, r); setAt(h, i, x, 25.4, z, r); }); f.name = h.name = 'upper-windows'; G.add(f, h);
@@ -52,9 +59,9 @@ export function build({ M }) {
   for (const [x, z] of FAHD_DOMES) G.add(dome({ M, bronze }, x, z, 7.0, ROOF, 4.4, 4.9, 16));
   for (const [x, z, r] of NORTH_DOMES) G.add(dome({ M, bronze }, x, z, r + 0.6, UP, r > 10 ? 7 : 5, r > 10 ? 9 : 4.2, r > 10 ? 24 : 16));
   // ---- railings round the stairs; the pavilion and railing at the roof's stair
-    const flank = (S, y) => { const up = S.foot; return [box(0.12, 1.05, S.z1 - S.z0, S.x0, y + 0.52, (S.z0 + S.z1) / 2), box(0.12, 1.05, S.z1 - S.z0, S.x1, y + 0.52, (S.z0 + S.z1) / 2), box(S.x1 - S.x0, 1.05, 0.12, (S.x0 + S.x1) / 2, y + 0.52, up === S.z0 ? S.z1 : S.z0), box(S.x1 - (S.back + 1.8), 1.05, 0.12, (S.x1 + S.back + 1.8) / 2, y + 0.52, up)]; };
-  const fan = STAIRS_NORTH.flatMap((f) => along(flightRect(f), F1, 1.05, 0.14, (i) => i === 2));
-  const rails1 = add(merge([...flank(STAIRS_S, F1), ...fan]), M.brass, 'stair-rails'), railsR = add(merge(flank(STAIRS_N, ROOF)), M.brass, 'stair-rails-roof');
+  const flank = (S, y) => { const end = S.foot === S.z0 ? S.z1 : S.z0; return railing([[[S.x0, S.z0], [S.x0, S.z1]], [[S.x1, S.z0], [S.x1, S.z1]], [[S.x0, end], [S.x1, end]], [[S.back + 1.8, S.foot], [S.x1, S.foot]]], y); };
+  const fan = railing(STAIRS_NORTH.flatMap((f) => edges(flightRect(f), 2)), F1);
+  const rails1 = add(merge([...flank(STAIRS_S, F1), ...fan]), M.brass, 'stair-rails'), railsR = add(merge([...flank(STAIRS_N, ROOF), ...railing(STAIRS_UP.flatMap((f) => edges(flightRect(f), 2)), ROOF)]), M.brass, 'stair-rails-roof');
   const S = STAIRS_N, cx = (S.x0 + S.x1) / 2, cz = (S.z0 + S.z1) / 2, posts = []; for (const x of [S.x0 - 0.4, S.x1 + 0.4]) for (let k = 0; k <= 4; k++) posts.push(box(0.4, 4, 0.4, x, ROOF + 2, S.z0 + (S.z1 - S.z0) * k / 4));
   const pav = add(merge([box(S.x1 - S.x0 + 2, 0.5, S.z1 - S.z0 + 2, cx, ROOF + 4.2, cz), box(S.x1 - S.x0 + 1.4, 0.4, S.z1 - S.z0 + 1.4, cx, ROOF + 4.6, cz), ...posts]), M.stoneW, 'stair-pavilion', true);
   // ---- on the King Fahd roof: the service block with its cooling units

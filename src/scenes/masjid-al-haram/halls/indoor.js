@@ -20,7 +20,7 @@ export function indoorMaterials(M, tex) {
   const map = (t) => ({ map: { value: t } }), two = (t) => ({ map: { value: t }, strip: { value: tex.strip } });
   const wall = 'vec2 q = abs(n.y) > 0.7 ? vL.xz : vec2(dot(vL.xz, vec2(-n.z, n.x)), vL.y);';
   // round a column: metres along its face, whether it is round or square
-  const round = 'float tu = dot(vL.xz - vC, vec2(-n.z, n.x)) + (abs(n.y) > 0.9 ? 0.0 : atan(n.z, n.x) * 0.6), hy = vL.y > 13.1 ? (vL.y - 13.2) / 0.756 : vL.y; vec2 q = vec2(tu, vL.y) + vK * 37.0;';
+  const round = 'float tu = dot(vL.xz - vC, vec2(-n.z, n.x)) + (abs(n.y) > 0.9 ? 0.0 : atan(n.z, n.x) * 0.6), hy = vL.y > 23.3 ? (vL.y - 23.4) / 0.9415 : vL.y > 13.1 ? (vL.y - 13.2) / 0.756 : vL.y; vec2 q = vec2(tu, vL.y) + vK * 37.0;';
   // the scroll band under an arch: a carved middle between rolls, or plain rolls
   const soffit = (carved) => `float a = abs(vU.x - 2.5) * 2.0; ${carved ? 'if (a < 0.66) { vec2 r = carve(strip, vec2(vU.y / 2.4, (vU.x - 2.5) * 1.5 + 0.5), n, 0.9); sh = r.x; } else' : ''} { float z = fract(a * ${carved ? 6 : 4}.0); sh = 0.72 + 0.28 * smoothstep(0.0, 0.25, z) * smoothstep(1.0, 0.8, z); }`;
   const arch = (t, ground, tint, carved, gloss, marbled) => make(`float sh = 1.0, mk = 0.5;

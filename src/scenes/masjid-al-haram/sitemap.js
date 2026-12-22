@@ -3,7 +3,7 @@
 // masa/, plan.js), so map and scene cannot drift apart; here they are turned from the site's frame into scene metres.
 import { ROT, KAABA, HIJR, MAQAM } from './plan.js';
 import { polygon } from './path.js';
-import { MAIN, NORTH, STAIRS_S, STAIRS_N, STAIRS_NORTH, FAHD_DOMES, NORTH_DOMES } from './halls/outlines.js';
+import { MAIN, NORTH, STAIRS_S, STAIRS_N, STAIRS_NORTH, STAIRS_UP, NORTH_UP, FAHD_DOMES, NORTH_DOMES } from './halls/outlines.js';
 import { PLAZA_WEST, PLAZA_NORTH, BUILDINGS, CRESCENT, ABLUTION, WC, BRIDGES } from './gates/survey.js';
 import { GATES_OLD, GATE_NEW } from './gates/index.js';
 import { LOW, HIGH } from './minarets.js';
@@ -54,6 +54,7 @@ export const sitemap = {
     { id: 'halls-north', name: { fa: 'توسعهٔ سوم (شمالی)', en: 'Third (north) expansion' }, kind: 'hall', floor: 'g', built: true, poly: poly(NORTH), goto: go([0, -330], [2, -280], null, 0.15) },
     { id: 'halls-north-1', name: { fa: 'توسعهٔ سوم، طبقهٔ اول', en: 'Third expansion, first floor' }, kind: 'hall', floor: '1', built: true, poly: poly(NORTH), goto: go([20, -340], [2, -280], F1, 0.05) },
     { id: 'roof-north', name: { fa: 'بام توسعهٔ سوم', en: 'Roof of the third expansion' }, kind: 'roof', floor: 'roof', built: true, poly: poly(NORTH), goto: go([0, -215], [0, 0], FR, 0) },
+    { id: 'halls-north-up', name: { fa: 'بخش بالایی توسعهٔ سوم', en: 'Third expansion, upper hall' }, kind: 'hall', floor: 'roof', built: true, poly: poly(NORTH_UP), goto: go([20, -340], [2, -300], FR, 0.05), label: W([0, -350]) },
     { id: 'expansion-ring', name: { fa: 'توسعهٔ مطاف', en: 'The mataf expansion' }, kind: 'hall', floor: 'g', built: true, nolabel: true, poly: poly(polygon(45)), goto: go([-90, 0], [0, 0]) },
     { id: 'expansion-ring-1', name: { fa: 'توسعهٔ مطاف، طبقهٔ اول', en: 'The mataf expansion, first floor' }, kind: 'hall', floor: '1', built: true, nolabel: true, poly: poly(polygon(45)), goto: go([-86, 0], [0, 0], F1, -0.1) },
     { id: 'balcony', name: { fa: 'ایوان پایینی توسعهٔ مطاف', en: 'Lower balcony of the mataf expansion' }, kind: 'hall', floor: 'm', built: true, poly: poly(polygon(15.8)), goto: go([-83.8, 5], [0, 0], 6.5 + 1.6, -0.1), label: W([-84, 5]) },
@@ -72,7 +73,9 @@ export const sitemap = {
     { id: 'stairs-fahd-s', name: { fa: 'پله‌برقی جنوبی ملک فهد', en: 'King Fahd escalators, south' }, kind: 'stair', floor: ['g', '1'], built: true, nolabel: true, poly: box(STAIRS_S), goto: go([STAIRS_S.up, STAIRS_S.foot - 5], [STAIRS_S.up, STAIRS_S.turn]) },
     { id: 'stairs-fahd-n', name: { fa: 'پله‌برقی شمالی ملک فهد', en: 'King Fahd escalators, north' }, kind: 'stair', floor: ['1', 'roof'], built: true, nolabel: true, poly: box(STAIRS_N), goto: go([STAIRS_N.up, STAIRS_N.foot + 5], [STAIRS_N.up, STAIRS_N.turn], F1) },
     ...STAIRS_NORTH.map(([x0, z0, x1, z1], i) => { const l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l * 3, nz = (x1 - x0) / l * 3, ux = (x1 - x0) / l * 5, uz = (z1 - z0) / l * 5;
-      return { id: `stairs-north-${i + 1}`, name: { fa: 'پله‌برقی توسعهٔ سوم', en: 'Third expansion escalators' }, kind: 'stair', floor: ['g', '1', 'roof'], built: true, nolabel: true, poly: poly([[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]), goto: go([x0 - ux, z0 - uz], [x1, z1]) }; }),
+      return { id: `stairs-north-${i + 1}`, name: { fa: 'پله‌برقی توسعهٔ سوم', en: 'Third expansion escalators' }, kind: 'stair', floor: ['g', '1'], built: true, nolabel: true, poly: poly([[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]), goto: go([x0 - ux, z0 - uz], [x1, z1]) }; }),
+    ...STAIRS_UP.map(([x0, z0, x1, z1], i) => { const l = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / l, uz = (z1 - z0) / l, nx = -uz * 2, nz = ux * 2;
+      return { id: `stairs-north-up-${i + 1}`, name: { fa: 'پله‌برقی بخش بالایی', en: 'Escalators to the upper hall' }, kind: 'stair', floor: ['1', 'roof'], built: true, nolabel: true, poly: poly([[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]), goto: go([x0 - ux * 3, z0 - uz * 3], [x1, z1], F1) }; }),
     // domes and minarets
     ...[...FAHD_DOMES.map(([x, z]) => [x, z, 7]), ...NORTH_DOMES].map(([x, z, r], i) => ({ id: `dome-${i + 1}`, name: { fa: 'گنبد', en: 'Dome' }, kind: 'tower', floor: 'roof', built: true, nolabel: true, poly: disc([x, z], r, 16), goto: go([x + r + 14, z + 6], [x, z], FR, 0.15) })),
     ...[...LOW, ...HIGH].map((m, i) => { const [x, z] = m, far = Math.hypot(x, z) || 1, k = (far + 45) / far; return { id: `minaret-${i + 1}`, name: { fa: 'مناره', en: 'Minaret' }, kind: 'tower', floor: '*', built: true, nolabel: true, poly: disc([x, z], 4.5, 8), goto: go([x * k, z * k], [x, z], 60, 0) }; }),

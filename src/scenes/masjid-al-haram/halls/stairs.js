@@ -1,9 +1,10 @@
 // The escalators between the floors: by the King Fahd gate two flights a floor with a landing half way (south tower:
-// ground to first floor; north tower: first floor to roof), and four single flights in the third expansion. Placed as
+// ground to first floor; north tower: first floor to roof), and in the third expansion four single flights,
+// with two more on to its upper block. Placed as
 // mapped (outlines.js). Steps are real steps (0.17 m), so they are walked on; steel sides and dark handrails.
 import { Group, MeshStandardMaterial } from 'three';
 import { box, merge, mesh } from './geo.js';
-import { STAIRS_S, STAIRS_N, STAIRS_NORTH } from './outlines.js';
+import { STAIRS_S, STAIRS_N, STAIRS_NORTH, STAIRS_UP } from './outlines.js';
 
 export const meta = {
   id: 'masjid-al-haram/halls-escalators', name: { fa: 'پله‌برقی‌های شبستان‌ها', en: 'Escalators of the halls' }, kind: 'building-part', place: 'masjid-al-haram', made: 'code',
@@ -26,7 +27,7 @@ export function flight(x0, z0, y0, x1, z1, y1, w) {
 export function build({ M } = {}) {
   const G = new Group(); G.name = 'halls-escalators';
   const steel = new MeshStandardMaterial({ color: 0x9a9c9e, metalness: 0.55, roughness: 0.45, emissive: 0x8a8984, emissiveIntensity: 0.55 }), tread = new MeshStandardMaterial({ color: 0x5b5d60, metalness: 0.4, roughness: 0.55, emissive: 0x4a4a48, emissiveIntensity: 0.6 }), pale = new MeshStandardMaterial({ color: 0xd8d4ca, roughness: 0.6, emissive: 0xd8d2c4, emissiveIntensity: 0.6 }), dark = new MeshStandardMaterial({ color: 0x17181a, roughness: 0.6 });
-  const out = { south: [], north: [], fan: [] };
+  const out = { south: [], north: [], fan: [], up: [] };
   const W = 3.4, one = (key, ...a) => { const f = flight(...a), s = mesh(f.steps, tread, 'steps'), k = mesh(f.sides, steel, 'sides'), r = mesh(f.rails, dark, 'rails'); G.add(s, k, r); out[key].push({ ground: s, posts: f.posts }); };
   for (const [key, S] of [['south', STAIRS_S], ['north', STAIRS_N]]) {
     const ym = (S.y0 + S.y1) / 2, end = S.turn > S.foot ? S.z1 : S.z0;
@@ -34,5 +35,6 @@ export function build({ M } = {}) {
     const land = mesh(box(S.x1 - S.x0, 0.4, Math.abs(end - S.turn), (S.x0 + S.x1) / 2, ym - 0.2, (end + S.turn) / 2), pale, 'landing'); G.add(land); out[key].push({ ground: land });
   }
   for (const [a, b, c, d] of STAIRS_NORTH) one('fan', a, b, 0, c, d, 13.2, 3.4);
+  for (const [a, b, c, d] of STAIRS_UP) one('up', a, b, 13.2, c, d, 23.4, 3.4);
   G.userData.flights = out; return G;
 }

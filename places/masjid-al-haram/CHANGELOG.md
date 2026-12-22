@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: sixth pass, part 2: the third expansion's upper hall
+- **New:** the upper block over the first floor can be entered: columns, arches, coffered ceiling, lamps, carpets and people as on the
+  floors below, latticed windows, balustrades round the wells, the domes and skylights seen from within, five doors to the
+  terrace, two escalators up from the first floor; on the site map with its stairs. What is surveyed and what is estimated:
+  `notes/halls.md`, "Upper block".
+- **Better:** the railings round the halls' escalators are bars and posts, no longer solid boards.
+- **Reviewed by:** the orchestrator against halls-06, -58, -59, -66, -67, -70 and h02-362518.
+- **Checked:** both escalators up, one down, and the door out and in with real key presses; 115 of 115 map jumps; every section
+  reachable on foot; day and night, desktop and phone; no page errors.
+- **Left:** frame time toward 6 ms (the upper hall costs as much as the floors below); mezzanines; the plaza east of the Mas'a.
+
 ## 2026-12-22: sixth pass, part 1: the halls no longer drawn behind the outer walls
 - **Faster outside:** from the plazas only what the open gates show of the halls is drawn (`through()` in `halls/outlines.js`), and
   nothing of them where no gate is near. Least frame at 1600x1000, busy machine: south-west plaza 21 to 13 ms, south 13 to 9 ms;

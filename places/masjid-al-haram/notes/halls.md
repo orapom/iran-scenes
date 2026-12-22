@@ -26,6 +26,21 @@ The camera of the aerial photo g01-776144 was solved from ten minarets, the thre
 | Centre of the fan's curved rows | (2, 20) | B: fitted to the inner front's corners |
 | Escalators | by the King Fahd gate and four in the third expansion, at their mapped places; the mapped 14 m flights of the third expansion are drawn 22 m long so that they rise at 31 degrees | B, D |
 
+## Upper block
+The third expansion's floor over the first floor, inside `NORTH_UP` (halls/upper.js, halls/upper-plan.js), 22 Dec 2026.
+
+| Fact | Value | Grade, source |
+|---|---|---|
+| Outline, wells, domes, skylights | as mapped; inside it keeps clear of the King Abdullah gate's back and the tall minarets (`NORTH_IN`) | B: way 967545704 and the ways above |
+| Floor 23.4 m, ceiling 35 m | the shared floor heights | D |
+| Columns, arches, ceiling, lamps | the same rows and orders as the floors below, stretched to the storey | D; their look C: halls-58, -65 to -70 |
+| Wells open to the floors below, with balustrades | the tall spaces with arcaded storeys round them | C: halls-67, h02-362518; their form at this floor D |
+| Latticed windows | eight-pointed stars, every 4.4 m | pattern C: halls-06; spacing D |
+| Five doors to the terrace | on the front | D |
+| Escalators from the first floor | two, beside the heads of the mapped flights at (92, -330) and (-84, -324) | D |
+
+No photo known to be of this floor was found among the references; mezzanines are left out for want of a source.
+
 ## Columns
 | Fact | Value | Grade, source |
 |---|---|---|
