@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, second pass
+- **State:** built, third pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -25,6 +25,8 @@ a little further back so that the wall's top and the sky show. The same camera s
 | mesh building, materials, reflections | `geo.js`, `mats.js`, `env.js` | drawn in code; baked shares of daylight and lamp light |
 | vaults with light holes | `vault.js` | ribs, piers, webs from the section in NOTES.md |
 | metal, board and mat roofs | `shed.js` | code |
+| evaporative cooler | `cooler.js` | code |
+| printed cloth | `fabrics.js` | drawn |
 | shops and lane floors | `shops.js` | one per bay, about 620 (bays laid out along the lanes, not a survey) |
 | goods of the trades | `goods/*.js` | instanced round the visitor |
 | coppersmiths' square, motorcycle | `square.js`, `motorbike.js` | after `koj-3` |
@@ -64,7 +66,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
 
 ## Frame time
-GPU 4.2-5.4 ms at best, 4.6-9.2 ms median over three runs at 2560×1600 (M3 Pro, `?debug=1`, 22 Dec 2026, set view, day; machine loaded). Start-up about 2 s, of which the scene about 1 s.
+GPU 4.5-4.7 ms at best, 5.6-8.5 ms median over three runs at 2560×1600 (M3 Pro, `?debug=1`, 22 Dec 2026, set view, day; machine loaded). Start-up about 2 s, of which the scene about 1 s.
 
 ## History of the place
 Travellers of the 19th century found a half-ruined town (Buckingham 1816); Binning (1850) mentions a poor bazaar; in the 1920s Norden walked

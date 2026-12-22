@@ -41,7 +41,9 @@ Points are [east, north] in metres from the origin; the same numbers are in `src
 
 ## Sheds
 Plastered shop walls about 4.5 m high, an open band of light, then a gable of corrugated sheet on light steel or timber trusses, ridge
-about 6.6 m (C `negah-4`, `ava-1`).
+about 6.6 m (C `negah-4`, `ava-1`). Trusses, rafters and purlins rust-red, the sheets dark with chinks of light; stumps of the lost vaults stand on
+the wall tops (`negah-4`); turquoise and grey evaporative coolers on brackets, worn grey-buff paving slabs of about 0.3 m (estimate), goods hung up the
+piers and stood before the doors (`ava-1`). Which shop has a cooler, a sign or a stump is not known: placed by chance.
 
 ## Trades
 Today: grocers and spice sellers, clothes, shoes, cloth, gold, pots and burners at the coppersmiths' square; one felt workshop is left; the

@@ -13,11 +13,12 @@ export const meta = {
 };
 
 export const STYLE = {
-  vault: { spring: 2.85, rise: 1.65, pier: 0.46, out: 0.2, drop: 0.17, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8 },
+  vault: { spring: 2.85, rise: 1.65, pier: 0.5, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8 },
   vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28 },
 };
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x) => { const a = Math.min(1, Math.abs(x)); return 0.62 * Math.sqrt(1 - a * a) + 0.38 * (1 - a); };
+const soft = (x, v) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs(x); return curve(Math.sqrt(a * a * (1 - e * e) + e * e)); };   // between the ribs the crown is round, as in a dome
 const NX = 9, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
@@ -28,18 +29,18 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const P = (s, t, y) => { const a = q.at(Math.min(L, Math.max(0, s)), t); return [a[0], y, a[1]]; }, lampAt = (y) => 0.34 + 0.07 * y;
   const wob = (s, k) => Math.sin(s * 1.7 + k * 2.1) * 0.025;   // nothing is quite straight
   for (let i = 0; i < n; i++) {   // webs, each half apart so that the crown keeps its edge
-    const s0 = i * p, sm = s0 + p / 2, bulge = 0.2;
+    const s0 = i * p, sm = s0 + p / 2, bulge = 0.3;
     for (const side of [-1, 1]) {
       const f = (up) => (u, v) => {
-        const x = XS[Math.round(u * NX)], s = s0 + v * p, y = st.spring + st.rise * curve(x) + (bulge * Math.sin(v * Math.PI) * (1 - x * x * 0.7)) + wob(s, side * x) + up, t = side * (hw * x + (up ? 0.22 * x : 0));
-        return { p: P(s, t, y), uv: [x * hw * 1.4 + (side > 0 ? 9 : 0), s], sky: up ? 1 : st.dark * dim(st, s, L) * (0.8 + 0.35 * Math.exp(-(((s - sm) / 0.9) ** 2) - (x * 2.2) ** 2)), lamp: up ? 0 : lampAt(y) * 0.8, o: [s - sm, x * hw * 1.12] };
+        const x = XS[Math.round(u * NX)], s = s0 + v * p, y = st.spring + st.rise * soft(x, v) + (bulge * Math.sin(v * Math.PI) * (1 - x * x * 0.7)) + wob(s, side * x) + up, t = side * (hw * x + (up ? 0.22 * x : 0));
+        return { p: P(s, t, y), uv: [x * hw * 1.4 + (side > 0 ? 9 : 0), s], sky: up ? 1 : st.dark * dim(st, s, L) * (0.5 + 0.34 * Math.sqrt(Math.sin(v * Math.PI)) + 0.3 * Math.exp(-(((s - sm) / 0.8) ** 2) - (x * 2.2) ** 2)) * (1 - 0.18 * x * x), lamp: up ? 0 : lampAt(y) * 0.8, o: [s - sm, x * hw * 1.02] };
       };
       web.sheet(NX, 8, f(0), { col, flip: side < 0 });
       web.sheet(NX, 4, f(0.24), { col: [0.9, 0.87, 0.8], flip: side > 0 });
     }
     // the short plastered tube of the light hole
-    const c = q.at(sm, 0), y0 = st.spring + st.rise + bulge - 0.04, dr = q.dir(sm), low = (a) => st.spring + st.rise * curve(0.27 * Math.abs(Math.sin(a) * dr[0] - Math.cos(a) * dr[1]) / hw) + bulge * 0.95;
-    W.sheet(14, 1, (u, v) => { const a = u * Math.PI * 2; return { p: [c[0] + Math.cos(a) * 0.27, v ? y0 + 0.42 : low(a) + 0.02, c[1] + Math.sin(a) * 0.27], uv: [u * 1.7, v * 0.4], sky: 0.35, lamp: 0.08 }; }, { col: [0.8, 0.79, 0.76], flip: false });
+    const c = q.at(sm, 0), y0 = st.spring + st.rise * soft(0, 0.5) + bulge, dr = q.dir(sm), low = (a) => st.spring + st.rise * soft(0.28 * Math.abs(Math.sin(a) * dr[0] - Math.cos(a) * dr[1]) / hw, 0.5) + bulge * 0.97;
+    W.sheet(14, 1, (u, v) => { const a = u * Math.PI * 2; return { p: [c[0] + Math.cos(a) * 0.27, v ? y0 + 0.42 : low(a) + 0.02, c[1] + Math.sin(a) * 0.27], uv: [u * 1.7, v * 0.4], sky: v ? 0.5 : 0.12, lamp: 0.05 }; }, { col: [0.6, 0.58, 0.54], flip: false });
     W.sheet(14, 1, (u, v) => { const a = u * Math.PI * 2; return { p: [c[0] + Math.cos(a) * (0.27 + v * 0.13), y0 + 0.42 - v * 0.3, c[1] + Math.sin(a) * (0.27 + v * 0.13)], uv: [u * 2, v * 0.4], sky: 1 }; }, { col: [0.88, 0.85, 0.78], flip: false });
   }
   for (let i = 0; i <= n; i++) {   // ribs and piers

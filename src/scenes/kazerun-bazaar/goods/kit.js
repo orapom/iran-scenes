@@ -3,6 +3,8 @@
 import { Group } from 'three';
 import { Bufs, hex } from '../geo.js';
 import { mats } from '../mats.js';
+import { cell } from '../fabrics.js';
+import { pack } from '../packs.js';
 import { rng } from '../../../tex.js';
 
 export const FLOOR = 0.16;
@@ -29,10 +31,10 @@ export function sack(B, x, y, z, s, col, fill) {
   if (fill) turned(B, 'cloth', x, y, z, [[0.26, 0.47], [0.2, 0.55], [0.1, 0.62], [0.005, 0.65]].map(([a, b]) => [a * s, b * s]), fill, 14);
 }
 // a hanging piece of clothing or cloth seen from both sides: width, length, how much it widens below
-export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = true } = {}) {
-  const b = B.of('cloth'), c = Math.cos(yaw), s = Math.sin(yaw), o = at(z), ph = x * 7 + y * 3 + z * 5;
-  b.sheet(6, 5, (u, v) => { const k = (u - 0.5) * w * (0.8 + (flare - 0.8) * v), f = 0.025 * Math.sin(u * 15 + ph) * (0.3 + v), yy = y - v * len - (v === 0 ? Math.abs(u - 0.5) * 0.16 : 0); return { p: [x + k * c + f * s, yy, z - k * s + f * c], uv: [u * w, v * len], ...o }; }, { col, flip: true });
-  if (sleeves) for (const e of [-1, 1]) b.sheet(2, 3, (u, v) => { const k = e * (w * 0.38 + v * 0.1 + u * 0.11), f = 0.03; return { p: [x + k * c + f * s, y - 0.06 - v * len * 0.55 - u * 0.02, z - k * s + f * c], uv: [u * 0.1, v], ...o }; }, { col: shade(col, 0.9), flip: e > 0 });
+export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = true, pat = 0 } = {}) {
+  const b = B.of(pat ? 'print' : 'cloth'), c = Math.cos(yaw), s = Math.sin(yaw), o = at(z), ph = x * 7 + y * 3 + z * 5;
+  b.sheet(6, 5, (u, v) => { const k = (u - 0.5) * w * (0.8 + (flare - 0.8) * v), f = 0.025 * Math.sin(u * 15 + ph) * (0.3 + v), yy = y - v * len - (v === 0 ? Math.abs(u - 0.5) * 0.16 : 0); return { p: [x + k * c + f * s, yy, z - k * s + f * c], uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true });
+  if (sleeves) for (const e of [-1, 1]) b.sheet(2, 3, (u, v) => { const k = e * (w * 0.38 + v * 0.1 + u * 0.11), f = 0.03; return { p: [x + k * c + f * s, y - 0.06 - v * len * 0.55 - u * 0.02, z - k * s + f * c], uv: pat ? cell(pat, u * 0.2, v * 0.6) : [u * 0.1, v], ...o }; }, { col: shade(col, 0.9), flip: e > 0 });
 }
 // a shoe, toe towards +z turned by yaw
 export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05]) {
@@ -46,6 +48,12 @@ export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05]) {
 export function tray(B, x, y, z, w, d, h, wood, fill, heap = 0.08) {
   box(B, 'paint', x, y, z, w, h, d, wood); const b = B.of('cloth'), o = at(z);
   b.sheet(6, 6, (u, v) => { const a = u * 2 - 1, c = v * 2 - 1; return { p: [x + a * w * 0.46, y + h + 0.004 + heap * (1 - a * a) * (1 - c * c) + heap * 0.12 * Math.sin(u * 31 + v * 23), z - c * d * 0.46], uv: [u * w, v * d], ...o }; }, { col: fill });
+}
+// cartons and bales put away on the topmost board, up to the ceiling, along both walls and the back
+export function attic(B, r, { y = 2.5, k = [0, 1, 3, 1, 0], side = true } = {}) {
+  const put = (x, z, yaw) => { let h = 0; for (let i = 0; i < 1 + (r() < 0.45); i++) { const e = 0.17 + r() * 0.1; if (y + h + e > 2.98) break; pack(B, x, y + h, z, 0.3 + r() * 0.1, e, 0.3, pick(r, k), { yaw: yaw + (r() - 0.5) * 0.16, lamp: 1.05 }); h += e; } };
+  if (side) for (const s of [-1, 1]) { box(B, 'paint', s * 1.02, y - 0.025, -2.3, 0.36, 0.025, 3.2, [0.6, 0.6, 0.58]); for (let z = -0.95; z > -3.8; z -= 0.42) if (r() < 0.86) put(s * 1.0, z, s < 0 ? Math.PI / 2 : -Math.PI / 2); }
+  box(B, 'paint', 0, y - 0.025, -4.0, 2.3, 0.025, 0.36, [0.6, 0.6, 0.58]); for (let x = -0.7; x < 0.8; x += 0.42) if (r() < 0.9) put(x, -3.98, 0);
 }
 // what one trade's `stock` looks like alone, for the part viewer
 export const viewer = (stock) => (ctx) => { const B = new Bufs(); stock(B, rng(4)); return B.meshes(mats(ctx), new Group()); };

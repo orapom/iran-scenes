@@ -1,12 +1,12 @@
 // The coppersmiths' trade today: spun aluminium cauldrons in stacks, round trays, black iron gas burners, blue stove frames,
 // cardboard boxes, kitchen ware on shelves (koj-3, ava-6). In the 1920s the same in tinned copper.
 import { pack } from '../packs.js';
-import { ground, viewer, box, turned, shelves, at, pick, cols, FLOOR, shade } from './kit.js';
+import { ground, viewer, box, turned, shelves, at, pick, cols, FLOOR, shade, attic } from './kit.js';
 export const meta = {
   id: 'kazerun-bazaar/pots', name: { fa: 'دیگ و سینی و اجاق', en: 'Cauldrons, trays and burners' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
   size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/NOTES.md#trades'], budget: { tris: 16000 },
 };
-const ALU = [0.68, 0.685, 0.69], COPPER = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], IRON = [0.022, 0.022, 0.024], BOX = cols('#b98d5c', '#c9a071', '#5f9a3c', '#d8d2c4');
+const ALU = [0.56, 0.565, 0.57], COPPER = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], IRON = [0.022, 0.022, 0.024], BOX = cols('#b98d5c', '#c9a071', '#5f9a3c', '#d8d2c4');
 
 export function pot(B, x, y, z, r, h, c = ALU, lid = true) {   // a belly, a wide rim, a flat domed lid
   if (y === 0 && z > -0.25) ground(B, x, z, r * 1.5);
@@ -30,8 +30,10 @@ export function stock(B, r, old = false) {
   stack(B, -0.95, 0.42, 0.3, 4, r, 0, c); stack(B, -0.45, 0.62, 0.21, 3, r, 0, c2); stack(B, 0.98, 0.5, 0.26, 3, r, 0, c);
   if (!old) { burner(B, 0.35, 0.75, 0.2, 0.9); burner(B, 0.92, 1.05, -0.15, 1.05); pack(B, 0.35, 0, 0.3, 0.4, 0.3, 0.32, 0, { yaw: 0.2, sky: 0.5, lamp: 0.62 }); pack(B, 0.33, 0.3, 0.3, 0.36, 0.24, 0.3, 2, { yaw: -0.1, sky: 0.5, lamp: 0.62 }); }
   dish(B, 1.0, 0.36, 0.14, 0.34, 0.3, 0, c2);
-  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.12) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? pack(B, x, y, z, 0.26, 0.22, 0.26, Math.floor(r() * 4), { yaw }) : pot(B, x, y, z, k, k * (0.9 + r()), l % 2 ? c2 : c); }, { step: 0.36, dy: 0.44, col: old ? [0.3, 0.2, 0.13] : undefined });
+  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.04) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? pack(B, x, y, z, 0.26, 0.22, 0.26, Math.floor(r() * 4), { yaw }) : pot(B, x, y, z, k, k * (0.9 + r()), l % 2 ? c2 : c); }, { step: 0.27, dy: 0.42, col: old ? [0.3, 0.2, 0.13] : undefined });
   shelves(B, 0, 4, (x, y, z) => { if (r() < 0.6) dish(B, x, y + 0.17, z - 0.1, 0.16, 0.15, 0, c2); else pot(B, x, y, z, 0.13, 0.2, c); }, { dy: 0.5, step: 0.38, col: old ? [0.3, 0.2, 0.13] : undefined });
+  if (!old) attic(B, r, { y: 2.56 }); { let q = FLOOR; for (let i = 0; i < 5; i++) { pot(B, -0.3, q, -2.2, 0.34 - i * 0.035, 0.3 - i * 0.03, c); q += 0.32 - i * 0.03; } q = FLOOR; for (let i = 0; i < 4; i++) { pot(B, 0.42, q, -2.7, 0.3 - i * 0.03, 0.27, c2); q += 0.29; } }
+  for (let i = 0; i < 9; i++) { const x = -1.08 + i * 0.27; pot(B, x, 2.06 + (i % 2) * 0.1, -0.08, 0.075 + r() * 0.03, 0.11, i % 2 ? c : c2); B.of('paint').bar([x, 2.6, -0.08], [x, 2.2, -0.08], 0.006, { col: [0.1, 0.1, 0.1], ...at(-0.1) }); }   // kettles and pans strung over the door
   for (let i = 0; i < 5; i++) dish(B, -0.8 + i * 0.4, 2.32 + r() * 0.05, -0.3, 0.13, 0.1, 0, i % 2 ? c : c2);
 }
 export const build = viewer(stock); void FLOOR;

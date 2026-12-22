@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: third pass, the lanes and the shops
+- **Changed:** metal-roofed lanes darker, with rusted trusses, rafters and purlins, chinks of light, stumps of the old vaults, stained and patched
+  walls, coolers and worn slabs; the whitewashed vaults with deep ribs, domed webs and round light holes; shops filled: patterned clothes and cloth, goods
+  hung up the piers, shoe boards, bales, drums, garlic, strung kettles, cartons up to the ceiling.
+- **Reviewed by:** builder only, against `ava-1`, `negah-4` and `com-kazerun-bazaar-1` to `-5`; the independent review follows. Codex: unavailable.
+- **Left:** the shrines and the seminary; real wear on the goods; the lettering of the mosque.
+
 ## 2026-12-22: the era switch
 - **Changed:** the old state is labelled «حدود ۱۹۲۷» / c. 1927 on the switch, not «کامل» / Complete.
 - **Left:** as below.

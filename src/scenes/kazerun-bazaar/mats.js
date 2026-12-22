@@ -5,6 +5,7 @@ import { MeshStandardMaterial, MeshLambertMaterial, MeshBasicMaterial, MeshDepth
 import { rng, noise2, fbm } from '../../tex.js';
 import { envOf } from './env.js';
 import { sheet as packSheet } from './packs.js';
+import { sheet as printSheet } from './fabrics.js';
 
 export const meta = {
   id: 'kazerun-bazaar/materials', name: { fa: 'مصالح بازار', en: 'Materials of the bazaar' }, kind: 'material', place: 'kazerun-bazaar', made: 'code',
@@ -43,6 +44,11 @@ function textures() {
     const g = n256(x * 1.7, y * 1.7), wear = f(n8, u, v, 8, 3); let c = mix3([208, 197, 168], [192, 179, 150], id); if (g > 0.83) c = mix3(c, [60, 52, 42], 0.7); c = mix3(c, [142, 130, 104], 0.4 * smooth(0.45, 0.7, wear)); if (j < 0.09) c = [112, 104, 86];
     return [...c, j < 0.09 ? 0 : 0.5];
   }, 1.6, 1.4);
+  T.paver = draw((u, v, x, y) => {   // worn grey-buff slabs of 300 mm, scored across, soiled in the joints (ava-1)
+    const N = 4, tu = u * N, tv = v * N, a = tu - Math.floor(tu), b = tv - Math.floor(tv), id = n256(Math.floor(tu) * 7 + 2, Math.floor(tv) * 3 + 9), g = n256(x * 0.9, y * 0.9), w = f(n8, u, v), s = at(F16, u + 0.3, v), j = Math.min(a, b, 1 - a, 1 - b), way = (Math.floor(tu) + Math.floor(tv)) % 2 ? a : b, rib = Math.abs((way * 5) % 1 - 0.5);
+    let c = mix3([176, 162, 140], [148, 138, 122], id); c = mix3(c, [112, 100, 84], 0.6 * smooth(0.45, 0.7, w)); if (g > 0.86) c = mix3(c, [90, 78, 64], 0.5); const gone = smooth(0.46, 0.62, s), cut = rib > 0.42 ? 1 - gone : 0; c = mix3(c, [96, 86, 72], cut * 0.55); if (j < 0.012 + 0.014 * s) c = [104, 93, 78];
+    return [...c, j < 0.02 ? 0 : 0.6 - cut * 0.25];
+  }, 1.2, 1.6);
   const tile = (kind) => draw((u, v) => {   // 300 mm maroon and cream tiles: petals (com-kazerun-bazaar-1) or scallops (koj-3, negah-8)
     const N = 4, tu = u * N, tv = v * N, a = tu - Math.floor(tu), b = tv - Math.floor(tv), id = n256(Math.floor(tu) * 3 + 1, Math.floor(tv) * 5 + 2), g = n256(u * 256, v * 256), wear = f(n8, u, v, 8, 5); let red;
     if (kind === 'petal') { const p = (x, y) => Math.hypot(x, y) < 1 && Math.hypot(x - 1, y - 1) < 1; const flip = (Math.floor(tu) + Math.floor(tv)) % 2; red = flip ? p(a, b) && Math.abs(a - b) < 0.86 && Math.hypot(a, b) > 0.32 && Math.hypot(1 - a, 1 - b) > 0.32 : p(1 - a, b) && Math.hypot(1 - a, b) > 0.32 && Math.hypot(a, 1 - b) > 0.32; }
@@ -119,6 +125,7 @@ export function mats(ctx) {
   };
   const M = {
     white: std(T.white), old: std(T.old, {}, false, 0.58, '0.845', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
+    limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
     terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
     stone: std(T.stone), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })),
@@ -128,8 +135,8 @@ export function mats(ctx) {
     glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
   };
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
-  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'shade', 'spill']) M[k].userData.noShadow = true;
-  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
+  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'shade', 'spill']) M[k].userData.noShadow = true;
+  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }
 export function build(ctx) { return mats(ctx).old; }

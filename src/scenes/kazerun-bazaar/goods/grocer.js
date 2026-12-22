@@ -1,7 +1,7 @@
 // A grocer: rice in white and coloured sacks to the ceiling, dried herbs and pulses in blue drums, jars and oil on the
 // shelves, a scale on the counter (ava-1). In the 1920s: sacks, clay jars, baskets of dates.
 import { pack } from '../packs.js';
-import { viewer, box, turned, shelves, sack, pick, cols, FLOOR, tray } from './kit.js';
+import { viewer, box, turned, shelves, sack, pick, cols, FLOOR, tray, attic, at } from './kit.js';
 export const meta = {
   id: 'kazerun-bazaar/grocer', name: { fa: 'بقالی', en: 'Grocer' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
   size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/NOTES.md#trades'], budget: { tris: 16000 },
@@ -12,9 +12,16 @@ export function drum(B, x, z, c, fill) { turned(B, 'paint', x, 0, z, [[0.01, 0],
 export function stock(B, r, old = false) {
   if (old) { for (let i = 0; i < 3; i++) sack(B, -0.95 + i * 0.95, 0, 0.42, 0.85, [0.5, 0.4, 0.27], pick(r, FILL)); }
   else { drum(B, -0.98, 0.3, BLUE, FILL[0]); drum(B, -0.98, 0.86, BLUE, FILL[0]); drum(B, -0.42, 0.34, BLUE, pick(r, FILL)); drum(B, 1.0, 0.35, [0.7, 0.72, 0.8], pick(r, FILL)); }
-  for (let l = 0; l < 5; l++) for (let i = 0; i < 6; i++) { const z = -1 - i * 0.5; if (old && l > 2) continue; const c = old ? [0.52, 0.42, 0.29] : pick(r, S); B.of('cloth').box(-0.92, FLOOR + l * 0.2, z, 0.56, 0.17, 0.46, { yaw: (r() - 0.5) * 0.14, col: c, sky: 0.24, lamp: 1.1 }); }
+  for (let l = 0; l < (old ? 5 : 9); l++) for (let i = 0; i < 6; i++) { const z = -1 - i * 0.5; if (old && l > 2) continue; const c = old ? [0.52, 0.42, 0.29] : pick(r, S); B.of('cloth').box(-0.92, FLOOR + l * 0.2, z, 0.56, 0.17, 0.46, { yaw: (r() - 0.5) * 0.14, col: c, sky: 0.24, lamp: 1.1 }); }
   shelves(B, 1, 5, (x, y, z, w, yaw) => { if (old) { if (r() < 0.6) turned(B, 'old', x, y, z, JAR.map(([a, b]) => [a * 0.6, b * 0.6]), [0.62, 0.45, 0.3], 14); return; } const k = r(); if (k < 0.45) for (let i = 0; i < 3; i++) turned(B, 'paint', x, y, z + (i - 1) * 0.11, [[0.01, 0], [0.04, 0], [0.042, 0.16], [0.016, 0.21], [0.016, 0.26], [0.002, 0.26]], k < 0.2 ? [0.75, 0.52, 0.05] : pick(r, PACK), 8); else { const k = 4 + Math.floor(r() * 12); for (const e of [-0.075, 0.075]) pack(B, x, y, z + e, 0.2 + r() * 0.08, 0.17 + r() * 0.13, 0.14, k, { yaw }); } }, { col: old ? [0.3, 0.2, 0.13] : undefined });
   shelves(B, 0, 5, (x, y, z) => { if (old) sack(B, x, y, z, 0.35, [0.5, 0.4, 0.27], null); else { const k = 4 + Math.floor(r() * 12), h = 0.18 + r() * 0.1; for (const e of [-0.08, 0.08]) pack(B, x + e, y, z, 0.15, h, 0.2, k); } }, { col: old ? [0.3, 0.2, 0.13] : undefined });
+  if (!old) {
+    for (const [x, z, h] of [[1.32, 0.42, 1.15], [1.3, 0.86, 0.95]]) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283, b = a + 0.524, q = 0.21, f = (t, y) => [x + Math.sin(t) * q * (1 + 0.06 * Math.sin(y * 9)), y, z + Math.cos(t) * q]; for (const [y0, y1] of [[0.02, h * 0.45], [h * 0.45, h * 0.52], [h * 0.52, h]]) B.of('cloth').quad(f(a, y0), f(b, y0), f(b, y1), f(a, y1), { col: y1 - y0 < 0.12 ? [0.42, 0.33, 0.24] : i % 3 ? [0.62, 0.62, 0.72] : [0.2, 0.24, 0.42], ...at(z) }); }   // striped bales roped round
+    for (const [x, z, h] of [[1.32, 0.42, 1.15], [1.3, 0.86, 0.95]]) turned(B, 'cloth', x, h - 0.03, z, [[0.215, 0], [0.12, 0.05], [0.004, 0.07]], [0.08, 0.05, 0.03], 12);
+    box(B, 'wood', -1.36, 0, 0.36, 0.42, 0.78, 0.42, [0.75, 0.6, 0.48]); turned(B, 'metal', -1.36, 0.78, 0.36, [[0.16, 0], [0.29, 0.1], [0.3, 0.11], [0.26, 0.1]], [0.3, 0.3, 0.29], 18); for (let i = 0; i < 46; i++) { const a = i * 2.4, q = 0.23 * Math.sqrt(i / 46); turned(B, 'cloth', -1.36 + Math.cos(a) * q, 0.86 + 0.09 * (1 - q / 0.23) + 0.03 * r(), 0.36 + Math.sin(a) * q, [[0.004, 0], [0.028, 0.014], [0.02, 0.036], [0.003, 0.055]], [0.8, 0.76, 0.68], 6); }   // garlic in a pan on an old chest
+    for (let i = 0; i < 7; i++) { const x = -0.9 + i * 0.3, h = 0.22 + r() * 0.12; B.of('pack').quad([x - 0.09, 2.5 - h, 0.02], [x + 0.09, 2.5 - h, 0.02], [x + 0.09, 2.5, 0.02], [x - 0.09, 2.5, 0.02], { uv: [[0.5, 0.25], [0.75, 0.25], [0.75, 0.5], [0.5, 0.5]].map(([u, v]) => [u + (i % 2) * 0.25, v + (i % 3 === 0 ? 0.25 : 0)]), ...at(0) }); }   // strips of small packets over the door
+    attic(B, r, { y: 2.6, side: false, k: [4, 5, 8, 9, 1] });
+  }
   if (!old) { box(B, 'paint', 0.35, FLOOR, -0.75, 0.9, 0.82, 0.5, [0.75, 0.75, 0.72]); box(B, 'metal', 0.35, 0.98, -0.75, 0.36, 0.1, 0.3, [0.6, 0.6, 0.6]); } else tray(B, 0.55, 0, 1.0, 0.7, 0.5, 0.18, [0.33, 0.22, 0.13], [0.16, 0.07, 0.03], 0.12);
   void turned;
 }

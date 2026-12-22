@@ -1,0 +1,22 @@
+// An evaporative cooler on its iron brackets over a shop, as in the metal-roofed lanes (ava-1): a sheet-metal box painted
+// turquoise or grey, a louvred pad in each side, the elbow of its duct going down into the shop, a water pipe.
+import { Group } from 'three';
+import { Bufs } from './geo.js';
+import { mats } from './mats.js';
+
+export const meta = {
+  id: 'kazerun-bazaar/cooler', name: { fa: 'کولر آبی', en: 'Evaporative cooler' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 0.85, d: 0.8, h: 0.95 }, sources: ['places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 520 },
+};
+const COL = [[0.12, 0.3, 0.32], [0.3, 0.33, 0.32], [0.16, 0.36, 0.4], [0.42, 0.4, 0.34]];
+// P(a, y, b): a along the wall, b into it (negative: over the lane); yaw of the shop; a0, y0 where its foot stands
+export function cooler(B, P, yaw, a0, y0, k, sky = 0.4) {
+  const p = B.of('paint'), W = 0.84, H = 0.86, D = 0.74, z = -0.5, o = { yaw, sky, lamp: 0.32 }, c = COL[k % 4], at = (a, y, b) => P(a0 + a, y0 + y, z + b), box = (a, y, b, w, h, d, col) => { const q = at(a, y, b); p.box(q[0], q[1], q[2], w, h, d, { ...o, col, skip: '' }); };
+  box(0, 0, 0, W, 0.12, D, c); box(0, H - 0.06, 0, W + 0.03, 0.07, D + 0.03, c); for (const e of [-1, 1]) for (const f of [-1, 1]) box(e * (W / 2 - 0.03), 0.1, f * (D / 2 - 0.03), 0.07, H - 0.14, 0.07, c);
+  box(0, 0.1, 0, W - 0.1, H - 0.15, D - 0.1, [0.07, 0.055, 0.04]);   // the wet straw behind the louvres
+  for (let i = 0; i < 7; i++) { const y = 0.15 + i * 0.094; box(0, y, -D / 2 + 0.035, W - 0.12, 0.05, 0.02, c); for (const e of [-1, 1]) box(e * (W / 2 - 0.035), y, 0, 0.02, 0.05, D - 0.12, c); }
+  const G = [0.34, 0.35, 0.34]; box(0, -0.34, 0.16, 0.42, 0.36, 0.42, G); box(0, -0.36, 0.42, 0.44, 0.3, 0.3, G);   // the duct
+  for (const e of [-0.36, 0.36]) { p.bar(at(e, -0.02, -D / 2), at(e, -0.02, 0.5), 0.045, { ...o, col: [0.11, 0.06, 0.04] }); p.bar(at(e, -0.02, -D / 2 + 0.06), at(e, -0.62, 0.48), 0.035, { ...o, col: [0.11, 0.06, 0.04] }); }
+  p.bar(at(0.44, 0.1, 0.2), at(0.44, -0.9, 0.47), 0.014, { ...o, col: [0.05, 0.05, 0.05] });
+}
+export function build(ctx) { const B = new Bufs(); cooler(B, (a, y, b) => [a, y, -b], 0, 0, 1, 0, 0.9); return B.meshes(mats(ctx), new Group()); }
