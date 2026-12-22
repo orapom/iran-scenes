@@ -44,7 +44,7 @@ export function build(ctx, wings = null) {
   for (const kind of ['lattice', 'glass']) {
     const at = wings ? bayPlaces(wings, (b) => b.kind === 'wide' && b.sash === kind) : bayPlaces({ west: { bays: [{ u: kind === 'glass' ? 3 : -3, k: 1 }] } }, () => true);
     if (!at.length) continue;
-    if (kind === 'lattice') instances(root, at, [['lattice frames', merge([...frame(), ...rails, ...inner]), wood, true], ['window panels', panels, panel, true], ['star lattice', lattice, star, true], ['arch strip', merge([band, legs]), strip]]);
+    if (kind === 'lattice') instances(root, at, [['lattice frames', merge([...frame(), ...rails, ...inner]), wood, true], ['window panels', panels, panel, true], ['star lattice', lattice, star, true], ['arch strip', merge([band, legs]), strip, true]]);
     else instances(root, at, [['sash frames', merge([...frame(), ...muntins]), wood, true], ['window panels', panels, panel, true], ['clear sash', clear, glass, true]]);
   }
   root.userData.applyColors = (col, n) => { for (const m of [wood, panel, star, strip, glass]) m.userData.setNight(n); };

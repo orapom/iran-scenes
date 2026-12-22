@@ -8,11 +8,12 @@ export const meta = {
   id: 'arg-karim-khan/arabesque-paint', name: { fa: 'نقاشی اسلیمی', en: 'Arabesque wall painting' },
   kind: 'material', place: 'arg-karim-khan', made: 'code', sources: ['inventory #35: r0416, r0339, r0212'],
 };
-export function arabesque() {
-  const S = 768, g = canvas(S, S), r = rng(7103), n = noise2(7109, 32), ink = 'rgb(52,48,36)';
+// `floral`: the room niches' version, crowded with red and rose flowers among olive leaves (r0254, r0468)
+export function arabesque(floral = false) {
+  const S = 768, g = canvas(S, S), r = rng(7103), n = noise2(7109, 32), ink = floral ? 'rgb(74,76,50)' : 'rgb(52,48,36)', petal = floral ? ['rgb(150,48,46)', 'rgb(178,84,78)', 'rgb(124,40,44)'] : [ink]; let count = 0;
   g.lineCap = 'round';
   const leaf = (x, y, a, s) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * .5, -s * .42, s, 0); g.quadraticCurveTo(s * .5, s * .3, 0, 0); g.fill(); g.restore(); };
-  const rose = (x, y, s) => { g.fillStyle = ink; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3; g.beginPath(); g.ellipse(x + s * .55 * Math.cos(a), y + s * .55 * Math.sin(a), s * .46, s * .33, a, 0, 7); g.fill(); } g.fillStyle = 'rgb(150,136,106)'; g.beginPath(); g.arc(x, y, s * .26, 0, 7); g.fill(); };
+  const rose = (x, y, s) => { g.fillStyle = petal[count++ % petal.length]; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3; g.beginPath(); g.ellipse(x + s * .55 * Math.cos(a), y + s * .55 * Math.sin(a), s * .46, s * .33, a, 0, 7); g.fill(); } g.fillStyle = 'rgb(150,136,106)'; g.beginPath(); g.arc(x, y, s * .26, 0, 7); g.fill(); };
   // spirals on a staggered net, wrapped at the edges
   for (const [cx, cy, dir] of [[.25, .25, 1], [.75, .25, -1], [.25, .75, -1], [.75, .75, 1]]) for (const ox of [-1, 0, 1]) for (const oy of [-1, 0, 1]) {
     const x0 = (cx + ox) * S, y0 = (cy + oy) * S; g.strokeStyle = ink; g.fillStyle = ink;
