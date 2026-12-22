@@ -31,7 +31,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 | Courtyard (sides, iwans, paving, pools, carpets, lamps) | `kit/court.js`, `kit/range.js`, `kit/iwan.js`, `kit/pishtaq.js`, `kit/tower.js` |
 | Mirror vault of the Imam Khomeini hall | `kit/mirror-vault.js` |
 | Ribbed half-vault of the gold and new courts' iwans | `kit/star-hood.js` |
-| Water pavilions, their troughs and taps, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/sabil.js`, `kit/kiosk-jomhouri.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js` |
+| Water pavilions, their troughs and taps, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/sabil.js`, `kit/kiosk-jomhouri.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js`, `kit/roof-lamps.js` |
 | Halls: arcaded walls, columns and arches, pendentives, domes, vaults | `kit/hall.js`, `kit/chandelier.js` |
 | Zarih | `zarih.js` |
 | Outer domes | `kit/dome.js` |
@@ -56,6 +56,7 @@ over the Jomhouri and Quds courts, polished marble reflecting the front; the hal
 - Walls, doors and heights of the halls round the tomb are placed from the domes and from which hall adjoins which: no
   measured plan of them has been found (grade C/D in PLAN.md).
 - Inscription bands are plain scrollwork wherever the text is not sourced (the texts used: NOTES.md).
+- The Imam Khomeini hall: only its roof is known from a photo; its heights, floor and pillar feet are estimates.
 - The shape of the zarih's cornice and reliefs is generic; only its size and its fourteen windows are sourced.
 
 ## Frame time

@@ -10,7 +10,7 @@ export const meta = {
 function outline(w, d, r, s = 0) { // a rectangle with a half round standing out of the middle of each side
   const S = new Shape(), X = w / 2 - s, Z = d / 2 - s, R = r - s; S.moveTo(-X, -Z); S.lineTo(-R, -Z); S.absarc(0, -Z, R, Math.PI, 0, false); S.lineTo(X, -Z); S.lineTo(X, -R * 0.8); S.absarc(X, 0, R * 0.8, -Math.PI / 2, Math.PI / 2, false); S.lineTo(X, Z); S.lineTo(R, Z); S.absarc(0, Z, R, 0, Math.PI, false); S.lineTo(-X, Z); S.lineTo(-X, R * 0.8); S.absarc(-X, 0, R * 0.8, Math.PI / 2, -Math.PI / 2, false); S.closePath(); return S;
 }
-let JET = null;
+let JET = null; const BY_DAY = new Color('#e4eef2'), LIT = new Color('#a45cff'); export const setNight = (n) => { if (JET) JET.color.copy(BY_DAY).lerp(LIT, n * 0.85).multiplyScalar(1 + 0.6 * n); };   // violet lamps under the jets by night (jom7)
 export function fountain(K, { w, d }) {
   const G = new Group(), r = d * 0.28, S = outline(w, d, r), up = (g, y) => g.rotateX(-Math.PI / 2).translate(0, y, 0), kerb = outline(w, d, r); kerb.holes.push(outline(w, d, r, 0.5)); void S;
   const add = (g, m) => { const q = new Mesh(g, m); q.castShadow = q.receiveShadow = true; G.add(q); };

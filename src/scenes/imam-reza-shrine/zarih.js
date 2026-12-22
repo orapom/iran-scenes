@@ -24,7 +24,7 @@ const lathe = (p, n) => new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)), 
 export function build(ctx) {
   const K = mats(ctx), B = bins(), { w, d, h } = ZARIH, G = new Group(), [map, nrm] = lattice(); G.name = meta.id;
   const silver = K.chased('silver'), gold = K.chased('gold'), net = new MeshStandardMaterial({ map, normalMap: nrm, alphaTest: 0.5, side: DoubleSide, metalness: 1, roughness: 0.25, envMap: K.S.env.room, envMapIntensity: 1.6, color: '#eef0f3' });
-  const glow = new MeshStandardMaterial({ color: '#0c3a22', emissive: '#1fae5c', emissiveIntensity: 0.75, roughness: 0.9 }), cloth = new MeshStandardMaterial({ map: drape(), roughness: 0.75, emissive: '#2fd27a', emissiveIntensity: 0.42, side: DoubleSide }); cloth.emissiveMap = cloth.map;
+  const glow = new MeshStandardMaterial({ color: '#0c3a22', emissive: '#12a04c', emissiveIntensity: 0.45, roughness: 0.9 }), cloth = new MeshStandardMaterial({ map: drape(), roughness: 0.75, emissive: '#2fd27a', emissiveIntensity: 0.42, side: DoubleSide }); cloth.emissiveMap = cloth.map;
   // the far side seen through the lattice: chased panels sunk in the green light (photo zar5, from inside)
   const deep = K.memo('zarih-deep', () => { const m = gold.clone(); m.color.set('#1d6b40'); m.emissive.set('#0c6a35'); m.emissiveIntensity = 0.35; m.emissiveMap = null; return m; });
   B.add(K.dadoIn, box(-w / 2 - 0.24, w / 2 + 0.24, 0, 0.32, -d / 2 - 0.24, d / 2 + 0.24)); B.add(gold, metre(box(-w / 2 - 0.12, w / 2 + 0.12, 0.32, 0.5, -d / 2 - 0.12, d / 2 + 0.12)));

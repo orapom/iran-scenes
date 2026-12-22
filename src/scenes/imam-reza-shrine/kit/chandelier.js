@@ -33,7 +33,7 @@ function geometry() {
 }
 export function chandeliers(ctx, at) { // at: [x, y, z, scale]
   const K = mats(ctx), G = new Group(), M = new Matrix4(); G.name = 'chandeliers';
-  MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 0.95 }); MAT.emissiveMap = MAT.map;
+  MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 1.35 }); MAT.emissiveMap = MAT.map;
   geometry().forEach((g, j) => { const q = new InstancedMesh(g, [K.goldIn, K.lampIn, MAT][j], at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); });
   const P = []; for (const [x, y, z, s] of at) { HUNG.push(new Vector3(x, y + 0.4 * s, z)); P.push(x, y + 0.35 * s, z); }   // the soft light round each one
   HALO ||= new PointsMaterial({ map: halo(), size: 5.2, transparent: true, opacity: 0.62, depthWrite: false, blending: AdditiveBlending, fog: false }); const p = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)), HALO); p.userData.noCollide = true; G.add(p); return G;

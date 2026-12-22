@@ -25,7 +25,10 @@ export function starHood({ W, D, st, sp, rise, n = 10, span = 5 }) {
   band((s) => [0.02 + s * (PI - 0.04), crown], 32);
   // small star medallions in the fields between the ribs
   const MP = [], MU = []; for (const [t, k, r] of [[0.5, 5, 0.3], [0.74, 6, 0.26]]) for (let i = 0; i < k; i++) { const th = (i + 0.5) / k * PI, c = S(th, t, 0.05), R = r * W / 9; if (c.flat) continue; const e = S(th + 0.02, t, 0.05), f = S(th, t + 0.02, 0.05), A = e.map((v, j) => v - c[j]), F = f.map((v, j) => v - c[j]), a = Math.hypot(...A), b = Math.hypot(...F), at = (q) => { const s = R * (q % 2 ? 0.74 : 1), an = q * PI / 8; return c.map((v, j) => v + A[j] / a * Math.cos(an) * s + F[j] / b * Math.sin(an) * s); }; for (let q = 0; q < 16; q++) { MP.push(...c.slice(0, 3), ...at(q).slice(0, 3), ...at(q + 1).slice(0, 3)); MU.push(0.5, 0.5, 0.5 + Math.cos(q * PI / 8) * 0.2, 0.5 + Math.sin(q * PI / 8) * 0.2, 0.5 + Math.cos((q + 1) * PI / 8) * 0.2, 0.5 + Math.sin((q + 1) * PI / 8) * 0.2); } }
-  return { skin, sun, ribs: geo(RP, RU), stars: geo(MP, MU) };
+  // the lapis medallion and its pendant on the flat field of the gold iwan (photo itto 2020)
+  const TP = [], TU = [], rise0 = Y(0) - st, lobe = (y, a, b) => { for (let q = 0; q < 24; q++) for (const k of [null, q, q + 1]) { const t = (k ?? 0) * PI / 12, r = k === null ? 0 : 1 + 0.12 * Math.cos(t * 8); TP.push(Math.cos(t) * a * r, y + Math.sin(t) * b * r, -D + 0.04); TU.push(0.5 + Math.cos(t) * r * (k === null ? 0 : 0.2), 0.5 + Math.sin(t) * r * (k === null ? 0 : 0.2)); } };
+  lobe(st + rise0 * 0.36, W * 0.115, W * 0.085); lobe(st + rise0 * 0.36 - W * 0.125, W * 0.07, W * 0.03);
+  return { toranj: geo(TP, TU), skin, sun, ribs: geo(RP, RU), stars: geo(MP, MU) };
 }
 // the sunburst crown (its middle also serves the medallions)
 export function sunMaterial(K, gold) {

@@ -63,12 +63,12 @@ function frontMaterial(U, map, data, nrm, key) {
   const m = new MeshStandardMaterial({ map, normalMap: nrm, roughness: 0.42, side: DoubleSide }); m.normalScale.set(0.6, 0.6);
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tGlow: { value: data || BLACK() }, uLamp: U.uLamp });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDeep; varying float vDeep; varying float vLy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep = aDeep; vLy = position.y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlow; uniform float uLamp; varying float vDeep; varying float vLy;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDeep; varying float vDeep; varying float vLy; varying float vBay;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvDeep = aDeep; vLy = position.y; vBay = 1.0;\n#ifdef USE_INSTANCING\nvBay = 0.45 + 0.75 * fract(sin(dot(floor(instanceMatrix[3].xz * 2.0), vec2(12.99, 78.23))) * 43758.5);   // no two bays' lamps equally bright\n#endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlow; uniform float uLamp; varying float vDeep; varying float vLy; varying float vBay;')
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n{ float ao = 1.0 - 0.6 * clamp(vDeep, 0.0, 1.0); reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao; }')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { float g = texture2D(tGlow, vMapUv).r * smoothstep(0.2, 0.8, vDeep);
-          totalEmissiveRadiance += uLamp * (g * vec3(1.0, 0.82, 0.58) * 0.9 + diffuseColor.rgb * vec3(1.0, 0.88, 0.68) * (0.24 + 0.24 * vDeep + (0.5 + 0.55 * pow(0.5 + 0.5 * cos((vMapUv.x - 0.5) * 6.2832), 2.0)) * exp(-max(vLy, 0.0) / 4.5))); }`);
+        { float g = texture2D(tGlow, vMapUv).r * smoothstep(0.2, 0.8, vDeep) * vBay;
+          totalEmissiveRadiance += uLamp * (g * vec3(1.0, 0.82, 0.58) * 0.9 + diffuseColor.rgb * vec3(1.0, 0.88, 0.68) * (${key === 'shaft-lit' ? '1.1' : '0.24'} + 0.24 * vDeep + (0.5 + 0.55 * pow(0.5 + 0.5 * cos((vMapUv.x - 0.5) * 6.2832), 2.0)) * exp(-max(vLy, 0.0) / 4.5))); }`);
   };
   m.customProgramCacheKey = () => 'irs-front-' + key; return m;
 }
@@ -166,7 +166,7 @@ export function mats(ctx) {
     S, U, wrap, three: { Mesh }, memo: lazy,
     // any plain material lit from below by the courtyard lamps at night, or (inside: true) by its own lamps day and night
     lit: (m, k, inside) => { m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += ${inside ? '(0.8 + 0.2 * uLamp)' : 'uLamp'} * diffuseColor.rgb * vec3(1.0, 0.86, 0.66) * ${k.toFixed(2)};`); }; m.customProgramCacheKey = () => 'irs-lit' + k + !!inside; return m; },
-    shaft: (k) => lazy('shaft-' + k, () => frontMaterial(U, shaftTexture(k, wrap), null, null, 'shaft')),
+    shaft: (k) => lazy('shaft-' + k, () => frontMaterial(U, shaftTexture(k, wrap), null, null, k === 'goldtile' ? 'shaft-lit' : 'shaft')),
     get dial() { return lazy('dial', () => { const m = new MeshStandardMaterial({ color: '#f2efe6', roughness: 0.4 }); m.emissive = new Color('#fff2d0'); m.userData.lamp = 0.9; return m; }); },
     get plasterIn() { return lazy('plasterIn', () => K.lit(new MeshStandardMaterial({ color: '#d8cfba', roughness: 0.8, side: DoubleSide }), 0.3, true)); }, get tileIn() { return lazy('tileIn', () => { const p = painter(1024, 1024, 4, 4, 0, 61); p.arabesque(rectPts(0, 4, 0, 4), { bg: '#2b5f8a', S: 0.8, style: 1 }); return K.lit(new MeshStandardMaterial({ map: wrap(p.ca), roughness: 0.35, side: DoubleSide }), 0.4, true); }); },
     // the water pavilions: the white-on-lapis band under the eave (scrollwork: its text is not confirmed), the green lozenge
@@ -196,7 +196,7 @@ export function mats(ctx) {
     get stone() { return lazy('stone', () => K.lit(new MeshStandardMaterial({ color: '#c9c5bb', roughness: 0.5 }), 0.22)); }, get dado() { return lazy('dado', () => K.lit(new MeshStandardMaterial({ color: '#b58a5a', roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.4 }), 1.1)); },
     get mirror() { return lazy('mirror', () => aine(S, 'wall')); },
     get goldSmooth() { return lazy('goldSmooth', () => { const m = goldMaterial(S, plates(), { world: 3.2, key: 'irs-smooth' }); m.side = DoubleSide; m.normalScale?.set(0.12, 0.12); return m; }); },
-    get goldSheets() { return lazy('goldSheets', () => { const m = goldMaterial(S, plates(), { world: 9, key: 'irs-sheets', even: 0.75 }); m.side = DoubleSide; m.normalScale?.set(0.06, 0.06); return m; }); },   // the broad sheets of the Quds pavilion's dome (qud3)
+    get goldSheets() { return lazy('goldSheets', () => { const m = goldMaterial(S, null, { key: 'irs-sheets', rough: 0.16, white: 0.55, upMin: 0.35, flood: 1.2, floodY: new Vector3(6.5, 4.5, 0.85) }); m.side = DoubleSide; return m; }); },   // the Quds pavilion's dome: broad sheets whose joints hardly show (qud0, qud3)
     get gold() { return lazy('gold', () => { const m = goldMaterial(S, plates(), { world: 2.4, key: 'irs' }); m.side = DoubleSide; return m; }); },
     get goldIn() { return std('goldIn', { color: '#f0c060', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 }); }, get silver() { return std('silver', { color: '#d5d8da', metalness: 1, roughness: 0.25, envMap: S.env.room, envMapIntensity: 1.2 }); },
     get domeFoot() { return lazy('domeFoot', () => K.lit(new MeshStandardMaterial({ map: zigzag(wrap), roughness: 0.35 }), 0.3)); },

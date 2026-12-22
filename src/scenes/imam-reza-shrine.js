@@ -15,6 +15,8 @@ import { nearLamps } from './imam-reza-shrine/kit/chandelier.js';
 import { minaretInto } from './imam-reza-shrine/kit/tower.js';
 import * as domes from './imam-reza-shrine/kit/dome.js';
 import * as lightStrings from './imam-reza-shrine/kit/light-strings.js';
+import * as roofLamps from './imam-reza-shrine/kit/roof-lamps.js';
+import * as fountain from './imam-reza-shrine/kit/fountain.js';
 import * as fabric from './imam-reza-shrine/fabric.js';
 import * as zarih from './imam-reza-shrine/zarih.js';
 import * as arcades from './imam-reza-shrine/arcades.js';
@@ -94,7 +96,7 @@ function build(ctx) {
       dir.copy(sun.position).sub(sun.target.position).normalize(); if (indoors !== wasIn || gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); wasIn = indoors; mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
     },
     applyColors(col, n, sky) {
-      const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k);
+      const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k); roofLamps.setNight(k); fountain.setNight(k);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - n)).lerp(C.hazeNight, 0.7 * n); scene.fog.color.copy(C.haze);
       sun.color.copy(C.sunDay).lerp(C.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.3, n);
       lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.85, k); lights.back.intensity = 0; lights.key.intensity = 0;

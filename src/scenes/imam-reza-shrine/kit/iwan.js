@@ -6,6 +6,7 @@ import { muqarnasHood } from '../../../lib/shrine/muqarnas.js';
 import { mats } from './mats.js';
 import { bins, box, deep, planarUV, plate, reveal } from './geo.js';
 import { starHood, sunMaterial } from './star-hood.js';
+import { roofLamps } from './roof-lamps.js';
 import { ribMaterial } from './ribs.js';
 import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
@@ -30,7 +31,7 @@ export function iwan(ctx, I) {
   if (look === 'gold') { const one = (x0, x1, pts) => planarUV(plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), x0, x1 - x0, st + 0.3), sd = goldSheet(K, rd + F, st + 0.3, null); B.add(goldSheet(K, aw, st + 0.3, [pw, ph]), one(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd)); B.add(sd, one(-F, rd).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), one(-rd, F).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0)); }
   else B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
   // the gold iwan and the new courts' have a ribbed half-vault (photos), the others stalactites
-  const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); }
+  const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); if (gold) B.add(sunMaterial(K, gold), put(star.toranj)); }
   const hood = star ? star.skin : muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
   const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.55);
   if (!star) { const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
@@ -61,6 +62,7 @@ export function iwan(ctx, I) {
   G.add(...B.mesh('iwan').children);
   const hb = bins(); hb.add(hm, hood); // the hood keeps its baked shade
   const { Mesh } = K.three; const hmesh = new Mesh(hood, hm); hmesh.receiveShadow = true; G.add(hmesh);
+  if (look === 'pale') G.add(roofLamps(K, [-1, 1].map((s) => [s * (w / 2 - 0.9), h + 0.25, F - 0.3])));
   if (I.towers) for (const s of [-1, 1]) { const t = minaretInto(K, { r: w > 20 ? 3.4 : 1.5, foot: 0, top: I.towers, look: w > 20 ? 'razavi' : 'brick', }); t.position.set(s * (w / 2 + (w > 20 ? 7.2 : 1.7)), 0, w > 20 ? -8 : -2.2); G.add(t); }
   G.userData = {}; return G;
 }

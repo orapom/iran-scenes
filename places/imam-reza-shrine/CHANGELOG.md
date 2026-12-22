@@ -4,6 +4,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 7
+- **Changed:** the Quds pavilion's piers slim down to the ground, so its troughs show, and its dome is smooth sheet gold
+  (qud0, qud3); the lapis medallion on the gold iwan's back wall (itto 2020). By night: floodlights on the new courts'
+  iwans (`kit/roof-lamps.js`), the Jomhouri minarets lit and violet lamps under its jets (jom7), arcade bays of unequal
+  brightness, brighter chandeliers, a deeper green in the zarih.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass7-fable.md`), before these changes. Codex: unavailable (usage limit).
+- **Not followed:** strings of lamps stay fanned out from one iwan, as photo jom3 shows them; the Khomeini hall's shafts
+  are already mirrored, only their feet are marble.
+- **Left:** people close up (shared library); lettered bands of the Quds pavilion (texts not confirmed); deeper relief
+  and the gallery band inside the gold iwan; more varied roofs in the precinct.
+
 ## 2026-12-22: pass 6
 - **Changed:** the Imam Khomeini hall's roof rebuilt from its photo (cei2, which pass 5 had overlooked): folded mirror
   vaults edged in lapis and gilt, skylights, mirrored pillars that flare into the vault (`kit/mirror-vault.js`; the
