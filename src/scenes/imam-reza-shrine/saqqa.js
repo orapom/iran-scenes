@@ -155,7 +155,7 @@ export function saqqakhaneh(U, env, goldTex) {
   const yd = TOP + UP + 2.25, rd = R - 0.25;
   // c2: a broad bulb about 0.38 as high as it is wide, its foot nearly upright, a full shoulder, then a long
   // slightly hollow sweep to a small point; eight shallow ribs
-  const key = [[rd, 0], [rd + 0.04, 0.28], [rd - 0.12, 0.75], [rd - 0.5, 1.3], [rd - 1.05, 1.88], [rd - 1.75, 2.4], [rd - 2.45, 2.81], [rd - 3.05, 3.1], [0.2, 3.32], [0.06, 3.4], [0, 3.42]];
+  const key = [[rd, 0], [rd + 0.04, 0.28], [rd - 0.12, 0.75], [rd - 0.5, 1.3], [rd - 1.05, 1.88], [rd - 1.75, 2.4], [rd - 2.45, 2.81], [rd - 3.05, 3.1], [0.2, 3.32], [0.06, 3.4], [0, 3.42]].map(([r, y]) => [r, y * 0.74]); // c1: seen level it is a shallow cap under the deep eave
   const curve = new CatmullRomCurve3(key.map(([r, y]) => new Vector3(r, y, 0)), false, 'centripetal');
   const prof = curve.getPoints(48).map((v) => [Math.max(0, v.x), yd + v.y]);
   const dg = new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 128);
@@ -168,7 +168,7 @@ export function saqqakhaneh(U, env, goldTex) {
       const q = prof.filter((_, i) => i % 3 === 0).map(([r, y]) => new Vector3(Math.cos(ang) * r * 0.957, y + 0.01, Math.sin(ang) * r * 0.957));
       rb.push(new TubeGeometry(new CatmullRomCurve3(q), 40, 0.05, 5, false).toNonIndexed()); }
     G.add(new Mesh(mergeGeometries(rb), goldSm)); }
-  const fy = yd + 3.34;
+  const fy = yd + 3.34 * 0.74;
   // c2: the finial is a tall stack of balls on thin necks, ~0.8 of the dome's height
   const fpp = [[0.22, fy], [0.25, fy + 0.15]]; { let yy = fy + 0.25; for (const [rb, hb] of [[0.24, 0.42], [0.21, 0.38], [0.19, 0.34], [0.16, 0.3], [0.13, 0.27], [0.1, 0.24]]) { fpp.push([0.05, yy]); for (let i = 1; i <= 5; i++) { const t = i / 6 * Math.PI; fpp.push([0.05 + Math.sin(t) * rb, yy + (1 - Math.cos(t)) / 2 * hb]); } yy += hb; } fpp.push([0.03, yy + 0.05], [0.02, yy + 0.4], [0, yy + 0.48]); }
   const fin = new LatheGeometry(fpp.map(([r, y]) => new Vector2(r, y)), 16);

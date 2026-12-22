@@ -18,16 +18,16 @@ export const meta = {
 export const BAY = 4.5, BAY_H = 12;      // the painted bay: metres it stands for
 const wrap = (c, srgb = true) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; };
 const LOOK = {
-  tile: { ground: '#26336c', field: '#2a3872', frame: '#8b97b4', edge: '#dcd9cf', band: '#26326a', hood: '#e8e5dc', dado: '#cfcdc6', S: 0.9 },
-  mosaic: { ground: '#1f3f78', field: '#23568a', frame: '#b98f58', edge: '#e5dcc4', band: '#1d2f60', hood: '#d9c9a4', dado: '#c9c2ae', S: 0.75 },
-  pale: { panel: '#4d628e', ground: '#4a5f86', field: '#3f6f8c', frame: '#a9adb0', edge: '#e6e2d6', band: '#2c3f78', hood: '#cfc7b2', dado: '#d5d2ca', S: 0.7 },
-  brick: { ground: '#c9b086', field: '#2d6f86', frame: '#c8ab7c', edge: '#2f8ea0', band: '#23558a', hood: '#d8c39a', dado: '#cdc5b4', S: 0.8 },
+  tile: { ground: '#26336c', field: '#2a3872', frame: '#8b97b4', edge: '#dcd9cf', band: '#26326a', hood: '#e8e5dc', dado: '#cfcdc6', S: 0.5 },
+  mosaic: { ground: '#1f3f78', field: '#23568a', frame: '#b98f58', edge: '#e5dcc4', band: '#1d2f60', hood: '#d9c9a4', dado: '#c9c2ae', S: 0.45 },
+  pale: { panel: '#4d628e', ground: '#4a5f86', field: '#3f6f8c', frame: '#a9adb0', edge: '#e6e2d6', band: '#2c3f78', hood: '#cfc7b2', dado: '#d5d2ca', S: 0.42 },
+  brick: { ground: '#c9b086', field: '#2d6f86', frame: '#c8ab7c', edge: '#2f8ea0', band: '#23558a', hood: '#d8c39a', dado: '#cdc5b4', S: 0.45 },
 };
 export const OPEN = { low: { w: 3.1, y: 0, sp: 2.7, sh: 0.12, d: 1.0 }, up: { w: 3.0, y: 5.75, sp: 8.6, sh: 0.12, d: 1.2 }, band: [4.8, 5.45], one: { w: 3.3, y: 0, sp: 6.3, sh: 0.1, d: 1.7 } };
 export const openPts = (o) => archPts(-o.w / 2, o.w / 2, o.y, o.sp, 10, o.sh);
 
 // one bay, 4.5 x 12 m: frame bands, spandrels, the niches' backs (stalactite hood, door below, window above)
-const ALT = { tile: { ground: '#303f7e', field: '#c9b98a', hood: '#d7cfb8' }, mosaic: { ground: '#1b7088', field: '#b98a3c', hood: '#d2b77c' }, pale: { ground: '#3c5f86', field: '#8a93a8', panel: '#3f6f8c', hood: '#d8d2c0' } };
+const ALT = { tile: { ground: '#303f7e', field: '#a9a690', hood: '#d9d4c6' }, mosaic: { ground: '#1b7088', field: '#b98a3c', hood: '#d2b77c' }, pale: { ground: '#3c5f86', field: '#8a93a8', panel: '#3f6f8c', hood: '#d8d2c0' } };
 function paintBay(k, seed, one, v) {
   const L = v ? { ...LOOK[k], ...ALT[k] } : LOOK[k], p = painter(768, 2048, BAY, BAY_H, -BAY / 2, seed), h = BAY / 2;
   p.fill(rectPts(-h, h, 0, BAY_H), L.frame);
@@ -40,7 +40,7 @@ function paintBay(k, seed, one, v) {
   p.fill(rectPts(-h, h, 11.8, BAY_H), '#e6e3da', 0, 0.55, 0.7); p.fill(rectPts(-h, h, 0, 0.6), L.dado, 0, 0.35, 0.62);
   p.frame(rectPts(-h, h, 0.6, 10.9), 0.24, k === 'brick' ? { s: 0.12, bg: '#a98a58', c1: '#2f8ea0', c2: '#e0cfa6', c3: '#23558a' } : { s: 0.1, bg: '#6e7a96', c1: '#2c3a6c', c2: '#d9d2bf', c3: '#4b8fa6' });
   for (const [o, low] of one ? [[OPEN.one, true]] : [[OPEN.low, true], [OPEN.up, false]]) {
-    const pts = openPts(o); p.arabesque(pts, { border: false, bg: L.field, S: 0.4, style: 1, glow: 0.14 });
+    const pts = openPts(o); p.arabesque(pts, { border: false, bg: L.field, S: 0.28, style: 1, glow: 0.14 });
     p.muqarnas(archPts(-o.w / 2, o.w / 2, o.sp - 0.45, o.sp, 10, o.sh), { rows: 5, base: o.sp - 0.45, glow: 0.55, cell: L.hood, line: '#7586b2', shade: '120,110,100' });
     p.stroke(pts, L.edge, 0.07, 0.7);
     if (low) { const dr = archPts(-0.95, 0.95, 0, 2.0, 10, 0.2); p.fill(dr, '#c9b98c', 0.2, 0.4); p.fill(archPts(-0.82, 0.82, 0, 1.95, 10, 0.2), '#33221a', 0.08, 0.6, 0.45); p.stroke([[0, 0], [0, 2.7]], '#160e09', 0.03, 0.4, true); for (let y = 0.25; y < 2; y += 0.44) for (const s of [-1, 1]) p.stroke(rectPts(Math.min(s * 0.1, s * 0.68), Math.max(s * 0.1, s * 0.68), y, y + 0.33), '#5a3d28', 0.02, 0.55); }
@@ -86,12 +86,12 @@ function pave(kind) {
     g.fillStyle = '#8b8f94'; g.fillRect(0, 0, S, S);
     for (const [x, y] of [[0, 0], [P, 0], [0, P], [P, P], [P / 2, P / 2]]) { star(x, y, 3.3, 0.707, 2, 0, '#e7e4dd'); star(x, y, 3.3, 1 / Math.SQRT2 * 0.999, 2, 0, '#e7e4dd'); star(x, y, 1.7, 0.7, 2, 0, '#90959b'); star(x, y, 0.8, 0.7, 2, 0, '#eeebe4'); }
   } else if (kind === 'pin') { // pale slabs turned round small dark squares (Quds and Jomhouri courtyards)
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const x = i * 1.2, y = j * 1.2, v = 212 + r() * 14; g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(x * k, y * k, 1.2 * k, 1.2 * k); for (let q = 0; q < 5; q++) { g.strokeStyle = `rgba(120,95,95,${r() * 0.16})`; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(x * k, (y + r() * 1.2) * k); g.lineTo((x + 1.2) * k, (y + r() * 1.2) * k); g.stroke(); } g.fillStyle = '#4b4d51'; g.fillRect((x + 0.02) * k, (y + 0.02) * k, 0.3 * k, 0.3 * k); g.strokeStyle = 'rgba(80,80,82,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo((x + 0.32) * k, y * k); g.lineTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo(x * k, (y + 0.32) * k); g.moveTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo((x + 1.2) * k, (y + 0.32) * k); g.moveTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo((x + 0.32) * k, (y + 1.2) * k); g.stroke(); }
+    for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const x = i * 1.2, y = j * 1.2, v = 186 + r() * 14; g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(x * k, y * k, 1.2 * k, 1.2 * k); for (let q = 0; q < 5; q++) { g.strokeStyle = `rgba(120,95,95,${r() * 0.16})`; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(x * k, (y + r() * 1.2) * k); g.lineTo((x + 1.2) * k, (y + r() * 1.2) * k); g.stroke(); } g.fillStyle = '#4b4d51'; g.fillRect((x + 0.02) * k, (y + 0.02) * k, 0.3 * k, 0.3 * k); g.strokeStyle = 'rgba(80,80,82,0.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo((x + 0.32) * k, y * k); g.lineTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo(x * k, (y + 0.32) * k); g.moveTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo((x + 1.2) * k, (y + 0.32) * k); g.moveTo((x + 0.32) * k, (y + 0.32) * k); g.lineTo((x + 0.32) * k, (y + 1.2) * k); g.stroke(); }
   } else for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { // dark octagons and squares on mid grey (the basts)
     const x = i * 3 + 1.5, y = j * 3 + 1.5; star(x, y, 1.05, 0.924, 4, Math.PI / 8, '#55585c'); star(x, y, 0.62, 0.924, 4, Math.PI / 8, '#b9b8b3'); star(x + 1.5, y + 1.5, 0.42, 0.707, 4, Math.PI / 4, '#4d5054');
   }
   g.strokeStyle = 'rgba(70,70,72,0.28)'; g.lineWidth = 1; if (kind !== 'pin') for (let x = 0; x <= P; x += 1) { g.beginPath(); g.moveTo(x * k, 0); g.lineTo(x * k, S); g.moveTo(0, x * k); g.lineTo(S, x * k); g.stroke(); }
-  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '40,40,42' : '255,252,245'},${r() * 0.06})`; g.fillRect(Math.floor(r() * P) * k, Math.floor(r() * P) * k, k, k); }
+  for (let i = 0; i < (kind === 'pin' ? 0 : 700); i++) { g.fillStyle = `rgba(${r() < 0.5 ? '40,40,42' : '255,252,245'},${r() * 0.06})`; g.fillRect(Math.floor(r() * P) * k, Math.floor(r() * P) * k, k, k); }
   return { map: wrap(c), P };
 }
 function carpetTexture() { // red prayer runners: rows of niches between dark borders, 1.2 m deep
@@ -102,9 +102,15 @@ function carpetTexture() { // red prayer runners: rows of niches between dark bo
   return wrap(c);
 }
 let BK = null; const BLACK = () => { if (!BK) { const c = document.createElement('canvas'); c.width = c.height = 2; c.getContext('2d').fillRect(0, 0, 2, 2); BK = new CanvasTexture(c); } return BK; };
+// the Razavi courtyard's minarets: white glazed brick crossed by lapis and turquoise lozenges (photo air5)
+function razaviShaft(wr) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d'), r = rng(19), N = 16; g.fillStyle = '#e3e0d6'; g.fillRect(0, 0, 512, 1024);
+  for (let y = 0; y < 1024; y += N) for (let x = 0; x < 512; x += N) { const u = Math.abs(((x + 8) / 256) % 1 - 0.5) * 2, v = Math.abs(((y + 8) / 512) % 1 - 0.5) * 2, d = Math.abs(u + v - 1); const col = d < 0.07 ? '#2a4a94' : d > 0.2 && d < 0.27 ? '#3c9fb2' : d > 0.8 ? '#c79a4a' : null; g.fillStyle = col || `rgba(${r() < 0.5 ? '90,90,95' : '255,255,250'},${r() * 0.12})`; g.fillRect(x, y, N - 1, N - 1); }
+  return wr(c);
+}
 // a minaret's or drum's skin: 3 x 6 m of glazed lozenges on tile, or on brick
 function shaftTexture(k, wr) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d'), r = rng(9), br = k === 'brick'; g.fillStyle = br ? '#c9b086' : k === 'goldtile' ? '#a77b35' : '#8d9aa6'; g.fillRect(0, 0, 512, 1024);
+  if (k === 'razavi') return razaviShaft(wr); const c = document.createElement('canvas'); c.width = 512; c.height = 1024; const g = c.getContext('2d'), r = rng(9), br = k === 'brick'; g.fillStyle = br ? '#c9b086' : k === 'goldtile' ? '#a77b35' : '#8d9aa6'; g.fillRect(0, 0, 512, 1024);
   for (let y = 0; y < 1024; y += 12) for (let x = (y / 12) % 2 * 18; x < 512; x += 36) { g.fillStyle = `rgba(${r() < 0.5 ? '40,25,10' : '255,240,210'},${r() * 0.15})`; g.fillRect(x, y, 34, 10); }
   const loz = (x, y, s, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y - s * 1.5); g.lineTo(x + s, y); g.lineTo(x, y + s * 1.5); g.lineTo(x - s, y); g.closePath(); g.stroke(); };
   for (let j = 0; j <= 4; j++) for (let i = 0; i <= 2; i++) { const x = i * 256 + (j % 2) * 128, y = j * 256; loz(x, y, 120, br ? '#24808f' : '#e4ddc8', 16); loz(x, y, 86, br ? '#1f4f86' : '#c79a4a', 12); loz(x, y, 50, br ? '#24808f' : '#54b0bd', 12); g.fillStyle = br ? '#e4d3a8' : '#e9e2cf'; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); }
@@ -123,9 +129,9 @@ export function mats(ctx) {
     const m = new MeshStandardMaterial({ color, roughness: rough }); m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec4 iwp = vec4(position, 1.0);\n#ifdef USE_INSTANCING\niwp = instanceMatrix * iwp;\n#endif\nvWp = (modelMatrix * iwp).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vWp;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n{ float cr = smoothstep(0.86, 0.95, fract(vWp.y / 0.075)); float fade = 1.0 - smoothstep(0.02, 0.06, length(fwidth(vWp))); diffuseColor.rgb *= 1.0 - 0.16 * cr * fade; diffuseColor.rgb *= 0.93 + 0.12 * fract(sin(dot(floor(vWp / vec3(0.6, 0.6, 0.6)), vec3(12.9, 78.2, 37.7))) * 43758.5) * fade; }')
+        .replace('#include <color_fragment>', `#include <color_fragment>\n{ float cr = smoothstep(0.86, 0.95, fract(vWp.y / 0.075)); float fade = 1.0 - smoothstep(0.02, 0.06, length(fwidth(vWp))); diffuseColor.rgb *= 1.0 - 0.16 * cr * fade; ${name === 'brick' ? 'vec2 pq = abs(fract(vec2(vWp.x + vWp.z, vWp.y) / vec2(3.4, 4.2)) - 0.5); float pe = max(pq.x - 0.40, pq.y - 0.42), pw = fwidth(pe) + 0.004; float inn = 1.0 - smoothstep(-pw, pw, pe), rim = 1.0 - smoothstep(0.012, 0.012 + pw, abs(pe)); if (abs(normalize(cross(dFdx(vWp), dFdy(vWp))).y) < 0.5) { diffuseColor.rgb *= mix(1.0, 0.84, inn); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.36, 0.42), rim * 0.75); vec2 lz = abs(fract(vec2(vWp.x + vWp.z, vWp.y) / vec2(0.85, 1.05)) - 0.5); float ld = lz.x + lz.y; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.24, 0.36), inn * (1.0 - smoothstep(0.02, 0.02 + fwidth(ld), abs(ld - 0.3))) * 0.6); }' : ''} diffuseColor.rgb *= 0.93 + 0.12 * fract(sin(dot(floor(vWp / vec3(0.6, 0.6, 0.6)), vec3(12.9, 78.2, 37.7))) * 43758.5) * fade; }`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * ${glow.toFixed(2)} * (0.12 + exp(-max(vWp.y, 0.0) / 4.0));`); };
-    m.customProgramCacheKey = () => 'irs-flat' + glow; return m; });
+    m.customProgramCacheKey = () => 'irs-flat' + glow + (name === 'brick'); return m; });
   // paving by night: the lamps' warm light on it, uneven as real pools of light are
   const wash = (m) => { const f = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { f?.call(m, sh, r); sh.uniforms.uLamp = U.uLamp; if (!sh.fragmentShader.includes('uniform float uLamp')) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWsh;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWsh = (modelMatrix * vec4(position, 1.0)).xyz;');
@@ -143,6 +149,13 @@ export function mats(ctx) {
     shaft: (k) => lazy('shaft-' + k, () => frontMaterial(U, shaftTexture(k, wrap), null, null, 'shaft')),
     get dial() { return lazy('dial', () => { const m = new MeshStandardMaterial({ color: '#f2efe6', roughness: 0.4 }); m.emissive = new Color('#fff2d0'); m.userData.lamp = 0.9; return m; }); },
     get plasterIn() { return lazy('plasterIn', () => K.lit(new MeshStandardMaterial({ color: '#d8cfba', roughness: 0.8, side: DoubleSide }), 0.3, true)); }, get tileIn() { return lazy('tileIn', () => { const p = painter(1024, 1024, 4, 4, 0, 61); p.arabesque(rectPts(0, 4, 0, 4), { bg: '#2b5f8a', S: 0.8, style: 1 }); return K.lit(new MeshStandardMaterial({ map: wrap(p.ca), roughness: 0.35, side: DoubleSide }), 0.4, true); }); },
+    // the water pavilions: the white-on-lapis band under the eave (scrollwork: its text is not confirmed), the green lozenge
+    // panels between the arches, the drum's stepped diamonds (photos qud0, qud1)
+    kioskTile: (k) => lazy('kiosk-' + k, () => { const W = 2.4, Hh = { band: 0.72, loz: 0.8, drum: 1.35 }[k], p = painter(1024, k === 'drum' ? 512 : 256, W, Hh, 0, 71), a = p.a;
+      if (k === 'band') { p.arabesque(rectPts(0, W, 0, Hh), { bg: '#1f3564', S: 0.6, style: 0, border: false }); for (const y of [0.03, Hh - 0.03]) p.stroke([[0, y], [W, y]], '#7fc4c0', 0.05, 0.6); }
+      else if (k === 'loz') { p.fill(rectPts(0, W, 0, Hh), '#1f6a55'); for (let j = 0; j < 8; j++) for (let i = 0; i < 24; i++) { const x = (i + 0.5) * 0.1, y = 0.05 + j * 0.1, m = (i + j) % 4; a.fillStyle = m === 0 ? '#e9e5d6' : m === 2 ? '#c49a3e' : '#2f8a6c'; a.beginPath(); for (const [q, w] of [[0.045, 0], [0, 0.045], [-0.045, 0], [0, -0.045]]) a.lineTo(p.X(x + q), p.Y(y + w)); a.fill(); } }
+      else { p.fill(rectPts(0, W, 0, Hh), '#1f6a55'); for (let i = 0; i < 2; i++) for (let n = 11; n > 0; n--) { a.fillStyle = ['#c49a3e', '#c49a3e', '#1f6a55', '#e9e5d6', '#2a4a94', '#e9e5d6', '#e9e5d6', '#2f8a6c', '#1f6a55', '#e9e5d6', '#2f8a6c'][n - 1]; for (let q = -n; q <= n; q++) { const hh = (n - Math.abs(q)) * 0.05 + 0.025; a.fillRect(p.X(0.6 + i * 1.2 + q * 0.052 - 0.026), p.Y(0.68 + hh), 0.054 * p.P, 2 * hh * p.PY); } } p.arabesque(rectPts(0, W, 1.12, Hh), { bg: '#1f3564', S: 0.22, style: 0, border: false }); }
+      return K.lit(new MeshStandardMaterial({ map: wrap(p.ca), roughness: 0.35, side: DoubleSide }), 0.5); }),
     get tileOut() { return lazy('tileOut', () => { const p = painter(512, 512, 2, 2, 0, 67); p.arabesque(rectPts(0, 2, 0, 2), { bg: '#2f6a5a', S: 0.5, style: 1 }); return K.lit(new MeshStandardMaterial({ map: wrap(p.ca), roughness: 0.35, side: DoubleSide }), 0.45); }); },
     get ceilIn() { return lazy('ceilIn', () => aine(S, 'vault')); },
     // mosaic tile inside (Goharshad's sanctuary): 0 girih stars, 1 yellow and turquoise arabesque, 2 lapis arabesque; lapisIn: the bands between the mirror work
@@ -166,8 +179,8 @@ export function mats(ctx) {
     get goldIn() { return std('goldIn', { color: '#f0c060', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 }); }, get silver() { return std('silver', { color: '#d5d8da', metalness: 1, roughness: 0.25, envMap: S.env.room, envMapIntensity: 1.2 }); },
     get turquoise() { return lazy('turq', () => { const m = new MeshStandardMaterial({ color: '#2f9fb0', roughness: 0.28, envMap: S.env.day, envMapIntensity: 0.55, map: tileGrid('#ffffff') }); m.userData.shrineEnv = true; m.userData.envDay = 0.55; m.userData.envNight = 0.5; m.emissive = new Color('#2f9fb0'); m.userData.lamp = 0.14; return m; }); },
     get copper() { return lazy('copper', () => { const m = new MeshStandardMaterial({ color: '#8d6a50', emissive: '#5a3018', metalness: 0.55, roughness: 0.62, envMap: S.env.day, envMapIntensity: 0.9 }); m.userData.shrineEnv = true; m.userData.envDay = 0.9; m.userData.lamp = 0.35; return m; }); },
-    get grey() { return std('grey', { color: '#a7a39a', roughness: 0.7 }); }, get dark() { return std('dark', { color: '#20242a', roughness: 0.6 }); }, get wood() { return std('wood', { color: '#4b3220', roughness: 0.6 }); },
-    get water() { return lazy('water', () => { const m = new MeshStandardMaterial({ color: '#2c6f78', roughness: 0.06, envMap: S.env.day, envMapIntensity: 1 }); m.userData.shrineEnv = true; return m; }); },
+    get granite() { return lazy('granite', () => wash(new MeshStandardMaterial({ color: '#b4b7b8', roughness: 0.45, envMap: S.env.day, envMapIntensity: 0.25 }))); }, get grey() { return std('grey', { color: '#a7a39a', roughness: 0.7 }); }, get dark() { return std('dark', { color: '#20242a', roughness: 0.6 }); }, get wood() { return std('wood', { color: '#4b3220', roughness: 0.6 }); },
+    get water() { return lazy('water', () => { const m = new MeshStandardMaterial({ color: '#5f8a86', roughness: 0.06, envMap: S.env.day, envMapIntensity: 1 }); m.userData.shrineEnv = true; return m; }); },
     get leaf() { return lazy('leaf', () => K.lit(new MeshStandardMaterial({ color: '#4c6b35', roughness: 0.9 }), 0.25)); }, get asphalt() { return std('asphalt', { color: '#55565a', roughness: 0.95 }); },
     get lampIn() { return lazy('lampIn', () => new MeshBasicMaterial({ color: '#ffe9c4' })); },
     // far blocks of flats: rows of windows by world height, a share of them lit at night
@@ -178,7 +191,7 @@ export function mats(ctx) {
           diffuseColor.rgb *= 0.82 + 0.3 * fract(sin(floor(vWp.x / 44.0) * 7.7 + floor(vWp.z / 36.0) * 3.3) * 437.5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.18, 0.2), gW * 0.8); }`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * gW * step(0.62, gR) * mix(vec3(1.0, 0.72, 0.4), vec3(0.8, 0.9, 1.0), step(0.9, gR)) * 0.5;'); }; m.customProgramCacheKey = () => 'irs-flats'; return m; }); },
     get lampGlass() { return lazy('lampGlass', () => new MeshBasicMaterial({ color: '#ffe2ae' })); },
-    get marble() { return lazy('marble', () => wash(marbleMaterial(S, marblePaving(ctx.renderer, { panel: 7.2 }), { rough: 0.62 }))); }, get marbleIn() { return lazy('marbleIn', () => { const m = marbleMaterial(S, marblePaving(ctx.renderer, { panel: 7.2 })); m.envMap = S.env.room; m.userData.shrineEnv = false; return m; }); },
+    get marble() { return lazy('marble', () => wash(marbleMaterial(S, marblePaving(ctx.renderer, { panel: 7.2, base: [0.68, 0.675, 0.66], dark: [0.34, 0.35, 0.37] }), { rough: 0.62 }))); }, get marbleIn() { return lazy('marbleIn', () => { const m = marbleMaterial(S, marblePaving(ctx.renderer, { panel: 7.2 })); m.envMap = S.env.room; m.userData.shrineEnv = false; return m; }); },
     paving: (k) => (k === 'marble' ? K.marble : lazy('pave-' + k, () => { const { map, P } = pave(k), m = wash(new MeshStandardMaterial({ map, roughness: 0.55, envMap: S.env.day, envMapIntensity: 0.4 })); m.userData.shrineEnv = true; m.userData.envDay = 0.4; m.userData.envNight = 1.4; m.userData.P = P; return m; })),
     get carpet() { return lazy('carpet', () => K.lit(new MeshStandardMaterial({ map: carpetTexture(), roughness: 0.95 }), 0.34)); },
     // by night: the glowing domes and the lamps

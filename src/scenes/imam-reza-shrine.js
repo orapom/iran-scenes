@@ -50,7 +50,7 @@ function build(ctx) {
   const courts = COURTS.map((C) => add(C.id, () => courtyard(ctx, C, { noPaving: C.id === 'enghelab' })));
   const halls = HALLS.map((H) => add(H.id, () => hall(ctx, H)));
   P.zarih = add('zarih', () => zarih.build(ctx)); P.domes = add('domes', () => domes.build(ctx)); P.fabric = add('fabric', () => fabric.build(ctx)); P.pilgrims = add('pilgrims', () => pilgrims.build(ctx));
-  for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); root.add(t); } else { const t = minaretInto(K, m); t.position.set(m.x, 0, m.z); root.add(t); } }
+  const towers = []; for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); towers.push(t); root.add(t); } else { const t = minaretInto(K, m); t.position.set(m.x, 0, m.z); towers.push(t); root.add(t); } }
 
   ctx.unmirrored = [...halls, P.fabric, P.pilgrims, P.zarih, P.visitors];   // left out of the wet paving's reflection
   const hooks = partHooks(root);
@@ -59,7 +59,7 @@ function build(ctx) {
   const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), mid = new Vector3(0, 8, 10), dir = new Vector3(-0.45, 0.72, 0.4).normalize(), phone = Math.min(innerWidth, innerHeight) < 600;
   sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); const sc = sun.shadow.camera; sc.left = sc.bottom = -95; sc.right = sc.top = 95; sc.near = 20; sc.far = 700; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.position.copy(mid).addScaledVector(dir, 300); sun.target.position.copy(mid); scene.add(sun, sun.target);
   // the real eye, a frame late (explore mode moves the camera after update)
-  const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c === camera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
+  let wasIn = false; const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c === camera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
   let look = q.get('cam')?.split(',').map(Number);      // ?cam=x,y,z,tx,ty,tz[,fov]: a debug view of any spot
   const dist = (R, e) => Math.hypot(Math.max(R.x0 - e.x, 0, e.x - R.x1), Math.max(R.z0 - e.z, 0, e.z - R.z1));
   const base = new Mesh(new PlaneGeometry(560, 660).rotateX(-Math.PI / 2).translate(-4, -7, -87), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
@@ -68,7 +68,7 @@ function build(ctx) {
   if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
-    sky: { heading: NORTH, light: sun, lim: 3 },
+    sky: { heading: NORTH, light: sun, lim: 3, bortle: 4 },
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
@@ -77,11 +77,14 @@ function build(ctx) {
       const up = eye.y > 13, high = eye.y > 40, inEn = dist(COURTS[0].rect, eye) < 1; hero.visible = up || dist(COURTS[0].rect, eye) < 45; for (const k of ['visitors', 'pigeons', 'sillPlants', 'carpets', 'tombWindow']) P[k].visible = !high; P.floor.userData.mirror = inEn && eye.y < 12;
       courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });
       halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = d < 14 && eye.y < 14, shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
+      // inside a hall, away from its doors to the open, nothing of the outside is drawn but the courts next door
+      const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
+      for (const o of [P.goldDome, P.minaret, P.lantern, P.roofRooms, P.domes, P.fabric.userData.city, ...towers]) o.visible = !indoors;
       const nr = MathUtils.clamp(eye.y * 0.03, 0.12, 4); if (Math.abs(camera.near - nr) > 0.02) { camera.near = nr; camera.updateProjectionMatrix(); }
       P.zarih.visible = dist(HALLS[0].rect, eye) < 30 && eye.y < 14;
       hooks.update(t, dt, cam);
       const gx = Math.round(eye.x / 30) * 30, gz = Math.round((eye.z - 20) / 30) * 30;
-      dir.copy(sun.position).sub(sun.target.position).normalize(); if (gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+      dir.copy(sun.position).sub(sun.target.position).normalize(); if (indoors !== wasIn || gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); wasIn = indoors; mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
     },
     applyColors(col, n, sky) {
       const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k);

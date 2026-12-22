@@ -70,7 +70,7 @@ export function paintDrum(circ, h, kind, o = {}) {
     // courtyard, then unreadable gold strokes round the rest. `metal` marks what is gilded (white) and what is tile.
     const m = document.createElement('canvas'); m.width = p.ca.width; m.height = p.ca.height; const mg = m.getContext('2d');
     mg.fillStyle = '#000'; mg.fillRect(0, 0, m.width, m.height);
-    fill(rectPts(0, circ, 0, h), o.ground || '#646a72', 0.14, 0.35, 0.5);
+    fill(rectPts(0, circ, 0, h), o.ground || '#474f66', 0.14, 0.35, 0.5);
     p.mottle({ xa: 0, xb: circ, ya: 0, yb: h }, 1.2);
     const front = o.front ?? circ / 2, tw = o.textW ?? 0;
     const gold = '#ebc47c';

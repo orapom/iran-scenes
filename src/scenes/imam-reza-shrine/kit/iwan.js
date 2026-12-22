@@ -20,7 +20,7 @@ export function iwan(ctx, I) {
   B.add(front, deep(uv(plate(rectPts(-w / 2, w / 2, 0, h), [ar], F)), 0), reveal(ar.slice(1).concat([ar[0]]).reverse(), F, F - 0.7, (x, y) => [0.02, y / h]));
   // the masses beside, above and behind the recess
   const shell = K.brick; for (const s of [-1, 1]) { B.add(shell, box(s * w / 2, s * (aw / 2 + 0.02), 0, h, -d, F - 0.03)); const g = plate(rectPts(0, 1.5, 0, h), [], 0), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / 1.5 * 1.4 / w, P.getY(i) / h); B.add(front, deep(g, 0).rotateY(s * Math.PI / 2).translate(s * (w / 2 + 0.02), 0, s > 0 ? F : F - 1.5)); }
-  B.add(shell, box(-w / 2, w / 2, apex + 0.05, h, -d, F - 0.03), box(-aw / 2, aw / 2, ph + 1, apex + 0.06, -d, -rd - 0.05)); B.add(K.stone, box(-w / 2 - 0.12, w / 2 + 0.12, h, h + 0.25, -d, F + 0.12));
+  B.add(shell, box(-w / 2, w / 2, apex + 0.05, h, -d, F - 0.03), box(-aw / 2, aw / 2, ph + 1, apex + 0.06, -d, -rd - 0.05)); B.add(K.stone, box(-w / 2 - 0.12, w / 2 + 0.12, h, h + 0.25, F - 0.3, F + 0.12)); B.add(K.roofing, box(-w / 2 - 0.05, w / 2 + 0.05, h, h + 0.2, -d, F - 0.3));
   // the recess: side walls and back in bays of two storeys, the hood over them
   const bay = look === 'gold' ? K.gold : K.front(mk), st = sp * 0.86, wall = (x0, x1, pts) => { const n = Math.max(1, Math.round((x1 - x0) / 3)), g = plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - x0) / (x1 - x0) * n, P.getY(i) / (st + 0.3) * 0.96); return deep(g, 0.55); };
   const door = open ? archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15) : null; B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
@@ -50,7 +50,7 @@ export function iwan(ctx, I) {
   G.add(...B.mesh('iwan').children);
   const hb = bins(); hb.add(hm, hood); // the hood keeps its baked shade
   const { Mesh } = K.three; const hmesh = new Mesh(hood, hm); hmesh.receiveShadow = true; G.add(hmesh);
-  if (I.towers) for (const s of [-1, 1]) { const t = minaretInto(K, { r: w > 20 ? 2.3 : 1.5, foot: 0, top: I.towers, look: 'brick', }); t.position.set(s * (w / 2 + (w > 20 ? 2.6 : 1.7)), 0, -2.2); G.add(t); }
+  if (I.towers) for (const s of [-1, 1]) { const t = minaretInto(K, { r: w > 20 ? 2.3 : 1.5, foot: 0, top: I.towers, look: w > 20 ? 'razavi' : 'brick', }); t.position.set(s * (w / 2 + (w > 20 ? 2.6 : 1.7)), 0, -2.2); G.add(t); }
   G.userData = {}; return G;
 }
 export function build(ctx) { return iwan(ctx, { w: 14, h: 18, d: 10, open: true, look: 'tile' }); }

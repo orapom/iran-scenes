@@ -41,3 +41,10 @@ export function side(R, k) {
   if (k === 'e') return { x: R.x1, z: R.z0, L: R.z1 - R.z0, rot: -Math.PI / 2, s: (a) => a - R.z0 };
   return { x: R.x0, z: R.z1, L: R.z1 - R.z0, rot: Math.PI / 2, s: (a) => R.z1 - a };
 }
+// the still meshes under a group, baked into one mesh per material (fewer draws from the air); instanced meshes stay
+export function compact(G) {
+  G.updateMatrixWorld(true); const inv = G.matrixWorld.clone().invert(), L = new Map(), gone = [];
+  G.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.children.length) return; const k = [o.material.uuid, o.castShadow, o.receiveShadow, Object.keys(o.geometry.attributes).sort()].join(); if (!L.has(k)) L.set(k, []); L.get(k).push(o); });
+  for (const os of L.values()) { if (os.length < 2) continue; const gs = os.map((o) => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return g.applyMatrix4(inv.clone().multiply(o.matrixWorld)); }), g = mergeGeometries(gs); if (!g) continue; const m = new Mesh(g, os[0].material); m.castShadow = os[0].castShadow; m.receiveShadow = os[0].receiveShadow; gone.push(...os); G.add(m); }
+  for (const o of gone) o.removeFromParent(); return G;
+}

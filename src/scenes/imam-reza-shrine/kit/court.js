@@ -2,7 +2,7 @@
 // all read from plan.js. userData: ground (walked on), solids (walls), posts (discs), for explore mode.
 import { CylinderGeometry, Group, Mesh } from 'three';
 import { mats } from './mats.js';
-import { bins, box, floorPlane, plate, side } from './geo.js';
+import { bins, box, compact, floorPlane, plate, side } from './geo.js';
 import { range } from './range.js';
 import { iwan } from './iwan.js';
 import { lamps } from './lamp-standard.js';
@@ -24,7 +24,7 @@ export function courtyard(ctx, C, o = {}) {
     for (const i of iw) { const q = iwan(ctx, i); q.position.x = i.s; g.add(q); if (i.open) { const f = new Mesh(floorPlane(i.s - i.w * 0.32, i.s + i.w * 0.32, -i.d - 0.6, 0.02, 0.012, 1), K.marble); f.receiveShadow = true; const h = new Group(); h.position.copy(g.position); h.rotation.copy(g.rotation); h.add(f); ground.add(h); } } walls.add(g);
   }
   const cb = bins(); for (const [x, sx] of [[R.x0, -1], [R.x1, 1]]) for (const [z, sz] of [[R.z0, -1], [R.z1, 1]]) { const kx = sx < 0 ? 'w' : 'e', kz = sz < 0 ? 's' : 'n'; if ((C.skip || []).some((q) => q === kx || q === kz)) continue; cb.add(K.brick, box(x, x + sx * D, 0, H - 0.45, z, z + sz * D)); } if (!(C.skip || []).length) walls.add(cb.mesh('corners'));
-  G.add(walls, ground);
+  compact(walls); G.add(walls, ground);
   const solids = [walls], posts = [];
   if (!o.noPaving) { // the paving, with the sunken wells cut out
     const holes = POOLS.filter((p) => p.kind === 'well' && inR(p, R)).map((p) => [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]]), m = K.paving(C.paving), P = m.userData.P || 1;

@@ -39,12 +39,12 @@ export function aine(S, kind) {
           // regular three-sided pyramids: each triangle is cut in three from its middle and every cut leans its own way
           float bi = b.x < b.y ? (b.x < b.z ? 0.0 : 2.0) : (b.y < b.z ? 1.0 : 2.0), an = bi * 2.0944 + up * 3.1416 + (fac.x - 0.5) * 0.9; lean = vec3(cos(an), sin(an), 0.0) * (0.55 + 0.35 * fac.y); lean = aw.x > aw.y && aw.x > aw.z ? lean.zyx : (aw.y > aw.z ? lean.xzy : lean);
           fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); glint = smoothstep(0.95, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0)));
-          diffuseColor.rgb *= 0.34 + 0.5 * fac.z; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.6, 0.55), edge * 0.35); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
+          diffuseColor.rgb *= vec3(0.93, 0.97, 0.94) * (0.13 + 0.62 * fac.z * fac.z); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.4); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.55, max(paint, edge * 0.5));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * 0.62 * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * glint * 1.1 + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.1 + 0.24 * paint);`);
+        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * glint * (1.0 + 1.6 * step(0.72, fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
   };
   m.customProgramCacheKey = () => 'irs-aine'; return m;
 }

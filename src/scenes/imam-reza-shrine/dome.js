@@ -27,14 +27,14 @@ export function build(ctx) {
   const { U, env, goldTex } = shared(ctx);
   const G = new Group(); G.name = meta.id;
   const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', color: 0xe4c286, rough: 0.17, white: 0.6, flood: 1.45, floodY: new Vector3(22, 14, 0.85), env: 1.35, upMin: 0.3 });
-  plates.normalScale.set(0.35, 0.35);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
+  plates.normalScale.set(0.1, 0.1);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
   {
     const { x, z, r } = DOME;
     // Proportions from c2 (the dome over the drum, in drum diameters D = 16.6 m): the bulb 0.41 D tall as seen from below (10 m, the low view foreshortens it), its sides near
     // upright for its lower third and swelling ~2% past the drum, then a broad shoulder and a short point; under it a
     // gilded ledge, the inscription girdle (0.19 D) on the top of the drum, and the tall gilded drum with four big
     // gilded cartouches just under the girdle. The bulb's point stands at 35 m.
-    const YB = 25.0, YG = 21.8;               // the bulb's foot; the girdle's foot (= the drum's painted top)
+    const YB = 25.0, YG = 22.4;               // the bulb's foot; the girdle's foot (= the drum's painted top)
     const drumH = YG - 12.0;
     const camAng = Math.atan2(-2.8 - x, 57 - z);
     const dp = paintDrum(2 * Math.PI * r, drumH, 'drum', { front: (1 - camAng / (2 * Math.PI)) * 2 * Math.PI * r });
@@ -73,7 +73,7 @@ export function build(ctx) {
     flag.position.set(x + 0.2, 44.0 + F0, z); flag.rotation.y = -0.5; G.add(flag);
     G.userData.flag = flag; G.userData.flagBase = Float32Array.from(flagG.attributes.position.array);
     // the drum's base: a plain mass on the roofs
-    const base = new Mesh(box(x - r - 1, x + r + 1, 10.5, 12.0, z - r - 1, z + r + 1), new MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })); G.add(base);
+    const base = new Mesh(mergeGeometries([box(x - r - 1, x + r + 1, 10.5, 12.0, z - r - 1, z - r + 0.4), box(x - r - 1, x + r + 1, 10.5, 12.0, z + r - 0.4, z + r + 1), box(x - r - 1, x - r + 0.4, 10.5, 12.0, z - r + 0.4, z + r - 0.4), box(x + r - 0.4, x + r + 1, 10.5, 12.0, z - r + 0.4, z + r - 0.4)]), new MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })); G.add(base);
     // the lamp on the finial: a bright star by night (c5)
     const fs = new Sprite(new SpriteMaterial({ map: U.glowTex, color: 0xffe6b0, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
     fs.position.copy(G.userData.finTop).y -= 1.4; fs.scale.set(2.4, 2.4, 1); G.add(fs); G.userData.finStar = fs;

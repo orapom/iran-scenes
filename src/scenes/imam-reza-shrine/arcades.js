@@ -2,6 +2,7 @@
 // niche on each floor, strapwork pilasters, a tile band between the floors and a tile parapet with a white coping at
 // 12.1 m), the black stone piers of the two wide bays, the flat roofs behind the parapet, and the deep passage in the
 // right-hand wide bay (dark by day, lamplit by night). Frame: x east, y up, the arcade's face at z = 0.
+import { mats } from './kit/mats.js';
 import {
   Mesh, Group, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, Vector3, Color, InstancedMesh, Object3D, IcosahedronGeometry, PlaneGeometry, CylinderGeometry,
 } from 'three';
@@ -52,7 +53,7 @@ export function build(ctx) {
   const rm = new Mesh(revealUV(mergeGeometries(revs)), rmat); rm.receiveShadow = true; G.add(rm);
 
   // the flat roofs behind the parapet (plaster grey), with the upper rooms' boxes and the light poles
-  const roofMat = new MeshStandardMaterial({ color: 0xbdb9b0, roughness: 0.9 });
+  const roofMat = mats(ctx).roofing;
   const roofs = [box(-HALF, -IW, Y.top - 0.6, Y.top - 0.2, -14, -0.4), box(IW, HALF, Y.top - 0.6, Y.top - 0.2, -14, -0.4)];
   G.add(new Mesh(mergeGeometries(roofs), roofMat));
 

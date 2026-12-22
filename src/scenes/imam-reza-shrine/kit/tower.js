@@ -17,7 +17,7 @@ export function minaretInto(K, { r, foot, top, look }) {
   const rail = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; rail.push(new CylinderGeometry(0.05, 0.05, 1.1, 5).translate(Math.cos(a) * R * 1.55, y(0.755) + 0.8, Math.sin(a) * R * 1.55)); }
   rail.push(L([[R * 1.6, y(0.755) + 1.3], [R * 1.6, y(0.755) + 1.42], [R * 1.5, y(0.755) + 1.42], [R * 1.5, y(0.755) + 1.3]]));
   const cap = L([[r * 0.62, y(0.93)], [r * 0.7, y(0.94)], [r * 0.6, y(0.958)], [r * 0.3, y(0.975)], [0.08, y(0.985)], [0.07, top], [0, top]], 24);
-  G.add(m1, new Mesh(merge([L(bal)]), look === 'brick' ? K.plaster : look === 'goldtile' ? K.gold : K.stone), new Mesh(up, look === 'goldtile' ? K.gold : K.shaft(look)), new Mesh(merge(rail), K.stone), new Mesh(cap, look === 'brick' ? K.turquoise : look === 'mosaic' ? K.stone : K.gold), new Mesh(new SphereGeometry(0.28, 10, 8).translate(0, y(0.755) + 2.6, r * 0.75), K.lampGlass));
+  G.add(m1, new Mesh(merge([L(bal)]), look === 'brick' ? K.plaster : look === 'goldtile' ? K.gold : K.stone), new Mesh(up, look === 'goldtile' ? K.gold : K.shaft(look)), new Mesh(merge(rail), K.stone), new Mesh(cap, look === 'brick' || look === 'razavi' ? K.turquoise : look === 'mosaic' ? K.stone : K.gold), new Mesh(new SphereGeometry(0.28, 10, 8).translate(0, y(0.755) + 2.6, r * 0.75), K.lampGlass));
   for (const o of G.children) { o.castShadow = o.receiveShadow = true; } return G;
 }
 export function build(ctx) { return minaretInto(mats(ctx), { r: 2.1, foot: 0, top: 41, look: 'mosaic' }); }

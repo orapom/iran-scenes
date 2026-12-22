@@ -4,6 +4,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 2 of the whole
+- **Changed:** tile motifs at half their old size everywhere, quieter colours on the yellow iwan of the Enghelab court;
+  mirror work in darker silver with sharp glints; the tomb chamber open to its dome again; the gold dome smoother, its
+  inscription band narrower and darker; the Saqqakhaneh's dome lower (photo c1); the water pavilions rebuilt after the
+  Quds photos (slim marble piers, green lozenges, white-on-lapis band, stepped diamonds on the drum, gilded alcoves);
+  the Jomhouri fountain in pale granite with flowers and jets of drops; a regular grid of dark squares on the Quds and
+  Jomhouri paving; darker marble; white and blue minarets in the Razavi court; brick masses with panels; a black night
+  sky. Fewer draws: still meshes merged per court, the outside not drawn from inside a hall.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass2-fable.md`). Its finding that the Goharshad dome is too small was
+  not followed: radius and height come from the satellite view and the published 41 m; from the court the tall iwan hides
+  most of it. Codex: unavailable (usage limit).
+- **Left:** see Known gaps in README.md.
+
 ## 2026-12-22: the whole complex, walkable (pass 1 of the whole)
 - **Changed:** the one-view scene is replaced by the whole precinct at true scale, inside and out, on a measured plan
   (`plan.js`, `PLAN.md`): nine courtyards, the Goharshad Mosque with its dome chamber and prayer halls, fifteen halls
