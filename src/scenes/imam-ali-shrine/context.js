@@ -61,7 +61,9 @@ export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 
 // the shafts' gold: plates laid as a net; satin rather than mirror, for a sharper polish draws the arcades of the reflected
 // court as fine upright stripes
-export const shaftGold = (S, tilt = 0.02) => gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 });
+// By day the front's deep gold (a13): silver-grey where the plates mirror the open sky, amber toward the foot and the front beside them.
+const SKYWARD = '(0.9 * smoothstep(0.12, 0.6, inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix).y) * smoothstep(5.0, 15.0, vWp.y) * smoothstep(-0.35, 0.45, vWn.x) * (1.0 - 0.75 * smoothstep(0.35, 0.95, -vWn.z * sign(vWp.z)) * smoothstep(19.0, 13.0, vWp.y)))';
+export const shaftGold = (S, tilt = 0.02) => burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 }), { k: 0.92, deep: 1.55, gain: 0.7, night: 0, red: 0.25, pale: SKYWARD });
 
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
@@ -84,12 +86,12 @@ export function shared(ctx) {
   tiled('low', 'plaster', 0.7, { per: 1.9, rough: 0.6, env: 0.2 });
   // the gold: plates on the dome and minaret shafts (courses of gilded tiles, the "bricks" of the photos b05)
   // (sheets drawn one by one in the shader, no two alike, joints hair-thin: e15, e20, a13)
-  lazy('goldDome', () => gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.034, pillow: 0.018, tone: 0.14, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }));
+  lazy('goldDome', () => burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.034, pillow: 0.018, tone: 0.14, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }), { k: 0.6, deep: 1.3, gain: 1, night: 0 }));
   lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.028, pillow: 0.022, tone: 0.16, joint: 0.004, seam: 0.3 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
   lazy('goldShaft', () => shaftGold(S));
   lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.6, flood: 0.26, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); burnish(byChandelier(m), { deep: 1.55, gain: 1.1, night: 0.45 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   // the cups and plates under the minarets' galleries: the hood's polish, over the roofs instead of down in the iwan (e15, e20)
-  lazy('goldCorbel', () => { const m = gilt(goldMaterial(S, null, { color: 0xffc866, rough: 0.2, env: 1.2, envNight: 0.6, flood: 0.3, sheen: 1.0, key: 'corbel' }), { k: 0, lift: 0.32, key: 'corbel' }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  lazy('goldCorbel', () => { const m = gilt(goldMaterial(S, null, { color: 0xffc866, rough: 0.2, env: 1.2, envNight: 0.6, flood: 0.3, sheen: 1.0, key: 'corbel' }), { k: 0, lift: 0.32, key: 'corbel' }); burnish(m, { k: 0.85, deep: 1.5, gain: 1, night: 0 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   lazy('goldTrim', () => burnish(goldMaterial(S, null, { color: 0xfcc872, rough: 0.2, env: 1.05, flood: 0.34, envNight: 0.7, sheen: 1.0, key: 'trim' }), { k: 0.75, deep: 1.25, night: 0.4 }));
   // the rope along the iwan's arch: dark copper gold with sharp glints (a13)
   lazy('goldRope', () => burnish(goldMaterial(S, null, { color: 0xf0a860, rough: 0.12, env: 1.1, flood: 0.3, envNight: 0.7, sheen: 1.2, key: 'rope' }), { deep: 1.9, gain: 0.8, red: 1 }));

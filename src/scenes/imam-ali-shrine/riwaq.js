@@ -99,9 +99,11 @@ function lampMirror(S, base, o, gain) {
       #include <normal_fragment_maps>`); };
   m.customProgramCacheKey = () => key + '-riwaq'; return m;
 }
+// the silver glass of the walls; the passage from the gold iwan can wear it too
+export const wallGlass = (S, M) => lampMirror(S, M.mirror, { hexTone: 0.8, low: 0.62, glass: 0.05, strap: 0.84, frameW: 0.01, frameCol: '#525b74', depth: 0.28, tilt: 0.95, glint: 1.1 }, 0.92);
 
 export function build(ctx) {
-  const { M, I, S } = shared(ctx), glass = lampMirror(S, M.mirror, { hexTone: 0.8, low: 0.62, glass: 0.05, strap: 0.84, frameW: 0.01, frameCol: '#525b74', depth: 0.28, tilt: 0.95, glint: 1.1 }, 0.92), vaultGlass = lampMirror(S, M.mirrorGold, { hexTone: 0.84, glass: 0.06, strap: 0.84, frameW: 0.009, low: 0.6, frameCol: '#69718a', depth: 0.25, tint: '#eceef0', glint: 0.9, flash: 1.4 }, 0.85), cut = lampMirror(S, M.mirrorMuq, { glass: 0.05 }, 1.0), low = [], root = new Group(); root.name = 'riwaq'; cut.vertexColors = true; cut.side = DoubleSide;
+  const { M, I, S } = shared(ctx), glass = wallGlass(S, M), vaultGlass = lampMirror(S, M.mirrorGold, { hexTone: 0.84, glass: 0.06, strap: 0.84, frameW: 0.009, low: 0.6, frameCol: '#69718a', depth: 0.25, tint: '#eceef0', glint: 0.9, flash: 1.4 }, 0.85), cut = lampMirror(S, M.mirrorMuq, { glass: 0.05 }, 1.0), low = [], root = new Group(); root.name = 'riwaq'; cut.vertexColors = true; cut.side = DoubleSide;
   const R = RIWAQ, q = RAWDA.outer, acc = { mirror: [], vault: [], white: [], band: [], floor: [], pier: [], wood: [], silver: [], steps: [], door: [], frieze: [] }, shafts = [], walls = [];
   const uvB = (x, y) => [x / 1.6, (y - DADO) / (BAND - DADO)];
   // a wall from a to b along its own x, doorways [centre, width, height] cut through every layer

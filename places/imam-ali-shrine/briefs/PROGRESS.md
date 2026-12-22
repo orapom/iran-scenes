@@ -66,3 +66,4 @@ P3 complete
 15:49 fourth short pass PUBLISHED baf8fad (live inside 70d8d8c) and seen on the live page. STOPPED: no runner, server or schedule is on. Next: the 'Left' list of that CHANGELOG entry (night values in briefs/2026-12-22-short4-build.md), then pass 4 from new before frames when the owner says so (command in the 13:21 line; ports 8225-8247 may be taken by other sessions, use a free one).
 16:05 one hour until 17:04 (passed on by the orchestrator): round one, builders j (gold, night), k (iwan hood, cost), l (zarih, riwaq, cost), jobs and notes in .work/imam-ali-shrine/short/hour/
 16:26 round one PUBLISHED a587738, live, walked in explore mode (riwaq, tomb chamber) without errors; round two running: builders m (gold of the iwan), n (cost, night light), o (courtyard arcades), until 16:40
+16:45 round two PUBLISHED 11940be, seen on the live page; round three running until 16:51: builders p (minarets' gold), q (zarih rails, riwaq doorway)

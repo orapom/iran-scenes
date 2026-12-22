@@ -15,6 +15,7 @@ import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import * as hoodPart from './hood.js';
 import * as minaret from './minaret.js';
 import { chandelier } from './chandelier.js';
+import { wallGlass, indoor } from './riwaq.js';
 import { goldRelief, enamels } from './gold-relief.js';
 import { goldMaterial } from '../../lib/shrine/gold.js';
 import { shamsaPts } from '../../lib/shrine/ornament.js';
@@ -108,7 +109,7 @@ export function build(ctx) {
   { const p = tube.attributes.position, n = tube.attributes.normal; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 8), k = i % 8, w = 0.045 * (Math.abs(Math.sin(ring * 0.3927 + k / 7 * Math.PI)) - 0.6); p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w); } tube.computeVertexNormals(); }
   const cab = new Mesh(tube, M.goldRope); cab.name = 'cable'; cab.userData.noCollide = true; g.add(cab);
   // ---- the way in: the doors stand open in the thickness of the wall, the passage lined with mirror work
-  const len = FRONT.back - RIWAQ.x1, pass = new Mesh(nicheGeometry({ w: 2.8, y0: 0, spring: y0 + 4.4 - 2.8 * 0.42, apex: y0 + 4.4, d: len + 0.02, back: false }).translate(0, 0, -D), M.mirrorGold); g.add(pass);
+  const len = FRONT.back - RIWAQ.x1, pass = new Mesh(nicheGeometry({ w: 2.8, y0: 0, spring: y0 + 4.4 - 2.8 * 0.42, apex: y0 + 4.4, d: len + 0.02, back: false }).translate(0, 0, -D), indoor(wallGlass(S, M))); g.add(pass);
   for (const s of [-1, 1]) doors.push(boxGeometry(s * 1.2 - 0.04, s * 1.2 + 0.04, y0, y0 + 2.95, -D - 1.25, -D - 0.06));
   const floor = new Mesh(boxGeometry(-hw, hw, 0, y0 + 0.004, -D - (len - 2.25), 0), M.greenStone); floor.receiveShadow = true; floor.name = 'iwan-floor'; floor.userData.noCollide = true; g.add(floor);
   const stripM = new MeshBasicMaterial({ color: '#dedbd0', toneMapped: false });

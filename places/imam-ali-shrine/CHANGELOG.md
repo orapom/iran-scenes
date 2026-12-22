@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, seventh short pass after pass 3 (8 minutes, two builders)
+- Minarets, corbels and dome in the front's deep gold, silver-grey where the plates mirror the sky (a13); night unchanged.
+- The passage from the gold iwan into the riwaq in the silver mirror of the walls instead of brown-gold.
+- North riwaq: roofs and city seen through the doors had been hidden from inside; drawn again whenever a doorway shows them.
+- Tried and not taken: silver level rails on the zarih's grille (they covered the green light).
+- Reviewed by the orchestrator: the sixteen views of the last pass again, then four views of the final state; 30 waypoints reached.
+- Left: as in the entry below, without its points on the minarets and the north riwaq; from the set view the shafts are
+  a little darker than the dome; heavier rails for the zarih that keep the green (d13).
+
 ## 2026-12-22, sixth short pass after pass 3 (15 minutes, three builders)
 - Gold iwan from near, after a13: deep glossy gold in the hood, pale blue-grey sheets towards the sky, a dark copper rope;
   the hood's cap in zigzag courses; the back wall in rising courses round a tall panel with a vase of flowers; twelve boards

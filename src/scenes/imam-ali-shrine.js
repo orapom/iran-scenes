@@ -91,6 +91,7 @@ function build(ctx) {
         const e = eye, inR = e.y < 9 && e.x > RIWAQ.x0 && e.x < RIWAQ.x1 && e.z > RIWAQ.z0 && e.z < RIWAQ.z1, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9, v = inR || core ? views(core) : null;
         shut = !!v && !v.east && !v.side && !v.west;
         for (const k of COURTS) if (P[k]) P[k].visible = !shut; if (shut) for (const k of ['side-halls', 'gate-outer', 'mosque', 'roofs']) if (P[k]) P[k].visible = false;
+        if (inR && !core && !shut) for (const k of ['city', 'canopies', 'sahn-fatimah', 'roofs']) if (P[k]) P[k].visible = true;   // through the riwaq's doors: the shades on the arcades' roofs and, through the gates, the street
         for (const g of P.visitors?.userData.outside || []) g.visible = !shut && (!core || v.east || v.side);
         if (P.dome) P.dome.visible = !v; if (P.front) P.front.visible = !v || v.door;
         if (stale && !shut) { stale = false; renderer.shadowMap.needsUpdate = true; }
