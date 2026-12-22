@@ -28,7 +28,8 @@
 // A land too wide for a grid (`terrain`, a whole island) gives its ground as a function instead: `terrain: { height(x, z),
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
-// otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
+// otherwise it slides along the wall. No head bob; gentle damping on walking and looking. Flying goes through everything (owner,
+// 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { skyline, nearAt, shadersOf, heights, heightOf } from './explore-near.js';
@@ -357,6 +358,20 @@ export function explorer(ctx, cfg) {
     if (Math.abs(to - cam.near) > 0.01 * cam.near || (to !== cam.near && to === ownNear)) { cam.near = to; cam.updateProjectionMatrix(); }
     setNear = cam.near;
   }
+  // where one may fly: the box round all bounds and a bit more; and the lowest ground (all but the lowest 0.5 % of it: pits, skirts)
+  let air = null, low = null, lowOf = '';
+  const AIR = () => { if (!air) { const P = LV.flatMap((l) => l.bounds), xs = P.map((p) => p[0]), zs = P.map((p) => p[1]), B = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], m = Math.max(25, 0.1 * Math.max(B[2] - B[0], B[3] - B[1])); air = [B[0] - m, B[1] - m, B[2] + m, B[3] + m]; } return air; };
+  function lowest() {
+    const key = LV.map((l) => (l.G ? l.G.sig ?? 1 : 0)).join(); if (key === lowOf) return low;
+    lowOf = key; low = Infinity; const B = AIR();
+    for (const L of LV) {
+      if (!L.G) continue; const h = [];
+      if (L.G.terrain) for (let a = 0; a <= 60; a++) for (let b = 0; b <= 60; b++) { const y = L.G.terrain.height(B[0] + (B[2] - B[0]) * a / 60, B[1] + (B[3] - B[1]) * b / 60); if (Number.isFinite(y)) h.push(y); }
+      else for (let i = 0, n = L.G.H.length, d = Math.max(1, Math.floor(n / 20000)); i < n; i += d) if (Number.isFinite(L.G.H[i])) h.push(L.G.H[i]);
+      h.sort((p, q) => p - q); if (h.length) low = Math.min(low, h[Math.floor(h.length * 0.005)]);
+    }
+    if (low === Infinity) low = -Infinity; return low;
+  }
   // from the air at pos down to the ground at h: is something solid in the way (a boulder, a dome)?
   const under = (h) => new Raycaster(pos.clone(), new Vector3(0, -1, 0), 0, Math.max(0, pos.y - h - 0.3)).intersectObjects(solidList(), true).length > 0;
 
@@ -397,7 +412,7 @@ export function explorer(ctx, cfg) {
       if (MANY) use((!fly && LV.find((l) => l.id === a.level)) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
       if (!fly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
-      pos.set(x, fly ? (Number.isNaN(h) ? y : Math.max(y, h + EYE)) : h + EYE, z);
+      pos.set(x, fly ? y : h + EYE, z);
       floor = Number.isNaN(h) ? pos.y - EYE : floorAt(x, z); landing = false; lift = 0;
       yaw = tYaw = a.yaw; pitch = tPitch = a.pitch; if (a.fov) fovNow = a.fov;
       if (fly) seeAround();
@@ -609,12 +624,13 @@ export function explorer(ctx, cfg) {
     if (fly) {
       const lk = lift * (1 - Math.exp(-dt * 2.2)); lift -= lk;
       pos.addScaledVector(vel, dt).addScaledVector(pdir, pd); pos.y += lk;
-      // inside the bounds, above the ground (and its walls), under the ceiling
-      const q0 = G.terrain ? 0 : cellOf(pos.x, pos.z);
-      if (G.terrain ? !inB(pos.x, pos.z) : q0 < 0 || G.blk[q0] === 2) { pos.x -= vel.x * dt + pdir.x * pd; pos.z -= vel.z * dt + pdir.z * pd; vel.x = vel.z = 0; }
+      // through everything, walls, roofs and hills (owner, 23 Dec 2026): only the world's own ends hold one, a little beyond the bounds,
+      // under the ceiling and not below the lowest ground; along them one slides
+      const A = AIR(); pos.x = MathUtils.clamp(pos.x, A[0], A[2]); pos.z = MathUtils.clamp(pos.z, A[1], A[3]);
       if (MANY) { const L = levelBelow(pos.x, pos.z, pos.y - 0.8); if (L !== cur) { use(L); changed(); } }
       let g = -Infinity; for (let k = -1; k < 8; k++) { const hh = hAt(pos.x + (k < 0 ? 0 : RING[k][0] * 0.8), pos.z + (k < 0 ? 0 : RING[k][1] * 0.8)); if (hh > g) g = hh; }
-      if (g > -Infinity && !(MANY && g > pos.y + 0.2)) { if (pos.y < g + 1.2) pos.y += (g + 1.2 - pos.y) * Math.min(1, dt * 10); floor = g; }
+      if (g > -Infinity) floor = Math.min(g, pos.y);
+      const lo = lowest() + 1.2; if (pos.y < lo) { pos.y += (lo - pos.y) * Math.min(1, dt * 10); if (vel.y < 0) vel.y = 0; }
       if (pos.y > FLY_MAX) { pos.y = FLY_MAX; if (vel.y > 0) vel.y = 0; }
     } else {
       tryMove(vel.x * dt + fwd.x * pd, vel.z * dt + fwd.z * pd);

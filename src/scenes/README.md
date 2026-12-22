@@ -114,7 +114,7 @@ the page in it). Persepolis as a whole site (`persepolis-site.js`) is the exampl
 ```js
 return { camera, flock, update, applyColors,
   explore: {
-    bounds: [[x, z], ...],        // world x, z polygon the visitor stays inside (walking and flying)
+    bounds: [[x, z], ...],        // world x, z polygon the walker stays inside (flying: a little beyond)
     ground: [land, terrace, stair],   // what is walked on: read once into a height field (a top-down render)
     solids: () => [gateGroup, ...],   // optional: obstacles, read from the scene graph when exploring starts
     posts: [[x, z, r], ...],      // optional: poles and posts as discs
@@ -167,7 +167,8 @@ return { camera, flock, update, applyColors,
   above the ground (at most 4 m, never under your own), so thin layers do not flicker from high up, and holds it to half the
   distance to whatever stands around, so a dome or roof flown past is not cut open. A scene may still set `camera.near`
   itself, even every frame: the larger of the two counts. `near: false` in `explore` turns it off.
-- **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
+- **Bounds**: cells outside the polygon count as blocked; flying goes through everything (owner, 23 Dec 2026: no wall,
+  roof or hill stops it) and is held only a little beyond them, under `fly.maxY` and above the scene's lowest ground.
 - **When the grid is made** (Persepolis: 1600 × 1744 cells, 0.15–0.4 s; nothing is added to start-up): a few ms a frame, from 3 s
   after the view opened, so stepping in finds it ready; the same when parts that came later are read (22 Dec 2026). That is
   so for scenes whose `ground` is a plain list. A `ground` given as a function may build or show things, so it is asked only
