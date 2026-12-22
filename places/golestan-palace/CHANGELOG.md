@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map
+- **Changed:** `sitemap.js`: the whole walled ground at its true plan, every building, court, bed, pool and walk, and the
+  rooms of the main palace and Shams-ol-Emareh on their floors, from OpenStreetMap and the nomination file's measured
+  plans (`site/plan.js`); the fit to the earth and the measured sizes in NOTES.md.
+- **Reviewed by:** Codex: unavailable; own check, flat and 3D.
+- **Left:** everything but the Marble Throne building and its garden is still "not built yet" on it.
+
 ## 2026-12-22: the front, the pool and the garden redrawn from close photos
 - **Changed:** the long pool as built: a low narrow coping, a pale stone shelf under the water, the deep turquoise
   channel, a granite south kerb with the spout stone, eight-sided fountain stubs with a broken spray (`long-pool.js`,

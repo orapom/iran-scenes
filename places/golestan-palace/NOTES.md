@@ -28,3 +28,23 @@ Each fact with its source. Inscriptions: the exact text and where it was confirm
 | Opening hours | the palace closes at 16:30, so night photos from the pool are rare | build log 2026-12-15 (pass 2, 20:11) |
 | Tile palette used | yellow #dcb04a, cream #eee3c6, cobalt #22479a, turquoise #2f9fb0, rose #d47f8c, blue ground #2c58a8, pink ground #e6bcae | `paint.js:19-23`, by eye; the review and the orchestrator say the real front reads as buff brick with mixed tiles, less cobalt |
 | Inscriptions | none modelled; no text confirmed | — |
+
+## Site map
+The scene is fitted to the earth on two things: the axis of the long pool (OpenStreetMap way 479537170, bearing 7.7°)
+and the middle of the iwan on the building's south front (way 312398799). Scene (0, 0, 0) is at 35.679598 N,
+51.419337 E; the scene's -z axis bears 7.7°. In the fit the real pool is about 69 m long and its north end lies 17.5 m
+from the front; the scene's is 60 m long and ends 11 m from it (the opening view was composed before the plan was
+found): a known gap, kept so that the opening view stays the classic one. OpenStreetMap draws the main palace about
+17 m deep; the nomination file's plan (Map 2-5) gives 36 m at the west end and 21 m at the east: the plan is followed.
+
+## Measured from the nomination file (maps at their printed scale bars)
+| Fact | Value | Source |
+|---|---|---|
+| Main palace, south front | 130 m; the portico 14 m wide, 4.4 m out, its west side 46.4 m from the west corner | Map 2-5 |
+| Salam Hall | 43 x 20.5 m, 877 m2, vault 10.88 m high, spans of 10.44 m, piers 0.8 x 1.4 m; white and pale blue stucco with small mirrors, mirror-work west wall, many-coloured tile floor | Map 2-5 and text pp. 28-31 |
+| Entrance stair | 22 marble steps between mirror-work walls | text |
+| Ivory Hall 325 m2; hall of vessels 32 x 9.5 m; Hall of Brilliance block 650 m2 | | text, Map 2-5 |
+| Shams-ol-Emareh | front about 40 m, 17.8 m deep; two towers 12.4 m square in front view with 14.6 m between; iwan 12.3 to 15 m wide and 7 m deep with two stone columns; great hall 89 m2, 7.66 m high; ground floor at +2.30 m; five storeys, 25 m, about 30 m with the pavilions | Map 2-8 and text |
+| Karim Khani nook | east front 15.5 m and a corner pier, 7 m deep, three arches each filled by three small ones on columns | Map 2-4; refs3/flickr_f12, f37, refs3/web/w1_055 |
+| Arcade wall | 90.6 m between the north lodging and Shams-ol-Emareh | Map 2-29, OpenStreetMap |
+| Wind-catchers building 786 m2; Diamond Hall 200 m2; tent house 179 m2 | | Maps 2-9, 2-10 and text |

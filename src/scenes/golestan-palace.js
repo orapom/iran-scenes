@@ -133,4 +133,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'golestan-palace', label: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' }, build };
+export default { id: 'golestan-palace', label: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' }, sitemap: () => import('./golestan-palace/sitemap.js'), build };
