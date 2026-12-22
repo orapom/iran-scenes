@@ -97,5 +97,12 @@ DONE-B
 
 ## Orchestrator, 16:55: part B checked and published; stopped until the owner says go on
 Checked on desktop: day, night, walking; phone by day; no console errors. GPU least 7.4 and 8.4 ms against 8.0 and 7.1 for the version before
-(machine busy: equal within the noise; 6 ms not reached). No outside review of pass 3 yet: start the next pass with one.
+(machine busy: equal within the noise; 6 ms not reached).
 The jacket on the ground reads as a black patch from the opening view: lighter cloth or nearer.
+Live site checked at 16:58, day and night: no console errors.
+Review of this version: `reviews/2026-12-22-codex-3.md` (realism 5, accuracy 6). Next pass, in this order:
+1. Pickers in real picking poses (`squatPick`, `kneelPick` when the people library has them); one group nearer, visible on the phone.
+2. Soil: fewer round stones; crumbly half-buried earth, crust with cracks in places (refs 04, 14, 19).
+3. Clumps of 5 to 15 flowers from one base, interlocking, no repeated fans (refs 04, 09); petals less alike, paler edges against the light.
+4. Contact shadows under flowers, people and buckets; a softer step from the field to the picked strip and the far plots.
+5. Night: rows readable in the middle distance. Then ruts and stubble on foot, and 6 ms GPU.

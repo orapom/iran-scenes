@@ -7,7 +7,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   sun. Soil near the eye lighter and warmer; clods fewer, uneven in size and number, two shapes. A white sack half full of flowers and a dark jacket by
   the pickers (`sack.js`, `jacket.js`, `heap.js`). The site map's plots, tracks, railway and pond painted on the land at their places (`around.js`) in place of the invented
   strips, low banks round the nearest. While walking, only the plants round the visitor are laid out again at each step, the far ones every 2.4 m.
-- **Reviewed by:** by eye against refs 14, 16, 04, 08, 09. Codex has not seen this version.
+- **Reviewed by:** by eye against refs 14, 16, 04, 08, 09; then Codex, `reviews/2026-12-22-codex-3.md` (realism 5, accuracy 6).
 - **Frame:** GPU 7.3-7.6 ms least; the live version in turn with it 7.2-7.6 (very busy machine). 2.1 M triangles (was 2.2). Laying out the plants: 6 ms median, was 17-19.
 - **Left:** GPU 6 ms not reached; neighbours not right on foot, still "not built" on the map; the jacket up close; squatting pickers (waiting for the shared pose).
 
