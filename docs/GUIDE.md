@@ -364,6 +364,10 @@ Most gain for the time: Sculta for architecture. Frame time was measured on a bu
 - The map: `node tools/make-terrain.mjs` (ETOPO 2022 and Natural Earth via `tools/terrain-fetch.mjs`, cached
   outside the repo).
 
+### 6.5.1 Mirror work (aine-kari)
+Small facets built as real tilted pyramids, in dark and light pieces, read closer to the photos than a flat sparkling
+texture. Working examples: `src/scenes/imam-reza-shrine/kit/aine.js` and `kit/mirror-vault.js`.
+
 ### 6.6 Downloads and size
 No image files unless clearly better than procedural ones; under 1.5 MB per scene (WebP/JPEG, made by you), unless the
 owner approves more for a tool trial. Heavy assets load lazily (dynamic `import()`), never on start-up.
@@ -466,6 +470,9 @@ explore: {
   the views a visitor can reach.
 - **Measure**: `?debug=1`, then `__view.frame()` in the console; `tools/work/shot.mjs` prints frame ms and start-up
   ms. For a part: `/<id>/?part=<p>&solo=1`, the frame with it shown minus hidden; record it in the registry's `cost`.
+- **On a busy machine one number means nothing**: with other builders running, the same view varies up to 2x. Build the
+  old and the new version, serve them on two ports and measure both in turn within one run; judge the difference, and
+  judge the budget itself only on a quiet machine.
 - **LOD**: full detail near, lighter far, simplest beyond (people and fish do this themselves; give your own parts two
   or three levels: the Blender statue has ~38k and ~7.5k triangles). Phones get the light versions.
 - **Lazy loading**: heavy parts and generated meshes come in by dynamic `import()` when needed or approached;
@@ -545,6 +552,9 @@ Every pass leaves the place more accurate, more detailed and more complete. A pa
 ---
 
 ## 13. Publishing as you go
+
+Working in your own worktree: `SRC=<your worktree> zsh tools/work/publish-part.sh <id> "<message>" [shared files]` takes the
+files from there instead of the main clone. No need for a script of your own.
 
 The owner's order (22 Dec 2026): everything goes live as soon as it is made, each part, each pass, each library
 change. After a part builds and you have checked it (day and night, desktop and phone, console clean, in budget):
