@@ -575,6 +575,9 @@ Every pass leaves the place more accurate, more detailed and more complete. A pa
 
 ## 13. Publishing as you go
 
+A shared file you edited from an older version is merged onto the live one when that is safe, and refused when both changed the
+same place: then take the live file, put your edit on it and publish again.
+
 Working in your own worktree: `SRC=<your worktree> zsh tools/work/publish-part.sh <id> "<message>" [shared files]` takes the
 files from there instead of the main clone. No need for a script of your own.
 
