@@ -47,18 +47,19 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   } else {
     if (!old) { const c = P(0, 0, 0.17); B.of('shutter').box(c[0], T - 0.26, c[2], w * 1.98, 0.25, 0.24, { yaw, col: SHUT[f.seed % SHUT.length], sky: S * 0.6, lamp: 0.5, skip: 't' }); }
     // the room, its light: shops keep their lamps on by day (lamp >= 1 is the mark, see mats.js)
-    const R = B.of(old ? 'old' : 'white'), rc = old ? [0.85, 0.82, 0.76] : PLAS[(f.seed >> 2) % PLAS.length], hr = hw - 0.09, top = old ? 2.6 : 3.05, k0 = old ? 1 : 1.25, o = (a, b) => ({ col: rc, sky: 0.22, lamp: [a, a, b, b].map((x) => Math.max(1, x * k0)) });
+    const dusk = roof === 'square', R = B.of(old || dusk ? 'old' : 'white'), rc = old || dusk ? [0.85, 0.82, 0.76] : PLAS[(f.seed >> 2) % PLAS.length], hr = hw - 0.09, top = old ? 2.6 : 3.05, k0 = old ? 1 : 1.25, o = (a, b) => ({ col: rc, sky: 0.22, lamp: [a, a, b, b].map((x) => (dusk ? 0.92 : Math.max(1, x * k0))) });
     R.quad(P(-hr, s, 0.32), P(-hr, s, D), P(-hr, top, D), P(-hr, top, 0.32), o(1, 1.2)); R.quad(P(hr, s, D), P(hr, s, 0.32), P(hr, top, 0.32), P(hr, top, D), o(1, 1.2)); q(R, -hr, s, hr, top, D, o(1, 1.2));
     R.quad(P(-hr, top, D), P(hr, top, D), P(hr, top, 0.32), P(-hr, top, 0.32), o(1.1, 1)); if (top > T) { R.quad(P(hr, T, 0.32), P(-hr, T, 0.32), P(-hr, top, 0.32), P(hr, top, 0.32), o(1, 1)); }
     for (const e of [-1, 1]) { const a = [e < 0 ? -w : hr, e < 0 ? -hr : w]; R.quad(P(a[0], s, 0.32), P(a[1], s, 0.32), P(a[1], T, 0.32), P(a[0], T, 0.32), o(1, 1)); }
     B.of(old ? 'earth' : 'terrazzo').quad(P(-hr, s, 0.32), P(hr, s, 0.32), P(hr, s, D), P(-hr, s, D), { ...o(1, 1), col: old ? [1, 1, 1] : [1.1, 1.08, 1.02] });
-    const g = B.of(old ? 'glow' : 'tube'); if (!old) for (const b of [1.2, 3]) if (b < D) g.bar(P(-0.6, top - 0.06, b), P(0.6, top - 0.06, b), 0.05, { col: [1, 1, 1] });
+    const g = B.of(old || dusk ? 'glow' : 'tube'); if (!old) for (const b of [1.2, 3]) if (b < D) g.bar(P(-0.6, top - 0.06, b), P(0.6, top - 0.06, b), 0.05, { col: [1, 1, 1] });
   }
   if (open && D > 2) { const z = d.out + 0.02, u = w * 1.5; B.of('spill').quad(P(-u, 0.016, -z), P(-u, 0.016, -z - 2.3), P(u, 0.016, -z - 2.3), P(u, 0.016, -z), { uv: [[0, 0], [0, 1], [1, 1], [1, 0]] }); }
   // over the door: a blank board, a cooler (today only)
-  if (!old && roof !== 'vault' && roof !== 'vaultOld') {
+  if (!old && roof !== 'vault' && roof !== 'vaultOld' && roof !== 'square') {
     const p = B.of('paint');
-    if (r() < 0.5) { const h = 0.55 + r() * 0.3, c = P(0, 0, -0.07); p.box(c[0], T + 0.12, c[2], w * (1.5 + r() * 0.4), h, 0.1, { yaw, col: SIGN[Math.floor(r() * SIGN.length)], sky: S * 0.75, lamp: 0.55 }); }
+    if (r() < 0.5) { const h = 0.55 + r() * 0.3, c = P(0, 0, -0.07); const bw = w * (1.5 + r() * 0.4), k = Math.floor(r() * SIGN.length), o = { yaw, sky: S * 0.75, lamp: 0.55 }, y = T + 0.12, G = [0.3, 0.3, 0.29]; B.of('sign').box(c[0], y, c[2], bw, h, 0.1, { ...o, col: SIGN[k] }); q(B.of('sign'), -bw / 2 + 0.06, y + h * 0.1, bw / 2 - 0.06, y + h * (0.24 + r() * 0.12), -0.123, { ...o, col: SIGN[(k + 2) % SIGN.length] });
+      for (const e of [0, h - 0.04]) p.box(c[0], y + e, c[2], bw + 0.05, 0.04, 0.14, { ...o, col: G, skip: '' }); for (const e of [-1, 1]) { const u = P(e * bw / 2, 0, -0.07); p.box(u[0], y, u[2], 0.04, h, 0.14, { ...o, col: G }); } if (r() < 0.5) for (const e of [-0.3, 0.3]) { const a = P(e * bw, y + h, -0.1), b = P(e * bw, y + h + 0.16, -0.42); p.bar(a, b, 0.022, { ...o, col: G }); p.box(b[0], b[1] - 0.05, b[2], 0.2, 0.06, 0.1, { ...o, col: [0.1, 0.1, 0.1] }); } }   // no lettering: framed, faded, some with lamps
     if (r() < 0.2 && roof === 'shed') { const c = P((r() - 0.5) * 1.2, 0, -0.42); p.box(c[0], 3.55, c[2], 0.85, 0.8, 0.75, { yaw, col: [0.5, 0.52, 0.5], sky: S * 0.8, lamp: 0.35, skip: '' }); for (let i = 0; i < 6; i++) p.box(c[0], 3.63 + i * 0.115, c[2], 0.7, 0.03, 0.78, { yaw, col: [0.09, 0.1, 0.1], sky: S * 0.8, lamp: 0.3 }); const e = P(0, 0, 0); p.bar([c[0], 3.55, c[2]], [e[0] + (c[0] - e[0]) * 0.4, 3.1, e[2] + (c[2] - e[2]) * 0.4], 0.04, { col: [0.1, 0.09, 0.08], sky: 0.4 }); }
   }
   roofOf(D);

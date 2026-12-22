@@ -1,4 +1,5 @@
 // Shoes on white racks either side and in rows before the door (ava-1, com-kazerunhistoricalbazaar).
+import { pack } from '../packs.js';
 import { viewer, box, shoe, shelves, pick, cols } from './kit.js';
 export const meta = {
   id: 'kazerun-bazaar/shoes', name: { fa: 'کفش', en: 'Shoes' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
@@ -10,6 +11,6 @@ export function stock(B, r) {
   for (const s of [-1, 1]) shelves(B, s, 6, put, { dy: 0.34, y0: 0.4, step: 0.29, depth: 0.32, col: [0.8, 0.8, 0.78] });
   shelves(B, 0, 6, put, { dy: 0.34, step: 0.29, col: [0.8, 0.8, 0.78] });
   for (const x of [-0.98, 0.98]) for (let l = 0; l < 3; l++) { box(B, 'paint', x, 0, 0.18 + (2 - l) * 0.24, 0.6, 0.16 + l * 0.2, 0.24, [0.75, 0.75, 0.73]); for (const e of [-0.17, 0.12]) { const c = pick(r, C); shoe(B, x + e - 0.05, 0.16 + l * 0.2, 0.18 + (2 - l) * 0.24, 0, c); shoe(B, x + e + 0.05, 0.16 + l * 0.2, 0.18 + (2 - l) * 0.24, 0, c); } }
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) box(B, 'paint', -0.6 + i * 0.3, 0.16 + j * 0.12, -3.6, 0.28, 0.115, 0.17, pick(r, cols('#d9d2c2', '#b0483a', '#3f6fa3', '#f2efe8')));
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) pack(B, -0.6 + i * 0.3, 0.16 + j * 0.12, -3.6, 0.28, 0.115, 0.17, 4 + Math.floor(r() * 12));
 }
 export const build = viewer(stock);

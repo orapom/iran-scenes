@@ -14,7 +14,7 @@ export const meta = {
 
 export const STYLE = {
   vault: { spring: 2.85, rise: 1.65, pier: 0.46, out: 0.2, drop: 0.17, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8 },
-  vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.34 },
+  vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28 },
 };
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x) => { const a = Math.min(1, Math.abs(x)); return 0.62 * Math.sqrt(1 - a * a) + 0.38 * (1 - a); };
@@ -53,7 +53,8 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
       const Q = (s, t, y1) => P(s, side * t, y1), foot = [0.86, 0.84, 0.8].map((k, j) => k * col[j]), o = (k) => ({ col, sky: [sk * 0.7, sk * 0.7, sk, sk], lamp: [0.3, 0.3, 0.5, 0.5].map((e) => e * k) });
       const F = side > 0 ? [b, a] : [a, b];
       for (const [y0, y1, c2] of [[0, 0.5, foot], [0.5, st.spring, col]]) W.quad(Q(F[0], hi, y0), Q(F[1], hi, y0), Q(F[1], hi, y1), Q(F[0], hi, y1), { ...o(1), col: c2 });
-      W.quad(Q(F[0], hw + 0.02, 0), Q(F[0], hi, 0), Q(F[0], hi, st.spring), Q(F[0], hw + 0.02, st.spring), o(0.8)); W.quad(Q(F[1], hi, 0), Q(F[1], hw + 0.02, 0), Q(F[1], hw + 0.02, st.spring), Q(F[1], hi, st.spring), o(0.8));
+      const shut = (s) => end && (s === 0 || s === L);   // a lane's end is closed by its portal
+      if (!shut(F[0])) W.quad(Q(F[0], hw + 0.02, 0), Q(F[0], hi, 0), Q(F[0], hi, st.spring), Q(F[0], hw + 0.02, st.spring), o(0.8)); if (!shut(F[1])) W.quad(Q(F[1], hi, 0), Q(F[1], hw + 0.02, 0), Q(F[1], hw + 0.02, st.spring), Q(F[1], hi, st.spring), o(0.8));
     }
   }
   // the loose wires along the piers and under the crown, a bulb now and then (every photo)

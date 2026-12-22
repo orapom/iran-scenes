@@ -28,6 +28,8 @@ a little further back so that the wall's top and the sky show. The same camera s
 | shops and lane floors | `shops.js` | one per bay, about 620 (bays laid out along the lanes, not a survey) |
 | goods of the trades | `goods/*.js` | instanced round the visitor |
 | coppersmiths' square, motorcycle | `square.js`, `motorbike.js` | after `koj-3` |
+| wear, cables and fittings of its walls | `square-walls.js` | after `koj-3`, `ava-6` |
+| cartons and packets | `packs.js` | drawn, no lettering |
 | streets, Shohada Square, cars | `streets.js`, `car.js` | today only |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |

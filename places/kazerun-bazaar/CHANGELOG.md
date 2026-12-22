@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, the opening view
+- **Changed:** checked against `koj-3` and `ava-6`: one great pan on a hook in place of the discs hung on the walls; walls with cracks, cement
+  repairs, a dirt line, an uneven top, cables, a downpipe and a meter box; the crusted pier right of the shutter; the square's shops half dark
+  by day with steel racks, kettles, sieves, stools; drawn cartons and packets (no lettering) in place of plain boxes; skirts on the burners and
+  a barrow; spun, dulled metal; worn, patched, dusty paving; no sign boards on the square (the photos show none), framed and faded elsewhere.
+- **Reviewed by:** the orchestrator's findings on the live first version.
+- **Left:** see README, Known gaps.
+
 ## 2026-12-22: first version
 - **Changed:** the whole bazaar at its plan from the satellite image: vaulted, metal-roofed and board-roofed lanes, about 620 shops with
   the goods of their trades, the coppersmiths' and dyers' squares, Shohada Square and the streets, houses round them, people, day and night,

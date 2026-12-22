@@ -1,5 +1,6 @@
 // The coppersmiths' trade today: spun aluminium cauldrons in stacks, round trays, black iron gas burners, blue stove frames,
 // cardboard boxes, kitchen ware on shelves (koj-3, ava-6). In the 1920s the same in tinned copper.
+import { pack } from '../packs.js';
 import { ground, viewer, box, turned, shelves, at, pick, cols, FLOOR, shade } from './kit.js';
 export const meta = {
   id: 'kazerun-bazaar/pots', name: { fa: 'دیگ و سینی و اجاق', en: 'Cauldrons, trays and burners' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
@@ -16,7 +17,8 @@ export function burner(B, x, z, yaw = 0, s = 1, y0 = 0, c = IRON) {   // a squar
   if (y0 === 0 && z > -0.25) ground(B, x, z, 0.5 * s); const co = Math.cos(yaw), si = Math.sin(yaw), b = B.of('paint'), o = { col: c, ...at(z) }, h = 0.32 * s, w = 0.52 * s, P = (a, y, d) => [x + a * co + d * si, y0 + y, z - a * si + d * co];
   for (const [a, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) b.bar(P(a * w / 2, 0, d * w / 2), P(a * w / 2, h, d * w / 2), 0.045 * s, o);
   for (const y of [h - 0.05 * s, h * 0.6]) for (const [a, d, e, f] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) b.bar(P(a * w / 2, y, d * w / 2), P(e * w / 2, y, f * w / 2), 0.05 * s, o);
-  for (const r of [0.15, 0.08]) turned(B, 'paint', x, y0 + h - 0.09 * s, z, [[r * s * 0.8, 0], [r * s, 0], [r * s, 0.05], [r * s * 0.8, 0.05], [r * s * 0.8, 0]], shade(c, 1.5), 18);
+  for (const [a, d, e] of [[0, 1, 0], [0, -1, 0], [1, 0, 1], [-1, 0, 1]]) { const q = P(a * w / 2, h * 0.62, d * w / 2); b.box(q[0], q[1], q[2], w, h * 0.34, 0.012, { yaw: yaw + e * Math.PI / 2, ...o, col: shade(c, 1.3) }); }   // the skirt
+  for (const r of [0.2, 0.15, 0.08]) turned(B, 'paint', x, y0 + h - 0.09 * s, z, [[r * s * 0.8, 0], [r * s, 0], [r * s, 0.05], [r * s * 0.8, 0.05], [r * s * 0.8, 0]], shade(c, 1.5), 18);
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; b.bar(P(Math.cos(a) * 0.1 * s, h, Math.sin(a) * 0.1 * s), P(Math.cos(a) * 0.25 * s, h + 0.012, Math.sin(a) * 0.25 * s), 0.028 * s, o); }
 }
 export function dish(B, x, y, z, r, tilt, yaw, c = ALU) {   // a tray leaning on something: faces the lane, leaning back by tilt
@@ -26,9 +28,9 @@ export function dish(B, x, y, z, r, tilt, yaw, c = ALU) {   // a tray leaning on
 export function stock(B, r, old = false) {
   const c = old ? COPPER : ALU, c2 = old ? TIN : ALU;
   stack(B, -0.95, 0.42, 0.3, 4, r, 0, c); stack(B, -0.45, 0.62, 0.21, 3, r, 0, c2); stack(B, 0.98, 0.5, 0.26, 3, r, 0, c);
-  if (!old) { burner(B, 0.35, 0.75, 0.2, 0.9); burner(B, 0.92, 1.05, -0.15, 1.05); box(B, 'paint', 0.35, 0, 0.3, 0.4, 0.3, 0.32, BOX[0], 0.2); box(B, 'paint', 0.33, 0.3, 0.3, 0.36, 0.24, 0.3, pick(r, BOX), -0.1); }
-  dish(B, -1.1, 1.55, 0.06, 0.27, 0.1, 0, c2); dish(B, 1.12, 1.5, 0.06, 0.24, 0.1, 0, c);
-  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.12) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? box(B, 'paint', x, y, z, 0.26, 0.22, 0.26, pick(r, BOX), yaw) : pot(B, x, y, z, k, k * (0.9 + r()), l % 2 ? c2 : c); }, { step: 0.36, dy: 0.44, col: old ? [0.3, 0.2, 0.13] : undefined });
+  if (!old) { burner(B, 0.35, 0.75, 0.2, 0.9); burner(B, 0.92, 1.05, -0.15, 1.05); pack(B, 0.35, 0, 0.3, 0.4, 0.3, 0.32, 0, { yaw: 0.2, sky: 0.5, lamp: 0.62 }); pack(B, 0.33, 0.3, 0.3, 0.36, 0.24, 0.3, 2, { yaw: -0.1, sky: 0.5, lamp: 0.62 }); }
+  dish(B, 1.0, 0.36, 0.14, 0.34, 0.3, 0, c2);
+  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.12) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? pack(B, x, y, z, 0.26, 0.22, 0.26, Math.floor(r() * 4), { yaw }) : pot(B, x, y, z, k, k * (0.9 + r()), l % 2 ? c2 : c); }, { step: 0.36, dy: 0.44, col: old ? [0.3, 0.2, 0.13] : undefined });
   shelves(B, 0, 4, (x, y, z) => { if (r() < 0.6) dish(B, x, y + 0.17, z - 0.1, 0.16, 0.15, 0, c2); else pot(B, x, y, z, 0.13, 0.2, c); }, { dy: 0.5, step: 0.38, col: old ? [0.3, 0.2, 0.13] : undefined });
   for (let i = 0; i < 5; i++) dish(B, -0.8 + i * 0.4, 2.32 + r() * 0.05, -0.3, 0.13, 0.1, 0, i % 2 ? c : c2);
 }
