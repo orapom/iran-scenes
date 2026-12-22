@@ -61,6 +61,8 @@ export function goldPlates(key, o = {}) {
 //   sheen (0..3: bright streaks where the polished plate mirrors the lamps by night),
 //   pools (metres between the floodlights at the foot of a wall: their light then lies in pools, not evenly),
 //   floodY: Vector3(base height, fade height, facing weight), floodDir (the side the lamps stand on), normal (scale),
+//   spots ([count, height, reach, strength]): lamps standing in a ring at the foot of a dome or shaft: a pool of light over
+//   each, fading upward (`fade`: how fast the whole wash fades with height, exponent, default 1),
 //   facets (mirror-mosaic facet size in metres: the gilding broken into glints), key (shader cache key).
 export function goldMaterial(S, tex, o = {}) {
   const m = new MeshStandardMaterial({
@@ -100,10 +102,12 @@ export function goldMaterial(S, tex, o = {}) {
           // lamps low round the building: brightest near the foot of each part, and a sheen where the plate mirrors them
           vec3 vR = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
           float sheen = ${(o.sheen ?? 0).toFixed(2)} * pow(clamp(1.0 - abs(vR.y - 0.02) * 1.7, 0.0, 1.0), 3.0) * (0.55 + 0.45 * sin(atan(vR.z, vR.x) * 7.0));
-          totalEmissiveRadiance += uLamp * ${(o.flood ?? 1).toFixed(3)} * 0.75 * uFlood * diffuseColor.rgb * mix(1.0, face, uFloodY.z) * mix(1.0, ${(o.upMin ?? 0.45).toFixed(2)}, hh) * (0.6 + 0.6 * gT.r * gT.r) * (1.0 + sheen)${o.pools ? ` * (1.0 + (1.0 - hh) * (1.0 - hh) * 0.9 * (sin((vWp.x + vWp.z) * ${(6.2832 / o.pools).toFixed(3)}) - 0.15))` : ''};
+          totalEmissiveRadiance += uLamp * ${(o.flood ?? 1).toFixed(3)} * 0.75 * uFlood * diffuseColor.rgb * mix(1.0, face, uFloodY.z) * mix(1.0, ${(o.upMin ?? 0.45).toFixed(2)}, pow(hh, ${(o.fade ?? 1).toFixed(2)})) * (0.6 + 0.6 * gT.r * gT.r) * (1.0 + sheen)${o.pools ? ` * (1.0 + (1.0 - hh) * (1.0 - hh) * 0.9 * (sin((vWp.x + vWp.z) * ${(6.2832 / o.pools).toFixed(3)}) - 0.15))` : ''};
+          ${o.spots ? `{ float sa = pow(0.5 + 0.5 * cos(atan(vWn.z, vWn.x) * ${o.spots[0].toFixed(1)}), 9.0), sy = (vWp.y - ${o.spots[1].toFixed(2)}) / ${o.spots[2].toFixed(2)};
+            totalEmissiveRadiance += uLamp * ${o.spots[3].toFixed(2)} * uFlood * diffuseColor.rgb * sa * exp(-sy * sy * (sy < 0.0 ? 6.0 : 1.0)); }` : ''}
         }`);
   };
-  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '');
+  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-${o.spots ?? 0}-${o.fade ?? 1}-${o.flood ?? 1}-${o.upMin ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '');
   return m;
 }
 

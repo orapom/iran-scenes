@@ -9,21 +9,21 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 
 // half-width of a pointed arch (half-span hw, springing at `spring`, apex at `apex`) at height y: two-centred when it is
 // taller than its half-span; a lower one is drawn four-centred, as the wide Persian arches are (full shoulders, then
-// nearly straight to the point)
-export function archAt(hw, spring, apex, y) {
+// nearly straight to the point); `pow` sets how sharp that low arch's point is (2.3 blunt, 1.8 sharp)
+export function archAt(hw, spring, apex, y, pow = 2.3) {
   if (y <= spring) return hw;
   const H = apex - spring; if (y >= apex) return 0;
-  if (H < hw * 1.12) return hw * (1 - Math.pow((y - spring) / H, 2.3));
+  if (H < hw * 1.12) return hw * (1 - Math.pow((y - spring) / H, pow));
   const c = Math.max(0, (H * H - hw * hw) / (2 * hw)), R = hw + c;
   return Math.max(0, -c + Math.sqrt(Math.max(0, R * R - (y - spring) * (y - spring))));
 }
 
 // outline of an arched opening: [x, y] points, bottom left → up the left jamb → over the arch → down → bottom right
-export function archPts(x0, x1, y0, spring, apex, n = 12) {
+export function archPts(x0, x1, y0, spring, apex, n = 12, pow = 2.3) {
   const hw = (x1 - x0) / 2, cx = (x0 + x1) / 2, P = [[x0, y0], [x0, spring]];
-  for (let i = 1; i < n; i++) { const y = spring + (apex - spring) * Math.pow(i / n, 0.8); P.push([cx - archAt(hw, spring, apex, y), y]); }
+  for (let i = 1; i < n; i++) { const y = spring + (apex - spring) * Math.pow(i / n, 0.8); P.push([cx - archAt(hw, spring, apex, y, pow), y]); }
   P.push([cx, apex]);
-  for (let i = n - 1; i >= 1; i--) { const y = spring + (apex - spring) * Math.pow(i / n, 0.8); P.push([cx + archAt(hw, spring, apex, y), y]); }
+  for (let i = n - 1; i >= 1; i--) { const y = spring + (apex - spring) * Math.pow(i / n, 0.8); P.push([cx + archAt(hw, spring, apex, y, pow), y]); }
   P.push([x1, spring], [x1, y0]);
   return P;
 }

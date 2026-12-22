@@ -11,8 +11,9 @@ no image files, no photos. First used by `imam-ali-shrine`; written so other shr
 | `gold.js` | `goldPlates(key, { rows, cols, seam, vary, net })`, `goldMaterial(S, tex, { rep or world, flood, sheen, pools })` | plates in courses or a net of lozenges; its own floodlight at night |
 | `tiles.js` | `tilePainter({ W, H, w, h })` in metres: `field`, `border`, `star`, `fill`, `outline`, `brick`; `tileMaterial` | painted tile sheets |
 | `marble.js` | `marblePaving`, `marbleMaterial` | world-mapped polished slabs with dark strips |
-| `mirror.js` | `mirrorMaterial(S, { facet, cell, line, gold })` | mirror mosaic in the shader, from world position |
+| `mirror.js` | `mirrorMaterial(S, { facet, cell, line, gold })`, or `{ girih: 0.42, blue }` | mirror mosaic in the shader, from world position |
 | `arch.js` | `archAt`, `archPts`, `rectPts`, `nicheGeometry` | arch outlines (two- or four-centred) and recesses |
+| `ornament.js` | `arab`, `band`, `shamsa`, `vase`, `brickEdge`, `girih` on a `tilePainter`; `islimi(px, colours)` | fine mirrored arabesque at true scale, medallions, vase panels, guard borders, brick-edged arches |
 | `muqarnas.js` | `muqarnasHood({ W, D, zs, zt, start, tiers, cell })` | a light hood in code, for middle distances |
 | `sculta-mesh.js`, `sculta/convert.mjs` | sculta `.glb` → a compact module with baked occlusion → geometry | hoods seen close (imam-ali-shrine/sculta) |
 | `textures.js` | data textures, normal maps from heights, noise, a cache per renderer | helpers |
@@ -26,3 +27,4 @@ NOTES.md); until then a band carries scrolls.
 
 ## Changes
 - 22 Dec 2026: first version, with `imam-ali-shrine`.
+- 2026-12-22 (imam-ali-shrine, pass 1): new `ornament.js`. New options, all off by default, so nothing changes for present users: `mirrorMaterial` `girih` (six-pointed stars, metres apart) and `blue`; `goldMaterial` `spots` ([count, height, reach, strength]) and `fade`; `archAt` / `archPts` last argument `pow` (2.3 as before; lower is sharper).

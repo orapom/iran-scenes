@@ -6,8 +6,6 @@ import { Group, Mesh, PlaneGeometry, BoxGeometry, InstancedMesh, Object3D, MeshS
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
-import { faceGeometry, bayGeometries } from './arcade.js';
-import { rectPts } from '../../lib/shrine/arch.js';
 
 export const meta = {
   id: 'imam-ali-shrine/city', name: { fa: 'شهر پیرامون حرم', en: 'The city round the shrine' },
@@ -19,12 +17,12 @@ export const meta = {
 
 function facade(night) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(5); g.fillStyle = night ? '#000' : '#cbbfa9'; g.fillRect(0, 0, 256, 256);
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const lit = R() < 0.16; g.fillStyle = night ? (lit ? (R() < 0.7 ? '#e8b46a' : '#cfe0ff') : '#000') : R() < 0.2 ? '#8d8576' : '#77716a'; g.fillRect(i * 51 + 16, j * 64 + 22, 17, 22); if (!night) { g.fillStyle = 'rgba(90,75,55,0.25)'; g.fillRect(i * 51 + 16, j * 64 + 44, 17, 7); } }
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { const lit = R() < 0.16; g.fillStyle = night ? (lit ? (R() < 0.7 ? '#e8b46a' : '#cfe0ff') : '#000') : R() < 0.2 ? '#8d8576' : '#77716a'; g.fillRect(i * 51 + 13, j * 64 + 20, 24, 24); if (!night) { g.fillStyle = '#e4dac6'; g.fillRect(i * 51 + 10, j * 64 + 45, 30, 3); g.fillStyle = 'rgba(90,75,55,0.25)'; g.fillRect(i * 51 + 16, j * 64 + 44, 17, 7); } }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 4; return t;
 }
 
 export function build(ctx) {
-  const { M, U } = shared(ctx), g = new Group(), R = rng(1202), d = new Object3D(), list = [], c = new Color(); g.name = 'city';
+  const { U } = shared(ctx), g = new Group(), R = rng(1202), d = new Object3D(), list = [], c = new Color(); g.name = 'city';
   const ground = new Mesh(new PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#a4957d', roughness: 1 }));
   { // leave out the shrine's own ground: four strips round it
     const S = [[-3000, -140, -3000, 3000], [160, 3000, -3000, 3000], [-140, 160, -3000, -150], [-140, 160, 150, 3000]];
@@ -33,9 +31,9 @@ export function build(ctx) {
   const step = 15;
   for (let x = -760; x < 760; x += step) for (let z = -760; z < 760; z += step) {
     const px = x + R() * 6, pz = z + R() * 6, r = Math.max(Math.abs(px - 12), Math.abs(pz)), far = Math.hypot(px, pz);
-    if (r < 92 || (px < -40 && Math.abs(pz) < 85 && px > -330) || Math.abs(pz + 6) < 6 && px > 0) continue;   // the shrine, Sahn Fatimah, the bazaar street
+    if ((px > -92 && px < 112 && pz > -124 && pz < 90) || (px < -40 && Math.abs(pz) < 82 && px > -330) || Math.abs(pz + 2) < 9 && px > 0 || Math.abs(pz + 90) < 10 && px > 80) continue;   // the shrine and its tents, Sahn Fatimah, the bazaar street
     if (R() < far / 950) continue;
-    const tall = far > 130 && R() < 0.045, h = tall ? 15 + R() * 14 : 5 + R() * 6.5;
+    const tall = R() < (r < 200 ? 0.13 : 0.05), h = tall ? 19 + R() * 13 : 5 + R() * 6.5;   // hotels of six to ten storeys stand close by (a08, b10)
     list.push([px, pz, 10 + R() * 7, h, 10 + R() * 7, R()]);
   }
   const box = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), day = facade(false), lit = facade(true);
@@ -48,14 +46,10 @@ export function build(ctx) {
       #endif`);
   };
   const B = new InstancedMesh(box, mat, list.length); B.castShadow = false;
-  list.forEach(([x, z, w, h, l, k], i) => { d.position.set(x, 0.5, z); d.scale.set(w, h, l); d.updateMatrix(); B.setMatrixAt(i, d.matrix); B.setColorAt(i, c.set(k < 0.5 ? '#ded3bd' : k < 0.8 ? '#c9b591' : k < 0.93 ? '#e9e6df' : '#b28a6c').multiplyScalar(1.0 + 0.25 * ((k * 17) % 1))); });
+  list.forEach(([x, z, w, h, l, k], i) => { d.position.set(x, 0.5, z); d.scale.set(w, h, l); d.updateMatrix(); B.setMatrixAt(i, d.matrix); B.setColorAt(i, c.set(k < 0.45 ? '#e9e2d3' : k < 0.75 ? '#dccfb6' : k < 0.95 ? '#f4f2ec' : '#c2a48c').multiplyScalar(1.25 + 0.3 * ((k * 17) % 1))); });
   g.add(B);
   // tanks and stair heads on the roofs
   const near = list.filter(([x, z]) => Math.hypot(x, z) < 320), T = new InstancedMesh(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#cfc8ba', roughness: 0.8 }), near.length); near.forEach(([x, z, w, h, l, k], i) => { d.position.set(x + w * (k - 0.5) * 0.5, 0.5 + h, z + l * ((k * 7) % 1 - 0.5) * 0.5); d.scale.set(1.5 + k * 2, 1.2 + k * 1.4, 2); d.updateMatrix(); T.setMatrixAt(i, d.matrix); }); g.add(T);
-  // the wall of Sahn Fatimah west of the shrine: two tiers of the same arched bays, standing back (c03, b10)
-  const fr = [], bay = bayGeometries(6.2, 'blind', 1).front[0]; for (let i = -12; i <= 12; i++) fr.push(bay.clone().rotateY(Math.PI / 2).translate(-92, 0.5, i * 6.2));
-  const wall = new Mesh(mergeGeometries(fr), M.block), mass = new Mesh(new BoxGeometry(226, 12.6, 160).translate(-205.1, 6.5, 0), M.roof); g.add(wall, mass);
-  const low = new Mesh(mergeGeometries([faceGeometry(rectPts(-80, 80, 0, 0.9), [], 0).rotateY(Math.PI / 2).translate(-92, 12.8, 0)]), M.stone); g.add(low);
   g.traverse((o) => { o.userData.noCollide = true; });
   g.userData.applyColors = () => { mat.emissiveIntensity = 0.75 * U.uLamp.value; };
   return g;

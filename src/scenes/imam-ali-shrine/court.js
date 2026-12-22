@@ -7,7 +7,8 @@ import { Group, Mesh, PlaneGeometry, CylinderGeometry, InstancedMesh, Object3D, 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COURT, PLATFORM, BLOCK, SIDE, ARC_D } from './plan.js';
 import { shared } from './context.js';
-import { boxGeometry } from './arcade.js';
+import { boxGeometry, ribbon } from './arcade.js';
+import { archPts } from '../../lib/shrine/arch.js';
 import { carpet } from './interior-sheet.js';
 
 export const meta = {
@@ -31,25 +32,28 @@ export function build(ctx) {
   const floor = new Group(); floor.name = 'paving';   // round the shrine block, whose own floors lie inside it
   floor.add(plane(C.x0 - 0.2, C.x1 + 0.2, C.z0 - 0.2, BLOCK.z0, 0, M.marble), plane(C.x0 - 0.2, C.x1 + 0.2, BLOCK.z1, C.z1 + 0.2, 0, M.marble), plane(BLOCK.x1, C.x1 + 0.2, BLOCK.z0, BLOCK.z1, 0, M.marble)); root.add(floor);
   // the street outside, 0.6 m up
-  const W = ARC_D, st = new MeshStandardMaterial({ color: new Color('#a99f8e'), roughness: 0.95 }), street = new Group(); street.name = 'street';
-  street.add(plane(-140, 160, -150, C.z0 - W, 0.6, st), plane(-140, 160, C.z1 + W, 150, 0.6, st), plane(-140, C.x0 - W, C.z0 - W, C.z1 + W, 0.6, st), plane(C.x1 + W, 160, C.z0 - W, C.z1 + W, 0.6, st)); root.add(street);
+  const W = ARC_D, st = new MeshStandardMaterial({ color: new Color('#b9b1a2'), roughness: 0.95 }), street = new Group(); street.name = 'street';
+  // (round the northern halls and al-Ra's mosque, whose floors lie at the courtyard's level)
+  for (const [x0, x1, z0, z1] of [[-140, 160, -150, -68.6], [-140, 160, C.z1 + W, 150], [-140, -44.5, -68.6, C.z1 + W], [-44.5, C.x0 - W, BLOCK.z1, C.z1 + W], [C.x1 + W, 160, C.z0 - W, C.z1 + W], [70, 160, -68.6, C.z0 - W]]) street.add(plane(x0, x1, z0, z1, 0.6, st)); root.add(street);
   // ---- the platform: marble top, its sides, the low wall with the silver railing on its east edge
-  const top = plane(P.x0, P.x1, -SIDE.in, SIDE.in, P.h, M.marble); root.add(top);
+  const top = plane(P.x0, P.x1, -SIDE.in, SIDE.in, P.h, M.greenStone); { const uv = top.geometry.attributes.uv, q = top.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, q.getX(i), q.getZ(i)); } root.add(top);
   const sides = new Mesh(boxGeometry(P.x0, P.x1, 0, P.h - 0.01, -SIDE.in, SIDE.in), M.greenStone); sides.receiveShadow = true; root.add(sides);
   const wall = new Mesh(boxGeometry(P.x1 - 0.3, P.x1 + 0.05, 0, P.h + P.wall, -SIDE.in, SIDE.in), M.greenStone); wall.castShadow = wall.receiveShadow = true; root.add(wall);
   const y0 = P.h + P.wall, n = 84, d = new Object3D(), posts = new InstancedMesh(new CylinderGeometry(0.022, 0.022, P.rail, 5), M.silver, n + 1);
   for (let i = 0; i <= n; i++) { d.position.set(P.x1 - 0.12, y0 + P.rail / 2, -SIDE.in + i * 2 * SIDE.in / n); d.updateMatrix(); posts.setMatrixAt(i, d.matrix); }
   const rails = [0.12, P.rail].map((y) => boxGeometry(P.x1 - 0.16, P.x1 - 0.08, y0 + y - 0.05, y0 + y, -SIDE.in, SIDE.in));
   for (let i = 0; i <= 12; i++) { const z = -SIDE.in + i * 2 * SIDE.in / 12; rails.push(boxGeometry(P.x1 - 0.19, P.x1 - 0.05, y0, y0 + P.rail + 0.08, z - 0.07, z + 0.07)); }
+  // the panels of the railing: a row of small pointed arches in silver-blue (a08)
+  { const n = 60, w = 2 * SIDE.in / n, list = []; for (let i = 0; i < n; i++) { const z = -SIDE.in + (i + 0.5) * w; list.push(ribbon(archPts(-w / 2 + 0.03, w / 2 - 0.03, 0.12, 0.4, 0.66, 5), 0.035, 0).rotateY(Math.PI / 2).translate(P.x1 - 0.09, y0, z)); } const a = new Mesh(mergeGeometries(list), new MeshStandardMaterial({ color: '#b9c6d8', roughness: 0.35, metalness: 0.5, side: 2 })); a.userData.noCollide = true; root.add(a); }
   const rm = new Mesh(mergeGeometries(rails), M.silver); rm.castShadow = true; root.add(posts, rm);
   // ---- the carpets
-  const phone = Math.min(innerWidth, innerHeight) < 600, px = phone ? 256 : 512, mats = [];
+  const phone = Math.min(innerWidth, innerHeight) < 600, px = phone ? 512 : 1024, mats = [];
   const rug = (field, border, medal, geos, name) => { const t = carpet(px, field, border, medal), m = new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }), q = new Mesh(mergeGeometries(geos), m); mats.push(m); q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
   const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0;
-  rug('#3f5f7d', '#7c2b29', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
-  rug('#8a2c2b', '#6b2020', '#a04a3c', [laid(e0, e1, -a, a, 3, 2, 0.012), laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2.9, 4.05, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2.9, 4.05, 0.012)], 'carpets-red');
-  rug('#6d6a45', '#6a3a3a', '#8d7a4a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
+  rug('#4f7d99', '#a33c37', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
+  rug('#a83038', '#8a2229', '#c9b69a', [laid(e0, e1, -a, a, 3, 2, 0.012), laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2.9, 4.05, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2.9, 4.05, 0.012)], 'carpets-red');
+  rug('#7d7a48', '#7d5a5c', '#a9955a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
   root.userData.floors = [floor, street, top, sides, wall];
-  root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.3 * U.uLamp.value; };
+  root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.13 * U.uLamp.value; };
   return root;
 }

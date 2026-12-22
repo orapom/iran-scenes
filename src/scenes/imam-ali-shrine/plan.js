@@ -29,14 +29,14 @@ export const RAWDA = { half: 6.5, outer: 9.94, h: 12.0, axisW: 5.0, recess: 1.75
 export const RIWAQ = { x0: -13.4, x1: 15.1, z0: -15.5, z1: 15.2, h: 9.4 };            // p01: 28.5 x 30.7 (HAYD 30 x 31)
 // the gold front: the tiled wings' face at BLOCK.x1, the gold mass between the minarets standing 4.9 m before it
 export const FRONT = { x: 22.7, back: 18.1, gold: 10.0, h: 12.2, mid: 6.8, midH: 15.6, zHalf: 20.7 };
-export const IWAN = { w: 8.2, apex: 13.7, spring: 9.9, hood: 7.5, tiers: 9, depth: 4.6 };   // A: 8.20 x 13.7 m
+export const IWAN = { w: 8.2, apex: 13.7, spring: 10.2, pow: 1.85, hood: 7.5, tiers: 9, depth: 4.6 };   // A: 8.20 x 13.7 m
 // the platform before the iwan, 33 m long inside the side halls (A), its wall 0.9 m and silver railing 0.75 m (B)
 export const PLATFORM = { x0: 17.8, x1: 30.5, z0: -20.7, z1: 20.7, h: 1.0, wall: 0.55, rail: 0.75 };
 // the tiled halls on the platform's north and south ends (p01, a07, n13): x to the platform's edge, 4.8 m high
 export const SIDE = { x0: 17.8, x1: 30.5, in: 15.2, out: 20.7, h: 4.6 };
 
 // minarets (A: 2.5-2.75 m across, one balcony; heights from p01 and b10, 29.6 m to the top as the official tour says)
-export const MINARET = { x: 22.4, z: 11.85, r: 1.36, foot: 2.4, band: [17.0, 18.35], corbel: 19.75, panel: 21.1, open: 22.5, flange: 22.85, upper: 26.0, cap: 28.0, top: 29.7, rUp: 1.04, rGal: 2.0 };
+export const MINARET = { x: 22.4, z: 11.85, r: 1.36, foot: 2.4, band: [17.0, 18.35], corbel: 19.75, panel: 21.3, open: 22.4, flange: 22.85, upper: 26.0, cap: 28.0, top: 29.7, rUp: 1.04, rGal: 2.0 };
 
 // the dome (A: 16.6 m across; 18.15 m from the foot of its blue band to the finial's top; profile traced from b10)
 export const DOME = { rMax: 8.3, drumR: 8.12, drum: [11.6, 14.5], band: [14.5, 15.96], base: 15.96, tip: 28.56, top: 32.65, windows: 12, win: { w: 2.1, sill: 11.9, h: 2.45 } };
@@ -52,12 +52,24 @@ export const GATES = {
   saa: { side: 'e', at: -0.3, w: 7.4, h: 13.0, open: 5.0, apex: 10.6, door: [3.6, 4.6] },
   muslim: { side: 'e', at: -8.4, w: 5.2, open: 3.3, door: [3.3, 4.0] },
   ulama: { side: 'n', at: 0.2, w: 7.6, h: 12.9, open: 5.2, apex: 10.6, door: [3.0, 4.2], closed: true },
-  tusi: { side: 'n', at: 12.2, w: 5.4, open: 3.3, door: [3.3, 4.0], hall: 19 },
+  tusi: { side: 'n', at: 12.2, w: 5.4, open: 3.3, door: [3.3, 4.0], hall: 18.5 },
   qibla: { side: 's', at: 0.2, w: 7.6, h: 12.9, open: 5.2, apex: 10.6, door: [3.48, 4.3] },
   faraj: { side: 'w', at: 33.3, w: 5.1, open: 3.2, door: [3.2, 4.3] },
 };
 // the clock tower over Bab al-Sa'a: 14 m above the second storey (B), its stages traced from b10
 export const CLOCK = { w: 4.1, shaft: [12.3, 15.4], balcony: 15.4, faces: [15.6, 18.5], cornice: 19.5, lantern: [19.6, 21.6], dome: 24.0, top: 26.3 };
+
+// the northern halls on p01 (north-halls.js): x0, x1 and z0, z1
+export const HALLS = {
+  domed: { x: [-9.4, 9.1], z: [-62.0, COURT.z0 - 2.95], fa: 'تالار گنبددار شمالی', en: 'Domed northern hall' },
+  west: { x: [-42.7, -25.6], z: [-66.8, COURT.z0 - ARC_D - 0.4], fa: 'تالار ستون‌دار شمال‌غربی', en: 'North-western hall of columns' },
+  link: { x: [-25.0, -10.0], z: [-60.6, -57.6], fa: 'راهرو', en: 'Corridor' },
+  passage: { x: [GATES.tusi.at - 1.9, GATES.tusi.at + 1.9], z: [-68.58, COURT.z0 - ARC_D], fa: 'دالان باب الطوسی', en: 'Passage of Bab al-Tusi' },
+  plain: { x: [15.6, 28.5], z: [-66.0, COURT.z0 - ARC_D - 0.4], fa: 'تالار شمالی', en: 'Northern hall' },
+  east: { x: [30.7, 54.0], z: [-66.8, COURT.z0 - ARC_D - 0.4], fa: 'تالار ستون‌دار شمال‌شرقی', en: 'North-eastern hall of columns' },
+};
+// Sahn Fatimah as read off the aerial b07 (sahn-fatimah.js): outline, terrace court, sunken court, levels
+export const SF = { x0: -285, x1: -92, z: 71, court: 41, pool: 17, front: -97, terrace: 6.5, top: 12.9, wing: 18.8, floor: 0.6 };
 
 // the bays of each side, in the side's own run (metres from its start), skipping the great gates
 export function sideBays(side) {
@@ -91,5 +103,6 @@ export function gateRun(g) {
   return c.z1 - g.at;
 }
 
-// the camera of the opening view, solved from a08 (raised, dead-on from the clock tower's side)
-export const VIEW = { pos: [50.5, 19.0, 0], look: [0, 12.2, 0], fov: 60 };
+// the camera of the opening view: the standpoint of a08 as solved (x 51, y 23, dead on the axis), so that the drum's windows
+// and the blue band stand clear over the iwan's block as in the photo; the lens a little narrower than its 80 degrees
+export const VIEW = { pos: [50.8, 23.0, 0], look: [0, 11.2, 0], fov: 66 };

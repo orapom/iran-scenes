@@ -15,6 +15,11 @@ import * as riwaq from './riwaq.js';
 import * as rawda from './rawda.js';
 import * as zarih from './zarih.js';
 import * as city from './city.js';
+import * as gateOuter from './gate-outer.js';
+import * as northHalls from './north-halls.js';
+import * as roofs from './roofs.js';
+import * as fatimah from './sahn-fatimah.js';
+import * as canopies from './canopies.js';
 import * as lamps from './lamps.js';
 import * as umbrellas from './umbrellas.js';
 import * as visitors from './visitors.js';
@@ -34,6 +39,12 @@ export const PARTS = [
   { meta: { id: 'gates', fa: 'درهای صحن', en: 'The courtyard gates',
     about: { fa: 'ایوان‌های بلند میان ضلع‌های شرقی، جنوبی و شمالی با مقرنس، پنجرهٔ چوبی و دالان.', en: "The great iwans in the middle of the east, south and north sides, with muqarnas hoods, wooden windows and passages." },
     place: { centre: [25, 6.5, 0], size: [62, 13, 100] }, needs: ['arcades'], sources: [`${PLAN}#gates`], cost: cost(0.1) }, build: wrap(gates) },
+  { meta: { id: 'gate-outer', fa: 'سردرهای بیرونی', en: 'The gates from the street',
+    about: { fa: 'سردر کاشی پنج در صحن از سوی خیابان، با پنجرهٔ چوبی و ازارهٔ سنگ سرخ.', en: 'The tiled portals of the five gates on the street side, with wooden windows and dark red marble below.' },
+    place: { centre: [13, 6.3, -9], size: [100, 12, 121] }, needs: ['arcades', 'gates'], sources: [`${PLAN}#gates`], cost: cost(0.1) }, build: wrap(gateOuter) },
+  { meta: { id: 'north-halls', fa: 'تالارهای شمالی', en: 'The northern halls',
+    about: { fa: 'تالار گنبددار پشت ایوان شمالی، دو تالار ستون‌دار و دالان باب الطوسی، بر پایهٔ نقشه.', en: 'The domed hall behind the northern iwan, two halls of columns and the passage of Bab al-Tusi, after the plan.' },
+    place: { centre: [12.7, 7, -45], size: [114.5, 15.5, 49] }, needs: ['gates'], sources: [`${PLAN}#the-northern-halls`], cost: cost(0.2) }, build: wrap(northHalls) },
   { meta: { id: 'clock', fa: 'برج ساعت', en: 'The clock tower',
     about: { fa: 'برج ساعت بالای باب الساعة: میلهٔ کاشی، ایوانک، چهار صفحهٔ ساعت و گنبدک طلا روی هشت ستون.', en: "The clock tower over Bab al-Sa'a: tiled shaft, gallery, four clock faces and a gilded cupola on eight columns." },
     place: { centre: [53.6, 19.3, 0], size: [5.6, 14, 5.6] }, needs: ['gates'], sources: [`${PLAN}#the-clock-tower`], cost: cost(0) }, build: wrap(clock) },
@@ -44,8 +55,14 @@ export const PARTS = [
     about: { fa: 'دو تالار کاشی‌کاری دو سر سکو با پله‌های بالا رفتن به سکو و بام نرده‌دار.', en: 'The two tiled halls at the ends of the platform, with the steps up to it and their balustraded roofs.' },
     place: { centre: [24.3, 2.8, 0], size: [12.7, 5.6, 41.4] }, needs: ['court'], sources: [`${PLAN}#the-side-halls`], cost: cost(0.1) }, build: wrap(sideHalls) },
   { meta: { id: 'mosque', fa: 'مسجد الرأس', en: "Al-Ra's mosque",
-    about: { fa: 'حجم مسجد الرأس در غرب حرم و گنبدک‌های فیروزه‌ای بامش.', en: "The mass of al-Ra's mosque west of the shrine and its small blue domes." },
-    place: { centre: [-30.5, 7.4, 0], size: [28, 14.9, 41.2] }, needs: ['court'], sources: [`${PLAN}#al-ras-mosque`], cost: cost(0) }, build: wrap(mosque) },
+    about: { fa: 'تالار مسجد الرأس در غرب حرم با بیست‌وچهار ستون.', en: "Al-Ra's mosque west of the shrine: a hall on twenty-four columns." },
+    place: { centre: [-30.5, 6, 0], size: [28, 12.1, 41.2] }, needs: ['court'], sources: [`${PLAN}#al-ras-mosque`], cost: cost(0) }, build: (env) => mosque.buildOutside(env.ctx) },
+  { meta: { id: 'mosque-in', fa: 'درون مسجد الرأس', en: "Al-Ra's mosque (inside)",
+    about: { fa: 'تالار مسجد الرأس در غرب حرم با بیست‌وچهار ستون.', en: "Al-Ra's mosque west of the shrine: a hall on twenty-four columns." },
+    place: { centre: [-30.5, 6, 0], size: [28, 12.1, 41.2] }, needs: ['mosque'], sources: [`${PLAN}#al-ras-mosque`], cost: cost(0) }, build: (env) => mosque.buildInside(env.ctx) },
+  { meta: { id: 'roofs', fa: 'بام‌ها', en: 'The roofs',
+    about: { fa: 'کانال‌های هوا، دستگاه‌های تهویه، نورگیرهای فیروزه‌ای و نردهٔ بام.', en: 'Air ducts, cooling units, turquoise skylight domes and rails on the roofs.' },
+    place: { centre: [13, 13.5, 0], size: [103, 3.2, 100] }, needs: ['block', 'mosque', 'arcades'], sources: [`${PLAN}#the-roofs`], cost: cost(0.1) }, build: wrap(roofs) },
   { meta: { id: 'front', fa: 'ایوان طلا و مناره‌ها', en: 'The gold iwan and the minarets',
     about: { fa: 'نمای شرقی حرم: ایوان طلا با مقرنس نُه‌ردیفه، درهای نقره، و دو منارهٔ طلا.', en: 'The east front: the gold iwan with its nine-tier muqarnas, silver doors, and the two gold minarets.' },
     place: { centre: [21.2, 14.8, 0], size: [6.5, 29.7, 28.5] }, needs: ['court'], sources: [`${PLAN}#the-gold-iwan`, `${PLAN}#minarets`], cost: cost(0.8) }, build: wrap(front) },
@@ -73,7 +90,13 @@ export const PARTS = [
   { meta: { id: 'pigeons', fa: 'کبوترها', en: 'Pigeons',
     about: { fa: 'کبوترهای حرم بر لبهٔ بام‌ها و در پرواز.', en: 'The shrine pigeons on the roof edges and in flight.' },
     place: { centre: [12, 18, 0], size: [78, 20, 83] }, needs: [], sources: ['src/lib/birds/README.md'], cost: cost(0.1) }, build: wrap(pigeons) },
+  { meta: { id: 'sahn-fatimah', fa: 'صحن حضرت فاطمه', en: 'Sahn Fatimah (outside)',
+    about: { fa: 'نمای بیرونی صحن حضرت فاطمه در غرب: سردر، حیاط گود با حوض، ایوانچه‌ها و بال‌های دوطبقه.', en: 'The new court on the west from outside: its front, the sunken court with its pool, arcades and two-storey wings.' },
+    place: { centre: [-188, 9, 0], size: [194, 19, 143] }, needs: [], sources: [`${PLAN}#sahn-fatimah`], cost: cost(0.3) }, build: wrap(fatimah) },
+  { meta: { id: 'canopies', fa: 'سایبان‌های خیابان', en: 'Tent roofs over the streets',
+    about: { fa: 'سایبان‌های چادری بزرگ در شمال، شرق و جنوب صحن.', en: 'The great tent roofs north, east and south of the enclosure.' },
+    place: { centre: [14, 7, -18], size: [187, 14.5, 192] }, needs: [], sources: [`${PLAN}#surroundings`], cost: cost(0.1) }, build: wrap(canopies) },
   { meta: { id: 'city', fa: 'شهر پیرامون', en: 'The city around',
-    about: { fa: 'پس‌زمینهٔ شهر نجف پشت دیوارهای صحن و نمای صحن فاطمه در غرب.', en: 'The backdrop of Najaf over the courtyard walls, with the front of Sahn Fatimah on the west.' },
+    about: { fa: 'پس‌زمینهٔ شهر نجف پشت دیوارهای صحن.', en: 'The backdrop of Najaf over the courtyard walls.' },
     place: { centre: [0, 20, 0], size: [1600, 40, 1600] }, frame: { centre: [0, 15, 0], size: [400, 30, 400] }, needs: [], sources: [`${PLAN}#surroundings`], cost: cost(0.3) }, build: wrap(city) },
 ];

@@ -4,6 +4,9 @@
 // p01 and the satellite image. `built` is true only for what stands in the scene: update it every pass.
 import { COURT, ARC_D, BLOCK, RAWDA, RIWAQ, FRONT, PLATFORM, SIDE, MOSQUE, GATES, MINARET, DOME, CLOCK, IWAN, TURN, sideBays, sideFrame, gateRun } from './plan.js';
 import { ENTRIES } from './entries.js';
+// the plan of the northern halls and of Sahn Fatimah as their parts have it (north-halls.js HALLS, sahn-fatimah.js SF),
+// kept in plan.js so that the map needs no three.js
+import { HALLS, SF } from './plan.js';
 
 const r2 = (v) => +v.toFixed(2), box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((p) => p.map(r2));
 const disc = (x, z, r, n = 20) => Array.from({ length: n }, (_, k) => [r2(x + Math.cos(k / n * 6.2832) * r), r2(z + Math.sin(k / n * 6.2832) * r)]);
@@ -19,9 +22,9 @@ for (const side of ['n', 'e', 's', 'w']) {
   const doors = Object.values(GATES).filter((g) => g.side === side && g.w < 6), f = sideFrame(side); let n = 0;
   sideBays(side).forEach((b) => {
     if (doors.some((g) => Math.abs(b.c - gateRun(g)) < b.w / 2)) return;
-    n++; const a = b.c - b.w / 2 + 0.2, e = b.c + b.w / 2 - 0.2, x = f.o[0] + f.t[0] * b.c + f.n[0] * 2.2, z = f.o[1] + f.t[1] * b.c + f.n[1] * 2.2;
-    rooms.push({ id: `room-${side}${n}`, name: { fa: `حجرهٔ ${SIDES[side][0]} ${fa(n)}`, en: `Room ${n}, ${SIDES[side][1]} side` }, kind: 'room', floor: 'g', poly: strip(side, a, e, 0.2, Q - 0.4), built: true, nolabel: true, part: 'imam-ali-shrine/arcades', goto: walk(x, z, YAW[side], 0.08) });
-    upper.push({ id: `upper-${side}${n}`, name: { fa: `غرفهٔ بالای ${SIDES[side][0]} ${fa(n)}`, en: `Upper room ${n}, ${SIDES[side][1]} side` }, kind: 'room', floor: 'u', poly: strip(side, a, e, 2.3, Q - 0.4), built: false, nolabel: true },
+    const shallow = side === 'n' && Math.abs(b.c - gateRun(GATES.ulama)) < 9.3; n++; const a = b.c - b.w / 2 + 0.2, e = b.c + b.w / 2 - 0.2, x = f.o[0] + f.t[0] * b.c + f.n[0] * 2.2, z = f.o[1] + f.t[1] * b.c + f.n[1] * 2.2;
+    rooms.push({ id: `room-${side}${n}`, name: { fa: `حجرهٔ ${SIDES[side][0]} ${fa(n)}`, en: `Room ${n}, ${SIDES[side][1]} side` }, kind: 'room', floor: 'g', poly: strip(side, a, e, 0.2, Q - 0.4), built: true, nolabel: true, part: 'imam-ali-shrine/arcades', goto: walk(x, z, YAW[side], 0.08) }); if (shallow) { rooms.pop(); rooms.push({ id: `niche-${side}${n}`, name: { fa: 'ایوانچهٔ کنار ایوان شمالی', en: 'Niche beside the northern iwan' }, kind: 'iwan', floor: 'g', poly: strip(side, a, e, 0.1, 2.3), built: true, nolabel: true, part: 'imam-ali-shrine/arcades', goto: walk(x, z, YAW[side], 0.08) }); }
+    upper.push(...(shallow ? [] : [{ id: `upper-${side}${n}`, name: { fa: `غرفهٔ بالای ${SIDES[side][0]} ${fa(n)}`, en: `Upper room ${n}, ${SIDES[side][1]} side` }, kind: 'room', floor: 'u', poly: strip(side, a, e, 2.7, Q - 0.4), built: true, nolabel: true, part: 'imam-ali-shrine/arcades', goto: fly(r2(f.o[0] + f.t[0] * b.c - f.n[0] * 3.4), 7.6, r2(f.o[1] + f.t[1] * b.c - f.n[1] * 3.4), YAW[side], 0) }]),
       { id: `gallery-${side}${n}`, name: { fa: `ایوانچهٔ بالای ${SIDES[side][0]} ${fa(n)}`, en: `Upper gallery ${n}, ${SIDES[side][1]} side` }, kind: 'iwan', floor: 'u', poly: strip(side, a, e, 0.1, 2.3), built: true, nolabel: true, part: 'imam-ali-shrine/arcades', goto: fly(r2(x + f.n[0] * 6), 8.4, r2(z + f.n[1] * 6), YAW[side], -0.02) });
   });
 }
@@ -55,16 +58,19 @@ export const sitemap = {
     { id: 'zarih', name: { fa: 'ضریح', en: 'Zarih' }, kind: 'area', floor: 'g', poly: box(-3.4, -2.8, 3.4, 2.8), built: true, part: 'imam-ali-shrine/zarih', fill: '#c9a040', goto: walk(4.9, 4.2, W * 0.55, 0.05) },
     ...[[-1, BLOCK.z0, RIWAQ.z0, 'شمالی', 'North'], [1, RIWAQ.z1, BLOCK.z1, 'جنوبی', 'South']].map(([s, a, b, f, e]) => ({ id: `shrine-iwan-${e[0].toLowerCase()}`, name: { fa: s > 0 ? 'ایوان میزاب طلا' : 'ایوان شمالی حرم', en: s > 0 ? 'Iwan of the Golden Spout' : `${e} iwan of the shrine` }, kind: 'iwan', floor: 'g', poly: box(-2.2, a, 2.4, b), built: true, part: 'imam-ali-shrine/block', goto: walk(0.1, s * 27, s < 0 ? Math.PI : 0, 0.25) })),
     ...ENTRIES.filter((x) => Math.abs(x) > 1).flatMap((x) => [[BLOCK.z0, RIWAQ.z0, -1], [RIWAQ.z1, BLOCK.z1, 1]].map(([a, b, s]) => ({ id: `entry-${s < 0 ? 'n' : 's'}${x < 0 ? 'w' : 'e'}`, name: { fa: 'ورودی رواق', en: 'Way into the riwaq' }, kind: 'gate', floor: 'g', poly: box(x - 1.1, a, x + 1.1, b), built: true, nolabel: true, part: 'imam-ali-shrine/block', goto: walk(x, s * 25, s < 0 ? Math.PI : 0, 0.05) }))),
-    { id: 'al-ras', name: { fa: 'مسجد الرأس', en: "Al-Ra's mosque" }, kind: 'building', floor: 'g', poly: box(MOSQUE.x0, MOSQUE.z0, MOSQUE.x1, MOSQUE.z1), built: false },
+    { id: 'al-ras', name: { fa: 'مسجد الرأس', en: "Al-Ra's mosque" }, kind: 'building', floor: 'g', poly: box(MOSQUE.x0, MOSQUE.z0, MOSQUE.x1, MOSQUE.z1), built: true, part: 'imam-ali-shrine/mosque', goto: walk(-18.5, 0, W, 0.05) },
     // ---- the roofs, the dome, the minarets, the clock tower
     { id: 'roof', name: { fa: 'بام حرم', en: 'Roof of the shrine' }, kind: 'roof', floor: 'r', poly: box(MOSQUE.x0, BLOCK.z0, BLOCK.x1, BLOCK.z1), built: true, part: 'imam-ali-shrine/block', goto: fly(14, 22, 26, W * 0.6, -0.3), label: [-28, 0] },
     { id: 'dome', name: { fa: 'گنبد طلا', en: 'Gold dome' }, kind: 'tower', floor: 'r', poly: disc(0, 0, DOME.rMax, 32), built: true, part: 'imam-ali-shrine/dome', fill: '#d9ae4a', goto: fly(24, 27, 20, W * 0.55, -0.12) },
     ...[[-1, 'شمالی', 'North'], [1, 'جنوبی', 'South']].map(([s, f, e]) => ({ id: `minaret-${e[0].toLowerCase()}`, name: { fa: `منارهٔ ${f}`, en: `${e} minaret` }, kind: 'tower', floor: ['g', 'r'], poly: disc(MINARET.x, s * MINARET.z, 1.8), built: true, part: 'imam-ali-shrine/minaret', fill: '#d9ae4a', goto: fly(36, 24, s * 15, W, -0.05) })),
     { id: 'clock', name: { fa: 'برج ساعت', en: 'Clock tower' }, kind: 'tower', floor: 'r', poly: box(C.x1 + 0.6, GATES.saa.at - CLOCK.w / 2, C.x1 + 0.6 + CLOCK.w, GATES.saa.at + CLOCK.w / 2), built: true, part: 'imam-ali-shrine/clock-tower', goto: fly(38, 21, 7, -W * 0.7, 0) },
     // ---- round it, not built (p01, b07): the halls between the inner and the outer wall, Sahn Fatimah
-    { id: 'north-halls', name: { fa: 'تالارهای شمالی', en: 'Northern halls' }, kind: 'building', floor: ['g', 'u'], poly: box(-43.5, -67.5, 69, C.z0 - Q), built: false },
+    ...Object.entries(HALLS).map(([k, h]) => ({ id: `hall-${k}`, name: { fa: h.fa, en: h.en }, kind: k === 'link' || k === 'passage' ? 'gate' : 'hall', floor: 'g', poly: box(h.x[0], h.z[0], h.x[1], h.z[1]), built: true, nolabel: k === 'link', part: 'imam-ali-shrine/north-halls', goto: k === 'passage' ? walk(12.2, -53, 0, 0.05) : walk(k === 'domed' ? 0.2 : h.x[0] + 2, k === 'domed' ? -46.5 : (h.z[0] + h.z[1]) / 2 + (k === 'link' ? 0 : 2.2), k === 'domed' ? 0 : -W, 0.1) })),
+    { id: 'north-offices', name: { fa: 'اتاق‌های اداری شمال‌غربی', en: 'North-western offices' }, kind: 'building', floor: ['g', 'u'], poly: box(-25.0, -57.0, -10.0, C.z0 - Q), built: false },
+    { id: 'north-yards', name: { fa: 'حیاط‌های خدمات شمال‌شرقی', en: 'North-eastern service yards' }, kind: 'building', floor: 'g', poly: box(54.6, -66.8, 69, C.z0 - Q), built: false },
     { id: 'west-halls', name: { fa: 'تالارهای شمال‌غربی', en: 'North-western halls' }, kind: 'building', floor: ['g', 'u'], poly: box(-43.5, C.z0 - Q, C.x0 - Q, BLOCK.z0), built: false },
-    { id: 'sahn-fatimah', name: { fa: 'صحن حضرت فاطمه', en: 'Sahn Fatimah' }, kind: 'court', floor: ['g', 'u'], poly: box(-318, -80, -92, 80), built: false },
+    { id: 'sahn-fatimah', name: { fa: 'صحن حضرت فاطمه (نمای بیرونی)', en: 'Sahn Fatimah (outside)' }, kind: 'court', floor: 'g', poly: box(SF.x0, -SF.z, SF.x1, SF.z), built: true, part: 'imam-ali-shrine/sahn-fatimah', goto: fly(-30, 40, 0, W, -0.35) },
+    { id: 'sahn-fatimah-west', name: { fa: 'بخش غربی و درون صحن حضرت فاطمه', en: 'Sahn Fatimah: its western part and its rooms' }, kind: 'building', floor: ['g', 'u'], poly: box(-318, -SF.z, SF.x0, SF.z), built: false },
   ],
   sources: ['CAD first-floor plan (SOURCES.md p01)', 'OpenStreetMap contributors, ODbL 1.0', 'Aerial photo b07'],
 };

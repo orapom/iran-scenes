@@ -3,12 +3,12 @@
 // the wall in the middle of each (on the chamber's axis, closed by a tall wooden door leaf wall with a doorway into the
 // riwaq; the southern one is the Iwan of the Golden Spout, facing Bab al-Qibla) and a doorway through the bay on
 // either side of it; the east wings either side of the gold front, narrow-wide-narrow; the flat roof, its railings,
-// small domed kiosks round the dome (b09, b10) and the machine boxes that crowd it.
-import { Group, Mesh, Matrix4, Vector3, CylinderGeometry, ConeGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, Color, MathUtils, CanvasTexture, SRGBColorSpace } from 'three';
+// small domed kiosks round the dome (b09, b10) (the machines that crowd it: roofs.js).
+import { TubeGeometry, CatmullRomCurve3, Group, Mesh, Matrix4, Vector3, CylinderGeometry, ConeGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, Color, MathUtils } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BLOCK, RAWDA, RIWAQ, FRONT, WALL_H, COURT, DOME } from './plan.js';
 import { shared } from './context.js';
-import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts } from './arcade.js';
+import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, foldedVault } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { IWAN_W, IWAN_AT, facade } from './entries.js';
 
@@ -22,9 +22,10 @@ export const meta = {
 
 // the great side iwan in its bay's frame: a tall pointed recess with a wooden screen wall and a doorway at its back
 function greatIwan(depth) {
-  const hw = IWAN_W / 2, o = 2.25, sp = 6.9, ap = 9.6, d = 2.6, G = { front: [], niche: [], floor: [], roof: [], wood: [], plaster: [], panel: [], led: [], glass: [] }, D = doorPts(2.6, 3.6);
+  const hw = IWAN_W / 2, o = 2.25, sp = 6.9, ap = 9.6, d = 2.6, G = { front: [], niche: [], floor: [], roof: [], wood: [], plaster: [], panel: [], led: [], glass: [], upBack: [], cable: [] }, D = doorPts(2.6, 3.6);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [archPts(-o, o, 0, sp, ap, 16)], 0, (x, y) => [x / hw * 0.5 + 0.5, y / WALL_H]));
-  G.niche.push(nicheGeometry({ w: o * 2, spring: sp, apex: ap, d, back: false }), faceGeometry(archPts(-o, o, 4.6, sp, ap, 16), [], -d));
+  G.niche.push(foldedVault({ w: o * 2, spring: sp, apex: ap, d, n: 20, m: 6, fold: 0.1 })); G.upBack.push(faceGeometry(archPts(-o, o, 4.6, sp, ap, 16), [], -d, (x, y) => [x / 5 + 0.5, (y - 4.6) / 5]));
+  G.cable.push(new TubeGeometry(new CatmullRomCurve3(archPts(-o - 0.12, o + 0.12, 0.1, sp, ap + 0.14, 16).map(([x, y]) => new Vector3(x, y, 0.05)), false, 'catmullrom', 0.02), 110, 0.12, 8, false));
   G.wood.push(faceGeometry(rectPts(-o, o, 0, 4.62), [D], -d + 0.02));
   for (const y of [0.05, 3.75, 4.55]) G.wood.push(boxGeometry(-o, o, y, y + 0.1, -d, -d + 0.1));
   for (const x of [-o + 0.08, -1.5, 1.5, o - 0.08]) G.wood.push(boxGeometry(x - 0.06, x + 0.06, 0, 4.6, -d, -d + 0.12));
@@ -33,12 +34,6 @@ function greatIwan(depth) {
   G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, 0.12));
   G.led.push(ribbon(archPts(-o - 0.12, o + 0.12, 0.8, sp, ap + 0.12, 18).slice(1, -1), 0.08, 0.05));
   return G;
-}
-
-// the painted boards of the machine boxes and kiosk panes: plain
-function louvre() {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#b9b7b0'; g.fillRect(0, 0, 64, 64);
-  for (let i = 0; i < 64; i += 6) { g.fillStyle = '#8f8e88'; g.fillRect(4, i, 56, 2); } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 
 export function build(ctx) {
@@ -56,7 +51,7 @@ export function build(ctx) {
   const hole = Array.from({ length: 48 }, (_, i) => [Math.cos(i / 48 * Math.PI * 2) * 8.0, Math.sin(i / 48 * Math.PI * 2) * 8.0]);
   (acc.roof ||= []).push(faceGeometry(rectPts(BLOCK.x0 - 0.5, BLOCK.x1, -BLOCK.z1 + 0.05, -BLOCK.z0 - 0.05), [hole], 12.0).rotateX(-Math.PI / 2));
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
-  const mats = { front: M.block, niche: M.niche, panel: M.panel, low: M.low, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
+  const mats = { cable: new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 }), passage: M.passage, stoneIn: M.stone, front: M.block, niche: M.niche, panel: M.panel, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
   const meshes = meshesOf(acc, mats, { name: 'block' });
   root.add(...Object.values(meshes));
   // the kiosks: small octagonal lanterns with gilded tent roofs round the dome (b10)
@@ -69,11 +64,6 @@ export function build(ctx) {
   const km = new Mesh(mergeGeometries(parts), M.goldTrim), kp = new Mesh(mergeGeometries(posts), M.wood); km.castShadow = true; root.add(km, kp);
   const pane = new MeshBasicMaterial({ color: '#2a2a28' }), pg = mergeGeometries(kiosks.map(([x, z]) => new CylinderGeometry(1.02, 1.02, 1.7, 8, 1, true).toNonIndexed().translate(x, 12.9, z)));
   root.add(new Mesh(pg, pane));
-  // machine boxes and ducts on the roof (b07, b10)
-  const box = new MeshStandardMaterial({ map: louvre(), roughness: 0.8 }), B = [];
-  for (const [x, z, w, d, h] of [[-9, 17, 3, 1.6, 1.3], [-4, 17.5, 2, 1.4, 1.1], [8.5, 17.4, 2.6, 1.5, 1.4], [-9, -17, 3, 1.6, 1.3], [5, -17.5, 2, 1.4, 1.2], [14.5, 13.5, 1.6, 3, 1.5], [14.5, -13.5, 1.6, 3, 1.5], [14, 6, 2.6, 2.2, 2.0], [14, -5, 2.2, 1.6, 1.4]]) B.push(boxGeometry(x - w / 2, x + w / 2, 12.0, 12 + h, z - d / 2, z + d / 2));
-  for (const z of [-15.6, 15.6]) B.push(boxGeometry(-15, 12, 12.05, 12.6, z - 0.4, z + 0.4));
-  const bm = new Mesh(mergeGeometries(B), box); bm.castShadow = bm.receiveShadow = true; root.add(bm);
   // floodlights along the edge of the roof: small lamps that shine down the faces by night (n06, n13)
   const spots = []; for (const z of [BLOCK.z0 - 0.25, BLOCK.z1 + 0.25]) for (let x = COURT.x0 + 2; x < BLOCK.x1; x += 3.6) spots.push([x, z]);
   const lampM = new MeshBasicMaterial({ color: '#33322e', toneMapped: false }), L = new InstancedMesh(new BoxGeometry(0.4, 0.14, 0.22), lampM, spots.length), d = new Object3D();

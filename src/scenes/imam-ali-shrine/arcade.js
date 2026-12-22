@@ -15,9 +15,25 @@ import { SHEET_W, SHEET_H } from './arcade-sheet.js';
 
 const toShape = (pts, Cls = Shape) => { const s = new Cls(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
 
+// openings that stand on the face's bottom edge (doors, arches) become notches in its outline: as holes they would leave
+// slivers across the threshold, which stop a visitor
+function notched(outer, holes) {
+  const yb = Math.min(...outer.map((p) => p[1])), low = holes.filter((h) => h[0][1] <= yb + 1e-4 && h[h.length - 1][1] <= yb + 1e-4), rest = holes.filter((h) => !low.includes(h)); if (!low.length) return [outer, holes];
+  const out = [], left = new Set(low); outer.forEach((p, i) => { out.push(p); const q = outer[(i + 1) % outer.length]; if (Math.abs(p[1] - yb) > 1e-4 || Math.abs(q[1] - yb) > 1e-4) return; const right = q[0] > p[0], [a, b] = right ? [p[0], q[0]] : [q[0], p[0]];
+    const on = low.filter((h) => h[0][0] >= a - 1e-4 && h[h.length - 1][0] <= b + 1e-4).sort((g, h) => (g[0][0] - h[0][0]) * (right ? 1 : -1)); for (const h of on) { left.delete(h); out.push(...(right ? h : [...h].reverse())); } });
+  return [out, [...rest, ...left]];
+}
 // a flat face in the plane z, facing +z (flip: facing -z), with holes; uv in metres, or mapped with uvFn(x, y)
 export function faceGeometry(outer, holes, z = 0, uvFn = null, flip = false) {
-  const s = toShape(outer); for (const h of holes) s.holes.push(toShape(h, Path));
+  const xs = outer.map((p) => p[0]), ys = outer.map((p) => p[1]), rect = outer.length === 4 && new Set(xs).size === 2 && new Set(ys).size === 2;
+  if (rect && holes.length && !outer.strip) {   // a wall with doors: upright strips, one round each opening, so that no triangle of the wall reaches across a doorway (the walking grid blocks a triangle's whole footprint)
+    const X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys), Y1 = Math.max(...ys), G = [];
+    for (const h of holes.map((h) => ({ a: Math.min(...h.map((p) => p[0])), b: Math.max(...h.map((p) => p[0])), hs: [h] })).sort((p, q) => p.a - q.a)) { const l = G[G.length - 1]; if (l && h.a < l.b + 0.1) { l.b = Math.max(l.b, h.b); l.hs.push(...h.hs); } else G.push(h); }
+    const out = []; let x = X0; const strip = (a, b, hs) => { if (b - a < 1e-4) return; const o = [[a, Y0], [a, Y1], [b, Y1], [b, Y0]]; o.strip = true; out.push(faceGeometry(o, hs, z, uvFn, flip)); };
+    for (const g of G) { const a = Math.max(X0, g.a - 0.03), b = Math.min(X1, g.b + 0.03); strip(x, a, []); strip(a, b, g.hs); x = b; } strip(x, X1, []);
+    return mergeGeometries(out);
+  }
+  [outer, holes] = notched(outer, holes); const s = toShape(outer); for (const h of holes) s.holes.push(toShape(h, Path));
   const g = new ShapeGeometry(s, 4);
   const p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
@@ -61,25 +77,24 @@ export function panelGeometry(pts, z) {
 //   (the offices of a03, n13); 'blind': shallow tiled panels in both storeys (the shrine's own faces, a07)
 //   depth: how far back the building runs; o.door [w, h]
 export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
-  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], plaster: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [] };
-  const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door';
+  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], passage: [], stoneIn: [] };
+  const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
   const low = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12), up = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [x / w + 0.5, y / SHEET_H]));
   // ---- the ground storey
   const d = blind ? 0.55 : L.d, T = 0.4, backArch = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12);
-  G[blind || entry || gate ? 'niche' : 'low'].push(nicheGeometry({ w: lw, spring: L.spring, apex: L.apex, d, back: false }));
+  if (blind || gate || entry) G.niche.push(nicheGeometry({ w: lw, spring: L.spring, apex: L.apex, d, back: false })); else G.low.push(foldedVault({ w: lw, spring: L.spring, apex: L.apex, d }));
   G.floor.push(boxGeometry(-lw / 2, lw / 2, -0.02, 0.02, -d, 0));
-  if (blind) G.panel.push(panelGeometry(backArch, -d));
+  if (blind) G.panelLow.push(panelGeometry(backArch, -d));
   else if (entry || gate) {
     const [dw, dh] = o.door || (gate ? [2.8, 4.0] : [2.2, 3.4]), D = doorPts(dw, dh);
     G.niche.push(faceGeometry(backArch, [D], -d));
-    G[gate ? 'niche' : 'plaster'].push(nicheGeometry({ w: dw, spring: dh - dw * 0.42, apex: dh, d: depth - d + 0.02, back: false }).translate(0, 0, -d));
+    G[gate ? 'passage' : 'plaster'].push(passageUv(gate, nicheGeometry({ w: dw, spring: dh - dw * 0.42, apex: dh, d: depth - d + 0.02, back: false })).translate(0, 0, -d));
     G.floor.push(boxGeometry(-dw / 2, dw / 2, -0.02, 0.02, -depth, -d));
-    if (gate) G.dark.push(faceGeometry(D, [], -depth + 0.05));
     for (const s of [-1, 1]) G.wood.push(boxGeometry(s * dw / 2 - 0.05, s * dw / 2 + 0.05, 0, dh - dw * 0.42, -d - dw / 2, -d - 0.02));
   } else {
     const dw = 0.55, dh = 2.15, win = archPts(-0.62, 0.62, 2.45, 3.25, 3.75, 6), door = rectPts(-dw, dw, 0, dh);
-    G.low.push(faceGeometry(backArch, [door, win], -d));
+    G.lowBack.push(faceGeometry(backArch, [door, win], -d, (x, y) => [x / 3.8 + 0.5, y / 4.95]));
     G.plaster.push(boxGeometry(-dw, dw, 0, dh, -d - T, -d, true, true));
     G.glass.push(faceGeometry(win, [], -d - 0.1)); G.wood.push(...lattice(win, -d - 0.04, 4, 3));
     if (kind === 'screen') {
@@ -87,34 +102,57 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
       G.wood.push(...screen(lw, L.spring - 0.55, L.spring, L.apex));
     }
     // the room behind: plastered, a shallow dome over the square, a carpeted floor; its door leaves stand open
+    if (bare) { G.wood.push(boxGeometry(-dw, dw, 0, dh, -d - 0.1, -d - 0.04)); } else {
     const rx = hw - 0.35, rz0 = -d - T, rz1 = -depth + 0.5, rh = 4.1;
     G.plaster.push(...roomShell(rx, rh, rz1, rz0, dw, dh));
     G.floor.push(boxGeometry(-rx, rx, -0.02, 0.02, rz1, rz0), boxGeometry(-dw, dw, -0.02, 0.02, rz0, -d));
     { const r = faceGeometry(rectPts(-rx + 0.25, rx - 0.25, -rz0 + 0.3, -rz1 - 0.2), [], 0.035, (x, y) => [(x + rx) / (2 * rx), (y + rz0) / (rz0 - rz1)]).rotateX(-Math.PI / 2); G.rug.push(r); }
     for (const s of [-1, 1]) G.wood.push(boxGeometry(s * (dw + 0.02) - 0.03, s * (dw + 0.02) + 0.03, 0, dh, rz0 - 0.55, rz0));
+    // (grade D: no photo of the rooms) a white dado, a cornice under the vault
+    G.stoneIn.push(boxGeometry(-rx, rx, 0, 1.0, rz1, rz1 + 0.04)); for (const s of [-1, 1]) G.stoneIn.push(boxGeometry(s < 0 ? -rx : rx - 0.04, s < 0 ? -rx + 0.04 : rx, 0, 1.0, rz1, rz0), boxGeometry(s < 0 ? -rx : rx - 0.09, s < 0 ? -rx + 0.09 : rx, rh - 0.12, rh, rz1, rz0)); G.stoneIn.push(boxGeometry(-rx, rx, rh - 0.12, rh, rz1, rz1 + 0.09)); }
   }
   // ---- the gallery above: a deep recess with a door and an arched window, a railing in front (n13)
-  const ud = blind ? 0.4 : U.d, upBack = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
-  G.niche.push(nicheGeometry({ w: lw, spring: U.spring, apex: U.apex, d: ud, y0: y1, back: false }));
+  const shut = blind || entry, ud = shut ? 0.4 : U.d, upBack = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
+  G.niche.push(shut ? nicheGeometry({ w: lw, spring: U.spring, apex: U.apex, d: ud, y0: y1, back: false }) : foldedVault({ w: lw, spring: U.spring, apex: U.apex, d: ud, y0: y1 }));
   G.deck.push(boxGeometry(-lw / 2, lw / 2, y1 - 0.04, y1, -ud, 0));
-  if (blind) G.panel.push(panelGeometry(upBack, -ud));
+  if (shut) G.panel.push(panelGeometry(upBack, -ud));
   else {
-    const win = archPts(-0.55, 0.55, y1 + 2.3, y1 + 2.95, y1 + 3.35, 6);
-    G.niche.push(faceGeometry(upBack, [], -ud));
-    G.wood.push(boxGeometry(-0.55, 0.55, y1, y1 + 2.0, -ud - 0.05, -ud + 0.04));
-    G.plaster.push(faceGeometry(win, [], -ud + 0.03)); G.wood.push(...lattice(win, -ud + 0.05, 4, 3));
-    G.rail.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.86, y1 + 0.92, -0.2, -0.14), boxGeometry(-lw / 2, lw / 2, y1 + 0.42, y1 + 0.46, -0.19, -0.15));
+    // the back wall (c08): a small door and over it a wooden lattice window, both looking into the upper room
+    const win = archPts(-0.55, 0.55, y1 + 2.15, y1 + 2.95, y1 + 3.4, 6), ud0 = rectPts(-0.45, 0.45, y1 - 0.01, y1 + 1.85);
+    G.upBack.push(faceGeometry(upBack, [win, ud0], -ud, (x, y) => [x / 3.8 + 0.5, (y - y1) / 4.2]));
+    G.wood.push(...lattice(win, -ud - 0.1, 9, 7)); for (const s of [-1, 1]) G.wood.push(boxGeometry(s * 0.48 - 0.05, s * 0.48 + 0.05, y1, y1 + 1.93, -ud - 0.12, -ud + 0.04)); G.wood.push(boxGeometry(-0.53, 0.53, y1 + 1.85, y1 + 1.95, -ud - 0.12, -ud + 0.04));
+    G.rail.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.94, y1 + 1.02, -0.22, -0.12)); G.wood.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.42, y1 + 0.47, -0.2, -0.14));
     G.plaster.push(boxGeometry(-lw / 2, lw / 2, y1, y1 + 0.4, -0.24, -0.1));
+    // the upper room (HAYD: 78 rooms on the upper floor): plastered, carpeted, its door ajar
+    if (o.upper !== false && !bare) { const rx = hw - 0.35, z0 = -ud - 0.35, z1 = -depth + 0.5; G.plaster.push(...roomShell(rx, 3.5, z1, z0, 0.45, 1.85).map((g) => g.translate(0, y1, 0)), boxGeometry(-0.45, 0.45, y1, y1 + 1.85, z0, -ud, true, true)); G.deck.push(boxGeometry(-rx, rx, y1 - 0.04, y1, z1, -ud));
+      G.rug.push(faceGeometry(rectPts(-rx + 0.25, rx - 0.25, -z0 + 0.25, -z1 - 0.25), [], y1 + 0.02, (x, y) => [(x + rx) / (2 * rx), (y + z0) / (z0 - z1)]).rotateX(-Math.PI / 2).translate(0, 0, 0)); fixRug(G.rug[G.rug.length - 1], y1 + 0.02); G.wood.push(boxGeometry(0.4, 0.46, y1, y1 + 1.83, z0 - 0.85, z0)); }
   }
   // ---- roof, outer face, and the light strips along each arch (white, one side of the arch, n13)
   if (!o.noRoof) G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, 0.12));
-  if (!entry && !blind && !o.noOuter) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), gate ? [doorPts(...(o.door || [2.8, 4.0]))] : [], -depth, (x, y) => [x, y], true));
+  if (!entry && !blind && !o.noOuter) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), gate ? [doorPts(...(o.door || [2.8, 4.0]))] : [], -depth, (x, y) => [x / w + 0.5, y / WALL_H], true));
   for (const [y0, sp, ap] of [[0.9, L.spring, L.apex], [y1 + 0.5, U.spring, U.apex]]) G.led.push(ribbon(archPts(-lw / 2 - 0.05, lw / 2 + 0.05, y0, sp, ap + 0.05, 14).slice(1, -1), 0.07, 0.05));
   return G;
 }
 
+// the uvs of a gate's passage in panels of 2.4 x 4 m (arcade-sheet.js paintPassage)
+export const passageUv = (on, g) => { if (on) { const uv = g.attributes.uv; const n = g.attributes.normal; for (let i = 0; i < uv.count; i++) n.getY(i) < -0.05 ? uv.setXY(i, uv.getX(i) / 2.4, 0.4 + 0.5 * uv.getY(i) / 6) : uv.setXY(i, uv.getX(i) / 2.4, Math.min(1, uv.getY(i) / 4)); } return g; };
+// a face turned flat by rotateX keeps its plane's z as height: set the height outright
+const fixRug = (g, y) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, y); };
+
+// an iwan's inside (c08, c12, e25): straight side walls, then a pointed vault that comes down toward the back, folded into
+// flat facets between ribs; its back edge is the arch at 0.72 of its rise (backRise), where the painted back wall begins
+export function foldedVault({ w, spring, apex, d, y0 = 0, n = 12, m = 4, fold = 0.07 }) {
+  const P = [], U = [], hw = w / 2, A = archPts(-hw, hw, y0, spring, apex, n / 2).slice(1, -1), N = A.length - 1, at = (i, j) => { const [x, y] = A[i], t = j / m, k = 1 - 0.0 * t, e = (i + j) % 2 && i > 0 && i < N && j > 0 && j < m ? 1 : 0; return [x * (1 - fold * e), spring + (y - spring) * k * (1 - fold * 1.3 * e), -d * t]; };
+  let L = 0; for (let i = 0; i < N; i++) { const l = Math.hypot(A[i + 1][0] - A[i][0], A[i + 1][1] - A[i][1]); for (let j = 0; j < m; j++) for (const [a, b] of (i + j) % 2 ? [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] : [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]) { P.push(...at(i + a, j + b)); U.push(L + a * l, (j + b) / m * d); } L += l; }
+  for (const s of [-1, 1]) { const q = [[s * hw, y0, 0], [s * hw, y0, -d], [s * hw, spring, -d], [s * hw, spring, 0]]; for (const k of s < 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...q[k]); U.push(-q[k][2], q[k][1]); } }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals();
+  // facets face the hollow
+  const p = g.attributes.position, v = g.attributes.normal; for (let i = 0; i < p.count; i += 3) { const cx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3; if (v.getX(i) * -cx + v.getY(i) * ((y0 + spring) / 2 - cy) < 0) { for (const at of [p, g.attributes.uv]) { const s = at.itemSize; for (let k = 0; k < s; k++) { const t = at.array[(i + 1) * s + k]; at.array[(i + 1) * s + k] = at.array[(i + 2) * s + k]; at.array[(i + 2) * s + k] = t; } } } }
+  g.computeVertexNormals(); return g;
+}
+
 // thin wooden glazing bars over a window outline (its box), nx panes across and ny high
-function lattice(pts, z, nx, ny) {
+export function lattice(pts, z, nx, ny) {
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), out = [ribbon([...pts, pts[0]], 0.09, z + 0.02)];
   for (let i = 1; i < nx; i++) { const x = x0 + (x1 - x0) * i / nx; out.push(ribbon([[x, y0], [x, y1 - Math.abs(x - (x0 + x1) / 2) * 0.75 - 0.03]], 0.035, z)); }
   for (let j = 1; j < ny; j++) { const y = y0 + (y1 - y0) * j / ny; out.push(ribbon([[x0, y], [x1, y]], 0.035, z)); }
@@ -124,9 +162,9 @@ function lattice(pts, z, nx, ny) {
 // the wood-and-glass screen of a closed arch: posts, rails, and the fan of boards under the arch
 function screen(w, rail, spring, apex) {
   const out = [], hw = w / 2 - 0.02, z = -0.35, c = [0, rail];
-  out.push(boxGeometry(-hw, hw, rail - 0.12, rail + 0.12, z - 0.05, z + 0.05), boxGeometry(-hw, hw, 0, 0.7, z - 0.03, z + 0.02));
+  out.push(boxGeometry(-hw, hw, rail - 0.12, rail + 0.12, z - 0.05, z + 0.05), boxGeometry(-hw, -0.62, 0, 0.7, z - 0.03, z + 0.02), boxGeometry(0.62, hw, 0, 0.7, z - 0.03, z + 0.02));   // its middle leaf stands open
   for (let i = 0; i <= 4; i++) { const x = -hw + 0.06 + i * (2 * hw - 0.12) / 4; if (i !== 2) out.push(boxGeometry(x - 0.06, x + 0.06, 0, rail, z - 0.05, z + 0.05)); }
-  out.push(boxGeometry(-hw, hw, 1.75, 1.83, z - 0.03, z + 0.03));
+  for (const s of [-1, 1]) out.push(boxGeometry(s < 0 ? -hw : 0.62, s < 0 ? -0.62 : hw, 1.75, 1.83, z - 0.03, z + 0.03), boxGeometry(s * 0.62 - 0.05, s * 0.62 + 0.05, 0, rail, z - 0.05, z + 0.05));
   const pts = archPts(-hw, hw, rail, spring, apex - 0.03, 10);
   for (let i = 0; i < pts.length - 1; i++) {   // the fan: boards from the middle of the rail out to the arch, each a shallow V
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1], mx = (ax + bx) / 2, my = (ay + by) / 2, P = [c[0], c[1], z, bx, by, z - 0.03, mx, my, z + 0.09, c[0], c[1], z, mx, my, z + 0.09, ax, ay, z - 0.03];
@@ -136,7 +174,7 @@ function screen(w, rail, spring, apex) {
 }
 
 // a room seen from inside: three walls, the front wall with its door, and a shallow domed ceiling
-function roomShell(rx, rh, z1, z0, dw, dh) {
+export function roomShell(rx, rh, z1, z0, dw, dh) {
   const out = [];
   out.push(faceGeometry(rectPts(-rx, rx, 0, rh), [], z1, null));                                   // back wall
   out.push(faceGeometry(rectPts(-rx, rx, 0, rh), [rectPts(-dw, dw, 0, dh)], z0, null, true));       // front wall, seen from the room

@@ -4,12 +4,14 @@
 // round its foot a band of blue enamel 1.46 m high (Surat al-Fath in gold: the verses are not confirmed word for word,
 // so the band carries scrolls and no letters); under it the drum with 12 arched, latticed windows, gilded; the finial:
 // a gilded rod with orbs and a rayed disc of 14 rays. Built about the tomb chamber's axis (x = z = 0).
-import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, DoubleSide, TorusGeometry, CanvasTexture, SRGBColorSpace, Object3D } from 'three';
+import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, DoubleSide, TorusGeometry, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DOME } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, ribbon } from './arcade.js';
 import { archPts } from '../../lib/shrine/arch.js';
+import { tilePainter } from '../../lib/shrine/tiles.js';
+import { band as bandOf } from '../../lib/shrine/ornament.js';
 
 export const meta = {
   id: 'imam-ali-shrine/dome', name: { fa: 'گنبد طلا', en: 'The gold dome' },
@@ -32,12 +34,10 @@ export function build(ctx) {
   const uv = bulb.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * DOME.rMax / 5.9, uv.getY(i) * 17.6 / 5.9);
   const bm = new Mesh(bulb, M.goldDome); bm.castShadow = true; bm.name = 'bulb'; g.add(bm);
   // the enamel band
-  const [b0, b1] = DOME.band, c = document.createElement('canvas'); c.width = 2048; c.height = 96; const q = c.getContext('2d');
-  q.fillStyle = '#23246c'; q.fillRect(0, 0, 2048, 96); q.strokeStyle = '#cfa54e'; q.lineWidth = 3.4;
-  for (let i = 0; i < 64; i++) for (const [ox, oy, s, f] of [[8, 34, 1, 0], [24, 62, -1, 2]]) { q.beginPath(); for (let a = 0; a < 7; a += 0.3) q.lineTo(i * 32 + ox + Math.cos(a * s + f) * (17 - a * 2), oy + Math.sin(a * s + f) * (17 - a * 2)); q.stroke(); }
-  for (const y of [0, 14, 78, 91]) { q.fillStyle = '#cfa54e'; q.fillRect(0, y, 2048, y % 13 ? 3 : 5); }
-  const bt = new CanvasTexture(c); bt.colorSpace = SRGBColorSpace; bt.wrapS = 1000; bt.anisotropy = 8; bt.repeat.set(2, 1);
-  const blue = new MeshStandardMaterial({ map: bt, roughness: 0.32, metalness: 0.4, emissive: '#ffcf8a', emissiveMap: bt, emissiveIntensity: 0 });
+  const [b0, b1] = DOME.band, P = tilePainter({ W: 2048, H: 468, w: 6.4, h: 1.46 });
+  bandOf(P, P.rect(0, 0, 6.4, 1.46), { ground: '#262a78', line: '#d3a850', line2: '#7d7fb8', cols: ['#d3a850', '#e4cf9a', '#d3a850'], rep: 0.64, weight: 1.35, guard: 0.13, gcol: '#c9a04a', gdot: '#262a78', grid: false });
+  const bt = P.texture(true); bt.repeat.set(8, 1);
+  const blue = new MeshStandardMaterial({ map: bt, roughness: 0.3, metalness: 0.05, emissive: '#ffcf8a', emissiveMap: bt, emissiveIntensity: 0 });
   const band = new Mesh(new CylinderGeometry(DOME.drumR + 0.02, DOME.drumR + 0.02, b1 - b0, 96, 1, true), blue); band.position.y = (b0 + b1) / 2; g.add(band);
   for (const y of [b0, b1]) { const t = new Mesh(new TorusGeometry(DOME.drumR + 0.03, 0.05, 6, 96), M.goldTrim); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
   // the drum: gilded, with 12 arched windows (a dark lattice, lit from inside by night) in deep reveals
@@ -65,6 +65,6 @@ export function build(ctx) {
   fin.add(disc); g.add(fin);
   // night: the drum's windows green from the lamps inside (a08, n13), the band lit with the gold
   const lit = new Color('#4fae62'), dark = new Color('#1d2421');
-  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.45 * k; };
+  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.3 * k; };
   return g;
 }

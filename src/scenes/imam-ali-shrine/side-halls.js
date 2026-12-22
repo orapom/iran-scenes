@@ -7,8 +7,9 @@ import { Group, CylinderGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Co
 import { SIDE, PLATFORM } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, meshesOf } from './arcade.js';
-import { rectPts } from '../../lib/shrine/arch.js';
-import { tilePainter, tileMaterial, TILE } from '../../lib/shrine/tiles.js';
+import { rectPts, archPts } from '../../lib/shrine/arch.js';
+import { arab, band, shamsa, girih } from '../../lib/shrine/ornament.js';
+import { tilePainter, tileMaterial } from '../../lib/shrine/tiles.js';
 
 export const meta = {
   id: 'imam-ali-shrine/side-halls', name: { fa: 'کفشداری‌های دو سوی سکو', en: 'The side halls of the platform' },
@@ -21,22 +22,22 @@ export const meta = {
 // a sheet 5 m long, the hall's full height: dado, two square panels with roundels and strips between, the band
 function sheet(px) {
   const w = 5, h = SIDE.h, P = tilePainter({ W: px, H: Math.round(px * h / w), w, h, seed: 91 }), { rect, field, fill } = P;
-  for (let i = 0; i < 5; i++) { const v = P.R() * 24; fill(rect(i + 0.01, 0, i + 0.99, 1.25), `rgb(${118 + v},${128 + v},${98 + v})`); }
-  fill(rect(0, 1.25, w, h), '#c2a052');
-  for (const [x0, x1] of [[0.5, 2.25], [3.0, 4.75]]) {
-    field(rect(x0, 1.4, x1, 3.45), { ground: '#17707c', cols: [TILE.white, TILE.yellow, TILE.cobalt], stem: '#bfe0dc', scale: 0.32 });
-    P.star((x0 + x1) / 2, 2.42, 0.55, 12, TILE.cobalt, TILE.white); P.star((x0 + x1) / 2, 2.42, 0.34, 8, '#1d2c74', TILE.yellow);
-  }
-  for (const [x0, x1] of [[0.05, 0.4], [2.35, 2.9], [4.85, 5]]) field(rect(x0, 1.4, x1, 3.45), { ground: TILE.navy, cols: [TILE.white, TILE.turq], stem: TILE.turqL, scale: 0.22 });
-  field(rect(0, 3.55, w, 4.25), { ground: '#262f63', cols: [TILE.white, TILE.white, TILE.turqL], stem: TILE.white, scale: 0.35, weight: 2 });
-  fill(rect(0, 4.3, w, h), '#cbbf9f');
+  for (let i = 0; i < 5; i++) { const v = P.R() * 24; fill(rect(i + 0.01, 0, i + 0.99, 1.25), `rgb(${160 + v},${164 + v},${136 + v})`); }
+  fill(rect(0, 1.25, w, h), '#c9b98a');
+  for (const [x0, x1] of [[0.5, 2.25], [3.0, 4.75]]) { const m = (x0 + x1) / 2, r = rect(x0, 1.4, x1, 3.3);   // teal squares round a many-petalled rosette (a08), a girih border
+    girih(P, rect(x0, 1.36, x1, 3.36), { ground: '#1f3560', line: '#d9d0b4', star: '#2f8f98', rep: 0.22 }); arab(P, rect(x0 + 0.2, r.y0 + 0.16, x1 - 0.2, r.y1 - 0.14), { ground: '#1f7a86', line: '#e2dcc6', cols: ['#d8ac48', '#e2dcc6', '#23386f'], rep: 0.45 }); shamsa(P, m, 2.36, 0.42, 0.5, { ground: '#23386f', line: '#d8ac48', edge: '#e2dcc6', n: 12, rep: 0.4, core: '#8f3f38' }); }
+  for (const [x0, x1] of [[0.05, 0.4], [2.35, 2.9], [4.85, 5]]) arab(P, rect(x0, 1.36, x1, 3.36), { ground: '#22315e', line: '#e2dcc6', cols: ['#2f9aa8', '#d8ac48', '#2f9aa8'], rep: 0.3 });
+  band(P, rect(0, 3.42, w, 3.95), { ground: '#1b2350', guard: 0.06, rep: 0.36, weight: 1.6 });
+  // the cornice in two rows of small niches, flat here
+  for (let k = 0; k < 2; k++) for (let i = -1; i < 14; i++) { const x = (i + (k ? 0.5 : 0)) * w / 13, y = 3.97 + k * 0.2, A = archPts(x + 0.02, x + w / 13 - 0.02, y, y + 0.09, y + 0.19, 6); P.fill(rect(x, y, x + w / 13, y + 0.2), '#2f8f98'); P.fill(rect(x, y, x + w / 13, y + 0.2), k ? '#1b2350' : '#d9d0b4', A); }
+  fill(rect(0, 4.38, w, h), '#cbbf9f');
   return P;
 }
 
 export function build(ctx) {
   const { M, S, U, I } = shared(ctx);
   const root = new Group(); root.name = 'side-halls';
-  const P = sheet(Math.min(innerWidth, innerHeight) < 600 ? 512 : 1024), tex = P.texture(true);
+  const P = sheet(Math.min(innerWidth, innerHeight) < 600 ? 768 : 1536), tex = P.texture(true);
   const tile = tileMaterial(S, tex, null, { rough: 0.35, env: 0.45 }); tile.emissive.set('#ffcf8a'); tile.emissiveMap = tex; tile.emissiveIntensity = 0;
   const { x0, x1, in: zi, out: zo, h } = SIDE, acc = { tile: [], plaster: [], roof: [], floor: [], steps: [], wood: [], rail: [], led: [] };
   const uv = (x, y) => [x / 5, y / h], door = [6.2, 8.6];         // the doorways, metres from the hall's west end
@@ -52,7 +53,7 @@ export function build(ctx) {
     acc.plaster.push(faceGeometry(rectPts(-hi, -lo, 0, h - 0.3), [], 0).rotateY(Math.PI / 2).translate(x1 - 0.3, 0, 0));
     for (const x of [x0 + door[0], x0 + door[1]]) acc.plaster.push(boxGeometry(x - 0.02, x + 0.02, 0, 2.9, s > 0 ? zo - 0.3 : -zo, s > 0 ? zo : -zo + 0.3), boxGeometry(x - 0.02, x + 0.02, 1, 3.9, s > 0 ? zi : -zi - 0.3, s > 0 ? zi + 0.3 : -zi));
     acc.floor.push(boxGeometry(x0, x1 - 0.3, -0.02, 0.02, Math.min(s * zi, s * zo), Math.max(s * zi, s * zo)));
-    for (let i = 0; i < 5; i++) { const z0 = zi, z1 = zi + 0.6 + (4 - i) * 0.34; acc.steps.push(boxGeometry(x0 + door[0] - 0.5, x0 + door[1] + 0.5, 0, (i + 1) * 0.2, s > 0 ? z0 : -z1, s > 0 ? z1 : -z0)); }
+    for (let i = 0; i < 5; i++) { const z0 = zi, z1 = zi + 0.6 + (4 - i) * 0.45; acc.steps.push(boxGeometry(x0 + door[0] - 0.5, x0 + door[1] + 0.5, 0, (i + 1) * 0.2, s > 0 ? z0 : -z1, s > 0 ? z1 : -z0)); }
     for (let k = 0; k < 4; k++) acc.wood.push(boxGeometry(x1 - 3.4, x1 - 0.4, 0.45 + k * 0.5, 0.49 + k * 0.5, s > 0 ? zi + 0.4 : -zi - 0.85, s > 0 ? zi + 0.85 : -zi - 0.4));
     acc.wood.push(boxGeometry(x1 - 3.45, x1 - 3.38, 0, 2.2, s > 0 ? zi + 0.35 : -zi - 0.9, s > 0 ? zi + 0.9 : -zi - 0.35));
     // the roof with its eave, the balustrade's rails, the light under the eave

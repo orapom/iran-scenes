@@ -1,0 +1,44 @@
+# imam-ali-shrine: at least four full passes over everything (owner, 22 Dec 2026)
+"Create everything and do at least 4 passes on everything", with a review by Codex (astra) and one by Fable before each
+pass. You are the builder of ONE pass (its number is in your prompt). Read docs/GUIDE.md, CLAUDE.md, this file, the
+stage-1 brief (briefs/2026-12-22-stage1-task.md: files, port 8225, build command, tools), PLAN.md, the CHANGELOG, and the
+two review files named in your prompt. Work in this clone; touch only src/scenes/imam-ali-shrine.js,
+src/scenes/imam-ali-shrine/, places/imam-ali-shrine/, src/lib/shrine/ and .work/imam-ali-shrine/. No git writes and no
+publishing: the chain publishes after a check. Never git pull/merge/reset/checkout/stash.
+
+## Every pass covers EVERY part
+Keep places/imam-ali-shrine/PARTS.md: one row per part and room (outside and inside), with columns: part | built? |
+pass 1 | pass 2 | pass 3 | pass 4 | what still differs from which photo. In each pass open each part's best reference
+photos, compare from the photo's own standpoint, improve the part, and fill its cell with what changed ("checked, no
+visible difference" only after a side-by-side). A part with an empty cell means the pass is not finished.
+Fix the reviews' findings first, worst first; say why if you reject one.
+
+## Leading aim per pass (on top of the above)
+1. **Shape and whole.** Proportions from a08, a02, a07 and the CAD plan. Seen by the orchestrator beside a08: the
+   dome's drum with its windows and inscription band must show above the iwan block (now hidden: block too tall or drum
+   too low); the iwan arch is wider, pointed and nearly fills the front (about 0.39 of the minaret spacing; ours 0.33);
+   the front block is about 0.61 of the spacing wide and stands forward; the hood is dark inside with small, dense
+   cells; the lower wall has the framed door panel and side panels. Build everything still missing: upper rooms, room
+   interiors, Al-Ras mosque inside, northern halls, shoe rooms, the roofs, every gate inside and out, and Sahn Fatimah
+   as far as photos and plans support it (mark unsupported parts not built; never invent).
+2. **Parts and interiors.** Tomb chamber, zarih, porticoes, doors, chandeliers, muqarnas in mirror work, carpets,
+   lattices, railings: modelled, not painted. The green stone is veined onyx/marble, not grass-like blotches.
+3. **Materials.** Gold plates with true sizes, seams, embossing and varied sheen (not orange, not brick-like); each tile
+   panel's own real design; mirror work as geometric star patterns of facets (now it reads as random noise); marble
+   veins; wear. Inscriptions: find the real text of each band with a source and set it properly in a free font; what
+   cannot be verified stays plain.
+4. **Light, life, speed.** Night as in the photos (warm floodlit gold with hot spots, green balcony lamps, arch outline
+   lamps, white string between minarets), dusk, inside lighting, reflections on marble; visitors in the real density and
+   dress; frame under 6 ms in the set view and in every room at 2560x1600, start-up under 1.5 s (LOD, merge, lazy rooms).
+
+## Always
+- Visitors stay modest and small: none standing right before a set or review view, no close faces in the frame.
+- Holy place: nothing invented, no portraits, no banners, no unverified text.
+- After each group of parts: build, shoot day and night, look at the picture yourself, compare with the photo.
+- Keep every waypoint reachable on foot (.work/imam-ali-shrine/walk.mjs) and sitemap.js flags true to what is built.
+- Log each step in briefs/PROGRESS.md (`date +%H:%M`, one line, prefix "P<n>"). When the pass is complete: CHANGELOG
+  entry (what changed, reviewed by which files, what is left), README/NOTES/PLAN updated, check-places passes, and the
+  LAST line of your log is exactly "P<n> complete". If you must stop early, log where to resume instead.
+- Commands finish in about a minute: split and run independent shots in parallel, at most three at a time.
+- src/lib/shrine/ is now also imported by the session that rebuilds the Imam Reza Shrine: keep every exported name and
+  option working (add options, never rename or drop), and add a dated line to its README for each change.

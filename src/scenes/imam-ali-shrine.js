@@ -18,7 +18,9 @@ function build(ctx) {
   const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, ALONE = !!(sel && sel.main.length);
   if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('imam-ali-shrine parts:', bad); }
   const C = shared(ctx), root = new Group(); root.name = 'imam-ali-shrine'; scene.add(root);
-  const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : null), P = B.out; for (const o of Object.values(P)) root.add(o);
+  // the insides are built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
+  const LATER = ['north-halls', 'mosque-in', 'riwaq', 'rawda', 'zarih'], first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id));
+  const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
   const hooks = partHooks(root), H = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdbf9f'), skyNight: new Color('#8a806c'), gNight: new Color('#5a4630'), hazeDay: new Color('#dcd6c8'), hazeNight: new Color('#141722') };
   const night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); };
 
@@ -39,15 +41,18 @@ function build(ctx) {
 
   // the inside is drawn only when the eye is near enough to see it: read the real eye (explore mode moves the camera
   // after update) from a speck that is drawn every frame, one frame late
-  const inside = [P.riwaq, P.rawda, P.zarih, ...(P.visitors?.userData.inside || [])], eye = new Vector3(...VIEW.pos);
+  const inside = [...(P.visitors?.userData.inside || [])], eye = new Vector3(...VIEW.pos);
   const speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
-  const near = () => { const e = eye, B = BLOCK; return e.x > B.x0 - 1 && e.x < 56 && Math.abs(e.z) < 34 && e.y < 24; };
+  let adapt = -1, done = false, frames = 0; const mosqueIn = [];
+  const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } inside.push(P.riwaq, P.rawda, P.zarih); mosqueIn.push(...(P['mosque-in'] ? [P['mosque-in']] : [])); adapt = -1; renderer.shadowMap.needsUpdate = true; };
+  const indoors = () => { const e = eye, B = BLOCK; if (e.y > 11) return 0; if (e.x > B.x0 && e.x < 17.6 && Math.abs(e.z) < 19.5) return 1; if (e.x < B.x0 && e.x > -44.2 && Math.abs(e.z) < 20) return 1; if (e.z < COURT.z0 - 3 && e.z > -68) return 1; return e.x > 17.6 && e.x < 20 && Math.abs(e.z) < 2 ? 0.5 : 0; };
+  const near = () => { const e = eye, B = BLOCK; return e.x > B.x0 - 1 && e.x < 58 && Math.abs(e.z) < 34 && e.y < 26; }, deep = () => eye.x < 34 && Math.abs(eye.z) < 30 && eye.y < 14;   // deep: near enough to see past the riwaq
   const look = q.get('alicam')?.split(',').map(Number);     // ?alicam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
 
   if (DEBUG) { window.__ali = { scene, P, times: B.times, buildMs: Math.round(performance.now() - t0), sun, eye, C, info: renderer.info }; console.log('imam-ali-shrine build', window.__ali.buildMs, 'ms', JSON.stringify(B.times)); }
   // for the walking grid only: ground under everything (also under walls and piers), so roofs are never taken for floors
-  const base = new Mesh(new PlaneGeometry(140, 140).rotateX(-Math.PI / 2).translate(10, -0.04, 0), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
+  const base = new Mesh(new PlaneGeometry(150, 170).rotateX(-Math.PI / 2).translate(12, -0.04, -8), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
   const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || []).filter(Boolean)], haze = new Color();
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
@@ -59,8 +64,11 @@ function build(ctx) {
         const dx = cam.position.x - VIEW.pos[0], dy = cam.position.y - VIEW.pos[1], dz = cam.position.z - VIEW.pos[2];
         cam.position.set(49.5 + dx * 0.5, 20 + dy, -33 + dz); cam.lookAt(13.5, 14.5, -1);
       }
+      if (!done && (look || ++frames > 6)) ensure();
       const on = near(); for (const o of inside) o.visible = on;
-      if (P.zarih) P.zarih.visible = on && Math.hypot(eye.x, eye.z) < 34;
+      { const d = on && deep(); if (P.rawda) P.rawda.visible = d; if (P.zarih) P.zarih.visible = d; if (P['north-halls']) for (const o of P['north-halls'].userData.inside) o.visible = eye.z < -20 && eye.y < 14; }
+      for (const o of mosqueIn) o.visible = indoors() > 0;
+      { const want = Math.max(indoors(), 0.75 * C.U.uLamp.value, 0.22), k = adapt < 0 || look ? want : adapt + (want - adapt) * Math.min(1, dt * 2.5); if (Math.abs(k - adapt) > 0.004) C.adapt(adapt = k); }   // the eye grows used to the lamplight as one walks in
       hooks.update(t, dt, cam);
       if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
     },
@@ -69,13 +77,14 @@ function build(ctx) {
       const k = C.U.uLamp.value;
       haze.copy(col.sky3).lerp(H.hazeDay, 0.4 * (1 - n)).lerp(H.hazeNight, 0.6 * n); scene.fog.color.copy(haze);
       sun.color.copy(H.sunDay).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.3, 0.22, n);
-      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 2.8, k);
+      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 0.95, k);
       lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {
-      bounds: [[COURT.x0 + 0.1 - ARC_D + 0.6, COURT.z0 - ARC_D + 0.6], [COURT.x1 + ARC_D - 0.6, COURT.z0 - ARC_D + 0.6], [COURT.x1 + ARC_D - 0.6, COURT.z1 + ARC_D - 0.6], [COURT.x0 - ARC_D + 0.7, COURT.z1 + ARC_D - 0.6]],
-      ground: floors,
-      solids: () => [P.arcades, P.gates, P.block, P['side-halls'], P.front, P.riwaq, P.rawda, P.zarih, P.mosque].filter(Boolean),
+      // the enclosure with its northern halls and mosque, and a strip of street 9 m wide outside its walls and gates
+      bounds: [[-45.5, -78], [71, -78], [71, -49.5], [COURT.x1 + ARC_D + 9, -49.5], [COURT.x1 + ARC_D + 9, COURT.z1 + ARC_D + 9], [COURT.x0 - ARC_D - 9, COURT.z1 + ARC_D + 9], [COURT.x0 - ARC_D - 9, 21.5], [-45.5, 21.5]],
+      get ground() { ensure(); return floors; },
+      solids: () => [ensure(), P.arcades, P.gates, P.block, P['side-halls'], P['gate-outer'], P['north-halls'], P.front, P.riwaq, P.rawda, P.zarih, P.mosque, P['mosque-in']].filter(Boolean),
       posts: [...(P.umbrellas?.userData.posts || [])],
       eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 60, up: 14 }, debug: DEBUG,
     },

@@ -38,7 +38,7 @@ So the CAD heights are used, and the 17 / 38 / 42 m are recorded in NOTES.md as 
 | 11 | Riwaqs inside | 28.5 × 30.7 | B | p01; HAYD 30 × 31 (A) |
 | 12 | Tomb chamber outside | 19.88 × 19.72 | A | p02 |
 | 13 | Tomb chamber inside | 13.0 across, recesses 1.75 deep | A / B | p02; HAYD 13; IMAMALI 13.30 |
-| 14 | Gold iwan opening | 8.20 wide, apex 13.7 | A | shrine news, Dec 2026 |
+| 14 | Gold iwan opening | 8.20 wide, apex 13.7, springing 10.2 | A; springing C | shrine news, Dec 2026; a13, p01 |
 | 15 | Gold iwan depth | 4.6 | B | p01 |
 | 16 | Muqarnas tiers | 9 (8 and a half-dome) | A | TM p.91; EN-WP |
 | 17 | Gold front | 20 wide, sides 12.2 high, middle 13.6 wide and 15.6 high | B | p01 |
@@ -78,15 +78,29 @@ west arcade), the bay on each side of it a doorway (p01: passages at x −5.9 an
 The low wall and silver railing on the east edge (B, IMAMALI: 0.90 and 0.75 m; the wall
 is drawn 0.55 m over the platform from a08).
 ## The side halls
-One goes up to the platform through them: five steps of 0.2 m (D: their inside is not on any photo we have).
+One goes up to the platform through them: five steps of 0.2 m, treads 0.45 m (D: their inside is not on any photo we have).
 ## The gold iwan
+Which front is the real one: in a07, a08 and n13 (October 2023) a flat gold block 13.2 m wide with an arch 0.39 of the
+minaret spacing hangs 2 m before the minarets. It is a printed cover on a scaffold, put up for the re-gilding: a07 shows
+its edge, the scaffold behind it and the ropes, a08 its legs. The section p01 (one plane, middle 13.6 m, arch 8.2 m of
+23.7 m = 0.35) and a13 (November 2026, cover gone) agree with each other and with the shrine's figure, and are followed.
 Face, band at 6.4–7.35 m, hood from 7.5 m (corners) to the arch (p01, a13). `sculta/gen-hood.mjs` makes the hood.
 ## Minarets
 See rows 18–20. Foot: an eight-sided marble drum to 2.4 m (a08).
 ## The dome
 See rows 21–25.
 ## Al-Ra's mosque
-x −44.2..−16.7, z ±20, 24 columns in 6 rows of 4 (p01). Only its mass and roof stand; the domes' number is D.
+x −44.2..−16.7, z ±20, 24 columns in 6 rows of 4 (B, p01): x −40.6, −33.7, −26.8, −20.0; z −17.0, −10.3, −3.1, 3.9,
+10.6, 17.6. Inside height 7.2 m, finish and the doorway from the western riwaq (2.5 m, on the axis): D.
+## The northern halls
+Read off p01 at 11.1 px a metre (B, about ±0.3 m), listed in `plan.js` (`HALLS`): the domed hall x −9.4..9.1, z −62..−44.6 on
+four piers; halls of columns x −42.7..−25.6 and 30.7..54; a plain hall between; the passage of Bab al-Tusi x 10.3..14.1 to
+the outer wall at z −68.6. Heights, doorways between them and finish: D.
+## The roofs
+Two ducts at z ±6.2 west of the dome with branches (C, b07); units and skylights placed by eye (D).
+## Sahn Fatimah
+Read off the aerial b07 at 0.546 m a pixel (C): 142 m wide, front at x −97, terrace court 82 m, sunken court 34 m wide.
+Levels from c02, c03 (D). `plan.js` `SF`. Outside only; west of x −285 not built.
 ## The riwaqs
 Floor at the courtyard's level (D: five steps down from the iwan); marble to 2.2 m (B), vaults from 7.35 m (D).
 ## The tomb chamber
@@ -99,21 +113,21 @@ See row 31.
 Warm floodlight on the gold, white light strips round the arches, lamps along the copings with a green one here and
 there, green galleries and clock faces (a08, n01, n03, n13). The red lighting of mourning days is not shown.
 ## Surroundings
-A backdrop only: generic old-town blocks, the mass and front wall of Sahn Fatimah on the west (b03, b07, b10).
+Tents over the streets north, east and south: outlines C (b07), height 11-14 m D (b10). Behind them a backdrop of generic
+old-town blocks with hotels of six to ten storeys (a08, b10).
 
 ## Areas (for the map)
-`sitemap.js` holds every area as a polygon in this frame with its floor and `built` flag: three courts, platform, side
-halls, six gates and iwans, 45 rooms and their galleries, four riwaqs, tomb chamber, zarih, roofs, dome, minarets,
-clock tower; not built: the upper rooms, al-Ra's mosque inside, the northern and north-western halls, Sahn Fatimah.
+`sitemap.js` holds every area as a polygon in this frame with its floor and `built` flag: 175 areas, 171 built. Not built:
+the north-western offices, the north-eastern yards, the north-western halls and the western part of Sahn Fatimah.
 
 ## The viewpoint
-The classic raised view, dead on the axis from the clock tower's side (a08): the scene's camera is at (50.5, 19, 0),
-4 m lower and with a narrower lens (60°) than the photo's, so the dome still stands over the iwan. On a phone: from the
+The classic raised view, dead on the axis from the clock tower's side: a08's own standpoint and height, (50.8, 23, 0), with a
+narrower lens (66°) than the photo's 80°. At 19 m, as in stage 1, the iwan's block hid the drum. On a phone: from the
 north-east corner of the roofs, as in a07 and n13.
 
 ## Where visitors walk
 All three courts, the platform by either side hall, the gold iwan, all four riwaqs, the tomb chamber round the zarih,
-the ground-floor rooms, the passages of the gates as far as their outer doors. Flying up to 60 m over the same bounds.
+the ground-floor rooms, al-Ra's mosque, the northern halls, the passages of the gates and a strip of street 9 m wide outside. Flying up to 60 m over the same bounds.
 
 ## Parts
 `parts.js` lists them in order. Materials: `context.js`, `arcade-sheet.js`, `interior-sheet.js`; shared: `src/lib/shrine/`.

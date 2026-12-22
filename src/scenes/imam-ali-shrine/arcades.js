@@ -2,8 +2,8 @@
 // courtyard 75.7 x 83 m inside, the wall 12.3 m high; bays of 5.1-5.3 m, each an iwan with the room behind it below
 // and a gallery above (arcade.js). The great iwans (Bab al-Sa'a, Bab al-Qibla, the northern iwan) stand in the gaps
 // (gates.js); Bab al-Tusi, Bab Muslim ibn Aqil and Bab al-Faraj are bays of the arcade with a way through.
-import { Group, MeshBasicMaterial, Color, MathUtils } from 'three';
-import { GATES, ARC_D, COURT, WALL_H, sideBays, sideFrame, gateRun } from './plan.js';
+import { Group, MeshBasicMaterial, Color, MathUtils, Matrix4, InstancedMesh, LatheGeometry, Vector2 } from 'three';
+import { ARC, GATES, ARC_D, COURT, WALL_H, sideBays, sideFrame, gateRun } from './plan.js';
 import { bayGeometries, bayMatrix, boxGeometry, meshesOf, gather } from './arcade.js';
 import { shared } from './context.js';
 
@@ -22,7 +22,7 @@ export function allBays() {
     const doors = Object.entries(GATES).filter(([, g]) => g.side === side && g.w < 6);
     sideBays(side).forEach((b, i) => {
       const gate = doors.find(([, g]) => Math.abs(b.c - gateRun(g)) < b.w / 2);
-      const kind = gate ? 'door' : (side === 'n' && (i === 9 || i === 10)) || (side === 's' && (i === 2 || i === 3)) ? 'screen' : 'bay';
+      const kind = gate ? 'door' : side === 'n' && Math.abs(b.c - gateRun(GATES.ulama)) < 9.3 ? 'niche' : (side === 'n' && (i === 9 || i === 10)) || (side === 's' && (i === 2 || i === 3)) ? 'screen' : 'bay';
       out.push({ side, run: b.c, w: b.w, kind, gate: gate?.[0] });
     });
   }
@@ -35,14 +35,17 @@ export function build(ctx) {
   const acc = {}, cache = new Map();
   for (const b of allBays()) {
     const key = `${b.w.toFixed(3)}-${b.kind}-${b.gate || ''}`;
-    if (!cache.has(key)) cache.set(key, bayGeometries(b.w, b.kind, ARC_D, b.gate ? { door: GATES[b.gate].door } : {}));
+    if (!cache.has(key)) cache.set(key, bayGeometries(b.w, b.kind, b.kind === 'niche' ? 2.9 : ARC_D, b.gate ? { door: GATES[b.gate].door } : {}));
     gather(acc, cache.get(key), bayMatrix(sideFrame(b.side), b.run));
   }
   // the four corners of the building, between the last bays of two sides (rooms on p01, closed here)
-  const K = COURT, Q = ARC_D; for (const [x0, z0] of [[K.x0 - Q, K.z0 - Q], [K.x1, K.z0 - Q], [K.x0 - Q, K.z1], [K.x1, K.z1]]) { acc.outer.push(boxGeometry(x0, x0 + Q, 0, WALL_H - 0.3, z0, z0 + Q)); acc.roof.push(boxGeometry(x0, x0 + Q, WALL_H - 0.3, WALL_H, z0, z0 + Q)); }
+  const K = COURT, Q = ARC_D; for (const [x0, z0] of [[K.x0 - Q, K.z0 - Q], [K.x1, K.z0 - Q], [K.x0 - Q, K.z1], [K.x1, K.z1]]) { acc.outer.push(((b) => { const uv = b.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 5.25, uv.getY(i) / WALL_H); return b; })(boxGeometry(x0, x0 + Q, 0, WALL_H - 0.3, z0, z0 + Q))); acc.roof.push(boxGeometry(x0, x0 + Q, WALL_H - 0.3, WALL_H, z0, z0 + Q)); }
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
-  const meshes = meshesOf(acc, { front: M.bay, niche: M.niche, low: M.low, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, outer: M.brick, led, dark: M.darkStone, rail: M.stone, deck: M.stone, rug: I.rug }, { name: 'arcade', shadow: ['front', 'roof', 'niche', 'low', 'plaster', 'outer', 'deck'] });
+  const meshes = meshesOf(acc, { front: M.bay, niche: M.niche, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, outer: M.outer, passage: M.passage, stoneIn: I.white, led, dark: M.darkStone, rail: M.stone, deck: M.stone, rug: I.rug }, { name: 'arcade', shadow: ['front', 'roof', 'niche', 'low', 'upBack', 'lowBack', 'plaster', 'outer', 'deck'] });
   root.add(...Object.values(meshes));
+  // the galleries' railings: turned wooden balusters (c08)
+  { const at = [], n = 15; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run), lw = Math.min(ARC.low.w, b.w - 0.9); for (let i = 0; i < n; i++) at.push(new Matrix4().makeTranslation((i / (n - 1) - 0.5) * (lw - 0.16), ARC.band[1] + 0.45, -0.17).premultiply(m)); }
+    const bal = new InstancedMesh(new LatheGeometry([[0.035, 0], [0.018, 0.08], [0.034, 0.2], [0.018, 0.33], [0.03, 0.42], [0.03, 0.5]].map(([r, y]) => new Vector2(r, y)), 5), M.wood, at.length); at.forEach((x, i) => bal.setMatrixAt(i, x)); bal.userData.noCollide = true; bal.name = 'balusters'; root.add(bal); }
   root.userData.floors = [meshes.floor];
   // night: the iwans lit warm from inside, the rooms' lamps on, the white light strips round the arches (n13, a08)
   const warm = new Color('#ffeccb'), day = new Color('#c8c4b6');

@@ -31,6 +31,8 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
 
 ## Materials {#materials}
 - Dome: gilded plates ~0.55 × 0.33 m in courses (b10, a14). Minarets: plates set as a net of lozenges (a08, e20).
+- Tile scrolls repeat every 0.35-0.5 m, strokes 4-6 cm (c08, e05, a11 at full size); arches edged in two-colour brick.
+- Minaret gallery (e20, scaled by the 2.72 m shaft): plain ring 0.55 m, pierced panels 0.95 m high, twelve round; openings 1.1 m.
 - Courtyard: tan and ochre haft-rang, white-ground spandrels, grey-blue strips between bays, a cobalt band on top;
   lower iwans white plaster with dark medallions; upper ones ochre tile (a02, n13, x-crops of a07).
 - Shrine faces: ochre panels in mauve borders, tall turquoise strips (a07, a11).
@@ -39,6 +41,7 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
 - Zarih: chased silver, turned silver knobs, green light behind, gold crown (d11, d13, e23, e24).
 
 ## Gold iwan {#gold-iwan}
+The front in a07, a08 and n13 (October 2023) is a printed cover on a scaffold, not the building: use p01 and a13 (PLAN.md).
 Hood: see PLAN.md and `sculta/gen-hood.mjs`; photo a13 shows the staggered lips and scoops.
 
 ## Site map {#site-map}
