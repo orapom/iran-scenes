@@ -146,3 +146,6 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
   ridges at any distance always hide it. The sun, the moon and their glow had sat at 700 m and so were drawn over farther
   ridges; stars and clouds at 0.9999x of the far plane over mountains past ~10 km. A scene with its own depth-writing sky
   sphere (renderOrder < -9) gets the bodies just in front of that sphere instead. Scenes must not cut gaps toward the sun or moon.
+- 22 Dec 2026: the clock also holds the weather (`weather`, `wx`) and each mount's driver runs `../weather.js` from its
+  hooks (see `../weather/README.md`); five heavy skies in `presets.js`: `nimbostratus`, `nimbostratus-dark`, `storm`,
+  `snow-sky`, `dust-storm`. In fair weather nothing changes.

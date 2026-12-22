@@ -4,6 +4,8 @@
 // A small cloud button picks the weather: fair (the default: the place's good-day sky for the season), the real
 // weather drawn for the date, clear, cloudy or fog. The address keeps the choice: ?time=17:40&date=2026-03-21&clouds=auto.
 import { sunDay, phaseName, fmtTime, utcToLocal } from '../lib/sky.js';
+import { WX_PRESETS, offered } from '../lib/weather.js';
+import { presetOf } from '../lib/sky.js';
 
 const fa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const PLAY = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
@@ -21,6 +23,9 @@ export function moonIcon(cyc, size = 18) {
 }
 
 const CLOUD = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 9.6 4.2 4.2 0 0 0 7 18z"/></svg>';
+// the weather's levels, as sliders under the presets (src/lib/weather.js)
+export const WX_LEVELS = [['mist', 'مه رقیق', 'Mist'], ['fog', 'مه', 'Fog'], ['rain', 'باران', 'Rain'], ['snow', 'برف', 'Snow'], ['hail', 'تگرگ', 'Hail'],
+  ['snowCover', 'برف روی زمین', 'Snow lying'], ['wetness', 'خیسی', 'Wet'], ['wind', 'باد', 'Wind'], ['windDir', 'سوی باد', 'Wind from'], ['storm', 'توفان', 'Storm'], ['dust', 'گرد و خاک', 'Dust']];
 export const WX_MODES = [['fair', 'هوای خوش', 'Fair'], ['auto', 'هوای واقعی روز', 'Real for the date'], ['clear', 'آسمان صاف', 'Clear'], ['cloudy', 'هوای ابری', 'Cloudy'], ['fog', 'مه', 'Fog']];
 
 const SKYCOL = [[-18, [10, 14, 28]], [-12, [22, 30, 58]], [-6, [62, 64, 110]], [-2, [190, 110, 96]], [1, [236, 160, 100]], [6, [150, 182, 214]], [20, [112, 160, 220]], [90, [96, 146, 214]]];
@@ -28,13 +33,26 @@ const skyAt = (a) => { if (a <= SKYCOL[0][0]) return SKYCOL[0][1]; for (let i = 
 
 export function timeControl(parent, clock, { onChange } = {}) {
   const el = document.createElement('div'); el.className = 'time'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Time of day and date / زمان و تاریخ');
+  // only the weather that the place's climate can bring; the rare ones say so
+  const can = offered(clock.place, presetOf(clock.place));
+  const setList = Object.entries(WX_PRESETS).filter(([k]) => can[k] && k !== 'fair' && k !== 'clear'), some = setList.length > 0;
+  const levels = WX_LEVELS.filter(([k]) => (can.snow || (k !== 'snow' && k !== 'snowCover')) && (can['dust-storm'] || k !== 'dust'));
   el.innerHTML = `
     <button type="button" class="tb tb-back" title="15 min back (Shift: a day) / ۱۵ دقیقه عقب" aria-label="15 minutes back / ۱۵ دقیقه عقب">${BACK}</button>
     <button type="button" class="tb play" aria-label="Play / پخش">${PLAY}</button>
     <button type="button" class="tb tb-fwd" title="15 min on (Shift: a day) / ۱۵ دقیقه جلو" aria-label="15 minutes on / ۱۵ دقیقه جلو">${FWD}</button>
     <div class="track"><div class="strip"></div><input type="range" min="0" max="1439" step="1" aria-label="Time of day / ساعت"></div>
     <button type="button" class="tb wxb" aria-haspopup="dialog" aria-expanded="false" title="Weather / هوا" aria-label="Weather / هوا">${CLOUD}</button>
-    <div class="wxp" role="radiogroup" aria-label="Weather / هوا" hidden>${WX_MODES.map(([k, f, e]) => `<button type="button" role="radio" data-wx="${k}"><span lang="fa" dir="rtl">${f}</span><span class="en">${e}</span></button>`).join('')}</div>
+    <div class="wxp" role="dialog" aria-label="Weather / هوا" hidden>
+      <p class="wxh"><span lang="fa" dir="rtl">آسمان</span><span class="en">Sky</span></p>
+      <div class="wxsky" role="radiogroup" aria-label="Sky / آسمان">${WX_MODES.filter(([k]) => k !== 'fog' || !some).map(([k, f, e]) => `<button type="button" role="radio" data-wx="${k}"><span lang="fa" dir="rtl">${f}</span><span class="en">${e}</span></button>`).join('')}</div>
+${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span class="en">Weather</span></p>
+      <div class="wxset" role="radiogroup" aria-label="Weather / هوا">${setList.map(([k, [f, e]]) => `<button type="button" role="radio" data-set="${k}"${can[k] === 'rare' ? ' class="rare" title="Rare here / اینجا کم پیش می‌آید"' : ''}><span lang="fa" dir="rtl">${f}${can[k] === 'rare' ? '<small>نادر</small>' : ''}</span><span class="en">${e}${can[k] === 'rare' ? '<small>rare</small>' : ''}</span></button>`).join('')}</div>
+      <details class="wxlv"><summary><span lang="fa" dir="rtl">اندازه‌ها</span><span class="en">Levels</span></summary>
+        ${levels.map(([k, f, e]) => `<label><span lang="fa" dir="rtl">${f}</span><span class="en">${e}</span><input type="range" data-lv="${k}" min="0" max="${k === 'windDir' ? 359 : 1}" step="${k === 'windDir' ? 1 : 0.01}"><output></output></label>`).join('')}
+        <button type="button" class="wxreset"><span lang="fa" dir="rtl">اندازه‌های خود هوا</span><span class="en">Preset levels</span></button>
+      </details>` : ''}
+    </div>
     <button type="button" class="when" aria-haspopup="dialog" aria-expanded="false"><b class="clk"></b><span class="ph"></span><small class="dt"></small></button>
     <div class="cal" role="dialog" aria-label="Date / تاریخ" hidden>
       <div class="row"><button type="button" class="tb dm" aria-label="A day back / یک روز عقب">${BACK}</button><input type="date" aria-label="Date / تاریخ"><button type="button" class="tb dp" aria-label="A day on / یک روز جلو">${FWD}</button></div>
@@ -44,7 +62,8 @@ export function timeControl(parent, clock, { onChange } = {}) {
   parent.append(el);
   const $ = (s) => el.querySelector(s);
   const range = $('input[type=range]'), strip = $('.strip'), play = $('.play'), when = $('.when'), cal = $('.cal'), dIn = $('input[type=date]');
-  const wxb = $('.wxb'), wxp = $('.wxp'), wxBtns = [...wxp.querySelectorAll('button')];
+  const wxb = $('.wxb'), wxp = $('.wxp'), wxBtns = [...wxp.querySelectorAll('[data-wx]')], setBtns = [...wxp.querySelectorAll('[data-set]')], lvIns = [...wxp.querySelectorAll('[data-lv]')];
+  let lvDrag = false;
   let stripDate = '', dragging = false;
 
   function paintStrip(date) {
@@ -67,8 +86,12 @@ export function timeControl(parent, clock, { onChange } = {}) {
     dIn.value = s.date;
     play.innerHTML = s.playing ? PAUSE : PLAY; play.setAttribute('aria-label', s.playing ? 'Pause / توقف' : 'Play / پخش'); play.classList.toggle('on', s.playing);
     range.setAttribute('aria-valuetext', `${t}, ${ed}`);
-    for (const b of wxBtns) b.setAttribute('aria-checked', b.dataset.wx === s.clouds);
-    wxb.classList.toggle('on', s.clouds !== 'fair');
+    for (const b of wxBtns) b.setAttribute('aria-checked', b.dataset.wx === s.clouds && !s.weather.sky);
+    const w = s.weather;
+    for (const b of setBtns) b.setAttribute('aria-checked', b.dataset.set === w.name);
+    for (const i of lvIns) { const k = i.dataset.lv, v = w.levels[k]; if (!lvDrag) i.value = v; i.nextElementSibling.textContent = k === 'windDir' ? `${Math.round(v)}°` : `${Math.round(v * 100)}`; i.classList.toggle('over', k in w.over); }
+    wxb.classList.toggle('on', s.clouds !== 'fair' || w.name !== 'fair' || Object.keys(w.over).length > 0);
+    wxb.title = `Weather / هوا: ${WX_PRESETS[w.name]?.[1] || w.name}${w.real ? ` (${WX_PRESETS[w.real.name]?.[1] || w.real.name})` : ''}`;
   }
   clock.on((s, why) => { paint(s); onChange?.(s, why); });
   paint(clock.get());
@@ -87,7 +110,15 @@ export function timeControl(parent, clock, { onChange } = {}) {
   when.onclick = () => { openWx(false); open(cal.hidden); };
   const openWx = (on) => { wxp.hidden = !on; wxb.setAttribute('aria-expanded', on); el.classList.toggle('open', on || !cal.hidden); };
   wxb.onclick = () => { open(false); openWx(wxp.hidden); };
-  for (const b of wxBtns) b.onclick = () => { clock.set({ clouds: b.dataset.wx }); openWx(false); };
+  for (const b of wxBtns) b.onclick = () => clock.set({ clouds: b.dataset.wx, weather: 'fair' });   // a sky of its own: the weather clears
+  for (const b of setBtns) b.onclick = () => clock.set({ weather: b.dataset.set });
+  for (const i of lvIns) {
+    i.addEventListener('pointerdown', () => { lvDrag = true; });
+    i.addEventListener('input', () => clock.set({ wx: { [i.dataset.lv]: +i.value } }));
+    i.addEventListener('change', () => { lvDrag = false; });
+  }
+  addEventListener('pointerup', () => { lvDrag = false; });
+  if (some) $('.wxreset').onclick = () => clock.set({ wx: null });
   addEventListener('pointerdown', (e) => { if (!el.contains(e.target)) { if (!cal.hidden) open(false); if (!wxp.hidden) openWx(false); } });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { open(false); openWx(false); }

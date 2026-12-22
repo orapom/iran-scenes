@@ -27,6 +27,12 @@ export const WEATHERS = {
   dust: { haze: 0.9, tint: '#d4bd96', fog: 1.8, dim: 0.2 },
   'sea-haze': { haze: 0.65, tint: '#d9dbd4', fog: 1.35 },
   'humid-haze': { haze: 0.5, tint: '#cdd6dc', fog: 1.3, layers: [null, null, L('cirrus', 9, 0.3, 0.6)] },
+  // the weather's skies (src/lib/weather/presets.js): rain, storm, snow and dust under a full grey lid
+  nimbostratus: { layers: [L('stratus', 1.1, 1.0, 1, 0.8, 0.62), L('altostratus', 3.2, 0.95, 1, 1, 0.5), null], haze: 0.6, fog: 1.3, dim: 0.55 },
+  'nimbostratus-dark': { layers: [L('stratus', 0.9, 1.0, 1, 0.7, 0.85), L('stratocumulus', 1.8, 0.8, 1, 1.2, 0.8), null], haze: 0.7, fog: 1.4, dim: 0.7 },
+  storm: { layers: [L('stratocumulus', 1.4, 0.9, 1, 1.3, 0.9), L('altostratus', 3.5, 0.9, 1, 1, 0.7), null], haze: 0.5, fog: 1.2, dim: 0.72 },
+  'snow-sky': { layers: [L('stratus', 1.0, 1.0, 1, 0.9, 0.38), L('altostratus', 3.0, 0.9, 1, 1, 0.3), null], haze: 0.75, tint: '#dde2e8', fog: 1.4, dim: 0.45 },
+  'dust-storm': { haze: 1, tint: '#c69c6a', fog: 3, dim: 0.5, layers: [null, L('altostratus', 3.5, 0.6, 0.8, 1, 0.4), null] },
   'cumulus-haze': { shapes: [{ kind: 'cumulus', n: 12, base: 1.2, w: [0.7, 2], hw: [0.4, 0.55] }], diurnal: true, haze: 0.5, tint: '#d4d9dc', fog: 1.2 },
 };
 
