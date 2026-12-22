@@ -4,18 +4,18 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 
 | Part | Floor | Evidence (grade) | Built | Pass 1 | Pass 2 | What still differs, from which photo |
 |---|---|---|---|---|---|---|
-| Front, tile fields | outside | c2017-1, c2015-masjed, bl15 (C) | yes | whole | - | pass 3: medallions of the pier strips, 11 with the words read on c2017-1, the rest plain; open: those 31, the names in the panels, each field's own drawing |
+| Front, tile fields | outside | c2017-1, c2015-masjed, bl15 (C) | yes | whole | - | pass 3: medallions; pass 4: every field its own drawing, 33 of 42 names, one long panel's words; open: nine names, three panels' words, the outer columns' discs (not legible on c2017-1) |
 | Front inscription panels | outside | c2017-1 (texts read) | yes | three texts | letters larger and thicker | letter style: real thuluth interlaces its two lines (c2017-1) |
 | Great iwan, gold doors | ground | bl09, nd25, ts03, bl11 (C) | yes, doors open | whole | two-stage ribbed vault, star-tile strips, kilim behind the open doors; pass 3: vault cells in relief, brick return, long crystal chandelier pass 4: silvery net on the walls, light thrown in by day | side strips' exact girih (ts03); the hood's own ribs (nd25) |
 | Front porch | ground | bl14, ls27, bl09 (C, D) | yes | walls, vault | rebuilt: two bays, sun vaults, cross arch, medallion wall, carpets | its own medallions one by one (bl14) |
 | Upper galleries | upper | c2017-1, c2018, mh-04, mh-12 (C) | yes, walked | four | an inner arch in each, green light falling off; pass 3: real bays joined by an arch, outer windows, floors, day shade deepening inward; daylight and lamp light inside | what the inner side arch opens to (c2018); furniture |
 | Stairs to the galleries and roof (two) | ground to roof | only their lower doors, c2017-1 (D) | yes, walked | - | pass 3: envelope | everything but the doors |
-| East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | band text; iwan's hood net (c2017-4) |
-| West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | lower half not on a photo |
+| East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | pass 4: every field its own drawing, the band and three panels with their words (c2017-4 at 8320 px); open: names in the shields, the iwan's and galleries' own inner tiles (c2017-4 shows them well) |
+| West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | pass 4: the east's fields mirrored, without words; lower half and band not on a near photo |
 | Minarets | outside | c2015-minaret (C) | yes | both | lower band: sura al-Qadr; red-lit lantern | pass 3: muqarnas as hollow cells in three rings; pass 4: niches with painted backs, 14, 14 and 24 round, shafts lit by night; open: the stair inside (unknown) |
 | Dome, drum, base | roof | c2015-dome, c2017-4 (C) | yes | whole | pattern laid out tier by tier; pass 3: laid again brick by brick after the count on c2015-dome | hooks of the foot band's lozenges, the worn band's own drawing; the drum's band (d.: a verse is reported) |
 | Greeting letters, lamps | roof | c2015-minaret, bl15 (C) | yes | whole | - | pass 4: strings over the court (2025); hand-drawn letters against a font's |
-| Halls, outside | outside | bl18, c2017-4, nd17 (C, D) | yes | whole | deep arched recesses in the long walls | number of recesses, inscribed panels (bl18); north and west walls (no photo) |
+| Halls, outside | outside | bl18, c2017-4, nd17 (C, D) | yes | whole | deep arched recesses in the long walls | number of recesses, inscribed panels (bl18, c2017-4), the band's beginning of sura 76; north and west walls (no photo) |
 | South hall, inside | ground | int2015-2, ls28 (C, D) | yes | - | whole: 55 hanging vaults, doors, windows, screens, carpets, fans | band text; ls28's crystal chandeliers and small upper windows; which wall has the doors |
 | North hall, inside | ground | nothing found in three searches (D) | envelope only | - | pass 3: bare walls, floor, ceiling, the real windows, the south hall's middle door open | everything inside it |
 | Tomb chamber and four arms | ground | int2015-1, bl12, bl03, fk2 (C) | yes | - | whole | each panel's own drawing; frieze text |

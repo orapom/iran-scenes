@@ -23,8 +23,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | Part | File(s) | How |
 |---|---|---|
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
-| front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js` | one half built and mirrored; painted tile, raised brick lines |
-| side faces | `sides.js`, `sheet-side.js` | the east face, mirrored for the west |
+| front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
+| side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
 | minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe, rings of hollow cells, pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
 | medallions of names | `medallions.js`, `letters/names.js` | read on c2017-1 |

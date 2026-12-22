@@ -18,6 +18,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 7 | Side bays | 2 each side, 2.64 m wide, two storeys | C | c2017-1 |
 | 8 | Upper floor sill, rail | 6.2 m, 7.07 m | C | c2017-1 |
 | 9 | Pale stone foot | 1.62 m high | C | c2017-1 |
+| 9a | Tile of the front, field by field | strips: seven names 1.03 m apart, a rosette between every two; iwan's corners white ribbons on turquoise with a red and violet flower; upper bays ochre (inner) and rust with small round flowers (outer); lower ones white ribbons on cobalt (inner) and rust (outer) | C | c2017-1 at 4160 px, laid flat by twelve points, 8 cm at worst |
 | 10 | Gold doors | about 2.0 x 2.8 m, tiled tympanum to 4.0 m | C | ts03 (two standing men), c2017-1 |
 
 ## Sides
@@ -25,6 +26,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 |---|---|---|---|---|
 | 11 | Side iwan | 5.36 m wide, tip 10.08 m, 0.45 m north of the dome's axis | C | c2017-4, bl18 |
 | 12 | Side bays | 3.36 m wide | C | c2017-4 |
+| 12a | Tile of the side faces | pier strips of blue lozenges, every second one in a gilt frame, eleven in a strip; blind panels: a pointed oval of flowers 1.5 x 2 m among ten white spirals a side on violet; corners of ivory spirals with a navy shield; the iwan's corners a net of small rosettes | C | c2017-4 at 8320 px |
 
 ## Minarets
 | # | Fact | Value | Grade | Source |
@@ -147,9 +149,12 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
 | Signs over the cabins' doors | «ورودی خواهران» (women, left), «ورودی برادران» (men, right); the small second line is not read: a plain band | bl08, samanu-20, nd22 at full size |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
-| Medallions of the pier strips | right violet strip «الله», «علی»; left violet «محمد», «فاطمه»; left turquoise «علی بن الحسین», «یا مقلب القلوب», «علی بن موسی»; right turquoise «محمد بن علی» (twice), «یا منور القلوب», «الحجة القائم» | c2017-1 at 4160 px, letter by letter |
+| Names in the pier strips, the 33 read (top to bottom, seven a strip; "-": not legible, plain ornament) | right violet: -, «الله», «یا اصدق الصادقین», «علی», «یا احسن الخالقین», «حسن», -; left violet: -, «محمد», «یا اطهر الطاهرین», «فاطمه», -, «حسین», -; right turquoise: «یا علام الغیوب», «محمد بن علی», «یا کاشف الکروب», «موسی بن جعفر», «یا منور القلوب», «محمد بن علی», «الحجة القائم المهدی»; left turquoise: «یا ستار العیوب», «علی بن الحسین», «یا غفار الذنوب», «جعفر بن محمد», «یا مقلب القلوب», «علی بن موسی», «الحسن بن علی، علی بن محمد»; right outer: «یا دائم البقاء», -, «یا واسع العطاء», -, «یا بدیع السماء», «یا حسن البلاء», «یا جمیل الثناء»; left outer: «یا قدیم السناء», «یا ستار», «یا کثیر الوفاء», -, «یا شریف الجزاء», «یا فتاح», - | c2017-1 at 4160 px laid flat; «حسین» on bl09, «حسن» from it by the pair and mh-04. Weaker ones (C, a few strokes hidden): «علام», «شریف», «حسن». The invocations are sections 12, 27, 64 and 65 of the prayer Jawshan Kabir (text: mizanonline.ir/fa/news/315423), which settled doubtful strokes but was not used to fill an unread field |
+| Left outer long panel of the front | «یا خیر الرازقین» (section 3 of the same prayer) | c2017-1 at 4160 px |
+| East face, long band | sura al-Insan (76) from «الله شر ذلك اليوم» in verse 11, at the corner of the halls, to verse 31, then «صدق الله العلی العظیم»; legible almost all along. The verses before it must stand on the halls' wall (not modelled there) | c2017-4 at 8320 px laid flat |
+| East face, three long panels, from the right | «بسمه تعالی» and 37:180, 37:181, 37:182, one each | c2017-4 at 8320 px |
 | Board by the clock tower | «اللّهم صلّ علی محمّد و آل محمّد و عجّل فرجهم» (the small line under it is not modelled) | c2017-3; the board changes: other words in bl07, nd22 |
-Not read, so plain ornament: the other 31 medallions of the front; the side faces' band, the halls' bands, the names in the panels; inside, the frieze
+Not read, so plain ornament: nine names of the front's strips, three of its four long panels and the discs of its outer columns; the shields in the corners of the side faces; the west face's band (no photo near enough); the halls' bands; inside, the frieze
 under the dome, the band in the south hall, the names in the zarih's gilt flowers, medallions and poem plates (two plates
 are legible in bl17, but they are on a cloth hung for a season), the framed prayers.
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome,

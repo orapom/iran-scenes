@@ -4,6 +4,7 @@
 // panels beside the minaret with its star lattice.
 import { TILE, tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, shamsa, shamsaPts, girih } from '../../lib/shrine/ornament.js';
+import { STRIP, cartouche, corners, ogee, rosettes, square, vineStrip } from './tile-fields.js';
 import { FRONT } from './plan.js';
 import { arch } from './kit.js';
 
@@ -46,26 +47,22 @@ export function frontSheet(k = 1) {
   const F = FRONT, W = 13.05, H = 12, P = tilePainter({ W: Math.round(2560 * k), H: Math.round(2360 * k), w: W, h: H, seed: 41 }), R = P.rect, t = F.tile0;
   P.brick(R(0, 0, W, H), COL.brick);
   P.fill(R(0, 0, W, t), '#cbb091');
-  // the great iwan's corners
-  const top = 10.02;
-  spandrel(P, 0, 2.47, 7.2, top, { x: 0, w: F.iwan.hw * 2, spring: F.iwan.spring, apex: F.iwan.apex }, { ground: COL.turq, cols: [COL.white, COL.gold, COL.rust], corner: COL.rust, cornerEdge: COL.gold, rep: 0.72, half: true, k: 1.35 });
-  strip(P, 2.66, 3.3, t, top, { ground: COL.violet, cart: false, line2: COL.turq });
+  // the great iwan's corners: broad white ribbons on turquoise, a red and violet flower; every other field by its own drawing (tile-fields.js)
+  const top = 10.02, rust = { ground: '#8a5040', kind: 'round', n: 110, pack: 0.8, r: [0.05, 0.095], line: '#efe2cc', leaf: '#5fa8a8', cols: ['#c98f78', '#dcc3a4', '#b8705c'], heart: '#7a3a34', fCol: '#2f8f98', fEdge: '#7fc4bc', fIn: '#8fd0c4' };
+  corners(P, 0, 2.47, 7.2, top, { x: 0, w: F.iwan.hw * 2, spring: F.iwan.spring, apex: F.iwan.apex }, { ground: '#3a94a0', kind: 'ribbon', n: 150, pack: 0.72, r: [0.08, 0.14], line: '#ece8dc', shade: '#256a7c', cols: ['#a8573a', '#d8c08c'], heart: '#4a2c60', flower: [0.52, 0.62, 0.27], fCol: '#c04a3a', fEdge: '#e0924c', fIn: '#4a3c80', half: true, seed: 12, lip: '#2f6fa4' });
+  vineStrip(P, 2.66, 3.3, t, top, STRIP.violet);
   const [b1, b2] = F.bays, U = { w: F.bw, ...F.up }, L = { w: F.bw, ...F.low };
-  for (const [x, up, low, inn] of [[b1, COL.ochre, COL.cobalt, COL.rust], [b2, COL.rust, COL.rust, COL.turqD]]) {
-    const a = x - 1.32, b = x + 1.32;
-    spandrel(P, a, b, 8.1, top, { ...U, x }, { ground: up, line2: up === COL.ochre ? '#7d5a22' : '#5c2c24', cols: [COL.white, COL.turq, COL.gold] });
-    longPanel(P, a, b, 5.46, 6.02, { in: inn });
-    spandrel(P, a, b, 3.2, 5.32, { ...L, x }, { ground: low, line2: low === COL.cobalt ? COL.navy : '#5c2c24', cols: [COL.white, COL.turq, COL.gold] });
-  }
-  strip(P, 6.28, 7.24, t, top, { ground: COL.turq, cart: false, rep: 0.62 });
-  strip(P, 10.24, 11.0, t, top, { ground: COL.turq, cart: false, rep: 0.6 });
+  corners(P, b1 - 1.32, b1 + 1.32, 8.1, top, { ...U, x: b1 }, { ground: '#b98a42', kind: 'sprig', n: 70, pack: 0.76, r: [0.065, 0.11], line: '#efe6d0', stem: '#8d6630', cols: ['#dcc8a0', '#8fb8ac', '#d8a874'], heart: '#7a5a22', flower: [0.36, 0.32, 0.2], fCol: '#7fbcc4', fEdge: '#4a8f9c', fIn: '#d9ece4', seed: 21 });
+  corners(P, b2 - 1.32, b2 + 1.32, 8.1, top, { ...U, x: b2 }, { ...rust, flower: [0.38, 0.36, 0.17], seed: 22 });
+  corners(P, b1 - 1.32, b1 + 1.32, 3.2, 5.32, { ...L, x: b1 }, { ground: '#2d4fa6', kind: 'ribbon', n: 90, pack: 0.72, r: [0.075, 0.125], line: '#eef0ee', shade: '#1d3478', cols: ['#7fb8d0', '#dfe6ee'], heart: '#a85a3a', flower: [0.38, 0.36, 0.2], fCol: '#2f86a8', fEdge: '#8fd0d4', fIn: '#24407c', seed: 23 });
+  corners(P, b2 - 1.32, b2 + 1.32, 3.2, 5.32, { ...L, x: b2 }, { ...rust, ground: '#84483a', flower: [0.36, 0.4, 0.21], fCol: '#2f7fa4', fEdge: '#8fd0cc', fIn: '#d9a06a', seed: 24, n: 120 });
+  cartouche(P, b1 - 1.32, b1 + 1.32, 5.46, 6.02, { ground: '#6d5060', rim: ['#e9e2cf', '#3a3440', '#e9e2cf', '#8d4a38'], core: '#2f7a5c', sprays: true, seed: 9 }); cartouche(P, b2 - 1.32, b2 + 1.32, 5.46, 6.02, { ground: '#7c5650', rim: ['#a89a78', '#5f8878', '#a89a78'], core: '#34305e', seed: 10 });
+  vineStrip(P, 6.28, 7.24, t, top, STRIP.turq); vineStrip(P, 10.24, 11.0, t, top, STRIP.outer);
   // the column of panels beside the minaret, from the top down
-  const a = 11.2, b = 12.16, m = (a + b) / 2;
-  P.fill(R(a, 9.12, b, top), COL.white); arab(P, R(a + 0.04, 9.16, b - 0.04, top - 0.04), { ground: COL.cream, line: COL.turqD, cols: [COL.navy, COL.gold, COL.turq], rep: 0.44 }); shamsa(P, m, 9.57, 0.27, 0.27, { ground: COL.navy, edge: COL.gold, rep: 0.34 });
-  const lat = (y0, sp, ap, o) => { arab(P, R(a, y0, b, ap + 0.14), { ground: COL.cream, line: COL.navy, cols: [COL.turq, COL.rust], rep: 0.36 }); const p = arch({ x: m, w: b - a - 0.1, y0, spring: sp, apex: ap }); P.g.save(); P.g.beginPath(); p.forEach(([x, y], i) => (i ? P.g.lineTo(P.X(x), P.Y(y)) : P.g.moveTo(P.X(x), P.Y(y)))); P.g.clip(); starLattice(P, R(a, y0, b, ap), o); P.g.restore(); P.outline(p, COL.brick, 0.07); };
-  lat(6.24, 8.2, 8.92, {}); lat(1.7, 3.55, 4.1, { ground: '#cfc6ad', line: '#8fa79a', star: '#a9b69f', w: 0.02 });
-  P.fill(R(a, 5.5, b, 6.0), COL.turq); shamsa(P, m, 5.75, 0.38, 0.17, { ground: COL.navy, edge: COL.gold, rep: 0.3, n: 6 });
-  P.fill(R(a, 4.3, b, 5.32), COL.white); arab(P, R(a + 0.04, 4.34, b - 0.04, 5.28), { ground: COL.turq, line: COL.navy, cols: [COL.rust, COL.gold, COL.white], rep: 0.46 }); shamsa(P, m, 4.81, 0.2, 0.2, { ground: COL.rust, edge: COL.gold, rep: 0.3 });
+  const a = 11.2, b = 12.16, m = (a + b) / 2; square(P, a, b, 9.12, top, 'suns');
+  const lat = (y0, sp, ap, o) => { arab(P, R(a, y0, b, ap + 0.14), { ground: '#7d7468', line: '#e2d8c0', cols: ['#7fa8b0', '#a86a58'], rep: 0.3, weight: 1.1 }); const p = arch({ x: m, w: b - a - 0.1, y0, spring: sp, apex: ap }); P.g.save(); P.g.beginPath(); p.forEach(([x, y], i) => (i ? P.g.lineTo(P.X(x), P.Y(y)) : P.g.moveTo(P.X(x), P.Y(y)))); P.g.clip(); rosettes(P, R(a, y0, b, ap), o); P.g.restore(); P.outline(p, COL.brick, 0.07); };
+  lat(6.24, 8.2, 8.92, { ground: '#a07a60', net: '#dccfb2', hex: '#d8c6a2', kite: '#b0563c', star: '#8fb6ac', eye: '#dfe4d2' }); lat(1.7, 3.55, 4.1, { ground: '#c4b795', net: '#e2dac2', hex: '#d9cfb0', kite: '#b8a878', star: '#a4b8a4', eye: '#e4e2d0' });
+  ogee(P, a, b, 5.5, 6.0); square(P, a, b, 4.3, 5.32, 'petals');
   strip(P, 12.4, 12.72, t, top, { ground: COL.turq, cart: false, rep: 0.36, guard: 0.03 });
   return { P, W, H };
 }

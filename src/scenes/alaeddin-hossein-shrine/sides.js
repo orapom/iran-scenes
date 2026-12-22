@@ -8,6 +8,7 @@ import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { edge, eave, gallery, gate, hline, line } from './facade.js';
 import { iwanChandelier } from './chandelier.js';
+import { sideBand } from './side-band.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/sides', name: { fa: 'نماهای شرقی و غربی', en: 'The east and west faces' },
@@ -45,5 +46,6 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = wall(M), B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of W.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); }
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands].includes(m))); return G;
+  { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) B.add(m, t(g, 1)); }   // the words, on the east only
+  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m))); return G;
 }

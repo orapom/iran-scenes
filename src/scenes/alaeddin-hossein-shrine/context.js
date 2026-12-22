@@ -8,6 +8,7 @@ import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 import { frontSheet } from './sheet-front.js';
 import { sideSheet } from './sheet-side.js';
+import { sideBandSheet } from './side-band.js';
 import { wingSheet, baySheet } from './sheet-brick.js';
 import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './portico-sheets.js';
 import { bandSheet, brickSheet, greeting, insideSheet, doorSheet, moldSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
@@ -50,7 +51,7 @@ export function shared(ctx) {
   const lit = (m, glow, col = '#fff0d8') => { m.emissive = new Color(col); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.userData.glow = glow; return m; };
   const tile = (name, make, glow, o = {}) => lazy(name, () => { const t = make(); if (o.per) t.repeat.set(1 / o.per, 1 / o.per); const m = lit(tileMaterial(S, t, null, { rough: o.rough ?? 0.34, env: o.env ?? 0.3, envNight: 0.25 }), glow, o.col); if (o.two) m.side = DoubleSide; let p = o.bay ? bayLight(m) : o.pool ? pool(m, ...o.pool) : m; if (o.depth) p = depth(p, o.depth, o.bounce); return o.glaze ? glaze(p) : p; });
   tile('front', () => frontSheet(k).P.texture(), 0.42, { col: '#eef0ff', pool: [2, 12, 0.5] }); tile('side', () => sideSheet(k).P.texture(), 0.34, { pool: [1, 12, 0.35] }); tile('band', () => bandSheet(k), 0.42, { col: '#f2f4ff' });
-  tile('qadr', () => qadrSheet(k), 0.5, { col: '#f2f4ff' }); tile('wing', () => wingSheet(k).P.texture(), 0.2, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
+  tile('sideBand', () => sideBandSheet(k), 0.34, { col: '#f2f4ff', pool: [1, 12, 0.35] }); tile('qadr', () => qadrSheet(k), 0.5, { col: '#f2f4ff' }); tile('wing', () => wingSheet(k).P.texture(), 0.2, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
   tile('dome', () => domeSheet(k), 2.1, { rough: 0.42, env: 0.3, col: '#ffac48', pool: [16, 31, 0.62], glaze: true }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.82, { rough: 0.26, env: 0.25, col: '#ffe6c6', pool: [2, 22, 0.62] });
   tile('porch', () => insideSheet('porch', 384), 0.95, { per: 1.2, col: '#f4fff2', two: true, env: 0.06 }); tile('iwan', () => insideSheet('silver', 512), 1.35, { per: 1.2, two: true, env: 0.12, col: '#eaf6ff', pool: [7, 0, 0.55], depth: [11.6, 6.5, 0.72], bounce: 0.34 }); tile('hood', () => scrollTile('#4d9aa6', '#e9efe6', ['#d8a640', '#efe9da', '#2b469c']), 1.7, { per: 0.9, two: true, env: 0.08, col: '#dff2ff', pool: [6.8, 10.4, 0.8], depth: [11.6, 7, 0.62], bounce: 0.24 }); tile('green', () => insideSheet('porch', 384), 2.6, { per: 1.2, col: '#48ff6a', two: true, env: 0.06, bay: true, depth: [11.9, 9.4, 0.46] });
   tile('deep', () => insideSheet('deep', 384), 0.35, { per: 1.2, two: true, env: 0.1 }); tile('vault', () => insideSheet('vault', 512), 0.9, { per: 3.6, two: true }); tile('girih', () => insideSheet('girih', 384), 0.6, { per: 1.2, col: '#ffb45a' });

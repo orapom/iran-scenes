@@ -92,3 +92,5 @@ P3 complete
 22:44 orchestrator: live f10570c seen, nine rooms and the front by day and night, no errors: the 12 points are done and good. Slow whole-frame times now are the machine's load (chip least 4.8-5.8 ms).
 P3 complete
 22:49 P4 start: brief, guide, notes, the review before pass 4 and the scene's code read; Codex: unavailable
+22:54 P4 review points 1-4, 8, 9 done, day, night and phone looked at beside bl07, mh-16, ap-tower, c2015-minaret, c2018; PUBLISHED 2ecd03b Shrine of Sayyid Ala al-Din Husayn, Shiraz: the clock tower's 
+22:56 orchestrator: live 2ecd03b seen, good. Three small points in reviews/2026-12-22-pass4-first-step-orchestrator.md.

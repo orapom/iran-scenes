@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, second step: every tile field its own drawing, the names and the east band read
+- **How:** two photos fetched at their full size (c2017-1, 4160 px; c2017-4, 8320 px) and laid flat to metres, for looking and measuring only.
+- **Front (`tile-fields.js`):** strips with paired scrolls, a rosette between every two names and scalloped ends; corners of the arches each in its own manner:
+  white ribbons on turquoise and cobalt, sprigs on ochre, small round flowers on rust; long panels with their cartouche; the outer column's squares and star lattice.
+- **Names (`medallions.js`):** 33 of the 42 read and written, 11 before; on small stepped dark fields as on the tile, no longer in large medallions. Nine are not
+  legible and stay ornament. One long panel: «یا خیر الرازقین». Sources and doubts: NOTES.md "Inscriptions".
+- **Side faces (`tile-fields-side.js`):** blind panels with an oval of flowers among spirals, strips of blue lozenges, ivory corners, the iwan's rosette net.
+- **East band (`side-band.js`):** sura al-Insan 76:11-31, and 37:180-182 in the three panels. The west keeps plain ornament: no photo near enough.
+- **Cost:** chip's least time 4.89 ms against 4.86 live, load 31; building 0.91-0.94 s against 0.87-0.92.
+- **Reviewed by:** the builder beside c2017-1, bl09, mh-04, c2017-4; day, night, phone; console clean. **Codex: unavailable.**
+
 ## 2026-12-22: pass 4, first step: tower, minarets, iwan, lamp strings
 - **Reviewed by:** a review by Claude (`reviews/2026-12-22-before-pass4-claude.md`) and the builder beside the photos named here. **Codex: unavailable.**
 - **1, 2 Clock tower:** tile frames and turquoise strip on the south face only; the other faces plain, thin brick edges round the arches, rose dentils under the

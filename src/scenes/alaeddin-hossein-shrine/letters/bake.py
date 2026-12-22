@@ -52,8 +52,22 @@ inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن مو
 write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)
 # the two entrance signs of the cabins (bl08, nd22, samanu-20): the large words only
 write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')]})
-# names and words in the medallions of the front's pier strips (c2017-1 at 4160 px: only those that can be read letter by letter),
-# each in one or two rows; and the words on the board by the clock tower (c2017-3)
-N = {'allah': ['الله'], 'muhammad': ['محمد'], 'ali': ['علی'], 'fatima': ['فاطمه'], 'sajjad': ['علی بن', 'الحسین'], 'riza': ['علی بن', 'موسی'], 'javad': ['محمد', 'بن علی'],
-     'muqallib': ['یا مقلب', 'القلوب'], 'munavvir': ['یا منور', 'القلوب'], 'hujja': ['الحجة', 'القائم'], 'board': ['اللّهم صلّ علی محمّد و آل محمّد', 'و عجّل فرجهم']}
+# names and words in the medallions of the front's pier strips and one long panel (c2017-1 at 4160 px, two by bl09: only those that
+# can be read; NOTES.md#inscriptions), each in one or two rows, the lower row first, as they are stacked on the tile; and the
+# words on the board by the clock tower (c2017-3)
+N = {'allah': ['الله'], 'muhammad': ['محمد'], 'ali': ['علی'], 'fatima': ['فاطمه'], 'hasan': ['حسن'], 'husayn': ['حسین'], 'sajjad': ['علی بن', 'الحسین'], 'baqir': ['محمد بن', 'علی'],
+     'sadiq': ['جعفر', 'بن محمد'], 'kazim': ['موسی بن', 'جعفر'], 'riza': ['علی بن', 'موسی'], 'hadi': ['الحسن بن علی', 'علی بن محمد'], 'hujja': ['الحجة القائم', 'المهدی'],
+     'asdaq': ['یا اصدق', 'الصادقین'], 'athar': ['یا اطهر', 'الطاهرین'], 'ahsan': ['یا احسن', 'الخالقین'], 'raziqin': ['یا خیر', 'الرازقین'],
+     'allam': ['یا علام', 'الغیوب'], 'uyub': ['یا ستار', 'العیوب'], 'ghaffar': ['یا غفار', 'الذنوب'], 'kashif': ['یا کاشف', 'الکروب'], 'muqallib': ['یا مقلب', 'القلوب'], 'munavvir': ['یا منور', 'القلوب'],
+     'daim': ['یا دائم', 'البقاء'], 'vasi': ['یا واسع', 'العطاء'], 'badi': ['یا بدیع', 'السماء'], 'bala': ['یا حسن', 'البلاء'], 'jamil': ['یا جمیل', 'الثناء'], 'qadim': ['یا قدیم', 'السناء'], 'kathir': ['یا کثیر', 'الوفاء'], 'sharif': ['یا شریف', 'الجزاء'],
+     'sattar': ['یا ستار'], 'fattah': ['یا فتاح'], 'board': ['اللّهم صلّ علی محمّد و آل محمّد', 'و عجّل فرجهم']}
 write('names.js', "the words in the front's medallions and on the board by the clock tower", {k: [shaped(am, r) for r in v] for k, v in N.items()})
+# the east face (c2017-4 at 8320 px, laid flat: read along the whole band): sura al-Insan from «الله شر ذلك اليوم» in verse 11, where
+# the band turns the corner of the halls, to its end, and «صدق الله العلي العظيم»; two halves of three rows, the lowest first. In the
+# three long panels, after «بسمه تعالى», the last three verses of sura as-Saffat (37:180-182), one to a panel from the right
+w = ' '.join(q['76'][10:]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split()[1:] + 'صدق الله العلي العظيم'.split()
+n = sum(map(len, w)); R = [[] for _ in range(6)]; c = 0
+for t in w: R[min(5, int(c * 6 / n))].append(t); c += len(t)
+R = [' '.join(r) for r in R]
+E = {'insan-r': R[:3], 'insan-l': R[3:], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
+write('side.js', 'the inscriptions of the east face', {k: [shaped(am, r) for r in v] for k, v in E.items()})
