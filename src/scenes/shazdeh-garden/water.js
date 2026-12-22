@@ -4,7 +4,7 @@
 // thin uneven streams over each lip with the dark brick showing between them, white where they land.
 // The still water reflects the walls of trees either side and the strip of sky between them, by tracing the reflected ray
 // in the shader (cheaper than a mirror render, and it reads the same from anywhere).
-import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, DoubleSide, PlaneGeometry, Group } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, Vector3, DoubleSide, PlaneGeometry, CircleGeometry, Group } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WALLS, WALL_H, NB, TOP, X, BIG, UP, COURT, bay } from './layout.js';
 import { shared } from './context.js';
@@ -44,12 +44,13 @@ const surface = {
       float tree = 1.0 - smoothstep(-13.0, 13.0, hy - 21.0 - 12.0 * (tn.g - 0.5));
       vec3 sky = mix(uSky3, uSky1, clamp(r.y * 1.6, 0.0, 1.0));
       vec3 leaf = mix(vec3(0.035, 0.055, 0.018), vec3(0.13, 0.19, 0.05), smoothstep(0.3, 0.75, tn.b * 0.6 + tn.r * 0.5)) * mix(1.0, 0.1, uNight);
+      if (kind > 3.5) tree = 0.0;   // the oval pool before the gate: open sky over it
       sky = mix(sky, vec3(dot(sky, vec3(0.333))), uNight * 0.6) * mix(1.0, 0.7, uNight);
       vec3 refl = mix(sky, leaf, tree);
       float fres = 0.04 + 0.96 * pow(1.0 - max(0.02, dot(n, v)), 5.0);
       // what shows through: the channel's dark green over stone, amber at its edges; turquoise; ochre; pale green
       vec3 deep = kind < 0.5 ? mix(vec3(0.075, 0.105, 0.045), vec3(0.30, 0.20, 0.06), smoothstep(1.2, 1.95, ax + (a.r - 0.5) * 0.8))
-        : kind < 1.5 ? vec3(0.13, 0.36, 0.31) : kind < 2.5 ? vec3(0.235, 0.15, 0.06) * (0.8 + 0.4 * b.r) : vec3(0.26, 0.34, 0.21);
+        : kind < 1.5 ? vec3(0.13, 0.36, 0.31) : kind < 2.5 ? vec3(0.235, 0.15, 0.06) * (0.8 + 0.4 * b.r) : kind < 3.5 ? vec3(0.26, 0.34, 0.21) : vec3(0.17, 0.15, 0.075) * (0.7 + 0.6 * b.r);
       deep *= (0.75 + 0.5 * a.r) * mix(1.0, 0.05, uNight);
       vec3 col = mix(deep, refl, clamp(0.05 + fres * 0.95, 0.0, 1.0));
       // white water where the cascade lands, breaking up downstream, and round the jets
@@ -123,6 +124,7 @@ export function build(ctx) {
     } else quad(-w, w, zf, zb, y - 0.06, 0, foot, (zf + zb) / 2, k % 2 ? 0 : 1);
   }
   quad(-w, w, COURT.z, -318.6, COURT.y - 0.05, 0);
+  { const o = new CircleGeometry(1, 48); o.rotateX(-Math.PI / 2); o.scale(5.75, 1, 3.95); o.translate(0, -0.59, 33.2); const n = o.attributes.position.count, w = new Float32Array(n * 4); for (let i = 0; i < n; i++) w.set([4, FAR, 33.2, 1], i * 4); o.setAttribute('aW', new Float32BufferAttribute(w, 4)); parts.push(o); }   // the oval pool before the gate
   const sMat = new ShaderMaterial({ ...surface, uniforms: waterUniforms(S) });
   group.add(new Mesh(mergeGeometries(parts), sMat));
 

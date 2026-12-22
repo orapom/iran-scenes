@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the gatehouse, the front buildings and the court before the gate
+- **Changed:** new, from the survey's plan (r46) and photos r62–r86: the gatehouse with its tiled fronts (tile patterns
+  drawn in code), portal with the garden's name, twin columns, waving garden side, arcaded upper floor, wooden eaves;
+  inside, the passage and vestibule with its folded-kite dome, four rooms, a stair, two upper rooms and the verandas
+  (explore level `gate-upper`). The front buildings (outside only) with domes and corner towers, the lane behind them,
+  the court with latticed walls, oval pool, steps and entrance walk, the car park. Site map: all of it, three floors.
+- **Reviewed by:** own comparison with r48, r62, r75, r76, r79, r82, r86; the stair walked up; day and night.
+- **Left:** the rooms inside the front buildings, the bath and service buildings at the upper corners, the pavilion's
+  basement; the true places of the two inner stairs; finer relief on columns and capitals.
+
 ## 2026-12-22: the pavilion, outside and in
 - **Changed:** the pavilion rebuilt from the survey's plans and elevations (r46) and photos r35–r42, r57–r62: stepped
   central block with deep niches and balconies, the orsi and the great door, alcoves with three doors, doorways with

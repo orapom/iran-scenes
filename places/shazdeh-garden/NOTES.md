@@ -74,9 +74,26 @@ C = photo. Distances along the axis from the scene's origin, metres.
 | Pavilion, main floor | a hall through the central block, front to back, with small rooms either side; in each wing a long room behind the alcove, a middle room at the doorway, a corner room behind the three-arched loggia | r46 (plans, ~0.13 m per pixel: grade B/C); r36, r37, r40 |
 | Pavilion, upper floor | one cross-shaped hall behind the orsi, side niches as balconies | r46 |
 | Lower hall | white plaster with a coved ceiling, square fired-clay floor tiles, the great wooden door with a small coloured fan, red carved sofas, carpets, wall lamps with glass chimneys | r58 |
-| Upper hall | the orsi: a fan of coloured glass (red heart, blue ring, floral wedges, a beaded border) over three sashes of clear panes in a border of blue and yellow squares; floor cushions along the walls | r57, r61 |
+| Upper hall | the orsi: a fan of coloured glass (red heart, blue ring, floral wedges, a beaded border) over three sashes of clear panes in a border of blue and yellow squares; floor cushions along the walls | r57, r60 |
 | Inner stair | where it really stands is not known: placed in the right-hand side room | grade D, to be checked |
-| Furniture in the wings' rooms | after the restored rooms' photos, not placed room by room | r59, r62; grade D |
+| Furniture in the wings' rooms | after the restored rooms' photos, not placed room by room | r59, r61, r63; grade D |
+
+## Gatehouse
+| Fact | Value | Source |
+|---|---|---|
+| Size | 21.7 m wide, garden bays' faces at +2.7, outer front at +18.7; lower storey 4.95 m, eave ~10.5 m, raised middle ~11.4 m | r46 (plan, B); r75, r76 (heights as ratios to the width, C) |
+| Outer front | the portal 2.1 m wide between twin columns on pedestals; blind arches 3.3 m wide 5.75 m from the axis, niches 1.15 m wide at 9.15 m; above, an arcade 3.0 / 1.15 / 3.05 / 1.5 m on white columns, round holes over the small arches | r68, r76, r84 |
+| Garden side | two three-sided bays 5.5 m from the axis, the door's wall drawn back between them; white niches, tile chains on the corners, turquoise panels over the niches; open arcades above | r46, r65, r69, r75, r77, r78, r85 |
+| Inside | the passage through a square vestibule under a low plaster dome of folded kites closing to a whorl; pointed arches to both sides | r46, r62, r79 |
+| Upper floor | verandas on every side of two rooms with an open middle hall | r46, r76 |
+| Stair | where it really stands is not known: placed in the left-hand front room | grade D, to be checked |
+| Front buildings | one storey, mud-plastered outside, low domes in the roofs, a round tower at each corner, brick arcades to the garden | r46, r48, r72, r75, r77 |
+| Court | 25.4 m wide between latticed brick walls; platform, oval pool ~11.6 × 7.8 m in its square, steps, a walk with two beds to +64 | r46, r48, r86 |
+
+### Inscription
+| Where | Text | Source |
+|---|---|---|
+| Lunette over the gate's door | «باغ شاهزاده» and under it «ثبت تاریخی ۹۶۶» | read on r71, r74, r80 (photographs of the lunette). A third, smaller line over the name is not legible in them and is left out |
 
 ## Site map
 The map is `src/scenes/shazdeh-garden/sitemap.js` (format: `src/lib/sitemap/README.md`). Fit of the scene to the earth:

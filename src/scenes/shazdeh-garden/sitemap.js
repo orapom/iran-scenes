@@ -6,6 +6,8 @@
 // origin (NOTES.md, "Site map": the scene's pools and pavilion sit within ~5 m of the OSM ones along the axis).
 // Update the `built` flags every pass, in the same commit as the scene.
 import { WALLS, NB, X, bay, sideX, BIG, UP, COURT, FRONT, PAV } from './layout.js';
+import { FACE } from './gate-plan.js';
+import { CT, POOL } from './gate-plan.js';
 const rect = (xa, xb, za, zb) => [[xa, za], [xb, za], [xb, zb], [xa, zb]], fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const area = (id, faN, en, kind, part, poly, goto, more) => ({ id, name: { fa: faN, en }, kind, floor: 'garden', built: true, part: 'shazdeh-garden/' + part, poly, goto, ...more });
 const ZC = PAV.z - 2.6, ZW = PAV.z - 3.5, ZB = PAV.z - 12.6;
@@ -34,6 +36,21 @@ const built = [
     area('pavilion-loggia-' + en, 'ایوان سه‌دهانهٔ ' + f, 'Three-arched loggia, ' + en, 'iwan', 'pavilion', rect(s * 18.6, s * 22.6, ZW, ZW - 2.2), { pos: [s * 20.6, null, ZW - 1.2], yaw: 3.14, pitch: 0 }, { nolabel: true })]),
   { ...area('pavilion-upper-hall', 'تالار ارسی', 'Upper hall of the orsi', 'hall', 'pavilion', rect(-2.35, 2.35, ZC - 0.7, ZB + 0.5), { pos: [0, null, -329.5], yaw: 3.14, pitch: 0.05, level: 'pavilion-upper' }), floor: 'pavilion-upper' },
   { ...area('pavilion-upper-room', 'اتاق بالا', 'Upper side room', 'room', 'pavilion', rect(-5.3, -2.75, ZC - 2.1, ZB + 0.5), { pos: [-4, null, -329], yaw: -1.4, pitch: 0, level: 'pavilion-upper' }), floor: 'pavilion-upper' },
+  // the gatehouse and the front (gatehouse.js, front.js)
+  area('gatehouse', 'سردر', 'Gatehouse', 'gate', 'gatehouse', [...FACE, ...FACE.slice().reverse().map(([x, z]) => [-x, z]), [-10.85, 18.7], [10.85, 18.7]], { pos: [0, null, -4], yaw: 3.14, pitch: 0.2 }, { nolabel: true }),
+  area('gate-vestibule', 'هشتی سردر', 'Vestibule', 'hall', 'gatehouse', rect(-3.1, 3.1, 14.3, 8.1), { pos: [0, null, 13], yaw: 0, pitch: 0.4 }),
+  ...[[-1, 'left', 'چپ'], [1, 'right', 'راست']].flatMap(([s, en, f]) => [
+    area('gate-room-' + en, 'اتاق رو به باغ، ' + f, 'Room to the garden, ' + en, 'room', 'gatehouse', rect(s * 4.15, s * 10.4, 12.4, 4.95), { pos: [s * 5.4, null, 11.4], yaw: -s * 0.5, pitch: 0 }),
+    area('gate-front-room-' + en, s < 0 ? 'اتاق پلکان' : 'اتاق جلو', s < 0 ? 'Stair room' : 'Front room', s < 0 ? 'stair' : 'room', 'gatehouse', rect(s * 3.9, s * 10.4, 18.2, 12.7), { pos: [s * 5.4, null, 13.8], yaw: s < 0 ? 2.2 : 3.6, pitch: 0 }),
+    { ...area('gate-upper-room-' + en, 'بالاخانهٔ ' + f, 'Upper room, ' + en, 'room', 'gatehouse', rect(s * 3.6, s * 7.7, 15.6, 8.4), { pos: [s * 5.6, null, 14.4], yaw: 0, pitch: 0, level: 'gate-upper' }), floor: 'gate-upper' },
+    area('front-rooms-' + en, 'اتاق‌های جلوی باغ، ' + f + ' (نما)', 'Front rooms, ' + en + ' (outside)', 'building', 'front', rect(s * 13.6, s * 57.5, 18.4, 11.4), { pos: [s * 24, null, 6], yaw: s * 2.6, pitch: 0.05 }),
+  ]),
+  { ...area('gate-veranda', 'ایوان جلوی سردر', 'Front veranda', 'iwan', 'gatehouse', rect(-10.8, 10.8, 18.7, 15.6), { pos: [0, null, 16.8], yaw: 3.14, pitch: -0.05, level: 'gate-upper' }), floor: 'gate-upper' },
+  { ...area('gate-balcony', 'ایوان رو به باغ', 'Veranda to the garden', 'iwan', 'gatehouse', rect(-3.6, 3.6, 15.6, 4.6), { pos: [0, null, 7.2], yaw: 0, pitch: 0, level: 'gate-upper' }), floor: 'gate-upper' },
+  area('front-platform', 'سکوی جلوی سردر', 'Platform before the gate', 'court', 'front', rect(-CT.hw, CT.hw, CT.z0, 18.7), { pos: [0, null, 25], yaw: 0, pitch: 0.12 }, { label: [0, 22.5] }),
+  area('oval-pool', 'حوض بیضی', 'Oval pool', 'water', 'front', Array.from({ length: 24 }, (_, i) => [Math.cos(i * Math.PI / 12) * POOL.rx, POOL.z + Math.sin(i * Math.PI / 12) * POOL.rz]), { pos: [0, null, 39.2], yaw: 0, pitch: 0.05 }),
+  area('front-walk', 'گذر ورودی', 'Entrance walk', 'path', 'front', rect(-CT.hw, CT.hw, CT.z1, CT.zs), { pos: [0, null, 58], yaw: 0, pitch: 0.08 }),
+  area('parking', 'پارکینگ', 'Parking', 'area', 'front', rect(13.5, 49.5, 62, 22), { pos: [30, 14, 66], yaw: 0.3, pitch: -0.2, fly: true }),
 ];
 export const sitemap = {
   meta: { id: 'shazdeh-garden/sitemap', name: { fa: 'نقشهٔ باغ شازده', en: 'Site map of Shazdeh Garden' }, kind: 'sitemap', place: 'shazdeh-garden', made: 'code',
@@ -51,10 +68,9 @@ export const sitemap = {
     // ---- built
     ...built,
     // ---- not built yet
-    { id: 'gatehouse', name: { fa: 'سردر (اندازه تقریبی)', en: 'Gatehouse (outline approximate)' }, kind: 'gate', floor: 'garden', built: false, poly: [[-10.8, 2.7], [10.8, 2.7], [10.8, 18.7], [-10.8, 18.7]] },
-    { id: 'gatehouse-upper', name: { fa: 'بالاخانهٔ سردر', en: 'Gatehouse upper rooms' }, kind: 'room', floor: 'gate-upper', built: false, poly: [[-10.8, 2.7], [10.8, 2.7], [10.8, 18.7], [-10.8, 18.7]] },
-    { id: 'osm-479880200', name: { fa: 'حوض جلوی سردر', en: 'Pool before the gate' }, kind: 'water', floor: 'garden', built: false, coords: 'latlon', poly: [[30.02548,57.2834529],[30.0254043,57.2833918],[30.0254777,57.2832704],[30.0255534,57.2833316]] },
-    { id: 'osm-7680237', name: { fa: 'پارکینگ', en: 'Parking' }, kind: 'area', floor: 'garden', built: false, coords: 'latlon', poly: [[30.0256793,57.2827746],[30.0257078,57.2827272],[30.0266877,57.2835133],[30.0264951,57.2838336],[30.0258485,57.2833149]] },
+    { id: 'bath', name: { fa: 'گرمابه و ساختمان‌های گوشهٔ بالا', en: 'Bath and buildings at the upper corner' }, kind: 'building', floor: 'garden', built: false, poly: [[-61, -300], [-76, -300], [-76, -366], [-61, -366]] },
+    { id: 'service-right', name: { fa: 'ساختمان‌های گوشهٔ بالا، راست', en: 'Buildings at the upper corner, right' }, kind: 'building', floor: 'garden', built: false, poly: [[61, -328], [76, -328], [76, -366], [61, -366]] },
+    { id: 'pavilion-basement', name: { fa: 'زیرزمین عمارت', en: 'Pavilion basement' }, kind: 'room', floor: 'garden', built: false, nolabel: true, poly: [[-26.6, -334], [-20, -334], [-20, -335], [-26.6, -335]] },
   ],
   paths: [
     { id: 'osm-429009949', name: { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: '*', coords: 'latlon', line: [[30.0239225,57.2813205],[30.0232918,57.2808144],[30.0233193,57.2807646],[30.0232033,57.2806735],[30.0230717,57.2806804],[30.0228457,57.2805063],[30.0225431,57.280574],[30.022378,57.2806983],[30.0222608,57.2809028],[30.0222153,57.2811128],[30.022247,57.2814105]] },

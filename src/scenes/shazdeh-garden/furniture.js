@@ -8,7 +8,7 @@ import { indoor, carpet } from './indoors.js';
 
 export const meta = {
   id: 'shazdeh-garden/furniture', name: { fa: 'اسباب اتاق‌ها', en: 'Furnishings of the rooms' }, kind: 'prop', place: 'shazdeh-garden', made: 'code',
-  size: { w: 4.5, d: 4.2, h: 2.1 }, sources: ['places/shazdeh-garden/NOTES.md#rooms'], budget: { tris: 9000 },
+  size: { w: 4.5, d: 4.2, h: 2.1 }, sources: ['places/shazdeh-garden/NOTES.md#rooms'], budget: { tris: 10000 },
 };
 export function furnishing(S) {
   if (S.furn) return S.furn;

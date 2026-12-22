@@ -15,13 +15,13 @@ export const meta = {
 // kahgel: mud plaster with chopped straw, washed by rain
 export function mudTexture(S = 512, seed = 401) {
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed);
-  g.fillStyle = '#b98f6e'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#c6a184'; g.fillRect(0, 0, S, S);
   const wrap = (x, y, w, h, f) => { for (const ox of [0, S, -S]) for (const oy of [0, S, -S]) if (x + ox > -w && x + ox < S + w && y + oy > -h && y + oy < S + h) f(x + ox, y + oy); };
-  for (let k = 0; k < 520; k++) { const w = 10 + r() * 60, h = 8 + r() * 40, x = r() * S, y = r() * S, a = r() * 3; g.fillStyle = `rgba(${r() < 0.5 ? '150,110,80' : '206,168,132'},${0.05 + r() * 0.1})`; wrap(x, y, w, w, (X, Y) => { g.beginPath(); g.ellipse(X, Y, w, h, a, 0, 6.28); g.fill(); }); }
+  for (let k = 0; k < 520; k++) { const w = 10 + r() * 60, h = 8 + r() * 40, x = r() * S, y = r() * S, a = r() * 3; g.fillStyle = `rgba(${r() < 0.5 ? '168,130,102' : '216,184,154'},${0.05 + r() * 0.1})`; wrap(x, y, w, w, (X, Y) => { g.beginPath(); g.ellipse(X, Y, w, h, a, 0, 6.28); g.fill(); }); }
   for (let k = 0; k < 3600; k++) { const x = r() * S, y = r() * S, a = r() * 3.14, l = 2 + r() * 6; g.strokeStyle = r() < 0.6 ? 'rgba(226,192,140,.5)' : 'rgba(92,64,44,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t;
 }
-export function mudMaterial(S) { return S.mud ||= nightGlow(new MeshStandardMaterial({ map: mudTexture(), color: 0xf4dcc8, roughness: 0.96, metalness: 0 }), S.U, 'mud', 0.15, 'leaf'); }
+export function mudMaterial(S) { return S.mud ||= nightGlow(new MeshStandardMaterial({ map: mudTexture(), color: 0xffffff, roughness: 0.96, metalness: 0 }), S.U, 'mud', 0.15, 'leaf'); }
 
 // a thick wall along a line of [x, z], its foot and top following yAt, the top rounded over
 export function wallAlong(line, w, h, yAt) {
@@ -37,7 +37,7 @@ export const slope = (z) => (z > 0 ? -0.012 * z * 3 : Math.min(-z, 700) * (NB * 
 export function build(ctx) {
   const S = shared(ctx), group = new Group(), mat = mudMaterial(S), W = [];
   for (const s of [1, -1]) {
-    const L = []; for (let z = 8; z >= COURT.z - 24; z -= 4) L.push([s * 61.2, z]);
+    const L = []; for (let z = 7; z >= COURT.z - 24; z -= 4) L.push([s * 61.2, z]);
     if (s < 0) L.reverse(); W.push(wallAlong(L, 0.9, 3.9, (x, z) => (z > 0 ? 0 : sideY(z))));
     for (const z of [-116, -224]) { const g = new CylinderGeometry(3.0, 3.3, 5.4, 4, 1); g.rotateY(Math.PI / 4); g.translate(s * 63.4, sideY(z) + 1.6, z); W.push(g.toNonIndexed()); }   // the square bastions
   }
@@ -48,7 +48,7 @@ export function build(ctx) {
   const gx = 60, gz = 90, x0 = -230, x1 = 230, z0 = 260, z1 = -570, p = new PlaneGeometry(1, 1, gx, gz), a = p.attributes.position, C = [], nA = ctx.noise2 ? ctx.noise2(5, 64) : () => 0.5;
   for (let i = 0; i < a.count; i++) {
     let x = x0 + (a.getX(i) + 0.5) * (x1 - x0), z = z0 + (0.5 - a.getY(i)) * (z1 - z0);
-    const out = Math.max(0, Math.abs(x) - 66) , in0 = Math.abs(x) < 62 && z < 9 && z > -372, n = nA(x * 0.05 + 40, z * 0.05 + 40);
+    const out = Math.max(0, Math.abs(x) - 66) , in0 = (Math.abs(x) < 62 && z < 16 && z > -372) || (Math.abs(x) < 15 && z < 66), n = nA(x * 0.05 + 40, z * 0.05 + 40);
     a.setXYZ(i, x, in0 ? slope(z) - 3 : slope(z) - 0.25 + (n - 0.5) * Math.min(1.6, out * 0.06), z);
   }
   p.computeVertexNormals(); { const n = p.attributes.normal; if (n.getY(0) < 0) { const ix = p.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } p.computeVertexNormals(); } }

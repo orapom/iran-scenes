@@ -6,8 +6,9 @@ import { Shape, Path, ShapeGeometry, BufferGeometry, Float32BufferAttribute, Mat
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const SEG = 18;
-// the outline of an opening: { c, w, y0, top, kind: 'round' | 'point' | 'flat', rise } in the wall's (u, y)
+// the outline of an opening: { c, w, y0, top, kind: 'round' | 'point' | 'flat' | 'circ', rise } in the wall's (u, y)
 export function outline({ c, w, y0 = 0, top, kind = 'round', rise }, e = 0) {
+  if (kind === 'circ') { const q = []; for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2; q.push([c + Math.cos(t) * (w / 2 + e), top - w / 2 + Math.sin(t) * (w / 2 + e)]); } return q; }
   const r = w / 2 + e, P = [[c - r, y0], [c + r, y0]], up = kind === 'flat' ? 0 : (rise ?? w / 2) + e, sp = top + e - up;
   if (kind === 'flat') { P.push([c + r, top + e], [c - r, top + e]); return P; }
   for (let i = 0; i <= SEG; i++) {
@@ -59,6 +60,8 @@ export function frame(o, w, e, d) {
   for (const q of [g, r]) q.applyMatrix4(w.M); return [clean(g), r];
 }
 // a filled opening (a door, a window) set `d` inside the wall's face, its UVs 0..1 over the opening
+// the same filled opening with the wall's own UVs, in metres (for a painted panel that runs on from the wall)
+export function panel(o, w, d, u0) { const g = new ShapeGeometry(archShape(o), SEG), p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = u0 + p.getX(i); uv[i * 2 + 1] = p.getY(i); } g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.translate(0, 0, -d); g.applyMatrix4(w.M); return g.toNonIndexed(); }
 export function leaf(o, w, d) {
   const g = new ShapeGeometry(archShape(o), SEG), p = g.attributes.position, uv = new Float32Array(p.count * 2), y0 = o.y0 ?? 0;
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - o.c + o.w / 2) / o.w; uv[i * 2 + 1] = (p.getY(i) - y0) / (o.top - y0); }

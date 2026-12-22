@@ -17,7 +17,7 @@ import { CAM } from './layout.js';
 
 export const meta = {
   id: 'shazdeh-garden/trees', name: { fa: 'درختان باغ', en: 'Trees of the garden' }, kind: 'tree', place: 'shazdeh-garden', made: 'code',
-  size: { w: 125, d: 375, h: 45 }, sources: ['places/shazdeh-garden/NOTES.md#planting'], budget: { tris: 700000 },
+  size: { w: 125, d: 375, h: 45 }, sources: ['places/shazdeh-garden/NOTES.md#planting'], budget: { tris: 1050000 },
 };
 
 function sprayTexture(needle) {

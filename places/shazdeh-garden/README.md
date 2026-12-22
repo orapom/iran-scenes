@@ -38,6 +38,8 @@ its parts at once.
 | trees | `trees.js`, `planting.js` | leafy cores with a shell of leaf sprays; planes, cypresses, elms, poplars, fruit trees, the dead tree; ~700 trees and shrubs, floodlights baked per spray |
 | outer wall and desert | `boundary.js` | mud-plastered wall with bastions, the curved back wall, the gravel outside |
 | pavilion | `pavilion.js`; `walls.js`, `joinery.js`, `indoors.js`, `furniture.js` | the whole building from the survey's plans: façades, rooms on two floors, stairs; walls with arched openings, orsi and doors, room materials, furnishings |
+| gatehouse | `gatehouse.js`, `gate-tiles.js`, `gate-plan.js` | both fronts, passage and vestibule dome, rooms on two floors, stair, verandas; tilework drawn in code from the photos |
+| front | `front.js` | the long front buildings, corner towers, lane, court with the oval pool, entrance walk, car park |
 | mountains | `mountains.js`, `dem.js` | the Jupar range from SRTM: 150 m grid, 50 m over the axis |
 | site map | `sitemap.js` | areas from `layout.js`, roads and footways from OpenStreetMap; `built` flags kept current |
 | people | `src/lib/people.js` | visitors on the walks and the court, city wardrobe |
@@ -53,16 +55,17 @@ visitors as silhouettes, the pavilion lit.
 `today` only.
 
 ## Known gaps
-- Not built: the pavilion's basement, the gatehouse and the rooms along the front wall, the bath and service
-  buildings at the upper corners, the pool and walk before the gate, the parking (all greyed on the site map).
-- The pavilion's inner stair is placed by estimate; its rooms' furniture follows photos of some rooms, not of each.
+- Not built (greyed on the site map): the rooms inside the front buildings, the pavilion's basement, the bath and
+  service buildings at the upper corners.
+- The inner stairs of the pavilion and of the gatehouse are placed by estimate; its rooms' furniture follows photos of some rooms, not of each.
 - Up close leaves and flowers are cards; shrubs in pots are simple.
-- No inscriptions are shown (none confirmed).
+- One inscription is shown, the name over the gate's door (NOTES.md); its smallest line is left out as illegible.
 - `src/places.js` puts the garden ~2.5 km south of its true position (see NOTES.md); not changed here.
 
 ## Frame time
-2560×1600 on the preview machine: ~7.4 ms when quiet, ~10.5 ms day and night with other builds running (load ~23).
-Phone (375×812 @2×): ~4.8 ms day, ~4.5 ms night. Start-up 0.8–1.2 s.
+2560×1600 on the preview machine, with many other builds running (load 50–120, so an upper bound): ~8.5 ms day and
+night for the set view (the first build measured 7.6–7.9 ms at load ~30); the trees are ~3 ms of it. Walking and flying
+at 1280×800: 3–8 ms. To be measured again on a quiet machine. Start-up ~1.2–1.5 s.
 
 ## History of the place
 The garden was first built on the orders of Mohammad Hasan Khan Sardar Iravani, then governor of Kerman; its buildings
@@ -78,6 +81,6 @@ of the World Heritage Committee, it was inscribed as part of "The Persian Garden
 Sources disagree on its area (3.5 or 5.5 ha) and its distance from Mahan (2 or 6 km).
 
 ## Files here
-- `SOURCES.md`: every reference image (56, all non-Commons) and the elevation data. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs shazdeh-garden`).
+- `SOURCES.md`: every reference image (86, all non-Commons) and the elevation data. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs shazdeh-garden`).
 - `NOTES.md`: facts with their sources.
 - `CHANGELOG.md`: one entry per round of work. `reviews/` (empty), `briefs/`: the task brief.

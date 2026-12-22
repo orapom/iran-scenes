@@ -15,10 +15,13 @@ import * as lamps from './shazdeh-garden/lamps.js';
 import * as boundary from './shazdeh-garden/boundary.js';
 import * as trees from './shazdeh-garden/trees.js';
 import * as pavilion from './shazdeh-garden/pavilion.js';
+import * as gatehouse from './shazdeh-garden/gatehouse.js';
+import * as front from './shazdeh-garden/front.js';
 import { mountains } from './shazdeh-garden/mountains.js';
 import { plantingList } from './shazdeh-garden/planting.js';
 import { CAM, PAV, NB, WALLS, X, BIG, UP, COURT, bay, bayAt, sideX, level } from './shazdeh-garden/layout.js';
 import { POSTS } from './shazdeh-garden/lamps.js';
+import { POOL, CT } from './shazdeh-garden/gate-plan.js';
 import { makePeople } from '../lib/people.js';
 import { partHooks } from '../lib/part.js';
 
@@ -33,6 +36,7 @@ function waterEdges() {
   const across = (z, x0, x1) => { for (let x = x0; x <= x1 + 1e-6; x += 0.3) P.push([x, z, r], [-x, z, r]); };
   line(X.water, -8.1, BIG.out.z0); line(BIG.out.hw, BIG.out.z0, BIG.out.z1); across(BIG.out.z0, X.water, BIG.out.hw); across(BIG.out.z1, X.water, BIG.out.hw);
   line(X.water, BIG.out.z1, UP.z0); line(UP.hw, UP.z0, UP.z1); across(UP.z0, X.water, UP.hw); across(UP.z1, X.water, UP.hw); line(X.water, UP.z1, -318.6); across(-318.6, 0, X.water);
+  for (let i = 0; i < 120; i++) { const a = i / 120 * Math.PI * 2; P.push([Math.cos(a) * POOL.rx, POOL.z + Math.sin(a) * POOL.rz, 0.25]); }   // the oval pool before the gate
   return P;
 }
 
@@ -40,8 +44,8 @@ function build(ctx) {
   const t0 = performance.now(), { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0012); ctx.camera.near = 0.3; ctx.camera.far = 40000;
   const S = shared(ctx), lightDir = S.env.sunDir, PL = plantingList();
-  const T = terraces.build(ctx), TR = trees.build(ctx, PL), P = pavilion.build(ctx), M = mountains(S.noise);
-  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR, P];
+  const T = terraces.build(ctx), TR = trees.build(ctx, PL), P = pavilion.build(ctx), Gt = gatehouse.build(ctx), Fr = front.build(ctx), M = mountains(S.noise);
+  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR, P, Gt, Fr];
   const WALL = parts[6];
   scene.add(...parts, M.mesh);
 
@@ -54,7 +58,10 @@ function build(ctx) {
     pts.push({ x, y: level(z) + 0.01, z, rot: rr() < 0.5 ? Math.PI + (rr() - 0.5) * 0.7 : (rr() - 0.5) * 0.7 });
   }
   const crowd = makePeople({ points: pts, palette: 'city', seed: 9, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => level(z) });
-  scene.add(crowd.group);
+  // and a few standing before the gate (r86)
+  const by = Array.from({ length: 9 }, (_, i) => ({ x: (rr() - 0.5) * 17, y: i < 5 ? 0.01 : CT.y1 + 0.01, z: i < 5 ? 20 + rr() * 5 : 38.4 + rr() * 1.6, rot: rr() * 6.28 }));
+  const callers = makePeople({ points: by, palette: 'city', seed: 21, move: false, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => (z > CT.z0 ? CT.y1 : 0) });
+  scene.add(crowd.group, callers.group);
 
   // sunlight with shadows over the near terraces (drawn when the sun has moved)
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -73,12 +80,13 @@ function build(ctx) {
   return {
     camera: VIEW, sky: { ndc: SKY_NDC, heading: 215 }, flock: { yMin: 34, yMax: 60, zMin: -260, zMax: -120 },
     explore: {
-      bounds: [[-58, 2], [58, 2], [58, -345], [-58, -345]], ground: [T, ...P.userData.ground], solids: () => [WALL, ...P.userData.solids], cell: 0.12, levelId: 'garden',
-      levels: [{ id: 'pavilion-upper', ground: P.userData.upper, solids: () => P.userData.solids, bounds: [[-5.7, PAV.z - 2.7], [5.7, PAV.z - 2.7], [5.7, PAV.z - 12.5], [-5.7, PAV.z - 12.5]], cell: 0.06 }],
+      bounds: [[-58, 14], [-12.5, 14], [-12.5, 63.5], [12.5, 63.5], [12.5, 14], [58, 14], [58, -345], [-58, -345]], ground: [T, ...P.userData.ground, ...Gt.userData.ground, ...Fr.userData.ground], solids: () => [WALL, ...P.userData.solids, ...Gt.userData.solids, ...Fr.userData.solids], cell: 0.12, levelId: 'garden',
+      levels: [{ id: 'pavilion-upper', ground: P.userData.upper, solids: () => P.userData.solids, bounds: [[-5.7, PAV.z - 2.7], [5.7, PAV.z - 2.7], [5.7, PAV.z - 12.5], [-5.7, PAV.z - 12.5]], cell: 0.06 },
+        { id: 'gate-upper', ground: Gt.userData.upper, solids: () => Gt.userData.solids, bounds: [[-10.9, 18.75], [10.9, 18.75], [10.9, 2.6], [-10.9, 2.6]], cell: 0.06 }],
       posts: [...PL.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, t.kind === 'plane' ? 0.5 : 0.3]), ...waterEdges(), ...POSTS.map((p) => [p[0], p[2], 0.1])],
       fly: { maxY: 80, up: 18 }, debug: /[?&]debug=1/.test(location.search),
     },
-    update(t, dt, camera) { hooks.update?.(t, dt, camera); crowd.update(t, dt, camera); },
+    update(t, dt, camera) { hooks.update?.(t, dt, camera); crowd.update(t, dt, camera); callers.update(t, dt, camera); },
     applyColors(col, night, sky) {
       if (sky) {
         const real = sky.sunAlt > -4 ? sky.realSunDir : sky.realMoonDir;
@@ -90,7 +98,7 @@ function build(ctx) {
         const rel = Math.atan2(b.x, -b.z), h = Math.hypot(b.x, b.z), g = GAP * Math.tanh(rel / GAP); b.x = Math.sin(g) * h; b.z = -Math.cos(g) * h;
       }
       const e = setEnv(S, col, night);
-      hooks.applyColors?.(col, night); crowd.applyColors(col, night);
+      hooks.applyColors?.(col, night); crowd.applyColors(col, night); callers.applyColors(col, night);
       scene.fog.color.copy(e.haze); scene.fog.density = e.hazeK;
       M.U.uHaze.value.copy(col.sky3).lerp(C.mHazeDay, 0.6 * (1 - night)).lerp(C.mHazeNight, night); M.U.uHazeK.value = MathUtils.lerp(0.00005, 0.00005, night);
       M.U.uSnow.value.set('#f4f3ef').multiplyScalar(1 - 0.55 * night);

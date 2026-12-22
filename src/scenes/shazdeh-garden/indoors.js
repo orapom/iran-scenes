@@ -3,7 +3,7 @@
 import { MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping } from 'three';
 import { rng } from '../../tex.js';
 
-export function indoor(S, opts, { day = 0.85, night = 0.75, warm = true, key = '', floors = null } = {}) {
+export function indoor(S, opts, { day = 0.85, night = 0.75, warm = true, key = '', floors = null, relief = false } = {}) {
   // soft shade where a wall meets the floor and the ceiling; floors: [[floor's y, height], ...]
   const occ = floors ? 'float occ = 1.0;' + floors.map(([y, h]) => ` { float q = vWi.y - ${y.toFixed(2)}; if (q > -0.05 && q < ${(h + 0.1).toFixed(2)}) occ = (1.0 - 0.26 * exp(-max(q, 0.0) * 3.2)) * (1.0 - 0.22 * exp(-max(${h.toFixed(2)} - q, 0.0) * 2.4)); }`).join('') : 'float occ = 1.0;';
   const m = new MeshStandardMaterial({ roughness: 0.92, metalness: 0, ...opts });
@@ -15,12 +15,13 @@ export function indoor(S, opts, { day = 0.85, night = 0.75, warm = true, key = '
         float sideK = 0.80 + 0.20 * abs(vNi.z) - 0.06 * vNi.x + 0.05 * vNi.y;
         ${occ}
         sideK *= occ;
+        ${relief ? 'vec3 nr = normalize(cross(dFdx(vWi), dFdy(vWi))); if (nr.y > 0.0) nr = -nr; sideK = 0.80 - 0.42 * nr.z - 0.2 * nr.x;' : ''}
         reflectedLight.directDiffuse *= 0.0; reflectedLight.directSpecular *= 0.0; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb * RECIPROCAL_PI * dot(ambientLightColor + 2.2 * vec3(1.0, 0.95, 0.86) * dot(hemisphereLights[0].skyColor, vec3(0.333)) * 0.5, vec3(0.333)) * vec3(1.03, 1.0, 0.93), 0.8) * ${day.toFixed(2)} * sideK;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${occ.replace(/occ/g, 'occN')}
         totalEmissiveRadiance += uLamp * occN * ${warm ? 'mix(uLampCol, vec3(1.0, 0.85, 0.62), 0.35)' : 'vec3(1.0, 0.9, 0.75)'} * diffuseColor.rgb * ${night.toFixed(2)} * (0.86 + 0.14 * abs(vNi.z) - 0.1 * vNi.x);`);
   };
-  m.customProgramCacheKey = () => `shz-in-${key}-${day}-${night}-${warm}-${floors ? 1 : 0}`; return m;
+  m.customProgramCacheKey = () => `shz-in-${key}-${day}-${night}-${warm}-${floors ? floors[0][0].toFixed(1) : 0}-${relief}`; return m;
 }
 const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t; };
 // square fired-clay floor tiles, 25 cm (r58); one repeat is 1 m
