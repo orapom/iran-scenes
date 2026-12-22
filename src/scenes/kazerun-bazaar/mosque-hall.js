@@ -7,6 +7,8 @@ import { Bufs } from './geo.js';
 import { mats } from './mats.js';
 import { archAt } from '../../lib/shrine/arch.js';
 
+import { room, under } from './soft.js';
+
 export const meta = {
   id: 'kazerun-bazaar/mosque-hall', name: { fa: 'شبستان مسجد شهدا (حدسی)', en: 'Prayer hall of the Shohada mosque (inferred)' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 24, d: 13.4, h: 6.1 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-mosque'], budget: { tris: 26000 },
@@ -28,6 +30,7 @@ export function hall(B, { end, front, rear, h, bays }) {
   w.quad([-end, h, front], [end, h, front], [end, h, rear], [-end, h, rear], { col: [0.72, 0.71, 0.67] }); B.of('mq-brick').quad([end, 0, rear], [-end, 0, rear], [-end, h, rear], [end, h, rear], {});
   // columns: eight, stone-faced to 2 m, a turquoise ring over it
   for (let i = 1; i < bays; i++) for (let j = 1; j < 3; j++) { const x = -X + bw * i, z = z0 - (z0 - z1) * j / 3, s = day(z); w.box(x, 0, z, 0.62, 2, 0.62, { ...L, sky: s, col: STONE }); p.box(x, 2, z, 0.65, 0.06, 0.65, { ...L, col: [0.03, 0.32, 0.36] }); w.box(x, 2.06, z, 0.54, H - 2.4, 0.54, { ...L, sky: s, col: WHITE }); w.box(x, H - 0.5, z, 0.74, 0.16, 0.74, { ...L, sky: s, col: WHITE, skip: '' }); }
+  room(B, -X, X, z1, z0, 0.057, H, 0.9); for (let i = 1; i < bays; i++) for (let j = 1; j < 3; j++) under(B, -X + bw * i, 0.066, z0 - (z0 - z1) * j / 3, 1.5, 1.5);
   // floor at the doors, then carpets: rows of 1.22 m, a niche for each worshipper
   T.quad([-X, 0.03, z0 + 0.5], [X, 0.03, z0 + 0.5], [X, 0.03, z1 + Math.floor((z0 - 1.75 - z1) / 1.22) * 1.22], [-X, 0.03, z1 + Math.floor((z0 - 1.75 - z1) / 1.22) * 1.22], { ...L, sky: 0.5 });
   const ROW = 1.22, n = Math.floor((z0 - 1.75 - z1) / ROW), flat = (x0, x1, za, zb, y, col, sky) => C.quad([x0, y, za], [x1, y, za], [x1, y, zb], [x0, y, zb], { ...L, sky, col });
@@ -36,11 +39,11 @@ export function hall(B, { end, front, rear, h, bays }) {
     const m = Math.floor(2 * X / 0.62); for (let i = 0; i < m; i++) { const c = -X + 0.33 + i * 0.62, q = [[-0.24, a - 0.18], [0.24, a - 0.18], [0.24, b + 0.42], [0, b + 0.1], [-0.24, b + 0.42]], put = (k, y, col) => { const v = q.map(([u, z]) => [c + u * k, y, a - 0.6 + (z - a + 0.6) * k]); C.quad(v[0], v[1], v[2], v[4], { ...L, sky: s, col }); C.quad(v[4], v[2], v[3], v[3], { ...L, sky: s, col }); }; put(1, 0.049, [0.6, 0.48, 0.3]); put(0.93, 0.052, [0.32, 0.035, 0.035]); put(0.3, 0.055, [0.05, 0.07, 0.16]); }
   }
   // the mihrab: a pointed niche in turquoise and navy tile, 0.75 m deep in a frame that stands forward
-  const zq = z1 + 0.8, hw = 0.95, sp = 2.1, ap = 3.3, NAVY = [0.02, 0.05, 0.2], TUR = [0.02, 0.33, 0.37], g = B.of('mq-glaze');
+  const zq = z1 + 0.8, hw = 0.95, sp = 2.1, ap = 3.3, g = B.of('mq-glaze'), F = B.of('mq-mihrab');
   const N = 16, Ys = [0.05, sp, ...Array.from({ length: N }, (_, k) => sp + (ap - sp) * ((k + 1) / N) ** 0.8)], A = (y) => Math.max(0, archAt(hw, sp, ap, y));
-  for (let k = 1; k < Ys.length; k++) { const a = A(Ys[k - 1]), b = A(Ys[k]); for (const e of [-1, 1]) { const f = [[e * a, Ys[k - 1], zq], [e * 1.5, Ys[k - 1], zq], [e * 1.5, Ys[k], zq], [e * b, Ys[k], zq]]; if (e < 0) f.reverse(); g.quad(...f, { ...L, col: NAVY }); }
-    for (let i = 0; i < 12; i++) { const t0 = Math.PI * i / 12, t1 = Math.PI * (i + 1) / 12, P = (t, r, y) => [-Math.cos(t) * r, y, zq - Math.sin(t) * 0.75 * (0.25 + 0.75 * r / hw)]; g.quad(P(t0, a, Ys[k - 1]), P(t1, a, Ys[k - 1]), P(t1, b, Ys[k]), P(t0, b, Ys[k]), { ...L, col: (i + k) % 2 ? TUR : [0.03, 0.42, 0.46] }); } }
-  g.quad([-1.5, ap, zq], [1.5, ap, zq], [1.5, 3.9, zq], [-1.5, 3.9, zq], { ...L, col: NAVY });
+  for (let k = 1; k < Ys.length; k++) { const a = A(Ys[k - 1]), b = A(Ys[k]); for (const e of [-1, 1]) { const f = [[e * a, Ys[k - 1], zq], [e * 1.5, Ys[k - 1], zq], [e * 1.5, Ys[k], zq], [e * b, Ys[k], zq]]; if (e < 0) f.reverse(); F.quad(...f, { ...L, uv: f.map((q) => [(q[0] + 1.5) / 5, q[1] / 3.9]) }); }
+    for (let i = 0; i < 12; i++) { const t0 = Math.PI * i / 12, t1 = Math.PI * (i + 1) / 12, P = (t, r, y) => [-Math.cos(t) * r, y, zq - Math.sin(t) * 0.75 * (0.25 + 0.75 * r / hw)]; F.quad(P(t0, a, Ys[k - 1]), P(t1, a, Ys[k - 1]), P(t1, b, Ys[k]), P(t0, b, Ys[k]), { ...L, sky: 0.12 + 0.1 * Math.sin(t0), uv: [[i, k - 1], [i + 1, k - 1], [i + 1, k], [i, k]].map(([p, q]) => [0.6 + 0.4 * p / 12, Ys[q] / 3.9]) }); } }
+  F.quad([-1.5, ap, zq], [1.5, ap, zq], [1.5, 3.9, zq], [-1.5, 3.9, zq], { ...L, uv: [[0, ap / 3.9], [0.6, ap / 3.9], [0.6, 1], [0, 1]] });
   for (const [x, y, a, b] of [[-1.5, 0.05, 0.13, 3.85], [1.5, 0.05, 0.13, 3.85], [0, 3.82, 3.13, 0.13]]) g.box(x, y, zq + 0.03, a, b, 0.1, { ...L, col: [0.62, 0.55, 0.26], skip: '' }); for (const e of [-1, 1]) { const v = [[e * 1.5, 0, zq], [e * 1.5, 0, z1], [e * 1.5, 3.95, z1], [e * 1.5, 3.95, zq]]; if (e < 0) v.reverse(); w.quad(...v, { ...L, col: WHITE }); } w.box(0, 3.95, (zq + z1) / 2, 3.1, 0.06, 0.9, { ...L, col: WHITE });
   // the minbar at its right: five steps, sides, a seat with a back
   const mx = 2.6, BR = { col: [0.62, 0.42, 0.28], ...L }; for (let i = 0; i < 5; i++) D.box(mx, 0.05, z1 + 0.75 + (4 - i) * 0.3, 0.86, 0.26 * (i + 1), 0.3, BR); D.box(mx, 0.05, z1 + 0.35, 0.86, 1.56, 0.5, BR); D.box(mx, 1.6, z1 + 0.12, 0.86, 1.05, 0.06, BR);

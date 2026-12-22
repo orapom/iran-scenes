@@ -4,10 +4,11 @@
 import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
+import { seminaryHall, HALL } from './seminary-hall.js';
 
 export const meta = {
   id: 'kazerun-bazaar/seminary', name: { fa: 'مدرسهٔ علمیه (نماها حدسی است)', en: 'Seminary (its elevations are inferred)' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
-  size: { w: 50, d: 42, h: 17 }, sources: ['places/kazerun-bazaar/NOTES.md#seminary'], budget: { tris: 14000 },
+  size: { w: 50, d: 42, h: 17 }, sources: ['places/kazerun-bazaar/NOTES.md#seminary'], budget: { tris: 30000 },
 };
 // local frame: x along the long side (north-east), z across it (south-east)
 export const SEMINARY = { x: 222.6, z: -320, yaw: Math.atan2(0.688, 0.725) };
@@ -29,7 +30,7 @@ export function seminary(B) {
     q('house', 0, 7.4, L, H + 0.35, 0, BR); q('paint', 0, 3.62, L, 3.72, -0.02, [0.3, 0.42, 0.42]); q('paint', 0, 7.3, L, 7.4, -0.02, [0.3, 0.42, 0.42]);
   };
   wall(-W, D, W, D, 14, 7); wall(W, D, W, -D, 10); wall(W, -D, -W, -D, 14); wall(-W, -D, -W, D, 10);
-  wall(CX1, CZ1, CX0, CZ1, 8, 3); wall(CX0, CZ1, CX0, CZ0, 5); wall(CX0, CZ0, CX1, CZ0, 8); wall(CX1, CZ0, CX1, CZ1, 5);
+  wall(CX1, CZ1, CX0, CZ1, 8, 3); wall(CX0, CZ1, CX0, CZ0, 5, 2); seminaryHall(B); wall(CX0, CZ0, CX1, CZ0, 8); wall(CX1, CZ0, CX1, CZ1, 5);
   {   // the way in: a vaulted passage under the south-east wing, its steel leaves folded back
     const a = 0.45, b = 3.08, z0 = D - 0.55, z1 = CZ1 + 0.55, o = { col: [0.62, 0.57, 0.48], sky: 0.35, lamp: 0.55 }, F = (x) => [x, z0, z1];
     const wl = (x, s) => { const [X, p, q] = F(x), k = [[X, 0, p], [X, 0, q], [X, 2.9, q], [X, 2.9, p]]; w.quad(...(s ? k : k.reverse()), o); }; wl(a, true); wl(b, false);

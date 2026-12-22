@@ -67,7 +67,7 @@ export class Bufs {
   meshes(M, group, { shadow = true } = {}) {
     for (const [k, b] of Object.entries(this.b)) {
       if (!b.count) continue; if (M[k].userData.hole) b.hole = true;
-      const m = new Mesh(b.geometry(), M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m);
+      const m = new Mesh(b.geometry(), M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (k === 'shade') m.userData.noCollide = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m);
     }
     return group;
   }

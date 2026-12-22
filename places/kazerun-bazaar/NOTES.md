@@ -73,6 +73,7 @@ stood somewhere here, but **where, and their plans, are not known**: they are si
 | Bath | 22 x 16 m, 24 domes | rows of small domes on a flat roof | the place and the whole inside: vestibule, cold hall, bent passage, hot hall, tank |
 | Mosque of the 1920s | 22 x 20 m, minarets 14 m | that the town had minarets | everything else; turned to 237 degrees |
 | Prayer hall of the Shohada mosque | 24.6 x 14 m | a pale roof on the qibla side of the court (satellite image) | the inside |
+| Hall under the seminary's dome | 9.8 x 9.8 m, crown 15.3 m | the dome (satellite image) | the whole inside: recesses, windows under the bowl, shelves, carpets |
 | Goldsmiths' windows | 0.8 m wide each side of the door | that goldsmiths trade in the bazaar | the windows and their goods |
 
 ## Inscriptions

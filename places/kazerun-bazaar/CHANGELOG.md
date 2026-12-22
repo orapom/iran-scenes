@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: ninth pass, the seminary's hall, a tiled mihrab
+- **Added:** the hall under the seminary's dome, open from the court and on the map (inside inferred, NOTES.md); a mihrab of painted tile in the Shohada mosque's prayer hall (scrolls, no lettering, inferred);
+  soft shade in the corners and under the columns of both; garments cut finer.
+- **Reviewed by:** the builder only, day and night, desktop and phone, walking test in both eras; an independent scoring review follows. Codex: unavailable.
+- **Frame time:** GPU at best 4.4 ms in the opening view, 5.1 ms in the new hall, 3.9 ms in the prayer hall (medians 8 to 10.7 ms on a heavily loaded machine).
+- **Left:** the seminary's rooms; animals in the caravanserai; the Haj Taj mosque's inside.
+
 ## 2026-12-23: eighth pass, the review's findings; the caravanserai and mosque of the 1920s
 - **Fixed after the review:** the garden can be walked in and is on the map; the monument's steps are about 3.9 m in radius (were 6.3), estimated from the photo; thinner, closer light strings;
   kerb of upright tiles, wall of slabs; tree crowns of leafy twigs; transformers between pairs of poles; a raised pavement; car paint without stains, cars with a floor; goods kept off the next shop's pier;

@@ -71,6 +71,13 @@ const paint = {
     shamsa(P, 0.5, 0.42, 0.12, 0.2, { ground: '#efe9d8', line: NAVY, cols: [NAVY, TURQ], edge: '#e6cf7a' });
     arab(P, R(1.04, 0.04, 1.96, 0.96), { ...scroll, ground: '#d9d2ba', line: '#24368f', line2: '#2a9aa0', cols: ['#24368f', '#c98a3a', '#2a9aa0'], rep: 0.4, grid: false }); return P;
   },
+  mihrab() {   // x 0..3: the face round the niche; 3..5: the niche unrolled; plain scrolls, no lettering (inferred)
+    const w = 5, h = 3.9, P = tilePainter({ W: 1280, H: 1000, w, h, seed: 13 }), R = P.rect, A = { x: 1.5, hw: 0.95, spring: 2.1, apex: 3.3 }; P.fill(R(0, 0, w, h), CREAM[0]);
+    const bd = { ground: NAVY, guard: 0.045, gcol: '#e3bd55', gdot: NAVY, line2: '#3450b8', cols: ['#f4efe0', '#3450b8', '#e3bd55'], rep: 0.42, weight: 1.5 }; band(P, R(0.04, 0, 0.4, h - 0.04), bd); band(P, R(2.6, 0, 2.96, h - 0.04), bd); band(P, R(0.04, h - 0.4, 2.96, h - 0.04), bd);
+    arab(P, R(0.44, 0, 2.56, h - 0.44), { ground: '#1f8f92', line: '#f1ecdc', line2: '#24368f', cols: ['#f1ecdc', '#24368f', '#e3bd55'], rep: 0.34 }); spandrels(P, 1.5, 1.06, h - 0.44, { line: '#f1ecdc', cols: ['#f1ecdc', '#e3bd55', SKY], w: 0.018 });
+    brickEdge(P, arch(A, 0, 0.09), 0.05, CREAM); P.outline(arch(A, 0, 0.03), '#15707c', 0.06);
+    arab(P, R(3, 0, 5, h), { ...scroll, rep: 0.36 }); for (const y of [0.9, 1.9]) shamsa(P, 4, y, 0.3, 0.36, { ground: '#1f8f92', line: '#f1ecdc', edge: '#e3bd55', cols: ['#f1ecdc', '#e3bd55'] }); band(P, R(3, 0, 5, 0.3), { ...bd, ground: '#1f8f92', gdot: '#1f8f92' }); return P;
+  },
   brick() { const P = tilePainter({ W: 512, H: 512, w: 1, h: 0.975, seed: 2 }); P.brick(P.rect(0, 0, 1, 0.975), '#d2bf92'); const { g, X, Y } = P; g.strokeStyle = 'rgba(96,74,44,.75)'; g.lineWidth = 3; for (let j = 0; j < 15; j++) { const y = Y(j * 0.065); g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); for (let i = 0; i < 4; i++) { const x = X((i + (j % 2 ? 0.5 : 0)) * 0.25); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 34); g.stroke(); } } return P; },
 };
 function lattice() {   // a cut-out net of ten-rayed stars, one metre a side
