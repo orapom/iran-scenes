@@ -58,7 +58,7 @@ export const sitemap = {
     poly: [[x, z], ...],       // or [[lat, lon], ...] with coords 'latlon'
     built: true,               // false: hatched grey, "not built yet", not clickable
     part: 'falak-ol-aflak/gate',   // optional: the one-thing-per-file meta id of the part that builds it
-    goto: { pos: [x, y, z], yaw, pitch, fly },   // where a click takes you; y null (or near the ground) = on foot,
+    goto: { pos: [x, y, z], yaw, pitch, fly, level },   // where a click takes you; y null (or near the ground) = on foot,
                                // y well above the ground = flying; yaw 0 looks along -z, + turns left
     label: [x, z],             // optional: where the name goes (else the centroid); nolabel: true leaves it out
     fill: '#c9a27a',           // optional: its own colour (else the kind's)
@@ -69,10 +69,13 @@ export const sitemap = {
 };
 ```
 
-The marker's floor is the highest floor whose `z` is at or below the eye's feet (+1 m). Faint areas (other floors)
+The marker's floor is explore's own level (`view.explore.level`, a scene with `explore.levels`) when the map has a floor
+with that id, else the highest floor whose `z` is at or below the eye's feet (+1 m). Name the map's floors as the
+scene's explore levels and a click also lands on the right level (`goto.level`, else the area's first floor). Faint areas (other floors)
 switch to their floor when clicked.
 
 ## Changes
+- 22 Dec 2026: follows explore's levels (floors joined by stairs) when the floor ids match.
 - 22 Dec 2026: the corner map follows the eye; the full map opens on the whole place; small areas show their names when zoomed in.
 - 22 Dec 2026: first version (panel, data, geo, the OSM draft tool, `explore.goto`); worked examples falak-ol-aflak
   and shazdeh-garden.

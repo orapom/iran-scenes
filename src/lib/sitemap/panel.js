@@ -149,7 +149,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     if (!x) { say(`${T.noExplore}<span class="sm-en"> · ${T.noExploreEn}</span>`); return; }
     const g = a.go, p = g.pos;
     const f = M.floors.find((q) => q.id === a.floors[0]); if (f) setFloor(f, true);
-    x.goto(p, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly });
+    x.goto(p, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
     if (state === 'full') open('mini');
     say(`${T.go} <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en"> · ${esc(a.name.en)}</span>`);
   };
@@ -179,10 +179,12 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     const p = cam.position, e = cam.matrixWorld.elements;   // the camera looks along its -z column
     const dx = -e[8], dz = -e[10], yaw = Math.atan2(-dx, -dz);
     const hf = 2 * Math.atan(Math.tan(cam.fov / D / 2) * cam.aspect) * D;
-    if (!markerDirty && p.x === last.x && p.y === last.y && p.z === last.z && yaw === last.b && hf === last.f && x.active === last.act) return;
+    if (!markerDirty && p.x === last.x && p.y === last.y && p.z === last.z && yaw === last.b && hf === last.f && x.active === last.act && x.level === last.lv) return;
+    last.lv = x.level;
     last.x = p.x; last.y = p.y; last.z = p.z; last.b = yaw; last.f = hf; last.act = x.active; markerDirty = false;
     const [E, N] = M.toEN(p.x, p.z), brg = yawToBearing(mapData.north || 0, yaw);
-    const fl = M.floorOf(p.y);
+    // the floor: explore's own level when the map has a floor of that id (scenes with `levels`), else by height
+    const fl = (x.active && M.floors.find((q) => q.id === x.level)) || M.floorOf(p.y);
     if (fl !== lastAuto) { lastAuto = fl; if (performance.now() - pinned > 4000 || !pinned) setFloor(fl); }
     // the cone: as long as a fifth of the view, at least 40 css px
     // the corner map follows the eye: a square ~160 m across (the whole place if smaller), centred on it
