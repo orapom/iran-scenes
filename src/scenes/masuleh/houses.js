@@ -17,7 +17,9 @@ const CREAM = ['#d9ceb4', '#d2c6aa', '#ddd3bc', '#cfc2a2'].map(hex);
 // khaki and brown-grey walls that have lost most of their colour
 const GREY = ['#b7ab86', '#aaa082', '#c3b68e', '#a39a80', '#bcae84', '#b0a68a', '#c6b994', '#aa9f7c'].map(hex);
 for (const c of OCHRE) { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; for (let i = 0; i < 3; i++) c[i] = (c[i] + (l - c[i]) * 0.12) * 1.07; }
-OCHRE.push(...GREY);
+OCHRE.push(...GREY.slice(0, 3));
+// the whole town is daubed from the same hill: every tone keeps close to one ochre
+{ const m = hex('#bda57c'); for (const c of OCHRE) for (let i = 0; i < 3; i++) c[i] += (m[i] - c[i]) * 0.5; }
 const STONEWALL = hex('#9a9184');
 const WOOD = hex('#5a4330'), WOODD = hex('#3a2c20'), WOODG = hex('#6e6253');
 const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -62,24 +64,22 @@ export function wallShader(material, noiseTex) {
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.65, 0.62), damp * 0.7);
           }
         }`)
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= 0.7;');
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.92, 0.9, 0.9);');
   };
   return material;
 }
 
-// the main stairways that climb the village (x, metres): lamps string along them
-const ROUTES = [-60, -18, 22, 58, 95];
-
 export function houseKit(env) {
-  const { walls, roofs, wins, cellUV, CELL, r, R, pick, lights, lampList, folk, smokes, houses, inView, heightAt, cam, DZ, DY, curve, tilt, K } = env;
+  const { walls, roofs, wins, cellUV, CELL, r, R, pick, lights, lampList, folk, smokes, houses } = env;
   const PL = 0.5;
   let H = null;   // the house being built: { tint, seed, lit, cream }
-  const roofTint = () => { const k = R(0.8, 1.02), m = r(); return m < 0.14 ? [0.58 * k, 0.6 * k, 0.44 * k] : m < 0.35 ? [0.7 * k, 0.69 * k, 0.65 * k] : [0.74 * k, 0.67 * k, 0.56 * k]; };
+  const roofTint = () => { if (H?.metal) { const k = R(0.9, 1.12); return [0.86 * k, 0.94 * k, 1.02 * k]; } const k = R(0.8, 1.02), m = r(); return m < 0.14 ? [0.58 * k, 0.6 * k, 0.44 * k] : m < 0.35 ? [0.7 * k, 0.69 * k, 0.65 * k] : [0.74 * k, 0.67 * k, 0.56 * k]; };
   const ruvB = (f, x, y, z) => f === 't' || f === 'd' ? [x / 6, z / 6] : [(x + z) / 6, y / 6];
   const white = [1, 1, 1];
 
   // a face of a box: origin o (u = 0 on the wall's surface), ru the direction of u along it, n its outward normal
   const faceOf = (b, k) => k === 'f' ? { k, o: [b.x0, 0, b.z1], ru: [1, 0, 0], n: [0, 0, 1], len: b.x1 - b.x0 }
+    : k === 'b' ? { k, o: [b.x1, 0, b.z0], ru: [-1, 0, 0], n: [0, 0, -1], len: b.x1 - b.x0 }
     : k === 'r' ? { k, o: [b.x1, 0, b.z1], ru: [0, 0, -1], n: [1, 0, 0], len: b.z1 - b.z0 }
       : { k, o: [b.x0, 0, b.z0], ru: [0, 0, 1], n: [-1, 0, 0], len: b.z1 - b.z0 };
   const P = (F, u, y, d = 0) => [F.o[0] + F.ru[0] * u - F.n[0] * d, y, F.o[2] + F.ru[2] * u - F.n[2] * d];
@@ -185,7 +185,7 @@ export function houseKit(env) {
       if (r() < 0.65) { const ww = R(0.55, 0.9), uu = u > len / 2 ? R(0.4, Math.max(0.45, u - ww - 0.5)) : R(u + w + 0.5, Math.max(u + w + 0.55, len - 0.4 - ww)), y = ys0 + R(0.7, 1.1); add({ kind: 'win', u0: uu, u1: uu + ww, y0: y, y1: y + R(0.6, 1.1), d: 0.3, cell: type === 'grille' ? CELL.grille : winCell(), lit: litOne(), seed: r() }); }
     } else if (type === 'shop') {
       let u = R(0.3, 0.9);
-      while (u < len - 2.0) { const w = Math.min(R(1.8, 2.8), len - 0.35 - u); if (w < 1.3) break; const open = r() < 0.6; add({ kind: 'shop', u0: u, u1: u + w, y0: ys0 + 0.02, y1: ys0 + Math.min(2.25, span - 0.4), d: R(0.3, 0.6), cell: open ? CELL.goods : CELL.shop, lit: open && r() < 0.85 ? 1 : 0, seed: 0.5 + r() * 0.3 }); u += w + R(0.3, 0.6); }
+      while (u < len - 2.0) { const w = Math.min(R(1.8, 2.8), len - 0.35 - u); if (w < 1.3) break; const open = r() < 0.6; add({ kind: 'shop', u0: u, u1: u + w, y0: ys0 + 0.02, y1: ys0 + Math.min(2.25, span - 0.4), d: R(0.3, 0.6), cell: open ? CELL.goods : CELL.shop, lit: open && r() < 0.85 ? 0.5 : 0, seed: 0.5 + r() * 0.3 }); u += w + R(0.3, 0.6); }
     }
   }
 
@@ -255,11 +255,17 @@ export function houseKit(env) {
   // b: { x0, x1, z0 (back), z1 (front), y0 (hidden foot), top }; storeys: [[y0, y1, ground?]]; types: { f: [...], l: [...], r: [...] }
   function volume(b, storeys, types, opts = {}) {
     V = { top: b.top, uo: r() * 6, lines: storeys.map((s) => s[1]) };
-    for (const k of ['f', 'l', 'r']) {
-      const F = faceOf(b, k), nw = walls.dir(...F.n), cw = walls.w(...P(F, F.len / 2, 2, 0));
-      if (nw[0] * (cam.x - cw[0]) + nw[2] * (cam.z - cw[2]) < 0) continue;   // faces turned away from the view are never seen
-      const holes = [];
-      if (!H.ruin || r() < 0.7) storeys.forEach((s, si) => storeyHoles(types[k][si] || 'blank', F.len, s[0], s[1], holes));
+    for (const k of ['f', 'l', 'r', 'b']) {
+      if (k === 'b' && opts.backHoles) { const F = faceOf(b, k), holes = opts.backHoles(F.len); wallFace(F, b.y0, b.top, holes); for (const h of holes) fillHole(F, h); continue; }
+      if (k === 'b' && H.back > b.top - 0.4) continue;   // its back is in the hill
+      const F = faceOf(b, k), holes = [];
+      if (k === 'b') {   // over the lane behind: a door on to it when a whole storey stands there, and a small window or two
+        const y0 = Math.max(H.back, b.y0), hh = b.top - y0;
+        if (hh > 2.3 && !H.ruin) { storeyHoles(pick(['door', 'small', 'pair', 'door']), F.len, y0, b.top, holes); }
+        wallFace(F, y0 - 0.5, b.top, holes); for (const h of holes) fillHole(F, h); continue;
+      }
+      if (opts.holes) opts.holes(k, F.len, holes);
+      else if (!H.ruin || r() < 0.7) storeys.forEach((s, si) => storeyHoles(types[k][si] || 'blank', F.len, s[0], s[1], holes));
       if (H.ruin) for (const h of holes) { h.kind = 'win'; h.cell = CELL.dark; h.lit = 0; }
       wallFace(F, b.y0, b.top, holes);
       for (const h of holes) fillHole(F, h);
@@ -315,7 +321,7 @@ export function houseKit(env) {
     const o = opts.o ?? R(0.3, 0.55), y = b.top, th = R(0.12, 0.18), rt = roofTint();
     const X0 = b.x0 - o, X1 = b.x1 + o, Z0 = b.z0 - 0.05, Z1 = b.z1 + o;
     roofs.box(X0, X1, y, y + th, Z0, Z1, 'flrd', ruvB, (f) => f === 'd' ? mul(WOODD, 0.6) : mul(WOODD, R(0.7, 1.0)));
-    const nx = Math.max(1, Math.ceil((X1 - X0) / 3)), nz = Math.max(1, Math.ceil((Z1 - Z0) / 3)), grassy = r() < 0.3;
+    const nx = Math.max(1, Math.ceil((X1 - X0) / 3)), nz = Math.max(1, Math.ceil((Z1 - Z0) / 3)), grassy = !H.metal && r() < 0.22;
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const g = grassy && r() < 0.5 ? R(0.3, 0.8) : 0, c = [MathUtils.lerp(rt[0], 0.4, g), MathUtils.lerp(rt[1], 0.5, g), MathUtils.lerp(rt[2], 0.25, g)];
       const k = j === 0 ? 0.88 : 1;
@@ -350,25 +356,22 @@ export function houseKit(env) {
 
   // ------------------------------------------------------------ a house
   let lastType = '';
-  function house(xc, r0, w, D, floors, opts = {}) {
-    const s0 = -r0 * DZ + (opts.fwd ?? R(-2.4, 1.6)), z0 = curve(xc) + s0;
-    const yaw = opts.yaw ?? (r() < 0.5 ? R(-0.2, 0.2) : (r() < 0.5 ? -1 : 1) * R(0.2, 0.55));
-    const ph = Math.atan(2 * K * xc) + yaw, Rv = new Vector3(Math.cos(ph), 0, Math.sin(ph)), Fv = new Vector3(-Math.sin(ph), 0, Math.cos(ph));
-    let yb = opts.y ?? (r0 * DY + tilt(xc) + (opts.dy ?? R(-1.1, 1.1)));
-    if (opts.ground) { yb = Infinity; for (const [a, c] of [[-w / 2, 0], [w / 2, 0], [-w / 2, -D], [w / 2, -D]]) yb = Math.min(yb, heightAt(xc + Rv.x * a + Fv.x * c, z0 + Rv.z * a + Fv.z * c)); yb -= 0.2; }
-    if (!inView(xc, yb + 4, z0, 0.12) && !inView(xc - w / 2, yb + 8, z0, 0.12) && !inView(xc + w / 2, yb, z0, 0.12)) return null;
-    const Uv = new Vector3(0, 1, 0).addScaledVector(Rv, R(-0.015, 0.015)).addScaledVector(Fv, R(-0.008, 0.008)).normalize();   // a little out of plumb
+  // p: a house placed on the plan (place.js): x, z the middle of its front, rx, rz along it, w, D, yb, floors, FL, back
+  function house(p, opts = {}) {
+    const { w, D, floors, yb } = p, z0 = p.z, xc = p.x;
+    const Rv = new Vector3(p.rx, 0, p.rz), Fv = new Vector3(p.fx, 0, p.fz);
+    const Uv = new Vector3(0, 1, 0);
     const O = new Vector3(xc, yb, z0);
     for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
     const kp = r();
-    H = { tint: mul(opts.tint || (kp < 0.11 ? pick(CREAM) : pick(OCHRE)), R(0.9, 1.08)), seed: r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !opts.shop && opts.ruin !== false && floors < 3 && r() < 0.018 };
-    const FL = R(2.5, 3.0), hw = w / 2, T = floors - 1;
+    H = { tint: mul(opts.tint || (kp < 0.08 ? pick(CREAM) : pick(OCHRE)), R(0.8, 1.1)), seed: r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !!opts.ruin, metal: !!opts.metal, back: p.T - yb };
+    const FL = p.FL, hw = w / 2, T = floors - 1;
     const st = (a, b) => { const s = []; for (let f = a; f <= b; f++) s.push([f === 0 ? 0 : PL + f * FL, PL + (f + 1) * FL, f === 0]); return s; };
     const facade = (n, ground0, side) => {
       const out = [];
       for (let k = 0; k < n; k++) {
         let t;
-        if (k === 0 && ground0) t = opts.shop ? 'shop' : side ? pick(['blank', 'small', 'blank', 'door']) : pick(GROUND);
+        if (k === 0 && ground0) t = opts.shop ? 'shop' : side ? pick(['blank', 'blank', 'small']) : pick(GROUND);
         else if (side) t = r() < 0.6 ? pick(['blank', 'small', 'small', 'pair']) : pick(UPPER);
         else { do t = pick(UPPER); while (t === lastType && r() < 0.85); lastType = t; }
         out.push(t);
@@ -376,8 +379,8 @@ export function houseKit(env) {
       return out;
     };
     const types = (n, g = true) => ({ f: facade(n, g, false), l: facade(n, g, true), r: facade(n, g, true) });
-    const m = floors < 2 ? (r() < 0.3 ? 'L' : 'plain') : (() => { const q = r(); return q < 0.2 ? 'L' : q < 0.38 ? 'back' : q < 0.55 ? 'jut' : 'plain'; })();
-    const foot = opts.ground ? -3 : -7;
+    const m = opts.plain || H.ruin ? 'plain' : (() => { const q = r(); return floors < 2 ? 'plain' : q < 0.2 ? 'back' : q < 0.55 ? 'jut' : 'plain'; })();
+    const foot = -2.6;
     let topY;
     if (m === 'back' || m === 'jut') {
       const lower = st(0, T - 1), upper = st(T, T), yT = PL + T * FL;
@@ -397,40 +400,30 @@ export function houseKit(env) {
       volume({ x0: -hw, x1: hw, z0: -D, z1: 0, y0: foot, top: PL + floors * FL }, st(0, T), types(floors));
       topY = PL + floors * FL;
     }
-    if (m === 'L') { // a wing beside, set forward or back, a storey higher or lower
-      const w2 = R(3, 5.5), side = r() < 0.5 ? -1 : 1, f2 = MathUtils.clamp(floors + pick([-1, 0, 1, 1]), 1, 3), zf = R(-2.8, 1.4), D2 = D * R(0.55, 0.9);
-      const x0 = side > 0 ? hw - 0.15 : -hw - w2, x1 = side > 0 ? hw + w2 : -hw + 0.15;
-      H.tint = mul(H.tint, R(0.94, 1.05));
-      volume({ x0, x1, z0: zf - D2, z1: zf, y0: foot, top: PL + f2 * FL }, st(0, f2 - 1), types(f2));
-    }
-    if (r() < 0.2 && !H.ruin && w > 5) { // a small room standing on the roof
+    if (r() < 0.13 && !H.ruin && !opts.plain && !opts.shop && w > 6 && D > 6) { // a small room standing on the roof
       const rw = R(2.4, Math.min(4.2, w - 1)), rx = R(-hw + 0.3, hw - 0.3 - rw), rd = R(2.4, Math.min(3.6, D - 1)), y0 = topY + 0.2;
       H.lit = H.lit && r() < 0.7;
       volume({ x0: rx, x1: rx + rw, z0: -D + 0.3, z1: -D + 0.3 + rd, y0: y0 - 0.2, top: y0 + R(2.2, 2.6) }, [[y0, y0 + 2.4, true]], { f: [pick(['door', 'small', 'dooropen'])], l: [pick(['blank', 'small'])], r: [pick(['blank', 'small'])] });
     }
     // a sodium lamp on a bracket high on a front corner: most along the few main stairways that climb the village and
     // the lanes by the bazaar, few elsewhere, so the lights string along routes with dark gaps between (flickr040)
-    const rows = r0, route = Math.max(...ROUTES.map((x0) => Math.exp(-Math.pow((xc - x0 - 6 * Math.sin(rows * 0.7 + x0)) / 9, 2))));
-    if (r() < 0.06 + 0.6 * route + (rows > 4.5 && rows < 8.5 ? 0.15 : 0)) {
+    if (r() < (opts.lamp ?? 0.1)) {
       const sd = r() < 0.5 ? -1 : 1, lx = sd * (hw + 0.15), lz = 0.55, ly = Math.min(topY, PL + 2 * FL) - 0.5;
       roofs.setFrame(O, Rv, Uv, Fv); roofs.box(lx - 0.04, lx + 0.04, ly, ly + 0.08, 0, lz, 'flrtd', ruvB, () => [0.12, 0.12, 0.12]);
       const p = roofs.w(lx, ly - 0.1, lz); lampList.push([p[0], p[1], p[2], R(0.7, 1.2), 0]);
     }
-    const rec = { xc, z0, yb, w, D, top: yb + topY, Rv, Fv }; houses.push(rec); return rec;
+    const rec = { ...p, xc, z0, yb, w, D, top: yb + topY, Rv, Fv }; houses.push(rec); return rec;
   }
 
-  // a stone retaining wall where a pocket between houses steps up to the next lane, its top flush with the slope
-  function retaining(xc, r0, w) {
-    const z0 = curve(xc) - r0 * DZ + R(-0.5, 0.8), yb = r0 * DY + tilt(xc), hgt = R(1.2, 3.2), dep = DZ * (0.1 + 0.65 * hgt / DY) + 0.3;
-    const ph = Math.atan(2 * K * xc) + R(-0.12, 0.12), Rv = new Vector3(Math.cos(ph), 0, Math.sin(ph)), Fv = new Vector3(-Math.sin(ph), 0, Math.cos(ph));
-    if (!inView(xc, yb + 2, z0, 0.1)) return;
-    for (const G of [walls, roofs]) G.setFrame(new Vector3(xc, yb, z0), Rv, new Vector3(0, 1, 0), Fv);
-    H = { tint: STONEWALL, seed: 2.5, ruin: true, lit: false };
-    V = { top: hgt, uo: r() * 6, lines: [] };
-    const F = faceOf({ x0: -w / 2, x1: w / 2, z0: -dep, z1: 0 }, 'f');
-    wallFace(F, -2, hgt, []);
-    roofs.box(-w / 2, w / 2, hgt - 0.05, hgt + 0.08, -dep, 0.05, 'ft', ruvB, (f) => f === 't' ? [0.42, 0.47, 0.28] : mul(STONEWALL, 0.7));
+  // a dry-stone retaining wall between two points on the ground, its top flush with the lane or garden above it
+  function retaining(x0, z0, x1, z1, y0, y1) {
+    const w = Math.hypot(x1 - x0, z1 - z0), Rv = new Vector3((x1 - x0) / w, 0, (z1 - z0) / w), Fv = new Vector3(-Rv.z, 0, Rv.x), hgt = y1 - y0;
+    for (const G of [walls, roofs]) G.setFrame(new Vector3((x0 + x1) / 2, y0, (z0 + z1) / 2), Rv, new Vector3(0, 1, 0), Fv);
+    H = { tint: STONEWALL, seed: 2.5, ruin: true, lit: false }; V = { top: hgt, uo: r() * 6, lines: [] };
+    wallFace(faceOf({ x0: -w / 2, x1: w / 2, z0: -0.5, z1: 0 }, 'f'), -1.5, hgt, []);
+    roofs.box(-w / 2, w / 2, hgt - 0.05, hgt + 0.1, -0.5, 0.03, 'fblrt', ruvB, (f) => mul(STONEWALL, f === 't' ? 0.62 : 0.5));
   }
-
-  return { house, retaining, quadN };
+  // for other parts built with the same walls (the shrine, the hotel): start a house at a frame, then call its pieces
+  function begin(O, Rv, Fv, h) { for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, new Vector3(0, 1, 0), Fv); H = { seed: 0.3, lit: false, cream: false, ruin: false, back: 99, ...h }; }
+  return { house, retaining, quadN, begin, volume, balcony, fbox, faceOf, wq, P, ruvB, roof, storeyHoles };
 }

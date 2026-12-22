@@ -17,9 +17,9 @@ export function mistSystem(mistTex) {
       float d = n * 0.7 + w * 0.45;
       // bands, not a blanket: layers lying in the hollows
       // between the far ridges (only well behind the crest, so the near forest stays clear)
-      float far = smoothstep(-330.0, -520.0, p.z);
-      float b = exp(-pow((p.y - 150.0) / 22.0, 2.0)) * 0.9 * far        // a layer between the ridges, behind the crest
-              + exp(-pow((p.y - 300.0) / 25.0, 2.0)) * 0.35 * far;       // a thin cloud on the far mountains
+      float far = smoothstep(1300.0, 2400.0, length(p.xz));
+      float b = exp(-pow((p.y - 260.0) / 45.0, 2.0)) * 0.03 * far        // a layer between the ridges, behind the crest
+              + exp(-pow((p.y - 620.0) / 60.0, 2.0)) * 0.03 * far;       // a thin cloud on the far mountains
       return b * smoothstep(0.48, 0.82, d);
     }`;
   function patch(material, opts = {}) {

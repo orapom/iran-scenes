@@ -2,6 +2,26 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the whole town on its true plan, walkable, with its site map
+- **Added:** the town rebuilt from a traced plan (263 houses, the bazaar's three tiers, shrine, hotel, yards) on SRTM
+  elevation, with OpenStreetMap's lanes, stairs, roads, river and bridges; roofs level with the lane behind; the classic
+  view kept, its camera now solved from two photos; the lower west cluster, the river bend and the slopes on every side.
+  The shrine rebuilt as the photos show it (dome on the roof of a long building, plastered minarets with glass lanterns,
+  balcony over the arched door, yard of grave slabs) and its hall. A talar house built inside on two floors (nine spaces)
+  after a survey of the town's houses. The teahouse on the roof. Forest and gardens after the real land cover, crowns with
+  ragged edges, garden walnuts between the houses. People from the shared library. The site map (294 areas, relief).
+  Explore mode over the whole town; the near plane while walking fixed (walls a step away were cut).
+- **Reviewed by:** Codex: unavailable (usage limit), the next pass must try again; own review against `flickr042`,
+  `page192`, `flickr062`, `flickr040`, `r15`, `flickr029`, `page283`.
+- **Left:** shops, hotel, museum and the shrine's west rooms inside; more houses one can enter; paving and terrace walls
+  between the houses; the river as seen from above; the frame time (10 ms on a busy machine, the same as before).
+
+## 2026-12-22: real sky, forest, first walk (`a493601`)
+- **Changed:** sun and moon in frame with the real sky; ridged far range; leafier forest; low lantern caps on the minarets;
+  lamps along routes; first explore mode and first shrine interior (both replaced by the entry above).
+- **Reviewed by:** the outside review of 16 Dec and own review.
+- **Left:** the true plan (done above).
+
 ## 2026-12-22: place folder
 - **Changed:** places/masuleh/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

@@ -10,17 +10,17 @@ import { rng } from '../../tex.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
-  walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.34, 0.33, 0.30] },
+  walnut: { rx: 0.42, ry: 0.36, cy: 0.58, n: 46, cs: 0.2, limbs: 5, bark: [0.34, 0.33, 0.30] },
   oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.22, 0.20, 0.18] },
   beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.32, 0.32, 0.31] },
   beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.31, 0.31, 0.30] },
   hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.28, 0.28, 0.27] },
   alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.19, 0.18, 0.17] },
   poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.34, 0.34, 0.31] },
-  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.19, 0.17, 0.14] },
+  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 11, cs: 0.42, limbs: 0, bark: [0.19, 0.17, 0.14] },
 };
 
-function leafTexture() {
+export function leafTexture() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(911);
   // twigs first, then leaves: pointed ovals in many tones of near-white (the instance colour gives the green)
   g.strokeStyle = 'rgba(70,60,45,1)'; g.lineWidth = 2;

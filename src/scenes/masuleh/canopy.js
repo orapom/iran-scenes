@@ -4,10 +4,11 @@
 // used as colour and as a bump map (so each crown is grainy with clumps, not smooth), and their lower and inner parts are
 // darkened. A few crown shapes, instanced: one draw each, near crowns first so the depth test skips what they hide.
 import {
-  CanvasTexture, SRGBColorSpace, RepeatWrapping, IcosahedronGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh,
+  CanvasTexture, SRGBColorSpace, RepeatWrapping, IcosahedronGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, PlaneGeometry, InstancedBufferAttribute,
   MeshStandardMaterial, Object3D, Color, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
+import { leafTexture } from './trees3d.js';
 
 const MathClamp = (v) => Math.max(-1, Math.min(1, v));
 // a tiling texture of leaf clusters: bright round clumps with dark gaps (colour), the same as height (bump)
@@ -96,6 +97,21 @@ export function canopy(patchMist) {
     crownGeometry(53, 1, 1), crownGeometry(67, 1, 1),                                                   // far
     crownGeometry(71, 1, 0),                                                                            // very far
   ];
+  // ragged edges: sprays of leaves standing out of each crown, each a card turned to the eye, so no crown ends in a clean curve
+  const leafMat = new MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.42, alphaToCoverage: true, roughness: 0.9, metalness: 0 });
+  leafMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aOut;')
+      .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize(mat3(viewMatrix) * normalize(aOut + vec3(0.0, 0.35, 0.0)));')
+      .replace('#include <project_vertex>', `
+        vec3 ip = instanceMatrix[3].xyz; float sz = length(instanceMatrix[0].xyz), ro = fract(sin(dot(ip.xz, vec2(12.98, 78.23))) * 43758.5) * 6.28;
+        vec4 mvPosition = modelViewMatrix * vec4(ip, 1.0);
+        vec2 q = vec2(position.x * cos(ro) - position.y * sin(ro), position.x * sin(ro) + position.y * cos(ro)) * sz;
+        q += vec2(sin(uTime * 1.3 + ip.x), cos(uTime * 1.1 + ip.z)) * 0.05;
+        mvPosition.xyz += vec3(q, 0.0); gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.0;');
+  };
+  patchMist(leafMat, { key: 'skirt', steps: 2 });
   // plant([{x, y, z, h, tint, kind}], eye): y is the ground
   function plant(scene, list, eye, farFrom = 310, veryFar = 480) {
     const d = (t) => Math.hypot(t.x - eye.x, t.z - eye.z);
@@ -104,7 +120,7 @@ export function canopy(patchMist) {
     const r = rng(4417);
     // the forest is closed: crowns overlap, so a third of them can go and the rest grow to fill the gaps
     for (const t of list) { const dd = d(t); groups[dd < farFrom ? Math.floor(r() * 4) : dd < veryFar ? 4 + Math.floor(r() * 2) : 6].push(t); }
-    const o = new Object3D(), c = new Color();
+    const o = new Object3D(), c = new Color(), sk = [];
     let tris = 0;
     groups.forEach((G, gi) => {
       if (!G.length) return;
@@ -116,12 +132,19 @@ export function canopy(patchMist) {
         o.position.set(t.x, t.y + t.h * 0.62 * Math.min(big, 1.2), t.z); o.rotation.set((r() - 0.5) * 0.3, r() * 6.28, (r() - 0.5) * 0.15);
         o.scale.set(rx, ry, rx); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
         const v = 0.86 + r() * 0.3, hj = (r() - 0.5) * 0.1;   // each crown its own shade: some darker and bluer (alder, hornbeam), some lighter (beech)
+        const ns = gi < 4 ? 9 : gi < 6 ? 4 : 0;
+        for (let k = 0; k < ns; k++) { const a = r() * 6.28, e = r() * 1.5 - 0.35, ce = Math.cos(e), dx = Math.cos(a) * ce, dy = Math.sin(e), dz = Math.sin(a) * ce, up = 0.62 + 0.45 * Math.max(0, dy) + r() * 0.2; sk.push([t.x + dx * rx * 0.98, o.position.y + dy * ry * 0.95, t.z + dz * rx * 0.98, rx * (gi < 4 ? 0.95 : 1.2) * (0.7 + r() * 0.5), dx, dy, dz, t.tint[0] * 1.5 * up, t.tint[1] * 1.35 * up, t.tint[2] * 1.5 * up]); }
         m.setColorAt(i, c.setRGB(t.tint[0] * 1.7 * v * (1 + hj), t.tint[1] * 1.45 * v, t.tint[2] * 1.75 * v * (1 - hj)));   // less yellow: the photos' forest is a deep green
       });
       m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; scene.add(m);
       tris += SHAPES[gi].index.count / 3 * G.length;
     });
-    return { tris };
+    if (sk.length) {
+      const g = new PlaneGeometry(1, 1), m = new InstancedMesh(g, leafMat, sk.length), out = new Float32Array(sk.length * 3);
+      sk.forEach((q, i) => { o.position.set(q[0], q[1], q[2]); o.rotation.set(0, 0, 0); o.scale.setScalar(q[3]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(q[7], q[8], q[9])); out.set([q[4], q[5], q[6]], i * 3); });
+      g.setAttribute('aOut', new InstancedBufferAttribute(out, 3)); m.frustumCulled = false; scene.add(m); tris += sk.length * 2;
+    }
+    return { tris, sprays: sk.length };
   }
-  return { mat, uniforms, plant };
+  return { mat, leafMat, uniforms, plant };
 }

@@ -405,6 +405,11 @@ image URL column. Elevation data, plans and published reconstructions are listed
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
+| House typology of Masuleh (20 pp., plans and photos of 119 houses, 2025) | https://doi.org/10.22034/44.191.3 (file: https://www.ensani.ir/fa/article/download/641103) | room types, sizes, plans, roof build-up, quarters; Creative Commons, see its first page; looked at only |
+| OpenStreetMap, area 48.980-49.000 E, 37.148-37.162 N | https://www.openstreetmap.org/#map=18/37.1551/48.9900 | lanes, stairs, roads, river, bazaar outline, hotel, shrine node, quarters; OpenStreetMap contributors, ODbL 1.0; read 2026-12-22 |
+| Open machine-made building footprints, quadkey 123000323 | https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv | 130 outlines near the town, to check the tracing; ODbL; read 2026-12-22 |
+| Satellite view, zoom 18 and 15, under a metre grid | https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | houses, yards and land cover traced by eye; looked at only, nothing of the image is shipped; 2026-12-22 |
+| SRTM 1 arc-second elevation (public domain) | https://www.opentopodata.org/datasets/srtm/ | the terrain (`dem.js`, sampled by `gen/dem.py`); 2026-12-22 |
 | English Wikipedia, "Masuleh" | https://en.wikipedia.org/wiki/Masuleh | History: Old Masuleh, iron smelting, elevation, roofs as yards, census |
 | Persian Wikipedia, «ماسوله» | https://fa.wikipedia.org/wiki/ماسوله | National heritage listing 1354 SH no. 1090, move from Old Masuleh, iron furnaces |
 | UNESCO tentative list, "The Historical City of Masouleh" (2007) | https://whc.unesco.org/en/tentativelists/5204 | Tentative listing |
