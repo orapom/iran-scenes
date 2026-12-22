@@ -28,7 +28,7 @@ function mosque(B, M) {
   const Q = MOSQUE, W = Q.x1 - Q.x0, D = Q.z1 - Q.z0, o = { w: 2.7, spring: 2.9, apex: 4.6, tile: M.side2, fill: M.screen, mull: true, dado: 0.0 };
   const L = (w, n, k = {}) => { const S = bays(M, w, Q.h, n, { ...o, ...k }); eave(S, M, 0, w, Q.h - 0.12, 0.35, 0.6, 0.25, true, true); return S; };
   place(B, L(D, 4), -Math.PI / 2, Q.x0, Q.z0); place(B, L(W, 5, { w: 2.3, y0: 1.5, spring: 3.0, apex: 4.5, fill: M.glass, dado: 1.0 }), 0, Q.x0, Q.z1); place(B, L(W, 5), Math.PI, Q.x1, Q.z0); place(B, L(D, 4, { w: 1.5, y0: 1.6, spring: 2.9, apex: 3.9, fill: M.glass, dado: 1.0 }), Math.PI / 2, Q.x1, Q.z1);
-  B.add(M.roof, box(Q.x0, Q.x1, Q.h, Q.h + 0.12, Q.z0, Q.z1)); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { B.add(M.concrete, box(Q.x0 + 3 + i * 4.2, Q.x0 + 4.5 + i * 4.2, Q.h, Q.h + 0.4, Q.z0 + 2.4 + j * 4.2, Q.z0 + 3.9 + j * 4.2)); B.add(M.cabin, new SphereGeometry(0.78, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(Q.x0 + 3.75 + i * 4.2, Q.h + 0.4, Q.z0 + 3.15 + j * 4.2)); }
+  B.add(M.roof, box(Q.x0, Q.x1, Q.h, Q.h + 0.12, Q.z0, Q.z1)); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { B.add(M.concrete, box(Q.x0 + 3 + i * 4.2, Q.x0 + 4.5 + i * 4.2, Q.h, Q.h + 0.4, Q.z0 + 2.4 + j * 4.2, Q.z0 + 3.9 + j * 4.2)); B.add(M.render, new SphereGeometry(0.78, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(Q.x0 + 3.75 + i * 4.2, Q.h + 0.4, Q.z0 + 3.15 + j * 4.2)); }
 }
 function seminary(B, M) {
   const Q = WEST, [a, b, c, d] = Q.court, W = Q.x1 - Q.x0, D = Q.z1 - Q.z0, o = { w: 2.6, y0: 1.5, spring: 2.9, apex: 4.0, tile: M.brick, fill: M.glass, mull: true };

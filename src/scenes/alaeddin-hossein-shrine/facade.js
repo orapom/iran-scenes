@@ -25,6 +25,8 @@ export function gallery(bag, M, o, inside, T) {
   bag.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, o.y0 - 0.02, o.y0, -T - d, 0));
   // a second, lower arch across the bay half-way in (c2018), its edge in brick
   { const a = { x: o.x, w: o.w - 0.5, y0: o.y0, spring: o.spring - 0.25, apex: o.apex - 0.55 }, z = -T - d * 0.52; bag.add(inside, face(arch({ ...o }), [arch({ ...a, y0: o.y0 + 0.001 })]).translate(0, 0, z)); bag.add(M.mold, moulding(arch(a), 0.07, 0.04).translate(0, 0, z)); bag.add(inside, reveal(arch(a), z, z - 0.3, false)); }
+  // a side arch in each of its two walls (c2018), blind: what lies behind is on no photo
+  for (const s of [-1, 1]) { const q = { x: 0, w: 0.86, y0: o.y0, spring: o.y0 + 1.25, apex: o.y0 + 1.85 }, m2 = (g) => g.rotateY(-s * Math.PI / 2).translate(o.x + s * (o.w / 2 - 0.004), 0, -T - 0.72); bag.add(M.mold, m2(moulding(arch(q).slice(0, -1), 0.07, 0.05))); bag.add(M.deep, m2(face(arch(q)).translate(0, 0, 0.006))); }
   const dr = { x: o.x, w: 1.0, y0: o.y0, spring: o.y0 + 1.55, apex: o.y0 + 2.05 };
   bag.add(M.wood, face(arch(dr), []).translate(0, 0, -T - d + 0.05)); bag.add(M.mold, moulding(arch(dr).slice(0, -1), 0.07, 0.05).translate(0, 0, -T - d + 0.01));
   bag.add(M.globe, new SphereGeometry(0.13, 12, 8).translate(o.x, o.apex - 0.62, -T * 0.55)); bag.add(M.dark, new CylinderGeometry(0.008, 0.008, 0.5, 4).translate(o.x, o.apex - 0.3, -T * 0.55));

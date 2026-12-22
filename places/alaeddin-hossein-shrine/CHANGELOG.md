@@ -11,7 +11,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   lamps (`cabins.js`, `cabin-sheets.js`, `canopy.js`, `letters/signs.js`).
 - **Clock tower (point 7):** the arches are open, with pierced green screens set back in the wall; star and hexagon tile by turns; black
   clocks with white dials; the top room of sloping boards between posts (`clock-tower.js`).
-- **Reviewed by:** the builder, beside c2015-dome, nd22, bl07, bl08, c2017-3 and nd17, day and night, desktop and phone.
+- **Night (point 6):** the lamps' light lies on the paving in pools, warm from under the canopy and out of the men's doorway, white before the
+  iwan, wide under the masts: one baked picture, no new lamp (`night-pools.js`); the dome a brighter amber, its blue lines softer; cabins and tubs
+  lit a little.
+- **Iwan (point 5):** ribbed vaults in cells sunk in relief, each with its own tile; the brick return behind the arch closed; blind
+  side arches in the upper galleries; the chandelier as a long tent of crystal strings with a basket, gilt rings and tassel (`chandelier.js`).
+- **Palms and tubs (point 3):** tubs with a rolled rim and garlands in relief (`tubs.js`); young palms with 9 to 15 upright, uneven fronds.
+- **Reviewed by:** the builder, beside c2015-dome, nd22, bl07, bl08, bl09, c2017-3, nd17, nd15 and c2018, day and night, desktop and phone.
+- **Cost:** the graphics chip's least time beside the version before this step, four runs in turn under a load of 100-140: day 4.4-4.6 to 4.8-6.1 ms,
+  night 4.6-4.8 to 4.5-4.8. Whole frame times and the start-up could not be measured calmly: README, "Frame time".
+- **Left:** a calm measurement; letters in the pier strips; the wording of the printed panels; the plastic curtains of the canopy (nd15, nd22);
+  the real drawing of the dome's worn band.
 
 ## 2026-12-22: pass 3, the speed step corrected
 - **Changed:** the inside is built a moment after the opening view again, as before the speed step. Built only on entry it stopped the page on

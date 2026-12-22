@@ -40,6 +40,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mosque, seminary | `buildings.js` | arched bays |
 | clock tower | `clock-tower.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js` | grilles, signs, panels, trusses |
+| chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
@@ -73,6 +74,10 @@ tomb, 4.9 south hall. After it the load was 90-170, so its whole frame times say
 and 7.4 without. The aim of 6 ms is not met: measure again when it is calm.
 Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built a moment
 after the opening view (built only on entry, it stopped the first step inside for 4-10 s).
+
+After pass 3's second step (load 100-140, four runs in turn with the version before it): the chip's least time 4.8 ms by day (one run 6.1; before 4.4-4.6), 4.5-4.8
+by night (before 4.6-4.8). Building the opening view was slower in single runs under load (court, dome and palms
+together about 0.2 s more, before the tubs were made as copies and the paving's picture smaller); measure it when calm.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

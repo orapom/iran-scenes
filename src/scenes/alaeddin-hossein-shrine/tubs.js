@@ -1,0 +1,32 @@
+// The big grey tubs of the square with their young date palms (photos bl07, bl08, nd22): a tapering tub with a double rolled
+// rim and garlands hanging round it in relief; in it a short shaggy stem with a few upright, uneven fronds.
+import { CatmullRomCurve3, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Bag } from './kit.js';
+import { shared } from './context.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/tubs', name: { fa: 'گلدان‌های بزرگ میدان', en: 'The big tubs of the square' },
+  kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 1.4, d: 1.4, h: 1.05 },
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md#planting', 'reference photos bl07, bl08 (SOURCES.md)'],
+  budget: { tris: 2600 },
+};
+const PROFILE = [[0.0, 0], [0.44, 0], [0.46, 0.03], [0.455, 0.07], [0.6, 0.74], [0.63, 0.76], [0.645, 0.79], [0.63, 0.82], [0.645, 0.84], [0.69, 0.88], [0.71, 0.93], [0.705, 0.99], [0.68, 1.02], [0.63, 1.02], [0.6, 0.99], [0.58, 0.9]].map(([a, b]) => new Vector2(a, b));
+const at = (y) => 0.455 + (y - 0.07) / 0.67 * 0.145;
+// one tub is put together once; the others are copies of it
+let ONE = null;
+export function tub(B, M, x, z, s, turn = 0) {
+  if (!ONE || ONE.M !== M) { const U = new Bag(); unit(U, M); ONE = { M, L: [...U.m].map(([m, L]) => [m, mergeGeometries(L)]) }; }
+  for (const [m, g] of ONE.L) B.add(m, g.clone().scale(s, s, s).rotateY(turn).translate(x, 0, z));
+}
+function unit(B, M) {
+  const put = (m, g) => B.add(m, g); put(M.pot, new LatheGeometry(PROFILE, 32)); put(M.soffit, new CylinderGeometry(0.6, 0.6, 0.02, 20).translate(0, 0.92, 0));
+  const n = 6, P = (a, y, o = 0.008) => new Vector3(Math.sin(a) * (at(y) + o), y, Math.cos(a) * (at(y) + o));
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, w = Math.PI * 2 / n, L = []; for (let k = 0; k <= 6; k++) { const t = k / 6; L.push(P(a + t * w, 0.6 - 0.15 * Math.sin(t * Math.PI))); }
+    put(M.pot, new TubeGeometry(new CatmullRomCurve3(L), 12, 0.036, 6)); for (let k = 1; k < 6; k++) { const v = L[k]; put(M.pot, new SphereGeometry(0.043, 6, 4).translate(v.x, v.y - 0.006, v.z)); }
+    const v = P(a, 0.61); put(M.pot, new SphereGeometry(0.045, 7, 5).translate(v.x, v.y, v.z)); const d = P(a, 0.5); put(M.pot, new CylinderGeometry(0.034, 0.016, 0.13, 5).translate(d.x, d.y, d.z)); }
+  // the stem: stubs of cut fronds round a short trunk
+  put(M.soffit, new LatheGeometry([[0.12, 0.9], [0.16, 1.0], [0.13, 1.16], [0.06, 1.28]].map(([a, b]) => new Vector2(a, b)), 9)); for (let i = 0; i < 16; i++) { const a = i * 2.4, y = 0.95 + i * 0.017; put(M.stub, new CylinderGeometry(0.012, 0.035, 0.16, 4).rotateX(0.62).translate(0, y, 0.13 - i * 0.004).rotateY(a)); }
+}
+export function build(ctx) { const { M } = shared(ctx), B = new Bag('tubs'); tub(B, M, 0, 0, 1); return B.group(); }

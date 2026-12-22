@@ -1,0 +1,34 @@
+// The lamplight on the ground by night (photos nd15, c2018): one small baked picture of the light that falls on the court
+// and the square, laid over the paving: warm from under the canopy and out of the men's doorway, white before the
+// iwan and the lower arches, wide pools under the masts. It costs the paving one texture read and no real lamp.
+import { CanvasTexture, ClampToEdgeWrapping } from 'three';
+import { canvas } from './sheets.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/night-pools', name: { fa: 'نور چراغ‌ها بر سنگ‌فرش', en: 'Pools of lamplight on the paving' },
+  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 96, d: 96, h: 0 },
+  sources: ['reference photos nd15, c2018 (SOURCES.md)'],
+  budget: { tris: 0, textures: 1 },
+};
+const X0 = -46, Z0 = 6, SPAN = 96;
+// x, z, reach across, reach along, colour, strength
+const LAMPS = [
+  [-22.5, 40, 12, 13, '255,214,160', 0.5], [13.4, 47.5, 13, 14, '255,214,160', 0.5], [-24, 74, 13, 13, '255,214,160', 0.42], [24, 78, 13, 13, '255,214,160', 0.42], [35, 24, 10, 10, '255,214,160', 0.4], [-3, 60, 26, 20, '255,206,160', 0.13], [-2, 86, 24, 16, '255,210,170', 0.24],
+  [-8.4, 35.4, 4.6, 3.6, '255,196,120', 0.95], [-8.4, 39.5, 5.6, 5.5, '255,190,116', 0.6], [-8.4, 31, 5, 4.5, '255,196,120', 0.45], [1.0, 38, 1.5, 2.6, '255,226,180', 0.85], [-18, 38, 1.9, 2.2, '255,226,190', 0.4], [2.2, 35.8, 3.2, 3.2, '255,224,176', 0.5], [10.3, 35.8, 3.2, 3.2, '255,224,176', 0.45],
+  [0, 13.8, 3.6, 7, '220,236,255', 0.95], [-4.78, 13.2, 2.4, 4.4, '228,242,248', 0.7], [4.78, 13.2, 2.4, 4.4, '228,242,248', 0.7], [-8.72, 13.2, 2.4, 4.4, '228,242,248', 0.7], [8.72, 13.2, 2.4, 4.4, '228,242,248', 0.7], [0, 18, 20, 12, '230,232,240', 0.3],
+];
+export function poolSheet() {
+  const N = 384, k = N / SPAN, [c, g] = canvas(N, N); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighter';
+  for (const [x, z, a, b, col, s] of LAMPS) { g.save(); g.translate((x - X0) * k, (z - Z0) * k); g.scale(a * k, b * k); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; q.addColorStop(t, `rgba(${col},${(s * Math.pow(1 - t * t, 2) / (1 + 2.2 * t * t)).toFixed(3)})`); } g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.flipY = false; return t;
+}
+let SHEET = null;
+export function pools(m, S, gain = 1.6) {
+  SHEET ||= poolSheet(); const before = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '';
+  m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.uPool = { value: SHEET }; sh.uniforms.uPoolN = S.U.uLamp;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vPl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPl = (modelMatrix * vec4(position, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vPl; uniform sampler2D uPool; uniform float uPoolN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    totalEmissiveRadiance += diffuseColor.rgb * texture2D(uPool, (vPl - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) / ${SPAN.toFixed(1)}).rgb * uPoolN * ${gain.toFixed(2)};`); };
+  m.customProgramCacheKey = () => key + '-pools-' + gain; return m;
+}

@@ -19,7 +19,7 @@ export function build(ctx) {
   const { M } = shared(ctx), B = new Bag('court'), F = new Bag('court-floor'), G = new Group(); G.name = 'court';
   F.add(M.asphalt, new PlaneGeometry(460, 460).rotateX(-Math.PI / 2).translate(0, -0.1, 0)); F.add(M.paving, box(-34, 62, -0.09, 0, -104, 68)); F.add(M.paving, box(-20, 48, -0.09, 0, 68, 94)); F.add(M.paving, box(-66, -34, -0.09, -0.02, 24.4, 36));
   // strips of paler travertine set diagonally across the outer square (bl07)
-  const strip = (x0, z0, x1, z1, w = 0.34) => { const l = Math.hypot(x1 - x0, z1 - z0); F.add(M.render, new PlaneGeometry(l, w).rotateX(-Math.PI / 2).rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, 0.004, (z0 + z1) / 2)); };
+  const strip = (x0, z0, x1, z1, w = 0.34) => { const l = Math.hypot(x1 - x0, z1 - z0); F.add(M.strip, new PlaneGeometry(l, w).rotateX(-Math.PI / 2).rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, 0.004, (z0 + z1) / 2)); };
   for (let i = -3; i < 4; i++) { strip(i * 11 - 6, 38, i * 11 + 20, 70); strip(i * 11 + 12, 38, i * 11 - 14, 70); } strip(-30, 38.2, 36, 38.2);  for (const x of [-14, 0.4, 14.6]) strip(x, 13.4, x, 34, 0.3); strip(-14, 24, 14.6, 24, 0.3);
   cabins(B, M); canopy(B, M);
   // the low wall with its pierced fence: right of the cabins to the mosque, left to the clock tower's base

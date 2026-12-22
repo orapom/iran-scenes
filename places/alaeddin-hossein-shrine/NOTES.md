@@ -100,7 +100,7 @@ The court: pale honey travertine in slabs, polished (bl05). The square: slabs ab
 Clock tower: the arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3); frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick (c2017-3); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
 
 ## Planting
-Young date palms in grey tubs, bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
+Young date palms in grey tubs (about 1 m high and 1.4 m across the rim, garlands hanging round them in relief: bl07, bl08; palm crowns about as high as the tub, upright and thin), bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
 samanu-10); clipped balls in stone urns along the front (c2017-1). Species judged from the photos.
 
 ## Inscriptions

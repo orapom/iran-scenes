@@ -7,7 +7,7 @@ import { SIDE } from './plan.js';
 import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { edge, eave, gallery, gate, hline, line } from './facade.js';
-import { chandelier } from './front.js';
+import { iwanChandelier } from './chandelier.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/sides', name: { fa: 'نماهای شرقی و غربی', en: 'The east and west faces' },
@@ -37,7 +37,7 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
   const win = { x: I.x, w: 1.7, y0: 5.4, spring: 6.9, apex: 7.9 }, dr = { x: I.x, w: 2.2, y0: 0.02, spring: 2.7, apex: 3.7 }; B.add(M.lattice, face(arch(win), [], { su: 1.2, sv: 1.2 }).translate(0, 0, -d + 0.03)); B.add(M.wood, face(arch(dr)).translate(0, 0, -d + 0.07)); for (const o of [win, dr]) B.add(M.mold, moulding(arch(o), 0.1, 0.08).translate(0, 0, -d + 0.02)); for (const s of [-1, 1]) for (const [y0, y1] of [[0.3, 1.1], [1.3, 2.4]]) B.add(M.soffit, box(I.x + s * 0.55 - 0.36, I.x + s * 0.55 + 0.36, y0, y1, -d + 0.07, -d + 0.095)); B.add(M.gold, box(I.x - 0.05, I.x + 0.05, 1.1, 1.5, -d + 0.07, -d + 0.13));
   // both side walls open below in wide arches: the tiled portico runs through the iwan (porticos.js; c2017-4, bl14)
   for (const s of [-1, 1]) { const sd = { x: s < 0 ? (0.9 + d) / 2 : (d - 0.9) / 2, w: 3.0, y0: 0, spring: 3.5, apex: 4.9 }; for (const [mt, q] of [[M.deep, face([[0, 0], [d, 0], [d, y5], [0, y5]], [arch({ ...sd, y0: 0.001 })])], [M.mold, moulding(arch(sd), 0.09, 0.06)]]) { if (s < 0) { q.rotateY(Math.PI / 2).translate(I.x - I.w / 2, 0, 0); } else { q.translate(-d, 0, 0).rotateY(-Math.PI / 2).translate(I.x + I.w / 2, 0, 0); } B.add(mt, q); } }
-  chandelier(B, M, I.x, 5.0, -2.2, 0.6, 1.3); B.add(M.dark, new CylinderGeometry(0.012, 0.012, 3.2, 4).translate(I.x, 7.9, -2.2));
+  iwanChandelier(B, M, I.x, 4.5, -2.2, 9.5);
   gate(B, M, I.x - I.w / 2, I.x + I.w / 2, 1.8, -0.4, 3); B.add(M.paving, box(I.x - I.w / 2, I.x + I.w / 2, -0.06, 0.023, -d, 0.015)); for (const o of lows) B.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, -0.06, 0.03, -T, 0.03));
   eave(B, M, 0.2, W + 0.6, 12.1, 0.85);
   return B;
@@ -45,5 +45,5 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = wall(M), B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of W.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); }
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.crystal].includes(m))); return G;
+  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands].includes(m))); return G;
 }

@@ -2,7 +2,7 @@
 // storeys, the three inscription panels, the wide tin eave, and what stands behind the arches: the great iwan's recess
 // with its marble doorway and gold doors, the porch on the ground floor, the galleries over it. Photos c2017-1 (every
 // field), c2015-masjed, bl09, bl20, nd25 (by night), ts03 (the doors); sizes in PLAN.md#the-front.
-import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, SphereGeometry, Vector2 } from 'three';
+import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, SphereGeometry } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { FRONT, PORTICO } from './plan.js';
 import { shared } from './context.js';
@@ -11,6 +11,7 @@ import { edge, eave, gallery, gate, hline, line, rail } from './facade.js';
 import { BANDS } from './sheets.js';
 import { vault } from './inner-kit.js';
 import { crossArch, fit } from './porticos-kit.js';
+import { iwanChandelier } from './chandelier.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/front', name: { fa: 'نمای جنوبی و ایوان', en: 'The front and its iwan' },
@@ -77,12 +78,6 @@ function doorway(B, M, z) {
   // the leaves stand open inward (bl11), folded back beside the passage; the woven curtain hangs behind them (kilim.js)
   for (const s of [-1, 1]) { const g = face([[0, 0.05], [0.99, 0.05], [0.99, 2.92], [0, 2.92]], [], { v0: 0.05, su: 0.99, sv: 2.87 }); for (const f of [0, 1]) { const q = g.clone(); if (f) q.rotateY(Math.PI).translate(0.99, 0, -0.05); B.add(M.doorLeaf, q.rotateY(s * (Math.PI / 2 - 0.0)).translate(s * 1.06 + (s > 0 ? -0.05 : 0.05) * (f ? 0 : 1), 0, z + 0.02)); } B.add(M.gold, box(s * 1.035 - 0.03, s * 1.035 + 0.03, 0.05, 2.95, z - 0.98, z - 0.95)); }
 }
-// a chandelier of crystal drops: a cone of strings under a crown (photo bl20)
-export function chandelier(B, M, x, y, z, r, h) {
-  const p = [[0.02, y + h], [r * 0.18, y + h * 0.96], [r * 0.2, y + h * 0.9], [r * 0.5, y + h * 0.45], [r, y + h * 0.3], [r * 0.98, y + h * 0.24], [r * 0.7, y + h * 0.1], [r * 0.25, y]];
-  B.add(M.crystal, new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)).reverse(), 20).translate(x, 0, z));
-}
-
 export function build(ctx) {
   const { M, U } = shared(ctx), F = FRONT, I = F.iwan, G = new Group(); G.name = 'front';
   const H = half(M), B = new Bag('front');
@@ -93,19 +88,20 @@ export function build(ctx) {
   for (const x of [-bm - 0.2, bm, -13.0, 12.85]) B.add(M.mold, box(x, x + 0.2, y0 - 0.04, y1 + 0.04, F.z, F.z + 0.09));
   { const E = new Bag(); eave(E, M, -13.4, 13.4, 11.9, 0.85); for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
   // the iwan: vault, hood, back wall with the pierced window, doorway
-  const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.brick, niche.translate(0, 0.3, F.z - 0.9));
+  const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.hood, niche.translate(0, 0.3, F.z - 0.9));
+  B.add(M.brick, reveal(arch({ x: 0, w: I.hw * 2, y0: I.spring, spring: I.spring + 0.001, apex: I.apex }, 16), F.z, F.z - F.wall, false));
   const back = I.back + 0.02, win = { x: 0, w: 1.35, y0: 5.5, spring: 6.55, apex: 7.3 };
   B.add(M.iwan, face([[-I.hw, 0], [-1.08, 0], [-1.08, 3.05], [1.08, 3.05], [1.08, 0], [I.hw, 0], [I.hw, I.spring + 0.05], [-I.hw, I.spring + 0.05]], [arch(win)]).translate(0, 0, back)); B.add(M.lattice, face(arch(win), [], { su: 1.2, sv: 1.2 }).translate(0, 0, back - 0.12)); B.add(M.mold, edgeAt(win, back)); B.add(M.brick, reveal(arch(win), back, back - 0.14));
   for (const s of [-1, 1]) { const g = quads([[[s * (I.hw - 0.75), 0, back], [s * I.hw, 0, back + 0.75], [s * I.hw, I.spring, back + 0.75], [s * (I.hw - 0.75), I.spring, back], [-s * 0.707, 0, 0.707], [[0, 0], [1.06, 0], [1.06, I.spring], [0, I.spring]]]]); B.add(M.iwan, g); }
   // the vault in two stages (c2018, nd25): behind the front arch a kite-ribbed bay of turquoise tile, then a second arch on
   // star-tiled piers, and a lower half-dome of ribs over the back wall
   { const z1 = F.z - 1.9, w2 = I.hw * 2 - 0.02, A2 = { x: 0, w: w2 - 0.62, y0: 0, spring: 7.0, apex: 9.1 }, big = arch({ x: 0, w: w2, y0: 0, spring: I.spring, apex: I.apex - 0.02 }, 14); B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 14)]).translate(0, 0, z1)); B.add(M.mold, edgeAt(A2, z1)); B.add(M.pStar, reveal(arch(A2, 14), z1, z1 - 0.4, false)); for (const s of [-1, 1]) B.add(M.plinth, box(s > 0 ? A2.w / 2 - 0.02 : -w2 / 2, s > 0 ? w2 / 2 : -A2.w / 2 + 0.02, 0, F.tile0, z1 - 0.42, z1 + 0.04));
-    const rib = (z0, zb, hw0, y0, ap, n, half) => { const T = [], U = [], tri = (a, b, c) => { for (const p of [a, b, c]) { T.push(...p); U.push(p[0] + p[2] * 0.7, p[1]); } }, P = (u, v) => { const q = v * Math.PI / 2 * (half ? 1 : 0), hw = hw0 * Math.cos(q * 0.96), top = ap - (half ? Math.pow(v, 2.4) * (ap - y0) * 0.55 : 0), x = (u * 2 - 1) * hw, yy = y0 + (top - y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.9)), 0.8); return [x, yy, z0 + (zb - z0) * (half ? Math.sin(q) : v)]; }; for (let j = 0; j < n[1]; j++) for (let i = -1; i < n[0]; i++) { const o = (j % 2) / 2, c = (v) => Math.min(1, Math.max(0, v / n[0])), L = [P(c(i + o), j / n[1]), P(c(i + o + 1), j / n[1]), P(c(i + 0.5 + o), (j + 1) / n[1]), P(c(i + 1.5 + o), (j + 1) / n[1])], mid = L.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4, a[2] + p[2] / 4], [0, 0, 0]); mid[1] += 0.09; void mid; tri(L[0], L[1], L[2]); tri(L[1], L[3], L[2]); } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(T, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g; };
-    B.add(M.hood, rib(F.z - 0.1, z1, I.hw - 0.05, I.spring, I.apex - 0.06, [10, 3], false)); B.add(M.hood, rib(z1 - 0.4, back + 0.05, A2.w / 2, A2.spring, A2.apex - 0.05, [10, 6], true)); }
+    const rib = (z0, zb, hw0, y0, ap, n, half) => { const T = [], U = [], tri = (a, b, c, uv) => { for (const p of [a, b, c]) T.push(...p); U.push(...uv); }, P = (u, v) => { const q = v * Math.PI / 2 * (half ? 1 : 0), hw = hw0 * Math.cos(q * 0.96), top = ap - (half ? Math.pow(v, 2.4) * (ap - y0) * 0.55 : 0), x = (u * 2 - 1) * hw, yy = y0 + (top - y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.9)), 0.8); return [x, yy, z0 + (zb - z0) * (half ? Math.sin(q) : v)]; }; for (let j = 0; j < n[1]; j++) for (let i = -1; i < n[0]; i++) { const o = (j % 2) / 2, c = (v) => Math.min(1, Math.max(0, v / n[0])), L = [P(c(i + o), j / n[1]), P(c(i + o + 1), j / n[1]), P(c(i + 0.5 + o), (j + 1) / n[1]), P(c(i + 1.5 + o), (j + 1) / n[1])], mid = L.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4, a[2] + p[2] / 4], [0, 0, 0]); mid[1] += half ? 0.13 : 0.17; if (half) mid[2] -= 0.08; tri(L[0], L[1], mid, [0, 0, 0.45, 0, 0.225, 0.225]); tri(L[1], L[3], mid, [0.45, 0, 0.45, 0.45, 0.225, 0.225]); tri(L[3], L[2], mid, [0.45, 0.45, 0, 0.45, 0.225, 0.225]); tri(L[2], L[0], mid, [0, 0.45, 0, 0, 0.225, 0.225]); } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(T, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g; };
+    B.add(M.hood, rib(F.z - F.wall, z1, I.hw - 0.02, I.spring, I.apex - 0.03, [10, 2], false)); B.add(M.hood, rib(z1 - 0.4, back + 0.05, A2.w / 2, A2.spring, A2.apex - 0.05, [10, 6], true)); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
   for (const s of [-1, 1]) { B.add(M.pStar, box(s * 2.02 - 0.2, s * 2.02 + 0.2, 1.62, 5.2, back, back + 0.03)); B.add(M.mold, box(s * 2.02 - 0.27, s * 2.02 - 0.2, 1.62, 5.27, back, back + 0.06)); B.add(M.wood, box(s * 2.02 - 0.17, s * 2.02 + 0.17, 1.75, 2.35, back + 0.03, back + 0.07)); B.add(M.white, box(s * 2.02 - 0.12, s * 2.02 + 0.12, 1.81, 2.29, back + 0.07, back + 0.075)); }
   doorway(B, M, back);
-  chandelier(B, M, 0, 4.6, F.z - 1.2, 0.5, 1.9); B.add(M.dark, new CylinderGeometry(0.012, 0.012, 3.4, 4).translate(0, 8.0, F.z - 1.2));
+  iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1
   gate(B, M, -I.hw, I.hw, 1.75, F.z - 0.45, 3); for (const s of [-1, 1]) gate(B, M, s * F.bays[0] - 1.3, s * F.bays[0] + 1.3, 1.6, F.z - 0.45, 2);
   // lines of small lamps along the arches and the pilasters, lit by night (bl15)
@@ -114,7 +110,7 @@ export function build(ctx) {
   led([[-13.0, 1.7], [-13.0, 11.6], [13.0, 11.6], [13.0, 1.7]], F.z + 0.1);
   // the floor of the porch and the iwan
   const floor = new Bag('front-floor'); floor.add(M.paving, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.paving, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
-  const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.crystal, M.band].includes(m)), fl); G.userData.floors = [fl]; void U;
+  const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band].includes(m)), fl); G.userData.floors = [fl]; void U;
   G.userData.applyColors = () => shared(ctx).setLamps(U.uLamp.value);
   return G;
 }

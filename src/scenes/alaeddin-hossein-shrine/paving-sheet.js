@@ -11,9 +11,9 @@ export const meta = {
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#court', 'reference photos nd22, bl07, bl08 (SOURCES.md)'],
   budget: { tris: 0, textures: 2 },
 };
-export const PAVE_PX = [896, 512];
+export const PAVE_PX = [800, 480];
 const TONES = [[204, 186, 160], [199, 180, 155], [209, 193, 170], [196, 177, 154], [203, 178, 157], [199, 172, 153], [188, 179, 166], [194, 186, 173], [204, 184, 152]];
-export function pavingSheet(px = 896, metres = 12) {
+export function pavingSheet(px = 800, metres = 12) {
   const R = rng(171), n = 30, unit = metres / n, own = new Int16Array(n * n).fill(-1), S = [], free = (x, y) => own[((y + n) % n) * n + ((x + n) % n)] < 0;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (!free(x, y)) continue; const wW = 3 + Math.floor(R() * 4), hW = 2 + Math.floor(R() * 2.2); let w = 1, h = 1; while (w < wW && free(x + w, y) && w < n) w++;
     if (x + w < n && !free(x + w + 1, y) && free(x + w, y)) w++;   // leave no sliver one unit wide

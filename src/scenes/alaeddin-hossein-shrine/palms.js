@@ -1,4 +1,4 @@
-// The planting of the square: young date palms in big ribbed grey tubs (photo bl07), full-grown palms in the raised bed
+// The planting of the square: young date palms in big grey tubs with garlands (tubs.js, photo bl07), full-grown palms in the raised bed
 // by the gate, clipped cypresses and shrubs in urns and stone troughs along the front (c2017-1), and the trees round the
 // square (pines, cypresses, a grove of broadleaves), placed after the satellite picture.
 import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, SphereGeometry, Vector2 } from 'three';
@@ -6,6 +6,7 @@ import { rng } from '../../tex.js';
 import { trees3d } from '../pishkuh/trees.js';
 import { shared, SUN_DIR } from './context.js';
 import { Bag, box } from './kit.js';
+import { tub } from './tubs.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/palms', name: { fa: 'نخل‌ها، سروها و گلدان‌ها', en: 'Palms, cypresses and tubs' },
@@ -27,12 +28,13 @@ function frond(n = 38) {
 }
 export function build(ctx) {
   const { M, U } = shared(ctx), G = new Group(), r = rng(77), R = (a, b) => a + (b - a) * r(), B = new Bag('tubs'); G.name = 'palms';
-  // tubs: a ribbed bowl with two lips and a swag line, soil
-  const tub = [[0.42, 0], [0.45, 0.03], [0.6, 0.72], [0.63, 0.76], [0.63, 0.82], [0.67, 0.86], [0.7, 0.98], [0.7, 1.02], [0.62, 1.02], [0.58, 0.9]].map(([a, b]) => new Vector2(a, b)), F = [];
-  for (const [x, z, s] of TUBS) { const g = new LatheGeometry(tub, 28); g.scale(s, s, s); B.add(M.pot, g.translate(x, 0, z)); B.add(M.soffit, new CylinderGeometry(0.6 * s, 0.6 * s, 0.02, 20).translate(x, 0.92 * s, z)); B.add(M.soffit, new LatheGeometry([[0.13, 0], [0.17, 0.12], [0.14, 0.3], [0.08, 0.42]].map(([a, b]) => new Vector2(a * s, b * s)), 10).translate(x, 0.9 * s, z)); F.push([x, 1.2 * s, z, 1.15 * s, 26]); }
+  // the tubs (tubs.js), each with a young palm of its own size: a few upright fronds, no two alike
+  const F = []; TUBS.forEach(([x, z, s], i) => { tub(B, M, x, z, s, i * 0.7); F.push([x, 1.2 * s, z, s * R(1.0, 1.35), 9 + Math.floor(r() * 7), R(0.85, 1.15), R(-0.16, 0.16)]); });
   for (const [x, z, h] of PALMS) { const seg = Math.round(h / 0.18); for (let i = 0; i < seg; i++) B.add(M.soffit, new CylinderGeometry(0.27, 0.2, 0.2, 9).rotateY(i).translate(x, 0.7 + i * 0.18, z)); F.push([x, 0.7 + h, z, 2.6, 46]); }
   const fg = frond(), n = F.reduce((a, f) => a + f[4], 0), mat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }), im = new InstancedMesh(fg, mat, n), o = new Object3D(), c = new Color(); let q = 0;
-  for (const [x, y, z, L, k] of F) for (let i = 0; i < k; i++) { const e = i / k, l = L * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, y - (1 - e) * 0.05, z); o.rotation.set(0.52 - 1.55 * (1 - Math.pow(e, 0.8)) * -0.62 - 1.05 * (1 - e) * 0 - 1.25 * (1 - e * 0.98) * 1.0, i * 2.39996 + R(-0.2, 0.2), 0, 'YXZ'); o.rotation.x = 0.28 - 1.35 * (1 - e); o.scale.set(l, l, l); o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.8, 1.08), R(0.86, 1.08), R(0.75, 1)); if (e > 0.94) c.setRGB(1.25, 1.05, 0.6); im.setColorAt(q++, c); }
+  for (const [x, y, z, L, k, up, lean] of F) for (let i = 0; i < k; i++) { const e = i / k; let l = L * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, y - (1 - e) * 0.05, z);
+    if (up) { l = L * R(0.7, 1.15); o.rotation.set(-1.42 * up + 1.15 * Math.pow(e, 1.3) + R(-0.14, 0.14), i * 2.39996 + R(-0.5, 0.5), lean + R(-0.2, 0.2), 'YXZ'); o.scale.set(l * R(0.62, 0.85), l, l); } else { o.rotation.set(0.28 - 1.35 * (1 - e) + R(-0.1, 0.1), i * 2.39996 + R(-0.2, 0.2), 0, 'YXZ'); o.scale.set(l, l, l); }
+    o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)); if (e > (up ? 0.88 : 0.94)) c.setRGB(1.25, 1.05, 0.6); im.setColorAt(q++, c); }
   im.castShadow = true; im.receiveShadow = true; im.userData.noCollide = true; G.add(im);
   // the raised bed beside the gate, walled in pale stone
   B.add(M.render, box(4.6, 14.5, 0, 0.62, 38.9, 39.3)); B.add(M.render, box(4.6, 14.5, 0, 0.62, 45.2, 45.6)); B.add(M.render, box(4.6, 5.0, 0, 0.62, 38.9, 45.6)); B.add(M.render, box(14.1, 14.5, 0, 0.62, 38.9, 45.6)); B.add(M.soffit, box(4.9, 14.2, 0, 0.5, 39.2, 45.3));

@@ -13,6 +13,8 @@ import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './po
 import { bandSheet, brickSheet, cellSheet, greeting, insideSheet, doorSheet, moldSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
 import { printSheet, signSheet } from './cabin-sheets.js';
 import { towerSheet } from './clock-tower.js';
+import { pools } from './night-pools.js';
+import { strandSheet } from './chandelier.js';
 import { domeSheet, glaze } from './dome-sheet.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
@@ -35,12 +37,12 @@ export function shared(ctx) {
   const tile = (name, make, glow, o = {}) => lazy(name, () => { const t = make(); if (o.per) t.repeat.set(1 / o.per, 1 / o.per); const m = lit(tileMaterial(S, t, null, { rough: o.rough ?? 0.34, env: o.env ?? 0.3, envNight: 0.25 }), glow, o.col); if (o.two) m.side = DoubleSide; const p = o.bay ? bayLight(m) : o.pool ? pool(m, ...o.pool) : m; return o.glaze ? glaze(p) : p; });
   tile('front', () => frontSheet(k).P.texture(), 0.42, { col: '#eef0ff', pool: [2, 12, 0.5] }); tile('side', () => sideSheet(k).P.texture(), 0.34, { pool: [1, 12, 0.35] }); tile('band', () => bandSheet(k), 0.42, { col: '#f2f4ff' });
   tile('qadr', () => qadrSheet(k), 0.5, { col: '#f2f4ff' }); tile('wing', () => wingSheet(k).P.texture(), 0.2, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
-  tile('dome', () => domeSheet(k), 1.5, { rough: 0.42, env: 0.3, col: '#ffa23c', pool: [16, 31, 0.62], glaze: true }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.3, { rough: 0.26, env: 0.25, col: '#e4e2ea', pool: [2, 22, 0.45] });
-  tile('porch', () => insideSheet('porch', 384), 0.95, { per: 1.2, col: '#f4fff2', two: true, env: 0.06 }); tile('iwan', () => insideSheet('porch', 384), 1.7, { per: 1.2, two: true, env: 0.06, col: '#eaf6ff', pool: [7, 0, 0.55] }); tile('hood', () => scrollTile('#4d9aa6', '#e9efe6', ['#d8a640', '#efe9da', '#2b469c']), 1.5, { per: 0.9, two: true, env: 0.08, col: '#dff2ff' }); tile('green', () => insideSheet('porch', 384), 2.6, { per: 1.2, col: '#48ff6a', two: true, env: 0.06, bay: true });
+  tile('dome', () => domeSheet(k), 2.1, { rough: 0.42, env: 0.3, col: '#ffac48', pool: [16, 31, 0.62], glaze: true }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.3, { rough: 0.26, env: 0.25, col: '#e4e2ea', pool: [2, 22, 0.45] });
+  tile('porch', () => insideSheet('porch', 384), 0.95, { per: 1.2, col: '#f4fff2', two: true, env: 0.06 }); tile('iwan', () => insideSheet('porch', 384), 1.7, { per: 1.2, two: true, env: 0.06, col: '#eaf6ff', pool: [7, 0, 0.55] }); tile('hood', () => scrollTile('#4d9aa6', '#e9efe6', ['#d8a640', '#efe9da', '#2b469c']), 1.7, { per: 0.9, two: true, env: 0.08, col: '#dff2ff', pool: [6.8, 10.4, 0.8] }); tile('green', () => insideSheet('porch', 384), 2.6, { per: 1.2, col: '#48ff6a', two: true, env: 0.06, bay: true });
   tile('deep', () => insideSheet('deep', 384), 0.35, { per: 1.2, two: true, env: 0.1 }); tile('vault', () => insideSheet('vault', 512), 0.9, { per: 3.6, two: true }); tile('girih', () => insideSheet('girih', 384), 0.6, { per: 1.2, col: '#ffb45a' });
   // the front porch (bl14, ls27): the same tile as in the side porticos, white-lit by night
   const porch = { env: 0.08, two: true, col: '#f4fff2' }; tile('pSun', () => sunVault(k * 0.7), 0.85, porch); tile('pMural', () => mural(k * 0.7), 0.85, porch); tile('pGrey', () => scrollTile('#77829a', '#e6e2d6', ['#c9a03a', '#8d4a5c', '#2f6f94']), 0.85, { ...porch, per: 1.0 }); tile('pYellow', () => scrollTile('#c9a03a', '#f0e6c8', ['#2f8f9c', '#8d4a38', '#efe9da']), 0.85, { ...porch, per: 1.1 }); tile('pRug', () => redRug(k * 0.7), 0.5, { rough: 0.95 }); tile('pRope', () => rope(), 0.8, { two: true }); tile('pStar', () => starTile(), 0.8, { per: 0.42 });
-  tile('crystal', () => { const t = beads(0.5, '#f2ead8'); t.repeat.set(9, 7); return t; }, 1.0, { rough: 0.2, env: 0.5, two: true, col: '#fff1cf' }); M.crystal.alphaTest = 0.5;
+  tile('crystal', () => { const t = beads(0.5, '#f2ead8'); t.repeat.set(9, 7); return t; }, 1.0, { rough: 0.2, env: 0.5, two: true, col: '#fff1cf' }); M.crystal.alphaTest = 0.5; tile('strands', () => strandSheet(), 1.1, { rough: 0.2, env: 0.5, two: true, col: '#fff4dc' }); M.strands.alphaTest = 0.26;
   tile('brick', () => brickSheet(), 0.2, { rough: 0.75, env: 0.1 }); tile('mold', () => moldSheet(), 0.45, { rough: 0.45, env: 0.22 }); M.mold.map.repeat.set(1, 1 / 1.04);
   const stone = (name, o, glow) => lazy(name, () => { const p = marblePaving(ctx.renderer, o), m = new MeshStandardMaterial({ map: p.map, roughness: 0.55 }); m.map = p.map.clone(); m.map.repeat.set(1 / p.metres, 1 / p.metres); return lit(m, glow); });
   stone('plinth', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.012, base: [0.83, 0.72, 0.58], dark: [0.6, 0.5, 0.4], seed: 61 }, 0.4);
@@ -48,16 +50,18 @@ export function shared(ctx) {
   stone('render', { size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.95, 0.92, 0.86], dark: [0.8, 0.76, 0.7], seed: 63 }, 0.12);
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05);
   // the paving: travertine slabs, honey and pink, polished by feet (bl05, bl07, nd22); the outer square's are bigger
-  lazy('paving', () => marbleMaterial(S, pavingSheet(phone ? PAVE_PX[1] : PAVE_PX[0]), { rough: 0.8, env: 0.28, envNight: 0.4 }));
+  lazy('paving', () => pools(marbleMaterial(S, pavingSheet(phone ? PAVE_PX[1] : PAVE_PX[0]), { rough: 0.8, env: 0.28, envNight: 0.4 }), S));
+  stone('strip', { size: 256, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.93, 0.89, 0.81], dark: [0.84, 0.79, 0.71], seed: 63 }, 0); pools(M.strip, S);
   const flat = (name, col, rough = 0.6, o = {}) => lazy(name, () => new MeshStandardMaterial({ color: new Color(col), roughness: rough, ...o }));
+  const glowing = (name, col, rough, light, glow) => lazy(name, () => { const m = new MeshStandardMaterial({ color: new Color(col), roughness: rough, emissive: new Color(light), emissiveIntensity: 0 }); m.userData.glow = glow; return m; });   // near a lamp by night
   flat('tin', '#4a322a', 0.55, { metalness: 0.25, side: DoubleSide }); flat('soffit', '#5a4030', 0.8); flat('roof', '#8b8579', 0.95); flat('wood', '#7c4326', 0.5); flat('dark', '#1d1f22', 0.25); flat('glass', '#27333a', 0.12, { metalness: 0.4 });
-  flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); flat('pot', '#7d8078', 0.85); flat('urn', '#c9a873', 0.8); flat('cabin', '#e9ebea', 0.6); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('asphalt', '#8a857b', 0.98); flat('green2', '#2f7a4c', 0.6);
+  flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); glowing('pot', '#8b918d', 0.85, '#8a8478', 0.1); flat('stub', '#7a5a3a', 0.9); flat('urn', '#c9a873', 0.8); glowing('cabin', '#e9ebea', 0.6, '#ffe4c0', 0.2); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('asphalt', '#8a857b', 0.98); flat('green2', '#2f7a4c', 0.6);
   lazy('gold', () => goldMaterial(S, null, { color: 0xb9855a, rough: 0.5, env: 0.85, envNight: 0.6, flood: 0.34, sheen: 0.9, floodY: new Vector3(22, 8, 0.2), upMin: 0.5, key: 'cap' })); M.gold.side = DoubleSide;
   lazy('cupIn', () => { const m = pool(new MeshStandardMaterial({ color: new Color('#a9763a'), roughness: 0.6, side: DoubleSide, emissive: new Color('#ff3412'), emissiveIntensity: 0 }), 25.3, 23.0, 0.12); m.userData.glow = 1.5; return m; });
   lazy('neon', () => { const t = greeting(k), m = new MeshBasicMaterial({ map: t, alphaMap: null, alphaTest: 0.5, color: '#b01f2c', side: DoubleSide, toneMapped: false }); m.userData.basic = [new Color('#a81d2a'), new Color('#ff4a3a')]; return m; });
   // the gold doors: blue and gold enamel leaves with three lobed medallions; the tympanum over them; a pierced window
   tile('doorLeaf', () => doorSheet('leaf'), 0.7, { rough: 0.3, env: 0.6 }); tile('doorTile', () => doorSheet('top'), 0.7); tile('lattice', () => doorSheet('lattice'), 0.8, { col: '#c8f0dc' });
-  tile('cells', () => cellSheet(), 0.5, { two: true, col: '#d8e4ff' }); tile('check', () => smallSheet('check'), 0.5); tile('drum', () => smallSheet('drum'), 0.8, { col: '#ffb45a' });
+  tile('cells', () => cellSheet(), 0.5, { two: true, col: '#d8e4ff' }); tile('check', () => smallSheet('check'), 0.5); tile('drum', () => smallSheet('drum'), 1.05, { col: '#ffb45a' });
   lazy('brass', () => new MeshStandardMaterial({ color: '#b08d4c', metalness: 0.9, roughness: 0.35, envMap: S.env.day, envMapIntensity: 1 }));
   tile('screen', () => woodSheet('screen'), 0.12, { rough: 0.6, env: 0.05 }); tile('fence', () => woodSheet('fence'), 0.05, { rough: 0.5, two: true }); M.fence.alphaTest = 0.5; tile('side2', () => insideSheet('drumlet', 384), 0.3, { per: 1.2 });
   flat('rose', '#b98a78', 0.8); flat('signBox', '#1d3f78', 0.45); lazy('redTube', () => { const m = new MeshBasicMaterial({ color: '#8a7a6c' }); m.userData.basic = [new Color('#8a7a6c'), new Color('#ff5a30')]; return m; });
@@ -69,7 +73,7 @@ export function shared(ctx) {
   // the red letters' glow in the air round them, only by night
   lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
-  bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('greenLamp', '#3a5a40', '#5cff9a');
+  bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('greenLamp', '#3a5a40', '#5cff9a');
   C = { S, M, U: S.U, phone, k,
     setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.75 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;

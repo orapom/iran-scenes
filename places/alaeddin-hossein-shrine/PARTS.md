@@ -6,9 +6,9 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 |---|---|---|---|---|---|---|
 | Front, tile fields | outside | c2017-1, c2015-masjed, bl15 (C) | yes | whole | - | names in the pier strips and panels are scrolls, not letters (c2017-1); each field's own drawing |
 | Front inscription panels | outside | c2017-1 (texts read) | yes | three texts | letters larger and thicker | letter style: real thuluth interlaces its two lines (c2017-1) |
-| Great iwan, gold doors | ground | bl09, nd25, ts03, bl11 (C) | yes, doors open | whole | two-stage ribbed vault, star-tile strips, kilim behind the open doors | side strips' exact girih (ts03); the hood's own ribs (nd25) |
+| Great iwan, gold doors | ground | bl09, nd25, ts03, bl11 (C) | yes, doors open | whole | two-stage ribbed vault, star-tile strips, kilim behind the open doors; pass 3: vault cells in relief, brick return, long crystal chandelier | side strips' exact girih (ts03); the hood's own ribs (nd25) |
 | Front porch | ground | bl14, ls27, bl09 (C, D) | yes | walls, vault | rebuilt: two bays, sun vaults, cross arch, medallion wall, carpets | its own medallions one by one (bl14) |
-| Upper galleries | upper | c2017-1, ts01, c2018 (C) | as recesses | four | an inner arch in each, green light falling off | doors behind, how they join (no photo) |
+| Upper galleries | upper | c2017-1, ts01, c2018 (C) | as recesses | four | an inner arch in each, green light falling off; pass 3: blind side arches | doors behind, how they join (no photo) |
 | East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | band text; iwan's hood net (c2017-4) |
 | West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | lower half not on a photo |
 | Minarets | outside | c2015-minaret (C) | yes | both | lower band: sura al-Qadr; red-lit lantern | muqarnas cells' own shapes; stair inside unknown |
@@ -33,6 +33,6 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | stairs up: not known |
 | Entrance cabins, canopy | ground | bl07, bl08, nd22, samanu-20 (C, D) | yes | two plain boxes | - | pass 3: grilled door, open doorway, windows, signs, panels, gable roofs, framed canopy; wording of the panels, the plastic curtains (nd15, nd22), cameras |
 | Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs | wet sheen and worn edges (bl07) |
-| Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves | portal frames, fountain, iron fences (nd17, bl10) |
+| Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves; pass 3: garlanded tubs, upright uneven young palms | portal frames, fountain, iron fences (nd17, bl10) |
 | Visitors, pigeons | - | nd22, nd10, fk3 | yes | first set | pilgrims and people at prayer inside | praying, sitting groups |
 | Streets, houses | outside | OSM (B, D) | blocks | first set | - | real house fronts |
