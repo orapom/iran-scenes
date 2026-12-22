@@ -81,7 +81,7 @@ export function view3d(M, host, { theme = 'day', still = false, onHover, onPick,
       const o = go('o' + i, a), n = go('i' + i, alone ? (lay.f === 0 || (autoFloor != null && F.includes(autoFloor)) ? 1 : 0.24 * near) : a);
       if (lay.out) setOp(lay.out, o); if (lay.inn) setOp(lay.inn, n);
       for (const t of lay.trees) { t.visible = o > 0.05; t.castShadow = o > 0.98; const m = t.material, full = o > 0.985; if (m.transparent === full) { m.transparent = !full; m.needsUpdate = true; } m.opacity = o; }
-      if (lay.none) { const q = go('n' + i, on ? 1 : 0.35); lay.none.m.material.uniforms.uA.value = q; lay.none.l.material.opacity = 0.85 * q; }
+      if (lay.none) { const q = go('n' + i, alone && lay.f > 0 ? 0.4 : on ? 1 : 0.35); lay.none.m.material.uniforms.uA.value = q; lay.none.l.material.opacity = 0.85 * q; }
       lay.G.position.y = apart * gap * lay.f;
     });
     for (const c of model.caps) { const on = floor == null, w = wantApart > 0 ? 0.06 : on ? 0.1 + 0.9 * c.k : 0.1, a = go('c' + model.caps.indexOf(c), c.k > 0.97 && on && !(wantApart > 0) ? 1 : w); setOp(c, a, a < 0.98 ? 0.75 : 1); if (a < 0.98) c.pre.visible = false, c.m.material.depthWrite = false; }

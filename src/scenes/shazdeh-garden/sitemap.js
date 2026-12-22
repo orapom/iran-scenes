@@ -70,7 +70,7 @@ export const sitemap = {
     { id: 'pavilion-upper', name: { fa: 'طبقهٔ بالای عمارت', en: 'Pavilion upper floor' }, z: 22.0 },
   ],
   // the plain ground behind and beside the pavilion, at the court's level (NOTES.md: the garden wall's curve; DEM)
-  ground: [{ poly: [[-60.5, -308], [60.5, -308], ...BACK], base: COURT.y }],
+  ground: [{ poly: [[-60.5, -308], [60.5, -308], ...BACK], base: COURT.y }, { poly: rect(-25, 25, WALLS[NB - 1], -308), base: TOP }],
   areas: [
     // ---- built
     ...built,
