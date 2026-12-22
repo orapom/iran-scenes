@@ -456,7 +456,7 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
       // the fires come after the night's cooling of colour (completeLight), so their light stays warm
       .replace('#include <aomap_fragment>', `
         // the fires' light thrown back by floor, columns and ceiling: under the roof only, so nothing there is pure black at night
-        reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.66, 0.42) * 0.16 * (1.0 - gArSky) * aFireK;
+        reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.66, 0.42) * 0.13 * mix(1.0, 0.5, smoothstep(1.0, 17.0, arLoc(vWp).y)) * (1.0 - gArSky) * aFireK;
         ${lamps ? 'if (aFireK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, normalize(vWn)) * aFireK;' : ''}
         #include <aomap_fragment>`);
   };

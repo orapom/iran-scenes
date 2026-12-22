@@ -11,7 +11,7 @@
 //    stands on the side the site's default view (from the west, on the plain) looks at, so that side is lit.
 // The floodlights drive the Apadana's own lamp uniforms (apadana-stone.js apaLampU): 13 at the standing columns, 3
 // for the east facade.
-import { Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, ConeGeometry, PlaneGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { terraceGroup, toSite } from './frame.js';
 import { APA, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
 import { apaLampU, NLAMP, apaComplete } from './apadana-stone.js';
@@ -19,6 +19,7 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { lampU } from './stone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fireGlow } from './complete-light.js';
+import { fires } from './fire.js';
 import { hallBlocks, doorFrames } from './apadana-hall.js';
 
 export function apadanaGround(era = 'today') {
@@ -120,17 +121,16 @@ function braziers() {
     const [tx, tz] = at(u, v), y = floorY(u) - 0.05;
     for (let k = 0; k < 3; k++) { const a = k * 2.094; legs.push(new CylinderGeometry(0.025, 0.035, 1.0, 5).translate(0, 0.5, 0).rotateZ(0.12).rotateY(a).translate(tx + Math.cos(a) * 0.12, y, tz + Math.sin(a) * 0.12)); }
     bowls.push(new CylinderGeometry(0.42, 0.2, 0.26, 14, 1, true).translate(tx, y + 1.08, tz), new CylinderGeometry(0.44, 0.44, 0.03, 14).translate(tx, y + 1.22, tz), new CylinderGeometry(0.2, 0.2, 0.02, 14).translate(tx, y + 0.95, tz));
-    flames.push(new ConeGeometry(0.3, 0.9, 9, 1, true).translate(tx, y + 1.65, tz), new ConeGeometry(0.18, 0.62, 7, 1, true).rotateY(0.8).translate(tx + 0.1, y + 1.55, tz - 0.06), new ConeGeometry(0.14, 0.5, 6, 1, true).rotateY(2).translate(tx - 0.1, y + 1.5, tz + 0.08));
+    flames.push({ x: tx, y: y + 1.2, z: tz });
     W.push(toSite(tx, y + 1.6, tz));
   }
   const ni = (g) => (g.index ? g.toNonIndexed() : g);
   const mb = new Mesh(mergeGeometries([...legs, ...bowls].map(ni)), bronze); mb.castShadow = true; mb.receiveShadow = true; mb.name = 'apadana-braziers'; site.add(mb);
-  const fireM = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, fog: true, side: 2, blending: 2 });
-  const fire = new Mesh(mergeGeometries(flames.map(ni)), fireM); fire.renderOrder = 3; fire.frustumCulled = false; site.add(fire);
+  const fire = fires(flames); site.add(fire);
   const POW = 11;   // ~0.5 of full light 4 m off, 0.15 at 8 m: a fire's pool that reaches the next columns, no hot spot at its foot
   for (let i = 0; i < NLAMP; i++) { const p = W[i]; if (p) apaLampU.aLampP.value[i].set(p.x, p.y, p.z, POW); else apaLampU.aLampP.value[i].set(0, -999, 0, 0); apaLampU.aLampD.value[i].set(0, -1, 0, -2); }
   fire.onBeforeRender = () => {
-    const k = lampU.lampK.value, t = performance.now() / 1000; fireM.opacity = Math.min(1, k * 1.2) * 0.9;
+    const t = performance.now() / 1000; fire.tick();
     W.forEach((p, i) => { if (i < NLAMP) apaLampU.aLampP.value[i].w = POW * (1 + 0.12 * Math.sin(t * 8.1 + i * 2.3) + 0.07 * Math.sin(t * 19.3 + i * 4.1)); });
   };
   site.add(fireGlow(W.map((p) => p.clone().setY(p.y + 0.1)), 6.0));

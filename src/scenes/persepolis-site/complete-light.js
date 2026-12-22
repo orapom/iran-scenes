@@ -8,10 +8,11 @@
 //    lime plaster and the stone read grey-blue, not brown;
 //  - by day a face turned from the sun still takes the sky and the bright plain's bounce (in photos the shaded
 //    returns of the west front read about half as bright as the lit face, never black).
-import { Group, Mesh, Vector4, CylinderGeometry, ConeGeometry, MeshBasicMaterial, MeshStandardMaterial, AdditiveBlending, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute, CanvasTexture } from 'three';
+import { Group, Mesh, Vector4, CylinderGeometry, MeshStandardMaterial, AdditiveBlending, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute, CanvasTexture } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ST, OUTLINE, topH, toSite } from './frame.js';
 import { lampU } from './stone.js';
+import { fires } from './fire.js';
 
 // the torches in the terrace frame: [tx, y of the ground under it, tz]
 const faceX = (tz) => { let best = 60;
@@ -92,18 +93,15 @@ export function torches() {
     poles.push(new CylinderGeometry(0.06, 0.08, POLE, 6).translate(p.x, y + POLE / 2, p.z));
     baskets.push(new CylinderGeometry(0.2, 0.09, 0.32, 10, 1, true).translate(p.x, y + POLE + 0.12, p.z), new CylinderGeometry(0.21, 0.21, 0.03, 10).translate(p.x, y + POLE + 0.28, p.z));
     // pass 4: a fire to read from the plain, ~1 m of flame over a 0.4 m basket
-    flames.push(new ConeGeometry(0.28, 1.05, 9, 1, true).translate(p.x, y + POLE + 0.78, p.z), new ConeGeometry(0.17, 0.75, 7, 1, true).rotateY(0.7).translate(p.x + 0.07, y + POLE + 0.9, p.z - 0.05),
-      new ConeGeometry(0.12, 0.5, 6, 1, true).rotateY(1.9).translate(p.x - 0.08, y + POLE + 0.7, p.z + 0.06));
+    flames.push({ x: p.x, y: y + POLE + 0.22, z: p.z });
     W.push(toSite(tx, y + POLE + 0.6, tz));
   }
   const nonIdx = (g) => (g.index ? g.toNonIndexed() : g);
   const m1 = new Mesh(mergeGeometries(poles.map(nonIdx)), wood), m2 = new Mesh(mergeGeometries(baskets.map(nonIdx)), bronze);
   m1.castShadow = m2.castShadow = true; m1.receiveShadow = m2.receiveShadow = true;
-  const fireM = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, fog: true, side: 2, blending: AdditiveBlending });
-  const fire = new Mesh(mergeGeometries(flames), fireM); fire.renderOrder = 3; fire.frustumCulled = false;
+  const fire = fires(flames, { w: 0.95, h: 1.5 });
   fire.onBeforeRender = () => {
-    const k = lampU.lampK.value, t = performance.now() / 1000;
-    fireM.opacity = Math.min(1, k * 1.2) * 0.9; fire.visible = true;
+    const t = performance.now() / 1000; fire.tick();
     W.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 8.3 + i * 2.1) + 0.07 * Math.sin(t * 21.7 + i * 5.3); torchU.tP.value[i].set(p.x, p.y, p.z, 2.4 * f); });
   };
   W.forEach((p, i) => torchU.tP.value[i].set(p.x, p.y, p.z, 2.4));

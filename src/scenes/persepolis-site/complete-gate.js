@@ -14,14 +14,14 @@
 //  - the doors: two timber leaves to each doorway turning on pivots in the stone sockets at the inner corners,
 //    standing open into the room, bronze bands across them;
 //  - by night: bronze braziers before the doorways and inside (no floodlights), their fire lighting the stone.
-import { Mesh, Group, BufferGeometry, Float32BufferAttribute, CylinderGeometry, ConeGeometry, MeshBasicMaterial, AdditiveBlending, Matrix4 } from 'three';
+import { Mesh, Group, BufferGeometry, Float32BufferAttribute, CylinderGeometry, Matrix4 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GB, merlon } from './geo.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { gateLampU, GLAMPS } from './gate-stone.js';
-import { lampU } from './stone.js';
 import { toSite } from './frame.js';
 import { fireGlow } from './complete-light.js';
+import { fires } from './fire.js';
 
 // heights (m over the gate's floor; the columns 16.66 to the top of the double bulls)
 export const CG = { lintelS: 8.2, ceil: 16.9, roof: 17.8, para: 0.95, merlon: 1.35, frieze: [16.05, 16.75], socle: 0.62, plinth: 1.3, nicheTop: 15.4, batter: 0.012 };
@@ -223,23 +223,15 @@ export function completeGate(site, G, blocks, bid) {
   }
   const bowls = shadowy(new Mesh(mergeGeometries([...bowlG, ...legG].map((g) => (g.index ? g.toNonIndexed() : g))), mBronze)); out.add(bowls);
   // the fire: flames over the coals (seen at night only)
-  const fireM = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, fog: true });
-  const flames = [];
-  for (const [x, z] of BR) {
-    flames.push(new ConeGeometry(0.3, 0.75, 10, 1, true).translate(x, 1.82, z), new ConeGeometry(0.18, 0.55, 8, 1, true).rotateY(0.6).translate(x + 0.08, 1.95, z - 0.05));
-  }
-  fireM.side = 2;
-  fireM.blending = AdditiveBlending;
-  const fire = new Mesh(mergeGeometries(flames), fireM);
-  fire.renderOrder = 3; out.add(fire, fireGlow(BR.map(([x, z]) => ({ x, y: 2.0, z })), 6.5));
+  const fire = fires(BR.map(([x, z]) => ({ x, y: 1.45, z })));
+  out.add(fire, fireGlow(BR.map(([x, z]) => ({ x, y: 2.0, z })), 6.5));
   // their light on the stone (the gate's lamp slots): low, all round, flickering
   const P = BR.slice(0, GLAMPS).map(([x, z]) => toSite(x, 1.95, z));
   BR.slice(0, GLAMPS).forEach((_, i) => { gateLampU.gLampD.value[i].set(0, 0, 0, -1); });
   for (let i = BR.length; i < GLAMPS; i++) gateLampU.gLampP.value[i].set(0, -999, 0, 0);
   const inv = new Matrix4();
   fire.onBeforeRender = () => {
-    const k = lampU.lampK.value, t = performance.now() / 1000;
-    fireM.opacity = Math.min(1, k * 1.2) * 0.9;
+    const t = performance.now() / 1000; fire.tick();
     P.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 9.1 + i * 1.7) + 0.08 * Math.sin(t * 23.3 + i * 4.1); gateLampU.gLampP.value[i].set(p.x, p.y, p.z, 8 * f); });   // the walls' foot and the guardians' legs in clear firelight
     gateLampU.gToT.value.copy(inv.copy(site.matrixWorld).invert());
   };

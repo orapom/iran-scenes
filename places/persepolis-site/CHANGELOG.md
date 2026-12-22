@@ -5,6 +5,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: real flames, and a darker hall between the fires
+- **Changed:** the complete state's braziers (Gate, Apadana) and the stair's torches burn with moving tongues of flame (`fire.js`, one mesh,
+  two triangles a fire) instead of bright cones; the Apadana's thrown-back firelight is weaker and fades toward the roof, so the
+  hall is dark between the fires and its capitals can still be read. Day and today's state are as they were.
+- **Reviewed by:** the orchestrator, the hall and the Gate at night before and after, the stair at night and the hall by day after
+  (no console errors). It answers two findings of the Codex review of the night light ("better than before").
+- **Left:** contact shadows at the column bases, the even wash on the Gate's right wall; the braziers of the Tachara, Hadish and
+  Hundred Columns still have no flame of this kind; frame time on a quiet machine.
+
 ## 2026-12-22: worn carving loses stone instead of gaining it
 - **Changed:** where the reliefs of the Tachara, Hadish, Hundred Columns, Tripylon and Treasury are broken today, the patch only
   takes stone away. Before, it also raised the bare wall beside a figure, so damage looked like a lump stuck on the carving.
