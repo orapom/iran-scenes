@@ -1,0 +1,30 @@
+// What stands and hangs over the roofs: the greeting in red letters on its white frame along the front's edge (lit by
+// night; the text is read letter by letter from photos c2015-minaret and c2017-1), the lines of small lamps from the
+// balconies to the dome and across, the floodlights, a few air ducts.
+import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry } from 'three';
+import { FRONT, MINARET, ROOF } from './plan.js';
+import { shared } from './context.js';
+import { Bag, box } from './kit.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/roofline', name: { fa: 'نوشتهٔ سلام و چراغ‌های آویز', en: 'The greeting in letters, the strings of lamps' },
+  kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 28, d: 24, h: 18 },
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#over-the-roof', 'places/alaeddin-hossein-shrine/NOTES.md#inscriptions'],
+  budget: { tris: 20000 },
+};
+export function build(ctx) {
+  const { M } = shared(ctx), G = new Group(), B = new Bag('roof-things'), z = 11.4; G.name = 'roofline';
+  const w = 14.6, letters = new Mesh(new PlaneGeometry(w, w / 8).translate(0, 13.85, z), M.neon); letters.name = 'greeting'; G.add(letters);
+  for (const y of [13.35, 14.0]) B.add(M.iron, box(-w / 2, w / 2, y - 0.02, y + 0.02, z - 0.06, z - 0.02)); for (let i = 0; i <= 6; i++) { const x = -w / 2 + i * w / 6; B.add(M.iron, box(x - 0.025, x + 0.025, ROOF, 14.1, z - 0.07, z - 0.02)); B.add(M.iron, new CylinderGeometry(0.02, 0.02, 2.0, 5).rotateX(-0.5).translate(x, ROOF + 0.85, z - 0.55)); }
+  // floodlights on the eave and by the minarets
+  for (const x of [-9.8, -8.3, 8.4, 9.6, -12.4, 12.4]) { B.add(M.dark, box(x - 0.24, x + 0.24, 12.75, 13.1, 11.7, 11.95)); B.add(M.dark, box(x - 0.03, x + 0.03, ROOF, 12.8, 11.75, 11.82)); }
+  for (const [x0, x1, z0, z1, h] of [[-9.5, -7.4, -4, -1.5, 1.2], [8, 10.4, -5.5, -3.2, 1.3], [-12.5, -11.3, 2, 6, 0.6]]) B.add(M.concrete, box(x0, x1, ROOF, ROOF + h, z0, z1));
+  G.add(B.group());
+  // the strings: hanging lines with a lamp every 45 cm
+  const P = [], L = [], Q = MINARET, string = (a, b, sag) => { const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.45), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; for (let i = 0; i < n; i++) { L.push(...at(i / n), ...at((i + 1) / n)); if (i) P.push(at(i / n)); } };
+  for (const s of [-1, 1]) { const m = [s * (Q.x - 1.4), 22.9, Q.z - 0.8]; string(m, [s * 0.8, 30.9, 0.4], 2.4); string(m, [s * 6.2, 21.4, 1.5], 1.6); string([m[0], 22.7, m[2] + 0.3], [s * 5.9, 20.4, 2.6], 1.9); string([m[0], 22.5, m[2] + 0.5], [s * 5.4, 19.5, 3.4], 2.2); }
+  const lg = new BufferGeometry(); lg.setAttribute('position', new Float32BufferAttribute(L, 3)); const wire = new LineSegments(lg, new LineBasicMaterial({ color: '#4c4c4a', transparent: true, opacity: 0.6 })); wire.userData.noCollide = true; G.add(wire);
+  const im = new InstancedMesh(new SphereGeometry(0.045, 6, 5), M.bulb, P.length), o = new Object3D(); P.forEach((p, i) => { o.position.set(p[0], p[1] - 0.07, p[2]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.userData.noCollide = true; G.add(im);
+  void Line; void FRONT; return G;
+}

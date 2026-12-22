@@ -1,0 +1,49 @@
+// The site map of the shrine of Sayyid Ala al-Din Husayn (src/lib/sitemap/README.md), north up, in the scene's metres;
+// set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms known only as an envelope, and
+// rooms not built yet, are on the map with `built: false`. Update the flags every pass, in the same commit.
+import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST } from './plan.js';
+
+const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
+const go = (x, z, yaw = 0, pitch = 0.12) => ({ pos: [x, null, z], yaw, pitch }), E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, P = 'alaeddin-hossein-shrine/', H = HALL, F = FRONT, s = SIDE.x, b = CLOCK.base;
+const a = (id, fa, en, kind, floor, built, poly, o = {}) => ({ id, name: { fa, en }, kind, floor, built, poly, ...o });
+
+export const sitemap = {
+  meta: { id: 'alaeddin-hossein-shrine/sitemap', name: { fa: 'نقشهٔ امامزاده سید علاءالدین حسین', en: 'Site map of the shrine of Sayyid Ala al-Din Husayn' }, kind: 'sitemap', place: 'alaeddin-hossein-shrine', made: 'code',
+    sources: ['OpenStreetMap (ODbL): ways 974580100, 974580102, 1323468691, 1323468693 and the quarter', 'satellite picture with a metre grid (SOURCES.md)', 'src/scenes/alaeddin-hossein-shrine/PLAN.md'] },
+  origin: ORIGIN, north: NORTH,
+  floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground floor' }, z: 0 }, { id: 'u', name: { fa: 'غرفه‌های بالا', en: 'Upper galleries' }, z: 6.2 }, { id: 'r', name: { fa: 'بام', en: 'Roof' }, z: 12.1 }],
+  startFloor: 'g', miniSpan: 120,
+  areas: [
+    a('court', 'صحن', 'The court', 'court', 'g', true, box(-34, 10.4, FRONT.z, 34.5), { part: P + 'court', label: [-22, 20], goto: go(-6, 29, -0.2, 0.22) }),
+    a('east-court', 'صحن شرقی', 'The east court', 'court', 'g', true, [[s, 21], [58, 21], [58, -103], [H.xe, -103], [H.xe, H.z0], [s, H.z0]], { part: P + 'court', label: [42, -30], goto: go(38, 14, 0.75, 0.15) }),
+    a('square', 'میدان آستانه', 'The Astaneh square', 'court', 'g', true, [[-32, 37.2], [44, 37.2], [44, 94], [-17, 94], [-26, 71]], { part: P + 'court', goto: go(-2, 72, 0, 0.12) }),
+    a('shrine', 'بنای حرم', 'The shrine', 'building', 'g', true, box(-s, s, H.z0, F.z), { h: 12.1, part: P + 'front', nolabel: true, goto: go(0, 27, 0, 0.25), solids: [{ kind: 'dome', at: [0, 0], r: 6.1, h: 19 }, { kind: 'minaret', at: [-MINARET.x, MINARET.z], r: 1.3, h: 30 }, { kind: 'minaret', at: [MINARET.x, MINARET.z], r: 1.3, h: 30 }] }),
+    a('iwan', 'ایوان بزرگ', 'The great iwan', 'iwan', 'g', true, box(-F.iwan.hw, F.iwan.hw, F.iwan.back, F.z), { part: P + 'front', goto: go(0, 16, 0, 0.2) }),
+    a('porch-w', 'رواق جلو (چپ)', 'The front porch, left', 'hall', 'g', true, box(-PORTICO.x1, -F.iwan.hw, PORTICO.z0, F.z - F.wall), { part: P + 'front', goto: go(-8.7, 9.8, E, 0.05) }),
+    a('porch-e', 'رواق جلو (راست)', 'The front porch, right', 'hall', 'g', true, box(F.iwan.hw, PORTICO.x1, PORTICO.z0, F.z - F.wall), { part: P + 'front', goto: go(8.7, 9.8, W, 0.05) }),
+    a('tomb', 'حرم مطهر', 'The tomb chamber', 'room', 'g', false, box(-5.6, 5.6, -5.6, 5.3)),
+    a('halls-side', 'رواق‌های درون حرم', 'The inner side halls', 'hall', 'g', false, box(6.2, 9.0, -7.8, 5.3)),
+    a('side-iwan-e', 'ایوان شرقی', 'The east iwan', 'iwan', 'g', true, box(s - SIDE.iwan.d, s, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(22, -0.4, W, 0.18) }),
+    a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
+    a('halls', 'شبستان‌های بزرگ', 'The great prayer halls', 'building', 'g', true, box(H.xw, H.xe, H.z1, H.z0), { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
+    a('hall-south', 'شبستان جنوبی (درون)', 'The south hall, inside', 'hall', 'g', false, box(H.xw + 1, H.xe - 1, -33, H.z0 - 1)),
+    a('hall-north', 'شبستان شمالی (درون)', 'The north hall, inside', 'hall', 'g', false, box(H.xw + 1, H.xe - 1, -81, -34)),
+    a('mosque', 'مسجد', 'The mosque', 'building', 'g', true, box(MOSQUE.x0, MOSQUE.x1, MOSQUE.z0, MOSQUE.z1), { h: 6.4, part: P + 'buildings', goto: go(2, 29, E, 0.06) }),
+    a('mosque-in', 'شبستان مسجد (درون)', 'The mosque, inside', 'hall', 'g', false, box(MOSQUE.x0 + 0.8, MOSQUE.x1 - 0.8, MOSQUE.z0 + 0.8, MOSQUE.z1 - 0.8), { nolabel: true }),
+    a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),
+    a('clock-base', 'بنای پای برج', "The tower's base", 'building', 'g', true, box(b.x0, b.x1, b.z0, b.z1), { h: 5.4, nolabel: true, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.1) }),
+    a('seminary', 'مدرسهٔ محمودیه', 'The Mahmudiyya seminary', 'building', 'g', true, box(WEST.x0, WEST.x1, WEST.z0, WEST.z1), { h: 5.6, part: P + 'buildings', label: [-48, 17], goto: go(-28, 14, 1.35, 0.08) }),
+    a('seminary-garden', 'باغچهٔ مدرسه', "The seminary's garden", 'garden', 'g', false, box(WEST.court[0], WEST.court[1], WEST.court[2], WEST.court[3])),
+    a('east-building', 'ساختمان شرق مسجد', 'The building east of the mosque', 'building', 'g', false, box(EAST.x0, EAST.x1, EAST.z0, EAST.z1), { h: 6.2 }),
+    a('entrance', 'ورودی صحن', 'The way into the court', 'gate', 'g', true, box(-12.4, -4.6, 33.2, 37.2), { h: 3.3, part: P + 'court', goto: go(-8.4, 43, 0, 0.12) }),
+    a('galleries', 'غرفه‌های طبقهٔ بالا', 'The upper galleries', 'hall', 'u', false, box(-10.2, 10.2, 8.7, 11.3)),
+    a('roof', 'بام حرم', "The shrine's roof", 'roof', 'r', true, box(-s, s, H.z0, F.z), { roof: 'flat', part: P + 'hall', goto: { pos: [16, 24, 30], yaw: 0.5, pitch: -0.35, fly: true } }),
+    a('dome', 'گنبد', 'The dome', 'roof', 'r', true, round(0, 0, 6.1), { h: 19, roof: 'dome', fill: '#6aa7a4', part: P + 'dome', goto: { pos: [13, 24, 17], yaw: 0.65, pitch: 0, fly: true } }),
+  ],
+  paths: [
+    { id: 'street-w', name: { fa: 'خیابان حسینی', en: 'Hosseini street' }, kind: 'street', floor: 'g', width: 9, line: [[-22.3, 109.2], [-28.9, 82.4], [-35.2, 68.4], [-43, 56.3], [-50.7, 45.9], [-67, 32.6], [-86.9, 22.7]] },
+    { id: 'street-s', name: { fa: 'خیابان آستانه', en: 'Astaneh street' }, kind: 'street', floor: 'g', width: 14, line: [[-10.8, 114.5], [25.3, 112.6], [56, 114.8], [105.2, 123.5]] },
+    { id: 'street-e', name: { fa: 'خیابان شرقی', en: 'East street' }, kind: 'street', floor: 'g', width: 12, line: [[56, 114.8], [61.7, 47], [65.1, 35.3], [76.4, -9.1], [82.4, -32.9], [81.4, -105.9]] },
+  ],
+  sources: ['OpenStreetMap contributors, ODbL 1.0'],
+};

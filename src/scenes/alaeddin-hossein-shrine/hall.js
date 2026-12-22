@@ -1,0 +1,54 @@
+// The great prayer halls behind the shrine (50 x 80 m, built from 1999 on; photos c2017-4, bl18, nd17, satellite):
+// yellow brick with glazed lozenge chains, two rows of small arched windows, the short south faces beside the shrine,
+// the long walls with three broad buttresses whose tall tiled niches rise over the eave, the flat roofs, the tall slab at
+// the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: a later pass.
+import { Group } from 'three';
+import { HALL, ROOF, SIDE, STACK, FRONT } from './plan.js';
+import { shared } from './context.js';
+import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
+import { edge, eave, hline, line } from './facade.js';
+import { BAY, WING } from './sheet-brick.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/hall', name: { fa: 'شبستان‌های پشت حرم (بیرون)', en: 'The great halls behind (outside)' },
+  kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 54, d: 81.5, h: 26.3 },
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-halls', 'places/alaeddin-hossein-shrine/NOTES.md#halls'],
+  budget: { tris: 140000 },
+};
+const T = 0.35;
+function windows(B, M, wins, hi = [6.45, 7.85, 8.45], lo = [1.8, 3.3, 4.0]) {
+  const L = []; for (const [x, w] of wins) for (const [y0, sp, ap] of [hi, lo]) { const s = w / 1.5, o = { x, w, y0: w < 1 ? y0 + 0.35 : y0, spring: w < 1 ? ap - 0.45 : ap - 0.55 * s, apex: ap, pow: 2.2 }; L.push(o); void sp;
+    B.add(M.brick, reveal(arch(o), 0, -T)); B.add(M.dark, face(arch(o)).translate(0, 0, -T + 0.02)); edge(B, M, o);
+    B.add(M.wood, box(x - w / 2, x + w / 2, o.spring - 0.03, o.spring + 0.03, -T, -T + 0.07)); for (let k = 1; k < Math.round(w / 0.32); k++) { const q = x - w / 2 + w * k / Math.round(w / 0.32); B.add(M.wood, box(q - 0.018, q + 0.018, o.y0, o.apex - 0.06 - Math.pow(Math.abs(q - x) / (w / 2), 1.6) * (o.apex - o.spring), -T, -T + 0.05)); } }
+  return L;
+}
+function wing(M) {   // a short south face: x from the inner corner outward
+  const B = new Bag(), { W, H, wins } = WING, L = windows(B, M, wins); B.add(M.wing, face([[0, 0], [W, 0], [W, H], [0, H]], L.map((o) => arch(o)), { su: W, sv: H }));
+  B.add(M.plinth, box(0, W, 0, 1.6, 0, 0.09)); for (const x of [3.0, 4.05, 7.95, 9.0, 10.22, 11.2]) line(B, M, x, x + 0.1, 1.6, 10.8); hline(B, M, 0, W, 10.74, 10.86, 0.09); hline(B, M, 0, W, 11.78, 11.92, 0.09);
+  for (const [i, x] of [[0, 5.0], [1, 6.1], [2, 1.5]]) { B.add(M.cabin, box(x - 0.45, x + 0.45, 1.75, 2.75, 0.12, 0.85)); B.add(M.blue, box(x - 0.47, x + 0.47, 2.68, 2.78, 0.1, 0.87)); void i; for (const s of [-0.38, 0.38]) B.add(M.iron, box(x + s - 0.02, x + s + 0.02, 0, 1.75, 0.72, 0.76)); }   // air coolers on their stands (c2017-4)
+  eave(B, M, -0.6, W, 12.1, 0.85, 0.6, 0.5, false, true); return B;
+}
+function buttress(M) {   // 3 m wide, 1.5 m proud, a tall niche of blue tile in two storeys (bl18, right)
+  const B = new Bag(), w = HALL.buttW / 2, d = HALL.buttD, h = HALL.h2 - 0.5, up = { x: 0, w: 1.7, y0: 6.6, spring: 9.6, apex: 11.2 }, lo = { x: 0, w: 1.7, y0: 1.7, spring: 4.4, apex: 5.7 };
+  B.add(M.brick, face([[-w, 0], [w, 0], [w, h], [-w, h]], [arch(up), arch(lo)]).translate(0, 0, d)); for (const o of [up, lo]) { const q = new Bag(); edge(q, M, o); for (const [m, L] of q.m) for (const g of L) B.add(m, g.translate(0, 0, d)); B.add(M.brick, reveal(arch(o), d, d - 0.5)); B.add(M.deep, face(arch(o)).translate(0, 0, d - 0.48)); }
+  for (const s of [-1, 1]) { const x = s * w; B.add(M.brick, quads([[[x, 0, 0], [x, 0, d], [x, h, d], [x, h, 0], [s, 0, 0], [[0, 0], [d, 0], [d, h], [0, h]]]])); B.add(M.girih, box(s > 0 ? x : x - 0.03, s > 0 ? x + 0.03 : x, 1.7, 11.6, d * 0.25, d * 0.75)); }
+  B.add(M.band, face([[-w, 11.7], [w, 11.7], [w, 12.6], [-w, 12.6]], [], { u0: -6, su: 60, v0: 11.7 - 0.9 * 3, sv: 3.6 }).translate(0, 0, d + 0.02)); B.add(M.plinth, box(-w - 0.08, w + 0.08, 0, 1.6, 0, d + 0.09)); eave(B, M, -w, w, h, d + 0.6, 2.0, 0.6); return B;
+}
+function long(M, z0, z1) {   // a long wall, local x = z0 - z
+  const B = new Bag(), W = z0 - z1, { H } = BAY, spans = []; let a = 0; for (const b of HALL.butt) { spans.push([a, z0 - b - HALL.buttW / 2]); a = z0 - b + HALL.buttW / 2; } spans.push([a, W]);
+  for (const [p, q] of spans) { const n = Math.max(1, Math.round((q - p) / BAY.W)), bw = (q - p) / n; for (let i = 0; i < n; i++) { const S = new Bag(), L = windows(S, M, BAY.wins.map(([x, w]) => [x * bw / BAY.W, w * bw / BAY.W])); S.add(M.bay, face([[0, 0], [bw, 0], [bw, H], [0, H]], L.map((o) => arch(o)), { su: bw, sv: H })); for (const x of [0.78, 4.1]) line(S, M, x * bw / BAY.W, x * bw / BAY.W + 0.1, 1.6, 10.8); for (const [m, G] of S.m) for (const g of G) B.add(m, g.translate(p + i * bw, 0, 0)); }
+    B.add(M.plinth, box(p, q, 0, 1.6, 0, 0.09)); hline(B, M, p, q, 10.74, 10.86, 0.09); hline(B, M, p, q, 11.78, 11.92, 0.09); eave(B, M, p, q, 12.1, 0.85, 0.6, 0.5, p === 0, q === W); }
+  const bt = HALL.butt.map((b) => z0 - b); for (const x of bt) for (const [m, L] of buttress(M).m) for (const g of L) B.add(m, g.translate(x, 0, 0)); return B;
+}
+export function build(ctx) {
+  const { M } = shared(ctx), H = HALL, B = new Bag('hall'), W = wing(M), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
+  for (const [m, L] of W.m) for (const g of L) { B.add(m, mirrorX(g).scale(kw, 1, 1).translate(-SIDE.x, 0, H.z0)); B.add(m, g.scale(k, 1, 1).translate(SIDE.x, 0, H.z0)); }
+  const Lw = long(M, H.z0, H.z1); for (const [m, L] of Lw.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(-Math.PI / 2).translate(H.xw, 0, H.z0)); B.add(m, g.rotateY(Math.PI / 2).translate(H.xe, 0, H.z0)); }
+  // the north face
+  { const w = H.xe - H.xw, n = 10, bw = w / n; for (let i = 0; i < n; i++) B.add(M.bay, face([[0, 0], [bw, 0], [bw, BAY.H], [0, BAY.H]], [], { su: bw, sv: BAY.H }).rotateY(Math.PI).translate(H.xe - i * bw, 0, H.z1)); }
+  // roofs: over the shrine, over the halls (a second, paler sheet on the newer part), low parapets, the slab
+  B.add(M.roof, box(-SIDE.x, SIDE.x, ROOF - 0.2, ROOF, H.z0 - 1, FRONT.z - 0.3)); B.add(M.roof, box(H.xw, H.xe, 12.0, 12.35, H.z1, H.z0)); B.add(M.render, box(H.xw + 2.5, H.xe - 4, 12.35, 12.6, H.z1 + 7, -33)); B.add(M.render, box(H.xw + 2.5, -8, 12.6, 14.4, -61.5, -56));
+  const [sx, sz, sh] = STACK; B.add(M.concrete, quads([[[sx - 1.4, 0, sz + 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz - 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [sx - 1.4, sh, sz - 1.2], [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx - 1.4, 0, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [sx - 1.4, sh, sz - 1.2], [-1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx + 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, sh, sz - 1.2], [sx - 1.4, sh, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
+  const G = new Group(); G.name = 'hall'; G.add(B.group((m) => m !== M.render)); return G;
+}

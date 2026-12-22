@@ -1,0 +1,51 @@
+// The planting of the square: young date palms in big ribbed grey tubs (photo bl07), full-grown palms in the raised bed
+// by the gate, clipped cypresses and shrubs in urns and stone troughs along the front (c2017-1), and the trees round the
+// square (pines, cypresses, a grove of broadleaves), placed after the satellite picture.
+import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, MeshStandardMaterial, Object3D, SphereGeometry, Vector2 } from 'three';
+import { rng } from '../../tex.js';
+import { trees3d } from '../pishkuh/trees.js';
+import { shared, SUN_DIR } from './context.js';
+import { Bag, box } from './kit.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/palms', name: { fa: 'نخل‌ها، سروها و گلدان‌ها', en: 'Palms, cypresses and tubs' },
+  kind: 'plant', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 140, d: 130, h: 12 },
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-square', 'places/alaeddin-hossein-shrine/NOTES.md#planting'],
+  budget: { tris: 160000 },
+};
+export const TUBS = [[-9.4, 52.2, 1], [-3.8, 40.6, 0.8], [2.9, 53.2, 1.02], [-8.9, 46.5, 0.92], [-15.5, 50, 1], [-15.8, 57.5, 1], [-20.5, 49.5, 1], [-21, 57, 1], [3.6, 46.8, 0.9], [4.2, 39.6, 0.7], [-14.4, 41, 0.85], [-9, 64, 1], [-16, 65, 1], [-3.6, 68, 1]];
+export const POTS = { urns: [[-13.3, 13.25], [-6.75, 13.2], [-2.95, 13.2], [2.95, 13.2], [6.75, 13.2], [13.3, 14.0]], troughs: [[-10.4, 14.6], [-4.8, 14.6], [4.8, 14.6], [10.4, 14.6], [15.2, 5.6], [15.2, -4.8]] };
+const PALMS = [[5.8, 42.2, 3.2], [8.6, 41.6, 2.1], [11, 43.6, 2.8]];
+
+// one frond: a bent midrib with narrow leaflets in a shallow V, 1 m long along +z, bending down
+function frond(n = 24) {
+  const P = [], C = [], at = (t) => [0, 0.42 * Math.sin(t * 1.9) - 0.5 * t * t, t], tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(k, k, k * 0.92); };
+  for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.045, a = at(t), b = at(t1), L = 0.34 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.82, a[1] + L * 0.24 - L * L * 0.6, t + L * 0.62], 0.78 + 0.22 * (i % 3) / 2); }
+  for (let i = 0; i < 5; i++) { const a = at(i / 5), b = at((i + 1) / 5), w = 0.014 * (1 - i / 6); tri([-w, a[1], a[2]], [w, a[1], a[2]], [0, b[1], b[2]], 1.25); }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+}
+export function build(ctx) {
+  const { M, U } = shared(ctx), G = new Group(), r = rng(77), R = (a, b) => a + (b - a) * r(), B = new Bag('tubs'); G.name = 'palms';
+  // tubs: a ribbed bowl with two lips and a swag line, soil
+  const tub = [[0.42, 0], [0.45, 0.03], [0.6, 0.72], [0.63, 0.76], [0.63, 0.82], [0.67, 0.86], [0.7, 0.98], [0.7, 1.02], [0.62, 1.02], [0.58, 0.9]].map(([a, b]) => new Vector2(a, b)), F = [];
+  for (const [x, z, s] of TUBS) { const g = new LatheGeometry(tub, 28); g.scale(s, s, s); B.add(M.pot, g.translate(x, 0, z)); B.add(M.soffit, new CylinderGeometry(0.6 * s, 0.6 * s, 0.02, 20).translate(x, 0.92 * s, z)); B.add(M.soffit, new LatheGeometry([[0.13, 0], [0.17, 0.12], [0.14, 0.3], [0.08, 0.42]].map(([a, b]) => new Vector2(a * s, b * s)), 10).translate(x, 0.9 * s, z)); F.push([x, 1.2 * s, z, 1.15 * s, 26]); }
+  for (const [x, z, h] of PALMS) { const seg = Math.round(h / 0.18); for (let i = 0; i < seg; i++) B.add(M.soffit, new CylinderGeometry(0.27, 0.2, 0.2, 9).rotateY(i).translate(x, 0.7 + i * 0.18, z)); F.push([x, 0.7 + h, z, 2.6, 46]); }
+  const fg = frond(), n = F.reduce((a, f) => a + f[4], 0), mat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }), im = new InstancedMesh(fg, mat, n), o = new Object3D(), c = new Color(); let q = 0;
+  for (const [x, y, z, L, k] of F) for (let i = 0; i < k; i++) { const e = i / k, l = L * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, y - (1 - e) * 0.05, z); o.rotation.set(0.52 - 1.55 * (1 - Math.pow(e, 0.8)) * -0.62 - 1.05 * (1 - e) * 0 - 1.25 * (1 - e * 0.98) * 1.0, i * 2.39996 + R(-0.2, 0.2), 0, 'YXZ'); o.rotation.x = 0.28 - 1.35 * (1 - e); o.scale.set(l, l, l); o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.8, 1.08), R(0.86, 1.08), R(0.75, 1)); if (e > 0.94) c.setRGB(1.25, 1.05, 0.6); im.setColorAt(q++, c); }
+  im.castShadow = true; im.receiveShadow = true; im.userData.noCollide = true; G.add(im);
+  // the raised bed beside the gate, walled in pale stone
+  B.add(M.render, box(4.6, 14.5, 0, 0.62, 38.9, 39.3)); B.add(M.render, box(4.6, 14.5, 0, 0.62, 45.2, 45.6)); B.add(M.render, box(4.6, 5.0, 0, 0.62, 38.9, 45.6)); B.add(M.render, box(14.1, 14.5, 0, 0.62, 38.9, 45.6)); B.add(M.soffit, box(4.9, 14.2, 0, 0.5, 39.2, 45.3));
+  // urns with clipped cypress balls, troughs of shrubs, by the front
+  const urn = [[0.27, 0], [0.27, 0.05], [0.2, 0.1], [0.1, 0.22], [0.09, 0.3], [0.16, 0.38], [0.24, 0.6], [0.23, 0.82], [0.27, 0.9], [0.36, 0.96], [0.36, 1.0], [0.28, 1.0]].map(([a, b]) => new Vector2(a, b));
+  for (const [x, z] of POTS.urns) { const g = new LatheGeometry(urn, 24), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), y = p.getY(i), k = y > 0.4 && y < 0.88 ? 1 + 0.035 * Math.cos(a * 16) : 1; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); B.add(M.urn, g.translate(x, 0, z)); }
+  for (const [x, z] of POTS.troughs) { const w = x > 14 ? 0.32 : 0.75, d = x > 14 ? 0.75 : 0.32; B.add(M.render, box(x - w, x + w, 0.32, 0.4, z - d, z + d)); B.add(M.render, box(x - w * 0.86, x + w * 0.86, 0.06, 0.32, z - d * 0.8, z + d * 0.8)); B.add(M.render, box(x - w * 0.95, x + w * 0.95, 0, 0.06, z - d * 0.95, z + d * 0.95)); }
+  G.add(B.group());
+  const N = trees3d(undefined, true), T = trees3d(undefined, false), near = [], leaf = [], sun = SUN_DIR.clone(), mk = (k, x, z, h, t, y = 0) => ({ kind: k, x, y, z, h, tint: t, nk: 0.8 });
+  for (const [x, z] of POTS.urns) near.push(mk('ball', x, z, 0.72, [0.1, 0.16, 0.06], 0.86)); for (const [x, z] of POTS.troughs) leaf.push(mk('bush', x - 0.3, z, 0.55, [0.2, 0.26, 0.09], 0.34), mk('bush', x + 0.3, z, 0.5, [0.22, 0.26, 0.1], 0.34));
+  near.push(mk('cypress', 27.5, 47, 9.5, [0.1, 0.145, 0.075]), mk('cypress', 16.5, 46, 8, [0.1, 0.14, 0.07]), mk('pine', 21, 44, 9.8, [0.105, 0.135, 0.06]), mk('pine', 33, 41, 10, [0.105, 0.135, 0.06]), mk('cypress', -8, 90, 8.5, [0.1, 0.14, 0.07]), mk('cypress', 6, 92, 7, [0.1, 0.14, 0.07]), mk('cypress', 15, 92, 8, [0.1, 0.14, 0.07]), mk('pine', -47, 26, 10, [0.105, 0.135, 0.06]), mk('pine', -51, -6, 10, [0.105, 0.135, 0.06]), mk('pine', -46, -9, 9, [0.105, 0.135, 0.06]), mk('pine', 43, -5, 9, [0.105, 0.135, 0.06]));
+  for (const [x, z, h] of [[8, 58, 5.5], [14, 61, 6.5], [19, 60, 5.5], [12, 67, 6], [18, 67, 6], [-50, 68, 7], [-46, 76, 7], [-52, 88, 8], [-42, 96, 6], [38, -12, 7], [46, -10, 6], [38, -77, 6], [52, 14, 6], [24, 44, 6], [62, 40, 7], [40, 96, 7], [-52, 0, 8], [-45, 2, 7]]) leaf.push(mk(r() < 0.5 ? 'ash' : 'locust', x, z, h, [R(0.15, 0.2), R(0.2, 0.25), 0.08]));
+  leaf.push(mk('bush', 6.6, 44.3, 1.3, [0.2, 0.25, 0.09], 0.5), mk('bush', 9.8, 44.4, 1.5, [0.18, 0.24, 0.08], 0.5), mk('bush', 12.8, 41, 1.3, [0.2, 0.25, 0.09], 0.5), mk('ball', -3.2, 32.2, 3.4, [0.13, 0.19, 0.06]));   // the clipped orange tree inside the gate
+  N.plant(G, near, sun); T.plant(G, leaf, sun);
+  G.userData.update = (t) => { if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; void U; void SphereGeometry; return G;
+}
