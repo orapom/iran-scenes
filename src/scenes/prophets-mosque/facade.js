@@ -92,7 +92,7 @@ export function facade(mat) {
   // the pier under the main minaret steps out of the wall (tasnim16)
   G.push(box(5.6, UPPER.h, 0.4, 45.5, UPPER.h / 2, uz + 0.1, K.TAN), box(5.4, UPPER.h, 0.4, -34.5, UPPER.h / 2, uz + 0.1, K.TAN));
   const zc = uz - 0.5, E = GATES.filter((g) => g.side === 'e').map((g) => [g.z, g.w / 2, g.h]), W2 = GATES.filter((g) => g.side === 'w').map((g) => [g.z, g.w / 2, g.h]);
-  G.push(side(OTT.x1, 1, zc, OTT.zNE, E), side(OTT.x0, -1, zc, OTT.zN, W2));
+  G.push(side(OTT.x1, 1, zc, -71.6, E), side(OTT.x0, -1, zc, OTT.zN, W2));
   // the service block with its louvre band and the two steel tanks on it (day02, night04)
   const z = OTT.zS + 1.95; G.push(box(9.1, 4.35, 3.4, -5.25, 2.18, z, K.CREAM), box(9.16, 1.0, 3.46, -5.25, 3.78, z, K.HOLE), box(9.3, 0.18, 3.6, -5.25, 4.4, z, K.CREAM));
   for (let i = 0; i < 5; i++) G.push(box(9.18, 0.05, 3.5, -5.25, 3.42 + i * 0.18, z, K.SLATE));

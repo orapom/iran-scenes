@@ -5,7 +5,7 @@
 import { BufferGeometry, BufferAttribute, Group, InstancedMesh, Mesh, Object3D, PlaneGeometry, Shape } from 'three';
 import { I, tag, surfaceIn } from './surface-in.js';
 import { at, box, lathe, merge, extrude, drum } from './kit.js';
-import { COLUMNS, HALL, GATES, OTT, UPPER } from './plan.js';
+import { COLUMNS, HALL, GATES, OTT, PX } from './plan.js';
 import { BAYS } from './roof.js';
 import { ablaq } from './saudi-walls.js';
 
@@ -67,6 +67,8 @@ export function oldHall(U) {
   wall(x0 - 0.5, 1, gp('w')); wall(x1 + 0.6, 1.1, gp('e'));
   // the western passages through the side buildings
   for (const q of GATES.filter((w) => w.side === 'w')) { const a = OTT.x0 + 0.9, b = x0 - 1, c = (a + b) / 2, w = b - a; for (const s of [-1, 1]) { const zz = q.z + s * (q.w / 2 + 0.2); G.push(box(w, 6.4, 0.4, c, 3.2, zz, I.PINK), box(w, 2.2, 0.46, c, 1.1, zz, I.MARBLE), box(w, 1.0, 0.44, c, 2.8, zz, I.GREENTILE), box(w, 0.8, 0.44, c, 3.8, zz, I.QIBLA)); } G.push(box(w, 0.2, q.w + 0.6, c, 6.4, q.z, I.STONE), box(0.4, 0.5, 0.4, c, 5.2, q.z, I.LAMP)); }
+  // the two mihrabs of the old line stand where a column would: a short pier over each takes the vaults (p2-raw03)
+  for (const px of [541, 737]) { const [x, z] = PX(px, 254); G.push(box(0.8, 1.5, 0.8, x, 5.0, z, I.PINK), box(0.96, 0.14, 0.96, x, 5.68, z, I.GOLD)); }
   // over the arcade to the court
   G.push(box(x1 - x0, 11.9 - 8.7, 0.6, (x0 + x1) / 2, 10.3, -72.3, I.REDARC), box(x1 - x0, 0.2, 0.9, (x0 + x1) / 2, 9.2, -72.3, I.STONE), box(8.4, 3.2, 0.6, x0 + 3, 7.3, -72.3, I.REDARC), box(x1 - X, 3.2, 0.6, (x1 + X) / 2, 7.3, -72.3, I.REDARC));
   const fl = new PlaneGeometry(94.4, 53); fl.rotateX(-Math.PI / 2); const floor = new Mesh(at(tag(fl, I.OLDFLOOR), 2.95, 0.03, -48.9), m); g.add(floor, new Mesh(merge(G), m));

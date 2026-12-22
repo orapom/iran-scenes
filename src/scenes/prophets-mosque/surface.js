@@ -53,6 +53,7 @@ export const K = {
   ROOF: 33,     // pale roof paving
   GREENTILE: 34, // glazed green tile with gold scrolls (no text)
   CRIMSON: 35,  // the deep red band with gold scrolls (no text)
+  CITY: 36,     // the streets and yards of the city, seen from the air
 };
 
 export function surface(U, opts = {}) {
@@ -67,6 +68,7 @@ export function surface(U, opts = {}) {
         #ifdef USE_INSTANCING
           vec4 wq = modelMatrix * instanceMatrix * vec4(position, 1.0);
           vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+          if (aK > 19.5 && aK < 20.5) vUv0 = vec2(fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), instanceMatrix[1][1]);   // a building's own number, its height
         #else
           vec4 wq = modelMatrix * vec4(position, 1.0);
           vWN = normalize(mat3(modelMatrix) * normal);
@@ -204,11 +206,17 @@ export function surface(U, opts = {}) {
             c = vec3(0.03, 0.30, 0.17) * (0.92 + 0.1 * grain); gRough = 0.55;
           } else if (k == 20) {
             // the hotels round the precinct: pale stone fronts, a window every 2.6 m, storeys 3.4 m; lit at night here and there
-            vec2 q = vec2(p.x / 2.6, vW.y / 3.4); vec2 f = fract(q); vec2 id = floor(q);
-            float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.25, f.y) * step(f.y, 0.85) * step(4.0, vW.y);
-            c = vec3(0.80, 0.74, 0.64) * (0.9 + 0.15 * h21(floor(vW.xz / 30.0)));
-            c = mix(c, vec3(0.22, 0.24, 0.26), win * 0.85); gRough = 0.8;
-            gEmit = win * uLamp * vec3(1.0, 0.83, 0.6) * step(0.66, h21(id + floor(vW.xz / 30.0))) * (0.15 + 0.5 * h21(id + 3.0));
+            // (aer05, aer08: blocks of cream, sand and brown stone; tall window strips between piers, a two-storey foot of arches,
+            // a deep cornice), each building its own tone and rhythm
+            float id = vUv0.x, H = vUv0.y, bw = 3.0 + 1.4 * fract(id * 7.0), sh = 3.5, y = vW.y; vec2 q = vec2(p.x / bw, y / sh), f = fract(q), aw = fwidth(q);
+            vec3 st = id < 0.45 ? vec3(0.60, 0.50, 0.38) : id < 0.75 ? vec3(0.50, 0.385, 0.28) : id < 0.9 ? vec3(0.33, 0.225, 0.16) : vec3(0.64, 0.58, 0.50); st *= 0.88 + 0.2 * broad;
+            float pier = step(0.8, fract(p.x / (bw * 4.0))), k1 = clamp(1.5 - max(aw.x, aw.y) * 1.6, 0.0, 1.0);
+            float win = smoothstep(0.2 - aw.x, 0.2 + aw.x, f.x) * (1.0 - smoothstep(0.8 - aw.x, 0.8 + aw.x, f.x)) * smoothstep(0.24 - aw.y, 0.24 + aw.y, f.y) * (1.0 - smoothstep(0.84 - aw.y, 0.84 + aw.y, f.y)) * (1.0 - pier); win = mix(0.33 * (1.0 - pier), win, k1);
+            float top = step(H - 3.4, y), low = step(y, 8.5); vec2 g = vec2(fract(p.x / 6.4) - 0.5, y); float ar = step(length(vec2(g.x * 6.4, max(g.y - 5.2, 0.0))), 2.2) * low; win = win * (1.0 - top) * (1.0 - low) + ar * 0.8;
+            if (n.y > 0.5) { win = 0.0; st *= 0.9; }
+            c = st * (1.0 - 0.18 * step(0.92, f.y) * k1) * (1.0 - 0.12 * pier); c = mix(c, c * 1.12, top); c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.5 + fwidth(y), abs(y - H + 3.4)));
+            c = mix(c, vec3(0.085, 0.10, 0.115) * (0.7 + 0.7 * h21(floor(q) + id * 90.0)), win * 0.9); gRough = 0.8;
+            gEmit = uLamp * (win * vec3(1.0, 0.80, 0.55) * (step(0.62, h21(floor(q) + id * 50.0)) * 0.42 + ar * 0.5) + c * vec3(1.0, 0.82, 0.62) * 0.16 * exp(-y / 22.0));
           }
           else if (k == 21) {
             // a pierced slab: an eight-pointed star of holes in each square
@@ -254,6 +262,7 @@ export function surface(U, opts = {}) {
             float g1 = (1.0 - smoothstep(0.10, 0.22 + aw, abs(sc))) * clamp(1.2 - aw * 0.6, 0.0, 1.0);
             c = mix(k == 34 ? vec3(0.035, 0.17, 0.075) : vec3(0.19, 0.035, 0.028), vec3(0.62, 0.45, 0.16), g1 * 0.55); gRough = 0.28;
           }
+          else if (k == 36) { c = vec3(0.40, 0.34, 0.27) * (0.8 + 0.35 * broad); vec2 st = abs(fract(vW.xz / vec2(90.0, 70.0) + 0.13 * broad) - 0.5); c = mix(c, vec3(0.20, 0.195, 0.19), step(0.42, max(st.x, st.y)) * 0.8); gRough = 0.95; gEmit = uLamp * c * vec3(1.0, 0.72, 0.42) * 0.28; }
           c *= foot;
           diffuseColor.rgb = c;
           // night (night01, night04, night06, night08): the court's lamps wash the front softly from in front, brightest at

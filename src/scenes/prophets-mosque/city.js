@@ -5,6 +5,7 @@
 import { BoxGeometry, InstancedMesh, Matrix4, Object3D, Mesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { K, tag } from './surface.js';
+import { box } from './kit.js';
 import { rng } from '../../tex.js';
 
 export const meta = {
@@ -25,8 +26,8 @@ export function city(mat) {
     const a = r() * Math.PI * 2, d = 520 + r() * 420, x = Math.sin(a) * d, z = -Math.cos(a) * d;
     blocks.push([x, z, 30 + r() * 40, 25 + r() * 35, 20 + r() * 40 * (d < 700 ? 1.2 : 0.8), 'city']);
   }
-  const box = tag(new BoxGeometry(1, 1, 1), K.HOTEL);
-  const im = new InstancedMesh(box, mat, blocks.length);
+  const unit = tag(new BoxGeometry(1, 1, 1), K.HOTEL);
+  const im = new InstancedMesh(unit, mat, blocks.length);
   blocks.forEach((b, i) => { o.position.set(b[0], b[4] / 2, b[1]); o.scale.set(b[2], b[4], b[3]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
   im.receiveShadow = true; im.userData.noReflect = true; out.push(im);
   // the white pavilions: a marble box with a cornice and a dark doorway on each long side
@@ -37,6 +38,7 @@ export function city(mat) {
     const g2 = new BoxGeometry(w + 0.5, 0.35, d + 0.5); g2.translate(x, h + 0.1, z); G.push(tag(g2, K.PANEL));
     const g3 = new BoxGeometry(Math.min(3, w * 0.4), 2.6, d + 0.06); g3.translate(x, 1.3, z); G.push(tag(g3, K.GLASS));
   }
+  G.push(box(3200, 0.2, 3200, 0, -0.75, 0, K.CITY));   // the city's ground, below the courts' paving
   const pav = new Mesh(mergeGeometries(G), mat); pav.castShadow = true; pav.receiveShadow = true; out.push(pav);
   return out;
 }

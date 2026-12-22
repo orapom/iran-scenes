@@ -58,7 +58,7 @@ export function saudiWalls(mat) {
   const B = [bay(false), bay(true)];
   for (const [k, L] of Object.entries(SIDES)) {
     const im = new InstancedMesh(B[+k.at(-1)], mat, L.length); L.forEach(([x, z, a, s], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.scale.set(s, 1, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    g.add(im);
+    im.name = k; g.add(im);
   }
   o.scale.setScalar(1);
   const gm = new InstancedMesh(gate(), mat, SGATES.length); SGATES.forEach((q, i) => { o.position.set(q.at[0], 0, q.at[1]); o.rotation.y = Math.atan2(q.n[0], q.n[1]); o.updateMatrix(); gm.setMatrixAt(i, o.matrix); }); g.add(gm);

@@ -56,7 +56,7 @@ export function surfaceIn(U) {
           if (aisle) { vec2 s = vW.xz / 1.0, f = abs(fract(s) - 0.5); c = vec3(0.66, 0.645, 0.61) * (0.92 + 0.1 * h21(floor(s)) + 0.08 * gr); c *= 1.0 - 0.2 * ln(0.5 - max(f.x, f.y), 0.006);
             vec2 e = abs(fract(b) - 0.5); float bd = ln(0.5 - max(e.x, e.y) - 0.055, 0.016); c = mix(c, vec3(0.30, 0.14, 0.09), bd * 0.85); spec = 1.0; }
           else if (old && vW.x > 6.6 && vW.x < 27.4 && vW.z < -33.0 && vW.z > -47.6) c = carpet(vW.zx, vec3(0.21, 0.185, 0.105), vec3(0.05, 0.055, 0.075), vec3(0.42, 0.34, 0.22));
-          else c = carpet(vW.zx, old ? vec3(0.20, 0.042, 0.036) : vec3(0.235, 0.040, 0.034), vec3(0.045, 0.04, 0.062), vec3(0.42, 0.27, 0.18)); }
+          else c = carpet(vW.zx, old ? vec3(0.215, 0.030, 0.042) : vec3(0.235, 0.034, 0.040), vec3(0.045, 0.04, 0.062), vec3(0.42, 0.27, 0.18)); }
         else if (k == 5) { c = vec3(1.0, 0.93, 0.80); em = 1.0; }
         else if (k == 6) { c = vec3(0.68, 0.56, 0.42) * (0.92 + 0.12 * gr); vec2 s = vec2(p.x / 1.2, p.y / 0.6); s.x += mod(floor(s.y), 2.0) * 0.5; vec2 f = abs(fract(s) - 0.5); c *= 1.0 - 0.16 * max(ln(0.5 - f.x, 0.006), ln(0.5 - f.y, 0.01)); }
         else if (k == 7) { float s = scroll(p * 1.7); c = mix(vec3(0.085, 0.10, 0.12), vec3(0.42, 0.36, 0.26), s * 0.55); }
@@ -64,19 +64,19 @@ export function surfaceIn(U) {
           vec2 q = vO.xz / 8.8; float r = length(q), a = atan(q.y, q.x) / 6.2832 * 16.0; float w = abs(fract(a) - 0.5), w2 = abs(fract(a + r * 2.2) - 0.5), w3 = abs(fract(a - r * 2.2) - 0.5);
           float g1 = max(max(ln(w2 - 0.25, 0.035), ln(w3 - 0.25, 0.035)) * step(0.12, r), 0.0) * step(r, 0.72); g1 = max(g1, max(ln(r - 0.74, 0.012), max(ln(r - 0.84, 0.012), ln(r - 0.11, 0.01)))); g1 = max(g1, ln(max(abs(q.x), abs(q.y)) - 0.96, 0.02));
           float fine = scroll(q * 9.0); c = mix(vec3(0.34, 0.175, 0.065), vec3(0.70, 0.47, 0.18), clamp(g1 + fine * 0.35 * step(0.74, r) + fine * 0.22, 0.0, 1.0)); c = mix(c, vec3(0.08, 0.30, 0.34), step(r, 0.05) + step(abs(r - 0.33), 0.022) * step(w, 0.1)); c *= 1.25; }
-        else if (k == 9) { float fl = atan(vO.x, vO.z) / 6.2832 * 20.0; c = vec3(0.60, 0.455, 0.385) * (0.9 + 0.14 * gr); c *= 1.0 - 0.13 * smoothstep(0.30, 0.5, abs(fract(fl) - 0.5)) * clamp(1.4 - fwidth(fl) * 2.0, 0.0, 1.0); spec = 0.3; }
+        else if (k == 9) { float fl = atan(vO.x, vO.z) / 6.2832 * 20.0; c = vec3(0.64, 0.525, 0.465) * (0.9 + 0.14 * gr); c = mix(c, vec3(0.55, 0.37, 0.13), step(vO.y, 3.9) * step(2.84, vO.y) * smoothstep(0.24, 0.30, abs(fract(fl) - 0.5)) * clamp(1.4 - fwidth(fl) * 2.0, 0.3, 1.0) * 0.9); spec = 0.45; }
         else if (k == 10) { // the qibla wall, foot to cornice (p2-ott02, p2-ott03)
-          float y = vW.y, x = vW.x; vec3 gold = vec3(0.66, 0.48, 0.18), grn = vec3(0.05, 0.20, 0.085), red = vec3(0.20, 0.03, 0.026);
-          if (y < 1.9) { c = vec3(0.24, 0.115, 0.05) * (0.8 + 0.3 * nz(vec2(x * 0.4, y * 6.0))); vec2 f = vec2(fract(x / 1.05), fract(y / 0.46)); if (y > 0.7) c = mix(c, vec3(0.13, 0.13, 0.075) + vec3(0.18, 0.13, 0.04) * h21(floor(vec2(x * 22.0, y / 0.46))) , step(0.05, f.x) * step(f.x, 0.95) * step(0.1, f.y) * step(f.y, 0.82)); }
+          float y = vW.y, x = vW.x; vec3 gold = vec3(0.66, 0.48, 0.18), grn = vec3(0.075, 0.235, 0.115), red = vec3(0.185, 0.032, 0.03);
+          if (y < 1.9) { c = vec3(0.33, 0.165, 0.075) * (0.8 + 0.3 * nz(vec2(x * 0.4, y * 6.0))); vec2 f = vec2(fract(x / 1.05), fract(y / 0.46)); if (y > 0.7) c = mix(c, vec3(0.13, 0.13, 0.075) + vec3(0.18, 0.13, 0.04) * h21(floor(vec2(x * 22.0, y / 0.46))) , step(0.05, f.x) * step(f.x, 0.95) * step(0.1, f.y) * step(f.y, 0.82)); }
           else if (y < 2.95) { c = vec3(0.70, 0.66, 0.57); vec2 q = vec2(fract(x / 1.5) - 0.5, (y - 2.42) / 1.5); float d = max(abs(q.x) - 0.40, abs(q.y) - 0.27), r = length(q); c = mix(c, red * 1.6, step(r, 0.15)); c = mix(c, gold, max(ln(d, 0.014), ln(r - 0.16, 0.012))); c = mix(c, gold, scroll(q * 6.0) * 0.4 * step(r, 0.15)); }
           else if (y < 3.75 || (y > 4.85 && y < 5.75)) c = mix(grn, vec3(0.42, 0.55, 0.36), scroll(vec2(x, y) * 2.8) * 0.5);
           else if (y < 4.85) c = mix(red, gold, scroll(vec2(x * 0.8, y) * 2.3) * 0.65);
           else { vec2 f = abs(fract(vec2(x, y) * 3.0) - 0.5); float a = fwidth(x) * 3.0, st = (1.0 - smoothstep(0.26, 0.28 + a, f.x + f.y)) * clamp(1.4 - a * 1.5, 0.2, 1.0); c = mix(vec3(0.035, 0.07, 0.15), vec3(0.30, 0.38, 0.42), st * 0.5 + scroll(vec2(x, y) * 2.4) * 0.2); }
           float ed = ln(y - 2.95, 0.05) + ln(y - 3.75, 0.05) + ln(y - 4.85, 0.05) + ln(y - 5.75, 0.05) + ln(y - 1.92, 0.04); c = mix(c, gold, clamp(ed, 0.0, 1.0)); spec = 0.12; }
         else if (k == 11) { // painted domes: grey-teal grounds, pale ribs, gilded crown and rim (p2-raw06, p2-ott03)
-          float a = vU.x * 12.0, v = vU.y, w = abs(fract(a) - 0.5); vec3 tl = vec3(0.12, 0.185, 0.19); c = mix(tl, vec3(0.50, 0.42, 0.34), ln(w - 0.44, 0.035) * 0.9); c = mix(c, vec3(0.50, 0.43, 0.30), scroll(vec2(a * 1.3, v * 4.0)) * 0.5);
+          float a = vU.x * 12.0, v = vU.y, w = abs(fract(a) - 0.5); vec3 tl = vec3(0.065, 0.115, 0.135); c = mix(tl, vec3(0.50, 0.42, 0.34), ln(w - 0.44, 0.035) * 0.9); c = mix(c, vec3(0.50, 0.43, 0.30), scroll(vec2(a * 1.3, v * 4.0)) * 0.5);
           c = mix(c, vec3(0.66, 0.48, 0.2), clamp(ln(v - 0.04, 0.03) + ln(v - 0.13, 0.012) + ln(v - 0.80, 0.015) + step(0.95, v), 0.0, 1.0)); }
-        else if (k == 12) { c = vec3(0.66, 0.50, 0.42) * (0.93 + 0.1 * gr); }
+        else if (k == 12) { c = vec3(0.66, 0.555, 0.49) * (0.93 + 0.1 * gr); }
         else if (k == 13) { c = vec3(0.30, 0.15, 0.065) * (0.8 + 0.35 * nz(vec2(p.x * 5.0, p.y * 0.5))); spec = 0.15; }
         else if (k == 14) { vec2 q = p * 4.4; vec2 f = fract(q) - 0.5; float d = abs(f.x) + abs(f.y), a = fwidth(q.x); float s = 1.0 - smoothstep(0.34, 0.34 + a, d); s = max(s, 1.0 - smoothstep(0.03, 0.03 + a, abs(d - 0.47))); c = mix(vec3(0.72, 0.68, 0.58), vec3(0.045, 0.045, 0.05), mix(s, 0.5, clamp(a - 0.5, 0.0, 1.0))); spec = 0.3; }
         else if (k == 15) { // the chamber's screen: interlaced brass over deep green (p2-muw01, p2-muw05); nothing shows behind
@@ -84,7 +84,9 @@ export function surfaceIn(U) {
           vec2 g = abs(fract(q * 0.5) - 0.5); b = max(b, 1.0 - smoothstep(0.04, 0.04 + a, abs(length(g) - 0.28))); b = mix(b, 0.5, clamp(a * 0.9 - 0.25, 0.0, 1.0)); c = mix(vec3(0.010, 0.035, 0.018), vec3(0.52, 0.35, 0.115) * (0.8 + 0.4 * gr), b); met = b * 0.7; }
         else if (k == 16) { c = mix(vec3(0.022, 0.12, 0.055), vec3(0.62, 0.46, 0.17), scroll(p * 3.4) * 0.45); }
         else if (k == 17) { // white marble panels with gilded and rose inlays (p2-raw01, p2-raw03)
-          vec2 q = vec2(fract(vU.x) - 0.5, vU.y - 0.5); float d = max(abs(q.x) - 0.32, abs(q.y) - 0.42), r = length(q * vec2(1.0, 3.2)); c = vec3(0.74, 0.70, 0.60); c = mix(c, vec3(0.24, 0.105, 0.08), step(d, -0.09) * step(0.2, r) * 0.9); c = mix(c, vec3(0.70, 0.50, 0.18), clamp(ln(d, 0.022) + ln(d + 0.09, 0.015) + ln(r - 0.2, 0.03), 0.0, 1.0)); spec = 0.3; }
+          vec2 q = vec2(fract(vU.x) - 0.5, vU.y - 0.5); float top = 0.43 - 0.55 * abs(q.x) * abs(q.x) * 2.0 - 0.06 * abs(sin(q.x * 9.0)); float d = max(abs(q.x) - 0.36, abs(q.y) - top), r = length(q * vec2(1.0, 4.6)), aw = fwidth(vU.y) * 1.6 + 0.004;
+          vec3 au = vec3(0.44, 0.33, 0.085); c = vec3(0.72, 0.685, 0.60) * (0.95 + 0.08 * gr); c = mix(c, vec3(0.36, 0.17, 0.11), (1.0 - smoothstep(0.0, aw, max(abs(q.x) - 0.19, abs(abs(q.y) - 0.21) - 0.045))) * 0.85);
+          c = mix(c, au, clamp(1.0 - smoothstep(0.024, 0.024 + aw, abs(d)) + 1.0 - smoothstep(0.011, 0.011 + aw, abs(d + 0.075)), 0.0, 1.0)); c = mix(c, au * 1.3, 1.0 - smoothstep(0.24, 0.24 + aw, r)); c = mix(c, vec3(0.02, 0.018, 0.016), 1.0 - smoothstep(0.17, 0.17 + aw, r)); spec = 0.35; }
         else if (k == 18) { float s = pow(abs(sin(p.x * 60.0) * sin(p.y * 45.0)), 3.0); c = vec3(0.85, 0.82, 0.72) * (0.7 + s); em = 0.55; }
         else if (k == 19) { c = vec3(0.34, 0.125, 0.075) * (0.9 + 0.2 * gr); }
         else if (k == 20) { c = vec3(0.02, 0.022, 0.02); }
@@ -100,7 +102,7 @@ export function surfaceIn(U) {
         vec3 col = c * warm * L * 1.35;
         // polish: the lantern grid mirrored in floors and shafts
         if (spec > 0.0) { vec3 R = reflect(-V, n); float f = 0.05 + 0.95 * pow(1.0 - max(dot(n, V), 0.0), 4.0);
-          if (k == 4) { float t = 7.4 / max(R.y, 0.02); vec2 h = vW.xz + R.xz * t; vec2 e = (fract((h - vec2(1.2, 2.5)) / 6.0 + 0.5) - 0.5) * 6.0; float fade = exp(-t * 0.012); col += warm * (exp(-dot(e, e) * vec2(1.6, 1.6).x) * 1.6 * fade + 0.22) * f * (0.8 + 0.4 * gr); }
+          if (k == 4) { float t = 7.4 / max(R.y, 0.02); vec2 h = vW.xz + R.xz * t; vec2 e = (fract((h - vec2(1.2, 2.5)) / 6.0 + 0.5) - 0.5) * 6.0; float fade = exp(-t * 0.012); col += warm * (exp(-dot(e, e) * vec2(1.6, 1.6).x) * 2.6 * fade + 0.30) * f * (0.8 + 0.4 * gr); }
           else col += warm * f * spec * (0.25 + 0.75 * smoothstep(0.7, 1.0, abs(sin(R.x * 9.0 + vW.x)) * abs(sin(R.z * 9.0 + vW.z)))) * mix(vec3(1.0), c * 1.6, met); }
         if (met > 0.0 && spec == 0.0) col *= 0.8 + 0.6 * pow(max(dot(n, V), 0.0), 3.0);
         col = mix(col, c * (k == 5 ? 2.6 : 1.5), em);

@@ -58,11 +58,13 @@ the evening.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
 - The upper rooms, stairs, minaret interiors, basement and service rooms are not built; no carpets in the courts.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
-- The far city is boxes with window patterns.
+- The far city is plain blocks with window patterns, not the real hotels.
+- The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view, 2560x1600 on a shared M3 Pro: night 9.4 ms, day 15.8 ms with other work on the GPU (the same machine gave the
-version before 18 and 44 ms in the same hour); inside the halls 0.6-1.0 M triangles, 7-15 ms at 1920x1200. Start-up 0.7-0.9 s.
+Opening view: 607,000 triangles, 46 draws. Not yet shown to meet the 6 ms budget: at 2560x1600 on a shared M3 Pro with other
+work on the GPU the readings scatter from 9 to 47 ms, and a quiet-machine reading is still to be taken. Inside the halls
+0.6-1.0 M triangles. Start-up 0.65-0.9 s.
 
 ## History of the place
 The Prophet built the mosque in 622 after his arrival in Medina ([Wikipedia: Prophet's Mosque](https://en.wikipedia.org/wiki/Prophet%27s_Mosque)). The Umayyad caliph al-Walid I rebuilt and enlarged it in 706–707, taking in the Prophet's house, and four corner towers, the first minarets, were added then (same source). In 1279 the Mamluk sultan Qalawun put a wooden dome over the Prophet's tomb ([Wikipedia: Green Dome](https://en.wikipedia.org/wiki/Green_Dome)); Sultan Qaitbay renovated the mosque from 1474, replaced the wooden dome with a stone one in 1476 and, after a fire in 1481, rebuilt it again with the south-eastern main minaret (same sources). The present dome was built in 1818 under the Ottoman sultan Mahmud II and first painted green in 1837 (Wikipedia: Green Dome). Sultan Abdulmejid I rebuilt the mosque over thirteen years from 1849 (Wikipedia: Prophet's Mosque). The Saudi enlargements began in 1951; the largest, from 1985 to 1994, added six minarets about 104 m tall, bringing the total to ten, and in 2010 250 retractable umbrellas were set up over about 143,000 m² of the outer courtyards (same source).

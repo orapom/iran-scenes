@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: closer to the photos inside, lighter outside
+- **Changed:** the old hall's marble column casings with their pointed gilt panels, red insets and dark ovals, gilt fluting
+  on the shafts, calmer pink stone, deeper tile and carpet colours, piers over the two mihrabs under the vaults; the city
+  with ground, streets and buildings each in its own tone, lit at night; the gap at the old hall's east corner closed;
+  the sliding domes' walls no longer flicker; the map lands on the roof before the Green Dome. What the south front hides
+  is no longer drawn from the south court: 985,000 to 607,000 triangles.
+- **Reviewed by:** worker's comparison with the photos; Codex: unavailable (usage limit).
+- **Left:** see README, known gaps.
+
 ## 2026-12-22: the site map
 - **Changed:** `sitemap.js`: 121 areas on three floors (basement, ground, roof), with every gate, hall, court, dome, minaret
   and pavilion; what is not built is marked so. Clicks land on foot in each built part.

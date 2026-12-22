@@ -34,7 +34,7 @@ export function arch(fine) {   // along x, between two piers
 export function ceiling() { const g = new PlaneGeometry(6, 6); g.rotateX(Math.PI / 2); g.translate(0, CEIL - 0.02, 0); return tag(g, I.COFFER); }
 export function domeWell() {   // the square well under a sliding dome: its walls with a row of lit arches, and the carved cedar underside
   const G = [], y = CEIL - 1.1, t = CEIL + 3.4;
-  for (let i = 0; i < 4; i++) { const L = [box(18, t - y, 0.4, 0, (y + t) / 2, 9.0, I.STONE), box(17.6, 0.3, 0.3, 0, CEIL + 0.6, 8.75, I.GOLD), box(17.6, 0.35, 0.5, 0, t - 0.2, 8.6, I.GOLD)]; for (let j = 0; j < 9; j++) L.push(box(1.0, 1.3, 0.1, -7.2 + j * 1.8, CEIL + 1.8, 8.77, I.CLEAR)); for (const g of L) G.push(at(g, 0, 0, 0, i * Math.PI / 2)); }
+  for (let i = 0; i < 4; i++) { const L = [box(17.8, t - y, 0.2, 0, (y + t) / 2, 8.88, I.STONE), box(17.6, 0.3, 0.3, 0, CEIL + 0.6, 8.75, I.GOLD), box(17.6, 0.35, 0.5, 0, t - 0.2, 8.6, I.GOLD)]; for (let j = 0; j < 9; j++) L.push(box(1.0, 1.3, 0.1, -7.2 + j * 1.8, CEIL + 1.8, 8.77, I.CLEAR)); for (const g of L) G.push(at(g, 0, 0, 0, i * Math.PI / 2)); }
   const p = new PlaneGeometry(17.6, 17.6); p.rotateX(Math.PI / 2); p.translate(0, t - 0.4, 0); G.push(tag(p, I.ROSETTE));
   return merge(G);
 }

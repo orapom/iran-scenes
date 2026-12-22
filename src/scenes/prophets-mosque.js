@@ -25,7 +25,7 @@ import { lampGlow } from './prophets-mosque/lamp-glow.js';
 import { umbrellas } from './prophets-mosque/umbrellas.js';
 import { barriers } from './prophets-mosque/barriers.js';
 import { life } from './prophets-mosque/life.js';
-import { CAM as C0, HEADING, YARD } from './prophets-mosque/plan.js';
+import { CAM as C0, HEADING, YARD, OTT } from './prophets-mosque/plan.js';
 
 const CAM = { pos: new Vector3(...C0.pos), look: new Vector3(...C0.look), fov: C0.fov };
 
@@ -86,9 +86,13 @@ function build(ctx) {
   const buildMs = Math.round(performance.now() - t0);
   if (/[?&]debug=1/.test(location.search)) console.log('prophets-mosque build ms', buildMs);
 
+  // from the ground south of the hall its walls hide the roofs, the inner courts and the far walls: they leave layer 0 (not
+  // `visible`: explore mode still reads them for its floors)
+  const behind = [SR, UC, ...RF.children.filter((m) => m.isInstancedMesh), ...WG.children.filter((m) => /^[new]\d/.test(m.name))]; let south = null;
+  const cull = (p) => { const h = p.y < 5 && p.z > OTT.zS + 4 && p.x > -190 && p.x < 200; if (h === south) return; south = h; for (const o of behind) o.traverse((m) => { if (h) m.layers.disable(0); else m.layers.enable(0); }); renderer.shadowMap.needsUpdate = true; };
   // explore mode moves the camera after update(): what is drawn inside follows the eye that is really used
   const prevB = scene.onBeforeRender;
-  scene.onBeforeRender = (r, sc, cam, ...a) => { if (prevB) prevB.call(scene, r, sc, cam, ...a); if (cam === ctx.camera) IN.userData.update(cam); };
+  scene.onBeforeRender = (r, sc, cam, ...a) => { if (prevB) prevB.call(scene, r, sc, cam, ...a); if (cam === ctx.camera) { IN.userData.update(cam); cull(cam.position); } };
   const solids = () => [F, WG, IN.userData.walls, BR, LP, UM.userData.masts, UC.userData.masts, ...MN, ...CT];
   const roofSolids = () => [GD, WD, RF, SR, ...MN];
   return {
