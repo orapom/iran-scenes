@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fifth pass, part 3: the minarets, the roof edge's shade, a denser tawaf
+- **Reviewed by:** the orchestrator against g02-129226, arcades-02 and f07-489253, on points 2, 5 and 6 of `reviews/2026-12-22-codex-3.md`.
+- **Fixed (point 5):** the grey marble of minarets and outer walls is a neutral grey with finer contrast, no longer blue; the corbels
+  have twice as many, narrower pierced triangles, the lower galleries' parapets have sunk panels, the roofs a quieter green.
+- **Fixed (point 6, in part):** the roof edge throws a deeper, softer shade on the arched wall, and its face stands bright before it.
+- **Fixed (point 2, in part):** the tawaf is denser near the Kaaba (about 5 people on a square metre) and thins outward sooner.
+- **Checked:** set view, minarets, galleries, tawaf, day and night, desktop and phone; no page errors.
+- **Left:** more varied figures close by (point 1, with the shared people library); frame time on a quiet machine; the viewpoint
+  (point 3) is the owner's choice.
+
 ## 2026-12-22: fifth pass, part 2: an even kiswa, a brighter night, the hotel's clock
 - **Reviewed by:** Codex (`reviews/2026-12-22-codex-3.md`: realism 6, accuracy 7) and the orchestrator.
 - **Fixed (point 7):** no more grid on the black cloth: the woven figure and the seams fade as they get too small to see, the folds

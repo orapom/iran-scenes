@@ -1,5 +1,5 @@
 // Where the pilgrims are, and what they do there. The tawaf: loose bands of lanes, each turning as one so that people
-// in it keep their distances, thickest near the Kaaba (about 3 to 4 people on a square metre) and loosening outward,
+// in it keep their distances, thickest near the Kaaba (about 4 to 5 people on a square metre) and loosening outward,
 // with thin patches and knots; some drift in and out across the lanes. The press at the Black Stone's corner, under
 // the door and along the walls. The Hijr: almost empty, a few at prayer; the walkers pass outside its wall. Beyond the tawaf, clusters standing, sitting and
 // praying toward the Kaaba, and people walking in from the gates and back. Counted on f01-327266, f07-889481,
@@ -9,7 +9,7 @@ import { person } from './wardrobe.js';
 import { KAABA, HIJR, MAQAM, COURT, PASSAGES } from '../plan.js';
 
 const TAU = Math.PI * 2, X = KAABA.dx / 2 + KAABA.shadW, ZW = KAABA.dz / 2 + KAABA.shadW;
-const density = (R) => (0.85 + 3.6 * Math.exp(-R / 14)) * (R < 30 ? 1 : 1 - 0.7 * Math.min(1, (R - 30) / 14));
+const density = (R) => (0.75 + 4.5 * Math.exp(-R / 12)) * (R < 30 ? 1 : 1 - 0.7 * Math.min(1, (R - 30) / 14));
 const EDGE = 44;   // the tawaf's outer lanes
 export const inCourt = (x, z, m = 0) => { const a = Math.max(0, Math.abs(x) - COURT.hx + COURT.r), b = Math.max(0, Math.abs(z - COURT.cz) - COURT.hz + COURT.r); return Math.hypot(a, b) < COURT.r - m; };
 export const toKaaba = (x, z) => Math.atan2(-x, -z);

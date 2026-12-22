@@ -36,9 +36,10 @@ function greyMarble(S = 1024) {
       const p = fx / S * GREY_M, w0 = fy / S * GREY_M, ca = Math.cos(t.a), sa = Math.sin(t.a), al = p * ca + w0 * sa + t.o, ac = w0 * ca - p * sa + t.o;
       const bend = (fbm(nA, al * 0.9, ac * 2.2, 3) - 0.5) * 1.1, q = ac + bend * 0.45;
       const band = fbm(nB, al * 0.5, q * 7, 4) - 0.5, thread = Math.pow(1 - Math.abs(fbm(nA, al * 0.7 + 9, q * 9, 3) - 0.5) * 2, 14), wisp = Math.pow(1 - Math.abs(fbm(nB, al * 0.6 + 5, q * 4.5, 3) - 0.5) * 2, 10), fine = nC(p * 40, w0 * 40) - 0.5;
-      let L = (0.52 + band * 0.62 - thread * 0.13 * t.k + wisp * 0.2 * t.k + fine * 0.05) * t.v;
+      let L = (0.53 + band * 0.4 - thread * 0.12 * t.k + wisp * 0.13 * t.k + fine * 0.05) * t.v;
       const jd = Math.min(fy, rh - fy, fx, cw - fx), jm = Math.min(1, Math.max(0, (jd - 0.3) / 1.2)); L = Math.max(0.16, L); L *= 0.72 + 0.28 * jm;
-      const k = (y * S + x) * 4; px[k] = Math.min(255, L * 262); px[k + 1] = Math.min(255, L * 261); px[k + 2] = Math.min(255, L * 260); px[k + 3] = 255; H[y * S + x] = jm;
+      const k = (y * S + x) * 4; px[k] = Math.min(255, L * 262); px[k + 1] = Math.min(255, L * 262); px[k + 2] = Math.min(255, L * 251);   // a neutral, faintly green grey under the blue sky (g02-129226)
+      px[k + 3] = 255; H[y * S + x] = jm;
     } }
   return { map: rep(dataTex(px, S, S, true), 1 / GREY_M), normalMap: rep(dataTex(normalTex(H, S, 0.8), S), 1 / GREY_M) };
 }

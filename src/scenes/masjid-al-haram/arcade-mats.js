@@ -57,7 +57,7 @@ export function build(M) {
   const flood = `((vec3(0.93, 0.97, 1.0) * (0.36 + 0.24 * smoothstep(8.0, 20.0, vH) + (0.35 + 1.0 * vary(3.0)) * exp(-max(0.0, 22.3 - vH) / 3.2) * (0.3 + 0.7 * pow(0.5 + 0.5 * cos(vS * 6.28318 / ${T}), 2.0))) * (0.7 + 0.4 * max(0.0, -vN0.z))
     + vec3(1.0, 0.96, 0.88) * (0.13 * (1.0 - smoothstep(4.0, 20.0, vH)) + 0.16 * max(0.0, -vN0.y)) + smoothstep(-0.3, 0.6, vDp) * mix(vec3(1.0, 0.8, 0.52), vec3(0.95, 0.97, 0.92), vary(17.0)) * (0.05 + 0.3 * vary(29.0))) * ao)`;
   // shade: under the roof's edge, on the galleries' fronts inside the arch, near the ground
-  const eave = '(mix(0.6, 1.0, smoothstep(22.7, 20.9, vH)) * mix(0.8, 1.0, smoothstep(0.0, 9.0, vH)) * ao)';
+  const eave = '(mix(0.42, 1.0, max(smoothstep(22.6, 19.7, vH), step(22.56, vH) * step(-0.4, vN0.y))) * mix(0.8, 1.0, smoothstep(0.0, 9.0, vH)) * ao)';
   const gold = '(vec3(1.0, 0.86, 0.6) * (0.2 + 0.3 * smoothstep(1.0, 8.5, vH) + 0.1 * vK + 0.22 * vary(41.0)) * (0.62 + 0.38 * abs(vN0.z)))';
   const A = M.arcade = {
     white: litStone(M, 'white', { env: 0.75, color: 0xeee8dd, map: mar.map, normalMap: mar.normalMap, tile: MARBLE_M, normal: 0.5, roughness: 0.6, night: flood, day: eave }),
