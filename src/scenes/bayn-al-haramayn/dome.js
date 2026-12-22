@@ -1,0 +1,62 @@
+// The gold domes of the two shrines, each from its own sizes in plan.js, and the low white domes on the roof of the
+// Husayn shrine's court. True centres and heights; the curve is read by eye from photos. The
+// band is plain: its verses are not confirmed.
+import { Color, CylinderGeometry, PlaneGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, SphereGeometry, SplineCurve, Vector2 } from 'three';
+import { materials } from './mats.js';
+import { metres } from './tiles.js';
+import { platesMaterial } from './plates.js';
+import { abbasMaterials } from './abbas-tiles.js';
+import { frontMaterials } from './front-tiles.js';
+import { onNight } from './night.js';
+import { ABBAS_DOME, FINIAL, HUSAYN, HUSAYN_DOME } from './plan.js';
+
+export const meta = {
+  id: 'bayn-al-haramayn/dome', name: { fa: 'گنبدهای طلایی دو حرم', en: 'The gold domes of the two shrines' },
+  kind: 'building-part', place: 'bayn-al-haramayn', made: 'code', size: { w: 383, d: 107, h: 34.2 }, sources: ['plan.js'], budget: { tris: 40000 },
+};
+
+// the small lamp at the tip of each finial (p03, p04), and the green light in the galleries
+const LAMPS = {};
+export function lampMaterial(key = 'tip', day = '#caa04a', night = '#ffb060', gain = 3) { if (!LAMPS[key]) { const m = LAMPS[key] = new MeshBasicMaterial({ color: day }), a = new Color(day), b = new Color(night).multiplyScalar(gain); onNight('lamp-' + key, (k) => m.color.copy(a).lerp(b, k)); } return LAMPS[key]; }
+
+// the profile: a straight drum, a slight swell above the springing, then a curve to the point
+function profile(D) {
+  if (D.curve) {      // measured radii, smoothed
+    const C = new SplineCurve(D.curve.map(([d, r]) => new Vector2(r, D.top - d)).reverse()).getPoints(64); C[C.length - 1].x = 0.02;
+    return [new Vector2(D.r * D.drumR, D.spring - 0.1), new Vector2(D.r * D.drumR + 0.08, D.spring - 0.1), ...C];
+  }
+  const P = [], H = D.top - D.spring, r = D.r * D.drumR; P.push(new Vector2(r, D.tiled ? D.spring - 0.1 : D.y0 - 0.5), new Vector2(r, D.spring));
+  for (let i = 1; i <= 48; i++) {
+    const t = i / 48, up = t < D.bulgeAt ? t / D.bulgeAt : 1, s = Math.max(0, (t - D.bulgeAt) / (1 - D.bulgeAt));
+    const swell = r + (D.r * D.bulge - r) * Math.sin(up * Math.PI / 2);
+    P.push(new Vector2(Math.max(0.02, swell * (1 - s ** D.power) ** D.tip), D.spring + t * H));
+  }
+  return P;
+}
+
+// the finial: a rod with three turned balls and a small urn at its foot (ho105, ho110)
+export function finial(h) {
+  const L = [[0.3, 0], [0.16, 0.05], [0.09, 0.1]]; for (const [y, r] of [[0.2, 0.24], [0.38, 0.19], [0.53, 0.14]]) for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + Math.PI * i / 8; L.push([Math.max(0.05, Math.cos(a) * r), y + Math.sin(a) * r / h]); }
+  L.push([0.035, 0.66], [0.02, 0.98], [0.001, 1]); return new LatheGeometry(L.map(([r, y]) => new Vector2(r, y * h)), 16);
+}
+
+export function build(ctx) {
+  const { M } = materials(ctx), g = new Group(); g.name = 'domes';
+  for (const [name, D] of [['husayn', HUSAYN_DOME], ['abbas', ABBAS_DOME]]) {
+    const gold = platesMaterial(ctx, `${name}-dome`, { lamps: [[D.spring, 4.5, 1.1]], flood: 1.45 }).m, beacon = lampMaterial();
+    const dome = new Mesh(new LatheGeometry(profile(D), 96), gold), fin = new Mesh(finial(D.finial ?? FINIAL).translate(0, D.top - 0.08, 0), gold);
+    for (const m of [dome, fin]) { m.position.set(D.c[0], 0, D.c[1]); m.castShadow = m.receiveShadow = true; g.add(m); }
+    if (D.tiled || D.curve) { const R = D.r * D.drumR, h = D.spring - D.y0 + 0.4, drum = new Mesh(metres(new CylinderGeometry(R, R, h, 96, 1, true), 2 * Math.PI * R, h).translate(D.c[0], D.y0 - 0.5 + h / 2, D.c[1]), M.drumTile); drum.name = `${name}-drum`; drum.castShadow = drum.receiveShadow = true; g.add(drum); }
+    const band = new Mesh(metres(new CylinderGeometry(D.r * D.drumR + 0.05, D.r * D.drumR + 0.05, D.band[1] - D.band[0], 96, 1, true), 9, 1).translate(D.c[0], (D.band[0] + D.band[1]) / 2, D.c[1]), name === 'abbas' ? abbasMaterials().M.band : frontMaterials().M.minaretBand); band.name = `${name}-band`; g.add(band);
+    const cloth = new PlaneGeometry(3.85, 3, 32, 12), q = cloth.attributes.position;      // 385 x 300 cm, NOTES.md: the flag
+    for (let i = 0; i < q.count; i++) { const k = (q.getX(i) + 1.925) / 3.85; q.setZ(i, (Math.sin(k * 8 + q.getY(i) * 0.9) * 0.3 + Math.sin(k * 17 - q.getY(i)) * 0.07) * Math.sqrt(k)); q.setX(i, q.getX(i) - k * k * 0.5); q.setY(i, q.getY(i) - k * k * 1.1 + Math.sin(k * 5) * 0.08); }
+    cloth.computeVertexNormals(); const flag = new Mesh(cloth.translate(1.98, 0, 0).rotateY(name === 'husayn' ? -2.0 : 0.9), M.flag); flag.position.set(D.c[0], D.top + 1.9, D.c[1]); flag.name = `${name}-flag`; flag.castShadow = true; g.add(flag);
+    const pole = new Mesh(new CylinderGeometry(0.05, 0.05, 3.6, 8).translate(D.c[0], D.top + 1.7, D.c[1]), M.gold); pole.name = `${name}-pole`; g.add(pole);
+    const top = new Mesh(new SphereGeometry(0.13, 10, 8).translate(D.c[0], D.top + D.finial - 0.1, D.c[1]), beacon); top.name = `${name}-beacon`; g.add(top);
+    dome.name = `${name}-dome`; fin.name = `${name}-finial`;
+  }
+  const low = HUSAYN.domes.filter((d) => d.colour === 'white'), im = new InstancedMesh(new SphereGeometry(1, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.whiteDome, low.length), X = new Matrix4();
+  low.forEach((d, i) => im.setMatrixAt(i, X.makeScale(d.r, d.top - d.y0, d.r).setPosition(d.c[0], d.y0, d.c[1])));
+  im.name = 'husayn-low-domes'; im.castShadow = im.receiveShadow = true; g.add(im);
+  return g;
+}

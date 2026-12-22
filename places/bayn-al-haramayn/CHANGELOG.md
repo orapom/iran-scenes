@@ -1,0 +1,23 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: first published version
+- **Changed:** al-Abbas west front with four gates, both outlines all round with every gate, clock towers, muqarnas gate vaults, night light of both shrines; plaza: slim stalls, fuller palms, white marble, the big screen (blank); pilgrims and pigeons from the shared libraries; the invented town replaced by blocks between the real streets; walking and flying with solids; site map. Three gate signs, spelled as on photos ho135, ho115 and p01. The letter-like tile band replaced by a flower vine.
+- **Reviewed by:** Codex (gpt-6.3-astra, at the start of the round: realism 5/10, accuracy 7/10, `reviews/2026-12-22-codex.md`; its points were worked on, not yet scored again); orchestrator: day and night, desktop and phone, walking, flying, site map, console clean.
+- **Left:** both insides; real Qur'an bands; the other gate signs; people's shadows and reflections; ribs still outshine the front at night; palms dark against the light; tile repeats close up; flying down through the front's thin roof and getting off a shrine roof not checked; night GPU time a little over 6 ms.
+
+## 2026-12-22: the front of the Husayn shrine and the plaza rebuilt (not published)
+- **Changed:** heights of both shrines settled (`plans/abbas-heights.md`, NOTES.md); the Husayn east front with three gates, bays, generated tiles, dome and minarets; the plaza from the satellite measurements: four palm rows, seven lozenges, vaulted halls, marble, night light; plain town fronts (the town behind is invented fill). Opening view chosen by the owner: eye level towards the Husayn shrine.
+- **Reviewed by:** orchestrator, from the last shots beside photo p02. Codex: not run.
+- **Left:** the five differences at the end of each log in `briefs/2026-12-22-build4-*-progress.md`; the al-Abbas front is still the older form; solids of the new front, explore mode, phone at night and frame time (best GPU 4.3-5.1 ms, medians to 16.6 ms on a busy machine) to be checked; the insides; `sitemap.js`.
+
+## 2026-12-22: research rounds 2 and 3, the base refined (not published)
+- **Changed:** 451 reference images, notes of five areas, the coordinate plan and three sketch drawings (`plans/`). The base now has both fronts with bays and gates, gold domes and minarets, palms, lamps, canopies, paving and the al-Abbas courtyard roof (worktree `.work/bayn-al-haramayn/wt`, uncommitted; log `briefs/2026-12-22-base-progress.md`).
+- **Reviewed by:** orchestrator, from the last shots. Codex: not run.
+- **Left:** settle the al-Abbas heights first: satellite and the plaza photo give a dome of 28-29 m and minarets of 35-37 m, four photos solved together give 35 m and 45 m, published 39 m and 44 m. The Husayn heights agree (dome about 22-25 m, minarets about 30 m to the cap, wall 10.3 m); the scene still has 24 m and 33 m, the 33 m probably including the finial. The satellite picture shows four palm rows (55-60 palms) and seven floor lozenges 28.9 m apart; the scene has two rows and 14 lozenges. Then: no measured plan of either shrine, insides from sketches only, Husayn courtyard roof and gate forms, the old town, sitemap, phone and walking checks, frame time on an idle machine. Research gaps: "Where to go on" in NOTES.md.
+
+## 2026-12-22: first research and the base (not published)
+- **Changed:** place folder; 64 reference images and the notes of five research areas; an unpublished base scene (outlines from OpenStreetMap, plain masses, simple domes and minarets) in the local worktree `.work/bayn-al-haramayn/wt`, uncommitted; its log and shots in `.work/bayn-al-haramayn/build/`.
+- **Reviewed by:** orchestrator, from two shots (day, above). Codex: not run.
+- **Left:** most of the research (48 images of the Husayn shrine unopened, no images of the al-Abbas shrine, no measured plan, no room plans), then the build plan for the owner. The base's sizes are to be checked against NOTES.md first.
