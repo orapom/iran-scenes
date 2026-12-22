@@ -10,7 +10,7 @@ isdone() { [[ -f $R/places/$1/briefs/PROGRESS.md && "$(grep -v '^ *$' $R/places/
 running() { tmux has-session -t "=isc-$1" 2>/dev/null; }
 start() {
   local id=$1 o; [[ ${tries[$id]:-0} -ge 20 ]] && return
-  o=$(${AGENT_CONFIG_DIR:+env CLAUDE_CONFIG_DIR=$AGENT_CONFIG_DIR} ${AGENT_CLI:-claude} -p "Reply with OK" ${AGENT_MODEL:+--model $AGENT_MODEL} --output-format text < /dev/null 2>&1)
+  o=$(${AGENT_CONFIG_DIR:+env} ${AGENT_CONFIG_DIR:+CLAUDE_CONFIG_DIR=$AGENT_CONFIG_DIR} ${AGENT_CLI:-claude} -p "Reply with OK" ${AGENT_MODEL:+--model} $AGENT_MODEL --output-format text < /dev/null 2>&1)
   if print -r -- "$o" | grep -q "^OK"; then tries[$id]=$(( ${tries[$id]:-0} + 1 )); tmux new-session -d -s "isc-$id" "${0:A:h}/main-one.sh $id"; echo "$(date '+%F %T') start $id"; sleep 20
   else echo "$(date '+%F %T') waiting: $(print -r -- "$o" | tail -1 | cut -c1-160)"; sleep 300; fi
 }

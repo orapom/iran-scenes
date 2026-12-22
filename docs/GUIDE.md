@@ -180,6 +180,14 @@ day and at night, close-ups of every material, interiors, aerial views.
 - **Captions are often wrong**, on Commons too: photos of one palace are filed under another. Check a room or building
   against a second source, and compare duplicates across the `places/*/refs/` folders, before modelling from it.
 
+- **Look for a measured plan before modelling anything**, in Persian and English, open-access papers included. One
+  mosque was modelled mirrored, with columns and vaults a third too tall, until its plan turned up at pass 5.
+- **Towns around a monument**: OpenStreetMap footprints and streets (`tools/sitemap-from-osm.mjs`; example
+  `src/scenes/arg-karim-khan/sitemap-around.js`). Name OpenStreetMap and its licence in SOURCES.md.
+- **Quran inscriptions**: the Tanzil text (tanzil.net, "Simple", CC BY 3.0, name it). Check each string against its verse as
+  `src/scenes/masjid-al-haram/kaaba-inside/writing/check.mjs` does, and read every line back once it is drawn: some
+  Thuluth fonts split words or drop letters unless the vowel signs are there.
+
 ### 3.3 Measuring from photos
 - Prefer published measured values (grade A), then values measured from a scaled plan or satellite image (B), then
   from photos (C), then estimates (D) that a later pass must check. `src/scenes/persepolis-site/PLAN.md` uses exactly
@@ -479,6 +487,8 @@ explore: {
   the views a visitor can reach.
 - **Measure**: `?debug=1`, then `__view.frame()` in the console; `tools/work/shot.mjs` prints frame ms and start-up
   ms. For a part: `/<id>/?part=<p>&solo=1`, the frame with it shown minus hidden; record it in the registry's `cost`.
+- **GPU time**: `node tools/work/shot.mjs <url> <out.jpg> --gpu` prints the GPU's own ms (least and median of 40 frames),
+  with draw calls, triangles and the machine's load. Compare the least values.
 - **On a busy machine one number means nothing**: with other builders running, the same view varies up to 2x. Build the
   old and the new version, serve them on two ports and measure both in turn within one run; judge the difference, and
   judge the budget itself only on a quiet machine.
@@ -609,6 +619,13 @@ Several sessions and workers edit the same clone at once, each on its own scene.
   `publish-part.sh` line).
 - **Never move or reformat code another session is working on**; leave older scenes' restructuring to their next pass.
 - **Ports, build folders and tmux names are per session** (chapter 2.5); stop your server when done.
+- **One worktree per place** is safest: `.work/<id>/wt` on origin/main, with only that place's files carried over (copy your
+  uncommitted files out before resetting it). The main clone may hold others' half-finished files that break a full build.
+- **Close what you open**: stop your servers and browsers and delete per-step build copies and old check pictures when a
+  step is done; a leftover server on your port shows you someone else's build. In tmux, `-t '=name'` matches exactly;
+  `-t name` also matches `name3`.
+- **Checking the live page**: a Pages run can be cancelled by a newer push that contains it, and the old page may still be
+  served a minute later. Wait for the run with the newest commit, add a new query string, and look for your change.
 - **Scripts that run `claude -p`**: `export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, or its background helpers are killed 10
   minutes after the last turn and it exits 0 with the work half done. Treat a network error (`ENOTFOUND`) or an empty
   usage reading as "unknown, try again later", not as "limit reached".
