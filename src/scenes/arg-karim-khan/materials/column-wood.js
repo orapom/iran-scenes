@@ -25,7 +25,7 @@ export function columnWood() {
   g.putImageData(im, 0, 0);
   g.fillStyle = 'rgba(38,24,16,.75)';
   for (let i = 0; i < 420; i++) { g.beginPath(); g.ellipse(r() * W, r() * H, .8 + r(), 1 + 1.6 * r(), 0, 0, 7); g.fill(); }
-  return nightGlow(new MeshStandardMaterial({ map: texture(g), roughness: .92 }), { wash: .1, up: 1.1, y0: .57, fade: .55 });
+  return nightGlow(new MeshStandardMaterial({ map: texture(g), roughness: .92 }), { wash: .1, up: 1.1, y0: 1.1, fade: .55 });
 }
 
 export function build() { return columnWood(); }

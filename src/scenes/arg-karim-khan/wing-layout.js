@@ -1,0 +1,46 @@
+// The rhythm of the three wing fronts (west, north, south) from the conservation study's Figure 4 plan (12.67 px/m along
+// the court, 12.43 px/m across) with openings and piers measured on r0110 and r0479. Shared by the Sculta generator and
+// the runtime parts. `u` runs along the face from the talar's middle, as in parts/ranges.js. From each talar outwards a
+// narrow door bay alternates with a wide window bay; past the last bay the wall goes on blind to the corner.
+export const FLOOR = 1.1;                     // the talar and room floors above the court (r0479, r0112)
+export const DOOR = { w: 2.9, spring: 5.35, rise: 1.65, cell: 4.0 };
+export const WIDE = { w: 4.2, spring: 5.05, rise: 2.25, cell: 5.3 };
+export const LINTEL = 7.93;                    // underside of the talar lintel
+
+// talar: half its opening; column: half the column spacing; first: middle of the first door bay; pitch: bay to bay
+const range = (talar, column, first, pitch, L, plus, minus, glass) => {
+  const k = pitch / 4.65, bays = [], blind = [], end = {};
+  for (const [s, n] of [[1, plus], [-1, minus]]) {
+    for (let j = 0; j < n; j++) {
+      const kind = j % 2 ? 'wide' : 'door', half = (j % 2 ? WIDE : DOOR).cell / 2 * k, u = first + j * pitch;
+      bays.push({ u: s * u, s, j, kind, k, half, sash: j === glass ? 'glass' : 'lattice' });
+      end[s] = u + half;
+    }
+    // blind bays keep the rhythm to the corner
+    const room = L - end[s], kinds = room > 11 ? ['door', 'wide', 'door'] : room > 7 ? ['wide', 'door'] : ['door'];
+    const f = room / kinds.reduce((a, t) => a + (t === 'wide' ? WIDE : DOOR).cell, 0);
+    let at = end[s];
+    for (const kind of kinds) { const h = (kind === 'wide' ? WIDE : DOOR).cell / 2 * f; blind.push({ u: s * (at + h), s, kind, k: f, half: h }); at += 2 * h; }
+  }
+  return { talar, column, L, k, bays, blind, end };
+};
+export const WINGS = {
+  north: range(4.65, 2.35, 6.95, 4.67, 46.8, 6, 6, 5),
+  south: range(4.65, 2.35, 6.95, 4.67, 46.8, 6, 6, 5),
+  west: range(5.1, 2.8, 7.4, 4.45, 36.4, 5, 6, -1),
+};
+
+// height of the arch head above a point x from its middle (the same curve as arch() in sculta/build.mjs)
+export function archPoints({ w, spring, rise }, inset = 0, n = 14) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, a = w / 2 - inset, h = rise - inset * .8;
+    out.push([a * (1 - .95 * t * t - .05 * t), spring + h * (1.45 * t - .45 * t * t)]);
+  }
+  return out;   // from the springing at +x up to the point
+}
+export function archY(arch, x, inset = 0) {
+  const p = archPoints(arch, inset, 40), a = Math.abs(x);
+  for (let i = 1; i < p.length; i++) if (p[i][0] <= a) { const f = (p[i - 1][0] - a) / (p[i - 1][0] - p[i][0]); return p[i - 1][1] + f * (p[i][1] - p[i - 1][1]); }
+  return p[p.length - 1][1];
+}

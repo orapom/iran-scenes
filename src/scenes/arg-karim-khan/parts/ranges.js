@@ -10,8 +10,8 @@ export const RANGES = {
   north: { o: [36.4, 0, 0], a: [0, 0, 1], n: [-1, 0, 0], L: 46.8, talar: true },
   east: { o: [0, 0, 46.8], a: [-1, 0, 0], n: [0, 0, -1], L: 36.4, talar: false },
 };
-// Half width of each talar front (the three columned iwans), and of the walls each side of it before the first bay.
-export const TALAR_HALF = 7.6;
+// Half width of each talar front (the three columned iwans) with the piers beside it.
+export const TALAR_HALF = 5.6;
 
 // Matrix from a range's local frame (X along, Y up, Z out), moved `u` along the face.
 export function basis(r, u = 0, y = 0, z = 0) {

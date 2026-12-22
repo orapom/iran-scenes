@@ -7,18 +7,19 @@ import { columnStone } from '../materials/column-stone.js';
 import { columnWood } from '../materials/column-wood.js';
 import { capitalGeometry } from './muqarnas-capital.js';
 import { RANGES, basis } from './ranges.js';
+import { WINGS, FLOOR, LINTEL } from '../wing-layout.js';
 
 export const meta = {
   id: 'arg-karim-khan/talar-column', name: { fa: 'ستون تالار', en: 'Talar column' },
   kind: 'building-part', place: 'arg-karim-khan', made: 'code',
-  size: { w: .84, d: .84, h: 7.36 },
-  sources: ['inventory #33, #37', 'r0112: foot 0.70 m and head 0.52 m against a column spacing of about 6.2 m',
+  size: { w: .84, d: .84, h: 6.83 },
+  sources: ['inventory #33, #37', 'r0112: foot 0.66 m and head 0.50 m; Fig. 4: 4.7 m apart (N, S) and 5.6 m (W)',
     'r0105: capital about 1.1 m high, abacus 0.84 m', 'r0339, r0212, r0395: spiral wooden columns of the west talar'],
   budget: { tris: 60000 },
 };
-// Along the front, back from the face line, floor and underside of the lintel.
-export const COLUMN_U = 3.1, COLUMN_V = .43, COLUMN_Y = .57, LINTEL_Y = 7.93;
-const HEIGHT = LINTEL_Y - COLUMN_Y, CAP = 1.12, SHAFT = HEIGHT - CAP, R0 = .35, R1 = .262, FLUTES = 16;
+// The shafts' middle, back from the face line; their spacing is in wing-layout.js.
+export const COLUMN_V = .43;
+const HEIGHT = LINTEL - FLOOR, CAP = 1.12, SHAFT = HEIGHT - CAP, R0 = .33, R1 = .25, FLUTES = 16;
 
 // radius of the shaft at height y and angle a
 function radius(y, a, spiral) {
@@ -58,7 +59,7 @@ export function columnGeometry(spiral) {
 // Where the columns stand, for the scene: [{ m: Matrix4, spiral }]. spiral is the hand of the twist: the two
 // west columns mirror each other, rising to the right on the north one (r0339) and to the left on the south one (r0212)
 export function talarColumns() {
-  return ['west', 'north', 'south'].flatMap((k) => [-1, 1].map((s) => ({ m: basis(RANGES[k], s * COLUMN_U, COLUMN_Y, -COLUMN_V), spiral: k === 'west' ? -s : 0 })));
+  return ['west', 'north', 'south'].flatMap((k) => [-1, 1].map((s) => ({ m: basis(RANGES[k], s * WINGS[k].column, FLOOR, -COLUMN_V), spiral: k === 'west' ? -s : 0 })));
 }
 
 export function build(ctx, list) {

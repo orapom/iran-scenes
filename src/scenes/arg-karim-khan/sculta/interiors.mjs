@@ -1,6 +1,7 @@
 // Local range coordinates: u along the facade, v from the garden into the
 // building. On the east side u increases to the south (right on the plan).
 import { hammam } from './hammam.mjs';
+import { WINGS, WIDE, DOOR, FLOOR, LINTEL } from '../wing-layout.js';
 
 export function interiors(kit) {
   const {part,put,block,box,cut,profile,lathe,range,arch,turn}=kit;
@@ -35,21 +36,18 @@ export function interiors(kit) {
   // Courtyard bay: brick piers to the springing, then the zigzag-brick panel round the arch head.
   part('bay','courtBrick',cut(box(4.8,1.1,5.16,0,.55),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
   part('spandrel','courtChevron',cut(box(4.8,1.1,3.49,0,.55,6.905),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
-  part('orosi','glass',profile(arch(3.595,.59,5.16,2.09),-.03,.035));
-  part('sash','sash',profile(arch(3.595,.59,5.16,2.09),-.01,.01));
-  part('fan','sash',profile(arch(3.595,3.62,5.16,2.09),-.01,.01));
   // Folded pendants and cusped soffits in the reception rooms.
   part('pendant','gilt',lathe([[0,0],[.098,.08],[.205,.21],[.26,.41],[.37,.52],[0,.52]],8));
   part('cell','chalk',cut(box(.72,.55,.66),profile(arch(.68,-.2,.05,.49),-.35,.20)));
-  function door(F,x,y,span,height=8.65,w=1.8,d=.46,spring=3.1) {
+  function door(F,x,y,span,height=8.65,w=1.8,d=.46,spring=3.63) {
     const {b,p}=F, flank=(span-w)/2;
     for(const s of [-1,1]){
       const u=x+s*(flank+w)/2;
-      b('lime',u,y,.56,flank,d,height-.56);
-      b('stone',u,y,.57,flank,d+.03,1.02);
-      b('garland',u,y,1.58,flank,d+.042,.13);
-      b('wood',x+s*(w/2+.015),y,.57,.103,d+.12,spring-.57);
-      for(const v of [-1,1]) b('chalk',x+s*(w/2+.135),y+v*d/2,.57,.095,.15,spring-.57);
+      b('lime',u,y,FLOOR-.01,flank,d,height-FLOOR+.01);
+      b('stone',u,y,FLOOR,flank,d+.03,1.02);
+      b('garland',u,y,FLOOR+1.01,flank,d+.042,.13);
+      b('wood',x+s*(w/2+.015),y,FLOOR,.103,d+.12,spring-FLOOR);
+      for(const v of [-1,1]) b('chalk',x+s*(w/2+.135),y+v*d/2,FLOOR,.095,.15,spring-FLOOR);
     }
     p('doorHead',x,y,spring,0,w/2,d,1);
     b('lime',x,y,spring+.899,w,d,height-spring-.899);
@@ -61,105 +59,114 @@ export function interiors(kit) {
     }
   }
 
-  function palace(F,L,D,west=false){
-    const {b,p,sub}=F, m=7.6, n=west?6:8, pitch=(L-m)/n;
-    const back=west?8.85:7.4, rear=back-.34;
-    // A single continuous stone platform connects the iwan and all suites.
-    b('floor',0,back/2-.39,.02,2*L,back+.78,.55);
-    b('floor',0,-.99,0,10,.46,.38);
-    b('floor',0,-1.43,0,10,.44,.19);
-    b('roof',0,D/2,8.65,15.2,D,.2);
+  // The wing fronts: brick piers round a slightly sunk panel, zigzag brick beside the arch head (r0142, r0479).
+  for(const [name,A] of [['Door',DOOR],['Wide',WIDE]]){
+    const q=A.w+.46, hole=profile(arch(A.w,-.1,A.spring,A.rise),-.6,1.7);
+    part('pier'+name,'courtBrick',cut(box(A.cell,.24,8.65,0,.12),box(q,1,8.9,0,.2,3.42)));
+    part('jamb'+name,'courtBrick',cut(box(A.cell,1.04,5.1,0,.58),hole));
+    part('head'+name,'courtChevron',cut(box(q+.1,1.04,2.78,0,.58,6.49),hole));
+    part('back'+name,'courtBrick',cut(box(A.cell,.86,3.55,0,.67,6.875),hole));
+  }
+  function palace(F,wing,D,west=false){
+    const {b,p,sub}=F, {talar:h0,L,bays,blind,end}=wing, Z=FLOOR, up=Z-.57;
+    const back=west?8.85:7.4, rear=back-.34, m=h0+.85, q=west?.85:.75, A=2.52*q, a=(A+h0)/2, aw=h0-A;
+    // Rooms, passages and talar share one floor; each door bay climbs to it by steps inside its own opening.
+    b('floor',0,(.75+back)/2,.02,2*L,back-.75,Z-.02);
+    b('floor',0,.39,.02,2*m,.72,Z-.02);
+    b('stone',0,0,0,2*m-.02,.08,Z-.02);
+    b('roof',0,D/2,8.65,2*m,D,.2);
     // The lintel on the columns: a plastered soffit; its face is brick (north, south) or red-brown timber (west).
-    b('lime',0,.45,7.93,12.8,.88,.5);
-    b(west?'eavesWood':'courtBrick',0,.005,7.94,12.8,.03,.6);
+    b('lime',0,.45,LINTEL,2*h0,.88,.5);
+    b(west?'eavesWood':'courtBrick',0,.005,LINTEL+.01,2*h0,.03,.6);
     // The wooden eaves and the brick parapet above them run level over the talar and the wings; both are runtime
     // parts (parts/eaves.js, parts/brick-parapet.js).
-    b('sand',0,D/2,8.49,15.2,D,.17);
-    b('cedar',0,2.58,8.38,13.16,5.28,.12);
+    b('sand',0,D/2,8.49,2*m,D,.17);
+    b('cedar',0,3.05,8.38,2*h0+.3,4.6,.12);
     for(const s of [-1,1]){
-      // The wide centre iwan has doorways in both returns.
-      door(sub(s*7,2.92,90),0,0,5.84,8.51,2.04,1.2,3.42);
-      b('lime',s*7,(5.84+back)/2,.57,1.2,back-5.84,7.95);
-      b('gilt',s*6.38,2.54,7.36,.08,5.1,.88);
-      b('chalk',s*6.33,2.54,4.36,.16,5.1,.13);
-      b('lime',s*4.46,5.39,.57,3.89,.59,7.94);
-      b('stone',s*4.46,5.08,.57,3.89,.06,1.04);
-      b('gilt',s*4.46,5.04,7.36,3.89,.06,.88);
-      p('painting',s*4.46,5.035,4.52,0,.75,1,.89);
-      b('wood',s*4.46,4.99,.57,1.69,.095,2.72);
+      // The iwan has doorways in both returns.
+      const first=bays.find(x=>x.s===s&&x.j===0), lo=Math.abs(first.u)-first.half;
+      b('courtBrick',s*(h0+lo)/2,.15,0,lo-h0,.3,8.65);
+      door(sub(s*(h0+.425),3.07,90),0,0,5.54,8.51,1.8,.85);
+      b('lime',s*(h0+.425),(5.84+back)/2,Z,.85,back-5.84,7.41);
+      b('lime',s*a,5.39,Z,aw,.59,7.41);
+      b('stone',s*a,5.08,Z,aw,.06,1.04);
+      b('gilt',s*a,5.04,7.36,aw,.06,.88);
+      p('painting',s*a,5.035,4.92,0,.55,1,.75);
+      b('wood',s*a,4.99,Z,1.25,.095,2.5);
       for(const j of [-1,1]) for(let k=0;k<3;k++)
-        b('glass',s*4.46+j*.389,4.93,1.87+.445*k,.67,.042,.36);
-      b('chalk',s*4.46,4.99,4.36,3.89,.19,.13);
-      b('lime',s*2.52,6.1,.57,.2,2.02,5);
-      const c=s*(L+m)/2;
+        b('glass',s*a+j*.29,4.93,2.25+.42*k,.5,.042,.34);
+      b('chalk',s*a,4.99,4.66,aw,.19,.13);
+      b('lime',s*A,6.1,Z,.2,2.02,5);
+      const c=s*(L+m)/2, e=end[s], rooms=s*(e+m)/2, long=e-m;
       if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
       b('roof',c,D/2,8.65,L-m,D,.2);
-      b('lime',c,back-.16,.57,L-m,.32,8.08);
-      b('lime',s*(L-.18),back/2,.57,.36,back,8.08);
-      b('stone',c,rear,.57,L-m,.07,1.02);
-      b('garland',c,rear-.01,1.59,L-m,.08,.13);
-      b('chalk',c,rear-.04,4.31,L-m,.19,.14);
-      b('gilt',c,rear-.01,7.12,L-m,.09,.93);
-      // Alternating broad rooms and narrower passages, with through doors
-      // placed on a common axis parallel to the court.
-      for(let j=0;j<n;j++){
-        const u=s*(m+(j+.5)*pitch), passage=j===2||(!west&&j===5);
-        p('bay',u,0,0,0,pitch/4.8); p('spandrel',u,0,0,0,pitch/4.8);
-        if(!passage){
-          p('orosi',u,.72,0,0,pitch/4.8);
-          p('sash',u,.768,0,0,pitch/4.8);
-          for(const h of [.61,4.77]) b('wood',u,.75,h,pitch*.75,.18,.11);
-          for(const offset of [-.29,-.145,0,.145,.29]) b('wood',u+offset*pitch,.76,.61,.062,.17,4.23);
-        }else{
-          p('fan',u,.72,0,0,pitch/4.8);
-          b('wood',u,.72,3.55,pitch*.75,.21,.14);
-          for(const t of [-1,1]) b('wood',u+t*pitch*.304,.72,.57,pitch*.145,.18,3);
-          b('floor',u,-.99,0,3.25,.46,.38);
-          b('floor',u,-1.43,0,3.25,.44,.19);
-        }
-        p('painting',u,rear-.014,4.62,0,.84,1,.78);
-        // Raised architraves, a painted dado and successive transverse ribs.
-        const vaultY=(rear+1.1)/2, vaultD=rear-1.1;
-        p('vault',u,vaultY,6.56,0,pitch/4.2,vaultD,1.03);
+      b('lime',c,back-.16,Z,L-m,.32,7.55);
+      for(const x of [e+.18,L-.18]) b('lime',s*x,(back+1.1)/2,Z,.36,back-1.1,7.55);
+      b('stone',rooms,rear,Z,long,.07,1.02);
+      b('garland',rooms,rear-.01,Z+1.02,long,.08,.13);
+      b('chalk',rooms,rear-.04,4.61,long,.19,.14);
+      b('gilt',rooms,rear-.01,7.12,long,.09,.93);
+    }
+    // Beyond the last room the front is blind to the corner.
+    for(const {u,kind,k,half} of blind){
+      const K=kind==='wide'?'Wide':'Door';
+      for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
+      b('courtBrick',u,.62,0,2*half-.1,.7,8.6);
+      b('stone',u,0,0,2*half,.08,Z-.02);
+    }
+    // Wide rooms alternate with narrow entrance passages, with through doors
+    // placed on a common axis parallel to the court.
+    const vaultY=(rear+1.1)/2, vaultD=rear-1.1;
+    for(const {u,s,j,kind,k,half} of bays){
+      const K=kind==='wide'?'Wide':'Door', cell=2*half, n=cell/5.3, w=(kind==='wide'?WIDE:DOOR).w*k;
+      for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
+      if(kind==='wide'){
+        b('stone',u,0,0,cell,.08,Z-.02);
+        b('floor',u,.53,.02,w,.46,Z-.02);
+      }else{
         for(const t of [-1,1]) {
-          const v=vaultY+t*vaultD*.29;
-          p('vault',u,v,6.28,0,pitch/4.2,.31,1.04);
-          p('ivory',u,v-.15,6.27,0,pitch/4.2);
-          for(let k=-2;k<=2;k++) p('pendant',u+k*.64,v,7.49-.285*Math.abs(k),0,.82,.92,1.15);
-          b('gilt',u+t*1.65,rear-.056,1.77,.43,.12,5.3);
+          b('stone',u+t*(cell+w)/4,0,0,(cell-w)/2,.08,Z-.02);
+          b('lime',u+t*(w/2-.04),.85,0,.12,1.3,3.96);
         }
-        // Painted vault soffit and the upper blind panel opposite each sash.
-        b('gilt',u,vaultY,8.21,pitch,vaultD,.17);
-        p('ivory',u,rear-.042,5.97,0,.63,1,.59);
-        for(const t of [-1,1]) b('chalk',u+t*1.34,rear-.042,4.44,.06,.11,1.58);
-        if(j>0 && (j===2||j===3||j===5||j===6)){
-          door(sub(s*(m+j*pitch),vaultY,90),0,0,vaultD+.05);
-        }
-        if(j===0||j===3||j===6){
-          b('rug',u+s*pitch/2,vaultY,.575,6.6,4.28,.024);
-        }
+        // four risers of 27.5 cm inside the opening, the lowest just out of the wall line (r0479, r0110)
+        for(let i=0;i<3;i++) b('floor',u,(.75-.24+.33*i)/2,0,w-.16,.99-.33*i,.275*(i+1));
+        b('lime',u,.82,3.9,w,1.44,.1);
       }
+      p('painting',u,rear-.014,4.92,0,.84*n,1,.7);
+      p('vault',u,vaultY,6.56,0,cell/4.2,vaultD,1.03);
+      for(const t of [-1,1]) {
+        const v=vaultY+t*vaultD*.29;
+        p('vault',u,v,6.28,0,cell/4.2,.31,1.04);
+        p('ivory',u,v-.15,6.27,0,cell/4.2);
+        for(let i=-2;i<=2;i++) p('pendant',u+i*.64*n,v,7.49-.285*Math.abs(i),0,.82*n,.92,1.15);
+        b('gilt',u+t*1.75*n,rear-.056,1.77+up,.43*n,.12,4.8);
+      }
+      // Painted vault soffit and the upper blind panel opposite each window.
+      b('gilt',u,vaultY,8.21,cell,vaultD,.17);
+      p('ivory',u,rear-.042,5.97,0,.63*n,1,.59);
+      if(j>0) door(sub(u-s*half,vaultY,90),0,0,vaultD+.05);
+      if(kind==='wide') b('rug',u,vaultY,Z+.005,3.4,4.28,.024);
     }
     // Central shahneshin, a five-sided recess under a honeycomb half-vault.
-    p('alcove',0,5.39,5.26,0,1.26,.63,1.1);
-    p('ivory',0,5.05,5.26,0,1.19,1,1.32);
-    b('lime',0,5.39,7.55,5.04,.63,.95);
+    p('alcove',0,5.39,5.26,0,A/2,.63,1.1);
+    p('ivory',0,5.05,5.26,0,A/2*.945,1,1.32);
+    b('lime',0,5.39,7.55,2*A,.63,.95);
     for(let k=-2;k<=2;k++){
-      const lip=sub(0,4.5,-k*27), r=2.54;
-      lip.b('lime',0,r,.57,1.33,.28,7.88);
-      lip.b('stone',0,r-.15,.57,1.19,.06,1);
-      lip.p('painting',0,r-.162,2.04,0,.35,1,.65);
+      const lip=sub(0,4.85,-k*27), r=2.54*q;
+      lip.b('lime',0,r,Z,1.33*q,.28,7.35);
+      lip.b('stone',0,r-.15,Z,1.19*q,.06,1);
+      lip.p('painting',0,r-.162,2.54,0,.35*q,1,.6);
       for(let j=0;j<4;j++) for(let i=-1;i<=1;i++)
-        lip.p('cell',i*(.38-j*.06),r-.31-j*.34,5.19+j*.48,0,.55-j*.08);
+        lip.p('cell',i*(.38-j*.06)*q,r-(.31+j*.34)*q,5.19+j*.48,0,(.55-j*.08)*q,q);
     }
-    b('lime',0,6.41,7.59,5.25,2.6,.92);
-    b('stone',0,5.64,.575,4.84,1.13,.16);
-    b('stone',0,6.48,.575,3.61,.6,.16);
-    if(west) b('brick',0,9.97,0,15.2,5.26,8.51);
+    b('lime',0,6.41,7.59,2*A+.2,2.6,.92);
+    b('stone',0,5.64,Z,2*A-.2,1.13,.16);
+    b('stone',0,6.38,Z,2*A-1.2,.6,.16);
+    if(west) b('brick',0,9.97,0,2*m,5.26,8.51);
   }
-  palace(frame(0,46.8,0),36.4,12.6,true);
-  palace(frame(-36.4,0,90),46.8,7.4);
-  palace(frame(36.4,0,-90),46.8,7.4);
+  palace(frame(0,46.8,0),WINGS.west,12.6,true);
+  palace(frame(-36.4,0,90),WINGS.south,7.4);
+  palace(frame(36.4,0,-90),WINGS.north,7.4);
 
   // East range. The two axial openings lead into an octagonal hashti.
   const east=frame(0,-46.8,180), {b,p,sub}=east;

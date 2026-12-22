@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 05
+- Changed: windows and doors on the real plan: star lattices, clear sashes, door bays with steps and handrails
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-05.md
+
 ## 2026-12-22: build step 04
 - Changed: stone columns in the north and south talars and spiral wooden ones in the west, with muqarnas capitals
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
@@ -24,6 +29,13 @@
 - Changed: courtyard walls in buff brick with zigzag spandrels, white lime plaster and cream stone
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
 - Details and what is left: briefs/step-01.md
+
+## 2026-12-22: orange-tree trunks, street camera, frame order, favicon (commit 62716df)
+- Changed: courtyard citrus trunks thinner (radius 0.014 h) and dark grey-brown bark, crowns 8% lower, as in the courtyard photos; the default street camera lowered to 1.7 m and turned so the SE tower's lean reads against the sky (lean angle unchanged); walls and paving drawn before the leaf cards (no visible change); scene pages no longer request /favicon.ico.
+- Measured: GPU time 3.2–4.0 ms per view at 2560×1600 (timer query), within the 6 ms budget; earlier 9–18 ms readings were machine contention.
+- Reviewed by: the orchestrator against Commons photos; the owner approved each fix from before/after pairs.
+- Held back (made, approved, not shipped until the Arg itself is complete): plaza stone slabs, lamp posts and people (patches in the work folder pass2/fix-1.patch, fix-2.patch).
+- Left: a full inventory of every interior and exterior part against plans and photos is next.
 
 ## 2026-12-22: new courtyard water (commit 8303f78)
 - Changed: the channel water reflects the sky (Fresnel term), with slow scrolling ripples (normal map) and the stone bottom showing near the rims; dark blue with moon glints at night. Files: src/scenes/arg-karim-khan/surfaces.js, src/scenes/arg-karim-khan.js.

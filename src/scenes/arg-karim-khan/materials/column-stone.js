@@ -34,7 +34,7 @@ export function columnStone() {
     for (let c = 0; c < 3; c++) im.data[p + c] = (im.data[p + c] * (1 - wear) + base[c] * wear) * l * (c === 2 ? 1 - .06 * cloud : 1);
   }
   g.putImageData(im, 0, 0);
-  return nightGlow(new MeshStandardMaterial({ map: texture(g), roughness: .8 }), { wash: .1, up: 1.1, y0: .57, fade: .55 });
+  return nightGlow(new MeshStandardMaterial({ map: texture(g), roughness: .8 }), { wash: .1, up: 1.1, y0: 1.1, fade: .55 });
 }
 
 export function build() { return columnStone(); }

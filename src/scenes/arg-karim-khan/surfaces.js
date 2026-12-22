@@ -283,7 +283,7 @@ export function surfaces(night) {
         if(deep>1.07 && max(q.x,q.y)<-3. && site.z<46.8 && site.y<8.43){
           float a=abs(site.x)>36.4?site.z:site.x;
           float strip=pow(max(0.,cos((a-10.)*1.284)),4.);
-          float rugEdge=smoothstep(.57,1.04,site.y);
+          float rugEdge=smoothstep(1.1,1.57,site.y);
           float spill=(.7+.7*strip)*exp(-.31*(deep-1.));
           reflectedLight.indirectDiffuse*=.48+spill*.41+.06*rugEdge;
           reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.78,.56)*(.096+spill*.61);
