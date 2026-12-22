@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 04
+- Changed: stone columns in the north and south talars and spiral wooden ones in the west, with muqarnas capitals
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-04.md
+
 ## 2026-12-22: build step 03
 - Changed: brick parapet with raised lozenges above the eaves, level all round the court
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

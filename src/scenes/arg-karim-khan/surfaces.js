@@ -8,6 +8,7 @@ import { limewash } from './materials/limewash.js';
 import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
 import { courtBrick, courtInfill } from './materials/court-brick.js';
+import { eavesTimber } from './materials/eaves-wood.js';
 
 // Citrus bark: dark grey-brown with fine vertical fissures and paler patches.
 function barkTexture() {
@@ -181,7 +182,7 @@ export function surfaces(night) {
     sheet:mat({color:0xb4cad5,roughness:.58,metalness:.13}),
     asphalt:mat({color:0x6d7075,roughness:.92}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
-    glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), bark:mat({map:barkTexture(),roughness:.95}), iron:mat({color:0x2b2826}),
+    glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), eavesWood:mat({map:eavesTimber().map}), bark:mat({map:barkTexture(),roughness:.95}), iron:mat({color:0x2b2826}),
     mural:mat({map:mural(),roughness:.53}), water:water(night),
     brass:mat({color:0xe2cf9f,metalness:.21,roughness:.28}), pot:mat({color:0xbd6e43}),
     turf:mat({map:landscape(false),color:0x728c3e})

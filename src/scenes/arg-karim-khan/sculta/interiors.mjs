@@ -38,8 +38,6 @@ export function interiors(kit) {
   part('orosi','glass',profile(arch(3.595,.59,5.16,2.09),-.03,.035));
   part('sash','sash',profile(arch(3.595,.59,5.16,2.09),-.01,.01));
   part('fan','sash',profile(arch(3.595,3.62,5.16,2.09),-.01,.01));
-  part('column','wood',lathe([[0,.55],[.49,.55],[.49,.84],[.42,.89],[.41,1.04],[.35,1.08],[.27,1.22],
-    [.245,1.35],[.22,7.77],[.275,7.87],[.28,8.04],[.45,8.28],[.48,8.37],[0,8.37]],12));
   // Folded pendants and cusped soffits in the reception rooms.
   part('pendant','gilt',lathe([[0,0],[.098,.08],[.205,.21],[.26,.41],[.37,.52],[0,.52]],8));
   part('cell','chalk',cut(box(.72,.55,.66),profile(arch(.68,-.2,.05,.49),-.35,.20)));
@@ -71,15 +69,14 @@ export function interiors(kit) {
     b('floor',0,-.99,0,10,.46,.38);
     b('floor',0,-1.43,0,10,.44,.19);
     b('roof',0,D/2,8.65,15.2,D,.2);
-    b('wood',0,-.065,8.31,12.8,.75,.48);
+    // The lintel on the columns: a plastered soffit; its face is brick (north, south) or red-brown timber (west).
+    b('lime',0,.45,7.93,12.8,.88,.5);
+    b(west?'eavesWood':'courtBrick',0,.005,7.94,12.8,.03,.6);
     // The wooden eaves and the brick parapet above them run level over the talar and the wings; both are runtime
     // parts (parts/eaves.js, parts/brick-parapet.js).
     b('sand',0,D/2,8.49,15.2,D,.17);
     b('cedar',0,2.58,8.38,13.16,5.28,.12);
     for(const s of [-1,1]){
-      p('column',s*2.8,.48);
-      b('wood',s*2.8,.48,8.09,1.21,1.24,.27);
-      b('ashlar',s*2.8,.48,.56,1.1,1.1,.49);
       // The wide centre iwan has doorways in both returns.
       door(sub(s*7,2.92,90),0,0,5.84,8.51,2.04,1.2,3.42);
       b('lime',s*7,(5.84+back)/2,.57,1.2,back-5.84,7.95);
