@@ -13,7 +13,7 @@ export const meta = {
   budget: { tris: 0, textures: 2 },
 };
 export const PAVE_PX = [1024, 576];
-const TONES = [[206, 187, 161], [203, 184, 158], [208, 190, 165], [201, 182, 156], [207, 186, 163], [204, 180, 160], [199, 184, 163], [205, 188, 160], [202, 183, 157], [206, 182, 164]];
+const TONES = [[206, 187, 161], [203, 184, 158], [208, 190, 165], [201, 182, 156], [208, 189, 161], [204, 185, 160], [198, 184, 162], [205, 189, 162], [202, 184, 157], [209, 188, 160]];
 export function pavingSheet(px = 1024, metres = 9) {
   const R = rng(171), rows = []; let y = 0; while (y < metres - 0.01) { let h = R() < 0.55 ? 0.4 : 0.5; if (metres - y - h < 0.39) h = metres - y; const L = [], off = R() * 0.6; let x = 0; while (x < metres - 0.01) { let w = 0.5 + Math.round(R() * 6.5) * 0.1; if (metres - x - w < 0.5) w = metres - x; L.push({ x, w, t: TONES[Math.floor(R() * TONES.length)], v: 0.96 + R() * 0.07, s: R() * 60, a: R() * 3 }); x += w; } rows.push({ y, h, off, L }); y += h; }
   const nA = noise2(172, 24), nB = noise2(173, 96), d = new Uint8Array(px * px * 4), H = new Float32Array(px * px); let r = 0;

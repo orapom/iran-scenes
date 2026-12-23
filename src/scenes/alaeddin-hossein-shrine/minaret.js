@@ -6,7 +6,7 @@ import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, 
 import { MINARET } from './plan.js';
 import { shared } from './context.js';
 import { Bag, box, quads } from './kit.js';
-import { BANDS, SHAFT } from './sheets.js';
+import { SHAFT } from './sheets.js';
 import { rings } from './muqarnas.js';
 
 export const meta = {
@@ -25,9 +25,9 @@ export function build(ctx) {
   const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.22]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
   for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, p.getY(i) / SHAFT.h); B.add(M.shaft, shaft);
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
-  const [v0, v1] = BANDS.zalzala; ring(M.band, b0, b1, Q.r1 + 0.012, (x, v) => [x, v0 + v * (v1 - v0)]); ring(M.qadr, 1.72, 2.5, Q.r0 + 0.012, (x, v) => [x, v]);
+  ring(M.zalzala, b0, b1, Q.r1 + 0.012, (x, v) => [x, v]); ring(M.qadr, 1.72, 2.5, Q.r0 + 0.012, (x, v) => [x, v]);
   for (const [y0, y1] of [[b0 - 0.24, b0], [b1, b1 + 0.24]]) ring(M.vault, y0, y1, Q.r1 + 0.02, (x, v) => [x * 8, 0.1 + v * 0.24]);
-  for (const y of [1.66, 2.55]) B.add(M.vault, new TorusGeometry(Q.r0 + 0.01, 0.035, 6, 56).rotateX(Math.PI / 2).translate(0, y, 0));
+  for (const [y0, y1] of [[1.6, 1.72], [2.5, 2.64]]) ring(M.vault, y0, y1, Q.r0 + 0.014, (x, v) => [x * 14, 0.1 + v * 0.13]); B.add(M.toothTile, new TorusGeometry(Q.r0 + 0.008, 0.02, 6, 56).rotateX(Math.PI / 2).translate(0, 2.66, 0));   // turquoise scrolls over and under it, a yellow line on top (bl18)
   // the muqarnas, the check band under the balcony
   const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; rings(B, M.muq, y);
   const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setX(i, cu.getX(i) * 18); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));

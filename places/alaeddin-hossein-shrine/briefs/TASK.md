@@ -47,6 +47,57 @@ carpets, gravestones and any historic remains. What stands only at certain times
 - Nothing invented: a thing without a photo gets its known outline only and is listed in "Known gaps". Every new area: site map, explore, jumps, night, phone.
 - Check the parts already built against the new evidence as well, and correct proportions and details that prove wrong.
 
+## RELIGIOUS TEXTS EXACTLY AS THE ORIGINALS (owner, 23 Dec 2026, 14:15; CLAUDE.md on origin/main, section of the same name; read it first)
+The owner: «در صحنه هایی که متون دینی هست میخوام تا جای ممکن دقیقا مثل اصلش با همون شکل و فونت و اندازه و رنگ و متن باشه. خیلی دقیق».
+From the next step on, before polishing anything else:
+1. **Table** in NOTES.md, "Inscriptions": one row for EVERY text of the place, outside and inside (front's bands and piers, the names, the minarets' bands, dome's drum and base, the red line on the roof,
+   gate canopy, sign box, side and west faces, porticos, great iwan, gold doors, tomb chamber, zarih with its flowers, medallions and plaque, halls, mosque, seminary, flags, cloths): words, script, layout
+   (levels, line breaks, which word stands where), height and length in metres, colours and ground, material, photo it was read on, edition checked against (Quran: Tanzil, by machine), what is still ours.
+2. **Look for closer photos and videos** of what was not read: the nine names, the three long panels, the west face's band and cartouches, the halls' bands, the frieze under the dome, the zarih's medallions and
+   plaque, the seminary panel's middle and arch, the fourfold name over the dome's window. Fetch originals at full size and straighten the panel (`.work/rect.py`). Log every search, also those that gave nothing.
+3. **Measure** each band's line on the straightened photo (letter heights, levels, where words overlap): this feeds the shared lettering `src/lib/script/` (thuluth on levels, nastaliq, square Kufic), which the
+   orchestrator session is making. Do not make a second such library. Change over when its hash is written in PROGRESS.md; until then draw only what your present means already do truly well.
+4. **Never guess.** What cannot be read stays a plain band. Nothing cut off, nothing on ground that is walked on. Nothing reversed, except where the original itself is a mirrored piece (the dome's base): then the
+   photo that shows it is named in the table. No photo and no texture from one is shipped.
+5. **Read back:** each drawn line is read letter by letter from a rendered frame by a separate worker that was not told the text; its answer goes in `reviews/`. A mismatch is mended before publishing.
+6. Rows marked (D) in NOTES.md rest on deduction: find a photo, or prove them by length and legible words, or make that stretch a plain band again.
+7. `texts` becomes a part of its own in the scores: add it once at the end of `reviews/score-spots.json` (front band, a pier strip, minaret band, dome base, east band, zarih: each spot square to the line and near enough to read it, with the photo it was read on). Never change those spots later.
+
+## PARTS WITHOUT ANY PICTURE (owner answered 23 Dec 2026, 14:35: has no photos; do not ask again)
+The owner asked for these parts by name, so they are not left empty for ever. Once more search (videos of ceremonies, prayers, news, the seminary, the halls' opening); then build what is still unseen soberly:
+- **Water coolers in the court:** the ordinary stainless-steel public cooler with taps, tray, drain and cup rack, at a sensible spot (shade, a wall with water and power near), few, small, no words or marks.
+- **North hall inside:** its known shell and windows, structure on the grid of the hall beside it, plain plaster, carpets, lamps. No mirror work, no ornament, no writing.
+- **Seminary's cells, clock tower's inside:** plain rooms with what such rooms always have (carpet, shelf, lamp; stair, clock works), from the outside's doors and windows.
+Each such thing: "assumed" in NOTES.md with the reasons, and its name on the site map says so: «(حدسی، بی‌عکس)» / "(assumed, no picture)". A picture found later replaces it. This never holds for writing: unread texts stay plain bands.
+Order: after the religious texts' table and search, beside the worst findings of the scores.
+
+## THE NATIONAL FLAG, EXACT (owner, 23 Dec 2026, relayed 16:05; do it in the running pass)
+"anywhere that an iran flag is present, i want sessions to make sure its the official exact islamic republice of iran flag".
+- `flags.js` draws the national flag by hand (own colours, outlined emblem, no writing). Replace that drawing with the shared `src/lib/flag.js` (on origin/main since ec8af056; take the file and whatever
+  it imports from origin/main unchanged, never edit or copy it into the scene). For our own cloth and wind: `iranFlagTexture(1024)` or `drawIranFlag(g, x, y, w)`; or the whole `iranFlag({ w, wind })`.
+- The cloth of the national flag becomes 7:4 (now about 1.5 x 0.95 m). The plain green flags keep their own cloth and sheet.
+- The writing reads the right way round on BOTH faces (second face with u turned), and the emblem is upright; green on top; hoist at the pole.
+- Look through the whole scene for any other national flag, painted, hung, on signs, in streets, square, seminary, inside: the same one there. Mend the comments and `meta` that say the writing is left out.
+- Check: both faces from near, day and night, no console errors; opening view sound. Publish at once as its own step, log hash and time in PROGRESS.md.
+
+## THE FATIMIYYA TENT AND THE TWO WATER COOLERS (owner, 23 Dec 2026, 16:40, with a screenshot of the live scene; first thing after the publish in hand)
+The owner knows the place: «اونجایی که نوشتی باغ گرد، اون در خیمه فاطمیه است. اگه تونستی عکسای بیشتر ازش پیدا کن و خودش و پرچماش اینا رو درست کن. جلوی اون یه خورده سمت راست خیمه فاطمیه، بعد از این درخت بزرگه، جلوی
+اون چیزای قرمز و آبی 2 تا آبسردکن اونجاست، 2 تا آبسردکن مربعی با جالیبانی یا اینجور چیزا.»
+**1. «خیمهٔ فاطمیه» / "The Fatimiyya tent"** is what we call «باغچهٔ گرد» (precinct-plan.js BED: x 56, z -23, r 8.3). Rename it so on the site map, in `meta`, README and NOTES.
+- Known from v-kwn93s7-105 and -107 (enlarged by the orchestrator): a cream stone rim that people sit on, and ON it, all along, a dark near-black printed cloth, about a child's height with the rim, hung from a straight top line, its
+  lower edge toothed; on it a row of large pale round medallions with writing, one of them red inside, and at the end of the run a coloured printed piece (red, blue, gold); trees and shrubs inside, small pale pennants above the edge.
+  Ours has the cloth low and before the rim, with white flower rosettes, a brown bare floor and red bricks: wrong. Give the true height, medallions, toothed hem, pennants, dense planting.
+- The writing on the medallions is not legible there: no invented words (plain rings and arabesque until read).
+- Search more, above all videos (480x270 frames are all we have: get kwn93s7 at its best size, every frame of 95-115 s; other videos of the court in Muharram, Safar, Fatimiyya 1403-1405; aparat, map reviews, the shrine's own channels and
+  site): «خیمه فاطمیه», «خیمه معرفت», «بیت‌الزهرا» («صحن شرقی»), «موکب», «چای‌خانه» with «سید علاءالدین حسین» / «آستانه شیراز». The orchestrator's four web searches gave no picture: only that an exhibition «بیت‌الزهرا» was set in the east
+  court, and tents «خیمه معرفت» beside the shrine in Muharram. Look too at the newest satellite pictures: is a roof or tent top to be seen over the circle, posts, ropes?
+- Is there a roofed tent as well as the ring? Not known; the orchestrator asks the owner. Until then the ring as in the frames, with its flags and pennants; no roof invented.
+**2. Two water coolers**, square stainless-steel cases with taps, tray and a cup holder, standing side by side in front (court side, west) of the red and blue awnings, to the right of the tent as one looks east from the court, past the big tree:
+about x 46.2, z -6.6 and -5.2, their fronts to the west, backs to the red awning (KIOSK.red x 47.8..54.2, z -7..-2.5). Place: B, the owner's word; look: square case about 0.6 x 0.6 x 1.3 m, C. Correct the spot if a picture shows it.
+Take away the three coolers assumed before (two by the seminary's wall, one by the halls): nobody saw them there. Rename on the map without «حدسی».
+**3. Also seen on the owner's screenshot:** in the explore view the day is very dark and brown, tree and wall shadows almost black: compare with a photo of the court by day and lighten; the visitors are featureless cones from above; the bench tops are split.
+Publish as its own step; frame from the owner's spot (about x 24, y 14, z -11, looking east) day and night into .work/shots.
+
 ## Where you work
 - Your folder is this worktree (`git rev-parse --show-toplevel`), current with origin/main. Never write to the main clone.
 - Yours: src/scenes/alaeddin-hossein-shrine.js, src/scenes/alaeddin-hossein-shrine/, places/alaeddin-hossein-shrine/,

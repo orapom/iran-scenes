@@ -1,5 +1,6 @@
 // The smaller painted sheets: the inscription bands (confirmed texts only, NOTES.md#inscriptions), the
 // minaret's lozenge tile, the tiles inside the iwan and the porch, plain brick.
+import { layout, letters, write } from './two-level.js';
 import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
@@ -18,25 +19,19 @@ export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = nul
   const sx = (x1 - x0) / row.w, sy = em / 1000 * tall; g.save(); g.fillStyle = col; g.transform(sx, 0, 0, sy, x0, y);
   for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i], set)); if (bold) { g.strokeStyle = col; g.lineWidth = bold; g.lineJoin = 'round'; g.stroke(glyph(row.g[i], set)); } g.restore(); } g.restore();
 }
-// The front's band: the long middle panel (the Verse of Light) and the two side panels with pointed ends; and the
-// minarets' band (sura al-Zalzala). uv rows: [v0, v1] of each in the sheet.
-export const BANDS = { nur: [0.75, 1], fil: [0.5, 0.75], fajr: [0.25, 0.5], zalzala: [0, 0.25] };
+// The front's band: the long middle panel (the Verse of Light) and the two side panels with pointed ends (the minarets' bands: minaret-bands.js). uv rows: [v0, v1] of each in the sheet.
+export const BANDS = { nur: [2 / 3, 1], fil: [1 / 3, 2 / 3], fajr: [0, 1 / 3] };
 export function bandSheet(k = 1) {
-  const W = Math.round(4096 * k), h = Math.round(256 * k), [c, g] = canvas(W, h * 4), navy = '#232a5e', ink = '#f1eee4';
+  const W = Math.round(4096 * k), h = Math.round(256 * k), [c, g] = canvas(W, h * 3), navy = '#232a5e', ink = '#f1eee4';
   const ground = (y, gr, m = 0.5) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); if (m === 0.5) khatai(P, P.rect(0, 0, W / h, 1), { ground: gr, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); else arab(P, P.rect(0, 0, W / h, 1), { ground: gr, line: m === 0.5 ? '#39458a' : '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: m, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, y); };
-  const rows = (t, y, x0, x1, em, tall) => { const [a, b] = TEXTS[t]; line(g, a, x0, x1, y + h * 0.86, em * h * 1.4, ink, tall, 20); line(g, b, x0, x1, y + h * 0.52, em * h * 1.4, ink, tall, 20); };
+// one line on two levels, each word where c2017-1 shows it at 4160 px (0 below, 1 above); the side panels have a pale line between the levels
+  const LEVEL = { nur: '0100' + '1000' + '1101' + '0001' + '0001' + '0010' + '0010' + '1001' + '0010' + '0110' + '1010' + '0100' + '1001' + '0101', fil: '0101' + '101' + '0010' + '10100' + '1100' + '1010' + '010', fajr: '0101' + '0001' + '0100' + '1110' + '01' }, set = (t, y, x0, x1, o) => write(g, layout(t, LEVEL[t], x1, (x1 - x0) / letters(t)), y, h, { ink, ground: navy, ...o });
   const frame = (y, col) => { g.strokeStyle = col; g.lineWidth = h * 0.09; g.strokeRect(0, y + h * 0.045, W, h * 0.91); g.strokeStyle = ink; g.lineWidth = Math.max(1, h * 0.012); g.strokeRect(h * 0.1, y + h * 0.1, W - h * 0.2, h * 0.8); };
-  ground(0, navy); rows('nur', 0, h * 0.18, W - h * 0.18, 0.3, 1.05); frame(0, COL.turqD);
-  for (const [t, i] of [['fil', 1], ['fajr', 2]]) { const y = i * h, e = W * 0.07;   // side panels: W px for 4.9 m, so letters are drawn wider and squeezed by the uv
+  ground(0, navy); g.fillStyle = 'rgba(31,34,80,0.62)'; g.fillRect(0, 0, W, h); set('nur', 0, h * 0.2, W - h * 0.2, { base: [0.752, 0.422], em: 0.262, tall: 1.12, top: 0.115, stem: 0.0105, bold: 44 }); frame(0, COL.turqD);
+  for (const [t, i] of [['fil', 1], ['fajr', 2]]) { const y = i * h, e = W * 0.058;   // side panels: W px for 4.9 m, so letters are drawn wider and squeezed by the uv
     ground(y, COL.turqD, 0.8); const pts = [[e, 0.5], [e * 1.9, 0.1], [W - e * 1.9, 0.1], [W - e, 0.5], [W - e * 1.9, 0.9], [e * 1.9, 0.9]];
-    g.fillStyle = navy; g.beginPath(); pts.forEach(([x, v], j) => (j ? g.lineTo(x, y + v * h) : g.moveTo(x, y + v * h))); g.closePath(); g.fill(); g.strokeStyle = COL.rust; g.lineWidth = 3; g.stroke(); rows(t, y, e * 1.75, W - e * 1.75, 0.3, 1.1); frame(y, '#9a9a94'); }
-  { const y = 3 * h; ground(y, navy); rows('zalzala', y, 6, W - 6, 0.3, 1.2); g.fillStyle = ink; g.fillRect(0, y + 1, W, h * 0.02); g.fillRect(0, y + h * 0.97, W, h * 0.02); }
+    g.fillStyle = navy; g.beginPath(); pts.forEach(([x, v], j) => (j ? g.lineTo(x, y + v * h) : g.moveTo(x, y + v * h))); g.closePath(); g.fill(); g.strokeStyle = COL.rust; g.lineWidth = 3; g.stroke(); g.fillStyle = ink; g.fillRect(e * 1.5, y + h * 0.49, W - e * 3, h * 0.018); set(t, y, e * 1.9, W - e * 1.9, { base: [0.765, 0.435], em: 0.25, tall: 1.12, top: 0.12, stem: 0.0095 }); frame(y, '#9a9a94'); }
   return tex(c, true);
-}
-// the lower band of the minarets: sura al-Qadr (97) in two rows parted by a white line, thick interlaced letters (photo bl18)
-export function qadrSheet(k = 1) {
-  const W = Math.round(3072 * k), h = Math.round(288 * k), [c, g] = canvas(W, h), P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, W / h, 1), { ground: '#20264f', line: '#2f8f98', cols: ['#4a62a6', '#2f8f98', '#4a62a6'], rep: 0.36, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0); const r = TEXTS.qadr[0], ink = '#f1eee4';
-  for (const y of [0.36, 0.83]) line(g, r, 4, W - 4, h * y, h * 0.4, ink, 1.0, 22); g.fillStyle = ink; for (const y of [0, 0.48, 0.975]) g.fillRect(0, h * y, W, h * 0.022); return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
 // each word in the place it has on photo c2015-minaret (units of that photo's own pixels, x from 40, y from 940), the font's letters

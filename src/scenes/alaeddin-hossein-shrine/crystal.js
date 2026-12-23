@@ -29,6 +29,8 @@ export function globe(B, M, x, y, z, top) { B.add(M.beads, sheet([[0.03, y], [0.
 export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('crystal'); great(B, M);
   { const g = new Bag(); green(g, M, 0, 4.1, 0); for (const [m, L] of g.m) for (const q of L) B.add(m, q.translate(0, 0, -4.4)); B.add(M.brass, new CylinderGeometry(0.01, 0.01, 2.8, 4).translate(0, 6.55, -4.4)); }
+  // two that hang close behind the zarih and stand over its cresting as one looks in: a broad white one, a tall warm one (int2015-1; how far behind it: D)
+  white(B, M, 0.12, 3.8, -7.6, 0.46, 7.6); { const x = -0.62, z = -7.95, q = [[0.03, 3.3], [0.24, 3.38], [0.3, 3.5], [0.2, 3.62], [0.22, 3.75], [0.15, 3.95], [0.16, 4.05], [0.07, 4.35], [0.02, 4.45]]; B.add(M.beads, sheet(q, 0.3, 20).translate(x, 0.62, z)); for (const [r, y] of [[0.3, 3.5], [0.22, 3.75], [0.16, 4.05]]) B.add(M.gold, new TorusGeometry(r, 0.012, 5, 24).rotateX(Math.PI / 2).translate(x, y + 0.62, z)); B.add(M.candle, new SphereGeometry(0.08, 8, 6).translate(x, 4.2, z)); B.add(M.brass, new CylinderGeometry(0.008, 0.008, 2.4, 4).translate(x, 6.25, z)); }
   for (const s of [-1, 1]) { white(B, M, s * 4.6, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 7.2, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 6.4, 3.6, 0, 0.5, 7.8);
     for (const z of [-4.9, -5.9, -7.2]) globe(B, M, s * 1.72, 3.0, z, 3.56); globe(B, M, s * 6.6, 2.9, -3.4, 4.3); }
   const G = new Group(); G.name = 'crystal'; G.add(B.group(false)); G.traverse((o) => { o.userData.noCollide = true; }); return G;

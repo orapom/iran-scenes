@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Shiraz
 - **Scene:** `src/scenes/alaeddin-hossein-shrine.js`, parts in `src/scenes/alaeddin-hossein-shrine/`
 - **Live:** https://orapom.github.io/iran-scenes/alaeddin-hossein-shrine/
-- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, mosque, galleries, seminary court, library and museum; the east court, streets and car parks round it; two rooms as bare envelopes (see PARTS.md)
+- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, mosque, galleries, seminary court, library and museum; the east court, streets and car parks round it; two rooms whose contents are assumed (see PARTS.md)
 
 ## What it is
 The Astaneh, the second great shrine of Shiraz: the tomb of a son of the seventh Imam, a brother of the one buried at
@@ -49,7 +49,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
-| rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
+| rooms on no picture | `rooms.js`, `north-hall.js`, `tower-works.js`, `water-coolers.js`, `room-kit.js`, `rooms-plan.js` | shells true to the outside, contents assumed; light by place in the shader, no lamps |
+| written bands | `two-level.js`, `minaret-bands.js`, `sheets.js`, `side-band.js`, `letters/` | one line on two levels, words where the photos show them |
+| star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
 | upper galleries' tiles, the zarih's cloth band and flowers | `gallery-tiles.js`, `zarih-banner.js` | mh-04, c2018; bl17 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
@@ -82,8 +84,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- **Water coolers (آبسردکن), taps, shoe racks:** the owner knows water coolers in the court; no picture found shows one, nor any tap or shoe rack outside, so none is built. Whoever knows their place and kind, please say.
-- **Envelope only (grade D):** the north hall and the clock tower inside: true size, floor, plain walls, real doors and windows, daylight, nothing else; no photo, film or plan was found.
+- **Assumed, on no picture (grade D, marked so on the map):** three water coolers, all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); the owner knows of them but has no photo. Taps and shoe racks outside: on no picture, not built.
+- **Writing:** the words are the originals', the letters a set type's; what no photo lets one read is a plain band (NOTES.md, "Inscriptions").
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
 - **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum

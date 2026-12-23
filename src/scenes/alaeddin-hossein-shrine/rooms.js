@@ -1,6 +1,6 @@
 // Two rooms of which nothing but the outside is known (grade D; no photo or plan was found in five searches): the north prayer hall, the
 // clock tower's base and hollow shaft; and the mosque, known from inside since pass 6 (mosque-inside.js). Only their envelope is built: true size, floor, plain
-// plastered walls and ceiling, the real doors and windows, daylight. No ornament, text, column or furniture is made up.
+// plastered walls and ceiling, the real doors and windows, daylight. What stands in them is assumed, soberly and marked so: north-hall.js, tower-works.js.
 import { Group } from 'three';
 import { CLOCK, HALL } from './plan.js';
 import { BASE, NORTH_HALL } from './rooms-plan.js';
@@ -12,6 +12,8 @@ import { Bag, arch, box, face, reveal } from './kit.js';
 import { longWindows } from './hall.js';
 import { field } from './yard-kit.js';
 import { roomLight, sheet } from './room-kit.js';
+import { furnishNorth } from './north-hall.js';
+import { towerWorks } from './tower-works.js';
 import { build as mosqueIn } from './mosque-inside.js';
 
 export const meta = {
@@ -40,7 +42,7 @@ function northHall(ctx, I) {
   panes(B, I, m, e, 0.4, (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.ze)); panes(B, I, m, w, 0.4, (g) => g.rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z0));
   // the backs of the eleven doors to the south hall; the middle one stands open
   for (const h of d) { const put = (k, g) => B.add(k, g.rotateY(Math.PI).translate(Q.x1, 0, Q.z0)); if (Math.abs(Q.x1 - h.x) < 1) continue; put(I.dark, face(arch(h, 12)).translate(0, 0, -0.06)); for (const y of [0.1, 0.9, 1.7, 2.4]) put(I.wood, box(h.x - 1.2, h.x + 1.2, y, y + 0.07, -0.06, -0.03)); for (const k of [-0.62, 0, 0.62]) put(I.wood, box(h.x + k - 0.04, h.x + k + 0.04, 0.05, 2.4, -0.06, -0.03)); }
-  void HALL; return group('north-hall', B, F, b);
+  furnishNorth(B, F, R, I); void HALL; return group('north-hall', B, F, b);
 }
 function towerIn(ctx, I) {
   const { M } = shared(ctx);
@@ -52,7 +54,7 @@ function towerIn(ctx, I) {
   // the shaft: smooth walls, the light of its paired arches coming through the pierced screens
   for (let k = 0; k < 4; k++) { const W = [], side = k % 2; for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85; for (const q of [-1, 1]) W.push({ x: h + q * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 }); }
     const set = (g) => g.translate(-h, 0, -h).rotateY(k * Math.PI / 2).translate(cx, 0, cz); B.add(m, set(face([[0, Q.top], [2 * h, Q.top], [2 * h, top], [0, top]], W.map((o) => arch(o))))); panes(B, I, m, W, 0.03, set, true); for (const o of W) B.add(M.pierced, set(face(arch(o, 12), [], { u0: o.x, su: SCREEN[0], sv: SCREEN[1] }).translate(0, 0, -0.015))); } B.add(m, box(cx - h, cx + h, top, top + 0.05, cz - h, cz + h));
-  return group('tower-in', B, F, b);
+  towerWorks(B, R); return group('tower-in', B, F, [b[0], b[1], b[2], top, b[4], b[5]]);
 }
 export function build(ctx) {
   const I = inside(ctx).M, G = new Group(); G.name = 'rooms'; for (const g of [mosqueIn(ctx), northHall(ctx, I), towerIn(ctx, I)]) G.add(g);

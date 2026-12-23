@@ -47,7 +47,7 @@ function half(M) {   // the right half, face at z = 0
   // the porch (mh-04, bl09, bl14): two vaulted bays in small rosette mosaic between ribs of yellow brick, a blind arch round the small door at the
   // back of the inner one; the way into the side portico (porticos.js) in a broad frame of brick with a strip of blue ten-petalled stars
   const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, dw2 = { x: 11.0, w: 2.3, y0: 0.02, spring: 3.0, apex: 4.5 }, xm = 6.75, D5 = -T - zb, SP = 4.35, AP = 5.5;
-  const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g) => B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z)));
+  const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g) => { B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z))); B.add(M.edging, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t), w: o.w + 2 * w, apex: o.apex + w * 1.15 }, 14), 0.05, 0.012).translate(0, 0, z))); };   // brick, and round it a thin line of pale dots (bl09)
   B.add(M.pGrid, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], [arch(dw), arch(dw2)]).translate(0, 0, zb));
   { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09); rib({ ...dw, y0: t }, zb, 0.1, 0.05); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false));
     const x = dw.x - dw.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); }   // its leaf standing open on the stair (stairs.js)
@@ -68,7 +68,7 @@ function half(M) {   // the right half, face at z = 0
   B.add(M.pCourse, back(reveal(arch(w), 0, -0.35, false))); const N = nicheGeometry({ w: u.w, spring: u.spring, apex: u.apex, y0: u.y0, d: 1.05 }); N.translate(u.x, 0, 0); B.add(M.iwanSide, back(N));
   B.add(M.iwanAmber, back(face([[u.x - 1.0, 5.05], [u.x - 1.0, 5.62], [u.x + 1.0, 5.62], [u.x + 1.0, 5.05]]).translate(0, 0, 0.02))); for (const y of [4.95, 5.62]) B.add(M.pBrick, back(box(u.x - 1.1, u.x + 1.1, y, y + 0.1, 0, 0.07)));   // a yellow panel under the rail (bl09)
   { const R = new Bag(); rail(R, M, u.x, u.w, u.y0, u.y0 + 0.85, -0.08); for (const [m, L] of R.m) for (const g of L) B.add(m, back(g)); }
-  B.add(M.pStone, back(box(0, D / 2 - 0.99, 0, t, 0, 0.05))); B.add(M.pStone, back(box(D / 2 + 0.99, D, 0, t, 0, 0.05)));
+  B.add(M.pStone, back(box(0, D / 2 - 0.99, 0, t, -0.03, 0.05))); B.add(M.pStone, back(box(D / 2 + 0.99, D, 0, t, -0.03, 0.05)));
   // the reveal of the iwan's own arch
   edge(B, M, { x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex });
   void turn; return B;

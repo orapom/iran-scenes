@@ -1,6 +1,7 @@
 // The site map of the shrine of Sayyid Ala al-Din Husayn (src/lib/sitemap/README.md), north up, in the scene's metres;
 // set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms of which only the envelope is known say so
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
+import { COOLERS } from './water-coolers.js';
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
@@ -45,12 +46,13 @@ export const sitemap = {
     a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
     a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, HALL_RIM, { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
     a('hall-south', 'شبستان جنوبی (درون)', 'The south hall, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -21], goto: go(19, -11.5, 1.05, 0.12) }),
-    a('hall-north', 'شبستان شمالی (درون، تنها پوسته)', 'The north hall, inside (envelope only)', 'hall', 'g', false, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -52] }),
+    a('hall-north', 'شبستان شمالی، درون (حدسی، بی‌عکس)', 'The north hall, inside (assumed, no picture)', 'hall', 'g', true, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -52], goto: go(1.5, -36, 0.1, 0.1) }),
     a('mosque', 'مسجد', 'The mosque', 'building', 'g', true, box(MOSQUE.x0, MOSQUE.x1, MOSQUE.z0, MOSQUE.z1), { h: 6.4, part: P + 'buildings', goto: go(2, 29, E, 0.06) }),
     a('mosque-in', 'درون مسجد', 'The mosque, inside', 'hall', 'g', true, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true, goto: go(12.6, 29, E, 0.12) }),
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),
     a('clock-base', 'بنای پای برج', "The tower's base", 'building', 'g', true, box(b.x0, b.x1, b.z0, b.z1), { h: 5.4, nolabel: true, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.1) }),
-    a('tower-in', 'درون پای برج (تنها پوسته)', "Inside the tower's base (envelope only)", 'room', 'g', false, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true }),
+    a('tower-in', 'درون برج ساعت (حدسی، بی‌عکس)', 'Inside the clock tower (assumed, no picture)', 'room', 'g', true, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true, goto: go(-24.4, 27.2, 1.35, 0.25) }),
+    ...COOLERS.map(([x, z], i) => a('cooler-' + i, 'آبسردکن (حدسی، بی‌عکس)', 'Water cooler (assumed, no picture)', 'area', 'g', true, box(x, x + 0.7, z - 0.7, z + 0.7), { part: P + 'court-things', nolabel: true, goto: go(x + 3.2, z, W, 0.05) })),
     a('seminary', 'مدرسهٔ محمودیه', 'The Mahmudiyya seminary', 'building', 'g', true, box(WEST.x0, WEST.x1, WEST.z0, WEST.z1), { h: 5.6, part: P + 'seminary', label: [-48, 17], goto: go(-28, 14, 1.35, 0.08) }),
     a('seminary-garden', 'باغچهٔ مدرسه', "The seminary's garden", 'garden', 'g', true, box(WEST.court[0], WEST.court[1], WEST.court[2], WEST.court[3]), { part: P + 'seminary', goto: go(-49.6, 5, 0.5, 0.05) }),
     a('seminary-corner', 'گوشهٔ پخ حیاط با کاشی مربع', "The garden court's cut corner, with its square tile panel", 'area', 'g', true, [[WEST.court[1], WEST.court[3] - 1.7], [WEST.court[1], WEST.court[3]], [WEST.court[1] - 1.7, WEST.court[3]]], { part: P + 'seminary', nolabel: true, goto: go(-47.2, 6.2, -1.45, 0.3) }),

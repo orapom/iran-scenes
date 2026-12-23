@@ -29,22 +29,15 @@ def shaped(ttf, text, wght=None):
 
 GLYPHS = {}
 am, na, q = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3]))
-def rows(text):
-    w = text.split(); n = sum(map(len, w)); c = 0
-    for i, t in enumerate(w):
-        c += len(t)
-        if c >= n / 2: return [' '.join(w[:i + 1]), ' '.join(w[i + 1:])]
 bism = 'بسم الله الرحمن الرحيم '
 nur = 'قال الله تبارك وتعالى ' + q['24:35'][0].translate({ord(c): None for c in '۞ۚۖۗ'}) + ' صدق الله العلي العظيم'
 T = {'fil': ' '.join(q['105']), 'fajr': bism + ' '.join(q['89'][26:30]), 'nur': ' '.join(nur.split()), 'zalzala': ' '.join(q['99'])}
-out = {k: [shaped(am, r) for r in rows(v)] for k, v in T.items()}
+out = {}   # the bands themselves: word by word, at the end
 out['salam'] = [shaped(na, 'السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم', 700)]
 # the same greeting word by word: the red letters are written with two long drawn strokes (c2015-minaret), which sheets.js draws itself
 out['salamw'] = [shaped(na, w, 700) for w in ('السّلام', 'علیک', 'یا', 'یّد', 'علاءالدّین', 'ین', 'ابن', 'موسی', 'الکاظم', 'حـ')]
 # the verse on the canopy's gable board, 17:80 (bl02, bl08)
 out['canopy'] = [shaped(am, 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا')]
-# the lower band of the minarets: sura al-Qadr in two rows, the whole sura in each (photo bl18)
-out['qadr'] = [shaped(am, ' '.join(q['97']))]
 D = os.path.dirname(os.path.abspath(__file__))
 def write(name, note, out):
     p = os.path.join(D, name); used = {g for v in out.values() for r in v for g in r['g'][::3]}
@@ -54,8 +47,10 @@ write('paths.js', 'the outlines of the confirmed inscriptions outside', out)
 # inside: the blue band round the zarih, sura al-Insan (76), one row a side, breaking where photos bl17, int2015-1 (south)
 # and bl12 (north) show it; and the words on the green cloth over it (int2015-1, nd18)
 ins = ' '.join(q['76'][:21]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split(); cut = lambda a, b: [i for i in range(len(ins)) if ins[i:i + len(b.split())] == b.split()][a]
-a, b = cut(0, 'من كأس كان مزاجها كافورا'), cut(0, 'نخاف من ربنا'); c = cut(0, 'قوارير من فضة قدروها')
-inside = {'insan-s': ins[:a], 'insan-w': ins[a:b], 'insan-n': ins[b:c], 'insan-e': ins[c:]}
+a, b = cut(0, 'من كأس كان مزاجها كافورا'), cut(0, 'نخاف من ربنا')
+# the north side is legible from its start to about its middle, 75 letters in 0.41 of its length, so it holds some 183; written as far as that is safe (163), the last eighth and the whole east side,
+# whose words are on no photo, stay plain
+c = cut(0, 'ويطاف عليهم'); inside = {'insan-s': ins[:a], 'insan-w': ins[a:b], 'insan-n': ins[b:c]}
 inside = {k: [shaped(am, ' '.join(v))] for k, v in inside.items()}
 inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن موسى الكاظم')]; inside['pennant'] = [shaped(am, 'يا حسين')]
 # the middle enamels of the zarih's doors (bl17 at 4000 px): 48:1 on the right leaf, 61:13 on the left; three rows, the lowest first
@@ -77,16 +72,12 @@ N = {'allah': ['الله'], 'muhammad': ['محمد'], 'ali': ['علی'], 'fatima
      'sattar': ['یا ستار'], 'fattah': ['یا فتاح'], 'board': ['اللّهم صلّ علی محمّد و آل محمّد', 'و عجّل فرجهم']}
 write('names.js', "the words in the front's medallions and on the board by the clock tower", {k: [shaped(am, r) for r in v] for k, v in N.items()})
 # the east face (c2017-4 at 8320 px, laid flat: read along the whole band): sura al-Insan from «الله شر ذلك اليوم» in verse 11, where
-# the band turns the corner of the halls, to its end, and «صدق الله العلي العظيم»; two halves of three rows, the lowest first. In the
+# the band turns the corner of the halls, to its end, and «صدق الله العلي العظيم»; laid out word by word at the end. In the
 # three long panels, after «بسمه تعالى», the last three verses of sura as-Saffat (37:180-182), one to a panel from the right
 w = ' '.join(q['76'][10:]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split()[1:] + 'صدق الله العلي العظيم'.split()
-n = sum(map(len, w)); R = [[] for _ in range(6)]; c = 0
-for t in w: R[min(5, int(c * 6 / n))].append(t); c += len(t)
-R = [' '.join(r) for r in R]
 # the verses before it, 76:1 to «فوقاهم» in verse 11, stand on the halls' south face, where the band comes from (deduced from the text's place)
-h = ' '.join(q['76'][:10]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split() + ['فوقاهم']; n = sum(map(len, h)); H = [[] for _ in range(3)]; c = 0
-for t in h: H[min(2, int(c * 3 / n))].append(t); c += len(t)
-E = {'insan-h': [' '.join(r) for r in H], 'alayk': ['السّلام عليك'], 'assalam': ['السّلام'], 'insan-r': R[:3], 'insan-l': R[3:], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
+h = ' '.join(q['76'][:10]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split() + ['فوقاهم']
+E = {'alayk': ['السّلام عليك'], 'assalam': ['السّلام'], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
 write('side.js', 'the inscriptions of the east face', {k: [shaped(am, r) for r in v] for k, v in E.items()})
 # the zarih's south side from close (bl17 at 4000 px): the three names that can be read in the gilt flowers' enamels, and the printed cloth band
 # over the grilles with two half-verses in nastaliq and three medallions (lowest row first)
@@ -96,3 +87,23 @@ write('zarih-names.js', "the names and the cloth band's words on the zarih's sou
 # the first line on the big blue sign boxes on the clock tower's base (mh-16, bl07); the lines under it are not legible
 GLYPHS.clear()
 write('tower-sign.js', "the first line of the sign on the clock tower's base", {'basmala': [shaped(am, 'بسم الله الرحمن الرحیم')]})
+# the long bands, word by word, for they are written in one line on two levels, the words by turns below and above (c2015-minaret at 4966 px, bl18 at 3280 px,
+# c2017-1 at 4160 px, c2017-4 at 8320 px);
+# with each word the places of its uprights (alef, lam, the stem of kaf): [x, top], which the writer draws on to the band's upper edge
+GLYPHS.clear()
+def stems(ttf, word, full):   # full: with its hamzas; they stand beside the drawn-up alef, not on it, so the writer sets them: 1 above, -1 below
+    f, font = opened(ttf, None); b = hb.Buffer(); b.add_str(word); b.guess_segment_properties(); hb.shape(font, b); gs = f.getGlyphSet(); names = f.getGlyphOrder(); k = 1000 / f['head'].unitsPerEm; x = 0; S = []
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    for i, p in zip(b.glyph_infos, b.glyph_positions):
+        if word[i.cluster] in 'اأإل':
+            pen = DecomposingRecordingPen(gs); gs[names[i.codepoint]].draw(pen); P = [q for _, a in pen.value for q in a]
+            if P:
+                t = max(q[1] for q in P); n = [q[0] for q in P if q[1] > t - 90]
+                if t * k > 480: S.append([round((x + p.x_offset + sum(n) / len(n)) * k), round(-t * k), {'أ': 1, 'إ': -1}.get(full[i.cluster], 0)])
+        x += p.x_advance
+    return S
+bare = str.maketrans('أإ', 'اا')
+def words(text): return [dict(shaped(am, t.translate(bare)), t=t, s=stems(am, t.translate(bare), t)) for t in text.split()]
+clean = lambda t: ' '.join(t.translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split())
+write('band-words.js', "the words of the bands: the minarets', the front's, the east face's and the halls'", {'zalzala': words(T['zalzala']), 'qadr': words(' '.join(q['97'])), 'hamza': [shaped(am, 'ء')],
+    'nur': words(T['nur']), 'fil': words(T['fil']), 'fajr': words(T['fajr']), 'insan': words(' '.join(w)), 'insanh': words(' '.join(h))})
