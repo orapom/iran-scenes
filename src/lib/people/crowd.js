@@ -123,7 +123,7 @@ export function makePeople(opts = {}) {
     for (let i = 0; i < nFam && n >= 2; i++) {   // a parent holding a child's hand, sometimes another adult with them
       const s = spot(1.4); if (!s) break;
       const walk = R() < (poseMix.walk || 0) / ((poseMix.walk || 0) + (poseMix.stand || 0) + 1e-6), h = walk ? heading() : R() * Math.PI * 2;
-      const adultOf = ['chador', 'manteau', 'shirt', 'jacket', 'coatW', 'coat'].filter((k) => mix[k]);
+      const adultOf = ['chador', 'manteau', 'shirt', 'jacket', 'coatW', 'coat', 'gown', 'gownMan'].filter((k) => mix[k]);
       const parent = person({ x: s[0], z: s[1], rot: h, outfit: adultOf.length ? pickW(R, Object.fromEntries(adultOf.map((k) => [k, mix[k]]))) : 'shirt', pose: walk ? 'walkChild' : 'holdChild', scale: 1 });
       if (BODIES[parent.body].age === 'older') parent.body = BODIES[parent.body].sex === 'f' ? 'woman' : 'man';
       const kids = Object.keys(mix).filter((k) => CHILD_OUTFITS.has(k) && k !== 'girlChador');

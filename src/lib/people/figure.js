@@ -127,7 +127,7 @@ export function personGeometry(spec) {
   for (const s of [1, -1]) (parts.has('sandals') && !sk.seated ? sandal : shoe)(g, b, sk, s, Q, [s, sk.seated ? SW.SHIN : SW.FOOT, hipY, kneeY], parts.has('bare') ? SLOT.SKIN : SLOT.SHOE);
 
   // ------------------------------------------------------------ bare arms and legs
-  const sleeve = parts.has('tshirt') ? 'short' : chador ? 'none' : 'long';
+  const sleeve = parts.has('tshirt') || parts.has('gown') ? 'short' : chador ? 'none' : 'long';
   if (sleeve === 'short') for (const s of [1, -1]) LF(g, armRings(s, () => 0, b.upper * 0.35, 99), Q.limbN, { slot: SLOT.SKIN, sw: armSw(s) });
   if (parts.has('shorts')) for (const s of [1, -1]) LF(g, legRings(s, () => 0, b.thigh * 0.9, 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });
 
@@ -231,7 +231,7 @@ export function personGeometry(spec) {
     drape(g, pts.filter((p) => p.y <= top + 0.02), {
       N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: o.wrap ? (y) => 0.01 - 0.022 * (1 - sm(top - 0.02, top - 0.16, y)) : () => 0.01, loose: (y) => o.loose * sm(top, top - 0.25, y), band: 0.04,
       pleat: { depth: (y) => 0.035 * sm(top - 0.1, bot, y), seed },
-      slot: () => o.slot, sw: clothSw(0.95),
+      slot: o.hem ? (th, y) => (y < bot + o.hem ? SLOT.ACC : o.slot) : () => o.slot, sw: clothSw(0.95),
       // a wrapped cloth (ihram): its outer end lies over the front, and the hem runs a little uneven
       shape: o.wrap ? (th, y, r) => { const a = th > Math.PI ? th - 2 * Math.PI : th; return r + 0.013 * sm(-0.62, -0.5, a) * (1 - sm(1.2, 2.6, a)); } : undefined,
       after: o.wrap ? (p, th, y) => { p.y += sm(top - 0.3, bot, y) * (0.035 * Math.exp(-((((th > Math.PI ? th - 2 * Math.PI : th) + 0.55) / 0.3) ** 2)) + 0.014 * Math.sin(th * 2 + seed)); return p; } : o.open ? (p, th, y) => { const a = Math.abs(th > Math.PI ? th - 2 * Math.PI : th); if (a < 0.12 && y < top - 0.15) p.lerp(V(c.x, y, c.z), 0.06); return p; } : undefined,
@@ -264,6 +264,32 @@ export function personGeometry(spec) {
   if (parts.has('robe')) {
     shirtLike({ t0: hemT, ease: 0.02, slot: SLOT.TOP, sleeves: 'long', sleeveEase: 0.018, collarH: 0.02 });
     skirt({ slot: SLOT.TOP, to: 0.93, ease: 0.02, loose: 0.6 });
+  }
+  // ancient dress (from Elamite statues and reliefs): a close gown with half sleeves and a long skirt with a fringed hem; a kilt
+  if (parts.has('gown')) {
+    shirtLike({ t0: hemT, ease: 0.013, slot: SLOT.TOP, sleeves: 'short', sleeveEase: 0.007, collarH: 0.004 });
+    skirt({ slot: SLOT.TOP, to: b.sex === 'f' ? 0.985 : 0.93, ease: 0.018, legEase: b.sex === 'f' ? 0.055 : 0.03, loose: b.sex === 'f' ? 0.85 : 0.6, hem: 0.1 });
+  }
+  if (parts.has('kilt')) {
+    LF(g, torRings(0.02, 1, Q.torS, (t) => torsoSec(b, t)), Q.torN, { slot: SLOT.SKIN });
+    for (const s of [1, -1]) {
+      LF(g, armRings(s, (sv) => 0.012 * bump(sv, 0.03, 0.07), 0, 99), Q.limbN, { slot: SLOT.SKIN, sw: armSw(s), capStart: 0.045 });
+      if (!sk.seated) LF(g, legRings(s, () => 0, b.thigh * 0.75, 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });
+    }
+    skirt({ slot: SLOT.TOP, to: 0.56, ease: 0.02, legEase: 0.035, loose: 0.5, hem: 0.06 });
+  }
+  if (parts.has('sash')) LF(g, torRings(0.07, 0.21, 3, (t) => garmentSec(t, () => 0.03)), Q.torN, { slot: SLOT.ACC2, closeStart: true, closeEnd: true });
+  if (parts.has('fillet')) {   // a band round the hair
+    const { hw, hh, hd } = b.head; LF(g, [0.042, 0.05, 0.062, 0.07].map((y, i) => ({ c: V(0, y * k, -0.006), t: Y, v: Z, r: (th) => ell(hw + 0.017, hd + 0.01, hd + 0.02)(th) * Math.sqrt(1 - (y * k / (hh * 1.2)) ** 2) * (i % 3 ? 1.02 : 0.97) })), Q.fingers ? 28 : Q.ear ? 16 : 8, { slot: SLOT.ACC2, sw: headSw(), deform: (P) => toWorld(P.applyAxisAngle(X, -0.12)) });
+  }
+  if (parts.has('coiffure')) {   // a woman's hair rolled round the head
+    const { hw, hh, hd } = b.head, n = Q.fingers ? 12 : Q.ear ? 8 : 4, rings = [], up = [0.006, 0.017, 0.02, 0.016, 0.01, 0.006];
+    for (let i = 0; i <= n; i++) { const f = i / n, y = lerp(0.028, 1.08 * hh, f), k5 = f * 4.999, u = lerp(up[Math.floor(k5)], up[Math.floor(k5) + 1], k5 % 1); rings.push({ c: V(0, y, -0.01), t: Y, v: Z, r: (th) => ell(hw + u, hd + u * 0.55, hd + u * 1.15)(th) * Math.sqrt(Math.max(0.05, 1 - (y / (hh * 1.13)) ** 2)) ** 0.8 + (Q.ear ? 0.0022 * Math.sin(th * 14 + y * 60) : 0) }); }
+    LF(g, rings, Q.fingers ? 44 : Q.ear ? 20 : 8, { slot: SLOT.HAIR, sw: headSw(), closeEnd: true, deform: (P) => toWorld(P.applyAxisAngle(X, -0.24)), ao: (i) => (Q.ear ? 0.84 + 0.16 * Math.sin(i.th * 14 + i.ring.c.y * 60) : 1) });
+    if (Q.ear) LF(g, tube([toWorld(V(0, -0.02, -hd * 0.95)), toWorld(V(0, -0.075, -hd * 1.1)), toWorld(V(0, -0.11, -hd * 0.9))], (s) => 0.034 * bump(s, 0.05, 0.05) + 0.012, Y, 8), Q.limbN, { slot: SLOT.HAIR, sw: headSw(), capStart: 0.015, capEnd: 0.02 });
+  }
+  if (parts.has('beard') && Q.ear) {   // a long beard, cut square
+    const w = [0.05, 0.056, 0.05, 0.043, 0.038], y = [-0.05, -0.08, -0.112, -0.145, -0.17]; LF(g, w.map((r, i) => ({ c: V(0, y[i] * k, (0.036 + 0.005 * i) * k), t: Y.clone().negate(), v: Z, r: (th) => ell(r * k, 0.042 * k, 0.03 * k)(th) * (1 + 0.05 * Math.sin(th * 11 + i * 2)) })), Q.fingers ? 22 : 12, { slot: SLOT.HAIR, sw: headSw(), closeEnd: true, deform: (P) => toWorld(P), ao: (i) => 0.86 + 0.14 * Math.sin(i.th * 11 + i.ring.c.y * 90) });
   }
   if (parts.has('izar')) skirt({ slot: SLOT.TOP, to: 0.84, ease: 0.026, loose: 0.42, wrap: true });   // ihram: the wrap, waist to mid-shin
   if (parts.has('izar') && !sk.seated) for (const s of [1, -1]) LF(g, legRings(s, () => 0, (b.thigh + b.shin) * 0.62, 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });   // the shins below it

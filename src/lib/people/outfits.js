@@ -16,10 +16,16 @@ export const OUTFITS = {
   thobe: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['robe', 'cap'] },                             // ankle-length robe and skullcap
   thobeTurban: { bodies: { man: 0.6, oldman: 0.4 }, parts: ['robe', 'turban'] },                      // the same with a wound head cloth
   kameez: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['kameez', 'trousers', 'cap'] },              // knee-long loose shirt over loose trousers, skullcap
+  // ancient dress, by name only (Elamite, about 1250 BC): see the README's changes
+  gown: { bodies: { woman: 0.8, oldwoman: 0.2 }, parts: ['gown', 'sash', 'coiffure', 'sandals'] },              // close gown, half sleeves, flared skirt with a fringed hem
+  gownMan: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['gown', 'sash', 'fillet', 'beard', 'sandals'] },        // the long robe with a fringed hem, belt, band round the hair
+  kilt: { bodies: { man: 1 }, parts: ['kilt', 'sash', 'sandals'] },                                             // a workman's knee-long wrap
+  kiltBoy: { bodies: { boy: 1 }, parts: ['kilt', 'sandals'] },
+  gownGirl: { bodies: { girl: 1 }, parts: ['gown', 'sandals'] },
   boy: { bodies: { boy: 1 }, parts: ['tshirt', 'trousers'] },
   boyLong: { bodies: { boy: 1 }, parts: ['longsleeve', 'trousers'] },
   girl: { bodies: { girl: 1 }, parts: ['longsleeve', 'trousers'] },                                   // hair in a ponytail
   girlScarf: { bodies: { girl: 1 }, parts: ['manteauShort', 'trousers', 'scarf'] },
   girlChador: { bodies: { girl: 1 }, parts: ['chadorPattern'] },
 };
-export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador']);
+export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador', 'kiltBoy', 'gownGirl']);

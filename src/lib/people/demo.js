@@ -45,7 +45,7 @@ const demo = {
       for (const [x, z] of [[-8, -5], [8, -12], [-6, -25], [9, -32], [0, 3]]) lamps.push([x, z]);
     } else if (view === 'near') {
       const who = q.get('who'), pose = q.get('pose') || 'stand';
-      const list = who ? [who] : ['chador', 'manteau', 'shirt'];
+      const list = who ? who.split(',') : ['chador', 'manteau', 'shirt'];
       const pts = list.map((of, i) => ({ x: (i - (list.length - 1) / 2) * 0.78, y: 0, z: 0, rot: 0, outfit: of, pose, variant: 0, scale: 1 }));
       people = makePeople({ palette: pal, seed: +(q.get('seed') || 5), points: pts, lod: { fixed: q.get('lod') || 'near' }, still: true });
       const h = +(q.get('h') || 1.45);

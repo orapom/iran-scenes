@@ -112,3 +112,6 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 - 2026-12-22: new, asked for by name only: outfits `kameez` and `thobeTurban`; `ihram` / `ihramCovered` with sandals, a
   crossed opening and an overlapping wrap; level `'mid'` (~3,000 triangles) in `geometryFor`; `peopleMaterial(far, shared, { folds: true })`,
   fine folds drawn per pixel for people seen from close. Points on the head carry the swing kind `SW.HEAD`, so a scene can turn heads.
+- 2026-12-23: ancient dress, asked for by name only: outfits `gown` (woman), `gownMan`, `kilt`, `kiltBoy`, `gownGirl`; parts `gown`, `kilt`, `sash`,
+  `fillet`, `coiffure` (hair rolled round the head), `beard` (long). After the statue of a queen of about 1250 BC (short-sleeved gown, flared fringed
+  skirt) and the reliefs of the time. `acc` = the fringe, `acc2` = belt and hair band. Used by Chogha Zanbil; nothing else changes.
