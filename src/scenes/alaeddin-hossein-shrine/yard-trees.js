@@ -19,6 +19,7 @@ import { datePalms } from './palms.js';
 import { along, shift } from './yard-kit.js';
 import { DATES, KERB_E, KERB_W, TREES } from './precinct-plan.js';
 import { HOSSEINI } from './streets.js';
+import { KERB } from './shops-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/yard-trees', name: { fa: 'درختان صحن شرقی و خیابان‌ها', en: 'Trees of the east court and the streets' },
@@ -45,6 +46,7 @@ export function build(ctx) {
   // the street's rows: on the west pavement near the kerb, between the kerb and the court; a sparser one across the street and on Hosseini street
   const row = (line, step, h0, h1, from, skip = 0.06) => along(line, step, (x, z) => { if (r() < skip) return; add(x + R(-0.3, 0.3), z + R(-0.6, 0.6), R(h0, h1), r() < 0.62 ? 'ash' : 'locust'); B.add(M.soil, box(x - 0.6, x + 0.6, 0.02, 0.07, z - 0.6, z + 0.6)); }, from);
   row(shift(KERB_W, -1.3), 7.6, 7.2, 10.4, 4); row(shift(KERB_E, 1.1), 17, 6, 8.6, 9, 0.2); row(shift(HOSSEINI, 7.4), 9, 7, 9.4, 26, 0.15);
+  row(KERB.map(([x, z]) => [x, z + 1.1]).slice(0, 7), 12.5, 6, 8.8, 20, 0.25);   // before the shops (v-209IE-117)
   // in the houses' courts and yards (houses.js)
   for (const [x, z, h] of quarter().trees) add(x, z, h, r() < 0.16 ? 'pine' : r() < 0.5 ? 'ash' : 'locust', 1.1);
   F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);

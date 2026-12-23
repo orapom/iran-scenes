@@ -101,8 +101,8 @@ A bookcase with a framed prayer against the square's east side, a cupboard in th
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | 34 | Width; dado | 3.7 m; pale marble to 1.62 m | C | bl14, ls27 |
-| 34a | Vault's tile | sun in rings: yellow heart, white, navy, two rows of yellow leaves, about 1.8 m across; border of dark red six-sided beads; yellow quarter medallions in the corners | C | ls27, bl14 |
-| 34b | Middle bay's walls | white with navy roundels in ls27, yellow with dark roundels in bl14 and bl18: taken as west and east (ls27's open window lies on the left of one going north, so on the west side) | C, sides D | ls27, bl14, bl18 |
+| 34a | Vault's tile | sun in rings: yellow heart, white, navy, two rows of yellow leaves, about 1.8 m across; border of dark red six-sided beads; yellow quarter medallions in the corners; **since pass 11 the ceiling is a low cove over straight edges, not a pointed vault, and the sun 1.5 m across** (see "The porch and the porticos, pass 11") | C | ls27, bl14 |
+| 34b | Middle bay's walls | white with navy roundels in ls27, yellow with dark roundels in bl14 and bl18: until pass 10 taken as west and east; **bl14 is the west side:** mh-04, taken dead on, shows the same desk, bracket, chandelier and yellow wall in its left bay. So west yellow, east white (ls27, by elimination; its open window on the left then leads inward) | C, east D | ls27, bl14, bl18 |
 | 34c | Front porch | walls and vault in rosettes about 17 cm apart on violet grey, two nested ribs of yellow brick, a blind arch round the small door; at the way into the portico a brick pier with a strip 0.3 m wide of ten-petalled stars, one every 0.27 m | C | mh-04, bl09, bl14 |
 | 34d | Great iwan's inside | one pointed vault of green cells back to a flat wall that rises to its own arch; the window over the marble about 2.1 m wide, its tip about 2.3 m over the marble's top | C | mh-04, bl09 |
 | 35 | End doorway | 1.9 x 2.75 m in gilt metal under a rope-edged arch | C | ls27 (a man in it) |
@@ -201,11 +201,29 @@ The hollows' depth (0.16 and 0.24 m) and the dish's curve are estimates by eye (
 ## The zarih's glass
 Red behind the grilles on the women's side (bl00, bl03, bl12, recent); an older frame from the hall (v-3m9J8-53) has it green. Built red.
 
+## The porch and the porticos, pass 11
+Read again on bl14, ls27, mh-04 enlarged and on c2018 at its full 6000 px (the front's arches there: about 230 px a metre).
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P11-1 | Portico's ceiling | the far edge and both long edges run straight, with the border of beads all round: a low cove or flat, not a pointed vault; edge about 4.4 m, middle about 4.8 m over the floor (from the corridor's width of 3.7 m) | C | bl14, ls27 |
+| P11-2 | Arches across it | stand under a flat-topped wall; tip about 4.1 m, springing about 2.95 m | C | bl14 |
+| P11-3 | End doorway's rope arch | about 2.9 m wide outside the rope, tip about 4.2 m; wall over it yellow to the ceiling's edge | C | ls27 |
+| P11-4 | Shoe desk, west | along the outer wall from the porch into the first bay, about 0.6 m deep, 2.5 m high: glazed cases below, open hatch with a panelled shutter, arched panel with turned drops, squares, frieze, cornice, scrolled crest; the mourning cloth on it is a thing of Muharram and is left out | C | bl14, mh-04 |
+| P11-5 | Shoe store, east | a partition of wooden boards about 2.3 m high across the whole bay, a doorway in it | C; shelves behind D | mh-04 |
+| P11-6 | Tiled bracket | hangs over the desk without a pier: navy lozenges on white, band of blue ten-petalled stars, turquoise lip, a round sunk lamp in the underside; bottom about 2.95 m | C, its depth D | bl14, mh-04 |
+| P11-7 | Porch's tile from near | pale suns with a turquoise heart, one every 0.3 m, in rings of navy, turquoise, ochre and green pieces on white joints | C | bl14 |
+| P11-8 | Carpets | laid across the passage, 3 m long and 2 m wide, one behind the other from the porch to the end door | C | bl14, ls27 |
+| P11-9 | Upper galleries' tile | rosettes 0.16 m across, 0.25 m apart in staggered rows: a pale star with a red eye in ten dark petals; ground green in the vault and the inner bay, olive and ochre in the outer one; undersides of the front arches in bands across (close star net, then pale with two rows of rings), of the arch between the bays rosettes between navy zigzags | C | c2018, mh-04 |
+| P11-10 | Outer end of the galleries | a wooden window with two pointed lights over a solid foot; a loudspeaker on a stand, a flat case | C, sizes D | c2018, mh-04 |
+| P11-11 | Pale patch in the upper gallery's vault by day | a true patch of sun: it falls in over the rail from the left front | - | tested in the scene |
+| P11-12 | Mosque's columns | rosy brown stone, clouded, darker to shoulder height; cream carpets with thin rose and sage scrolls; a string of green pennants from column to column (2026) | C | ms2 |
+
 ## The streets
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | 82 | Sheikh Ruzbehan street | carriageway 6-6.5 m, bending with the court by 21 degrees; pavement on its west side 6-7 m wide under a row of broadleaves, covered with leaves in winter | B | satellite, OSM way 135418810 |
 | 82b | Which side things stand on | trees on the west pavement about 1.3 m from the kerb, lamps and a few trees on the east one | B | satellite; until 23 Dec 2026 ours stood in the road by a wrong sign |
+| 82c | Shops on the far side of Astaneh street | rows of two storeys, some of one, yellow-grey brick; roller shutters, glazed fronts, long boards, sheet awnings, metal windows, air conditioners, wooden or concrete poles with wires, plane-like street trees | kind C, each shop, its place and width D; boards without names | v-209IE-112.5, -117, -123 |
 | 83 | Car park across it | 25 x 49 m, three rows across, about 60 cars; two smaller grounds south of it | B | satellite, OSM node 6367593220 |
 | 84 | Car park beside the square | 13.5 x 43 m; since 2020 under a vaulted dark sheet roof 13 x 33 m | B | satellite (archive 2015 open, 2020 roofed), OSM way 836745689 |
 | 85 | Roundabout | 15 m across, low kerb painted yellow | B, C | satellite, v-209IE-90 |
@@ -328,7 +346,7 @@ Searches of 23 Dec 2026 for the tent and the coolers (خیمه فاطمیه، خ
 The owner asked for these by name and has no picture either; built soberly, named «(حدسی، بی‌عکس)» on the site map, grade D throughout. A picture found later replaces them.
 | Thing | What is known | What is assumed, and why |
 |---|---|---|
-| North hall inside (`north-hall.js`) | outline, height, windows in two rows, eleven doors to the mirrored hall | 25 columns 0.6 m thick on every second line of the mirrored hall's grid (8.8 x 9.03 m), for 49 m cannot be roofed in one span with the flat roof the satellite shows; beams, plaster, stone foot, carpets, fans, tube lamps, a row of screens, bookcases, chairs. No ornament, no writing |
+| North hall inside (`north-hall.js`) | outline, height, windows in two rows, eleven doors to the mirrored hall | 20 columns 0.6 m thick on every second line of the mirrored hall's grid (8.8 x 9.03 m), for 49 m cannot be roofed in one span with the flat roof the satellite shows; since pass 11 the lines stand half a step aside, so that no column stands on the axis before the open middle door; piers on the walls where the beams land, sunk ceiling fields, plain string course and cornice, wooden window frames, stone foot, carpets, fans, tube lamps, loudspeakers, a clock, heaters, a row of screens, bookcases, chairs. No ornament, no writing |
 | Clock tower inside (`tower-works.js`) | the base's door and window, four storeys of pierced arches, four dials | an iron stair in short flights round the shaft, a floor of planks at 15.6 m, the works in an iron frame with rods to the dials, weights, pendulum |
 
 ## Written descriptions

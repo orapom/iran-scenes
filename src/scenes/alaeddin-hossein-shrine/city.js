@@ -10,6 +10,7 @@ import { Houses, houseMaterial } from './houses.js';
 import { shared } from './context.js';
 import { yardPools } from './night-pools.js';
 import { HOUSES, REPLACED, inPoly } from './precinct-plan.js';
+import { ROWS } from './shops-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/city', name: { fa: 'محلهٔ آستانه و کوه‌ها', en: 'The Astaneh quarter and the mountains' },
@@ -24,7 +25,7 @@ export function quarter() {
   if (QUARTER) return QUARTER; const r = rng(5), Q = new Houses(r);
   // the mapped outlines and those the map lacks (read off the satellite picture); east of them, where neither map nor picture was traced, rows of
   // lots wall to wall, back to back between lanes, as the picture shows that side (no source for each)
-  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more];
+  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more, ...ROWS.map((o) => o.poly)];
   for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i)), ...more]) Q.add(p, { h: p.h });
   const near = known.map((p) => { const X = p.map((e) => e[0]), Z = p.map((e) => e[1]); return { p, b: [Math.min(...X) - 4, Math.max(...X) + 4, Math.min(...Z) - 4, Math.max(...Z) + 4] }; }), free = (x, z, k) => near.every(({ p, b }) => x < b[0] || x > b[1] || z < b[2] || z > b[3] || (!inPoly(x, z, p) && p.every(([a, c], i) => { const [d, e] = p[(i + 1) % p.length], t = Math.min(1, Math.max(0, ((x - a) * (d - a) + (z - c) * (e - c)) / ((d - a) ** 2 + (e - c) ** 2 || 1))); return Math.hypot(x - a - (d - a) * t, z - c - (e - c) * t) > k; })));
   // left open: the precinct with its grounds, the shopping building's block, the streets

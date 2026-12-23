@@ -3,6 +3,7 @@
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
 import { COOLERS, SIZE } from './water-coolers.js';
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
+import { ROWS } from './shops-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
 import { GREAT_BED } from './court-things.js';
@@ -40,8 +41,8 @@ export const sitemap = {
     a('arm-e', 'شاه‌نشین شرقی', 'The east arm', 'room', 'g', true, box(T.h, T.e, -T.arm, T.arm), { part: P + 'tomb', nolabel: true, goto: go(7.2, 0, W, 0.08) }),
     a('arm-w', 'شاه‌نشین غربی', 'The west arm', 'room', 'g', true, box(-T.e, -T.h, -T.arm, T.arm), { part: P + 'tomb', nolabel: true, goto: go(-7.2, 0, E, 0.08) }),
     ...[['ne', 'رواق شمال‌شرقی', 'The north-east room', 1, -1, R.nz], ['nw', 'رواق شمال‌غربی', 'The north-west room', -1, -1, R.nz]].map(([id, fa, en, x, z, far]) => a('room-' + id, fa, en, 'room', 'g', true, [[x * R.x0, z * R.near], [x * R.near, z * R.near], [x * R.near, z * 2.6], [x * R.x1, z * 2.6], [x * R.x1, far], [x * R.x0, far]], { part: P + 'tomb', nolabel: true, goto: go(x * 7.6, z * 5.4, x > 0 ? W : E, 0.05) })),
-    a('portico-e', 'رواق کاشی شرقی', 'The tiled east portico', 'hall', 'g', true, box(ALLEY.x0, ALLEY.x1, ALLEY.z1, ALLEY.z0), { part: P + 'porticos', goto: go(11.6, 6.8, 0, 0.06) }),
-    a('portico-w', 'رواق کاشی غربی', 'The tiled west portico', 'hall', 'g', true, box(-ALLEY.x1, -ALLEY.x0, ALLEY.z1, ALLEY.z0), { part: P + 'porticos', goto: go(-11.6, 6.8, 0, 0.06) }),
+    a('portico-e', 'رواق کاشی شرقی', 'The tiled east portico', 'hall', 'g', true, box(ALLEY.x0, ALLEY.x1, ALLEY.z1, ALLEY.z0), { part: P + 'porticos', goto: go(11.0, 6.6, 0, 0.06) }),
+    a('portico-w', 'رواق کاشی غربی', 'The tiled west portico', 'hall', 'g', true, box(-ALLEY.x1, -ALLEY.x0, ALLEY.z1, ALLEY.z0), { part: P + 'porticos', goto: go(-10.7, 6.8, 0, 0.06) }),
     a('side-iwan-e', 'ایوان شرقی', 'The east iwan', 'iwan', 'g', true, box(s - SIDE.iwan.d, s, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(22, -0.4, W, 0.18) }),
     a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
     a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, HALL_RIM, { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
@@ -81,6 +82,7 @@ export const sitemap = {
     a('blue-yard', 'حیاط سرپوشیدهٔ کنار خیابان', 'The covered yard by the street', 'court', 'g', true, YARD, { part: P + 'streets', nolabel: true, goto: go(55.6, 20, S, 0.02) }),
     a('pavement-east', 'پیاده‌روی خیابان شیخ روزبهان', 'The pavement of Sheikh Ruzbehan street', 'area', 'g', true, [[64.4, 0], [71, 0], [79.4, -45], [79, -110], [75, -110], [75.6, -45], [74.4, -41]], { part: P + 'streets', nolabel: true, goto: go(73, -24, -0.2, 0.03) }),
     a('arcade', 'مجتمع خرید روبه‌روی میدان (تنها نما)', 'The shopping building facing the square (its front only)', 'building', 'g', false, [[-55.7, 48.6], [-58, 109.3], [-86, 108.6], [-81, 48.3]], { h: 9.4, part: P + 'arcade' }),
+    ...ROWS.map((o, i) => a(`shops-${i}`, 'مغازه‌های روبه‌روی میدان (جای هر کدام حدسی)', 'Shops opposite the square (which stands where is assumed)', 'building', 'g', true, o.poly, { h: o.low ? 4.1 : 7.1, part: P + 'shops', nolabel: i !== 4, goto: go(o.p[0] + o.u[0] * o.l / 2 - o.n[0] * 7, o.p[1] + o.u[1] * o.l / 2 - o.n[1] * 7, S, 0.05) })),
     a('parking-under', 'پارکینگ زیرزمینی بین‌الحرمین (ورودی)', 'The underground car park of the arcade (its way in)', 'gate', 'g', false, box(-111, -104, 30, 37)),
     a('entrance', 'ورودی صحن', 'The way into the court', 'gate', 'g', true, box(-12.4, -4.6, 33.2, 37.2), { h: 3.3, part: P + 'court', goto: go(-8.4, 43, 0, 0.12) }),
     a('gallery-e', 'غرفه‌های شرقی', 'The east galleries', 'hall', 'u', true, box(3.46, 10.04, 8.7, 12.2), { part: P + 'front', goto: { pos: [4.8, 6.2, 10.3], yaw: E, pitch: 0.02, level: 'u' } }),

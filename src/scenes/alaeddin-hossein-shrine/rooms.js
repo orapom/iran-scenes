@@ -12,7 +12,7 @@ import { Bag, arch, box, face, reveal } from './kit.js';
 import { longWindows } from './hall.js';
 import { field } from './yard-kit.js';
 import { roomLight, sheet } from './room-kit.js';
-import { furnishNorth } from './north-hall.js';
+import { GRID, furnishNorth } from './north-hall.js';
 import { towerWorks } from './tower-works.js';
 import { build as mosqueIn } from './mosque-inside.js';
 
@@ -34,7 +34,7 @@ export function panes(B, I, m, holes, depth, set, plain = false) { for (const h 
 const group = (name, B, F, box) => { const G = new Group(), f = F.group(false), w = B.group(false); G.name = name; G.add(w, f); G.userData = { box, floor: f, walls: w }; return G; };
 
 function northHall(ctx, I) {
-  const Q = NORTH_HALL, b = [Q.x0, Q.x1, 0.03, Q.top, Q.z1, Q.z0], R = roomLight(ctx, { box: b, amb: 0.36, row: 0.75, win: [[0, 1.8, Q.z0 + 1, 1.0]], lamp: [[-12, 9, -47, 4], [12, 9, -47, 4], [-12, 9, -74, 4], [12, 9, -74, 4]] });
+  const Q = NORTH_HALL, b = [Q.x0, Q.x1, 0.03, Q.top, Q.z1, Q.z0], R = roomLight(ctx, { box: b, amb: 0.3, row: 0.95, cols: GRID, win: [[0, 1.8, Q.z0 + 1, 1.3]], lamp: [[-12, 9, -47, 4], [12, 9, -47, 4], [-12, 9, -74, 4], [12, 9, -74, 4]] });
   const m = R.mat(sheet('plaster'), { per: [2, 2] }), fl = R.mat(sheet('slabs'), { per: [1.6, 1.6], col: '#e4dccd' }), B = new Bag('north-hall'), F = new Bag('north-floor');
   // the windows of the long walls where the outside has them, both rows
   const L = longWindows().filter((o) => o.z < Q.z0 - 1 && o.z > Q.z1 + 1), e = longWindows(HALL.ze).filter((o) => o.z < Q.z0 - 1 && o.z > Q.ze + 1).map((o) => ({ ...o, x: o.z - Q.ze })), w = L.map((o) => ({ ...o, x: Q.z0 - o.z })), d = Array.from({ length: SOUTH.nx }, (_, i) => ({ x: Q.x1 - (-SOUTH.x + (i + 0.5) * SOUTH.bx), w: 2.7, y0: 0.03, spring: 2.45, apex: 4.05 }));

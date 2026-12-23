@@ -58,7 +58,7 @@ seminary's court, the library and the museum (the shrine's own film, a news repo
 - **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the masonry south of the square (from z 5.3; its outline is D
   already), two lanes 1.1 m wide, 24 risers of 25.8 cm to the galleries; the east one 24 more of 24.6 cm to a hatch in the roof. Where the real stairs are is not known.
 - **Mosque** (C, by ms2): floor 0.85, 4 by 3 bays of 4.4 x 4.5 m, columns 0.5 m thick, necks at 2.3, arches from 3.6 to 5.05, wall arches to 5.2, rings of the domes at 5.55, crowns 6.2 over the floor.
-- **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; its 25 columns on every second line of the mirrored hall's grid are assumed (NOTES.md).
+- **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; its 20 columns (x -13.2, -4.4, 4.4, 13.2) are assumed (NOTES.md).
 - **Clock tower** (D inside): the base as one room with the court's white door (mh-16), the shaft hollow above it; its stair and works are assumed (NOTES.md).
 - **Library and museum** (look C, place and size D): the seminary's east range, x -39.2..-34.45, floor 1.9: library z -4..8.7, museum z -9.3..-4.3.
 - **Seminary** (court C, cells unknown): the garden court's outline B; its floor 0.51 over the shrine's court (three steps, direction D); 5 + 3 bays a side (D).

@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 11: porch, porticos and upper galleries rebuilt, north hall, mosque, the missing shops
+- **Reviewed by:** the independent scores after pass 10 (`reviews/2026-12-23-scores-after-pass10.md`), which open this pass: its points 2, 3 and 6. The builder looked at each part beside the photos named, by day and night.
+- **Wrong until now, mended after bl14, ls27 and mh-04:** the side porticos had a pointed vault; both photos show a **low coved ceiling with straight edges**, its border of beads running round all four sides. The cross arches stand under flat-topped walls, the wall panels are taller and their medallions smaller against them, the sun is a fifth smaller, the carpets lie across the passage edge to edge.
+- **Which side is which:** bl14 is the west portico (mh-04 shows the same desk, bracket and yellow wall in its left bay). The carved **shoe desk** now stands there on the outer side, whole, with cases, hatch, arched panel, frieze and crest; the east bay has the **boarded shoe store** of mh-04 with its doorway. New at both: the **tiled bracket** on which the arch comes down without a pier, and by the west pier the gift box on blue legs and the plastic chair.
+- **Upper galleries:** every tile field drawn anew after c2018 at 6000 px (measured there) and mh-04 for the colours by day: ten-petalled rosettes, banded undersides, zigzags between the bays; the wooden end window, a loudspeaker, a case. A sliver of sky beside the back wall is closed. The pale patch the orchestrator asked about is true sunlight.
+- **Porch:** suns in rings of small pieces as bl14 shows them from near, instead of large stars.
+- **North hall (assumed, no picture; a seventh search gave none):** the middle axis is free of columns, wall piers, sunk ceiling fields, window frames, people. **Mosque inside:** the columns' brown stone, fine cream carpets, green pennants (ms2). All plain rooms: light now has a side, columns cast shade at their feet.
+- **Was missing:** the shops on the far side of Astaneh street, opposite the square, where bare ground lay: twelve rows after a street film, with pavement, poles, wires and trees. Kind C, each shop D; the boards carry no words.
+- **No lettering was made or changed** (it waits for the shared method): words read and checked, the hand not yet the original's.
+- **What was done differently:** looking for what the photo contradicts in the shape before refining the surface; a border that runs straight showed the vault to be wrong after nine passes.
+- **Left, worst first:** all lettering; mirror work of tomb and hall (scores, 1); the iwan's vault cells (4); the street running south from the roundabout and the row west of the shopping building; library's iron door and museum's pieces; paving of square and east court (10); grounds of the minarets' and the east face's bands; the far city from the air (8).
+
 ## 2026-12-23: pass 10, after the closing: no word outside its field, quieter ground, small lamps
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-sixth-step-orchestrator.md`, points 1 to 4).
 - **1 Words on the ornament:** «بسم» and the end of the line of the left panel, and two tips on the right one, stood outside the dark field; both lines are drawn a little smaller until they are drawn anew.

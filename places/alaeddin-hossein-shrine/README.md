@@ -37,7 +37,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
-| side porticos, front porch's arches | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches, gilt tympanum |
+| side porticos | `porticos.js`, `porticos-kit.js`, `portico-sheets.js` | low coved ceilings with a sun, wall panels, rope arches under flat-topped walls, gilt tympanum (bl14 west, ls27) |
+| way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
+| cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
 | south hall | `south-hall.js`, `hall-south-wall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
@@ -67,6 +69,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |
 | streets, car parks, old domed building | `streets.js`, `car-parks.js` | kerbs and rows from above, v-209IE from the ground |
 | shopping front across the street | `arcade.js` | v-209IE-104..107 |
+| shop rows on the far side of Astaneh street | `shops.js`, `shops-plan.js` | v-209IE-112.5..123 for the kind; which shop stands where is ours, boards without names |
 | cars, motorcycles | `cars.js`, `traffic.js`, `square.js` | the shared ones (`src/lib/cars.js`), kinds and paints as on v-209IE-*; places by the satellite picture |
 | north ground, west strip, lane | `back-grounds.js` | from above only |
 | trees outside the front court, in streets and yards | `yard-trees.js` | the forest of `src/scenes/bagh-e-nazar/` (modelled twigs, four grades, real twigs beside the eye); bushes from the grower of `palms.js` |
@@ -84,7 +87,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Taps and shoe racks outside: on no picture, not built.
+- **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Which shop stands where on the far side of Astaneh street is ours too, and the shelves behind the east shoe store. Taps and shoe racks outside: on no picture, not built.
 - **Writing:** the words are the originals', read and checked; **the hand is not yet the original's**: a font's letters at the original's places, too small, stiff and far apart. They are to be drawn anew after the photos (NOTES.md, "Best photos of the texts"). What no photo lets one read is a plain band.
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
 - **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).
@@ -104,6 +107,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 11, 23 Dec 2026, 20:52, load 8-13, 2560x1600, 60 frames, chip's least / middle milliseconds: opening view by day 5.5 / 7.2, by night 5.9 / 7.0; the front from near (its bands) 4.6 / 4.7; porch 5.0 / 5.2; west portico 5.4 / 6.2; upper gallery 5.1 / 6.9; north hall 2.9 / 3.0; mosque 5.7 / 5.9; shops by day 4.5, by night 4.6. The whole frame 7 to 13 ms in the rooms and about 20 ms in the opening view in this run (other work ran on the machine), start-up 1.8 to 2.2 s: both aims are not met.
+
 Pass 10, 23 Dec 2026, 19:24, load 6-10, 2560x1600, chip's least milliseconds (not measured in turn with pass 9): opening view by day 5.3, by night 5.7, phone 4.3 / 4.5, tomb 5.9, mirrored hall 5.4, north hall 2.5, mosque 5.3, library 4.4,
 seminary 7.9, upper gallery 5.1, car park 6.2, Sheikh Ruzbehan street by night 6.4, before the water coolers 5.1. The whole frame takes 8 to 12 ms in most views; start-up 1.6 to 2.0 s: both aims (6 ms, 1.5 s) are not met there.
 

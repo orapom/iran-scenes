@@ -147,3 +147,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T13:50,8c7e1451,9,after,east-court,today,6,6,80,claude-opus-5-6,none,,0,huge clean slabs and hard-edged stain
 2026-12-23T13:50,8c7e1451,9,after,streets,today,6.5,5,60,claude-opus-5-6,none,,0,photographed gate and shopping approach not shown
 2026-12-23T13:50,8c7e1451,9,after,car-park,today,6,6,80,claude-opus-5-6,none,,0,few repeated car models on new asphalt
+2026-12-23T20:03,90699583,10,after,whole,today,6.5,7,92,claude-opus-5-6,none,,0,flat clean paving and plastic sheen
+2026-12-23T20:03,90699583,10,after,front,today,6,7,92,claude-opus-5-6,rebuild,code,32,blank cartouches and coarse scrollwork
+2026-12-23T20:03,90699583,10,after,great-iwan,today,5.5,6.5,88,claude-opus-5-6,refine,code,16,muqarnas is a flat printed pattern
+2026-12-23T20:03,90699583,10,after,porch-galleries,today,5,5.5,75,claude-opus-5-6,refine,code,12,oversized tiles and missing vault medallions
+2026-12-23T20:03,90699583,10,after,minarets,today,6.5,7,95,claude-opus-5-6,rebuild,code,37,sparse inscription band and crude muqarnas cells
+2026-12-23T20:03,90699583,10,after,dome,today,6.5,7,95,claude-opus-5-6,rebuild,code,18,outlined lozenges instead of stepped brick crosses
+2026-12-23T20:03,90699583,10,after,east-face,today,6,6.5,88,claude-opus-5-6,refine,code,14,coarse scrolls and textless wing cartouches
+2026-12-23T20:03,90699583,10,after,west-face,today,5.5,6,80,claude-opus-5-6,none,,0,no writing on frieze or cartouches
+2026-12-23T20:03,90699583,10,after,court,today,6,6,82,claude-opus-5-6,new,code,6,west range is a low blank wall
+2026-12-23T20:03,90699583,10,after,square,today,6,6.5,88,claude-opus-5-6,refine,code,10,uniform beige paving
+2026-12-23T20:03,90699583,10,after,clock-tower,today,6,7,90,claude-opus-5-6,new,code,8,pale tile surrounds and blank annex side
+2026-12-23T20:03,90699583,10,after,tomb-chamber,today,5.5,6.5,85,claude-opus-5-6,refine,code,10,mirror work is random triangle noise
+2026-12-23T20:03,90699583,10,after,zarih,today,6,7,88,claude-opus-5-6,refine,code,5,blank board and flowers instead of names
+2026-12-23T20:03,90699583,10,after,south-hall,today,5.5,6.5,82,claude-opus-5-6,refine,code,12,noise mirror and missing red-glass chandeliers
+2026-12-23T20:03,90699583,10,after,side-porticos,today,5.5,6,80,claude-opus-5-6,none,,0,stray lines and light leaks at arches
+2026-12-23T20:03,90699583,10,after,mosque-outside,today,6.5,7,90,claude-opus-5-6,none,,0,dark flat door lattice
+2026-12-23T20:03,90699583,10,after,mosque-inside,today,5,5,70,claude-opus-5-6,none,,0,plastic columns and bare room
+2026-12-23T20:03,90699583,10,after,north-hall,today,4.5,4.5,55,claude-opus-5-6,new,code,10,blank white box without fittings
+2026-12-23T20:03,90699583,10,after,seminary,today,5.5,6.5,82,claude-opus-5-6,light,code,8,empty centre of the kufic panel
+2026-12-23T20:03,90699583,10,after,library,today,5.5,6,75,claude-opus-5-6,none,,0,blank yellow lockers
+2026-12-23T20:03,90699583,10,after,museum,today,5,6,70,claude-opus-5-6,none,,0,few and simple exhibits
+2026-12-23T20:03,90699583,10,after,observatory-roofs,today,5.5,6.5,78,claude-opus-5-6,none,,0,wrong dome shutter and bare roofs
+2026-12-23T20:03,90699583,10,after,precinct-air,today,5.5,6.5,80,claude-opus-5-6,none,,0,city of repeated pale blocks
+2026-12-23T20:03,90699583,10,after,east-court,today,6,6,78,claude-opus-5-6,refine,code,14,huge flat speckled ground slabs
+2026-12-23T20:03,90699583,10,after,streets,today,6,5,60,claude-opus-5-6,refine,code,5,no colonnade gate or shopfronts
+2026-12-23T20:03,90699583,10,after,car-park,today,6,6,78,claude-opus-5-6,rebuild,code,6,repeated cars and empty foreground
+2026-12-23T20:03,90699583,10,after,texts,today,5.5,6.5,75,claude-opus-5-6,rebuild,code,125,sparse loose lettering
