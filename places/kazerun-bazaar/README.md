@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, twenty-third pass
+- **State:** built, twenty-fourth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -58,6 +58,8 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | Berlian shopping complex, two skylit halls | `berlian.js` | today only; plan and roof from the satellite image, inside INFERRED |
 | start of North Shohada Street, corner building, glass block, planted triangles | `north-street.js` | today only, after three photos of 2023 and the image |
+| corner building, glass block | `corner-building.js`, `glass-block.js` (with `north-kit.js`) | after `com-north-shohada-street-of-kazerun, -1` and the satellite outline; outside only |
+| house with a balustrade | `balustrade-house.js` | after `com-sang-farsh-fruit-and-vegetable-market`; outside only, ground floor INFERRED |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
 | caravanserai with its coffee-shop | `serai.js` | 1920s only; stone building, coffee-shop and columns from a written account, the rest inferred |

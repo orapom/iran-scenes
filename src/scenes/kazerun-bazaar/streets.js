@@ -31,7 +31,7 @@ export function streets(B, old) {
     const f = front(a, b, { lane: 'street', side: 1, i: 0, depth: 4.4, trade: ['grocer', 'clothes', 'shoes', 'cloth', 'spices', 'pots'][seed % 6], seed }), m = [f.x, f.z]; if ([-1, 0.5, 3].some((k) => [-0.5, 0, 0.5].some((u) => reserved(f.x - f.out[0] * k + f.R[0] * f.w * u, f.z - f.out[1] * k + f.R[1] * f.w * u, old)))) return;
     if (![-0.45, 0, 0.45].every((u) => !near(f.x + f.R[0] * f.w * u, f.z + f.R[1] * f.w * u, me, 0.1))) return;
     if (![1, 2.5, 4.3].every((k) => free(m[0] - f.out[0] * k, m[1] - f.out[1] * k, 0.2, old, null) && [-0.4, 0.4].every((u) => free(m[0] + f.R[0] * f.w * u - f.out[0] * k, m[1] + f.R[1] * f.w * u - f.out[1] * k, 0.2, old, null)))) f.depth = 0;
-    if (!old && Math.hypot(f.x + 55, f.z + 180) < 17) return;   // the building site before the glass block (north-street.js)
+    if (!old && (Math.hypot(f.x + 55, f.z + 180) < 17 || Math.hypot(f.x + 74, f.z + 166) < 8)) return;   // the building site before the glass block (north-street.js)
     f.cream = !old && me.id === 'shohada' && f.x > ROUND.c[0] + 20 && f.z > -108; clearOf([f], built); if (f.depth) built.push(f);
     const o = shop(B, f, 'shed', { sky: 1, old }); if (o) open.push(o);
     if (f.cream) { upper(B, f, seed); return; }   // the bazaar's own front

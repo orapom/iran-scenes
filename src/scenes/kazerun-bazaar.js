@@ -15,6 +15,7 @@ import { square, wares, mouth } from './kazerun-bazaar/square.js';
 import { streets, posts } from './kazerun-bazaar/streets.js';
 import { houses, trees as treeSpots } from './kazerun-bazaar/blocks.js';
 import { oldTown } from './kazerun-bazaar/old-town.js';
+import { balustradeAt } from './kazerun-bazaar/balustrade-house.js';
 import { outline } from './kazerun-bazaar/telegraph.js';
 import { land } from './kazerun-bazaar/land.js';
 import { trees } from './kazerun-bazaar/trees.js';
@@ -61,7 +62,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
-  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), balustradeAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque

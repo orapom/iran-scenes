@@ -2,6 +2,7 @@
 // bazaar that are not built yet. Outlines traced on the satellite image; the shrine and mosques after OpenStreetMap.
 import { MOSQUE } from './mosque.js';
 import { ISLES, BB, GG } from './north-street.js';
+import { OUTLINE as BALUSTRADE } from './balustrade-house.js';
 import { MARKET, FOOT } from './market.js';
 import { SHRINE } from './mir-abdollah.js';
 import { SEMINARY } from './seminary.js';
@@ -55,6 +56,7 @@ export const sitemap = {
     { id: 'shah-hamzeh', name: { fa: 'امامزاده شاه‌حمزه (جای آن حدسی است)', en: 'Shah Hamzeh shrine (its place is inferred)' }, kind: 'building', floor: 'g', poly: P([[172, -4], [196, 14], [210, -8], [186, -24]]), built: false, h: 9 },
     { id: 'seminary', name: { fa: 'مدرسهٔ علمیه و گنبد آن (نماها حدسی است)', en: 'Seminary and its dome (elevations inferred)' }, kind: 'building', floor: 'g', poly: rect(SEMINARY, -25, 25, -21, 21), built: true, h: 7.6, roof: 'dome', part: 'kazerun-bazaar/seminary', goto: before(SEMINARY, 24, 1.8) },
     { id: 'seminary-hall', name: { fa: 'تالار زیر گنبد مدرسه (درون آن حدسی است)', en: "Hall under the seminary's dome (inside inferred)" }, kind: 'hall', floor: 'g', poly: rect(SEMINARY, -24.45, -14.05, -6.5, 3.9), built: true, h: 7.4, roof: 'dome', part: 'kazerun-bazaar/seminary-hall', goto: { pos: rect(SEMINARY, -15.5, 0, 0, 0)[0].reduce((a, v, i) => (a[i * 2] = v, a), [0, 0, 0]), yaw: SEMINARY.yaw + Math.PI / 2, pitch: 0.1 } },
+    { id: 'balustrade-house', name: { fa: 'خانهٔ نرده‌دار کنار میدان‌بار (فقط بیرون)', en: 'House with a balustrade (outside only)' }, kind: 'building', floor: 'g', poly: BALUSTRADE, built: true, h: 8, part: 'kazerun-bazaar/balustrade-house', goto: { pos: [-121, 0, -22], yaw: yawAt([-121, -22], [-132, -6]), pitch: 0.18 } },
     { id: 'market', name: { fa: 'بازار میوه و تره‌بار سنگ‌فرش', en: 'Sang-farsh fruit and vegetable market' }, kind: 'building', floor: 'g', poly: at(MARKET, FOOT), built: true, h: 6.1, roof: 'gable', part: 'kazerun-bazaar/market', goto: before(MARKET, 9) },
     { id: 'mir-abdollah', name: { fa: 'امامزاده سید میرعبدالله (فقط بیرون)', en: 'Shrine of Sayyed Mir Abdollah (outside only)' }, kind: 'building', floor: 'g', poly: rect(SHRINE, -10.4, 6.25, 0, -14), built: true, h: 4.4, roof: 'dome', part: 'kazerun-bazaar/mir-abdollah', goto: before(SHRINE, 3.3, -7, -0.85) },
   ],

@@ -27,14 +27,14 @@ const SIDE = patchOf(10.4, 18.6, -14.5, -50, [[12, -18.4], [19.7, -19], [18.7, -
 export const FOOT = [[-8.5, 4.9], [6, -2.5], [8.7, -5.4], [43, -3], [43.1, -29.3], [23.3, -31], [23.3, -18.6], [19.8, -18.8], [18.7, -55], [-5.65, -55.1], [-6.2, -16.5]], RIM = [...FOOT, FOOT[0]];
 const FC = Math.cos(0.473), FS = Math.sin(0.473), FRONT = (x, z) => [-1.25 + x * FC + z * FS, 1.2 - x * FS + z * FC];   // along the slanting front: x to the right, z out to the square
 export const inMarket = (x, z, pad = 0) => { const [a, b] = local(x, z); return inside(FOOT, a, b) || (pad > 0 && distTo(RIM, a, b) < pad); };
-const BLUE = [0.05, 0.17, 0.36], SHEET = [0.32, 0.6, 0.95], UNDER = [0.5, 0.56, 0.62];
+const BLUE = [0.05, 0.17, 0.36], SHEET = [0.32, 0.6, 0.95], UNDER = [0.2, 0.185, 0.175];
 const FRUIT = [['#d9731a', 0.045], ['#b3261c', 0.042], ['#d8b81f', 0.04], ['#4c7a22', 0.05], ['#7a1f3a', 0.03], ['#e8a53a', 0.048], ['#8a5a3a', 0.04], ['#c8371f', 0.036]];
 
 function gable(B, W, x0, x1, z0, z1, eave, ridge) {   // W: from the plain rectangle to the real plan
   const m = (x0 + x1) / 2, r = B.of('mk-sheet'), p = B.of('paint'), n = Math.round((z0 - z1) / 5), hw = (x1 - x0) / 2, V = (x, y, z) => { const q = W(x, z); return [q[0], y, q[1]]; }, K = 8;
   for (const e of [-1, 1]) for (let k = 0; k < K; k++) {
     const za = k ? z0 - (z0 - z1) * k / K : z0 + 0.4, zb = k < K - 1 ? z0 - (z0 - z1) * (k + 1) / K : z1 - 0.2, a = m + e * (hw + 0.5), up = [V(a, eave - 0.06, za), V(a, eave - 0.06, zb), V(m, ridge, zb), V(m, ridge, za)], uv = [[z0 - za, 0], [z0 - zb, 0], [z0 - zb, hw], [z0 - za, hw]], q = e > 0 ? up : [...up].reverse(), v = e > 0 ? uv : [...uv].reverse();
-    r.quad(...q, { col: SHEET, sky: 1, lamp: 0.1, uv: v }); const dn = [...q].reverse().map(([x, y, z]) => [x, y - 0.05, z]); r.quad(...dn, { col: UNDER, sky: 0.35, lamp: 0.4, uv: [...v].reverse() });
+    r.quad(...q, { col: SHEET, sky: 1, lamp: 0.1, uv: v }); const dn = [...q].reverse().map(([x, y, z]) => [x, y - 0.05, z]); r.quad(...dn, { col: UNDER.map((c, i) => c * (0.75 + 0.5 * ((k * 5 + e) % 4) / 4) * [1.12, 0.97, 0.88][i]), sky: 0.3, lamp: 0.4, uv: [...v].reverse() });
     for (const f of [0.05, 0.35, 0.65, 0.95]) p.bar(V(m + e * hw * (1 - f), eave + (ridge - eave) * f - 0.1, Math.min(za, z0)), V(m + e * hw * (1 - f), eave + (ridge - eave) * f - 0.1, Math.max(zb, z1)), 0.07, { col: BLUE, sky: 0.45, lamp: 0.35 });
   }
   for (let i = 0; i <= n; i++) {
@@ -45,7 +45,7 @@ function gable(B, W, x0, x1, z0, z1, eave, ridge) {   // W: from the plain recta
 }
 export function market(B, heaps = []) {
   const p = B.of('paint'), r = rng(19), E = 4.6, fb = B.of('paver'), i0 = fb.count, v2 = FOOT.map((q) => new Vector2(q[0], -q[1]));
-  for (const q of FOOT) fb.v(q[0], 0.012, q[1], 0, 1, 0, q[0], q[1], [0.72, 0.7, 0.68], 0.5, 0.5); for (const t of ShapeUtils.triangulateShape(v2, [])) { const [a, c, d] = t.map((k) => v2[k]), up = (c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x) > 0; fb.i.push(...(up ? t : [...t].reverse()).map((k) => i0 + k)); }
+  for (const q of FOOT) fb.v(q[0], 0.012, q[1], 0, 1, 0, q[0], q[1], [0.4, 0.36, 0.33], 0.45, 0.45); for (const t of ShapeUtils.triangulateShape(v2, [])) { const [a, c, d] = t.map((k) => v2[k]), up = (c.x - a.x) * (d.y - a.y) - (c.y - a.y) * (d.x - a.x) > 0; fb.i.push(...(up ? t : [...t].reverse()).map((k) => i0 + k)); }
   gable(B, HALL, -8, 8, 0, -50, E, 6.1); gable(B, SIDE, 10.4, 18.6, -14.5, -50, 4.1, 5.2); gable(B, THIRD, 25, 41, -16, -30, 4.5, 6.4);
   { const N = [[-8.5, 4.9], [-11, 4.7], [-11.1, 2.5], [-8.3, 0.8]], q = N.map(([x, z]) => [x, E - 0.12, z]), o = { col: SHEET, sky: 1, lamp: 0.2 }; const u = [q[3], q[0], q[1], q[2]].reverse(); B.of('mk-sheet').quad(...u, o); B.of('mk-sheet').quad(...[...u].reverse().map(([x, y, z]) => [x, y - 0.05, z]), { ...o, col: UNDER, sky: 0.4 }); p.box(-10.9, 0, 4.4, 0.14, E - 0.15, 0.14, { col: BLUE, sky: 0.7, lamp: 0.4 }); }   // the small nose of the roof at the corner of Abuzar Street
   for (const [x0, x1, y, c] of [[8.7, 14.5, 3.9, SHEET], [14.7, 18.5, 4, [1, 1, 1]], [18.7, 28.6, 3.8, SHEET], [28.8, 31.8, 3.9, [1, 1, 1]], [32, 43, 3.6, SHEET]]) {   // the low canopies along the square
@@ -75,15 +75,32 @@ export function market(B, heaps = []) {
   // a broad table under a wet cloth, heaped with bundles of herbs, cabbages, carrots or oranges, a bulb hanging over it (after negah-1)
   const greens = (x, z, yaw, h) => {
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], o = { yaw, sky: 0.45, lamp: 0.75 }, T = P(0, 0.2), K = [[0.05, 0.13, 0.03], [0.09, 0.17, 0.05], [0.03, 0.09, 0.03], [0.2, 0.27, 0.12]];
-    p.box(T[0], 0, T[1], 3.1, 0.66, 1.3, { ...o, col: [0.1, 0.12, 0.1] }); B.of('cloth').box(T[0], 0.6, T[1], 3.2, 0.09, 1.4, { ...o, col: [0.2, 0.24, 0.2] });
-    for (let i = 0; i < 4; i++) { const a = -1.15 + i * 0.77, k = Math.floor(r() * 5);
-      if (k > 2) { for (const [u, v] of [[-0.24, -0.1], [0.24, -0.1], [-0.24, 0.42], [0.24, 0.42]]) { const q = P(a + u * 0.8, v); heaps.push([q[0], 0.72 + (v < 0 ? 0.07 : 0), q[1], yaw, [0, 7, 4, 3][(i + k) % 4]]); } continue; }
-      for (let j = 0; j < 26; j++) { const u = a + (r() - 0.5) * 0.62, v = 0.2 + (r() - 0.5) * 1.1, q = P(u, v), e = 0.7 + 0.2 * (1 - ((u - a) / 0.36) ** 2) * r(), R = 0.09 + r() * 0.05, w = r() * 6.28, col = K[k === 2 ? 3 : (k + (j % 3 === 0)) % 3].map((g) => g * (0.7 + r() * 0.6)); if (k === 2) p.lathe(q[0], e, q[1], [[R * 0.5, 0], [R, R * 0.6], [R * 0.75, R * 1.3], [0.004, R * 1.55]], 7, { col, sky: 0.45, lamp: 0.7 }); else p.bar([q[0] - Math.cos(w) * 0.13, e, q[1] - Math.sin(w) * 0.13], [q[0] + Math.cos(w) * 0.13, e + 0.05, q[1] + Math.sin(w) * 0.13], 0.075, { col, sky: 0.45, lamp: 0.7 }); } }
+    const LEG = { col: [[0.3, 0.42, 0.38], [0.36, 0.36, 0.34], [0.12, 0.3, 0.34]][Math.floor(r() * 3)], sky: 0.4, lamp: 0.6 };
+    for (let i = 0; i < 4; i++) {   // two rows of tin trays on thin welded legs, the back row higher; each heaped with one thing
+      const f = i < 2 ? 1 : 0, a = (i % 2 ? 0.8 : -0.8) + (f ? 0 : 0.12), v = f ? 0.62 : -0.18, y = f ? 0.74 : 1.02, t = P(a, v), k = Math.floor(r() * 6), W = 1.5, D = 0.78;
+      for (const [e, g] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const q = P(a + e * (W / 2 - 0.06), v + g * (D / 2 - 0.06)); p.bar([q[0], 0, q[1]], [q[0], y, q[1]], 0.035, LEG); } p.box(t[0], y - 0.05, t[1], W - 0.05, 0.04, D - 0.05, { ...LEG, yaw }); B.of('metal').box(t[0], y - 0.01, t[1], W, 0.035, D, { ...o, col: [0.5, 0.5, 0.48] });
+      const lay = (n, len, th, cols, h0) => { for (let j = 0; j < n; j++) { const u = (r() + r() - 1) * W * 0.44, w = (r() + r() - 1) * D * 0.44, e = y + 0.03 + h0 * Math.max(0, 1 - (u / W * 2) ** 2) * Math.max(0, 1 - (w / D * 2) ** 2) * (0.75 + r() * 0.3), z1 = r() * 6.28, q = P(a + u, v + w), c = cols[j % cols.length].map((g) => g * (0.65 + r() * 0.6)); p.bar([q[0] - Math.cos(z1) * len, e, q[1] - Math.sin(z1) * len], [q[0] + Math.cos(z1) * len, e + (r() - 0.3) * 0.04, q[1] + Math.sin(z1) * len], th, { col: c, sky: 0.45, lamp: 0.7 }); } };
+      if (k === 0) { for (const [u, w, h] of [[-0.45, -0.12, 0], [0, -0.12, 0.04], [0.45, -0.12, 0], [-0.25, 0.14, 0.05], [0.25, 0.14, 0.05], [0, 0.02, 0.16]]) { const q = P(a + u, v + w); heaps.push([q[0], y + 0.03 + h, q[1], yaw, i % 2 ? 0 : 5]); } }
+      else if (k === 1 || k === 2) { const c = k === 1 ? [0.34, 0.44, 0.2] : [0.085, 0.02, 0.05]; for (let j = 0; j < 19; j++) { const R = 0.09 + r() * 0.03, L2 = j > 12, u = L2 ? ((j - 13) % 3 - 1) * 0.32 : (j % 6 - 2.5) * 0.235, w = L2 ? ((j - 13) < 3 ? -0.1 : 0.12) : (Math.floor(j / 6) - 1) * 0.23, q = P(a + u, v + w), g = 0.75 + r() * 0.5; p.lathe(q[0], y + (L2 ? 0.15 : 0.01), q[1], [[R * 0.5, 0], [R, R * 0.7], [R * 0.72, R * 1.45], [R * 0.3, R * 1.65], [0.004, R * 1.7]], 9, { col: c.map((h) => h * g), sky: 0.45, lamp: 0.7 }); } }
+      else if (k === 3) lay(90, 0.085, 0.036, [[0.62, 0.17, 0.03]], 0.12); else if (k === 4) lay(130, 0.06, 0.028, [[0.07, 0.17, 0.02], [0.04, 0.11, 0.015]], 0.2); else { lay(70, 0.17, 0.05, [[0.06, 0.15, 0.035], [0.1, 0.2, 0.05], [0.035, 0.1, 0.03]], 0.24); lay(14, 0.05, 0.05, [[0.5, 0.52, 0.45]], 0.2); }
+    }
+    { const q = P(-0.8, 0.5), q2 = P(0.9, 0.3); p.box(q[0], 0, q[1], 0.52, 0.28, 0.36, { ...o, col: [0.35, 0.03, 0.07], sky: 0.3 }); p.box(q2[0], 0, q2[1], 0.3, 0.32, 0.3, { ...o, col: [0.4, 0.34, 0.06], sky: 0.3 }); B.of('wood').box(P(0.4, 0.2)[0], 0, P(0.4, 0.2)[1], 0.45, 0.5, 0.35, { ...o, sky: 0.3 }); }
     const q = P(0, 0.2); p.bar([q[0], 2.05, q[1]], [q[0], h, q[1]], 0.014, { col: [0.02, 0.02, 0.02] }); B.of('glow').lathe(q[0], 1.9, q[1], [[0.004, 0], [0.045, 0.04], [0.05, 0.08], [0.02, 0.15]], 8, { col: [1, 0.84, 0.58] });
   };
+  // the seller's booth on the wall behind a table: cream tiles, a rolled-up shutter, posts with braces carrying a small sheet roof
+  const booth = (W, x, z, e) => {
+    const Q = (a, y, d) => { const c = W(x - e * d, z + a); return [c[0], y, c[1]]; }, F = (m, a0, y0, a1, y1, d, q) => { const v = [Q(a0, y0, d), Q(a1, y0, d), Q(a1, y1, d), Q(a0, y1, d)]; B.of(m).quad(...(e < 0 ? v.reverse() : v), { sky: 0.4, lamp: 0.7, ...q }); }, T = { col: [0.035, 0.24, 0.27], sky: 0.4, lamp: 0.5 };
+    F('white', -1.8, 0, 1.8, 2.5, 0.06, { col: [0.62, 0.55, 0.42] }); for (let i = -8; i <= 8; i++) F('paint', i * 0.21 - 0.006, 0.9, i * 0.21 + 0.006, 2.5, 0.065, { col: [0.4, 0.33, 0.23] }); for (let y = 0.9; y < 2.5; y += 0.21) F('paint', -1.8, y, 1.8, y + 0.012, 0.066, { col: [0.4, 0.33, 0.23] });
+    for (const [a, y, w, h] of [[-0.9, 1.5, 0.35, 0.45], [0.3, 1.55, 0.5, 0.4], [1.1, 1.45, 0.3, 0.5]]) { F('paint', a, y, a + w, y + h, 0.075, { col: [0.07, 0.055, 0.045] }); F('paint', a + 0.04, y + 0.04, a + w - 0.04, y + h - 0.04, 0.08, { col: [0.35, 0.33, 0.28] }); }
+    p.bar(Q(-1.8, 2.68, 0.2), Q(1.8, 2.68, 0.2), 0.3, { col: [0.36, 0.36, 0.33], sky: 0.3, lamp: 0.5 }); for (const a of [-1.85, 1.85]) { p.bar(Q(a, 0, 1), Q(a, 3.1, 1), 0.08, T); p.bar(Q(a, 3.1, 1), Q(a, 3.1, 0), 0.06, T); p.bar(Q(a, 2.2, 1), Q(a, 2.95, 1.9), 0.05, T); p.bar(Q(a, 3.1, 1), Q(a, 2.95, 2), 0.05, T); } p.bar(Q(-1.85, 3.1, 1), Q(1.85, 3.1, 1), 0.06, T); p.bar(Q(-1.85, 2.95, 2), Q(1.85, 2.95, 2), 0.06, T);
+    for (const up of [1, 0]) { const v = [Q(-1.9, 3.18 - (1 - up) * 0.05, 0), Q(1.9, 3.18 - (1 - up) * 0.05, 0), Q(1.9, 3 - (1 - up) * 0.05, 2.05), Q(-1.9, 3 - (1 - up) * 0.05, 2.05)]; B.of('mk-sheet').quad(...((e > 0) === !!up ? v.reverse() : v), { col: up ? [0.1, 0.3, 0.3] : [0.06, 0.16, 0.16], sky: up ? 0.4 : 0.25, lamp: 0.4 }); }
+  };
+  // the gutter down the middle of the hall, water standing in it and on the trodden bricks
+  for (let i = 0; i < 24; i++) { const z0 = -8 - i * 1.9, z1 = z0 - 1.9, g = (x0, x1, y, m, col, sh = 0) => { const q = [HALL(x0 + sh, z0), HALL(x1 + sh, z0), HALL(x1 + sh, z1), HALL(x0 + sh, z1)].map(([x, z]) => [x, y, z]); B.of(m).quad(...q, { col, sky: 0.4, lamp: 0.4 }); }; g(-3.35, -2.95, 0.016, 'paint', [0.09, 0.075, 0.06]); g(-3.24, -3.06, 0.02, 'body', [0.05, 0.045, 0.04], 0.03 * Math.sin(i * 1.7)); }
+  for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 9, z = -9 - r() * 44, R = 0.25 + r() * 0.65, b = B.of('body'), i0 = b.count, c = HALL(x, z), a0 = r() * 3, n = 11; b.v(c[0], 0.018, c[1], 0, 1, 0, 0, 0, [0.15, 0.15, 0.15], 0.45, 0.35); for (let k = 0; k < n; k++) { const a = k / n * 6.283, q = R * (0.65 + 0.35 * Math.sin(a * 2 + a0) + 0.15 * Math.sin(a * 5 + a0)); b.v(c[0] + Math.cos(a) * q * 1.5, 0.018, c[1] + Math.sin(a) * q, 0, 1, 0, 0, 0, [0.15, 0.15, 0.15], 0.45, 0.35); } for (let k = 0; k < n; k++) b.i.push(i0, i0 + 1 + (k + 1) % n, i0 + 1 + k); }
   let turn = 0; spots.length = 0;
-  const on = (W, x, z, yaw) => { const c = W(x, z); (turn++ % 3 === 1 ? greens(c[0], c[1], yaw, 3.6) : stall(c[0], c[1], yaw)); spots.push([c[0], c[1], yaw]); };
-  for (let i = 0; i < 9; i++) { const z = -12.5 - i * 4.2; on(HALL, -6.6, z, Math.PI / 2); on(HALL, 6.6, z, -Math.PI / 2); if (i % 2 === 0) { on(HALL, -1, z - 2, -Math.PI / 2); on(HALL, 1, z - 2, Math.PI / 2); } if (i > 0) on(SIDE, 17.4, z - 0.6, -Math.PI / 2); }
+  const on = (W, x, z, yaw) => { const c = W(x, z); (turn++ % 3 ? greens(c[0], c[1], yaw, 3.6) : stall(c[0], c[1], yaw)); spots.push([c[0], c[1], yaw]); };
+  for (let i = 0; i < 9; i++) { const z = -12.5 - i * 4.2; on(HALL, -6.6, z, Math.PI / 2); on(HALL, 6.6, z, -Math.PI / 2); booth(HALL, -7.95, z, -1); booth(HALL, 7.95, z, 1); if (i % 2 === 0) { on(HALL, -1, z - 2, -Math.PI / 2); on(HALL, 1, z - 2, Math.PI / 2); } if (i > 0) on(SIDE, 17.4, z - 0.6, -Math.PI / 2); }
   for (const x of [40, 35, 30, 24, 17, 11.5]) on(CANOPY, x, -4, 0.07); for (const z of [-19, -23.5]) for (const x of [28, 33, 38]) on(THIRD, x, z, 0);
 }
 const spots = [];   // where the stalls stand, in the market's own frame

@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-fourth pass, true shapes on North Shohada Street and the fruit market inside
+- **Changed:** the corner building: two flat wings with a hollow bay between them, folded back below and spanned by the curved top storey, sign box, recessed shutters, the metal band following every bend (it was one even curve 51 m long, which was wrong). The glass block: its real outline, two volumes with an open slot, the blunt white corner, torn net. Orange trees taller and closer. Black posts with chains on the island.
+  Fruit market: dark underside of the roof, wet brick floor with a gutter, trays on thin legs heaped with cabbages, carrots, peppers, herbs and oranges, sellers' booths with cream tiles and teal posts. New: the house with a balustrade beside it, which stands in the photo and was missing.
+- **Reviewed by:** answers findings 3 (in part), 6 and 8 of the scoring of pass 22; checked by the builder against the photos and the satellite image. Codex: unavailable.
+- **Frame time:** not worse than the live version within the noise of a busy machine. GPU, best of two rounds in turns, load 20 to 30, new / live: opening view 7.0 / 8.9 ms, North Shohada Street 4.8 / 5.8, fruit market 3.2 / 4.5, square 7.9 / 6.8; medians 7.3 to 15.3 / 11.1 to 18.6. The opening view and the square are over the budget of 6 ms in this measurement. The opening view draws 2.12 million triangles, 0.14 million more than before.
+- **Left:** both buildings and the house outside only; the lower part west of the corner building INFERRED; Zeytoun, the north-eastern part of Berlian, the free-standing block, two shrines; people (shared library), cars, blank town walls.
+
 ## 2026-12-23: twenty-third pass, the mosque's muqarnas and the telegraph station
 - **Changed:** muqarnas of the Shohada mosque built anew after its two photos: rows of navy panels that curl forward to a point, white kites on their shoulders, clusters hanging from points, three deep hollows, a lobed crown. The ceiling beams behind the lattice windows are paler (they read as dark specks).
   1920s: the two-storey telegraph station near the caravanserai, which the written account names and the scene lacked: arched galleries, office with its instruments, stair, the operator's room, the line over the roofs. Both storeys can be walked (a grid of its own for the upper one). Plan, rooms and exact place INFERRED.
