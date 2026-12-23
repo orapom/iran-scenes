@@ -20,16 +20,21 @@ function cuts(a, b, step) {
 export function worn(m, [x0, z0, x1, z1], o) {
   if (x1 - x0 < 0.02 || z1 - z0 < 0.02) return;
   const { h, foot = 0, base = foot - 0.5 } = o, inside = o.solid ?? ((x, z) => x > x0 && x < x1 && z > z0 && z < z1), dy = m.dy, step = o.step ?? 0.8;
+  // (broken walls: o.cells metres long, each length has lost its own number of courses, with an upright break between it and the next)
+  const C = o.cells, cell = (x, z) => { const i = Math.floor(x / C + 0.37), j = Math.floor(z / C + 0.21), [wx, wz] = m.world(i * C, j * C), f = Math.sin(i * 127.1 + j * 311.7 + Math.floor(wx) * 0.013) * 43758.5, r = f - Math.floor(f); return clamp(0.62 + 0.36 * n2(wx * 0.06 + 3, wz * 0.06) + 0.62 * (r - 0.5) - (r < 0.1 ? 0.25 : 0), 0.16, 1.25); };
+  const breaks = (a, b, k) => { const l = []; if (C) for (let i = Math.ceil(a / C + k); (i - k) * C < b; i++) { const v = (i - k) * C; if (v > a + 0.5 && v < b - 0.5) l.push(v - 0.035, v + 0.035); } return l; };
+  const add = (S, l) => [...S.filter((v) => !l.some((q) => Math.abs(q - v) < 0.12)), ...l].sort((p, q) => p - q);
   // how whole the wall is above a point: 0 at its edge, 1 well inside
   const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
   const top = (x, z) => {
+    if (C) { const [wx, wz] = m.world(x, z), full = Math.max(0.12, Math.round((h - foot) * cell(x, z) / 0.115) * 0.115); return foot + full - Math.min(0.13, full * 0.4) * (1 - whole(x, z)) + 0.05 * n1(wx * 1.3, wz * 1.3) + 0.03 * n2(wx * 3.1, wz * 3.1); }
     const [wx, wz] = m.world(x, z), // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
       royal = o.neat ? 0 : ease(330, 380, wx),   // (the palaces are left to the rain: wall by wall higher and lower)
       k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.42 * n2(wx * 0.085 + 11, wz * 0.085) + 0.16 * n1(wx * 0.3, wz * 0.3) - 0.08), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
     return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
-  const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
+  const X = add(cuts(x0, x1, step), breaks(x0, x1, 0.37)), Z = add(cuts(z0, z1, step), breaks(z0, z1, 0.21)), Y = X.map((x) => Z.map((z) => top(x, z)));
   // free corners are rounded: the square of the last forearm's length before a corner is drawn onto a quarter of a circle
   const RC = Math.min(0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
     free = [[x0, z0, -1, -1, o.W, o.N], [x1, z0, 1, -1, o.E, o.N], [x0, z1, -1, 1, o.W, o.S], [x1, z1, 1, 1, o.E, o.S]].filter(([x, z, gx, gz, p, q]) => has(p, z) && has(q, x) && !inside(x + gx * E, z - gz * E) && !inside(x - gx * E, z + gz * E) && !inside(x + gx * E, z + gz * E));
@@ -38,6 +43,9 @@ export function worn(m, [x0, z0, x1, z1], o) {
   const was = m.quiet; m.quiet = true;
   for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) {
     const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
+    // the upright break between two lengths shows the raw brick of the core
+    const bx = C && X[i + 1] - X[i] < 0.08, bz = C && Z[j + 1] - Z[j] < 0.08, rise = bx ? Y[i + 1][j] - Y[i][j] : bz ? Y[i][j + 1] - Y[i][j] : 0;
+    if (Math.abs(rise) > 0.08) { const n = bx ? [-Math.sign(rise), 0.12, 0] : [0, 0.12, -Math.sign(rise)]; m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), [n, n, n, n], q.map(([a, b]) => [bx ? Z[b] : X[a], Y[a][b]]), { mat: M.raw, foot, ao: 0.95 }); continue; }
     m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: q.map(([a, b]) => { const [wx, wz] = m.world(X[a], Z[b]); return 0.91 + 0.09 * n1(wx * 0.11 + 5, wz * 0.11); }) });
   }
   // (pieces meet at stations of their own: an apron hangs from every edge of the top so that no sky shows through the seam)

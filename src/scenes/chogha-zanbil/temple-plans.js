@@ -51,6 +51,20 @@ export const NUSKU = {   // a T: the wide cella across, and the long court befor
   doors: [[13.2, 18.6, 16.6, 20.2, 2.6, 1], [18.6, 22, 21.4, 26.5, 3.4, 1], [18, 11, 20.4, 14.6, 2.8, 1], [19.6, 57.6, 22.4, 60, 3.2, 1]],
 };
 export const NUR_KIPRAT = { outer: [[-4.4, -5.5, 4.4, 5.5]], rooms: [R(-1.9, -3.4, 1.9, 3.4, { name: { fa: 'برج نور کیپرَت', en: 'Tower of Nur-kiprat' }, beams: 1, open: false })], doors: [[-4.4, -1, -1.9, 1, 3.0, 1], [1.9, -1, 4.4, 1, 3.0, 1]] };
+// two buildings of unknown use in the north corner of the city, traced from the plan over the aerial view at 1.1 m to the pixel, so
+// ±1 m (NOTES.md#north-corner): a long hall with a second one at a right angle to it, and three small rooms in a thick block. Doorways inferred
+export const NORTH_HOUSE = {
+  outline: [[0, -2.2], [20.3, -2.2], [20.3, -14], [21.9, -14], [21.9, -5], [24.8, -5], [24.8, 4.6], [21.6, 4.6], [21.6, 16.6], [15, 16.6], [15, 4.2], [1.6, 4.2], [1.6, 10.5], [0, 10.5]],
+  outer: [[0, -2.2, 22, 4.2], [15, 4.2, 21.6, 16.6], [22, -5, 24.8, 4.6], [0, 4.2, 1.6, 10.5], [20.3, -14, 21.9, -2.2]],
+  rooms: [{ r: [1.6, -0.7, 20.4, 2.7] }, { r: [16.4, 4.2, 20.2, 15.2] }, { r: [22, -3.6, 23.4, 3.2] }],
+  doors: [[17.4, 2.7, 19, 4.2, 2.3], [20.4, 0.4, 22, 1.6, 2.1], [17.4, 15.2, 19.2, 16.6, 2.4, 1], [7, 2.7, 8.6, 4.2, 2.3, 1]],
+};
+export const NORTH_STORE = {
+  outline: [[0, -1.4], [16.8, -1.4], [16.8, 3.8], [17.4, 3.8], [17.4, 9.2], [3, 9.2], [3, 3.8], [0, 3.8]],
+  outer: [[0, -1.4, 16.8, 3.8], [3, 3.8, 17.4, 9.2]],
+  rooms: [{ r: [1.4, 0.2, 11.4, 2.2] }, { r: [4.6, 4.4, 12, 7.6] }, { r: [13, -0.2, 15.6, 3] }],
+  doors: [[11.4, 0.8, 13, 1.9, 2.1], [6, 2.2, 7.2, 4.4, 2.1], [0, 0.6, 1.4, 1.8, 2.3, 1]],
+};
 // a building with a long range of narrow rooms inside the south-east wall of the holy quarter: its walls are on the site plan, its
 // use and doorways are not known (doorways inferred)
 export const EAST_HOUSE = {

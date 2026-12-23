@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 18: broken walls, laid terraces, clay mound, grass in drifts; the north corner and the south-western gully
+- `today`: temples and palaces are broken walls now: each length has lost its own number of courses, with upright breaks that show the raw brick, instead of one soft skin.
+- `today`: terraces, treads and wall crests are laid with square bricks, askew, chipped and with open joints (f73, w37); before, they had the bond of a wall's face. `complete`: even square bricks.
+- `today`: the mound is ribbed and clodded clay with beds of broken mud brick (w36), no longer a dune. The slanting stripes on rounded earth walls are gone (stains followed the normal).
+- Both: spring grass in dense standing drifts with bare, redder soil between (r50, w36) instead of small patches everywhere; near bushes have fine leaves wherever one walks.
+- Both: two buildings in the north corner of the city, after the plan, with rooms, on the site map. `today`: the gully that cuts the outer wall in the south-west, and the wall's three thick pieces.
+- The outer wall's south-west side moved outwards by up to 11 m onto the plan. The dark line round the royal hollow (its finer mesh) is gone.
+- Reviewed by: independent Opus review of pass 17 (`reviews/2026-12-23-opus-after-pass17.md`), findings 1 (surface), 3, 4, 5 and part of 6. A new review follows.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU at 2560×1600 on a loaded machine: `today` 6.5 ms, `complete` 6.2 ms (least of several runs; medians 6.6 to 14.7 with other browsers running; the live pass 17 measured beside it: 6.7 and 6.2).
+- Left: the head of the south-west stair after w39; the lobes in the royal hollow; the feet of the complete gate towers; age on the complete walls; the long structure of the north-west court.
+
 ## 2026-12-23: pass 17: the bay and the rooms in the ring wall, one crest for the mound, a leaner griffin
 - Both: the ring wall opposite the stair had three ways out that never were there. Plan and photos (f73, w37) agree on a closed bay with a bench and three rooms, two of them entered at their far ends:
   built so, on the site map too. The ways and the visitors' path that ran to those openings now go to the south doorway (inferred). w37 is the photo printed the wrong way round: settled.

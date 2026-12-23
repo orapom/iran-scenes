@@ -33,8 +33,8 @@ for (const k of Object.keys(ROOMS)) { const f = sideFrame(SIDES[k]); ROOMS[k].fo
 ALTARS.forEach(([x, z], i) => add(`altar-${i}`, nm('محراب گرد', 'Round altar'), 'area', Array.from({ length: 12 }, (_, k) => [x + 3.2 * Math.cos(k / 2 * 1.0472), z + 3.2 * Math.sin(k / 2 * 1.0472)]), { h: 2, goto: foot([x + 5.5, z], [x, z]), nolabel: true }));
 add('platforms', nm('چهارده سکوی قربانی', 'The fourteen platforms'), 'area', [[62.8, -4.6], [76.6, -4.6], [76.6, 4.6], [62.8, 4.6]], { h: 0.3, goto: foot([78.4, 0], [60, 0]) });
 for (const [id, plan, site, h, , fa, en] of TEMPLES) {
-  const f = siteF(site), P = plan.outer.length === 1 ? rect(f, plan.outer[0]) : rect(f, plan.outer.reduce((b, o) => [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])], [1e9, 1e9, -1e9, -1e9])), c = plan.rooms.find((r) => r.open && r.name) || plan.rooms[0], [x0, z0, x1, z1] = c.r, p = place(f, x0 + (x1 - x0) * 0.5, z0 + (z1 - z0) * 0.86), q = place(f, (x0 + x1) / 2, z0);
-  add(id, nm(fa, en), 'building', P, { h, goto: foot(p, q) });
+  const f = siteF(site), P = plan.outline ? plan.outline.map(([a, b]) => place(f, a, b)) : plan.outer.length === 1 ? rect(f, plan.outer[0]) : rect(f, plan.outer.reduce((b, o) => [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])], [1e9, 1e9, -1e9, -1e9])), c = plan.rooms.find((r) => r.open && r.name) || plan.rooms[0], [x0, z0, x1, z1] = c.r, p = place(f, x0 + (x1 - x0) * 0.5, z0 + (z1 - z0) * 0.86), q = place(f, (x0 + x1) / 2, z0);
+  add(id, nm(fa, en), 'building', P, { h, goto: !c.open && x1 - x0 > 1.6 * (z1 - z0) ? foot(place(f, x1 - 1.2, (z0 + z1) / 2), place(f, x0, (z0 + z1) / 2)) : foot(p, q) });
   plan.rooms.forEach((r, i) => { if (r.name) { const R = rect(f, r.r), m = mid(R), w = r.r, e = place(f, (w[0] + w[2]) / 2 + (r.open ? 1.6 : 0), w[1] + (w[3] - w[1]) * 0.75); add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'room', R, { goto: foot(e, m), nolabel: !r.open }); } });
 }
 for (const [id, plan, h, , fa, en] of PALACES) {

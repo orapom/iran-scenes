@@ -72,7 +72,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | tents, huts, kiln, signs | `camp.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
-| land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
+| land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `gully.js` (the gully in the south-west), `grass.js` (where the spring grass stands), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
 | brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
 | noise, textures, haze; a part by itself | `noise.js`, `textures.js`, `shade.js`, `solo.js` |
 
@@ -91,8 +91,10 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
-- Also not built and not on the map: two small buildings in the north corner between the temenos and the outer wall (about x -360, z -140 and x -340, z -200), the separate thick pieces of the
-  outer wall in the south-west and the gully that crosses it there. The temenos' north-west side stands about 2 m outside the plan between z -60 and -10.
+- Two buildings of unknown use in the north corner of the city follow the plan to about ±1 m; their doorways, height and use are **inferred**. The gully through the outer wall in the
+  south-west and the three thick pieces of that wall follow the plan, their depth and height are judged by eye. The temenos' north-west side stands about 2 m outside the plan between z -60 and -10.
+- Found by the review of pass 17 and not built: a thick dark block on the temenos' south-east wall at about x 200 to 210, z 80 to 90; a comb-shaped mark at about x 83 to 89, z 135 to 143; the two lobes and
+  side gullies inside the washed-out hollow of the royal quarter.
 - The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.
 - Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
   x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.

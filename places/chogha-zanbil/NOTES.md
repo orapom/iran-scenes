@@ -149,6 +149,16 @@ trench along the bank's foot, a second, lower floor in the south, and an outlet 
 and Palace I as fixed points (1.09 m a pixel; Palace III then falls within 15 m of its place, so the edge is good to about that). The depth is **inferred**: the elevation data lie
 some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at the bank (drawn on a mesh of 2.7 m) and 2.2 m at the second step, 0.7 of it in `complete`. Its age is not known.
 
+## Gully
+<a id="gully"></a>
+On the plan over the aerial view (1.09 m a pixel) a gully comes from about (352, 332), bends at (139, 344) and runs south-west past (102, 459) to (49, 626); it cuts the outer wall. On both sides of it three
+pieces of the wall are drawn thick: x -100 to -51, 5 to 54 and 113 to 203, along z 442 to 456, about 7 m wide. Depth of the gully (1 to 3 m) and height of the pieces (about 1.5 m) are **judged by eye**.
+
+## North corner
+<a id="north-corner"></a>
+Two buildings between the temenos and the outer wall, traced from the same plan: one round (-367, -119) with a hall of about 19 × 3.4 m, a second of 11 × 3.8 m at a right angle to it, a narrow room and two
+walls that run on; one round (-349, -181) of about 17 × 10 m with three small rooms and a thick corner. ±1 m. Use not known.
+
 ## River
 <a id="river"></a>
 The Dez passes 1.16 km from the ziggurat at the nearest (map way 403231758), about 38-40 m below the court (elevation data along it, a plane fitted with
@@ -158,6 +168,8 @@ The Dez passes 1.16 km from the ziggurat at the nearest (map way 403231758), abo
 <a id="plants"></a>
 Rounded green bushes (camel-thorn, jujube scrub), small shoots and dry tussocks as in r51; date palms only in the complete
 era (inferred). Species by habit of the region, not identified in the photographs.
+
+The spring grass stands in dense drifts with bare soil between them (r50, w36), hardly any on the south (r25, r27); where each drift lies is invented, how much there is and how it looks is from the photos.
 
 ## Camp
 <a id="camp"></a>

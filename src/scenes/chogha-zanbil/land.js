@@ -8,6 +8,7 @@ import { HOLLOW, BAYS, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './pl
 import { groundMaterial } from './ground-material.js';
 import { valley } from './river.js';
 import { basin } from './basin.js';
+import { gully, pieces } from './gully.js';
 
 export const meta = {
   id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -22,10 +23,11 @@ function dem(x, z) {
 }
 const a1 = simplex2(919), a2 = simplex2(920), a3 = simplex2(921);
 
-// the basin of the royal quarter is drawn finer than the 8 m squares round it, which sink away under it
-const FINE = [528, 760, -352, -16];
+// the basin of the royal quarter and, today, the south-western gully are drawn finer than the 8 m squares round them, which sink away under them
+const FINE = [[528, 760, -352, -16]], FINE_TODAY = [...FINE, [48, 360, 328, 568]];
+const within = (F, x, z) => F.some((f) => x > f[0] && x < f[1] && z > f[2] && z < f[3]);
 export function makeLand(era) {
-  const today = era !== 'complete';
+  const today = era !== 'complete', fines = today ? FINE_TODAY : FINE;
   const raw = (x, z) => {
     const r = Math.hypot(x, z), k = smooth(230, 560, r);
     // the plateau of the holy quarter; outwards the measured heights, cut finer than the data shows them
@@ -42,7 +44,7 @@ export function makeLand(era) {
   const land = (x, z, fine = true) => {
     let h = raw(x, z);
     for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) h += (y - h) * smooth(r * 1.7, r * 0.9, d); }
-    h -= basin(x, z) * (today ? 1 : 0.7);
+    h -= basin(x, z) * (today ? 1 : 0.7); if (today) h -= gully(x, z);
     const c = Math.max(Math.abs(x), Math.abs(z));
     // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
     h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16;
@@ -51,25 +53,25 @@ export function makeLand(era) {
     return h;
   };
   // what is left of the outer wall: a bank with an uneven crest (metres over the ground; photo of the far side in w36)
-  const bank = (x, z, d) => { const k = Math.max(0.5, 2.5 + 1.3 * fbm2(a2, x * 0.02, z * 0.02 + 5, 3)); return Math.exp(-((d / 5.2) ** 2)) * k * (1 + 0.16 * a1(x * 0.35, z * 0.35)) + 0.5 * Math.exp(-((d / 11) ** 2)); };
+  const bank = (x, z, d) => { const k = Math.max(0.5, 2.5 + 1.3 * fbm2(a2, x * 0.02, z * 0.02 + 5, 3)), p = pieces(x, z), g = p === null ? 0 : smooth(2.2, 0.6, gully(x, z)); if (p !== null) return g * (Math.exp(-((d / 7) ** 2)) * k * 0.4 + p * smooth(5.4, 3.1, d + 0.7 * a1(x * 0.3, z * 0.3)) * (1.5 + 0.5 * a1(x * 0.11, z * 0.11))); return Math.exp(-((d / 5.2) ** 2)) * k * (1 + 0.16 * a1(x * 0.35, z * 0.35)) + 0.5 * Math.exp(-((d / 11) ** 2)); };
   // the ground as it is drawn: beyond the fine quarters it is a mesh of 8 m squares, and what stands there must stand on that mesh
   const pts = new Map(), pt = (i, j) => { const k = i * 4096 + j; let y = pts.get(k); if (y === undefined) pts.set(k, y = land(i * 8, j * 8)); return y; };
-  const drawn = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); if (c < 240 || c > 904 || (x > FINE[0] && x < FINE[1] && z > FINE[2] && z < FINE[3])) return land(x, z); const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j; return u + v < 1 ? pt(i, j) * (1 - u - v) + pt(i + 1, j) * u + pt(i, j + 1) * v : pt(i + 1, j + 1) * (u + v - 1) + pt(i + 1, j) * (1 - v) + pt(i, j + 1) * (1 - u); };
+  const drawn = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); if (c < 240 || c > 904 || within(fines, x, z)) return land(x, z); const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j; return u + v < 1 ? pt(i, j) * (1 - u - v) + pt(i + 1, j) * u + pt(i, j + 1) * v : pt(i + 1, j + 1) * (u + v - 1) + pt(i + 1, j) * (1 - v) + pt(i, j + 1) * (1 - u); };
   const height = (x, z) => { if (inHollow(x, z)) return 0; let h = drawn(x, z); if (today && Math.max(Math.abs(x), Math.abs(z)) > 200) { const o = nearest(OUTER, x, z, true); if (o.d < 18) h += bank(x, z, o.d); } return h; };
-  return { era, land, raw, height, level: (x, z) => land(x, z, false) };
+  return { era, fines, land, raw, height, level: (x, z) => land(x, z, false) };
 }
 const HB = [-104, 88, -88, 86];
 export const inHollow = (x, z) => x > HB[0] && x < HB[1] && z > HB[2] && z < HB[3] && inside(HOLLOW, x, z);
 
 // a square grid of the land with a hole in the middle; vertices near the courts' edge are drawn onto it, those inside sink
 function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
-  const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [];
+  const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [], down = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
     if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
     if (edge && z > 72 && z < 77.2 && Object.values(BAYS).some(([a, b]) => x > a - 1 && x < b + 1)) y = -8;   // (under the rooms in the ring wall and the masonry round them)
     y ??= L.land(x, z, st < 12);
-    if (st === 8 && x > FINE[0] && x < FINE[1] && z > FINE[2] && z < FINE[3]) y -= 5;
+    if (st === 8 && within(L.fines, x, z)) down.push(q);
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
     P[q] = x; P[q + 1] = y; P[q + 2] = z;
   }
@@ -78,7 +80,7 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
     const q = j * N + i; if (P[q * 3 + 1] < -1 && P[(q + 1) * 3 + 1] < -1 && P[(q + N) * 3 + 1] < -1 && P[(q + N + 1) * 3 + 1] < -1 && edge) continue;
     ix.push(q, q + N, q + 1, q + 1, q + N, q + N + 1);
   }
-  let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(ix, 1)); g.computeVertexNormals();
+  let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(ix, 1)); g.computeVertexNormals(); for (const q of down) P[q + 1] -= 5;   // (sunk after the normals, so that no dark line shows round the finer piece)
   // skirts along the outer edge and the hole's edge, so that no sky shows between a fine grid and a coarse one
   const Nn = g.attributes.normal.array, dp = [], dn = [], di = [], low = new Map(), dropped = (q) => { if (!low.has(q)) { low.set(q, N * (nz + 1) + dp.length / 3); dp.push(P[q * 3], P[q * 3 + 1] - st * 0.6, P[q * 3 + 2]); dn.push(Nn[q * 3], Nn[q * 3 + 1], Nn[q * 3 + 2]); } return low.get(q); };
   const wall = (a, b) => { const c = dropped(a), d = dropped(b); di.push(a, b, c, b, d, c, a, c, b, b, c, d); }, at = (i, j) => j * N + i;
@@ -106,7 +108,7 @@ export function* landMeshes(L, mat) {
   // (the near ground in four quarters, so that those behind the eye are not drawn)
   for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
   add(patch(L, -912, 912, -912, 912, 8, [-232, 232, -232, 232], 0)); yield;
-  add(patch(L, ...FINE, 8 / 3, null, 0)); yield;
+  for (const f of L.fines) { add(patch(L, ...f, 8 / 3, null, 0)); yield; }
   add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
   if (L.era !== 'complete') { yield; bankMeshes(L).forEach(add); }
   // from there on the land lies flat to the edge of sight

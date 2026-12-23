@@ -8,6 +8,7 @@ import { addUniforms, HEAD, hazeFrag } from './shade.js';
 import { textures } from './masonry-material.js';
 import { crackTexture } from './textures.js';
 import { WAYS, TRACK, RING, TEMENOS, SITES, TEMENOS_GATES, RING_GATES, OUTER_GATES } from './plan.js';
+import { GRASS } from './grass.js';
 import { doorPaths } from './door-paths.js';
 
 export const meta = { id: 'chogha-zanbil/ground', name: { fa: 'خاک دشت', en: 'The ground of the plain' }, kind: 'material', place: 'chogha-zanbil', made: 'code', sources: ['NOTES.md#terrain'] };
@@ -44,7 +45,7 @@ export function groundMaterial({ era = 'today' } = {}) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n attribute float aBank; varying float vBank; varying vec3 vW; varying vec3 vG;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vG = objectNormal; vBank = aBank;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         ${HEAD}
-        uniform sampler2D uD, uDN, uCk, uMask; uniform float uOld; varying float vBank; varying vec3 vW; varying vec3 vG; float gNear, gStone, gPave;`)
+        uniform sampler2D uD, uDN, uCk, uMask; uniform float uOld; varying float vBank; varying vec3 vW; varying vec3 vG; float gNear, gStone, gPave; ${GRASS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 p = vW.xz; float dist = length(vW - cameraPosition), near = 1.0 - smoothstep(30.0, 150.0, dist), close = 1.0 - smoothstep(5.0, 34.0, dist); gNear = near;
         vec4 A = texture2D(uD, p * 0.0093), A2 = texture2D(uD, p * 0.031 + 0.4), B = texture2D(uD, p * 0.09 + 0.37), C = texture2D(uD, p * 0.55), D = texture2D(uD, p * 2.1 + 0.11), F = texture2D(uD, p * 0.0017 + 0.2);
@@ -71,8 +72,10 @@ export function groundMaterial({ era = 'today' } = {}) {
         vec2 dp = vec2(p.x * 0.88 + p.y * 0.47, p.y * 0.88 - p.x * 0.47) + (vec2(A2.r, A2.a) - 0.5) * 26.0; vec4 Dr = texture2D(uD, dp * vec2(0.0035, 0.0125)), Dp = texture2D(uD, p * 0.0026 + 0.15);   // long drifts, and broad stretches with more or less of it
         float veg = Dr.a * 0.36 + A.a * 0.14 + A2.a * 0.2 + E.a * 0.12 + Dp.r * 0.18, tx = mix(0.55, smoothstep(0.25, 0.7, C.a * 0.35 + C.r * 0.25 + D.b * 0.4), near), keep = (1.0 - 0.75 * vBank) * (1.0 - mk.r) * (1.0 - smoothstep(0.992, 0.93, normalize(vG).y)) * (1.0 - mk.g);
         soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.52, 0.40, veg) * 0.55);
-        soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.44, 0.57, veg) * keep * (0.42 + 0.5 * tx));
-        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.575, 0.665, veg + (B.a - 0.5) * 0.2) * 0.88 * keep * (0.4 + 0.45 * tx));
+        soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.47, 0.60, veg) * keep * (0.42 + 0.5 * tx) * 0.62);
+        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.60, 0.69, veg + (B.a - 0.5) * 0.2) * 0.6 * keep * (0.4 + 0.45 * tx));
+        if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35; soil = mix(soil, vec3(0.43, 0.345, 0.165) * (0.7 + 0.5 * C.r), smoothstep(0.35, 0.62, md) * keep * 0.5);
+          soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.28, 0.265, 0.115), B.a) * (0.6 + 0.75 * C.r), smoothstep(0.55, 0.85, md) * keep * (0.62 + 0.3 * tx)); }
         // trodden ways: paler and smooth
         float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.58, 0.455, 0.335) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.9); gStone *= 1.0 - tr;
         // the visitors' way: grey gravel, spilling over its ragged edges
@@ -89,7 +92,7 @@ export function groundMaterial({ era = 'today' } = {}) {
           vec3 wn = normalize(normalize(vG) + vec3(n2.x, 0.0, n2.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-10';
+  mat.customProgramCacheKey = () => 'cz-ground-11';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }

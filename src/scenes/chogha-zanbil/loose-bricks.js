@@ -34,12 +34,13 @@ export function bricks() {
 export function slabs() {
   const R = rng(417), g = new BoxGeometry(1, 0.52, 0.7, 3, 2, 2), p = g.attributes.position, L = [];
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = Math.sin(x * 9.1 + z * 13.7 + y * 5) * 0.09, e = Math.max(Math.abs(x) * 2, Math.abs(z) / 0.35); p.setXYZ(i, x * (1 + f), y * (1.1 - 0.35 * e) + f * 0.4, z * (1 - f)); } g.computeVertexNormals();
-  for (let i = 0; i < 9000 && L.length < 300; i++) {
+  for (let i = 0; i < 26000 && L.length < 950; i++) {
     const x = (R() - 0.5) * 52, z = (R() - 0.5) * 52, h = height(x, z), dx = (height(x + 0.5, z) - height(x - 0.5, z)), dz = (height(x, z + 0.5) - height(x, z - 0.5)), s = Math.hypot(dx, dz);
-    if (h < 14 || s < 0.62 || s > 2.6) continue; const n = 1 + Math.floor(R() * 4); for (let k = 0; k < n; k++) { const u = x - dx / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6, w = z - dz / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6; L.push([u, height(u, w), w, 0.22 + 0.75 * R() ** 2, Math.atan2(-dz, dx)]); }
+    if (h < 14 || s < 0.45 || s > 2.8) continue; const n = 1 + Math.floor(R() * 5); for (let k = 0; k < n; k++) { const u = x - dx / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6, w = z - dz / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6; L.push([u, Math.round(height(u, w) / 0.4) * 0.4 * 0.5 + height(u, w) * 0.5, w, 0.2 + 0.7 * R() ** 2.2, Math.atan2(-dz, dx)]); }
   }
   const im = new InstancedMesh(g, looseMaterial(), L.length), o = new Object3D(), c = new Color();
-  L.forEach(([x, y, z, k, a], i) => { o.position.set(x, y - 0.1 * k, z); o.rotation.set((R() - 0.5) * 0.7, a + (R() - 0.5) * 1.2, 0.2 + R() * 0.55, 'YXZ'); o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.40 + 0.13 * t, 0.275 + 0.1 * t, 0.18 + 0.075 * t)); });
+  L.forEach(([x, y, z, k, a], i) => { const lie = R() < 0.7; o.position.set(x, y - (lie ? 0.16 : 0.1) * k, z); o.rotation.set((R() - 0.5) * (lie ? 0.16 : 0.7), a + (R() - 0.5) * (lie ? 0.5 : 1.4), lie ? 0.05 + R() * 0.14 : 0.2 + R() * 0.55, 'YXZ');   // (most still lie in their beds, half sunk: w36)
+    o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.40 + 0.13 * t, 0.275 + 0.1 * t, 0.18 + 0.075 * t)); });
   im.name = 'mound-slabs'; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
 }
 export function build() { return brickInstances(Array.from({ length: 40 }, (_, i) => [Math.sin(i * 2.4) * 0.12 * i ** 0.6, 0.05, Math.cos(i * 2.4) * 0.12 * i ** 0.6, (i * 0.37) % 1, (i * 0.61) % 1])); }

@@ -22,7 +22,9 @@ export const TEMPLES = [
   ['small-se', T.SMALL_SE, 'royalTemple', 5.4, 0.7, 'نیایشگاه کوچک جلوی دروازهٔ شاهی', 'Small temple before the Royal Gate'], ['west', T.WEST, 'west', 5.6, 0.8, 'نیایشگاه چهارگوش', 'Square temple'],
   ['nusku', T.NUSKU, 'nusku', 7.0, 1.3, 'نیایشگاه نوسکو', 'Temple of Nusku'], ['nur-kiprat', T.NUR_KIPRAT, 'nurKiprat', 11.5, 1.4, 'برج نور کیپرَت', 'Tower of Nur-kiprat'],
   ['east-house', T.EAST_HOUSE, 'eastHouse', 4.2, 0.6, 'بنای اتاق‌دار کنار حصار', 'Building with rooms by the wall'],
+  ['north-house', T.NORTH_HOUSE, 'northHouse', 4.2, 0.7, 'بنای گوشهٔ شمالی شهر (کاربرد ناشناخته)', 'Building in the north corner of the city (use unknown)'], ['north-store', T.NORTH_STORE, 'northStore', 4.0, 0.8, 'بنای کوچک گوشهٔ شمالی (کاربرد ناشناخته)', 'Small building in the north corner (use unknown)'],
 ];
+const HOUSES = new Set(['east-house', 'north-house', 'north-store']);   // not temples: no blue band, furnished as houses
 const HOLLOWED = new Set(['napirisha', 'kiririsha', 'ishnikarab']);   // these stand on the level of the courts
 export const siteFrame = (k) => frame(SITES[k].at[0], SITES[k].at[1], SITES[k].rot);
 // the floor of a building: over the highest ground it stands on; the ruins lie as deep as the ground about them
@@ -49,14 +51,14 @@ export function makeTemples(c) {
     const m = new Mason(feet, 300 + ids.length);
     for (const [id, plan, site, h, low] of TEMPLES) if (ids.includes(id)) {
       const s = SITES[site]; m.dy = HOLLOWED.has(id) ? 0 : levelOf(L, site, plan) + 0.12; m.at(s.at[0], s.at[1], s.rot);
-      const B = blockPlan(plan); raise(m, B, { era, h, low, base: -1.4, inner: M.gypsum, lamp: 0.35, inLamp: 0.5, crenIn: id === 'nusku', bays: id === 'nur-kiprat' ? 0 : 3.8 }); if (id !== 'nur-kiprat') furnish(m, plan, now); if (!now) { furnishRooms(m, plan, { kind: id === 'east-house' ? 'palace' : 'temple', seed: id.length }); leaves(m, plan, B.solid); stoops(m, B, feet.g); }
+      const B = blockPlan(plan); raise(m, B, { era, h, low, base: -1.4, inner: M.gypsum, lamp: 0.35, inLamp: 0.5, crenIn: id === 'nusku', bays: id === 'nur-kiprat' ? 0 : 3.8 }); if (id !== 'nur-kiprat') furnish(m, plan, now); if (!now) { furnishRooms(m, plan, { kind: HOUSES.has(id) ? 'palace' : 'temple', seed: id.length }); leaves(m, plan, B.solid); stoops(m, B, feet.g); }
       if (!now && id === 'nur-kiprat') for (const [y0, y1, t] of [[7.4, 8.6, M.plaque], [8.6, 9.6, M.blue], [9.6, 10.6, M.green]]) m.box(-4.46, 4.46, y0, y1, -5.56, 5.56, { mat: t, faces: 'EWSN', solid: false });
-      if (!now && id !== 'nur-kiprat' && id !== 'east-house') for (const [x0, z0, x1, z1] of plan.outer.slice(0, 4)) m.box(x0 - 0.03, x1 + 0.03, h - 1.05, h - 0.75, z0 - 0.03, z1 + 0.03, { mat: M.blue, faces: 'EWSN', solid: false });
+      if (!now && id !== 'nur-kiprat' && !HOUSES.has(id)) for (const [x0, z0, x1, z1] of plan.outer.slice(0, 4)) m.box(x0 - 0.03, x1 + 0.03, h - 1.05, h - 0.75, z0 - 0.03, z1 + 0.03, { mat: M.blue, faces: 'EWSN', solid: false });
       m.back();
     }
     m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, `temples-${ids[0]}`));
   };
-  group(['napirisha', 'kiririsha', 'ishnikarab']); group(['east']); group(['hishmitik']); group(['small-se', 'west', 'nur-kiprat', 'east-house']); group(['nusku']);
+  group(['napirisha', 'kiririsha', 'ishnikarab']); group(['east']); group(['hishmitik']); group(['small-se', 'west', 'nur-kiprat', 'east-house']); group(['nusku']); group(['north-house', 'north-store']);
   return G;
 }
 export function build() { return makeTemples(solo('complete')); }
