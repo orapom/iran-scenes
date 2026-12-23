@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, fourth step: the front's right panel (89:27 to 30) drawn after the original
+- **Reviewed by:** a blind reading (`reviews/2026-12-23-pass12-read-back-fajr.md`); laid over the photos by the builder, looked at day and night.
+- **Basmala and 89:27 to 30:** every stroke, dot and mark after c2018 and c2017-1; the same field, scrolls and cusps as on the left panel, for the photo shows a pair.
+- **What was done differently:** two poor photos make a fair one: a night picture with noise and a phone picture in the rain, both laid flat, registered piece by piece (correlation 0.9 all along) and averaged. The noise of one is not in the other. What neither had shown could be read: the glaze's dim lams of «الله», the vees, the kasras.
+- **Kept on the front's own sheet** and not on the library's new `inscription`: the panel's cusped field, its scrolls and the floodlight by night belong to one sheet, and at this height nobody stands nearer than three metres.
+- **Left:** names of the piers, sura 76, roof greeting, zarih; the Verse of Light and sura 99 come from the library.
+
 ## 2026-12-23: pass 12, third step: surfaces by numbers: truer glaze, rosy paving, weathered walls and used grounds
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass12-first-step-orchestrator.md`: surfaces and light everywhere) and the scores after pass 11 (points 3 and 10). The builder measured the same fields on photo and frame (mean lightness, chroma in Lab) and looked at them side by side, day and night.
 - **Tile of the front, sides, bands and shafts:** had been greyed to half its colour after one rainy photo. Now by the sunlit ones: strips of the front L 48, chroma 8 before; 61 and 11 now; photos 59 to 70 and 12 to 13. The shared glaze (`src/lib/shrine/glaze.js`) lays every tile a little tilted and toned, with joints and chips; the sun's sheen breaks up on it.

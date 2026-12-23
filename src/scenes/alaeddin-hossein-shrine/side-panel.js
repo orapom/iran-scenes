@@ -1,12 +1,12 @@
 // The pointed panels at either end of the front's band, after c2018 at full size laid flat (letters/flats.py): a field of deep violet-navy that runs to a point at both
 // ends in seven cusps, its gold edge, dim teal leaves behind the letters, and outside it blue-grey scrolls with white rosettes and brown-gold clouds in the corners.
-// The writing is drawn stroke by stroke after the photo (letters/fil.draw, baked into letters/drawn.js); the strokes and the nib are ours, the places the original's.
+// The writing is drawn stroke by stroke after the photo (letters/fil.draw, letters/fajr.draw, baked into letters/drawn.js); the strokes and the nib are ours, the places the original's.
 import * as DRAWN from './letters/drawn.js';
 import { draw } from '../../lib/script/ink.js';
 import { rng } from '../../tex.js';
 
 export const meta = {
-  id: 'alaeddin-hossein-shrine/side-panel', name: { fa: 'کتیبهٔ سورهٔ فیل بر پیشانی', en: 'The panel of sura al-Fil over the front' },
+  id: 'alaeddin-hossein-shrine/side-panel', name: { fa: 'کتیبه‌های دو سوی پیشانی: سورهٔ فیل و پایان سورهٔ فجر', en: 'The panels at either end of the front: sura al-Fil, end of sura al-Fajr' },
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code', generator: 'src/scenes/alaeddin-hossein-shrine/letters/trace.py',
   size: { w: 5.35, d: 0.01, h: 0.85 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#best-photos-of-the-texts'],
