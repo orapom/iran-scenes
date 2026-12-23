@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the visitors' account (`about.js`)
+- New page `tang-e-tikab/about/`, Persian and English: what the place is, what rests on evidence, what is assumed, what is missing, and the story of the Halal-Haram Hole with its sources.
+- **Left:** its lists of what is missing change when the hole's real passage and the upstream valley go live.
+
 ## 2026-12-23: pass 6, the opening view after its photo, Salman Park
 - **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-5.md` opened this pass; an independent scorer closed it (`reviews/2026-12-23-opus-scores-6.md`).
 - **Scores, before to after:** whole 5.5/6 to 6/6; opening rock 6/5.5 to 6.5/7; plaza 5.5/5.5 to 6/6.5; new: Salman Park 5.5/5.5. Big cave outside fell, 6/6.5 to 5.5/5.5 (seam and hanging tongue over the mouth). Mean change of the 9 older
