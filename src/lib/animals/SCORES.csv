@@ -1,0 +1,29 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T19:06,a352d45c,1,before,donkey,today,4,5,100,claude-opus-5-6,none,code,,flat untextured coat (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,donkey-head,today,3,3.5,100,claude-opus-5-6,none,code,,eye a dent and no nostrils (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,panniers,today,3,3.5,100,claude-opus-5-6,none,code,,flat banded buckets (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,camel,today,4,5,100,claude-opus-5-6,none,code,,flat single-colour skin (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,camel-head,today,3,3.5,100,claude-opus-5-6,none,code,,eye a dark crease (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,bales,today,3,3,100,claude-opus-5-6,none,code,,faceted barrels barely roped (Bishapur's)
+2026-12-23T19:06,a352d45c,1,before,mule,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,mule-head,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,sacks,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,firewood,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,jars,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,saddle,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,donkey-walking,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:06,a352d45c,1,before,camel-walking,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T19:15,this commit,1,after,donkey,today,5.5,6,100,claude-opus-5-6,rebuild,code,,smooth trunk without elbow or haunch muscle
+2026-12-23T19:15,this commit,1,after,donkey-head,today,5,5.5,100,claude-opus-5-6,rebuild,code,,muzzle pinched and a lump on the nasal bone
+2026-12-23T19:15,this commit,1,after,panniers,today,4.5,5,100,claude-opus-5-6,rebuild,code,,fodder a smooth blob and an even weave
+2026-12-23T19:15,this commit,1,after,camel,today,5.5,5.5,100,claude-opus-5-6,rebuild,code,,no shaggy wool and hump a smooth bell
+2026-12-23T19:15,this commit,1,after,camel-head,today,4.5,5,100,claude-opus-5-6,rebuild,code,,no split upper lip or heavy lid
+2026-12-23T19:15,this commit,1,after,bales,today,4.5,5,100,claude-opus-5-6,rebuild,code,,ropes do not bite in
+2026-12-23T19:15,this commit,1,after,mule,today,5.5,6,100,claude-opus-5-6,new,code,,joints and tendons hardly modelled
+2026-12-23T19:15,this commit,1,after,mule-head,today,5,5.5,100,claude-opus-5-6,new,code,,step on the nasal bone
+2026-12-23T19:15,this commit,1,after,sacks,today,4.5,5,100,claude-opus-5-6,new,code,,no sag or folds
+2026-12-23T19:15,this commit,1,after,firewood,today,6,6,100,claude-opus-5-6,new,code,,sticks too straight and clean
+2026-12-23T19:15,this commit,1,after,jars,today,5,4.5,100,claude-opus-5-6,new,code,,identical jars and an open frame
+2026-12-23T19:15,this commit,1,after,saddle,today,5,5.5,100,claude-opus-5-6,new,code,,clean half-cylinder and a rigid crupper
+2026-12-23T19:15,this commit,1,after,donkey-walking,today,5,5.5,100,claude-opus-5-6,new,code,,skin pinched at the stifle
+2026-12-23T19:15,this commit,1,after,camel-walking,today,5,5,100,claude-opus-5-6,new,code,,feet stiff slippers
