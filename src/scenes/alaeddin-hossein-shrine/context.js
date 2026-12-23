@@ -31,7 +31,6 @@ import { cornerSheet } from './seminary-corner.js';
 import { obsSheet } from './observatory.js';
 import { galleryBack, galleryVault, iwanBack, iwanLattice, iwanVault, iwanWords, jambSheet } from './tile-fields-inside.js';
 import { fasciaSheet } from './canopy.js';
-import { flagSheet } from './flags.js';
 import { carvedSheet, wordsSheet } from './gate.js';
 import { settsSheet, wornPaving } from './setts-sheet.js';
 import { plasticSheet } from './canopy-curtains.js';
@@ -123,7 +122,7 @@ export function shared(ctx) {
   tile('semTile', () => cornerSheet(k), 0.14); tile('obsBrick', () => obsSheet('drum'), 0.04, { rough: 0.85, env: 0.03 }); tile('obsSlab', () => obsSheet('slab'), 0.04, { per: 2.8, rough: 0.85, env: 0.03 }); flat('obsDome', '#d4d8d6', 0.5, { metalness: 0.15, side: DoubleSide }); flat('steel', '#c3c6c2', 0.42, { metalness: 0.35, side: DoubleSide }); tile('brushed', () => brushedSheet(), 0.12, { per: 0.45, rough: 0.3, env: 0.5 }); flat('obsBlue', '#3f8fb4', 0.55); flat('obsGrey', '#8f9a9c', 0.6, { side: DoubleSide }); flat('obsDark', '#2a2c2e', 0.8, { side: DoubleSide }); flat('sail', '#e6e8ea', 0.8, { side: DoubleSide });
   // the square: motorcycles, barriers, flags; the stone portals to the street
   flat('tyre', '#1a1b1d', 0.55); flat('bikeRed', '#7a1c1e', 0.35); flat('bikeBlue', '#26365c', 0.35); flat('sign2', '#d8d8d0', 0.5); flat('brown', '#5a3d30', 0.55); flat('cream2', '#cfc09c', 0.6); glowing('railWhite', '#e4e6e6', 0.5, '#ffe0b0', 0.1); glowing('coreGreen', '#16240f', 0.95, '#4c5a2c', 0.16); flat('gateBlue', '#2f6f86', 0.5);
-  tile('flag', () => flagSheet(), 0.12, { rough: 0.9, env: 0.02 }); M.flag.userData.time = { value: 1.5 }; tile('carved', () => carvedSheet(), 0.42, { per: 0.8, rough: 0.85, env: 0.03 });
+  tile('carved', () => carvedSheet(), 0.42, { per: 0.8, rough: 0.85, env: 0.03 });
   stone('gateStone', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.006, base: [0.86, 0.8, 0.7], dark: [0.66, 0.6, 0.52], seed: 71 }, 0.3);
   lazy('gateWords', () => { const m = new MeshBasicMaterial({ map: wordsSheet(), color: '#000000', transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }); m.userData.basic = [new Color('#000000'), new Color('#38f29a')]; return m; });
   tile('setts', () => settsSheet(), 0.03, { per: 2.4, rough: 0.9, env: 0.04 }); pools(M.setts, S);

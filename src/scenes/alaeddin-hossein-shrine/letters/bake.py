@@ -61,16 +61,6 @@ write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside
 write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')], 'women2': [shaped(am, 'تشرف'), shaped(am, 'خواهران')], 'men2': [shaped(am, 'تشرف'), shaped(am, 'برادران')],
     # the green words of light on the street portals (bl01)
     'gateL': [shaped(am, 'السلام علیک یا'), shaped(am, 'سید علاء الدین حسین (ع)')], 'gateR': [shaped(am, 'السلام علیک یا'), shaped(am, 'حجة ابن الحسن (ع)')]})
-# names and words in the medallions of the front's pier strips and one long panel (c2017-1 at 4160 px, two by bl09: only those that
-# can be read; NOTES.md#inscriptions), each in one or two rows, the lower row first, as they are stacked on the tile; and the
-# words on the board by the clock tower (c2017-3)
-N = {'allah': ['الله'], 'muhammad': ['محمد'], 'ali': ['علی'], 'fatima': ['فاطمه'], 'hasan': ['حسن'], 'husayn': ['حسین'], 'sajjad': ['علی بن', 'الحسین'], 'baqir': ['محمد بن', 'علی'],
-     'sadiq': ['جعفر', 'بن محمد'], 'kazim': ['موسی بن', 'جعفر'], 'riza': ['علی بن', 'موسی'], 'hadi': ['الحسن بن علی', 'علی بن محمد'], 'hujja': ['الحجة القائم', 'المهدی'],
-     'asdaq': ['یا اصدق', 'الصادقین'], 'athar': ['یا اطهر', 'الطاهرین'], 'ahsan': ['یا احسن', 'الخالقین'], 'raziqin': ['یا خیر', 'الرازقین'],
-     'allam': ['یا علام', 'الغیوب'], 'uyub': ['یا ستار', 'العیوب'], 'ghaffar': ['یا غفار', 'الذنوب'], 'kashif': ['یا کاشف', 'الکروب'], 'muqallib': ['یا مقلب', 'القلوب'], 'munavvir': ['یا منور', 'القلوب'],
-     'daim': ['یا دائم', 'البقاء'], 'vasi': ['یا واسع', 'العطاء'], 'badi': ['یا بدیع', 'السماء'], 'bala': ['یا حسن', 'البلاء'], 'jamil': ['یا جمیل', 'الثناء'], 'qadim': ['یا قدیم', 'السناء'], 'kathir': ['یا کثیر', 'الوفاء'], 'sharif': ['یا شریف', 'الجزاء'],
-     'sattar': ['یا ستار'], 'fattah': ['یا فتاح'], 'board': ['اللّهم صلّ علی محمّد و آل محمّد', 'و عجّل فرجهم']}
-write('names.js', "the words in the front's medallions and on the board by the clock tower", {k: [shaped(am, r) for r in v] for k, v in N.items()})
 # the east face (c2017-4 at 8320 px, laid flat: read along the whole band): sura al-Insan from «الله شر ذلك اليوم» in verse 11, where
 # the band turns the corner of the halls, to its end, and «صدق الله العلي العظيم»; laid out word by word at the end. In the
 # three long panels, after «بسمه تعالى», the last three verses of sura as-Saffat (37:180-182), one to a panel from the right

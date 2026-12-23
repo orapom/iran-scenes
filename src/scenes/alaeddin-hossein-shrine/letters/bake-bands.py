@@ -73,12 +73,12 @@ def place(words, lay, w, h, photo, em, **o):
         if ismark(n) or not tall(n) or i in stay or n.startswith('zah'): continue
         b = box(stretched(n, d)[0]); up = top - (y + max(box(sum(stretched(n, d), []))[3], b[3])); n0 += up > 120
         if up <= 120: continue
-        X0, _, X1, _ = body[i].bounds; others = [j for j in range(len(G)) if j != i and any(not q.is_empty and q.bounds[0] < X1 + 700 and q.bounds[2] > X0 - 700 for q in (body[j], small[j]))]; tb = [body[j] for j in others]; ts = [small[j] for j in others] + [body[j] for j in others if j in holy]
+        X0, _, X1, _ = body[i].bounds; others = [j for j in range(len(G)) if j != i and any(not q.is_empty and q.bounds[0] < X1 + 700 and q.bounds[2] > X0 - 700 for q in (body[j], small[j]))]; tb = [body[j] for j in others]; ts = [small[j] for j in others if not ismark(G[j][0])] + [body[j] for j in others if j in holy]
         for e in range(int(up // 20) * 20, 100, -20):       # as high as it goes
             nb, nm = stretched(n, d + e); a = solid(nb, x, y, f, 45); lo = y + b[3] - 40; new = a.intersection(rect(a.bounds[0] - 9, lo, a.bounds[2] + 9, 1e5)); head = a.intersection(rect(a.bounds[0] - 9, y + box(nb)[3] - HEAD, a.bounds[2] + 9, 1e5)).buffer(40)
             mark = solid(nm, x, y, f, 60) if nm else Polygon()
             if any(new.buffer(20).intersects(q) for q in ts) or any(head.intersects(q) for q in tb) or (nm and any(mark.intersects(q) for q in tb + ts)): continue
-            if any(new.intersection(q).area > 34000 for q in tb): continue      # along another stroke, not across it
+            if any(new.intersection(q).area > 40000 for q in tb): continue      # along another stroke, not across it
             G[i][3] = d + e; body[i], small[i] = a, solid(nm, x, y, f, 30); n1 += 1; break
     for i in range(len(G) - 1):       # the hamza of a tooth keeps clear of the arm of the kaf that follows
         if 'hamza' in G[i][0] and not ismark(G[i][0]) and G[i + 1][0].startswith('kaf'): G[i][0] += '@-110'; small[i] = solid(stretched(G[i][0], 0)[1], *G[i][1:3], G[i][4], 30)

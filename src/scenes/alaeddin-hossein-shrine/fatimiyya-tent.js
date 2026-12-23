@@ -3,6 +3,7 @@
 // knows the place. No picture shows the cloth's pattern or the flags: so plain black cloth with narrow green and red edges, plain flags in black,
 // green and red, no words on either, and no roof is claimed (NOTES.md, row 74).
 import { CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
+import { flagpole } from '../../lib/flags.js';
 import { shared } from './context.js';
 import { Bag, box, quads } from './kit.js';
 import { BED } from './precinct-plan.js';
@@ -27,11 +28,12 @@ export function tent(M, S, B) {   // S: what stands and stops one, B: thin thing
   // the cloth on the court's side, 0.88 m high, on thin posts
   const n = 60, a0 = 2.0, a1 = 5.6, L = []; for (let i = 0; i < n; i++) { const p = [i, i + 1].map((k) => a0 + (a1 - a0) * k / n), q = p.map((a, k) => at(a, r + 0.07 + 0.012 * Math.sin((i + k) * 1.9))), u = p.map((a) => (a - a0) * r / 1.3), m = (p[0] + p[1]) / 2; L.push([[q[1][0], 0.1, q[1][1]], [q[0][0], 0.1, q[0][1]], [q[0][0], 0.98, q[0][1]], [q[1][0], 0.98, q[1][1]], [Math.cos(m), 0, Math.sin(m)], [[u[1], 0], [u[0], 0], [u[0], 1], [u[1], 1]]]); }
   B.add(M.bedCloth, quads(L)); for (let i = 0; i <= 10; i++) { const [px, pz] = at(a0 + (a1 - a0) * i / 10, r + 0.03); B.add(M.iron, new CylinderGeometry(0.02, 0.02, 0.96, 6).translate(px, 0.5, pz)); }
-  // plain flags on slim poles along the rim, hanging nearly still
-  for (let i = 0; i < 9; i++) { const a = a0 + 0.2 + (a1 - a0 - 0.4) * i / 8, [px, pz] = at(a, r - 0.2), m = [M.clothBlack, M.clothGreen, M.clothBlack, M.clothRed][i % 4], t = a + 1.35 + 0.35 * Math.sin(i * 2.3), dx = Math.cos(t), dz = Math.sin(t), Q = [], N = 6, W = 0.62, H = 0.86, top = 2.82, P = (u, v) => { const f = 0.055 * Math.sin(u * 7 + i) * u + 0.02 * Math.sin(v * 5 + i) * u, s = u * W * 0.78; return [px + dx * s - dz * f, top - v * H - u * u * 0.3, pz + dz * s + dx * f]; };
-    for (let j = 0; j < N; j++) for (let k = 0; k < 3; k++) { const [u0, u1, v0, v1] = [j / N, (j + 1) / N, k / 3, (k + 1) / 3], c = Math.cos((u0 + u1) * 3.5 + i) * 0.55; Q.push([P(u0, v1), P(u1, v1), P(u1, v0), P(u0, v0), [-dz - dx * c, 0.1, dx - dz * c], [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]]); }
-    B.add(m, quads(Q)); B.add(M.iron, new CylinderGeometry(0.014, 0.018, 2.3, 6).translate(px, 1.74, pz)); }
+}
+// nine plain flags on slim poles along the rim on the court's side: shared cloth and wind (src/lib/flags.js)
+export function tentFlags(ctx) {
+  const a0 = 2.0, a1 = 5.6, L = [[], [], []]; for (let i = 0; i < 9; i++) { const a = a0 + 0.2 + (a1 - a0 - 0.4) * i / 8; L[[0, 1, 0, 2][i % 4]].push([BED.x + Math.cos(a) * (BED.r - 0.2), 0.4, BED.z + Math.sin(a) * (BED.r - 0.2)]); }
+  const F = ['black', 'green', 'red'].map((design, i) => flagpole(ctx, { design, w: 0.95, h: 0.68, calm: 0.4, near: 2, at: L[i], pole: { h: 2.45, kind: 'steel', r: 0.018, top: 0.012, finial: 'none', rope: false, base: false } })), G = new Group(); G.name = 'tent-flags'; G.add(...F); return G;
 }
 export function build(ctx) {
-  const { M } = shared(ctx), S = new Bag('tent-solid'), B = new Bag('tent-thin'), G = new Group(); G.name = 'fatimiyya-tent'; tent(M, S, B); const s = S.group(); G.add(s, B.group(false)); G.userData.walls = [s]; return G;
+  const { M } = shared(ctx), S = new Bag('tent-solid'), B = new Bag('tent-thin'), G = new Group(); G.name = 'fatimiyya-tent'; tent(M, S, B); const s = S.group(); const F = tentFlags(ctx); G.add(s, B.group(false), F); G.userData.walls = [s]; return G;
 }

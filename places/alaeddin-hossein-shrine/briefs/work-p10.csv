@@ -8,9 +8,12 @@ tomb-chamber,refine,code,10
 minarets,rebuild,code,37
 front,rebuild,code,22
 east-face,refine,code,14
-texts,rebuild,code,75
+texts,rebuild,code,125
 north-hall,new,code,10
 clock-tower,new,code,8
 court,new,code,6
 east-court,refine,code,14
 zarih,refine,code,5
+square,refine,code,10
+car-park,rebuild,code,6
+streets,refine,code,5

@@ -15,3 +15,6 @@ Three readings by Opus workers who were not told the texts, from sharp pictures 
 **Second reading, mended:** the dot of za at the top of its stem; dots of «يومئذ» and «في» too near the word above; signs of alef on the wrong side.
 **Third reading, mended after it and looked at by the builder only:** in the band of sura 76 twelve words began a little before the word they follow (now each begins after the one before); signs of ta, za, lam and alef over a neighbour (now set over their own letter or left out: 371 of 1434 signs are left out); the hamza of «الملائكة» on the arm of kaf.
 **Kept although a reader may stumble:** where the photos themselves set part of a word above or before its place: the ra of «القدر», «نار», «يهدي», «صدق», the nun of «الإنسان», the ha of «مصباح», the ta of «شجرة».
+
+# Third round, names and denser bands, 2026-12-23, 19:15
+One Opus worker, not told the texts: 36 names, minaret's upper band, front's three panels. Every word read right. **Mended after it, looked at by the builder only:** the dot of «تبارك» in the bowl of «قال», the dot of «زيتونة» under «مباركة», the dot of «جعفر» on «موسى». **Kept, for the photo has it so:** parts of words above or before their place in the right panel (89:27-30) and «نار», «يكاد», «صدق», «مصباح».

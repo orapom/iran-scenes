@@ -3,7 +3,7 @@
 each on the level it has on the photo and at its place along the line (NOTES.md, "Inscriptions"), as broad as its letters ask.
   SCRIPT_THULUTH=.work/script-fonts/thuluth.ttf python3 src/scenes/alaeddin-hossein-shrine/letters/lay.py .work/script-fonts/quran-simple.txt
 then bake.py texts.mjs -> bands.js."""
-import json, os, sys
+import json, os, subprocess, sys
 sys.path.insert(0, 'src/lib/script/bake')
 import numpy as np
 from hand import box, outline, shape
@@ -38,7 +38,7 @@ B = {
 # Three places are ours by up to 6 degrees, where this hand's letters are broader than the writer's and would run into each other: «الأرض», «وقال الإنسان», «أوحى» to «ليروا».
 ZAL = dict(r=1.252, h=0.95, em=float(os.environ.get('EM', 138)), narrow=float(os.environ.get('NA', .75)), a0=154, a1=-169, pitch=1.77, read={
   8: [(80, 89, .84), (77.5, 80, .56), (70, 78, .85), (50.5, 75, .57)], 9: [(68.5, 71, .79), (59.5, 69, .85), (56, 65.5, .85), (46.5, 58.5, .8)], 10: [(59.5, 61.7, .52), (49, 60, .53), (41, 48.5, .5)],
-  11: [(41, 48, .82), (37.8, 42.6, .83), (32.6, 39.4, .84)], 12: [(32.4, 34.4, .8, 1), (28.2, 32.8, .82), (19.8, 29.8, .81), (22, 34.5, .6)], 13: [(24.5, 33, .5)], 14: [(14.8, 22, .5)],
+  11: [(41, 48, .82), (37.8, 42.6, .83), (32.6, 39.4, .84)], 12: [(32.4, 34.4, .8, 1), (28.2, 32.8, .82, 1), (19.8, 29.8, .81), (22, 34.5, .6)], 13: [(24.5, 33, .5)], 14: [(14.8, 22, .5)],
   15: [(8.5, 23.5, .84), (2, 18, .86)], 16: [(0, 16, .61), (-2.7, 11, .47)], 17: [(2.5, 6, .8), (-8.5, 4.5, .84), (-7.5, 3, .61), (-8, 0, .59)], 18: [(-12.5, -8.8, .86), (-24.5, -13.2, .84)],
   19: [(-19, -10, .58), (-30.5, -14.5, .57)], 20: [(-21.5, -18.5, .82, 1), (-32.5, -20, .82), (-34.5, -20.5, .75)], 21: [(-30.5, -22.5, .49)], 22: [(-46, -32.5, .87), (-52, -40, .89)],
   23: [(-51.5, -31.5, .6), (-52.5, -39.5, .48)], 24: [(-52.5, -50, .81, 1), (-61.5, -52.5, .86), (-72, -58, .84)], 25: [(-55.5, -52.5, .67), (-67, -54.5, .65), (-76, -70, .67)], 26: [(-76, -64, .84), (-84, -72, .84), (-87.5, -85, .8)]})
@@ -50,12 +50,12 @@ QAD = dict(r=1.332, h=0.73, em=float(os.environ.get('EM', 120)), narrow=float(os
   20: [(-56, -45.5, .84), (-63, -55, .85)], 21: [(-48, -46.4, .4), (-55.5, -48.4, .4), (-68, -55.8, .39)]})
 # The front's middle panel from c2017-1 (4160 px, straightened): all 56 words, in hundredths of the panel's length from its left end. Two words are spelled there
 # after the old Quran hands: «السموات» and «كمشكوة», with the round ta standing over the waw.
-NUR = dict(w=14.25, h=0.68, em=float(os.environ.get('EM', 135)), narrow=float(os.environ.get('NA', .85)), gaps=11, bold=88, spelling=True, read={
-  0: [(97.8, 99.3, .8), (95.9, 97.7, .82)], 1: [(96.9, 97.3, .42), (95.1, 96.8, .39)], 2: [(95.3, 96.7, .63), (94.7, 95.9, .74), (93.2, 95, .79)], 3: [(93.9, 95.1, .54), (92, 93.6, .84), (92.2, 94, .5)],
+NUR = dict(w=14.25, h=0.68, em=float(os.environ.get('EM', 146)), narrow=float(os.environ.get('NA', .92)), gaps=5.5, gapsize=0.45, bold=100, spelling=True, read={
+  0: [(97.8, 99.3, .8), (95.9, 97.7, .82)], 1: [(96.9, 97.3, .42), (95.1, 96.8, .39)], 2: [(94.8, 96.1, .6), (94.2, 95.3, .76), (93.7, 94.8, .81)], 3: [(93.9, 95.1, .54), (91.9, 93.3, .84), (92.2, 94, .5)],
   4: [(91.7, 92, .42), (89.9, 91.6, .38)], 5: [(90.2, 91.6, .84), (89.1, 90.2, .82)], 6: [(89.6, 89.9, .85), (87.4, 89.4, .74), (87.3, 87.6, .85), (87.6, 89.1, .54)], 7: [(87.2, 88.5, .32), (86.9, 87.2, .82, 1), (85.5, 86.8, .82, 1), (84.9, 85.8, .87), (85.1, 87.2, .5)],
   8: [(84.8, 86.3, .28, 1)], 9: [(84, 85.3, .6), (83.6, 84.7, .88), (83.8, 84.3, .4)], 10: [(80.8, 84.4, .77), (81.2, 81.7, .28)], 11: [(80.9, 82.6, .54)], 12: [(77.9, 80.5, .74), (78.4, 80, .4)], 13: [(77.7, 78, .84), (74.7, 77.4, .75), (75, 76.4, .4)],
   14: [(72.4, 74.4, .76)], 15: [(72, 73.5, .5), (71, 72.6, .8), (70.7, 73, .28)], 16: [(70.3, 70.6, .82), (68.9, 70.1, .8), (67.8, 69.1, .74), (67.3, 69.8, .28)], 17: [(65.7, 67.6, .8), (64.3, 65.8, .78)], 18: [(62.8, 64.4, .79), (61, 64, .68)],
-  19: [(59.8, 61, .78), (58, 59.9, .74), (59, 60.9, .42)], 20: [(56.4, 58.6, .77), (56.3, 58.3, .43)], 21: [(54, 56.4, .73)], 22: [(53.4, 56.4, .38), (53.5, 54.2, .24)], 23: [(52, 53.6, .79), (51.8, 53.4, .46), (50.5, 52.4, .72)], 24: [(49.2, 50.6, .8), (48.6, 50.5, .54), (49, 50.3, .25)],
+  19: [(59.8, 61, .78), (58, 59.9, .74), (59, 60.9, .42)], 20: [(56.4, 58.6, .77), (56.3, 58.3, .43)], 21: [(54, 56.4, .73)], 22: [(53.4, 56.4, .38), (53.5, 54.2, .24)], 23: [(52, 53.6, .79), (51.8, 53.4, .46), (50.7, 52.5, .67)], 24: [(48.9, 50.2, .84), (48.6, 50.5, .54), (49, 50.3, .25)],
   25: [(46, 48.7, .8)], 26: [(45.5, 47.8, .74), (45.8, 48.2, .35)], 27: [(44.6, 45.8, .78), (42.9, 45.4, .5)], 28: [(42.1, 44.3, .74), (42.6, 44.6, .31)], 29: [(40.7, 42.4, .78), (40.8, 42.1, .32)], 30: [(39.3, 40.6, .76), (37.9, 39.6, .74)],
   31: [(37.3, 40.4, .34)], 32: [(36.8, 37.9, .78), (35.7, 37.1, .78)], 33: [(34.7, 35.8, .76)], 34: [(32.9, 36.8, .36)], 35: [(33.9, 34.7, .75), (34.2, 35.5, .2)], 36: [(32.6, 33.8, .79), (31.3, 32.7, .77)],
   37: [(30.2, 32.6, .56)], 38: [(30.5, 32, .37), (29.2, 30.6, .34)], 39: [(27.6, 30, .8), (27.7, 29.6, .48)], 40: [(27.9, 28.2, .42), (25.9, 27.6, .38)], 41: [(25.1, 27, .8), (24, 25.2, .78), (24.5, 25.1, .56)], 42: [(23.5, 25.3, .36)], 43: [(22.2, 23.9, .78), (21.7, 22.2, .76)],
@@ -77,9 +77,9 @@ def measured(z, say, level, base):
                 while 0 <= j < len(ps) and level[run[j]] != level[i]: j += q
                 if 0 <= j < len(ps): d = min(d, 1.94 * abs(c[j] - c[k]) * abs(mm(b) - mm(a)) * nat[k] / (nat[k] + nat[j]))
             f = d / nat[k]; y = H * base[int(level[i])]; lay[i] = [[t, round(mid - d / 2 + (u - lo[k]) * f, 1), round(mid - d / 2 + (v - lo[k]) * f, 1), round(y, 1), {'up': round(H * .03, 1)}] for t, u, v in ps[k]]
-    W = z['w'] * 1000 if 'w' in z else mm(z['a0']); print('measured', len(ws), 'words,', round(W), 'mm'); return dict(hand='thuluth', w=round(W / 1000, 4), h=z['h'], gaps=z.get('gaps', 34), say=say, **({'spelling': True} if z.get('spelling') else {}), photo=[round(W, 1), H], em=z['em'], opt={'cross': 40}, bold=z.get('bold', 64), lay=lay)
+    W = z['w'] * 1000 if 'w' in z else mm(z['a0']); print('measured', len(ws), 'words,', round(W), 'mm'); return dict(hand='thuluth', w=round(W / 1000, 4), h=z['h'], gaps=z.get('gaps', 30), gapsize=z.get('gapsize', 0.7), say=say, **({'spelling': True} if z.get('spelling') else {}), photo=[round(W, 1), H], em=z['em'], opt={'cross': 40}, bold=z.get('bold', 88), lay=lay)
 # The front's two side panels: the middle of each word along the line and its level, from c2017-1 straightened; within a word the hand's own spacing
-def anchored(say, level, base, w, h, em, mids, gaps=12, part=0):    # part: words of one level that would run into each other are moved apart, up to this share of their breadth
+def anchored(say, level, base, w, h, em, mids, gaps=7, part=0):    # part: words of one level that would run into each other are moved apart, up to this share of their breadth
     ws = ' '.join(p[-1] for p in say).split(' '); assert len(ws) == len(mids), (len(ws), len(mids)); H = h * 1000; W = w * 1000; m = [W * v for v in mids]; ps = [pieces_of(t) for t in ws]
     lo = [min(q[1] for q in p) for p in ps]; nat = [max(q[2] for q in p) - a for p, a in zip(ps, lo)]; lay = []
     if part:                    # the nearest places to those read, at which no two of a level meet (isotonic regression), then the same for the order of all, by turns
@@ -106,7 +106,7 @@ def anchored(say, level, base, w, h, em, mids, gaps=12, part=0):    # part: word
             while 0 <= j < len(ws) and level[j] != level[i]: j += q
             if 0 <= j < len(ws): d = min(d, 1.96 * abs(m[i] - m[j]) * nat[i] / (nat[i] + nat[j]))
         f = d / nat[i]; print('   ', ws[i], round(f * 1000 / em, 2)) if f * 1000 / em < .7 else 0; lay.append([[t, round(m[i] - d / 2 + (a - lo[i]) * f, 1), round(m[i] - d / 2 + (b - lo[i]) * f, 1), round(H * base[int(level[i])], 1), {'up': round(H * .03, 1)}] for t, a, b in p])
-    return dict(hand='thuluth', w=w, h=h, gaps=gaps, say=say, photo=[W, H], em=em, opt={'cross': 40}, bold=84, lay=lay)
+    return dict(hand='thuluth', w=w, h=h, gaps=gaps, gapsize=0.5, say=say, photo=[W, H], em=em, opt={'cross': 40}, bold=84, lay=lay)
 # The east face's band, sura 76:11-31, from c2017-4 at 8320 px, straightened (letters 150 px high): where a word stands, in hundredths of the line from its left end,
 # and its level (0 below, 1 above); the words between two of these by their letters, by turns below and above. The halls' band before it: evenly by its letters.
 INSAN = """الله 98.8 1|اليوم 98 0|نضرة 97.2 1|وسرورا 96.8 0|وجزاهم 95.8 0|صبروا 95.4 1|وحريرا 94.6 0|متكئين 93.7 0|فيها 93.4 1|الأرائك 92.4 0|يرون 91.5 0|شمسا 90.3 0|زمهريرا 89 0|عليهم 87.8 0|ظلالها 86.4 0|قطوفها 85 1|بآنية 83.4 0|فضة 81.7 0|وأكواب 80.7 1
@@ -145,13 +145,34 @@ for name, (say, w, h, base, level) in B.items():
 NURSAY = [[*q[:-1], q[-1].replace('مَاوَاتِ', 'مَوَاتِ').replace('كَمِشْكَاةٍ', 'كَمِشْكَوةٍ')] for q in B['nur'][0]]
 T['nur'] = measured(NUR, NURSAY, B['nur'][4], None)
 for key, marks, w, h in (('insan', INSAN, 17.4, 0.70), ('insanh', None, 10.1, 0.62)):
-    say = B[key][0]; mids, lv = spread(say, marks); T[key] = anchored(say, lv, (.875, .61, .35), w, h, 104 if key == 'insan' else 112, mids, gaps=14, part=0.84)
+    say = B[key][0]; mids, lv = spread(say, marks); T[key] = anchored(say, lv, (.875, .61, .35), w, h, 104 if key == 'insan' else 112, mids, gaps=8, part=0.84)
 for key, say in (('izza', [['said', 'بِسْمِهِ تَعَالَىٰ'], *ayat(37, 180, 180)]), ('salam37', ayat(37, 181, 181)), ('hamd', ayat(37, 182, 182))): T[key] = dict(hand='thuluth', w=1.0, h=0.29, levels=2, say=say)      # the three panels under it
 T['fil'] = anchored(*[B['fil'][i] for i in (0, 4)], (.86, .43), 4.3, 0.55, 95, [(v - 8) / 83.5 for v in (88, 87, 81.5, 81.4, 77, 76.3, 72.4, 72, 67, 66, 60, 61.3, 54.8, 55.5, 50.8, 46, 49.3, 43, 40, 34.6, 36.2, 27.8, 30, 22.2, 16.8, 20, 11.4)])
-T['fajr'] = anchored(*[B['fajr'][i] for i in (0, 4)], (.86, .43), 4.42, 0.55, 105, [(v - 8.5) / 84.5 for v in (89.8, 87.3, 82, 81.2, 76.2, 71, 61.5, 63, 52.5, 51, 45.5, 38.5, 43, 34.5, 28, 30.5, 21, 15)])
+FAJR = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import * as D from './src/lib/script/demo/texts.mjs'; console.log(JSON.stringify(D.TEXTS['laid-fajr']))"])); T['fajr'] = dict(FAJR, bold=44)   # read piece by piece for the library's own example (src/lib/script/laid.js), the last yeh turned back into the long line
 T['qadr'] = measured(QAD, *[B['qadr'][i] for i in (0, 4)], (.88, .39))
 T['zalzala'] = measured(ZAL, *[B['zalzala'][i] for i in (0, 4)], (.84, .55))
+# The names in the front's pier strips (c2017-1): on two or three levels in a lozenge field; the words read there, stacked by the hand itself, for the photo is too small to give each stroke its place
+NAMES = {'allah': 'اللَّه', 'muhammad': 'محمد', 'ali': 'على', 'fatima': 'فاطمه', 'hasan': 'حسن', 'husayn': 'حسين', 'sajjad': 'على بن الحسين', 'baqir': 'محمد بن على', 'sadiq': 'جعفر بن محمد', 'kazim': 'موسى بن جعفر', 'riza': 'على بن موسى',
+  'hadi': 'الحسن بن على على بن محمد', 'hujja': 'الحجة القائم المهدى', 'ahkam': 'يا احكم الحاكمين', 'adal': 'يا اعدل العادلين', 'asdaq': 'يا اصدق الصادقين', 'athar': 'يا اطهر الطاهرين', 'ahsan': 'يا احسن الخالقين', 'asma': 'يا اسمع السامعين', 'raziqin': 'يا خير الرازقين',
+  'allam': 'يا علام الغيوب', 'uyub': 'يا ستار العيوب', 'ghaffar': 'يا غفار الذنوب', 'kashif': 'يا كاشف الكروب', 'muqallib': 'يا مقلب القلوب', 'munavvir': 'يا منور القلوب', 'daim': 'يا دائم البقاء', 'vasi': 'يا واسع العطاء', 'badi': 'يا بديع السماء',
+  'bala': 'يا حسن البلاء', 'jamil': 'يا جميل الثناء', 'qadim': 'يا قديم السناء', 'kathir': 'يا كثير الوفاء', 'sharif': 'يا شريف الجزاء', 'sattar': 'يا ستار', 'fattah': 'يا فتاح'}
+LOW = ('allah', 'muhammad', 'ali', 'fatima', 'hasan', 'husayn', 'sajjad', 'baqir', 'sadiq', 'kazim', 'riza', 'bala', 'sattar', 'fattah', 'raziqin')
+N = {}
+for k, say in NAMES.items():
+    one = ' ' not in say; low = k in LOW; N[k] = dict(hand='thuluth', w=0.39 if low else 0.35, h=(0.17 if one else 0.225) if low else 0.45, levels=1 if one else 2 if low else 3, bold=84, say=[['said', say]])
+    if one: N[k]['sx'] = [0.6, 1.5]
+for k, t in N.items():          # the tall ones: «يا» and its word below, the word they lead to above, as the photo stacks them
+    ws = NAMES[k].split(' ')
+    if k in LOW and k != 'kazim' or k == 'hujja': continue
+    rows = [ws[:3], ws[3:]] if k == 'hadi' else [ws[:2], ws[2:]]; W, H = 400, 400 * t['h'] / t['w']; ps = {w: pieces_of(w) for w in ws}; size = lambda w: (min(q[1] for q in ps[w]), max(q[2] for q in ps[w])); gap = 90
+    need = max(sum(size(w)[1] - size(w)[0] for w in r) + gap * (len(r) - 1) for r in rows); em = min(W * .97 / need * 1000 * 1.18, 150); lay = []
+    for r, y in zip(rows, (.74, .3) if k == 'kazim' else (.8, .44)):
+        L = sum(size(w)[1] - size(w)[0] for w in r) + gap * (len(r) - 1); f = min(em / 1000, W * .97 / L); x = (W + L * f) / 2
+        for w in r: lo, hi = size(w); x -= (hi - lo) * f; lay.append([[q[0], round(x + (q[1] - lo) * f, 1), round(x + (q[2] - lo) * f, 1), round(H * y, 1), {'up': round(H * (.03 if y < .5 else .05), 1)}] for q in ps[w]]); x -= gap * f
+    t.update(photo=[W, round(H, 1)], em=round(em, 1), lay=lay, bold=84, opt={'gap': 3, 'cross': 30}, by=0)
 import hashlib
-for t in T.values():
-    if 'opt' in t: t['by'] = hashlib.md5(open(f'{D}/bake-bands.py', 'rb').read()).hexdigest()[:8]      # so that the bake's store knows when bake-bands.py has changed
+BY = hashlib.md5(open(f'{D}/bake-bands.py', 'rb').read()).hexdigest()[:8]      # so that the bake's store knows when bake-bands.py has changed
+for t in [*N.values(), *T.values()]:
+    if 'cross' in t.get('opt', {}): t['by'] = BY
+open(f'{D}/names.mjs', 'w').write('// Made by lay.py: the names and invocations in the pier strips of the front (NOTES.md, "Inscriptions").\nexport const TEXTS = ' + json.dumps(N, ensure_ascii=False).replace('}, "', '},\n "') + ';\n')
 open(f'{D}/texts.mjs', 'w').write('// Made by lay.py: the words (Tanzil text), their levels and places after the photos named in NOTES.md, "Inscriptions".\nexport const TEXTS = ' + json.dumps(T, ensure_ascii=False).replace('}, "', '},\n "') + ';\n')

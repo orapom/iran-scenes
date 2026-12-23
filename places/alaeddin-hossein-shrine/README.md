@@ -28,7 +28,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | inside the side iwans and galleries | `side-iwan.js`, `tile-fields-inside.js` | c2017-4 at 8320 px, bl18; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
-| names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.js`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
+| names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.mjs`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
@@ -60,14 +60,14 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | observatory, what stands on the roofs | `observatory.js`, `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
-| what stands on the square | `square.js`, `motorcycle.js`, `barriers.js`, `flags.js` | bl08, nd15, nd22; photos of different years together |
+| what stands on the square | `square.js`, `barriers.js`, `flags.js` (shared flags and wind) | bl08, nd15, nd22; photos of different years together |
 | street gate, setts, worn paving | `gate.js`, `gate-plan.js`, `setts-sheet.js` | bl10, bl01; places by the satellite picture |
 | what is not worked out or drawn | `light-skip.js`, `cull.js`, `unseen.js`, `make-unseen.mjs` | run `make-unseen.mjs` again after any change of shapes |
 | the precinct's plan | `precinct-plan.js` | three satellite pictures under a metre grid |
 | east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |
 | streets, car parks, old domed building | `streets.js`, `car-parks.js` | kerbs and rows from above, v-209IE from the ground |
 | shopping front across the street | `arcade.js` | v-209IE-104..107 |
-| cars | `cars.js`, `car-body.js`, `traffic.js` | five kinds: rings round the plan, a glass house, wheels in cut arches; lamps, seams, plates and hub caps by the shader; two grades, instances; a dozen drive |
+| cars, motorcycles | `cars.js`, `traffic.js`, `square.js` | the shared ones (`src/lib/cars.js`), kinds and paints as on v-209IE-*; places by the satellite picture |
 | north ground, west strip, lane | `back-grounds.js` | from above only |
 | trees outside the front court, in streets and yards | `yard-trees.js` | the forest of `src/scenes/bagh-e-nazar/` (modelled twigs, four grades, real twigs beside the eye); bushes from the grower of `palms.js` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
@@ -104,6 +104,9 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 10, 23 Dec 2026, 19:24, load 6-10, 2560x1600, chip's least milliseconds (not measured in turn with pass 9): opening view by day 5.3, by night 5.7, phone 4.3 / 4.5, tomb 5.9, mirrored hall 5.4, north hall 2.5, mosque 5.3, library 4.4,
+seminary 7.9, upper gallery 5.1, car park 6.2, Sheikh Ruzbehan street by night 6.4, before the water coolers 5.1. The whole frame takes 8 to 12 ms in most views; start-up 1.6 to 2.0 s: both aims (6 ms, 1.5 s) are not met there.
+
 Pass 9, 23 Dec 2026, 13:20, in turn with the live pass 8 (load 6-24; 2560x1600; chip's least milliseconds, pass 8 first): opening view by day 5.2 / 5.2, by night 5.8 / 5.9, before the great iwan 7.8 / 8.1, mirrored hall 5.8 / 6.5,
 seminary's garden 8.5 / 6.9. The machine was busy: only the differences count. 212 draw calls and 586,000 triangles in the opening view (207 and 566,000 before).
 

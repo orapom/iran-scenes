@@ -4,7 +4,7 @@
 import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
-import { tent } from './fatimiyya-tent.js';
+import { tent, tentFlags } from './fatimiyya-tent.js';
 import { coolers } from './water-coolers.js';
 import { tub } from './tubs.js';
 import { bin, field, ironFence, along, sheetRoof, sides4, wall } from './yard-kit.js';
@@ -43,5 +43,5 @@ export function build(ctx) {
   for (const [x, z, h] of COURT_LAMPS) { S.add(M.iron, new CylinderGeometry(0.06, 0.12, h, 8).translate(x, h / 2, z)); for (const s of [-1, 1]) { B.add(M.louvreGrey, new BoxGeometry(0.36, 0.14, 0.5).translate(x + s * 0.4, h, z)); B.add(M.warmLamp, new BoxGeometry(0.28, 0.02, 0.4).translate(x + s * 0.4, h - 0.08, z)); } B.add(M.iron, box(x - 0.6, x + 0.6, h - 0.02, h + 0.05, z - 0.03, z + 0.03)); }
   for (const [x, z, a] of [[46.9, -37.6, 0], [29.4, -40, 1.6], [42.4, 6.2, 0.3]]) bin(S, M, x, z, a); for (const [x, z, s] of [[43.4, -34.8, 0.8], [29.2, -12, 0.75], [29.3, -26, 0.75], [44.6, 9.6, 0.8], [60.4, -3.4, 0.8], [62, -9.6, 0.75], [47.6, -34.2, 0.75]]) tub(S, M, x, z, s, x);
   for (const [x, z, a] of [[38.6, -11, 1.5], [41, -20, 1.5], [52, -34.4, 0], [57, -34.8, 0]]) for (const [m, g] of [[M.cream, box(-0.9, 0.9, 0.38, 0.48, -0.24, 0.24)], [M.cream, box(-0.75, -0.5, 0, 0.38, -0.2, 0.2)], [M.cream, box(0.5, 0.75, 0, 0.38, -0.2, 0.2)]]) S.add(m, g.rotateY(a).translate(x, 0, z));
-  const fl = F.group(false), so = S.group(); fl.name = 'east-floor'; so.name = 'east-solid'; G.add(fl, so, B.group(false)); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
+  const fl = F.group(false), so = S.group(); fl.name = 'east-floor'; so.name = 'east-solid'; G.add(fl, so, B.group(false), tentFlags(ctx)); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
 }

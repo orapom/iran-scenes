@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, sixth and last step: names of the piers, denser bands, shared flags, cars and motorcycles
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-fourth-step-orchestrator.md`, points 1 to 3) and a fourth blind reading of the letters (`reviews/2026-12-23-pass10-read-back.md`).
+- **Names on the front's piers:** in real thuluth, stacked in the medallions as on the photo. Three more read on c2017-1 enlarged: «یا احکم الحاکمین», «یا اعدل العادلین», «یا اسمع السامعین»; now 36 of 42.
+- **Bands denser:** heavier strokes, words nearer to one another, more uprights drawn on to the edge, small quiet filling marks. The right panel of the front follows the piece by piece reading in the library (`src/lib/script/laid.js`): two rows laced through each other, the last yeh turned back into the long line. For the other bands our own table with crossing uprights is kept: there the library's `through` runs across dots, and it leaves out more signs.
+- **Flags:** cloth in the wind from `src/lib/flags.js`: the national flag 2.6 m long (it was half too small), the green ones, the dome's on a pole of its own beside the finial and larger (bl07, c2017-4), the nine of the tent.
+- **Cars and motorcycles:** the shared ones, 11 kinds, lamps by night; our own drawings are gone.
+- **Point 4, lamps before the band:** strings of lamps run from the roof edge down over the court on bl08 and bl02 and do cross the band seen from the front: kept.
+- **Left, worst first:** uprights still less like an even fence than on the photos, for this hand's letters are broader; zarih's band, roof greeting, signs, canopy board in set type; six names, three long panels, the west face, the west minaret's lower band, the frieze under the dome unread; square Kufic of dome's base and seminary panel with the library's `bannai.js`; awnings and tent cloth with the shared cloth; seminary's cells; mirrored hall's chandeliers; opposite side of the streets.
+
 ## 2026-12-23: pass 10, fifth step: the two water coolers at their true size
 - **Reviewed by:** one who knows the place gave size and shape; the builder looked at them by day, night and on the phone.
 - **Coolers:** square blocks of 1.2 by 1.2 m, 2.5 m high, 1.5 m apart, a drinking place on all four sides, disposable cups on all four corners (they were narrow cases of 0.6 m). Brushed steel, three taps a side, tray and grate, louvred head: as such coolers are elsewhere (C). One can walk round them; two people stand there; the site map has their true squares.

@@ -30,9 +30,9 @@ export function bandSheet(k = 1) {
   { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); khatai(P, P.rect(0, 0, W / h, 1), { ground: navy, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); g.drawImage(P.cv, 0, 0); }
   g.fillStyle = 'rgba(31,34,80,0.72)'; g.fillRect(0, 0, W, h); words('nur', 0, 0, W); frame(0, 0, W, COL.turqD);
   for (const t of ['fil', 'fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: COL.turqD, line: '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: 0.45, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
-    // the violet field with pointed ends, a pale line between its two levels
+    // the violet field with pointed ends, a pale line between its two levels (on the right panel that line is the tail of the last yeh)
     g.beginPath(); [[0.062, 0.5], [0.096, 0.1], [0.904, 0.1], [0.938, 0.5], [0.904, 0.9], [0.096, 0.9]].forEach(([u, v], j) => (j ? g.lineTo(x + u * w, y + v * h) : g.moveTo(x + u * w, y + v * h))); g.closePath(); g.fillStyle = navy; g.fill(); g.strokeStyle = COL.rust; g.lineWidth = Math.max(1, h * 0.012); g.stroke();
-    g.fillStyle = ink; g.fillRect(x + w * 0.07, y + h * 0.488, w * 0.86, h * 0.016); words(t, x, y, w); frame(x, y, w, '#9a9a94'); }
+    if (t === 'fil') { g.fillStyle = ink; g.fillRect(x + w * 0.07, y + h * 0.488, w * 0.86, h * 0.016); } words(t, x, y, w); frame(x, y, w, '#9a9a94'); }
   return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
