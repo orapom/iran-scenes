@@ -69,3 +69,8 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 - Persepolis did it this way (23 Dec 2026) and found two buildings later than its date, one missing fortification and modern things on the old map: choose
   one date for the complete state; give every map entry and every part a row with its date, page and grade in NOTES.md ("The complete state, dated"); let
   a small script check that no map id or part id is without a row.
+
+## Small lessons from the scenes
+- **Cloudy dark blotches on a tiled wall by day** (23 Dec 2026, Alaeddin Hossein shrine): thin brass, such as lamp chains, merged into one mesh smears in the
+  shadow map. Leave that mesh out of the shadow pass (`castShadow = false`); nobody misses the shadow of a chain.
+- **Fetch the full size of a reference photo** before judging or drawing from it: two photos held as 1920 px previews were 6000 px wide at the source.
