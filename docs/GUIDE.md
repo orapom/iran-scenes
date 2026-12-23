@@ -497,6 +497,8 @@ explore: {
   ms. For a part: `/<id>/?part=<p>&solo=1`, the frame with it shown minus hidden; record it in the registry's `cost`.
 - **GPU time**: `node tools/work/shot.mjs <url> <out.jpg> --gpu` prints the GPU's own ms (least and median of 40 frames),
   with draw calls, triangles and the machine's load. Compare the least values.
+- **Start-up and frame times follow the machine's load** (`load` in shot.mjs's line: under 5 is quiet, over 20 says nothing about the scene). A scene that builds
+  its inside after the first frames needs `--frames 60` or more, or the building is measured instead of the view.
 - **On a busy machine one number means nothing**: with other builders running, the same view varies up to 2x. Build the
   old and the new version, serve them on two ports and measure both in turn within one run; judge the difference, and
   judge the budget itself only on a quiet machine.
@@ -526,9 +528,11 @@ node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=night" .work/<id>/
 node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=day"   .work/<id>/shots/day-phone.jpg --mobile
 node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=night" .work/<id>/shots/night-phone.jpg --mobile
 ```
-`shot.mjs` draws WebGL headless and prints one JSON line: frame ms, start-up ms, console errors (a single favicon 404
+`shot.mjs` draws WebGL headless and prints one JSON line: frame ms, start-up ms, `ready` (false: parts the scene announced with
+`ctx.later()` had not come within `SHOT_TIMEOUT` seconds and are missing in the picture; `pending` names them), console errors (a single favicon 404
 is harmless). Then open the pictures. Options: `--mobile` (375×812 at DPR 2), `--4k` (3840×2160: for pictures sent to
-the owner, not for the budget), `--frames N`, `--zoom N`, `--shoot` (a shooting star now). Add `&era=complete`,
+the owner, not for the budget), `--frames N`, `--zoom N`, `--shoot` (a shooting star now), `--era complete`,
+`--at x,y,z,yaw,pitch` (from a spot inside the place: metres and degrees, in explore mode; `--at x,z` stands on the ground). Add
 `&explore=1`, `&time=…` to the address as needed.
 
 **What to check every time**

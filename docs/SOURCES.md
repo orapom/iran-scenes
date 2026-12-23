@@ -19,6 +19,13 @@ No company or personal names here (project rule): commercial sites are described
 | Video sites (drone and walk-through videos) | layout, depth, what is behind walls | describe frames in NOTES.md; never save frames into the repo |
 | The Persian video site's own search (addresses in places/alaeddin-hossein-shrine/) | ceremony and news clips: rooms that no photo shows | search in Persian by the room's and the ceremony's name; describe frames, never save them into the repo |
 
+- **Commons, small towns**: when its text search is busy or finds nothing, walk the category tree by its API (`list=categorymembers`): small towns are filed by theme and
+  by year ("Kazerun by year", "Buildings in ..."). The focal length in a photo's data and three or four points known from the satellite picture solve its camera.
+- **Take the original file, not the 1920 px preview**: Commons originals are 4160 to 8320 px wide. Laid flat with a homography from four known points of a wall,
+  inscriptions can be read and tile fields measured.
+- **A 360-degree picture's equirectangular preview is a survey**: every pixel is a direction, so one picture and one known height (a door, the eye) give a room's plan. For
+  looking and measuring only, never shipped.
+
 Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed under the eastern one (Chenaran, Razavi Khorasan) on a travel site; check the building itself, not the caption.
 
 ## Plans, measurements, history

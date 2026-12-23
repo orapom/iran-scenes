@@ -65,6 +65,10 @@ export default {
 - `STILL`: true for reduced motion (one frame is drawn).
 - `era`: the state to build, for a scene that exports `eras` (see above); otherwise undefined.
 - `warm(object)`: a promise for a part made later, see "No stops" below.
+- `later(promise, name)`: say that a part is still on its way (a relief made in a worker, a model that is fetched), 22 Dec 2026.
+  Pictures and reviews then wait for it: `view.pending()` lists the names still awaited, `await view.ready` comes when there are
+  none, and `tools/work/shot.mjs` waits for that and prints `"ready"`. A shared loader imports `later` from `src/lib/ready.js`;
+  marks work too: `performance.mark('<name>-start')`, then `'<name>-ready'`. A scene that says nothing counts as ready.
 
 `build` returns:
 
@@ -171,6 +175,8 @@ return { camera, flock, update, applyColors,
   above the ground (at most 4 m, never under your own), so thin layers do not flicker from high up, and holds it to half the
   distance to whatever stands around, so a dome or roof flown past is not cut open. A scene may still set `camera.near`
   itself, even every frame: the larger of the two counts. `near: false` in `explore` turns it off.
+- **Down from a roof** (23 Dec 2026): on foot at the edge of a roof or a terrace with a place to stand within 4.5 m beyond it, more than 1.5 m down, a pill
+  offers the way down (key C, or a tap). Nothing to set up.
 - **Bounds**: cells outside the polygon count as blocked; flying goes through everything (owner, 23 Dec 2026: no wall,
   roof or hill stops it) and is held only a little beyond them, under `fly.maxY` and above the scene's lowest ground.
 - **When the grid is made** (Persepolis: 1600 × 1744 cells, 0.15–0.4 s; nothing is added to start-up): a few ms a frame, from 3 s

@@ -22,6 +22,7 @@ import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 import { warmUp } from './warm.js';
 import { firstShaders } from './first-shaders.js';
+import { later, pending, ready as allReady } from './lib/ready.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -120,7 +121,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
   const own = sharedState(sceneDef.shared); own.claim();   // (shared-state.js)
   let place, made = false;
-  try { place = sceneDef.build({ warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  try { place = sceneDef.build({ later, warm: (o, soon) => (warm ? warm.ahead(o, soon) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
     if (typeof place?.next === 'function') { const it = place; for (;;) { own.claim(); const r = it.next(); if (r.done) { place = r.value; break; } yield; } } made = true;
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
@@ -395,6 +396,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
 
   const api = {
     canvas: cv, renderer, scene, sky, keeps: !!sceneDef.shared, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
+    pending, get ready() { return allReady(); },   // parts still on their way, by name; a promise kept when there are none (lib/ready.js)
     setTheme: (th) => setTheme(th, false),
     // asleep: nothing is drawn, and it is out of the page (opts.asleep: made so); awake again it fades in on top
     // sleep(true, true): the last picture stays in the page
