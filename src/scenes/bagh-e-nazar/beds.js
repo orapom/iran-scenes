@@ -1,5 +1,5 @@
 // The flower beds round the pool (commons-03, -30, -32): kerbs of rough concrete painted in white, green and blue blocks, and over
-// them, chest high, lantana in orange, pink and yellow with zinnias; nearer the avenue dark shrubs under the orange trees; clipped round
+// them, chest high, lantana and zinnias (flowers.js); nearer the avenue dark shrubs under the orange trees; clipped round
 // bushes along the building path (fawiki-garden). Every bush is its own leaves and flower heads.
 import { Color, Group, Vector3 } from 'three';
 import { rng } from '../../tex.js';
@@ -9,6 +9,7 @@ import { Mould, arc } from './geom.js';
 import { Crown, puffs, around } from './leaf.js';
 import { BEDS } from './layout.js';
 import { kind as rose } from './rose.js';
+import { kinds as flowers } from './flowers.js';
 
 export const meta = {
   id: 'bagh-e-nazar/beds', name: { fa: 'باغچه‌های گل دور حوض', en: 'Flower beds round the pool' }, kind: 'plant', place: 'bagh-e-nazar', made: 'code',
@@ -17,7 +18,7 @@ export const meta = {
 // one bush: w wide, h high; flowers: colours of its heads. step 0: seen from a step away, every leaf small and rounded, the heads flat rounds of small
 // flowers, paler in their middle; 1: from five metres; 2: from eleven; 3: from afar
 function bush(seed, { w, h, count, len, wid, hue, flowers = [], heads = 0, round = false }, step) {
-  const far = step > 1; if (step === 0) { count *= round ? 1 : 1.8; len *= 0.66; wid *= 0.68; } else if (step === 1) { count *= round ? 0.6 : 0.85; len *= round ? 1.25 : 0.92; wid *= round ? 1.3 : 1.05; } else { count /= 4.5; len *= 1.9; wid *= 2.3; heads = Math.round(heads * 0.6); if (step === 3) { count /= 2; len *= 1.8; wid *= 1.8; heads = Math.round(heads * 0.7); } }
+  const far = step > 1; if (step === 0) { count *= round ? 2.4 : 1.8; len *= round ? 0.86 : 0.66; wid *= round ? 0.9 : 0.68; } else if (step === 1) { count *= round ? 0.6 : 0.85; len *= round ? 1.25 : 0.92; wid *= round ? 1.3 : 1.05; } else { count /= 4.5; len *= 1.9; wid *= 2.3; heads = Math.round(heads * 0.6); if (step === 3) { count /= 2; len *= 1.8; wid *= 1.8; heads = Math.round(heads * 0.7); } }
   const r = rng(seed), C = new Crown(step ? 'diamond' : 'plain'), list = round ? [{ c: new Vector3(0, h * 0.48, 0), r: new Vector3(w, h * 0.52, w) }] : Array.from({ length: 9 }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * w * 0.8, s = 0.24 + r() * 0.16; return { c: new Vector3(Math.cos(a) * d, h * (0.35 + r() * 0.45), Math.sin(a) * d), r: new Vector3(s, s * 1.2, s) }; });
   if (round) C.core(list[0].c, list[0].r.clone().multiplyScalar(0.8), [0.05, 0.1, 0.025], r, 12, true);
   puffs(C, list, new Vector3(0, h * 0.25, 0), { count, len, wid, hang: -0.1, bend: round ? 0.75 : 0.6, open: round ? 0 : 0.35, col: (q, k) => { const l = (0.3 + 0.7 * k) * (0.75 + 0.5 * q()); return [hue[0] * l, hue[1] * l, hue[2] * l]; } }, r);
@@ -41,14 +42,17 @@ export function build(ctx) {
   if (!ctx.slow) { const f = new Forest(S), k = kinds(); f.add({ kinds: k, looks }, places().map((p) => ({ ...p, y: 0.1 })), 9); for (const t of f.sets) for (const L of t.lods) for (const im of L) if (L === t.lods[0]) { im.count = t.mine.length; t.mine.forEach((q, n) => { q.m.toArray(im.instanceMatrix.array, n * 16); im.instanceColor.array.set(q.c, n * 3); }); } G.add(f.group); }
   G.userData.solids = G.children.slice(0, 2); return G;
 }
-const lant = ['#d9481c', '#e2622a', '#d83a5e', '#e79bb0', '#efb52a', '#c92f2a', '#e7704f'], K0 = { w: 0.55, h: 1.25, count: 620, len: 0.085, wid: 0.045, hue: [0.105, 0.2, 0.04], flowers: lant, heads: 22 };
-const SORTS = [[11, K0], [23, { ...K0, h: 1.4, heads: 16, hue: [0.125, 0.215, 0.05] }], [37, { ...K0, w: 0.5, h: 1.15, heads: 24, len: 0.1, wid: 0.035, flowers: ['#e2401c', '#d21f4a', '#ef8f1f', '#d94f8a', '#f0c02c'] }], [41, { w: 0.62, h: 1.2, count: 1100, len: 0.075, wid: 0.036, hue: [0.06, 0.125, 0.035] }], [53, { w: 1.05, h: 1.75, count: 5200, len: 0.05, wid: 0.028, hue: [0.12, 0.22, 0.04], round: true }]];
-export const kinds = () => [...SORTS.map(([n, o]) => { return { lods: [0, 1, 2, 3].map((k) => bush(n, o, k)), r: o.w * 1.3, y: o.h / 2, foot: o.w * 0.62 }; }), rose()];
+const SORTS = [[41, { w: 0.62, h: 1.2, count: 1100, len: 0.075, wid: 0.036, hue: [0.06, 0.125, 0.035] }], [53, { w: 1.05, h: 1.75, count: 5200, len: 0.05, wid: 0.028, hue: [0.12, 0.22, 0.04], round: true }]];
+export const kinds = () => [...flowers(), ...SORTS.map(([n, o]) => { return { lods: [0, 1, 2, 3].map((k) => bush(n, o, k)), r: o.w * 1.3, y: o.h / 2, foot: o.w * 0.62 }; }), rose()];
 export const looks = { leaf: { gloss: 0.04, through: 0.5, under: 0.15, near: 1 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [4.5, 11, 34] };
 // where the bushes stand: thick in the beds, the clipped ones along the building path
 export function places() {
   const r = rng(304), P = [];
-  for (const b of BEDS) { const area = (b.a1 - b.a0) / 114.6 * (b.r1 ** 2 - b.r0 ** 2), n = Math.round(area * (b.plant === 'shrub' ? 1.1 : 2.4)); for (let i = 0; i < n; i++) { const a = (b.a0 + 3 + (b.a1 - b.a0 - 6) * ((i * 0.618034) % 1)) / 57.2958, R = Math.sqrt((b.r0 + 0.5) ** 2 + r() * ((b.r1 - 0.5) ** 2 - (b.r0 + 0.5) ** 2)); P.push({ x: Math.sin(a) * R, y: 0.1, z: Math.cos(a) * R, s: 0.72 + r() * 0.42, kind: b.plant === 'shrub' ? 3 : i % 5 === 2 ? 5 : Math.floor(r() * 3) }); } }
-  for (let x = -40; x < 66; x += 9.5) if (Math.abs(x + 1) > 4 && (x < 6 || x > 60 || r() < 0.4)) P.push({ x: x + r() * 2, y: -0.12, z: -65.7 + r() * 0.3, s: 0.7 + r() * 0.35, kind: 4 });
+  for (const b of BEDS) { const area = (b.a1 - b.a0) / 114.6 * (b.r1 ** 2 - b.r0 ** 2), edge = b.plant === 'shrub' ? 0.42 : 0.36, n = Math.round(area * (b.plant === 'shrub' ? 1.6 : 2.7)); for (let i = 0; i < n; i++) { const a = (b.a0 + 2.2 + (b.a1 - b.a0 - 4.4) * ((i * 0.618034) % 1)) / 57.2958, R = Math.sqrt((b.r0 + edge) ** 2 + r() * ((b.r1 - edge) ** 2 - (b.r0 + edge) ** 2)); P.push({ x: Math.sin(a) * R, y: 0.1, z: Math.cos(a) * R, s: 0.8 + r() * 0.34, kind: b.plant === 'shrub' ? 3 : i % 17 === 2 ? 5 : Math.floor(r() * 3) }); } }
+  // low plants along the kerbs of the shrub beds, so that no strip of soil lies bare
+  for (const b of BEDS) if (b.plant === 'shrub') { const put = (d, R) => { const a = d / 57.2958; P.push({ x: Math.sin(a) * R + (r() - 0.5) * 0.12, y: 0.1, z: Math.cos(a) * R + (r() - 0.5) * 0.12, s: 0.5 + r() * 0.22, kind: r() < 0.3 ? 0 : 2 }); }; for (const R of [b.r0 + 0.38, b.r1 - 0.42]) for (let d = b.a0 + 1.8, k = 28 / R; d < b.a1 - 1.5; d += k) put(d, R); for (const d of [b.a0 + 2, b.a1 - 2]) for (let R = b.r0 + 0.8; R < b.r1 - 0.6; R += 0.5) put(d, R); }
+  // clipped balls of about 1.5 m by the building: three together across the path, two at its wall (fawiki-garden), one beyond the crossing path (commons-04)
+  for (const [x, z, q] of [[36.2, -67.55, 0.76], [34.5, -67.7, 0.72], [32.9, -67.5, 0.7], [26.6, -74.15, 0.7], [24.9, -74.2, 0.66], [47, -67.7, 0.74]]) P.push({ x, y: -0.12, z, s: q, kind: 4 });
+  for (let x = -40; x < 66; x += 9.5) if (Math.abs(x + 1) > 4 && (x < 6 || x > 60)) P.push({ x: x + r() * 2, y: -0.12, z: -67.9 + r() * 0.3, s: 0.7 + r() * 0.35, kind: 4 });
   return P;
 }

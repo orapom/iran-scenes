@@ -5,7 +5,7 @@ import { Group, MeshLambertMaterial } from 'three';
 import { shared, dress, matt } from './context.js';
 import { slab } from './tex.js';
 import { Mould, arc } from './geom.js';
-import { BEDS, DISCS, PATHS, PLAZA, PLAY } from './layout.js';
+import { BEDS, DISCS, PATHS, PLAZA, PLAY, YARDS } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/paving', name: { fa: 'سنگ‌فرش خیابان‌ها و میدان حوض', en: 'Paving of the avenues and the pool round' }, kind: 'building-part', place: 'bagh-e-nazar', made: 'code',
@@ -29,11 +29,13 @@ export function build(ctx) {
   // the vertex colour carries where the pink edge row begins (half the width less half a metre, over ten)
   const row = (w) => { const e = (w / 2 - 0.55) * 0.2; return [e, 1, 1]; };
   PATHS.forEach((p, i) => { by[p.pat].strip(p.line, p.w, 0.002 + (i % 5) * 0.003, row(p.w)); kerb.strip(p.line, p.w + 0.24, -0.022 - (i % 5) * 0.002, '#a59c8b'); for (const s of [0, 1]) side(kerb, p.line, p.w / 2 + 0.12, s); });
+  // the pieces apart from the paths: openings to the street, pads, the yard and the apron at the building (YARDS)
+  for (const [i, y] of YARDS.entries()) { by[y.pat].poly([[y.x0, y.z0], [y.x1, y.z0], [y.x1, y.z1], [y.x0, y.z1]], -0.004 - i * 0.0012, [1, 1, 1], (x, z) => [x - y.x0, z - y.z0]); kerb.box(y.x0 - 0.12, y.x1 + 0.12, -0.32, -0.024 - i * 0.0012, y.z0 - 0.12, y.z1 + 0.12, '#a59c8b'); }
   const ring = arc(PLAZA.r, 0, 360, 72).slice(0, -1); by.square.poly(ring, 0.02, [1, 1, 1]); kerb.lathe(0, 0, [[PLAZA.r + 0.1, -0.3], [PLAZA.r + 0.1, -0.012], [PLAZA.r - 0.1, -0.012]], '#a59c8b', 72);
   // the outer walk round the beds beyond the pool
   for (const b of BEDS) if (b.plant === 'lantana') by.square.strip(arc(b.r1 + 1.1, b.a0 - 3, b.a1 + 3, 30), 2.2, 0.016, [1, 1, 1]);
   for (const [x, z, r] of DISCS) { by.square.poly(arc(r, 0, 360, 40).slice(0, -1).map(([a, b]) => [a + x, b + z]), 0.03, [1, 1, 1]); kerb.lathe(x, z, [[r, -0.3], [r, 0.03]], '#9d9484', 40); }
-  by.square.poly([[PLAY.x0 - 1.8, PLAY.z0 - 1.8], [PLAY.x1 + 1.8, PLAY.z0 - 1.8], [PLAY.x1 + 1.8, PLAY.z1 + 1.8], [PLAY.x0 - 1.8, PLAY.z1 + 1.8]], 0.012, [1, 1, 1]);
+  by.square.poly([[PLAY.rim[0], PLAY.rim[2]], [PLAY.rim[1], PLAY.rim[2]], [PLAY.rim[1], PLAY.rim[3]], [PLAY.rim[0], PLAY.rim[3]]], 0.012, [1, 1, 1]);
   by.square.poly([[74, -88.5], [97, -88.5], [97, -61], [74, -61]], 0.01, [1, 1, 1]); kerb.box(73.9, 97.1, -0.3, 0, -88.6, -60.9, '#a59c8b', { top: false });
   for (const [k, m] of Object.entries(by)) { const mesh = m.mesh(slabs(S, k, { wet: k === 'square' }), { cast: false, name: 'paving-' + k }); if (k === 'square') wetSpec(mesh.material); G.add(mesh); }
   G.add(kerb.mesh(matt(S, 'kerb', { grain: 0.4, size: 1.4, stain: 0.35 }), { cast: false, name: 'kerbs' })); G.userData.floors = G.children.slice(); return G;

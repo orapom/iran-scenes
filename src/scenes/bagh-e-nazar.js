@@ -56,7 +56,7 @@ function build(ctx) {
       const U = S.U, moon = sky?.moonlight ?? 0.6; season(S, sky?.date); U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.25, 0.8); U.uSky.value.copy(col.sky2);
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.3 * (1 - night)); scene.fog.density = 0.00014 + 0.0002 * night;
       sun.color.copy(C.day).lerp(C.moon, night); sun.intensity = MathUtils.lerp(4.3, 0.15 + (old ? 3.9 : 0.6) * moon, night);
-      const { hemi, back, key } = lights; hemi.color.copy(C.sky).lerp(C.skyN, night); hemi.groundColor.copy(C.ground).lerp(C.groundN, night); hemi.intensity = MathUtils.lerp(old ? 1.75 : 2.15, old ? 9 : 0.8, night); back.intensity = key.intensity = 0;
+      const { hemi, back, key } = lights; hemi.color.copy(C.sky).lerp(C.skyN, night); hemi.groundColor.copy(C.ground).lerp(C.groundN, night); hemi.intensity = MathUtils.lerp(old ? 1.95 : 2.15, old ? 14 : 0.8, night); back.intensity = key.intensity = 0;
       for (const h of hooks) h.applyColors(col, night, sky); P.applyColors(col, night); const l = U.uLamp.value * (old ? 0.12 : 0.5); P.setFill(0.5 * l, 0.4 * l, 0.28 * l); B.applyColors(col, night);
     },
   };

@@ -15,7 +15,8 @@ export const MAST = { x: 12.6, z: 5.6, h: 14 };
 export function plan() {
   const r = rng(88), L = [[6.7, 7.9, 'lantern', 1], [-6.4, 7.6, 'lantern', 1], [3.05, 11.4, 'globe', 1], [-3.2, 12.2, 'globe', 0], [8.3, -8.2, 'lantern', 1], [-9.3, -7.2, 'lantern', 1]];
   for (const p of PATHS) if (p.id !== 'avenue-mouth') { let s = 1; for (const [x, z, nx, nz] of resampleLine(p.line, p.id.includes('avenue') ? 15 : 17)) { s = -s; if (Math.hypot(x, z) < 15) continue; const o = p.w / 2 + 0.42; L.push([x + nx * o * s, z + nz * o * s, p.pat === 'strap' && r() < 0.45 ? 'lantern' : 'globe', r() < 0.82 ? 1 : 0]); } }
-  return L;
+  // where two paths meet, one lamp serves both
+  return L.filter(([x, z], i) => !L.some(([a, b], j) => j < i && Math.hypot(a - x, b - z) < 2.6));
 }
 export function build(ctx) {
   const S = shared(ctx), G = new Group(), M = new Mould(), glass = new Mould(), r = rng(89), P = [], posts = [], L = plan(), pane = '#d9d6c8';

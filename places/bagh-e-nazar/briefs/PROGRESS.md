@@ -53,3 +53,15 @@ DONE
 03:04 round 5 done: trees anew; set view 4.71 (5.08 before), gate 5.65 (5.85), 1891 5.51 (5.34), 1891 night 5.23 (5.79), phone 1.88 (2.66), measured under heavy load; change of state, walks, console, check-places clean; copy in pub5
 For the coordinator (shared): a material with alphaToCoverage writes a part-clear alpha into the canvas, so the page shines through at leaf edges (pale fringes); a black background on the canvas element mends it at no cost. Other scenes that use alphaToCoverage should be looked at
 DONE
+03:22 round 6 started: read the task, methods, notes, review
+03:27 measured: camera of commons-04/-05 solved (two zooms from one spot, x 25, z -70.8, eye 1.72 m) and laid over the aerial: middle block ends at x 43.6, wing set back to z -79.7, wash house x 55.8-60 comes forward to z -74.05; path lies at z -71, 4.2 m wide (was -69, 5 m); the north-west wall runs 6 m further out north of z 12.5 (wall and shadow seen at z -65..-55 and 13)
+03:33 went on after a stop from outside; files intact
+03:37 written: building in five parts, neighbours, planters, cat, bank, street fronts, playground; first build
+03:44 first pictures seen; tree repairs of the review written (strands, plates of bark, crowns over the walk, fruit, tips), statue pool's setting
+03:46 beds planted anew (flowers.js), NOTES written, room lit, bed before the building bare; third round of pictures
+03:52 times: set view 5.24 (4.77 before), gate 5.60 (5.68), building 3.58, all under 6 ms; now nights, 1891, walks
+04:20 round 6 done: building on its solved plan with a room to enter (a guess, D), wash house, openings, pads, ring beds, bank and cat, playground, neighbours within 40 m, beds, tree repairs, statue pool's setting, map by state; both states, day, night, phone, console, change of state, five walks checked; GPU least before/now: set 4.91/5.79, night 5.04/5.64, 1891 5.37/5.23, gate 5.43/5.60; frozen copy in pub6; servers stopped
+Spots for the scorer, new: front:today:day:24.5,0,-70.8,-1.5708,0.02 yard:today:day:44,0,-71.5,-1.1,0.02 room:today:day:35.2,0.3,-75.8,0,0.05 planter:today:day:-22.2,0,5.4,-2.58,-0.12
+Trick: a floor or solid that is hidden (visible = false) when the walk's grid is made is not walked on; do not hide such things by distance
+For the coordinator (shared): the parts page asks for a favicon that is not there (404 in the console); refs/README.md of this place had been deleted by the commit of round 5, check-places reports it: put it back when publishing
+DONE

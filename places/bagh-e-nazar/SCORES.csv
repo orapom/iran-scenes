@@ -55,3 +55,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T03:21,pass 5,5,after,whole-today,today,5.5,6,65,claude-opus-5-6,rebuild,code,,service building and playground and painted wall far behind the trees
 2026-12-23T03:21,pass 5,5,after,whole-1891,complete,5.5,5.5,55,claude-opus-5-6,rebuild,code,,ground too green and tidy and the mansion front too plain
 2026-12-23T03:21,pass 5,5,after,whole,today,5.5,6,60,claude-opus-5-6,rebuild,code,110,service building and playground and painted wall far behind the trees
+2026-12-23T04:34,0ff2a83,6,before,plaza-pool,today,6,6.5,90,claude-opus-5-6,review,code,,cypresses too wide; bare soil in the two front beds
+2026-12-23T04:34,0ff2a83,6,before,orange-avenue,today,6,6.5,85,claude-opus-5-6,review,code,,no tall eucalyptus above the orange row; lawn beside it reads as paint
+2026-12-23T04:34,0ff2a83,6,before,beds,today,5.5,5.5,70,claude-opus-5-6,review,code,,near bed is half bare brown soil with floating leaves
+2026-12-23T04:34,0ff2a83,6,before,lawn-trees,today,5.5,6,80,claude-opus-5-6,review,code,,pine bark looks like stacked pebbles; grass smooth
+2026-12-23T04:34,0ff2a83,6,before,service-building,today,5,3.5,40,claude-opus-5-6,review,code,,invented porch with two glass doors and one long brick block
+2026-12-23T04:34,0ff2a83,6,before,playground,today,4.5,4,45,claude-opus-5-6,review,code,,three simple toys on a near-black field
+2026-12-23T04:34,0ff2a83,6,before,statue-pool,today,5.5,6,75,claude-opus-5-6,review,code,,no willow or cypresses; smooth brown rocks
+2026-12-23T04:34,0ff2a83,6,before,painted-wall,today,5,5,75,claude-opus-5-6,review,code,,king and relief figures are inflated shapes; pebbles outlined like a cartoon
+2026-12-23T04:34,0ff2a83,6,before,planters-kerbs,today,4.5,4.5,50,claude-opus-5-6,review,code,,two smooth unbroken hoops; tree off centre; lawn inside
+2026-12-23T04:34,0ff2a83,6,before,aerial,today,5.5,5.5,65,claude-opus-5-6,review,code,,generic houses and empty land; one grey roof for four blocks
+2026-12-23T04:34,0ff2a83,6,before,avenue-1891,complete,6,6,80,claude-opus-5-6,review,code,,crowns do not meet over the path; trunks swollen
+2026-12-23T04:34,0ff2a83,6,before,mansion-1891,complete,5.5,6,50,claude-opus-5-6,review,code,,mules missing; pomegranates in leaf; no inside
+2026-12-23T04:34,0ff2a83,6,before,whole-today,today,5.5,5.5,65,claude-opus-5-6,review,code,,service building is not the real one
+2026-12-23T04:34,0ff2a83,6,before,whole-1891,complete,5.5,6,60,claude-opus-5-6,review,code,,mansion front bare and without its inside
+2026-12-23T04:34,0ff2a83,6,before,whole,today,5.5,5.5,60,claude-opus-5-6,review,code,,service building is not the real one
+2026-12-23T04:34,pass 6,6,after,plaza-pool,today,6,6,90,claude-opus-5-6,rebuild,code,,cypresses about a third too wide and flower beds behind the pool too thin
+2026-12-23T04:34,pass 6,6,after,orange-avenue,today,6,6.5,85,claude-opus-5-6,rebuild,code,,no tall eucalyptus above the orange row; lawn beside it reads as paint
+2026-12-23T04:34,pass 6,6,after,beds,today,6,6,80,claude-opus-5-6,rebuild,code,,beds behind the pool sparse against commons-14
+2026-12-23T04:34,pass 6,6,after,lawn-trees,today,6,6,80,claude-opus-5-6,rebuild,code,,grass is a smooth green surface with camouflage-like patches
+2026-12-23T04:34,pass 6,6,after,service-building,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,,fan slabs carry a full circle each instead of a quarter
+2026-12-23T04:34,pass 6,6,after,playground,today,6,5,80,claude-opus-5-6,rebuild,code,,make and layout of the set are guesses; ground bare and flat round it
+2026-12-23T04:34,pass 6,6,after,statue-pool,today,6,6.5,85,claude-opus-5-6,rebuild,code,,cypresses hide the red building; statue smooth beside shapur-2
+2026-12-23T04:34,pass 6,6,after,painted-wall,today,5,5,75,claude-opus-5-6,rebuild,code,,king and relief figures are inflated shapes; pebbles outlined like a cartoon
+2026-12-23T04:34,pass 6,6,after,planters-kerbs,today,6,6.5,80,claude-opus-5-6,rebuild,code,,weeds are single flat tufts; outer kerb too even
+2026-12-23T04:34,pass 6,6,after,aerial,today,6,7,85,claude-opus-5-6,rebuild,code,,crowns cover the paved walk north-west of the pool that the aerial shows open
+2026-12-23T04:34,pass 6,6,after,avenue-1891,complete,6,6.5,80,claude-opus-5-6,rebuild,code,,trunks swollen and bent; clear runnel with blocks not in the print
+2026-12-23T04:34,pass 6,6,after,mansion-1891,complete,5.5,6,50,claude-opus-5-6,rebuild,code,,mules missing; pomegranates in leaf; no inside
+2026-12-23T04:34,pass 6,6,after,whole-today,today,6,6,80,claude-opus-5-6,rebuild,code,,painted wall and lawn
+2026-12-23T04:34,pass 6,6,after,whole-1891,complete,5.5,6,60,claude-opus-5-6,rebuild,code,,mansion front bare and without its inside
+2026-12-23T04:34,pass 6,6,after,whole,today,5.5,6,70,claude-opus-5-6,rebuild,code,58,painted wall; lawn; paving pattern of the paths

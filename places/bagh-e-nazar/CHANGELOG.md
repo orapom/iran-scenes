@@ -2,6 +2,23 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23 (3): what was missing today: the service building anew with a room to enter, openings, tree beds, playground, neighbours
+- **Plan mended:** the camera of commons-04 and -05 was solved and laid over the aerial. The path before the building lies at z -71 (was -69) and is 4.2 m wide (was 5). The north-west wall is not one straight line: north of
+  z 12.5 it runs 6 m further out (its top and shadow are seen in the aerial); the outline, the walls of both states, the planting and the map follow. The playground's rubber field is 10.4 m wide, not 14.
+- **Service building:** in place of one plain box, four blocks on their true stepped plan: north block, joint, long middle, wing set back behind a yard with trees, wash house coming forward to the path. Buff render with damp and black
+  runs under its spouts, barred windows with a rail guard, red platform and step, ramp between double yellow rails, coolers and pipes; the wash house of yellow brick with its veined stone pier, stepped openings, and the recess with
+  trough, taps and green tank: this is what the "shelved recess" of commons-04 turned out to be. The black doors without evidence are gone. One door stands open on an office that can be entered: **its inside is a guess (D)**.
+- **Also new:** two paved openings to the street, three pads and paths; ring beds round three old trees with seats and two families; the bed before the building lower, with its cut bank, litter and a cat; the playground with towers, winding and
+  straight slide, bridge, swings, seesaw, spring animals on worn tiles; outside the wall within 40 m the yards, huts, shed, tank, houses, trees, cars and wheel marks one by one from the aerial.
+- **From the review of round 5:** crowns of 1891 meet over the walk; eucalyptus in loose strands of 1.2 m with single narrow leaves; pine bark in long plates; more branch ends under the pine twigs; locust boughs without zigzag; less light through far leaves; the cypress tip
+  joined; fruit of the farther levels set into the crown. The statue's pool: hanging tree at the left, feathered tree and grove at the right, slim cypresses and a second palm behind the wall, smaller, nearly black, sharp rocks, floating leaves. Beds planted anew to the kerb: stems of 0.5 to 1.3 m, lantana heads, zinnias.
+- **Map:** 63 areas today and 10 in 1891, each shown in its own state, also when the state is switched in the page (the shared map can do this now). Not built and marked so: the building's other rooms, the lost cistern, the mansion's inside, the house by the entrance, the four-arched pavilion.
+- **Checked:** the scoring spots in both states, day, night and phone; the building's front, yard and room; walks from the gate, along the building, from the path into the room, to the mansion; change of state; console clean; times turn about with the version before (README): all views under 6 ms in the calmer runs, up to 6.7 in busy minutes; the set view about 0.9 ms dearer than before, the building's 1.1 to 1.4.
+- **Reviewed by:** an independent Opus reviewer, blind, against the version before (reviews/2026-12-23-opus-pass6.md, SCORES.csv): better, clearly for today: service building 6.5/6.5 against 5/3.5, playground 6/5 against 4.5/4, planters 6/6.5 against 4.5/4.5, aerial 6/7 against 5.5/5.5; whole 5.5/6 against 5.5/5.5. Worse: beds behind the pool thinner, the pool's right cypress too tall (accuracy 6 against 6.5), cypresses hide the red building behind the statue, a bench stands round a lamp post
+- **What was done differently, and what it gave:** two photos from one spot were used as a survey: four points seen in both gave lens and place, and the plan followed in about five minutes. It also showed that a path called "B" in the notes was 2 m off.
+- **Left:** slabs by the building nearer 0.4 than 0.5 m; the building's height uncertain by 0.6 m; everything unseen of it (inside, north front, back) guessed; review findings 1 (painted wall, relief), 7 (mansion) and 8 (chipped rim, dirt) untouched.
+  `refs/README.md`, lost in the commit of round 5, is back.
+
 ## 2026-12-23 (2): the trees built anew, from modelled twigs
 - **Changed:** every tree but the palms' crowns and the pomegranates. The old way (single leaves over a filling) is gone, and with it the balls inside the crowns. Now sixteen twigs and small boughs are modelled leaf by leaf, drawn
   by the graphics card at the opening into two leaf pictures, and set as soft-edged cards on branches that grow from the stems; within about 3.5 m the modelled twigs themselves stand there (`foliage/`, README). Oranges in

@@ -33,7 +33,8 @@ export function citrus(seed, p) {
   const C = crown(r, list, mid, new Vector3(w * (old ? 0.5 : 0.7), ry * (old ? 0.55 : 0.72), w * (old ? 0.5 : 0.7)), bare * 0.9, { twig: INDEX.orange, bough: INDEX.orangeBough, twigs, size, hang: 0.55, inner: 0.2, tone, far: [[Math.round(twigs * 0.21), size * 1.25], [Math.round(twigs * 0.095), size * 1.7], [Math.round(twigs * 0.05), size * 2.15]] });
   const hang = C.levels[0].list.filter((t) => t.open > 0.5 && t.a.y < 0.5), lods = C.levels.map((L, n) => {
     const q = rng(seed + 9), F = new Mould(), B = new Mould(); if (n < 3) for (let i = 0; i < fruit; i++) {
-      const w = hang[Math.floor(q() * hang.length)], s = 0.036 + q() * 0.008, c = w.p.clone().addScaledVector(w.a, w.s * (0.12 + 0.1 * q())); c.y -= 0.035;
+      const w = hang[Math.floor(q() * hang.length)], s = 0.036 + q() * 0.008, c = w.p.clone().addScaledVector(w.a, w.s * (0.12 + 0.1 * q())); c.y -= 0.035; if (n) c.addScaledVector(w.o, -0.24);   // the farther levels show boughs, not these twigs: their fruit hangs a little further in
+     
       F.lathe(c.x, c.z, n > 1 ? [[0.001, -s], [s, 0], [0.001, s]] : ball(s, n ? 4 : 7), tint_(q), [12, 7, 5][n], { y: c.y - 0.05 });
       for (let k = 0; k < 4; k++) { const x = c.x + (q() - 0.5) * 0.14, y = c.y + (q() - 0.5) * 0.14, z = c.z + (q() - 0.5) * 0.14, a = q() * 6.28, u = new Vector3(Math.cos(a), 0.3, Math.sin(a)).normalize(), v = new Vector3(0, 1, 0).addScaledVector(u, -u.y).normalize(), m = new Vector3().crossVectors(u, v), at = (g, d, k) => { const t = Math.cos(g) * d, h = Math.sin(g) * d; return [x + u.x * t + v.x * h + m.x * k, y + u.y * t + v.y * h + m.y * k, z + u.z * t + v.z * h + m.z * k]; };
         for (let p = 0; p < 5; p++) { const g = p * 1.257; B.quad(at(g, 0.002, 0), at(g - 0.36, 0.011, 0.004), at(g, 0.019, 0.007), at(g + 0.36, 0.011, 0.004), [0.8, 0.78, 0.7]); } }

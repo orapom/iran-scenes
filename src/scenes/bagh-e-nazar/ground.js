@@ -10,13 +10,16 @@ export const meta = {
   size: { w: 184, d: 240, h: 0.2 }, sources: ['places/bagh-e-nazar/NOTES.md#plan'], budget: { tris: 60000 },
 };
 const wave = (x, z) => 0.028 * Math.sin(x * 0.31 + z * 0.17) + 0.022 * Math.sin(z * 0.43 - x * 0.21) + 0.012 * Math.sin(x * 1.3) * Math.sin(z * 1.1);
-export const heightAt = (x, z) => LAWN + wave(x, z);
+// today the bed between the path and the service building lies lower (commons-21, bank.js)
+const near = (v, a, b, w) => Math.min(1, Math.max(0, Math.min(v - a, b - v) / w + 1)); let today = true;
+export const heightAt = (x, z) => LAWN + wave(x, z) - (today && z < -72 && z > -76.5 && x > 21 && x < 50 ? 0.17 * near(z, -74.6, -73.1, 1.2) * Math.max(near(x, 23, 32.5, 1.5), near(x, 41, 47.5, 1.5)) : 0);
 export function build(ctx) {
-  const S = shared(ctx), old = S.era === 'complete', G = new Group(), nx = 150, nz = 196, g = new PlaneGeometry(188, 244, nx, nz); g.rotateX(-Math.PI / 2); g.translate(12, 0, 27.5);
+  const S = shared(ctx), old = S.era === 'complete'; today = !old; const G = new Group(), nx = 150, nz = 196, g = new PlaneGeometry(196, 244, nx, nz); g.rotateX(-Math.PI / 2); g.translate(8, 0, 27.5);
   const p = g.attributes.position, k = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), inn = inside(x, z, OUTLINE); p.setY(i, inn ? heightAt(x, z) : LAWN - 0.02);
-    const b = Math.min(x - BARE.x0, BARE.x1 - x, z - BARE.z0 + 2, BARE.z1 + 5 - z); k[i * 3] = old ? Math.min(1, Math.max(0, 0.75 - oldPath(x, z) * 0.5)) : Math.min(1, Math.max(0, b / 4 + 0.5)); k[i * 3 + 1] = inn ? 1 : 0; k[i * 3 + 2] = 0;
+    const b = Math.min(x - BARE.x0, BARE.x1 - x, z - BARE.z0 + 2, BARE.z1 + 5 - z); k[i * 3] = old ? Math.min(1, Math.max(0, 0.75 - oldPath(x, z) * 0.5)) : Math.min(1, Math.max(0, b / 4 + 0.5)); if (!old && x > 19 && x < 57 && z < -72 && z > -77) k[i * 3] = 0.62;   // the bed before the building: earth and litter (commons-05)
+    k[i * 3 + 1] = inn ? 1 : 0; k[i * 3 + 2] = 0;
   }
   g.setAttribute('aKind', new Float32BufferAttribute(k, 3)); g.computeVertexNormals();
   const uv = 'varying vec3 vKind;', mat = dress(S, new MeshLambertMaterial(), { key: 'ground-' + S.era, vhead: 'attribute vec3 aKind; varying vec3 vKind;', vert: 'vKind = aKind;', head: uv, map: `
@@ -35,7 +38,7 @@ export function build(ctx) {
   const R = [0, 118, 200, 340, 700, 1600, 3600], N = 72, P = [], I = [];
   R.forEach((r, j) => { for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; P.push(12 + Math.sin(a) * r, LAWN - 0.06 - (r > 700 ? 8 : 0), 27 + Math.cos(a) * r); } if (j) for (let i = 0; i < N; i++) { const q = (j - 1) * (N + 1) + i; I.push(q, q + N + 1, q + N + 2, q, q + N + 2, q + 1); } });
   const o = new BufferGeometry(); o.setAttribute('position', new Float32BufferAttribute(P, 3)); o.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); o.setIndex(I); o.computeVertexNormals();
-  const out = new Mesh(o, dress(S, new MeshLambertMaterial(), { key: 'plain-' + S.era, lamp: 0.6, map: `{ vec4 a = texture2D(uNoise, vWp.xz * 0.0021), b = texture2D(uNoise, vWp.xz * 0.021), c = texture2D(uNoise, vWp.xz * 0.3);
+  const out = new Mesh(o, dress(S, new MeshLambertMaterial(), { key: 'plain-' + S.era, lamp: 0.6, map: `if (vWp.x > -84.0 && vWp.x < 100.0 && vWp.z > -90.0 && vWp.z < 140.0) discard; /* the garden's own sheet lies here */ { vec4 a = texture2D(uNoise, vWp.xz * 0.0021), b = texture2D(uNoise, vWp.xz * 0.021), c = texture2D(uNoise, vWp.xz * 0.3);
       vec3 dust = mix(vec3(0.43, 0.36, 0.27), vec3(0.54, 0.46, 0.355), b.r) * (0.88 + 0.24 * c.r); vec3 field = mix(vec3(0.17, 0.2, 0.07), vec3(0.36, 0.3, 0.15), a.g);
       diffuseColor.rgb = mix(dust, field * (0.8 + 0.4 * b.g), ${old ? 'smoothstep(0.36, 0.66, a.r + (b.b - 0.5) * 0.2)' : 'smoothstep(0.5, 0.6, a.r) * smoothstep(300.0, 700.0, length(vWp.xz))'}); }` })); out.name = 'plain'; out.receiveShadow = false; G.add(out);
   G.userData.floor = m; G.userData.plain = out; return G;

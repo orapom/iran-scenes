@@ -2,8 +2,9 @@
 // middle of the star pool, x runs south-east (the garden's v), z south-west (minus its u), -z looks along the avenue to the
 // street in the north-east. Everything that needs to know where a thing stands reads it here.
 export const LAWN = -0.14;                       // the lawns lie a step under the paving (y = 0)
-// the wall line: a little inside OpenStreetMap's outline on the north-west, where the aerial shows the wall
-export const OUTLINE = [[-78, -91], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124], [71, -57], [101, -60], [97.5, -91]];
+// the wall line: OpenStreetMap's outline, but on the north-west the wall itself as the aerial shows it (its pale top and its shadow): two
+// lines, the northern one 6 m further out, joined by a step at z 12.5
+export const OUTLINE = [[-86, -91], [-78.6, 12.5], [-72.6, 12.5], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124], [71, -57], [101, -60], [97.5, -91]];
 export const STREET_Z = -91;                     // the front on the street
 const lerp = (a, b, t) => a + (b - a) * t;
 // centre line of the main avenue: straight to the pool, a slight turn after it
@@ -17,13 +18,13 @@ export const PATHS = [
   { id: 'avenue-mouth', line: [[0, -14.9], [0, -9]], w: 9, pat: 'square' },
   { id: 'avenue-far', line: [[0.6, 9], [3.3, 43.6], [7, 94]], w: 5, pat: 'strap', rows: true },
   { id: 'cross-avenue', line: [[-61, 47.4], [3.3, 43.6], [66, 40]], w: 4.2, pat: 'strap', rows: true },
-  { id: 'building-path', line: [[-62, -69], [70, -69], [72, -66]], w: 5, pat: 'fan' },
-  { id: 'corner-path', line: [[66, -69], [73.6, -69.6], [73.6, -87]], w: 4, pat: 'square' },
-  { id: 'south-path', line: [[40, -69], [40, 42]], w: 3, pat: 'fan' },
-  { id: 'north-path', line: [[-60, -69], [-58, 47]], w: 3, pat: 'fan' },
+  { id: 'building-path', line: [[-62, -71], [70, -71], [72, -66]], w: 4.2, pat: 'fan' },
+  { id: 'corner-path', line: [[66, -71], [73.6, -71], [73.6, -87]], w: 4, pat: 'square' },
+  { id: 'south-path', line: [[40, -71], [40, 42]], w: 3, pat: 'fan' },
+  { id: 'north-path', line: [[-60, -71], [-58, 47]], w: 3, pat: 'fan' },
   { id: 'pool-walk-south', line: [[10, 0], [40, -1]], w: 3, pat: 'fan' },
   { id: 'pool-walk-north', line: [[-12, 0], [-59, -1]], w: 3, pat: 'fan' },
-  { id: 'play-path', line: [[6, 93], [17, 95.5]], w: 4.6, pat: 'square' },
+  { id: 'play-path', line: [[6, 93], [17, 97.2]], w: 4.6, pat: 'square' },
   { id: 'far-path', line: [[41, 41.5], [42, 99]], w: 2.6, pat: 'fan' },
 ];
 const CROSS_LINE = PATHS.find((p) => p.id === 'cross-avenue').line;
@@ -41,8 +42,25 @@ export const BEDS = [
   { id: 'near-north', r0: 9.4, r1: 14.5, a0: -160, a1: -114, plant: 'shrub' },
 ];
 export const DISCS = [[-61, -48, 2.6], [-65, -71, 3.2], [-67, -7, 2.4]];
-export const BUILDING = { x0: 10, x1: 58, z0: -84, z1: -73.4, h: 4.1, porch: [27, 35.5] };
-export const PLAY = { x0: 13, x1: 27, z0: 98, z1: 120 };
+// the service building in its four blocks (aerial view, with commons-04 and -05 solved for their camera: NOTES.md, "Service building"):
+// a north block, a joint, the long middle, a wing set back 4.5 m behind a yard with trees, a wash house that comes forward again
+export const BLOCKS = {
+  north: { x0: 10.3, x1: 19.2, z0: -84.2, z1: -75.4, h: 4.2 }, middle: { x0: 20.3, x1: 43.6, z0: -84.4, z1: -75.2, h: 4.6 },
+  wing: { x0: 43.6, x1: 55.8, z0: -84.2, z1: -79.7, h: 4.2 }, wash: { x0: 55.8, x1: 60, z0: -82.6, z1: -74.05, h: 3.75 },
+};
+export const BUILDING = { x0: 10.3, x1: 60, z0: -84.4, z1: -74.05 };
+// the room that can be entered (D), the way in: a platform with a step, a ramp
+export const ROOM = { x0: 32.7, x1: 39.3, z0: -80.4, z1: -75.5, y: 0.3, h: 3.2, door: [34.65, 35.75] };
+// paved ground the aerial shows apart from the paths: two openings to the street, pads, a short path, the yard and apron at the building
+export const YARDS = [
+  { id: 'street-court-north', x0: -17, x1: -11, z0: -91.6, z1: -83, pat: 'square' }, { id: 'street-court-north-way', x0: -15.2, x1: -12.8, z0: -83.2, z1: -72.8, pat: 'square' },
+  { id: 'street-court-south', x0: 58.6, x1: 65, z0: -91.6, z1: -85.4, pat: 'square' }, { id: 'street-court-south-way', x0: 61.4, x1: 63.6, z0: -85.6, z1: -72.8, pat: 'square' },
+  { id: 'pad-south-1', x0: 36.7, x1: 40.9, z0: -62.8, z1: -58.6, pat: 'fan' }, { id: 'pad-south-2', x0: 37.4, x1: 42.3, z0: -39.6, z1: -34.4, pat: 'fan' }, { id: 'path-south', x0: 37, x1: 47, z0: -26.4, z1: -24, pat: 'fan' },
+  { id: 'apron-north', x0: 8.6, x1: 20.6, z0: -75.6, z1: -72.8, pat: 'fan' }, { id: 'yard-wing', x0: 43.6, x1: 55.9, z0: -79.8, z1: -76, pat: 'square' }, { id: 'yard-wash', x0: 52.2, x1: 55.9, z0: -76.2, z1: -72.8, pat: 'square' },
+];
+// ring beds round old trees (spring-00): middle, radii of the inner and the outer kerb; a tree stands in each
+export const PLANTERS = [{ x: -18.5, z: 11.3, r: 1.75, R: 3.6 }, { x: 29.1, z: -18.1, r: 1.6, R: 3.2 }, { x: -30.5, z: -25.4, r: 1.7, R: 3.4 }];
+export const PLAY = { x0: 15.4, x1: 25.8, z0: 98.8, z1: 119.2, rim: [12.2, 29, 96.4, 120.4] };   // the rubber field; its broad pale rim
 export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };
 // the east corner
 export const SPOOL = { x0: 77, x1: 95.6, z0: -86, z1: -63.5, rim: 0.42, water: 0.27 };
@@ -75,8 +93,8 @@ export function hard(x, z, m = 0) {
   if (Math.hypot(x, z) < PLAZA.r + m && !inBed(x, z)) return true;
   for (const p of PATHS) if (distToLine(x, z, p.line) < p.w / 2 + m) return true;
   for (const [a, b, r] of DISCS) if (Math.hypot(x - a, z - b) < r + m) return true;
-  if (x > BUILDING.porch[0] - 1 && x < BUILDING.porch[1] + 8 && z > BUILDING.z0 && z < -68) return true;
-  return box(x, z, BUILDING, m) || box(x, z, PLAY, m + 1.6) || box(x, z, SPOOL, m + 2.6);
+  if (YARDS.some((b) => box(x, z, b, m)) || Object.values(BLOCKS).some((b) => box(x, z, b, m)) || (x > 33.8 && x < 39.6 && z > -76 && z < -72)) return true;
+  return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || box(x, z, { x0: PLAY.rim[0], x1: PLAY.rim[1], z0: PLAY.rim[2], z1: PLAY.rim[3] }, m) || box(x, z, SPOOL, m + 2.6);
 }
 // what is worn bare or trodden in 1891
 export const oldPath = (x, z) => Math.min(distToLine(x, z, [[0, -90], [0, 0], [3.3, 43.6], [10.5, 141]]) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);

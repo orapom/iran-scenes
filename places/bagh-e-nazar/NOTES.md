@@ -11,15 +11,18 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 ## Plan (B, satellite image turned by 38°, grid in metres)
 | Thing | u | v |
 |---|---|---|
-| Outline (OpenStreetMap way 153587431; the wall itself is nearer v = -63..-75 on the north-west) | (91,-78) (-146,-73) (-133,77) (-124,84) (57,71) (60,102) (91,97) | |
+| Outline (OpenStreetMap way 153587431, but for the north-west side) | (91,-78) (-146,-73) (-133,77) (-124,84) (57,71) (60,102) (91,97) | |
+| North-west wall, as its pale top and its shadow show it (23 Dec 2026) | two nearly parallel lines with a step of 6 m between: from u 91 to u -12.5, from there to u -131 | -86 to -78.6; -72.6 to -63.5 |
 | Street front, Bagh-e Nazar street beyond it | 91 | -78..97 |
 | Star pool, four points, on a paved round about 20 m across | centre 0, span about 11 | 0 |
 | Curved flower bed north-west of the pool, paved walk outside it | -6..8 | -9..-5 |
 | Main avenue, street to the pool and on to the playground | 88 → -93 | 0 → 7 (a slight turn) |
 | Cross avenue | -48 → -40 | -72 → 65, crossing the main one at u -43, v 4 |
-| Service building along the street, about 48 × 10 | 73..84 | 10..58 |
-| Path before the building, straight on to the street in the south-east | about 69 | -30..100 |
-| Playground: dark rubber, paved rim, red and yellow play set | -120..-98 | 13..27 |
+| Service building, four blocks: see "Service building" | 74..84.4 | 10.3..60 |
+| Path before the building, straight on to the street in the south-east | 71 (first read as 69) | -30..100 |
+| Paved openings to the street | 83..91.6; 85.4..91.6 | -17..-11; 58.6..65 |
+| Pads and a short path in the plots | 58.6..62.8; 34.4..39.6; 24..26.4 | 36.7..40.9; 37.4..42.3; 37..47 |
+| Playground: blue-green rubber 10.4 × 20.4 m; its broad pale rim | -119.2..-98.8; -120.4..-96.4 | 15.4..25.8; 12.2..29 |
 | Bare ground, where the mansion stood | -129..-98 | 27..65 |
 | Pool with the statue, in the east corner (one pale corner seen under trees; D for its size) | 62..86 | 72..97 |
 | Bare round spots (concrete discs, C) | 48, 71, 7 | -61, -65, -67 |
@@ -147,3 +150,56 @@ How the models in `foliage/twigs.js` are measured. C: read on the photos named; 
 
 ### Site map
 Scene (0, 0, 0) = 29.617256 N, 51.644833 E, 830 m; -z looks to bearing 52.
+
+
+## Service building (23 Dec 2026)
+**How the plan was found.** commons-04 and -05 are two zooms from nearly one spot on the path, looking south-east. The far end of the path gives each its horizon; the feet of four things
+seen in both (pier, bin, two rail posts) then give the ratio of their lenses (1.7) and the camera: x about 25, z about -70.8, eye 1.72 m. The camera's x was set so that the end of the
+near wall meets the middle block's corner in the aerial (43.6); then the block that comes forward ends at x 60, where the aerial shows the last pale edge at about 60.5, and a tree
+in the yard falls on a dark crown there. So the lengths below have two sources, good to about a metre.
+| Thing | Scene metres | Grade, source |
+|---|---|---|
+| North block | x 10.3..19.2, z -84.2..-75.4; a dark joint 1.1 m wide after it | B, aerial |
+| Long middle | x 20.3..43.6, z -84.4..-75.2 | B aerial; its front and end also C, commons-05 |
+| Wing set back 4.5 m | x 43.6..55.8, z to -79.7; its back lies under crowns | B; back D |
+| Wash house | x 55.8..60, z to -74.05, 1.1 m before the middle's front | C, commons-04, -05; B. Its northern end D |
+| Path | its middle at z -71, about 4.2 m wide; slabs about 0.4 m if the eye was at 1.72 m | C; the scene keeps slabs of 0.5 m as on the avenues: **still to be settled** |
+| Heights | middle about 4.6 m (3.6 m at least by commons-05; the older fawiki-garden allows up to 5.9), wash house's roof edge 3.7 to 4.4 | C, ± 0.6 |
+| Red platform and step | x 34.1..37.95, 1.05 m deep, 0.3 m high; step x 34.2..36.15 | C, commons-05 |
+| Ramp | x 38..39.4, straight out from the wall to the path; two double yellow rails 0.85 to 0.9 m high | C, both |
+| Windows | 1.05 to 3.06 m high above the paving, about 1.4 and 2.1 m wide; upright pale bars all over, four level rails before the lower part | C, commons-05 |
+| Entrance door | x 34.65..35.75, pale, glass or bars in its upper part | C for the place, **D for its make** |
+| Spouts with black runs under them | x 33.15 and 34.2, 1.75 m up | C, commons-05 |
+| Blue board between the windows | about 1.2 × 0.75 m; what is on it cannot be read, so it is left plain | C |
+| Wash recess | in the west side, z -75.7..-74.56, floor at 0.53 m over three steps, yellow steel frame to 2.86 m; trough at 0.85 to 1.15 m, taps above, a green tank at 2.5 to 2.95 m with a pipe | C, commons-04 |
+| Pier | pale veined stone, 0.5 m, then brick with small openings in steps, a pale stone edge at the far corner; the side is about 4.2 m long | C, commons-04 |
+| White water tank with a black lid | in the yard, about x 52, z -78.5, 2.3 m high | C, commons-04 |
+| Red bin | x 49, z -73.4, 1 m high, bent black strut | C, both |
+| Trees before it | trunks at (31.1,-74.1), (32.7,-74.3), a cypress (36.8,-73.6), (48.6,-77.4), (51,-74.6); the fourth is also a dark crown in the aerial | C |
+| Air conditioners high on the wall, down pipes, a cable | on the front; number and exact places | C that they are there (fawiki-garden), D for the places |
+Older coat: in fawiki-garden the front carries broad upright stripes of green and red paint. In 2024 it is plain buff; the scene follows 2024.
+**Guesses (D):** everything indoors (no picture was found: the one room that can be entered is a plain office of the usual kind), the middle's three western windows, the whole front of the
+north block and of the wing, the back, the two evaporative coolers on the roof (usual, not seen; the roofs are overexposed in the aerial).
+
+## Tree beds, benches, the bank
+Spring-00: an inner ring kerb painted yellow, about 0.4 m high, some 3.5 m across; a lower grey-blue one about 7 m across, not quite round; both in lengths with open joints; weeds inside; green and
+yellow-green steel seats near; a family on the ground (C). Which trees have them is unknown: three old ones were chosen (D). commons-21: beside a fan-paved path the ground lies 0.3 to 0.4 m lower;
+the cut is rough mortar and earth with flat pieces of pink rendering; a grey tabby cat with white below sits there (C). That this is the bed before the building is a guess (D).
+
+## Playground
+Seen from the air: the rubber field, darker and browner on its east side; two groups of pale yellow and orange-pink things at about (18..21, 102..106) and (21, 110..113), their shadows to the west (B). In commons-37,
+through the trunks: a yellow winding slide, blue posts, a slide of red and blue (C). The make of the set, the swings, the seesaw, the spring animals and the pattern of the tiles are guesses (D), the usual municipal kind.
+
+## Outside the wall (B from the aerial; heights and uses D)
+| Side | What | Scene metres |
+|---|---|---|
+| North-west | bare ground with wheel marks; a wall along the street | x under -86; z -90.8 |
+| | walled yard, a big tree in it (crown about 12 m) | x -90.6..-73, z 20.6..40; tree (-80,34) |
+| | two huts at the wall, by the step in it | x -78..-73, z 13..19; x -80..-74.4, z 20.4..27.4 |
+| | long shed, and a lower part between it and the wall | x -90.2..-76.4, z 45.2..50.6; to x -71.4 |
+| | open-topped tank or roofless room with a broad pale rim, dark inside | x -83..-76.8, z 52.6..61.2 |
+| | a low bank or wall in a long bend; a low row of huts; a grove at the wall | (-96,88) to (-87,126); x -78..-75, z 83..104; z 104..130 |
+| South-east | yards and low houses back to back with the garden, walls and roofs as in `neighbours.js`; trees in three yards | x 73..100, z -57..118 |
+| Street | seven trees on its far pavement; pale cars at (18,-98), (42,-94), (84,-94) | z -104..-107 |
+| South-west | houses beyond x 32 at the wall, else open ground | z over 134 |
+Not checked: beyond v = 100 and u = -140 the aerial picture at hand ends.

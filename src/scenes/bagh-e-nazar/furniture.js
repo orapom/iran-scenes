@@ -1,6 +1,6 @@
 // What stands along the paths: benches of cast concrete painted orange (ammi-31), slatted steel benches in green, yellow and blue
 // (commons-17, fawiki-garden, spring-00), red and orange bins hung on black frames (commons-01, -04), the white drinking stand by the
-// pool (commons-30), a low round tree bed in two steps (spring-00), the notice board (commons-28).
+// pool (commons-30), the notice board (commons-28).
 import { Group } from 'three';
 import { rng } from '../../tex.js';
 import { shared, matt } from './context.js';
@@ -12,29 +12,29 @@ export const meta = {
   size: { w: 1.7, d: 0.6, h: 0.85 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 30000 },
 };
 // rot: the way the bench faces (rotation about y of +z)
-function slatted(M, x, z, rot, col) {
+export function slatted(M, x, z, rot, col, h = 0.75) {
   const c = Math.cos(rot), s = Math.sin(rot), at = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c];
-  for (let i = 0; i < 4; i++) { const b = -0.17 + i * 0.125; M.tube([[...at(-0.75, 0.44, b), 0.036], [...at(0.75, 0.44, b), 0.036]], 4, col, { flat: 0.45 }); }
-  for (let i = 0; i < 3; i++) { const y = 0.58 + i * 0.12; M.tube([[...at(-0.75, y, -0.24 - i * 0.03), 0.034], [...at(0.75, y, -0.24 - i * 0.03), 0.034]], 4, col, { flat: 0.45 }); }
-  for (const a of [-0.62, 0.62]) { M.tube([[...at(a, 0, 0.24), 0.02], [...at(a, 0.42, 0.2), 0.02], [...at(a, 0.42, -0.2), 0.02], [...at(a, 0.88, -0.32), 0.02]], 4, col); M.tube([[...at(a, 0, -0.3), 0.02], [...at(a, 0.42, -0.16), 0.02]], 4, col); }
+  for (let i = 0; i < 4; i++) { const b = -0.17 + i * 0.125; M.tube([[...at(-h, 0.44, b), 0.036], [...at(h, 0.44, b), 0.036]], 4, col, { flat: 0.45 }); }
+  for (let i = 0; i < 3; i++) { const y = 0.58 + i * 0.12; M.tube([[...at(-h, y, -0.24 - i * 0.03), 0.034], [...at(h, y, -0.24 - i * 0.03), 0.034]], 4, col, { flat: 0.45 }); }
+  for (const a of [0.13 - h, h - 0.13]) { M.tube([[...at(a, 0, 0.24), 0.02], [...at(a, 0.42, 0.2), 0.02], [...at(a, 0.42, -0.2), 0.02], [...at(a, 0.88, -0.32), 0.02]], 4, col); M.tube([[...at(a, 0, -0.3), 0.02], [...at(a, 0.42, -0.16), 0.02]], 4, col); }
 }
 function concrete(M, x, z, rot, col) { const c = Math.cos(rot), s = Math.sin(rot); M.turned(x, z, -rot, 1.7, 0.46, 0.33, 0.45, col); for (const a of [-0.72, 0.72]) M.turned(x + a * c, z - a * s, -rot, 0.2, 0.44, -0.05, 0.331, col); }
 function bin(M, x, z, rot, col) { const c = Math.cos(rot), s = Math.sin(rot); M.tube([[x - 0.2 * c, 0, z + 0.2 * s, 0.025], [x - 0.2 * c, 0.9, z + 0.2 * s, 0.025], [x + 0.18 * c, 1.02, z - 0.18 * s, 0.025]], 5, '#22252a').tube([[x + 0.2 * c, 0, z - 0.2 * s, 0.025], [x + 0.2 * c, 0.62, z - 0.2 * s, 0.025]], 5, '#22252a'); M.lathe(x, z, [[0.13, 0.2], [0.17, 0.24], [0.2, 0.6], [0.215, 0.62], [0.19, 0.62], [0.15, 0.3], [0.01, 0.3]], col, 12); }
 
 export function plan() {
   const r = rng(404), B = [], N = []; let i = 0;
-  for (const p of PATHS) if (p.id !== 'avenue-mouth') for (const [x, z, nx, nz] of resampleLine(p.line, 12.5, 9)) { if (Math.hypot(x, z) < 15 || (Math.hypot(x - 3.3, z - 43.6) < 6)) continue; const s = i++ % 2 ? 1 : -1, o = p.w / 2 - (p.w > 4 ? 0.38 : -0.42), rot = Math.atan2(-nx * s, -nz * s); if (r() < 0.62) B.push([x + nx * o * s, z + nz * o * s, rot, r() < (p.pat === 'strap' ? 0.25 : 0.6) ? 'concrete' : 'slat', p.w > 4 ? 0 : -0.1]); else if (r() < 0.6) N.push([x + nx * (p.w / 2 + 0.3) * s, z + nz * (p.w / 2 + 0.3) * s, rot]); }
+  for (const p of PATHS) if (p.id !== 'avenue-mouth') for (const [x, z, nx, nz] of resampleLine(p.line, 12.5, 9)) { if (Math.hypot(x, z) < 15 || (Math.hypot(x - 3.3, z - 43.6) < 6) || (p.id === 'building-path' && Math.min(Math.abs(x), Math.abs(x - 40), Math.abs(x + 60)) < 6.5)) continue; const s = p.id === 'building-path' && x > 8 ? 1 : i++ % 2 ? 1 : -1, o = p.w / 2 - (p.w > 4 ? 0.38 : -0.42), rot = Math.atan2(-nx * s, -nz * s); if (r() < 0.62) B.push([x + nx * o * s, z + nz * o * s, rot, r() < (p.pat === 'strap' ? 0.25 : 0.6) ? 'concrete' : 'slat', p.w > 4 ? 0 : -0.1]); else if (r() < 0.6) N.push([x + nx * (p.w / 2 + 0.3) * s, z + nz * (p.w / 2 + 0.3) * s, rot]); }
   for (const [a, k] of [[52, 'slat'], [-60, 'slat'], [-95, 'concrete'], [88, 'slat']]) { const t = a / 57.2958; B.push([Math.sin(t) * 8.1, Math.cos(t) * 8.1, t + Math.PI, k, 0]); }
   return { B, N };
 }
 export function build(ctx) {
   const S = shared(ctx), G = new Group(), M = new Mould(), r = rng(405), { B, N } = plan(), cols = ['#8fae3c', '#d9a51f', '#2f6c94', '#3f7d4a', '#8fae3c'];
   for (const [x, z, rot, k] of B) (k === 'slat' ? slatted : concrete)(M, x, z, rot, k === 'slat' ? cols[Math.floor(r() * 5)] : r() < 0.75 ? '#c8722a' : '#b98a3a');
-  N.push([12.2, -66.2, 1.2]); for (const [x, z, rot] of N) bin(M, x, z, rot, r() < 0.55 ? '#c22a20' : '#d98a1c');
+  // yellow benches across the path from the building (fawiki-garden)
+  for (const [x, z, rot] of [[30.6, -68.55, Math.PI], [39.2, -68.55, Math.PI], [52.5, -68.55, Math.PI]]) slatted(M, x, z, rot, '#d9a51f');
+  for (const [x, z, rot] of N) bin(M, x, z, rot, r() < 0.55 ? '#c22a20' : '#d98a1c');
   // the drinking stand; the notice board
   M.turned(-4.9, 6.35, 0.5, 0.5, 0.34, 0.45, 1.15, '#dfe0dc').turned(-4.9, 6.35, 0.5, 0.06, 0.06, 0, 0.45, '#c9cac6').turned(-4.72, 6.45, 0.5, 0.05, 0.05, 0, 0.46, '#c9cac6').turned(-5.08, 6.25, 0.5, 0.05, 0.05, 0, 0.46, '#c9cac6');
   M.turned(8.2, -12.4, 0.5, 1.7, 0.05, 0.9, 1.9, '#8a8f8b'); for (const a of [-0.88, 0.88]) M.turned(8.2 + a * Math.cos(0.5), -12.4 + a * Math.sin(0.5), 0.5, 0.06, 0.06, -0.1, 2.0, '#cfd0cb');
-  // the two-stepped round bed of the photo, on the lawn north-west of the pool
-  M.lathe(-19, 12, [[3.1, -0.2], [3.1, 0.1], [2.95, 0.1], [2.95, -0.1]], '#6d8390', 40).lathe(-19, 12, [[1.7, -0.1], [1.7, 0.32], [1.55, 0.32], [1.55, 0.1]], '#c2b56a', 32);
   const m = M.mesh(matt(S, 'furniture', { grain: 0.22, size: 0.7, stain: 0.25 }), { name: 'furniture' }); G.add(m); G.userData.solids = [m]; G.userData.benches = B; return G;
 }

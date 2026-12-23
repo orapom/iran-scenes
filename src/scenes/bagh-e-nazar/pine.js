@@ -17,7 +17,7 @@ function tree(seed, { h, w, bare, lean }) {
   const r = rng(seed), list = [], ends = [], ax = (y) => new Vector3(Math.sin(y * 0.35 + seed) * 0.16 + lean * y / h, y, Math.cos(y * 0.3 + seed) * 0.14);
   for (let y = bare, i = 0; y < h; y += 0.62 + r() * 0.3, i++) for (let k = 0; k < 3; k++) {
     const t = (y - bare) / (h - bare), a = i * 2.4 + k * 2.09 + r() * 1.2, R = w * Math.sqrt(Math.max(0.05, 1 - t * 0.92)) * (0.55 + 0.5 * r()) * (t < 0.12 ? 0.75 : 1), c = ax(y), s = 0.66 + 0.3 * r(); if (r() < 0.16) continue;
-    for (const [f, g] of [[1, 0], [0.72, 0.32 * (r() - 0.5) * 2], [0.44, 0.3]]) { if (R * f < 0.35) continue; const e = new Vector3(c.x + Math.cos(a + g) * R * f, y + R * (0.3 * t + 0.1) * f - 0.28 * f * f * (1 - t) + (r() - 0.5) * 0.5, c.z + Math.sin(a + g) * R * f); list.push({ c: e, r: new Vector3(s * 1.15, s * 0.7, s * 1.15) }); ends.push(e); }
+    for (const [f, g] of [[1, 0], [0.72, 0.32 * (r() - 0.5) * 2], [0.44, 0.3]]) { if (R * f < 0.35) continue; const e = new Vector3(c.x + Math.cos(a + g) * R * f, y + R * (0.3 * t + 0.1) * f - 0.28 * f * f * (1 - t) + (r() - 0.5) * 0.5, c.z + Math.sin(a + g) * R * f); list.push({ c: e, r: new Vector3(s * 1.15, s * 0.7, s * 1.15) }); ends.push(e); for (const o of [-1, 1]) ends.push(e.clone().add(new Vector3(Math.cos(a + o * 0.9) * s * 0.75, 0.12 * o, Math.sin(a + o * 0.9) * s * 0.75))); }
   }
   list.push({ c: ax(h - 0.2), r: new Vector3(0.6, 0.9, 0.6) }); ends.push(ax(h));
   const n = 16, trunk = Array.from({ length: n + 1 }, (_, i) => ax(i / n * h * 0.94 - (i ? 0 : 0.15))), G = grow([{ pts: trunk, r: trunk.map((_, i) => 0.25 * (1 - 0.86 * i / n)), from: Math.floor(bare / h * n) }], ends, r, { gnarl: 0.1, tip: 0.008, turn: 0.25 });

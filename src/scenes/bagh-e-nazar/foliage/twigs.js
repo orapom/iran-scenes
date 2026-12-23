@@ -58,9 +58,11 @@ export function locust(seed, rows = 3) {
   }
   return B;
 }
+// a loose strand: a thin weeping stem of 1.2 m, single narrow leaves along it on stalks, each hanging its own way, two short strands leaving it
 export function eucalyptus(seed, rows = 4) {
-  const r = rng(seed), B = new Blades(), L = 0.75, at = axis(r, L, 0.2); B.stem(line(at, 7), 0.004, 0.0012, [0.2, 0.15, 0.08]);
-  for (let i = 0; i < 30; i++) { const t = i / 29, a = i * GA + r(), o = V3(Math.cos(a), 0, Math.sin(a)), dir = o.multiplyScalar(0.45 + 0.35 * r()).addScaledVector(Y, 1), k = 0.75 + 0.5 * r(); B.leaf(at(0.05 + 0.92 * t), dir, V3(r() - 0.5, r() - 0.5, r() - 0.5), 0.12 + 0.06 * r(), 0.019 + 0.006 * r(), { rows, fold: 0.1, curl: (r() - 0.5) * 0.4, col: [0.17 * k, 0.22 * k, 0.12 * k], open: 0.6 + 0.4 * t, thin: 0.9, shape: lance }); }
+  const r = rng(seed), B = new Blades(), L = 1.2, at = axis(r, L, 0.34), leaf = (p, side, k, t) => { const f = p.clone().addScaledVector(side, 0.02).addScaledVector(Y, 0.012), g = 0.75 + 0.5 * r(); B.stem([p, f], 0.0014, 0.001, [0.22, 0.19, 0.08]); B.leaf(f, side.clone().multiplyScalar(k).addScaledVector(Y, 1), V3(r() - 0.5, r() - 0.5, r() - 0.5), 0.12 + 0.06 * r(), 0.017 + 0.006 * r(), { rows, fold: 0.12, curl: (r() - 0.5) * 0.7, col: [0.2 * g, 0.245 * g, 0.115 * g], open: 0.6 + 0.4 * t, thin: 0.9, shape: lance }); };
+  B.stem(line(at, 8), 0.0036, 0.001, [0.24, 0.17, 0.08]); for (let i = 0; i < 25; i++) { const t = 0.06 + 0.92 * (i + 0.5 * r()) / 25, a = i * 2.7 + r() * 1.5; leaf(at(t), V3(Math.cos(a), 0, Math.sin(a)), 0.15 + 0.55 * r(), t); }
+  for (const [t0, a] of [[0.22, r() * 6], [0.48, r() * 6]]) { const o = V3(Math.cos(a), 0, Math.sin(a)), l = 0.42 + 0.15 * r(), q = (t) => at(t0).addScaledVector(o, 0.17 * Math.sin(Math.min(1, t * 1.6) * 1.57)).addScaledVector(Y, l * t); B.stem(line(q, 5), 0.002, 0.0008, [0.24, 0.17, 0.08]); for (let i = 0; i < 9; i++) { const t = 0.12 + 0.86 * i / 8, b = i * 2.5 + r(); leaf(q(t), V3(Math.cos(b), 0, Math.sin(b)), 0.15 + 0.5 * r(), t); } }
   return B;
 }
 // a small branch of n twigs about an axis of L metres: what a picture of a whole bough shows

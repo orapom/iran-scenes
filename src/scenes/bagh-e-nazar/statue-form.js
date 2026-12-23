@@ -2,9 +2,9 @@
 // shapur-2 (2.6 m from the soles to the top of the globe = 1110 pixels). Facing +z, the soles at y = 0; +x is the viewer's right.
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 
-const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
-const cap = (x, y, z, ax, ay, az, bx, by, bz, ra, rb, sq = 1) => { const vx = bx - ax, vy = by - ay, vz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * vx + (y - ay) * vy + (z - az) * vz) / (vx * vx + vy * vy + vz * vz))), dx = x - ax - vx * t, dy = y - ay - vy * t, dz = (z - az - vz * t) / sq; return (Math.sqrt(dx * dx + dy * dy + dz * dz) - ra - (rb - ra) * t) * Math.min(1, sq); };
-const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => { const X = (x - cx) / rx, Y = (y - cy) / ry, Z = (z - cz) / rz, k = Math.sqrt(X * X + Y * Y + Z * Z); return (k - 1) * Math.min(rx, ry, rz); };
+export const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+export const cap = (x, y, z, ax, ay, az, bx, by, bz, ra, rb, sq = 1) => { const vx = bx - ax, vy = by - ay, vz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * vx + (y - ay) * vy + (z - az) * vz) / (vx * vx + vy * vy + vz * vz))), dx = x - ax - vx * t, dy = y - ay - vy * t, dz = (z - az - vz * t) / sq; return (Math.sqrt(dx * dx + dy * dy + dz * dz) - ra - (rb - ra) * t) * Math.min(1, sq); };
+export const ell = (x, y, z, cx, cy, cz, rx, ry, rz) => { const X = (x - cx) / rx, Y = (y - cy) / ry, Z = (z - cz) / rz, k = Math.sqrt(X * X + Y * Y + Z * Z); return (k - 1) * Math.min(rx, ry, rz); };
 const box = (x, y, z, cx, cy, cz, w, h, d, r) => { const X = Math.max(Math.abs(x - cx) - w + r, 0), Y = Math.max(Math.abs(y - cy) - h + r, 0), Z = Math.max(Math.abs(z - cz) - d + r, 0); return Math.sqrt(X * X + Y * Y + Z * Z) - r; };
 
 export function field(x, y, z) {
@@ -72,7 +72,11 @@ export function* figureSteps(step = 0.0165) {
   for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const p = a.attributes[k].array, q = b.attributes[k].array, m = new Float32Array(p.length + q.length); m.set(p); m.set(q, p.length); g.setAttribute(k, new Float32BufferAttribute(m, n)); }
   const o = a.attributes.position.count; g.setIndex([...a.index.array, ...Array.from(b.index.array, (i) => i + o)]); return g;
 }
-function* net(step, [x0, y0, z0], [w, tall, deep]) {
+// form: another distance field than the statue's (cat.js)
+export function* net(step, [x0, y0, z0], [w, tall, deep], form = field) {
+  return yield* mesh(step, [x0, y0, z0], [w, tall, deep], form);
+}
+function* mesh(step, [x0, y0, z0], [w, tall, deep], field) {
   const nx = Math.ceil(w / step / 4) * 4 + 1, ny = Math.ceil(tall / step / 4) * 4 + 1, nz = Math.ceil(deep / step / 4) * 4 + 1, D = new Float32Array(nx * ny * nz).fill(9), at = (i, j, k) => i + nx * (j + ny * k), X = (i) => x0 + i * step, Y = (j) => y0 + j * step, Z = (k) => z0 + k * step;
   for (let k = 0; k < nz - 1; k += 4) for (let j = 0; j < ny - 1; j += 4) { yield; for (let i = 0; i < nx - 1; i += 4) { const c = field(X(i + 2), Y(j + 2), Z(k + 2)); if (Math.abs(c) > step * 6.5) { if (c < 0) for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) for (let e = 0; e <= 4; e++) { const q = at(i + a, j + b, k + e); if (D[q] === 9) D[q] = c; } continue; } for (let e = 0; e <= 4; e++) for (let b = 0; b <= 4; b++) for (let a = 0; a <= 4; a++) { const q = at(i + a, j + b, k + e); if (D[q] === 9 || D[q] < -step * 5) D[q] = field(X(i + a), Y(j + b), Z(k + e)); } } }
   const id = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);

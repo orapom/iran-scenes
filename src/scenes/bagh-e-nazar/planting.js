@@ -13,18 +13,21 @@ import * as palm from './palm.js';
 import * as beds from './beds.js';
 import * as pomegranate from './pomegranate.js';
 import { TREES } from './plan-trees.js';
+import { todays } from './today-trees.js';
 import { palms } from './old-land.js';
 import { CROSS, HOUSE_PATH, avenueX, MANSION as M, OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
 
 // the sixteen palms of the print kitlv-81838: [px across the picture, metres from the camera (by the trunk's width), form, size] (NOTES.md)
 const PALMS = [[30, 29, 1, 1], [107, 34, 0, 1], [152, 38, 1, 1.02], [208, 12.7, 1, 1.05], [421, 27, 0, 1.04], [463, 46, 1, 1.03], [481, 34, 1, 1], [725, 41, 1, 1.05], [783, 32, 0, 1.03], [838, 31, 0, 1.08], [897, 21, 1, 1.02], [931, 42, 0, 1], [965, 19, 1, 1.05], [1050, 32, 2, 0.84], [1155, 11, 1, 1.08], [1207, 29, 1, 1]];
 export function oldTrees() {
-  const r = rng(1306), o = [], k = [], p = [], d = [], far = (x) => (x < 0 ? 0 : 0) + Math.max(0, x) * 0.0755, ax = (z) => (z < 0 ? 0 : far(z)), cross = (x, z) => Math.hypot(x - CROSS.x, z - CROSS.z) < 6.6;
-  for (const s of [-1, 1]) { for (let z = -87 + r(); z < 138; z += 4.1 + r() * 0.7) { const x = ax(z) + s * (3.75 + r() * 0.4) + (s > 0 ? 0.25 : 0); if (!cross(x, z) && Math.abs(z - crossZ(x)) > 3) o.push({ x, z, s: 0.88 + r() * 0.26 }); } for (let x = -60; x < 68; x += 4.1 + r() * 0.7) { const z = crossZ(x) + s * (3.4 + r() * 0.4); if (!cross(x, z) && Math.abs(x - ax(z)) > 3.2) o.push({ x, z, s: 0.85 + r() * 0.25 }); } }
+  const r = rng(1306), r2 = rng(1307), o = [], k = [], p = [], d = [], far = (x) => (x < 0 ? 0 : 0) + Math.max(0, x) * 0.0755, ax = (z) => (z < 0 ? 0 : far(z)), cross = (x, z) => Math.hypot(x - CROSS.x, z - CROSS.z) < 6.6;
+  for (const s of [-1, 1]) { for (let z = -87 + r(); z < 138; z += 4.1 + r() * 0.7) { const x = ax(z) + s * (3.75 + r() * 0.4) + (s > 0 ? 0.25 : 0); if (!cross(x, z) && Math.abs(z - crossZ(x)) > 3) o.push({ x, z, s: 0.88 + r() * 0.26, w: 1.24 }); } for (let x = -60; x < 68; x += 4.1 + r() * 0.7) { const z = crossZ(x) + s * (3.4 + r() * 0.4); if (!cross(x, z) && Math.abs(x - ax(z)) > 3.2) o.push({ x, z, s: 0.85 + r() * 0.25, w: 1.2 }); } }
   const hall = (x, z, m) => x > M.x - 17 - m && x < M.x + 15 + m && z > M.z - 1 - m && z < M.z + M.d + m, front = (x, z) => Math.abs(x - M.x) < 17 && z > M.z - 52 && z < M.z,
     // what the print's camera sees of the house, from about 49 m (kitlv-81838): kept open
     seen = (x, z) => { const t = (z - PRINT[1]) / (M.z - PRINT[1]); return t > -0.05 && t < 1 && Math.abs(x - (PRINT[0] + (M.x - 1 - PRINT[0]) * t)) < 2.2 + 5 * t; };
   for (let gx = -76; gx < 100; gx += 5.6) for (let gz = -88; gz < 144; gz += 5.6) { const x = gx + (r() - 0.5) * 1.6 + (Math.round(gz / 5.6) % 2) * 2.8, z = gz + (r() - 0.5) * 1.6; if (!inside(x * 1.03, z * 1.02, OUTLINE) || oldPath(x, z) < 3.4 || o.some((t) => Math.hypot(t.x - x, t.z - z) < 4) || hall(x, z, 2.5) || front(x, z)) continue; if (r() < 0.07) d.push({ x, z, s: 0.8 + r() * 0.3 }); else if (r() < 0.12) p.push({ x, z, s: 0.8 + r() * 0.4 }); else if (r() < 0.95) k.push({ x, z, s: 1.0 + r() * 0.4 }); }
+  // the strip out to the north-west wall, planted like the plots
+  for (let z = -86, i = 0; z < 8; z += 5.4 + r2() * 0.8, i++) for (const x of z < -40 ? [-82.4, -78] : [-78.2]) k.push({ x: x + 0.4 + (z + 91) * 0.03 + r2(), z: z + r2(), s: 1.05 + r2() * 0.35 });
   // the grove before the mansion: the palms of the print, pomegranates between them
   for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind }); }
   for (let i = 0; i < 210; i++) { const x = M.x - 16.5 + r() * 33, z = M.z - 50 + r() * 47; if (distToLine(x, z, HOUSE_PATH) > 4 && !seen(x, z) && !(z < 71 && Math.abs(x - 43) < 8) && !p.concat(d).some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) p.push({ x, z, s: 0.85 + r() * 0.4 }); }
@@ -35,15 +38,15 @@ export function oldTrees() {
 export function plant(F, era) {
   const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.34, card: { ...orange.looks.card, name: 'old-orange', through: 0.4 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
   // the plots' crowns nearly touch, as the aerial shows; the avenue rows and the trees about the pool keep the size the photos give them
-  const plot = (t) => Math.hypot(t.x, t.z) > 17 && Math.abs(t.x - avenueX(t.z)) > 4.6 && Math.abs(t.z - crossZ(t.x)) > 3.6, wide = (L, w, h) => L.map((t) => (plot(t) ? { ...t, s: t.s * h, w: w / h } : t));
-  const T = { ...TREES, o: wide(TREES.o, 1.38, 1.12), k: wide(TREES.k, 1.42, 1.15), b: wide(TREES.b, 1.27, 1.03), p: wide(TREES.p, 1.27, 1), e: wide(TREES.e, 1.2, 1) };
+  const plot = (t) => Math.hypot(t.x, t.z) > 17 && Math.abs(t.x - avenueX(t.z)) > 4.6 && Math.abs(t.z - crossZ(t.x)) > 3.6, wide = (L, w, h) => L.map((t) => (plot(t) && !t.own ? { ...t, s: t.s * h, w: w / h } : t));
+  const N = todays(TREES), T = { ...N, o: wide(N.o, 1.38, 1.12), k: wide(N.k, 1.42, 1.15), b: wide(N.b, 1.27, 1.03), p: wide(N.p, 1.27, 1), e: wide(N.e, 1.2, 1) };
   // the pair behind the pool are the two old ragged forms, those by the building the closed one
-  const c = TREES.c.map((t, i) => ({ ...t, kind: i < 2 ? i : Math.abs(t.z + 65) < 3 ? 2 : i % 3 }));
+  const c = N.c.map((t) => (t.own ? t : { ...t, kind: t.j < 2 ? t.j : Math.abs(t.z + 65) < 3 ? 2 : t.j % 3 }));
   F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); F.add({ kinds: pine.kinds(), looks: pine.looks }, T.p, 4);
   F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, T.e, 5); F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, T.b, 6); F.add({ kinds: palm.kinds(era), looks: palm.looks }, T.d, 7);
   F.add({ kinds: beds.kinds(), looks: beds.looks }, beds.places(), 8);

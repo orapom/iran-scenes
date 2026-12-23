@@ -16,7 +16,7 @@ export const fragment = (src, head, read) => src.replace('#include <common>', `#
   .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition; struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
     void RE_Direct_Lambert(const in IncidentLight l, const in vec3 gp, const in vec3 gn, const in vec3 gv, const in vec3 cc, const in LambertMaterial m, inout ReflectedLight o) {
       float d = dot(gn, l.direction), k = gSun * smoothstep(0.05, 0.75, gOpen); vec3 h = normalize(l.direction + gv);
-      float thru = uThrough * gThin * saturate(0.35 - d) * (0.35 + 0.65 * pow(saturate(dot(-gv, l.direction) * 0.5 + 0.5), 2.0));
+      float thru = uThrough * (1.0 - 0.55 * smoothstep(9.0, 38.0, length(vViewPosition))) * gThin * saturate(0.35 - d) * (0.35 + 0.65 * pow(saturate(dot(-gv, l.direction) * 0.5 + 0.5), 2.0));
       o.directDiffuse += l.color * k * RECIPROCAL_PI * m.diffuseColor * (saturate(d * 0.95 + 0.05) + thru * mix(vec3(1.7, 1.85, 0.62), vec3(0.9, 1.0, 0.9), min(1.0, uNight * uPale * 2.0)));
       o.directDiffuse += l.color * k * uGloss * gThin * pow(saturate(dot(gn, h)), 24.0) * saturate(d * 3.0) * exp(-length(vViewPosition) * 0.022);
     }
