@@ -217,3 +217,7 @@ P8 complete
 13:28 P9 not done: the list of what stands on the satellite picture was not gone through again; no new search for pictures of the north hall; the dome's outline on a second photo; the library's glaze, hand gold and slabs marble
 13:28 P9 cleaned: server on 8233 stopped, test build, pictures and downloaded originals deleted, six live pictures kept
 P9 complete
+13:41 ORCHESTRATOR: 8c7e145 seen live, good. For pass 10: reviews/2026-12-23-pass9-orchestrator.md beside the new scores; first the dome's outline.
+13:50 P10 start: brief, log, the scores after pass 9 and the closing review read
+14:13 P10 dome outline solved on three photos and rebuilt with ledge and gallery; iwan's side walls, vault ridge, gates; loose palm tips: looked at by day, night, phone
+14:13 METHOD: an outline of a round thing: edge points on several photos, one profile and all cameras solved together (least squares, 1 minute): under 1 px off; a single photo by eye was 0.3 m wrong, on the dome

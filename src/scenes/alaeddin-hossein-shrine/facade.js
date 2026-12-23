@@ -1,6 +1,7 @@
 // A tiled two-storey wall with arched openings, as the front and the side faces are built: the painted face, raised
 // brick mouldings round every opening and along the strips, jambs and soffits, the recesses of the upper galleries with
 // their wooden rails. Local frame: x along the wall, y up, the face at z = 0 looking to +z.
+import { leaf } from './gate-leaf.js';
 import { CylinderGeometry, SphereGeometry } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { arch, box, face, moulding, post, quads, reveal } from './kit.js';
@@ -41,18 +42,7 @@ export function sideGallery(bag, M, o, T) {
   bag.add(M.globe, new SphereGeometry(0.15, 14, 10).translate(o.x, o.apex - 0.66, -T * 0.55)); bag.add(M.iron, new CylinderGeometry(0.012, 0.012, 0.5, 5).translate(o.x, o.apex - 0.3, -T * 0.55)); rail(bag, M, o.x, o.w, y + 0.02, o.rail, -0.12);
 }
 // white iron gates of scrolls across an opening (photos c2017-1, c2017-4), one leaf from a to b
-export function gate(bag, M, a, b, h, z, n = 1) {
-  const L = (b - a) / n, tube = (pts, r = 0.012) => { const q = [], N = pts.map((_, i) => { const [x0, y0] = pts[Math.max(0, i - 1)], [x1, y1] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(x1 - x0, y1 - y0) || 1; return [-(y1 - y0) / l * r, (x1 - x0) / l * r]; }); for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], [nx, ny] = N[i], [mx, my] = N[i + 1]; q.push([[x0 - nx, y0 - ny, z], [x1 - mx, y1 - my, z], [x1 + mx, y1 + my, z], [x0 + nx, y0 + ny, z], [0, 0, 1], [[0, 0], [0, 1], [1, 1], [1, 0]]]); } bag.add(M.gateIron, quads(q)); };
-  const curl = (cx, cy, r, a0, dir) => { const p = []; for (let i = 0; i <= 34; i++) { const t = i / 34, k = a0 + dir * t * 8.2, q = r * (1 - 0.78 * t); p.push([cx + Math.cos(k) * q, cy + Math.sin(k) * q]); } tube(p, 0.015); };
-  for (let i = 0; i < n; i++) {
-    const x0 = a + i * L + 0.03, x1 = x0 + L - 0.06, m = (x0 + x1) / 2, w = (x1 - x0) / 2, top = (x) => h * 0.8 + h * 0.14 * (1 - Math.pow((x - m) / w, 2));
-    for (const x of [x0, x1]) bag.add(M.gateIron, box(x - 0.025, x + 0.025, 0.02, h * 0.82, z - 0.025, z + 0.025));
-    bag.add(M.gateIron, box(x0, x1, 0.08, 0.12, z - 0.015, z + 0.015)); const T = []; for (let j = 0; j <= 16; j++) { const x = x0 + (x1 - x0) * j / 16; T.push([x, top(x)]); } tube(T, 0.025); tube([[m, 0.1], [m, top(m)]], 0.016);
-    const c = Math.max(2, Math.round((x1 - x0) / 0.36)), dx = (x1 - x0) / c, rows = 4, dy = (h * 0.72) / rows;
-    for (let r = 0; r < rows; r++) for (let q = 0; q < c; q++) { const cx = x0 + (q + 0.5) * dx, cy = 0.14 + (r + 0.5) * dy, s = q % 2 ? 1 : -1; curl(cx - dx * 0.16, cy + dy * 0.1, dx * 0.34, s > 0 ? 0 : Math.PI, s); curl(cx + dx * 0.2, cy - dy * 0.22, dx * 0.24, s > 0 ? Math.PI : 0, -s); bag.add(M.gold, box(cx + dx * 0.12, cx + dx * 0.24, cy + dy * 0.06, cy + dy * 0.06 + 0.035, z - 0.02, z + 0.02)); }
-    for (const s of [-1, 1]) { curl(m + s * w * 0.3, top(m) + 0.06, 0.13, s > 0 ? Math.PI : 0, -s); curl(m + s * w * 0.68, top(m) - 0.02, 0.1, s > 0 ? Math.PI : 0, -s); }
-  }
-}
+export function gate(bag, M, a, b, h, z, n = 1) { const L = (b - a) / n; for (let i = 0; i < n; i++) leaf(bag, M.gateIron, a + i * L + 0.04, a + (i + 1) * L - 0.04, h, z); }
 // eave: a wide sloping tin roof edge with a boarded soffit, along x from a to b, its foot at y on the wall face
 // (ma, mb: the end turns a corner of the building there: a and b are then the wall's corners, and the roof is mitred)
 export function eave(bag, M, a, b, y, out = 0.95, back = 0.6, rise = 0.5, ma = false, mb = false) {

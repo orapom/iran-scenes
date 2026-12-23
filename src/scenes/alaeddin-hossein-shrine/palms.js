@@ -29,7 +29,8 @@ function frond(n = 84) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
 }
 // leaves against the eye are left out: standing beside a tub one looks past them
-function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (dot(vViewPosition, vViewPosition) < 2.6) discard;'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
+// a palm whose crown the eye stands in is left out whole; cutting single leaflets left loose tips hanging in the air
+function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 cr = (modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz; if (projectionMatrix[2][3] < -0.5 && dot(cr, cr) < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
 // grown date palms on their own trunks: [[x, z, trunk height], ...] (yard-trees.js)
 export function datePalms(ctx, L) {
   const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(64), frondMat(), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';

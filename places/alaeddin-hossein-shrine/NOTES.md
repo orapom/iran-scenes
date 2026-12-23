@@ -45,10 +45,16 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 ## Dome
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
-| 17 | Widest | 12.26 m across at 22.4 m | C | court2007, c2017-1, c2017-4, ts01 |
+| 17 | Widest | 12.06 m across at 21.6 m (until pass 9: 12.26 at 22.4) | C | outlines of court2007, c2015-minaret, c2015-dome |
 | 18 | Tip | 31.1 m from photos; published 31.5 m, built 1331 solar in two years (caption of ap-dome) | A, C | court2007 |
 | 19 | Drum | 9.2 m across | C | court2007, nd20 |
 | 20 | Eight-sided base | 11.8 m across, top at 15.5 m | C | court2007, bl07 |
+
+**Outline (pass 10).** 480 points on the edge between dome and sky were found by colour on three photographs (court2007 130, c2015-minaret 174, c2015-dome 176; a few fell on lamps and count little) and
+one profile and three cameras solved together, the minarets' heights and the arches' tips held loosely, eyes at 1.7 m: the outline misses the points by 0.5, 0.6 and 0.8 px
+in the middle (1.0 px = 2.9, 1.7 and 1.2 cm). Radius by height: 4.95 at 18.66, 5.55 at 19.4, 5.83 at 20.1, 5.99 at 20.9, 6.03 at 21.8, 5.88 at 22.8, 5.45 at 24, 4.77 at 25.4, 3.96 at 26.8,
+3.04 at 28.2, 2.04 at 29.4, 1.03 at 30.4. Grade C; scale by the minarets (28.1 m apart, B). The old profile was up to 0.3 m too full between 23 and 27 m and widest too high.
+**Under the bulb** (c2015-dome): a turquoise roll, a chequered band, a twisted cord and a second roll; beneath them two rows of yellow piers with pointed heads, about 0.21 m from one to the next (144 round), half a step apart.
 
 The brickwork, counted on c2015-dome after unrolling it through its solved camera (eye 46.5 m from the axis, looking up 28 degrees; C):
 round, 16 repeats (the spacing of the ivory clusters gives 14.6 to 15.4 low down, that of the gold posts 17.8 near the tip; 16 taken, unsure by
@@ -294,6 +300,11 @@ Read on the originals of c2015-minaret (4966x4000) and c2017-3 (4160x3120), look
 | P9-9 | Seminary's corner panel | an upright square in the middle, eight olive fields round it, white chevrons at the edges, a square in each corner with «الله» and «محمد» on its outer side (mirrored on the left); all the other writing not read, left plain; a short word on the plaster over the arch, not read, left out | C | ap-seminary-1, straightened |
 | P9-10 | Seminary's vaults | plain plaster; at the back a pointed panel of fine net 0.49 of the bay's width, a bolder net either side, a row of small drawn kites over them; dado very dark red-brown | C | ap-seminary-1 |
 | P9-11 | Hall's south wall | brick and blue tile beside the amber bay are real: v-574Ih-63 and v-574Ih-126 show them, behind the free mirrored piers | B | v-574Ih-63, -126 |
+
+**Great iwan, sizes of the walls' stars (pass 10).** Back wall, mh-04 by its own repetition (autocorrelation): 17 px across, 11.5 px from row to row, at 54 px a metre: rosettes 0.315 m apart in rows of 0.213 m
+(until pass 9: 0.36 and 0.24, from 48 px a metre, which holds for the wall over the galleries, not for this one); B for the drawing, C for the size. Side walls, mhr-48 and bl09: not the back wall's brown field but
+small rosettes with plum eyes on warm grey-green, about 0.3 m apart up the wall (14.5 px where the rail of 0.85 m measures 39 px), their steps across the wall D. The panel under the little galleries is yellow with grey-ringed red-eyed stars (mhr-48).
+**Iron gates** (bl09, c2017-1): two leaves over the iwan, rods of about 1 cm, posts 6 cm wide; under the rail a row of rings, then pointed drops, then paired scrolls.
 
 ## Dates
 - The chronogram «خیر باقی» counts 810 + 113 = 923 AH (1517). This settles 923, and explains the 810 AH that some

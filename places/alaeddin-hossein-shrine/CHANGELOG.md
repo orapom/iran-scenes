@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10: the dome's true outline, the great iwan's walls and gates
+- **Reviewed by:** the independent scores after pass 9 (`reviews/2026-12-23-scores-after-pass9.md`), which open this pass, and `reviews/2026-12-23-pass9-orchestrator.md`. The builder looked at each part beside the photos named.
+- **Dome** (orchestrator's point 1): its outline was measured on three photographs together (480 points, three cameras, one profile) and rebuilt: widest low, at 21.6 m, then long, nearly straight shoulders to the point. Under it the ledge of turquoise rolls and chequers stands out on its own, over two rows of small yellow piers (they were plain scallops). The drum's yellow is quieter, its flowers small and many. The lamps on the strings are half as large; the slits in the tin roof at the base's corners are closed.
+- **Great iwan** (points 3 and 6): the back wall's stars were a seventh too large; the side walls have their own field, small rosettes on warm grey-green, and the panel under the little galleries is yellow star tile (mhr-48, bl09). The black spikes in the vault, noted in the scores, were cells folded onto the ridge: gone. The gates are thin wrought iron in two leaves, drawn anew after bl09 and c2017-1 (`gate-leaf.js`).
+- **Loose leaves in the sky** (point 4): the eye stood inside a tub's palm, of which only the tips were drawn; a palm one stands in is now left out whole.
+
 ## 2026-12-23: pass 9: the great iwan's true sizes, the dome's base and drum, the seminary, the hall
 - **Reviewed by:** the independent scores after pass 8 (`reviews/2026-12-23-scores-after-pass8.md`), which open this pass (its points 2, 3 in part, 6, 7, 8, 9, 10 in part), and `reviews/2026-12-23-pass8-close-orchestrator.md` (points 1 to 4). The builder looked at each part beside the photos named; two of them were fetched again at full size (c2015-minaret 4966 px, c2017-3 4160 px).
 - **Great iwan, wrong sizes mended** (mh-04, ts03, bl11): the marble doorway was a third too large (3.5 m wide; now 2.5 by 4.2 m, the opening 1.56 by 2.57); the back wall's arch stood 1 m too high; the window over the door is narrow, a star lattice in the arch over a field of small mosaic. The marble is pale and greenish with rusty veins, slim twisted columns on urns, enamel between beads of gold. The vault is level tiers of green cells with ochre heads, coming down on the back arch. Walls in rosettes on ochre brown; white scrolled gates with gold collars.

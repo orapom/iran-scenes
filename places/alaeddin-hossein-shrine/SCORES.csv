@@ -121,3 +121,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T12:20,e2e617b,8,after,east-court,today,6,6,82,claude-opus-5-6,none,,0,flat clean ground and repeated long facade
 2026-12-23T12:20,e2e617b,8,after,streets,today,6,5.5,70,claude-opus-5-6,none,,0,columned gateway and shopfronts not shown
 2026-12-23T12:20,e2e617b,8,after,car-park,today,6,6,80,claude-opus-5-6,none,,0,few car models repeated
+2026-12-23T13:50,8c7e1451,9,after,whole,today,6,6.5,85,claude-opus-5-6,none,,0,PROVISIONAL own frames not visible; paving and trees look computer-made
+2026-12-23T13:50,8c7e1451,9,after,front,today,6,6.5,90,claude-opus-5-6,none,,0,PROVISIONAL own frames not visible; heavy crowded frieze lettering
+2026-12-23T13:50,8c7e1451,9,after,great-iwan,today,5.5,6,85,claude-opus-5-6,rebuild,code,22,PROVISIONAL own frames not visible; black blotch on the vault
+2026-12-23T13:50,8c7e1451,9,after,porch-galleries,today,4.5,4.5,70,claude-opus-5-6,refine,code,8,one repeated flower wallpaper on all walls and vaults
+2026-12-23T13:50,8c7e1451,9,after,minarets,today,6,6.5,95,claude-opus-5-6,refine,code,4,muqarnas is hollow cells not stalactites
+2026-12-23T13:50,8c7e1451,9,after,dome,today,6,6.5,95,claude-opus-5-6,rebuild,code,16,garish drum with cartoon flowers and plain gallery
+2026-12-23T13:50,8c7e1451,9,after,east-face,today,6,6.5,90,claude-opus-5-6,none,,0,oversized pilaster medallions and white patch in iwan
+2026-12-23T13:50,8c7e1451,9,after,west-face,today,5.5,6,80,claude-opus-5-6,none,,0,frieze and cartouches have no writing
+2026-12-23T13:50,8c7e1451,9,after,court,today,6,6,85,claude-opus-5-6,none,,0,pink patchwork paving instead of worn cream stone
+2026-12-23T13:50,8c7e1451,9,after,square,today,6,6.5,85,claude-opus-5-6,none,,0,regular brick-bond paving instead of large worn slabs
+2026-12-23T13:50,8c7e1451,9,after,clock-tower,today,6,6.5,90,claude-opus-5-6,refine,code,6,pale mosaic panels and empty hoarding
+2026-12-23T13:50,8c7e1451,9,after,tomb-chamber,today,5.5,6,85,claude-opus-5-6,refine,code,3,mirror work is dark noise without facets
+2026-12-23T13:50,8c7e1451,9,after,zarih,today,6,6.5,90,claude-opus-5-6,none,,0,blank plaque and most medallions without names
+2026-12-23T13:50,8c7e1451,9,after,south-hall,today,5.5,5.5,80,claude-opus-5-6,light,code,8,charcoal mirrors and no crystal chandeliers
+2026-12-23T13:50,8c7e1451,9,after,side-porticos,today,5.5,6,80,claude-opus-5-6,none,,0,ribbed tube mouldings and oversized ornament
+2026-12-23T13:50,8c7e1451,9,after,mosque-outside,today,6,6.5,90,claude-opus-5-6,refine,code,4,flat dark doors instead of honey lattice
+2026-12-23T13:50,8c7e1451,9,after,mosque-inside,today,4.5,5,70,claude-opus-5-6,none,,0,plain plastic columns; no photo to confirm
+2026-12-23T13:50,8c7e1451,9,after,north-hall,today,2.5,2,15,claude-opus-5-6,none,,0,empty white box; no photo to confirm
+2026-12-23T13:50,8c7e1451,9,after,seminary,today,5.5,6.5,85,claude-opus-5-6,rebuild,code,20,kufic centre of corner panel is a blank grid
+2026-12-23T13:50,8c7e1451,9,after,library,today,5.5,6,75,claude-opus-5-6,none,,0,uniform repeated books and flat orange door
+2026-12-23T13:50,8c7e1451,9,after,museum,today,5,6,70,claude-opus-5-6,none,,0,few simple exhibits and stretched stripe walls
+2026-12-23T13:50,8c7e1451,9,after,observatory-roofs,today,5.5,6,75,claude-opus-5-6,none,,0,tapered drum with wrong brick bond and bare roof
+2026-12-23T13:50,8c7e1451,9,after,precinct-air,today,5.5,6.5,80,claude-opus-5-6,none,,0,repeated box city on blank ground
+2026-12-23T13:50,8c7e1451,9,after,east-court,today,6,6,80,claude-opus-5-6,none,,0,huge clean slabs and hard-edged stain
+2026-12-23T13:50,8c7e1451,9,after,streets,today,6.5,5,60,claude-opus-5-6,none,,0,photographed gate and shopping approach not shown
+2026-12-23T13:50,8c7e1451,9,after,car-park,today,6,6,80,claude-opus-5-6,none,,0,few repeated car models on new asphalt

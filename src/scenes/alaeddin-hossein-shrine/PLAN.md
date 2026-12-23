@@ -68,8 +68,8 @@ Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription ba
 21.0-22.85; balcony at 23.1, radius 2.08; twelve columns; eave edge 26.05, radius 2.56; cap's tip 29.05; top 30.0 (C).
 
 ## The dome
-C: eight-sided base 11.8 across, long sides 7.0, short 3.4, top at 15.5; drum radius 4.6, 15.5-17.9; bulb from 18.55,
-widest 6.13 at 22.4, point 31.1; balls to 34. The pattern, by c2015-dome with its view solved from the outline (28 degrees
+C: eight-sided base 11.8 across, long sides 7.0, short 3.4, top at 15.5; drum radius 4.6, 15.5-17.9; bulb from 18.66,
+widest 6.03 at 21.6, then long shoulders, nearly straight from 24 m, point 31.1 (pass 10: three outlines solved together); balls to 34. The pattern, by c2015-dome with its view solved from the outline (28 degrees
 from below): counted brick by brick, see NOTES.md, "Dome".
 
 ## The halls
