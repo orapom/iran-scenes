@@ -44,7 +44,7 @@ function buttress(M) {   // 3 m wide, 1.5 m proud, a tall niche of blue tile in 
   const B = new Bag(), w = HALL.buttW / 2, d = HALL.buttD, h = HALL.h2 - 0.5, up = { x: 0, w: 1.7, y0: 6.6, spring: 9.6, apex: 11.2 }, lo = { x: 0, w: 1.7, y0: 1.7, spring: 4.4, apex: 5.7 };
   B.add(M.brick, face([[-w, 0], [w, 0], [w, h], [-w, h]], [arch(up), arch(lo)]).translate(0, 0, d)); for (const o of [up, lo]) { const q = new Bag(); edge(q, M, o); for (const [m, L] of q.m) for (const g of L) B.add(m, g.translate(0, 0, d)); B.add(M.brick, reveal(arch(o), d, d - 0.5)); B.add(M.deep, face(arch(o)).translate(0, 0, d - 0.48)); }
   for (const s of [-1, 1]) { const x = s * w; B.add(M.brick, quads([[[x, 0, 0], [x, 0, d], [x, h, d], [x, h, 0], [s, 0, 0], [[0, 0], [d, 0], [d, h], [0, h]]]])); B.add(M.girih, box(s > 0 ? x : x - 0.03, s > 0 ? x + 0.03 : x, 1.7, 11.6, d * 0.25, d * 0.75)); }
-  B.add(M.band, face([[-w, 11.7], [w, 11.7], [w, 12.6], [-w, 12.6]], [], { u0: -6, su: 60, v0: 11.7 - 0.9 * 3, sv: 3.6 }).translate(0, 0, d + 0.02)); B.add(M.plinth, box(-w - 0.08, w + 0.08, 0, 1.6, 0, d + 0.09)); eave(B, M, -w, w, h, d + 0.6, 2.0, 0.6); return B;
+  B.add(M.qadrPlain, face([[-w, 11.7], [w, 11.7], [w, 12.6], [-w, 12.6]], [], { u0: 0, su: 9.7, v0: 11.7, sv: 0.9 }).translate(0, 0, d + 0.02)); B.add(M.plinth, box(-w - 0.08, w + 0.08, 0, 1.6, 0, d + 0.09)); eave(B, M, -w, w, h, d + 0.6, 2.0, 0.6); return B;
 }
 function long(M, z0, z1) {   // a long wall, local x = z0 - z
   const B = new Bag(), W = z0 - z1, { H } = BAY, spans = []; let a = 0; for (const b of HALL.butt) { spans.push([a, z0 - b - HALL.buttW / 2]); a = z0 - b + HALL.buttW / 2; } spans.push([a, W]);

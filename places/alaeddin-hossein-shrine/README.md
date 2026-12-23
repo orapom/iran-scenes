@@ -50,7 +50,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
 | rooms on no picture | `rooms.js`, `north-hall.js`, `tower-works.js`, `water-coolers.js`, `room-kit.js`, `rooms-plan.js` | shells true to the outside, contents assumed; light by place in the shader, no lamps |
-| written bands | `two-level.js`, `minaret-bands.js`, `sheets.js`, `side-band.js`, `letters/` | one line on two levels, words where the photos show them |
+| written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
 | upper galleries' tiles, the zarih's cloth band and flowers | `gallery-tiles.js`, `zarih-banner.js` | mh-04, c2018; bl17 |
@@ -85,7 +85,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 
 ## Known gaps
 - **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the look of the two water coolers are ours; name, size and places are told by one who knows the place. Taps and shoe racks outside: on no picture, not built.
-- **Writing:** the words are the originals', the letters a set type's; what no photo lets one read is a plain band (NOTES.md, "Inscriptions").
+- **Writing:** the words are the originals'; in the long bands their places too, in the shared thuluth hand, not the writer's own strokes; the smaller texts are still set type. What no photo lets one read is a plain band (NOTES.md, "Inscriptions").
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
 - **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum

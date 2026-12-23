@@ -2,7 +2,7 @@
 // two laid paths within. Ring and place from satellite pictures; its name, the height of the cloth and the size as a whole confirmed by one who
 // knows the place. No picture shows the cloth's pattern or the flags: so plain black cloth with narrow green and red edges, plain flags in black,
 // green and red, no words on either, and no roof is claimed (NOTES.md, row 74).
-import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
+import { CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
 import { shared } from './context.js';
 import { Bag, box, quads } from './kit.js';
 import { BED } from './precinct-plan.js';
@@ -23,9 +23,7 @@ export function tentCloth() {
 export function tent(M, S, B) {   // S: what stands and stops one, B: thin things
   const { x, z, r } = BED, at = (a, q) => [x + Math.cos(a) * q, z + Math.sin(a) * q], ring = (L, n = 72) => new LatheGeometry(L.map(([a, b]) => new Vector2(a, b)), n).translate(x, 0, z);
   S.add(M.render, ring([[r - 0.42, 0], [r - 0.42, 0.62], [r, 0.62], [r + 0.03, 0.56], [r + 0.03, 0]])); S.add(M.gateStone, ring([[r - 0.02, 0], [r + 0.02, 0.5]])); S.add(M.sand, new CylinderGeometry(r - 0.4, r - 0.4, 0.44, 48).translate(x, 0.22, z));
-  // within: a square path of stone, a small round step, broken brick at the north side (from above)
-  for (const [a, b, c, d] of [[49.6, 54.4, -25.6, -25.2], [49.6, 54.4, -21.5, -21.1], [49.6, 50, -25.6, -21.1], [54, 54.4, -25.6, -21.1]]) S.add(M.gateStone, box(a, b, 0.4, 0.5, c, d)); S.add(M.gateStone, new CylinderGeometry(1.5, 1.6, 0.16, 24).translate(57.6, 0.5, -23)); S.add(M.gateStone, new CylinderGeometry(0.5, 0.6, 0.3, 16).translate(57.6, 0.68, -23));
-  for (let i = 0; i < 46; i++) { const a = i * 2.4, q = Math.sqrt(i / 46); S.add(M.redBrick, new BoxGeometry(0.34, 0.14, 0.22).rotateY(a * 3).translate(57.2 + Math.cos(a) * q * 2.6, 0.5 + (i % 3) * 0.05, -28.6 + Math.sin(a) * q * 1.5)); }
+  // within: plain ground, for no picture shows it
   // the cloth on the court's side, 0.88 m high, on thin posts
   const n = 60, a0 = 2.0, a1 = 5.6, L = []; for (let i = 0; i < n; i++) { const p = [i, i + 1].map((k) => a0 + (a1 - a0) * k / n), q = p.map((a, k) => at(a, r + 0.07 + 0.012 * Math.sin((i + k) * 1.9))), u = p.map((a) => (a - a0) * r / 1.3), m = (p[0] + p[1]) / 2; L.push([[q[1][0], 0.1, q[1][1]], [q[0][0], 0.1, q[0][1]], [q[0][0], 0.98, q[0][1]], [q[1][0], 0.98, q[1][1]], [Math.cos(m), 0, Math.sin(m)], [[u[1], 0], [u[0], 0], [u[0], 1], [u[1], 1]]]); }
   B.add(M.bedCloth, quads(L)); for (let i = 0; i <= 10; i++) { const [px, pz] = at(a0 + (a1 - a0) * i / 10, r + 0.03); B.add(M.iron, new CylinderGeometry(0.02, 0.02, 0.96, 6).translate(px, 0.5, pz)); }

@@ -87,23 +87,4 @@ write('zarih-names.js', "the names and the cloth band's words on the zarih's sou
 # the first line on the big blue sign boxes on the clock tower's base (mh-16, bl07); the lines under it are not legible
 GLYPHS.clear()
 write('tower-sign.js', "the first line of the sign on the clock tower's base", {'basmala': [shaped(am, 'بسم الله الرحمن الرحیم')]})
-# the long bands, word by word, for they are written in one line on two levels, the words by turns below and above (c2015-minaret at 4966 px, bl18 at 3280 px,
-# c2017-1 at 4160 px, c2017-4 at 8320 px);
-# with each word the places of its uprights (alef, lam, the stem of kaf): [x, top], which the writer draws on to the band's upper edge
-GLYPHS.clear()
-def stems(ttf, word, full):   # full: with its hamzas; they stand beside the drawn-up alef, not on it, so the writer sets them: 1 above, -1 below
-    f, font = opened(ttf, None); b = hb.Buffer(); b.add_str(word); b.guess_segment_properties(); hb.shape(font, b); gs = f.getGlyphSet(); names = f.getGlyphOrder(); k = 1000 / f['head'].unitsPerEm; x = 0; S = []
-    from fontTools.pens.recordingPen import DecomposingRecordingPen
-    for i, p in zip(b.glyph_infos, b.glyph_positions):
-        if word[i.cluster] in 'اأإل':
-            pen = DecomposingRecordingPen(gs); gs[names[i.codepoint]].draw(pen); P = [q for _, a in pen.value for q in a]
-            if P:
-                t = max(q[1] for q in P); n = [q[0] for q in P if q[1] > t - 90]
-                if t * k > 480: S.append([round((x + p.x_offset + sum(n) / len(n)) * k), round(-t * k), {'أ': 1, 'إ': -1}.get(full[i.cluster], 0)])
-        x += p.x_advance
-    return S
-bare = str.maketrans('أإ', 'اا')
-def words(text): return [dict(shaped(am, t.translate(bare)), t=t, s=stems(am, t.translate(bare), t)) for t in text.split()]
-clean = lambda t: ' '.join(t.translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split())
-write('band-words.js', "the words of the bands: the minarets', the front's, the east face's and the halls'", {'zalzala': words(T['zalzala']), 'qadr': words(' '.join(q['97'])), 'hamza': [shaped(am, 'ء')],
-    'nur': words(T['nur']), 'fil': words(T['fil']), 'fajr': words(T['fajr']), 'insan': words(' '.join(w)), 'insanh': words(' '.join(h))})
+# The long bands (minarets, front, east face, halls) are laid by lay.py and baked with the shared hand by bake-bands.py into bands.js.

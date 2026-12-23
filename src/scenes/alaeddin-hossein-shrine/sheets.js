@@ -1,6 +1,7 @@
 // The smaller painted sheets: the inscription bands (confirmed texts only, NOTES.md#inscriptions), the
 // minaret's lozenge tile, the tiles inside the iwan and the porch, plain brick.
-import { layout, letters, write } from './two-level.js';
+import * as LETTERS from './letters/bands.js';
+import { draw } from '../../lib/script/ink.js';
 import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
@@ -19,18 +20,19 @@ export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = nul
   const sx = (x1 - x0) / row.w, sy = em / 1000 * tall; g.save(); g.fillStyle = col; g.transform(sx, 0, 0, sy, x0, y);
   for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i], set)); if (bold) { g.strokeStyle = col; g.lineWidth = bold; g.lineJoin = 'round'; g.stroke(glyph(row.g[i], set)); } g.restore(); } g.restore();
 }
-// The front's band: the long middle panel (the Verse of Light) and the two side panels with pointed ends (the minarets' bands: minaret-bands.js). uv rows: [v0, v1] of each in the sheet.
-export const BANDS = { nur: [2 / 3, 1], fil: [1 / 3, 2 / 3], fajr: [0, 1 / 3] };
+// The front's band: the long middle panel (the Verse of Light) and the two side panels with pointed ends (the minarets' bands: minaret-bands.js). Letters of
+// src/lib/script, each where c2017-1 has it (letters/lay.py). BANDS: where each stands on the sheet, [u0, u1, v0, v1]; its size in metres
+export const BANDS = { nur: [0, 1, 0.5, 1, 14.6, 0.85], fil: [0, 5.35 / 14.6, 0, 0.5, 5.35, 0.85], fajr: [0.5, 0.5 + 5.35 / 14.6, 0, 0.5, 5.35, 0.85] };
 export function bandSheet(k = 1) {
-  const W = Math.round(4096 * k), h = Math.round(256 * k), [c, g] = canvas(W, h * 3), navy = '#232a5e', ink = '#f1eee4';
-  const ground = (y, gr, m = 0.5) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); if (m === 0.5) khatai(P, P.rect(0, 0, W / h, 1), { ground: gr, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); else arab(P, P.rect(0, 0, W / h, 1), { ground: gr, line: m === 0.5 ? '#39458a' : '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: m, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, y); };
-// one line on two levels, each word where c2017-1 shows it at 4160 px (0 below, 1 above); the side panels have a pale line between the levels
-  const LEVEL = { nur: '0100' + '1000' + '1101' + '0001' + '0001' + '0010' + '0010' + '1001' + '0010' + '0110' + '1010' + '0100' + '1001' + '0101', fil: '0101' + '101' + '0010' + '10100' + '1100' + '1010' + '010', fajr: '0101' + '0001' + '0100' + '1110' + '01' }, set = (t, y, x0, x1, o) => write(g, layout(t, LEVEL[t], x1, (x1 - x0) / letters(t)), y, h, { ink, ground: navy, ...o });
-  const frame = (y, col) => { g.strokeStyle = col; g.lineWidth = h * 0.09; g.strokeRect(0, y + h * 0.045, W, h * 0.91); g.strokeStyle = ink; g.lineWidth = Math.max(1, h * 0.012); g.strokeRect(h * 0.1, y + h * 0.1, W - h * 0.2, h * 0.8); };
-  ground(0, navy); g.fillStyle = 'rgba(31,34,80,0.62)'; g.fillRect(0, 0, W, h); set('nur', 0, h * 0.2, W - h * 0.2, { base: [0.752, 0.422], em: 0.262, tall: 1.12, top: 0.115, stem: 0.0105, bold: 44 }); frame(0, COL.turqD);
-  for (const [t, i] of [['fil', 1], ['fajr', 2]]) { const y = i * h, e = W * 0.058;   // side panels: W px for 4.9 m, so letters are drawn wider and squeezed by the uv
-    ground(y, COL.turqD, 0.8); const pts = [[e, 0.5], [e * 1.9, 0.1], [W - e * 1.9, 0.1], [W - e, 0.5], [W - e * 1.9, 0.9], [e * 1.9, 0.9]];
-    g.fillStyle = navy; g.beginPath(); pts.forEach(([x, v], j) => (j ? g.lineTo(x, y + v * h) : g.moveTo(x, y + v * h))); g.closePath(); g.fill(); g.strokeStyle = COL.rust; g.lineWidth = 3; g.stroke(); g.fillStyle = ink; g.fillRect(e * 1.5, y + h * 0.49, W - e * 3, h * 0.018); set(t, y, e * 1.9, W - e * 1.9, { base: [0.765, 0.435], em: 0.25, tall: 1.12, top: 0.12, stem: 0.0095 }); frame(y, '#9a9a94'); }
+  const W = Math.round(6144 * k), px = W / 14.6, h = Math.round(0.85 * px), [c, g] = canvas(W, h * 2), navy = '#232a5e', ink = '#f1eee4';
+  const words = (t, x, y, w) => { const l = LETTERS.LINES[t]; g.save(); g.translate(x + (w - l.w * px) / 2, y + (h - l.h * px) / 2); g.scale(px, px); draw(g, LETTERS, t, 0, 0, l.w, l.h, { ink, signs: '#cfd0d2', edge: [navy, 0.006] }); g.restore(); };
+  const frame = (x, y, w, col) => { g.strokeStyle = col; g.lineWidth = h * 0.08; g.strokeRect(x + h * 0.04, y + h * 0.04, w - h * 0.08, h * 0.92); g.strokeStyle = ink; g.lineWidth = Math.max(1, h * 0.012); g.strokeRect(x + h * 0.088, y + h * 0.088, w - h * 0.176, h * 0.824); };
+  { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); khatai(P, P.rect(0, 0, W / h, 1), { ground: navy, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); g.drawImage(P.cv, 0, 0); }
+  g.fillStyle = 'rgba(31,34,80,0.72)'; g.fillRect(0, 0, W, h); words('nur', 0, 0, W); frame(0, 0, W, COL.turqD);
+  for (const t of ['fil', 'fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: COL.turqD, line: '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: 0.45, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
+    // the violet field with pointed ends, a pale line between its two levels
+    g.beginPath(); [[0.062, 0.5], [0.096, 0.1], [0.904, 0.1], [0.938, 0.5], [0.904, 0.9], [0.096, 0.9]].forEach(([u, v], j) => (j ? g.lineTo(x + u * w, y + v * h) : g.moveTo(x + u * w, y + v * h))); g.closePath(); g.fillStyle = navy; g.fill(); g.strokeStyle = COL.rust; g.lineWidth = Math.max(1, h * 0.012); g.stroke();
+    g.fillStyle = ink; g.fillRect(x + w * 0.07, y + h * 0.488, w * 0.86, h * 0.016); words(t, x, y, w); frame(x, y, w, '#9a9a94'); }
   return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»

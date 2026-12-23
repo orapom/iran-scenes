@@ -94,6 +94,16 @@ The owner knows the place: «اونجایی که نوشتی باغ گرد، او
 **2. Two water coolers**, square stainless-steel cases with taps, tray and a cup holder, standing side by side in front (court side, west) of the red and blue awnings, to the right of the tent as one looks east from the court, past the big tree:
 about x 46.2, z -6.6 and -5.2, their fronts to the west, backs to the red awning (KIOSK.red x 47.8..54.2, z -7..-2.5). Place: B, the owner's word; look: square case about 0.6 x 0.6 x 1.3 m, C. Correct the spot if a picture shows it.
 Take away the three coolers assumed before (two by the seminary's wall, one by the halls): nobody saw them there. Rename on the map without «حدسی».
+**2b. The coolers' true shape (owner, 23 Dec 2026, 18:00; overrides the size and look above; the place is confirmed):** «آبسردکن ها حدودا ۱ متر و ۲۰ سانت عرض و ظول دارن هر کدوم و مربعی هستند. حدود ۲ و نیم متر ارتفاع یک متر و نیم
+فاصله بینشون هست. هر ۴ طرفشون آبخوری دارن و هر ۴ گوشه لیوان های یکبار مصرف».
+- Each: a square block 1.2 x 1.2 m, about 2.5 m high; 1.5 m clear between the two (middles 2.7 m apart), middle of the pair where it is now (z -5.9): about z -7.25 and -4.55, x about 45.6 so that one can walk round and drink at the back too,
+  clear of the awning and the tree.
+- On ALL FOUR sides a drinking place: taps over a tray with a grate, at drinking height. On ALL FOUR corners a tube dispenser with disposable cups. Drains inside or down a corner, no pipe before a front.
+- Material, taps per side, the top (flat, small roof, cooling unit) are not told: brushed stainless steel, two or three taps a side, a plain top with louvres, marked C in NOTES; look for pictures of such four-sided coolers in Iranian
+  shrines for the build, no marks or words. A waste bin for cups beside them is fair (C).
+- People may stand and drink there (shared people), few. Site map: two squares of the true size. Walls for walking: people cannot walk through them.
+- A small step: publish it by itself between two steps of the texts, day, night, phone.
+
 **3. Also seen on the owner's screenshot:** in the explore view the day is very dark and brown, tree and wall shadows almost black: compare with a photo of the court by day and lighten; the visitors are featureless cones from above; the bench tops are split.
 Publish as its own step; frame from the owner's spot (about x 24, y 14, z -11, looking east) day and night into .work/shots.
 

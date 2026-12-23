@@ -22,12 +22,14 @@ export function build(ctx) {
   const { M } = shared(ctx), Q = MINARET, B = new Bag('minaret'), [b0, b1] = Q.band;
   // the foot, the band at the shaft's base, the shaft
   B.add(M.plinth, lathe([[Q.foot + 0.05, 0], [Q.foot, 0.1], [Q.foot, 1.45], [Q.foot - 0.06, 1.55], [Q.r0, 1.6]]));
-  const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.22]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
+  const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.17]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
   for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, p.getY(i) / SHAFT.h); B.add(M.shaft, shaft);
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
-  ring(M.zalzala, b0, b1, Q.r1 + 0.012, (x, v) => [x, v]); ring(M.qadr, 1.72, 2.5, Q.r0 + 0.012, (x, v) => [x, v]);
-  for (const [y0, y1] of [[b0 - 0.24, b0], [b1, b1 + 0.24]]) ring(M.vault, y0, y1, Q.r1 + 0.02, (x, v) => [x * 8, 0.1 + v * 0.24]);
-  for (const [y0, y1] of [[1.6, 1.72], [2.5, 2.64]]) ring(M.vault, y0, y1, Q.r0 + 0.014, (x, v) => [x * 14, 0.1 + v * 0.13]); B.add(M.toothTile, new TorusGeometry(Q.r0 + 0.008, 0.02, 6, 56).rotateX(Math.PI / 2).translate(0, 2.66, 0));   // turquoise scrolls over and under it, a yellow line on top (bl18)
+  ring(M.zalzala, b0, b1, Q.r1 + 0.012, (x, v) => [x, v]); ring(M.qadr, 1.89, 2.67, Q.r0 + 0.012, (x, v) => [x, v]);
+  for (const [y0, y1] of [[b0 - 0.19, b0], [b1, b1 + 0.19]]) ring(M.vine, y0, y1, Q.r1 + 0.02, (x, v) => [x * 13, v]);
+  // from below (bl18): brick, turquoise vine, the band, vine, a yellow roll, small white flowers on navy
+  for (const [y0, y1] of [[1.69, 1.89], [2.67, 2.87]]) ring(M.vine, y0, y1, Q.r0 + 0.014, (x, v) => [x * 16, v]); ring(M.mold, 1.6, 1.69, Q.r0 + 0.016, (x, v) => [v, x * 2 * Math.PI * Q.r0]); ring(M.buds, 2.95, 3.11, Q.r0 + 0.012, (x, v) => [x * 28, v]);
+  B.add(M.toothTile, lathe([[Q.r0, 2.865], [Q.r0 + 0.03, 2.885], [Q.r0 + 0.038, 2.91], [Q.r0 + 0.03, 2.935], [Q.r0, 2.955]], 56));
   // the muqarnas, the check band under the balcony
   const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; rings(B, M.muq, y);
   const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setX(i, cu.getX(i) * 18); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));

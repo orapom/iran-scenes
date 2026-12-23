@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, fourth and last step: the long bands of writing as the originals have them, piece by piece
+- **Reviewed by:** an independent worker who was not told the texts read every band back from pictures, three times (`reviews/2026-12-23-pass10-read-back.md`); the orchestrator's reviews of the second and third step. The builder looked at each band beside its photo.
+- **How:** the photos' originals (up to 8320 px) were laid flat, round the shaft for the minarets, straight for the walls, and the place of each word, on the finest ones of each joined piece of a word, read off (`letters/lay.py`). The words stand there in the shared thuluth of `src/lib/script/`. `letters/bake-bands.py` adds what these originals do: uprights of the lower words run on to the upper edge across the words above, never through a dot, a hamza or the name «الله»; every vowel sign is set nearest its own letter or left out.
+- **Minarets, upper band:** sura 99, with the crest of gold palmettes and scrolls (points 1 and 2 of the second step's review), and new strips of vine with white buds over and under it (point 3). The band was a sixth too high; mended by the shaft's width. **Lower band:** sura 97 from bl18, with everything round it: brick, vine, yellow roll, a strip of small white flowers.
+- **Front:** the Verse of Light with all 56 words in their places, spelled as there («السموات», «كمشكوة»), larger and denser (point 4); suras 105 and 89 in fields with pointed ends. **East face and halls:** sura 76 stacked three deep as on c2017-4. The three small panels too.
+- **Mended:** the halls' buttresses carried a cut-off piece of the Verse of Light; now plain scrolls.
+- **Third step's review:** coolers of brushed steel, a round-edged tray, the drain at the back; plain ground in the tent; the box and the page now tell the date of 923 AH with the same care. The coolers' place is confirmed on site.
+- **What was done differently:** reading places off a flattened photo first and only then drawing. The band looks like the original at a glance, which set type on levels never did.
+- **Left:** names on the front's piers, zarih's band, roof greeting and signs still in set type; nine names, three long panels, the west face, the west minaret's lower band and the frieze under the dome unread; awnings, tent cloth and flags wait for the shared cloth; the shared cars (`src/lib/cars.js`) to be tried; seminary's cells.
+
 ## 2026-12-23: pass 10, third step: the Fatimiyya tent, two water coolers, lighter daylight in the east court
 - **Reviewed by:** one who knows the place, on the live scene. The builder looked at the court from the same spot, by day and night, and walked it.
 - **The round ring is the Fatimiyya tent:** renamed everywhere, a file of its own (`fatimiyya-tent.js`); ring and cloth keep their size. The printed cloth, a bin and a dark patch had been taken from a film that shows another thing, gone today: now plain mourning cloth, plain flags, no words. No picture of the tent was found.
