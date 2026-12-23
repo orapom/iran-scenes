@@ -11,15 +11,16 @@
 //    stands on the side the site's default view (from the west, on the plain) looks at, so that side is lit.
 // The floodlights drive the Apadana's own lamp uniforms (apadana-stone.js apaLampU): 13 at the standing columns, and
 // rows of small fittings along the two stairways' fronts.
-import { Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial } from 'three';
+import { Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
 import { terraceGroup, toSite } from './frame.js';
 import { APA, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
 import { apaLampU, NLAMP, apaComplete } from './apadana-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { lampU } from './stone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
 import { fires } from './fire.js';
+import { lampPool } from './lamp-pool.js';
 import { hallBlocks, doorFrames, storeCells } from './apadana-hall.js';
 import { shell } from './treasury-mass.js';
 import { SB } from './tachara-geo.js';
@@ -125,10 +126,12 @@ export function apadanaGround(era = 'today') {
 function braziers() {
   const site = terraceGroup('apadana-ground'), E = APA.edge, HO = APA.outer;
   const P = [[E + 3.15, -14], [E + 3.15, 14], [E + 9.8, 0], [-14, -E - 3.15], [14, -E - 3.15], [0, -E - 9.8],
-    [-8.65, -HO - 3.2], [8.65, -HO - 3.2], [HO + 3.2, 0], [-HO - 3.2, 0], [-8.65, -8.65], [8.65, -8.65], [-8.65, 8.65], [8.65, 8.65]];
+    [-8.65, -HO - 3.2], [8.65, -HO - 3.2], [HO + 3.2, 0], [-HO - 3.2, 0], [-8.65, -8.65], [8.65, -8.65], [-8.65, 8.65], [8.65, 8.65],
+    // on the courts before the carved fronts of both stairways, 4 m off (pass of 23 December 2026): more fires than slots, the nearest are worked out (lamp-pool.js)
+    ...[[73.6, 8.4], [73.6, -8.4], [66.8, 19], [66.8, -19], [66.8, 33], [66.8, -33]].flatMap(([u, v]) => [[u, v], [v, -u]])], court = 14;
   const bronze = apaComplete(gateGroundMaterial('bronze', { metalness: 0.75 })), legs = [], bowls = [], flames = [], W = [];
-  for (const [u, v] of P) {
-    const [tx, tz] = at(u, v), y = floorY(u) - 0.05;
+  for (const [i, [u, v]] of P.entries()) {
+    const [tx, tz] = at(u, v), y = i < court ? floorY(u) - 0.05 : courtY(u, v) + 0.02;
     for (let k = 0; k < 3; k++) { const a = k * 2.094; legs.push(new CylinderGeometry(0.025, 0.035, 1.0, 5).translate(0, 0.5, 0).rotateZ(0.12).rotateY(a).translate(tx + Math.cos(a) * 0.12, y, tz + Math.sin(a) * 0.12)); }
     bowls.push(new CylinderGeometry(0.42, 0.2, 0.26, 14, 1, true).translate(tx, y + 1.08, tz), new CylinderGeometry(0.44, 0.44, 0.03, 14).translate(tx, y + 1.22, tz), new CylinderGeometry(0.2, 0.2, 0.02, 14).translate(tx, y + 0.95, tz));
     flames.push({ x: tx, y: y + 1.2, z: tz });
@@ -138,13 +141,10 @@ function braziers() {
   const mb = new Mesh(mergeGeometries([...legs, ...bowls].map(ni)), bronze); mb.castShadow = true; mb.receiveShadow = true; mb.name = 'apadana-braziers'; site.add(mb);
   const fire = fires(flames); site.add(fire);
   const POW = 11;   // ~0.5 of full light 4 m off, 0.15 at 8 m: a fire's pool that reaches the next columns, no hot spot at its foot
-  for (let i = 0; i < NLAMP; i++) { const p = W[i]; if (p) apaLampU.aLampP.value[i].set(p.x, p.y, p.z, POW); else apaLampU.aLampP.value[i].set(0, -999, 0, 0); apaLampU.aLampD.value[i].set(0, -1, 0, -2); }
+  const pool = lampPool(W.map((p, i) => ({ p, pw: i < court ? POW : 16 })), { P: apaLampU.aLampP.value, D: apaLampU.aLampD.value }), eye = new Vector3();
   for (const d of apaLampU.aRowD.value) d.w = 0;   // no fittings before the stairs
-  fire.onBeforeRender = () => {
-    const t = performance.now() / 1000; fire.tick();
-    W.forEach((p, i) => { if (i < NLAMP) apaLampU.aLampP.value[i].w = POW * (1 + 0.12 * Math.sin(t * 8.1 + i * 2.3) + 0.07 * Math.sin(t * 19.3 + i * 4.1)); });
-  };
-  site.add(fireGlow(W.map((p) => p.clone().setY(p.y + 0.1)), 6.0));
+  fire.onBeforeRender = (r, s, cam) => { fire.tick(); pool(eye.setFromMatrixPosition(cam.matrixWorld), performance.now() / 1000); };
+  site.add(siteGlow(W.map((p) => p.clone().setY(p.y + 0.1)), 6.0));
   // the walk's solids: the walls, the towers, the jambs, the braziers (low boxes, never drawn)
   const inv = new MeshBasicMaterial({ visible: false }), sg = [];
   const bx = (u0, u1, v0, v1) => { const [x0, z0] = at(u0, v0), [x1, z1] = at(u1, v1); sg.push(new BoxGeometry(Math.abs(x1 - x0), 3, Math.abs(z1 - z0)).translate((x0 + x1) / 2, floorY((u0 + u1) / 2) + 1.4, (z0 + z1) / 2)); };

@@ -9,7 +9,7 @@ import { noiseTex } from './stone.js';
 import { toSite } from './frame.js';
 import { taLight, taU, casts, shadowHook, NL } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
 import { fires as flames } from './fire.js';
 
 // mode: 'floor' (on the platform) | 'court' (its edges fade into the terrace's own ground) | 'paved'
@@ -89,7 +89,7 @@ function fires(g, site) {
   const m = new Mesh(mergeGeometries(met.map(ni)), taLight(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); m.name = 'tachara-braziers'; g.add(m);
   const f = flames(fl, { w: 0.68, h: 0.95 });
   f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach((p, i) => { taU.taLp.value[i].w = (i > 3 ? 7 : 7) * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }); };
-  g.add(f); const gw = fireGlow(w, 3.4); site.add(gw); void Color;
+  g.add(f); const gw = siteGlow(w, 3.4); site.add(gw); void Color;
 }
 export const meta = {
   id: 'persepolis-site/tachara-ground', name: { fa: 'زمین گرد تچر', en: 'The ground round the Tachara' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

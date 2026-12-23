@@ -10,7 +10,7 @@
 //    returns of the west front read about half as bright as the lit face, never black).
 import { Group, Mesh, Vector4, CylinderGeometry, MeshStandardMaterial, AdditiveBlending, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute, CanvasTexture } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ST, OUTLINE, topH, toSite } from './frame.js';
+import { ST, OUTLINE, TURN, topH, toSite } from './frame.js';
 import { lampU } from './stone.js';
 import { fires } from './fire.js';
 
@@ -67,6 +67,9 @@ export function fireGlow(pts, size = 2.6, color = 0xffa24a) {
   o.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; m.opacity = Math.min(1, k * 1.2) * (0.8 + 0.08 * Math.sin(t * 7.3) + 0.05 * Math.sin(t * 17.9)); };
   return o;
 }
+
+// the same for points given in the site's own metres, hung in a group that is turned with the terrace (terraceGroup): without this the glow stood apart from its fire
+export const siteGlow = (pts, size, color) => { const o = fireGlow(pts, size, color); o.rotation.y = -TURN; return o; };
 
 // into a MeshStandardMaterial's fragment shader that has vWp and vWn (world): the torches, the cool moon, the fill
 export function completeLight(fs, { fill = 0.0, cool = 0.6, moon = 0.05 } = {}) {

@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the harem, inside, as built and today; fires before the Apadana
+- **As built:** all 22 columned rooms fitted out: slimmer columns on smaller bases and larger three-stepped niches (both as the report measured them; ours were too thick and too small), two-leaved doors on stone sills, curtains, high openings, torches, carpets, couches, tables, stools, censers, chests, vessels; corridors lit by torches at night.
+- **The museum:** slim red columns, dentils, glass doors in a white frame, a floor that mirrors, cases with varied finds, jars in the small court, lamps at night; the dark bar and the stone frames' rough backs in the small court are gone.
+- **Footings:** grass and yellow flowers between the harem's walls, straw and worn lips on the caps.
+- **Apadana, complete, by night:** twelve braziers before the carved fronts; they light the reliefs and the courts.
+- **Mended on the way:** the glow of every brazier in six palaces stood metres away from its fire (site metres hung in the turned group).
+- **Not done as asked, on the source's word:** red floors in the harem: the report found none there. No people: no source shows them.
+- **Method:** the report's text read before building; a pool of the nearest lamps instead of more slots, so any number of fires costs what ten did.
+- **Checked by the builder:** 25 views in both states, by day and night, some at phone width; the museum and the footings beside treasury/cm/18, 38 to 66; the era switch four times by night; all 29 places of the harem on the site map reached in both states, a walk through an apartment's door; console clean. Frame time in turn with the build before (1280 x 800, dpr 2, heavily loaded machine): no slower in 7 views; the eighth (treasury/cm/18's) could not be told, being the first measured each time. But 0.05 to 1.1 million more triangles are drawn (most in the furnished rooms by night).
+- **Reviewed by:** the orchestrator: nine views by day, eight by night and two at phone width, beside the build before; the era switch (4 of 4), no console errors. A clear gain in the harem and by night before the Apadana. Seen and left: the nearest columns still show their flat sides; plaster courses too strong in raking torch light; the main hall is lit at night with no fire in sight from its door. Codex: unavailable.
+- **Left:** see PLAN.md, "The harem again". Independent review and scores to follow.
+
 ## 2026-12-23: scored a second time, after the new reliefs, the missing quarters and the plaster (no code)
 - **Reviewed by:** an independent reviewer (claude-opus-5-6) who built none of it, on e10d664: `reviews/2026-12-23-opus-2.md`, 52 rows in `SCORES.csv`. Whole site today 5.5 / 6.5 (was 5.5 / 6), complete 5 / 5.5 (was 4.5 / 5.5).
 - **Sure gains:** the Apadana's stairs today (4.5 / 6 to 6 / 6.5), the reliefs elsewhere, the complete halls. A single half point is within the spread between two reviewers. **Lower:** the northern tomb's front today (6.5 / 7 to 6 / 6.5).

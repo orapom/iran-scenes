@@ -563,6 +563,7 @@ small court, show cases (T, photographs and satellite; what the cases hold is on
 | Greenish-grey finish on every wall | T, high: found on the walls of both buildings; the tone here a guess |
 | Painted rosette frames on the northern court's doorways | T, fig. 68 in colour; their height A |
 | Brackets of two fans on the wooden columns | A: the restorers' own; no wooden capital was found |
+| (The harem's rooms: see "The harem again" below) | |
 | Three porticoes of the southern court walled up | M: the final phase |
 | Parapets, braziers, door heights 2.75 and 2.5 m | A, low |
 | The harem's roofs 4.2, 7.1 and 7.8 m | T for the hall and portico (the antae's height and the cuts in them, the restored front on plate 191), T for the west wing's columned rooms, the rest A |
@@ -579,6 +580,31 @@ frame time. Each piece adds 0.5-2.4 ms in its nearest view, all together about 2
 
 **Left out, for the next pass**: the garrison's quarters, the eastern fortification and the pavilion below palace H; the museum's real room divisions and what its cases hold; its small annexe in the west, the modern shelters over the west wing; the southern court's stone drains, the brick sills, door leaves, the pedestals of the lost statues in the northern court; the benches along the great hall's
 walls; the second flight of the northern stair and the roofs as places to walk; the masons' marks; the reliefs' faces, hands and weapons, softer and deeper; the king's garment patterns; visitors.
+
+### The harem again, 23 December 2026
+What the review called the weakest part. Source of all M rows: the 1953 excavation report's chapter on the harem (pp. 255-263, figs 106-108), read again in full. J marks our judgement.
+
+| As built | What | Grade |
+|---|---|---|
+| Column | base 0.785 of the Hadish's: 0.80 m wide, 0.53 m high; round wooden shaft 0.49 m thick at the foot (was 0.60 with sixteen sides), 13 % slimmer at the top | M (fig. 107 G, H; p. 260), taper J |
+| Niches | three steps, 1.90 m high, 1.69 m wide at the face, 1.0 m inside, 0.17 m a step, 0.69 m deep; sills 1.0 m up | M (fig. 108, the wall cut in the rock; sills 0.93-1.05 m) |
+| Doors | main rooms and corridors: stone sill 5 cm proud, two leaves turning into the room, pivot rings; panels between level grooves as on the tombs' stone doors; rows of gold-headed bronze nails (28 were found lying here) | M (sills, pivots, width), T (panels, nails); two leaves, how far open: J |
+| Side rooms | no sill, no door: curtains on a rod with bronze rings | T ("curtains may have been used"; rings from the Treasury); cloth and dyes J |
+| Torches | 13 cm sockets stand 2.30 m up midway between the niches in the rock-cut wall, "perhaps for torches": bronze baskets on arms there; the same height in the other rooms and corridors | T for that room, J elsewhere. No lamp was found at Persepolis |
+| Light by day | two openings 1.2 x 0.55 m high in each side wall of a columned room, over the lower roofs beside it | J, as the restorers gave the main hall |
+| Floors | greenish-grey plaster. NOT red: "nowhere in the harem do we find red-surfaced floors"; the museum's piece of dark red "original floor" belongs to the older building under it | M |
+| Furniture | couches, low tables, stools, censers, chests, carpets, jars, bowls (harem-furniture.js names what each kind rests on); "furniture, fabrics and the like" burnt in three rooms, two large coarse vessels, gold-headed nails were found | kinds T/A, every place and colour J |
+| People | none: no source shows who stood where | - |
+
+| Today | What | Grade |
+|---|---|---|
+| Museum | the same slim columns in a brighter red, a row of dentils standing proud, glass doors in a thin white frame before the hall's doorway (the dark bar is gone), a polished floor that mirrors columns, walls and the bright court (worked out per pixel, museum-floor.js) | T, photograph treasury/cm/38 |
+| Cases | white lit insides, varied finds by kind: vessels, trumpet, tablets (no signs), arrowheads, rosettes, blue pigment, stone dish, beaker, silver bowls; storage jars in the small court | kinds T (treasury/cm/39-66), which case where J |
+| Footings | spring grass and yellow flowers between the harem's walls; straw showing in the caps, their lips rubbed through and sunk here and there | T, treasury/cm/18 (a spring photograph; other seasons are bare) |
+
+**Lamps**: `lamp-pool.js` lets a building have any number of fires: each frame the ten (Apadana sixteen) nearest to the eye go into the shader's slots, the last fading out before it is dropped; in the harem each fire lights only its own room (`trLb`). Used for the harem's torches, the museum's lamps, and twelve new braziers 4 m before the Apadana's carved fronts (J, as the other braziers).
+**Files**: `harem-plan.js` (rooms, doors and niches by kind), `harem-column.js`, `harem-doors.js`, `harem-torches.js`, `harem-furniture.js`, `harem-rooms.js`, `museum-doors.js`, `museum-cases.js`, `museum-finds.js`, `museum-floor.js`, `treasury-grass.js`, `lamp-pool.js`.
+**Left**: the corridors' covered drains, the brick stair to the roof, the porch in the south-west with its second floor, the rock-cut wall's cornice bands; figures of the doorways' garment patterns; the museum's true room divisions.
 
 ## Part 9: the tombs on the mountain
 

@@ -10,7 +10,7 @@ import { lampU } from './stone.js';
 import { ground, soil, gravel, lit, casts, hook, tpU, NLT } from './tripylon-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
 
 const ss = MathUtils.smoothstep, mix = (a, b, t) => a + (b - a) * t, Pt = (u, y, v) => toSite(TP.cx + u, y, TP.cz + v), ni = (q) => (q.index ? q.toNonIndexed() : q), merge = (a) => mergeGeometries(a.map(ni));
 const A = [-19.5, 20.6, -36, 33.6];   // this ground's own rectangle (u, v); its eastern edge meets the ground of the Hall of a Hundred Columns
@@ -65,7 +65,7 @@ function fires(g, site) {
     for (const [k, h, dx, dz] of [[1, 1, 0, 0], [0.7, 0.72, 0.09, -0.05], [0.62, 0.6, -0.09, 0.06], [0.45, 0.62, 0.0, 0.01]]) fl.push(new LatheGeometry([[0.1, 0], [0.165, 0.09], [0.17, 0.18], [0.13, 0.32], [0.075, 0.46], [0.03, 0.6], [0, 0.7]].map(([q, e]) => new Vector2(q * k, e * h)), 12).translate(u + dx, y + S + 0.17, v + dz)); const p = Pt(u, y + S + 0.5, v); w.push(p); tpU.taLp.value[i].set(p.x, p.y, p.z, 10); tpU.taLd.value[i].set(0, 1, 0, -2); });
   tpU.taLc.value.set(1.0, 0.52, 0.22); const m = new Mesh(merge(met), lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); hook(m); m.name = 'tripylon-braziers'; g.add(m);
   const fm = new MeshBasicMaterial({ color: 0xff7a26, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), f = new Mesh(merge(fl), fm); f.renderOrder = 3; f.userData.noCollide = true;
-  f.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; fm.opacity = Math.min(1, k * 1.2) * 0.6; for (let i = 0; i < w.length; i++) tpU.taLp.value[i].w = 10 * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }; g.add(f); site.add(fireGlow(w, 3.6));
+  f.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; fm.opacity = Math.min(1, k * 1.2) * 0.6; for (let i = 0; i < w.length; i++) tpU.taLp.value[i].w = 10 * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }; g.add(f); site.add(siteGlow(w, 3.6));
 }
 export const meta = {
   id: 'persepolis-site/tripylon-ground', name: { fa: 'پیرامون کاخ سه‌دروازه', en: 'The ground round the Tripylon' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

@@ -4,13 +4,14 @@
 //  - the harem's service rooms round its northern court and its long west wing below the Hadish: row on row of apartments, each a columned room with stepped niches and a side room.
 import { CanvasTexture, Mesh, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HT, HM, H_COLS, H_COURTS, H_DOORS, H_NICHES, H_OUT, H_ROOMS, MUSEUM, T_AT, T_COLS, T_DOORS, T_OUT, T_RECESS, T_ROOMS, treasuryGroup, yT, yW } from './treasury-plan.js';
+import { HT, HM, H_COLS, H_COURTS, H_DOORS, H_OUT, H_ROOMS, MUSEUM, T_AT, T_COLS, T_DOORS, T_OUT, T_RECESS, T_ROOMS, treasuryGroup, yT, yW } from './treasury-plan.js';
 import { SB } from './tachara-geo.js';
 import { cells, shell } from './treasury-mass.js';
 import { lid, merlons } from './treasury-timber.js';
 import { STAIRS } from './treasury-walls.js';
 import { ground, lit, casts, hook, plasterWhole, ROOF } from './treasury-stone.js';
 import { taPlain } from './tachara-ground.js';
+import { NICHES, isApart, nicheCuts } from './harem-plan.js';
 
 const T = (r) => [r[0] + T_AT[0], r[1] + T_AT[0], r[2] + T_AT[1], r[3] + T_AT[1]], Y = (h) => yT + h, has = (r, x, z) => x > r[0] && x < r[1] && z > r[2] && z < r[3], mid = (r) => [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2];
 // the great halls' blocks (the Treasury's own metres)
@@ -44,7 +45,9 @@ export function treasuryHall(era = 'today') {
   { const cz = 297, big = (r) => H_COLS.west.some(([x, z]) => has(r, x, z)), base = (r) => ((r[2] + r[3]) / 2 > cz && r[0] < 134.5 ? yW : yT), gone = [MUSEUM[0], MUSEUM[1], MUSEUM[2], MUSEUM[3]], stairs = (r) => r[2] === 297, low = 5.2, rooms = H_ROOMS.filter((r) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2] - 0.6)), W = yW + low;
     const adds = H_OUT.map((r) => (r[2] > 290 || r[3] < 335 && r[0] < 30 ? { r, y0: yW - 0.6, y1: W } : { r, y0: yW - 0.6, y1: Y(HM.low) })); for (const r of rooms) if (big(r)) adds.push({ r: [r[0] - 0.75, r[1] + 0.75, r[2] - 0.6, r[3] + 0.6], y0: yW - 0.6, y1: yW + HM.room });
     const topOf = (r) => (big(r) ? yW + HM.room : r[2] > cz ? W : Y(HM.low)), open6 = (r) => r[0] === 148.41;
-    const cuts = [{ r: gone, y0: yW - 1, y1: 99 }, ...rooms.map((r) => ({ r, y0: base(r) - 0.02, y1: open6(r) || stairs(r) ? 99 : topOf(r) })), ...H_COURTS.map((r) => ({ r, y0: yT, y1: 99 })), ...H_DOORS.map((r) => ({ r, y0: base(r) - 0.02, y1: base(r) + (base(r) === yW && r[0] > 124 ? HM.door + 0.7 : HM.door) })), ...H_NICHES.filter((r) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2])).flatMap(([a, b, c, d]) => { const y = (c > cz ? yW : yT) + 0.95, u = b - a > d - c, i = 0.13; return [{ r: [a, b, c, d], y0: y, y1: y + 1.75 }].concat(u ? [{ r: [a + i, b - i, c - i, d + i], y0: y, y1: y + 1.6 }] : [{ r: [a - i, b + i, c + i, d - i], y0: y, y1: y + 1.6 }]); })];
+    const cuts = [{ r: gone, y0: yW - 1, y1: 99 }, ...rooms.map((r) => ({ r, y0: base(r) - 0.02, y1: open6(r) || stairs(r) ? 99 : topOf(r) })), ...H_COURTS.map((r) => ({ r, y0: yT, y1: 99 })), ...H_DOORS.map((r) => ({ r, y0: base(r) - 0.02, y1: base(r) + (base(r) === yW && r[0] > 124 ? HM.door + 0.7 : HM.door) })), ...NICHES.filter(({ r }) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2])).flatMap((n) => nicheCuts(n, (n.r[2] > cz ? yW : yT) + 1.0)),
+      // openings high in the columned rooms' side walls, over the lower roofs beside them (A: as the restorers gave the main hall)
+      ...rooms.filter((r) => big(r) && isApart(r)).flatMap(([a, b, c, d]) => [0.27, 0.73].flatMap((k) => [[a - 0.85, a + 0.1], [b - 0.1, b + 0.85]].map((x) => ({ r: [...x, c + (d - c) * k - 0.6, c + (d - c) * k + 0.6], y0: yW + 5.5, y1: yW + 6.05 }))))];
     shell(wall, cells(adds, cuts, { tol: 0.05 }), { skipUnder: yW - 0.5 });
     for (const r of rooms) { if (open6(r) || stairs(r)) continue; const b = big(r) ? [...new Set(H_COLS.west.filter(([x, z]) => has(r, x, z)).map((c) => +c[1].toFixed(2)))] : null, top = topOf(r); lid(wood, roof, r, b ? yW + HM.wBeam + 0.4 : r[0] === 161.96 || r[0] === 143.7 ? yT + HM.porch + 0.32 : top - 0.75, top + 0.03, { over: 0.02, p: 0.62, ...(b ? { ax: 'u', beams: b } : {}) }); }
     const M = (x0, z0, x1, z1, y, n) => merlons(wall, x0, z0, x1, z1, y, n, { p: 0.95, h: 0.7, cope: 0.15 }); M(171.1, 199.4, 171.1, 247, Y(HM.low), [-1, 0]); M(24.9, 299.5, 24.9, 332.45, W, [1, 0]); M(24.9, 332.45, 76, 332.45, W, [0, -1]); M(76, 332.45, 76, 346.3, W, [1, 0]); M(76, 346.3, 139.9, 346.3, W, [0, -1]); M(139.9, 332.45, 139.9, 346.3, W, [-1, 0]); M(139.24, 232.75, 143.7, 232.75, Y(HM.low), [0, -1]); M(159.6, 232.75, 164.09, 232.75, Y(HM.low), [0, -1]);

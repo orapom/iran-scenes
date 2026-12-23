@@ -37,8 +37,8 @@ export function merlons(b, x0, z0, x1, z1, y, n, { th = 0.42, p = 0.78, h = 0.62
 // the eaves over an open front looking north, z its line: the architrave, a row of dentils (the joists' ends), boards stepping out over them, up to `top`
 export function eaves(b, x0, x1, y, top, z, back = 0.6) {
   const H = top - y, L = [[0, 0.27, 0.0], [0.27, 0.36, 0.05]]; for (const [a, c, o] of L) b.box(x0, x1, y + H * a, y + H * c, z - o, z + back, { id: a + 0.3 });
-  b.box(x0, x1, y + H * 0.36, y + H * 0.47, z + 0.06, z + back, { id: 0.2 }); for (let x = x0 + 0.17; x < x1 - 0.05; x += 0.34) b.box(x - 0.085, x + 0.085, y + H * 0.36, y + H * 0.47, z - 0.06, z + 0.06, { id: 0.42, skip: '+d' });
-  for (let i = 0; i < 5; i++) b.box(x0, x1, y + H * (0.47 + i * 0.106), y + H * (0.47 + (i + 1) * 0.106), z - 0.1 - i * 0.055, z + back, { id: 0.35 + i * 0.07 });
+  b.box(x0, x1, y + H * 0.36, y + H * 0.47, z + 0.05, z + back, { id: 0.2 }); for (let x = x0 + 0.12; x < x1 - 0.05; x += 0.24) b.box(x - 0.07, x + 0.07, y + H * 0.375, y + H * 0.462, z - 0.1, z + 0.06, { id: 0.42, skip: '+d' });
+  for (let i = 0; i < 5; i++) b.box(x0, x1, y + H * (0.47 + i * 0.106), y + H * (0.47 + (i + 1) * 0.106), z - 0.15 - i * 0.06, z + back, { id: 0.35 + i * 0.07 });
 }
 export const meta = {
   id: 'persepolis-site/treasury-timber', name: { fa: 'ستون و سقف چوبی', en: 'Wooden columns and ceilings' }, kind: 'building-part', place: 'persepolis-site', made: 'code',

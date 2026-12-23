@@ -2,7 +2,7 @@
 // unlevelled north-western quarter in dry straw grass over red-brown earth, with rock showing and the paths people have trodden over it; the bank under the north fortification. Where each lies: the satellite (PLAN.md, "Part 10");
 // the colours: the same and photographs. It is ground.js's soil with its last word on the colour, so the night's lamps and the site's shadows stay as they were.
 import { groundMaterial } from './ground.js';
-import { apaLampU, ROW_GLSL } from './apadana-stone.js';
+import { apaLampU, apaFires, ROW_GLSL } from './apadana-stone.js';
 import { lampU } from './stone.js';
 
 // the trodden ways of the north-western quarter, terrace metres (satellite)
@@ -32,7 +32,7 @@ export function terraceSoil(complete = false) {
     // the spill of the fittings before the Apadana's stairs on the gravel at their feet
     if (!complete) { Object.assign(sh.uniforms, { aRowP: apaLampU.aRowP, aRowD: apaLampU.aRowD, aLampCol: apaLampU.aLampCol, rowK: lampU.lampK }); sh.fragmentShader = a.replace('void main() {', `${ROW_GLSL}\n uniform vec3 aLampCol; uniform float rowK;\n void main() {`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (rowK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * rowSpill(vWp) * rowK;`); }
   };
-  m.customProgramCacheKey = () => ck.call(m) + '-terrace-soil' + (complete ? 'c' : ''); return m;
+  m.customProgramCacheKey = () => ck.call(m) + '-terrace-soil' + (complete ? 'c' : ''); return complete ? apaFires(m) : m;
 }
 export const meta = {
   id: 'persepolis-site/terrace-soil', name: { fa: 'خاک و شن روی صفه', en: 'The gravel and earth of the terrace' }, kind: 'material', place: 'persepolis-site', made: 'code',

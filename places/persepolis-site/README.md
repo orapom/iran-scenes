@@ -57,6 +57,10 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | Apadana columns | `apadana-column.js` | bases, the 13 standing columns and a short shaft, carved composite capitals; `broken-stone.js`: the fallen blocks, split along planes with sharp edges |
 | Apadana ground | `apadana-ground.js` | rails, walks, signs, 13 floodlights at the columns, six rows of small fittings along the stairs' fronts |
 | plaster and daylight as built | `gate-ground.js` ('plaster'), `door-light.js` | uneven, lightly worn mud plaster on every whole wall and floor; light through the halls' doors and windows (PLAN.md, "The plaster as built") |
+| Treasury and harem | `treasury*.js` | footings today, whole walls as built, from the excavation report's plans (PLAN.md, Part 8); `treasury-grass.js`: spring grass between the footings |
+| the harem's rooms as built | `harem-plan.js`, `harem-column.js`, `harem-doors.js`, `harem-torches.js`, `harem-furniture.js`, `harem-rooms.js` | columns, niches, doors and floors as the report measured them; torches at the height of the sockets it found; **judgement:** the openings high in the walls, the furniture's places and colours, curtains' cloth (PLAN.md, "The harem again") |
+| the museum today | `treasury-museum.js`, `museum-doors.js`, `museum-cases.js`, `museum-finds.js`, `museum-floor.js` | the harem's rebuilt wing; cases with finds by kind, our own simple shapes |
+| fires and lamps beyond the shader's slots | `lamp-pool.js`, `fire.js` | the nearest to the eye are worked out, fading in and out |
 | debug camera | `fly.js` | `?fly=1` free camera |
 | scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
 | the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |

@@ -7,6 +7,7 @@ import { treasuryRelief } from './treasury-relief.js';
 import { treasuryFrames } from './treasury-frames.js';
 import { treasuryMuseum } from './treasury-museum.js';
 import { treasuryHall } from './treasury-hall.js';
+import { haremInside } from './harem-rooms.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-8-the-treasury-and-the-harem', DATE = '2026-12-22', src = (f) => [PLAN, `src/scenes/persepolis-site/${f} (header)`];
 const cost = (ms) => ({ ms, how: 'in the whole scene from its own near view (the dearer of the two eras), shown minus hidden, median of 31, day, 1280x800 dpr 1, preview machine under heavy load: rough', date: DATE });
@@ -28,4 +29,6 @@ export const TREASURY_PARTS = [
     'The harem\'s main wing, rebuilt on its foundations in the 1930s, the museum today: the portico of eight columns with its red timber, the hall of twelve, corridors, show cases; complete: grey-green plaster and cedar.', [245.9, 0.9, 215.9], [66.1, 9.1, 93.4], ['treasury-frames'], 'treasury-museum.js', 0.7, (env) => treasuryMuseum(env.era), wing),
   P('treasury-hall', 'خزانه و حرم‌سرا (کامل)', 'The Treasury and the harem as built', 'تنها در حالت کامل: دیوارهای خشتی خزانه با جرزها و تاقچه‌های سه‌پله‌ای، تالار نودونه‌ستون و صدستون انبار، دو حیاط، شیب‌راه بام؛ اتاق‌های خدمه و بال غربی حرم‌سرا با اتاق‌های ستون‌دار و تاقچه‌دار.',
     'Complete state only: the Treasury\'s mud-brick walls with their piers and stepped niches, the store halls of ninety-nine and a hundred columns, two courts, the ramp to the roof; the harem\'s service rooms and its west wing of niched, columned apartments.', [228.1, 1.7, 204.7], [266.9, 13.1, 219.5], ['treasury-columns'], 'treasury-hall.js', 1.2, (env) => treasuryHall(env.era), all),
+  P('treasury-inside', 'درون حرم‌سرا (کامل)', 'Inside the harem as built', 'تنها در حالت کامل: درهای دولنگهٔ چوبی با میخ‌های زرین بر آستانهٔ سنگی، پرده‌ها، فرش‌ها، تخت‌ها، میزها، چهارپایه‌ها، عودسوزها، صندوق‌ها و ظرف‌ها در اتاق‌های ستون‌دار؛ نوع هر چیز از مدرک هم‌زمان، جای آن گمان ما.',
+    'Complete state only: two-leaved wooden doors with gold-headed nails on stone sills, curtains, carpets, couches, tables, stools, censers, chests and vessels in the columned rooms; each of a kind sourced from the age, its place our judgement.', [228.1, 1.7, 204.7], [266.9, 13.1, 219.5], ['treasury-hall'], 'harem-rooms.js', 1.0, (env) => haremInside(env.era), all),
 ];

@@ -11,7 +11,7 @@ import { SB, vn } from './tachara-geo.js';
 import { taGround, taPlain } from './tachara-ground.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { HALL, ROAD, NLH } from './hundred-stone.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
 import { fires as flames } from './fire.js';
 
 const ss = MathUtils.smoothstep;
@@ -84,7 +84,7 @@ function fires(g, site) {
   const m = new Mesh(merge(met), HALL.lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); HALL.casts(m); m.name = 'hundred-braziers'; g.add(m);
   const f = flames(fl, { w: 0.8, h: 1.15 });
   f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach(([, L, i], j) => { L.u.taLp.value[i].w = 20 * (1 + 0.1 * Math.sin(t * 8.1 + j * 2.3) + 0.06 * Math.sin(t * 19.3 + j * 4.1)); }); };
-  g.add(f); site.add(fireGlow(w.map((q) => q[0]), 4));
+  g.add(f); site.add(siteGlow(w.map((q) => q[0]), 4));
 }
 export const meta = {
   id: 'persepolis-site/hundred-ground', name: { fa: 'زمین تالار صدستون و حیاطش', en: 'The ground of the Hall of a Hundred Columns and its court' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

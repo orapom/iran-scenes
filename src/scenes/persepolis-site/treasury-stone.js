@@ -9,6 +9,7 @@ import { HD, yF as yH } from './hadish-plan.js';
 import { T_AT, yT, yW } from './treasury-plan.js';
 import { setDoors, NO_DOORS } from './door-light.js';
 import { castersOf, addCaster } from './casters.js';
+import { APART, inMain } from './harem-plan.js';
 
 export const NLR = HDS.NLD;                  // lamps (the shared shader loops over as many)
 const SIZE = 4096, HALF = 128, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
@@ -16,6 +17,7 @@ const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty
 export const trU = {
   taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
   taLp: { value: Array.from({ length: NLR }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLR }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
+  trLb: { value: Array.from({ length: NLR }, () => new Vector4(-1e4, 1e4, -1e4, 1e4)) },   // each lamp's own room, terrace x0, x1, z0, z1: walls stop its light
 };
 const casters = new Set(), dir = new Vector3(), last = new Vector3();
 let RT = null, cam = null, count = -1, key = null, keyScene = null;
@@ -50,6 +52,19 @@ const MAIN = `
       if (${IN('p', 143.8, 159.75, 257.8, 273.6)} && h < 7.4) return (0.97 + 0.16 * smoothstep(273.0, 258.0, p.z)) * (0.86 + 0.14 * smoothstep(0.0, 1.6, h));
       if (${IN('p', 144.0, 159.7, 275.0, 281.7)}) return 1.0;
       if (${IN('p', 134.4, 169.3, 248.4, 330.8)} && h < 7.4) return 0.88;`;
+// daylight in the harem's columned rooms as built: from openings high in the walls, over the lower roofs beside them, two in each long side: along each side a strip of light 5.8 m up, stronger at the openings.
+// How bright: a judgement (A), like the openings themselves; the restorers gave the main hall the same.
+const ROOMS = [...APART.map((r) => [...r, inMain(r) ? 0 : 1]), [143.93, 159.72, 257.89, 273.48, 0]], HIGH = `
+    #ifdef TA_ROOF
+      vec3 p = taLoc(P), n = taLoc(P + N) - p; const vec4 RM[${ROOMS.length}] = vec4[${ROOMS.length}](${ROOMS.map((r) => `vec4(${r.slice(0, 4).map(f).join(', ')})`).join(', ')});
+      if (p.x < 30.0 || p.z < 257.0 || p.x > 165.2) return 0.0; float y = p.y - (p.x < 134.5 && p.z > 299.0 ? ${f(yW - yT)} : 0.0); if (y > 6.9) return 0.0;
+      for (int i = 0; i < ${ROOMS.length}; i++) { vec4 R = RM[i]; if (p.x < R.x - 0.75 || p.x > R.y + 0.75 || p.z < R.z - 0.75 || p.z > R.w + 0.75) continue; float e = 0.0, L = R.w - R.z;
+        for (int k = 0; k < 2; k++) { float s = k == 0 ? -1.0 : 1.0, wx = k == 0 ? R.x : R.y; for (int j = 0; j < 2; j++) { vec3 d = vec3(wx, 5.8, R.z + L * (j == 0 ? 0.27 : 0.73)) - vec3(p.x, y, p.z); float r2 = dot(d, d) + 0.5, i1 = inversesqrt(r2); e += 7.0 * max(d.x * s * i1, 0.05) * max(dot(n, d) * i1 + 0.15, 0.0) / (r2 + 2.0); } }
+        return 2.3 * (1.0 - exp(-1.5 * e)) - 0.42; }
+      return 0.0;
+    #else
+      return 0.0;
+    #endif`;
 const WEST = `
       float hw = p.y - ${f(yW - yT)};
       if (${IN('p', 143.7, 159.7, 227.8, 232.8)} && h < 5.2) return 1.04;
@@ -68,8 +83,10 @@ function here(m, era) {
   m.onBeforeCompile = (sh, r) => {
     prev(sh, r); Object.assign(sh.uniforms, trU); let s = sh.fragmentShader;
     s = swap(s, `- ${f(HD.cx)}, P.y - ${f(yH)},`, `, P.y - ${f(yT)},`); s = swap(s, `- ${f(HD.cz)});`, ');'); s = swap(s, 'P + N * 0.056', 'P + N * 0.105');
+    s = swap(s, 'vec3 taLamps(vec3 P, vec3 N) {', `uniform vec4 trLb[${NLR}];\n  vec3 taLamps(vec3 P, vec3 N) { vec2 pq = taLoc(P).xz;`); s = swap(s, 'vec4 L = taLp[i]; if (L.w <= 0.0) continue;', 'vec4 L = taLp[i]; if (L.w <= 0.0) continue; { vec4 B = trLb[i]; if (pq.x < B.x || pq.x > B.y || pq.y < B.z || pq.y > B.w) continue; }');
+    if (C) s = swap(s, 'float nl = max(dot(N, l), 0.0);', 'float nl = max(dot(N, l) * 0.9 + 0.1, 0.05);');   // the pale walls throw a fire's light back on faces turned from it
     const a = s.indexOf('vec3 p = taLoc(P);'), b = s.indexOf('#endif', a); if (a < 0 || b < 0) throw new Error('treasury-stone: the shared sky has changed its shape');
-    sh.fragmentShader = setDoors(s.slice(0, a) + 'vec3 p = taLoc(P); float h = p.y; if (h < -1.6) return 1.0;' + MAIN + (C ? WEST : '') + '\n    ' + s.slice(b), NO_DOORS);
+    sh.fragmentShader = setDoors(s.slice(0, a) + 'vec3 p = taLoc(P); float h = p.y; if (h < -1.6) return 1.0;' + MAIN + (C ? WEST : '') + '\n    ' + s.slice(b), C ? HIGH : NO_DOORS);
   };
   m.customProgramCacheKey = () => ck.call(m) + '-tr' + (C ? 'c' : 't'); return m;
 }
@@ -81,12 +98,16 @@ export const soil = () => { const m = here(HDS.soil(), 'today'); m.polygonOffset
 // the streets and courts: swept pale gravel, hardly any grass
 export const gravel = () => { const m = soil(), prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { prev(sh, r); const a = sh.fragmentShader, b = a.replace(' * 0.7, bl = ', ' * 0.06, bl = ').replace('mix(grav, soil, sk * 0.85)', 'mix(grav, soil, sk * 0.2)').replace('diffuseColor.rgb *= c;', 'c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(1.04, 1.0, 0.94), 0.5) * 1.04; diffuseColor.rgb *= c;'); if (a === b) throw new Error('treasury-stone: the shared ground has changed its shape'); sh.fragmentShader = b; }; m.customProgramCacheKey = () => ck.call(m) + '-gravel'; return m; };
 // the rooms' floors today: trodden pinkish earth, dry straw-yellow grass along the walls' feet and in drifts
+// the harem's unroofed rooms: the same earth under spring grass (its blades: treasury-grass.js)
+export const grassSoil = () => tint(roomSoil(), 'green', '{ float gk = smoothstep(0.3, 0.62, a.g * 0.35 + b.r * 0.4 + d.g * 0.25); c = mix(c, vec3(0.245, 0.275, 0.115) * (0.7 + 0.6 * d.r), 0.72 * gk); }');
 export const roomSoil = () => tint(soil(), 'room', 'c = mix(c, vec3(0.60, 0.485, 0.375) * (0.9 + 0.2 * a.r + 0.12 * (d.g - 0.5)), 0.55 + 0.25 * smoothstep(0.4, 0.7, b.b)); c = mix(c, vec3(0.64, 0.54, 0.32) * (0.8 + 0.4 * d.r), 0.45 * smoothstep(0.55, 0.72, a.g * 0.6 + b.r * 0.4));');
 // the caps: earth, lime and chopped straw, rough as a doormat, washed pale on top; the upright faces smoother and more ochre, stained at the foot
 export const capLook = (m, y = yT) => tint(m, 'cap' + f(y), `
-      { float up = smoothstep(0.25, 0.75, vWn.y); mat2 RT9 = mat2(0.79, 0.61, -0.61, 0.79); vec4 r1 = NZ(RT9 * vWp.xz * 1.27 + 0.3) * 0.5 + NZ(vWp.xz * 2.11 + 0.17) * 0.5, r2 = NZ(RT9 * vWp.xz * 5.1 + 0.7), r3 = NZ(vWp.xz * 0.09), r4 = NZ(vWp.xz * 0.37 + 0.2); float rk = (r1.r - 0.5) * 0.6 * (1.0 - smoothstep(0.012, 0.06, fw)) + (r2.g - 0.5) * 0.55 * (1.0 - smoothstep(0.008, 0.045, fw));
-        vec3 capC = mix(vec3(0.70, 0.60, 0.49), vec3(0.62, 0.515, 0.41), smoothstep(0.35, 0.7, r3.r * 0.6 + r4.b * 0.4)) * (1.0 + rk); capC = mix(capC, vec3(0.76, 0.68, 0.58), 0.4 * smoothstep(0.55, 0.75, r4.g)); capC *= vec3(0.94, 0.875, 0.82); capC = mix(capC, vec3(0.5, 0.47, 0.3), 0.3 * smoothstep(0.7, 0.85, r3.g * 0.5 + r4.r * 0.5));
+      { float up = smoothstep(0.25, 0.75, vWn.y); mat2 RT9 = mat2(0.79, 0.61, -0.61, 0.79); vec4 r1 = NZ(RT9 * vWp.xz * 1.27 + 0.3) * 0.5 + NZ(vWp.xz * 2.11 + 0.17) * 0.5, r2 = NZ(RT9 * vWp.xz * 5.1 + 0.7), r3 = NZ(vWp.xz * 0.09), r4 = NZ(vWp.xz * 0.37 + 0.2); float rk = (r1.r - 0.5) * 0.26 * (1.0 - smoothstep(0.012, 0.06, fw)) + (r2.g - 0.5) * 0.34 * (1.0 - smoothstep(0.008, 0.045, fw));
+        vec3 capC = mix(vec3(0.70, 0.60, 0.49), vec3(0.62, 0.515, 0.41), smoothstep(0.35, 0.7, r3.r * 0.6 + r4.b * 0.4)) * (1.0 + rk); capC = mix(capC, vec3(0.76, 0.68, 0.58), 0.4 * smoothstep(0.55, 0.75, r4.g)); capC *= vec3(0.97, 0.865, 0.8); capC = mix(capC, vec3(0.5, 0.47, 0.3), 0.3 * smoothstep(0.7, 0.85, r3.g * 0.5 + r4.r * 0.5));
         vec3 sideC = c * vec3(0.98, 0.93, 0.87); float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
+        // straw showing in the coat; the lip rubbed through to the darker mud here and there
+        { vec2 sq = mat2(0.6, 0.8, -0.8, 0.6) * vWp.xz; float st = max(smoothstep(0.71, 0.8, NZ(vWp.xz * vec2(1.3, 9.0)).r), smoothstep(0.71, 0.8, NZ(sq * vec2(9.0, 1.3)).b)) * (1.0 - smoothstep(0.004, 0.02, fw)); capC = mix(capC, vec3(0.8, 0.7, 0.5), 0.45 * st); float lipK = smoothstep(0.2, 0.55, vWn.y) * (1.0 - smoothstep(0.6, 0.92, vWn.y)); capC *= 1.0 - 0.3 * lipK * smoothstep(0.5, 0.68, r4.r * 0.6 + r1.g * 0.4); }
         c = mix(sideC, capC, up); bump += (vec2(r1.g, r1.b) - 0.5) * 0.7 * up * (1.0 - smoothstep(0.03, 0.12, fw)) + (vec2(r2.r, r2.b) - 0.5) * 1.0 * up * (1.0 - smoothstep(0.008, 0.04, fw)); }`);
 export const mudCap = () => capLook(ground('mud', {}, 'today'));
 // painted plaster and timber: a flat colour with the hand's unevenness: col [r, g, b]

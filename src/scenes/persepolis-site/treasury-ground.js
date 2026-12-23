@@ -2,23 +2,26 @@
 // sides of the Treasury, the low cut in the terrace they all lie in, held in the west by a rough stone wall; and the night's lamps of both buildings. sinkTreasury() takes the terrace's own rough
 // top, its southern wall and the neighbours' ground down under all this. Today: trodden earth, dry grass, pale gravel, the pines and cypresses round the museum, floodlights.
 // As built: the Treasury's red floors, the harem's greenish-grey ones (the report), bronze braziers (analogy with the gate's; no fitting survives).
-import { Mesh, MeshBasicMaterial, CylinderGeometry, LatheGeometry, Vector2, Vector3, BoxGeometry, AdditiveBlending, DoubleSide, MathUtils, Group } from 'three';
+import { Mesh, MeshBasicMaterial, CylinderGeometry, Vector3, BoxGeometry, MathUtils, Group } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T_AT, T_ROOMS, T_COURTS, T_DOORS, H_ROOMS, H_COURTS, H_DOORS, MUSEUM, RELIEF, floorY, treasuryGroup, yT, yW } from './treasury-plan.js';
 import { SB, vn, rnd } from './tachara-geo.js';
 import { southEdge, topH, toSite, toTerrace } from './frame.js';
 import { houseY } from './east-fort-ground.js';
-import { lampU } from './stone.js';
 import { groundH as hundredH } from './hundred-ground.js';
 import { groundAt as tripylonH } from './tripylon-ground.js';
 import { TP } from './tripylon-plan.js';
 import { yS } from './hadish-plan.js';
-import { ground, stone, gravel, roomSoil, mudCap, plasterWhole, lit, casts, hook, trU, NLR } from './treasury-stone.js';
+import { ground, stone, gravel, grassSoil, roomSoil, mudCap, plasterWhole, lit, casts, hook, trU, NLR } from './treasury-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { cells, shell, capped } from './treasury-mass.js';
 import { trees3d } from './trees3d.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
+import { fires as flames } from './fire.js';
+import { treasuryGrass } from './treasury-grass.js';
+import { lampPool } from './lamp-pool.js';
+import { haremTorches } from './harem-torches.js';
 
 const ss = MathUtils.smoothstep, ni = (q) => (q.index ? q.toNonIndexed() : q), merge = (a) => mergeGeometries(a.map(ni)), Pt = (x, y, z) => toSite(x, y, z);
 const BANK = 270.5;
@@ -41,7 +44,7 @@ export function sinkTreasury(front, others) {
     if (n) { g.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } });
 }
 export function treasuryGround(era = 'today', SUN = null) {
-  const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), red = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
+  const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), gr = new SB(), red = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
   const bump = (x, z) => (C ? 0 : 0.07 * (vn(x * 0.31, z * 0.31, 3) - 0.5) + 0.02 * (vn(x * 1.3, z * 1.3, 2) - 0.5)), H = (x, z) => baseY(x, z) + bump(x, z) * (z > 200 ? 1 : 0);
   // ---------------------------------------------------------------- streets and open ground, in strips so that the cut's edges stay sharp
   const patch = (x0, x1, z0, z1, s = 1.3) => st.grid((a, b) => { const x = x0 + (x1 - x0) * a, z = z0 + (Math.min(z1, southEdge(x) - 0.4) - z0) * b; return [x, H(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0);
@@ -51,7 +54,7 @@ export function treasuryGround(era = 'today', SUN = null) {
   const T = (q) => [q[0] + T_AT[0], q[1] + T_AT[0], q[2] + T_AT[1], q[3] + T_AT[1]], floor = (b, q, e = 0.06, up = 0.03) => { const [x0, x1, z0, z1] = [q[0] - e, q[1] + e, q[2] - e, q[3] + e], ramp = x1 > 129 && x0 < 134 && z1 > 296, s = C && !ramp ? 60 : ramp ? 0.7 : 1.5; b.grid((a, c) => { const x = x0 + (x1 - x0) * a, z = z0 + (z1 - z0) * c; return [x, floorY(x, z) + up + bump(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0); };
   for (const q of [...T_ROOMS, ...T_DOORS]) floor(C ? red : rm, T(q)); for (const q of T_COURTS) floor(C ? st : rm, T(q), 0, 0.01);
   if (C) for (const q of [[52.0, 64.87, 47.42, 52.1], [52.0, 64.87, 67.5, 72.16], [47.16, 52.0, 53.1, 66.53], [64.87, 69.57, 53.1, 66.53], [57.4, 61.83, 98.01, 111.34]]) floor(red, T(q), 0, 0.055);
-  const inMuseum = (q) => q[0] > MUSEUM[0] - 1 && q[2] > MUSEUM[2] - 1; for (const q of [...H_ROOMS, ...H_DOORS]) { if (inMuseum(q)) continue; floor(rm, q, 0.06, q[1] < 129.5 && q[2] > 299 ? 0.1 : 0.03); } for (const q of H_COURTS) floor(C ? rm : st, q, 0, C ? 0.03 : 0.0);
+  const inMuseum = (q) => q[0] > MUSEUM[0] - 1 && q[2] > MUSEUM[2] - 1; for (const q of [...H_ROOMS, ...H_DOORS]) { if (inMuseum(q)) continue; floor(C ? rm : gr, q, 0.06, q[1] < 129.5 && q[2] > 299 ? 0.1 : 0.03); } for (const q of H_COURTS) floor(C ? rm : st, q, 0, C ? 0.03 : 0.0);
   // the steps down from the street into the harem's first room, at the foot of the stair in the hall's corner
   for (let i = 0; i < 5; i++) { const y = -2.42 - 0.134 * (i + 1); sb.box(145.6, 148.75, yT - 0.3, y, 199.4 + i * 0.34, 199.76 + i * 0.34, { id: r(), fin: C ? 0.1 : 0.7, skip: '-y' }); }
   // ---------------------------------------------------------------- the wall that holds the higher ground in the west: rough courses
@@ -63,10 +66,10 @@ export function treasuryGround(era = 'today', SUN = null) {
   // the higher ground's edge behind it
   st.grid((a, b) => { const x = 124.4 + 8.8 * a, z = 229.8 + 26 * b; return [x, upper(x, z, C) - (z > 254 ? 0.03 : 0), z]; }, 6, 18, [0, 1, 0], 0.5, 0); st.grid((a, b) => { const x = 118 + 7.9 * a, z = 256 + 40.4 * b; return [x, upper(x, z, C) - 0.02 - 0.3 * (1 - a), z]; }, 6, 28, [0, 1, 0], 0.5, 0);
   const M = (b, m, n) => { if (!b.tris) return; const o = new Mesh(b.build(), m); o.name = n; hook(o); g.add(o); return o; };
-  M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(red, ground('plaster', { foot: -50, top: 90, color: 0xb87258 }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
+  M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0xb87258 }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
   M(bank, C ? ground('plaster', { foot: -50, top: 90, color: 0xcfc0a6 }) : roomSoil(), 'treasury-bank');
   for (let i = 0; i < NLR; i++) trU.taLp.value[i].set(0, -999, 0, 0);
-  if (C) fires(g, site); else { fittings(g); if (SUN) grove(g, SUN); }
+  if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); if (SUN) grove(g, SUN); }
   return site;
 }
 // the pines and cypresses round the museum (satellite, photographs)
@@ -88,16 +91,20 @@ function fittings(g) {
   const T = (geo, m, n) => { const o = new Mesh(geo, m); o.name = n; o.userData.noCollide = true; casts(o); hook(o); g.add(o); }; T(merge([...post, ...rope]), lit(taPlain(0x8d8a83, 0.6)), 'treasury-ropes');
   const R = RELIEF.east, L = [[[R.x - 1.3, yT + 0.3, R.z - 3.05], [R.x, yT + 1.3, R.z + 0.6], 2.3, 0.1], [[R.x - 5.5, yT + 0.3, R.z + 2.6], [R.x, yT + 1.5, R.z + 0.4], 1.2, 0.5], [[147.4, yT + 0.3, 242.6], [148.4, yT + 5, 249], 8, 0.45], [[156.2, yT + 0.3, 242.6], [155, yT + 5, 249], 8, 0.45], [[175.8, yT + 0.3, 262], [171.1, yT + 4, 268], 9, 0.1], [[175.8, yT + 0.3, 300], [171.1, yT + 4, 294], 9, 0.1],
     [[TX + 7.6, yT + 1.1, TZ + 8.4], [TX + 38, yT + 0.1, TZ + 20], 20, 0.45], [[TX + 7.9, yT + 1.1, TZ + 36.4], [TX + 28, yT + 0.1, TZ + 60], 20, 0.45], [[TX + 34.4, yT + 1.1, TZ + 94], [TX + 50, yT + 0.1, TZ + 110], 20, 0.4], [[125.6, yW + 1.3, 314], [96, yW, 316], 20, 0.3]];
-  L.slice(0, NLR).forEach(([p, a, pw, cone], i) => { const P = Pt(...p), D = Pt(...a).sub(P).normalize(); trU.taLp.value[i].set(P.x, P.y, P.z, pw * 0.4); trU.taLd.value[i].set(D.x, D.y, D.z, cone); bx.push(new BoxGeometry(0.24, 0.16, 0.16).translate(p[0], p[1] - 0.2, p[2])); });
-  trU.taLc.value.set(1.0, 0.56, 0.25); T(merge(bx), lit(taPlain(0x77756f, 0.6)), 'treasury-floodlights');
+  const pool = L.map(([p, a, pw, cone]) => { const P = Pt(...p), D = Pt(...a).sub(P).normalize(); bx.push(new BoxGeometry(0.24, 0.16, 0.16).translate(p[0], p[1] - 0.2, p[2])); return { p: P, pw: pw * 0.4, d: [D.x, D.y, D.z, cone] }; });
+  // the museum's own lamps under its ceilings (where they hang: A)
+  const rooms = [[[147.5, 252.5], [155.7, 252.5]], [[147.5, 263.6], [155.7, 263.6], [151.6, 270.6]], [[140.7, 266]], [[162.8, 266]], [[167.6, 255]], [[167.6, 266]], [[167.6, 277]], [[136.1, 262]], [[136.1, 275]]], box = [[143, 160.5, 240, 257], [143, 160.6, 257, 274.4], [138.6, 142.9, 257, 274], [160.7, 165, 257, 274], [165.4, 169.9, 248, 282], [165.4, 169.9, 248, 282], [165.4, 169.9, 248, 282], [134, 138, 257, 282], [134, 138, 257, 282]]; rooms.forEach((q, i) => q.forEach(([x, z]) => pool.push({ p: Pt(x, yT + (i < 2 ? 5.6 : 3.5), z), pw: i < 2 ? 0.95 : 0.6, k: i < 2 ? 2 : 1, d: [0, -1, 0, -0.6], b: box[i] })));
+  trU.taLc.value.set(1.0, 0.56, 0.25); T(merge(bx), lit(taPlain(0x77756f, 0.6)), 'treasury-floodlights'); drive(g.children[g.children.length - 1], lampPool(pool, SLOTS));
 }
+// the pool (lamp-pool.js) hung on a mesh that is drawn in every frame
+const drive = (o, pool, also) => { const v = new Vector3(), own = o.onBeforeRender; o.frustumCulled = false; o.onBeforeRender = (r, s, c, ...a) => { own?.call(o, r, s, c, ...a); v.setFromMatrixPosition(c.matrixWorld); pool(v, performance.now() / 1000); also?.(); }; };
+const SLOTS = { P: trU.taLp.value, D: trU.taLd.value, B: trU.trLb.value };
 function fires(g, site) {
-  const X = T_AT[0], Z = T_AT[1], S = 0.8, at = [[X + 54.6, yT, Z + 54.4], [X + 62.2, yT, Z + 65.2], [X + 23.6, yT, Z + 44.7], [X + 23.6, yT, Z + 59.6], [X + 20.2, yT, Z + 17.6], [X + 50.7, yT, Z + 17.6], [X + 45.4, yT, Z + 104.6], [147.2, yT, 246.2], [156.2, yT, 246.2], [148.4, yT, 267.7]].slice(0, NLR), met = [], fl = [], w = [];
+  const X = T_AT[0], Z = T_AT[1], S = 0.8, at = [[X + 54.6, yT, Z + 54.4], [X + 62.2, yT, Z + 65.2], [X + 23.6, yT, Z + 44.7], [X + 23.6, yT, Z + 59.6], [X + 20.2, yT, Z + 17.6], [X + 50.7, yT, Z + 17.6], [X + 45.4, yT, Z + 104.6], [X + 16, yT, Z + 90.5], [X + 16.5, yT, Z + 115.5], [146.4, yT, 245.6], [157.0, yT, 245.6], [145.0, yT, 267.65], [158.4, yT, 263.65], [155.2, yT, 254.6]], met = [], w = [], fl = [], hall = [143, 160.6, 257, 274.4], porch = [138, 166, 226, 257];
   at.forEach(([x, y, z], i) => { for (let k = 0; k < 3; k++) { const a = k * 2.094; met.push(new CylinderGeometry(0.02, 0.03, S, 5).translate(0, S / 2, 0).rotateZ(0.14).rotateY(a).translate(x + Math.cos(a) * 0.13, y, z - Math.sin(a) * 0.13)); } met.push(new CylinderGeometry(0.33, 0.14, 0.22, 16, 1, true).translate(x, y + S + 0.07, z), new CylinderGeometry(0.34, 0.34, 0.03, 16).translate(x, y + S + 0.16, z));
-    for (const [k, h, dx, dz] of [[1, 1, 0, 0], [0.7, 0.72, 0.09, -0.05], [0.62, 0.6, -0.09, 0.06], [0.45, 0.62, 0.0, 0.01]]) fl.push(new LatheGeometry([[0.1, 0], [0.165, 0.09], [0.17, 0.18], [0.13, 0.32], [0.075, 0.46], [0.03, 0.6], [0, 0.7]].map(([q, e]) => new Vector2(q * k, e * h)), 12).translate(x + dx, y + S + 0.17, z + dz)); const p = Pt(x, y + S + 0.5, z); w.push(p); trU.taLp.value[i].set(p.x, p.y, p.z, 16); trU.taLd.value[i].set(0, 1, 0, -2); });
+    fl.push({ x, y: y + S + 0.14, z }); w.push({ p: Pt(x, y + S + 0.55, z), pw: 14, k: 2.2, b: i > 10 && i < 13 ? hall : i > 8 ? porch : null }); });
   trU.taLc.value.set(1.0, 0.52, 0.22); const m = new Mesh(merge(met), lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true }, 'complete')); casts(m); hook(m); m.name = 'treasury-braziers'; g.add(m);
-  const fm = new MeshBasicMaterial({ color: 0xff7a26, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), f = new Mesh(merge(fl), fm); f.renderOrder = 3; f.userData.noCollide = true;
-  f.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; fm.opacity = Math.min(1, k * 1.2) * 0.6; for (let i = 0; i < w.length; i++) trU.taLp.value[i].w = 16 * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }; g.add(f); site.add(fireGlow(w, 3.6));
+  const f = flames(fl, { w: 0.72, h: 0.95 }); g.add(f); const t = haremTorches(g); drive(f, lampPool([...w, ...t.lamps], SLOTS)); site.add(siteGlow(w.map((q) => q.p), 3.6), t.glow);
 }
 export const meta = {
   id: 'persepolis-site/treasury-ground', name: { fa: 'زمین خزانه و حرم‌سرا', en: 'The ground of the Treasury and the harem' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

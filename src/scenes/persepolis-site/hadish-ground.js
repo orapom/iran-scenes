@@ -9,7 +9,7 @@ import { toSite } from './frame.js';
 import { stone, ground, soil, lit, casts, hook, hdU, NLD } from './hadish-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { fireGlow } from './complete-light.js';
+import { siteGlow } from './complete-light.js';
 import { fires as flames } from './fire.js';
 
 const Pt = (u, y, v) => toSite(HD.cx + u, y, HD.cz + v), ni = (q) => (q.index ? q.toNonIndexed() : q), merge = (a) => mergeGeometries(a.map(ni));
@@ -43,7 +43,7 @@ function fires(g, site) {
     fl.push({ x: u, y: y + S + 0.13, z: v }); const p = Pt(u, y + S + 0.5, v); w.push(p); hdU.taLp.value[i].set(p.x, p.y, p.z, 11); hdU.taLd.value[i].set(0, 1, 0, -2); });
   hdU.taLc.value.set(1.0, 0.52, 0.22); const m = new Mesh(merge(met), lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); m.name = 'hadish-braziers'; g.add(m);
   const f = flames(fl, { w: 0.74, h: 1.04 });
-  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); for (let i = 0; i < w.length; i++) hdU.taLp.value[i].w = 11 * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }; g.add(f); site.add(fireGlow(w, 3.6));
+  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); for (let i = 0; i < w.length; i++) hdU.taLp.value[i].w = 11 * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }; g.add(f); site.add(siteGlow(w, 3.6));
 }
 export const meta = {
   id: 'persepolis-site/hadish-ground', name: { fa: 'حیاط هدیش', en: 'The Hadish\'s court' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

@@ -7,9 +7,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T_COLS, H_COLS, HT, HM, floorY, treasuryGroup, yT, yW } from './treasury-plan.js';
 import { SB, rnd, vn } from './tachara-geo.js';
 import { columnGeo } from './hadish-columns.js';
-import { shaft, bracket, CAP } from './treasury-timber.js';
+import { bracket, CAP } from './treasury-timber.js';
 import { taPlain } from './tachara-ground.js';
 import { stone, ground, lit, casts, hook } from './treasury-stone.js';
+import { BELL, turned } from './harem-column.js';
 
 export const BASE = { plinth: 0.3675, ph: 0.16, R: 0.357, th: 0.16, fil: 0.29, fh: 0.024, shaft: 0.285 };
 export const baseTop = (k) => (k === 'p' ? BASE.ph : 0) + (k === 'p' ? BASE.th : 0.17) + BASE.fh;
@@ -47,9 +48,9 @@ export function treasuryColumns(era = 'today') {
     [[near, 0], [far, 58]].forEach(([b, d]) => { const m = new Mesh(b.build(), mat), h = new Group(); m.userData.noCollide = true; m.position.set(-cx, -yT, -cz); m.name = 'treasury-bases-' + k; h.add(m); lod.addLevel(h, d); hook(m); if (!d) casts(m); }); g.add(lod);
   }
   // the harem: what the report found in place today; as built the service rooms, the apartments, the west wing
-  const bell = [], put = (x, z, y, h, i, whole) => { const q = columnGeo({ h, whole, seed: i * 1.9, fine: !C || i < 0 }); q.rotateY(i * 1.3); q.translate(x, y - 0.02, z); bell.push(q); };
+  const bell = [], put = (x, z, y, h, i, whole) => { const q = columnGeo({ h, whole, seed: i * 1.9, fine: !C || i < 0 }); q.scale(BELL.k, BELL.k, BELL.k); q.rotateY(i * 1.3); q.translate(x, y - 0.02, z); bell.push(q); };
   if (!C) [[96.2, 322.9, 0.68], [93.1, 306.2, 0.6], [59.9, 304.1, 0.66], [119.4, 339.4, 0.55], [122.3, 342.2, 0.68], [165.3, 208.4, 0.6], ...H_COLS.north.slice(0, 4).map(([x, z], i) => [x, z, i === 2 ? 0.45 : 0.62])].forEach(([x, z, h], i) => { put(x, z, floorY(x, z), h, i + 1, h > 0.65); solid.push([x, z, floorY(x, z), 0.5, 0.42]); });
-  else for (const [L, H, y, ax] of [[H_COLS.west, HM.wBeam, yW, 'u'], [H_COLS.south, HM.wBeam, yT, 'u'], [H_COLS.north, HM.porch, yT, 'u']]) L.forEach(([x, z], i) => { const y0 = Math.max(y, floorY(x, z)); put(x, z, y0, 0.68, i, true); shaft(posts, x, y0 + 0.62, y + H - CAP.h, z, 0.25, 12, r()); bracket(wood, x, y + H - CAP.h, z, ax, { far: true, id: r() }); solid.push([x, z, y0, H, 0.42]); });
+  else for (const [L, H, y, ax] of [[H_COLS.west, HM.wBeam, yW, 'u'], [H_COLS.south, HM.wBeam, yT, 'u'], [H_COLS.north, HM.porch, yT, 'u']]) L.forEach(([x, z], i) => { const y0 = Math.max(y, floorY(x, z)); put(x, z, y0, 0.68, i, true); turned(posts, x, y0 + BELL.top - 0.03, y + H - CAP.h, z, r(), 16); bracket(wood, x, y + H - CAP.h, z, ax, { far: true, id: r() }); solid.push([x, z, y0, H, 0.42]); });
   { const m = new Mesh(mergeGeometries(bell), stone({ fresh: C, seed: 3.3 })); m.name = 'harem-bases'; m.userData.noCollide = true; casts(m); hook(m); g.add(m); }
   if (C) {
     const pm = taPlain(0xffffff, 0.85); pm.map = lozenges(); const T = (geo, m, n) => { const o = new Mesh(geo, m); o.name = n; o.userData.noCollide = true; casts(o); hook(o); g.add(o); };

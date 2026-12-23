@@ -7,6 +7,7 @@ import { terraceGroup, topH } from './frame.js';
 import { SB, rnd, vn } from './tachara-geo.js';
 import { taPlain } from './tachara-ground.js';
 import { WEST } from './edge-light.js';
+import { apaFires } from './apadana-stone.js';
 import { put, ring, roof } from './mudworks.js';
 import { shaft, bracket, CAP } from './treasury-timber.js';
 import { cushion } from './garrison-columns.js';
@@ -42,7 +43,7 @@ function asBuilt(site, r) {
   for (const [x0, x1, z0, z1] of [[33.6, 41.4, 18.4, 47], [4, 98, 47, 52.4]]) for (let z = z0; z < z1 - 0.1; z += 1.35) for (let x = x0 - (Math.round(z / 1.35) % 2) * 0.8; x < x1; x += 1.9) { const a = Math.max(x, x0), b = Math.min(x + 1.9, x1), y = topH((a + b) / 2, z); if (b - a > 0.2) st.box(a + 0.005, b - 0.005, y - 0.1, y + 0.045, z + 0.005, Math.min(z + 1.345, z1), { id: r(), skip: '-y' }); }
   // the two porches at the terrace's edge west of the Apadana: 2 x 4 wooden columns each under a flat roof, open to the plain and to the palace
   for (const z of [73.6, 172.6]) { const xs = [-20.8, -17.0], zs = [-5.7, -1.9, 1.9, 5.7]; for (const x of xs) for (const q of zs) { cushion(st, x, y0, z + q, { id: r() }); shaft(wood, x, y0 + 0.2, y0 + 4.6 - CAP.h, z + q, 0.24, 14, r()); bracket(wood, x, y0 + 4.6 - CAP.h, z + q, 'v', { id: r(), far: true }); } for (const x of xs) wood.box(x - 0.16, x + 0.16, y0 + 4.6, y0 + 4.95, z - 7.2, z + 7.2, { id: 0.4 }); const R = [-22.2, -15.6, z - 7.2, z + 7.2]; roof({ wood, earth: w }, R, y0 + 4.95, y0 + 5.7); ring(w, R, y0 + 5.7, { h: 0.55, p: 0.85, cope: 0.14, th: 0.4 }); }
-  put(site, WEST, st, WEST.stone({ fresh: true, seed: 3.1 }), 'court-paving'); put(site, WEST, w, WEST.ground('plaster', { foot: 2.6, top: 9 }), 'court-porches'); put(site, WEST, wood, WEST.ground('beam', { color: 0xd8cfc6 }), 'court-porch-timber'); return site;
+  put(site, WEST, st, apaFires(WEST.stone({ fresh: true, seed: 3.1 })), 'court-paving'); put(site, WEST, w, WEST.ground('plaster', { foot: 2.6, top: 9 }), 'court-porches'); put(site, WEST, wood, WEST.ground('beam', { color: 0xd8cfc6 }), 'court-porch-timber'); return site;
 }
 export const meta = {
   id: 'persepolis-site/court-things', name: { fa: 'سنگ‌ها، طناب‌ها و اتاقک‌های حیاط‌ها', en: 'The courts\' stones, ropes and huts' }, kind: 'prop', place: 'persepolis-site', made: 'code',

@@ -175,6 +175,19 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Night | 14 braziers, light to ≈ 24 m (1/r²) | A, low |
 | Grades and reasoning | `src/scenes/persepolis-site/PLAN.md#complete-apadana` | — |
 
+## The harem
+From the 1953 excavation report, pp. 255-263, figs 105-108 (full text: archive.org, oip68). What is judgement: PLAN.md, "The harem again".
+
+| Fact | Value |
+|---|---|
+| Column, floor to beams | 6.195 m, of it 5.665 m wood; base top 0.475-0.52 m across for the shaft; base 0.775-0.80 m wide |
+| Niche (rock-cut wall, room 4) | 1.90 m high, 1.68-1.70 m wide at the face, 1.00-1.02 m inside, steps 0.17 m, sill 1.27 m (0.93-1.05 m in the other rooms) |
+| Sockets between the niches | 13 cm wide, 20 cm deep, 2.30 m above the floor |
+| Doorways of main rooms | average 1.35 m, stone sills 4-16 cm over the floor, doors into the room; to side rooms 0.98-1.00 m, no sill, no door |
+| Floors | greenish-grey plaster on mud and straw; stamped earth in the northern rooms; no red floor anywhere |
+| Walls | mud plaster 3-5 cm, greenish-grey finish 5 mm |
+| Finds in the west wing | 28 bronze nails with gold caps, gold rosette, button and globe, two large coarse vessels, traces of burnt furniture and fabrics in the main rooms |
+
 ## Inscriptions
 
 No inscription text is used. The gate's inscription panels and the Apadana's panels are drawn as rows of unreadable

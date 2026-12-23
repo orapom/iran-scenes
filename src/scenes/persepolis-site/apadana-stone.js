@@ -78,7 +78,7 @@ const COMMON = /* glsl */`
   }
   vec3 apaLamps(vec3 P, vec3 Nw) {
     vec3 acc = apaRows(P, Nw);
-    #ifdef STAIR
+    #if defined(STAIR) && !defined(FRESH)
       return acc;   // the columns' floodlights stand behind and above the stairs
     #endif
     for (int i = 0; i < ${NLAMP}; i++) {
@@ -510,6 +510,14 @@ export const APA_ROOF_GLSL = /* glsl */`
     }
     return vec2(sun, sky);
   }`;
+
+// as built: the light of the Apadana's braziers on a ground or wall of another part (its shader has vWp and vWn, world), by night
+export function apaFires(m) {
+  const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { prev?.(sh, r); Object.assign(sh.uniforms, { aLampP: apaLampU.aLampP, aLampCol: apaLampU.aLampCol, fireK: lampU.lampK }); const a = sh.fragmentShader; sh.fragmentShader = a.replace('void main() {', `uniform vec4 aLampP[${NLAMP}]; uniform vec3 aLampCol; uniform float fireK;\nvoid main() {`).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      if (fireK > 0.001) { float ac = 0.0; vec3 aN = normalize(vWn); for (int i = 0; i < ${NLAMP}; i++) { vec4 L = aLampP[i]; vec3 d = L.xyz - vWp; float r2 = dot(d, d) + 0.5; if (L.w <= 0.0 || r2 > 576.0) continue; ac += L.w * max(dot(d, aN), 0.0) * inversesqrt(r2) / (r2 + 6.0) * (1.0 - smoothstep(144.0, 576.0, r2)); } reflectedLight.directDiffuse += material.diffuseColor * aLampCol * ac * fireK; }`); if (!sh.fragmentShader.includes('float ac = 0.0')) throw new Error('apaFires: the shader has changed its shape'); };
+  m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + '-apaF'; return m;
+}
 
 // wraps a complete-state material: the roof shade (APA_ROOF_GLSL) on the sun, sky and fill, the braziers (apaLampU,
 // set by apadana-ground.js in the complete state) and, unless it has them, the complete state's moon and fill
