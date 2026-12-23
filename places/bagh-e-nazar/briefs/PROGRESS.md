@@ -82,3 +82,22 @@ Spots for the scorer that moved with the statue's pool: statue:today:day:86,0,-7
 Trick: python3 sculpt/relief.py out.png x draws the relief in a minute without making the mesh; sculpt/look.py shows a packed mesh without a browser
 For the coordinator (shared): the parts page builds a part and frames it at once, so a part whose mesh is fetched shows empty; ours hold the place with an unseen box, but build() returning a promise would be better served in src/pages/parts.js. Commons keeps the photos' time and lens (imageinfo, iiprop=metadata): with the sun in the picture this gives the bearing; other scenes placed from photos should be checked so
 DONE
+06:05 round 8 started: read the task, methods, notes, review
+06:08 aerial turned again without its grid lines and measured by brightness: cross avenue bends, its southern strip is the same path (its line runs on to a pale opening at u -32.5, v 68-77; whole length then 136 m, published 135); playground 3.5 degrees
+06:10 new lines in layout.js: cross avenue, plaza beds and walk, playground turned, the two streets by the aerial; first plan picture
+06:13 plan laid over the aerial: fits; written: turf and grass in three rings with worn earth from one map, lawns 0.26 m under the paths, sunken bed, trees meeting over the building path, beasts on level ground with contact shade, slab joints; first pictures
+06:15 first pictures good (grass, canopy, beasts, beds); second round: tones, litter, bark; then the statue's setting, king, stones, statue
+06:20 statue sculpted anew (hair, legs, globe), king modelled, stones, three blocks of flats with their windows, wall ends at the frame; second round of pictures
+06:25 third round: king smoother, hair calmer, pear stone, board, weeds, cypresses paler, night grass; next: times, then the other spots
+06:29 went on after a stop from outside; files intact; times again
+06:31 NOTES, README, CHANGELOG written (two gaps marked @@ in CHANGELOG); times wait for a free browser
+06:34 times under 6 everywhere, 0.4-0.6 dearer in path and avenue: grass costs nothing, it is the new crowns; broadleaf levels nearer
+06:41 grass and sward trimmed; six spots seen, good; rest of the spots
+06:47 phone, map, parts, change of state good; then nights, walks, start-up, last times
+06:55 plan over the aerial fits, dashes gone; walks and start-up good; last times
+06:57 step before the building's door closed to the path (the walk had stopped there); sward read once, oranges' levels nearer: times again
+07:03 round 8 done: all six points; least GPU ms before/now: set 5.76/5.50, night 5.69/5.37, 1891 5.03/5.41, 1891 night 5.07/5.33, gate 5.03/5.16, path 4.74/5.27, statue 3.37/3.37; walks, change of state, phone, map, parts, console, check-places good; frozen copy in pub8; servers stopped
+Spots for the scorer, new: lawn2:today:day:-57.5,0,2,1.9,-0.12 (like commons-20) cross:today:day:-25,0,47.6,1.35,0 (cross avenue) man:complete:day:4.4,0,40.5,3.3,-0.05 corner:today:day:80,0,-76,1.6,-0.25. All old spots stay
+Trick: osm/rot.py without its lines gives a clean aerial to measure by brightness (edges at half height of 2 m wide strips); lines finer than a pixel in a shader must be widened to fwidth and paled, else they break into dashes
+For the coordinator (shared): OpenStreetMap's streets can lie 10 m off beside a place: lay them over the aerial before moving the place. src/lib/people.js lacks an outfit with robe, open cloak and turban: ours is put together in life.js (OUTFITS.cloakTurban), worth moving into the library. The parts viewer shows grass empty (it follows the eye) and asks a 'material' part for a Material
+DONE

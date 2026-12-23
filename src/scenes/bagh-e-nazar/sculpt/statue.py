@@ -12,9 +12,9 @@ def trowel(x, y, z, a=.0026):
     u = x + z * .8; return a * (S(u * 71 + 2.2 * S(y * 5.1 + u * 9)) * S(y * 9.3 + 1.7 * S(u * 23)) + .6 * S(u * 133 + 3 * S(y * 11)) * S(y * 17 + u * 40) + .5 * S(u * 29 + y * 31 + 2 * S(y * 47)))
 def body(p):
     x, y, z = p; d = None
-    # legs: broad straight trousers that nearly touch, their backs flaring to the ground; blunt shoes
+    # legs: broad straight trousers that nearly touch, 0.23 m each from the hem to the shoe; blunt shoes
     for s, xa, xb in ((-1, -.129, -.137), (1, .141, .145)):
-        l = flat(p, (xa, 1.03, 0), (xb, .16, -.012), .122, .107, .92); l = smin(l, flat(p, (xb, .3, -.05), (xb + s * .03, .02, -.09), .085, .125, .7, -.05), .06)
+        l = flat(p, (xa * .92, 1.03, 0), (xb * .92, .13, -.012), .119, .112, .92); l = smin(l, flat(p, (xb * .92, .3, -.05), (xb * .92, .02, -.07), .09, .098, .8, -.05), .05)
         a = np.arctan2(z, x - xb); l = l + .0035 * S(a * 7 + s + y * 3) * step(1.0, .5, y) + .008 * step(.6, .1, y) * S(a * 9 + y * 11) * step(.05, -.05, z)
         f = smin(ell(p, (xb + s * .004, .07, .06), (.071, .088, .12)), ell(p, (xb + s * .01, .045, .15), (.066, .058, .085)), .04); f = f + .0022 * S(y * 150 + z * 30) * step(.12, .02, y); l = smin(l, f, .03); d = l if d is None else np.minimum(d, l)
     d = smin(d, box(p, (.0, .5, -.12), (.2, .48, .02), .015) + .009 * S(x * 47 + 2 * S(y * 7)), .05)
@@ -63,16 +63,17 @@ def head(p):
     bd = np.where(y > 2.085, bd + (y - 2.085) * .5, bd); tip = smin(cone(p, (0, 1.95, .108), (0, 1.905, .122), .034, .04), ell(p, (0, 1.892, .124), (.047, .02, .036)), .008) + .0024 * S(x * 330 + S(y * 60)); lob = np.abs(((x + .06) / .0165) % 1 - .5) * .0165; tip = smin(tip, length(lob, y - 1.886, np.maximum(np.abs(z - .124) - .03, 0) + np.maximum(np.abs(x) - .04, 0) * 3) - .0085, .003)
     h = smin(h, smin(bd, tip, .01), .006); h = smax(h, -ell(p, (0, 2.036, .148), (.034, .0035, .014)), .003); h = smin(h, ell(p, (0, 2.029, .126), (.026, .0088, .013)), .003); h = smin(h, ell(q, (.01, 2.043, .131), (.017, .0055, .01)), .002)
     m = path(q, [((.003, 2.066, .147), .0125), ((.034, 2.058, .138), .0115), ((.064, 2.05, .114), .0092), ((.092, 2.056, .082), .0045)], .006) - .0013 * S(A * 300 + y * 380); h = smin(h, m, .003)
-    # the hair: on each side four long locks that spring from under the crown, wave down and out, each of three strands, each rolled up in a knob
+    # the hair: on each side three thick locks that spring from under the crown, wave down and out, each of three strands, each rolled up in a big knob
     for sd, far in ((-1, .297), (1, .345)):
         xs = x0 * sd; t = np.clip((xs - .085) / (far - .085), 0, 1); H = None
-        for i in range(4):
-            top = 2.182 - i * .028; end = (2.085 if sd < 0 else 2.108) - i * .053; ph = i * .8 + sd; yy = top + (end - top) * t ** (.62 + .12 * i) + .0135 * S(xs * 78 + ph) * step(0, .25, t); zz = -.012 + .013 * (i % 2) + .008 * S(xs * 60 + ph) - .02 * t; ex = np.maximum(.085 - xs, 0) + np.maximum(xs - far + .02, 0)
-            k = length(ex, (y - yy) * .92, (z0 - zz) * .56) - .033; k = k - .0052 * np.cos((y - yy) * 6.283 / .021) * step(.036, .02, np.abs(y - yy)); kn = length(xs - far + .012, y - end, z0 - .0); sp = np.arctan2(y - end, xs - far + .012); kk = length(kn * 1.0, 0) - .031 - .0035 * S(sp * 1 + kn * 0 + length(xs - far + .012, y - end) * 210); back = ell((xs, y, z0), (far - .02, end, -.055), (.034, .03, .04)); k = smin(smin(k, kk, .004), back, .012); H = k if H is None else smin(H, k, .004)
+        for i in range(3):
+            top = 2.176 - i * .042; end = (2.082 if sd < 0 else 2.104) - i * .071; ph = i * .8 + sd; yy = top + (end - top) * t ** (.62 + .12 * i) + (.0105 * S(xs * 55 + ph) + .005 * S(xs * 97 + 2.3 * ph)) * step(0, .25, t); zz = -.012 + .013 * (i % 2) + .008 * S(xs * 60 + ph) - .02 * t; ex = np.maximum(.085 - xs, 0) + np.maximum(xs - far + .02, 0)
+            k = length(ex, (y - yy) * .92, (z0 - zz) * .74) - .0415; k = k - (.0042 + .0012 * S(xs * 31 + ph)) * np.cos((y - yy) * 6.283 / .0275 + .5 * S(xs * 40)) * step(.046, .026, np.abs(y - yy)); kn = length(xs - far + .012, y - end, z0 - .0); sp = np.arctan2(y - end, xs - far + .012); kk = length(kn * 1.0, 0) - .041 - .004 * S(sp * 1 + kn * 0 + length(xs - far + .012, y - end) * 165); back = ell((xs, y, z0), (far - .02, end, -.055), (.042, .038, .045)); k = smin(smin(k, kk, .005), back, .012); H = k if H is None else smin(H, k, .004)
         h = smin(h, H, .008)
     # the crown: a double band, four stepped battlements leaning out, chipped, and the great globe, fluted low down, an iron ring on top
     r = length(x, z); a = np.arctan2(x, z) + .1; Rb = .121 + np.maximum(y - 2.245, 0) * .4; h = smin(h, np.maximum(np.abs(r - .121) - .016, np.abs(y - 2.225) - .034), .006); h = smin(h, length((r - .137), np.abs(y - 2.208) - .0) - .006, .004); h = smin(h, length(r - .137, y - 2.25) - .005, .004)
     k4 = a / (np.pi / 2); da = np.abs(k4 - np.round(k4)) * 2; arc = da * (np.pi / 4) * .15; chip = .006 * S(a * 37 + 1.3) + .004 * S(a * 91); tp = 2.268 + np.where(arc < .031, .108, np.where(arc < .062, .072, np.where(arc < .09, .036, .0))) + chip; cr = np.maximum(np.maximum(np.abs(r - Rb) - .0155, y - tp), 2.22 - y) * .75; h = smin(h, cr, .005)
+    h = smin(h, cone(p, (0, 2.2, 0), (.012, 2.35, 0), .121, .127), .004)   # the globe sits closed on the crown
     gy = y - 2.42; gr = length(x0 - .022, gy * .985, z0) - .161; gl = gr + .0048 * np.abs(S(np.arctan2(x0 - .022, z0) * 11)) ** .7 * step(.13, -.05, gy) * step(.0, .06, length(x0 - .022, z0)); h = smin(h, gl, .008); h = np.minimum(h, length(length(x0 - .024, y - 2.588) - .024, z0) - .0058)
     h = smin(h, cone(p, (0, 1.84, -.012), (0, 2.02, .0), .102, .092), .03); return np.maximum(h + trowel(x0, y, z0, .0012), 1.845 - y)
 if __name__ == '__main__':

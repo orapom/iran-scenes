@@ -44,7 +44,7 @@ function build(ctx) {
     flock: { yMin: 20, yMax: 40, zMin: 60, zMax: 120 },
     explore: {
       bounds: OUTLINE.map(([x, z]) => [x * 0.985, z * 0.99]), ground: [G.userData.floor, ...st.floors], solids: () => st.solids, posts: [...F.posts.filter(([x, z]) => Math.abs(x) < 110 && Math.abs(z - 27) < 125), ...st.posts],
-      eye: 1.6, step: 0.36, head: 1.9, radius: 0.3, cell: 0.15, fly: { maxY: 90, up: 16 },
+      eye: 1.6, step: 0.42, head: 1.9, radius: 0.3, cell: 0.15, fly: { maxY: 90, up: 16 },
     },
     update(t, dt, camera) {
       // a tall screen steps back up the avenue, so that the oranges still frame the pool

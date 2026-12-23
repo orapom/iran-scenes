@@ -19,7 +19,7 @@ function rock(seed, s) {
 }
 export function build(ctx) {
   const S = shared(ctx), G = new Group(), M = new Mould(), q = [[P.x0, P.z0], [P.x0, P.z1], [P.x1, P.z1], [P.x1, P.z0]], o = signed(q) < 0 ? q : q.slice().reverse();
-  M.rim(offset(o, -0.55), 0.56, 0, P.rim, '#cfcfc6', '#c9cac3', '#4a93bd').rim(o, 0.16, 0.05, P.rim + 0.06, '#4a93bd', '#5fa6cc', '#3f86b0');
+  M.rim(offset(o, -0.55), 0.56, -0.6, P.rim, '#cfcfc6', '#c9cac3', '#4a93bd').rim(o, 0.16, 0.05, P.rim + 0.06, '#4a93bd', '#5fa6cc', '#3f86b0');
   for (const [a, b] of o.map((p, i) => [offset(o, -0.55)[i], offset(o, -0.55)[(i + 1) % 4]])) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; for (let t = 0.5; t < L; t += 0.5) M.turned(a[0] + dx * t + dz * -0.27 * -1, a[1] + dz * t + dx * -0.27, Math.atan2(dz, dx) + Math.PI / 2, 0.5, 0.008, P.rim, P.rim + 0.002, '#8d8e88'); }
   const m = M.mesh(matt(S, 'spool', { grain: 0.18, size: 0.8, stain: 0.3 }), { name: 'rim' }); G.add(m); const st = statue(ctx); st.position.set(STATUE.x, 0, STATUE.z); st.rotation.y = -Math.PI / 2; G.add(st);
   const rm = matt(S, 'rock', { grain: 0.8, size: 0.7 }), rocks = [[-7.3, -4.7, 1, [0.66, 0.68, 0.9]], [-6.9, 3, 4, [0.7, 0.72, 0.86]], [-1.3, -11.6, 7, [0.45, 0.5, 0.5]], [-1.2, 11.4, 9, [0.35, 0.4, 0.45]]].map(([x, z, s, k]) => { const r = new Mesh(rock(s, k), rm); r.position.set(x, 0.18, z); r.castShadow = r.receiveShadow = true; r.name = 'rock'; return r; }); G.add(...rocks);

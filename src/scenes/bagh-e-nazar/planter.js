@@ -6,7 +6,7 @@ import { rng } from '../../tex.js';
 import { shared, matt } from './context.js';
 import { Mould } from './geom.js';
 import { slatted } from './furniture.js';
-import { LAWN, PLANTERS } from './layout.js';
+import { LAWN_NOW as LAWN, PLANTERS } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/planter', name: { fa: 'باغچهٔ گرد دور درخت', en: 'Ring bed round an old tree' }, kind: 'prop', place: 'bagh-e-nazar', made: 'code',
@@ -27,7 +27,7 @@ export function build(ctx) {
     // earth: heaped in the inner ring, a step lower between the two
     const N = 32, c = E.vert([x, L + 0.36, z], [0, 1, 0], [0, 0], [0.24, 0.185, 0.12]); let was = null; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, s = [Math.sin(a), Math.cos(a)], P = [[q * 0.6, 0.33], [q - 0.08, 0.27], [q + 0.02, 0.15], [R * 0.955 - 0.05, 0.12]].map(([d, y]) => E.vert([x + s[0] * d, L + y + 0.018 * Math.sin(a * 5 + d * 3), z + s[1] * d], [0, 1, 0], [s[0] * d, s[1] * d], [0.27, 0.205, 0.135])); if (was) { E.i.push(c, was[0], P[0]); for (const k of [0, 2]) E.i.push(was[k], was[k + 1], P[k + 1], was[k], P[k + 1], P[k]); } was = P; }
     // weeds, thickest along the kerbs
-    for (let i = 0; i < 420; i++) { const inn = r() < 0.5, a = r() * 6.283, d = inn ? q - 0.12 - r() * r() * q * 0.6 : q + 0.1 + (R - q - 0.3) * (r() < 0.5 ? r() * 0.3 : 1 - r() * 0.3), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d, y = L + (inn ? 0.27 : 0.12), h = 0.06 + r() * r() * 0.24, g = 0.75 + r() * 0.5; for (let k = 0; k < 6; k++) { const b = r() * 6.283, o = 0.03 + r() * 0.05, u = [Math.cos(b), Math.sin(b)], w = 0.006 + h * 0.07, p = [X + (r() - 0.5) * 0.06, Z + (r() - 0.5) * 0.06], m = h * (0.5 + r() * 0.5), col = [0.13 * g, 0.22 * g, 0.045 * g]; W.quad([p[0] - u[1] * w * 0.4, y - 0.01, p[1] + u[0] * w * 0.4], [p[0] + u[0] * o * 0.5 - u[1] * w, y + m * 0.6, p[1] + u[1] * o * 0.5 + u[0] * w], [p[0] + u[0] * o * 1.5, y + m, p[1] + u[1] * o * 1.5], [p[0] + u[0] * o * 0.5 + u[1] * w, y + m * 0.6, p[1] + u[1] * o * 0.5 - u[0] * w], col); } }
+    for (let i = 0; i < 900; i++) { const inn = r() < 0.55, a = r() * 6.283, d = inn ? q - 0.12 - r() * r() * q * 0.6 : q + 0.1 + (R - q - 0.3) * (r() < 0.5 ? r() * 0.3 : 1 - r() * 0.3), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d, y = L + (inn ? 0.27 : 0.12), h = 0.07 + r() * r() * 0.32, g = 0.75 + r() * 0.5; for (let k = 0; k < 6; k++) { const b = r() * 6.283, o = 0.03 + r() * 0.05, u = [Math.cos(b), Math.sin(b)], w = 0.006 + h * 0.07, p = [X + (r() - 0.5) * 0.06, Z + (r() - 0.5) * 0.06], m = h * (0.5 + r() * 0.5), col = [0.13 * g, 0.22 * g, 0.045 * g]; W.quad([p[0] - u[1] * w * 0.4, y - 0.01, p[1] + u[0] * w * 0.4], [p[0] + u[0] * o * 0.5 - u[1] * w, y + m * 0.6, p[1] + u[1] * o * 0.5 + u[0] * w], [p[0] + u[0] * o * 1.5, y + m, p[1] + u[1] * o * 1.5], [p[0] + u[0] * o * 0.5 + u[1] * w, y + m * 0.6, p[1] + u[1] * o * 0.5 - u[0] * w], col); } }
     // seats round it: a long one behind, two narrow ones face to face at the side
     const at = (a, d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; for (const [a, d, turn, h, col] of [[2.5 + n, R + 1.3, 0, 0.75, '#3d6b41'], [1.0 + n, R + 0.9, 0.9, 0.3, '#93a83a'], [1.35 + n, R + 1.7, -2.2, 0.3, '#93a83a']]) { const [X, Z] = at(a, d), Y = new Mould(); slatted(Y, X, Z, a + Math.PI + turn, col, h); for (let i = 1; i < Y.p.length; i += 3) Y.p[i] += L; const o = B.p.length / 3; for (const k of ['p', 'n', 'u', 'c']) for (const v of Y[k]) B[k].push(v); for (const v of Y.i) B.i.push(v + o); }
   });

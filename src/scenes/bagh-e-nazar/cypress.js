@@ -25,6 +25,6 @@ function tree(seed, { h, w, bare, rag, dry, plumes = 74 }) {
   const lods = C.levels.map((L, k) => ({ card: L.geometry(k > 1), wood: wood(G, { sides: [14, 8, 5, 4][k], least: [0, 0.02, 0.05, 0.08][k], relief: k ? 0 : 1, skip: [1, 1, 2, 4][k], ribs: 5, seed }) }));
   return { lods, twigs: C.levels[0].list, w: w * 1.5, r: h * 0.52, y: h / 2, foot: 0.32 * w / 2 };
 }
-export const kinds = () => [tree(501, { h: 13.2, w: 1.6, bare: 1.7, rag: 0.62, dry: 0.07 }), tree(517, { h: 13.8, w: 1.62, bare: 1.9, rag: 0.72, dry: 0.08 }), tree(533, { h: 12, w: 1.8, bare: 0.9, rag: 0.3, dry: 0.05, plumes: 70 })];
-export const looks = { card: { name: 'cypress', gloss: 0.02, through: 0.8, bend: 0.5, sway: 0.07, fat: 0.2, soft: 0.6, tint: [0.98, 1, 1.03] }, leaf: {}, bark: 'cypress', sway: 0.07, flutter: 0, dist: [13, 28, 58] };
+export const kinds = () => [tree(501, { h: 13.2, w: 1.6, bare: 1.7, rag: 0.78, dry: 0.12 }), tree(517, { h: 13.8, w: 1.62, bare: 1.9, rag: 0.88, dry: 0.13 }), tree(533, { h: 12, w: 1.8, bare: 0.9, rag: 0.3, dry: 0.05, plumes: 70 })];
+export const looks = { card: { name: 'cypress', gloss: 0.02, through: 0.8, bend: 0.5, sway: 0.07, fat: 0.2, soft: 0.6, tint: [1.34, 1.24, 1.22] }, leaf: {}, bark: 'cypress', sway: 0.07, flutter: 0, dist: [13, 28, 58] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }

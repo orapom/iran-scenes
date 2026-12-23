@@ -4,6 +4,7 @@
 import { CanvasTexture, Color, DataTexture, LinearFilter, MeshLambertMaterial, RGBAFormat, RepeatWrapping, ShaderChunk, UnsignedByteType, Vector2, Vector3, Vector4 } from 'three';
 import { noise2, fbm, rng } from '../../tex.js';
 import { TREES } from './plan-trees.js';
+import { turf } from './turf.js';
 
 export const MAP = { x0: -112, z0: -128, w: 256, h: 288 };       // the plan the light map covers, metres
 const made = new WeakMap();
@@ -12,7 +13,7 @@ export function shared(ctx) {
   const phone = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
   const S = {
     phone, era: ctx.era || 'today', still: !!ctx.STILL, renderer: ctx.renderer, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
-    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uWind: { value: ctx.STILL ? 0 : 1 }, uPale: { value: ctx.era === 'complete' ? 0.7 : 0 } },
+    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uTurf: { value: turf() }, uWind: { value: ctx.STILL ? 0 : 1 }, uPale: { value: ctx.era === 'complete' ? 0.7 : 0 } },
   };
   S.U.uNoise.value = noise(); S.plan = document.createElement('canvas'); S.plan.width = 512; S.plan.height = 576; S.planTex = new CanvasTexture(S.plan); S.planTex.flipY = false; S.planTex.minFilter = LinearFilter; S.planTex.generateMipmaps = false; S.U.uPlan.value = S.planTex;
   S.drawPlan = () => drawPlan(S); made.set(k, S); return S;
@@ -24,8 +25,17 @@ function drawPlan(S) {
   const spot = (x, z, r, col, a) => { const q = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * kx); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(0.35, `rgba(${col},${a * 0.5})`); q.addColorStop(0.7, `rgba(${col},${a * 0.12})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(X(x) - r * kx, Z(z) - r * kx, 2 * r * kx, 2 * r * kx); };
   for (const l of S.lamps) spot(l.x, l.z, l.r, '255,0,0', l.k);
   for (const c of S.crowns) spot(c.x, c.z, c.r * 1.6, '0,255,0', 0.85);
+  bareMap(S, g);
   g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#000'; g.lineWidth = 6; g.strokeRect(0, 0, S.plan.width, S.plan.height); S.planTex.needsUpdate = true;
 }
+// where the grass is worn away, 0..255 on the plan's grid: under many of the trees, and in patches; read by the ground's shader (blue) and by grass.js
+function bareMap(S, g) {
+  const W = S.plan.width, H = S.plan.height, k = W / MAP.w, B = S.bare = new Uint8ClampedArray(W * H), old = S.era === 'complete';
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = i / k + MAP.x0, z = j / k + MAP.z0, n = Math.sin(x * 0.21 + 1.7 * Math.sin(z * 0.13)) * Math.sin(z * 0.19 - 1.1 * Math.sin(x * 0.11 + 2)) + 0.5 * Math.sin(x * 0.63 + z * 0.41) * Math.sin(z * 0.57 - x * 0.29); B[j * W + i] = Math.max(0, n - (old ? 0.75 : 0.45)) * 190; }
+  S.crowns.forEach((c, q) => { const w = old ? 0.35 : [0.95, 0.3, 0.75, 0.15, 1, 0.5][(q * 7) % 6], R = c.r * (old ? 0.55 : 0.95), i0 = Math.max(0, Math.floor((c.x - R - MAP.x0) * k)), i1 = Math.min(W - 1, (c.x + R - MAP.x0) * k), j1 = Math.min(H - 1, (c.z + R - MAP.z0) * k); for (let j = Math.max(0, Math.floor((c.z - R - MAP.z0) * k)); j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(i / k + MAP.x0 - c.x, j / k + MAP.z0 - c.z) / R; if (d < 1) B[j * W + i] += 255 * w * (1 - d * d) * (1 - d * d); } });
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), im = q.createImageData(W, H); for (let i = 0; i < B.length; i++) { im.data[i * 4 + 2] = B[i]; im.data[i * 4 + 3] = 255; } q.putImageData(im, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(c, 0, 0);
+}
+export const bareAt = (S, x, z) => { const k = S.plan.width / MAP.w, i = Math.round((x - MAP.x0) * k), j = Math.round((z - MAP.z0) * k); return S.bare && i >= 0 && j >= 0 && i < S.plan.width && j < S.plan.height ? S.bare[j * S.plan.width + i] / 255 : 0; };
 function noise() {
   const n = noise2(77, 64), N = 256, d = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, u = x / N * 64, v = y / N * 64; d[i] = 255 * fbm(n, u / 4, v / 4, 4); d[i + 1] = 255 * n(u, v); d[i + 2] = 255 * fbm(n, u / 2 + 16, v / 2 + 32, 3); d[i + 3] = 255 * n(u + 31, v + 17); }
@@ -39,7 +49,7 @@ function leafage() {
 }
 // leaves are small: one (filtered) look into the shadow map does for them what five do for a wall, and costs a fifth
 export const TAP = ShaderChunk.shadowmap_pars_fragment.replace(/shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/, 'shadow = texture( shadowMap, shadowCoord.xyz );');
-export const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp, uPale; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
+export const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp, uPale; uniform sampler2D uPlan, uNoise, uLeaves, uTurf; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
 vec4 planAt(vec3 p) { return texture2D(uPlan, (p.xz - uPlanAt.xy) * uPlanAt.zw); }
 `;
 // opts: key (its own program), sway (0..1: metres of lean at 10 m), flutter (leaves), leaf {gloss, through, under}, map (GLSL run after the

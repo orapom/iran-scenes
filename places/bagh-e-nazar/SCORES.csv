@@ -115,3 +115,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T06:03,pass 7,7,after,whole-today,today,6,6,78,claude-opus-5-6,rebuild,code,,cross avenue and playground skew
 2026-12-23T06:03,pass 7,7,after,whole-1891,complete,6,6.5,65,claude-opus-5-6,rebuild,code,,hovering beasts; no inside
 2026-12-23T06:03,pass 7,7,after,whole,today,6,6,75,claude-opus-5-6,rebuild,code,73,cross avenue and playground skew
+2026-12-23T07:20,a332a76,8,before,plaza-pool,today,6,5.5,85,claude-opus-5-6,rebuild,code,,four like beds round the pool where the aerial shows one arc; thick dark slab grid
+2026-12-23T07:20,a332a76,8,before,orange-avenue,today,6,5.5,85,claude-opus-5-6,rebuild,code,,cross avenue straight: up to 6 m off the aerial
+2026-12-23T07:20,a332a76,8,before,beds,today,5.5,4.5,70,claude-opus-5-6,rebuild,code,,bed and gap where the aerial has pale paving; dark leaf mass with few flowers
+2026-12-23T07:20,a332a76,8,before,lawn-trees,today,5,5,75,claude-opus-5-6,rebuild,code,,flat green paint with a few tufts; camouflage-like bare patches
+2026-12-23T07:20,a332a76,8,before,service-building,today,6,5.5,75,claude-opus-5-6,rebuild,code,,no trees over the path on the right; bench and lawn where the photo has a sunken earth bed
+2026-12-23T07:20,a332a76,8,before,playground,today,5.5,4.5,75,claude-opus-5-6,rebuild,code,,rubber laid square to the garden: 3 to 4 degrees off
+2026-12-23T07:20,a332a76,8,before,statue-pool,today,5,5.5,75,claude-opus-5-6,rebuild,code,,blocks behind with the wrong windows; hair in floating combs
+2026-12-23T07:20,a332a76,8,before,painted-wall,today,4.5,5,75,claude-opus-5-6,rebuild,code,,king drawn as flat outlined pieces; round pebbles; blue wall runs on past the panel
+2026-12-23T07:20,a332a76,8,before,aerial,today,5.5,5,75,claude-opus-5-6,rebuild,code,,cross avenue up to 6 m off; street fence stands in the asphalt at the east corner
+2026-12-23T07:20,a332a76,8,before,planters-kerbs,today,5,5.5,75,claude-opus-5-6,rebuild,code,,ground a flat green sheet with camouflage patches; kerb hovers over it
+2026-12-23T07:20,a332a76,8,before,avenue-1891,complete,5,5.5,70,claude-opus-5-6,rebuild,code,,ground nearly bare paint; furrow a broken black zigzag; man without turban
+2026-12-23T07:20,a332a76,8,before,mansion-1891,complete,5.5,6.5,60,claude-opus-5-6,rebuild,code,,hooves and chest hover; bare painted ground; inside does not exist
+2026-12-23T07:20,a332a76,8,before,whole-today,today,5.5,5,75,claude-opus-5-6,rebuild,code,,plan errors of 3 to 6 m; lawns like paint
+2026-12-23T07:20,a332a76,8,before,whole-1891,complete,5,6,60,claude-opus-5-6,rebuild,code,,ground cover missing beyond a few metres; no inside
+2026-12-23T07:20,a332a76,8,before,whole,today,5,5,70,claude-opus-5-6,rebuild,code,,plan of cross avenue and plaza; lawns
+2026-12-23T07:20,pass 8,8,after,plaza-pool,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,,near orange leans across the frame in front of its kerb; pink slabs the photo hardly has
+2026-12-23T07:20,pass 8,8,after,orange-avenue,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,,stems two to three times too thick and all alike
+2026-12-23T07:20,pass 8,8,after,beds,today,6,5.5,80,claude-opus-5-6,rebuild,code,,north-west bed runs about 4.5 m too far at its south-west end; leaves large and flat
+2026-12-23T07:20,pass 8,8,after,lawn-trees,today,6.5,6,80,claude-opus-5-6,rebuild,code,,grass too even; bare south-west corner is lawn
+2026-12-23T07:20,pass 8,8,after,service-building,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,,walls too clean; dense uniform canopy; large block closes the path
+2026-12-23T07:20,pass 8,8,after,playground,today,5.5,5,75,claude-opus-5-6,rebuild,code,,equipment is a guess; flat plastic colours
+2026-12-23T07:20,pass 8,8,after,statue-pool,today,5.5,6,80,claude-opus-5-6,rebuild,code,,hair stands out like rods; paint too smooth; frame dark
+2026-12-23T07:20,pass 8,8,after,painted-wall,today,5,5.5,80,claude-opus-5-6,rebuild,code,,stones about 2.5 times too large; relief like pale cut-outs with empty black round it
+2026-12-23T07:20,pass 8,8,after,aerial,today,5.5,6,80,claude-opus-5-6,rebuild,code,,houses jutting 4 to 6 m into the garden on the south-east side are missing
+2026-12-23T07:20,pass 8,8,after,planters-kerbs,today,6,5.5,75,claude-opus-5-6,rebuild,code,,lush lawn round the ring where the photo has dusty trodden earth; weeds are flat dark blades
+2026-12-23T07:20,pass 8,8,after,avenue-1891,complete,5.5,6,75,claude-opus-5-6,rebuild,code,,near trunks bend like pipes; tall straw grass instead of low growth and leaves
+2026-12-23T07:20,pass 8,8,after,mansion-1891,complete,5.5,6.5,60,claude-opus-5-6,rebuild,code,,hay-like grass and too few bare shrubs before the house; inside does not exist
+2026-12-23T07:20,pass 8,8,after,whole-today,today,6,6,80,claude-opus-5-6,rebuild,code,,statue corner and painted wall lag behind the garden
+2026-12-23T07:20,pass 8,8,after,whole-1891,complete,5.5,6,65,claude-opus-5-6,rebuild,code,,ground cover unlike both prints; no inside
+2026-12-23T07:20,pass 8,8,after,whole,today,6,6,75,claude-opus-5-6,rebuild,code,59,painted wall and statue; south-east boundary

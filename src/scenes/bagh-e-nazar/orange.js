@@ -46,5 +46,5 @@ export function citrus(seed, p) {
 export const kinds = (era) => (era === 'complete'
   ? [citrus(31, { h: 7.4, w: 3.85, bare: 1.8, stems: 1, thick: 0.2, boughs: 21, old: true, twigs: 3100, size: 1.27 }), citrus(47, { h: 6.6, w: 3.5, bare: 1.7, stems: 2, thick: 0.16, boughs: 19, old: true, twigs: 2700, size: 1.27 }), citrus(83, { h: 7.9, w: 4.1, bare: 1.9, stems: 1, thick: 0.225, boughs: 23, old: true, twigs: 3400, size: 1.27 })]
   : [citrus(11, { h: 4.9, w: 2.05, bare: 1.35, stems: 4, thick: 0.075 }), citrus(23, { h: 5.3, w: 2.2, bare: 1.5, stems: 3, thick: 0.095, warm: 0.75, twigs: 2700 }), citrus(37, { h: 4.5, w: 1.95, bare: 1.25, stems: 5, thick: 0.065, warm: 1.25, twigs: 2300 })]);
-export const looks = { card: { name: 'orange', gloss: 0.13, through: 0.8, bend: 0.3, sway: 0.05 }, leaf: {}, bark: 'orange', sway: 0.05, flutter: 0, dist: [8.5, 22, 46] };
+export const looks = { card: { name: 'orange', gloss: 0.13, through: 0.8, bend: 0.3, sway: 0.05 }, leaf: {}, bark: 'orange', sway: 0.05, flutter: 0, dist: [7.6, 19, 40] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(ctx.era), looks }); }

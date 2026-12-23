@@ -29,6 +29,8 @@ export function build(ctx) {
   for (const [x, z] of [[0, 3.1], [3.1, 0], [0, -3.1], [-3.1, 0]]) M.lathe(x, z, [[0.09, 0.1], [0.07, 0.25], [0.035, 0.27], [0.03, 0.4], [0.05, 0.41], [0.02, 0.44], [0.001, 0.44]], '#1b1d1d', 9); M.lathe(0, 0, [[0.05, H - 0.3], [0.035, H + 0.08], [0.001, H + 0.09]], '#1b1d1d', 8);
   // the white bowl by the south-eastern tip
   M.lathe(6.55, 0.1, [[0.2, 0], [0.19, 0.06], [0.11, 0.12], [0.1, 0.42], [0.17, 0.5], [0.34, 0.62], [0.37, 0.72], [0.33, 0.72], [0.18, 0.6], [0.01, 0.58]], '#dcd9cf', 24, { flute: 0.035 });
+  // the white pear-shaped stone at the front tip (commons-14, -30)
+  M.lathe(0.03, -6.32, [[0.1, 0], [0.165, 0.05], [0.185, 0.14], [0.17, 0.24], [0.12, 0.33], [0.075, 0.39], [0.035, 0.425], [0.002, 0.43]], '#d9d6cb', 20, { flute: 0.02 });
   const m = M.mesh(matt(S, 'pool', { grain: 0.3, size: 1.1, stain: 0.3, map: WEAR }), { name: 'pool-stone' }); G.add(m);
   const W = water(S, ctx.renderer, offset(out, w * 0.5), [], POOL.water, { body: '#77762a', deep: '#33391a', murk: 0.6 }, () => S.noMirror || []); G.add(W);
   // the water in the raised basin, still and dark

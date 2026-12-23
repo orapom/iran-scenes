@@ -1,7 +1,9 @@
 // The plan of the garden, metres in the scene's frame (places/bagh-e-nazar/NOTES.md, "Frame" and "Plan"): the origin is the
 // middle of the star pool, x runs south-east (the garden's v), z south-west (minus its u), -z looks along the avenue to the
 // street in the north-east. Everything that needs to know where a thing stands reads it here.
-export const LAWN = -0.14;                       // the lawns lie a step under the paving (y = 0)
+export const LAWN = -0.14;                       // the ground of 1891, a step under the walks (y = 0)
+export const LAWN_NOW = -0.26;                   // today's lawns, behind their kerbs (commons-04, -20, -21: 0.2 to 0.4)
+export const SUNK = { x0: 23, x1: 38.4, z0: -69.5, z1: -63.5 };   // the bare bed on the right of the path before the building (commons-04, -05)
 // the wall line: OpenStreetMap's outline, but on the north-west the wall itself as the aerial shows it (its pale top and its shadow): two
 // lines, the northern one 6 m further out, joined by a step at z 12.5
 export const OUTLINE = [[-86, -91], [-78.6, 12.5], [-72.6, 12.5], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124], [71, -57], [101, -60], [97.5, -91]];
@@ -9,23 +11,25 @@ export const STREET_Z = -91;                     // the front on the street
 const lerp = (a, b, t) => a + (b - a) * t;
 // centre line of the main avenue: straight to the pool, a slight turn after it
 export const avenueX = (z) => (z < 0 ? 0 : lerp(0, 7, z / 93));
-// centre line of the cross avenue at x (it leans: z 48 on the north-west to 40 on the south-east)
-export const crossZ = (x) => lerp(48, 40, (x + 72) / 137);
-export const CROSS = { x: 3.3, z: 43.6 };
+// centre line of the cross avenue, by brightness from the aerial (NOTES.md, "The cross avenue, measured"): it leans 9 to 15 degrees off the grid and
+// bends a little; seen from x -30 to 13 and 22 to 37, its ends (D) run on to the wall, the southern one towards a pale opening at (72, 32.5)
+export const CROSS_AVENUE = [[-61, 53.6], [-29, 48.3], [3.4, 43], [13.5, 39.8], [25, 36.6], [37, 35.7], [74, 32.4]];
+export const crossZ = (x) => { const L = CROSS_AVENUE; let i = 0; while (i < L.length - 2 && x > L[i + 1][0]) i++; return lerp(L[i][1], L[i + 1][1], (x - L[i][0]) / (L[i + 1][0] - L[i][0])); };
+export const CROSS = { x: 3.3, z: 43 };
 // paths: centre line, width, slab pattern (fan, strap, square), how sure the plan is (B seen in the aerial, D joined up from pale spots)
 export const PATHS = [
   { id: 'avenue-street', line: [[0, -90], [0, -9]], w: 5, pat: 'strap', rows: true },
   { id: 'avenue-mouth', line: [[0, -14.9], [0, -9]], w: 9, pat: 'square' },
-  { id: 'avenue-far', line: [[0.6, 9], [3.3, 43.6], [7, 94]], w: 5, pat: 'strap', rows: true },
-  { id: 'cross-avenue', line: [[-61, 47.4], [3.3, 43.6], [66, 40]], w: 4.2, pat: 'strap', rows: true },
+  { id: 'avenue-far', line: [[0.6, 9], [3.3, 43], [7, 94]], w: 5, pat: 'strap', rows: true },
+  { id: 'cross-avenue', line: CROSS_AVENUE, w: 4.2, pat: 'strap', rows: true },
   { id: 'building-path', line: [[-62, -71], [72.6, -71]], w: 4, pat: 'fan' },
   { id: 'corner-path', line: [[63, -75.6], [99.4, -77.2]], w: 6.4, pat: 'square' },
-  { id: 'south-path', line: [[40, -71], [40, 42]], w: 3.2, pat: 'fan' },
-  { id: 'north-path', line: [[-60, -71], [-58, 47]], w: 3.2, pat: 'fan' },
+  { id: 'south-path', line: [[40, -71], [40, 35.4]], w: 3.2, pat: 'fan' },
+  { id: 'north-path', line: [[-60, -71], [-58, 53]], w: 3.2, pat: 'fan' },
   { id: 'pool-walk-south', line: [[10, 0], [40, -1]], w: 3.2, pat: 'fan' },
   { id: 'pool-walk-north', line: [[-12, 0], [-59, -1]], w: 3.2, pat: 'fan' },
-  { id: 'play-path', line: [[6, 93], [17, 97.2]], w: 4.6, pat: 'square' },
-  { id: 'far-path', line: [[41, 41.5], [42, 99]], w: 2.4, pat: 'fan' },
+  { id: 'play-path', line: [[6, 92], [16.6, 95.8]], w: 4.6, pat: 'square' },
+  { id: 'far-path', line: [[41, 35.4], [42, 99]], w: 2.4, pat: 'fan' },
 ];
 const CROSS_LINE = PATHS.find((p) => p.id === 'cross-avenue').line;
 export const PLAZA = { r: 11.2 };
@@ -36,11 +40,12 @@ export const POOL_OUTER = quad([[0, 6], [-1.6, 4.85], [-2.45, 2.45], [-4.85, 1.6
 export const POOL_INNER = quad([[0, 6], [-1.45, 1.45]]);
 // the round beds about the pool: radii and angles from +z (the far avenue) towards +x, degrees; plant: what fills them
 export const BEDS = [
-  { id: 'far-south', r0: 8.6, r1: 12.2, a0: 22, a1: 76, plant: 'lantana' },
-  { id: 'far-north', r0: 8.6, r1: 12.2, a0: -106, a1: -24, plant: 'lantana' },
+  { id: 'far-south', r0: 7.4, r1: 9.85, a0: 25, a1: 76, plant: 'lantana' },
+  { id: 'north', r0: 7.4, r1: 9.85, a0: -149, a1: -25, plant: 'lantana' },          // one unbroken arc in the aerial from u -6 to 8 (B); its far end from commons-30 (C)
   { id: 'near-south', r0: 9.4, r1: 14.5, a0: 103, a1: 160, plant: 'shrub' },
-  { id: 'near-north', r0: 9.4, r1: 14.5, a0: -160, a1: -114, plant: 'shrub' },
 ];
+// the pale walk outside the northern bed, straight along its outer edge (aerial)
+export const WALK = [[-7.2, 8.8], [-12.7, 8.8], [-12.7, -7.6], [-9.5, -9.8], [-4.4, -10.8], [-5.2, -7.2], [-8.4, 0]];
 export const DISCS = [[-61, -48, 2.6], [-65, -71, 3.2], [-67, -7, 2.4]];
 // the service building in its four blocks (aerial view, with commons-04 and -05 solved for their camera: NOTES.md, "Service building"):
 // a north block, a joint, the long middle, a wing set back 4.5 m behind a yard with trees, a wash house that comes forward again
@@ -60,7 +65,10 @@ export const YARDS = [
 ];
 // ring beds round old trees (spring-00): middle, radii of the inner and the outer kerb; a tree stands in each
 export const PLANTERS = [{ x: -18.5, z: 11.3, r: 1.75, R: 3.6 }, { x: 29.1, z: -18.1, r: 1.6, R: 3.2 }, { x: -30.5, z: -25.4, r: 1.7, R: 3.4 }];
-export const PLAY = { x0: 15.4, x1: 25.8, z0: 98.8, z1: 119.2, rim: [12.2, 29, 96.4, 120.4] };   // the rubber field; its broad pale rim
+// the rubber field and its broad pale rim, in a frame of their own turned 3.5 degrees (aerial): a across, b along (to the south-west)
+export const PLAY = { x: 20.4, z: 108.6, turn: 0.061, x0: -5.15, x1: 5.15, z0: -9.8, z1: 9.8, rim: [-8.3, 8.4, -12.9, 11] };
+export const playAt = (a, b) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn); return [PLAY.x + a * c + b * s, PLAY.z - a * s + b * c]; };
+const inPlay = (x, z, m) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn), X = x - PLAY.x, Z = z - PLAY.z, a = X * c - Z * s, b = X * s + Z * c, r = PLAY.rim; return a > r[0] - m && a < r[1] + m && b > r[2] - m && b < r[3] + m; };
 export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };
 // the east corner, in a frame of its own (NOTES.md, "The statue's pool, solved"): the origin on the painted wall's face, x into the wall
 // (south-west, 2.7 degrees off the garden's axis), z along it to the right of one who looks at it (north-west)
@@ -69,7 +77,7 @@ export const corner = (a, b) => { const s = Math.sin(CORNER.lean), c = Math.cos(
 export const toCorner = (x, z) => { const s = Math.sin(CORNER.lean), c = Math.cos(CORNER.lean), X = x - CORNER.x, Z = z - CORNER.z; return [X * s + Z * c, -X * c + Z * s]; };
 export const SPOOL = { x0: -11.9, x1: -0.45, z0: -12.85, z1: 12.85, rim: 0.42, water: 0.27 };
 export const STATUE = { x: -3.8, z: -1.3 };
-export const MURAL = { x: 0, z0: -16, z1: 14.4, h: 2.68, step: 4.04, high: 3.22, panel: [5.07, 9.35] };
+export const MURAL = { x: 0, z0: -16, z1: 9.35, h: 2.68, step: 4.04, high: 3.22, panel: [5.07, 9.35] };
 export const SPOOL_PLAN = [[SPOOL.x0, SPOOL.z0], [SPOOL.x1, SPOOL.z0], [SPOOL.x1, SPOOL.z1], [SPOOL.x0, SPOOL.z1]].map(([a, b]) => corner(a, b));
 // the mansion of 1891, on the bare ground, its front to the garden (north-east)
 export const MANSION = { x: 45, z: 114, w: 17.2, d: 11, h: 8.3, turn: 0.14 };
@@ -96,11 +104,11 @@ const box = (x, z, b, m = 0) => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && 
 export const inBed = (x, z, m = 0) => { const r = Math.hypot(x, z), a = Math.atan2(x, z) * 57.2958; return BEDS.find((b) => r > b.r0 - m && r < b.r1 + m && a > b.a0 && a < b.a1); };
 // is the place paved, built or water today? `m`: a margin round it
 export function hard(x, z, m = 0) {
-  if (Math.hypot(x, z) < PLAZA.r + m && !inBed(x, z)) return true;
+  if ((Math.hypot(x, z) < PLAZA.r + m || inside(x, z, WALK)) && !inBed(x, z)) return true;
   for (const p of PATHS) if (distToLine(x, z, p.line) < p.w / 2 + m) return true;
   for (const [a, b, r] of DISCS) if (Math.hypot(x - a, z - b) < r + m) return true;
   if (YARDS.some((b) => box(x, z, b, m)) || Object.values(BLOCKS).some((b) => box(x, z, b, m)) || (x > 33.8 && x < 39.6 && z > -76 && z < -72)) return true;
-  return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || box(x, z, { x0: PLAY.rim[0], x1: PLAY.rim[1], z0: PLAY.rim[2], z1: PLAY.rim[3] }, m) || inPool(x, z, m + 0.3);
+  return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || inPlay(x, z, m) || inPool(x, z, m + 0.3);
 }
 // what is worn bare or trodden in 1891
-export const oldPath = (x, z) => Math.min(distToLine(x, z, [[0, -90], [0, 0], [3.3, 43.6], [10.5, 141]]) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);
+export const oldPath = (x, z) => Math.min(distToLine(x, z, [[0, -90], [0, 0], [3.3, 43], [10.5, 141]]) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);

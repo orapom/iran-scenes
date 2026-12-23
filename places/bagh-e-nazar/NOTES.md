@@ -15,18 +15,36 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 | North-west wall, as its pale top and its shadow show it (23 Dec 2026) | two nearly parallel lines with a step of 6 m between: from u 91 to u -12.5, from there to u -131 | -86 to -78.6; -72.6 to -63.5 |
 | Street front, Bagh-e Nazar street beyond it | 91 | -78..97 |
 | Star pool, four points, on a paved round about 20 m across | centre 0, span about 11 | 0 |
-| Curved flower bed north-west of the pool, paved walk outside it | -6..8 | -9..-5 |
+| Curved flower bed north-west of the pool, one unbroken arc; pale walk outside it, straight along its outer edge | bed 7.4 to 9.85 m from the pool's middle, seen from u -6 to 8; walk to u -9..7.6 | walk's edge at -12.7 |
 | Main avenue, street to the pool and on to the playground | 88 → -93 | 0 → 7 (a slight turn) |
-| Cross avenue | -48 → -40 | -72 → 65, crossing the main one at u -43, v 4 |
+| Cross avenue: see "The cross avenue, measured" | -53.6 → -32.4 | -61 → 74, crossing the main one at u -43, v 3.4 |
 | Service building, four blocks: see "Service building" | 74..84.4 | 10.3..60 |
 | Path before the building; from the statue's pool on a paved court takes it to the side street | 71 (first read as 69); the court 72.5..80 | -30..73; 63..99 |
 | Paved openings to the street | 83..91.6; 85.4..91.6 | -17..-11; 58.6..65 |
 | Pads and a short path in the plots | 58.6..62.8; 34.4..39.6; 24..26.4 | 36.7..40.9; 37.4..42.3; 37..47 |
-| Playground: blue-green rubber 10.4 × 20.4 m; its broad pale rim | -119.2..-98.8; -120.4..-96.4 | 15.4..25.8; 12.2..29 |
+| Playground: blue-green rubber 10.3 × 19.6 m, turned 3.5 degrees anticlockwise as seen on the picture; its broad pale rim | middle -108.6; rim 1.2 to 3.2 m beyond the rubber | middle 20.4 |
 | Bare ground, where the mansion stood | -129..-98 | 27..65 |
 | Pool with the statue, in the east corner: its pale rim's north corner is seen under the trees (B); the rest from the photos (C): see "The statue's pool, solved" | 61..72.6 | 73.2..98.9 |
 | Bare round spots (concrete discs, C) | 48, 71, 7 | -61, -65, -67 |
 | Closed crowns nearly everywhere; clearings | -125..-105 (dry), -22 (bright tree) | -60..-20, -27 |
+
+## The cross avenue, measured (23 Dec 2026, B)
+The aerial picture was turned again without its grid lines and read by brightness, strip by strip 2 m wide: the edges of the sunlit pale strip (half way between the dark beside it and its brightest), and its middle.
+| v | -28 | -24 | -19 | -14 | -9 | -4 | 1 | 4 | 9 | 13 | 24 | 28 | 32 | 36 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| u of the middle, seen | -48.3 | -47.6 | -46.8 | -45.1 | -45.1 | -43.9 | -43.4 | -43.0 | -43.1 | -39.8 | -36.4 | -36.2 | -35.8 | -35.8 |
+| u built | -48.1 | -47.5 | -46.7 | -45.8 | -45.0 | -44.2 | -43.4 | -42.8 | -41.2 | -40.0 | -36.9 | -36.4 | -36.1 | -35.8 |
+Between v 14 and 22 crowns hide it. At v 9 the lit strip widens to one side only (crowns), so the line is carried straight through there (1.9 m off the strip's middle, the strip still within the paving). **The southern strip is the same path:** it is as wide, begins 9 m farther on, and lies on the line of the
+northern one; its line runs on to a pale opening at the wall, u -32.5, v 68..77. The avenue leans 9 degrees north of the crossing, 15 to 18 south of it, 5 at the end. From wall to wall this line is 137 m long; the published length is 135 (A). North of v -30 it is not seen (D).
+The main avenue's lit strip lies along the north-western half of the paving as built: the crowns' shadows fall to the north-west in this picture.
+**Playground:** the rubber's upper edge falls from v 15.75 (u -117) to 15.0 (u -100), 2.7 degrees; its lower edge from 26.1 to 24.75, 4.6 degrees: 3.5 taken (± 1). **Beds:** inner and outer edge at 19 angles about the pool: 7.05 and 9.8 m on average, 6.4 to 8.0 and 9.4 to 10.1, as if the middle lay 0.6 m to the
+south-west: within the picture's own error, so the arc is drawn about the pool (± 0.5). South-east of the pool crowns hide the beds: the far one follows the northern one by symmetry (D), the near one stays where commons-28 shows its kerb, about 10 m out (C).
+**Streets:** the asphalt of Bagh-e Nazar street lies at u 92 to 100 from v 20 to 95 (B): OpenStreetMap's line comes 4 m too near at the east corner. North Hafez street beside the garden runs (113.8, -81.8), (118.6, -60), (125.6, -21) in the scene's x and z (B): OpenStreetMap has it 10 to 12 m farther in, across the garden's own corner. Both are
+moved in `streets.js`; the garden's edge was right, the street was wrong. Between the kerb and the asphalt lies a dusty pavement with trees.
+
+## The ground today (23 Dec 2026)
+Lawns 0.26 m under the paths (C, commons-04, -20, -21: 0.2 to 0.4), long blades of some 10 to 20 cm lying over one another, bright green, worn to earth in rounds of 1 to 2 m under some of the trees (commons-20). Before the building the bed on the right of the path, from about x 23 to the crossing path at x 38.4, lies 0.36 m lower, bare soil and
+leaves, grass farther in; in it a big dark stem beside the lamp, 8.3 m from the camera, at about (33.7, -68), and a small orange at (31.2, -67.5) (C, from commons-05 with its solved camera; ± 0.7). Slab joints on the plaza: 6 mm, 10 to 20 % darker than the slab (commons-30).
 
 ## Sizes
 | Fact | Value | Grade, source |
@@ -169,6 +187,8 @@ the sun's place give the camera's bearing: 224 degrees. So one looks **south-wes
 | Wall | its normal bears 229: 2.7 degrees off the garden's axis, as the pale strip's inner edge in the aerial (u 60.0 at v 75, 60.8 at v 95) | face at u 60.7 (v 86.6) | B and C |
 | Pool | aerial: the rim's north corner at u 72.3 to 72.7, v 73.2; photo: far rim's water edge 11.9 m from the camera, far corners 46 degrees to either side | 11.5 by 25.7 m | B and C, ± 1 m |
 | Statue | 8.6 m before the camera, 1.4 m left of it | (87.7, -64.6) | C, ± 0.7 m |
+| Pale block across the side street | its right end about 35 degrees left of the axis of shapur-4, its grey strip at 45 | x 130.6..145.4, z -32..-12 | C, ± 4 m; its height D |
+| The blocks' fronts | shapur-1, -2, -4 | buff: navy strip 2.8 m wide with barred windows of 1.6 by 2 m, small windows and coolers beside it, a jutting pale band under the roof, round balconies at its left end; red: on each floor a small window, a balcony with a rail, three framed windows; pale: balconies and a strip of grey tiles at its corner, windows under tilted white shades | C; what palm and statue hide D |
 | Rocks | by their waterlines | 1.8 m wide, 0.7 m high, 5 m before the camera; two small ones in the far corners | C |
 | Houses behind | rows of windows 3.2 m apart give the distance | buff block with a navy strip, four storeys, x 89..106, z -37; dark red one, x 77..90, z -23; pale one across the street. **Both roofs are in the aerial at just these places** (once drawn here as low yards) | C and B |
 | Cypresses, palms behind the wall | bearings and heights | five, 8.5 to 15 m; a palm 11 m, a low one | C; distances D |
@@ -180,7 +200,7 @@ Where along the avenue is not known (put at x -24.5, D).
 
 ## The painted wall, laid flat (23 Dec 2026; C, shapur-3 and -4)
 Metres to the right of the wall's middle, and up: top 2.68, from 4.1 on 3.2. King -10..-8.8; bridge -14..-10.2 with arches at -13.5, -12.75, -12, -11.3; colonnade -8.4; domed ruin -7; stones from -8.3 to 1.3, their top edge from 1.0 up to 2.1 at -3 and down again; small stone house -5.0;
-dark mouths -3.9, -1.9, -0.55, 0.6; one broad pale hill behind them, 2.45 high; boulders on its crest; columns 1.64 and 2.5, 2.47 high; second hill from 3.5; frame 5.07..9.35, black field 5.27..9.2, 0.45 to 2.8. Stones 6 to 26 cm. What lies left of -14 is outside the photos (D).
+dark mouths -3.9, -1.9, -0.55, 0.6; one broad pale hill behind them, 2.45 high; boulders on its crest; columns 1.64 and 2.5, 2.47 high; second hill from 3.5; frame 5.07..9.35, black field 5.27..9.2, 0.45 to 2.8. Stones angular, mostly 8 to 18 cm. What lies left of -14 is outside the photos (D).
 
 ## The relief on the black panel (C, shapur-4 laid flat)
 Traced again at 480 px to the metre (the original file has 3024 px): 38 % of the field is covered, the figures stand 1.5 to 1.9 m high. What was new: the groom wears a cloak and a belted, pleated tunic; the rider's far hand holds the reins, the near one lies at the belt; the kneeling one has sash ends and a sheath; the bearded one lays his bare arm on

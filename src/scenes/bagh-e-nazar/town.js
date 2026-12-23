@@ -8,6 +8,7 @@ import { Mould } from './geom.js';
 import { cv, done, speck } from './tex.js';
 import { OUTLINE, distToLine, inside } from './layout.js';
 import { STREETS } from './streets.js';
+import { LOTS } from './blocks-behind.js';
 
 export const meta = {
   id: 'bagh-e-nazar/town', name: { fa: 'خیابان‌ها و خانه‌های پیرامون', en: 'Streets and houses around' }, kind: 'building', place: 'bagh-e-nazar', made: 'code',
@@ -20,7 +21,7 @@ function facade() {
 }
 export function build(ctx) {
   const S = shared(ctx), G = new Group(), r = rng(1150), W = new Mould(), T = new Mould(), A = new Mould(), brick = ['#d6c4a0', '#ddcfb2', '#cdbb9a', '#d8ccb6', '#cbb18f', '#e2d8c4', '#bd9f8a', '#d0c6b2'];
-  const lots = [], free = (x, z, R) => !inside(x, z, OUTLINE) && !OUTLINE.some((a, i) => distToLine(x, z, [a, OUTLINE[(i + 1) % OUTLINE.length]]) < R * 0.9 + 0.6) && !(x < -70 && x > -152 && z > -92 && z < 140) && !(x > 68 && x < 101 && z > -62 && z < 128) && !STREETS.some((s) => distToLine(x, z, s.line) < s.w / 2 + R * 0.86) && !lots.some((l) => Math.hypot(l[0] - x, l[1] - z) < (l[2] + R) * 0.92);
+  const lots = [...LOTS], free = (x, z, R) => !inside(x, z, OUTLINE) && !OUTLINE.some((a, i) => distToLine(x, z, [a, OUTLINE[(i + 1) % OUTLINE.length]]) < R * 0.9 + 0.6) && !(x < -70 && x > -152 && z > -92 && z < 140) && !(x > 68 && x < 101 && z > -62 && z < 128) && !(x > 100 && x < 120 && z > -70 && z < -14) && !STREETS.some((s) => distToLine(x, z, s.line) < s.w / 2 + R * 0.86) && !lots.some((l) => Math.hypot(l[0] - x, l[1] - z) < (l[2] + R) * 0.92);
   const house = (x, z, rot, w, d, n, col, own = 0) => {
     const h = n * 3.2, c = Math.cos(rot), s = Math.sin(rot), at = (a, b) => [x + a * c - b * s, z + a * s + b * c], P = [[-w / 2, d / 2], [w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2]].map(([a, b]) => at(a, b)); lots.push([x, z, Math.min(w, d) / 2 + 0.6]);
     for (let i = 0; i < 4; i++) { const [a, b] = [P[i], P[(i + 1) % 4]], L = Math.hypot(a[0] - b[0], a[1] - b[1]), u = Math.max(1, Math.round(L / 4)), blind = i % 2 && !own ? 0.13 : 0; W.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], h, b[1]], [a[0], h, a[1]], col, blind ? [[0, 0], [0.02, 0], [0.02, n], [0, n]] : [[0, 0], [u, 0], [u, n], [0, n]]); }
@@ -28,9 +29,6 @@ export function build(ctx) {
     T.quad([P[0][0], h, P[0][1]], [P[1][0], h, P[1][1]], [P[2][0], h, P[2][1]], [P[3][0], h, P[3][1]], ['#a39a8a', '#b5ab99', '#8f8879', '#6f6c66'][Math.floor(r() * 4)]);
     const [hx, hz] = at((r() - 0.5) * w * 0.4, (r() - 0.5) * d * 0.4); T.turned(hx, hz, rot, 3, 3.4, h, h + 2.4, col); const [tx, tz] = at(w * 0.3, -d * 0.3); T.lathe(tx, tz, [[0.55, h + 0.3], [0.55, h + 1.5], [0.001, h + 1.7]], r() < 0.5 ? '#c9cdd0' : '#5f7f9a', 8); const [gx, gz] = at(-w * 0.28, d / 2 + 0.03); T.turned(gx, gz, rot, 2.6, 0.08, -0.1, 2.4, ['#5a6b5a', '#6e5440', '#4a5663', '#8a8a84'][Math.floor(r() * 4)]);
   };
-  // the blocks behind the painted wall: buff with a strip of navy tiles, a red one, a pale one
-  house(97.6, -29.4, Math.PI, 17.6, 14.6, 4, '#dfca9e', 1); T.box(97.6, 100.4, 0, 13.1, -36.95, -36.6, '#18283f'); for (let k = 0; k < 4; k++) T.box(98.3, 99.7, 1.1 + k * 3.2, 2.7 + k * 3.2, -37.02, -36.9, '#b9c3c8');
-  house(83.4, -15.6, Math.PI, 13.4, 14.4, 4, '#97756c', 1); for (let k = 0; k < 9; k++) T.box(76.6, 90.2, 1 + k * 1.45, 1.05 + k * 1.45, -22.9, -22.75, '#b9a59a'); house(132.5, -29, 1.35, 17, 14, 4, '#cfc2ab', 1);
   for (const st of STREETS) for (let i = 0; i + 1 < st.line.length; i++) { const [a, b] = [st.line[i], st.line[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L;
     for (const s of [-1, 1]) for (let row = 0; row < 2; row++) for (let t = 5; t < L; ) { const w = 9 + r() * 5, d = 10 + r() * 5, o = st.w / 2 + 2 + d / 2 + row * 15, x = a[0] + dx * (t + w / 2) - dz * s * o, z = a[1] + dz * (t + w / 2) + dx * s * o; t += w + (r() < 0.15 ? 9 : 0.4); if (Math.hypot(x, z) > 310 || !free(x, z, Math.min(w, d) / 2 + 0.4)) continue; house(x, z, Math.atan2(dz, dx) + (s > 0 ? Math.PI : 0), w, d, r() < 0.45 ? 1 : r() < 0.8 ? 2 : 3, brick[Math.floor(r() * 8)]); } }
   // streets, pavements, lamps

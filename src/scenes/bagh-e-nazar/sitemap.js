@@ -1,7 +1,7 @@
 // The site map of the garden (src/lib/sitemap/README.md): its outline and the streets from OpenStreetMap (ODbL), the rest from the
 // aerial view through layout.js. One map for both states: each thing carries the state it
 // belongs to (`era`), and the page shows those of the state it is in.
-import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, OUTLINE, PATHS, PLAY, PLAZA, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, PLANTERS, ROOM } from './layout.js';
+import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, OUTLINE, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, PLANTERS, ROOM } from './layout.js';
 import { COURTS, ROOFS, TANK } from './neighbours.js';
 import { PLACE as BEASTS } from './beasts.js';
 import { STREETS } from './streets.js';
@@ -12,7 +12,7 @@ const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], b4 = 
 const cornerRect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]].map(([p, q]) => corner(p, q));
 const band = (line, w) => { const s = (k) => line.map((p, i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [+(p[0] - (b[1] - a[1]) / L * k).toFixed(1), +(p[1] + (b[0] - a[0]) / L * k).toFixed(1)]; }); return [...s(w / 2), ...s(-w / 2).reverse()]; };
 const A = (id, fa, en, kind, part, poly, pos, yaw, more = {}) => ({ id, name: { fa, en }, kind, floor: 'garden', built: true, ...(part ? { part: 'bagh-e-nazar/' + part } : {}), poly, goto: { pos: [pos[0], null, pos[1]], yaw, pitch: 0.05 }, ...more });
-const N = { 'avenue-street': ['خیابان نارنج، تا خیابان شهر', 'Orange avenue, to the street', [0, -78], Math.PI], 'avenue-far': ['خیابان نارنج، تا ته باغ', 'Orange avenue, to the far end', [1.4, 20], Math.PI], 'cross-avenue': ['خیابان میانی', 'Cross avenue', [-40, 46.1], -Math.PI / 2], 'building-path': ['راه جلوی ساختمان', 'Path before the building', [44, -71], -Math.PI / 2] };
+const N = { 'avenue-street': ['خیابان نارنج، تا خیابان شهر', 'Orange avenue, to the street', [0, -78], Math.PI], 'avenue-far': ['خیابان نارنج، تا ته باغ', 'Orange avenue, to the far end', [1.4, 20], Math.PI], 'cross-avenue': ['خیابان میانی', 'Cross avenue', [-40, 50.1], -Math.PI / 2 - 0.16], 'building-path': ['راه جلوی ساختمان', 'Path before the building', [44, -71], -Math.PI / 2] };
 const old = { fill: '#b89a72' }, BOTH = new Set(['garden', 'avenue-street', 'avenue-far', 'cross-avenue']), OLD = new Set(['beasts', 'mansion', 'mansion-inside', 'print-spot', 'platform', 'entrance-house', 'four-arches']);
 const dated = (a) => (BOTH.has(a.id) || a.id.startsWith('wall-') ? a : { ...a, era: OLD.has(a.id) ? 'complete' : 'today' });
 
@@ -41,7 +41,7 @@ export const sitemap = {
     A('statue-pool', 'استخر تندیس', 'Pool of the statue', 'water', 'statue-pool', SPOOL_PLAN, [85.6, -73.6], Math.PI + 0.13, { h: 0.4 }),
     A('statue', 'تندیس شاپور یکم', 'Statue of Shapur I', 'area', 'statue', cornerRect(STATUE.x - 1.35, STATUE.x + 0.95, STATUE.z - 1.2, STATUE.z + 1.2), [85.6, -73.6], Math.PI + 0.13, { h: 4.7, fill: '#b9ad93' }),
     A('mural', 'دیوار نقاشی', 'Painted wall', 'wall', 'mural', cornerRect(0, 0.5, MURAL.z0, MURAL.z1), [79, -73.8], Math.PI - 0.1, { h: 2.7, fill: '#1c78b0' }),
-    A('playground', 'زمین بازی', 'Playground', 'court', 'playground', b4(PLAY), [15, 96.6], Math.PI + 0.4),
+    A('playground', 'زمین بازی', 'Playground', 'court', 'playground', [[PLAY.x0, PLAY.z0], [PLAY.x1, PLAY.z0], [PLAY.x1, PLAY.z1], [PLAY.x0, PLAY.z1]].map((p) => playAt(...p)), [15, 96.6], Math.PI + 0.4),
     A('bare-field', 'زمین خالی، جای کوشک', 'Bare ground, where the mansion stood', 'area', 'ground', b4(BARE), [40, 100], Math.PI),
     A('mansion', 'کوشک (۱۲۷۰ خورشیدی، ویران‌شده)', 'Mansion (1891 state; pulled down)', 'building', 'mansion', HOUSE, [45, 99], Math.PI, { h: 8.4, roof: 'flat', ...old }),
     A('beasts', 'چارپایان باربر', 'Pack animals at rest', 'area', 'beasts', rect(BEASTS.x - 3.2, BEASTS.x + 3.2, BEASTS.z - 0.7, BEASTS.z + 0.7), [BEASTS.x - 0.4, BEASTS.z - 6], Math.PI, { nolabel: true, ...old }),
@@ -54,7 +54,7 @@ export const sitemap = {
     // outside the wall: seen from the air and over the wall, not to be entered
     ...Object.entries(COURTS).map(([id, c]) => out('court-' + id, 'حیاط همسایه، بیرون دیوار', 'Neighbouring yard, outside the wall', 'court', rect(...c), 0.1)),
     ...Object.entries(ROOFS).map(([id, c]) => out('house-' + id, id === 'shed' ? 'انبار دراز، بیرون دیوار' : 'ساختمان همسایه، بیرون دیوار', id === 'shed' ? 'Long shed, outside the wall' : 'Neighbouring building, outside the wall', 'building', rect(...c), c[4])),
-    out('block-buff', 'ساختمان چهارطبقه پشت دیوار نقاشی', 'Four-storey block behind the painted wall', 'building', rect(88.8, 106.4, -36.7, -22.1), 13.5), out('block-red', 'ساختمان سرخ پشت دیوار نقاشی', 'Red block behind the painted wall', 'building', rect(76.7, 90.1, -22.8, -8.4), 13.5),
+    out('block-buff', 'ساختمان چهارطبقه پشت دیوار نقاشی', 'Four-storey block behind the painted wall', 'building', rect(88.8, 106.4, -36.7, -22.1), 13.5), out('block-red', 'ساختمان سرخ پشت دیوار نقاشی', 'Red block behind the painted wall', 'building', rect(76.7, 90.1, -22.8, -8.4), 13.5), out('block-pale', 'ساختمان سنگی آن سوی خیابان حافظ', 'Pale stone block across the side street', 'building', rect(130.6, 145.4, -32, -12), 14),
     out('tank', 'مخزن روباز، بیرون دیوار', 'Open-topped tank, outside the wall', 'building', rect(...TANK), 2.4),
     { id: 'entrance-house', name: { fa: 'ساختمان کنار ورودی (سفرنامه‌های ۱۸۱۶ تا ۱۸۹۶، جای تقریبی)', en: 'House by the entrance (travellers, 1816 to 1896; place approximate)' }, kind: 'building', floor: 'garden', built: false, poly: rect(-9, 9, -92, -82), h: 6 },
     { id: 'four-arches', name: { fa: 'کوشک چهارطاق میان باغ (دیده‌شده در ۱۸۵۰، شاید تا ۱۸۹۱ ویران)', en: 'Four-arched pavilion in the middle (seen in 1850, perhaps gone by 1891)' }, kind: 'building', floor: 'garden', built: false, nolabel: true, poly: rect(CROSS.x - 3.2, CROSS.x + 3.2, CROSS.z - 2.8, CROSS.z + 2.8), h: 5 },
