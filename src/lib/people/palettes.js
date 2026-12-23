@@ -48,7 +48,7 @@ export const PALETTES = {
   city: {
     ...common,
     mix: { manteau: 0.3, chador: 0.12, shirt: 0.18, jacket: 0.12, tshirt: 0.12, coatW: 0.04, boy: 0.05, girl: 0.04, robe: 0.03 },
-    poses: { walk: 0.58, stand: 0.22, phone: 0.1, lean: 0.0, sitLedge: 0.06, sitCross: 0.04 },
+    poses: { walk: 0.58, stand: 0.12, talk: 0.03, armsFolded: 0.04, holdBag: 0.03, phone: 0.1, lean: 0.0, sitLedge: 0.06, sitCross: 0.04 },
     groups: { family: 0.08, pair: 0.25, knot: 0.1 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
@@ -82,7 +82,7 @@ export const PALETTES = {
   winter: {
     ...common,
     mix: { coat: 0.17, coatHat: 0.09, coatHood: 0.05, coatW: 0.24, chador: 0.15, jacket: 0.15, boyLong: 0.08, girlScarf: 0.07 },
-    poses: { walk: 0.65, stand: 0.28, phone: 0.07 },
+    poses: { walk: 0.65, stand: 0.18, talk: 0.03, armsFolded: 0.04, phoneUp: 0.03, phone: 0.07 },
     groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
@@ -99,7 +99,7 @@ export const PALETTES = {
   village: {
     ...common,
     mix: { chador: 0.22, chadorWhite: 0.05, manteau: 0.13, robe: 0.15, shirt: 0.18, jacket: 0.12, boy: 0.08, girlScarf: 0.07 },
-    poses: { walk: 0.45, stand: 0.35, sitLedge: 0.1, sitCross: 0.1 },
+    poses: { walk: 0.45, stand: 0.27, talk: 0.04, armsFolded: 0.04, sitLedge: 0.1, sitCross: 0.1 },
     groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: ['#1a1a1d', '#202022', '#2a2427'], shoe: SHOES },

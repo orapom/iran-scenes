@@ -26,6 +26,7 @@ const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); 
 const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const pack = (hex) => { const h = String(hex).replace('#', ''); return parseInt((h.length === 3 ? h.replace(/./g, '$&$&') : h).padEnd(6, '0').slice(0, 6), 16); };
 const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand', 'ruku', 'sujud', 'holdParent', 'walkParent']);
+const ARMS_OUT = new Set(['armsFolded', 'holdBag', 'phoneUp', 'talk', 'walkHoldBag']);
 const NEEDS_PROP = new Set(['sitLedge', 'lean', 'leanWall']);   // only at points a scene gives (a ledge, a railing)
 
 const isChador = (of) => /chador/i.test(of), hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -88,7 +89,7 @@ export function makePeople(opts = {}) {
     };
   };
   const person = (p) => {
-    const of = p.outfit || outfitFor(p.adult), body = p.body || bodyFor(of), pose = p.pose || poseFor(body, p.at);
+    const of = p.outfit || outfitFor(p.adult), body = p.body || bodyFor(of), at = p.pose || poseFor(body, p.at), pose = !p.pose && isChador(of) && ARMS_OUT.has(at) ? 'stand' : at;   // (under a chador the drapes give the arms their place)
     const b = BODIES[body], walking = /^walk/.test(pose);
     const speed = walking ? (p.speed ?? (b.age === 'older' ? 0.85 : 1.15) + R() * 0.3) : 0;
     const rec = {

@@ -158,3 +158,4 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - 2026-12-23 (second): the same people after two blind reviews (SCORES.csv): softer jaw, single hairs at the hairline, lines on older faces, children's own proportions, knuckles, a seamless
   shoulder, scarves with slanting folds, chadors that lie on a bowed or prostrate back (they had a hole at the top and no head). New by name: outfits `coatHat`, `coatHood` and the
   `sas...` ones, palette `sasanian`, prints on clothes (`headgear.js`, `cloth.js`); `village` has checked shirts, printed scarves and a few printed chadors, `winter` hats and hoods.
+- 2026-12-23 (third): the palettes `city`, `winter` and `village` let a few of those who stand talk, fold their arms or carry a bag (never chosen for someone in a chador).
