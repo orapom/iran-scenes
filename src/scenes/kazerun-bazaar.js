@@ -99,7 +99,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       const day = MathUtils.smoothstep(alt, -5, 12), low = 1 - MathUtils.smoothstep(alt, 2, 24);
       sun.color.copy(C.sunDay).lerp(C.sunLow, low * 0.8).lerp(C.moon, 1 - MathUtils.smoothstep(alt, -6, -2)); sun.intensity = MathUtils.lerp(0.22, 3.7 - 1.3 * low, day);
       const { hemi, back, key } = lights; hemi.color.copy(C.skyN).lerp(C.skyDay, day); hemi.groundColor.copy(C.gN).lerp(C.gDay, day); hemi.intensity = MathUtils.lerp(0.75, 2.5, day); back.intensity = 0; key.intensity = 0;
-      LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); M.eye.color.set('#1a2230').lerp(C.eye, day); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
+      LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); M.eye.color.set('#1a2230').lerp(C.eye, day); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; M.glass.envMapIntensity = 0.06 + 1.1 * day; M.body.envMapIntensity = 0.02 + 0.45 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
       LIGHT.uShop.value = (old ? 0.12 : 0.7) * (1 - lamps); if (!old) LIGHT.uShopCol.value.copy(C.tube); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.35 * day); scene.fog.density = MathUtils.lerp(0.00009, 0.00005, day);
       people.applyColors(col, night, lamps); void SQ;

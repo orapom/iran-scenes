@@ -13,7 +13,7 @@ export const meta = {
   id: 'kazerun-bazaar/bazaar-front', name: { fa: 'نمای بازار در میدان شهدا', en: 'Front of the bazaar on Shohada Square' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 60, d: 5, h: 10 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 6000 },
 };
-const CREAM = [0.84, 0.77, 0.62], GLASS = [0.03, 0.075, 0.17], RUST = ['#b07a62', '#a26a55', '#b98a70', '#9c9a94'].map(hex), BLUE = hex('#8fc0d2'), TOP = 7.2, EDGE = [0.62, 0.68, 0.72];
+const CREAM = [0.84, 0.77, 0.62], GLASS = [0.03, 0.075, 0.17], RUST = ['#b5866f', '#a8735f', '#bd9580', '#a5a29b'].map(hex), BLUE = hex('#8fc0d2'), TOP = 7.2, EDGE = [0.62, 0.68, 0.72];
 
 // the upper storey over one shop front f, 4.24 m up
 export const pavement = [];   // the shop fronts on the square: [x, z, outward x, outward z, width], for the crowd
@@ -36,18 +36,28 @@ function awning(B, P, hw, seed) {
   const w = hw - 0.12, col = RUST[seed % 4], C = B.of('cloth'), K = B.of('paint'), n = 8, top = (u) => 2.95 + 0.8 * (1 - Math.abs(u) / w), sag = (u) => 0.05 * Math.sin((u / w + 1) * 4 * Math.PI), at = (u, v) => P(u, top(u) + (2.42 + sag(u) - top(u)) * v, -0.04 - v * (1.25 + 0.05 * Math.sin(v * 3.1)));
   for (const e of [-1, 1]) K.bar(P(e * w, 2.98, -0.05), P(0, 3.8, -0.05), 0.09, { col: BLUE, lamp: 0.35 });
   if (seed % 5 === 0) return;   // some have lost theirs
-  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = -w + i * 2 * w / n, b = a + 2 * w / n, v = [at(a, (j + 1) / 3), at(b, (j + 1) / 3), at(b, j / 3), at(a, j / 3)], c = col.map((q) => q * (0.9 + 0.12 * ((i + j) % 2))); C.quad(...v, { col: c, lamp: 0.4 }); C.quad(...v.reverse(), { col: c.map((q) => q * 0.8), sky: 0.4, lamp: 0.9 }); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const a = -w + i * 2 * w / n, b = a + 2 * w / n, v = [at(a, (j + 1) / 3), at(b, (j + 1) / 3), at(b, j / 3), at(a, j / 3)], c = col.map((q, h) => q * (0.97 + 0.05 * Math.sin(i * 2.4 + seed)) * (1 + (0.1 - 0.03 * h) * (j / 2 - 0.5)));   // one faded cloth, paler and dustier below
+    C.quad(...v, { col: c, lamp: 0.4 }); C.quad(...v.reverse(), { col: c.map((q) => q * 0.8), sky: 0.4, lamp: 0.9 }); }
   for (let i = 0; i < n; i++) { const a = -w + i * 2 * w / n, b = a + 2 * w / n, dn = (p) => [p[0], p[1] - 0.16, p[2]], p = at(a, 1), q = at(b, 1); C.quad(dn(p), dn(q), q, p, { col, lamp: 0.4 }); C.quad(dn(q), dn(p), p, q, { col, sky: 0.5, lamp: 0.7 }); }
   for (const e of [-1, 1]) K.bar(P(e * w, 2.75, -0.02), at(e * w, 1), 0.035, { col: [0.12, 0.1, 0.09], lamp: 0.3 });
+  // what hangs under it: a wire with bare bulbs, baskets, bunches and plastic things on strings
+  K.bar(P(-w, 2.62, -0.75), P(w, 2.58, -0.75), 0.012, { col: [0.05, 0.05, 0.05] });
+  for (let i = 0, m = 5 + seed % 4; i < m; i++) { const a = Math.abs(Math.sin(seed * 3.7 + i * 41.3) * 913.7) % 1, u = -w * 0.86 + (i + 0.3 + a * 0.4) / m * w * 1.72, l = 0.12 + 0.28 * ((a * 5.1) % 1), q = P(u, 2.58 - l, -0.75 + (a - 0.5) * 0.2), kind = Math.floor(a * 17) % 5; K.bar([q[0], q[1], q[2]], [q[0], 2.6, q[2]], 0.008, { col: [0.08, 0.08, 0.08] });
+    if (kind === 0) B.of('glow').lathe(q[0], q[1] - 0.12, q[2], [[0, 0], [0.04, 0.02], [0.05, 0.06], [0.02, 0.12]], 8, { col: [1, 0.86, 0.62] });
+    else if (kind === 1) K.lathe(q[0], q[1] - 0.26, q[2], [[0, 0], [0.1, 0.04], [0.13, 0.13], [0.09, 0.23], [0, 0.26]], 10, { col: [[0.05, 0.42, 0.1], [0.6, 0.1, 0.08], [0.7, 0.5, 0.05]][seed % 3], lamp: 0.6 });
+    else if (kind === 2) for (const e of [0, 1, 2]) K.lathe(q[0], q[1] - 0.14 - e * 0.13, q[2], [[0.05, 0], [0.13, 0.06], [0.14, 0.12]], 10, { col: [0.42, 0.29, 0.15], lamp: 0.6 });
+    else if (kind === 3) for (let e = 0; e < 7; e++) K.lathe(q[0] + Math.cos(e * 2.4) * 0.035, q[1] - 0.08 - e * 0.05, q[2] + Math.sin(e * 2.4) * 0.035, [[0, 0], [0.032, 0.025], [0, 0.055]], 6, { col: [[0.62, 0.5, 0.36], [0.4, 0.05, 0.03]][seed % 2], lamp: 0.6 });   // strings of garlic, of dried peppers
+    else K.lathe(q[0], q[1] - 0.2, q[2], [[0.15, 0], [0.16, 0.015], [0.03, 0.14], [0.015, 0.2]], 12, { col: [0.62, 0.63, 0.62], lamp: 0.7 }); }
   if (seed % 2) { const q = P(0.3, 2.35, -0.9); B.of('glow').lathe(q[0], q[1], q[2], [[0, 0], [0.05, 0.03], [0.055, 0.08], [0.02, 0.14]], 8, { col: [1, 0.86, 0.62] }); K.bar([q[0], q[1] + 0.14, q[2]], P(0.3, 3.2, -0.3), 0.012, { col: [0.05, 0.05, 0.05] }); }
 }
 // a wide ogee gate before the mouth of every lane that opens on the square
+export const mouths = [];   // the gates: [x, z, outward x, outward z, half width]
 export const stalls = [];   // where people gather: [x, z, yaw of the side the buyers stand on]
 export function gates(B) {
-  stalls.length = 0;
+  stalls.length = 0; mouths.length = 0;
   const poly = PLACES.find((q) => q.id === 'shohada').poly, ring = [...poly, poly[0]];
   for (const l of LANES) for (const s of [0, l.path.len]) {
-    const p = l.path.at(s, 0); if (distTo(ring, p[0], p[1]) > 5) continue; const d = l.path.dir(s), e = s ? 1 : -1, O = [d[0] * e, d[1] * e], R = [O[1], -O[0]], hw = l.w / 2 + 0.9, hi = l.w / 2 - 0.1, H = B.of('white'), w = { col: CREAM, lamp: 0.4 };
+    const p = l.path.at(s, 0); if (distTo(ring, p[0], p[1]) > 5) continue; const d = l.path.dir(s), e = s ? 1 : -1, O = [d[0] * e, d[1] * e], R = [O[1], -O[0]], hw = l.w / 2 + 0.9, hi = l.w / 2 - 0.1, H = B.of('white'), w = { col: CREAM, lamp: 0.4 }; mouths.push([p[0], p[1], O[0], O[1], hw, l.id]);
     const P = (u, y, q = 0) => [p[0] + R[0] * u + O[0] * (0.35 - q), y, p[1] + R[1] * u + O[1] * (0.35 - q)], ogee = (x) => { const a = Math.abs(x); return 2.9 + 1.25 * Math.sqrt(Math.max(0, 1 - a * a)) * (0.75 + 0.25 * a) + 0.75 * Math.max(0, 1 - a * 3.2) ** 2; };
     H.quad(P(-hw, 0), P(-hi, 0), P(-hi, TOP), P(-hw, TOP), w); H.quad(P(hi, 0), P(hw, 0), P(hw, TOP), P(hi, TOP), w);
     const n = 28; for (let i = 0; i < n; i++) { const a = -1 + 2 * i / n, b = a + 2 / n, y0 = ogee(a), y1 = ogee(b); H.quad(P(a * hi, y0), P(b * hi, y1), P(b * hi, TOP), P(a * hi, TOP), w); H.quad(P(a * hi, y0, 0.6), P(b * hi, y1, 0.6), P(b * hi, y1), P(a * hi, y0), { ...w, sky: 0.5 }); H.quad(P(b * hi, y1, 0.6), P(a * hi, y0, 0.6), P(a * hi, TOP, 0.6), P(b * hi, TOP, 0.6), { ...w, sky: 0.7 }); B.of('paint').bar(P(a * hi, y0 + 0.06, -0.02), P(b * hi, y1 + 0.06, -0.02), 0.09, { col: [0.22, 0.13, 0.08], lamp: 0.4 }); }
@@ -56,6 +66,10 @@ export function gates(B) {
       for (const y of [TOP + 0.15, TOP + 1.5, TOP + 2.7]) for (const q of [0.3, 3.2]) K.bar(P(-hw, y, q), P(hw, y, q), 0.16, S); for (let i = 0; i <= 3; i++) { const u = -hw + i * 2 * hw / 3; for (const q of [0.3, 3.2]) K.bar(P(u, TOP, q), P(u, TOP + 2.8, q), 0.14, S); K.bar(P(u, TOP + 2.7, 0.3), P(u, TOP + 2.7, 3.2), 0.12, S); K.bar(P(u, TOP + 1.5, 0.3), P(u, TOP + 1.5, 3.2), 0.12, S); } K.bar(P(-hw, TOP - 0.3, -0.05), P(hw, TOP - 0.3, -0.05), 0.12, { col: BLUE, lamp: 0.35 }); }
     for (const [u, q] of [[-hw - 1.9, 3], [hw + 1.9, 3.2], [-hw - 5.4, 3.4]]) { const a = P(u, 0, -q); if (a[0] < ring[0][0] - 400 || streetPosts.some((t) => Math.hypot(t[0] - a[0], t[1] - a[2]) < 1.7)) continue; stall(B, a[0], a[2], Math.atan2(O[0], O[1]) + Math.PI, Math.round(Math.abs(a[0] + a[2] * 3))); streetPosts.push([a[0], a[2], 1.3]); stalls.push([a[0], a[2], Math.atan2(O[0], O[1]) + Math.PI]); }
     H.quad(P(-hw, TOP), P(hw, TOP), P(hw, TOP, 0.6), P(-hw, TOP, 0.6), w);
+    // the wall between the gate and the nearest shop on either side: the front turns a corner here, the blue glass going round with it (negah-2)
+    for (const e2 of [-1, 1]) { const g = P(e2 * hw, 0, 0.05); let best = null, bd = 7; for (const [x, z, a, b, fw] of pavement) { for (const s of [-1, 1]) { const c = [x + b * s * fw / 2 + a * 0.3, z - a * s * fw / 2 + b * 0.3], t = Math.hypot(c[0] - g[0], c[1] - g[2]), side = (c[0] - p[0]) * R[0] + (c[1] - p[1]) * R[1]; if (side * e2 > 0 && t < bd) { bd = t; best = c; } } }
+      if (!best || bd < 0.12) continue; const A = e2 < 0 ? best : [g[0], g[2]], C = e2 < 0 ? [g[0], g[2]] : best, W = (y0, y1, m, o, d = 0) => { const L = Math.hypot(C[0] - A[0], C[1] - A[1]), n = [-(C[1] - A[1]) / L * d, (C[0] - A[0]) / L * d]; B.of(m).quad([A[0] + n[0], y0, A[1] + n[1]], [C[0] + n[0], y0, C[1] + n[1]], [C[0] + n[0], y1, C[1] + n[1]], [A[0] + n[0], y1, A[1] + n[1]], o); };
+      W(0, 5.15, 'white', w); W(5.15, 6, 'paint', { col: GLASS, lamp: 0.15 }); W(6, TOP, 'white', w); for (const y of [5.08, 6.06, TOP - 0.06]) B.of('paint').bar([A[0], y, A[1]], [C[0], y, C[1]], 0.14, { col: EDGE, lamp: 0.3 }); }
   }
 }
 export function build(ctx) { const B = new Bufs(); for (let i = 0; i < 4; i++) upper(B, { x: i * 3.6 - 5.4, z: 0, w: 3.6, R: [1, 0], out: [0, 1] }, i + 1); return B.meshes(mats(ctx), new Group()); }

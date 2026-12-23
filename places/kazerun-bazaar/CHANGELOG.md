@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-eighth pass, the gate on Shohada Square, its crowd, cars and bus
+- **Changed:** the bazaar's front turns a corner on both sides of each gate, the strip of blue glass going round with it, where gaps and bare house walls had been; awnings of one faded cloth instead of a chequer; under them bare bulbs, baskets, strings of garlic and plastic things on a wire; some 60 more people in twos and threes before the main gate and a few before the other gates; the tree that stood right before the main gate moved along the pavement (`negah-2` shows none there).
+  Cars: glass that mirrors sky and walls instead of black panels, bumpers moulded round the corners to the wheels, a soft squarish shadow under the car; their sun shadow was hollow and is whole now. Bus: rounded body, window panes with frames, two glazed folding doors, mirrors, wheel arches (`com-shohada-square-of-kazerun-1`, `-2`).
+- **Reviewed by:** answers findings 6 (cars and bus; no seats behind the glass) and 9 (front and crowd) of the scoring of pass 24; checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU, best of two rounds in turns, load 22 to 28, new / live: opening view 6.4 / 6.5 ms, before the main gate 5.3 / 6.1, square with the bus 5.5 / 5.8, fruit market 3.1 / 3.1: no slower than the live version; the opening view measured 5.6 on a quieter machine in the pass before.
+- **Left:** seats and drivers in the cars, dust on them; people sitting on motorcycles and carrying bags; metal-roofed lanes; the shrines whose place is unknown.
+
 ## 2026-12-23: twenty-seventh pass, shops packed full, the kiosk and the house by the fruit market
 - **Fixed:** the outer walls of Zeytoun, Berlian's north-eastern part and the free-standing block (pass 25) and of the house beside the fruit market (pass 24) had been built inside out, so that from outside one looked through them; they face outwards now, with their windows, doors and pipes.
 - **Changed:** grocer: shelves crammed with touching packets in layers up to the next board, bottles in rows, bags of rice stacked higher with brown sacks on top (`ava-1`); cloth seller: lengths hang over two rails with a folded edge instead of a saw-tooth one, bolts closer together; shop floors of worn slabs instead of the lane's small bars.

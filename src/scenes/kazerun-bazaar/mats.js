@@ -110,6 +110,7 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
     c.width = c.height = n; x.putImageData(im, 0, 0); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; T.wear = t;
   }
   const plain = (fn) => { const c = document.createElement('canvas'), n = 64; c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = fn((i + 0.5) / n, 1 - (j + 0.5) / n) * 255; im.data.set([k, k, k, 255], (j * n + i) * 4); } x.putImageData(im, 0, 0); return new CanvasTexture(c); };
+  T.slab = plain((u, v) => { const e = (t, w) => smooth(0, w, Math.min(t, 1 - t)); return 1 - 0.8 * e(u, 0.27) * e(v, 0.14); });   // the dark under a car: even below it, soft at the edge
   yield; T.spot = plain((u, v) => { const q = Math.hypot(u - 0.5, v - 0.5) * 2; return 1 - 0.62 * smooth(1, 0.45, q); });
   yield; T.fall = plain((u, v) => smooth(0, 0.3, u) * smooth(1, 0.7, u) * smooth(1, 0, v) * smooth(0, 0.04, v));
   return SHEETS = T;
@@ -179,9 +180,10 @@ export function* matsBySteps(ctx) {
     terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), ogee: std(T.ogee, { roughness: 0.62 }), octa: std(T.octa, { roughness: 0.7 }, false, null, null, 'floor'), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
     stone: std(T.stone, {}, false, null, null, 'stone'), brick: std(T.brick), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), grass: lam(T.grass), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ map: T.used.map, vertexColors: true, roughness: 0.6 })), grain: std(T.grain, { roughness: 0.95 }),
+    slab: new MeshBasicMaterial({ map: T.slab, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     shade: new MeshBasicMaterial({ map: T.spot, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // the soft dark under things that stand on the ground
     spill: new MeshBasicMaterial({ map: T.fall, color: '#000', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),   // shop light on the paving at night
-    leaf: lam(null, { side: DoubleSide }), spray: lam(T.spray, { side: DoubleSide, alphaTest: 0.4 }), body: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 })),   // spray: twigs of leaves; body: car paint
+    leaf: lam(null, { side: DoubleSide }), spray: lam(T.spray, { side: DoubleSide, alphaTest: 0.4 }), body: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.12, shadowSide: DoubleSide })), glass: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 1 })),   // spray: twigs of leaves; body: car paint
     glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
   };
   for (const k of ['cloth', 'print', 'paint', 'pack', 'sign', 'shutter']) M[k].userData.dull = 0.24;
@@ -190,8 +192,8 @@ export function* matsBySteps(ctx) {
   }
   M.sill = M.stone; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
-  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
-  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
+  for (const k of ['glass', 'glow', 'tube', 'terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'slab', 'spill']) M[k].userData.noShadow = true;
+  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; M.glass.envMap = env; M.body.envMap = env; M.body.envMapIntensity = 0.5; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }
 export function build(ctx) { return mats(ctx).old; }

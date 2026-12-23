@@ -6,7 +6,7 @@ import { clerks } from './telegraph.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
-import { stalls, pavement } from './bazaar-front.js';
+import { stalls, pavement, mouths } from './bazaar-front.js';
 import { streetPosts } from './square-street.js';
 import { marketStalls } from './market.js';
 import { Group } from 'three';
@@ -46,6 +46,13 @@ export function folk(ctx, shops, old, camera) {
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], add = (a, b, turn, outfit) => { const p = P(a, b); still.push({ x: p[0], y: 0.12, z: p[1], rot: yaw + turn, pose: 'stand', outfit }); };
     for (let i = 0; i < 8; i++) add(-4.2 + r() * 8.4, 1.8 + r() * 1.9, r() * 6.28, r() < 0.62 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
     add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
+  }
+  if (!old) for (const [x, z, a, b, hw, id] of mouths) {   // the throng before the gates, thickest at the main one: women in twos and threes, sellers and boys among them, half of them going in or coming out (negah-2)
+    for (let i = 0, n = id === 'main-1' ? 26 : 8; i < n; i++) {
+      const far = 0.6 + 6.2 * r() ** 0.8, u = (r() - 0.5) * 2 * (hw + far * 0.55), go = r(), face = go < 0.42 ? Math.atan2(-a, -b) : go < 0.7 ? Math.atan2(a, b) : r() * 6.28, m = r() < 0.55 ? 2 : r() < 0.5 ? 3 : 1;
+      for (let j = 0; j < m; j++) { const e = u + (j - (m - 1) / 2) * 0.62, d = far + r() * 0.3, p = [x + b * e + a * d, z - a * e + b * d]; if (streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.55)) continue;
+        still.push({ x: p[0], y: 0.12, z: p[1], rot: face + (m > 1 && go > 0.7 ? (j - (m - 1) / 2) * -1.1 : 0) + (r() - 0.5) * 0.4, pose: r() < 0.05 ? 'phone' : 'stand', outfit: r() < 0.6 ? 'chador' : pickMix(r, mix) }); }
+    }
   }
   if (!old) for (const [x, z, a, b, w] of pavement) for (let i = 0, n = 1 + Math.floor(r() * 2.6); i < n; i++) {   // the crowd before the front, mostly women in black chadors (negah-2)
     const u = (r() - 0.5) * w, d = 1.9 + r() * 3, p = [x + b * u + a * d, z - a * u + b * d]; if (streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.62)) continue;
