@@ -9,7 +9,7 @@ import { PATH, RIVER } from '../../shapur-cave/osm.js';
 import { E0, S0, UP, toCave } from './frame.js';
 import { EAST, SEAM } from './seam.js';
 import { steps as roadSteps, BUMP, WAYS } from './road.js';
-import { verge } from './verge.js';
+import { steps as partSteps } from '../valley/index.js';
 import { VALLEY } from './bounds.js';
 export const meta = {
   id: 'bishapur/valley-ground', name: { fa: 'زمین دره میان تنگ چوگان و غار شاپور', en: 'Valley ground between Tang-e Chogan and Shapur Cave' }, kind: 'terrain', place: 'bishapur', made: 'code',
@@ -38,8 +38,13 @@ export const bare = (x, z) => (x >= XC ? sheet(x, z) : x >= SEAM.from ? strip(x,
 const near = (P, x, z, r) => { let b = r; for (let i = 1; i < P.length; i++) { const [p, q] = P[i - 1], u = P[i][0] - p, v = P[i][1] - q; if (x < Math.min(p, p + u) - b || x > Math.max(p, p + u) + b || z < Math.min(q, q + v) - b || z > Math.max(q, q + v) + b) continue; const t = Math.min(1, Math.max(0, ((x - p) * u + (z - q) * v) / (u * u + v * v || 1))), d = Math.hypot(x - p - t * u, z - q - t * v); if (d < b) b = d; } return b; };
 const W = (P) => P.map(([e, s]) => [e + E0, s + S0]), STREAM = W(RIVER).filter(([x]) => x > 1880), CLIMB = W(PATH);
 
-export function* join({ ctx, city, cave, root }) {
-  const G = new Group(), whole = ctx.era === 'complete'; G.name = 'valley'; const { mesh, houses, fields, mat } = cave.land;
+// near the cave its own slope, elsewhere the sheets
+const ground = (cave) => (x, z) => { const [a, b] = toCave(x, z), q = cave.slopeY(a, b); return q == null ? bare(x, z) : q + UP; };
+// what stands in the valley (../valley/): from the cave's address it comes before the city's side does
+export function parts({ whole, cave }) { return partSteps({ whole, cave, land: ground(cave) }); }
+
+export function* join({ ctx, city, cave, root, made }) {
+  const G = new Group(), whole = ctx.era === 'complete'; G.name = 'valley'; const { mesh, mat } = cave.land;
   // ---- the cave's sheet without what the city's land and the strip cover
   const g = mesh.geometry, P = g.attributes.position, I = [], used = (i) => X0 + i * D; let t = performance.now(); const rest = () => performance.now() - t > 6;
   { const all = g.index.array; for (let k = 0; k < all.length; k += 6) { const a = all[k], i = a % N, j = (a - i) / N; if (i >= COL && used(i + 1) <= EAST[1] + D && Z0 + j * D >= EAST[2] - 1 && Z0 + (j + 1) * D <= EAST[3] + 1) for (let q = 0; q < 6; q++) I.push(all[k + q]); } }
@@ -51,16 +56,15 @@ export function* join({ ctx, city, cave, root }) {
     const h = new BufferGeometry(); h.setAttribute('position', new BufferAttribute(V, 3)); h.setAttribute('uv', new BufferAttribute(U, 2)); h.setAttribute('aW', new BufferAttribute(A, 1)); h.setIndex(J); h.computeVertexNormals();
     const m = mat[0].clone(); m.onBeforeCompile = mat[0].onBeforeCompile; m.defines = { ...m.defines, SEAM: 1 }; m.customProgramCacheKey = () => 'cave-land-seam'; const s = new Mesh(h, m); s.name = 'seam'; cave.cave.add(s); yield; }
   // ---- the ground under foot: near the cave its own slope, elsewhere the sheets; the road and its bridge on top
-  const H = new Map(); for (const [x, z, a, w, d] of houses) { const c = Math.cos(a), s = Math.sin(a), r = Math.ceil(Math.hypot(w, d) / 16) + 1, i = Math.floor(x / 16), j = Math.floor(z / 16); for (let p = -r; p <= r; p++) for (let q = -r; q <= r; q++) { const k = (i + p) + ',' + (j + q); (H.get(k) ?? H.set(k, []).get(k)).push([x, z, c, s, w + 0.3, d + 0.3]); } }
-  const slope = (x, z) => { const [a, b] = toCave(x, z); return cave.slopeY(a, b); };
-  const land = (x, z) => { const q = slope(x, z); return q == null ? bare(x, z) : q + UP; };
+  const land = ground(cave), V = made || (yield* parts({ whole, cave })), H = new Map(), put = (x, z, r, q) => { const n = Math.ceil(r / 16) + 1, i = Math.floor(x / 16), j = Math.floor(z / 16); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const k = (i + a) + ',' + (j + b); (H.get(k) ?? H.set(k, []).get(k)).push(q); } };
+  for (const [x, z, w, d, a] of V.blocks) put(x, z, Math.hypot(w, d) / 2, [x, z, Math.cos(a), Math.sin(a), w / 2 + 0.25, d / 2 + 0.25]);
+  for (const [[a, , b], [u, , v]] of V.walls) { const l = Math.hypot(u - a, v - b); put((a + u) / 2, (b + v) / 2, l / 2, [(a + u) / 2, (b + v) / 2, (u - a) / l, (v - b) / l, l / 2 + 0.2, 0.32]); }
   const height = (x, z) => { const y = land(x, z), r = whole ? 99 : near(WAYS.road, x, z, 5); return r < 5 ? y + 0.1 * sm(3.6, 3.1, r) + BUMP(x, z) * sm(4.6, 3.9, r) : y; };
   const blocked = (x, z) => {
-    const [a, b] = toCave(x, z); for (const [hx, hz, c, s, w, d] of H.get(Math.floor(a / 16) + ',' + Math.floor(b / 16)) || []) { const u = (a - hx) * c - (b - hz) * s, v = (a - hx) * s + (b - hz) * c; if (Math.abs(u) < w && Math.abs(v) < d) return true; }
+    if (V.band(x, z)) return true; for (const [p, q, c, e, w, d] of H.get(Math.floor(x / 16) + ',' + Math.floor(z / 16)) || []) { const u = (x - p) * c + (z - q) * e, v = -(x - p) * e + (z - q) * c; if (Math.abs(u) < w && Math.abs(v) < d) return true; }
     if (near(STREAM, x, z, 4.2) < 4.2) return whole ? Math.hypot(x - 4840, z + 1755) > 14 : near(WAYS.road, x, z, 4.4) >= 4.4;   // too deep to wade (270: a ford where the bridge is now)
     if (Math.hypot(land(x + 1.5, z) - land(x - 1.5, z), land(x, z + 1.5) - land(x, z - 1.5)) / 3 > 1.1) return near(CLIMB, x, z, 5) >= 5 && near(WAYS.road, x, z, 6) >= 6; return false;
   };
   yield; G.add(yield* roadSteps({ whole, land, river: STREAM, detail: city.detail })); yield;
-  const V = yield* verge({ whole, land, detail: city.detail, road: WAYS.road, climb: CLIMB, river: STREAM, fields, houses, still: ctx.STILL }); G.add(V.group);
-  root.add(G); return { group: G, height, blocked, land, bounds: VALLEY, update: V.update, applyColors: V.applyColors };
+  root.add(G); return { group: G, height, blocked, land, bounds: VALLEY, parts: V };
 }

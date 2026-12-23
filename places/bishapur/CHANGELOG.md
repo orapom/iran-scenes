@@ -4,6 +4,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The valley up to Shapur Cave at its true layout (valley, pass 1)
+- **Before:** orchards, fields and houses were strewn by rule, the villages were blank boxes, the trees lumps on sticks, the mountain a smooth slope.
+- **Layout:** read off the satellite picture by script and by hand: orchards, fields and lanes, five villages, 13 619 single trees on the slopes, the river's gravel bed, the foot and edge of the cliffs (NOTES.md, "The valley floor", with what is measured and what is assumed).
+- **New:** folder `src/scenes/bishapur/valley/`: an escarpment 2.2 km long with clefts and beds; orchard trees with real branches and leaves near by and pictures of the same trees farther off; shrub trees and green brooms; boulders and scree in the gullies and stone banks along the lanes; houses with yards, windows, roofs, tanks and lamps; a shader for earth, limestone, fields and gravel. Road and river have new surfaces, the stair's landings are paved, and the cave's mouth is dark from afar. `world/verge.js` is gone.
+- **270:** the same land without villages, orchards, lanes and road; a few fields by the water, assumed.
+- **Also mended:** the bank at (1396,-290) is clear, so the view up the valley is open, and the gorge's orange trees have smaller leaves. The map jump `fort-climb-1` was tried again in 270: it lands on the ground. The way to the cave's stair now goes past the houses without a stop.
+- **Map:** cliffs, orchards and all five villages are on it and can be visited; villages as "only the outside".
+- **Reviewed by:** an independent Opus reviewer, before `reviews/2026-12-23-2126-opus-before.md`, after `...-2153-opus-after.md` and `...-2205-opus-after.md`. Realism / accuracy: valley today 3.5/4 before, 5/5 after the first round, 4.5/5 after the second; 270 4/4, then 4.5/4.5 twice; whole today 6/5.5, 6/6, 6/5.5; whole 270 5/5 throughout. The second round (stones, slope pattern, tint round the cave, shrubs) brought no higher score. After it only the tint of the slope round the cave and of the bank at its mouth was mended, not reviewed again.
+- **Checked:** the whole way from relief II to the cisterns (7.9 km) by explore mode's rules without a stop, both states; all 153 map jumps today from the cave's address (one, the postern, landed 5 m off in that long run and right when tried alone), four in the valley and gorge in 270; switching between the two states in cave, gorge and valley; phone, dpr 1, night; console clean.
+- **Cost:** the valley's views take 1.5-4 ms more than before (README.md, "Frame time"), still over the 6 ms target; the opening view is unchanged.
+- **Left:** 1. the escarpment is too low and too evenly layered beside mountain-from-below; 2. the slope needs angular rubble of every size and beds breaking through; 3. villages and road from near: nothing inside the houses, no life, smeared asphalt.
+
 ## 2026-12-23: The town of the Islamic period: studied, not built (islamic-era, pass 1)
 Documents only; nothing in the scene itself changed.
 - **Question:** is there enough evidence for a third state beside today and 270? **Answer: not enough** ([ISLAMIC-ERA.md](ISLAMIC-ERA.md)).

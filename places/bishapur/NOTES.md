@@ -347,6 +347,18 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **Between cliff and land (D):** the ground beside and over the cave's measured cliff is a smooth fill; boulders, shrubs and orchard trees along the way are set by rule after mountain-from-below, stairs-up and view-out-plain.
 - **Flag:** the only flag of today known from the photos is the one on the mast at the cave's mouth (pano-360).
 
+## The valley floor
+(valley pass 1, 23 Dec 2026; metres in the world's frame. B measured on the satellite picture, C from photos, D assumed.)
+- **Land use (B):** satellite picture z17, 1 m a pixel, x 1420 to 5780, z -2560 to -140, read by script inside outlines drawn by hand: orchards about 2.1 km², green fields 0.2, open fields 0.25, young or thin orchards 0.2. Kept as a class every 6 m (`valley/plan-data.js`), no pixel of the picture. A tree row or field edge may be off by some 6 m; which field is an orchard was judged by colour and grain.
+- **Lanes (B):** 179 straight pale lines of 75 m and more; shorter and winding ones are left out.
+- **Rows (C/D):** all rows run with the valley (about 68 degrees), 6.2 m apart, trees 5.4 m apart; on the picture the direction changes a little from field to field.
+- **Trees (D):** drawn as oranges. A travel guide names citrus orchards at the shrine of Seyed Hossein, W of the valley; for the valley itself no source was found, only that the fields are dark green on every picture.
+- **Villages (B/D):** 484 plots in five villages (Sofla, Sofla Darreh-Shuri, Vosta, Olya, Olya Kashkuli); 250 stand where a roof was made out, the others are filled in by rule inside each village's outline. A plot with no room beside the road is left out. Houses are general ones, none is a likeness. Forms, colours, yards, lamps (45 m apart) are D: no photo from inside a village and none by night was found.
+- **Lone trees (B):** 13 619 dark spots of 3 m and more on the slopes N of the road, each a shrub or tree of that size (shade under a boulder may be among them). On the range S of the fields they are set by rule. The ground S of the road W of x 3150 is left plain on purpose. Kinds unknown; the leafless green brooms of view-out-plain and stairs-up look like mountain almond, Amygdalus scoparia, which grows in the neighbouring province (not confirmed here).
+- **Escarpment (B/C):** foot and edge traced from x 2960 to 5120; some 120 m high over the cave by the mouth's width (38 m) in mountain-from-below, 100 to 150 m elsewhere. The 30 m elevation data has only an even slope of 90 to 160 m there. Leaning, clefts and beds are D.
+- **River bed (B):** washed gravel about 34 m wide below x 3560, 70 to 120 m above it; how much water runs in summer, and where in the bed, is D.
+- **270 (D):** escarpment, stones and shrubs as today (so assumed); no villages, orchards, lanes or road; a few fields within 200 m of the water, a trodden way.
+
 ## The Islamic period (studied 23 Dec 2026)
 The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Result: not enough evidence for a state of its own. What today's ruin can use from it:
 | Fact | Value | Source, grade |

@@ -96,6 +96,17 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | join-4-stair-head-270 | join | complete | day | /shapur-cave/ with cv=14.8,0.2,6.4,2.75,-0.26,60 | | | | | stairs-up, view-out-plain (cave) |
 | join-1-from-gorge-night | join | today | night | 1396, -290 | 3 | 41 | 6 | 50 |  |
 | join-2-road-night | join | today | night | 3000, -716 | 1.65 | 21 | 7 | 50 |  |
+| valley-1-road | valley | today | day | 3000, -716 | 1.65 | 21 | 7 | 50 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-2-orchard | valley | today | day | 3575, -904 | 1.65 | 330 | 2 | 58 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-3-village | valley | today | day | 4694, -2150 | 1.65 | 352 | 4 | 55 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-4-foot | valley | today | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-5-out | valley | today | day | /shapur-cave/ with cv=14.8,0.2,6.4,2.75,-0.26,60 | | | | | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-1-road-270 | valley | complete | day | 3000, -716 | 1.65 | 21 | 7 | 50 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-2-orchard-270 | valley | complete | day | 3575, -904 | 1.65 | 330 | 2 | 58 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-3-village-270 | valley | complete | day | 4694, -2150 | 1.65 | 352 | 4 | 55 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-4-foot-270 | valley | complete | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-5-out-270 | valley | complete | day | /shapur-cave/ with cv=14.8,0.2,6.4,2.75,-0.26,60 | | | | | mountain-from-below, view-out-plain, stairs-up (cave) |
+| valley-3-village-night | valley | today | night | 4694, -2150 | 1.65 | 352 | 4 | 55 |  |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

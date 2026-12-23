@@ -152,3 +152,15 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-surroundings,today,5.5,6,90,claude-opus-5-6,rebuild,code,27,flat stretched masonry texture on walls and wall ends
 2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-surroundings,complete,5,5.5,80,claude-opus-5-6,rebuild,code,27,long blank facades with one repeated niche
 2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-bath,today,4.5,5,60,claude-opus-5-6,rebuild,code,27,thin folded walls instead of a heavy vaulted ruin
+2026-12-23T21:26,3c94e9f0,valley-1,before,valley,today,3.5,4,50,claude-opus-5-6,none,,,village houses are blank boxes
+2026-12-23T21:26,3c94e9f0,valley-1,before,valley,complete,4,4,45,claude-opus-5-6,none,,,smooth dune-like hills instead of steep cliffs
+2026-12-23T21:26,3c94e9f0,valley-1,before,whole,today,6,5.5,80,claude-opus-5-6,none,,,column steps too tall and made of clean cubes
+2026-12-23T21:26,3c94e9f0,valley-1,before,whole,complete,5,5,75,claude-opus-5-6,none,,,generic plaster town with blank walls and dome
+2026-12-23T21:53,3c94e9f0+,valley-1,after,valley,today,5,5,70,claude-opus-5-6,rebuild: true layout read off the satellite picture by script,code,48,slopes are one small repeated tile
+2026-12-23T21:53,3c94e9f0+,valley-1,after,valley,complete,4.5,4.5,60,claude-opus-5-6,rebuild: true layout read off the satellite picture by script,code,48,repeated slope tile and flat green field shapes
+2026-12-23T21:53,3c94e9f0+,valley-1,after,whole,today,6,6,85,claude-opus-5-6,none,,,mountain rock smooth with thin white lines
+2026-12-23T21:53,3c94e9f0+,valley-1,after,whole,complete,5,5,75,claude-opus-5-6,none,,,box houses and stiff doll-like people
+2026-12-23T22:05,3c94e9f0+2,valley-1,after,valley,today,4.5,5,75,claude-opus-5-6,rebuild: true layout read off the satellite picture by script,code,58,cave cliff too low and evenly layered with a hard-edged ochre patch at the cave
+2026-12-23T22:05,3c94e9f0+2,valley-1,after,valley,complete,4.5,4.5,65,claude-opus-5-6,rebuild: true layout read off the satellite picture by script,code,58,hard-edged ochre ground patch at the cave
+2026-12-23T22:05,3c94e9f0+2,valley-1,after,whole,today,6,5.5,85,claude-opus-5-6,none,,,gorge mountains look modelled and lack the folded dark strata
+2026-12-23T22:05,3c94e9f0+2,valley-1,after,whole,complete,5,5,75,claude-opus-5-6,none,,,town of plain plaster boxes with stiff figures

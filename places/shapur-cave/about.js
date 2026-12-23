@@ -15,7 +15,7 @@ export const about = {
   known: [
     { fa: 'اندازه‌های تندیس از گزارش جهانگردان سدهٔ نوزدهم که آن را افتاده اندازه گرفتند، و از عکس‌های امروز.', en: 'The statue\'s sizes: from 19th-century travellers who measured it as it lay, and from photos of today.' },
     { fa: 'شکل دهانه و تالار جلویی از هزاران نقطه‌ای که از روی دوازده عکس بازدیدکنندگان به دست آمده است.', en: 'The form of the mouth and front hall: from thousands of points worked out from twelve visitors\' photos.' },
-    { fa: 'شیب کوه و دره از داده‌های ارتفاعی، و مسیر پله‌ها از نقشهٔ OpenStreetMap.', en: 'The mountain and valley from elevation data, the line of the stairs from OpenStreetMap.' },
+    { fa: 'شیب کوه و دره از داده‌های ارتفاعی، و مسیر پله‌ها از نقشهٔ OpenStreetMap. جای باغ‌ها، روستاها و خط صخره‌ها از عکس ماهواره‌ای خوانده شده است؛ شکل خانه‌ها و شکاف‌های صخره حدس است.', en: 'The mountain and valley from elevation data, the line of the stairs from OpenStreetMap. The places of orchards and villages and the line of the cliffs are read off the satellite picture; the form of the houses and the clefts of the cliffs are guesses.' },
   ],
   assumed: [
     { fa: 'راه دره و خاکریز جلوی دهانه در سال ۲۷۰: اینکه مردم آن زمان از کجا به غار می‌رفتند دانسته نیست.', en: 'The way up the valley and the bank before the mouth in 270: how people reached the cave then is not known.' },

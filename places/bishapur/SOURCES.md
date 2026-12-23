@@ -453,6 +453,9 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | raw/i09-columns-under-houses.jpg | https://repo.library.stonybrook.edu/xmlui/handle/11401/89117 | https://repo.library.stonybrook.edu/xmlui/bitstream/handle/11401/89117/155419.pdf?sequence=1&isAllowed=y (plate XL) | first excavator's vol. I, 1971 (not for commercial use, looked at only) | 1935-41: the columns among the later houses, and after these were cleared away | 2026-12-23 |
 | raw/sat-mosque.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x -470..-200, z 440..760 | Esri World Imagery (looked at only) | the great mosque and its enclosure from above, 20 m grid | 2026-12-23 |
 | raw/sat-octbath.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x -300..-245, z 210..262 | Esri World Imagery (looked at only) | the octagonal bath from above, 10 m grid | 2026-12-23 |
+| raw/sat-valley-a.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z17, x 3000..5600, z -3500..-700 | Esri World Imagery (looked at and measured on only) | the upper valley from above, 200 m grid: cliff band, villages, orchards, river bed | 2026-12-23 |
+| raw/sat-valley-b.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z17, x 1400..3400, z -1700..-100 | Esri World Imagery (looked at and measured on only) | the lower valley from above, 200 m grid | 2026-12-23 |
+| raw/sat-village.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x 4380..4940, z -2480..-2060 | Esri World Imagery (looked at and measured on only) | the village under the cave from above, 50 m grid | 2026-12-23 |
 
 The first 382 images were copied from the work folder on 2026-12-21, the later ones were added as they were found, each with its URL; "date found" is the file date of the saved copy.
 
@@ -461,6 +464,8 @@ The first 382 images were copied from the work folder on 2026-12-21, the later o
 |---|---|---|
 | Elevation data: SRTM 1 arc-second (public domain), read from public terrain tiles z13/z14 | unknown (public terrain tiles; page not recorded) | the terrain and skyline (`src/scenes/bishapur/dem.js`, 60 m grid); ground 807 m at the columns |
 | Satellite image tiles z16-z19 | unknown (tile service, not recorded as a page) | street grid turn, room blocks round the columns, rampart towers, temple outer square |
+| Travel guide to Kazerun (found 2026-12-23) | https://www.kojaro.com/kazerun/ | citrus orchards round Kazerun and at the shrine of Seyed Hossein; not of Tang-e Chogan itself |
+| Photos of the cave's climb: mountain-from-below, view-out-plain, stairs-up | ../shapur-cave/SOURCES.md | valley, villages, escarpment and slope from below and from the stair |
 | OpenStreetMap: monument positions | https://www.openstreetmap.org/ | columns, Temple of Anahita, hall, mosaic iwan, Valerian palace, Tang-e Chogan reliefs |
 | OpenStreetMap: Tang-e Chogan (ODbL; found 2026-12-22) | https://www.openstreetmap.org/ | nodes 6903603923, 6903615783, 6903626748, 6903632013, 6903636571, 6903638550; ways 318203824, 318203826, 201110794, 201110798, 201110849, 380125931, 380125943, 380125944, 458285300 |
 | Wikipedia: Sasanian rock reliefs (found 2026-12-22) | https://en.wikipedia.org/wiki/Sasanian_rock_reliefs | the six reliefs' sizes |
