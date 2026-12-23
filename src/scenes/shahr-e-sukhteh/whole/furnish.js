@@ -1,0 +1,27 @@
+// What stands in the rooms and courts, chosen by the kind of room and set along its walls, clear of the doorways. Known: hearths where the plans
+// show them, that nearly every house had hearths, bins, querns, ovens, mats, baskets, storage jars (NOTES.md). Ours: which pot stands where.
+import { rnd, inPoly } from './mesh.js';
+import { jar, bowl, beaker, WARE } from './things/jars.js';
+import { spot } from './spot.js';
+import { bin, oven, hearth, quern, basket, bundles, bricks } from './things/stores.js';
+export function* furnish(B, { M, S, R, Y, seed, solids, glow }) {
+  const r = rnd(seed * 13 + 7), pick = (a) => a[Math.floor(r() * a.length)], taken = B.hearths.map((h) => [h[0], h[1], 0.75]); let made = 0;
+  for (const d of B.doors) for (const s of [-1, 0, 1]) taken.push([d.c[0] + d.u[0] * s * (d.t / 2 + 0.45), d.c[1] + d.u[1] * s * (d.t / 2 + 0.45), 0.55]); for (const s of B.stairs) for (let i = -1; i < 9; i++) taken.push([s.a[0] + (s.b[0] - s.a[0]) * i / 8, s.a[1] + (s.b[1] - s.a[1]) * i / 8, s.w / 2 + 0.1]);
+  const clear = (x, z, m) => !taken.some((t) => Math.hypot(t[0] - x, t[1] - z) < t[2] + m), gone = (x, z, m) => { taken.push([x, z, m]); return [x, z]; };
+  // a place for a thing of radius m by a wall of the room: [x, z, turn of the wall], or null
+  const byWall = (P, m, off = 0.06) => { for (let k = 0; k < 14; k++) { const i = Math.floor(r() * P.length), a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < m * 2 + 0.1) continue; const t = m + (L - 2 * m) * r(), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; for (const g of [1, -1]) { const x = a[0] + ux * t - uz * g * (m + off), z = a[1] + uz * t + ux * g * (m + off); if (inPoly(P, x, z) && inPoly(P, x - ux * m * 0.9, z - uz * m * 0.9) && inPoly(P, x + ux * m * 0.9, z + uz * m * 0.9) && inPoly(P, x - uz * g * m, z + ux * g * m) && clear(x, z, m)) { gone(x, z, m); return [x, z, Math.atan2(uz, ux)]; } } } return null; };
+  if (B.net) for (const q of B.rooms) if (q.a > 3) { const s = spot(q); taken.push([s[0], s[1], 0.35], [s[0] - Math.sin(s[2]) * 0.8, s[1] - Math.cos(s[2]) * 0.8, 0.35]); }   // (where the map lets a visitor down)
+  for (const h of B.hearths) { const i = B.rooms.findIndex((q) => inPoly(q.p, h[0], h[1])), q = B.rooms[i], y = q ? Y[q.l] : Y[0]; hearth(M, h[0], y, h[1], (q?.box[4] || 0), q && !q.open ? 0.5 : 0.95, B.hearthSize || 0.78); glow.push([h[0], y + 0.12, h[1], q?.open ? 1 : 0]); }
+  for (const [n, q] of B.rooms.entries()) {
+    if (q.a < 2.2) continue; const y = Y[q.l] + 0.01, P = q.p, l = q.open ? 0.98 : 0.46, ao = q.open ? 0.95 : 0.42, put = (m, f, off) => { const p = byWall(P, m, off); if (p) f(...p); return p; }, big = Math.min(3, 1 + q.a / 12), k = q.k || (q.open ? 'court' : B.hearths.some((h) => inPoly(P, h[0], h[1])) ? 'kitchen' : ['store', 'living', 'store', 'living', 'kitchen'][Math.floor(r() * 5)]);
+    const jars = (c, a, b) => { for (let i = 0; i < c; i++) { const s = a + (b - a) * r(); put(s * 0.38, (x, z) => { const w = pick(WARE); jar(S, x, y - 0.01, z, s, w, l, w === WARE[0] && r() < 0.5, s > 0.5 ? 14 : 10); if (s > 0.45) solids.push([x, z, s * 0.34]); }, 0.04); } };
+    const small = (c) => { for (let i = 0; i < c; i++) put(0.13, (x, z) => { const w = pick(WARE); r() < 0.6 ? bowl(S, x, y, z, 0.8 + r() * 0.5, w, l, r() < 0.5) : beaker(S, x, y, z, 1 + r() * 0.3, w, l, r() < 0.4); }, 0.05); };
+    const mat = (x, z, t, a = 1, b = 0.65) => { const c = Math.cos(t), s = Math.sin(t), e = [[-a, -b], [a, -b], [a, b], [-a, b]].map(([u, v]) => [x + u * c - v * s, z + u * s + v * c]); if (e.every((p) => inPoly(P, ...p))) { R.mat([e], y + 0.012 + r() * 0.004, true, l * 1.25, r() < 0.3 ? [186, 158, 124] : [190, 172, 134], t); return true; } return false; };
+    if (k === 'store') { jars(Math.round(2.5 * big + r() * 3), 0.6, 0.95); put(0.42, (x, z, t) => bin(M, x, y, z, t, ao)); put(0.25, (x, z) => basket(S, x, y, z, 1 + r() * 0.4, l)); jars(Math.round(big), 0.3, 0.5); small(2); }
+    else if (k === 'living') { mat(q.box[0] + (r() - 0.5) * 0.5, q.box[1] + (r() - 0.5) * 0.5, q.box[4], Math.min(1.1, q.box[2] / 2 - 0.35), Math.min(0.75, q.box[3] / 2 - 0.35)); jars(1 + Math.round(r()), 0.3, 0.55); small(3 + Math.round(r() * 2)); put(0.25, (x, z) => basket(S, x, y, z, 0.8 + r() * 0.4, l)); if (r() < 0.5) put(0.45, (x, z, t) => { M.box(x, z, 0.95, 0.36, t, y - 0.02, y + 0.34, { ao }); solids.push([x, z, 0.3]); }, -0.2); }
+    else if (k === 'kitchen') { if (!B.hearths.some((h) => inPoly(P, h[0], h[1]))) put(0.42, (x, z, t) => { hearth(M, x, y - 0.01, z, t, 0.5); glow.push([x, y + 0.12, z, 0]); }, 0.02); put(0.42, (x, z, t) => bin(M, x, y, z, t, ao)); put(0.26, (x, z, t) => quern(S, x, y, z, t, l)); jars(2, 0.35, 0.7); small(4); put(0.3, (x, z, t) => bundles(S, x, y, z, t, l, 4, 1)); }
+    else if (k === 'passage') { put(0.2, (x, z) => basket(S, x, y, z, 1, l)); if (r() < 0.6) jars(1, 0.6, 0.8); }
+    else { put(0.46, (x, z) => { oven(M, x, y, z, ao, 0.9 + r() * 0.2); solids.push([x, z, 0.36]); glow.push([x, y + 0.5, z, 1]); }, 0.05); put(0.3, (x, z, t) => quern(S, x, y, z, t, l)); jars(1 + Math.round(big * r()), 0.55, 0.9); if (r() < 0.7) put(0.6, (x, z, t) => bundles(S, x, y, z, t, l, 5 + Math.floor(r() * 4), r() < 0.5 ? 1 : 0), -0.1); if (r() < 0.35) put(0.62, (x, z, t) => bricks(M, x, y, z, t, ao, 5), -0.2); if (r() < 0.4) mat(q.box[0], q.box[1], q.box[4] + r(), 0.9, 0.6); put(0.42, (x, z, t) => bin(M, x, y, z, t, ao)); small(2); if (r() < 0.5) put(0.25, (x, z) => basket(S, x, y, z, 1.1, l)); }
+    if (++made % 3 === 0) yield;
+  }
+}

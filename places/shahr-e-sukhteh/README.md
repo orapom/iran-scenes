@@ -4,7 +4,7 @@
 - **Province / country:** Sistan and Baluchestan, Iran
 - **Scene:** `src/scenes/shahr-e-sukhteh.js`, parts in `src/scenes/shahr-e-sukhteh/`, plan in `PLAN.md` there
 - **Live:** https://orapom.github.io/iran-scenes/shahr-e-sukhteh/ (once published)
-- **State:** `today` stands, outside and in the open digs; `complete` is being built and is not offered yet
+- **State:** `today` stands, outside and in the open digs; `complete`, the city about 2500 BC, stands whole and can be walked, inside and out; people, animals, the finds, night light and craft work come next
 
 ## What it is
 The mound of a Bronze Age city of about 3550-2300 BC (last traces to 2000), on the old delta of the Helmand in Sistan: 2.2 km long, some 151 ha of remains, of which about 80 were lived
@@ -31,7 +31,21 @@ It is frontal, and the same spot looks up the stair of the city's largest buildi
 | Grave lids, fence, rope rods, timber stubs, walkway, shelter, boards, power line | `today/*.js` | photos, satellite, OpenStreetMap |
 | Visitor building, building in a walled plot, museum complex | `today/visitor-building.js`, `today/walled-house.js`, `today/museum.js`, with `today/kit.js` | outlines from the satellite image; heights, windows and doors ours; outside only |
 | Plants, sherds | `land/plants.js`, `land/sherds.js` | sherds are strewn round the visitor's feet, always the same ones in the same place |
-| Site map | `sitemap.js` | the same plans, room by room |
+| Site maps | `sitemap.js` (today), `sitemap-complete.js` (about 2500 BC) | the same plans, room by room |
+
+**The city about 2500 BC** (`whole/`; PLAN.md, "The city of 2500 BC"):
+| Part | File(s) | How |
+|---|---|---|
+| Excavated buildings made whole | `plan/whole.js`, made by `gen/whole.py` | rooms, doorways, roofs and wall faces worked out from the traced walls; one net of shared lines (`gen/net.py`), so that walls, tops, roofs and doorways meet without a gap; two more tracings: Building 33 of 2600-2450 BC and the Central Quarters compound |
+| The other 2,265 houses | `plan/city.js`, made by `gen/city.mjs`; `whole/house.js`; streets and squares `plan/city-ways.js` | plots by rule, each house its own plan from its seed |
+| Walls, vaulted doorways, wooden doors, roofs of poles, mats and mud, stairs | `whole/raise.js`, `whole/mesh.js`, heights in `whole/heights.js` | straight faces with slight wear, in the ground's own material |
+| What stands in the rooms | `whole/furnish.js`, `whole/things/jars.js`, `whole/things/stores.js` | hearths where the plans have them; jars, bins, querns, ovens, mats, baskets, reeds, bricks |
+| Things on the roofs | `whole/things/roof-things.js` | mats with drying crops, firewood, jars, ladders; places ours |
+| Where a jump of the map sets one down | `whole/spot.js` | the place with the longest view in each room; the furniture keeps it free |
+| Near and far | `whole/near.js`, `whole/shells.js`, `whole/town.js` | full buildings within some 38 m, made a few ms a frame; merged shells beyond |
+| Land, water, plants | `whole/land.js`, `whole/ground.js`, `whole/water.js`, `whole/greens.js` | relief of today with its gullies closed; lake, pond, river arm, marsh; reed, tamarisk, poplar, date palm, corn |
+| Walking | `whole/walk.js`; check `gen/check-rooms.mjs` | a small chart of each building, made when first needed; second floor `roof`. The check walks into every room without a browser |
+| Square before Building 1 | `whole/square.js` | bricks and corn drying, jars |
 
 ## Day and night
 No lamps stand on the mound in our sources: by night only the moon, the stars and the lit windows of the museum.
@@ -39,10 +53,43 @@ No lamps stand on the mound in our sources: by night only the moon, the stars an
 The page opens on 10 June at 09:00, when the sun, high in the east and outside the frame, models the walls as in the photo; the time bar gives every other hour and date.
 
 ## Eras
-Only `today` is offered: the stumps under their mud-and-straw coat, as photographed in 2016 and 2019. The code for `complete` (about 2500 BC, Period IIIA) stays in place for the next task: so far only the same outlines raised 2.45 m.
-What the reports say of that city, among it a lake in the hollow west of the Central Quarters (its outline inferred; one report calls it the water supply, another "presumably salt"), is in NOTES.md and PARTS.md.
+`today`: the stumps under their mud-and-straw coat, as photographed in 2016 and 2019. `complete`: about 2500 BC, Period IIIA, the city's greatest extent. Same camera, same frame.
+
+### Known / inferred, for the era `complete`
+| Thing | Known (source in NOTES.md) | Inferred by us |
+|---|---|---|
+| Extent | about 80 ha lived in; quarters: east, centre, monumental, craftsmen in the north-west | the border of the built ground; 2,265 houses with their lanes, all but the dug ones |
+| House plans | rooms round a court, one door to the lane, mostly on the south; 6-10 rooms; walls 20-40 cm, in big buildings 60-120 cm | every plan of an undug house; walls of 42 and 36 cm in them |
+| Building 1 | plan, thickness of walls, great stair of nine steps, 1.5 m high (from a photo) | which rooms lie at the platform's height; the low south wall of the court and its gateway; doors where none is left |
+| Building 33 | plan of Layer 1; kitchens in the north, stateroom, outer court; upper floor supposed by its excavators | its exact place (some 2 m); size of the upper floor |
+| Central Quarters compound | published reconstruction: excavated, surface and air-photo parts | its place (18-33 m of error); gates; no rooms are added between the two blocks |
+| Houses of the eastern area, Workshop 28 | plans | rooms closed where the trench ended; most joining doorways; North rooms altogether |
+| **Later buildings, shown at their places though not yet built in 2500 BC** | Building 20 (about 2300 BC), Burnt Building (2400-2300), lane of Area 26 (Period IV) | that they are shown here at all: they are the plans we have of those spots. The site map says so |
+| Heights | load walls 2.5-3 m | each building's own height, all roof edges |
+| Roofs | beams of poplar, then mats and foliage, then mud; stairs to roofs | thickness, the low rim, beam ends seen outside |
+| Doorways | outer 0.8-1.2 m with a wooden leaf on a stone socket; inner 0.6-0.8 m with vaulted heads, no leaf (nomination file p. 39) | heights; the wooden beams over the main entrance; how the leaf is made; the curve of the vault |
+| Things in rooms | hearths at their places on the plans; that houses had bins, querns, ovens, mats, baskets, jars | which stands where; hearths of undug houses; the oven's shape |
+| Lake in the city | believed by the excavators to have filled the hollow west of Building 33, dry about 2400 BC. One report calls it the water supply, another "presumably salt" | outline, level, reeds, landing |
+| Second hollow | a small dry lake between city and cemetery is named | that it held a shallow pond |
+| River | a branch of the Helmand delta by the city | which old channel, its width |
+| Fields and trees | emmer and bread wheat, tamarisk, poplar, date palm, reed | all places and numbers; pulses, vine and melon as the green strips |
+| Cemetery | south-west, no monuments known | low heaps and three open pits, their places |
+| City wall, gate | none reported in what we read: none built | - |
+| Drains | the nomination file speaks of a water and sewage system without a plan | not built |
 
 ## Known gaps
+In `complete`:
+- No people, animals, smoke, craft work or finds yet, no lamps or hearth fires at night: the next task. The kiln west of Building 1, the ten kinds of grave and the craftsmen's yards are on the map as not built.
+- Short flights of steps inside Building 1 and the House of the Stairs that lead to no known floor are left out; its other stairs reach the roof.
+- Floors of the known buildings are level; the real ones lay at several heights.
+- Doorways closed where they joined two floor heights in Building 1 stand for the sealed doors found there, not for particular ones.
+- Where the excavation left a room open to a court or to the outside, a wall with a doorway of ours closes it (`made` in `plan/whole.js`); it is not told apart on the map.
+- The breast wall of Building 1's court has an opening 4.1 m wide before the great stair, and the stair's right cheek steps down in two heights: ours.
+- Roofs of the known buildings are bare; things lie only on those of the inferred houses. A room's floor is evenly lit, only its walls grow lighter toward the door.
+- The set view is bare without people.
+- The South rows of Building 1 (on the aerial picture, not on the plan) are left out: their phase is not known to us.
+
+In `today`:
 - No independent review yet: SCORES.csv has no rows.
 - Not built, and marked so on the site map: Central Quarters (placed from the squares map, good to some 20-30 m; nothing of it shows on the ground), Workshop 29, the inside of the museum, the small house south of the visitor building, the ground behind the museum. Place not known: Workshops 4, 5, 10, 18, 19, 35, rooms 27, 28, 88, 88a, test trenches 22-25, 27, 36, the other shelters. These last are drawn as a column off the west edge of the site, named as unplaced.
 - Heights, windows and doors of all modern buildings are ours: no photo of their outsides was found.
@@ -58,6 +105,10 @@ What the reports say of that city, among it a lake in the hollow west of the Cen
 23 Dec 2026, 2560x1600, on a busy machine (load 9-27; least of 24-40 frames, then the median of the same run): set view by day GPU 4.9-6.3 ms least, 4.9-10.4 median; by night 5.6-6.2 least, 8.7-12.9 median. The least values lie about at
 the budget of 6 ms; whether the median does too must be measured on a quiet machine. From the air 4.1-5.8 ms least (first pass: 6-11). On foot among the ruins 4.6-6.6 ms least. 0.7-1.25 million triangles.
 Start-up in the scene 1.5-2.4 s with that load; 1.5 s in the best run, right at the limit. The fourteen dug areas take two thirds of it.
+
+`complete`, the same day after the mending, load 13-27, least GPU of 24 frames over several runs: set view by day 5.2-6.3 ms, by night 5.3-6.4, before the great stair 4.2-6.3, in rooms 3.7-5.9, in a courtyard 4.5-5.6, lane of Area 26 4.2-8.0, by the lake 6.1-7.8,
+45 m up 5.8-7.6, over the compound 6.9-8.5, over Building 33 6.0-11.1; medians 1-6 ms more. The set view lies at the budget of 6 ms; from the air it is over it on a loaded machine. Not proven until measured on a quiet one. 1.0-2.0 million triangles.
+Start-up in the scene 0.87-1.2 s (page 1.1-2.9 s). Buildings that come near take under 6 ms of any frame (`near.js`), plants up to 28 ms once.
 
 ## History of the place
 Founded about 3550 BC; largest about 2600-2450; shrunk to a few hectares after 2400; left by about 2000. Named for the layers of ash in it. Noted by travellers in the 19th century,

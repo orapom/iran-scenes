@@ -98,3 +98,32 @@ The camera looks north, so the sun never stands in the frame: `exact` places. Th
 
 ## Site map
 sitemap.js: buildings and rooms from the traced plans, tracks, road and museum from OpenStreetMap, the quarters after paper S fig. 1 (their borders are approximate).
+
+## The city of 2500 BC
+Era `complete`, files in `whole/`, plans in `plan/whole.js`, `plan/city.js`, `plan/city-ways.js`. Buildings are meshes with straight faces, not the height field of `today`.
+
+**The excavated buildings** (gen/whole.py) come from the same traced walls. What the ground does not give is added by rule and marked: walls that close a building where the trench ended;
+a doorway through the thinnest wall for each room that has none left (`made`, D); doorways slumped narrower than 0.76 m opened to that width; a doorway between two floor heights closed with bricks; where a roofed room stood open to a court or the outside, a wall with a doorway in it (`made`).
+Every spot has one label (wall of a floor height, low wall, room, doorway, court, outside); the borders between labels are traced once and straightened once (gen/net.py, 0.18 m, Building 1 0.25 m; the sides of a doorway quite straight), and wall faces, tops, roofs and floors are all made from these lines. A wall between two floor heights is built to the higher one through its whole thickness. A space more than 5.1 m wide both ways has no roof: a court.
+| Building | Plan | Place |
+|---|---|---|
+| Building 1 | as above; the rows on the south are left out (not on the published plan). Floors: court 0.4 m under the eye of the set view, platform rooms 1.5 m higher, joined by the great stair (nine steps); the rooms west and east of the court at the court's level (D). South wall of the court: line from the plan, height 1.05 m and a gateway of 4.1 m before the stair are ours (D), so wide that the whole stair is seen from the set view; right cheek of the stair 2.05 m, then 1.3 m (D) | A/B |
+| Building 33, Layer 1 | report vol. 3 fig. 19 (PDF page 171), 27.8 px a metre by the 10 m trench of 2017 | C: the trench corner laid on that of the Layer 3 plan, some 2 m of error |
+| Central Quarters compound | report of 1997 fig. 2: excavated, seen on the surface, read from air photos. 66 x 92 m | C: squares map, 18-33 m of error; turned 4-5 degrees west of north as the map has it |
+| Building 20, Area 26, Workshop 28, Burnt Building, houses of the eastern area | the plans above | as above |
+
+**Heights and roofs**: whole/heights.js, each with its reason.
+
+**The other houses** (gen/city.mjs, whole/house.js), all D: 2,265 houses, 30 ha of roof and court on some 62 ha of built ground, in 150 quarters of about 90 m, each turned like the dig beside it (1-24 degrees west of north); blocks of one or two houses
+back to back, lanes of 1.5-2.3 m, streets of 2.6-4.2 m; plots 9-17 m a side (the dug houses: 110-210 m2). Nobody builds steeper than 12 %, within 9 m of the lake, or in the hollows.
+
+**Land** (whole/land.js): the relief of today with cuts narrower than 40 m closed.
+| Water | What it rests on | Ours |
+|---|---|---|
+| lake, about 150 x 260 m, level 4.35 m | the hollow west of Building 33 on the contour map and the satellite image; reports 2 and 3 believe in a lake there, left dry about 2400 BC | outline (the contour, softened), level, depth |
+| pond in the second hollow, level 1.9 m | a second flat hollow between city and cemetery; report 3 p. 434 speaks of a small dry lake there | that it held water in 2500 BC |
+| river arm, 42 m wide, 250-450 m north-east of the mound | the city stood by a branch of the Helmand delta; pale old channels on the satellite image north-east and north of the mound | which channel, its width |
+| marsh on the west | pale flood silt on the satellite image; reed and tamarisk in the charcoal and reed studies | where the pools lie |
+| great lake 14-36 km west | Hamun, west of the city (reports 2 and 3) | its shore then |
+
+Fields on both banks (emmer and bread wheat are known; pulses, vine, melon: strips ours), reeds, tamarisk, poplars, a few date palms: species known, places ours.

@@ -39,17 +39,22 @@ not from what is built. Every row goes into `sitemap.js`; `built: true` only whe
 | highway, power line, tree rows, stream beds, eastern cliff edge, tracks | - | seen, OSM | part, task 1 |
 | fence with five wires, grave lids, sherd cover | - | photos | task 1 |
 
-## About 2500 BC (`complete`): nothing built yet
-- Lake inside the city, reeds, shore, landing and watering places (outline inferred).
-- Building 33 with kitchens, stateroom, upper floor, outer court; Building 1 with great stair and workshop block.
-- Central Quarters compound: double wall, NW and SE room blocks, open court.
-- Eastern Residential Area: House of the Foundations, Pit, Stairs, XH-XC, north rooms, two lanes meeting at a right angle, each house inside.
-- Craftsmen's quarter in the NW and the southern craft area: stone, beads, flint, copper, pottery; kilns and furnaces.
-- Later buildings, standing with a note of their date: Burnt Building, Building 20, corridor of Workshop 26, Workshop 28.
-- City blocks between them, winding lanes, courts, ovens, stores, animal pens, waste (inferred); ~80 ha.
-- Drains or water channels: the nomination file mentions a system; look for the evidence before building any.
-- Cemetery SW of the lake with ten kinds of grave: simple pit, two-part, pseudo-catacomb, catacomb, rectangular brick, square brick, double-walled,
-  circular, round pit with blocked door, bowl; a burial under way; grave 731 and grave 6705.
-- River branch, Hamun lake, marsh, fields (wheat, barley, lentil, vine), poplar, tamarisk; no city wall or gate is reported in what we have read: build none.
-- People, cattle, goats, sheep, donkeys, dogs, birds, fish, boats of reed (inferred).
-- Finds: goblet, eye, board with pieces and dice, painted pottery, combs, seals, figurines, beads, baskets, textiles, alabaster vessels, clay tokens.
+## About 2500 BC (`complete`)
+State after task 2, stages 1-3, and the mending of 2b (not yet reviewed by an independent worker). Known and inferred: README.md. Every row is on the map of that era.
+| Part | State |
+|---|---|
+| Lake inside the city, reeds, shore, landing | built; outline inferred |
+| Building 33: kitchens, stateroom, upper floor over the centre, outer court | built from the Layer 1 plan; the upper floor as one room, no stair to it known |
+| Building 1 with court, great stair, platform rooms; workshop block | built; store rooms furnished; no particular doors sealed |
+| Central Quarters compound: double wall, two room blocks, open court | built; place good to 18-33 m |
+| Eastern Residential Area: Foundations, Pit, Stairs, XH-XC, north rooms, each inside | built; the two lanes meeting at a right angle still to check on the plan of phase 7 |
+| Building 20, Burnt Building, corridor of Workshop 26, Workshop 28 | built, named as later on the map (Workshop 28: its date not checked) |
+| City blocks, lanes, courts, ovens, stores | built, inferred; animal pens and waste heaps no |
+| Craftsmen's quarter in the north-west, southern craft area: stone, beads, flint, copper, pottery; kilns and furnaces | houses only; yards, tools, kilns no |
+| Drains or water channels | no; no plan found |
+| Cemetery: open ground, low heaps, three open pits | built; the ten kinds of grave, a burial, graves 731 and 6705 no |
+| River arm, great lake far off, marsh, fields, poplar, tamarisk, date palm | built; places inferred |
+| People, cattle, goats, sheep, donkeys, dogs, birds, fish, reed boats | no: next task |
+| Finds: goblet, eye, board with pieces and dice, painted pottery, combs, seals, figurines, beads, textiles, alabaster, tokens | no: next task (house jars, baskets and mats stand) |
+| Hearth fires, lamps, smoke | no: next task |
+| City wall, gate | none reported: not built |

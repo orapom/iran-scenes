@@ -1,0 +1,12 @@
+// Pottery of Period III as the houses need it: storage jars, small jars, bowls, pear-shaped beakers; buff, grey and red ware, plain or with a
+// few painted dark bands (CQ, plates of the 1997 report: bands and lines round the shoulder; the full patterns come with the finds).
+import { BufferGeometry, Mesh, MeshLambertMaterial } from 'three';
+import { Stuff, lin } from '../mesh.js';
+export const meta = { id: 'shahr-e-sukhteh/house-pottery', name: { fa: 'سفال‌های خانه', en: 'Household pottery' }, kind: 'prop', place: 'shahr-e-sukhteh', made: 'code', size: { w: 0.55, d: 0.55, h: 0.72 }, sources: ['places/shahr-e-sukhteh/NOTES.md#finds'], budget: { tris: 1200 } };
+const BUFF = lin([202, 178, 138]), GREY = lin([158, 140, 112]), RED = lin([182, 137, 106]), DARK = lin([104, 80, 63]), IN = lin([116, 98, 76]);
+export const WARE = [BUFF, BUFF, BUFF, GREY, RED];
+const scale = (P, k, col, painted) => P.map(([r, h, m]) => [r * k, h * k, m === 1 ? (painted ? DARK : col) : m === 2 ? IN : undefined]);
+export const jar = (S, x, y, z, k, col, l, painted, sides = 18) => { S.shade.spot(x, y + 0.01, z, 0.42 * k, 0.72); S.lathe(x, y, z, scale([[0.16, 0], [0.28, 0.14], [0.36, 0.34], [0.37, 0.5], [0.335, 0.62], [0.33, 0.625, 1], [0.3, 0.68, 1], [0.295, 0.685], [0.22, 0.79], [0.17, 0.85], [0.165, 0.92], [0.2, 0.97], [0.19, 0.985], [0.15, 0.93, 2], [0.14, 0.8, 2], [0.02, 0.79, 2]], k, col, painted), col, l, { sides, tile: 0.5, wob: 0.012 }); };
+export const bowl = (S, x, y, z, k, col, l, painted) => { S.shade.spot(x, y, z, 0.17 * k, 0.65); S.lathe(x, y, z, scale([[0.05, 0], [0.055, 0.012], [0.12, 0.05], [0.155, 0.095, 1], [0.16, 0.11, 1], [0.153, 0.108], [0.11, 0.05], [0.02, 0.022]], k, col, painted), col, l, { sides: 14, tile: 0.5, wob: 0.01 }); };
+export const beaker = (S, x, y, z, k, col, l, painted) => { S.shade.spot(x, y, z, 0.07 * k, 0.6); S.lathe(x, y, z, scale([[0.022, 0], [0.026, 0.008], [0.04, 0.05], [0.047, 0.09, 1], [0.045, 0.1, 1], [0.036, 0.14], [0.037, 0.16], [0.032, 0.155, 2], [0.03, 0.12, 2]], k, col, painted), col, l, { sides: 10, tile: 0.5 }); };
+export function build() { const S = new Stuff(); jar(S, 0, 0, 0, 0.75, BUFF, 1, true); jar(S, 0.6, 0, 0.1, 0.4, RED, 1); bowl(S, -0.5, 0, 0.1, 1, BUFF, 1, true); beaker(S, 0.35, 0, 0.4, 1, GREY, 1); const g = S.geometry(); return new Mesh(g instanceof BufferGeometry ? g : g, new MeshLambertMaterial({ vertexColors: true })); }

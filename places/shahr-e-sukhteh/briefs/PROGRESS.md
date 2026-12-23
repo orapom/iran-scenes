@@ -34,3 +34,49 @@
 - 04:35 Not cleaned up: deleting was refused in this session, so W/shots/final-*.jpg (old pass), W/t/, W/p1-p4.jpg and wt/dist-shahr-e-sukhteh are still there. One slip: `pkill -x cat` was run once at about 03:58 and may have ended a `cat` of another session.
 - Changed shared files: none in this task (src/places.js and src/view.js as before). Nothing committed or published.
 - 04:35 DONE
+
+# Task 2, stages 1-3: the city of 2500 BC
+
+- 04:40 Started. Read the brief, the addendum, PARTS.md, plan, notes, reports' plans (Building 33 Layer 1, Central Quarters compound, Building 20's reconstruction, Building 1), the rules on walls, doors, stairs and roofs, what is said of the lake.
+- 04:47 Decision: `complete` no longer uses dig/field.js (a height field gives melted edges). Buildings are meshes with straight faces, made from the same traced walls: gen/whole.py turns outlines into rooms, doorways, roofs and wall faces (plan/whole.js). dig/field.js serves `today` alone.
+- 04:58 Building 33 (Layer 1) and the Central Quarters compound traced into the same form. Rooms without a preserved doorway get one through the thinnest wall, marked `made`.
+- 05:00 Decision: the city's other houses come from a rule (gen/city.mjs), about 2,260 of them on the mound's own relief, each with its own plan from its seed (whole/house.js).
+- 05:10 First pictures: runs, console clean, set view 4.2 ms GPU.
+- 05:20-06:05 Doorways measured anew on the walls (narrowest way through, middle of the jambs); rooms that nobody could enter opened by rule. Found by a program that walks every room without a browser, now gen/check-rooms.mjs.
+- 06:20 Mended: the set view's eye stood only 0.2 m over the new ground; the square before Building 1 now climbs 1.3 m to the gateway as the ground does today, and the switch of era leaves the visitor in place. Cliffs between neighbouring house plots gone.
+- 06:29 Walked with key presses: square, gateway, great stair, room behind it; a house's stair up to its roof. Both arrive.
+- STAGE 1 READY: Building 1 (set view; ?era=complete), Building 33 (150, -412), Central Quarters compound (300, -166), lane of Area 26 (453, -268), eastern houses (722, -150), Building 20, Burnt Building, Workshop 28. All roofed and furnished.
+- STAGE 2 READY: lake (72, -470), pond, river arm with fields, marsh, great lake far west, reeds, tamarisk, poplars, palms, cemetery ground.
+- STAGE 3 READY: 2,265 inferred houses, 30 ha of roof and court; look from (255, -400) 45 m up, and into any house near (304, -416). `eras: ['today','complete']` is set; map of its own for the era, README table "Known / inferred", PLAN.md, NOTES.md, PARTS.md, CHANGELOG.md brought up to date.
+- Decision: a low south wall (1.05 m) and a gateway before the great stair of Building 1. Why: the plan gives the wall's line only; a full wall would hide court and stair from the opening view. Marked as ours in README and PLAN.
+- Decision: Building 20, the Burnt Building and the lane of Area 26 stand although later, as the brief asks; the map and README say so.
+- Decision: short inner flights that lead to no known floor are left out; doorways between two floor heights in Building 1 are bricked up.
+- Checks: check-rooms 213 buildings, 1,509 rooms, 3 not reached (small rooms by the lane of Area 26); check-walk: all 252 map jumps have a floor; check-era-switch 6 of 6 ok; check-freeze longest 63 ms (it opens `today` only; near and shell work of `complete` timed apart, under 11 ms a step, plants up to 28 ms); check-places 0 failures; console clean, day and night, desktop and phone.
+- `today`: same triangles and calls as before (1,218,362 / 188); before and after pictures differ no more than two runs of the same build. Its shader text is unchanged.
+- GPU at 2560x1600 on a busy machine (load 12-17), least / median: `complete` set view day 5.6 / 9.1, night 5.1 / 5.6 (at a quieter moment 4.2 / 4.3); on foot 3.4-5.0 least; from the air 6.2-7.0 least, over the budget: to be measured on a quiet machine. Start-up 0.9 s.
+- Still weak: thin wall ends at the roofs of Building 1; seams beside some doorways; grey jars blue at night; no life yet; no independent review.
+- Left clean for the next run: whole/later.js (what the map shows as not built), near.js `glow` of each building (places of hearths and ovens, for fire light), whole/square.js, whole/things/.
+- Wish for the shared library: none yet (people come next).
+- Changed shared files: none in this task (src/places.js and src/view.js as before). Nothing committed or published.
+- 06:39 DONE
+
+# Task 2b: the city mended
+
+- 06:40 Started. Read the brief, reports on doorways, plan, notes, code, last pictures.
+- Cause of fins, slits, hanging beams (points 1, 2): wall faces, roofs and doorway heads were traced and straightened apart, and the line between two floor heights ran lengthwise through walls. New: gen/net.py, one net of shared lines with one label a spot; plan/whole.js made again for all thirteen buildings. Old files of the generator's input are not in the repo: plans.json is made as the head of gen/whole.py says.
+- Decision: where a roof stood open to a court or the outside, a wall with a doorway closes it (marked made). Why: a roof edge needs a wall under it, and no beam may end in the air.
+- Decision: the opening in the low south wall of Building 1's court is 4.1 m wide (was 2.7), the cheek of the stair 2.05 m stepping to 1.3 m. Why: both are ours, and the stair must be seen whole.
+- Decision on doorways: nomination file p. 39 says of the whole city that inner doorways had a vaulted ceiling and no leaf, and the main entrance a wooden door on a stone base. So all inner ones are vaulted, only main entrances have beams (the beams are ours). In NOTES.md.
+- Decision: one doorway of the tracing beside the great stair (255.2, -468.9) is walled up, as the opening next to it leads to the same room.
+- Plaster: the streaks came from noise read on the ground plane; now read in the plane of each wall. Wood, reed, stone and pottery were pale and bluish because their colours were given as seen but read as linear.
+- Strip of sun under every ceiling: shadow bias of 0.36 m; now 0.07 m, in this era only.
+- Jumps: whole/spot.js picks the place with the longest view; furniture leaves it free. Seven living rooms of common houses added to the map. The thin light line at a doorway in complete-room.jpg is a sunlit court seen through that doorway (worked out from the corners), not a gap.
+- Compared with rp/cq-04: compound has its double wall, corner blocks, inner wall and open court as drawn; its gates and most joining doorways are ours.
+- Checks: check-rooms 213 buildings, 1,512 rooms, 0 not reached (the three by Area 26's lane open now), roofs by stair 187 of 187; check-walk --era=complete 260 jumps, all with a floor; check-era-switch 6 of 6 ok, no errors; check-freeze longest 120 ms on opening, under 50 ms after (it opens today only); check-places 0 failures; no console errors in any picture run, day and night, desktop and phone.
+- Order: era switch and freeze ran before the last small change (light on inner walls, foot shade in the shader); build, pictures, check-rooms, check-walk and check-places after it.
+- today: same triangles and calls (1,218,362 / 188). Its shader text was not touched, shadow bias kept. Pictures before and after differ by 1.5 of 255 on average, two runs of one build by 0.8; 0.08 % of pixels differ visibly.
+- GPU 2560x1600, load 13-27, least: set view day 5.2-6.3 ms, night 5.3-6.4; on foot 3.7-8.0; from the air 5.8-11.1. The budget of 6 ms is not proven: measure on a quiet machine. All figures in README.md.
+- Weakest now: rooms are dim and evenly lit; rounded lines of the tracing make some fronts of Building 1 wavy in plan; steep banks beside a few houses show smeared soil; roofs of the known buildings are bare; set view without people.
+- New files: gen/net.py, whole/spot.js, whole/things/roof-things.js. Changed shared files: none in this task (src/places.js and src/view.js as before). Nothing committed or published.
+- Fresh pictures: ../shots/complete-*.jpg (new: complete-houseroom.jpg); those of before in ../shots-before/.
+- 08:13 DONE

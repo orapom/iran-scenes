@@ -3,6 +3,21 @@
 **Read `briefs/2026-12-23-1b-new-reports.md` first: the excavation reports arrived after this brief was written. It wins where they differ.**
 **Then read `PARTS.md`: the list of everything really there. All of it goes into `sitemap.js`, `built: true` only for what is really built. Tick its State column as you build; large missing parts come before polish.**
 
+## How to run this task (added 04:50, wins over the text below)
+`today` is live. `complete` is hidden (`eras: ['today']`) and its code was not run since dig/field.js was rewritten: make it run first.
+Work in stages. After each stage the scene must build and be worth publishing; write "STAGE n READY" with what to look at in PROGRESS.md.
+- **This run is stages 1-3 only**: (1) the known buildings whole, roofed and furnished, with Building 33 and the Central Quarters compound, which belong
+  exactly to this date; (2) the land of that time with the lake inside the city; (3) the rest of the city in blocks of houses. Bring sitemap.js and
+  the README table "Known / inferred" up to date for what you build. Then set `eras: ['today','complete']`.
+- The next run does life, finds, night and craft work in full: leave clean places for them, do not start them.
+- `today` must not change, in looks or speed. Compare its set view before and after.
+- Budget: `complete` must keep to 6 ms GPU at 2560x1600 in the set view, and start-up under 1.5 s on a quiet machine: instancing, merged blocks,
+  houses furnished only when the visitor comes near. The machine is busy: read the least GPU time, and the load beside it.
+- Mud-brick edges are straight and slightly worn: no melted ridges, no tall rounded lumps. The town must read as houses with doors, roofs and
+  lanes. Compare with cq-04 (the published compound reconstruction) in the parent folder's rp/, and with photos of living Sistan mud villages, used
+  only for how plaster, roof edges and pole ends look.
+- Never stop programs by name (no pkill, no killall): only the process ids you started. Do not commit or push. Serve on port 8430.
+
 Same rules, material and commands as briefs/2026-12-23-1-land-and-today.md: read it, then PLAN.md, NOTES.md, README.md and PROGRESS.md for what
 exists. Look in the parent folder's pdf/ for new excavation reports first; if there are any, read their plans and correct NOTES.md and the plan
 files before building on them. Do not commit or push.

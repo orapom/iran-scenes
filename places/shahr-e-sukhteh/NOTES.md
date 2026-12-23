@@ -19,7 +19,7 @@ I 3550-3000 BC; IIA 3000-2850; IIB 2850-2620; IIC 2620-2600; IIIA 2600-2450 (80 
 
 **The era `complete` is about 2500 BC, Period IIIA**: the city's greatest extent (about 80 ha) with radiocarbon dates. Buildings known
 only from Period IV stand in it at their true places, although they were built one or two centuries later: the Burnt Building, Building 20
-(about 2300 BC, report vol. 3) and the Area 26 corridor. README and the site map say so. `complete` is not offered to visitors until it is built.
+(about 2300 BC, report vol. 3) and the Area 26 corridor. README and the site map say so.
 
 ## Buildings
 | Building | Facts | Source |
@@ -59,6 +59,8 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 |---|---|---|
 | Load walls | 20-40 cm thick, **2.5-3 m high**; large buildings 60-120 cm thick; partitions 20 cm thick, 50-80 cm high | U pp. 31-45 |
 | Doors | outer 80-120 cm, usually on the south; inner 60-80 cm with vaulted heads | U pp. 31-45 |
+| **Form of the doorways** | *inner* doorways, "which linked inner rooms and spaces", "had a vaulted ceiling" and no wooden leaf; the *main entrance* had "a wooden door with a stone base": said of the city in general, not of one house | U p. 39, "IV-2. Doorframes" |
+| Form over the main entrance | not stated: beams of wood are ours (D). Large doorway of Building 20 between Spaces 4 and 5: 160 x 107 cm, form not stated, built vaulted like the other inner ones | V3 p. 117 |
 | Stairs, plaster | riser 10-15 cm, tread about 20 cm, about 80 cm wide; plaster 3-6 cm, curving into the floor | U pp. 31-45 |
 | Lake inside the city | the hollow west of the Central Quarters and Area 33 is believed to have been a small lake in Periods II-III, left dry about 2400 BC; its outline is **inferred**; one report calls it the water supply, another "presumably salt" | V3 pp. 136-137, 162, 434; V2 pp. 540-543, 587 |
 | Building 33 | Layer 1, 2600-2450 BC, dug over 550 m2; walls today not over 30 cm, the middle washed away | V3 p. 167 |
@@ -66,6 +68,11 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Building 20 | about 2300 BC; Space 1 is 2.50 x 4.42 m; hearth of the north court 113 x 115 cm, the largest of the site; thick white coat, doorways red ochre | V3 pp. 111-133 |
 | Central Quarters compound | Period III phase 3; double outer wall round some 5000 m2; walls eroded to below the floors when dug | CQ p. 9 |
 | Cemetery | about 30 ha, 20,000-40,000 graves, south-west of the city across the dry lake | V3 p. 434 |
+
+| Building 33, areas | food preparation, cooking (L.33, L.37), storage (four rooms), public court L.19 on the west; large open court L.119 on the east, parted by the slender wall W.93 from an enclosed strip L.92; floors of one layer of small stones | V3 pp. 182-183 |
+| Compound, drawing | outer wall some 66 x 92 m, inner wall 3.7-5 m within it, court 50 x 80 m; room blocks in the north-west and south-east | CQ fig. 2, measured (B) |
+| Woods | poplar, tamarisk, ash, elm, pistachio, vine; common reed by the lake | V3 pp. 554-561 |
+| Floors and walls | inner plaster runs in a curve into the floor; sherds packed at the wall foot against damp; bricks light grey with straw; no fired brick | U pp. 32-34 |
 
 ## Heights of the ruins today
 | Fact | Value | Source |
