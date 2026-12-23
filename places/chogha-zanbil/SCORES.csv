@@ -449,3 +449,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T11:32,44ea279,25,after,tombs,complete,5.5,6,85,claude-opus-5-6,none,code,0,bricks of the end wall drawn out into boards
 2026-12-23T11:32,44ea279,25,after,guardians,complete,5.5,6,90,claude-opus-5-6,none,code,0,plastic gloss and soft modelling
 2026-12-23T11:32,44ea279,25,after,people and camp,complete,5,5,85,claude-opus-5-6,none,code,0,smooth doll-like figures and stiff cloth
+2026-12-23T11:49,32c09f4,26,after,whole,today,6,7,85,claude-opus-5-6,none,code,0,mound reads as lumpy dunes instead of long smooth spurs
+2026-12-23T11:49,32c09f4,26,after,ziggurat,today,6,6.5,90,claude-opus-5-6,none,code,0,mound surface and stump unlike r27; stepped block edges
+2026-12-23T11:49,32c09f4,26,after,gates and stairs,today,6,6.5,85,claude-opus-5-6,none,code,0,stair behind the arch reads as a flat brick wall; bare slab below the upper flight
+2026-12-23T11:49,32c09f4,26,after,ring wall and courts,today,6,7,90,claude-opus-5-6,none,code,0,plaster patches look printed and wall edges too clean
+2026-12-23T11:49,32c09f4,26,after,temples,today,5.5,6.5,85,claude-opus-5-6,none,code,0,melted walls with one repeated plaster and patch pattern
+2026-12-23T11:49,32c09f4,26,after,temenos wall,today,6,6.5,80,claude-opus-5-6,none,code,0,the gap on the approach is not in line with the path as in r28
+2026-12-23T11:49,32c09f4,26,after,outer wall and royal quarter,today,5,6.5,75,claude-opus-5-6,none,code,0,palaces look like flat slabs with cut edges laid on the plain
+2026-12-23T11:49,32c09f4,26,after,ground and plants,today,5.5,6,75,claude-opus-5-6,none,code,0,blurred green stains and weak ravines against w36
+2026-12-23T11:49,32c09f4,26,after,night light,today,6,5,80,claude-opus-5-6,none,code,0,even orange wash; no night photo to check it by
+2026-12-23T11:49,32c09f4,26,after,whole,complete,6,6.5,85,claude-opus-5-6,none,code,0,large walls too clean and even
+2026-12-23T11:49,32c09f4,26,after,ziggurat,complete,6,7,95,claude-opus-5-6,none,code,0,upper stages are bare planes without wear or readable courses
+2026-12-23T11:49,32c09f4,26,after,gates and stairs,complete,6.5,6.5,90,claude-opus-5-6,none,code,0,brick changes scale and tone in blocks round the gate
+2026-12-23T11:49,32c09f4,26,after,ring wall and courts,complete,6,7,90,claude-opus-5-6,none,code,0,black slit along the brick walk and blurred altar top
+2026-12-23T11:49,32c09f4,26,after,temples,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,bare plaster boxes with little at the doors and wall feet
+2026-12-23T11:49,32c09f4,26,after,temenos wall,complete,6,6.5,85,claude-opus-5-6,none,code,0,one even plaster and identical large round crenels
+2026-12-23T11:49,32c09f4,26,after,outer wall and royal quarter,complete,5.5,6.5,75,claude-opus-5-6,none,code,0,roofs are blank slabs with square stains and no life
+2026-12-23T11:49,32c09f4,26,after,ground and plants,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,same ground stains as today and little trodden earth in a living city
+2026-12-23T11:49,32c09f4,26,after,night light,complete,6.5,6,85,claude-opus-5-6,none,code,0,courts lit evenly brown without a visible source
+2026-12-23T11:49,32c09f4,26,after,interiors,complete,5.5,6,75,claude-opus-5-6,none,code,0,storeroom nearly empty with smooth orange bricks
+2026-12-23T11:49,32c09f4,26,after,tombs,complete,6,6.5,75,claude-opus-5-6,none,code,0,vault evenly lit and clean without mortar or soot
+2026-12-23T11:49,32c09f4,26,after,guardians,complete,6,6,90,claude-opus-5-6,none,code,0,one flat glaze colour like painted plastic
+2026-12-23T11:49,32c09f4,26,after,people and camp,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,smooth doll-like people and bare swept ground between the huts

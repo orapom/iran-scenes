@@ -44,7 +44,7 @@ const KINDS = {
 const ORDER = ['jars', 'grain', 'plaques', 'timber', 'leaves'], ACROSS = ['small', 'baskets', 'jars'];   // (the shallow things stand on the other side, so that one can pass)
 // one storeroom, its goods along the outer wall (z): each store keeps mostly one or two kinds
 export function goods(m, [a, b, z], y, seed) {
-  const R = rng(seed * 31 + 7), L = b - a - 0.5, n = Math.max(1, Math.round(L / 3.6)), w = L / n;
+  const R = rng(seed * 31 + 7), L = b - a - 0.5, n = Math.max(1, Math.round(L / 2.3)), w = L / n;
   for (let i = 0; i < n; i++) KINDS[ORDER[(seed + i * 2) % ORDER.length]](m, a + 0.2 + i * w, a + 0.2 + (i + 1) * w - 0.55, z, y, R);
 }
 // a second, shallower row along the inner wall (z, seen from the other side), between a and b

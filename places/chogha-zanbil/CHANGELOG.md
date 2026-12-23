@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 27: the outline of r27, solved from the photo; brick to the foot of every wall
+- `today`: the camera of r27 was solved from ten corners of the brickwork (NOTES.md#today), and the mound cut to that photo's outline: the saddle between the two tops is about 1.5 m deeper, the crest up to 1.4 m lower. Before, both had been set by eye.
+- `today`: the block of brick left of the south-west stair's head stands about 3 m further forward and 2.3 m lower (front at 32.1, top 20.8 m) and the plastered mud behind it 1.2 m further back and 0.8 m higher (23.9 to 24.1 m): where the sight lines of r27 and w39 cross. The mud now stands clear above the brick, as in both photos.
+- `today`: the mound is smooth and broad towards the south and east (r27), with ledges and fallen mud brick towards the river (w36).
+- `today`: no smooth curtains of mud before the brick of the upper terraces: the core stays behind its facings, and these go down to the terrace. The south-west flights have all their treads.
+- `today`: the palaces' stumps are uneven, with rounded edges and earth against them; the visitors' path is buff (r28).
+- Both: the brick walk in the north-west court lies almost flush; the dark line along it was a kerb's shadow. `complete`: more goods in the storerooms (inferred).
+- Reviewed by: independent Opus review of pass 26 (`reviews/2026-12-23-opus-after-pass26.md`): findings 1, 2 and 4 done, 3, 5, 6 and 8 in part. Its "blurred altar top" was the top seen from 18 cm above it.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 14): `today` least 8.5, median 10.2 ms; `complete` 7.2 and 8.0; still above the 6 ms aimed at.
+- Left: a patch of bare mud on the landing between the south-west flights; the way through the temenos wall, not in line with the ziggurat as in r28; the middle distance (7); wear, streaks and life in the complete city; the arched north-west facing's toy-like steps (f70); the small marks on the plan listed by this review; the small temple before the Royal Gate, 16 m where the map has 20.5.
+
 ## 2026-12-23: pass 26: ledges in the mound, cracked brick on the wall tops, a long torn edge, true floors
 - `today`: the torn courses of core brick under the south-east crest run about three times as far as before and sink towards the south corner (r25, r26, r27).
 - `today`: ledges break out of the mound's slopes; they are now cut after the rain has run, which had washed them away. Longer ribs, more drops, the clods sunk deeper (w36).

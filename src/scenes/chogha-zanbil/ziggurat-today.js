@@ -31,9 +31,9 @@ const FACES = {
   SW: [
     [S1.half, 1.3, step([15, 6.1], [10.2, 6.5]), 10, 49.9], [S1.half, 1.3, step([-15.4, 6.2], [-99, 4.9]), -49.9, -10],
     [42.4, 5.4, step([35.4, 10.9], [-99, 9.5]), 33.2, 42.8], [42.2, 5.6, 9.3, 2.2, 7, {}], [42.2, 4.6, step([-12, 8.4], [-22, 7.2], [-33, 9.3], [-99, 8.7]), -42.6, -2.2, { amp: 0.6 }],
-    [40.3, 9.0, 11.2, 14, 40.7, { proud: 0.1 }], [40.3, 9.0, step([-11, 11.7], [-99, 11.4]), -40.7, -2.2, { proud: 0.12 }], [40.3, 9.0, 11.6, 2.2, 14, { proud: 0.12 }],
-    [34.8, 11.2, step([22, 14.8], [14.6, 15.8], [11, 16.9], [-99, 17.8]), 1.6, 35.2], [34.8, 11.2, step([-9.8, 17.8], [-14.2, 16.1], [-21, 14.9], [-24, 13.9], [-99, 13.3]), -35.2, -1.6],
-    [25.4, 17.2, step([4.8, 19.4], [-6, 20.9], [-99, 19]), -6, 10, { proud: 0.05, amp: 0.3 }], [29, 14.4, step([-12.6, 21.4], [-17, 21.3], [-99, 20]), -20, -6.4, { proud: 0.02, t: 4.4, amp: 0.3 }], [32, 16.6, 18.5, -9.8, -1.4, { proud: 0.05, amp: 0.4 }], [32, 16.6, 18.5, 1.4, 6, { proud: 0.05, amp: 0.4 }],
+    [40.3, 7.0, 11.2, 14, 40.7, { proud: 0.1 }], [40.3, 7.0, step([-11, 11.7], [-99, 11.4]), -40.7, -2.2, { proud: 0.12 }], [40.3, 7.0, 11.6, 2.2, 14, { proud: 0.12 }],
+    [34.8, 11.2, step([22, 15.1], [14.6, 16.3], [11, 17.3], [-99, 17.9]), 1.6, 35.2], [34.8, 11.2, step([-9.8, 17.2], [-14.2, 15.8], [-21, 15.0], [-24, 14.6], [-99, 14.1]), -35.2, -1.6],
+    [25.4, 17.2, step([4.8, 19.4], [-6, 20.9], [-99, 19]), -6, 10, { proud: 0.05, amp: 0.3 }], [30.6, 14.4, step([-12.6, 19.2], [-16, 18.2], [-99, 17]), -20, -6.4, { proud: 0.02, t: 4.4, amp: 0.3 }], [32, 16.6, 18.5, -9.8, -1.4, { proud: 0.05, amp: 0.4 }], [32, 16.6, 18.5, 1.4, 6, { proud: 0.05, amp: 0.4 }],
   ],
   SE: [
     [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 7.8, 49.9], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -7.6],
@@ -67,12 +67,13 @@ function gate(m, side) {
   m.back();
   // outer steps up to the plinth, then the stair through the doorway up to the terrace
   flight(m, PLINTH.half + 3.2, PLINTH.half + 2.33, 0, 0.355, 3.15, 3); flight(m, PLINTH.half + 2.33, PLINTH.half - 0.02, 0.355, 1.3, 2.3, 8);   // eleven risers, the lowest three wider (photo w39)
-  flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22); if (side === 'NW' || side === 'NE') grille(m, d - 0.02, 1.3);   // (photo r08; which side it shows is not certain)
+  flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22, 0, { ao: 0.76 }); if (side === 'NW' || side === 'NE') grille(m, d - 0.02, 1.3);   // (photo r08; which side it shows is not certain)
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
-    flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
-    m.box(-2.5, 2.5, 16.6, 20.4, 26.3, 27.5, { faces: 'EWSt', ao: 0.85 }); m.box(-2, 1.75, 20.4, 23.0, 22.5, 27.4, { mat: M.plaster }); m.box(1.75, 5.7, 16.5, 23.25, 22.5, 27.62, { mat: M.plaster });   // the slot is closed behind the stair by brick; over it a smooth block of mud plaster in two faces stands against the sky (photos w39, r27)
-    m.rag(-7.3, -1.85, 14.5, 23.1, 26.5, 29.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 21.6, 26.5, 29.1, { along: 'x', piece: 0.7, amp: 0.5 });
+    flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22, 0, { ao: 0.76 }); m.box(-1.6, 1.6, 10.6, 11.35, 34.1, 36.5, { faces: 't', ao: 0.8 }); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
+    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.box(-2, 1.75, 20.4, 23.85, 22, 26.2, { mat: M.plaster }); m.box(1.75, 5.9, 16.5, 24.05, 22, 26.42, { mat: M.plaster });   // the slot is closed behind the stair by brick; over it a smooth block of mud plaster in two faces stands against the sky (photos w39, r27)
+    // (the block of brick to the left stands forward and lower than the mud behind it, though from the foot of the stair both look equally high: where the sight lines of r27 and w39 cross)
+    m.rag(-7.3, -1.85, 14.5, 20.8, 26, 32.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 19.6, 26, 32.1, { along: 'x', piece: 0.7, amp: 0.5 });
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
   }
 }

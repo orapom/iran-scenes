@@ -18,8 +18,8 @@ export const HOUSE = { at: [-45, 94.6], deg: -7, back: [-8.6, -0.8, 8, 0.7], tee
 
 export function makeRemains(m, L, now) {
   for (const [x0, z0, x1, z1] of WALK) for (let z = z0; z < z1 - 0.1; z += (z1 - z0) / Math.round((z1 - z0) / 6)) {
-    const e = Math.min(z1, z + (z1 - z0) / Math.round((z1 - z0) / 6)), h = now ? 0.10 + 0.05 * Math.sin(z * 1.7) : 0.16;
-    m.box(x0 + 0.3, x1 - 0.3, -0.2, h, z, e, { faces: 't', mat: M.brick }); for (const x of [x0, x1 - 0.3]) m.box(x, x + 0.3, -0.2, h + (now ? 0.03 : 0.06), z, e, { faces: 'EWt', mat: M.brick }); }
+    const e = Math.min(z1, z + (z1 - z0) / Math.round((z1 - z0) / 6)), h = now ? 0.10 + 0.05 * Math.sin(z * 1.7) : 0.09;
+    m.box(x0 + 0.3, x1 - 0.3, -0.2, h, z, e, { faces: 't', mat: M.brick }); for (const x of [x0, x1 - 0.3]) m.box(x, x + 0.3, -0.2, h + 0.012, z, e, { faces: 'EWt', mat: M.brick }); }
   m.box(-64, -60.3, -0.2, 0.14, 61.9, 62, { mat: M.brick });
   const f = (x, z) => L.level(x, z);
   for (const [x0, z0, x1, z1] of TERRACES) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 6), deg = Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = f(x, z), h = l / n / 2; m.at(x, z, deg); if (now) worn(m, [-h, -0.3, h, 0.3], { foot: y, base: y - 0.6, h: y + 0.28, step: 1.4 }); else m.box(-h, h, y - 0.6, y + 0.45, -0.3, 0.3, { mat: M.brick, foot: y }); m.back(); } }

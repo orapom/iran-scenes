@@ -90,9 +90,9 @@ export function groundMaterial({ era = 'today' } = {}) {
         // trodden ways: paler and smooth
         float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.58, 0.455, 0.335) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.9); gStone *= 1.0 - tr;
         // the visitors' way: grey gravel, spilling over its ragged edges
-        { float gv = smoothstep(0.42, 0.66, mk.b + (B.r - 0.5) * 0.35 + (C.b - 0.3) * 0.12); vec4 K1 = texture2D(uD, p * 3.7), K2 = texture2D(uD, p.yx * 2.3 + 0.3); float chip = mix(0.5, max(K1.b, K2.b * 0.9), close); soil = mix(soil, mix(vec3(0.40, 0.325, 0.25), vec3(0.70, 0.595, 0.475), chip * 0.8 + 0.25 * K2.r) * (0.9 + 0.2 * A2.r), gv * (0.72 + 0.28 * chip)); gStone = mix(gStone, -0.3, gv); { float m1 = texture2D(uD, p * 1.35 + 0.2).r, m2 = texture2D(uD, p.yx * 0.62).b, m3 = texture2D(uD, p * 0.11 + 0.5).a; soil *= 1.0 + gv * ((m1 - 0.5) * 0.75 + (m2 - 0.4) * 0.45 + (m3 - 0.5) * 0.35); }
+        { float gv = smoothstep(0.42, 0.66, mk.b + (B.r - 0.5) * 0.35 + (C.b - 0.3) * 0.12); vec4 K1 = texture2D(uD, p * 3.7), K2 = texture2D(uD, p.yx * 2.3 + 0.3); float chip = mix(0.5, max(K1.b, K2.b * 0.9), close); soil = mix(soil, mix(vec3(0.47, 0.375, 0.285), vec3(0.80, 0.665, 0.525), chip * 0.8 + 0.25 * K2.r) * (0.9 + 0.2 * A2.r), gv * (0.72 + 0.28 * chip)); gStone = mix(gStone, -0.3, gv); { float m1 = texture2D(uD, p * 1.35 + 0.2).r, m2 = texture2D(uD, p.yx * 0.62).b, m3 = texture2D(uD, p * 0.11 + 0.5).a; soil *= 1.0 + gv * ((m1 - 0.5) * 0.75 + (m2 - 0.4) * 0.45 + (m3 - 0.5) * 0.35); }
           if (gv > 0.02 && dist < 40.0) { float sg = 0.0; vec4 g1 = pebble(p * mat2(0.92, 0.39, -0.39, 0.92), 0.035, 0.94, sg), g2 = pebble(p * mat2(0.5, 0.866, -0.866, 0.5), 0.075, 0.62, sg), g3 = pebble(p * mat2(0.2, 0.98, -0.98, 0.2), 0.15, 0.4, sg), Sg = g3.x > 0.3 ? g3 : g2.x > 0.3 ? g2 : g1;   // broken stone, grey, buff and brown, lying close (r28)
-            soil *= 1.0 - 0.45 * sg * gv; vec3 st = mix(vec3(0.34, 0.30, 0.26), vec3(0.70, 0.63, 0.55), fract(Sg.w * 5.7)); st = mix(st, vec3(0.50, 0.34, 0.24), step(0.86, fract(Sg.w * 11.3)) * 0.7); soil = mix(soil, st, Sg.x * gv * 0.9); gPb = mix(gPb, Sg.yz, gv); } }
+            soil *= 1.0 - 0.45 * sg * gv; vec3 st = mix(vec3(0.42, 0.35, 0.28), vec3(0.80, 0.69, 0.57), fract(Sg.w * 5.7)); st = mix(st, vec3(0.50, 0.34, 0.24), step(0.86, fract(Sg.w * 11.3)) * 0.7); soil = mix(soil, st, Sg.x * gv * 0.9); gPb = mix(gPb, Sg.yz, gv); } }
         gPave = 0.0;
         if (mk.g > 0.05) { vec2 q = p / 0.38, fr = abs(fract(q) - 0.5); float w = fwidth(q.x) + fwidth(q.y), j = (1.0 - smoothstep(0.02, 0.05 + w, 0.5 - max(fr.x, fr.y))) * (1.0 - smoothstep(0.3, 1.0, w));
           vec3 b = mix(vec3(0.50, 0.32, 0.205), vec3(0.64, 0.45, 0.31), hash12(floor(q))) * (0.8 + 0.4 * B.r); b = mix(b, vec3(0.42, 0.30, 0.21), j * 0.7); b = mix(b, soil, 0.25 + 0.4 * smoothstep(0.5, 0.7, B.a));
@@ -105,7 +105,7 @@ export function groundMaterial({ era = 'today' } = {}) {
           vec3 wn = normalize(normalize(vG) + vec3(n2.x + gPb.x, 0.0, n2.y + gPb.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-19';
+  mat.customProgramCacheKey = () => 'cz-ground-20';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }

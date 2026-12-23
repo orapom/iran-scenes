@@ -30,11 +30,11 @@ export function worn(m, [x0, z0, x1, z1], o) {
   // how whole the wall is above a point: 0 at its edge, 1 well inside
   const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
   const top = (x, z) => {
-    if (C) { const [wx, wz] = m.world(x, z), full = Math.max(0.12, (h - foot) * cell(x, z) * wash(wx, wz)); return foot + full - Math.min(0.13, full * 0.35) * (1 - whole(x, z)) + 0.04 * n1(wx * 1.9, wz * 1.9); }
+    if (C) { const [wx, wz] = m.world(x, z), far = wx > 330, full = Math.max(0.12, (h - foot) * cell(x, z) * wash(wx, wz) * (far ? clamp(0.85 + 0.55 * n2(wx * 0.07 + 11, wz * 0.07) + 0.3 * n1(wx * 0.28, wz * 0.28), 0.25, 1.5) : 1)); return foot + full - Math.min(far ? 0.4 : 0.13, full * (far ? 0.6 : 0.35)) * (1 - whole(x, z)) + 0.04 * n1(wx * 1.9, wz * 1.9); }
     const [wx, wz] = m.world(x, z), hh = o.hAt ? o.hAt(wx, wz) : h, // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
       royal = o.neat ? 0 : ease(330, 380, wx),   // (the palaces are left to the rain: wall by wall higher and lower)
-      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.42 * n2(wx * 0.085 + 11, wz * 0.085) + 0.16 * n1(wx * 0.3, wz * 0.3) - 0.08), full = Math.max(0.1, (hh - foot) * clamp(k, 0.16, 1.4));
+      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.5 * n2(wx * 0.085 + 11, wz * 0.085) + 0.3 * n1(wx * 0.3, wz * 0.3) - 0.14), full = Math.max(0.1, (hh - foot) * clamp(k, 0.16, 1.4));
     return foot + full - Math.min((o.neat ? 0.02 : 0.07) + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = add(cuts(x0, x1, step), breaks(x0, x1, 0.37)), Z = add(cuts(z0, z1, step), breaks(z0, z1, 0.21)), Y = X.map((x) => Z.map((z) => top(x, z)));
@@ -65,7 +65,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
         let D = ax ? [c, g] : [g, c]; if (moved) for (const [cx, cz, gx, gz] of free) { const u = (B[0] - cx) * gx + RC, w = (B[1] - cz) * gz + RC; if (u > 0 && w > 0) { const l = Math.hypot(u, w); D = [gx * u / l, gz * w / l]; } }
         const bite = o.bite ? o.bite * ease(0.25, 0.6, n1(wx * 0.23 + 9, wz * 0.23)) * (0.6 + 0.4 * n2(wx * 0.9, wz * 0.9)) : 0;
         const v = (out, yy) => [Q[0] + D[0] * out, yy, Q[1] + D[1] * out];
-        return { s, y, D, r: moved, v: [v(0, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v((0.13 + 0.2 * k) * (o.neat ? 0.45 : 1), foot + 0.03), v((0.4 + 0.3 * k) * (o.neat ? 0.45 : 1), base)] };
+        return { s, y, D, r: moved, v: [v(0, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v((0.13 + 0.2 * k) * (o.neat ? 0.45 : wx > 330 ? 1.8 : 1), foot + (wx > 330 ? 0.12 : 0.03)), v((0.4 + 0.3 * k) * (o.neat ? 0.45 : wx > 330 ? 2.2 : 1), base)] };
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
         const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k, C) => { const u = up[k], f = Math.sqrt(1 - u * u), [dx, dz] = C.r ? C.D : ax ? [0, g] : [g, 0], l = Math.hypot(dx, dz) || 1; return [dx / l * f, u, dz / l * f]; }, r1 = Math.min(3, r + 1), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n(r1, A), n(r1, B), n(r, B), n(r, A)], t = [[A.s, A.v[r + 1][1]], [B.s, B.v[r + 1][1]], [B.s, B.v[r][1]], [A.s, A.v[r][1]]];
