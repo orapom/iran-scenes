@@ -13,6 +13,9 @@ import { house, build } from './house.js';
 import { garden } from './garden.js';
 import { gate } from './gate.js';
 import { cityWall } from './wall.js';
+import { postern } from '../neighbours/postern.js';
+import { blockBuilding } from '../neighbours/block-building.js';
+import { POST, POST_Y } from '../neighbours/plan.js';
 import { plant } from './trees.js';
 import { well } from './well.js';
 import { herd } from './animal.js';
@@ -38,14 +41,16 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   let tick = performance.now(); for (const c of chunks()) { const far = make(c, false); lamps.push(...far.userData.lamps); Q.add(far); list.push({ c, far, near: null, d: 1e9 }); if (performance.now() - tick > 7) { yield; tick = performance.now(); } }
   const S = new Geo(); S.raw = true; { const [x, z, b] = WELL, [u, v] = uv(x, z); well(S, u, v, (b - 55) * Math.PI / 180, groundY(x, z) + 0.02); }
   const goods = S.mesh(mat, 'city-street-goods'); Q.add(goods);
-  yield; const GG = new Geo(); for (const g of GATES) { let n = g.n; if (!n) { const [a, b] = [uv(589, -293), uv(622, -275.5)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; } gate(GG, g.at, n, groundY(...xz(...g.at)) + 0.05); lamps.push([g.at[0] - n[0] * 5.4 + n[1] * 2.6, groundY(...xz(...g.at)) + 2.4, g.at[1] - n[1] * 5.4 - n[0] * 2.6]); }
+  yield; const GG = new Geo(); for (const g of GATES) { const n = g.n; if (!n) { const [u, v] = uv(...POST.at(1.6, -3.55)); lamps.push([u, POST_Y() + 2.1, v]); continue; } gate(GG, g.at, n, groundY(...xz(...g.at)) + 0.05); lamps.push([g.at[0] - n[0] * 5.4 + n[1] * 2.6, groundY(...xz(...g.at)) + 2.4, g.at[1] - n[1] * 5.4 - n[0] * 2.6]); }
   // soft shade at the feet of the houses near by and of the columns' platform
   const SH = new Shade(groundY), foot = (u0, v0, u1, v1, nu, nv, w, k) => { const [a, b] = xz(u0, v0), [c, d] = xz(u1, v1), [e, f] = xz(u0 + nu, v0 + nv); SH.foot(a, b, c, d, e - a, f - b, w, k); };
   for (const c of chunks()) for (const p of c.plots) if (p.eye < 95) for (let i = 0; i < 4; i++) { const g = p.kind === 'garden' ? (p.st[i] ? [0, i % 2 ? p.r[2] - p.r[0] : p.r[3] - p.r[1]] : null) : openRun(p, i); if (!g) continue; const [a, b, d, e] = p.r; i % 2 ? foot(a + g[0], i === 1 ? b : e, a + g[1], i === 1 ? b : e, 0, i === 1 ? -1 : 1, 1.0, 0.45) : foot(i ? d : a, b + g[0], i ? d : a, b + g[1], i ? 1 : -1, 0, 1.0, 0.45); }
   { const C = Math.cos(PAIR.axis), S = Math.sin(PAIR.axis), W = (l, d) => [l * C + d * S, d * C - l * S]; for (const [l0, d0, l1, d1, nl, nd] of [[-3.25, -1.6, 3.25, -1.6, 0, -1], [-3.25, 1.6, 3.25, 1.6, 0, 1], [-3.25, -1.6, -3.25, 1.6, -1, 0], [3.25, -1.6, 3.25, 1.6, 1, 0]]) SH.foot(...W(l0, d0), ...W(l1, d1), ...W(nl, nd), 0.8, 0.55); }
   yield; root.add(SH.mesh());
   const gates = GG.mesh(mat, 'city-gates'); Q.add(gates);
-  yield; const wall = cityWall('complete'); root.add(wall);
+  yield; const wall = cityWall('complete'), wm = wall.children[0].material; root.add(wall);
+  // the postern through its round tower; the block building outside the rampart (neighbours/)
+  yield; const door = postern({ core: wm, whole: true }), piers = blockBuilding({ core: wm, whole: true }); root.add(door, piers);
   yield; const beasts = [[DONKEY, DONKEYS], [CAMEL, CAMELS]].map(([A, L]) => herd(A, L.map(([x, z, b, k, on, tone]) => [x, groundY(x, z), z, Math.PI - b * Math.PI / 180, k, on, tone]))); root.add(...beasts);
   for (const h of beasts) h.userData.onready = () => root.userData.onready?.();
   root.userData.people = null; townsfolk(groundY, WALKS.map(([a, b, c, d, n, al], i) => [[[a, b], [c, b], [c, d], [a, d]].map(([u, v]) => xz(u, v)), n, 60 + i, al ? Math.PI / 2 + GRID : GRID]), still, shops.filter((s) => s[0] !== undefined).map(([u, , v, du, dv, w]) => { const [x, z] = xz(u, v), [a, b] = xz(du, dv); return [x, z, a, b, w]; })).then((p) => { root.userData.people = p; p.onchange = () => root.userData.onready?.();   // (their shadows go with them)
@@ -60,7 +65,7 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   // (explore mode skips what is hidden, and a block out of sight is: its walls are handed over as a mesh of their own, never drawn)
   const solidOf = (q) => { if (!q.solid) { const m = wake(q).children[0]; m.updateWorldMatrix(true, false); q.solid = new Mesh(m.geometry, mat); q.solid.matrixAutoUpdate = q.solid.matrixWorldAutoUpdate = false; q.solid.matrixWorld.copy(m.matrixWorld); } return q.solid; };
-  root.userData.solids = () => [goods, gates, wall,  ...list.filter((q) => inB(q.c.box)).map(solidOf)];
+  root.userData.solids = () => [goods, gates, wall, door, piers, ...list.filter((q) => inB(q.c.box)).map(solidOf)];
   root.userData.posts = [...DONKEYS.map((a) => [a, 0.35, [-0.35, 0.35]]), ...CAMELS.map((a) => [a, 0.5, [-0.6, 0.1, 0.8]])].flatMap(([[x, z, b], r, L]) => L.map((q) => [x + Math.sin(b * Math.PI / 180) * q, z - Math.cos(b * Math.PI / 180) * q, r]));   // the animals, as discs
   root.userData.lamps = lamps.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z]; });
   // what they light the walls from: a point a little out from the wall (its strength last), and the lamps inside the rooms

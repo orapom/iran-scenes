@@ -63,7 +63,23 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | rel2-1-front-night | relief-2 | today | night | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 |  |
 | rel2-1-front-270 | relief-2 | complete | day | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 | b095, f159 |
 | rel2-2-king-270 | relief-2 | complete | day | 1055.55, -186.46 | 1.65 | 185.7 | 8 | 54 | b083, b091 |
+| mad-1-from-e-day | madrasa | today | day | 423.4, -218.8 | abs 9.2 | 274.8 | -13 | 43 | f099 |
+| mad-2-base-day | madrasa | today | day | 412.3, -215.6 | abs 7.1 | 216 | -8 | 60 | f113, f033 |
+| mad-3-above-day | madrasa | today | day | 410.5, -218.5 | abs 60 | 0 | -89.5 | 42 | sat-madrasa, b061 |
+| mad-1-from-e-night | madrasa | today | night | 423.4, -218.8 | abs 9.2 | 274.8 | -13 | 43 |  |
+| post-1-outside-day | postern | today | day | 603.9, -307.9 | 1.65 | 208 | 3 | 42 | f006, sat-postern |
+| post-2-inside-day | postern | today | day | 587.9, -277.7 | 1.65 | 28 | 4 | 55 | f006, sat-postern |
+| blk-1-from-w-day | block-building | today | day | 428.6, -333.9 | 1.65 | 90 | 3 | 38 | b087 |
+| blk-2-close-day | block-building | today | day | 470, -326 | 1.65 | 62 | 3 | 60 | b087, sat-blocks |
+| post-1-outside-270 | postern | complete | day | 603.9, -307.9 | 1.65 | 208 | 3 | 42 | f006 |
+| post-2-inside-270 | postern | complete | day | 587.9, -277.7 | 1.65 | 28 | 4 | 55 | f006 |
+| blk-1-from-w-270 | block-building | complete | day | 428.6, -333.9 | 1.65 | 90 | 3 | 38 | b087 |
+| blk-2-close-270 | block-building | complete | day | 470, -326 | 1.65 | 62 | 3 | 60 | b087, sat-blocks |
+| blk-3-above-day | block-building | today | day | 485, -333 | abs 54 | 0 | -89.5 | 42 | sat-blocks, b061 |
+| stones-1-path-day | laid-out-blocks | today | day | 474.6, -225.0 | 2.2 | 110 | -7 | 52 | f278 |
+| stones-2-ne-day | laid-out-blocks | today | day | 590.5, -216 | 2.0 | 238 | -6 | 38 | f249, f027 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.
 The fortress's 270 spot from the W stands farther E than today's: the city wall of 270 runs through today's.
+`stones-1` stood 4 m farther W for the before pictures of 23 Dec 2026: f278's camera was placed anew once the satellite picture showed the blocks themselves.

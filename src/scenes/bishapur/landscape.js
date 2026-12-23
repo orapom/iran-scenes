@@ -24,6 +24,7 @@ import { bankLook, fieldLook, parcel, across, beside, threadAt, WEST, COURSE, sh
 import { STATE, inCity } from './outline.js';
 import { inHill } from './fortress/plan.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
+import { taken } from './neighbours/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 
 export const LEAFLIT = { value: new Color(0, 0, 0) };   // the light inside the crowns: through the leaves and off the ground, set by day and night
@@ -165,9 +166,10 @@ const STRAW = `
 // band: the fine sheet along the river (bank/ground.js), whose aBed says how much of the ground is river gravel
 function terrainMaterial(groundTex, noise, band = false) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
-  if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
+  const whole = STATE.complete;   // (kept: the shader may be made later, while the other state is being built)
+  if (whole) mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
+    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; if (whole) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -179,7 +181,7 @@ function terrainMaterial(groundTex, noise, band = false) {
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH; vec2 gSl;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
+        float tH; vec2 gSl;${whole ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -193,7 +195,7 @@ function terrainMaterial(groundTex, noise, band = false) {
           // ---- the ground: the detail texture at two scales, fading with distance
           vec3 gA = texture2D(uGround, vW.xz * 0.125).rgb, gB = texture2D(uGround, vW.xz * 0.029 + vec2(0.31, 0.57)).rgb;
           float inG = ${band ? 'clamp(vBed, 0.0, 1.0)' : `max(smoothstep(662.0, 700.0, vW.x), smoothstep(596.0, 616.0, vW.x) * smoothstep(-372.0, -392.0, vW.z)) * smoothstep(-90.0, -140.0, vW.z) * smoothstep(1600.0, 1500.0, vW.x) * smoothstep(-640.0, -600.0, vW.z)`};   // 1 in Tang-e Chogan: its colours come ready, gravel without grass in it
-          vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28; gd = mix(gd, vec3(dot(gd, vec3(0.34))), max(0.8 * inG, 0.9 * smoothstep(0.46, 0.58, dot(vCol, vec3(0.34)))));${STATE.complete ? ' gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.9);' : ''}   // (complete: trodden earth, no green in it)
+          vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28; gd = mix(gd, vec3(dot(gd, vec3(0.34))), max(0.8 * inG, 0.9 * smoothstep(0.46, 0.58, dot(vCol, vec3(0.34)))));${whole ? ' gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.9);' : ''}   // (complete: trodden earth, no green in it)
           ground = vCol * mix(vec3(0.9), gd, 0.25 + 0.6 * fade);
           { // the plain's fields: crooked parcels with hedges and lanes between them, orchards tree by tree in rows (satellite picture; as parcel() in bank/course.js has them)
             float pl = rock < 0.01 ? clamp(-vBed, 0.0, 1.0) : 0.0; if (pl > 0.02) { vec4 w0 = texture2D(uNoise, vW.xz * 0.0021), w9 = texture2D(uNoise, vW.xz * 0.013); vec2 P = vW.xz + (w0.rg - 0.5) * 46.0, q = vec2((P.x * 0.83 + P.y * 0.56) / 82.0, (P.y * 0.83 - P.x * 0.56) / 64.0), i = floor(q); float a = 9.0, bb = 9.0, id = 0.0;
@@ -209,7 +211,7 @@ function terrainMaterial(groundTex, noise, band = false) {
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
-${STATE.complete ? `
+${whole ? `
           { // trodden earth: broad soft patches, and paler, smoother ground worn along the walking lines of the square
             float dc = length(vW.xz); vec4 w1 = texture2D(uNoise, vW.xz * 0.021 + 0.2);
             ground *= mix(vec3(1.0), vec3(1.0, 0.95, 0.9) * (0.8 + 0.5 * w1.r), 1.0 - smoothstep(60.0, 110.0, dc));
@@ -231,11 +233,11 @@ ${STATE.complete ? `
               ground = mix(ground, vec3(0.14, 0.1, 0.055), dr * 0.75); tH += 0.012 * dr; } }` : ''}
           vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
           { // its relief from its own picture of slopes (from the screen's own differences it broke into squares of 2 x 2 pixels close by)
-            float bk = (1.0 - rock) * smoothstep(60.0, 8.0, vDist) * ${STATE.complete ? '0.12' : '0.17'} * mix(0.12, 1.0, offPal) * (1.0 - inG); if (bk > 0.001) gSl -= bk * (textureGrad(uGroundN, vW.xz * 0.125, gdx * 0.125, gdy * 0.125).xy * 2.0 - 1.0); }
+            float bk = (1.0 - rock) * smoothstep(60.0, 8.0, vDist) * ${whole ? '0.12' : '0.17'} * mix(0.12, 1.0, offPal) * (1.0 - inG); if (bk > 0.001) gSl -= bk * (textureGrad(uGroundN, vW.xz * 0.125, gdx * 0.125, gdy * 0.125).xy * 2.0 - 1.0); }
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
-          sp *= 1.0 - clamp(-vBed, 0.0, 1.0); sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${STATE.complete ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
+          sp *= 1.0 - clamp(-vBed, 0.0, 1.0); sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${whole ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
           sp *= smoothstep(58.0, 95.0, length(vW.xz));   // (round the columns the ground has its own stones and tufts)
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
@@ -336,7 +338,7 @@ ${STATE.complete ? `
         cF = mix(cF, ${v3([0.10, 0.115, 0.14])}, smoothstep(1500.0, 4200.0, vDist) * 0.85 * rock);
         diffuseColor.rgb = cF * vRock.y;`)
       // (complete) the shade on the bare earth keeps the earth's own brown: the sky's blue on it turned it green
-      .replace('#include <lights_fragment_end>', STATE.complete ? `#include <lights_fragment_end>
+      .replace('#include <lights_fragment_end>', whole ? `#include <lights_fragment_end>
         { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }
         if (uLampOn > 0.01 && vDist < 90.0) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.2) * (1.1 * uLampOn * lampLight(vW, normalize(vNW)));   // the oil lamps' pools on the ground` : '#include <lights_fragment_end>')
       .replace('#include <normal_fragment_maps>', `
@@ -349,7 +351,7 @@ ${STATE.complete ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  const key = 'bsp-terrain-21' + (band ? 'b' : '') + (STATE.complete ? 'c8' : ''); mat.customProgramCacheKey = () => key;
+  const key = 'bsp-terrain-21' + (band ? 'b' : '') + (whole ? 'c8' : ''); mat.customProgramCacheKey = () => key;
   return mat;
 }
 
@@ -626,7 +628,7 @@ export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104));   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
+  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || taken(x, z, 1.5) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104));   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
     if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the

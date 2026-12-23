@@ -31,6 +31,7 @@ import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 import { gorge } from './bishapur/gorge/gate.js';
 import { bank } from './bishapur/bank/gate.js';
 import { build as southScarp } from './bishapur/gorge/scarp.js';
+import { neighbours } from './bishapur/neighbours/gate.js';
 import { far as fortressFar } from './bishapur/fortress/index.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
@@ -133,7 +134,10 @@ function* build(ctx) {
   // the river along the city, its cut bank and the field behind it: likewise, and the way there on foot (bishapur/bank/)
   const RB = bank({ era, noise, land: L, camera: ctx.camera }, { scene, renderer, city: BOUNDS, low: CITY.userData.low });
 
-  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+  // the madrasa, the postern, the block building, the blocks laid out by the paths (bishapur/neighbours/)
+  const NB = neighbours({ whole, detail: stone, turf: TURF.userData.mat, ground: groundT, camera: ctx.camera }, { scene, renderer, bank: RB, onshow: () => { sunAt = -1; } });
+
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -156,9 +160,9 @@ function* build(ctx) {
     explore: {
       bounds: BOUNDS,
       turn: GRID, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2,   // (the grid's cell is ~0.2 m over the whole site: a slimmer body so the 1.14 m doors and the 1.1 m corridor pass)
-      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
+      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), ...NB.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
       levels: [GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
-      solids: () => { TIN.visible = true; return [COL, ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
+      solids: () => { TIN.visible = true; return [COL, ...NB.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
       posts: whole ? CITY.userData.posts : [],
       fly: { maxY: 90, up: 18 },
       debug: /[?&]debug=1/.test(location.search),
@@ -168,8 +172,8 @@ function* build(ctx) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      GORGE.update(t, dt, camera); RB.update(camera);
-      if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
+      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera);
+      if (NB.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
@@ -193,6 +197,7 @@ function* build(ctx) {
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
       RB.applyColors(col, night, K.gorge);
+      NB.applyColors(night, K.palDay, K.palNight);
       SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8); FORT.userData.mat.userData.bounce.value.copy(K.gorge).multiplyScalar(0.36);
       if (!whole) CITY.userData.rooms.mat.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.32 * (1 - night)).lerp(K.moon, 0.035 * night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);

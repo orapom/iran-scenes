@@ -81,3 +81,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T13:10,368bf2c+,relief-2-1,after,whole,complete,4.5,5,65,claude-opus-5-6,none,,,toy-like people and generic box houses
 2026-12-23T13:10,368bf2c+,relief-2-1,after,relief-2,today,5.5,6,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,84,inflated squat figures with grooved cloth
 2026-12-23T13:10,368bf2c+,relief-2-1,after,relief-2,complete,5,5.5,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,84,smooth plastic figures with stamped riders and horses
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,whole,today,5.5,6,75,claude-opus-5-6,none,,,rock faces look melted and lack the real bedding
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,whole,complete,4.5,5,70,claude-opus-5-6,none,,,plain box houses and stiff toy-like figures
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,madrasa,today,3,1.5,10,claude-opus-5-6,none,,,enclosure and rooms and ball-shaped column bases missing
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,postern,today,3.5,2.5,35,claude-opus-5-6,none,,,open gap instead of an arch through a round tower
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,block-building,today,0,0,0,claude-opus-5-6,none,,,the block building is not there at all
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,postern,complete,4.5,3.5,65,claude-opus-5-6,none,,,passage beside the round tower instead of through it
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,block-building,complete,0,0,0,claude-opus-5-6,none,,,the block building is not there at all
+2026-12-23T13:29,81e7417e,palace-neighbours-1,before,laid-out-blocks,today,0,0,0,claude-opus-5-6,none,,,no laid-out cut blocks anywhere in view
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,whole,today,5.5,6,80,claude-opus-5-6,none,,,mountains too smooth and pedestals too steep
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,whole,complete,5,5,70,claude-opus-5-6,none,,,uniform box houses and doll-like people
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,madrasa,today,5.5,6.5,90,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,coarse bump pattern on bases floor and low walls
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,postern,today,5,5.5,80,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,pebbles stuck on flat brown wall with ragged arch
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,block-building,today,5,6,85,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,low uniform mass without separate stepped piers
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,postern,complete,4.5,5,70,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,flat repeating mirrored masonry texture
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,block-building,complete,4,4.5,50,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,plain textured boxes without roof or openings
+2026-12-23T14:10,81e7417e+,palace-neighbours-1,after,laid-out-blocks,today,4.5,5.5,75,claude-opus-5-6,"photo cameras solved on satellite and plan, rubble laid stone by stone",three.js code,45,blocks float above ground and run into each other
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,whole,today,5,5.5,85,claude-opus-5-6,none,,,left mountain looks like melted clay
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,box houses and doll-like people
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,madrasa,today,5.5,6,90,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,low walls look like pleated clay
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,postern,today,5.5,5.5,85,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,stones stuck apart on a flat brown face
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,block-building,today,5.5,5.5,85,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,stepped heights and squared corners lost
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,postern,complete,5,5,80,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,mirrored and smeared stone texture
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,block-building,complete,4,4,55,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,flat-topped walls without roof or doors
+2026-12-23T14:16,81e7417e+,palace-neighbours-1,after,laid-out-blocks,today,5.5,5.5,80,claude-opus-5-6,"arch ring, closer stones, blocks moved apart and seated",three.js code,57,blocks hover and stand too upright
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,walls and ground read as repeated clean texture
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,whole,complete,4.5,5,70,claude-opus-5-6,none,,,smooth toy-like houses and people around an empty square
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,madrasa,today,6,6.5,90,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,inner walls are smooth faceted bars instead of broken masonry
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,postern,today,5.5,6,85,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,no mortar on the tower and texture-only walls beside it
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,block-building,today,5,5.5,80,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,plain boxes without the stepped bays and tall piers
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,postern,complete,5,5.5,75,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,mirrored and smeared stone texture on flat walls
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,block-building,complete,4,4.5,50,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,bare flat-topped boxes with tiled texture and no purpose
+2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,laid-out-blocks,today,5.5,6,75,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,blocks cleanly cut and shallow with almost no dowel slots

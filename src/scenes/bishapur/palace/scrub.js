@@ -3,6 +3,7 @@
 import { BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, Object3D, Color, Group } from 'three';
 import { fbm, groundY, PALACE, ANAHITA } from '../site.js';
 import { mulberry } from './plan.js';
+import { taken } from '../neighbours/plan.js';
 
 export const meta = {
   id: 'bishapur/palace-scrub', name: { fa: 'بوته‌های دشت پیرامون کاخ', en: 'Scrub on the plain round the palace' },
@@ -31,7 +32,8 @@ export function build() {
   const mat = new MeshStandardMaterial({ roughness: 0.9, side: 2, vertexColors: true });
   for (let k = 0; k < 2; k++) {
     const L = at.filter((_, i) => i % 2 === k), m = new InstancedMesh(bush(5 + k, 420), mat, L.length); m.userData.noCollide = true; m.receiveShadow = false;
-    L.forEach(([x, z], i) => { const s = 0.9 + Math.pow(r(), 2) * 1.9, b = 0.8 + r() * 0.4; o.position.set(x, groundY(x, z) - 0.12, z); o.rotation.y = r() * 6.3; o.scale.set(s * (0.9 + r() * 0.5), s * (0.7 + r() * 0.3), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(0.2 * b, 0.235 * b, 0.1 * b)); });
+    L.forEach(([x, z], i) => { const s = 0.9 + Math.pow(r(), 2) * 1.9, b = 0.8 + r() * 0.4; o.position.set(x, groundY(x, z) - 0.12, z); o.rotation.y = r() * 6.3; o.scale.set(s * (0.9 + r() * 0.5), s * (0.7 + r() * 0.3), s); if (taken(x, z, 1.2) || Math.hypot(x - 586, z + 212) < 7) o.scale.setScalar(0);   // (none in the buildings round the palace nor on the trodden ground by the blocks)
+      o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(0.2 * b, 0.235 * b, 0.1 * b)); });
     m.computeBoundingSphere(); G.add(m);
   }
   return G;

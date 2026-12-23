@@ -9,6 +9,7 @@ import { ANAHITA, GRID, PALACE, fbm } from '../site.js';
 
 export const PF = PALACE.y;
 const cg = Math.cos(GRID), sg = Math.sin(GRID);
+export const toPalace = (x, z) => [(x - PALACE.x) * cg - (z - PALACE.z) * sg, (x - PALACE.x) * sg + (z - PALACE.z) * cg];
 export const toWorld = (x, z) => [PALACE.x + x * cg + z * sg, PALACE.z - x * sg + z * cg];
 // the temple's stair in this frame (its axis and where its landing ends)
 const tdx = ANAHITA.x - PALACE.x, tdz = ANAHITA.z - PALACE.z;

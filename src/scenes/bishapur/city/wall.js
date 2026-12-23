@@ -48,14 +48,15 @@ export function cityWall(era) {
           diffuseColor.rgb *= mix(m, g * vec3(1.05, 0.99, 0.87), 0.45) * (0.8 + 0.22 * wN(q * 0.09) + 0.2 * wN(q * 0.45 + 7.0)); }`);
     }; mat.customProgramCacheKey = () => 'bsp-wall-whole';
   }
-  const nearGate = (u, v) => GATES.some((g) => Math.hypot(u - g.at[0], v - g.at[1]) < (complete ? 8.6 : g.id === 'ne' ? 3 : 0)), merl = [];
+  const nearGate = (u, v) => GATES.some((g) => Math.hypot(u - g.at[0], v - g.at[1]) < (g.id === 'ne' ? 4.75 : complete ? 8.6 : 0)), merl = [];
   for (const [line, K, id] of complete ? [[RAMPART, KIND.rampart, 'rampart'], [WALL, KIND.wall, 'wall']] : [[RAMPART, KIND.rampart, 'rampart']]) {
     const O = outline(line, K, nearGate), P = [], U = [], C = [];
     const W = O.map((q) => ({ o: xz(...q.out), i: xz(...q.in) }));
     const gy = O.map((q, k) => { const g = Math.min(groundY(...W[k].o), groundY(...W[k].i)); q.gi = groundY(...W[k].i); return g; });
     const f = (a, b) => fbm(a, b, 3);
     // today's top: the towers stand higher or lower one by one, the wall between them slumped; ragged by the stone
-    const topAt = (k, inner) => { if (complete) return HIGH + 0; const q = O[k], s = inner && q.k >= 0 ? q.sc : q.s, t = q.k >= 0 ? f(q.k * 7.3, 2.1) : 0.4, h = 1.2 + 4.4 * Math.max(0, f(s * 0.021 + 3, 5) * 1.5 - 0.35) + (q.k >= 0 ? (t - 0.45) * 5 : 0); return Math.max(0.5, Math.min(5.6, h) + (f(s * (inner ? 0.12 : 0.55) + (inner ? 40 : 0), 8) - 0.5) * (inner ? 0.8 : 1.3)); };
+    const by = GATES.find((g) => g.id === 'ne').at, topAt = (k, inner) => { if (complete) return HIGH + 0; const near = Math.hypot(O[k].out[0] - by[0], O[k].out[1] - by[1]), post = Math.max(0, Math.min(1, (17 - near) / 6));   // (beside the postern the wall stands nearly as high as its tower: f006)
+      const q = O[k], s = inner && q.k >= 0 ? q.sc : q.s, t = q.k >= 0 ? f(q.k * 7.3, 2.1) : 0.4, h = 1.2 + 4.4 * Math.max(0, f(s * 0.021 + 3, 5) * 1.5 - 0.35) + (q.k >= 0 ? (t - 0.45) * 5 : 0); return Math.max(0.5, Math.min(5.6, h) * (1 - post) + 3.4 * post + (f(s * (inner ? 0.12 : 0.55) + (inner ? 40 : 0), 8) - 0.5) * (inner ? 0.8 : 1.3)); };
     const v = (p, y, u, w, c) => { P.push(p[0], y, p[1]); U.push(u / RUBBLE_TILE, w / RUBBLE_TILE); C.push(c, c * 0.965, c * (complete ? 0.9 : 0.93)); };
     const base = (h) => (0.9 + 0.1 * Math.min(1, h / 3)) * (h < 0.6 ? 0.86 : 1);
     let arc = 0;

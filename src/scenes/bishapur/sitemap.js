@@ -1,7 +1,7 @@
 // The site map of Bishapur (format: src/lib/sitemap/README.md): the walled city between the Shapur river, the road and
 // the plain, north up, in the scene's own metres (x east, z south, the origin between the two columns). The palace
 // quarter is the published plan the scene is built from (palace/plan.js, f266 and b061), room by room; the outline of the
-// site, the madrasa, the mosque, the rampart, the museum, the tracks and the road are OpenStreetMap's. The scene's temple and palace
+// site, the mosque, the rampart, the museum, the tracks and the road are OpenStreetMap's. The scene's temple and palace
 // stand ~6 m S of OpenStreetMap's outlines (NOTES.md, "Site map"): a gap in the scene. The streets, the wall and the gates are the scene's own
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
@@ -10,6 +10,7 @@ import { WALLS as FW, TERRACE } from './fortress/plan.js';
 import { COURSE, WEST, TRACKS } from './bank/course.js';
 import { FLOORS, northRooms, DIG_N, xz as rxz } from './rooms/plan.js';
 import { SQUARE } from './city/plan.js';
+import { MAD, CORNERS, POST, BLK, FLOOR } from './neighbours/plan.js';
 import { US, VS, MAINU, MAINV, RING, WALL, GATES, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
@@ -18,6 +19,7 @@ const box = (o, x0, z0, x1, z1) => [at(o, x0, z0), at(o, x1, z0), at(o, x1, z1),
 const pts = (o, l) => l.map(([x, z]) => at(o, x, z));
 const PAL = [519.9, -168.8], TEM = [476, -196], NE = 55, SE = 145, SW = 235, NW = 325;
 const foot = (o, x, z, b, pitch = 0.02) => { const p = at(o, x, z); return { pos: [p[0], null, p[1]], yaw: rad(b), pitch }; };
+const madAt = (u, v) => { const [x, z] = MAD.at(u, v); return [r1(x), FLOOR, r1(z)]; };
 const fly = (x, y, z, b, pitch) => ({ pos: [x, y, z], yaw: rad(b), pitch, fly: true });
 const oct = (x, z, r) => Array.from({ length: 8 }, (_, k) => [r1(x + r * Math.cos((k + 0.5) * Math.PI / 4)), r1(z + r * Math.sin((k + 0.5) * Math.PI / 4))]);
 // the blocks of rooms round the columns, as city.js lays them: rows of rooms along bearing 160, each room along 70
@@ -116,10 +118,15 @@ export const sitemap = {
       poly: [[435, -276.8], [441.6, -285.3], [454.5, -293.3], [461.2, -297.8], [473.6, -307.7], [480.3, -311], [537.4, -312.8], [582.6, -305.4], [598.5, -292.7], [594, -283.7], [580.1, -289.8], [521.6, -299.4], [479.7, -300.5], [439.2, -270.8]] },
     { id: 'rampart-e', name: { fa: 'باروی شمال شرقی', en: 'NE rampart' }, kind: 'wall', floor: 'g', built: true, part: 'bishapur/city', nolabel: true, goto: fly(640, 24, -300, 185, -0.3), poly: [[601.3, -290.7], [660, -262.8], [656.3, -254.9], [597.2, -282]] },
     { id: 'museum', name: { fa: 'موزهٔ بیشاپور (تنها شکل بیرونی ساده)', en: 'Site museum (plain outside only)' }, kind: 'building', floor: 'g', built: false, part: 'bishapur/museum', poly: [[379, -339.1], [412.4, -345.2], [416.8, -320.7], [383.4, -314.9]], goto: { pos: [394, null, -304], yaw: rad(2), pitch: 0.03 } },
-    { id: 'madrasa', name: { fa: 'مسجد و مدرسهٔ دورهٔ اسلامی (سدهٔ چهارم هجری)', en: 'Islamic-period mosque and school (10th c.)' }, kind: 'building', floor: 'g', built: false, poly: [[392.9, -221.9], [416, -237.9], [430.8, -216.5], [407.7, -200.5]] },
+    { id: 'madrasa', name: { fa: 'مسجد و مدرسهٔ دورهٔ اسلامی (سدهٔ چهارم هجری؛ تنها در حالت امروز)', en: 'Islamic-period mosque and school (10th c.; today\'s state only)' }, kind: 'building', floor: 'g', built: true, era: 'today', part: 'bishapur/madrasa', poly: ['w', 'n', 'e', 's'].map((k) => MAD.at(...CORNERS[k]).map(r1)), goto: { pos: [...madAt(10.6, 21.6)], yaw: rad(325), pitch: -0.12 } },
+    { id: 'madrasa-court', name: { fa: 'میان مدرسه با پایه‌ستون‌های گوی‌شکل', en: 'Middle of the madrasa with its round column bases' }, kind: 'court', floor: 'g', built: true, era: 'today', part: 'bishapur/madrasa-column-base', nolabel: true, poly: [[5, 7.5], [15.6, 7.5], [15.6, 17.4], [5, 17.4]].map((p) => MAD.at(...p).map(r1)), goto: { pos: [...madAt(9.6, 18.4)], yaw: rad(300), pitch: -0.3 } },
     // ---- the rest of the city, not built yet
     { id: 'baths', name: { fa: 'گرمابهٔ هشت‌ضلعی، دورهٔ اسلامی', en: 'Octagonal bath, Islamic period' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
-    { id: 'ne-gate', name: { fa: 'در کوچک بارو (امروز تنها شکاف دیوار)', en: 'Postern in the rampart (a gap in the wall today)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
+    { id: 'ne-gate', name: { fa: 'درِ قوسی در برج گرد بارو (در حالت کامل بلندی برج فرضی)', en: 'Arched postern in the rampart\'s round tower (its height in the complete state is assumed)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/postern', poly: [[-4.7, -3.4], [4.7, -3.4], [4.7, 3.4], [3.3, 6.7], [0, 8.1], [-3.3, 6.7], [-4.7, 3.4]].map((p) => POST.at(...p).map(r1)), goto: { pos: (([x, z]) => [r1(x), null, r1(z)])(POST.at(0.2, -11)), yaw: rad(28), pitch: 0.04 } },
+    { id: 'block-building', name: { fa: 'ساختمان هشت‌پایهٔ بیرون بارو (ساسانی؛ کاربردش ناشناخته، بلندی در حالت کامل فرضی)', en: 'Block building outside the rampart (Sasanian; use unknown, height in the complete state assumed)' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/block-building', poly: [[-0.6, -15.6], [21, -15.6], [21, 7.4], [-0.6, 7.4]].map((p) => BLK.at(...p).map(r1)), goto: { pos: (([x, z]) => [r1(x), null, r1(z)])(BLK.at(-7, -5.2)), yaw: rad(62), pitch: 0.02 } },
+    { id: 'laid-blocks-n', name: { fa: 'بلوک‌های تراشیدهٔ چیده نزدیک نیایشگاه', en: 'Dressed blocks laid out by the temple' }, kind: 'area', floor: 'g', built: true, era: 'today', part: 'bishapur/laid-blocks', nolabel: true, poly: [[478.5, -223], [486, -226], [491, -218], [484, -214.5]], goto: { pos: [474.6, null, -225], yaw: rad(112), pitch: -0.15 } },
+    { id: 'laid-blocks-ne', name: { fa: 'ردیف بلوک‌ها کنار راه شمال شرقی', en: 'Row of dressed blocks by the NE path' }, kind: 'area', floor: 'g', built: true, era: 'today', part: 'bishapur/laid-blocks', nolabel: true, poly: [[586, -207], [580, -212.5], [583, -215], [588, -209.5]], goto: { pos: [589, null, -217], yaw: rad(232), pitch: -0.12 } },
+    { id: 'laid-blocks-w', name: { fa: 'ردیف دوتایی بلوک‌ها روی شن‌فرش', en: 'Double row of dressed blocks on the gravel' }, kind: 'area', floor: 'g', built: true, era: 'today', part: 'bishapur/laid-blocks', nolabel: true, poly: [[446.4, -335], [450.4, -335], [450.4, -320.2], [446.4, -320.2]], goto: { pos: [439, null, -328], yaw: rad(88), pitch: -0.06 } },
     { id: 'main-street-shops', name: { fa: 'دکان‌های خیابان اصلی (بازسازی، حالت کامل)', en: 'Shops of the main street (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-street-front', nolabel: true, poly: oct(-28.3, -87.4, 3), goto: { pos: [-24, null, -81], yaw: rad(325), pitch: 0 } },
     { id: 'square-well', name: { fa: 'چاه و آبشخور میدان (بازسازی، حالت کامل)', en: 'Well and trough in the square (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-well', nolabel: true, poly: oct(-5.4, -11.2, 1.4), goto: { pos: [-9.2, null, -8.2], yaw: rad(128), pitch: -0.05 } },
     { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور (تندیس در حالت کامل)', en: 'Pedestal of the king\'s statue (the statue in the complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
@@ -137,7 +144,6 @@ export const sitemap = {
       ['old-bridge', 'پل باستانی (ساسانی؛ پایه‌ای از آن مانده)', 'Ancient bridge (Sasanian; a stump is left)', 'path', [[-303, -429], [-313, -436], [-329, -457], [-319, -450]]],
       ['gorge-bridge', 'پل بزرگ دهانهٔ تنگ (ساسانی؛ جای احتمالی)', 'Great bridge at the gorge mouth (Sasanian; likely place)', 'path', oct(578, -421, 8)],
       ['fire-temple', 'چهارتاقی، شاید آتشکدهٔ بزرگ', 'Four piers, perhaps the great fire temple', 'building', oct(-440, 285, 7)],
-      ['block-building', 'ساختمان سنگی بیرون بارو (ساسانی)', 'Block building outside the rampart (Sasanian)', 'building', box([483, -333], -10, -10, 10, 10)],
       ['royal-quarter', 'محلهٔ شاهی (ساسانی؛ مرز پیشنهادی)', 'Royal quarter (Sasanian; proposed bounds)', 'area', [[309, -159], [572, -348], [789, -51], [548, 169]]],
       ['east-gate', 'پشتهٔ دروازهٔ شرقی (احتمالی)', 'Mound of the E gate (likely)', 'gate', oct(864, -68, 13)],
       ['lone-tower', 'برج تک، آن سوی جادهٔ کازرون', 'Lone tower across the Kazerun road', 'tower', oct(686, -203, 5)],

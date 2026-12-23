@@ -14,6 +14,7 @@ import { across, trackAt } from './bank/course.js';
 import { rooms } from './rooms/index.js';
 import { rng } from '../../tex.js';
 import { digDist } from './dig.js';
+import { taken } from './neighbours/plan.js';
 
 const D2R = Math.PI / 180;
 // the ground's height, remembered at 5 cm (the walls' corners and faces ask for the same points many times)
@@ -308,7 +309,7 @@ export function* city(stoneMat, rnd) {
     // broken into lengths with gaps
     for (let a0 = 0; a0 < L;) {
       const l = 2 + rnd() * 7, a1 = Math.min(L, a0 + l);
-      const n0 = B.core.length, away = across(x + dx * a0, z + dz * a0) || across(x + dx * a1, z + dz * a1) || Math.min(trackAt(x + dx * a0, z + dz * a0), trackAt(x + dx * (a0 + a1) / 2, z + dz * (a0 + a1) / 2), trackAt(x + dx * a1, z + dz * a1)) < 3;   // (none on the tracks, none beyond the river's bank)
+      const n0 = B.core.length, away = across(x + dx * a0, z + dz * a0) || across(x + dx * a1, z + dz * a1) || Math.min(trackAt(x + dx * a0, z + dz * a0), trackAt(x + dx * (a0 + a1) / 2, z + dz * (a0 + a1) / 2), trackAt(x + dx * a1, z + dz * a1)) < 3 || [0, 0.5, 1].some((t) => taken(x + dx * (a0 + (a1 - a0) * t), z + dz * (a0 + (a1 - a0) * t), 2));   // (none on the tracks, none beyond the river's bank, none in the buildings round the palace)
       B.wall(x + dx * a0, z + dz * a0, x + dx * a1, z + dz * a1, h * (0.6 + rnd() * 0.6), 0.8 + rnd() * 0.4, { rough: 0.7, talus: true, talusW: 1.2 + rnd() * 1.2, stones: false }); if (away) B.core.length = n0; else B.low.push([x + dx * a0, z + dz * a0, x + dx * a1, z + dz * a1]);
       a0 = a1 + 1.5 + rnd() * 5;
     }

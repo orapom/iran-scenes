@@ -232,7 +232,9 @@ function land0(x, z) {
     if (m < 9.95) p = TF - 0.5;   // under the court, the corridor and the outer skin (its face runs down to the floor)
     else {
       // (palace pass 1: on the SE the pit's side stands close to the wall, the palace is only 10 m off: f266, b105)
-      const e = Math.max(Math.abs(lx) - TPIT.edge, -lz - TPIT.edge, (lz - 11.6) * TPIT.rise / 5), k = Math.min(1, Math.max(0, e / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k); }
+      const e = Math.max(Math.abs(lx) - TPIT.edge, -lz - TPIT.edge, (lz - 11.6) * TPIT.rise / 5), k = Math.min(1, Math.max(0, e / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k);
+      // today a shelf in the pit's N corner, a good metre under the path, where the dressed blocks lie (f278, satellite picture: 480-489, -223 to -216)
+      const w = STATE.complete ? 0 : 1 - Math.min(1, Math.max(0, (Math.hypot(x - 482.5, z + 221.5) - 7.5) / 5)), q = Math.min(1, Math.max(0, (m - 12.3) / 4)); if (w > 0) p = Math.max(p, ter + (5.05 + (fbm(x * 0.5, z * 0.5, 2) - 0.5) * 0.3 - ter) * q * q * (3 - 2 * q) * w * w * (3 - 2 * w)); }
     // the stair corridor's open trench at right angles to the SE wall (temple/plan.js STAIR: x 2.6, 1.15 m wide; cut
     // from the outer face to the top step at ~14.4 m; over the vault the stone cover in temple/stair.js stands in for it)
     if (lz > 9.9 && lz < 14.6 && lx > 1.35 && lx < 3.85) p = TF - 0.3;

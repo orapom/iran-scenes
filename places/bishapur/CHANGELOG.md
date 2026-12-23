@@ -4,6 +4,22 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The madrasa, the arched postern, the block building and the laid-out blocks (palace-neighbours, pass 1)
+Four things round the palace were missing or a mere gap in a wall.
+- **Madrasa (today only):** on its true, slightly crooked outline: outer walls of laid rubble with four round corner buttresses, lime-coated stumps of the rooms, eight ribbed globe bases on arched plinths, flagstones, well hole, board. It is of Islamic times, so it is not in 270.
+- **Postern:** the plain gap in the NE rampart is now an arched passage through a round tower, open behind the arch as on the satellite picture. In 270 the tower stands at the rampart's height, vaulted right through.
+- **Block building** outside the rampart: eight piers in two rows of four, squared courses on some, field stones on others. In 270 the same piers whole.
+- **Laid-out dressed blocks:** three groups at the places of the photos, four blocks with clamp slots; a shelf in the ground under the group N of the temple. The gravel before the museum and the visitors' paths follow the satellite picture.
+- **At the feet:** soft shade and weeds, so that walls and blocks no longer hover.
+- **Mended on the way:** switching today / complete could throw an error from the ground's shader, made late while the other state was being built. Found and mended after the last review; the pictures are the same.
+- **Site map:** madrasa, its court, postern, block building and the three groups are built and can be jumped to; the museum stays "not built yet".
+- Tested: on foot through both madrasa doors, the court, the postern and the lanes between the piers, in both states; the new map jumps (7 today, 2 in 270); phone, dpr 1, night, part viewer; console clean. All 35 map jumps between the palace and the rampart land right in both states; those farther off were not run again. Switch today / complete at three of the new spots keeps the place.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-1329-opus-before.md`, `-1410-`, `-1416-` and `-1427-opus-after.md` (as it ships). Realism/accuracy, before, then the three after: madrasa 3/1.5, 5.5/6.5, 5.5/6, **6/6.5**; postern today 3.5/2.5, 5/5.5, 5.5/5.5, **5.5/6**; block building today 0/0, 5/6, 5.5/5.5, **5/5.5**; laid-out blocks 0/0, 4.5/5.5, 5.5/5.5, **5.5/6**; postern 270 4.5/3.5, 4.5/5, 5/5, **5/5.5**; block building 270 0/0, 4/4.5, 4/4, **4/4.5**; whole today 5.5/6, last 5.5/6; whole 270 4.5/5, last 4.5/5.
+- **Done differently:** two photos solved as cameras on the plan and the satellite picture gave the heights. The first round brought nearly all of the gain; the two mending rounds after it half a point here and there.
+- **Left, worst first:** in 270 the piers are bare, flat-topped walls, as no source tells roof or use; the piers today too low and even from the museum side (b087); no mortar over the postern's stones and a flat dark texture on the rampart beside it (f006); the madrasa's low walls too smooth (f099); clamp slots hardly seen (f027). Not built: the double wall NE of the temple, the excavated house by the SE wall.
+- **Guessed:** all heights of 270, which blocks have clamp slots, the globes' worn band (left plain).
+- **Frame time:** opening view as before; near the new parts no difference that the load on the machine lets one measure (README).
+
 ## 2026-12-23: Relief II of Tang-e Chogan, Shapur I's triumph over Rome (relief-2, pass 1)
 The panel was blank stone. It now carries the whole relief, in both states.
 - **Figures:** the king on his horse, the fallen emperor under it, one kneeling, one held by the wrist, two courtiers, the winged child with a ring; two rows of riders on the left, five fields of foot soldiers on the right: 31 people and 13 horses at their measured places.

@@ -416,8 +416,11 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | raw/r11.jpg | https://www.livius.org/pictures/iran/bishapur/bishapur-relief-2/bishapur-relief-2-shapur-and-the-captive-emperor-valerian | https://www.livius.org/storage/7380/conversions/bishapur_relief_2_valerian-default.jpg | Livius.org, all rights reserved | relief II: king and the captive he holds by the wrist | 2026-12-23 |
 | raw/r12.jpg | https://www.livius.org/pictures/iran/bishapur/bishapur-relief-2/bishapur-relief-2-central-scene-shapur-gordian-philip-valerian-courtiers | https://www.livius.org/storage/7384/conversions/bishapur_relief_2_1-default.jpg | Livius.org, all rights reserved | relief II: the middle scene | 2026-12-23 |
 | raw/r13.jpg | https://www.livius.org/pictures/iran/bishapur/bishapur-relief-2/bishapur-relief-2-surrender-of-the-emperor-philip | https://www.livius.org/storage/7400/conversions/bishapur_relief_2_philip-default.jpg | Livius.org, all rights reserved | relief II: the kneeling emperor | 2026-12-23 |
+| raw/sat-madrasa.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x 382..442, z -250..-190 | Esri World Imagery (looked at only) | the madrasa from above, 10 m grid | 2026-12-23 |
+| raw/sat-blocks.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x 440..510, z -355..-300 | Esri World Imagery (looked at only) | the block building outside the rampart and the rampart's towers from above, 10 m grid | 2026-12-23 |
+| raw/sat-postern.jpg | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | tiles z18, x 565..635, z -320..-260 | Esri World Imagery (looked at only) | the postern's tower from above, with the open passage behind its arch | 2026-12-23 |
 
-379 images (379 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
+382 images (382 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
 ## Other sources
 | Source | URL | What it gave |

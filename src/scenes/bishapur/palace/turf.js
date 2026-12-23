@@ -15,7 +15,7 @@ export const meta = {
   budget: { tris: 60000 },
 };
 
-export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden = true) {   // trodden: today's paths and spoil
+export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden = true, bare = 'vec3(0.86, 0.69, 0.49)') {   // trodden: today's paths and spoil
   const uK = { value: 1 }, uN = { value: 0 }, m = new MeshStandardMaterial({ map: ground.map, roughness: 1, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.userData.k = uK; m.userData.night = uN;
   m.onBeforeCompile = (sh) => {
@@ -26,7 +26,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
       float th(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float tn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(th(i), th(i + vec2(1, 0)), f.x), mix(th(i + vec2(0, 1)), th(i + vec2(1, 1)), f.x), f.y); }
       float tf(vec2 p) { return tn(p) * 0.55 + tn(p * 2.3 + 7.0) * 0.28 + tn(p * 5.1 + 3.0) * 0.17; }
-      ${pathGLSL()}`)
+      ${pathGLSL(trodden)}`)
       .replace('#include <map_fragment>', `
         vec2 w = vW.xz; float gd = length(vViewPosition), a = tf(w * 0.055), b = tf(w * 0.31 + 11.0), c = tf(w * 2.1), nr = 1.0 - smoothstep(14.0, 60.0, gd), e = mix(0.5, tn(w * vec2(23.0, 19.0)) * 0.55 + tn(w * 7.0) * 0.45, nr);
         vec3 t1 = texture2D(map, w * 0.23).rgb;
@@ -35,9 +35,9 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         // rank dark growth in the hollows, short bright grass on the crests (b105, c034)
         float hol = tf(w * 0.085 + 17.0) * 0.7 + tf(w * 0.36 + 2.0) * 0.3; grass *= mix(vec3(0.42, 0.47, 0.5), vec3(1.12, 1.1, 1.0), smoothstep(0.38, 0.54, hol));
         // the trodden paths (paths.js), the bare patches between, the ground round the spoil heaps SE of the palace
-        float path = ${trodden ? '1.0' : '0.0'} - smoothstep(-0.15, 0.4, pathD(w) + (b - 0.5) * 1.5 + (c - 0.5) * 0.9), bare = smoothstep(0.51, 0.66, a * 0.45 + b * 0.4 + c * 0.15) * 0.85;
+        float path = 1.0 - smoothstep(-0.15, 0.4, pathD(w) + (b - 0.5) * 1.5 + (c - 0.5) * 0.9), bare = smoothstep(0.51, 0.66, a * 0.45 + b * 0.4 + c * 0.15) * 0.85;
         float sp = length((w - vec2(${toWorld(-35, 45).map((v) => v.toFixed(1)).join()})) * vec2(1.0, 1.15)) + (b - 0.5) * 14.0; bare = max(bare, (1.0 - smoothstep(9.0, 17.0, sp)) * ${trodden ? '0.8' : '0.0'}); path = max(path, 0.0);
-        diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), vec3(0.86, 0.69, 0.49) * (0.66 + 0.5 * t1.g), path * 0.95);
+        diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), ${bare} * (0.66 + 0.5 * t1.g), path * 0.95);
         // the eye sees no green by moonlight
         diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(0.85, 0.98, 1.2), uNight * 0.8);
         // (the fortress's hill and the mountains are buff earth and stone, hardly any green on them: f232, f242)
@@ -47,7 +47,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
       .replace('#include <normal_fragment_maps>', `{ float hh = tn(vW.xz * 0.23) * 1.5 + tn(vW.xz * 0.8 + 5.0) * 0.4 + tn(vW.xz * 2.7) * 0.09 * (1.0 - smoothstep(20.0, 70.0, length(vViewPosition)));
         vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5); }`);
   };
-  m.customProgramCacheKey = () => 'bsp-turf2' + box + fade + trodden; return m;
+  m.customProgramCacheKey = () => 'bsp-turf2' + box + fade + trodden + bare; return m;
 }
 // the triangles of a ground mesh inside a box, sharing its points
 function cut(g, b) {
