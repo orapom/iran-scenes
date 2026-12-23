@@ -17,6 +17,7 @@ No company or personal names here (project rule): commercial sites are described
 | Travel blogs and photographer portfolios | full walk-throughs of a site, in order | useful for what lies behind the classic view |
 | Map user photos, street-level imagery, 360° panoramas | the exact viewpoint, ground level, distances | street-level imagery services |
 | Video sites (drone and walk-through videos) | layout, depth, what is behind walls | describe frames in NOTES.md; never save frames into the repo |
+| The Persian video site's own search (addresses in places/alaeddin-hossein-shrine/) | ceremony and news clips: rooms that no photo shows | search in Persian by the room's and the ceremony's name; describe frames, never save them into the repo |
 
 Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed under the eastern one (Chenaran, Razavi Khorasan) on a travel site; check the building itself, not the caption.
 
@@ -54,6 +55,7 @@ era it describes, never for "today"; where text and photo or plan disagree, the 
 | ETOPO 2022 (CC0), Copernicus DEM | sea floor, coasts, a check on SRTM |
 | OpenStreetMap (ODbL), Nominatim and the Overpass API | footprints of buildings, courts, streets, gardens, water: the base of every site map (`src/lib/sitemap/`, `tools/sitemap-from-osm.mjs`); generic User-Agent, cache results; when Overpass answers 502, `https://api.openstreetmap.org/api/0.6/map?bbox=west,south,east,north` gives the same data for a small area |
 | A free world satellite basemap (high-resolution tiles) | tracing what OSM lacks; checking a viewpoint and distances; a tile saying "Map data not yet available" comes with status 200: look at the tiles, and go one zoom level lower there |
+| The dated archive of that basemap | what stood when: roofs, walls, car parks, digs over the years | compare two or three dates before trusting one picture; winter pictures show the ground under bare trees |
 
 ## Nature, people, sky
 | Source | Used for |
