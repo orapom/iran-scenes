@@ -2,11 +2,12 @@
 // more than about thirty metres off; further away the ground's own colour does it.
 import { Group, InstancedMesh, BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3, Color, Sphere } from 'three';
 import { foliage, uvOf } from './foliage.js';
-import { padY, surface, polyDist, near2, westTop } from './field.js';
+import { groundY, padY, surface, polyDist, near2, westTop } from './field.js';
 import { ISLAND, ISLAND_BUS, WEDGE_N, WEDGE_S } from './west-plan.js';
 import { inTunnel } from './light-tunnel.js';
 import { BASIN, POOL, DISCS, LAWN, LAWN_Y, TERRACE, RED_PAD, onSteps } from './site.js';
 import { northTop, TOP } from './north-field.js';
+import { salmanTop, KIND } from './salman-field.js';
 import { TONE as LAWNS_TONE } from './north-lawns.js';
 import { fbm3, h01, smooth } from './noise.js';
 export const meta = {
@@ -20,6 +21,7 @@ const o = {};
 const DRY = (x, z) => { const t = LAWNS_TONE.find(([P]) => near2(P, x, z, 0)); return !t || t[1] > 1 ? -1 : -0.12; };
 // the height of the turf at a place, or undefined where there is none: paving, water, rock, bare earth
 export function turfAt(x, z) {
+  if (z > 188 && x < 74) { KIND.is = ''; const y = salmanTop(x, z, groundY); return KIND.is === 'turf' ? y - 0.02 : undefined; }
   if (x < -214 && z < 60) { TOP.kind = ''; const y = northTop(x, z); return y !== undefined && TOP.kind === 'turf' && LAWNS_TONE.some(([P]) => near2(P, x, z, -0.24)) && fbm3(x * 0.07, 8, z * 0.07, 2) > DRY(x, z) ? y : undefined; }
   if (x > 66 && z < -9 && x + 1.8 * fbm3(x * 0.5, 7, z * 0.5, 2) + 1.2 * h01(Math.round(x * 5), 3, Math.round(z * 5)) > 70.5) return;   // towards the slot the grass gives way to gravel
   if (polyDist(LAWN, x, z) < -0.35) return onSteps(x, z) || DISCS.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2] + 0.1) ? undefined : LAWN_Y;
@@ -41,7 +43,7 @@ export function build(ctx) {
   g.userData.update = (t, dt, cam) => { // one new cell a frame at most
     const x = cam.position.x, z = cam.position.z, i0 = Math.floor(x / S), j0 = Math.floor(z / S); let made = false;
     for (const [k, m] of cells) if (m) { const b = m.boundingSphere.center, d = Math.hypot(b.x - x, b.z - z, (b.y - cam.position.y) * 0.8); m.visible = d < NEAR + 6; }
-    if (x > 60 || x < -570 || z < -440 || z > 225) return;
+    if (x > 60 || x < -570 || z < -440 || z > 535) return;
     for (let a = -2; a <= 2 && !made; a++) for (let b = -2; b <= 2 && !made; b++) { const k = (i0 + a) + ',' + (j0 + b); if (cells.has(k)) continue; cells.set(k, make(i0 + a, j0 + b)); made = true; }
   };
   if (ctx.standalone) make(4, 0); return g;

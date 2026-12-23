@@ -7,8 +7,8 @@ import { Group, Mesh, BufferGeometry, BufferAttribute, Sphere, Vector3 } from 't
 import { build as rockMaterial } from './rock-material.js';
 import { vn3, worley, smooth, lerp } from './noise.js';
 import { mouthUV, twinUV } from './field.js';
-import { U } from './light.js';
 import { EYE } from './site.js';
+import { U } from './light.js';
 
 export const meta = {
   id: 'tang-e-tikab/rock-near', name: { fa: 'سنگ از نزدیک', en: 'The rock from near' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
@@ -19,7 +19,7 @@ const CELL = 2.5, FULL = 3.8, GONE = 6.4;   // metres: relief whole up to, relie
 // what kind of surface: caves flaked and scooped, the slot's lower walls polished, floors worn in low steps
 function kindAt(x, y, z, k) {
   k.polish = x > 82 && z < -8 ? smooth(82, 90, x) * smooth(7.5, 3.4, y - 36 - 0.155 * (x - 84)) : 0; let c = 0;
-  if (x < 48 && z < -28) { const [u, q] = mouthUV(x, z); c = u > -26 && u < 24 && y < 72 ? smooth(-3, 1.5, q) : 0; } else if (x > 34 && x < 72 && z > 12) { const [a, q] = twinUV(x, z); c = Math.abs(a) < 15 && y < 54 ? smooth(-3, 0, q) : 0; }
+  if (x < 48 && z < -20) { const [u, q] = mouthUV(x, z); c = u > -26 && u < 24 && y < 72 ? smooth(-3, 1.5, q) : 0; } else if (x > 34 && x < 72 && z > 12) { const [a, q] = twinUV(x, z); c = Math.abs(a) < 15 && y < 54 ? smooth(-3, 0, q) : 0; }
   k.cave = c; return k;
 }
 // flakes: cells that are each a tilted plane, so neighbours meet in a small step
@@ -83,13 +83,12 @@ export function nearRock(ctx, chunks, small) {
   let tick = 0; const last = new Vector3(1e9, 0, 0); let busy = true;
   g.userData.update = (t, dt, camera) => {
     const p = camera.position; tick++; if (!busy && last.distanceToSquared(p) < 0.04) return; last.copy(p); busy = false; const want = [];
-    // at the opening view the baked rock was made for that very eye and is enough: the near relief grows as one steps away from it
-    const k = K0 * smooth(0.5, 2.2, Math.hypot(p.x - EYE.x, p.y - EYE.y, p.z - EYE.z)); R = GONE * k; U.uNear.value.set(FULL * k, GONE * k + 0.01);
+    const k = K0 * (0.66 + 0.34 * smooth(0.5, 2.2, Math.hypot(p.x - EYE.x, p.y - EYE.y, p.z - EYE.z))); R = GONE * k; U.uNear.value.set(FULL * k, GONE * k + 0.01);
     for (const c of chunks) { const m = CHUNK_HALF + R; if (Math.abs(p.x - c.x) > m || Math.abs(p.z - c.z) > m) { if (c.cells) for (const o of c.cells.values()) if (o.on) fold(o, false); continue; } if (!c.cells) { sort(c); busy = true; } for (const o of c.cells.values()) { const d = away(o.box, p); if (d < R && k > 0) { o.used = tick; if (!o.on) want.push([d, o]); } else if (o.on && d > R + 0.6) fold(o, false); } }
     if (!want.length) return; want.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); mat ||= rockMaterial(ctx, true);
     for (const [, o] of want) {
       if (performance.now() - t0 > 7) { busy = true; break; }
-      if (!o.mesh) { const geo = refine(o.c, o.tris, small ? 0.17 : 0.145), m = o.mesh = new Mesh(geo, mat); m.position.copy(o.c.mesh.position); const b = o.box, q = new Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).sub(m.position); geo.boundingSphere = new Sphere(q, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 + 0.2); m.castShadow = m.receiveShadow = true; m.userData.noCollide = true; g.add(m); cells.set(o, 1); }
+      if (!o.mesh) { const geo = refine(o.c, o.tris, small ? 0.17 : 0.145), m = o.mesh = new Mesh(geo, mat); m.position.copy(o.c.mesh.position); const b = o.box, q = new Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).sub(m.position); geo.boundingSphere = new Sphere(q, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 + 0.2); m.castShadow = m.receiveShadow = true; m.renderOrder = -1; m.userData.noCollide = true; g.add(m); cells.set(o, 1); }
       fold(o, true);
     }
     if (cells.size > 420) for (const o of [...cells.keys()].filter((q) => !q.on).sort((a, b) => a.used - b.used).slice(0, 160)) { o.mesh.geometry.dispose(); g.remove(o.mesh); o.mesh = null; cells.delete(o); }

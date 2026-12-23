@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { column, density, BLOCKS } from '../field.js';
 import { EYE, BOUNDS } from '../site.js';
-import { inPoly, padY } from '../field.js';
+import { inPoly, padY, onLine } from '../field.js';
+import { SOUTH_PATH } from '../west-plan.js';
 import { h01, vn3, smooth } from '../noise.js';
 const dir = process.env.MESHOPT, req = createRequire(dir + '/x.js');
 const { MeshoptSimplifier: S, MeshoptEncoder: E } = await import(pathToFileURL(req.resolve('meshoptimizer')).href);
@@ -24,6 +25,7 @@ function cellOf(cx, cz) {
   if (cx > -70 && cx < -20 && cz > -44 && cz < 4) return [0.36, 0.16];
   if (cx > 82 && cz > -112 && cz < -8) return [0.4, 0.15];                // the slot
   if (cx > -40 && cx < 170 && cz > -50 && cz < 88 - Math.max(0, cx - 100) * 0.5) return [0.5, cz > 62 || cx > 120 ? 0.42 : 0.33];
+  if (cx > -78 && cx < 6 && cz > 24 && Math.abs(onLine(SOUTH_PATH, cx, cz).d) < 19) return [0.36, 0.13];   // the cliff's foot beside the south path
   if (cx < -30 && cz > 56) return [0.7, 0.5];
   return [0.8, 0.75];
 }
@@ -36,7 +38,7 @@ for (let X = R.x0; X < R.x1; X += CH) for (let Z = R.z0; Z < R.z1; Z += CH) {
   if (!any) continue;
   // the height range to look at: the land and the caves under it
   let lo = 1e9, hi = -1e9; for (const c of cols) { lo = Math.min(lo, c.H); hi = Math.max(hi, c.H); }
-  if (X > -64 && X < 48 && Z > -128 && Z < -16) lo = Math.min(lo, 46); if (X > 30 && X < 80 && Z > -8 && Z < 48) lo = Math.min(lo, 36);
+  if (X > -64 && X < 48 && Z > -128 && Z < -16) lo = Math.min(lo, 43); if (X > 30 && X < 80 && Z > -8 && Z < 48) lo = Math.min(lo, 35);
   lo -= 5; hi += 5; const ny = Math.ceil((hi - lo) / st) + 1, N2 = n * n, D = new Float32Array(N2 * ny).fill(NaN);
   const at = (i, j, k) => { const q = k * n + i, t = j * N2 + q; let v = D[t]; if (v !== v) { v = density(cols[q], x0 + i * st, lo + j * st, z0 + k * st); D[t] = v; } return v; };
   // skip what is surely all rock or all air: a coarse look first

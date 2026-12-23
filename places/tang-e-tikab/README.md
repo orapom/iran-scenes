@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** fifth pass (23 December 2026): the park's north-west half and the promenade of Abshar Boulevard, the playground after the satellite picture, the rock face over the big cave
+- **State:** sixth pass (23 December 2026): the opening view after its photo (camera solved again), Salman Park, brighter cliffs by night
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -19,9 +19,9 @@ the Neolithic; the twin-mouthed one opposite has been used as a coffee house.
 ## The viewpoint and why
 We stand at the lip of the big cave at eye height, as in `tange-tikab-of-kazerun-1.jpg` (22 March 2024): the worn slab with its
 fallen blocks in front, the plaza, the two log cabins under the twin cave, the long south wall slanting down to the plain, the
-turquoise mast, the town and the blue ridge 11 km off, the cave's west jamb on the right. The photo is 102° wide; ours is 56° high
-(80° wide on a 16:10 screen), turned 10° further right to keep the jamb, and stands 1.4 m nearer the lip since pass 3, so that the metal stair stays out of it as in the photo. A phone looks 17° further left, so the twin cave and the
-plaza stay in. The camera comes from six photos solved together (NOTES.md, "Photos solved").
+turquoise mast, the town and the blue ridge 11 km off, the cave's west jamb on the right. The photo is about 107° wide;
+ours is 70° high (96° wide on a 16:10 screen) from the same eye, turned 4° further right. The eye (31, −44.4), y 46.1, was solved again in pass 6 (NOTES.md, "The opening photo solved again"): the metal stair lies left of the frame, as in the
+photo. A phone looks 12° further left than a desktop, so the twin cave and the plaza stay in.
 
 ## How it is built
 All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order they are built.
@@ -30,8 +30,8 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 |---|---|---|
 | plan in numbers, heights | `site.js` | metres east and south of 29.6353 N, 51.6770 E; y = m above sea level − 900 |
 | the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
-| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 352 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
-| the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; not used at the opening viewpoint itself |
+| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 370 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
+| the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; also at the opening viewpoint since pass 6 |
 | bed of the slot, broken blocks; gravel path | `slot-floor.js`, `fallen-block.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
 | rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
 | fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
@@ -51,19 +51,23 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | promenade; its lamps and benches | `promenade.js`; `prom-lamps.js` | laid along its crooked edge, texture by its own measure |
 | turning place, lane, small white building; works beyond the lane | `turning-place.js`; `works.js` | |
 | pines and the other trees there; blocks at the mountain's foot | `tree-pine.js`, `north-trees.js`; `foot-rocks.js` | |
+| **Salman Park**: plan in numbers, crowns, heights | `salman-plan.js`, `salman-crowns.js`, `salman-field.js` | outlines and 770 crowns from the satellite picture |
+| its ground, paving, lawns, kerbs; stone stair; curved seats; wavy benches | `salman-ground.js`; `salman-stair.js`; `salman-seats.js`; `salman-benches.js` | each made when the visitor comes near |
+| round playground; pitch; small courts and huts; walled orchard | `salman-playground.js`; `salman-pitch.js`; `salman-courts.js`; `salman-garden.js` | |
+| promenade with its palms; lamps, poles, bins; trees | `salman-promenade.js`, `tree-palm.js`; `salman-lamps.js`; `salman-trees.js` | |
 | playground; clearings in the grove | `playground.js`; `clearings.js` | |
 | benches, bins, lanterns; trees there | `furniture.js`; `west-trees.js` | |
 | coffee house in the twin cave: floor; tables, day-beds, pictures; planted kerb; channel and stone bowl in front | `twin-cave.js`; `cafe-furniture.js`; `cafe-planter.js`; `cafe-front.js` | made when the visitor comes within 66 m |
 | trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, four levels of detail, each made when first needed |
 | the closed wood | `canopy.js` | nine outlines read off the satellite picture, tall trees so close that their crowns meet |
 | mown turf round the visitor; longer tufts | `lawn-near.js`; `grass.js` | the turf is laid in 3 m squares within 9 m as one walks, and sinks into the ground at its edge |
-| grass and herbs of the ledges | `herbs.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
+| grass and herbs of the ledges; those of the opening view | `herbs.js`; `opening-herbs.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
 | people and birds | `life.js` | shared libraries |
 | lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
 | site map | `sitemap.js` | |
 
-`grove.js`, `west-trees.js`, `north-trees.js`, `canopy.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js`, `north-plan.js`, `north-crowns.js`, `north-field.js` and `drape.js` are numbers and tools.
-Everything of the north-west half, path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; at the opening viewpoint itself, and only there, the trees that the near wood and the west jamb hide are not drawn.
+`grove.js`, `west-trees.js`, `north-trees.js`, `salman-trees.js`, `canopy.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js`, `north-plan.js`, `north-crowns.js`, `north-field.js`, `salman-plan.js`, `salman-crowns.js`, `salman-field.js` and `drape.js` are numbers and tools.
+Everything of the north-west half and of Salman Park, path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; at the opening viewpoint itself, and only there, the trees that the near wood and the west jamb hide are not drawn.
 
 To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node bake/holes.mjs`, then
 `MESHOPT=<folder with node_modules/meshoptimizer> node bake/bake-rock.mjs` (one to two minutes). `bake/make-dem.py` and
@@ -74,7 +78,7 @@ Season: late March after rain, 2024 or later (the animal statues date from 2022)
 they look black from outside and open up to the eye inside. By night the lamps of
 the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
 violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly. Before the gate the high mast's
-white floodlights and the double-armed lamps, lanterns on lawns, square and paths; along the promenade 67 white lamps, one in five yellow. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
+white floodlights and the double-armed lamps, lanterns on lawns, square and paths; along the promenade 67 white lamps, one in five yellow; in Salman Park palms lit yellow and green from below, masts and lanterns. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
 
 ## Eras
 `today` only.
@@ -95,18 +99,19 @@ Inferred:
 - everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
   ("Upstream valley" on the map);
 - before and beside the gate: what NOTES.md, "West and south", lists as inference (kinds of play equipment, the small building's walls, the basin's section, paving kinds, exact places of lamps, benches and cars);
+- in Salman Park what NOTES.md, "Salman Park", lists as inference (places of the palms, courts, pitch, huts, orchard walls, most lamps);
 - the crocodile among the pool's statues: read from its shape in one photo;
 - the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
 
 Guessed: the kinds of the weeping tree (probably pepper tree), the grey-leaved and the yellow tree; the shape of the houses in the town.
-Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
-Left out: the brown roof at (33, 3) that only the satellite picture shows.
+Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar).
+Left out: the night fountain with blue and red jets, which fits neither the square nor Salman Park (NOTES.md); the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 (pass 5) headless on an Apple laptop shared with other builds (load average about 25), 2560×1600, the graphics card's own time, the version before this pass and this one
-in turn, least value: opening view by day **5.79 ms** (before: 5.93), by night **6.72 ms** (6.83): not slower. By night the 6 ms goal is not met. Before the gate 6.51 ms by day (6.23), inside the grove
-west of the waterfall 8.72 (9.37). New places: promenade 4.24 ms by day, 6.94 by night; among the pines of the lawns 7.26 by day: over the goal, most of it leaves. First download 2.52 MB
-compressed (2.47 before). Not measured again since pass 2: inside the big cave 6.6 ms, in the slot 5.6 ms, by day.
+Measured 23 Dec 2026 (pass 6) headless on an Apple laptop shared with other builds (load average 20-45), 2560×1600, the graphics card's own time, the version before this pass and this one
+in turn, least value: opening view by day **6.6 ms** (before: 5.8), by night **7.9 ms** (6.5): **slower than before, and over the 6 ms goal.** The new eye stands where the photo was taken and sees wider (70° instead of 56°), so
+that much more of the costly near rock fills the frame. Nothing of Salman Park is drawn there. In the grove 8.50 (8.38), at the gate by night 7.43 (7.49): the same. New places: paved place of
+Salman Park 4.2 ms by day, its lawns 3.4, the palm promenade by night 7.05. Pines of the north-west lawns 7.26 (pass 5, not measured again). The night figure was taken before the last savings; a later try on a busy machine gave 8.8 against 7.3.
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").

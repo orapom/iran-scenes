@@ -24,7 +24,7 @@ export function build(ctx) {
   const O = []; for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) O.push([a, b]); O.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
   g.userData.update = (t, dt, cam) => {
     const { x, y, z } = cam.position, i0 = Math.floor(x / S), j0 = Math.floor(z / S); for (const m of cells.values()) if (m) { const b = m.boundingSphere.center; m.visible = Math.hypot(b.x - x, b.z - z, b.y - y) < R + S * 0.72; }
-    if (x > 72 || x < -570 || z < -440 || z > 225 || y > 45) return; const t0 = performance.now();
+    if (x > 72 || x < -570 || z < -440 || z > 535 || y > 45) return; const t0 = performance.now();
     for (const [a, b] of O) { const k = (i0 + a) + ',' + (j0 + b); if (cells.has(k) || Math.hypot(a, b) * S > R + 1.5) continue; cells.set(k, make(i0 + a, j0 + b)); if (performance.now() - t0 > 4) break; }
     if (cells.size > 500) for (const [k, m] of cells) { if (m && m.visible) continue; if (m) { g.remove(m); m.dispose(); } cells.delete(k); if (cells.size < 300) break; }
   };

@@ -27,7 +27,7 @@ function floorCut(k, poly, y, skirt = 0) {
 function lawn(poly, y, mat) { const k = new Kit(); floorCut(k, poly, y); const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(k.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(k.n, 3)); g.setAttribute('aRock', new Float32BufferAttribute(new Float32Array(k.p.length / 3).fill(-2), 1)); const m = new Mesh(g, mat); m.receiveShadow = true; return m; }
 export function build(ctx) {
   const g = new Group(), k = new Kit();
-  k.of(1).floor(PLAZA, plazaY, 0.6); k.of(5).color('#e9dfcb').floor(POLY, (x, z) => plazaY(x, z) + 0.012); k.color('#ffffff');
+  k.of(1).floor(PLAZA, plazaY, 0.6); k.of(5).color('#ffffff').floor(POLY, (x, z) => plazaY(x, z) + 0.012); k.color('#ffffff');
   k.of(1); strip(k, ROAD, 5.4);
   k.of(1); floorCut(k, TERRACE, TERRACE_Y, 0.8); floorCut(k, RED_PAD, RED_Y, 0.8); k.of(2).floor(COURT, courtY, 0.5);
   // the ring round the pool

@@ -6,7 +6,7 @@ import { makeBirds } from '../../lib/birds.js';
 import { groundAt } from './parts.js';
 import { EYE } from './site.js';
 // [x, z, pose, outfit, turn]
-const P = [[16.4, -33.4, 'stand', 'jacket', 0.5], [14.9, -32.2, 'stand', 'shirt', 2.4], [64.6, -9.4, 'stand', 'jacket', 2.2], [55.8, -1.9, 'stand', 'manteau', 0.3], [54.9, -2.1, 'stand', 'jacket', -0.4], [33.2, 9.2, 'stand', 'manteau', 2.6], [-26.4, 41, 'walk', 'chador', 0.8], [-34, 27, 'stand', 'manteau', 2.2], [-33, 27.4, 'stand', 'boy', -2], [-68, 32, 'phone', 'shirt', 1.2], [-120, 71, 'walk', 'jacket', 1.1], [-119, 71.8, 'walk', 'manteau', 1.1], [56.3, 27.4, 'stand', 'shirt', 2.8]];
+const P = [[17, -26.2, 'stand', 'jacket', 0.5], [15.4, -24.9, 'stand', 'jacket', 2.4], [64.6, -9.4, 'stand', 'jacket', 2.2], [55.8, -1.9, 'stand', 'manteau', 0.3], [54.9, -2.1, 'stand', 'jacket', -0.4], [33.2, 9.2, 'stand', 'manteau', 2.6], [-26.4, 41, 'walk', 'chador', 0.8], [-34, 27, 'stand', 'manteau', 2.2], [-33, 27.4, 'stand', 'boy', -2], [-68, 32, 'phone', 'shirt', 1.2], [-120, 71, 'walk', 'jacket', 1.1], [-119, 71.8, 'walk', 'manteau', 1.1], [56.3, 27.4, 'stand', 'shirt', 2.8]];
 export function build(ctx) {
   const g = new Group(), near = { near: 11, far: 38 }, L = [];
   // those who stand under the lamps, and the others: the crowd's own light by night is one for each group (applyColors)

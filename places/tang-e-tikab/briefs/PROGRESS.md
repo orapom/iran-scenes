@@ -113,3 +113,17 @@ FOR THE COORDINATOR: no shared file changed; publish needs only this scene's fil
   Finding crowns by script in the satellite picture (dark against a blurred copy, greedy circles) took a minute for 526 trees and lies on the picture: worth docs/METHODS.md.
 11:03 no commit, no push; server stopped; own frames, the old build and the copy of the old version removed, kept: ../shots/pass5
 PASS 5 DONE
+11:40 pass 6 started (briefs/2026-12-23-pass6.md): read brief, review 5, notes, code
+11:45 A: camera of the opening photo solved again on points ON the plaza, with photos -3 and -6: eye (31,-45), y 45.8, not (32.6,-52.8), 48.6; big cave, lip and stair head lie some 2.7 m too high and 6 m too far north
+11:54 opening camera: with the focal length free (471 px = 13 mm class lens instead of 14) every plaza point, the mast and the west jamb fall within ~30 px
+12:10 PART A READY: ground, lip, brow and herbs re-made along the photo's lines of sight; every named part within ~30 px of 1280; comparison in ../shots/pass6/opening-compare.jpg
+12:18 Salman Park: writing the plan, heights and parts
+13:12 PART B READY: Salman Park built (ground, stair, seats, benches, playground instead of the supposed pool, promenade with palms, pitch, courts, orchard, 770 trees); walked with real keys from the square and from the car park over the stair to the place, the promenade and the courts
+14:20 part C: green patches and straight seams gone from the air; grove lamps, cliffs by night; trunks by the stair; cliff beside the south path meshed finer (last bake 93 s, 369 909 triangles); edgings of the north park in one piece
+RAY TEST 40 698 points over the gorge, 134 460 over the rest: none without a surface; caves: 4 points without a floor (1 before)
+WALKED with real keys: 10 ways arrived; 2 long ones stopped short (at the park's outer bound; on the south path at -24.8,68.3), the same ways in shorter legs arrived
+OPENING VIEW SLOWER, not mended: day 6.6 ms, before 5.8; night 7.9, before 6.5: more near rock in the new view; nothing of Salman Park is drawn there. Tried without gain: other drawing order, far plain and town in sectors
+FOR THE SCORER: score-spots.csv still has the old camera of photo 1; new: 31,46.1,-44.4, bearing 180.1, pitch -4.73, vertical angle 91.1 at 1280x960; the big cave's lip lies 2.7 m lower, so its spots may stand a little high
+FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files (new: opening-herbs, salman-* (14 files), tree-palm)
+14:32 no commit, no push; server stopped, own frames and builds removed; kept: ../shots/pass6 (opening-compare.jpg, last, night, scripts)
+PASS 6 DONE

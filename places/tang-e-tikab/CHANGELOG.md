@@ -2,6 +2,27 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, the opening view after its photo, Salman Park
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-5.md` opened this pass; no independent review of its result yet.
+- **Opening view:** the photo's camera solved again on points that lie on the plaza (NOTES.md, "The opening photo solved again"): 2.7 m lower and further south-west than thought. Cave lip, stair head, slab and its brow
+  re-made with it; plaza, cabins, mast and jamb now stand within about 30 px of 1280 of the photo, and the metal stair lies outside the frame, as in the photo. Worn slab with cracks, pits and earth pockets, herbs in
+  their places, the near relief also at the opening spot.
+- **Salman Park, new:** stone stair from the boulevard, paved place with brick lines, tiered curved seats, wavy benches, round playground, palm promenade, football pitch, bowl of earth, four small courts, walled orchard,
+  lawns, 770 trees crown by crown, a date palm as a new kind, lamps, palms lit green and yellow by night. The round blue "pool" of the task is a playground: 18 photos and the satellite agree. The night
+  fountain of `tange-tikab-in-kazerun.jpg` does not fit here and is left out (NOTES.md).
+- **Small ones:** no camouflage patches on the mountain from the air; the straight seams at x −208 and x −640 broken up; grove lamps white with a green tinge instead of yellow-green; the cliffs by night two to three times brighter,
+  yellow; trees by the metal stair stand on the lowest ground under them; the cliff beside the south path meshed finer (0.36 m instead of 0.7) instead of the straight joint; edgings of the north park in one piece with mitred corners.
+- **Checked:** ray test, 40 698 points over the gorge and 134 460 over the rest of the bounds, none without a surface; in the caves 4 points without a floor (1 before) at the back wall of the big one. Walks with real keys: from the big cave's
+  lip down the stair to the plaza; square to park; car park over the stone stair to the place; place to promenade and along it; courts; south path in two legs. Two longer walks stopped short: one hugged the park's outer bound at (−16,485), one
+  stopped at (−24.8,68.3) on the south path; the same ways in shorter legs arrived. Day, night, desktop, phone; no console errors; every jump of the map ends on free ground; check-places clean; frame from above on the satellite picture.
+- **Speed:** opening view **slower**: day 6.6 ms, before 5.8; night 7.9, before 6.5 (taken before the last savings; a later try, 8.8 against 7.3, on a busy machine) (README.md, "Frame time"). The new view shows more near rock; the park costs nothing there. Cheaper crack drawing, a smaller near zone and coarser trees brought
+  it down by day from 7.0; splitting far plain and town into sectors gave nothing and was dropped.
+- **Checked again by the orchestrator** on the merged build: frames by day, night, phone and from the air; walks of 200 m (place to the end of the palm promenade) and 36 m (opening spot down to the plaza); console clean. Frame time could not be
+  confirmed: the computer was too busy (least value 10 ms at a load of 59), so the builder's numbers stand.
+- **Seen and open:** a sharp-edged hole and a white splinter in the foreground slab, a flat hanging tooth on the big overhang's edge, herbs that look cut out (next pass).
+- **Left:** the 0.8 ms above; from high up the park's trees and orchard are missing until one comes near; the park's inferences (NOTES.md); the street round the park; upstream valley, ruin; the parapet and the broken block are darker than in the photo.
+- **For the scorer:** `score-spots.csv` still has the old camera for photo 1. The new one: 31,46.1,−44.4, bearing 180.1, pitch −4.73, vertical angle 91.1° at 4:3 (1280×960).
+
 ## 2026-12-23: pass 5, the north-west half of the park and the promenade
 - **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-4.md` opened this pass; an independent scorer closed it (`reviews/2026-12-23-opus-scores-5.md`).
 - **Scores, before to after:** whole 6/6 to 5.5/6. New: north park 5/6, promenade 5.5/6.5. Big cave outside 6/5.5 to 6/6.5, inside 5/5 to 5.5/5.5. Mean change of the nine older parts this pass

@@ -53,8 +53,7 @@ Each read anew on the satellite picture with a 5 m grid (`World Imagery`, zoom 1
 | Lawn, its discs and pole, terrace wall | 1.5-3 m too far south-east | moved with the wall | the same two photos; places of the discs ±1.5 m |
 | Paved way to the bridge | from (3,24) straight to (−7,30) | by (15,23), (8.5,29.4), (2.6,34) to (−7.6,30.4) | satellite: pale patches among the trees, the last one runs south-east to (0,38) |
 
-The opening eye moved 1.4 m with this, from (31,−51.5) to (29.9,−50.7), and turns 1.5° further right, so that the stair stays out of the picture as in
-the photo. The solved position (32.6,−52.8) cannot be exact: from there the stair's head would stand in the middle of the photo.
+The metal stair and photo 1: solved in pass 6, see "The opening photo solved again".
 
 ## Photos solved
 Focal lengths are in the photos' own data (35 mm equivalents). In pixels at the saved size: 14 mm = 518, 24 mm = 887
@@ -87,6 +86,24 @@ horizon). The joint solution replaces the first one.
 
 The gate's photos were read more simply, by the gate's width (7.8 m) and place in the picture: tange-tikab-of-kazerun-5.jpg from about (−177,101),
 looking 55.5°, 11° up; -7.jpg from about (−187,107), 61°, 20° up (it may stand 8 m further back, on the far pavement).
+
+### The opening photo solved again (pass 6, 23 Dec 2026)
+The joint solution of 22 Dec placed the camera of `tange-tikab-of-kazerun-1.jpg` by far points (mast, ridge) and by the cave, whose own place hung on it. Solved anew on points lying **on**
+the plaza, which the satellite and photos -3 and -6 fix: eye **(31, −44.4), y 46.1**, heading 180.1°, 4.7° down, focal length **471 px** of 1280 (a 13 mm lens; the file says 14 mm; vertical
+angle 91.1° at 4:3). This replaces the row of photo 1 above. The cave's lip and the stair's head had stood about 2.7 m too high and 6 m too far north. From this eye the stair lies left of the frame: that
+is why the photo does not show it; the riddle of passes 3 to 5 is gone.
+
+| Point | ours minus photo (px of 1280) |
+|---|---|
+| parapet: corner; bend; end | −26; −9; −14 |
+| two trees on the plaza | +4; +11 |
+| lawn pole | −33 |
+| green cabin, right end; red cabin | +29; 0 |
+| mast | +1 |
+
+The slab's brow is made along the photo's lines of sight: exact in this frame, less sure from the side. The scene's own opening view is narrower (70° high) and looks at 184°, so that a 16:10 screen has the photo's plaza,
+cabins, mast and jamb; the phone looks at 172°.
+The table in "Scene against the photos" is of 22 Dec and was not measured anew.
 
 ## Scene against the photos
 The scene's own points put through the solved cameras (22 Dec 2026). At 77 mm a miss of 40 px is about 1 m on the ground. The bridge
@@ -229,7 +246,7 @@ elevation tiles (30 m samples, noisy by 2-3 m here) smoothed to an even fall of 
 **Inference** (seen from above only, or not at all): the exact shapes of the playground's equipment; walls, door and windows of the small building (its inside is not
 built); that the white disc is a basin with water and a rim of 0.5 m; the square's step, beds, grey floor and low walls as to height and material; the paving of
 path, platforms and clearing; the exact places of lamps, poles, benches, bins and cars; the houses behind the yard wall.
-The night fountain with blue and red jets (tange-tikab-in-kazerun.jpg) is still not placed: its wall is higher and browner than anything we can tie to this square.
+The night fountain with blue and red jets (tange-tikab-in-kazerun.jpg) is still not placed: its wall is higher and browner than anything we can tie to this square; it is not in Salman Park either (below).
 
 ## North-west half and promenade
 Read off the satellite picture on 23 Dec 2026 (pass 5), 10 m grid, 0.52 m a pixel: B, about ±1 m, under trees ±2-3 m. The outlines are in
@@ -258,6 +275,29 @@ drain, the lanterns on the lawns; the turning place's kerbs; walls, doors and wi
 house in the quarters south-west of it; blocks at the mountain's foot; the kinds of all trees.
 Seen but not built: a small red roof at (−526,−384), a grey roof in the rocks at (−409,−358), a ring of paving in the strip at about (−213,−30).
 
+## Salman Park
+Outline of the whole: OpenStreetMap, way 381689212. All else read off the satellite picture on 23 Dec 2026 (pass 6; 10 m grid, 0.52 m a pixel: about ±1 m, under trees ±2-3 m) and from 18 photographs
+(`salman-park-*.jpg`). Outlines in `src/scenes/tang-e-tikab/salman-plan.js`; 770 crowns (`salman-crowns.js`) found by their darkness against the ground round them.
+
+| Thing | Value | Source |
+|---|---|---|
+| The round blue "pool" | **no pool: a playground.** A dark mat of radius 11 m inside a pale blue ring of 14.4 m at (−81,268), play towers with red roofs on it, no water | satellite; photos -12, -14 |
+| Night fountain of tange-tikab-in-kazerun.jpg | **not here, left out.** It has a round rim about 1 m high of brown travertine, jets inward, white blocks and a rocky slope close behind; nothing round in this park has a rim or water | comparison with satellite and photos -12 to -15 |
+| Stair from the boulevard | rough stone, 12 low steps, 6 m wide, stepped kerbs, at about (−129,211); a second way in by a slope at about (−166,238) | photos -4, -5, -6; satellite |
+| Paved place | crazy paving of pale slabs with wide joints, brick lines in rings and bent fields, a tree in a ring at (−97,300.6), about 60 m long | photos -13, -14, -15 |
+| Curved seats | two arcs on its south-west side, tiers of about 0.4 m rising outward | photos -13, -14; satellite. Four tiers: C |
+| Benches | bent like a wave, brick-red tiles, steel legs, rising out of the kerb | photos -9, -10, -11 |
+| Promenade | from (43,413) to (−78,515), stone way 10.8 m wide with darker pebble strips, bed with palms on its north-west side, round trees on the other, an island with a palm at its end | photos -1, -2, -3, -7, -8, salman-park-1, -2 |
+| Palms by night | yellow and green spots at the foot | salman-park-1, -2 |
+| Pitch | green, 22 × 42 m, turned about 42°, at (−49,422) | satellite |
+| Walled orchard | trees in rows, sandy yards, two ways; between the park and the street | satellite; its use is not known |
+| Red-leaved bushes | two bowed beds west of the bowl, reddish dark in the picture | satellite |
+| Heights | from about y 13.7 by the square to −0.5 at the south-west end: the elevation tiles, eased where photos show level paving | C, ±1.5 m |
+
+**Inference:** number and exact places of the palms (the picture shows only shadows); the brick pattern where no photo shows it; what stands in the four small courts, and their fences; the pitch's net, goals and lines; the
+three huts beyond their roofs (insides not built); heights of the orchard's walls; places of most lamps, bins and poles; the towers' exact shapes; the kinds of all trees but the palms.
+The street round the park and the houses across it are only the coarse land and the town's invented houses.
+
 ## The wood
 Closed roofs of leaves on the satellite picture (10 m grid, ±2 m; crowns hide their trunks), outlines in `src/scenes/tang-e-tikab/canopy.js`.
 
@@ -280,4 +320,4 @@ Closed roofs of leaves on the satellite picture (10 m grid, ±2 m; crowns hide t
 
 ## Site map
 The scene is laid out in true metres east and north of the origin, so the map needs no fit (north 0, scale 1). Streets and
-Salman Park: OpenStreetMap (way 381689212). The ruined enclosure's outline is a rough one from the satellite picture.
+Salman Park's outline: OpenStreetMap (way 381689212). The ruined enclosure's outline is a rough one from the satellite picture.

@@ -5,6 +5,8 @@ import { HOUSES as ALL, STREETS } from './town-data.js';
 import { dem, baseHeight } from './field.js';
 import { inZone, acrossN } from './north-field.js';
 import { WORKS } from './works.js';
+import { ZONE as SALMAN } from './salman-plan.js';
+import { near2 } from './field.js';
 import { FAR } from './far-dem.js';
 import { patch, shared } from './light.js';
 import { Kit, plain } from './kit.js';
@@ -16,7 +18,7 @@ let F = null; const farY = (x, z) => { F ||= atob(FAR.b64); const r = Math.hypot
 export const townY = (x, z) => (x > -600 && x < 800 && z > -660 && z < 500 ? dem(x, z) : farY(x, z));
 // where car park, boulevard and square are built for themselves (car-park.js): no invented house and no second road
 
-const own = (x, z) => inZone(x, z) || inZone(x + 9, z - 7) || x > -262 && x < -40 && z > -60 && z < 231;
+const own = (x, z) => inZone(x, z) || inZone(x + 9, z - 7) || x > -262 && x < -40 && z > -60 && z < 231 || z > 200 && near2(SALMAN, x, z, 4);
 const real = [[-177, 158, 21, 12, -40, 1], [-186, 171, 14, 16, -40, 1]];   // the yard with its long low building behind the wall, from the satellite picture
 export function build(ctx) {
   const HOUSES = ALL.filter((h) => !own(h[0], h[1]) && !(h[0] > -200 && h[0] < -120 && h[1] > 200 && h[1] < 260)).concat(real);

@@ -1,6 +1,7 @@
 // A paved or planted area laid over uneven ground: the plan polygon (crooked as it is) cut along a grid and every corner set at the
 // height asked for; and the kerbs painted turquoise and white in turn along its edge.
 import { ShapeUtils, Vector2 } from 'three';
+import { offset } from './kit.js';
 const clip = (P, f) => { const o = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = f(p), v = f(q); if (u >= 0) o.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
 export function drape(k, poly, Y, cell = 3, skirt = 0) {
   const X = poly.map((p) => p[0]), Z = poly.map((p) => p[1]), x0 = Math.floor(Math.min(...X) / cell), x1 = Math.max(...X) / cell, z0 = Math.floor(Math.min(...Z) / cell), z1 = Math.max(...Z) / cell, n = [0, 1, 0];
@@ -23,3 +24,9 @@ export function kerb(k, line, Y, { plain = false, w = 0.24, h = 0.2, step = 1.05
   }
 }
 export const closed = (P) => [...P, P[0]];
+// a low edging of bare concrete in one piece round a closed outline (first point repeated): its corners mitred, its top following the ground; a joint every few metres
+export function edging(k, line, Y, { w = 0.14, h = 0.15, step = 1.2 } = {}) {
+  const P = [], N = line.length - 1; for (let i = 0; i < N; i++) { const a = line[i], b = line[i + 1], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let j = 0; j < m; j++) P.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]); }
+  const n = P.length, ring = [P[n - 1], ...P, P[0], P[1]], A = offset(ring, w / 2).slice(1, -1), B = offset(ring, -w / 2).slice(1, -1), y = [...P, P[0]].map((p) => Y(p[0], p[1])); k.of(2);
+  for (let i = 0; i < n; i++) { const [a, b, c, d] = [A[i], A[i + 1], B[i + 1], B[i]], y0 = y[i], y1 = y[i + 1], v = (p, q) => [p[0], q, p[1]]; k.color(i % 3 ? '#b6b0a1' : '#aca698'); k.quad(v(a, y0 - 0.12), v(b, y1 - 0.12), v(b, y1 + h), v(a, y0 + h)); k.quad(v(b, y1 - 0.12), v(a, y0 - 0.12), v(a, y0 + h), v(b, y1 + h)); k.quad(v(d, y0 - 0.12), v(c, y1 - 0.12), v(c, y1 + h), v(d, y0 + h)); k.quad(v(c, y1 - 0.12), v(d, y0 - 0.12), v(d, y0 + h), v(c, y1 + h)); const u = [0, 1, 0]; k.tri(v(a, y0 + h), v(b, y1 + h), v(c, y1 + h), u); k.tri(v(a, y0 + h), v(c, y1 + h), v(d, y0 + h), u); }
+}

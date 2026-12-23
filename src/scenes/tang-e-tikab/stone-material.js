@@ -7,7 +7,7 @@ export const meta = {
   id: 'tang-e-tikab/stone-material', name: { fa: 'سنگ‌چین و سنگ‌فرش پارک', en: 'Park masonry and paving' }, kind: 'material', place: 'tang-e-tikab', made: 'code',
   sources: ['places/tang-e-tikab/NOTES.md#built-things'],
 };
-// kinds (aKind): 0 squared stone wall, 1 slabs with cobble bands, 2 fish-scale flags, 3 hexagon flags, 4 broken slabs, 5 concrete, 6 yellow brick, 7 cobbles, 8 crazy stone wall with dark joints, 9 the promenade's washed-concrete tiles, 10 its grooved strip, 11 its dark gutter slabs
+// kinds (aKind): 0 squared stone wall, 1 slabs with cobble bands, 2 fish-scale flags, 3 hexagon flags, 4 broken slabs, 5 concrete, 6 yellow brick, 7 cobbles, 8 crazy stone wall with dark joints, 9 the promenade's washed-concrete tiles, 10 its grooved strip, 11 its dark gutter slabs, 12 the pale broken slabs of Salman Park with thin sunk joints
 const PATTERN = /* glsl */`
 uniform sampler2D uTile; varying vec2 vU; varying float vK; varying vec3 vC; vec2 gS; vec4 gG;
 float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -24,13 +24,14 @@ export function build(ctx) {
     color: /* glsl */`{
       float K = floor(vK + 0.5), px = fwidth(vU.x) + fwidth(vU.y); vec2 s = vec2(1.0, 0.5); gS = vec2(0.0); gG = texture2D(uTile, vU * 0.71); vec4 g2 = texture2D(uTile, vU * 0.083 + 0.3);
       vec2 w = vU + (gG.rg - 0.5) * 0.05; vec3 c = vec3(0.60, 0.52, 0.40), j = vec3(0.63, 0.59, 0.51); float jw = 0.016, bump = 1.0, grass = 0.0;
-      if (K < 0.5) { s = course(w, 0.215, 0.30); c = mix(vec3(0.54, 0.44, 0.31), vec3(0.72, 0.64, 0.50), s.y); }
-      else if (K < 1.5) { float r = mod(w.y, 2.05); if (r < 0.62) { s = cells(w, 0.17); c = mix(vec3(0.38, 0.35, 0.29), vec3(0.58, 0.54, 0.46), s.y); j = mix(vec3(0.42, 0.39, 0.33), vec3(0.19, 0.22, 0.09), smoothstep(0.45, 0.6, g2.r)); jw = 0.02; } else { s = course(vec2(w.x + floor(w.y / 2.05) * 0.77, r - 0.62), 1.43, 2.5); c = mix(vec3(0.54, 0.52, 0.46), vec3(0.70, 0.68, 0.61), s.y); c = mix(c, vec3(0.40, 0.385, 0.33), 0.55 * smoothstep(0.46, 0.68, g2.a * 0.6 + gG.a * 0.4)); j = mix(vec3(0.33, 0.29, 0.22), vec3(0.17, 0.21, 0.07), smoothstep(0.42, 0.58, g2.g)); jw = mix(0.016, 0.034, g2.g); bump = 0.0; } }
+      if (K < 0.5) { s = course(w, 0.215, 0.30); c = mix(vec3(0.52, 0.43, 0.30), vec3(0.95, 0.86, 0.68), s.y); }
+      else if (K < 1.5) { float r = mod(w.y, 2.05); if (r < 0.62) { s = cells(w, 0.17); c = mix(vec3(0.38, 0.35, 0.29), vec3(0.58, 0.54, 0.46), s.y); j = mix(vec3(0.42, 0.39, 0.33), vec3(0.19, 0.22, 0.09), smoothstep(0.45, 0.6, g2.r)); jw = 0.02; } else { s = course(vec2(w.x + floor(w.y / 2.05) * 0.77, r - 0.62), 1.43, 2.5); c = mix(vec3(0.68, 0.655, 0.58), vec3(0.88, 0.855, 0.77), s.y); c = mix(c, vec3(0.40, 0.385, 0.33), 0.55 * smoothstep(0.46, 0.68, g2.a * 0.6 + gG.a * 0.4)); j = mix(vec3(0.33, 0.29, 0.22), vec3(0.17, 0.21, 0.07), smoothstep(0.42, 0.58, g2.g)); jw = mix(0.016, 0.034, g2.g); bump = 0.0; } }
       else if (K < 2.5) { s = scale(w, 0.92); c = mix(vec3(0.60, 0.55, 0.45), vec3(0.75, 0.70, 0.59), s.y); jw = 0.05; grass = 1.0; bump = 0.0; }
       else if (K < 3.5) { s = hexa(w, 0.62); c = mix(vec3(0.58, 0.53, 0.44), vec3(0.72, 0.67, 0.57), s.y); jw = 0.03; grass = 1.0; bump = 0.0; }
       else if (K < 4.5) { s = cells(w, 0.62); c = mix(vec3(0.36, 0.36, 0.35), vec3(0.54, 0.53, 0.50), s.y); j = vec3(0.70, 0.68, 0.63); jw = 0.03; bump = 0.0; }
       else if (K < 5.5) { c = mix(vec3(0.55, 0.515, 0.44), vec3(0.72, 0.685, 0.60), smoothstep(0.25, 0.7, g2.a * 0.7 + gG.a * 0.35)); vec3 ck = vec3(cells(w + (g2.rg - 0.5) * 1.4, 2.3), 0.0); c *= mix(0.82, 1.0, smoothstep(0.0, 0.022, ck.x)); s = vec2(1.0, 0.5); gS = vec2(0.0); bump = 0.0; }
       else if (K < 6.5) { s = course(vU, 0.075, 0.235); c = mix(vec3(0.72, 0.55, 0.25), vec3(0.82, 0.66, 0.34), s.y); j = vec3(0.50, 0.40, 0.24); jw = 0.008; bump = 0.4; }
+      else if (K > 11.5) { s = cells(w * vec2(1.0, 1.35), 0.66); c = mix(vec3(0.50, 0.485, 0.43), vec3(0.80, 0.775, 0.70), s.y); c = mix(c, vec3(0.52, 0.45, 0.34), 0.5 * smoothstep(0.5, 0.72, g2.a * 0.7 + gG.a * 0.3)); j = mix(vec3(0.36, 0.31, 0.23), vec3(0.62, 0.57, 0.47), smoothstep(0.4, 0.62, g2.g)); jw = 0.022; bump = 0.0; }
       else if (K > 8.5) {   // u across, v along (walkingpathwayoftaleghanipark.jpg, taleghani-park-of-kazerun-6.jpg): pebbly tiles, here and there a smooth brown one, whole or as a pair of narrow bars
         float g3 = texture2D(uTile, vU * 3.7).b, A = K > 10.5 ? 0.5 : 0.6, B = K > 10.5 ? 0.42 : 0.4; vec2 q = vU / vec2(A, B), i = floor(q), f = abs(fract(q) - 0.5); s = vec2(min((0.5 - f.x) * A, (0.5 - f.y) * B), h1(i)); jw = 0.007; bump = 0.0; j = vec3(0.30, 0.27, 0.22); float n = smoothstep(0.02, 0.006, px);
         c = mix(vec3(0.56, 0.49, 0.37), vec3(0.67, 0.60, 0.47), s.y) * mix(1.0, 0.55 + 0.9 * g3, n);
