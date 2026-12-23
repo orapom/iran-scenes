@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 17: the bay and the rooms in the ring wall, one crest for the mound, a leaner griffin
+- Both: the ring wall opposite the stair had three ways out that never were there. Plan and photos (f73, w37) agree on a closed bay with a bench and three rooms, two of them entered at their far ends:
+  built so, on the site map too. The ways and the visitors' path that ran to those openings now go to the south doorway (inferred). w37 is the photo printed the wrong way round: settled.
+- `today`: the mound's crest is one broad back that sinks steadily to the east (r27, r28) instead of a row of knobs.
+- `complete`: the griffin has round paws, a leaner neck and chest and larger wings of broad feathers (its build stays inferred).
+- Found: r18 probably shows the low sun, not floodlights; the night of `today` is therefore marked as inferred. The review's wish for stronger pools of light was not followed for that reason.
+- Reviewed by: independent Opus review of pass 15, findings 1 (outline), 4 and 6 (griffin). A new review follows.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3, and the way into each new room; day, night, phone, both eras and the site map, no console errors. Frame time not measured anew.
+- Left: the bull's head and legs, standing grass, the mound's crust near by, small buildings in the north corner, the outer wall's separate pieces and the gully in the south-west.
+
 ## 2026-12-23: pass 16: a new city of new brick, a crisp basin, palms with leaflets, a closed river wood
 - `complete`: its own brick sheet: whole square bricks of 38 cm, tight joints, hardly a corner gone; every eleventh course, the inscribed one, a shade paler. The glazed temple has it too.
   Date palms with narrow leaflets and ringed trunks. The hearths light the huts and the ground round them at night.

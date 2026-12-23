@@ -5,14 +5,17 @@
 // the ring wall round the ziggurat's courts (its middle line), from the north corner round by the east; and the hollow it and
 // the north-west temples enclose, which lies about 1.6 m below the plain
 export const RING = [[-64, -47.5], [-50, -64.3], [-38.9, -73.6], [-27.8, -80.5], [-13.9, -82.8], [0, -82.9], [18, -82.4], [29.2, -80.3], [40.3, -75.4], [50.7, -69.9], [57.6, -59.4], [66, -47], [68.1, -41.4], [75.7, -19.2], [81.2, 0.3], [84, 15.6], [84, 32], [76.4, 42.6], [61.1, 57.9], [50.7, 68.3], [43.7, 71.4], [20, 72.6], [-20, 72.5], [-60, 70.5], [-70, 69]];
-export const BLOCK = { x0: -22.4, x1: 32, z1: 77 };   // the thickened stretch of its south-west side, with two rooms and three doorways
+// the thickened stretch of its south-west side: an open bay with a bench opposite the stair, closed behind, and on both sides long rooms that are entered at
+// their far ends (plan; photos f73 and, printed the wrong way round, w37): [from x, to x, the opening's middle, its width]
+export const BLOCK = { x0: -22.4, x1: 32, z1: 77 };
+export const BAYS = { 'bench-a': [-19.7, -4.3, -15.2, 3.4], bay: [-1, 2.7, 0.85, 3.7], 'bench-b': [4.7, 16, 14.1, 3.6], 'bench-c': [18.2, 27.2, 21.7, 1.3] };
 const SW = RING.findIndex((p) => p[0] === 20);
-export const HOLLOW = [...RING.slice(0, SW), [20, 72.6], [11.8, 72.6], [11.8, 76.3], [3.4, 76.3], [3.4, 72.5], [-4.6, 72.5], [-4.6, 76.3], [-14, 76.3], [-14, 72.5], [-20, 72.5], ...RING.slice(SW + 2), [-76, 82], [-96, 64], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
+export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().flatMap(([a, b]) => [[b, 72.4], [b, 76.3], [a, 76.3], [a, 72.4]]), ...RING.slice(SW + 1), [-76, 82], [-96, 64], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
 export const PLAIN = 1.6;     // the plain round it stands this much above the court
 export const RING_GATES = [   // where the ring wall opens: at a point, how wide, towers or not
   { id: 'ne', at: [-2.5, -82.9], w: 3.2, tower: 3.5 }, { id: 'royal', at: [84, 25.9], w: 4.2, tower: 6.5 }, { id: 'e', at: [67, -44.3], w: 2.4, tower: 2 },
-  { id: 'sw1', at: [-16.5, 72.5], w: 2.4, tower: 0 }, { id: 'sw2', at: [1, 72.5], w: 2.4, tower: 0 }, { id: 's', at: [57, 62], w: 2.4, tower: 0 }, { id: 'n', at: [-58, -54.6], w: 2.2, tower: 0 }, { id: 'sw3', at: [14.4, 72.6], w: 2.2, tower: 0 },
-  { id: 'bench-a', at: [-9.3, 72.5], w: 1.4, tower: 0, room: [-14, -4.6] }, { id: 'bench-b', at: [7.6, 72.5], w: 1.4, tower: 0, room: [3.4, 11.8] },   // (into the rooms, on the level of the court)
+  { id: 's', at: [57, 62], w: 2.4, tower: 0 }, { id: 'n', at: [-58, -54.6], w: 2.2, tower: 0 },
+...Object.entries(BAYS).map(([id, [a, b, x, w]]) => ({ id, at: [x, 72.5], w, tower: 0, room: [a, b] })),   // (into the rooms, on the level of the court)
 ];
 // the wall of the holy quarter (temenos): its middle line, gates; `gone` stretches are lost today
 export const TEMENOS = [[-216, -149], [-212, -154], [-205, -156.5], [-195, -160.5], [-167.5, -168.7], [-150, -174.4], [-130, -178.4], [-105, -184.4], [-80, -187.5], [-50, -191.8], [0, -203.7], [60, -203.7], [100, -201.5], [150, -200.6], [188, -201.5], [200, -199.4], [208, -195.6], [215, -189.8], [219.6, -181], [220.4, -171], [218.3, -123], [214.4, -101], [211.7, -34], [207, 32], [205, 66], [206, 110], [203, 142], [190, 161], [152.8, 175.3], [110, 183], [60, 192], [10, 189], [-60, 184], [-150, 178], [-225, 174], [-231, 150], [-228, 80], [-222, -20], [-218, -100]];
@@ -43,11 +46,11 @@ export const WAYS = [
   { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [217.8, -121.4], [150, -60], [112, 0], [90, 25.9]], w: 7 },
   { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25.8, -203.7]], w: 4.5 },
   { id: 'north-east', line: [[25.8, -200], [4, -130], [-2.5, -86]], w: 4 },
-  { id: 'susa-way', line: [[10, 189], [4, 130], [1, 78]], w: 4.5 },
+  { id: 'susa-way', line: [[10, 189], [22, 130], [48, 92], [60, 68]], w: 4.5 },
   { id: 'east-temples', line: [[150, -60], [158, -110], [165, -150]], w: 3.5 },
-  { id: 'west-temple', line: [[-82, 105], [-40, 92], [-16.5, 78]], w: 3 },
+  { id: 'west-temple', line: [[-82, 105], [-40, 92], [20, 92], [48, 92]], w: 3 },
 ];
-export const TRACK = [[318, -152], [250, -90], [150, 10], [112, 62], [96, 118], [60, 140], [10, 110], [1, 78]];   // today's visitors' path from the car park
+export const TRACK = [[318, -152], [250, -90], [150, 10], [112, 62], [94, 80], [72, 78], [60, 67]];   // today's visitors' path from the car park (its way round to the south doorway is inferred)
 
 const seg = (P, i) => [P[i], P[(i + 1) % P.length]];
 export function inside(P, x, z) { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < P[b][0] + (P[a][0] - P[b][0]) * (z - P[b][1]) / (P[a][1] - P[b][1])) c = !c; return c; }

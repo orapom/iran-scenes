@@ -81,7 +81,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 ## Day and night
 - **Day**: opens at 16:20 in early April: afternoon sun from the west-south-west, the south-west face lit, the south-east in shade,
   as in r51. The sky library turns the sun, really behind the camera, into the frame.
-- **Night, today**: broad amber floodlight on the brick terraces, the mud top and ring wall dark (r18).
+- **Night, today**: broad amber floodlight on the brick terraces, the mud top and ring wall dark (**inferred**; r18, once taken for lamplight, is probably the low sun).
 - **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps
@@ -93,6 +93,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
 - Also not built and not on the map: two small buildings in the north corner between the temenos and the outer wall (about x -360, z -140 and x -340, z -200), the separate thick pieces of the
   outer wall in the south-west and the gully that crosses it there. The temenos' north-west side stands about 2 m outside the plan between z -60 and -10.
+- The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.
 - Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
   x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.
 - The ziggurat's outline lies 1.5 to 2 m north-east of the plan's square, within the plan's fit; still to be checked.

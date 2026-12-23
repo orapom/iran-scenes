@@ -90,7 +90,10 @@ Averages in r51 (sRGB): lit brick `#976a4a`, shaded `#5d3318`, mud `#b59578`, ri
 <a id="courts"></a>
 Before the south-east gate two rows of seven brick platforms 25 cm high with a jar between them; two low daises and three
 offering tables; a well; a big jar by the Royal Gate. North-west: three or four offering tables of glazed brick. South-west:
-four water jars; rooms with benches in the ring wall. A straight wall 1.9 m thick cuts the south-east court from (56.7, -29) to (66.9, 27), with a stub
+four water jars.
+In the thick stretch of the ring wall opposite the stair (plan, f73, w37): an open bay (x -1 to 2.7) with a bench and a step at its back, closed behind; west of it a long room (-19.7 to -4.3) and east of it a
+shorter one (4.7 to 16), both 2.5-2.7 m deep and entered at the end away from the bay (openings at -15.2 and 14.1, 3.4-3.6 m wide); then a third room (18.2 to 27.2, of which the plan shows only 23 to 27) with an opening of about 1.3 m
+at 21.7, read off the photos, ±1 m. No way leads out on this side. Roofs, lintels and the side benches of the complete era are **inferred**. A straight wall 1.9 m thick cuts the south-east court from (56.7, -29) to (66.9, 27), with a stub
 (60.4, 28 to 33), a slanting piece and two piers north of it: read off the excavation plan (±0.5 m); 1.15 m high is **inferred**. The two rows of platforms are placed
 outside it, where seven have room: **inferred**, their place on the plan is not drawn. For the visitors: slanted white information panels on grey posts (r01, r08, w32; ten, places partly **inferred**), thin iron posts with a slack line round the altars (w32, r01) and
 on both sides of the path (r28); an iron grille in a gate's stair door (r08, r18): the side these photos show is **not certain**, drawn on the north-west and north-east, standing open.
@@ -98,7 +101,7 @@ Steps before the gates: eleven risers, the lowest three wider (w39). Round brick
 the north-east one is not drawn there and stands on its gate's axis (**inferred**). Two round steps (r 3.5 × 0.2, r 3.2 to 0.72) and a drum of r 2.45 cut by a straight wall:
 one half stands 2 m high with an arched niche 0.9 × 1.6 m in a raised frame on the side away from the ziggurat, the other is a platform 0.6 m high with a stepped
 recess towards the stair (w37, f73, r01, w32; no scale in them: ±15 %). The straight wall runs aslant to the gate's axis; w37 and f73 show it slanting opposite ways, so
-one is taken to be printed the wrong way round: which one is **not certain**. The second niche, at a right angle to the first, is **inferred**. A lower altar (r08) is of the platform's height only;
+one is taken to be printed the wrong way round: it is w37, as the rooms in the ring wall behind the altar lie on f73 as on the plan and on w37 the other way. The second niche, at a right angle to the first, is **inferred**. A lower altar (r08) is of the platform's height only;
 that it is the north-east one is **inferred**. How they ended at the top is inferred.
 A low line of four pieces runs outside the north-western temples (x -95 to -109, z -48 to 71; excavation plan, ±1 m): 0.9 m thick, its use and height unknown (**inferred**: 0.42 m today, 1.1 m whole).
 
@@ -163,7 +166,7 @@ the loads on head and in hand are common in the art of the age.
 
 ## Night
 <a id="night"></a>
-r18: broad even amber light on whole terraces; ring wall and mound dark. Fires of the complete era inferred.
+r18: amber light on whole terraces, ring wall and mound dark. It is probably the low sun and not lamps (the pool on the path and the lit sky speak for it), so how the terraces are lit today is **inferred**. Fires of the complete era inferred.
 
 ## Inscriptions
 None is drawn as text; the 11th courses are a tone band.

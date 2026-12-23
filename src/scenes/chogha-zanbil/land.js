@@ -4,7 +4,7 @@
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group } from 'three';
 import { DEM } from './dem.js';
 import { simplex2, fbm2, ridged, billow, smooth } from './noise.js';
-import { HOLLOW, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './plan.js';
+import { HOLLOW, BAYS, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './plan.js';
 import { groundMaterial } from './ground-material.js';
 import { valley } from './river.js';
 import { basin } from './basin.js';
@@ -67,7 +67,7 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
     if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
-    if (edge && z > 72 && z < 77.2 && ((x > -15 && x < -3.6) || (x > 2.4 && x < 12.8))) y = -8;   // (under the two rooms in the ring wall and the masonry round them)
+    if (edge && z > 72 && z < 77.2 && Object.values(BAYS).some(([a, b]) => x > a - 1 && x < b + 1)) y = -8;   // (under the rooms in the ring wall and the masonry round them)
     y ??= L.land(x, z, st < 12);
     if (st === 8 && x > FINE[0] && x < FINE[1] && z > FINE[2] && z < FINE[3]) y -= 5;
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
