@@ -4,6 +4,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The town of the Islamic period: studied, not built (islamic-era, pass 1)
+Documents only; nothing in the scene itself changed.
+- **Question:** is there enough evidence for a third state beside today and 270? **Answer: not enough** ([ISLAMIC-ERA.md](ISLAMIC-ERA.md)).
+- **Known:** an eyewitness of about AD 985, and plans of the rooms and bath round the columns, of the madrasa's outline and of the great building in the south.
+- **Not known:** how high the houses were and how they were roofed, and which rooms by the columns belong to that time (dated from the 9th to the 14th c.). Counted by rays, the opening view would show 17-27 % roofs concluded by us and 20-31 % houses made up; the only sure buildings in it are the two columns, 2-3 %.
+- **Found on the way, for today's ruin:** a survey plan of the whole town of 1936 with its streets and visible walls, laid on the satellite picture; the pier hall of the great building measured (ten rows of round piers, a middle space 13.4 m wide); a photo of the houses that once stood against the columns' shafts. Numbers in NOTES.md, "The Islamic period".
+- **Visitor page:** says in Persian and English why there is no such state.
+- **Checked by:** an independent Opus reader who got the text without a verdict, `reviews/2026-12-23-2101-opus-check-islamic-era.md`: ten corrections, all worked in, and the same verdict. No picture review and no scores this time, as no picture changed.
+- **Left:** the later excavator's printed report (1378-79) could turn the decision; it is in libraries only. UNESCO's file and a thesis of 2024 could not be read automatically.
+
 ## 2026-12-23: Round the columns: true masonry today, a street crossing in 270 (columns-surroundings, pass 2)
 **Today**
 - **Walls:** one pebble pattern on every wall gave way to two kinds of masonry, side by side as on the photos: split stones in rough courses with deep joints, and the bare core of small stones in brown gypsum where the face has gone (b023, b041, b049, b070). Broken tops and ends, single stones standing out, heaps of fallen stone at the foot.

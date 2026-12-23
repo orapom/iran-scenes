@@ -346,3 +346,13 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **270 (D):** that a trodden way followed the valley then, its line, the ford at the bridge's place and the earthen bank up to the cave's mouth are assumed. No source for the fields of that time: a few by the water are drawn.
 - **Between cliff and land (D):** the ground beside and over the cave's measured cliff is a smooth fill; boulders, shrubs and orchard trees along the way are set by rule after mountain-from-below, stairs-up and view-out-plain.
 - **Flag:** the only flag of today known from the photos is the one on the mast at the cave's mouth (pano-360).
+
+## The Islamic period (studied 23 Dec 2026)
+The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Result: not enough evidence for a state of its own. What today's ruin can use from it:
+| Fact | Value | Source, grade |
+|---|---|---|
+| Great building in the south (residence, later mosque) | corners W (-405, 536), N (-326, 480), E (-296, 530), S (-375, 588); ~94 x 60 m, long side at bearing 234.2 / 54.2 | satellite z18, B |
+| Its pier hall, at the SW end | ten rows along the building, five on each side of a middle space 13.4 m wide (axis to axis); piers 4.25 m apart in a row, rows 4.45 m apart, at least six piers deep; first pier ~4 m from the SW wall, outer rows ~3 m from the long walls | satellite, turned to the walls, B |
+| Its piers | round, of small squared stones in courses, on square bases of rougher stone; stand 1-1.5 m; one wall end ~5 m | photos i02, i05, C |
+| Plan of the town of 1936 on the scene | x = 1.2171 p + 1.0197 q - 1406.1, z = -0.9837 p + 1.3378 q + 113.8, for p, q in points of the picture i01 scaled to 1700 wide; good to 5-25 m, but ~35 m too far SE near the columns (there take off 17 in x and 34 in z) | eight points, B |
+| Walls against the columns' shafts | houses of river stones built right up to them, cleared away 1935-41; dated there to the 13th-14th c. | first excavator's vol. I p. 35, pl. XL (i09), A |

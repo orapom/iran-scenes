@@ -23,6 +23,9 @@ its two folded limestone mountains.
 یادمانی سر چهارراه خیابان‌های اصلی، اتاق‌های لاشه‌سنگی کاوش‌شده پیرامون آن‌ها، بخش کاخ‌ها با معبد آناهیتا در نیم
 کیلومتری، و تنگه میان دو کوه آهکی چین‌خورده را نشان می‌دهد.
 
+**The Islamic period** has no state of its own: a study of 23 Dec 2026 ([ISLAMIC-ERA.md](ISLAMIC-ERA.md)) found good plans of four buildings and an eyewitness of about AD 985, but almost every house in the opening view would
+have been our invention (دورهٔ اسلامی حالت جداگانه ندارد: نقشهٔ چهار بنا و گزارش یک شاهد از حدود ۳۷۵ هجری را داریم، ولی تقریباً همهٔ خانه‌های نمای آغازین حدس ما می‌بود).
+
 ## The viewpoint and why
 The camera stands on the slope of the spoil heap 20 m west of the two columns (bearing 277° from them), eye 5.4 m over the
 columns' paving, looking ENE (heading 81°, pitch +0.9°, horizontal field of view 63°). This is the view most photos share; it
