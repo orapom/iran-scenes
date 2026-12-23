@@ -6,7 +6,7 @@ x runs along the band, y from its upper edge (0) to its lower (1000), so one uni
 the text stays checkable. The points lie on the middle of the pen's way; `/` lifts the pen or turns a corner. Options: head (alif's head with its barb), lam (a plain slanting head),
 leaf (the pointed head of a short stroke), tip (the same without its barb),
 whole (a sign fitted as one thing), fix (leave it where it was drawn),
-area (the points are the corners of a filled shape), pen=ivory|gold, melt (an ornament: its strokes run into each other with round corners and ends).
+area (the points are the corners of a filled shape), cut (an outline, taken as it is; further parts are its eyes; read off by hand: `x,y,1` at the corners, the rest is a calm curve), round (both ends round), pen=ivory|gold, melt (an ornament: its strokes run into each other with round corners and ends).
   draw.py fit   in.draw ink.npy out.draw [--level .5]  each middle line is moved to the middle of the photo's ink and its breadth measured (a guide: letters stay curves of ours)
   draw.py bake  lines.js id=a.draw+b.draw:x0:x1:w:h ...  our own broad nib is laid over the curves: outlines in the library's format ({ FORMS, LINES }, ink.js draws them), x0..x1 of the drawing
                                                        on w x h metres; strokes with pen=gold become the text <id>-gold, and so on (bandSheet's `under`)
@@ -74,7 +74,7 @@ def fit(words, ink, x0=0, rounds=8):
     at = lambda x, y: map_coordinates(ink, [y, x - x0], order=1, mode='nearest')
     for w in words:
         for s in w['strokes']:
-            if 'fix' in s['opt']: continue
+            if s['opt'] & {'fix', 'cut'}: continue
             if 'whole' in s['opt']: settle(s, ink, x0); continue
             if ISDOT(s['name']):
                 for p in s['parts']:
@@ -160,13 +160,22 @@ def alive(g, s):                             # a small mark leans, stretches and
     from shapely import affinity
     if g.is_empty: return g
     o = g.centroid; t = luck(o.x, o.y, 4); return affinity.rotate(affinity.scale(g, 1 + .07 * t[0], 1 + .07 * t[1], origin=o), 7 * t[2], origin=o).buffer(.9 * t[3], 6)
+def rounded(P):                              # an outline read off by hand: `x,y,1` is a corner, the other points lie on a calm curve; without any corner the points are taken as they stand
+    c = [i for i, q in enumerate(P) if len(q) > 2 and q[2]]; n = len(P); out = []
+    if not c: return [q[:2] for q in P]
+    for a, b in zip(c, c[1:] + [c[0] + n]): out += (curve([P[i % n][:2] for i in range(a, b + 1)], 2.0)[:-1].tolist() if b - a > 1 else [P[a][:2]])
+    return out
 def shape(s):
+    if 'cut' in s['opt']:                    # an outline laid down as it is: the first ring, the others are its eyes (propose.py)
+        G = Polygon(rounded(s['parts'][0])).buffer(0)
+        for p in s['parts'][1:]: G = G.difference(Polygon(rounded(p)).buffer(0))
+        return G
     if ISDOT(s['name']): return unary_union([dot(*q[:3]) if len(q) > 2 else dot(*q[:2]) for p in s['parts'] for q in p])
     if 'area' in s['opt']: return unary_union([Polygon([q[:2] for q in p]).buffer(-1).buffer(2, 6) for p in s['parts']])
     base = base_of(s); out = []; ALL = [[[*q[:2], q[2] if len(q) > 2 else base] for q in p] for p in s['parts']]
     near = [] if small(s['name']) or s['name'] in GROUND else [[[*q[:2], q[2] if len(q) > 2 else base_of(o)] for q in p] for o in s.get('word', []) if o is not s and not small(o['name']) and not ISDOT(o['name']) and 'area' not in o['opt'] for p in o['parts']]
     for k, P in enumerate(ALL):
-        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (False, False) if 'melt' in s['opt'] else (True, True) if 'pen=gold' in s['opt'] else free; kind = 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
+        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (False, False) if s['opt'] & {'melt', 'round'} else (True, True) if 'pen=gold' in s['opt'] else free; kind = 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
         if k == 0 and kind and P[0][1] < P[-1][1]:
             Q = curve(P, 4.0)
             if kind in ('leaf', 'tip'): out += [sweep(Q[min(9, len(Q) // 3):], 2.0, (False, free[1])), leaf(P, kind == 'leaf')]; continue

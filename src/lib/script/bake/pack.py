@@ -2,7 +2,8 @@
 """Packs writing for the web (README, "Light"): the finished outline of the letters as true corners and calm curves between them, in short whole numbers, range-coded. light/core.js reads it.
   pack.py draw  out.js id=a.draw+b.draw:x0:x1:w:h ...        drawings (draw.py), x0..x1 of them on w x h metres; every pen is a layer of its own
   pack.py lines in-lines.js out.js [id ...]                  texts baked before ({ FORMS, LINES }: bake.py, draw.py); a form used twice is stored once
-  options: --tol .85 (how far a curve may lie beside the outline, in thousandths of the height; small marks closer)   --units 2000 (steps the height is counted in; more for a high panel of small letters)
+  options: --tol .85 (how far a curve may lie beside the outline, in thousandths of the height; small marks closer)   --ground .85 (the same for the layers behind the letters)
+           --units 2000 (steps the height is counted in; more for a high panel of small letters)
 All strokes of one pen are melted first, so no stroke's end is hidden under another. The curves share their direction at every joint that is not a corner: edges are smoother than the outline
 they are laid on, which has a point every 2 units.
 """
@@ -162,7 +163,7 @@ def proof(path, T):                          # read back by core.js: every corne
     print('  read back: every joint in its place')
 
 def pieces(W): return draw.pieces(W) if hasattr(draw, 'pieces') else ((next((o[4:] for o in s['opt'] if o.startswith('pen=')), 'ivory'), draw.shape(s)) for s in W['strokes'])
-def drawings(jobs, tol, u):
+def drawings(jobs, tol, u, ground):
     T = {}
     for id, files, a, b, w, h in jobs:
         F = box(a - 12, -60, b + 12, 1060); L = {}      # (a letter the frame cuts runs on a little behind it)
@@ -172,7 +173,7 @@ def drawings(jobs, tol, u):
                     if not G.is_empty and G.intersects(F): L.setdefault(q, []).append(G if G.within(F) else G.intersection(F))
         pens = ['ink'] + sorted(set(L) - {'ivory'}); recs = []; far = []
         for i, q in enumerate(['ivory'] + pens[1:]):
-            G = unary_union(L.get(q, [])); P = pack(G, tol, u); pts = np.array([p for g in getattr(G, 'geoms', [G]) if g.area >= 8 for r in [g.exterior, *g.interiors] if Polygon(r).area > 8 for p in r.coords]); C = np.vstack([flat(r, u) for p in P for r in p]); far.append(np.percentile(cKDTree(C).query(pts)[0], [50, 99, 100]).round(2).tolist())
+            G = unary_union(L.get(q, [])); P = pack(G, ground if i else tol, u); pts = np.array([p for g in getattr(G, 'geoms', [G]) if g.area >= 8 for r in [g.exterior, *g.interiors] if Polygon(r).area > 8 for p in r.coords]); C = np.vstack([flat(r, u) for p in P for r in p]); far.append(np.percentile(cKDTree(C).query(pts)[0], [50, 99, 100]).round(2).tolist())
             P.sort(key=lambda p: (round(p[0][0][0][0] / u / 150), p[0][0][0][1])); recs += [(i, p, round(-a * u), 0) for p in P]
         print(f'  {id}: outline beside the drawing, units (half of it, 99 %, worst): {dict(zip(pens, far))}'); T[id] = dict(w=w, h=h, u=[round((b - a) * u), 1000 * u], pens=pens, recs=recs, share=False)
     return T
@@ -191,8 +192,8 @@ def lines(src, ids, units, tol):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda n, d: (lambda i: (a.pop(i), a.pop(i))[1])(a.index(n)) if n in a else d
-    tol, units = float(opt('--tol', .85)), int(opt('--units', 2000))
-    if a and a[0] == 'draw': T = drawings([(lambda n, v: (n, v[0].split('+'), *map(float, v[1:])))(*(lambda k: (k[0], k[1].split(':')))(j.split('=', 1))) for j in a[2:]], tol, units // 1000); out = a[1]
+    tol, ground, units = float(opt('--tol', .85)), float(opt('--ground', .85)), int(opt('--units', 2000))
+    if a and a[0] == 'draw': T = drawings([(lambda n, v: (n, v[0].split('+'), *map(float, v[1:])))(*(lambda k: (k[0], k[1].split(':')))(j.split('=', 1))) for j in a[2:]], tol, units // 1000, ground); out = a[1]
     elif a and a[0] == 'lines': T = lines(a[1], a[3:], units, tol); out = a[2]
     else: sys.exit(__doc__)
     D = write(T); save(out, D); proof(out, T); s = open(out, 'rb').read(); m = sum(t['w'] for t in D.values()); z = len(gzip.compress(s, 9)); print(out, f"{len(s) / 1000:.1f} KB, {z / 1000:.1f} KB zipped, {m:.1f} m: {z / 1000 / m:.2f} KB zipped a metre")

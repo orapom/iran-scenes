@@ -28,7 +28,7 @@ band.position.set(0, 9.4, 3.02); scene.add(band);                      // it fac
 | `tile` | glazed tile with joints, tilt, shine, the glaze proud at the letters' edge | `tile` 0.2 (metres; 0: none), `rough`, `env`, `glaze: {...}` (../shrine/glaze.js) |
 | `painted` | matt colour on plaster, wood, cloth, paper; gilt or brass letters: `ink: { color: '#c8983a', metal: 1, rough: 0.3 }` | `material` (what it is painted on), `rough` |
 | `carved` | cut in with a V-shaped chisel; the cut shades itself and shifts as one walks by | `depth` 0.006, `bevel`, `material` or `ground`, `ink` (colour laid in the cut), `shade`, `grain` |
-| `raised` | standing out of stucco or stone, with the shadow the sun throws | the same, `depth` 0.012 |
+| `raised` | standing out of stucco, stone or glaze, with the shadow the sun throws | the same, `depth` 0.012; `edge`: a rim round the letters; `ink: { color, rough }`: glazed letters |
 
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
@@ -51,12 +51,35 @@ farther off each band has one calm picture, as large as it is seen. One draw cal
 | 300 m in 92 bands | 1350 MB (reckoned) | 57 MB, stack included |
 | GPU time, two bands at 3 m | +0.1 ms | +0.2 ms |
 | GPU time, bands filling the whole picture | +0.3 to 0.5 ms (6 bands) | +0.4 to 0.9 ms (92 bands) |
-| longest work in one frame as a band appears | one of 190 to 220 ms (first shader included) | under 5 ms on the page's thread |
+| the same in a whole scene (the shrine at Shiraz), four pieces of writing 3 m before the eye over half the picture | not measured | +1.4 ms (5.3 to 6.7), glaze included |
+| a band appears for the first time | 50 ms to paint its sheet, then a frame of 10 ms, up to 220 with its shader | longest work in a frame 1.4 ms, none missed |
 | blind score, two judges, half a metre | 6.0 to 6.4 | 8.8 to 9.1 |
 | 3 m | 7.7 to 8.0 | 8.0 to 8.3 |
 | 15 m | 6.9 to 7.9 | 7.3 to 8.4 |
 
-The new one won all 14 pairs with both judges (15 m after one mending). The aim of 3 KB a metre is met by bands of one or two layers; a dense vine ground costs 4.6: quality came first.
+The new one won all 14 pairs with both judges (15 m after one mending). Measured on the two stretches as they were in the evening of 23 Dec. The aim of 3 KB a metre is met by bands of one or two layers (1 to 3); a vine ground costs 4.6, the dense one grown
+later in three blues 15, nearly all of it the ground's: quality came first. `--ground 1.8` (a coarser line for the ground alone) saves only a seventh, for the tips of the leaves cost most; what would help is one leaf stored once and turned.
+
+**Every kind of writing**, each tried on a real original (`kinds.js`, drawings `kinds/*.draw`, photos `kinds/SOURCES.md`). Five blind readings told nothing: every word and every sign read right. Whole score beside the photo, two judges, only the
+writing counted:
+
+| Kind | Original | `look` | Judges | Drawn how | Still blamed |
+|---|---|---|---|---|---|
+| nastaliq | a leaf of about 1600, two half-lines | painted | 7.8 to 9.1 | `propose.py --as outline`, one line of corrections each | small teeth softened, ends a little round |
+| naskh in raised glaze | lustre tile, Kashan, about 1300 | raised, `edge` | 7.4 and 8.6 | outlines read off on the grid | glaze too even, the ornament of the ground is not drawn |
+| cuneiform | Pasargadae, 14 signs | carved | 7.0 and 8.6 | each wedge by three points of its head and tail | cut looks shallower than it is; the nibs both judges blamed, and the nick in one nastaliq stroke, were taken away after the scoring |
+| Kufic in stucco | roundel, Nishapur, 10th century | raised | 6.4 and 6.8 | outlines read off | some joins and leaves wrong, too clean: not good enough yet for a scene |
+| square Kufic | brick, cell by cell | tile | not scored anew | `bake/cells.py` | |
+| thuluth | the two bands of `drawn.js` | tile | see the table above | strokes | |
+
+Not tried: Pahlavi, plaited Kufic. Reckon with outlines (`cut`) for both.
+
+**Quicker to draw: `bake/propose.py`** lays a photo flat, finds the ink by its colour, takes it apart and names the pieces after the known words, counting their dots; a numbered sheet shows it over the photo, and `name` puts right what is wrong.
+What it gave on 23 Dec 2026, honestly:
+- **One line, sharp photo** (nastaliq): seconds of machine time; what stays is reading the sheet, one line of corrections and a look at worn spots. Unaided it named every piece of one line right, and most of the other wrong, whose words overlap.
+- **Interlaced thuluth** (one metre of the Verse of Light): in 6 seconds the long strokes lie as near to the ink as the hand drawing (99.0 % of the ink within 3 %, by hand 99.1 %), 93 % within 0.5 % (by hand 96.5 %). But rings, drops and small
+  signs come out as blobs, heads and barbs are missing, crossings have a nick, and no piece has its right name. Looked at beside the hand drawing it is clearly worse: a start for the long strokes, never a drawing to publish.
+- So the 7 minutes a metre stand for interlaced bands until somebody measures a whole one made this way; 2 to 3 are likely only for single lines from sharp photos. Relief, worn stone and glaze stay handwork.
 
 ## How a scene does it, step by step
 1. **Read the photo.** Find the sharpest photo of the band (Commons keeps the full size behind the 1920 px one). Read every word on it, then find the
@@ -129,6 +152,7 @@ A drawing is a text file (`drawn/nur.draw`), one stroke a line: `letter | x,y[,b
 The stroke bears its letter's name, so `check-texts.mjs` can prove that the strokes spell the words and the words stand in the verse. The photo guides and measures; what ships are our curves under our nib.
 Inscriptions of shrines, mosques and other endowed (waqf) places are drawn after the original whether old or recent (owner's decision, 23 Dec 2026; CLAUDE.md); a signature is left out. Elsewhere a living or
 recent writer's work gets strokes of our own. Note the age and its source in NOTES.md where it is known.
+0. **A proposal** (`bake/propose.py`, see "Light"): for one line from a sharp photo it is nearly the drawing; for interlaced bands only the long strokes are worth keeping.
 1. **Flat.** Lay the best photo flat so that one pixel is one unit: follow the two frame lines along the whole band (a line fitted through them, not four corners), 1000 pixels between them, 60 above and
    below. A shaft is unrolled first. Lay a second photo from another day over the first: one shows the pen, the other the marks (ring or comma?) and the ground.
 2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
@@ -191,7 +215,7 @@ dense irregular filling marks and its closer comb of uprights.
 ## Changes
 - 2026-12-23, sixth version: the whole Verse of Light and both minarets' sura 99; ground grown after the photos in three blues (`ground.py grow`; the pens `nur-teal` and `nur-rust` of the stretch became `nur-blue`, `-teal`,
   `-pale`); dots cut like tile and small marks each a little different; the store (`take.py`). `zalzala.draw` is now `zalzala-west.draw`.
-- 2026-12-23, fifth version: `inscription()`, `bake/pack.py`, `light/`: letters as corners and curves, drawn from distance fields; carved and raised looks. `drawn.js` uses it. Every older call works as before.
+- 2026-12-23, fifth version: `inscription()`, `bake/pack.py`, `light/`: letters as corners and curves, drawn from distance fields; carved and raised looks; `bake/propose.py`; `cut` and `round` in drawings (draw.py); every kind tried (`kinds.js`). `drawn.js` uses it. Every older call works as before.
 - 2026-12-23, fourth version: letters drawn after the original (`draw.py`, `trace.py`, `drawn.js`), `under` in `bandSheet` (drawings behind the letters), `check-texts.mjs` reads drawings too. Older texts and calls unchanged.
 - 2026-12-23, third version: `dense`, `cross`, `near`, `kaf`, `big`, `flat`, `full`, `stay`; `share.py`; `<text>+signs.png`; scaled gap signs no longer fail when a layout comes from the cache.
   Texts without a new option keep their outlines, but for forms that were **wrong**: the dot of za no longer rises with its stem; lam-alef's arms and the head of alif wasla are drawn out without a

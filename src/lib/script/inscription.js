@@ -17,7 +17,7 @@ export function inscription(ctx, o) {
   const G = new Group(), near = o.near ?? 45, look = o.look ?? 'tile', state = { asked: false, dead: false }; G.name = 'inscription'; G.userData.text = o.id;
   const pad = o.pad ?? 0, frame = o.frame ?? [], rim = pad + frame.reduce((a, b) => a + b[0], 0), S = shrineShared(ctx), quick = o.wait === false; let done, made = null; G.userData.ready = new Promise((r) => { done = r; });
   if (!(o.width && o.height)) { G.userData.pending = true; load(); } else stand();
-  function stand() { const W = o.width + 2 * rim, H = o.height + 2 * rim, m = new Mesh(strip(W, H, 0, 1, o.radius), new MeshStandardMaterial({ color: mean(), roughness: look === 'tile' ? 0.3 : 0.9 })); m.receiveShadow = true; m.onBeforeRender = (r, s, cam) => { if (state.asked) return; m.getWorldPosition(P0); const d = P0.distanceTo(P1.setFromMatrixPosition(cam.matrixWorld)) - Math.hypot(W, H) / 2; if (d < near) load(); }; G.add(m); made = m; }
+  function stand() { const W = o.width + 2 * rim, H = o.height + 2 * rim, m = new Mesh(strip(W, H, 0, 1, o.radius), new MeshStandardMaterial({ color: mean(), roughness: look === 'tile' ? 0.3 : 0.9 })); m.receiveShadow = true; m.onBeforeRender = (r, s, cam) => { state.cam = cam; if (state.asked) return; m.getWorldPosition(P0); const d = P0.distanceTo(P1.setFromMatrixPosition(cam.matrixWorld)) - Math.hypot(W, H) / 2; if (d < near) load(); }; G.add(m); made = m; }
   function mean() { const c = new Color(o.ground ?? '#cfc6b4'); if (look === 'tile' || look === 'painted') c.lerp(new Color(o.ink?.color ?? o.ink ?? '#f3efe2'), o.calm ?? 0.28); return c; }
   function load() {
     state.asked = true; const p = Promise.resolve(typeof o.from === 'function' ? o.from() : o.from).then((m) => { const T = m.default ?? m, t = T[o.id ?? Object.keys(T)[0]]; if (!t) throw new Error(`script: no text "${o.id}"`); return t; });
@@ -35,7 +35,7 @@ export function inscription(ctx, o) {
     const depth = Math.abs(o.depth ?? (look === 'carved' ? 0.006 : 0.012)), bevel = o.bevel ?? (look === 'carved' ? depth * 1.15 : depth * 0.45);
     const b = s.add({ key: q.key, pens, far, at, half: cut, prof: cut ? { depth: depth / d.sx, wide: bevel / d.sx } : null, x0: d.x0 + f0, w: f1 - f0, h: t.h, R: cut ? 24 : Math.max(4, Math.ceil((o.edge?.[1] ?? 0) * 1500) + 2) }, d.sx);
     let m; if (look === 'tile') m = tileMaterial(S, white(), null, { rough: o.rough ?? 0.16, env: o.env ?? 0.8, glaze: o.tile === 0 ? null : { w: d.W, h: d.H, tile: o.tile ?? 0.2, ...(o.glaze ?? {}) } }); else m = o.material ? o.material.clone() : new MeshStandardMaterial({ roughness: o.rough ?? 0.88 });
-    if (o.material) { m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.userData = o.material.userData; } else if (cut) m.color.set(o.ground ?? '#cfc6b4');
+    if (o.material) { m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.userData = o.material.userData; } else if (cut) { m.color.set(o.ground ?? '#cfc6b4'); if (o.ink?.rough != null) { m.envMap = S.env.day; m.userData.shrineEnv = true; } }
     const keep = !!m.map && look !== 'tile'; m.map ??= white(); const at2 = [d.ox + f0 * d.sx, d.oy];
     const L = { W: d.W, H: d.H, at: at2, scale: [d.sx, d.sy], ground: o.ground ?? '#1d2560', layers, edge: o.edge, frame, calm: o.calm, map: keep, glazed: look === 'tile', proud: o.proud, depth: look === 'carved' ? -depth : depth, bevel, ink: cut ? o.ink : null, shade: o.shade, shift: o.shift, grain: cut && !o.material && o.grain !== 0 ? { noise: S.U.noise, rough: o.grain ?? 1 } : null };
     const U = cut ? cutLook(m, b, L) : paintLook(m, b, L), mesh = new Mesh(strip(d.W, d.H, d.a, d.b, o.radius), m); mesh.receiveShadow = true; mesh.castShadow = o.castShadow ?? false; mesh.name = `inscription ${o.id ?? ''}`; let t0 = 0;
@@ -43,7 +43,11 @@ export function inscription(ctx, o) {
     b.setFar = (tex, texel) => { U.uInB.value = tex; U.uInM.value.w = texel; if (!U.uInY.value) t0 = performance.now(); if (ctx.STILL) U.uInY.value = 1; };
     mesh.onBeforeRender = (r, sc, cam) => { if (m.userData.shrineEnv && !o.material) { const n = S.U.uNight.value; m.envMap = n > 0.5 ? S.env.night : S.env.day; m.envMapIntensity = (o.env ?? 0.8) + (0.5 - (o.env ?? 0.8)) * n; } watch(s, b, mesh, cam, r, at2, d); if (t0) { const v = Math.min(1, (performance.now() - t0) / 350); U.uInY.value = ctx.STILL ? 1 : v; if (v === 1) t0 = 0; } };
     m.addEventListener('dispose', () => { if (!b.gone) s.drop(b); }); mesh.userData.band = b;
-    return new Promise((ok) => { b.come = () => { if (mesh.parent) return; if (!state.dead) G.add(mesh); ok(); }; s.seen(b, o.width ? 60 : 200); });
+    return new Promise((ok) => { b.come = async () => {      // the shader is made beside the page's thread first, so that no frame waits for it
+        if (state.come?.has(b)) return; (state.come ||= new Set()).add(b); let root = G; while (root.parent) root = root.parent;
+        try { await Promise.race([ctx.renderer.compileAsync(mesh, state.cam ?? ctx.camera, root.isScene ? root : ctx.scene), new Promise((r) => setTimeout(r, 4000))]); } catch { /* it is made when first drawn, then */ }
+        if (!state.dead) G.add(mesh); b.wake?.(); ok();
+      }; s.seen(b, o.width ? 60 : 200); });
   }
   // a place of the panel (metres from its upper left corner) in the group's own space
   function spot(x, y, W, H, v) { if (!o.radius) return v.set(x - W / 2, H / 2 - y, 0); const a = (x - W / 2) / o.radius; return v.set(Math.sin(a) * o.radius, H / 2 - y, (Math.cos(a) - 1) * o.radius); }
