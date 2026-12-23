@@ -11,7 +11,8 @@ export const meta = {
   sources: ['reference photos mh-04, c2018 (SOURCES.md)'],
   budget: { tris: 0, textures: 4 },
 };
-const SETS = { vault: { g: '#33485a', p: '#d9ceaa', in: '#25364f', eyes: ['#9c4a2c', '#c0923a', '#2f8a8a', '#9c4a2c'], s: '#5d8f8c', l: '#141f30' }, wall: { g: '#5b7059', p: '#dfd3ac', in: '#3d6a63', eyes: ['#c39a3e', '#8f4a2e', '#c39a3e', '#2b4a70'], s: '#a98a44', l: '#22301f' }, side: { g: '#2f6f86', p: '#e2dbc2', in: '#223a66', eyes: ['#c08a35', '#c08a35', '#a34a30', '#c08a35'], s: '#efe6cc', l: '#15263c' } };
+// 'porch': the walls and vaults of the ground floor's porch (mh-04, bl09, bl14): violet-grey, ivory rings round plum eyes, small pale stars
+const SETS = { porch: { g: '#5c5a70', p: '#ddd6c6', in: '#74606c', eyes: ['#8a3440', '#8a3440', '#6a8f98', '#b88a3c'], s: '#8fa09c', l: '#1f1d30' }, vault: { g: '#33485a', p: '#d9ceaa', in: '#25364f', eyes: ['#9c4a2c', '#c0923a', '#2f8a8a', '#9c4a2c'], s: '#5d8f8c', l: '#141f30' }, wall: { g: '#5b7059', p: '#dfd3ac', in: '#3d6a63', eyes: ['#c39a3e', '#8f4a2e', '#c39a3e', '#2b4a70'], s: '#a98a44', l: '#22301f' }, side: { g: '#2f6f86', p: '#e2dbc2', in: '#223a66', eyes: ['#c08a35', '#c08a35', '#a34a30', '#c08a35'], s: '#efe6cc', l: '#15263c' } };
 export const REP = 0.68;
 export function rosettes(kind) {
   const N = 768, n = 4, p = N / n, C = SETS[kind], [c, g] = canvas(N, N), r = rng(kind.length * 7); g.fillStyle = C.g; g.fillRect(0, 0, N, N);

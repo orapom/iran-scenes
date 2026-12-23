@@ -7,7 +7,7 @@ import { canvas, tex } from './sheets.js';
 import { GLYPHS, TEXTS } from './letters/paths-in.js';
 
 // a height painter over a w x h metre sheet, y up
-function heights(W, H, w, h, base = 58) {
+export function heights(W, H, w, h, base = 58) {
   const [c, g] = canvas(W, H), u = W / w, X = (x) => x * u, Y = (y) => (h - y) * u, R = rng(77); g.fillStyle = `rgb(${base},${base},${base})`; g.fillRect(0, 0, W, H);
   // a domed petal: high along its middle and at the tip, falling to a dark edge
   const petal = (x, y, a, l, b, hi = 235, lo = 95) => { g.save(); g.translate(X(x), Y(y)); g.rotate(-a); const L = l * u, B = b * u, q = g.createRadialGradient(L * 0.62, 0, 0, L * 0.5, 0, L * 0.56); q.addColorStop(0, `rgb(${hi},${hi},${hi})`); q.addColorStop(0.55, `rgb(${(hi * 0.7 + lo * 0.3) | 0},${(hi * 0.7 + lo * 0.3) | 0},${(hi * 0.7 + lo * 0.3) | 0})`); q.addColorStop(1, `rgb(${lo},${lo},${lo})`); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, -B, L * 0.85, -B * 1.05, L, -B * 0.12); g.quadraticCurveTo(L * 0.94, 0, L, B * 0.12); g.bezierCurveTo(L * 0.85, B * 1.05, L * 0.2, B, 0, 0); g.fill(); g.strokeStyle = 'rgba(20,20,20,0.55)'; g.lineWidth = Math.max(0.6, 0.0012 * u); g.stroke(); g.strokeStyle = `rgba(30,30,30,0.35)`; g.beginPath(); g.moveTo(L * 0.1, 0); g.lineTo(L * 0.72, 0); g.stroke(); g.restore(); };
@@ -25,14 +25,14 @@ function heights(W, H, w, h, base = 58) {
   return { c, g, u, X, Y, W, H, w, h, petal, boss, peony, stem, spray, ridge, stipple, garden };
 }
 // height to normals and to colour; paint(g): enamel and the like over the metal, cut(g): what is cut out
-function metal(P, dark, mid, light, o = {}) {
+export function metal(P, dark, mid, light, o = {}) {
   const { W, H } = P, a = P.g.getImageData(0, 0, W, H).data, N = new ImageData(W, H), K = new ImageData(W, H), L = new Float32Array(W * H), s = o.k ?? 3.2; for (let i = 0; i < W * H; i++) L[i] = a[i * 4] / 255;
   const hex = (q) => [1, 3, 5].map((i) => parseInt(q.slice(i, i + 2), 16)), [d, m, l] = [dark, mid, light].map(hex);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, xl = x ? i - 1 : i + (o.wrap ? W - 1 : 0), xr = x < W - 1 ? i + 1 : i - (o.wrap ? W - 1 : 0), yu = y ? i - W : i, yd = y < H - 1 ? i + W : i, dx = (L[xr] - L[xl]) * s, dy = (L[yd] - L[yu]) * s, q = 1 / Math.hypot(dx, dy, 1), j = i * 4, v = L[i]; N.data[j] = (0.5 - dx * q / 2) * 255; N.data[j + 1] = (0.5 + dy * q / 2) * 255; N.data[j + 2] = (0.5 + q / 2) * 255; N.data[j + 3] = 255; for (let e = 0; e < 3; e++) K.data[j + e] = v < 0.5 ? d[e] + (m[e] - d[e]) * v * 2 : m[e] + (l[e] - m[e]) * (v - 0.5) * 2; K.data[j + 3] = 255; }
   const [nc, ng] = canvas(W, H), [kc, kg] = canvas(W, H); ng.putImageData(N, 0, 0); kg.putImageData(K, 0, 0); o.paint?.(kg, ng); if (o.cut) { kg.globalCompositeOperation = 'destination-out'; o.cut(kg); kg.globalCompositeOperation = 'source-over'; }
   const map = tex(kc, !!o.wrap), normalMap = tex(nc, !!o.wrap); normalMap.colorSpace = ''; return { map, normalMap };
 }
-const GOLD = ['#5f4f31', '#9c865c', '#dccda6'], SILVER = ['#5d5c5e', '#88888a', '#bcbec0'];
+export const GOLD = ['#5f4f31', '#9c865c', '#dccda6'], SILVER = ['#5d5c5e', '#88888a', '#bcbec0'];
 
 // a post: one stem that waves up out of a vase, a peony in every bend, leaves between (bl17)
 export const POST = [0.13, 1.5];

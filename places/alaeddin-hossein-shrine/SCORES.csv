@@ -69,3 +69,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:20,a4496b4,6,after,east-court,today,5.5,6,80,claude-opus-5-6,new,code,30,flat speckled ground and too few trees
 2026-12-23T07:20,a4496b4,6,after,streets,today,5,5,65,claude-opus-5-6,new,code,24,loose branches and gateway not visible
 2026-12-23T07:20,a4496b4,6,after,car-park,today,4.5,5.5,75,claude-opus-5-6,new,code,10,crude repeated overlapping cars
+2026-12-23T09:47,b958dee,7,after,whole,today,6,6.5,90,claude-opus-5-6,none,,0,provisional: rounder dome and plastic materials
+2026-12-23T09:47,b958dee,7,after,front,today,6,6.5,92,claude-opus-5-6,none,,0,provisional: typeset inscriptions and coarse tile
+2026-12-23T09:47,b958dee,7,after,great-iwan,today,5.5,6,85,claude-opus-5-6,refine,code,4,provisional: muqarnas is a flat print
+2026-12-23T09:47,b958dee,7,after,porch-galleries,today,5.5,6,85,claude-opus-5-6,rebuild,code,7,provisional: oversized wallpaper-like florals
+2026-12-23T09:47,b958dee,7,after,minarets,today,6,6.5,95,claude-opus-5-6,none,,0,smooth corbel and orange plastic lantern
+2026-12-23T09:47,b958dee,7,after,dome,today,6.5,7,95,claude-opus-5-6,none,,0,crude bracket ring and garish octagon
+2026-12-23T09:47,b958dee,7,after,east-face,today,6,7,90,claude-opus-5-6,none,,0,flat iwan interior and blank doors
+2026-12-23T09:47,b958dee,7,after,west-face,today,5.5,6,85,claude-opus-5-6,none,,0,inscription frieze left as plain pattern
+2026-12-23T09:47,b958dee,7,after,court,today,6,6.5,90,claude-opus-5-6,refine,code,1,pink uniform paving and bare west wall
+2026-12-23T09:47,b958dee,7,after,square,today,6,6.5,88,claude-opus-5-6,none,,0,clean paving and placeholder posters
+2026-12-23T09:47,b958dee,7,after,clock-tower,today,6,6.5,92,claude-opus-5-6,refine,code,6,coarse check tile and dummy banner text
+2026-12-23T09:47,b958dee,7,after,tomb-chamber,today,5.5,6.5,88,claude-opus-5-6,refine,code,6,mirror work is random noise
+2026-12-23T09:47,b958dee,7,after,zarih,today,6,7,90,claude-opus-5-6,refine,code,5,dull flat metals and shallow relief
+2026-12-23T09:47,b958dee,7,after,south-hall,today,5.5,6,82,claude-opus-5-6,refine,code,7,vaults lack mirror lattice and ribs
+2026-12-23T09:47,b958dee,7,after,side-porticos,today,5.5,6,85,claude-opus-5-6,none,,0,florals far too large
+2026-12-23T09:47,b958dee,7,after,mosque-outside,today,6,7,92,claude-opus-5-6,none,,0,flat brown doors and mottled brick
+2026-12-23T09:47,b958dee,7,after,mosque-inside,today,5,5,75,claude-opus-5-6,none,,0,smooth clay columns; no photo to verify
+2026-12-23T09:47,b958dee,7,after,north-hall,today,3,3,20,claude-opus-5-6,refine,code,3,empty white box; no photo to verify
+2026-12-23T09:47,b958dee,7,after,seminary,today,5.5,6,82,claude-opus-5-6,none,,0,vault ribs missing and leaf-ball bushes
+2026-12-23T09:47,b958dee,7,after,library,today,5.5,6.5,80,claude-opus-5-6,none,,0,too clean with repeated books
+2026-12-23T09:47,b958dee,7,after,museum,today,5.5,6.5,75,claude-opus-5-6,none,,0,few generic exhibits and plastic vases
+2026-12-23T09:47,b958dee,7,after,observatory-roofs,today,5,6,80,claude-opus-5-6,none,,0,wrong dome slit and oversized bricks
+2026-12-23T09:47,b958dee,7,after,precinct-air,today,5.5,6.5,85,claude-opus-5-6,rebuild,code,12,repeated box city on bare ground
+2026-12-23T09:47,b958dee,7,after,east-court,today,6,6,82,claude-opus-5-6,refine,code,8,too clean ground and yellow brick
+2026-12-23T09:47,b958dee,7,after,streets,today,6.5,5.5,70,claude-opus-5-6,rebuild,code,8,junction in photos not shown in frame
+2026-12-23T09:47,b958dee,7,after,car-park,today,6,6,80,claude-opus-5-6,rebuild,code,12,repeated car models and plain surroundings

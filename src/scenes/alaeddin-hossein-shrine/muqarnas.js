@@ -24,10 +24,10 @@ const outline = ([c, w, a, b], k = 1) => { const L = [], n = 14, m = (a + b) / 2
 // how far the surface stands back (-) or out (+) at u, v
 function relief(u, v) {
   for (const [c, w, a, b, d] of HOLLOWS) { const x = (u - c) / w, t = (v - a) / (b - a); if (Math.abs(x) >= 1 || t <= lo(x) || t >= hi(x)) continue; const e = Math.min((1 - Math.abs(x)) * w * W, (t - lo(x)) * (b - a) * H, (hi(x) - t) * (b - a) * H); return -d * Math.min(1, e / 0.05) * (0.42 + 0.58 * t); }
-  const s = Math.min(u, 1 - u); if (s < 0.115 && v > 0.425 && v < 0.65) return 0.07; if (v < 0.215 && Math.abs(u - 0.5) < 0.4 && v < 0.215 - 0.09 * Math.pow(Math.abs(u - 0.5) / 0.4, 2)) return -0.03; return 0;
+  const s = Math.min(u, 1 - u); if (s < 0.115 && v > 0.425 && v < 0.65) return 0.13; if (v < 0.215 && Math.abs(u - 0.5) < 0.4 && v < 0.215 - 0.09 * Math.pow(Math.abs(u - 0.5) / 0.4, 2)) return -0.03; return 0;
 }
 export function muqSheet(k = 1) {
-  const PX = Math.round(1024 * k), PY = Math.round(2048 * k), P = tilePainter({ W: PX, H: PY, w: W, h: H, seed: 47 }), { g, X, Y } = P, turq = '#a3c0b5', green = '#3d4d47', ochre = '#a9763c', R4 = (c, w, a, b) => P.rect((c - w) * W, a * H, (c + w) * W, b * H);
+  const PX = Math.round(1024 * k), PY = Math.round(2048 * k), P = tilePainter({ W: PX, H: PY, w: W, h: H, seed: 47 }), { g, X, Y } = P, turq = '#a3c0b5', green = '#5b6e66', ochre = '#a9763c', R4 = (c, w, a, b) => P.rect((c - w) * W, a * H, (c + w) * W, b * H);
   P.fill(P.rect(0, 0, W, H), green);
   const poly = (L, col, line, lw = 0.012) => { P.fill(P.rect(-1, -1, W + 1, H + 1), col, L); if (line) P.outline([...L, L[0]], line, lw); }, U = (L, c = 0) => L.map(([x, y]) => [(x + c) * W, y * H]);
   // black joints and small lozenges on the green between the hollows
@@ -39,7 +39,7 @@ export function muqSheet(k = 1) {
   for (const s of [0, 1]) { poly(U([[-0.13, 0.415], [-0.17, 0.35], [-0.1, 0.285], [0, 0.31], [0.1, 0.285], [0.17, 0.35], [0.13, 0.415]], s), ochre, '#1a1c1a', 0.012); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, q = [[0, 0], [0.05, 0.02], [0.095, 0], [0.05, -0.02]].map(([x, y]) => { const t = y * 1.6, c = Math.cos(a), z = Math.sin(a); return [x * c - t * z, 0.355 + (x * z + t * c) * W / H]; }); poly(U(q, s), '#5d7a62', '#1a1c1a', 0.006); } poly(U([[0, 0.34], [0.028, 0.355], [0, 0.37], [-0.028, 0.355]], s), '#e8dcb8', '#1a1c1a', 0.005);
     for (const e of [1, -1]) { poly(U([[e * 0.02, 0.3], [e * 0.13, 0.275], [e * 0.105, 0.17], [e * 0.03, 0.2]], s), ochre, '#1a1c1a', 0.012); loz(s + e * 0.075, 0.24, 0.03, 0.022); } }
   // flowers in every hollow, on the tongues and on the foot's panel; a turquoise edge round each
-  const bed = (L, r, o) => { arab(P, r, { ground: '#1d2050', line: o.line, line2: '#46708a', cols: o.cols, rep: o.rep ?? 0.24, weight: 1.1, pts: L, grid: false }); }, deep = (L, r, a, b) => { g.save(); g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.clip(); const q = g.createLinearGradient(0, Y(r.y1), 0, Y(r.y0)); q.addColorStop(0, `rgba(5,7,14,${a})`); q.addColorStop(0.6, `rgba(5,7,14,${b})`); q.addColorStop(1, 'rgba(5,7,14,0)'); g.fillStyle = q; g.fillRect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.restore(); };
+  const bed = (L, r, o) => { arab(P, r, { ground: '#2b3360', line: o.line, line2: '#46708a', cols: o.cols, rep: o.rep ?? 0.24, weight: 1.1, pts: L, grid: false }); }, deep = (L, r, a, b) => { g.save(); g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.clip(); const q = g.createLinearGradient(0, Y(r.y1), 0, Y(r.y0)); q.addColorStop(0, `rgba(5,7,14,${a})`); q.addColorStop(0.6, `rgba(5,7,14,${b})`); q.addColorStop(1, 'rgba(5,7,14,0)'); g.fillStyle = q; g.fillRect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.restore(); };
   HOLLOWS.forEach((h, i) => { const L = outline(h), r = R4(h[0], h[1], h[2], h[3]), gold = i < 2, big = i === 3, cy = (h[2] + (h[3] - h[2]) * 0.52) * H, cx = h[0] * W; bed(L, r, { line: gold ? '#cfc7ae' : '#d9d3c0', cols: gold ? ['#c8963a', '#d9d3c0', '#7a86a8'] : ['#d9d3c0', '#b88a3c', '#8e96b0'] });
     if (gold) shamsa(P, cx, cy, 0.1, 0.17, { ground: '#b98d38', line: '#4a3214', cols: ['#4a3214', '#e4d9b8'], edge: '#e4d9b8', n: 4, rep: 0.14, w: 0.012 }); else if (big) { shamsa(P, cx, cy - 0.05, 0.15, 0.2, { ground: '#232a4c', line: '#c09440', cols: ['#c09440', '#6f8a6a'], edge: '#c09440', n: 5, rep: 0.16, w: 0.011 }); } else shamsa(P, cx, cy, 0.12, 0.17, { ground: '#1a1c44', line: '#d9d3c0', cols: ['#d9d3c0', '#b88a3c'], edge: '#d9d3c0', n: 6, rep: 0.15, w: 0.012 });
     deep(L, r, big ? 0.6 : 0.42, big ? 0.32 : 0.16); P.outline(L, turq, 0.034); P.outline(outline(h, 0.93), '#141a18', 0.007); });
@@ -50,7 +50,7 @@ export function muqSheet(k = 1) {
 export function rings(B, m, y) {
   const Q = MINARET, r0 = Q.r1 + 0.03, r1 = Q.rb, nx = 24, ny = 46, V = [], U = [], I = [];
   for (let i = 0; i < N; i++) { const base = V.length / 3; for (let j = 0; j <= ny; j++) for (let k = 0; k <= nx; k++) {
-    const u = k / nx, v = j / ny, t = (i + u + 0.5) * TURN, f = v < 0.12 ? v * 0.25 : 0.03 + 0.97 * Math.pow((v - 0.12) / 0.88, 0.86), flat = Math.cos(TURN / 2) / Math.cos((u - 0.5) * TURN), R = (r0 + (r1 - r0) * f) * (1 + (flat - 1) * Math.min(1, v * 1.2)), d = relief(u, v), a = 0.75;
+    const u = k / nx, v = j / ny, t = (i + u + 0.5) * TURN, f = v < 0.12 ? v * 0.25 : 0.03 + 0.97 * Math.pow((v - 0.12) / 0.88, 0.56), flat = Math.cos(TURN / 2) / Math.cos((u - 0.5) * TURN), R = (r0 + (r1 - r0) * f) * (1 + (flat - 1) * Math.min(1, v * 1.2)), d = relief(u, v), a = 1.05;
     const q = R + d * a; V.push(Math.sin(t) * q, y(v) - d * 0.3, Math.cos(t) * q); U.push(u, v); } for (let j = 0; j < ny; j++) for (let k = 0; k < nx; k++) { const a = base + j * (nx + 1) + k, b = a + nx + 1; I.push(a, a + 1, b + 1, a, b + 1, b); } }
   let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g = g.toNonIndexed(); B.add(m, g);
 }

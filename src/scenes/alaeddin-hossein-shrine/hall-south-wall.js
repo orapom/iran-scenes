@@ -7,6 +7,7 @@ import { shared } from './context.js';
 import { inside } from './inside.js';
 import { ALLEY, FLOOR, SOUTH } from './inner-plan.js';
 import { guard, place, rect } from './inner-kit.js';
+import { FIELDS } from './portico-sheets.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { roomLight } from './room-kit.js';
 
@@ -22,7 +23,7 @@ export const LOW = [[4.15, 2.2, 2.3, 3.45], [8.05, 1.5, 2.2, 3.2], [ALLEY.door.x
 export function build(ctx) {
   const { M: X } = shared(ctx), { M } = inside(ctx), Q = SOUTH, L = Q.x * 2, H = 9.65, bw = Q.bx, S = new Bag('south-side'), G = new Group(); G.name = 'hall-south-side';
   const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -10.4, 0.7], [20, 2.8, -10.4, 0.7], [-12, 3, -25, 1.6], [12, 3, -25, 1.6], [0, 3, -28, 1.6]], lamp: [[-14, 5.4, -13.5, 1.0], [14, 5.4, -13.5, 1.0], [-5.5, 5.4, -13.5, 0.8], [5.5, 5.4, -13.5, 0.8]] });
-  const brick = R.mat(X.brick.map, { col: '#c0bcc4' }), blue = R.mat(X.side2.map, { per: [1.2, 1.2] }), field = R.mat(X.pGrey.map, { per: [1, 1], col: '#dde2e6' }), net = R.mat(X.girih.map, { per: [1.2, 1.2], col: '#cfd4d6' }), band = R.mat(X.mosqueNavy.map, { per: [1.9, 0.72] }), rim = R.mat(X.brick.map, { col: '#b0a8a8', two: true }), dark = R.mat(null, { col: '#5a3524' }), white = R.mat(null, { col: '#dfe4e2' });
+  const brick = R.mat(X.brick.map, { col: '#c0bcc4' }), blue = R.mat(X.side2.map, { per: [1.2, 1.2] }), field = R.mat(X.pGrey.map, { per: [FIELDS.per * 0.7, FIELDS.per * 0.7], col: '#dde2e6' }), net = R.mat(X.girih.map, { per: [1.2, 1.2], col: '#cfd4d6' }), band = R.mat(X.mosqueNavy.map, { per: [1.9, 0.72] }), rim = R.mat(X.brick.map, { col: '#b0a8a8', two: true }), dark = R.mat(null, { col: '#5a3524' }), white = R.mat(null, { col: '#dfe4e2' });
   // local frame: x along the wall (turned round, so x = -scene x), y up, z into the hall; every bay's middle at k * 4.4
   const mids = Array.from({ length: 11 }, (_, i) => (i - 5) * bw), ways = LOW.flatMap(([x, w, s, a]) => [-1, 1].map((e) => ({ x: e * x, w, y0: 0.001, spring: s, apex: a }))), door = { x: 0, w: 2.1, y0: 0.001, spring: 2.6, apex: 3.75 };
   const low = mids.filter((x) => Math.abs(x) > 1).map((x) => ({ x, w: 3.0, y0: 0.001, spring: 3.0, apex: 4.75 })), up = mids.filter((x) => Math.abs(x) > 1).flatMap((x) => [-0.72, 0.72].map((e) => ({ x: x + e, w: 0.95, y0: 6.25, spring: 7.25, apex: 7.85 }))), rec = 0.4;

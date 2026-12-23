@@ -45,8 +45,8 @@ function half(M, I, toRoof) {   // the east stair; local frame = the scene's
 }
 export function build(ctx) {
   const I = inside(ctx).M, G = new Group(), P = sheet('plaster'), S = sheet('slabs'), fl = { g: [], u: [], r: [] }, walls = new Group(); void shared; G.name = 'stairs'; walls.name = 'stair-walls';
-  for (const s of [1, -1]) { const R = roomLight(ctx, { box: [s > 0 ? Q.x0 : -Q.x1, s > 0 ? Q.x1 : -Q.x0, -3, 15, Q.z0, Q.z1], amb: 0.2, win: [[s * Q.door.x, 1.2, 8.2, 0.4], [s * Q.door.x, UP + 1.2, 8.6, 0.35], ...(s > 0 ? [[6.8, 13, 6.0, 1.3]] : [])], lamp: [[s * 3.6, 2.3, 6, 0.75], [s * 8.6, 5.3, 6, 0.75], [s * 3.6, UP + 2.3, 6, 0.3], [s * 8.6, 11, 6, s > 0 ? 0.75 : 0]] });
-    const [B, ...F] = half({ plaster: R.mat(P, { per: [2, 2] }), slabs: R.mat(S, { per: [1.6, 1.6], col: '#e6ded0' }) }, I, s > 0); for (const q of [B, ...F]) if (s < 0) for (const [m, L] of q.m) q.m.set(m, L.map((g) => mirrorX(g)));
+  for (const s of [1, -1]) { const R = roomLight(ctx, { box: [s > 0 ? Q.x0 : -Q.x1, s > 0 ? Q.x1 : -Q.x0, -3, 15, Q.z0, Q.z1], amb: 0.13, win: [[s * Q.door.x, 1.2, 8.2, 0.1], [s * Q.door.x, UP + 1.2, 8.6, 0.35], ...(s > 0 ? [[6.8, 13, 6.0, 1.3]] : [])], lamp: [[s * 3.6, 2.3, 6, 0.75], [s * 8.6, 5.3, 6, 0.75], [s * 3.6, UP + 2.3, 6, 0.3], [s * 8.6, 11, 6, s > 0 ? 0.75 : 0]] });
+    const [B, ...F] = half({ plaster: R.mat(P, { per: [2, 2], col: '#c9bfae' }), slabs: R.mat(S, { per: [1.6, 1.6], col: '#e6ded0' }) }, I, s > 0); for (const q of [B, ...F]) if (s < 0) for (const [m, L] of q.m) q.m.set(m, L.map((g) => mirrorX(g)));
     const f = F.filter((q) => q.m.size).map((q) => { const g = q.group(false); G.add(g); return g; }); fl.g.push(f[0], f[1]); fl.u.push(f[1], f[2]); if (s > 0) fl.r.push(f[2], f[3]); walls.add(B.group(false)); }
   G.add(walls); G.userData.floors = fl.g; G.userData.upper = fl.u; G.userData.roof = fl.r; G.userData.walls = walls; return G;
 }

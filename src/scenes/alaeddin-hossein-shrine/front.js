@@ -13,7 +13,7 @@ import { galleries, galleryFloor } from './galleries.js';
 import { STAIR } from './rooms-plan.js';
 import { BANDS } from './sheets.js';
 import { vault } from './inner-kit.js';
-import { crossArch, fit } from './porticos-kit.js';
+import { crossArch } from './porticos-kit.js';
 import { iwanChandelier } from './chandelier.js';
 import { medallions } from './medallions.js';
 import { pierSigns } from './pier-signs.js';
@@ -45,17 +45,19 @@ function half(M) {   // the right half, face at z = 0
   galleries(B, M, ups, T, STAIR.z1 - F.z);
   // globes in the lower arches
   for (const o of lows) { B.add(M.globe, new SphereGeometry(0.13, 12, 8).translate(o.x, 4.35, -0.45)); B.add(M.dark, new CylinderGeometry(0.008, 0.008, 0.5, 4).translate(o.x, 4.75, -0.45)); }
-  // the porch (bl14, ls27, bl09): two vaulted bays of turquoise tile with yellow suns, grey scroll walls over the stone dado, a
-  // cross arch edged with a tiled rope between them, a great medallion on the end wall; at the back a small door, and the
-  // open arch into the side portico (porticos.js)
-  const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, dw2 = { x: 11.0, w: 2.5, y0: 0.02, spring: 3.0, apex: 4.6 }, xm = 6.75, D5 = -T - zb, tm = { tile: M.pYellow, rope: M.pRope, star: M.pStar, stone: M.plinth };
-  B.add(M.pGrey, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], [arch(dw), arch(dw2)]).translate(0, 0, zb));
-  { const q = moulding(arch(dw2), 0.14, 0.06); B.add(M.pRope, q.translate(0, 0, zb)); B.add(M.pRope, reveal(arch(dw2), zb, zb - 0.32, false)); B.add(M.mold, edgeAt(dw, zb)); B.add(M.brick, reveal(arch(dw), zb, zb - 0.15, false)); const o = dw; { const x = o.x - o.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); } }   // its leaf standing open on the stair (stairs.js)
-  B.add(M.plinth, box(I.hw, dw.x - 0.66, 0, t, zb, zb + 0.05)); B.add(M.plinth, box(dw.x + 0.66, dw2.x - 1.4, 0, t, zb, zb + 0.05)); B.add(M.plinth, box(dw2.x + 1.4, xe, 0, t, zb, zb + 0.05));
-  B.add(M.pMural, quads([[[xe, t, zb], [xe, t, -T], [xe, 4.0, -T], [xe, 4.0, zb], [-1, 0, 0], [[0, 0.1], [1, 0.1], [1, 0.9], [0, 0.9]]]])); B.add(M.pYellow, quads([[[xe, 4.0, zb], [xe, 4.0, -T], [xe, 5.5, -T], [xe, 5.5, zb], [-1, 0, 0], [[0, 4], [D5, 4], [D5, 5.5], [0, 5.5]]]])); B.add(M.plinth, box(xe - 0.05, xe, 0, t, zb, -T));
-  B.add(M.pGrey, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], lows.map((o) => arch({ ...o, x: I.hw + xe - o.x }))).rotateY(Math.PI).translate(I.hw + xe, 0, -T));   // the back of the front wall
-  for (const [a, b] of [[I.hw, xm - 0.17], [xm + 0.17, xe]]) { const g = fit(vault({ w: D5, spring: 3.85, apex: 5.5, d: b - a, n: 12 })); B.add(M.pSun, g.rotateY(-Math.PI / 2).translate(a, 0, (zb - T) / 2)); }
-  { const S = crossArch(tm, D5, 3.85, 5.5, 0.34); for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(-Math.PI / 2).translate(xm - 0.17, 0, (zb - T) / 2)); }
+  // the porch (mh-04, bl09, bl14): two vaulted bays in small rosette mosaic between ribs of yellow brick, a blind arch round the small door at the
+  // back of the inner one; the way into the side portico (porticos.js) in a broad frame of brick with a strip of blue ten-petalled stars
+  const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, dw2 = { x: 11.0, w: 2.3, y0: 0.02, spring: 3.0, apex: 4.5 }, xm = 6.75, D5 = -T - zb, SP = 3.85, AP = 5.5;
+  const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g) => B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z)));
+  B.add(M.pWall, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], [arch(dw), arch(dw2)]).translate(0, 0, zb));
+  { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09); rib({ ...dw, y0: t }, zb, 0.1, 0.05); B.add(M.brick, reveal(arch(dw), zb, zb - 0.15, false));
+    const x = dw.x - dw.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); }   // its leaf standing open on the stair (stairs.js)
+  { B.add(M.brick, reveal(arch(dw2), zb + 0.05, zb - 0.32, false)); const e = dw2.w / 2, y1 = dw2.spring + 0.35; for (const s of [-1, 1]) { const a = dw2.x + s * e, c = s < 0 ? a - 0.62 : xe, m = a + s * 0.27; B.add(M.brick, box(Math.min(a, c), Math.max(a, c), t, y1, zb, zb + 0.05)); B.add(M.pStar, face([[m - 0.15, t], [m - 0.15, y1], [m + 0.15, y1], [m + 0.15, t]], [], { u0: m - 0.15 }).translate(0, 0, zb + 0.056)); } rib({ ...dw2, y0: t }, zb, 0.13, 0.09); }
+  B.add(M.plinth, box(I.hw, dw.x - 0.66, 0, t, zb, zb + 0.06)); B.add(M.plinth, box(dw.x + 0.66, dw2.x - dw2.w / 2, 0, t, zb, zb + 0.06)); B.add(M.plinth, box(dw2.x + dw2.w / 2, xe, 0, t, zb, zb + 0.06));
+  { const turn = (g) => g.rotateY(-Math.PI / 2).translate(xe, 0, zb); B.add(M.pWall, turn(face([[0, t], [0, AP], [D5, AP], [D5, t]]))); rib({ x: D5 / 2, w: D5 - 0.7, y0: t, spring: 3.3, apex: 4.7 }, 0, 0.13, 0.08, turn); B.add(M.plinth, box(xe - 0.05, xe, 0, t, zb, -T)); }
+  B.add(M.pWall, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], lows.map((o) => arch({ ...o, x: I.hw + xe - o.x }))).rotateY(Math.PI).translate(I.hw + xe, 0, -T));   // the back of the front wall
+  for (const [a, b] of [[I.hw, xm - 0.17], [xm + 0.17, xe]]) { B.add(M.pWall, vault({ w: D5, spring: SP, apex: AP, d: b - a, n: 12 }).rotateY(-Math.PI / 2).translate(a, 0, (zb - T) / 2)); for (const f of [0, 1]) B.add(M.pBrick, reveal(arch({ x: 0, w: D5 - 0.1, y0: t, spring: SP, apex: AP - 0.05 }, 14), 0, -0.13, false).rotateY(-Math.PI / 2).translate(f ? b - 0.13 : a, 0, (zb - T) / 2)); }
+  { const S = crossArch({ tile: M.pWall, rope: M.pBrick, stone: M.plinth, under: M.brick }, D5, SP, AP, 0.34); for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(-Math.PI / 2).translate(xm - 0.17, 0, (zb - T) / 2)); }
   { const q = quads([[[5.55 + 0.9, 0.032, zb + 0.9], [5.55 + 0.9, 0.032, -T - 0.5], [I.hw + 0.4, 0.032, -T - 0.5], [I.hw + 0.4, 0.032, zb + 0.9], [0, 1, 0], [[0, 0], [0, 1], [1, 1], [1, 0]]], [[xe - 3.0, 0.032, zb + 0.9], [xe - 3.0, 0.032, -T - 0.5], [xe - 0.2, 0.032, -T - 0.5], [xe - 0.2, 0.032, zb + 0.9], [0, 1, 0], [[0, 0], [0, 1], [1, 1], [1, 0]]]]); B.add(M.pRug, q); }
   // the iwan's side wall: a low arch into the porch, a small gallery over it
   const D = F.z - I.back, w = { x: D / 2, w: 2.0, y0: 0.02, spring: 3.0, apex: 4.3 }, u = { x: D / 2, w: 2.0, y0: 5.75, spring: 6.7, apex: 7.4 };

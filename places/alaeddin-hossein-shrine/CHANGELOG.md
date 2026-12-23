@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8, first step: the porticos' tiles, the porch, the mirrored hall's vaults, the dome's base, the observatory
+- **Reviewed by:** the independent scores after pass 7 (`reviews/2026-12-23-scores-after-pass7.md`), which open this pass; its points 2, 3, 5, 6, 8 and part of 9 are taken here. The builder looked at each part beside the photos named.
+- **Side porticos** (ls27, bl14): a new painter of fine scrolls (`khatai.js`: thin winding stems, blossoms of 4-5 cm, palmettes) draws the vaults with their many-ringed sun, bead border and yellow corners, the wall panels under a flat arch with a running cloud band, grey, yellow, white and navy fields; gilt tympanum beaten in relief with its turquoise drop, turned gilt columns, a soft twisted rope, framed notice, crimson carpets. The west side's middle walls are white (ls27), the east's yellow (bl14).
+- **Front porch** (mh-04, bl09, bl14): it had the porticos' turquoise vaults and murals, which was wrong; now small rosettes on violet grey between ribs of yellow brick, and brick piers with a strip of ten-petalled blue stars at the way into the portico.
+- **Mirrored hall** (int2015-2): narrow ribs with stepped bright edges and a pattern of small flowers, webs of small slips of glass under a net of raised strips, smooth caps, capitals whose every cut face has its own tone.
+- **Tomb chamber:** the random grain is out of the glass, so the drawn stars, vines and frames read; less green, no white sheets of light over the frieze; the plaque on the zarih without its false lines.
+- **Dome's base** (c2015-minaret): a small arcade of round-footed tongues instead of loose blocks; star mosaic at half the scale, duller. **Minarets:** the muqarnas swells out lower and deeper (bl20), caps in bronze instead of orange, the lantern's red dies away.
+- **Observatory** (ap-observatory): battered drum of paler stones, pale steel dome with its broad shutter between two rails; the halls' roof in screed, not marble.
+- **Checked:** day, night, phone; lists of hidden meshes made again (at most 34 px differ at random eyes); map jumps 61 of 61; flood fill reaches every named place.
+- **Left, worst first:** as after pass 7: north hall, tower and cells inside (no picture), water coolers, dense script on front and minarets; next step: the great iwan's vault and back wall.
+
 ## 2026-12-23: pass 7, closing step: the zarih's flowers, start-up
 - **Reviewed by:** the builder beside bl17, on the live page.
 - **Zarih:** its gilt flowers fuller; the three names now stand only where the photo shows them (the first version repeated them round the south side); the others carry a small spray.

@@ -2,14 +2,15 @@
 // north, through the side iwan, to a gilt doorway into the south hall. Each bay has a vault of turquoise tile with a
 // yellow sun, great pointed medallions on the walls over a dado of pale marble, cross arches edged with a twisted rope of
 // tile, strips of star tile on the piers, red carpets in a row, a wooden desk for shoes.
-import { Group } from 'three';
+import { Group, LatheGeometry, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { ALLEY, FLOOR } from './inner-plan.js';
 import { SIDE } from './plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
-import { place, rect, vault } from './inner-kit.js';
+import { place, rect, strip, vault } from './inner-kit.js';
 import { globe, white } from './crystal.js';
 import { DADO, crossArch, fit } from './porticos-kit.js';
+import { MURAL } from './portico-sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/porticos', name: { fa: 'رواق‌های کاشی شرقی و غربی', en: 'The tiled porticos, east and west' },
@@ -21,22 +22,29 @@ export const meta = {
 const A = { ...ALLEY, spring: 3.85, apex: 5.6 }, W = A.x1 - A.x0, X = (A.x0 + A.x1) / 2;
 function bay(M, z0, z1, o = {}) {   // one vaulted bay between z0 (south) and z1, the east side
   const S = new Bag(), L = z0 - z1, zm = (z0 + z1) / 2; S.add(M.sun, fit(vault({ w: W, spring: A.spring, apex: A.apex, d: L, n: 12 })).translate(X, 0, z0));
-  for (const s of [-1, 1]) { const T = new Bag(), h = A.spring, open = s > 0 && o.window, d = { x: L / 2 - 1.0, w: 0.95, y0: 0.0, spring: 1.75, apex: 2.3 }; T.add(M.yellow, face(rect(-L / 2, L / 2, DADO, h), open ? [arch({ ...d, y0: DADO })] : [])); const c = open ? -0.55 : 0, w = L - (open ? 2.3 : 1.0);
-    T.add(M.mural, face(rect(c - w / 2, c + w / 2, DADO + 0.16, h - 0.08), [], { u0: c - w / 2, su: w, v0: DADO + 0.16 - 0.55, sv: 3.1 }).translate(0, 0, 0.012)); T.add(M.rope, moulding(rect(c - w / 2, c + w / 2, DADO + 0.16, h - 0.08), 0.05, 0.03, true));
-    if (open) { for (const [a, b] of [[-L / 2, d.x - d.w / 2], [d.x + d.w / 2, L / 2]]) T.add(M.stone, box(a, b, 0, DADO, -0.02, 0.04)); T.add(M.stone, reveal(arch(d), 0, -0.35, false)); T.add(M.pane, face(arch(d), [], { su: 0.32, sv: 0.4 }).translate(0, 0, -0.34)); T.add(M.rope, moulding(arch({ ...d, y0: DADO }), 0.06, 0.03)); } else { T.add(M.stone, box(-L / 2, L / 2, 0, DADO, -0.02, 0.04)); T.add(M.rope, box(-L / 2, L / 2, DADO, DADO + 0.05, 0, 0.05)); }
+  // the walls: fine grey scrolls; on a closed wall one great panel with its medallion; the outer wall of the north bay has an arched window instead and a framed notice (ls27)
+  for (const s of [-1, 1]) { const T = new Bag(), h = A.spring, open = s > 0 && o.window, d = { x: L / 2 - 1.0, w: 0.95, y0: 0.0, spring: 2.35, apex: 2.95 }; T.add(M.greyt, face(rect(-L / 2, L / 2, DADO, h), open ? [arch({ ...d, y0: DADO })] : []));
+    if (open) { for (const [a, b] of [[-L / 2, d.x - d.w / 2], [d.x + d.w / 2, L / 2]]) T.add(M.stone, box(a, b, 0, DADO, -0.02, 0.04)); T.add(M.brickIn, reveal(arch(d), 0, -0.35, false)); T.add(M.pane, face(arch(d), [], { su: 0.32, sv: 0.4 }).translate(0, 0, -0.34)); T.add(M.rope, moulding(arch({ ...d, y0: DADO }), 0.06, 0.03));
+      T.add(M.dark, box(-0.95, -0.05, 1.72, 3.0, 0.02, 0.06)); T.add(M.notice, face(rect(-0.89, -0.11, 1.78, 2.94), [], { u0: -0.89, su: 0.78, v0: 1.78, sv: 1.16 }).translate(0, 0, 0.062)); }
+    else { const w = MURAL.w, y = DADO + 0.12; T.add(M.mural, face(rect(-w / 2, w / 2, y, y + MURAL.h), [], { u0: -w / 2, su: w, v0: y, sv: MURAL.h }).translate(0, 0, 0.012)); T.add(M.stone, box(-L / 2, L / 2, 0, DADO, -0.02, 0.04)); }
+    for (const [p, q] of open ? [[-L / 2, d.x - d.w / 2 - 0.06], [d.x + d.w / 2 + 0.06, L / 2]] : [[-L / 2, L / 2]]) { T.add(M.brickIn, box(p, q, DADO, DADO + 0.075, 0, 0.045)); T.add(M.rope, box(p, q, DADO + 0.075, DADO + 0.105, 0, 0.03)); }
     place(S, T, s > 0 ? -Math.PI / 2 : Math.PI / 2, s > 0 ? A.x1 : A.x0, zm); }
   return S;
 }
 function doorway(M) {   // the way into the south hall: a rope arch, a gilt tympanum and jambs (ls27)
   const S = new Bag(), D = A.door, x = D.x - X, w = D.w, big = { x, w: 2.7, y0: 0, spring: 3.0, apex: 4.45 }, h = 2.75;
-  S.add(M.yellow, face(arch({ x: 0, w: W, y0: 0, spring: A.spring, apex: A.apex }, 12), [arch({ ...big, y0: 0.001 }, 14)])); S.add(M.rope, moulding(arch(big, 14), 0.2, 0.09)); S.add(M.yellow, reveal(arch(big, 14), 0, -0.3, false));
-  S.add(M.repousse, face([[x - 1.35, 0], ...arch({ ...big }, 14).slice(1, -1), [x + 1.35, 0], [x + w / 2 + 0.1, 0], [x + w / 2 + 0.1, h], [x - w / 2 - 0.1, h], [x - w / 2 - 0.1, 0]]).translate(0, 0, -0.29)); for (const s of [-1, 1]) S.add(M.gold, box(x + s * (w / 2 + 0.05) - 0.05, x + s * (w / 2 + 0.05) + 0.05, 0, h, -0.75, -0.24)); S.add(M.gold, box(x - w / 2 - 0.1, x + w / 2 + 0.1, h, h + 0.1, -0.75, -0.24));
+  S.add(M.yellow, face(arch({ x: 0, w: W, y0: 0, spring: A.spring, apex: A.apex }, 12), [arch({ ...big, y0: 0.001 }, 14)])); S.add(M.rope, moulding(arch({ ...big, y0: DADO }, 14), 0.2, 0.1)); S.add(M.rope, reveal(arch(big, 14), 0, -0.3, false));
+  for (const s of [-1, 1]) { const c = x + s * 1.33; S.add(M.pear, face(rect(c - 0.24, c + 0.24, 4.1, 4.58), [], { u0: c - 0.24, su: 0.48, v0: 4.1, sv: 0.48 }).translate(0, 0, 0.012)); }
+  // the gilt tympanum with its turquoise drop, raised rims set with blue-grey cartouches, slim turned columns beside the opening
+  const ty = arch({ ...big, y0: h + 0.1 }, 14); S.add(M.tymp, face(ty, [], { u0: x - big.w / 2, su: big.w, v0: h + 0.1, sv: big.w }).translate(0, 0, -0.29)); const ins = (m) => arch({ x, w: big.w - 2 * m, y0: 0, spring: big.spring, apex: big.apex - m * 1.3 }, 14);
+  S.add(M.rim, moulding(ins(0.14), 0.13, 0.05).translate(0, 0, -0.29)); S.add(M.gold, moulding(ins(0.18), 0.03, 0.075).translate(0, 0, -0.29)); S.add(M.rim, strip(x - w / 2 - 0.2, x + w / 2 + 0.2, h, h + 0.13, -0.23)); S.add(M.gold, box(x - w / 2 - 0.2, x + w / 2 + 0.2, h - 0.02, h + 0.15, -0.75, -0.235));
+  for (const s of [-1, 1]) { const a = x + s * w / 2, b = x + s * (big.w / 2 - 0.14); S.add(M.repousse, face(rect(Math.min(a, b), Math.max(a, b), 0, h)).translate(0, 0, -0.28)); S.add(M.gold, box(Math.min(a, a + s * 0.09), Math.max(a, a + s * 0.09), 0, h, -0.75, -0.24)); S.add(M.gold, new LatheGeometry([[0.05, 0], [0.05, 0.12], [0.032, 0.16], [0.03, 0.5], [0.034, 0.54], [0.03, 0.58], [0.03, 1.5], [0.036, 1.55], [0.03, 1.6], [0.028, 2.5], [0.05, 2.58], [0.05, 2.7]].map(([r, y]) => new Vector2(r, y)), 14).translate(a - s * 0.06, 0.02, -0.3)); }
   for (const s of [-1, 1]) { S.add(M.stone, box(s > 0 ? x + 1.36 : -W / 2, s > 0 ? W / 2 : x - 1.36, 0, DADO, 0, 0.04)); S.add(M.gold, box(x + s * (w / 2 - 0.02) - 0.02, x + s * (w / 2 - 0.02) + 0.02, 0.03, h - 0.02, -1.55, -0.72)); }   // the two leaves stand open into the hall
   return S;
 }
 export function build(ctx) {
-  const { M } = inside(ctx), H = new Bag('portico'), G = new Group(), I = SIDE.iwan, a = I.z + I.hw, b = I.z - I.hw, m = { tile: M.greyt, rope: M.rope, star: M.startile, stone: M.stone }; G.name = 'porticos';
-  place(H, bay(M, A.z0 - 0.3, a + 0.34), 0, 0, 0); place(H, bay(M, b - 0.34, A.z1, { window: true }), 0, 0, 0); place(H, crossArch(m, W, A.spring, A.apex), 0, X, a + 0.34); place(H, crossArch(m, W, A.spring, A.apex), 0, X, b); place(H, crossArch(m, W, A.spring, A.apex, 0.3), 0, X, A.z0); place(H, doorway(M), 0, X, A.z1);
+  const { M } = inside(ctx), H = new Bag('portico'), G = new Group(), I = SIDE.iwan, a = I.z + I.hw, b = I.z - I.hw, m = { tile: M.navyt, rope: M.rope, stone: M.stone }; G.name = 'porticos';
+  place(H, bay(M, A.z0 - 0.3, a + 0.34), 0, 0, 0); place(H, bay(M, b - 0.34, A.z1, { window: true }), 0, 0, 0); place(H, crossArch(m, W, A.spring, A.apex), 0, X, a + 0.34); place(H, crossArch({ ...m, tile: [M.whitet, M.navyt] }, W, A.spring, A.apex), 0, X, b); place(H, crossArch(m, W, A.spring, A.apex, 0.3), 0, X, A.z0); place(H, doorway(M), 0, X, A.z1);
   // the desk for shoes: a tall wooden cabinet with turned columns, a counter and glass below (bl14)
   { const x0 = A.x0 + 0.05, z0 = 3.1, z1 = 6.3; H.add(M.wood, box(x0, x0 + 0.62, 0.03, 0.95, z0, z1)); H.add(M.dark, box(x0, x0 + 0.72, 0.95, 1.02, z0 - 0.05, z1 + 0.05)); H.add(M.wood, box(x0, x0 + 0.35, 1.02, 2.35, z0, z1)); H.add(M.dark, box(x0, x0 + 0.6, 2.35, 2.5, z0 - 0.05, z1 + 0.05)); for (let z = z0 + 0.4; z < z1; z += 0.8) { H.add(M.dark, box(x0 + 0.62, x0 + 0.635, 0.15, 0.85, z - 0.33, z + 0.33)); H.add(M.dark, box(x0 + 0.35, x0 + 0.365, 1.12, 2.25, z - 0.33, z + 0.33)); H.add(M.panel, box(x0 + 0.365, x0 + 0.38, 1.2, 2.17, z - 0.25, z + 0.25)); } for (const z of [z0, (z0 + z1) / 2, z1]) H.add(M.wood, box(x0 + 0.48, x0 + 0.56, 1.02, 2.35, z - 0.04, z + 0.04)); }
   white(H, M, X, 3.15, (a + b) / 2, 0.4, 8.6); globe(H, M, X, 3.6, 4.9, 5.5); globe(H, M, X, 3.6, -5.9, 5.5);

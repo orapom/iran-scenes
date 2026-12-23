@@ -27,7 +27,7 @@ export function starSheet(k = 1, cold = false) {
 }
 // scrolls cut in mirror and laid between fine lines of pale plaster, small gilt and coloured leaves in them
 export function scrollSheet(k = 1, green = false, cold = false) {
-  const S = Math.round(1024 * k), [c, g] = canvas(S, S), t = islimi(S / 2, { ground: cold ? '#9fa3a6' : '#aeb6b1', line: '#f6f8f4', line2: cold ? '#4c5058' : '#4a6a5a', cols: cold ? ['#c0a868', '#6d7ba8', '#eef0f2'] : ['#c99a42', '#4f8f74', '#7c94c0'], heart: '#8a6a2c', weight: 0.75, seed: 9 });
+  const S = Math.round(1024 * k), [c, g] = canvas(S, S), t = islimi(S / 2, { ground: cold ? '#9fa3a6' : '#aeb6b1', line: '#f6f8f4', line2: cold ? '#4c5058' : '#4a6a5a', cols: cold ? ['#b9ab88', '#9298a2', '#eef0f2'] : ['#c99a42', '#4f8f74', '#7c94c0'], heart: '#8a6a2c', weight: 0.75, seed: 9 });
   g.drawImage(t, 0, 0, S / 2, S / 2, 0, 0, S, S); const R = rng(5); g.globalCompositeOperation = 'multiply';
   // the pieces the ground is cut in: small triangles, each a tone of its own
   const n = 48, q = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = i * q, y = j * q; for (const P of (i + j) % 2 ? [[[x, y], [x + q, y], [x, y + q]], [[x + q, y], [x + q, y + q], [x, y + q]]] : [[[x, y], [x + q, y], [x + q, y + q]], [[x, y], [x + q, y + q], [x, y + q]]]) poly(g, P, grey(200 + R() * 55), 'rgba(60,70,66,0.35)', 0.6); }
@@ -62,3 +62,23 @@ export function kiteSheet(k = 1) {
   for (let i = 0; i < n; i++) for (let j = 0; j < 2 * n; j++) { const s = 150 + R() * 100, t = [[1, 1, 1], [1, 0.97, 0.88], [0.93, 0.96, 1.02], [0.97, 1, 0.98]][Math.floor(R() * 4)]; wrap(S, (ox, oy) => { const x = ox + (i + (j % 2) / 2) * q, y = oy + j * q / 2, h = q / 2, P = (f) => [[x - h * f, y], [x, y - h * f], [x + h * f, y], [x, y + h * f]]; poly(g, P(1), '#f4f7f8', '#30343a', 1.2 * k); poly(g, P(0.84), grey(s, t), '#30343a', 1.2 * k); for (let e = 0; e < 4; e++) { const A = P(0.84); poly(g, [[x, y], A[e], A[(e + 1) % 4]], grey(s * (0.8 + 0.12 * e), t), 'rgba(30,32,40,0.5)', 0.8); } }); }
   return tex(c);
 }
+
+// The south hall's vaults, read off int2015-2 enlarged. The broad ribs, u over their 0.68 m, v 0.68 m a repeat: small six-petalled flowers with dark hearts set close in
+// hexagons of taupe glass, a border of teeth and two pale lines on both sides
+export function ribSheet(k = 1) {
+  const S = Math.round(768 * k), [c, g] = canvas(S, S), R = rng(61), nx = 8, ny = 9, qx = S * 0.8 / nx, qy = S / ny, x0 = S * 0.1; g.fillStyle = '#6f675f'; g.fillRect(0, 0, S, S);
+  for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) { const jj = ((j % ny) + ny) % ny, cx = x0 + (i + 0.5 + (jj % 2) / 2) * qx, cy = (j + 0.5) * qy, r = qx * 0.58, T = rng(jj * 31 + i * 7 + 400), p = (a, q) => [cx + Math.sin(a) * q, cy + Math.cos(a) * q];
+    for (let e = 0; e < 6; e++) { const a = e * Math.PI / 3; poly(g, [p(a, r), p(a + 0.35, r * 0.52), p(a, r * 0.24), p(a - 0.35, r * 0.52)], grey(120 + T() * 110, [1, 0.97, 0.92]), '#2a2624', 1.4 * k); poly(g, [p(a + 0.12, r * 0.98), p(a + Math.PI / 3 - 0.12, r * 0.98), p(a + Math.PI / 6, r * 0.6)], grey(70 + T() * 90, [1, 0.95, 0.88]), '#2a2624', 1.2 * k); }
+    poly(g, Array.from({ length: 6 }, (_, e) => p(e * Math.PI / 3 + 0.52, r * 0.22)), jj % 3 ? '#1b1a1c' : '#3f4f86', '#c9c2b4', 1.4 * k); }
+  for (const s of [0, 1]) { const X = (x) => (s ? S - x * S : x * S); g.fillStyle = '#4a443e'; g.fillRect(Math.min(X(0), X(0.1)), 0, S * 0.1, S); for (const [a, b, col] of [[0, 0.018, '#d9d6cc'], [0.03, 0.036, '#b59a5c'], [0.088, 0.1, '#e4e2da']]) { g.fillStyle = col; g.fillRect(Math.min(X(a), X(b)), 0, (b - a) * S, S); } for (let i = 0; i < 24; i++) poly(g, [[X(0.038), (i + 0.1) * S / 24], [X(0.086), (i + 0.5) * S / 24], [X(0.038), (i + 0.9) * S / 24]], grey(190 + R() * 60), null); }
+  return tex(c);
+}
+// the webs and caps between the net: rows 2 cm high of small slips of glass, hair joints, a few green and blue ones; one repeat 0.5 m
+export function rowsSheet(k = 1) {
+  const S = Math.round(512 * k), [c, g] = canvas(S, S), R = rng(67), n = 24, q = S / n; g.fillStyle = '#26292b'; g.fillRect(0, 0, S, S);
+  for (let j = 0; j < n; j++) { let x = 0; while (x < S - 1) { const w = Math.min(S - x, q * (0.8 + R() * 1.6)), v = R(), t = v < 0.025 ? [0.62, 0.85, 0.75] : v < 0.05 ? [0.7, 0.78, 1.05] : [1, 0.995, 0.97]; g.fillStyle = grey(148 + R() * 86, t); g.fillRect(x + 0.7, j * q + 0.8, w - 1.4, q - 1.6); x += w; } } return tex(c);
+}
+// the pale raised strips and stepped edges: silvered glass with a fine line along its middle; 0.05 x 0.3 m
+export function cameSheet(k = 1) { const [c, g] = canvas(64, 256), R = rng(71); for (let i = 0; i < 16; i++) { g.fillStyle = grey(196 + R() * 58, [1, 0.99, 0.95]); g.fillRect(0, i * 16, 64, 16); g.fillStyle = 'rgba(50,50,50,0.5)'; g.fillRect(0, i * 16, 64, 1); } g.fillStyle = 'rgba(40,38,34,0.7)'; g.fillRect(0, 0, 4, 256); g.fillRect(60, 0, 4, 256); return tex(c); }
+// the cut faces of the hanging capitals: sixty-four plain tones from near black to white, one to a face
+export function facetSheet() { const [c, g] = canvas(128, 128), R = rng(73); for (let i = 0; i < 64; i++) { const v = Math.pow(R(), 1.25); g.fillStyle = grey(48 + v * 207, [1, 0.985, 0.95]); g.fillRect((i % 8) * 16, (i >> 3) * 16, 16, 16); } return tex(c); }

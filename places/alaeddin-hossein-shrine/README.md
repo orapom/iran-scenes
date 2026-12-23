@@ -37,7 +37,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
-| side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
+| side porticos, front porch's arches | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches, gilt tympanum |
+| fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
 | south hall | `south-hall.js`, `hall-south-wall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |

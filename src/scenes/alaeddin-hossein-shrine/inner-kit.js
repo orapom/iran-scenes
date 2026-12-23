@@ -45,10 +45,10 @@ export function cornice(S, M, x0, x1, y0, y1, out = 0.3) {
   const amber = []; for (let i = 0; i < n; i++) if (i % 2 === 0) amber.push(i); for (const i of amber) { const a = x0 + (i + 0.41) * L / n, b = x0 + (i + 0.59) * L / n; S.add(M.gold, prisms(a, b, y0 + h * 0.06, y0 + h * 0.34, 0.04, 0.12, 1)); }
 }
 // a hanging capital: a square crown 2a wide at the head with tiers of prisms drawing in to a pierced square at its foot
-export function capital(S, M, a, foot, y0, y1, tiers = 3, n0 = 4) {   // n0: the prisms in its lowest row
- 
-  const h = (y1 - y0 - 0.12) / tiers; for (let s = 0; s < 4; s++) { const T = new Bag(); for (let t = 0; t < tiers; t++) { const r0 = foot + (a - foot) * t / tiers, r1 = foot + (a - foot) * (t + 1) / tiers, n = n0 + t; T.add(M.hPlain, prisms(-r1, r1, y0 + t * h - h * 0.12, y0 + (t + 1) * h, r0, r1, n)); T.add(M.hPlain, face(rect(-r0, r0, y0 + t * h, y0 + (t + 1) * h)).translate(0, 0, r0 * 0.98)); }
+export function capital(S, M, a, foot, y0, y1, tiers = 3, n0 = 4, facet = null) {   // n0: the prisms in its lowest row; facet: a sheet of plain tones, one for each cut face
+  let seed = 5; const cut = (g) => { if (!facet) return g; const u = g.attributes.uv; for (let i = 0; i < u.count; i += 3) { seed = (seed * 16807) % 2147483647; const a = (seed % 8 + 0.5) / 8, b = ((seed >> 5) % 8 + 0.5) / 8; for (let k = 0; k < 3; k++) u.setXY(i + k, a, b); } return g; }, F = facet || M.hPlain;
+  const h = (y1 - y0 - 0.12) / tiers; for (let s = 0; s < 4; s++) { const T = new Bag(); for (let t = 0; t < tiers; t++) { const r0 = foot + (a - foot) * t / tiers, r1 = foot + (a - foot) * (t + 1) / tiers, n = n0 + t; T.add(F, cut(prisms(-r1, r1, y0 + t * h - h * 0.12, y0 + (t + 1) * h, r0, r1, n))); T.add(M.hPlain, face(rect(-r0, r0, y0 + t * h, y0 + (t + 1) * h)).translate(0, 0, r0 * 0.98)); }
     T.add(M.hEdge, strip(-a - 0.02, a + 0.02, y1 - 0.14, y1, a + 0.02)); T.add(M.hEdge, strip(-foot, foot, y0 - 0.07, y0 + 0.03, foot + 0.01)); place(S, T, s * Math.PI / 2, 0, 0); }
   S.add(M.black, box(-foot, foot, y0 + 0.1, y0 + 0.11, -foot, foot)); S.add(M.pierce, quads([[[-foot, y0 - 0.05, -foot], [foot, y0 - 0.05, -foot], [foot, y0 - 0.05, foot], [-foot, y0 - 0.05, foot], [0, -1, 0], [[0, 0], [2, 0], [2, 2], [0, 2]]]]));
-  for (let s = 0; s < 4; s++) { const T = new Bag(); T.add(M.hPlain, prisms(-foot, foot, y0 - 0.22, y0 + 0.06, foot - 0.02, foot + 0.05, 5)); place(S, T, s * Math.PI / 2, 0, 0); } S.add(M.hPlain, box(-a, a, y1 - 0.015, y1, -a, a));
+  for (let s = 0; s < 4; s++) { const T = new Bag(); T.add(F, cut(prisms(-foot, foot, y0 - 0.22, y0 + 0.06, foot - 0.02, foot + 0.05, 5))); place(S, T, s * Math.PI / 2, 0, 0); } S.add(M.hPlain, box(-a, a, y1 - 0.015, y1, -a, a));
 }

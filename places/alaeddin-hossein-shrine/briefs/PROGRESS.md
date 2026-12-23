@@ -171,3 +171,12 @@ P6 complete
 09:23 METHOD: the mirror work's sparks as points kept at a pixel or two wide in cells that double with the distance, on the tomb and the hall: closer to int2015-1 than any finer facet had been, about 10 minutes
 09:23 METHOD: a building's outline laid over several satellite pictures by its tallest shafts (foot and top both seen, so each picture's lean and offset are known): found a cut corner that six passes had missed
 09:23 work-p7.csv: minutes are split by estimate from this log's times
+09:26 P7 PUBLISHED b958dee and opened live, no errors
+09:26 P7 cleaned: servers 8233 and 8239 stopped, test builds, the unpacked old version, satellite tiles and test pictures deleted; the last six live pictures, scripts, refs, scores and reviews kept
+09:26 P7 open for the next pass: north hall, tower and seminary's cells inside (no picture), water coolers (the owner's answer), denser script on front and minarets, minarets' caps, mosque's woodwork and columns, seminary's vault ribs, museum; every view measured on a calm machine
+P7 complete
+09:47 P8 start: brief, log and the scores after pass 7 read
+09:48 P8 plan: (1) porticos and porch: fine arabesques at the photos' scale; (2) mirror work of hall and tomb in ordered panels; (3) dome's base ring, observatory
+10:05 P8 porticos and porch: new scroll painter (khatai.js), vaults, murals, gilt tympanum, carpets, porch in rosette mosaic with brick ribs; looked at beside ls27, bl14, mh-04, bl09
+10:20 ORCHESTRATOR: the shrine library got new materials at 09:55, after this pass took its shared files (c057e01). Before your next material step: git fetch; check that git diff HEAD -- src/lib/shrine is empty (no edits of yours); then git checkout origin/main -- src/lib/shrine and read its README, change of 23 Dec. All are options, nothing changes until switched on: arab real, tileMaterial glaze, mirrorMaterial cut, muqarnasHood vault, scallops/cups net, goldMaterial hand, marbleMaterial slabs. Try one at a time on the parts that use the library, beside what stands here (your own mirror sparks, minaret muqarnas, khatai.js), same spots and photos, frame time too; an Opus worker that is not told which is which picks. Keep the better, note both scores in CHANGELOG. If this pass is too far on, do it first in the next.
+10:20 P8 mirror work: hall vaults rebuilt (narrow ribs with stepped edges, net of raised strips, rows of small glass, faceted capitals), random noise taken out of hall and tomb; day and night looked at beside int2015-2, int2015-1
