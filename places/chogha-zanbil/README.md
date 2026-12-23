@@ -72,10 +72,10 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | three enclosure walls and gates | `enclosures.js` |
 | the brick walk of the north-west court; piers, low terraces and a small house outside the ring wall (use inferred) | `remains.js` |
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
-| tents, huts, kiln, signs | `camp.js` |
+| tents, huts, kiln, signs | `camp.js`, `camp-yard.js` (the yards the families share) |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
-| land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `gully.js` (the gully in the south-west), `channel.js` (the channel inside the temenos), `grass.js` (where the spring grass stands), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
+| land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `gully.js` (the gully in the south-west), `channel.js` (the channel inside the temenos), `ravines.js` (behind the north-east wall, and the bank in the north-west), `court-bank.js` (the earth slope west of the courts), `grass.js` (where the spring grass stands), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
 | brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
 | noise, textures, haze; a part by itself | `noise.js`, `textures.js`, `shade.js`, `solo.js` |
 
@@ -99,6 +99,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
   side gullies inside the washed-out hollow of the royal quarter.
 - Found by the review of pass 25, to be checked on the plan: a broad dark band inside the temenos' north-east wall at about x -195 to -110, z -165 to -145, and a broken line of dashes at about
   x 103 to 110, z -190 to -130.
+- The ravines behind the north-east wall follow the plan; their depth, the bank outside the north-west wall and the earth slope west of the courts are **inferred**, and so is the camp's grouping round shared yards.
 - The channel inside the temenos is on the plan as two lines only; that it is a rain gully, and its depth, are **inferred**. So are the use and height of the block in the south-west court, the places of the fields of broken brick, and the bare ground about the complete city's palaces.
 - The western temple's plan and court wall follow the excavation plan; its doorways, height and roof, and the use and height of the two piers outside the ring wall, are **inferred**.
 - The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.

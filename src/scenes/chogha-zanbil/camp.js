@@ -5,6 +5,7 @@ import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { jar } from './vessels.js';
 import { solo } from './solo.js';
+import { YARDS, yard } from './camp-yard.js';
 import { panel, roped } from './visitors.js';
 import { ALTARS } from './courts.js';
 import { TRACK } from './plan.js';
@@ -64,7 +65,15 @@ export function makeCamp(c) {
       for (const g of [-1, 1]) { let run = []; const out = () => { if (run.length > 1) roped(m, run, L.height, R2, [0.36, 0.78]); run = []; }; for (const [x, z, nx, nz] of S) { const px = x + nx * g * 2.9, pz = z + nz * g * 2.9; if (Math.hypot(px - 150, pz - 10) < 46 || Math.hypot(px - 250, pz + 90) < 40) run.push([px, pz]); else out(); } out(); } }
     const posts = [[62.4, -5], [66, -5], [69.6, -5], [73.2, -5], [76.8, -5]]; for (const g of [-1, 1]) posts.forEach(([x, z], i) => { m.dy = 0; m.box(x - 0.03, x + 0.03, 0, 0.8, g * z - 0.03, g * z + 0.03, { mat: M.wood, solid: false }); if (i) for (let k = 0; k < 6; k++) { const a = k / 6, b = (k + 1) / 6, s = (t) => 0.74 - 0.5 * t * (1 - t), x0 = posts[i - 1][0]; m.quad([[x0 + (x - x0) * a, s(a) - 0.012, g * z], [x0 + (x - x0) * b, s(b) - 0.012, g * z], [x0 + (x - x0) * b, s(b) + 0.012, g * z], [x0 + (x - x0) * a, s(a) + 0.012, g * z]], [0, 0.7, 0.7], [[0, 0], [1, 0], [1, 0.1], [0, 0.1]], { mat: M.reed }); } });
   } else {
-    const put = []; for (let i = 0; i < 48; i++) { const x = 34 + (i % 11) * 9.6 + R() * 4 + (Math.floor(i / 11) % 2) * 4, z = 110 + Math.floor(i / 11) * 12 + R() * 4; if ((x > 128 && z > 108 && Math.abs(x - z) < 34) || x > 146 || put.some(([a, b]) => Math.hypot(a - x, b - z) < 8.4)) continue; put.push([x, z]); m.dy = L.height(x, z); m.at(x, z, R() * 40 - 20 + (i % 3) * 90); if (i % 3) hut(m, L, 1.5 + R() * 0.4, 4.4 + R() * 2, R); else tent(m, 5 + R() * 2, 3.6, 2.2, R); if (i % 3 === 0) m.at(0, 2.3, 90); goods(m, R); if (i % 3 === 0) m.back(); if (i % 2) { const h = i % 3 ? [-2.9, 0.4] : [0.4, 4.4], [hx, hz] = m.world(...h); hearth(m, ...h, R); (c.hearths ||= []).push([hx, m.dy, hz]); } m.back(); }
+    // families that came together camp together: three to five shelters open towards one yard (inferred)
+    YARDS.forEach(([cx, cz, n], k) => {
+      const a0 = R() * 6.28, y = L.height(cx, cz); m.dy = y; m.at(cx, cz, R() * 90); yard(m, R, k, L.height); hearth(m, 0, 0, R); m.back(); (c.hearths ||= []).push([cx, y, cz]); c.shelters ||= [];
+      for (let i = 0; i < n; i++) {
+        const a = a0 + i / n * 5.2 + (R() - 0.5) * 0.35, r = 6.2 + R() * 1.6, tented = (i + k) % 3 === 0, x = cx + Math.cos(a) * (r + (tented ? 1.6 : 0)), z = cz + Math.sin(a) * (r + (tented ? 1.6 : 0)), turn = a * 180 / Math.PI + (R() - 0.5) * 26;
+        m.dy = L.height(x, z); m.at(x, z, turn + (tented ? 90 : 0));
+        if (tented) { tent(m, 5 + R() * 2, 3.6, 2.2, R); m.at(0, 2.3, 90); m.dy = L.height(...m.world(-1.1, 0)) - 0.03; goods(m, R); m.back(); c.shelters.push([x, z, 3.4]); } else { const l = 3.8 + R() * 2.6; hut(m, L, 1.35 + R() * 0.5, l, R); m.dy = L.height(...m.world(-1.1, 0)) - 0.03; goods(m, R); c.shelters.push([...m.world(l / 2, 0), l / 2 + 1]); } m.back();
+      }
+    });
     for (const [x, z] of [[60, 108], [84, 124], [44, 126]]) { m.dy = L.height(x, z); hearth(m, x, z, R); (c.hearths ||= []).push([x, m.dy, z]); }
     for (let i = 0; i < 12; i++) { const x = 256 + (i % 4) * 5, z = 60 + Math.floor(i / 4) * 6; m.dy = L.height(x, z); m.rag(x, x + 3, -0.3, 0.8 + R() * 1.0, z, z + 1.6, { mat: i % 2 ? M.brick : M.raw, amp: 0.4 }); }   // brick stacks by the kiln
     m.dy = L.height(280, 90); m.turned(280, 90, [[3.4, -0.4], [3.2, 1.6], [2.4, 2.9], [1.0, 3.6], [0.9, 3.4], [0, 3.0]], { mat: M.raw, seg: 26 }); m.dy = 0;

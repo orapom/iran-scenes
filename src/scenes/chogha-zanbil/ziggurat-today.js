@@ -130,9 +130,9 @@ export function makeToday(ground, material) {
   m.back();
   // the south-east terrace: retaining walls of plastered mud, two small open stairs, the heap of torn brick (r51)
   m.at(0, 0, SIDES.SE);
-  m.box(-42, -39.8, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -39.2); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);
-  for (const [c, w, d0, d1, y0, y1, n] of [[-39.2, 0.55, 46.6, 41.2, 6.0, 9.2, 15], [-11.6, 0.7, 47.2, 43.6, 6.0, 8.3, 11]]) for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const a = d0 + (d1 - d0) * (i + 1) / n, b = d0 + (d1 - d0) * i / n, x = c + q * (w + 0.2); m.box(x - 0.2, x + 0.2, 5, y0 + (y1 - y0) * (i + 1) / n + 0.5 + 0.07 * m.R(), a, b + 0.01, { solid: false }); }   // their cheeks, which draw two pale lines down the slope in r27
-  m.box(-18.4, -8, 5.6, 7.6, 46.8, 47.4, { mat: M.plaster }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
+  m.box(-42, -39.2, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -37.3); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);
+  for (const [c, w, d0, d1, y0, y1, n] of [[-37.3, 0.55, 46.6, 41.2, 6.0, 9.2, 15], [-11.6, 0.7, 47.2, 43.6, 6.0, 8.3, 11]]) for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const a = d0 + (d1 - d0) * (i + 1) / n, b = d0 + (d1 - d0) * i / n, x = c + q * (w + 0.2); m.box(x - 0.2, x + 0.2, 5, y0 + (y1 - y0) * (i + 1) / n + 0.5 + 0.07 * m.R(), a, b + 0.01, { solid: false }); }   // their cheeks, which draw two pale lines down the slope in r27
+  m.rag(-18.4, -2, 5.6, 7.6, 46.8, 47.4, { along: 'x', piece: 2.6, amp: 0.16 }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
   m.box(-14, -7.4, 8, 10.3, 43.2, 43.8, { mat: M.plaster }); for (let i = 0; i < 6; i++) m.box(-5.4 + i * 0.9, -4.5 + i * 0.9, 6, 11.0 - i * 0.55, 43.4, 44, {});
   m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();
   G.add(m.mesh(material, 'ziggurat-today-walls'), coreMesh(material));

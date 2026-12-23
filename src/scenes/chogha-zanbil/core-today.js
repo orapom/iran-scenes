@@ -24,8 +24,8 @@ function profile(side, s) {
     return [[50, a - 0.3], [46, a + 0.3 + w * 0.3], [43.2, a + 1.0], [41.8, mix(a + 1.6, 9.2, band)], [40.9, mix(a + 2.0, 9.5, band)], [39.6, 10.9], [35.6, 11.4], [34.9, 11.4 + 0.15], [33.7, mix(mix(14.4, 17.5, mid), 12.9, left)], [29, mix(mix(16.2, 17.8, mid), 14.6, left)], [25.4, mix(mix(18.6, 18.6, mid), 17.4, left)], [24, mix(19.6, 20.6, mid) - left], [17, 21.2], [8, 22.8 + w * 0.5], [0, 23.2]];
   }
   if (side === 'SE') {
-    const sc = smooth(33, 28, s) * smooth(-22, -17, s), up = 1 - 0.35 * smooth(-12, 40, s), heap = Math.exp(-((s + 22) ** 2) / 40) * 1.6;   // (s = -z)
-    return [[50, 5.7], [47, 6.2 + w * 0.5], [43, 8.4 + w * 0.9 + heap], [41.6, 9.0 + heap * 0.5], [40.7, 9.2], [39.6, 11.0], [35.6, 11.5], [34.9, 11.5 + 0.15], [33.7, 14.2], [28, 14.8 + (1 - sc) * 1.5], [26.6, mix(16.8, 17.9 + w * 0.6, sc)], [20, 19.5 * up + 20 * (1 - up)], [10, 23.4 - 2.0 * smooth(-5, 36, s)], [0, 23.4 - 2.0 * smooth(-5, 36, s)]];
+    const sc = smooth(33, 28, s) * smooth(-22, -17, s), up = 1 - 0.35 * smooth(-12, 40, s), heap = 0;   // (s = -z)
+    return [[50, 5.7], [47, 6.2 + w * 0.5], [43, 7.7 + w * 0.6 + heap], [41.6, 8.6 + heap * 0.5], [40.7, 9.0], [39.6, 11.0], [35.6, 11.5], [34.9, 11.5 + 0.15], [33.7, 14.2], [28, 14.8 + (1 - sc) * 1.5], [26.6, mix(16.8, 17.9 + w * 0.6, sc)], [20, 19.5 * up + 20 * (1 - up)], [10, 23.4 - 2.0 * smooth(-5, 36, s)], [0, 23.4 - 2.0 * smooth(-5, 36, s)]];
   }
   if (side === 'NW') return [[50, 5.7], [46.5, 6.1 + w * 0.4], [43, 7.4 + w], [41.5, 9.4], [39.5, 10.6], [35.6, 11.0], [34.9, 11.0 + 0.15], [33.7, 13.6], [28.6, 14.6], [26.8, 18.4 - Math.abs(s) * 0.03], [24.5, 19.6], [14, 21.6], [0, 23.0]];
   return [[50, 5.5], [46, 6.0 + w * 0.5], [42, 7.6 + w * 1.2], [38.5, 9.8 + w], [35.6, 10.6], [34.9, 10.6 + 0.15], [33.5, 13.0], [27, 15.2 + w], [18, 19.0], [8, 22.0], [0, 22.8]];
@@ -71,12 +71,25 @@ let rained; const mound = (x, z) => {
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
   const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.66, 0.96, fr) - fr) * S, v = Math.min(1, Math.max(0, (25 - h) / 10)), back = smooth(23.5, 25.5, h), rough = smooth(-0.12, 0.12, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
   h += rough * (1 - 0.35 * back) * mix(0.9, 0.15, smooth(-10, 6, x * 0.75 + z * 0.65)) * (led * 1.0 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.08);
+  // steep-sided runnels straight down the slope, a step apart, each breaking off in a small lip above (r42)
+  { const [p, q] = Math.hypot(x + 15, z + 4) < Math.hypot(x + 4, z - 15) ? [-15, -4] : [-4, 15], r = Math.hypot(x - p, z - q), t = Math.atan2(z - q, x - p) * Math.max(6, Math.round(r / 6) * 6), k = smooth(0.26, 0.55, v) * smooth(4, 9, r), c = 1 - Math.abs(n4(t * 1.15 + 0.5 * n1(x * 0.3, z * 0.3), r * 0.09)), lip = r * 0.42 + 1.4 * n2(t * 0.8, r * 0.05), f = lip - Math.floor(lip);
+    h -= k * (0.34 * smooth(0.62, 0.97, c) + 0.26 * (smooth(0.0, 0.14, f) - f) * smooth(-0.1, 0.35, n3(x * 0.2, z * 0.2))); }
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(23, 19, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.9 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
   return h;
 };
 
+// what lies on the south-east terrace (r27, r41, r42), read off r27 through its solved camera: a domed mass of torn core brick, clay humps before it and on both sides,
+// and gullies between them. [s, distance, half length, half depth, height]
+const DOME = [-20.7, 42.6, 6.6, 3.0, 2.6], HUMPS = [[-6.4, 43.4, 8.2, 3.0, 2.0], [-32.3, 43.6, 2.2, 2.6, 1.7], [-24.5, 46.6, 6.4, 2.0, 1.2], [-28.6, 45, 2.4, 2.4, 1.0], [8, 44, 5, 3, 1.1], [24, 44.5, 6, 2.6, 1.2]];
+const lump = ([a, b, l, w, h], s, d) => { const q = Math.min(1, ((s - a) / l) ** 2 + ((d - b) / w) ** 2); return h * (1 - q * q) ** 0.8; };
+export const inDome = (x, z) => x > 39 && x < 47 && lump(DOME, -z + 0.8 * n1(x * 0.6, z * 0.6), x + 0.4 * n2(x * 0.7, z * 0.7)) > 0.55;
+function terraceSE(x, z) {
+  if (x < 40.4 || x > 48.6 || Math.abs(z) > 40) return 0; const s = -z + 0.7 * n1(x * 0.3, z * 0.3), d = x + 0.5 * n2(x * 0.4, z * 0.4); let h = 0; for (const H of HUMPS) h = Math.max(h, lump(H, s, d));
+  const t = lump(DOME, s, d); if (t > 0.2) h = Math.max(h, t + 0.16 * n3(x * 0.7, z * 0.7) + 0.22 * (Math.round((t + 0.5 * n1(z * 0.5, 4)) / 0.42) * 0.42 - t) + 0.09 * n1(x * 2.1, z * 2.1));
+  return h - 0.5 * Math.max(0, n2(z * 0.42, 7)) ** 2 * smooth(48, 45, x);
+}
 export function height(x, z) {
   const ax = Math.abs(x), az = Math.abs(z), d = Math.max(ax, az);
   const wob = fbm2(n2, x * 0.06, z * 0.06, 3) * 0.5 * (d < 34 ? 1 : 0.25);
@@ -86,6 +99,7 @@ export function height(x, z) {
   h -= slope * g * g * mix(0.45, 1.1, smooth(28, 40, d)) * smooth(3, 14, r);
   h += fbm2(n1, x * 0.35, z * 0.35, 3) * 0.09 * (0.4 + slope) + fbm2(n3, x * 1.1, z * 1.1, 2) * 0.04;
   if (d < 34) { const o = Math.max(smooth(23, 25, z) * smooth(14, 9, x), smooth(-25.5, -27, x), smooth(32.5, 34, d)); h = mix(mound(x, z), h, o); }
+  h += terraceSE(x, z);
   // the stump of the upper temple: a steep block of mud wall standing over everything
   const jag = fbm2(n2, x * 0.22, z * 0.22, 2) * 0.35, slump = 24.2 - 2.9 * smooth(-1.2, 6.5, x) - 0.6 * smooth(12, 9, z) + fbm2(n1, x * 0.2, z * 0.2, 2) * 0.35; if (x > -1.5 && x < 9 && z > 7 && z < 21) h = Math.max(h, mix(h, slump, smooth(7, 11, z) * smooth(20.5, 15, z) * smooth(9, 5, x)));   // (its far shoulder has melted into the mound)
   if (x > 3 && x < 17 && z > 16 && z < 30) h = Math.max(h, 22.9 - 0.62 * Math.max(0, x - 5.4) - 0.34 * Math.abs(z - 22.5) + jag * 1.6 + fbm2(n1, x * 0.6, z * 0.6, 2) * 0.4);   // washed clay leans against the plastered block (r27)
@@ -99,7 +113,7 @@ export function height(x, z) {
   return h;
 }
 
-export function coreMesh(material, step = 0.38) {
+export function coreMesh(material, step = 0.31) {
   const E = 49.3, n = Math.round(2 * E / step), st = 2 * E / n, N = n + 1, H = new Float32Array(N * N), P = new Float32Array(N * N * 3), Nn = new Float32Array(N * N * 3), A = new Float32Array(N * N * 4), uv = new Float32Array(N * N * 2), ix = new Uint32Array(n * n * 6);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = E - Math.max(Math.abs(-E + i * st), Math.abs(-E + j * st)), h = height(-E + i * st, -E + j * st); H[j * N + i] = d < 0.01 ? 0 : Math.min(h, 4.7 + d * 1.1); }
   for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -107,7 +121,7 @@ export function coreMesh(material, step = 0.38) {
     const nx = (l - r) / (2 * st), nz = (u - d) / (2 * st), L = Math.hypot(nx, 1, nz), i4 = 5;
     P[q * 3] = -E + i * st; P[q * 3 + 1] = H[q]; P[q * 3 + 2] = -E + j * st; Nn[q * 3] = nx / L; Nn[q * 3 + 1] = 1 / L; Nn[q * 3 + 2] = nz / L;
     const g = (a, b) => H[Math.min(n, Math.max(0, b)) * N + Math.min(n, Math.max(0, a))], cav = (g(i - i4, j) + g(i + i4, j) + g(i, j - i4) + g(i, j + i4)) / 4 - H[q];   // hollows are darker
-    A[q * 4] = 14; A[q * 4 + 1] = Math.min(1, Math.max(0.5, 1 - cav * 0.28)); A[q * 4 + 2] = -99; uv[q * 2] = P[q * 3] + P[q * 3 + 2]; uv[q * 2 + 1] = P[q * 3 + 1];
+    A[q * 4] = inDome(P[q * 3], P[q * 3 + 2]) ? 10 : 14; A[q * 4 + 1] = Math.min(1, Math.max(0.5, 1 - cav * 0.28)); A[q * 4 + 2] = -99; uv[q * 2] = P[q * 3] + P[q * 3 + 2]; uv[q * 2 + 1] = P[q * 3 + 1];
     if (i < n && j < n) { ix[k++] = q; ix[k++] = q + N; ix[k++] = q + 1; ix[k++] = q + 1; ix[k++] = q + N; ix[k++] = q + N + 1; }
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setAttribute('aM', new Float32BufferAttribute(A, 4)); g.setIndex(new Uint32BufferAttribute(ix, 1));

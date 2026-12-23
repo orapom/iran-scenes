@@ -185,6 +185,12 @@ Two bank lines on the excavation plan inside the temenos, south-east (read off a
 (187,85); east bank (162,10) (165,21) (178,24) (182,45) (184,60) (192,65) (204,75). West of the lower end a round line x 145 to 187, z 78 to 131. The plan does not name it. Built as a gully of the
 rain, 0.55 to 1.45 m deep, running out where the temenos wall is lost, with a hollow 0.75 m deep inside the round line: what it is and its depth are **inferred**; only `today` has it.
 
+## Ravines
+The plan shades steep, folded ravines from the foot of the temenos' north-east wall outwards, about x -190 to -18, z -178 to -250 and beyond. Their beds were traced from the plan crop
+(3.6 px per metre) to about 2 m; photo w36 shows broken ground beginning just behind the wall. Depth (1.6 m at the heads, about 8 m further down) is judged by eye, not measured. Three shaded bands
+about 5 to 10 m wide run outside the north-west wall (x -228 to -246, z -133 to 160): drawn as a low bank about 1 m high, **inferred** (it could be a ditch).
+West of the courts, x -101 to -71, the plan draws no wall or edge, only thin lines of height: the earth bank there is **inferred**.
+
 ## North corner
 <a id="north-corner"></a>
 Two buildings between the temenos and the outer wall, traced from the same plan: one round (-367, -119) with a hall of about 19 × 3.4 m, a second of 11 × 3.8 m at a right angle to it, a narrow room and two

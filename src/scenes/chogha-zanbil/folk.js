@@ -21,7 +21,7 @@ const OLD = {
 export function makeFolk(c) {
   const { L, era, ctx, feet } = c, now = era === 'today', R = ctx.rng(88), at = (x, z, rot, o = {}) => ({ x, y: feet.g.height(x, z), z, rot, ...o }), P = [];
   if (now) {
-    for (const [x, z, r] of [[-2.2, 58.5, 2.9], [-2.9, 58.9, 3.3], [6.2, 60.2, 0.4], [-4.6, 66, 2.2], [66.5, 4.6, 4.5], [67.4, 5.3, 4.3], [40, 62, 1.2], [100, 74, 5.2], [101, 75, 5.2], [104, 73.8, 5.3], [118, 108, 0.6], [119, 108.6, 0.7], [62, 138, 4.6], [-62, 12, 1.4], [-61, 13, 1.2], [230, -72, 5.3], [232, -73, 5.3]]) P.push(at(x, z, r));
+    for (const [x, z, r] of [[-2.2, 58.5, 2.9], [-2.9, 58.9, 3.3], [10.6, 58.2, 0.9], [-4.6, 66, 2.2], [66.5, 4.6, 4.5], [67.4, 5.3, 4.3], [40, 62, 1.2], [100, 74, 5.2], [101, 75, 5.2], [104, 73.8, 5.3], [118, 108, 0.6], [119, 108.6, 0.7], [62, 138, 4.6], [-62, 12, 1.4], [-61, 13, 1.2], [230, -72, 5.3], [232, -73, 5.3]]) P.push(at(x, z, r));
     const m = makePeople({ points: P, palette: 'city', seed: 1250, camera: c.eye, folds: true, move: false, still: ctx.STILL, mix: { manteau: 0.34, chador: 0.16, shirt: 0.22, jacket: 0.14, tshirt: 0.06, boy: 0.04, girl: 0.04 } }); return wrap([m], c);
   }
   const put = (n, f) => { for (let i = 0; i < n; i++) { const [x, z, r] = f(i); P.push(at(x, z, r ?? R() * 6.28)); } };
@@ -40,6 +40,7 @@ export function makeFolk(c) {
   // round the camp's hearths families sit on the ground
   for (const [x, , z] of (c.hearths || [])) { const n = 1 + Math.floor(R() * 3.4), a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i * (0.9 + R() * 0.5), r = 1.0 + R() * 0.2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (P.some((p) => Math.hypot(p.x - px, p.z - pz) < 0.6)) continue; P.push(at(px, pz, a + Math.PI, { pose: 'sitCross', outfit: ['gown', 'gownMan', 'gown', 'kilt', 'kiltBoy'][Math.floor(R() * 5)] })); } }
   // walkers, some with children, on the processional way and in the great court
+  for (let i = P.length - 1; i >= 0; i--) if (P[i].pose !== 'sitCross' && (c.shelters || []).some(([x, z, r]) => Math.hypot(P[i].x - x, P[i].z - z) < r)) { const p = P[i], j = B.indexOf(p); if (j >= 0) B.splice(j, 1); P.splice(i, 1); }   // (nobody stands in a tent's cloth)
   const a = makePeople({ points: P, palette: OLD, variants: 4, seed: 1251, camera: c.eye, folds: true, move: false, still: ctx.STILL }), b = makePeople({ count: 26, area: { poly: [[96, 40], [150, 60], [150, 130], [96, 130]] }, palette: OLD, poses: { walk: 0.8, stand: 0.2 }, seed: 1252, camera: c.eye, folds: true, still: ctx.STILL, ground: (x, z) => L.height(x, z) });
   const G = wrap([a, b], c); G.add(burdens(c, B)); return G;
 }

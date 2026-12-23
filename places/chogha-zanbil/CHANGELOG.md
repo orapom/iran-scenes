@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 31: the ravines behind the north-east wall; torn brick and clay humps on the south-east terrace; the camp in yards
+- Both: five folded ravines with their heads at the foot of the temenos' north-east wall, traced from the plan (`ravines.js`, NOTES.md#ravines); before, a flat belt lay there. `today`: the low bank outside the north-west wall.
+- `today`: the south-east first terrace carries a domed mass of torn core brick, clay humps on both sides and gullies between, placed from r27 through its solved camera (r41, r42), instead of a smooth ramp with a heap of shards.
+- `today`: runnels straight down the mound with small broken lips; the brick fields are two to three times as dense, of small worn pieces half sunk in the earth (r41); near by, brick is less orange and varies more brick by brick; the block over the stair has no stripes.
+- `today`: a worn earth bank closes the courts on the west instead of a sheer cut (`court-bank.js`, inferred). Both: the dark rim round the sunken courts is gone (the ground's shading there was wrong).
+- `complete`: vault brick is laid in true courses, measured along the curve; the squares of relaid brick on the stages have toothed edges and less contrast; the camp stands in ten family groups round shared yards with ash, straw, reed screens, pens and firewood (`camp-yard.js`, inferred).
+- Reviewed by: independent Opus review of pass 30 (`reviews/2026-12-23-opus-after-pass30.md`): findings 1, 3 and 4 done; 2, 5, 6, 7 and 8 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600, side by side with the live version on a very loaded machine: the denser brick fields first cost `today` about 2 ms; with eight-faced crumbs and fewer far patches the least time was 9.1 to 10.4 ms against 8.4 to 10.2 live, `complete` 7.8 against 7.3; above the 6 ms aimed at. The pieces were rounded and grained after the walk test; day frame looked at again, no errors.
+- Left: the mound's soft swells near by (2); ruins of temples and palaces in one soft mould (6); storerooms' bare walls (7); figures near by (8); the torn, stacked paving and the tapering stone jar in the temples' court (r39); the four small marks in the royal quarter; the temenos' thicker stretch x -195 to -100; ruins and roads listed in the README.
+
 ## 2026-12-23: pass 30: brick as red as in the photos; the broken arch as one face; the western temple after the plan
 - `today`: brick and ground have the colours of r27, compared channel by channel (NOTES.md#today); the haze begins 130 m off. South and east of the ziggurat the ground is bare and stony, with a field of broken brick in the foreground of r27; the grass stays in the north and west.
 - `today`: the arched core on the north-west is one weathered wall with long level ledges under a broken top (r34, r40, f70), not a row of slabs.

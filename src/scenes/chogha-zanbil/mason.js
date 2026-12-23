@@ -136,12 +136,12 @@ export class Mason {
   // the inside of a barrel vault over x0..x1, springing at y(x) (a number or a function, so that it can climb), half-width r
   // about z; kind 'round' or 'point' (the steep, parabola-like Elamite vault). Seen from inside.
   vault(x0, x1, y, r, o = {}) {
-    const H = o.rise ?? r, K = o.k ?? 14, n = o.n ?? 1, Y = typeof y === 'function' ? y : () => y, pr = (t) => (o.kind === 'point' ? 1 - (2 * t - 1) ** 2 : Math.sin(Math.PI * t)), zz = (t) => (o.kind === 'point' ? (2 * t - 1) * r : -Math.cos(Math.PI * t) * r), zc = o.z ?? 0;
+    const H = o.rise ?? r, K = o.k ?? 14, n = o.n ?? 1, Y = typeof y === 'function' ? y : () => y, pr = (t) => (o.kind === 'point' ? 1 - (2 * t - 1) ** 2 : Math.sin(Math.PI * t)), zz = (t) => (o.kind === 'point' ? (2 * t - 1) * r : -Math.cos(Math.PI * t) * r), zc = o.z ?? 0, arc = [0]; for (let i = 0; i < K; i++) arc.push(arc[i] + Math.hypot(zz((i + 1) / K) - zz(i / K), (pr((i + 1) / K) - pr(i / K)) * H));   // (measured along the curve, so that the courses keep their height)
     for (let j = 0; j < n; j++) {
       const xa = x0 + (x1 - x0) * j / n, xb = x0 + (x1 - x0) * (j + 1) / n;
       for (let i = 0; i < K; i++) {
-        const t0 = i / K, t1 = (i + 1) / K, za = zc + zz(t0), zb = zc + zz(t1), ha = pr(t0) * H, hb = pr(t1) * H, l = Math.hypot(zb - za, hb - ha), nt = (t) => { const e = 0.01, a = Math.max(0, t - e), b = Math.min(1, t + e), dz = zz(b) - zz(a), dh = (pr(b) - pr(a)) * H, q = Math.hypot(dz, dh); return [0, -dz / q, dh / q]; }, n0 = nt(t0), n1 = nt(t1), N = [n0, n0, n1, n1];
-        this.quad([[xa, Y(xa) + ha, za], [xb, Y(xb) + ha, za], [xb, Y(xb) + hb, zb], [xa, Y(xa) + hb, zb]], N, [[xa, i * l], [xb, i * l], [xb, i * l + l], [xa, i * l + l]], { ao: 0.45, ...o });
+        const t0 = i / K, t1 = (i + 1) / K, za = zc + zz(t0), zb = zc + zz(t1), ha = pr(t0) * H, hb = pr(t1) * H , nt = (t) => { const e = 0.01, a = Math.max(0, t - e), b = Math.min(1, t + e), dz = zz(b) - zz(a), dh = (pr(b) - pr(a)) * H, q = Math.hypot(dz, dh); return [0, -dz / q, dh / q]; }, n0 = nt(t0), n1 = nt(t1), N = [n0, n0, n1, n1];
+        this.quad([[xa, Y(xa) + ha, za], [xb, Y(xb) + ha, za], [xb, Y(xb) + hb, zb], [xa, Y(xa) + hb, zb]], N, [[xa, arc[i]], [xb, arc[i]], [xb, arc[i + 1]], [xa, arc[i + 1]]], { ao: 0.45, ...o });
       }
       this.each((g, f) => g.over(f, xa, xb, zc - r, zc - r * 0.8, Y(xa) + H * 0.35, Y(xa) + H + 1));
       this.each((g, f) => g.over(f, xa, xb, zc + r * 0.8, zc + r, Y(xa) + H * 0.35, Y(xa) + H + 1));

@@ -10,6 +10,7 @@ import { valley } from './river.js';
 import { basin } from './basin.js';
 import { gully, pieces } from './gully.js';
 import { channel } from './channel.js';
+import { ravines, bank as spoil, beyond } from './ravines.js';
 
 export const meta = {
   id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -25,7 +26,7 @@ function dem(x, z) {
 const a1 = simplex2(919), a2 = simplex2(920), a3 = simplex2(921);
 
 // the basin of the royal quarter and, today, the south-western gully are drawn finer than the 8 m squares round them, which sink away under them
-const FINE = [[528, 760, -352, -16]], FINE_TODAY = [...FINE, [48, 360, 328, 568]];
+const FINE = [[528, 760, -352, -16], [-224, 16, -336, -232]], FINE_TODAY = [...FINE, [48, 360, 328, 568]];
 const within = (F, x, z) => F.some((f) => x > f[0] && x < f[1] && z > f[2] && z < f[3]);
 export function makeLand(era) {
   const today = era !== 'complete', fines = today ? FINE_TODAY : FINE;
@@ -37,7 +38,7 @@ export function makeLand(era) {
     const city = r < 900 && r > 380 && inside(OUTER, x, z) ? smooth(0, 60, nearest(OUTER, x, z, true).d) : 0; wild *= 1 - 0.8 * city;   // (inside the city the ground is even but for its basin)
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
     // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
-    const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z) * (1 - city);
+    const bad = Math.max(smooth(10, 95, beyond(x, z)) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z) * (1 - city);
     if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42), c = ridged(a3, wx * 0.0062 + 3, wz * 0.0082, 4), g = ridged(a2, wx * 0.017, wz * 0.017, 3), g2 = ridged(a1, wx * 0.036 + 9, wz * 0.036, 2); h += bad * (b * 20 + c * 10 - 18.5 - 6.5 * g * g - 3.2 * g2 * g2 * g2); }   // some round, some with a sharp crest, all of them cut by ravines and these by gullies
     return valley(x, z, h);
   };
@@ -45,7 +46,7 @@ export function makeLand(era) {
   const land = (x, z, fine = true) => {
     let h = raw(x, z), even = 1;   // (no swells under the floors of the outlying buildings)
     for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) { const w = smooth(r * 1.7, r * 0.9, d); h += (y - h) * w; even = Math.min(even, 1 - w); } }
-    h -= basin(x, z) * (today ? 1 : 0.7); if (today) h -= gully(x, z) + channel(x, z) + 0.85 * Math.exp(-(((x - 85) / 12) ** 2 + ((z - 50) / 11) ** 2));   // (the last: dug lower before the south doorway, where r27 and r41 show the ring wall at its full height)
+    h -= basin(x, z) * (today ? 1 : 0.7); h -= ravines(x, z); if (today) h += spoil(x, z); if (today) h -= gully(x, z) + channel(x, z) + 0.85 * Math.exp(-(((x - 85) / 12) ** 2 + ((z - 50) / 11) ** 2));   // (the last: dug lower before the south doorway, where r27 and r41 show the ring wall at its full height)
    
     const c = Math.max(Math.abs(x), Math.abs(z));
     // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
@@ -67,11 +68,11 @@ export const inHollow = (x, z) => x > HB[0] && x < HB[1] && z > HB[2] && z < HB[
 
 // a square grid of the land with a hole in the middle; vertices near the courts' edge are drawn onto it, those inside sink
 function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
-  const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [], down = [];
+  const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [], down = [], under = new Set();
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
-    if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
-    if (edge && z > 72 && z < 77.2 && Object.values(BAYS).some(([a, b]) => x > a - 1 && x < b + 1)) y = -8;   // (under the rooms in the ring wall and the masonry round them)
+    if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) under.add(j * N + i); }
+    if (edge && z > 72 && z < 77.2 && Object.values(BAYS).some(([a, b]) => x > a - 1 && x < b + 1)) under.add(j * N + i);   // (under the rooms in the ring wall and the masonry round them)
     y ??= L.land(x, z, st < 12);
     if (st === 8 && within(L.fines, x, z)) down.push(q);
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
@@ -79,10 +80,10 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = x0 + (i + 0.5) * st, z = z0 + (j + 0.5) * st; if (hole && x > hole[0] && x < hole[1] && z > hole[2] && z < hole[3]) continue;
-    const q = j * N + i; if (P[q * 3 + 1] < -1 && P[(q + 1) * 3 + 1] < -1 && P[(q + N) * 3 + 1] < -1 && P[(q + N + 1) * 3 + 1] < -1 && edge) continue;
+    const q = j * N + i; if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4 && under.has(q) && under.has(q + 1) && under.has(q + N) && under.has(q + N + 1)) continue;
     ix.push(q, q + N, q + 1, q + 1, q + N, q + N + 1);
   }
-  let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(ix, 1)); g.computeVertexNormals(); for (const q of down) P[q + 1] -= 5;   // (sunk after the normals, so that no dark line shows round the finer piece)
+  let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(ix, 1)); g.computeVertexNormals(); for (const q of down) P[q + 1] -= 5; for (const q of under) P[q * 3 + 1] = -8;   // (sunk after the normals, so that no dark line shows round the finer piece)
   // skirts along the outer edge and the hole's edge, so that no sky shows between a fine grid and a coarse one
   const Nn = g.attributes.normal.array, dp = [], dn = [], di = [], low = new Map(), dropped = (q) => { if (!low.has(q)) { low.set(q, N * (nz + 1) + dp.length / 3); dp.push(P[q * 3], P[q * 3 + 1] - st * 0.6, P[q * 3 + 2]); dn.push(Nn[q * 3], Nn[q * 3 + 1], Nn[q * 3 + 2]); } return low.get(q); };
   const wall = (a, b) => { const c = dropped(a), d = dropped(b); di.push(a, b, c, b, d, c, a, c, b, b, c, d); }, at = (i, j) => j * N + i;
