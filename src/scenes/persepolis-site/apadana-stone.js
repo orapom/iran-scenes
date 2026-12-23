@@ -383,6 +383,7 @@ export const APA_ROOF_GLSL = /* glsl */`
   vec2 apaRoof(vec3 P, vec3 Lw) {
     vec3 p = arLoc(P), d = arDir(Lw);
     float au = abs(p.x), av = abs(p.z);
+    if (p.y < 4.2 && p.y > -0.1 && ((au > 30.2 && av > 30.2 && max(au, av) < 54.6) || (p.z > 35.7 && p.z < 54.6 && au < 30.2))) return vec2(0.0, 0.62);   // the rooms in the towers and the stores
     if (p.y > AR_ROOF - 0.02 || max(au, av) > AR_RE || (au > AR_HO && av > AR_HO) || p.z > AR_HO) return vec2(1.0);
     bool hall = au < AR_HO && av < AR_HO;
     float tR = d.y > 0.01 ? max(AR_CEIL - p.y, 0.0) / d.y : 1e6, sun = 0.0;

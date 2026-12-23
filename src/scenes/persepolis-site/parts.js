@@ -18,7 +18,7 @@ import { ST, toSite } from './frame.js';
 import { lampU } from './stone.js';
 import { terrace } from './terrace.js';
 import { greatStairway } from './stair.js';
-import { ground, groundMaterial } from './ground.js';
+import { ground } from './ground.js';
 import { trees } from './trees.js';
 import { furniture } from './furniture.js';
 import { town } from './town.js';
@@ -31,6 +31,11 @@ import { HADISH_PARTS } from './hadish.js';
 import { TRIPYLON_PARTS } from './tripylon.js';
 import { TREASURY_PARTS } from './treasury.js';
 import { TOMB_PARTS } from './tombs.js';
+import { GARRISON_PARTS } from './garrison.js';
+import { FORT_PARTS } from './fortress.js';
+import { COURT_PARTS } from './courts.js';
+import { AROUND_PARTS } from './around.js';
+import { terraceSoil } from './terrace-soil.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md';
 const MEASURED = '2026-12-20';
@@ -57,7 +62,7 @@ export const PARTS = [
       place: { centre: [167, -3.5, 65], size: [454, 16.5, 536] }, needs: [],
       sources: [`${PLAN}#complete-west`, `${PLAN}#the-terrace`, `${PLAN}#part-1-the-west-front-and-the-great-stairway-built`, 'src/scenes/persepolis-site/terrace.js (header)'],
       cost: cost(1.4) },
-    build: (env) => terrace(masonry(env), intact(env) ? groundMaterial('soil', true) : env.groundMat, intact(env)),
+    build: (env) => terrace(masonry(env), terraceSoil(intact(env)), intact(env)),
   },
   {
     meta: { id: 'ground', fa: 'زمین و کوه رحمت', en: 'The ground and Kuh-e Rahmat',
@@ -153,6 +158,14 @@ PARTS.push(...TRIPYLON_PARTS);
 PARTS.push(...TREASURY_PARTS);
 // part 9: the tombs on the mountain (tombs.js)
 PARTS.push(...TOMB_PARTS);
+// part 10: the rest of the terrace: the garrison and the Hall of Thirty-two Columns (garrison.js)
+PARTS.push(...GARRISON_PARTS);
+// and the fortifications in the north and the east (fortress.js)
+PARTS.push(...FORT_PARTS);
+// the courts and the smaller things (courts.js)
+PARTS.push(...COURT_PARTS);
+// what lies round the terrace (around.js)
+PARTS.push(...AROUND_PARTS);
 
 // the whole scene (no ?part), for the list's footer: frame ms at the default view, day, measured as the parts' costs
 export const WHOLE = { ms: 6.4, how: 'the default view, day, 1280x800 dpr 2, preview machine', date: MEASURED };

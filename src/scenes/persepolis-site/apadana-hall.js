@@ -8,7 +8,7 @@
 //    2.6 m into the storerooms; A: the north ones with stone jambs and sills, the east and west 5.25 / 5.37 m): the
 //    jambs, lintel and sill of fresh grey limestone, a cavetto cornice over the lintel on the portico side; two timber
 //    leaves to each on pivots at the hall's side, standing open into it (as the gate; A);
-//  - the four corner towers (≈ 20 m square, A: the plan), solid here (their stairs inside not modelled), standing
+//  - the four corner towers (≈ 20 m square, A: the plan), with their rooms on the ground floor (apadana-stores-plan.js; the stairs' steps not modelled), standing
 //    3 m over the roof (A, low: as most published reconstructions); the storerooms' block between the south towers;
 //  - the roof: cedar main beams in the units' saddles (north-south over the hall and the north portico, east-west
 //    over the east and west porticoes), joists across every 0.6 m, planks, then a metre of rammed earth (A: as the
@@ -28,6 +28,10 @@ import { APA, LINES, APA_FLOOR, floorY, DOOR_SPEC, WIN_SPEC } from './apadana-pl
 import { apaComplete } from './apadana-stone.js';
 import { UNIT_Y } from './apadana-column.js';
 import { SADDLE } from './apadana-capital.js';
+import { TI, whole } from './apadana-stores-plan.js';
+import { cells, shell } from './treasury-mass.js';
+import { lid } from './treasury-timber.js';
+import { SB } from './tachara-geo.js';
 
 const HI = APA.half, HO = APA.outer, RE = 55.2, F = APA_FLOOR;
 // heights (site y): the beams' top = the joists' foot, the roof's top, the parapet, the towers
@@ -49,10 +53,11 @@ export function hallBlocks() {
   for (const [a, b] of span(-HO, HO, gapsOf('s'))) B.push([a, b, HI, HO, HALL.rt]);
   for (const [a, b] of span(-HI, HI, gapsOf('e'))) B.push([HI, HO, a, b, HALL.rt]);
   for (const [a, b] of span(-HI, HI, gapsOf('w'))) B.push([-HO, -HI, a, b, HALL.rt]);
-  for (const su of [-1, 1]) for (const sv of [-1, 1]) B.push([su < 0 ? -RE : HO, su < 0 ? -HO : RE, sv < 0 ? -RE : HO, sv < 0 ? -HO : RE, HALL.tower]);   // the towers
-  B.push([-HO, HO, HO, RE, HALL.rt]);   // the storerooms' block
+  // (the towers and the storerooms, with their rooms: storeCells())
   return B;
 }
+// the four towers and the storerooms between the southern two, with every room, corridor, door and stairwell in them (apadana-stores-plan.js), as cells for treasury-mass.js
+export const storeCells = () => { const W = whole(F, HALL.tower, HALL.rt); return { ...W, grid: cells(W.adds, W.cuts, { tol: 0.04 }) }; };
 // a doorway's frame in plan: its jambs (u0, u1, v0, v1 each) and the opening; along: the wall's direction
 export function doorFrames() {
   return DOORS.map(([side, c, w, top]) => {
@@ -108,15 +113,11 @@ export function apadanaHall(era = 'today') {
       if (p) wall.quadAuto([p[0], yb, p[1]], [q[0], yb, q[1]], [q[0], yt, q[1]], [p[0], yt, p[1]], p[2], q[2], q[2], p[2]); p = q; }
       const top = []; for (let k = 0; k <= sg; k++) { const t = -Math.PI / 2 + Math.PI * k / sg; top.push([cu + rr * (Math.cos(t) * nu - Math.sin(t) * nv), yt, cv + rr * (Math.cos(t) * nv + Math.sin(t) * nu)]); }
       for (let k = 0; k < sg; k++) wall.quadAuto([cu, yt, cv], top[k], top[k + 1], [cu, yt, cv], [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]); };
-    const mid = (HO + RE) / 2, faces = [[1, 1, 'e'], [1, -1, 'e'], [1, -1, 'n'], [-1, -1, 'n'], [-1, -1, 'w'], [-1, 1, 'w']];
+    const mid = (TI + RE) / 2, faces = [[1, 1, 'e'], [1, -1, 'e'], [1, -1, 'n'], [-1, -1, 'n'], [-1, -1, 'w'], [-1, 1, 'w']];
     for (const [su, sv, f] of faces) for (const g0 of [-6.1, 0, 6.1]) {
       for (const o of [-1, 0, 1]) { const q = g0 + o * rr * 2.08; if (f === 'n') shaft(su * mid + q, -RE, 0, -1); else shaft(su * RE, sv * mid + q, su, 0); }
       const h = rr * 3.3; if (f === 'n') bx(wall, su * mid + g0 - h, su * mid + g0 + h, F - 0.05, yb, -RE, -RE - rr - 0.06, 'ny'); else bx(wall, su * RE, su * (RE + rr + 0.06), F - 0.05, yb, sv * mid + g0 - h, sv * mid + g0 + h, 'ny');
     }
-    // each tower's doorway from its portico: a plastered recess 0.6 m deep, two closed leaves, a timber lintel
-    const D = [[HO + 7, HO, 0, -1], [HO + 7, -HO, 0, 1], [-HO - 7, HO, 0, -1], [-HO - 7, -HO, 0, 1]];
-    for (const [cu, v, , nv] of D) { const w = 1.36, h = F + 4.6; bx(door, cu - w, cu - 0.02, F, h, v, v + nv * 0.07); bx(door, cu + 0.02, cu + w, F, h, v, v + nv * 0.07);
-      bx(wood, cu - w - 0.35, cu + w + 0.35, h, h + 0.34, v, v + nv * 0.14); for (const s of [-1, 1]) bx(wall, cu + s * w, cu + s * (w + 0.3), F, h, v, v + nv * 0.12); }
   }
   // ---------------------------------------------------------------- the doorways: stone jambs, lintel, sill, cornice; the wall over
   for (const d of doorFrames()) {
@@ -175,9 +176,9 @@ export function apadanaHall(era = 'today') {
   const runU = (u0, u1, v, out, y) => { bx(wall, u0, u1, y, y + 0.85, v, v - out * PT); for (let n = Math.round((u1 - u0) / 0.95), i = 0; i < n; i++) { const u = u0 + (i + 0.5) * (u1 - u0) / n; merlonZ(pm, u, y + 0.85, v - out * PT / 2); } };
   const runV = (v0, v1, u, out, y) => { bx(wall, u, u - out * PT, y, y + 0.85, v0, v1); for (let n = Math.round((v1 - v0) / 0.95), i = 0; i < n; i++) merlon(pm, u - out * PT / 2, y + 0.85, v0 + (i + 0.5) * (v1 - v0) / n, 0.74, 1.35, 0.52); };
   const merlonZ = (gb, x, y, z) => { const hs = [0.46, 0.18, 0.18, 0.18]; for (let k = 0, y0 = y; k < 4; k++) { const ww = 0.74 * (1 - k * 0.2) / 2, y1 = y0 + 1.35 * hs[k]; gb.box(x - ww, x + ww, y0, y1, z - 0.26, z + 0.26, 'ny'); y0 = y1; } };
-  runU(-HO, HO, -RE - 0.3, -1, HALL.rt); runV(-HO, HO, RE + 0.3, 1, HALL.rt); runV(-HO, HO, -RE - 0.3, -1, HALL.rt); runU(-HO, HO, RE, 1, HALL.rt);
+  runU(-HO, HO, -RE - 0.3, -1, HALL.rt); runV(-HO, HO, RE + 0.3, 1, HALL.rt); runV(-HO, HO, -RE - 0.3, -1, HALL.rt); runU(-TI, TI, RE, 1, HALL.rt);
   for (const su of [-1, 1]) for (const sv of [-1, 1]) {   // round each tower's top
-    const ua = su < 0 ? -RE : HO, ub = su < 0 ? -HO : RE, va = sv < 0 ? -RE : HO, vb = sv < 0 ? -HO : RE;
+    const ua = su < 0 ? -RE : TI, ub = su < 0 ? -TI : RE, va = sv < 0 ? -RE : TI, vb = sv < 0 ? -TI : RE;
     runU(ua, ub, va, -1, HALL.tower); runU(ua, ub, vb, 1, HALL.tower); runV(va + PT, vb - PT, ua, -1, HALL.tower); runV(va + PT, vb - PT, ub, 1, HALL.tower);
   }
   // ---------------------------------------------------------------- the glazed frieze: the towers' outer faces and the south block
@@ -185,12 +186,14 @@ export function apadanaHall(era = 'today') {
   const gq = (p0, p1, y0, y1, n) => glazeT.quadAuto([p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y1, p1[1]], [p0[0], y1, p0[1]], n, n, n, n);
   for (const su of [-1, 1]) for (const sv of [-1, 1]) {
     const uo = su * (RE + e), vo = sv * (RE + e);
-    gq([uo, sv * HO], [uo, sv * RE], ft0, ft1, [su, 0, 0]); gq([su * HO, vo], [su * RE, vo], ft0, ft1, [0, 0, sv]);
+    gq([uo, sv * TI], [uo, sv * RE], ft0, ft1, [su, 0, 0]); gq([su * TI, vo], [su * RE, vo], ft0, ft1, [0, 0, sv]);
   }
-  glaze.quad([-HO, f0, RE + e], [HO, f0, RE + e], [HO, f1, RE + e], [-HO, f1, RE + e], [0, 0, 1]);
+  glaze.quad([-TI, f0, RE + e], [TI, f0, RE + e], [TI, f1, RE + e], [-TI, f1, RE + e], [0, 0, 1]);
 
   const mk = (gb, m, name) => { const o = shadowy(new Mesh(gb.build(), m)); o.name = name; g.add(o); return o; };
   mk(wall, mPlaster, 'apadana-hall-walls'); mk(pm, mPlaster, 'apadana-hall-merlons'); mk(sto, mStone, 'apadana-hall-doorways');
+  // the towers and the storerooms: walls round their rooms, a timber ceiling under the mass over them
+  { const W = storeCells(), b = new SB(), t = new SB(); shell(b, W.grid, { skipUnder: F }); for (const r of W.rooms) lid(t, b, r, F + 3.2, F + 3.9, { slab: false, over: 0, p: 0.7 }); mk(b, mPlaster, 'apadana-towers'); mk(t, mBeam, 'apadana-towers-ceilings'); }
   mk(wood, mBeam, 'apadana-hall-ceiling'); mk(door, mDoor, 'apadana-hall-doors');
   const gl = mk(glaze, mGlaze, 'apadana-hall-frieze'); gl.castShadow = false; mk(glazeT, mGlazeT, 'apadana-hall-frieze-towers').castShadow = false;
   site.userData = { complete: true, HALL };

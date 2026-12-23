@@ -9,6 +9,10 @@ import { terraceGroup, topH, inside } from './frame.js';
 import { vn, rnd } from './tachara-geo.js';
 import { TOMB, PLAT, BUILD, PATHS, toTomb, fromTomb, cut, REG } from './tomb-plan.js';
 import { ROCK } from './tomb-stone.js';
+import { aroundSoil } from './around-soil.js';
+import { inFort, topY } from './east-fort-ground.js';
+import { faceAt } from './east-fort-plan.js';
+import { CI, cisternY, nearCistern } from './cistern.js';
 
 const ss = MathUtils.smoothstep, mix = MathUtils.lerp;
 const D8 = (() => { const b = atob(TDEM.b64), a = new Float32Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a; })();
@@ -95,6 +99,9 @@ class Land {
   }
   build() { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new Float32BufferAttribute(this.c, 3)); g.setAttribute('aP', new Float32BufferAttribute(this.a, 2)); g.setIndex(this.i); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 }
+// under the eastern fortification's own ground (east-fort-ground.js): well below its flat tops, and below the houses' floor where the curtains stand back
+const under = (x, z, C) => { const g = groundAt(x, z, C), f = Math.max(faceAt(z, C), faceAt(z - 2.8, C), faceAt(z + 2.8, C)); return z > 205 && z < 318 && x < f + 1.9 ? -3.4 - g : Math.min(0, topY(x, z, g) - g - 0.9 * (1 - ss(x, 283, 287))); };
+const underC = (x, z, C) => { const g = groundAt(x, z, C); return nearCistern(x, z) < 5.2 ? -14 : cisternY(x, z, g) - g - 0.7; };
 export const COLLAR = { N: { u: [-28, 28], w: [-26, 62], end: 37 }, S: { u: [-26, 26], w: [-24, 47], end: 28.5 }, U: { u: [-22, 24], w: [-22, 36] } };
 const inCollar = (x, z, m = 0) => { for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), k = COLLAR[id]; if (u > k.u[0] + m && u < k.u[1] - m && w > k.w[0] + m && w < k.w[1] - m) return true; } return false; };
 // the edge of the unfinished tomb's quarry: [left, right] of the middle at w (tomb-quarry.js builds what is inside)
@@ -103,7 +110,7 @@ export function tombLand(era = 'today') {
   const C = era === 'complete', site = terraceGroup('tomb-land'), L = new Land(C), S = 2.7;
   // the slope in strips, leaving out what the finer meshes round the tombs cover
   const strip = (x0, x1, z0, z1, s) => { const nx = Math.ceil((x1 - x0) / s), nz = Math.ceil((z1 - z0) / s), dx = (x1 - x0) / nx, dz = (z1 - z0) / nz, sk = (i, j) => inCollar(x0 + (i + 0.5) * dx, z0 + (j + 0.5) * dz, s * 1.1);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx;) { if (sk(i, j)) { i++; continue; } let e = i; while (e < nx && !sk(e, j) && e - i < 16) e++; const n = e - i; L.patch((a, b) => [x0 + (i + a * n) * dx, z0 + (j + b) * dz], n, 1, (a, b, x, z) => (inCollar(x, z, 0.2) ? -0.5 : 0)); i = e; } };
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx;) { if (sk(i, j)) { i++; continue; } let e = i; while (e < nx && !sk(e, j) && e - i < 16) e++; const n = e - i; L.patch((a, b) => [x0 + (i + a * n) * dx, z0 + (j + b) * dz], n, 1, (a, b, x, z) => (inCollar(x, z, 0.2) ? -0.5 : inFort(x, z) ? under(x, z, C) : nearCistern(x, z) < CI.r ? underC(x, z, C) : 0)); i = e; } };
   strip(270.6, 470, 18, 349, S); strip(205, 470, 349, 560, 3.4); strip(470, 541, 18, 560, 6); strip(-40, 200, 560, 920, 5); strip(200, 541, 560, 920, 8);
   // round the tombs: behind and over the facade, left and right of the cut, before it
   for (const id of ['N', 'S']) { const k = COLLAR[id], P = (u, w) => { const q = fromTomb(id, u, 0, w); return [q[0], q[2]]; }, F = REG.out + 0.05, n = 0.85, [u0, u1] = k.u, [w0, w1] = k.w, nw = Math.ceil((k.end - F) / n), T = (s) => (a, b) => { const w = mix(F, k.end, b), c = cut(id, w)[s < 0 ? 0 : 1]; return s < 0 ? P(mix(u0, c, a), w) : P(mix(c, u1, a), w); };
@@ -112,7 +119,7 @@ export function tombLand(era = 'today') {
   { const id = 'U', k = COLLAR.U, P = (u, w) => { const q = fromTomb(id, u, 0, w); return [q[0], q[2]]; }, F = -1.0, E = 27, [u0, u1] = k.u, [w0, w1] = k.w, c0 = pit(F), ce = pit(E); L.patch((a, b) => P(mix(u0, c0[0], a), mix(w0, F, b)), 26, 34); L.patch((a, b) => P(mix(c0[0], c0[1], a), mix(w0, F, b)), 20, 34); L.patch((a, b) => P(mix(c0[1], u1, a), mix(w0, F, b)), 28, 34);
     for (const s of [0, 1]) L.patch((a, b) => { const w = mix(F, E, b), c = pit(w)[s]; return s ? P(mix(c, u1, a), w) : P(mix(u0, c, a), w); }, 28, 40); L.patch((a, b) => P(mix(u0, ce[0], a), mix(E, w1, b)), 26, 14); L.patch((a, b) => P(mix(ce[0], ce[1], a), mix(E, w1, b)), 26, 14); L.patch((a, b) => P(mix(ce[1], u1, a), mix(E, w1, b)), 26, 14); }
   boulders(L, C);
-  const mat = landMaterial(C), m = new Mesh(L.build(), mat); m.name = 'tomb-slope'; m.receiveShadow = false; ROCK.N.hook(m); site.add(m); site.userData.ground = m;
+  const mat = C ? landMaterial(C) : aroundSoil(landMaterial(C), true), m = new Mesh(L.build(), mat); m.name = 'tomb-slope'; m.receiveShadow = false; ROCK.N.hook(m); site.add(m); site.userData.ground = m;
   site.add(bushes(C)); return site;
 }
 // the site's soil and rock (ground.js) with what one sees standing on it: blocks parted by dark cracks, lichen, straw-yellow grass in the earth between, the ways pale and trodden
@@ -158,7 +165,7 @@ function boulders(L, C) {
 function bushes(C) {
   const r = rnd(C ? 5.9 : 5.3), g = new IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.7 + 0.55 * vn(x * 2.6 + 3, y * 2.6, z * 2.6); p.setXYZ(i, x * k, Math.max(-0.25, y * k * 0.72), z * k); } g.computeVertexNormals();
   const L = [], add = (x, z, s, t) => L.push([x, groundAt(x, z, C), z, s, t]); let n = 0;
-  while (L.length < 1700 && n++ < 9000) { const near = r() < 0.45, id = near ? (r() < 0.55 ? 'N' : 'S') : null, q = near ? fromTomb(id, (r() - 0.5) * 60, 0, -24 + r() * 80) : [274 + r() * 180, 0, 30 + r() * 480], x = q[0], z = q[2]; if (onPath(x, z) < 1.7 || rect(BUILD.S, x, z) < 1.2 || (platX(x, z) > 293 && x < 326 && z > 113 && z < 163) || (x < 292 && r() < 0.6)) continue; let hole = false; for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > 1.6 && w < COLLAR[i].end + 1) { const c = cut(i, w); if (u > c[0] - 0.7 && u < c[1] + 0.7) hole = true; } } if (hole || vn(x * 0.08, z * 0.08, 6) < 0.4) continue; add(x, z, 0.12 + r() * r() * 0.42, r()); }
+  while (L.length < 1700 && n++ < 9000) { const near = r() < 0.45, id = near ? (r() < 0.55 ? 'N' : 'S') : null, q = near ? fromTomb(id, (r() - 0.5) * 60, 0, -24 + r() * 80) : [274 + r() * 180, 0, 30 + r() * 480], x = q[0], z = q[2]; if (onPath(x, z) < 1.7 || rect(BUILD.S, x, z) < 1.2 || (platX(x, z) > 293 && x < 326 && z > 113 && z < 163) || (x < 292 && r() < 0.6) || inFort(x, z) || nearCistern(x, z) < CI.r) continue; let hole = false; for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > 1.6 && w < COLLAR[i].end + 1) { const c = cut(i, w); if (u > c[0] - 0.7 && u < c[1] + 0.7) hole = true; } } if (hole || vn(x * 0.08, z * 0.08, 6) < 0.4) continue; add(x, z, 0.12 + r() * r() * 0.42, r()); }
   for (let k = 0; k < 260; k++) { const [x, , z] = fromTomb('U', (r() - 0.5) * 70, 0, -30 + r() * 80), [u, w] = toTomb('U', x, z), c = pit(w); if (w > 1.5 && w < 28 && u > c[0] - 0.6 && u < c[1] + 0.6) continue; if (Math.abs(u) < 7.5 && w > -1.6 && w < 2) continue; add(x, z, 0.1 + r() * r() * 0.35, r()); }
   // in patches of about 90 m, so that those far off or out of sight are left out of the frame (far.js)
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), o = new Object3D(), c = new Color(), all = new Group(), by = new Map(); all.name = 'tomb-bushes'; for (const q of L) { const k = `${Math.floor(q[0] / 90)} ${Math.floor(q[2] / 90)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(q); }

@@ -3,10 +3,8 @@
 // As it stands today (PLAN.md "Part 3"): the rock-cored platform 2.6 m over the courtyards north and east, its
 // retaining walls in the same fitted grey limestone as the terrace front (courses 0.6-1.0 m, the top course a row of
 // big dressed blocks, some of them lost or broken back), on the north from the terrace's west edge to the NE corner
-// and on the east to the south side, where the ground is at the floor's level; the top gravelled. On it the walls'
-// lines are marked today as low beds of earth inside stone kerbs: the hall's 5.32 m walls with their doorways (two
-// north, one east, one west, two south), the porticoes' side walls, the four corner towers (their ground a little
-// higher, rough with the mud-brick debris), the storerooms along the south. The west forecourt runs at the same level
+// and on the east to the south side, where the ground is at the floor's level; the top gravelled. On it the walls,
+// towers and storerooms of mud brick, low footings today, are apadana-stores.js. The west forecourt runs at the same level
 // to the terrace's edge.
 import { Mesh } from 'three';
 import { terraceGroup } from './frame.js';
@@ -123,47 +121,7 @@ export function apadanaPlatform(era = 'today') {
     void mGravel;
   }
 
-  // ------------------------------------------------------------------ the walls' lines today: low kerbed beds
-  {
-    const gk = new GB(), gm = new GB();
-    // a bed between (ua, va) and (ub, vb), h high, kerbs 0.28 m wide round it; the earth inside a little domed
-    const bed = (ua, va, ub, vb, h = 0.24, rough = 0) => {
-      const fy = floorY((ua + ub) / 2);
-      const kw = 0.28, y1 = fy + h;
-      const box = (a0, b0, a1, b1, yb, yt) => {
-        const [x0, z0] = at(a0, b0), [x1, z1] = at(a1, b1);
-        gk.box(Math.min(x0, x1), Math.max(x0, x1), yb, yt, Math.min(z0, z1), Math.max(z0, z1));
-      };
-      box(ua, va, ub, va + kw, fy - 0.1, y1); box(ua, vb - kw, ub, vb, fy - 0.1, y1);
-      box(ua, va + kw, ua + kw, vb - kw, fy - 0.1, y1); box(ub - kw, va + kw, ub, vb - kw, fy - 0.1, y1);
-      // the earth: a low dome in 1 m cells
-      const nu = Math.max(1, Math.round((ub - ua - 2 * kw) / 1.2)), nv = Math.max(1, Math.round((vb - va - 2 * kw) / 1.2));
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-        const p = (ii, jj) => {
-          const uu = ua + kw + (ub - ua - 2 * kw) * ii / nu, vv = va + kw + (vb - va - 2 * kw) * jj / nv;
-          const edge = Math.min(ii, nu - ii, jj, nv - jj) > 0 ? 1 : 0;
-          const [x, z] = at(uu, vv);
-          return [x, y1 - 0.04 + edge * (0.05 + rough * (0.25 + 0.35 * Math.sin(uu * 0.9) * Math.cos(vv * 0.7))), z];
-        };
-        gm.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j));
-      }
-    };
-    const H = APA.half, O = APA.outer;
-    // the hall's walls, with their doorways: north two (u ±8.65, 4.6 m), south two (2.6 m), east and west one (5.3 m)
-    const span = (a0, a1, gaps) => { const out = []; let s = a0; for (const [c, w] of gaps.sort((x, y) => x[0] - y[0])) { out.push([s, c - w / 2]); s = c + w / 2; } out.push([s, a1]); return out; };
-    for (const [s0, s1] of span(-O, O, [[-8.65, 4.6], [8.65, 4.6]])) bed(s0, -O, s1, -H);
-    for (const [s0, s1] of span(-O, O, [[-8.65, 2.6], [8.65, 2.6]])) bed(s0, H, s1, O);
-    for (const [s0, s1] of span(-H, H, [[0, 5.3]])) { bed(-O, s0, -H, s1); bed(H, s0, O, s1); }
-    // the porticoes' end walls (against the towers) and the towers: rough, higher ground of mud-brick debris
-    for (const su of [-1, 1]) for (const sv of [-1, 1]) {
-      const ua = su < 0 ? -E + 0.4 : O, ub = su < 0 ? -O : E - 0.4, va = sv < 0 ? -E + 0.4 : O, vb = sv < 0 ? -O : E - 0.4;
-      bed(ua, va, ub, vb, 0.35, 1);
-    }
-    // the storerooms along the south between the towers: a row of small rooms, their walls as low beds
-    for (let u = -O; u < O - 1; u += 7.1) { bed(u, O + 0.2, u + 0.9, E - 0.6, 0.3); }
-    bed(-O, E - 1.6, O, E - 0.6, 0.3);
-    site.add(shadowy(new Mesh(gk.build(), mKerb)), shadowy(new Mesh(gm.build(), mMud)));
-  }
+  // (the walls' lines, the towers and the storerooms: apadana-stores.js)
   site.userData.mats = { mWall, mTop, mGravel, mKerb };
   return site;
 }

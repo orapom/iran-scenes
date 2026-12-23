@@ -4,9 +4,10 @@
 // terrace, and Kuh-e Rahmat behind it: bare grey-tan limestone in beds dipping gently, ledges and gullies, scree
 // fans at its foot. Terrace frame for the near ground (5 m grid), site frame for the far land (30 m grid).
 import { completeLight, torchU } from './complete-light.js';
-import { Mesh, MeshStandardMaterial, Group, InstancedMesh, Object3D, IcosahedronGeometry, MathUtils, Color } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, Object3D, IcosahedronGeometry, MathUtils, Color } from 'three';
 import { GB } from './geo.js';
 import { ST, terraceGroup, inside, edgeDist, toTerrace } from './frame.js';
+import { aroundSoil } from './around-soil.js';
 import { noiseTex, lampU, LAMP_GLSL } from './stone.js';
 import { rng } from '../../tex.js';
 import { DEM } from './dem.js';
@@ -55,6 +56,9 @@ const foot = (tz) => 288 + 30 * (fbm(nC, tz / 160, 2.3, 3) - 0.5) + (tz < -60 ? 
 export function landH(x, z, complete = false) {
   let h = ST.yPlain + (x + 8) * 0.0035 + (fbm(nA, x / 90, z / 90, 4) - 0.5) * 0.7;
   h += SS(-z, 72, 128) * (8.5 + 3 * fbm(nB, x / 60, z / 60, 3)) * SS(x, -70, 15) + SS(-z, 128, 300) * (6 + 5 * fbm(nB, x / 120, z / 120, 3)) * SS(x, -120, 40);    // the spur north of the terrace
+  // the hillside climbing along the terrace's north wall to the mountain (the satellite's shadows of that wall, 4 to 9 m high; D), and the yard in the south-east, nearly up to the terrace's low part: cars drive in there (T)
+  if (x > 40 && z < 60 && z > -230) { const e = SS(x, 60, 250) * 6.5 + SS(x, 235, 300) * 7 + Math.max(0, x - 285) * 0.24 * (1 - SS(x, 420, 640)), w = SS(z, -230, -120) * (1 - SS(z, 14, 60)) * SS(x, 40, 90) * (1 - SS(x, 420, 640)); h += w * Math.max(0, ST.yPlain + e - h); }
+  if (x > 95 && x < 420 && z > 320 && z < 520) { const w = SS(x, 100, 165) * (1 - SS(x, 300, 420)) * SS(z, 325, 350) * (1 - SS(z, 392, 505)); h += w * Math.max(0, ST.yPlain + 6.9 + 1.6 * (1 - SS(z, 358, 402)) + 0.035 * Math.max(0, x - 230) - h); }
   const d = x - foot(z);
   if (d > -40) {
     // Kuh-e Rahmat from the elevation data (dem.js): its real distance and height; the data's 30 m cells carry the
@@ -77,6 +81,7 @@ export function landH(x, z, complete = false) {
     const apron = (1 - SS(Math.abs(z), 12, 35)) * SS(x, -80, -15);
     return h + (ST.yPlain - h) * apron;
   }
+  { const w = SS(x, -270, -182) * (1 - SS(x, -170, -150)) * (1 - SS(Math.abs(z - 3), 11, 24)); if (w > 0) h += w * (ST.yPlain - 0.08 - h); }   // the walk's paving runs out level into the road
   { const w = 1 - SS(gravelD(x, z), -2, 4); if (w > 0) h += (ST.yPlain - 0.05 + (h - ST.yPlain) * 0.03 - h) * w; }   // the gravel lies flat, its edge eased into the loam
   if (inPave(x, z, 3)) h = Math.min(h, ST.yPlain - 0.06);
   return h;
@@ -376,7 +381,13 @@ export function ground(complete = false) {
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
     const geo = g.build(); smoothNormals(geo);
-    const m = new Mesh(geo, soil); m.receiveShadow = true; near.add(m);
+    // two meshes: what the opening view stands on keeps the plain soil, the rest carries the roads and the tent city's earth (around-soil.js)
+    const far = (x, z) => !complete && (x < -108 || z > 248);
+    for (const side of complete ? [false] : [false, true]) {
+      const q = new BufferGeometry(), P = geo.attributes.position, keep = []; for (let i = 0; i < P.count; i += 3) if (far((P.getX(i) + P.getX(i + 1) + P.getX(i + 2)) / 3, (P.getZ(i) + P.getZ(i + 1) + P.getZ(i + 2)) / 3) === side) keep.push(i, i + 1, i + 2);
+      for (const [k, at] of Object.entries(geo.attributes)) { const n = at.itemSize, A = new Float32Array(keep.length * n); keep.forEach((v, j) => { for (let c = 0; c < n; c++) A[j * n + c] = at.array[v * n + c]; }); q.setAttribute(k, new Float32BufferAttribute(A, n)); }
+      q.computeBoundingSphere(); const m = new Mesh(q, side ? aroundSoil(groundMaterial('soil')) : soil); m.receiveShadow = true; near.add(m);
+    }
     // the plaza and the avenue
     if (!complete) {
       const gp = new GB();

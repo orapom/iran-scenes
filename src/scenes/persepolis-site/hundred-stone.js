@@ -15,7 +15,7 @@ export const NLH = 10;   // lamps a light (the Tachara's shader loops over as ma
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-function makeLight(name, { centre, half, size, far = 420, sky }) {
+export function makeLight(name, { centre, half, size, far = 420, sky }) {
   const u = {
     taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
     taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
@@ -35,7 +35,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     }
     const c = toSite(...centre); cam.position.copy(c).addScaledVector(dir, far / 2); cam.lookAt(c); cam.updateMatrixWorld();
     const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+    for (const m of mine) { m.updateWorldMatrix(true, false); let q; if (m.isInstancedMesh) { q = m.clone(); q.geometry = m.userData.full || m.geometry; q.material = mat; q.count = m.count; q.onBeforeRender = () => {}; } else q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
     mat.dispose();
@@ -101,6 +101,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     ground: (mode, p) => adopt(taLight(gateGroundMaterial(mode, p), { roof: true })),
     lit: (m, o) => adopt(taLight(m, o)),
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
+    also: (o) => { o?.traverse((m) => { if (m.isMesh && m.castShadow) addCaster(casters, m); }); },   // what belongs to another light but shades this one's things
     touch: () => { dirty = true; },
     hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
   };

@@ -56,6 +56,8 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | Apadana ground | `apadana-ground.js` | rails, walks, signs, 16 floodlights |
 | debug camera | `fly.js` | `?fly=1` free camera |
 | scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
+| the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |
+| round the terrace | `south-houses*.js`, `mountain-wall.js`, `south-today.js`, `west-today.js`, `tent-city.js`, `pine-woods.js`, `around-soil.js`, `kit.js`, `around.js` | traced on the satellite; today's buildings plain |
 
 Measurements: `NOTES.md` here (copied from `src/scenes/persepolis-site/PLAN.md`, the master list).
 
@@ -77,6 +79,7 @@ Apadana's night has no night photo to check against.
   `PLAN.md` "Complete west". The Apadana's complete state is briefed but not built.
 
 ## Known gaps
+- What of the real place is not here yet: NOTES.md, "In the real place, not here yet".
 - Frame time over budget at the desktop default view (see below), mostly the mountain's shader.
 - Colossi (both eras): stand like free statues on narrow plinths instead of carved from the jamb's block; bodies thin,
   legs short, man-bull wings a fan of ribs; complete faces are interpretations (bull's jaw boxy, man-bull's ears too

@@ -5,6 +5,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: what was missing on the terrace and round it
+- **Added on the terrace:** the garrison's row of rooms, the Hall of Thirty-two Columns with its portico and the rooms east of the Unfinished Gate; the north fortification with its great bastion; the eastern fortification's towers and curtains
+  with the garrison's houses; the terrace's true stepped northern and southern edges and the north-western hill at its measured heights; the Apadana's four towers and southern storerooms with their rooms, its hall's walls as they lie today; new
+  ground for the courts; the found stones, ropes, huts, griffin capital, the shelter over the Tachara's reliefs, the rock-cut cistern. Today and as built from one plan each.
+- **Added round it:** four excavated houses on the southern plain, the south-western pavilion and the southern inner wall; the wall over the mountain; today's garden, offices and roads in the south, the tent city of 1971, the pine woods, the hotel,
+  the visitors' court and the seats of the evening show in the west. None of today's things stands in the complete state.
+- **Map:** 39 places added, 8 flags taken back where only a stand-in stood, then 166 of 183 built (the hotel, the visitor houses, the ticket office and the southern offices are plain boxes and stay "not built yet"); what is still missing is listed in NOTES.md.
+- **Also:** treetops by the museum no longer count as ground to walk on; the Apadana's towers are 25.5 m square as on the plan, not 20.
+- **Checked by the builder:** both states, day and night, desktop and phone (three views), walks through every new building, console clean. Opening view (today, dpr 2, GPU
+  finished, one page at a time, three rounds in turn): least 9.9 ms before, 10.5 after, medians about a tenth higher; the machine was loaded, so measure again on a quiet one. Geometry 508 / 542 MB. 
+- **Reviewed by the orchestrator** in both states by day and today by night, at ten of the new places; the era switch five times, no errors. Codex: unavailable. Not scored yet.
+- **Left:** plastered walls as built are bare and clean, today's restored walls smooth; the moat, three mounds of towers, the north-eastern rock scarp, the drains; the wall's way down the mountain in the south; heights as built are mostly guesses; modern buildings are plain.
+
 ## 2026-12-23: every part scored by an independent reviewer
 - 16 parts, both eras, against the photographs: `reviews/2026-12-23-opus.md`, rows in `SCORES.csv`. Whole: today 5.5 / 6 (realism / accuracy), complete 4.5 / 5.5.
 - The tombs' last pass: fronts 6 / 6.5 to 6.5 / 7, unfinished tomb 5 / 5.5 to 5.5 / 5.5, chambers and the complete fronts unchanged.

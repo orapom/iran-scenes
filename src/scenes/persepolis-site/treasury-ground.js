@@ -6,7 +6,8 @@ import { Mesh, MeshBasicMaterial, CylinderGeometry, LatheGeometry, Vector2, Vect
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { T_AT, T_ROOMS, T_COURTS, T_DOORS, H_ROOMS, H_COURTS, H_DOORS, MUSEUM, RELIEF, floorY, treasuryGroup, yT, yW } from './treasury-plan.js';
 import { SB, vn, rnd } from './tachara-geo.js';
-import { topH, toSite, toTerrace } from './frame.js';
+import { southEdge, topH, toSite, toTerrace } from './frame.js';
+import { houseY } from './east-fort-ground.js';
 import { lampU } from './stone.js';
 import { groundH as hundredH } from './hundred-ground.js';
 import { groundAt as tripylonH } from './tripylon-ground.js';
@@ -20,20 +21,19 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { fireGlow } from './complete-light.js';
 
 const ss = MathUtils.smoothstep, ni = (q) => (q.index ? q.toNonIndexed() : q), merge = (a) => mergeGeometries(a.map(ni)), Pt = (x, y, z) => toSite(x, y, z);
-const EAST = 262.6, BANK = 270.5, southEdge = (x) => (x < 140 ? 345 + 3 * (x + 10) / 150 : 348 - 8 * (x - 140) / 135);
+const BANK = 270.5;
 // the cut's western side, from north to south: [x, z0, z1]
-const CUT = [[138.05, 199.3, 229.5], [132.95, 229.5, 256.0], [125.7, 256.0, 297.2], [129.5, 297.2, 349]];
+const CUT = [[138.05, 199.3, 229.5], [132.95, 229.5, 256.0], [125.7, 256.0, 297.2], [129.5, 297.2, 363]];
 const west = (z) => (CUT.find(([, a, b]) => z >= a && z < b) || CUT[CUT.length - 1])[0];
-const FORT = -0.2;   // the head of the mud wall along the eastern street: it stands in for the eastern fortification until that is built
 // the street's and the open ground's level at (x, z)
 export function baseY(x, z) {
-  let y = floorY(x, z) - 0.03; if (x > 171.1 || z < 199.4) y = MathUtils.lerp(hundredH(x, 199.0) + 0.02, y, ss(z, 199.8, 204.6)); if (x > EAST) y = MathUtils.lerp(FORT - 0.2, topH(x, z) + 0.03, Math.min(1, (x - EAST) / (BANK - EAST))); return y;
+  let y = floorY(x, z) - 0.03; if (x > 171.1 || z < 199.4) y = MathUtils.lerp(hundredH(x, 199.0) + 0.02, y, ss(z, 199.8, 204.6)); if (x > 257.5) y = MathUtils.lerp(y, topH(x, z) + 0.03, Math.min(1, (x - 257.5) / (BANK - 257.5))); if (z > 205.6 && x > 258.4) y = houseY(x, z, topH(x, z) + 0.03); return y;
 }
 const upper = (x, z, C) => (z < 231 && x > 100 ? Math.max(tripylonH(Math.min(x - TP.cx, 20.4), Math.min(z - TP.cz, 33.4), C), -2.4) : topH(x, z)) + 0.04;   // the ground held up in the west
 export function sinkTreasury(front, others) {
-  const low = (x, z) => z > 199.5 && x > west(z) && x < BANK && z < southEdge(x) + 3;
+  const low = (x, z) => z > 199.5 && x > west(z) && x < (z > 206 && z < 318 ? 276.6 : BANK) && z < Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) + 3;
   front?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.userData.sunkR) return; o.userData.sunkR = true; let n = 0;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y < -19 || !(low(x, z) || (z < 297.2 && low(x + 6.5, z)))) continue; const wall = z > southEdge(x) - 4.5;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y < -19 || !(low(x, z) || (z < 297.2 && low(x + 6.5, z)))) continue; const wall = z > Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) - 4.5;
       if (wall) { const kh = ss(z, 294.2, 294.8) * (1 - ss(x, 126, 142)), done = kh * (topH(x, z) - yS + 0.35); p.setY(i, y - Math.max(0, (topH(x, z) - baseY(x, z) + 0.3) - done) * (1 - ss(x, 264, BANK))); } else p.setY(i, Math.min(y, Math.min(baseY(x, z), baseY(x - 1.5, z), baseY(x, z - 1.5)) - 0.35)); n++; }
     if (n) { p.needsUpdate = true; if (o.geometry.attributes.color) o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
   const v = new Vector3(); for (const q of others) q?.traverse((o) => { const g = o.geometry?.attributes?.position, k = /^hundred-(floor-earth|street)$/.test(o.name) ? 1 : /^tripylon-court/.test(o.name) ? 2 : o.name === 'hadish-south-stone' ? 3 : 0; if (!g || !k || o.userData.sunkR) return; o.userData.sunkR = true; o.updateWorldMatrix(true, false); let n = 0;
@@ -45,8 +45,8 @@ export function treasuryGround(era = 'today', SUN = null) {
   const bump = (x, z) => (C ? 0 : 0.07 * (vn(x * 0.31, z * 0.31, 3) - 0.5) + 0.02 * (vn(x * 1.3, z * 1.3, 2) - 0.5)), H = (x, z) => baseY(x, z) + bump(x, z) * (z > 200 ? 1 : 0);
   // ---------------------------------------------------------------- streets and open ground, in strips so that the cut's edges stay sharp
   const patch = (x0, x1, z0, z1, s = 1.3) => st.grid((a, b) => { const x = x0 + (x1 - x0) * a, z = z0 + (Math.min(z1, southEdge(x) - 0.4) - z0) * b; return [x, H(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0);
-  CUT.forEach(([x0, z0, z1]) => { patch(x0, 176.6, z0, Math.min(z1, 349), 1.4); }); patch(176.6, 254.2, 199.3, 205.1); patch(176.6, 254.2, 338.9, 349); patch(254.2, 261.9, 199.3, 349, 1.5); bank.grid((a, b) => { const x = 261.8 + 9.2 * a, z = 205.5 + (southEdge(x) - 1 - 205.5) * b; return [x, baseY(Math.max(x, EAST + 0.001), z) + bump(x, z) * 3, z]; }, 8, 90, [0, 1, 0], 0.5, 0); patch(261.9, 271, 199.3, 205.6, 1.2);
-  st.grid((a, b) => { const x = -8.5 + 138.1 * a, z = 340.9 + (southEdge(x) - 341.3) * b; return [x, yW + 0.01 + bump(x, z), z]; }, 92, 4, [0, 1, 0], 0.5, 0);
+  CUT.forEach(([x0, z0, z1]) => { patch(x0, 176.6, z0, Math.min(z1, 363), 1.4); }); patch(176.6, 254.2, 199.3, 205.1); patch(176.6, 258.6, 338.9, 356); patch(254.2, 258.6, 199.3, 339, 1.5); patch(258.5, 262.0, 199.3, 205.7, 1.5); bank.grid((a, b) => { const x = 258.4 + 14 * a, z = 340.8 + (southEdge(x) - 1 - 340.8) * b; return [x, baseY(x, z) + bump(x, z) * 3, z]; }, 10, 8, [0, 1, 0], 0.5, 0); patch(261.9, 271, 199.3, 205.6, 1.2);
+  st.grid((a, b) => { const x = 31.4 + 98.2 * a, z = 340.9 + (southEdge(x) - 341.3) * b; return [x, yW + 0.01 + bump(x, z), z]; }, 92, 4, [0, 1, 0], 0.5, 0);
   // ---------------------------------------------------------------- the rooms' and courts' floors
   const T = (q) => [q[0] + T_AT[0], q[1] + T_AT[0], q[2] + T_AT[1], q[3] + T_AT[1]], floor = (b, q, e = 0.06, up = 0.03) => { const [x0, x1, z0, z1] = [q[0] - e, q[1] + e, q[2] - e, q[3] + e], ramp = x1 > 129 && x0 < 134 && z1 > 296, s = C && !ramp ? 60 : ramp ? 0.7 : 1.5; b.grid((a, c) => { const x = x0 + (x1 - x0) * a, z = z0 + (z1 - z0) * c; return [x, floorY(x, z) + up + bump(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0); };
   for (const q of [...T_ROOMS, ...T_DOORS]) floor(C ? red : rm, T(q)); for (const q of T_COURTS) floor(C ? st : rm, T(q), 0, 0.01);
@@ -58,8 +58,8 @@ export function treasuryGround(era = 'today', SUN = null) {
   const hold = (x0, z0, x1, z1, n) => { const L = Math.hypot(x1 - x0, z1 - z0), ex = (x1 - x0) / L, ez = (z1 - z0) / L; for (let s = 0; s < L - 0.05;) { const w = Math.min(L - s, 0.8 + r() * 1.3), x = x0 + ex * (s + w / 2), z = z0 + ez * (s + w / 2), top = upper(x - n[0] * 0.8, z - n[1] * 0.8, C), foot = baseY(x + n[0], z + n[1]) - 0.3; for (let y = foot; y < top - 0.02;) { const h = Math.min(top - y, 0.42 + r() * 0.35), h1 = top - y - h < 0.2 ? top - y : h; sb.at((a, b, d) => [x0 + ex * (s + a) - n[0] * d, b, z0 + ez * (s + a) - n[1] * d]);
     if (C) sb.box(0.004, w - 0.004, y, y + h1 - 0.006, 0, 0.7, { id: r(), fin: 0.4 }); else sb.rock(0.01, w - 0.01, y, y + h1 - 0.01, 0.02 + r() * 0.05, 0.75, { id: r(), fin: 1.1, amp: 0.06, wear: 0.03, step: 0.6, seed: s + y * 3, skip: '-y +d' }); y += h1; } s += w; } sb.at((a, b, d) => [a, b, d]); };
   hold(CUT[0][0], 200.0, CUT[0][0], 229.5, [1, 0]); hold(CUT[0][0], 229.5, CUT[1][0], 229.5, [0, 1]); hold(CUT[1][0], 229.5, CUT[1][0], 256, [1, 0]); hold(CUT[1][0], 256, CUT[2][0], 256, [0, 1]); hold(CUT[2][0], 256, CUT[2][0], 297.2, [1, 0]);
-  // the eastern street's far side: a tall wall of mud brick in stretches set forward and back
-  { const f = new SB(), A = []; for (const [z0, z1, x] of [[205.2, 226, 260.2], [226, 246, 260.9], [246, 270, 259.9], [270, 296, 260.9], [296, 318, 260.1], [318, 338.5, 260.8]]) A.push({ r: [x, 262.6, z0, z1], y0: 0, y1: 1 }); const q = cells(A, [], { tol: 0.05 }); if (C) shell(f, { ...q, L: q.L.map((l) => (l.length ? [yT - 0.5, FORT + 0.6] : [])) }); else capped(f, q, { h: FORT - yT - 0.35, floor: floorY, seed: 5, step: 1.1 }); const o = new Mesh(f.build(), C ? plasterWhole() : mudCap()); o.name = 'treasury-east-wall'; casts(o); hook(o); g.add(o); }
+  // beside the way up out of the street: the bank's cut side, in rough blocks
+  for (let x = 262; x < 270.9; x += 0.9) { const t = baseY(x + 0.45, 203) + 0.02; if (t > -2.2) C ? sb.box(x, x + 0.9, -3.2, t, 205.2, 206.0, { id: r(), fin: 0.4, skip: '-y' }) : sb.rock(x + 0.01, x + 0.89, -3.2, t, 205.2, 206.0, { id: r(), fin: 1, amp: 0.06, wear: 0.05, step: 0.5, seed: x, skip: '-y -s +s -d' }); }
   // the higher ground's edge behind it
   st.grid((a, b) => { const x = 124.4 + 8.8 * a, z = 229.8 + 26 * b; return [x, upper(x, z, C) - (z > 254 ? 0.03 : 0), z]; }, 6, 18, [0, 1, 0], 0.5, 0); st.grid((a, b) => { const x = 118 + 7.9 * a, z = 256 + 40.4 * b; return [x, upper(x, z, C) - 0.02 - 0.3 * (1 - a), z]; }, 6, 28, [0, 1, 0], 0.5, 0);
   const M = (b, m, n) => { if (!b.tris) return; const o = new Mesh(b.build(), m); o.name = n; hook(o); g.add(o); return o; };

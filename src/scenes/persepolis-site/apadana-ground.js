@@ -20,7 +20,9 @@ import { lampU } from './stone.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fireGlow } from './complete-light.js';
 import { fires } from './fire.js';
-import { hallBlocks, doorFrames } from './apadana-hall.js';
+import { hallBlocks, doorFrames, storeCells } from './apadana-hall.js';
+import { shell } from './treasury-mass.js';
+import { SB } from './tachara-geo.js';
 
 export function apadanaGround(era = 'today') {
   if (era === 'complete') return braziers();
@@ -141,6 +143,7 @@ function braziers() {
   for (const d of doorFrames()) for (const [a0, a1, b0, b1] of d.jambs) bx(a0, a1, b0, b1);
   for (const [u, v] of P) bx(u - 0.4, u + 0.4, v - 0.4, v + 0.4);
   const solid = new Mesh(mergeGeometries(sg.map(ni)), inv); solid.name = 'apadana-walls-solid'; site.add(solid);
+  { const b = new SB(), G = storeCells().grid; shell(b, { ...G, L: G.L.map((l) => (l.length && l[0] < 3 ? [2.5, 5.0] : [])) }, { skipUnder: 9 }); const q = new Mesh(b.build(), inv); q.position.set(APA.cx, 0, APA.cz); q.name = 'apadana-towers-solid'; site.add(q); }
   site.userData = { lamps: W.length, complete: true };
   return site;
 }

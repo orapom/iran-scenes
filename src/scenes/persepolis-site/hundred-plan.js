@@ -89,8 +89,7 @@ export const WALLS = [
   { r: [-37.8, -34.5, -141.4, -wing], ax: 'v', g: 'court', n: 1, o: [[-82.2, 2.4], [-60.2, 1.0], [-131.7, 1.1]] }, { r: [-out, -40.9, -141.4, -wing], ax: 'v', g: 'court', n: -1, o: [[-82.2, 2.4], [-113.0, 1.1]] },
   ...[-86.6, -77.6, -107.5, -66.2, -124.8].map((v) => ({ r: [-40.9, -37.8, v - 0.8, v + 0.8], ax: 'u', g: 'court', o: Math.abs(v + 82) > 6 ? [[-39.35, 1.0]] : [] })),
   // its east side: a wall with rooms behind, and the recessed portico in front of the eastern hall
-  { r: [34.4, 37.0, -149.9, -100.4], ax: 'v', g: 'court', n: -1, o: [[-138.2, 1.4]] }, { r: [41.6, 44.2, -149.9, -100.4], ax: 'v', g: 'court' },
-  { r: [37.0, 41.6, -149.9, -147.5], ax: 'u', g: 'court' }, { r: [37.0, 41.6, -126.6, -124.6], ax: 'u', g: 'court', o: [[39.3, 1.1]] }, { r: [37.0, 41.6, -102.6, -100.4], ax: 'u', g: 'court' },
+  // (the rooms north of it: garrison-plan.js)
   { r: [43.4, 45.5, -100.4, -66.0], ax: 'v', g: 'court', o: [[-91.6, 1.7], [-76.2, 1.7]] }, { r: [34.4, 45.5, -66.0, -63.6], ax: 'u', g: 'court' }, { r: [34.4, 37.0, -63.6, -57.8], ax: 'v', g: 'court', n: -1 },
 ];
 // the court's eastern portico: two rows of eight wooden columns

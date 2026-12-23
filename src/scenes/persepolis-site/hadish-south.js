@@ -5,7 +5,7 @@ import { Mesh } from 'three';
 import { HD, PH, hadishGroup, yC, yF, yS, yL } from './hadish-plan.js';
 import { SB, merlonT, rnd, vn } from './tachara-geo.js';
 import { MathUtils } from 'three';
-import { topH } from './frame.js';
+import { topH, southEdge } from './frame.js';
 import { stone, soil, ground, casts, hook } from './hadish-stone.js';
 import { courses } from './hadish-platform.js';
 
@@ -55,7 +55,7 @@ export function hadishSouth(era = 'today') {
   if (C) { b.box(PH.edgeW, PH.u1 - 1.0, yC, yC + 0.65, PH.edgeS - 0.35, PH.edgeS - 0.003, { id: 0.45, skip: '-y' }); for (let i = 0; i < 60; i++) merlonT(b, PH.edgeW + (i + 0.5) * (PH.u1 - 1 - PH.edgeW) / 60, yC + 0.65, PH.edgeS - 0.1, { th: 0.16, scale: 1.25, id: 0.4 }); }
   rockFace(b, (x, y, d) => [30.3 + x, y, V - 0.1 + d], 54, yS - 0.5, (x) => yC + 0.05 - (yC - yS) * ss(x, 44, 54), r, { C, seed: 17, slope: C ? 0.5 : 1.6, fin: 1 });
   // ---------------------------------------------------------------- the low ground: earth and dry grass today, trodden plaster as built
-  fl.grid((p, q) => { const u = -66.6 + 139 * p, v = V - 1.9 + 46 * q; return [u, yS + (C ? 0 : 0.14 * (vn(u * 0.22, v * 0.22, 6) - 0.5) + 0.04 * (vn(u, v, 3) - 0.5)), v]; }, C ? 6 : 90, C ? 3 : 30, [0, 1, 0], 0.5, 0);
+  fl.grid((p, q) => { const u = -66.6 + 139 * p, v = V - 1.9 + 46 * q; return [u, yS + (C ? 0 : 0.14 * (vn(u * 0.22, v * 0.22, 6) - 0.5) + 0.04 * (vn(u, v, 3) - 0.5)), Math.min(v, southEdge(u + HD.cx) - 0.4 - HD.cz)]; }, 90, C ? 12 : 30, [0, 1, 0], 0.5, 0);
   const m = new Mesh(b.build(), stone({ fresh: C, seed: 5.1, tint: [1.12, 1.03, 0.91] })), f = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xe8dfd0 }) : soil());
   m.name = 'hadish-south-stone'; f.name = 'hadish-south-ground'; casts(m); hook(m); hook(f); g.add(m, f); site.userData.tris = b.tris; return site;
 }

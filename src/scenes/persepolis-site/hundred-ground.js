@@ -6,7 +6,7 @@ import { Mesh, CylinderGeometry, BoxGeometry, MeshStandardMaterial } from 'three
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MathUtils } from 'three';
 import { HC, hallGroup, yF, UG } from './hundred-plan.js';
-import { topH, toSite } from './frame.js';
+import { topH, toSite, wayZ } from './frame.js';
 import { SB, vn } from './tachara-geo.js';
 import { taGround, taPlain } from './tachara-ground.js';
 import { gateGroundMaterial } from './gate-ground.js';
@@ -16,13 +16,14 @@ import { fires as flames } from './fire.js';
 
 const ss = MathUtils.smoothstep;
 // how far this ground replaces the terrace's (0..1), and its height, at terrace (tx, tz)
-const share = (x, z) => { const u = x - HC.cx, v = z - HC.cz; const w = v > -141 ? ss(u, -44.6, -43.6) : ss(u, -44.6, -36); return w * (1 - ss(u, 58, 74)) * ss(z, -21, -14) * (1 - ss(v, 51, 58)); };
+// (east of the hall the garrison stands on the same level, up to the mountain's foot)
+const share = (x, z) => { const u = x - HC.cx, v = z - HC.cz; const w = v > -141 ? ss(u, -44.6, -43.6) : ss(u, -44.6, -36); return w * (1 - (v > HC.south - 0.6 ? ss(u, 58, 74) : ss(u, 76, 86))) * ss(z, wayZ(x) - 0.4, wayZ(x) + 1.6) * (1 - ss(v, 51, 58)); };
 const level = (x, z) => { const v = z - HC.cz, u = x - HC.cx; return v > HC.south - 0.6 || (u > -HC.cor && u < -34.4 && v > 34.9) ? HC.street : v > -HC.wing - 0.5 ? HC.y : HC.court; };
 export function groundH(x, z) { const k = share(x, z), t = level(x, z), v = z - HC.cz, u = x - HC.cx, inner = v > -HC.wing && v < HC.south && Math.abs(u) < HC.out; return topH(x, z) * (1 - k) + t * k + 0.02 + (inner ? 0.02 : 0.07) * (vn(x * 0.3, z * 0.3, 2) - 0.5) * Math.min(1, k * 1.2); }
 // sink the terrace's top mesh (terrace.js) under this ground, so it does not show through the floor
 export function levelTerrace(front) {
   front.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || !o.geometry.attributes.color || o.userData.levelled) return; o.userData.levelled = true;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (x < 138 || x > 262 || z < -24 || z > 216) continue; const k = share(x, z); if (k > 0.03) p.setY(i, Math.min(p.getY(i), level(x, z) + (1 - k) * (topH(x, z) - level(x, z)) - 0.12 - 0.3 * k)); }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (x < 138 || x > 276 || z < -26 || z > 216) continue; const k = share(x, z); if (k > 0.03) p.setY(i, Math.min(p.getY(i), level(x, z) + (1 - k) * (topH(x, z) - level(x, z)) - 0.12 - 0.3 * k)); else if (z < 0 && x > 142) p.setY(i, p.getY(i) - 0.45 * ss(z, -25, -22)); }
     p.needsUpdate = true; o.geometry.computeVertexNormals(); });
 }
 // the palace gravel of the Tachara's court with the grass where it grows here: g(world) in the terrace's own metres
@@ -38,8 +39,8 @@ export function hundredGround(era = 'today') {
   // the floor (inside the building), the court and all round, on a 1.4 m grid; steps kept sharp at the building's edges
   const patch = (u0, u1, v0, v1, st) => { const b = new SB(); b.grid((s, t) => { const u = u0 + (u1 - u0) * s, v = v0 + (v1 - v0) * t; return [u, groundH(u + HC.cx, v + HC.cz) - (C && v > -HC.wing && v < HC.south && Math.abs(u) < HC.out ? 0.05 : 0), v]; }, Math.ceil((u1 - u0) / st), Math.ceil((v1 - v0) / st), [0, 1, 0]); return b.build(); };
   const E = 0.55, m1 = C ? HALL.ground('plaster', { foot: -50, top: 90, color: 0xe8dfd0 }) : meadow(HALL), m2 = C ? ROAD.ground('plaster', { foot: -50, top: 90, color: 0xe8dfd0 }) : meadow(ROAD);
-  T(merge([patch(-44.6, 75, -62, 34.88, 1.4), patch(-34.38, 75, 34.88, HC.south - E - 0.1, 1.4), patch(-44.6, -HC.cor, 34.88, HC.south - E - 0.1, 1.4)]), m1, HALL, 'hundred-floor-earth');   // open over the corner stair
-  T(patch(-44.6, 75, -178, -62, 1.4), m2, ROAD, 'hundred-court-earth'); T(patch(-44.6, 75, HC.south - E - 0.09, 60, 1.4), m1, HALL, 'hundred-street');
+  T(merge([patch(-44.6, 86, -62, 34.88, 1.4), patch(-34.38, 86, 34.88, HC.south - E - 0.1, 1.4), patch(-44.6, -HC.cor, 34.88, HC.south - E - 0.1, 1.4)]), m1, HALL, 'hundred-floor-earth');   // open over the corner stair
+  T(patch(-44.6, 86, -178, -62, 1.4), m2, ROAD, 'hundred-court-earth'); T(patch(-44.6, 75, HC.south - E - 0.09, 60, 1.4), m1, HALL, 'hundred-street');
   // the scarp under the southern wall: rock dressed below, blocks above (photographs from the street)
   { const b = new SB(); let u = -HC.out; for (let k = 0; u < HC.out; k++) { const l = Math.min(HC.out - u, 1.2 + vn(k, 3, 1) * 1.6); if (u + l < -38.2 || u > -36.2) for (const [y0, y1] of [[-2.7, -1.3], [-1.29, yF + 0.02]]) C ? b.box(u + 0.003, u + l - 0.003, y0, y1, HC.south - E, HC.south + 0.05, { id: (k * 0.37 + y1) % 1, fin: 0.4, skip: '-y' }) : b.rock(u + 0.01, u + l - 0.01, y0, y1, HC.south - E - 0.1, HC.south + 0.04, { id: (k * 0.37 + y1 + 5) % 1, fin: 1, amp: 0.04, wear: 0.02, step: 0.45, seed: k * 3 + y0 }); u += l; }
     // the stone stair in the south-western corner: down to a landing, then out through the wall to the street

@@ -30,6 +30,7 @@ export function terrace(M, groundMat, complete = false) {
     const a = P[i], b = P[(i + 1) % N], ia = inner[i], ib = inner[(i + 1) % N], kind = a[2];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, nx = -ez, nz = ex; // along; outward n
     const l = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const W = kind === 'w' || kind === 'f';
     if (complete && kind === 'w') parapetRun(gw, a, b, topH);
     // the edge in blocks of the top course, 1.4-3.6 m; away from the restored front by the stairway some of the top
     // blocks are gone, leaving a ledge one course down and set back
@@ -39,9 +40,9 @@ export function terrace(M, groundMat, complete = false) {
       const o0 = l(a, b, t0), o1 = l(a, b, t1), i0 = l(ia, ib, t0), i1 = l(ia, ib, t1);
       const y0 = topH(o0[0], o0[1]), y1 = topH(o1[0], o1[1]), yi0 = topH(i0[0], i0[1]), yi1 = topH(i1[0], i1[1]);
       const farOff = Math.hypot((o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2) > 48;
-      const lost = !complete && kind === 'w' && farOff && R() < 0.32, dy = lost ? 0.45 + R() * 0.75 : 0, sb = lost ? 0.5 + R() * 1.1 : 0;
+      const lost = !complete && W && farOff && R() < 0.32, dy = lost ? 0.45 + R() * 0.75 : 0, sb = lost ? 0.5 + R() * 1.1 : 0;
       const s0 = [o0[0] - nx * sb, o0[1] - nz * sb], s1 = [o1[0] - nx * sb, o1[1] - nz * sb];
-      if (kind === 'w') gw.face(o0[0], o0[1], o1[0], o1[1], -20, y0 - dy, -20, y1 - dy);
+      if (W) gw.face(o0[0], o0[1], o1[0], o1[1], -20, y0 - dy, -20, y1 - dy);
       if (kind !== 'e') {
         const topQ = (A, yA, B, yB, Bi, yBi, Ai, yAi, g) => { g.quad([A[0], yA, A[1]], [B[0], yB, B[1]], [Bi[0], yBi, Bi[1]], [Ai[0], yAi, Ai[1]]);
           if (g.nor[g.nor.length - 2] < 0) { g.pos.length -= 18; g.nor.length -= 18; g.quad([A[0], yA, A[1]], [Ai[0], yAi, Ai[1]], [Bi[0], yBi, Bi[1]], [B[0], yB, B[1]]); } };
@@ -59,7 +60,7 @@ export function terrace(M, groundMat, complete = false) {
           else gw.quad([P0[0], yy - lo, P0[1]], [P1[0], yy - lo, P1[1]], [P1[0], yy - hi, P1[1]], [P0[0], yy - hi, P0[1]], [ex, 0, ez]);
         }
         // the clamp sockets: hourglass hollows across the joints of the top course, ~0.3 m in from its edge
-        if (!complete && (kind === 'w' || kind === 's') && !lost) {
+        if (!complete && (W || kind === 's') && !lost) {
           for (let d = 0.3 + R() * 0.6; d < d1 - d0; d += 1.3 + R() * 1.6) {
             if (R() < 0.3) continue;
             const cx = s0[0] + ex * d - nx * 0.3, cz = s0[1] + ez * d - nz * 0.3, y = y0 + (y1 - y0) * (d / (d1 - d0)) + 0.004;
@@ -102,7 +103,7 @@ export function terrace(M, groundMat, complete = false) {
 // the unlevelled earth and rock of the NW quarter (never excavated): low mounds behind the wall
 export function earth(x, z) {
   const m = MathUtils.smoothstep(-z, 50, 95) * MathUtils.smoothstep(x, 8, 30);
-  return m * (1.2 + 1.1 * Math.sin(x * 0.07 + 1.3) * Math.sin(z * 0.09 + 0.4) + 0.5 * Math.sin(x * 0.23 + z * 0.19));
+  return m * (x > 128 ? 0.05 : 0.22) * (1.2 + 1.1 * Math.sin(x * 0.17 + 1.3) * Math.sin(z * 0.19 + 0.4) + 0.5 * Math.sin(x * 0.43 + z * 0.39));
 }
 
 function norm(x, z) { const l = Math.hypot(x, z) || 1; return [x / l, z / l]; }

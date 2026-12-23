@@ -9,6 +9,7 @@ import { COLS, FRAMES, G, HC, WALLS, hallGroup, yF, KIND, halfW } from './hundre
 import { SB } from './tachara-geo.js';
 import { HALL, ROAD } from './hundred-stone.js';
 import { mudWall, frameCuts } from './hundred-walls.js';
+import { EAST } from './edge-light.js';
 import { COL } from './hundred-column.js';
 
 const Y = (h) => yF + h, N9 = [-5, -4, -3, -1, 0, 1, 3, 4, 5];
@@ -43,21 +44,23 @@ export function hundredHall(era = 'today') {
   const lid = (a, b, c, d, y) => { for (let q = (b - a > d - c ? a : c) + 0.3; q < (b - a > d - c ? b : d); q += 0.6) b - a > d - c ? wood.box(q - 0.09, q + 0.09, Y(y - 0.24), Y(y), c, d, { id: q % 1, skip: '-d +d' }) : wood.box(a, b, Y(y - 0.24), Y(y), q - 0.09, q + 0.09, { id: q % 1, skip: '-s +s' }); wood.q([a, Y(y), c], [b, Y(y), c], [b, Y(y), d], [a, Y(y), d], [0, -1, 0], 0.5); wall.box(a - 0.05, b + 0.05, Y(y + 0.06), Y(low), c - 0.05, d + 0.05, { skip: '-y' }); };
   lid(-cor, -w, -34.35, 40.05, 10.95); lid(w, cor, -34.35, 37.35, 10.95); lid(-w, cor, w, 40.05, 10.95);
   for (const k of [-1, 1]) for (const [a, b] of [[31.2, 34.25], [w, cor]]) lid(k > 0 ? a : -b, k > 0 ? b : -a, -49, -nw, 8.9);
-  for (const [a, b, c, d] of [[-40.9, -37.8, -141.4, -wing - 0.1], [37.0, 41.6, -147.5, -102.6]]) { court.box(a - 0.05, b + 0.05, Y(4.6), Y(5.4), c, d, {}); }
+  for (const [a, b, c, d] of [[-40.9, -37.8, -141.4, -wing - 0.1]]) { court.box(a - 0.05, b + 0.05, Y(4.6), Y(5.4), c, d, {}); }
   // ---------------------------------------------------------------- the parapets
   const M = (b, r, y, inn = 0.5, p) => { const [a, e, c, d] = r; merlons(b, a, e, (s, yy, z) => [s, yy, c + z], y, inn, p); merlons(b, a, e, (s, yy, z) => [s, yy, d - z], y, inn, p); merlons(b, c, d, (s, yy, z) => [a + z, yy, s], y, inn, p); merlons(b, c, d, (s, yy, z) => [e - z, yy, s], y, inn, p); };
   M(wall, [-w, w, -nw + 0.0, w], Y(roof)); M(wall, [-out, -pu, -wing, -nw + 0.5], Y(roof)); M(wall, [pu, out, -wing, -nw + 0.5], Y(roof)); merlons(wall, -pu, pu, (s, yy, z) => [s, yy, -wing - 0.7 + z], Y(roof));
   merlons(wall, -nw + 0.5, south, (s, yy, z) => [-out + z, yy, s], Y(low)); merlons(wall, -nw + 0.5, south, (s, yy, z) => [out - z, yy, s], Y(low)); merlons(wall, -out, out, (s, yy, z) => [s, yy, south - z], Y(low));
   for (const k of [-1, 1]) wall.box(k > 0 ? cor : -out, k > 0 ? out : -cor, Y(low), Y(roof), -wing, -nw + 0.5, {});   // the wings' outer walls carried up to the portico's height
   wall.box(-pu - 3.3, -pu, Y(8.9), Y(roof), -50.6, -nw, {}); wall.box(pu, pu + 3.3, Y(8.9), Y(roof), -50.6, -nw, {});
-  for (const [a, c, map] of [[-141.4, -wing - 0.2, (s, yy, z) => [-out + z, yy, s]], [-141.4, -wing - 0.2, (s, yy, z) => [-34.5 - z, yy, s]], [-149.9, -100.4, (s, yy, z) => [34.4 + z, yy, s]], [-149.9, -100.4, (s, yy, z) => [44.2 - z, yy, s]]]) merlons(court, a, c, map, Y(5.4), 0.4, 1.1, 0.9);
+  for (const [a, c, map] of [[-141.4, -wing - 0.2, (s, yy, z) => [-out + z, yy, s]], [-141.4, -wing - 0.2, (s, yy, z) => [-34.5 - z, yy, s]]]) merlons(court, a, c, map, Y(5.4), 0.4, 1.1, 0.9);
   // ---------------------------------------------------------------- the floors: a white coat over mud plaster (the report); the curtains
   for (const [a, e, c, d] of [[-out + 0.5, out - 0.5, -wing - 0.6, 34.88], [-34.38, out - 0.5, 34.88, 40.05]]) floor.q([a, Y(0.012), c], [e, Y(0.012), c], [e, Y(0.012), d], [a, Y(0.012), d], [0, 1, 0]);
   for (const f of FRAMES) if (f.rel) { const K = KIND[f.k], D = K.D / 2, inn = f.k === 'G' ? -f.face : f.ax === 'u' ? (f.t < 0 ? 1 : -1) : (f.t < 0 ? 1 : -1), top = K.h - 0.1, P = (s, y, d) => (f.ax === 'u' ? [f.c + s, y, f.t + d] : [f.t + d, y, f.c - s]);
     cloth.at(P); for (const k of [-1, 1]) cloth.grid((u, v) => { const wd = K.w * (0.17 + 0.05 * Math.sin(v * 3)), s = k * (K.w / 2 - 0.02 - wd * u); return [s, Y(0.12 + (top - 0.12) * v), inn * (D + 0.12) + 0.07 * Math.sin(u * 19 + k) * (1.1 - v * 0.6)]; }, 18, 8, [0, 0, inn], 0.5, 0);
     wood.at(P); wood.box(-halfW(f.k) + 0.5, halfW(f.k) - 0.5, Y(top), Y(top + 0.09), inn * (D + 0.12) - 0.045, inn * (D + 0.12) + 0.045, { id: 0.2 }); wood.at((s, y, d) => [s, y, d]); }
   const T = (b, m, L, n) => { const o = new Mesh(b.build(), m); o.name = n; L.casts(o); L.hook(o); g.add(o); return o; };
-  T(wall, HALL.ground('plaster', { foot: yF, top: Y(roof) }), HALL, 'hundred-walls-whole'); T(court, ROAD.ground('plaster', { foot: yF, top: Y(5.4) }), ROAD, 'hundred-court-whole'); T(st, HALL.stone({ fresh: true, seed: 2.2 }), HALL, 'hundred-course');
+  T(wall, HALL.ground('plaster', { foot: yF, top: Y(roof) }), HALL, 'hundred-walls-whole'); T(court, ROAD.ground('plaster', { foot: yF, top: Y(5.4) }), ROAD, 'hundred-court-whole');
+  for (const o of g.children) if (/-whole$/.test(o.name)) EAST.casts(o);   // they shade the garrison beside them too
+  T(st, HALL.stone({ fresh: true, seed: 2.2 }), HALL, 'hundred-course');
   T(wood, HALL.ground('beam', { color: 0xd8cfc6 }), HALL, 'hundred-ceiling'); const fl = T(floor, HALL.ground('plaster', { foot: -50, top: 90, color: 0xfaf6ee }), HALL, 'hundred-floor'); fl.castShadow = false;
   const cm = HALL.ground('plaster', { foot: -50, top: 90, color: 0xa07a6c }); cm.side = 2; T(cloth, cm, HALL, 'hundred-curtains').userData.noCollide = true;
   site.userData.tris = wall.tris + court.tris + st.tris + wood.tris; site.userData.floor = fl; return site;

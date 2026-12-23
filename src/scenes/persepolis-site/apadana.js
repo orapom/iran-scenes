@@ -14,11 +14,13 @@ import { apadanaStair } from './apadana-stair.js';
 import { apadanaColumns } from './apadana-column.js';
 import { apadanaGround } from './apadana-ground.js';
 import { apadanaHall } from './apadana-hall.js';
+import { apadanaStores } from './apadana-stores.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-3-the-apadana';
 const MEASURED = '2026-12-20';
 const cost = (ms) => ({ ms, how: 'alone (solo), framed to fit, shown minus hidden, day, 1280x800 dpr 2, preview machine', date: MEASURED });
 
+const stores = (k, fa, en, aFa, aEn, c, size) => ({ meta: { id: 'apadana-stores-' + k, fa, en, about: { fa: aFa, en: aEn }, place: { centre: c, size }, needs: ['apadana-platform'], sources: ['src/scenes/persepolis-site/PLAN.md#part-10-the-rest-of-the-terrace', 'src/scenes/persepolis-site/apadana-stores.js (header)'], cost: { ms: 0.3, how: 'in the whole scene from its own near view, shown minus hidden, day, 1280x800 dpr 1, preview machine under load: rough', date: '2026-12-23' } }, build: (env) => apadanaStores(k, env.era) });
 export const APADANA_PARTS = [
   {
     meta: { id: 'apadana-platform', fa: 'صفهٔ آپادانا', en: 'The Apadana platform',
@@ -74,4 +76,6 @@ export const APADANA_PARTS = [
       cost: { ms: 0, how: 'not yet measured alone; see PLAN.md "Complete Apadana"', date: '2026-12-22' } },
     build: (env) => apadanaHall(env.era),
   },
+  stores('hall', 'پی دیوارهای تالار آپادانا', 'The footings of the Apadana\'s hall', 'تنها امروز: پی کوتاه چهار دیوار خشتی تالار با جای درگاه‌ها.', 'Today only: the low footings of the hall\'s four mud-brick walls, open at its doorways.', [88.3, 2.9, 97.8], [92, 1, 92]),
+  stores('south', 'برج‌ها و انبارهای آپادانا', 'The Apadana\'s towers and storerooms', 'تنها امروز: پی اتاق‌ها و راهروهای دو برج شرقی و انبارهای جنوبی.', 'Today only: the footings of the two eastern towers\' rooms and corridors and of the southern storerooms.', [120, 2.9, 100], [92, 1, 120]),
 ];

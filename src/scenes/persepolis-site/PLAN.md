@@ -649,3 +649,76 @@ over the south, 60 m up, 420 m off | 412, 4.26 M / 318, 2.12 M | –
 
 Pixels that differ by more than 24 of 255: at most 0.18 % of the picture, all edges and relief of a pixel's size. Memory: 52 MB of light meshes
 at the unfinished tomb, 71 MB once the north tomb has been visited too, beside about 1 150 MB for the scene; none is carried over an era switch.
+
+## Part 10: the rest of the terrace
+What the first nine parts left as rough ground. Sources: the excavation report's plan of the whole terrace (fig. 21, the pocket plan; what that expedition only traced on the surface is in broken lines),
+fig. 82 (1:200) and its text (pages 61-62, 206-212); the satellite at zoom 20, turned to the terrace axes, where the places stand today as restored footings. Fig. 21 was laid on the model by the Hundred Columns'
+portico and stretched 2.25 % south of it, so that its hall meets the measured 68.5 m; the rest agrees with the satellite to about 1 m (T). **M**, **T**, **A** as above. Records: records-missing.md in the work folder.
+
+### The garrison, the Hall of Thirty-two Columns, the rooms east of the Unfinished Gate
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Rooms east of the gate | 13 x 50 m, niched to the court; two halls 5.4 x 14.4 and 5.4 x 15.7 m with pairs of piers; behind them thin-walled rooms, under earth today | T, fig. 21; ±0.3 m on the plan |
+| Hall of Thirty-two Columns | 20.7 x 34.6 m inside, 4 x 8 columns 4.2 x 3.8 m apart; portico 2 x 8 toward the court; two doors each side | T, fig. 21 and the satellite (31 bases counted); the portico's bases are gone |
+| Garrison | 28 x 103 m; seven rooms 16.7 m wide in one row, four with a row of four square piers; a corridor on each side; a street door in the south | T, fig. 21, satellite; high |
+| Door between rooms 2 and 3 | 1.6 m | T, satellite only |
+| Grated pit in room 5 | 3.2 x 3.5 m, over the great drain, whose steps fig. 21 draws here | T |
+| Level | the court's, y 0.05 | A, medium: no level is given |
+| As built | garrison 5 m high (the report thinks the soldiers' quarters by the Treasury about so high), the hall 6.6 m with openings under its eaves, portico 5.4 m; wooden columns under the Treasury's plain brackets; slots under the ceilings; niches on the street side | 5 m T, low; the rest A, low |
+
+`hundred-ground.js` now keeps the court's level to the mountain's foot (tx 262-271); it rose from tx 243 before.
+**Files**: `mudworks.js` (the kit: footings, whole walls, niches, floors, roofs from one plan), `edge-light.js` (three more lights), `garrison-plan.js`, `garrison-walls.js`, `garrison-ground.js`, `garrison-columns.js`, `garrison-hall.js`, `garrison.js`.
+**Left out**: what the garrison kept in its rooms; plaster benches; the drains' covers; the hall's doors.
+
+### The terrace's true edges, the north and the east
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Northern edge | from the north-western tip in nine set-backs to the great bastion, on to the corner bastion where the mountain wall begins | T: fig. 21 and the satellite's shadows agree to 1-2 m; the tip itself kept as part 1 has it |
+| Southern edge | nine steps from (-10, 300) to (139, 362), then straight to the Treasury's south-eastern corner | T: fig. 21, moved 2.5 m south as the Treasury stands here; satellite within 1 m. The bastion that runs further south (fig. 21) lies under today's yard: left out |
+| The north-western hill | up to 8.4 m over the gate's level | T: read off the report's contours at 34 points, ±0.7 m |
+| Shelf of the north fortification | y 5.2 | T, medium: the contours 17 to 19 at the walls' foot; not levelled by the report |
+| Great bastion | 28 x 23 m, walls 5.5 to 7 m thick, two corridors of 2 m round a stair of 9.5 m | M, fig. 21 (dug in the 1930s); high for the plan |
+| Store rooms along the wall | three groups; rooms 8.6 x 2-3 m | T, satellite and fig. 21's broken lines; the third room of each group from the satellite alone |
+| Eastern towers | 19.5 x 19 m, 39.4 m from middle to middle, curtains 10 m thick; heads preserved 6 m over the street | M for one tower (fig. 82, text), T for the pitch (the faces set up again on the satellite; the report's seven mounds stand on it) |
+| Garrison's houses | a row of rooms 4.8 m deep behind a niched wall along the street; floor about 0.8 m over it | T, satellite; M for the few the report dug (fig. 84), which lie where the satellite shows them |
+| As built | north: wall 9.5 m, bastion 12.5 m over the shelf; east: curtains to y 11, towers to y 14.5; houses 4.6 m | the report: 10 to 15 m over the terrace's edge, quarters about 5 m; T, low |
+| A gate in the eastern curtain where the way climbs to the tombs | 5.4 m wide | **A, low**: stands in for a crossing nobody has found |
+
+**Left out**: the moat behind the towers and its retaining wall (14.7 m and 18.5 m over the datum: they would cut the published slope); the towers' rubble-filled chambers; towers 1, 2 and 7 as mounds; the rock scarp between tx 257 and 267 in the north-east; the
+drainage tunnel under the garrison.
+
+### The courts, the Apadana's towers and stores, the smaller things
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Courts | gravel, a reddish patch in the east, trodden ways over the north-western hill | T, satellite; colours C |
+| The Apadana's towers | 25.5 m square, their inner faces past the hall's corner (they were 20 m here before) | M for the two eastern (dug), T for the western (the report's reconstruction) |
+| North-eastern tower | five rooms, a corridor, a stair at the outer wall; two doors to the northern portico | M, fig. 21 at 1:600; ±0.3 m |
+| South-eastern tower | six rooms and stores, two stairs, one door to the eastern portico | M, the same |
+| Southern storerooms | two corridors, fourteen stores in four groups, a way through to the south | M in the east, T in the west |
+| Hall's walls today | low mud footings, not the kerbed beds this model had | T, satellite |
+| Porches at the terrace's western edge | two, 2 x 4 columns | T, fig. 21; roofs A |
+| Griffin capital | on a kerbed bed by the Army Road | T, OpenStreetMap ±2 m, photographs |
+| Cistern | 4.15 m square, some 24 m deep, a parapet of 0.55 m in the east | M, the report pages 212-213; its mouth stands at y 7.6 here, 2 m under the report's, because the slope does; shown 11 m deep, water at 9 m A |
+
+A traveller of 1704 (quoted by the report, page 212) found the cistern's shaft empty for about 25 feet; one of 1811 (page 62) reports the last standing column of a hall south of the terrace as just destroyed. Neither describes the garrison or the northern wall.
+
+### Round the terrace
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Houses of the southern plain | four buildings, 61 x 51, 66 x 64, 40 x 40 and 44 x 49 m, every wall traced | T, satellite at zoom 20, ±0.4 m; laid 3 m south; no report was read for them. Two more further west show only as marks in the grass: not built |
+| Pavilion at the south-western corner | 4 x 4 columns | T, fig. 21; the report thinks it later than the wall it replaced |
+| Southern inner wall | 3.8 m thick, a tower at its eastern end | T, fig. 21, a low remnant today |
+| The wall over the mountain | 2.6 m half width, along the crest for about 400 m | T, satellite ±3 m, the report page 62; its towers' places between the knolls A |
+| Tent city | a middle of 15 m radius, five avenues, fifty rings of 7.2 m | T, satellite ±1.5 m; eight rings past the picture's edge by the others' spacing; frames C |
+| Hotel, visitors' buildings, offices, garden | outlines T (OpenStreetMap, satellite), heights and faces A | medium |
+| Pine woods | nine woods and gardens, about 1 500 trees | T for their outlines, A for each tree |
+
+As built none of today's things stands. **Files**: `east-fort-plan.js`, `east-fort-ground.js`, `east-fort.js`, `north-fort-plan.js`, `north-fort.js`, `fortress.js`; `terrace-soil.js`, `apadana-stores-plan.js`, `apadana-stores.js`, `court-things.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `courts.js`;
+`kit.js`, `around-soil.js`, `south-today.js`, `south-houses-plan.js`, `south-houses.js`, `mountain-wall.js`, `tent-city.js`, `west-today.js`, `pine-woods.js`, `around.js`.
+
+**Explore**: two more floors: `west` (the tent city, the hotel) and `south` (the garden, the offices); the southern houses are on the quarry's floor.
+

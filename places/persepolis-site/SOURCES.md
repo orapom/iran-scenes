@@ -286,3 +286,9 @@ Look only, never shipped; paths are under `refs/`. All found 2026-12-22.
 | tombs/cm/81.jpg | https://commons.wikimedia.org/wiki/File:Tomb_of_Artaxerxes_II,_Persepolis.jpg | https://upload.wikimedia.org/wikipedia/commons/f/f0/Tomb_of_Artaxerxes_II%2C_Persepolis.jpg | CC BY-SA 2.0 | 2026-12-22 | The Tomb of Artaxerxes II, cut into Mount Mithra in Persepolis, Persia (Persis/Fars), southwestern Iran. |
 | tombs/cm/82.jpg | https://commons.wikimedia.org/wiki/File:Tomb_of_Artaxerxes,_Persepolis.jpg | https://upload.wikimedia.org/wikipedia/commons/9/9e/Tomb_of_Artaxerxes%2C_Persepolis.jpg | CC BY-SA 2.0 | 2026-12-22 | The Tomb of Artaxerxes II, cut into Mount Mithra in Persepolis, Persia (Persis/Fars), southwestern Iran. |
 | tombs/cm/83.jpg | https://commons.wikimedia.org/wiki/File:%D8%A2%D8%B1%D8%A7%D9%85%DA%AF%D8%A7%D9%87_%D8%A7%D8%B1%D8%AF%D8%B4%DB%8C%D8%B1_%D8%B3%D9%88%D9%85_%D8%AF%D8%B1_%D9%86%D9%85%D8%A7%DB%8C_%DA%A9%D9%84%DB%8C.jpg | https://upload.wikimedia.org/wikipedia/commons/e/eb/%D8%A2%D8%B1%D8%A7%D9%85%DA%AF%D8%A7%D9%87_%D8%A7%D8%B1%D8%AF%D8%B4%DB%8C%D8%B1_%D8%B3%D9%88%D9%85_%D8%AF%D8%B1_%D9%86%D9%85%D8%A7%DB%8C_%DA%A9%D9%84%DB%8C.jpg | CC BY-SA 4.0 | 2026-12-22 | This is a photo of a monument in Iran identified by the ID |
+
+## The rest of the terrace (23 Dec 2026)
+- The 1953 excavation report's pocket plan of the whole terrace (fig. 21): https://archive.org/download/oip68/page/leaf608.jpg; the eastern fortification 1:200 (fig. 82): https://archive.org/download/oip68/page/leaf253.jpg (publisher's open scans, looked at only).
+- Satellite imagery at zoom 20, turned to the terrace axes: footings of the garrison, both fortifications, the Apadana's towers, the southern houses, the tent city, the buildings of today (traced, ±0.4 to 2 m).
+- OpenStreetMap contributors, ODbL 1.0: the hotel, the visitors' buildings, the shelter over the Tachara's reliefs, the griffin capital's place.
+

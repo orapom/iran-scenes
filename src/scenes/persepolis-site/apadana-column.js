@@ -296,7 +296,7 @@ export function apadanaColumns(era = 'today') {
       if (q < 0.8) return [(r() < 0.5 ? -1 : 1) * (39 + r() * 14), -40 + r() * 80];   // the east and west porticoes
       return [-30 + r() * 60, -30 + r() * 60];
     };
-    for (let i = 0; i < 40; i++) {   // the row of fallen blocks along the north facade's foot (cm-13: dozens, 0.6-1.5 m)
+    for (let i = 0; i < 9; i++) {   // the row of fallen blocks (most of them now stand sorted in rows: court-things.js) along the north facade's foot (cm-13: dozens, 0.6-1.5 m)
       const u = -44 + r() * 88, v = -APA.edge - 2 * APA.band - 2.6 - r() * 3.5, [tx, tz] = at(u, v), s = 0.35 + r() * 0.55;
       bl[i % 4].push([tx, courtY(u, v), tz, r() * Math.PI * 2, s]);
     }

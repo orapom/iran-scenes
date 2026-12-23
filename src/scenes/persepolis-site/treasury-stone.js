@@ -82,11 +82,12 @@ export const gravel = () => { const m = soil(), prev = m.onBeforeCompile, ck = m
 // the rooms' floors today: trodden pinkish earth, dry straw-yellow grass along the walls' feet and in drifts
 export const roomSoil = () => tint(soil(), 'room', 'c = mix(c, vec3(0.60, 0.485, 0.375) * (0.9 + 0.2 * a.r + 0.12 * (d.g - 0.5)), 0.55 + 0.25 * smoothstep(0.4, 0.7, b.b)); c = mix(c, vec3(0.64, 0.54, 0.32) * (0.8 + 0.4 * d.r), 0.45 * smoothstep(0.55, 0.72, a.g * 0.6 + b.r * 0.4));');
 // the caps: earth, lime and chopped straw, rough as a doormat, washed pale on top; the upright faces smoother and more ochre, stained at the foot
-export const mudCap = () => { const m = tint(ground('mud', {}, 'today'), 'cap', `
+export const capLook = (m, y = yT) => tint(m, 'cap' + f(y), `
       { float up = smoothstep(0.25, 0.75, vWn.y); mat2 RT9 = mat2(0.79, 0.61, -0.61, 0.79); vec4 r1 = NZ(RT9 * vWp.xz * 1.27 + 0.3) * 0.5 + NZ(vWp.xz * 2.11 + 0.17) * 0.5, r2 = NZ(RT9 * vWp.xz * 5.1 + 0.7), r3 = NZ(vWp.xz * 0.09), r4 = NZ(vWp.xz * 0.37 + 0.2); float rk = (r1.r - 0.5) * 0.6 * (1.0 - smoothstep(0.012, 0.06, fw)) + (r2.g - 0.5) * 0.55 * (1.0 - smoothstep(0.008, 0.045, fw));
         vec3 capC = mix(vec3(0.70, 0.60, 0.49), vec3(0.62, 0.515, 0.41), smoothstep(0.35, 0.7, r3.r * 0.6 + r4.b * 0.4)) * (1.0 + rk); capC = mix(capC, vec3(0.76, 0.68, 0.58), 0.4 * smoothstep(0.55, 0.75, r4.g)); capC *= vec3(0.94, 0.875, 0.82); capC = mix(capC, vec3(0.5, 0.47, 0.3), 0.3 * smoothstep(0.7, 0.85, r3.g * 0.5 + r4.r * 0.5));
-        vec3 sideC = c * vec3(0.98, 0.93, 0.87); float hf = vWp.y - (${f(yT)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
-        c = mix(sideC, capC, up); bump += (vec2(r1.g, r1.b) - 0.5) * 0.7 * up * (1.0 - smoothstep(0.03, 0.12, fw)) + (vec2(r2.r, r2.b) - 0.5) * 1.0 * up * (1.0 - smoothstep(0.008, 0.04, fw)); }`); return m; };
+        vec3 sideC = c * vec3(0.98, 0.93, 0.87); float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
+        c = mix(sideC, capC, up); bump += (vec2(r1.g, r1.b) - 0.5) * 0.7 * up * (1.0 - smoothstep(0.03, 0.12, fw)) + (vec2(r2.r, r2.b) - 0.5) * 1.0 * up * (1.0 - smoothstep(0.008, 0.04, fw)); }`);
+export const mudCap = () => capLook(ground('mud', {}, 'today'));
 // painted plaster and timber: a flat colour with the hand's unevenness: col [r, g, b]
 export const painted = (col, era = 'today', rough = 0.55) => { const m = ground('plaster', { foot: -90, top: 190 }, era); tint(m, 'paint' + col.join('_') + rough, `c = vec3(${col.map(f).join(', ')}) * (0.9 + 0.2 * NZ(q0()).r); rough = ${f(rough)};`); const p2 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { p2(sh, r); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'vec2 q0() { return vWp.xz * 0.7 + vWp.yy * 0.45; }\nvoid main() {'); }; return m; };
 // the walls as built, everywhere: the greenish-grey finish; their tops, flat under the sky, earth like the roofs

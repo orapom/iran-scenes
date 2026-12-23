@@ -32,13 +32,18 @@ ST.yPlain = ST.yBottom - ST.rise;
 // ------------------------------------------------------------------ the terrace outline (outer wall face, terrace frame)
 // [tx, tz, kind]: kind 'w' an outer wall, 's' the stair niche (built by the stair part), 'e' the east edge against
 // the mountain (no wall face). Part 1 covers the west front from the NW tip to the bastion west of the Apadana; the
-// rest is massing from the satellite and the report's side lengths, to be refined part by part.
+// rest follows the report's plan of the whole terrace (PLAN.md, "Part 10").
 export const OUTLINE = [
   [9.4, -106.5, 'w'], [-3.6, -86.5, 'w'], [2.4, -84.5, 'w'], [2.4, -67.5, 'w'], [-7.6, -66.5, 'w'],
   [-7.6, -36.75, 's'], [7.6, -36.75, 's'], [7.6, 36.75, 's'], [-7.6, 36.75, 'w'],
   [-9.0, 36.75, 'w'], [-9.0, 42, 'w'], [-10.6, 42, 'w'], [-10.6, 56.5, 'w'], [-23.6, 56.5, 'w'], [-23.6, 187.5, 'w'],
-  [-19.6, 187.5, 'w'], [-19.6, 274.5, 'w'], [-15, 274.5, 'w'], [-15, 300, 'w'], [-10, 300, 'w'], [-10, 345, 'w'],
-  [140, 348, 'w'], [275, 340, 'e'], [282, 150, 'e'], [288, -45, 'w'], [150, -60, 'w'], [110, -83, 'w'],
+  [-19.6, 187.5, 'w'], [-19.6, 274.5, 'w'], [-15, 274.5, 'w'], [-15, 300, 'w'], [-10, 300, 'w'],
+  // the south, in its steps (the report's plan of the terrace, 2.5 m further south as the Treasury stands here; the satellite within 1 m)
+  [-10, 300.5, 'w'], [3, 301.5, 'w'], [6, 316.5, 'w'], [14, 315.5, 'w'], [17, 335.5, 'w'], [23.5, 334.5, 'w'], [24.5, 341.5, 'w'], [30.5, 340.5, 'w'], [31, 349, 'w'], [77.5, 353.5, 'w'], [77.5, 361.5, 'w'], [139, 362, 'w'],
+  [139, 355.5, 'w'], [218.5, 354.5, 'w'], [254, 354, 'w'], [262, 345, 'w'], [275, 340, 'e'], [282, 150, 'e'], [296, -18, 'e'],
+  // the north, from the mountain westward: the corner bastion, the great bastion, the set-backs ('f': the fortification stood on it as built, not a parapet)
+  [292.5, -31.8, 'f'], [277, -36.6, 'f'], [271.8, -24.2, 'f'], [253.8, -28.6, 'f'], [256.3, -43.8, 'f'], [228.3, -48, 'f'], [226.3, -34.4, 'f'], [142.8, -47.2, 'f'], [144.6, -60.8, 'f'], [131.6, -63, 'f'], [133, -70.6, 'f'],
+  [107, -74.6, 'f'], [108, -81.7, 'f'], [100.8, -83, 'f'], [102, -90.3, 'f'],
 ];
 
 // the height of the terrace top (terrace frame): level at the stairway, unlevelled earth and rock in the NW, the
@@ -47,10 +52,26 @@ export const OUTLINE = [
 // Apadana's platform (its north face at tz 67.5, its east face at tx 102.9), the west forecourt beside it and the
 // south are 2.6 m higher. The steps between happen 1.5-3.5 m inside the platform's walls, under its own top (apadana-platform.js).
 export function topH(tx, tz) {
-  const nw = MathUtils.smoothstep(-tz, 45, 100) * MathUtils.smoothstep(tx, 4, 40);
   const apa = Math.max(MathUtils.smoothstep(tz, 69.0, 71.0) * (1 - MathUtils.smoothstep(tx, 99.5, 101.5)), MathUtils.smoothstep(tz, 178.5, 188.5));
-  return nw * 2.2 + apa * 2.6 + MathUtils.smoothstep(tx, 60, 280) * 1.2;
+  const base = apa * 2.6 + MathUtils.smoothstep(tx, 60, 280) * 1.2; return tz < -8 && tx > 3 ? northH(tx, tz, base) : base;
 }
+// ---- the north. The quarter behind the gate was never levelled: a hill of rock and earth, its heights read off the report's contours (metres over the datum, 1 m apart; T, about ±0.7 m). East of tx 130 the
+// ground climbs from the Army Road's level over a bank to the shelf the north fortification stands on (yN; its walls' foot lies between the contours 17 and 19: T, ±1 m)
+export const yN = 5.2, wayZ = (x) => (x < 150 ? -17.2 - 0.12 * Math.max(0, x - 133) : -19.2 + 0.17 * (x - 150));   // the line of the bank's foot
+const SPOT = [[9, -106, 14.2], [15, -94, 16], [-2, -86, 13.5], [6, -70, 12.8], [30, -96, 17], [30, -75, 16], [45, -90, 18], [60, -96, 18.8], [83, -78, 20.2], [70, -85, 19.7], [97, -86, 19], [60, -70, 18], [45, -60, 16.5], [25, -55, 14.3], [10, -45, 12.4], [30, -40, 13.4], [60, -55, 17], [75, -60, 18],
+  [65, -38, 15.5], [85, -38, 16], [85, -22, 14.4], [112, -66, 19], [112, -60, 18], [125, -55, 19], [120, -40, 17], [110, -28, 15.4], [128, -62, 19.6], [50, -28, 12.4], [30, -28, 11.9], [108, -72, 18.6], [140, -56, 19], [16, -30, 11.8], [62, -22, 13], [130, -30, 17.2]];
+let GR = null; const G0 = [0, -112], GN = [58, 44], GD = 2.5;
+function hill(x, z) {
+  if (!GR) { GR = new Float32Array(GN[0] * GN[1]); for (let j = 0; j < GN[1]; j++) for (let i = 0; i < GN[0]; i++) { const a = G0[0] + i * GD, b = G0[1] + j * GD; let s = 0, w = 0; for (const [u, v, h] of SPOT) { const q = 1 / (((a - u) ** 2 + (b - v) ** 2) ** 1.4 + 20); s += q * h; w += q; } GR[j * GN[0] + i] = s / w - 11.71; } }
+  const u = MathUtils.clamp((x - G0[0]) / GD, 0, GN[0] - 1.001), v = MathUtils.clamp((z - G0[1]) / GD, 0, GN[1] - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * GN[0] + i;
+  return (GR[k] * (1 - a) + GR[k + 1] * a) * (1 - b) + (GR[k + GN[0]] * (1 - a) + GR[k + GN[0] + 1] * a) * b;
+}
+function northH(x, z, base) {
+  const ss = MathUtils.smoothstep, d = wayZ(x) - z, e = ss(x, 122, 136), w = ss(x, 4, 26) * ss(d, 0.5, 24) * (1 - e) * (x < 56 ? ss(-z, 19, 34) : 1), f = e * ss(d, 0.8, 7), r = 4.6 * ss(x, 262, 290) * ss(-z, -10, 24);
+  return base * (1 - Math.min(1, w + f)) + Math.max(0, hill(x, z)) * w + yN * f + r;
+}
+// where the terrace ends in the south at tx
+export function southEdge(x) { let m = 300; for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) { const [xa, za] = OUTLINE[j], [xb, zb] = OUTLINE[i]; if ((xa > x) !== (xb > x)) m = Math.max(m, za + (zb - za) * (x - xa) / (xb - xa)); } return m; }
 
 // point in polygon (terrace frame)
 export function inside(tx, tz, poly = OUTLINE) {
