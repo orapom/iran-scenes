@@ -17,11 +17,12 @@ Points are [east, north] in metres from the origin; the same numbers are in `src
 | Main winding lane, the square to the coppersmiths | (−82, 72) … (2, 6) … (5, −22) … (53, −54), about 200 m | B; the 28 m between (2, 6) and (5, −22) do not show on the image: D |
 | Western lane beside Abuzar street | (−113, 35) to (−43, −29), 95 m | B |
 | Broad cross roof to Abuzar street | (−56, −45) to (−24, −29), about 9 m wide outside | B |
-| Southern lane | (−25, −33) to (16, −76), 59 m | B |
+| Southern lane | (−25, −33) to (14, −77), 59 m | B |
 | Link between the southern and main lanes | (−11, −47) to (4, −24), narrow | B |
 | Abafath lane | (68, −2) to (61, −32), on to the coppersmiths' square | B; name from the street and shrine: local news, OSM |
-| Coppersmiths' square | about 500 m², rectangular, long axis east-west | A: local news 2016. Placed at (62, −58), 28 × 18 m on the open space of the image: B/D |
+| Coppersmiths' square | about 500 m², rectangular, long axis east-west | A: local news 2016. Placed at (62, −58), 28 × 18 m on the open space of the image: B/D. On the image the open ground is crooked, its south-east side shorter and swung to the east; the scene has 28 m on the north-west side, about 25 m on the south-east, some 490 m². Taken strictly the image shows the north-west edge up to 4 m further south-east than here: roofs and awnings hide the wall, so the distance to the mouth in `koj-3` was kept |
 | Short vaulted lane at the square's north-west corner; small old vaulted lane at its south-east corner towards Shah Hamzeh; lane from its north-east corner to the shrine and mosque | as said | local news 2016 |
+| Alley north of the square to the open ground (`alley-north`, `alley-north-2`) | (54, 18), (57, 40), (58.5, 55), (62, 78), (76, 94), (88, 118), (93, 142), (76, 170), (75, 180), (106, 206): an S-bend, first built straight, mended in the eighteenth pass | B |
 | Eastern roofed lane | (115, −66) to (158, −30) | B. **That this is the Shah Hamzeh lane, and where the dyers' square lies, is D** |
 | Abu Ishaq street cut the bazaar in two; before it the bazaar ran unbroken | date not found | local news 2016; travel site |
 | Hazrati street and the rebuilt shrine took the start of the Shah Hamzeh lane | date not found | local news 2016 |
@@ -114,7 +115,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 ## Sang-farsh market
 - Plan (B): a wide gabled roof about 16 x 50 m running south-west from the square, front at about (-140, 20); a narrower gable beside it to the
   north-west; behind the canopies a third gable, about 16 x 14 m (the wide one at the left of `com-view-of-kazerun-18`); blue and white canopies along the
-  square as far as (-173, 49), a few metres from the mosque. The real front of the main roof runs askew; here it is square. The green sheet roof beside the mosque
+  square as far as (-173, 49), a few metres from the mosque. Nothing in it is square, and the scene follows the image (corners to about 1.5 m, east/north): main roof (-146.5, 22.5), (-132.5, 19), a small nose (-129.5, 15.5), (-131, 13.8), back (-176, -22.5), (-185, -12): the front runs 31 degrees askew and the hall narrows from 16 to 14 m; second gable (-168, 21), (-162, 16), (-187, -9), (-193, -5); third (-182, 39), (-169, 25), (-179, 15), (-191, 31). The green sheet roof beside the mosque
   in the 2024 photo of it shows blue on the image. Local slope of the frame: the front looks north-east.
 - Look (`com-sang-farsh-fruit-and-vegetable-market`): blue steel posts and trusses, a red board with the market's name in white, a shuttered kiosk with red
   stripes. Light blue sheet roofs with open sides (`com-view-of-kazerun-18`).
@@ -133,6 +134,30 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 - From the satellite image only (B): a block about 50 x 42 m with corners near (191, 322), (225, 350), (257, 318) and (222, 284); a court about 27 x 21 m with a round pool
   about 10 m across between green beds; a shiny grey dome 11 to 13 m across at about (207, 307), built 10.8 m so that it stands wholly on its wing. Name and place: OpenStreetMap.
 - Inferred: two storeys, 7.6 m, the arcades, windows, colours, the way in through the south-east wing.
+
+## Bazaar Mosque
+- Name and place: OpenStreetMap node «مسجدبازار» at about (102, -42) m east/north of the origin; a local page (kazeroonava, location 21) says one of the bazaar's entrances is "beside the Bazaar Mosque", and that an alley from the
+  north-east corner of the coppersmiths' square leads to the "square of the hosseiniyeh and the Bazaar Mosque"; a list of the town's mosques puts it in Hazrati Street, Kuy-e Bazar.
+- Measured on the satellite image (about 0.6 m a pixel, so +-1 m): the dome's middle (101, -49), about 12.5 m across, grey-green; the outline about 25 x 23 m; its axis points about 234 degrees, the qibla.
+- Beside it to the north-east a flat pale pink roof of about 21 x 26 m, which throws a broader shadow (so it is higher), with a white ring of about 6 m in its middle. Use unknown.
+- INFERRED, no photo found: all heights, the front and its door, the whole inside of the mosque, the hall's walls and windows. The hall is built from outside only.
+
+## Hosseiniyeh of the bazaar
+- Name and place: OpenStreetMap node «حسینیه بازار» at about (165, 42); two local pages name the "square of the hosseiniyeh and the Bazaar Mosque".
+- Measured on the satellite image (+-1 m): a pale roof with corners (142,43), (154,54), (177,29), (163,18), so about 34 x 16 m, a faint line along its middle; before it to the south-west a pale strip of about 29 x 10 m, taken as a yard.
+- The square: five broad crowns at about (124,25), (113,14), (131,17), (127,11), (120,4) round a patch of bare earth at (119,13), roads on all sides, some fifteen or more cars.
+- INFERRED: all heights, front, wall and gate, the whole inside (columns, black hangings without words, pulpit, curtain, tea corner), kerb, benches, lanterns, kind of trees.
+
+## Abuzar car park
+- Name and outline from OpenStreetMap (way «پارکینگ ابوذر»), moved a few metres to the satellite image; some 150 cars stand there in slanting double rows, which are traced to about 2 m. Booth, barrier, painted lines and masts are INFERRED.
+
+## What the place has and the scene has not (checked 2026-12-23)
+Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. All are on the map, greyed.
+- Shopping complexes Zeytoun, about (4,84)-(62,93), and Berlian, about (-25,127)-(56,136) (OSM ways, moved about 10 m to the image).
+- Planted triangles north of the square.
+- A free-standing block at about (-67,28) and long pale roofs at about (-36,1), names unknown; one may be the Baradaran bazaar, which local pages name without a place.
+- Abafath and Shah Hamzeh shrines, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
+- Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.
 
 ## Shrines not built
 - Abafath: a place on a map service and in OpenStreetMap, (78, -14); the satellite image shows flat roofs there and no dome. Nothing else was found.

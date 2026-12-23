@@ -1,6 +1,6 @@
 // Mesh building: buffers that collect quads, each point with a colour, a texture place in metres and two baked lights:
 // how much open sky reaches it (0..1) and how much lamp light falls on it at night (see mats.js).
-import { BufferGeometry, BufferAttribute, Mesh } from 'three';
+import { BufferGeometry, BufferAttribute, Mesh, Box3, Sphere, Vector3 } from 'three';
 
 export class Buf {
   constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.l = []; this.o = []; this.i = []; this.hole = false; }
@@ -60,16 +60,28 @@ export class Buf {
   }
 }
 
+// one buffer as several geometries that share its points, one a square of `size` metres
+function tiles(b, size) {
+  const whole = b.geometry(), cells = new Map(), v = new Vector3();
+  for (let i = 0; i < b.i.length; i += 3) { const q = b.i[i] * 3, k = `${Math.floor(b.p[q] / size)},${Math.floor(b.p[q + 2] / size)}`; let c = cells.get(k); if (!c) cells.set(k, c = []); c.push(b.i[i], b.i[i + 1], b.i[i + 2]); }
+  return [...cells.values()].map((ix) => {
+    const g = new BufferGeometry(); for (const [n, a] of Object.entries(whole.attributes)) g.setAttribute(n, a);
+    g.setIndex(new BufferAttribute(b.count > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1)); g.boundingBox = new Box3(); for (const j of ix) g.boundingBox.expandByPoint(v.set(b.p[j * 3], b.p[j * 3 + 1], b.p[j * 3 + 2])); g.boundingSphere = g.boundingBox.getBoundingSphere(new Sphere()); return g;
+  });
+}
+
 // several materials at once: bufs.of('plaster').quad(...); then meshes(M) makes one mesh a material
 export class Bufs {
   constructor() { this.b = {}; }
   of(k) { return (this.b[k] ||= new Buf()); }
-  meshes(M, group, { shadow = true } = {}) {
+  meshes(M, group, { shadow = true, tile = 0 } = {}) {   // tile: big buffers are cut into squares of so many metres, so that what is out of sight is not drawn
     for (const [k, b] of Object.entries(this.b)) {
       if (!b.count) continue; if (M[k].userData.hole) b.hole = true;
-      const m = new Mesh(b.geometry(), M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (k === 'shade') m.userData.noCollide = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m);
+      for (const geo of tile && b.i.length > 24000 ? tiles(b, tile) : [b.geometry()]) { const m = new Mesh(geo, M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (k === 'shade') m.userData.noCollide = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m); }
     }
     return group;
   }
 }
+// buffers that draw the same thing with half as many facets in everything round or folded
+export function lite() { const B = new Bufs(), of = B.of.bind(B); B.of = (k) => { const b = of(k); if (!b.lite) { b.lite = true; const sheet = b.sheet, lathe = b.lathe; b.sheet = (u, v, ...a) => sheet.call(b, Math.max(1, Math.ceil(u / 2)), Math.max(1, Math.ceil(v / 2)), ...a); b.lathe = (x, y, z, p, n, ...a) => lathe.call(b, x, y, z, p, Math.max(5, Math.ceil(n / 2)), ...a); } return b; }; return B; }
 export const hex = (h) => { const n = parseInt(h.slice(1), 16), f = (c) => Math.pow(c / 255, 2.2); return [f(n >> 16), f((n >> 8) & 255), f(n & 255)]; };

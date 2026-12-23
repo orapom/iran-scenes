@@ -23,6 +23,11 @@ import { GARDEN_TREES } from './kazerun-bazaar/garden.js';
 import { STREET_TREES } from './kazerun-bazaar/square-street.js';
 import { marketAt } from './kazerun-bazaar/market.js';
 import { shrineAt } from './kazerun-bazaar/mir-abdollah.js';
+import { bazaarMosqueAt } from './kazerun-bazaar/bazaar-mosque.js';
+import { hosseiniyehAt } from './kazerun-bazaar/hosseiniyeh.js';
+import { hoSquareAt, HO_TREES } from './kazerun-bazaar/hosseiniyeh-square.js';
+import { carParkAt } from './kazerun-bazaar/car-park.js';
+import { fleet, clearCars, carPosts } from './kazerun-bazaar/fleet.js';
 import { seminaryAt } from './kazerun-bazaar/seminary.js';
 import { packAnimals, animalPosts } from './kazerun-bazaar/pack-animals.js';
 import { uMove } from './bishapur/city/animal.js';
@@ -36,7 +41,7 @@ const HEAD = (Math.atan2(VIEW.look.x - VIEW.pos.x, -(VIEW.look.z - VIEW.pos.z)) 
 
 function* steps(ctx) {   // stops at each yield, so that another era can be built while the visitor walks on
   const t0 = performance.now(), { scene, renderer, lights } = ctx, old = ctx.era === 'complete', root = new Group(), tick = {}, lap = (n) => { tick[n] = Math.round(performance.now() - t0); }, M = yield* matsBySteps(ctx), LIGHT = light; lap('mats'); yield;
-  setEra(old);
+  setEra(old); clearCars();
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0001); ctx.camera.near = 0.12; ctx.camera.far = 40000;
   // the lanes, each its own group so that what is out of sight is not drawn
   const F = fronts(old), open = [], lanes = new Group(); lanes.name = 'lanes';
@@ -52,13 +57,13 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
-  const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG);
-  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M)];
+  const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
-  const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES])];
+  const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
   const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = folk(ctx, open, old, VIEW.pos);
-  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) root.add(...New); scene.add(root, ...people.groups);
+  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) root.add(...New, cars); scene.add(root, ...people.groups);
 
   lap('people'); yield;
   // the sun, its shadows drawn round the visitor and only when they have moved
@@ -74,11 +79,11 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   return {
     camera: VIEW, sky: { heading: HEAD, exact: true }, flock: { yMin: 16, yMax: 34, zMin: -90, zMax: -30 },
     explore: {
-      bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-240, 30]], ground: [L.children[0], ...[lanes, SG, TG, H, O, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
-      solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? animalPosts() : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
+      bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-150, 105], [-240, 50]], ground: [L.children[0], ...[lanes, SG, TG, H, O, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
+      solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? animalPosts() : [...posts, ...wheels]), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
     },
     update(t, dt, camera) {
-      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p);
+      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p); New[3]?.userData.place(p); New[4]?.userData.place(p); cars?.userData.place(p);
       if (seen.distanceToSquared(p) > 64) { seen.copy(p); T.userData.place(p); }
       if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
     },

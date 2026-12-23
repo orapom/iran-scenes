@@ -43,11 +43,11 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
     const crack = smooth(0.006, 0, Math.abs(a - 0.52)) * 0.6; const k = (1 - 0.05 * g) * (1 - crack * 0.35); return [c[0] * k, c[1] * k, c[2] * k, 0.6 - hole * 0.22 + b * 0.25 + g * 0.05 - crack * 0.15, 128 + 127 * sat((big * 0.55 + b * 0.45 - 0.25) * 2)];
   }, 4.6, 2.6);
   yield; T.render = draw((u, v) => { const a = f(n8, u, v), b = at(F16, u + 0.2, v), g = n256(u * 256, v * 256), k = 0.97 + 0.04 * g, c = mix3([226, 220, 208], [196, 188, 172], smooth(0.35, 0.7, a * 0.6 + b * 0.4)); return [c[0] * k, c[1] * k, c[2] * k, 0]; }, 9, 0);
-  yield; T.brick = draw((u, v, x, y) => {   // pale yellow facing brick, 220 x 75 mm, light joints (the town's own brick: com-view-of-kazerun-18)
-    const row = Math.floor(v * 24), U = u * 8 + (row % 2) * 0.5, bu = U - Math.floor(U), bv = v * 24 - row, j = Math.min(Math.min(bu, 1 - bu) * 2.9, Math.min(bv, 1 - bv)), id = n256(Math.floor(U) % 8 * 5 + 1, row * 7 + 3), g = n256(x * 1.3, y * 1.3), w = f(n8, u, v);
-    let c = mix3([196, 164, 112], [170, 134, 84], id); c = mix3(c, [134, 106, 70], 0.35 * smooth(0.5, 0.75, w)); if (g > 0.8) c = mix3(c, [120, 96, 64], 0.3); if (j < 0.11) c = mix3([176, 164, 140], [150, 138, 116], g);
+  yield; T.brick = draw((u, v, x, y) => {   // pale yellow facing brick, 200 x 56 mm, light joints (the town's own brick: com-view-of-kazerun-18)
+    const row = Math.floor(v * 32), U = u * 9 + (row % 2) * 0.5, bu = U - Math.floor(U), bv = v * 32 - row, j = Math.min(Math.min(bu, 1 - bu) * 3.6, Math.min(bv, 1 - bv)), id = n256(Math.floor(U) % 9 * 5 + 1, row * 7 + 3), g = n256(x * 1.3, y * 1.3), w = f(n8, u, v);
+    let c = mix3([198, 176, 138], [178, 152, 112], id); c = mix3(c, [134, 106, 70], 0.35 * smooth(0.5, 0.75, w)); if (g > 0.8) c = mix3(c, [120, 96, 64], 0.3); if (j < 0.11) c = mix3([176, 164, 140], [150, 138, 116], g);
     return [...c, j < 0.11 ? 0 : 0.5 + 0.12 * g];
-  }, 1.8, 1.6);
+  }, 1.8, 0.6);
   yield; T.terrazzo = draw((u, v, x, y) => {   // small pale bricks, 200 x 67 mm, black and brown grains (com-kazerun-bazaar-5)
     const row = Math.floor(v * 24), U = u * 8 + (row % 2) * 0.5, bu = U - Math.floor(U), bv = v * 24 - row, j = Math.min(Math.min(bu, 1 - bu) * 3, Math.min(bv, 1 - bv)), id = n256(Math.floor(U) % 8 * 7 + 3, row * 5 + 1);
     const g = n256(x * 1.7, y * 1.7), wear = f(n8, u, v, 8, 3); let c = mix3([208, 197, 168], [192, 179, 150], id); if (g > 0.83) c = mix3(c, [60, 52, 42], 0.7); c = mix3(c, [142, 130, 104], 0.4 * smooth(0.45, 0.7, wear)); if (j < 0.075) c = [146, 136, 110];
@@ -65,7 +65,7 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
     let c = red ? (kind === 'petal' ? [146, 84, 84] : [160, 126, 127]) : [203, 195, 182]; c = mix3(c, [178, 164, 154], 0.1 + 0.42 * smooth(0.42, 0.66, wear)); const k = 0.9 + 0.1 * id - 0.06 * g, j = Math.min(a, b, 1 - a, 1 - b); if (j < 0.018) return [138, 128, 116, 0]; return [c[0] * k, c[1] * k, c[2] * k, 0.5 + 0.05 * g];
   }, kind === 'petal' ? 1.2 : 1.6, 1.2);
   yield; T.ogee = draw((u, v, x, y) => {   // maroon and cream tiles in waving columns (com-kazerunhistoricalbazaar)
-    const c0 = u * 8, r0 = v * 8, a = c0 + 0.26 * Math.sin(r0 * 6.2832), k = (Math.floor(a + 8) + Math.floor(r0)) % 2, g = n256(x, y), s = f(n8, u, v), jn = Math.min(Math.abs((u * 4) % 1 - 0.5), Math.abs((v * 4) % 1 - 0.5)); let c = k ? [134, 88, 88] : [212, 205, 192]; c = mix3(c, [150, 138, 122], 0.28 * smooth(0.45, 0.75, s) + 0.1 * g); if (jn > 0.492) c = mix3(c, [96, 86, 76], 0.6); return [...c, jn > 0.492 ? 0 : 0.5 + 0.06 * g];
+    const c0 = u * 8, m = Math.round(c0), swell = Math.sin(v * 8 * 6.2832), k = (c0 < m + (m % 2 ? 1 : -1) * 0.3 * Math.sign(swell) * Math.abs(swell) ** 0.8 ? m + 7 : m) % 2, g = n256(x, y), s = f(n8, u, v), jn = Math.min(Math.abs((u * 4) % 1 - 0.5), Math.abs((v * 4) % 1 - 0.5)); let c = k ? [134, 88, 88] : [212, 205, 192]; c = mix3(c, [150, 138, 122], 0.28 * smooth(0.45, 0.75, s) + 0.1 * g); if (jn > 0.492) c = mix3(c, [96, 86, 76], 0.6); return [...c, jn > 0.492 ? 0 : 0.5 + 0.06 * g];
   }, 1.8, 1.4);
   yield; T.petal = tile('petal'); yield; T.scallop = tile('scallop');
   yield; T.shutter = draw((u, v) => { const r = v * 16 - Math.floor(v * 16), h = Math.pow(Math.sin(r * Math.PI), 0.6), w = f(n8, u, v, 8, 5), g = f(n64, u, v * 0.2, 64, 2), k = 0.72 + 0.28 * h, rust = smooth(0.66, 0.8, w * 0.7 + g * 0.3); const c = mix3([222, 222, 216], [150, 112, 82], rust * 0.7); return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1.28, 2.4);
@@ -113,8 +113,8 @@ const cache = new WeakMap(), WEAR = { value: null };
 // what time does to a surface, on top of its map. wear: r = cracks, g = broad noise, b = drips
 const EXTRA = {
   wall: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.23 + 0.7).rgb;
-    float rep = smoothstep(0.63, 0.64, w3.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.4, 0.395, 0.38) * (0.8 + 0.4 * w1.g), rep * 0.75);   // patched with cement
-    diffuseColor.rgb *= 1.0 - 0.42 * w1.r * smoothstep(0.57, 0.66, w2.g);
+    float rep = smoothstep(0.67, 0.69, w3.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.45, 0.43) * (0.8 + 0.4 * w1.g), rep * 0.5);   // patched with cement
+    diffuseColor.rgb *= 1.0 - 0.26 * w1.r * smoothstep(0.57, 0.68, w2.g);
     float foot = smoothstep(1.15, 0.05, vWy + (w1.g - 0.5) * 1.5) , damp = smoothstep(0.32, 0.0, vWy + (w1.b - 0.5) * 0.4); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), foot * 0.75) * (1.0 - 0.35 * damp); }`,
   stone: `{ float a = texture2D(tWear, vMapUv * 0.37 + 0.1).g, b = texture2D(tWear, vMapUv * 0.13 + 0.6).b; diffuseColor.rgb *= 0.72 + 0.62 * smoothstep(0.3, 0.7, a); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.47, 0.38) * (0.7 + 0.6 * a), 0.75 * smoothstep(0.55, 0.64, b + (a - 0.5) * 0.3)); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.68, 0.61, 0.52), smoothstep(0.9, 0.0, vWy + (a - 0.5) * 1.2) * 0.7); }`,   // mortar smeared over some of it, dirt at the foot
   lime: `{ float n = texture2D(tWear, vMapUv * 0.5).g, m = texture2D(tWear, vMapUv * 0.17 + 0.4).g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.7, 0.63, 0.53), smoothstep(1.3, 0.0, vWy + (n - 0.5) * 1.8) * 0.75) * (0.84 + 0.3 * m) * (1.0 - 0.14 * smoothstep(0.55, 0.7, n)); }`,
@@ -159,7 +159,7 @@ export function* matsBySteps(ctx) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHole;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (dot(vHole, vHole) < 0.078) discard;');
   };
   const M = {
-    white: std(T.white), lime: std(T.white, { roughness: 0.6 }, false, null, null, 'lime'), old: std(T.old, {}, false, 0.58, '0.845', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
+    white: std(T.white), lime: std(T.white, { roughness: 0.6 }, false, null, null, 'lime'), old: std(T.old, {}, false, 0.58, '0.872', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
     limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), poster: std({ map: posterSheet(), normalMap: null }, { roughness: 0.8 }), felt: std({ map: feltSheet(), normalMap: null }, { roughness: 1, side: DoubleSide, alphaTest: 0.5 }), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
     terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), ogee: std(T.ogee, { roughness: 0.62 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),

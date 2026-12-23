@@ -25,7 +25,7 @@ export function houses(M, old) {
   let near = null; const DIAG = 21, reach = (pts, x, z, d) => distTo(pts, x, z) < d + DIAG;
   const gather = (x, z) => ({ lanes: LANES.filter((l) => reach(l.pts, x, z, l.w / 2 + 4.75)), alleys: ALLEYS.filter((l) => reach(l.pts, x, z, l.w / 2 + 0.3)), streets: old ? [] : STREETS.filter((l) => reach(l.pts, x, z, l.w / 2 + 4.7)), places: PLACES.filter((p) => (p.both || !old) && (inside(p.poly, x, z) || p.poly.some((a, i) => reach([a, p.poly[(i + 1) % p.poly.length]], x, z, 4.7)))) });
   const ok = (x, z) => { if (reserved(x, z, old)) return false; for (const l of near.lanes) if (distTo(l.pts, x, z) < l.w / 2 + 4.75) return false; for (const l of near.alleys) if (distTo(l.pts, x, z) < l.w / 2 + 0.3) return false; for (const l of near.streets) if (distTo(l.pts, x, z) < l.w / 2 + 4.7) return false;
-    for (const p of near.places) { if (inside(p.poly, x, z)) return false; if (p.id !== 'parking' && p.edges.some((e) => distTo(e, x, z) < 4.7)) return false; } return true; };
+    for (const p of near.places) { if (inside(p.poly, x, z)) return false; if (!['parking', 'hosseiniyeh-square', 'abuzar-parking'].includes(p.id) && p.edges.some((e) => distTo(e, x, z) < 4.7)) return false; } return true; };
   for (const p of PLACES) p.edges = p.poly.map((a, i) => [a, p.poly[(i + 1) % p.poly.length]]);
   const cell = (a, b, w, d) => {
     const st = 1.6, na = Math.max(1, Math.ceil(w / st)), nb = Math.max(1, Math.ceil(d / st)); let n = 0, N = 0;

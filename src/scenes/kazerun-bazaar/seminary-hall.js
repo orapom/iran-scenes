@@ -13,6 +13,8 @@ export const meta = {
 // x, z: middle, q: half the side, all in the seminary's own frame; the door is in the wall towards the court
 export const HALL = { x: -19.25, z: -1.3, q: 4.88, door: 1.25 };
 const L = { sky: 0.26, lamp: 1.08 }, WHITE = { col: [0.93, 0.91, 0.86], ...L }, STONE = { col: [0.72, 0.67, 0.58], ...L }, WOOD = { col: [0.6, 0.42, 0.28], ...L };
+// a stuffed cushion leaning on the wall, with a pale band across
+function cushion(C, x, y, z) { const e = (v, p) => Math.sign(v) * Math.abs(v) ** p; for (const [k, col] of [[1, [0.3, 0.05, 0.05]], [1.012, [0.5, 0.38, 0.24]]]) C.sheet(20, 10, (u, v) => { const a = u * 6.2832, b = (v - 0.5) * 3.1416, c = e(Math.cos(b), 0.5), h = e(Math.sin(b), 0.6) * 0.23, zz = e(Math.sin(a), 0.5) * c * 0.4 * (k > 1 ? 0.35 : 1); return { p: [x + e(Math.cos(a), 0.6) * c * 0.13 * k - h * 0.25, y + h * k, z + zz], uv: [u * 2, v], sky: 0.26, lamp: 0.75 + 0.3 * v }; }, { col }); }
 export function seminaryHall(B) {
   const { x, z, q, door } = HALL, w = B.of('white'), r = rng(12), H = 7.35, FOOT = 1.1;
   const wdBar = (a, c) => B.of('wood').bar(a, c, 0.025, WOOD);
@@ -39,7 +41,7 @@ export function seminaryHall(B) {
   const wd = B.of('wood'), BOOK = [[0.2, 0.03, 0.03], [0.03, 0.09, 0.06], [0.04, 0.06, 0.16], [0.3, 0.2, 0.09], [0.08, 0.05, 0.03]];
   for (const e of [-1, 1]) for (const f of [-1, 1]) { const cx = x + f * q * 0.667, cz = z + e * (q + 0.02); for (let s = 0; s < 6; s++) { wd.box(cx, 0.1 + s * 0.4, cz, 2.3, 0.03, 0.34, WOOD); if (s < 5) { let u = -1.1; while (u < 1.05) { const t = 0.025 + r() * 0.035, h = 0.22 + r() * 0.1; if (r() > 0.07) B.of('paint').box(cx + u + t / 2, 0.13 + s * 0.4, cz - e * 0.02, t * 0.92, h, 0.22, { col: BOOK[Math.floor(r() * 5)], ...L }); u += t; } } } under(B, cx, 0.066, cz - e * 0.15, 3, 1); for (const g of [-1.15, 1.15]) wd.box(cx + g, 0.05, cz, 0.04, 2.1, 0.36, WOOD); }
   for (const [u, v] of [[-2.4, -1.8], [-2.4, 1.6], [1.2, -2.6], [1.2, 2.6]]) { under(B, x + u, 0.066, z + v, 0.9, 1.6); wd.box(x + u, 0.36, z + v, 0.5, 0.035, 1.1, WOOD); for (const e of [-0.45, 0.45]) wd.box(x + u, 0.05, z + v + e, 0.4, 0.31, 0.04, WOOD); B.of('paint').box(x + u, 0.395, z + v - 0.1, 0.3, 0.02, 0.42, { col: [0.75, 0.73, 0.66], ...L }); }
-  for (let i = 0; i < 4; i++) C.box(x - q + 0.3, 0.05, z - 3.9 + i * 2.6, 0.24, 0.4, 0.75, { col: [0.3, 0.05, 0.05], ...L });
+  for (let i = 0; i < 4; i++) cushion(C, x - q + 0.27, 0.27, z - 3.9 + i * 2.6);
   // the lamp: a ring with twelve arms on a rod from the crown
   const m = B.of('metal'), Y = 5.2, G = { col: [0.6, 0.45, 0.18], ...L }; m.bar([x, Y, z], [x, 15.2, z], 0.025, G); m.lathe(x, Y - 0.2, z, [[0.01, 0], [0.12, 0.08], [0.06, 0.3], [0.03, 0.6]], 12, G);
   for (let i = 0; i < 12; i++) { const t = i * 0.5236, n = t + 0.5236, p = (s, R, y) => [x + Math.cos(s) * R, y, z + Math.sin(s) * R]; m.bar(p(t, 1, Y), p(n, 1, Y), 0.03, G); m.bar(p(t, 1, Y), [x, Y + 0.3, z], 0.018, G); const e = p(t, 1, Y); B.of('tube').lathe(e[0], Y + 0.03, e[2], [[0.02, 0], [0.045, 0.05], [0.03, 0.12], [0.004, 0.16]], 8, { col: [1, 0.95, 0.85] }); }

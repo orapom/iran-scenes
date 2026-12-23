@@ -7,7 +7,8 @@ import { mats } from './mats.js';
 import { STREETS, PLACES, ROUND, LANES, ALLEYS, distTo, inside, front, free, fronts, clearOf } from './layout.js';
 import { reserved } from './old-town.js';
 import { shop } from './shops.js';
-import { car, COLS } from './car.js';
+import { COLS } from './car.js';
+import { park } from './fleet.js';
 import { garden, gardenPosts } from './garden.js';
 import { squareStreet, streetPosts } from './square-street.js';
 import { upper, gates } from './bazaar-front.js';
@@ -57,8 +58,8 @@ export function streets(B, old) {
   }
   garden(B); squareStreet(B); gates(B); posts.push(...gardenPosts, ...streetPosts);
   // cars: some parked along the kerbs, taxis waiting round the island (they stand still)
-  let k = 0; for (const s of STREETS) for (let u = 14 + r() * 8; u < s.path.len - 14; u += 9 + r() * 26) for (const e of [-1, 1]) { if (r() < 0.45) continue; const c = s.path.at(u, e * (s.w / 2 - 4.1)), d = s.path.dir(u); if (near(c[0], c[1], s, 4) || Math.hypot(c[0], c[1]) > 330) continue; car(B, c[0], c[1], Math.atan2(d[0] * e, d[1] * e), COLS[k++ % 8]); posts.push([c[0] + d[0], c[1] + d[1], 1], [c[0] - d[0], c[1] - d[1], 1]); }
-  for (let i = 0; i < 9; i++) { const a = 0.3 + i * 0.36 + r() * 0.1, R = 22.5 + (i % 2) * 4, x = ROUND.c[0] + Math.cos(a) * R, z = ROUND.c[1] + Math.sin(a) * R; if (!inside(PLACES[2].poly, x, z)) continue; car(B, x, z, -a + Math.PI, COLS[(i * 3 + 1) % 8]); posts.push([x, z, 1.6]); }
+  let k = 0; for (const s of STREETS) for (let u = 14 + r() * 8; u < s.path.len - 14; u += 9 + r() * 26) for (const e of [-1, 1]) { if (r() < 0.45) continue; const c = s.path.at(u, e * (s.w / 2 - 4.1)), d = s.path.dir(u); if (near(c[0], c[1], s, 4) || Math.hypot(c[0], c[1]) > 330) continue; park(c[0], c[1], Math.atan2(d[0] * e, d[1] * e), COLS[k++ % 8]); }
+  for (let i = 0; i < 9; i++) { const a = 0.3 + i * 0.36 + r() * 0.1, R = 22.5 + (i % 2) * 4, x = ROUND.c[0] + Math.cos(a) * R, z = ROUND.c[1] + Math.sin(a) * R; if (!inside(PLACES[2].poly, x, z)) continue; park(x, z, -a + Math.PI, COLS[(i * 3 + 1) % 8]); }
   return open;
 }
 function lampPost(B, c, d) {

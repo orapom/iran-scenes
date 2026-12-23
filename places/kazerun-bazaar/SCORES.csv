@@ -37,3 +37,22 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T01:40,077b3b8,12,after,bath,complete,4,4,65,claude-opus-5-6,none,code,0,one beige surface without wet or shafts of light
 2026-12-23T01:40,077b3b8,12,after,caravanserai,complete,5,4.5,65,claude-opus-5-6,none,code,0,embossed stone texture and a court without animals
 2026-12-23T01:40,077b3b8,12,after,mosque,complete,4,4,60,claude-opus-5-6,none,code,0,blank inferred room and minarets hardly seen
+2026-12-23T02:15,ce803e0,15,after,whole,today,5.5,6,80,claude-opus-5-6,none,code,0,doll-like people and flat even light from near
+2026-12-23T02:15,ce803e0,15,after,entrance-front,today,6,6,90,claude-opus-5-6,none,code,0,plaster over-blotched and the mouth dark grey instead of pale
+2026-12-23T02:15,ce803e0,15,after,vaulted-lanes,today,6,6,85,claude-opus-5-6,none,code,0,thin hard-edged ribs and a chequered floor instead of columns
+2026-12-23T02:15,ce803e0,15,after,metal-roofed-lanes,today,6,6,85,claude-opus-5-6,none,code,0,one bay and one cooler repeated along bare walls
+2026-12-23T02:15,ce803e0,15,after,shops-and-goods,today,5.5,5.5,75,claude-opus-5-6,none,code,0,sparse even rows of the same few models
+2026-12-23T02:15,ce803e0,15,after,people,today,4.5,5,70,claude-opus-5-6,none,code,0,helmet hair wedge noses and stiff standing poses
+2026-12-23T02:15,ce803e0,15,after,shohada-square-garden,today,5.5,6,80,claude-opus-5-6,none,code,0,identical ball-shaped trees with coarse leaf strips
+2026-12-23T02:15,ce803e0,15,after,square-street,today,5,5.5,75,claude-opus-5-6,none,code,0,box-like cars and bus before a clean front without its crowd
+2026-12-23T02:15,ce803e0,15,after,shohada-mosque-outside,today,5.5,6,80,claude-opus-5-6,none,code,0,muqarnas reads as straight ribs not hanging clusters
+2026-12-23T02:15,ce803e0,15,after,shohada-mosque-hall,today,5.5,4.5,70,claude-opus-5-6,none,code,0,blank evenly lit walls and an inferred inside
+2026-12-23T02:15,ce803e0,15,after,seminary,today,5,4.5,55,claude-opus-5-6,none,code,0,oversized embossed brick and inferred walls
+2026-12-23T02:15,ce803e0,15,after,seminary-hall,today,4.5,4,60,claude-opus-5-6,none,code,0,blank walls with shallow recesses and block cushions
+2026-12-23T02:15,ce803e0,15,after,whole,complete,5,4.5,65,claude-opus-5-6,none,code,0,surfaces too clean and squares too empty
+2026-12-23T02:15,ce803e0,15,after,market-square,complete,5.5,4.5,60,claude-opus-5-6,none,code,0,even sand sheet without ruts stalls or crowd
+2026-12-23T02:15,ce803e0,15,after,lanes,complete,5.5,5,70,claude-opus-5-6,none,code,0,ruler-straight street and wall tops where the account says twisting
+2026-12-23T02:15,ce803e0,15,after,shops-and-goods,complete,5,5,65,claude-opus-5-6,none,code,0,modern box shops with floating shoes and flat hides
+2026-12-23T02:15,ce803e0,15,after,bath,complete,5,4,65,claude-opus-5-6,none,code,0,flat dry light with cut-out puddles and stepped corner shade
+2026-12-23T02:15,ce803e0,15,after,caravanserai,complete,5.5,4.5,70,claude-opus-5-6,none,code,0,embossed stone sheet and toy-like coffee-shop wares
+2026-12-23T02:15,ce803e0,15,after,mosque,complete,4.5,3.5,55,claude-opus-5-6,none,code,0,blank front wall and bare rooms without evidence

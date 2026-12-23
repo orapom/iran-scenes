@@ -6,7 +6,9 @@ const P = (pts) => pts.map(([e, n]) => [e, -n]);
 // the coppersmiths' square: middle, half sizes, long axis u (north-east), across v (south-east)
 const uu = [0.76, 0.65], ul = Math.hypot(...uu), U = [uu[0] / ul, uu[1] / ul], V = [U[1], -U[0]];
 export const SQ = { c: [62, -58], a: 14, b: 9, mouth: -4, east: 8 };
-export const sq = (u, v) => [SQ.c[0] + U[0] * u + V[0] * v, -(SQ.c[1] + U[1] * u + V[1] * v)];   // -> scene [x, z]
+// The square is no true rectangle: on the satellite image its south-east side is shorter and swings outwards to the east. The mouth's wall
+// (v = -9) stays as measured; the far side is drawn in and turned by what the image shows (about 2 m sure; the published area, 500 m2, is kept).
+export const sq = (u, v) => { const k = Math.max(0, (v + 9) / 18), t = (u + 14) / 28; u += k * (-0.5 - 2.5 * t); v += k * (-0.8 + 2.3 * t); return [SQ.c[0] + U[0] * u + V[0] * v, -(SQ.c[1] + U[1] * u + V[1] * v)]; };   // -> scene [x, z]
 const en = (u, v) => { const p = sq(u, v); return [p[0], -p[1]]; };
 
 const M = SQ.mouth, E = SQ.east;
@@ -21,7 +23,7 @@ export const LANES = [
   { id: 'main-4', pts: [[41, -40.5], [47.5, -47], en(M, -9)], w: 4.2, roof: 'vaultOld', trades: ['pots', 'pots', 'spices'] },
   { id: 'west', pts: [[-113, 35], [-50, -22], [-40, -31]], w: 5, roof: 'shed', trades: ['clothes', 'cloth', 'shoes', 'grocer'] },
   { id: 'cross', pts: [[-57, -45.5], [-24, -28.5]], w: 7, roof: 'shed', trades: ['grocer', 'spices', 'grocer'] },
-  { id: 'south', pts: [[-25, -32.5], [16, -76]], w: 4.4, roof: 'shed', trades: ['grocer', 'cloth', 'clothes', 'spices'] },
+  { id: 'south', pts: [[-25, -32.5], [14, -77]], w: 4.4, roof: 'shed', trades: ['grocer', 'cloth', 'clothes', 'spices'] },
   { id: 'link', pts: [[-12.6, -45.5], [3.4, -24.4]], w: 3.6, roof: 'vaultOld', trades: ['felt', 'felt', 'cloth'] },
   { id: 'abafath', pts: [[68, -2], [61, -30]], w: 4.8, roof: 'shed', trades: ['pots', 'spices', 'cloth'] },
   { id: 'abafath-2', pts: [[61, -30], en(10.5, -13), en(10.5, -9)], w: 4, roof: 'vaultOld', trades: ['pots', 'pots'] },
@@ -38,13 +40,14 @@ export const ALLEYS = [
   { id: 'alley-middle', pts: [[-22, 43], [-13, 55], [2, 73], [15, 60], [17, 50], [32, 34], [54, 18]], w: 3.6 },
   { id: 'alley-shrine', pts: [en(14, -4), [84, -38], [98, -27], [122, -5]], w: 4.4 },
   { id: 'alley-abafath', pts: [en(-14, 3), [31, -84], [-1, -115]], w: 6 },
-  { id: 'alley-south', pts: [[16, -76], [25, -90]], w: 3.4 },
+  { id: 'alley-south', pts: [[14, -77], [25, -90]], w: 3.4 },
   { id: 'alley-abafath-north', pts: [[68, -2], [66, 12], [60, 17]], w: 4.4 },
   { id: 'alley-east', pts: [[158, -30], [168, -18]], w: 4 },
   { id: 'alley-dyers', pts: [[112, -76], [140, -103], [207, -186]], w: 5 },
   { id: 'alley-seminary', pts: [[182, 320], [187.4, 315.5], [218.7, 282.4], [258.4, 320]], w: 7 },
   { id: 'alley-mir-abdollah', pts: [[-236, 70], [-204.5, 37], [-195.3, 29], [-210.5, 15.4]], w: 4.5 },
-  { id: 'alley-north', pts: [[54, 18], [58, 50], [66, 100], [92, 142]], w: 6 },
+  { id: 'alley-north', pts: [[54, 18], [57, 40], [58.5, 55], [61, 67], [62, 78], [66.5, 85], [76, 94], [84, 104], [88, 118], [90, 130], [93, 142]], w: 6 },
+  { id: 'alley-north-2', pts: [[93, 142], [85, 156], [76, 170], [75, 180], [83, 188], [95, 197], [106, 206]], w: 4 },
   { id: 'alley-park', pts: [[54, 18], [84, 24], [100, 14], [122, -5], [150, -8], [205, -38], [252, -110]], w: 7 },
 ].map((l) => ({ ...l, pts: P(l.pts) }));
 
@@ -62,8 +65,10 @@ export const STREETS = [
 export const PLACES = [
   { id: 'coppersmiths', name: { fa: 'میدان مسگرها', en: "Coppersmiths' Square" }, poly: [sq(-14, -9), sq(14, -9), sq(14, 9), sq(-14, 9)], both: true },
   { id: 'dyers', name: { fa: 'میدان رنگرزی (جای آن حدسی است)', en: "Dyers' Square (its place is inferred)" }, poly: P([[102, -80], [114, -80], [117, -63], [103, -65]]), both: true },
-  { id: 'shohada', name: { fa: 'میدان شهدا (سر خیرات)', en: 'Shohada (Kheyrat) Square' }, poly: P([[-200, 122], [-186, 138], [-120, 146], [-74, 140], [-66, 110], [-60, 98], [-84, 73], [-116, 38], [-124, 23], [-133, 14.8], [-170.5, 50.8], [-177, 56], [-202, 95]]), both: true },
+  { id: 'shohada', name: { fa: 'میدان شهدا (سر خیرات)', en: 'Shohada (Kheyrat) Square' }, poly: P([[-200, 122], [-186, 138], [-120, 146], [-74, 140], [-66, 110], [-60, 98], [-84, 73], [-116, 38], [-124, 23], [-128.8, 16.2], [-132.6, 19.6], [-146.8, 23], [-149.5, 20.8], [-173.4, 49.2], [-177, 56], [-202, 95]]), both: true },
   { id: 'parking', name: { fa: 'پارکینگ', en: 'Car park' }, poly: P([[142, 238], [164.5, 218.5], [185, 243], [192, 237], [170.5, 212.5], [146, 184], [118, 208]]), both: false },
+  { id: 'hosseiniyeh-square', name: { fa: 'میدان حسینیه', en: 'Hosseiniyeh square' }, poly: P([[92, 23], [104, 33], [113, 45], [126, 41], [134, 36], [141, 39], [153, 14], [172, -4], [168, -12], [150, -9], [122, -6], [100, 13]]), both: false },
+  { id: 'abuzar-parking', name: { fa: 'پارکینگ ابوذر', en: 'Abuzar car park' }, poly: P([[-109, -19], [-94, -40], [-77, -40], [-81, -48.5], [-96, -49], [-103, -56], [-128, -61], [-163, -74], [-198, -45], [-184, -30], [-166, -26], [-148, -9], [-126, -29]]), both: false },
 ];
 export const ROUND = { c: [-142, -78], r: 27 };   // the planted island of the square (scene x, z)
 
@@ -167,14 +172,14 @@ export function fronts(old) {
 // the shops round the coppersmiths' square: straight fronts between the mouths of the lanes
 export const TURN = 0.42;
 export function squareFronts() {
-  const R = [], side = (a, b, gaps) => {   // a, b: left to right as seen from the square
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; let s = 0;
+  const R = [], side = (a, b, gaps, full) => {   // a, b: left to right as seen from the square; gaps measured on a side `full` metres long
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); gaps = gaps.map((g) => g.map((q) => q * L / full)); const at = (s) => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; let s = 0;
     for (const g of [...gaps, [L, L]]) { if (g[0] - s > 0.4) { const n = Math.max(1, Math.round((g[0] - s) / 3.1)), p = (g[0] - s) / n; for (let i = 0; i < n; i++) R.push(front(at(s + i * p), at(s + (i + 1) * p), { lane: 'square', side: 1, i, depth: p > 1.9 ? 3.2 : 0, trade: 'pots', seed: Math.round(s * 31 + i * 57 + a[0] * 7) })); } s = g[1]; }
   };
-  side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + 2.8], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]]);   // north-west: two vaulted mouths
-  side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]]);                                           // south-east: the old vaulted lane
-  side(sq(14, -9), sq(14, 9), [[2.4, 7.6]]);                                                              // north-east: to the shrine and the mosque
-  side(sq(-14, 9), sq(-14, -9), [[2.6, 18]]);                                                             // south-west: to Abafath street; the small mosque
+  side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + 2.8], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]], 28);   // north-west: two vaulted mouths
+  side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]], 28);                                           // south-east: the old vaulted lane
+  side(sq(14, -9), sq(14, 9), [[2.4, 7.6]], 18);                                                              // north-east: to the shrine and the mosque
+  side(sq(-14, 9), sq(-14, -9), [[2.6, 18]], 18);                                                             // south-west: to Abafath street; the small mosque
   // right of the north-west mouth the wall comes forward to meet one (koj-3, ava-6); the angle is read off the photos
   const i = R.findIndex((f) => Math.hypot(f.a[0] - sq(M + 2.8, -9)[0], f.a[1] - sq(M + 2.8, -9)[1]) < 0.05), f = R[i], c = Math.cos(TURN), s = Math.sin(TURN), b = [f.a[0] + (f.R[0] * c + f.out[0] * s) * f.w, f.a[1] + (f.R[1] * c + f.out[1] * s) * f.w];
   R[i] = { ...front(f.a, b, { lane: f.lane, side: f.side, i: f.i, depth: f.depth, trade: f.trade, seed: f.seed }), was: f.b }; return R;

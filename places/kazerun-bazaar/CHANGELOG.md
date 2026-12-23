@@ -2,6 +2,30 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: eighteenth pass, real shapes are crooked
+- **Changed:** every lane, alley and square laid over the satellite image again. Mended: the Sang-farsh market (its front 31 degrees askew, the hall narrower at the back, the small nose of its roof, the slanting edge of the canopies, the second and third
+  gable where they stand), the coppersmiths' square (no longer a rectangle), the alley north of it (an S-bend that had been drawn straight, and its way on to the north), the end of the southern lane, the edge of Shohada Square at the market.
+- **Reviewed by:** the builder, against the image; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median of two alternating rounds with the live version on a busy machine: spice lane 5.4 / 7.4 ms (live 5.6 / 8.0), seminary lane 3.7 / 4.7 (4.2 / 6.0), street front 4.9 / 5.5 (4.8 / 6.3), opening view 5.4 / 7.3 (5.4 / 7.2; its second round read 8.0, live's first 7.5); mosque 3.6, hosseiniyeh 4.3, its square 3.1. Medians still pass 6 ms.
+- **Left:** houses between the lanes are still plain boxes set along the ways, not traced one by one; the lane east of the square does not show on the image.
+
+## 2026-12-23: seventeenth pass, what was missing
+- **Changed:** the place checked against the satellite image, OpenStreetMap and local pages, and against its own earlier versions (nothing lost). Everything missing is on the site map now, greyed; parts built only in part say so in their names.
+  Built: the Bazaar Mosque north-east of the coppersmiths' square, outside and inside (dome on arches, qibla niche, pulpit, carpets, lamps), and the large hall beside it from outside; the hosseiniyeh of the bazaar with its yard, outside and inside, and the
+  square before it with five broad trees and parked cars; the Abuzar car park with its rows of cars. All parked cars are now drawn by instances in three grades and the streets cut into tiles,
+  which halves what is drawn. Places and outlines are from the image, all else INFERRED.
+- **Reviewed by:** the builder; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** measured together with the eighteenth pass, above.
+- **Left:** two shopping complexes, the unnamed block and roofs, two shrines; a photo of the Bazaar Mosque.
+
+## 2026-12-23: sixteenth pass, the reviewer's list of pass 15
+- **Changed:** cars with a rounded cabin, bowed ends and glass set in rubber; the floor of the white vault in running maroon and cream columns that swell and pinch, as in `com-kazerunhistoricalbazaar`; smoother vaults with rounded rib
+  edges; a round stove pipe; fewer stains and patches on the old plaster, lighter first bays in the old mouth; half of the shopkeepers seated (stools today, cross-legged in the 1920s), more black chadors; seminary brick at about 200 x 56 mm
+  with flat joints; stuffed cushions in its hall; corner shade that fades without steps; a brick gate frame, benches and rain spouts on the 1920s mosque (INFERRED, like the building).
+- **Reviewed by:** an independent claude-opus-5-6 worker scored pass 15 part by part (`reviews/2026-12-23-opus-scores-pass-15.md`, `SCORES.csv`); this pass answers it and has not been scored yet.
+- **Frame time:** measured together with the eighteenth pass, above.
+- **Left:** the muqarnas (straight ridges instead of hanging clusters), fuller shops, coolers and bays that differ in the metal lanes, the street's crowd and bus, tree forms, blank walls of the halls, people (shared library).
+
 ## 2026-12-23: fifteenth pass, the white vault in use
 - **Changed:** the white vault of the main lane as `com-kazerunhistoricalbazaar` shows such a lane at work: the yellow board of welcome (its words read off the photo), dresses hung before the piers, wall clocks, blank boards, a stove pipe,
   suitcases, a motorcycle, maroon and cream tiles in waving columns, most shops open; a soft dark under every shelf; daylight under the roofs less yellow; walkers no longer pass through one another or through those who stand.

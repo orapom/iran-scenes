@@ -2,7 +2,7 @@
 // half the facets; far: blocks of its colours) and laid in the
 // open shops by instances, only round the visitor.
 import { InstancedMesh, Matrix4, Quaternion, Vector3, Group } from 'three';
-import { Bufs } from '../geo.js';
+import { Bufs, lite } from '../geo.js';
 import { rng } from '../../../tex.js';
 import * as pots from './pots.js'; import * as cloth from './cloth.js'; import * as clothes from './clothes.js'; import * as shoes from './shoes.js';
 import * as giveh from './giveh.js'; import * as grocer from './grocer.js'; import * as spices from './spices.js'; import * as felt from './felt.js';
@@ -12,8 +12,6 @@ import * as gold from './gold.js'; import * as saddle from './saddle.js'; import
 const TODAY = { pots, potshop, cloth, clothes, shoes, grocer, spices, felt, gold }, OLD = { pots, cloth, clothes: giveh, shoes: giveh, grocer, spices, felt, gold: saddle, butcher };
 const FARCOL = { pots: [0.6, 0.6, 0.58], cloth: [0.3, 0.12, 0.16], clothes: [0.16, 0.13, 0.17], shoes: [0.35, 0.33, 0.32], grocer: [0.5, 0.4, 0.25], spices: [0.36, 0.2, 0.08], felt: [0.4, 0.32, 0.23], gold: [0.6, 0.38, 0.12] };
 const UP = new Vector3(0, 1, 0), CLOSE = 7;
-// the same stock with half as many facets in everything round or folded
-function lite() { const B = new Bufs(), of = B.of.bind(B); B.of = (k) => { const b = of(k); if (!b.lite) { b.lite = true; const sheet = b.sheet, lathe = b.lathe; b.sheet = (u, v, ...a) => sheet.call(b, Math.max(1, Math.ceil(u / 2)), Math.max(1, Math.ceil(v / 2)), ...a); b.lathe = (x, y, z, p, n, ...a) => lathe.call(b, x, y, z, p, Math.max(5, Math.ceil(n / 2)), ...a); } return b; }; return B; }
 
 // shops: what shop() returns for the open ones
 export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}) {

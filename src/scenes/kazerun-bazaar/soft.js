@@ -8,10 +8,10 @@ export const meta = {
 // a round or oval patch on the floor
 export const under = (B, x, y, z, w, d) => B.of('shade').quad([x - w / 2, y, z + d / 2], [x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x - w / 2, y, z - d / 2], { uv: [[0, 0], [1, 0], [1, 1], [0, 1]] });
 // a strip, darkest along a-b and gone at a-b + out
-export const edge = (B, a, b, out, k = 0.7) => { const s = (p) => p.map((v, i) => v + out[i]), q = [a, b, s(b), s(a)], uv = [[k, 0.5], [k, 0.5], [1, 0.5], [1, 0.5]]; B.of('shade').quad(...q, { uv }); B.of('shade').quad(...[...q].reverse(), { uv: [...uv].reverse() }); };
+export const edge = (B, a, b, out, k = 0.7, k2 = k) => { const s = (p) => p.map((v, i) => v + out[i]), q = [a, b, s(b), s(a)], uv = [[k, 0.5], [k2, 0.5], [1, 0.5], [1, 0.5]]; B.of('shade').quad(...q, { uv }); B.of('shade').quad(...[...q].reverse(), { uv: [...uv].reverse() }); };
 // all the edges of a box-shaped room, a hair inside its faces; deep: how far the dark reaches
 // a strip along an upright corner that fades out upwards, for rooms whose ceiling is no plane
-const fade = (B, a, b, out) => { for (let i = 0; i < 4; i++) { const m = (t) => a.map((v, k) => v + (b[k] - v) * t); edge(B, m(i / 4), m((i + 1) / 4), out.map((v) => v * (1 - i * 0.12)), 0.7 + i * 0.09); } };
+const fade = (B, a, b, out) => { for (let i = 0; i < 6; i++) { const m = (t) => a.map((v, k) => v + (b[k] - v) * t); edge(B, m(i / 6), m((i + 1) / 6), out, 0.7 + i * 0.05, 0.75 + i * 0.05); } };
 export function room(B, x0, x1, z0, z1, y0, y1, deep = 0.7) {
   const e = 0.012, X = [x0 + e, x1 - e], Z = [z0 + e, z1 - e], C = [[X[0], Z[0]], [X[1], Z[0]], [X[1], Z[1]], [X[0], Z[1]]], IN = [[0, 1], [-1, 0], [0, -1], [1, 0]];
   C.forEach((a, i) => {

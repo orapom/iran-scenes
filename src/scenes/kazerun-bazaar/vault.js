@@ -19,10 +19,10 @@ export const STYLE = {
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x) => { const a = Math.min(1, Math.abs(x)); return 0.62 * Math.sqrt(1 - a * a) + 0.38 * (1 - a); };
 const soft = (x, v) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs(x); return curve(Math.sqrt(a * a * (1 - e * e) + e * e)); };   // between the ribs the crown is round, as in a dome
-const NX = 9, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
+const NX = 14, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
-export const dim = (st, s, len) => st.lit * (st.deep ? 0.36 + 1.1 * Math.exp(-Math.min(s, len - s) / 2.6) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
+export const dim = (st, s, len) => st.lit * (st.deep ? 0.27 + 1.75 * Math.exp(-Math.min(s, len - s) / 2.3) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
 
 export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const st = STYLE[roof], q = lane.path, hw = lane.w / 2, { n, p } = bays(lane), web = B.of(st.web), W = B.of(st.wall), col = st.col, L = q.len;
@@ -48,8 +48,10 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
     const y = (x, inner) => st.spring + (st.rise - (inner ? st.drop : -0.12)) * curve(x) + wob(sc, x);
     for (const side of [-1, 1]) {
       const X = (u) => XS[Math.round(u * NX)];
-      W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(a + (b - a) * v, side * hi * x, y(x, true)), uv: [x * 3, v * 0.5], sky: sk * 0.9, lamp: lampAt(4) }; }, { col, flip: side < 0 });
-      for (const [s, f] of [[a, side > 0], [b, side < 0]]) if (!(end && (s === 0 || s === L))) W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(s, side * (hi + (hw - hi) * v) * x, v ? y(x, false) : y(x, true)), uv: [x * 3 + v * 0.2, y(x, !v)], sky: sk * (0.92 - 0.2 * v), lamp: lampAt(4) * 0.85 }; }, { col, flip: !f });
+      const bv = 0.06, up = bv * 0.8;   // the edge rounded by hand: a slope between the underside and the flank
+      for (const [s, e, f] of [[a, 1, side > 0], [b, -1, side < 0]]) W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(s + e * bv * (1 - v), side * (hi + up * v) * x, y(x, true) + up * v), uv: [x * 3, v * 0.1], sky: sk * 0.91, lamp: lampAt(4) * 0.93 }; }, { col, flip: !f });
+      W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(a + bv + (b - a - 2 * bv) * v, side * hi * x, y(x, true)), uv: [x * 3, v * 0.5], sky: sk * 0.9, lamp: lampAt(4) }; }, { col, flip: side < 0 });
+      for (const [s, f] of [[a, side > 0], [b, side < 0]]) if (!(end && (s === 0 || s === L))) W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(s, side * (hi + (v ? hw - hi : up)) * x, v ? y(x, false) : y(x, true) + up), uv: [x * 3 + v * 0.2, y(x, !v)], sky: sk * (0.92 - 0.2 * v), lamp: lampAt(4) * 0.85 }; }, { col, flip: !f });
       // the pier: its face to the lane and its two flanks
       const Q = (s, t, y1) => P(s, side * t, y1), foot = [0.86, 0.84, 0.8].map((k, j) => k * col[j]), o = (k) => ({ col, sky: [sk * 0.7, sk * 0.7, sk, sk], lamp: [0.3, 0.3, 0.5, 0.5].map((e) => e * k) });
       const F = side > 0 ? [b, a] : [a, b];
