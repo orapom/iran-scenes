@@ -28,7 +28,7 @@ export function* build(env) {
   // the great hall's upper windows (inferred): a row of high openings over the porticoes would need a raised roof; light comes through doors and slits instead
   for (const [g, x0, z0, x1, z1, h] of ROOFS) {
     roof.tint(1, 1, 1); roof.box(x0, h + 0.03, z0, x1, h + 0.75, z1, ''); ceil.tint(1, 1, 1); ceil.quad([x0, h, z0], [x1, h, z0], [x1, h, z1], [x0, h, z1]);
-    floor.tint(...(g === 'store' ? [1.25, 1.35, 1.35] : g.startsWith('port') || g === 'gate' ? [1.2, 1.5, 1.6] : [1, 1, 1])); if (g !== 'prop') (g.startsWith('port') || g === 'gate' ? pave : floor).box(x0 + 0.05, -0.2, z0 + 0.05, x1 - 0.05, 0.03, z1 - 0.05);
+    floor.tint(...(g === 'store' ? [1.35, 2.5, 2.7] : g.startsWith('port') || g === 'gate' ? [1.2, 1.5, 1.6] : [1, 1, 1])); if (g !== 'prop') (g.startsWith('port') || g === 'gate' ? pave : floor).box(x0 + 0.05, -0.2, z0 + 0.05, x1 - 0.05, 0.03, z1 - 0.05);
   }
   // parapets and their stepped merlons round every roof that ends in the open or over a lower one
   const mer = [], S = 0.5; wall.tint(1, 1, 1);
@@ -61,7 +61,7 @@ export function* build(env) {
   const W = add(wall, surf(u, { tex: 'plaster', tile: [3.2, 3.2], stain: 0.26, color: 0xf0e2ca, far: true, streak: true }), 'walls'); add(dado, surf(u, { tex: 'plaster', tile: [2.1, 2.1], stain: 0.25, color: 0x8d8478 }), 'dado', { cast: false }); add(wood, surf(u, { tex: 'wood', tile: [1.6, 0.8], color: 0xffe2c4, bump: 1.2 }), 'timbers', { free: true }); add(roof, surf(u, { tex: 'kahgel', tile: [2.4, 2.4], color: 0xf4e6d0, far: true }), 'roofs', { free: true }); add(ceil, surf(u, { tex: 'ceiling', tile: [2.4, 2.4], color: 0xfff0dc }), 'ceilings', { free: true, cast: false }); add(stone, surf(u, { tex: 'limestone', tile: [2, 2] }), 'sills', { cast: false });
   for (const id in F) { const [k, y] = id.split('@'); add(F[id], surf(u, { tex: k, tile: B[k], off: [0, +y], stain: 0, rough: 0.55, vc: false }), 'frieze-' + id, { free: true, cast: false }); }   // one mesh for each height a frieze hangs at
   add(pb, surf(u, { tex: 'band', tile: [0.72, 0.36], stain: 0.3, rough: 1.1, vc: false, color: 0xe8c8a8 }), 'painted-bands', { free: true, cast: false });
-  const red = add(floor, surf(u, { tex: 'plaster', tile: [3.4, 3.4], color: 0xa35540, rough: 0.62, stain: 0.5, bump: 0.5 }), 'red-floors', { cast: false }), pv = add(pave, surf(u, { tex: 'paving', tile: [2.88, 2.88], stain: 0.3, far: true }), 'paving', { cast: false });
+  const red = add(floor, surf(u, { tex: 'plaster', tile: [3.4, 3.4], color: 0x90503f, rough: 0.5, stain: 0.6, bump: 0.5 }), 'red-floors', { cast: false }), pv = add(pave, surf(u, { tex: 'paving', tile: [2.88, 2.88], stain: 0.3, far: true }), 'paving', { cast: false });
   const m = new Geo(); m.tint(1, 1, 1); for (let k = 0; k < 4; k++) m.box(-0.72 + k * 0.18, k * 0.34 - (k ? 0.0 : 0.02), -0.27, 0.72 - k * 0.18, (k + 1) * 0.34, 0.27); const im = new InstancedMesh(m.build(), W.material, mer.length), M = new Matrix4(); mer.forEach(([x, y, z, r], k) => { M.makeRotationY(r ? Math.PI / 2 : 0).setPosition(x, y, z); im.setMatrixAt(k, M); }); im.castShadow = im.receiveShadow = true; im.userData.noCollide = true; im.name = 'merlons'; im.computeBoundingSphere(); G.add(im);
   G.userData.floors = [red, pv]; return G;
 }

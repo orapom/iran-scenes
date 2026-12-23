@@ -1,6 +1,7 @@
 // The site map of ancient Susa (src/lib/sitemap/README.md), north up, one map for both states (each area's `era`): the palace about 500 BC with
 // every hall and court, and the site as visitors see it today. In the scene's own metres, from plan.js and OpenStreetMap.
 import { NORTH, ORIGIN, TERRACE, COURTS } from './plan.js';
+import { FOOTWAYS } from './land.js';
 import { BUILDINGS, RIVER, ROADS } from './osm-data.js';
 import { CITADEL } from './city.js';
 import { CITY, EAST_GATE as EG, KEEP } from './cityplan.js';
@@ -78,6 +79,7 @@ export const sitemap = {
   ],
   paths: [
     ...Object.keys(LAND).map((w) => ({ id: 'river-' + w, name: { fa: 'رود شاوور', en: 'Shavur river' }, kind: 'water', floor: 'g', era: w, line: near(line(RIVER), w), width: w === 'today' ? 22 : 34 })).filter((r) => r.line.length > 1),
+    ...FOOTWAYS.map(([w, ...l], k) => ({ id: 't-way-' + k, name: { fa: 'راه شنی بازدید', en: 'Gravel way' }, kind: 'path', floor: 'g', era: 'today', line: line([w, ...l], 1), width: w })),
     { id: 't-walk', name: { fa: 'راه چوبی', en: 'Boardwalk' }, kind: 'path', floor: 'g', era: 'today', line: [[0, 23], [0, -25]], width: 1.6 },
     ...ROADS.filter((r) => r[0] >= 8).map((r, k) => ({ id: 'road-' + k, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'g', era: 'today', line: near(line(r, 1), 'today'), width: r[0] })).filter((r) => r.line.length > 1),
   ],

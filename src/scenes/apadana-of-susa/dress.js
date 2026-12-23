@@ -17,14 +17,15 @@ class Cloth {
 const T = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
 /** one figure's clothes, facing +z, for the library's man of 1.75 m; kind: 'guard' or 'noble' */
 export function dress(kind = 'guard') {
-  const g = new Cloth(), front = (a) => Math.cos((a - 0.25) * T);   // 1 at the front, -1 at the back (a = 0.25 is +z)
+  const g = new Cloth(), town = kind === 'town', sheet = g.sheet; if (town) g.sheet = function (f, nu, nv, look, m) { return sheet.call(this, f, nu, nv, (a, t) => { const [c] = look(a, t); return [c === WHITE || c === OCHRE || c === DARK ? (c === DARK ? [0.62, 0.55, 0.45] : [0.80, 0.74, 0.62]) : c, 0]; }, m); };   // plain wool, no woven squares
+  const front = (a) => Math.cos((a - 0.25) * T);   // 1 at the front, -1 at the back (a = 0.25 is +z)
   // skirt: smooth at the back, folds falling aslant from a stack of pleats down the front
   g.sheet((a, t) => { const w = a * T, fr = front(a), k = ease(Math.min(1, t * 1.4)), fold = Math.sin((Math.abs(a - 0.25) * 26 + t * 1.3) * 3.14) * 0.05 * k * (0.35 + 0.65 * Math.max(0, fr + 0.5)), st = Math.abs(a - 0.25) < 0.035 ? 0.10 * k : 0, r = 1 + fold + st; return [-Math.cos(w) * mix(0.198, 0.262, k) * r * -1, mix(1.05, 0.09 + 0.05 * Math.max(0, fr) ** 3, t), Math.sin(w) * (mix(0.158, 0.232, k) * r + (fr > 0 ? 0.02 * fr * k : 0))]; }, 60, 9,
     (a, t) => (t > 0.93 ? [DARK, 2] : Math.abs(a - 0.25) < 0.03 ? [DARK, 2] : [WHITE, 1]), [1.36, 0.94]);
   // the upper part, bloused over the belt
   g.sheet((a, t) => { const w = a * T, r = t < 0.12 ? mix(0.9, 1.13, t / 0.12) : 1.13 - 0.05 * t, x = t < 0.86 ? mix(0.19, 0.228, t) : mix(0.224, 0.07, (t - 0.86) / 0.14), z = t < 0.86 ? mix(0.15, 0.135, t) : mix(0.133, 0.07, (t - 0.86) / 0.14); return [Math.cos(w) * x * r * (1 + 0.02 * Math.sin(a * 90) * (1 - t)), 1.02 + 0.485 * t - (t > 0.86 ? 0 : 0.0), Math.sin(w) * z * r]; }, 36, 9, (a, t) => (t < 0.1 ? [OCHRE, 0] : t > 0.95 ? [DARK, 2] : t < 0.2 ? [OCHRE, 0] : [WHITE, 1]), [1.3, 0.5]);
   // the wide sleeves, open below, hanging behind the hands
-  for (const s of [-1, 1]) g.sheet((a, t) => { const w = a * T, k = ease(t), c = Math.cos(w), e = Math.sin(w), pl = 1 + 0.13 * k * Math.sin(a * T * 9), back = Math.max(0, -e); return [s * (mix(0.185, 0.285, Math.min(1, t * 1.6)) + c * mix(0.045, 0.085, k) * pl), mix(1.475, 0.90, t) - 0.13 * back * k - 0.02 * Math.abs(c) * (1 - t), e * mix(0.085, 0.165, k) * pl - 0.02 * k]; }, 40, 8, (a, t) => (t > 0.88 ? [DARK, 2] : t > 0.55 ? [OCHRE, 0] : [WHITE, 1]), [0.8, 0.62]);
+  if (!town) for (const s of [-1, 1]) g.sheet((a, t) => { const w = a * T, k = ease(t), c = Math.cos(w), e = Math.sin(w), pl = 1 + 0.13 * k * Math.sin(a * T * 9), back = Math.max(0, -e); return [s * (mix(0.185, 0.285, Math.min(1, t * 1.6)) + c * mix(0.045, 0.085, k) * pl), mix(1.475, 0.90, t) - 0.13 * back * k - 0.02 * Math.abs(c) * (1 - t), e * mix(0.085, 0.165, k) * pl - 0.02 * k]; }, 40, 8, (a, t) => (t > 0.88 ? [DARK, 2] : t > 0.55 ? [OCHRE, 0] : [WHITE, 1]), [0.8, 0.62]);
   const ring = (y, x, z, r, n, m, c, w = 0) => g.sheet((a, t) => { const u = a * T, v = t * T, q = r * (1 + 0.16 * Math.sin(m * u + v)); return [Math.cos(u) * (x + q * Math.cos(v)), y + q * Math.sin(v) * 1.25, Math.sin(u) * (z + q * Math.cos(v)) + 0.008]; }, n, 6, () => [c, w], [0.6, 0.1]);
   ring(1.045, 0.185, 0.145, 0.017, 32, 0, DARK);
   const ball = (x, y, z, a0, b0, c0, c) => g.sheet((a, t) => { const u = a * T, v = t * Math.PI, bump = 1 + 0.05 * Math.sin(u * 7) * Math.sin(v * 9); return [x + Math.cos(u) * Math.sin(v) * a0 * bump, y + Math.cos(v) * b0, z + Math.sin(u) * Math.sin(v) * c0 * bump]; }, 16, 8, () => [c, 0], [0.3, 0.3]);
@@ -42,6 +43,7 @@ export function dress(kind = 'guard') {
     for (let k = 0; k < 3; k++) g.sheet((a, t) => { const u = a * T; return [0.02 + k * 0.035 + Math.cos(u) * (0.004 + 0.008 * t), 1.12 - t * 0.34, -0.235 + Math.sin(u) * (0.004 + 0.008 * t)]; }, 5, 2, () => [WHITE, 0], [0.1, 0.3]);
   } else {
     // the fluted tiara, flaring a little to its top
+    if (town) { ball(0, 1.665, 0.0, 0.092, 0.075, 0.108, WHITE); ring(1.668, 0.083, 0.099, 0.012, 32, 7, DARK); return g.build(); }   // a soft cap
     g.sheet((a, t) => { const u = a * T, r = mix(1, 1.13, t) * (1 + 0.035 * Math.abs(Math.sin(u * 14))), q = t > 0.92 ? 1 - (t - 0.92) * 6 : 1; return [Math.cos(u) * 0.090 * r * q, 1.648 + Math.min(1, t / 0.92) * 0.185, Math.sin(u) * 0.105 * r * q + 0.005]; }, 56, 5, () => [WHITE, 0], [0.6, 0.2]); g.sheet((a, t) => [Math.cos(a * T) * 0.055 * (1 - t), 1.833, Math.sin(a * T) * 0.062 * (1 - t) + 0.005], 16, 1, () => [WHITE, 0], [0.1, 0.1]);
     ring(1.492, 0.088, 0.072, 0.009, 24, 0, GOLD);
   }

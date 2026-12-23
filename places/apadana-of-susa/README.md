@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, seventh pass (both eras, walkable)
+- **State:** built, eighth pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -34,6 +34,10 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | gate and statue | `gate.js` | hall 21 × 21 m, four columns, niches |
 | throne and canopy | `throne.js` | after the audience reliefs of Persepolis |
 | goods of the stores | `stores.js` | code, inferred |
+| niches, stands, vessels and stools of the king's halls and rooms | `chambers.js` | code, inferred |
+| painted wall panels | `wallpaint.js` | code; motifs of the glazed bricks, their use here inferred |
+| benches, jars, awnings, ovens and carts in the lanes | `street.js` | code, inferred |
+| broken column bases | `plinth.js` | code, after c030 and c032 |
 | lamp posts, benches, arrow signs, the town's mast | `props.js` | code; places judged from photos |
 | bull's head lying on the site | `sculpt/bullhead.py`, `remains.js` | sculpted; its place judged by eye |
 | niches, bands and hangings of the hall | `hallwall.js` | code, inferred |
@@ -72,7 +76,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - the niches, rosette bands and hangings in the hall, and the goods in the stores;
 - the forms of the Royal City's east gate and southern keep (only their places are on the plan), the ways, gardens and open ground;
 - the plans of the houses, each made up in the manner of mud-brick courtyard houses;
-- the door leaves and the painted bands round the rooms.
+- the door leaves, the painted bands and panels, the niches and vessels of the rooms;
+- the things in the city's lanes, the plain wool dress of its people, and who stood where.
 
 ## Known gaps
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.
@@ -82,6 +87,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - The towers' stairs and upper floors, the museum's and castle's interiors and the Shavur palace are not built.
 - Missing parts are grey on the map and listed in NOTES.md, "What is really there"; the depth of the Royal City's pits is
   estimated from shadows.
+- Today's small brick hut by the visitors' way (c106) is left out: its place was not found on the satellite view.
 - The court people only stand; no one walks or carries anything yet.
 
 ## Frame time

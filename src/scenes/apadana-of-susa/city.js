@@ -6,6 +6,7 @@ import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
 import { house, mud } from './houses.js';
+import { street } from './street.js';
 import { build as gates } from './citygate.js';
 import { blocks, spot, wayDist, TURN, VILLAGE } from './cityplan.js';
 export const meta = { id: 'apadana-of-susa/city', name: { fa: 'شهر شاهی و ارگ', en: 'The Royal City and the citadel' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 1600, d: 1700, h: 14 }, sources: ['NOTES.md#city'], budget: { tris: 150000 } };
@@ -29,6 +30,8 @@ export function build(env) {
   // the houses (houses.js), gathered in blocks of 170 m so that those behind the eye are not drawn
   const TL = new Map(), hm = mud(u), wd = surf(u, { tex: 'wood', tile: [1.2, 0.6] }); L.forEach(([x, z, a, W, D, H], k) => { const q = Math.floor(x / 170) + ',' + Math.floor(z / 170); let t = TL.get(q); if (!t) TL.set(q, t = { wall: new Geo(), wood: new Geo(), glow: new Geo() }); house(t, x, y(x, z) - 0.15, z, a, W, D, H, k + 1); });
   { const e = new Mesh(gd.build(), hm); e.castShadow = e.receiveShadow = true; e.name = 'garden-walls'; G.add(e, gates(env)); }
+  const lane = []; G.userData.update = (c) => { for (const e of lane) e.visible = c.position.x > 215 && c.position.y < 90; };   // too small to be seen from the palace
+  { const near = L.map((h, k) => [...h.slice(0, 6), k + 1]).filter(([x, z]) => x > 285 && x < 640 && z > -20 && z < 760), s = street(near, y), pm = surf(u, { tex: 'plaster', tile: [0.9, 0.9], stain: 0.25 }); for (const [q, o, nm] of [[s.mud, hm, 'benches'], [s.clay, pm, 'street-jars'], [s.wood, wd, 'street-wood']]) { const e = new Mesh(q.build(), o); e.castShadow = e.receiveShadow = true; e.name = nm; e.userData.noCollide = true; G.add(e); lane.push(e); } }
   const gm = new MeshBasicMaterial({ vertexColors: true }); env.night.push((l) => gm.color.setScalar(0.03 + 0.95 * l));   // lamplight in open doors
   for (const t of TL.values()) for (const [q, o, s] of [[t.wall, hm, true], [t.wood, wd, false], [t.glow, gm, false]]) { if (!q.p.length) continue; const e = new Mesh(q.build(), o); e.castShadow = s; e.receiveShadow = true; e.name = 'houses'; if (!s) e.userData.noCollide = true; G.add(e); }
   return G;

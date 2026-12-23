@@ -2,6 +2,29 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8, after the seventh independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-7.md`, section 0). Added: the gravel ways past the residence and out by
+  the south wall's gap (satellite view), the plastered steps (c062), life in the city's lanes. Still missing: the Shavur palace, the castle's and
+  museum's insides, the rooms north-west of the residence, the Acropolis terrace's buildings and the Elamite quarters, the deep cut along the
+  east court's south edge, the small brick hut of c106 (its place was not found on the satellite view), animals and traffic in the city.
+- **Changed, about 500 BC:** the houses on foot: framed doors, barred windows, spouts, pole ends, a worn foot, even mud plaster in place of one
+  that repeated its blotches; no more line of light along their feet. Benches, jars, awnings, bread ovens, drying bricks and carts before
+  them. Townspeople in plain wool; people stand in groups; no pale shards under the sleeves. The king's halls and the living rooms have niches with
+  painted panels, stands with vessels, stools, burners and a rack of arms; the stores have rounder jars of many sizes, lidded, on a paler floor.
+  In the great hall each niche and hanging differs; the canopy's lions are drawn as lions and its cloth sags; the red floor is darker and
+  has a slight sheen. The statue has a real fist, a clearer face and a base its feet stay on.
+- **Changed, today:** the column bases are new: a sawn block, broken on one side, on a wider broken slab (c030, c032). The boardwalk is weathered
+  grey. Weeds differ in size and fade from the air instead of following as a disc. The scarp by the outer gate is a slope, no longer a
+  ribbon; the walls of the dug houses are worn unevenly. The earth's repeating blotches are gone.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 7: whole 6/6.5 today, 5.5/6.5 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the phone, no page errors; on the desktop by day in both, by night in the complete era; every built
+  area of the map clicked, errors 0; no freeze; walked in the outer gate's quarter (121 m), from the west court into the king's halls (27 m) and by
+  the south gap today (39 m). After those runs the rooms' things were set to be drawn only from near; looked at again, not walked again. GPU at
+  2560x1600, set view by day, busy machine: today 7.8 ms at least (median 9.3 to 13.5; the live version beside it 8.5 and 14.9), complete 6.0
+  (6.9 to 10; live 6.4 and 7.5): above the 6 ms aim. Start-up 1.4 to 1.7 s. The era-switch test still fails at two spots where the grounds differ.
+- **Left:** column bases smoother than the broken stone of c030; tower walls blank; light in the hall still even; frieze robes, beards and
+  griffins; castle windows and merlons; the hollow; the town's plain boxes; palms; moon shadows today.
+
 ## 2026-12-23: pass 7, after the sixth independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-6.md`, section 0). Added: the bull's head lying on the site (c025),
   lamp posts at the castle, benches and arrow signs (c010, c080, c087), the town's mast and taller houses (c159). Still missing: the Shavur

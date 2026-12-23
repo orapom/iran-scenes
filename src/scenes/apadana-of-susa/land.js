@@ -78,7 +78,9 @@ function green(x, z, h, era) {
   if (inside(FLAT, x, z)) g += (Math.abs(x) > 1.8 || Math.abs(z) > 26 ? 0.02 : -0.4); return Math.max(0, Math.min(1, g));
 }
 /** the earth tracks over the mound: worn pale into the ground, no weeds on them */
-let TR = null; export function trackDist(x, z) { if (x < -190 || x > 300 || z < 150 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of ROADS) if (onMound(l)) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
+// visitors' gravel ways read off the satellite view: past the residence's north-west corner, and out by the gap in the south wall
+export const FOOTWAYS = [[3, -99, 77, -114, 79, -127, 93, -136, 103, -136.5, 122], [3, -98, 175, -113, 181, -119, 192, -121, 202, -127, 214, -134, 224]];
+let TR = null; export function trackDist(x, z) { if (x < -190 || x > 300 || z < 70 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of [...FOOTWAYS, ...ROADS.filter(([, ...l]) => onMound(l))]) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
 const ET = [1, 1, 1, 0];
 export function* build(env) {
   const era = env.era, f = heightAt(era), G = new Group(); G.name = 'land';

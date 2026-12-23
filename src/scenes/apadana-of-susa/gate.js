@@ -22,6 +22,6 @@ export function build(env) {
   const mw = new Mesh(w.build(), surf(env.u, { tex: 'wood', tile: [1.6, 0.8], color: 0xffe2c4 })), mn = new Mesh(n.build(), surf(env.u, { tex: 'plaster', tile: [2, 2], color: 0xf4e8d2 })); mw.castShadow = true; for (const m of [mw, mn]) { m.receiveShadow = true; m.userData.noCollide = true; G.add(m); }
   // the statues: on the palace side of the passage, facing the palace; grey-green stone, on inscribed bases (left plain here)
   const g = join([darius(0)]), sm = surf(env.u, { tex: 'limestone', tile: [1.2, 1.2], tri: true, ao: true, color: 0xa3a79c, stain: 0.1, rough: 0.7, bump: 0.35 }), b = new Geo(); b.tint(1, 1, 1);
-  for (const s of [-1, 1]) { const x = 156.6, z = GATE.z + s * 4.4, m = new Mesh(g, sm); m.position.set(x, 0.53, z); m.rotation.y = -Math.PI / 2; m.castShadow = m.receiveShadow = true; m.name = 'darius'; G.add(m); b.taper(x - 0.75, 0, z - 0.55, x + 0.55, 0.53, z + 0.55, 0.0); }
+  for (const s of [-1, 1]) { const x = 156.6, z = GATE.z + s * 4.4, m = new Mesh(g, sm); m.position.set(x, 0.53, z); m.rotation.y = -Math.PI / 2; m.castShadow = m.receiveShadow = true; m.name = 'darius'; G.add(m); b.taper(x - 0.92, 0, z - 0.55, x + 0.55, 0.53, z + 0.55, 0.0); }
   const bm = new Mesh(b.build(), surf(env.u, { tex: 'limestone', tile: [1.2, 1.2], tri: true, color: 0xa3a79c, rough: 0.7 })); bm.castShadow = bm.receiveShadow = true; G.add(bm); return G;
 }

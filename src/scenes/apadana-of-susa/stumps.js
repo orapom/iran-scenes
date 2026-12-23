@@ -38,6 +38,8 @@ export function build(env) {
   const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.3, far: true, bump: 1.1 }), sets = {}; G.name = 'stumps';
   WALLS.forEach((w, k) => { if (w.door || HID[w.g]) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k); });
   SEEN.forEach(([x0, z0, x1, z1, h], k) => stump(sets.hall || (sets.hall = new Geo()), { x0, x1, z0, z1 }, env.ground, h * (0.85 + 0.3 * hash(k, 3, 5)), k + 900));
+  // plastered steps up to the residence's north-western corner (ref c062; the corner is judged from the photo)
+  for (let k = 0; k < 5; k++) stump(sets.res, { x0: -108.4 + k * 0.46, x1: -105.4, z0: 82.2, z1: 84.6 }, env.ground, 0.2 * (k + 1), 950 + k);
   for (const id in sets) { const m = new Mesh(sets[id].build(), mat); m.castShadow = m.receiveShadow = true; m.name = 'stumps-' + id; G.add(m); }
   G.userData.material = mat; return G;
 }

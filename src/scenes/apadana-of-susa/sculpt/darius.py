@@ -23,13 +23,13 @@ def statue(p, head=True):
     ls = smin(sleeve((.345, 2.02, -.01), (.40, 1.66, .06), .098, .112), path(q, [((.40, 1.66, .08), .095), ((.24, 1.69, .235), .085)], .05), .05)
     ls = np.minimum(ls, path(q, [((.26, 1.69, .23), .056), ((.02, 1.75, .30), .046)], .03))
     pl = .011 * np.cos((np.abs(x) * .8 + z * .75 + .12 * (y - 1.6)) * 2 * np.pi / .105) * step(2.02, 1.75, y); d = smin(d, np.minimum(rs, ls) + pl * step(.33, .4, np.abs(x)), .03)
-    d = np.minimum(d, box(q, (-.03, 1.76, .335), (.065, .055, .045), .03)); d = np.minimum(d, box(q, (-.41, 1.19, .07), (.042, .07, .058), .035))
+    d = np.minimum(d, box(q, (-.03, 1.76, .335), (.065, .055, .045), .03)); d = np.minimum(d, smin(ellipsoid(q, (-.41, 1.185, .07), (.052, .075, .066)) - .006 * np.cos((y - 1.185) * 2 * np.pi / .034) * step(.09, .11, z), path(q, [((-.385, 1.22, .115), .019), ((-.40, 1.165, .137), .016)], .01), .008)); d = np.minimum(d, np.maximum(length(x + .41, y - 1.185) - .017, np.abs(z - .07) - .10))
     for sx, fz in ((-1, .02), (1, .24)):          # the legs under the hem, laced shoes
         d = smin(d, path(q, [((sx * .13, .40, fz - .05), .11), ((sx * .13, .10, fz - .04), .085)], .02), .03); d = smin(d, ellipsoid(q, (sx * .13, .05, fz + .10), (.085, .085, .21)), .03)
     d = np.minimum(d, box(q, (0, 1.12, -.33), (.17, 1.12, .12), .01))                                                    # the back pillar
     if head:
         h = smin(ellipsoid(q, (0, 2.46, .03), (.135, .185, .16)), cone(q, (0, 2.10, -.01), (0, 2.34, 0), .125, .105), .06)
-        h = smin(h, ellipsoid(q, (0, 2.44, .185), (.022, .060, .045)), .012); h = smin(h, box(q, (0, 2.53, .165), (.095, .010, .022), .010), .012); h = np.minimum(h, path(q, [((-.040, 2.352, .185), .011), ((.040, 2.352, .185), .011)], .01)); h = smax(h, -ellipsoid(q, (np.where(x > 0, .058, -.058), 2.495, .185), (.036, .020, .03)), .015)
+        h = smin(h, ellipsoid(q, (0, 2.44, .190), (.021, .058, .050)), .010); h = smin(h, box(q, (0, 2.53, .165), (.092, .009, .026), .007), .008); h = np.minimum(h, path(q, [((-.040, 2.352, .185), .011), ((.040, 2.352, .185), .011)], .01)); h = smax(h, -ellipsoid(q, (np.where(x > 0, .058, -.058), 2.495, .185), (.036, .020, .03)), .015)
         h = np.minimum(h, ellipsoid(q, (np.where(x > 0, .058, -.058), 2.493, .150), (.028, .014, .026)))
         beard = box(q, (0, 2.24, .115), (.095, .17, .065), .05) - .007 * np.cos(x * 2 * np.pi / .032) * np.cos((y + .008 * np.sin(x * 90)) * 2 * np.pi / .036); h = smin(h, beard, .03)
         hair = smax(ellipsoid(q, (0, 2.42, -.10), (.185, .16, .14)), -(z + .04) * 0 - (2.27 - y) * 0 + (z - .06), .02) - .008 * np.cos(x * 2 * np.pi / .04) * np.cos(y * 2 * np.pi / .04); h = np.minimum(h, hair)
@@ -38,4 +38,4 @@ def statue(p, head=True):
     else: d = smax(d, y - (2.17 + .05 * np.sin(x * 9 + 1) + .05 * np.sin(z * 14) + .06 * x), .01)
     return np.maximum(d, -y)
 if __name__ == '__main__':
-    make('darius', statue, (-.75, -.01, -.55), (.75, 2.95, .60), .0125, (36000, 5000), 'the statue of Darius, whole (head and crown inferred)')
+    make('darius', statue, (-.75, -.01, -.55), (.75, 2.95, .60), .0105, (46000, 5000), 'the statue of Darius, whole (head and crown inferred)', coarse=(.026,))

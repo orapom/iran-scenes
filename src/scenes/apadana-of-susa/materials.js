@@ -10,11 +10,13 @@ const cache = {};
 const once = (k, f) => cache[k] || (cache[k] = f());
 export const TEX = {
   // mud plaster with chopped straw, today's cover of every wall stump (buff to light brown: refs c010, c025, c080)
+  // the same mud on the houses: even in colour, so that no blotch repeats along a wall; trowel sweeps and fine cracks
+  render: () => once('render', () => { const N = 1024, a = noise(N, 9, 5, 53), b = noise(N, 120, 3, 59), s = straws(N, 5200, 61, 15), c = noise(N, 14, 4, 67); return maps(N, N, (k, x, y) => { const cr = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (b[k] > 0.45 ? 1 : 0), sw = Math.sin((x * 0.6 + a[k] * 190) * 0.05) * 0.5, t = (a[k] - 0.5) * 12 + (b[k] - 0.5) * 30 + s[k] * 30 - cr * 26 + sw * 5; return [198 + t, 172 + t * 0.96, 138 + t * 0.86, a[k] * 7 + b[k] * 3 + s[k] * 0.9 - cr * 2.5 + sw, 0.96]; }, 0.9); }),
   kahgel: () => once('kahgel', () => { const N = 512, a = noise(N, 6, 5, 3), b = noise(N, 64, 3, 9), p = dots(N, 1500, 1, 4, 5), s = straws(N, 1700, 11);
     return maps(N, N, (k) => { const t = (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34 - p.H[k] * 14 + s[k] * 40; return [196 + t, 168 + t * 0.96, 132 + t * 0.86, a[k] * 9 + b[k] * 3 - p.H[k] * 2.2 + s[k] * 0.9, 0.96]; }, 0.9); }),
   // the bare earth of the mound: fine dust, gravel, sherds (refs c034, c033, c076)
   earth: () => once('earth', () => { const N = 1024, a = noise(N, 5, 6, 21), b = noise(N, 90, 3, 22), p = dots(N, 3600, 1.0, 7, 23);
-    return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 66 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 198 + t, g0 = 176 + t * 0.95, b0 = 151 + t * 0.88, q = 140 + i * 80;
+    return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 27 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 198 + t, g0 = 176 + t * 0.95, b0 = 151 + t * 0.88, q = 140 + i * 80;
       return [r0 + (q + (sh ? 28 : 4) - r0) * g, g0 + (q - (sh ? 26 : 4) - g0) * g, b0 + (q - (sh ? 52 : 16) - b0) * g, a[k] * 10 + b[k] * 2 + h * 2.4, 0.97]; }, 0.9); }),
   // low winter green: grass and weeds between bare patches, seen from a little way off
   weed: () => once('weed', () => { const N = 512, a = noise(N, 9, 5, 31), b = noise(N, 128, 2, 32), s = straws(N, 9000, 33, 9);

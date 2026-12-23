@@ -147,6 +147,7 @@ Beds of thistle and dry stalks (`beds.js`): seen in photos; where each bed lies 
 |---|---|---|
 | Throne, stool, canopy | shapes after the audience reliefs of Persepolis | inferred for Susa |
 | Goods of the stores | jars, bales, chests | inferred for Susa |
+| Painted panels, vessels, folding stools, spear rack | rosettes and palmettes of the glazed bricks; vessels and stools of the Persepolis reliefs | inferred for Susa |
 | Carpets | pattern after the Pazyryk carpet | inferred for Susa |
 
 <a id="lamps"></a>
@@ -194,6 +195,8 @@ Checked on the satellite view, OpenStreetMap and the excavated plan, 23 Dec 2026
 | today | remains north-west of the residence, wall at the south-west corner | yes, traced from the satellite view |
 | today | excavation pits and gullies of the Acropolis and the mounds' eroded sides | yes, traced; heights judged by eye |
 | today | excavated level north-west of the residence, up to z 12 to 22 | yes, since pass 6 |
+| today | gravel ways past the residence and through the south wall's gap | yes, since pass 8, traced; the brick hut (c106) not placed |
+| today | plastered steps up to the walls (c062) | yes, since pass 8; the corner is judged from the photo |
 | today | Shavur palace across the river | no |
 | 500 BC | Apadana, residence, gate, causeway, outer gate, platform, citadel wall | yes |
 | 500 BC | east gate of the Royal City, keep on its southern tip, village to the north-east (c108) | yes, places from the plan, forms inferred |
