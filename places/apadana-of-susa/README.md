@@ -43,7 +43,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | bull's head lying on the site | `sculpt/bullhead.py`, `remains.js` | sculpted; its place judged by eye |
 | niches, bands and hangings of the hall | `hallwall.js` | code, inferred |
 | carpets, couches, braziers | `furniture.js`, `lamps.js` | code |
-| citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan |
+| citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan; the citadel in rows of houses between lanes |
 | layout of the Royal City; its east gate and keep | `cityplan.js`, `citygate.js` | code; places from the general plan, forms inferred |
 | Royal City excavation, small remains | `dig.js`, `digwalls.js`, `land.js` | plan traced from the satellite view; heights and rubble inferred |
 | tall growth in the sunk courts | `thistles.js` | code, refs c014, c052; which plant stands where is inferred |
@@ -97,7 +97,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - Missing parts are grey on the map and listed in NOTES.md, "What is really there"; the depth of the Royal City's pits is
   estimated from shadows.
 - Today's small brick hut by the visitors' way (c106) is left out: its place was not found on the satellite view.
-- The court people only stand; no one walks or carries anything yet.
+- The court people stand, wait hand over wrist or speak; carriers hold a jar or a basket; no one walks yet.
 
 ## Frame time
 See the newest entry of `CHANGELOG.md`.

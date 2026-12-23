@@ -10,7 +10,7 @@ def curls(u, v, s):
 def rosette(u, v, r):
     d = np.sqrt(u * u + v * v) / r; a = np.arctan2(v, u); pet = np.clip(1 - np.abs(d - .62) / .4, 0, 1) * (0.45 + 0.55 * np.abs(np.cos(a * 6)) ** .6)
     return np.where(d < 1.02, np.maximum(pet, np.clip(1 - d / .24, 0, 1) ** .5), 0)
-def bull(p, whole=True):
+def bull(p, whole=True, legs=True):
     x, y, z = p; z = np.abs(z); x = np.abs(x); q = (x, y, z)
     body = smin(box(q, (0, .50, 0), (1.30, .44, .50), .30), ellipsoid(q, (0, .52, 0), (1.5, .43, .56)), .1)                                   # the barrel, its flat saddle
     body = smin(body, ellipsoid(q, (1.10, .62, 0), (.46, .60, .56)), .16)               # the chest
@@ -33,7 +33,7 @@ def bull(p, whole=True):
     leg = smin(leg, path(q, [((1.53, .20, .40), .130), ((1.26, .07, .41), .085), ((.98, .06, .42), .10)], .04), .03); leg = smin(leg, ellipsoid(q, (.86, .07, .42), (.15, .085, .10)), .02)
     leg = leg - .012 * np.exp(-((y - .27 - .18 * (1.50 - x)) / .016) ** 2) * step(.44, .5, z) * step(1.05, 1.15, x)
     leg = smax(leg, -box(q, (.80, .07, .42), (.10, .2, .007), .004), .01)
-    d = smin(d, leg, .045)
+    d = smin(d, leg, .045) if legs else d
     d = d - .014 * np.exp(-((y - (.62 - .55 * (x - .5))) / .022) ** 2) * step(.42, .5, z) * step(.45, .6, x) * step(1.25, 1.05, x)   # the shoulder's edge
     # ornament: the rosette band across the neck, the tress of the chest under it, the curls along the back, crown and dewlap
     s = (x - .72) * .80 + (y - .95) * -.60; t = (x - .72) * .60 + (y - .95) * .80           # t up the neck, s along the band

@@ -83,7 +83,11 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
   // brickwork where the mud plaster has fallen off the faces; plaster on top and in patches
   if (abs(N.y) < .45) { vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float m = smoothstep(.30, .42, texture2D(uC, u * .047 + .13).r * .8 + texture2D(uN, u * .21).a * .3 - FACE); c = mix(c, c2, m); n = mix(n, n2, m); }
   #elif defined(TWO)
-  vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); c2 = mix(c2, texture2D(uC2, p * .21 + .4), smoothstep(10., 60., length(vWp - cameraPosition)) * .7); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * .35 + (mid - .86) * 1.2); c = mix(c, c2, m); n = mix(n, n2, m);
+  vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); c2 = mix(c2, texture2D(uC2, p * .21 + .4), smoothstep(10., 60., length(vWp - cameraPosition)) * .7); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * .35 + (mid - .86) * 1.2);
+  #ifdef LAND
+  c2.rgb = mix(c2.rgb, dot(c2.rgb, vec3(.34)) * vec3(1.42, 1.24, .90), .5); n2.xy = mix(n2.xy, vec2(.5), .55); m *= .30 + .62 * smoothstep(.40, .60, vMask.x * .5 + (big - .43) * 1.6 + (mid - .86) * 1.5 + .22);   // dry litter between the plants, not a carpet of moss
+  #endif
+  c = mix(c, c2, m); n = mix(n, n2, m);
   #endif
   vec2 d = (n.xy * 2. - 1.) * uBump * sign(uTile); gC += w * c; gN += w * n; gNw += w * normalize(N + T * d.x + B * d.y);
 }`;
@@ -130,8 +134,8 @@ export function surf(u, o) {
         vec2 g = vWp.xz; float p1 = texture2D(uC, g * .0131).g - .434, p2 = texture2D(uC, g.yx * .071 + .2).g - .434;   // .434: the map's mean
         float e = p1 * 9.5 + p2 * 4.8; float damp = smoothstep(.05, .32, e), dust = smoothstep(.10, .38, -e), sl = smoothstep(.96, .80, N.y);
         diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .70, .66), damp * .75) * mix(vec3(1.), vec3(1.10, 1.09, 1.07), dust * .6);
-        if (sl > .02) { float hz = a.x > a.z ? vWp.z : vWp.x; float r1 = texture2D(uC, vec2(hz * .13, vWp.y * .021)).g - texture2D(uC, vec2(hz * .13 + .41, vWp.y * .021 + .3)).g, ly = texture2D(uC, vec2(hz * .006, vWp.y * .16)).g - texture2D(uC, vec2(hz * .006 + .5, vWp.y * .16 + .37)).g;
-        diffuseColor.rgb *= mix(vec3(1.), vec3(.80, .74, .68) * (1. - .38 * smoothstep(.02, .10, r1) + .16 * smoothstep(.02, .10, -r1)) * (1. - .22 * smoothstep(.02, .07, ly)), sl); } }
+        if (sl > .02) { float hz = a.x > a.z ? vWp.z : vWp.x; float wb = p2 * .5, r1 = texture2D(uC, vec2(hz * .12 + wb * .2, vWp.y * .05)).g - .434, ly = texture2D(uC, vec2(hz * .024, vWp.y * .11 + wb)).g - .434;
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.80, .74, .68) * (1. - .34 * smoothstep(.01, .09, r1) + .20 * smoothstep(.01, .09, -r1)) * (1. - .16 * smoothstep(.02, .10, ly)), sl); } }
       #endif
       #ifdef PUTLOG
       if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }

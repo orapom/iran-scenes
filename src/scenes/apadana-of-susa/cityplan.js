@@ -19,7 +19,7 @@ export function blocks() {
   for (let i = -3; i < 11; i++) for (let j = -3; j < 27; j++) {
     const u = i * 39 + (hash(j, 5, 371) - 0.5) * 16, v = j * 41 + (i % 2) * 7, [x, z] = spot(u + 17, v); if (!inside(CITY, x, z) || edgeDist(CITY, x, z) < 14 || x < 292) continue;
     const q = vn(i * 0.42 + 3, j * 0.36), r = hash(i, j, 372), out = z > 620 ? 0.16 : 0, dw = wayDist(x, z);
-    B.push({ i, j, u, v, x, z, kind: Math.hypot(x - EAST_GATE.x, z - EAST_GATE.z) < 44 || Math.hypot(x - KEEP.x, z - KEEP.z) < 62 || dw < 6 ? 'open' : q < 0.40 + out ? (r < 0.5 ? 'garden' : 'open') : r < 0.1 ? 'garden' : 'houses' });
+    B.push({ i, j, u, v, x, z, kind: Math.hypot(x - EAST_GATE.x, z - EAST_GATE.z) < 44 || Math.hypot(x - KEEP.x, z - KEEP.z) < 62 || dw < 3 ? 'open' : q < 0.40 + out ? (r < 0.6 || dw < 30 ? (r < 0.45 ? 'garden' : 'houses') : 'open') : r < 0.1 ? 'garden' : 'houses' });
   }
   return B;
 }

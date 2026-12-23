@@ -2,6 +2,28 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, after the eleventh independent review
+- **What was missing:** `reviews/2026-12-23-opus-11.md`, section 0. Added: a citadel full of houses in rows between lanes, and walkable to its far
+  end (explore mode used to stop half way across it). Still missing: a gate in the citadel's wall (one has to fly in; its place is not known
+  to us) and all that passes 9 to 11 list.
+- **Wrong and mended:** the bull's plinth does have two steps (c035, c044, c080): pass 11 had made it one block, against the photographs. The statue of
+  Darius was too tall (body 2.36 m; the find is 2.46 m with its base) and unlike the real one: made anew after c160 to c165, with U-shaped folds
+  between upright pleats, flat sleeves to the hip, the forearm high across the chest, a knotted belt and a dagger, on a narrower base
+  with pale carving in its upper part only. Head and crown stay inferred.
+- **Changed, today:** the bull capital has lost its forelegs and has a torn underside and a net of cracks. Scarps and dig faces are broken earth without
+  level stripes, saw-teeth or a stray fin; dry litter instead of a mossy carpet between the plants.
+- **Changed, about 500 BC:** robes cut on the arms, so that people can stand hand over wrist, speak or carry; fluted tiaras or a band, hair gathered in
+  curls; guards hold the spear before them; townsmen carry jars and baskets. The main way of the Royal City is about half as wide.
+- **Done differently:** the clothes read the shared library's own skeleton, so they fit any of its poses.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 11: whole 6/6.5 today, 6/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the desktop and the phone, no page errors; map check clean; no freeze; walked the main way (58 m) and two
+  lanes of the citadel (256 and 208 m). GPU at 2560x1600, set view by day, very busy machine, least of a run: today 12.6 ms (live version 12.5 a
+  moment later), complete 6.6 (live 6.4 to 7.2). These are not comparable with the quieter runs of pass 11; still above the 6 ms aim. Start-up 1.6
+  to 3.6 s under that load, the aim is 1.5 s. The era-switch test still fails at two spots (1.8 and 2.7 m). After the phone and night-desktop
+  pictures the robes' meshes were made lighter, the fill light on people by night lower and the walkable bounds larger; close views were looked at again.
+- **Left:** friezes too glossy with few figures; castle court and roofs; residence rooms and stores; the standing column's slanted break; the night today
+  without a source of light; the names in the base's ovals (only three are legible in our photographs) stay out.
+
 ## 2026-12-23: mended between passes 11 and 12
 - About 500 BC some guards had lost their clothes: the shared people library now steps people out of solid things, and their feet stood inside
   the hall's column bases while their dress is a mesh of its own. They stand clear of the bases now, and nobody of this era is moved.
