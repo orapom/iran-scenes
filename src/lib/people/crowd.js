@@ -14,6 +14,7 @@ import { POSES } from './pose.js';
 import { makeAvoid } from './avoid.js';
 import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
+import { split } from './sides.js';
 
 const CACHE = new Map();
 export function geometryFor(body, outfit, pose, lod, variant = 0) {
@@ -198,7 +199,7 @@ export function makePeople(opts = {}) {
     for (const [name, sz] of ATTRS) geo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(n * sz), sz));
     const mesh = new InstancedMesh(geo, mat, n);
     mesh.count = 0; mesh.frustumCulled = false; mesh.name = key;
-    group.add(mesh);
+    group.add(mesh); split(mesh);
     const M = { mesh, list: [] };
     meshes.set(key, M); return M;
   }

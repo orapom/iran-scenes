@@ -94,7 +94,7 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
 `;
 const FRAG_HEAD = /* glsl */`
 varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1; varying vec4 vInk;
-float gHair = 0.0, gEye = 0.0, gSkin = 0.0, gFold = -1.0, gSeed = 0.0, gKeep = 1.0, gAmp = 1.0; vec3 gCl;   // gCl: where on the cloth (cloth.js)
+float gHair = 0.0, gEye = 0.0, gSkin = 0.0, gFold = -1.0, gSeed = 0.0, gKeep = 1.0, gAmp = 1.0; vec2 gFoldD = vec2(0.0); vec3 gCl;   // gCl: where on the cloth (cloth.js)
 float aas(float e, float x) { float w = fwidth(x) * 0.75 + 1e-5; return smoothstep(e - w, e + w, x); }
 float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gRough = -1.0, gNeck = 0.0;   // gNeck: 1 on the neck, which is painted with the face
@@ -246,13 +246,23 @@ vec3 pattern(vec3 c, vec3 ink, float kind, vec2 q) {   // q in metres on the clo
 // (only with the option `folds`): a height in metres
 const FRAG_FOLDS = /* glsl */`
 float fHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float fNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(fHash(i), fHash(i + vec3(1, 0, 0)), f.x), mix(fHash(i + vec3(0, 1, 0)), fHash(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(fHash(i + vec3(0, 0, 1)), fHash(i + vec3(1, 0, 1)), f.x), mix(fHash(i + vec3(0, 1, 1)), fHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-float foldH(vec3 o, float seed) {   // 0 in the valleys, 1 on the ridges
-  vec2 d = o.xz / (length(o.xz) + 0.03); float up = smoothstep(0.75, 1.0, o.y), a = fNoise(vec3(d * 1.6 + seed, o.y * 1.7));
-  float hang = fNoise(vec3(d * 4.0 + a * 1.6 + seed * 3.0, o.y * 0.9 + seed)), slant = fNoise(vec3(d * 2.3 + seed * 5.0, o.y * 9.0 + d.x * 5.5 + a * 3.0));
-  hang = 1.0 - abs(2.0 * hang - 1.0); slant = 1.0 - abs(2.0 * slant - 1.0);
-  return mix(hang * hang * (3.0 - 2.0 * hang), 0.45 * hang + 0.55 * slant, up);
+vec4 fNoiseD(vec3 x) {   // the same noise, with its slope
+  vec3 i = floor(x), f = fract(x), u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
+  float a = fHash(i), b = fHash(i + vec3(1, 0, 0)), c = fHash(i + vec3(0, 1, 0)), d = fHash(i + vec3(1, 1, 0)), e = fHash(i + vec3(0, 0, 1)), g = fHash(i + vec3(1, 0, 1)), h = fHash(i + vec3(0, 1, 1)), k = fHash(i + vec3(1, 1, 1));
+  float p = b - a, q = c - a, r = e - a, pq = a - b - c + d, qr = a - c - e + h, rp = a - b - e + g, w = b + c - a - d + e - g - h + k;
+  return vec4(a + p * u.x + q * u.y + r * u.z + pq * u.x * u.y + qr * u.y * u.z + rp * u.z * u.x + w * u.x * u.y * u.z, du * vec3(p + pq * u.y + rp * u.z + w * u.y * u.z, q + qr * u.z + pq * u.x + w * u.z * u.x, r + rp * u.x + qr * u.y + w * u.x * u.y));
+}
+// 0 in the valleys, 1 on the ridges; ox, oy: how o changes from one pixel to the next; dh: how the height does
+float foldH(vec3 o, vec3 ox, vec3 oy, float seed, out vec2 dh) {
+  float l = length(o.xz), iv = 1.0 / (l + 0.03); vec2 d = o.xz * iv, n = o.xz / max(l, 1e-4), dx = (ox.xz - d * dot(n, ox.xz)) * iv, dy = (oy.xz - d * dot(n, oy.xz)) * iv, oyy = vec2(ox.y, oy.y);
+  vec4 A = fNoiseD(vec3(d * 1.6 + seed, o.y * 1.7)); vec2 da = vec2(dot(A.yz, dx), dot(A.yz, dy)) * 1.6 + A.w * 1.7 * oyy;
+  vec4 H = fNoiseD(vec3(d * 4.0 + A.x * 1.6 + seed * 3.0, o.y * 0.9 + seed)); vec2 hd = vec2(dot(H.yz, dx), dot(H.yz, dy)) * 4.0 + (H.y + H.z) * 1.6 * da + H.w * 0.9 * oyy;
+  float hang = 1.0 - abs(2.0 * H.x - 1.0), h1 = hang * hang * (3.0 - 2.0 * hang); hd *= -2.0 * clamp((2.0 * H.x - 1.0) * 25.0, -1.0, 1.0);
+  dh = 6.0 * hang * (1.0 - hang) * hd; if (o.y <= 0.75) return h1;
+  float t = clamp((o.y - 0.75) * 4.0, 0.0, 1.0), up = t * t * (3.0 - 2.0 * t);
+  vec4 S = fNoiseD(vec3(d * 2.3 + seed * 5.0, o.y * 9.0 + d.x * 5.5 + A.x * 3.0)); vec2 sd = vec2(dot(S.yz, dx), dot(S.yz, dy)) * 2.3 + S.w * (9.0 * oyy + 5.5 * vec2(dx.x, dy.x) + 3.0 * da);
+  float slant = 1.0 - abs(2.0 * S.x - 1.0), h2 = 0.45 * hang + 0.55 * slant; sd *= -2.0 * clamp((2.0 * S.x - 1.0) * 25.0, -1.0, 1.0);
+  dh = mix(dh, 0.45 * hd + 0.55 * sd, up) + 24.0 * t * (1.0 - t) * oyy * (h2 - h1); return mix(h1, h2, up);
 }
 `;
 const FRAG_FOLD_NORMAL = /* glsl */`
@@ -261,8 +271,7 @@ if (gHair > 0.01) { vec3 t = normalize(cross(normal, vec3(0.0, 1.0, 0.13))); flo
 if (vMisc.x > 10.5 && gHair < 0.4) { float px = length(fwidth(vFeat)) + 1e-6, k = (1.0 - smoothstep(0.0004, 0.0016, px)) * (1.0 - gEye); if (k > 0.0) { vec2 q = vec2(atan(vFeat.x, vFeat.z) * 0.08, vFeat.y) * 480.0, e = vec2(0.35, 0.0); float h0 = vn(q) + 0.5 * vn(q * 2.6); vec2 g = vec2(vn(q + e.xy) + 0.5 * vn((q + e.xy) * 2.6) - h0, vn(q + e.yx) + 0.5 * vn((q + e.yx) * 2.6) - h0); vec3 t = normalize(cross(normal, vec3(0.0, 1.0, 0.13))); normal = normalize(normal + (t * g.x + cross(t, normal) * g.y) * 0.13 * k); } }
 { float nv = abs(dot(normal, normalize(vViewPosition))); gKeep = smoothstep(0.02, 0.35, nv);   // where a surface turns away: no folds and little sheen, or it is all specks
   if (gFold >= 0.0) { vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); det *= float(gl_FrontFacing) * 2.0 - 1.0;
-    vec3 e = vec3(0.004, 0.0, 0.0), gr = (vec3(foldH(gCl + e, gSeed), foldH(gCl + e.yxz, gSeed), foldH(gCl + e.yzx, gSeed)) - gFold) * (0.011 * gAmp / e.x);
-    vec2 dh = vec2(dot(gr, dFdx(gCl)), dot(gr, dFdy(gCl))); vec3 g = sign(det) * (dh.x * r1 + dh.y * r2);
+    vec2 dh = gFoldD * 0.011 * gAmp; vec3 g = sign(det) * (dh.x * r1 + dh.y * r2);
     float px = length(fwidth(vViewPosition)), jump = length(fwidth(gCl)) / (px + 1e-6), keep = smoothstep(0.1, 0.45, nv) * (1.0 - smoothstep(1.7, 2.6, jump)) * (1.0 - smoothstep(0.004, 0.012, px));
     normal = normalize(abs(det) * normal + keep * clamp(g, -0.7 * abs(det), 0.7 * abs(det))); } }
 `;
@@ -284,7 +293,7 @@ const FRAG_COLOR = /* glsl */`
     gCl = !has ? vObj : part > 2.5 ? vec3(-sin(vFeat.x) * 0.16, 1.12 - al, -cos(vFeat.x) * 0.16) : vec3(vFeat.x, 0.86 + 0.75 * al, vFeat.z);
   }
   #ifdef PEOPLE_FOLDS
-  if ((slot > 1.5 && slot < 3.5) || (slot > 4.5 && slot < 5.5) || (slot > 7.5 && slot < 8.5)) { gSeed = floor(vP1.w * 64.0) * 0.11; float px = length(fwidth(vViewPosition)); if (px < 0.012) { gFold = foldH(gCl, gSeed); alb *= mix(1.0, mix(1.0 - 0.22 * gAmp, 1.04, smoothstep(0.05, 0.62, gFold)), 1.0 - smoothstep(0.004, 0.012, px)); } }
+  if ((slot > 1.5 && slot < 3.5) || (slot > 4.5 && slot < 5.5) || (slot > 7.5 && slot < 8.5)) { gSeed = floor(vP1.w * 64.0) * 0.11; float px = length(fwidth(vViewPosition)); if (px < 0.012) { gFold = foldH(gCl, dFdx(gCl), dFdy(gCl), gSeed, gFoldD); alb *= mix(1.0, mix(1.0 - 0.22 * gAmp, 1.04, smoothstep(0.05, 0.62, gFold)), 1.0 - smoothstep(0.004, 0.012, px)); } }
   #endif
   diffuseColor.rgb = alb * mix(1.0, vMisc.y, 0.9);
 }
@@ -324,7 +333,7 @@ export function peopleMaterial(far = false, shared = null, { folds = false } = {
   reflectedLight.indirectDiffuse += amb / (1.0 + 0.65 * amb) * vMisc.w * vMisc.y * (0.034 + 0.16 * rim) * (0.45 + 0.7 * max(0.0, dot(normal, vec3(0.42, 0.62, 0.66)))) * (gFold < 0.0 ? 1.0 : mix(0.3, 1.6, smoothstep(0.1, 0.75, gFold))); }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v7' : 'people-v7') + (folds ? 'f' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v8' : 'people-v8') + (folds ? 'f' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }
