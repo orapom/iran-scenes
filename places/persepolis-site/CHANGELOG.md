@@ -5,6 +5,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: scored a second time, after the new reliefs, the missing quarters and the plaster (no code)
+- **Reviewed by:** an independent reviewer (claude-opus-5-6) who built none of it, on e10d664: `reviews/2026-12-23-opus-2.md`, 52 rows in `SCORES.csv`. Whole site today 5.5 / 6.5 (was 5.5 / 6), complete 5 / 5.5 (was 4.5 / 5.5).
+- **Sure gains:** the Apadana's stairs today (4.5 / 6 to 6 / 6.5), the reliefs elsewhere, the complete halls. A single half point is within the spread between two reviewers. **Lower:** the northern tomb's front today (6.5 / 7 to 6 / 6.5).
+- **Left, worst first:** the empty, unpainted complete state; the ground in both states; the mountain and the tomb's orange platform; reliefs from 1.5 m; the terrace wall's colour; faults inside the complete northern fortifications. Codex: unavailable.
+
 ## 2026-12-23: the complete state's plaster and the daylight in its halls
 - **Changed:** the bare plaster of every whole wall and floor (halls, harem, fortifications, houses): hand-laid unevenness, courses telling through, laps, fine cracks, rain runs under the parapets, a damp foot, trodden floors; kept light.
 - **Added:** `door-light.js`: daylight falling in through the doorways and windows of the Tachara's, Hadish's, Hundred Columns' and Tripylon's halls, from the plans' own openings; walls and floors turn from light to dark instead of one even tone.

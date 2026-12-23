@@ -47,3 +47,55 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T03:51,dac1825,score1,after,plaza-and-land,complete,4.5,5,55,claude-opus-5-6,none,code,0,bare smeared ground with blank walls and no life
 2026-12-23T03:51,dac1825,score1,after,whole,today,5.5,6,65,claude-opus-5-6,none,code,0,sun stands in the north while the light comes from the south-west
 2026-12-23T03:51,dac1825,score1,after,whole,complete,4.5,5.5,70,claude-opus-5-6,none,code,0,plain smooth walls and floors everywhere
+2026-12-23T10:11,e10d664,score2,after,west-front,today,5.5,6,95,claude-opus-5-6,none,code,0,walls yellow and cloud-mottled where the photo shows dark brown-grey even courses with streaks and holes
+2026-12-23T10:11,e10d664,score2,after,west-front,complete,5,5.5,90,claude-opus-5-6,none,code,0,the same mottled wall new and bare plain at its foot; no road people or planting
+2026-12-23T10:11,e10d664,score2,after,apadana-stairs,today,6,6.5,90,claude-opus-5-6,none,code,0,at 1.5 m the figures are puffy and melted: blurred faces and no chisel edge or wear
+2026-12-23T10:11,e10d664,score2,after,apadana-stairs,complete,5,6,85,claude-opus-5-6,none,code,0,reliefs one grey without any paint and unlit at night; inscription panel blank
+2026-12-23T10:11,e10d664,score2,after,apadana-hall,today,5.5,6.5,90,claude-opus-5-6,none,code,0,cloudy brown patches for stone on shafts and a blurred ground with green smears for gravel
+2026-12-23T10:11,e10d664,score2,after,apadana-hall,complete,5,6,85,claude-opus-5-6,none,code,0,flat grey-beige tower walls with one thin tile band; no colour on doors or cornice
+2026-12-23T10:11,e10d664,score2,after,apadana-hall-in,complete,5.5,6,80,claude-opus-5-6,none,code,0,bare grey floor and walls; no hangings furniture paint or people in the greatest hall
+2026-12-23T10:11,e10d664,score2,after,tachara,today,6,6.5,90,claude-opus-5-6,none,code,0,one sand colour and one noise over all stone; the dark polished grey and breaks are missing
+2026-12-23T10:11,e10d664,score2,after,tachara,complete,5.5,6,85,claude-opus-5-6,none,code,0,large blank plaster front; stair relief almost black without colour
+2026-12-23T10:11,e10d664,score2,after,tachara-in,today,5.5,6.5,90,claude-opus-5-6,none,code,0,cornices and jambs soft with wavy cut edges; frames read as moulded clay
+2026-12-23T10:11,e10d664,score2,after,tachara-in,complete,5.5,6,80,claude-opus-5-6,none,code,0,black jambs shine like plastic; empty room
+2026-12-23T10:11,e10d664,score2,after,hadish,today,6,6.5,90,claude-opus-5-6,none,code,0,west stair relief cut off along straight lines and evenly pitted; its cuneiform panels are blank
+2026-12-23T10:11,e10d664,score2,after,hadish,complete,5,6,85,claude-opus-5-6,none,code,0,blank walls and black east stair relief; no paint
+2026-12-23T10:11,e10d664,score2,after,hadish-in,complete,5.5,6,80,claude-opus-5-6,none,code,0,flat orange-red floor and empty rooms; plain grey columns
+2026-12-23T10:11,e10d664,score2,after,tripylon,today,6.5,6.5,90,claude-opus-5-6,none,code,0,jamb reliefs too whole and rounded and marked by a straight white line; king's faces blurred
+2026-12-23T10:11,e10d664,score2,after,tripylon,complete,5.5,6,85,claude-opus-5-6,none,code,0,stair reliefs one dark grey; tower walls blank
+2026-12-23T10:11,e10d664,score2,after,tripylon-in,complete,5.5,6,80,claude-opus-5-6,none,code,0,empty hall with flat red floor
+2026-12-23T10:11,e10d664,score2,after,hundred-columns,today,6,6.5,90,claude-opus-5-6,none,code,0,ground a blurred beige sheet instead of grey gravel with grass; drums all alike
+2026-12-23T10:11,e10d664,score2,after,hundred-columns,complete,5.5,6,85,claude-opus-5-6,none,code,0,plain walls and grey bulls without finish; court empty
+2026-12-23T10:11,e10d664,score2,after,hundred-columns-in,complete,6,6,80,claude-opus-5-6,none,code,0,forest of columns works but floor walls and ceiling are bare and evenly lit
+2026-12-23T10:11,e10d664,score2,after,treasury,today,6.5,6.5,90,claude-opus-5-6,none,code,0,floor a smooth yellow-beige film without gravel weeds or footprints; walls between too even
+2026-12-23T10:11,e10d664,score2,after,treasury,complete,5,6,85,claude-opus-5-6,none,code,0,court with plain walls; relief sits pasted on the plaster
+2026-12-23T10:11,e10d664,score2,after,treasury-in,complete,5,6,75,claude-opus-5-6,none,code,0,painted pattern repeats exactly on every column; archive columns flat unshaded slabs; no stores
+2026-12-23T10:11,e10d664,score2,after,harem,today,6,6.5,90,claude-opus-5-6,none,code,0,wall caps carry a stretched noise that blurs from near; floors empty
+2026-12-23T10:11,e10d664,score2,after,harem,complete,4.5,5.5,80,claude-opus-5-6,none,code,0,long blank corridors with nothing in them
+2026-12-23T10:11,e10d664,score2,after,harem-in,today,5.5,6,75,claude-opus-5-6,none,code,0,museum hall nearly empty: few cases plain walls saturated red without shade
+2026-12-23T10:11,e10d664,score2,after,harem-in,complete,5,5.5,75,claude-opus-5-6,none,code,0,bare halls; same plaster and floor everywhere
+2026-12-23T10:11,e10d664,score2,after,tombs-front,today,6,6.5,90,claude-opus-5-6,none,code,0,stepped platform bright orange brickwork where the photo has rough grey-brown stone
+2026-12-23T10:11,e10d664,score2,after,tombs-front,complete,5.5,6,85,claude-opus-5-6,none,code,0,cut rock walls a smooth cream sheet; platform like toy bricks
+2026-12-23T10:11,e10d664,score2,after,plaza-and-land,today,5,6,80,claude-opus-5-6,none,code,0,mountain a blurred brown skin without its ledges boulders and paths; terrain patches meet at straight seams
+2026-12-23T10:11,e10d664,score2,after,plaza-and-land,complete,4.5,5.5,70,claude-opus-5-6,none,code,0,empty plain and empty courts; no gardens roads canals or buildings below the terrace
+2026-12-23T10:11,e10d664,score2,after,garrison,today,6,6.5,90,claude-opus-5-6,none,code,0,ground a yellow-violet blur; pier stumps all alike with the same cap
+2026-12-23T10:11,e10d664,score2,after,garrison,complete,4.5,5,80,claude-opus-5-6,none,code,0,blank white boxes with toothed edges; one spot faces a wall at arm's length
+2026-12-23T10:11,e10d664,score2,after,garrison-in,complete,4.5,5,70,claude-opus-5-6,none,code,0,empty rooms with bare plaster; no beds stores hearths or weapons
+2026-12-23T10:11,e10d664,score2,after,hall-32-columns,today,5.5,6.5,90,claude-opus-5-6,none,code,0,bases are flat pebbles on a blurred floor; reddish soil of the satellite picture missing
+2026-12-23T10:11,e10d664,score2,after,hall-32-columns,complete,5,5.5,85,claude-opus-5-6,none,code,0,plain long box with wooden porch; columns without real capitals
+2026-12-23T10:11,e10d664,score2,after,hall-32-columns-in,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,dark empty hall with wood grain running round the shafts instead of along them
+2026-12-23T10:11,e10d664,score2,after,north-fortifications,today,5.5,6,85,claude-opus-5-6,none,code,0,striped noise on wall tops and slope; the retaining wall is camouflage-spotted and has gaps under it
+2026-12-23T10:11,e10d664,score2,after,north-fortifications,complete,4.5,5,75,claude-opus-5-6,none,code,0,featureless plaster cliffs; bastion spot inside a wall
+2026-12-23T10:11,e10d664,score2,after,north-fortifications-in,complete,4,4.5,60,claude-opus-5-6,none,code,0,a loose roof slab hangs in the ceiling and grass ground comes up through the floor
+2026-12-23T10:11,e10d664,score2,after,east-fortifications,today,5.5,6.5,85,claude-opus-5-6,none,code,0,the tall plastered walls are real but too smooth and orange with ruled edges and sharp feet
+2026-12-23T10:11,e10d664,score2,after,east-fortifications,complete,4.5,5,75,claude-opus-5-6,none,code,0,blank towers with a few slits; earth heaps against them; no way in or wall walk seen
+2026-12-23T10:11,e10d664,score2,after,courts,today,5.5,6.5,90,claude-opus-5-6,none,code,0,gravel repeats as a woven grid and blurs; no loose stones or visitors as in the photo
+2026-12-23T10:11,e10d664,score2,after,courts,complete,5,5.5,80,claude-opus-5-6,none,code,0,wide empty floors with leopard spots; no people procession or trees
+2026-12-23T10:11,e10d664,score2,after,apadana-towers-and-stores,today,6,6.5,90,claude-opus-5-6,none,code,0,caps with stretched noise; white dots strewn over the ground
+2026-12-23T10:11,e10d664,score2,after,apadana-towers-and-stores,complete,5,5.5,80,claude-opus-5-6,none,code,0,tower faces blank and the roof one flat sheet
+2026-12-23T10:11,e10d664,score2,after,apadana-towers-and-stores-in,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,black empty tunnels; no jars shelves doors or lamps
+2026-12-23T10:11,e10d664,score2,after,southern-houses,today,5,6,70,claude-opus-5-6,none,code,0,two buildings missing; plain round them a blurred flat sheet with a straight texture edge
+2026-12-23T10:11,e10d664,score2,after,southern-houses,complete,4,5,60,claude-opus-5-6,none,code,0,white boxes on the ruin's bare field; paving and rooms empty
+2026-12-23T10:11,e10d664,score2,after,garden-and-tent-city,today,4.5,5.5,75,claude-opus-5-6,none,code,0,tree trunks stand in the garden pool; water a flat teal slab
+2026-12-23T10:11,e10d664,score2,after,whole,today,5.5,6.5,88,claude-opus-5-6,none,code,0,ground and mountain: soft noise in the wrong yellow-beige under good ruins
+2026-12-23T10:11,e10d664,score2,after,whole,complete,5,5.5,78,claude-opus-5-6,none,code,0,an unpainted unpeopled model: blank plaster and empty rooms on a bare plain
