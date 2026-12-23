@@ -187,3 +187,11 @@ DONE
 - Fresh pictures: `../shots/today-*.jpg`, `complete-*.jpg` (day, night, phone, places; those not taken again are older by their date). Kept for comparing: `../shots/before6/`. Test files, old build and server (8430) removed.
 DONE
 - 16:15 (owner session) After the move to the newest main: skins made fuller (the library now takes a quarter of their colour out), the clay carrier at the pipes is a man in a wrap (a knee came through the gown), the spinner sits 0.5 m further left so that the brick maker is seen. All checks run again: clean.
+- 16:26 (owner session) Flag: all 91 photos looked through; none shows a flag at the visitor building, digs or museum rooms, and no photo of the museum's outside is known. None added. If one turns up: src/lib/flag.js, `today` only. Ten photos (c-002..006, 071, 073, 075, 076, 083) had been error pages: addresses in SOURCES.md cleaned, photos fetched. New to use: c-005 painted footed bowl, c-004 necklace, c-006 and c-071 cemetery with its white number boards, c-076 burial.
+
+# PAUSED 23 Dec 2026, 16:35, by the owner. Go on only when the owner says so.
+Live: b88f01e0 (task 6). Go on here:
+1. The second independent review (briefs/2026-12-23-7-independent-review-2.md) was cut off at 16:55 by a usage limit: frames taken, no review and no scores written. Finish it first, against the commit that is live; then the next brief mends its worst findings, both eras. The scores of the first review (commit dcf101e) are older than both passes since.
+2. Known faults to add: a squatting man's wrap sometimes shows as a stiff roll across the knees (seen live at -88,-780.3,180,-8; `life/dress.js` tailor() misses geometry the crowd makes later); beside a gully (`today`) 6.3 ms and at the lake (`complete`) 6.4 ms, both over 6; frame times never measured on a quiet machine; hands do not move.
+3. When the people library offers "skin as given", put the first skin colours back (`life/dress.js`, SKIN: '#b48c6c', '#a67c5e', '#987058', '#8b6650', '#ae8464') and drop the fuller ones.
+4. New photos: c-005 painted footed bowl, c-004 necklace, c-006 and c-071 cemetery, c-076 burial. No photo of the museum's outside yet.

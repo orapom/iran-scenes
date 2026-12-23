@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: paused; photo addresses mended
+- Addresses in SOURCES.md freed of tracking text; ten reference photos that had come as error pages can be fetched again. All 91 photos looked through for a flag: none shows one.
+- **Reviewed by:** nobody yet: the second independent review was cut off before it was written.
+- **Left:** that review; `briefs/PROGRESS.md`, last section.
+
 ## 2026-12-23: the city lived in, raw edges of today mended
 - **`today`:** upright, broken banks of the gullies without teeth; crust with clods and flecks of salt at 10-40 m; heaps of sorted sherds; gravel and sunk bowls at the visitor building.
 - **Rooms:** hand-smeared mud by house and age, soot over hearths, floors that curve into the walls; Building 20 white with red ochre doorways, its two great hearths; Building 33 and Building 1 furnished after their dug areas.
