@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-third pass, clothes that hang
+- **Changed:** hung clothes (`goods/kit.js` `garment`): body and sleeves run into each other, deep folds with dark hollows, uneven lengths, turned and hung as they come; prints on cloth about half as large (`fabrics.js`); slippers with round toes and heels, more of them black, six rows to a board with gaps (after `ava-1`, `com-kazerunhistoricalbazaar`).
+- **Reviewed by:** answers finding 2 of the scoring of pass 29 in part; checked by the builder. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a busy machine, best of three rounds, this pass / pass 32: opening view 5.5 / 6.5 ms, metal-roofed lane with shoe shops 5.6 / 5.8, metal-roofed lane 6.9 / 6.0, vaulted lane 5.7 / 6.0; no clear difference, the lane at (23, 31) is still over 6 ms.
+- **Left:** shoes on the shelves stand in straight rows; the 1920s grocer is thin and the felt workshop needs its rough stone room open at the back; the muqarnas' big clusters; people in cars.
+
 ## 2026-12-23: thirty-second pass, the town round Shohada Square and doors and windows on the houses
 - **Added:** `west-corner.js`: the net-wrapped front, the tan brick block with its arched windows and the grey-white office front that stand behind the monument in `com-shohada-square-of-kazerun-10`; `radio-mast.js`: the lattice mast above them. Order, storeys and colours from the photo, places from its bearings (NOTES.md#west-corner). `house-wall.js`: doors with step and hood, barred windows, coolers, rain pipes and a coping on the house walls that look on the car park, the Abuzar car park and the hosseiniyeh square, windows on every upper floor; which wall has which is free, as the houses are not surveyed.
 - **People:** drawn with the people library of 23 Dec (new heads, hands, chadors); those who stand in twos and threes before the gates talk, some shoppers hold plastic bags, some sellers fold their arms, nobody stands within 1.6 m of the opening view.

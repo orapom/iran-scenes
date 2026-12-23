@@ -15,13 +15,13 @@ export function sheet() {
   for (let k = 0; k < 16; k++) {
     const X = (k % 4) * q, Y = Math.floor(k / 4) * q, line = (v, h) => x.fillRect(X, Y + q * v, q, q * h), col = (u, w) => x.fillRect(X + q * u, Y, q * w, q);
     x.save(); x.beginPath(); x.rect(X, Y, q, q); x.clip(); x.fillStyle = k === 7 || k === 12 ? '#777' : '#e9e9e9'; x.fillRect(X, Y, q, q); x.fillStyle = '#4a4a4a';
-    if (k === 1) for (let i = 0; i < 12; i++) col(i / 12, 0.035); if (k === 2) for (let i = 0; i < 9; i++) line(i / 9, 0.05);
-    if (k === 3) { x.globalAlpha = 0.45; for (let i = 0; i < 8; i++) { col(i / 8, 0.06); line(i / 8, 0.06); } }
-    if (k === 4 || k === 7) { x.fillStyle = k === 7 ? '#fff' : '#555'; for (let i = 0; i < 70; i++) flower(X + r() * q, Y + r() * q, 5 + r() * 4, k === 7 ? '#c9a' : '#ccc'); }
-    if (k === 5) for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { x.beginPath(); x.arc(X + (i + 0.5 * (j % 2) + 0.25) * q / 12, Y + (j + 0.5) * q / 12, 4, 0, 7); x.fill(); }
-    if (k === 6) { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#666' : '#fff'; flower(X + r() * q, Y + r() * q, 17 + r() * 9, i % 2 ? '#fff' : '#555'); } }
+    if (k === 1) for (let i = 0; i < 22; i++) col(i / 22, 0.016); if (k === 2) for (let i = 0; i < 20; i++) line(i / 20, 0.022);
+    if (k === 3) { x.globalAlpha = 0.45; for (let i = 0; i < 14; i++) { col(i / 14, 0.034); line(i / 14, 0.024); } }
+    if (k === 4 || k === 7) { x.fillStyle = k === 7 ? '#fff' : '#555'; for (let i = 0; i < 190; i++) flower(X + r() * q, Y + r() * q, 2.6 + r() * 2.4, k === 7 ? '#c9a' : '#ccc'); }
+    if (k === 5) for (let j = 0; j < 26; j++) for (let i = 0; i < 16; i++) { x.beginPath(); x.arc(X + (i + 0.5 * (j % 2) + 0.25) * q / 16, Y + (j + 0.5) * q / 26, 2.2, 0, 7); x.fill(); }
+    if (k === 6) { for (let i = 0; i < 46; i++) { x.fillStyle = i % 2 ? '#666' : '#fff'; flower(X + r() * q, Y + r() * q, 7 + r() * 6, i % 2 ? '#fff' : '#555'); } }
     if (k === 8) { line(0.72, 0.03); line(0.78, 0.1); line(0.91, 0.03); x.fillStyle = '#ddd'; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc(X + (i + 0.5) * q / 12, Y + q * 0.83, 7, 0, 7); x.fill(); } }   // a worked hem
-    if (k === 9) { x.lineWidth = 3; x.strokeStyle = '#555'; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const a = X + (i + 0.5 * (j % 2) + 0.3) * q / 7, b = Y + (j + 0.6) * q / 7; x.beginPath(); x.arc(a, b, 10, 0.3, 5.2); x.quadraticCurveTo(a + 5, b - 22, a + 14, b - 17); x.stroke(); x.beginPath(); x.arc(a, b, 3, 0, 7); x.fill(); } }
+    if (k === 9) { x.lineWidth = 2; x.strokeStyle = '#555'; for (let j = 0; j < 14; j++) for (let i = 0; i < 11; i++) { const a = X + (i + 0.5 * (j % 2) + 0.3) * q / 11, b = Y + (j + 0.6) * q / 14; x.beginPath(); x.arc(a, b, 5, 0.3, 5.2); x.quadraticCurveTo(a + 3, b - 11, a + 7, b - 9); x.stroke(); x.beginPath(); x.arc(a, b, 1.6, 0, 7); x.fill(); } }
     if (k === 10) { col(0.1, 0.05); col(0.85, 0.05); x.fillStyle = '#fff'; col(0.16, 0.02); col(0.82, 0.02); }   // sports stripes
     if (k === 11) { x.globalAlpha = 0.35; for (let i = 0; i < 60; i++) line(r(), 0.004 + r() * 0.012); for (let i = 0; i < 60; i++) col(r(), 0.004 + r() * 0.012); }
     if (k === 12) { x.fillStyle = '#f2f2f2'; for (let i = 0; i < 260; i++) x.fillRect(X + r() * q, Y + r() * q, 3, 3); line(0.86, 0.02); line(0.9, 0.05); }   // sequins on a dark ground
