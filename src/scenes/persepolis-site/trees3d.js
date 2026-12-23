@@ -5,7 +5,7 @@
 // and underneath, swaying with the wind. Instanced: wood, needles.
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
+  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
 
@@ -74,7 +74,9 @@ function barkTexture() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(1, 3); return t;
 }
 
-function needleTexture() {
+let needleT = null;
+export function needleTexture() {
+  if (needleT) return needleT;
   // pine needles: dense tufts of long thin needles radiating from twig tips, in pale greys (the instance colour gives
   // the green), with gaps between tufts; the cypress uses it too (its sprays read the same at this distance)
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(915);
@@ -93,7 +95,7 @@ function needleTexture() {
       g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
     }
   }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return (needleT = t);
 }
 
 function pineBark() {
@@ -127,7 +129,7 @@ function clumpGeometry() {
 
 export function trees3d(patchMist = () => {}) {
   const uniforms = { uTime: { value: 0 } };
-  const mkLeaf = (map) => { const leafMat = new MeshStandardMaterial({ map, alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
+  const mkLeaf = (map) => { const leafMat = new MeshLambertMaterial({ map, alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide });   // matt: a gloss turned the needles pale against the light
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind;')

@@ -104,7 +104,8 @@ export function gate(M, complete = false) {
   const mBlock = gateMaterial('block', { seed: 2.3, fresh }), mCarve = gateMaterial('carve', { seed: 4.1, courses: COURSES.slice(2), fresh }),
     mCol = gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86], fresh }),
     mInscr = gateMaterial('inscr', { seed: 8.2, fresh, params: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } });
-  const mGravel = gateGroundMaterial('gravel'), mMud = gateGroundMaterial('mud'), mDeck = gateGroundMaterial('deck'), mSteel = gateGroundMaterial('steel', { metalness: 0.6 });
+  const mGravel = gateGroundMaterial('gravel', { fade: [[7.6, 71.6, -31, 31], [G.xEo + 8, G.xEo + 70, -4.7, 4.7]] }),   // (the worn patches give out before the sheet's edge)
+    mMud = gateGroundMaterial('mud'), mDeck = gateGroundMaterial('deck'), mSteel = gateGroundMaterial('steel', { metalness: 0.6 });
 
   // ---------------------------------------------------------------- the jambs: ashlar courses, the tops as broken today
   const blocks = new BB(); let bid = 1;

@@ -4,7 +4,7 @@
 // terrace, and Kuh-e Rahmat behind it: bare grey-tan limestone in beds dipping gently, ledges and gullies, scree
 // fans at its foot. Terrace frame for the near ground (5 m grid), site frame for the far land (30 m grid).
 import { completeLight, torchU } from './complete-light.js';
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, Object3D, IcosahedronGeometry, MathUtils, Color } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, MathUtils } from 'three';
 import { GB } from './geo.js';
 import { ST, terraceGroup, inside, edgeDist, toTerrace, topH } from './frame.js';
 import { aroundSoil } from './around-soil.js';
@@ -176,7 +176,7 @@ export function groundMaterial(mode, complete = false) {
       float k = (0.92 + 0.16 * lw.r);
       // (under full gravel the earth is not worked out at all)
       float gvE = ${complete ? '0.0' : '1.0 - smoothstep(-0.5, 2.5, min(max(max(-140.0 - tp.x, tp.x + 46.0), max(-220.0 - tp.y, tp.y - 260.0)), max(max(-47.0 - tp.x, tp.x + 2.0), max(-70.0 - tp.y, tp.y - 62.0))) + (b.g - 0.5) * 5.0 + (c.r - 0.5) * 1.5)'};
-      vec3 col = gvE > 0.995 ? vec3(0.4) : ggEarth(tp, fw, 0.25 + 0.4 * lw.g, ${complete ? '0.6' : '0.3 + 0.45 * lw.b'}, ${complete ? '0.5' : '0.3'}, gBump, gn) * k;
+      vec3 col = gvE > 0.995 ? vec3(0.4) : ggEarth(tp, fw, 0.25 + 0.4 * lw.g, ${complete ? '0.35 + 0.6 * lw.b' : '0.3 + 0.45 * lw.b'}, ${complete ? '0.5' : '0.3'}, gBump, gn) * k;
       float rock = max(smoothstep(0.1, 0.32, slope + (a.g - 0.5) * 0.3), smoothstep(${(ST.yPlain + 12).toFixed(1)}, ${(ST.yPlain + 50).toFixed(1)}, vWp.y + (a.g - 0.5) * 20.0));
       vec3 rockNw = Ng; float rockK = 0.0;
       if (rock > 0.01) {
@@ -237,7 +237,7 @@ export function groundMaterial(mode, complete = false) {
       }
       // the farmed plain west of the site: strips of fields in blocks, each block its own lie; green winter wheat,
       // ploughed brown, pale stubble and fallow; dark field edges, tree lines; the main road and the lanes
-      float farm = smoothstep(-180.0, -300.0, tp.x) * (1.0 - rock) * (1.0 - smoothstep(${(ST.yPlain + 6).toFixed(1)}, ${(ST.yPlain + 30).toFixed(1)}, vWp.y));
+      float farm = ${complete ? 'smoothstep(-300.0, -420.0, tp.x + (lw.r - 0.5) * 300.0)' : 'smoothstep(-180.0, -300.0, tp.x)'} * (1.0 - rock) * (1.0 - smoothstep(${(ST.yPlain + 6).toFixed(1)}, ${(ST.yPlain + 30).toFixed(1)}, vWp.y));
       if (farm > 0.0) {
         vec2 bk = floor(tp / 420.0); float ba = (h2(bk) - 0.5) * 0.5; mat2 rot = mat2(cos(ba), -sin(ba), sin(ba), cos(ba));
         vec2 lp = rot * tp; float sw = 28.0 + 50.0 * h2(bk + 3.3);
@@ -247,6 +247,8 @@ export function groundMaterial(mode, complete = false) {
         fc *= 0.9 + 0.2 * b.g;
         float ed = min(min(fx, 1.0 - fx) * sw, min(fy, 1.0 - fy) * sl);
         fc = mix(fc, vec3(0.3, 0.28, 0.22), (1.0 - smoothstep(0.6, 0.6 + fw * 1.5, ed)) * 0.6);
+        ${complete ? `// as built (a guess, NOTES.md "The plain as built"): small plots of grain land in early winter, turned earth, stubble, the first thin green; low earth banks between them, half of them lying open
+        fc = pid < 0.28 ? vec3(0.265, 0.285, 0.15) : pid < 0.6 ? vec3(0.33, 0.24, 0.17) : pid < 0.85 ? vec3(0.54, 0.45, 0.29) : col; fc *= 0.86 + 0.28 * b.g; fc = mix(fc, col * 0.8, (1.0 - smoothstep(0.4, 1.6 + fw * 1.5, ed)) * 0.7); farm *= 0.95 * smoothstep(0.34, 0.44, lw.a * 0.7 + a.b * 0.3);` : ''}
         col = mix(col, fc, farm * 0.9);
       }
       #ifdef ANCIENT_PLAIN
@@ -255,7 +257,7 @@ export function groundMaterial(mode, complete = false) {
       float pathK = (1.0 - smoothstep(4.0, 7.0, way)) * smoothstep(-360.0, -185.0, tp.x) * (1.0 - step(-7.5, tp.x));
       col = mix(col, vec3(0.50, 0.395, 0.26) * k, pathK * 0.68);
       #else
-      float road = (1.0 - smoothstep(4.0, 4.0 + fw, abs(tp.x + 440.0))) * (1.0 - rock);
+      float road = (1.0 - smoothstep(4.0, 4.0 + fw, abs(tp.x + 470.0))) * (1.0 - rock);
       road = max(road, (1.0 - smoothstep(3.5, 3.5 + fw, abs(tp.y - 0.0))) * step(tp.x, -420.0) * smoothstep(-6000.0, -5000.0, tp.x));
       col = mix(col, vec3(0.17, 0.17, 0.17) * (0.9 + 0.2 * c.r), road);
       float gravK = 0.0;   // declared outside the block: the night wash reads it below
@@ -341,21 +343,7 @@ export function ground(complete = false) {
       }
       const pm = new Mesh(gp.build(), groundMaterial('pave')); pm.receiveShadow = true; near.add(pm);
     }
-    // thorn scrub and dry grass clumps on the plain
-    const R = rng(77), o = new Object3D(), bush = new IcosahedronGeometry(1, 0);   // 20 faces: the clumps are small and flat-shaded
-    { const p = bush.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.75 + 0.5 * Math.abs(Math.sin(p.getX(i) * 7.1 + p.getZ(i) * 5.3)); p.setXYZ(i, p.getX(i) * k, Math.max(-0.2, p.getY(i)) * k * 0.7, p.getZ(i) * k); } bush.computeVertexNormals(); }
-    const spots = [];
-    for (let i = 0; i < 9000; i++) {
-      const x = -300 + R() * 640, z = -380 + R() * 760;
-      if (inside(x, z) || edgeDist(x, z) < 3 || (!complete && inPave(x, z, 2)) || x > foot(z) + 200) continue;
-      if (complete ? Math.abs(z) < 8 || edgeDist(x, z) < 30 : edgeDist(x, z) < 30 || inGravel(x, z)) continue;   // none against the wall or on the gravel
-      if (fbm(nB, x / 25, z / 25, 2) < 0.42 + 0.1 * R()) continue;
-      spots.push([x, landH(x, z, complete) - 0.03, z, 0.1 + R() * R() * 0.32]);
-    }
-    const bm = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
-    const im = new InstancedMesh(bush, bm, spots.length);
-    spots.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.scale.set(s * (1 + R() * 0.6), s, s * (1 + R() * 0.6)); o.rotation.set(0, R() * 6.3, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, R() < 0.25 ? new Color().setHSL(0.2 + R() * 0.06, 0.14 + R() * 0.1, 0.17 + R() * 0.07) : new Color().setHSL(0.1 + R() * 0.03, 0.24 + R() * 0.12, 0.25 + R() * 0.1)); });
-    im.receiveShadow = true; im.castShadow = true; near.add(im);
+    // (thorn scrub on the plain and the slopes: scrub.js)
   }
   out.add(near);
   // the mountain's face (pass 5): the 30 m far grid made it soft; here a 10 m grid (15 m beyond 1.3 km) in the
@@ -400,7 +388,7 @@ export function ground(complete = false) {
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
     const geo = g.build(); smoothNormals(geo);
-    const m = new Mesh(geo, soil); m.receiveShadow = true; out.add(m);
+    const m = new Mesh(geo, complete ? soil : aroundSoil(groundMaterial('soil'))); m.receiveShadow = true; out.add(m);   // (the woods and roads west of x -420 lie on this one)
   }
   // the plain beyond, out to the ranges 15 km off: 500 m grid, round the 3 km square
   {

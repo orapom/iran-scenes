@@ -10,6 +10,7 @@ import { cells, shell } from './treasury-mass.js';
 import { lid, merlons } from './treasury-timber.js';
 import { STAIRS } from './treasury-walls.js';
 import { ground, lit, casts, hook, plasterWhole, ROOF } from './treasury-stone.js';
+import { HAREM_DOOR } from './street-rooms.js';
 import { taPlain } from './tachara-ground.js';
 import { NICHES, isApart, nicheCuts } from './harem-plan.js';
 
@@ -45,7 +46,7 @@ export function treasuryHall(era = 'today') {
   { const cz = 297, big = (r) => H_COLS.west.some(([x, z]) => has(r, x, z)), base = (r) => ((r[2] + r[3]) / 2 > cz && r[0] < 134.5 ? yW : yT), gone = [MUSEUM[0], MUSEUM[1], MUSEUM[2], MUSEUM[3]], stairs = (r) => r[2] === 297, low = 5.2, rooms = H_ROOMS.filter((r) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2] - 0.6)), W = yW + low;
     const adds = H_OUT.map((r) => (r[2] > 290 || r[3] < 335 && r[0] < 30 ? { r, y0: yW - 0.6, y1: W } : { r, y0: yW - 0.6, y1: Y(HM.low) })); for (const r of rooms) if (big(r)) adds.push({ r: [r[0] - 0.75, r[1] + 0.75, r[2] - 0.6, r[3] + 0.6], y0: yW - 0.6, y1: yW + HM.room });
     const topOf = (r) => (big(r) ? yW + HM.room : r[2] > cz ? W : Y(HM.low)), open6 = (r) => r[0] === 148.41;
-    const cuts = [{ r: gone, y0: yW - 1, y1: 99 }, ...rooms.map((r) => ({ r, y0: base(r) - 0.02, y1: open6(r) || stairs(r) ? 99 : topOf(r) })), ...H_COURTS.map((r) => ({ r, y0: yT, y1: 99 })), ...H_DOORS.map((r) => ({ r, y0: base(r) - 0.02, y1: base(r) + (base(r) === yW && r[0] > 124 ? HM.door + 0.7 : HM.door) })), ...NICHES.filter(({ r }) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2])).flatMap((n) => nicheCuts(n, (n.r[2] > cz ? yW : yT) + 1.0)),
+    const cuts = [{ r: gone, y0: yW - 1, y1: 99 }, ...rooms.map((r) => ({ r, y0: base(r) - 0.02, y1: open6(r) || stairs(r) ? 99 : topOf(r) })), ...H_COURTS.map((r) => ({ r, y0: yT, y1: 99 })), { r: HAREM_DOOR, y0: yT - 0.02, y1: yT + 2.1 }, ...H_DOORS.map((r) => ({ r, y0: base(r) - 0.02, y1: base(r) + (base(r) === yW && r[0] > 124 ? HM.door + 0.7 : HM.door) })), ...NICHES.filter(({ r }) => !(r[0] > MUSEUM[0] && r[2] > MUSEUM[2])).flatMap((n) => nicheCuts(n, (n.r[2] > cz ? yW : yT) + 1.0)),
       // openings high in the columned rooms' side walls, over the lower roofs beside them (A: as the restorers gave the main hall)
       ...rooms.filter((r) => big(r) && isApart(r)).flatMap(([a, b, c, d]) => [0.27, 0.73].flatMap((k) => [[a - 0.85, a + 0.1], [b - 0.1, b + 0.85]].map((x) => ({ r: [...x, c + (d - c) * k - 0.6, c + (d - c) * k + 0.6], y0: yW + 5.5, y1: yW + 6.05 }))))];
     shell(wall, cells(adds, cuts, { tol: 0.05 }), { skipUnder: yW - 0.5 });

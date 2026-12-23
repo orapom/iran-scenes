@@ -3,6 +3,7 @@
 // of the shared functions (where the place is, its own sun shadow, the sky under its own roofs), so nothing is copied.
 // Two lights, for the site's shadow box ends far west of here: HALL (the hall and its portico) and ROAD (the court, the gate, the Army Road);
 // each draws a depth picture of its meshes from the sun once, and again when the sun or moon changes.
+import { withRoomTorches } from './room-torches.js';
 import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
 import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
@@ -17,7 +18,7 @@ export const NLH = 10;   // lamps a light (the Tachara's shader loops over as ma
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3 }) {
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null }) {
   const u = {
     taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
     taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
@@ -98,11 +99,12 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
     };
     m.customProgramCacheKey = () => ck.call(m) + '-' + name; return m;
   };
+  const T9 = (m, wall) => (torches == null ? m : withRoomTorches(m, { floor: wall ? torches : null }));   // rooms whose wall torches light them (room-torches.js): torches is their floor's height
   return {
     u, adopt,
     stone: (o = {}) => { const m = adopt(taStone({ tone, ...o })); m.color.setRGB(...(o.fresh ? [2.75, 2.42, 2.02] : o.tint || [1.01, 0.98, 0.935])); if (o.fresh) m.userData.fresh = 1; return m; },
-    ground: (mode, p) => adopt(taLight(gateGroundMaterial(mode, p), { roof: true })),
-    lit: (m, o) => adopt(taLight(m, o)),
+    ground: (mode, p) => T9(adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), mode === 'plaster'),
+    lit: (m, o) => (o?.roof ? T9(adopt(taLight(m, o)), false) : adopt(taLight(m, o))),
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
     also: (o) => { o?.traverse((m) => { if (m.isMesh && m.castShadow) addCaster(casters, m); }); },   // what belongs to another light but shades this one's things
     touch: () => { dirty = true; },

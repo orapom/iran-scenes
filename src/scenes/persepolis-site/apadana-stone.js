@@ -10,6 +10,7 @@
 //    soft tongues that ignore joints and figures; dust lies in the cuts; hands have darkened a face here and there.
 // Night: lamps in the ground at the columns' feet and before the stairs (APA_LAMPS), up to 16, looped only at night;
 // the stair under its shelter lit evenly from the roof.
+import { withRoomTorches } from './room-torches.js';
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
 import { noiseTex, lampU } from './stone.js';
 import { LAT_GLSL } from './gate-stone.js';
@@ -574,7 +575,7 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
           vec3 pH = arLoc(vWp);
           // under the porticoes: the sunlit court's and floor's light thrown up and in, from the open side
           if (arRoom(pH)) { vec3 nR = arDir(normalize(vWn));   // no window: what little comes round the doors, and torches on the walls: warm, strongest low down
-            reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.8, 0.56), vec3(1.0, 0.6, 0.3), clamp(aFireK, 0.0, 1.0)) * (0.24 + 0.1 * abs(nR.x) + 0.08 * max(-nR.y, 0.0)) * mix(1.15, 0.55, smoothstep(0.3, 3.4, pH.y)) * (0.8 + 0.35 * sin(pH.x * 0.9 + 0.6) * sin(pH.z * 0.8 + 1.1)) * (1.0 - 0.3 * clamp(aFireK / 0.95, 0.0, 1.0)); }
+            reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.8, 0.56), vec3(1.0, 0.6, 0.3), clamp(aFireK, 0.0, 1.0)) * (0.15 + 0.07 * abs(nR.x) + 0.06 * max(-nR.y, 0.0)) * mix(1.15, 0.5, smoothstep(0.3, 3.4, pH.y)) * mix(1.0, 0.5, clamp(aFireK, 0.0, 1.0)) * (0.8 + 0.35 * sin(pH.x * 0.9 + 0.6) * sin(pH.z * 0.8 + 1.1)) * (1.0 - 0.3 * clamp(aFireK / 0.95, 0.0, 1.0)); }
           else { float aM = max(abs(pH.x), abs(pH.z)), pk = step(AR_HI + 0.1, aM) * step(aM, AR_RE) * step(pH.y, AR_ROOF) * step(min(abs(pH.x), abs(pH.z)), AR_HO + 0.1) * step(pH.z, AR_HO);
             if (pk > 0.0) { vec3 nP = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz)); float op = abs(pH.z) > abs(pH.x) ? nP.z * sign(pH.z) : nP.x * sign(pH.x);
               reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
@@ -588,5 +589,5 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
         #include <aomap_fragment>`);
   };
   m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-apaC' + (plaster ? 'p' : '');
-  return m;
+  return withRoomTorches(m, { floor: plaster ? APA_FLOOR : null });
 }

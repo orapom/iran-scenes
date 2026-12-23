@@ -149,6 +149,7 @@ export async function paintStamps(P, STAMPS, solids, PANEL) {
 
 // ------------------------------------------------------------------ in the shaders: uniforms pTex, pGnd (from Paint.u); reliefPaint() gives the coat's colour and how much of it covers
 // uv the atlas place, h the carving's height there (m), g a grain 0..1 of the stone, fw metres a pixel, up 1 where the mesh itself is the figure
+export const BLANK = 0.5;   // how much of the ground's colour the panels left without text carry (A)
 export const PAINT_GLSL = /* glsl */`
   uniform sampler2D pTex; uniform sampler2D pGnd; uniform highp sampler2D pInk; uniform vec4 pPal[32];
   float pVn(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec4 a = fract(vec4(i.x, i.x + 1.0, i.y, i.y + 1.0) * vec4(0.1031, 0.1031, 0.1137, 0.1137)), h = vec4(a.xy, a.xy) * vec4(a.zz, a.ww) + vec4(a.xy, a.xy); h = fract((h + 0.37) * (vec4(a.zz, a.ww) + 33.33) * 17.13); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
@@ -168,8 +169,8 @@ export const PAINT_GLSL = /* glsl */`
     // a hand-laid coat, thin: thicker here, thinner there, the grain of the stone through it; rubbed off in places, most where a figure stands proudest
     float q = clamp(g, 0.0, 1.0), w; { mat2 R1 = mat2(0.8, 0.6, -0.6, 0.8), R2 = mat2(0.39, 0.92, -0.92, 0.39); vec2 e = m + 0.13 * vec2(pVn(R2 * m * 5.3), pVn(R1 * m * 5.9 + 19.0)); float fine = 1.0 - smoothstep(0.003, 0.015, fw), d = 0.5;
       if (fine > 0.0) { e += 0.02 * fine * (vec2(pVn(R1 * m * 31.0), pVn(R2 * m * 29.0 + 5.0)) - 0.5); d = mix(0.5, 0.55 * pVn(R1 * e * 33.0 + 7.7) + 0.45 * pVn(R2 * e * 88.0), fine); }
-      w = 0.42 * pVn(R1 * e * 2.9) + 0.33 * pVn(R2 * e * 8.3 + 3.1) + 0.25 * d; }
-    p.rgb *= 0.8 + 0.4 * q; p.a *= 0.74 + 0.2 * smoothstep(0.25, 0.65, w) + 0.06 * q; p.a *= 1.0 - 0.5 * smoothstep(0.64, 0.74, w + 0.12 * (q - 0.5) + 2.0 * min(h, 0.03) - 0.02); p.rgb = mix(p.rgb, vec3(dot(p.rgb, vec3(0.33))) * vec3(1.06, 1.0, 0.92), 0.14);
+      w = 0.24 * pVn(R1 * e * 2.9) + 0.4 * pVn(R2 * e * 11.7 + 3.1) + 0.36 * d; }
+    p.rgb *= 0.8 + 0.4 * q; p.a *= 0.74 + 0.2 * smoothstep(0.25, 0.65, w) + 0.06 * q; p.a *= 1.0 - 0.34 * smoothstep(0.66, 0.78, w + 0.12 * (q - 0.5) + 2.0 * min(h, 0.03) - 0.02); p.rgb = mix(p.rgb, vec3(dot(p.rgb, vec3(0.33))) * vec3(1.06, 1.0, 0.92), 0.14);
     return p;
   }`.replaceAll('${Q}', () => (small() ? '120.0' : '256.0'));
 export const meta = {

@@ -14,7 +14,7 @@ import { king, bearer } from './hundred-figures.js';
 import { winged, prince, noble, lionS, draped, jamb } from './tripylon-figures.js';
 import { standingFight, lyingFight, sphinxSeated } from './tripylon-beasts.js';
 import { rnd, vn } from './tachara-geo.js';
-import { Paint, paintStamps, parasol } from './relief-paint.js';
+import { Paint, paintStamps, parasol, BLANK } from './relief-paint.js';
 import { ReliefPanel, PANEL as TAP, MY as TMY } from './tachara-atlas.js';
 import { NS } from './tripylon-plan.js';
 
@@ -88,7 +88,7 @@ function* drawn(F, O) {
   const on = (p) => { const [ax, af] = PANEL[p], A = (x0, x1, y0, y1, f) => area(ax + x0, ax + x1, af - y1, af - y0, (u, v) => f(u - ax, af - v)); return {
     A, H: (x0, x1, yc, h = 0.13) => { const n = Math.max(1, Math.round((x1 - x0) / h)), q = (x1 - x0) / n; O?.band(ax + x0, ax + x1, af - yc - h / 2, af - yc + h / 2, n); A(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((u - x0) / q) + 0.5; return ros(u - x0 - k * q, c, h * 0.38); }); },
     V: (xc, y0, y1, h = 0.13) => { const n = Math.max(1, Math.round((y1 - y0) / h)), q = (y1 - y0) / n; O?.band(ax + xc - h / 2, ax + xc + h / 2, af - y1, af - y0, n, true); A(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((v - y0) / q) + 0.5; return ros(c, v - y0 - k * q, h * 0.38); }); },
-    frame: (x0, x1, y0, y1, w = 0.018) => (O?.ground(ax + x0, ax + x1, af - y1, af - y0, 'blue', 0), A)(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0)),
+    frame: (x0, x1, y0, y1, w = 0.018) => (O?.ground(ax + x0, ax + x1, af - y1, af - y0, 'blue', BLANK), A)(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0)),
     // the guards' tall shield before the body: a long oval with a round notch in each side, a rim, a boss
     shield: (cx, cy, w, h, d) => A(cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, (u, v) => { const x = (u - cx) / (w / 2), y = (v - cy) / (h / 2), r = Math.hypot(x, y), n = Math.hypot((Math.abs(x) - 0.84) * w, y * h) / 2; if (r > 1 || n < w * 0.075) return 0; const e = Math.min((1 - r) * w / 2, n - w * 0.075), b = Math.hypot(x * w, y * h) / 2 / (w * 0.2); return d * (0.72 + 0.2 * Math.sqrt(1 - r * r) + (e < w * 0.06 ? 0.08 : 0) + (b < 1 ? 0.16 * Math.sqrt(1 - b * b) : 0)); }),
     // palm trunks side by side: stacked upturned scales, a fan of leaves at the head (the plates)

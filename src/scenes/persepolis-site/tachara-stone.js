@@ -125,7 +125,7 @@ export function taLight(m, { roof = false } = {}) {
 
 // ------------------------------------------------------------------ the stone
 // today's stone block by block: [how many blocks are blue grey, how much of the warm wash of iron lies on the faces, how dark the run-off]; by eye beside the photographs (NOTES.md, "The stone block by block"); [0, 0, 0]: one buff stone
-export const TONE = { tachara: [0.3, 0.75, 0.5], hundred: [0.42, 0.5, 0.35], hadish: [0.72, 0.6, 0.75] };
+export const TONE = { tachara: [0.3, 0.75, 0.5], frames: [0.2, 0.62, 0.26], hundred: [0.42, 0.5, 0.35], hadish: [0.72, 0.6, 0.75] };
 export function taStone({ fresh = false, relief = null, seed = 1, tone = null } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 });
   const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null }, uTone: { value: tone || [0, 0, 0] } };

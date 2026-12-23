@@ -13,6 +13,7 @@ import { SOLDIER as S } from './soldier-goods.js';
 import { Room, TORCH, bracket } from './quarter-room.js';
 import { mastiff } from './tower-mastiff.js';
 import { fires } from './fire.js';
+import { roomFires } from './room-torches.js';
 import { SB, rnd } from './tachara-geo.js';
 import { floors } from './mudworks.js';
 import { gateGroundMaterial } from './gate-ground.js';
@@ -24,7 +25,7 @@ export function apadanaStoresInside(era = 'today') {
   const doors = [...Object.values(PLAN).flatMap((q) => q.doors)].map(uv);
   const room = (name, r, fill, far = 30) => { const fit = new Fit({ lit: (m) => apaComplete(m), fall: (u) => floorY(u) - floorY(0), y, seed: k() * 9 }), R = new Room(fit, r, { doors, seed: 1 + k() * 60 }); fill(R, fit); const g = fit.build('apadana-' + name, { far, at: [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2] }); g.position.set(APA.cx, 0, APA.cz); site.add(g); };
   // a torch on a wall: 'n' | 's' | 'e' | 'w' of the room, c along it
-  const torch = (fit, r, s, c) => { const [x, z, a, dx, dz] = s === 'n' ? [c, r[2], 0, 0, 1] : s === 's' ? [c, r[3], Math.PI, 0, -1] : s === 'w' ? [r[0], c, Math.PI / 2, 1, 0] : [r[1], c, -Math.PI / 2, -1, 0]; fit.put(bracket(), x, z, a); flames.push({ x: APA.cx + x + dx * TORCH.out, y: floorY(x) - 0.043 + TORCH.y + 0.13, z: APA.cz + z + dz * TORCH.out }); };
+  const torch = (fit, r, s, c) => { const [x, z, a, dx, dz] = s === 'n' ? [c, r[2], 0, 0, 1] : s === 's' ? [c, r[3], Math.PI, 0, -1] : s === 'w' ? [r[0], c, Math.PI / 2, 1, 0] : [r[1], c, -Math.PI / 2, -1, 0]; fit.put(bracket(), x, z, a); flames.push({ x: APA.cx + x + dx * TORCH.out, y: floorY(x) - 0.043 + TORCH.y + 0.13, z: APA.cz + z + dz * TORCH.out, b: [APA.cx + r[0] - 0.8, APA.cx + r[1] + 0.8, APA.cz + r[2] - 0.8, APA.cz + r[3] + 0.8] }); };
   // ---- the towers: each room of the plan by its place in PLAN.SE / PLAN.NE; the western ones mirrored
   for (const [t, m] of [['se', 0], ['sw', 1]]) { const Q = PLAN.SE.rooms.map((r) => (m ? mir(uv(r)) : uv(r))), far = m ? 'w' : 'e', near = m ? 'e' : 'w', X = (r, f) => (m ? r[1] - f * (r[1] - r[0]) : r[0] + f * (r[1] - r[0]));
     room(t + '-vestibule', Q[0], (R, f) => { const [, , c, d] = Q[0]; f.put(S.pot('water', 2, 1.05), X(Q[0], 0.95), c + 0.5, 0, 0, [0.7, 0.7]); R.taken.push([X(Q[0], 0.95) - 0.5, X(Q[0], 0.95) + 0.5, c, c + 1]); if (!m) for (const i of [0, 1]) f.put(mastiff(), Q[0][0] + 0.45 + i * 0.62, c + 0.55, 0.12 - i * 0.2, 0, [0.46, 0.76, 1]); R.taken.push([Q[0][0], Q[0][0] + (m ? 0 : 1.5), c, c + 1.2]); R.along('s', 1.9, 0.95, (i) => W.arms(1.8, 5 + i), { max: 1, h: 2 }).along('s' + far, 1.9, 0.48, () => S.bench(1.9), { max: 1, h: 0.4 }); torch(f, Q[0], 's', X(Q[0], 0.72)); void d; }, 34);
@@ -48,7 +49,7 @@ export function apadanaStoresInside(era = 'today') {
   [0, 1].forEach((i) => { const r = uv(PLAN.ST.rooms[i]); room('vestibule-' + i, r, (R, f) => { R.along('s', 2.4, 0.5, () => S.bench(2.4), { max: 3, share: 0.5, h: 0.4 }).along('n', 1.9, 0.95, (q) => W.arms(1.8, 70 + q + i), { max: 2, share: 0.4, h: 2 }); for (const p of [0.15, 0.4, 0.65, 0.9]) torch(f, r, 's', r[0] + p * (r[1] - r[0]) + 0.7); }, 46); });
   // the floors: mud with a greenish-grey finish, like the hall's (the report p. 72 f.), over the platform's paving; the doorways' too
   { const b = new SB(), all = Object.values(PLAN).flatMap((q) => [...q.rooms, ...(q.west || []), ...q.doors]); floors(b, all, (x) => floorY(x - APA.cx) - 0.05, { up: 0.012, s: 3, e: 0.02 }); const o = new Mesh(b.build(), apaComplete(gateGroundMaterial('plaster', { foot: -50, top: 90, color: 0xbab5a9 }), { plaster: true })); o.name = 'apadana-rooms-floor'; o.userData.noCollide = true; site.add(o); }
-  site.add(fires(flames, { w: 0.34, h: 0.5, day: 0.8 })); return site;
+  roomFires('apadana', flames); site.add(fires(flames, { w: 0.34, h: 0.5, day: 0.8 })); return site;
 }
 export const meta = {
   id: 'persepolis-site/apadana-stores-inside', name: { fa: 'درون برج‌ها و انبارهای آپادانا (کامل)', en: 'Inside the Apadana\'s towers and stores as built' }, kind: 'building-part', place: 'persepolis-site', made: 'code',

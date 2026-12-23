@@ -76,17 +76,18 @@ function plain(color, roughness) {
 }
 export { plain as taPlain };
 function fires(g, site) {
-  const at = [[-12, yC, 23.5], [12, yC, 23.5], [-6.6, yF, 14.7], [6.6, yF, 14.7], [-3.1, yF, 1.9], [3.1, yF, 1.9], [0, yF, -5.7], [-6.1, yF, -14.6], [6.2, yF, -14.6]], ni = (q) => (q.index ? q.toNonIndexed() : q), met = [], fl = [], S = 0.72, w = [];
+  const at = [[-12, yC, 23.5], [12, yC, 23.5], [-6.6, yF, 14.7], [6.6, yF, 14.7], [-3.1, yF, 1.9], [3.1, yF, 1.9], [0, yF, -5.7], [-6.1, yF, -14.6], [6.2, yF, -14.6], [-19.6, yC, -0.9], [-19.6, yC, -9.7]], ni = (q) => (q.index ? q.toNonIndexed() : q), met = [], fl = [], S = 0.72, w = [];
   at.forEach(([u, y, v], i) => {
     for (let k = 0; k < 3; k++) { const a = k * 2.094; met.push(new CylinderGeometry(0.02, 0.03, S, 5).translate(0, S / 2, 0).rotateZ(0.14).rotateY(a).translate(u + Math.cos(a) * 0.12, y, v - Math.sin(a) * 0.12)); }
     met.push(new CylinderGeometry(0.3, 0.13, 0.2, 16, 1, true).translate(u, y + S + 0.06, v), new CylinderGeometry(0.31, 0.31, 0.025, 16).translate(u, y + S + 0.15, v));
     fl.push({ x: u, y: y + S + 0.13, z: v });
-    const p = P(u, y + S + 0.45, v); w.push(p); taU.taLp.value[i].set(p.x, p.y, p.z, 7); taU.taLd.value[i].set(0, 1, 0, -2);
+    // the last two stand before the western stair and share the tenth lamp, out between them (A, like the others)
+    if (i > 9) return; const p = i === 9 ? P(-23.6, y + 1.3, -5.3) : P(u, y + S + 0.45, v); w.push(p); taU.taLp.value[i].set(p.x, p.y, p.z, 7); taU.taLd.value[i].set(0, 1, 0, -2);
   });
   taU.taLc.value.set(1.0, 0.52, 0.22);
   const m = new Mesh(mergeGeometries(met.map(ni)), taLight(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); m.name = 'tachara-braziers'; g.add(m);
   const f = flames(fl, { w: 0.68, h: 0.95 });
-  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach((p, i) => { taU.taLp.value[i].w = (i > 3 ? 7 : 7) * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }); };
+  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach((p, i) => { taU.taLp.value[i].w = (i === 9 ? 17 : 7) * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }); };
   g.add(f); const gw = siteGlow(w, 3.4); site.add(gw); void Color;
 }
 export const meta = {

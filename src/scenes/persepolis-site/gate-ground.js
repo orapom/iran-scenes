@@ -17,7 +17,7 @@ const HEAD = `uniform sampler2D nTex; varying vec3 vWp; varying vec3 vOp; varyin
 // mode: 'gravel' | 'mud' | 'deck' | 'steel'
 export function gateGroundMaterial(mode, params = {}) {
   const { foot, y0, h, ...mp } = params;   // shader-only settings, not material parameters
-  const { edges, top, upright, ...mp2 } = mp;   // shader-only too
+  const { edges, top, upright, fade = null, ...mp2 } = mp;   // shader-only too
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...mp2 });
   const SURF = mode === 'plaster' || mode === 'glaze';
   m.onBeforeCompile = (sh) => {
@@ -41,7 +41,7 @@ export function gateGroundMaterial(mode, params = {}) {
       vec2 p = vOp.xz; vec3 c = vec3(0.6); float rough = 1.0; vec2 bump = vec2(0.0); vec3 eDir = vec3(0.0); float eK = 0.0;
       ${mode === 'gravel' ? `
         // the place's gravel over packed earth that shows where feet have worn it through (ground-grain.js)
-        { vec2 bG, bE; float gG, gE; vec4 a = ggSlow(p, 0.05); ggSet(p); float k = 0.8 * smoothstep(0.52, 0.68, a.g * 0.7 + a.b * 0.3); vec3 gv = ggGravel(p, fw, bG, gG), ea = vec3(0.4); bE = vec2(0.0); if (k > 0.01) ea = ggEarth(p, fw, 0.35, 0.15, 0.2, bE, gE); c = mix(gv, ea, k); bump = mix(bG, bE, k); }` : ''}
+        { vec2 bG, bE; float gG, gE; vec4 a = ggSlow(p, 0.05); ggSet(p); float k = 0.8 * smoothstep(0.52, 0.68, a.g * 0.7 + a.b * 0.3); ${fade ? `{ float e = -99.0; ${fade.map(([x0, x1, z0, z1]) => `e = max(e, min(min(p.x - ${x0.toFixed(2)}, ${x1.toFixed(2)} - p.x), min(p.y - ${z0.toFixed(2)}, ${z1.toFixed(2)} - p.y)));`).join(' ')} k *= smoothstep(0.3, 7.0, e + (ggSlow(p, 0.33).r - 0.5) * 6.0); }` : ''} vec3 gv = ggGravel(p, fw, bG, gG), ea = vec3(0.4); bE = vec2(0.0); if (k > 0.01) ea = ggEarth(p, fw, 0.35, 0.15, 0.2, bE, gE); c = mix(gv, ea, k); bump = mix(bG, bE, k); }` : ''}
       ${mode === 'mud' ? `
         // straw-tempered mud plaster: tan, a little pink, eroded softer at the top edge, hairline cracks, straw flecks
         { vec2 q = abs(vWn.y) > 0.6 ? vWp.xz : vec2(dot(vWp.xz, normalize(vec2(-vWn.z, vWn.x))), vWp.y);
@@ -157,7 +157,7 @@ export function gateGroundMaterial(mode, params = {}) {
     if (COMPLETE_ONLY.includes(mode)) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill: mode === 'plaster' ? 0.05 : 0 }); }
   };
   if (params.edges) m.defines = { HAS_EDGE: 1 }; if (mode === 'beam') m.defines = { ...(m.defines || {}), UPR: 1 };
-  m.customProgramCacheKey = () => 'gate-ground-' + mode + (params.y0 != null ? '-' + params.y0 : '') + (params.edges ? '-e' : '') + (upright ? '-up' : '');
+  m.customProgramCacheKey = () => 'gate-ground-' + mode + (params.y0 != null ? '-' + params.y0 : '') + (params.edges ? '-e' : '') + (upright ? '-up' : '') + (fade ? '-fade' + fade.join('_') : '');
   return m;
 }
 

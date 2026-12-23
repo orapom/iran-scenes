@@ -32,7 +32,7 @@ export function trees(sunDir) {
   // the avenue west of the forecourt (the satellite shows no trees on the gravel forecourt itself): a row each side,
   // a second, looser row behind
   for (const s of [-1, 1]) {
-    for (let x = -420 + r() * 4; x < -150; x += R(6.5, 9.5)) { if (r() < 0.08) continue; add(x + R(-0.8, 0.8), 3 + s * R(12.2, 13.8), R(10, 15.5)); }
+    for (let x = -610 + r() * 4; x < -150; x += R(6.5, 9.5)) { if (r() < 0.08) continue; add(x + R(-0.8, 0.8), 3 + s * R(12.2, 13.8), R(10, 15.5)); }
     for (let x = -410; x < -155; x += R(8, 13)) if (r() < 0.75) add(x, 3 + s * R(18.5, 22), R(9, 14), r() < 0.15 ? 'cypress' : 'eldar');
   }
   // (the woods and gardens north and south of it: pine-woods.js)
@@ -42,6 +42,7 @@ export function trees(sunDir) {
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if (r() < 0.9) far.push([cx + i * sp + R(-1, 1), cz + j * sp + R(-1, 1), orch ? R(0.45, 0.6) : R(0.9, 1.3), orch]);
   }
   for (let i = 0; i < 160; i++) far.push([-450 - r() * 1050, -1000 + r() * 2000, R(0.8, 1.3), false]);
+  for (let i = far.length; i--;) if (far[i][0] > -640 && far[i][1] > -200 && far[i][1] < 580) far.splice(i, 1);   // there the measured woods stand (pine-woods.js)
 
   // the near trees, full 3D
   const T3 = trees3d(), sun = toTerrace(sunDir.x, sunDir.y, sunDir.z, new Vector3()).normalize();

@@ -9,7 +9,10 @@ import { SB, vn } from './tachara-geo.js';
 import { mudWall } from './hundred-walls.js';
 import { merlons } from './hundred-hall.js';
 import { ROAD } from './hundred-stone.js';
+import { lampU } from './stone.js';
 
+// the shelter's sheets let the day through: seen from below they glow a pale green instead of standing there as a dark lid
+const roofSheet = () => { const m = new MeshStandardMaterial({ color: 0xc6ccb6, roughness: 0.6, side: 2, emissive: 0x7d8a6c, emissiveIntensity: 0 }); m.onBeforeCompile = (sh) => { sh.uniforms.lampK = lampU.lampK; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float lampK;').replace('#include <opaque_fragment>', 'outgoingLight += vec3(0.33, 0.38, 0.27) * (gl_FrontFacing && normal.y > 0.2 ? 0.0 : 0.62) * (1.0 - clamp(lampK, 0.0, 1.0));\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'pss-roof-sheet'; return m; };
 export function hundredRoad(era = 'today') {
   const C = era === 'complete', site = terraceGroup('hundred-road'), b = new SB(), wood = new SB(), T = (geo, m, n) => { const o = new Mesh(geo, m); o.name = n; ROAD.hook(o); site.add(o); return o; };
   RD.walls.forEach((w, i) => { const [x0, x1, z0, z1] = w.r, front = Math.abs(z0) < 7.1 && Math.abs(z1) < 7.1; mudWall(b, w, C ? { h: front ? 6.2 : z0 < -16.2 && w.ax === 'v' || z1 < -29 ? 4.6 : 5.4, y0: 0.03, low: false, seed: i } : { h: front ? 1.1 : 1.0, y0: (x) => (w.ax === 'u' ? topH(x, (z0 + z1) / 2) : topH((x0 + x1) / 2, x)) - 0.02, seed: i * 2.9 }); });
@@ -28,7 +31,7 @@ export function hundredRoad(era = 'today') {
     for (let i = 0; i <= 6; i++) for (const z of [Z0 + 0.4, -8.8, Z1 - 0.4]) { const x = X0 + 0.4 + (X1 - X0 - 0.8) * i / 6, h = H(x) - topH(x, z); st.push(new CylinderGeometry(0.07, 0.07, h, 8).translate(x, topH(x, z) + h / 2, z)); }
     for (const z of [Z0 + 0.4, -8.8, Z1 - 0.4]) for (const y of [0, 0.45]) st.push(new BoxGeometry(X1 - X0, 0.08, 0.08).translate((X0 + X1) / 2, H(170) + y, z)); for (let i = 0; i < 40; i++) for (const z of [Z0 + 0.4, Z1 - 0.4]) st.push(new CylinderGeometry(0.02, 0.02, 0.92, 4).rotateZ(i % 2 ? 1.05 : -1.05).translate(X0 + 0.4 + i * 0.8, H(170) + 0.22, z));
     for (let i = 0; i < 40; i++) { const x = X0 + 0.4 + i * 0.8, q = Math.abs(x - 171) / 16; sh.push(new BoxGeometry(0.79, 0.03, Z1 - Z0 + 0.8).rotateZ(x < 171 ? 0.03 : -0.03).translate(x, H(170) + 0.95 - q * 0.5 + (i % 2) * 0.02, (Z0 + Z1) / 2)); }
-    const a = T(mergeGeometries(st.map(ni)), new MeshStandardMaterial({ color: 0x8d9290, roughness: 0.5, metalness: 0.4 }), 'hundred-shelter-frame'); ROAD.casts(a); const r = T(mergeGeometries(sh.map(ni)), new MeshStandardMaterial({ color: 0xc9d0b8, roughness: 0.7 }), 'hundred-shelter'); ROAD.casts(r); }
+    const a = T(mergeGeometries(st.map(ni)), new MeshStandardMaterial({ color: 0x8d9290, roughness: 0.5, metalness: 0.4 }), 'hundred-shelter-frame'); ROAD.casts(a); const r = T(mergeGeometries(sh.map(ni)), roofSheet(), 'hundred-shelter'); ROAD.casts(r); }
   site.userData.tris = b.tris; return site;
 }
 export const meta = {

@@ -1,7 +1,7 @@
 // People at Persepolis as built: guards at doorways and stair feet, a few courtiers and attendants in the halls, one delegation led by the hand in the court before the Apadana, scribes in the Treasury. Attested by the
 // reliefs: Persians in long robes with fluted hats and lances held upright before them, on both sides of doorways and stairs; Medes in tunic and trousers with round felt caps; ushers with a staff leading the
 // first man of each delegation by the hand; attendants with towel, flask and dishes. Their numbers and places: a judgement (A). The throne stands empty: no king is made up here.
-// The figures are the shared library's (src/lib/people.js); hats, lances, shields and staffs, which it lacks, are put on here. It has no pleated Persian robe with wide sleeves yet: the gown stands in for it.
+// The figures, their pleated robes, fluted hats, felt caps, lances, shields, quivers and staffs are the shared library's (src/lib/people.js); only the dishes and vessels in their arms are put on here.
 import { CylinderGeometry, Group, InstancedMesh, Matrix4, Object3D, SphereGeometry, Float32BufferAttribute, MeshStandardMaterial, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makePeople } from '../../lib/people.js';
@@ -14,7 +14,7 @@ import { TP, yF as yP } from './tripylon-plan.js';
 import { T_AT, yT } from './treasury-plan.js';
 import { yG } from './garrison-plan.js';
 
-const ROBE = ['#b08a4e', '#c9bfa2', '#8f4a3a', '#a9743f', '#5a6c86', '#bda777'], TUNIC = ['#7f3b2c', '#6c6848', '#b8955a', '#4c607c', '#8a6a48'], TUNIC_LEG = ['#8a4a3a', '#6a6650', '#b39460', '#53678a', '#7e6244'], TROU = ['#b9a888', '#8c4a34', '#cbbf9f', '#5a6a80'], phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
+const phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
 // who stands where: [frame, u, v, y, rot (0: toward the frame's south), kind, how it is lit: 0 open air, 1 portico, 2 hall, 3 the Treasury's rooms, 4 the courts' business; 3 and 4 by day only]; what comes first is kept on small screens
 const N = Math.PI, E = Math.PI / 2, W = -Math.PI / 2;
 export function places() {
@@ -39,18 +39,14 @@ export function places() {
   a(42.6, 35.4, -1.2, 'mede', 2); a(35.4, 42.6, 1.4, 'sitter', 2);
   return P;
 }
+// outfits and poses of the shared library (its README, "Achaemenid dress"); what they carry on both arms is put on here
 const KIND = {
-  persian: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, guard2: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, mede: { o: 'sasMan', p: 'lead', lance: 1 }, courtier: { o: 'gownMan', p: ['stand', 'talk'], hat: 'fluted' }, sitter: { o: 'sasMan', p: 'sitCross' }, courtMede: { o: 'sasMan', p: ['talk', 'stand'] }, attendant: { o: 'gownMan', p: 'armsFolded', hat: 'band' },
-  usher: { o: 'gownMan', p: 'lead', hat: 'fluted', staff: 1 }, led: { o: 'sasServant', p: 'stand', hat: 'cap' }, bearer: { o: 'sasServant', p: 'carry', hat: 'cap', load: 1 }, dish: { o: 'sasMan', p: 'carryTray', dish: 1 }, dishIn: { o: 'gownMan', p: 'carryTray', dish: 1, hat: 'band' }, walker: { o: 'sasServant', p: 'stand', hat: 'cap' }, porter: { o: 'sasServant', p: 'carry', hat: 'cap', load: 2 },
+  persian: { o: 'perGuard', p: 'lance' }, guard2: { o: 'perShield', p: 'shieldLance' }, mede: { o: 'medeGuard', p: 'lance' }, courtier: { o: 'perNoble', p: ['stand', 'talk'] }, sitter: { o: 'medeServant', p: 'sitCross' }, courtMede: { o: 'medeNoble', p: ['talk', 'stand'] }, attendant: { o: 'perAttendant', p: 'armsFolded' },
+  usher: { o: 'perUsher', p: 'staff' }, led: { o: 'medeNoble', p: 'stand' }, bearer: { o: 'medeServant', p: 'carry', load: 1 }, dish: { o: 'medeServant', p: 'carryTray', dish: 1 }, dishIn: { o: 'perAttendant', p: 'carryTray', dish: 1 }, walker: { o: 'medeServant', p: 'stand' }, porter: { o: 'medeServant', p: 'carry', load: 2 },
 };
 const c3 = new Color(), paint = (g, hex, f) => { const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, C = []; for (let i = 0; i < p.count; i++) { c3.set(hex); if (f) c3.multiplyScalar(f(p.getX(i), p.getY(i), p.getZ(i))); C.push(c3.r, c3.g, c3.b); } q.setAttribute('color', new Float32BufferAttribute(C, 3)); q.deleteAttribute('uv'); return q; };
 // the things they wear and hold, in the figure's own frame (it looks along +z, its feet at 0), for a man 1.75 m tall
 const THINGS = {
-  fluted: () => { const n = 72, g = new CylinderGeometry(0.119, 0.103, 0.16, n, 3, false), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 0.02) continue; const k = 1 + 0.03 * Math.cos(Math.atan2(z, x) * 18); p.setX(i, x * k * 0.92); p.setZ(i, z * k * 1.08); } g.computeVertexNormals(); return paint(g.rotateX(-0.08).translate(0, 1.735, -0.008), '#cdbd94', (x, y, z) => 0.9 + 0.12 * Math.cos(Math.atan2(z, x) * 18)); },
-  cap: () => mergeGeometries([paint(new SphereGeometry(0.112, 26, 14, 0, Math.PI * 2, 0, Math.PI * 0.56).scale(0.95, 1.12, 1.12).translate(0, 1.665, -0.012), '#a9906a', (x, y) => 0.8 + 0.25 * Math.min(1, (y - 1.62) * 8)), paint(new CylinderGeometry(0.113, 0.113, 0.03, 26, 1, true).scale(0.95, 1, 1.12).translate(0, 1.655, -0.012), '#7a5a3a'), paint(new SphereGeometry(0.06, 12, 8).scale(0.7, 1.7, 0.45).translate(0, 1.56, -0.125), '#a08660')]),
-  band: () => paint(new CylinderGeometry(0.098, 0.098, 0.03, 28, 1, true).scale(0.92, 1, 1.12).rotateX(-0.12).translate(0, 1.655, -0.006), '#b88a44'),
-  lance: () => mergeGeometries([paint(new CylinderGeometry(0.013, 0.015, 2.05, 8).translate(0, 1.03, 0), '#7a5836'), paint(new CylinderGeometry(0.001, 0.026, 0.22, 4).scale(1, 1, 0.35).translate(0, 2.16, 0), '#8f8a7e'), paint(new SphereGeometry(0.028, 10, 8).translate(0, 0.03, 0), '#c79a4a')]).translate(0.2, 0, 0.5),
-  staff: () => mergeGeometries([paint(new CylinderGeometry(0.012, 0.015, 1.45, 8).translate(0, 0.73, 0), '#6b4a2c'), paint(new SphereGeometry(0.03, 10, 8).translate(0, 1.47, 0), '#c79a4a')]).translate(0.2, 0, 0.5),
   dish: () => mergeGeometries([paint(new CylinderGeometry(0.2, 0.15, 0.035, 22).translate(0, 0, 0), '#b8924e'), paint(new SphereGeometry(0.075, 14, 9).scale(1, 0.75, 1).translate(0.05, 0.06, 0), '#9c7440'), paint(new CylinderGeometry(0.03, 0.045, 0.13, 12).translate(-0.07, 0.08, 0.02), '#c79a4a')]).translate(0, 1.09, 0.36),
   load1: () => mergeGeometries([paint(new CylinderGeometry(0.06, 0.05, 0.05, 16).translate(0, -0.13, 0), '#b8924e'), paint(new SphereGeometry(0.125, 18, 12).scale(1, 1.1, 1), '#b8924e', (x, y) => 0.9 + 0.12 * Math.sin(y * 90)), paint(new CylinderGeometry(0.075, 0.05, 0.12, 16).translate(0, 0.17, 0), '#c79a4a')]).translate(0, 1.07, 0.31),
   load2: () => paint(new CylinderGeometry(0.16, 0.16, 0.4, 14).rotateZ(Math.PI / 2).scale(1, 0.8, 0.9), '#93703a', (x) => (Math.abs(Math.abs(x) - 0.12) < 0.03 ? 0.6 : 1)).translate(0, 1.05, 0.33),
@@ -62,10 +58,10 @@ export function peopleAsBuilt(era = 'today') {
   const small = phone(), all = places().filter((q, i) => !small || i % 5 < 3 || q.kind === 'usher' || q.kind === 'led'), crowds = [], v = toSite(0, 0, 0), o = new Object3D(), m4 = new Matrix4(); void m4;
   for (const lit of [0, 1, 2, 3, 4]) {
     const L = all.filter((q) => q.lit === lit); if (!L.length) continue; const hold = {};
-    const points = L.map((q, i) => { const K = KIND[q.kind], s = 0.96 + 0.075 * ((i * 0.618) % 1), j = i * 7 + lit * 3, sas = K.o !== 'gownMan'; toSite(q.tx, q.y, q.tz, v); const rot = q.rot + TURN + (/court/.test(q.kind) ? 0 : 0.05 * Math.sin(i * 9.1));
-      for (const k of [K.hat, K.lance && 'lance', K.staff && 'staff', K.dish && 'dish', K.load && 'load' + K.load]) if (k) (hold[k] ??= []).push([v.x, v.y, v.z, rot, s]);
-      return { x: v.x, y: v.y, z: v.z, rot, scale: s, outfit: K.o, body: 'man', pose: Array.isArray(K.p) ? K.p[i % K.p.length] : K.p, colors: { top: (sas ? TUNIC : ROBE)[j % (sas ? TUNIC : ROBE).length], bottom: (sas ? TUNIC_LEG : TROU)[(sas ? j : j + 1) % (sas ? TUNIC : TROU).length], acc2: ['#6a4a30', '#8c4a34', '#b88a44'][i % 3], shoe: ['#7a5a3a', '#8c4030', '#4a5c74'][i % 3], beard: 1, hairAmt: 1, hair: '#1b1613' } }; });
-    const crowd = makePeople({ points, palette: 'sasanian', seed: 40 + lit, move: false, still: true, lod: { close: small ? 2.5 : 4, near: small ? 8 : 13, far: 34, dot: 60, max: small ? 70 : 125 } });
+    const points = L.map((q, i) => { const K = KIND[q.kind], s = 0.96 + 0.075 * ((i * 0.618) % 1); toSite(q.tx, q.y, q.tz, v); const rot = q.rot + TURN + (/court/.test(q.kind) ? 0 : 0.05 * Math.sin(i * 9.1));
+      for (const k of [K.dish && 'dish', K.load && 'load' + K.load]) if (k) (hold[k] ??= []).push([v.x, v.y, v.z, rot, s]);
+      return { x: v.x, y: v.y, z: v.z, rot, scale: s, outfit: K.o, body: 'man', pose: Array.isArray(K.p) ? K.p[i % K.p.length] : K.p }; });
+    const crowd = makePeople({ points, palette: 'achaemenid', seed: 40 + lit, move: false, still: true, lod: { close: small ? 2.5 : 4, near: small ? 8 : 13, far: 34, dot: 60, max: small ? 70 : 125 } });
     const held = new Group(), mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }); for (const [k, Q] of Object.entries(hold)) { const im = new InstancedMesh(THINGS[k](), mat, Q.length); Q.forEach(([x, y, z, r, s], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.computeBoundingSphere(); im.name = 'held-' + k; im.userData.noCollide = true; held.add(im); }
     crowd.group.userData.noCollide = true; const g = new Group(); g.add(crowd.group, held); root.add(g); crowds.push({ crowd, g, lit }); 
   }

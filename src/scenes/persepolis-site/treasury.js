@@ -9,6 +9,7 @@ import { treasuryMuseum } from './treasury-museum.js';
 import { treasuryHall } from './treasury-hall.js';
 import { haremInside } from './harem-rooms.js';
 import { treasuryStores } from './treasury-stores.js';
+import { streetRooms } from './street-rooms.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-8-the-treasury-and-the-harem', DATE = '2026-12-22', src = (f) => [PLAN, `src/scenes/persepolis-site/${f} (header)`];
 const cost = (ms) => ({ ms, how: 'in the whole scene from its own near view (the dearer of the two eras), shown minus hidden, median of 31, day, 1280x800 dpr 1, preview machine under heavy load: rough', date: DATE });
@@ -32,6 +33,7 @@ export const TREASURY_PARTS = [
     'Complete state only: the Treasury\'s mud-brick walls with their piers and stepped niches, the store halls of ninety-nine and a hundred columns, two courts, the ramp to the roof; the harem\'s service rooms and its west wing of niched, columned apartments.', [228.1, 1.7, 204.7], [266.9, 13.1, 219.5], ['treasury-columns'], 'treasury-hall.js', 1.2, (env) => treasuryHall(env.era), all),
   P('treasury-inside', 'درون حرم‌سرا (کامل)', 'Inside the harem as built', 'تنها در حالت کامل: درهای دولنگهٔ چوبی با میخ‌های زرین بر آستانهٔ سنگی، پرده‌ها، فرش‌ها، تخت‌ها، میزها، چهارپایه‌ها، عودسوزها، صندوق‌ها و ظرف‌ها در اتاق‌های ستون‌دار؛ نوع هر چیز از مدرک هم‌زمان، جای آن گمان ما.',
     'Complete state only: two-leaved wooden doors with gold-headed nails on stone sills, curtains, carpets, couches, tables, stools, censers, chests and vessels in the columned rooms; each of a kind sourced from the age, its place our judgement.', [228.1, 1.7, 204.7], [266.9, 13.1, 219.5], ['treasury-hall'], 'harem-rooms.js', 1.0, (env) => haremInside(env.era), all),
+  P('court-street-rooms', 'دو اتاق سر خیابان حرم‌سرا (کامل)', 'The two rooms closing the street by the harem', 'تنها در حالت کامل: انبار خمره‌ها و غله و اتاق اجاق‌دار که سر شمالی خیابان میان حرم‌سرا و خزانه را بسته بودند.', 'Complete state only: the store of jars and grain and the room with a hearth that closed the northern end of the street between the harem and the Treasury.', [236.7, -1.2, 131.5], [9, 5, 11.5], ['treasury-hall'], 'street-rooms.js', 0.2, (env) => streetRooms(env.era), all),
   P('treasury-stores', 'انبارهای خزانه (کامل)', 'The Treasury\'s stores as built', 'تنها در حالت کامل: قفسه‌های ظرف سنگی و پارچه، هاون‌های سنگ سبز، توده‌های لوح گلی در بایگانی، صندوق‌ها، خمره‌ها و جنگ‌افزار؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
     'Complete state only: shelves of stone vessels and cloth, green stone mortars, the heaps of clay tablets in the archive, chests, jars and arms; each of a kind attested by finds or reliefs, its place our judgement.', [298, -1.6, 166], [120, 3, 150], ['treasury-hall'], 'treasury-stores.js', 0.6, (env) => treasuryStores(env.era)),
 ];

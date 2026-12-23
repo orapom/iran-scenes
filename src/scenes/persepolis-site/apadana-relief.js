@@ -24,7 +24,7 @@ import { rnd } from './apadana-plan.js';
 import { solidsOf, figKey } from './apadana-figures.js';
 import { sphinxSeated } from './tripylon-beasts.js';
 import { sculptHeight } from './apadana-sculpt.js';
-import { Paint, whoIs } from './relief-paint.js';
+import { Paint, whoIs, BLANK } from './relief-paint.js';
 
 export let FIGS = [];   // the placements of the atlas being drawn: { kind, o | k, x, foot, dir, s, v0, v1 } (each atlas keeps its own list: atlas.figs)
 
@@ -285,10 +285,10 @@ export function reliefAtlas(era = 'today') {
     return blur ? (tapA(ar, u, v) * 2 + tapA(ar, u - blur, v) + tapA(ar, u + blur, v) + tapA(ar, u, v - blur) + tapA(ar, u, v + blur)) / 6 : tapA(ar, u, v);
   };
   ctx = null;
-  // as built, painted: the ground Egyptian blue (attested on these fronts, NOTES.md), the middle slab and the frames bare
+  // as built, painted: the ground Egyptian blue (attested on these fronts, NOTES.md), the middle slab under a thin coat of the same (a guess: left without text and colour by the masons, bare it stood out like a hole), the frames bare
   const paint = COMPLETE ? new Paint(ATLAS_MX, ATLAS_M, { ground: ['blue', 0.92], wrap: true }) : null;
   const colour = async () => {
-    const O = paint.begin(); O.ground(3.55, 4.45, 6.25, 7.95, 'blue', 0); O.ground(12, 14, 6.4, 7.6, 'blue', 0); O.band(12, 14, 6, 6.25, 8);
+    const O = paint.begin(); O.ground(3.55, 4.45, 6.25, 7.95, 'blue', BLANK); O.ground(12, 14, 6.4, 7.6, 'blue', 0); O.band(12, 14, 6, 6.25, 8);
     for (let k = 0; k < 6; k++) O.area(0, 16, k + 0.965, k + 1, () => ['cream', 0.5]).area(0, 16, k, k + 0.015, () => ['cream', 0.5]);
     for (const [x, y, w, h, t] of [[0.85, 6, 6.3, 2, 0.115], [8, 8, 4, 1.3, 0.06]]) O.area(x, x + w, y, y + h, (u, v) => (Math.min(u - x, x + w - u, v - y, y + h - v) < t ? ['red', 0.7] : null));
     for (let i = 0; i < FL.length; i++) { const f = FL[i], w = f.kind === 'p' ? whoIs('', f.o) : whoIs(f.k); O.fig(f.key, solidsOf(f), { x: f.x, foot: f.foot, d: f.dir, s: f.s, n: f.kind === 'p' && f.o.hold !== 'spear' ? (i >> 2) * 3 : i, ...w }, [-1, 17, f.v0, f.v1]); if (i % 12 === 11) await new Promise((r) => setTimeout(r, 0)); }

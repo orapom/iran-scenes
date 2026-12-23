@@ -1,6 +1,7 @@
 // What stands south of the terrace today: the walled garden with its pool and paved middle, the grove beside it, the gate and its walls, the long office building against the mountain with its neighbours, the row of cabins, the car shed,
 // the old stone walls of the yard. Outlines from the satellite and OpenStreetMap (±1.5 m); heights, windows and colours after the like of them in photographs (A). As built: nothing of it.
 import { gardenPool } from './garden-pool.js';
+import { gardenPaving } from './garden-paving.js';
 import { Vector3 } from 'three';
 import { terraceGroup, toTerrace } from './frame.js';
 import { rnd } from './tachara-geo.js';
@@ -12,8 +13,8 @@ const PINES = [[176.5, 369.2], [189.7, 367.1], [201.9, 367.5], [204.5, 379.3], [
 export function southToday(era = 'today', SUN = null) {
   const site = terraceGroup('south-today'); if (era === 'complete') return site; const k = new Kit(), r = rnd(3.9);
   // the garden: a wall of mud brick and plaster round it, a paved terrace with the round-cornered pool, benches
-  k.wall([[168.4, 358.8], [207.4, 366.4], [205.8, 415.4], [168.2, 413.1], [168.4, 358.8]], 1.7, 0.4, 0xc9b594, { cap: 0xb9a583 }); k.wall([[165.4, 358], [161.6, 407.6]], 2.0, 0.4, 0xc9b594, { cap: 0xb9a583 });
-  { const y = landY(189, 395) + 0.1, C = [189.2, 395.6]; k.box(...[C[0], y - 0.5, C[1]], 21, 0.55, 21, -0.05, 0xc7bfae); { const p = gardenPool(); p.position.set(C[0], y + 0.05, C[1]); p.rotation.y = -0.05; site.add(p); } for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) if ((i + j) % 2) k.box(C[0] - 9.2 + i * 2.3, y + 0.05, C[1] - 9.2 + j * 2.3, 2.26, 0.012, 2.26, -0.05, 0xbfb6a5); for (const [x, z] of [[181.5, 388], [197, 388.6], [181.3, 403], [196.8, 403.6]]) { k.box(x, y + 0.05, z, 1.8, 0.08, 0.45, 0, 0x7a5b3c); k.box(x, y + 0.02, z, 1.6, 0.06, 0.3, 0, 0x55514a); } }
+  k.wall([[168.4, 358.8], [207.4, 366.4], [205.8, 415.4], [168.2, 413.1], [168.4, 358.8]], 1.7, 0.4, 0xc2ad8c, { cap: 0xb09b78, step: 1.3 }); k.wall([[165.4, 358], [161.6, 407.6]], 2.0, 0.4, 0xc2ad8c, { cap: 0xb09b78, step: 1.3 });
+  { const y = landY(189, 395) + 0.1, C = [189.2, 395.6]; { const q = gardenPaving(); q.position.set(C[0], y + 0.05, C[1]); q.rotation.y = -0.05; site.add(q); } { const p = gardenPool(); p.position.set(C[0], y + 0.05, C[1]); p.rotation.y = -0.05; site.add(p); } for (const [x, z] of [[181.5, 388], [197, 388.6], [181.3, 403], [196.8, 403.6]]) { k.box(x, y + 0.05, z, 1.8, 0.08, 0.45, 0, 0x7a5b3c); k.box(x, y + 0.02, z, 1.6, 0.06, 0.3, 0, 0x55514a); } }
   // the way in from the south: two walls and a gate between them, a kiosk
   k.wall([[160.4, 356.8], [169.4, 356.4]], 2.2, 0.7, 0xcab895, { cap: 0xb7a27e }); k.wall([[175.6, 355.4], [185.2, 354.6]], 2.2, 0.7, 0xcab895, { cap: 0xb7a27e });{ const t = new Kit(); t.box(172.6, -4.3, 355.6, 5.2, 1.1, 5.6, 0, 0xb9b09f); t.build(site, 'south-threshold'); }  for (const x of [170.2, 175.0]) k.box(x, landY(x, 356) - 0.4, 356, 0.7, 3.4, 0.7, 0, 0xd6c6a4); k.house([[156.6, 424.6], [161.6, 426.6], [160.2, 429.2], [155.4, 427.2]], { h: 2.5, wall: 0xded8ca, roof: 0xcfd0cc, bay: 2 });
   // the offices against the mountain: one long building in two rows under low roofs, the white frames, the dark-roofed end, the small ones
@@ -28,7 +29,7 @@ export function southToday(era = 'today', SUN = null) {
   for (const [x, z, w, d, a, c] of [[168.5, 465, 10, 2.2, -0.35, 0x8a6a4e], [176.6, 468, 3, 5, -0.35, 0xb9c2c6], [193, 492, 7, 5, -0.4, 0x5c7058], [201.4, 497, 5.6, 5, -0.4, 0x4f6350], [212, 495.6, 6.5, 4, -0.4, 0x6a7468]]) k.box(x, landY(x, z) - 0.3, z, w, 2.9, d, a, c);
   // the old stone walls in the yard: rough courses, their heads broken
   for (const L of [[[226.6, 364.4], [234.8, 363.6], [237.2, 370.4]], [[234.8, 363.6], [245.4, 390.2], [238.8, 406.8]], [[231.8, 404.4], [236.4, 390.4]]]) for (let q = 1; q < L.length; q++) { const [a, b] = [L[q - 1], L[q]], D = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); for (let s = 0; s < D; s += 1.1) { const x = a[0] + (b[0] - a[0]) * (s + 0.55) / D, z = a[1] + (b[1] - a[1]) * (s + 0.55) / D, y = landY(x, z), H = 1.0 + 1.1 * r(); for (let h = -0.4; h < H; h += 0.42) k.box(x + (r() - 0.5) * 0.08, y + h, z + (r() - 0.5) * 0.08, 1.06, 0.4, 0.8 + 0.12 * r(), t, r() < 0.5 ? 0xb3a68f : 0xa3967f); } }
-  k.build(site, 'south-buildings');
+  k.build(site, 'south-buildings'); const pav = site.getObjectByName('south-garden-paving'); if (pav) pav.receiveShadow = true;
   if (SUN) { const T3 = trees3d(), s = toTerrace(SUN.x, SUN.y, SUN.z, new Vector3()).normalize(), L = [], add = (kind, x, z, h) => L.push({ kind, x, y: landY(x, z) - 0.05, z, h, tint: kind === 'cypress' ? [0.1, 0.14, 0.09] : kind === 'eldar' ? [0.16 + r() * 0.04, 0.21 + r() * 0.04, 0.12] : [0.2, 0.26, 0.12], pad: 0.95 + r() * 0.35, branches: 5 + Math.floor(r() * 3) }); for (const [x, z] of PINES) add(r() < 0.14 ? 'cypress' : 'eldar', x, z, 9.5 + r() * 5); for (const [x, z] of ROUND) add('beech', x, z, 5 + r() * 2); for (const [x, z] of BUSH) add('bush', x, z, 1.8 + r() * 1.4); T3.plant(site, L, s, 877); site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) { o.userData.noCollide = true; } }); let first = null; site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) first ??= o; }); if (first) { const own = first.onBeforeRender; first.onBeforeRender = (...a) => { T3.uniforms.uTime.value = performance.now() / 1000; own?.apply(first, a); }; } }
   return site;
 }

@@ -3,7 +3,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { litMaterial, noiseTex } from './stone.js';
 
-const ring = (hx, hz, r, n = 7) => { const P = []; for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= n; i++) { const a = (a0 + i / n) * Math.PI / 2; P.push([sx * (hx - r) + Math.cos(a) * r, sz * (hz - r) + Math.sin(a) * r]); } return P; };
+const ring = (hx, hz, r, n = 20) => { const P = []; for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= n; i++) { const a = (a0 + i / n) * Math.PI / 2; P.push([sx * (hx - r) + Math.cos(a) * r, sz * (hz - r) + Math.sin(a) * r]); } return P; };
 export function gardenPool({ hx = 5.8, hz = 4.3, kerb = 0.5, rise = 0.32, water = 0.14 } = {}) {
   const g = new Group(), o = ring(hx, hz, 1.6), q = ring(hx - kerb, hz - kerb, 1.15), p = [], n = [], N = o.length; g.name = 'garden-pool';
   const quad = (a, b, c, d, m) => { p.push(...a, ...b, ...c, ...a, ...c, ...d); for (let i = 0; i < 6; i++) n.push(...m); };

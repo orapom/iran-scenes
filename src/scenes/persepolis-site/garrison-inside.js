@@ -7,13 +7,19 @@ import { Fit } from './hall-fit.js';
 import { FURNITURE as F } from './harem-furniture.js';
 import { GOODS as W } from './store-goods.js';
 import { SOLDIER as S } from './soldier-goods.js';
-import { Room } from './quarter-room.js';
+import { Room, TORCH, bracket } from './quarter-room.js';
+import { fires } from './fire.js';
+import { roomFires } from './room-torches.js';
 import { rnd } from './tachara-geo.js';
 
 const HP = Math.PI / 2, col = (r) => ([x, z]) => [x - r, x + r, z - r, z + r];
+const TORCHES = { 'sleep-10': [[238.2, 113.2, 0, 1], [249.4, 135.1, 0, -1], [252, 119, -1, 0]], 'sleep-13': [[249.4, 151.7, 0, 1], [238.2, 167.6, 0, -1], [252, 158, -1, 0]], 'sleep-15': [[238.2, 176.4, 0, 1], [249.4, 192.3, 0, -1], [252.2, 184, -1, 0]], kitchen: [[238, 105.2, 0, 1], [248, 111, 0, -1]], arms: [[238.4, 136.1, 0, 1], [248.8, 142.9, 0, -1]], mill: [[248.8, 144, 0, 1], [238.4, 150.7, 0, -1]], harness: [[248.4, 168.6, 0, 1], [238.6, 175.4, 0, -1]],
+  'store-0': [[253.8, 111.5, 1, 0]], 'store-1': [[253.8, 127.5, 1, 0]], 'store-2': [[253.8, 134, 1, 0]], 'store-3': [[253.9, 150.5, 1, 0]], 'store-4': [[254, 161, 1, 0]], 'store-5': [[254.1, 175.5, 1, 0]], 'store-6': [[254.2, 186, 1, 0]], entry: [[247, 102.6, 0, -1]], 'hall-store-0': [[253.6, 60, 1, 0]], 'hall-store-1': [[253.7, 85, 1, 0]], 'hall-n': [[234.4, 55.1, 0, 1], [251.7, 70.5, -1, 0]], 'hall-s': [[247.6, 89.7, 0, -1], [251.7, 76, -1, 0]], 'north-guard': [[221.5, 14, 1, 0]], 'north-stores': [[221.5, 37, 1, 0]], 'north-timber': [[227.4, 47, 0, -1]], 'north-sleep': [[227.6, 11.9, 0, 1]] };
 export function garrisonInside(era = 'today') {
-  const site = terraceGroup('garrison-inside'); if (era !== 'complete') return site; const k = rnd(8.3);
-  const room = (name, r, fill, { doors = GQ.doors, posts = PIERS, far = 34 } = {}) => { const fit = new Fit({ lit: (m) => EAST.lit(m, { roof: true }), hook: EAST.hook, y: yG + 0.1, seed: k() * 9 }); fill(new Room(fit, r, { doors, posts, seed: 1 + k() * 50 }), fit, r); site.add(fit.build('garrison-' + name, { far, at: [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2] })); };
+  const site = terraceGroup('garrison-inside'); if (era !== 'complete') return site; const k = rnd(8.3), flames = [];
+  // torches on the walls (A): [x, z, the way they stand out], in rooms that no outer door lights they burn by day too
+  const torch = (f, r, x, z, dx, dz) => { f.put(bracket(), x, z, Math.atan2(dx, dz)); flames.push({ x: x + dx * TORCH.out, y: yG + 0.1 + TORCH.y + 0.13, z: z + dz * TORCH.out, b: [r[0] - 0.7, r[1] + 0.7, r[2] - 0.4, r[3] + 0.4] }); };
+  const room = (name, r, fill, { doors = GQ.doors, posts = PIERS, far = 34 } = {}) => { const fit = new Fit({ lit: (m) => EAST.lit(m, { roof: true }), hook: EAST.hook, y: yG + 0.1, seed: k() * 9 }); fill(new Room(fit, r, { doors, posts, seed: 1 + k() * 50 }), fit, r); for (const t of TORCHES[name] || []) torch(fit, r, ...t); site.add(fit.build('garrison-' + name, { far, at: [(r[0] + r[1]) / 2, (r[2] + r[3]) / 2] })); };
   const fire = (r, x, z) => { r.taken.push([x - 0.5, x + 0.5, z - 0.5, z + 0.5]); return r; };   // (the brazier of garrison-ground.js)
   const pots = (r, sides, share = 0.5, max = 8) => r.along(sides, 0.55, 0.5, (i) => S.pot(['tall', 'water', 'jug', 'tall', 'cook'][i % 5], i, 0.95 + 0.12 * k()), { share, max, h: 0.8 }), pegs = (r, sides, share = 0.7, max = 9) => { const t = r.taken; r.taken = []; r.along(sides, 2.2, 0.12, (i) => S.pegs(2.2, 3 + i * 7 + k() * 9), { share, max, solid: false, back: -0.06 }); r.taken = t; return r; };
   // three rooms to sleep in: mats head to the wall, the soldiers' things on pegs over them, a chest here and there
@@ -42,7 +48,7 @@ export function garrisonInside(era = 'today') {
   room('north-timber', NR.rooms[5], (r) => { fire(r, 228, 39); r.along('w', 3.4, 1.25, (i) => S.timber(3.2, 7 + (i % 3) * 2, 5 + i), { share: 0.8, h: 0.8 }).along('e', 0.75, 0.72, (i) => S.base(i), { share: 0.6, h: 0.35, max: 6 }).along('ns', 1.5, 0.7, () => S.pigment(), { share: 0.9, h: 0.2, max: 2 }); }, N);
   room('north-stores', NR.rooms[1], (r) => r.along('w', 1.8, 0.6, (n) => (n % 2 ? S.sacks(5, n) : W.rack(1.8, 0, n + 40)), { share: 0.6, h: 1.4 }), N);
   room('north-small', NR.rooms[7], (r) => { r.along('n', 1.9, 0.5, () => S.bench(1.9), { share: 0.8, h: 0.4 }); pots(r, 's', 0.7, 4); }, N);
-  return site;
+  roomFires('garrison', flames); site.add(fires(flames, { w: 0.34, h: 0.5, day: 0.75 })); return site;
 }
 export const meta = {
   id: 'persepolis-site/garrison-inside', name: { fa: 'درون پادگان و تالار سی‌ودو ستون (کامل)', en: 'Inside the garrison and the Hall of Thirty-two Columns as built' }, kind: 'building-part', place: 'persepolis-site', made: 'code',

@@ -102,12 +102,13 @@ export const gravel = () => { const m = soil(), prev = m.onBeforeCompile, ck = m
 export const grassSoil = () => tint(roomSoil(), 'green', '{ float gk = smoothstep(0.3, 0.62, a.g * 0.35 + b.r * 0.4 + d.g * 0.25); c = mix(c, vec3(0.245, 0.265, 0.115) * (0.7 + 0.6 * d.r) * gE, 0.72 * gk); }');
 export const roomSoil = () => tint(soil(), 'room', 'c = mix(c, vec3(0.5, 0.39, 0.295) * (0.9 + 0.2 * a.r) * gE, 0.55 + 0.25 * smoothstep(0.4, 0.7, b.b)); c = mix(c, vec3(0.52, 0.425, 0.24) * (0.8 + 0.4 * d.r) * gE, 0.45 * smoothstep(0.55, 0.72, a.g * 0.6 + b.r * 0.4));');
 // the caps: earth, lime and chopped straw, rough as a doormat, washed pale on top; the upright faces smoother and more ochre, stained at the foot
-export const capLook = (m, y = yT) => tint(m, 'cap' + f(y), `
+// side: a tint of its own for the upright faces (the eastern wall is a duller brown than the low footings: photograph treasury/cm/07)
+export const capLook = (m, y = yT, side = [0.98, 0.93, 0.87]) => tint(m, 'cap' + f(y) + side.join('_'), `
       { float up = smoothstep(0.25, 0.75, vWn.y); vec2 p9 = vWp.xz; vec4 r1 = ggSlow(p9, 0.61), r3 = ggSlow(p9, 0.053), r4 = ggSlow(p9, 0.27); float n9 = 1.0 - smoothstep(0.05, 0.4, fw);
         // the coat's own grain, and where it has gone the lumpy crust of the core under it, a hand to an arm wide
         vec4 r2 = ggFree(ggE, GGA * p9 / 2.6, r4.b, 0.6), r5 = ggFree(ggE, GGB * p9 / 9.0, r4.r, 0.7); float crustK = smoothstep(0.5, 0.62, r3.b * 0.65 + r4.a * 0.35), rk = (r2.b * 2.0 - 1.0) * 1.1 + (r5.b * 2.0 - 1.0) * (0.35 + 0.8 * crustK) * n9 + (r1.r - 0.5) * 0.16 * n9;
         vec3 capC = mix(vec3(0.60, 0.485, 0.375), vec3(0.52, 0.405, 0.3), smoothstep(0.35, 0.7, r3.r * 0.6 + r4.b * 0.4)); capC = mix(capC, vec3(0.45, 0.35, 0.265), 0.6 * crustK) * (1.0 + rk); capC = mix(capC, vec3(0.65, 0.555, 0.45), 0.35 * smoothstep(0.55, 0.75, r4.g) * (1.0 - crustK));
-        vec3 sideC = c * vec3(0.98, 0.93, 0.87); float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
+        vec3 sideC = c * vec3(${side.map(f).join(', ')}); float hf = vWp.y - (${f(y)}); sideC *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.3, hf)) * step(-0.4, hf);
         // straw showing in the coat; the lip rubbed through to the darker mud here and there
         { vec2 sq = mat2(0.6, 0.8, -0.8, 0.6) * vWp.xz; float st = max(smoothstep(0.71, 0.8, NZ(vWp.xz * vec2(1.3, 9.0)).r), smoothstep(0.71, 0.8, NZ(sq * vec2(9.0, 1.3)).b)) * (1.0 - smoothstep(0.004, 0.02, fw)); capC = mix(capC, vec3(0.8, 0.7, 0.5), 0.45 * st); float lipK = smoothstep(0.2, 0.55, vWn.y) * (1.0 - smoothstep(0.6, 0.92, vWn.y)); capC *= 1.0 - 0.3 * lipK * smoothstep(0.5, 0.68, r4.r * 0.6 + r1.g * 0.4); }
         c = mix(sideC, capC, up); bump += ((r2.rg * 2.0 - 1.0) * 0.9 + (r5.rg * 2.0 - 1.0) * (0.4 + 0.9 * crustK) * n9) * up; }`);

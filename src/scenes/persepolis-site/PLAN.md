@@ -753,14 +753,14 @@ A traveller of 1704 (quoted by the report, page 212) found the cistern's shaft e
 | Pavilion at the south-western corner | twelve rough foundation slabs, 4 x 3 | M, p. 264, fig. 21; later than the wall it replaced: today only |
 | Southern fortification | about 11 m thick, its inner face on fig. 21's broken line, its outer on the terrace's edge | T, p. 206 n. 1; as built `south-fort.js`; today a low remnant 3.8 m wide |
 | The wall over the mountain | 2.6 m half width, along the crest for about 400 m | T, satellite ±3 m, the report page 62; its towers' places between the knolls A |
-| Tent city | a middle of 15 m radius, five avenues, fifty rings of 7.2 m | T, satellite ±1.5 m; eight rings past the picture's edge by the others' spacing; frames C |
+| Tent city | a dry fountain of 14.7 m radius in the middle, five avenues, fifty rings of 7.2 m; west of it a roundabout, the Tent of Honour's frame (34 m), the dining tent's floor | T, satellite ±1.5 m; frames after photographs (C); places/persepolis-site/NOTES.md, "Today: the tent city and the woods" |
 | Hotel, visitors' buildings, offices, garden | outlines T (OpenStreetMap, satellite), heights and faces A | medium |
-| Pine woods | nine woods and gardens, about 1 500 trees | T for their outlines, A for each tree |
+| Pine woods | about 5 700 trees over 500 x 745 m | T for the cover in 5 m cells (`woods-map.js`), A for each tree |
 
 As built none of today's things stands. **Files**: `east-fort-plan.js`, `east-fort-ground.js`, `east-fort.js`, `north-fort-plan.js`, `north-fort.js`, `fortress.js`; `terrace-soil.js`, `apadana-stores-plan.js`, `apadana-stores.js`, `court-things.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `courts.js`;
 `kit.js`, `around-soil.js`, `south-today.js`, `south-houses-plan.js`, `south-houses.js`, `mountain-wall.js`, `tent-city.js`, `west-today.js`, `pine-woods.js`, `around.js`.
 
-**Explore**: two more floors: `west` (the tent city, the hotel) and `south` (the garden, the offices); the southern houses are on the quarry's floor.
+**Explore**: two more floors: `west` (the tent city with its woods to x -634, the hotel) and `south` (the garden, the offices); the southern houses are on the quarry's floor.
 
 ## The ground, the walls and the mountain, 23 December 2026
 

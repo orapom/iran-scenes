@@ -408,7 +408,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Yards inside it | `harem-yard-w` `harem-yard-s`; `hadish-south` | "courtyards or gardens", p. 255 | - | no / ground only | unknown |
 | Harem | `harem` `harem-north` `harem-west-corridor` `harem-room-*` `harem-main` `harem-main-*` `museum-court`; `treasury-walls` `treasury-hall` `treasury-inside` `treasury-frames` `treasury-ground` | Xerxes, pp. 42, 255 | one door blocked later in antiquity (p. 259) | yes / yes | - |
 | Museum | `museum` `museum-portico` `museum-hall`; `treasury-museum` | the harem's main wing | rebuilt 1931-32 as the expedition's house, pp. 3, 255 | yes / as the harem | one part, two states |
-| Rooms closing the street by the harem | none | after the Hundred Columns was well advanced; Achaemenid by its pots, p. 263, X' on fig. 21 | - | no / **no** | open, see below |
+| Rooms closing the street by the harem | `street-store` `street-hearth-room`; `court-street-rooms` | after the Hundred Columns was well advanced; Achaemenid by its pots, p. 263, X' on fig. 21 | - | no / yes | built 23 Dec 2026, see below |
 | Treasury | `treasury` `treasury-*`; `treasury-columns` `treasury-relief` `treasury-stores` | Darius I, enlarged by him, third form under Xerxes, pp. 40-42, 200 | walls lowered and capped, p. 5 | yes / yes | third form; both audience reliefs here |
 | Hall of a Hundred Columns | `hundred-*`; `hundred-*` | Xerxes to Artaxerxes I, pp. 42, 129 | trenched 1877; one column set up again | yes / yes | - |
 | Unfinished Gate | `unfinished-gate`; `hundred-gate` | never finished, pp. 43, 130; Livius: begun by Artaxerxes III | - | yes / unfinished | - |
@@ -425,17 +425,69 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Hall on the southern plain | `south-3`; `south-houses-hall` | Darius I or early Xerxes by its red floors, p. 55, fig. 14 | footings restored | yes / yes | sixteen columns and three porticoes since 23 Dec (we had twelve and none); its court with the stepped parapets and the buildings north of it on fig. 14: open |
 | Other buildings there | `south-1` `south-2` `south-4`; `south-houses-stores` `south-houses-house` `south-houses-pavilion` | dug later; no report read: **date unknown**. Kept because the report gives the area to Darius and Xerxes (p. 55) | footings restored | yes / yes | named so on the map |
 | Buildings under earth there | `south-5` `south-6` | unknown | not dug | no / no | unknown |
-| Plain west of the terrace | `plaza` `avenue` `forecourt-n` `forecourt-s` `west-road` `photo-spot`; `ground` `town` `trees` `people` | unknown; low mounds, p. 55 | all modern | yes / bare plain | the emptiness is not knowledge: a label says so |
+| Plain west of the terrace | `plaza` `avenue` `forecourt-n` `forecourt-s` `west-road` `photo-spot`; `ground` `town` `trees` `people` | unknown; low mounds, p. 55 | all modern | yes / soil, scrub, fields as a guess ("The plain as built") | the emptiness is not knowledge: a label says so |
 | Visitors' and other buildings of today | `visitor-*` `ticket-office` `hotel` `hotel-garden` `show-stand` `west-pavilion` `office-*` `car-shed` `south-yard` `south-old-wall` `south-garden` `south-pool` `south-grove` `south-gateway`; `west-today` `south-today` | - | modern | yes / no | modern |
-| Tent city and its woods | `tent-*` `pine-wood-*`; `west-tent-city` `west-woods` | - | 1971 | yes / no | modern |
+| Tent city and its woods | `tent-*` `honour-tent` `dining-tent` `pine-wood-*`; `west-tent-city` `west-woods` | - | woods from 1961, tents 1971 | yes / no | modern |
+| Thorn scrub on the slopes and the plain | `mount-scrub` | - | - | yes / yes | as built a guess after today's |
 | Paths | `osm-*` | the ways of that time are unknown | visitors' paths | yes / no | modern |
 | People as built | `asbuilt-people` | dress by the carvings, places ours | - | no / yes | A |
 
 **Open, too large for this round** (in the order that matters):
-1. The fortification round the Great Stairway: fig. 21 and p. 64 draw thick walls on both sides of the landing up to the Gate and along the edge north and south of it. It would change the opening view of the complete state altogether (the Gate would show only between walls). The owner should see a trial first.
-2. The two rooms that closed the northern end of the street between harem and Treasury (p. 263): the way we walk there would be shut.
+1. The fortification round the Great Stairway: fig. 21 and p. 64 draw thick walls on both sides of the landing up to the Gate and along the edge north and south of it. It would change the opening view of the complete state altogether (the Gate would show only between walls). A trial stands ready ("Trial: the wall round the Great Stairway"); the owner decides.
+2. (done 23 Dec 2026: the two rooms at the northern end of the street by the harem)
 3. The rest of fig. 14 on the southern plain: the court with stepped parapets, its four stairs, the porticoed building north of it.
 4. The stair with two bulls at Palace G; the moat; the service gate in the south-east (our slope is too high there); the dates of the three other southern houses (a report on them is wanted).
+
+## The two rooms closing the street by the harem
+As built, `street-rooms.js` (23 Dec 2026). "Report": the 1953 excavation report, pp. 263-264, fig. 109, and X' on fig. 21. T attested there, A ours.
+
+| Claim | Grade | Here |
+|---|---|---|
+| Two rooms blocked the northern end of the street completely; Achaemenid by their pots, built when the Hall of a Hundred Columns was well advanced | T | so |
+| Their outline: 4.2 m between the harem's wall and a facing with mud behind it against the Treasury; from 202.7 to 212.6 m south on our plan | T (fig. 21, ±0.7 m) | north room 2.7 m, south room 4.6 m deep |
+| Walls of unbaked brick, thin mud plaster inside; doorways in the dividing and the southern wall, socket stones, sills of brick | T | so; no leaves shown |
+| A door through the harem's wall, where a gap of more than 2 m is, into the superintendent's room | the report's guess | built (A): it also keeps a way for walkers |
+| Hearth in the southern room's east wall: platform of baked bricks 32.5 x 32.5 x 6 cm, cut 35 cm into the wall, once domed, two bricks on edge at its back | T | so, with a fire |
+| White plaster floor in the south, mud floor in the north; red powder only from pots | T | so |
+| North room: a huge storage jar (it may first have stood in the south), five slender narrow-mouthed jars, a pitcher, a canteen, other pots; "liquids and perhaps grain" | T | so; the sacks A |
+| Height, flat roof, merlons, torches, bench, stool, mat | A | 3.9 m |
+
+Walking round: the higher ground at the Treasury's north-eastern corner broke off in a ledge of up to 1 m; a slope of earth there (A) joins the street behind the rooms with the street in the east. Checked on the walk's own grid: both sides of the rooms can be reached from each other.
+
+## The light of torches in the plain rooms
+`room-torches.js` (23 Dec 2026): each wall torch lights its own room, in full by night and at six tenths by day, leaves soot above it; a rubbed band at shoulder height and a dirty foot on the plaster. All A, as the torches themselves are. By day the rooms' even share is lowered and daylight comes in by the outer doorways alone.
+The north fortification's rooms (`north-fort-inside.js`): their finds are not published to us; arms, mats, jars, grain, timber by analogy with the guards' house (A).
+
+## The plain as built
+What is known (T): the excavators saw low mounds and three buildings south of the terrace (p. 55); the Fortification tablets speak of grain, orchards and workers in this district, not of where a field lay. So here (23 Dec 2026):
+- **soil and dry grass**: today's, without today's gravel and roads (P);
+- **thorn scrub**: cushions of 0.2 to 1.2 m, thicker in patches, the kinds and density of today's slopes (a guess, A);
+- **fields**: from about 300 m west of the terrace small plots of turned earth, stubble and the first thin green of winter grain between low banks, broken by open land; their size, lie and edges are ours (a guess, A);
+- **not built, because nothing tells us**: houses, roads, canals, orchards, a town.
+
+**The sun of the opening view**: the picture looks to bearing 52 degrees; the scene's own light stands at bearing 220, 32 degrees up, that is about 14:30 on a winter's day, behind the viewer's right shoulder. This light was right for the walls; what was wrong was the drawn sun: the shared sky turns a sun behind the viewer round into the picture. The scene now asks for its true place (`exact: 'sun'`). The light keeps its one direction at every hour (all palaces' shadow pictures hang on it): open.
+
+## Trial: the wall round the Great Stairway
+`trial-stair-fort.js`, only with `?trial=stairfort` and the complete state; not on the map, not in the parts' list. The report, p. 64: "There is now no trace of the fortification wall of sun-dried bricks which once protected the stairway and the Terrace entrance as far as the adjoining Gate"; about 10 m high over the stone's edge by its architect's estimate; its general course suggested on fig. 26, "but its details are problematical"; the forecourt's size and how the wall met the gate unknown.
+- T (the broken lines of fig. 21, moved onto our stair and gate by 6 m): the inner faces; a passage about 21 m wide from the landing to the gate.
+- A: 10 m to the wall's top, merlons, loopholes, no towers, where it ends in the north and south.
+- What it does to the opening view: the gate shows only between two walls, its southern half and all of its southern window are hidden, the mountain almost gone; from the gate one sees the plain through a gap.
+
+## Today: the tent city and the woods
+Read off the satellite at zoom 17 and 18, two aerial photographs of 1971, photographs of 1971, 2007, 2012 and 2017 and two papers (SOURCES.md, "The tent city and the woods"), 23 Dec 2026.
+
+| Fact | Value | From |
+|---|---|---|
+| The middle of the star | a **fountain**, dry today: round basin of about 14.7 m radius, twelve panels, five round trees about it, a ring of grass to 23.6 m, a ring road to about 34 m. (We had a domed tent there: wrong) | satellite; 1971 from the air; the 2022 paper: "massive central fountain" |
+| The tents | fifty, five avenues of ten in pairs; 13 m across, 3 m high at the wall; only their steel stands | 2022 paper; satellite; photographs |
+| One frame | grey-white pipe with rust; a cap of eight spokes over two rings (about 4.2 and 3.1 m across, 5.3 and 5 m up); struts from the lower ring to four straight bars at the eaves; under each bar two raking legs; eaves ring 13 m across, about 3.5 m up, on thin posts; an open box frame at the back | proportions in the photographs of 2012 and 2017 against the 13 m |
+| Floors | pale cement tiles about 0.4 m, many lost, a bare strip where inner walls stood; dead brush at the rims | 2017 |
+| Tent of Honour | 34 m across; its brown steel frame (2007) at (-540, 245), behind a second roundabout with a small pool | 2022 paper; satellite (its spokes show); photograph of 2007; height A |
+| Dining tent | 68 x 24 m; only its floor | 2022 paper; satellite |
+| Club | 24.5 m across, in the south-west; only its floor here | 2022 paper; satellite |
+| The woods | about 60 hectares; pines first, cypresses, ash; planted from autumn 1961, ten years before the tents; the closest wood about 13 hectares | 2022 history of the wood (Persian) |
+| Where trees stand | tree cover in cells of 5 m, 100 x 149 (`woods-map.js`); about 5 700 trees, each one's place in its cell ours | satellite, zoom 17 |
+| Eastern fortification's plastered wall | dull brown; beside its pale cap 0.64 as bright (ours was orange, 0.95) | treasury/cm/07 |
 
 ## In the real place, not here yet
 Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap and the excavation report's plan of the whole terrace (fig. 21) laid over the scene: 82 places were missing or only stood in for. Most were built the same day
@@ -444,12 +496,12 @@ Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap 
 Where | What | Why, source
 ---|---|---
 Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82
-Great Stairway, as built | the fortification round it up to the Gate | large, see "The complete state, dated"; p. 64, figs 21, 26
+Great Stairway, as built | the fortification round it up to the Gate | a trial only (`?trial=stairfort`), see "The complete state, dated"; p. 64, figs 21, 26
 Terrace, south | the bastion that runs south under today's yard | only its two sides are drawn, fig. 21
 Under the terrace | the drains and tunnels, open here and there | the report's figs 21, 82; only one grated pit and one covered drain are shown
 Southern plain | two or three more buildings further west (OpenStreetMap's outlines, marks in the grass) | no walls to trace
 Mountain | how the wall came back down in the south | past the satellite picture's edge
-West | the car park's far side, the ticket gates, the old airstrip | not looked at closely
+West | the car park's far side, the ticket gates, the old heli pad, the club tent's frame (its floor is there), the sports and store buildings beyond the woods | not looked at closely
 Small things | benches and boards one by one, the audio posts, the glass screens | photographs
 
 Flagged built before and rebuilt since, because a stand-in is not built: the two courts, the north-west quarter, the Apadana's four towers and southern storerooms. Nothing that stood in the versions of 20 and 22 December is lost.

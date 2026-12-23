@@ -40,6 +40,15 @@ export function setDoors(src, body) {
   const a = src.indexOf(A), b = src.indexOf(B); if (a < 0 || b < 0) throw new Error('door-light: the shared light has lost its marks');
   return src.slice(0, a + A.length) + '\n    ' + body + '\n    ' + src.slice(b);
 }
+// plain rooms: the outer doorways [x, z, the way in as (x, z), width] in the light's own frame; what they send in falls off with distance, and the even share is lent out again by them. By night only the lowered share
+export const roomDoors = (list, share = 0.3, floor = 0) => `
+    #ifdef TA_ROOF
+      vec3 p = taLoc(P), n = taLoc(P + N) - p; float e = 0.0; const vec4 DW[${list.length}] = vec4[${list.length}](${list.map(([x, z, dx, dz]) => `vec4(${[x, z, dx, dz].map(f).join(', ')})`).join(', ')});
+      for (int i = 0; i < ${list.length}; i++) { vec4 W = DW[i]; vec3 d = vec3(W.x, ${f(floor + 1.25)}, W.y) - p; float r2 = dot(d, d); if (r2 > 200.0) continue; float k = inversesqrt(r2 + 0.05), c = -dot(d.xz, W.zw) * k; if (c <= 0.0) continue; e += 3.2 * c * max(dot(n, d) * k + 0.14, 0.0) / (r2 + 1.6); }
+      return 2.2 * (1.0 - exp(-1.5 * e)) * (1.0 - clamp(taNight, 0.0, 1.0)) - ${f(share)};
+    #else
+      return 0.0;
+    #endif`;
 // from a palace's frames (FRAMES, KIND as in tachara-plan.js): those whose id passes, all in one wall run
 export const fromFrames = (frames, kind, ids) => frames.filter((q) => ids.test(q.id)).map((q) => { const K = kind[q.k], y = K.sillY ?? K.sill ?? 0.06; return [q.ax, q.c, Math.sign(q.t), K.w, y, y + K.h]; });
 export const meta = {

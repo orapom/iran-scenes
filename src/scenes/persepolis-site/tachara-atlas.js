@@ -6,7 +6,7 @@ import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearF
 import { sculptHeight } from './apadana-sculpt.js';
 import { FIG } from './tachara-figures.js';
 import { rnd, vn } from './tachara-geo.js';
-import { Paint, paintStamps, parasol } from './relief-paint.js';
+import { Paint, paintStamps, parasol, BLANK } from './relief-paint.js';
 
 export const MX = 16, MY = 8, PPM = 256, HS = 8, W = MX * PPM, H = MY * PPM;
 // the panels, metres: [left, foot line (from the top), width, height]; the figures walk toward +x
@@ -96,7 +96,7 @@ function drawn(F, C) {
 function ornament(O) {
   const R = (p) => { const [x, f, w, h] = PANEL[p]; return [x, x + w, Math.max(0, f - h), f]; };
   for (const p of ['kingOut', 'kingIn', 'bull', 'lion', 'monster', 'guards', 'pair', 'cub', 'bottle', 'censer']) O.ground(...R(p), 'blue', 0);
-  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) O.ground(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1, 'blue', 0); } { const [x, f] = PANEL.west; O.ground(x + 1.25, x + 2.25, f - 1.86, f - 0.04, 'blue', 0); }
+  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) O.ground(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1, 'blue', BLANK); } { const [x, f] = PANEL.west; O.ground(x + 1.25, x + 2.25, f - 1.86, f - 0.04, 'blue', BLANK); }
   O.band(...R('ros'), 16); O.palms(...R('palm'), 16, 0.125);
   { const [x, f] = PANEL.tri; for (let i = 0; i < 20; i++) { const u = 0.5 + i * 0.168, ht = Math.min(1.7, (u - 0.1) * 0.3 - 0.03); if (ht > 0.12) O.area(x + u - 0.08, x + u + 0.08, f - 0.08 - ht, f - 0.08, (a, b) => (f - 0.08 - b > ht * 0.72 ? 'green' : Math.floor((f - b) / 0.06) % 3 ? 'yellow' : 'red')); } }
   { const [x, f] = PANEL.kingIn, cx = x + 0.86, cy = f - 2.72; O.area(x + 0.3, x + 1.48, f - 3.02, f - 1.22, parasol(cx, 0.52, cy)); }

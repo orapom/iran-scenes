@@ -13,7 +13,7 @@ import { sculptHeight } from './apadana-sculpt.js';
 import { personSolids, beastSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { rnd, vn } from './tachara-geo.js';
-import { Paint, paintStamps, wingedInk, parasol } from './relief-paint.js';
+import { Paint, paintStamps, wingedInk, parasol, BLANK } from './relief-paint.js';
 import { ReliefPanel, PANEL as TP } from './tachara-atlas.js';
 
 export const MX = 16, MY = 8, PPM = 256, HS = 8;
@@ -120,7 +120,7 @@ function drawn(F, O) {
   const ros = (dx, dy, R) => { const d = Math.hypot(dx, dy); if (d > R) return 0; if (d < R * 0.24) return 0.013; const a = Math.atan2(dy, dx) / (Math.PI / 6), k = Math.abs(a - Math.round(a)), w = Math.sin(Math.min(1, d / R * 1.08) * Math.PI * 0.62); return k < 0.44 * w ? 0.0115 * Math.sqrt(1 - (k / 0.46) ** 2) : 0.002; };
   const bandH = (x0, x1, yc, h) => { const n = Math.max(1, Math.round((x1 - x0) / h)), p = (x1 - x0) / n; O?.band(x0, x1, yc - h / 2, yc + h / 2, n); area(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((u - x0) / p) + 0.5; return ros(u - x0 - k * p, c, h * 0.38); }); };
   const bandV = (xc, y0, y1, h) => { const n = Math.max(1, Math.round((y1 - y0) / h)), p = (y1 - y0) / n; O?.band(xc - h / 2, xc + h / 2, y0, y1, n, true); area(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((v - y0) / p) + 0.5; return ros(c, v - y0 - k * p, h * 0.38); }); };
-  const frame = (x0, x1, y0, y1, w = 0.018) => (O?.ground(x0, x1, y0, y1, 'blue', 0), area)(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0));
+  const frame = (x0, x1, y0, y1, w = 0.018) => (O?.ground(x0, x1, y0, y1, 'blue', BLANK), area)(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0));
   // palmettes on tall segmented stalks
   const palm = (x0, x1, foot, h, p = 0.17) => { const n = Math.round((x1 - x0) / p), q0 = (x1 - x0) / n; O?.palms(x0, x1, foot - h, foot, n, 0.15); area(x0, x1, foot - h, foot, (u, v) => { const k = Math.floor((u - x0) / q0) + 0.5, dx = u - x0 - k * q0, y = foot - v, top = h - 0.15; if (y > top) { const dy = y - top, d = Math.hypot(dx * 1.05, dy); if (d < 0.034) return 0.016; if (d > 0.13 || Math.abs(dx) > q0 * 0.47) return 0; const a = Math.atan2(dx, dy) / 0.4, q = Math.abs(a - Math.round(a)); return q < 0.4 ? 0.015 * Math.sqrt(1 - (q / 0.42) ** 2) : 0.002; } const s = y / 0.055, q = s - Math.floor(s), ww = q0 * (0.36 - 0.12 * q); return Math.abs(dx) < ww ? 0.007 + 0.01 * Math.sqrt(1 - (dx / ww) ** 2) * (1 - 0.6 * q) : 0; }); };
   { const [x, f, w] = PANEL.westF; for (const c of [0.62, 4.2, 7.78]) frame(x + c - 0.39, x + c + 0.39, f - 1.86, f - 0.28); bandH(x + 0.08, x + w - 0.08, f - 0.07, 0.12); bandH(x + 0.08, x + w - 0.08, f - 2.08, 0.155); for (const c of [0.075, w - 0.075]) bandV(x + c, f - 3.18, f - 0.02, 0.14);

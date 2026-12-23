@@ -4,10 +4,22 @@ import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttr
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { landH } from './ground.js';
 import { groundAt } from './tomb-land.js';
-import { lampU } from './stone.js';
+import { lampU, noiseTex } from './stone.js';
 
 // the ground round the terrace, whichever land lies there
 export const landY = (x, z, C = false) => (x > 205 || z > 560 ? groundAt(x, z, C) : landH(x, z, C));
+// painted plaster, block and concrete of today: a fine grain, slow patches, thin runs under the edges, dust at the foot; no picture
+let kitM = null;
+export function kitMaterial() {
+  if (kitM) return kitM; const m = (kitM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02, side: 2 }));
+  m.onBeforeCompile = (sh) => { sh.uniforms.nTex = { value: noiseTex() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKw = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = mat3(modelMatrix) * normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn; uniform sampler2D nTex; vec2 kB;').replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 n = normalize(vKn), an = abs(n); vec2 p = an.y > 0.7 ? vKw.xz : vec2(dot(vKw.xz, normalize(vec2(-n.z, n.x) + 1e-5)), vKw.y); float w = length(fwidth(p)), nk = 1.0 - smoothstep(0.004, 0.03, w), mk = 1.0 - smoothstep(0.06, 0.4, w);
+        vec4 a = texture2D(nTex, p * 0.045 + 0.3), b = texture2D(nTex, p * 0.41 + 0.6), c = texture2D(nTex, p * 3.1), s = texture2D(nTex, vec2(p.x * 0.55, p.y * 0.05)); float side = 1.0 - step(0.7, an.y);
+        float k = 1.0 + (a.r - 0.5) * 0.34 + (b.g - 0.5) * 0.3 * mk + (c.r - 0.5) * 0.26 * nk; k *= 1.0 - side * 0.16 * smoothstep(0.5, 0.85, s.b * 0.7 + b.a * 0.3); diffuseColor.rgb *= k; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.84, 0.74, 0.6), 0.38 * smoothstep(0.45, 0.8, a.b * 0.6 + b.r * 0.4)); kB = (c.gb - 0.5) * 0.5 * nk + (b.gb - 0.5) * 0.22 * mk; }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 t9 = normalize(cross(normal, vec3(0.13, 0.98, 0.11)) + 1e-4); normal = normalize(normal + t9 * kB.x + cross(normal, t9) * kB.y); }'); };
+  m.customProgramCacheKey = () => 'pss-kit'; return m;
+}
 export class Kit {
   constructor() { this.g = []; this.w = []; }
   put(geo, color, glow = false) { const q = geo.index ? geo.toNonIndexed() : geo, n = q.attributes.position.count, c = new Color(color), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } q.setAttribute('color', new Float32BufferAttribute(a, 3)); q.deleteAttribute('uv'); (glow ? this.w : this.g).push(q); return this; }
@@ -26,7 +38,7 @@ export class Kit {
   // a wall along points, following the ground
   wall(P, h, th, color, { step = 4, cap = null, y = landY } = {}) { for (let k = 1; k < P.length; k++) { const [a, b] = P[k - 1], [c, d] = P[k], L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / step)), t = Math.atan2(-(d - b), c - a); for (let i = 0; i < n; i++) { const s = (i + 0.5) / n, x = a + (c - a) * s, z = b + (d - b) * s, g = y(x, z); this.box(x, g - 0.8, z, L / n + 0.05, h + 0.8, th, t, color); if (cap) this.box(x, g + h, z, L / n + 0.05, 0.09, th + 0.12, t, cap); } } return this; }
   build(site, name, { cast = true, solid = true } = {}) {
-    if (this.g.length) { const m = new Mesh(mergeGeometries(this.g), new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.02, side: 2 })); m.name = name; m.castShadow = cast; m.receiveShadow = true; if (!solid) m.userData.noCollide = true; site.add(m); }
+    if (this.g.length) { const m = new Mesh(mergeGeometries(this.g), kitMaterial()); m.name = name; m.castShadow = cast; m.receiveShadow = true; if (!solid) m.userData.noCollide = true; site.add(m); }
     if (this.w.length) { const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.25, emissive: 0xffb765, emissiveIntensity: 0 }), m = new Mesh(mergeGeometries(this.w), mat); m.name = name + '-windows'; m.userData.noCollide = true; m.onBeforeRender = () => { mat.emissiveIntensity = 0.75 * lampU.lampK.value; }; site.add(m); }
     return site;
   }

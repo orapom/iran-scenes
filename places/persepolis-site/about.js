@@ -29,7 +29,7 @@ export const about = {
         ],
         en: [
           'Of the Apadana\'s 72 columns 13 are standing, the same number as in 1840; in 1619 there were still 20. What is left of the other palaces is mostly stone: doorways, windows, column bases, stairs and their carvings. The walls were of mud brick and are gone. The low earthen walls that show the plan of the Treasury, the harem and the garrison today are the feet of the ancient walls, capped by the restorers.',
-          'Modern things are shown too: the museum, which is the main wing of the harem, rebuilt in the 1930s; the shelters over the reliefs, the timber covers on the steps, rails, paths and lamps; and on the plain the steel frames of the tents of the 1971 celebrations with the pine woods round them. The light at night follows the only night photograph of the west front that we found.',
+          'Modern things are shown too: the museum, which is the main wing of the harem, rebuilt in the 1930s; the shelters over the reliefs, the timber covers on the steps, rails, paths and lamps; and on the plain the steel frames of the tents of the 1971 celebrations round their dry fountain, with the pine woods planted from 1961 on. The light at night follows the only night photograph of the west front that we found.',
           'One of the two reliefs of the king in audience is still in the Treasury. The other is in the National Museum of Iran, so its place is empty in this state.',
         ],
       },
@@ -148,16 +148,16 @@ export const about = {
       en: '**The drains under the terrace.** A network of stone channels runs beneath the buildings. The scene shows only one grated pit and one covered drain.',
     },
     {
-      fa: '**شهر و دشت در روزگار آبادی.** صفه تنها نبود. در پای آن بناهای دیگری یافته‌اند و باید خانه‌ها، باغ‌ها، راه‌ها، کشتزارها و جوی‌هایی هم بوده باشد، ولی نقشه‌ای از آن‌ها نداریم. برای همین دشت در حالت کامل جز چند بنای جنوبی خالی است. این خالی بودن نشانهٔ نادانسته‌هاست، نه نشانهٔ بیابان.',
-      en: '**The town and the plain in their time.** The terrace did not stand alone. Other buildings have been found at its foot, and there must have been houses, gardens, roads, fields and channels as well, but we have no plan of them. That is why the plain is empty in the complete state, except for a few buildings in the south. The emptiness stands for what is not known, not for a desert.',
+      fa: '**شهر و دشت در روزگار آبادی.** صفه تنها نبود. در پای آن بناهای دیگری یافته‌اند و باید خانه‌ها، باغ‌ها، راه‌ها، کشتزارها و جوی‌هایی هم بوده باشد، ولی نقشه‌ای از آن‌ها نداریم. برای همین در حالت کامل جز چند بنای جنوبی، خانه و راه و جویی آنجا نیست؛ بوته‌ها و کشتزارهای کوچک دورتر حدس ماست. زمین خالی نشانهٔ نادانسته‌هاست، نه نشانهٔ بیابان.',
+      en: '**The town and the plain in their time.** The terrace did not stand alone. Other buildings have been found at its foot, and there must have been houses, gardens, roads, fields and channels as well, but we have no plan of them. That is why the complete state shows no houses, roads or channels there, except for a few buildings in the south; the scrub and the small fields further out are a guess. The bare ground stands for what is not known, not for a desert.',
     },
     {
       fa: '**زمین‌های ناشناخته.** همهٔ محوطه کاویده نشده است. کاوشگران دههٔ ۱۳۱۰ تنها بخشی از باروی شرقی را کندند (ص ۲۰۶ تا ۲۱۲)، کاخ D را در یک جا آزمودند (ص ۲۶۹) و نگهبان‌خانه‌های تالار صدستون را فقط با گمانه دنبال کردند. از پشته‌های کوتاهی که ۵۰ تا ۱۰۰ متر در غرب صفه‌اند نه کاربردی می‌دانستند و نه تاریخی (ص ۵۵). گوشهٔ شمال غربی صفه هرگز هموار نشد (ص ۶۱) و گزارشی از کاوش آن نیست. دو بنای دیگر در دشت جنوبی زیر خاک‌اند. روی نقشه، چنین جاهایی «ناشناخته» نام گرفته‌اند. نبودن چیزی در این جاها به معنای خالی بودنشان نیست.',
       en: '**Ground nobody knows.** The site has not been dug everywhere. The excavators of the 1930s opened only one section of the eastern fortification (pp. 206-212), tested Palace D in one place (p. 269) and followed the guardrooms of the Hall of a Hundred Columns by trenches alone. Of the low mounds 50 to 100 metres west of the terrace they knew neither purpose nor date (p. 55). The north-western corner of the terrace was never levelled (p. 61), and no digging there is reported. Two more buildings on the southern plain lie under earth. On the map such places are called "unknown". Where nothing is shown in such places, it does not mean that nothing was there.',
     },
     {
-      fa: '**جزئیات سرستون‌ها و جامه‌ها.** برخی سرستون‌ها، از جمله در تالار سه‌دروازه و ایوان تالار صدستون، سر انسان داشتند و اینجا گاو ساده‌اند. ردای چین‌دار پارسی بر تن آدم‌ها هنوز ساده است و جامهٔ هر یک از ملت‌ها تنها در نوع خود درست است.',
-      en: '**Details of capitals and dress.** Some capitals, among them those of the Tripylon\'s hall and of the portico of the Hall of a Hundred Columns, had human heads; here they are plain bulls. The pleated Persian robe on the people is still plain, and the dress of each nation is right only in its kind.',
+      fa: '**جزئیات سرستون‌ها و جامه‌ها.** برخی سرستون‌ها، از جمله در تالار سه‌دروازه و ایوان تالار صدستون، سر انسان داشتند و اینجا گاو ساده‌اند. جامهٔ هر یک از ملت‌ها تنها در نوع خود درست است.',
+      en: '**Details of capitals and dress.** Some capitals, among them those of the Tripylon\'s hall and of the portico of the Hall of a Hundred Columns, had human heads; here they are plain bulls. The dress of each nation is right only in its kind.',
     },
     {
       fa: '**درون بناهای فرعی.** اتاق‌های باروها در حالت کامل هنوز بیشتر خالی‌اند، زیرا به آن‌ها نرسیده‌ایم، نه برای آنکه خالی بوده باشند. پادگان، تالار سی‌ودو ستون، و برج‌ها و انبارهای آپادانا اثاث دارند: نوع بسیاری از چیزها از یافته‌های کاوش است، ولی جای آن‌ها و شمارشان حدس ماست.',
