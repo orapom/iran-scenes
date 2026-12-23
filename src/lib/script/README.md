@@ -30,8 +30,9 @@ band.position.set(0, 9.4, 3.02); scene.add(band);                      // it fac
 | `carved` | cut in with a V-shaped chisel; the cut shades itself and shifts as one walks by | `depth` 0.006, `bevel`, `material` or `ground`, `ink` (colour laid in the cut), `shade`, `grain` |
 | `raised` | standing out of stucco, stone or glaze, with the shadow the sun throws | the same, `depth` 0.012; `edge`: a rim round the letters; `ink: { color, rough }`: glazed letters |
 
-A ground like old glaze (`tile`, `painted`): `deep: { soft: 0.0024, sink: 0.85, tones: ['#130f1f', '#251a4e'], share: 0.8 }`: the layers under the letters are soft at their edge (metres) and come and go, the ground itself
-wanders between two tones. +0.2 ms for a band at 3 m, +0.6 where one fills a picture of 2560 x 1600 (machine busy, so only the difference counts). `NUR` of `drawn.js` has it.
+A ground like old glaze (`tile`, `painted`): `deep: { soft: 0.0026, sink: 1, tones: ['#0f0c18', '#1b1338'], share: 0.92 }`: the layers under the letters are soft at their edge (metres) and come and go, the ground itself
+wanders between two tones. +0.2 ms for a band at 3 m, +0.6 where one fills a picture of 2560 x 1600 (machine busy, so only the difference counts). `NUR` of `drawn.js` has it (blind judge, ground alone beside the photo: 6, without it 3.5).
+On trial, not yet scored well enough for a scene: `worn` (metres, `carved` and `raised`: crumbled edges, sandy stone) and `deep.fade` (0 to 1, `painted`: paint rubbed off in streaks).
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
 

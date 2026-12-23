@@ -12,8 +12,8 @@ export const meta = {
   budget: { tris: 100 },
 };
 const from = () => import('./drawn/pack.js');
-export const NUR = { from, id: 'nur', look: 'tile', ground: '#1d1838', ink: '#e9e3d3', edge: ['#120e22', 0.0015], under: { blue: '#2b4059', teal: '#416377', pale: '#668d99' }, frame: [[0.05, '#2f6f74'], [0.018, '#ddd3b4']],
-  deep: { soft: 0.0024, sink: 0.85, tones: ['#130f1f', '#251a4e'], share: 0.8 } };
+export const NUR = { from, id: 'nur', look: 'tile', ground: '#1d1838', ink: '#e9e3d3', edge: ['#120e22', 0.0015], under: { blue: '#2c3f53', teal: '#45667a', pale: '#7ba3b4' }, frame: [[0.05, '#2f6f74'], [0.018, '#ddd3b4']],
+  deep: { soft: 0.0026, sink: 1, tones: ['#0f0c18', '#1b1338'], share: 0.92 } };
 export const ZALZALA = { from, id: 'zalzala', look: 'tile', ground: '#271a4a', ink: '#ecdfbd', edge: ['#150d2c', 0.0015], under: { gold: '#c8983a' }, frame: [[0.05, '#1f6f70'], [0.028, '#e9dcba']] };
 export function build(ctx) {
   const G = new Group(), a = inscription(ctx, { ...NUR, width: 3.264, height: 0.68 }), b = inscription(ctx, { ...ZALZALA, width: 1.932, height: 0.95 }); a.position.y = 2.36; b.position.y = 1.3; G.add(a, b);

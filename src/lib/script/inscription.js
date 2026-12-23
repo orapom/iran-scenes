@@ -11,7 +11,7 @@ import { paintLook, cutLook } from './light/look.js';
 
 // look: 'tile' glazed 20 cm tiles | 'painted' matt colour on plaster, wood or cloth | 'carved' cut in with a V-shaped chisel | 'raised' standing out of the ground
 // width, height: the written field in metres (default: the text's own size); the text keeps its proportions within 4 % and is never cut off; pad: metres round it; frame: [[metres, colour], ...] from the outside in
-// ink, signs, under: { <pen>: colour or { color, metal, rough } }, edge: [colour, metres], ground, tile: metres; carved and raised: depth, bevel, material (the stone itself; else `ground` as its colour), ink laid in the cut
+// ink, signs, under: { <pen>: colour or { color, metal, rough } }, edge: [colour, metres], ground, tile: metres; carved and raised: depth, bevel, material (the stone itself; else `ground` as its colour), ink laid in the cut, worn: metres the edges have crumbled
 // deep: { soft, sink, tones, share } a ground like old glaze: the layers under the letters soft at their edge and coming and going, the ground itself in several tones (look.js; tile and painted)
 // radius: metres, a band that runs round a shaft (seen from outside; below 0: from inside); part: [from, to] in shares of the text's length (one side of a room); fallback size: w, h where width, height are left out
 export function inscription(ctx, o) {
@@ -38,7 +38,7 @@ export function inscription(ctx, o) {
     let m; if (look === 'tile') m = tileMaterial(S, white(), null, { rough: o.rough ?? 0.16, env: o.env ?? 0.8, glaze: o.tile === 0 ? null : { w: d.W, h: d.H, tile: o.tile ?? 0.2, ...(o.glaze ?? {}) } }); else m = o.material ? o.material.clone() : new MeshStandardMaterial({ roughness: o.rough ?? 0.88 });
     if (o.material) { m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.userData = o.material.userData; } else if (cut) { m.color.set(o.ground ?? '#cfc6b4'); if (o.ink?.rough != null) { m.envMap = S.env.day; m.userData.shrineEnv = true; } }
     const keep = !!m.map && look !== 'tile'; m.map ??= white(); const at2 = [d.ox + f0 * d.sx, d.oy];
-    const L = { W: d.W, H: d.H, at: at2, scale: [d.sx, d.sy], ground: o.ground ?? '#1d2560', layers, edge: o.edge, frame, calm: o.calm, map: keep, glazed: look === 'tile', proud: o.proud, deep: o.deep, depth: look === 'carved' ? -depth : depth, bevel, ink: cut ? o.ink : null, shade: o.shade, shift: o.shift, grain: cut && !o.material && o.grain !== 0 ? { noise: S.U.noise, rough: o.grain ?? 1 } : null };
+    const L = { W: d.W, H: d.H, at: at2, scale: [d.sx, d.sy], ground: o.ground ?? '#1d2560', layers, edge: o.edge, frame, calm: o.calm, map: keep, glazed: look === 'tile', proud: o.proud, deep: o.deep, depth: look === 'carved' ? -depth : depth, bevel, ink: cut ? o.ink : null, shade: o.shade, shift: o.shift, worn: o.worn, grain: cut && ((!o.material && o.grain !== 0) || o.worn) ? { noise: S.U.noise, rough: o.material ? 0 : o.grain ?? 1 } : null };
     const U = cut ? cutLook(m, b, L) : paintLook(m, b, L), mesh = new Mesh(strip(d.W, d.H, d.a, d.b, o.radius), m); mesh.receiveShadow = true; mesh.castShadow = o.castShadow ?? false; mesh.name = `inscription ${o.id ?? ''}`; let t0 = 0;
     b.wake = ctx.STILL ? redraw : null;
     b.setFar = (tex, texel) => { U.uInB.value = tex; U.uInM.value.w = texel; if (!U.uInY.value) t0 = performance.now(); if (ctx.STILL) U.uInY.value = 1; };
