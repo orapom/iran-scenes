@@ -7,6 +7,7 @@ import { simplex2, fbm2, ridged, billow, smooth } from './noise.js';
 import { HOLLOW, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './plan.js';
 import { groundMaterial } from './ground-material.js';
 import { valley } from './river.js';
+import { basin } from './basin.js';
 
 export const meta = {
   id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -27,10 +28,11 @@ export function makeLand(era) {
     const r = Math.hypot(x, z), k = smooth(230, 560, r);
     // the plateau of the holy quarter; outwards the measured heights, cut finer than the data shows them
     let h = PLAIN + k * (dem(x, z) * 0.92 - 0.5);
-    const wild = smooth(380, 900, r) + 0.7 * smooth(180, 300, -z - 0.15 * Math.abs(x)) * smooth(300, 60, Math.abs(x + 90));
+    let wild = smooth(380, 900, r) + 0.7 * smooth(180, 300, -z - 0.15 * Math.abs(x)) * smooth(300, 60, Math.abs(x + 90));
+    const city = r < 900 && r > 380 && inside(OUTER, x, z) ? smooth(0, 60, nearest(OUTER, x, z, true).d) : 0; wild *= 1 - 0.8 * city;   // (inside the city the ground is even but for its basin)
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
     // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
-    const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z);
+    const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z) * (1 - city);
     if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42), c = ridged(a3, wx * 0.0062 + 3, wz * 0.0082, 4), g = ridged(a2, wx * 0.017, wz * 0.017, 3), g2 = ridged(a1, wx * 0.036 + 9, wz * 0.036, 2); h += bad * (b * 20 + c * 10 - 18.5 - 6.5 * g * g - 3.2 * g2 * g2 * g2); }   // some round, some with a sharp crest, all of them cut by ravines and these by gullies
     return valley(x, z, h);
   };
@@ -38,6 +40,7 @@ export function makeLand(era) {
   const land = (x, z, fine = true) => {
     let h = raw(x, z);
     for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) h += (y - h) * smooth(r * 1.7, r * 0.9, d); }
+    h -= basin(x, z) * (today ? 1 : 0.7);
     const c = Math.max(Math.abs(x), Math.abs(z));
     // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
     h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16;

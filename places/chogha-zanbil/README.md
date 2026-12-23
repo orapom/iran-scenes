@@ -72,7 +72,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | tents, huts, kiln, signs | `camp.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
-| land from elevation data; ground; scrub, stones, palms | `land.js`, `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
+| land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
 | brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
 | noise, textures, haze; a part by itself | `noise.js`, `textures.js`, `shade.js`, `solo.js` |
 
@@ -91,6 +91,9 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
+- Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
+  x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.
+- The ziggurat's outline lies 1.5 to 2 m north-east of the plan's square, within the plan's fit; still to be checked.
 - Three doorways of today's ruins cannot be stepped through.
 - Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
 - Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by

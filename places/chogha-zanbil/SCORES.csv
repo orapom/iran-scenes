@@ -229,3 +229,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T06:25,665011c,12,after,tombs,complete,6,6,75,claude-opus-5-6,none,code,0,even light and bare platform
 2026-12-23T06:25,665011c,12,after,guardians,complete,6,6,85,claude-opus-5-6,none,code,0,griffin wings like planks and smooth body
 2026-12-23T06:25,665011c,12,after,people and camp,complete,5,5,60,claude-opus-5-6,none,code,0,stiff standing figures in an almost empty camp
+2026-12-23T06:41,7983c55,14,after,whole,today,6,6.5,85,claude-opus-5-6,none,code,0,mound outline and skin; ground unlike the photos
+2026-12-23T06:41,7983c55,14,after,ziggurat,today,6,6.5,95,claude-opus-5-6,none,code,0,mound crest too level with a soft stump and dune-like skin
+2026-12-23T06:41,7983c55,14,after,gates and stairs,today,6.5,7,95,claude-opus-5-6,none,code,0,close bricks blur; gate slot lost in flat shade from afar
+2026-12-23T06:41,7983c55,14,after,ring wall and courts,today,6,6.5,85,claude-opus-5-6,none,code,0,court paving far too sparse beside w37
+2026-12-23T06:41,7983c55,14,after,temples,today,5.5,6,90,claude-opus-5-6,none,code,0,walls smooth and alike; paving in islands
+2026-12-23T06:41,7983c55,14,after,temenos wall,today,5.5,6.5,85,claude-opus-5-6,none,code,0,stumps look like smooth sand
+2026-12-23T06:41,7983c55,14,after,outer wall and royal quarter,today,5,6,75,claude-opus-5-6,none,code,0,gullies missing; ruins one even pale icing
+2026-12-23T06:41,7983c55,14,after,ground and plants,today,5.5,5.5,80,claude-opus-5-6,none,code,0,even blotches; scattered blobs for river woods
+2026-12-23T06:41,7983c55,14,after,night light,today,5.5,6,90,claude-opus-5-6,none,code,0,light too even; stray bright block in the ring wall
+2026-12-23T06:41,7983c55,14,after,whole,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,clean and bare; flat shaded faces
+2026-12-23T06:41,7983c55,14,after,ziggurat,complete,6,6.5,95,claude-opus-5-6,none,code,0,shaded south-east face one flat brown
+2026-12-23T06:41,7983c55,14,after,gates and stairs,complete,6,6.5,95,claude-opus-5-6,none,code,0,new-looking uniform brick
+2026-12-23T06:41,7983c55,14,after,ring wall and courts,complete,5.5,6,85,claude-opus-5-6,none,code,0,platforms white seamless slabs instead of brick
+2026-12-23T06:41,7983c55,14,after,temples,complete,5.5,6,90,claude-opus-5-6,none,code,0,courts bare; plaster walls uniform
+2026-12-23T06:41,7983c55,14,after,temenos wall,complete,5.5,6,85,claude-opus-5-6,none,code,0,buttress feet end in uneven steps at the ground
+2026-12-23T06:41,7983c55,14,after,outer wall and royal quarter,complete,5,6,75,claude-opus-5-6,none,code,0,gullies missing; palace courts empty
+2026-12-23T06:41,7983c55,14,after,ground and plants,complete,5,5,80,claude-opus-5-6,none,code,0,saw-toothed palms close up; even blotches
+2026-12-23T06:41,7983c55,14,after,night light,complete,5.5,5.5,85,claude-opus-5-6,none,code,0,identical fire glows; camp without visible hearths
+2026-12-23T06:41,7983c55,14,after,interiors,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,bare rooms; plaster cracks like hairs
+2026-12-23T06:41,7983c55,14,after,tombs,complete,6.5,6,80,claude-opus-5-6,none,code,0,plain platform; places under the halls approximate
+2026-12-23T06:41,7983c55,14,after,guardians,complete,6,6.5,90,claude-opus-5-6,none,code,0,plastic glaze; griffin mostly inferred
+2026-12-23T06:41,7983c55,14,after,people and camp,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,smooth mats and flat tent cloth; no tracks or litter

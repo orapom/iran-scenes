@@ -107,14 +107,15 @@ export function masonry({ age = 1 } = {}) {
             vec2 lp = fract(vT / 0.38) - 0.5; float an = (h1 - 0.5) * 0.11; lp = mat2(cos(an), -sin(an), sin(an), cos(an)) * lp + (vec2(h2, h3) - 0.5) * 0.05; vec2 lq = lp + (texture2D(uD, vT * 2.1).ra - 0.5) * 0.055;
             vec2 hs = 0.47 - vec2(h2 * h2, h3 * h3) * 0.07, ed = hs - abs(lq); float inn = min(ed.x, ed.y);
             float cut = 0.80 - 0.34 * h3 * step(0.45, h2); inn = min(inn, cut - (h1 > 0.5 ? lq.x : -lq.x) - (h2 > 0.72 ? lq.y : -lq.y));                    // a corner gone
-            float slabH = 0.34 + 0.5 * h1 + 0.12 * dot(lp, vec2(h2 - 0.5, h3 - 0.5)) - step(0.93, h3), earthH = (0.60 - broad) * 5.2 + (fine - 0.5) * 1.5 + 0.35;
+            float slabH = 0.34 + 0.5 * h1 + 0.12 * dot(lp, vec2(h2 - 0.5, h3 - 0.5)) - step(0.93, h3), gd = min(min(length(vW.xz - vec2(0.0, 54.0)), length(vW.xz - vec2(0.0, -54.0))), min(length(vW.xz - vec2(54.0, 0.0)), length(vW.xz - vec2(-54.0, 0.0)))), earthH = (0.60 - broad) * mix(3.4, 5.2, smoothstep(12.0, 22.0, gd)) + (fine - 0.5) * 1.5 + 0.35 - 0.85 * smoothstep(22.0, 10.0, gd) - 0.7 * step(0.5, vW.y);   // before the gates and on the plinth most slabs are still there (w37)
+           
             float slab = smoothstep(0.0, 0.02 + fw * 0.6, inn) * smoothstep(-0.10, 0.12, slabH - earthH); slab = mix(smoothstep(-0.7, 0.8, 0.55 - earthH) * 0.75, slab, nearB);
             vec2 cv = vec2(cos(h2 * 6.28), sin(h2 * 6.28)); float ck = h3 > 0.62 ? 1.0 - smoothstep(0.004, 0.016 + fw, abs(dot(lp, cv) - (h1 - 0.5) * 0.3 + (texture2D(uD, vT * 0.6 + h1).a - 0.5) * 0.5)) : 0.0; ck *= nearB;
             vec3 earth = mix(vec3(0.52, 0.395, 0.285), vec3(0.67, 0.535, 0.405), 0.3 * A.a + 0.45 * texture2D(uD, wp * 0.034 + 0.7).a + 0.25 * B.r) * (0.88 + 0.24 * C.r);
-            vec3 sl = mix(vec3(0.46, 0.285, 0.19), vec3(0.67, 0.47, 0.33), h1) * mix(vec3(1.0), h2 > 0.8 ? vec3(1.10, 0.86, 0.74) : vec3(0.98, 1.0, 0.99), 0.8) * (0.8 + 0.4 * C.r) * (1.0 - 0.45 * ck);
+            vec3 sl = mix(vec3(0.46, 0.285, 0.19), vec3(0.67, 0.47, 0.33), h1) * mix(vec3(1.0), h2 > 0.8 ? vec3(1.03, 0.92, 0.84) : vec3(0.98, 1.0, 0.99), 0.8) * (0.8 + 0.4 * C.r) * (1.0 - 0.45 * ck);
             float film = smoothstep(-0.25, 0.75, earthH - slabH + 0.55) * 0.62 + 0.14; sl = mix(sl, earth, film);                                             // dust that thins towards the slab's middle
             float lip = nearB * (1.0 - slab) * (1.0 - smoothstep(0.0, 0.055, -inn)) * smoothstep(0.0, 0.5, slabH - earthH); earth *= 1.0 - 0.34 * lip;            // the narrow shade under an edge that stands up
-            c = mix(earth, sl, slab); mCav = 1.0 - 0.12 * lip; mBump = mix(0.42, 0.28, slab); }
+            c = mix(earth, sl, slab); mCav = 1.0 - 0.12 * lip; mBump = mix(0.2, 0.26, slab); }
         } else if (mId == 15 || mId == 16) {               // one glazed figure: crazed glaze, worn to the clay on its edges
           c = mix(mId == 15 ? vec3(0.09, 0.25, 0.19) : vec3(0.05, 0.16, 0.28), mId == 15 ? vec3(0.24, 0.42, 0.31) : vec3(0.15, 0.32, 0.42), B.r * 0.6 + C.r * 0.4);
           float wr = smoothstep(0.62, 0.82, C.a * 0.6 + B.g * 0.5); c = mix(c, vec3(0.44, 0.33, 0.23), wr); mRough = mix(0.3, 0.9, wr); mNuv = vT * 0.6; mBump = 0.12;
@@ -172,7 +173,7 @@ export function masonry({ age = 1 } = {}) {
         { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-19';
+  mat.customProgramCacheKey = () => 'cz-masonry-20';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }

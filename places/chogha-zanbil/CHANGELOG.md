@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 15: the washed-out basin of the royal quarter, brick before the gates, a deeper notch in the mound
+- Both: between the palaces and the temple of Nusku the ground falls into the hollow the plan shows (`basin.js`); the rest of the city's ground is even now (it had hills made by noise).
+- `today`: before the gates and on the plinth most of the square bricks are still there, without the bright orange ones, the earth between them smoother (w37). The notch between the
+  mound's two tops is 1.2 to 1.4 m deeper and the crest falls more to the east (r27); fewer fallen blocks, sunk deeper. The palaces' walls stand higher and lower from place to place. The gravel's watery grain is weaker.
+- Reviewed by: independent Opus review of pass 14, `2026-12-23-opus-after-pass14.md` (whole, realism/accuracy: `today` 6/6.5, `complete` 5.5/6.5). This pass answers parts of findings 1, 2 and 3; itself not reviewed yet.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors. Not checked: the site map's page. Frame time not measured anew.
+- Left: 4 (green by hollow and slope, closed river wood, palms near by), 5 (rubble slopes), 6 (drain slot, trench behind the front wall), 7 (bare courts and palaces), 8 (night light too
+  even, hearths dark); the basin's bank is softer than in the aerial view, as the ground there is a mesh of 8 m squares; the modern road.
+
 ## 2026-12-23: pass 14: the badlands towards the river, spring grass in drifts, a calmer mound
 - Both: the clay hills between the holy city and the Dez have some sharp crests, ravines and gullies and bare flanks; straw-yellow and green drifts on the plain are stronger (w36).
 - `today`: the mound's skin has longer, smoother runs and fewer small pits; its fallen blocks are thick clods in the mound's own colour (w36).

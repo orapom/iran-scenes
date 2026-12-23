@@ -25,7 +25,8 @@ export function worn(m, [x0, z0, x1, z1], o) {
   const top = (x, z) => {
     const [wx, wz] = m.world(x, z), // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
-      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
+      royal = o.neat ? 0 : ease(330, 380, wx),   // (the palaces are left to the rain: wall by wall higher and lower)
+      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.42 * n2(wx * 0.085 + 11, wz * 0.085) + 0.16 * n1(wx * 0.3, wz * 0.3) - 0.08), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
     return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
@@ -37,7 +38,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
   const was = m.quiet; m.quiet = true;
   for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) {
     const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
-    m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
+    m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: q.map(([a, b]) => { const [wx, wz] = m.world(X[a], Z[b]); return 0.91 + 0.09 * n1(wx * 0.11 + 5, wz * 0.11); }) });
   }
   // (pieces meet at stations of their own: an apron hangs from every edge of the top so that no sky shows through the seam)
   const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => { const s = soft(X[i], Z[j]); return [s[0], Y[i][j] - d, s[1]]; }, dp = o.bite ? 0.08 : 0.5, q = [p(a, 0), p(b, 0), p(b, dp), p(a, dp)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0] + v[2], v[1]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
