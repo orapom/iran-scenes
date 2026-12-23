@@ -1,6 +1,6 @@
 // The mosque in the court's south-east corner (photos mh-05, ap-mosque-1, ap-mosque-2, mh-12, mh-14, bl07): brick under a low
 // tin roof, its floor 0.85 m over the court. To the court three great arches in tiled corners, each closed by three latticed
-// leaves under a fan of wooden stars, five steps before the middle one, whose leaf stands open; the north wall plain render with
+// leaves under a fan of wooden stars, five steps before the middle and the southern one, whose leaf stands open; the north wall plain render with
 // small windows; to the square blind arches with a window in each; the east wall is on no photo (grade D). Inside: rooms.js.
 import { CylinderGeometry, Group, LatheGeometry, Path, Shape, ShapeGeometry, Vector2 } from 'three';
 import { MOSQUE } from './plan.js';
@@ -51,8 +51,8 @@ export function mosque(B, M, F) {
   place(B, roof(bays(M, D, Q.h, 3, { only: [0, 1], w: 1.35, y0: 3.3, spring: 4.4, apex: 4.95, tile: M.brick, fill: M.glass, dado: 0.9 }), D), Math.PI / 2, Q.x1, Q.z1);
   // the roof and its twelve shallow domes under sheet metal, each over its bay (satellite; v-v7203t2-155)
   { const o = new Shape([[Q.x0, -Q.z0], [Q.x1, -Q.z0], [Q.x1, -Q.z1], [Q.x0, -Q.z1]].map(([a, b]) => new Vector2(a, b))); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = J.x0 + (i + 0.5) * (J.x1 - J.x0) / 4, z = J.z0 + (j + 0.5) * (J.z1 - J.z0) / 3, h = new Path(); h.absarc(x, -z, 1.66, 0, Math.PI * 2, true); o.holes.push(h); B.add(M.steel, new LatheGeometry([[1.78, -0.02], [1.76, 0.14], [1.6, 0.36], [1.24, 0.6], [0.78, 0.76], [0.3, 0.84], [0.001, 0.85]].map(([a, b]) => new Vector2(a, b)), 28).translate(x, Q.h + 0.12, z)); } B.add(M.roof, metreUV(new ShapeGeometry(o, 20).rotateX(-Math.PI / 2).translate(0, Q.h + 0.12, 0).toNonIndexed())); }
-  // the five steps, their cheeks and rail
-  const r = J.f / J.steps, za = Q.z0 + J.sx[0], zb = Q.z0 + J.sx[1]; for (let i = 0; i < J.steps - 1; i++) { const x = Q.x0 - 0.1 - (J.steps - 1 - i) * 0.31, y = (i + 1) * r; F.add(M.plinth, box(x, Q.x0 + 0.02, y - r, y, za, zb)); }
-  F.add(M.plinth, box(Q.x0 - 0.1, J.x0 + 0.05, J.f - 0.1, J.f + 0.004, Q.z0 + J.arches[1] - J.w / 2, Q.z0 + J.arches[1] + J.w / 2)); const zr = (za + zb) / 2 + 1.1, tube = (x0, y0, x1, y1) => B.add(M.iron, quads([[[x0, y0, zr], [x1, y1, zr], [x1, y1 + 0.045, zr], [x0, y0 + 0.045, zr], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); tube(Q.x0 - 1.4, 1.0, Q.x0 - 0.15, 1.78); tube(Q.x0 - 1.4, 0.6, Q.x0 - 0.15, 1.38); for (const [x, y] of [[-1.4, 0], [-0.75, 0.4], [-0.15, 0.8]]) B.add(M.iron, box(Q.x0 + x - 0.02, Q.x0 + x + 0.02, y, y + 1.0, zr - 0.02, zr + 0.02));
+  // the five steps along the middle and the southern door, turning the corner at their north end, and the rail (ap-mosque-2)
+  const r = J.f / J.steps, za = Q.z0 + J.sx[0], zb = Q.z0 + J.sx[1]; for (let i = 0; i < J.steps - 1; i++) { const x = Q.x0 - 0.1 - (J.steps - 1 - i) * 0.31, y = (i + 1) * r; F.add(M.plinth, box(x, Q.x0 + 0.02, y - r, y, za - (J.steps - 1 - i) * 0.31, zb)); }
+  F.add(M.plinth, box(Q.x0 - 0.1, J.x0 + 0.05, J.f - 0.1, J.f + 0.004, Q.z0 + J.arches[1] - J.w / 2, Q.z0 + J.arches[1] + J.w / 2)); const zr = Q.z0 + (J.arches[1] + J.arches[2]) / 2 - 0.2, tube = (x0, y0, x1, y1) => B.add(M.iron, quads([[[x0, y0, zr], [x1, y1, zr], [x1, y1 + 0.045, zr], [x0, y0 + 0.045, zr], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); tube(Q.x0 - 1.4, 1.0, Q.x0 - 0.15, 1.78); tube(Q.x0 - 1.4, 0.6, Q.x0 - 0.15, 1.38); for (const [x, y] of [[-1.4, 0], [-0.75, 0.4], [-0.15, 0.8]]) B.add(M.iron, box(Q.x0 + x - 0.02, Q.x0 + x + 0.02, y, y + 1.0, zr - 0.02, zr + 0.02));
 }
 export function build(ctx) { const { M } = shared(ctx), B = new Bag('mosque'), F = new Bag('mosque-steps'), G = new Group(); mosque(B, M, F); G.add(B.group(), F.group()); return G; }

@@ -182,14 +182,24 @@ the ground agrees with OpenStreetMap to about 0.5 m; tops lean to the west-south
 | 80 | Old domed building | x 89..120, z 3..22: a low block with at least five small domes, each with an eye in the top like a bath's, and a sheet-metal dome 6 m across; name and use not known | B | satellite |
 | 81 | Things beside the walls | ground north of the halls: sandy, containers, scaffold; west wall: a lean-to of blue sheet 44 m long | B | satellite |
 
+## The minarets' muqarnas, from close by
+Frame v-jKi5c-94.8 (C), a twelfth of the ring, a corner of the balcony over every tongue: on top two hollows with round feet, a golden shield in the one over the tongue, white scrolls in the other;
+a short pale tongue on a turquoise foot; between two tongues a large round hollow; under the tongue an ochre star and two ochre kites; at the foot an arched panel of flowers on blue; dark green with small lozenges between; pale turquoise edges.
+The hollows' depth (0.16 and 0.24 m) and the dish's curve are estimates by eye (D).
+
+## The zarih's glass
+Red behind the grilles on the women's side (bl00, bl03, bl12, recent); an older frame from the hall (v-3m9J8-53) has it green. Built red.
+
 ## The streets
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | 82 | Sheikh Ruzbehan street | carriageway 6-6.5 m, bending with the court by 21 degrees; pavement on its west side 6-7 m wide under a row of broadleaves, covered with leaves in winter | B | satellite, OSM way 135418810 |
+| 82b | Which side things stand on | trees on the west pavement about 1.3 m from the kerb, lamps and a few trees on the east one | B | satellite; until 23 Dec 2026 ours stood in the road by a wrong sign |
 | 83 | Car park across it | 25 x 49 m, three rows across, about 60 cars; two smaller grounds south of it | B | satellite, OSM node 6367593220 |
 | 84 | Car park beside the square | 13.5 x 43 m; since 2020 under a vaulted dark sheet roof 13 x 33 m | B | satellite (archive 2015 open, 2020 roofed), OSM way 836745689 |
 | 85 | Roundabout | 15 m across, low kerb painted yellow | B, C | satellite, v-209IE-90 |
 | 86 | Before the square | two cypresses, a row of white flag poles, two tall ones, a lattice mast, red bollards | C | v-209IE-91.5..102 |
+| 86b | The city from the air | flat pale roofs wall to wall, one to three storeys, narrow lanes, dark crowns in the yards, coolers and tanks on the roofs | C | v-vwb408k-0, v-f808m1q-161 |
 | 87 | Cars | mostly white; small boxy saloons, longer saloons, hatchbacks, old pickups, yellow taxis | C | v-209IE-0..123 |
 
 ## The rooms, new evidence of pass 6

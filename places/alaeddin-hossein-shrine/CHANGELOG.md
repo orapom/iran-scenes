@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, fourth step: the minarets' muqarnas, the city from the air, the street's trees, light in the east court
+- **Reviewed by:** the builder beside the photos; takes `reviews/2026-12-23-pass6-first-step-orchestrator.md` points 1-7 (point 4 answered, not changed), `reviews/2026-12-23-pass6-second-step-orchestrator.md` points 2-6, and point 7 of the scores after pass 5.
+- **Minarets:** the muqarnas built a third time, after a frame from close by (v-jKi5c-94.8): one flaring dish with two rows of round-footed hollows, tongues, ochre stars and kites, dark green between.
+- **City:** beyond the quarter roofs stand wall to wall with lanes, yards, trees, coolers and tanks, out to 1.6 km (`city-far.js`); before: scattered boxes on bare ground. Crowns in the yards of the near quarter; its unmapped east rows closed up.
+- **Sheikh Ruzbehan street:** trees, lamps, the east pavement and some parked cars stood in the carriageway by a wrong sign; now beside it. Trees with one trunk, bark without bands; by night trunks, pits and lane lines take the lamps' light.
+- **East court:** printed cloth round the bed, a dark patch in the ground, more tubs; by night warm ground against cold lamps on the sheet wall.
+- **Great iwan:** vault dull olive, back wall ochre with grey-blue stars (mh-04). **Mirrored hall:** the amber bay darker, in larger pieces. **Mosque:** its steps run along two doors.
+- **Fence (point 4):** the white slats seen from 44, 1.7, 16 are the ribs of the site container, whose inside that spot is; the iron fence has its heart scrolls.
+- **Water coolers:** not found on any picture or by search; written so in PARTS.md for the owner to be asked.
+- **Left, worst first:** the north hall inside (no picture known); water coolers (place unknown); mirror work still reads as gravel from near (point 5); denser script on the front and the minarets' bands (point 8); the reading room's booths flat; the halls' north wall 1.2 degrees askew
+  in truth, straight here; faces of the houses, the white house, the long and the old domed building (no photo); the seminary's cells; the tower inside.
+
 ## 2026-12-23: pass 6, third step: the shopping front across the street, the upper galleries, the gold doors' marble
 - **Reviewed by:** the builder; takes points 3 and 6 of `reviews/2026-12-23-scores-after-pass5.md` and points 1 and 2 of `reviews/2026-12-23-pass5-close-orchestrator.md` (the conifer and the portals by night). Its point 3, the sun drawn in the
   frame while the light falls from behind the eye, is the shared sky's and stays open.

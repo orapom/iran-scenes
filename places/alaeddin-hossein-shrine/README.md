@@ -26,7 +26,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
 | inside the side iwans and galleries | `side-iwan.js`, `tile-fields-inside.js` | c2017-4 at 8320 px, bl18; built after the first frames |
-| minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe, rings of hollow cells, pierced balcony |
+| minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.js`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
@@ -67,7 +67,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | trees outside the front court | `yard-trees.js` | the same grower as `palms.js` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |
-| quarter, mountains | `city.js`, `quarter-data.js` | mapped outlines, estimated heights |
+| quarter, city, mountains | `city.js`, `quarter-data.js`, `city-far.js` | mapped outlines, estimated heights; beyond them rows of roofs, yards and trees after the drone frames |
 | site map | `sitemap.js` | shared library |
 
 ## Day and night
@@ -79,10 +79,10 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- **The east court is not built**: bare paving and a few trees stand for a court of some 40 by 100 m with a round planted bed, a walled strip and a long blue-roofed building by the street. Not built either: the car parks,
-  Sheikh Ruzbehan street, the ground north and west of the halls, the small things of the courts (coolers, taps, shoe racks). All are on the map as not built and in PARTS.md.
-- **Envelope only (grade D):** the north hall, the mosque and the clock tower inside. No photo, film or plan of them was found in four searches,
-  so they have their true size, floor, plain walls and ceiling, real doors and windows and daylight, and nothing else.
+- **Water coolers (آبسردکن), taps, shoe racks:** the owner knows water coolers in the court; no picture found shows one, nor any tap or shoe rack outside, so none is built. Whoever knows their place and kind, please say.
+- **Envelope only (grade D):** the north hall and the clock tower inside: true size, floor, plain walls, real doors and windows, daylight, nothing else; no photo, film or plan was found.
+- **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
+- **Known skew not built:** the halls' north wall leans 1.2 degrees on the satellite picture, ours is straight (PLAN.md).
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
   (their look is from photos) in the seminary's east range.
 - Not built: the seminary's cells (doors shut), the inside of the observatory, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
@@ -133,6 +133,9 @@ Sources and open questions: NOTES.md, "Dates" and "Written descriptions".
 
 ## Files here
 - `SOURCES.md`, `refs/` (git-ignored), `NOTES.md`, `PARTS.md`, `CHANGELOG.md`, `reviews/`, `briefs/`.
+
+**Pass 6, fourth step**, 23 Dec 2026, 7:00, busy machine (load 17-20), 2560x1600, 90 frames, whole frame / chip's least: opening view 22.5 / 5.6 by day, 16.7 / 5.7 by night (219 and 216 draw calls, 1.0 million triangles, most of the rise the far city); street 7.8 / 4.2; from the air over the court 13.2 / 6.4; east court by night 7.2 / 4.1. Start 1.4-1.6 s.
+The whole frame in the opening view has not been measured on a calm machine in this pass.
 
 **Pass 6**, 23 Dec 2026, 6:08-6:20, a busy machine (load 21-50), 2560x1600, 70 frames, chip's least milliseconds: opening view 5.1 by day, 5.6 by night (216 draw calls, 675,000 triangles; pass 5: 198 calls); east court 3.6, street 3.4, car park 3.7, mosque 3.8, mirrored hall 4.7,
 reading room 3.7, west of the square 3.5, over the roofs 5.3. The whole frame could not be measured calmly (7.7-13 ms in the new places, more in the opening view); page start 1.5-2.4 s under this load. To be measured again on a calm machine.

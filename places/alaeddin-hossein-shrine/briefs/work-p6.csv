@@ -1,0 +1,16 @@
+part,method,tool,minutes
+east-court,new,code,30
+streets,new,code,24
+car-park,new,code,10
+precinct-air,rebuild,code,18
+mosque-inside,new,code,18
+mosque-outside,refine,code,5
+south-hall,rebuild,code,16
+library,new,code,8
+dome,refine,code,6
+great-iwan,rebuild,code,11
+court,refine,code,6
+square,refine,code,6
+porch-galleries,refine,code,4
+minarets,rebuild,code,8
+whole,light,code,2

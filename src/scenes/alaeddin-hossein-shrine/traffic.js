@@ -16,7 +16,7 @@ export const meta = {
 };
 export function build(ctx) {
   const r = rng(91), P = [...parkedCars(), ...parkedSouth()], line = (L, step, keep, from) => along(L, step, (x, z, a) => { if (r() < keep) P.push(anyCar(r, { x, z, yaw: a + (r() < 0.12 ? Math.PI : 0), y: -0.06 })); }, from);
-  line(shift(HOSSEINI, -5.6).slice(1), 5.6, 0.78, 12); line([[-14.6, 98.6], [-6, 101.4], [6, 102]], 5.4, 0.8, 1); line([[8.6, 100.6], [35, 100.8]], 5.3, 0.9, 1); line(shift(KERB_E, 1.1).slice(0, 4), 5.6, 0.86, 3); line([[64, 105.4], [88, 110], [118, 116]], 5.8, 0.7, 2);
+  line(shift(HOSSEINI, -5.6).slice(1), 5.6, 0.78, 12); line([[-14.6, 98.6], [-6, 101.4], [6, 102]], 5.4, 0.8, 1); line([[8.6, 100.6], [35, 100.8]], 5.3, 0.9, 1); line(shift(KERB_E, -1.1).slice(0, 4), 5.6, 0.86, 3); line([[64, 105.4], [88, 110], [118, 116]], 5.8, 0.7, 2);
   const back = (L) => [...L].reverse(), mid = (a, b, k) => a.map(([x, z], i) => [x + (b[i][0] - x) * k, z + (b[i][1] - z) * k]), up = mid(KERB_W, KERB_E, 0.72), down = mid(KERB_W, KERB_E, 0.27), A1 = shift(ASTANEH, 3.6), A2 = shift(ASTANEH, -4), D = [];
   const ring = Array.from({ length: 13 }, (_, i) => { const a = -0.4 - i * 0.36; return [ROUND[0] + Math.cos(a) * (ROUND[2] + 3.2), ROUND[1] + Math.sin(a) * (ROUND[2] + 3.2)]; }); void ring;
   const run = (L, n, v) => { for (let i = 0; i < n; i++) D.push(anyCar(r, { line: L, at: i * 230 / n + r() * 16, speed: v, y: -0.06 })); };
