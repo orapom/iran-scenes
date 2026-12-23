@@ -13,6 +13,10 @@ shared flock and moon. The main page (`/`) shows those with `home: true` in `src
 - Never ship photos or copyrighted textures. Reference photos are for looking only: search broadly (image search, Flickr,
   travel sites, Street View, drone videos, Wikipedia); the Commons category in `places.js` → `ref` is just one source.
 - The island is «بوموسا» / Bu Musa, not the form with «ا» in front.
+- Borders and names of lands on every map follow Iran's official position (owner, 24 Dec 2026): the Golan is Syria's, the Shebaa Farms Lebanon's,
+  East Jerusalem («قدس شرقی») Palestine's, Crimea Ukraine's, Somaliland Somalia's, Northern Cyprus Cyprus's, Kosovo Serbia's; the country Natural Earth
+  calls Israel is «سرزمین‌های اشغالی» / Occupied Territories; Bu Musa and the Tunbs are Iran's, and all Iran's islands are shown (`src/map/islands.json`).
+- Cars are ones common in Iran, with correct Iranian plates and made-up numbers (owner, 24 Dec 2026): `src/lib/cars.js`.
 - In Persian the Caspian is «دریای کاسپین» or «دریای مازندران», no other name.
 - Persian text: names in `src/places.js` and each scene's `label`. Keep both Persian and English names.
 - Replicate reality: the real shapes, proportions, layout, colours and textures of the place, as a photo from that

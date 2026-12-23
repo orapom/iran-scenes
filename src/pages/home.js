@@ -26,16 +26,19 @@ const INK = {
 };
 
 // ------------------------------------------------------------------ shapes (in map units)
-const Q = M.q, BOX = M.box.map((v) => v / Q), arcs = readLines(M.arcs, Q), lakes = readLines(M.lakes, Q), waters = M.water.map((w) => readLines(w, Q));
+const Q = M.q, BOX = M.box.map((v) => v / Q), lakes = readLines(M.lakes, Q), waters = M.water.map((w) => readLines(w, Q));
+let arcs = readLines(M.arcs, Q);
 const add = (P, pts, close) => { pts.forEach(([x, y], i) => (i ? P.lineTo(x, y) : P.moveTo(x, y))); if (close) P.closePath(); return P; };
 const ringPts = (r) => r.flatMap((n) => { const a = n < 0 ? arcs[~n].slice().reverse() : arcs[n]; return a.slice(0, -1); });
 const shapes = (rings) => { const P = new Path2D(); for (const r of rings) add(P, ringPts(r), true); return P; };
-const LAND = shapes(M.land), IRAN = shapes(M.iran), LAKES = new Path2D(), WATER = waters.map((w) => w.reduce((P, l) => add(P, l), new Path2D()));
+let LAND = shapes(M.land), IRAN = shapes(M.iran);
+const LAKES = new Path2D(), WATER = waters.map((w) => w.reduce((P, l) => add(P, l), new Path2D()));
 for (const l of lakes) add(LAKES, l, true);
-const KIND = Array.from({ length: 7 }, () => new Path2D()); arcs.forEach((a, i) => add(KIND[+M.kinds[i]], a));   // see tools/make-home-map.mjs
+const kinds = () => { const K = Array.from({ length: 7 }, () => new Path2D()); arcs.forEach((a, i) => add(K[+M.kinds[i]], a)); return K; };
+let KIND = kinds();   // see tools/make-home-map.mjs
 const rings = readRings(M.units.map((u) => u[1]));
 const units = M.units.map(([c], i) => ({ c, iran: i < M.names.length, rings: rings[i], n: M.names[i] || null }));
-const isle = M.isles.map(([fa, en, x, y, a]) => ({ fa, en, x: x / Q, y: y / Q, a }));
+const isle = M.isles.map(([fa, en, x, y, a]) => ({ fa: fa.replace(/ \(.*\)/, ''), en, x: x / Q, y: y / Q, a }));
 function shapeOf(u) {   // made when first asked for
   if (u.box) return u;
   u.pts = u.rings.map(ringPts); u.path = new Path2D(); const b = [1e9, 1e9, -1e9, -1e9];
@@ -55,12 +58,16 @@ function unitAt(x, y) {
 let namesP = null;
 const moreNames = () => (namesP ||= import('../map/home-names.json').then((m) => { m.default.forEach((n, i) => { units[M.names.length + i].n = n; }); draw(); }, () => { namesP = null; }));
 
+// the same lines, as fine as the data has them, when one comes near
+let fineP = null;
+const moreLines = () => (fineP ||= import('../map/home-fine.json').then((m) => { arcs = readLines(m.default.arcs, m.default.q); LAND = shapes(M.land); IRAN = shapes(M.iran); KIND = kinds(); for (const u of units) u.box = null; if (hot) shapeOf(hot); draw(); }, () => { fineP = null; }));
+
 // ------------------------------------------------------------------ the relief pictures
 const pics = {};
 function pic(name) {
   if (pics[name]) return pics[name];
   const p = pics[name] = { img: new Image(), ok: false, pat: null };
-  p.done = new Promise((res) => { p.img.onload = async () => { try { await p.img.decode(); } catch { /* it has loaded all the same */ } p.ok = true; draw(); res(); }; p.img.onerror = () => { delete pics[name]; res(); }; });
+  p.done = new Promise((res) => { p.img.onload = async () => { try { await p.img.decode(); } catch { /* it has loaded all the same */ } p.ok = true; draw(); res(); }; p.img.onerror = () => { setTimeout(() => { delete pics[name]; }, 15000); res(); }; });
   p.img.src = `./home/${name}.webp?v=${home.dataset.rev}`; return p;
 }
 function pattern(p, [x, y, w]) {
@@ -96,7 +103,7 @@ function measure() {
   // the whole: Iran as large as fits (beside the title on a wide page, under it on a narrow one)
   const top = narrow ? hb + 8 : HH * 0.03, bottom = W > 640 ? 46 : 14, left = narrow ? 8 : W * 0.04, right = left;
   H.k = Math.min((W - left - right) / IR[2], (HH - top - bottom) / IR[3]);
-  kMin = Math.max(W / BOX[2], HH / BOX[3], H.k * 0.42); H.k = Math.max(H.k, kMin); kMax = Math.max(H.k * 9, 5);
+  kMin = Math.max(W / BOX[2], HH / BOX[3], H.k * 0.42); H.k = Math.max(H.k, kMin); kMax = Math.max(H.k * 7, 5);
   const cx = narrow ? W / 2 : Math.max(left + (IR[2] * H.k) / 2, Math.min(W * 0.455, hl + 0.04 * W - (IR[2] * H.k) / 2)), cy = top + (HH - top - bottom) * (narrow ? 0.42 : 0.5);
   H.x = IR[0] + IR[2] / 2 - (cx - W / 2) / H.k; H.y = IR[1] + IR[3] / 2 - (cy - HH / 2) / H.k; keep(H);
   size(); lay(H);
@@ -188,12 +195,11 @@ function names(now) {
     const lines = L.map((t, i) => [t, f, 500, i * f * 0.84]), en = z > 1.5 && room > 58 ? [[u.n[1], f * 0.72, 400, (L.length - 1) * f * 0.84 + f * 0.8]] : [], y0 = y - (L.length - 1) * f * 0.42 + f * 0.2;
     const d = f * 0.9; put('p' + u.n[1], [[x, y0], [x, y0 - d], [x, y0 + d], [x - d, y0 - d * 0.6], [x + d, y0 - d * 0.6], [x - d * 1.4, y0], [x + d * 1.4, y0], [x + d * 2.2, y0 + d * 0.8], [x + d * 2.4, y0 - d], [x - d * 2.2, y0 - d], [x + d * 1.2, y0 + d * 1.7], [x + d * 3, y0], [x + d * 0.6, y0 + d * 2.5], [x + d * 1.8, y0 + d * 2.5], [x - d * 0.5, y0 - d * 2.7], [x - d * 1.3, y0 - d * 2.7], [x - d * 1.2, y0 - d * 4.2], [x - d * 2, y0 - d * 4.6], [x - d * 1.4, y0 - d * 5.7]], [...lines, ...en], 'iran', u) || (en.length && put('p' + u.n[1], [[x, y0]], lines, 'iran', u));
   }
-  if (z > 2.2) for (const i of isle) if (i.a > (z > 4 ? 1 : 30)) { const x = sx(i.x), y = sy(i.y); put('i' + i.en, [[x, y - 13], [x, y + 20]], [[i.fa, 16.5 * big, 500, 0]], 'sea'); }
+  if (z > 2.2) for (const i of isle) if (i.a > (z > 4.6 ? 0 : z > 3.2 ? 1 : 30)) { const x = sx(i.x), y = sy(i.y); if (x < 0 || y < 0 || x > W || y > HH) continue; const w2 = width(i.fa, 500, 16.5 * big) / 2 + 9; put('i' + i.en, [[x, y - 13], [x, y + 20], [x - w2, y + 5], [x + w2, y + 5], [x - w2, y - 14], [x + w2, y - 14], [x - w2, y + 22], [x + w2, y + 22], [x, y - 32], [x, y + 40]], [[i.fa, 16.5 * big, 500, 0]], 'sea'); }
   // the countries around, then their provinces when near
   for (const c of M.countries) {
     if (c.id === 'IRN' || !c.fa) continue; const s = Math.sqrt(c.a) * V.k; if (s < 30) continue;
-    const f = Math.min(30, Math.max(17.5, 15 + s * 0.018)) * big, x = sx(c.l[0] / Q), y = sy(c.l[1] / Q); if (width(c.fa, 500, f) > s * 1.5) continue;
-    const L = c.fa.length > 16 ? two(c.fa) : [c.fa];
+    const f = Math.min(30, Math.max(17.5, 15 + s * 0.018)) * big, x = sx(c.l[0] / Q), y = sy(c.l[1] / Q); const L = c.fa.length > 16 ? two(c.fa) : [c.fa]; if (Math.max(...L.map((t) => width(t, 500, f))) > s * 1.5) continue;
     put('c' + c.id, [[x, y], [x, y - f], [x, y + f], [x - f * 1.6, y], [x + f * 1.6, y], [x, y + 2 * f], ...(NEAR[c.id] || []).map(([p, q]) => [sx(p), sy(q)])], [...L.map((t, i) => [t, f, 500, i * f * 0.84]), [c.en, f * 0.8, 400, (L.length - 1) * f * 0.84 + f * 0.8]], 'land');
   }
   if (V.k > 1.5) {
@@ -226,6 +232,8 @@ function frame(now) {
   const C = INK[theme], sea = pic(`sea-${theme}`), land = pic(`land-${theme}`), iran = pic(`iran-${theme}`), k = V.k, z = k / H.k;
   const fine = k * dpr > 1.3 && iran.ok ? pic(`iran-${theme}@2`) : null, land2 = k * dpr > 0.9 && iran.ok && land.ok ? pic(`land-${theme}@2`) : null;
   const near = k * dpr > 3.4 && iran.ok ? R.tiles.filter(([, x, y, w, h]) => sx(x) < W && sy(y) < HH && sx(x + w) > 0 && sy(y + h) > 0).map(([n, ...b]) => [pic(`t${n}-${theme}`), b]) : [];
+  const lands = k * dpr > 1.9 && land2?.ok ? R.lands.filter(([, x, y, w, h]) => sx(x) < W && sy(y) < HH && sx(x + w) > 0 && sy(y + h) > 0).map(([n, ...b]) => [pic(`r${n}-${theme}`), b]) : [];
+  if (z > 1.5) moreLines();
   // the light comes up once Iran's picture is there; then the places
   if (iran.ok && light < 1) { born ||= now; const q = Math.min(1, (now - born) / 1500); light = q * q * (3 - 2 * q); reach = Math.min(1, Math.max(0, (now - born - 650) / 900)); }
   else if (iran.ok && reach < 1) reach = Math.min(1, Math.max(0, (now - born - 650) / 900));
@@ -238,6 +246,7 @@ function frame(now) {
   line(KIND[0], C.coast, 5, 0.16); line(KIND[6], C.coast, 7, 0.22); line(KIND[0], C.coast, 2.4, 0.3); line(KIND[6], C.coast, 3, 0.4);
   ctx.fillStyle = land.ok ? pattern(land, R.all) : (theme === 'day' ? '#afbdc5' : '#111b2c'); ctx.fill(LAND);
   if (land2?.ok) { ctx.fillStyle = pattern(land2, R.all); ctx.fill(LAND); }
+  if (lands.some(([p]) => p.ok)) { ctx.save(); ctx.clip(LAND); for (const [p, b] of lands) if (p.ok) ctx.drawImage(p.img, ...b); ctx.restore(); }
   if (hot && !hot.iran) { ctx.fillStyle = C.hot; ctx.fill(hot.path); }
   line(KIND[1], C.prov, 0.7, C.provA * Math.min(1, 0.55 + z * 0.3)); line(KIND[0], C.shore, 0.8, 0.8); line(KIND[2], C.border, 1.15, C.borderA);
   ctx.setLineDash([5 / k, 4 / k]); line(KIND[5], C.border, 1.3, C.borderA); ctx.setLineDash([]);

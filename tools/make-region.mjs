@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { project } from '../src/map/project.js';
 import { simplify } from './simplify.mjs';
 
+const OWN = { ISR: ['سرزمین‌های اشغالی', 'Occupied Territories'] };   // names this map gives itself (the owner, 24 Dec 2026)
 const [cPath, bPath] = process.argv.slice(2);
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
@@ -47,7 +48,7 @@ for (const f of J(cPath).features) {
   const keep = rings.filter((r, i) => i === 0 || r.a > 8);
   const iso = p.ISO_A2_EH !== '-99' ? p.ISO_A2_EH : p.ISO_A2 !== '-99' ? p.ISO_A2 : '';
   const [lx, ly] = project(p.LABEL_X, p.LABEL_Y);
-  countries.push({ id: p.ADM0_A3, iso, fa: p.NAME_FA, en: p.NAME, d: keep.map((r) => pathOf(r.pr, true)).join(''), l: [Math.round(lx), Math.round(ly)], a: Math.round(keep[0].a) });
+  countries.push({ id: p.ADM0_A3, iso, fa: OWN[p.ADM0_A3]?.[0] || p.NAME_FA, en: OWN[p.ADM0_A3]?.[1] || p.NAME, d: keep.map((r) => pathOf(r.pr, true)).join(''), l: [Math.round(lx), Math.round(ly)], a: Math.round(keep[0].a) });
 }
 // land borders: clipped to the box; dashed where the data says the line is not a settled international boundary
 const SOLID = 'International boundary (verify)', DASHED = /Disputed|Line of control|Indefinite|Indeterminant|Unrecognized/;

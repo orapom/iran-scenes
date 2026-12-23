@@ -19,6 +19,7 @@ import { naturalEarth } from './terrain-fetch.mjs';
 import { simplify } from './simplify.mjs';
 
 const Q = 16;                                      // steps a unit (a unit is about 1.85 km)
+const FQ = 40;                                     // the same for the lines of a near view
 const VIEW = [19.5, 8.5, 83.5, 49.5];              // lon/lat: what the page may show (Egypt and Turkey to India and Kazakhstan)
 const BOX = [18.5, 7.5, 84.5, 50.5];               // provinces that reach into this are kept
 const KIND = { coast: 0, province: 1, border: 2, iranProvince: 3, iranBorder: 4, disputed: 5, iranCoast: 6 };
@@ -34,7 +35,7 @@ const cname = Object.fromEntries(region.countries.map((c) => [c.id, c]));
 // names: the data's own, without the word for "province" in front, Iran's as in src/places.js, and the data's slips mended
 const OURS = Object.fromEntries(PLACES.filter((p) => p.province).map((p) => [p.province, p]));
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
-const FIX = { Gegharkunik: ['گغارکونیک'], Dubay: ['دبی', 'Dubai'], Baluchistan: ['بلوچستان'], 'K.P.': ['خیبر پختونخوا', 'Khyber Pakhtunkhwa'], 'F.A.T.A.': ['مناطق قبیله‌ای', 'Tribal Areas'],
+const FIX = { Jerusalem: ['قدس', 'Al-Quds'], UNDOF: ['منطقهٔ حائل جولان', 'Golan buffer zone'], 'Tel Aviv': ['تل‌آویو'], Gegharkunik: ['گغارکونیک'], Dubay: ['دبی', 'Dubai'], Baluchistan: ['بلوچستان'], 'K.P.': ['خیبر پختونخوا', 'Khyber Pakhtunkhwa'], 'F.A.T.A.': ['مناطق قبیله‌ای', 'Tribal Areas'],
   'F.C.T.': ['اسلام‌آباد', 'Islamabad'], 'Northern Areas': ['گلگت-بلتستان', 'Gilgit-Baltistan'], 'Al Batnah North': ['باطنه شمالی'], Zinguldak: ['زونگولداغ', 'Zonguldak'], Kinkkale: ['قیریق‌قلعه', 'Kırıkkale'], 'K. Maras': ['قهرمان‌مرعش', 'Kahramanmaraş'],
   "At-Ta'mim": ['کرکوک', 'Kirkuk'], 'Sala ad-Din': ['صلاح‌الدین', 'Salah ad-Din'], Chardzhou: ['لباب', 'Lebap'], Tashauz: ['داش‌اوغوز', 'Dashoguz'], Sind: ['سند', 'Sindh'], Hirat: ['هرات', 'Herat'], Hilmand: ['هلمند', 'Helmand'], 'Al Quassim': ['قصیم', 'Al Qassim'],
   Sinop: ['سینوپ'], 'Al Daayen': ['الضعاین'] };
@@ -44,6 +45,11 @@ function nameOf(p, iran) {
   const en = p.name || p.name_en || '', x = FIX[en]; return [x?.[0] || (p.name_fa || '').replace(WORD, ''), x?.[1] || en];
 }
 let units = [];
+// Whose land is whose: the official position of Iran (the owner, 24 Dec 2026), where it differs from who holds the ground, which
+// is what Natural Earth draws: Crimea is Ukraine's, Somaliland Somalia's, Northern Cyprus Cyprus's, Kosovo Serbia's; the
+// Golan is Syria's, the Shebaa Farms Lebanon's, East Jerusalem Palestine's (cut out of the districts below).
+const WHOSE = { SOL: 'SOM', CYN: 'CYP', KOS: 'SRB' }, WHOSE1 = { Crimea: 'UKR', Sevastopol: 'UKR' };
+for (const f of adm.features) f.properties.adm0_a3 = WHOSE[f.properties.adm0_a3] || (f.properties.adm0_a3 === 'RUS' && WHOSE1[f.properties.name]) || f.properties.adm0_a3;
 for (const f of adm.features) {
   const p = f.properties, polys = polysOf(f.geometry).filter((q) => q[0].some((v) => inBox(v, BOX)));
   if (!polys.length) continue;
@@ -51,6 +57,18 @@ for (const f of adm.features) {
   if (!c) console.warn('no country name for', p.adm0_a3, p.admin);
   const [fa, en] = nameOf(p, iran); units.push({ iran, c: p.adm0_a3, key: slug(p.name || ''), fa, en, polys });
 }
+// a piece cut out of a district along lines both share: its own steps go, the piece's inner steps come in, turned round
+const steps = (polys) => polys.flatMap((q) => q.flatMap((r) => r.slice(0, -1).map((p, i) => [p, r[i + 1]]))).filter(([a, b]) => key(a) !== key(b)), sk = ([a, b]) => `${key(a)}|${key(b)}`;
+function cutOut(u, piece) {
+  const P = steps(piece), mine = new Set(steps(u.polys).map(sk)), theirs = new Set(P.map(sk)), S = [...steps(u.polys).filter((s) => !theirs.has(sk(s))), ...P.filter((s) => !mine.has(sk(s))).map(([a, b]) => [b, a])], from = new Map(); let n = 0;
+  if (P.every((s) => !mine.has(sk(s)))) throw new Error('shares no line with ' + u.en);
+  for (const s of S) { const k = key(s[0]); (from.get(k) || from.set(k, []).get(k)).push(s); }
+  const rings = []; for (const l of from.values()) while (l.length) { const r = [l[0][0]]; let k = key(l[0][0]); const k0 = k; do { const s = from.get(k)?.pop(); if (!s) throw new Error('open line in ' + u.en); r.push(s[1]); k = key(s[1]); n++; } while (k !== k0); rings.push(r); }
+  u.polys = [rings.sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))]; return n;
+}
+const dispute = (await naturalEarth('ne_10m_admin_0_disputed_areas')).features, piece = (n) => polysOf(dispute.find((f) => (f.properties.BRK_NAME || f.properties.brk_name) === n).geometry), unitOf = (c, en) => units.find((u) => u.c === c && u.en === en);
+{ const golan = piece('Golan Heights'), shebaa = piece('Shebaa Farms'), quds = piece('East Jerusalem'); cutOut(unitOf('ISR', 'HaZafon'), golan); cutOut(unitOf('ISR', 'HaZafon'), shebaa); cutOut(unitOf('ISR', 'Al-Quds'), quds);
+  units.push({ iran: false, c: 'SYR', key: 'golan', fa: 'جولان', en: 'Golan', polys: golan }, { iran: false, c: 'LBN', key: 'shebaa', fa: 'مزارع شبعا', en: 'Shebaa Farms', polys: shebaa }, { iran: false, c: 'PSX', key: 'east-quds', fa: 'قدس شرقی', en: 'East Al-Quds', polys: quds }); }
 // Iran's small islands of the Gulf that the provinces leave out (the Tunbs and others), as in make-map.mjs: part of Hormozgan
 const hormozgan = units.find((u) => u.iran && u.key === 'hormozgan'), bushehr = units.find((u) => u.iran && u.key === 'bushehr');
 for (const f of minor.features) for (const poly of polysOf(f.geometry)) {
@@ -58,6 +76,15 @@ for (const f of minor.features) for (const poly of polysOf(f.geometry)) {
   if (!(lon > 48 && lon < 57.5 && lat > 25.7 && lat < 30.6 && lat > 25.7 + (lon - 52) * 0.05)) continue;
   (lon > 52.6 ? hormozgan : bushehr).polys.push(poly);
 }
+// and those no data set of ours has: their place and size from src/map/islands.json, their outline only an oval of that size
+const ISLES = JSON.parse(readFileSync(new URL('../src/map/islands.json', import.meta.url), 'utf8')).islands;
+{ const has = (r, p) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < ((r[j][0] - r[i][0]) * (p[1] - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+  const ours = units.filter((u) => u.iran).flatMap((u) => u.polys.map((q) => q[0])), added = [];
+  for (const i of ISLES) { const c = [i.lon, i.lat], kx = Math.cos((i.lat * Math.PI) / 180); if (i.lake || i.river || ours.some((r) => has(r, c) || (r.length < 400 && r.some((p) => Math.hypot((p[0] - c[0]) * kx, p[1] - c[1]) < 0.012)))) continue;
+    const [long, turn] = i.oval || [1.4, 0], R = Math.sqrt((i.area || 0.1) / Math.PI) / 111.3, ring = Array.from({ length: 21 }, (_, k) => { const a = -((k % 20) / 20) * 2 * Math.PI, w = 1 + 0.09 * Math.sin(3 * a + i.lon * 40) + 0.05 * Math.sin(5 * a + i.lat * 50), x = Math.cos(a) * R * Math.sqrt(long) * w, y = (Math.sin(a) * R * w) / Math.sqrt(long), t = (turn * Math.PI) / 180;
+      let q = 1, p; do { p = [c[0] + ((x * Math.cos(t) - y * Math.sin(t)) * q) / kx, c[1] + (x * Math.sin(t) + y * Math.cos(t)) * q]; q *= 0.8; } while (ours.some((r) => r.length > 400 && has(r, p)) && q > 0.1); return p; });
+    (i.lat > 35 ? units.find((u) => u.iran && u.key === 'golestan') : i.lon > 52.6 ? hormozgan : bushehr).polys.push([ring]); added.push(i.en); }
+  console.log('islands drawn as ovals:', added.join(', ')); }
 units = [...units.filter((u) => u.iran), ...units.filter((u) => !u.iran)];
 // ---- topology: which provinces share each step between two points
 const V = new Map(), vid = (p) => { const k = key(p); let i = V.get(k); if (i == null) { i = V.size; V.set(k, i); pts.push([+p[0].toFixed(4), +p[1].toFixed(4)]); } return i; };
@@ -127,6 +154,9 @@ for (const a of arcs) {
   } else s = simplify(p, tol);
   // whole steps; away from Iran every fourth one (it packs smaller), except where a line ends, for others may end there too
   const G = tol < 0.2 ? 1 : 4, R = (v, end) => (end ? Math.round(v * Q) : Math.round((v * Q) / G) * G);
+  // the same line for a near view (src/map/home-fine.json): as fine as the data, still one line for both its sides
+  const ft = g.some((q) => inBox(q, VIEW)) ? 0.05 : 15, cutAt = (t) => { if (a.run[0] !== a.run[a.run.length - 1]) return simplify(p, t); let m = 0, d = -1; p.forEach((q, i) => { const e = Math.hypot(q[0] - p[0][0], q[1] - p[0][1]); if (e > d) { d = e; m = i; } }); t = Math.min(t, d * 0.12); return [...simplify(p.slice(0, m + 1), t), ...simplify(p.slice(m), t).slice(1)]; };
+  a.f = cutAt(ft).map((v) => v.map((w) => Math.round(w * FQ))).filter((q, i, l) => !i || i === l.length - 1 || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]);
   a.p = s.map(([x, y], i) => { const end = !i || i === s.length - 1; return [R(x, end), R(y, end)]; }).filter((q, i, l) => !i || i === l.length - 1 || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]);
 }
 const ringPts = (r) => r.flatMap((n) => { const p = n < 0 ? arcs[~n].p.slice().reverse() : arcs[n].p; return p.slice(0, -1); });
@@ -164,6 +194,7 @@ const lakes = [];
 for (const f of (await naturalEarth('ne_10m_lakes')).features) for (const poly of polysOf(f.geometry)) {
   const r = poly[0]; if (!r.some((p) => inBox(p, VIEW))) continue;
   const p = r.map(([x, y]) => project(x, y)); if (Math.abs(area(p)) < (r.some((q) => inBox(q, [44, 25, 63.4, 39.8])) ? 60 : 200)) continue;
+  for (const r2 of poly.slice(1)) { const h = r2.map(([x, y]) => project(x, y)); if (Math.abs(area(h)) > 1) lakes.push(h.map(([x, y]) => [Math.round(x * Q), Math.round(y * Q)])); }   // its islands
   const m = p.length >> 1; lakes.push([...simplify(p.slice(0, m + 1), 0.15), ...simplify(p.slice(m), 0.15).slice(1)].map(([x, y]) => [Math.round(x * Q), Math.round(y * Q)]));
 }
 const [bx, by1] = project(VIEW[0], VIEW[1]), [bx1, by] = project(VIEW[2], VIEW[3]);
@@ -218,7 +249,8 @@ const out = {
   land: land.filter((r) => ringPts(r).length > 2), iran: iran.filter((r) => ringPts(r).length > 2), lakes: lakes.map(enc).join(' '), water: water.map((l) => l.map(enc).join(' ')),
 };
 writeFileSync(new URL('../src/map/home-names.json', import.meta.url), JSON.stringify(units.filter((u) => !u.iran).map((u) => [u.fa, u.en, ...(middle(u) || [0, 0, 0])])));
-out.isles = JSON.parse(readFileSync(new URL('../src/map/islands.json', import.meta.url), 'utf8')).islands.filter((i) => i.area >= 1 && i.dry === 'permanent').map((i) => [i.fa, i.en, ...project(i.lon, i.lat).map((v) => Math.round(v * Q)), Math.round(i.area)]);
+out.isles = JSON.parse(readFileSync(new URL('../src/map/islands.json', import.meta.url), 'utf8')).islands.map((i) => [i.fa, i.en, ...project(i.lon, i.lat).map((v) => Math.round(v * Q)), i.area || 0.1]);
+writeFileSync(new URL('../src/map/home-fine.json', import.meta.url), JSON.stringify({ q: FQ, arcs: arcs.map((a) => enc(a.f)).join(' ') }));
 const json = JSON.stringify(out); writeFileSync(new URL('../src/map/home.json', import.meta.url), json);
 const { gzipSync } = await import('node:zlib');
 for (const k in out) if (!process.env.QUIET) console.log(' ', k, (gzipSync(JSON.stringify(out[k]), { level: 9 }).length / 1024).toFixed(1), 'KB zipped');
