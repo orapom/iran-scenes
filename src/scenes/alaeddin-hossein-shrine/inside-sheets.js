@@ -40,13 +40,13 @@ export function repousse(k, base, dark, light) {
 export function grille(k = 1) {
   const S = 128, [c, g] = canvas(S, S), gr = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, '#5c564a'); q.addColorStop(0.4, '#ece8dc'); q.addColorStop(1, '#6a6354'); return q; }; void k;
   g.fillStyle = gr(S / 2 - 7, 0, S / 2 + 7, 0); g.fillRect(S / 2 - 7, 0, 14, S); g.fillStyle = gr(0, S / 2 - 7, 0, S / 2 + 7); g.fillRect(0, S / 2 - 7, S, 14); for (const d of [24, 34, 94, 104]) { g.fillStyle = gr(S / 2 - 12, 0, S / 2 + 12, 0); g.fillRect(S / 2 - 12, d - 3, 24, 6); g.fillStyle = gr(0, S / 2 - 12, 0, S / 2 + 12); g.fillRect(d - 3, S / 2 - 12, 6, 24); }   // the small turned rings
-  for (const [x, y, r] of [[S / 2, S / 2, 25], [0, S / 2, 13], [S, S / 2, 13], [S / 2, 0, 13], [S / 2, S, 13]]) { const q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); q.addColorStop(0, '#fffdf6'); q.addColorStop(0.45, '#c9c0a6'); q.addColorStop(1, '#4c4638'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } const t = tex(c); return t;
+  for (const [x, y, r] of [[S / 2, S / 2, 40], [0, S / 2, 17], [S, S / 2, 17], [S / 2, 0, 17], [S / 2, S, 17]]   /* fat turned balls that almost touch (bl17) */) { const q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.3, '#dcdcda'); q.addColorStop(0.72, '#8d8c8a'); q.addColorStop(1, '#2f2e2f'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } const t = tex(c); return t;
 }
 // the band of sura al-Insan round the zarih, gilt letters on blue: four rows, south, west, north, east from the top (v)
 // the north row is written as far as its length and the words read on bl12 bear it out, the east one stands on no photo: plain scrolls
 export const ZROWS = [['insan-s', 0.008], ['insan-w', 0.008], ['insan-n', 0.11], null];
 export function zarihBand(k = 1) {
-  const W = Math.round(3072 * k), h = Math.round(160 * k), [c, g] = canvas(W, h * 4), t = islimi(64, { ground: '#27407f', line: '#6f86bc', cols: ['#6f86bc', '#8fa2cc', '#5a72ac'], heart: '#27407f', weight: 0.8 }); pat(g, t, W, h * 4, h * 0.4);
+  const W = Math.round(3072 * k), h = Math.round(160 * k), [c, g] = canvas(W, h * 4), t = islimi(64, { ground: '#3a4078', line: '#8a8bb4', cols: ['#8f8fb8', '#a7a3bf', '#6d72a4'], heart: '#3a4078', weight: 0.8 }); pat(g, t, W, h * 4, h * 0.4);
   ZROWS.forEach((r, i) => { const y = i * h; if (r) for (const [d, col, b] of [[0.71, '#3a2a10', 60], [0.7, '#f0d48c', 14]]) line(g, TEXTS[r[0]][0], W * r[1], W * 0.992, y + h * d, h * 0.55, col, 1.12, b); g.fillStyle = '#d9a94c'; g.fillRect(0, y, W, h * 0.05); g.fillRect(0, y + h * 0.95, W, h * 0.05); }); return tex(c);
 }
 // the green cloth over the top: the name in the middle, two pennants beside it (int2015-1, nd18)

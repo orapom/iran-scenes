@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, seventh step: nine names proven, mirrors that mirror, the zarih's metal
+- **Reviewed by:** the orchestrator (gate for sacred texts; zarih beside bl12), a second blind reading of the final drawings (`reviews/2026-12-23-pass12-read-back-names.md`), the scores after pass 11 (points 1 and 7).
+- **Names:** «الله», «محمد», «فاطمه», «محمد بن علی» twice, «علی بن الحسین», «علی بن موسی», «یا منور القلوب» and «یا ستار», drawn anew letter by letter, spelt by the machine, read back without a fault. The rest keeps the shared hand.
+- **Mirror work of hall and tomb:** every pane gives something back, each tilted its own way: the red of the carpet, a window, a lamp, the dark of the vault (bl12, int2015-2). No picture of the room is drawn for it: the pane works out from its own mirror direction what it would meet.
+- **Zarih:** the grilles have fat turned balls that almost touch, in silver; gilt is warm and dark in its hollows; the doors' medallions silver-blue; the written band's enamel faded to mauve, as on bl17.
+- **What was done differently:** traced strokes first gave speed and then a mistake; noting a few points a letter by hand and letting the line follow the ink is slower (two minutes a name), yet every stroke has a name and can be proven.
+- **Left:** «یا قدیم السناء» did not pass; the many-storeyed names; the zarih's band is still set type.
+
 ## 2026-12-23: pass 12, sixth step: names taken back until they are proven
 - **Reviewed by:** the orchestrator: a text goes live only when its strokes are named and the final drawing has been read back without a fault (TASK.md, "Gate for every sacred text").
 - **Taken back at once to the shared hand:** «علی» and the 20 other names in which the blind reading had named a fault or which it could not read. The builder had mended some of them after the reading and published them without a second one: that was wrong. «محمد», «محمد بن علی» (two) and «فاطمه» stay while they go through the gate.
