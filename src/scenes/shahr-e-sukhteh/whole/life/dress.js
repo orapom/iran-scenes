@@ -16,10 +16,10 @@ Object.assign(OUTFITS, {
   shsLoin: { bodies: { man: 1 }, parts: ['kilt', 'shorts', 'sandals'] },                                                       // the same wound close round the thighs, for squatting and bending
   shsCloak: { bodies: { man: 0.7, oldman: 0.3 }, parts: ['izar', 'rida', 'ridaBoth', 'beard', 'sandals'] },                            // a long wrap and a shoulder cloth
 });
-// (skins a little fuller than meant: the library takes a quarter of their colour out)
+// (skins a little fuller than meant: with skinTone 'softened' the library takes a quarter of their colour out)
 const SKIN = ['#bd8856', '#af7748', '#a06b46', '#93623f', '#b7804d'], WOOL = ['#d9ccb2', '#c8b694', '#b59f7c', '#8f765a', '#6e5743', '#e0d6c0'], RED = ['#9c5a3e', '#8a4a36'], BELT = ['#5a4030', '#6e4536', '#3d3026', '#a8926e'];
 const cloth = (L) => ({ top: L, bottom: L, acc: L, acc2: BELT, shoe: SKIN });
-export const DRESS = { skin: SKIN, hair: ['#15110e', '#1c1511', '#241a13'], grey: ['#6f6a66', '#a9a49d'], mix: { gown: 0.2, shsDress: 0.3, gownMan: 0.2, shsWrap: 0.3 }, poses: { stand: 1 }, groups: {},
+export const DRESS = { skin: SKIN, skinTone: 'softened', hair: ['#15110e', '#1c1511', '#241a13'], grey: ['#6f6a66', '#a9a49d'], mix: { gown: 0.2, shsDress: 0.3, gownMan: 0.2, shsWrap: 0.3 }, poses: { stand: 1 }, groups: {},
   colors: { gown: cloth([...WOOL, ...RED]), gownMan: cloth(WOOL), kilt: cloth(WOOL), shsWrap: cloth(WOOL), shsLoin: cloth(WOOL), shsCloak: cloth(WOOL), shsDress: cloth([...WOOL, ...RED]), shsDrape: cloth([...WOOL, ...RED]), kiltBoy: cloth(WOOL), gownGirl: cloth([...WOOL, ...RED]) } };
 // one colour for the cloth, the belt of a dress and the hem of a person; one in four has a fringe of another wool
 let n = 0; export const robe = (of) => { const L = DRESS.colors[of].top, k = (n = (n * 7 + 3) % 101), c = L[k % L.length], fringe = k % 4 === 1 || of === 'shsDrape' ? WOOL[(k * 3 + 4) % WOOL.length] : c; return { top: c, bottom: c, acc: fringe }; };

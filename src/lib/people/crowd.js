@@ -27,6 +27,13 @@ export function geometryFor(body, outfit, pose, lod, variant = 0) {
 const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); let t = e.reduce((s, [, v]) => s + v, 0) * r(); for (const [k, v] of e) if ((t -= v) <= 0) return k; return e[e.length - 1][0]; };
 const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
 const pack = (hex) => { const h = String(hex).replace('#', ''); return parseInt((h.length === 3 ? h.replace(/./g, '$&$&') : h).padEnd(6, '0').slice(0, 6), 16); };
+// The shader takes a quarter of the colour out of every skin (the library's own lists were picked from sunlit photos and are too orange). A list a scene chose for itself
+// is to look as it was given, so its colours get that quarter beforehand.
+const OWN_SKINS = new Set(Object.values(PALETTES).map((p) => p.skin)), SOFTEN = 0.26, MADE = new WeakSet();   // MADE: colours the library gave someone (a scene may hand them on to another crowd)
+export function skinAsGiven(hex) {
+  const n = pack(hex), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => (v / 255) ** 2.2), l = 0.3 * c[0] + 0.6 * c[1] + 0.1 * c[2];
+  return '#' + c.map((v) => Math.round(255 * Math.min(1, Math.max(0, l + (v - l) / (1 - SOFTEN))) ** (1 / 2.2)).toString(16).padStart(2, '0')).join('');
+}
 const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand', 'ruku', 'sujud', 'holdParent', 'walkParent']);
 const ARMS_OUT = new Set(['armsFolded', 'holdBag', 'phoneUp', 'talk', 'walkHoldBag']);
 const NEEDS_PROP = new Set(['sitLedge', 'lean', 'leanWall']);   // only at points a scene gives (a ledge, a railing)
@@ -63,6 +70,8 @@ export function makePeople(opts = {}) {
   const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
   const mix = o.mix || pal.mix, poseMix = o.poses || pal.poses, groups = o.groups ?? pal.groups ?? {};
   const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodClose = o.lod?.close ?? Math.min(4.5, lodNear), lodDot = o.lod?.dot ?? Math.max(60, lodFar * 1.5), lodMax = o.lod?.max ?? Infinity, closeMax = phone() ? 2 : 5, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
+  // skins: 'as given', or 'softened' as the library's own lists are; by default a scene's own list, or a skin given to one person, is taken as given
+  const skinTone = o.skinTone ?? pal.skinTone, given = (own) => (skinTone ? skinTone === 'as given' : own), skins = o.skin || pal.skin, skinList = given(!OWN_SKINS.has(skins)) ? skins.map(skinAsGiven) : skins;
   const mat = peopleMaterial(false, null, { folds: o.folds !== false }), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
   const recs = [];
 
@@ -82,7 +91,7 @@ export function makePeople(opts = {}) {
     const c = pal.colors?.[of] || {}, F = FALLBACK, b = BODIES[body];
     const old = b.age === 'older', grey = old || (b.age === 'adult' && R() < 0.08);
     return {
-      skin: pickA(R, o.skin || pal.skin), hair: grey ? pickA(R, pal.grey) : pickA(R, pal.hair),
+      skin: pickA(R, skinList), hair: grey ? pickA(R, pal.grey) : pickA(R, pal.hair),
       top: pickA(R, c.top?.length ? c.top : F.top), bottom: pickA(R, c.bottom?.length ? c.bottom : /chador/i.test(of) ? F.under : F.bottom), shoe: pickA(R, c.shoe?.length ? c.shoe : F.shoe),
       acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
       beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
@@ -97,12 +106,12 @@ export function makePeople(opts = {}) {
     const rec = {
       body, outfit: of, pose, variant: p.variant ?? Math.floor(R() * o.variants),
       x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
-      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, fixed: p.fixed ?? (!!p.load && !o.onMove),
+      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}), ...(p.colors?.skin && !MADE.has(p.colors) && given(true) ? { skin: skinAsGiven(p.colors.skin) } : {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, fixed: p.fixed ?? (!!p.load && !o.onMove),
     };
     // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
     const n = hash(recs.length * 1.7 + o.seed * 3.3);
     if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
-    recs.push(rec); return rec;
+    MADE.add(rec.colors); recs.push(rec); return rec;
   };
 
   // ------------------------------------------------------------ where

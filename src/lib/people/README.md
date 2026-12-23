@@ -47,6 +47,7 @@ scene.add(crowd.group);
 | `shadow` | true | a soft contact shadow under everyone |
 | `variants` | 2 | fold variants per near geometry; chadors have eight (four ways of wearing one, each also mirrored): 0-1 held closed under the chin, 2-3 held lower with an arm bent under it, 4-5 both arms folded under it, 6-7 open in front |
 | `skin` | palette's | list of sRGB skin tones |
+| `skinTone` | by list | `'as given'`: skins look as the hex says; `'softened'`: a quarter of their colour is taken out, as the library's own lists need. By default a list of your own (here or in your palette), or a `colors.skin` of one person, is taken as given, the library's lists are softened. May also stand in a palette |
 | `folds` | true | fine folds of the clothes drawn per pixel, for people near; `false` leaves them out |
 
 Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setLOD(camera), stats(), dispose() }`.
@@ -185,3 +186,5 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - 2026-12-23 (ninth): a crowd from near costs about a third less to draw, with the same picture. The insides of clothes are drawn after everything solid (`sides.js`, `split(mesh)`), so only what can be seen of them is shaded, and a fold's slope comes from the noise itself
   instead of three more samples. Bench, 2560×1600, least of 80 frames, old/new: 60 people 6.9/4.5 ms, 200 at night 13.9/8.4, eight at arm's length 8.5/5.5; the gate of Kazerun's bazaar 15.2/11.0 (median 20.3/12.2). Drawing the nearest first or a depth pass gained nothing. No call changes;
   a scene that draws people with `peopleMaterial` and meshes of its own can call `split(mesh)` on them.
+- 2026-12-23 (tenth): option `skinTone`. Since the seventh change a quarter of the colour was taken out of every skin, also of those a scene had chosen from photos, which came out pinkish in the sun. A list or skin of a scene's own now looks as given again (Prophet's Mosque, Naqsh-e Rostam,
+  Bishapur, Chogha Zanbil, Susa); the library's own palettes stay as they were. Shahr-e Sukhteh, which had made up for it in its list, says `skinTone: 'softened'` and looks the same. The throat in a shirt's opening has the tone of the face.
