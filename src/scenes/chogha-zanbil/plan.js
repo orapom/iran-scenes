@@ -57,3 +57,9 @@ export function nearest(P, x, z, closed = false) {
   for (let i = 0; i < n; i++) { const [a, b] = seg(P, i), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (L * L))), px = a[0] + dx * t, pz = a[1] + dz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, x: px, z: pz, t: run + t * L, i }; run += L; }
   return best;
 }
+
+// where one line of points first crosses another
+export function crossing(P, Q) {
+  for (let i = 0; i + 1 < P.length; i++) for (let j = 0; j + 1 < Q.length; j++) { const [a, b] = [P[i], P[i + 1]], [c, d] = [Q[j], Q[j + 1]], r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], k = r[0] * s[1] - r[1] * s[0], t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / k, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / k; if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return [a[0] + r[0] * t, a[1] + r[1] * t]; }
+  return null;
+}

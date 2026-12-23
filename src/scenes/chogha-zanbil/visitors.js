@@ -28,3 +28,13 @@ export function grille(m, z, y, w = 1.05, h = 2.5) {
   for (let i = 1; i < 9; i++) m.box(i * L / 9 - 0.008, i * L / 9 + 0.008, y + 0.08, y + h - 0.12, -0.008, 0.008, o); m.back(); m.quiet = q;
 }
 export function build() { const c = solo('today'), m = new Mason(c.feet, 5); grille(m, 0, 0); roped(m, [[1.6, 0.5], [4.6, 0.7], [7.6, 0.4]], () => 0, c.R); return m.mesh(c.brick, 'visitors'); }
+
+// an information panel: a white plate aslant on a grey post with a concrete foot (photos r01, r08, w32); what is written on it is not shown, only its blocks
+export function panel(m) {
+  const q = m.quiet; m.quiet = true; m.box(-0.3, 0.3, -0.25, 0.09, -0.24, 0.24, { mat: M.stone }); m.box(-0.07, 0.07, 0.09, 1.0, -0.03, 0.03, { mat: M.stone, faces: 'EWSN' });
+  const W = 0.44, zs = [0.2, -0.2], ys = [0.94, 1.14], l = Math.hypot(0.4, 0.2), n = [0, 0.4 / l, 0.2 / l], P = (x, t, d) => [x, ys[0] + (ys[1] - ys[0]) * t + n[1] * d, zs[0] + (zs[1] - zs[0]) * t + n[2] * d], plate = (x0, x1, t0, t1, d, mat) => m.quad([P(x0, t0, d), P(x1, t0, d), P(x1, t1, d), P(x0, t1, d)], n, [[x0, t0], [x1, t0], [x1, t1], [x0, t1]], { mat, foot: 0 });
+  plate(-W, W, 0, 1, 0.03, M.gypsum); m.quad([P(-W, 1, 0), P(W, 1, 0), P(W, 0, 0), P(-W, 0, 0)], n.map((c) => -c), [[0, 0], [1, 0], [1, 0.4], [0, 0.4]], { mat: M.stone, ao: 0.8 });
+  for (const [a, b, c] of [[[-W, 0], [W, 0], [0, -n[2], n[1]]], [[W, 1], [-W, 1], [0, n[2], -n[1]]], [[W, 0], [W, 1], [1, 0, 0]], [[-W, 1], [-W, 0], [-1, 0, 0]]]) m.quad([P(...a, 0), P(...b, 0), P(...b, 0.03), P(...a, 0.03)], c, [[0, 0], [1, 0], [1, 0.03], [0, 0.03]], { mat: M.gypsum });
+  plate(-W + 0.05, -0.08, 0.3, 0.78, 0.032, M.stone); for (let i = 0; i < 6; i++) for (const [a, b] of [[-0.02, 0.17], [0.21, 0.39 - (i % 3) * 0.05]]) plate(a, b, 0.74 - i * 0.09, 0.765 - i * 0.09, 0.032, M.bitumen);
+  m.quiet = q; m.each((g, f) => g.box(f, -0.3, 0.3, -0.24, 0.24, 0.09));
+}

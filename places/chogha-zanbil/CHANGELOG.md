@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12: the mound's outline, calmer brickwork, the way in through the wall, huts of reed bundles
+- `today`: the mound's crest after r27, f70 and w40: a small dip behind the stump, a second top, then a long ridge sinking to a low torn edge instead of a deep saddle and a cliff. The
+  narrow stair up the rubble on the north-west (f70); the drains cut through the plinth (w27); the visitors' path passes through the temenos stump between smooth square-ended walls and
+  the thicket is one mass, about twice as high (r28); white information panels; paving in joined patches.
+- Both: brick joints narrower, lighter and filled to differing depth, bricks more uneven in length. The altars' niches are narrower.
+- `complete`: the altars' cornice has an underside (the sky showed through); the griffins modelled anew (paws, beak, feathered wings, mane); reed huts of mats over tied bundles, tents
+  that sag between their poles, with ropes; the steps of the ring wall's gates have closed sides.
+- Reviewed by: independent Opus review of pass 11, `2026-12-23-opus-after-pass11.md` (whole, realism/accuracy: `today` 6/6, `complete` 5.5/6). This pass answers findings 1 to 3, most of 4, 5
+  and 6, and part of 7; finding 8 came from two wrong camera spots of the test, not from the scene. Scores after this pass follow with the next review.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors. Frame time not measured anew (last: pass 11, over budget under load).
+- Left: people without folds and with few poses; goods at doors and on roofs, plaster repairs; the altars' missing top bricks; platforms that look like slabs of concrete; an outer bank too
+  even; the long structure of the north-west court; the temenos' second line and north-east side.
+
 ## 2026-12-23: pass 11: the altars as they stand, a mound with two tops, paving brick by brick, the outer wall
 - Both: the round altars after w37, f73, r01 and w32: one half high with its arched niche, the other a low platform with a stepped recess, a straight wall between; the south-west and
   north-west ones moved to their places on the excavation plan. The low line outside the north-western temples is built (its use unknown).

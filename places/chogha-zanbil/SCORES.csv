@@ -185,3 +185,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T05:42,12c4f2e,10,after,tombs,complete,5.5,6.5,75,claude-opus-5-6,none,code,0,light without a source
 2026-12-23T05:42,12c4f2e,10,after,guardians,complete,6,6,80,claude-opus-5-6,none,code,0,griffin like a toy with horse legs
 2026-12-23T05:42,12c4f2e,10,after,people and camp,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,stiff smooth figures and a thin camp
+2026-12-23T06:05,f1b41c6,11,after,whole,today,6,6,80,claude-opus-5-6,none,code,0,mound outline and approach differ from the photos
+2026-12-23T06:05,f1b41c6,11,after,ziggurat,today,6,6,95,claude-opus-5-6,none,code,0,saddle too deep and a dark upright cliff on the mound
+2026-12-23T06:05,f1b41c6,11,after,gates and stairs,today,6.5,6.5,90,claude-opus-5-6,none,code,0,joints too dark and bricks too even
+2026-12-23T06:05,f1b41c6,11,after,ring wall and courts,today,6,6,85,claude-opus-5-6,none,code,0,paving like printed squares; altar niche too wide
+2026-12-23T06:05,f1b41c6,11,after,temples,today,5.5,6,85,claude-opus-5-6,none,code,0,soft generic wall stumps; one temple 4.5 m too small
+2026-12-23T06:05,f1b41c6,11,after,temenos wall,today,5.5,5.5,80,claude-opus-5-6,none,code,0,wavy banks instead of straight walls; no opening at the approach
+2026-12-23T06:05,f1b41c6,11,after,outer wall and royal quarter,today,5.5,6,80,claude-opus-5-6,none,code,0,even smooth bank and slab-like palace walls
+2026-12-23T06:05,f1b41c6,11,after,ground and plants,today,5.5,5.5,75,claude-opus-5-6,none,code,0,thicket a row of round shrubs; ground too uniform
+2026-12-23T06:05,f1b41c6,11,after,night light,today,6,6,90,claude-opus-5-6,none,code,0,weaker and less orange than the photo
+2026-12-23T06:05,f1b41c6,11,after,whole,complete,5.5,6,85,claude-opus-5-6,none,code,0,city outside the ziggurat bare and uniform
+2026-12-23T06:05,f1b41c6,11,after,ziggurat,complete,6,6,95,claude-opus-5-6,none,code,0,even brick texture over very large faces
+2026-12-23T06:05,f1b41c6,11,after,gates and stairs,complete,6,6,95,claude-opus-5-6,none,code,0,brick too even; gate spot stands in the altar
+2026-12-23T06:05,f1b41c6,11,after,ring wall and courts,complete,5.5,6,90,claude-opus-5-6,none,code,0,altar cornice hangs in the air
+2026-12-23T06:05,f1b41c6,11,after,temples,complete,5,5.5,85,claude-opus-5-6,none,code,0,bare plain walls and courts
+2026-12-23T06:05,f1b41c6,11,after,temenos wall,complete,5.5,6,85,claude-opus-5-6,none,code,0,walls too smooth; second line missing
+2026-12-23T06:05,f1b41c6,11,after,outer wall and royal quarter,complete,5,6,80,claude-opus-5-6,none,code,0,long plain walls and empty roofs
+2026-12-23T06:05,f1b41c6,11,after,ground and plants,complete,5.5,5,75,claude-opus-5-6,none,code,0,little sign of use; paving cut straight on soil
+2026-12-23T06:05,f1b41c6,11,after,night light,complete,5.5,5,85,claude-opus-5-6,none,code,0,one even orange wash; altar flame oversized in gate view
+2026-12-23T06:05,f1b41c6,11,after,interiors,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,sparse rooms; palace III spot black
+2026-12-23T06:05,f1b41c6,11,after,tombs,complete,6,6,85,claude-opus-5-6,none,code,0,joints too dark; bare platform only
+2026-12-23T06:05,f1b41c6,11,after,guardians,complete,6,6,90,claude-opus-5-6,none,code,0,glaze like plastic; griffin largely inferred
+2026-12-23T06:05,f1b41c6,11,after,people and camp,complete,5,5,75,claude-opus-5-6,none,code,0,same smooth bodies; huts plain half cylinders

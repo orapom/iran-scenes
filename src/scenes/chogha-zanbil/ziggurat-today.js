@@ -44,7 +44,7 @@ const FACES = {
   NW: [
     [S1.half, 1.3, 6.1, 7.8, 49.9], [S1.half, 1.3, 6.1, -49.9, -7.8], [42.0, 5.6, 8.9, 6, 42.4, { mat: M.torn, amp: 1.1 }], [42.0, 5.6, 8.9, -42.4, -6, { mat: M.torn, amp: 1.1 }],
     [40.3, 8.8, 10.8, -40.7, 40.7, { proud: 0.1 }], [34.8, 10.8, step([20, 13.2], [-20, 14.0], [-99, 13.4]), -35.2, 35.2],
-    [27.2, 13.8, (s) => 20.7 - Math.abs(s) * 0.05 - (Math.abs(s) > 17 ? (Math.abs(s) - 17) * 0.42 : 0), -27.4, 27.4, { proud: 0.14, amp: 0.45 }],
+    [27.2, 13.8, (s) => 20.9 - 5.2 * Math.min(1, Math.abs(s + 2) / 27) ** 2.2, -27.4, 27.4, { proud: 0.14, amp: 0.4 }],
   ],
   NE: [
     [S1.half, 1.3, step([30, 5.6], [7, 6.0]), 7.8, 49.9], [S1.half, 1.3, step([-26, 6.0], [-99, 5.2]), -49.9, -7.8], [40.3, 6.8, step([4, 9.6], [-99, 10.6]), -40.7, 40.7, { amp: 1.2 }],
@@ -101,7 +101,10 @@ export function makeToday(ground, material) {
   for (const [k, deg] of Object.entries(SIDES)) {
     m.at(0, 0, deg);
     // the plinth's ring, worn at the edge
-    for (const [a, b] of [[-P.half, -4.4], [4.4, P.half - 0.001]]) m.rag(a, b, 0, P.top, P.half - 1.2, P.half, { along: 'x', piece: 1.8, amp: 0.22, faces: 'EWSN', lamp: 0 });
+    // and cut through, a brick wide, where the first stage's rain gutters drain (photo w27)
+    const D = 0.19, cuts = [-P.half, -38.1, -23, -4.4, 4.4, 23, 38.1, P.half - 0.001];
+    for (let i = 0; i + 1 < cuts.length; i++) { if (i === 3) continue; const a = cuts[i] + (i === 1 || i === 2 || i === 5 || i === 6 ? D : 0), b = cuts[i + 1] - (i === 0 || i === 1 || i === 4 || i === 5 ? D : 0); m.rag(a, b, 0, P.top, P.half - 1.2, P.half, { along: 'x', piece: 1.8, amp: 0.22, faces: 'EWSN', lamp: 0 }); }
+    for (const c of [-38.1, -23, 23, 38.1]) for (let i = 0; i < 4; i++) m.box(c - D, c + D, 0, 0.26 + i * 0.3, P.half - 0.42 - i * 0.24, P.half - 0.1 - i * 0.24, { faces: 'St', ao: 0.62 - i * 0.07, solid: false });
     m.box(-4.4, 4.4, 0, P.top, P.half - 1.2, P.half + 0.6, { faces: 'SEWt' });
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, 48, P.half - 1.2, { faces: 't', mat: M.pave });
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
@@ -111,6 +114,10 @@ export function makeToday(ground, material) {
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
     m.back();
   }
+  // a narrow stair between two low cheeks of brick, straight up the rubble over the first terrace of the north-west side, south-west of its gate; use unknown (photos f70, r34)
+  m.at(0, 0, SIDES.NW); { const g = m.world(1, 0)[1] > 0 ? 1 : -1, c = g * 16.5, y = (d) => height(...m.world(c, d)), n = 26, d0 = 45.2, d1 = 39.4;
+    for (let i = 0; i < n; i++) { const a = d0 - (d0 - d1) * i / n, b = d0 - (d0 - d1) * (i + 1) / n, h = Math.max(y(a), y(b)); m.box(c - 0.5, c + 0.5, h - 1, h + 0.1, b, a, { faces: 'St', ao: 0.85, solid: false }); for (const q of [-1, 1]) m.box(c + q * 0.68 - 0.18, c + q * 0.68 + 0.18, h - 1, h + 0.42 + 0.06 * m.R(), b, a, { faces: 'EWSNt', solid: false }); } }
+  m.back();
   // the south-east terrace: retaining walls of plastered mud, two small open stairs, the heap of torn brick (r51)
   m.at(0, 0, SIDES.SE);
   m.box(-42, -39.8, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -39.2); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);

@@ -39,12 +39,12 @@ export const CUTS = [
   { side: 'SW', d0: 27.2, d1: 36.2, w: 1.6, y1: 11.2, y0: 17.3 },
 ];
 
-// the mound over the walls of the third stage: the stump of the temple on the south-west and, across a deep saddle, a second, pointed peak on the
-// north-east, whose ridge runs out to the scarp on the south-east; on the north-west a cliff of coursed core brick. Placed from photos of three sides:
-// w40 (from the south-west: peak 11-15 m right of the stump, its ridge ending at x 27), w35 and f70 (from the west corner: saddle and peak left of the stump), and
-// the classic photograph's crest (peak 21 m right of the middle, NOTES.md#today). [x, z, height, reach]
-const FORM = [[-4, 15, 24.0, 5], [3, 11, 22.4, 5], [-11, 9, 21.8, 6], [-1, -3, 20.6, 7], [8, 1, 20.2, 7], [16, 10, 18.9, 7], [9.5, -18.5, 26.6, 4.2], [15, -19, 25.0, 4], [21, -18, 24.9, 4], [25.5, -17, 23.4, 4], [1, -16, 22.8, 5], [-9, -13, 21.7, 6], [-19, -3, 21.2, 6], [-25.5, 0, 21.3, 5], [-25.5, 13, 20.6, 5], [-25.5, -13, 20.6, 5], [-25, 25, 17.8, 5], [-25, -25, 17.4, 5], [25, 3, 17.8, 6], [22, 20, 16.6, 6], [8, -29, 18.2, 4], [-8, -28, 17.8, 4.5], [22, -28, 17.6, 4], [4, 30, 16.0, 6], [33, -33, 14.4, 5], [33, 0, 14.8, 5], [33, 30, 14.4, 5], [0, -33.5, 14.6, 3], [-33, -33, 14, 5], [-33, 33, 14, 5]];
-const PEAKS = [[9.5, -18.5], [-4, 15]];
+// the mound over the walls of the third stage: the stump of the temple on the south-west and, over a saddle behind it, a second top, from which the crest runs along the
+// north-east side and sinks gently to the east corner, ending in a low torn edge; on the north-west an arched wall of coursed core brick. The second top is placed where the lines
+// of sight of f70 (from the west), r27 (from the south) and w40 (from the south-west; it must be printed the wrong way round, as w35 and f70 have the top on the other side) meet:
+// NOTES.md#today. [x, z, height, reach]
+const FORM = [[-4, 15, 24.0, 5], [3, 11, 22.6, 5], [-9, 6, 22.0, 5], [-15, -4, 24.7, 4.5], [-11, -11, 23.9, 5], [-3, -17, 23.2, 5], [6, -20, 22.4, 5], [15, -21, 21.4, 5], [23, -22, 19.6, 5], [27, -26, 17.2, 4], [0, -3, 21.6, 6], [9, -4, 20.4, 7], [17, -6, 19.0, 6], [16, 10, 18.4, 7], [25, 3, 17.0, 6], [22, 20, 16.4, 6], [-21, -2, 22.2, 4], [-25.5, -4, 20.8, 4], [-25.5, 9, 19.8, 5], [-25.5, -16, 19.2, 5], [-20, 14, 20.2, 5], [-25, 25, 17.0, 5], [-25, -25, 16.8, 5], [8, -29, 17.6, 4], [-8, -28, 17.8, 4.5], [22, -28, 16.8, 4], [4, 30, 16.0, 6], [33, -33, 14.4, 5], [33, 0, 14.6, 5], [33, 30, 14.4, 5], [0, -33.5, 14.6, 3], [-33, -33, 14, 5], [-33, 33, 14, 5]];
+const PEAKS = [[-15, -4], [-4, 15]];
 function mound(x, z) {
   let a0 = 0, b0 = 1e-9; for (const [px, pz, y, r] of FORM) { const d2 = ((x - px) ** 2 + (z - pz) ** 2) / (r * r), w = 1 / (d2 * d2 + 0.12); a0 += w * y; b0 += w; } let h = a0 / b0;
   const [d1, d2] = PEAKS.map(([px, pz]) => Math.hypot(x - px, z - pz)), [cx, cz] = PEAKS[d1 < d2 ? 0 : 1], near = Math.min(d1, d2), v = Math.min(1, Math.max(0, (25 - h) / 10));
@@ -55,8 +55,8 @@ function mound(x, z) {
   const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(0.14, 0.34, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
   h += rough * (led * 1.15 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.17);
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
-  const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(20.5, 18, z) * smooth(-33, -30, z);
-  if (on > 0 && x > lip - 1) { const foot = 14.3 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
+  const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(6, -2, z) * smooth(-33, -30, z);
+  if (on > 0 && x > lip - 1) { const foot = 14.9 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
   return h;
 }
 

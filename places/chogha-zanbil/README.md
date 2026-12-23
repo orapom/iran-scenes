@@ -89,6 +89,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
   the outer wall, today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
+- The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60.
 - Three doorways of today's ruins cannot be stepped through.
 - Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
 - Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by

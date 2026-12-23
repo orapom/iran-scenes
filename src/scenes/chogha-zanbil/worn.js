@@ -1,6 +1,7 @@
 // What rain leaves of an earth wall: a stump with a rounded, uneven top, washed shoulders, sides that lean out, and a skirt of
 // its own mud at the foot (photos r22, r39). One continuous height over the whole plan, so that pieces of wall that meet join.
 //   worn(m, [x0, z0, x1, z1], { base, foot, h, solid(x, z), N, S, W, E, mat })
+//   neat: a stretch freshly coated by the keepers, with a level top
 //   N S W E: the stretches of each side that look out, [[from, to], ...]; absent = all of it, [] = none
 import { simplex2, fbm2 } from './noise.js';
 import { M } from './mason.js';
@@ -23,8 +24,8 @@ export function worn(m, [x0, z0, x1, z1], o) {
   const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
   const top = (x, z) => {
     const [wx, wz] = m.world(x, z), // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
-      v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
-      k = 0.52 + 0.2 * st + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
+      v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
+      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
     return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));

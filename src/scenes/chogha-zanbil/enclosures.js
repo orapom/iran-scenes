@@ -6,7 +6,7 @@ import { inHollow } from './land.js';
 import { worn } from './worn.js';
 import { flight } from './ziggurat-today.js';
 import { place } from './footing.js';
-import { RING, RING_GATES, TEMENOS, TEMENOS_GATES, OUTER, OUTER_GATES, INNER, EDGE, BLOCK, OUTWORKS, nearest } from './plan.js';
+import { RING, RING_GATES, TEMENOS, TEMENOS_GATES, OUTER, OUTER_GATES, INNER, EDGE, BLOCK, OUTWORKS, TRACK, crossing, nearest } from './plan.js';
 import { lamp } from './lamps.js';
 import { solo } from './solo.js';
 
@@ -29,10 +29,10 @@ export function along(m, line, gates, o) {
       for (let j = 0; j < k; j++) {
         const p = s0 + (s1 - s0) * j / k, q = s0 + (s1 - s0) * (j + 1) / k; if (q - p < 0.05) continue; const cx = a[0] + ux * (p + q) / 2, cz = a[1] + uz * (p + q) / 2, len = q - p, F = o.span ? [-0.5, -0.25, 0, 0.25, 0.5].map((u) => o.foot(cx + ux * len * u, cz + uz * len * u)) : [o.foot(cx, cz)], f = Math.min(...F); m.at(cx, cz, deg);   // (`span`: on uneven ground a piece stands on its lowest point and is as high as the wall over its highest)
         const h = o.top(cx, cz, Math.max(...F)); if (h == null) { m.back(); continue; }
-        if (o.worn) { const t = o.t / 2, pad = (j === 0 ? 0 : 1), end = (j === k - 1 ? 0 : 1); worn(m, [-len / 2, -t, len / 2, t], { base: f - 1.2, foot: f, h, step: o.t > 3 ? 1.1 : 1.6, bite: o.t > 3 ? 0.34 : 0, solid: (x, z) => Math.abs(z) < t && x > -len / 2 - pad && x < len / 2 + end, W: pad ? [] : undefined, E: end ? [] : undefined }); }
+        if (o.worn) { const t = o.t / 2, pad = (j === 0 ? 0 : 1), end = (j === k - 1 ? 0 : 1); worn(m, [-len / 2, -t, len / 2, t], { base: f - 1.2, foot: f, h, step: o.t > 3 ? 1.1 : 1.6, bite: o.t > 3 && !o.neat?.(cx, cz) ? 0.34 : 0, neat: o.neat?.(cx, cz), solid: (x, z) => Math.abs(z) < t && x > -len / 2 - pad && x < len / 2 + end, W: pad ? [] : undefined, E: end ? [] : undefined }); }
         else if (o.rag) m.rag(-len / 2, len / 2, f - 1.2, h, -o.t / 2, o.t / 2, { along: 'x', piece: o.rag, amp: o.amp ?? 0.15, lamp: o.lamp ?? 0 });
         else { m.box(-len / 2, len / 2, f - 1.2, h, -o.t / 2, o.t / 2, { faces: 'NSt', foot: f, lamp: o.lamp ?? 0 }); if (o.cren) m.crenels(-len / 2, len / 2, h, -o.t / 2, o.t / 2, { pitch: o.pitch ?? 1.4, edges: o.edges ?? 'NS' }); }
-        if (o.butt && len > (o.bw ?? 2.6)) { const c = Math.max(1, Math.round(len / o.butt)); for (let u = 0; u < c; u++) { const x = -len / 2 + (u + 0.5) * len / c, w = (o.bw ?? 2.6) / 2, d = o.bd ?? 0.4; for (const g of o.both === false ? [o.side ?? 1] : [-1, 1]) if (o.worn) worn(m, g > 0 ? [x - w, o.t / 2 - 0.4, x + w, o.t / 2 + d] : [x - w, -o.t / 2 - d, x + w, -o.t / 2 + 0.4], { base: f - 1.2, foot: f, h: h + 0.05 }); else m.box(x - w, x + w, f - 1.2, h - (o.rag ? 0.1 : 0.004), g > 0 ? o.t / 2 : -o.t / 2 - d, g > 0 ? o.t / 2 + d : -o.t / 2, { faces: g > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: o.lamp ?? 0 }); } }
+        if (o.butt && len > (o.bw ?? 2.6)) { const c = Math.max(1, Math.round(len / o.butt)); for (let u = 0; u < c; u++) { const x = -len / 2 + (u + 0.5) * len / c, w = (o.bw ?? 2.6) / 2, d = o.bd ?? 0.4; for (const g of o.both === false ? [o.side ?? 1] : [-1, 1]) if (o.worn) worn(m, g > 0 ? [x - w, o.t / 2 - 0.4, x + w, o.t / 2 + d] : [x - w, -o.t / 2 - d, x + w, -o.t / 2 + 0.4], { base: f - 1.2, foot: f, h: h + 0.05, neat: o.neat?.(cx, cz) }); else m.box(x - w, x + w, f - 1.2, h - (o.rag ? 0.1 : 0.004), g > 0 ? o.t / 2 : -o.t / 2 - d, g > 0 ? o.t / 2 + d : -o.t / 2, { faces: g > 0 ? 'SEWt' : 'NEWt', foot: f, lamp: o.lamp ?? 0 }); } }
         m.back();
       }
     }
@@ -46,7 +46,7 @@ export function makeEnclosures(c) {
   // a gate: two towers and, whole, the passage's lintel. In its own frame: x along the wall, z out of it
   const gate = (H, D, dh) => (g, f, k) => {
     const w = g.w / 2;
-    if (g.at && RING_GATES.includes(g) && !g.room) { const [ox, oz] = place(k.f, 0, 6.5), out = inHollow(ox, oz) ? -1 : 1, y1 = L.land(...place(k.f, 0, 1.4 * out)); k.at(0, 0, out > 0 ? 180 : 0); flight(k, 4.4, -0.05, 0, y1, w, 9); k.back(); }   // down from the plain to the court
+    if (g.at && RING_GATES.includes(g) && !g.room) { const [ox, oz] = place(k.f, 0, 6.5), out = inHollow(ox, oz) ? -1 : 1, y1 = L.land(...place(k.f, 0, 1.4 * out)); k.at(0, 0, out > 0 ? 180 : 0); flight(k, 4.4, -0.05, 0, y1, w, 9, 0, { base: -0.1, faces: 'WNSt' }); k.back(); }   // down from the plain to the court
     if (g.bare) return;   // (a building stands in the gap)
     if (!g.tower) { if (!now) if (g.room) { k.box(-w - 0.2, w + 0.2, 2.75, 3.0, -D / 2 - 0.05, D / 2 + 0.05, { mat: M.wood, faces: 'NSEWu', solid: false, ao: 0.8 }); k.lintel(-w, w, 3.0, 4.7, -D / 2, D / 2, false); } else k.lintel(-w, w, f + 4.1, f + H, -D / 2, D / 2, true); return; }
     const T = g.tower, d = g.deep ? g.deep / 2 : D / 2 + T * 0.34; k.at(0, g.off ?? 0, 0);
@@ -66,9 +66,11 @@ export function makeEnclosures(c) {
     mass(x, BLOCK.x1, z0, z1); if (!now) m.crenels(BLOCK.x0, BLOCK.x1, H, z0, z1, { pitch: 1.4, edges: 'S', solid: false }); }
   // the temenos: bays of 9 m between small towers on its outer face, thickest on the south-east
   const lost = (x, z) => (x > 152 && z > 72) || (x < -150 && x > -225 && z > 160 && x > -160) || (x < -36 && x > -84 && z > 175) || (x < -219 && z > 88 && z < 108);
-  along(m, TEMENOS, TEMENOS_GATES, { closed: true, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 21, bw: 5, bd: 2.4, both: false, side: -1, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
+  // today the visitors' way goes through a gap cut in the stump; the stretches beside it are coated smooth, level, with square ends (photo r28)
+  const way = now ? [TEMENOS, INNER].map((l, k) => ({ id: 'way', at: crossing(TRACK, l), w: k ? 4.6 : 4, bare: true })) : [], neat = (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 30;
+  along(m, TEMENOS, [...TEMENOS_GATES, ...way.slice(0, 1)], { closed: true, neat, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 21, bw: 5, bd: 2.4, both: false, side: -1, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
   // the thinner wall inside its south-east stretch, open on the way in by the tower of Nur-kiprat
-  along(m, INNER, [], { t: 1.2, foot: lvl, top: (x, z, f) => (z > -46 && z < -39 ? null : f + (now ? 0.55 : 3.2)), worn: now, piece: 12 });
+  along(m, INNER, way.slice(1), { neat, t: 1.2, foot: lvl, top: (x, z, f) => (z > -46 && z < -39 ? null : f + (now ? 0.55 : 3.2)), worn: now, piece: 12 });
   for (const l of EDGE) along(m, l, [], { t: 0.9, foot: lvl, top: (x, z, f) => f + (now ? 0.42 : 1.1), worn: now, piece: 7 });   // (what it was is not known; a low wall that holds back the plain is taken here)
   for (const [x, a, b, t] of OUTWORKS) { m.at(x, (a + b) / 2, 90); const f = lvl(x, (a + b) / 2), l = (b - a) / 2; if (now) worn(m, [-l, -t / 2, l, t / 2], { base: f - 1.2, foot: f, h: f + 0.8, step: 1.4 }); else { m.box(-l, l, f - 1.2, f + 3.6, -t / 2, t / 2, { foot: f, lamp: 0.5 }); m.crenels(-l, l, f + 3.6, -t / 2, t / 2, { pitch: 1.3 }); } m.back(); }
   c.lamps?.push(...(m.lamps || []));

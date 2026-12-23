@@ -14,9 +14,9 @@ export function brickTextures(S = 1024) {
   const nn = (x, y) => nz[(y & 255) * N + (x & 255)];
   const rows = [];
   for (let j = 0; j < NR; j++) {
-    const w = Array.from({ length: NC }, () => 0.75 + r() * 0.55), sum = w.reduce((a, b) => a + b), off = (j % 2) * 0.5 / NC + (r() - 0.5) * 0.03, e = [off]; let s = off;
+    const w = Array.from({ length: NC }, () => 0.62 + r() * 0.8), sum = w.reduce((a, b) => a + b), off = (j % 2) * 0.5 / NC + (r() - 0.5) * 0.03, e = [off]; let s = off;
     for (const v of w) e.push(s += v / sum);
-    rows.push({ e, b: w.map(() => ({ tone: r(), gapL: 0.004 + r() * r() * 0.012, gapR: 0.004 + r() * r() * 0.012, gT: 0.007 + r() * 0.007, gB: 0.005 + r() * 0.006, tilt: (r() - 0.5) * 0.007, sink: r() < 0.12 ? 0.45 + r() * 0.3 : 0.82 + r() * 0.18, cx: r(), cy: r(), cr: r() < 0.45 ? 0.012 + r() * 0.03 : 0, round: 0.010 + r() * 0.012 })) });
+    rows.push({ e, b: w.map(() => ({ tone: r(), gapL: 0.004 + r() * r() * 0.012, gapR: 0.004 + r() * r() * 0.012, gT: 0.004 + r() * 0.007, gB: 0.003 + r() * 0.006, tilt: (r() - 0.5) * 0.011, sink: r() < 0.12 ? 0.45 + r() * 0.3 : 0.82 + r() * 0.18, cx: r(), cy: r(), cr: r() < 0.6 ? 0.012 + r() * 0.03 : 0, round: 0.012 + r() * 0.018 })) });
   }
   const H = new Float32Array(S * S), px = new Uint8Array(S * S * 4), nm = new Uint8Array(S * S * 4), [W, HH] = TILE, ch = HH / NR;
   for (let y = 0; y < S; y++) {
@@ -30,7 +30,7 @@ export function brickTextures(S = 1024) {
       let t = Math.min(1, Math.max(0, d / b.round)); t = Math.sqrt(1 - (1 - t) * (1 - t));
       let h = t * b.sink, chip = 0;
       if (b.cr) { const q = Math.hypot(fx - b.cx * wx, fy - Math.round(b.cy) * ch) + n2 * 0.02; chip = Math.min(1, Math.max(0, (b.cr - q) / 0.01)); h *= 1 - 0.55 * chip; }
-      h += (n1 * 0.10 + n2 * 0.16) * (0.4 + 0.6 * t); if (d <= 0) h += 0.10 + n2 * 0.5;
+      h += (n1 * 0.10 + n2 * 0.16) * (0.4 + 0.6 * t); if (t < 0.75) { const f = nn(x >> 3, (y >> 3) + 40) * 0.7 + nn(x >> 1, y >> 1) * 0.3, fill = Math.min(0.78, Math.max(0.06, (f - 0.36) * 2.6)); h = Math.max(h, fill + n1 * 0.12); }   // the joints are filled to very different depths: flush with dust and old mortar here, washed out there (photos r02, w38)
       const i = y * S + x; H[i] = h;
       px[i * 4] = Math.max(0, Math.min(255, h * 235)); px[i * 4 + 1] = Math.max(0, Math.min(255, (b.tone * 0.8 + 0.1 + n2 * 0.3) * 255)); px[i * 4 + 2] = Math.max(0, Math.min(255, (nn(x * 3, y * 3) * 0.6 + nn(x, y) * 0.4) * 255)); px[i * 4 + 3] = chip * 255;
     }

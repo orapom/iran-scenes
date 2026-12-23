@@ -51,7 +51,7 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, c * vec3(1.10, 0.86, 0.76), smoothstep(mix(0.3, 0.55, uAge), 0.85, texture2D(uD, wp * 0.045 + 0.7).a) * mix(0.2, 0.55, uAge));     // redder stretches
           c = mix(c, vec3(0.56, 0.47, 0.26), smoothstep(0.80, 0.97, b.g) * 0.4 * uAge);                                  // a yellow-green overfired brick here and there
           c *= 0.88 + 0.24 * b.b; c = mix(c, c * 1.2, b.a * 0.3); { float sn = texture2D(uD, wp * vec2(0.028, 0.041) + 0.55).a; c *= mix(vec3(1.0), mix(vec3(0.80, 0.75, 0.72), vec3(1.10, 1.07, 1.02), smoothstep(mix(0.2, 0.36, uAge), mix(0.8, 0.62, uAge), sn)), mix(0.55, 1.0, uAge)); }
-          c = mix(mix(vec3(0.40, 0.27, 0.175), vec3(0.27, 0.175, 0.115), uAge) * (0.75 + 0.5 * b.b), c, mCav);                                                 // mud in the joints
+          c = mix(mix(vec3(0.44, 0.30, 0.20), vec3(0.34, 0.225, 0.15), uAge) * (0.75 + 0.5 * b.b), c, mCav);                                                 // mud in the joints
           float far = smoothstep(40.0, 160.0, mDist); c *= mix(1.0, 0.90, far);
           // courses that weathered back or were relaid: level bands, seen from afar as in the photographs
           float cr = floor(vT.y / 0.105); c *= 0.93 + 0.14 * hash12(vec2(cr, 3.0));
@@ -102,12 +102,12 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, vec3(0.50, 0.375, 0.265) * (0.86 + 0.25 * B.r) * (0.9 + 0.2 * C.r), dust); mNuv = vT * 0.7; mBump = 0.3;
           if (uAge > 0.5) {                                // most of the court is trodden earth; the slabs show in patches, cracked and with some gone (photos r31, w32)
             vec2 cl = floor(vT / 0.38), cp = (cl + 0.5) * 0.38; float h1 = hash12(cl + 7.0), h2 = hash12(cl + 31.0);   // each brick lies there or is gone as a whole, more of them gone towards the edge of a patch
-            float n1 = textureLod(uD, cp * 0.021 + 0.4, 0.0).a * 0.66 + textureLod(uD, cp * 0.085, 0.0).a * 0.34, lie = smoothstep(0.44, 0.60, n1), fw = fwidth(vT.x) + fwidth(vT.y), nearB = 1.0 - smoothstep(0.10, 0.34, fw), there = mix(smoothstep(0.2, 0.8, lie), step(h1 * 0.96 + 0.03, lie), nearB), hole = 1.0 - there;
+            float n1 = textureLod(uD, cp * 0.021 + 0.4, 0.0).a * 0.82 + textureLod(uD, cp * 0.085, 0.0).a * 0.18, lie = smoothstep(0.475, 0.545, n1), fw = fwidth(vT.x) + fwidth(vT.y), nearB = 1.0 - smoothstep(0.10, 0.34, fw), there = mix(smoothstep(0.2, 0.8, lie), step(h1 * 0.96 + 0.03, lie), nearB), hole = 1.0 - there;
             vec2 lp = fract(vT / 0.38) - 0.5 + (B.rg - 0.5) * 0.05; float chip = nearB * step(0.55, h2) * smoothstep(0.62 + 0.16 * h1, 0.66 + 0.16 * h1, abs(lp.x) + abs(lp.y) + (C.r - 0.5) * 0.25) * step(0.0, (h2 > 0.78 ? lp.x : -lp.x) * (h1 > 0.4 ? lp.y : -lp.y)); hole = max(hole, chip);
             vec2 cv = vec2(cos(h2 * 6.28), sin(h2 * 6.28)); float crk = h1 > 0.55 ? 1.0 - smoothstep(0.006, 0.02 + fw, abs(dot(lp, cv) + (texture2D(uD, vT * 0.9).a - 0.5) * 0.3)) : 0.0; crk *= nearB;
             float ck = crk; float slab = 1.0 - hole;
             vec3 earth = mix(vec3(0.52, 0.395, 0.285), vec3(0.67, 0.535, 0.405), 0.3 * A.a + 0.45 * texture2D(uD, wp * 0.034 + 0.7).a + 0.25 * B.r) * (0.88 + 0.24 * C.r);
-            vec3 sl = mix(vec3(0.44, 0.265, 0.175), vec3(0.66, 0.46, 0.32), t.y) * (0.82 + 0.36 * C.r) * mix(0.84, 1.14, h2) * (1.0 - 0.6 * max(t.x, ck)); sl = mix(sl, earth, smoothstep(0.52, 0.7, B.a * 0.6 + A.a * 0.4) * 0.45 + 0.12); earth *= 1.0 - 0.22 * lie * hole; c = mix(earth, sl, slab * (0.72 + 0.28 * C.g)); mBump = mix(0.42, 0.3, slab); }
+            vec3 sl = mix(vec3(0.44, 0.265, 0.175), vec3(0.66, 0.46, 0.32), t.y) * (0.82 + 0.36 * C.r) * mix(0.84, 1.14, h2) * (1.0 - 0.6 * max(t.x, ck)); sl = mix(sl, earth, smoothstep(0.52, 0.7, B.a * 0.6 + A.a * 0.4) * 0.45 + 0.12); earth *= 1.0 - 0.16 * smoothstep(0.02, 0.5, lie) * hole; c = mix(earth, sl, slab * (0.72 + 0.28 * C.g)); mBump = mix(0.42, 0.3, slab); }
         } else if (mId == 15 || mId == 16) {               // one glazed figure: crazed glaze, worn to the clay on its edges
           c = mix(mId == 15 ? vec3(0.09, 0.25, 0.19) : vec3(0.05, 0.16, 0.28), mId == 15 ? vec3(0.24, 0.42, 0.31) : vec3(0.15, 0.32, 0.42), B.r * 0.6 + C.r * 0.4);
           float wr = smoothstep(0.62, 0.82, C.a * 0.6 + B.g * 0.5); c = mix(c, vec3(0.44, 0.33, 0.23), wr); mRough = mix(0.3, 0.9, wr); mNuv = vT * 0.6; mBump = 0.12;
@@ -165,7 +165,7 @@ export function masonry({ age = 1 } = {}) {
         { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-14';
+  mat.customProgramCacheKey = () => 'cz-masonry-17';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }

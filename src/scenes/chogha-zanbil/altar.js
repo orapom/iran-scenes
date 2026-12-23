@@ -8,7 +8,7 @@ export const meta = {
   id: 'chogha-zanbil/altar', name: { fa: 'محراب گرد', en: 'Round altar' }, kind: 'building-part', place: 'chogha-zanbil', made: 'code',
   size: { w: 7, d: 7, h: 2.7 }, sources: ['NOTES.md#courts'], budget: { tris: 2400 },
 };
-const R = 2.45, Y0 = 0.72, LOW = 1.32, HIGH = 2.72, NW = 0.56, NY = 1.62, DEEP = 0.5;   // drum; the top of its foot, of its low and its high half; the arched niche: half its width, its crown, its depth
+const R = 2.45, Y0 = 0.72, LOW = 1.32, HIGH = 2.72, NW = 0.46, NY = 1.62, DEEP = 0.5;   // drum; the top of its foot, of its low and its high half; the arched niche: half its width, its crown, its depth
 const D = Math.PI / 180, pol = (a, r) => [Math.sin(a * D) * r, Math.cos(a * D) * r];   // angles in degrees from the side that looks away from the ziggurat (+z) towards +x
 export const turn = (x, z) => (Math.abs(x) > Math.abs(z) ? (x > 0 ? -90 : 90) : z > 0 ? 0 : 180);
 // where the fire of the finished altar burns: on its low half, before the straight wall
@@ -41,7 +41,11 @@ export function altar(m, x, z, now, low = false) {
     // the straight wall over the low half
     const [e, f] = [pol(-45, R), pol(135, R)], k = -Math.SQRT1_2; m.quad([[f[0], LOW - 0.05, f[1]], [e[0], LOW - 0.05, e[1]], [e[0], top, e[1]], [f[0], top, f[1]]], [k, 0, k], [[0, LOW], [2 * R, LOW], [2 * R, top], [0, top]], o);
     for (const d of [0, -90]) { m.at(0, 0, d); niche(m, top, o); m.back(); }
-    if (!now) { m.quiet = true; const C = [...arcTo(-45, 135, R + 0.12), [-pol(-45, 0.09)[1] + pol(135, R + 0.12)[0], pol(135, R + 0.12)[1] - 0.09, 1], [pol(-45, R + 0.12)[0] - 0.09, pol(-45, R + 0.12)[1] - 0.09, 1], [...pol(-45, R + 0.12), 1]]; block(m, C, top, top + 0.2, o, undefined, [0.3, 0.3]); }
+    if (!now) { m.quiet = true; const C = [...arcTo(-45, 135, R + 0.12), [-pol(-45, 0.09)[1] + pol(135, R + 0.12)[0], pol(135, R + 0.12)[1] - 0.09, 1], [pol(-45, R + 0.12)[0] - 0.09, pol(-45, R + 0.12)[1] - 0.09, 1], [...pol(-45, R + 0.12), 1]]; block(m, C, top, top + 0.2, o, undefined, [0.3, 0.3]);
+      // its underside, a hand wide, round the arc and along the straight wall
+      const under = (a, b, c, d) => m.quad([[a[0], top, a[1]], [b[0], top, b[1]], [c[0], top, c[1]], [d[0], top, d[1]]], [0, -1, 0], [[0, 0], [0.4, 0], [0.4, 0.12], [0, 0.12]], { ao: 0.76 }), I = arcTo(-45, 135, R - 0.03), O = arcTo(-45, 135, R + 0.12);
+      for (let i = 0; i + 1 < I.length; i++) under(I[i], I[i + 1], O[i + 1], O[i]);
+      const w0 = O[0], w1 = O[O.length - 1]; under([w1[0] + 0.06, w1[1] + 0.06], [w0[0] + 0.06, w0[1] + 0.06], C[C.length - 2], C[C.length - 3]); }
     else m.rag(-3.0, -2.35, Y0 - 0.02, Y0 + 0.42, 0.2, 1.1, { amp: 0.2, piece: 0.5 });   // a low remnant at the drum's foot (w32)
   }
   m.quiet = q; m.back(); m.mat = was;
