@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, third step: surfaces by numbers: truer glaze, rosy paving, weathered walls and used grounds
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass12-first-step-orchestrator.md`: surfaces and light everywhere) and the scores after pass 11 (points 3 and 10). The builder measured the same fields on photo and frame (mean lightness, chroma in Lab) and looked at them side by side, day and night.
+- **Tile of the front, sides, bands and shafts:** had been greyed to half its colour after one rainy photo. Now by the sunlit ones: strips of the front L 48, chroma 8 before; 61 and 11 now; photos 59 to 70 and 12 to 13. The shared glaze (`src/lib/shrine/glaze.js`) lays every tile a little tilted and toned, with joints and chips; the sun's sheen breaks up on it.
+- **Recesses:** iwan, porch and galleries by day half as bright as before beside the lit front, as on bl09 and mh-04.
+- **Paving of court and square:** buff with rosy, salmon and grey slabs, worn patches, stains, some slabs polished and some not: square L 67, a 3, b 14 before; 72, 4, 11 now; bl08 80, 4, 10.
+- **Walls** (brick, render, stone, plaster): streaks of rain from the eaves, grey splash at the foot, paler stretches. **Yards, car park, street:** bays poured anew, water stains with a rim, dark drops, tracks.
+- **What was done differently:** numbers before taste. The reviews had said "greyed" in five passes; one measurement of both pictures showed how much, and which photo had misled us.
+- **Cost:** none that can be measured beside the live version on the same machine.
+- **Left:** the dome is ochre beside bl08 (chroma 19 against 9), though not beside c2017-3; mirror work does not mirror; the zarih's metal and the red light behind its grille.
+
 ## 2026-12-23: pass 12, second step: sura 105 drawn after the original, the great iwan's side walls
 - **Reviewed by:** the orchestrator (pass 11, second step, points 2 and 3), a blind reading of the letters (`reviews/2026-12-23-pass12-read-back-fil.md`); the builder laid the drawing over the photo and looked at both at the same size.
 - **Sura 105, the front's left panel:** no font any more: about 330 strokes and marks read off c2018 at full size, laid down with a pen of our own: two interlaced storeys, the close fence of uprights, the long stroke through the middle, which had been a mere line before and is the yeh of «في». The field with its cusps, gold edge, scrolls, rosettes and gold clouds after the same photo.
