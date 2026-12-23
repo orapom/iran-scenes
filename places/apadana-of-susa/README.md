@@ -40,7 +40,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | scrub and weeds | `scrub.js`, `trees.js` | thicket outlines read off the satellite view; weeds only near the eye |
 | door leaves | `doors.js` | cedar boards with bronze bands |
 | people | `crowd.js`, `dress.js` | `src/lib/people.js`, with Persian dress after the glazed friezes |
-| site map | `sitemap.js` | a floor for each era |
+| site map | `sitemap.js` | one floor on the real land; each area belongs to an era |
 
 ## Day and night
 By night today's site is dark, with the town's windows and street lamps beyond; in the complete palace braziers light the

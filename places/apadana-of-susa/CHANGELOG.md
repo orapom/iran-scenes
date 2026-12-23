@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the site map, one floor for both states
+- **Changed:** the two states are no longer two floors of the map. It has one floor on the real land of the state on screen, and
+  shows only that state's areas, roads and river; it changes with the era switch.
+- **Checked:** phone 375×812, both states, full and corner map; the full map in 3D and 2D; the switch with the map open;
+  console clean.
+- **Reviewed by:** nobody yet beyond the owner's remark that the old map looked wrong on a phone.
+- **Left:** nothing known on the map itself; unbuilt parts stay grey.
+
 ## 2026-12-23: pass 2, after the first independent review
 - **What was missing:** compared with the satellite view and photos again; thickets, weeds, the pit's upright faces and the thin
   wall lines round the hall were added. Still missing: see README.md, "Known gaps".
