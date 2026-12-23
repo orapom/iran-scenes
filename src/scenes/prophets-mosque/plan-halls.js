@@ -1,7 +1,7 @@
 // The plan of the two Saudi enlargements inside their outline: the 6 m column grid, the squares of the 27 sliding domes,
 // the two open courts of the first enlargement and the gates. The domes, courts and the line between the two enlargements
 // are read from the straight-down photo air04 fitted to the OSM outline (good to 2-3 m) and moved to the nearest grid line.
-import { SAUDI } from './plan.js';
+import { SAUDI, MINARETS } from './plan.js';
 export const meta = {
   id: 'prophets-mosque/plan-halls', name: { fa: 'نقشهٔ شبستان‌های سعودی', en: 'Plan of the Saudi halls' }, kind: 'terrain', place: 'prophets-mosque', made: 'code',
   size: { w: 417, d: 243, h: 0 }, sources: ['places/prophets-mosque/NOTES.md#halls'], budget: { tris: 4000 },
@@ -16,7 +16,7 @@ const steps = (a, b, s) => { const n = Math.max(1, Math.round(Math.abs(b - a) / 
 export const XL = [...steps(-212, -158, 6), ...DX.slice(0, 3).flatMap((c) => at4(c)), ...steps(-82.8, 85.2, 6), 85.2, ...DX.slice(3).flatMap((c) => at4(c)), ...steps(165.6, 213.6, 6)];
 export const ZL = [...steps(-57.7, -87.7, 6), ...DZ.flatMap((c, i) => [...at4(c, -1).slice(0, i < 3 ? 3 : 4), ...(i < 3 ? steps(c - 9, DZ[i + 1] + 9, 6.3) : [])]), ...steps(-267.6, -309.6, 6)];
 // [x0, x1, z0 (south), z1 (north)]
-export const COURTS = [[-22.8, 25.2, -73.4, ZL.find((z) => z < -111)], [-22.8, 25.2, ZL.find((z) => z < -130), ZL.find((z) => z < -166)]];
+export const COURTS = [[-22.8, 25.2, -74.9, ZL.find((z) => z < -111)], [-22.8, 25.2, ZL.find((z) => z < -130), ZL.find((z) => z < -166)]];
 export const FIRST = { x0: -58.8, x1: 61.2, z1: -211.5 };   // the first enlargement, inside the U of the second
 export const COURT_UMB = COURTS.flatMap(([x0, , , z1]) => [0, 1, 2].flatMap((i) => [0, 1].map((j) => [x0 + 8 + 16 * i, z1 + 27 - 18 * j])));
 
@@ -69,10 +69,10 @@ export const SGATES = [
 // the wall as runs [ax, az, bx, bz] without the gates (and without the side open to the old hall); gates get their facing
 export const RUNS = [];
 SAUDI.forEach(([ax, az], i) => {
-  const [bx, bz] = SAUDI[(i + 1) % SAUDI.length]; if (az > -73.5 && ax === -44.4) return; if (ax > 45 && ax < 51 && az > -72 && bx < 60) return;
+  const [bx, bz] = SAUDI[(i + 1) % SAUDI.length]; if (ax === -47.2 || (ax === 43.2 && az < -72.5)) return;   // the old hall stands there
   const L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L, cut = [];
   for (const g of SGATES) { const t = (g.at[0] - ax) * dx + (g.at[1] - az) * dz, off = Math.abs((g.at[0] - ax) * -dz + (g.at[1] - az) * dx); if (t > 1 && t < L - 1 && off < 0.8) { cut.push([t - gap(g), t + gap(g)]); g.n = [-dz, dx]; g.at = [ax + dx * t, az + dz * t]; } }
-  let s = ax === 45.1 ? 6 : 0; for (const [a, b] of [...cut.sort((p, q) => p[0] - q[0]), [L, L]]) { if (a - s > 0.4) RUNS.push([ax + dx * s, az + dz * s, ax + dx * a, az + dz * a]); s = b; }
+  let s = ax === 43.2 ? 0.7 : 0; for (const [a, b] of [...cut.sort((p, q) => p[0] - q[0]), [L, L]]) { if (a - s > 0.4) RUNS.push([ax + dx * s, az + dz * s, ax + dx * a, az + dz * a]); s = b; }
 });
 
 // The moving stairs up to the roof, six on the visitors' map: by doors 6, 15, 27 and 36 and in the middle block of either long side, where the
@@ -85,15 +85,17 @@ export const inEsc = (x, z, m = 0) => ESCALATORS.some((e) => { const [a, b, c, d
 const inWay = (x, z) => SGATES.some((g) => { if (!g.n) return false; const u = x - g.at[0], v = z - g.at[1], t = -(u * g.n[0] + v * g.n[1]), s = Math.abs(u * g.n[1] - v * g.n[0]); return t > -1 && t < (g.big ? 7.5 : 4.5) && s < (g.big ? 3.7 : 2.6); });
 
 // a ceiling square that the outer wall cuts: the largest piece of it that lies inside (on a 12 x 12 raster), without a chandelier
-const N12 = 12, within = (q) => { const [x, z, sx, sz] = q, in4 = (u, v) => [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]].every(([a, b]) => inPoly(u + a, v + b)), on = (i, j) => in4(x + ((i + 0.5) / N12 - 0.5) * 6 * sx, z + ((j + 0.5) / N12 - 0.5) * 6 * sz), M = Array.from({ length: N12 }, (_, j) => Array.from({ length: N12 }, (_, i) => on(i, j))); if (M.every((r) => r.every(Boolean))) return q;
+const EDGE = SAUDI.map(([a, b], i) => { const [c, d] = SAUDI[(i + 1) % SAUDI.length]; return [Math.min(a, c), Math.max(a, c), Math.min(b, d), Math.max(b, d)]; });
+const N12 = 12, within = (q) => { const [x, z, sx, sz] = q, u = 3 * sx + 0.7, w = 3 * sz + 0.7; if (!EDGE.some(([a, b, c, d]) => b > x - u && a < x + u && d > z - w && c < z + w)) return q;   // most lie far from any wall
+  const in4 = (u, v) => [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]].every(([a, b]) => inPoly(u + a, v + b)), on = (i, j) => in4(x + ((i + 0.5) / N12 - 0.5) * 6 * sx, z + ((j + 0.5) / N12 - 0.5) * 6 * sz), M = Array.from({ length: N12 }, (_, j) => Array.from({ length: N12 }, (_, i) => on(i, j))); if (M.every((r) => r.every(Boolean))) return q;
   let best = 0, B = null; for (let j0 = 0; j0 < N12; j0++) { const ok = Array(N12).fill(true); for (let j1 = j0; j1 < N12; j1++) { let run = 0; for (let i = 0; i < N12; i++) { ok[i] = ok[i] && M[j1][i]; run = ok[i] ? run + 1 : 0; const a = run * (j1 - j0 + 1); if (a > best) { best = a; B = [i - run + 1, i + 1, j0, j1 + 1]; } } } }
   if (best < 8) return null; const [a, b, c, d] = B.map((v) => v / N12 - 0.5); return [x + (a + b) * 3 * sx, z + (c + d) * 3 * sz, sx * (b - a), sz * (d - c), false]; };
 
 // the columns, and what each carries: arches to the east and north, and the ceiling square north-east of it
 // AX, AZ: [x, z, span over 6 m]; T: [x, z, and its two sides over 6 m, a chandelier hangs here]
 export const HALLS = (() => {
-  const nx = XL.length, nz = ZL.length, on = new Set(), k = (i, j) => i * 1000 + j, C = [], AX = [], AZ = [], T = [], old = (x, z) => x > -45 && x < 51 && z > -73;
-  XL.forEach((x, i) => ZL.forEach((z, j) => { if (clear(x, z, 2.2) && !inDome(x, z, 8.9) && !inCourt(x, z, 0.1) && !inEsc(x, z, 0.95) && !inWay(x, z) && !(x > -45 && x < 51 && z > -74)) { on.add(k(i, j)); C.push([x, z]); } }));
+  const nx = XL.length, nz = ZL.length, on = new Set(), k = (i, j) => i * 1000 + j, C = [], AX = [], AZ = [], T = [], old = (x, z) => x > -48 && x < 48.5 && z > -75;
+  XL.forEach((x, i) => ZL.forEach((z, j) => { if (clear(x, z, 2.2) && !inDome(x, z, 8.9) && !inCourt(x, z, 0.1) && !inEsc(x, z, 0.95) && !inWay(x, z) && !MINARETS.some((m) => Math.abs(m.x - x) < 4.4 && Math.abs(m.z - z) < 4.4) && !(x > -48 && x < 48.5 && z > -75.5)) { on.add(k(i, j)); C.push([x, z]); } }));
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = XL[i], z = ZL[j];
     if (i + 1 < nx && on.has(k(i, j)) && on.has(k(i + 1, j))) { const m = (x + XL[i + 1]) / 2; if (!inDome(m, z, 8.9)) AX.push([m, z, (XL[i + 1] - x) / 6]); }
     if (j + 1 < nz && on.has(k(i, j)) && on.has(k(i, j + 1))) { const m = (z + ZL[j + 1]) / 2; if (!inDome(x, m, 8.9)) AZ.push([x, m, (z - ZL[j + 1]) / 6]); }

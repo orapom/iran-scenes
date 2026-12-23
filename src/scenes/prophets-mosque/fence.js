@@ -52,7 +52,13 @@ export function fence(U) {
     run(s, l);
   });
   const mk = (geo, mat, list, name) => { const im = new InstancedMesh(geo, mat, list.length); list.forEach(([x, z, a, w], i) => { o.position.set(x, 0, z); o.rotation.y = a; o.scale.set(w, 1, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; im.name = name; im.userData.noReflect = true; g.add(im); return im; };
-  mk(pier(), U.mat, P, 'piers'); mk(merge([box(6.84, FOOT, 0.5, 0, FOOT / 2, 0, K.GRANITE), box(6.84, 0.1, 0.6, 0, FOOT, 0, K.GRANITE)]), U.mat, S, 'foot'); mk(house(), U.mat, B, 'houses');
+  const full = mk(pier(), U.mat, P, 'piers'), body = mk(house(), U.mat, B, 'houses');
+  // beyond 60 m plain forms of the piers and gate houses are drawn; the full ones stay for explore mode, which reads them unseen
+  const plain = merge([box(PIER, 3.9, PIER, 0, 1.95, 0, K.GRANITE), box(0.3, 0.4, 1.36, 0, 2.75, 0, K.GOLD)]), hut = merge([box(3.1, 4.4, 3.1, 0, 2.2, 0, K.GRANITE), lathe([[1.62, 4.2], [1.3, 4.85], [0.85, 5.35], [0, 5.62]], 10, K.GRANITE), box(1, 2, 3.16, 0, 2.2, 0, K.LATTICE), box(3.16, 2, 1, 0, 2.2, 0, K.LATTICE)]);
+  const see = [[full, plain, P], [body, hut, B]].map(([f, l, list]) => { const near = mk(f.geometry, U.mat, list, 'near'), far = mk(l, U.mat, list, 'far'); near.userData.noCollide = far.userData.noCollide = true; f.layers.disable(0); f.name = 'solid'; return { near, far, list }; }); let lx = 1e9, lz = 1e9, high = null;
+  g.userData.look = (p) => { const up = p.y > 40; if (up === high && Math.hypot(p.x - lx, p.z - lz) < 8) return false; lx = p.x; lz = p.z; high = up;
+    for (const { near, far, list } of see) { let a = 0, b = 0; for (const [x, z, r, w] of list) { o.position.set(x, 0, z); o.rotation.y = r; o.scale.set(w, 1, 1); o.updateMatrix(); if (!up && Math.hypot(x - p.x, z - p.z) < 60) near.setMatrixAt(a++, o.matrix); else far.setMatrixAt(b++, o.matrix); } for (const [m, n] of [[near, a], [far, b]]) { m.count = n; m.visible = n > 0; if (n) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } } } return true; };
+  mk(merge([box(6.84, FOOT, 0.5, 0, FOOT / 2, 0, K.GRANITE), box(6.84, 0.1, 0.6, 0, FOOT, 0, K.GRANITE)]), U.mat, S, 'foot'); 
   const m = new MeshStandardMaterial({ map: drawing(), alphaTest: 0.4, side: DoubleSide, roughness: 0.5, metalness: 0.25 });
   mk(new PlaneGeometry(6.8, 2.75).translate(0, FOOT + 0.05 + 2.75 / 2, 0), m, S, 'panels'); mk(new PlaneGeometry(6.8, 2.95).translate(0, 0.12 + 2.95 / 2, 0), m, L, 'leaves');
   g.userData.count = { piers: P.length, sections: S.length, leaves: L.length, houses: B.length }; return g;

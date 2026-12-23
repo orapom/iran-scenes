@@ -55,7 +55,7 @@ export function surfaceIn(U) {
           bool aisle = !old && (mod(id.x + 40.0, 4.0) < 0.5 || mod(id.y + 80.0, 6.0) < 0.5);
           if (aisle) { vec2 s = vW.xz / 1.0, f = abs(fract(s) - 0.5); c = vec3(0.66, 0.645, 0.61) * (0.92 + 0.1 * h21(floor(s)) + 0.08 * gr); c *= 1.0 - 0.2 * ln(0.5 - max(f.x, f.y), 0.006);
             vec2 e = abs(fract(b) - 0.5); float bd = ln(0.5 - max(e.x, e.y) - 0.055, 0.016); c = mix(c, vec3(0.30, 0.14, 0.09), bd * 0.85); spec = 1.0; }
-          else if (old && vW.x > 6.6 && vW.x < 27.4 && vW.z < -33.0 && vW.z > -47.6) c = carpet(vW.zx, vec3(0.21, 0.185, 0.105), vec3(0.05, 0.055, 0.075), vec3(0.42, 0.34, 0.22));
+          else if (old && vW.x > 3.7 && vW.x < 24.5 && vW.z < -34.4 && vW.z > -49.0) c = carpet(vW.zx, vec3(0.21, 0.185, 0.105), vec3(0.05, 0.055, 0.075), vec3(0.42, 0.34, 0.22));
           else c = carpet(vW.zx, old ? vec3(0.215, 0.030, 0.042) : vec3(0.235, 0.034, 0.040), vec3(0.045, 0.04, 0.062), vec3(0.42, 0.27, 0.18)); }
         else if (k == 5) { c = vec3(1.0, 0.93, 0.80); em = 1.0; }
         else if (k == 6) { c = vec3(0.68, 0.56, 0.42) * (0.92 + 0.12 * gr); vec2 s = vec2(p.x / 1.2, p.y / 0.6); s.x += mod(floor(s.y), 2.0) * 0.5; vec2 f = abs(fract(s) - 0.5); c *= 1.0 - 0.16 * max(ln(0.5 - f.x, 0.006), ln(0.5 - f.y, 0.01)); }

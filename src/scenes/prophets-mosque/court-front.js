@@ -4,14 +4,14 @@
 import { Group, Mesh, Shape, CylinderGeometry } from 'three';
 import { K, tag } from './surface.js';
 import { at, box, lathe, merge, extrude } from './kit.js';
-import { COLUMNS } from './plan.js';
+import { COLUMNS, MOVE } from './plan.js';
 import { COURTS } from './plan-halls.js';
 
 export const meta = {
   id: 'prophets-mosque/court-front', name: { fa: 'نمای سرخ رو به صحن درونی', en: 'The red front to the inner court' }, kind: 'building-part', place: 'prophets-mosque', made: 'code',
   size: { w: 50, d: 0.6, h: 14 }, sources: ['places/prophets-mosque/NOTES.md#inner-court'], budget: { tris: 20000 },
 };
-const SP = 5.7, Z = -73.0, T = 0.36, TOP = 12.9;   // springing, the wall's inner face, its thickness, its top
+const SP = 5.7, Z = -73.0 + MOVE[1], T = 0.36, TOP = 12.9;   // springing, the wall's inner face, its thickness, its top
 
 // the bays between the arcade's columns that open to the court
 export const FRONT = (() => { const L = COLUMNS.filter((q) => q.r === 9).map((q) => q.p[0]).sort((a, b) => a - b), [a, b] = COURTS[0]; return L.slice(1).map((x, i) => ({ x: (x + L[i]) / 2, w: x - L[i], l: L[i], r: x })).filter((q) => q.x > a - 1 && q.x < b + 1); })();

@@ -73,7 +73,7 @@ export function fields(U, list = UMBRELLAS) {
   G.userData.update = () => { near.userData.update(); far.userData.update(); };
   G.userData.look = (eye, name, hide) => {   // true when the choice changed
     if (name === zone && Math.hypot(eye.x - x, eye.y - y, eye.z - z) < 10) return false; ({ x, y, z } = eye); zone = name;
-    const L = list.filter((u) => !hide || !hide(u, eye)).map((u) => [Math.hypot(u[0] - x, u[1] - z, y - 1.6), u]).sort((a, b) => a[0] - b[0]); let k = 0; while (k < L.length && k < FULL && L[k][0] < NEAR) k++;
+    const L = list.filter((u) => !hide || !hide(u, eye)).map((u) => [Math.hypot(u[0] - x, u[1] - z, y - 1.6), u]).sort((a, b) => a[0] - b[0]); let k = 0; while (k < L.length && k < FULL && L[k][0] < (y > 40 ? 70 : NEAR)) k++;
     near.userData.fill(L.slice(0, k).map((q) => q[1])); far.userData.fill(L.slice(k).map((q) => q[1])); return true;
   };
   return G;

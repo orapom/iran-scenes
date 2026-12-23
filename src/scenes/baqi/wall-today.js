@@ -1,7 +1,7 @@
 // The perimeter arcade of today: pinkish pale stone on a plinth, bays of 4.3 m, three square grilles and then a pointed arch,
 // between deep piers, 5 m high, instanced round the outline, with its mouldings near the eye only; the visitors' gate in the
 // west wall stands open.
-import { BoxGeometry, ExtrudeGeometry, Shape, Path, PlaneGeometry, InstancedMesh, Group, Matrix4, Quaternion, Vector3, CanvasTexture, MeshStandardMaterial, DoubleSide, RepeatWrapping, SphereGeometry, SRGBColorSpace } from 'three';
+import { BoxGeometry, ExtrudeGeometry, Shape, Path, PlaneGeometry, InstancedMesh, Group, Matrix4, Quaternion, Vector3, CanvasTexture, MeshStandardMaterial, DoubleSide, RepeatWrapping, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OUTLINE, GATE, height } from './plan.js';
 import { shared } from './soil.js';
@@ -24,7 +24,7 @@ function lattice() {
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(7, 6); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export function build(ctx) {
-  const M = shared(ctx), R = [], A = [], L = []; let n = 0;
+  const M = shared(ctx), R = [], A = []; let n = 0;
   // Al-Baqi's outline, and the same arcade round the yard of the house for washing the dead (satellite picture)
   [...OUTLINE.map((p, i) => [p, OUTLINE[(i + 1) % OUTLINE.length]]), [[241.6, 67.1], [241.6, 168]], [[241.6, 168], [338, 167.1]]].forEach(([p, q]) => {
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(len / B));
@@ -32,22 +32,21 @@ export function build(ctx) {
       const t = (j + 0.5) / k, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t;
       if (Math.hypot(x - GATE.x, z - GATE.z) < GATE.half + 1) continue;
       const m = new Matrix4().compose(new Vector3(x, height(x, z), z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.atan2(q[1] - p[1], q[0] - p[0])), new Vector3(len / k / B, 1, 1));
-      (n % 4 === 3 ? A : R).push(m); if (n % 4 === 3) L.push(m);
+      (n % 4 === 3 ? A : R).push(m);
     }
   });
   const s = rect(new Shape(), B / 2 - 0.3, 1, 4.35); s.holes.push(point(new Path(), 1.25, 1.1, 4.12, 2.7));
   const inst = (g, mat, list) => { const o = new InstancedMesh(g, mat, list.length); list.forEach((m, i) => o.setMatrixAt(i, m)); o.castShadow = o.receiveShadow = true; return o; };
   const arch = new ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, -0.35);
   const bars = new MeshStandardMaterial({ color: '#2c2f30', alphaMap: lattice(), alphaTest: 0.35, side: DoubleSide, roughness: 0.6, metalness: 0.3 });
-  const glow = new MeshStandardMaterial({ color: '#e8dfcf', emissive: '#ffc98a', emissiveIntensity: 0 });
   const G = new Group();
   G.add(inst(mergeGeometries(frame()), M.wall, R), inst(mergeGeometries([...frame(), arch.index ? arch.toNonIndexed() : arch]), M.wall, A),
-    inst(new PlaneGeometry(3.7, 3.2).translate(0, 2.7, 0), bars, [...R, ...A]), inst(new SphereGeometry(0.2, 10, 8).translate(-B / 2, 5.48, 0), glow, L));
+    inst(new PlaneGeometry(3.7, 3.2).translate(0, 2.7, 0), bars, [...R, ...A]));
   // the near relief, in lots of about ten bays, drawn within 170 m of the eye; the light bays below it stop the walker
   const near = [], one = mergeGeometries([...detail(), ...band(rect(new Shape(), 1.76, 1.09, 4.31), rect(new Path(), 1.6, 1.24, 4.16), 0.3)]), two = mergeGeometries([...detail(), ...band(point(new Shape(), 1.5, 1.09, 4.3, 2.75), point(new Path(), 1.25, 1.1, 4.12, 2.7), 0.35)]);
   for (const [list, g, n] of [[R, one, 9], [A, two, 3]]) for (let i = 0; i < list.length; i += n) { const o = inst(g, M.wall, list.slice(i, i + n)); o.userData.noCollide = true; o.visible = false; o.computeBoundingSphere(); near.push(o); G.add(o); }
   G.userData.update = (cam) => { let ch = false; for (const o of near) { const on = o.boundingSphere.center.distanceTo(cam.position) < 170; if (on !== o.visible) { o.visible = on; ch = true; } } return ch; };
   // the gate: two taller piers either side of the opening
   const piers = [-1, 1].map((e) => new Matrix4().makeTranslation(GATE.x, height(GATE.x, GATE.z), GATE.z + e * (GATE.half + 0.55))); G.add(inst(new BoxGeometry(1.6, 7, 1.6).translate(0, 2.4, 0), M.wall, piers));
-  G.userData.applyColors = (col, night) => { glow.emissiveIntensity = 5 * M.U.uLamp.value; }; return G;
+  G.userData.applyColors = () => {}; return G;
 }

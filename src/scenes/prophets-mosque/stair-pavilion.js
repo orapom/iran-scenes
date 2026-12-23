@@ -61,6 +61,13 @@ export function shell(light = false) {
   for (const s of [-1, 1]) G.push(box(1.7, 2.3, 0.08, s * 1.4, y + 1.15, z1 + 0.03, K.GLASS), box(1.9, 0.12, 0.12, s * 1.4, y + 2.36, z1 + 0.05, K.STEEL));
   return merge(G);
 }
+// from high up: the walls with their dark openings, the hoods, the roof's slabs and its raised strip
+function shellAir() {
+  const G = [box(14.2, 5.6, 14.2, 0, 2.8, 0, K.MARBLE), box(11.5, 1.6, 13.9, 0, 6.2, 0, K.MARBLE), box(4.6, 0.1, 12.4, -4.1, 7.02, 0, K.GREYSTAR), box(4.6, 0.1, 12.4, 4.1, 7.02, 0, K.GREYSTAR), box(2.3, 0.7, 6.6, 0, 7.2, 2.4, K.WHITE)];
+  for (const s of [-1, 1]) { G.push(box(4, 6.8, 0.1, 0, 3.4, s * 7.09, K.SAUDI), box(3.1, 6, 0.1, 0, 3, s * 7.12, K.SHADE), box(11.2, 0.4, 0.8, 0, 4.7, s * 7.4, K.GREENROOF), box(0.8, 0.4, 11.2, s * 7.4, 4.7, 0, K.GREENROOF), ...[-3.75, 0, 3.75].map((z) => box(0.1, 3.4, 3.2, s * 7.12, 2.6, z, K.GLASS)), box(1.2, 1.4, 14.5, s * 6.4, 4.6, 0, K.SAUDI)); for (const e of [-1, 1]) G.push(box(2.9, 3.4, 0.1, e * 3.75, 2.6, s * 7.12, K.GLASS)); }
+  return merge(G);
+}
+const sideAir = (len) => merge([box(1.7, 2.0, len, 0, 1, 0, K.MARBLE), box(1.6, 1.5, 0.3, -1.6, 0.75, len / 2 - 0.2, K.MARBLE), box(1.6, 1.5, 0.3, -1.6, 0.75, 0.2 - len / 2, K.MARBLE)]);
 export function stair() {   // the flight, its landing and the handrails between the three lanes
   const G = [], { x, z0, z1, y } = WELL, run = 8.1, t = run / STEPS, r = -y / STEPS;
   for (let i = 0; i < STEPS; i++) G.push(box(2 * x, r * 1.6, t + 0.02, 0, -r * (i + 1) - r * 0.8 + 0.0001, z0 - t * (i + 0.5), K.STEP));
@@ -73,25 +80,25 @@ function side(len, light = false) {   // the low block beside the house: a slatt
   for (const z of [-len / 2 + 0.2, -len / 2 + 2.2, len / 2 - 2.2, len / 2 - 0.2]) G.push(box(1.7, 1.5, 0.3, -1.6, 0.75, z, K.MARBLE)); return merge(G);
 }
 
+// How each house is drawn goes by its distance from the eye: in full (with rails and stairs) within 48 m, light to 110 m, from further off or from
+// high up as a plain body with dark openings. What stops a walker is the light one of every house, never drawn itself.
+const FULL = 48, MID = 110;
 export function stairPavilions(mat) {
   const L = COURT_HOUSES.filter((h) => h.n), g = new Group(), walls = new Group(), ground = new Group(), M = new Matrix4(); g.add(walls, ground);
-  const put = (geo, list, to, name = '') => { if (!list.length) return; const im = new InstancedMesh(geo, mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.name = name; im.castShadow = im.receiveShadow = true; to.add(im); return im; };
-  const of = (h) => (h.z > -20 ? 's' : h.z < -320 ? 'n' : h.x < 0 ? 'w' : 'e'), S = shell(), SF = shell(true), T = stair(), R = rails(), full = side(13.6), fullFar = side(13.6, true), half = side(8.6, true);
-  // the south court's houses twice: in full those within 55 m of the eye, light the others; what stops a walker is the light one, never drawn itself
-  let fine, light, rail, steps; const SH = L.filter((h) => of(h) === 's'), SP = SH.map((h) => new Matrix4().makeTranslation(h.x, 0, h.z));
-  for (const c of 'nwe') { const P = L.filter((h) => of(h) === c).map((h) => new Matrix4().makeTranslation(h.x, 0, h.z)); put(SF, P, walls, c); put(R, P, walls, c); put(T, P, ground, c); }
-  put(SF, SP, walls, 'solid').layers.disable(0); put(T, SP, ground, 'solid').layers.disable(0);
-  fine = put(S, SP, g, 's'); rail = put(R, SP, g, 's'); steps = put(T, SP, g, 's'); light = put(SF, SP, g, 's'); steps.userData.noReflect = rail.userData.noReflect = true; for (const m of [fine, rail, steps, light]) m.userData.noCollide = true;
-  // by the northern row the umbrellas' masts stand 5-7 m north of the houses' middle: the blocks are shorter there; by 207 one stands in the block's place
-  const A = [], AF = [], B = []; for (const h of L) for (const s of [-1, 1]) { if (h.n === 207 && s > 0) continue; const short = h.n >= 220 && h.n <= 230 && h.n % 2 === 0; M.makeRotationY(s > 0 ? 0 : Math.PI).setPosition(h.x + s * 11.5, 0, h.z - (short ? 2.6 : 0)); (short ? B : h.z > -20 ? A : AF).push(M.clone()); }
-  put(full, A, walls, 's'); put(fullFar, AF, walls, 'side'); put(half, B, walls, 'n');
-  // the marble mirrors only the south court's houses, and never what is below it
-  for (const m of [...walls.children, ...ground.children]) if (m.name !== 's') m.userData.noReflect = true;
+  const put = (geo, list, to, name) => { const im = new InstancedMesh(geo, mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.name = name; im.castShadow = im.receiveShadow = true; to.add(im); return im; };
+  const at0 = L.map((h) => new Matrix4().makeTranslation(h.x, 0, h.z)), T = stair(), far = shell(true);
+  for (const [geo, to] of [[far, walls], [T, ground]]) { const m = put(geo, at0, to, 'solid'); m.layers.disable(0); m.userData.noReflect = true; }
+  // the low blocks either side: by the northern row the umbrellas' masts stand 5-7 m north of the houses' middle, the blocks are shorter there; by 207 one stands in the block's place
+  const sides = L.map((h) => [-1, 1].flatMap((s) => { if (h.n === 207 && s > 0) return []; const short = h.n >= 220 && h.n <= 230 && h.n % 2 === 0; return [[M.makeRotationY(s > 0 ? 0 : Math.PI).setPosition(h.x + s * 11.5, 0, h.z - (short ? 2.6 : 0)).clone(), short]]; })), long = sides.flat().filter((q) => !q[1]).map((q) => q[0]), short = sides.flat().filter((q) => q[1]).map((q) => q[0]);
+  for (const [len, l] of [[13.6, long], [8.6, short]]) { const m = put(sideAir(len), l, walls, 'solid'); m.layers.disable(0); m.userData.noReflect = true; }
+  const see = (geo, list, mirror = false) => { const m = put(geo, list, g, 'see'); m.userData.noCollide = true; m.userData.noReflect = !mirror; return m; };
+  const D = { fine: see(shell(), at0, true), rail: see(rails(), at0), steps: see(T, at0), light: see(far, at0), air: see(shellAir(), at0) }, B = { fine: see(side(13.6), long, true), light: see(side(13.6, true), long), air: see(sideAir(13.6), long), short: see(side(8.6, true), short), shortAir: see(sideAir(8.6), short) };
   let last = '';
-  g.userData = { walls, ground, look(p) {   // which are drawn in full: asked every frame, changed seldom
-    const near = SH.map((h) => p.y < 25 && Math.hypot(h.x - p.x, h.z - p.z) < 55), key = near.map(Number).join(''); if (key === last) return false; last = key; let n = 0, m = 0;
-    SP.forEach((M, i) => { if (near[i]) { fine.setMatrixAt(n, M); rail.setMatrixAt(n, M); steps.setMatrixAt(n++, M); } else light.setMatrixAt(m++, M); }); fine.count = rail.count = steps.count = n; light.count = m;
-    for (const q of [fine, rail, steps, light]) { q.visible = q.count > 0; q.instanceMatrix.needsUpdate = true; if (q.count) q.computeBoundingSphere(); } return true; } }; return g;
+  g.userData = { walls, ground, look(p, hide) {   // asked every frame, changed seldom; hide(house): what the mosque hides from there
+    const how = L.map((h) => { if (hide && hide(h)) return 3; const d = Math.hypot(h.x - p.x, h.z - p.z); return p.y > 40 || d > MID ? 2 : d < FULL && p.y < 25 ? 0 : 1; }), key = how.join(''); if (key === last) return false; last = key;
+    const n = new Map(), add = (m, q) => { const c = n.get(m) || 0; m.setMatrixAt(c, q); n.set(m, c + 1); };
+    how.forEach((k, i) => { if (k > 2) return; add([D.fine, D.light, D.air][k], at0[i]); if (!k) { add(D.rail, at0[i]); add(D.steps, at0[i]); } for (const [m, s] of sides[i]) add(s ? (k < 2 ? B.short : B.shortAir) : [B.fine, B.light, B.air][k], m); });
+    for (const m of [...Object.values(D), ...Object.values(B)]) { m.count = n.get(m) || 0; m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } } return true; } }; return g;
 }
 export const wells = COURT_HOUSES.filter((h) => h.n).map((h) => [h.x - WELL.x, h.x + WELL.x, h.z + WELL.z0, h.z + WELL.z1]);
 

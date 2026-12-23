@@ -3,7 +3,8 @@
 // old-sadiq-court-1881 and old-roof-1908 (C). The court's own detail (garden, well, lamps) belongs to a later part.
 import { Group, InstancedMesh, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MOSQUE as M } from './plan.js';
+import { MOSQUE_PLAN as M } from './plan.js';
+import { MOVE } from '../../prophets-mosque/plan.js';
 import { KIND, shared } from './materials.js';
 import { BAYS, raised } from '../../prophets-mosque/roof.js';
 import { Shape, Path, panel, arch, rect, slab, turned, stand, tag, cut, finish } from './masonry.js';
@@ -28,11 +29,11 @@ export function build(ctx) {
   M.court.forEach((a, i) => { const b = M.court[(i + 1) % 4], e = edge(a, b), n = Math.round(e.l / 4.4), p = e.l / n, s = new Shape(); rect(s, -e.l / 2, -1, e.l / 2, H); for (let k = 0; k < n; k++) { const o = new Path(); arch(o, p - 0.75, 0.05, 6, 1.2, -e.l / 2 + (k + 0.5) * p); s.holes.push(o); } put(panel(s, 0.75, { bevel: 0, a: 0.25, len: 3 }), e, 0, 0, 0.3); put(slab(e.l, 0.3, 1.1, KIND.wash, 0.5), e, 0, H, 0);
     for (let k = 0; k <= n; k++) { put(slab(0.32, 2, 0.32, KIND.wash, 0.3), e, -e.l / 2 + k * p, H + 1, 0); put(turned([[0.14, 0], [0.21, 0.14], [0.10, 0.36], [0.17, 0.46], [0.03, 0.72], [0, 0.74]], 7, KIND.dark), e, -e.l / 2 + k * p, H + 2, 0); } for (const y of [0.35, 1.55]) put(slab(e.l, 0.05, 0.05, KIND.dark), e, 0, H + y, 0); for (let k = 0; k < e.l * 3; k++) put(slab(0.03, 1.35, 0.03, KIND.dark), e, -e.l / 2 + k / 3, H + 0.95, 0); });
   L.push(tag(new Shape() && panel((() => { const s = new Shape(); s.moveTo(-2, 0); s.lineTo(2, 0); for (let i = 0; i <= 14; i++) { const t = i / 14 * Math.PI, r = i % 2 ? 1.95 : 1.6; s.lineTo(Math.cos(t) * r, 1.6 + Math.sin(t) * r); } return s; })(), 0.35, { bevel: 0, len: 0 }), KIND.pale).translate(5.2, H + 0.3, -73.6));
-  const G = new Group(), body = finish(ctx, L, { amp: 0.03 }); G.add(body);
+  const G = new Group(), body = finish(ctx, L, { amp: 0.03 }); G.add(body); G.position.set(MOVE[0], 0, MOVE[1]);   // built in the plan's own frame
   // domes: one low ribbed cap a bay; over the hall every second one on a windowed drum, some under an eave
   const cap = (r, h, y = 0) => turned(Array.from({ length: 7 }, (_, i) => [r * Math.cos(i / 6 * Math.PI / 2) + 0.001, y + h * Math.sin(i / 6 * Math.PI / 2)]), 18, KIND.lead, 18), low = mergeGeometries([cap(1.75, 0.95), turned([[0.07, 0.93], [0.09, 1.05], [0.02, 1.3], [0, 1.3]], 5, KIND.dark)]);
   const up = mergeGeometries([turned([[1.85, -0.3], [1.85, 1.75], [2.35, 1.8], [2.3, 1.92], [1.9, 2.1]], 8, KIND.wash, 0.2), cap(1.9, 1.35, 2.05), turned([[0.09, 3.35], [0.12, 3.5], [0.03, 3.85], [0, 3.86]], 5, KIND.dark), ...Array.from({ length: 8 }, (_, i) => slab(0.6, 0.95, 0.06, KIND.black).translate(0, 1.05, 1.72).rotateY((i + 0.5) / 8 * Math.PI * 2))]);
-  const lo = [], hi = []; for (const b of BAYS) { const big = Math.hypot(b.x - 13, b.z + 29.5) < 7 || (b.x > 25 && b.z < -31 && b.z > -51); if (!big) (raised(b) ? hi : lo).push([b.x, b.z, Math.min(1.1, Math.min(b.w, b.d) / 4.2)]); }
+  const lo = [], hi = []; for (const b0 of BAYS) { const b = { ...b0, x: b0.x - MOVE[0], z: b0.z - MOVE[1] }; const big = Math.hypot(b.x - 13, b.z + 29.5) < 7 || (b.x > 25 && b.z < -31 && b.z > -51); if (!big) (raised(b) ? hi : lo).push([b.x, b.z, Math.min(1.1, Math.min(b.w, b.d) / 4.2)]); }
   for (let k = 0; k < 13; k++) { const z = -76 - k * 5.35, t = (z + 73) / -70; for (const x of [29.2 - 2 * t, 35.6 - 2.6 * t]) lo.push([x, z, 1.15]); for (const x of [-17.6 + 1.1 * t, -23.2 + 1.4 * t, -29.4 + 1.6 * t]) lo.push([x, z, 1.05]); } for (let k = 0; k < 7; k++) for (const z of [-136.4, -142.4]) lo.push([20.5 - k * 5.4, z, 1.1]);
   const o = new Object3D(), B = shared(ctx).build; for (const [g, l] of [[low, lo], [up, hi]]) { const K = g.attributes.aK; for (let i = 0; i < K.count; i++) K.setZ(i, -99); const m = new InstancedMesh(g, B, l.length); l.forEach(([x, z, s], i) => { o.position.set(x, H, z); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); G.add(m); }
   G.userData.update = (t, dt, cam) => { const on = cam.position.y > 9 || cam.position.x < 222; for (const o of G.children) o.visible = on; };   // the town wall hides it from the ground outside

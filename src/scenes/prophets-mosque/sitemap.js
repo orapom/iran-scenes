@@ -2,7 +2,7 @@
 // outline, domes, minarets, pavilions and the buildings round it are OpenStreetMap's (ODbL; NOTES.md#plan); the old hall
 // inside is the measured plan p2-pln01; the Saudi halls' domes, courts and gates are read from air04 (NOTES.md#halls).
 // Update the `built` flags every pass, in the same commit as the scene.
-import { SAUDI, SAUDI_H, OTT, UPPER, GREEN, WHITE, MINARETS, HALL, GATES, UMBRELLAS, FENCE, COURT_GATES } from './plan.js';
+import { MOVE, EAST, SAUDI, SAUDI_H, OTT, UPPER, ARC, GREEN, WHITE, MINARETS, HALL, GATES, UMBRELLAS, FENCE, COURT_GATES } from './plan.js';
 import { DOMES, COURTS, FIRST, SGATES, gap, ESCALATORS, escRect } from './plan-halls.js';
 import { RED } from './red-buildings.js';
 import { AT as GHAMAMAH } from '../medina/nearby/ghamamah.js';
@@ -32,20 +32,20 @@ const areas = [
   A('fence', 'نردهٔ صحن‌ها', 'The fence of the courts', 'wall', 'fence', rect(-330.6, 197.6, 127.2, 124.6), [40, 112], Math.PI, 0.06, { nolabel: true, h: 3.6 }),
   ...COURT_GATES.map(([n, x, z]) => { const v = Math.abs(x) > 190 && z > -410 && z < 122, w = n.length * 4.1, c = n.join(', '), dx = v ? (x < 0 ? 6 : -6) : 0, dz = v ? 0 : z < 0 ? 9 : -9; return A('court-gate-' + n[0], 'دروازهٔ صحن ' + fa(n.join('، ')), 'Court gate ' + c, 'gate', 'fence', v ? rect(x - 1, x + 1, z + w, z - w) : rect(x - w, x + w, z + 1, z - 1), [x + dx, z + dz], Math.atan2(dx, dz), 0.05, { nolabel: true, h: 4 }); }),
   // the old hall and what stands in it
-  A('old-hall', 'تالار عثمانی', 'The old (Ottoman) hall', 'building', 'old-hall', [[OTT.x0, OTT.zS - 5.2], [OTT.x1, OTT.zS - 5.2], [OTT.x1, OTT.zNE], [OTT.x0, OTT.zN]], [6, -62], 0, 0.1, { h: UPPER.h, label: [-20, -62] }),
-  A('portico', 'رواق جنوبی', 'South portico', 'building', 'facade', rect(OTT.x0, OTT.x1, OTT.zS, OTT.zS - 5.2), [14, -9], 0.2, 0.2, { h: 7, nolabel: true }),
-  A('qibla-aisle', 'راهرو قبله', 'The qibla aisle', 'hall', 'qibla-wall', rect(x0, x1, z0, -28), [-20, -25], -1.4, 0.05),
-  A('prayer-hall', 'شبستان تالار کهن', 'Prayer hall of the old hall', 'hall', 'old-hall', rect(x0, 5, -28.6, z1), [-11.4, -57.8], 0.6, 0.12),
-  A('rawdah', 'روضهٔ شریفه', 'The Rawdah', 'hall', 'old-hall', rect(6.6, 26.6, -33, -47.5), [16.4, -44], 3.3, 0.06, { fill: '#8f9a5c' }),
-  A('nabawi-mihrab', 'محراب نبوی', "The Rawdah's mihrab", 'area', 'mihrab', rect(12.9, 16.1, -32.6, -34), [15.4, -38.6], 3.25, 0.06, { nolabel: true, h: 4.4 }),
-  A('minbar', 'منبر', 'The minbar', 'area', 'minbar', rect(5.9, 7.3, -33.7, -38.2), [10, -42], 2.75, 0.12, { nolabel: true, h: 5 }),
-  A('ottoman-mihrab', 'محراب دیوار قبله', 'Mihrab of the qibla wall', 'area', 'qibla-wall', rect(12.4, 16.2, z0, z0 - 1.1), [15.2, -27], 3.0, 0.08, { nolabel: true, h: 4.4 }),
-  A('suleymani-mihrab', 'محراب سلیمانی', 'The Suleymani mihrab', 'area', 'mihrab', rect(-5.2, -2, -33.5, -34.9), [-2, -39.5], 2.9, 0.06, { nolabel: true, h: 4.4 }),
-  A('muezzins', 'مکبّریه', "The muezzins' platform", 'area', 'muezzin-platform', rect(5.7, 9.3, -42.4, -46), [12.6, -49.4], 0.8, 0.1, { nolabel: true, h: 3.2 }),
-  A('chamber', 'حجرهٔ شریفه (ضریح از بیرون)', 'The noble chamber (its screen, from outside)', 'room', 'chamber', rect(27.4, 42, -33, -54.9), [34.7, -26.2], 0, 0.06, { fill: '#3f6f3c', label: [34.7, -44] }),
-  A('east-aisle', 'راهرو خاوری', 'East aisle', 'hall', 'old-hall', rect(42.8, x1, -28.6, z1), [45.6, -58], 0, 0.06, { nolabel: true }),
-  ...GATES.map((g) => A('gate-' + g.id, g.name.fa, g.name.en, 'gate', 'old-hall', g.side === 'w' ? rect(OTT.x0, x0, g.z + g.w / 2, g.z - g.w / 2) : rect(x1, OTT.x1, g.z + g.w / 2, g.z - g.w / 2), [g.side === 'w' ? OTT.x0 - 9 : OTT.x1 + 9, g.z], g.side === 'w' ? -E : E, 0.12)),
-  A('court-front', 'نمای سرخ رو به صحن', 'The red front to the court', 'wall', 'court-front', rect(-25, 27, -72.7, -73.6), [2, -90], Math.PI, 0.14, { nolabel: true, h: 13 }),
+  A('old-hall', 'تالار عثمانی', 'The old (Ottoman) hall', 'building', 'old-hall', [[UPPER.x0, UPPER.z], [UPPER.x1, UPPER.z], [EAST(OTT.zN), OTT.zN], [OTT.w, OTT.zN], [OTT.w, OTT.zW], [UPPER.x0, OTT.zW]], [6, -62], 0, 0.1, { h: UPPER.h, label: [-20, -62] }),
+  A('portico', 'رواق جنوبی', 'South portico', 'building', 'facade', rect(OTT.x0, OTT.x1, OTT.zS, UPPER.z), [14, -9], 0.2, 0.2, { h: 7, nolabel: true }),
+  A('qibla-aisle', 'راهرو قبله', 'The qibla aisle', 'hall', 'qibla-wall', rect(x0, x1, z0, -29.4), [-22.9, -26.4], -1.4, 0.05),
+  A('prayer-hall', 'شبستان تالار کهن', 'Prayer hall of the old hall', 'hall', 'old-hall', rect(x0, 2.1, -30, z1), [-14.3, -59.2], 0.6, 0.12),
+  A('rawdah', 'روضهٔ شریفه', 'The Rawdah', 'hall', 'old-hall', rect(3.7, 23.7, -34.4, -48.9), [13.5, -45.4], 3.3, 0.06, { fill: '#8f9a5c' }),
+  A('nabawi-mihrab', 'محراب نبوی', "The Rawdah's mihrab", 'area', 'mihrab', rect(10, 13.2, -34, -35.4), [12.5, -40], 3.25, 0.06, { nolabel: true, h: 4.4 }),
+  A('minbar', 'منبر', 'The minbar', 'area', 'minbar', rect(3, 4.4, -35.1, -39.6), [7.1, -43.4], 2.75, 0.12, { nolabel: true, h: 5 }),
+  A('ottoman-mihrab', 'محراب دیوار قبله', 'Mihrab of the qibla wall', 'area', 'qibla-wall', rect(9.5, 13.3, z0, z0 - 1.1), [12.3, -28.4], 3.0, 0.08, { nolabel: true, h: 4.4 }),
+  A('suleymani-mihrab', 'محراب سلیمانی', 'The Suleymani mihrab', 'area', 'mihrab', rect(-8.1, -4.9, -34.9, -36.3), [-4.9, -40.9], 2.9, 0.06, { nolabel: true, h: 4.4 }),
+  A('muezzins', 'مکبّریه', "The muezzins' platform", 'area', 'muezzin-platform', rect(2.8, 6.4, -43.8, -47.4), [9.7, -50.8], 0.8, 0.1, { nolabel: true, h: 3.2 }),
+  A('chamber', 'حجرهٔ شریفه (ضریح از بیرون)', 'The noble chamber (its screen, from outside)', 'room', 'chamber', rect(24.5, 39.1, -34.4, -56.3), [31.8, -27.6], 0, 0.06, { fill: '#3f6f3c', label: [31.8, -45.4] }),
+  A('east-aisle', 'راهرو خاوری', 'East aisle', 'hall', 'old-hall', rect(39.9, EAST(-50) - 2, -30, z1), [42.7, -59.4], 0, 0.06, { nolabel: true }),
+  ...GATES.map((g) => A('gate-' + g.id, g.name.fa, g.name.en, 'gate', 'old-hall', g.side === 'w' ? rect(OTT.w, x0, g.z + g.w / 2, g.z - g.w / 2) : rect(EAST(g.z) - 2, EAST(g.z), g.z + g.w / 2, g.z - g.w / 2), [g.side === 'w' ? OTT.w - (g.id === 'salam' ? 14 : 9) : EAST(g.z) + 9, g.z], g.side === 'w' ? -E : E, 0.12)),
+  A('court-front', 'نمای سرخ رو به صحن', 'The red front to the court', 'wall', 'court-front', rect(-25, 24.5, -74, -75), [2, -90], Math.PI, 0.14, { nolabel: true, h: 13 }),
   A('west-carpets', 'فرش‌های صحن باختری', 'Carpets of the west court', 'area', 'carpets', rect(-198, -50, -14, -60), [-124, -8], 0, -0.05, { nolabel: true }),
   A('east-carpets', 'فرش‌های صحن خاوری', 'Carpets of the east court', 'area', 'carpets', rect(56, 200, -14, -60), [128, -8], 0, -0.05, { nolabel: true }),
   // the Saudi enlargements
@@ -57,7 +57,7 @@ const areas = [
   ...MINARETS.map((m) => { const [f, e, p] = MN[m.kind], n = m.kind === 'saudi' ? ++nm : 0, r = m.kind === 'saudi' ? 4 : 2.6; return A('minaret-' + m.kind + (n || ''), f + (n ? ' ' + fa(n) : ''), e + (n ? ' ' + n : ''), 'tower', p, rect(m.x - r, m.x + r, m.z - r, m.z + r), [m.x + 26, m.h * 0.62, m.z + 26], Math.PI / 4, 0, { nolabel: true, h: m.h, floor: ['g', 'roof'] }); }),
   // the roofs
   A('saudi-roof', 'بام نمازگاه سعودی', 'The Saudi prayer deck', 'terrace', 'saudi-roof', SAUDI, [40, -84], 3.0, 0.06, { floor: 'roof', h: 0.4, goto: { pos: [40, null, -84], yaw: 3.0, pitch: 0.06, level: 'roof' }, label: [-170, -170] }),
-  A('old-roof', 'بام تالار کهن و گنبدچه‌ها', "The old hall's roof and small domes", 'roof', 'roof', rect(OTT.x0, OTT.x1, -20.5, OTT.zN), [-20, 30, -10], -0.5, -0.5, { floor: 'roof', roof: 'flat', h: 0.4, label: [-18, -55] }),
+  A('old-roof', 'بام تالار کهن و گنبدچه‌ها', "The old hall's roof and small domes", 'roof', 'roof', rect(UPPER.x0, 44, UPPER.z, OTT.zN), [-20, 30, -10], -0.5, -0.5, { floor: 'roof', roof: 'flat', h: 0.4, label: [-18, -55] }),
   A('green-dome', 'گنبد سبز', 'The Green Dome', 'roof', 'green-dome', ring(GREEN.x, GREEN.z, 8.3), [35, 26, -4], 0, -0.02, { floor: 'roof', roof: 'dome', h: 19, fill: '#2f6a3a' }),
   A('white-dome', 'گنبد سفید', 'The White Dome', 'roof', 'white-dome', ring(WHITE.x, WHITE.z, 5.5), [13, 23, -2], 0, -0.08, { floor: 'roof', roof: 'dome', h: 11, fill: '#dfe3e6' }),
   ...DOMES.map(([x, z], i) => A('sliding-dome-' + (i + 1), 'گنبد لغزان ' + fa(i + 1), 'Sliding dome ' + (i + 1), 'roof', 'saudi-roof', rect(x - 9, x + 9, z - 9, z + 9), [x, z + 3], 0, 1.1, { floor: 'roof', roof: 'dome', h: 6, nolabel: true, goto: { pos: [x + 1, null, z + 3], yaw: 0, pitch: 1.1, level: 'g' } })),
@@ -67,7 +67,7 @@ const areas = [
   // not built yet
   NO('basement', 'زیرزمین و تأسیسات', 'Basement and services', 'area', SAUDI, 'b', { label: [0, -190] }),
   NO('parking', 'پارکینگ زیر صحن', 'Car park under the courts', 'area', rect(-260, 280, 100, -14), 'b'),
-  NO('library', 'اتاق‌های کنار دیوار باختری', 'Rooms by the west wall', 'room', rect(OTT.x0 + 0.9, x0 - 1, -34.6, -67.4), 'g', { nolabel: true }),
+  NO('library', 'اتاق‌های کنار دیوار باختری', 'Rooms by the west wall', 'room', rect(OTT.w + 0.9, x0 - 1, -39, -73.5), 'g', { nolabel: true }),
   NO('baqi', 'جنت‌البقیع', "Al-Baqi cemetery", 'area', rect(236, 350, 50, -95)),
   // inside and beside the mosque
   NO('mosque-library', 'کتابخانهٔ مسجدالنبی', "The mosque's library", 'room', rect(-199, -188, -215, -285)), NO('audio-library', 'کتابخانهٔ صوتی', 'Audio library', 'room', rect(-100, -88, -284, -290), 'g', { nolabel: true }), NO('women-library', 'کتابخانهٔ زنان', "Women's library", 'room', rect(106, 120, -284, -292), 'g', { nolabel: true }),
@@ -92,6 +92,6 @@ export const sitemap = {
   floors: [{ id: 'b', name: { fa: 'زیرزمین', en: 'Basement' }, z: -8 }, { id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'roof', name: { fa: 'بام', en: 'Roof' }, z: 12.75 }], startFloor: 'g',
   ground: [{ poly: MARBLE, base: -0.1 }],
   areas,
-  paths: [S('fence-line', 'نردهٔ صحن‌ها', 'The fence of the courts', [...FENCE, FENCE[0]], 0.9), S('axis', 'محور صحن جنوبی', 'South court axis', [[6, 95], [6, -8]], 6), S('to-salam', 'راه باب‌السلام', 'Way to Bab as-Salam', [[-50, 40], [-54, -31.7], [-36, -31.7], [-20, -30.6], [22, -30.6]], 4), S('to-jibril', 'راه باب جبرئیل', 'Way to Bab Jibril', [[58, 40], [60, -58], [46, -58]], 4)],
+  paths: [S('fence-line', 'نردهٔ صحن‌ها', 'The fence of the courts', [...FENCE, FENCE[0]], 0.9), S('axis', 'محور صحن جنوبی', 'South court axis', [[6, 95], [6, -8]], 6), S('to-salam', 'راه باب‌السلام', 'Way to Bab as-Salam', [[-50, 40], [-58, -32.9], [-39, -32.9], [-23, -32], [19, -32]], 4), S('to-jibril', 'راه باب جبرئیل', 'Way to Bab Jibril', [[58, 40], [57, -58.4], [42, -58.4]], 4)],
   sources: ['OpenStreetMap contributors, ODbL 1.0', 'measured plan of the old mosque (p2-pln01)', 'aerial photo (air04)', 'satellite picture of 26 Sept 2025, looked at and measured only', "visitors' map of the courts (plan04)"],
 };

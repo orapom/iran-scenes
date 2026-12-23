@@ -7,16 +7,42 @@ lettering). Scene axes: x east, z south, y up, metres, origin at the map pin jus
 | Fact | Value | Source |
 |---|---|---|
 | Map pin | 24.4672 N, 39.6111 E | `src/places.js` |
-| Ottoman south front (qibla wall) | x −44.3 … 50.6 (94.9 m), z −14.7 | OSM way 461699097 (the projecting part of the outline) |
+| Ottoman south front | x -39.5 to 47.1 (86.6 m), z -14.8; OSM has -44.3 to 50.6 | "The old block" |
 | Saudi south fronts either side | set back to z −61 … −73 | OSM way 461699097 |
 | Whole mosque outline | x −201 … 216, z −15 … −306 | OSM way 461699097 |
 | Mosque height (parapet) | 13 m | OSM `height=13` |
-| Green Dome centre, outline | (35.1, −40.5), 16.7 × 16.4 m | OSM way 232440740 |
-| White Dome centre, outline | (13.0, −29.5), 9.9 m | OSM way 444217620 |
+| Green Dome centre, outline | OSM (35.1, −40.5), 16.7 × 16.4 m; built at (32.2, -41.9) | OSM way 232440740; "The old block" |
+| White Dome centre, outline | OSM (13.0, −29.5), 9.9 m; built at (10.1, -30.9) | OSM way 444217620; "The old block" |
 | Minarets, old pair | (45.5, −25.0) main minaret; (−34.5, −23.5) Bab as-Salam | OSM ways 506272267, 506272268 |
 | Minarets, north pair | (−40, −190), (49, −190), 70 m | OSM ways 506272262, 506272263 |
+| **The minarets' OSM places above and below are 3-6 m too far east** | see "The old block" | |
 | Minarets, six of 1985-94 | (−187.5,−86.5) (199.5,−84) (−186.5,−280) (199.5,−281) (38,−291) (−26.5,−292), 104 m | OSM; Wikipedia gives 103.89 m |
 | Camera | (6, 1.6, 82): 97 m from the qibla wall, eye 1.6 m, heading 0 (north) | chosen to match day02/day10/night06 |
+
+## The old block and the minarets {#old-block}
+**Lean of the satellite picture.** From the tall southern minarets alone: the rims of three balconies (37.7, 57.4, 73.9 m) and the tip (104 m) lie on a line of 0.60 m a metre; the feet come out at x -193.4 and +193.4. The 72 m pair: -44.7 and +44.3.
+| Thing | OSM, built before | Satellite (0.60; old minarets by their own balconies) | Second source | Built now |
+|---|---|---|---|---|
+| Main minaret | 45.5, -25 | 42.8, -26.5 | `day04` solved: fits to 1 px with the front | 42.6, -26.4 |
+| Bab as-Salam minaret | -34.5, -23.5 | -37.4, -26 | the same | -37.4, -24.9 |
+| Green Dome | 35.1, -40.5 | 29.8 to 31.8, -41.7 | air04 29.9, -42.6; day04 31.1 | 32.2, -41.9 |
+| White Dome | 13.0, -29.5 | 8.6 to 10.5, -29.1 | air04 10.3, -31.7; day04 9.4 | 10.1, -30.9 |
+| Portico, west and east end | -44.3, 50.6 | -39.4 (0.49), 47.1 | day04 -39.4, 47.1; day02 47.3 | -39.5, 47.1 |
+| Upper wall, ends | the same | -40.4, 47.7 | day04 -40.5, 48.1; measured plan 87.8 m: -40.1, 47.7 | -40.4, 47.8 |
+| East wall, per metre northward | straight | in by 0.135 | air04 0.21; plan 0.04-0.08 | 0.094 |
+| Southern tall minarets | -187.5, 199.5 | -193.4, 193.4 | air04 -194.8, 194.4 | -193.4, 193.6 |
+| Northern 72 m pair | -40, 49 | -44.7, 44.3 | the review's overlay on air04: 5-7 m west | -44.7, 44.3 |
+
+Third source: `night-commons-2007`, camera solved again from nine minarets: 3.34 px with OSM's places, 4.22 if only the old pair moves, **1.86 with all moved**. `day04`: camera (22.4, 88), 1874 px focal in a crop 2000 px wide.
+Arches: 21 in day04, night06 and night07, plain ends of about 3.65 and 3.9 m, 3.76 m a bay. **Agreement is good to about 1 m, the northern four to 3 m.**
+
+### Bab as-Salam and the west wall {#bab-salam}
+| Fact | Value | Source |
+|---|---|---|
+| Gate house | 11.6 m wide, about 19 m high, front at x -48.2, south side at z -27 | p2-sal01 (scaled by the minaret's shaft), day04, satellite |
+| West wall | outer face about x -47.2, 17.4 m high, 6.8 m of rooms behind | satellite, air04, day04 |
+| Doors 2 and 3 | 16.5 and 29.5 m north of the gate's middle | p2-sal01; OSM has 2 at z -41, 3 at -61 |
+| Its parts | piers, rough foot, net of lozenges, gilded cornice, green band, porch with tiles, ring chandelier | gate01, gate02, gate03, p2-sal02 |
 
 ## Facade {#facade}
 Measured on `day02` (2940 px, frontal, from the camera spot): 113 px a bay at the facade's depth = 29.7 px/m.
@@ -77,7 +103,7 @@ bays are raised is read from oblique pictures and is approximate.
 **All of them (23 Dec 2026):** 244 hubs found in the satellite picture of 26 Sept 2025 (0.34 m a pixel, accuracy given as 8.5 m), median match 0.87; the rows of a field agree within 1.6 m. 23.5 m from hub to
 hub, so the 25.5 m membranes overlap: a newspaper gives two heights, 14.40 and 15.30 m, one over the other. Which of two neighbours is the upper one is not known: ours go by turns. North 102, west 45, east 30,
 along the south fronts 37, in the south court six single columns of five. 250 are published: the other six stand **folded** in the open strips of the south court, x -185 and -110, z 16.5, 63.5, 87, by their long shadows (found 23 Dec).
-**The picture leans:** the tips of the ten minarets stand 0.49 m east and 0.065 m north of their feet for each metre of height. OpenStreetMap's pavilions fit the picture on the ground.
+**The picture leans** 0.60 m east and 0.065 m north for each metre of height (corrected 23 Dec 2026; 0.49 before, and used for everything in this section: see "The old block"). OpenStreetMap's pavilions fit the picture on the ground.
 
 ## The Saudi walls, domes and lamps, measured again {#saudi-walls}
 | Fact | Value | Source |
@@ -149,11 +175,12 @@ Doors 4-38 by plan04's numbers. Its scale from the 27 domes (3.0 px a metre in o
 |---|---|---|
 | Gate houses | the blocks that stand out of the west, north and east walls, 13.5-14 m wide: doors 7, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 35; also 5 and 37 in the south | satellite picture, roof edges, lean taken out, +/-1 m |
 | Deep recesses | 11 m back either side of the middle block: x -188.6, z -155 to -173.5 and -200.5 to -216.8 (west); the same in the east; doors 10, 11, 31, 32 in them | the same picture |
+| The gates' form | porch of round arches on paired white columns, green tiled hood that turns the corner, band of small windows | p2-sal01, air03, gate02; three arches: a guess |
 | Doors 4, 38 | x -60, 66: OSM and plan04 differ by 9 m, the middle is taken (+/-4 m) | OSM, plan04 |
 | Doors 21, 4, 38 as gate houses | a guess from their names' weight | none |
 | Single doorways (6, 8, 10, 11, 13, 15, 17, 19, 23, 25, 27, 29, 31, 32, 34, 36) | places as above; one drawing for all, after gate01 and p2-sah05 | looks: a guess |
-| Bab an-Nisa (39), Bab Abu Bakr (2) | z -68.9 in the east wall, z -41 in the west wall of the old hall; widths 2.6 and 2.8 m | OSM; widths a guess |
-| Bab ar-Rahma (3) | stands at z -70 (p2-pln01); OSM has -60.8, plan04 about -55 | **open**: to be settled with the old hall's place |
+| Bab an-Nisa (39) | z -68.9 in the east wall, 2.6 m wide | OSM; width a guess |
+| Bab Abu Bakr (2), Bab ar-Rahma (3) | z -49 and -61.8 in the west wall (the old gate of Rahma stood at -71) | p2-sal01; OSM has 3 at -60.8 |
 
 ## Stair pavilions {#stair-pavilions}
 | Fact | Value | Source |
@@ -221,3 +248,7 @@ capitals; every few bays one is faced white with a text panel; finialled posts a
 columns there are white and slimmer than those outside, with four small gilt lanterns. Carpets inside are red. Outside
 (p2-sah01, 04, 05) they are brown-olive with dark blue borders, about 5.7 by 3.7 m, in blocks with marble aisles; which part of
 the courts they cover changes from day to day, so their extent here is an estimate.
+
+## Visitors {#visitors}
+Tested 23 Dec 2026: 230 figures of `life.js` (127 walk) over 53 minutes in 42,000 steps, against explore mode's grid: none ever in a solid cell. Against the plan with 0.28 m of air round a body, three walkers come closer for 0.01% of the time.
+

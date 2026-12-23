@@ -1,5 +1,6 @@
 // The muezzins' platform (mukabbiriyya) of the old hall: a marble floor on eight slender columns with a gilded rail, 3.5 m
 // square, just north of the Rawdah; the plan p2-pln01 marks it and a second one at the edge of the court.
+import { MOVE } from './plan.js';
 import { Mesh } from 'three';
 import { I, surfaceIn } from './surface-in.js';
 import { at, box, lathe, merge } from './kit.js';
@@ -7,7 +8,7 @@ export const meta = {
   id: 'prophets-mosque/muezzin-platform', name: { fa: 'مکبّریه', en: "The muezzins' platform" }, kind: 'prop', place: 'prophets-mosque', made: 'code',
   size: { w: 3.5, d: 3.5, h: 4.1 }, sources: ['places/prophets-mosque/NOTES.md#interiors'], budget: { tris: 2500 },
 };
-export const PLATFORMS = [[7.5, -44.2], [7.5, -69.6]];
+export const PLATFORMS = [[7.5 + MOVE[0], -44.2 + MOVE[1]], [7.5 + MOVE[0], -69.6 + MOVE[1]]];
 export function platform(x, z) {
   const G = [box(3.5, 0.3, 3.5, 0, 2.95, 0, I.MARBLE), box(3.62, 0.08, 3.62, 0, 2.8, 0, I.GOLD), box(3.62, 0.08, 3.62, 0, 3.12, 0, I.GOLD)];
   for (const a of [-1.6, 0, 1.6]) for (const b of [-1.6, 0, 1.6]) if (a || b) G.push(at(lathe([[0.16, 0], [0.16, 0.15], [0.1, 0.24], [0.095, 2.45], [0.17, 2.7], [0.17, 2.8]], 10, I.MARBLE), a, 0, b));

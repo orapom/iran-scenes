@@ -29,7 +29,7 @@ function plastic() {
 
 export function barriers(mat) {
   const r = rng(77), g = new Group(), o = new Object3D(), z0 = OTT.zS + 8.5, A = [], B = [];
-  const gap = (x) => Math.abs(x - 5) < 3 || Math.abs(x + 22) < 1.6 || Math.abs(x - 31) < 1.6;
+  const gap = (x) => Math.abs(x - 3.7) < 3 || Math.abs(x + 22) < 1.6 || Math.abs(x - 31) < 1.6;
   for (let x = OTT.x0 + 1; x < OTT.x1 + 12; x += 1.3) if (!gap(x)) A.push([x, z0 + 0.5 * Math.sin(x * 0.21) + (r() - 0.5) * 0.12, (r() - 0.5) * 0.16]);
   for (let x = OTT.x0 + 2; x < OTT.x1 + 8; x += 2.12) if (!gap(x)) B.push([x, z0 - 1.5 + 0.4 * Math.sin(x * 0.17) + (r() - 0.5) * 0.2, (r() - 0.5) * 0.2]);
   for (const [geo, L] of [[gate(), A], [plastic(), B]]) {

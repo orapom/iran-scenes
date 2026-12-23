@@ -9,28 +9,37 @@ export const meta = {
 
 // The Ottoman mosque (1849-1861) that projects south of the Saudi enlargement: its south front is the facade of the
 // classic photo, 94.9 m long, with the Green Dome and the White Dome behind it.
-export const OTT = { x0: -44.3, x1: 50.6, zS: -14.7, zN: -73.0, zNE: -66.1 };
-export const BAY = (OTT.x1 - OTT.x0) / 25;   // 3.80 m: 25 arches along the south portico (day02: 113 px a bay at 29.7 px/m)
-export const ARC = { h: 6.9, top: 7.45, depth: 5.2 };   // the portico: cornice 6.9 m, crenellation top 7.45 m, 5.2 m deep
-export const UPPER = { z: OTT.zS - ARC.depth, h: 13.1 };   // the upper wall stands behind the portico, 13.1 m to the parapet
+// How far the whole old mosque stands from where OpenStreetMap's domes and minarets had put it: measured on the satellite picture, on air04 and with
+// day04's camera solved, NOTES.md#old-block. The measured plan (PX, COLUMNS), both domes, both minarets and the state about 1910 move together.
+export const MOVE = [-2.9, -1.4];
+// The south front: 21 arches of 3.764 m between plain ends of 3.65 and 3.9 m; `w`: the outer face of the strip of rooms along the west wall, north of zW
+export const OTT = { x0: -39.5, x1: 47.1, zS: -14.8, zN: -74.4, w: -47.2, zW: -27 };
+export const BAY = 3.764, ENDS = [3.65, 3.9], ARCHES = 21;
+export const ARC = { h: 6.9, top: 7.45, depth: 7.8 };   // the portico: cornice 6.9 m, crenellation top 7.45 m, 7.8 m deep (satellite, air03, air04)
+// the east wall is not square to the front: it runs in by 0.094 m a metre northward (satellite 0.135, air04 0.21, the measured plan 0.04-0.08)
+export const EAST = (z) => 47.8 + 0.094 * Math.min(0, z + 22.6);
+export const lean = (x, z) => x + Math.min(0, z + 22.6) * 0.094 * Math.min(1, Math.max(0, (x - 39) / 5));   // the same slant, fading out over 5 m into the hall
+export const leaning = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, lean(p.getX(i), p.getZ(i))); return g; };
+export const UPPER = { z: OTT.zS - ARC.depth, h: 13.1, x0: -40.4, x1: 47.8 };   // the upper wall stands behind the portico, 13.1 m to the parapet
 
 // The two domes (OSM): the Green Dome over the chamber, the White (silver) Dome west of it
-export const GREEN = { x: 35.1, z: -40.5, r0: 8.35, base: 13.1, drumTop: 18.55, r: 5.95, top: 31.0, finial: 34.3 };
-export const WHITE = { x: 13.0, z: -29.5, r0: 6.2, base: 13.1, drumTop: 17.3, r: 4.95, top: 23.0 };
+export const GREEN = { x: 35.1 + MOVE[0], z: -40.5 + MOVE[1], r0: 8.35, base: 13.1, drumTop: 18.55, r: 5.95, top: 31.0, finial: 34.3 };
+export const WHITE = { x: 13.0 + MOVE[0], z: -29.5 + MOVE[1], r0: 6.2, base: 13.1, drumTop: 17.3, r: 4.95, top: 23.0 };
 
-// The ten minarets (OSM centres). The two old ones on the south wall (the main minaret by the Green Dome and the one by
+// The ten minarets. OSM's centres stand 3-6 m too far east (traced from a leaning picture): their feet by the lean of their own balconies in the
+// satellite picture and by air04 (NOTES.md#old-block; the four in the north by air04 alone, +/-3 m). The two old ones on the south wall (the main minaret by the Green Dome and the one by
 // Bab as-Salam), two of the first Saudi enlargement to the north (70 m) and six of the second (104 m).
 export const MINARETS = [
-  { kind: 'raisiyya', x: 45.5, z: -25.0, h: 54.6 },
-  { kind: 'salam', x: -34.5, z: -23.5, h: 53 },
-  { kind: 'saudi', x: -40.0, z: -190.0, h: 70 },
-  { kind: 'saudi', x: 49.0, z: -190.0, h: 70 },
-  { kind: 'saudi', x: -187.5, z: -86.5, h: 104 },
-  { kind: 'saudi', x: 199.5, z: -84.0, h: 104 },
-  { kind: 'saudi', x: -186.5, z: -280.0, h: 104 },
-  { kind: 'saudi', x: 199.5, z: -281.0, h: 104 },
-  { kind: 'saudi', x: 38.0, z: -291.0, h: 104 },
-  { kind: 'saudi', x: -26.5, z: -292.0, h: 104 },
+  { kind: 'raisiyya', x: 45.5 + MOVE[0], z: -25.0 + MOVE[1], h: 54.6 },
+  { kind: 'salam', x: -34.5 + MOVE[0], z: -23.5 + MOVE[1], h: 53 },
+  { kind: 'saudi', x: -44.7, z: -189.8, h: 70 },
+  { kind: 'saudi', x: 44.3, z: -189.8, h: 70 },
+  { kind: 'saudi', x: -193.4, z: -89.2, h: 104 },
+  { kind: 'saudi', x: 193.6, z: -87.0, h: 104 },
+  { kind: 'saudi', x: -192.3, z: -280.0, h: 104 },
+  { kind: 'saudi', x: 194.0, z: -281.0, h: 104 },
+  { kind: 'saudi', x: 32.6, z: -291.0, h: 104 },
+  { kind: 'saudi', x: -31.0, z: -292.0, h: 104 },
 ];
 
 // The Saudi enlargement (OSM outline, 1985-1994 and 1951-1955), its south fronts set back to z -61..-73 either side of
@@ -47,7 +56,7 @@ export const SAUDI = [
   [-200.5, -234.8], [-200.5, -216.8], [-188.6, -216.8], [-188.6, -200.5], [-200.9, -200.5], [-200.9, -173.5], [-188.6, -173.5], [-188.6, -155.0], [-200.9, -155.0],
   [-200.9, -140.6], [-197.4, -140.6], [-197.4, -101.0], [-201.0, -101.0], [-201.0, -87.0], [-189.4, -87.0], [-189.4, -73.0], [-136.5, -73.0], [-136.5, -68.0],
   [-131.3, -68.0], [-131.3, -63.6], [-111.0, -63.6], [-111.0, -68.0], [-107.0, -68.0], [-107.0, -73.0],
-  [-44.4, -73.0], [50.5, -66.1], [45.1, -66.1], [45.1, -72.0], [112.0, -72.0], [112.0, -66.8], [117.0, -66.8], [117.0, -62.4], [138.0, -62.4], [138.0, -66.8], [143.0, -66.8],
+  [-47.2, -73.0], [43.2, -73.0], [43.2, -72.0], [112.0, -72.0], [112.0, -66.8], [117.0, -66.8], [117.0, -62.4], [138.0, -62.4], [138.0, -66.8], [143.0, -66.8],
   [143.0, -72.0], [197.4, -72.0], [197.4, -86.0], [208.7, -86.0], [208.7, -100.4], [206.0, -100.4], [206.0, -139.3], [209.4, -139.3], [209.4, -151.8], [195.3, -151.8],
   [195.3, -171.7], [206.8, -171.7], [206.8, -197.9], [195.0, -197.9], [195.0, -215.3], [205.8, -215.3], [205.8, -232.5], [202.6, -232.5], [202.6, -269.0], [205.0, -269.0],
   [205.0, -283.0], [191.2, -283.0], [191.2, -294.8], [160.5, -294.8],
@@ -118,7 +127,7 @@ export const COURT_GATES = [[[301], -46.5, 125.8], [[302], -56.7, 125.7], [[303]
 import { Shape, ExtrudeGeometry, Mesh, MeshStandardMaterial, Group, CylinderGeometry } from 'three';
 export function build() {
   const g = new Group(), slab = (pts, h, c) => { const s = new Shape(pts.map(([x, z]) => ({ x, y: -z }))); const e = new ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); e.rotateX(-Math.PI / 2); g.add(new Mesh(e, new MeshStandardMaterial({ color: c }))); };
-  slab(SAUDI, 0.3, 0xd9cfbd); slab([[OTT.x0, OTT.zS], [OTT.x1, OTT.zS], [OTT.x1, OTT.zNE], [OTT.x0, OTT.zN]], 0.6, 0xc9a782);
+  slab(SAUDI, 0.3, 0xd9cfbd); slab([[OTT.x0, OTT.zS], [OTT.x1, OTT.zS], [EAST(OTT.zN), OTT.zN], [OTT.x0, OTT.zN]], 0.6, 0xc9a782);
   for (const d of [GREEN, WHITE]) { const m = new Mesh(new CylinderGeometry(d.r0, d.r0, 1, 24), new MeshStandardMaterial({ color: d === GREEN ? 0x2f6a3a : 0xdddddd })); m.position.set(d.x, 0.8, d.z); g.add(m); }
   for (const mm of MINARETS) { const m = new Mesh(new CylinderGeometry(2.5, 2.5, 2, 8), new MeshStandardMaterial({ color: 0x886644 })); m.position.set(mm.x, 1, mm.z); g.add(m); }
   return g;
@@ -126,7 +135,7 @@ export function build() {
 
 // The old hall inside, from the measured plan (p2-pln01, 11.44 px to the metre; its two minarets and the dome fall on the
 // OSM ones within a metre): px -> x east, z south
-export const PX = (px, py) => [45.5 - (px - 175) / 11.44, -25 - (py - 163) / 11.44];
+export const PX = (px, py) => [45.5 + MOVE[0] - (px - 175) / 11.44, -25 + MOVE[1] - (py - 163) / 11.44];
 const ROWS = [303, 342, 377, 415, 462, 508, 550, 600, 655, 703], COLS = [437, 487, 541, 587, 636, 686, 737, 786, 836, 889, 941, 996, 1048];
 const DRIFT = [0, 0, 0, 0, 0, 0, 0, 0, 0, -0.6, -1.0, -1.4, -1.3];
 // the columns: ten rows by thirteen, the four western lines leaning with the old west wall; the row on the old qibla
@@ -139,14 +148,14 @@ export const COLUMNS = (() => {
   for (const y of [600, 703]) L.push({ p: PX(391, y), r: y === 600 ? 7 : 9, c: -1 });
   return L;
 })();
-export const HALL = { x0: -36.4, x1: 48.6, z0: -22.4, z1: -73.0 };
+export const HALL = { x0: -36.4 + MOVE[0], x1: 48.6 + MOVE[0], z0: -22.4 + MOVE[1], z1: -73.0 + MOVE[1] };
 // the gates in the old hall's side walls (the plan; p2-sal01, p2-sal02): Bab as-Salam and Bab ar-Rahma west, Bab al-Baqi,
-// Bab Jibril and Bab an-Nisa east
+// Bab Jibril and Bab an-Nisa east; their places today: OpenStreetMap's points and the visitors' map (plan04), 1-5 m apart
 export const GATES = [
-  { id: 'salam', side: 'w', z: -31.7, w: 3.6, h: 6.4, name: { fa: 'باب‌السلام', en: 'Bab as-Salam' } },
-  { id: 'abubakr', side: 'w', z: -41.0, w: 2.8, h: 5.4, name: { fa: 'باب ابوبکر صدیق', en: 'Bab Abu Bakr as-Siddiq' } },
-  { id: 'rahma', side: 'w', z: -70.0, w: 3.2, h: 6.0, name: { fa: 'باب‌الرحمه', en: 'Bab ar-Rahma' } },
-  { id: 'baqi', side: 'e', z: -31.0, w: 3.0, h: 5.4, name: { fa: 'باب‌البقیع', en: 'Bab al-Baqi' } },
-  { id: 'jibril', side: 'e', z: -58.0, w: 3.0, h: 5.4, name: { fa: 'باب جبرئیل', en: 'Bab Jibril' } },
+  { id: 'salam', side: 'w', z: -32.9, w: 3.0, h: 6.4, name: { fa: 'باب‌السلام', en: 'Bab as-Salam' } },
+  { id: 'abubakr', side: 'w', z: -49.0, w: 2.8, h: 5.4, name: { fa: 'باب ابوبکر صدیق', en: 'Bab Abu Bakr as-Siddiq' } },
+  { id: 'rahma', side: 'w', z: -61.8, w: 3.0, h: 5.8, name: { fa: 'باب‌الرحمه', en: 'Bab ar-Rahma' } },
+  { id: 'baqi', side: 'e', z: -30.2, w: 3.0, h: 5.4, name: { fa: 'باب‌البقیع', en: 'Bab al-Baqi' } },
+  { id: 'jibril', side: 'e', z: -58.4, w: 3.0, h: 5.4, name: { fa: 'باب جبرئیل', en: 'Bab Jibril' } },
   { id: 'nisa', side: 'e', z: -68.9, w: 2.6, h: 5.2, name: { fa: 'باب‌النساء', en: 'Bab an-Nisa' } },
 ];

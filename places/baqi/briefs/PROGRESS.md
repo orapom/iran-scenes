@@ -341,3 +341,18 @@ M3 DONE
 - 09:43 point 2: ramp even, ceilings and cornices closed, no column within 5 m behind a door, (-5, 140) clear. Points 3-5 not begun. Not committed. Frames in .work/m3b/before and after
 M3B-A DONE
 - 09:44 orchestrator: M3 and M3b-A looked at, good, going live; next M3b points 6, 7, 3, 4, 5
+- 09:50 orchestrator: 977edec checked live (mosque day, Al-Baqi day and night): no errors; start-up 3.1-4.2 s from the site on a loaded machine, to be looked at with point 6
+
+# Brief 4, stage M3b, points 6, 7, 3, 4, 5
+- 09:52 begun with 6 (speed)
+- 10:19 orchestrator: shared sky being mended elsewhere; new shrine materials on main for the next pass (old hall inside first)
+- 10:37 point 6 done: light forms from 40 m up, details by distance; in one run with 2422f13: opening view 5.9 (5.8), air 6.7 (6.8) and 7.3 (7.5) ms; next 7
+- 10:41 point 7: courts' visitors walk planned ways (medina/strollers.js); next 3 (measuring)
+- 10:44 point 3 measured: two old minarets, both domes and the east end stand 2.5-3.3 m too far east (satellite with its own lean, air04, day02); the south front has 21 arches (three photos), 86.5 m, not 25 bays and 95 m; now the plan
+- 10:46 point 3: two sources agree (NOTES to follow); moving the old block 2.9 m west, 1.4 m north, 21 arches, slanted east wall
+- 10:50 point 4 taken together with 3: Bab as-Salam's gate house, the west wall, the Saudi gates' loggias after p2-sal01, gate01, gate02, air03
+- 10:58 found: the picture leans 0.60, not 0.49 (own balconies of two 104 m minarets); the eight Saudi minarets stand 5-6 m too far east (satellite, air04): moved; next 5 (Al-Baqi's wall by night)
+- 11:08 point 5 done; checks of everything
+- 12:00 all points done: 6 (5.87 against 5.80 ms, air 6.63 and 7.27 against 6.79 and 7.46; first picture about 0.1 s behind 2422f13), 7, 3 (moved, three sources), 4, 5. Open: the picture's lean was wrong since M1b (0.49 instead of 0.60): sliding domes, outer walls and red buildings may stand up to 1.7 m too far east. Nothing committed. Frames in .work/m3b/before and after
+M3B DONE
+- 12:05 orchestrator: M3b looked at beside day02, p2-sal01, gate01/02: a clear gain (21 arches, Bab as-Salam, west wall, gates' loggias); going live. For the next pass: the plain stone wall now at the end of the hall's aisle where tiles stood; the lean 0.60 for sliding domes, outer walls, red buildings

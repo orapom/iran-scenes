@@ -36,7 +36,8 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
   roof domes, and no lamps, fence, court visitors or small domes of the old hall.
 - Umbrellas (`fields` in `prophets-mosque/umbrellas.js`): up to 72 full ones within 120 m of the eye, the others light; those the mosque hides are left out (HIDE in `mosque.js`).
 - Eye in the south court: as the mosque scene had it, and no graves or visitors of Al-Baqi (its wall hides them).
-- In the air (over 25 m): everything, without the marble's mirror.
+- In the air (over 25 m): everything, without the marble's mirror. Over 40 m light forms stand in for the Saudi walls and gates, the pavilions, the red buildings, the trees and the sliding domes
+  (`userData.air`, pairs of full and light; `PAIRS` in `mosque.js`). Pavilions and the fence's piers choose their form by distance (`look`).
 
 ## Walking
 Four grids: `g` (the courts, the halls, the stairs down and the moving stairs), `roof`, `plaza` (the small mosques, west of the gates) and `baqi`. The marble and the city's ground have holes

@@ -23,9 +23,9 @@ function bay() {   // 4.8 m of wall, 6.2 m high, facing +z: a tall round arch wi
   const sh = new Shape([[-2.4, 0], [2.4, 0], [2.4, E], [-2.4, E]].map(([x, y]) => ({ x, y }))); sh.holes.push(archShape(3.1, 3.5, 0, Path));
   return merge([at(extrude(sh, 0.7, K.TERRA, 7), 0, 0, -0.7), box(4.8, E, 0.1, 0, E / 2, -0.75, K.TERRA), box(2.5, 3.0, 0.1, 0, 1.9, -0.66, K.GLASS), box(2.7, 0.12, 0.2, 0, 3.45, -0.62, K.REDWASH), box(0.1, 3.0, 0.16, 0, 1.9, -0.62, K.REDWASH), box(4.82, 0.3, 0.12, 0, 0.15, 0.03, K.GRANITE)]);
 }
-const louvre = (G, x0, x1, z, y0, y1, s) => { const n = Math.max(1, Math.round((x1 - x0) / 4)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const c = x0 + w * (i + 0.5); G.push(box(w - 0.6, (y1 - y0) * 0.55, 0.08, c, y1 - (y1 - y0) * 0.36, z + s * 0.03, K.SHADE), box(w - 0.6, (y1 - y0) * 0.27, 0.08, c, y0 + (y1 - y0) * 0.19, z + s * 0.03, K.GLASS)); for (let j = 0; j < 4; j++) G.push(box(w - 0.6, 0.05, 0.14, c, y1 - 0.25 - j * 0.24, z + s * 0.05, K.PANEL)); } };
+const louvre = (G, x0, x1, z, y0, y1, s, air) => { if (air) { G.push(box(x1 - x0, (y1 - y0) * 0.5, 0.08, (x0 + x1) / 2, y1 - (y1 - y0) * 0.36, z + s * 0.03, K.SHADE), box(x1 - x0, (y1 - y0) * 0.27, 0.08, (x0 + x1) / 2, y0 + (y1 - y0) * 0.19, z + s * 0.03, K.GLASS)); return; } const n = Math.max(1, Math.round((x1 - x0) / 4)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const c = x0 + w * (i + 0.5); G.push(box(w - 0.6, (y1 - y0) * 0.55, 0.08, c, y1 - (y1 - y0) * 0.36, z + s * 0.03, K.SHADE), box(w - 0.6, (y1 - y0) * 0.27, 0.08, c, y0 + (y1 - y0) * 0.19, z + s * 0.03, K.GLASS)); for (let j = 0; j < 4; j++) G.push(box(w - 0.6, 0.05, 0.14, c, y1 - 0.25 - j * 0.24, z + s * 0.05, K.PANEL)); } };
 
-function building([x0, x1]) {
+function building([x0, x1], air = false) {
   const G = [], c = (x0 + x1) / 2, w = x1 - x0, gap = 8.5;
   G.push(box(w - 1.7, 0.05, 39.2, c, 1.3, 154.9, K.TERRA));   // unseen: nobody can be set down inside
   // the body up to the terrace; the wings' roofs lean on it, broken by the entrance in the middle of either long side
@@ -39,7 +39,7 @@ function building([x0, x1]) {
   }
   // the terrace's three long roofs
   const a = x0 + 6.2, b = x1 - 1.6 - 0.8;
-  for (const [z0, z1] of [[142.8, 148.2], [160.8, 166.0]]) { G.push(box(b - a - 1.4, 1.9, z1 - z0 - 1.2, (a + b) / 2, T + 0.95, (z0 + z1) / 2, K.PANEL), hip(a, b, z0, z1, T + 1.8, T + 2.9)); louvre(G, a + 0.8, b - 0.8, z0 + 0.6, T + 0.1, T + 1.75, -1); louvre(G, a + 0.8, b - 0.8, z1 - 0.6, T + 0.1, T + 1.75, 1);
+  for (const [z0, z1] of [[142.8, 148.2], [160.8, 166.0]]) { G.push(box(b - a - 1.4, 1.9, z1 - z0 - 1.2, (a + b) / 2, T + 0.95, (z0 + z1) / 2, K.PANEL), hip(a, b, z0, z1, T + 1.8, T + 2.9)); louvre(G, a + 0.8, b - 0.8, z0 + 0.6, T + 0.1, T + 1.75, -1, air); louvre(G, a + 0.8, b - 0.8, z1 - 0.6, T + 0.1, T + 1.75, 1, air);
     for (const u of [0.18, 0.5, 0.8]) G.push(box((b - a) * 0.2, 0.3, 1.3, a + (b - a) * u, T + 2.75, (z0 + z1) / 2, K.PANEL), hip(a + (b - a) * (u - 0.11), a + (b - a) * (u + 0.11), (z0 + z1) / 2 - 0.95, (z0 + z1) / 2 + 0.95, T + 2.9, T + 3.4, 0.8)); }
   const z0 = 149.7, z1 = 159.4, e = 8.2; for (const [u, v] of [[a + 0.7, a + e - 0.7], [a + e + 2.1, b - e - 2.1], [b - e + 0.7, b - 0.7]]) G.push(box(v - u, 2.4, z1 - z0 - 1.6, (u + v) / 2, T + 1.2, 154.55, K.PANEL)); G.push( hip(a + e + 1.6, b - e - 1.6, z0, z1, T + 2.3, T + 4.6, 0.6), hip(a, a + e, z0, z1, T + 2.2, T + 4.1, 3.0), hip(b - e, b, z0, z1, T + 2.2, T + 4.1, 3.0));
   const n = Math.round((b - a - 2 * e - 8) / 3.6); for (let i = 0; i <= n; i++) { const x = a + e + 4 + (b - a - 2 * e - 8) * i / n; G.push(at(drum(0.95, 0.95, 0, 0.35, 4, K.PANEL), x, T + 4.3, 154.55), at(drum(1.05, 0.04, 0.35, 0.95, 4, K.GREENROOF), x, T + 4.3, 154.55)); }
@@ -52,16 +52,20 @@ const bridge = (a, b) => {   // between two houses: two walls on arches, a paved
 const kiosk = (x) => { const c = Math.cos(Math.PI / 8), G = [drum(3.2 / c, 3.2 / c, T, T + 2.6, 8, K.PANEL, Math.PI / 8), drum(4.0 / c, 0.08, T + 2.6, T + 4.7, 8, K.TILE, Math.PI / 8), drum(0.16, 0.05, T + 4.6, T + 5.1, 8, K.SHADE)]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; G.push(at(box(1.9, 2.0, 0.06, 0, T + 1.25, 3.21, K.GLASS), 0, 0, 0, a)); } return G.map((g) => at(g, x, 0, 154.6)); };
 
 // each house is its own pair of meshes (with the bridge to the next one), so that those behind the eye cost nothing
+const bayAir = () => merge([box(4.8, E, 0.3, 0, E / 2, -0.15, K.TERRA), at(panel(3.1, 3.5, 0.04, K.GLASS, 0, 4), 0, 0, 0)]);
 export function redBuildings(mat) {
-  const g = new Group(), m = new Matrix4(), turn = new Matrix4(), one = bay();
+  const plain = bayAir(), air = [], g = new Group(), m = new Matrix4(), turn = new Matrix4(), one = bay();
   RED.forEach((b, i) => {
     const [x0, x1] = b, c = (x0 + x1) / 2, G = building(b), B = [], next = RED[i + 1];
     const wall = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 4.8)), a = Math.atan2(-(bz - az), bx - ax); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; m.makeRotationY(a).multiply(turn.makeScale(L / n / 4.8, 1, 1)).setPosition(ax + (bx - ax) * t, 0, az + (bz - az) * t); B.push(m.clone()); } };
     wall(x0, Z[1], c - 3.2, Z[1]); wall(c + 3.2, Z[1], x1, Z[1]); wall(x1, Z[1], x1, Z[0]); wall(x1, Z[0], c + 3.2, Z[0]); wall(c - 3.2, Z[0], x0, Z[0]); wall(x0, Z[0], x0, Z[1]);
     if (next) { const d = (x1 + next[0]) / 2; G.push(...bridge(x1, next[0])); for (const x of i === 2 ? [d - 5.4, d + 5.4] : [d]) G.push(...kiosk(x)); }
-    const im = new InstancedMesh(one, mat, B.length); B.forEach((q, k) => im.setMatrixAt(k, q)); im.computeBoundingSphere(); g.add(new Mesh(merge(G), mat), im);
+    const im = new InstancedMesh(one, mat, B.length); B.forEach((q, k) => im.setMatrixAt(k, q)); im.computeBoundingSphere(); const body = new Mesh(merge(G), mat); g.add(body, im);
+    // from high up: the same roofs without louvres, walls with flat arches, the bridge as a block
+    const H = building(b, true); if (next) { const d = (x1 + next[0]) / 2; H.push(box(next[0] - x1, 2.2, 11.4, d, T - 0.5, 154.9, K.TERRA), box(next[0] - x1, 0.1, 10.2, d, T + 0.65, 154.9, K.GREYSTAR)); for (const x of i === 2 ? [d - 5.4, d + 5.4] : [d]) H.push(...kiosk(x)); }
+    const ia = new InstancedMesh(plain, mat, B.length); ia.instanceMatrix = im.instanceMatrix; ia.computeBoundingSphere(); air.push([body, new Mesh(merge(H), mat)], [im, ia]);
   });
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.noReflect = true; } }); return g;
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.noReflect = true; } }); g.userData.air = air; return g;
 }
 // alone
 import { partU, partRoot } from './surface.js';

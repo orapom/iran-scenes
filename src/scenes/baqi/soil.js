@@ -54,23 +54,20 @@ export function material(kind, opt = {}, U = null, edge = false) {
       #endif
       vWp = (modelMatrix * wq).xyz;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFill, uNight; uniform vec3 uMoon;\n' + (U ? 'uniform float uLamp;\n' : '') + N).replace('#include <map_fragment>', `#include <map_fragment>\n{ ${CODE[kind]} }`); if (opt.vertexColors) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '');
-    // warm light spilling from the arcade over the ground beside it (aEdge: metres to the wall, on the terrain only)
+    // No lamp stands on the wall or at its foot (no photograph shows one, by day or by night): by night it has only the light of the tall poles outside,
+    // of the mosque's court and of the moon, each from its own side; on the ground the court's light comes through the grilles near the wall.
     if (edge) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aEdge; varying float vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = aEdge;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEdge;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.74, 0.46) * uLamp * (0.42 * exp(-vEdge / 7.0) + 0.05 * exp(-vEdge / 40.0));`);
-    } else
-    // the lamps at the foot of the arcade wash the stone from below
-    if (U) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.42) * uLamp * (0.10 + 0.5 * pow(0.5 + 0.5 * cos((vWp.x + vWp.z) * 0.37), 3.0));`);
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.80, 0.56) * uLamp * 0.16 * exp(-vEdge / 5.0) * exp(-max(vWp.x - 242.0, 0.0) / 90.0);`);
+    }
     s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { float pl = 0.0; ${POLES.map(([x, z]) => `{ vec2 d = vWp.xz - vec2(${x.toFixed(1)}, ${z.toFixed(1)}); pl += 1.0 / (1.0 + dot(d, d) / 900.0); }`).join(' ')}
-        vec3 nw = inverseTransformDirection(normal, viewMatrix);
+      { vec3 nw = inverseTransformDirection(normal, viewMatrix); float pl = 0.0, side = 0.0; ${POLES.map(([x, z]) => `{ vec2 d = vWp.xz - vec2(${x.toFixed(1)}, ${z.toFixed(1)}); float q = 1.0 / (1.0 + dot(d, d) / 900.0); pl += q; side += q * max(dot(nw, normalize(vec3(-d.x, 21.8 - vWp.y, -d.y))), 0.0); }`).join(' ')}
         totalEmissiveRadiance += diffuseColor.rgb * vec3(1.03, 1.0, 0.98) * uFill * (0.75 + 0.25 * nw.y);
         // by night the moon's cool side, and the warm light over the wall from the mosque's court (x 242), fading eastward;
         // white light from the tall poles along the north wall (night-commons-2007), on the ground and the paths under them
         float ms = max(dot(nw, uMoon), 0.0), far = max(vWp.x - 242.0, 0.0);
-        totalEmissiveRadiance += uNight * diffuseColor.rgb * (vec3(0.62, 0.76, 1.0) * 0.17 * ms * ms + vec3(1.0, 0.76, 0.50) * (0.07 + 0.34 * exp(-far / 120.0)) * (0.65 + 0.35 * max(-nw.x, 0.0) + 0.1 * nw.y) + vec3(0.90, 0.95, 1.0) * 0.55 * pl * pl / (0.35 + pl) * (0.55 + 0.45 * nw.y)); }`);
+        totalEmissiveRadiance += uNight * diffuseColor.rgb * (vec3(0.62, 0.76, 1.0) * 0.17 * ms * ms + vec3(1.0, 0.76, 0.50) * (0.07 + 0.34 * exp(-far / 120.0)) * ${U && !edge ? '(0.16 + 0.95 * max(-nw.x, 0.0) + 0.45 * max(nw.y, 0.0))' : '(0.65 + 0.35 * max(-nw.x, 0.0) + 0.1 * nw.y)'} + vec3(0.90, 0.95, 1.0) * ${U && !edge ? '0.95 * side' : '0.55 * pl * pl / (0.35 + pl) * (0.55 + 0.45 * nw.y)'}); }`);
     // by day a shadow takes part of the sky's fill as well, so stones, kerbs and visitors stand on the ground
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `{ float full = 0.0;
       #if NUM_DIR_LIGHTS > 0

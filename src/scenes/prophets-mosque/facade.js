@@ -1,5 +1,5 @@
 // The outer walls of the old hall. South (qibla) front, the face of the classic photo (day02, day09, night01, night08):
-// a closed portico 25 bays long, blank at either end, each bay a stilted round arch on white columns with a broad
+// a closed portico of 21 arches between plain ends, each bay a stilted round arch on white columns with a broad
 // moulded archivolt, a triangle-pierced lattice tympanum over three framed marble leaves, a roundel in each spandrel and
 // a boss over each crown, a bead course and leaf merlons; behind it the upper wall of rose-tan granite in two planes with
 // a string course, air-conditioning cases along its foot, the raised bay with two ochre-framed windows, and its own
@@ -7,21 +7,21 @@
 // the old gates (gates.js) left free. The service block with its two tanks stands before the portico.
 import { TorusGeometry, SphereGeometry, Mesh, Shape, Path, ExtrudeGeometry } from 'three';
 import { K, tag } from './surface.js';
-import { OTT, BAY, ARC, UPPER, GATES } from './plan.js';
+import { OTT, BAY, ENDS, ARCHES, ARC, UPPER, GATES, EAST, MOVE } from './plan.js';
 import { at, box, slab, drum, lathe, panel, frame, archShape, extrude, merlonRow, merge } from './kit.js';
 
 export const meta = {
   id: 'prophets-mosque/facade', name: { fa: 'نماهای بیرونی تالار عثمانی', en: "The old hall's outer walls and south front" },
-  kind: 'building-part', place: 'prophets-mosque', made: 'code', size: { w: 94.9, d: 58.3, h: 13.9 },
+  kind: 'building-part', place: 'prophets-mosque', made: 'code', size: { w: 88.2, d: 59.6, h: 13.9 },
   sources: ['places/prophets-mosque/NOTES.md#facade'], budget: { tris: 90000 },
 };
 
+const WHITE_X = 9.7;   // the raised bay with its two windows (day04, its camera solved)
 const W = 2.62, SP = 3.78, FOOT = 0.32, TOP = ARC.h;   // arch opening, its spring, the plinth, the portico's cornice
 
 // one bay, x 0..BAY, front face at z = 0
 function bay(kind) {
   const G = [], c = BAY / 2, C = K.CREAM, P = K.PANEL, r = W / 2;
-  if (kind === 'blank') { G.push(box(BAY, TOP, 0.6, c, TOP / 2, -0.3, C)); return merge(G); }
   const sh = new Shape(); sh.moveTo(0, FOOT); sh.lineTo(BAY, FOOT); sh.lineTo(BAY, TOP); sh.lineTo(0, TOP); sh.lineTo(0, FOOT);
   const hole = new Path(); hole.moveTo(c - r, FOOT); hole.lineTo(c + r, FOOT); hole.lineTo(c + r, SP); hole.absarc(c, SP, r, 0, Math.PI, false); hole.lineTo(c - r, FOOT); sh.holes.push(hole);
   G.push(at(extrude(sh, 0.6, C, 14), 0, 0, -0.6));
@@ -49,8 +49,9 @@ function bay(kind) {
 }
 
 function southPortico() {
-  const G = [], n = 25, len = n * BAY, B = { plain: bay('plain'), blank: bay('blank'), door: bay('door'), window: bay('window') }, door = Math.floor((5.4 - OTT.x0) / BAY);
-  for (let i = 0; i < n; i++) G.push(at(B[i === 0 || i === n - 1 ? 'blank' : i === door ? 'door' : Math.abs(i - door) === 1 ? 'window' : 'plain'].clone(), i * BAY, 0, 0));
+  const G = [], len = OTT.x1 - OTT.x0, B = { plain: bay('plain'), door: bay('door'), window: bay('window') }, door = (ARCHES - 1) / 2;   // the door is in the middle arch (day04, night06)
+  for (let i = 0; i < ARCHES; i++) G.push(at(B[i === door ? 'door' : Math.abs(i - door) === 1 ? 'window' : 'plain'].clone(), ENDS[0] + i * BAY, 0, 0));
+  G.push(box(ENDS[0], TOP, 0.6, ENDS[0] / 2, TOP / 2, -0.3, K.CREAM), box(ENDS[1], TOP, 0.6, len - ENDS[1] / 2, TOP / 2, -0.3, K.CREAM));
   G.push(box(len + 0.1, FOOT, 0.85, len / 2, FOOT / 2, -0.25, K.PANEL), box(len + 0.06, 0.07, 0.68, len / 2, TOP - 0.52, -0.29, K.CREAM));
   for (let x = 0.16; x < len; x += 0.32) G.push(box(0.17, 0.11, 0.1, x, TOP - 0.09, 0.04, K.CREAM));   // the bead course
   G.push(box(len + 0.24, 0.1, 0.84, len / 2, TOP + 0.02, -0.3, K.CREAM), box(len + 0.12, 0.12, 0.74, len / 2, TOP - 0.2, -0.3, K.CREAM));
@@ -80,24 +81,25 @@ function side(x, s, z0, z1, open) {
 }
 
 export function facade(mat) {
-  const L = OTT.x1 - OTT.x0, mx = (OTT.x0 + OTT.x1) / 2, uz = UPPER.z, G = [southPortico()];
+  const L = UPPER.x1 - UPPER.x0, mx = (UPPER.x0 + UPPER.x1) / 2, uz = UPPER.z, wx = WHITE_X, G = [southPortico()];
   // the upper wall in two planes, its string course, coping and merlons
   G.push(box(L, UPPER.h, 0.9, mx, UPPER.h / 2, uz - 0.95, K.TAN), box(L, 3.15, 0.5, mx, 8.55, uz - 0.25, K.TAN), box(L + 0.1, 0.16, 1.0, mx, 10.17, uz - 0.12, K.CREAM), box(L + 0.1, 0.1, 0.8, mx, 10.04, uz - 0.16, K.TAN));
-  G.push(box(L + 0.2, 0.16, 1.1, mx, UPPER.h - 0.08, uz - 0.9, K.TAN), merlonRow(OTT.x0, uz - 0.62, OTT.x1, uz - 0.62, UPPER.h, K.TAN, 0.55, 0.78, 0.7));
+  G.push(box(L + 0.2, 0.16, 1.1, mx, UPPER.h - 0.08, uz - 0.9, K.TAN), merlonRow(UPPER.x0, uz - 0.62, UPPER.x1, uz - 0.62, UPPER.h, K.TAN, 0.55, 0.78, 0.7));
   // the raised bay before the White Dome with its two windows; low arched vents peep over the portico's roof beside it
-  G.push(box(9.6, 5.6, 0.3, 13.75, 9.9, uz - 0.38, K.TAN), box(9.9, 0.2, 0.75, 13.75, 12.62, uz - 0.2, K.TAN), box(0.34, 2.6, 0.3, 9.1, 11.3, uz - 0.1, K.TAN), box(0.34, 2.6, 0.3, 18.4, 11.3, uz - 0.1, K.TAN));
-  for (const x of [12.8, 14.7]) G.push(at(panel(0.86, 1.65, 0.04, K.GLASS), x, 10.5, uz - 0.23), at(frame(0.86, 1.65, 0.12, 0.10, K.OCHRE), x, 10.5, uz - 0.23), at(frame(1.10, 1.65, 0.24, 0.42, K.TAN), x, 10.5, uz - 0.23), box(1.75, 0.16, 0.6, x, 10.42, uz + 0.04, K.TAN));   // set deep in a stone surround
-  for (const x of [10.6, 13.7, 16.8]) G.push(at(panel(1.0, 0.55, 0.06, K.GLASS), x, 7.0, uz), at(frame(1.0, 0.55, 0.14, 0.12, K.OCHRE), x, 7.0, uz));
+  G.push(box(9.6, 5.6, 0.3, wx, 9.9, uz - 0.38, K.TAN), box(9.9, 0.2, 0.75, wx, 12.62, uz - 0.2, K.TAN), box(0.34, 2.6, 0.3, wx - 4.65, 11.3, uz - 0.1, K.TAN), box(0.34, 2.6, 0.3, wx + 4.65, 11.3, uz - 0.1, K.TAN));
+  for (const x of [wx - 0.95, wx + 0.95]) G.push(at(panel(0.86, 1.65, 0.04, K.GLASS), x, 10.5, uz - 0.23), at(frame(0.86, 1.65, 0.12, 0.10, K.OCHRE), x, 10.5, uz - 0.23), at(frame(1.10, 1.65, 0.24, 0.42, K.TAN), x, 10.5, uz - 0.23), box(1.75, 0.16, 0.6, x, 10.42, uz + 0.04, K.TAN));   // set deep in a stone surround
+  for (const x of [wx - 3.1, wx, wx + 3.1]) G.push(at(panel(1.0, 0.55, 0.06, K.GLASS), x, 7.0, uz), at(frame(1.0, 0.55, 0.14, 0.12, K.OCHRE), x, 7.0, uz));
   // the air-conditioning cases on the portico's roof (day02, p2-aer02)
-  let q = 0; for (let x = OTT.x0 + 3; x < OTT.x1 - 9; x += 2.35) { if (x > 8 && x < 19) continue; q++; if (q % 7 === 0) continue; const w = q % 3 ? 1.0 : 1.35; G.push(box(w, 0.95, 0.8, x, 7.55, uz + 0.75, q % 4 ? K.WHITE : K.SHADE), box(w * 0.72, 0.66, 0.03, x, 7.55, uz + 1.16, K.HOLE)); }
+  let q = 0; for (let x = UPPER.x0 + 3; x < UPPER.x1 - 9; x += 2.35) { if (Math.abs(x - wx) < 5.4) continue; q++; if (q % 7 === 0) continue; const w = q % 3 ? 1.0 : 1.35; G.push(box(w, 0.95, 0.8, x, 7.55, uz + 0.75, q % 4 ? K.WHITE : K.SHADE), box(w * 0.72, 0.66, 0.03, x, 7.55, uz + 1.16, K.HOLE)); }
   // the pier under the main minaret steps out of the wall (tasnim16)
-  G.push(box(5.6, UPPER.h, 0.4, 45.5, UPPER.h / 2, uz + 0.1, K.TAN), box(5.4, UPPER.h, 0.4, -34.5, UPPER.h / 2, uz + 0.1, K.TAN));
-  const zc = uz - 0.5, E = GATES.filter((g) => g.side === 'e').map((g) => [g.z, g.w / 2, g.h]), W2 = GATES.filter((g) => g.side === 'w').map((g) => [g.z, g.w / 2, g.h]);
-  G.push(side(OTT.x1, 1, zc, -71.6, E), side(OTT.x0, -1, zc, OTT.zN, W2));
+  G.push(box(5.6, UPPER.h, 0.4, 45.5 + MOVE[0], UPPER.h / 2, uz + 0.1, K.TAN), box(5.4, UPPER.h, 0.4, -34.5 + MOVE[0], UPPER.h / 2, uz + 0.1, K.TAN));
+  // the east wall at its slant; the short west end of the upper wall as far as the gate house of Bab as-Salam (west-side.js goes on from there)
+  const zc = uz - 0.5, E = GATES.filter((g) => g.side === 'e').map((g) => [g.z, g.w / 2, g.h]), es = side(UPPER.x1, 1, zc, OTT.zN + 1.4, E); for (const g of es.flat(Infinity)) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + EAST(p.getZ(i)) - UPPER.x1); } G.push(es);
+  G.push(side(UPPER.x0, -1, zc, OTT.zW - 0.4, []));
   // the service block with its louvre band and the two steel tanks on it (day02, night04)
-  const z = OTT.zS + 1.95; G.push(box(9.1, 4.35, 3.4, -5.25, 2.18, z, K.CREAM), box(9.16, 1.0, 3.46, -5.25, 3.78, z, K.HOLE), box(9.3, 0.18, 3.6, -5.25, 4.4, z, K.CREAM));
-  for (let i = 0; i < 5; i++) G.push(box(9.18, 0.05, 3.5, -5.25, 3.42 + i * 0.18, z, K.SLATE));
-  for (const x of [-7.4, -3.6]) G.push(at(drum(0.72, 0.72, 4.45, 5.95, 20, K.STEEL), x, 0, z - 0.3));
+  const z = OTT.zS + 1.95; G.push(box(9.1, 4.35, 3.4, -4.6, 2.18, z, K.CREAM), box(9.16, 1.0, 3.46, -4.6, 3.78, z, K.HOLE), box(9.3, 0.18, 3.6, -4.6, 4.4, z, K.CREAM));
+  for (let i = 0; i < 5; i++) G.push(box(9.18, 0.05, 3.5, -4.6, 3.42 + i * 0.18, z, K.SLATE));
+  for (const x of [-6.75, -2.95]) G.push(at(drum(0.72, 0.72, 4.45, 5.95, 20, K.STEEL), x, 0, z - 0.3));
   const m = new Mesh(merge(G), mat); m.castShadow = true; m.receiveShadow = true;
   return m;
 }

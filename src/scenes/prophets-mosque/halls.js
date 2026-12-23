@@ -34,7 +34,7 @@ export function halls(U) {
   g.traverse((o) => { if (o.isMesh) o.userData.noReflect = true; });
   g.userData.noReflect = true; g.visible = false;
   const V = new Vector3(), d = new Vector3(), last = new Matrix4(); let was = false;
-  g.userData.near = (c) => { const p = c.position; return p.y < 24 && (inPoly(p.x, p.z) || [[14, 0], [-14, 0], [0, 14], [0, -14], [30, 0], [-30, 0], [0, -34], [0, 34]].some(([a, b]) => inPoly(p.x + a, p.z + b)) || (p.x > -45 && p.x < 51 && p.z < -50 && p.z > -74)); };
+  g.userData.near = (c) => { const p = c.position; return p.y < 24 && (inPoly(p.x, p.z) || [[14, 0], [-14, 0], [0, 14], [0, -14], [30, 0], [-30, 0], [0, -34], [0, 34]].some(([a, b]) => inPoly(p.x + a, p.z + b)) || (p.x > -48 && p.x < 49 && p.z < -50 && p.z > -76)); };
   g.userData.update = (cam) => {
     const on = g.userData.near(cam); g.visible = on; if (!on) { was = false; return; }
     if (was && last.equals(cam.matrixWorld)) return; last.copy(cam.matrixWorld); was = true;

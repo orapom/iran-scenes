@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the wall by night, and the skyline (stage M3b, point 5)
+- **Changed:** the wall no longer glows. The round lamps on top of it and the light from lamps at its foot were invented: no photo shows any, by day or by night. It now has the light of the tall poles outside, of the mosque's court and
+  of the moon, each from its own side: dark faces with lit edges and copings, as in `night-commons-2007`. The minarets behind it stand 3-6 m further west; the state about 1910 has its mosque moved with today's.
+- **Measured:** GPU least in turn with 2422f13: opening view day 5.43 ms (5.19).
+- **Reviewed by:** the worker's own look beside the photo; no independent review yet.
+- **Left:** the poles' places were found with a camera solved on the minarets' old places (a new solution moves that camera about 25 m west): to be solved again. The brown sky of the clear night against the photo's violet dusk.
+
 ## 2026-12-23: nobody on the graves (stage M3b, points 1 and 2)
 - **Changed:** visitors no longer stand on or walk over graves, kerbs or enclosures: before, 38 of 63 did at some time, 16 from the first moment, six of them walking through the two enclosures by (285, -12.5) and two standing in or on their walls. Those who walk now
   follow lines down the middle of the paved ways, those who stand have places on open paving. The state about 1910 has no figures.

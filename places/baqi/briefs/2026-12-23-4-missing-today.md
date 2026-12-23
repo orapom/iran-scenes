@@ -43,3 +43,7 @@ Same rules; frames in .work/m3b/. End with `M3B DONE`.
 7. (from step M3b-A) The mosque courts' visitors: no walker through the new stair pavilions, columns, lamps or fences (three groups in the north, west and east courts overlap them); test as in Al-Baqi.
 
 **Order now:** 6 (speed), 7, 3, 4, 5. Stop after each of 6+7, 3, and 4+5 is not needed: go through all, end with `M3B DONE`. Commit nothing.
+   Point 6 also: time to the first picture (3.1-4.2 s live at 09:50, load 12-15; it was 2.1-2.8 s for 2422f13 at load 35): build the new parts after the first picture.
+
+**News from the coordinator (09:51):** the brown night sky is a shared fault and is being mended in src/lib/sky: leave that folder alone, and for point 5 change only the wall's own light. New on origin/main (7da6ef6 to c057e01): better tile, marble slab,
+gilding, muqarnas and mirror materials as options per material (src/lib/shrine/README.md, 23 Dec). Not for this step: they come with the next pass (old hall, Saudi halls, court floor), once merged here.

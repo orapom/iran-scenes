@@ -3,7 +3,7 @@
 // white caps, some with a dark cloak; women in black abayas; a few in shirts, and children, walking along the barriers,
 // standing before the portico and crossing the plaza (day02, day09, night04). Prayer poses face the qibla (south,
 // bearing ~176 deg from Medina). Rock pigeons walk on the marble and line the cornices, as in every photo.
-import { makePeople } from '../../lib/people.js';
+import { strollers } from '../medina/strollers.js';
 import { makeBirdPreset } from '../../lib/birds.js';
 import { OTT, ARC, UPPER } from './plan.js';
 import { standing } from '../medina/cast.js';
@@ -40,22 +40,22 @@ export const MEDINA2 = { ...MEDINA,
     thobe: { top: ['#f3f1ea', '#dcd8cd', '#c7cdd2', '#a99f8e'], acc: ['#f2f0ea', '#e2ddd2'], acc2: ['#f4f2ec'], shoe: SHOES }, coat: { top: ['#4b4640', '#5b6067', '#6d5f4d'], bottom: ['#2c2d30', '#45423c'], shoe: SHOES },
     chador: { top: [...BLACKS, '#23242b', '#2b2622'], shoe: SHOES }, manteau: { top: ['#3a3530', '#4d4a55', '#5e5347', '#2f3d4a'], bottom: ['#141416', '#2a2a2e'], acc: ['#17171a', '#cfc7b8', '#6d6a72', '#7a5f4b'], shoe: SHOES } } };
 
-export function life(scene, cam, still) { return whole(steps(scene, cam, still)); }
-export function* steps(scene, cam, still) {
+// `part`: 'near' without the far courts' groups, 'away' these alone (made after the first picture), else all
+export function life(scene, cam, still, part) { return whole(steps(scene, cam, still, part)); }
+export function* steps(scene, cam, still, part = 'all') {
   const zF = OTT.zS + 8.5;
   const crowds = [];
+  const lod = { near: 12, far: 45 }, P = (count, palette, seed, x, z, more = {}) => ({ count, palette, seed, area: { x, z }, camera: cam, qibla: 0, still, lod, ...more });
   for (const o of [
-    // along the barriers and before the portico, small and far
-    { count: 55, palette: MEDINA, seed: 11, area: { x: [OTT.x0 + 2, OTT.x1 - 2], z: [OTT.zS + 1.5, zF - 0.6] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 45, palette: MEDINA2, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 32, palette: MEDINA2, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },   // crossing the plaza, never nearer than 35 m
-    { count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 30, palette: MEDINA2, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    // between the portico and the barriers, then before them, small and far
+    P(55, MEDINA, 11, [OTT.x0 + 1, OTT.x1 - 1], [OTT.zS + 1.4, zF - 2.7], { walk: 0.45, pairs: 0.12 }), P(45, MEDINA2, 12, [OTT.x0 - 30, OTT.x1 + 40], [zF + 1.4, zF + 30]),
+    P(32, MEDINA2, 21, [-32, 46], [zF + 30, 45]),   // crossing the plaza, never nearer than 35 m
+    P(30, MEDINA, 13, [-140, -60], [-50, 40]), P(30, MEDINA2, 14, [66, 160], [-50, 40]),
     // a few in the northern, western and eastern courts: never seen from the opening view (`away`)
-    { count: 14, palette: MEDINA2, seed: 31, area: { x: [-60, 95], z: [-374, -332] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }, { count: 12, palette: MEDINA, seed: 32, area: { x: [-300, -218], z: [-205, -115] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 12, palette: MEDINA2, seed: 33, area: { x: [218, 316], z: [-256, -165] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-  ]) { const c = makePeople(o); c.group.userData.noReflect = true; scene.add(c.group); crowds.push(c); yield; }
+    P(14, MEDINA2, 31, [-60, 95], [-374, -325]), P(12, MEDINA, 32, [-300, -218], [-205, -115]), P(12, MEDINA2, 33, [218, 316], [-256, -165]),
+  ].filter((_, i) => part === 'all' || (i > 4) === (part === 'away'))) { const c = strollers(o); c.group.userData.noReflect = true; scene.add(c.group); crowds.push(c); yield; }
   yield;
+  if (part === 'away') { const s = standing(crowds); s.userData.crowds = crowds; scene.add(s); return { groups: [...crowds.map((c) => c.group), s], away: [], crowds, update(t, dt, camera) { for (const c of crowds) c.update(t, dt, camera); }, applyColors(col, night) { for (const c of crowds) { c.applyColors(col, night); c.setFill(0.34 * night, 0.315 * night, 0.28 * night); } } }; }
   const birds = makeBirdPreset('shrine', {
     sky: { x: [-80, 100], y: [16, 45], z: [-90, 10] },
     ground: { area: { x: [-30, 40], z: [zF + 4, 50] }, y: () => 0 },
@@ -63,7 +63,7 @@ export function* steps(scene, cam, still) {
       { a: [OTT.x0 + 1, UPPER.h + 0.6, UPPER.z - 0.2], b: [OTT.x1 - 1, UPPER.h + 0.6, UPPER.z - 0.2] }],
     around: [[35, 30, -40], [45, 50, -25]], density: 1, seed: 5, camera: cam, still,
   });
-  birds.group.userData.noReflect = true; scene.add(birds.group);
+  birds.group.userData.crowds = crowds; birds.group.userData.noReflect = true; scene.add(birds.group);
   scene.add(standing(crowds));
   const all = [...crowds, birds];
   return {

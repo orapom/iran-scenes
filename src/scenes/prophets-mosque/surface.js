@@ -59,7 +59,7 @@ export const K = {
   GREYSTAR: 39,   // the lamps' grey stone, plain
   HPAIR: 40, HONE: 41, HGLASS: 42, HTALL: 43, HSTRIP: 44, HWOOD: 45, HARC: 46, HGATE: 47, HSTONE: 48, EARTH: 49, SETTS: 50, CONCRETE: 51,
   // white marble cladding, stair treads, moving steps, lamp panels, green and red roof tiles (ribs run along world x or z), red plaster, basalt, plaster domes, asphalt, patterned setts
-  MARBLE: 52, STEP: 53, TREAD: 54, LAMP: 55, GREENROOF: 56, TILE: 57, TERRA: 58, BASALT: 59, ASPHALT: 60, LACE: 61,
+  MARBLE: 52, STEP: 53, TREAD: 54, LAMP: 55, GREENROOF: 56, TILE: 57, TERRA: 58, BASALT: 59, ASPHALT: 60, LACE: 61, BRICK: 62, ROUGH: 63, DIAPER: 64, CARVED: 65, BLUETILE: 66,   // the gate houses: tan ashlar with dark joints, rough foot stones, a net of lozenges, plant relief, blue tile
      // bare ground, grey paving and raw concrete (medina/outer-ground.js, east-site.js); the hotels' fronts (medina/hotels.js): paired or single windows, glass grid, tall arches, strips, wooden bays, arcade, portal, plain
 };
 
@@ -309,6 +309,11 @@ export function surface(U, opts = {}) {
             c = (k == 56 ? vec3(0.13, 0.21, 0.165) : vec3(0.385, 0.118, 0.082)) * (0.80 + 0.30 * mix(0.5, id, aw)) * (0.55 + 0.5 * rib) * (0.9 + 0.2 * broad) * mix(1.0, 0.8, step(0.86, fract(v)) * aw); gBump = (1.0 - rib) * aw * 0.7; gRough = k == 56 ? 0.45 : 0.8; }
             else if (k == 58) { c = vec3(0.455, 0.262, 0.198) * (0.88 + 0.14 * grain) * (0.86 + 0.24 * broad); gRough = 0.9; }
             else if (k == 59) { vec4 a = ashlar(p, 0.34, 0.62, 0.022); c = mix(vec3(0.24, 0.23, 0.215), vec3(0.085, 0.083, 0.085) * (0.7 + 0.8 * a.x) * (0.85 + 0.3 * grain), mix(0.85, a.y, clamp(1.4 - fwidth(p.y) * 6.0, 0.0, 1.0))); gBump = 1.0 - a.y; gRough = 0.88; }
+            else if (k == 62 || k == 63) { vec4 a = k == 62 ? ashlar(p, 0.34, 0.86, 0.022) : ashlar(p, 0.42, 0.62, 0.012); float jw = clamp(1.4 - fwidth(p.y) * 6.0, 0.0, 1.0);
+              c = k == 62 ? vec3(0.50, 0.375, 0.25) * (0.90 + 0.14 * a.x) : mix(vec3(0.52, 0.36, 0.22), mix(vec3(0.40, 0.24, 0.15), vec3(0.58, 0.46, 0.32), fract(a.x * 7.0)), 0.75); c *= (0.86 + 0.26 * grain) * mix(0.55, 1.0, mix(0.9, a.y, jw)); gBump = (1.0 - a.y) * jw; gRough = 0.85; }
+            else if (k == 64) { vec2 q = vec2(p.x + p.y, p.x - p.y) / 0.62, f = abs(fract(q) - 0.5); float aw = fwidth(q.x) + 0.01, m = max(f.x, f.y), bar = smoothstep(0.38 - aw, 0.40, m), dia = 1.0 - smoothstep(0.13, 0.15 + aw, f.x + f.y); float rel = max(bar, dia); c = vec3(0.66, 0.56, 0.42) * mix(0.55, 1.05, mix(0.55, rel, clamp(1.5 - aw * 2.5, 0.0, 1.0))); gBump = rel; gRough = 0.8; }
+            else if (k == 65) { vec2 q = p * 3.4; float s1 = sin(q.x + 1.6 * sin(q.y * 0.9)) * sin(q.y + 1.5 * sin(q.x * 1.1)), aw = fwidth(q.x), rel = smoothstep(-0.1, 0.35, s1); c = vec3(0.65, 0.55, 0.42) * mix(0.62, 1.05, mix(0.6, rel, clamp(1.4 - aw, 0.0, 1.0))) * (0.92 + 0.12 * grain); gBump = rel; gRough = 0.82; }
+            else if (k == 66) { vec2 q = p / 0.46, f = abs(fract(q) - 0.5); float aw = fwidth(q.x) + fwidth(q.y), rib = smoothstep(0.40 - aw, 0.43, max(f.x, f.y)), fl = smoothstep(0.1, 0.5, sin(q.x * 25.0) * sin(q.y * 25.0)) * clamp(1.2 - aw * 5.0, 0.0, 1.0); c = mix(mix(vec3(0.045, 0.095, 0.17), vec3(0.42, 0.47, 0.50), fl * 0.6 + 0.08), vec3(0.62, 0.60, 0.54), mix(0.3, rib, clamp(1.4 - aw * 2.0, 0.0, 1.0))); gRough = 0.35; }
             else if (k == 60) { c = vec3(0.125, 0.125, 0.128) * (0.86 + 0.2 * grain) * (0.85 + 0.25 * broad); float aw = fwidth(vUv0.y) * 1.2, e = min(abs(vUv0.y - 0.06), abs(vUv0.y - 0.94)); c = mix(c, vec3(0.46), step(0.5, vUv0.x) * (1.0 - smoothstep(0.004, 0.006 + aw, e)) * 0.6); c = mix(c, vec3(0.46), step(0.5, vUv0.x) * (1.0 - smoothstep(0.004, 0.006 + aw, abs(vUv0.y - 0.5))) * step(fract(vUv0.x / 9.0), 0.4) * 0.6); gRough = 0.92; }
             else if (k == 61) { // dark setts with circles of pale stone in every square, joined by short bars (uv in squares: v across the way)
             vec4 a = ashlar(vW.xz, 0.3, 0.3, 0.012); vec2 q = fract(vUv0) - 0.5; float aw = fwidth(vUv0.x) + fwidth(vUv0.y), r = abs(length(q) - 0.40), b = min(abs(q.x), abs(q.y)), l = max(1.0 - smoothstep(0.035, 0.045 + aw, r), (1.0 - smoothstep(0.02, 0.03 + aw, b)) * step(0.40, length(q)));
@@ -335,7 +340,7 @@ export function surface(U, opts = {}) {
           if (k == 1) { wash = 0.52 + 0.42 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
           if (k == 9 || k == 23 || k == 24 || k == 39) wash = 0.16;
           if (k == 4) wash = 0.36; if (k == 33 || k == 50) wash = 0.22;
-          if (k > 51) wash = k == 52 ? 0.40 + 0.25 * exp(-max(vW.y - 2.0, 0.0) / 4.0) : k == 58 ? 0.18 + 0.30 * exp(-max(vW.y - 1.0, 0.0) / 4.0) : k < 55 ? 0.34 : k == 55 ? 0.0 : k == 61 ? 0.22 : 0.16;
+          if (k > 51) wash = k == 52 ? 0.40 + 0.25 * exp(-max(vW.y - 2.0, 0.0) / 4.0) : k == 58 ? 0.18 + 0.30 * exp(-max(vW.y - 1.0, 0.0) / 4.0) : k < 55 ? 0.34 : k == 55 ? 0.0 : k == 61 ? 0.22 : k > 61 ? 0.34 + 0.45 * exp(-max(vW.y - 2.0, 0.0) / 7.0) : 0.16;
           if (k == 34 || k == 35) wash = 0.6;
           if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
           if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(0.92, 1.10, 0.86); }
@@ -348,7 +353,7 @@ export function surface(U, opts = {}) {
             if (k == 25) wash = 0.0;
           }
           // the lamps stand in front and a little above: faces turned away, soffits and ledges fall off, so relief reads
-          if (Lf < 0.015) { vec3 ld = normalize(vec3(clamp((5.0 - vW.x) * 0.012, -0.5, 0.5), 0.35, 1.0));
+          if (Lf < 0.015) { vec3 ld = normalize(vec3(clamp((3.8 - vW.x) * 0.012, -0.5, 0.5), 0.35, 1.0));
             wash *= mix(0.62 + 0.4 * abs(n.z * 0.6 + n.x * 0.5) + 0.1 * n.y, 0.35 + 0.8 * max(dot(n, ld), 0.0), smoothstep(-40.0, -14.0, vW.z) * step(abs(n.x), 0.7)); }
           gEmit += uLamp * c * wc * wash;
         }`)

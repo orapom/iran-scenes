@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the old mosque and the minarets in their true places, real gate houses, speed (stage M3b, points 3, 4, 6, 7)
+- **Changed, places:** the old mosque with its domes, two minarets, inside, doors, map and the state about 1910 stands 2.9 m further west and 1.4 m further north; the eight Saudi minarets 3-6 m further west (NOTES, "The old block").
+  Its south front has its 21 arches (it had 25 bays and was 8 m too long), the door in the middle one, a portico 7.8 m deep; the east wall runs at its real slant; doors 2 and 3 at their places in the west wall.
+- **Changed, buildings:** the gate house of Bab as-Salam and the high west wall with its great arches (`bab-salam.js`, `west-side.js`); the 19 big Saudi gates as porches of three arches on white columns under a green tiled hood (`saudi-gate.js`).
+- **Changed, visitors of the courts:** every walk is tried out beforehand and keeps clear of lamps, masts, pavilions, barriers (`medina/strollers.js`).
+- **Found on the way:** the satellite picture leans 0.60 m a metre, not the 0.49 used since stage M1b, which had trusted OpenStreetMap's minaret feet. What was measured with 0.49 (sliding domes, outer walls, gate houses, red buildings)
+  may stand up to about 1.7 m too far east. Not moved: a pass of its own.
+- **Done differently:** three photographs' cameras were solved as a check. The dusk photo of 2007 fits the moved minarets with 1.9 px where the old places gave 3.3.
+- **Measured:** GPU least at 2560x1600 in one run with 2422f13: opening view day 5.87 ms (5.80), night 5.71 (5.75); from the air 6.63 (6.79) and 7.27 (7.46). First picture, least and median of nine in turn: 0.60 and 0.66 s (0.49, 0.53); Al-Baqi 0.74 and 0.79 (0.69, 0.74): still about 0.1 s behind. Light forms from 40 m up; pavilions and fence by distance.
+- **Checked:** 230 visitors over 53 minutes, none in anything the explore grid holds solid; walked through Bab as-Salam, doors 2, 3, 39-41 and four Saudi gates, from the hall to the inner court, from the court to the Imams' graves; every map target can be stood on or is moved less than 0.5 m.
+- **Reviewed by:** the worker's own look beside the photos; no independent review yet.
+- **Left:** guesses: the number of arches in a Saudi gate, one drawing for all 19, the west wall's bays hidden in the photo, the depth of Bab as-Salam's house. The four northern tall minarets rest on one photo (+/-3 m). Bands with texts stay plain.
+
 ## 2026-12-23: things through walls (stage M3b, point 2)
 - **Changed:** 75 ceiling squares and four chandeliers cut through the outer walls (gold panels and half a lamp seen from (-150, -42)): squares are now cut back inside, their chandeliers gone. All hotels' cornices have an underside, so no
   sky shows between wall and cornice; 80 undersides that faced the wrong way are turned. At (-5, 140) stood the old block with its loose beam; the red-roofed house there now cannot be entered, one is set down before it.

@@ -2,6 +2,7 @@
 // p2-pln01 and p2-plr02): brass latticework between white-and-gold panelled piers, three bays wide on the south, silvered
 // doors, the round openings of the south face, a green board with a gilded frame above (its verses left out) and a wooden
 // lattice to the ceiling. What is within is not shown: behind the screen there is only a dark green ground.
+import { MOVE } from './plan.js';
 import { Mesh, TorusGeometry, CircleGeometry } from 'three';
 import { I, tag, surfaceIn } from './surface-in.js';
 import { at, box, drum, merge } from './kit.js';
@@ -10,7 +11,7 @@ export const meta = {
   id: 'prophets-mosque/chamber', name: { fa: 'ضریح حجرهٔ شریفه (از بیرون)', en: 'The screen of the noble chamber (from outside)' }, kind: 'building-part', place: 'prophets-mosque', made: 'code',
   size: { w: 14.6, d: 21.9, h: 8.8 }, sources: ['places/prophets-mosque/NOTES.md#interiors'], budget: { tris: 12000 },
 };
-export const CH = { x0: 27.4, x1: 42.0, z0: -33.0, z1: -47.5, z2: -54.9 };
+export const CH = { x0: 27.4 + MOVE[0], x1: 42.0 + MOVE[0], z0: -33.0 + MOVE[1], z1: -47.5 + MOVE[1], z2: -54.9 + MOVE[1] };
 
 function pier(x, z) {
   const c = Math.cos(Math.PI / 8), b = drum(0.62 / c, 0.62 / c, 0.55, 3.2, 8, I.PANEL, Math.PI / 8), u = b.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 8);

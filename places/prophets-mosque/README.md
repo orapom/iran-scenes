@@ -31,12 +31,14 @@ for the part viewer:
 | plans | `plan.js`, `plan-halls.js` | OSM positions of outline, domes and minarets; measured heights; every column of the old hall; the 6 m grid, sliding domes, courts and gates of the Saudi halls |
 | materials | `surface.js` (outside), `surface-in.js` (inside), `noise.js` | one shader each, a kind per vertex; outside with floodlight by tier at night, inside lamp-lit day and night |
 | shared shapes | `kit.js` | corbels, parapets, rails, merlons, finials |
-| south front, old walls | `facade.js` | 25-bay portico, two-plane upper wall, side walls with the old gates |
+| south front, east wall | `facade.js` | portico of 21 arches, two-plane upper wall, the slanting east wall with its gates |
+| west side | `west-side.js`, `bab-salam.js` | high wall with great arches, doors 2 and 3, the gate house of Bab as-Salam |
 | inner court | `court-front.js`, `court-mast.js`, `carpets.js` | the red arcade front, the slim white umbrella columns, the carpets in and outside the courts |
 | roofs | `roof.js`, `saudi-roof.js` | small domes over the old hall's bays; prayer deck, 27 sliding domes, court parapets |
 | domes | `green-dome.js`, `white-dome.js` | traced profiles, seamed lead, windows, gilded finials |
 | minarets | `minaret-raisiyya.js`, `minaret-salam.js`, `minaret-saudi.js`, `minarets.js` | three drawings, placed ten times |
-| Saudi walls and gates | `saudi-walls.js` | bays with ablaq lattice windows in pale and rose panels; 19 open gate houses |
+| Saudi walls and gates | `saudi-walls.js` | bays with ablaq lattice windows in pale and rose panels |
+| Saudi gates | `saudi-gate.js` | 19 porches of arches on columns under green hoods |
 | single doors, moving stairs | `saudi-door.js`, `escalator.js` | 16 doorways of one arch; six runs from the halls up to the deck |
 | courts' houses | `stair-pavilion.js` | 36 open marble pavilions; the stairs go down 5.1 m to closed doors |
 | red-roofed buildings | `red-buildings.js` | six, with bridges and glass houses, outside only |
@@ -49,7 +51,7 @@ for the part viewer:
 | round about | `../medina/open-land.js`, `../medina/east-site.js`, `../medina/west-masts.js` | the open ground and the western court's paving; the eastern enlargement's unfinished frame (Sept 2025) |
 | city | `city.js`, `osm.js`, `../medina/city-plan.js` | the shop, the ground, a ring of made-up blocks for the skyline, none on a real street |
 | hotels | `../medina/hotels.js` | five types from photos at the OSM footprints: arcades, bays, recesses, portals, set-back floors, roof plant |
-| visitors and pigeons | `life.js` | shared libraries; small, far, no faces |
+| visitors and pigeons | `life.js`, `../medina/strollers.js` | shared libraries; small, far, no faces; walks that touch nothing |
 
 Walkable: the whole precinct, on through the gate into Al-Baqi, through every gate into both halls, the courts and the old hall; the roof is a floor of
 its own. Walls, columns, screens and furniture stop you; the chamber cannot be entered.
@@ -72,14 +74,14 @@ the evening.
 - The upper rooms, stairs, minaret interiors, basement and service rooms are not built.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
 - Below the pavilions' stairs nothing is built (washrooms, car park); the stairs' and escalators' own looks are guesses. The red-roofed buildings and the small mosques are outsides only; the Umar mosque is missing; the shop is a plain box.
-- Bab as-Salam and the Saudi gates are simple beside the photographs; Bab ar-Rahma may stand 10-15 m too far north (NOTES.md#doors).
+- All 19 big Saudi gates share one drawing, its three arches a guess. The sliding domes and outer walls may stand up to 1.7 m too far east (NOTES.md#old-block).
 - The eastern enlargement's heights are estimates, its state after 26 Sept 2025 is not known.
 - Beyond about 500 m the city is plain blocks; nearer, the hotels follow types seen in photos, not each its own front.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view, GPU's own least time at 2560x1600, in turn with the version before: day 6.2 ms (before 6.0), night
-6.3 ms (before 6.05), from the air 8.2-9.5 ms (before 6.8-7.4); 730,000 triangles (23 Dec 2026, stage M3). Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
+Opening view, GPU's own least time at 2560x1600, in one run with version 2422f13: day 5.87 ms (5.80), night 5.71 (5.75), from the air 6.6-7.3 ms
+(6.8-7.5) (23 Dec 2026, stage M3b). Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
 Inside the halls 0.6-1.0 M triangles (measured before the merge).
 
 ## History of the place

@@ -1,6 +1,7 @@
 // The numbers of Al-Baqi about 1910, in the world's metres (x east, z south): evidence and grades in ../PLAN-1910.md and
 // ../../baqi/PLAN.md section 3. Bearings are compass degrees. Levels: nearly flat, read from old-commons-before (the feet of the tombs of the wives, Halimah and Uthman lie within a metre of one level).
 import { Mesh, PlaneGeometry, MeshLambertMaterial } from 'three';
+import { MOVE } from '../../prophets-mosque/plan.js';
 export const meta = {
   id: 'baqi/old-plan', name: { fa: 'نقشهٔ بقیع در حدود ۱۹۱۰', en: 'Plan about 1910' }, kind: 'terrain', place: 'baqi', made: 'code', size: { w: 314, d: 176, h: 0.1 },
   sources: ['src/scenes/medina/PLAN-1910.md'], budget: { tris: 2 },
@@ -30,8 +31,11 @@ export const WAYS = [[1.9, [[243, -8], [254.5, -4.4], [265.5, 2.8], [275, 11.5],
 export const TOWN = [[215, -20], [219, 55], [203, 118], [120, 166], [22, 178], [-90, 180], [-215, 168], [-330, 112], [-396, 10], [-410, -130], [-372, -262], [-262, -338], [-110, -346], [30, -300], [122, -226], [186, -146], [211, -76]];
 export const TOWN_GATE = { x: 214.6, z: -27, w: 3.4, bearing: 86 };
 // the Ottoman mosque's outer walls, its court and its five minarets (plan p2-pln01, B)
-export const MOSQUE = { out: [[50.6, -22.1], [48.4, -73], [42.2, -73], [36.7, -142.7], [34.1, -161], [-31.2, -161], [-32.2, -142.7], [-34.6, -85.6], [-36.7, -73], [-37.2, -22.1]], court: [[24.2, -73.9], [22.7, -132.7], [-12.2, -132.7], [-13.7, -73.9]], roof: 11, north: -146.2,
+// as the plan draws it (MOSQUE_PLAN), and where it stands (moved with today's old mosque: MOVE in prophets-mosque/plan.js)
+export const MOSQUE_PLAN = { out: [[50.6, -22.1], [48.4, -73], [42.2, -73], [36.7, -142.7], [34.1, -161], [-31.2, -161], [-32.2, -142.7], [-34.6, -85.6], [-36.7, -73], [-37.2, -22.1]], court: [[24.2, -73.9], [22.7, -132.7], [-12.2, -132.7], [-13.7, -73.9]], roof: 11, north: -146.2,
   minarets: { raisiyya: [45.5, -25], salam: [-34.5, -23.5], rahma: [-43.6, -66.2], sulaymaniyya: [33.1, -145.1], majidiyya: [-29.1, -144.9] } };
+const put = ([x, z]) => [x + MOVE[0], z + MOVE[1]];
+export const MOSQUE = { ...MOSQUE_PLAN, out: MOSQUE_PLAN.out.map(put), court: MOSQUE_PLAN.court.map(put), north: MOSQUE_PLAN.north + MOVE[1], minarets: Object.fromEntries(Object.entries(MOSQUE_PLAN.minarets).map(([k, p]) => [k, put(p)])) };
 const seg = (x, z, a, b) => { const u = b[0] - a[0], v = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); return Math.hypot(x - a[0] - u * t, z - a[1] - v * t); };
 export const lineDist = (x, z, l) => { let m = 1e9; for (let i = 1; i < l.length; i++) m = Math.min(m, seg(x, z, l[i - 1], l[i])); return m; };
 export const wayDist = (x, z) => { let m = 1e9; for (const [w, l] of WAYS) m = Math.min(m, lineDist(x, z, l) - w); return m; };   // metres to the nearest trodden edge
