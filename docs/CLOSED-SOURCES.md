@@ -9,4 +9,4 @@ facts went. "Owner" = needs a person: a login, a check for humans, a library, a 
 | baqi | https://www.loc.gov/item/2014648772 | the cemetery with the Imams' tomb, 1916 | 22 Dec 2026: not opened | try again |
 | baqi | https://www.loc.gov/item/75587103/ | al-Batanuni 1910, maps and pictures | 22 Dec 2026: not opened, very large | try again |
 | bayn-al-haramayn | https://pictures.alkafeel.net/ | the shrine's own picture archive | 22 Dec 2026: 403 | try again |
-| sanaa-old-city | https://whc.unesco.org/en/list/385 | the UNESCO file | 22 Dec 2026: refuses programs | try again |
+| sanaa-old-city | https://whc.unesco.org/en/list/385 | the UNESCO file | 22 and 23 Dec 2026: refuses programs | try the archived copies (docs/METHODS.md) |

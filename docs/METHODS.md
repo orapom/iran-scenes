@@ -90,6 +90,11 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 - **Try a dead source again, and look for the place's own website first** (Alaeddin Hossein shrine): it was noted once as "does not answer"; a day later it answered, with 2343 pictures.
   Many such sites run on WordPress: `/wp-json/wp/v2/media?per_page=100&page=1` lists every picture, `/posts` every text. Go slowly, previews first; a file name without `-scaled` is often the
   original size.
+- **Closed official papers often have an open copy** (Bishapur, 23 Dec 2026):
+  UNESCO files (nomination text, maps, annexes): whc.unesco.org answers programs with 403, the Wayback Machine keeps the PDFs. Numbers of the documents: the archived page `whc.unesco.org/en/list/<id>/documents/`; copies:
+  `web.archive.org/cdx/search/cdx?url=whc.unesco.org/document/<number>&filter=statuscode:200&fl=timestamp,length`; file: `web.archive.org/web/<timestamp>id_/https://whc.unesco.org/document/<number>`. A copy of exactly
+  1048576 bytes is cut off: take another date. Encyclopaedia Iranica the same way (`curl --compressed`). Old volumes of journals (first excavation reports, measured drawings, first editions of inscriptions): archive.org, searched by
+  the journal's name and year. The heritage ministry's journal Athar: open PDFs at journal.richt.ir. The Iranian congresses on the history of architecture and town planning (volumes of 1378, 1379, 1386) cover many towns: look for yours.
 - **Two weak photos make one good one** (Alaeddin Hossein shrine): lay both flat, bring one over the other by small shifts (matching a patch every 0.5 m, a smooth field through the shifts) and
   average them: noise and glare differ, the letters agree. A band at 130 pixels a metre became legible in 10 minutes. For reading and drawing only; never shipped.
 - **Brighten a photo's dark recess two- to threefold before judging it** (Alaeddin Hossein shrine): an iwan's tiers, a gallery's tile and a porch bracket were legible in photos held since
