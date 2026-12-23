@@ -121,8 +121,28 @@ export const POSES = {
     limbs: (b, sk) => ({ legs: standLegs(b, sk), arms: { 1: hangArm(b, sk, 1), [-1]: { wrist: V(-0.13, 0.77, 0.07), pole: V(-1, -0.3, -0.5), dir: nrm(-0.3, 1, 0.1), n: V(-1, 0, 0), curl: 0.75, still: true } } }),
   },
 };
+const PALM_IN = (s) => V(-s, 0, 0);
+Object.assign(POSES, {
+  talk: {   // speaking: one forearm raised with the hand open, the other arm hanging, the weight on one leg
+    torso: () => ({ pelvis: [0, 0.08, 0.02], spine: [0.02, 0.02], head: [0.05, -0.14, 0.03] }),
+    limbs: (b, sk) => { const legs = standLegs(b, sk, 1.12, 0.24); legs[1].ankle.z = 0.1; return { legs, arms: { 1: hangArm(b, sk, 1), [-1]: { wrist: sk.sh[-1].clone().add(V(-0.05, -0.2 * b.H / 1.75, 0.27 * b.H / 1.75)), pole: V(-0.7, -1, -0.5), dir: nrm(0.1, 0.35, 1), n: nrm(0.7, 0.7, 0), curl: 0.3, still: true } } }; },
+  },
+  worship: {   // both forearms raised before the face, palms to each other
+    torso: () => ({ spine: [0.03, 0.02], head: [0.04, 0, 0] }),
+    limbs: (b, sk) => ({ legs: standLegs(b, sk, 0.95, 0.08), arms: Object.fromEntries([1, -1].map((s) => [s, { wrist: sk.neckBase.clone().add(V(s * 0.15, -0.02, 0.3 * b.H / 1.75)), pole: V(s * 0.5, -1, -0.3), dir: nrm(0, 1, 0.2), n: PALM_IN(s), curl: 0.12, still: true }])) }),
+  },
+  carry: {   // a load held before the body in both hands: its middle at 0.6 of the height, 0.3 m ahead
+    torso: () => ({ spine: [-0.05, -0.03], head: [0.08, 0, 0] }),
+    limbs: (b, sk) => ({ legs: standLegs(b, sk, 1.05, 0.12), arms: Object.fromEntries([1, -1].map((s) => [s, { wrist: V(s * 0.17, b.H * 0.575, 0.25 * b.H / 1.75), pole: V(s * 0.6, -0.4, -1), dir: nrm(-s * 0.25, -0.1, 1), n: nrm(-s, 0.35, 0), curl: 0.3, still: true }])) }),
+  },
+  headLoad: {   // a load on the head, steadied by one hand
+    torso: () => ({ head: [-0.03, 0, 0] }),
+    limbs: (b, sk) => ({ legs: standLegs(b, sk), arms: { 1: hangArm(b, sk, 1), [-1]: { wrist: sk.head.clone().add(V(-0.19, 0.15 * b.H / 1.75, 0.02)), pole: V(-1, 0.1, 0.3), dir: nrm(0.35, 1, 0), n: V(1, 0, 0), curl: 0.25, still: true } } }),
+  },
+});
 POSES.walkChild = { ...POSES.holdChild, walk: true };
 POSES.walkParent = { ...POSES.holdParent, walk: true };
+POSES.walkCarry = { ...POSES.carry, walk: true }; POSES.walkHeadLoad = { ...POSES.headLoad, walk: true };
 const onKnee = (b, sk, s, up = 0.06) => ({ wrist: sk.knee[s].clone().add(V(-s * 0.02, up, 0.04)), pole: V(s * 0.4, 0, -1), dir: nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
 
 // ---------------------------------------------------------------- the skeleton

@@ -43,6 +43,7 @@ scene.add(crowd.group);
 | `shadow` | true | a soft contact shadow under everyone |
 | `variants` | 2 | fold variants per near geometry |
 | `skin` | palette's | list of sRGB skin tones |
+| `folds` | false | fine folds of the clothes drawn per pixel, for people seen from close |
 
 Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setLOD(camera), stats(), dispose() }`.
 `setFill(r, g, b)` lights everyone a little in their own colours (0 by default): by night, the glow of lamps or lit
@@ -115,3 +116,5 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 - 2026-12-23: ancient dress, asked for by name only: outfits `gown` (woman), `gownMan`, `kilt`, `kiltBoy`, `gownGirl`; parts `gown`, `kilt`, `sash`,
   `fillet`, `coiffure` (hair rolled round the head), `beard` (long). After the statue of a queen of about 1250 BC (short-sleeved gown, flared fringed
   skirt) and the reliefs of the time. `acc` = the fringe, `acc2` = belt and hair band. Used by Chogha Zanbil; nothing else changes.
+- 2026-12-23: `makePeople({ folds: true })`; poses `talk`, `worship` (both forearms raised), `carry` / `walkCarry` (a load in both hands, its middle at 0.6 of the height, 0.3 m ahead),
+  `headLoad` / `walkHeadLoad` (one hand steadies a load on the head). The loads themselves are the scene's. Asked for by name only; nothing else changes.

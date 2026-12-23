@@ -54,7 +54,7 @@ export function makePeople(opts = {}) {
   const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
   const mix = o.mix || pal.mix, poseMix = o.poses || pal.poses, groups = o.groups ?? pal.groups ?? {};
   const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
-  const mat = peopleMaterial(), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
+  const mat = peopleMaterial(false, null, { folds: !!o.folds }), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
   const recs = [];
 
   // ------------------------------------------------------------ who
