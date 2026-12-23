@@ -50,7 +50,7 @@ export function folk(ctx, shops, old, camera) {
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
-  put(-1.55, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
+  put(-2.2, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
   if (!old) for (const [x, z, yaw] of stalls) {   // the seller at the back, women and men at the table (negah-2)
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], add = (a, b, turn, outfit) => { const p = P(a, b); still.push({ x: p[0], y: 0.12, z: p[1], rot: yaw + turn, pose: 'stand', outfit }); };

@@ -100,7 +100,8 @@ export function joints(B, roofOf, old) {
     for (const k of [0, 1]) { const p = A[k], q = C[k]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05) continue; const W = B.of('old'); W.quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]], [p[0], H, p[1]], o); W.quad([q[0], 0, q[1]], [p[0], 0, p[1]], [p[0], H, p[1]], [q[0], H, q[1]], o); }
   }
 }
-export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : roof === 'flat' ? () => 0.42 : (s) => 0.68 + 0.36 * Math.exp(-Math.min(s, len - s) / 3) - 0.18);
+export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : roof === 'flat' ? () => 0.42 : (s) => 0.36 + 0.46 * Math.exp(-Math.min(s, len - s) / 3))   // dim, so that the lit shops glare as in ava-1
+;
 
 export function build(ctx) {
   const g = new Group(), B = new Bufs(), f = front([-1.5, 0], [1.5, 0], { lane: 'square', side: 1, depth: DEPTH, trade: 'pots', seed: 10 }); void fronts; void bays; void LANES;

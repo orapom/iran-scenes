@@ -207,17 +207,17 @@ export function fronts(old) {
   return F;
 }
 // the shops round the coppersmiths' square: straight fronts between the mouths of the lanes
-export const TURN = 0.42;
+export const TURN = 0.42, MR = 2.3;   // how far the wall comes forward right of the main mouth, and where it starts (from the mouth's middle)
 export function squareFronts() {
   const R = [], side = (a, b, gaps, full) => {   // a, b: left to right as seen from the square; gaps measured on a side `full` metres long
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); gaps = gaps.map((g) => g.map((q) => q * L / full)); const at = (s) => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; let s = 0;
-    for (const g of [...gaps, [L, L]]) { if (g[0] - s > 0.4) { const n = Math.max(1, Math.round((g[0] - s) / 3.1)), p = (g[0] - s) / n; for (let i = 0; i < n; i++) R.push(front(at(s + i * p), at(s + (i + 1) * p), { lane: 'square', side: 1, i, depth: p > 1.9 ? 3.2 : 0, trade: 'pots', seed: Math.round(s * 31 + i * 57 + a[0] * 7) })); } s = g[1]; }
+    for (const g of [...gaps, [L, L]]) { if (g[0] - s > 0.4) { const n = Math.max(1, Math.round((g[0] - s) / 3.1)), p = (g[0] - s) / n; for (let i = 0; i < n; i++) R.push(front(at(s + i * p), at(s + (i + 1) * p), { lane: 'square', side: 1, i, depth: p > 1.9 ? 3.2 : 0, trade: 'pots', seed: Math.round((Math.abs(s - 14 - M - MR) < 0.01 ? 14 + M + 2.8 : s) * 31 + i * 57 + a[0] * 7) })); } s = g[1]; }
   };
-  side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + 2.8], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]], 28);   // north-west: two vaulted mouths
+  side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + MR], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]], 28);   // north-west: two vaulted mouths
   side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]], 28);                                           // south-east: the old vaulted lane
   side(sq(14, -9), sq(14, 9), [[2.4, 7.6]], 18);                                                              // north-east: to the shrine and the mosque
   side(sq(-14, 9), sq(-14, -9), [[2.6, 18]], 18);                                                             // south-west: to Abafath street; the small mosque
   // right of the north-west mouth the wall comes forward to meet one (koj-3, ava-6); the angle is read off the photos
-  const i = R.findIndex((f) => Math.hypot(f.a[0] - sq(M + 2.8, -9)[0], f.a[1] - sq(M + 2.8, -9)[1]) < 0.05), f = R[i], c = Math.cos(TURN), s = Math.sin(TURN), b = [f.a[0] + (f.R[0] * c + f.out[0] * s) * f.w, f.a[1] + (f.R[1] * c + f.out[1] * s) * f.w];
+  const i = R.findIndex((f) => Math.hypot(f.a[0] - sq(M + MR, -9)[0], f.a[1] - sq(M + MR, -9)[1]) < 0.05), f = R[i], c = Math.cos(TURN), s = Math.sin(TURN), b = [f.a[0] + (f.R[0] * c + f.out[0] * s) * f.w, f.a[1] + (f.R[1] * c + f.out[1] * s) * f.w];
   R[i] = { ...front(f.a, b, { lane: f.lane, side: f.side, i: f.i, depth: f.depth, trade: f.trade, seed: f.seed }), was: f.b }; return R;
 }

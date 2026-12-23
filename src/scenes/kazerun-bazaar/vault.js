@@ -22,7 +22,7 @@ const soft = (x, v, k) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs
 const NX = 14, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
-export const dim = (st, s, len) => st.lit * (st.deep ? 0.34 + 1.4 * Math.exp(-Math.min(s, len - s) / 2.3) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
+export const dim = (st, s, len) => st.lit * (st.deep ? 0.15 + 1.45 * Math.exp(-Math.min(s, len - s) / 2.1) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
 
 export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const st = STYLE[roof], q = lane.path, hw = lane.w / 2, { n, p } = bays(lane), web = B.of(st.web), W = B.of(st.wall), col = st.col, L = q.len;

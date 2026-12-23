@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-second pass, the opening view set against its photo, dim lanes and lit shops
+- **Changed (today):** the opening view after `koj-3`: its framing, the wall that comes forward right of the mouth (it starts nearer the arch), the broken pier (broader, deeper, paler), pots, motorcycle, green pole and the woman beside the hung pan moved to where the photo has them; new in front, a great pan with its lid leaning on the rim.
+- **Changed (both eras):** daylight falls off faster into the old vaulted lanes; open shade is brighter. Today the metal-roofed lanes are dimmer and the shops' own lamps stronger, so that lit shops glare against the lane as in `ava-1`, with a faint patch of light on the paving before them.
+- **Changed:** the vaulted crossing has crisp folds, plaster that runs along the web instead of being stretched down it, smoke-brown patches, two round openings that no fold cuts, and more torn paper (`negah-5`). The red board of the fruit market has upright ends (`com-sang-farsh-fruit-and-vegetable-market`).
+- **Reviewed by:** independent scoring of pass 41 by a claude-opus-5-6 worker that did not build it (`reviews/2026-12-23-opus-scores-pass-41.md`, rows in SCORES.csv): whole today 5.5 / 5.5, whole 1920s 5 / 4.5, no higher than at pass 37. This pass answers its findings 1, 9 (the web) and 10 (the board); checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds, this pass / pass 41: opening view 5.6 / 5.4 ms, long petal-floored lane 6.7 / 6.6, cross lane 6.9 / 6.1, crossing 3.3 / 4.0. The two lanes stay over the 6 ms budget. Walking test: 376 of 657 shops, as before.
+- **Left:** the far end of the main vault opens on a lit lane where the photo is black; goods in even rows; one plaster everywhere; ribs of the whitewashed vaults too round; hood and lattices of the Shohada mosque.
+
 ## 2026-12-23: forty-first pass, the halls of Berlian furnished, the seminary's hall deeper
 - **Added (today):** `berlian-life.js`: rails of clothes, tables of folded cloth, glass counters, dummies and steel benches down the middle of the two halls, granite feet and caps on the columns, frames, coolers and fire boxes on the end wall; 22 visitors who stand or sit and ten who walk. All of it is INFERRED: no photo of the inside was found.
 - **Changed:** the arched recesses of the hall under the seminary's dome are 0.42 m deep (they were 0.22 and faded into the wall), with a plain moulding at their springing and under the bowl; cushions stand in the recesses. INFERRED as before.

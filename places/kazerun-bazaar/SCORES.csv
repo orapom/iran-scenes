@@ -216,3 +216,32 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T11:16,d288b36,37,after,caravanserai,complete,5.5,4.5,82,claude-opus-5-6,none,code,0,bare court and nearly empty rooms
 2026-12-23T11:16,d288b36,37,after,mosque,complete,5,3.5,80,claude-opus-5-6,none,code,0,bare grey hall with flat mihrab
 2026-12-23T11:16,d288b36,37,after,telegraph,complete,5.5,4,85,claude-opus-5-6,none,code,0,nearly empty rooms and plan inferred
+2026-12-23T12:45,5fe1f6b,41,after,whole,today,5.5,5.5,85,claude-opus-5-6,none,code,0,flat even light and one wall texture everywhere
+2026-12-23T12:45,5fe1f6b,41,after,entrance-front,today,5.5,6,85,claude-opus-5-6,none,code,0,crowd too thin and four roof pictures repeated
+2026-12-23T12:45,5fe1f6b,41,after,vaulted-lanes,today,6,6.5,85,claude-opus-5-6,none,code,0,swollen ribs and perfectly regular bays
+2026-12-23T12:45,5fe1f6b,41,after,metal-roofed-lanes,today,6,6,85,claude-opus-5-6,none,code,0,same bay repeated and lamps that cast no pools of light
+2026-12-23T12:45,5fe1f6b,41,after,crossing,today,5.5,5.5,85,claude-opus-5-6,none,code,0,melted web with smeared texture and a torn hole
+2026-12-23T12:45,5fe1f6b,41,after,shops-and-goods,today,5.5,5.5,80,claude-opus-5-6,none,code,0,goods as identical copies in even rows
+2026-12-23T12:45,5fe1f6b,41,after,people,today,5.5,5.5,75,claude-opus-5-6,none,code,0,smooth doll faces and pale stiff bodies
+2026-12-23T12:45,5fe1f6b,41,after,traffic,today,5,5.5,75,claude-opus-5-6,none,code,0,boxy cars without trim or real number plates
+2026-12-23T12:45,5fe1f6b,41,after,shohada-square-garden,today,5.5,5.5,85,claude-opus-5-6,none,code,0,monument reads grey and thin with heavy blue outlines
+2026-12-23T12:45,5fe1f6b,41,after,square-street,today,5,5.5,75,claude-opus-5-6,none,code,0,large empty asphalt with no marks or patches
+2026-12-23T12:45,5fe1f6b,41,after,shohada-mosque-outside,today,5.5,6,85,claude-opus-5-6,none,code,0,muqarnas reads as hanging columns and lattices as brown boards
+2026-12-23T12:45,5fe1f6b,41,after,shohada-mosque-hall,today,5,4,70,claude-opus-5-6,none,code,0,bare square pillars and a flat printed mihrab
+2026-12-23T12:45,5fe1f6b,41,after,seminary,today,5,4.5,60,claude-opus-5-6,none,code,0,one stamped brick on flat walls with invented fronts
+2026-12-23T12:45,5fe1f6b,41,after,seminary-hall,today,4.5,3.5,65,claude-opus-5-6,none,code,0,blank blotchy niches lit without any source
+2026-12-23T12:45,5fe1f6b,41,after,fruit-market,today,5.5,5.5,80,claude-opus-5-6,none,code,0,red board tapers to points and hall is too empty
+2026-12-23T12:45,5fe1f6b,41,after,north-shohada-street,today,5.5,6,80,claude-opus-5-6,none,code,0,few wires and clean blank fronts
+2026-12-23T12:45,5fe1f6b,41,after,bazaar-mosque,today,4.5,4,65,claude-opus-5-6,none,code,0,plain turquoise box for a mihrab under blank walls
+2026-12-23T12:45,5fe1f6b,41,after,hosseiniyeh,today,4.5,4,65,claude-opus-5-6,none,code,0,flat black valance and cut-out doors
+2026-12-23T12:45,5fe1f6b,41,after,car-park,today,5,5,75,claude-opus-5-6,none,code,0,empty asphalt and one car model repeated
+2026-12-23T12:45,5fe1f6b,41,after,berlian,today,5,4,60,claude-opus-5-6,none,code,0,empty floors and flat coloured strips for upper shops
+2026-12-23T12:45,5fe1f6b,41,after,roofed-passages,today,6,4.5,80,claude-opus-5-6,none,code,0,same kit of shops and stains as the other lanes
+2026-12-23T12:45,5fe1f6b,41,after,whole,complete,5,4.5,70,claude-opus-5-6,none,code,0,clean empty town of one brown plaster
+2026-12-23T12:45,5fe1f6b,41,after,market-square,complete,5.5,4.5,70,claude-opus-5-6,none,code,0,empty sand with few people and no loads
+2026-12-23T12:45,5fe1f6b,41,after,lanes,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,mats as flat sheets and straight clean walls
+2026-12-23T12:45,5fe1f6b,41,after,shops-and-goods,complete,5,4.5,70,claude-opus-5-6,none,code,0,rows of cloned pots shoes and jars in square boxes
+2026-12-23T12:45,5fe1f6b,41,after,bath,complete,5.5,4,70,claude-opus-5-6,none,code,0,faceted vaults and hard light beams
+2026-12-23T12:45,5fe1f6b,41,after,caravanserai,complete,5,4.5,70,claude-opus-5-6,none,code,0,embossed stone texture and bare court
+2026-12-23T12:45,5fe1f6b,41,after,mosque,complete,4.5,3.5,60,claude-opus-5-6,none,code,0,blank untextured hall with stretched stains
+2026-12-23T12:45,5fe1f6b,41,after,telegraph,complete,5,4,65,claude-opus-5-6,none,code,0,bare rooms with too few instruments
