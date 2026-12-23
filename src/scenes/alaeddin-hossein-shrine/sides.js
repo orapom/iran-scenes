@@ -20,7 +20,7 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
   const B = new Bag('side'), S = SIDE, T = 0.9, W = 20.0, u = (z) => 11.5 - z, t = S.tile0, I = { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex };
   const ups = S.bays.map((z) => ({ x: u(z), w: S.bw, ...S.up, rail: S.rail })), lows = S.bays.map((z) => ({ x: u(z), w: S.bw, ...S.low, y0: 0.02 }));
   B.add(M.side, face([[0, 0], [W, 0], [W, S.top], [0, S.top]], [arch(I, 16), ...ups.map((o) => arch(o)), ...lows.map((o) => arch(o))], { su: 20.1, sv: 12.3 }));
-  for (const o of [I, ...ups, ...lows]) { if (o !== I) B.add(M.brick, reveal(arch(o), 0, -T, o.y0 > 1)); edge(B, M, o); }
+  for (const o of [I, ...ups, ...lows]) { if (o !== I) { B.add(M.brick, reveal(arch(o), 0, -0.15, o.y0 > 1)); B.add(M.underArch, reveal(arch(o), -0.15, -T, o.y0 > 1)); } edge(B, M, o); }
   const px = u(S.panel.z), pw = S.panel.w; for (const [y0, sp, ap] of [[6.24, 8.7, 10.1], [1.62, 4.0, 5.36]]) B.add(M.mold, moulding(arch({ x: px, w: pw - 0.1, y0, spring: sp, apex: ap }), 0.07, 0.07));
   const piers = [[0, I.x - I.w / 2 - 3.4 - 0.98], [u(3.5) - 0.16, I.x - I.w / 2], [I.x + I.w / 2, u(-4.55)], [u(-8.0), W]];
   piers[0][1] = lows[0].x - S.bw / 2; for (const [a, b] of piers) { B.add(M.plinth, box(a, b, 0, t - 0.06, -T, 0.09)); B.add(M.plinth, box(a, b, t - 0.06, t, -0.1, 0.12)); }

@@ -38,11 +38,14 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
 | side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
-| south hall | `south-hall.js` | one bay, rib, capital and fan, repeated |
+| south hall | `south-hall.js`, `hall-south-wall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
+| dome's base, iwan's vault | `octagon-sheet.js`, `iwan-cells.js` | c2015-minaret; mhr-48, mh-04 |
+| library's reading room | `library-reading.js` | film v-jabx1a3; place D |
+| small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
 | rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |

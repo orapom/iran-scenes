@@ -2,7 +2,7 @@
 // tin roof, its floor 0.85 m over the court. To the court three great arches in tiled corners, each closed by three latticed
 // leaves under a fan of wooden stars, five steps before the middle one, whose leaf stands open; the north wall plain render with
 // small windows; to the square blind arches with a window in each; the east wall is on no photo (grade D). Inside: rooms.js.
-import { Group, LatheGeometry, Path, Shape, ShapeGeometry, Vector2 } from 'three';
+import { CylinderGeometry, Group, LatheGeometry, Path, Shape, ShapeGeometry, Vector2 } from 'three';
 import { MOSQUE } from './plan.js';
 import { MASJED } from './rooms-plan.js';
 import { shared } from './context.js';
@@ -34,9 +34,11 @@ function court(M) {
   });
   hline(S, M, 0, D, Q.h - 0.5, Q.h - 0.38, 0.08); S.add(M.plinth, box(0, D, 0, J.f - 0.06, 0, 0.05)); S.add(M.plinth, box(0, D, J.f - 0.06, J.f, 0, 0.1)); return S;
 }
-function north(M) {   // local x from the east end
-  const S = new Bag(), A = J.north.map((x) => ({ x: W - x, w: 0.72, y0: 2.35, spring: 3.75, apex: 4.25 })); S.add(M.render, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.brick, box(W - 0.5, W, 0, Q.h, 0, 0.02)); S.add(M.plinth, box(0, W, 0, 0.6, 0, 0.04));
-  for (const a of A) { S.add(M.render, reveal(arch(a), 0, -0.25)); S.add(M.glass, face(arch(a)).translate(0, 0, -0.22)); S.add(M.oak, box(a.x - 0.02, a.x + 0.02, a.y0, a.apex - 0.05, -0.22, -0.17)); for (const y of [a.y0, 3.0, a.spring]) S.add(M.oak, box(a.x - a.w / 2, a.x + a.w / 2, y, y + 0.05, -0.22, -0.17)); } return S;
+function north(M) {   // local x from the east end: the same pale brick as the court side, tall windows in brown frames, a cooler on its stand, a downpipe (ap-mosque-2)
+  const S = new Bag(), A = J.north.map((x) => ({ x: W - x, w: 0.72, y0: 2.35, spring: 3.75, apex: 4.25 })); S.add(M.brick, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.plinth, box(0, W, 0, 0.6, 0, 0.04)); hline(S, M, 0, W, Q.h - 0.5, Q.h - 0.38, 0.05);
+  for (const a of A) { S.add(M.brick, reveal(arch(a), 0, -0.25)); edge(S, M, a); S.add(M.glass, face(arch(a)).translate(0, 0, -0.22)); for (const e of [-1, 0, 1]) S.add(M.soffit, box(a.x + e * 0.33 - 0.028, a.x + e * 0.33 + 0.028, a.y0, a.apex - 0.05 - Math.abs(e) * 0.42, -0.22, -0.15)); for (const y of [a.y0, 3.0, a.spring]) S.add(M.soffit, box(a.x - a.w / 2, a.x + a.w / 2, y, y + 0.06, -0.22, -0.15)); }
+  { const x = A[0].x - 1.5; S.add(M.cabin, box(x - 0.45, x + 0.45, 1.2, 2.2, 0.2, 1.05)); for (let i = 0; i < 7; i++) S.add(M.louvreGrey, box(x - 0.4, x + 0.4, 1.3 + i * 0.12, 1.36 + i * 0.12, 1.05, 1.062)); for (const e of [-0.4, 0.4]) for (const z of [0.25, 1.0]) S.add(M.iron, box(x + e - 0.018, x + e + 0.018, 0, 1.2, z - 0.018, z + 0.018)); S.add(M.iron, box(x - 0.2, x + 0.2, 1.9, 2.1, 0, 0.2)); }
+  S.add(M.iron, new CylinderGeometry(0.05, 0.05, Q.h - 0.6, 8).translate(W - 0.7, Q.h / 2 + 0.1, 0.07)); S.add(M.iron, new CylinderGeometry(0.05, 0.05, 0.4, 8).rotateX(1.1).translate(W - 0.7, 0.32, 0.2)); return S;
 }
 function south(M) {   // to the square: five blind arches, a smaller arched window in each (bl07)
   const S = new Bag(), n = 5, bw = W / n, A = Array.from({ length: n }, (_, i) => ({ x: (i + 0.5) * bw, w: 2.6, y0: 0.9, spring: 3.7, apex: 5.1 })), V = A.map((a) => ({ ...a, w: 1.25, y0: 1.75, spring: 3.05, apex: 3.75 })); S.add(M.brick, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.plinth, box(0, W, 0, 0.9, 0, 0.06));

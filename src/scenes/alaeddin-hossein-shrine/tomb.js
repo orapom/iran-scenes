@@ -60,10 +60,10 @@ function room(M, Z, sideArch, toHall) {
   // local x of a wall looking to +x runs to -z; to -x: +z; to -z: -x
   { const zc = -(Q.h + (Z - Q.h) / 2), T = W(n, Z, sideArch ? [{ ...Q.side, x: -zc }] : []); put(T, P / 2, R.x0, 0); }
   put(W(-Z, -2.6, []), -P / 2, R.x1, 0);
-  put(W(R.x0, R.x1, toHall ? [{ x: 4.15, w: 2.2, spring: 2.3, apex: 3.45 }, { x: 7.3, w: 2.2, spring: 2.3, apex: 3.45 }] : []), 0, 0, -Z);
+  put(W(R.x0, R.x1, toHall ? [{ x: 4.15, w: 2.2, spring: 2.3, apex: 3.45 }, { x: 8.05, w: 1.5, spring: 2.2, apex: 3.2 }] : []), 0, 0, -Z);
   put(W(-R.x1, -R.x0, [{ ...l, x: -l.x }, { x: -6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), P, 0, -n); { const T = new Bag(); passage(T, M.net, { x: 6.7, w: 4.0, spring: 2.2, apex: 3.5, y0: 0 }, 0.3); place(S, T, 0, 0, -n + 0.3); }
   put(W(-R.x1, -n, []), P, 0, -2.6); put(W(2.6, n - 0.3, []), P / 2, n, 0); put(W(n, R.x1, [{ x: 6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), 0, 0, -n + 0.3);
-  if (toHall) for (const x of [4.15, 7.3]) { const T = new Bag(); passage(T, M.net, { x, w: 2.2, spring: 2.3, apex: 3.45, y0: 0 }, 0.8); place(S, T, 0, 0, -Z); }
+  if (toHall) for (const [x, w, a, b] of [[4.15, 2.2, 2.3, 3.45], [8.05, 1.5, 2.2, 3.2]]) { const T = new Bag(); passage(T, M.net, { x, w, spring: a, apex: b, y0: 0 }, 0.8); place(S, T, 0, 0, -Z); }
   for (const i of [0, 1]) { const x = R.x0 + (i + 0.5) * w, o = { w, spring: h, apex: R.apex }; S.add(M.gemC, vault({ ...o, d: Z - n }).translate(x, 0, -n)); S.add(M.scroll, lunette(o).translate(x, 0, -Z + 0.001)); S.add(M.scroll, lunette(o).rotateY(P).translate(x, 0, -n - 0.001)); const G = new Bag(); guard(G, M.edge, arch({ x: 0, w: w - 0.04, y0: h, spring: h, apex: R.apex - 0.03 }, 12), 0.03, 0.14); for (const z of [-n - 0.1, -(n + Z) / 2, -Z + 0.02]) place(S, G, 0, x, z); }
   S.add(M.plain, box(R.x0 + w - 0.09, R.x0 + w + 0.09, h - 0.08, h + 0.02, -Z, -n));
   { const d = n - 0.3 - 2.6, o = { w: d, spring: h, apex: R.apex - 0.5 }; const T = new Bag(); T.add(M.gemC, vault({ ...o, d: R.x1 - n })); T.add(M.scroll, lunette(o).translate(0, 0, -(R.x1 - n) + 0.001)); place(S, T, -P / 2, n, -(n - 0.3 + 2.6) / 2); S.add(M.scroll, lunette(o).rotateY(P / 2).translate(n + 0.001, 0, -(n - 0.3 + 2.6) / 2)); }

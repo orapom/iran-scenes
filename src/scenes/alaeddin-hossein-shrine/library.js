@@ -12,6 +12,7 @@ import { roomLight, sheet } from './room-kit.js';
 import { shell } from './rooms.js';
 import { booksSheet } from './books-sheet.js';
 
+import { READ, readingRoom } from './library-reading.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/library', name: { fa: 'کتابخانه و موزهٔ حرم', en: "The shrine's library and museum" },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -25,7 +26,7 @@ const smooth = (P) => new SplineCurve(P.map(([r, h]) => new Vector2(r, h))).getP
 // the show case's panes: nearly clear, with the room's pale slanting reflections
 let GLARE = null; const glare = () => { if (GLARE) return GLARE; const [c, g] = canvas(256, 256); g.save(); g.transform(1, 0, -0.42, 1, 60, 0); for (const [x, w, a] of [[30, 34, 0.17], [74, 9, 0.12], [170, 52, 0.1], [232, 8, 0.14]]) { const q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, `rgba(225,242,238,${a})`); q.addColorStop(1, `rgba(225,242,238,${a * 0.25})`); g.fillStyle = q; g.fillRect(x, 0, w, 256); } g.restore(); g.fillStyle = 'rgba(170,215,205,0.05)'; g.fillRect(0, 0, 256, 256); GLARE = tex(c); return GLARE; };
 // a bookcase along local x, l long, h high; two = both sides. Shelves 0.36 m apart, ends of plain board
-function shelves(B, bk, m, l, h, two, set) {
+export function shelves(B, bk, m, l, h, two, set) {
   const S = new Bag(), d = 0.28, n = Math.round((h - 0.12) / 0.37), sides = two ? [1, -1] : [1], put = (k, g) => S.add(k, g); for (const s of sides) { const z = (a, b) => (s > 0 ? [a, b] : [-b, -a]), step = (h - 0.12) / n;
     for (let i = 0; i <= n; i++) put(m, box(0, l, 0.08 + i * step - 0.012, 0.08 + i * step + 0.012, ...z(0.01, d))); const k = Math.round(l / 0.9); for (let i = 0; i <= k; i++) { const x = Math.min(l - 0.011, Math.max(0.011, i * l / k)); put(m, box(x - 0.011, x + 0.011, 0, h, ...z(0.01, d))); }
     for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const a = j * l / k + 0.014, b = (j + 1) * l / k - 0.014, y = 0.08 + i * step + 0.012, q = face([[0, 0], [b - a, 0], [b - a, step * 0.8], [0, step * 0.8]], [], { u0: -((i * 5 + j * 3 + (s > 0 ? 0 : 4)) % 11) / 11 * 1.1, su: 1.1, v0: -((i * 3 + j) % 4) * step * 0.82, sv: step * 3.28 }); if (s > 0) q.translate(a, y, d - 0.06); else q.rotateY(Math.PI).translate(b, y, -d + 0.06); put(bk, q); } put(m, box(0, l, 0, 0.08, ...z(0.01, d - 0.03))); }
@@ -34,7 +35,7 @@ function shelves(B, bk, m, l, h, two, set) {
 function library(ctx, I, M) {
   const [z0, z1] = R.lib, b = [R.x0, R.x1, Y, R.top, z0, z1], L = roomLight(ctx, { box: b, amb: 0.44, win: [[R.x1, 3.3, R.door, 1.2], [R.x1, 3.3, R.iron, 0.9]], lamp: [[-36.8, 5.0, -1.5, 0.8], [-36.8, 5.0, 2.8, 0.8], [-36.8, 5.0, 7, 0.8]] });
   const m = L.mat(sheet('plaster'), { per: [2, 2] }), fl = L.mat(sheet('lozenge'), { per: [0.6, 0.6] }), wd = L.mat(sheet('oak'), { per: [0.5, 1.2], col: '#b98d6c' }), bk = L.mat(booksSheet()), B = new Bag('library'), F = new Bag('library-floor'), u = (z) => z - z0;
-  const e = [R.door, R.iron].map((z) => ({ x: u(z), w: 2.5, y0: Y, spring: 3.95, apex: 5.05 })), n = [{ x: 3.1, w: 1.1, y0: Y, spring: Y + 2.08, apex: Y + 2.75 }]; shell(B, F, m, fl, b, { e, n }); for (const h of e) B.add(m, reveal(arch(h), 0, -0.02, false).rotateY(-Math.PI / 2).translate(R.x1, 0, z0));
+  const e = [R.door, R.iron].map((z) => ({ x: u(z), w: 2.5, y0: Y, spring: 3.95, apex: 5.05 })), n = [{ x: 3.1, w: 1.1, y0: Y, spring: Y + 2.08, apex: Y + 2.75 }]; const so = [{ x: R.x1 - READ.way, w: 1.1, y0: Y, spring: Y + 2.02, apex: Y + 2.6 }]; shell(B, F, m, fl, b, { e, n, s: so }); for (const h of e) B.add(m, reveal(arch(h), 0, -0.02, false).rotateY(-Math.PI / 2).translate(R.x1, 0, z0));
   // the doorway to the museum under its fan of coloured glass, two brown leaves standing open
   { const h = n[0], X = R.x0 + h.x; B.add(m, reveal(arch(h), 0, -0.3, false).translate(R.x0, 0, z0)); B.add(M.fanIn, face(arch({ ...h, y0: Y + 2.08 }), [], { u0: h.x - 0.55, su: 1.1, v0: Y + 2.06, sv: 0.7 }).translate(R.x0, 0, z0 - 0.14)); B.add(I.dark, box(X - 0.55, X + 0.55, Y + 2.02, Y + 2.09, z0 - 0.18, z0 - 0.1)); for (const s of [-1, 1]) { B.add(I.dark, box(X + s * 0.525 - 0.02, X + s * 0.525 + 0.02, Y + 0.02, Y + 2.0, z0 + 0.02, z0 + 0.54)); for (const [p, q] of [[0.2, 0.9], [1.05, 1.85]]) B.add(I.wood, box(X + s * 0.525 - 0.027, X + s * 0.525 + 0.027, Y + p, Y + q, z0 + 0.1, z0 + 0.46)); } }
   const along = (x, z, s) => (g) => g.rotateY(s * Math.PI / 2).translate(x, Y, z);   // a case along z: s = 1 looks to +x (runs to -z), -1 to -x
@@ -66,6 +67,6 @@ function museum(ctx, I, M) {
 }
 export function build(ctx) {
   const I = inside(ctx).M, M = shared(ctx).M, G = new Group(); G.name = 'library'; G.userData = { floors: [], walls: [] };
-  for (const f of [library, museum]) { const [B, F, b, glass] = f(ctx, I, M), g = new Group(), fl = F.group(false), w = B.group(false); g.add(w, fl); if (glass) g.add(glass); g.userData.box = b; G.add(g); G.userData.floors.push(fl); G.userData.walls.push(w); }
+  const reading = (c, i, m) => readingRoom(c, i, m, shelves, (L) => L.mat(booksSheet())); for (const f of [library, museum, reading]) { const [B, F, b, glass] = f(ctx, I, M), g = new Group(), fl = F.group(false), w = B.group(false); g.add(w, fl); if (glass) g.add(glass); g.userData.box = b; G.add(g); G.userData.floors.push(fl); G.userData.walls.push(w); }
   G.userData.floors.push(...[]); { const t = new Bag('threshold'); t.add(M.plinth, box(R.x0 + 2.5, R.x0 + 3.7, Y - 0.06, Y, R.mus[1] - 0.05, R.lib[0] + 0.05)); t.add(M.plinth, box(R.x1 - 0.05, -34, Y - 0.06, Y, R.door - 1.25, R.door + 1.25)); const g = t.group(false); G.add(g); G.userData.floors.push(g); } return G;
 }

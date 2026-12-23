@@ -10,6 +10,7 @@ import { Bag, arch, box, face, quads, reveal } from './kit.js';
 import { blind, capital, guard, place, prisms, rect, strip } from './inner-kit.js';
 import { floor } from './tomb.js';
 
+import { AISLE, build as southSide } from './hall-south-wall.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/south-hall', name: { fa: 'شبستان جنوبی از درون', en: 'The south prayer hall, inside' },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -17,7 +18,7 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#inside', 'places/alaeddin-hossein-shrine/NOTES.md#the-south-hall'],
   budget: { tris: 220000 },
 };
-const Q = SOUTH, RIB = 0.5, BEAM = 0.62;   // half-width of the arches between two capitals, half-size of a capital's head
+const Q = { ...SOUTH, bz: (SOUTH.z0 - AISLE - SOUTH.z1) / SOUTH.nz }, RIB = 0.5, BEAM = 0.62;   // half-width of the arches between two capitals, half-size of a capital's head
 // height of the arches' underside at t (-1..1) between two capitals
 const under = (L, t) => { const hw = L / 2 - BEAM + 0.12, x = Math.abs(t) * L / 2; if (x >= hw) return Q.spring; let lo = Q.spring, hi = Q.apex; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; archAt(hw, Q.spring, Q.apex, m, 1.9) > x ? lo = m : hi = m; } return (lo + hi) / 2; };
 // one arch along local x, length L, its underside and its two cheeks
@@ -43,11 +44,11 @@ const merged = (L) => { const b = new Bag(), k = {}; for (const g of L) b.add(k,
 
 export function build(ctx) {
   const { M } = inside(ctx), G = new Group(), B = new Bag('hall-walls'), X = Q.x, z0 = Q.z0, z1 = Q.z1, P = Math.PI; G.name = 'south-hall';
-  const xs = Array.from({ length: Q.nx + 1 }, (_, i) => -X + i * Q.bx), zs = Array.from({ length: Q.nz + 1 }, (_, i) => z0 - i * Q.bz);
+  const xs = Array.from({ length: Q.nx + 1 }, (_, i) => -X + i * Q.bx), zs = Array.from({ length: Q.nz + 1 }, (_, i) => z0 - AISLE - i * Q.bz);
   // vaults, arches, capitals, fans
   { const S = new Bag(); web(S, M); const at = []; for (let i = 0; i < Q.nx; i++) for (let j = 0; j < Q.nz; j++) at.push([xs[i] + Q.bx / 2, zs[j] - Q.bz / 2]); inst(S, at, G, 'webs'); }
   { const S = new Bag(); rib(S, M, Q.bx); const at = []; for (let i = 0; i < Q.nx; i++) for (const z of zs) at.push([xs[i] + Q.bx / 2, z]); inst(S, at, G, 'ribs-x'); } { const S = new Bag(); rib(S, M, Q.bz); const at = []; for (const x of xs) for (let j = 0; j < Q.nz; j++) at.push([x, zs[j] - Q.bz / 2, P / 2]); inst(S, at, G, 'ribs-z'); }
-  const inner = xs.slice(1, -1).flatMap((x) => zs.slice(1, -1).map((z) => [x, z])), rim = xs.flatMap((x, i) => zs.filter((z, j) => i === 0 || i === Q.nx || j === 0 || j === Q.nz).map((z) => [x, z]));
+  const inner = xs.slice(1, -1).flatMap((x) => zs.slice(1, -1).map((z) => [x, z])), rim = xs.flatMap((x, i) => zs.slice(1).filter((z, j0) => { const j = j0 + 1; return i === 0 || i === Q.nx || j === Q.nz; }).map((z) => [x, z]));
   { const S = new Bag(); capital(S, M, BEAM + 0.08, 0.4, Q.cap[0], Q.cap[1], 2, 5); S.add(M.hRib, box(-0.54, 0.54, Q.cap[1], Q.cap[1] + 0.34, -0.54, 0.54));   // the block from which the ribs spring
     inst(S, [...inner, ...rim], G, 'capitals'); }
   { const S = new Bag(), y = 4.35; S.add(M.white, new CylinderGeometry(0.014, 0.014, Q.cap[0] - y - 0.1, 5).translate(0, (Q.cap[0] + y) / 2, 0)); S.add(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(0, y, 0)); S.add(M.white, new CylinderGeometry(0.05, 0.02, 0.12, 8).translate(0, Q.cap[0] - 0.1, 0)); for (let i = 0; i < 3; i++) S.add(M.white, box(-0.065, 0.065, y - 0.02, y - 0.012, 0.12, 0.68).rotateY(i * 2.0944)); inst(S, inner.map(([x, z], i) => [x, z, i * 0.7]), G, 'fans'); }
@@ -65,16 +66,19 @@ export function build(ctx) {
   const W = X * 2, D = z0 - z1, mid = xs.slice(0, -1).map((x) => x + Q.bx / 2);
   place(B, wall(W, xs, mid.map((x) => ({ x, w: 2.7, spring: 2.45, apex: 4.05, open: Math.abs(x) < 0.1 ? 0.5 : 0 })), door, { panels: mid }), 0, 0, z1);   // north: eleven doors, the middle one open
   for (const s of [-1, 1]) for (const k of [0, 1]) { const x = s * (1.29 - k * 0.05), z = z1 - 0.55 - k * 0.66; B.add(M.dark, box(x - 0.02, x + 0.02, 0.05, 2.35, z - 0.64, z)); B.add(M.wood, box(x - 0.026, x + 0.026, 0.2, 0.75, z - 0.56, z - 0.08)); } B.add(M.dark, box(-1.35, 1.35, 2.35, 2.45, z1 - 0.42, z1 - 0.32)); fan(B, { x: 0, w: 2.7, spring: 2.45, apex: 4.05 }, z1 - 0.37, 2.45);
-  const ew = [[-9.4, 1.0], [-4.7, 2.3], [0, 2.3], [4.7, 2.3], [9.4, 1.0]].map(([x, w]) => w > 2 ? { x, w, y0: 1.35, spring: 2.6, apex: 3.75 } : { x, w, y0: 1.5, spring: 2.35, apex: 2.95 });
-  for (const s of [-1, 1]) place(B, wall(D, zs.map((z) => (z - (z0 + z1) / 2) * s), ew, window, { panels: [-9.4, -4.7, 0, 4.7, 9.4] }), s > 0 ? -P / 2 : P / 2, s * X, (z0 + z1) / 2);
-  // south: the openings of the tomb's north arm and corner rooms, the two gilt doors, windows beyond (local x = -x)
-  const S = [{ x: 0, w: 3.6, spring: 4.7, apex: 7.1, open: 0.02 }, ...[4.15, 7.3].flatMap((x) => [{ x, w: 2.2, spring: 2.3, apex: 3.45, open: 0.02 }, { x: -x, w: 2.2, spring: 2.3, apex: 3.45, open: 0.02 }]), ...[-1, 1].map((s) => ({ x: s * ALLEY.door.x, w: 2.1, spring: 2.86, apex: 3.6, open: 0.1 })), ...mid.filter((x) => Math.abs(x) > 14).map((x) => ({ x, w: 1.9, y0: 1.5, spring: 2.7, apex: 3.6 }))];
-  place(B, wall(W, xs.map((x) => -x), S, window, { panels: mid.filter((x) => Math.abs(x) > 3), gap: 1.98 }), P, 0, z0);
+  // the ends: west three wide doors with a small window on each side (int2015-2, v-574Ih-126), east two arches closed by dark curtains with a low stage
+  // between them (v-574Ih-72, v-msi8ag9-36; what hangs over the stage changes with the day: left plain)
+  const small = [-9.0, 9.0].map((x) => ({ x, w: 1.0, y0: 1.5, spring: 2.35, apex: 2.95 })), west = [...small, ...[-4.6, 0, 4.6].map((x) => ({ x, w: 2.4, spring: 2.5, apex: 3.8 }))], east = [...small, ...[-4.4, 4.4].map((x) => ({ x, w: 2.6, spring: 2.7, apex: 4.15, curtain: 1 }))];
+  const end = (S, o) => { if (o.y0) return window(S, o); if (!o.curtain) return door(S, o); S.add(M.hPlain, reveal(arch({ ...o, y0: 0 }, 14), 0, -0.36, false)); S.add(M.black, face(arch({ ...o, y0: 0.001 }, 14)).translate(0, 0, -0.36)); for (let i = 0; i < 26; i++) { const x = o.x - o.w / 2 + (i + 0.5) * o.w / 26; S.add(M.black, new CylinderGeometry(0.045, 0.055, 2.75, 6).translate(x, 1.4, -0.3 + (i % 2) * 0.03)); } };
+  for (const s of [-1, 1]) place(B, wall(D, zs.map((z) => (z - (z0 + z1) / 2) * s), s < 0 ? west : east, end, { panels: [-9.0, -4.5, 0, 4.5, 9.0] }), s > 0 ? -P / 2 : P / 2, s * X, (z0 + z1) / 2);
+  { const c = (z0 + z1) / 2; B.add(M.carpet, box(X - 2.6, X - 0.1, 0.36, 0.42, c - 2.9, c + 2.9)); B.add(M.wood, box(X - 2.64, X - 0.06, 0, 0.36, c - 2.94, c + 2.94)); B.add(M.wood, box(X - 3.0, X - 2.64, 0, 0.18, c - 0.8, c + 0.8)); B.add(M.carved, box(X - 1.5, X - 1.1, 0.42, 1.5, c - 1.5, c - 0.95)); B.add(M.wood, box(X - 1.6, X - 1.02, 1.5, 1.56, c - 1.56, c - 0.89)); }
+  // south: piers, brick and tile, the amber bay (hall-south-wall.js)
+  G.add(southSide(ctx));
   // standing screens that part the men's and the women's places, in an L as in the photo; low tables by the doors
   const scr = []; for (let i = 0; i < 26; i++) scr.push([-6 + i * 0.66, -21.5, 0]); for (let i = 0; i < 12; i++) scr.push([-6.35, -21.9 - i * 0.66, P / 2]);
   for (const [x, z, ry] of scr) { const T = new Bag(); T.add(M.screen, face(rect(-0.31, 0.31, 0.14, 1.89), [], { u0: -0.31, su: 0.62, v0: 0.14, sv: 1.75 })); T.add(M.wood, box(-0.31, 0.31, 0.05, 0.2, -0.04, 0.04)); for (const e of [-0.26, 0.26]) T.add(M.wood, box(e - 0.03, e + 0.03, 0, 0.07, -0.22, 0.22)); place(B, T, ry, x, z); }
   for (const x of [8.9, 13.3]) { B.add(M.wood, box(x - 0.6, x + 0.6, 0.66, 0.72, -31.5, -31.0)); for (const a of [-0.52, 0.52]) for (const b of [-31.44, -31.06]) B.add(M.wood, box(x + a - 0.025, x + a + 0.025, 0, 0.66, b - 0.025, b + 0.025)); }
   B.add(M.black, box(-X - 0.3, X + 0.3, 10.95, 11.0, z1 - 0.3, z0 + 0.3));
-  const F = new Bag('hall-floor'); F.add(M.carpet, floor(-X, X, z1, z0, FLOOR)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0, -8.4)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
+  const F = new Bag('hall-floor'); F.add(M.carpet, floor(-X, X, z1, z0, FLOOR)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0 - 0.1, -8.4)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
   const fl = F.group(false), W0 = B.group(false); G.add(W0, fl); G.userData.floors = [fl]; return G;
 }

@@ -38,6 +38,7 @@ import * as carParks from './car-parks.js';
 import * as backGrounds from './back-grounds.js';
 import * as yardTrees from './yard-trees.js';
 import * as traffic from './traffic.js';
+import * as courtThings from './court-things.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -83,5 +84,6 @@ export const PARTS = [
   part(backGrounds, 'back-grounds', { fa: 'زمین خاکی شمال شبستان‌ها و باریکهٔ غربی با سایبان آبی.', en: 'The bare ground north of the halls and the west strip with its blue lean-to.' }, { centre: [-10, 2.8, -72], size: [112, 6, 110] }, ['hall'], ['the-precinct'], 0.1),
   part(yardTrees, 'yard-trees', { fa: 'درختان صحن شرقی، خیابان‌ها و پارکینگ‌ها.', en: 'Trees of the east court, the streets and the car parks.' }, { centre: [30, 5, 0], size: [200, 11, 260] }, ['streets'], ['the-precinct'], 0.4),
   part(traffic, 'traffic', { fa: 'خودروهای پارک‌شده و گذری.', en: 'Parked and passing cars.' }, { centre: [30, 0.8, 0], size: [240, 1.6, 280] }, ['streets'], ['the-precinct'], 0.3),
+  part(courtThings, 'court-things', { fa: 'صندوق‌های نذر، تابلوها، کیوسک شش‌گوش و باغچهٔ بزرگ میدان.', en: "Offering boxes, boards, the square's six-sided kiosk and its great bed." }, { centre: [0, 2, 42], size: [56, 4, 72] }, ['court'], ['the-square'], 0.1),
 ];
-export const LATER = ['streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

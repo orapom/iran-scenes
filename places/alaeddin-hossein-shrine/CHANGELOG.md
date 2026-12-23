@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, second step: the mirrored hall's south side, the reading room, the dome's base, the great iwan, the paving
+- **Reviewed by:** the builder beside the new references; it takes points 4, 6, 8, 9 and 10 of `reviews/2026-12-23-scores-after-pass5.md`.
+- **Mirrored hall:** its south side built after eight frames of 2018-2026: square mirrored piers on carved marble before a wall of brick and tile in two storeys, the middle bay in amber glass with the carved door to the zarih; the vaults now begin at the piers, so
+  their bays are square (4.40 by 4.36 m, as int2015-2 has them). West end with three doors to the floor, east end with two curtained arches and a stage.
+- **Library:** the lending desk and the reading room of booths (its place in the seminary's south range is a guess, D).
+- **Dome's base** (point 4): every face drawn whole: yellow net of stars, arches of small star mosaic, navy corners with square frets, slim strips.
+- **Great iwan and all arches of the front and the sides** (points 6, 8): the vault in rows of green scalloped cells, walls and undersides in fine star mosaic between thin edges of brick.
+- **Paving** (point 9): courses of sawn slabs 0.4-0.5 by 0.5-1.15 m, calm face, close joints; before: slabs up to 2.4 m with blotches.
+- **Mosque** (point 10): its north wall in brick with tall brown windows, cooler and downpipe (ap-mosque-2), not stone slabs.
+- **Court and square, small things:** glazed offering boxes, ladder rails, boards, a wheelchair, manhole covers, the six-sided kiosk, the great bed in its stepped edge, parasols.
+- **Checked:** flood fill from the street reaches all 36 named places, map jumps, culling at random eyes, day, night.
+
 ## 2026-12-23: pass 6, first step: new evidence, the whole east court, the streets and the car parks
 - **Reviewed by:** the independent scores after pass 5 (`reviews/2026-12-23-scores-after-pass5.md`), which open this pass; the owner's order (every court, the car parks, the streets around) comes before its list of faults.
 - **Evidence:** 90 new references: frames of 18 videos (drone flights of about 2015, 2018, 2022 and 2025, ceremonies, a drive round the square, the east court on a night of Muharram 2026), news photos of 2018-2026, a sharper satellite picture and three

@@ -4,6 +4,8 @@
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
+import { GREAT_BED } from './court-things.js';
+import { READ } from './library-reading.js';
 import { BED, EAST_COURT, KIOSK, LONG, NORTH as BACK, PARK_E, PARK_E2, PARK_S, RUIN, SHEDS, STRIP, TERRACE, YARD } from './precinct-plan.js';
 import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST } from './plan.js';
 
@@ -23,6 +25,8 @@ export const sitemap = {
     a('square', 'میدان آستانه', 'The Astaneh square', 'court', 'g', true, [[-32, 37.2], [44, 37.2], [44, 77.9], [-27.8, 77.9], [-26, 71]], { part: P + 'court', goto: go(-2, 72, 0, 0.12) }),
     a('street-front', 'پیاده‌رو و سنگ‌فرش خیابان', 'The street side: pavement and setts', 'court', 'g', true, [[-27.8, 77.9], [44, 77.9], [44, 97], [-14, 97], [-24, 83]], { part: P + 'court', nolabel: true, goto: go(-12, 90, 0, 0.15) }),
     ...GATE.frames.map(([x0, x1], i) => a(i ? 'portal-e' : 'portal-w', i ? 'سردر سنگی شرقی' : 'سردر سنگی غربی', i ? 'The east stone portal' : 'The west stone portal', 'gate', 'g', true, box(x0, x1, GATE.z - 0.45, GATE.z + 0.45), { h: 6.9, part: P + 'gate', nolabel: true, goto: go((x0 + x1) / 2, 87, 0, 0.3) })),
+    a('great-bed', 'باغچهٔ بزرگ میدان', 'The great bed of the square', 'garden', 'g', true, GREAT_BED, { part: P + 'court-things', nolabel: true, goto: go(4.4, 62, -1.5, 0.05) }),
+    a('kiosk-6', 'کیوسک شش‌گوش', 'The six-sided kiosk', 'building', 'g', true, round(18.4, 50.4, 2.2, 6), { h: 3, part: P + 'court-things', nolabel: true, goto: go(17, 54.4, -0.3, 0.05) }),
     a('fountain', 'سقاخانهٔ دو دست', 'The drinking fountain with two hands', 'water', 'g', true, box(-11.8, -8.2, GATE.z - 0.4, GATE.z + 0.4), { h: 3.1, part: P + 'gate', nolabel: true, goto: go(-10, 83.4, 0, 0) }),
     a('shrine', 'بنای حرم', 'The shrine', 'building', 'g', true, box(-s, s, H.z0, F.z), { h: 12.1, part: P + 'front', nolabel: true, goto: go(0, 27, 0, 0.25), solids: [{ kind: 'dome', at: [0, 0], r: 6.1, h: 19 }, { kind: 'minaret', at: [-MINARET.x, MINARET.z], r: 1.3, h: 30 }, { kind: 'minaret', at: [MINARET.x, MINARET.z], r: 1.3, h: 30 }] }),
     a('iwan', 'ایوان بزرگ', 'The great iwan', 'iwan', 'g', true, box(-F.iwan.hw, F.iwan.hw, F.iwan.back, F.z), { part: P + 'front', goto: go(0, 16, 0, 0.2) }),
@@ -53,6 +57,7 @@ export const sitemap = {
     a('seminary-way', 'راهروی مدرسه (سه پله)', 'The way into the seminary (three steps)', 'hall', 'g', true, box(-41, -34, RANGE.pass[0], RANGE.pass[1]), { part: P + 'seminary', nolabel: true, goto: go(-31.5, -11.5, W, 0.03) }),
     a('seminary-cells', 'حجره‌های مدرسه', "The seminary's cells", 'room', 'g', false, box(-63, -56.9, -20, 24)),
     a('library', 'کتابخانه و نسخه‌های خطی', 'The library and its manuscripts', 'room', 'g', true, box(RANGE.x0, RANGE.x1, RANGE.lib[0], RANGE.lib[1]), { h: 5.2, part: P + 'library', goto: go(-35.6, 6.6, 0.35, 0) }),
+    a('reading-room', 'تالار مطالعه و امانت کتاب (جای آن حدسی)', 'The reading room and lending desk (its place is a guess)', 'room', 'g', true, box(READ.x0, READ.x1, READ.z0, READ.z1), { h: 5, part: P + 'library', goto: go(-36.9, 11.4, 2.4, 0) }),
     a('museum', 'موزه', 'The museum', 'room', 'g', true, box(RANGE.x0, RANGE.x1, RANGE.mus[0], RANGE.mus[1]), { h: 5, part: P + 'library', goto: go(-36.4, -5.2, 0.12, 0) }),
     a('library-stair', 'پلهٔ کتابخانه', 'The stair to the library', 'stair', 'g', true, box(-34, -34 + RANGE.out, RANGE.land[1], RANGE.step[0]), { part: P + 'seminary', nolabel: true, goto: go(-31.4, 13.5, 0.4, 0.1) }),
     ...[[1, 'e', 'پلهٔ شرقی غرفه‌ها و بام', 'The east stair, to the galleries and the roof'], [-1, 'w', 'پلهٔ غربی غرفه‌ها', 'The west stair, to the galleries']].flatMap(([k, id, fa, en]) => ['g', 'u'].map((f) => a('stair-' + id + (f === 'u' ? '-u' : ''), fa, en, 'stair', f, true, box(Math.min(k * STAIR.x0, k * STAIR.x1), Math.max(k * STAIR.x0, k * STAIR.x1), STAIR.z0, STAIR.z1), { part: P + 'stairs', nolabel: true, goto: f === 'g' ? go(k * 4.5, 7.12, k > 0 ? E : W, 0.12) : { pos: [k * 4.6, 6.2, 7.0], yaw: k > 0 ? E : W, pitch: 0, level: 'u' } }))),
