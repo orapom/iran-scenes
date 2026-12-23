@@ -18,8 +18,8 @@ function card(o, c, size, rx, ry, rz, centre, tint) { const e = new Euler(rx, ry
 function geoOf(o) { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(o.p), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(o.n), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(o.uv), 2)); g.setAttribute('color', new BufferAttribute(new Float32Array(o.c), 3)); g.setIndex(o.i); return g; }
 const KIND = {
   // [height, trunk radius, crown clusters: spread, count, card size, colour, drooping, trunk colour]
-  eucalyptus: { h: 13.5, r: 0.28, spread: 2.6, base: 0.30, tall: 1.5, n: 28, card: 0.85, col: [0.44, 0.48, 0.38], trunk: [0.72, 0.66, 0.56], fork: 5 },
-  tamarisk: { h: 7.6, r: 0.2, spread: 2.7, base: 0.18, tall: 0.95, n: 26, card: 0.75, col: [0.47, 0.51, 0.41], trunk: [0.42, 0.34, 0.27], fork: 6 },
+  eucalyptus: { h: 13.5, r: 0.28, spread: 2.6, base: 0.30, tall: 1.5, n: 28, card: 0.85, col: [0.36, 0.38, 0.31], trunk: [0.46, 0.39, 0.32], fork: 5 },
+  tamarisk: { h: 7.6, r: 0.2, spread: 2.7, base: 0.18, tall: 0.95, n: 26, card: 0.75, col: [0.40, 0.42, 0.34], trunk: [0.42, 0.34, 0.27], fork: 6 },
   konar: { h: 7.2, r: 0.32, spread: 4.1, base: 0.26, tall: 0.72, n: 34, card: 0.95, col: [0.29, 0.35, 0.19], trunk: [0.40, 0.33, 0.27], fork: 7 },
   bush: { h: 1.5, r: 0.03, spread: 1.0, base: 0.05, tall: 0.7, n: 9, card: 0.5, col: [0.92, 0.92, 0.88], trunk: [0.4, 0.34, 0.26], fork: 4 },
   scrub: { h: 2.3, r: 0.03, spread: 1.7, base: 0.04, tall: 0.7, n: 10, card: 0.52, col: [0.95, 0.94, 0.90], trunk: [0.4, 0.34, 0.26], fork: 4 },
@@ -36,7 +36,7 @@ function tree(kind, seed, lod) {
   }
   return [g.build(), geoOf(o)];
 }
-function limb(g, a, b, r0, r1, seg, seed) { const n = 4, P = []; for (let k = 0; k <= n; k++) { const t = k / n, w = Math.sin(t * 3.14) * r0 * 1.2; P.push([a[0] + (b[0] - a[0]) * t + (hash(k, seed, 1) - 0.5) * w, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + (hash(k, seed, 2) - 0.5) * w]); } for (let k = 0; k < n; k++) g.rod(P[k], P[k + 1], r0 + (r1 - r0) * (k + 0.5) / n, seg); }
+function limb(g, a, b, r0, r1, seg, seed) { const n = 4, P = []; for (let k = 0; k <= n; k++) { const t = k / n, w = Math.sin(t * 3.14) * r0 * 1.2; P.push([a[0] + (b[0] - a[0]) * t + (hash(k, seed, 1) - 0.5) * w, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + (hash(k, seed, 2) - 0.5) * w]); } for (let k = 0; k < n; k++) { const A = P[k], C = P[k + 1], r = r0 + (r1 - r0) * (k + 0.5) / n, l = Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2]) || 1, e = r * 0.45 / l; g.rod([0, 1, 2].map((i) => A[i] - (C[i] - A[i]) * e), [0, 1, 2].map((i) => C[i] + (C[i] - A[i]) * e), r, seg); } }   // the pieces overlap at the bends
 function palm(seed, lod) {
   const g = new Geo(), o = cards(), H = 9 + hash(seed, 1, 5) * 3; g.tint(0.46, 0.37, 0.28); const pr = [], n = lod ? 5 : 26; for (let k = 0; k <= n; k++) pr.push([(0.30 - 0.07 * k / n) * (lod ? 1 : k % 2 ? 1.12 : 0.92), -0.3 + (H + 0.3) * k / n]); g.lathe(0, 0, pr, lod ? 6 : 10);
   const N = lod ? 16 : 34; for (let k = 0; k < N; k++) { const a = k * 2.4 + hash(k, seed, 4) * 0.4, up = 1.25 - 2.0 * (k / N), L = 3.6 + hash(k, seed, 6) * 0.9, sg = lod ? 2 : 5, dx = Math.cos(a), dz = Math.sin(a); let p = [0, H - 0.1, 0], e = up; const b = 0.75 + 0.35 * (1 - k / N), T = [0.30 * b, 0.38 * b, 0.20 * b]; const base = o.p.length / 3;
@@ -46,7 +46,7 @@ function palm(seed, lod) {
 /** list: [{ kind, x, z, s }]; returns a group with update(camera) for the level of detail */
 export function* grove(env, list, near = 60) {
   const G = new Group(); G.name = 'trees'; const wood = env.wood || (env.wood = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })), mats = {}, sets = [];
-  const leaf = (t) => mats[t] || (mats[t] = evenly(new MeshStandardMaterial({ map: t === 'palm' ? frondTex() : t === 'brush' ? brush() : leafTex(), alphaTest: 0.3, vertexColors: true, side: DoubleSide, roughness: 0.85, color: new Color(1.15, 1.12, 1.0) })));
+  const leaf = (t) => mats[t] || (mats[t] = evenly(new MeshStandardMaterial({ map: t === 'palm' ? frondTex() : t === 'brush' ? brush() : leafTex(), alphaTest: 0.3, vertexColors: true, side: DoubleSide, roughness: 0.85, color: new Color(1.15, 1.12, 1.0) }), false, t === 'brush' ? 5.5 : 0));
   for (const kind of new Set(list.map((t) => t.kind))) for (let v = 0; v < 2; v++) { const L = list.filter((t, k) => t.kind === kind && k % 2 === v); if (!L.length) continue; const lv = []; for (let q = 0; q < 2; q++) { const [a, b] = kind === 'palm' ? palm(v + 1, q) : tree(kind, v + 3, q), cap = q ? L.length : Math.min(L.length, kind === 'bush' ? 40 : kind === 'scrub' ? 14 : 9), T = new InstancedMesh(a, wood, cap), F = new InstancedMesh(b, leaf(kind === 'palm' ? 'palm' : kind === 'scrub' || kind === 'bush' ? 'brush' : 'leaf'), cap); for (const m of [T, F]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.userData.noCollide = true; G.add(m); } if (kind === 'scrub' || kind === 'bush') F.setColorAt(0, TC.setRGB(1, 1, 1)); lv.push([T, F]); } sets.push({ L, lv, kind }); yield; }
   const M = new Matrix4(), Q = new Quaternion(), P = new Vector3(), S = new Vector3(), up = new Vector3(0, 1, 0); let key = '';
   for (const t of list) { t.y = t.y ?? env.ground(t.x, t.z); t.r = hash(Math.round(t.x * 10), Math.round(t.z * 10), 2) * 6.28; }

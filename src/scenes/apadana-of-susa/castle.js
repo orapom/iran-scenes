@@ -2,6 +2,7 @@
 // square tower to the north, the round tower with its drum and balustrade, traced from the satellite view (NOTES.md#castle).
 import { Mesh, Group } from 'three';
 import { Geo } from './geo.js';
+import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
 export const meta = { id: 'apadana-of-susa/castle', name: { fa: 'قلعهٔ شوش', en: 'Susa Castle' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 78, d: 98, h: 22 }, sources: ['NOTES.md#castle'], budget: { tris: 16000 } };
@@ -27,8 +28,8 @@ function openings(dark, g, pale, P, edges, rows) {   // tall narrow windows with
 export function build(env) {
   env = standalone(env, 'today');
   const G = new Group(), g = new Geo(), roof = new Geo(), dark = new Geo(), pale = new Geo(); G.name = 'castle'; g.tint(1, 0.97, 0.94);
-  const wing = (P, h, bat, edges, rows, cr = true) => { prism(g, P, Y - 5, Y + h, bat, roof); crenels(g, P, Y + h); for (const y of [h - 1.6, h - 6]) if (y > 3) strip(g, P, Y + y, 0.16, bat * (h - y) / h); if (rows) openings(dark, g, pale, P, edges, rows); };
-  wing(TOWER, 17.5, 1.5, [0, 3, 1], [[Y + 11.6, 2, 0.8, 2.0, 0.55], [Y + 6.2, 2, 0.5, 1.7, 1.0]]); wing(WEST, 13, 0.9, [4, 3], [[Y + 8, 5, 0.6, 1.5, 0.4], [Y + 3.4, 4, 0.4, 1.0, 0.7]]); wing(EAST, 13, 0.9, [1, 3], [[Y + 8, 7, 0.6, 1.5, 0.4], [Y + 3.4, 5, 0.4, 1.0, 0.7]]);
+  const wing = (P, h, bat, edges, rows, cr = true) => { prism(g, P, Y - 5, Y + h, bat, roof); crenels(g, P, Y + h); for (const y of [h - 1.6, h - 5.6, h - 9.8]) if (y > 3) { strip(g, P, Y + y, 0.2, bat * (h - y) / h); strip(g, P, Y + y + 0.22, 0.32, bat * (h - y) / h); } holes(dark, P, h, bat); if (rows) openings(dark, g, pale, P, edges, rows); };
+  wing(TOWER, 17.5, 1.5, [0, 3, 1], [[Y + 11.6, 2, 0.8, 2.0, 0.55], [Y + 5.4, 3, 0.45, 1.6, 1.05]]); wing(WEST, 13, 0.9, [4, 3], [[Y + 8, 5, 0.6, 1.5, 0.4], [Y + 3.4, 4, 0.4, 1.0, 0.7]]); wing(EAST, 13, 0.9, [1, 3], [[Y + 8, 7, 0.6, 1.5, 0.4], [Y + 3.4, 5, 0.4, 1.0, 0.7]]);
   wing(CROSS, 12, 0.5, [0, 2], [[Y + 7, 9, 0.8, 1.8, 0.3]]); wing(NCURT, 13, 0.7, [0], [[Y + 8.4, 5, 0.6, 1.4, 0.4], [Y + 4, 4, 0.4, 1.0, 0.6]]); wing(WT, 14.5, 0.8, [0], [[Y + 9, 1, 0.6, 1.5, 0.4]]); wing(SWB, 11, 0.6, [2, 3], [[Y + 6, 4, 0.7, 1.6, 0.35]]); wing(HALL, 9, 0.3, [0, 2], [[Y + 4, 9, 1.0, 2.0, 0.2]]); wing(SMALL, 11, 0.3, [0, 1], [[Y + 6.4, 3, 1.1, 2.2, 0.2]]); wing(TAIL, 6.5, 0.4, [1, 2], [[Y + 2.6, 5, 0.6, 1.2, 0.3]]);
   // the round tower: string courses, the drum with the flag, the iron-railed platform
   const rx = -116, rz = 307.2; g.lathe(rx, rz, [[7.0, Y - 5], [6.4, Y], [5.9, Y + 6], [5.9, Y + 6.2], [6.02, Y + 6.2], [6.02, Y + 6.45], [5.85, Y + 6.45], [5.6, Y + 11.4], [5.75, Y + 11.4], [5.75, Y + 11.7], [5.6, Y + 11.7], [5.5, Y + 14.2]], 48); roof.disc(rx, rz, 5.5, Y + 14.1, 32);
@@ -43,9 +44,13 @@ export function build(env) {
   // satellite view has it in shadow)
   { const RW = [[-160.5, 317], [-156.5, 304], [-154, 295], [-152, 290.2], [-149, 287], [-145, 285.6], [-140.5, 285.8], [-132, 288.6], [-122, 293], [-112, 296.4], [-104, 300]], n = RW.length, N = RW.map((p, k) => { const a = RW[Math.max(0, k - 1)], b = RW[Math.min(n - 1, k + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; }), P = (k, o, h) => [RW[k][0] + N[k][0] * o, h, RW[k][1] + N[k][1] * o];
     for (let k = 0; k + 1 < n; k++) for (const [o0, h0, o1, h1] of [[1.5, Y - 14, 0.12, Y - 0.35], [0.24, Y - 0.35, 0.2, Y + 0.3], [0.2, Y + 0.3, -6, Y + 0.25]]) g.quad(P(k + 1, o0, h0), P(k, o0, h0), P(k, o1, h1), P(k + 1, o1, h1)); }
-  const brick = surf(env.u, { tex: 'brick', tile: [2.7, 1.36], stain: 0.5, far: true, putlog: true, color: 0xfff2e6, side: 2 }), add = (q, m, n) => { const o = new Mesh(q.build(), m); o.castShadow = o.receiveShadow = true; o.name = n; G.add(o); return o; };
-  brick.color.setRGB(1.24, 1.22, 1.22); add(g, brick, 'castle-brick'); brick.emissive.set(0x8a5c38); env.night.push((l) => { brick.emissiveIntensity = l * 0.11; });   // lit from below in the evening
+  const brick = surf(env.u, { tex: 'brick', tile: [1.9, 0.96], stain: 0.42, far: true, putlog: true, color: 0xfff2e6, side: 2 }), add = (q, m, n) => { const o = new Mesh(q.build(), m); o.castShadow = o.receiveShadow = true; o.name = n; G.add(o); return o; };
+  brick.color.setRGB(1.62, 1.60, 1.52); add(g, brick, 'castle-brick'); brick.emissive.set(0x8a5c38); env.night.push((l) => { brick.emissiveIntensity = l * 0.11; });   // lit from below in the evening
   add(roof, surf(env.u, { tex: 'kahgel', tile: [2, 2], color: 0xfff0dc }), 'castle-roof'); add(dark, surf(env.u, { tex: 'wood', tile: [1, 1], color: 0x3a3733 }), 'castle-windows').castShadow = false; add(pale, surf(env.u, { tex: 'plaster', tile: [1, 1], color: 0xd9d4c8 }), 'castle-rail');
   return G;
+}
+/** the square holes left by the masons' scaffold, in rows */
+function holes(g, P, h, bat) {
+  const c = centre(P); for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(L / 1.75); for (let y = 1.2, j = 0; y < h - 1.9; y += 1.45, j++) for (let i = 0; i < n; i++) { if (hash(i + k * 40, j, 61) < 0.18) continue; const t = (i + 0.5 + (hash(i, j + k * 9, 62) - 0.5) * 0.3) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, l = Math.hypot(x - c[0], z - c[1]) || 1, o = bat * (h - y) / h + 0.05, ux = (b[0] - a[0]) / L * 0.09, uz = (b[1] - a[1]) / L * 0.09, X = x + (x - c[0]) / l * o, Z = z + (z - c[1]) / l * o; g.quad([X + ux, Y + y, Z + uz], [X - ux, Y + y, Z - uz], [X - ux, Y + y + 0.17, Z - uz], [X + ux, Y + y + 0.17, Z + uz]); } }
 }
 function strip(g, P, y, d, off) { const c = centre(P), Q = P.map((p) => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]); return [p[0] + (p[0] - c[0]) / l * (off + d), p[1] + (p[1] - c[1]) / l * (off + d)]; }); const n = Q.length; for (let k = 0; k < n; k++) { const a = Q[k], b = Q[(k + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); block(g, a, (b[0] - a[0]) / L, (b[1] - a[1]) / L, 0, L, y, 0.22, 0.6); } }

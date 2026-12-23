@@ -2,6 +2,28 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7, after the sixth independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-6.md`, section 0). Added: the bull's head lying on the site (c025),
+  lamp posts at the castle, benches and arrow signs (c010, c080, c087), the town's mast and taller houses (c159). Still missing: the Shavur
+  palace, the castle's and museum's insides, the rooms north-west of the residence, buildings on the Acropolis terrace.
+- **Wrong and mended, about 500 BC:** capitals seemed to have one bull and no volutes. Both bulls were there: the dark saddle beam hid
+  the far head and could not be told from the ceiling, and the cross timbers cut through the heads and left the horns floating. The timbers
+  now lie clear of the heads and are lighter, in two layers; the columns are 0.44 m lower for it (20.58 m). The torn capitals further off
+  came from thinning the fine mesh too far; each level is now meshed afresh from a coarser grid. The volutes stand apart.
+- **Changed, about 500 BC:** beards in rows of curls, side hair, the torque off the jaw, robes with four-petalled squares (c011) in seven
+  tints; deeper niches with red panels in the hall; fuller stores; darker door sills; the guard no longer stands against the statue.
+- **Changed, today:** the double bull after c080: one low head with its muzzle, one tall curved broken neck, finer cracks, paler plinth,
+  a calmer shelter roof. The castle is paler, with finer brick, three string courses and rows of putlog holes. Rills in the pit's faces.
+  Shrubs shrink away close to the eye, so one no longer stands inside a card. Greyer eucalyptus and tamarisk.
+- **Not followed:** one plain plinth under the bull (c080): c044 shows two steps, so they stay.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 6: whole 6/6.5 today, 5.5/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the desktop, phone by day without page errors; every built area of the map clicked, errors 0; walked
+  from the outer gate to the east gate (449 m) and from the hall to the residence (109 m); no freeze. GPU at 2560x1600, set view by day, on a
+  busy machine: today 6.8 ms at least, 8.2 median in the best run (up to 16; the live version measured beside it 7.7 and 17 to 20); complete
+  5.7 and 5.9. Start-up 1.4 to 1.7 s (today above the 1.5 s aim in most runs). The era-switch test still fails where the eras' grounds differ.
+- **Left:** slopes and scarps still smooth on foot; residence rooms bare; one lion repeated; griffins and sphinxes in glazed brick not found
+  by the reviewer; the head's stones and place on the site are only by eye; night light today even; no sheen on the hall floor.
+
 ## 2026-12-23: pass 6, after the fifth independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-5.md`, section 0). Added: the Royal City's east gate, the keep at
   its southern tip and the village to the north-east, at their places on the general plan (c108). Still missing: the Shavur palace, the

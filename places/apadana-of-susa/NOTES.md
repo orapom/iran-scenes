@@ -28,6 +28,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Fact | Value | Source |
 |---|---|---|
 | Height | about 21 m | WH file |
+| Height built | 20.58 m, so that the bulls' heads stand free under the cross timbers | inferred, within "about 21 m" |
 | Bases | square in the hall, bell-shaped in the porticoes | WH file; c008 |
 | Bull capital | 5.32 m high, 3.74 m wide | commonly given for the rebuilt museum capital; not yet checked against a source |
 

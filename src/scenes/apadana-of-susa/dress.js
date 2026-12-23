@@ -29,6 +29,9 @@ export function dress(kind = 'guard') {
   ring(1.045, 0.185, 0.145, 0.017, 32, 0, DARK);
   const ball = (x, y, z, a0, b0, c0, c) => g.sheet((a, t) => { const u = a * T, v = t * Math.PI, bump = 1 + 0.05 * Math.sin(u * 7) * Math.sin(v * 9); return [x + Math.cos(u) * Math.sin(v) * a0 * bump, y + Math.cos(v) * b0, z + Math.sin(u) * Math.sin(v) * c0 * bump]; }, 16, 8, () => [c, 0], [0.3, 0.3]);
   ball(0, 1.575, -0.085, 0.088, 0.062, 0.058, HAIR);   // the hair gathered at the nape
+  // the beard in rows of curls, squared below; long for the great, short for the guards; curls beside the neck
+  { const L = kind === 'guard' ? 0.075 : 0.15; g.sheet((a, t) => { const u = a * T, v = Math.min(1, t / 0.9), c = 1 + 0.07 * Math.sin(v * L * 260) + 0.05 * Math.sin(u * 9), q = t > 0.9 ? (1 - t) * 10 : 1, w = Math.sin(Math.min(1, v * 3 + 0.25) * 1.57); return [Math.cos(u) * mix(0.058, 0.050, v) * w * c * q, 1.556 - v * L, mix(0.074, 0.112, Math.min(1, v * 1.6)) + Math.sin(u) * mix(0.036, 0.026, v) * w * c * q]; }, 22, 14, () => [HAIR, 0], [0.3, 0.2]); }
+  for (const s of [-1, 1]) ball(s * 0.066, 1.585, -0.045, 0.034, 0.055, 0.045, HAIR);
   for (const s of [-1, 1]) g.sheet((a, t) => { const u = a * T, v = t * Math.PI; return [s * 0.075 + Math.cos(u) * Math.sin(v) * 0.05, 0.05 + Math.cos(v) * 0.045, 0.045 + Math.sin(u) * Math.sin(v) * 0.13]; }, 10, 6, () => [SHOE, 0], [0.3, 0.3]);
   if (kind === 'guard') {
     ring(1.668, 0.083, 0.099, 0.017, 40, 11, GREEN);
@@ -40,7 +43,7 @@ export function dress(kind = 'guard') {
   } else {
     // the fluted tiara, flaring a little to its top
     g.sheet((a, t) => { const u = a * T, r = mix(1, 1.13, t) * (1 + 0.035 * Math.abs(Math.sin(u * 14))), q = t > 0.92 ? 1 - (t - 0.92) * 6 : 1; return [Math.cos(u) * 0.090 * r * q, 1.648 + Math.min(1, t / 0.92) * 0.185, Math.sin(u) * 0.105 * r * q + 0.005]; }, 56, 5, () => [WHITE, 0], [0.6, 0.2]); g.sheet((a, t) => [Math.cos(a * T) * 0.055 * (1 - t), 1.833, Math.sin(a * T) * 0.062 * (1 - t) + 0.005], 16, 1, () => [WHITE, 0], [0.1, 0.1]);
-    ring(1.535, 0.075, 0.075, 0.010, 24, 0, GOLD);
+    ring(1.492, 0.088, 0.072, 0.009, 24, 0, GOLD);
   }
   return g.build();
 }
@@ -50,7 +53,7 @@ export function clothe(env, kind, list) {
   m.onBeforeCompile = (s) => { was(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWv = uv;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWv;').replace('float roughnessFactor = roughness * gN.b;', `{ float kind = floor(vWv.x / 10. + .05); vec2 p = vec2(vWv.x - kind * 10., vWv.y); float fw = max(fwidth(vWv.y), 1e-5);
-      if (kind == 1.) { vec2 q = abs(fract(p / vec2(.0755, .078)) - .5); float m = max(q.x, q.y), k = 1. - smoothstep(.02, .06, fw), a = smoothstep(.36, .32, m), b = smoothstep(.17, .13, m); vec3 c = mix(vec3(1.), vec3(.32, .20, .15), a * .92); c = mix(c, vec3(.95, .62, .24), b); diffuseColor.rgb *= mix(vec3(.62, .52, .42), c, k); }
+      if (kind == 1.) { vec2 q = abs(fract(p / vec2(.0755, .078)) - .5); float m = max(q.x, q.y), k = 1. - smoothstep(.02, .06, fw), a = smoothstep(.36, .32, m), b = 0.; { vec2 f = fract(p / vec2(.0755, .078)) - .5; float r = length(f), th = atan(f.y, f.x); b = smoothstep(.02, -.02, r - .13 - .11 * cos(th * 4.)) * smoothstep(.03, .05, r); } vec3 c = mix(vec3(1.), vec3(.32, .20, .15), a * .92); c = mix(c, vec3(.95, .62, .24), b); diffuseColor.rgb *= mix(vec3(.62, .52, .42), c, k); }
       else if (kind == 2.) { vec2 q = vec2(fract(p.x / .042) - .5, fract(p.y / .042) - .5); float k = 1. - smoothstep(.012, .035, fw), r = length(q); diffuseColor.rgb *= mix(vec3(1.7), mix(vec3(1.), vec3(3.1, 4.6, 5.4), smoothstep(.34, .28, r) * smoothstep(.10, .15, r)), k); } }
       float roughnessFactor = .92;`); };
   m.customProgramCacheKey = () => 'susa-dress'; const im = new InstancedMesh(dress(kind), m, list.length), M = new Matrix4(), S = new Matrix4(), C = new Color();

@@ -51,7 +51,7 @@ export const U = () => ({ uField: { value: blank }, uBox: { value: [-160, -160, 
 
 const VERT = '#include <common>\nvarying vec3 vWp; varying vec3 vWn;\n#ifdef HAS_AO\nattribute float aAO; varying float vAO;\n#endif\n';
 const FRAG = `#include <common>
-#define FLUTE_TOP 15.7
+#define FLUTE_TOP 15.26
 varying vec3 vWp; varying vec3 vWn;
 #ifdef HAS_AO
 varying float vAO;
@@ -124,8 +124,7 @@ export function surf(u, o) {
       if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.05, .08, .12) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
       #endif
       #ifdef PUTLOG
-      if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x, rw = floor(vWp.y / 1.36); vec2 g = vec2(hz / 1.9 + fract(rw * .37) * .5, vWp.y / 1.36), id = floor(g), f = fract(g) - .5; float on = step(.28, fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5)), px = length(vWp - cameraPosition) * .0016;
-        float hole = (1. - smoothstep(.055, .055 + px + .012, abs(f.x) * 1.9)) * (1. - smoothstep(.06, .06 + px + .012, abs(f.y) * 1.36)) * on; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= (1. - .72 * hole * .05 / (.05 + px)) * mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }
+      if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }
       #endif
       #ifdef FLUTE
       { float r = length(vLp.xz); if (r < .803 && vLp.y > 1.42 && vLp.y < FLUTE_TOP) { float an = atan(vLp.z, vLp.x) * 20., fw = fwidth(an) , k = 1. - smoothstep(1.2, 3.0, fw); float c = abs(cos(an)); vec3 ex = normalize(vAx), ez = vec3(-ex.z, 0., ex.x); vec2 rd = vLp.xz / r; vec3 tg = -rd.y * ex + rd.x * ez; gNw = normalize(gNw) + tg * (.75 * sin(an * 2.) * k); float hol = 1. - pow(c, .7); diffuseColor.rgb *= 1. - .30 * hol * k - .10 * (1. - k); gAO *= 1. - .25 * hol * k; } }

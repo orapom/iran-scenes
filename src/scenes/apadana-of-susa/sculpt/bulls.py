@@ -16,16 +16,16 @@ def bull(p, whole=True):
     body = smin(body, ellipsoid(q, (1.10, .62, 0), (.46, .60, .56)), .16)               # the chest
     neck = box(q, (1.10, 1.22, 0), (.40, .62, .36), .20, ('z', -.10)); neck = smin(neck, ellipsoid(q, (1.06, 1.62, 0), (.40, .30, .31)), .14)
     d = smin(body, neck, .16); d = np.maximum(d, -box(q, (0, 1.75, 0), (.70, .815, 1.), .03))   # the saddle's upright back edge
-    head = path(q, [((1.34, 1.62, 0), .27), ((1.50, 1.44, 0), .245), ((1.63, 1.20, 0), .185), ((1.67, 1.09, 0), .172)], .1)
+    head = path(q, [((1.34, 1.62, 0), .275), ((1.51, 1.41, 0), .25), ((1.64, 1.13, 0), .195), ((1.68, .99, 0), .18)], .1)
     head = smin(head, ellipsoid(q, (1.38, 1.40, .10), (.20, .25, .15)), .08); head = smin(head, ellipsoid(q, (1.42, 1.66, 0), (.17, .16, .235)), .08); head = smax(head, z - .245, .08)
     head = smin(head, ellipsoid(q, (1.515, 1.60, .185), (.085, .075, .055)), .05)        # the brow over the eye
     head = np.minimum(head, ellipsoid(q, (1.535, 1.535, .205), (.058, .046, .040)))      # the eye
-    head = smax(head, -ellipsoid(q, (1.815, 1.13, .095), (.035, .030, .034)), .02)       # the nostril
-    head = smax(head, -box(q, (1.78, 1.02, 0), (.14, .008, .3), .004, ('z', .35)), .015)  # the mouth
+    head = smax(head, -ellipsoid(q, (1.835, 1.04, .098), (.035, .030, .034)), .02)       # the nostril
+    head = smax(head, -box(q, (1.80, .925, 0), (.14, .008, .3), .004, ('z', .35)), .015)  # the mouth
     for k in range(3): head = head + .010 * np.exp(-((length((x - 1.55) / 1.1, y - 1.50) - .135 - .036 * k) / .010) ** 2) * step(.10, .16, z)
     d = smin(d, head, .06)
     if whole:                                                                          # horns and ears
-        d = np.minimum(d, path(q, [((1.36, 1.76, .17), .085), ((1.39, 1.82, .30), .078), ((1.47, 1.90, .39), .064), ((1.58, 2.00, .42), .046), ((1.69, 2.11, .40), .024)], .05))   # horn
+        d = np.minimum(d, path(q, [((1.34, 1.70, .12), .11), ((1.38, 1.80, .29), .092), ((1.47, 1.89, .39), .072), ((1.58, 2.00, .42), .046), ((1.69, 2.11, .40), .024)], .05))   # horn
         ear = ellipsoid(q, (1.20, 1.80, .42), (.075, .115, .20), (('x', -.55), ('y', .2))); ear = smax(ear, -ellipsoid(q, (1.26, 1.83, .45), (.05, .075, .15), ('x', -.55)), .03)
         d = smin(d, ear, .03)
     # the forelegs folded under the chest: the forearm reaching forward, the cannon bone bent back beneath it, the hoof
@@ -51,4 +51,4 @@ if __name__ == '__main__':
     q = lambda p: np.maximum(np.maximum(bull(p), -p[0]), -p[2])
     def snap(p): p = p.copy(); p[np.abs(p[:, 0]) < .005, 0] = 0; p[np.abs(p[:, 2]) < .005, 2] = 0; return p
     # an open quarter: mesh past the mirror planes and cut there, so no cap is left inside
-    make('bulls', bull, (-.006, -.02, -.006), (1.95, 2.2, .80), .012, (28000, 4200, 1300), 'a quarter of the double bull capital', snap)
+    make('bulls', bull, (-.006, -.02, -.006), (1.95, 2.2, .80), .012, (28000, 7000, 1700), 'a quarter of the double bull capital', snap, (.032, .07), True)

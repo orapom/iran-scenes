@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, sixth pass (both eras, walkable)
+- **State:** built, seventh pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -34,6 +34,8 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | gate and statue | `gate.js` | hall 21 × 21 m, four columns, niches |
 | throne and canopy | `throne.js` | after the audience reliefs of Persepolis |
 | goods of the stores | `stores.js` | code, inferred |
+| lamp posts, benches, arrow signs, the town's mast | `props.js` | code; places judged from photos |
+| bull's head lying on the site | `sculpt/bullhead.py`, `remains.js` | sculpted; its place judged by eye |
 | niches, bands and hangings of the hall | `hallwall.js` | code, inferred |
 | carpets, couches, braziers | `furniture.js`, `lamps.js` | code |
 | citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan |

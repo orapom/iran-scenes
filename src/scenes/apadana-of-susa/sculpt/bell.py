@@ -24,4 +24,4 @@ def bell(p):
     return np.maximum((r - R) * .85, np.maximum(.24 - y, y - 1.425))
 def snap(p): p = p.copy(); p[np.abs(p[:, 0]) < .006, 0] = 0; p[np.abs(p[:, 2]) < .006, 2] = 0; return p
 if __name__ == '__main__':
-    make('bell', bell, (-.007, .22, -.007), (1.28, 1.46, 1.28), .0085, (17000, 4000), 'a quarter of the bell of a portico column base', snap)
+    make('bell', bell, (-.007, .22, -.007), (1.28, 1.46, 1.28), .0085, (17000, 5000), 'a quarter of the bell of a portico column base', snap, (.022,), True)

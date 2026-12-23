@@ -19,7 +19,7 @@ export function* build(env) {
     if (w.door) {
       const d = w.wide ? DOOR[w.g] + (w.g === 'king' ? 2.2 : 0) : DOOR[w.g], ax = w.x1 - w.x0 < w.z1 - w.z0 ? 'z' : 'x'; wall.box(w.x0, d + 0.3, w.z0, w.x1, h, w.z1, '');
       wood.tint(1, 1, 1); const e = 0.45; if (ax === 'x' ? w.x1 - w.x0 < w.z1 - w.z0 : true) { /* the lintel's beams, resting a little way into the jambs */ } const door = doorAxis(w); if (door === 'x') wood.box(w.x0 - e, d, w.z0 - 0.04, w.x1 + e, d + 0.32, w.z1 + 0.04, ''); else wood.box(w.x0 - 0.04, d, w.z0 - e, w.x1 + 0.04, d + 0.32, w.z1 + e, '');
-      stone.box(w.x0 - 0.02, -0.1, w.z0 - 0.02, w.x1 + 0.02, 0.05, w.z1 + 0.02);   // the stone sill
+      stone.tint(0.60, 0.53, 0.44); stone.box(w.x0 - 0.02, -0.1, w.z0 - 0.02, w.x1 + 0.02, 0.05, w.z1 + 0.02);   // the stone sill
       const bw = door === 'x' ? w.x1 - w.x0 : w.z1 - w.z0; if (bw > 1.5) frame(dado, w, door, d);
       continue;
     }
@@ -40,9 +40,10 @@ export function* build(env) {
   pil('x', 81.3, -105.5, -59, 9, -1, 3.6, 1.2, 0.3); pil('z', -105.5, 81.3, 124, 9, -1, 3.6, 1.2, 0.3); pil('z', -142.5, 125, 166, 6.5, -1, 3.6, 1.2, 0.3); pil('x', 168.7, -100, 77, 7, 1, 4.2, 1.3, 0.3); pil('z', 101, 47, 89, 9, 1, 4, 1.4, 0.35); pil('z', 101, 97, 139, 9, 1, 4, 1.4, 0.35); pil('x', 47, 85, 101, 9, -1, 3.6, 1.2, 0.3); pil('x', 66.5, 19, 76, 9, -1, 4, 1.3, 0.3); pil('x', 166, -142, -100, 6.5, 1, 3.6, 1.2, 0.3); pil('x', 139, 78, 101, 9, 1, 3.6, 1.2, 0.3);
   for (const s of [-1, 1]) { pil('z', 172 + s * 14, 120, 136.6, 13, s, 3.4, 1.3, 0.35); pil('z', 172 + s * 14, 143.4, 160, 13, s, 3.4, 1.3, 0.35); pil('x', 140 + s * 20, 158, 186, 13, s, 3.5, 1.3, 0.35); }
   // the hall's roof timbers: great beams in the bulls' saddles, cross beams over them; the porticoes' the same
-  wood.tint(0.9, 0.86, 0.82); const y0 = CAP_Y + CAP_H + 0.93, y1 = 20.6, H = 21.2, bz = (x, a, b, w = 0.42) => wood.box(x - w, y0, a, x + w, y1, b, ''), bx = (z, a, b, w = 0.42) => wood.box(a, y0, z - w, b, y1, z + w, '');
+  const y0 = CAP_Y + CAP_H + 0.93, ym = y0 + 0.62, y1 = 20.62, H = 21.2, two = (f) => { wood.tint(1.0, 0.94, 0.88); f(y0, ym - 0.03, 0.36); wood.tint(0.84, 0.78, 0.72); f(ym, y1, 0.31); };   // two timbers one over the other, clear of the heads
+  const bz = (x, a, b) => two((l, h, w) => wood.box(x - w, l, a, x + w, h, b, '')), bx = (z, a, b) => two((l, h, w) => wood.box(a, l, z - w, b, h, z + w, ''));
   for (const x of COLS) { bz(x, -30, 30); bz(x, -55.3, -34); } for (const z of COLS) for (const [a, b] of [[-56.4, -34], [34, 56.4]]) bx(z, a, b);
-  for (let z = -28; z < 29; z += 2.0) wood.box(-29.5, y1, z - 0.2, 29.5, H, z + 0.2, ''); for (let z = -55; z < -35; z += 2.0) wood.box(-35.5, y1, z - 0.2, 35.5, H, z + 0.2, ''); for (const [a, b] of [[-56.6, -35], [35, 56.6]]) for (let x = a + 1; x < b; x += 2.0) wood.box(x - 0.2, y1, -35, x + 0.2, H, 32.5, '');
+  wood.tint(0.60, 0.55, 0.52); for (let z = -28; z < 29; z += 2.0) wood.box(-29.5, y1, z - 0.2, 29.5, H, z + 0.2, ''); for (let z = -55; z < -35; z += 2.0) wood.box(-35.5, y1, z - 0.2, 35.5, H, z + 0.2, ''); for (const [a, b] of [[-56.6, -35], [35, 56.6]]) for (let x = a + 1; x < b; x += 2.0) wood.box(x - 0.2, y1, -35, x + 0.2, H, 32.5, '');
   wood.box(-35.5, 20.0, -55.7, 35.5, 21.25, -54.6, ''); for (const [a, b] of [[-56.8, -55.7], [55.7, 56.8]]) wood.box(a, 20.0, -35, b, 21.25, 32.5, ''); yield;
   // ---- the ground of the terrace: baked paving in the courts and before the porticoes, beaten earth elsewhere
   for (const [a, b, c, e] of Object.values(COURTS)) pave.box(a, -0.2, b, c, 0.0, e); pave.box(-60, -0.2, -78, 60, 0.0, -55); pave.box(56, -0.2, -58, 86, 0.0, 47); pave.box(-86, -0.2, -58, -56, 0.0, 54); pave.box(101, -0.2, 128, 158.2, 0.0, 152); pave.box(-49, -0.2, 53, -11, 0.0, 81.5); pave.box(7, -0.2, 53, 85, 0.0, 66.6);

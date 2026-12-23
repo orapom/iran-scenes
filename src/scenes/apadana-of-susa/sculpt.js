@@ -4,6 +4,7 @@ import { LEVELS as BULLS } from './sculpt/bulls-mesh.js';
 import { LEVELS as CAP } from './sculpt/capital-mesh.js';
 import { LEVELS as BELL } from './sculpt/bell-mesh.js';
 import { LEVELS as RUIN } from './sculpt/bullruin-mesh.js';
+import { LEVELS as HEAD } from './sculpt/bullhead-mesh.js';
 import { LEVELS as DARIUS } from './sculpt/darius-mesh.js';
 export const meta = { id: 'apadana-of-susa/bull-capital', name: { fa: 'سرستون دو گاو', en: 'Double bull capital' }, kind: 'relief', place: 'apadana-of-susa', made: 'code', generator: 'src/scenes/apadana-of-susa/sculpt/bulls.py', size: { w: 3.74, d: 1.1, h: 5.32 }, sources: ['NOTES.md#columns'], budget: { tris: 172000 } };
 const bytes = (s) => { const b = atob(s), o = new Uint8Array(b.length); for (let k = 0; k < o.length; k++) o[k] = b.charCodeAt(k); return o.buffer; };
@@ -31,3 +32,5 @@ export function bellInto(g, k) { const q = bell(k), b = g.p.length / 3; for (let
 export const darius = (k) => level(DARIUS, k, false);
 /** the capital as it lies on the site today, broken (sculpt/bullruin.py) */
 export const brokenBulls = () => level(RUIN, 0, false);
+/** a single bull's head with its curled brow, broken from its capital (sculpt/bullhead.py) */
+export const bullHead = () => level(HEAD, 0, false);
