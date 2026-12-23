@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8, first part: the Halal-Haram Hole after its photo and clip
+- The opening seen from inside is a flat, pointed eye with a thin layered upper lip and glaring daylight; through it one sees trees and rock, no longer the mast and the town. The groove above is a ragged, sooty hollow that runs into its corner; the wall
+  round it has a scaly, rubbed brown crust and slanting slots in groups; outside a broken dark hollow under a slanting lip in flaked rock, moss above. Still passable both ways (walked with real keys).
+- The row of black openings above the big cave's hood is gone: the photos show unbroken rock there.
+- The opening view draws 829 000 triangles instead of 988 000: far ridges, town and hills are cut into pieces and only those in the picture are drawn (`sectors.js`); the hole has a light mesh beyond 12 m. It looks the same.
+- **Left:** the place of the hole is still a reading of photos; frame time not measured again yet.
+
 ## 2026-12-23: pass 7, repairs after the review
 - **Shards at the fork, gone** (`land.js`): they were squares of the coarse land along x 240, where the two baked rocks meet: 8 m triangles from the bed to the brow, on both sides of the line. Once the upstream rock has come, none is drawn there between z -108 and 108.
   Checked: 147 456 points from above between x 226 and 262, z -128 and 128, none without ground.

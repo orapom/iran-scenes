@@ -19,7 +19,7 @@ await S.ready; await E.ready;
 const isUp = process.argv.includes('up'), isHole = process.argv.includes('hole'), R = isHole ? { x0: 5, x1: 15, z0: -30, z1: -20 } : isUp ? UP : { x0: -128, x1: 240, z0: -112, z1: 112 }, CH = isHole ? 10 : 16, Q = isHole ? 1024 : 128, OFF = isHole ? [0, 40, -40] : isUp ? [232, -20, -168] : [-136, -20, -120];
 const near = (cx, cz) => Math.hypot(Math.max(0, Math.abs(cx - EYE.x) - 8), Math.max(0, Math.abs(cz - EYE.z) - 8));
 function cellOf(cx, cz) {
-  if (isHole) return [0.036, 0.005];
+  if (isHole) return [0.027, 0.0042];
   if (isUp) { const d = Math.min(along(BRANCH_S, cx, cz).d, cx < 420 ? along(BRANCH_N, cx, cz).d : 99); return d < 12 && cx < 330 ? [0.4, 0.16] : d < 20 ? [0.5, 0.26] : d < 44 && cx < 340 ? [0.66, 0.42] : [0.8, 0.55]; }
   const d = near(cx, cz); if (d < 4) return [0.15, 0.04]; if (d < 13) return [0.18, 0.045];
   if (cx > 6 && cx < 26 && cz > -42 && cz < -22) return [0.18, 0.045];     // its edge against the sky in the opening view

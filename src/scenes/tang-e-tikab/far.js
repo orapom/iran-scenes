@@ -1,9 +1,10 @@
 // The plain of Kazerun and the ridges round it, 0.5 to 15.5 km off, from the elevation model: a disc of bearings by
 // distances (bake/make-dem.py). Green fields on the plain, bare blue-grey limestone with gullies on the ridges.
-import { Mesh, BufferGeometry, BufferAttribute, MeshLambertMaterial } from 'three';
+import { Group, Mesh, BufferGeometry, BufferAttribute, MeshLambertMaterial } from 'three';
 import { FAR } from './far-dem.js';
 import { Color } from 'three';
 import { patch, shared } from './light.js';
+import { pieces, bearing } from './sectors.js';
 
 export const meta = {
   id: 'tang-e-tikab/far', name: { fa: 'دشت کازرون و کوه‌های روبه‌رو', en: 'Plain of Kazerun and the far ridges' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
@@ -35,6 +36,6 @@ export function build(ctx) {
   }));
   // the air between: blue over ten kilometres, paling to the sky's own colour at the horizon
   const wrap = m.material.onBeforeCompile; m.material.onBeforeCompile = (sh, r) => { wrap(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, uAir, 1.0 - exp(-length(vViewPosition) / 13500.0));\n#include <opaque_fragment>'); };
-  m.userData.applyColors = (col, night) => { uAir.value.copy(near).lerp(col.sky3, 0.25).lerp(col.sky3, night); };
-  m.frustumCulled = false; m.renderOrder = 1; return m;
+  const G = new Group(); G.userData.applyColors = (col, night) => { uAir.value.copy(near).lerp(col.sky3, 0.25).lerp(col.sky3, night); };
+  m.renderOrder = 1; G.add(...pieces(m, bearing(16))); return G;
 }

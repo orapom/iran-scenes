@@ -12,7 +12,7 @@ export const meta = {
   budget: { tris: 420000 },
 };
 await MeshoptDecoder.ready;
-const bytes = (b64) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64); const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
+export const bytes = (b64) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64); const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
 
 export function build(ctx) {
   const g = new Group(), mats = {}, mat = (x, z) => { const k = modeAt(x - 1, z - 1, x + CHUNK + 1, z + CHUNK + 1); return mats[k] ||= rockMaterial(ctx, false, k); }, chunks = []; unpack({ DATA, TABLE, Q, OFF, CHUNK }, mat, g, chunks);

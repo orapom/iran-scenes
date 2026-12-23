@@ -10,6 +10,7 @@ import { YARD_WALL, SQUARE, GARDEN } from './west-plan.js';
 import { patch, shared } from './light.js';
 import { TRI_GLSL, HILL_GLSL } from './rock-material.js';
 import { vn3, h01, smooth } from './noise.js';
+import { pieces, squares } from './sectors.js';
 
 export const meta = {
   id: 'tang-e-tikab/land', name: { fa: 'زمین دره و کوه', en: 'Valley floor and mountain' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
@@ -67,7 +68,7 @@ export function build(ctx) {
   const dryM = groundMaterial(ctx, 'dry'); for (const q of [floor, outer, west, south]) { const m = new Mesh(q, q === outer ? dryM : mat); m.receiveShadow = true; m.renderOrder = 0.5; g.add(m); }
   // behind the corner where three sheets and the baked rock meet: a lower layer, so that no sky shows through the joint
   { const under = new Mesh(sheet(-152, -84, 6, 9, 8, (x, z) => { const q = hill(Math.min(x, -128.01), z); return [q[0] - (x > -128 ? 0.5 : 1.1), q[1]]; }, () => true), mat); under.name = 'joint'; under.renderOrder = 0.5; g.add(under); }
-  g.children[0].name = 'floor';
+  g.children[0].name = 'floor'; const westM = g.children[2];
   // where the two baked rocks meet (x 240) they overlap: once both stand, no coarse square is wanted there, on either side; it would stick out of the gorge's walls
   const seam = (z) => z > BAKE.z0 + 4 && z < BAKE.z1 - 4;
   const I = outer.index.array, P = outer.attributes.position.array, A = [], B = [], E = []; for (let i = 0; i < I.length; i += 6) { let mx = 0, mz = 0; for (let k = 0; k < 6; k++) { mx += P[I[i + k] * 3] / 6; mz += P[I[i + k] * 3 + 2] / 6; } const L = inZone(mx, mz) ? B : mx > UP.x0 - 8 && inUp(Math.max(mx, UP.x0), mz) && (mx > UP.x0 || seam(mz)) ? E : A; for (let k = 0; k < 6; k++) L.push(I[i + k]); }
@@ -76,7 +77,9 @@ export function build(ctx) {
   const ug = new BufferGeometry(); for (const k in outer.attributes) ug.setAttribute(k, k === 'position' ? outer.attributes[k].clone() : outer.attributes[k]); ug.setIndex(E); const rough = new Mesh(ug, dryM); rough.receiveShadow = true; rough.renderOrder = 0.5; rough.name = 'up-coarse'; g.add(rough);
   const settle = () => { const U = ug.attributes.position, m = (x, z) => Math.min(x - UP.x0, UP.x1 - x, z - UP.z0, UP.z1 - z), keep = [], sq = (i, k) => (P[E[i] * 3 + k] + P[E[i + 1] * 3 + k] + P[E[i + 2] * 3 + k]) / 3; for (let i = 0; i < E.length; i += 3) if (!(sq(i, 0) < UP.x0 + 8 && seam(sq(i, 2))) && !(m(P[E[i] * 3], P[E[i] * 3 + 2]) > 6 && m(P[E[i + 1] * 3], P[E[i + 1] * 3 + 2]) > 6 && m(P[E[i + 2] * 3], P[E[i + 2] * 3 + 2]) > 6)) keep.push(E[i], E[i + 1], E[i + 2]); for (const i of new Set(E)) if (m(P[i * 3], P[i * 3 + 2]) > 0.5) U.setY(i, U.getY(i) - 7); U.needsUpdate = true; ug.setIndex(keep); };
   let settled = false; rough.userData.update = () => { if (!settled && g.parent?.getObjectByName('rock-up')?.userData.ready) { settled = true; settle(); } };
-  let fine = null; g.userData.update = (t, dt, cam) => { const p = cam?.position; if (fine || !p || p.x > -60 || Math.hypot(Math.max(0, p.x + 262), p.z + 60) > 230 && p.x > -262) return; fine = new Mesh(finer(north, hill), groundMaterial(ctx, true)); fine.receiveShadow = true; fine.renderOrder = 0.5; fine.name = 'north-fine'; g.add(fine); coarse.visible = false; g.children[2].material = fine.material; }; g.userData.makeNorth = () => g.userData.update(0, 0, { position: { x: -300, z: -100 } });
+  let fine = null; g.userData.update = (t, dt, cam) => { const p = cam?.position; if (fine || !p || p.x > -60 || Math.hypot(Math.max(0, p.x + 262), p.z + 60) > 230 && p.x > -262) return; fine = new Mesh(finer(north, hill), groundMaterial(ctx, true)); fine.receiveShadow = true; fine.renderOrder = 0.5; fine.name = 'north-fine'; g.add(fine); coarse.visible = false; westM.material = fine.material; }; g.userData.makeNorth = () => g.userData.update(0, 0, { position: { x: -300, z: -100 } });
+  // the two widest sheets by squares: only what lies in the picture is drawn
+  for (const [m, s] of [[g.children[0], 48], [g.children[1], 260]]) { g.remove(m); g.add(...pieces(m, squares(s))); }
   return g;
 }
 // the 8 m squares of the zone cut into 2 m ones; along the zone's rim the corners lie on the coarse land's edges, so that nothing gapes

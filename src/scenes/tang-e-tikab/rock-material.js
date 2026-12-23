@@ -4,6 +4,27 @@ import { MeshLambertMaterial } from 'three';
 import { patch, shared } from './light.js';
 import { POCKETS, MOUTH } from './site.js';
 import { PASS, holeXZ } from './hole-field.js';
+// the crust by the hole, in metres: scales of 2 to 8 cm that lie each at its own height and slant, their edges chipped, small pits, tops rubbed smooth (cave.jpg).
+// All of it is read in space, in no direction: noise laid on the wall from one side drew itself out to hair wherever the rock turns away
+const CRUST_GLSL = `float ch(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float cn(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(ch(i), ch(i + vec2(1.0, 0.0)), f.x), mix(ch(i + vec2(0.0, 1.0)), ch(i + 1.0), f.x), f.y); }
+float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float n3(vec3 p) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0);
+  return mix(mix(mix(h3(i), h3(i + e.xyy), f.x), mix(h3(i + e.yxy), h3(i + e.xxy), f.x), f.y), mix(mix(h3(i + e.yyx), h3(i + e.xyx), f.x), mix(h3(i + e.yxx), h3(i + 1.0), f.x), f.y), f.z); }
+const mat3 TURN = mat3(0.0, 0.8, 0.6, -0.8, 0.36, -0.48, -0.6, -0.48, 0.64);
+float f3(vec3 p) { float s = 0.5 * n3(p); p = TURN * p * 2.03 + 1.7; s += 0.27 * n3(p); p = TURN * p * 2.11 + 4.1; s += 0.15 * n3(p); p = TURN * p * 2.07 + 2.3; return s + 0.08 * n3(p); }
+// scales: x how far from the edge between two of them, y the scale's height with its slant, z its number
+vec3 scale(vec3 p) { vec3 b = floor(p - 0.5), id = vec3(0.0), dv = vec3(0.0); float d1 = 9.0, d2 = 9.0;
+  for (int k = 0; k < 8; k++) { vec3 c = b + vec3(k & 1, (k >> 1) & 1, k >> 2), r = h33(c), d = c + 0.15 + 0.7 * r - p; float q = dot(d, d); if (q < d1) { d2 = d1; d1 = q; id = r; dv = d; } else if (q < d2) d2 = q; }
+  return vec3(sqrt(d2) - sqrt(d1), id.x + 0.9 * dot(dv, id.yzx - 0.5), id.z); }
+vec3 crust(vec3 p, float rubbed, float fine) {   // x height, y how low it lies in its neighbourhood (0 dark .. 1), z the scale's number
+  vec3 w = vec3(n3(p * 17.0), n3(p * 17.0 + 7.7), n3(p * 17.0 + 15.1)) - 0.5; float n1 = n3(p * 10.0 + 3.3), n2 = n3(TURN * p * 23.0 + 1.1), n4 = n3(TURN * p * 51.0 + 6.0), m = n3(p * 5.0 + 3.0); w = w * 0.085 + 0.022 * (vec3(n4, n2, 1.0 - n4) - 0.5);
+  vec3 A = scale((p + w) * 17.0); float lie = smoothstep(0.34, 0.58, m), chip = 0.22 + 0.55 * n4, e1 = smoothstep(0.02, chip, A.x), up = smoothstep(0.35, 0.75, A.z) * (0.35 + 0.95 * n2);   // some scales still sit on the wall, others have fallen: a step at the edge, no joint round every one
+  float h = lie * e1 * up * (0.0060 + 0.0060 * A.y) + 0.016 * n1 + 0.010 * n2 + 0.0050 * n4 * (1.0 - 0.5 * rubbed), low = n1 * 0.30 + n2 * 0.38 + n4 * 0.32 + 0.14 * (lie * e1 * up - 0.3), dark = smoothstep(0.26, 0.56, low);
+  if (fine > 0.0) { float g = n3(p * 97.0 + 1.9), pit = smoothstep(0.30, 0.16, n3((p + 0.3 * w) * 62.0 + 4.0)) * smoothstep(0.45, 0.62, n3(p * 13.0 + 8.0) + 0.10 * rubbed) * fine; h += fine * (0.0030 * g + 0.0019 * n3(p * 210.0) + 0.0008 * n3(p * 430.0)) - 0.0035 * pit; dark *= 1.0 - 0.45 * pit; }
+  return vec3(h, dark, A.z * lie * e1);
+}`;
 const v3 = (u, y, q) => { const [x, z] = holeXZ(u, q); return `vec3(${x.toFixed(3)}, ${y.toFixed(3)}, ${z.toFixed(3)})`; };
 // metres from the hole's middle line (halal-haram-hole.js)
 const HOLE_GLSL = `float seg(vec3 p, vec3 a, vec3 b) { vec3 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); } float holeD(vec3 p) { return min(${PASS.slice(0, -1).map((a, i) => `seg(p, ${v3(a[0], a[1], a[2])}, ${v3(PASS[i + 1][0], PASS[i + 1][1], PASS[i + 1][2])})`).reduce((m, e) => `min(${m}, ${e})`)}, 9.0); }`;
@@ -66,7 +87,7 @@ export function build(ctx, near = false, mode = 'all') {
     key: (near ? 'rock-near-' : 'rock-') + mode, fine: true,
     vHead: `attribute vec2 aSky; attribute float aUp; varying vec3 vA; varying vec3 vN; ${near ? 'attribute vec3 aRelief, aFine; attribute float aHollow; uniform vec2 uNear;' : ''}`,
     vert: near ? 'float nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;\n#ifdef USE_INSTANCING\n vN = normalize(mat3(instanceMatrix) * normal);\n#endif',
-    head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} ${POCKET_GLSL} ${HOLE_GLSL} float gWorn = 0.0, gHole = 0.0, gLens = 9.0; vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean, gLow = 0.0;
+    head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} ${POCKET_GLSL} ${HOLE_GLSL} ${CRUST_GLSL} float gWorn = 0.0, gHole = 0.0, gLens = 9.0, gGlow = 0.0; vec3 gCrust = vec3(0.0); vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean, gLow = 0.0;
 ${MOUTH_GLSL}`,
     color: without(/* glsl */`{
       vec3 n = normalize(vN); gFace = normalize(cross(dFdx(vWP), dFdy(vWP))); gFace *= sign(dot(gFace, n)); float dH = distance(vWP, ${v3(-16.4, 44.4, 5.2)}), reg = smoothstep(4.6, 3.0, dH); vec3 w = n + 0.8 * (1.0 - reg) * gFace; w = normalize(w); w *= w; w *= w; w *= w; w /= w.x + w.y + w.z; float af, ag, ad, dist = length(vViewPosition), sky = vA.x, cav = vA.y, up = vA.z;
@@ -110,7 +131,7 @@ ${MOUTH_GLSL}`,
       if (inCave > 0.0) { vec3 k = mix(vec3(0.42, 0.35, 0.26), vec3(0.62, 0.55, 0.435), smoothstep(0.3, 0.7, af * 0.6 + ag * 0.4)); k = mix(k, vec3(0.40, 0.235, 0.14), 0.55 * smoothstep(0.52, 0.7, ad * 0.6 + af * 0.45)); k = mix(k, vec3(0.115, 0.10, 0.085), 0.75 * smoothstep(0.56, 0.7, big * 0.5 + ad * 0.35 + ag * 0.25 + 0.10 * smoothstep(-0.2, -0.8, n.y)));
         // black runs down the walls and black knobs along the roof, pits with dark floors, a dark, trodden ground (nc-big-cave-inside-wide.webp, -person.webp)
         float run = texture2D(uTile, vec2(dot(vWP.xz, vec2(0.8, -0.6)) * 0.17 + 0.05 * ad, vWP.y * 0.024 + 0.2)).a, roof9 = smoothstep(-0.1, -0.6, n.y), pits9 = smoothstep(0.36, 0.55, gG.w * 0.5 + gF.w * 0.5);
-        k = mix(k, vec3(0.062, 0.055, 0.048), 0.86 * smoothstep(0.50, 0.63, run * 0.62 + ad * 0.38 + 0.13 * roof9)); k = mix(k, vec3(0.60, 0.545, 0.45), 0.55 * smoothstep(0.60, 0.70, 1.0 - run) * (1.0 - roof9)); k *= mix(0.34, 1.16, pits9); k = mix(k, mix(vec3(0.105, 0.08, 0.057), vec3(0.27, 0.215, 0.155), ag), 0.82 * top * smoothstep(4.0, 9.0, cq)); c = mix(c, k, 0.9 * inCave); }
+        k = mix(k, vec3(0.062, 0.055, 0.048), 0.86 * smoothstep(0.50, 0.63, run * 0.62 + ad * 0.38 + 0.13 * roof9) * (1.0 - smoothstep(0.35, 0.7, n.y))); k = mix(k, vec3(0.60, 0.545, 0.45), 0.55 * smoothstep(0.60, 0.70, 1.0 - run) * (1.0 - roof9) * (1.0 - smoothstep(0.35, 0.7, n.y))); k *= mix(0.34, 1.16, pits9); k = mix(k, mix(vec3(0.105, 0.08, 0.057), vec3(0.27, 0.215, 0.155), ag), 0.82 * top * smoothstep(4.0, 9.0, cq)); c = mix(c, k, 0.9 * inCave); }
       c = mix(c, mix(vec3(0.42, 0.40, 0.36), vec3(0.70, 0.67, 0.60), smoothstep(0.3, 0.68, af * 0.6 + ag * 0.4)), 0.55 * face * smoothstep(33.0, 44.0, vWP.x) * (1.0 - inCave));   // grey-white and pitted east of the mouth
       c *= mix(1.0, mix(0.16, 1.0, smoothstep(0.32, 0.60, gF.w * 0.4 + gG.w * 0.35 + gD.w * 0.25)), gJamb);
       // hollows, joints and the feet of the ledges hold the dark
@@ -127,23 +148,35 @@ ${MOUTH_GLSL}`,
       if (cameraPosition.y > 52.0) { float rim = vWP.x > 240.0 ? min(462.0 - vWP.x, min(vWP.z + 158.0, 158.0 - vWP.z)) : min(vWP.x + 126.0, min(vWP.z + 110.0, 111.0 - vWP.z)); if (rim < 46.0) { vec2 rg; c = mix(c, hillside(vWP, n, rg), smoothstep(40.0, 6.0, rim + 46.0 * (big - 0.5)) * smoothstep(52.0, 66.0, cameraPosition.y)); } }   // seen from the air the rim of the baked block takes on the look of the land beyond
       // the hole in the west jamb: pale pitted rock with moss above it outside, brown and rubbed smooth round the passage by all who crept through
       if (dist < 60.0 && dH < 4.6) { float hd = holeD(vWP), uu = dot(vWP.xz - vec2(${MOUTH.c[0]}, ${MOUTH.c[2]}), vec2(${MOUTH.u[0]}, ${MOUTH.u[1]})), ins = smoothstep(-16.3, -15.7, uu), n1 = smoothstep(0.32, 0.68, af * 0.55 + ag * 0.45); gHole = reg; gLens = hd;
-        vec3 ow = mix(vec3(0.42, 0.355, 0.26), vec3(0.68, 0.615, 0.50), n1) * mix(0.62, 1.08, smoothstep(0.34, 0.56, gN.w * 0.6 + af * 0.4)); float out1 = (1.0 - ins) * smoothstep(3.6, 2.0, distance(vWP, ${v3(-18.6, 44.7, 4.6)}));
-        c = mix(c, ow, 0.8 * out1); c = mix(c, vec3(0.36, 0.21, 0.125), 0.45 * out1 * smoothstep(0.50, 0.64, ad * 0.5 + af * 0.5));
-        c = mix(c, mix(vec3(0.075, 0.115, 0.028), vec3(0.20, 0.27, 0.075), ag), 0.8 * out1 * smoothstep(45.8, 46.8, vWP.y + 1.2 * (af - 0.5)) * smoothstep(0.50, 0.62, ag * 0.55 + gN.w * 0.45));
-        c = mix(c, vec3(0.075, 0.07, 0.065), 0.5 * out1 * smoothstep(1.7, 0.9, hd) * smoothstep(0.54, 0.66, ad * 0.5 + af * 0.5));
-        // inside (cave.jpg): tan, with rust below and to the left, grey soot above to the right, the groove black at its upper end
-        float side = dot(vWP.xz - vec2(${MOUTH.c[0]}, ${MOUTH.c[2]}), vec2(${MOUTH.n[0]}, ${MOUTH.n[1]})) - 5.4, hy = vWP.y - 44.5; vec3 iw = mix(vec3(0.48, 0.38, 0.25), vec3(0.88, 0.77, 0.58), n1);
-        iw = mix(iw, vec3(0.52, 0.32, 0.18), 0.5 * smoothstep(0.46, 0.62, ad * 0.45 + af * 0.55 + 0.10 * smoothstep(0.4, -0.6, hy + side))); iw = mix(iw, vec3(0.20, 0.185, 0.16), 0.6 * smoothstep(0.50, 0.64, big * 0.3 + af * 0.4 + ag * 0.3 + 0.12 * smoothstep(0.2, 1.2, hy)));
-        iw *= mix(0.50, 1.12, smoothstep(0.34, 0.60, gN.w * 0.65 + ag * 0.35)) * mix(0.35, 1.0, smoothstep(0.1, 0.8, cav)) * mix(0.62, 1.0, smoothstep(-2.4, -0.6, side - 0.5 * hy)); c = mix(c, iw, 0.9 * reg * ins);
-        gWorn = smoothstep(0.62, 0.34, hd + 0.16 * (af - 0.5)); vec3 rub = mix(vec3(0.46, 0.31, 0.19), vec3(0.76, 0.60, 0.42), n1); rub *= mix(0.6, 1.0, smoothstep(0.30, 0.44, gN.w)); rub *= mix(1.0, 0.30, smoothstep(0.08, 0.20, vWP.y - 44.5 + 0.34 * side) * ins); c = mix(c, rub, 0.85 * gWorn);
-        c *= mix(1.0, 0.34, smoothstep(-18.1, -16.9, uu + 0.25 * (af - 0.5)) * smoothstep(-15.5, -16.2, uu) * smoothstep(1.1, 0.7, hd));   // the hollow is dark between its two ends (hh-c)
-        vec3 ga = ${v3(-15.6, 44.62, 5.12)}, gb = ${v3(-15.75, 45.24, 4.60)}; float gt = clamp(dot(vWP - ga, gb - ga) / dot(gb - ga, gb - ga), 0.0, 1.0); c *= mix(1.0, mix(0.5, 0.12, gt), ins * smoothstep(0.30, 0.12, distance(vWP, ga + (gb - ga) * gt) + 0.05 * (af - 0.5))); }
+        // the crust: one height, read four times in space
+        vec3 AU = vec3(${MOUTH.u[0]}, 0.0, ${MOUTH.u[1]}), AQ = vec3(${MOUTH.n[0]}, 0.0, ${MOUTH.n[1]}); float qq = dot(vWP.xz - vec2(${MOUTH.c[0]}, ${MOUTH.c[2]}), AQ.xz), side = qq - 5.4, hy = vWP.y - 44.5, b1 = f3(vWP * 2.3 + 4.0), b2 = f3(vWP * 7.3 + 8.0), b3 = f3(vWP * 24.0 + 2.0), bm = b1 * 0.45 + b2 * 0.33 + b3 * 0.22;
+        float rubd = smoothstep(1.15, 0.35, length(vec2(side - 0.05, (hy + 0.42) * 1.15)) + 0.6 * (b1 - 0.5)) * ins, fine = smoothstep(6.5, 2.5, dist), ce = max(0.0025, 0.0011 * dist); vec3 h0 = crust(vWP, rubd, fine);
+        gCrust = reg * smoothstep(16.0, 7.0, dist) * (vec3(crust(vWP + vec3(ce, 0.0, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, ce, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, 0.0, ce), rubd, fine).x) - h0.x) / ce;
+        float hi = h0.y * mix(0.94, 1.08, h0.z);
+        // outside (hh-b, hh-c): tan and brown, flaked, grey-white where the rain reaches it, dark stains, green streaks of moss from above
+        float out1 = (1.0 - ins) * smoothstep(3.6, 2.0, distance(vWP, ${v3(-18.6, 44.7, 4.4)})), lowr = smoothstep(0.2, -0.7, hy + 0.5 * (b1 - 0.5));
+        vec3 ow = mix(vec3(0.30, 0.225, 0.15), vec3(0.62, 0.53, 0.40), smoothstep(0.32, 0.64, bm)); ow = mix(ow, mix(vec3(0.42, 0.40, 0.36), vec3(0.74, 0.71, 0.645), b2), 0.85 * smoothstep(0.42, 0.66, b1 * 0.5 + b2 * 0.3 + b3 * 0.1 + 0.26 * lowr * n.y)); ow = mix(ow, vec3(0.40, 0.265, 0.165), 0.5 * smoothstep(0.52, 0.70, b1 * 0.55 + b2 * 0.45)); ow *= mix(0.58, 1.03, hi);
+        c = mix(c, ow, 0.93 * out1); float streak = cn(vec2((uu * 0.8 - qq * 0.6) * 6.0, vWP.y * 1.1)) * 0.55 + b2 * 0.45;
+        c = mix(c, mix(vec3(0.075, 0.115, 0.028), vec3(0.22, 0.30, 0.075), b3), 0.88 * out1 * smoothstep(45.2, 46.0, vWP.y + 1.0 * (b1 - 0.5)) * smoothstep(0.50, 0.60, streak)); c = mix(c, vec3(0.055, 0.05, 0.045), 0.72 * out1 * smoothstep(0.52, 0.66, streak) * smoothstep(43.9, 44.5, vWP.y) * smoothstep(45.6, 45.0, vWP.y));
+        // inside (cave.jpg): brown and rust to the left, tan and grey to the right, soot in patches above, a rusty band over the lens, brown-pink and rubbed under it
+        vec3 iw = mix(vec3(0.46, 0.34, 0.205), vec3(0.76, 0.63, 0.44), smoothstep(0.30, 0.68, bm + 0.10 * smoothstep(-0.9, 1.4, side) - 0.02)); iw = mix(iw, iw * vec3(0.84, 0.75, 0.62), smoothstep(0.1, -0.8, side + 0.5 * hy + 0.8 * (b1 - 0.5)));
+        iw = mix(iw, mix(vec3(0.34, 0.185, 0.10), vec3(0.62, 0.38, 0.235), b2), 0.75 * smoothstep(0.55, 0.15, length(vec2(side + 0.1 + 0.9 * (hy - 0.4), 1.6 * (hy - 0.42 + 0.45 * side)) * vec2(0.55, 1.0)) + 0.5 * (b2 - 0.5)));
+        iw = mix(iw, vec3(0.42, 0.25, 0.15), 0.5 * smoothstep(0.52, 0.70, b1 * 0.5 + b2 * 0.25 + b3 * 0.25)); iw = mix(iw, mix(vec3(0.44, 0.27, 0.165), vec3(0.80, 0.60, 0.43), smoothstep(0.3, 0.7, b2 * 0.6 + b3 * 0.4)), 0.85 * rubd);
+        float soot = smoothstep(0.48, 0.68, b1 * 0.6 + b2 * 0.25 + b3 * 0.15 + 0.03) * smoothstep(0.15, 0.7, hy + 0.35 * side) * (1.0 - rubd); iw = mix(iw, mix(vec3(0.10, 0.092, 0.08), vec3(0.27, 0.25, 0.215), b3), 0.62 * soot);
+        iw *= mix(0.54, 1.04, hi) * mix(0.42, 1.0, smoothstep(0.15, 0.75, cav)); c = mix(c, iw, 0.96 * reg * ins);
+        gWorn = 0.8 * smoothstep(0.50, 0.25, hd) * smoothstep(0.0, -0.08, hy) * smoothstep(-0.1, 0.5, n.y); c = mix(c, mix(vec3(0.42, 0.27, 0.165), vec3(0.72, 0.54, 0.37), b2) * mix(0.6, 1.05, hi), 0.8 * gWorn * ins);
+        // the upper lip: thin dark layers, wet-black between them
+        float lipd = ins * smoothstep(0.34, 0.12, hd) * smoothstep(-15.05, -15.25, uu) * smoothstep(0.1, -0.35, n.y); c = mix(c, mix(vec3(0.028, 0.024, 0.021), vec3(0.26, 0.19, 0.125), smoothstep(0.55, 0.85, cn(vec2((uu + 0.16 * side) * 48.0, side * 5.0)))), 0.88 * lipd);
+        c *= mix(1.0, 0.22, smoothstep(-18.35, -17.5, uu + 0.5 * (b2 - 0.5)) * smoothstep(-15.7, -16.3, uu) * smoothstep(1.2, 0.8, hd));   // the hollow is dark between its two ends (hh-c)
+        vec2 gp = vec2(side, hy); float gm = 9.0, gt = 0.0; { vec2 g0 = vec2(-0.30, 0.10), g1 = vec2(-0.52, 0.42), g2 = vec2(-0.83, 0.72); vec2 e1 = g1 - g0, e2 = g2 - g1; float t1 = clamp(dot(gp - g0, e1) / dot(e1, e1), 0.0, 1.0), t2 = clamp(dot(gp - g1, e2) / dot(e2, e2), 0.0, 1.0), m1 = length(gp - g0 - e1 * t1), m2 = length(gp - g1 - e2 * t2); gm = min(m1, m2); gt = m1 < m2 ? 0.5 * t1 : 0.5 + 0.5 * t2; }
+        c *= mix(1.0, mix(0.16, 0.10, gt), ins * smoothstep(-15.40, -15.52, uu) * smoothstep(0.30, 0.13, gm + 0.16 * (b2 - 0.5)));   // sooty hollow up to the left
+        gGlow = ins * smoothstep(-15.25, -15.75, uu) * smoothstep(0.62, 0.30, hd) * smoothstep(0.05, 0.6, n.y + 0.35 * max(0.0, -dot(n, AU))); }
       diffuseColor.rgb = c;
     }`, mode),
     normal: /* glsl */`{
       float dist = length(vViewPosition), soft = (1.0 - 0.5 * max(gGreen, gDirt)) * (1.0 - 0.62 * gWorn);
       wn = normalize(vN); wn = normalize(mix(wn, gFace, 0.55 * smoothstep(6.0, 16.0, dist)));   // seen near, the smooth normal; the flat facets only give the far wall its edge
-      vec3 g = soft * (gF.xyz * mix(4.2, 5.5, smoothstep(5.0, 60.0, dist)) * (1.0 - 0.75 * gHole) + gG.xyz * 3.4 * smoothstep(46.0, 8.0, dist) * (1.0 - 0.85 * gHole) + gN.xyz * 2.6) + gD.xyz * mix(1.2, 5.0, smoothstep(10.0, 60.0, dist)) + gBed.z * (1.0 - gHole) * (vec3(-0.242, 0.94, 0.242) * gBed.y * 6.0 + vec3(0.5, 0.0, -0.5) * gBed.x * 4.0); g *= 1.0 / (1.0 + 0.30 * length(g) * smoothstep(20.0, 6.0, dist)); vec3 w0 = wn; wn = normalize(wn - (g - wn * dot(g, wn))); gLean = dot(wn - w0, normalize(vec3(uSunDir.x, 0.6, uSunDir.z)));
+      vec3 g = soft * (gF.xyz * mix(4.2, 5.5, smoothstep(5.0, 60.0, dist)) * (1.0 - 0.75 * gHole) + gG.xyz * 3.4 * smoothstep(46.0, 8.0, dist) * (1.0 - 0.85 * gHole) + gN.xyz * 2.6 * (1.0 - 0.8 * gHole)) + gD.xyz * mix(1.2, 5.0, smoothstep(10.0, 60.0, dist)) + gBed.z * (1.0 - gHole) * (vec3(-0.242, 0.94, 0.242) * gBed.y * 6.0 + vec3(0.5, 0.0, -0.5) * gBed.x * 4.0) + gCrust * 1.15; g *= 1.0 / (1.0 + 0.30 * length(g) * smoothstep(20.0, 6.0, dist)); vec3 w0 = wn; wn = normalize(wn - (g - wn * dot(g, wn))); gLean = dot(wn - w0, normalize(vec3(uSunDir.x, 0.6, uSunDir.z)));
       normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
     }`,
     light: without(/* glsl */`{
@@ -152,7 +185,8 @@ ${MOUTH_GLSL}`,
       reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.8, 0.56) * uSunCol * 0.036 * smoothstep(0.12, 0.5, s) * (1.0 - s) * 3.0;   // light thrown back by the sunlit rock
       // deep in the cave no daylight is left: there the visitor's own lamp lights the rock near by
       if (gCave > 3.0 && vWP.z < -20.0) { float deep = smoothstep(3.0, 7.0, gCave) * smoothstep(10.0, 19.0, dot(cameraPosition.xz - vec2(23.8, -35.4), vec2(-0.8, -0.6))) * step(cameraPosition.y, 62.0); if (deep > 0.0) { vec3 L = cameraPosition + vec3(0.0, 0.25, 0.0) - vWP; float r2 = dot(L, L); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.95, 0.88) * deep * 1.7 / (1.0 + 0.055 * r2) * (0.12 + 0.88 * max(dot(wn, L / sqrt(r2)), 0.0)) * mix(0.45, 1.0, smoothstep(0.1, 0.8, vA.y)); } }
-      if (gHole > 0.0 && uNight > 0.0) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.55, 0.68, 1.0) * uNight * gHole * 0.30 * smoothstep(1.1, 0.15, gLens);   // by night a little of the sky's light comes through the hole
+      if (gGlow > 0.0) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.98, 0.92) * (0.35 + 0.65 * uSunCol) * (1.0 - uNight) * gGlow * 2.4;   // the daylight that falls in over the lower lip
+      if (gHole > 0.0 && uNight > 0.0) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.55, 0.68, 1.0) * uNight * gHole * 0.10 * smoothstep(1.1, 0.15, gLens);   // by night a little of the sky's light comes through the hole
       // the eye outside, used to the daylight, finds the caves black; inside it opens to them
       if (uNight < 0.97 && s < 0.75 && gCave > -2.5) { float ml = vWP.z < -20.0 && vWP.x < 48.0 ? mouthLight(vWP, wn, vec3(23.8, 48.3, -35.4), vec2(-0.8, -0.6), 230.0, 24.0) * 1.75 * mix(max(0.05, 0.9 * smoothstep(7.0, 3.0, distance(cameraPosition, vec3(11.6, 44.5, -27.0)))), 0.78, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(23.8, -35.4), vec2(-0.8, -0.6)))) * (1.0 + 2.1 * smoothstep(4.5, 2.0, distance(vWP, vec3(11.6, 44.6, -27.6)))) : vWP.z > 14.0 && vWP.x > 34.0 && vWP.x < 72.0 ? mouthLight(vWP, wn, vec3(52.2, 42.0, 18.4), vec2(0.367, 0.93), 62.0, 15.0) * mix(0.1, 1.0, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))) : 0.0;
         if (vWP.z > 14.0 && gCave > 0.6) reflectedLight.indirectDiffuse *= mix(1.0, mix(0.22, 1.0, smoothstep(-3.0, 4.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))), smoothstep(0.6, 2.2, gCave));   // from outside both mouths are black

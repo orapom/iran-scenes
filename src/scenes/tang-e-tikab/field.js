@@ -198,13 +198,13 @@ export function bigCave(x, Y0, z) {
   let a = Math.max(tube(HALL, u, q, y - 0.16 * (u + 2) * smooth(16, 0, q)), tube(SIDE, u, q, y));
   a = Math.max(a, (1 - Math.hypot((u - 10.5) / 9, (y - 53.6 - 0.12 * (u - 10)) / 6, (q - 10) / 8.5)) * 6);   // the high east corner runs back into the dark
   a = Math.max(Math.min(a, (q - eyeDepth(u)) * 0.95), underHood(u, q, y)); a = smin(a, -buttress(u, q, y), 0.8);
-  if (y > 66) a = Math.max(a, (1 - Math.hypot((u - 9 - 0.6 * (y - 70)) / 5.5, (y - 70 - 0.35 * (u - 9)) / 1.3, (q - 1.5 + roofOut(u)) / 2.6)) * 0.45);   // a second shallow undercut high in the face
   if (a > -3 && a < 4) {   // worn walls: swells, slanting scoops that meet in blunt ridges, small scoops in them; by the mouth's west jamb upright ribs and folds
     const J = smooth(-8, -12, u) * smooth(11, 6, q), sl = y + 0.45 * u, w1 = 0.35 * vn3(x * 0.5, y * 0.5, z * 0.5);
     a += lerp(0.6, 0.8, smooth(3, -2, q)) * vn3(x * 0.2, y * 0.24, z * 0.2) + 0.16 * vn3(x * 0.8, y * 0.9, z * 0.8);
     if (J < 1) { const c = worley(u / 3.4 + w1, sl / 1.7, q / 2.6, 5), e = Math.min(1, c.dx * c.dx + c.dy * c.dy + c.dz * c.dz), i = c.id2, c2 = worley(x / 1.05 + w1, sl / 0.6, z / 1.05, 6), e2 = Math.min(1, c2.dx * c2.dx + c2.dy * c2.dy + c2.dz * c2.dz); a += (1 - J) * ((0.42 - e) * (0.35 + 0.25 * i) + (0.4 - e2) * 0.16); }
     if (J > 0) a += J * (0.75 * (0.3 - Math.abs(vn3(u * 0.55, y * 0.08, q * 0.55))) + 0.34 * (0.3 - Math.abs(vn3(u * 1.3 + w1, y * 0.17, q * 1.3))) + 0.22 * vn3(x * 0.7, y * 1.3, z * 0.7) + 0.12 * vn3(x * 1.9, y * 2.6, z * 1.9) + scoops(x, y, z));   // ribs without a break in them: tilted flakes tore the mesh into shards here
   }
+  if (y > 66 && u > 11) a = Math.max(a, (1 - Math.hypot((u - 13.4) / 0.85, (y - 69.7 - 0.3 * (u - 13.4)) / 0.6, (q + 4.4) / 3)) * 0.6, (1 - Math.hypot((u - 15.3) / 0.6, (y - 68.9) / 0.5, (q + 4.4) / 3)) * 0.5);   // one pair of small holes high in the face, else unbroken rock (tikab-cave-of-kazerun-2.jpg)
   return Math.min(a, (Y0 - caveFloor(u, q, x, z)) * 0.95);
 }
 // the two mouths by their edges, read off tange-tikab-of-kazerun-1.jpg through its solved camera on the plane of the wall (7 pixels to the metre) and, for
