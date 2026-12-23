@@ -72,7 +72,9 @@ export function makePeople(opts = {}) {
   const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodClose = o.lod?.close ?? Math.min(4.5, lodNear), lodDot = o.lod?.dot ?? Math.max(60, lodFar * 1.5), lodMax = o.lod?.max ?? Infinity, closeMax = phone() ? 2 : 5, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
   // skins: 'as given', or 'softened' as the library's own lists are; by default a scene's own list, or a skin given to one person, is taken as given
   const skinTone = o.skinTone ?? pal.skinTone, given = (own) => (skinTone ? skinTone === 'as given' : own), skins = o.skin || pal.skin, skinList = given(!OWN_SKINS.has(skins)) ? skins.map(skinAsGiven) : skins;
-  const mat = peopleMaterial(false, null, { folds: o.folds !== false }), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
+  // under a roof: true, how much of sun and sky gets in ({ sun, sky, at }), or where (x, y, z) => 0..1 (in the crowd's own coordinates); a point may say its own `indoors`: 0..1
+  const inn = o.indoors, roofAt = typeof inn === 'function' ? inn : inn?.at, roof = !!inn || !!o.points?.some((p) => p.indoors);
+  const mat = peopleMaterial(false, null, { folds: o.folds !== false, roof }), matFar = peopleMaterial(true, mat.userData.uniforms, { roof }), group = new Group(); group.name = 'people'; const setIndoors = (sun = 0, sky = 0.75) => mat.userData.uniforms.uRoof.value.set(sun, sky); setIndoors(inn?.sun, inn?.sky);
   const recs = [];
 
   // ------------------------------------------------------------ who
@@ -106,7 +108,7 @@ export function makePeople(opts = {}) {
     const rec = {
       body, outfit: of, pose, variant: p.variant ?? Math.floor(R() * o.variants),
       x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
-      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}), ...(p.colors?.skin && !MADE.has(p.colors) && given(true) ? { skin: skinAsGiven(p.colors.skin) } : {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, fixed: p.fixed ?? (!!p.load && !o.onMove),
+      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}), ...(p.colors?.skin && !MADE.has(p.colors) && given(true) ? { skin: skinAsGiven(p.colors.skin) } : {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, indoors: p.indoors, fixed: p.fixed ?? (!!p.load && !o.onMove),
     };
     // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
     const n = hash(recs.length * 1.7 + o.seed * 3.3);
@@ -233,11 +235,12 @@ export function makePeople(opts = {}) {
     if (fine(r.lod)) { r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
   }
   const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || lodFixed || 'near')).userData.legLen;
+  const roofOf = (r) => (roof ? Math.round(15 * Math.min(1, Math.max(0, +(r.indoors ?? (roofAt ? roofAt(r.x, r.y, r.z) : !!inn))))) : 0);
   function personData(r) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
     const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
     r.rate = r.walking && o.move && !o.still ? strideRate(r.speed, L, A, r.scale) : 0;
-    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0),
+    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0) + 16 * (r.roof = roofOf(r)),
       r.phase, r.rate, A, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
   }
   function writeNear(r) {
@@ -341,7 +344,7 @@ export function makePeople(opts = {}) {
     if (!moved) return;
     for (const r of recs) if (r.follow && r.walking) { const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot); r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c; r.rot = p.rot + (f.turn || 0); r.y = known ? avoid.y(r, o.ground(r.x, r.z), dt) : o.ground(r.x, r.z); }
     lodClock += dt;
-    if (lodClock > 0.3 && !lodFixed && haveCam) { lodClock = 0; assignLod(); }
+    if (lodClock > 0.3) { lodClock = 0; if (!lodFixed && haveCam) assignLod(); if (roofAt) for (const r of recs) if (r.walking && roofOf(r) !== r.roof) { if (batch) { pdata.set(personData(r), r.bid * 16); ptex.needsUpdate = true; } if (fine(r.lod)) writeNear(r); } }
     recs.forEach((r, i) => { if (r.walking) { writeMatrix(r); writeShadow(r, i); cast?.write(r, i); } });
   }
   function applyColors(col, night, sky) {
@@ -352,6 +355,8 @@ export function makePeople(opts = {}) {
     group, people: recs, material: mat, update, applyColors,
     // a light of their own colours by night, from lamps or lit paving round them (0 by default): setFill(r, g, b)
     setFill(r, g, b) { mat.userData.uniforms.uFill.value.setRGB(r, g, b); },
+    // how much of the sun (and moon) and of the sky's light reaches those under a roof, 0..1 (option indoors)
+    setIndoors,
     // where the sun stands (a direction to it, any length) and how strong its light is, 0..1: for sunShadow
     setSun(dir, strength = 1) { cast?.setSun(dir, strength); },
     setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
@@ -364,6 +369,6 @@ export function makePeople(opts = {}) {
 
 // one person: makePerson({ body, outfit, pose, colors, lod: 'near' | 'far', x, y, z, rot, scale, seed, walk })
 export function makePerson(p = {}) {
-  const ppl = makePeople({ seed: p.seed ?? 1, palette: p.palette || 'city', shadow: p.shadow ?? false, lod: { fixed: p.lod || 'near' }, move: p.move ?? false, points: [{ x: 0, y: 0, z: 0, ...p }] });
+  const ppl = makePeople({ seed: p.seed ?? 1, palette: p.palette || 'city', indoors: p.indoors, shadow: p.shadow ?? false, lod: { fixed: p.lod || 'near' }, move: p.move ?? false, points: [{ x: 0, y: 0, z: 0, ...p }] });
   return { ...ppl, person: ppl.people[0] };
 }

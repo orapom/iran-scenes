@@ -48,9 +48,10 @@ scene.add(crowd.group);
 | `variants` | 2 | fold variants per near geometry; chadors have eight (four ways of wearing one, each also mirrored): 0-1 held closed under the chin, 2-3 held lower with an arm bent under it, 4-5 both arms folded under it, 6-7 open in front |
 | `skin` | palette's | list of sRGB skin tones |
 | `skinTone` | by list | `'as given'`: skins look as the hex says; `'softened'`: a quarter of their colour is taken out, as the library's own lists need. By default a list of your own (here or in your palette), or a `colors.skin` of one person, is taken as given, the library's lists are softened. May also stand in a palette |
+| `indoors` | off | people under a roof: the sun (and moon) does not reach them, sky light does in part and without its blue, lamps as ever. `true`; `{ sun: 0, sky: 0.75 }` (how much gets in, 0..1; a porch: `{ sun: 0.2, sky: 0.9 }`); or `(x, y, z) => 0..1` in the crowd's own coordinates (also `{ sun, sky, at }`), where some of the crowd's ground is roofed: walkers change light as they go in and out. A point may say `indoors: 0..1` for itself |
 | `folds` | true | fine folds of the clothes drawn per pixel, for people near; `false` leaves them out |
 
-Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setLOD(camera), stats(), dispose() }`.
+Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setIndoors(sun, sky), setLOD(camera), stats(), dispose() }`.
 `setFill(r, g, b)` lights everyone a little in their own colours (0 by default): by night, the glow of lamps or lit
 paving round them, so dark clothes keep their shape instead of reading as cut-outs (e.g. `0.55, 0.47, 0.38` × the lamps).
 `people` are the records (position, rot, pose, outfit, colours); `stats()` gives `{ people, draws, tris, near }`.
@@ -188,3 +189,4 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   a scene that draws people with `peopleMaterial` and meshes of its own can call `split(mesh)` on them.
 - 2026-12-23 (tenth): option `skinTone`. Since the seventh change a quarter of the colour was taken out of every skin, also of those a scene had chosen from photos, which came out pinkish in the sun. A list or skin of a scene's own now looks as given again (Prophet's Mosque, Naqsh-e Rostam,
   Bishapur, Chogha Zanbil, Susa); the library's own palettes stay as they were. Shahr-e Sukhteh, which had made up for it in its list, says `skinTone: 'softened'` and looks the same. The throat in a shirt's opening has the tone of the face.
+- 2026-12-23 (eleventh): option `indoors` (and `setIndoors(sun, sky)`), after the Persepolis palaces' own patch, which also dimmed the lamps. Off by default: the shader of everyone else is the same. Bench: `&roof=1`, `&roof=half`.

@@ -3,9 +3,10 @@
 // nostrils, beard, hairline) and the small print of a light chador are drawn in the fragment shader from the head's
 // own coordinates; walking swings legs, arms and cloth in the vertex shader.
 // Per instance: iC0 = (skin, hair, top, bottom), iC1 = (shoe, acc, acc2, top roughness): sRGB packed as r*65536+g*256+b;
+// (the last also carries the prints, whole numbers to 15, and how far under a roof someone is, in sixteens: option indoors);
 // iP0 = (walk phase, phase rate rad/s, stride amplitude rad, hip height m); iP1 = (beard 0..1, hair 0..1, female, eye tone).
 import { GAIT_GLSL } from './gait.js';
-import { MeshPhysicalMaterial, MeshStandardMaterial, DoubleSide, Color } from 'three';
+import { MeshPhysicalMaterial, MeshStandardMaterial, DoubleSide, Color, ShaderChunk, Vector2 } from 'three';
 
 const VERT_HEAD = /* glsl */`
 attribute vec2 aSlot; attribute vec3 aFeat; attribute vec4 aSwing;
@@ -17,6 +18,9 @@ attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;
 #endif
 uniform float uTime;
 varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1; varying vec4 vInk;
+#ifdef PEOPLE_ROOF
+uniform vec2 uRoof; varying vec2 vRoof;
+#endif
 vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
 // each person's own face on the shared head: nose, jaw, cheeks, chin, brow a few millimetres fuller or flatter, and a full beard's thickness
 float pHash(float n) { return fract(sin(n) * 43758.5453) * 2.0 - 1.0; }
@@ -73,11 +77,14 @@ transformed = pMove(transformed, aSwing, iP0.w);
 if (iP0.z > 0.0) transformed.y += pBobAt(pPh, iP0.z, iP0.w);
 vObj = position; vFeat = aFeat; vP1 = iP1;
 {
-  float slot = aSlot.x;
+  float slot = aSlot.x, ink = iC1.w;
+  #ifdef PEOPLE_ROOF
+  { float in_ = floor(ink / 16.0); ink -= in_ * 16.0; vRoof = mix(vec2(1.0), uRoof, in_ / 15.0); }
+  #endif
   float pk = iC0.x, pk2 = -1.0; vec3 col; float rough = 0.55, sheen = 0.0;
   if (slot < 0.5) { rough = 0.52; }
   else if (slot < 1.5) { pk = iC0.y; rough = 0.6; sheen = 0.25; }
-  else if (slot < 2.5) { pk = iC0.z; pk2 = iC0.x; rough = fract(iC1.w); sheen = 0.6; }
+  else if (slot < 2.5) { pk = iC0.z; pk2 = iC0.x; rough = fract(ink); sheen = 0.6; }
   else if (slot < 3.5) { pk = iC0.w; rough = 0.86; sheen = 0.35; }
   else if (slot < 4.5) { pk = iC1.x; rough = 0.42; }
   else if (slot < 5.5) { pk = iC1.y; pk2 = iC0.z; rough = 0.8; sheen = 0.45; }
@@ -89,7 +96,7 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
   col = pk < 0.0 ? (slot < 7.5 ? vec3(0.03, 0.028, 0.026) : slot < 9.5 ? vec3(0.02) : vec3(0.03, 0.035, 0.045)) : unpackRGB(pk);
   if (slot < 0.5 || slot > 10.5) col = mix(col, vec3(dot(col, vec3(0.3, 0.6, 0.1))), 0.26);   // (skins picked from sunlit photos are too orange)
   vec3 col2 = pk2 < 0.0 ? col : unpackRGB(pk2); if (slot > 1.5 && slot < 2.5) col2 = mix(col2, vec3(dot(col2, vec3(0.3, 0.6, 0.1))), 0.26);   // (the throat in a shirt's opening, like the face)
-  vCol = col; vCol2 = col2; vInk = vec4(iC1.w > 1.0 ? unpackRGB(iC1.z) : vec3(0.0), floor(iC1.w)); vMisc = vec4(slot, aSlot.y, rough, sheen);
+  vCol = col; vCol2 = col2; vInk = vec4(ink > 1.0 ? unpackRGB(iC1.z) : vec3(0.0), floor(ink)); vMisc = vec4(slot, aSlot.y, rough, sheen);
 }
 `;
 const FRAG_HEAD = /* glsl */`
@@ -309,13 +316,19 @@ void RE_Direct_Skin(const in IncidentLight l, const in vec3 P, const in vec3 N, 
 #define RE_Direct RE_Direct_Skin
 `;
 
+// under a roof (option indoors): what reaches a figure of the sun and moon, and of the light of the sky, by person; lamps are left as they are
+const roofed = (f) => f.replace('#include <lights_fragment_begin>', ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', '$&\n\t\tdirectLight.color *= vRoof.x;'))
+  .replace('#include <lights_fragment_end>', 'irradiance = inHall(irradiance) * vRoof.y;\n#include <lights_fragment_end>\nreflectedLight.indirectSpecular *= vRoof.y;').replace('vec3 amb = ambientLightColor + uFill * 2.0;', 'vec3 amb = ambientLightColor;').replace('  reflectedLight.indirectDiffuse += amb /', '  amb = inHall(amb) * vRoof.y + uFill * 2.0;\n  reflectedLight.indirectDiffuse += amb /');
+
 // folds: also the fine folds of the clothes, drawn per pixel (for people seen from close; off by default)
-export function peopleMaterial(far = false, shared = null, { folds = false } = {}) {
-  const uniforms = shared || { uTime: { value: 0 }, uFill: { value: new Color(0, 0, 0) } };
+export function peopleMaterial(far = false, shared = null, { folds = false, roof = false } = {}) {
+  const uniforms = shared || { uTime: { value: 0 }, uFill: { value: new Color(0, 0, 0) }, uRoof: { value: new Vector2(0, 0.75) } };
   const m = far ? new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: DoubleSide })
     : new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, sheen: 1, sheenRoughness: 0.5, sheenColor: new Color(0.3, 0.3, 0.3), side: DoubleSide });
   if (folds) m.defines = { ...m.defines, PEOPLE_FOLDS: 1 };
+  if (roof) m.defines = { ...m.defines, PEOPLE_ROOF: 1 };
   m.onBeforeCompile = (sh) => {
+    if (roof) sh.uniforms.uRoof = uniforms.uRoof;
     sh.uniforms.uTime = uniforms.uTime; sh.uniforms.uFill = uniforms.uFill; if (m.userData.pdata) sh.uniforms.uPData = m.userData.pdata;
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_BEGIN);
     sh.fragmentShader = FRAG_HEAD + FRAG_CLOTH + (folds ? FRAG_FOLDS : '') + 'uniform vec3 uFill;\n' + sh.fragmentShader
@@ -332,8 +345,9 @@ export function peopleMaterial(far = false, shared = null, { folds = false } = {
   #endif
   reflectedLight.indirectDiffuse += amb / (1.0 + 0.65 * amb) * vMisc.w * vMisc.y * (0.034 + 0.16 * rim) * (0.45 + 0.7 * max(0.0, dot(normal, vec3(0.42, 0.62, 0.66)))) * (gFold < 0.0 ? 1.0 : mix(0.3, 1.6, smoothstep(0.1, 0.75, gFold))); }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
+    if (roof) sh.fragmentShader = roofed(sh.fragmentShader).replace('uniform vec3 uFill;', 'uniform vec3 uFill; varying vec2 vRoof;\nvec3 inHall(vec3 c) { return mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.05, 1.0, 0.92), clamp((1.0 - vRoof.y) * 4.0, 0.0, 1.0)); }   // (light that came in off walls and floor, no longer the blue of the sky)\n');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v9' : 'people-v9') + (folds ? 'f' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v10' : 'people-v10') + (folds ? 'f' : '') + (roof ? 'r' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }
