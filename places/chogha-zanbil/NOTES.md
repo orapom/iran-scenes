@@ -73,10 +73,10 @@ each palace and traced, 0.3-0.5 m: walls are the plan's, nearly all doorways inf
 From r51: stage-1 face at 49.5, top 6.1 (north-west end 4.9; south-east side beyond z −28: 5.3); gate towers 8.7-9.3; torn
 band at 42.5, top 9.3-9.5; band at 40.3, top 10.9-12; restored facing at 34.8, foot 11.5, top 14.8-17.8; brick of the temple
 at 25-29, top 20.9-21.4; mud stump 24.4; crest 23.9; ring wall 2.6-2.9.
-The mound: the mud stump on the south-west at (-4, 15), 24.4 m; a dip of about 2 m; a second top at about (-15, -4), 24.7 m, placed where the lines of sight of f70 (from the
-west), r27 (from the south) and w40 meet; from it the crest runs along the north-east side and sinks gently to the east corner, ending in a low torn brick edge (r27, r25, r26). By eye:
+The mound: the mud stump on the south-west at (-4, 15), 24.4 m; a dip of about 3 m; a second top at about (-15, -4), 24.8 m, placed where the lines of sight of f70 (from the
+west), r27 (from the south) and w40 meet; from it a broad crest, nearly as high as the stump, runs along the north-east side (24.7 to 23 m) and falls to the east corner, ending in a low torn brick edge (r27, r25, r26). By eye:
 ±3 m across, ±1 m high. w40 shows the top on the other side from f70 and w35, so it is taken to be printed the wrong way round. The core brick on the north-west ends in an arched top (f70, r40).
-On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
+Behind the head of the south-west stair the slot is closed by brick with a smooth plastered band on top (w39). On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
 16.5 m from the gate's axis, ±4 m, about 1.7 m wide; its age and use are unknown. The plinth is cut through, a brick wide, below each of the first stage's rain gutters (w27); that this is so at
 every gutter is **inferred**.
 A dark thicket stands on the visitors' approach (r28, r50): placed at about (130, -47) to (130, -101), ±15 m. The path is gravelled (r28) and goes through the stump of the temenos wall by a gap between smooth, level, square-ended stretches (r28); the gap's place, where the path crosses the wall, is by eye. Of the outer wall a bank is left: its height,
@@ -152,7 +152,8 @@ era (inferred). Species by habit of the region, not identified in the photograph
 
 ## Camp
 <a id="camp"></a>
-Few houses were found; accounts suppose pilgrims in tents and huts of reed and branches. Forms and places inferred: the huts are mats over arches of bundled reeds, as still built in the marshes of this plain; the tents dark woven cloth on poles.
+Few houses were found; accounts suppose pilgrims in tents and huts of reed and branches. Forms and places inferred: the huts are mats over arches of bundled reeds, as still built in the marshes of this plain; the tents dark woven cloth on poles. People at the hearths, those who carry jars, baskets, sacks, cloth, bowls and bricks, and those who raise both forearms before the altar are **inferred**; the gesture and
+the loads on head and in hand are common in the art of the age.
 
 ## Night
 <a id="night"></a>

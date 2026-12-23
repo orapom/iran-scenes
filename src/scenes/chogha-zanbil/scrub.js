@@ -6,7 +6,7 @@ import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { U, HEAD, WIND, addUniforms, hazeFrag } from './shade.js';
 import { inHollow } from './land.js';
-import { TEMENOS, OUTER, WAYS, TRACK, SITES, inside, nearest } from './plan.js';
+import { TEMENOS, TEMENOS_GATES, OUTER, OUTER_GATES, WAYS, TRACK, SITES, inside, nearest } from './plan.js';
 
 export const meta = {
   id: 'chogha-zanbil/scrub', name: { fa: 'بوته‌ها، سنگ‌ها و نخل‌ها', en: 'Scrub, stones and palms' }, kind: 'plant', place: 'chogha-zanbil', made: 'code',
@@ -55,7 +55,8 @@ export function palm(seed) {
 }
 const put = (g, mat, list, cast = true) => { const m = new InstancedMesh(g, mat, Math.max(1, list.length)), o = new Object3D(), c = new Color(); m.count = list.length; list.forEach(([x, y, z, s, t = 1, sy = 1], i) => { o.position.set(x, y, z); o.rotation.set(0, (x * 12.9 + z * 78.2) % 6.28, 0); o.scale.set(s, s * sy, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(t, t, t * 0.96)); }); m.castShadow = cast; m.receiveShadow = true; m.computeBoundingSphere(); return m; };
 
-const busy = (now, x, z) => inHollow(x, z) || nearest(TEMENOS, x, z, true).d < 5 || (now ? nearest(TRACK, x, z).d < 3 : WAYS.some((w) => nearest(w.line, x, z).d < w.w / 2 + 1.5) || nearest(OUTER, x, z, true).d < 7) || Object.values(SITES).some((s) => Math.hypot(x - s.at[0], z - s.at[1]) < 12);
+const GATES = [...TEMENOS_GATES, ...OUTER_GATES], CAMP = (x, z) => x > 30 && x < 135 && z > 100 && z < 172;
+const busy = (now, x, z) => (!now && (CAMP(x, z) || GATES.some((g) => Math.hypot(x - g.at[0], z - g.at[1]) < 14))) || inHollow(x, z) || nearest(TEMENOS, x, z, true).d < 5 || (now ? nearest(TRACK, x, z).d < 3 : WAYS.some((w) => nearest(w.line, x, z).d < w.w / 2 + 1.5) || nearest(OUTER, x, z, true).d < 7) || Object.values(SITES).some((s) => Math.hypot(x - s.at[0], z - s.at[1]) < 12);
 
 export function makeScrub(c) {
   const { L, era } = c, now = era === 'today', G = new Group(), R = rng(515), n1 = simplex2(616); G.name = 'scrub';

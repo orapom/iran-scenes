@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 13: a court floor worn by feet, a camp that is lived in, people with folds, gestures, loads and shadows
+- `today`: the paving slab by slab: askew, sunk or raised, corners gone, and covered by earth by its height instead of whole tiles missing (r01, w32). The mound's second top and a
+  broad crest stand against the sky (r27). The slot behind the south-west stair is closed (w39; sky had shown through a wall that hung in it).
+- `complete`: the camp has about twice as many huts and tents on trodden ground, firewood, hearths ringed with field stones and families sitting round them; people carry jars and
+  baskets on the head, sacks, cloth, bowls and bricks in their hands (`burdens.js`), worshippers raise their hands before the altar, talkers gesture. The ground is worn bare before the gates.
+- Both: clothes have fine folds; people who stand still throw real shadows; from high up the shadows reach over the whole city.
+- Shared: `src/lib/people` has the option `folds` and the poses `talk`, `worship`, `carry`, `headLoad` (published as a commit of its own; off by default).
+- Reviewed by: independent Opus review of pass 12, `2026-12-23-opus-after-pass12.md` (whole, realism/accuracy: `today` 6/6.5, `complete` 5.5/6). This pass answers findings 1, 2, 3, 7 and most of 8.
+  Finding 4 (spikes before the altar) is the flight of the ring wall's gate seen from 40 cm above it: the test's camera stood in it, the flight itself is sound.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors. Frame at 2560×1600, mean of 6: `today` 10.3 ms, `complete` 9.3 ms (1.8 and
+  2.1 M triangles), the machine under moderate load (9-22): above the 6 ms budget.
+- Left: the hills towards the river (sharp gullies, closed woods along the water: 5); the approach solved from r28's camera (6); palaces plain and in bare land, rooms thinly furnished; the
+  temenos' lines 1 to 2.5 m off; no animals in the city.
+
 ## 2026-12-23: pass 12: the mound's outline, calmer brickwork, the way in through the wall, huts of reed bundles
 - `today`: the mound's crest after r27, f70 and w40: a small dip behind the stump, a second top, then a long ridge sinking to a low torn edge instead of a deep saddle and a cliff. The
   narrow stair up the rubble on the north-west (f70); the drains cut through the plinth (w27); the visitors' path passes through the temenos stump between smooth square-ended walls and

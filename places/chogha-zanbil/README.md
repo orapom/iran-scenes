@@ -49,6 +49,7 @@ site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 
 | Temples', palaces', walls' and tombs' plans | from the excavation plans (simplified); wall heights, roofs, door heights **inferred** |
 | The fourteen platforms, round altars, offering tables, water jars, reservoir with nine slots | found; heights of the finished tables and altars, the north-east altar's place and the altars' second niche **inferred** |
 | Royal tombs under Palace I (vaults, stairs) | brick vaults, stairs and low platforms shown; what lay on them is not |
+| Who carries what, families at the hearths, worshippers' gesture | **inferred** |
 | Tents and reed huts of pilgrims, brick stacks and kiln, palms and gardens, clothing of the people, fire bowls | **inferred**: accounts of the site suppose huts and tents, as few houses were found |
 | Inscriptions | every 11th course is only a tone band; no text is drawn |
 
@@ -85,16 +86,16 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 
 ## Known gaps
 - Not built yet, greyed on the site map: the long structure of the north-west court, small remains outside
-  the south-west ring wall, house walls in the west, the second wall line of the temenos, the double-lined way by the palace of the tombs, two blocks on
+  the south-west ring wall, house walls in the west, the second wall line of the temenos (only its south-east stretch is built), the double-lined way by the palace of the tombs, two blocks on
   the outer wall, today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
-- The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60.
+- The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
 - Three doorways of today's ruins cannot be stepped through.
 - Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
 - Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by
   Palaces I and III, three blocks outside the Royal Gate, two parallel walls in the south, a block by Palace II. What they are is not known; faint lines on the plan south of
-  the temenos' south-west wall and at 533, -365 and 606 to 628, -335 are not on the map.
+  the temenos' south-west wall, east of Palace I (524 to 535, -265 to -250), west of it (416 to 421, -269 to -262), at 541 to 556, -356 to -342, at 533, -365 and 606 to 628, -335 are not on the map.
 - The plaster's patches, damp feet and streaks, the clay spouts, the buttresses of the temples, the goods' order in the stores and the cloth over the gods' images are inferred.
 - By the project's rule the sun stays in the frame, though the opening view looks north.
 

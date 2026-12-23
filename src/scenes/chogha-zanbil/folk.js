@@ -3,6 +3,7 @@
 // skirt with a fringed hem, a belt and a band round the hair; for the townspeople and the workmen's kilts this is inferred.
 import { makePeople } from '../../lib/people.js';
 import { Group } from 'three';
+import { burdens } from './burdens.js';
 
 const SHOES = ['#4a3626', '#5a4330', '#6b4a35'], SK = ['#c08b69', '#b07a5a', '#9c6a4c', '#86583e', '#a8714f'];
 const OLD = {
@@ -20,16 +21,29 @@ export function makeFolk(c) {
   const { L, era, ctx, feet } = c, now = era === 'today', R = ctx.rng(88), at = (x, z, rot, o = {}) => ({ x, y: feet.g.height(x, z), z, rot, ...o }), P = [];
   if (now) {
     for (const [x, z, r] of [[-2.2, 58.5, 2.9], [-2.9, 58.9, 3.3], [6.2, 60.2, 0.4], [-4.6, 66, 2.2], [66.5, 4.6, 4.5], [67.4, 5.3, 4.3], [40, 62, 1.2], [100, 74, 5.2], [101, 75, 5.2], [104, 73.8, 5.3], [118, 108, 0.6], [119, 108.6, 0.7], [62, 138, 4.6], [-62, 12, 1.4], [-61, 13, 1.2], [230, -72, 5.3], [232, -73, 5.3]]) P.push(at(x, z, r));
-    const m = makePeople({ points: P, palette: 'city', seed: 1250, camera: c.eye, move: false, still: ctx.STILL, mix: { manteau: 0.34, chador: 0.16, shirt: 0.22, jacket: 0.14, tshirt: 0.06, boy: 0.04, girl: 0.04 } }); return wrap([m]);
+    const m = makePeople({ points: P, palette: 'city', seed: 1250, camera: c.eye, folds: true, move: false, still: ctx.STILL, mix: { manteau: 0.34, chador: 0.16, shirt: 0.22, jacket: 0.14, tshirt: 0.06, boy: 0.04, girl: 0.04 } }); return wrap([m], c);
   }
   const put = (n, f) => { for (let i = 0; i < n; i++) { const [x, z, r] = f(i); P.push(at(x, z, r ?? R() * 6.28)); } };
-  put(8, (i) => [i < 2 ? 58.4 - i * 0.6 : 59.8 + i * 1.95 + (R() - 0.5), (i % 2 ? 1 : -1) * (1.2 + R() * 0.7), 4.7 + (R() - 0.5)]); put(6, () => [-55.5 - R() * 3, -6 + R() * 12, 4.7]); for (const [x, z, r, of] of [[-4.6, 57.6, 0.9, 'gownMan'], [-3.7, 58.2, 4.1, 'gown'], [-5.0, 58.7, 1.9, 'gownGirl'], [4.9, 58.4, 5.2, 'gownMan'], [4.0, 59.1, 2.2, 'gownMan'], [0.5, 55.6, 3.14, 'gown'], [7.8, 60.4, 3.6, 'kilt']]) P.push(at(x, z, r, { outfit: of })); put(6, () => [-3 + R() * 7.6, 66.4 + R() * 1.7, 3.14 + (R() - 0.5) * 0.8]);
-  const ring = (x, z, n, mix) => { const a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.28 + (R() - 0.5) * 0.4, r = 0.62 + n * 0.09; P.push(at(x + Math.sin(a) * r, z + Math.cos(a) * r, a + Math.PI + (R() - 0.5) * 0.5, { outfit: mix[i % mix.length], pose: 'stand' })); } };
+  put(8, (i) => [i < 2 ? 58.4 - i * 0.6 : 59.8 + i * 1.95 + (R() - 0.5), (i % 2 ? 1 : -1) * (1.2 + R() * 0.7), 4.7 + (R() - 0.5)]); put(6, () => [-55.5 - R() * 3, -6 + R() * 12, 4.7]); for (const [x, z, r, of] of [[-4.6, 57.6, 0.9, 'gownMan'], [-3.7, 58.2, 4.1, 'gown'], [-5.0, 58.7, 1.9, 'gownGirl'], [4.9, 58.4, 5.2, 'gownMan'], [4.0, 59.1, 2.2, 'gownMan'], [0.5, 55.6, 3.14, 'gown'], [7.8, 60.4, 3.6, 'kilt']]) P.push(at(x, z, r, { outfit: of })); for (let i = 0; i < 6; i++) P.push(at(-3 + i * 1.5 + R() * 0.5, 66.4 + R() * 1.7, 3.14 + (R() - 0.5) * 0.5, { pose: i % 3 === 2 ? 'stand' : 'worship', outfit: i % 2 ? 'gown' : 'gownMan' }));
+  const ring = (x, z, n, mix) => { const a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.28 + (R() - 0.5) * 0.4, r = 0.62 + n * 0.09; P.push(at(x + Math.sin(a) * r, z + Math.cos(a) * r, a + Math.PI + (R() - 0.5) * 0.5, { outfit: mix[i % mix.length], pose: i === 0 && !/Boy|Girl/.test(mix[0]) ? 'talk' : 'stand' })); } };
   for (const [x, z, n, m] of [[-24, 62, 3, ['gownMan', 'gownMan', 'kilt']], [20, 65, 4, ['gown', 'gownGirl', 'gown', 'kiltBoy']], [88, 12, 3, ['gownMan', 'gown', 'gownMan']], [103, 44, 4, ['gownMan', 'kilt', 'gownMan', 'gown']], [60, 108, 4, ['gown', 'gown', 'kiltBoy', 'gownMan']], [84, 124, 3, ['kilt', 'kilt', 'gownMan']], [44, 126, 3, ['gown', 'gownGirl', 'gown']], [503.5, -241.5, 3, ['gownMan', 'gownMan', 'gown']], [507, -233, 2, ['gown', 'gown']]]) ring(x, z, n, m);
   put(9, () => [86 + R() * 14, 10 + R() * 14, 4.7]); put(16, (i) => [100 + i * 6 + R() * 3, -8 - i * 6 + R() * 4, i % 3 ? 4 : 0.9]); put(14, () => [98 + R() * 34, 76 + R() * 40]); put(8, () => [-14 + R() * 20, -72 - R() * 8, 0]); put(6, () => [136 + R() * 40, -146 + R() * 14]);
   for (const [x, z] of [[-1.7, 53.6], [1.7, 53.6], [80.5, 19.4], [80.5, 27.6]]) P.push(at(x, z, x > 60 ? 1.6 : 0, { pose: 'stand', outfit: 'gownMan' }));
+  // those who bring something: [x, z, turn, what, load, walking]; up the processional way, over the great court and between the camp and the gates
+  const B = [[104, -12, 4, 'gown', 'jar', 1], [111.5, -18, 4.1, 'gownMan', 'basket', 1], [118, -26, 4, 'kilt', 'sack', 1], [129, -37, 0.9, 'gown', 'headBasket', 1], [140, -49, 4, 'kilt', 'bricks', 1], [92, 20, 4.7, 'gownMan', 'cloth', 1], [87, 31, 4.6, 'gown', 'jar', 1], [76, 23.5, 4.7, 'gownMan', 'bowl', 0], [74.6, 25.4, 4.7, 'gownMan', 'cloth', 0],
+    [57, 101, 2.6, 'gown', 'jar', 1], [71, 104, 5.4, 'kilt', 'sack', 1], [88, 96, 3.6, 'gown', 'headBasket', 1], [52, 116, 0.8, 'gownMan', 'basket', 1], [97, 118, 5, 'gown', 'jar', 0], [18, 78, 3.4, 'gown', 'basket', 1], [6.4, 73, 3.3, 'gownMan', 'bowl', 1], [-60, -3, 1.6, 'gown', 'cloth', 1], [262, 57, 4.4, 'kilt', 'bricks', 1], [270, 66, 4.6, 'kilt', 'bricks', 1], [276, 82, 0.6, 'kilt', 'bricks', 0]]
+    .map(([x, z, rot, outfit, load, go]) => ({ ...at(x, z, rot, { outfit, body: outfit === 'gown' ? 'woman' : 'man', scale: 1, pose: (/^(jar|headBasket)$/.test(load) ? (go ? 'walkHeadLoad' : 'headLoad') : go ? 'walkCarry' : 'carry') }), load }));
+  P.push(...B);
+  // round the camp's hearths families sit on the ground
+  for (const [x, , z] of (c.hearths || [])) { const n = 1 + Math.floor(R() * 3.4), a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i * (0.9 + R() * 0.5), r = 1.0 + R() * 0.2, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (P.some((p) => Math.hypot(p.x - px, p.z - pz) < 0.6)) continue; P.push(at(px, pz, a + Math.PI, { pose: 'sitCross', outfit: ['gown', 'gownMan', 'gown', 'kilt', 'kiltBoy'][Math.floor(R() * 5)] })); } }
   // walkers, some with children, on the processional way and in the great court
-  const a = makePeople({ points: P, palette: OLD, seed: 1251, camera: c.eye, move: false, still: ctx.STILL }), b = makePeople({ count: 26, area: { poly: [[96, 40], [150, 60], [150, 130], [96, 130]] }, palette: OLD, poses: { walk: 0.8, stand: 0.2 }, seed: 1252, camera: c.eye, still: ctx.STILL, ground: (x, z) => L.height(x, z) });
-  return wrap([a, b]);
+  const a = makePeople({ points: P, palette: OLD, seed: 1251, camera: c.eye, folds: true, move: false, still: ctx.STILL }), b = makePeople({ count: 26, area: { poly: [[96, 40], [150, 60], [150, 130], [96, 130]] }, palette: OLD, poses: { walk: 0.8, stand: 0.2 }, seed: 1252, camera: c.eye, folds: true, still: ctx.STILL, ground: (x, z) => L.height(x, z) });
+  const G = wrap([a, b], c); G.add(burdens(c, B)); return G;
 }
-function wrap(l) { const G = new Group(); G.name = 'folk'; for (const m of l) G.add(m.group); G.userData.update = (t, dt, cam) => l.forEach((m) => m.update(t, dt, cam)); G.userData.applyColors = (col, n) => l.forEach((m) => { m.applyColors(col, n); m.setFill(0.13 * n, 0.09 * n, 0.055 * n); }); return G; }
+// those who stand still throw real shadows: their detailed meshes are made as one comes near, so new ones are looked for, and the shadow map drawn anew
+function wrap(l, c) {
+  const G = new Group(), still = l[0].group; G.name = 'folk'; for (const m of l) G.add(m.group); let seen = 0;
+  const cast = () => { if (still.children.length === seen) return; seen = still.children.length; still.traverse((o) => { if (o.isMesh && o.name !== 'people-shadows') o.castShadow = true; }); c.redraw = 2; }; cast();
+  G.userData.update = (t, dt, cam) => { l.forEach((m) => m.update(t, dt, cam)); cast(); };
+  G.userData.applyColors = (col, n) => l.forEach((m) => { m.applyColors(col, n); m.setFill(0.13 * n, 0.09 * n, 0.055 * n); }); return G;
+}

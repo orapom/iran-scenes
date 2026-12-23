@@ -80,6 +80,8 @@ function* build(ctx) {
       if (camera.position.distanceTo(cam.pos) < 3 && !window.__cz?.cam) want.set(20, 0, 20); else { camera.getWorldDirection(want).setY(0).normalize().multiplyScalar(70).add(camera.position).setY(0); if (Math.max(Math.abs(camera.position.x), Math.abs(camera.position.z)) < 75) want.multiplyScalar(0.3); }
       if (want.distanceTo(focus) > 28) { focus.copy(want); stale = Math.max(stale, 1); }
       sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(sunNow, 330);
+      { const e = camera.position.y > 60 ? Math.min(420, 130 + (camera.position.y - 60) * 0.9) : 130, r = Math.abs(e - sc.right) > 25; if (r) { sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.updateProjectionMatrix(); stale = 1; } }   // seen from high up, the shadows reach over the whole city
+      if (city.redraw) { stale = Math.max(stale, city.redraw); city.redraw = 0; }
       if (stale > 0) { renderer.shadowMap.needsUpdate = true; stale--; }
     },
     applyColors(col, night) {
