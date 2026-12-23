@@ -5,7 +5,7 @@
 import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
 import { lampU } from './stone.js';
 import { toSite } from './frame.js';
-import { taStone, taLight } from './tachara-stone.js';
+import { taStone, TONE, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { taGround } from './tachara-ground.js';
 import { HALL } from './hundred-stone.js';
@@ -87,7 +87,7 @@ function here(m) {
   };
   m.customProgramCacheKey = () => ck.call(m) + '-hd'; return m;
 }
-export const stone = (o = {}) => { const m = here(HALL.adopt(taStone(o))); m.color.setRGB(...(o.fresh ? [2.6, 2.4, 2.1] : o.tint || [1.1, 1.05, 0.98])); if (o.fresh) m.userData.fresh = 1; return m; };
+export const stone = (o = {}) => { const m = here(HALL.adopt(taStone({ tone: TONE.hadish, ...o }))); m.color.setRGB(...(o.fresh ? [2.6, 2.4, 2.1] : o.tint || [1.1, 1.05, 0.98])); if (o.fresh) m.userData.fresh = 1; return m; };
 export const ground = (mode, p) => here(HALL.adopt(taLight(gateGroundMaterial(mode, p), { roof: true })));
 export const lit = (m, o) => here(HALL.adopt(taLight(m, o)));
 // the gravel and grass of the Tachara's court; it lies under the stones here, so it is not pulled toward the eye

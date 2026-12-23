@@ -124,9 +124,11 @@ export function taLight(m, { roof = false } = {}) {
 }
 
 // ------------------------------------------------------------------ the stone
-export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
+// today's stone block by block: [how many blocks are blue grey, how much of the warm wash of iron lies on the faces, how dark the run-off]; by eye beside the photographs (NOTES.md, "The stone block by block"); [0, 0, 0]: one buff stone
+export const TONE = { tachara: [0.3, 0.75, 0.5], hundred: [0.42, 0.5, 0.35], hadish: [0.72, 0.6, 0.75] };
+export function taStone({ fresh = false, relief = null, seed = 1, tone = null } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 });
-  const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null } };
+  const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null }, uTone: { value: tone || [0, 0, 0] } };
   m.userData.u = u;
   m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}) }; if (relief?.paint) { Object.assign(u, relief.paint.u); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }   // (before the plain stone it lies against)
   const mx = relief ? relief.MX.toFixed(2) : '1.0', my = relief ? relief.MY.toFixed(2) : '1.0', hs = relief ? (1 / relief.HS).toFixed(4) : '1.0';
@@ -144,7 +146,7 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
       .replace('#include <project_vertex>', `#include <project_vertex>
         vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); vS = aS;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D nTex; uniform float uSeed; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
+      uniform sampler2D nTex; uniform float uSeed; uniform vec3 uTone; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
       #ifdef RELIEF
         varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex;
       #endif
@@ -175,6 +177,12 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
         c = mix(c, vec3(0.44, 0.445, 0.435), smoothstep(0.5, 0.72, b.b * 0.6 + a.g * 0.4) * 0.24);
         c *= 0.9 + 0.14 * id + (d.r - 0.5) * 0.15 + (b.r - 0.5) * 0.12 + grain * 0.34;
         c = mix(c, vec3(0.22, 0.2, 0.175), smoothstep(0.56, 0.86, r.r) * smoothstep(0.4, 0.7, a.b) * 0.3);
+        // each block its own stone: blue grey, buff or pale; a warm wash of iron over it in tongues from its top edge down, dark run-off beside it. The noise is shifted from block to block (gp), so nothing runs on over a joint
+        if (uTone.x + uTone.y > 0.0) { float b1 = fract(id * 57.31 + 0.13), b2 = fract(id * 91.7 + 0.41), b3 = fract(id * 33.9 + 0.77); vec4 tg = TN(gp * vec2(0.33, 0.06) + 0.47, 0.33), pa = TN(gp.yx * 0.37 + 0.19, 0.37); float fr9 = (e.b - 0.5) * 0.16 + (fi.r - 0.5) * 0.1 * (1.0 - smoothstep(0.002, 0.012, gF));
+          float gy = smoothstep(1.02 - uTone.x, 0.94 - uTone.x, 1.0 - b1); gy = max(gy, 0.6 * smoothstep(0.46, 0.76, pa.r * 0.55 + b.r * 0.35 + 0.1 * e.g + fr9) * uTone.x); c = mix(c, vec3(0.345, 0.36, 0.36) * (0.86 + 0.28 * d.r + 0.16 * (b2 - 0.5)), gy * 0.68);
+          c = mix(c, vec3(0.71, 0.665, 0.58) * (0.94 + 0.12 * d.b), 0.55 * smoothstep(0.72, 0.8, b2) * (1.0 - gy));
+          float w1 = tg.r * 0.45 + pa.g * 0.35 + d.a * 0.2 + (b3 - 0.5) * 0.16, wm = smoothstep(0.4, 0.68, w1 + fr9); c = mix(c, mix(vec3(0.62, 0.425, 0.235), vec3(0.7, 0.55, 0.36), smoothstep(0.35, 0.65, d.r)) * (0.9 + 0.2 * e.r), wm * 0.62 * uTone.y);
+          c *= 1.0 - uTone.z * 0.5 * smoothstep(0.48, 0.78, tg.b * 0.65 + pa.b * 0.35 + fr9); c = mix(c, vec3(0.74, 0.71, 0.64), 0.32 * smoothstep(0.57, 0.72, pa.a * 0.45 + d.g * 0.55 + fr9) * (1.0 - rg)); }
         // small dark pits, each its own size, seen close
         { vec2 pc = gp * 13.0, ci = floor(pc); float pn = th(dot(ci, vec2(1.7, 113.3)) + id * 7.0), pr = 0.05 + 0.13 * fract(pn * 17.0); vec2 pv = fract(pc) - 0.5 - (vec2(fract(pn * 7.3), fract(pn * 31.7)) - 0.5) * 0.5; c *= 1.0 - 0.36 * step(0.86, pn) * (1.0 - smoothstep(pr * 0.5, pr, length(pv))) * (1.0 - smoothstep(0.003, 0.012, gF)); }
         c = mix(c, vec3(0.6, 0.5, 0.35), smoothstep(0.62, 0.78, a.a * 0.6 + b.r * 0.4) * 0.45);
@@ -185,6 +193,7 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
         // pick-dressed: coarse, honey-brown, the pits darker; a break: paler, rawer
         float pk = pick(gp); vec3 pc = mix(vec3(0.52, 0.45, 0.35), vec3(0.635, 0.585, 0.49), smoothstep(0.3, 0.7, a.r * 0.5 + b.g * 0.5)) * (0.72 + 0.55 * pk) * (0.92 + 0.16 * id);
         pc = mix(pc, vec3(0.3, 0.28, 0.25), smoothstep(0.55, 0.8, a.b * 0.6 + r.g * 0.4) * 0.45);
+        if (uTone.x + uTone.y > 0.0) pc *= mix(vec3(1.0), c / max(dot(c, vec3(0.333)), 0.05), 0.55) * mix(1.0, dot(c, vec3(0.333)) / 0.53, 0.45);
         c = mix(c, pc, rg); c = mix(c, vec3(0.62, 0.55, 0.44) * (0.78 + 0.4 * pk), brk * 0.6);
         c = mix(c, vec3(0.46, 0.37, 0.27), 0.45 * (1.0 - smoothstep(0.0, 0.7, taLoc(vWp).y + 0.05)) * step(-0.1, taLoc(vWp).y) + 0.4 * (1.0 - smoothstep(-2.4, -1.9, taLoc(vWp).y)));
         float rough = mix(0.62, 0.95, rg);

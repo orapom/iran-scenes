@@ -334,6 +334,12 @@ How the complete state is coloured, furnished and peopled, claim by claim (23 De
 | The king's spearmen with golden apples on their lances' butts | P | Athenaeus 12 (514), who has them at the points | a gilt ball at the foot of each lance |
 | How many, and where in a hall | unknown | - | few, at doors and in twos and threes; the throne empty (A) |
 
+## The stone block by block
+Read by eye off photographs (SOURCES.md; no colour or outline copied into the scene), 23 Dec 2026; the amounts in `TONE` (`tachara-stone.js`) are ours (A).
+- **Tachara** (tachara/cm/16): faces mostly washed warm, honey to orange-brown, in tongues down from the top edges; dark grey where the polish lasts; blocks differ, the wash does not run on over a joint.
+- **Hall of a Hundred Columns** (hundred/cm/17): pale buff and orange lintels beside grey-white and blue-grey jamb blocks, course by course; pale breaks at the edges.
+- **Hadish** (hadish/cm/18): dark blue-grey to greenish grey, narrow orange streaks, dark run-off; the wash strongest at edges and in cracks.
+
 ## The soldiers' quarters, the towers and the stores
 What stands in the garrison, the Hall of Thirty-two Columns, the guards' houses by the Treasury's street, the Apadana's towers and its southern storerooms as built (23 Dec 2026). Grades as above: **T** attested at Persepolis, **P** a parallel of the
 period, **A** our judgement. "Report": the 1953 excavation report (SOURCES.md, oip68), the pages read in its text.

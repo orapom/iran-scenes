@@ -5,7 +5,7 @@
 import { Mesh } from 'three';
 import { TA, WALLS, FRAMES, COLS, frameW, tacharaGroup, yC, yF } from './tachara-plan.js';
 import { SB, rnd, vn } from './tachara-geo.js';
-import { taStone, taLight, casts, shadowHook } from './tachara-stone.js';
+import { taStone, TONE, taLight, casts, shadowHook } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { taGround } from './tachara-ground.js';
 
@@ -61,7 +61,7 @@ export function tacharaPlatform(era = 'today') {
   // the columns' bedding slabs and the stones lying about the northern rooms
   if (!C) { for (const [u, v, k] of COLS) if (k === 'hall' || (k === 'north' && r() < 0.8)) { const R = k === 'hall' ? 0.95 : 0.8, a = (0.85 + r() * 0.3) * R, c = (0.85 + r() * 0.3) * R, ju = (r() - 0.5) * 0.2, jv = (r() - 0.5) * 0.2; { const q = r() * 6, P = Array.from({ length: 11 }, (_, i) => { const t = (i + r() * 0.5) / 11 * 6.283, m = 1 / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))); return [Math.cos(t) * a * Math.min(m, 1.22) * (0.84 + r() * 0.2), Math.sin(t) * c * Math.min(m, 1.22) * (0.84 + r() * 0.2)]; }), h = yF + 0.012 + r() * 0.03, id = r(), hh = (x, y) => h + 0.02 * (vn(x * 2 + q, y * 2, 3) - 0.5); for (let i = 0; i < 11; i++) { const p = P[i], o = P[(i + 1) % 11], X = u + ju, Z = v + jv; b.grid((s, t) => { const x = (p[0] + (o[0] - p[0]) * s) * t, y = (p[1] + (o[1] - p[1]) * s) * t; return [X + x, hh(x, y) - (t === 1 ? 0.012 : 0), Z + y]; }, 1, 5, [0, 1, 0], id, 0.7); b.q([X + p[0], yF - 0.1, Z + p[1]], [X + o[0], yF - 0.1, Z + o[1]], [X + o[0], hh(...o) - 0.012, Z + o[1]], [X + p[0], hh(...p) - 0.012, Z + p[1]], [p[0], 0, p[1]], id, 1); } } }
     for (const [u, v, a, c, h] of [[-6.9, -13.0, 1.3, 0.35, 0.5], [6.0, 12.4, 0.3, 0.2, 0.22], [-3, 13.5, 0.28, 0.2, 0.2], [9.8, -1.5, 0.6, 0.4, 0.45], [-10.9, 6.6, 0.8, 0.45, 0.5], [-11.8, -2.2, 0.35, 0.7, 0.45], [2.4, -14.3, 0.45, 0.35, 0.55], [12.0, 9.3, 0.6, 0.3, 0.3]]) b.rock(u - a, u + a, yF - 0.05, yF + h, v - c, v + c, { id: r(), fin: 1.4, amp: Math.min(0.08, 0.16 * Math.min(a, c)), wear: 0.03, step: 0.2, seed: u + v }); }
-  const m = new Mesh(b.build(), taStone({ fresh: C, seed: 2.9 })); m.name = 'tachara-courses'; casts(m); shadowHook(m); g.add(m);
+  const m = new Mesh(b.build(), taStone({ tone: TONE.tachara, fresh: C, seed: 2.9 })); m.name = 'tachara-courses'; casts(m); shadowHook(m); g.add(m);
   // ---------------------------------------------------------------- the floor
   const f = new SB(), x1 = W - (C ? 0.02 : set + 0.25), z0 = n + (C ? 0.02 : set + 0.25), z1 = TA.front - 0.32;
   const Hf = (u, v) => (C ? yF : yF - 0.035 + 0.05 * (vn(u * 0.4, v * 0.4, 1) - 0.5) + 0.03 * (vn(u * 1.3, v * 1.3, 2) - 0.5));

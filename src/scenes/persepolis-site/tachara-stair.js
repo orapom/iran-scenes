@@ -8,7 +8,7 @@ import { TA, tacharaGroup, yC, yF } from './tachara-plan.js';
 import { SB, merlonT, vn } from './tachara-geo.js';
 import { ReliefPanel, taAtlas, PANEL } from './tachara-atlas.js';
 import { flight, rosettes } from './tachara-flight.js';
-import { taStone, taLight, casts, shadowHook } from './tachara-stone.js';
+import { taStone, TONE, taLight, casts, shadowHook } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 
 // what stands of each parapet today, from its foot: [to x, share of the height] (photographs from the court, the south-west and the east)
@@ -55,7 +55,7 @@ export function tacharaStair(era = 'today') {
   // the landing's parapet: as built whole; today one slab of it stands by the southern flight
   { const a = C ? w.l0 : w.l1 - 1.3, h = C ? 0.915 : 0.86; b.box(w.u1 + e, w.u0, yF - 0.02, yF + h, a, w.l1, { id: 0.47, fin: { '+y': C ? 0 : 1.6, '-d': C ? 0 : 1.6 }, skip: '-y' });
     rp.at(id).add('palm', { O: [w.u1, yF + 0.02, a], T: [0, 0, 1], N: [-1, 0, 0], u1: Math.min(2.24, w.l1 - a), hi: 0.72, step: 0.08 }); if (C) { rp.at(id).add('palm', { O: [w.u1, yF + 0.02, a + 2.24], T: [0, 0, 1], N: [-1, 0, 0], u1: w.l1 - a - 2.24, hi: 0.72, step: 0.08 }); for (let i = 0; i < 7; i++) { const q = (s, y, d) => [d, y, s]; merlonT(b.at(q), a + (i + 0.5) * lz / 7, yF + 0.915, (w.u1 + w.u0) / 2, { id: 0.4 }); } b.at(id); } }
-  const m = new Mesh(b.build(), taStone({ fresh: C, seed: 1.7 })), rm = new Mesh(rp.build(), taStone({ fresh: C, seed: 1.7, relief: atlas }));
+  const m = new Mesh(b.build(), taStone({ tone: TONE.tachara, fresh: C, seed: 1.7 })), rm = new Mesh(rp.build(), taStone({ tone: TONE.tachara, fresh: C, seed: 1.7, relief: atlas }));
   m.name = 'tachara-stair-stone'; rm.name = 'tachara-stair-reliefs'; casts(m); shadowHook(m, (r, s, cam) => { if (cam.matrixWorld.elements[12] !== undefined && near(cam, g)) atlas.start(); }); g.add(m, rm);
   if (wood.tris) { const d = new Mesh(wood.build(), taLight(gateGroundMaterial('deck'))); d.name = 'tachara-treads'; casts(d); g.add(d); }
   site.userData = { atlas, tris: b.tris + rp.i.length / 3 };

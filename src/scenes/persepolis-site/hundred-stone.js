@@ -6,7 +6,7 @@
 import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
 import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
-import { taStone, taLight } from './tachara-stone.js';
+import { taStone, TONE, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { HC, yF, FRAMES, KIND, COLS, G } from './hundred-plan.js';
 import { cubeGLSL, setDoors, fromFrames, NO_DOORS } from './door-light.js';
@@ -17,7 +17,7 @@ export const NLH = 10;   // lamps a light (the Tachara's shader loops over as ma
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, nightSky = 0.3 }) {
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3 }) {
   const u = {
     taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
     taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
@@ -100,7 +100,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
   };
   return {
     u, adopt,
-    stone: (o = {}) => { const m = adopt(taStone(o)); m.color.setRGB(...(o.fresh ? [2.75, 2.42, 2.02] : o.tint || [1.01, 0.98, 0.935])); if (o.fresh) m.userData.fresh = 1; return m; },
+    stone: (o = {}) => { const m = adopt(taStone({ tone, ...o })); m.color.setRGB(...(o.fresh ? [2.75, 2.42, 2.02] : o.tint || [1.01, 0.98, 0.935])); if (o.fresh) m.userData.fresh = 1; return m; },
     ground: (mode, p) => adopt(taLight(gateGroundMaterial(mode, p), { roof: true })),
     lit: (m, o) => adopt(taLight(m, o)),
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
@@ -119,7 +119,7 @@ const HALLSKY = `
 // the hall's openings: two doors and seven windows on the portico, and over every niche of the other three walls an opening above the corridors' roofs (hundred-hall.js)
 const OPEN = [...fromFrames(FRAMES, KIND, /^(nw|ne|win-?\d)$/).map((o) => [...o, 0.62]), ...FRAMES.filter((q) => /^n[swe]-?\d/.test(q.id)).map((q) => [q.ax, q.c, Math.sign(q.t), 1.4, 11.75, 12.75, 1.5])];
 const ROOM = { u: HC.h, v: HC.h, h: 13.2, step: G, r: 0.8, cols: COLS.filter((c) => c[2] === 'hall').map(([u, v]) => [u, v]) };
-export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: cubeGLSL({ ...ROOM, gain: 3.0, share: 0.22 }), cube: cubeUniforms({ ...ROOM, r: 0.45 }, OPEN) });
+export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: cubeGLSL({ ...ROOM, gain: 3.0, share: 0.22 }), cube: cubeUniforms({ ...ROOM, r: 0.45 }, OPEN), tone: TONE.hundred });
 export const ROAD = makeLight('hr', { centre: [153, 1, 48], half: 98, size: 4096, sky: 'if (abs(p.x) > 36.9 && abs(p.x) < 41.7 && p.z < -52.5 && p.y < 4.6 && p.y > 0.0) return 0.55;' });
 
 export const meta = {
