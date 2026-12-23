@@ -64,3 +64,6 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 - Look at both states from the same spots: what stands today and is missing in the complete state, or the reverse, needs a reason.
 - Give the visitor that reason on the map entry, in Persian and English.
 - Unknown ground is named unknown, on the map and in the README, never shown as if it were known to have been empty.
+- Persepolis did it this way (23 Dec 2026) and found two buildings later than its date, one missing fortification and modern things on the old map: choose
+  one date for the complete state; give every map entry and every part a row with its date, page and grade in NOTES.md ("The complete state, dated"); let
+  a small script check that no map id or part id is without a row.
