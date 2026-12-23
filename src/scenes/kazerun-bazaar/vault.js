@@ -79,8 +79,8 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
 
 // The wall that closes a vault's end, in the plane through a and b (left to right as seen from outside): a pointed opening of
 // half width hi, everything up to `top`. th: how far the wall goes in.
-export function portal(B, a, b, roof, w, top, { sky = 1, lamp = 0.3, th = 0.45 } = {}) {
-  const st = STYLE[roof], W = B.of(st.wall), len = Math.hypot(b[0] - a[0], b[1] - a[1]), R = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], In = [R[1], -R[0]], m = len / 2, hi = w / 2 - st.out, c = st.col, U = a[0] * R[0] + a[1] * R[1];
+export function portal(B, a, b, roof, w, top, { sky = 1, lamp = 0.3, th = 0.45, spring, rise } = {}) {
+  const st = spring ? { ...STYLE[roof], spring, rise } : STYLE[roof], W = B.of(st.wall), len = Math.hypot(b[0] - a[0], b[1] - a[1]), R = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], In = [R[1], -R[0]], m = len / 2, hi = w / 2 - st.out, c = st.col, U = a[0] * R[0] + a[1] * R[1];
   const P = (u, y, d = 0) => [a[0] + R[0] * u + In[0] * d, y, a[1] + R[1] * u + In[1] * d], o = { col: c, sky, lamp }, arch = (x) => st.spring + (st.rise - st.drop) * curve(x, st.k);
   const uv = (u0, u1) => [[U + u0, 0], [U + u1, 0], [U + u1, top], [U + u0, top]];   // measured along the wall, so that its plaster runs on
   W.quad(P(0, 0), P(m - hi, 0), P(m - hi, top), P(0, top), { ...o, uv: uv(0, m - hi) }); W.quad(P(m + hi, 0), P(len, 0), P(len, top), P(m + hi, top), { ...o, uv: uv(m + hi, len) });

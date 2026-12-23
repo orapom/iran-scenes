@@ -40,6 +40,11 @@ Points are [east, north] in metres from the origin; the same numbers are in `src
 | Materials | stone and gypsum, whitewashed or bare and stained | local news 2016; photos |
 | Floors | white vaults: pale tiles of about 300 mm scored into small bars that run along the lane, coarse dark chips, a strip of plain grey slabs, cement round the covers; old vault: grey-brown and dull-red tiles with pale lines round eight-sided fields; maroon and cream scallops in the coppersmiths' square | C `com-kazerun-bazaar-5`, `negah-6`, `koj-3` |
 
+## Crossing
+- `negah-5`, `negah-6` (one place, seen twice): an old vaulted lane ends at a cross wall full of torn paper, with a low stone step at its foot; the next vaulted lane leaves to its left at an angle; on the left of the room a narrow pointed blind arch with a shutter, on the right a broad opening; one web with folds from the corners, light falling in from above in two places.
+- Built (`crossing.js`): five sides, 5.2 m wide and 6.1 m deep, crown 5.35 m, by eye from the two photos. What closes the broad arch on the right is INFERRED (a shutter).
+- **Place INFERRED:** no source says where the photos were taken. It stands at the bend of the Shah Hamzeh lane east of the coppersmiths' square, whose course is inferred too; the lane was bent a little more there to fit the photos. In the 1920s the same room without paper and wires (inferred).
+
 ## Sheds
 Plastered shop walls about 4.5 m high, an open band of light, then a gable of corrugated sheet on light steel or timber trusses, ridge
 about 6.6 m (C `negah-4`, `ava-1`). Trusses, rafters and purlins rust-red, the sheets dark with chinks of light; stumps of the lost vaults stand on

@@ -24,6 +24,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | plan of lanes, squares, streets | `layout.js` | traced on the satellite image |
 | mesh building, materials, reflections | `geo.js`, `mats.js`, `env.js` | drawn in code; baked shares of daylight and lamp light |
 | vaults with light holes | `vault.js` | ribs, piers, webs from the section in NOTES.md |
+| vaulted crossing | `crossing.js` | after `negah-5`, `negah-6`; its place in the bazaar is inferred |
 | metal, board and mat roofs | `shed.js` | code |
 | evaporative coolers, three kinds | `cooler.js` | code |
 | pipes, meters, cables, bulbs, posts on the walls of the metal-roofed lanes | `wear.js` | after `negah-4`, `ava-7`; where each one hangs is not from a survey |
@@ -93,8 +94,8 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 
 ## Known gaps
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
-- The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the Shah Hamzeh lane: places inferred.
-- Of the shop fronts, 296 of 559 can be entered today and 368 of 590 in the 1920s; the others are shuttered or their goods leave no way in.
+- The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square, the Shah Hamzeh lane and the vaulted crossing on it: places inferred.
+- Of the shop fronts, 380 of 657 can be entered today and 358 of 587 in the 1920s; the others are shuttered or their goods leave no way in.
 - Not built yet: the Abafath shrine and the Shah Hamzeh shrine (greyed on the map): no photo or description of either was found, and the place of the second is unproven.
 - The seminary: no photo of its walls was found, so arcades, windows and heights are inferred. The hall under its dome is built inside, by inference; the students' rooms are not.
 - The garden of Shohada Square: outline, walks and plots from the satellite image; benches, trees, shelters, poles and bus are placed after the photos, not surveyed; the trees' species is not known.

@@ -11,6 +11,14 @@ export const SQ = { c: [62, -58], a: 14, b: 9, mouth: -4, east: 8 };
 export const sq = (u, v) => { const k = Math.max(0, (v + 9) / 18), t = (u + 14) / 28; u += k * (-0.5 - 2.5 * t); v += k * (-0.8 + 2.3 * t); return [SQ.c[0] + U[0] * u + V[0] * v, -(SQ.c[1] + U[1] * u + V[1] * v)]; };   // -> scene [x, z]
 const en = (u, v) => { const p = sq(u, v); return [p[0], -p[1]]; };
 
+// The vaulted crossing (crossing.js) at the bend of the lane east of the square: five sides, clockwise from its near left corner, in its own
+// frame (right, forward) as one comes in from the square. Its place is INFERRED.
+export const XR = (() => {
+  const c = [92.5, -76.5], from = [82, -70], l = Math.hypot(c[0] - from[0], c[1] - from[1]), f = [(c[0] - from[0]) / l, (c[1] - from[1]) / l], g = [f[1], -f[0]], way = ([r, k]) => [c[0] + g[0] * r + f[0] * k, c[1] + g[1] * r + f[1] * k];
+  const turn = 0.89, e = [Math.cos(turn) * 2.3, Math.sin(turn) * 2.3], b = [-0.92, 2.9 - e[1]], q = [b[0] + e[0], 2.9], p = [b[0] - e[0], b[1] - e[1]];
+  return { poly: [[-2.6, -3.2], p, q, [2.6, 2.9], [2.6, -3.2]], at: (v) => { const w = way(v); return [w[0], -w[1]]; }, way, into: way([0, -3.24]), on: way([b[0] - 0.04 * Math.sin(turn), b[1] + 0.04 * Math.cos(turn)]), w1: 3.9, w2: 3.9 };
+})();
+
 const M = SQ.mouth, E = SQ.east;
 // id, points, clear width, roof: vault (whitewashed), vaultOld (bare plaster), shed (metal gable), boards (timber), open
 export const LANES = [
@@ -27,7 +35,7 @@ export const LANES = [
   { id: 'link', pts: [[-12.6, -45.5], [3.4, -24.4]], w: 3.6, roof: 'vaultOld', trades: ['felt', 'felt', 'cloth'] },
   { id: 'abafath', pts: [[68, -2], [61, -30]], w: 4.8, roof: 'shed', trades: ['pots', 'spices', 'cloth'] },
   { id: 'abafath-2', pts: [[61, -30], en(10.5, -13), en(10.5, -9)], w: 4, roof: 'vaultOld', trades: ['pots', 'pots'] },
-  { id: 'east-1', pts: [en(E, 9), [82, -70], [93, -75], [102, -73.5]], w: 3.9, roof: 'vaultOld', trades: ['spices', 'pots', 'cloth'] },
+  { id: 'east-1', pts: [en(E, 9), [82, -70], XR.into], w: XR.w1, roof: 'vaultOld', trades: ['spices', 'pots', 'cloth'] },
   { id: 'east-2', pts: [[114.5, -65.5], [136, -48]], w: 4, roof: 'boards', trades: ['cloth', 'clothes', 'shoes'] },
   { id: 'east-3', pts: [[136, -48], [158, -30]], w: 3.9, roof: 'vault', trades: ['clothes', 'shoes', 'cloth'] },
   // three roofed passages between the western and the main lane, read off the image (two long pale gables and one across); their ends are inferred to about 8 m
@@ -40,6 +48,7 @@ export const LANES = [
   { id: 'berlian-2', tan: true, pts: [[36, 152.5], [15.5, 133]], w: 3.4, roof: 'flat', trades: ['clothes', 'cloth', 'shoes'], now: true },
   { id: 'zeytoun-1', tan: true, pts: [[4.5, 80.5], [13, 84], [35.5, 104]], w: 3.6, roof: 'flat', trades: ['clothes', 'shoes', 'clothes', 'gold'], now: true },
   { id: 'zeytoun-2', tan: true, pts: [[25, 94.7], [32.6, 86.4]], w: 3.4, roof: 'flat', trades: ['cloth', 'shoes', 'clothes'], now: true },
+  { id: 'east-1b', pts: [XR.on, [102, -73.5]], w: XR.w2, roof: 'vaultOld', trades: ['cloth', 'spices', 'pots'] },
 ].map((l) => ({ ...l, pts: P(l.pts) }));
 // the shells round them, and the free-standing block west of the main lane, read off the satellite image
 export const MALLS = [
@@ -88,6 +97,7 @@ export const PLACES = [
   { id: 'parking', name: { fa: 'پارکینگ', en: 'Car park' }, poly: P([[142, 238], [164.5, 218.5], [185, 243], [192, 237], [170.5, 212.5], [146, 184], [118, 208]]), both: false },
   { id: 'hosseiniyeh-square', name: { fa: 'میدان حسینیه', en: 'Hosseiniyeh square' }, poly: P([[92, 23], [104, 33], [113, 45], [126, 41], [134, 36], [141, 39], [153, 14], [172, -4], [168, -12], [150, -9], [122, -6], [100, 13]]), both: false },
   { id: 'abuzar-parking', name: { fa: 'پارکینگ ابوذر', en: 'Abuzar car park' }, poly: P([[-109, -19], [-94, -40], [-77, -40], [-81, -48.5], [-96, -49], [-103, -56], [-128, -61], [-163, -74], [-198, -45], [-184, -30], [-166, -26], [-148, -9], [-126, -29]]), both: false },
+  { id: 'crossing', name: { fa: 'چهارطاقی گذر (جای آن حدسی است)', en: 'Vaulted crossing (its place is inferred)' }, poly: XR.poly.map(XR.at), both: true },
 ];
 export const ROUND = { c: [-142, -78], r: 27 };   // the planted island of the square (scene x, z)
 

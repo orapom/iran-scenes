@@ -189,3 +189,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:00,66b7b74,33,after,caravanserai,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,drawn-looking stone and ruled arcade with empty rooms
 2026-12-23T10:00,66b7b74,33,after,mosque,complete,4.5,3.5,75,claude-opus-5-6,none,code,0,bare surfaces and a mihrab like a grey door
 2026-12-23T10:00,66b7b74,33,after,telegraph,complete,5.5,4,80,claude-opus-5-6,none,code,0,large empty office with plan and fittings inferred
+2026-12-23T11:16,d288b36,37,after,whole,today,6,6,88,claude-opus-5-6,none,code,0,near people cars and plaster look computer-made
+2026-12-23T11:16,d288b36,37,after,entrance-front,today,6,6.5,92,claude-opus-5-6,none,code,0,even mottled plaster and grey instead of blue mouldings
+2026-12-23T11:16,d288b36,37,after,vaulted-lanes,today,6,6.5,80,claude-opus-5-6,none,code,0,vaulted crossing missing and webs cloudy
+2026-12-23T11:16,d288b36,37,after,metal-roofed-lanes,today,6,6,88,claude-opus-5-6,none,code,0,identical bays with repeated stains
+2026-12-23T11:16,d288b36,37,after,shops-and-goods,today,5.5,5.5,80,claude-opus-5-6,none,code,0,goods in regular rows of copies
+2026-12-23T11:16,d288b36,37,after,people,today,5,5.5,80,claude-opus-5-6,none,code,0,cap-like hair and puffed sleeves and stepped wrists
+2026-12-23T11:16,d288b36,37,after,shohada-square-garden,today,6,6.5,90,claude-opus-5-6,none,code,0,ribbon stands off the slabs and trees look clipped
+2026-12-23T11:16,d288b36,37,after,square-street,today,5.5,6,82,claude-opus-5-6,none,code,0,toy-like roof boards and plain bus and clean asphalt
+2026-12-23T11:16,d288b36,37,after,shohada-mosque-outside,today,6.5,6.5,88,claude-opus-5-6,none,code,0,muqarnas are separate cones and lattices look closed
+2026-12-23T11:16,d288b36,37,after,shohada-mosque-hall,today,5.5,4.5,85,claude-opus-5-6,none,code,0,inside inferred with flat light and bare columns
+2026-12-23T11:16,d288b36,37,after,seminary,today,5.5,4.5,65,claude-opus-5-6,none,code,0,elevations invented and flat repeated brick
+2026-12-23T11:16,d288b36,37,after,seminary-hall,today,5,3.5,75,claude-opus-5-6,none,code,0,recesses too shallow and no evidence inside
+2026-12-23T11:16,d288b36,37,after,fruit-market,today,6,6,88,claude-opus-5-6,none,code,0,faceted produce and smeared wet floor
+2026-12-23T11:16,d288b36,37,after,north-shohada-street,today,6,6.5,82,claude-opus-5-6,none,code,0,flat glass and no riders or moving traffic
+2026-12-23T11:16,d288b36,37,after,bazaar-mosque,today,5,4.5,80,claude-opus-5-6,none,code,0,long blank wall and flat mihrab
+2026-12-23T11:16,d288b36,37,after,hosseiniyeh,today,5,4.5,80,claude-opus-5-6,none,code,0,plain box hall with inferred inside
+2026-12-23T11:16,d288b36,37,after,car-park,today,5,5,85,claude-opus-5-6,none,code,0,bare asphalt and box booth
+2026-12-23T11:16,d288b36,37,after,berlian,today,5,4,75,claude-opus-5-6,none,code,0,empty halls with blank end walls
+2026-12-23T11:16,d288b36,37,after,roofed-passages,today,5.5,4.5,85,claude-opus-5-6,none,code,0,same bay repeated and shops inferred
+2026-12-23T11:16,d288b36,37,after,whole,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,clean and thinly furnished with places inferred
+2026-12-23T11:16,d288b36,37,after,market-square,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,large square almost empty of market life
+2026-12-23T11:16,d288b36,37,after,lanes,complete,6,5,85,claude-opus-5-6,none,code,0,repeated plaster with dashed cracks
+2026-12-23T11:16,d288b36,37,after,shops-and-goods,complete,5.5,5,78,claude-opus-5-6,none,code,0,bare box rooms and goods in regular rows
+2026-12-23T11:16,d288b36,37,after,bath,complete,5.5,4,85,claude-opus-5-6,none,code,0,even light without steam or damp
+2026-12-23T11:16,d288b36,37,after,caravanserai,complete,5.5,4.5,82,claude-opus-5-6,none,code,0,bare court and nearly empty rooms
+2026-12-23T11:16,d288b36,37,after,mosque,complete,5,3.5,80,claude-opus-5-6,none,code,0,bare grey hall with flat mihrab
+2026-12-23T11:16,d288b36,37,after,telegraph,complete,5.5,4,85,claude-opus-5-6,none,code,0,nearly empty rooms and plan inferred

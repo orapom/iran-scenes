@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-eighth pass, the vaulted crossing
+- **Added:** `crossing.js`: the vaulted crossing of `negah-5` and `negah-6`, which was missing altogether: five-sided room under one folded web with two light openings, the cross wall with torn paper and a stone step, a narrow and a broad blind arch, the next lane leaving at an angle; on the site map. Its place in the bazaar is INFERRED (NOTES.md#crossing): the bend of the Shah Hamzeh lane, which was bent a little more to fit.
+- **Changed:** the mouldings above and below the glass strip of the bazaar's front are blue and double (`negah-2`), not grey; the net in the Shohada mosque's windows is thinner.
+- **Reviewed by:** independent scoring of pass 37 by a claude-opus-5-6 worker that did not build it (`reviews/2026-12-23-opus-scores-pass-37.md`, rows in SCORES.csv); this pass answers its findings 5, 6 (mouldings) and 3 (lattices, in part), checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds, this pass / pass 37: opening view 5.7 / 5.6 ms, crossing 3.6 / 3.5 (the lane that stood there before), main gate from the square 4.9 / 5.0, cross lane 6.5 / 6.9: level; the cross lane is still over the 6 ms budget. Walking test: 380 of 657 shops can be entered, as before; 358 of 587 in the 1920s.
+- **Left:** people near the visitor; goods in even rows; the lattices still show a brick wall close behind; the monument seen from the mosque's roof is too narrow beside the minaret (`com-view-of-kazerun-19`); one kind of plaster stain everywhere; empty inferred rooms; riders and moving traffic.
+
 ## 2026-12-23: thirty-seventh pass, the muqarnas of the portal rebuilt; metal-roofed lanes out of line
 - **Changed:** `muqarnas.js` written anew: hanging eight-sided pendants, tier over tier turned by half a side, before a lining with three deep hollows, stars on their undersides, white kites, broad ribs (`com-shohada-bazaar-mosque-of-kazerun-2`), in place of rows of scales. In the metal-roofed lanes each shop front stands up to 15 cm out of line and its wall up to 21 cm higher or lower (`negah-4`, amounts by eye), rafters are no longer quite straight.
 - **Shared libraries:** taken as they are on main (people: the robe no longer comes through the cloak).

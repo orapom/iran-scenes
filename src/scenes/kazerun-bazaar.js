@@ -38,6 +38,7 @@ import { seminaryAt } from './kazerun-bazaar/seminary.js';
 import { packAnimals, animalPosts } from './kazerun-bazaar/pack-animals.js';
 import { uMove } from './bishapur/city/animal.js';
 import { folk } from './kazerun-bazaar/folk.js';
+import { crossing } from './kazerun-bazaar/crossing.js';
 import { goodsBoxes } from './kazerun-bazaar/colliders.js';
 import { lampsOn } from '../lib/sky.js';
 
@@ -57,12 +58,12 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     laneFloor(B, l, roof, old, light);
     if (roof.startsWith('vault')) {
       vaultLane(B, l, roof, { r, wires: !old });
-      for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
+      for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' || l.id === 'east-1b' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
     } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else if (roof === 'flat') mallLane(B, l); else if (l.id === 'abafath') timberLane(B, l); else shedLane(B, l, { r });
     if (!old && l.id === 'main-2') { lifeMat(M); vaultLife(B, l); }
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
-  lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
+  lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; crossing(SB, old); joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
   lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), westCornerAt(M), balustradeAt(M), mallsAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }

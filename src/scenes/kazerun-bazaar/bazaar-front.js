@@ -13,7 +13,7 @@ export const meta = {
   id: 'kazerun-bazaar/bazaar-front', name: { fa: 'نمای بازار در میدان شهدا', en: 'Front of the bazaar on Shohada Square' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 60, d: 5, h: 10 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 6000 },
 };
-const CREAM = [0.84, 0.77, 0.62], GLASS = [0.03, 0.075, 0.17], RUST = ['#b5866f', '#a8735f', '#bd9580', '#a5a29b'].map(hex), BLUE = hex('#8fc0d2'), TOP = 7.2, EDGE = [0.62, 0.68, 0.72], GT = 6.7;   // GT: top of the slab over the gate, 0.6 m above the point of its arch (com-shohada-square-of-kazerun-1)
+const CREAM = [0.84, 0.77, 0.62], GLASS = [0.03, 0.075, 0.17], RUST = ['#b5866f', '#a8735f', '#bd9580', '#a5a29b'].map(hex), BLUE = hex('#8fc0d2'), TOP = 7.2, EDGE = [0.62, 0.68, 0.72], GT = 6.7, MOULD = [[4.86, 0.07], [5.02, 0.12], [6.0, 0.12], [6.19, 0.07], [TOP - 0.3, 0.07], [TOP - 0.14, 0.12]];   // GT: top of the slab over the gate, 0.6 m above the point of its arch (com-shohada-square-of-kazerun-1)
 
 // the upper storey over one shop front f, 4.24 m up
 export const pavement = [];   // the shop fronts on the square: [x, z, outward x, outward z, width], for the crowd
@@ -22,7 +22,7 @@ export function upper(B, f, seed) {
   const P = (u, y, d = 0) => [f.x + f.R[0] * u - f.out[0] * d, y, f.z + f.R[1] * u - f.out[1] * d], hw = f.w / 2, H = B.of('white'), K = B.of('paint'), w = { col: CREAM, lamp: 0.35 }, z = -0.3;
   const face = (b, y0, y1, d, o) => b.quad(P(-hw, y0, d), P(hw, y0, d), P(hw, y1, d), P(-hw, y1, d), o);
   face(H, 4.24, 5.15, z, w); face(H, 6.0, TOP, z, w); face(K, 5.15, 6.0, z + 0.1, { col: GLASS, lamp: 0.15 });
-  for (const y of [5.02, 6.0, TOP - 0.12]) { const c = P(0, 0, z - 0.05); K.box(c[0], y, c[2], f.w, 0.13, 0.16, { yaw: Math.atan2(f.out[0], f.out[1]), col: EDGE, lamp: 0.3, skip: '' }); }
+  for (const [y, h] of MOULD) { const c = P(0, 0, z - 0.05); K.box(c[0], y, c[2], f.w, h, 0.16, { yaw: Math.atan2(f.out[0], f.out[1]), col: BLUE, lamp: 0.3, skip: '' }); }
   for (let i = 0; i <= 3; i++) K.bar(P(-hw + i * f.w / 3, 5.15, z + 0.08), P(-hw + i * f.w / 3, 6.0, z + 0.08), 0.06, { col: EDGE, lamp: 0.3 });
   H.quad(P(-hw, 4.24, 0), P(hw, 4.24, 0), P(hw, 4.24, z), P(-hw, 4.24, z), { ...w, sky: 0.5 }); H.quad(P(-hw, TOP, z), P(hw, TOP, z), P(hw, TOP, 4.4), P(-hw, TOP, 4.4), w); H.quad(P(hw, 4, 4.4), P(-hw, 4, 4.4), P(-hw, TOP, 4.4), P(hw, TOP, 4.4), w);
   for (const e of [-1, 1]) { const q = [P(e * hw, 4, z), P(e * hw, 4, 4.4), P(e * hw, TOP, 4.4), P(e * hw, TOP, z)]; if (e < 0) q.reverse(); H.quad(...q, w); }
@@ -74,7 +74,7 @@ export function gates(B) {
       if (!best || bd < 0.12) continue; const A = e2 < 0 ? best : [g[0], g[2]], C = e2 < 0 ? [g[0], g[2]] : best, W = (y0, y1, m, o, d = 0) => { const L = Math.hypot(C[0] - A[0], C[1] - A[1]), n = [-(C[1] - A[1]) / L * d, (C[0] - A[0]) / L * d]; B.of(m).quad([A[0] + n[0], y0, A[1] + n[1]], [C[0] + n[0], y0, C[1] + n[1]], [C[0] + n[0], y1, C[1] + n[1]], [A[0] + n[0], y1, A[1] + n[1]], o); };
       { const L = Math.hypot(C[0] - A[0], C[1] - A[1]); if (L > 1.6) { const r2 = [(C[0] - A[0]) / L, (C[1] - A[1]) / L], S = (u, y, d = 0) => [(A[0] + C[0]) / 2 + r2[0] * u + r2[1] * d, y, (A[1] + C[1]) / 2 + r2[1] * u - r2[0] * d], h = L / 2 - 0.22, seed = 1 + Math.round(Math.abs(p[0]) + e2);   // a shop comes right up to the gate, its shutter down (negah-2)
         B.of('shutter').quad(S(-h, 0.12, -0.02), S(h, 0.12, -0.02), S(h, 2.62, -0.02), S(-h, 2.62, -0.02), { col: [0.7, 0.72, 0.7], lamp: 0.4 }); for (const e of [-1, 1]) B.of('paint').bar(S(e * h, 0, -0.03), S(e * h, 2.7, -0.03), 0.07, { col: [0.3, 0.31, 0.3], lamp: 0.35 }); B.of('paint').bar(S(-h, 2.7, -0.05), S(h, 2.7, -0.05), 0.2, { col: [0.36, 0.37, 0.35], lamp: 0.35 }); awning(B, S, L / 2, seed % 5 ? seed : seed + 1); } }
-      W(0, 5.15, 'white', w); W(5.15, 6, 'paint', { col: GLASS, lamp: 0.15 }); W(6, TOP, 'white', w); for (const y of [5.08, 6.06, TOP - 0.06]) B.of('paint').bar([A[0], y, A[1]], [C[0], y, C[1]], 0.14, { col: EDGE, lamp: 0.3 }); }
+      W(0, 5.15, 'white', w); W(5.15, 6, 'paint', { col: GLASS, lamp: 0.15 }); W(6, TOP, 'white', w); for (const [y, h] of MOULD) B.of('paint').bar([A[0], y + h / 2, A[1]], [C[0], y + h / 2, C[1]], h + 0.02, { col: BLUE, lamp: 0.3 }); }
   }
 }
 export function build(ctx) { const B = new Bufs(); for (let i = 0; i < 4; i++) upper(B, { x: i * 3.6 - 5.4, z: 0, w: 3.6, R: [1, 0], out: [0, 1] }, i + 1); return B.meshes(mats(ctx), new Group()); }

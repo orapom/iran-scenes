@@ -26,7 +26,7 @@ const near = (x, z, me, pad) => LANES.some((l) => distTo(l.pts, x, z) < l.w / 2 
 export function streets(B, old) {
   const open = [], A = B.of('asphalt'), p = B.of('house'), r = rng(8); posts.length = 0;
   const poly = (P, y, m, col, lamp) => { const v = P.map((q) => new Vector2(q[0], -q[1])), tri = ShapeUtils.triangulateShape(v, []), b = B.of(m), i0 = b.count; for (const q of P) b.v(q[0], y, q[1], 0, 1, 0, q[0], q[1], col, 1, lamp); for (const t of tri) { const [p0, p1, p2] = t.map((k) => v[k]), up = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x) > 0; b.i.push(...(up ? t : [...t].reverse()).map((k) => i0 + k)); } };
-  for (const q of PLACES) if (q.id !== 'coppersmiths' && (q.both || !old)) poly(q.poly, q.id === 'dyers' ? 0 : -0.05, old ? 'earth' : q.id === 'dyers' ? 'terrazzo' : 'asphalt', [1, 1, 1], old ? 0.12 : q.id === 'dyers' ? 0.4 : 0.95);
+  for (const q of PLACES) if (q.id !== 'coppersmiths' && q.id !== 'crossing' && (q.both || !old)) poly(q.poly, q.id === 'dyers' ? 0 : -0.05, old ? 'earth' : q.id === 'dyers' ? 'terrazzo' : 'asphalt', [1, 1, 1], old ? 0.12 : q.id === 'dyers' ? 0.4 : 0.95);
   const built = fronts(old);
   const facade = (a, b, seed, me) => {   // one house front with its shop below and windows above
     const f = front(a, b, { lane: 'street', side: 1, i: 0, depth: 4.4, trade: ['grocer', 'clothes', 'shoes', 'cloth', 'spices', 'pots'][seed % 6], seed }), m = [f.x, f.z]; if ([-1, 0.5, 3].some((k) => [-0.5, 0, 0.5].some((u) => reserved(f.x - f.out[0] * k + f.R[0] * f.w * u, f.z - f.out[1] * k + f.R[1] * f.w * u, old)))) return;
