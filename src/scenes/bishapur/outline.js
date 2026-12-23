@@ -21,13 +21,16 @@ const E_ = [835, 62], S_ = [-272, 905], W_ = [-752, 222], corner = (p) => uv(...
 export const WALL = [RAMPART[RAMPART.length - 1], ...[[686, -203], E_, S_, W_].map(corner), ...[6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 27, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58].map((i) => corner(alongBank[i])), RAMPART[0]];
 export const RING = [...RAMPART, ...WALL.slice(1, -1)];
 // the four gates (four are named in the sources): SW where today's track crosses the ditch (OpenStreetMap's south gate), SE assumed, where
-// the cross street meets the wall, NW at the head of the ancient bridge on the columns' axis (P1), NE through the rampart
+// the main street meets the wall, NW at the head of the ancient bridge on the columns' axis (P1), NE through the rampart
 const out = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; }, BR = WALL.findIndex((p, i) => i > 4 && (p[0] + 5) * (WALL[i + 1][0] + 5) <= 0);
-export const GATES = [{ id: 'sw', at: cross(WALL[3], WALL[4], 1, 0), n: out(WALL[3], WALL[4]) }, { id: 'se', at: cross(WALL[2], WALL[3], 0, 27), n: out(WALL[2], WALL[3]) }, { id: 'nw', at: cross(WALL[BR], WALL[BR + 1], 0, -5), n: out(WALL[BR], WALL[BR + 1]) }, { id: 'ne', at: uv(594.5, -290.1), n: null }];
+export const GATES = [{ id: 'sw', at: cross(WALL[3], WALL[4], 1, 0), n: out(WALL[3], WALL[4]) }, { id: 'se', at: cross(WALL[2], WALL[3], 0, 39.8), n: out(WALL[2], WALL[3]) }, { id: 'nw', at: cross(WALL[BR], WALL[BR + 1], 0, -5), n: out(WALL[BR], WALL[BR + 1]) }, { id: 'ne', at: uv(594.5, -290.1), n: null }];
 
 // street lines (middle, width); seen: read off the satellite picture, the others filled in at the same pitch
 export const US = [-705, -615, -525, -437, -345, -252, -160, -68, 27, 113, 205, 322, 415, 530, 630], VS = [-428, -365, -290, -200, -108, -12, 92, 182, 265, 345, 428, 510];
 export const MAINU = 27, MAINV = -12;
+// the main street runs from the bridge's stump past the columns in one straight line, seen on the satellite picture for some 700 m (and drawn as
+// today's track on the plan of the ruins, P2 plan 9): two degrees off the grid, 22 m NE of the pair's middle. (MAINU is only its name in US.)
+export const MAINK = 0.034, mainU = (v) => 21.8 + MAINK * v;
 export const widthU = (u) => (u === MAINU ? 11 : 5.5), widthV = (v) => (v === MAINV ? 11 : 5.5);
 
 export function inPoly(P, u, v) { let q = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > v) !== (P[j][1] > v) && u < (P[j][0] - P[i][0]) * (v - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) q = !q; return q; }

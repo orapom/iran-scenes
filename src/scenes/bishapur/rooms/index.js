@@ -9,6 +9,7 @@ import { rubbleMat } from './rubble-tex.js';
 import { vault } from './vault.js';
 import { bath } from './bath.js';
 import { ovens } from './oven.js';
+import { turf } from './turf.js';
 import { steps } from './steps.js';
 
 export const meta = { id: 'bishapur/rooms', name: { fa: 'اتاق‌های دورهٔ اسلامی پیرامون ستون‌های یادبود', en: 'Rooms of the Islamic period round the votive columns' }, kind: 'building', place: 'bishapur', made: 'code', size: { w: 52, d: 48, h: 3.7 }, sources: ['NOTES.md#round-the-columns', 'p2-plan9', 'b010', 'b023', 'b041', 'f339'], budget: { tris: 1400000 } };
@@ -22,7 +23,7 @@ export function* rooms(stone, rnd) {
   // the spoil heap's rough stone face (b070, f339, b079)
   for (let k = 0; k < 5200; k++) { const px = 60 + rnd() * 860, py = 40 + rnd() * 235, [x, z] = xz(px, py), h = heap(x, z); if (h < 0.25 + rnd() * 0.3) continue; const s = 0.08 + Math.pow(rnd(), 2.6) * 0.3; if (Math.hypot(x + 19.85, z + 2.44) < 2.2) continue; B.stone(x, B.g(x, z) + s * 0.02, z, s, 0.6, 0.85); if (k % 9 === 0) B.tuft(x + 0.2, B.g(x, z) - 0.02, z, 0.7 + rnd(), rnd() < 0.5); }
   // grass on the rooms' floors, thick along the walls and where no one walks (b023, b082)
-  yield; finish(B, G, stone, mat); G.add(ovens(stone), steps(stone)); yield;
+  yield; finish(B, G, stone, mat); G.add(ovens(stone), steps(stone)); yield; G.add(turf(rnd, B.g, stone)); yield;
   G.userData = { mat, counts: { ms: Math.round(performance.now() - t0), tris: B.I.length / 3, stones: B.stones.length, tufts: B.tufts.length } }; return G;
 }
 // one part alone, for the part viewer

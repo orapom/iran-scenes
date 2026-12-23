@@ -4,7 +4,7 @@
 // ground), lamps: the oil lamps by the doors, in the world's metres.
 import { Group, Mesh, Vector3 } from 'three';
 import { GRID, groundY, CAM } from '../site.js';
-import { GATES, xz, uv } from '../outline.js';
+import { GATES, xz, uv, mainU, MAINK } from '../outline.js';
 import { Geo } from './geo.js';
 import { chunks, DONKEYS, CAMELS, WELL, openRun } from './plan.js';
 import { Shade } from './contact-shade.js';
@@ -32,8 +32,9 @@ export const meta = {
   budget: { tris: 420000 },
 };
 const NEAR = 70, SET = 42;   // from the set view the rows round the square hide what lies behind them: fewer blocks need their rooms
-// where people walk: stretches of the main streets and the ways out of the square (u0, v0, u1, v1 in the city's frame), how many, along u?
-const WALKS = [[23.9, -190, 30.1, -62, 20, 0], [23.9, 34, 30.1, 190, 20, 0], [48, -15.1, 200, -8.9, 22, 1], [-190, -15.1, -48, -8.9, 18, 1]];
+// where people walk: stretches of the main streets and the ways out of the bay: the ground (u, v), how many, which way
+const along = (v0, v1, n) => [[[mainU(v0) - 3.1, v0], [mainU(v0) + 3.1, v0], [mainU(v1) + 3.1, v1], [mainU(v1) - 3.1, v1]], n, Math.atan2(...xz(MAINK, 1))], across = (u0, u1, n) => [[[u0, -15.1], [u1, -15.1], [u1, -8.9], [u0, -8.9]], n, Math.PI / 2 + GRID];
+const WALKS = [along(-190, -36, 22), along(17, 190, 20), across(32, 200, 24), across(-190, -22, 20)];
 export function* completeCity(mat, leaf, bounds, still = false) {
   const root = new Group(), Q = new Group(); root.name = 'city-complete'; Q.rotation.y = GRID; root.add(Q);
   const lm = leafMat(leaf, 0.34); lm.userData.whole = () => leafMat(leaf, 0); const lamps = [], shops = [], list = [], floorOf = (r) => { let y = -1e9; for (const [a, b] of [[0, 1], [2, 1], [0, 3], [2, 3]]) y = Math.max(y, groundY(...xz(r[a], r[b]))); return y + 0.06; };
@@ -53,7 +54,7 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   yield; const door = postern({ core: wm, whole: true }), piers = blockBuilding({ core: wm, whole: true }); root.add(door, piers);
   yield; const beasts = [[DONKEY, DONKEYS], [CAMEL, CAMELS]].map(([A, L]) => herd(A, L.map(([x, z, b, k, on, tone]) => [x, groundY(x, z), z, Math.PI - b * Math.PI / 180, k, on, tone]))); root.add(...beasts);
   for (const h of beasts) h.userData.onready = () => root.userData.onready?.();
-  root.userData.people = null; townsfolk(groundY, WALKS.map(([a, b, c, d, n, al], i) => [[[a, b], [c, b], [c, d], [a, d]].map(([u, v]) => xz(u, v)), n, 60 + i, al ? Math.PI / 2 + GRID : GRID]), still, shops.filter((s) => s[0] !== undefined).map(([u, , v, du, dv, w]) => { const [x, z] = xz(u, v), [a, b] = xz(du, dv); return [x, z, a, b, w]; })).then((p) => { root.userData.people = p; p.onchange = () => root.userData.onready?.();   // (their shadows go with them)
+  root.userData.people = null; townsfolk(groundY, WALKS.map(([P, n, way], i) => [P.map(([u, v]) => xz(u, v)), n, 60 + i, way]), still, shops.filter((s) => s[0] !== undefined).map(([u, , v, du, dv, w]) => { const [x, z] = xz(u, v), [a, b] = xz(du, dv); return [x, z, a, b, w]; })).then((p) => { root.userData.people = p; p.onchange = () => root.userData.onready?.();   // (their shadows go with them)
     root.add(...p.groups); root.userData.onpeople?.(p); root.userData.onready?.(); });
   const E = new Vector3(), dist = (b) => Math.hypot(Math.max(b[0] - E.x, E.x - b[2], 0), Math.max(b[1] - E.z, E.z - b[3], 0), Math.max(0, E.y - 8));
   const wake = (q) => { if (!q.near) { q.near = make(q.c, true); q.near.visible = false; Q.add(q.near); } return q.near; };

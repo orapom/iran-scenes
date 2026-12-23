@@ -16,12 +16,14 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { inStreet, digDist, dugLook, heap, digNorth } from './dig.js';
+import { growth } from './rooms/turf.js';
+import { rubble } from './rooms/rubble-tex.js';
 import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
 import { weight as gorgeWeight, scree, screeAt } from './gorge/plan.js';
 import { gorgeLook } from './gorge/look.js';
 import { bankLook, fieldLook, parcel, across, beside, threadAt, WEST, COURSE, share } from './bank/course.js';
-import { STATE, inCity } from './outline.js';
+import { STATE, inCity, xz as cityXZ } from './outline.js';
 import { inHill } from './fortress/plan.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { taken } from './neighbours/plan.js';
@@ -98,8 +100,10 @@ function lookOf(x, z, y, slope, curv, out) {
     const pd = pathDist(x, z); if (pd < 3) out.lerp(C.path, (1 - sstep(0.6, 2.4, pd)) * 0.85);
     { const k = digNorth(x, z); if (k > 0) out.lerp(tmp.setRGB(0.62, 0.55, 0.45).multiplyScalar(0.8 + f * 0.4), k * 0.85); }
     if (d0 < 62) {   // the digs: the court and lanes in pale grey-buff grit, the rooms' floors earth and spring grass, the field round them grassy (b010, b023, b079)
-      const k = dugLook(x, z), g2 = fbm(x * 0.3 + 4, z * 0.3, 3); if (k <= 0) out.lerp(tmp.setRGB(0.27, 0.25, 0.115), 0.55 * sat((g2 - 0.3) * 3) * (1 - sstep(44, 62, d0)) * sat((pd - 0.8) / 2)); else if (k > 0.5) out.lerp(tmp.setRGB(0.9, 0.725, 0.545).multiplyScalar(0.86 + f * 0.28), sat(k * 1.3) * (1 - 0.4 * sat((g2 - 0.6) * 6))); else out.lerp(tmp.setRGB(0.42, 0.375, 0.25), 0.7);
-      if (k <= 0.5) out.lerp(tmp.setRGB(0.95, 0.76, 0.52).multiplyScalar(0.8 + f * 0.4), sstep(0.45, 0.8, slope) * 0.85);
+      const k = dugLook(x, z), gr = growth(x, z, k), edge = 1 - sstep(44, 62, d0);
+      if (k > 0.5) out.lerp(tmp.setRGB(0.61, 0.525, 0.405).multiplyScalar(0.84 + f * 0.3), sat(k * 1.3)); else if (k > 0) out.lerp(tmp.setRGB(0.42, 0.355, 0.25), 0.7);
+      if (slope > 0.45) out.lerp(tmp.setRGB(0.5, 0.4, 0.28).multiplyScalar(0.75 + f * 0.5), sstep(0.45, 0.8, slope) * 0.9);
+      out.lerp(tmp.setRGB(0.235, 0.21, 0.085).lerp(C.straw, sat((m - 0.45) * 3) * 0.45), gr * 0.72 * edge * (1 - 0.8 * sstep(0.5, 0.85, slope)) * sat((pd - 0.8) / 2));
       const hp = k <= 0 ? heap(x, z) : 0; if (hp > 0.1) out.lerp(tmp.setRGB(0.5, 0.46, 0.38), sat(hp) * 0.75 * sat((f - 0.2) * 3)); }
   } else if (STATE.complete && beside(x, z)) { out.copy(C.dust).lerp(C.straw, sat((m - 0.38) * 2.4) * 0.8); fieldLook(x, z, fbm, out, true);   // the strip between the wall and the river
   } else {
@@ -158,8 +162,8 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
 }
 
 const v3 = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(', ')})`;
-// the complete city's square: the ways people walk, from the W street past the columns' N side and across in front of them
-const WALKS = [[-26, 1, -9, -5], [-9, -5, 4, -8.5], [4, -8.5, 16, -8], [-9, -5, -6, 6], [-6, 6, 2, 15], [-9, -5, -11, -18]];
+// the complete city: the ways people walk about the monument beside the two streets (outline.js's frame): off the cross street, round the platform, to the well and the doors S of it
+const WALKS = [[-26, -8, -5.2, -4.8], [-5.2, -4.8, 5, -4.4], [5, -4.4, 16, -2.6], [-5.2, -4.8, -5.4, 4.2], [-5.4, 4.2, 3.5, 9.6], [5, -4.4, 5.6, 3], [5.6, 3, 3.5, 9.6], [3.5, 9.6, 18, 7], [-5.4, 4.2, -24, 7]].map(([a, b, c, d]) => [...cityXZ(a, b), ...cityXZ(c, d)]);
 const STRAW = `
         // short straws lying about, one a cell of 17 cm at most, two lays; averaged out once thinner than a pixel
         float strawF(vec2 p, float dens, float px) { float s = 0.0; for (int k = 0; k < 2; k++) { vec2 q = p / 0.17 + float(k) * vec2(0.47, 0.53), i = floor(q); float h = hash2(i + float(k) * 7.3); if (h < dens) { float a = h / dens * 6.2832, c = cos(a), e = sin(a); vec2 d = fract(q) - 0.5; d = vec2(c * d.x + e * d.y, c * d.y - e * d.x); s = max(s, (1.0 - smoothstep(0.007, 0.014 + px, abs(d.y + 0.35 * d.x * d.x))) * (1.0 - smoothstep(0.12 + 0.24 * fract(h * 91.7), 0.16 + 0.24 * fract(h * 91.7), abs(d.x))) * (0.45 + 0.55 * fract(h * 37.1))); } } return mix(s, dens * 0.03, smoothstep(0.08, 0.3, px)); }
@@ -168,9 +172,9 @@ const STRAW = `
 function terrainMaterial(groundTex, noise, band = false) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   const whole = STATE.complete;   // (kept: the shader may be made later, while the other state is being built)
-  if (whole) mat.userData.shade = { value: new Color(1, 1, 1) };
+  mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; if (whole) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
+    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; sh.uniforms.uShade = mat.userData.shade; { const r = whole ? null : rubble(); sh.uniforms.uRub = { value: r?.mapB ?? null }; sh.uniforms.uRubN = { value: r?.normalB ?? null }; } if (whole) { sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -178,11 +182,11 @@ function terrainMaterial(groundTex, noise, band = false) {
         vCol = aCol; vRock = aRock; vBed = aBed; vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNW = normalize(mat3(modelMatrix) * objectNormal);
         vDist = -mvPosition.z;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uGround, uGroundN; uniform sampler2D uNoise; uniform sampler2D uGravel;
+        uniform sampler2D uGround, uGroundN; uniform sampler2D uNoise; uniform sampler2D uGravel; uniform sampler2D uRub, uRubN;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH; vec2 gSl;${whole ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
+        float tH; vec2 gSl; uniform vec3 uShade;${whole ? '\n' + lampGLSL + '\n' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -209,6 +213,16 @@ function terrainMaterial(groundTex, noise, band = false) {
             float gl = dot(vCol, vec3(0.34)), gm = inG * smoothstep(0.27, 0.42, gl), bed = smoothstep(0.6, 0.72, gl); if (gm > 0.0) { mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); float z1 = 1.0 / mix(1.5, 4.2, step(0.5, bed)), z2 = 1.0 / 12.0;   // (the path: finer)
               vec4 s1 = textureGrad(uGravel, vW.xz * z1, gdx * z1, gdy * z1), s2 = textureGrad(uGravel, R1 * vW.xz * z2, R1 * gdx * z2, R1 * gdy * z2); float big = smoothstep(0.36, 0.66, gB.g * 0.6 + gn0.r * 0.5) * bed; vec4 st = mix(s1, s2, big);
               ground = mix(ground, vCol * mix(0.6 + 0.76 * st.r, 0.42 + 1.12 * st.r, bed) * mix(vec3(0.95, 0.98, 1.04), vec3(1.07, 1.0, 0.9), st.g), gm); gSl = gm * smoothstep(90.0, 10.0, vDist) * mix(s1.ba - 0.5, (s2.ba - 0.5) * R1, big) * 1.5; } }
+${whole ? '' : `
+          { // today, round the columns: grit and small stones on the trodden court; on the field about it a carpet of rubble with grass between (b010, b023); bare earth full of stones on the cut sides of the digs
+            float dc = length(vW.xz); if (dc < 330.0) { vec4 w2 = texture2D(uNoise, vW.xz * 0.033 + 0.1), w3 = texture2D(uNoise, vW.xz * 0.21); float lum = dot(vCol, vec3(0.34)), gy = clamp((vCol.g / max(vCol.r, 0.01) - 0.83) * 9.0, 0.0, 1.0), cut = (1.0 - smoothstep(0.66, 0.84, nW0.y)) * (1.0 - smoothstep(40.0, 60.0, dc)), court = smoothstep(0.34, 0.44, lum) * (1.0 - smoothstep(38.0, 48.0, dc)) * (1.0 - cut);
+              mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); vec2 side = vec2(abs(nW0.x) > abs(nW0.z) ? vW.z : vW.x, vW.y); vec4 s1 = textureGrad(uRub, vW.xz / 2.3, gdx / 2.3, gdy / 2.3), s2 = textureGrad(uRub, R1 * vW.xz / 7.1, R1 * gdx / 7.1, R1 * gdy / 7.1);
+              vec2 n1 = textureGrad(uRubN, vW.xz / 2.3, gdx / 2.3, gdy / 2.3).xy - 0.5, n2 = textureGrad(uRubN, R1 * vW.xz / 7.1, R1 * gdx / 7.1, R1 * gdy / 7.1).xy - 0.5; float g1 = dot(s1.rgb, vec3(0.34));
+              float grit = smoothstep(0.35, 0.65, w3.g * 0.6 + w2.r * 0.5); ground = mix(ground, vCol * mix(vec3(0.86 + 0.5 * (w3.r - 0.4)), 0.42 + 1.55 * s1.rgb, 0.35 + 0.5 * grit), court * (1.0 - 0.5 * gy)); gSl += court * (0.3 + 0.7 * grit) * smoothstep(40.0, 5.0, vDist) * n1 * 0.7;
+              float fm = smoothstep(9.0, 26.0, dc) * (1.0 - smoothstep(220.0, 330.0, dc)) * (1.0 - court) * (1.0 - cut) * (1.0 - smoothstep(0.44, 0.52, lum)), rub = smoothstep(0.42, 0.62, w2.g * 0.7 + w3.r * 0.42), st = smoothstep(0.42, 0.62, s2.a);
+              vec3 mat1 = mix(vec3(0.12, 0.115, 0.05), vec3(0.3, 0.25, 0.13), smoothstep(0.3, 0.68, w3.g * 0.65 + g1 * 0.6)); mat1 = mix(mat1, s2.rgb * 0.95, st * (0.15 + 0.85 * rub));
+              ground = mix(ground, mat1, fm * 0.75); gSl += fm * st * smoothstep(80.0, 10.0, vDist) * n2 * R1 * 1.2;
+              if (cut > 0.0) ground = mix(ground, texture2D(uRub, side / 3.2).rgb * vec3(0.95, 0.88, 0.8) * (0.7 + 0.5 * w2.r), cut * 0.92); } }`}
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
@@ -220,11 +234,16 @@ ${whole ? `
               float wk = (1.0 - smoothstep(0.2, 2.2, wd + (w1.g - 0.5) * 2.2 + (gn.r - 0.5) * 1.6)) * (1.0 - smoothstep(24.0, 34.0, dc));
               ground = mix(ground, vCol * vec3(1.2, 1.16, 1.12) * (0.88 + 0.25 * gA.r), wk * 0.75);
               }
-            float su = vW.x * 0.81915 - vW.z * 0.57358, sv = vW.x * 0.57358 + vW.z * 0.81915, md = min(abs(su - 27.0), abs(sv + 12.0));
-            if (md < 7.0 && dc > 26.0 && dc < 420.0) { // the two main streets: a paler way worn down the middle, two shallow tracks in it, dust swept to the walls, a dark gutter line off the middle
-              float al = abs(su - 27.0) < abs(sv + 12.0) ? sv : su, wob = (texture2D(uNoise, vec2(al * 0.011, 0.3)).r - 0.5) * 2.6, e = md + (w1.g - 0.5) * 1.6 + (gn.r - 0.5) * 0.9, k = smoothstep(26.0, 40.0, dc);
-              float mid = 1.0 - smoothstep(1.4, 3.6, e), sd = abs(su - 27.0) < abs(sv + 12.0) ? su - 27.0 : sv + 12.0, rt = exp(-pow((abs(sd + wob * 0.35) - 0.72) / 0.13, 2.0)) * smoothstep(0.5, 0.75, gn.b + w1.r * 0.35), gt = exp(-pow((sd - 3.1 - wob * 0.25) / 0.16, 2.0));
-              ground = mix(ground, vCol * vec3(1.26, 1.2, 1.12) * (0.85 + 0.3 * gA.r), mid * 0.7 * k); ground *= 1.0 - (0.12 * rt * fade + 0.17 * gt * smoothstep(0.35, 0.6, gn.g + w1.r * 0.2)) * k; tH -= (0.02 * rt + 0.02 * gt) * k * fade; }
+            float mu, su = vW.x * 0.81915 - vW.z * 0.57358, sv = vW.x * 0.57358 + vW.z * 0.81915; mu = 21.8 + 0.034 * sv; float md = min(abs(su - mu), abs(sv + 12.0));
+            if (md < 7.0 && dc < 420.0) { // the two main streets: a paler way worn down the middle, two shallow tracks in it, dust swept to the walls, a dark gutter line off the middle
+              float al = abs(su - mu) < abs(sv + 12.0) ? sv : su, wob = (texture2D(uNoise, vec2(al * 0.011, 0.3)).r - 0.5) * 2.6, e = md + (w1.g - 0.5) * 1.6 + (gn.r - 0.5) * 0.9, k = 1.0, main = abs(su - mu) < abs(sv + 12.0) ? 1.0 : 0.6;
+              float mid = 1.0 - smoothstep(1.4, 3.6, e), sd = abs(su - mu) < abs(sv + 12.0) ? su - mu : sv + 12.0, rt = exp(-pow((abs(sd + wob * 0.35) - 0.72) / 0.15, 2.0)) * smoothstep(0.42, 0.7, gn.b + w1.r * 0.35) + 0.7 * exp(-pow((abs(sd - 1.9 + wob * 0.5) - 0.7) / 0.14, 2.0)) * smoothstep(0.5, 0.75, gn.r + w1.b * 0.35), gt = exp(-pow((sd - 3.1 - wob * 0.25) / 0.16, 2.0));
+              ground = mix(ground, vCol * vec3(1.26, 1.2, 1.12) * (0.85 + 0.3 * gA.r), mid * 0.8 * k); rt *= main; ground *= 1.0 - (0.3 * rt * fade + 0.17 * gt * smoothstep(0.35, 0.6, gn.g + w1.r * 0.2)) * k; tH -= (0.02 * rt + 0.02 * gt) * k * fade; }
+            if (dc < 60.0) { // where a street runs along the open bay: the line of its fronts goes on in the ground, a low ridge of trodden dust with small stones and litter pushed out of the way
+              float wv = (gn.r - 0.5) * 0.9 + (w1.g - 0.5) * 0.8, e1 = abs(sv + 6.5 + wv) + 40.0 * (step(su, -29.0) + step(mu - 5.0, su)), e2 = abs(su - mu + 5.5 + wv) + 40.0 * (step(sv, -6.0) + step(12.0, sv)), ed = min(e1, e2), rd = 1.0 - smoothstep(0.05, 0.75, ed);
+              vec2 sq = vW.xz / 0.11 + (vec2(gA.r, gB.g) - 0.4) * 1.6, si = floor(sq), sf = fract(sq) - 0.5; float sh2 = hash2(si + 11.0), sr = 0.1 + 0.24 * hash1(sh2 * 71.0), sa = sh2 * 40.0, lit = dot(sf, vec2(0.75, -0.66)) / sr; sf = vec2(cos(sa) * sf.x + sin(sa) * sf.y, cos(sa) * sf.y - sin(sa) * sf.x) * vec2(0.8, 1.35);
+              float pb = sh2 < 0.3 * rd * smoothstep(0.3, 0.6, w1.a + 0.3 * gn.b) + 0.007 ? 1.0 - smoothstep(sr, sr + 0.1 + gpx * 12.0, abs(sf.x) * 0.6 + length(sf) * 0.55) : 0.0;
+              float bay = step(-6.5, sv) * step(su, mu - 5.5); ground *= 1.0 - 0.13 * bay * (0.6 + 0.8 * w1.b); ground = mix(ground, vCol * vec3(0.8, 0.74, 0.66), rd * 0.55); ground = mix(ground, vCol * vec3(1.0, 0.95, 0.88) * (0.62 + 0.45 * hash1(sh2 * 13.0)) * (1.0 + 0.4 * clamp(lit, -1.0, 1.0)), pb * 0.85); tH += 0.03 * rd + 0.02 * pb; }
             if (dc < 62.0 || (md < 6.0 && gpx < 0.02)) { // where the animals stand: trampled straw and dung; a few straws everywhere; wet earth round the well
               float hy = 0.0, spx = gpx * 15.3; ${[...DONKEYS, ...CAMELS].map(([x, z]) => `hy = max(hy, 1.0 - smoothstep(0.3, 2.7, length(vW.xz - vec2(${x.toFixed(1)}, ${z.toFixed(1)})) + (w1.a - 0.5) * 2.4 + (gn.r - 0.5) * 1.2));`).join(' ')}
               vec2 wl = vW.xz - vec2(${WELL[0].toFixed(1)}, ${WELL[1].toFixed(1)}); float wet = 1.0 - smoothstep(1.0, 2.5, length(wl) + (gn.r - 0.5) * 1.5 + (w1.g - 0.5) * 1.4);
@@ -239,7 +258,7 @@ ${whole ? `
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
           sp *= 1.0 - clamp(-vBed, 0.0, 1.0); sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${whole ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
-          sp *= smoothstep(58.0, 95.0, length(vW.xz));   // (round the columns the ground has its own stones and tufts)
+          sp *= smoothstep(${whole ? '58.0, 95.0' : '30.0, 55.0'}, length(vW.xz));   // (round the columns the ground has its own stones and tufts)
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
@@ -341,7 +360,8 @@ ${whole ? `
       // (complete) the shade on the bare earth keeps the earth's own brown: the sky's blue on it turned it green
       .replace('#include <lights_fragment_end>', whole ? `#include <lights_fragment_end>
         { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }
-        if (uLampOn > 0.01 && vDist < 90.0) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.2) * (1.1 * uLampOn * lampLight(vW, normalize(vNW)));   // the oil lamps' pools on the ground` : '#include <lights_fragment_end>')
+        if (uLampOn > 0.01 && vDist < 90.0) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.2) * (1.1 * uLampOn * lampLight(vW, normalize(vNW)));   // the oil lamps' pools on the ground` : `#include <lights_fragment_end>
+        { float nearC = (1.0 - rock) * (1.0 - smoothstep(60.0, 130.0, length(vW.xz))); if (nearC > 0.0) { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.75 * nearC); } }   // (today: round the columns only)`)
       .replace('#include <normal_fragment_maps>', `
         {
           vec3 dpx = dFdx(vW), dpy = dFdy(vW);
@@ -352,7 +372,7 @@ ${whole ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  const key = 'bsp-terrain-21' + (band ? 'b' : '') + (whole ? 'c8' : ''); mat.customProgramCacheKey = () => key;
+  const key = 'bsp-terrain-24' + (band ? 'b' : '') + (whole ? 'c10' : ''); mat.customProgramCacheKey = () => key;
   return mat;
 }
 
@@ -534,7 +554,7 @@ export function cover(rnd, stoneMaterial, free = null) {
     im.receiveShadow = true; out.push(im);
   });
   // ---- weeds: low green rosettes and thistle clumps (wider leaves) and yellow flower heads
-  const weeds = scatter(rnd, free ? 160 : 2600, 3.2, free ? 60 : 90, trodden), wg = tuftGeometry(rnd, 7, 0.07, 0.18, 0.02);
+  const weeds = scatter(rnd, free ? 160 : 2600, 3.2, free ? 60 : 90, trodden), wg = tuftGeometry(rnd, 12, 0.05, 0.15, 0.009);
   const wm = new InstancedMesh(wg, swayMat(0.8), weeds.length);
   weeds.forEach(([x, z, r], i) => {
     const s = (0.8 + rnd() * 0.8) * (1 + r * 0.01);
@@ -542,7 +562,7 @@ export function cover(rnd, stoneMaterial, free = null) {
     cl.setRGB(0.3, 0.4, 0.14).lerp(new Color(0.52, 0.5, 0.25), rnd() * 0.7); wm.setColorAt(i, cl);
   });
   wm.receiveShadow = true; out.push(wm);
-  const flowers = scatter(rnd, free ? 30 : 1400, 3.2, 70, (x, z) => trodden(x, z) && fbm(x * 0.13 + 4, z * 0.13, 2) > 0.5);
+  const flowers = scatter(rnd, free ? 30 : 1400, 3.2, 70, (x, z) => trodden(x, z) && fbm(x * 0.13 + 4, z * 0.13, 2) > 0.5).filter(([x, z]) => free || dugLook(x, z) <= 0);
   const fg = new IcosahedronGeometry(0.035, 0); fg.deleteAttribute('uv'); fg.setAttribute('aT', new Float32BufferAttribute(new Float32Array(fg.attributes.position.count).fill(1), 1));
   const fm = new InstancedMesh(fg, swayMat(0.7), flowers.length);
   flowers.forEach(([x, z, r], i) => {
@@ -555,7 +575,7 @@ export function cover(rnd, stoneMaterial, free = null) {
   const stones = scatter(rnd, free ? 260 : 6000, 3.0, free ? 60 : 220, (x, z) => (free ? free(x, z, 0) : true) && fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && (free || (pathDist(x, z) > 0.8 && (STATE.complete || Math.hypot(x, z) > 60 || digDist(x, z) > 0.9))));   // the street round the columns is swept (city part, dig.js)
   // the near ones (within 30 m) get the triplanar limestone, the rest a plain matt stone (they are a few pixels)
   const sg = [rockGeo(rnd, 1), rockGeo(rnd, 1), rockGeo(rnd, 0), rockGeo(rnd, 0)];
-  const nearS = stones.filter((p) => p[2] < 30), farS = stones.filter((p) => p[2] >= 30), half2 = Math.ceil(nearS.length / 2), half3 = Math.ceil(farS.length / 2);
+  const nearS = stones.filter((p) => p[2] < (free ? 30 : 46)), farS = stones.filter((p) => p[2] >= (free ? 30 : 46)), half2 = Math.ceil(nearS.length / 2), half3 = Math.ceil(farS.length / 2);
   const plainStone = new MeshStandardMaterial({ color: 0xcbbfa6, roughness: 0.92 });
   const sets = [[nearS.slice(0, half2), stoneMaterial], [nearS.slice(half2), stoneMaterial], [farS.slice(0, half3), plainStone], [farS.slice(half3), plainStone]];
   sg.forEach((g, gi) => {

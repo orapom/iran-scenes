@@ -2,25 +2,27 @@
 // the open square round the columns. Which plot is a garden, how
 // big each house is and where its door stands is made up (no ordinary house has been published, NOTES.md); the streets, the
 // walls are not. Everything in the city grid's frame (u, v).
-import { RING, GATES, US, VS, widthU, widthV, inPoly, edgeDist, uv } from '../outline.js';
+import { RING, GATES, US, VS, widthU, widthV, inPoly, edgeDist, uv, xz, MAINU, mainU } from '../outline.js';
 import { CAM } from '../site.js';
 
 const D2R = Math.PI / 180;
 export function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
-// ---- the open square round the columns: they stood free, at the crossing of the two main streets, and the text on one of them names a statue of the
-// king before them. What stood round it in 270 is not known (the rooms dug there are of Islamic times: rooms/plan.js), so the ground is left open as
-// far as the blocks of the street grid reach; how large the square was is assumed. [u0, v0, u1, v1]
-export const SQUARE = [-36, -19, 21.5, 34];
+// ---- the ground round the columns: they stood where the two main streets met (the encyclopaedia, NOTES.md), beside the one that runs to the
+// bridge. No source gives the size of the open ground there or says what stood on it in 270 (the rooms dug there are of Islamic times: rooms/plan.js).
+// ASSUMED: a bay S of the cross street and W of the main one, as deep as the monument and a way round it need. [u0, v0, u1, v1], the cross street included
+export const SQUARE = [-30, -17.5, 17.7, 12];
 const inSquare = (u, v, m = 0) => u > SQUARE[0] - m && u < SQUARE[2] + m && v > SQUARE[1] - m && v < SQUARE[3] + m, CU = uv(CAM.x, CAM.z);
 // the palace and the temple keep their own ground (their walls and rooms are in ../palace/ and ../temple/)
 export const ROYAL = [430, 66, 668, 236];
 const HEAD = GATES[2].at;   // open ground inside the bridge gate, over to the cross street
-const taken = (u, v) => (v < HEAD[1] + 42 && u > HEAD[0] - 14 && u < 33) || inSquare(u, v) || Math.hypot(u - CU[0], v - CU[1]) < 11 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
+const taken = (u, v) => (v < HEAD[1] + 42 && u > HEAD[0] - 14 && u < mainU(v) + 6) || Math.hypot(u - CU[0], v - CU[1]) < 7 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
 
-// the animals of the square (complete.js): [x, z, turn (compass bearing they face), size, loaded, tone]; the well: x, z, bearing
-export const DONKEYS = [[-1.4, -7.3, 200, 1, 1, 1], [-6.6, -7.4, 60, 0.96, 0, 0.85], [11.7, -0.2, 330, 1.02, 1, 1.12], [-21.5, 9.5, 20, 0.98, 1, 0.95], [-2.0, -30.5, 170, 1, 1, 1.05]], CAMELS = [[5.6, -6.6, 255, 1, 1, 1], [26.2, -40.2, 250, 0.96, 0, 0.88], [22.5, -44.5, 340, 1, 1, 1.08]];
-export const WELL = [-5.4, -11.2, 150];
+// the animals (complete.js): [x, z, turn (compass bearing they face), size, loaded, tone], and the well: x, z, bearing. Placed in the streets' frame: a small caravan on
+// its way to the bridge, a donkey in the bay, one at the well, others by the way
+const put = (u, v, ...q) => [...xz(u, v).map((c) => Math.round(c * 100) / 100), ...q];
+export const DONKEYS = [put(-6.6, 6.2, 20, 1, 1, 1), put(8.0, -4.3, 95, 0.96, 0, 0.85), put(-25, 4.5, 60, 1.02, 1, 1.12), put(-1.2, -14.6, 238, 0.98, 1, 0.95), put(24.6, -31, 145, 1, 1, 1.05)], CAMELS = [put(21.0, 0.5, 323, 1, 1, 1), put(21.4, 5.4, 326, 0.97, 1, 0.9), put(21.9, 10.6, 322, 1.02, 1, 1.08)];
+export const WELL = put(11, -1.2, 150);
 // ---- the plots of one block; st: which of its sides (u0, v0, u1, v1) lie on a street or lane
 function split(r, st, R, max, out) {
   const w = r[2] - r[0], d = r[3] - r[1], big = Math.max(w, d);
@@ -40,8 +42,10 @@ export function chunks() {
   if (CHUNKS) return CHUNKS;
   const L = (list, w, lo, hi) => [[lo, 20], ...list.map((x) => [x, w(x) / 2]), [hi, 20]], Us = L(US, widthU, -760, 700), Vs = L(VS, widthV, -545, 610), out = [], OLD = 12; let id = 0;   // (OLD: rows of blocks before the wall moved out to the river and the ditch: the numbers, and with them the houses, stay as they were)
   for (let i = 0; i < Us.length - 1; i++) for (let j = 0; j < Vs.length - 1; j++) {
-    const box = [Us[i][0] + Us[i][1], Vs[j][0] + Vs[j][1], Us[i + 1][0] - Us[i + 1][1], Vs[j + 1][0] - Vs[j + 1][1]]; id = j < OLD ? i * OLD + j + 1 : 1000 + i; if (box[2] - box[0] < 12 || box[3] - box[1] < 12) continue;
-    const R = rng(7000 + id * 31), near = Math.hypot(Math.max(box[0], -box[2], 0), Math.max(box[1], -box[3], 0)) < 60, list = []; split(box, [1, 1, 1, 1], R, near ? 21 : 31, list);
+    const cu = (k) => (Us[k][0] === MAINU ? mainU((Vs[j][0] + Vs[j + 1][0]) / 2) : Us[k][0]), box = [cu(i) + Us[i][1], Vs[j][0] + Vs[j][1], cu(i + 1) - Us[i + 1][1], Vs[j + 1][0] - Vs[j + 1][1]]; id = j < OLD ? i * OLD + j + 1 : 1000 + i; if (box[2] - box[0] < 12 || box[3] - box[1] < 12) continue;
+    const R = rng(7000 + id * 31), near = Math.hypot(Math.max(box[0], -box[2], 0), Math.max(box[1], -box[3], 0)) < 60, list = [], max = near ? 21 : 31, Q = SQUARE;
+    if (box[0] < Q[0] && box[2] > 0 && box[1] < 0 && box[3] > Q[3]) { split([box[0], box[1], Q[0], box[3]], [1, 1, 0, 1], R, max, list); split([Q[0] + 0.01, Q[3], box[2], box[3]], [0, 1, 1, 1], R, max, list); }   // (the bay cut out of its block)
+    else split(box, [1, 1, 1, 1], R, max, list);
     const plots = [];
     for (const p of list) {
       const [a, b, c, d] = p.r, cu = (a + c) / 2, cv = (b + d) / 2; let ok = c - a > 9 && d - b > 9;
@@ -64,4 +68,4 @@ export function openRun(p, i) {
   return best;
 }
 // free ground for a few weeds and pebbles near the columns; m: 1 only at the wall feet
-export function free(x, z, m) { const [u, v] = uv(x, z); if (Math.hypot(x, z) < 4.6) return false; if (m && inSquare(u, v, -1.5)) return false; for (const c of chunks()) { const b = c.box; if (u > b[0] - 1 && u < b[2] + 1 && v > b[1] - 1 && v < b[3] + 1) for (const p of c.plots) if (u > p.r[0] - 0.2 && u < p.r[2] + 0.2 && v > p.r[1] - 0.2 && v < p.r[3] + 0.2) return false; } return true; }
+export function free(x, z, m) { const [u, v] = uv(x, z); if (Math.hypot(x, z) < 4.6) return false; if (m && (inSquare(u, v, -1.5) || Math.abs(u - mainU(v)) < 4.3 || Math.abs(v + 12) < 4.3)) return false; for (const c of chunks()) { const b = c.box; if (u > b[0] - 1 && u < b[2] + 1 && v > b[1] - 1 && v < b[3] + 1) for (const p of c.plots) if (u > p.r[0] - 0.2 && u < p.r[2] + 0.2 && v > p.r[1] - 0.2 && v < p.r[3] + 0.2) return false; } return true; }

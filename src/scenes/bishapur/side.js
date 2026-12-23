@@ -136,7 +136,7 @@ export function* build(ctx, stage) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
-    shadeNight: new Color(7.0, 10.2, 22.5), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
+    shadeNight: new Color(7.0, 10.2, 22.5), shadeRuin: new Color(0.95, 1.25, 2.3), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(), gorge: new Color(), gorgeN: new Color(0.17, 0.215, 0.33),
     bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.1, 0.125, 0.18), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
@@ -186,7 +186,7 @@ export function* build(ctx, stage) {
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
       if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
-      if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
+      if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(whole ? K.shadeNight : K.shadeRuin, night);
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
       RB.applyColors(col, night, K.gorge);

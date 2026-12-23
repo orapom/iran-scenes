@@ -10,17 +10,23 @@ import { alone } from './assemble.js';
 export const meta = { id: 'bishapur/rooms-bath', name: { fa: 'گرمابهٔ کنار ستون‌ها', en: 'Bath by the columns' }, kind: 'building', place: 'bishapur', made: 'code', size: { w: 8.1, d: 7.6, h: 2.9 }, sources: ['p2-plan9', 'p2-sketch1', 'f280'], budget: { tris: 75000 } };
 const F = 0.95, PIT = 0.35;   // the rooms' floor, and the ground the piers stand on
 export function bath(B, brick) {
-  const top = (s, h = 2.75) => (u) => h + (fbm(u * 1.2 + s, 3.3, 2) - 0.5) * 0.7, niche = (x, w, depth, spring = 0.75, rise = 0.75) => ({ x, sill: F + 0.02, w: w / K, spring, rise, pointed: true, depth: depth / K });
-  const E = 0.12, face = (x0, y0, x1, y1, holes, s, h, lid = 0) => { const l = Math.hypot(x1 - x0, y1 - y0) / (E * K), ex = (x1 - x0) / l, ey = (y1 - y0) / l; for (const q of holes) if (!q.moved) { q.x += E; q.moved = true; }   // (each runs on into its neighbours, so no slit opens at the corners)
-    archWall(B, { a: xz(x0 - ex, y0 - ey), b: xz(x1 + ex, y1 + ey), y0: 0.2, step: 0.055, vault: lid ? 2.42 : 0, top: top(s, h), holes, seed: s, depth: 0.9, lid, earth: 0.2, tone: 1.04 }); };
-  // (its three doors have lost their heads and stand open to the top)
-  // (each face with its left end first, as one stands in the room before it)
-  // room 1: its niches SE and SW, the pipes' wall NE, the back NW
-  face(1160, 249, 1092, 249, [niche((1160 - 1125.5) / K, 31, 23)], 21, 2.7, 1.0); face(1092, 249, 1092, 176, [niche((249 - 210.5) / K, 37, 25)], 22, 2.95, 1.0); face(1160, 176, 1160, 249, [{ x: (212.5 - 176) / K, sill: F, w: 19 / K, spring: 2.2, rise: 0.3, depth: 20 / K, open: true }], 23, 2.5); face(1092, 176, 1160, 176, [], 24, 3.0);
-  // room 2
-  face(1256, 249, 1180, 249, [niche((1256 - 1214.5) / K, 35, 20)], 25, 2.6, 1.0); face(1256, 176, 1256, 249, [niche((213 - 176) / K, 44, 26, 0.7, 0.95)], 26, 2.95, 1.1); face(1180, 249, 1180, 176, [{ x: (249 - 212.5) / K, sill: F, w: 19 / K, spring: 2.2, rise: 0.3, depth: 0.02, open: true }], 27, 2.5); face(1180, 176, 1256, 176, [{ x: (1218.5 - 1180) / K, sill: F, w: 21 / K, spring: 2.3, rise: 0.3, depth: 21 / K, open: true }], 28, 2.9);
-  // the masses behind the faces: their tops, seen from above
-  for (const [a, b, c, d, t, h] of [[1170, 180, 1170, 198, 14, 2.45], [1170, 228, 1170, 250, 14, 2.45], [1088, 165, 1200, 165, 14, 2.95], [1237, 165, 1270, 165, 14, 2.85]]) { const [x0, z0] = xz(a, b), [x1, z1] = xz(c, d); B.wall(x0, z0, x1, z1, t / K, h, 0.22, 3, { top: true }); }
+  // the two rooms are hollows in one mass of rubble, earth and turf, its back worn round and sagging (f280, sketch 1): its height over the paving
+  const H = (px, py) => 2.98 + (fbm(px * 0.035 + 2, py * 0.035, 3) - 0.5) * 0.9 - 0.5 * Math.exp(-Math.pow((px - 1170) / 12, 2)) + 0.22 * Math.exp(-Math.pow((py - 264) / 16, 2)) - 1.1 * Math.pow(Math.max(0, (py - 268) / 15), 2) - 0.7 * Math.pow(Math.max(0, (1056 - px) / 14), 2);
+  const niche = (x, w, depth, spring = 0.7, rise = 0.8) => ({ x, sill: F + 0.02, w: w / K, spring, rise, pointed: true, depth: depth / K });
+  // one face of a room, its left end first as one stands before it; e0, e1: how far it runs on past its ends into its neighbours, so that no slit opens at a corner (0 at a doorway)
+  const E = 0.12, face = (x0, y0, x1, y1, hole, s, e0 = E, e1 = E) => { const l = Math.hypot(x1 - x0, y1 - y0), ex = (x1 - x0) / l * K, ey = (y1 - y0) / l * K, L = l / K; if (hole) hole.x += e0;
+    archWall(B, { a: xz(x0 - ex * e0, y0 - ey * e0), b: xz(x1 + ex * e1, y1 + ey * e1), y0: 0.2, step: 0.055, vault: hole ? 2.56 : 0, top: (u) => { const k = Math.min(1, Math.max(0, (u - e0) / L)); return H(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); }, holes: hole ? [hole] : [], seed: s, depth: 0.9, earth: 0.35 }); };
+  // room 1: its niches SE and SW, the pipes' wall NE with the door through it, the back NW
+  face(1160, 249, 1092, 249, niche((1160 - 1125.5) / K, 31, 23), 21); face(1092, 249, 1092, 176, niche((249 - 210.5) / K, 37, 25), 22); face(1160, 176, 1160, 203, null, 23, E, 0); face(1160, 222, 1160, 249, null, 23.7, 0, E); face(1092, 176, 1160, 176, null, 24);
+  face(1160, 203, 1180, 203, null, 31, 0, 0); face(1180, 222, 1160, 222, null, 32, 0, 0);   // the door between the rooms: its two sides (its head is gone)
+  // room 2, its door NW
+  face(1256, 249, 1180, 249, niche((1256 - 1214.5) / K, 35, 20), 25); face(1256, 176, 1256, 249, niche((213 - 176) / K, 44, 26, 0.7, 0.95), 26); face(1180, 249, 1180, 222, null, 27, E, 0); face(1180, 203, 1180, 176, null, 27.7, 0, E); face(1180, 176, 1208, 176, null, 28, E, 0); face(1229, 176, 1256, 176, null, 28.7, 0, E);
+  face(1208, 176, 1208, 155, null, 33, 0, 0); face(1229, 155, 1229, 176, null, 34, 0, 0);
+  // the back of the mass between and behind the faces, open over the rooms and their doors
+  const line = (...stops) => { const out = [stops[0]]; for (let i = 1; i < stops.length; i++) { const n = Math.ceil((stops[i] - stops[i - 1]) / 4.5); for (let k = 1; k <= n; k++) out.push(stops[i - 1] + (stops[i] - stops[i - 1]) * k / n); } return out; };
+  const X = line(1042, 1092, 1160, 1180, 1208, 1229, 1256, 1284), Y = line(157, 176, 203, 222, 249, 283), hollow = (x, y) => (y > 176 && y < 249 && ((x > 1092 && x < 1160) || (x > 1180 && x < 1256))) || (x > 1160 && x < 1180 && y > 203 && y < 222) || (x > 1208 && x < 1229 && y < 176);
+  B.sheet(X.length - 1, Y.length - 1, (i, j) => { const x = X[i], y = Y[j], [wx, wz] = xz(x, y), rim = hollow(x + 0.1, y + 0.1) || hollow(x - 0.1, y - 0.1); return [wx, H(x, y) + (rim ? 0 : (fbm(x * 0.12, y * 0.12, 2) - 0.45) * 0.22), wz, x / K, y / K, 0.95, Math.min(0.8, 0.3 + Math.max(0, fbm(x * 0.05 + 4, y * 0.05, 2) - 0.4) * 2)]; }, true, (i, j) => hollow((X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2), true);
+  const lump = (x, y) => (fbm(x * 0.12, y * 0.12, 2) - 0.45) * 0.22; for (let k = 0; k < 420; k++) { const r = B.rnd, x = 1044 + r() * 238, y = 160 + r() * 121; if (hollow(x, y) || hollow(x + 3, y) || hollow(x - 3, y) || hollow(x, y + 3) || hollow(x, y - 3)) continue; const [wx, wz] = xz(x, y); if (k % 2) B.tuft(wx, H(x, y) + lump(x, y) - 0.04, wz, 0.6 + r() * 0.9, r() < 0.5); else B.stone(wx, H(x, y) + lump(x, y) - 0.03, wz, 0.1 + Math.pow(r(), 2) * 0.28); }
   // ---- the raised floor: square tiles; piers of three bricks
   const G = new Group(), M = new Matrix4(), R = new Matrix4().makeRotationY(AXIS), T = [], Q = [], c = new Color(), r = B.rnd;
   const put = (list, x, y, z, sx, sy, sz, t) => { const [X, Z] = xz(x, z); M.makeScale(sx, sy, sz).premultiply(R).setPosition(X, y, Z); list.push([M.clone(), t]); };
@@ -29,7 +35,7 @@ export function bath(B, brick) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = 1101 + i * 16.5, z = 184 + j * 18.5, n = j > 2 ? 2 + (i % 2) : 4; for (let k = 0; k < n; k++) put(Q, x + (r() - 0.5) * 0.4, PIT + 0.05 + k * 0.125, z + (r() - 0.5) * 0.4, 0.26, 0.11, 0.26, 0.75 + r() * 0.4); }
   const box = new BoxGeometry(1, 1, 1); for (const L of [T, Q]) { const im = new InstancedMesh(box, brick, L.length); L.forEach(([m, t], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c.setRGB(t * 1.02, t * (0.82 + (i % 5) * 0.02), t * 0.66)); }); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); G.add(im); }
   // the two clay pipes in the wall between the rooms, broken off at its top
-  const pipe = new CylinderGeometry(0.09, 0.09, 0.42, 14, 1, true), pm = new InstancedMesh(pipe, brick, 2); [191, 234].forEach((z, i) => { const [X, Z] = xz(1170, z); pm.setMatrixAt(i, M.makeTranslation(X, 2.24, Z)); pm.setColorAt(i, c.setRGB(0.95, 0.7, 0.52)); }); pm.castShadow = pm.receiveShadow = true; pm.computeBoundingSphere(); G.add(pm);
+  const pipe = new CylinderGeometry(0.09, 0.09, 0.42, 14, 1, true), pm = new InstancedMesh(pipe, brick, 2); [191, 234].forEach((z, i) => { const [X, Z] = xz(1170, z); pm.setMatrixAt(i, M.makeTranslation(X, H(1170, z) - 0.17, Z)); pm.setColorAt(i, c.setRGB(0.62, 0.42, 0.3)); }); pm.castShadow = pm.receiveShadow = true; pm.computeBoundingSphere(); G.add(pm);
   return G;
 }
 export function build(ctx) { return alone(bath, ctx); }

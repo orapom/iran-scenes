@@ -8,6 +8,7 @@ if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search))
 import { attire } from './sasanian-dress.js';
 import { hideMat, shadeHue } from './animal.js';
 import { rng } from './plan.js';
+import { xz } from '../outline.js';
 import { packTrain } from './pack-train.js';
 export const meta = {
   id: 'bishapur/city-townsfolk', name: { fa: 'مردم شهر، حدود ۲۷۰ میلادی (بازسازی)', en: 'Townsfolk, about 270 AD (reconstruction)' },
@@ -16,7 +17,7 @@ export const meta = {
 };
 const LEATHER = ['#4a3222', '#5a3e2a', '#38271b'], TUNIC = ['#cfc3a8', '#bda98a', '#a58c6a', '#d8ceb8', '#8c6352', '#9a7a58', '#7f7a6a', '#b39d6c', '#7c7a60', '#c2b295', '#7e8080'], TROUSER = ['#8f7a5c', '#a99676', '#7e6a50', '#8c7a63', '#b9a98a', '#6b6055'];
 const GOWN = ['#cdb68e', '#94695a', '#baa57a', '#a39273', '#b7a184', '#d6ccb6', '#8a7a86', '#8e8d88'], HAIR = ['#33251b', '#3d2c1f', '#4a3524', '#2c211a'], GREY = ['#8d8882', '#a9a49d'], FELT = ['#8a6f4e', '#6a5540', '#a08c6c', '#5a4636'], BELT = ['#5a3a26', '#74463a', '#c9b48a', '#5e6066', '#8a6a34'];
-export const PALETTE = { skin: ['#d6a786', '#cc9a78', '#c08b69', '#b07a5a', '#a87350'], hair: HAIR, grey: GREY, mix: { kameez: 1 }, poses: { stand: 1 }, colors: { kameez: { top: TUNIC, bottom: TROUSER, shoe: LEATHER }, thobe: { top: GOWN, shoe: LEATHER } } };
+export const PALETTE = { skinTone: 'softened', skin: ['#d6a786', '#cc9a78', '#c08b69', '#b07a5a', '#a87350'], hair: HAIR, grey: GREY, mix: { kameez: 1 }, poses: { stand: 1 }, colors: { kameez: { top: TUNIC, bottom: TROUSER, shoe: LEATHER }, thobe: { top: GOWN, shoe: LEATHER } } };
 const turn = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
 const SKULL = { man: 0.118, woman: 0.112, boy: 0.105, girl: 0.105 }, STAND = {};
 // one person: kind m(an), o(ld man), w(oman), b(oy), g(irl)
@@ -24,16 +25,15 @@ function one(R, kind, at, top) {
   const P = (a) => a[Math.floor(R() * a.length)], woman = kind === 'w' || kind === 'g', hair = kind === 'o' ? P(GREY) : P(HAIR), cap = kind === 'm' && R() < 0.3 || kind === 'o' && R() < 0.5 ? P(FELT) : null;
   return { p: { ...at, outfit: woman ? 'thobe' : 'kameez', body: { m: 'man', o: 'man', w: 'woman', b: 'boy', g: 'girl' }[kind], colors: { hair, acc2: hair, top: top || P(woman ? GOWN : TUNIC), beard: kind === 'm' || kind === 'o' ? 0.55 + R() * 0.45 : 0, hairAmt: 1 } }, w: { hair, cap, belt: woman && R() < 0.4 ? null : P(BELT) } };
 }
-// points: [x, z, looks at x, z, kind, pose, colour of the tunic, stays by night]
+// points: [u, v, looks at u, v (the streets' frame), kind, pose, colour of the tunic, stays by night]
 const SQUARE = [
-  [-4.6, -5.9, -3.7, -5.4, 'm', 'stand', '#94695a', 1], [-3.7, -5.3, -4.6, -5.9, 'm', 'stand', '#cfc3a8', 1], [-4.3, -4.8, -4.2, -5.7, 'o', 'stand', '#a58c6a', 1],
-  [-0.9, -15.0, -3.5, -14.6, 'm', 'stand', '#b39d6c', 1], [-2.6, -13.4, -0.9, -15.0, 'w', 'stand', '#94695a', 0], [-3.1, -12.7, -1.2, -13.6, 'g', 'stand', '#cdb68e', 0],
-  [0.6, -10.2, -3, -9, 'o', 'sitCross', '#c2b295', 1], [-0.1, -11.4, 0.6, -10.2, 'm', 'sitCross', '#7c7a60', 1],
-  [-6.9, -11.6, -5.4, -11.2, 'w', 'stand', '#d6ccb6', 0], [-6.6, -10.4, -5.4, -11.2, 'w', 'stand', '#8e8d88', 0],
-  [3.1, -6.9, 5.2, -7.6, 'm', 'stand', '#a58c6a', 0], [9.0, -7.4, 6.4, -5.4, 'm', 'stand', '#7f7a6a', 1], [10.9, -2.2, 8.2, -2.6, 'w', 'stand', '#baa57a', 0],
-  [9.6, -1.4, 11.0, -2.3, 'm', 'stand', '#cfc3a8', 0], [-2.7, -3.9, 1.2, 1.2, 'm', 'stand', '#9a7a58', 0], [-3.4, -3.4, 1.2, 1.2, 'b', 'stand', '#cfc3a8', 0],
-  [12.2, 3.6, 9.6, 3.2, 'o', 'stand', '#bda98a', 0], [-1.6, -17.4, -4, -17, 'm', 'stand', '#7e8080', 0],
-];
+  [-3.6, -6.4, -2.7, -5.9, 'm', 'stand', '#94695a', 1], [-2.7, -5.8, -3.6, -6.4, 'm', 'stand', '#cfc3a8', 1], [-3.3, -5.3, -3.2, -6.2, 'o', 'stand', '#a58c6a', 1],
+  [9.4, -2.9, 11, -1.2, 'w', 'stand', '#d6ccb6', 0], [12.5, -2.7, 11, -1.2, 'm', 'stand', '#b39d6c', 1], [9.2, 0.2, 11, -1.2, 'w', 'stand', '#94695a', 0], [8.7, 1.0, 9.4, 0.1, 'g', 'stand', '#cdb68e', 0],
+  [-1.3, -3.0, 0.4, -4.4, 'o', 'sitCross', '#c2b295', 1], [0.5, -3.3, -1.0, -4.0, 'm', 'sitCross', '#7c7a60', 1],
+  [-5.6, 5.1, -6.8, 6.4, 'm', 'stand', '#a58c6a', 0], [-4.9, 2.2, 0, 0, 'm', 'stand', '#9a7a58', 0], [-5.5, 2.7, 0, 0, 'b', 'stand', '#cfc3a8', 0],
+  [19.4, -0.9, 22, -4, 'm', 'stand', '#7f7a6a', 1], [15.2, 3.4, 16.1, 4.0, 'w', 'stand', '#baa57a', 0], [16.1, 4.1, 15.2, 3.4, 'm', 'stand', '#cfc3a8', 0],
+  [5.2, 10.6, 3, 0, 'o', 'sitCross', '#bda98a', 0], [-2.4, -13.3, 6, -13, 'm', 'stand', '#7e8080', 0], [7.6, -8.6, 16, -9, 'm', 'stand', '#8c6352', 0],
+].map(([u, v, a, b, ...q]) => [...xz(u, v), ...xz(a, b), ...q]);
 const inside = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) on = !on; } return on; };
 // walkers: [the ground they keep to (world), how many, seed, which way (turn about y)]
 // shops: [x, z, nx, nz, width] of the main streets' shops, for their keepers and customers

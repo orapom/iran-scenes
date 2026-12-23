@@ -4,6 +4,23 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Round the columns: true masonry today, a street crossing in 270 (columns-surroundings, pass 2)
+**Today**
+- **Walls:** one pebble pattern on every wall gave way to two kinds of masonry, side by side as on the photos: split stones in rough courses with deep joints, and the bare core of small stones in brown gypsum where the face has gone (b023, b041, b049, b070). Broken tops and ends, single stones standing out, heaps of fallen stone at the foot.
+- **Ground:** the court is trodden earth and grit with patches of low grass, none on the way people walk (b023), instead of a smooth grey floor; the field about it is rubble with grass between; the cut sides of the digs show earth full of stones.
+- **Bath:** its two rooms are now hollows in one mass of rubble, earth and turf; the niches have true pointed heads; the doors between the rooms have proper sides.
+**270 (what stood there is not known)**
+- **Checked:** the rooms seen today rightly do not stand in 270: they are Islamic and on average 2 m higher (P1 p. 120, P2 plan 9 and fig. 20). That the ground was empty then is not known. No source gives its size; looked again in P1, P2 and on the web.
+- **The street to the bridge** lies on its true line: one straight line on the satellite picture for 700 m, 2 degrees off the grid, drawn on plan 9 too. It had stood 5 m off at the columns and up to 26 m off at the bridge gate.
+- **The open ground** is a bay of 48 x 18.5 m beside the crossing (before: 57 x 53 m), with worn ways, wheel ruts, the streets' edges and foot ways. Size, well, animals and people are assumed, and the map and the page say so in Persian and English.
+- **Map:** the entry of the open ground and those of today's rooms tell which is of Shapur's time and which is later.
+- **Townsfolk:** skins `softened`: compared in sun and shade with the ones before, less orange; kept. Hair, caps, belts and loads go along with whoever is stepped aside since join pass 1.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-1931-opus-before.md`, `-1943-opus-after.md`, `-1957-opus-after.md`. Realism/accuracy: today 5/5.5, then 5.5/6, **5.5/6**; 270 4.5/5, then 5/5, **5/5.5**; bath 4/4.5, then 4/5, **4.5/5**; whole today 5/5.5 to **5.5/6**, whole 270 4/5 to **5/5.5**. Half a point is within the noise of these reviews.
+- **Changed after the last review, seen by the builder only:** the clay pipes sit deeper, no flowers on the bath's floor, lighter loose stones, the door between the bath's two back rooms open to the walker again.
+- **Tested:** 54 of 54 map jumps round the columns today (270: before the last round), 107 built places on the map stood on without a jump (one, the bath's first room, too tight to stand on its exact spot, but the jump lands); both main streets of 270 free on foot through the walked ground; switch of state, phone, dpr 1, night, part viewer: console clean. The jumps in the gorge and on the river bank were not run again.
+- **Frame time:** some 15-25 % dearer today than before on a busy computer, far over the 6 ms target as before (README).
+- **Left, worst first:** the stones of the walls are drawn, not built, and still stretch on some slopes (b041, b106); the walls between the bath's rooms thin, no vaults, smoke outlet or leaning slabs (f280, sketch 1); the fronts round the open ground in 270 long and blank with one repeated niche. For the part column-base: shafts like bark, steps too high with gaping joints, the broken capital too narrow.
+
 ## 2026-12-23: One world with Shapur Cave (join, pass 1)
 Bishapur, Tang-e Chogan and Shapur Cave were two scenes. They are now one world with two addresses: /bishapur/ opens on the columns, /shapur-cave/ before the statue.
 - **On foot:** from the columns through the gorge, up the valley road, over the bridge, by the village and the footpath to the foot of the stair, up the 230 steps, past the statue into the dome hall and to the cisterns, and back, without changing page, today and in 270.

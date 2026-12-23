@@ -3,7 +3,7 @@
 // beside the door, and wooden lattices in the small windows. That shops lined these streets is ASSUMED: none has been published.
 import { MeshStandardMaterial, Group } from 'three';
 import { groundY } from '../site.js';
-import { xz, MAINU, MAINV } from '../outline.js';
+import { xz, mainU, MAINV } from '../outline.js';
 import { Geo } from './geo.js';
 import { rng } from './plan.js';
 import { DYES } from './vaulted-row.js';
@@ -16,7 +16,7 @@ export const meta = {
 };
 const WOOD = [0.25, 0.195, 0.145], REED = [0.58, 0.49, 0.34];
 // does side i of plot p face one of the two main streets?
-export const onMain = (p, i) => !!p.st[i] && Math.abs(p.r[i] - (i % 2 ? MAINV : MAINU)) < 9;
+export const onMain = (p, i) => !!p.st[i] && Math.abs(p.r[i] - (i % 2 ? MAINV : mainU((p.r[1] + p.r[3]) / 2))) < 9;
 // what opens in side i, s along it. free: the middles of the rooms behind it, [at, width]; ops: the door and windows already there; run: the open stretch.
 // Returns { shops, niches }: openings for Geo.wall
 export function frontPlan(R, p, i, free, ops, run, style, shopsToo) {

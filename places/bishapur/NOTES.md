@@ -79,7 +79,8 @@ Plan 9 of P2 (measured 1998) is the base: `rooms/plan.js` keeps its own picture 
 | Rows N of the plan | ten rooms along the lane, pitch 2.4-3.6 m, 5.2 and 8.6 m long | satellite picture, to ~1 m, B; heights D |
 | Two digs farther N | pale ground 27 x 25 m at (65,-170) and ~13 m at (128,-154), only a few wall lines readable | satellite picture, B; no more is built |
 | Spoil heap NW | crest ~5 m over the paving, its face to the court rough stone | b070, f339, b079, B |
-| 270 | none of these rooms: an open square. What stood round it and its size are not known; 57 x 53 m is where the street grid's blocks leave off (D) | P2, P1 |
+| 270 | none of these rooms: on average the Islamic remains in the middle of the town lie 2 m above the level of the columns (P1 p. 120), plan 9 and fig. 20 call them Islamic, and on fig. 20 (1930s) their walls stand against the shafts. What stood there in 270 is not known; the open bay beside the crossing is assumed ("The complete city") | P1, P2, A; the bay D |
+| Masonry | two looks side by side on one wall: split stones 10-45 cm long in rough courses with deep joints, and where the face has gone a core of small stones in brown gypsum and earth | b023, b041, b049, b070, f280, C; which stretch is bare D where no photo shows it |
 
 ## Palace quarter and Temple of Anahita
 | Fact | Value | Source |
@@ -174,7 +175,7 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 |---|---|---|
 | Plan | a grid of streets; the rectangular divisions still show on the surface | Iran Gazetteer, A |
 | Street lines | straight pale lines ~90 m apart, at u -345, -252, -160, 205, 322 and v -290, 182, 345; the others filled in at the same pitch | satellite z18 on the grid, B; the rest D |
-| Main cross street | satellite line at u ~24; in the scene u 27, 11 m wide | satellite, B; width D |
+| Main street to the bridge | one straight line on the satellite picture from the bridge's stump (u 1, v -530) by (14, -290), (17, -135), (21, -35) past the columns to (25, 150): 2° off the grid's 35°, 22 m NE of the pair's middle; plan 9 draws today's track on the same line. It is P1's street "that passes beside the columns and reaches the bridge", one of the main axes of the Sasanian town and the chief one of the Islamic town. In the scene u = 21.8 + 0.034 v, its fronts straight within each block, 11 m wide | satellite, plan 9, B; P1 p. 120-121, A; width D |
 | Street from the SW gate | today's track crosses the ditch at u -765, v 0 (x -605, z 415); in the scene v -12 past the columns; the later excavator found no line of buildings along it, so it is marked as doubted | satellite, OpenStreetMap, B; P1, A |
 | Columns | on an ashlar platform 6.50 x 3.20 m, 6.5 m high, 75 cm apart, flanking a statue of the king | Iran Gazetteer, A |
 | Pedestal | a slab ~2 x 1.6 m in the middle of the platform's SE side, on it a block ~1.1 x 1.0 x 0.55 m, split today | b070, b041, C |
@@ -184,7 +185,7 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Towers elsewhere | every ~36 m | D |
 | Moat | on the sides away from the river; SW and SE of the wall, some 40 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; P1 fig. 9 and satellite, B; depth D |
 | Gates | four are named; NW at the head of the ancient bridge on the columns' axis (P1, B), SW at the track (B), SE assumed (P1: nothing is known there), the opening in the N rampart is a postern (Livius), not one of the four; every gate's form D | Wikipedia, A; P1; OpenStreetMap |
-| Square round the columns | open; no building of 270 is known there (the rooms dug are later) | P2; size D |
+| Ground round the columns | beside the crossing of the two main streets (encyclopaedia, cgie.org.ir 229280, A). No source read gives its size or says what stood there in 270 (looked again 23 Dec 2026 in P1, P2 and by web search in Persian and English): a bay S of the cross street and W of the main one, 48 x 18.5 m, as deep as the monument and a way round it need; well, animals, ruts and foot ways made up | size and everything on it D |
 | Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
 | Date palms | among the gardens' trees; no source read here names them for Bishapur itself | D |
 | House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |

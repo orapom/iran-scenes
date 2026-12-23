@@ -137,3 +137,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T19:35,f9180d67+,join-1,after,join,complete,4.5,4.5,65,claude-opus-5-6,new,code,135,smooth bare slopes without boulders or scrub
 2026-12-23T19:35,f9180d67+,join-1,after,whole,today,6,6,85,claude-opus-5-6,none,,,wax-smooth left cliff without rock beds
 2026-12-23T19:35,f9180d67+,join-1,after,whole,complete,5,5.5,80,claude-opus-5-6,none,,,doll-like people and clean toy-like houses
+2026-12-23T19:31,03c2f783,columns-surroundings-2,before,whole,today,5,5.5,80,claude-opus-5-6,none,,,mountains look melted with pale contour lines instead of layered rock
+2026-12-23T19:31,03c2f783,columns-surroundings-2,before,whole,complete,4,5,65,claude-opus-5-6,none,,,puppet-like people and blank box houses
+2026-12-23T19:31,03c2f783,columns-surroundings-2,before,columns-surroundings,today,5,5.5,75,claude-opus-5-6,none,,,walls are thin flat sheets with one repeated stone picture
+2026-12-23T19:31,03c2f783,columns-surroundings-2,before,columns-surroundings,complete,4.5,5,60,claude-opus-5-6,none,,,empty flat square with plain box buildings
+2026-12-23T19:31,03c2f783,columns-surroundings-2,before,columns-bath,today,4,4.5,45,claude-opus-5-6,none,,,cut-out niches with smeared stone instead of deep vaults in a rubble mass
+2026-12-23T19:43,03c2f783+,columns-surroundings-2,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,mountains behind the columns look like clay without bedding
+2026-12-23T19:43,03c2f783+,columns-surroundings-2,after,whole,complete,5,5.5,80,claude-opus-5-6,none,,,houses are clean repeated boxes
+2026-12-23T19:43,03c2f783+,columns-surroundings-2,after,columns-surroundings,today,5.5,6,85,claude-opus-5-6,rebuild,code,15,wall stone flat and stretched on ends and tops
+2026-12-23T19:43,03c2f783+,columns-surroundings-2,after,columns-surroundings,complete,5,5,80,claude-opus-5-6,rebuild,code,15,stone and facades too clean and generic
+2026-12-23T19:43,03c2f783+,columns-surroundings-2,after,columns-bath,today,4,5,65,claude-opus-5-6,rebuild,code,15,arches are cut-outs with smeared texture and loose slabs
+2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,mountains smooth and grey without the real folded strata
+2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,whole,complete,5,5.5,80,claude-opus-5-6,none,,,generic blank houses and plastic figures
+2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-surroundings,today,5.5,6,90,claude-opus-5-6,rebuild,code,27,flat stretched masonry texture on walls and wall ends
+2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-surroundings,complete,5,5.5,80,claude-opus-5-6,rebuild,code,27,long blank facades with one repeated niche
+2026-12-23T19:57,03c2f783+2,columns-surroundings-2,after,columns-bath,today,4.5,5,60,claude-opus-5-6,rebuild,code,27,thin folded walls instead of a heavy vaulted ruin
