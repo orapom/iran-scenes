@@ -47,6 +47,9 @@ defaults), `model.js` (the meshes), `region.js` (plans cut and joined), `solids.
    A scene with two eras can give a map for each, `sitemap: (era) => (era === 'complete' ? import('./<id>/sitemap-complete.js') :
    import('./<id>/sitemap.js')),` or keep one map and mark single areas, paths and labels with `era: 'today' | 'complete'`: they
    show in that era only. The page changes the map with the era switch and leaves it open as it was.
+   **An era is never a floor.** `floors` are real storeys or levels with their real heights; two eras given as floors are drawn one above the
+   other (Susa's first map had a tower a kilometre high). Floors no area of the era uses get no button.
+   `apart: false` leaves out the button that pulls the floors apart, for a map where they are too small to see.
    The scene needs explore mode (`explore` from build) for clicks and the live marker.
 4. Record the map's sources in `places/<id>/SOURCES.md` (OpenStreetMap: "OpenStreetMap contributors, ODbL 1.0" and the
    object ids; plans; satellite tracing) and the fit of the scene to the earth in NOTES.md ("Site map").
@@ -136,6 +139,7 @@ switch to their floor when clicked.
 
 ## Changes
 
+- 23 Dec 2026: floors pulled apart are framed where they are, also high up on a mountain; long floor names are cut short.
 - 23 Dec 2026: a map per era (`sitemap: (era) => ...`) and `era` on areas, paths and labels.
 - 22 Dec 2026: the 3D map: a schematic model instead of the flat drawing (which stays as the 2D view and the fallback),
   the corner map in motion, floors pulled apart, goals with a route and a pin, relief; new optional fields `h`, `base`,

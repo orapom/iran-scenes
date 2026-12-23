@@ -54,6 +54,7 @@ const line_ = (w, kind, width, fa, en, tol) => { const l = thin(w.p, w.p.length 
 export const sitemap = {
   meta: { id: 'damavand/sitemap', name: { fa: 'نقشهٔ دماوند و دشت لار', en: 'Site map of Mount Damavand and the Lar plain' }, kind: 'sitemap', place: 'damavand', made: 'code', sources: ['SOURCES.md (OpenStreetMap, SRTM)', 'NOTES.md'] },
   origin: { lat: FRAME.lat, lon: FRAME.lon, alt: FRAME.alt }, north: FRAME.heading,
+  apart: false,   // (a hut of 16 m on a map of 25 km: nothing to see apart)
   floors: [{ id: 'g', name: { fa: 'روی زمین', en: 'Ground' }, z: 0 }, { id: 'hut-up', name: { fa: 'طبقهٔ بالای پناهگاه', en: 'Hut, upper floor' }, z: r1(land(PLACE.x, PLACE.z) + PLACE.up + 2.95) }],
   startFloor: 'g', miniSpan: 150, view: { az: 50, tilt: 58 },
   relief: { box: BOX, fn: land },

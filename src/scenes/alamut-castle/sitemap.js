@@ -1,5 +1,5 @@
 // The site map of Alamut Castle (src/lib/sitemap/README.md): the rock and the castle on it, north up: the land, the
-// lower castle's courts, the upper castle, and the ruin as it stands today. What is built is in the scene's own metres,
+// lower castle's courts and the upper castle in the complete state; the land and the ruin in today's (`era` on each area). What is built is in the scene's own metres,
 // from plan.js; what the survey and the descriptions tell of and the scene has not built is `built: false`, at its place
 // on the survey plan as fitted to the scene's (longer) crest; the mosque's place is not known, so it is not on the map.
 // The fit to the earth and the sources: places/alamut-castle/NOTES.md, "Site map" and "Plan".
@@ -28,7 +28,8 @@ const c = (i) => box(...COURTS[i].slice(0, 4));
 const spur = (t, d) => [r1(20 + 0.69 * t - 0.72 * d), r1(-668 + 0.72 * t + 0.69 * d)];
 const PATH = [[29, -668.8], [31, -667.3], spur(16, 1), ...Array.from({ length: 11 }, (_, k) => { const t = 30 + k * 14; return spur(t, 4 + 5 * Math.sin(t * 0.035) + 1.5 * Math.sin(t * 0.13)); })];
 const VISIT = [[22.8, -664.4], spur(22, -8), spur(38, 8), spur(56, -6), spur(76, 6), ...Array.from({ length: 5 }, (_, k) => { const t = 96 + k * 18; return spur(t, 2 + 4 * Math.sin(t * 0.03)); })];
-const A = (id, fa, en, kind, floor, poly, goto, o) => ({ id, name: { fa, en }, kind, floor, poly, built: !!goto, ...(goto ? { goto } : {}), ...o });
+// floor: land, lower and upper; the castle's own two belong to the complete state, 'today' is the ruin, lying on the same rock
+const A = (id, fa, en, kind, floor, poly, goto, o) => ({ id, name: { fa, en }, kind, floor: floor === 'today' ? 'lower' : floor, ...(floor === 'land' ? {} : { era: floor === 'today' ? 'today' : 'complete' }), poly, built: !!goto, ...(goto ? { goto } : {}), ...o });
 const P = (n) => ({ part: 'alamut-castle/' + n });
 const cell = (STORES.x1 - STORES.x0 - 2 * STORES.th - 0.8 * (STORES.n - 1)) / STORES.n, cx = (i) => STORES.x0 + STORES.th + i * (cell + 0.8);
 const STORE_NAMES = [['انبار نخست', 'First store'], ['انبار دوم', 'Second store'], ['انبار سوم', 'Third store'], ['انبار چهارم', 'Fourth store']];
@@ -39,17 +40,16 @@ export const sitemap = {
   origin: { lat: 36.439743, lon: 50.581824, alt: 1965 },   // puts the middle of the great room on the castle's coordinates
   north: 45, miniSpan: 90, startFloor: 'lower',
   floors: [
-    { id: 'land', name: { fa: 'کوه و دره', en: 'Rock and valley' }, z: 0 },
+    { id: 'land', name: { fa: 'کوه و دره', en: 'Rock and valley' }, z: 162.9 },   // the map is cut off just under the crest, so that the castle stands on its rock
     { id: 'lower', name: { fa: 'دژ پایین', en: 'Lower castle' }, z: 177 },
     { id: 'upper', name: { fa: 'دژ بالا', en: 'Upper castle' }, z: 187.6 },
-    { id: 'today', name: { fa: 'ویرانهٔ امروز', en: 'The ruin today' }, z: 1000 },   // (not a height: chosen by its button only)
   ],
   areas: [
     // ---- the land
-    A('rock', 'صخرهٔ الموت', 'Rock of Alamut', 'hill', 'land', [[-215, -690], [-150, -694], [-60, -694], [20, -684], [40, -672], [24, -650], [-30, -640], [-120, -636], [-205, -646]], air(-90, -655, 170, 190), { label: [-90, -665] }),
-    A('spur', 'یال سبز، تنها راه', 'The spur, the one approach', 'hill', 'land', [spur(16, 26), spur(16, -26), spur(60, -30), spur(130, -26), spur(172, -14), spur(180, 2), spur(172, 18), spur(130, 28), spur(60, 30)], { pos: [spur(120, 4)[0], null, spur(120, 4)[1]], yaw: 0.72, pitch: 0.12 }, { label: spur(130, 12) }),
-    A('path', 'راه سنگی تا دروازه', 'Stone path to the gate', 'path', 'land', strip(PATH, 2.4), foot('complete', 34, 181, -665, 1.2, 0.1), { nolabel: true }),
-    A('outlook', 'برج دیده‌بانی یال', 'Watch tower on the spur', 'tower', 'land', circle(...spur(30, -19), 6.4), air(...spur(30, -19), 190), {}),
+    A('rock', 'صخرهٔ الموت', 'Rock of Alamut', 'hill', 'land', [[-215, -690], [-150, -694], [-60, -694], [20, -684], [40, -672], [24, -650], [-30, -640], [-120, -636], [-205, -646]], air(-90, -655, 170, 190), { label: [-90, -665], h: 14 }),
+    A('spur', 'یال سبز، تنها راه', 'The spur, the one approach', 'hill', 'land', [spur(16, 26), spur(16, -26), spur(60, -30), spur(130, -26), spur(172, -14), spur(180, 2), spur(172, 18), spur(130, 28), spur(60, 30)], { pos: [spur(120, 4)[0], null, spur(120, 4)[1]], yaw: 0.72, pitch: 0.12 }, { label: spur(130, 12), h: 14 }),
+    A('path', 'راه سنگی تا دروازه', 'Stone path to the gate', 'path', 'land', strip(PATH, 2.4), foot('complete', 34, 181, -665, 1.2, 0.1), { nolabel: true, era: 'complete', base: 14.1 }),
+    A('outlook', 'برج دیده‌بانی یال', 'Watch tower on the spur', 'tower', 'land', circle(...spur(30, -19), 6.4), air(...spur(30, -19), 190), { era: 'complete', base: 14 }),
     A('channels', 'آبراهه‌های جبههٔ جنوبی', 'Water channels of the south face', 'water', 'land', strip([[-150, -642], [-100, -637], [-40, -640], [10, -648]], 3.6)),
     A('channel-cisterns', 'آب‌انبارهای بالای آبراهه', 'Cisterns above the channels', 'water', 'land', box(-84, -62, -648, -644)),
     A('rock-stairs', 'پله‌های کنده در صخره', 'Rock-cut stairs', 'stair', 'land', strip([[-128, -650], [-118, -641]], 2.4)),
@@ -97,10 +97,10 @@ export const sitemap = {
     // ---- the ruin today
     A('ruin', 'تودهٔ ویرانه و داربست', 'Ruin mass and scaffold', 'building', 'today', [[-146, -684], [-100, -688], [-66, -684], [-62, -668], [-70, -657], [-110, -654], [-146, -660]], air(-104, -662, 205, 70), { label: [-104, -678] }),
     A('walkway', 'راهرو چوبی بازدید', "Visitors' walkway", 'path', 'today', strip(LINE, W), foot('today', -84, 195.3, -671, W_, 0.05), P('walkway')),
-    A('visit-path', 'راه بازدیدکنندگان', "Visitors' path", 'path', 'today', strip(VISIT, 1.8), { pos: [spur(96, 3)[0], null, spur(96, 3)[1]], yaw: 0.72, pitch: 0.15 }, { label: spur(120, 3) }),
+    A('visit-path', 'راه بازدیدکنندگان', "Visitors' path", 'path', 'today', strip(VISIT, 1.8), { pos: [spur(96, 3)[0], null, spur(96, 3)[1]], yaw: 0.72, pitch: 0.15 }, { label: spur(120, 3), floor: 'land', base: 14.1 }),
     A('dig', 'اتاق‌های کاوش و سایبان', 'Excavated rooms and shelters', 'area', 'today', [[-60, -684], [10, -682], [14, -668], [6, -657], [-56, -657]], air(-24, -668, 188, 46), { label: [-24, -676] }),
     A('west-ruin', 'ویرانهٔ باختری', 'Western remains', 'area', 'today', [[-198, -676], [-152, -680], [-150, -658], [-172, -655], [-194, -658]], air(-172, -668, 188, 46)),
   ],
-  paths: STAIRS.map(([xa, xb, z0, z1, ya], i) => ({ id: 'stair-' + i, name: { fa: 'پله', en: 'Steps' }, kind: 'stair', floor: xa === -163.4 ? 'lower' : ya < 185 && i < 7 ? 'lower' : 'upper', line: [[xa, (z0 + z1) / 2], [xb, (z0 + z1) / 2]] })),
+  paths: STAIRS.map(([xa, xb, z0, z1, ya], i) => ({ id: 'stair-' + i, name: { fa: 'پله', en: 'Steps' }, kind: 'stair', era: 'complete', floor: xa === -163.4 ? 'lower' : ya < 185 && i < 7 ? 'lower' : 'upper', line: [[xa, (z0 + z1) / 2], [xb, (z0 + z1) / 2]] })),
   sources: ['Measured ground plan of a 1960s field survey (places/alamut-castle/SOURCES.md, Other sources)', 'An online gazetteer of Iran'],
 };

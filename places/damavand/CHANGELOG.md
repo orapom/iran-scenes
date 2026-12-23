@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23 · Site map mended
+- **Changed:** the site map has no button to pull floors apart: the hut is too small to see on a map of 25 km.
+- **Left:** see README, Known gaps.
+
 ## 2026-12-22: the third camp, the summit crater and the site map
 - **Added:** the new hut of the third camp, outside and inside on two floors, walkable; the old shelter (outside); 38 tents
   behind rings of stones, some lit at night; the summit crater with its snow, crag, ash, sulphur and steaming fumaroles;

@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23 · Site map mended
+- **Changed:** the site map shows one state at a time (today or complete), and the castle stands on its rock. Checked at phone size in both states.
+- **Left:** see README, Known gaps.
+
 ## 2026-12-22: next pass, steps 2-4: walk in, the rooms, the map
 - **Added:** explore mode in both states. `complete`: a real gate passage (white-plastered, studded leaves, two guard
   rooms), courts and stairs up the crest, two inner gateways, four storerooms, a dwelling room and a kitchen, the great

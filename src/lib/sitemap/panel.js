@@ -25,7 +25,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   const el = document.createElement('div'); el.className = 'sm'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'نقشهٔ محوطه · Site map');
   el.innerHTML = `<div class="sm-view"></div>
     <div class="sm-top" dir="rtl"><div class="sm-title"><b lang="fa">${esc(title.fa)}</b><span class="sm-en">${esc(title.en)}</span></div><span class="sm-sp"></span>
-      ${bt('sm-drop', T.dropGoal, ICON.goal + '×', 'hidden')}${M.floors.length > 1 ? bt('sm-apart', T.apart, ICON.apart, 'aria-pressed="false"') : ''}${bt('sm-mode', T.flat, '')}${bt('sm-size', T.grow, '')}${bt('sm-close', T.close, ICON.close)}</div>
+      ${bt('sm-drop', T.dropGoal, ICON.goal + '×', 'hidden')}${M.floors.length > 1 && mapData.apart !== false ? bt('sm-apart', T.apart, ICON.apart, 'aria-pressed="false"') : ''}${bt('sm-mode', T.flat, '')}${bt('sm-size', T.grow, '')}${bt('sm-close', T.close, ICON.close)}</div>
     <div class="sm-floors" dir="rtl" role="radiogroup" aria-label="${T.floors}"></div>
     ${bt('sm-dial', T.turnN, '<i><b lang="fa">ش</b></i>')}<div class="sm-zoom">${bt('sm-in', 'نزدیک‌تر · Closer', '+')}${bt('sm-out', 'دورتر · Farther', '−')}</div>
     <div class="sm-scale" aria-hidden="true"><i></i><span></span></div>

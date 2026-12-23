@@ -153,7 +153,12 @@ if (v0 && !embed && sm) {
   // a scene with two eras may have a map for each: `sitemap: (era) => import(...)`, or areas, paths and labels with an `era` of their own
   // (./sitemap/README.md); then the panel is made anew when the era changes, open as it was
   const parts = import('../lib/sitemap.js'); let panel = null, shownMap = null, turn = 0;
-  const only = (m, e) => { const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); return K.length ? { ...m, ...Object.fromEntries(K.map((k) => [k, m[k].filter((a) => !a.era || a.era === e)])) } : m; };
+  const only = (m, e) => {
+    const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); if (!K.length) return m;
+    const n = { ...m }; for (const k of K) n[k] = m[k].filter((a) => !a.era || a.era === e);
+    if (m.floors?.length > 1 && n.areas) { const f = n.areas.flatMap((a) => a.floor ?? []); if (!f.includes('*')) { n.floors = m.floors.filter((x, i) => f.includes(x.id) || (!i && n.areas.some((a) => a.floor == null))); if (!n.floors.length) n.floors = m.floors; } }   // (no button for a floor this era does not have)
+    return n;
+  };
   mapOf = async (e) => {
     const my = ++turn;
     try {
