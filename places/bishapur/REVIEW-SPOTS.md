@@ -57,6 +57,12 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | fort-1-from-w-270 | fortress | complete | day | 738, -178 | 1.65 | 91 | 11 | 36 | q01, p1-fig13 |
 | fort-2-keep-close-270 | fortress | complete | day | 921, -168 | 1.65 | 128 | 10 | 60 | q02 |
 | fort-3-from-ne-270 | fortress | complete | day | 1075, -440 | abs 130 | 208 | -12 | 20 | p1-fig8, p1-fig13 |
+| rel2-1-front-day | relief-2 | today | day | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 | b095, f159, f163 |
+| rel2-2-king-day | relief-2 | today | day | 1055.55, -186.46 | 1.65 | 185.7 | 8 | 54 | b083, b091, b062 |
+| rel2-3-right-day | relief-2 | today | day | 1050.6, -186.96 | 1.65 | 185.7 | 10 | 54 | b038 |
+| rel2-1-front-night | relief-2 | today | night | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 |  |
+| rel2-1-front-270 | relief-2 | complete | day | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 | b095, f159 |
+| rel2-2-king-270 | relief-2 | complete | day | 1055.55, -186.46 | 1.65 | 185.7 | 8 | 54 | b083, b091 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

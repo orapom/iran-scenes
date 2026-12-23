@@ -228,7 +228,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 - **Dates:** I between 244 and 260, V 273-276 (Livius, relief pages I and V); IV under Bahram II (274-293 there); VI commonly Shapur II (309-379).
 - **The old water channel:** ran along the N cliff and damaged III, IV and V, not VI, which is higher; removed in the 1970s (Livius, relief pages IV-VI). Its scar is one level line: ~1.6 m over IV's lower edge
   (b108), at the horses' feet on V (b118), ~1.1 m up on III (f164) (C). In the scene 3.45 m over the path.
-- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved.
+- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved. II is done: "Relief II" below.
 - **Heights of the ground:** the radar puts the river ~3 m below the columns at the bridge; the scene's city field lies ~5 m higher there, so the gorge's floor follows the scene (6.9 m at the bridge,
   rising 0.66 %) (D). The hill S of the mouth is the elevation data's (59 m).
 - **River, stream, road, path, weir, orchard, pipe, steps:** OpenStreetMap and the satellite picture (B). The bridge's form, the weir's and the pipe's: D.
@@ -292,3 +292,18 @@ describes it. It is modelled after the colossal statue of Shapur I in his cave ~
 | Mean colours in b010 (sRGB) | NE rock 99,88,81; SE rock 103,93,83; mid field 78,69,54; mountain foot 106,90,76 | measured on b010 (landscape pass 5) |
 | Stone base colours in the scene | columns `#ecdcbf`, bases `#ddd3bf`, far rubble `#b3a78f`, ashlar `#f2f0eb`, gypsum plaster `#e4ddcd` | tuned to b023, b049, b042, b014 (`bishapur.js`) |
 | Haze | day `#b6c2ce`, night `#141b2a` | `bishapur.js` |
+
+<a id="relief-ii"></a>
+## Relief II (relief-2 pass 1)
+All places are metres on the panel: u from its left edge as one looks at it, v up from its lower edge; 12.46 x 4.52 (A). Read off nineteen photos (b038, b083, b091, b095, f159, f163, r01-r13) that were
+laid on one another by matched points and flattened onto the panel; they agree within a few cm, b095 less well at its right end (C).
+
+- **Who is who (A, Livius, relief page II):** Shapur I on horseback; under the horse the dead Gordian III; kneeling before it Philip; held by the wrist behind it Valerian; two courtiers at the right, one perhaps a high priest, the other with a large sword;
+  cavalry in two groups on the left, infantry in five groups on the right; they salute with a pointed index finger. No badges on the caps, so the courtiers are not certain.
+- **Frames (C):** ledge between the riders v 2.20-2.50, u 0-3.28; block under the king v 0-0.92, u 3.28-7.21; blank slab over him v 3.57-4.52, u 3.31-6.89, notched round his crown at u 4.585; ledge under the upper foot soldiers v 2.18-2.47, from u 7.1; posts at u 8.82-9.12 and 10.72-10.96.
+- **Middle (C):** ball of the king's crown u 4.58; the horse's standing leg on the fallen man; the fallen man's head u 5.04, v 1.15; the winged child with a ring at about u 5.4, v 3.4.
+- **Left (C):** upper row five riders 0.56 m apart and the forepart of a sixth horse. The lower row is almost washed away: five riders and a sixth horse are assumed after the upper one (D).
+- **Right (C):** upper row 3 + 3 men, then uncarved ground; lower row three men in hoods, three ring bearers, three with staves (Livius: barsoms) and a shield. The upper right lies in shade or is worn on every photo: dress and arms there are D.
+- **Damage (C, f159, f163, r01, r08):** a crack from (0, 2.50) down to (4.56, 0.20), a second at the lower left; holes at (3.88, 3.32), (5.8-6.5, 3.1-3.3) in a rotted hollow, (10.2, 1.70), (9.18, 2.55) and smaller; white and dark runs down the left end; feet at the right worn off.
+- **Depths (D):** no published section was found. Figures stand out up to ~0.35 m, ledges 0.13-0.30 m, judged by their shadows.
+- **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. An inscription is not known on it: none is shown. The fine scratched writing by the horse's head in b083 looks modern and is left out.

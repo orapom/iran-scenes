@@ -4,6 +4,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Relief II of Tang-e Chogan, Shapur I's triumph over Rome (relief-2, pass 1)
+The panel was blank stone. It now carries the whole relief, in both states.
+- **Figures:** the king on his horse, the fallen emperor under it, one kneeling, one held by the wrist, two courtiers, the winged child with a ring; two rows of riders on the left, five fields of foot soldiers on the right: 31 people and 13 horses at their measured places.
+- **How:** 19 photos laid on one another by matched points and flattened onto the panel, so outlines are read off in metres; a script (`reliefs/sculpt/`) models them as a 5 mm height picture that gives form, slopes and shade. The other reliefs can use the same tools.
+- **Today:** the crack, the holes, the water-worn lower left, worn feet, white, dark and rust runs, each where the photos show it.
+- **270:** the same carving whole. No paint and no inscription, as no source was found.
+- **Round it:** the hanging brow, the rock at the right end, the pale shelf and ground.
+- **Site map:** the relief is built and can be jumped to; the place before it is no longer "not yet carved".
+- **Mended on the way:** jagged outlines (steepness was taken per triangle, now per point), copies that were too alike, the king's head re-cut on two photos.
+- Tested: 7 of 7 map jumps at the reliefs in both states, phone, dpr 1, night, part viewer; console clean. The other map jumps were not run again.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-1150-opus-before.md`, `-1245-`, `-1258-` and `-1310-opus-after.md`. Realism/accuracy: today 3/2.5, then 5.5/6, 5.5/6, **5.5/6**; 270 2.5/2, then 4.5/5.5, 5/6, **5/5.5**; whole today 5.5/5.5, last 5.5/5.5; whole 270 4.5/5, last 4.5/5.
+- **Left, worst first:** bodies too round and squat, folds too even (b083, b091); the horses: the king's short head on a swollen neck, the riders' too alike (b095); the brow too smooth and the panel's edge too hard (f159, f163). Also: the fallen man's body and arm, the long spears of the lower left field (b038).
+- **Guessed:** the lower row of riders, the upper right men's dress and arms, all depths.
+- **Frame time:** some 2-3 ms more before the relief (README).
+
 ## 2026-12-23: The fortress over the gorge, Qal'eh Dokhtar (fortress, pass 1)
 The rock at the mouth of Tang-e Chogan was a bare swell. It now carries the fortress, in both states, from the published survey plan.
 - **Plan** (new folder `fortress/`, `plan.js`): keep with its towers to the mountain, W wall and tower, terrace wall, thick N walls, lower ward on the rock, 20 rooms and some 25 single walls, the two long walls down the NW slope off the satellite picture; all at their true, crooked places.

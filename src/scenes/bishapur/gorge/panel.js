@@ -24,7 +24,7 @@ export function panel(open, surface, mat, era = 'today', step = 0.09) {
   const P = [], C = [], S = [], B = [], K = [], O = [], I = [], bump = whole ? 0.012 : 0.035;
   const push = (p, c, s, k, o) => { P.push(...p); C.push(...c); S.push(s); B.push(0.6 * 3.1); K.push(k); O.push(o); return P.length / 3 - 1; };
   const face = (u, v, d) => { const o = open.out(u) + d; return [r.at[0] + t[0] * u + r.n[0] * o, y0 + v, r.at[1] + t[1] * u + r.n[1] * o]; };
-  const nu = Math.round(r.w / step), nv = Math.round(r.h / step);
+  const nu = surface ? Math.round(r.w / step) : -1, nv = Math.round(r.h / step);   // (without a surface only the rim: relief-2.js brings a face of its own)
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
     const u = -r.w / 2 + r.w * i / nu, v = r.h * j / nv, q = surface(side > 0 ? u + r.w / 2 : r.w / 2 - u, v, era), edge = i === 0 || j === 0 || i === nu || j === nv;
     const x = r.at[0] + u, d = edge ? 0 : q.d + (f3(x * 1.3, v * 1.3, r.id, 3) - 0.5) * bump * 2;

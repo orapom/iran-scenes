@@ -65,3 +65,19 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T11:22,e293478+2,fortress-1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,generic box town and empty square around the columns
 2026-12-23T11:22,e293478+2,fortress-1,after,fortress,today,5,5.5,85,claude-opus-5-6,new,code,78,smooth hill without the rubble that buries the ruin
 2026-12-23T11:22,e293478+2,fortress-1,after,fortress,complete,4,5,70,claude-opus-5-6,new,code,78,loose wall boxes with cut ends instead of a linked building
+2026-12-23T11:50,368bf2c,relief-2-1,before,whole,today,5.5,5.5,75,claude-opus-5-6,none,,,smooth clay-like mountains and repeated walls and shrubs
+2026-12-23T11:50,368bf2c,relief-2-1,before,whole,complete,4.5,5,65,claude-opus-5-6,none,,,toy-like people and blank generic houses
+2026-12-23T11:50,368bf2c,relief-2-1,before,relief-2,today,3,2.5,15,claude-opus-5-6,none,,,all carved figures missing
+2026-12-23T11:50,368bf2c,relief-2-1,before,relief-2,complete,2.5,2,10,claude-opus-5-6,none,,,all carved figures missing
+2026-12-23T12:45,368bf2c+,relief-2-1,after,whole,today,5.5,5.5,85,claude-opus-5-6,none,,,repeated pebble walls and cut-out plants
+2026-12-23T12:45,368bf2c+,relief-2-1,after,whole,complete,4.5,5.0,75,claude-opus-5-6,none,,,generic box houses and doll-like people
+2026-12-23T12:45,368bf2c+,relief-2-1,after,relief-2,today,5.5,6.0,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,59,swollen doll-like figures with jagged outlines
+2026-12-23T12:45,368bf2c+,relief-2-1,after,relief-2,complete,4.5,5.5,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,59,smooth clay look with copied figures
+2026-12-23T12:58,368bf2c+,relief-2-1,after,whole,today,5.5,6,80,claude-opus-5-6,none,,,uniform pebble cladding on all ruin walls
+2026-12-23T12:58,368bf2c+,relief-2-1,after,whole,complete,4.5,5,65,claude-opus-5-6,none,,,generic white box houses and doll-like people
+2026-12-23T12:58,368bf2c+,relief-2-1,after,relief-2,today,5.5,6,95,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,72,king's face crushed and bodies inflated
+2026-12-23T12:58,368bf2c+,relief-2-1,after,relief-2,complete,5,6,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,72,plastic cloned figures with a wrong king's head
+2026-12-23T13:10,368bf2c+,relief-2-1,after,whole,today,5.5,5.5,80,claude-opus-5-6,none,,,mountains and shrubs look computer-made and column bases are wrong
+2026-12-23T13:10,368bf2c+,relief-2-1,after,whole,complete,4.5,5,65,claude-opus-5-6,none,,,toy-like people and generic box houses
+2026-12-23T13:10,368bf2c+,relief-2-1,after,relief-2,today,5.5,6,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,84,inflated squat figures with grooved cloth
+2026-12-23T13:10,368bf2c+,relief-2-1,after,relief-2,complete,5,5.5,90,claude-opus-5-6,photos flattened to the panel then sculpted in metres,numpy height map,84,smooth plastic figures with stamped riders and horses

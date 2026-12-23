@@ -31,16 +31,17 @@ export async function build(ctx, rest) {
   const G = new Group(), whole = ctx.era === 'complete', broken = await rested(rockTex(), pause), rock = cliffMat(ctx.detail, ctx.noise, false, broken), face = whole ? cliffMat(ctx.detail, ctx.noise, true) : rock; G.name = 'tang-e-chogan';
   GRAVEL.value = await rested(gravel(), pause); const relief = await rested(faceMap(), pause), faceRock = cliffMat(ctx.detail, ctx.noise, false, broken, relief.map); ctx = { ...ctx, relief, faceRock };
   const land = await rested(ground({ ...ctx, rock }), pause), C = await rested(cliffs({ ...ctx, rock }), pause); const D = await rested(dome({ ...ctx, rock }), pause); G.add(land, C, D);
-  for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) if (C.userData.open[i + 1]) { G.add(m.mount(C.userData.open[i + 1], face, ctx.era)); await pause(); }   // (the year 270: IV, V and VI are not carved yet)
+  const carvings = [];
+  for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) if (C.userData.open[i + 1]) { const R = await away(Promise.resolve(m.mount(C.userData.open[i + 1], face, ctx.era, { ...ctx, rawRock: rock }, () => new Promise((r) => setTimeout(r))))); G.add(R); carvings.push(R); await pause(); }   // (the year 270: IV, V and VI are not carved yet)
   const W = water(ctx); await pause(); const R = roads({ ...ctx, concrete: ctx.stone, detail: ctx.detail }); await pause(); const F = furniture(ctx); await pause(); const P = await rested(plants({ ...ctx, rock }), pause), SC = screeCover(ctx); await pause(); G.add(W, R, F, P, SC);
   const Q = await rested(fortress(ctx), pause); G.add(Q);   // Qal'eh Dokhtar on the hill over the road
   const crowd = whole ? null : (await away(import('./visitors.js'))).crowd(ctx); if (crowd) G.add(crowd.group);
   const cut = cutter(ctx.rings); let day = true;
   G.userData = {
     ground: land, cut, posts: [...F.userData.posts, ...P.userData.posts], tris: () => { let n = 0; G.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); },
-    near: (cam) => { P.userData.near(cam); Q.userData.near(cam); },
+    near: (cam) => { for (const c of carvings) c.userData.near?.(cam); P.userData.near(cam); Q.userData.near(cam); },
     update(t, dt, cam) { if (crowd) { crowd.group.visible = day; if (day) crowd.update(t, dt, cam); } },
-    applyColors(col, night, bounce) { day = night < 0.6; W.userData.applyColors(col, night); crowd?.applyColors(col, night); for (const m of [rock, face, faceRock]) m.userData.bounce.value.copy(bounce); Q.userData.mat.userData.bounce.value.copy(bounce).multiplyScalar(0.36); },
+    applyColors(col, night, bounce) { day = night < 0.6; W.userData.applyColors(col, night); crowd?.applyColors(col, night); for (const m of [rock, face, faceRock, ...carvings.flatMap((c) => c.userData.mats || [])]) m.userData.bounce.value.copy(bounce); Q.userData.mat.userData.bounce.value.copy(bounce).multiplyScalar(0.36); },
   };
   STATE.complete = was; return G;
 }
