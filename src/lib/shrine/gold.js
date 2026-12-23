@@ -15,7 +15,7 @@ import { shrineShared } from './context.js';
 export const meta = {
   id: 'shared/gold-plate', name: { fa: 'ورقهٔ مس طلاکاری', en: 'Gilded copper plates' },
   kind: 'material', place: 'shared', made: 'code',
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#materials', 'places/imam-reza-shrine/NOTES.md'],
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#materials', 'places/imam-reza-shrine/NOTES.md'],
 };
 
 // RGB: a tint multiplied into the gold; A: roughness. One sheet holds rows x cols plates (brick bond if `bond`).
@@ -72,6 +72,8 @@ export function goldPlates(key, o = {}) {
 //     something else and shades across itself; `tone`: how much paler or deeper by turns; `joint`: width of the seam in metres and
 //     `seam` its darkness, thinned out with distance so that a far wall shows no grid; `net`: lozenges; `per`: metres one uv unit
 //     spans (for `rep` geometries); `bond`: courses in brick bond,
+//   hand (0..1, default 0): sheets beaten and gilded by hand, for walls one can stand at: shallow hammer dents that make the mirror image swim, broad
+//     red and pale clouds in the gilding, dull runs under the joints, fine rubbing marks, with `sheets` also nail heads near the corners,
 //   facets (mirror-mosaic facet size in metres: the gilding broken into glints), key (shader cache key).
 export function goldMaterial(S, tex, o = {}) {
   const m = new MeshStandardMaterial({
@@ -83,15 +85,16 @@ export function goldMaterial(S, tex, o = {}) {
   const world = o.world ?? 0, rep = o.rep ?? [1, 1];
   const fy = o.floodY ?? new Vector3(0, 30, 0.6), fd = (o.floodDir ?? new Vector3(0, 0.3, 1)).clone().normalize();
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uLamp: S.U.uLamp, uFlood: S.U.uFlood, uFloodY: { value: fy }, uFloodDir: { value: fd }, uRep: { value: new Vector2(rep[0], rep[1]) } });
+    Object.assign(sh.uniforms, { uLamp: S.U.uLamp, uFlood: S.U.uFlood, uFloodY: { value: fy }, uFloodDir: { value: fd }, uRep: { value: new Vector2(rep[0], rep[1]) } }); if (o.hand) sh.uniforms.uGoN = { value: S.U.noise };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn; varying vec2 vGu;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGu = uv; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvWn = normalize(mat3(modelMatrix) * objectNormal);');
     const uvCode = world
       ? `vec3 aw = abs(vWn); vec2 gUv = ((aw.x > aw.y && aw.x > aw.z) ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy)) / ${world.toFixed(3)};`
       : 'vec2 gUv = vMapUv * uRep;';
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uFlood, uFloodY, uFloodDir; uniform vec2 uRep; varying vec3 vWp; varying vec3 vWn; varying vec2 vGu; vec3 gFac = vec3(0.5);')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uFlood, uFloodY, uFloodDir; uniform vec2 uRep; varying vec3 vWp; varying vec3 vWn; varying vec2 vGu; vec3 gFac = vec3(0.5);' + (o.hand ? ' uniform sampler2D uGoN; vec2 gHn = vec2(0.0); float gHr = 0.0;' : ''))
       .replace('#include <map_fragment>', m.map ? `${uvCode} vec4 gT = texture2D(map, gUv); diffuseColor.rgb *= gT.rgb;` : o.sheets ? sheetCode(o.sheets, world ? uvCode.replace(`/ ${world.toFixed(3)}`, '') : `vec2 gUv = vGu * vec2(${(o.sheets.per ?? 1).toFixed(3)});`) : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.2); vec2 gUv = vec2(0.0);')
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${o.hand ? handCode(o, world) : ''}
         ${o.facets ? `{
           vec3 aw2 = abs(normalize(vWn));
           vec2 fp = (aw2.x > aw2.y && aw2.x > aw2.z) ? vWp.zy : (aw2.y > aw2.z ? vWp.xz : vWp.xy);
@@ -102,8 +105,9 @@ export function goldMaterial(S, tex, o = {}) {
           diffuseColor.rgb *= 0.84 + 0.32 * gFac.z;
         }` : ''}`)
       .replace('#include <normal_fragment_maps>', (o.sheets ? `{ vec3 pw = gTilt; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }` : '') + (m.normalMap ? `{ vec3 mapN = texture2D(normalMap, gUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale; ${world ? 'mat3 gTbn = getTangentFrame(-vViewPosition, normal, gUv); normal = normalize(gTbn * mapN);' : 'normal = normalize(tbn * mapN);'} }` : '')
+        + (o.hand ? `{ vec3 hn = normalize(vWn), ha = normalize(abs(hn.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), hn)), hb = cross(hn, ha), pv = mat3(viewMatrix) * (ha * gHn.x + hb * gHn.y); normal = normalize(normal + pv - dot(pv, normal) * normal); }` : '')
         + (o.facets ? `{ vec3 pw = (gFac - 0.5) * 0.34; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }` : ''))
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (0.5 + 1.7 * gT.a);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (0.5 + 1.7 * gT.a)' + (o.hand ? ' + gHr;' : ';'))
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           float hh = clamp((vWp.y - uFloodY.x) / max(uFloodY.y, 0.1), 0.0, 1.0);
@@ -116,9 +120,19 @@ export function goldMaterial(S, tex, o = {}) {
             totalEmissiveRadiance += uLamp * ${o.spots[3].toFixed(2)} * uFlood * diffuseColor.rgb * sa * exp(-sy * sy * (sy < 0.0 ? 6.0 : 1.0)); }` : ''}
         }`);
   };
-  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-${o.spots ?? 0}-${o.fade ?? 1}-${o.flood ?? 1}-${o.upMin ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '') + (o.sheets ? JSON.stringify(o.sheets) : '');
+  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-${o.spots ?? 0}-${o.fade ?? 1}-${o.flood ?? 1}-${o.upMin ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '') + (o.sheets ? JSON.stringify(o.sheets) : '') + (o.hand ? `-hand${o.hand}` : '');
   return m;
 }
+
+// the marks of the hand: gP in metres along the wall (y up)
+const handCode = (o, world) => { const f = (v) => Number(v).toFixed(4), k = o.hand, q = o.sheets; return `{ vec2 gP = gUv${q ? '' : world ? ` * ${f(world)}` : ` * ${f(o.per ?? 1)}`}; float gpx = length(fwidth(gP)), gnr = 1.0 - smoothstep(0.004, 0.03, gpx);
+          vec4 a = texture2D(uGoN, gP * 0.23), b = texture2D(uGoN, gP * 1.1 + 0.37), c = texture2D(uGoN, gP * 3.1), d = texture2D(uGoN, vec2(gP.x * 1.7, gP.y * 0.16)), e = texture2D(uGoN, gP * vec2(0.9, 14.0));
+          gHn = ((a.rb - 0.5) * 0.05 + (b.rg - 0.5) * 0.02 + (c.gb - 0.5) * 0.018 * gnr) * ${f(k)};
+          float cl = smoothstep(0.3, 0.68, a.g * 0.75 + b.r * 0.25), run = smoothstep(0.5, 0.78, d.g) * (0.5 + 0.5 * b.g);
+          diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(1.0, 0.94, 0.85), vec3(1.05, 1.02, 0.98), cl), ${f(0.8 * k)}) * (1.0 - ${f(0.12 * k)} * run) * (1.0 + ${f(0.12 * k)} * (c.b - 0.5) * gnr);
+          gHr = ${f(k)} * (0.07 * run + 0.05 * (1.0 - cl) + 0.06 * (e.b - 0.35) * gnr);
+          ${q ? `{ vec2 ss = vec2(${f(q.w ?? 0.42)}, ${f(q.h ?? q.w ?? 0.42)}), sp2 = gUv / ss; ${q.bond ? 'sp2.x += 0.5 * mod(floor(sp2.y), 2.0);' : ''} vec2 sf2 = fract(sp2) * ss, nq = min(sf2, ss - sf2) - 0.022, sg2 = sign(ss * 0.5 - sf2); float nd = length(nq), nv = smoothstep(0.0027, 0.002, nd) * gnr;
+          ${q.net ? '' : 'gHn += nq * sg2 / 0.0027 * 0.5 * nv; diffuseColor.rgb *= 1.0 - 0.4 * gnr * smoothstep(0.0045, 0.0028, nd) * (1.0 - nv);'} }` : ''} }`; };
 
 // one polished sheet after another: its own turn, swell, tone and polish, a hair-thin joint round it
 const sheetCode = (q, uvCode) => { const f = (v) => v.toFixed(4); return `${uvCode} vec4 gT; vec3 gTilt; {
@@ -133,10 +147,10 @@ const sheetCode = (q, uvCode) => { const f = (v) => v.toFixed(4); return `${uvCo
   gTilt = (ta * sq.x + tb * sq.y) * sk; }
   diffuseColor.rgb *= gT.rgb;`; };
 
-// the material alone (part viewer): the dome gold
+// the material alone (part viewer): hand-beaten sheets as on the front of a gold iwan
 export function build(ctx) {
   const S = shrineShared(ctx);
-  const m = goldMaterial(S, goldPlates(ctx.renderer, { rows: 12, cols: 12 }), { world: 2.4, key: 'demo' });
+  const m = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.3, bond: true, tilt: 0.035, pillow: 0.03, tone: 0.18, joint: 0.0025, seam: 0.4 }, hand: 1, color: 0xf4cc7c, rough: 0.13, env: 1.5, flood: 0.3, sheen: 1.6, key: 'demo' });
   m.userData.applyColors = (col, night) => { S.setNight(night); m.envMap = night > 0.5 ? S.env.night : S.env.day; };
   return m;
 }
