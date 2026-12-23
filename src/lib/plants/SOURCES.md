@@ -4,7 +4,7 @@ For looking only: none is in the repo, and nothing is taken from them. Found 23 
 
 | file | page | licence |
 |---|---|---|
-| cypress0.jpg | https://commons.wikimedia.org/wiki/File:Xiprer_(Cupressus_sempervirens)_P3300041_-_Flickr_-_tgrauros.jpg | CC BY-SA 2.0 |
+| cypress0.jpg | https://commons.wikimedia.org/?curid=168966787 | CC BY-SA 2.0 |
 | cypress1.jpg | https://commons.wikimedia.org/wiki/File:Finn_Garden,_Kashan,_Iran.jpg | CC BY-SA 4.0 |
 | cypress2.jpg | https://commons.wikimedia.org/wiki/File:Gardens_of_Isabey_Mosque_2.jpg | CC BY-SA 4.0 |
 | cypress3.jpg | https://commons.wikimedia.org/wiki/File:Bagh-e_Eram_(2000)_09.jpg | CC BY-SA 4.0 |

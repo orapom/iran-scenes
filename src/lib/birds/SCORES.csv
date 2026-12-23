@@ -1,41 +1,41 @@
 time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
-2026-12-23T18:47,14dd514e,1,before,rockPigeon,today,4,4.5,100,claude-opus-5-6,none,code,,ball head on a cone neck and no wing bars
-2026-12-23T18:47,14dd514e,1,before,houseSparrow,today,3.5,4,100,claude-opus-5-6,none,code,,wing a square-cut shell standing off the body
-2026-12-23T18:47,14dd514e,1,before,commonMyna,today,4,4.5,100,claude-opus-5-6,none,code,,neck collar edge juts over the breast
-2026-12-23T18:47,14dd514e,1,before,hoodedCrow,today,4,4.5,100,claude-opus-5-6,none,code,,ball head on a cone neck
-2026-12-23T18:47,14dd514e,1,before,crestedLark,today,3.5,3.5,100,claude-opus-5-6,none,code,,crest a single horn and no streaks
-2026-12-23T18:47,14dd514e,1,before,gull,today,4,4.5,100,claude-opus-5-6,none,code,,folded wing tips a flat plank
-2026-12-23T18:47,14dd514e,1,before,greyHeron,today,4,4.5,100,claude-opus-5-6,none,code,,neck stuck into an open hole at the shoulder
-2026-12-23T18:47,14dd514e,1,before,littleEgret,today,3.5,4,100,claude-opus-5-6,none,code,,egg body with a pipe neck
-2026-12-23T18:47,14dd514e,1,before,mallard,today,4.5,5,100,claude-opus-5-6,none,code,,speculum a long stripe along the back
-2026-12-23T18:47,14dd514e,1,before,griffonVulture,today,4,4.5,100,claude-opus-5-6,none,code,,neck a bare cone and no ruff
-2026-12-23T18:47,14dd514e,1,before,barnSwallow,today,4,4.5,100,claude-opus-5-6,none,code,,head a helmet with an overhanging edge
-2026-12-23T18:47,14dd514e,1,before,barnOwl,today,3,3.5,100,claude-opus-5-6,none,code,,head shell flares open and no facial disc
-2026-12-23T18:47,14dd514e,1,before,rockPigeon-fly,today,4,4.5,100,claude-opus-5-6,none,code,,egg body and ball head joined by a cone
-2026-12-23T18:47,14dd514e,1,before,hoodedCrow-fly,today,4,4.5,100,claude-opus-5-6,none,code,,comb-like finger feathers
-2026-12-23T18:47,14dd514e,1,before,griffonVulture-fly,today,4,4.5,100,claude-opus-5-6,none,code,,neck a white tube with hard edges
-2026-12-23T18:47,14dd514e,1,before,gull-fly,today,4.5,5,100,claude-opus-5-6,none,code,,egg body and no visible tail
-2026-12-23T18:47,14dd514e,1,before,laughingDove,today,0,0,0,claude-opus-5-6,none,code,,not there
-2026-12-23T18:47,14dd514e,1,before,whiteEaredBulbul,today,0,0,0,claude-opus-5-6,none,code,,not there
-2026-12-23T18:47,14dd514e,1,before,rockNuthatch,today,0,0,0,claude-opus-5-6,none,code,,not there
-2026-12-23T18:47,14dd514e,1,before,redTailedWheatear,today,0,0,0,claude-opus-5-6,none,code,,not there
-2026-12-23T18:52,this commit,1,after,rockPigeon,today,5.5,6,100,claude-opus-5-6,refine,code,,neck sheen in two hard patches and tail a thin stick
-2026-12-23T18:52,this commit,1,after,houseSparrow,today,5.5,5.5,100,claude-opus-5-6,refine,code,,chestnut runs round under the cheek and tail a flat blade
-2026-12-23T18:52,this commit,1,after,commonMyna,today,5,5.5,100,claude-opus-5-6,refine,code,,yellow eye patch too big
-2026-12-23T18:52,this commit,1,after,hoodedCrow,today,4.5,5,100,claude-opus-5-6,refine,code,,wing a glossy shell without feathers
-2026-12-23T18:52,this commit,1,after,crestedLark,today,5,5,100,claude-opus-5-6,refine,code,,crest a stiff comb and breast blotches too large
-2026-12-23T18:52,this commit,1,after,gull,today,5.5,5.5,100,claude-opus-5-6,refine,code,,wing tips and tail splay as loose blades
-2026-12-23T18:52,this commit,1,after,greyHeron,today,5,5,100,claude-opus-5-6,refine,code,,no plumes and a hard black shoulder
-2026-12-23T18:52,this commit,1,after,littleEgret,today,4.5,4.5,100,claude-opus-5-6,refine,code,,neck a smooth tube and no plumes
-2026-12-23T18:52,this commit,1,after,mallard,today,5,5.5,100,claude-opus-5-6,refine,code,,no narrowing under the head
-2026-12-23T18:52,this commit,1,after,griffonVulture,today,4,4,100,claude-opus-5-6,refine,code,,neck short without ruff and wings too small
-2026-12-23T18:52,this commit,1,after,barnSwallow,today,5.5,5.5,100,claude-opus-5-6,refine,code,,no dark breast band
-2026-12-23T18:52,this commit,1,after,barnOwl,today,4.5,4.5,100,claude-opus-5-6,refine,code,,facial disc a flat mask on a narrow head
-2026-12-23T18:52,this commit,1,after,laughingDove,today,6,6,100,claude-opus-5-6,new,code,,neck patch smeared instead of fine speckles
-2026-12-23T18:52,this commit,1,after,whiteEaredBulbul,today,6,6,100,claude-opus-5-6,new,code,,crest a small comb
-2026-12-23T18:52,this commit,1,after,rockNuthatch,today,5.5,5.5,100,claude-opus-5-6,new,code,,eye stripe steps on the neck
-2026-12-23T18:52,this commit,1,after,redTailedWheatear,today,5.5,5.5,100,claude-opus-5-6,new,code,,face pattern blurred
-2026-12-23T18:52,this commit,1,after,rockPigeon-fly,today,4.5,4.5,100,claude-opus-5-6,refine,code,,no tail visible and no feather rows
-2026-12-23T18:52,this commit,1,after,hoodedCrow-fly,today,4,4.5,100,claude-opus-5-6,refine,code,,primaries like a comb
-2026-12-23T18:52,this commit,1,after,griffonVulture-fly,today,4,4,100,claude-opus-5-6,refine,code,,wing too narrow for the body
-2026-12-23T18:52,this commit,1,after,gull-fly,today,5,5.5,100,claude-opus-5-6,refine,code,,wing a flat strip without feather edges
+2026-12-23T18:44,14dd514e,1,before,rockPigeon,today,4,4.5,100,claude-opus-5-6,none,code,,ball head on a cone neck and no wing bars
+2026-12-23T18:44,14dd514e,1,before,houseSparrow,today,3.5,4,100,claude-opus-5-6,none,code,,wing a square-cut shell standing off the body
+2026-12-23T18:44,14dd514e,1,before,commonMyna,today,4,4.5,100,claude-opus-5-6,none,code,,neck collar edge juts over the breast
+2026-12-23T18:44,14dd514e,1,before,hoodedCrow,today,4,4.5,100,claude-opus-5-6,none,code,,ball head on a cone neck
+2026-12-23T18:44,14dd514e,1,before,crestedLark,today,3.5,3.5,100,claude-opus-5-6,none,code,,crest a single horn and no streaks
+2026-12-23T18:44,14dd514e,1,before,gull,today,4,4.5,100,claude-opus-5-6,none,code,,folded wing tips a flat plank
+2026-12-23T18:44,14dd514e,1,before,greyHeron,today,4,4.5,100,claude-opus-5-6,none,code,,neck stuck into an open hole at the shoulder
+2026-12-23T18:44,14dd514e,1,before,littleEgret,today,3.5,4,100,claude-opus-5-6,none,code,,egg body with a pipe neck
+2026-12-23T18:44,14dd514e,1,before,mallard,today,4.5,5,100,claude-opus-5-6,none,code,,speculum a long stripe along the back
+2026-12-23T18:44,14dd514e,1,before,griffonVulture,today,4,4.5,100,claude-opus-5-6,none,code,,neck a bare cone and no ruff
+2026-12-23T18:44,14dd514e,1,before,barnSwallow,today,4,4.5,100,claude-opus-5-6,none,code,,head a helmet with an overhanging edge
+2026-12-23T18:44,14dd514e,1,before,barnOwl,today,3,3.5,100,claude-opus-5-6,none,code,,head shell flares open and no facial disc
+2026-12-23T18:44,14dd514e,1,before,rockPigeon-fly,today,4,4.5,100,claude-opus-5-6,none,code,,egg body and ball head joined by a cone
+2026-12-23T18:44,14dd514e,1,before,hoodedCrow-fly,today,4,4.5,100,claude-opus-5-6,none,code,,comb-like finger feathers
+2026-12-23T18:44,14dd514e,1,before,griffonVulture-fly,today,4,4.5,100,claude-opus-5-6,none,code,,neck a white tube with hard edges
+2026-12-23T18:44,14dd514e,1,before,gull-fly,today,4.5,5,100,claude-opus-5-6,none,code,,egg body and no visible tail
+2026-12-23T18:44,14dd514e,1,before,laughingDove,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T18:44,14dd514e,1,before,whiteEaredBulbul,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T18:44,14dd514e,1,before,rockNuthatch,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T18:44,14dd514e,1,before,redTailedWheatear,today,0,0,0,claude-opus-5-6,none,code,,not there
+2026-12-23T18:49,1c187ecb,1,after,rockPigeon,today,5.5,6,100,claude-opus-5-6,refine,code,,neck sheen in two hard patches and tail a thin stick
+2026-12-23T18:49,1c187ecb,1,after,houseSparrow,today,5.5,5.5,100,claude-opus-5-6,refine,code,,chestnut runs round under the cheek and tail a flat blade
+2026-12-23T18:49,1c187ecb,1,after,commonMyna,today,5,5.5,100,claude-opus-5-6,refine,code,,yellow eye patch too big
+2026-12-23T18:49,1c187ecb,1,after,hoodedCrow,today,4.5,5,100,claude-opus-5-6,refine,code,,wing a glossy shell without feathers
+2026-12-23T18:49,1c187ecb,1,after,crestedLark,today,5,5,100,claude-opus-5-6,refine,code,,crest a stiff comb and breast blotches too large
+2026-12-23T18:49,1c187ecb,1,after,gull,today,5.5,5.5,100,claude-opus-5-6,refine,code,,wing tips and tail splay as loose blades
+2026-12-23T18:49,1c187ecb,1,after,greyHeron,today,5,5,100,claude-opus-5-6,refine,code,,no plumes and a hard black shoulder
+2026-12-23T18:49,1c187ecb,1,after,littleEgret,today,4.5,4.5,100,claude-opus-5-6,refine,code,,neck a smooth tube and no plumes
+2026-12-23T18:49,1c187ecb,1,after,mallard,today,5,5.5,100,claude-opus-5-6,refine,code,,no narrowing under the head
+2026-12-23T18:49,1c187ecb,1,after,griffonVulture,today,4,4,100,claude-opus-5-6,refine,code,,neck short without ruff and wings too small
+2026-12-23T18:49,1c187ecb,1,after,barnSwallow,today,5.5,5.5,100,claude-opus-5-6,refine,code,,no dark breast band
+2026-12-23T18:49,1c187ecb,1,after,barnOwl,today,4.5,4.5,100,claude-opus-5-6,refine,code,,facial disc a flat mask on a narrow head
+2026-12-23T18:49,1c187ecb,1,after,laughingDove,today,6,6,100,claude-opus-5-6,new,code,,neck patch smeared instead of fine speckles
+2026-12-23T18:49,1c187ecb,1,after,whiteEaredBulbul,today,6,6,100,claude-opus-5-6,new,code,,crest a small comb
+2026-12-23T18:49,1c187ecb,1,after,rockNuthatch,today,5.5,5.5,100,claude-opus-5-6,new,code,,eye stripe steps on the neck
+2026-12-23T18:49,1c187ecb,1,after,redTailedWheatear,today,5.5,5.5,100,claude-opus-5-6,new,code,,face pattern blurred
+2026-12-23T18:49,1c187ecb,1,after,rockPigeon-fly,today,4.5,4.5,100,claude-opus-5-6,refine,code,,no tail visible and no feather rows
+2026-12-23T18:49,1c187ecb,1,after,hoodedCrow-fly,today,4,4.5,100,claude-opus-5-6,refine,code,,primaries like a comb
+2026-12-23T18:49,1c187ecb,1,after,griffonVulture-fly,today,4,4,100,claude-opus-5-6,refine,code,,wing too narrow for the body
+2026-12-23T18:49,1c187ecb,1,after,gull-fly,today,5,5.5,100,claude-opus-5-6,refine,code,,wing a flat strip without feather edges
