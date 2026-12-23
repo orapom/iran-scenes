@@ -403,6 +403,7 @@ Looked at only. The excavation plans were measured; no outline was taken off a p
 
 | Source | URL | What it gave |
 |---|---|---|
+| The 1953 excavation report, p. 65 with fig. 26: reconstructed plan of the Great Stairway and the Gate, 1:600 (publisher's open scan, looked at and measured only) | https://archive.org/download/oip68/page/leaf106.jpg | the suggested course of the fortification round the stairway, with p. 64 of the text |
 | The 1953 excavation report's pocket plan of the whole terrace (fig. 21; publisher's open scan, looked at only) | https://archive.org/download/oip68/page/leaf608.jpg | the garrison, the fortifications, the courts, the Apadana's towers and stores |
 | The same report's plan of buildings south of the terrace, 1:400 (fig. 14, page 48) | https://archive.org/download/oip68/page/leaf83.jpg | the hall of sixteen columns on the southern plain, its porticoes, corner rooms and court; its date: page 55 |
 | The same report's text on dates and building periods (pages 3-5, 39-43, 55, 61-64, 129 f., 200, 206-212, 255, 263 f., 269, 274, 279-282; the two rooms by the harem 263 f., the wall round the stairway 64) | https://archive.org/stream/oip68/oip68_djvu.txt | which king built what, what was dug, what is later than the fire |

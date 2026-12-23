@@ -388,7 +388,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 |---|---|---|---|---|---|
 | Terrace wall | `terrace` `west-wall-n` `west-wall-s` `north-wall` `south-wall` `ne-bastion`; `front` | Darius I, his inscriptions on its southern face, pp. 39 f., 62 f. | some stones reused (p. 61); top courses set again | yes / yes | - |
 | Great Stairway | `great-stairway` `stair-foot` `stair-mid-n` `stair-mid-s` `stair-top`; `stair` `lamps` | Darius I, p. 40 (Terrace) | timber covers, rails, masts today | yes / yes | as built with torches (A) |
-| Fortification round the stairway up to the Gate | none | p. 64, broken lines of figs 21, 26; about 10 m over the edge; "its details are problematical" | gone | no / **no** | LARGE: open, see below |
+| Fortification round the stairway up to the Gate | `stair-fort-n` `stair-fort-s` `stair-forecourt`; `fort-stair` | with the terrace and its entrance; no date of its own given, p. 64; course suggested on figs 21, 26 | no trace left | no / **yes (since 23 Dec)** | course T, all else A, see "The fortification round the Great Stairway" |
 | Gate of All Nations | `gate` `gate-hall` `gate-west` `gate-east` `gate-south` `tank`; `gate` | Xerxes, p. 41; perhaps planned by Darius | boardwalks | yes / yes | - |
 | North-western quarter | `nw-quarter`; `front` | rock and earth never levelled, p. 61; perhaps a postern, p. 63 n. 4 | - | yes / yes | unknown ground, named so |
 | Rows of walls and stones there | `nw-traces` `nw-found-stones`; `court-things` | undated traces; finds set out by the excavators | modern setting | yes / no | undated: not rebuilt |
@@ -433,7 +433,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | People as built | `asbuilt-people` | dress by the carvings, places ours | - | no / yes | A |
 
 **Open, too large for this round** (in the order that matters):
-1. The fortification round the Great Stairway: fig. 21 and p. 64 draw thick walls on both sides of the landing up to the Gate and along the edge north and south of it. It would change the opening view of the complete state altogether (the Gate would show only between walls). A trial stands ready ("Trial: the wall round the Great Stairway"); the owner decides.
+1. (done 23 Dec 2026: the fortification round the Great Stairway up to the Gate; the owner saw a trial and wanted it)
 2. (done 23 Dec 2026: the two rooms at the northern end of the street by the harem)
 3. The rest of fig. 14 on the southern plain: the court with stepped parapets, its four stairs, the porticoed building north of it.
 4. The stair with two bulls at Palace G; the moat; the service gate in the south-east (our slope is too high there); the dates of the three other southern houses (a report on them is wanted).
@@ -467,11 +467,23 @@ What is known (T): the excavators saw low mounds and three buildings south of th
 
 **The sun of the opening view**: the picture looks to bearing 52 degrees; the scene's own light stands at bearing 220, 32 degrees up, that is about 14:30 on a winter's day, behind the viewer's right shoulder. This light was right for the walls; what was wrong was the drawn sun: the shared sky turns a sun behind the viewer round into the picture. The scene now asks for its true place (`exact: 'sun'`). The light keeps its one direction at every hour (all palaces' shadow pictures hang on it): open.
 
-## Trial: the wall round the Great Stairway
-`trial-stair-fort.js`, only with `?trial=stairfort` and the complete state; not on the map, not in the parts' list. The report, p. 64: "There is now no trace of the fortification wall of sun-dried bricks which once protected the stairway and the Terrace entrance as far as the adjoining Gate"; about 10 m high over the stone's edge by its architect's estimate; its general course suggested on fig. 26, "but its details are problematical"; the forecourt's size and how the wall met the gate unknown.
-- T (the broken lines of fig. 21, moved onto our stair and gate by 6 m): the inner faces; a passage about 21 m wide from the landing to the gate.
-- A: 10 m to the wall's top, merlons, loopholes, no towers, where it ends in the north and south.
-- What it does to the opening view: the gate shows only between two walls, its southern half and all of its southern window are hidden, the mountain almost gone; from the gate one sees the plain through a gap.
+## The fortification round the Great Stairway
+As built only, `stair-fort.js` (part `fort-stair`), 23 Dec 2026. "Report": the 1953 excavation report. T attested or drawn there, A ours. It is the least documented of the fortifications: nothing of it was found.
+
+| Claim | Grade | Here |
+|---|---|---|
+| A wall of sun-dried bricks "once protected the stairway and the Terrace entrance as far as the adjoining Gate"; "now no trace" of it | T, p. 64 | complete state only; nothing today |
+| About 10 m high over the edge of the stone | T, p. 64: the estimate of the report's architect | 10 m to the wall's top; merlons 1.3 m more |
+| Its course: the inner faces in two steps on each side, from the gate's northern and southern walls out to 17.4 m behind the front; a passage about 21 m wide from the landing to the gate | T as a suggestion ("its details are problematical"), broken lines of fig. 21, the same on fig. 26 | those lines moved 6 m east and 0.7 m north onto our stair and gate; laid over the plan again they agree within 0.5 m |
+| The outer faces on the edge of the stone: over the niche of the stair, over the terrace's front, whose step 5 m south of the niche it follows | A; the thickness (10 to 25 m) follows from it | the stone parapets there would stand inside it, so they are taken in |
+| Where it ends, 8 m beyond the niche in the north and south | A: both figures break off there | cut square; the terrace's stone parapet goes on from it |
+| How it met the gate | unknown (p. 64) | A: it runs plainly against the gate's walls and hides their niches there |
+| The forecourt's size and outline | unknown (p. 64) | A: the passage of fig. 21, bare earth as before |
+| Merlons, coping, loopholes (outward faces only, 2.2 to 3.6 m under the top) | A, as on the southern fortification | so |
+| White plaster with runs under the coping and splashes at the foot | A, as on all walls outside | the gate's own plaster |
+| Towers, rooms, a way up to its top | nothing known | none shown; its top cannot be reached on foot |
+
+What follows: from the forecourt one gets onto the terrace only through the gate. In the opening view the gate's western doorway and both bulls stay free; the southern half of its western front, its southern front and most of the mountain are hidden.
 
 ## Today: the tent city and the woods
 Read off the satellite at zoom 17 and 18, two aerial photographs of 1971, photographs of 1971, 2007, 2012 and 2017 and two papers (SOURCES.md, "The tent city and the woods"), 23 Dec 2026.
@@ -496,7 +508,6 @@ Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap 
 Where | What | Why, source
 ---|---|---
 Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82
-Great Stairway, as built | the fortification round it up to the Gate | a trial only (`?trial=stairfort`), see "The complete state, dated"; p. 64, figs 21, 26
 Terrace, south | the bastion that runs south under today's yard | only its two sides are drawn, fig. 21
 Under the terrace | the drains and tunnels, open here and there | the report's figs 21, 82; only one grated pit and one covered drain are shown
 Southern plain | two or three more buildings further west (OpenStreetMap's outlines, marks in the grass) | no walls to trace

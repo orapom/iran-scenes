@@ -101,6 +101,10 @@ export const about = {
       en: '**The fortifications.** The report puts the mud-brick wall at 10 to 15 metres above the terrace\'s edge (p. 62), and ours is about that high. The form of its battlements, the rooms at its top, which parts of the southern wall were towers, and the gate through the eastern wall toward the tombs are a guess; nobody has found such a passage.',
     },
     {
+      fa: '**باروی گرد پلکان بزرگ.** گزارش می‌گوید دیواری خشتی پلکان بزرگ را تا دروازهٔ ملل در میان می‌گرفت، حدود ۱۰ متر بالاتر از لبهٔ سنگ، ولی هیچ نشانی از آن نمانده است (ص ۶۴). مسیرش را از نقشهٔ بازسازی‌شدهٔ همان گزارش گرفته‌ایم که خودش آن را نامطمئن می‌خواند. کنگره‌ها، تیرکش‌ها، جایی که دیوار در شمال و جنوب تمام می‌شود و چگونگی پیوستنش به دروازه حدس ماست. اندازهٔ پیش‌حیاط دروازه را هم کسی نمی‌داند.',
+      en: '**The fortification round the Great Stairway.** The report says that a mud-brick wall enclosed the Great Stairway as far as the Gate of All Nations, about 10 metres above the edge of the stone, but no trace of it is left (p. 64). Its course follows the report\'s own reconstructed plan, which the report itself calls uncertain. The battlements, the loopholes, where the wall ends in the north and south, and how it met the gate are our guess. Nobody knows the size of the forecourt before the gate either.',
+    },
+    {
       fa: '**رنگ در جاهایی که ردی نمانده.** زمینهٔ آبی پلکان‌های هدیش و سه‌دروازه از روی آپادانا و تچر است. جامهٔ نگهبانان را از کمانداران آجرلعابی شوش گرفته‌ایم. رنگ پوست، سرستون‌ها، ستون‌های چوبی تچر و نوارهای رنگین دیوار تالارها از ماست. گزارش سال ۱۹۵۳ هنوز مطمئن نبود که زمینهٔ نقش‌ها رنگ داشته است (ص ۸۲)؛ ما از پژوهش تازه‌تر پیروی کرده‌ایم.',
       en: '**Colour where no trace is left.** The blue grounds on the stairs of the Hadish and the Tripylon follow the Apadana and the Tachara. The guards\' robes follow the glazed-brick archers of Susa. The colours of skin, capitals, the Tachara\'s wooden columns and the painted bands on the halls\' walls are ours. The 1953 report was not yet sure that the grounds of the carvings were painted (p. 82); we follow the later study.',
     },
@@ -140,8 +144,8 @@ export const about = {
       en: '**The words of the inscriptions.** Most inscription panels are left plain or filled with unreadable signs. We write no text until it has been checked sign by sign against the original. The blank panels on the Tripylon\'s stair, though, were blank in reality.',
     },
     {
-      fa: '**خندق و بخشی از باروها.** پشت باروی شرقی خندقی بود که هم دفاعی بود و هم سیلاب کوه را می‌برد (ص ۲۱۱). هنوز ساخته نشده، چون باید دامنهٔ کوه را از نو برید. بارویی که به گفتهٔ گزارش پلکان بزرگ را تا دروازهٔ ملل در میان می‌گرفت (ص ۶۴) هم نیست؛ با آن، منظرهٔ آغازین این حالت بسیار بسته‌تر می‌شد. در حالت امروز چند تپهٔ برج‌های شرقی و برجی از صفه که زیر محوطهٔ کنونی جنوب مانده نشان داده نشده است.',
-      en: '**The moat and part of the fortifications.** Behind the eastern wall ran a moat, for defence and to carry off the mountain\'s floods (p. 211). It is not built yet, because the slope would have to be cut anew. Missing too is the fortification that, the report says, enclosed the Great Stairway up to the Gate of All Nations (p. 64); with it the opening view of this state would be far more closed in. In today\'s state some of the eastern tower mounds are missing, and so is the bastion that lies under the present yard in the south.',
+      fa: '**خندق و بخشی از باروها.** پشت باروی شرقی خندقی بود که هم دفاعی بود و هم سیلاب کوه را می‌برد (ص ۲۱۱). هنوز ساخته نشده، چون باید دامنهٔ کوه را از نو برید. در حالت امروز چند تپهٔ برج‌های شرقی و برجی از صفه که زیر محوطهٔ کنونی جنوب مانده نشان داده نشده است.',
+      en: '**The moat and part of the fortifications.** Behind the eastern wall ran a moat, for defence and to carry off the mountain\'s floods (p. 211). It is not built yet, because the slope would have to be cut anew. In today\'s state some of the eastern tower mounds are missing, and so is the bastion that lies under the present yard in the south.',
     },
     {
       fa: '**راه‌آب‌های زیر صفه.** شبکه‌ای از کانال‌های سنگی زیر بناها می‌گذرد. در صحنه تنها یک چالهٔ شبکه‌دار و یک آبراه سرپوشیده پیداست.',

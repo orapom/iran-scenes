@@ -78,7 +78,7 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | thorn scrub on slopes and plain | `scrub.js` | today by the satellite's density, as built a guess |
 | soldiers' rooms by torchlight | `room-torches.js`, `north-fort-inside.js` | light, soot, wear; all A |
 | the two rooms closing the street by the harem | `street-rooms.js` | the 1953 report, pp. 263-264 |
-| a trial, off by default | `trial-stair-fort.js` | the wall round the Great Stairway, `?trial=stairfort` |
+| the fortification round the Great Stairway as built | `stair-fort.js` | course from the excavation report's figs 21 and 26, height its estimate; battlements, loopholes, its ends and how it meets the gate ours (NOTES.md, "The fortification round the Great Stairway") |
 
 Measurements: `NOTES.md` here (copied from `src/scenes/persepolis-site/PLAN.md`, the master list).
 
@@ -102,7 +102,7 @@ Apadana's night has no night photo to check against.
   `PLAN.md` "Complete west". The palaces, the Treasury and the harem are built whole too, painted, furnished and peopled (NOTES.md, "Paint, furniture and people").
 
 ## Known gaps
-- The complete state lacks the fortification round the Great Stairway up to the Gate (report p. 64, fig. 26): a trial of it opens with `?era=complete&trial=stairfort`; the owner decides (NOTES.md, "Trial: the wall round the Great Stairway").
+- The fortification round the Great Stairway (as built) rests on a suggested course and an estimated height only; its inside, any towers and its way up are unknown and not shown.
 - The scene's light keeps one direction at every hour (a winter afternoon); the drawn sun stands at its true place in the opening view.
 - From straight above, the bare plain as built shows a faint even mottle.
 - What of the real place is not here yet: NOTES.md, "In the real place, not here yet".
