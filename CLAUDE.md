@@ -169,6 +169,11 @@ the same script and shape of the letters, the same layout (levels, line breaks, 
   and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
 - Shared means: `src/lib/script/` (in work from 23 Dec 2026); until it is out, the best example is the kiswa (`places/masjid-al-haram/notes/kiswa2.md`). Reviews score `texts` as a part.
 
+### The flag of Iran, official and exact (owner, 23 Dec 2026)
+Wherever today's Iran flag stands or is painted, it is the exact official flag of the Islamic Republic of Iran, from `src/lib/flag.js` (`iranFlag()`, `iranFlagTexture()`,
+`drawIranFlag()`): never a drawing of your own, never without the emblem or the 22 «الله اکبر», never upside down or reversed. Look on the photos whether the place flies one, where,
+how large and on what pole. Scenes of another time show no flag of today.
+
 ### Go easy on the machine (owner, 23 Dec 2026)
 About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fine, blocking the others is not.
 - Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
