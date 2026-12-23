@@ -1,0 +1,7 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T19:20,a352d45c,1,before,lamp-pools,today,0,0,0,claude-opus-5-6,none,code,,not in the library
+2026-12-23T19:20,a352d45c,1,before,lamp-walls,today,0,0,0,claude-opus-5-6,none,code,,not in the library
+2026-12-23T19:20,a352d45c,1,before,lamp-glow,today,0,0,0,claude-opus-5-6,none,code,,not in the library
+2026-12-23T19:31,this commit,1,after,lamp-pools,today,5.5,5,100,claude-opus-5-6,new,code,,posts and pots cast no shadow from the lamps
+2026-12-23T19:31,this commit,1,after,lamp-walls,today,6,5.5,100,claude-opus-5-6,new,code,,columns throw no shadow and the light is a smooth blob
+2026-12-23T19:31,this commit,1,after,lamp-glow,today,5,5,100,claude-opus-5-6,new,code,,wall lamps without a fitting

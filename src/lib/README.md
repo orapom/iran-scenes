@@ -1,7 +1,7 @@
 # Shared things and parts
 
 `src/lib/` holds what more than one scene uses: people (`people.js`), birds (`birds.js`), fish (`fish.js`), the sky
-(`sky.js`), the official flag of Iran (`flag.js`, 23 Dec 2026), flags and hanging cloth that blow in the scene's wind (`flags.js`, `cloth.js`, 23 Dec 2026: `flags/README.md`), the hands for inscriptions (`script/`, 23 Dec 2026) and the helpers for parts (`part.js`). Scenes import them; they never copy them.
+(`sky.js`), the official flag of Iran (`flag.js`, 23 Dec 2026), flags and hanging cloth that blow in the scene's wind (`flags.js`, `cloth.js`, 23 Dec 2026: `flags/README.md`), the hands for inscriptions (`script/`, 23 Dec 2026) pack animals (`animals.js`), trees (`plants.js`), lamps by night (`lamps.js`), the soft shade at the feet of walls and columns (`contact.js`), all 23 Dec 2026, and the helpers for parts (`part.js`). Scenes import them; they never copy them.
 
 ## One thing per file, each with `meta`
 
