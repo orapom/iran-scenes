@@ -29,6 +29,8 @@ export function makeAhead({ renderer, scene, camera, surf }) {
   // of things that come into view together, all at once. So each changed thing is drawn once here, where it stands, into one pixel of
   // the picture that the frame then clears: this runs at the start of a frame, before anything is drawn.
   // (not what is hidden: its shapes and pictures would all go to the graphics card)
+  // (nor of what has never been drawn yet: a tomb behind the hill stopped the page half a second, 23 Dec 2026)
+  const sent = (o) => !!o.geometry?._listeners?.dispose?.length;   // three.js listens to a geometry from when it has sent it to the card
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
   const eye = new PerspectiveCamera(), port = new Vector4();
   function touch(objs) {
@@ -71,7 +73,7 @@ export function makeAhead({ renderer, scene, camera, surf }) {
       for (let n = few; swap.length && n > 0; n--) {
         const j = swap.shift(); surf.patch(j.m, j.spec);
         try { for (const o of j.on) for (const into of j.ways) ask(o, j.m, into); } catch (e) { failed(e); }
-        j.stand?.dispose(); seen.push(...j.on.filter(shown)); if (late()) break;
+        j.stand?.dispose(); seen.push(...j.on.filter((o) => shown(o) && sent(o))); if (late()) break;
       }
       if (seen.length) try { touch(seen); } catch (e) { failed(e); }
       return !swap.length;
