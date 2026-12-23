@@ -25,7 +25,7 @@ export const inNorth = (x, z, pad = 0) => [BB, GG, YARD, MOUTH, FRAME].some((P) 
 const NS = STREETS.find((s) => s.id === 'shohada-north');
 const clear = (x, z, r) => !LANES.some((l) => distTo(l.pts, x, z) < l.w / 2 + r) && !ALLEYS.some((l) => distTo(l.pts, x, z) < l.w / 2 + r) && !STREETS.some((s) => s !== NS && distTo(s.pts, x, z) < s.w / 2 + r - 1);
 export const northPosts = [];
-export const NORTH_TREES = (() => { const L = [], r = rng(31); for (const e of [-1, 1]) for (let u = e > 0 ? 40 : 48; u < NS.path.len - 6; u += 3.7 + r() * 1.3) { const p = NS.path.at(u, e * (NS.w / 2 - 2.35)); if (clear(p[0], p[1], 2) && r() < 0.9) L.push([p[0], p[1], 'broad', 0.58 + r() * 0.18]); } return L; })();
+export const NORTH_TREES = (() => { const L = [], r = rng(31); for (const e of [-1, 1]) for (let u = e > 0 ? 40 : 48; u < NS.path.len - 6; u += 3.7 + r() * 1.3) { const p = NS.path.at(u, e * (NS.w / 2 - 2.35)); if (clear(p[0], p[1], 2) && r() < 0.9) L.push([p[0], p[1], 'kerb', 0.95 + r() * 0.3]); } return L; })();
 export const ISLES = [en([[-89, 138], [-100, 133], [-112, 128], [-94, 115], [-91, 127]]), en([[-86, 149], [-98, 143], [-110, 138], [-122, 137], [-133, 138], [-127, 143], [-120, 146], [-111, 149], [-101, 150]])];
 export const ISLE_TREES = en([[-93, 131], [-97.5, 126], [-104, 128.5], [-126, 140.5], [-116, 142.5], [-106, 144.5], [-97, 146.5], [-78.5, 160.5], [-75.6, 163.2], [-72.6, 166], [-69.6, 169.2]]).map(([x, z], i) => [x, z, 'broad', 0.58 + (i % 3) * 0.07]);
 

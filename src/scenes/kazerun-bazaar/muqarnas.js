@@ -37,14 +37,15 @@ export function hood(B) {
     const L = T[k], F = T[k + 1], ya = Y(k), dy = Y(k + 1) - ya, nV = 4;
     for (let i = 0; i + 1 < L.length; i++) {
       const p = L[i], q = L[i + 1], w = Math.hypot(p.x - q.x, p.z - q.z); if (w < 0.015) continue;
-      const n = Math.max(1, Math.round(w / (dy * 1.5)));
+      const n = Math.max(1, Math.round(w / (dy * 0.95))), cw = w / n, deep = Math.min(0.26, cw * 0.62);   // every cell is a niche of its own, hollow behind its two ribs and closed by a small half dome
       for (let j = 0; j < n; j++) {
         // a panel stands on this row's line, curls forward and touches the next row's line with its point; white kites fill its shoulders
-        const P = (e, v) => { const f = (j + e) / n, d = p.deg + (q.deg - p.deg) * f, x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f, r = at(F, d), c = v ** 3.4; return [x + (-Math.cos(d * RAD) * r - x) * c, ya + v * dy, z + (-Math.sin(d * RAD) * r - z) * c]; };
-        const S = (e, v) => { const f = (j + e) / n, a = light(p, k) * (1 - f) + light(q, k) * f; return a * (1 - 0.35 * v) + 0.1 * v; }, col = (i * 5 + k * 3 + j) % 4 === 0 ? [1.12, 1.06, 0.9] : [1.04, 1.04, 1.04], nU = w / n > 0.14 ? 4 : 2;
+        const P = (e, v) => { const f = (j + e) / n, d = p.deg + (q.deg - p.deg) * f, x = p.x + (q.x - p.x) * f, z = p.z + (q.z - p.z) * f, r = at(F, d), c = v ** 3.4, h = deep * Math.sqrt(Math.max(0, 1 - (2 * e - 1) ** 2)) * (k < 1 ? 0.25 : 1) * Math.sqrt(Math.max(0, 1 - v ** 2.6)) * Math.min(1, v * 5 + 0.35); return [x + (-Math.cos(d * RAD) * r - x) * c - Math.cos(d * RAD) * h, ya + v * dy, z + (-Math.sin(d * RAD) * r - z) * c - Math.sin(d * RAD) * h]; };
+        const S = (e, v) => { const f = (j + e) / n, a = light(p, k) * (1 - f) + light(q, k) * f; return (a * (1 - 0.35 * v) + 0.1 * v) * (1 - (k < 1 ? 0.15 : 0.62) * (4 * e * (1 - e)) ** 0.7 * (0.55 + 0.45 * v)); }, col = (i * 5 + k * 3 + j) % 4 === 0 ? [1.12, 1.06, 0.9] : [1.04, 1.04, 1.04], nU = cw > 0.12 ? 6 : 4;
         for (let a = 0; a < nU; a++) for (let v = 0; v < nV; v++) { const C = [[a / nU, v / nV], [(a + 1) / nU, v / nV], [(a + 1) / nU, (v + 1) / nV], [a / nU, (v + 1) / nV]], sky = C.map((c) => S(...c)); b.quad(...C.map((c) => P(...c)), { uv: C.map(([e, t]) => [0.012 + 0.476 * e, t * 0.985]), sky, lamp: sky.map(lamp), col }); }
         for (let v = 0; v < nV; v++) rib(P(0, v / nV), P(0, (v + 1) / nV), 0.045, S(0, 0.4)); for (const [a, c] of [[[0, 0.64], [0.5, 0.985]], [[1, 0.64], [0.5, 0.985]]]) { const m = [(a[0] + c[0]) / 2, 0.84]; rib(P(...a), P(...m), 0.03, S(0.5, 0.5)); rib(P(...m), P(...c), 0.03, S(0.5, 0.5)); }
-        rib(P(0, 0), P(1, 0), 0.055, S(0.5, 0));
+        rib(P(0, 0), P(1, 0), 0.03, S(0, 0));
+        if (k > 0) { const a = P(0, 0), l = 0.07 + 0.1 * Math.min(1, p.s); g.bar([a[0], a[1] + 0.02, a[2]], [a[0], a[1] - l, a[2]], 0.05, { col: TURQ, sky: Math.min(0.9, S(0, 0) * 1.2), lamp: lamp(S(0, 0)) }); b.lathe(a[0], a[1] - l - 0.07, a[2], [[0.002, 0], [0.035, 0.05], [0.05, 0.1]], 6, { col: [0.62, 0.66, 0.66], sky: S(0, 0), lamp: lamp(S(0, 0)) }); }   // the foot of each rib hangs free, ending in a drop
       }
     }
   }

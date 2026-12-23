@@ -13,8 +13,8 @@ export const meta = {
 };
 
 export const STYLE = {
-  vault: { round: 0.15, spring: 2.85, rise: 1.65, pier: 0.58, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
-  vaultOld: { round: 0.11, spring: 2.05, rise: 2.25, pier: 0.54, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.36, deep: true },
+  vault: { round: 0.07, spring: 2.85, rise: 1.65, pier: 0.58, out: 0.28, drop: 0.21, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
+  vaultOld: { round: 0.03, spring: 2.05, rise: 2.25, pier: 0.54, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.36, deep: true },
 };
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x, k = 0.62) => { const a = Math.min(1, Math.abs(x)); return k * Math.sqrt(1 - a * a) + (1 - k) * (1 - a); };   // k: how round; the white vaults have nearly straight flanks (com-kazerun-bazaar-4)
@@ -62,8 +62,10 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   if (wires) {
     const w = B.of('paint'), black = [0.02, 0.02, 0.022], g = B.of('glow');
     for (let i = 0; i < n; i++) for (const [t, y, sag] of [[-hw + 0.25, st.spring + 0.18, 0.22], [hw - 0.3, st.spring + 0.32, 0.16], [0.12, st.spring + st.rise - 0.22, 0.12]]) {
-      let a = P(i * p, t, y); const sg = sag * (0.6 + r());
-      for (let k = 1; k <= 4; k++) { const v = k / 4, b = P((i + v) * p, t, y - sg * 4 * v * (1 - v)); w.bar(a, b, 0.011, { col: black, sky: 0.3 }); a = b; }
+      const strands = 1 + Math.floor(r() * 2.4), crown = t === 0.12;   // one to three strands, each with its own sag, crossing one another; tied to a hook at every rib
+      for (let j = 0; j < strands; j++) { const sg = sag * (0.45 + r() * 1.1), th = 0.005 + r() * 0.006, ph = r() * 6.28, c = r() < 0.2 ? [0.3, 0.29, 0.27] : black, at = (v) => P((i + v) * p, t + 0.03 * Math.sin(v * 9 + ph) * Math.sin(v * Math.PI), y - sg * 4 * v * (1 - v) + 0.012 * j); let a = at(0); for (let k = 1; k <= 8; k++) { const b = at(k / 8); w.bar(a, b, th, { col: c, sky: 0.3 }); a = b; } }
+      { const h = P(i * p, t, y), e = Math.sign(t), o = P(i * p, crown ? t : e * (hw - 0.02), crown ? y + 0.4 : y + 0.03); w.bar(h, o, 0.012, { col: [0.13, 0.06, 0.035], sky: 0.4 }); w.bar([h[0], h[1] - 0.025, h[2]], [h[0], h[1] + 0.025, h[2]], 0.035, { col: black, sky: 0.3 }); }
+      if (!crown && r() < 0.3) { const R = 0.09 + r() * 0.07, q = (k) => { const a = k / 12 * 6.283; return P(i * p + 0.05 + Math.sin(a) * R * 0.8, t, y - R + Math.cos(a) * R); }; for (let m = 0; m < 2; m++) for (let k = 0; k < 12; k += 1.5) { const A = q(k), C = q(k + 1.5); A[1] -= m * 0.02; C[1] -= m * 0.02; w.bar(A, C, 0.008, { col: black, sky: 0.3 }); } }   // slack left hanging in a loop
     }
     if (roof === 'vault') for (let i = 1; i < n; i++) {   // rusty brackets, loose ends and a cross iron left from lamps and awnings (com-kazerun-bazaar-5)
       const k = r(), e = i % 2 ? 1 : -1, y = st.spring + 0.12, RU = { col: [0.13, 0.06, 0.035], sky: 0.4, lamp: 0.4 }, at = (t, h, s = 0) => P(i * p + s, t, h);

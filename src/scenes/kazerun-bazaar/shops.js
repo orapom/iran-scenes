@@ -17,6 +17,8 @@ export const meta = {
 };
 const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#ddd2c8', '#d2c5ba', '#dccbc3', '#e4dbd0', '#c6b9b0'].map(hex);
 
+// the inside of today's shops, no two neighbours alike (ava-1, com-kazerunhistoricalbazaar: whitewash, white boards, veneer; the tints are free)
+const ROOMS = [{ col: '#ece6d8', kind: 'plain', line: 1, dim: 1 }, { col: '#b9cdbd', kind: 'dado', line: 0.62, dim: 0.92 }, { col: '#e9ebea', kind: 'slat', line: 0.55, dim: 1.12 }, { col: '#b08a5c', kind: 'panel', line: 0.45, dim: 0.95 }, { col: '#e3e6e4', kind: 'tile', line: 0.7, dim: 1.05 }, { col: '#c4d3dc', kind: 'dado', line: 0.55, dim: 0.85 }, { col: '#cbb795', kind: 'plain', line: 1, dim: 0.68 }];
 export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.lane === 'square' ? 0.72 : f.lane === 'main-2' ? 0.8 : f.lane.startsWith('east') ? 0.55 : 0.72);
 
 // sizes of one front by the roof over its lane
@@ -49,11 +51,15 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   } else {
     if (!old) { const c = P(0, 0, 0.17); B.of('shutter').box(c[0], T - 0.26, c[2], w * 1.98, 0.25, 0.24, { yaw, col: SHUT[f.seed % SHUT.length], sky: S * 0.6, lamp: 0.5, skip: 't' }); }
     // the room, its light: shops keep their lamps on by day (lamp >= 1 is the mark, see mats.js)
-    const dusk = roof === 'square', R = B.of(old || dusk ? 'old' : 'white'), rc = old || dusk ? [0.85, 0.82, 0.76] : PLAS[(f.seed >> 2) % PLAS.length].map((x) => x * 0.62), hr = hw - 0.09, top = old ? 2.6 : 3.05, k0 = old ? 1 : 1.25, o = (a, b) => ({ col: rc, sky: 0.22, lamp: [a, a, b, b].map((x) => (dusk ? 0.92 : Math.max(1, x * k0))) });
+    const dusk = roof === 'square', R = B.of(old || dusk ? 'old' : 'white'), room = old || dusk ? null : ROOMS[(f.seed * 31 + 7) % ROOMS.length], CE = room ? { col: [0.8, 0.79, 0.75].map((x) => x * room.dim) } : {}, rc = old || dusk ? [0.85, 0.82, 0.76] : hex(room.col).map((x) => x * 0.66 * room.dim), hr = hw - 0.09, top = old ? 2.6 : 3.05, k0 = old ? 1 : 1.25, o = (a, b) => ({ col: rc, sky: 0.22, lamp: [a, a, b, b].map((x) => (dusk ? 0.92 : Math.max(1, x * k0))) });
     R.quad(P(-hr, s, 0.32), P(-hr, s, D), P(-hr, top, D), P(-hr, top, 0.32), o(1, 1.2)); R.quad(P(hr, s, D), P(hr, s, 0.32), P(hr, top, 0.32), P(hr, top, D), o(1, 1.2)); q(R, -hr, s, hr, top, D, o(1, 1.2));
-    R.quad(P(-hr, top, D), P(hr, top, D), P(hr, top, 0.32), P(-hr, top, 0.32), o(1.1, 1)); if (top > T) { R.quad(P(hr, T, 0.32), P(-hr, T, 0.32), P(-hr, top, 0.32), P(hr, top, 0.32), o(1, 1)); }
+    R.quad(P(-hr, top, D), P(hr, top, D), P(hr, top, 0.32), P(-hr, top, 0.32), { ...o(1.1, 1), ...CE }); if (top > T) { R.quad(P(hr, T, 0.32), P(-hr, T, 0.32), P(-hr, top, 0.32), P(hr, top, 0.32), o(1, 1)); }
     for (const e of [-1, 1]) { const a = [e < 0 ? -w : hr, e < 0 ? -hr : w]; R.quad(P(a[0], s, 0.32), P(a[1], s, 0.32), P(a[1], T, 0.32), P(a[0], T, 0.32), o(1, 1)); }
     B.of(old ? 'earth' : 'paver').quad(P(-hr, s, 0.32), P(hr, s, 0.32), P(hr, s, D), P(-hr, s, D), { ...o(1, 1), col: old ? [1, 1, 1] : [1.3, 1.27, 1.2] });
+    if (room && D > 2) {   // what the keeper has made of his walls: a painted dado, tiles, boards with slats, panels of veneer
+      const K = B.of('paint'), ln = { col: rc.map((x) => x * room.line), sky: 0.2, lamp: 1.05 }, H = (y, h) => { for (const e of [-1, 1]) { const a = hr - 0.006, k = [P(e * a, y, 0.34), P(e * a, y, D), P(e * a, y + h, D), P(e * a, y + h, 0.34)]; if (e > 0) k.reverse(); K.quad(...k, ln); } q(K, -hr, y, hr, y + h, D - 0.006, ln); }, V = (b, w1) => { for (const e of [-1, 1]) { const a = hr - 0.006, k = [P(e * a, s, b), P(e * a, s, b + w1), P(e * a, top, b + w1), P(e * a, top, b)]; if (e > 0) k.reverse(); K.quad(...k, ln); } }, VB = (a, w1) => q(K, a, s, a + w1, top, D - 0.006, ln);
+      if (room.kind === 'dado') { H(s, 1.05); H(s + 1.09, 0.02); } else if (room.kind === 'tile') { for (let y = s + 0.3; y < top; y += 0.3) H(y, 0.008); for (let b = 0.6; b < D; b += 0.3) V(b, 0.008); for (let a = -hr + 0.3; a < hr; a += 0.3) VB(a, 0.008); } else if (room.kind === 'slat') for (let y = s + 0.4; y < top - 0.1; y += 0.12) H(y, 0.016); else if (room.kind === 'panel') { for (let b = 0.9; b < D; b += 0.8) V(b, 0.012); for (let a = -hr + 0.6; a < hr; a += 0.6) VB(a, 0.012); H(top - 0.16, 0.05); }
+    }
     const g = B.of(old || dusk ? 'glow' : 'tube'); if (!old) for (const b of [1.2, 3]) if (b < D) g.bar(P(-0.6, top - 0.06, b), P(0.6, top - 0.06, b), 0.05, { col: [1, 1, 1] });
   }
   if (open && D > 2) { const z = d.out + 0.02, u = w * 1.5; B.of('spill').quad(P(-u, 0.016, -z), P(-u, 0.016, -z - 2.3), P(u, 0.016, -z - 2.3), P(u, 0.016, -z), { uv: [[0, 0], [0, 1], [1, 1], [1, 0]] }); }

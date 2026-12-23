@@ -26,11 +26,20 @@ export function orange(b, near, r = rng(3)) {
     b.quad([x - U[0], y - U[1], z - U[2]], [x + V[0], y + s * 0.12, z + V[2]], [x + U[0], y + U[1], z + U[2]], [x - V[0], y + s * 0.12, z - V[2]], { col: fr ? [0.8, 0.27, 0.02] : [0.05 * c, 0.115 * c, 0.03 * c] });
   }
 }
+// the orange trees on the kerbs of North Shohada Street: bushy, leafy from knee height up, wider than high, touching one another (com-north-shohada-street-of-kazerun-1)
+export function kerb(b, near, r = rng(8)) {
+  b.lathe(0, -0.2, 0, [[0.11, 0], [0.09, 0.7], [0.08, 1.4]], 7, { col: [0.13, 0.1, 0.07] }); const n = near ? 3800 : 260, s = near ? 0.088 : 0.33, H = Array.from({ length: 34 }, () => { const a = r() * 6.283, e = Math.acos(2 * r() - 1), k = 0.55 + 0.45 * Math.sqrt(r()); return [Math.sin(e) * Math.cos(a) * k * 1.35, 1.75 + Math.cos(e) * k * 1.15, Math.sin(e) * Math.sin(a) * k * 1.35, 0.36 + 0.24 * r()]; });
+  for (const h of [[0, 1.05, 0, 0.42], [0.42, 1.4, 0.25, 0.34], [-0.42, 1.45, -0.2, 0.34], [0, 1.6, -0.4, 0.32]]) b.lathe(h[0], h[1], h[2], [[0.02, 0], [h[3] * 0.8, h[3] * 0.35], [h[3], h[3] * 0.8], [h[3] * 0.7, h[3] * 1.3], [0.02, h[3] * 1.6]], 7, { col: [0.012, 0.024, 0.008] });   // the dark inside
+  for (let i = 0; i < n; i++) {
+    const h = H[i % 34], a = r() * 6.283, e = Math.acos(2 * r() - 1), k = h[3] * (0.55 + 0.45 * r()), x = h[0] + Math.sin(e) * Math.cos(a) * k, y = Math.max(0.42, h[1] + Math.cos(e) * k), z = h[2] + Math.sin(e) * Math.sin(a) * k, u = r() * 6.283, v = r() * 1.5 - 0.9, c = (0.42 + 0.5 * (y - 0.4) / 2.6 + 0.28 * Math.cos(e)) * (0.7 + r() * 0.6), U = [Math.cos(u) * Math.cos(v) * s, Math.sin(v) * s, Math.sin(u) * Math.cos(v) * s], V = [-Math.sin(u) * s * 0.45, 0, Math.cos(u) * s * 0.45], y1 = r() < 0.12;
+    b.quad([x - U[0], y - U[1], z - U[2]], [x + V[0], y + s * 0.12, z + V[2]], [x + U[0], y + U[1], z + U[2]], [x - V[0], y + s * 0.12, z - V[2]], { col: near && i % 170 === 0 ? [0.75, 0.27, 0.02] : y1 ? [0.13 * c, 0.19 * c, 0.05 * c] : [0.05 * c, 0.115 * c, 0.03 * c] });
+  }
+}
 export function trees(M, list) {
   const g = new Group(), sets = {}; g.name = 'trees';
-  for (const [k, f, mat = 'leaf', of = k] of [['palm', palm], ['orange', orange], ['broad', broad, 'spray'], ['broad-wood', broadWood, 'leaf', 'broad']]) {
+  for (const [k, f, mat = 'leaf', of = k] of [['palm', palm], ['orange', orange], ['kerb', kerb], ['broad', broad, 'spray'], ['broad-wood', broadWood, 'leaf', 'broad']]) {
     const L = list.filter((t) => t[2] === of).map(([x, z, , s], i) => [x, z, new Matrix4().compose(new Vector3(x, 0, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), i * 2.1), of === 'broad' ? new Vector3(s * (1 + 0.14 * Math.sin(i * 1.7)), s * (1 + 0.1 * Math.cos(i * 2.3)), s * (1 + 0.12 * Math.sin(i * 2.9))) : new Vector3(s, s, s))]);
-    sets[k] = { L, m: [true, false].map((near) => { const b = new Buf(); f(b, near); const m = new InstancedMesh(b.geometry(), M[mat], Math.max(1, near ? Math.min(14, L.length) : L.length)); m.frustumCulled = false; m.castShadow = near; m.count = 0; m.userData.noCollide = true; m.name = `${k} ${near ? 'near' : 'far'}`; g.add(m); return m; }) };
+    sets[k] = { L, m: [true, false].map((near) => { const b = new Buf(); f(b, near); const m = new InstancedMesh(b.geometry(), M[mat], Math.max(1, near ? Math.min(k === 'kerb' ? 6 : 14, L.length) : L.length)); m.frustumCulled = false; m.castShadow = near; m.count = 0; m.userData.noCollide = true; m.name = `${k} ${near ? 'near' : 'far'}`; g.add(m); return m; }) };
   }
   // `dir`: where the visitor looks; trees farther than 45 m and well outside the picture are left out (the near ones stay for their shadows)
   g.userData.place = (cam, dir) => { for (const { L, m } of Object.values(sets)) { const d = L.map((t) => [Math.hypot(t[0] - cam.x, t[1] - cam.z), t[2], t]).sort((a, b) => a[0] - b[0]), c = [0, 0]; for (const [q, x, t] of d) { if (dir && q > 45 && (t[0] - cam.x) * dir.x + (t[1] - cam.z) * dir.z < q * 0.2 * Math.hypot(dir.x, dir.z)) continue; const k = q < 45 && c[0] < m[0].instanceMatrix.count ? 0 : 1; m[k].setMatrixAt(c[k]++, x); } m.forEach((x, k) => { x.count = c[k]; x.visible = c[k] > 0; x.instanceMatrix.needsUpdate = true; }); } };

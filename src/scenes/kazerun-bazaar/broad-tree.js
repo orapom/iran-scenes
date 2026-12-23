@@ -6,7 +6,7 @@ import { mats } from './mats.js';
 import { rng } from '../../tex.js';
 export const meta = {
   id: 'kazerun-bazaar/broad-tree', name: { fa: 'درخت پهن همیشه‌سبز میدان', en: 'Broad evergreen of the square' }, kind: 'tree', place: 'kazerun-bazaar', made: 'code',
-  size: { w: 6.4, d: 6.4, h: 6 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 5600 },
+  size: { w: 6.4, d: 6.4, h: 6 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 7800 },
 };
 const HEADS = [[0, 3.9, 0, 1.75], [1.35, 3.4, 0.3, 1.5], [-1.2, 3.5, 0.7, 1.55], [0.2, 3.3, -1.4, 1.5], [0.4, 3.2, 1.5, 1.35], [-0.7, 4.5, -0.5, 1.25], [1.1, 4.5, -0.9, 0.95]];
 export function broadWood(b, near) {   // trunk, forks, and the shade inside the crown
@@ -14,7 +14,7 @@ export function broadWood(b, near) {   // trunk, forks, and the shade inside the
   for (const [x, y, z, R0] of HEADS) { const R = R0 * (near ? 0.24 : 0.9); b.bar([0, 1.2, 0], [x * 0.5, 2.3, z * 0.5], near ? 0.15 : 0.12, bark); if (near) b.bar([x * 0.5, 2.25, z * 0.5], [x, y, z], 0.09, bark); b.lathe(x, y - R * 0.38, z, [[0.02, 0], [R * 0.24, R * 0.14], [R * 0.32, R * 0.38], [R * 0.22, R * 0.62], [0.02, R * 0.7]], near ? 8 : 6, { col: [0.016, 0.03, 0.01] }); }
 }
 export function broad(b, near, r = rng(6)) {   // twigs of leaves, most of them in the outer shell of each head
-  const n = near ? 2500 : 340, s0 = near ? 0.35 : 0.84;
+  const n = near ? 3600 : 340, s0 = near ? 0.26 : 0.84;
   for (let i = 0; i < n; i++) {
     const [hx, hy, hz, R] = HEADS[i % HEADS.length], a = r() * 6.283, e = Math.acos(2 * r() - 1), k = R * (0.4 + 0.66 * Math.sqrt(r())), N = [Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)], c = [hx + N[0] * k, hy + N[1] * k * 0.86, hz + N[2] * k]; if (c[1] < 1.75) continue;
     // the twig points out and up, its face turned at random about it
