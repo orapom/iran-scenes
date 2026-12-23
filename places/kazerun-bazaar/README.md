@@ -32,6 +32,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | printed cloth | `fabrics.js` | drawn |
 | shops and lane floors | `shops.js` | one per bay, about 620 (bays laid out along the lanes, not a survey) |
 | goods of the trades | `goods/*.js` | instanced round the visitor |
+| cartons, bins and sacks on the shop floors | `goods/clutter.js` | by eye after `ava-1` |
 | coppersmiths' square, motorcycle | `square.js`, `motorbike.js` | after `koj-3` |
 | wear, cables and fittings of its walls | `square-walls.js` | after `koj-3`, `ava-6` |
 | cartons and packets | `packs.js` | drawn, no lettering |

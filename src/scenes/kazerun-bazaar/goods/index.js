@@ -6,7 +6,7 @@ import { Bufs, lite } from '../geo.js';
 import { rng } from '../../../tex.js';
 import * as pots from './pots.js'; import * as cloth from './cloth.js'; import * as clothes from './clothes.js'; import * as shoes from './shoes.js';
 import * as giveh from './giveh.js'; import * as grocer from './grocer.js'; import * as spices from './spices.js'; import * as felt from './felt.js';
-import { spill } from './spill.js';
+import { spill } from './spill.js'; import { clutter } from './clutter.js'; import { look } from './kit.js';
 import * as gold from './gold.js'; import * as saddle from './saddle.js'; import * as butcher from './butcher.js'; import * as potshop from './potshop.js';
 
 const TODAY = { pots, potshop, cloth, clothes, shoes, grocer, spices, felt, gold }, OLD = { pots, cloth, clothes: giveh, shoes: giveh, grocer, spices, felt, gold: saddle, butcher };
@@ -14,6 +14,7 @@ const FARCOL = { pots: [0.6, 0.6, 0.58], cloth: [0.3, 0.12, 0.16], clothes: [0.1
 // the second kind of each trade is laid out the other way round: no two neighbours alike
 export const mirrored = (v) => v % 3 === 1;
 const flip = (b) => { for (let i = 0; i < b.p.length; i += 3) { b.p[i] = -b.p[i]; b.n[i] = -b.n[i]; } for (let i = 0; i < b.i.length; i += 3) { const k = b.i[i + 1]; b.i[i + 1] = b.i[i + 2]; b.i[i + 2] = k; } };
+const CLUTTER = { pots: {}, cloth: { kinds: [0, 1, 3] }, clothes: { kinds: [0, 1, 1, 3] }, shoes: { kinds: [4, 5, 7, 9, 12, 15] }, spices: { sacks: true }, grocer: { sacks: true, kinds: [0, 1, 4, 8, 9] } };
 const UP = new Vector3(0, 1, 0), CLOSE = 7;
 
 // shops: what shop() returns for the open ones
@@ -23,7 +24,7 @@ export function goods(M, shops, old, { near = 26, far = 120, variants = 3 } = {}
   const parts = [], capNear = 22;
   for (const [key, list] of Object.entries(sets)) {
     const [t, v] = key.split('/'), B = new Bufs(), F = new Bufs(), g = new Group(), h = new Group();
-    const E = lite(), e3 = new Group(); for (const X of [B, E]) { T[t].stock(X, rng(11 + v * 17), old); if (!old) spill(X, rng(40 + v * 7), t, +v); if (t === 'potshop') for (const b of Object.values(X.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]); }   // no lamps by day in the pot shops
+    const E = lite(), e3 = new Group(); look(+v); for (const X of [B, E]) { T[t].stock(X, rng(11 + v * 17), old); if (!old && CLUTTER[t]) clutter(X, rng(90 + v * 13), +v, CLUTTER[t]); if (!old) spill(X, rng(40 + v * 7), t, +v); if (t === 'potshop') for (const b of Object.values(X.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]); }   // no lamps by day in the pot shops
     for (const X of [B, E]) for (const b of Object.values(X.b)) for (let i = 0; i < b.p.length; i += 3) { const x = Math.abs(b.p[i]); if (x > 1.2) b.p[i] = Math.sign(b.p[i]) * (1.2 + 0.21 * (1 - Math.exp((1.2 - x) / 0.21))); }   // nothing past the middle of the pier: the next shop's goods begin there
     if (t !== 'potshop' && mirrored(+v)) for (const X of [B, E]) for (const b of Object.values(X.b)) flip(b);
     B.meshes(M, g); E.meshes(M, e3);

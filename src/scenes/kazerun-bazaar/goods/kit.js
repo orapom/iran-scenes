@@ -20,12 +20,14 @@ export function turned(B, m, x, y, z, prof, col, n = 16) { B.of(m).lathe(x, y, z
 // shelves along the left (-1), right (1) or back (0) wall; put(x, y, z, room, yaw) fills one compartment
 // nobody sets goods out with a ruler: three numbers for each place on a shelf, always the same
 const loose = (l, i, s) => [1, 2, 3].map((k) => { const v = Math.sin(l * 12.9 + i * 78.2 + (s + 2) * 37.7 + k * 4.1) * 43758.5453; return v - Math.floor(v); });
+// each kind of shop has its boards at heights of its own, left and right never quite level
+let LOOK = 0; export const look = (v) => { LOOK = v; };
 export function shelves(B, side, levels, put, { y0 = 0.45, dy = 0.42, depth = 0.34, col = [0.6, 0.6, 0.58], from = -0.7, to = -3.9, step = 0.34 } = {}) {
   for (let l = 0; l < levels; l++) {
-    const y = y0 + l * dy, dim = [[0.5, 0.5], [0.5, 0.5], [1, 0.5], [1, 0.5]], F = side * 1.19;
+    const y = y0 + l * dy + (l ? (loose(l, LOOK * 5 + 1, side * 3)[0] - 0.5) * 0.11 : 0), dim = [[0.5, 0.5], [0.5, 0.5], [1, 0.5], [1, 0.5]], F = side * 1.19;
     if (side) { const v = [[F, y - 0.026, from], [F, y - 0.026, to], [F, y - 0.026 - dy * 0.6, to], [F, y - 0.026 - dy * 0.6, from]]; B.of('shade').quad(...(side < 0 ? v : [v[1], v[0], v[3], v[2]]), { uv: dim }); } else B.of('shade').quad([1.15, y - 0.026, -4.19], [-1.15, y - 0.026, -4.19], [-1.15, y - 0.026 - dy * 0.6, -4.19], [1.15, y - 0.026 - dy * 0.6, -4.19], { uv: dim });   // the dark under each board
-    if (side) { const x = side * (1.2 - depth / 2); box(B, 'paint', x, y - 0.025, (from + to) / 2, depth, 0.025, from - to, col); for (let z = from - step / 2, i = 0; z > to; z -= step, i++) { const [a, b, c] = loose(l, i, side); if (a > 0.035) put(x - side * b * 0.03, y, z + (c - 0.5) * step * 0.22, step, (side < 0 ? Math.PI / 2 : -Math.PI / 2) + (a - 0.5) * 0.22, l); } }
-    else { const z = -4.2 + depth / 2; box(B, 'paint', 0, y - 0.025, z, 2.3, 0.025, depth, col); for (let x = -1.15 + step / 2, i = 0; x < 1.15; x += step, i++) { const [a, b, c] = loose(l, i, 0); if (a > 0.035) put(x + (c - 0.5) * step * 0.18, y, z + b * 0.03, step, (a - 0.5) * 0.2, l); } }
+    if (side) { const x = side * (1.2 - depth / 2); box(B, 'paint', x, y - 0.025, (from + to) / 2, depth, 0.025, from - to, col); for (let z = from - step / 2, i = 0; z > to; z -= step, i++) { const [a, b, c] = loose(l, i + LOOK * 31, side); if (a > 0.035) put(x - side * b * 0.03, y, z + (c - 0.5) * step * 0.22, step, (side < 0 ? Math.PI / 2 : -Math.PI / 2) + (a - 0.5) * 0.22, l); } }
+    else { const z = -4.2 + depth / 2; box(B, 'paint', 0, y - 0.025, z, 2.3, 0.025, depth, col); for (let x = -1.15 + step / 2, i = 0; x < 1.15; x += step, i++) { const [a, b, c] = loose(l, i + LOOK * 31, 0); if (a > 0.035) put(x + (c - 0.5) * step * 0.18, y, z + b * 0.03, step, (a - 0.5) * 0.2, l); } }
   }
 }
 // a round heap of grains filling a drum, a sack or a pan

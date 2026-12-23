@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-third pass, goods in heaps instead of rows
+- **Added (today):** `goods/clutter.js`: cartons, open boxes, plastic carriers, sacks and bins of jumbled shoes on the floor of the shops of pots, cloth, clothes, shoes, spices and groceries. What lies where is INFERRED, by eye after `ava-1`.
+- **Changed:** shelves stand at other heights and leave other gaps in each of the three layouts; rice bags are thrown on one another, jars come in several sizes with lids of several colours, shoeboxes stand among the shoes, pots are nested and of more than one colour.
+- **Changed:** the scene takes the newer shared people library (finer hairlines).
+- **Reviewed by:** answers finding 3 (goods in rows) of the scoring of pass 41; checked by the builder, day, night, phone and 1920s, no page errors. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of the rounds run, this pass / pass 42: opening view 5.4 / 5.8 ms, long petal-floored lane 6.7 / 6.6, cross lane 6.3 / 7.5, shoe shops 5.5 / 7.1; single rounds differ by up to 4 ms, so read this as no measurable change. Two lanes stay over the 6 ms budget. Walking test: 376 of 657 shops, as before.
+- **Left:** one plaster everywhere; seven of the ten findings on pass 41; the Abafath and Shah Hamzeh shrines.
+
 ## 2026-12-23: forty-second pass, the opening view set against its photo, dim lanes and lit shops
 - **Changed (today):** the opening view after `koj-3`: its framing, the wall that comes forward right of the mouth (it starts nearer the arch), the broken pier (broader, deeper, paler), pots, motorcycle, green pole and the woman beside the hung pan moved to where the photo has them; new in front, a great pan with its lid leaning on the rim.
 - **Changed (both eras):** daylight falls off faster into the old vaulted lanes; open shade is brighter. Today the metal-roofed lanes are dimmer and the shops' own lamps stronger, so that lit shops glare against the lane as in `ava-1`, with a faint patch of light on the paving before them.

@@ -21,6 +21,9 @@ export function burner(B, x, z, yaw = 0, s = 1, y0 = 0, c = IRON) {   // a squar
   for (const r of [0.2, 0.15, 0.08]) turned(B, 'paint', x, y0 + h - 0.09 * s, z, [[r * s * 0.8, 0], [r * s, 0], [r * s, 0.05], [r * s * 0.8, 0.05], [r * s * 0.8, 0]], shade(c, 1.5), 18);
   for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; b.bar(P(Math.cos(a) * 0.1 * s, h, Math.sin(a) * 0.1 * s), P(Math.cos(a) * 0.25 * s, h + 0.012, Math.sin(a) * 0.25 * s), 0.028 * s, o); }
 }
+// pots put one on another, each smaller; black, cream and red ones stand among the aluminium (com-kazerunhistoricalbazaar)
+const WARE = [[0.03, 0.03, 0.033], [0.03, 0.03, 0.033], [0.3, 0.035, 0.03], [0.6, 0.56, 0.48], [0.05, 0.1, 0.2]];
+function nest(B, r, x, y, z, k, c) { for (let i = 0; i < 3; i++) { const h = k * (0.75 - i * 0.08); pot(B, x + (r() - 0.5) * 0.02, y, z, k, h, c); y += h * 1.04; k *= 0.82; } }
 export function dish(B, x, y, z, r, tilt, yaw, c = ALU) {   // a tray leaning on something: faces the lane, leaning back by tilt
   const b = B.of('metal'), ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(yaw), sy = Math.sin(yaw), o = at(z);
   b.sheet(r > 0.3 ? 32 : 14, 4, (u, v) => { const a = -u * Math.PI * 2, k = [0.002, 0.45, 0.9, 1, 1.05][Math.round(v * 4)] * r, d = [0, 0, 0.005, 0.03, 0.03][Math.round(v * 4)], X = Math.cos(a) * k, Y = Math.sin(a) * k, yy = Y * ct + d * st, zz = d * ct - Y * st; return { p: [x + X * cy + zz * sy, y + yy, z - X * sy + zz * cy], uv: [u, v], ...o }; }, { col: c });
@@ -30,7 +33,7 @@ export function stock(B, r, old = false) {
   stack(B, -0.95, 0.42, 0.3, 4, r, 0, c); stack(B, -0.45, 0.62, 0.21, 3, r, 0, c2); stack(B, 0.98, 0.5, 0.26, 3, r, 0, c);
   if (!old) { burner(B, 0.35, 0.75, 0.2, 0.9); burner(B, 0.92, 1.05, -0.15, 1.05); pack(B, 0.35, 0, 0.3, 0.4, 0.3, 0.32, 0, { yaw: 0.2, sky: 0.5, lamp: 0.62 }); pack(B, 0.33, 0.3, 0.3, 0.36, 0.24, 0.3, 2, { yaw: -0.1, sky: 0.5, lamp: 0.62 }); }
   dish(B, 1.0, 0.36, 0.14, 0.34, 0.3, 0, c2);
-  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.04) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? pack(B, x, y, z, 0.26, 0.22, 0.26, Math.floor(r() * 4), { yaw }) : pot(B, x, y, z, k, k * (0.9 + r()), l % 2 ? c2 : c); }, { step: 0.27, dy: 0.42, col: old ? [0.3, 0.2, 0.13] : undefined });
+  for (const s of [-1, 1]) shelves(B, s, 5, (x, y, z, w, yaw, l) => { if (r() < 0.04) return; const k = 0.1 + r() * 0.05; r() < 0.2 && !old ? pack(B, x, y, z, 0.26, 0.22, 0.26, Math.floor(r() * 4), { yaw }) : r() < 0.3 ? nest(B, r, x, y, z, k * 0.95, old ? c2 : pick(r, WARE)) : pot(B, x, y, z, k * (0.75 + r() * 0.4), k * (0.8 + r() * 1.1), !old && r() < 0.22 ? pick(r, WARE) : l % 2 ? c2 : c); }, { step: 0.27, dy: 0.42, col: old ? [0.3, 0.2, 0.13] : undefined });
   shelves(B, 0, 4, (x, y, z) => { if (r() < 0.6) dish(B, x, y + 0.17, z - 0.1, 0.16, 0.15, 0, c2); else pot(B, x, y, z, 0.13, 0.2, c); }, { dy: 0.5, step: 0.38, col: old ? [0.3, 0.2, 0.13] : undefined });
   if (!old) attic(B, r, { y: 2.56 }); { let q = FLOOR; for (let i = 0; i < 5; i++) { pot(B, -0.3, q, -2.2, 0.34 - i * 0.035, 0.3 - i * 0.03, c); q += 0.32 - i * 0.03; } q = FLOOR; for (let i = 0; i < 4; i++) { pot(B, 0.42, q, -2.7, 0.3 - i * 0.03, 0.27, c2); q += 0.29; } }
   for (let i = 0; i < 9; i++) { const x = -1.08 + i * 0.27; pot(B, x, 2.06 + (i % 2) * 0.1, -0.08, 0.075 + r() * 0.03, 0.11, i % 2 ? c : c2); B.of('paint').bar([x, 2.6, -0.08], [x, 2.2, -0.08], 0.006, { col: [0.1, 0.1, 0.1], ...at(-0.1) }); }   // kettles and pans strung over the door
