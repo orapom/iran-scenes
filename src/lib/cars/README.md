@@ -44,11 +44,30 @@ scene.add(cars.group);
 | `rider` | the same with its rider: for driving | the same, 1.70 high | red, black |
 
 `/parts/?part=shared/cars-street` shows them all in a street. Measured there (23 Dec 2026, M3 Pro, 2560x1600, other programs running): 19 parked and 5 driving vehicles, seen from the
-kerb, cost 2.0 to 2.2 ms of GPU time and 0.2 ms of CPU time. The near grade of a body has 24,000 to 40,000 triangles (motorcycle 7,000), the middle 8,000 to 16,000, the far 2,000 to 3,000; it is made when first
+kerb, cost 2.0 to 2.2 ms of GPU time and 0.2 ms of CPU time (2.3 to 2.8 and 0.3 with the fourth version, on a much busier machine). The near grade of a body has 24,000 to 40,000 triangles (motorcycle 7,000), the middle 8,000 to 16,000, the far 2,000 to 3,000; it is made when first
 needed (0.1 to 0.3 s, one per frame at most, so the first walk up to a new kind may stutter once).
+
+## Blind score (23 Dec 2026)
+By a reviewer who was not told which is which, beside the photographs; realism and accuracy 0-10, from 4 m / from 15 m. Taken before the fourth version, which mends what
+the review named; not scored again since.
+
+| here | score | the scenes' own | score |
+|---|---|---|---|
+| small saloon | 6.5 / 7 | alaeddin-hossein-shrine | 4.5 / 5.5 |
+| long saloon, old saloon, pickup | 6 / 7 | kazerun-bazaar | 3 / 3.5 |
+| van | 5.5 / 6.5 | tang-e-tikab | 2.5 / 3.5 |
+| minibus | 5.5 / 7 | lut-kaluts | 2 / 2.5 |
+| hatchback | 5 / 6 | arg-karim-khan | 1.5 / 2.5 |
+| | | kandovan | 1 / 2 |
+| motorcycle, with rider | 6.5 / 7, 6 / 7 | motorcycles of alaeddin-hossein-shrine, kazerun-bazaar | 3.5 / 4.5 both |
+
+The rounded saloon and the taxi were not in it. Still open: boot lids and lower bumpers too round, seams a little heavy, roofs' edges thin, the pickup's grille too fine, the rider's
+clothes without folds.
 
 ## Changes
 - 23 Dec 2026: first version: the way of modelling, the material, parked and driving cars, lamps by night, the small saloon.
 - 23 Dec 2026, second: long saloon, taxi, rounded saloon, hatchback, old saloon, pickup, van, minibus, motorcycle with and without rider; the demo street.
 - 23 Dec 2026, third: seen from 8 m on, the far wheels, the wheel wells and the mirrors were open at the back: closed. Head lamps with mirror bowls; the motorcycle's engine, cylinder and side covers
   at their true size; the rider's shoulders and hands; orange lamps in the small saloon's bumper.
+- 23 Dec 2026, fourth: after the blind score: three wheel covers, bright hub caps on the old saloon, black tyres; glass alike near and far and less blue; brighter lamps; figures on the plates that
+  cannot be read; the hatchback's body as wide as its wheels; no loose parts on the minibus; the van's screen; the motorcycle's tank, bands and plate, its cylinder's fins from the middle distance.

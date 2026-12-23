@@ -16,7 +16,7 @@ export function shell(m, S, mat = MAT.paint) {
   m.grid(G, mat, [0, 0.45, zm]);
   const k = m.q > 1 ? 7 : m.q ? 4 : 2, cr = S.crown ?? 0.02, e = G[0].length - 1;
   m.grid(G.map((g) => { const p = g[e]; return Array.from({ length: k + 1 }, (_, j) => { const u = 1 - j / k; return [p[0] * u, p[1] + cr * (1 - u * u) * clamp(p[0] / S.w * 1.4), p[2]]; }); }), mat, [0, -9, zm]);
-  m.grid(G.map((g) => [g[0], [0, g[0][1], g[0][2]]]), MAT.dark, [0, 9, zm], { tag: 0 }); return m;
+  m.grid(G.map((g) => [g[0], [0, g[0][1], g[0][2]]]), MAT.dark, [0, 9, zm]); return m;
 }
 // H: { y: [base, roof edge], f: [z at base, z at roof], r: [...], x: [half width at base, at roof], sq: [front, rear], r: rounding of the roof's edge, crown, bow: how the screens bulge }
 export function house(m, H, mat = MAT.paint) {
@@ -35,11 +35,12 @@ export function wheel(m, x, z, { r = 0.29, w = 0.17, rim = 0.62, style = 'cap' }
   o.move((q) => (s > 0 ? [x + q[0], q[1], q[2], q[3], q[4], q[5]] : [x - q[0], q[1], q[2], -q[3], q[4], q[5]])); if (s < 0) for (const t of o.T) t.v.reverse(); return m.add(o);
 }
 // a hole for the wheel, its dark inside and the pressed edge round it
-export function arch(m, z, r, { y = null, lip = 0.018, out = 0.008, w = 0.3, mat = MAT.paint, flat = 0 } = {}) {
-  const c = y ?? r * 0.92, n = m.q > 1 ? 26 : m.q ? 14 : 8, P = disc(z, c, r, n, 0, Math.PI).concat([[z - r, 0], [z + r, 0]]), E = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n; return [z + Math.cos(a) * r, c + Math.sin(a) * r]; });
+export function arch(m, z, r, { y = null, lip = 0.018, out = 0.008, w = 0.3, mat = MAT.paint, flat = 0, foot = 0 } = {}) {
+  const c = y ?? r * 0.92, n = m.q > 1 ? 26 : m.q ? 14 : 8, a0 = foot > c ? Math.asin((foot - c) / r) : 0, P = disc(z, c, r, n, 0, Math.PI).concat([[z - r, 0], [z + r, 0]]), E = Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (Math.PI - 2 * a0) * i / n; return [z + Math.cos(a) * r, c + Math.sin(a) * r]; });
   const X = E.map(([a, b]) => m.depth('side', a, b, null)), ok = X.filter((v) => v !== null), mx = ok.reduce((a, b) => Math.max(a, b), 0) || 0.7, xs = X.map((v) => v ?? mx);
   if (lip && m.q) { const q = m.q > 1 ? 4 : 2, G = E.map(([a, b], i) => Array.from({ length: q + 1 }, (_, j) => { const u = j / q, k = 1 + lip / r * u; return [xs[i] + out * Math.sin(Math.PI * (0.35 + 0.65 * u)), c + (b - c) * k, z + (a - z) * k]; })); m.cut('side', disc(z, c, r + lip * 0.9, n, 0, Math.PI).concat([[z - r, 0], [z + r, 0]]), null, { face: 0.12 }); m.grid(G, mat, [0, c, z], { tag: 0 }); }
   else m.cut('side', P, null, { face: 0.12 });
+  m.planes([[0, 0, 1, r - z], [0, 0, -1, z + r], [1, 0, 0, w - mx]], null, { on: [MAT.dark] });   // no floor across the wheel's opening
   if (flat < 1) m.grid(E.map(([a, b], i) => [[xs[i] + 0.004, b, a], [mx - w, b, a]]), MAT.dark, [mx, c, z], { tag: 0 });
   if (flat < 1) m.grid([E.map(([a, b]) => [mx - w, b, a]), E.map(([a]) => [mx - w, 0.2, a])], MAT.dark, [0, c, z], { tag: 0 }); return m;   // the well's inner wall: no looking through under the car's skin
 }

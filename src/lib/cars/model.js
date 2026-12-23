@@ -11,7 +11,7 @@ export const MAT = {
   paint: M('#ffffff', 0.45, 0, 1, 0, 1), paint2: M('#d8d8d8', 0.5, 0, 0.9, 0, 1), black: M('#303338', 0.62, 0, 0.12), rubber: M('#121213', 0.7), gap: M('#070707', 0.95), dark: M('#0b0b0c', 0.95),
   grey: M('#4b4d50', 0.6, 0, 0.1), chrome: M('#c9cccf', 0.16, 1, 0.3), silver: M('#9da0a3', 0.35, 0.8, 0.2), steel: M('#7d7f82', 0.42, 0.9, 0, 13), glass: M('#050708', 0.05, 0, 1, 8),
   head: M('#c9ced2', 0.12, 0.0, 1, 1), tail: M('#8e0d0c', 0.16, 0, 1, 2), amber: M('#c55a08', 0.18, 0, 1, 3), reverse: M('#c8c6c2', 0.16, 0, 1, 10), plate: M('#dcdcd8', 0.5, 0, 0.3, 4), grille: M('#1a1b1c', 0.6, 0, 0.1, 5),
-  tyre: M('#1b1a19', 0.93, 0, 0, 6), rim: M('#a6a8aa', 0.36, 0.55, 0.3, 7), cap: M('#9a9c9e', 0.42, 0.2, 0.3, 14), inside: M('#4e4a45', 0.95, 0, 0, 9), insideDark: M('#1c1b1b', 0.9, 0, 0, 9), sign: M('#e8b90c', 0.4, 0, 0.6, 11), wood: M('#6d5338', 0.9), skin: M('#a87758', 0.7), shirt: M('#ffffff', 0.95, 0, 0, 15), trousers: M('#2b2f38', 0.95), hair: M('#15120f', 0.7), checker: M('#ffffff', 0.5, 0, 0.6, 12, 1), lens: M('#e6e9ea', 0.08, 0, 1, 1), white: M('#d9d8d2', 0.5, 0, 0.8), red: M('#8f1d17', 0.5, 0, 0.7),
+  stripe: M('#27477f', 0.4, 0, 0.8), tyre: M('#1b1b1c', 0.93, 0, 0, 6), rim: M('#a6a8aa', 0.36, 0.55, 0.3, 7), cap: M('#9a9c9e', 0.42, 0.2, 0.3, 14), inside: M('#4e4a45', 0.95, 0, 0, 9), insideDark: M('#1c1b1b', 0.9, 0, 0, 9), sign: M('#e8b90c', 0.4, 0, 0.6, 11), wood: M('#6d5338', 0.9), skin: M('#a87758', 0.7), shirt: M('#ffffff', 0.95, 0, 0, 15), trousers: M('#2b2f38', 0.95), hair: M('#15120f', 0.7), checker: M('#ffffff', 0.5, 0, 0.6, 12, 1), lens: M('#e6e9ea', 0.08, 0, 1, 1), white: M('#d9d8d2', 0.5, 0, 0.8), red: M('#8f1d17', 0.5, 0, 0.7),
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (q) => { const l = Math.hypot(q[0], q[1], q[2]) || 1; return [q[0] / l, q[1] / l, q[2] / l]; };
@@ -95,8 +95,8 @@ export class Model {
   move(f) { for (const t of this.T) t.v = t.v.map(f); return this; }
   add(o) { this.T.push(...o.T); return this; }
   tag0() { for (const t of this.T) t.tag = 0; return this; }
-  // every head lamp (triangles that touch) learns its middle and half size, for the mirror bowls drawn in it: w = [x, -(half height + floor(100 half width)), y]
-  lamps() { const L = this.T.filter((t) => t.m === MAT.head), up = new Map(), key = (p) => `${Math.round(p[0] * 2e3)},${Math.round(p[1] * 2e3)},${Math.round(p[2] * 2e3)}`, find = (k) => { while (up.get(k) !== k) k = up.get(k); return k; };
+  // every head lamp and plate (triangles that touch) learns its middle and half size, for what is drawn in it: w = [x, -(half height + floor(100 half width)), y]
+  lamps() { const L = this.T.filter((t) => t.m.kind === 1 || t.m.kind === 4), up = new Map(), key = (p) => `${Math.round(p[0] * 2e3)},${Math.round(p[1] * 2e3)},${Math.round(p[2] * 2e3)}`, find = (k) => { while (up.get(k) !== k) k = up.get(k); return k; };
     for (const { v } of L) { const K = v.map(key); for (const k of K) if (!up.has(k)) up.set(k, k); up.set(find(K[1]), find(K[0])); up.set(find(K[2]), find(K[0])); }
     const B = new Map(); for (const t of L) { const r = find(key(t.v[0])), b = B.get(r) || [9, 9, -9, -9]; for (const p of t.v) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); } B.set(r, b); }
     for (const t of L) { const b = B.get(find(key(t.v[0]))); t.w = [(b[0] + b[2]) / 2, -(Math.floor((b[2] - b[0]) * 50) + Math.min(0.99, (b[3] - b[1]) / 2)), (b[1] + b[3]) / 2]; } return this; }
