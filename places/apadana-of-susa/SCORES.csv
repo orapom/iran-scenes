@@ -14,3 +14,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T03:38,b2e4386,1,after,platform-and-city,complete,4,4.5,40,claude-opus-5-6,new,code,0,bare brown platform top and no Acropolis terrace
 2026-12-23T03:38,b2e4386,1,after,furniture,complete,4.5,4.5,40,claude-opus-5-6,new,code,0,plain board throne under a stiff box canopy
 2026-12-23T03:38,b2e4386,1,after,people,complete,4,3.5,35,claude-opus-5-6,new,code,0,plain shirts and turbans instead of Persian court dress
+2026-12-23T04:26,792c325,2,after,whole,today,5.5,6.5,65,claude-opus-5-6,new,code,0,smooth land and dark saturated bushes fill the opening frame
+2026-12-23T04:26,792c325,2,after,remains,today,6,6.5,75,claude-opus-5-6,new,code,0,salmon brick walls too clean and bases without real fracture
+2026-12-23T04:26,792c325,2,after,bull-capital,today,6.5,6,85,claude-opus-5-6,new,code,0,salmon two-step plinth and wrong broken neck at the headless end
+2026-12-23T04:26,792c325,2,after,castle,today,5.5,6,65,claude-opus-5-6,new,code,0,flat stretched brick without string courses or the white arcade
+2026-12-23T04:26,792c325,2,after,land-and-town,today,5,5,50,claude-opus-5-6,new,code,0,gullied mounds and hollows missing; town of identical boxes
+2026-12-23T04:26,792c325,2,after,royal-city-dig,today,5,5.5,50,claude-opus-5-6,new,code,0,outer gate block is a thick H instead of about twenty small rooms
+2026-12-23T04:26,792c325,2,after,whole,complete,6,6,65,claude-opus-5-6,new,code,0,everything new and evenly coloured on an empty platform
+2026-12-23T04:26,792c325,2,after,apadana-outside,complete,6.5,6.5,80,claude-opus-5-6,new,code,0,blank tower walls and no readable leaves on the bell bases
+2026-12-23T04:26,792c325,2,after,apadana-hall,complete,6,6.5,75,claude-opus-5-6,new,code,0,bare plaster box with flat red floor and gloomy even light
+2026-12-23T04:26,792c325,2,after,residence,complete,5.5,6,65,claude-opus-5-6,new,code,0,rooms empty and alike
+2026-12-23T04:26,792c325,2,after,friezes,complete,6.5,6.5,75,claude-opus-5-6,new,code,0,ground too royal blue and hands drawn as discs
+2026-12-23T04:26,792c325,2,after,gate-and-statue,complete,5.5,6,70,claude-opus-5-6,new,code,0,gate only as the statue was not seen: plain box with blurred walls
+2026-12-23T04:26,792c325,2,after,platform-and-city,complete,5,5,45,claude-opus-5-6,new,code,0,sharp box without sloping foot and a city of scattered boxes
+2026-12-23T04:26,792c325,2,after,furniture,complete,5,5,45,claude-opus-5-6,new,code,0,plain throne and canopy without turned legs or ornament
+2026-12-23T04:26,792c325,2,after,people,complete,5.5,6,50,claude-opus-5-6,new,code,0,stiff cone robes without folds and dark faces

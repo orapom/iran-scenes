@@ -75,6 +75,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 |---|---|---|
 | Citadel wall | 5-11 m thick, without towers; more than 10 m above the plain | WH file |
 | Its height, houses, hamlets | inferred | README.md |
+| Direction of the streets | 18 degrees off the palace's axes, as the long house in the excavation runs | satellite view; that streets ran so about 500 BC is assumed |
 
 <a id="castle"></a>
 ## Castle
@@ -160,6 +161,15 @@ shows no wall leaving its rectangle. So the palace and the gate are square to wi
 square: the castle (a crooked trapezoid, built from its real outline), the Royal City's houses (their streets run about 25-30° off
 the palace's axes) and the edges of the mounds.
 
+<a id="relief"></a>
+## The torn ground
+
+Traced on the satellite view on 23 Dec 2026, true to about 3 m: spoil heaps east of the palace, the scarp south of it, the
+ridge north of the Royal City cut, the pits and furrows of the Acropolis, the trenches and test pits of the Royal City, and the
+green hollow between palace, castle and Royal City (also in ref c086). Heights and depths (1 to 6 m) are judged from shadows
+and photographs, not measured. The outer gate's block: two groups of small rooms with thin walls, x 265-282, z 160-182, true
+to about 1 m. The colours follow the same view: pale bare earth, orange burnt-brick wash, olive grass.
+
 <a id="missing"></a>
 ## What is really there, and what the scene lacks
 
@@ -171,9 +181,9 @@ Checked on the satellite view, OpenStreetMap and the excavated plan, 23 Dec 2026
 | today | Royal City excavation: houses, deep cut, northern cuts | yes, first version; depths estimated from shadows |
 | today | steep edge of the excavated platform, north and west | yes, height estimated |
 | today | remains north-west of the residence, wall at the south-west corner | yes, traced from the satellite view |
-| today | excavation pits and gullies of the Acropolis and the mounds' eroded sides | only as soft relief |
+| today | excavation pits and gullies of the Acropolis and the mounds' eroded sides | yes, traced; heights judged by eye |
 | today | Shavur palace across the river | no |
 | 500 BC | Apadana, residence, gate, causeway, outer gate, platform, citadel wall | yes |
 | 500 BC | rooms or courts north-west of the residence (traces only) | no |
-| 500 BC | high terrace and temples of the older city on the Acropolis | no |
+| 500 BC | high terrace and temples of the older city on the Acropolis | a worn mound without buildings; its place, size and state are inferred |
 | 500 BC | Royal City: plan of its houses at this date hardly known | inferred houses |

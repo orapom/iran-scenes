@@ -2,6 +2,23 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 3, after the second independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-2.md`, section 0): torn ground, the outer gate's rooms, further
+  trenches, mallow and dry grass. All added. Still missing: signs and lamp posts, a bench, the shaft pieces of the east portico.
+- **Changed, today:** spoil heaps, scarps, trenches and rain furrows traced from the satellite view (`relief.js`), with the colours
+  of the earth; the outer gate's block as small thin-walled rooms; buff mud walls instead of pink; paler, mixed scrub; mats of
+  mallow and dry tufts in clumps; the castle's brick at its true size with putlog holes, patches and the arcaded balustrade,
+  its night light stronger at the foot; a plain plinth under the bull capital.
+- **Changed, about 500 BC:** the platform's sloping foot; blocks of houses wall to wall along lanes in the Royal City; trees in
+  loose groups; paving at its true size from afar; the worn high terrace on the Acropolis (inferred).
+- **Reviewed by:** claude-opus-5-6, independent, on pass 2: whole 5.5/6.5 today, 6/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night, desktop; phone by day, and today's state by night; console clean; every built area of the map clicked in both
+  states before the last two (high terrace, Acropolis pits) were added; walked into the pit and along the causeway. No freeze.
+  GPU at 2560x1600 on a busy machine (load 20 to 27): today 6.3 ms at least, 8.1 median, a little over the budget of about 6;
+  complete 5.8 and 9.7. Start-up 1.2 to 1.6 s. The era switch still moves a walker up to 2.7 m where the ground differs.
+- **Left:** frame time today; blank walls and floors near the eye, throne and canopy, folds in the robes, relief on the friezes,
+  people at work, town streets.
+
 ## 2026-12-23: the site map, one floor for both states
 - **Changed:** the two states are no longer two floors of the map. It has one floor on the real land of the state on screen, and
   shows only that state's areas, roads and river; it changes with the era switch.

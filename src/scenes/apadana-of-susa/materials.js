@@ -9,16 +9,16 @@ export const meta = { id: 'apadana-of-susa/materials', name: { fa: 'مصالح �
 const cache = {};
 const once = (k, f) => cache[k] || (cache[k] = f());
 export const TEX = {
-  // mud plaster with chopped straw, today's cover of every wall stump (reddish brown: refs c055, c068, c065)
+  // mud plaster with chopped straw, today's cover of every wall stump (buff to light brown: refs c010, c025, c080)
   kahgel: () => once('kahgel', () => { const N = 512, a = noise(N, 6, 5, 3), b = noise(N, 64, 3, 9), p = dots(N, 1500, 1, 4, 5), s = straws(N, 1700, 11);
-    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34 - p.H[k] * 14 + s[k] * 40; return [203 + t, 164 + t * 0.95, 136 + t * 0.86, a[k] * 9 + b[k] * 3 - p.H[k] * 2.2 + s[k] * 0.9, 0.96]; }, 0.9); }),
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34 - p.H[k] * 14 + s[k] * 40; return [196 + t, 168 + t * 0.96, 132 + t * 0.86, a[k] * 9 + b[k] * 3 - p.H[k] * 2.2 + s[k] * 0.9, 0.96]; }, 0.9); }),
   // the bare earth of the mound: fine dust, gravel, sherds (refs c034, c033, c076)
   earth: () => once('earth', () => { const N = 1024, a = noise(N, 5, 6, 21), b = noise(N, 90, 3, 22), p = dots(N, 3600, 1.0, 7, 23);
     return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 66 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 186 + t, g0 = 160 + t * 0.95, b0 = 134 + t * 0.88, q = 140 + i * 80;
       return [r0 + (q + (sh ? 28 : 4) - r0) * g, g0 + (q - (sh ? 26 : 4) - g0) * g, b0 + (q - (sh ? 52 : 16) - b0) * g, a[k] * 10 + b[k] * 2 + h * 2.4, 0.97]; }, 0.9); }),
   // low winter green: grass and weeds between bare patches, seen from a little way off
   weed: () => once('weed', () => { const N = 512, a = noise(N, 9, 5, 31), b = noise(N, 128, 2, 32), s = straws(N, 9000, 33, 9);
-    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 70 + (b[k] - 0.5) * 60 + s[k] * 46; return [136 + t * 1.1, 136 + t, 86 + t * 0.7, a[k] * 6 + b[k] * 5 + s[k] * 3, 0.95]; }, 1.0); }),
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 70 + (b[k] - 0.5) * 60 + s[k] * 46; return [146 + t * 1.1, 140 + t, 96 + t * 0.7, a[k] * 6 + b[k] * 5 + s[k] * 3, 0.95]; }, 1.0); }),
   // baked brick in courses, 33 x 8 cm, laid by the mission in the castle and by Darius's builders in faces
   brick: () => once('brick', () => bricks(1024, 512, 8, 16, 41, [206, 180, 156], 24)),
   // square baked paving bricks, 36 cm
@@ -70,20 +70,25 @@ vec4 gC, gN; vec3 gNw; float gAO;
 void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
   vec2 q = (u + uOff) / uTile; vec4 c = texture2D(uC, q), n = texture2D(uN, q);
   #ifdef FAR
-  float df = smoothstep(14., 70., length(vWp - cameraPosition)); if (df > 0.) { vec2 q2 = q * .173 + .37; c = mix(c, texture2D(uC, q2), df * .62); n = mix(n, texture2D(uN, q2), df * .4); }
+  float df = smoothstep(14., 70., length(vWp - cameraPosition)); if (df > 0.) { vec2 q2 = q * .173 + .37;
+  #ifdef COURSED
+  c = mix(c, texture2D(uC, q2, 4.5), df * .5); }   // blurred, or the far sample shows bricks six times too large
+  #else
+  c = mix(c, texture2D(uC, q2), df * .62); n = mix(n, texture2D(uN, q2), df * .4); }
+  #endif
   #endif
   #ifdef FACE
   // brickwork where the mud plaster has fallen off the faces; plaster on top and in patches
   if (abs(N.y) < .45) { vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float m = smoothstep(.30, .42, texture2D(uC, u * .047 + .13).r * .8 + texture2D(uN, u * .21).a * .3 - .32); c = mix(c, c2, m); n = mix(n, n2, m); }
   #elif defined(TWO)
-  vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * 1.1 + (mid - .86) * 1.6); c = mix(c, c2, m); n = mix(n, n2, m);
+  vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); c2 = mix(c2, texture2D(uC2, p * .21 + .4), smoothstep(10., 60., length(vWp - cameraPosition)) * .7); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * .35 + (mid - .86) * 1.2); c = mix(c, c2, m); n = mix(n, n2, m);
   #endif
   vec2 d = (n.xy * 2. - 1.) * uBump * sign(uTile); gC += w * c; gN += w * n; gNw += w * normalize(N + T * d.x + B * d.y);
 }`;
 /** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
 export function surf(u, o) {
   const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
-  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}) };
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (o.flute ? 'varying vec3 vLp; varying vec3 vAx;\n' : '') + (T2 && !o.face ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -118,6 +123,10 @@ export function surf(u, o) {
       #ifdef STREAK
       if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.05, .08, .12) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
       #endif
+      #ifdef PUTLOG
+      if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x, rw = floor(vWp.y / 1.36); vec2 g = vec2(hz / 1.9 + fract(rw * .37) * .5, vWp.y / 1.36), id = floor(g), f = fract(g) - .5; float on = step(.28, fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5)), px = length(vWp - cameraPosition) * .0016;
+        float hole = (1. - smoothstep(.055, .055 + px + .012, abs(f.x) * 1.9)) * (1. - smoothstep(.06, .06 + px + .012, abs(f.y) * 1.36)) * on; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= (1. - .72 * hole * .05 / (.05 + px)) * mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }
+      #endif
       #ifdef FLUTE
       { float r = length(vLp.xz); if (r < .803 && vLp.y > 1.42 && vLp.y < FLUTE_TOP) { float an = atan(vLp.z, vLp.x) * 20., fw = fwidth(an) , k = 1. - smoothstep(1.2, 3.0, fw); float c = abs(cos(an)); vec3 ex = normalize(vAx), ez = vec3(-ex.z, 0., ex.x); vec2 rd = vLp.xz / r; vec3 tg = -rd.y * ex + rd.x * ez; gNw = normalize(gNw) + tg * (.75 * sin(an * 2.) * k); float hol = 1. - pow(c, .7); diffuseColor.rgb *= 1. - .30 * hol * k - .10 * (1. - k); gAO *= 1. - .25 * hol * k; } }
       #endif
@@ -125,6 +134,7 @@ export function surf(u, o) {
       gAO *= vAO; diffuseColor.rgb *= mix(vec3(.62, .55, .46), vec3(1.), smoothstep(.1, .8, vAO));
       #endif
       }`)
+      .replace('#include <emissivemap_fragment>', o.putlog ? 'totalEmissiveRadiance *= gC.rgb * gC.rgb * (.5 + 2.6 * (1. - smoothstep(8., 24., vWp.y)));' : '#include <emissivemap_fragment>')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * gN.b;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(gNw), 0.)).xyz) * (gl_FrontFacing ? 1. : 1.);')
       .replace('#include <aomap_fragment>', `

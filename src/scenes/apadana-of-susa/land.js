@@ -7,6 +7,7 @@ import { TERRACE, COURTS, inside, edgeDist } from './plan.js';
 import { hash } from './tex.js';
 import { scrubAt } from './scrub.js';
 import { surf } from './materials.js';
+import { torn, earthTint } from './relief.js';
 export const meta = { id: 'apadana-of-susa/land', name: { fa: 'تپه‌های شوش و دشت', en: 'The mounds of Susa and the plain' }, kind: 'terrain', place: 'apadana-of-susa', made: 'code', size: { w: 9000, d: 9000, h: 36 }, sources: ['NOTES.md#land', 'SOURCES.md#other-sources'], budget: { tris: 190000 } };
 
 let H = null;
@@ -37,6 +38,7 @@ function today(x, z) {
   const l = Math.hypot(sx, sz) || 1, along = (x * sx + z * sz) / l, across = (x * -sz + z * sx) / l, g = Math.abs(vn(across * 0.11 + 7, along * 0.018, 5) - 0.5) * 2, rim = smooth(-13, -8, d);
   let h = d + (fbm2(x * 0.045, z * 0.045, 9) - 0.5) * (1.1 + 2.6 * slope) * rim - (1 - g) ** 2.2 * 3.4 * slope * rim;
   h = h * smooth(0, 16, out) + (fbm2(x * 0.09, z * 0.09, 3) - 0.5) * 0.24 * (1 - smooth(0, 16, out));
+  if (out > 0) h += torn(x, z) * smooth(0, 7, out);
   for (const [a, b, c, e] of PIT) { const q = Math.min(x - a, c - x, z - b, e - z); if (q > -0.5) h -= 1.7 * smooth(0, 2.6, q); }
   if (x > 270 && x < 430 && z > 50 && z < 240) for (const [P, f] of DIGS) if (inside(P, x, z)) { const e = edgeDist(P, x, z), nw = (x - 283) * 0.69 + (z - 166) * 0.73 < 14, t = smooth(0, nw ? 5.5 : 2.6, e + (fbm2(x * 0.2, z * 0.2, 17) - 0.5) * 1.6); h += (Math.min(h, f < -10.5 ? pitFloor(x, z) : f + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5) - h) * t; }
   if (out > 0 && ((z < -50 && x < 62) || (x < -54 && z < 58))) h -= 4.2 * smooth(0.3, 3.4, out) * (1 - smooth(14, 60, out));   // the excavated floor ends in a steep edge on the north and north-west
@@ -47,9 +49,11 @@ function ancient(x, z) {
   const d = demAt(x, z); let h = Math.max(-14.5, d * 0.8 - 1.2);
   const out = inside(TERRACE, x, z) ? 0 : edgeDist(TERRACE, x, z);
   if (x < 200) h += (-13.4 - h) * (1 - smooth(60, 190, out)) * (1 - smooth(215, 290, z));   // the cut and levelled strip round the platform
+  if (out > 0 && out < 27) h += (-6.6 - h) * (1 - smooth(1, 26, out)) * 0.96;   // the sloping foot of the platform, up to 25 m wide
   if (x >= 190) h += (-9.5 - h) * (1 - smooth(20, 62, x - 190)) * (1 - smooth(230, 330, z));   // the ravine before the Royal City
   const p = Math.hypot((x - 271) / 26, (z - 160) / 40); if (p < 1.5) h += (0 - h) * (1 - smooth(1, 1.5, p));   // the levelled ground of the outer gate
   const ac = Math.hypot((x + 90) / 135, (z - 500) / 195); if (ac < 1.25) h += (7.5 - h) * (1 - smooth(0.86, 1.25, ac));   // the Acropolis levelled for the citadel
+  { const u = Math.abs(x + 82) - 34, v = Math.abs(z - 562) - 30, e = Math.max(u, v) + (fbm2(x * 0.07, z * 0.07, 23) - 0.5) * 9; if (e < 16) h += 9 * (1 - smooth(-5, 15, e)); }   // the worn high terrace of the older city (inferred)
   return h + (fbm2(x * 0.03, z * 0.03, 9) - 0.5) * 0.7;
 }
 const RV = []; for (let k = 0; k + 3 < RIVER.length; k += 2) RV.push(RIVER.slice(k, k + 4));
@@ -73,11 +77,14 @@ function green(x, z, h, era) {
 }
 /** the earth tracks over the mound: worn pale into the ground, no weeds on them */
 let TR = null; function trackDist(x, z) { if (x < -190 || x > 300 || z < 150 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of ROADS) if (onMound(l)) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
+const ET = [1, 1, 1, 0];
 export function* build(env) {
   const era = env.era, f = heightAt(era), G = new Group(); G.name = 'land';
   const X = axis(-160, era === 'complete' ? 300 : 420, 2.5, -5200, 5200), Z = axis(-150, 420, 2.5, -5200, 5200), nx = X.length, nz = Z.length, P = new Float32Array(nx * nz * 3), N = new Float32Array(nx * nz * 3), C = new Float32Array(nx * nz * 3).fill(1), M = new Float32Array(nx * nz * 4);
-  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; if (era !== 'complete') { const tr = 1 - smooth(1.2, 3.6, trackDist(x, z)); M[k * 4] *= 1 - tr; const q = 1 - 0.34 * scrubAt(x, z) * (1 - tr) + 0.14 * tr; C[k * 3] = q; C[k * 3 + 1] = q * 0.99; C[k * 3 + 2] = q * 0.94; } const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
+  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; if (era !== 'complete') { const tr = 1 - smooth(1.2, 3.6, trackDist(x, z)); M[k * 4] *= 1 - tr; const q = 1 - 0.30 * scrubAt(x, z) * (1 - tr) + 0.14 * tr, e = earthTint(x, z, ET); C[k * 3] = q * e[0]; C[k * 3 + 1] = q * 0.99 * e[1]; C[k * 3 + 2] = q * 0.95 * e[2]; M[k * 4] = Math.max(0, Math.min(1, M[k * 4] + e[3] * (1 - tr))); } const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const l = Math.max(0, i - 1), r = Math.min(nx - 1, i + 1), u = Math.max(0, j - 1), d = Math.min(nz - 1, j + 1), ax = (P[(j * nx + r) * 3 + 1] - P[(j * nx + l) * 3 + 1]) / (X[r] - X[l]), az = (P[(d * nx + i) * 3 + 1] - P[(u * nx + i) * 3 + 1]) / (Z[d] - Z[u]), m = 1 / Math.hypot(ax, 1, az); N[k * 3] = -ax * m; N[k * 3 + 1] = m; N[k * 3 + 2] = -az * m; const st = Math.hypot(ax, az); if (st > 0.35) M[k * 4] *= Math.max(0, 1 - (st - 0.35) * 2.4); }
+  // hollows darker, crests paler: the furrows read from afar as they do in the photographs
+  if (era !== 'complete') for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++) { if (X[i] < -210 || X[i] > 480 || Z[j] < -170 || Z[j] > 450) continue; const k = j * nx + i, l = (P[(k - 2) * 3 + 1] + P[(k + 2) * 3 + 1] + P[(k - 2 * nx) * 3 + 1] + P[(k + 2 * nx) * 3 + 1]) / 4 - P[k * 3 + 1], q = 1 - Math.max(-0.16, Math.min(0.34, l * 0.3)); C[k * 3] *= q; C[k * 3 + 1] *= q; C[k * 3 + 2] *= q; }
   yield;
   const mat = surf(env.u, { tex: 'earth', tile: [4.2, 4.2], tex2: 'weed', tile2: [3.1, 3.1], far: true, stain: 0.28, color: 0xffffff, bump: 1.1 });
   // in tiles, so that what is behind the eye is not drawn

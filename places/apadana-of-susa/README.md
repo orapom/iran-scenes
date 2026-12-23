@@ -37,6 +37,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | Royal City excavation, small remains | `dig.js`, `land.js` | traced from the satellite view |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
+| scarps, heaps, furrows, earth colours | `relief.js` | traced from the satellite view; heights judged from shadows |
 | scrub and weeds | `scrub.js`, `trees.js` | thicket outlines read off the satellite view; weeds only near the eye |
 | door leaves | `doors.js` | cedar boards with bronze bands |
 | people | `crowd.js`, `dress.js` | `src/lib/people.js`, with Persian dress after the glazed friezes |
@@ -66,7 +67,9 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 
 ## Known gaps
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.
-- The older city (the high terrace of the Acropolis, the Elamite quarters) is only marked on the map.
+- The older city is only a worn mound for the high terrace of the Acropolis (its place, size and state inferred); its temples and
+  the Elamite quarters are not built.
+- On foot the scarp south of the palace is too steep to climb straight down; go round its ends or fly.
 - The towers' stairs and upper floors, the museum's and castle's interiors and the Shavur palace are not built.
 - Missing parts are grey on the map and listed in NOTES.md, "What is really there"; the depth of the Royal City's pits is
   estimated from shadows.

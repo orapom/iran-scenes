@@ -50,7 +50,7 @@ export const sitemap = {
     A('complete', 'citadel', 'ارگ', 'Citadel', 'wall', CITADEL, air(-60, 330, 45, 60), 17, 'city'),
     A('complete', 'royal-city', 'شهر شاهی', 'Royal City', 'area', box(300, -10, 590, 600), air(360, 180, 40, 60), 0, 'city'),
     A('complete', 'throne', 'جای تخت شاه', 'The throne', 'tower', box(-2.2, 15, 2.2, 19), foot(0, 9.5, 180, 2, 0), 4, 'furniture', { base: 20 }),
-    A('complete', 'old-city', 'سکوی بلند شهر کهن', 'High terrace of the older city', 'terrace', box(-120, 520, -40, 600)),
+    A('complete', 'old-city', 'سکوی بلند شهر کهن', 'High terrace of the older city', 'terrace', box(-118, 530, -46, 594), air(-82, 562, 42, 60), 0, 'land'),
     // ---- today
     T('t-hall', 'پایه‌ستون‌های تالار', 'Column bases of the hall', 'hall', box(-29, -29, 29, 29), 0, 21, 0, 1, 'remains', 0.47),
     T('t-porch-n', 'ایوان شمالی', 'Northern portico', 'iwan', box(-35.5, -55.5, 35.5, -35), -20, -47, -90, 0.5),
@@ -70,7 +70,7 @@ export const sitemap = {
     A('today', 't-edge', 'لبهٔ سکوی کاوش‌شده', 'Edge of the excavated platform', 'wall', [[-142, 21], [-55, 21], [-55, -51], [57, -51], [57, -47], [-51, -47], [-51, 25], [-142, 25]], air(-60, -40, 16, 34), 0, 'land'),
     A('today', 't-nw', 'آثار شمال‌باختری', 'North-western remains', 'building', box(-107, 61, -62, 73), foot(-76, 78, 60, -8, 0), 0.4, 'royal-city-dig'),
     A('today', 't-sw-wall', 'دیوار جنوب‌باختری', 'South-western wall', 'wall', box(-150, 200, -88, 205), foot(-118, 194, 200, -8, 0), 0.7, 'royal-city-dig'),
-    A('today', 't-acropolis', 'گودال‌های کاوش ارگ', 'Excavation pits of the Acropolis', 'area', box(60, 340, 210, 430)),
+    A('today', 't-acropolis', 'گودال‌های کاوش ارگ', 'Excavation pits of the Acropolis', 'area', [[84, 332], [180, 330], [204, 392], [178, 428], [96, 420]], air(150, 380, 26, 50), 0, 'relief'),
     A('today', 't-shavur', 'کاخ شاوور', 'Shavur palace', 'building', BUILDINGS.shavurPalace),
   ],
   paths: [
