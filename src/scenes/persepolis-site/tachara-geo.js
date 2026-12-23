@@ -17,6 +17,8 @@ export class SB {
   // map: local (s, y, d) -> the group's frame (a pure turn)
   constructor(map = (s, y, d) => [s, y, d]) { this.p = []; this.n = []; this.s = []; this.map = map; this.o = map(0, 0, 0); }
   at(map) { this.map = map; this.o = map(0, 0, 0); return this; }
+  // the inside of a thick wall is no place to stand: level plates through it, unseen, read by the walk alone (walk-mass.js)
+  mass(s0, s1, y0, y1, d0, d1) { const L = (this.fill ??= []); for (let y = Math.max(y0 + 0.55, y1 - 9); y < y1 + 0.2; y += 1.4) { const h = Math.min(y, y1 - 0.02), [a, b, c, d] = [[s0, h, d0], [s1, h, d0], [s1, h, d1], [s0, h, d1]].map((q) => this.map(...q)); L.push(...a, ...b, ...c, ...a, ...c, ...d); } }
   tri(a, b, c, na, nb, nc, id, fin) { this.p.push(...a, ...b, ...c); this.n.push(...na, ...nb, ...nc); for (let i = 0; i < 3; i++) this.s.push(id, fin); }
   // a flat four-cornered face looking toward `out` (local), whatever order its corners come in
   q(a, b, c, d, out, id = 0.5, fin = 0) {
@@ -43,7 +45,7 @@ export class SB {
   }
   // a box; skip: '-s +s -y +y -d +d' of the faces to leave out; fin: the finish, or per face { '+d': 0, ... }
   box(s0, s1, y0, y1, d0, d1, { id = 0.5, fin = 0, skip = '' } = {}) {
-    const F = (k) => (typeof fin === 'object' ? fin[k] ?? fin.all ?? 0 : fin);
+    const F = (k) => (typeof fin === 'object' ? fin[k] ?? fin.all ?? 0 : fin); if (Math.min(Math.abs(s1 - s0), Math.abs(d1 - d0)) > 0.95 && y1 - y0 > 1.2) this.mass(s0, s1, y0, y1, d0, d1);
     if (!skip.includes('+s')) this.q([s1, y0, d0], [s1, y1, d0], [s1, y1, d1], [s1, y0, d1], [1, 0, 0], id, F('+s'));
     if (!skip.includes('-s')) this.q([s0, y0, d0], [s0, y1, d0], [s0, y1, d1], [s0, y0, d1], [-1, 0, 0], id, F('-s'));
     if (!skip.includes('+y')) this.q([s0, y1, d0], [s1, y1, d0], [s1, y1, d1], [s0, y1, d1], [0, 1, 0], id, F('+y'));
@@ -72,7 +74,7 @@ export class SB {
   build() {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3)); g.setAttribute('aS', new Float32BufferAttribute(this.s, 2));
-    g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+    if (this.fill) g.userData.mass = new Float32Array(this.fill); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
   }
 }
 // the stepped merlon of the palace's parapets (measured): s along, d through; four steps, a blind slot on both faces

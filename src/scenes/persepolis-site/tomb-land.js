@@ -60,6 +60,7 @@ const bare = (x, z) => ss(0.62 * vn(x * 0.035, z * 0.035, 3.3) + 0.38 * vn(x * 0
 const calm = (x, z) => { let c = 1; for (const id of ['N', 'S']) { const [u, w] = toTomb(id, x, z); if (w < -6 || w > 44 || Math.abs(u) > 20) continue; const e = cut(id, Math.max(w, 2.4)), d = Math.max(e[0] - u, u - e[1], 2.4 - w); c = Math.min(c, 0.3 + 0.7 * ss(d, 0.5, 4.5)); } return c; };
 // how much (x, z) belongs to that spur: round the pit, not over the carved face itself nor at the pit's mouth
 const spurAt = (x, z) => { const [u, w] = toTomb('U', x, z), d = Math.hypot(u, (w - 8) * 0.85); if (d > 34) return 0; const c = pit(Math.max(-1, Math.min(27, w))), e = w > 27 ? w - 27 + 3 : Math.max(c[0] - u, u - c[1], -1.2 - w); return (1 - ss(d, 20, 34)) * ss(e, -0.4, 1.6); };
+const HOUSE_Y = -11.0, rect2 = (x, z) => Math.hypot(Math.max(88.5 - x, x - 156, 0), Math.max(609.5 - z, z - 674.5, 0));
 export function groundAt(x, z, C = false) {
   let y = lay(x, z); const k = share(x, z); if (k <= 0) return landH(x, z, C);
   const p = onPath(x, z), free = ss(p, 1.1, 3.4), X = platX(x, z), yard = Math.min(ss(rect(BUILD.S, x, z), 0, 4), X > 292 && x < 326 && z > 112 && z < 164 ? 0.12 : 1), spur = spurAt(x, z), hi = Math.max(ss(y, -8, 2), spur) * free * yard * calm(x, z);
@@ -71,6 +72,7 @@ export function groundAt(x, z, C = false) {
   }
   // on the unfinished tomb's low spur: knobs and gullies of broken rock, spoil from the cutting heaped on both sides of the pit
   if (spur > 0.01) y += spur * free * (1.1 * (vn(x * 0.16, z * 0.16, 4.7) - 0.5) + 0.75 * Math.max(0, vn(x * 0.33, z * 0.33, 8.1) - 0.45) + 0.3 * (vn(x * 0.9, z * 0.9, 2.6) - 0.5));
+  if (C && x > 78 && x < 172 && z > 596 && z < 686) y = mix(HOUSE_Y, y, ss(rect2(x, z), 1.6, 9));   // as built the double-walled house stood on ground cut level (A): today its south-eastern corner lies under what has washed down the slope
   y -= (1 - ss(p, 0.5, 1.7)) * 0.05;                                   // the ways, trodden in
   return mix(landH(x, z, C), y, k);
 }

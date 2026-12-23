@@ -781,3 +781,9 @@ Evidence, claim by claim with grades: places/persepolis-site/NOTES.md, "Paint, f
 - **A hall inside**: one file per hall fills a `Fit` (`hall-fit.js`) with furniture, carpets, cloths, bands, beams; the Fit merges each kind into one mesh in the hall's own light, drops them beyond a distance, and leaves an unseen solid for the walk. Hangings fall into the gaps between the frames of the hall's plan by themselves.
 - **People**: five crowds by how they are lit (open air, portico, hall, stores, courts' business); the last two go home at night. Under a roof the sun is taken off their materials, since the shared figures know only the scene's lights.
 - **Left**: pleated robes, bow cases and shields for the guards; lions and bulls on the canopy; the glazed frieze's writing; paint on the Gate's bulls; today's visitors in the courts and the plain below as built (step 5 of the brief) not begun; the leaves' wear on capitals.
+
+## The worst faults of the third review, 23 December 2026
+- **Walls are solid for the walk** (`walk-mass.js`): `SB.box` over 0.95 m thick and `shell()` keep plates through their mass in `geometry.userData.mass`; `fillWalls` hangs them under the wall as unseen meshes. The palaces' halls are drawn face by face: `sliceWalls` cuts them level every 1.4 m and fills from a face looking back to the next looking on. A new thick wall made with either needs nothing more.
+- **Boulders** (`rock-seat.js`): lowered onto the drawn triangles after the lands are fitted, complete state only.
+- **Tomb leaves** (`tomb-door.js`, `leaf`): the angle is worked out from the plan of the front wall, so that the leaf clears its every bend. That the leaves opened inward and lay so is ours (A).
+- **The southern house** stands on ground cut level at y -11.0 as built (A; `tomb-land.js`): today its south-eastern corner lies in the slope.

@@ -94,9 +94,9 @@ export function greatStairway(M, complete = false) {
   const gw = new GB(), gt = new GB(), gm = new GB(); // wall faces, top faces, merlons
   const crown = (x, y, a, b) => {
     const n = Math.max(1, Math.round((b - a) / 0.95));
-    for (let i = 0; i < n; i++) merlon(gm, x + ST.parT / 2, y, a + (i + 0.5) * (b - a) / n, 0.82, 1.05, 0.52);
+    for (let i = 0; i < n; i++) merlon(gm, x + ST.parT / 2, y, a + (i + 0.5) * (b - a) / n, 0.68, 0.98, 0.36);
   };
-  const PAR = 1.9; // length of a parapet block (two merlons each where they stand)
+  const PAR = complete ? 0.95 : 1.9; // length of a parapet block (two merlons each where they stand; as built one, on a level of its own, narrower than its block and set back from both faces, so that each stands clear of the next)
   for (const sg of [-1, 1]) {
     // outer face of the stair (flush with the terrace front) and the lower flights' parapet, block by block
     const units = [];

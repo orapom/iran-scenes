@@ -12,7 +12,7 @@ function along(P, t) { let L = 0; const l = []; for (let i = 1; i < P.length; i+
 // the point of a line at u (lines run left to right)
 function atU(P, u) { if (u <= P[0][0]) return [u, P[0][1]]; for (let i = 1; i < P.length; i++) if (u <= P[i][0]) { const k = (u - P[i - 1][0]) / (P[i][0] - P[i - 1][0] || 1); return [u, mix(P[i - 1][1], P[i][1], k)]; } return [u, P[P.length - 1][1]]; }
 export function tombCrypt(id = 'N', era = 'today') {
-  const C = era === 'complete', K = CRYPT[id], R = ROCK[id], { site, g } = tombGroup(id, `tomb-crypt-${id}`), b = new SB(), fl = new SB(), wall = new SB(), solid = new SB(), hw = DOOR.w / 2, y0 = K.floor, A = K.apex, th = DOOR.wall + 0.34;
+  const C = era === 'complete', K = CRYPT[id], R = ROCK[id], { site, g } = tombGroup(id, `tomb-crypt-${id}`), b = new SB(), fl = new SB(), wall = new SB(), solid = new SB(), hw = DOOR.w / 2, y0 = K.floor, A = K.apex;
   const rough = (x, y, z) => (C ? 0.025 : 0.05) * (vn(x * 1.1, y * 1.1, z * 1.1 + 4) - 0.5) + 0.02 * (vn(x * 3.3, y * 3.3, z * 3.3) - 0.5);
   // how the wall leans in on its way up to the ceiling's middle: t 0 the floor, 1 the apex -> [height, share of the half width]
   const sec = (h) => { const q = Math.min(1, Math.max(0, (h - y0) / (A - y0))); return 1 - (1 - Math.max(0, (q - 0.32) / 0.68) ** (K.round * 1.25)) ** (1 / K.round); };
@@ -29,7 +29,7 @@ export function tombCrypt(id = 'N', era = 'today') {
   for (const [P, d] of [[[K.front[0], K.back[0]], [1, 0, 0]], [[K.front[K.front.length - 1], K.back[K.back.length - 1]], [-1, 0, 0]]]) b.grid((s, t) => { const s1 = s * 1.8 - 0.4, q = mix(P[0][0], P[1][0], s1), w = mix(P[0][1], P[1][1], s1), e = Math.abs(2 * s - 1), top = A + 0.12; void e; return [q + d[0] * rough(q, t * 3, w), mix(y0, top, t), w]; }, 12, 9, d, 0.4, C ? 0.55 : 1);
   for (let i = 0; i < 24; i++) { const P = (s) => { const p = Fp(s), q = Bp(s); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }, [a, c] = P(i / 24), [d, e] = P((i + 1) / 24); b.q([a, A + 0.02, c - 0.5], [d, A + 0.02, e - 0.5], [d, A + 0.02, e + 0.5], [a, A + 0.02, c + 0.5], [0, -1, 0], 0.45, 1); }   // over the ceiling's seam
   const floorAt = (u, w) => y0 + (C ? 0 : 0.03 * (vn(u * 1.3, w * 1.3, 2) - 0.5)); fl.grid((s, t) => { const p = Fp(s), q = Bp(s), k = mix(-0.02, 1.02, t), u = mix(p[0], q[0], k), w = mix(p[1], q[1], k); return [u, floorAt(u, w), w]; }, N, 7, [0, 1, 0], 0.5, C ? 0.6 : 1.1);
-  { const w0 = Math.max(F(0)[1], -0.8) - 0.1; fl.q([-hw, y0 + 0.02, w0 - 0.5], [hw, y0 + 0.02, w0 - 0.5], [hw, y0 + 0.02, -0.5], [-hw, y0 + 0.02, -0.5], [0, 1, 0], 0.5, 1); for (const s of [-1, 1]) b.q([s * hw, y0, -th - 0.05], [s * hw, DOOR.open, -th - 0.05], [s * hw, DOOR.open, -0.6], [s * hw, y0, -0.6], [-s, 0, 0], 0.5, 1); }
+  { const w0 = Math.max(F(0)[1], -0.8) - 0.1; fl.q([-hw, y0 + 0.02, w0 - 0.5], [hw, y0 + 0.02, w0 - 0.5], [hw, y0 + 0.02, -0.5], [-hw, y0 + 0.02, -0.5], [0, 1, 0], 0.5, 1); for (const s of [-1, 1]) b.q([s * hw, y0, F(s * hw)[1] - 0.03], [s * hw, DOOR.open, F(s * hw)[1] - 0.03], [s * hw, DOOR.open, -0.6], [s * hw, y0, -0.6], [-s, 0, 0], 0.5, 1); }
   // the channels the leaves were slid in through (survey): today shallow, half filled
   if (!C) for (const s of [-1, 1]) if (id === 'N' || s < 0) fl.q([s * 0.86, y0 + 0.035, -1.0], [s * 1.1, y0 + 0.035, -1.0], [s * 1.12, y0 + 0.035, id === 'N' && s < 0 ? -2.3 : -1.5], [s * 0.86, y0 + 0.035, id === 'N' && s < 0 ? -2.3 : -1.5], [0, 1, 0], 0.8, 1.6);
   // ---- the vaults

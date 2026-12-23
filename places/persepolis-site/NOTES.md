@@ -349,3 +349,6 @@ West | the car park's far side, the ticket gates, the old airstrip | not looked 
 Small things | benches and boards one by one, the audio posts, the glass screens | photographs
 
 Flagged built before and rebuilt since, because a stand-in is not built: the two courts, the north-west quarter, the Apadana's four towers and southern storerooms. Nothing that stood in the versions of 20 and 22 December is lost.
+
+## Flag of Iran (checked 23 Dec 2026)
+No flag was seen in about 125 photographs of the site, on the satellite picture or in two web searches, so none is shown. A stepped white mast stands south of the great stairway in `lv-persepolis-stairs-of-all-nations-1.jpg` (undated, its top out of the frame; not made out on the satellite picture): it may be a flagpole. If a photograph shows a flag there, use `src/lib/flag.js`, today only.
