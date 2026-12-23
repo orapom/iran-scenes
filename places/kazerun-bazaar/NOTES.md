@@ -119,7 +119,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
   in the 2024 photo of it shows blue on the image. Local slope of the frame: the front looks north-east.
 - Look (`com-sang-farsh-fruit-and-vegetable-market`): blue steel posts and trusses, a red board with the market's name in white, a shuttered kiosk with red
   stripes. Light blue sheet roofs with open sides (`com-view-of-kazerun-18`).
-- Inferred (D): heights (eaves 4.6 m, ridge 6.1 m), the rows of stalls, the fruit on them, the walls round it.
+- Inferred (D): heights (eaves 4.6 m, ridge 6.1 m), the rows of stalls, the fruit and greens on them (kinds after `negah-1`, a vegetable market under a shed roof, perhaps this one), the walls round it. The pale building with a balustrade behind the market in the photo is not built.
 
 ## Berlian
 - Outline: OSM way «مجتمع تجاری برلیان», about 49 x 66 m, moved some 10 m to the image. On the image its south-western part has two dark ribbed skylights side by side, corners about (3, 138), (10, 131), (-8, 114), (-14, 122) and (12, 128), (18, 121),
@@ -135,9 +135,10 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 - Photos: `com-north-shohada-street-of-kazerun`, `-1`, `-2` (December 2023). A three-storey corner building of pale stone slabs, its front bending inwards, windows in strips with blinds, a deep grey metal band under the roof with a blue and a yellow
   line (the firm's name is left out); beyond it a tall block of blue-green glass in rusty scaffolding, dark net over its lower half; dense low orange trees on the kerbs; concrete and lattice poles, many cables, strings of bulbs; blue and white kerb stones; a
   snack stand with a giant ice cream and a maize cob; cars nose to tail, mostly white.
-- Place (satellite image, B, about 2 m): front of the corner building (-125, 152.5), (-113, 157), (-101, 157.8), (-89, 161), (-84, 164.5) with a reddish forecourt; glass block from (-68, 178) to (-52.5, 195.5), some 26 m deep at least, a low row of
-  shops between it and the street; the street's middle (-83, 114), (-79, 131), (-66, 152), (-50, 170), (0, 217): it bends, first drawn straight. The planted triangles north of the round: OpenStreetMap and the image.
-- INFERRED: heights (10.9 m, 17.4 m), the backs of both buildings, where the stand is exactly, the trees one by one.
+- Place (satellite image, B, about 2 m, east/north): front of the corner building (-125, 152.5), (-113, 157), (-101, 157.8), (-89, 161), (-84, 164.8), then rounding outwards to (-75.8, 174.2), its side going back to (-84.5, 182.5); a reddish forecourt.
+  An alley some 4 m wide runs north-west between it and the glass block, about (-66, 171), (-81, 184), (-102, 204) (first missed). Glass block from (-68, 178) to (-52.5, 195.5), some 26 m deep at least. The grey strip between it and the street was first
+  read as a row of shops; the photos show a sheet-metal hoarding, scaffolding and a sloping catch-roof there. The street's middle (-83, 114), (-79, 131), (-66, 152), (-50, 170), (0, 217): it bends, first drawn straight. Planted triangles: OpenStreetMap and the image.
+- INFERRED: heights (10.9 m, 17.4 m), the backs of both buildings, where the stand is exactly, the trees one by one; how far off the unfinished concrete frame and the lattice mast stand (their direction is from `com-north-shohada-street-of-kazerun-1`).
 
 ## Shrine of Sayyed Mir Abdollah
 - Place: the photo's own position (-244, 45) and the ring of the drum on the satellite image, about (-194, 14), agree; the block's edge runs (-207, 15) to
@@ -172,7 +173,6 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 ## What the place has and the scene has not (checked 2026-12-23)
 Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. All are on the map, greyed.
 - Shopping complex Zeytoun, about (4,84)-(62,93), and the north-eastern part of Berlian (OSM ways, moved about 10 m to the image).
-- Planted triangles north of the square.
 - A free-standing block at about (-67,28), name unknown.
 - Abafath and Shah Hamzeh shrines, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
 - Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.

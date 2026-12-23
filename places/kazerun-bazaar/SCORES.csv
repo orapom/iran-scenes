@@ -56,3 +56,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T02:15,ce803e0,15,after,bath,complete,5,4,65,claude-opus-5-6,none,code,0,flat dry light with cut-out puddles and stepped corner shade
 2026-12-23T02:15,ce803e0,15,after,caravanserai,complete,5.5,4.5,70,claude-opus-5-6,none,code,0,embossed stone sheet and toy-like coffee-shop wares
 2026-12-23T02:15,ce803e0,15,after,mosque,complete,4.5,3.5,55,claude-opus-5-6,none,code,0,blank front wall and bare rooms without evidence
+2026-12-23T04:15,1045dfa,20,after,whole,today,5,6,80,claude-opus-5-6,none,code,0,cars people and blank house blocks look computer-made
+2026-12-23T04:15,1045dfa,20,after,entrance-front,today,5.5,6,85,claude-opus-5-6,none,code,0,no crowd before the gates and roof boards too few and clean
+2026-12-23T04:15,1045dfa,20,after,vaulted-lanes,today,6,6,85,claude-opus-5-6,none,code,0,white arches too round and every bay the same
+2026-12-23T04:15,1045dfa,20,after,metal-roofed-lanes,today,5.5,6,85,claude-opus-5-6,none,code,0,walls too clean and coolers and signs repeated
+2026-12-23T04:15,1045dfa,20,after,shops-and-goods,today,5,5.5,75,claude-opus-5-6,none,code,0,clothes are flat cut-outs and shoes repeat
+2026-12-23T04:15,1045dfa,20,after,people,today,4,5,65,claude-opus-5-6,none,code,0,mannequin bodies and torn scarves and coats
+2026-12-23T04:15,1045dfa,20,after,shohada-square-garden,today,5.5,6,85,claude-opus-5-6,none,code,0,monument ribbon ends wrongly and leaves are coarse strips
+2026-12-23T04:15,1045dfa,20,after,square-street,today,5,5.5,80,claude-opus-5-6,none,code,0,one boxy car model everywhere
+2026-12-23T04:15,1045dfa,20,after,shohada-mosque-outside,today,5.5,6,85,claude-opus-5-6,none,code,0,muqarnas reads as vertical strips
+2026-12-23T04:15,1045dfa,20,after,shohada-mosque-hall,today,5,4,75,claude-opus-5-6,none,code,0,bare inferred hall with blank columns
+2026-12-23T04:15,1045dfa,20,after,seminary,today,4.5,4.5,65,claude-opus-5-6,none,code,0,elevations inferred and one brick texture repeated
+2026-12-23T04:15,1045dfa,20,after,seminary-hall,today,4.5,3.5,70,claude-opus-5-6,none,code,0,wholly inferred with blank walls and flat carpet
+2026-12-23T04:15,1045dfa,20,after,fruit-market,today,4.5,5.5,75,claude-opus-5-6,none,code,0,canopy posts misplaced by a bug and no people
+2026-12-23T04:15,1045dfa,20,after,north-shohada-street,today,4.5,5.5,70,claude-opus-5-6,none,code,0,barred black windows and faceted front unlike the photos
+2026-12-23T04:15,1045dfa,20,after,bazaar-mosque,today,4.5,4,70,claude-opus-5-6,none,code,0,inferred inside with flat mihrab and cut plaster streaks
+2026-12-23T04:15,1045dfa,20,after,hosseiniyeh,today,4.5,4,75,claude-opus-5-6,none,code,0,flat door slabs and solid black hangings
+2026-12-23T04:15,1045dfa,20,after,car-park,today,4,5,80,claude-opus-5-6,none,code,0,one car model repeated among featureless blocks
+2026-12-23T04:15,1045dfa,20,after,berlian,today,4.5,4,50,claude-opus-5-6,none,code,0,north-eastern half missing and inside inferred
+2026-12-23T04:15,1045dfa,20,after,roofed-passages,today,5.5,4.5,80,claude-opus-5-6,none,code,0,use inferred and long blank walls
+2026-12-23T04:15,1045dfa,20,after,whole,complete,5,4.5,70,claude-opus-5-6,none,code,0,most buildings inferred and people look like dolls
+2026-12-23T04:15,1045dfa,20,after,market-square,complete,5.5,4.5,70,claude-opus-5-6,none,code,0,empty square without a market
+2026-12-23T04:15,1045dfa,20,after,lanes,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,walls too straight and mat holes look punched
+2026-12-23T04:15,1045dfa,20,after,shops-and-goods,complete,4.5,4.5,70,claude-opus-5-6,none,code,0,shoes float on boards before the seller's face
+2026-12-23T04:15,1045dfa,20,after,bath,complete,5,3.5,75,claude-opus-5-6,none,code,0,only the domes documented and no steam or wet sheen
+2026-12-23T04:15,1045dfa,20,after,caravanserai,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,stone joints look inflated and the court is too clean
+2026-12-23T04:15,1045dfa,20,after,mosque,complete,4.5,3,65,claude-opus-5-6,none,code,0,almost wholly inferred and bare with a broken arch ring

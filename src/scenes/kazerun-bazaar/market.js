@@ -50,7 +50,7 @@ export function market(B, heaps = []) {
   { const N = [[-8.5, 4.9], [-11, 4.7], [-11.1, 2.5], [-8.3, 0.8]], q = N.map(([x, z]) => [x, E - 0.12, z]), o = { col: SHEET, sky: 1, lamp: 0.2 }; const u = [q[3], q[0], q[1], q[2]].reverse(); B.of('mk-sheet').quad(...u, o); B.of('mk-sheet').quad(...[...u].reverse().map(([x, y, z]) => [x, y - 0.05, z]), { ...o, col: UNDER, sky: 0.4 }); p.box(-10.9, 0, 4.4, 0.14, E - 0.15, 0.14, { col: BLUE, sky: 0.7, lamp: 0.4 }); }   // the small nose of the roof at the corner of Abuzar Street
   for (const [x0, x1, y, c] of [[8.7, 14.5, 3.9, SHEET], [14.7, 18.5, 4, [1, 1, 1]], [18.7, 28.6, 3.8, SHEET], [28.8, 31.8, 3.9, [1, 1, 1]], [32, 43, 3.6, SHEET]]) {   // the low canopies along the square
     for (const [a, k] of [[0, 1], [1, 0.35]]) { const at = (x, h, z) => { const c = CANOPY(x, z); return [c[0], h - a * 0.06, c[1]]; }, q = [at(x0, y, 0.4), at(x1, y, 0.4), at(x1, y + 0.3, -13.8), at(x0, y + 0.3, -13.8)]; if (a) q.reverse(); B.of('mk-sheet').quad(...q, { col: a ? UNDER : c, sky: k, lamp: 0.3, uv: [[0, 0], [x1 - x0, 0], [x1 - x0, 14], [0, 14]] }); }
-    for (const z of [0, -6.9, -13.6]) for (const x of [x0 + 0.1, x1 - 0.1]) { const c = CANOPY(x, z); } p.box(c[0], 0, c[1], 0.1, y, 0.1, { col: BLUE, sky: 0.6, lamp: 0.4 });
+    for (const z of [0, -6.9, -13.6]) for (const x of [x0 + 0.1, x1 - 0.1]) { const at = CANOPY(x, z); p.box(at[0], 0, at[1], 0.1, y, 0.1, { col: BLUE, sky: 0.6, lamp: 0.4 }); }
   }
   for (const [a, b, c, d] of FOOT.map((q, i) => [...q, ...FOOT[(i + 1) % FOOT.length]]).slice(3).map((q, i, L) => (i === L.length - 1 ? [q[0], q[1], -8.1, 1.2] : q))) {   // the walls round it
     const L = Math.hypot(c - a, d - b), W = B.of('limed'), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const P = (t, y) => [a + (c - a) * t, y, b + (d - b) * t], q = [P(i / n, 0), P((i + 1) / n, 0), P((i + 1) / n, 3.4), P(i / n, 3.4)], uv = [[i * 4, 0], [i * 4 + 4, 0], [i * 4 + 4, 3.4], [i * 4, 3.4]], o = { col: [0.72, 0.68, 0.6], sky: 0.5, lamp: 0.4, uv }; W.quad(...q, o); W.quad(...[...q].reverse(), { ...o, uv: [...uv].reverse(), sky: 0.9 }); }
@@ -68,14 +68,26 @@ export function market(B, heaps = []) {
   // stalls: tables of plastic crates in rows, a scale, sacks of onions and potatoes, awnings folded away
   const stall = (x, z, yaw) => {
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], o = { yaw, sky: 0.45, lamp: 0.75 };
-    for (let j = 0; j < 2; j++) { const t = P(0, 0.55 - j * 0.62); p.box(t[0], 0, t[1], 3.2, 0.5 + j * 0.28, 0.58, { ...o, col: [0.16, 0.25, 0.17] }); for (let i = 0; i < 6; i++) { const q = P(-1.33 + i * 0.53, 0.55 - j * 0.62), y = 0.5 + j * 0.28, col = [[0.03, 0.2, 0.07], [0.45, 0.04, 0.03], [0.05, 0.12, 0.4], [0.1, 0.1, 0.1]][Math.floor(r() * 4)]; p.box(q[0], y, q[1], 0.5, 0.17, 0.54, { ...o, col }); heaps.push([q[0], y + 0.17, q[1], yaw, Math.floor(r() * FRUIT.length)]); } }
+    for (let j = 0; j < 2; j++) { const t = P(0, 0.55 - j * 0.62); p.box(t[0], 0, t[1], 3.2, 0.5 + j * 0.28, 0.58, { ...o, col: [0.16, 0.25, 0.17] }); for (let i = 0; i < 6; i++) { const q = P(-1.33 + i * 0.53, 0.55 - j * 0.62), y = 0.5 + j * 0.28, col = [[0.05, 0.13, 0.07], [0.24, 0.05, 0.04], [0.06, 0.1, 0.22], [0.07, 0.07, 0.07], [0.09, 0.09, 0.08]][Math.floor(r() * 5)]; p.box(q[0], y, q[1], 0.5, 0.17, 0.54, { ...o, col }); heaps.push([q[0], y + 0.17, q[1], yaw, Math.floor(r() * FRUIT.length)]); } }
     const k2 = P(1.9, -0.4); B.of('metal').box(k2[0], 0.9, k2[1], 0.34, 0.12, 0.3, { ...o, col: [0.6, 0.6, 0.6] }); p.box(k2[0], 0, k2[1], 0.5, 0.9, 0.45, { ...o, col: [0.45, 0.42, 0.36] });
     for (let i = 0; i < 3; i++) { const q = P(-1.2 + i * 0.6, -0.75); B.of('cloth').box(q[0], 0, q[1], 0.5, 0.65 + r() * 0.25, 0.4, { ...o, col: [[0.5, 0.2, 0.08], [0.45, 0.36, 0.2], [0.55, 0.5, 0.4]][Math.floor(r() * 3)] }); }
   };
-  const on = (W, x, z, yaw) => { const c = W(x, z); stall(c[0], c[1], yaw); };
+  // a broad table under a wet cloth, heaped with bundles of herbs, cabbages, carrots or oranges, a bulb hanging over it (after negah-1)
+  const greens = (x, z, yaw, h) => {
+    const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], o = { yaw, sky: 0.45, lamp: 0.75 }, T = P(0, 0.2), K = [[0.05, 0.13, 0.03], [0.09, 0.17, 0.05], [0.03, 0.09, 0.03], [0.2, 0.27, 0.12]];
+    p.box(T[0], 0, T[1], 3.1, 0.66, 1.3, { ...o, col: [0.1, 0.12, 0.1] }); B.of('cloth').box(T[0], 0.6, T[1], 3.2, 0.09, 1.4, { ...o, col: [0.2, 0.24, 0.2] });
+    for (let i = 0; i < 4; i++) { const a = -1.15 + i * 0.77, k = Math.floor(r() * 5);
+      if (k > 2) { for (const [u, v] of [[-0.24, -0.1], [0.24, -0.1], [-0.24, 0.42], [0.24, 0.42]]) { const q = P(a + u * 0.8, v); heaps.push([q[0], 0.72 + (v < 0 ? 0.07 : 0), q[1], yaw, [0, 7, 4, 3][(i + k) % 4]]); } continue; }
+      for (let j = 0; j < 26; j++) { const u = a + (r() - 0.5) * 0.62, v = 0.2 + (r() - 0.5) * 1.1, q = P(u, v), e = 0.7 + 0.2 * (1 - ((u - a) / 0.36) ** 2) * r(), R = 0.09 + r() * 0.05, w = r() * 6.28, col = K[k === 2 ? 3 : (k + (j % 3 === 0)) % 3].map((g) => g * (0.7 + r() * 0.6)); if (k === 2) p.lathe(q[0], e, q[1], [[R * 0.5, 0], [R, R * 0.6], [R * 0.75, R * 1.3], [0.004, R * 1.55]], 7, { col, sky: 0.45, lamp: 0.7 }); else p.bar([q[0] - Math.cos(w) * 0.13, e, q[1] - Math.sin(w) * 0.13], [q[0] + Math.cos(w) * 0.13, e + 0.05, q[1] + Math.sin(w) * 0.13], 0.075, { col, sky: 0.45, lamp: 0.7 }); } }
+    const q = P(0, 0.2); p.bar([q[0], 2.05, q[1]], [q[0], h, q[1]], 0.014, { col: [0.02, 0.02, 0.02] }); B.of('glow').lathe(q[0], 1.9, q[1], [[0.004, 0], [0.045, 0.04], [0.05, 0.08], [0.02, 0.15]], 8, { col: [1, 0.84, 0.58] });
+  };
+  let turn = 0; spots.length = 0;
+  const on = (W, x, z, yaw) => { const c = W(x, z); (turn++ % 3 === 1 ? greens(c[0], c[1], yaw, 3.6) : stall(c[0], c[1], yaw)); spots.push([c[0], c[1], yaw]); };
   for (let i = 0; i < 9; i++) { const z = -12.5 - i * 4.2; on(HALL, -6.6, z, Math.PI / 2); on(HALL, 6.6, z, -Math.PI / 2); if (i % 2 === 0) { on(HALL, -1, z - 2, -Math.PI / 2); on(HALL, 1, z - 2, Math.PI / 2); } if (i > 0) on(SIDE, 17.4, z - 0.6, -Math.PI / 2); }
   for (const x of [40, 35, 30, 24, 17, 11.5]) on(CANOPY, x, -4, 0.07); for (const z of [-19, -23.5]) for (const x of [28, 33, 38]) on(THIRD, x, z, 0);
 }
+const spots = [];   // where the stalls stand, in the market's own frame
+export const marketStalls = () => spots.map(([x, z, yaw]) => [MARKET.x + x * C + z * S, MARKET.z - x * S + z * C, MARKET.yaw + yaw]);
 function board() {   // the market's own name, as on the real board
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1024; c.height = 133; x.fillStyle = '#b01023'; x.fillRect(0, 0, 1024, 133); x.globalAlpha = 0.12; x.fillStyle = '#300'; for (let i = 0; i < 9; i++) x.fillRect(i * 118 + 30, 0, 3, 133); x.globalAlpha = 1; x.fillStyle = '#f4efe6'; x.font = 'bold 50px Tahoma, "Geeza Pro", "Noto Naskh Arabic", sans-serif'; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('بازار میوه و تره بار سنگ فرش', 512, 90);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;

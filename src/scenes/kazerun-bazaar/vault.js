@@ -13,12 +13,12 @@ export const meta = {
 };
 
 export const STYLE = {
-  vault: { spring: 2.85, rise: 1.65, pier: 0.5, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8 },
+  vault: { spring: 2.85, rise: 1.65, pier: 0.5, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
   vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28, deep: true },
 };
 // the pointed section, x -1..1 -> 0..1
-export const curve = (x) => { const a = Math.min(1, Math.abs(x)); return 0.62 * Math.sqrt(1 - a * a) + 0.38 * (1 - a); };
-const soft = (x, v) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs(x); return curve(Math.sqrt(a * a * (1 - e * e) + e * e)); };   // between the ribs the crown is round, as in a dome
+export const curve = (x, k = 0.62) => { const a = Math.min(1, Math.abs(x)); return k * Math.sqrt(1 - a * a) + (1 - k) * (1 - a); };   // k: how round; the white vaults have nearly straight flanks (com-kazerun-bazaar-4)
+const soft = (x, v, k) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs(x); return curve(Math.sqrt(a * a * (1 - e * e) + e * e), k); };   // between the ribs the crown is round, as in a dome
 const NX = 14, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
@@ -32,20 +32,20 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
     const s0 = i * p, sm = s0 + p / 2, bulge = 0.3;
     for (const side of [-1, 1]) {
       const f = (up) => (u, v) => {
-        const x = XS[Math.round(u * NX)], s = s0 + v * p, y = st.spring + st.rise * soft(x, v) + (bulge * Math.sin(v * Math.PI) * (1 - x * x * 0.7)) + wob(s, side * x) + up, t = side * (hw * x + (up ? 0.22 * x : 0));
+        const x = XS[Math.round(u * NX)], s = s0 + v * p, y = st.spring + st.rise * soft(x, v, st.k) + (bulge * Math.sin(v * Math.PI) * (1 - x * x * 0.7)) + wob(s, side * x) + up, t = side * (hw * x + (up ? 0.22 * x : 0));
         return { p: P(s, t, y), uv: [x * hw * 1.4 + (side > 0 ? 9 : 0), s], sky: up ? 1 : st.dark * dim(st, s, L) * (0.5 + 0.34 * Math.sqrt(Math.sin(v * Math.PI)) + 0.3 * Math.exp(-(((s - sm) / 0.8) ** 2) - (x * 2.2) ** 2)) * (1 - 0.18 * x * x), lamp: up ? 0 : lampAt(y) * 0.8, o: [s - sm, x * hw * 1.02] };
       };
       web.sheet(NX, 8, f(0), { col, flip: side < 0 });
       web.sheet(NX, 4, f(0.24), { col: [0.9, 0.87, 0.8], flip: side > 0 });
     }
     // the short plastered tube of the light hole
-    const c = q.at(sm, 0), y0 = st.spring + st.rise * soft(0, 0.5) + bulge, dr = q.dir(sm), low = (a) => st.spring + st.rise * soft(0.28 * Math.abs(Math.sin(a) * dr[0] - Math.cos(a) * dr[1]) / hw, 0.5) + bulge * 0.97;
+    const c = q.at(sm, 0), y0 = st.spring + st.rise * soft(0, 0.5, st.k) + bulge, dr = q.dir(sm), low = (a) => st.spring + st.rise * soft(0.28 * Math.abs(Math.sin(a) * dr[0] - Math.cos(a) * dr[1]) / hw, 0.5, st.k) + bulge * 0.97;
     W.sheet(14, 1, (u, v) => { const a = u * Math.PI * 2; return { p: [c[0] + Math.cos(a) * 0.27, v ? y0 + 0.42 : low(a) + 0.02, c[1] + Math.sin(a) * 0.27], uv: [u * 1.7, v * 0.4], sky: v ? 0.5 : 0.12, lamp: 0.05 }; }, { col: [0.6, 0.58, 0.54], flip: false });
     W.sheet(14, 1, (u, v) => { const a = u * Math.PI * 2; return { p: [c[0] + Math.cos(a) * (0.27 + v * 0.13), y0 + 0.42 - v * 0.3, c[1] + Math.sin(a) * (0.27 + v * 0.13)], uv: [u * 2, v * 0.4], sky: 1 }; }, { col: [0.88, 0.85, 0.78], flip: false });
   }
   for (let i = 0; i <= n; i++) {   // ribs and piers
     const end = i === 0 || i === n, sc = i * p, a = Math.max(0, sc - st.pier / 2), b = Math.min(L, sc + st.pier / 2), hi = hw - st.out, sk = dim(st, sc, L);
-    const y = (x, inner) => st.spring + (st.rise - (inner ? st.drop : -0.12)) * curve(x) + wob(sc, x);
+    const y = (x, inner) => st.spring + (st.rise - (inner ? st.drop : -0.12)) * curve(x, st.k) + wob(sc, x);
     for (const side of [-1, 1]) {
       const X = (u) => XS[Math.round(u * NX)];
       const bv = 0.06, up = bv * 0.8;   // the edge rounded by hand: a slope between the underside and the flank
@@ -81,7 +81,7 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
 // half width hi, everything up to `top`. th: how far the wall goes in.
 export function portal(B, a, b, roof, w, top, { sky = 1, lamp = 0.3, th = 0.45 } = {}) {
   const st = STYLE[roof], W = B.of(st.wall), len = Math.hypot(b[0] - a[0], b[1] - a[1]), R = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], In = [R[1], -R[0]], m = len / 2, hi = w / 2 - st.out, c = st.col, U = a[0] * R[0] + a[1] * R[1];
-  const P = (u, y, d = 0) => [a[0] + R[0] * u + In[0] * d, y, a[1] + R[1] * u + In[1] * d], o = { col: c, sky, lamp }, arch = (x) => st.spring + (st.rise - st.drop) * curve(x);
+  const P = (u, y, d = 0) => [a[0] + R[0] * u + In[0] * d, y, a[1] + R[1] * u + In[1] * d], o = { col: c, sky, lamp }, arch = (x) => st.spring + (st.rise - st.drop) * curve(x, st.k);
   const uv = (u0, u1) => [[U + u0, 0], [U + u1, 0], [U + u1, top], [U + u0, top]];   // measured along the wall, so that its plaster runs on
   W.quad(P(0, 0), P(m - hi, 0), P(m - hi, top), P(0, top), { ...o, uv: uv(0, m - hi) }); W.quad(P(m + hi, 0), P(len, 0), P(len, top), P(m + hi, top), { ...o, uv: uv(m + hi, len) });
   const S = []; for (let i = NX; i > 0; i--) S.push(-XS[i]); for (let i = 0; i <= NX; i++) S.push(XS[i]);

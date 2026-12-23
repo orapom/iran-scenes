@@ -16,7 +16,9 @@ export const meta = {
 const CREAM = [0.84, 0.77, 0.62], GLASS = [0.03, 0.075, 0.17], RUST = ['#b07a62', '#a26a55', '#b98a70', '#9c9a94'].map(hex), BLUE = hex('#8fc0d2'), TOP = 7.2, EDGE = [0.62, 0.68, 0.72];
 
 // the upper storey over one shop front f, 4.24 m up
+export const pavement = [];   // the shop fronts on the square: [x, z, outward x, outward z, width], for the crowd
 export function upper(B, f, seed) {
+  pavement.push([f.x, f.z, f.out[0], f.out[1], f.w]);
   const P = (u, y, d = 0) => [f.x + f.R[0] * u - f.out[0] * d, y, f.z + f.R[1] * u - f.out[1] * d], hw = f.w / 2, H = B.of('white'), K = B.of('paint'), w = { col: CREAM, lamp: 0.35 }, z = -0.3;
   const face = (b, y0, y1, d, o) => b.quad(P(-hw, y0, d), P(hw, y0, d), P(hw, y1, d), P(-hw, y1, d), o);
   face(H, 4.24, 5.15, z, w); face(H, 6.0, TOP, z, w); face(K, 5.15, 6.0, z + 0.1, { col: GLASS, lamp: 0.15 });
@@ -25,7 +27,9 @@ export function upper(B, f, seed) {
   H.quad(P(-hw, 4.24, 0), P(hw, 4.24, 0), P(hw, 4.24, z), P(-hw, 4.24, z), { ...w, sky: 0.5 }); H.quad(P(-hw, TOP, z), P(hw, TOP, z), P(hw, TOP, 4.4), P(-hw, TOP, 4.4), w); H.quad(P(hw, 4, 4.4), P(-hw, 4, 4.4), P(-hw, TOP, 4.4), P(hw, TOP, 4.4), w);
   for (const e of [-1, 1]) { const q = [P(e * hw, 4, z), P(e * hw, 4, 4.4), P(e * hw, TOP, 4.4), P(e * hw, TOP, z)]; if (e < 0) q.reverse(); H.quad(...q, w); }
   awning(B, P, hw, seed);
-  if (seed % 4) { const c = P(0, 0, 0.5), h = 2.3 + (seed % 3) * 0.3, y = TOP + 0.35, u = f.w * 0.49, k = (seed * 5) % 6; K.box(c[0], y, c[2], f.w * 0.98, h, 0.12, { yaw: Math.atan2(f.out[0], f.out[1]), col: [0.24, 0.25, 0.25], lamp: 0.2, skip: '' }); B.of('poster').quad(P(-u, y + 0.05, 0.43), P(u, y + 0.05, 0.43), P(u, y + h - 0.05, 0.43), P(-u, y + h - 0.05, 0.43), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); for (const u of [-0.4, 0.4]) K.bar(P(u * f.w, TOP, 0.62), P(u * f.w, TOP + h, 0.62), 0.07, { col: [0.2, 0.2, 0.2] }); }
+  // stains of rust and rain below the mouldings and the boards' feet
+  for (let i = 0; i < 7; i++) { const a = Math.abs(Math.sin(seed * 12.9 + i * 78.2) * 437.5) % 1, u = -hw + a * f.w, y1 = i % 2 ? TOP - 0.14 : 5.0, l = 0.25 + 0.55 * ((a * 7.3) % 1), t = 0.03 + 0.07 * ((a * 3.7) % 1); H.quad(P(u - t * 0.4, y1 - l, z - 0.004), P(u + t * 0.4, y1 - l, z - 0.004), P(u + t, y1, z - 0.004), P(u - t, y1, z - 0.004), { col: CREAM.map((v, j) => v * [0.72, 0.62, 0.52][j]), lamp: 0.35 }); }
+  if (seed % 8) { const c = P(0, 0, 0.5), h = 2.5 + (seed % 3) * 0.35, y = TOP + 0.3 + (seed % 2) * 0.12, u = f.w * 0.5, k = (seed * 5) % 6, tw = ((seed * 7) % 5 - 2) * 0.03; K.box(c[0], y, c[2], f.w * 0.99, h, 0.12, { yaw: Math.atan2(f.out[0], f.out[1]) + tw, col: [0.24, 0.25, 0.25], lamp: 0.2, skip: '' }); const dq = -Math.sin(tw) * u; B.of('poster').quad(P(-u, y + 0.05, 0.42 + dq), P(u, y + 0.05, 0.42 - dq), P(u, y + h - 0.05, 0.42 - dq), P(-u, y + h - 0.05, 0.42 + dq), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); for (const u of [-0.4, 0.4]) K.bar(P(u * f.w, TOP, 0.62), P(u * f.w, TOP + h, 0.62), 0.07, { col: [0.2, 0.2, 0.2] }); }
 }
 // the peaked blue moulding over a shop and the rust-red cloth that hangs out from under it (negah-2)
 function awning(B, P, hw, seed) {

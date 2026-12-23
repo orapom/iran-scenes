@@ -39,7 +39,7 @@ export const LANES = [
 const NOW = LANES.filter((l) => l.now);   // roofed in our own time
 // before Abu Ishaq Street was cut the bazaar ran on without a break (local news 2016): the stretch now under the street
 const LINK = { id: 'now-link', pts: P([[128, 265.5], [143, 284.5]]), w: 5, roof: 'shed', trades: ['cloth', 'grocer', 'shoes'], old: true };
-export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); for (const l of NOW) { const k = LANES.indexOf(l); if (old && k >= 0) LANES.splice(k, 1); if (!old && k < 0) LANES.push(l); } for (const a of [BPASS]) { const k = ALLEYS.indexOf(a); if (old && k >= 0) ALLEYS.splice(k, 1); if (!old && k < 0) ALLEYS.push(a); } const j = ALLEYS.indexOf(MIR); if (old && j >= 0) ALLEYS.splice(j, 1); if (!old && j < 0) ALLEYS.push(MIR); }
+export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); for (const l of NOW) { const k = LANES.indexOf(l); if (old && k >= 0) LANES.splice(k, 1); if (!old && k < 0) LANES.push(l); } for (const a of [BPASS, CORNER]) { const k = ALLEYS.indexOf(a); if (old && k >= 0) ALLEYS.splice(k, 1); if (!old && k < 0) ALLEYS.push(a); } const j = ALLEYS.indexOf(MIR); if (old && j >= 0) ALLEYS.splice(j, 1); if (!old && j < 0) ALLEYS.push(MIR); }
 
 // unroofed lanes between the houses
 export const ALLEYS = [
@@ -53,6 +53,7 @@ export const ALLEYS = [
   { id: 'alley-seminary', pts: [[182, 320], [187.4, 315.5], [218.7, 282.4], [258.4, 320]], w: 7 },
   { id: 'alley-mir-abdollah', pts: [[-236, 70], [-204.5, 37], [-195.3, 29], [-210.5, 15.4]], w: 4.5 },
   { id: 'alley-berlian', pts: [[-5, 107.7], [0, 100], [4, 90], [4, 83], [2, 73]], w: 3 },
+  { id: 'alley-corner', pts: [[-66.2, 171], [-70.7, 175], [-81, 184.2], [-91.6, 193.6], [-102, 204]], w: 4, bare: 34 },
   { id: 'alley-north', pts: [[54, 18], [57, 40], [58.5, 55], [61, 67], [62, 78], [66.5, 85], [76, 94], [84, 104], [88, 118], [90, 130], [93, 142]], w: 6 },
   { id: 'alley-north-2', pts: [[93, 142], [85, 156], [76, 170], [75, 180], [83, 188], [95, 197], [106, 206]], w: 4 },
   { id: 'alley-park', pts: [[54, 18], [84, 24], [100, 14], [122, -5], [150, -8], [205, -38], [252, -110]], w: 7 },
@@ -126,7 +127,7 @@ export function path(pts) {
   };
   return { len, at, dir, project, corners: L.slice(1, -1) };
 }
-const BPASS = ALLEYS.find((a) => a.id === 'alley-berlian'), MIR = ALLEYS.find((a) => a.id === 'alley-mir-abdollah');   // only today: it leaves a street of today
+const BPASS = ALLEYS.find((a) => a.id === 'alley-berlian'), CORNER = ALLEYS.find((a) => a.id === 'alley-corner'), MIR = ALLEYS.find((a) => a.id === 'alley-mir-abdollah');   // only today: it leaves a street of today
 for (const l of [...LANES, LINK, ...ALLEYS, ...STREETS]) l.path = path(l.pts);
 
 // is a spot free of every way and square? `pad`: metres kept clear round them; `skip`: a lane that does not count

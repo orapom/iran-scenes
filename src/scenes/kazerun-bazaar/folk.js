@@ -5,7 +5,9 @@ import { travellers } from './serai.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
-import { stalls } from './bazaar-front.js';
+import { stalls, pavement } from './bazaar-front.js';
+import { streetPosts } from './square-street.js';
+import { marketStalls } from './market.js';
 import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
@@ -44,8 +46,17 @@ export function folk(ctx, shops, old, camera) {
     for (let i = 0; i < 8; i++) add(-4.2 + r() * 8.4, 1.8 + r() * 1.9, r() * 6.28, r() < 0.62 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
     add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
   }
+  if (!old) for (const [x, z, a, b, w] of pavement) for (let i = 0, n = 1 + Math.floor(r() * 2.6); i < n; i++) {   // the crowd before the front, mostly women in black chadors (negah-2)
+    const u = (r() - 0.5) * w, d = 1.9 + r() * 3, p = [x + b * u + a * d, z - a * u + b * d]; if (streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.62)) continue;
+    const k = r(), way = r() < 0.5 ? 1 : -1; still.push({ x: p[0], y: 0.12, z: p[1], rot: k < 0.35 ? Math.atan2(-a, -b) + (r() - 0.5) : Math.atan2(b * way, -a * way) + (r() - 0.5) * 0.7, pose: r() < 0.07 ? 'phone' : 'stand', outfit: r() < 0.62 ? 'chador' : pickMix(r, mix) });
+  }
+  pavement.length = 0;
+  if (!old) for (const [x, z, yaw] of marketStalls()) {   // a seller behind each stall that is open, buyers before some
+    const c = Math.cos(yaw), s = Math.sin(yaw), add = (a, b, turn, outfit) => still.push({ x: x + a * c + b * s, y: 0.02, z: z - a * s + b * c, rot: yaw + turn, pose: 'stand', outfit });
+    if (r() < 0.55) add((r() - 0.5) * 1.6, -1.25, (r() - 0.5) * 0.6, r() < 0.7 ? 'shirt' : 'tshirt'); for (let i = 0, n = Math.floor(r() * 2.4); i < n; i++) add(-0.9 + i * 0.95 + r() * 0.3, 1.5 + r() * 0.3, Math.PI + (r() - 0.5) * 0.7, r() < 0.6 ? 'chador' : pickMix(r, mix));
+  }
   if (old) still.push(...bathers(), ...travellers());
-  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
+  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
   let tick = 0;
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {

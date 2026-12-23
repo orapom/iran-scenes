@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-first pass, after the independent scores of pass 20
+- **Changed:** fruit market: the canopies' posts stand under the canopies (a bug had put them before the kiosk), tables heaped with herbs, cabbages and fruit, bulbs, sellers and buyers, quieter crates. North Shohada Street: the corner building follows one smooth
+  curve and rounds into the alley beside it, broad sliding windows with blinds, slabs of uneven colour, a band that hangs 1.5 m out; the alley between it and the glass block (seen on the satellite image, missed before); hoarding, catch-roof and torn net at the glass
+  block instead of shops; the concrete frame and the lattice mast behind. White vaults: a pointed section with nearly straight flanks. Front on the square: nearly unbroken boards, rust stains, people along the whole pavement.
+- **Reviewed by:** an independent Opus worker scored pass 20 (reviews/2026-12-23-opus-scores-pass-20.md, SCORES.csv); this pass answers its findings 1, 4, 5, 9 and 10. Its finding that the houses before the glass block were invented was checked on the image and the photos. Codex: unavailable.
+- **Frame time:** no clear change, still over the budget; measured in turns with the live version on a machine with a load of 20, best of two rounds, new / live: opening view 5.6 / 6.9 ms, spice lane 6.2 / 5.5, first passage 8.7 / 7.3, square 4.6 / 4.8, North Shohada Street 3.6 / 3.7; medians 6.6 to 11.3 / 6.2 to 11.8.
+- **Left:** people (shared library, reported), a second car, clothes and shoes, metal-roofed lanes, muqarnas, the balustraded building behind the fruit market; Zeytoun, the north-eastern part of Berlian, the free-standing block, two shrines.
+
 ## 2026-12-23: twentieth pass, passages and the Berlian halls
 - **Changed:** three roofed passages between the western and the main lane, with their shops; the Berlian complex with its two skylit halls, gallery, stair and shops, and the passage that leads to it from Bazar-e Now and on to the middle alley; the metal
   roofs are pale from above, as on the satellite image. Outlines from the image; insides, doors and the use as passages INFERRED (NOTES.md).
