@@ -270,7 +270,6 @@ F2 DONE
 - **Weak:** night is just over 6 ms on this busy machine; the lamps' places are guesses; from high up a pale band lies before the mountains; stones close up are still angular; the opening view shows only the heads of a few palms.
 F3A DONE
 - 03:41 orchestrator: frames looked at beside the photos, good; 1910 map hooked by era, no-map.js gone; publishing
-<<<<<<< HEAD
 - 03:42 orchestrator: 1910 LIVE as 7627919; stage M1 of brief 4 started
 
 # Brief 4, stage M1: today's missing parts
@@ -294,5 +293,4 @@ First frames equal to the starting version on one server (5 rounds each view); f
 - Pictures: .work/m1/before and .work/m1/after. Server stopped, build folder and tiles deleted. No commit, no publish.
 M1 DONE
 - 04:43 orchestrator: M1 looked at before/after, good; publishing
-=======
->>>>>>> origin/main
+- 04:44 orchestrator: M1b and M2 started

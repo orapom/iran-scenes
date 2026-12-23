@@ -10,8 +10,11 @@ Source: places/baqi/reviews/2026-12-23-missing.md (sections 1, 2, 4, 6, 7). Befo
 the Imams' enclosure wall in irregular dark basalt with pale mortar and its four graves, as in the review of 23 Dec (today, findings 1-4).
 **Stage M3:** six red-roofed buildings, stair pavilions and escalator towers, Bab an-Nisa and the missing doors, nearby mosques, streets and trees.
 After each stage: before/after frames from the same spots (both opening views, day and night, phone, walk, air), GPU least time, console clean, records in the CHANGELOG of both places. Own files cleaned up. No commit, no publish.
-<<<<<<< HEAD
 **State at the start:** 1910 is live (7627919); this tree equals it. You wrote the list; now carry it out. Do not touch src/scenes/medina/1910/ except where a shared plan forces it. Right umbrella pattern of the east:
 `git show b563e3b:src/scenes/baqi/city-today.js`. `OUT=dist-medina node tools/build.mjs`, port 8226, one browser, scripts that end in about a minute. Log in places/baqi/briefs/PROGRESS.md.
-=======
->>>>>>> origin/main
+
+## After M1 (accepted; the before/after pairs are very good)
+**M1b first, small:** measure again and mend what you found: the Saudi east wall, the western sliding domes, the south court's lamp rows (with the picture's lean of 0.49 m a metre of height taken out, and a second source: OSM outline or plan04;
+if they disagree, say so and leave it). The two opening views must stay as the photos. Lamp columns and a few far visitors in the new courts, within the budget. From the air: a lighter level for far umbrellas and fence, aim 8 ms.
+Then **M2** as written above. The orchestrator also saw: the paving's red motif goes on under the new courts at one size (check in the satellite picture whether the north, west and east courts carry it at all); the stair pavilions are plain white boxes
+seen from every court (that is M3, but if you pass them, they are the next thing). Stop with `M2 DONE`. Same rules. The 1910 map's names are already put right (outside only).

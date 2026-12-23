@@ -2,7 +2,6 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-<<<<<<< HEAD
 ## 2026-12-23: the courts as they are (what was missing, stage 1)
 - **Changed:** all 244 umbrellas the satellite picture of 26 Sept 2025 shows, on every side of the mosque, in their real pattern and at two heights (there were 86, all in the south, 40 of them over
   open marble); the courts end at their fence, with its 50 numbered gates, granite piers and gate houses; the marble stops there. Outside: grey paving, the white western court (ground only), bare
@@ -16,8 +15,6 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Left:** lamp columns in the other courts (their shadows are in the picture; our three southern rows stand at z 10, 50, 64, the picture's at about 14, 61, 85); our Saudi walls seem to stand about 7 m
   too far east on the east side, and the western sliding domes about 8 m too far east, the northernmost row 5 m too far south; visitors in the new courts; stages M2 and M3 of the brief.
 
-=======
->>>>>>> origin/main
 ## 2026-12-22: the evidence for about 1910
 - **Changed:** the mosque as it stood about 1910, measured from the whole of `p2-pln01`, with heights from photographs of 1880-1908 (`src/scenes/medina/PLAN-1910.md`). Two pictures and two texts
   added to SOURCES. No code.

@@ -144,15 +144,12 @@ minaret, dome, marble, gate and plan; each row written as the file was saved. Be
 `day02` (frontal, the main measure), `day10`, `day09`; best night view: `night06` (wide, frontal), `night04`.
 | `old-sadiq-court-1881.jpg` | https://commons.wikimedia.org/wiki/File:Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg/1280px-Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg | dated 1298 AH (1881); CC BY-SA 4.0 | the court looking south: the hall's arcade, crest, railing, muezzins' platform, garden of Fatima at the left, Green Dome | 2026-12-22 |
 | `old-roof-1908.jpg` | https://commons.wikimedia.org/wiki/File:T_E_Lawrence_and_the_Arab_Revolt_1916_-_1918_Q59694.jpg | https://upload.wikimedia.org/wikipedia/commons/6/6b/T_E_Lawrence_and_the_Arab_Revolt_1916_-_1918_Q59694.jpg | 1908 (pre-1914); public domain | over the roofs from the north-west: west arcade's domes, court railing, small domes, Green Dome, White Dome, main minaret, houses beyond. File Q58757 of the same set is this view **mirrored** | 2026-12-22 |
-<<<<<<< HEAD
 | `fence03.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-03.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: a section between granite piers, before 1998 | 2026-12-23 |
 | `fence04.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-04.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: an open gate from the south, the court and the mosque beyond | 2026-12-23 |
 | `fence05.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-05.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: gate house, sections and an open leaf, with people | 2026-12-23 |
 | `fence06.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-06.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: gate house, pier with lantern, sections, bicycles | 2026-12-23 |
 | `fence07.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-07.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: the spikes and a star, close | 2026-12-23 |
 | `fence08.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-08.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: one star module with its bronze inlay | 2026-12-23 |
-=======
->>>>>>> origin/main
 
 ## Other sources
 | Source | URL | What it gave |
