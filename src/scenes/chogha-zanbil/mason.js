@@ -34,7 +34,7 @@ export class Mason {
       const n = nn ? nn[k] : N;
       this.p.push(f.x + f.c * v[0] - f.s * v[2], v[1] + dy, f.z + f.s * v[0] + f.c * v[2]);
       this.n.push(f.c * n[0] - f.s * n[2], n[1], f.s * n[0] + f.c * n[2]);
-      this.uv.push(T[k][0], T[k][1]); this.m.push(id, ao, foot, lamp);
+      this.uv.push(T[k][0], T[k][1]); this.m.push(id, Array.isArray(ao) ? ao[k] : ao, foot, lamp);
     });
     this.ix.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }

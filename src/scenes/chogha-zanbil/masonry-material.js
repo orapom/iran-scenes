@@ -96,15 +96,18 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, mix(vec3(0.33, 0.205, 0.13), vec3(0.50, 0.345, 0.235), fb.g) * (0.7 + 0.5 * t2.r) * mix(0.75, 1.0, fb.r), face * smoothstep(0.35, 0.6, t1.b * 0.6 + t2.g * 0.4) * 0.8);   // broken faces: the courses of the core
           c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).a); mNuv = vG.y > 0.45 ? vW.xz * 0.38 : vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) * 0.38; mBump = mix(0.6, 0.24, smoothstep(0.80, 0.97, vG.y));
         } else if (mId == 3) {                             // paving: square bricks
-          vec2 t = tiles(vT, 0.38, 0.018); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
+          vec2 t = tiles(vT, 0.38, 0.012); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
           c = mix(c, vec3(0.42, 0.30, 0.21), t.x * 0.75);
           float dust = smoothstep(0.40, 0.66, texture2D(uD, wp * 0.043 + 0.2).a * 0.7 + 0.3 * B.a) * mix(0.35, 0.95, uAge);
           c = mix(c, vec3(0.50, 0.375, 0.265) * (0.86 + 0.25 * B.r) * (0.9 + 0.2 * C.r), dust); mNuv = vT * 0.7; mBump = 0.3;
           if (uAge > 0.5) {                                // most of the court is trodden earth; the slabs show in patches, cracked and with some gone (photos r31, w32)
-            float n1 = texture2D(uD, wp * 0.021 + 0.4).a * 0.62 + texture2D(uD, wp * 0.085).a * 0.26 + B.g * 0.12, lie = smoothstep(0.50, 0.56, n1), hole = step(0.72, hash12(floor(vT / 0.38) + 7.0));
-            float ck = 1.0 - smoothstep(0.004, 0.02, abs(texture2D(uD, vT * 0.31 + t.y).r - 0.5)); float slab = lie * (1.0 - hole);
+            vec2 cl = floor(vT / 0.38), cp = (cl + 0.5) * 0.38; float h1 = hash12(cl + 7.0), h2 = hash12(cl + 31.0);   // each brick lies there or is gone as a whole, more of them gone towards the edge of a patch
+            float n1 = textureLod(uD, cp * 0.021 + 0.4, 0.0).a * 0.66 + textureLod(uD, cp * 0.085, 0.0).a * 0.34, lie = smoothstep(0.44, 0.60, n1), fw = fwidth(vT.x) + fwidth(vT.y), nearB = 1.0 - smoothstep(0.10, 0.34, fw), there = mix(smoothstep(0.2, 0.8, lie), step(h1 * 0.96 + 0.03, lie), nearB), hole = 1.0 - there;
+            vec2 lp = fract(vT / 0.38) - 0.5 + (B.rg - 0.5) * 0.05; float chip = nearB * step(0.55, h2) * smoothstep(0.62 + 0.16 * h1, 0.66 + 0.16 * h1, abs(lp.x) + abs(lp.y) + (C.r - 0.5) * 0.25) * step(0.0, (h2 > 0.78 ? lp.x : -lp.x) * (h1 > 0.4 ? lp.y : -lp.y)); hole = max(hole, chip);
+            vec2 cv = vec2(cos(h2 * 6.28), sin(h2 * 6.28)); float crk = h1 > 0.55 ? 1.0 - smoothstep(0.006, 0.02 + fw, abs(dot(lp, cv) + (texture2D(uD, vT * 0.9).a - 0.5) * 0.3)) : 0.0; crk *= nearB;
+            float ck = crk; float slab = 1.0 - hole;
             vec3 earth = mix(vec3(0.52, 0.395, 0.285), vec3(0.67, 0.535, 0.405), 0.3 * A.a + 0.45 * texture2D(uD, wp * 0.034 + 0.7).a + 0.25 * B.r) * (0.88 + 0.24 * C.r);
-            vec3 sl = mix(vec3(0.44, 0.265, 0.175), vec3(0.66, 0.46, 0.32), t.y) * (0.82 + 0.36 * C.r) * (1.0 - 0.55 * max(t.x, ck * 0.8)); earth *= 1.0 - 0.22 * lie * hole; c = mix(earth, sl, slab * (0.72 + 0.28 * C.g)); mBump = mix(0.42, 0.3, slab); }
+            vec3 sl = mix(vec3(0.44, 0.265, 0.175), vec3(0.66, 0.46, 0.32), t.y) * (0.82 + 0.36 * C.r) * mix(0.84, 1.14, h2) * (1.0 - 0.6 * max(t.x, ck)); sl = mix(sl, earth, smoothstep(0.52, 0.7, B.a * 0.6 + A.a * 0.4) * 0.45 + 0.12); earth *= 1.0 - 0.22 * lie * hole; c = mix(earth, sl, slab * (0.72 + 0.28 * C.g)); mBump = mix(0.42, 0.3, slab); }
         } else if (mId == 15 || mId == 16) {               // one glazed figure: crazed glaze, worn to the clay on its edges
           c = mix(mId == 15 ? vec3(0.09, 0.25, 0.19) : vec3(0.05, 0.16, 0.28), mId == 15 ? vec3(0.24, 0.42, 0.31) : vec3(0.15, 0.32, 0.42), B.r * 0.6 + C.r * 0.4);
           float wr = smoothstep(0.62, 0.82, C.a * 0.6 + B.g * 0.5); c = mix(c, vec3(0.44, 0.33, 0.23), wr); mRough = mix(0.3, 0.9, wr); mNuv = vT * 0.6; mBump = 0.12;
@@ -158,10 +161,11 @@ export function masonry({ age = 1 } = {}) {
           float ny = 0.72 + 0.55 * clamp(-(vec4(normal, 0.0) * viewMatrix).y, -0.5, 1.0);
           totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * vA.z * mix(mix(1.0, 0.42, smoothstep(9.0, 46.0, vW.y)) * (0.45 + 0.75 * smoothstep(0.3, 0.7, texture2D(uD, vW.xz * 0.021 + vW.y * 0.004 + 0.3).a)), 1.0, uAge) * uNight * mix(2.5, 2.3, uAge); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        reflectedLight.indirectDiffuse *= occ * mix(0.55, 1.0, vA.x); reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
+        reflectedLight.indirectDiffuse *= occ * mix(0.55, 1.0, vA.x);
+        { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-12';
+  mat.customProgramCacheKey = () => 'cz-masonry-14';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }

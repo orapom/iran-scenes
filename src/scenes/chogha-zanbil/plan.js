@@ -18,6 +18,8 @@ export const RING_GATES = [   // where the ring wall opens: at a point, how wide
 export const TEMENOS = [[-216, -149], [-212, -154], [-205, -156.5], [-195, -160.5], [-167.5, -168.7], [-150, -174.4], [-130, -178.4], [-105, -184.4], [-80, -187.5], [-50, -191.8], [0, -203.7], [60, -203.7], [100, -201.5], [150, -200.6], [188, -201.5], [200, -199.4], [208, -195.6], [215, -189.8], [219.6, -181], [220.4, -171], [218.3, -123], [214.4, -101], [211.7, -34], [207, 32], [205, 66], [206, 110], [203, 142], [190, 161], [152.8, 175.3], [110, 183], [60, 192], [10, 189], [-60, 184], [-150, 178], [-225, 174], [-231, 150], [-228, 80], [-222, -20], [-218, -100]];
 // a thinner wall along the inside of its south-east stretch
 export const INNER = [[202, -109], [201.4, -40], [199.4, 0], [197.2, 50]];
+// a low line outside the north-western temples, following the edge of the sunken courts, broken in places: read off the plan (NOTES.md#courts)
+export const EDGE = [[[-95.3, -48.1], [-100.6, -34.3], [-103.6, -25], [-105.2, -19.4], [-106.1, -6.5], [-106.6, 3.7]], [[-104.5, 14], [-105.2, 19], [-105.9, 25], [-106.4, 35.2]], [[-106.8, 39], [-107.3, 44.4], [-108, 53]], [[-108.7, 60], [-108.9, 71.3]]];
 export const TEMENOS_GATES = [{ id: 'temenos-ne', at: [25.8, -203.7], w: 4.2, tower: 6.2, deep: 16.4, off: 1.6 }, { id: 'royal-passage', at: [217.8, -121.4], w: 2.6, tower: 7, deep: 16, off: 1 }, { id: 'nur-kiprat', at: [212.4, -42.4], w: 10.8, bare: true }, { id: 'susa', at: [9.6, 189], w: 3, tower: 5.8, deep: 16.4, off: 1.8 }];
 // two walls that run out from the Susa gate, either side of its road (on the plan; [x, from z, to z, thickness])
 export const OUTWORKS = [[4.9, 195, 205.2, 2.6], [13.3, 195, 212.8, 2]];

@@ -14,13 +14,13 @@ export const meta = {
   size: { w: 192, d: 170, h: 2 }, sources: ['NOTES.md#courts'], budget: { tris: 30000 },
 };
 import { altar } from './altar.js';
-export const ALTARS = [[-15.5, 62.5], [-63.5, -8.5], [14, -66]];
+export const ALTARS = [[0.9, 61.8], [-65.4, 3.4], [-1.6, -64]];   // south-west and north-west as drawn on the excavation plan, before the stairs (photos f73, w32); the north-east one is not drawn: set likewise on its gate's axis
 export function makeCourts(c) {
   const { feet, L, brick, era } = c, now = era === 'today', m = new Mason(feet, 40), G = new Group(); G.name = 'courts';
   // the pavement, in 4 m squares, those on the edge running in under the walls; a gentle unevenness is in the material
   m.quiet = true; for (let x = -104; x < 88; x += 4) for (let z = -88; z < 88; z += 4) { if (Math.abs(x + 2) < 49 && Math.abs(z + 2) < 49) continue; if ([[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]].some(([a, b]) => inside(HOLLOW, x + a, z + b))) m.box(x, x + 4, -0.3, 0, z, z + 4, { faces: 't', mat: M.pave }); } m.quiet = false;
   m.mat = M.brick;
-  for (const [x, z] of ALTARS) altar(m, x, z, now);
+  ALTARS.forEach(([x, z], i) => altar(m, x, z, now, now && i === 2));
   m.at(0, -LEAN * 62);   // (on the axis of its gate, which the leaning of the ziggurat moves)
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
   for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(63.2 + i * 1.95, 64.5 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
@@ -40,7 +40,7 @@ export function makeCourts(c) {
   // the north-west court: tables of glazed brick; the south-west: four water jars
   m.at(0, LEAN * 60); for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum }); m.back();
   for (const x of [-22, -19.4, 24, 26.6]) jar(m, x, 67.4, now ? 0.66 : 1, now);
-  if (now) { m.box(-3, 3, 0, 0.22, 60, 61.2); m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
+  if (now) { m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
   G.add(m.mesh(brick, 'courts'));
   // the reservoir in the west wall: a long basin outside, a small one inside, and the nine slots by which water rose between them
   const r = new Mason(feet, 41), [rx, rz] = SITES.reservoir.at, y = L.level(rx, rz); r.dy = y; r.at(rx, rz, 0); r.mat = M.brick;

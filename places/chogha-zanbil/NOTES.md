@@ -72,7 +72,11 @@ each palace and traced, 0.3-0.5 m: walls are the plan's, nearly all doorways inf
 <a id="today"></a><a id="south-east"></a>
 From r51: stage-1 face at 49.5, top 6.1 (north-west end 4.9; south-east side beyond z −28: 5.3); gate towers 8.7-9.3; torn
 band at 42.5, top 9.3-9.5; band at 40.3, top 10.9-12; restored facing at 34.8, foot 11.5, top 14.8-17.8; brick of the temple
-at 25-29, top 20.9-21.4; mud stump 24.4; crest 23.9 falling to 20.8; ring wall 2.6-2.9.
+at 25-29, top 20.9-21.4; mud stump 24.4; crest 23.9; ring wall 2.6-2.9.
+The mound has two tops: the mud stump on the south-west at (-4, 15) and, across a saddle about 3.5 m lower, a peak near (9.5, -18.5), about 25 m, whose ridge runs to the south-east
+scarp (w35, w40, f70 and the classic view, by eye: ±3 m across, ±1 m high).
+A dark thicket stands on the visitors' approach (r28, r50): placed at about (130, -47) to (130, -101), ±15 m. The path is gravelled (r28). Of the outer wall a bank is left: its height,
+1.2-3.8 m, is **inferred**.
 
 ## Materials
 <a id="materials"></a>
@@ -86,9 +90,13 @@ four water jars; rooms with benches in the ring wall. A straight wall 1.9 m thic
 (60.4, 28 to 33), a slanting piece and two piers north of it: read off the excavation plan (±0.5 m); 1.15 m high is **inferred**. The two rows of platforms are placed
 outside it, where seven have room: **inferred**, their place on the plan is not drawn. For the visitors: thin iron posts with a slack line round the altars (w32, r01) and
 on both sides of the path (r28); an iron grille in a gate's stair door (r08, r18): the side these photos show is **not certain**, drawn on the north-west and north-east, standing open.
-Steps before the gates: eleven risers, the lowest three wider (w39). Round brick altars on the axes of the south-west, north-west and
-north-east gates: two round steps (r 3.5 × 0.2, r 3.2 to 0.72), a drum r 2.45, 2 m high, with an arched niche 1.1 × 1.6 m (proportions from w32, no
-scale in it: ±15 %). That the niche looks away from the ziggurat is seen on one altar and taken for all. Finished top inferred.
+Steps before the gates: eleven risers, the lowest three wider (w39). Round brick altars: the south-west one at (0.9, 61.8) and the north-west one at (-65.4, 3.4), read off the excavation plan (±0.5 m);
+the north-east one is not drawn there and stands on its gate's axis (**inferred**). Two round steps (r 3.5 × 0.2, r 3.2 to 0.72) and a drum of r 2.45 cut by a straight wall:
+one half stands 2 m high with an arched niche 1.1 × 1.6 m in a raised frame on the side away from the ziggurat, the other is a platform 0.6 m high with a stepped
+recess towards the stair (w37, f73, r01, w32; no scale in them: ±15 %). The straight wall runs aslant to the gate's axis; w37 and f73 show it slanting opposite ways, so
+one is taken to be printed the wrong way round: which one is **not certain**. The second niche, at a right angle to the first, is **inferred**. A lower altar (r08) is of the platform's height only;
+that it is the north-east one is **inferred**. How they ended at the top is inferred.
+A low line of four pieces runs outside the north-western temples (x -95 to -109, z -48 to 71; excavation plan, ±1 m): 0.9 m thick, its use and height unknown (**inferred**: 0.42 m today, 1.1 m whole).
 
 ## Guardians
 <a id="guardians"></a>

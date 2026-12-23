@@ -62,12 +62,16 @@ export function makeScrub(c) {
   const green = [0.115, 0.185, 0.045], mat = leafy('a'), B = [[], []];
   // the bushes the classic photograph shows, where they stand; then the plain's own
   if (now) for (const [x, z, s] of [[136, 97, 2.6], [122, 118, 1.15], [104, 128, 0.55], [96, 131, 0.5], [84, 150, 0.85], [118, 113, 0.5], [149, 146, 0.42], [44, 141, 1.2], [156, 150, 0.3], [143, 156, 0.26]]) B[0].push([x, L.height(x, z) - 0.05, z, s, 1, 0.8]);
+  // the thicket on the visitors' approach, dark and man-high and more, between the south-east gate and the temenos (photos r28, r50; its place taken from r28: ±15 m)
+  if (now) { const T = []; for (let i = 0; i < 26; i++) { const t = i / 25, x = 130 + 9 * Math.sin(t * 9) + (R() - 0.5) * 9, z = -47 - 54 * t + (R() - 0.5) * 5, s = (2.5 + 1.5 * R()) * (1 - 0.45 * t); T.push([x, L.height(x, z) - 0.1, z, s, 0.8 + 0.3 * R(), 0.95 + 0.25 * R()]); } G.add(put(bush(9, 2300, 0.045, [0.085, 0.11, 0.05]), mat, T)); }
+  // what the outer wall has left in its bank: broken brick and clods
+  if (now) { const l = [], m2 = Array.from({ length: OUTER.length }, (_, i) => [OUTER[i], OUTER[(i + 1) % OUTER.length]]); for (const [a, b] of m2) { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) * 0.9; for (let i = 0; i < n; i++) { const t = R(), w = (R() + R() - 1) * 7, l2 = Math.hypot(b[0] - a[0], b[1] - a[1]), x = a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / l2 * w, z = a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / l2 * w; if (fbm2(n1, x * 0.05, z * 0.05, 2) < -0.1) continue; l.push([x, L.height(x, z), z, 0.07 + 0.3 * R() ** 3, 1, 0.6]); } } const s = put(stone(), stoneMat(), l, false), c2 = new Color(); for (let i = 0; i < l.length; i++) { const u = R(); s.setColorAt(i, u < 0.55 ? c2.setRGB(0.42 + 0.1 * R(), 0.26, 0.17) : c2.setRGB(0.47, 0.35, 0.25)); } G.add(s); }
   const N = now ? 900 : 700; for (let i = 0; i < N * 3 && B[0].length + B[1].length < N; i++) { const r = 95 + 800 * R() ** 1.6, a = R() * 6.28, x = Math.cos(a) * r, z = Math.sin(a) * r; if (fbm2(n1, x * 0.012, z * 0.012, 3) + R() * 0.5 < 0.2 || busy(now, x, z) || Math.hypot(x - 167, z - 170) < 26 || (!now && inside(TEMENOS, x, z) && R() < 0.8)) continue; B[i % 2].push([x, L.height(x, z) - 0.05, z, 0.35 + R() * R() * 1.3, 0.75 + 0.4 * R(), 0.7 + 0.3 * R()]); }
   // near ones of many leaves, the rest of few: one mesh each, in rings
   const far = [], near = [[], []]; B.forEach((l, k) => l.forEach((b) => (Math.hypot(b[0] - 140, b[2] - 140) < 62 ? near[k] : far).push(b)));
   G.add(put(bush(1, 2100, 0.05, green), mat, near[0]), put(bush(2, 1500, 0.05, [0.165, 0.19, 0.075]), mat, near[1]), put(bush(3, 300, 0.12, green), mat, far, false));
   // stones and shoots near the eye: tiles of 9 m that move with it
-  const T = 9, K = 7, SN = 60, GN = 44, small = new InstancedMesh(stone(), stoneMat(), K * K * SN), shoots = new InstancedMesh(tuft(4, 16, 0.07, [0.115, 0.165, 0.045], 0.09), mat, K * K * GN), dry = new InstancedMesh(tuft(5, 26, 0.17, [0.40, 0.31, 0.17], 0.2), mat, K * K * 8);
+  const T = 9, K = 7, SN = 84, GN = 96, small = new InstancedMesh(stone(), stoneMat(), K * K * SN), shoots = new InstancedMesh(tuft(4, 16, 0.07, [0.115, 0.165, 0.045], 0.09), mat, K * K * GN), dry = new InstancedMesh(tuft(5, 26, 0.17, [0.40, 0.31, 0.17], 0.2), mat, K * K * 22);
   for (const m of [small, shoots, dry]) { m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; m.receiveShadow = true; G.add(m); } small.castShadow = true; small.setColorAt(0, new Color(1, 1, 1));
   const o = new Object3D(), col = new Color(); let ti = 1e9, tj = 1e9;
   const lay = (x0, z0) => {
@@ -75,10 +79,11 @@ export function makeScrub(c) {
     for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) {
       const I = x0 + i - (K >> 1), J = z0 + j - (K >> 1), r = rng(((I * 73856093) ^ (J * 19349663)) >>> 0 || 1), cx = I * T, cz = J * T, den = 0.5 + 0.5 * fbm2(n1, cx * 0.03, cz * 0.03, 2), wet = fbm2(n1, cx * 0.02 + 9, cz * 0.02, 2);
       if (Math.max(Math.abs(cx), Math.abs(cz)) < 46) continue;
-      const at = (n, dens, f) => { for (let k = 0; k < n; k++) { const x = cx + r() * T, z = cz + r() * T, p = r(), q = r(), u = r(); if (p > dens || busy(now, x, z)) continue; const y = L.height(x, z); o.position.set(x, y, z); f(q, u); o.updateMatrix(); } };
+      const at = (n, dens, f, sh = 0) => { for (let k = 0; k < n; k++) { const x = cx + r() * T, z = cz + r() * T, p = r(), q = r(), u = r(), dr = Math.max(0.04, Math.min(1, 0.32 + 2.1 * fbm2(n1, x * 0.13 + sh, z * 0.13, 2)));   // (in drifts, with bare soil between: photos r50, w36)
+        if (p > dens * dr || busy(now, x, z)) continue; const y = L.height(x, z); o.position.set(x, y, z); f(q, u); o.updateMatrix(); } };
       at(SN, 0.35 + den * 0.65, (q, u) => { const s = 0.018 + 0.085 * q * q * q * (now ? 1 : 0.6) + 0.02 * u; o.position.y -= s * 0.25; o.rotation.set(u * 6, q * 40, q * 9); o.scale.set(s * (1 + u * 0.7), s * (0.5 + 0.4 * u), s); o.updateMatrix(); small.setMatrixAt(a, o.matrix); const br = u < 0.3; small.setColorAt(a++, br ? col.setRGB(0.40 + 0.1 * q, 0.25, 0.165) : col.setRGB(0.36 + 0.12 * u, 0.27 + 0.08 * u, 0.195 + 0.04 * u)); });
-      at(GN, wet > 0.05 ? 0.2 + wet * 1.4 : 0.03, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.45 + q * 1.0; o.scale.set(s, s, s); o.updateMatrix(); shoots.setMatrixAt(b++, o.matrix); });
-      at(8, 0.28, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.4 + q * 0.8; o.scale.set(s, s, s); o.updateMatrix(); dry.setMatrixAt(d++, o.matrix); });
+      at(GN, wet > 0 ? 0.25 + wet * 1.6 : 0.07, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.4 + q * 0.9; o.scale.set(s, s, s); o.updateMatrix(); shoots.setMatrixAt(b++, o.matrix); }, 40);
+      at(22, 0.34, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.4 + q * 0.8; o.scale.set(s, s, s); o.updateMatrix(); dry.setMatrixAt(d++, o.matrix); }, 40);
     }
     small.count = a; shoots.count = b; dry.count = d; for (const m of [small, shoots, dry]) m.instanceMatrix.needsUpdate = true; if (small.instanceColor) small.instanceColor.needsUpdate = true;
   };

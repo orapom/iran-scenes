@@ -32,7 +32,7 @@ function goods(m, R) { const q = m.quiet; m.quiet = true; const s = R() < 0.5 ? 
 export function makeCamp(c) {
   const { L, era, feet, brick, R } = c, m = new Mason(feet, 60), G = new Group(); G.name = 'camp';
   if (era === 'today') {
-    for (const [x, z, r] of [[6.5, 57.6, 0], [55.5, 6.8, -90], [-56.8, 6.5, 90], [-11.5, 66.5, 0], [92, 56, -40], [131, -150, 10], [-84, 98, 0], [118, 104, -50], [452, -205, 0], [600, -14, 0]]) { m.dy = L.height(x, z); m.at(x, z, r); m.box(-0.035, 0.035, -0.2, 0.95, -0.035, 0.035, { mat: M.wood, faces: 'EWSN' }); m.box(-0.4, 0.4, 0.9, 1.35, -0.02, 0.02, { mat: M.plaster }); m.back(); }
+    for (const [x, z, r] of [[6.5, 57.6, 0], [55.5, 6.8, -90], [-56.8, 6.5, 90], [-4.4, 63.6, 0], [92, 56, -40], [131, -150, 10], [-84, 98, 0], [118, 104, -50], [452, -205, 0], [600, -14, 0]]) { m.dy = L.height(x, z); m.at(x, z, r); m.box(-0.035, 0.035, -0.2, 0.95, -0.035, 0.035, { mat: M.wood, faces: 'EWSN' }); m.box(-0.4, 0.4, 0.9, 1.35, -0.02, 0.02, { mat: M.plaster }); m.back(); }
     const R2 = rng(808);
     // round the altars, open towards the ziggurat; along both sides of the path through the temenos and down to the gate
     for (const [x, z] of ALTARS) { const l = Math.hypot(x, z), a0 = Math.atan2(z, x), n = 7; roped(m, Array.from({ length: n }, (_, i) => { const a = a0 - 2.3 + 4.6 * i / (n - 1); return [x + Math.cos(a) * 5.1, z + Math.sin(a) * 5.1]; }), () => 0, R2); }

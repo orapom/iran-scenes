@@ -39,7 +39,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
     m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
   }
   // (pieces meet at stations of their own: an apron hangs from every edge of the top so that no sky shows through the seam)
-  const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => { const s = soft(X[i], Z[j]); return [s[0], Y[i][j] - d, s[1]]; }, q = [p(a, 0), p(b, 0), p(b, 0.5), p(a, 0.5)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0], v[2]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
+  const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => { const s = soft(X[i], Z[j]); return [s[0], Y[i][j] - d, s[1]]; }, dp = o.bite ? 0.08 : 0.5, q = [p(a, 0), p(b, 0), p(b, dp), p(a, dp)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0] + v[2], v[1]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
   const ii = X.map((_, i) => i), jj = Z.map((_, j) => j); hem(ii.map((i) => [i, 0])); hem(ii.map((i) => [i, Z.length - 1])); hem(jj.map((j) => [0, j])); hem(jj.map((j) => [X.length - 1, j]));
   // the sides: s along, `at` its line, g outwards; mitred where the wall turns a corner outwards
   const side = (ax, S, at, g, runs) => {
@@ -52,7 +52,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
         let D = ax ? [c, g] : [g, c]; if (moved) for (const [cx, cz, gx, gz] of free) { const u = (B[0] - cx) * gx + RC, w = (B[1] - cz) * gz + RC; if (u > 0 && w > 0) { const l = Math.hypot(u, w); D = [gx * u / l, gz * w / l]; } }
         const bite = o.bite ? o.bite * ease(0.25, 0.6, n1(wx * 0.23 + 9, wz * 0.23)) * (0.6 + 0.4 * n2(wx * 0.9, wz * 0.9)) : 0;
         const v = (out, yy) => [Q[0] + D[0] * out, yy, Q[1] + D[1] * out];
-        return { s, y, D, r: moved, v: [v(-bite * 0.25, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
+        return { s, y, D, r: moved, v: [v(0, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
         const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k, C) => { const u = up[k], f = Math.sqrt(1 - u * u), [dx, dz] = C.r ? C.D : ax ? [0, g] : [g, 0], l = Math.hypot(dx, dz) || 1; return [dx / l * f, u, dz / l * f]; }, r1 = Math.min(3, r + 1), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n(r1, A), n(r1, B), n(r, B), n(r, A)], t = [[A.s, A.v[r + 1][1]], [B.s, B.v[r + 1][1]], [B.s, B.v[r][1]], [A.s, A.v[r][1]]];

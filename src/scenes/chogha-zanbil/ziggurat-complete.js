@@ -34,7 +34,12 @@ function face(m, S, door, lamp) {
   const { half: H, y0, y1 } = S, P = BAY / 2, q = m.quiet; m.quiet = true; const doors = [].concat(door || []);
   const strip = (a, b, d) => {
     let l = [[a, b]]; for (const D of doors) l = l.flatMap(([p, r]) => (D.s + D.w <= p || D.s - D.w >= r ? [[p, r]] : [[p, D.s - D.w], [D.s + D.w, r]].filter(([u, v]) => v - u > 0.01)));
-    for (const [p, r] of l) m.box(p, r, y0, y1, H - 1, d, { faces: 'SEW', lamp, foot: y0 });
+    for (const [p, r] of l) {
+      if (d > H) { m.box(p, r, y0, y1, H - 1, d, { faces: 'SEW', lamp, foot: y0 }); continue; }
+      // a recess: it darkens towards the buttresses on both sides, which is what shows them when the sun is off the wall
+      const e = Math.min(0.75, (r - p) / 2), q4 = (u, v, a0, a1) => { if (v - u > 0.01) m.quad([[u, y0, d], [v, y0, d], [v, y1, d], [u, y1, d]], [0, 0, 1], [[u, y0], [v, y0], [v, y1], [u, y1]], { ao: [a0, a1, a1, a0], lamp, foot: y0 }); };
+      q4(p, p + e, 0.77, 1); q4(p + e, r - e, 1, 1); q4(r - e, r, 1, 0.77);
+    }
     for (const D of doors) { const p = Math.max(a, D.s - D.w), r = Math.min(b, D.s + D.w); if (r - p > 0.01) m.box(p, r, D.y, y1, H - 1, d, { faces: 'SEW', foot: y0, lamp }); }
   };
   for (let k = 0; ; k++) { const b = H - k * P, a = Math.max(-H, b - P); if (b <= -H + 0.01) break; const both = k % 2 === 0; strip(a, b, both ? H + 0.42 : H); if (both) m.box(a, b, y1 - 0.3, y1, H - 0.02, H + 0.42, { faces: 't' }); if (!both && b - a < P - 0.01) { /* the last short bay by the corner */ } }

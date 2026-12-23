@@ -47,7 +47,7 @@ site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 
 | The plan of the top temple, its colours' arrangement, the god's image (a plain veiled shape) | **inferred**; glazed blue-green brick and plaques were found |
 | Glazed humped bull at the north-east gate; griffin pieces at others | found; pairs at all four gates are **inferred** |
 | Temples', palaces', walls' and tombs' plans | from the excavation plans (simplified); wall heights, roofs, door heights **inferred** |
-| The fourteen platforms, round altars, offering tables, water jars, reservoir with nine slots | found; heights of the finished tables and altars **inferred** |
+| The fourteen platforms, round altars, offering tables, water jars, reservoir with nine slots | found; heights of the finished tables and altars, the north-east altar's place and the altars' second niche **inferred** |
 | Royal tombs under Palace I (vaults, stairs) | brick vaults, stairs and low platforms shown; what lay on them is not |
 | Tents and reed huts of pilgrims, brick stacks and kiln, palms and gardens, clothing of the people, fire bowls | **inferred**: accounts of the site suppose huts and tents, as few houses were found |
 | Inscriptions | every 11th course is only a tone band; no text is drawn |

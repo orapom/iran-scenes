@@ -163,3 +163,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T05:18,4880c4e,8,after,tombs,complete,6,6.5,80,claude-opus-5-6,none,code,0,one clean vault and a bare platform; stair not shown
 2026-12-23T05:18,4880c4e,8,after,guardians,complete,5,5.5,85,claude-opus-5-6,none,code,0,bull's legs and hump are stuck-on shapes; reads as a dog from the stair
 2026-12-23T05:18,4880c4e,8,after,people and camp,complete,5,5.5,70,claude-opus-5-6,none,code,0,camp has no hearths goods or trodden ground
+2026-12-23T05:42,12c4f2e,10,after,whole,today,6,6.5,85,claude-opus-5-6,none,code,0,mound outline is one smooth back
+2026-12-23T05:42,12c4f2e,10,after,ziggurat,today,6.5,6,90,claude-opus-5-6,none,code,0,no second peak and no coursed mud cliff
+2026-12-23T05:42,12c4f2e,10,after,gates and stairs,today,6.5,7,90,claude-opus-5-6,none,code,0,brick pattern runs over razor-straight steps
+2026-12-23T05:42,12c4f2e,10,after,ring wall and courts,today,6,6,80,claude-opus-5-6,none,code,0,altars are full drums and paving a faded grid
+2026-12-23T05:42,12c4f2e,10,after,temples,today,5.5,6.5,75,claude-opus-5-6,none,code,0,melted walls with sharp folded edges
+2026-12-23T05:42,12c4f2e,10,after,temenos wall,today,5.5,6.5,75,claude-opus-5-6,none,code,0,stretched streaks on the banks
+2026-12-23T05:42,12c4f2e,10,after,outer wall and royal quarter,today,5,6,60,claude-opus-5-6,none,code,0,outer bank cannot be seen from near
+2026-12-23T05:42,12c4f2e,10,after,ground and plants,today,5,5,65,claude-opus-5-6,none,code,0,thicket missing and tufts scattered evenly
+2026-12-23T05:42,12c4f2e,10,after,night light,today,6.5,7,85,claude-opus-5-6,none,code,0,light too even over whole faces
+2026-12-23T05:42,12c4f2e,10,after,whole,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,clean blocks without wear or life
+2026-12-23T05:42,12c4f2e,10,after,ziggurat,complete,6,7,90,claude-opus-5-6,none,code,0,shaded faces lose their buttresses
+2026-12-23T05:42,12c4f2e,10,after,gates and stairs,complete,6,6.5,90,claude-opus-5-6,none,code,0,brick pattern runs over the steps
+2026-12-23T05:42,12c4f2e,10,after,ring wall and courts,complete,5.5,6,85,claude-opus-5-6,none,code,0,court floor blurred and altars full drums
+2026-12-23T05:42,12c4f2e,10,after,temples,complete,5,6,75,claude-opus-5-6,none,code,0,bare box courts
+2026-12-23T05:42,12c4f2e,10,after,temenos wall,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,blank flat faces
+2026-12-23T05:42,12c4f2e,10,after,outer wall and royal quarter,complete,5,6,75,claude-opus-5-6,none,code,0,wall broken or buried in the north-western hills
+2026-12-23T05:42,12c4f2e,10,after,ground and plants,complete,5,5.5,70,claude-opus-5-6,none,code,0,open steppe inside a lived-in city
+2026-12-23T05:42,12c4f2e,10,after,night light,complete,6,6,85,claude-opus-5-6,none,code,0,hard lines between violet and orange light
+2026-12-23T05:42,12c4f2e,10,after,interiors,complete,5,5.5,65,claude-opus-5-6,none,code,0,empty rooms and blue bench tops
+2026-12-23T05:42,12c4f2e,10,after,tombs,complete,5.5,6.5,75,claude-opus-5-6,none,code,0,light without a source
+2026-12-23T05:42,12c4f2e,10,after,guardians,complete,6,6,80,claude-opus-5-6,none,code,0,griffin like a toy with horse legs
+2026-12-23T05:42,12c4f2e,10,after,people and camp,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,stiff smooth figures and a thin camp

@@ -43,12 +43,15 @@ export function makeLand(era) {
     h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16;
     if (today) h += 0.8 * Math.exp(-(((x - 150) / 26) ** 2 + ((z - 128) / 20) ** 2)) - 0.35 * Math.exp(-(((x - 128) / 20) ** 2 + ((z - 150) / 16) ** 2));
     if (fine) h += fbm2(a1, x * 0.31, z * 0.31, 3) * (today ? 0.075 : 0.04);
-    if (today && c > 200) {   // what is left of the outer wall and the lost stretches of the temenos: low banks
-      const o = nearest(OUTER, x, z, true); if (o.d < 16) h += Math.exp(-((o.d / 6.5) ** 2)) * (1.7 + 0.9 * fbm2(a2, o.t * 0.02, 5, 3));
-    }
     return h;
   };
-  return { era, land, raw, height: (x, z) => (inHollow(x, z) ? 0 : land(x, z)), level: (x, z) => land(x, z, false) };
+  // what is left of the outer wall: a bank with an uneven crest (metres over the ground; photo of the far side in w36)
+  const bank = (x, z, d) => { const k = Math.max(0.5, 2.5 + 1.3 * fbm2(a2, x * 0.02, z * 0.02 + 5, 3)); return Math.exp(-((d / 5.2) ** 2)) * k * (1 + 0.16 * a1(x * 0.35, z * 0.35)) + 0.5 * Math.exp(-((d / 11) ** 2)); };
+  // the ground as it is drawn: beyond the fine quarters it is a mesh of 8 m squares, and what stands there must stand on that mesh
+  const pts = new Map(), pt = (i, j) => { const k = i * 4096 + j; let y = pts.get(k); if (y === undefined) pts.set(k, y = land(i * 8, j * 8)); return y; };
+  const drawn = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); if (c < 240 || c > 904) return land(x, z); const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j; return u + v < 1 ? pt(i, j) * (1 - u - v) + pt(i + 1, j) * u + pt(i, j + 1) * v : pt(i + 1, j + 1) * (u + v - 1) + pt(i + 1, j) * (1 - v) + pt(i, j + 1) * (1 - u); };
+  const height = (x, z) => { if (inHollow(x, z)) return 0; let h = drawn(x, z); if (today && Math.max(Math.abs(x), Math.abs(z)) > 200) { const o = nearest(OUTER, x, z, true); if (o.d < 18) h += bank(x, z, o.d); } return h; };
+  return { era, land, raw, height, level: (x, z) => land(x, z, false) };
 }
 const HB = [-104, 88, -88, 86];
 export const inHollow = (x, z) => x > HB[0] && x < HB[1] && z > HB[2] && z < HB[3] && inside(HOLLOW, x, z);
@@ -78,12 +81,27 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
   const G = new BufferGeometry(), cat = (a, b) => { const r = new Float32Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; };
   G.setAttribute('position', new Float32BufferAttribute(cat(P, dp), 3)); G.setAttribute('normal', new Float32BufferAttribute(cat(Nn, dn), 3)); const I = new Uint32Array(ix.length + di.length); I.set(ix); I.set(di, ix.length); G.setIndex(new Uint32BufferAttribute(I, 1)); G.computeBoundingSphere(); return G;
 }
+// the bank of the outer wall, a ribbon finer than the ground it lies on; `aBank` tells the material where its paler, stonier soil is
+function bankMeshes(L) {
+  const W = [-17, -12, -8.5, -6, -4, -2.4, -1, 0.4, 1.8, 3.2, 5, 7.2, 10, 13.5, 17], C = [], n = OUTER.length, nrm = OUTER.map((a, i) => { const b = OUTER[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, (a[0] - b[0]) / l, l]; });
+  const mit = nrm.map((b, i) => { const a = nrm[(i + n - 1) % n], x = a[0] + b[0], z = a[1] + b[1], q = 2 / (x * x + z * z); return [x * q, z * q]; });
+  for (let i = 0; i < n; i++) { const a = OUTER[i], b = OUTER[(i + 1) % n], m = Math.max(1, Math.round(nrm[i][2] / 2.6)); for (let k = 0; k < m; k++) { const t = k / m, w = Math.max(0, 1 - t * nrm[i][2] / 22), w2 = Math.max(0, 1 - (1 - t) * nrm[i][2] / 22), d = [0, 1].map((e) => nrm[i][e] * (1 - w - w2) + mit[i][e] * w + mit[(i + 1) % n][e] * w2); C.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, ...d]); } }
+  const out = [], S = Math.ceil(C.length / 10), w = W.length;
+  for (let s = 0; s < C.length; s += S) {
+    const e = Math.min(C.length, s + S), P = [], B = [], ix = [];
+    for (let i = s; i <= e; i++) { const [x0, z0, nx, nz] = C[i % C.length]; W.forEach((o, k) => { const x = x0 + nx * o, z = z0 + nz * o; P.push(x, L.height(x, z) + (k === 0 || k === w - 1 ? -0.35 : 0.04), z); B.push(Math.exp(-((o / 6.5) ** 2))); }); }
+    for (let i = 0; i < e - s; i++) for (let k = 0; k < w - 1; k++) { const q = i * w + k; ix.push(q, q + 1, q + w, q + 1, q + w + 1, q + w); }
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('aBank', new Float32BufferAttribute(B, 1)); g.setIndex(ix); g.computeVertexNormals(); if (g.attributes.normal.getY(w * 2 + 7) < 0) { for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.setIndex(ix); g.computeVertexNormals(); } out.push(g);
+  }
+  return out;
+}
 export function* landMeshes(L, mat) {
   const G = new Group(); G.name = 'land'; const add = (g) => { const m = new Mesh(g, mat); m.receiveShadow = true; G.add(m); return m; };
   // (the near ground in four quarters, so that those behind the eye are not drawn)
   for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
   add(patch(L, -912, 912, -912, 912, 8, [-232, 232, -232, 232], 0)); yield;
   add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
+  if (L.era !== 'complete') { yield; bankMeshes(L).forEach(add); }
   // from there on the land lies flat to the edge of sight
   const n = 48, P = [], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a), k = 3560 / Math.max(Math.abs(c), Math.abs(s)); for (const [r, y] of [[k, -46], [9000, -34], [26000, -30]]) P.push(c * r, y, s * r); if (i < n) for (const o of [0, 1]) { const q = i * 3 + o; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); } }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); add(g).frustumCulled = false;

@@ -85,7 +85,7 @@ function* build(ctx) {
     applyColors(col, night) {
       U.uNight.value = night; city.night.value = night; for (const p of parts) p.userData.applyColors?.(col, night);
       sunNow.lerpVectors(sunDay, sunNight, night).normalize(); if (Math.abs(night - last) > 0.02) { last = night; stale = Math.max(stale, 1); }
-      sun.color.copy(warm).lerp(moon, night); sun.intensity = MathUtils.lerp(4.1, 0.95, night);
+      sun.color.copy(warm).lerp(moon, night); sun.intensity = MathUtils.lerp(4.1, era === 'complete' ? 0.6 : 0.95, night);
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), MathUtils.lerp(0.42, 0.15, night)); lights.hemi.groundColor.set(night > 0.5 ? 0x3a2c22 : 0xb98d66);
       lights.hemi.intensity = MathUtils.lerp(1.45, 0.75, night); lights.back.intensity = MathUtils.lerp(0.25, 0.05, night); lights.key.intensity = 0;
       U.uHaze.value.copy(col.sky3).lerp(hazeDay, 0.3 * (1 - night)).multiplyScalar(1 + 0.28 * (1 - night)); U.uHazeK.value = MathUtils.lerp(0.00062, 0.0004, night); scene.fog.density = MathUtils.lerp(0.0004, 0.0004, night);

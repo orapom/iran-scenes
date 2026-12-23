@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 11: the altars as they stand, a mound with two tops, paving brick by brick, the outer wall
+- Both: the round altars after w37, f73, r01 and w32: one half high with its arched niche, the other a low platform with a stepped recess, a straight wall between; the south-west and
+  north-west ones moved to their places on the excavation plan. The low line outside the north-western temples is built (its use unknown).
+- `today`: the mound has its second peak, the saddle and a coursed face on the north-west; paving lies or is gone brick by brick, chipped and cracked; a gravelled path with ragged edges,
+  the thicket on the approach, shoots and stones in drifts; the outer wall's bank is a relief of its own, paler and stonier. Banks and stump feet without stretched streaks.
+- `complete`: the outer wall stands without gaps over the hills; recesses darken beside the buttresses, so that these show in shade; no blue sky light under roofs; weaker moon in lit courts.
+- What stands beyond 240 m now stands on the ground as drawn (stones and bushes had floated or sunk).
+- Reviewed by: independent Opus review of pass 10, `2026-12-23-opus-after-pass10.md` (whole, realism/accuracy: `today` 6/6.5, `complete` 5.5/6.5). This pass answers findings 1 to 4, 6 and
+  parts of 5 and 8. Scores after this pass follow with the next review.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, map, both eras, no console errors. GPU time at 2560×1600, least / median: `today` 7.0 / 9.1 ms, `complete` 8.6 / 13.1 ms,
+  with the machine under heavy load (80-100): above the 6 ms budget as measured, to be measured again when it is quiet.
+- Left: people without folds, the griffin's legs and beak, the bull's muzzle (7); sharp facets on tops of stumps, the gap beside the ring wall's steps (5); white information panels; the
+  tomb's bright spot; the slanting flight on the torn face; the long structure of the north-west court; the temenos' second line; thinly furnished rooms.
+
 ## 2026-12-23: pass 10: rounded mud walls, open ground without streaks, the keepers' posts, lines and grilles
 - `today`: free corners of the earth stumps are rounded, the coat has fallen in hollows on the temenos (r28, r39), tops wash less into dunes; posts with slack lines round the
   altars and along the path, iron grilles at two stair doors (`visitors.js`; their side is not certain).

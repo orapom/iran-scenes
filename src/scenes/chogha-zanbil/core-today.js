@@ -39,15 +39,17 @@ export const CUTS = [
   { side: 'SW', d0: 27.2, d1: 36.2, w: 1.6, y1: 11.2, y0: 17.3 },
 ];
 
-// the mound over the walls of the third stage: one broad back whose crest runs from the stump to the east corner. The crest is
-// read off the classic photograph (t: metres to the right of its middle); the south-east side ends in a broken scarp
-const CREST = [[46, 15.2], [36, 19.2], [27, 22.1], [20, 23.0], [15, 22.6], [7, 24.1], [0, 25.2], [-7, 25.2], [-11, 23.8], [-20, 22.0], [-30, 19], [-46, 15]];
+// the mound over the walls of the third stage: the stump of the temple on the south-west and, across a deep saddle, a second, pointed peak on the
+// north-east, whose ridge runs out to the scarp on the south-east; on the north-west a cliff of coursed core brick. Placed from photos of three sides:
+// w40 (from the south-west: peak 11-15 m right of the stump, its ridge ending at x 27), w35 and f70 (from the west corner: saddle and peak left of the stump), and
+// the classic photograph's crest (peak 21 m right of the middle, NOTES.md#today). [x, z, height, reach]
+const FORM = [[-4, 15, 24.0, 5], [3, 11, 22.4, 5], [-11, 9, 21.8, 6], [-1, -3, 20.6, 7], [8, 1, 20.2, 7], [16, 10, 18.9, 7], [9.5, -18.5, 26.6, 4.2], [15, -19, 25.0, 4], [21, -18, 24.9, 4], [25.5, -17, 23.4, 4], [1, -16, 22.8, 5], [-9, -13, 21.7, 6], [-19, -3, 21.2, 6], [-25.5, 0, 21.3, 5], [-25.5, 13, 20.6, 5], [-25.5, -13, 20.6, 5], [-25, 25, 17.8, 5], [-25, -25, 17.4, 5], [25, 3, 17.8, 6], [22, 20, 16.6, 6], [8, -29, 18.2, 4], [-8, -28, 17.8, 4.5], [22, -28, 17.6, 4], [4, 30, 16.0, 6], [33, -33, 14.4, 5], [33, 0, 14.8, 5], [33, 30, 14.4, 5], [0, -33.5, 14.6, 3], [-33, -33, 14, 5], [-33, 33, 14, 5]];
+const PEAKS = [[9.5, -18.5], [-4, 15]];
 function mound(x, z) {
-  const t = (x - z) * Math.SQRT1_2, u = (x + z) * Math.SQRT1_2, v = Math.min(1, Math.abs(u) / Math.max(4, 33.5 * Math.SQRT2 - Math.abs(t)));
-  const c = (lerpP(CREST, t - 2) + lerpP(CREST, t) + lerpP(CREST, t + 2)) / 3, a = t * 0.36 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;
-  let h = 14.7 + (c - 14.7) * (1 - v ** 1.45);
-  // shallow rain gullies running down from the crest, finer ones between them
-  const g = ridged(n4, a, v * 0.7, 2), g2 = ridged(n3, a * 3.1 + 5, v * 1.1, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
+  let a0 = 0, b0 = 1e-9; for (const [px, pz, y, r] of FORM) { const d2 = ((x - px) ** 2 + (z - pz) ** 2) / (r * r), w = 1 / (d2 * d2 + 0.12); a0 += w * y; b0 += w; } let h = a0 / b0;
+  const [d1, d2] = PEAKS.map(([px, pz]) => Math.hypot(x - px, z - pz)), [cx, cz] = PEAKS[d1 < d2 ? 0 : 1], near = Math.min(d1, d2), v = Math.min(1, Math.max(0, (25 - h) / 10));
+  const a = Math.atan2(z - cz, x - cx) * 5.5 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;   // rain runs off each of the two tops on all sides
+  const g = ridged(n4, a, near * 0.05, 2), g2 = ridged(n3, a * 3.1 + 5, near * 0.08, 2), s = smooth(1.5, 7, near) * smooth(1, 0.7, v) * smooth(0, 4, Math.abs(d1 - d2));
   h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.4 - s * (g * g * 0.8 + g ** 7 * 1.5 + g2 ** 5 * 0.45) + s * 0.34 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
   const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(0.14, 0.34, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);

@@ -1,6 +1,6 @@
 // The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
 import { doorPaths } from './door-paths.js';
-import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, WAYS, TRACK, SITES, PLAIN } from './plan.js';
+import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, EDGE, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
@@ -21,7 +21,7 @@ const add = (id, name, kind, poly, o = {}) => A.push({ id, name, kind, floor: 'g
 
 add('courts', nm('حیاط‌های گرد زیگورات', 'Courts round the ziggurat'), 'court', HOLLOW, { goto: foot([40, 63], [20, 40]), h: 0.1, base: -PLAIN * 0, label: [30, 64] });
 add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', zsq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: zsq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: zsq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
-for (const [k, deg] of Object.entries(SIDES)) { const f = sideFrame(deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 0, 61), [0, 0]), h: 10 }); }
+for (const [k, deg] of Object.entries(SIDES)) { const f = sideFrame(deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 5, 61.5), [0, 0]), h: 10 }); }
 STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', zsq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 14, i ? (STAGES[i].half + s.half) / 2 : 40], [40, i ? (STAGES[i].half + s.half) / 2 : 40], `t${i + 1}`), era: 'complete' }));
 add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', zsq(STAGES[4].half), { floor: 't4', h: 8, era: 'complete', goto: foot([-13, 0], [0, 0], 't4') });
 for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(sideFrame(SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, era: 'complete', goto: foot(place(sideFrame(SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
@@ -66,7 +66,6 @@ todo('palace3-wall', 'خط شکستهٔ دیوار کنار کاخ سوم', 'Bro
 todo('royal-gate-blocks', 'سه تودهٔ کوچک بیرون دروازهٔ شاهی', 'Three small blocks outside the Royal Gate', 'area', box(91, -9, 99, 11));
 todo('south-walls', 'دو دیوار هم‌سو در جنوب (شاید ترانشه)', 'Two parallel walls in the south (perhaps trenches)', 'area', box(107, 151, 121, 158));
 todo('p2-block', 'تودهٔ ساختمانی کنار کاخ دوم', 'Block by the second palace', 'area', box(482, -461, 492, -451));
-todo('nw-curve', 'خط خمیدهٔ بیرون نیایشگاه‌های شمال‌باختری (کاربرد ناشناخته)', 'Curved broken line outside the north-western temples (use unknown)', 'area', box(-113, -45, -105, 60));
 todo('car-park', 'پارکینگ', 'Car park', 'area', [[264, -199], [316, -143], [327, -116], [288, -94]], 'today');
 todo('ticket-office', 'گیشهٔ بلیت', 'Ticket office', 'building', box(274, -90, 282, -82), 'today');
 todo('guard-compound', 'ساختمان‌های نگهبانی و پایگاه', 'Guards’ and site offices', 'building', box(212, 85, 255, 120), 'today');
@@ -78,7 +77,7 @@ export const sitemap = {
   floors: [{ id: 'tomb', name: nm('آرامگاه‌ها', 'Tombs'), z: -5.6 }, { id: 'g', name: nm('زمین', 'Ground'), z: 0 }, { id: 't1', name: nm('ایوان یکم', 'Terrace 1'), z: 8 }, { id: 't2', name: nm('ایوان دوم', 'Terrace 2'), z: 19.55 }, { id: 't3', name: nm('ایوان سوم', 'Terrace 3'), z: 31.1 }, { id: 't4', name: nm('ایوان چهارم و نیایشگاه', 'Terrace 4 and the temple'), z: 42.65 }],
   areas: A,
   paths: [
-    { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, { id: 'inner', name: nm('دیوار باریک درون حصار', 'Thinner wall inside the temenos'), kind: 'wall', floor: 'g', line: INNER, width: 1.2, h: 3 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
+    { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, ...EDGE.map((line, i) => ({ id: `edge-${i}`, name: nm('خط کوتاه بیرون نیایشگاه‌های شمال‌باختری (کاربرد ناشناخته)', 'Low line outside the north-western temples (use unknown)'), kind: 'wall', floor: 'g', line, width: 0.9, h: 1 })), { id: 'inner', name: nm('دیوار باریک درون حصار', 'Thinner wall inside the temenos'), kind: 'wall', floor: 'g', line: INNER, width: 1.2, h: 3 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
     ...WAYS.map((w) => ({ id: w.id, name: w.id === 'procession' ? nm('راه تشریفات', 'Processional way') : nm('راه آجرفرش', 'Paved way'), kind: 'street', floor: 'g', line: w.line, width: w.w })), { id: 'track', name: nm('مسیر بازدید امروز', 'Visitors’ path today'), kind: 'path', floor: 'g', line: TRACK, width: 2, era: 'today' },
     ...doorPaths().map((line, i) => ({ id: `door-path-${i}`, name: nm('راه خاکی (حدسی)', 'Trodden path (inferred)'), kind: 'path', floor: 'g', line, width: 2, era: 'complete' })),
   ],
