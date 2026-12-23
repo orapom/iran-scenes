@@ -23,6 +23,7 @@ export function draw(g, T, id, x, y, w, h, { ink = '#f3efe2', edge = null, signs
 }
 
 // A painted band at true size. px: pixels a metre (650: sharp from 1.5 m; 1000: from 1 m). pad: metres from the text's field to the frame.
+// joint: [colour, metres]: the joints between the bricks or tiles of square Kufic.
 // frame: [[metres, colour], ...] from the outside in. scrolls(g, x, y, w, h, px): draws what lies behind the letters (e.g. ornament.js).
 export function bandSheet(T, id, o = {}) {
   const l = T.LINES[id], { px = 650, pad = 0.02, ground = '#1d2560', frame = [], max = 8192 } = o, f = frame.reduce((a, b) => a + b[0], 0), W = l.w + 2 * (f + pad), H = l.h + 2 * (f + pad), k = Math.min(px, max / W);
@@ -31,5 +32,6 @@ export function bandSheet(T, id, o = {}) {
   for (const [w, col] of frame) { rect(col); d += w; }
   rect(ground); o.scrolls?.(g, d * k, d * k, c.width - 2 * d * k, c.height - 2 * d * k, k);
   draw(g, T, id, (d + pad) * k, (d + pad) * k, l.w * k, l.h * k, o);
+  if (o.joint && l.cells) { const [n, m] = l.cells, a = l.w * k / n, b = l.h * k / m, q = (d + pad) * k; g.fillStyle = o.joint[0]; const t = o.joint[1] * k; for (let i = 0; i <= n; i++) g.fillRect(q + i * a - t / 2, q, t, l.h * k); for (let j = 0; j <= m; j++) g.fillRect(q, q + j * b - t / 2, l.w * k, t); }
   return { canvas: c, w: W, h: H, px: k };
 }

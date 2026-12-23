@@ -4,11 +4,26 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 _F, _O = {}, {}
+P_ = lambda *p: [('M', [p[0]])] + [('L', [q]) for q in p[1:]]
+OWN = {  # two Kufic letters drawn anew, for the font's own are easily misread: a joined reh with a head and a curved tail, an ain open to both sides
+  'reh~': [[('M', [(290, 80)]), ('L', [(225, 80)]), ('L', [(165, 168)]), ('L', [(95, 112)]), ('Q', [(112, 60), (82, -20)]), ('Q', [(45, -130), (-70, -205)]), ('Q', [(130, -190), (170, -25)]), ('Q', [(176, 0), (205, 0)]), ('L', [(290, 0)])]],
+  'ain~': [P_((0, 0), (242, 0), (242, 80), (143, 80), (205, 240), (140, 268), (105, 165), (70, 268), (5, 240), (67, 80), (0, 80))],
+}
 def font(path):
     if path not in _F: f = TTFont(path); _F[path] = f, f.getGlyphSet()
     return _F[path]
 def outline(path, n):                        # the same form as hand.outline: contours of M L Q
     if (path, n) in _O: return _O[path, n]
+    if n in OWN: _O[path, n] = (OWN[n], []); return _O[path, n]
+    if '^' in n:                             # kufic.py: an upright drawn up, and the half palmette on its head
+        m, up, side = n.split('^'); cs = [[(o, [(x, y + int(up) if y > 330 else y) for x, y in a]) for o, a in c] for c in outline(path, m)[0]]; P = [q for c in cs for _, a in c for q in a]; T = max(y for _, y in P); X = [x for x, y in P if y > T - 60]; l, r = min(X), max(X)
+        if side != '-':
+            f = (lambda x, y: (l + r - x, y)) if side == 'R' else (lambda x, y: (x, y)); q = lambda *p: [f(*v) for v in p]
+            leaf = [('M', q((r, T - 90))), ('Q', q((r + 25, T + 90), (l - 40, T + 215))), ('Q', q((l - 20, T + 140), (l - 62, T + 104))), ('Q', q((l - 120, T + 128), (l - 178, T + 84))), ('Q', q((l - 112, T + 70), (l - 92, T + 24))), ('Q', q((l - 40, T + 40), (l, T - 90)))]
+            ar = lambda c: (lambda v: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(v, v[1:] + v[:1])))([a[-1] for _, a in c])
+            if ar(leaf) * ar(max(cs, key=lambda c: abs(ar(c)))) < 0: v = [(o, a) for o, a in leaf]; pts = [a[-1] for _, a in v]; leaf = [('M', [pts[-1]])] + [('Q', [v[i][1][0], pts[i - 1]]) for i in range(len(v) - 1, 0, -1)]
+            cs = cs + [leaf]
+        _O[path, n] = (cs, []); return _O[path, n]
     pen = DecomposingRecordingPen(font(path)[1]); font(path)[1][n].draw(pen); cs, cur = [], []
     for op, a in pen.value:
         if op == 'moveTo': cur = [('M', [a[0]])]

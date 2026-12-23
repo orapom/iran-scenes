@@ -6,10 +6,11 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 | Hand | State | File | Letters from |
 |---|---|---|---|
 | Thuluth, one line; two or three levels | ready | `thuluth.js`, `bake/hand.py`, `stack.py` | Layla Thuluth 2.0 (OFL), strokes broadened, tall strokes drawn up |
-| Thuluth, every piece where the original has it (layout table) | ready to use, first real band in work | `bake/table.py` | the same |
+| Thuluth, every piece where the original has it (layout table), interlaced rows, the last yeh turned back into a long line | ready | `laid.js`, `bake/table.py` | the same |
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
-| Square Kufic, floriated Kufic | in work | | drawn here, cell by cell |
+| Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
+| Square Kufic (banna'i) | ready | `bannai.js`, `bake/cells.py` | the brick grid itself, read off the photo cell by cell |
 
 No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row rather than calling a naskh muhaqqaq.
 
@@ -29,7 +30,16 @@ No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row ra
    then compares the letters loosely. Leave signs out where the original has none.
 4. **Give the layout** (thuluth and nastaliq), if the photo shows it: `photo: [W, H]` (the flat picture's size), `em` (its pixels for 1000 font units:
    an alif is about 1400 units high), and `lay`: thuluth, per word a list of its joined pieces `[letters, x0, x1, baseline, options]`; nastaliq, per word
-   `[word, x0, x1, baseline]`. x from the left, y from the top. Options: `{ low: true }` the tall stroke stays short, `{ up: y }` it ends there.
+   `[word, x0, x1, baseline]`. x from the left, y from the top. Options: `{ low: true }` the tall stroke stays short, `{ up: y }` it ends there,
+   `{ short: n }` n font units shorter than the hand's own, `{ through: true }` the piece passes across the row above, `{ fix: true }` it does not give way, `{ back: [y, x] }` the
+   last yeh turns back and runs right to x at the height y, `{ bare: true }` a last yeh without dots, `{ at: [[n, x, y]] }` the dots of its n-th letter stand at that place of the photo.
+   The example with all of them: `laid-fajr` in `demo/texts.mjs`. A vowel sign is drawn only where its own letter is the nearest one; else it is left out and named with
+   "no room for" (fewer signs than the original is a gap to note, a sign at another letter is a mistake). Gap signs: `gapsize: 0.45` makes them small,
+   `field: [[u, v], ...]` keeps them inside a field with pointed ends (shares of breadth and height); give them a quieter colour with `signs` in `bandSheet`. `bold: 4` is a slim pen as on most tile bands, 86 (the default) a broad one.
+   **Kufic:** `{ hand: 'kufic', w, h, say }`; options `tall` (font units the uprights are drawn up), `leaf: false`, `blooms: false`, `dots: true`. It has one form a letter: a
+   band whose letters are plaited or whose leaves differ is to be drawn after its photo, or stays plain.
+   **Square Kufic:** `python3 src/lib/script/bake/cells.py photo.jpg "x,y x,y x,y x,y" 23x23 --sheet check.png` prints the rows for `cells: [...]`; draw it with
+   `joint: ['#d9cdb4', 0.006]`. A "?" is never filled in from the text.
 5. **Bake:** `sh src/lib/script/bake/fonts.sh .work/script-fonts` once, then
    `nice python3 src/lib/script/bake/bake.py src/scenes/<id>/letters/texts.mjs src/scenes/<id>/letters/lines.js --sheet .work/<id>/read`.
    Every line it prints with LOOK (a word touching another, a sign without room) is to be looked at. 20 words on two levels take a minute.
@@ -58,5 +68,13 @@ kept and the strokes are ours. No photo and no texture from one is shipped. The 
 `node tools/check-texts.mjs [scene]` reads every string of every scene against the Quran text; `--list file` writes all texts and all bands still plain, scene by
 scene; `--selftest` shows that it catches a changed sign, a missing word and a wrong word.
 
+## The trial, 23 Dec 2026
+The right panel over the great iwan at Shiraz (`laid.js`), read piece by piece off one photo of 750 px for 5.2 m. What it taught: lay our letters over the photo with a grid after each
+bake; interlaced rows go wrong in the dots first, so place those by hand (`at`); five blind readings were needed, none found a wrong word, all found a dot or sign beside
+another letter. Count on three. Blind score against the photo, old set type / this: script 3 / 7, layout 3.5 / 7.5, whole 3 / 7; said to be missing still: the original's
+dense irregular filling marks and its closer comb of uprights.
+
 ## Changes
+- 2026-12-23, second version: layout tables for interlaced bands (`through`, `fix`, `back`, `at`, `short`), signs only beside their own letter, letters cut off by the field reported,
+  floriated Kufic, square Kufic, `joint` in `bandSheet`. Same calls as before.
 - 2026-12-23: first version: thuluth in one line and on levels, layout tables, naskh, nastaliq; `ink.js`, `relief.js`; `tools/check-texts.mjs`.

@@ -28,10 +28,22 @@ area = lambda p: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])
 def box(cs): p = [q for c in cs for _, a in c for q in a]; x = [q[0] for q in p]; y = [q[1] for q in p]; return min(x), min(y), max(x), max(y)
 mv = lambda cs, dx, dy: [[(o, [(x + dx, y + dy) for x, y in a]) for o, a in c] for c in cs]
 
+def yback(drop, long, alone=0):              # the last yeh turned back: down to the left, round, and a long line to the right (drop: how far under the writing line, long: how far beyond the join)
+    from scipy.interpolate import splprep, splev
+    from shapely.geometry import Point, LineString
+    from shapely.ops import unary_union
+    D = -drop; way = [(1040, 55, 60), (950, 45, 66), (850, -5, 74), (650, D * .52, 70), (535, D * .8, 52)] + [(500, D * .93, 36), (520, D, 26)]
+    if alone: way = [(1130, 330, 20), (1030, 420, 60), (850, 370, 70), (830, 250, 56), (960, 170, 60), (985, 70, 66), (870, -10, 72), (690, D * .45, 70), (545, D * .8, 52), (500, D * .93, 36), (520, D, 26)]
+    (tck, _) = splprep(np.array(way).T, s=0, k=3); P = np.array(splev(np.linspace(0, 1, 60), tck)).T; b = [unary_union([Point(x, y).buffer(w / 2, quad_segs=4), Point(u, v).buffer(z / 2, quad_segs=4)]).convex_hull for (x, y, w), (u, v, z) in zip(P, P[1:])]
+    e = 1040 + long; b.append(LineString([(520, D), (max(560, e - 160), D)]).buffer(15, quad_segs=3)); b.append(LineString([(max(540, e - 170), D), (e, D + 12)]).buffer(9, quad_segs=3))
+    g = unary_union(b).simplify(2); return [[('M', [q[0]])] + [('L', [c]) for c in q[1:]] for q in [list(r.coords)[:-1] for r in [g.exterior, *g.interiors]]]
+
 _O = {}
 def outline(n):                              # (strokes with their holes, dots and hamzas)
     if n in _O: return _O[n]
-    if '@' in n: m, dy = n.split('@'); b, d = outline(m); _O[n] = (b, mv(d, 0, int(dy))); return _O[n]
+    if '@' in n: m, by = n.rsplit('@', 1); b, d = outline(m); dy, dx = (*map(int, by.split(',')), 0)[:2]; _O[n] = (b, mv(d, dx, dy)); return _O[n]
+    if n.endswith('!'): _O[n] = (outline(n[:-1])[0], []); return _O[n]     # without its dots, as many a last yeh is written
+    if n.startswith('yback'): _O[n] = (yback(*map(int, n.split(':')[1:])), []); return _O[n]
     pen = DecomposingRecordingPen(GS); GS[n].draw(pen); cs, cur = [], []
     for op, a in pen.value:
         if op == 'moveTo': cur = [('M', [a[0]])]
@@ -46,7 +58,7 @@ def outline(n):                              # (strokes with their holes, dots a
     if ismark(n): x0, y0, x1, y1 = box(cs); _O[n] = ([], [[(o, [((x - x0) * SIGN, (y - y0) * SIGN) for x, y in a]) for o, a in c] for c in cs]); return _O[n]
     A = [area(flat(c)) for c in cs]; big = max(A, key=abs); body, dots = [], []
     for c, ar in zip(cs, A):
-        x0, y0, x1, y1 = box([c]); (dots if ar * big > 0 and abs(ar) < abs(big) and x1 - x0 < 620 and y1 - y0 < 300 else body).append(c)
+        x0, y0, x1, y1 = box([c]); (dots if ar * big > 0 and abs(ar) < abs(big) and x1 - x0 < 620 and y1 - y0 < (480 if 'kaf' in n else 300) else body).append(c)
     dy = {'noonfinal': -400, 'noonisolated': -430}.get(n, 0)   # the dot of a last nun stands in its bowl, as in thuluth: no doubt whose it is
     _O[n] = (body, mv(dots, 0, dy)); return _O[n]
 
