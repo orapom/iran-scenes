@@ -1,7 +1,7 @@
 /* The main page (site/index.html); the build puts this file inside it. The map itself is drawn by src/pages/home.js, in the colours it keeps there. */
 @font-face{font-family:Markazi;src:url(./fonts/markazi.woff2?v={{rev}}) format('woff2');font-weight:400 700;font-display:swap}
-:root{--ink:#3a1423;--soft:#5a3f30;--air:247,232,202;--rim:#fffaf0;--star:#c3163c;--glow:rgba(255,240,190,.75);--tag:#fffaf0;--tagink:#3a1423;--tagrim:rgba(74,31,46,.35);--btn:rgba(255,250,240,.9);--focus:#0d3b86;color-scheme:light}
-[data-theme=night]{--ink:#f2f6ff;--soft:#b9c8ea;--air:5,10,34;--rim:#fff6d8;--star:#f0a21c;--glow:rgba(255,190,80,.6);--tag:#101d58;--tagink:#fff3cf;--tagrim:rgba(255,214,130,.7);--btn:rgba(16,29,88,.9);--focus:#ffe0a0;color-scheme:dark}
+:root{--ink:#3a1423;--soft:#5a3f30;--air:247,232,202;--rim:#fffaf0;--dot:#b3202c;--rim2:rgba(60,14,28,.55);--name:#5c0a1e;--halo:rgba(255,246,222,.95);--plate:#3a1423;--platei:#fffaf0;--btn:rgba(255,250,240,.9);--focus:#0d3b86;color-scheme:light}
+[data-theme=night]{--ink:#f2f6ff;--soft:#b9c8ea;--air:5,10,34;--rim:#fff6d8;--dot:#ffb52e;--rim2:rgba(4,8,30,.8);--name:#ffe3a0;--halo:rgba(7,14,52,.95);--plate:#fff3cf;--platei:#101d58;--btn:rgba(16,29,88,.9);--focus:#ffe0a0;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:rgb(var(--air));color:var(--ink);font:400 18px/1.3 Markazi,"Geeza Pro",Tahoma,serif}
 #home{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;background:rgb(var(--air));direction:ltr}
@@ -19,21 +19,23 @@ h1{margin:0;font-weight:500;line-height:.8;direction:rtl;color:var(--ink)}
 h1>span{display:block;font-size:clamp(58px,8.6vw,190px);letter-spacing:-.005em}
 h1>span>span{display:block;margin-top:.02em}
 h1 small{display:block;margin-top:.55em;font-size:clamp(22px,2.5vw,46px);font-weight:500;line-height:1;color:var(--ink)}
-/* the places: an eight-pointed star at the true point, the name beside it (home.js moves both with the map) */
+/* the places: a point in its true place, the name beside it like the map's other names, only stronger (home.js moves both) */
 .places{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .places a{position:absolute;left:0;top:0;width:0;height:0;color:inherit;text-decoration:none;outline:0;pointer-events:none}
 .places a[hidden]{display:none}.places a:hover,.places a:focus-visible{z-index:2}
-.star{position:absolute;left:-15px;top:-15px;width:30px;height:30px;pointer-events:auto;display:grid;place-items:center}
-.star::before,.star::after{content:"";grid-area:1/1;width:14px;height:14px;background:var(--star);box-shadow:0 0 0 2px var(--rim),0 0 9px 2px var(--glow);transition:scale .3s cubic-bezier(.2,.7,.2,1)}
-.star::after{rotate:45deg}
-.star i{grid-area:1/1;z-index:1;width:14px;height:14px;background:var(--star);rotate:45deg;transition:scale .3s cubic-bezier(.2,.7,.2,1)}
-.star b{grid-area:1/1;z-index:2;width:14px;height:14px;background:radial-gradient(circle,var(--rim) 0 2.6px,transparent 3.2px),var(--star);transition:scale .3s cubic-bezier(.2,.7,.2,1)}
-.places a:hover .star>*,.places a:hover .star::before,.places a:hover .star::after,.places a:focus-visible .star>*,.places a:focus-visible .star::before,.places a:focus-visible .star::after{scale:1.35}
-.tag{position:absolute;left:0;top:0;width:max-content;pointer-events:auto;padding:.16em .62em .34em;border-radius:7px;background:var(--tag);color:var(--tagink);box-shadow:0 0 0 1px var(--tagrim),0 4px 14px rgba(20,8,20,.32);text-align:center;line-height:1.02;transition:background .25s,color .25s}
-.tag b{display:block;font-weight:600;font-size:clamp(19px,1.5vw,30px);direction:rtl}
-.tag span{display:block;font-size:clamp(15.5px,1.05vw,21px);direction:ltr;opacity:.86}
-.places a:hover .tag,.places a:focus-visible .tag{background:var(--tagink);color:var(--tag)}
-.places a:focus-visible .tag{outline:3px solid var(--focus);outline-offset:3px}
+.dot{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;pointer-events:auto}
+.dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--rim),0 0 0 3.2px var(--rim2),0 1px 5px 2px rgba(20,8,20,.3);transition:scale .25s cubic-bezier(.2,.7,.2,1)}
+.places a:hover .dot::after,.places a:focus-visible .dot::after{scale:1.45}
+.tag{position:absolute;left:0;top:0;width:max-content;pointer-events:auto;padding:0 3px 2px;border-radius:5px;color:var(--name);text-align:center;line-height:1;transition:background .2s,color .2s,opacity .25s;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 3px var(--halo),0 0 5px var(--halo),0 0 8px var(--halo)}
+.tag b{display:block;font-weight:700;font-size:clamp(18px,1.32vw,26px);direction:rtl}
+.tag span,.tag i{display:none;font-style:normal;font-size:clamp(14.5px,.95vw,19px);line-height:1.1}.tag span{direction:ltr}.tag i{direction:rtl;margin-top:.1em;opacity:.85}
+.left .tag{left:auto;right:0}
+.near .tag span{display:block}
+.mute .tag{opacity:0;pointer-events:none}
+/* pointed at: the name on a small plate, with what the place is */
+.places a:hover .tag,.places a:focus-visible .tag{opacity:1;background:var(--plate);color:var(--platei);text-shadow:none;padding:2px 7px 5px}
+.places a:hover .tag :is(span,i),.places a:focus-visible .tag :is(span,i){display:block}
+.places a:focus-visible .tag{outline:3px solid var(--focus);outline-offset:2px}
 .tools{position:absolute;left:calc(clamp(12px,1.6vw,28px) + env(safe-area-inset-left));top:clamp(12px,2.6vh,28px);display:grid;gap:8px}
 .tools button{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--ink);cursor:pointer}
 .tools button[hidden]{display:none}
@@ -46,7 +48,7 @@ h1 small{display:block;margin-top:.55em;font-size:clamp(22px,2.5vw,46px);font-we
 #name b{display:block;font-weight:600;font-size:23px}#name span{display:block;font-size:16.5px;direction:ltr}
 footer{position:absolute;left:0;right:0;top:calc(max(100svh,480px) - 36px);display:flex;justify-content:center;gap:4px 34px;padding:0 20px;font-size:clamp(15px,.85vw,19px);line-height:1.25;color:var(--soft);pointer-events:none}
 footer p{margin:0;direction:rtl;white-space:nowrap}footer p[lang=en]{direction:ltr}
-@media (prefers-reduced-motion:reduce){header,.tag,.star *,.star::before,.star::after{transition:none}}
+@media (prefers-reduced-motion:reduce){header,.tag,.dot::after{transition:none}}
 /* narrow: the title over Iran */
 @media (max-width:1100px){
   h1>span>span{display:inline}
@@ -56,9 +58,7 @@ footer p{margin:0;direction:rtl;white-space:nowrap}footer p[lang=en]{direction:l
 }
 @media (max-width:1000px){footer{position:static;display:block;text-align:center;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:15px;pointer-events:auto}footer p{white-space:normal}footer p+p{margin-top:6px}}
 @media (max-width:640px){
-  .tag{padding:.08em .42em .24em}.tag b{font-size:17px}.tag span{font-size:14px}
-  .star{left:-11px;top:-11px;width:22px;height:22px}.star::before,.star::after,.star i,.star b{width:8.5px;height:8.5px}.star::before,.star::after{box-shadow:0 0 0 1.5px var(--rim),0 0 7px 2px var(--glow)}
-  .star b{background:radial-gradient(circle,var(--rim) 0 1.5px,transparent 2px),var(--star)}
+  .tag b{font-size:16.5px}.dot::after{inset:9px}
   h1 small{margin-top:.4em}#in,#out{display:none}
 }
 @media (max-height:620px) and (min-width:641px){h1>span{font-size:clamp(40px,14vh,80px)}}

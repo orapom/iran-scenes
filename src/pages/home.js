@@ -1,5 +1,5 @@
 // The main page: one flat map of Iran and the lands around it with every first-level province, Iran alone in the light
-// (the low sun by day, the moon by night), and the places marked `home` in src/places.js as stars at their true points with
+// (the low sun by day, the moon by night), and the places marked `home` in src/places.js as points in their true place with
 // their names beside. They are plain links in the page (tools/home.mjs writes them); this script draws the map under them.
 // Drawn on a canvas: the relief pictures (tools/make-home-relief.mjs) fill crisp outlines (tools/make-home-map.mjs).
 import M from '../map/home.json';
@@ -95,18 +95,24 @@ function measure() {
   kMin = Math.max(W / BOX[2], HH / BOX[3], H.k * 0.42); H.k = Math.max(H.k, kMin); kMax = Math.max(H.k * 9, 5);
   const cx = narrow ? W / 2 : Math.max(left + (IR[2] * H.k) / 2, Math.min(W * 0.455, hl + 0.04 * W - (IR[2] * H.k) / 2)), cy = top + (HH - top - bottom) * (narrow ? 0.42 : 0.5);
   H.x = IR[0] + IR[2] / 2 - (cx - W / 2) / H.k; H.y = IR[1] + IR[3] / 2 - (cy - HH / 2) / H.k; keep(H);
-  // each name on the side of its star where nothing else is: the best of all ways together (they are few)
-  const g = W < 640 ? 10 : 17, X = (p) => (p.x - H.x) * H.k + W / 2, Y = (p) => (p.y - H.y) * H.k + HH / 2, r = W < 640 ? 8 : 13;
-  const hit = (b, o) => Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1]));
-  const ways = places.map((p) => {
-    const w = p.w = p.tag.offsetWidth, h = p.h = p.tag.offsetHeight, x = X(p), y = Y(p);
-    return [[g, -h / 2], [-g - w, -h / 2], [g, -h - 1], [g, 1], [-g - w, -h - 1], [-g - w, 1], [-w / 2, g], [-w / 2, -g - h], [-w * 0.25, g], [-w * 0.75, g], [-w * 0.25, -g - h], [-w * 0.75, -g - h]].map((d, n) => {
-      const b = [x + d[0], y + d[1], x + d[0] + w, y + d[1] + h]; let c = n * 4 + (Math.max(0, 5 - b[0]) + Math.max(0, b[2] - W + 5)) * 400;
-      for (const q of places) if (q !== p) c += hit(b, [X(q) - r, Y(q) - r, X(q) + r, Y(q) + r]) * 4; return { d, b: [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3], c };
+  size(); lay(H);
+}
+// The places' names, however many there are: each on the side of its point where the least is in the way; one that finds no
+// room stays hidden (its point is still there, and says its name when pointed at) until the map is nearer.
+let laid = 0; const size = () => { for (const p of places) { p.w = p.tag.offsetWidth; p.h = p.tag.offsetHeight; } };
+const hit = (b, o) => Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1]));
+function lay(v) {
+  laid = v.k; const g = 9, r = 6, at = places.map((p) => [(p.x - v.x) * v.k + W / 2, (p.y - v.y) * v.k + HH / 2]), full = v === H;
+  const ways = places.map((p, m) => {
+    const { w, h } = p, [x, y] = at[m];
+    return [[g, -h / 2], [-g - w, -h / 2], [g * 0.6, -h + 1], [g * 0.6, -1], [-g * 0.6 - w, -h + 1], [-g * 0.6 - w, -1], [-w / 2, g * 0.6], [-w / 2, -g * 0.6 - h]].map((d, n) => {
+      const b = [x + d[0], y + d[1], x + d[0] + w, y + d[1] + h]; let c = n * 3 + (full ? (Math.max(0, 5 - b[0]) + Math.max(0, b[2] - W + 5)) * 400 : 0), bad = 0;
+      at.forEach(([a, e], q) => { if (q !== m) bad += hit(b, [a - r, e - r, a + r, e + r]); }); if (full) for (const o of blocks) bad += hit(b, o); return { d, b, c: c + bad * 4, bad };
     });
   });
-  let best = 1e12; const go = (n, c, set) => { if (c >= best) return; if (n === ways.length) { best = c; set.forEach((w, m) => { places[m].at = w.d; }); return; } for (const w of ways[n]) go(n + 1, c + w.c + set.reduce((t, o) => t + hit(w.b, o.b) * 6, 0), [...set, w]); };
-  go(0, 0, []);
+  const now = ways.map((w) => w.reduce((a, b) => (b.c < a.c ? b : a)));
+  for (let t = 0; t < 5; t++) { let same = true; ways.forEach((w, m) => { let best = 1e12, to = now[m]; for (const q of w) { let c = q.c; for (let o = 0; o < now.length && c < best; o++) if (o !== m) c += hit(q.b, now[o].b) * 6; if (c < best) { best = c; to = q; } } if (to !== now[m]) { now[m] = to; same = false; } }); if (same) break; }
+  const shown = []; places.forEach((p, m) => { const q = now[m]; p.at = q.d; p.mute = q.bad > 12 || shown.some((o) => hit(q.b, o) > 12); if (!p.mute) shown.push(q.b); p.a.classList.toggle('mute', p.mute); });
 }
 function setAway() {
   const a = Math.abs(V.k / H.k - 1) > 0.02 || Math.hypot(V.x - H.x, V.y - H.y) * V.k > 6;
@@ -153,7 +159,7 @@ const two = (s) => { let i = s.indexOf(' و '); if (i < 0) i = s.lastIndexOf(' '
 const probe = document.createElement('canvas').getContext('2d'), inIran = (x, y) => probe.isPointInPath(IRAN, x, y);
 function names(now) {
   const C = INK[theme], dt = Math.min(60, now - lastT || 16), taken = blocks.slice(), show = []; fading = false;
-  for (const p of places) { const x = sx(p.x), y = sy(p.y), a = x + p.at[0], b = y + p.at[1]; taken.push([x - 11, y - 11, x + 11, y + 11], [a - 3, b - 2, a + p.w + 3, b + p.h + 2]); }
+  for (const p of places) { const x = sx(p.x), y = sy(p.y), a = x + p.at[0], b = y + p.at[1]; taken.push([x - 8, y - 8, x + 8, y + 8]); if (!p.mute) taken.push([a - 2, b, a + p.w + 2, b + p.h]); }
   const free = (b) => b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < HH - 4 && !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   // lines: [text, size, weight, dy]; tried at each spot
   const put = (key, spots, lines, st, own) => {
@@ -215,7 +221,7 @@ function frame(now) {
   raf = 0; stepGoal(now); slide(now);
   const C = INK[theme], sea = pic(`sea-${theme}`), land = pic(`land-${theme}`), iran = pic(`iran-${theme}`), k = V.k, z = k / H.k;
   const fine = k * dpr > 1.75 && iran.ok ? pic(`iran-${theme}@2`) : null;
-  // the light comes up once Iran's picture is there; then the places' stars
+  // the light comes up once Iran's picture is there; then the places
   if (iran.ok && light < 1) { born ||= now; const q = Math.min(1, (now - born) / 1500); light = q * q * (3 - 2 * q); reach = Math.min(1, Math.max(0, (now - born - 650) / 900)); }
   else if (iran.ok && reach < 1) reach = Math.min(1, Math.max(0, (now - born - 650) / 900));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.sea; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -244,9 +250,11 @@ function frame(now) {
 }
 // the places' links go with the map
 function pins() {
+  const near = V.k / H.k > 1.6; if (near !== root.classList.contains('near')) { root.classList.toggle('near', near); size(); laid = 0; }   // near: the English names too
+  if (Math.abs(V.k / laid - 1) > 0.07 || !laid) lay(Math.abs(V.k / H.k - 1) < 0.01 ? H : V);
   for (const p of places) {
     const x = sx(p.x), y = sy(p.y), off = x < -20 || y < -20 || x > W + 20 || y > HH + 20; if (off !== p.off) { p.off = off; p.a.hidden = off; }
-    if (!off) { p.a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.a.style.opacity = reach; p.tag.style.transform = `translate(${p.at[0].toFixed(1)}px,${p.at[1].toFixed(1)}px)`; }
+    if (!off) { p.a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.a.style.opacity = reach; const left = p.at[0] < -p.w + 1; p.a.classList.toggle('left', left); p.tag.style.transform = `translate(${(p.at[0] + (left ? p.w : 0)).toFixed(1)}px,${p.at[1].toFixed(1)}px)`; }
   }
 }
 
