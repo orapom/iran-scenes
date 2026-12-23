@@ -309,15 +309,17 @@ export function makePeople(opts = {}) {
     if (!area.inside(ax, az) || !clear(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
     else if (r.turnDir && area.inside(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4) && clear(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4)) r.turnDir = 0;
   };
-  const avoid = makeAvoid({ group, recs, area: o.orbit || o.avoid === false ? null : area, ground: o.ground, clear }); let settled = false;
+  const avoid = makeAvoid({ group, recs, area, ground: o.ground, clear, off: !!o.orbit || o.avoid === false }); let settled = false;
   let tNow = 0;
   function update(t, dt = 1 / 60, camera) {
     tNow = t; mat.userData.uniforms.uTime.value = t;
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
-    if (!o.move || o.still) return;
+    if (o.still) return;
+    const known = avoid.on(t);
+    if (known && !settled) { settled = true; if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); }); } }
+    if (!o.move) return;
     dt = Math.min(dt, 0.1);
-    let moved = false; const known = avoid.on(t);
-    if (known && !settled) { settled = true; if (avoid.settle()) { placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); }); } }
+    let moved = false;
     for (const r of recs) {
       if (!r.walking) continue;
       if (r.follow) continue;
