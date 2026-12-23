@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, first step: the south hall's mirror work silver again
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass11-second-step-orchestrator.md`, points 1 and 4) and the independent scores after pass 11. The builder looked at it beside int2015-2, day, night and phone.
+- **Mirror work:** pass 11 had made the pattern legible at the price of nearly black vaults with white lines. The panes are silver-grey now, ribs a warm grey, the net over the vaults quieter; the dark joints still draw the pattern.
+- **Prayer rows:** two straight rows of men and one of women shoulder to shoulder toward the qibla; the women no longer stand against the screens, those who walk about keep to the other half of the hall.
+- **Left:** the panes do not mirror the windows; the bay in pale blue daylight is fainter than on the photo.
+
 ## 2026-12-23: pass 11, second step: the great iwan's vault in true tiers, mirror work whose pattern reads
 - **Reviewed by:** the independent scores after pass 10 (points 1 and 4). The builder looked at the frames beside mhr-48, mh-04 (both brightened), int2015-1, bl12 and int2015-2, by day and night.
 - **Great iwan's vault:** no longer rows of small shells laid on a curve, which read as a print, but level tiers of folded cells in real relief: two upright green panels, heads leaning forward to the foot of the next tier, kites between, each tier a hand proud of the one below; dull olive green with ochre tips. The great arch and the lower ones carry one row of large ringed stars on their undersides, as mhr-48 shows.

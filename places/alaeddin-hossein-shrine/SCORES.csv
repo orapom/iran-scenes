@@ -174,3 +174,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T20:03,90699583,10,after,streets,today,6,5,60,claude-opus-5-6,refine,code,5,no colonnade gate or shopfronts
 2026-12-23T20:03,90699583,10,after,car-park,today,6,6,78,claude-opus-5-6,rebuild,code,6,repeated cars and empty foreground
 2026-12-23T20:03,90699583,10,after,texts,today,5.5,6.5,75,claude-opus-5-6,rebuild,code,125,sparse loose lettering
+2026-12-23T21:27,be33ac40,11,after,whole,today,6,7,97,claude-opus-5-6,none,,0,uniform paving and greyed tile
+2026-12-23T21:27,be33ac40,11,after,front,today,6,7,95,claude-opus-5-6,none,,0,tile ornament too coarse and dull
+2026-12-23T21:27,be33ac40,11,after,great-iwan,today,5.5,6.5,92,claude-opus-5-6,rebuild,code,7,narrow white portal and fish-scale vault
+2026-12-23T21:27,be33ac40,11,after,porch-galleries,today,5,5.5,85,claude-opus-5-6,rebuild,code,12,oversized flat wallpaper patterns
+2026-12-23T21:27,be33ac40,11,after,minarets,today,6,6.5,96,claude-opus-5-6,light,code,2,stretched medallions and sparse script band
+2026-12-23T21:27,be33ac40,11,after,dome,today,6.5,7,97,claude-opus-5-6,none,,0,smooth lozenges instead of stepped brick
+2026-12-23T21:27,be33ac40,11,after,east-face,today,5.5,6.5,92,claude-opus-5-6,light,code,2,crude large scrolls and blank door bays
+2026-12-23T21:27,be33ac40,11,after,west-face,today,5,5.5,85,claude-opus-5-6,none,,0,inscription band missing; mirrored east face
+2026-12-23T21:27,be33ac40,11,after,court,today,5.5,6.5,88,claude-opus-5-6,none,,0,block and trees behind tower missing
+2026-12-23T21:27,be33ac40,11,after,square,today,6,6.5,90,claude-opus-5-6,none,,0,paving lacks colour variation and wear
+2026-12-23T21:27,be33ac40,11,after,clock-tower,today,6,7,93,claude-opus-5-6,none,,0,washed-out tile panels and bare walls
+2026-12-23T21:27,be33ac40,11,after,tomb-chamber,today,5.5,6.5,93,claude-opus-5-6,refine,code,5,matte mirror work and narrow side arches
+2026-12-23T21:27,be33ac40,11,after,zarih,today,6,7,93,claude-opus-5-6,none,,0,wire-thin grille and flat olive gold
+2026-12-23T21:27,be33ac40,11,after,south-hall,today,5.5,6.5,90,claude-opus-5-6,light,code,3,mirrors do not reflect
+2026-12-23T21:27,be33ac40,11,after,side-porticos,today,5.5,6,87,claude-opus-5-6,rebuild,code,9,weak gilded doorway and blurry moulding
+2026-12-23T21:27,be33ac40,11,after,mosque-outside,today,6,7,93,claude-opus-5-6,none,,0,flat wood and printed lattices
+2026-12-23T21:27,be33ac40,11,after,mosque-inside,today,5,4.5,80,claude-opus-5-6,refine,code,5,no photo; shadowless light and clay columns
+2026-12-23T21:27,be33ac40,11,after,north-hall,today,4.5,4,70,claude-opus-5-6,rebuild,code,6,no photo; generic bare white hall
+2026-12-23T21:27,be33ac40,11,after,seminary,today,5.5,6.5,87,claude-opus-5-6,none,,0,blank kufic panel and shard-like leaves
+2026-12-23T21:27,be33ac40,11,after,library,today,5.5,6,82,claude-opus-5-6,none,,0,flat orange panes and too-clean books
+2026-12-23T21:27,be33ac40,11,after,museum,today,5,6,80,claude-opus-5-6,none,,0,plastic vases and few exhibits
+2026-12-23T21:27,be33ac40,11,after,observatory-roofs,today,5.5,6,82,claude-opus-5-6,none,,0,random dark slots and empty roof
+2026-12-23T21:27,be33ac40,11,after,precinct-air,today,5,6.5,85,claude-opus-5-6,none,,0,blank ground and generic city boxes
+2026-12-23T21:27,be33ac40,11,after,east-court,today,5.5,6,82,claude-opus-5-6,none,,0,giant clean slabs and block props
+2026-12-23T21:27,be33ac40,11,after,streets,today,5.5,5,70,claude-opus-5-6,new,code,8,columned entrance and shops not shown
+2026-12-23T21:27,be33ac40,11,after,car-park,today,5.5,5.5,78,claude-opus-5-6,none,,0,blank concrete and plain box buildings
+2026-12-23T21:27,be33ac40,11,after,texts,today,5,6,78,claude-opus-5-6,none,,0,split letters and empty gaps in bands
