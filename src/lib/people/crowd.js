@@ -96,7 +96,7 @@ export function makePeople(opts = {}) {
     const rec = {
       body, outfit: of, pose, variant: p.variant ?? Math.floor(R() * o.variants),
       x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
-      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined,
+      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, fixed: p.fixed ?? (!!p.load && !o.onMove),
     };
     // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
     const n = hash(recs.length * 1.7 + o.seed * 3.3);
@@ -316,7 +316,7 @@ export function makePeople(opts = {}) {
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
     if (o.still) return;
     const known = avoid.on(t);
-    if (known && !settled) { settled = true; if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); }); } }
+    if (known && !settled) { settled = true; const was = o.onMove && recs.map((r) => [r.x, r.y, r.z]); if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); if (was && (was[i][0] !== r.x || was[i][1] !== r.y || was[i][2] !== r.z)) o.onMove(r, i, was[i]); }); } }
     if (!o.move) return;
     dt = Math.min(dt, 0.1);
     let moved = false;

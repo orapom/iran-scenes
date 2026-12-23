@@ -35,7 +35,7 @@ export function makeAvoid({ group, recs, area, ground, clear, off = false }) {
     on(t) { if (off) return false; if (at) return true; if (t < asked) return false; asked = t + 1; if (!find()) return false; group.updateWorldMatrix(true, false); if (recs.length && !recs.some((r) => what(r.x, r.z, r.y))) { at = null; return false; } return true; },
     // once: whoever was set down inside something steps to the nearest free place; true if anyone moved
     settle() {
-      if (!area) { let n = false; for (const r of recs) if (!r.walking && !ALOFT.test(r.pose) && what(r.x, r.z, r.y)?.solid && out(r, /^sit|^kneel|^squat/.test(r.pose) ? 1.3 : 3)) n = true; return n; }   // people at points of the scene's own choice: a few steps aside at most
+      if (!area) { let n = false; for (const r of recs) if (!r.walking && !r.fixed && !ALOFT.test(r.pose) && what(r.x, r.z, r.y)?.solid && out(r, /^sit|^kneel|^squat/.test(r.pose) ? 1.3 : 3)) n = true; return n; }   // people at points of the scene's own choice: a few steps aside at most
       let moved = false; for (const r of recs) if (!r.follow) { const q = what(r.x, r.z, r.y); if (!q) continue; if (!q.solid && Math.abs(q.up) < DEEP) { if (Math.abs(q.up) > 0.05) { r.y += q.up; moved = true; } } else if (out(r)) moved = true; }
       return moved;
     },
