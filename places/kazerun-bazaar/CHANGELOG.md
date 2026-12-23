@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-sixth pass, the vaults' ribs, two floors, and the walls and wood of the 1920s
+- **Fixed:** the undersides of all vault ribs had faced the wrong way since the first version and were never drawn; one saw thin sharp edges only. Rib and pier are now one skin from crown to floor, 0.54 to 0.58 m broad with edges rounded by hand, no two quite alike (`vault.js`; `com-kazerun-bazaar-5`, `negah-6`).
+- **Changed:** the white vaults' floor: 300 mm tiles scored into small bars that run along the lane, with coarse dark chips (they lay across it before); the old vault's floor: grey-brown and dull-red tiles with pale lines round eight-sided fields (`negah-6`) instead of the square's scallops; cement round the drain covers; a little more light in the old vault.
+  The 1920s: wood gone grey instead of orange, walls that change between fresh lime, stained plaster and mud, tightly woven mats, square floor bricks in the telegraph station (INFERRED) and posts under its handrail, which had hung in the air.
+- **Reviewed by:** answers findings 4, 5 (floor only) and 10 (in part) of the scoring of pass 24; checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU, best of two rounds in turns, load 40 to 60, new / live: opening view 7.7 / 5.8 ms, white vault 4.4 / 3.7, old vault 6.5 / 5.8. The new version measured slower each time, but with the same number of triangles (2.18 million) and draw calls, and the rounds differ by as much among themselves: too noisy to call, to be measured again on a quiet machine. The opening view and the old vault are over the budget of 6 ms in this measurement.
+- **Left:** torn posters and flaked plaster in the old vault, forked posts at stalls; findings 1 to 3 and 6 to 9.
+
 ## 2026-12-23: twenty-fifth pass, Zeytoun and the rest of Berlian
 - **Added:** `mall.js`: two shopping complexes one can walk into, Zeytoun (from the alley beside Berlian) and the north-eastern part of Berlian (from Bazar-e Now), each with two corridors of shops, a panelled ceiling with tube lights and a locked glass door at the blind end; the free-standing block west of the main lane, outside only. Their outlines are from the satellite image; corridors, entrances, heights, walls and shops are INFERRED, no photo was found. Nothing on the site map is greyed any more.
 - **Reviewed by:** checked by the builder from above against the satellite image, inside by day and night, on a phone. The independent review of pass 24 (`reviews/2026-12-23-opus-scores-pass-24.md`, whole 5 / 5.5 today and 5 / 4.5 for the 1920s) is in SCORES.csv; its findings are the next passes. Codex: unavailable.

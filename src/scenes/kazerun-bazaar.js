@@ -107,6 +107,6 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   };
 }
 // what is walked on in a group: its floor meshes
-const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && m.parent.name !== 'telegraph-up' && ['terrazzo', 'petal', 'scallop', 'ogee', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && m.parent.name !== 'telegraph-up' && ['terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
 
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

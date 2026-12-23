@@ -13,8 +13,8 @@ export const meta = {
 };
 
 export const STYLE = {
-  vault: { spring: 2.85, rise: 1.65, pier: 0.5, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
-  vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28, deep: true },
+  vault: { round: 0.15, spring: 2.85, rise: 1.65, pier: 0.58, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8, k: 0.33 },
+  vaultOld: { round: 0.11, spring: 2.05, rise: 2.25, pier: 0.54, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.36, deep: true },
 };
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x, k = 0.62) => { const a = Math.min(1, Math.abs(x)); return k * Math.sqrt(1 - a * a) + (1 - k) * (1 - a); };   // k: how round; the white vaults have nearly straight flanks (com-kazerun-bazaar-4)
@@ -22,7 +22,7 @@ const soft = (x, v, k) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs
 const NX = 14, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
-export const dim = (st, s, len) => st.lit * (st.deep ? 0.27 + 1.75 * Math.exp(-Math.min(s, len - s) / 2.3) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
+export const dim = (st, s, len) => st.lit * (st.deep ? 0.34 + 1.4 * Math.exp(-Math.min(s, len - s) / 2.3) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
 
 export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const st = STYLE[roof], q = lane.path, hw = lane.w / 2, { n, p } = bays(lane), web = B.of(st.web), W = B.of(st.wall), col = st.col, L = q.len;
@@ -46,19 +46,17 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   for (let i = 0; i <= n; i++) {   // ribs and piers
     const end = i === 0 || i === n, sc = i * p, a = Math.max(0, sc - st.pier / 2), b = Math.min(L, sc + st.pier / 2), hi = hw - st.out, sk = dim(st, sc, L);
     const y = (x, inner) => st.spring + (st.rise - (inner ? st.drop : -0.12)) * curve(x, st.k) + wob(sc, x);
-    for (const side of [-1, 1]) {
-      const X = (u) => XS[Math.round(u * NX)];
-      const bv = 0.06, up = bv * 0.8;   // the edge rounded by hand: a slope between the underside and the flank
-      for (const [s, e, f] of [[a, 1, side > 0], [b, -1, side < 0]]) W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(s + e * bv * (1 - v), side * (hi + up * v) * x, y(x, true) + up * v), uv: [x * 3, v * 0.1], sky: sk * 0.91, lamp: lampAt(4) * 0.93 }; }, { col, flip: !f });
-      W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(a + bv + (b - a - 2 * bv) * v, side * hi * x, y(x, true)), uv: [x * 3, v * 0.5], sky: sk * 0.9, lamp: lampAt(4) }; }, { col, flip: side < 0 });
-      for (const [s, f] of [[a, side > 0], [b, side < 0]]) if (!(end && (s === 0 || s === L))) W.sheet(NX, 1, (u, v) => { const x = X(u); return { p: P(s, side * (hi + (v ? hw - hi : up)) * x, v ? y(x, false) : y(x, true) + up), uv: [x * 3 + v * 0.2, y(x, !v)], sky: sk * (0.92 - 0.2 * v), lamp: lampAt(4) * 0.85 }; }, { col, flip: !f });
-      // the pier: its face to the lane and its two flanks
-      const Q = (s, t, y1) => P(s, side * t, y1), foot = [0.86, 0.84, 0.8].map((k, j) => k * col[j]), o = (k) => ({ col, sky: [sk * 0.7, sk * 0.7, sk, sk], lamp: [0.3, 0.3, 0.5, 0.5].map((e) => e * k) });
-      const F = side > 0 ? [b, a] : [a, b];
-      for (const [y0, y1, c2] of [[0, 0.5, foot], [0.5, st.spring, col]]) W.quad(Q(F[0], hi, y0), Q(F[1], hi, y0), Q(F[1], hi, y1), Q(F[0], hi, y1), { ...o(1), col: c2 });
-      const shut = (s) => end && (s === 0 || s === L);   // a lane's end is closed by its portal
-      if (!shut(F[0])) W.quad(Q(F[0], hw + 0.02, 0), Q(F[0], hi, 0), Q(F[0], hi, st.spring), Q(F[0], hw + 0.02, st.spring), o(0.8)); if (!shut(F[1])) W.quad(Q(F[1], hi, 0), Q(F[1], hw + 0.02, 0), Q(F[1], hw + 0.02, st.spring), Q(F[1], hi, st.spring), o(0.8));
-    }
+    // one skin from the crown down the rib and the pier to the floor, its edges rounded by hand (com-kazerun-bazaar-5); no two ribs quite alike
+    const j1 = end ? 0 : 0.035 * Math.sin(i * 2.3 + L), j2 = end ? 0 : 0.03 * Math.sin(i * 4.1 + L), A = a - j1, Z = b + j1, hj = hi + j2, R = st.round, wr = Math.min(0.6, R / st.out), pf = [];
+    const arc = [90, 62, 34, 0].map((t) => t * Math.PI / 180), shut = (s) => end && (s === 0 || s === L);   // a lane's end is closed by its portal
+    if (shut(a)) pf.push([a, 0]); else { pf.push([A, 1]); for (const t of arc) pf.push([A + R * (1 - Math.sin(t)), wr * (1 - Math.cos(t))]); }
+    if (shut(b)) pf.push([b, 0]); else { for (const t of [...arc].reverse()) pf.push([Z - R * (1 - Math.sin(t)), wr * (1 - Math.cos(t))]); pf.push([Z, 1]); }
+    const M = pf.length - 1, DOWN = [0.86, 0.6, 0.3, 0.12, 0], NU = NX + DOWN.length;
+    for (const side of [-1, 1]) W.sheet(NU, M, (u, v) => {
+      const k = Math.round(u * NU), x = XS[Math.min(NX, k)], [s, w] = pf[Math.round(v * M)], yi = y(x, true), yo = y(x, false), h = k > NX ? DOWN[k - NX - 1] : 1, bump = k > NX ? 0.012 * Math.sin(k * 5 + i * 3 + side) : 0;
+      const Y = (yi + (yo - yi) * w) * h, t = side * (hj + bump + (hw + 0.02 - hj) * w) * x, run = k > NX ? 3 + (1 - h) * st.spring : x * 3;
+      return { p: P(s, t, Y), uv: [run, s - a + w * 0.3], sky: sk * (w > 0.99 ? 0.6 : 0.74 + 0.4 * w) * (0.72 + 0.28 * h), lamp: (0.3 + 0.32 * h * x + 0.32 * (1 - x)) * (1 - 0.18 * w) };
+    }, { col, flip: side > 0 });
   }
   // the loose wires along the piers and under the crown, a bulb now and then (every photo)
   if (wires) {

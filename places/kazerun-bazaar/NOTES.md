@@ -38,7 +38,7 @@ Points are [east, north] in metres from the origin; the same numbers are in `src
 | Light holes (khorak) | one round hole in the crown of each web, about 0.55 m across | C `com-kazerun-bazaar-2`, `-6`; name: local news 2016 |
 | Sills before the shops | 0.2-0.3 m high, stone or tile | C `com-kazerun-bazaar-5`, `negah-7` |
 | Materials | stone and gypsum, whitewashed or bare and stained | local news 2016; photos |
-| Floors | small pale terrazzo bricks; maroon and cream patterned tiles in the old lanes and the coppersmiths' square | C `com-kazerun-bazaar-5`, `negah-6`, `koj-3` |
+| Floors | white vaults: pale tiles of about 300 mm scored into small bars that run along the lane, coarse dark chips, a strip of plain grey slabs, cement round the covers; old vault: grey-brown and dull-red tiles with pale lines round eight-sided fields; maroon and cream scallops in the coppersmiths' square | C `com-kazerun-bazaar-5`, `negah-6`, `koj-3` |
 
 ## Sheds
 Plastered shop walls about 4.5 m high, an open band of light, then a gable of corrugated sheet on light steel or timber trusses, ridge
