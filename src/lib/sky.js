@@ -37,7 +37,7 @@ export function forPlace(place, opts = {}) {
     date: /^\d{4}-\d{2}-\d{2}$/.test(opts.date || '') ? opts.date : now.date,
     minutes: parseTime(opts.time) ?? (typeof opts.minutes === 'number' ? opts.minutes : now.minutes),
     playing: false, speed: opts.speed || 15,          // minutes of sky per second while playing
-    clouds: opts.clouds || 'fair', fair: opts.fair || null, exact: !!opts.exact, tween: null,
+    clouds: opts.clouds || 'fair', fair: opts.fair || null, exact: exactly(opts.exact), tween: null,
     // the weather (src/lib/weather.js): a preset name and levels over it
     weather: wxState(opts.weather),
   };
@@ -59,7 +59,7 @@ export function forPlace(place, opts = {}) {
       if (o.clouds) st.clouds = o.clouds;
       if (o.weather !== undefined) st.weather = wxState(o.weather);
       if (o.wx !== undefined) st.weather = { name: st.weather.name, over: o.wx ? { ...st.weather.over, ...o.wx } : {} };
-      if (o.exact != null) st.exact = !!o.exact;
+      if (o.exact != null) st.exact = exactly(o.exact);
       if (!o.keepTween) st.tween = null;
       emit(o.why || 'set');
     },
@@ -98,6 +98,7 @@ export function forPlace(place, opts = {}) {
   return api;
 }
 
+const exactly = (v) => v === 'sun' ? 'sun' : !!v;   // true: the sun and the moon at their true places; 'sun': only the drawn sun, in the set view
 const wxState = (w) => typeof w === 'string' ? { name: w, over: {} } : w && typeof w === 'object' ? { name: w.name || 'fair', over: { ...(w.over || {}) } } : { name: 'fair', over: {} };
 
 // ================================================================= one mount's sky
@@ -170,16 +171,58 @@ function makeDriver(clock, st, P) {
   // view keeps its real height but is turned into the frame: an azimuth behind the camera is mirrored to the front
   // (so it still rises on one side and sets on the other), then everything is eased into the view's width, and a body
   // higher than the top of the frame is eased down under it. A scene (or the clock) can ask for `exact` places instead.
+  // This is only for the set view: while the visitor explores (`walk` 0 → 1) both go to their true places, or, where
+  // the scene's own light comes from elsewhere, to the light's bearing (settle(), below).
+  const both = () => st.exact === true || (!!opt.exact && opt.exact !== 'sun');
+  const sunOnly = () => !both() && (st.exact === 'sun' || opt.exact === 'sun');
+  let walk = 0;
   function shown(alt, az, margin, out, info) {
     const rel = wrap(az - heading);
-    if (st.exact || opt.exact) { info.rel = rel; info.alt = alt; info.moved = false; return dirOf(alt, rel, out); }
+    if (both() || walk === 1) { info.rel = rel; info.alt = alt; info.moved = false; return dirOf(alt, rel, out); }
     const vh = camera.fov / 2, hh = Math.atan(Math.tan(vh * RAD) * camera.aspect) / RAD;
     let r = Math.abs(rel) > 90 ? Math.sign(rel) * 180 - rel : rel;
     r = knee(r, Math.max(4, hh - margin * 2));   // further from the side edges, where a wide lens stretches a round body
     const top = Math.max(6, pitch + vh - margin);
-    const a = alt <= 0 ? alt : (alt < 0.72 * top ? alt : knee(alt, top));
+    let a = alt <= 0 ? alt : (alt < 0.72 * top ? alt : knee(alt, top));
+    if (walk) { const e = smooth(0, 1, walk); r += wrap(rel - r) * e; a += (alt - a) * e; }
     info.rel = r; info.alt = a; info.moved = Math.abs(r - rel) > 0.5 || Math.abs(a - alt) > 0.5;
     return dirOf(a, r, out);
+  }
+  function stepWalk(dt) {   // 1.2 s from the set view's places to the true ones and back (at once: another era's view takes over)
+    const w = place.exploring?.() || 0, to = w ? 1 : 0; if (walk === to) return;
+    walk = P.STILL || w === 2 ? to : MathUtils.clamp(walk + Math.sign(to - walk) * dt / 1.2, 0, 1);
+  }
+  // the bearing (° right of the view's centre) of the light that lights the scene: its strongest directional light, one that
+  // casts shadows first; the engine's two fill lights count only once a scene has aimed them. null: none, or straight above
+  const suns = [], lp = new Vector3(), lq = new Vector3(); let sunsT = 0;
+  const FILL = [[P.lights.back, new Vector3(-20, 30, -80)], [P.lights.key, new Vector3(30, 40, 40)]];
+  function lightRel(dt) {
+    if ((sunsT -= dt) <= 0) { sunsT = 2; suns.length = 0; scene.traverse((o) => { if (o.isDirectionalLight) suns.push(o); }); }
+    let best = null, most = 0.01;
+    for (const o of suns) {
+      if (FILL.some(([l, at]) => o === l && o.position.equals(at))) continue;
+      let seen = true; for (let p = o; p; p = p.parent) if (!p.visible) seen = false;
+      const k = o.intensity * (o.castShadow ? 10 : 1); if (seen && k > most) { most = k; best = o; }
+    }
+    if (!best) return null;
+    best.updateWorldMatrix(true, false); best.target.updateWorldMatrix(true, false);
+    lp.setFromMatrixPosition(best.matrixWorld).sub(lq.setFromMatrixPosition(best.target.matrixWorld)).normalize();
+    return Math.hypot(lp.x, lp.z) < 0.05 ? null : Math.atan2(lp.dot(right), lp.dot(hfwd)) / RAD;
+  }
+  // where the bodies are drawn: as given to the scene (`sky.sunDir`, which the scene may have moved), but the sun at its
+  // true place with `exact: 'sun'`, and on foot both where the light comes from, so that shadows fall away from them
+  function settle(dt) {
+    draw.sun.copy(show.sun); draw.moon.copy(show.moon); mDraw.rel = mInfo.rel; mDraw.alt = mInfo.alt;
+    if (sunOnly()) draw.sun.copy(real.sun);
+    if (!walk) return;
+    const e = smooth(0, 1, walk), lit = lightRel(dt);
+    const go = (d, body, share) => {   // share: how far this body is the one that lights the scene
+      const r0 = Math.atan2(d.dot(right), d.dot(hfwd)) / RAD, a0 = Math.asin(MathUtils.clamp(d.y, -1, 1)) / RAD;
+      let r1 = wrap(body.az - heading);
+      if (lit != null) { const off = wrap(lit - r1); r1 += off * share * smooth(1, 3, Math.abs(off)); }   // (a scene's light may lag a little behind the sun)
+      const r = r0 + wrap(r1 - r0) * e, a = a0 + (body.alt - a0) * e; dirOf(a, r, d); return [r, a];
+    };
+    go(draw.sun, b.sun, 1); [mDraw.rel, mDraw.alt] = go(draw.moon, b.moon, smooth(-3, -6, b.sun.alt));
   }
 
   // ---------------------------------------------------------------- weather
@@ -211,11 +254,12 @@ function makeDriver(clock, st, P) {
   }
 
   // ---------------------------------------------------------------- per frame
-  const real = { sun: new Vector3(), moon: new Vector3() }, show = { sun: new Vector3(), moon: new Vector3() };
+  const real = { sun: new Vector3(), moon: new Vector3() }, show = { sun: new Vector3(), moon: new Vector3() };   // show: as given to the scene
+  const draw = { sun: new Vector3(), moon: new Vector3() }, mDraw = { rel: 0, alt: 0 };   // draw: where they are drawn
   const sInfo = {}, mInfo = {}, q1 = new Quaternion(), q2 = new Quaternion(), ax = new Vector3(), Ld = new Vector3();
   const eqM = new Matrix4(), S = new Matrix4(), Rm = new Matrix4();
   let b = null, plKey = '', skyT = 0, fogStash = null, expStash = null, framedLog = '';
-  const state = { t: 0, sunAlt: 0, sunAz: 0, moonAlt: 0, moonAz: 0, moonIllum: 0, moonPhase: 0, night: 0, moonlight: 0, sunDir: show.sun, moonDir: show.moon, realSunDir: real.sun, realMoonDir: real.moon, weather: '', date: '', minutes: 0, framed: { sun: false, moon: false } };
+  const state = { t: 0, sunAlt: 0, sunAz: 0, moonAlt: 0, moonAz: 0, moonIllum: 0, moonPhase: 0, night: 0, moonlight: 0, sunDir: show.sun, moonDir: show.moon, realSunDir: real.sun, realMoonDir: real.moon, sunDrawn: draw.sun, moonDrawn: draw.moon, weather: '', date: '', minutes: 0, framed: { sun: false, moon: false } };
 
   function compute() {
     b = clock.at();
@@ -235,8 +279,8 @@ function makeDriver(clock, st, P) {
     if (wx.dim) { air.grade.lerp(tmpC.setRGB(0.86, 0.88, 0.92), wx.dim * (1 - air.night)); }
     W.grade(air);
     Object.assign(state, { t: b.sun.alt, sunAlt: b.sun.alt, sunAz: b.sun.az, moonAlt: b.moon.alt, moonAz: b.moon.az, moonIllum: b.moon.illum, moonPhase: b.moon.phase, night: air.night, moonlight: air.moonlight, weather: wx.name, date: st.date, minutes: st.minutes });
-    state.framed.sun = sInfo.moved; state.framed.moon = mInfo.moved;
-    const fl = `${sInfo.moved ? 'sun' : ''}${mInfo.moved ? 'moon' : ''}`;
+    state.framed.sun = sInfo.moved && !sunOnly(); state.framed.moon = mInfo.moved;
+    const fl = `${state.framed.sun ? 'sun' : ''}${mInfo.moved ? 'moon' : ''}`;
     if (P.debug && fl !== framedLog) { framedLog = fl; if (fl) console.info(`sky: real ${fl.replace('sunmoon', 'sun and moon')} outside the view → turned into the frame (heading ${heading.toFixed(0)}°). exact places: ?exact=1`); }
   }
 
@@ -249,6 +293,7 @@ function makeDriver(clock, st, P) {
     colors(dt) {
       clock.tick(dt);
       W.tick(dt);
+      stepWalk(dt);
       compute();
       col.sky1.copy(air.sky1); col.sky2.copy(air.sky2); col.sky3.copy(air.sky3);
       const n = air.night;
@@ -286,43 +331,45 @@ function makeDriver(clock, st, P) {
     },
     // the sun, the moon, the stars and the clouds, placed and lit
     bodies() {
-      const lens = MathUtils.clamp(Math.tan(MathUtils.degToRad(camera.fov / 2)) / Math.tan(MathUtils.degToRad(22)), 0.35, 1);
+      const tele = Math.tan(MathUtils.degToRad(camera.fov / 2)) / Math.tan(MathUtils.degToRad(22)), lens = MathUtils.clamp(tele, 0.35, 1);
+      const sunLens = sunOnly() ? MathUtils.clamp(tele, 0.05, 1) : lens;   // exact 'sun': the glow keeps its size on screen however long the lens
       const cp = camera.position, D = P.D;
       // sun: its colour and a flattened disc low down; under the horizon it is gone
       const sa = b.sun.alt, sunUp = smooth(-1.2, 0.6, sa) * (1 - (wx.dim || 0) * 0.5) * (1 - 0.95 * W.hide);   // the weather's lid hides it
       tab(SUNC, sa, tmpC);
-      for (const o of [B.sunDisc, B.sunGlare, B.sunWide]) o.position.copy(show.sun).multiplyScalar(D).add(cp);
+      for (const o of [B.sunDisc, B.sunGlare, B.sunWide]) o.position.copy(draw.sun).multiplyScalar(D).add(cp);
       const flat = 1 - 0.18 * smooth(6, 0, sa);
-      B.sunDisc.scale.set(lens, lens * flat, lens);
+      B.sunDisc.scale.set(sunLens, sunLens * flat, sunLens);
       B.sunDisc.material.color.copy(tmpC).lerp(tmpC2.setRGB(1, 0.99, 0.96), smooth(10, 40, sa)); B.sunDisc.material.opacity = sunUp;
-      B.sunGlare.material.color.copy(tmpC); B.sunGlare.scale.setScalar(D * 0.05 * lens * (1 + 0.6 * smooth(8, 0, sa))); B.sunGlare.material.opacity = 0.9 * sunUp;
-      B.sunWide.material.color.copy(tmpC).multiplyScalar(0.9); B.sunWide.scale.setScalar(D * 0.4 * lens); B.sunWide.material.opacity = (0.08 + 0.1 * smooth(10, 0, sa) + 0.03 * (wx.haze || 0)) * sunUp;
+      B.sunGlare.material.color.copy(tmpC); B.sunGlare.scale.setScalar(D * 0.05 * sunLens * (1 + 0.6 * smooth(8, 0, sa))); B.sunGlare.material.opacity = 0.9 * sunUp;
+      B.sunWide.material.color.copy(tmpC).multiplyScalar(0.9); B.sunWide.scale.setScalar(D * 0.4 * sunLens); B.sunWide.material.opacity = (0.08 + 0.1 * smooth(10, 0, sa) + 0.03 * (wx.haze || 0)) * sunUp;
       B.sunDisc.visible = B.sunGlare.visible = B.sunWide.visible = sunUp > 0.01;
       // moon: phase from the real sun-moon geometry, turned with the moon when it is turned into the frame
       const ma = b.moon.alt, moonUp = smooth(-1.0, 0.8, ma);
-      q1.setFromAxisAngle(UP, (mInfo.rel - wrap(b.moon.az - heading)) * RAD * -1);
+      q1.setFromAxisAngle(UP, (mDraw.rel - wrap(b.moon.az - heading)) * RAD * -1);
       Ld.copy(real.sun).applyQuaternion(q1);
       const m1 = ax.copy(real.moon).applyQuaternion(q1); const axis = new Vector3().crossVectors(m1, UP).normalize();
-      q2.setFromAxisAngle(axis, (mInfo.alt - ma) * RAD); Ld.applyQuaternion(q2);
+      q2.setFromAxisAngle(axis, (mDraw.alt - ma) * RAD); Ld.applyQuaternion(q2);
       const mu = mMat.uniforms, day = 1 - air.night;
       mu.L.value.copy(Ld); tab(MOON_TINT, ma, mu.tint.value);
       mu.bright.value = MathUtils.lerp(1.0, 0.9, day); mu.day.value = day;
       mu.earth.value = 0.06 * Math.pow(1 - b.moon.illum, 3) * air.night;
       mu.opacity.value = moonUp * MathUtils.lerp(1, 0.75, day * smooth(-6, 10, sa)) * (1 - 0.95 * W.hide);
       const big = 1 + 0.15 * smooth(12, 0, ma);   // a low moon looks larger
-      B.moon.position.copy(show.moon).multiplyScalar(D).add(cp); B.moon.scale.setScalar(lens * big);
+      B.moon.position.copy(draw.moon).multiplyScalar(D).add(cp); B.moon.scale.setScalar(lens * big);
       B.moon.visible = moonUp > 0.01 && b.moon.illum > 0.004;
       B.moonHalo.renderOrder = -8.9;   // the glow lies in the air in front of the moon, over its dark side too
       B.moonHalo.position.copy(B.moon.position); B.moonHalo.scale.setScalar(D * 0.1 * lens * (1 + hazeNow));
       B.moonHalo.material.opacity = 0.32 * air.night * Math.pow(b.moon.illum, 1.5) * moonUp; B.moonHalo.visible = B.moon.visible && air.night > 0.05;
       // the dome's uniforms
       const U = sMat.uniforms;
-      U.sunDir.value.copy(show.sun); U.moonDir.value.copy(show.moon); U.sunUp.value = sunUp * (1 - air.night);
-      U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = lens;
+      U.sunDir.value.copy(draw.sun); U.moonDir.value.copy(draw.moon); U.sunUp.value = sunUp * (1 - air.night);
+      U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = sa > -4 ? sunLens : lens;
       U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; U.hazeK.value = hazeNow; U.city.value = dk.city * air.night;
       U.keep.value = keep ? 1 : 0; if (keep) U.keepGlow.value.set(1, 0.945, 0.84).lerp(tmpC.copy(col.moon), air.night);
     },
     update(t, dt, cam) {
+      settle(dt);
       skyT += dt * (1 + (st.playing ? st.speed * 60 / 400 : 0));   // clouds drift faster while the time runs
       if ((scanT -= dt) <= 0) { scanT = 2; scan(scene); }        // materials a scene adds later get the grade too
       // stars: equatorial → this view, through the local sidereal time and the latitude
@@ -345,7 +392,7 @@ function makeDriver(clock, st, P) {
       if (keep) for (const c of P.clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
       cl.place(cam);
       const sunH = (h) => b.sun.alt + Math.sqrt(2 * h / 6371) / RAD;   // a cloud at h km sees the sun longer than the ground
-      const DU = cl.DU; DU.sunDir.value.copy(show.sun); DU.moonDir.value.copy(show.moon); DU.horizon.value.copy(air.sky3);
+      const DU = cl.DU; DU.sunDir.value.copy(draw.sun); DU.moonDir.value.copy(draw.moon); DU.horizon.value.copy(air.sky3);
       DU.halo.value = wx.halo ? 1 : 0; DU.sunVis.value = smooth(-1, 4, b.sun.alt); DU.lens.value = 1;
       const fm = wx.morning ? fogMorning() : 1;
       for (let i = 0; i < 3; i++) {
@@ -372,7 +419,7 @@ function makeDriver(clock, st, P) {
           out.push({ dir: s.dir, dist: s.dist, w: s.w * (0.55 + 0.45 * g), hw: s.hw * (0.6 + 0.4 * g), kind: s.kind, seed: s.seed });
         }
         cl.setShapes(out);
-        const SU = cl.SU; SU.sunDir.value.copy(show.sun); SU.horizon.value.copy(air.sky3); SU.time.value = t; SU.vis.value = 1;
+        const SU = cl.SU; SU.sunDir.value.copy(draw.sun); SU.horizon.value.copy(air.sky3); SU.time.value = t; SU.vis.value = 1;
         cloudLight(sunH(1.8), SU.lit.value, SU.amb.value, 0.4); SU.base.value.copy(SU.amb.value).multiplyScalar(0.8);
       } else cl.setShapes([]);
       W.update(t, dt, cam, air, col, b.sun.alt > -4 ? show.sun : show.moon);
@@ -392,6 +439,6 @@ function makeDriver(clock, st, P) {
     amb.add(tmpC.copy(CITY).multiplyScalar(0.35 * dk.city * n));   // city lights on the cloud base
   }
   function fogMorning() { const h = st.minutes / 60; return Math.max(1 - smooth(8, 11, h), 0.75 * smooth(20, 24, h)); }
-  compute();
+  compute(); settle(0);
   return drv;
 }

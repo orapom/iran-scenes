@@ -59,8 +59,19 @@ Optional, for a scene that wants more:
 The project rule is that the sun by day and the moon by night are seen. When the real place is outside the view, the
 body keeps its real height (eased under the top of the frame when it is higher), an azimuth behind the camera is
 mirrored to the front (so it still rises on one side and sets on the other), and the azimuth is eased into the view's
-width. The moon's lit side turns with it, so its phase and the tilt of its horns stay true to the sun. With
+width. This holds for the set view only (see "On foot" below). The moon's lit side turns with it, so its phase and the tilt of its horns stay true to the sun. With
 `?debug=1` the console says when this happens. `exact` (scene, headings table or `?exact=1`) shows the true places.
+`exact: 'sun'` is for a scene that looks north and is lit from behind the eye: in the set view only the drawn sun (its disc,
+its glow, the light on the clouds) goes to its true place, so it is not seen there; the moon, `sky.sunDir` and so the
+scene's light stay as without it. If the sun does stand in such a view, its glow keeps its size however long the lens.
+
+**On foot** (explore mode) nothing is turned into a frame any more: within 1.2 s the sun and the moon go to their true places,
+and back when the visitor returns to the set view. `sky.sunDir` / `sky.moonDir` go with them, so a light that follows them does
+too. A scene whose light has a bearing of its own (fixed, or kept to one side) gets the body drawn at that light's bearing, at its real
+height, so shadows always fall away from it: the light is read from the scene itself, its strongest `DirectionalLight`, one that
+casts shadows first (the sun's by day; the moon's once the sun is 6° down). `sky.sunDrawn` / `sky.moonDrawn` are the
+directions as drawn; `?debug=1` → `__view.skyState`. Better still, a scene aims its light from `sky.realSunDir`, or
+hands it over with `sky: { light }`: then the sun on foot stands at its true bearing.
 A body under the horizon is not drawn: a waning moon is not up in the evening, and a new moon is not seen at all.
 
 ## Astronomy (`astro.js`)
@@ -158,3 +169,6 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
   frame time is within the run-to-run noise. Checked on Chogha Zanbil, Persepolis and Damavand: day, sunset and night, desktop and phone.
 - 23 Dec 2026: the moon's face and the engine's four soft clouds are painted when they are first seen, or bit by bit after the
   opening, and kept for the next era (`later` in `src/tex.js`): 0.15 s less at every opening by day.
+- 23 Dec 2026: `exact: 'sun'` (Chogha Zanbil, the shrine of Alaeddin Hossein), and on foot the sun and the moon at their true places or at
+  the bearing of the scene's own light. Checked in the 37 walkable scenes at 08:30, 12:00, 16:00 and 21:00: the drawn body stood up to
+  180° from the light before, 0-1° now; the set views and their light are unchanged; the frame time is within the run-to-run noise.

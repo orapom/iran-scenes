@@ -49,6 +49,7 @@ export function withExplore(def, hook) {
     // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
     // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
     r.update = (t, dt, cam) => { if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    r.exploring = () => (ctl.state !== 'on' ? 0 : ctl.moved ? 2 : 1);   // the sky (src/lib/sky.js): on foot the sun and the moon at their true places; 2: at once
     hook.ctl = ctl;
     return r;
   } };
@@ -384,7 +385,7 @@ export function explorer(ctx, cfg) {
 
   const api = {
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
-    onchange: null,
+    onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return; fly = !!b;
@@ -407,7 +408,7 @@ export function explorer(ctx, cfg) {
     at: () => ({ p: pos.clone(), yaw, pitch, fly: glide ? glide.fly : fly, level: cur.id, fov: fovNow }),
     // (what stands there now may differ: a floor at another height, or a wall where the visitor stood, then the nearest free place)
     stay(a, soft) {
-      enter(soft, true); if (state !== 'on') return false;
+      enter(soft, true); if (state !== 'on') return false; api.moved = true;
       let { x, y, z } = a.p; fly = a.fly;
       if (MANY) use((!fly && LV.find((l) => l.id === a.level)) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
@@ -436,7 +437,7 @@ export function explorer(ctx, cfg) {
       baseFov = fovNow = camera.fov;
     }
     // (from 'leaving': carry on from where the flight back has got to)
-    leave = null; fly = false; lift = 0; push = 0; vel.set(0, 0, 0);
+    leave = null; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
     if (MANY) use(LV.find((l) => l.id === cfg.startLevel) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
