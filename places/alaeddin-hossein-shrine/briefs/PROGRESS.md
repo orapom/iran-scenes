@@ -263,3 +263,11 @@ P9 complete
 19:38 ORCHESTRATOR: 29c6e2ae seen live: dark blotches gone, coolers read as steel, opening view by night sound, no errors, 5.2 to 6.1 ms. Left: from -6.8,5,18.5 to -6.8,5.5,12 by day a pale stain with a hard edge remains on the back wall of the right lower arch and a stronger one in the vault of the right upper gallery: sun patch or fault? Check, mend if a fault. Next as ordered 19:31: list of best photos (TEXT PHOTOS READY), grounds of the bands, close pass 10.
 19:41 TEXT PHOTOS READY: NOTES.md, 'Best photos of the texts'; refs/flat/ in this worktree, made by letters/flats.py. Best finds: c2018 at 6000 px (whole front band, crisp) and c2015-masjed at 6000 px (east minaret, verses 5 to 8). No more bands or names are baked.
 19:41 ORCHESTRATOR: list of photos seen, excellent work, sent on. The two minarets are laid out differently: note it, each gets its own layout. Now the grounds of the bands beside these photos, then close pass 10.
+19:43 P10 PUBLISHED 5527f267 (grounds of the front's bands and medallions after c2018, photo list); NOTES: the two minarets are laid out differently
+19:45 METHOD: ask Commons for the full size of every photo BEFORE working from it: two of ours were 6000 px and had been used at 1920; they show what was reckoned until then. On inscriptions
+19:45 METHOD: a font's letters at the original's places (10 bands and 36 names, about two hours) did not convince the owner: right words, wrong hand. Compare beside the photo at the same size after the FIRST band, before making the others
+19:45 SHARED: scene sheets with thin brass (chains) cast smeared shadows on walls behind; leaving brass out of the shadow pass mended it here
+19:45 P10 cleaned: server on 8233 stopped, test build, pictures, trial bakes and downloads deleted; refs/orig and refs/flat kept for the new lettering; live10-*.jpg kept
+19:45 P10 open for the next pass: all lettering drawn anew after refs/flat with the shared library's new way, each minaret its own layout; then crest and vine, grounds of east face and halls beside the flat pictures; then the Left lists of CHANGELOG.md
+P10 complete
+19:45 ORCHESTRATOR: 5527f267 seen live: field shapes right. Points in reviews/2026-12-23-pass10-sixth-step-orchestrator.md; FIRST point 1 («بسم» of the left panel stands outside its field), a small publish; then the others and close pass 10.
