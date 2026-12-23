@@ -76,6 +76,7 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
   gain, stop adding parts for a pass and work on surfaces only. (Whether this moves the score there is still being tried.)
 - Compare colours by numbers: mean L, a, b, contrast and chroma of the same field on the photo and on our frame. It showed in five minutes that a tile had been greyed to half its chroma
   after a single rainy photo. Take several photos in different light before setting a colour.
+  `python3 tools/work/compare-colour.py photo1.jpg:x,y,w,h photo2.jpg:x,y,w,h ours.jpg:x,y,w,h` prints these numbers.
 
 ## Is there enough evidence for another state? (23 Dec 2026, from Bishapur's Islamic period)
 - Before a reconstruction is begun, count by rays what its opening view would show, and grade each share by its evidence (A measured, B read off photos, C concluded, D assumed). At
