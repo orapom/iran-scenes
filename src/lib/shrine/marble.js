@@ -4,15 +4,16 @@
 //
 //   const tex = marblePaving(ctx.renderer, { slab: [1.2, 0.6], strip: 0.3, panel: 7.2 });
 //   const m = marbleMaterial(S, tex);   // world-mapped: one sheet spans tex.metres
-import { MeshStandardMaterial, Vector2, Color } from 'three';
+import { MeshStandardMaterial, Vector2, Color, Mesh, Group, PlaneGeometry } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 import { dataTex, normalBytes, cached } from './textures.js';
 import { shrineShared } from './context.js';
 
 export const meta = {
   id: 'shared/marble-paving', name: { fa: 'سنگ‌فرش مرمر', en: 'Polished marble paving' },
-  kind: 'material', place: 'shared', made: 'code',
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  kind: 'building-part', place: 'shared', made: 'code',
+  size: { w: 12, d: 12, h: 0 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#materials'],
 };
 
 // o: panel (metres a sheet spans, square), slab [w, d] (metres), strip (width of the dark strip on the sheet's edge,
@@ -60,6 +61,10 @@ export function marblePaving(key, o = {}) {
   return { ...tex, metres: panel };
 }
 
+// `slabs` (pass null for the texture): slabs drawn in the shader, sharp underfoot and no two alike anywhere: { w: 1.2, d: 0.6, bond: false, strip: 0.3, panel: 7.2,
+//   base: '#e6e2d8', dark: '#5c3a35', vein: 0.8, inlay: 0 }: each slab its own block of stone, its clouds and veins turned its own way, a hair out of level so that the mirror
+//   image breaks at the joints; dusty joints, a few cracked corners, the polish worn where people walk; `strip` of dark stone every `panel` metres;
+//   `inlay`: side in metres of small dark squares set at the slabs' corners (Sahn Fatimah in Najaf, photo e10)
 // world-mapped (x, z) polished marble; roughness in the map's alpha
 // `lamps`: { at: [[x, z], ...], color, k, base, reach }: by night floodlights on masts light the floor in soft pools round them
 // (k: how bright under a lamp, base: everywhere, reach: metres); poolLight() gives any other floor material the same light
@@ -67,9 +72,10 @@ export function poolLight(S, L) {
   return { head: `uniform float uLampP; const vec3 PLC = vec3(${new Color(L.color ?? '#ffffff').toArray().map((v) => v.toFixed(3)).join(', ')}); vec3 poolAt(vec2 p) { float s = ${(L.base ?? 0).toFixed(3)}; ${L.at.map(([x, z]) => `{ vec2 d = p - vec2(${x.toFixed(2)}, ${z.toFixed(2)}); s += ${(L.k ?? 0.5).toFixed(3)} / (1.0 + dot(d, d) / ${((L.reach ?? 10) ** 2 / 4).toFixed(2)}); }`).join(' ')} return PLC * s * uLampP; }`, uniform: S.U.uLamp };
 }
 export function marbleMaterial(S, tex, o = {}) {
-  const m = new MeshStandardMaterial({ map: tex.map, normalMap: tex.normalMap, roughness: o.rough ?? 0.5, metalness: 0, envMap: S.env.day, envMapIntensity: o.env ?? 0.7 });
+  const m = new MeshStandardMaterial({ map: tex?.map || null, normalMap: tex?.normalMap || null, roughness: o.rough ?? 0.5, metalness: 0, envMap: S.env.day, envMapIntensity: o.env ?? 0.7 });
   m.normalScale = new Vector2(0.5, 0.5);
   m.userData.shrineEnv = true; m.userData.envDay = o.env ?? 0.7; m.userData.envNight = o.envNight ?? 1.1;
+  if (o.slabs) return slabMarble(S, m, o);
   const M = tex.metres;
   const L = o.lamps ? poolLight(S, o.lamps) : null;
   m.onBeforeCompile = (sh) => {
@@ -86,7 +92,43 @@ export function marbleMaterial(S, tex, o = {}) {
   return m;
 }
 
+function slabMarble(S, m, o) {
+  const q = { w: 1.2, d: 0.6, strip: 0.3, panel: 7.2, base: '#e6e2d8', dark: '#5c3a35', vein: 0.8, inlay: 0, joint: 0.0025, ...o.slabs }, f = (v) => Number(v).toFixed(5), c3 = (c) => `vec3(${new Color(c).toArray().map((v) => v.toFixed(4)).join(', ')})`, L = o.lamps ? poolLight(S, o.lamps) : null;
+  const inn = q.panel - q.strip, w = inn / Math.max(1, Math.round(inn / q.w)), d = inn / Math.max(1, Math.round(inn / q.d));
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uMaN = { value: S.U.noise }; if (L) sh.uniforms.uLampP = L.uniform;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw; uniform sampler2D uMaN; float maR = 0.2; vec2 maT = vec2(0.0); vec4 maC(vec2 q) { return clamp((texture2D(uMaN, q) - 0.5) * 2.1 + 0.5, 0.0, 1.0); }' + (L ? '\n' + L.head : ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + (L ? '\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);' : ''))
+      .replace('#include <map_fragment>', `{ vec2 p = vMw + vec2(${f(o.off?.[0] ?? 0)}, ${f(o.off?.[1] ?? 0)}); float px = max(length(fwidth(p)) * 0.7071, 1e-5), nr = 1.0 - smoothstep(0.006, 0.05, px);
+          vec2 pi = floor(p / ${f(q.panel)}), l = p - pi * ${f(q.panel)} - ${f(q.strip / 2)}; bool st = ${q.strip ? `l.x < 0.0 || l.y < 0.0 || l.x > ${f(inn)} || l.y > ${f(inn)}` : 'false'};
+          float row = floor(l.y / ${f(d)}), sh0 = ${q.bond ? `0.5 * mod(row, 2.0) * ${f(w)}` : '0.0'}; vec2 id = vec2(floor((l.x + sh0) / ${f(w)}), row), sf = vec2(l.x + sh0, l.y) - id * vec2(${f(w)}, ${f(d)}), ss = vec2(${f(w)}, ${f(d)});
+          if (st) { bool ax = l.x < 0.0 || l.x > ${f(inn)}; vec2 pc = floor(p / ${f(q.panel)} + 0.5), rel = p - pc * ${f(q.panel)}; float al = ax ? p.y : p.x; id = vec2(floor(al / 0.9), ax ? 77.0 : 78.0); sf = vec2(al - id.x * 0.9, (ax ? rel.x : rel.y) + ${f(q.strip / 2)}); ss = vec2(0.9, ${f(Math.max(q.strip, 0.001))}); pi = ax ? vec2(pc.x, 0.0) : vec2(0.0, pc.y); }
+          vec3 h = fract(sin(vec3(dot(id + pi * 31.0, vec2(12.99, 78.23)), dot(id + pi * 17.0, vec2(39.35, 11.13)), dot(id + pi * 23.0, vec2(73.1, 27.9)))) * 43758.55);
+          vec2 e2 = min(sf, ss - sf); float jd = min(e2.x, st ? 9.0 : e2.y); if (st) { float b = min(min(abs(l.x), abs(l.x - ${f(inn)})), min(abs(l.y), abs(l.y - ${f(inn)}))); jd = min(jd, b); }
+          // the stone: its own turn and place in the block
+          float an = h.x * 6.2832, ca = cos(an), sa = sin(an); vec2 s = mat2(ca, sa, -sa, ca) * (sf - ss * 0.5) + h.yz * 40.0;
+          vec4 a = maC(s * vec2(0.34, 0.035)), b = maC(s * vec2(0.5, 0.09) + a.rg * 0.05), c = maC(s * 1.9), big = maC(p * 0.021), mid = maC(p * 0.13);
+          float v1 = abs(a.r - 0.5 + (c.r - 0.5) * 0.05), v2 = abs(b.g - 0.47 + (c.r - 0.5) * 0.08), vw = 0.05 + 0.16 * b.b, vn = (0.75 * pow(smoothstep(vw + px, 0.0, v1), 1.6) * smoothstep(0.25, 0.75, a.b + (h.y - 0.5) * 0.6) + 0.35 * smoothstep(0.05 + px, 0.0, v2) * smoothstep(0.45, 0.75, b.r + (h.z - 0.5) * 0.4)) * ${f(q.vein)};
+          float cloud = (b.b - 0.5) * 0.13 + (a.g - 0.5) * 0.17 + (c.b - 0.5) * 0.06 * nr; vec3 col = st ? ${c3(q.dark)} : ${c3(q.base)};
+          col *= (st ? 0.8 : 0.9) + 0.13 * h.y; col *= mix(vec3(1.0), h.z < 0.25 ? vec3(0.965, 0.985, 1.0) : (h.z > 0.86 ? vec3(1.02, 0.985, 0.93) : vec3(1.0, 0.995, 0.97)), st ? 0.3 : 1.0); col *= 1.0 + cloud * (st ? 2.0 : 1.0);
+          col = mix(col, st ? col * 2.2 + 0.03 : col * vec3(0.5, 0.52, 0.56), min(1.0, vn) * 0.62); col = mix(col, col * vec3(1.02, 0.93, 0.78), smoothstep(0.6, 0.75, mid.g) * 0.5);
+          ${q.inlay ? `if (!st) { vec2 cd = e2; float sq = max(cd.x, cd.y) - ${f(q.inlay / 2)}; float on = smoothstep(px, -px, sq); col = mix(col, ${c3(q.dark)} * (0.75 + 0.5 * h.x) * (1.0 + cloud * 2.0), on); jd = mix(jd, abs(sq), step(sq, 0.01)); }` : ''}
+          // wear, dust, joints, a cracked corner on one slab in fourteen
+          float wear = smoothstep(0.35, 0.7, big.r * 0.6 + mid.r * 0.4); col *= 0.93 + 0.1 * wear;
+          float jw = ${f(q.joint / 2)} * (0.7 + 0.8 * mid.b), jn = (1.0 - smoothstep(jw - px * 0.5, jw + px, jd)) * min(1.0, jw * 2.2 / px), dust = smoothstep(0.02, 0.0, jd) * 0.22 * nr * (0.4 + c.g);
+          vec2 cc = vec2(h.x > 0.5 ? ss.x - sf.x : sf.x, h.y > 0.5 ? ss.y - sf.y : sf.y); float cr = step(h.z, 0.07) * step(cc.x + cc.y, 0.4) * smoothstep(0.0016 + px, 0.0, abs(cc.x * (0.8 + h.x) + cc.y - 0.17 - 0.05 * (c.r - 0.5) - 0.03 * b.b)) * min(1.0, 0.004 / px);
+          col = mix(col, vec3(0.17, 0.155, 0.135) * (0.7 + mid.r), max(jn * 0.8, cr * 0.7)); col = mix(col, vec3(0.42, 0.38, 0.32), dust);
+          diffuseColor.rgb *= col; maR = 0.05 + 0.24 * wear * (0.5 + c.g) + 0.12 * mid.g * mid.g + 0.5 * max(jn, dust) + 0.05 * vn;
+          maT = ((h.xy - 0.5) * 0.006 + (mid.gb - 0.5) * 0.006 + (c.rb - 0.5) * 0.002 * nr); vec2 ed = step(e2, vec2(0.0035)) * sign(sf - ss * 0.5); maT += ed * 0.03 * nr; }`)
+      .replace('#include <normal_fragment_maps>', '{ vec3 wn = vec3(maT.x, 0.0, maT.y); vec3 pv = mat3(viewMatrix) * wn; normal = normalize(normal + pv - dot(pv, normal) * normal); }')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * 2.0 * maR, 0.03, 1.0);');
+  };
+  const id = 'shrine-slabs-' + JSON.stringify(q) + (o.off ?? '') + (L ? L.head : ''); m.customProgramCacheKey = () => id; return m;
+}
+
+// alone in the part viewer: 12 x 12 m of a courtyard's floor
 export function build(ctx) {
-  const S = shrineShared(ctx);
-  return marbleMaterial(S, marblePaving(ctx.renderer));
+  const S = shrineShared(ctx), m = marbleMaterial(S, null, { slabs: { w: 0.6, d: 0.3, bond: true, strip: 0.15, panel: 6, inlay: 0.11, base: '#c3c0b8' }, env: 0.8, envNight: 1.2 }), g = new Mesh(new PlaneGeometry(12, 12).rotateX(-Math.PI / 2), m), G = new Group(); g.position.y = 0.02; g.receiveShadow = true; G.add(g);
+  G.userData.applyColors = (c, night) => { S.setNight(night); S.dress(G, night); }; return G;
 }
