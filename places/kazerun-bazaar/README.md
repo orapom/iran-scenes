@@ -61,6 +61,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | goods put out in the lanes | `goods/spill.js` | after `ava-1` |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | Berlian shopping complex, two skylit halls | `berlian.js` | today only; plan and roof from the satellite image, inside INFERRED |
+| stalls, rails of clothes, counters and benches in its halls, their visitors | `berlian-life.js` | today only; INFERRED from arcades of its kind |
 | Zeytoun, north-eastern part of Berlian, free-standing block | `mall.js` (corridors in `layout.js`, roof `flat`) | outlines from the satellite image, all the rest INFERRED |
 | start of North Shohada Street, corner building, glass block, planted triangles | `north-street.js` | today only, after three photos of 2023 and the image |
 | corner building, glass block | `corner-building.js`, `glass-block.js` (with `north-kit.js`) | after `com-north-shohada-street-of-kazerun, -1` and the satellite outline; outside only |

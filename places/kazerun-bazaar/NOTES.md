@@ -137,7 +137,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 ## Berlian
 - Outline: OSM way «مجتمع تجاری برلیان», about 49 x 66 m, moved some 10 m to the image. On the image its south-western part has two dark ribbed skylights side by side, corners about (3, 138), (10, 131), (-8, 114), (-14, 122) and (12, 128), (18, 121),
   (1, 105), (-6, 113): each about 24 x 9.5 m with a pale strip of 3.3 m between them, running south-west to north-east. A pale roof some 4 m wide passes their south-western end from Bazar-e Now, about (-20, 125) to (-8, 114). B.
-- INFERRED (no photo found): everything under the roof, the heights, two storeys, gallery, stair, shops, the door from the passage. The north-eastern part under grey roofs is not built.
+- INFERRED (no photo found): everything under the roof, the heights, two storeys, gallery, stair, shops, stalls and benches in the halls, the clad columns, the door from the passage. The north-eastern part under grey roofs is not built.
 
 ## Zeytoun and the rest of Berlian
 - Names: OpenStreetMap ways «مجتمع تجاری زیتون» and «مجتمع تجاری برلیان». Outlines of the flat grey roofs on the satellite image (B, about 2 m, east/north): Zeytoun (8.2, 88.4), (26.6, 105.6), (33, 110), (41.5, 106.5), (45.4, 99.5), (43, 89.5), (17.8, 71.5), (9.7, 77.7); Berlian's north-eastern part (0.2, 141.8), (8, 152.4), (31.5, 170.5), (55, 141), (36, 118), (28, 111), (22.2, 119). The OSM way of Zeytoun lies up to 12 m off and takes in a pale building that is not under the same roof.

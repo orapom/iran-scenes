@@ -7,6 +7,7 @@ import { mats } from './mats.js';
 import { shop } from './shops.js';
 import { front, BE, beWorld, inBerlian } from './layout.js';
 import { tube, fan } from './prayer-kit.js';
+import { berlianLife } from './berlian-life.js';
 export const meta = {
   id: 'kazerun-bazaar/berlian', name: { fa: 'مجتمع تجاری برلیان، دو تالار نورگیردار (درون آن حدسی است)', en: 'Berlian shopping complex, the two skylit halls (inside inferred)' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
   size: { w: 33, d: 27, h: 9.4 }, sources: ['places/kazerun-bazaar/NOTES.md#berlian'], budget: { tris: 60000 },
@@ -49,6 +50,7 @@ export function berlian(B, open = []) {
   // outside
   const OUT = { col: [0.74, 0.68, 0.56], sky: 0.9, lamp: 0.1 }; W.quad([-E, 0, D], [E, 0, D], [E, H + 0.7, D], [-E, H + 0.7, D], OUT); W.quad([E, 0, -D], [-E, 0, -D], [-E, H + 0.7, -D], [E, H + 0.7, -D], OUT); W.quad([E, 0, D], [E, 0, -D], [E, H + 0.7, -D], [E, H + 0.7, D], OUT);
   W.quad([-E, 3.4, -D], [-E, 3.4, D], [-E, H + 0.7, D], [-E, H + 0.7, -D], OUT); for (const [a, b] of [[5, D], [-D, -5]]) W.quad([-E, 0, a], [-E, 0, b], [-E, 3.4, b], [-E, 3.4, a], OUT); for (const [z0, z1] of [[-D, -D + 0.25], [D - 0.25, D]]) L.of('house').box(0, H + 0.35, (z0 + z1) / 2, 2 * E, 0.35, 0.25, { ...RO, skip: '' });
+  berlianLife(L);
   for (const [k, b] of Object.entries(L.b)) move(B.of(k), b);
   // ground floor: real shops with their wares, both long sides
   for (const e of [-1, 1]) for (let i = 0; i < N; i++) { const a = beWorld(-U + i * bay, e * C), b = beWorld(-U + (i + 1) * bay, e * C), f = front(...(e < 0 ? [a, b] : [b, a]), { lane: 'berlian-hall', side: e, i, depth: 4.4, indoor: true, trade: ['clothes', 'shoes', 'cloth', 'clothes', 'gold', 'shoes', 'clothes', 'cloth'][(i * 3 + (e > 0 ? 1 : 0)) % 8], seed: 2300 + i * 41 + (e > 0 ? 500 : 0) }), o = shop(B, f, 'shed', { sky: 0.5 }); if (o) open.push(o); }

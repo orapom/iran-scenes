@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-first pass, the halls of Berlian furnished, the seminary's hall deeper
+- **Added (today):** `berlian-life.js`: rails of clothes, tables of folded cloth, glass counters, dummies and steel benches down the middle of the two halls, granite feet and caps on the columns, frames, coolers and fire boxes on the end wall; 22 visitors who stand or sit and ten who walk. All of it is INFERRED: no photo of the inside was found.
+- **Changed:** the arched recesses of the hall under the seminary's dome are 0.42 m deep (they were 0.22 and faded into the wall), with a plain moulding at their springing and under the bowl; cushions stand in the recesses. INFERRED as before.
+- **Reviewed by:** answers finding 10 of the scoring of pass 37 in part; checked by the builder. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600, best of three rounds, this pass / pass 40: opening view 5.4 / 5.4 ms, hall of Berlian 4.7 / 4.4, seminary hall 5.1 / 5.1. Walking test: every place reached before is still reached, 376 of 657 shops.
+- **Left:** upper shop fronts of Berlian are flat; the caravanserai's court, the town mosque and the telegraph rooms of the 1920s are still bare.
+
 ## 2026-12-23: fortieth pass, the monument at its size, traffic round Shohada Square
 - **Added (today):** `traffic.js`: eleven saloons and taxis that drive on the right, round the garden anticlockwise and between South and North Shohada Street, and `rider.js`: five men on motorcycles, in a riding pose made for them. They wait for one another and for the visitor. Number, speeds and exact lines are INFERRED.
 - **Changed:** the monument is about 19.5 m high above its steps and 9 to 10 m across (it was 14 and 7 m), its steps 12.2 m: an estimate from two photos, see NOTES. The nine cars that stood in the roadway round the island and the standing row in the driving lanes at the start of North Shohada Street are gone.

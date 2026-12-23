@@ -3,6 +3,7 @@
 import { bathers } from './bath.js';
 import { travellers } from './serai.js';
 import { clerks } from './telegraph.js';
+import { berlianFolk, berlianWays } from './berlian-life.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
@@ -72,6 +73,7 @@ export function folk(ctx, shops, old, camera) {
     const c = Math.cos(yaw), s = Math.sin(yaw), add = (a, b, turn, outfit) => still.push({ x: x + a * c + b * s, y: 0.02, z: z - a * s + b * c, rot: yaw + turn, pose: 'stand', outfit });
     if (r() < 0.55) add((r() - 0.5) * 1.6, -1.25, (r() - 0.5) * 0.6, r() < 0.7 ? 'shirt' : 'tshirt'); for (let i = 0, n = Math.floor(r() * 2.4); i < n; i++) add(-0.9 + i * 0.95 + r() * 0.3, 1.5 + r() * 0.3, Math.PI + (r() - 0.5) * 0.7, r() < 0.6 ? 'chador' : pickMix(r, mix));
   }
+  if (!old) { still.push(...berlianFolk()); for (const q of berlianWays()) for (let i = 0; i < 5; i++) { const s = 1.5 + i * (q.len - 3) / 5 + r(), dir = i % 2 ? 1 : -1, t = dir * 0.45, p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0.02, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); } }   // in the halls of Berlian
   if (old) still.push(...bathers(), ...travellers(), ...clerks());
   if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
