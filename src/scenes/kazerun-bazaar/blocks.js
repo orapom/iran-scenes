@@ -6,6 +6,7 @@ import { Bufs, hex } from './geo.js';
 import { mats } from './mats.js';
 import { ALLEYS, LANES, STREETS, PLACES, distTo, inside, free } from './layout.js';
 import { reserved } from './old-town.js';
+import { houseWall } from './house-wall.js';
 import { rng } from '../../tex.js';
 
 export const meta = {
@@ -35,7 +36,9 @@ export function houses(M, old) {
   };
   const block = (b, x, z, w, d, h, col, para = 0.45) => {   // walls, roof, parapet
     const P = (u, y, v) => { return [x + u * CO + v * SI, y, z - u * SI + v * CO]; }, W = w / 2, D = d / 2, o = { col }, y = h - para, k = b.of('house');
-    for (const [a, c, e, f] of [[-W, D, W, D], [W, -D, -W, -D], [W, D, W, -D], [-W, -D, -W, D]]) { k.quad(P(a, 0, c), P(e, 0, f), P(e, h, f), P(a, h, c), { ...o, sky: [0.6, 0.6, 1, 1] }); k.quad(P(e * 0.96, y, f * 0.96), P(a * 0.96, y, c * 0.96), P(a, h, c), P(e, h, f), o); }
+    for (const [a, c, e, f] of [[-W, D, W, D], [W, -D, -W, -D], [W, D, W, -D], [-W, -D, -W, D]]) { k.quad(P(a, 0, c), P(e, 0, f), P(e, h, f), P(a, h, c), { ...o, sky: [0.6, 0.6, 1, 1] }); k.quad(P(e * 0.96, y, f * 0.96), P(a * 0.96, y, c * 0.96), P(a, h, c), P(e, h, f), o);
+      if (old || h < 3) continue; const A = P(a, 0, c), Z = P(e, 0, f), L = Math.hypot(Z[0] - A[0], Z[2] - A[2]), m = [(A[0] + Z[0]) / 2 - (Z[2] - A[2]) / L * 1.2, (A[2] + Z[2]) / 2 + (Z[0] - A[0]) / L * 1.2]; if (L < 2) continue;   // a wall that looks on an open square, or an upper floor that rises over its neighbours
+      const low = PLACES.some((p) => ['parking', 'hosseiniyeh-square', 'abuzar-parking'].includes(p.id) && [0, 1.6, 3.4].some((k) => inside(p.poly, m[0] + (m[0] - (A[0] + Z[0]) / 2) / 1.2 * k, m[1] + (m[1] - (A[2] + Z[2]) / 2) / 1.2 * k))); if (low || h > 6) houseWall(b, [A[0], A[2]], [Z[0], Z[2]], h, Math.abs(Math.round(m[0] * 7 + m[1] * 13)) % 997 + 1, { low, col }); }
     k.quad(P(-W, y, D), P(W, y, D), P(W, y, -D), P(-W, y, -D), { col: col.map((c, i) => c * [0.97, 0.95, 0.92][i]) });
   };
   function house(a, b, w, d) {

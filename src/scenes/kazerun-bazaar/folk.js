@@ -28,6 +28,15 @@ function stools(ctx, seats) {
   seats.forEach(([x, y, z, yaw], i) => { const o = { yaw, col: STOOL[i % 4], sky: 0.3, lamp: 0.8 }, c = Math.cos(yaw), s = Math.sin(yaw); k.box(x, y + 0.41, z, 0.36, 0.045, 0.34, { ...o, skip: '' }); for (const a of [-1, 1]) for (const b of [-1, 1]) { const f = (q, h) => [x + a * q * c + b * q * s, y + h, z - a * q * s + b * q * c]; k.bar(f(0.18, 0), f(0.14, 0.42), 0.035, o); } });
   if (seats.length) B.meshes(mats(ctx), g); g.traverse((m) => { m.userData.noCollide = true; }); return g;
 }
+// the thin plastic bags of a day's shopping, in the right hand of some who stand (negah-2)
+const BAG = [[0.02, 0.02, 0.022], [0.02, 0.02, 0.022], [0.55, 0.56, 0.55], [0.12, 0.3, 0.42], [0.5, 0.12, 0.14]];
+function bags(ctx, people) {
+  const B = new Bufs(), k = B.of('cloth'), g = new Group(); let i = 0;
+  for (const p of people) { if (p.pose !== 'holdBag') continue; const c = Math.cos(p.rot), s = Math.sin(p.rot), at = (a, b) => [p.x - 0.27 * c + 0.05 * s + a * c + b * s, p.z + 0.27 * s + 0.05 * c - a * s + b * c], y = (p.y || 0) + 0.24, o = { sky: 0.45, lamp: 0.65 }, col = BAG[i++ % 5], h = 0.34 + (i % 3) * 0.05;
+    k.sheet(9, 6, (u, v) => { const t = u * 6.2832, w = [0.05, 0.13, 0.145, 0.13, 0.09, 0.045, 0.02][Math.round(v * 6)] * (1 + 0.1 * Math.sin(t * 3 + i + v * 5)), q = at(Math.cos(t) * w * 0.55, Math.sin(t) * w); return { p: [q[0], y + v * h, q[1]], uv: [u, v], ...o }; }, { col, flip: true });
+    for (const e of [-1, 1]) { const a = at(0, e * 0.015), b = at(0, 0); k.bar([a[0], y + h - 0.02, a[1]], [b[0], y + h + 0.16, b[1]], 0.014, { col, ...o }); } }
+  if (i) B.meshes(mats(ctx), g); g.traverse((m) => { m.userData.noCollide = true; }); return g;
+}
 export function folk(ctx, shops, old, camera) {
   const seats = [], r = rng(old ? 31 : 30), mix = old ? OLD : TODAY, walk = [], still = [], W = [], yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   for (const l of LANES) {
@@ -36,7 +45,7 @@ export function folk(ctx, shops, old, camera) {
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
-    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : old && (s.trade || f.trade) === 'cloth' ? 0.75 : 1.75 + r() * 0.7); const sit = r() < 0.48; if (sit && !old) seats.push([p[0], s.sill, p[1], s.yaw]); still.push({ x: p[0], y: s.sill + (sit && !old ? 0.46 : 0), z: p[1], rot: s.yaw + (r() - 0.5) * (sit ? 0.5 : 1), pose: sit ? (old ? 'sitCross' : 'sitLedge') : r() < 0.15 && !old ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
+    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : old && (s.trade || f.trade) === 'cloth' ? 0.75 : 1.75 + r() * 0.7); const sit = r() < 0.48; if (sit && !old) seats.push([p[0], s.sill, p[1], s.yaw]); still.push({ x: p[0], y: s.sill + (sit && !old ? 0.46 : 0), z: p[1], rot: s.yaw + (r() - 0.5) * (sit ? 0.5 : 1), pose: sit ? (old ? 'sitCross' : 'sitLedge') : r() < 0.15 && !old ? 'phone' : r() < 0.3 ? 'armsFolded' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
@@ -51,7 +60,7 @@ export function folk(ctx, shops, old, camera) {
     for (let i = 0, n = id === 'main-1' ? 26 : 8; i < n; i++) {
       const far = 0.6 + 6.2 * r() ** 0.8, u = (r() - 0.5) * 2 * (hw + far * 0.55), go = r(), face = go < 0.42 ? Math.atan2(-a, -b) : go < 0.7 ? Math.atan2(a, b) : r() * 6.28, m = r() < 0.55 ? 2 : r() < 0.5 ? 3 : 1;
       for (let j = 0; j < m; j++) { const e = u + (j - (m - 1) / 2) * 0.62, d = far + r() * 0.3, p = [x + b * e + a * d, z - a * e + b * d]; if (streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.55)) continue;
-        still.push({ x: p[0], y: 0.12, z: p[1], rot: face + (m > 1 && go > 0.7 ? (j - (m - 1) / 2) * -1.1 : 0) + (r() - 0.5) * 0.4, pose: r() < 0.05 ? 'phone' : 'stand', outfit: r() < 0.6 ? 'chador' : pickMix(r, mix) }); }
+        still.push({ x: p[0], y: 0.12, z: p[1], rot: face + (m > 1 && go > 0.7 ? (j - (m - 1) / 2) * -1.1 : 0) + (r() - 0.5) * 0.4, pose: m > 1 && go > 0.7 ? 'talk' : r() < 0.05 ? 'phone' : 'stand', outfit: r() < 0.6 ? 'chador' : pickMix(r, mix) }); }
     }
   }
   if (!old) for (const [x, z, a, b, w] of pavement) for (let i = 0, n = 1 + Math.floor(r() * 2.6); i < n; i++) {   // the crowd before the front, mostly women in black chadors (negah-2)
@@ -64,11 +73,12 @@ export function folk(ctx, shops, old, camera) {
     if (r() < 0.55) add((r() - 0.5) * 1.6, -1.25, (r() - 0.5) * 0.6, r() < 0.7 ? 'shirt' : 'tshirt'); for (let i = 0, n = Math.floor(r() * 2.4); i < n; i++) add(-0.9 + i * 0.95 + r() * 0.3, 1.5 + r() * 0.3, Math.PI + (r() - 0.5) * 0.7, r() < 0.6 ? 'chador' : pickMix(r, mix));
   }
   if (old) still.push(...bathers(), ...travellers(), ...clerks());
-  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
+  if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
+  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
   let tick = 0;
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {
-    groups: [A.group, B.group, stools(ctx, seats)], A, B,
+    groups: [A.group, B.group, stools(ctx, seats), bags(ctx, still)], A, B,
     update(t, dt, cam) {
       const people = A.people; tick++; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
         const p = people[i], w = W[i]; if (!w) continue;

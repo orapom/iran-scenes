@@ -11,6 +11,7 @@ import { COLS } from './car.js';
 import { park } from './fleet.js';
 import { garden, gardenPosts } from './garden.js';
 import { squareStreet, streetPosts } from './square-street.js';
+import { atWest } from './west-corner.js';
 import { upper, gates } from './bazaar-front.js';
 import { rng } from '../../tex.js';
 
@@ -35,7 +36,7 @@ export function streets(B, old) {
     f.cream = !old && me.id === 'shohada' && f.x > ROUND.c[0] + 20 && f.z > -108; clearOf([f], built); if (f.depth) built.push(f);
     const o = shop(B, f, 'shed', { sky: 1, old }); if (o) open.push(o);
     if (f.cream) { upper(B, f, seed); return; }   // the bazaar's own front
-    if (old || !f.depth || (seed * 31) % 100 < 35) return;
+    if (old || !f.depth || (seed * 31) % 100 < 35 || atWest(f.x, f.z)) return;
       // the upper storey
     const P = (u, y, d = 0) => [f.x + f.R[0] * u - f.out[0] * d, y, f.z + f.R[1] * u - f.out[1] * d], c = WALLS[seed % WALLS.length], h = 7.6 + (seed % 5) * 0.18, hw = f.w / 2, y0 = 4.24, w = { col: c, sky: 1, lamp: 0.2 };
     p.quad(P(-hw, y0, -0.25), P(hw, y0, -0.25), P(hw, h, -0.25), P(-hw, h, -0.25), w); p.quad(P(hw, y0, 4.4), P(-hw, y0, 4.4), P(-hw, h, 4.4), P(hw, h, 4.4), w); p.quad(P(-hw, y0, 4.4), P(-hw, y0, -0.25), P(-hw, h, -0.25), P(-hw, h, 4.4), w); p.quad(P(hw, y0, -0.25), P(hw, y0, 4.4), P(hw, h, 4.4), P(hw, h, -0.25), w); p.quad(P(-hw, h, -0.25), P(hw, h, -0.25), P(hw, h, 4.4), P(-hw, h, 4.4), w); p.quad(P(-hw, y0, 0), P(hw, y0, 0), P(hw, y0, -0.25), P(-hw, y0, -0.25), { ...w, sky: 0.5 });

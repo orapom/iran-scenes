@@ -196,3 +196,11 @@ Satellite image and OpenStreetMap laid under the site map; coordinates east, nor
 ## The board under the white vault
 - `com-kazerunhistoricalbazaar` (16 Jun 2024) shows, under the crown of a white vaulted lane, a yellow board in a black frame reading «بازار مصلائی» in dark red and «خوش‌آمدید» in black (read off the photo). The lane is laid with
   maroon and cream tiles in waving columns. The photo does not say which lane it is; it is taken here for the white vault of the main lane, INFERRED.
+
+## West corner
+Behind the monument in `com-shohada-square-of-kazerun-10`, left to right: a front of two storeys wrapped in dark green-black net with white-plastered higher walls and a tank
+behind it; a tan brick block of three upper storeys, arched windows in pairs, a band of diamonds, a stair tower a little higher on its right; a narrow grey-white front with strips of
+windows and a framed board on its roof; a guyed lattice mast above the net. INFERRED from the picture: the camera stood near the south corner of the square (about 140 W, 22 N of the
+scene's origin, from the bearings of the monument, the glass block and the bazaar's north end; these agree only to about 5 degrees). The bearings of the net (31 to 38 degrees west of
+north) and of the brick block (26 to 30) then fall on the square's edge between South Shohada and Salman Farsi Street, where OpenStreetMap has a supermarket, a restaurant and a
+fast-food shop. Heights from their angle at about 120 m: net 9 to 9.5 m, brick 12 to 13.6 m, mast about 31 m. Places good to about 6 m, the mast to about 20 m.
