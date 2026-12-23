@@ -6,6 +6,7 @@ different reviewers and mostly for whole scenes: read them as a hint only.
 
 | Date | Way | Where | What it gave | When to use it |
 |---|---|---|---|---|
+| 23 Dec 2026 | Colours compared as ratios (blue to green, red to green, dark to bright) between photo and frame, so that exposure drops out | Nazar Garden | all foliage was far too yellow (blue/green 0.36-0.41, photos 0.66-0.73), which earlier passes had only called "a little yellow" | plants, stone, ground: before tuning any colour by eye |
 | 23 Dec 2026 | Tile patterns drawn by rule (touching circles that turn by turns, then the largest gap filled first with a twig and a flower); muqarnas as one net of shared ribs, open edges counted in node | shrine library | blind scores: haft-rang tile 3.5/3 to 6.5/6 in about 25 minutes, muqarnas hoods 3/2.5 to 5/4.5, without gaps | tiled or gilded shrines and mosques |
 | 23 Dec 2026 | A building's outline laid over several satellite pictures; tall shafts (foot and top both visible) give each picture's lean and offset | Shrine of Sayyid Ala al-Din Husayn | a cut corner of 10.6 m that six passes had missed | outlines of tall or crowded buildings |
 | 23 Dec 2026 | Mirror work: the sparks as points kept one or two pixels wide, in cells that double with distance | the same shrine's halls | nearer to the photos than finer facets, by its session's own look; not scored yet | mirrored rooms seen from several distances |
@@ -37,6 +38,8 @@ Five passes missed whole courts because the list of parts came from articles and
   paths on the middle of paved ways, let the crowd walk an hour against the walls and kerbs, and walk into the low walls yourself. Holy places first.
 - After changing a library compare the shaders' text and the geometry of its present callers, old and new, in node: a second shows that they are
   untouched; pictures cannot, because people and leaves move.
+- A blind review leaks through the notes: give the reviewer the NOTES.md of the live version for both, not the new one. What it finds worse than live is
+  mended before publishing (Nazar Garden).
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
 - Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
   side no review view looked at.
