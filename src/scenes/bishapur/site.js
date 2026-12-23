@@ -4,6 +4,7 @@
 import { DEM } from './dem.js';
 import { digDist, digRise } from './dig.js';
 import { STATE, ditch } from './outline.js';
+import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
 import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp } from './gorge/plan.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
@@ -60,15 +61,15 @@ function vnoise(x, z) {
 }
 export function fbm(x, z, oct = 4) { let s = 0, a = 0.5, f = 1; for (let k = 0; k < oct; k++) { s += vnoise(x * f, z * f) * a; f *= 2.03; a *= 0.5; } return s; }
 
-// the river bed: a polyline along the city's NW and N side and into the gorge (from the satellite picture; from the museum up the
-// gorge it is gorge/plan.js's thread of water)
-export const RIVER = [[-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], ...THREAD.map(([x, z]) => [x, z]), [1900, -540]];
+// the river, W to E: down the plain, along the city (bank/course.js: traced on the satellite picture, 23 Dec 2026) and up the gorge (gorge/plan.js)
+export const RIVER = [...WEST, ...COURSE.map(([x, z]) => [x, z]), ...THREAD.slice(4).map(([x, z]) => [x, z]), [1900, -540]];
 // where it was drawn until 22 Dec 2026: only so that the trees set out along it keep their number (landscape.js)
 export const RIVER0 = [[-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356], [640, -345], [760, -330], [880, -300], [1000, -290], [1200, -320], [1500, -380], [1900, -470]];
-function riverDist(x, z) {
-  let best = 1e9;
-  for (let k = 0; k < RIVER.length - 1; k++) {
-    const [ax, az] = RIVER[k], [bx, bz] = RIVER[k + 1], dx = bx - ax, dz = bz - az;
+const DOWN = [...WEST, ...COURSE.slice(0, 4)], UP = [...COURSE.slice(-6), ...THREAD.slice(4), [1900, -540]];
+function riverDist(x, z) {   // (beside the city the river has its own shape: riverY)
+  let best = 1e9; const P = x < -845 ? DOWN : x > 500 ? UP : null; if (!P) return best;
+  for (let k = 0; k < P.length - 1; k++) {
+    const [ax, az] = P[k], [bx, bz] = P[k + 1], dx = bx - ax, dz = bz - az;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
   }
@@ -194,13 +195,14 @@ export function groundY(x, z) {
   // (complete: level streets, no mounds, no digs, the ditch open)
   const whole = STATE.complete, dd = digDist(x, z), dug = dd >= 2.7 ? 0 : dd <= 0 ? 1 : 1 - dd / 2.7;
   if (whole) h += ((fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.12) * city + ditch(x, z);
-  else h += ((fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5) * city * (1 - 0.75 * dug);
+  else h += ((fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5) * city * (1 - 0.75 * dug) * (1 - flatBank(x, z));   // (the field runs level to the river's cut bank: P1 fig. 6)
   // the open street round the columns is level and trodden
   const st = Math.max(0, 1 - d0 / 14); h = h * (1 - st * st) + 0 * st * st;
   // the unexcavated field stands ~1.4 m over the dug floors (dig.js)
   if (!whole) h += digRise(x, z, dd);
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
-  const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k); }
+  const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k) * (1 - share(x)); }
+  h = riverY(x, z, h, fbm);
   if (gw > 0) h += (gorgeY(x, z, rock, fbm) - h) * gw;   // Tang-e Chogan has its own floor, banks and cliff feet
   // the temple's pit (turned with the grid; rebuilt in the temple's pass 1): under the court and the walls (outer
   // square 20.4 m) the ground sinks below the paving; round the walls a walk ~3.4 m over the court floor (the walls

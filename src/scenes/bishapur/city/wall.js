@@ -25,12 +25,15 @@ function outline(line, K, skip) {
     const [ax, ay] = line[i], [bx, by] = line[i + 1], L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, nx = dy, ny = -dx, n = Math.max(1, Math.round(L / K.pitch)), p = L / n;
     const put = (s, e, k) => { const u = ax + dx * s, v = ay + dy * s; o.push({ out: [u + nx * (K.half + e), v + ny * (K.half + e)], in: [u - nx * K.half, v - ny * K.half], s: (o.length ? 0 : 0) + s + i * 1000, k, cut: skip(u, v) }); };
     put(i ? 0.01 : 0, 0, -1);
-    for (let k = 0; k < n; k++) { const c = p * (k + 0.5), r = Math.min(K.r, p / 2 - 0.25); if (c - r > 2.5) { const m = Math.ceil((p - 2 * r) / 4); for (let q = 1; q < m; q++) put(p * k - (p / 2 - r) + (p - 2 * r) * q / m + (k ? 0 : (p / 2 - r)) * 0, 0, -1); } for (let q = 0; q <= 12; q++) { const a = Math.PI * (1 - q / 12); put(c + r * Math.cos(a), r * Math.sin(a), i * 100 + k); o[o.length - 1].sc = c + i * 1000; } }
+    for (let k = 0; k < n; k++) { const c = p * (k + 0.5), r = Math.min(K.r, p / 2 - 0.25); if (c - r > 2.5) { const m = Math.ceil((p - 2 * r) / 4); for (let q = 1; q < m; q++) { const at = p * k - (p / 2 - r) + (p - 2 * r) * q / m; if (at > 0.5) put(at, 0, -1); } } for (let q = 0; q <= 12; q++) { const a = Math.PI * (1 - q / 12); put(c + r * Math.cos(a), r * Math.sin(a), i * 100 + k); o[o.length - 1].sc = c + i * 1000; } }
+    { const r = Math.min(K.r, p / 2 - 0.25), g = p / 2 - r, m = Math.ceil(g / 4); for (let q = 1; q < m; q++) put(L - g + g * q / m, 0, -1); }   // (the last stretch too, or a gate in it was walled up)
     put(L - 0.01, 0, -1);
   }
   for (let i = 1; i < o.length; i++) if (o[i].s < o[i - 1].s) o[i].s = o[i - 1].s;
   return o;
 }
+// the towers' middles round the whole wall, as outline() sets them: [u, v, radius] (explore mode: they are in the way)
+export const towers = () => [[RAMPART, KIND.rampart], [WALL, KIND.wall]].flatMap(([line, K]) => line.slice(1).flatMap(([bx, by], i) => { const [ax, ay] = line[i], L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, n = Math.max(1, Math.round(L / K.pitch)), p = L / n; return Array.from({ length: n }, (_, k) => [ax + dx * p * (k + 0.5) + dy * K.half, ay + dy * p * (k + 0.5) - dx * K.half, Math.min(K.r, p / 2 - 0.25)]); }));
 export function cityWall(era) {
   const complete = era === 'complete', G = new Group(); G.name = 'city-wall';
   const rt = rubbleTex(512), mat = new MeshStandardMaterial({ color: new Color(complete ? '#fff1da' : '#fff4e0').multiplyScalar(complete ? 1.42 : 1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });

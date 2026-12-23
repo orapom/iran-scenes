@@ -4,6 +4,24 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The river and the city's edge (city-outline, pass 1)
+The river W of the museum was drawn up to ~335 m from its real course, so the city lacked its whole north-west bulge. River, bank, wall and map now follow the satellite picture and the published survey plan.
+- **River** (new folder `bank/`): the course traced on the satellite picture (z18), with its pale gravel bed, 15 to 130 m wide, a low green terrace at the N bend and the far bank; down the plain to x -1900 as well.
+- **The cut bank** (`bank/face.js`, `bank/ground.js`): the city stands on an upright bank of earth and pebbles over the water (P1 fig. 6, a photo of it found in this pass), 3 to 5 m high, with bites, turf over its lip and fallen earth at its foot.
+- **Plants** (`bank/plants.js`): 1173 shrubs and small trees of the N and W field each where the satellite picture has a dark spot; brown tamarisk and willows on the far bank, dry stalks at the lip, today's orchards in rows.
+- **The field and the plain** (`landscape.js`): the N and W greener, today's tracks on it; the plain in crooked parcels with hedges and orchards tree by tree, before in square blocks. The ground's close relief no longer breaks into pixel rings. This changes the ground near the columns a little too.
+- **The city of 270** (`outline.js`, `city/plan.js`, `city/wall.js`): the wall follows the river 15 m behind the bank's edge, the SE side runs 38 degrees off E and the SW side 35 off N as they really do (the S corner was some 100 m off), 4.55 km round; the ditch ~40 m wide; houses fill the
+  ground won; the NW gate stands at the head of the ancient bridge, the SW gate where today's track crosses the ditch. All houses that stood before are the same. A gate could be walled up by the wall's own last stretch: mended. From high up the shadows no longer lie on one square of the city only.
+- **On foot:** the whole N and W of the city, the bank, the gravel and the far side; in 270 the streets there, out through the bridge gate and the SW gate. The houses there cannot be entered.
+- **Site map:** the audit's names and flags mended (Islamic-period rooms, mosque and school, postern, doubted street, museum as an outside only); 22 more places known but not built, each with its era; river, wall, tracks, ditches redrawn.
+- Tested: 57 of 57 map jumps in both states; the ground under foot against the drawn one at 160 places, 3 cm off on average; walks along the bank, down at the bend, through both gates; today / complete switch 6 of 6 and the phone looked at, both before the second round; console clean.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-0642-opus-before.md`, `reviews/2026-12-23-0726-opus-after.md` (first round), `reviews/2026-12-23-0742-opus-after.md` (as it ships). Realism/accuracy: city-outline today 3.5/3, then 4.5/5, then 4.5/5; complete 4/4, 5/5.5, 5/5.5;
+  whole today 5/5.5, 5.5/6, 5.5/6; whole complete 4.5/5, 5/5.5, 5/5.
+- **Done differently:** a source article's own pictures were taken out of its PDF: the only photo of the bank, an old aerial photo with measured distances, and a measured drawing of the columns. The second round after the first review mended what it named, but the score did not move, as in the gorge.
+- **Left, worst first:** the bank still tidier than the photo's, without hanging plants, and little of it seen from the bend's review spot; the water flat, without ripples from afar; no wall traces, mounds and trenches on the field (part walls-and-digs); the house in the bend; the bridge itself (part bridges); the 270 wall one repeated
+  stone picture, bare inside. Not known, so not shown: where the river ran in 270 (P1 thinks farther N), what stood on the ground won, the SE gate's place. The ditch and bank SE and SW are cut in 270 only. The rooms round the columns still stand in 270 although they are later (part columns-surroundings).
+- **Frame time:** opening view as before; by the river 12.2-12.5 ms against 7.6-8.9 (numbers in the README).
+
 ## 2026-12-23: Tang-e Chogan, pass 4
 The N mountain's rock, the trees and the river bed made anew. **No figure is carved yet:** the reliefs have their own parts after this one.
 - **N mountain** (new `gorge/face-map.js`; `dome.js`, `cliff.js`, `cliff-material.js`, `plan.js`): wall and face now share one relief 800 x 160 m at 0.2 m, drawn by the graphics card and read back: slanting beds broken into blocks, ledges,

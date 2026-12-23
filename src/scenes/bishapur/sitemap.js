@@ -6,6 +6,7 @@
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
 import { SCARP, RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
+import { COURSE, WEST, TRACKS } from './bank/course.js';
 import { US, VS, MAINU, MAINV, RING, WALL, GATES, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
@@ -22,7 +23,7 @@ const rooms = (x, z, n, len) => [[0, 0], [len, 0], [len, n * 3], [0, n * 3]].map
 
 // a street line's stretches inside the walls, 12 m clear of them
 const inside = (f, a, b) => { const o = []; let s = null, e = null; for (let t = a; t <= b; t += 4) { const p = f(t), k = inPoly(RING, p[0], p[1]) && !(p[0] > 430 && p[0] < 668 && p[1] > 66 && p[1] < 236); if (k) { s ??= t; e = t; } else if (s !== null) { o.push([s, e]); s = null; } } if (s !== null) o.push([s, e]); return o.filter(([p, q]) => q - p > 40).map((r) => r.map((t) => xz(...f(t)).map(r1))); };
-const streets = [...US.map((u) => [u, (t) => [u, t], -505, 505, 'u']), ...VS.map((v) => [v, (t) => [t, v], -795, 700, 'v'])].flatMap(([c, f, a, b, k]) => inside(f, a, b).map((line, i) => { const main = c === (k === 'u' ? MAINU : MAINV); return { id: `street-${k}${c}-${i}`, name: main ? (k === 'u' ? { fa: 'خیابان اصلی دوم', en: 'Second main street' } : { fa: 'خیابان اصلی از دروازهٔ جنوبی', en: 'Main street from the south gate' }) : { fa: 'خیابان شهر (خط آن روی زمین)', en: 'City street (its line in the ground)' }, kind: 'street', floor: '*', width: main ? 11 : 5.5, line }; }));
+const streets = [...US.map((u) => [u, (t) => [u, t], -560, 600, 'u']), ...VS.map((v) => [v, (t) => [t, v], -795, 700, 'v'])].flatMap(([c, f, a, b, k]) => inside(f, a, b).map((line, i) => { const main = c === (k === 'u' ? MAINU : MAINV); return { id: `street-${k}${c}-${i}`, name: main ? (k === 'u' ? { fa: 'خیابان اصلی به سوی پل', en: 'Main street towards the bridge' } : { fa: 'خیابان از دروازهٔ جنوب غربی (در بودنش تردید هست)', en: 'Street from the SW gate (doubted)' }) : { fa: 'خیابان شهر (خط آن روی زمین)', en: 'City street (its line in the ground)' }, kind: 'street', floor: '*', width: main ? 11 : 5.5, line }; }));
 const gateAt = (id) => { const g = GATES.find((q) => q.id === id), [x, z] = xz(...g.at); return [r1(x), r1(z)]; };
 const sq = ([x, z], r) => box([x, z], -r, -r, r, r);
 
@@ -52,8 +53,8 @@ export const sitemap = {
     // ---- the columns and the ruins round them
     { id: 'columns', name: { fa: 'ستون‌های یادبود شاپور', en: 'Votive columns' }, kind: 'hall', floor: 'g', built: true, part: 'bishapur/columns', poly: box([0, 0], -3.5, -1.7, 3.5, 1.7), goto: { pos: [-12, null, -3], yaw: rad(100), pitch: 0.16 } },
     { id: 'crossing', name: { fa: 'چهارراه خیابان‌های اصلی', en: 'Crossing of the main streets' }, kind: 'street', floor: 'g', built: true, poly: [[-8, -15], [6, -15], [9, -2], [2, 2.5], [-8, 2]], label: [-3, -9], goto: { pos: [-3, null, -9], yaw: rad(150), pitch: 0.1 } },
-    ...[['e', 'شرقی', 'E', 9.6, -11.2, 7, 7.5], ['s', 'جنوبی با اتاق طاق‌دار', 'S, with the vaulted room', 1.6, 3.4, 3, 7.2], ['ne', 'شمال شرقی', 'NE', -1, -19.5, 4, 8], ['n1', 'شمالی', 'N', 1.5, -41, 6, 8], ['n2', 'شمالی دوم', 'N, second row', 10.6, -44.5, 5, 8.5], ['sw1', 'جنوب غربی', 'SW', -17.5, 5.5, 4, 6], ['sw2', 'جنوب غربی دوم', 'SW, second row', -11.2, 3.2, 4, 6.5]]
-      .map(([k, fa, en, x, z, n, len]) => { const p = rooms(x, z, n, len), cx = r1((p[0][0] + p[2][0]) / 2), cz = r1((p[0][1] + p[2][1]) / 2); return { id: 'rooms-' + k, name: { fa: 'اتاق‌های کاوش‌شدهٔ ' + fa, en: 'Excavated rooms, ' + en }, kind: 'room', floor: 'g', built: true, part: 'bishapur/city', nolabel: k !== 'e' && k !== 's', poly: p, goto: fly(r1(cx - 14), 11, r1(cz + 8), 65, -0.45) }; }),
+    ...[['e', 'شرقی', 'E', 9.6, -11.2, 7, 7.5], ['s', 'جنوبی با اتاق طاق‌دار', 'S, with the vaulted room', 1.6, 3.4, 3, 7.2], ['ne', 'شمال شرقی، در جای گرمابهٔ کنار ستون‌ها', 'NE, where the bath by the columns stands', -1, -19.5, 4, 8], ['n1', 'شمالی', 'N', 1.5, -41, 6, 8], ['n2', 'شمالی دوم', 'N, second row', 10.6, -44.5, 5, 8.5], ['sw1', 'جنوب غربی', 'SW', -17.5, 5.5, 4, 6], ['sw2', 'جنوب غربی دوم', 'SW, second row', -11.2, 3.2, 4, 6.5]]
+      .map(([k, fa, en, x, z, n, len]) => { const p = rooms(x, z, n, len), cx = r1((p[0][0] + p[2][0]) / 2), cz = r1((p[0][1] + p[2][1]) / 2); return { id: 'rooms-' + k, name: { fa: 'اتاق‌های دورهٔ اسلامی (چیدمان ساده‌شده)، ' + fa, en: 'Rooms of the Islamic period (layout simplified), ' + en }, kind: 'room', floor: 'g', built: true, part: 'bishapur/city', nolabel: k !== 'e' && k !== 's', poly: p, goto: fly(r1(cx - 14), 11, r1(cz + 8), 65, -0.45) }; }),
     // ---- the Temple of Anahita
     { id: 'temple', name: { fa: 'معبد آناهیتا', en: 'Temple of Anahita' }, kind: 'building', floor: ['court', 'g'], built: true, part: 'bishapur/temple', poly: box(TEM, -10.2, -10.2, 10.2, 10.2), goto: fly(451, 13, -222, 137, -0.3) },
     { id: 'temple-court', name: { fa: 'حیاط گود معبد', en: 'The sunken court' }, kind: 'court', floor: 'court', built: true, part: 'bishapur/temple-floor', poly: box(TEM, -7, -7, 7, 7), goto: foot(TEM, 4, 3, SW, 0.12) },
@@ -67,9 +68,9 @@ export const sitemap = {
       .map(([k, fa, en, a, b, c, d, x, z, br]) => ({ id: 'iwan-' + k, name: { fa: 'ایوان ' + fa + ' تالار', en: en + ' arm of the hall' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-hall', nolabel: true, poly: box(PAL, a, b, c, d), goto: foot(PAL, x, z, br, 0.12) })),
     ...[['nw', 'شمال غربی', 'NW', -20.9, -23.6, 22.7, -21.6, -15, -22.6, NE], ['se', 'جنوب شرقی', 'SE', -20.9, 21.6, 22.7, 24, 15, 22.8, SW], ['sw', 'جنوب غربی', 'SW', -22.9, -25.5, -20.9, 24, -21.9, -20, SE], ['ne', 'شمال شرقی', 'NE', 20.9, -23.5, 22.7, 24, 21.8, 16, NW]]
       .map(([k, fa, en, a, b, c, d, x, z, br]) => ({ id: 'passage-' + k, name: { fa: 'راهروی ' + fa, en: en + ' passage' }, kind: 'path', floor: 'g', built: true, part: 'bishapur/palace-ambulatory', poly: box(PAL, a, b, c, d), nolabel: true, goto: foot(PAL, x, z, br) })),
-    { id: 'mosaic-court', name: { fa: 'حیاط موزاییک', en: 'Mosaic court' }, kind: 'court', floor: 'g', built: true, part: 'bishapur/palace-mosaic-court', poly: box(PAL, -44.6, -31.1, -24.9, 17.9), goto: foot(PAL, -34, -20, SE) },
+    { id: 'mosaic-court', name: { fa: 'حیاط موزاییک (موزاییک‌ها در موزه‌اند)', en: 'Mosaic court (the mosaics are in museums)' }, kind: 'court', floor: 'g', built: true, part: 'bishapur/palace-mosaic-court', poly: box(PAL, -44.6, -31.1, -24.9, 17.9), goto: foot(PAL, -34, -20, SE) },
     { id: 'mosaic-portico', name: { fa: 'رواق جرزدار زیر سایه‌بان', en: 'Piered portico, under the shed' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-shelters', nolabel: true, poly: box(PAL, -42.4, 13.8, -26.3, 17.9), goto: foot(PAL, -34.4, 12.8, SE) },
-    { id: 'mosaic-iwan', name: { fa: 'ایوان موزاییک', en: 'Mosaic iwan' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-mosaic-iwan', poly: box(PAL, 32.55, -6.95, 47, 8.5), goto: foot(PAL, 41, 6, NW) },
+    { id: 'mosaic-iwan', name: { fa: 'ایوان موزاییک (موزاییک‌ها در موزه‌اند)', en: 'Mosaic iwan (the mosaics are in museums)' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-mosaic-iwan', poly: box(PAL, 32.55, -6.95, 47, 8.5), goto: foot(PAL, 41, 6, NW) },
     { id: 'iwan-passage', name: { fa: 'گذرگاه پشت ایوان', en: 'Passage behind the iwan' }, kind: 'path', floor: 'g', built: true, part: 'bishapur/palace-mosaic-iwan', nolabel: true, poly: box(PAL, 33, -10.5, 53.8, -8.9), goto: foot(PAL, 35, -9.7, NE) },
     { id: 'north-room', name: { fa: 'اتاق دراز گوشهٔ شمالی', en: 'Long room, N corner' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-north-rooms', poly: box(PAL, 25.3, -29.4, 29, -12), goto: foot(PAL, 27, -14, NW) },
     { id: 'north-room-2', name: { fa: 'اتاق کوچک گوشهٔ شمالی', en: 'Small room, N corner' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-north-rooms', nolabel: true, poly: box(PAL, 21.05, -29.1, 23.85, -26.2), goto: foot(PAL, 22.4, -27.2, SW) },
@@ -78,35 +79,70 @@ export const sitemap = {
     { id: 'west-room', name: { fa: 'اتاق بزرگ جنوب غربی', en: 'Large SW room' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-west-rooms', poly: box(PAL, -62, -1.5, -53.5, 16.2), goto: foot(PAL, -57.6, 0.5, SE) },
     { id: 'west-cells', name: { fa: 'ردیف اتاق‌های کنار حیاط', en: 'Row of cells by the court' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-west-rooms', nolabel: true, poly: box(PAL, -54.4, -27.5, -46.6, -5), goto: { ...foot(PAL, -57, -16, NE, -0.1) } },
     { id: 'se-wing', name: { fa: 'بال جنوب شرقی کاخ', en: 'SE wing' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/palace-se-wing', poly: box(PAL, -29.8, 26.2, -8.7, 48.7), goto: foot(PAL, -13.1, 28.5, SE) },
-    { id: 'valerian', name: { fa: 'کاخ والرین', en: 'Valerian\'s palace' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/valerian-palace', poly: [[600, -196.5], [627.4, -221], [632, -216], [605, -191]], label: [616, -205], goto: { pos: [623, null, -210.5], yaw: rad(238), pitch: -0.05 } },
+    { id: 'valerian', name: { fa: 'دیوار کاوش‌شدهٔ کاخ والرین', en: 'Excavated wall of Valerian\'s palace' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/valerian-palace', poly: [[600, -196.5], [627.4, -221], [632, -216], [605, -191]], label: [616, -205], goto: { pos: [623, null, -210.5], yaw: rad(238), pitch: -0.05 } },
     { id: 'valerian-rest', name: { fa: 'بخش کاوش‌نشدهٔ کاخ والرین', en: 'Valerian\'s palace, unexcavated' }, kind: 'building', floor: 'g', built: false, nolabel: true, poly: [[605, -191], [632, -216], [649.3, -189.6], [614, -164.1]] },
     // ---- the rampart and what stands by the river
     { id: 'rampart-w', name: { fa: 'باروی شمالی با برج‌های نیم‌گرد', en: 'North rampart, half-round towers' }, kind: 'wall', floor: 'g', built: true, part: 'bishapur/city', goto: fly(520, 24, -330, 175, -0.3),
       poly: [[435, -276.8], [441.6, -285.3], [454.5, -293.3], [461.2, -297.8], [473.6, -307.7], [480.3, -311], [537.4, -312.8], [582.6, -305.4], [598.5, -292.7], [594, -283.7], [580.1, -289.8], [521.6, -299.4], [479.7, -300.5], [439.2, -270.8]] },
     { id: 'rampart-e', name: { fa: 'باروی شمال شرقی', en: 'NE rampart' }, kind: 'wall', floor: 'g', built: true, part: 'bishapur/city', nolabel: true, goto: fly(640, 24, -300, 185, -0.3), poly: [[601.3, -290.7], [660, -262.8], [656.3, -254.9], [597.2, -282]] },
-    { id: 'museum', name: { fa: 'موزهٔ بیشاپور', en: 'Site museum' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/museum', poly: [[379, -339.1], [412.4, -345.2], [416.8, -320.7], [383.4, -314.9]], goto: { pos: [394, null, -304], yaw: rad(2), pitch: 0.03 } },
-    { id: 'madrasa', name: { fa: 'مدرسهٔ دورهٔ اسلامی', en: 'Islamic-period madrasa' }, kind: 'building', floor: 'g', built: false, poly: [[392.9, -221.9], [416, -237.9], [430.8, -216.5], [407.7, -200.5]] },
+    { id: 'museum', name: { fa: 'موزهٔ بیشاپور (تنها شکل بیرونی ساده)', en: 'Site museum (plain outside only)' }, kind: 'building', floor: 'g', built: false, part: 'bishapur/museum', poly: [[379, -339.1], [412.4, -345.2], [416.8, -320.7], [383.4, -314.9]], goto: { pos: [394, null, -304], yaw: rad(2), pitch: 0.03 } },
+    { id: 'madrasa', name: { fa: 'مسجد و مدرسهٔ دورهٔ اسلامی (سدهٔ چهارم هجری)', en: 'Islamic-period mosque and school (10th c.)' }, kind: 'building', floor: 'g', built: false, poly: [[392.9, -221.9], [416, -237.9], [430.8, -216.5], [407.7, -200.5]] },
     // ---- the rest of the city, not built yet
-    { id: 'baths', name: { fa: 'حمام هشت‌ضلعی', en: 'Octagonal baths' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
-    { id: 'ne-gate', name: { fa: 'دروازهٔ شمال شرقی در بارو', en: 'NE gate, in the rampart' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
+    { id: 'baths', name: { fa: 'گرمابهٔ هشت‌ضلعی، دورهٔ اسلامی', en: 'Octagonal bath, Islamic period' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
+    { id: 'ne-gate', name: { fa: 'در کوچک بارو (امروز تنها شکاف دیوار)', en: 'Postern in the rampart (a gap in the wall today)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
     { id: 'main-street-shops', name: { fa: 'دکان‌های خیابان اصلی (بازسازی، حالت کامل)', en: 'Shops of the main street (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-street-front', nolabel: true, poly: oct(-28.3, -87.4, 3), goto: { pos: [-24, null, -81], yaw: rad(325), pitch: 0 } },
     { id: 'square-well', name: { fa: 'چاه و آبشخور میدان (بازسازی، حالت کامل)', en: 'Well and trough in the square (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-well', nolabel: true, poly: oct(-5.4, -11.2, 1.4), goto: { pos: [-9.2, null, -8.2], yaw: rad(128), pitch: -0.05 } },
-    { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور', en: 'Pedestal of the king\'s statue' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
+    { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور (تندیس در حالت کامل)', en: 'Pedestal of the king\'s statue (the statue in the complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
+    { id: 'south-gate', name: { fa: 'دروازهٔ جنوب غربی (بازسازی، حالت کامل)', en: 'SW gate (reconstruction, complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('sw'), 7), goto: { pos: [-590, null, 412], yaw: rad(235), pitch: 0.1, level: 'bank' } },
+    { id: 'nw-gate', name: { fa: 'دروازهٔ پل، شمال غربی (بازسازی، حالت کامل)', en: 'Bridge gate, NW (reconstruction, complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('nw'), 7), goto: { pos: [-283, null, -409], yaw: rad(303), pitch: 0.1, level: 'bank' } },
     // built in the complete state, but beyond the ground one can walk or fly over
-    ...[['sw', 'south-gate', 'دروازهٔ جنوبی', 'South gate'], ['se', 'se-gate', 'دروازهٔ جنوب شرقی', 'SE gate'], ['nw', 'nw-gate', 'دروازهٔ شمال غربی', 'NW gate']].map(([k, id, fa, en]) => ({ id, name: { fa, en }, kind: 'gate', floor: 'g', built: false, poly: sq(gateAt(k), 7) })),
-    { id: 'mosque', name: { fa: 'مسجد و مدرسهٔ جنوبی', en: 'Mosque and school, S' }, kind: 'building', floor: 'g', built: false, poly: [[-404, 536.1], [-326.3, 482.4], [-292.2, 531.7], [-369.9, 585.4]] },
+    { id: 'se-gate', name: { fa: 'دروازهٔ جنوب شرقی (جای آن فرضی؛ حالت کامل، دور از دسترس)', en: 'SE gate (place assumed; complete state, out of reach)' }, kind: 'gate', floor: 'g', built: false, poly: sq(gateAt('se'), 7) },
+    // ---- the river and the city's edge on it
+    { id: 'bank-museum', name: { fa: 'کنارهٔ بریدهٔ رود، نزدیک موزه', en: 'Cut river bank near the museum' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/bank-face', poly: [[196, -368], [262, -350], [310, -346], [310, -336], [258, -340], [190, -357]], goto: { pos: [214, null, -354.5], yaw: rad(108), pitch: -0.05, level: 'bank' } },
+    { id: 'bank-bend', name: { fa: 'پیچ شمالی رود', en: 'North bend of the river' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/bank-ground', poly: [[-60, -575], [-10, -571], [50, -549], [80, -531], [100, -560], [70, -600], [0, -606], [-60, -592]], goto: { pos: [-60, null, -567], yaw: rad(60), pitch: -0.05, level: 'bank' } },
+    { id: 'bank-gravel', name: { fa: 'شن‌زار بستر رود', en: 'Gravel of the river bed' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-gravel', poly: [[-592, -14], [-520, -36], [-462, -92], [-455, -150], [-490, -140], [-530, -100], [-585, -52]], goto: { pos: [-520, null, -70], yaw: rad(120), pitch: 0.02, level: 'bank' } },
+    { id: 'bank-west', name: { fa: 'کنارهٔ غربی شهر', en: 'West end of the city\'s bank' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/bank-face', nolabel: true, poly: [[-745, 172], [-715, 122], [-692, 88], [-682, 95], [-705, 130], [-735, 180]], goto: { pos: [-690, null, 97], yaw: rad(40), pitch: -0.05, level: 'bank' } },
+    // ---- known, and not built yet (AUDIT of 23 Dec 2026: places from the satellite picture and the survey plan P1, good to some 3-15 m)
+    ...[
+      ['old-bridge', 'پل باستانی (ساسانی؛ پایه‌ای از آن مانده)', 'Ancient bridge (Sasanian; a stump is left)', 'path', [[-303, -429], [-313, -436], [-329, -457], [-319, -450]]],
+      ['gorge-bridge', 'پل بزرگ دهانهٔ تنگ (ساسانی؛ جای احتمالی)', 'Great bridge at the gorge mouth (Sasanian; likely place)', 'path', oct(578, -421, 8)],
+      ['fortress', 'قلعه دختر (ساسانی)', 'Fortress Qal\'eh Dokhtar (Sasanian)', 'building', [[830, -290], [895, -330], [985, -190], [940, -120], [850, -150]]],
+      ['fire-temple', 'چهارتاقی، شاید آتشکدهٔ بزرگ', 'Four piers, perhaps the great fire temple', 'building', oct(-440, 285, 7)],
+      ['block-building', 'ساختمان سنگی بیرون بارو (ساسانی)', 'Block building outside the rampart (Sasanian)', 'building', box([483, -333], -10, -10, 10, 10)],
+      ['royal-quarter', 'محلهٔ شاهی (ساسانی؛ مرز پیشنهادی)', 'Royal quarter (Sasanian; proposed bounds)', 'area', [[309, -159], [572, -348], [789, -51], [548, 169]]],
+      ['east-gate', 'پشتهٔ دروازهٔ شرقی (احتمالی)', 'Mound of the E gate (likely)', 'gate', oct(864, -68, 13)],
+      ['lone-tower', 'برج تک، آن سوی جادهٔ کازرون', 'Lone tower across the Kazerun road', 'tower', oct(686, -203, 5)],
+      ['se-wall-dug', 'دیوار کاوش‌شدهٔ جنوب شرقی', 'Dug face of the SE wall', 'wall', [[690, 163], [692, 168], [562, 273], [559, 268]]],
+      ['house-se', 'خانهٔ کاوش‌شده نزدیک دیوار جنوب شرقی', 'Excavated house near the SE wall', 'building', box([660, 113], -10, -6.5, 10, 6.5)],
+      ['dig-n', 'ساختمان کاوش‌شدهٔ شمال ستون‌ها', 'Excavated building N of the columns', 'building', box([65, -170], -13.5, -12.5, 13.5, 12.5)],
+      ['dig-n2', 'کاوش کوچک شمال ستون‌ها', 'Small dig N of the columns', 'building', box([128, -154], -6.5, -6.5, 6.5, 6.5)],
+      ['court-building', 'ساختمان بزرگ حیاط‌دار (کاربری ناشناخته)', 'Large court building (use unknown)', 'building', box([-126, -155], -25, -25, 25, 25)],
+      ['quarter-e', 'محله‌های فشردهٔ دورهٔ اسلامی، شرق', 'Dense quarters of the Islamic period, E', 'area', oct(394, 95, 55)],
+      ['quarter-s', 'محله‌های فشردهٔ دورهٔ اسلامی، جنوب', 'Dense quarters of the Islamic period, S', 'area', oct(56, 304, 45)],
+      ['quarter-sw', 'محله‌های دورهٔ اسلامی، جنوب غربی', 'Quarters of the Islamic period, SW', 'area', oct(-118, 386, 45)],
+      ['round-figure', 'نقش گرد روی زمین (شاید تازه)', 'Round figure in the ground (perhaps modern)', 'area', oct(-122, -450, 12.5)],
+      ['compound-bend', 'ساختمان و باغ تازه درون پیچ رود', 'Modern building and garden in the bend', 'building', [[1, -459], [51, -470], [54, -453], [5, -441]]],
+      ['compound-road', 'محوطهٔ دیواردار کنار پل جاده', 'Walled compound by the road bridge', 'building', [[550, -378], [596, -405], [606, -368], [572, -341]]],
+      ['sasan-spring', 'چشمهٔ ساسان و استخر آن', 'Spring of Sasan and its pool', 'pool', oct(1450, -505, 15)],
+      ['hill-sw', 'پشته در جنوب غربی (شاید قلعه)', 'Mound in the SW (perhaps a castle)', 'area', oct(-540, 527, 15)],
+      ['mosque-yard', 'محوطهٔ دیواردار مسجد جامع', 'Walled ground of the congregational mosque', 'court', [[-300, 530], [-229, 626], [-363, 742], [-404, 604]]],
+    ].map(([id, fa, en, kind, poly]) => ({ id, name: { fa, en }, kind, floor: 'g', built: false, poly })),
+    { id: 'mosque', name: { fa: 'مسجد جامع (شاید نخست دارالاماره؛ دورهٔ اسلامی)', en: 'Congregational mosque, perhaps first the governor\'s residence' }, kind: 'building', floor: 'g', built: false, poly: [[-404, 536.1], [-326.3, 482.4], [-292.2, 531.7], [-369.9, 585.4]] },
   ],
   paths: [
     { id: 'city-edge', name: { fa: 'مرز شهر باستانی', en: 'Edge of the ancient city' }, kind: 'wall', floor: '*', line: [[488.6, -355.6], [597.5, -410.7], [614.7, -361.3], [590, -326.3], [658.7, -283.8], [745.1, -101.7], [834.7, 111.4], [671.7, 229.3], [469.6, 396.1], [174, 632.2], [-245.1, 976.9], [-338.3, 945.1], [-444.6, 797.4], [-607.6, 576.7], [-706.5, 423.8], [-819.8, 269.1], [-613.4, -8], [-522.4, -19.2], [-290.6, -448], [-199.6, -536.5], [2.3, -622.4], [89.6, -593.8], [172.1, -476.1], [165, -409.5], [243.5, -344.3], [304.7, -335.5], [488.6, -355.6]] },
     ...streets,
     { id: 'city-wall', name: { fa: 'باروی شهر (بازسازی؛ امروز پشته و خندق)', en: 'City wall (reconstruction; a bank and ditch today)' }, kind: 'wall', floor: '*', h: 10, width: 4.6, line: WALL.map((p) => xz(...p).map(r1)) },
-    { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [[-500, -330], [-200, -390], [100, -420], [330, -380], ...line(THREAD.filter((p) => p[0] < 1450))] },
+    { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [...WEST, ...line(COURSE.map((p) => [p[0], p[1]])), ...line(THREAD.slice(4).filter((p) => p[0] < 1450))] },
     { id: 'spring-stream', name: { fa: 'جوی چشمه', en: 'Spring stream' }, kind: 'water', floor: '*', line: line(STREAM) },
     { id: 'road', name: { fa: 'جادهٔ کازرون', en: 'Kazerun road' }, kind: 'street', floor: '*', line: [[1000.2, 614.3], [907, 317.2], [809.8, 28.9], ...line([...HIGHWAY].reverse()), [544, -600]] },
     { id: 'gorge-road', name: { fa: 'جادهٔ تنگ چوگان', en: 'Gorge road' }, kind: 'street', floor: '*', line: line(ROAD.filter((p) => p[0] < 1450)) },
     { id: 'relief-path', name: { fa: 'راه نقش‌برجسته‌ها', en: 'Path to the reliefs' }, kind: 'path', floor: '*', line: line(PATH_N) },
     { id: 'weir-line', name: { fa: 'آب‌بند', en: 'Weir' }, kind: 'path', floor: '*', line: line([...WEIR, ...CAUSEWAY.slice(1)]) },
     { id: 'pipe', name: { fa: 'لولهٔ آب روی رود', en: 'Water pipe over the river' }, kind: 'wall', floor: '*', line: line(PIPE) },
+    ...TRACKS.map((L, i) => ({ id: 'field-track-' + i, name: { fa: 'راه خاکی', en: 'Field track' }, kind: 'path', floor: '*', line: L })),
+    { id: 'ditch-se', name: { fa: 'خندق جنوب شرقی (دو رشته)', en: 'SE ditch (two in line)' }, kind: 'path', floor: '*', line: [[790, 132], [700, 190], [600, 268], [450, 385], [330, 482], [200, 580], [80, 668], [-60, 775], [-200, 880], [-290, 945]] },
+    { id: 'ditch-sw', name: { fa: 'خندق جنوب غربی', en: 'SW ditch' }, kind: 'path', floor: '*', line: [[-290, 945], [-400, 800], [-520, 650], [-640, 480], [-700, 370], [-790, 245]] },
     { id: 'track-river', name: { fa: 'راه کنار رود', en: 'River track' }, kind: 'path', floor: '*', line: [[590.1, -328.9], [514.3, -341.6], [457.1, -345.7], [416, -298.8], [334.3, -290.1], [212.4, -333.4], [134.5, -398.2]] },
     { id: 'path-palace', name: { fa: 'راه بازدید کاخ', en: 'Visitors\' path to the palace' }, kind: 'path', floor: '*', line: [[420.6, -293.9], [423.2, -261.4], [435.1, -212], [450.7, -172]] },
   ],

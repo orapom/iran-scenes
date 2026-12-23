@@ -30,3 +30,10 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | landscape-2-day | landscape | today | day | -40, 60 | 1.65 | 85 | 3 | 50 | b053, b085 |
 | citywhole-1-270 | complete-columns-city | complete | day | -16, -9 | 1.65 | 115 | 2 | 60 | b003, b040 |
 | citywhole-2-270 | complete-columns-city | complete | day | -9, 3 | 1.65 | 80 | 10 | 58 | b003, b106 |
+| outline-1-bank-day | city-outline | today | day | 214, -357 | 1.65 | 114 | -3 | 38 | p1-fig6 |
+| outline-2-bend-day | city-outline | today | day | -219, -512 | 1.65 | 222 | -6 | 50 | p1-fig6, sat-outline |
+| outline-3-above-day | city-outline | today | day | -150, -200 | abs 905 | 0 | -89.5 | 60 | sat-outline, p1-fig7 |
+| outline-1-bank-night | city-outline | today | night | 214, -357 | 1.65 | 114 | -3 | 38 |  |
+| outline-1-bank-270 | city-outline | complete | day | 214, -357 | 1.65 | 114 | -3 | 38 | p1-fig6, p1-fig9 |
+| outline-2-bend-270 | city-outline | complete | day | -219, -512 | 1.65 | 222 | -6 | 50 | p1-fig9, b003 |
+| outline-3-above-270 | city-outline | complete | day | -150, -200 | abs 905 | 0 | -89.5 | 60 | p1-fig9, p1-fig7 |

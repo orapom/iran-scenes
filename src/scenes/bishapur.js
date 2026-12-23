@@ -29,6 +29,7 @@ import { coatMat } from './bishapur/palace/coat-material.js';
 import { NIGHT } from './bishapur/palace/moonlight.js';
 import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 import { gorge } from './bishapur/gorge/gate.js';
+import { bank } from './bishapur/bank/gate.js';
 import { build as southScarp } from './bishapur/gorge/scarp.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
@@ -77,7 +78,7 @@ function* build(ctx) {
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
   const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null;
-  const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -420], [330, -420], [140, -230]];
+  const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
   const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, ctx.STILL) : yield* city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city'); yield;
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
@@ -109,9 +110,10 @@ function* build(ctx) {
   // the shadow map covers the columns; while the eye is near the palace it is drawn once more over the palace instead
   // (the temple keeps its own baked shade)
   const MIDS = [new Vector3(25, 0, -5), new Vector3(PALACE.x - 6, PALACE.y, PALACE.z)]; let sunAt = -1;
-  const aimSun = (k) => { if (k === sunAt) return; sunAt = k; sun.position.copy(MIDS[k]).addScaledVector(SUN_DIR, 300); sun.target.position.copy(MIDS[k]); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
+  const aimSun = (k) => { if (k !== 2) wideS(false); if (k === sunAt) return; sunAt = k; sun.position.copy(MIDS[k]).addScaledVector(SUN_DIR, 300); sun.target.position.copy(MIDS[k]); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
   // in the whole city the shadows go with the visitor: drawn anew each time the eye has moved to another 40 m square
-  const follow = (p) => { const m = MIDS[2] || (MIDS[2] = new Vector3()), x = Math.round(p.x / 40) * 40, z = Math.round(p.z / 40) * 40; if (sunAt === 2 && m.x === x && m.z === z) return; m.set(x, groundY(x, z), z); sunAt = -1; aimSun(2); };
+  const wideS = (w) => { const c = sun.shadow.camera, r = w ? 720 : 70; if (c.right === r) return; c.left = c.bottom = -r; c.right = c.top = r; c.near = w ? -900 : 150; c.far = w ? 1500 : 480; c.updateProjectionMatrix(); sunAt = -1; };   // (seen from high up the near square of shadows stood in the city like a patch)
+  const follow = (p) => { wideS(p.y > 160); const m = MIDS[2] || (MIDS[2] = new Vector3()), x = Math.round(p.x / 40) * 40, z = Math.round(p.z / 40) * 40; if (sunAt === 2 && m.x === x && m.z === z) return; m.set(x, groundY(x, z), z); sunAt = -1; aimSun(2); };
   let lastCol = null; if (whole) { COL.userData.onready = CITY.userData.onready = () => { renderer.shadowMap.needsUpdate = true; }; CITY.userData.onpeople = (p) => { if (lastCol) p.applyColors(...lastCol); }; }
   T.traverse((m) => { m.receiveShadow = false; }); aimSun(0);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
@@ -124,7 +126,10 @@ function* build(ctx) {
   // Tang-e Chogan with its six reliefs: fetched and built when the visitor comes near (bishapur/gorge/)
   const GORGE = gorge({ era, detail: stone, noise, leaf, land: L.mat, rings: L.meshes, stone: rubbleStone, still: ctx.STILL, camera: ctx.camera }, { scene, renderer, city: BOUNDS, onshow: () => { sunAt = -1; } });
 
-  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+  // the river along the city, its cut bank and the field behind it: likewise, and the way there on foot (bishapur/bank/)
+  const RB = bank({ era, noise, land: L, camera: ctx.camera }, { scene, renderer, city: BOUNDS, low: CITY.userData.low });
+
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -147,8 +152,8 @@ function* build(ctx) {
     explore: {
       bounds: BOUNDS,
       turn: GRID, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2,   // (the grid's cell is ~0.2 m over the whole site: a slimmer body so the 1.14 m doors and the 1.1 m corridor pass)
-      ground: () => [...L.meshes, ...FG, GORGE.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
-      levels: [GORGE.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
+      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
+      levels: [GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
       solids: () => { TIN.visible = true; return [COL, ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
       posts: whole ? CITY.userData.posts : [],
       fly: { maxY: 90, up: 18 },
@@ -159,8 +164,8 @@ function* build(ctx) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      GORGE.update(t, dt, camera);
-      if (dp < 150) aimSun(1); else if (GORGE.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
+      GORGE.update(t, dt, camera); RB.update(camera);
+      if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
@@ -183,6 +188,7 @@ function* build(ctx) {
       if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
+      RB.applyColors(col, night, K.gorge);
       SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },

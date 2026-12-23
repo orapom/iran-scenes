@@ -20,6 +20,7 @@ import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, BEDS, 
 import { DEM } from './dem.js';
 import { weight as gorgeWeight, scree, screeAt } from './gorge/plan.js';
 import { gorgeLook } from './gorge/look.js';
+import { bankLook, fieldLook, parcel, across, beside, threadAt, WEST, COURSE, share } from './bank/course.js';
 import { STATE, inCity } from './outline.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
@@ -67,14 +68,15 @@ export function groundLook(x, z, y, slope, curv, out) {
 function lookOf(x, z, y, slope, curv, out) {
   const gw = gorgeWeight(x, z);
   if (gw > 0.5) { const rock = gorgeLook(x, z, slope, fbm, out, STATE.complete), hollow = Math.max(0, curv); return { rock, ao: sat(0.95 + curv * 0.3) * (1 - rock) + sat(1.02 - hollow * 0.8) * rock }; }   // Tang-e Chogan
+  if (bankLook(x, z, fbm, out, STATE.complete) >= 0) return { rock: 0, ao: sat(0.95 + curv * 0.3) };   // the river along the city, its banks and the field behind them
   const n = fbm(x * 0.011, z * 0.011, 4), m = fbm(x * 0.06 + 31, z * 0.06 + 17, 3), f = fbm(x * 0.35 + 5, z * 0.35, 2);
   const dCity = Math.hypot((x - 250) / 900, (z + 60) / 650);
-  const raw = demAt(x, z), mm = mountainMask(raw);
+  const raw = demAt(x, z), mm = mountainMask(raw); let plain = false;
   const rock = sat(Math.max(mm * 1.1, sstep(0.38, 0.7, slope)) * (1 - sat((1.0 - dCity) * 6)));
   if (STATE.complete && inCity(x, z)) {
     // the living city: trodden earth and gypsum dust, paler along the middle of the streets, damp and dark in places
-    out.copy(C.path).lerp(C.dust, sat((m - 0.35) * 2) * 0.5).multiplyScalar(1.25 + f * 0.3); out.b *= 0.78; out.g *= 0.94;
-  } else if (dCity < 1.05 && !STATE.complete) {
+    out.copy(C.path).lerp(C.dust, sat((m - 0.35) * 2) * 0.5).multiplyScalar(1.25 + f * 0.3); out.b *= 0.78; out.g *= 0.94; fieldLook(x, z, fbm, out, true);
+  } else if (!STATE.complete && (dCity < 1.05 || inCity(x, z)) && !across(x, z)) {
     // the ruin field: dust, straw grass in drifts, green where water stays (hollows, lower ground, near the river)
     out.copy(C.dust).lerp(C.straw, sat((m - 0.38) * 2.4) * 0.8);
     const d0 = Math.hypot(x, z);
@@ -84,20 +86,22 @@ function lookOf(x, z, y, slope, curv, out) {
     out.lerp(C.sage, sat((pg - 0.47) * 3.5) * 0.85 * far);
     out.lerp(C.stony, sat((0.43 - pg) * 4) * 0.6 * far);
     if (d0 < 16) out.lerp(C.path, (1 - sstep(5, 16, d0)) * 0.35);   // the trodden street round the columns
-    out.multiplyScalar(0.9 + f * 0.2);
+    { const w = sstep(-60, -260, z + Math.min(0, x + 60) * 0.55) * (1 - sstep(200, 420, x)); if (w > 0) out.lerp(tmp.setRGB(0.2, 0.275, 0.12), w * sat(0.62 + (m - 0.42) * 1.6 + (n - 0.5) * 0.8) * 0.9); }   // the field's N and W are the greenest (satellite picture)
+    out.multiplyScalar(0.9 + f * 0.2); fieldLook(x, z, fbm, out, false);
     const pd = pathDist(x, z); if (pd < 3) out.lerp(C.path, (1 - sstep(0.6, 2.4, pd)) * 0.85);
+  } else if (STATE.complete && beside(x, z)) { out.copy(C.dust).lerp(C.straw, sat((m - 0.38) * 2.4) * 0.8); fieldLook(x, z, fbm, out, true);   // the strip between the wall and the river
   } else {
+    plain = true;
     // the plain: fields and orchards in a patchwork turned with the land, fallow strips, villages
-    const px = Math.floor(x / 95 + fbm(z * 0.01, x * 0.01, 2) * 2), pz = Math.floor(z / 70 + fbm(x * 0.01, z * 0.012, 2) * 1.5);
-    const h = Math.abs(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5) % 1;
-    out.copy(h < 0.42 ? C.orch : h < 0.72 ? C.farm : h < 0.93 ? C.fallow : C.village).lerp(C.dust, sat((m - 0.5) * 0.6));
+    const [h, e] = parcel(x + (n - 0.5) * 60, z + (m - 0.5) * 18);
+    out.copy(h < 0.45 ? C.orch : h < 0.66 ? C.farm : C.fallow).multiplyScalar(0.8 + ((h * 37.7) % 1) * 0.55).lerp(C.dust, sat((m - 0.5) * 0.6)); out.lerp(C.foot, sat(1 - e / 0.17) * 0.9);   // (lanes and hedges between them)
   }
   // the foot of the mountains: scree and bare soil in fans
   // (b010, b085): a darker scrubby foothill, grey scree and stones, not a pale sand apron
   const foot = sat(mm * 4.5 + sstep(0.1, 0.3, slope) * 0.8) * (1 - rock);
   tmp.copy(C.foot).lerp(C.scree, sat((m - 0.42) * 2.5) * 0.8).multiplyScalar(0.75 + f * 0.45); out.lerp(tmp, foot * 0.95);
   // occlusion: on the ground the hollows stay light (green, damp); on the rock the clefts and gullies go dark
-  return { rock, ao: sat(0.92 + curv * 0.45) * (1 - rock) + sat(1.02 - Math.max(0, curv) * 0.95) * rock };
+  return { plain: plain && foot < 0.3, rock, ao: sat(0.92 + curv * 0.45) * (1 - rock) + sat(1.02 - Math.max(0, curv) * 0.95) * rock };
 }
 
 // ------------------------------------------------------------------ terrain grids
@@ -127,7 +131,7 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
     pos[k * 3] = x; pos[k * 3 + 1] = y - drop; pos[k * 3 + 2] = z;
     const L = groundLook(x, z, y, slope, curv, c);
     col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
-    rk[k * 2] = L.rock; rk[k * 2 + 1] = L.ao; bed[k] = L.rock > 0.01 ? bedCoord(x, y + drop * 0, z) : 0;
+    rk[k * 2] = L.rock; rk[k * 2 + 1] = L.ao; bed[k] = L.rock > 0.01 ? bedCoord(x, y + drop * 0, z) : L.plain ? -1 : 0;   // (-1: the plain's fields, drawn in the shader)
   } }
   const idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -148,11 +152,12 @@ const STRAW = `
         // short straws lying about, one a cell of 17 cm at most, two lays; averaged out once thinner than a pixel
         float strawF(vec2 p, float dens, float px) { float s = 0.0; for (int k = 0; k < 2; k++) { vec2 q = p / 0.17 + float(k) * vec2(0.47, 0.53), i = floor(q); float h = hash2(i + float(k) * 7.3); if (h < dens) { float a = h / dens * 6.2832, c = cos(a), e = sin(a); vec2 d = fract(q) - 0.5; d = vec2(c * d.x + e * d.y, c * d.y - e * d.x); s = max(s, (1.0 - smoothstep(0.007, 0.014 + px, abs(d.y + 0.35 * d.x * d.x))) * (1.0 - smoothstep(0.12 + 0.24 * fract(h * 91.7), 0.16 + 0.24 * fract(h * 91.7), abs(d.x))) * (0.45 + 0.55 * fract(h * 37.1))); } } return mix(s, dens * 0.03, smoothstep(0.08, 0.3, px)); }
         `;
-function terrainMaterial(groundTex, noise) {
+// band: the fine sheet along the river (bank/ground.js), whose aBed says how much of the ground is river gravel
+function terrainMaterial(groundTex, noise, band = false) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
+    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -160,7 +165,7 @@ function terrainMaterial(groundTex, noise) {
         vCol = aCol; vRock = aRock; vBed = aBed; vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNW = normalize(mat3(modelMatrix) * objectNormal);
         vDist = -mvPosition.z;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uGround; uniform sampler2D uNoise; uniform sampler2D uGravel;
+        uniform sampler2D uGround, uGroundN; uniform sampler2D uNoise; uniform sampler2D uGravel;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -177,9 +182,15 @@ function terrainMaterial(groundTex, noise) {
         if (rock < 0.99) {
           // ---- the ground: the detail texture at two scales, fading with distance
           vec3 gA = texture2D(uGround, vW.xz * 0.125).rgb, gB = texture2D(uGround, vW.xz * 0.029 + vec2(0.31, 0.57)).rgb;
-          float inG = max(smoothstep(662.0, 700.0, vW.x), smoothstep(596.0, 616.0, vW.x) * smoothstep(-372.0, -392.0, vW.z)) * smoothstep(-90.0, -140.0, vW.z) * smoothstep(1600.0, 1500.0, vW.x) * smoothstep(-640.0, -600.0, vW.z);   // 1 in Tang-e Chogan: its colours come ready, gravel without grass in it
+          float inG = ${band ? 'clamp(vBed, 0.0, 1.0)' : `max(smoothstep(662.0, 700.0, vW.x), smoothstep(596.0, 616.0, vW.x) * smoothstep(-372.0, -392.0, vW.z)) * smoothstep(-90.0, -140.0, vW.z) * smoothstep(1600.0, 1500.0, vW.x) * smoothstep(-640.0, -600.0, vW.z)`};   // 1 in Tang-e Chogan: its colours come ready, gravel without grass in it
           vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28; gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.8 * inG);${STATE.complete ? ' gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.9);' : ''}   // (complete: trodden earth, no green in it)
           ground = vCol * mix(vec3(0.9), gd, 0.25 + 0.6 * fade);
+          { // the plain's fields: crooked parcels with hedges and lanes between them, orchards tree by tree in rows (satellite picture; as parcel() in bank/course.js has them)
+            float pl = rock < 0.01 ? clamp(-vBed, 0.0, 1.0) : 0.0; if (pl > 0.02) { vec4 w0 = texture2D(uNoise, vW.xz * 0.0021), w9 = texture2D(uNoise, vW.xz * 0.013); vec2 P = vW.xz + (w0.rg - 0.5) * 46.0, q = vec2((P.x * 0.83 + P.y * 0.56) / 82.0, (P.y * 0.83 - P.x * 0.56) / 64.0), i = floor(q); float a = 9.0, bb = 9.0, id = 0.0;
+              for (int m = -1; m < 2; m++) for (int n = -1; n < 2; n++) { vec2 c = i + vec2(float(m), float(n)); float h = hash2(c), d = max(abs(q.x - c.x - 0.2 - 0.6 * h), abs(q.y - c.y - 0.2 - 0.6 * hash2(c.yx + 9.0))); if (d < a) { bb = a; a = d; id = h; } else if (d < bb) bb = d; }
+              float k = fract(id * 7.13), t = fract(id * 37.7), e = (bb - a) * 70.0, an = id * 6.283, pp = 5.0 + 2.5 * t; vec2 r2 = mat2(cos(an), sin(an), -sin(an), cos(an)) * vW.xz / pp; float px2 = max(gpx * 2.6 / pp, 1e-4), tr = mix(1.0 - smoothstep(0.36 - px2, 0.36 + px2, length(fract(r2) - 0.5)), 0.42, smoothstep(0.25, 0.7, px2));
+              vec3 soil = mix(vec3(0.27, 0.2, 0.125), vec3(0.4, 0.32, 0.215), t) * (0.8 + 0.4 * w9.g), f = k < 0.5 ? mix(mix(soil, vec3(0.13, 0.15, 0.06), 0.55), vec3(0.04, 0.07, 0.024) * (0.8 + 0.6 * t), tr) : k < 0.72 ? mix(vec3(0.1, 0.16, 0.045), vec3(0.2, 0.21, 0.095), t) * (0.82 + 0.36 * w9.b) : soil;
+              float hd = step(0.4, fract(id * 91.7)); f = mix(hd > 0.5 ? vec3(0.06, 0.075, 0.032) * (0.7 + 0.8 * w9.r) : vec3(0.47, 0.41, 0.32), f, smoothstep(hd * 1.6 + 0.5, hd * 2.2 + 1.4, e + (w9.a - 0.5) * 3.0)); ground = mix(ground, f * mix(vec3(0.95), gd, 0.4 * fade), pl); } }
           vec4 gn0 = texture2D(uNoise, vW.xz * 0.045 + 0.4);
           if (inG > 0.0) { // the gorge's river gravel and gravelled path, stone by stone (gorge/gravel-tex.js), at two sizes, so that no tile shows; its mean tone holds far off
             float gl = dot(vCol, vec3(0.34)), gm = inG * smoothstep(0.27, 0.42, gl), bed = smoothstep(0.6, 0.72, gl); if (gm > 0.0) { mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); float z1 = 1.0 / mix(1.5, 4.2, step(0.5, bed)), z2 = 1.0 / 12.0;   // (the path: finer)
@@ -210,11 +221,12 @@ ${STATE.complete ? `
               vec2 dq = vW.xz / 0.3, di = floor(dq); float dh = hash2(di + 3.7), dp = 0.003 + 0.34 * hy, dr = dh < dp ? 1.0 - smoothstep(0.05, 0.17 + gpx * 4.0, length(fract(dq) - 0.3 - 0.4 * vec2(hash1(dh * 91.0), hash1(dh * 57.0))) + (gA.g - 0.5) * 0.06) : 0.0;
               ground = mix(ground, vec3(0.14, 0.1, 0.055), dr * 0.75); tH += 0.012 * dr; } }` : ''}
           vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
-          tH += (1.0 - rock) * fade * (gA.r * ${STATE.complete ? '0.009' : '0.06'}) * mix(0.12, 1.0, offPal) * (1.0 - inG * smoothstep(60.0, 12.0, vDist));
+          { // its relief from its own picture of slopes (from the screen's own differences it broke into squares of 2 x 2 pixels close by)
+            float bk = (1.0 - rock) * smoothstep(60.0, 8.0, vDist) * ${STATE.complete ? '0.12' : '0.17'} * mix(0.12, 1.0, offPal) * (1.0 - inG); if (bk > 0.001) gSl -= bk * (textureGrad(uGroundN, vW.xz * 0.125, gdx * 0.125, gdy * 0.125).xy * 2.0 - 1.0); }
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
-          sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${STATE.complete ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
+          sp *= 1.0 - clamp(-vBed, 0.0, 1.0); sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${STATE.complete ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
@@ -327,14 +339,14 @@ ${STATE.complete ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-20' + (STATE.complete ? 'c8' : '');
+  const key = 'bsp-terrain-21' + (band ? 'b' : '') + (STATE.complete ? 'c8' : ''); mat.customProgramCacheKey = () => key;
   return mat;
 }
 
 export function* land(groundTex, noise) {
-  const mat = terrainMaterial(groundTex, noise);
+  const mat = terrainMaterial(groundTex, noise), band = terrainMaterial(groundTex, noise, true); if (mat.userData.shade) band.userData.shade = mat.userData.shade;
   const inside = (x, z, x0, x1, z0, z1, m) => x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m;
-  const NR = [-60, 380, -280, 170], MR = [-700, 3400, -2700, 1700];
+  const NR = [-60, 380, -280, 170], MR = [-900, 3400, -2700, 1700];
   const near = new Mesh(yield* grid(NR[0], NR[1], NR[2], NR[3], 1.5, 0, groundY), mat);
   // the two rock faces seen from the city: 5 m grids with crag detail (site.js)
   const crags = []; for (const B of [CRAG.ne, CRAG.se]) crags.push(new Mesh(yield* grid(B[0], B[1], B[2], B[3], CRAG.step, 0, groundY, (x, z, y, sl) => cragDetail(x, z, y, sl, B)), mat));
@@ -350,7 +362,7 @@ export function* land(groundTex, noise) {
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);
   for (const m of [near, mid, far, ...crags]) m.receiveShadow = true;
   mid.castShadow = true;
-  return { meshes: [near, ...crags, mid, far], mat };
+  return { meshes: [near, ...crags, mid, far], mat, band, mid, near, MR, NR };
 }
 
 // a fine patch of ground (the temple's pit, its walk and stair trench) on the middle ring's 10 m nodes: inside it the
@@ -390,14 +402,14 @@ export function river() {
   pts.forEach(([x, z], i) => {
     const [px, pz] = pts[Math.max(0, i - 1)], [nx, nz] = pts[Math.min(pts.length - 1, i + 1)];
     let dx = nx - px, dz = nz - pz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    const w = x > 430 && x < 1760 ? 4 + 1.2 * Math.sin(i * 0.7) : 5 + 3 * Math.sin(i * 0.7) + 2 * Math.sin(i * 0.23), y = groundY(x, z) + 0.45;
+    const w = x > -890 && x < 1760 ? 4 + 1.2 * Math.sin(i * 0.7) : 5 + 3 * Math.sin(i * 0.7) + 2 * Math.sin(i * 0.23), y = groundY(x, z) + 0.45;
     pos.push(x - dz * w, y, z + dx * w, x + dz * w, y, z - dx * w);
     if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   });
   // in two pieces: the one in the gorge gives way to gorge/water.js when the visitor is there
-  const mat = new MeshStandardMaterial({ color: 0x3d4a44, roughness: 0.08, metalness: 0.0 }), G = new Group(), inG = (a) => pos[a * 3] > 566 && pos[a * 3] < 1416;
-  for (const name of ['river', 'river-gorge']) {
-    const I = []; for (let t = 0; t < idx.length; t += 3) if (inG(idx[t]) === (name === 'river-gorge')) I.push(idx[t], idx[t + 1], idx[t + 2]);
+  const mat = new MeshStandardMaterial({ color: 0x3d4a44, roughness: 0.08, metalness: 0.0 }), G = new Group(), of = (a) => (pos[a * 3] > 566 && pos[a * 3] < 1416 ? 'river-gorge' : pos[a * 3] > -890 && pos[a * 3] < 600 ? 'river-city' : 'river');   // (beside the city bank/ takes over)
+  for (const name of ['river', 'river-city', 'river-gorge']) {
+    const I = []; for (let t = 0; t < idx.length; t += 3) if (of(idx[t]) === name) I.push(idx[t], idx[t + 1], idx[t + 2]);
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(I); g.computeVertexNormals();
     const m = new Mesh(g, mat); m.receiveShadow = true; m.name = name; G.add(m);
   }
@@ -597,7 +609,8 @@ export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => { if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind }); };   // (no wild trees within the walls; its gardens are in city/)
+  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && across(x, z);   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
+    if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the
   // village, at the foot of the SE mountain, round the palace's edges; very few near the columns (b010, b023)
@@ -630,16 +643,17 @@ export function trees(rnd, leaf) {
   }
   // along the river: a dense line of tall plane, willow and tamarisk
   // (counted out along the course drawn before Dec 2026, set along the real one: k and t of the old line, the same share of the new)
-  const len = (P) => P.reduce((s, p, i) => (i ? [...s, s[i - 1] + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])] : [0]), []), J = 6, NEW = RIVER.slice(J), nl = len(NEW), ol = len(RIVER0.slice(J));
-  const onNew = (d) => { let i = 0; while (i < nl.length - 2 && nl[i + 1] < d) i++; const u = (d - nl[i]) / (nl[i + 1] - nl[i]), a = NEW[i], b = NEW[i + 1], l = nl[i + 1] - nl[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const len = (P) => P.reduce((s, p, i) => (i ? [...s, s[i - 1] + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])] : [0]), []), J = 6, NEW = [RIVER0[J], ...RIVER.slice(RIVER.findIndex((p) => p[0] === 430))], nl = len(NEW), ol = len(RIVER0.slice(J)), LOW = [...WEST, ...COURSE.filter((p) => p[0] < 380).map(([x, z]) => [x, z])], ll = len(LOW), l0 = len(RIVER0.slice(0, J + 1));
+  const onNew = (d, NEW_ = NEW, nl_ = nl) => { let i = 0; while (i < nl_.length - 2 && nl_[i + 1] < d) i++; const l = nl_[i + 1] - nl_[i], u = (d - nl_[i]) / l, a = NEW_[i], b = NEW_[i + 1]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, (b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
   for (let k = 0; k < RIVER0.length - 1; k++) {
     const [ax, az] = RIVER0[k], [bx, bz] = RIVER0[k + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 8);
     for (let s = 0; s < n; s++) {
       const t = s / n, side = rnd() < 0.5 ? -1 : 1, off = (8 + rnd() * 24) * side, dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
       const big = rnd(), keep = fbm((ax + dx * t) * 0.01, (az + dz * t) * 0.01, 2) + rnd() * 0.3;
       if (keep < 0.52) continue;   // the line breaks: groves and gaps, not a hedge
-      const [px, pz, ux, uz] = k < J ? [ax + dx * t, az + dz * t, dx / l, dz / l] : onNew((ol[k - J] + l * t) / ol[ol.length - 1] * nl[nl.length - 1]);
-      add(px - uz * off, pz + ux * off, 5 + big * big * 13, 2 + big * 4, 2);
+      const [px, pz, ux, uz] = k < J ? onNew((l0[k] + l * t) / l0[J] * ll[ll.length - 1], LOW, ll) : onNew((ol[k - J] + l * t) / ol[ol.length - 1] * nl[nl.length - 1]);
+      let ex = off; if (px < 420) { const q = threadAt(px + uz * 5, pz - ux * 5), far = share(px) > 0 ? q.W : 8; ex = share(px) > 0 ? far + Math.abs(off) * 0.8 : off; ex = share(px) > 0 ? -ex : ex; }   // (beside the city they stand on the far bank, behind the gravel)
+      add(px - uz * ex, pz + ux * ex, 5 + big * big * 13, 2 + big * 4, 2);
     }
   }
   // orchards on the plain W and S of the city, and gardens along the road S
@@ -665,18 +679,19 @@ export function trees(rnd, leaf) {
     const det = ki < 2 || ki === 4 ? 2 : ki === 6 ? 0 : 1, sprays = [170, 150, 90, 30, 110, 26, 14][ki], tg = [crownGeo(rnd, K.blobs, K.sx, K.sy, K.flat, det), trunkGeo(rnd, K.stems)];
     const cgs = [tg[0], crownGeo(RV, K.blobs - 1, K.sx * 1.15, K.sy * 1.3, K.flat * 1.25, det), crownGeo(RV, K.blobs + 1, K.sx * 0.8, K.sy * 1.7, K.flat * 1.1, det)].map((g) => mergeGeometries([g, sprayGeo(g, RV, sprays)]));
     // (river trees within the gorge in lists of their own: gorge/plants.js has better ones there for close by)
-    const inG = (t) => ki === 2 && t.x > 640 && t.x < 1420, lists = [[], [], [], [], [], []], trunks = new InstancedMesh(tg[1], tm, items.length), low = inG({ x: 700 }) ? new InstancedMesh(tg[1], tm, items.length) : null; let nl = 0;
+    const inG = (t) => ki === 2 && t.x > 640 && t.x < 1420, byCity = (t) => ki === 2 && t.x > -880 && t.x <= 600, lists = [[], [], [], [], [], [], [], [], []], trunks = new InstancedMesh(tg[1], tm, items.length), city = ki === 2 ? new InstancedMesh(tg[1], tm, items.length) : null, low = inG({ x: 700 }) ? new InstancedMesh(tg[1], tm, items.length) : null; let nl = 0, nc = 0;
     items.forEach((t, i) => {
       const yaw = rnd() * 6.3, trunkH = t.h - t.r * (ki === 2 ? 1.6 : 0.9);
-      o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); if (inG(t)) { low.setMatrixAt(nl++, o.matrix); o.scale.setScalar(0); o.updateMatrix(); } trunks.setMatrixAt(i, o.matrix);
+      o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); if (inG(t)) { low.setMatrixAt(nl++, o.matrix); o.scale.setScalar(0); o.updateMatrix(); } else if (byCity(t)) { city.setMatrixAt(nc++, o.matrix); o.scale.setScalar(0); o.updateMatrix(); } trunks.setMatrixAt(i, o.matrix);
       // field and foot trees: broad, irregular crowns low on short trunks (b010: konar), not balls on sticks
       const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.8 + rnd() * 0.35 : ki === 4 || ki === 6 ? 0.9 + rnd() * 0.9 : 1;
       o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix();
       cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); const h = RV() - 0.5, v = RV(); cl.r *= 1 + h * 0.34; cl.b *= 1 - h * 0.3; cl.multiplyScalar(0.85 + v * v * 0.5);   // from grey-green to straw-olive, a few pale ones
-      lists[Math.floor(RV() * 3) + (inG(t) ? 3 : 0)].push([o.matrix.clone(), cl.clone()]);
+      const L = lists[Math.floor(RV() * 3) + (inG(t) ? 3 : byCity(t) ? 6 : 0)]; if (t.off) { o.scale.setScalar(0); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix); } else L.push([o.matrix.clone(), cl.clone()]);
     });
-    const crowns = lists.map((L, v) => { const im = new InstancedMesh(cgs[v % 3], lm, Math.max(1, L.length)); im.count = L.length; if (v > 2) im.name = 'river-trees-gorge'; L.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = ki < 2 || ki === 4; im.receiveShadow = true; return im; });
+    const crowns = lists.map((L, v) => { const im = new InstancedMesh(cgs[v % 3], lm, Math.max(1, L.length)); im.count = L.length; if (v > 2) im.name = v > 5 ? 'river-trees-city' : 'river-trees-gorge'; L.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = ki < 2 || ki === 4; im.receiveShadow = true; return im; });
     trunks.castShadow = ki < 2 || ki === 4; if (ki >= 5) trunks.visible = ki === 5;
+    if (city) { city.count = nc; city.name = 'river-trees-city'; out.push(city); }
     if (low) { low.count = nl; low.name = 'river-trees-gorge'; out.push(low); }
     out.push(...crowns.filter((m) => m.count), trunks);
   });

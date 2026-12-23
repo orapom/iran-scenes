@@ -27,7 +27,7 @@ export function waterMat(noise) {
   };
   m.customProgramCacheKey = () => 'bsp-gorge-water'; return m;
 }
-function ribbon(P, half, level, x0, x1, mat) {
+export function ribbon(P, half, level, x0, x1, mat) {
   const L = []; let s = 0; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 1.5); for (let k = 0; k < n; k++) L.push([mix(a[0], b[0], k / n), mix(a[1], b[1], k / n), s + l * k / n]); s += l; }
   const U = L.filter((p) => p[0] > x0 && p[0] < x1), pos = [], F = [], I = [], M = 6;
   U.forEach(([x, z, d], i) => {

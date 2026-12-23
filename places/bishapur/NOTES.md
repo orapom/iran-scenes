@@ -20,7 +20,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | City setting | at Tang-e Chogan and the Shapur river, 15 km W of Kazerun | https://fa.wikipedia.org/wiki/%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1 |
 | Street grid turn | ~35° (streets at bearings ~55° and ~145°) | measured on satellite image z18 (build log 2026-12-20) |
 | Shapur river from the temple | 250 m | English and Persian Wikipedia |
-| River in the scene | bed ~4.5 m below the field, 30-60 m wide | satellite image; `site.js` |
+| River in the scene | along the city its own bed, gravel and banks: see "The river and the city's edge" | satellite image, P1 fig. 6; `bank/course.js` |
 | Elevation grid in the scene | 60 m spacing, 171 × 171 points, decimetres | `src/scenes/bishapur/dem.js` (from SRTM) |
 
 ## Camera and skyline
@@ -56,6 +56,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 ## City ruins
 | Fact | Value | Source |
 |---|---|---|
+| Date of the rooms round the columns | Islamic period, some 2 m over the Sasanian level (the complete state still builds rows on them as Shapur's: part columns-surroundings) | plan 9 of the conservation article (AUDIT of 23 Dec 2026) |
 | Excavated rooms round the columns | narrow parallel rooms ~2-2.5 m wide inside, 6-8 m long, long axes at bearing ~60-70°, walls ~0.9-1 m | satellite z18 with a 5 m grid; b010 (city pass 1, 2026-12-21) |
 | Near wall heights | 1.5-2.6 m; thickness 0.9-1.4 m | b041, b049, b057, b010 |
 | Field over the dug floors | ~1.4 m higher (wall 2.2 m from the floor, grass at 0.6-0.8 of its height) | b041, b023 (city pass 2) |
@@ -130,6 +131,25 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
   relative to the temple. The plan has the temple's stair on the SE side's axis, the scene 2.6 m NE of it.
 - **Colours today** (sRGB means): hall floor 177,170,167 (b052), 203,195,183 (b014); wall in even shade 113,109,101 (f029).
 
+## The river and the city's edge
+City-outline pass 1, 23 Dec 2026. P1 = the article on the city's design (SOURCES.md). Traced on the satellite picture z18 (0.52 m a pixel), good to ~3 m; `src/scenes/bishapur/bank/course.js`.
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| River's course | (430,-368), (180,-394), (172,-518), (0,-636), (-205,-548), (-310,-448), (-438,-225), (-600,-55), (-730,66) and on to (-1590,400) | satellite, B |
+| Gravel bed | 15-60 m wide, 130 m at (-540,-110), 80 m at the N bend; the water in it ~8-15 m | satellite, B |
+| City's bank | "like an upright wall", cut by the river; the far bank is flat, levelled by floods | P1, A |
+| Its height | some 3-4 m over the water beside the museum (P1 fig. 6, no scale in the picture: by eye); in the scene 3.3-5 m | C-D |
+| Its make-up | dark earth with rounded pebbles of a few cm to ~0.3 m in beds, turf over the lip, bites where pieces fell, brown and yellow brush at the edge | P1 fig. 6, C |
+| Fall of the river | 18 m over the 2 km along the city | elevation data (noisy there), D |
+| Old bank at the N bend | a slope at z -575 to -550, a green terrace 20-40 m wide before it, no cut face | satellite, B |
+| Columns to the city's edges | 529 m to the river NW and to the ditch SE; 742 m to the ditch SW and to the river NE | P1 fig. 7, A; the scene: 531 m to the bank, 743 m to the wall SW |
+| Direction of the SE side | 38 degrees off E; of the SW side 35 degrees off N: the S corner is not square | satellite, B (P1 gives 38 degrees for all the city's lines); the scene's streets keep 35, measured on the palace and street lines |
+| Low ridge along the N and NW bank | (-279,-446), (-213,-511), (-98,-552), (-33,-557), (49,-520) | P1 fig. 9, B: taken as the line of the wall |
+| Shrubs on the field | 1173 dark spots, crown radius 0.9-2.3 m (10-90 %), read off by program; `bank/shrub-places.js` | satellite, B; the species (konar) C |
+| River in 270 | unknown: P1 thinks it has moved S since the city was built and washed part of the ground away. The scene shows today's course in both states | P1; D |
+| Columns, measured drawing | platform 652 x 327 cm, steps 110 cm in all, shaft with base 660 cm, capital 80 cm | P1 fig. 11, A: for the part column-base, not used yet |
+
 ## The complete city
 State of ~270 AD. Grades as for the palace: A published, B plan or satellite picture, C photos, D assumed. Positions u (NE), v (SE) in the street grid, metres from the columns; `src/scenes/bishapur/outline.js`.
 
@@ -138,15 +158,15 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Plan | a grid of streets; the rectangular divisions still show on the surface | Iran Gazetteer, A |
 | Street lines | straight pale lines ~90 m apart, at u -345, -252, -160, 205, 322 and v -290, 182, 345; the others filled in at the same pitch | satellite z18 on the grid, B; the rest D |
 | Main cross street | satellite line at u ~24; in the scene u 27, 11 m wide | satellite, B; width D |
-| Main street from the south gate | from OpenStreetMap's gate at u -798, v 5; in the scene v -12 past the columns | OpenStreetMap, B; line near the columns D |
+| Street from the SW gate | today's track crosses the ditch at u -765, v 0 (x -605, z 415); in the scene v -12 past the columns; the later excavator found no line of buildings along it, so it is marked as doubted | satellite, OpenStreetMap, B; P1, A |
 | Columns | on an ashlar platform 6.50 x 3.20 m, 6.5 m high, 75 cm apart, flanking a statue of the king | Iran Gazetteer, A |
 | Pedestal | a slab ~2 x 1.6 m in the middle of the platform's SE side, on it a block ~1.1 x 1.0 x 0.55 m, split today | b070, b041, C |
-| City wall | half-round towers 10 m wide on all sides; perimeter ~5 km (the scene's 4.4 km), 230 ha | Iran Gazetteer, A |
+| City wall | half-round towers 10 m wide on all sides; perimeter ~5 km (the scene's 4.55 km, without the fortress hill), 230 ha | Iran Gazetteer, A |
 | Wall height | ten metres | Livius, A |
 | N rampart | its line and thickness from the map outline; towers side by side ~11 m apart | OpenStreetMap ways 1346191142, 1346191143; b061, B |
 | Towers elsewhere | every ~36 m | D |
-| Moat | on the sides away from the river; ditch and bank seen at v 500-590; 28 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; satellite, B; depth D |
-| Gates | four are named; one in the NE rampart, one SW | Wikipedia, A; b061, OpenStreetMap, B; the SE and NW places and every gate's form D |
+| Moat | on the sides away from the river; SW and SE of the wall, some 40 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; P1 fig. 9 and satellite, B; depth D |
+| Gates | four are named; NW at the head of the ancient bridge on the columns' axis (P1, B), SW at the track (B), SE assumed (P1: nothing is known there), the opening in the N rampart is a postern (Livius), not one of the four; every gate's form D | Wikipedia, A; P1; OpenStreetMap |
 | Vaulted rows | today's dug rooms (see City ruins), roofed at 3.3 m, parapet to 3.7 m, vault springing 1.75 m | plan B; heights D |
 | Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
 | Date palms | among the gardens' trees; no source read here names them for Bishapur itself | D |
@@ -155,7 +175,7 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 
 - **Fronts of the vaulted rows** (pass 2): heights 3.1-3.85 m, lintels, reed mats, piers, upper chambers and the goods before the doors are all D; only the rooms' plan is B.
 - **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
-- **Wall line on the river side** follows the scene's own river, which runs up to ~90 m S of the real bend; to be mended with the landscape.
+- **Wall line on the river side** (city-outline pass 1, 23 Dec 2026): 15 m behind the edge of the real bank; before, both were up to ~335 m off.
 
 ## People and animals
 Complete state only (pass 3). What stands where is made up (D).

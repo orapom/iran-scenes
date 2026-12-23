@@ -15,6 +15,7 @@ import { groundY as groundY0, fbm, GRID, CAM } from './site.js';
 import { rubbleTex, RUBBLE_TILE } from './city-tex.js';
 import { WIND } from './landscape.js';
 import { cityWall } from './city/wall.js';
+import { across, trackAt } from './bank/course.js';
 
 const D2R = Math.PI / 180;
 // the ground's height, remembered at 5 cm (the walls' corners and faces ask for the same points many times)
@@ -112,7 +113,7 @@ function profile(len, h, seed, rough, ends) {
 // collects the stone, tuft and core pieces of every wall, then makes the meshes
 class Builder {
   constructor(rnd) {
-    this.rnd = rnd; this.core = []; this.stones = Array.from({ length: 18 }, () => []); this.tufts = [];
+    this.rnd = rnd; this.low = []; this.core = []; this.stones = Array.from({ length: 18 }, () => []); this.tufts = [];
     this.camX = CAM.x; this.camZ = CAM.z;
   }
   // a stone: (cx, cy, cz) in the wall's frame (u along, y up from the ground, w across); the wall frame turned by yaw
@@ -502,7 +503,8 @@ export function* city(stoneMat, rnd) {
     // broken into lengths with gaps
     for (let a0 = 0; a0 < L;) {
       const l = 2 + rnd() * 7, a1 = Math.min(L, a0 + l);
-      B.wall(x + dx * a0, z + dz * a0, x + dx * a1, z + dz * a1, h * (0.6 + rnd() * 0.6), 0.8 + rnd() * 0.4, { rough: 0.7, talus: true, talusW: 1.2 + rnd() * 1.2, stones: false });
+      const n0 = B.core.length, away = across(x + dx * a0, z + dz * a0) || across(x + dx * a1, z + dz * a1) || Math.min(trackAt(x + dx * a0, z + dz * a0), trackAt(x + dx * (a0 + a1) / 2, z + dz * (a0 + a1) / 2), trackAt(x + dx * a1, z + dz * a1)) < 3;   // (none on the tracks, none beyond the river's bank)
+      B.wall(x + dx * a0, z + dz * a0, x + dx * a1, z + dz * a1, h * (0.6 + rnd() * 0.6), 0.8 + rnd() * 0.4, { rough: 0.7, talus: true, talusW: 1.2 + rnd() * 1.2, stones: false }); if (away) B.core.length = n0; else B.low.push([x + dx * a0, z + dz * a0, x + dx * a1, z + dz * a1]);
       a0 = a1 + 1.5 + rnd() * 5;
     }
   }
@@ -532,7 +534,7 @@ export function* city(stoneMat, rnd) {
     });
     tm.receiveShadow = true; G.add(tm);
   }
-  GY.clear();
+  GY.clear(); G.userData.low = B.low;   // the field's low walls (bank/gate.js: in the way of a visitor)
   G.userData.counts = { ms: Math.round(performance.now() - t0), texMs: Math.round(tTex), nearMs: Math.round(tNear - t0 - tTex), fieldMs: Math.round(tField - tNear), stones: B.stones.map((l) => l.length), tufts: B.tufts.length, coreTris: cores.attributes.position.count / 3 };
   return G;
 }

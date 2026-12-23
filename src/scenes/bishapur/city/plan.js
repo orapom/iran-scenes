@@ -2,7 +2,7 @@
 // the rows of vaulted rooms round the columns at the places where they were dug (dig.js). Which plot is a garden, how
 // big each house is and where its door stands is made up (no ordinary house has been published, NOTES.md); the streets, the
 // walls and the dug rooms are not. Everything in the city grid's frame (u, v).
-import { RING, US, VS, widthU, widthV, inPoly, edgeDist, uv } from '../outline.js';
+import { RING, GATES, US, VS, widthU, widthV, inPoly, edgeDist, uv } from '../outline.js';
 import { BLOCKS, STREET } from '../dig.js';
 import { CAM } from '../site.js';
 
@@ -24,7 +24,8 @@ export function rowDist(u, v) { let d = 1e9; for (const r of ROWS) { const c = M
 const OPEN = STREET.map(([x, z]) => uv(x, z)), CU = uv(CAM.x, CAM.z);
 // the palace and the temple keep their own ground (their walls and rooms are in ../palace/ and ../temple/)
 export const ROYAL = [430, 66, 668, 236];
-const taken = (u, v) => rowDist(u, v) < 3.2 || inPoly(OPEN, u, v) || Math.hypot(u - CU[0], v - CU[1]) < 11 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
+const HEAD = GATES[2].at;   // open ground inside the bridge gate, over to the cross street
+const taken = (u, v) => (v < HEAD[1] + 42 && u > HEAD[0] - 14 && u < 33) || rowDist(u, v) < 3.2 || inPoly(OPEN, u, v) || Math.hypot(u - CU[0], v - CU[1]) < 11 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
 
 // the animals of the square (complete.js): [x, z, turn (compass bearing they face), size, loaded, tone]; the well: x, z, bearing
 export const DONKEYS = [[-1.4, -7.3, 200, 1, 1, 1], [-6.6, -7.4, 60, 0.96, 0, 0.85], [11.7, -0.2, 330, 1.02, 1, 1.12], [-21.5, 9.5, 20, 0.98, 1, 0.95], [-2.0, -30.5, 170, 1, 1, 1.05]], CAMELS = [[5.6, -6.6, 255, 1, 1, 1], [26.2, -40.2, 250, 0.96, 0, 0.88], [22.5, -44.5, 340, 1, 1, 1.08]];
@@ -46,9 +47,9 @@ let CHUNKS = null;
 // the city's blocks: [{ box: [u0, v0, u1, v1], plots: [{ r, st, kind: 'house' | 'garden', seed, view }] }]
 export function chunks() {
   if (CHUNKS) return CHUNKS;
-  const L = (list, w, lo, hi) => [[lo, 20], ...list.map((x) => [x, w(x) / 2]), [hi, 20]], Us = L(US, widthU, -795, 700), Vs = L(VS, widthV, -505, 505), out = []; let id = 0;
+  const L = (list, w, lo, hi) => [[lo, 20], ...list.map((x) => [x, w(x) / 2]), [hi, 20]], Us = L(US, widthU, -760, 700), Vs = L(VS, widthV, -545, 610), out = [], OLD = 12; let id = 0;   // (OLD: rows of blocks before the wall moved out to the river and the ditch: the numbers, and with them the houses, stay as they were)
   for (let i = 0; i < Us.length - 1; i++) for (let j = 0; j < Vs.length - 1; j++) {
-    const box = [Us[i][0] + Us[i][1], Vs[j][0] + Vs[j][1], Us[i + 1][0] - Us[i + 1][1], Vs[j + 1][0] - Vs[j + 1][1]]; id++; if (box[2] - box[0] < 12 || box[3] - box[1] < 12) continue;
+    const box = [Us[i][0] + Us[i][1], Vs[j][0] + Vs[j][1], Us[i + 1][0] - Us[i + 1][1], Vs[j + 1][0] - Vs[j + 1][1]]; id = j < OLD ? i * OLD + j + 1 : 1000 + i; if (box[2] - box[0] < 12 || box[3] - box[1] < 12) continue;
     const R = rng(7000 + id * 31), near = Math.hypot(Math.max(box[0], -box[2], 0), Math.max(box[1], -box[3], 0)) < 60, list = []; split(box, [1, 1, 1, 1], R, near ? 21 : 31, list);
     const plots = [];
     for (const p of list) {
