@@ -1,0 +1,66 @@
+// Shahr-e Sukhteh (شهر سوخته), the Burnt City, Sistan: the whole mound at true scale, 2.2 km long, with every building
+// dug so far traced from its published plan or from the air. The set view is the classic photo's: from the south edge of
+// Building 1, over its low plastered walls to the great stair. Two states from the same plans (./shahr-e-sukhteh/plan/):
+// `today`, stumps of wall under mud-and-straw plaster; `complete`, about 2500 BC, not offered yet (`eras` below): so far only the same walls raised.
+// Frame: metres, x east, z south, true north; origin 30.5953 N, 61.3264 E; y = 0 is the plain. The rest is in PLAN.md there.
+import { Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Vector3 } from 'three';
+import { AREAS, PLANS, VIEW } from './shahr-e-sukhteh/plan/index.js';
+import { makeField } from './shahr-e-sukhteh/dig/field.js';
+import { stairs } from './shahr-e-sukhteh/dig/stairs.js';
+import { hearths } from './shahr-e-sukhteh/dig/hearth.js';
+import { makeGround } from './shahr-e-sukhteh/land/ground.js';
+import { makeTerrain } from './shahr-e-sukhteh/land/terrain.js';
+import { groundMaterial } from './shahr-e-sukhteh/land/material.js';
+import { LIGHT } from './shahr-e-sukhteh/land/light.js';
+import { plants, WIND } from './shahr-e-sukhteh/land/plants.js';
+import { sherds } from './shahr-e-sukhteh/land/sherds.js';
+import { modern } from './shahr-e-sukhteh/today/index.js';
+
+function* build(ctx) {
+  const t0 = performance.now(), { scene, renderer, lights, camera } = ctx, era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete', times = {}, lap = (k) => { times[k] = Math.round(performance.now() - t0); };
+  const phone = Math.min(innerWidth, innerHeight) < 600, plans = Object.values(PLANS);
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0002); camera.near = 0.15; camera.far = 90000; camera.updateProjectionMatrix();
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+
+  const mat = yield* groundMaterial({ phone, fresh: whole }); lap('material'); yield;
+  const fields = []; for (const a of AREAS) { fields.push(yield* makeField(a, era)); yield; } lap('fields');
+  const G = makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : {});
+  const yaw = MathUtils.degToRad(VIEW.yaw), eye = new Vector3(VIEW.x, VIEW.y, VIEW.z), dir = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), look = eye.clone().addScaledVector(dir, 100); look.y -= Math.tan(MathUtils.degToRad(phone ? 7.5 : VIEW.pitch)) * 100;
+  scene.add(land.group); land.group.updateMatrixWorld();
+  for (let i = 0; i < 60; i++) { land.update(eye, 45); if (!land.group.userData.busy) break; yield; } lap('land');
+  const ST = stairs(plans, mat, whole ? 0.25 : 1), HE = hearths(plans, G, mat); scene.add(ST, HE); yield;
+  const PL = plants(G); scene.add(PL); yield; const SH = sherds(G, { count: phone ? 1200 : 2800 }); scene.add(SH.group); SH.follow(eye); yield;
+  const NOW = whole ? null : yield* modern(G, mat); if (NOW) scene.add(NOW.group); lap('today'); yield;
+
+  // the sun, by night the moon: shadows round the visitor, drawn again only when they have moved or the light has turned
+  const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), dirL = new Vector3(); let R = 0, stale = true;
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04; sun.target.position.set(1e6, 0, 0); scene.add(sun, sun.target); sun.position.set(1e6, 900, 300);
+  function aim(cam) {
+    const up = Math.max(0, cam.position.y - G.height(cam.position.x, cam.position.z)), r = up > 45 ? 190 : up > 12 ? 90 : 42, k = r * 0.3; dirL.copy(sun.position).sub(sun.target.position).normalize(); cam.getWorldDirection(dir);
+    const x = Math.round((cam.position.x + dir.x * r * 0.55) / k) * k, z = Math.round((cam.position.z + dir.z * r * 0.55) / k) * k, moved = r !== R || x !== sun.target.position.x || z !== sun.target.position.z;
+    if (moved) { const s = sun.shadow.camera; R = r; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 1200; s.updateProjectionMatrix(); sun.target.position.set(x, G.height(x, z), z); }
+    sun.position.copy(sun.target.position).addScaledVector(dirL, 600); if (moved || stale || dirL.distanceToSquared(last) > 4e-6) { last.copy(dirL); stale = false; sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+  }
+  const K = { sun: new Color('#ffeed6'), moon: new Color('#9db2da'), sky: new Color('#c3d3e8'), ground: new Color('#a98d68'), skyN: new Color('#7d90ba'), groundN: new Color('#4a4438'), haze: new Color('#d9cdb9'), bounce: new Color(0.56, 0.48, 0.37), bounceN: new Color(0.13, 0.145, 0.19) };
+  const debug = /[?&]debug=1/.test(location.search); lap('all'); if (debug) { window.__sokhteh = { scene, G, land, sun, times, VIEW, fields, mat }; console.info('shahr-e-sukhteh', JSON.stringify(times), JSON.stringify(land.stats())); }
+  const heading = (VIEW.yaw + 360) % 360;
+  return {
+    camera: { pos: eye, look, fov: VIEW.fov },
+    sky: { exact: true, heading, light: sun, lim: 6.4, clouds: 'sea-haze' },
+    flock: { yMin: 40, yMax: 90, zMin: VIEW.z - 260, zMax: VIEW.z - 120 },
+    explore: { bounds: [[-950, -1050], [1150, -1050], [1150, 1250], [-950, 1250]], terrain: { height: NOW ? NOW.height : G.height }, eye: 1.62, step: 0.9, radius: 0.25, fly: { maxY: 420, up: 16, speed: 16 }, debug },
+    update(t, dt, cam) {
+      if (!ctx.STILL) WIND.value = t; if (land.update(cam.position, 5)) stale = true; SH.follow(cam.position); aim(cam); NOW?.update?.(t, dt, cam);
+    },
+    applyColors(col, night) {
+      scene.fog.color.copy(col.sky3).lerp(K.haze, 0.35 * (1 - night)); scene.fog.density = MathUtils.lerp(0.00021, 0.00012, night);
+      sun.color.copy(K.sun).lerp(K.moon, night); sun.intensity = MathUtils.lerp(2.75, 3.2, night); lights.back.intensity = lights.key.intensity = 0;
+      lights.hemi.color.copy(K.sky).lerp(K.skyN, night); lights.hemi.groundColor.copy(K.ground).lerp(K.groundN, night); lights.hemi.intensity = MathUtils.lerp(1.95, 2.6, night);
+      LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night); NOW?.applyColors(col, night);
+    },
+  };
+}
+
+export default { id: 'shahr-e-sukhteh', eras: ['today'], label: { province: 'سیستان و بلوچستان', city: 'زابل', place: 'شهر سوخته' }, build,
+  sky: { date: '2026-06-10', time: '09:00' },
+  shared: [LIGHT, { WIND }], sitemap: () => import('./shahr-e-sukhteh/sitemap.js') };

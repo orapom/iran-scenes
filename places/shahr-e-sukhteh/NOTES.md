@@ -1,0 +1,91 @@
+# Notes: measured facts and proportions
+
+Grades: A published measurement, B measured on a scaled plan or the satellite image, C from photos, D our estimate.
+Everything graded D, and every wall height and roof of the era `complete`, is **inferred** and is named so in README.md.
+Papers are cited by the short names given in SOURCES.md, "Other sources". No page is cited that was not read.
+
+## Site
+| Fact | Value | Source |
+|---|---|---|
+| Position | 30.5953 N, 61.3264 E (centre); beside the Zabol-Zahedan road, some 56 km south of Zabol | encyclopaedia article; OpenStreetMap node agrees; photo captions (56 km) |
+| Mound | longest axis N-S 2,220 m, widest 1,090 m, highest point 17.40 m over the land around, slope down from east to west; 56 km south of Zabol | paper S, p. 35, read on the page image |
+| Remains | about 151 ha; in Period III the living city was about 80 ha | paper S p. 35 and table p. 55 |
+| Parts | eastern residential area (highest); central quarters, parted from the rest by hollows; craftsmen's quarter in the north-west; monumental area east of it; cemetery in the south-west, about 25 ha, 25,000-40,000 graves | encyclopaedia article after the excavators; paper S p. 37 |
+| Excavation grid | squares of 250, 50 and 10 m | paper S p. 37 |
+
+## Periods (new sequence, 2022, radiocarbon)
+I 3550-3000 BC; IIA 3000-2850; IIB 2850-2620; IIC 2620-2600; IIIA 2600-2450 (80 ha); IIIB 2450-2400; IV 2400-2300; V 2100-2000
+(encyclopaedia article, after the 2018-2019 excavation report). Older books give dates some centuries later.
+
+**The era `complete` is about 2500 BC, Period IIIA**: the city's greatest extent (about 80 ha) with radiocarbon dates. Buildings known
+only from Period IV stand in it at their true places, although they were built one or two centuries later: the Burnt Building, Building 20
+(about 2300 BC, report vol. 3) and the Area 26 corridor. README and the site map say so. `complete` is not offered to visitors until it is built.
+
+## Buildings
+| Building | Facts | Source |
+|---|---|---|
+| House of the Stairs | 188.80 m2, 14 rooms; Periods II-III; begun as four rooms; stairs to the roof, later separate stairs for added rooms | paper S pp. 40-41, plan fig. 3 (scale bar) |
+| House of the Foundations | 170 m2; 10 rooms in II, 20 small ones in III, without doors or plaster: taken for footings about 170 cm deep | paper S p. 41, plan |
+| House of the Pit | 110 m2, 8 rooms, Period II, long axis N-S | paper S p. 40, plan |
+| Building XH-XC | about 210 m2, 14 rooms, Period III, courtyard; about 1 m above the House of the Stairs | paper S p. 42, plan fig. 6 right |
+| Burnt Building | about 560 m2 left, 25 square rooms, stairs; mud brick with 4 cm plaster, no ornament; bricks 50x20x12 cm; narrow store rooms on the south 2.25-2.50 m wide; Period IV, when the town had shrunk to about 5 ha. **No evidence that it was a palace** | paper S pp. 42, 45, plan fig. 7 (scale bar) |
+| Bricks of Periods II-III | 40x20x10 cm | paper S p. 42 |
+| Building 1 | monumental area; phases A-F from the end of I to III, perhaps early IV; phase D 10 rooms and 50 spaces; a great entrance stair in the last phase; no hearth inside; seals, sealings, clay door locks, figurines. The paper's "250x250 m" is a slip (that is the grid square): measure it on the aerial and satellite images. An overview paper counts more than 120 spaces in the whole complex | paper S pp. 43-44; paper G (plan); paper C fig. 4 (aerial) |
+| Building 20 | north-west of Building 1; 12 spaces, N-S; entrance from the south through a vestibule to central room 5; stairs; walls plastered white, and red in places; two very large round hearths in square frames | paper S p. 44; plan with scale in paper C fig. 7; paper G |
+| Area 26 | a long lane with half-columns between two buildings, Period IV; compared by its excavator to a bazaar | paper C fig. 6 (aerial); encyclopaedia article |
+| Textile workshop | east of Building 1: scraps of cloth and cord of plant and animal fibre, a wooden hook | paper S p. 45 |
+| Kiln? | 50 m west of Building 1: a bump 130 cm high, 4 m wide, probably a pottery kiln | paper S p. 45 |
+| Order | houses and blocks parted by streets and lanes; every house had one entrance to the lane, hearths, small grain bins, querns | paper S p. 40-41 |
+
+## Graves
+Ten types: simple pit; pit parted by a brick wall; pseudo-catacomb; catacomb; brick rectangle; brick square; two-walled; round; round with
+a blocked door; pithos (paper S fig. 9). Pits with a brick wall about 1 m wide and 20-40 vessels: paper C fig. 10.
+
+## Finds
+| Find | Facts | Source |
+|---|---|---|
+| Artificial eye | grave 6705, a woman; half-ball a little over 2.5 cm wide, probably bitumen paste, thin gold on it, incised rays, a hole at each side; 2900-2800 BC | encyclopaedia article; paper C fig. 11; magazine 2011 (some call it an eye patch) |
+| Game | grave 731; wooden board of twenty squares, 27 pieces and 4 dice; about 2600-2400 BC in the 2024 study (others say 2700) | paper C figs 42-43; study of the game (preprint) |
+| Goat goblet | buff goblet, five drawings of a goat leaping to a tree; the encyclopaedia's "3178 BC" is a mean date copied everywhere: give the period, not the year | Commons photo; to be checked in a publication |
+| Pottery | Period II painted brown-black on buff and grey ware, some polychrome; Period III plain and standard | encyclopaedia article |
+
+## Nature
+Tamarisk, willow, poplar, date palm; goosefoot steppe; emmer and bread wheat (charcoal and seed studies: abstracts read). Humped cattle, pigs,
+dogs among the figurines (paper C p. 29). The Rud-e Biyaban arm of the Helmand delta ran east to west; the town stood on a gravel terrace.
+
+## From the excavation reports (read 23 Dec 2026)
+U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quarters report, 1997 (SOURCES.md). Page numbers with ~ still need checking on the page.
+| Fact | Value | Source |
+|---|---|---|
+| Load walls | 20-40 cm thick, **2.5-3 m high**; large buildings 60-120 cm thick; partitions 20 cm thick, 50-80 cm high | U pp. 31-45 |
+| Doors | outer 80-120 cm, usually on the south; inner 60-80 cm with vaulted heads | U pp. 31-45 |
+| Stairs, plaster | riser 10-15 cm, tread about 20 cm, about 80 cm wide; plaster 3-6 cm, curving into the floor | U pp. 31-45 |
+| Lake inside the city | the hollow west of the Central Quarters and Area 33 is believed to have been a small lake in Periods II-III, left dry about 2400 BC; its outline is **inferred**; one report calls it the water supply, another "presumably salt" | V3 pp. 136-137, 162, 434; V2 pp. 540-543, 587 |
+| Building 33 | Layer 1, 2600-2450 BC, dug over 550 m2; walls today not over 30 cm, the middle washed away | V3 p. 167 |
+| House of the Courts | Layer 3 under it, 2850-2620 BC, 11 x 12.4 m, two courts one behind the other | V3, chapter on Area 33 |
+| Building 20 | about 2300 BC; Space 1 is 2.50 x 4.42 m; hearth of the north court 113 x 115 cm, the largest of the site; thick white coat, doorways red ochre | V3 pp. 111-133 |
+| Central Quarters compound | Period III phase 3; double outer wall round some 5000 m2; walls eroded to below the floors when dug | CQ p. 9 |
+| Cemetery | about 30 ha, 20,000-40,000 graves, south-west of the city across the dry lake | V3 p. 434 |
+
+## Heights of the ruins today
+| Fact | Value | Source |
+|---|---|---|
+| South rows of Building 1 | walls 0.3-0.5 m over their floors, 0.5-1.2 m broad with their coats of mud, tops level, each row a step lower | photo c2016-11, solved camera (C) |
+| Walls round the court of Building 1 | 0.8-1.8 m over the court | same (C) |
+| Great stair | head 1.5 m over the court | same (C); the first pass had 1.75 m |
+| Lane of Area 26 | blocks some 0.7-0.8 m high, the lane level with the ground outside | photo c2019-09 (C) |
+
+## Measured for the scene (23 Dec 2026)
+Sizes, grades and the frame are in `src/scenes/shahr-e-sukhteh/PLAN.md`. What was found while tracing:
+| Fact | Value | Source |
+|---|---|---|
+| Building 1 | the filled plan of paper G (p. 14 of the PDF) and the aerial of paper C fig. 4 agree within 0.1-0.4 m; the complex as dug is about 48 x 52 m, with a workshop block of 14 x 24 m on its north-west | traced and overlaid |
+| Great stair | nine steps, 2.7 m wide; 1.5 m high | plan; height from photo c2016-11, camera solved from 15 points |
+| Rows of rooms south of the court | on the aerial, not on the published plan: left out of `complete` | paper C fig. 4 against paper G |
+| Building 20 | taken as the ruin at x 108-144, z -695 to -665 (north-west of Building 1); its scale bar is read as 3 m, which Space 1 (2.50 x 4.42 m) confirms | paper S p. 44 for the direction; satellite; V3 p. 113 |
+| Page 28 of paper S | the captions and the pictures do not match: the sheet with 20 small rooms without doors is the House of the Foundations by the text | paper S p. 41 |
+| Burnt Building | the drawing's north arrow is about 25 degrees off the satellite image | paper S fig. 7 |
+| Elevation data | SRTM gives 15-23 m of relief with 3 m of noise; the mound was corrected with the contour map and the satellite image, the gullies are modelled, not surveyed | gen/make-land.py |
+
+## Site map
+The scene's metres are true east and south from 30.5953 N, 61.3264 E; the map uses the same traced plans. The quarters' borders are approximate.
