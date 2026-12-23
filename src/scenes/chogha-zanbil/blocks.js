@@ -45,6 +45,12 @@ export function raise(m, P, o = {}) {
       for (const [a, b, t] of w.S) m.box(a, b, base, h, z0, z1, { faces: 'S', ...L(t) });
       for (const [a, b, t] of w.W) m.box(x0, x1, base, h, a, b, { faces: 'W', ...L(t) });
       for (const [a, b, t] of w.E) m.box(x0, x1, base, h, a, b, { faces: 'E', ...L(t) });
+      // shallow buttresses on the walls that look out on the open, evenly spaced (their rhythm as on the ziggurat's stages; inferred)
+      if (o.bays) for (const [sd, l] of [['N', w.N], ['S', w.S], ['W', w.W], ['E', w.E]]) for (const [a, b, t] of l) {
+        if (t !== 0 || b - a < 3.4) continue; const n = Math.max(1, Math.round((b - a) / o.bays)), p = (b - a) / n, H = h - 0.55, e = L(0);
+        for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * p, u = c - p * 0.21, v = c + p * 0.21, d = 0.32;
+          if (sd === 'N') m.box(u, v, base, H, z0 - d, z0, { faces: 'NEWt', ...e }); else if (sd === 'S') m.box(u, v, base, H, z1, z1 + d, { faces: 'SEWt', ...e }); else if (sd === 'W') m.box(x0 - d, x0, base, H, u, v, { faces: 'WNSt', ...e }); else m.box(x1, x1 + d, base, H, u, v, { faces: 'ENSt', ...e }); }
+      }
       m.quiet = q;
       // crenels where a wall looks out on the open
       if (o.cren !== false) for (const [sd, l] of [['N', w.N], ['S', w.S], ['W', w.W], ['E', w.E]]) for (const [a, b, t] of l) {

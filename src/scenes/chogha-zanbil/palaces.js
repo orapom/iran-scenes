@@ -7,7 +7,7 @@ import { Mason, M } from './mason.js';
 import { raise, blockPlan } from './blocks.js';
 import { levelOf } from './temples.js';
 import { SITES } from './plan.js';
-import { PALACE1, PALACE2, PALACE3 } from './palace-plans.js';
+import { PALACE1, PALACE1N, PALACE2, PALACE3, PIERS } from './palace-plans.js';
 import { solo } from './solo.js';
 import { furnishRooms, leaves, stoops } from './furnish.js';
 
@@ -15,9 +15,9 @@ export const meta = {
   id: 'chogha-zanbil/palaces', name: { fa: 'کاخ‌ها و آرامگاه‌های شاهی', en: 'The palaces and royal tombs' }, kind: 'building', place: 'chogha-zanbil', made: 'code',
   size: { w: 64, d: 61, h: 7 }, sources: ['NOTES.md#plan', 'NOTES.md#tombs'], budget: { tris: 90000 },
 };
-export const PALACES = [['palace1', PALACE1, 6.4, 0.9, 'کاخ گورها', 'Palace of the tombs'], ['palace2', PALACE2, 6.2, 0.7, 'کاخ دوم', 'Second palace'], ['palace3', PALACE3, 6.4, 0.8, 'کاخ سوم', 'Third palace']];
+export const PALACES = [['palace1', PALACE1, 6.4, 0.9, 'کاخ گورها', 'Palace of the tombs'], ['palace1n', PALACE1N, 5.2, 0.5, 'اتاق‌های شمال کاخ گورها', 'Rooms north of the palace of the tombs'], ['palace2', PALACE2, 6.2, 0.7, 'کاخ دوم', 'Second palace'], ['palace3', PALACE3, 6.4, 0.8, 'کاخ سوم', 'Third palace'], ['piers', PIERS, 4.2, 0.8, 'سازهٔ دیوارهای ستبر (کاربرد ناشناخته)', 'Building of thick walls (use unknown)']];
 // each grave: the middle of its vault and its length, in the first palace's frame; x0 is where the stair ends
-export const TOMBS = [{ x: 3.6, z0: 22.4 }, { x: 13.2, z0: 22.4 }, { x: 8.3, z0: 33.4, short: true }, { x: 23.3, z0: 42 }, { x: 18.6, z0: 46.8, short: true }];
+export const TOMBS = [{ x: 1.5, z0: 29 }, { x: 11.3, z0: 28.5 }, { x: 6.1, z0: 33, short: true }, { x: 22.8, z0: 41.5 }, { x: 17.4, z0: 50.2, short: true }];
 const DEEP = -5.6;
 
 function tomb(m, t, now) {
@@ -43,9 +43,9 @@ export function makePalaces(c) {
     const m = new Mason(feet, 500), s = SITES[id]; m.dy = levelOf(L, id, plan) + 0.2; m.at(s.at[0], s.at[1], s.rot);
     // the floors over the graves are cut where their stairs go down
     const P = blockPlan(plan); if (id === 'palace1') P.rooms = P.rooms.flatMap((r) => { let l = [r]; for (const t of TOMBS) l = l.flatMap((q) => split(q, t.x - 0.62, t.x + 0.62, t.z0 - 5, t.z0)); return l; });
-    raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4 });
+    raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4, bays: 4.4 });
     if (id === 'palace1') for (const t of TOMBS) tomb(m, t, now);
-    if (!now) { furnishRooms(m, plan, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]) : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
+    if (!now && id !== 'piers') { furnishRooms(m, { ...plan, rooms: plan.rooms.filter(({ r }) => (r[2] - r[0]) * (r[3] - r[1]) > 11) }, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? [...TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]), [38.6, 8, 41, 10.3]] : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
     for (const r of plan.rooms) if (r.open && r.name) { const [a, b, d, e] = r.r; m.turned((a + d) / 2, (b + e) / 2, [[1.5, 0.02], [1.5, now ? 0.2 : 0.4], [0, now ? 0.2 : 0.4]], { mat: M.brick, hard: true }); }
     m.back(); m.dy = 0; G.add(m.mesh(brick, id));
   }

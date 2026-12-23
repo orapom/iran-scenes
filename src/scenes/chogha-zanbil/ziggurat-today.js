@@ -76,6 +76,10 @@ function gate(m, side) {
 function arch(m, z0, z1, y, r) {
   for (const g of [-1, 1]) m.box(Math.min(g * r, g * 1.12), Math.max(g * r, g * 1.12), 1.3, y, z0, z1, { ao: 0.8 });
   const n = 17, R = r + 0.4, q = m.quiet; m.quiet = true;
+  // the mortar: a closed ring a finger's breadth behind the bricks' faces
+  for (let i = 0; i < 24; i++) { const a = Math.PI * i / 24, b = Math.PI * (i + 1) / 24, u = r + 0.012, v = R - 0.03, P = (t, k, z) => [-Math.cos(t) * k, y + Math.sin(t) * k, z], c = (a + b) / 2, o = { mat: M.plaster, ao: 0.62 }, T = [[0, 0], [0.1, 0], [0.1, 0.4], [0, 0.4]];
+    m.quad([P(a, u, z1 - 0.02), P(a, v, z1 - 0.02), P(b, v, z1 - 0.02), P(b, u, z1 - 0.02)].reverse(), [0, 0, 1], T, o); m.quad([P(a, u, z0 + 0.02), P(a, v, z0 + 0.02), P(b, v, z0 + 0.02), P(b, u, z0 + 0.02)], [0, 0, -1], T, o);
+    m.quad([P(a, u, z1), P(a, u, z0), P(b, u, z0), P(b, u, z1)], [Math.cos(c), -Math.sin(c), 0], T, o); m.quad([P(a, v, z0), P(a, v, z1), P(b, v, z1), P(b, v, z0)], [-Math.cos(c), Math.sin(c), 0], T, o); }
   for (let i = 0; i < n; i++) {
     const a = Math.PI * i / n, b = Math.PI * (i + 1) / n - 0.018, o = 0.02 * ((i * 7) % 3), P = (t, k, z) => [-Math.cos(t) * k, y + Math.sin(t) * k, z], c = (a + b) / 2, w = (b - a) * r;
     for (const [z, s] of [[z1 + o * 0.6, 1], [z0 - o * 0.6, -1]]) { const p = [P(a, r, z), P(b, r, z), P(b, R + o, z), P(a, R + o, z)], t = [[0, 0.01], [0, w], [0.38, w], [0.38, 0.01]]; if (s > 0) m.quad([p[1], p[0], p[3], p[2]].reverse(), [0, 0, 1], [t[1], t[0], t[3], t[2]].reverse(), { lamp: 0.4 }); else m.quad([p[1], p[0], p[3], p[2]], [0, 0, -1], [t[1], t[0], t[3], t[2]], { lamp: 0.4 }); }

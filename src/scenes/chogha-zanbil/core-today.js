@@ -49,7 +49,10 @@ function mound(x, z) {
   let h = 14.7 + (c - 14.7) * (1 - v ** 1.45);
   // shallow rain gullies running down from the crest, finer ones between them
   const g = ridged(n4, a, v * 1.3, 2), g2 = ridged(n3, a * 3.1 + 5, v * 2.2, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
-  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 0.95 + g2 * g2 * 0.3) + s * 0.3 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.08;
+  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 1.35 + g2 * g2 * 0.28) + s * 0.4 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
+  // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
+  const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 0.62, fr = bed / S - Math.floor(bed / S), led = (smooth(0.55, 0.92, fr) - fr) * S, rough = smooth(0.12, 0.42, fbm2(n2, x * 0.085 + 7, z * 0.085, 3)) * smooth(0.06, 0.2, v);
+  h += rough * (led * 0.9 - 0.5 * smooth(0.5, 0.8, n4(x * 0.42, z * 0.42)) + n1(x * 1.3, z * 1.3) * 0.13);
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(20.5, 18, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.3 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
@@ -76,7 +79,7 @@ export function height(x, z) {
   return h;
 }
 
-export function coreMesh(material, step = 0.45) {
+export function coreMesh(material, step = 0.38) {
   const E = 49.3, n = Math.round(2 * E / step), st = 2 * E / n, N = n + 1, H = new Float32Array(N * N), P = new Float32Array(N * N * 3), Nn = new Float32Array(N * N * 3), A = new Float32Array(N * N * 4), uv = new Float32Array(N * N * 2), ix = new Uint32Array(n * n * 6);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = E - Math.max(Math.abs(-E + i * st), Math.abs(-E + j * st)), h = height(-E + i * st, -E + j * st); H[j * N + i] = d < 0.01 ? 0 : Math.min(h, 4.7 + d * 1.1); }
   for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++) {

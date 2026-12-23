@@ -84,16 +84,17 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps
-- Not built yet, greyed on the site map: the slanting inner wall of the south-east court, rooms in and outside the south-west ring wall, a building with
-  rooms by the south-east temenos wall, house walls in the west, the second wall line of the temenos, today's car park, ticket office and guard buildings.
-- The ring wall's northern arc and the temenos's south-east side stand 2-4 m off the plan (NOTES.md#angles); the small temple before the Royal Gate is
-  20.5 m a side on the map and 16 m here.
-- The mud mound today is smoother than the real gullied one; the upper south-east scarp needs its broken brick edge.
+- Not built yet, greyed on the site map: the long structure of the north-west court, the slanting line across the south-east court, small remains outside
+  the south-west ring wall, house walls in the west, the second wall line of the temenos, the double-lined way by the palace of the tombs, two blocks on
+  the outer wall, today's car park, ticket office and guard buildings.
+- The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
+  so are the shallow buttresses on the palaces' outer walls.
+- Three doorways of today's ruins cannot be stepped through.
 - Clothing is the library's plain long robe, not a study of Elamite dress; no women in the complete era yet.
 
 ## Frame time
 Headless on the shared, loaded machine (23 Dec 2026, three browsers open): 4-10 ms at 1280×800, 12-14 ms at 2560×1600, which is over the
-6 ms budget (not yet measured on a quiet machine); 28-44 draw calls, 1.2-1.6 million triangles; start-up 0.8-1.0 s of building.
+6 ms budget (GPU time alone after pass 4: median 5.4 ms in both eras; pass 5 could only be measured under heavy load, 13 ms, so it is still open); 28-44 draw calls, 1.2-1.6 million triangles; start-up 0.8-1.0 s of building.
 
 ## History of the place
 Chogha Zanbil was founded about 1250 BC (the conventional date; the king's reign may fall in the 14th or 13th century

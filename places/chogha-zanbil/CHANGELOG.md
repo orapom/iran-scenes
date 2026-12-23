@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5: the palaces from the plan, true walls round the court, a gullied mound
+- Both: Palaces I, II and III traced anew from the site plan after a fault in its fit was found (NOTES.md#palaces); added the rooms north of the palace of
+  the tombs, all four pieces of Palace II, a building of thick walls by the gateway, a building with rooms and a thinner wall inside the south-east temenos wall.
+- Both: the ring wall and the temenos moved onto the plan's lines; the south-west ring wall has its real thickness, a third doorway and two rooms with
+  benches; earth no longer pokes through the foot of the ring wall.
+- `today`: the mound is gullied, with broken ledges, drying cracks and clods (w36, r42); the arch over the stair is closed with mortar (w39);
+  yellow and dark red bricks among the brown ones (r42).
+- `complete`: shallow buttresses on the palaces' outer walls (inferred).
+- Reviewed by: independent Opus review of pass 4, `2026-12-23-opus-after-pass4.md` (whole, realism/accuracy: `today` 6/6, `complete` 5.5/5.5); this pass
+  answers its findings 1, 2 and 3 and part of 5. A review of this pass is still to come.
+- Checked: walk test, 212 doorways: `complete` none blocked, `today` 3; day, night, phone and map without console errors.
+- Left: README, "Known gaps"; frame time on a quiet machine; interiors, dress and guardians (findings 6 and 7); the sun in the north (shared sky).
+
 ## 2026-12-23: pass 4: rooms inside the ziggurat, furnished halls, the badlands and the Dez
 - `complete`: the first stage is hollow where it was: 28 rooms from the excavation plan, storerooms with stairs down from the first terrace, the two
   temples of Inshushinak, with goods, podiums, door leaves. Temples and palaces furnished (benches, mats, jars, ovens, awnings), doors that led into walls or

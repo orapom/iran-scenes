@@ -46,13 +46,27 @@ Measured on the map (OSM) and on the site plan, to see what is not square:
 | Thing | Sides (m) and turns | In the scene |
 |---|---|---|
 | Ziggurat | 95.9 / 96.7 / 96.0 / 97.1; corners within 1.3° of square (map outline of the standing wall) | square |
-| Palace I | 54.8 / 66.7 / 55.2 / 67.6 | traced from the plan |
-| Palace III | 89.1 × 43.3, turned 24° | same |
-| Palace II | wings at 71°, −24°, 63.5°, −110.8°: not square to each other | square wings: **open task** |
-| Temenos | a crooked four-sided figure with bends; adjoining sides turn 91.9° and 4.6° | bends built; south-east side 3-4 m too far out between z −120 and 60: **open task** |
-| Ring wall | half-round north-east, off by 2-3 m on the north arc and at x 70-85: **open task** | |
+| Palace I | 54.8 / 66.7 / 55.2 / 67.6 (map outline, with banks); walls on the plan 55 × 66 | traced from the plan (#palaces) |
+| Palace III | 89.1 × 43.3, turned 24° on the map; walls on the plan 89 × 42.5, turned 21° | plan |
+| Palace II | wings at 71°, −24°, 63.5°, −110.8° on the map; on the site plan within about 2° of one direction | traced from the site plan at −24° (#palaces) |
+| Temenos | a crooked four-sided figure with bends; adjoining sides turn 91.9° and 4.6° | bends built; the south-east side set on the plan's line (pass 5) |
+| Ring wall | half-round north-east; the south-west stretch twice as thick between x −22 and 32 | on the plan's line (pass 5) |
 | Small temple before the Royal Gate | 20.5 m a side | 16 m: **open task** |
 | Square temple west | 19 × 19 | same |
+
+## Palaces
+<a id="palaces"></a>
+The site plan (Dor_ontash_map_cor) fitted to the royal quarter by turning and scaling only (scale 1.044, turn −48.9°; it leaves 1-7 m at the six
+map corners used). An earlier fit had sheared it by about 7° because of one wrong control point, the gateway in the outer wall. Then turned square to
+each palace and traced, 0.3-0.5 m: walls are the plan's, nearly all doorways inferred.
+- Palace I: western block 17 × 43 m with three long halls, 1.5-3.5 m wide; the halls stand over the tombs, whose places under them are read
+  off the plan's scale only roughly. Great court 28 × 21 m; the south range and the east corner are drawn in part, the rest completed.
+- North of it: long narrow rooms with walls about 1.2 m thick, drawn faintly; extent to the east uncertain.
+- Palace II: four separate pieces of ranges between gullies, 50 m from end to end; built as pieces, not joined by guesswork.
+- Palace III: courts 27 × 27 m; the south range is drawn only at its west end, the rest and its gate inferred.
+- A building of two pairs of very thick walls with a passage to two cells south of them, between Palace III and the gateway: use unknown.
+- Not built, use unknown: a double line from Palace I eastwards into the gully (a way, a channel or the edge of a trench); two thick blocks on the
+  outer wall about 45 m north of the gateway.
 
 ## Today
 <a id="today"></a><a id="south-east"></a>

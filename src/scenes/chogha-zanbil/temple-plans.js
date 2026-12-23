@@ -51,3 +51,10 @@ export const NUSKU = {   // a T: the wide cella across, and the long court befor
   doors: [[13.2, 18.6, 16.6, 20.2, 2.6, 1], [18.6, 22, 21.4, 26.5, 3.4, 1], [18, 11, 20.4, 14.6, 2.8, 1], [19.6, 57.6, 22.4, 60, 3.2, 1]],
 };
 export const NUR_KIPRAT = { outer: [[-7, -9, 7, 9]], rooms: [R(-3.4, -5.4, 3.4, 5.4, { name: { fa: 'برج نور کیپرَت', en: 'Tower of Nur-kiprat' }, beams: 1 })], doors: [[-7, -1, -3.4, 1, 2.8, 1]] };
+// a building with a long range of narrow rooms inside the south-east wall of the holy quarter: its walls are on the site plan, its
+// use and doorways are not known (doorways inferred)
+export const EAST_HOUSE = {
+  outer: [[6.3, 0, 12.2, 45], [0, 0, 6.3, 6.3], [-2, 13.9, 4, 15.4], [-2.4, 25.6, 6.3, 35.4]],
+  rooms: [{ r: [7.8, 1.6, 10.7, 13.3] }, { r: [7.8, 14.7, 10.7, 16.8] }, { r: [7.8, 18.2, 10.7, 29.7] }, { r: [7.8, 31.1, 10.7, 43.6] }, { r: [1.4, 1.5, 6.3, 4.8] }, { r: [-1, 27, 6.3, 29.7] }, { r: [-1, 31.1, 6.3, 34] }],
+  doors: [[8.6, 13.3, 9.9, 14.7, 2.2], [8.6, 16.8, 9.9, 18.2, 2.2], [8.6, 29.7, 9.9, 31.1, 2.2], [6.3, 2.6, 7.8, 4, 2.2], [6.3, 27.6, 7.8, 29, 2.2], [6.3, 32, 7.8, 33.4, 2.2], [10.7, 22, 12.2, 23.6, 2.4, 1]],
+};

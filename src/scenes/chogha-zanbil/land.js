@@ -58,7 +58,7 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
   const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [];
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
-    if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -1.2; }
+    if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
     y ??= L.land(x, z, st < 12);
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
     P[q] = x; P[q + 1] = y; P[q + 2] = z;

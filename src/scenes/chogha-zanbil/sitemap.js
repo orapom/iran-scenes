@@ -1,5 +1,5 @@
 // The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
-import { RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, WAYS, TRACK, SITES, PLAIN } from './plan.js';
+import { RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
@@ -36,25 +36,25 @@ for (const [id, plan, site, h, , fa, en] of TEMPLES) {
   plan.rooms.forEach((r, i) => { if (r.name) { const R = rect(f, r.r), m = mid(R), w = r.r, e = place(f, (w[0] + w[2]) / 2 + (r.open ? 1.6 : 0), w[1] + (w[3] - w[1]) * 0.75); add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'room', R, { goto: foot(e, m), nolabel: !r.open }); } });
 }
 for (const [id, plan, h, , fa, en] of PALACES) {
-  const f = siteF(id), b = plan.outer.reduce((q, o) => [Math.min(q[0], o[0]), Math.min(q[1], o[1]), Math.max(q[2], o[2]), Math.max(q[3], o[3])], [1e9, 1e9, -1e9, -1e9]), named = plan.rooms.filter((r) => r.name), c = named[0].r;
+  const f = siteF(id), b = plan.outer.reduce((q, o) => [Math.min(q[0], o[0]), Math.min(q[1], o[1]), Math.max(q[2], o[2]), Math.max(q[3], o[3])], [1e9, 1e9, -1e9, -1e9]), named = plan.rooms.filter((r) => r.name), c = (named[0] || plan.rooms[0]).r;
   add(id, nm(fa, en), 'building', rect(f, b), { h, goto: foot(place(f, (c[0] + c[2]) / 2, c[1] + (c[3] - c[1]) * 0.8), place(f, (c[0] + c[2]) / 2, c[1])) });
-  named.forEach((r, i) => { const w = r.r; add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'hall', rect(f, w), { goto: foot(place(f, (w[0] + w[2]) / 2, w[3] - 1.2), place(f, (w[0] + w[2]) / 2, w[1])), nolabel: i > 0 }); });
+  named.forEach((r, i) => { const w = r.r; add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'hall', rect(f, w), { goto: w[2] - w[0] > w[3] - w[1] && !r.open ? foot(place(f, w[2] - 1.2, (w[1] + w[3]) / 2), place(f, w[0], (w[1] + w[3]) / 2)) : foot(place(f, (w[0] + w[2]) / 2, w[3] - 1.2), place(f, (w[0] + w[2]) / 2, w[1])), nolabel: i > 0 }); });
 }
 { const f = siteF('palace1'); TOMBS.forEach((t, i) => { const s = t.z0 + 0.5, L = t.short ? 6.4 : 11; add(`tomb-${i}`, nm(`آرامگاه ${['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم'][i]}`, `Royal tomb ${i + 1}`), 'room', rect(f, [t.x - 2.1, s, t.x + 2.1, s + L]), { floor: 'tomb', h: 4, goto: foot(place(f, t.x, s + 1.2), place(f, t.x, s + L), 'tomb') }); }); }
 { const [x, z] = SITES.reservoir.at; add('reservoir', nm('آب‌انبار و تصفیه‌خانه', 'Reservoir and filter basin'), 'water', [[x - 12, z - 7], [x + 2.5, z - 7], [x + 2.5, z + 7], [x - 12, z + 7]], { goto: foot([x + 5, z], [x, z]), h: 1 }); }
-const gateName = { ne: ['دروازهٔ حیاط شمال‌خاوری', 'Gate of the north-east court'], royal: ['دروازهٔ شاهی', 'The Royal Gate'], e: ['درگاه خاوری', 'East postern'], sw1: ['درگاه جنوب‌باختری', 'South-west doorway'], sw2: ['درگاه دوم جنوب‌باختری', 'Second south-west doorway'], s: ['درگاه جنوبی', 'South doorway'], n: ['درگاه شمالی', 'North doorway'], 'temenos-ne': ['دروازهٔ شمال‌خاوری حصار', 'North-east gate of the temenos'], 'royal-passage': ['گذرگاه شاهی', 'The Royal Passage'], susa: ['دروازهٔ شوش', 'The Susa Gate'], 'royal-gateway': ['دروازهٔ بزرگ شهر', 'The Royal Gateway'] };
-for (const g of [...RING_GATES, ...TEMENOS_GATES, ...OUTER_GATES]) { const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
+const gateName = { ne: ['دروازهٔ حیاط شمال‌خاوری', 'Gate of the north-east court'], royal: ['دروازهٔ شاهی', 'The Royal Gate'], e: ['درگاه خاوری', 'East postern'], sw1: ['درگاه جنوب‌باختری', 'South-west doorway'], sw3: ['درگاه سوم جنوب‌باختری', 'Third south-west doorway'], sw2: ['درگاه دوم جنوب‌باختری', 'Second south-west doorway'], s: ['درگاه جنوبی', 'South doorway'], n: ['درگاه شمالی', 'North doorway'], 'temenos-ne': ['دروازهٔ شمال‌خاوری حصار', 'North-east gate of the temenos'], 'royal-passage': ['گذرگاه شاهی', 'The Royal Passage'], susa: ['دروازهٔ شوش', 'The Susa Gate'], 'royal-gateway': ['دروازهٔ بزرگ شهر', 'The Royal Gateway'] };
+for (const g of [...RING_GATES, ...TEMENOS_GATES, ...OUTER_GATES]) { if (g.room) { add(g.id, nm('اتاق سکودار دیوار گرد', 'Room with benches in the ring wall'), 'room', [[g.room[0], 73.5], [g.room[1], 73.5], [g.room[1], 76.2], [g.room[0], 76.2]], { h: 4, goto: foot([g.at[0], 74.6], [g.room[0], 75]), nolabel: true }); continue; } const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
 
 // what is there and is not built yet: from the excavation plan, the satellite picture and the map
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], todo = (id, fa, en, kind, poly, era) => add(id, nm(fa, en), kind, poly, { built: false, ...(era && { era }) });
-todo('se-inner-wall', 'دیوار مورب حیاط جنوب‌خاوری', 'Slanting wall in the south-east court', 'area', [[55, -31], [57, -31], [67, 25], [65, 25]]);
-todo('ring-rooms', 'اتاق‌های درون دیوار گرد جنوب‌باختری', 'Rooms in the south-west ring wall', 'area', box(-22, 70, 32, 75));
+todo('se-inner-wall', 'خط مورب حیاط جنوب‌خاوری', 'Slanting line across the south-east court', 'area', [[55, -31], [57, -31], [67, 25], [65, 25]]);
+todo('royal-channel', 'راه یا آبراه دوخطی کنار کاخ گورها (کاربرد ناشناخته)', 'Double-lined way or channel by the palace of the tombs (use unknown)', 'area', [[475, -298], [535, -298], [552, -300], [566, -288], [590, -313], [584, -290], [560, -272], [558, -210], [550, -210], [552, -270], [545, -290], [475, -290]]);
+todo('city-gate-blocks', 'دو تودهٔ ستبر بر حصار بیرونی', 'Two thick blocks on the outer wall', 'building', [[700, -384], [718, -384], [712, -362], [698, -362]]);
+todo('nw-long', 'سازهٔ دراز حیاط شمال‌باختری (کاربرد ناشناخته)', 'Long structure in the north-west court (use unknown)', 'area', box(-64, -10, -59.5, 63));
 todo('sw-remains', 'اتاق‌های کوچک بیرون دیوار گرد', 'Small rooms outside the ring wall', 'area', box(-60, 82, 40, 92));
 todo('sw-house', 'بنای کوچک جنوب‌باختری', 'Small building on the south-west', 'building', box(-52, 95, -36, 100));
-todo('east-house', 'بنای اتاق‌دار کنار حصار جنوب‌خاوری', 'Building with rooms by the south-east wall', 'building', box(180, -25, 198, 15));
 todo('west-houses', 'دیوار خانه‌های باختر محوطه', 'House walls in the west of the quarter', 'area', box(-205, 20, -160, 45));
 todo('north-remains', 'سازهٔ کوچک شمالی', 'Small structure in the north', 'area', box(-211, -67, -199, -57));
-todo('temenos-inner', 'خط دوم دیوار حصار جنوب‌خاوری', 'Second wall line of the south-east temenos', 'area', box(198, -110, 201, 60));
 todo('car-park', 'پارکینگ', 'Car park', 'area', [[264, -199], [316, -143], [327, -116], [288, -94]], 'today');
 todo('ticket-office', 'گیشهٔ بلیت', 'Ticket office', 'building', box(274, -90, 282, -82), 'today');
 todo('guard-compound', 'ساختمان‌های نگهبانی و پایگاه', 'Guards’ and site offices', 'building', box(212, 85, 255, 120), 'today');
@@ -66,7 +66,7 @@ export const sitemap = {
   floors: [{ id: 'tomb', name: nm('آرامگاه‌ها', 'Tombs'), z: -5.6 }, { id: 'g', name: nm('زمین', 'Ground'), z: 0 }, { id: 't1', name: nm('ایوان یکم', 'Terrace 1'), z: 8 }, { id: 't2', name: nm('ایوان دوم', 'Terrace 2'), z: 19.55 }, { id: 't3', name: nm('ایوان سوم', 'Terrace 3'), z: 31.1 }, { id: 't4', name: nm('ایوان چهارم و نیایشگاه', 'Terrace 4 and the temple'), z: 42.65 }],
   areas: A,
   paths: [
-    { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
+    { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, { id: 'inner', name: nm('دیوار باریک درون حصار', 'Thinner wall inside the temenos'), kind: 'wall', floor: 'g', line: INNER, width: 1.2, h: 3 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
     ...WAYS.map((w) => ({ id: w.id, name: w.id === 'procession' ? nm('راه تشریفات', 'Processional way') : nm('راه آجرفرش', 'Paved way'), kind: 'street', floor: 'g', line: w.line, width: w.w })), { id: 'track', name: nm('مسیر بازدید امروز', 'Visitors’ path today'), kind: 'path', floor: 'g', line: TRACK, width: 2 },
   ],
   sources: ['Excavation site plan over a satellite picture (SOURCES.md)', 'OpenStreetMap contributors, ODbL 1.0'],

@@ -47,6 +47,7 @@ export function masonry({ age = 1 } = {}) {
           vec4 b = texture2D(uB, bu); mNuv = bu; mCav = smoothstep(0.12, 0.62, b.r);
           vec3 lo = mix(vec3(0.43, 0.245, 0.15), vec3(0.40, 0.215, 0.125), uAge), hi = mix(vec3(0.60, 0.39, 0.25), vec3(0.62, 0.395, 0.255), uAge);
           c = mix(lo, hi, b.g * 0.75 + 0.25 * A.a);
+          c = mix(c, vec3(0.67, 0.475, 0.30), smoothstep(0.68, 0.92, b.g) * 0.55 * uAge); c = mix(c, vec3(0.44, 0.20, 0.115), smoothstep(0.30, 0.10, b.g) * 0.5 * uAge);     // yellow and dark red ones among them (photo r42)
           c = mix(c, c * vec3(1.10, 0.86, 0.76), smoothstep(0.55, 0.85, texture2D(uD, wp * 0.045 + 0.7).a) * mix(0.3, 0.55, uAge));     // redder stretches
           c = mix(c, vec3(0.56, 0.47, 0.26), smoothstep(0.80, 0.97, b.g) * 0.4 * uAge);                                  // a yellow-green overfired brick here and there
           c *= 0.80 + 0.40 * b.b; c = mix(c, c * 1.22, b.a * 0.5);
@@ -83,9 +84,12 @@ export function masonry({ age = 1 } = {}) {
           c = mix(vec3(0.40, 0.275, 0.18), vec3(0.58, 0.43, 0.30), 0.15 + 0.5 * t1.r + 0.35 * A.a) * (0.84 + 0.3 * t2.r);
           c = mix(c, vec3(0.42, 0.235, 0.15) * (0.7 + 0.6 * t2.r), smoothstep(0.55, 0.8, t2.b) * 0.5 * near);                     // brick crumbs
           c = mix(c, vec3(0.36, 0.30, 0.17), smoothstep(0.5, 0.75, A.a * 0.6 + t1.b * 0.4) * vG.y * 0.35);                       // a skin of dry grass
+          c *= vec3(1.08, 0.97, 0.87);
+          float ck = abs(texture2D(uD, vW.xz * 0.16 + vW.y * 0.05).r - 0.5), cg = smoothstep(0.42, 0.6, A.a * 0.5 + 0.5 * texture2D(uD, vW.xz * 0.05 + 0.4).b);
+          c *= mix(1.0, 0.5 + 0.5 * smoothstep(0.004, 0.022, ck), cg * (1.0 - smoothstep(10.0, 45.0, mDist)));                    // drying cracks
           float face = smoothstep(0.62, 0.38, vG.y); vec2 fu = vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) / (TL * 1.25); vec4 fb = texture2D(uB, fu);
           c = mix(c, mix(vec3(0.33, 0.205, 0.13), vec3(0.50, 0.345, 0.235), fb.g) * (0.7 + 0.5 * t2.r) * mix(0.75, 1.0, fb.r), face * smoothstep(0.35, 0.6, t1.b * 0.6 + t2.g * 0.4) * 0.8);   // broken faces: the courses of the core
-          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; mNuv = up ? vW.xz * 0.9 : vT * 0.9; mBump = 0.32;
+          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).g); mNuv = up ? vW.xz * 0.45 : vT * 0.45; mBump = 0.75;
         } else if (mId == 3) {                             // paving: square bricks
           vec2 t = tiles(vT, 0.38, 0.018); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
           c = mix(c, vec3(0.42, 0.30, 0.21), t.x * 0.75);
