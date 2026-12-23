@@ -41,7 +41,7 @@ export const PATHS = [
   { id: 'play-path', line: [[6, 92], [16.6, 95.8]], w: 4.6, pat: 'square' },
   { id: 'far-path', line: [[41, 35.4], [42, 99]], w: 2.4, pat: 'fan' },
 ];
-const CROSS_LINE = PATHS.find((p) => p.id === 'cross-avenue').line;
+export const CROSS_LINE = PATHS.find((p) => p.id === 'cross-avenue').line;
 export const PLAZA = { r: 11.2 };
 // the star pool: the tips stand on the garden's axes
 export const POOL = { R: 6, rim: 0.45, w: 0.16, water: 0.24, basin: 1.3, basinH: 0.92 };

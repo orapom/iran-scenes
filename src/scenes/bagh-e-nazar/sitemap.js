@@ -1,7 +1,8 @@
 // The site map of the garden (src/lib/sitemap/README.md): its outline and the streets from OpenStreetMap (ODbL), the rest from the
 // aerial view through layout.js. One map for both states: each thing carries the state it
 // belongs to (`era`), and the page shows those of the state it is in.
-import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, EARTH, OUTLINE, OUTLINE_1891, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, ENTRANCE, HOUSE_GAP, HOUSE_PATH, house, YARDS, DRY, STRIP, wallX, PLANTERS, ROOM } from './layout.js';
+import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, EARTH, OUTLINE, OUTLINE_1891, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, ENTRANCE, HOUSE_GAP, house, YARDS, DRY, STRIP, wallX, PLANTERS, ROOM } from './layout.js';
+import { trackX } from './house-track.js';
 import { COURTS, ROOFS, TANK } from './neighbours.js';
 import { PLACE as BEASTS } from './beasts.js';
 import { STREETS } from './streets.js';
@@ -70,7 +71,8 @@ export const sitemap = {
     A('print-spot', 'جای احتمالی دوربین در عکس کوشک', 'Where the print was probably taken from', 'area', 'mansion', arc(1.6, 0, 360, 16).slice(0, -1).map(([a, b]) => [a + PRINT[0], b + PRINT[1]]), [PRINT[0], PRINT[1]], Math.PI + 0.071, { nolabel: true, ...old }),
     A('old-gate', 'درگاه باغ در سوی شهر (سمت باغ از عکس چاپ ۱۸۹۱، سمت شهر حدسی)', 'Garden gate towards the town (garden side from a photograph published in 1891, town side a guess)', 'building', 'old-gate', rect(-2.7, 2.7, -91.5, -90.5), [0, -80], 0, { h: 3.4, roof: 'flat', nolabel: true, ...old, era: 'complete' }),
     A('town-side', 'زمین جلوی باغ (ناشناخته؛ جاده را در ۱۸۹۲ گفته‌اند، باقی حدسی)', 'Ground before the garden (unknown; a road is told in 1892, the rest is a guess)', 'area', 'town-side', rect(-62, 34, -124, -92.6), [-13, -112], Math.PI, { nolabel: true, era: 'complete', goto: { pos: [-13, 3.4, -112], yaw: Math.PI, pitch: 0, fly: true } }),
-    A('house-path', 'راه کوشک', 'Path to the mansion', 'path', 'old-garden', band(HOUSE_PATH, 2.4), [6.4, 84], Math.PI, { nolabel: true, era: 'complete' }),
+    A('back-fields', 'کرت‌های پشت کوشک (حدسی، بی‌سند)', 'Fields behind the mansion (a guess, no source)', 'area', 'old-fields', rect(-22, 41, 162, 186), [9.5, 170], Math.PI, { nolabel: true, era: 'complete', goto: { pos: [9.5, 6, 166], yaw: Math.PI, pitch: -0.12, fly: true } }),
+    A('house-path', 'کوره‌راه کوشک', 'Trodden track to the mansion', 'path', 'house-track', band(Array.from({ length: 15 }, (_, i) => [trackX(83 + i * 3.9), 83 + i * 3.9]), 1.1), [6.4, 84], Math.PI, { nolabel: true, era: 'complete' }),
     A('platform', 'سکوی چهارراه با سنگ‌های سفید (از عکس چاپ ۱۸۹۱؛ امروز نیست)', 'Platform of the crossing with white stones (from a photograph published in 1891; gone today)', 'court', 'old-garden', rect(CROSS.x - 3.6, CROSS.x + 3.6, CROSS.z - 3.2, CROSS.z + 3.2), [2.3, 34], Math.PI, { ...old, nolabel: true }),
     ...YARDS.map((y) => { const [fa, en, kind, label] = Y[y.id]; return A(y.id, fa, en, kind, 'paving', b4(y), [(y.x0 + y.x1) / 2, (y.z0 + y.z1) / 2], y.z0 < -80 ? Math.PI : 0, label ? {} : { nolabel: true }); }),
     ...PLANTERS.map((p, i) => A('tree-bed-' + (i + 1), 'باغچهٔ گرد دور درخت', 'Ring bed round a tree', 'garden', 'planter', arc(p.R, 0, 360, 24).slice(0, -1).map(([a, b]) => [a + p.x, b + p.z]), [p.x - 3.7, p.z - 5.9], -2.58, { nolabel: true, detail: { trees: false } })),

@@ -12,6 +12,7 @@ import { LIT, lit, stuff } from './plaster.js';
 import { G, U, at } from './plan.js';
 import { BRASS, DIM, WHITE, bolster, fine, jar, lampAt, lay, rod } from './goods.js';
 import { sideThings } from './side-things.js';
+import { rugStuff } from './strip-rug.js';
 import { Sheet } from './wall.js';
 
 export const meta = {
@@ -44,9 +45,9 @@ export function furnish(S) {
   lampAt(B, glow, [0.42, U + 0.022, 3.05], high); lampAt(B, glow, [2.17, U + 0.86, 3.85], high); B.lathe(-2.16, 5.15, fine([[0, 0], [0.05, 0], [0.08, 0.06], [0.07, 0.13], [0.03, 0.18], [0.045, 0.23], [0.035, 0.23]]), [0.16, 0.24, 0.27], 28, { y: U + 0.86, light: high });
   { const c = [0.15, 0.085, 0.045], b = (a, e, y, Y, d, D, k) => T.box(-e, -a, U + y, U + Y, d, D, k, { light: high }); b(1.12, 1.94, 0.05, 0.46, 7.1, 7.6, c); b(1.10, 1.96, 0.46, 0.52, 7.08, 7.62, c.map((v) => v * 1.15)); for (const s of [1.2, 1.53, 1.82]) b(s - 0.02, s + 0.02, 0.05, 0.525, 7.092, 7.1, DIM); b(1.47, 1.59, 0.34, 0.46, 7.08, 7.095, BRASS); for (const s of [1.16, 1.9]) for (const d of [7.14, 7.56]) b(s - 0.03, s + 0.03, 0, 0.05, d - 0.03, d + 0.03, c); }
   C.box(0.45, 1.05, U, U + 0.03, 7.72, 8.1, [0.13, 0.115, 0.1], { light: high }); for (const [a, b, q] of [[0.6, 7.86, 0.3], [0.78, 7.9, -0.4], [0.88, 7.84, 0.1]]) T.box(-0.16, 0.16, 0, 0.05, -0.028, 0.028, [0.05, 0.036, 0.028], { light: () => [0.25, 0.6], T: ([x, y, z]) => [a + x * Math.cos(q) - z * Math.sin(q), U + 0.03 + y, b + x * Math.sin(q) + z * Math.cos(q)] });
-  sideThings({ B, C, K, T, P, glow });
+  const Z = new Sheet(); sideThings({ B, C, K, T, P, R: Z, glow });
   const carpet = lit(dress(S, new MeshLambertMaterial({ map: rug(), vertexColors: true }), { ...LIT, key: 'kushk-rug', lamp: 0, map: '{ vec4 n = texture2D(uNoise, vWp.xz * 1.7); diffuseColor.rgb *= 0.86 + 0.26 * n.r; }' }), true);
-  G0.add(B.mesh(M.metal, { name: 'brass' }), C.mesh(M.cloth, { name: 'jars' }), K.mesh(M.mat, { name: 'mats', cast: false }), R.mesh(carpet, { name: 'rug', cast: false }), T.mesh(M.woodIn, { name: 'chest-bench' }), P.mesh(M.cloth, { name: 'bolsters' }));
+  G0.add(B.mesh(M.metal, { name: 'brass' }), C.mesh(M.cloth, { name: 'jars' }), K.mesh(M.mat, { name: 'mats', cast: false }), R.mesh(carpet, { name: 'rug', cast: false }), T.mesh(M.woodIn, { name: 'chest-bench' }), P.mesh(M.cloth, { name: 'bolsters' }), Z.mesh(rugStuff(S), { name: 'strip-rugs', cast: false }));
   // the shade on the floor under what stands on it: place, half sizes, turn, darkness
   G0.add(contact([[1.62, 7.3, 0.27, 0.27], [1.05, 7.38, 0.22, 0.22], [1.68, 6.62, 0.2, 0.2], [1.72, 3.62, 0.36, 1.35, 0, 0.35]].map(([s, d, a, b, q = 0, k = 0.7]) => [-s, d, a, b, q, k]), G + 0.024), contact([[1.53, 7.35, 0.55, 0.36], ...[3.0, 3.72, 4.46, 5.2].map((d) => [1.78, d, 0.22, 0.42]), [-0.3, 3.6, 0.33, 0.33, 0, 0.5], [-7.28, 1.68, 0.3, 0.32, 0, 0.55], [-7.6, 3.86, 0.24, 0.42], [-7.6, 4.6, 0.24, 0.42], [-5.2, 7.2, 0.24, 0.24], [3.02, 6.9, 0.27, 0.27], [3.02, 6.3, 0.24, 0.24], [3.0, 5.75, 0.27, 0.27], [7.1, 7.28, 0.42, 0.36], [6.55, 7.32, 0.4, 0.34], [6.84, 6.98, 0.46, 0.32], [7.16, 6.6, 0.38, 0.36, 0, 0.6], [6.72, 6.3, 0.13, 0.13], [5.1, 3.5, 0.2, 0.48], [5.12, 5.0, 0.2, 0.42]].map(([s, d, a, b, q = 0, k = 0.7]) => [-s, d, a, b, q, k]), U + 0.028));
   // the flames, seen only at night

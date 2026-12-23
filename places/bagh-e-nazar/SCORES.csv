@@ -331,3 +331,38 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T18:55,pass 14,14,after,whole-1891,complete,6.5,6.5,80,claude-opus-5-6,rebuild,code,,dry shrubs and plaster
 2026-12-23T18:55,pass 14,14,after,whole,today,6.5,6.5,85,claude-opus-5-6,rebuild,code,38,plants and flat plaster close to
 2026-12-23T18:55,pass 14,14,after,upstairs-roof,complete,6,5,80,claude-opus-5-6,rebuild,code,,camp hearth lies on the reed mats; back roof looks over an empty blurred plain; undocumented
+2026-12-23T20:30,8895c919,15,before,mansion-front,complete,6,7.5,95,claude-opus-5-6,,code,,shutters are one flat dark plank texture; pomegranates are sparse stiff rods; path slants away from the door
+2026-12-23T20:30,8895c919,15,before,mansion-sides-back,complete,6,5,85,claude-opus-5-6,,code,,plaster chips look like scattered confetti; sides and back undocumented
+2026-12-23T20:30,8895c919,15,before,entrance-house,complete,6,6,85,claude-opus-5-6,,code,,flat even plaster with chips; empty lower room
+2026-12-23T20:30,8895c919,15,before,inside,complete,6,5,80,claude-opus-5-6,,code,,matting ceiling over the stair has no beams and glows; ribs of the hall hardly show
+2026-12-23T20:30,8895c919,15,before,roof,complete,5.5,5,80,claude-opus-5-6,,code,,blurred roof mud and a smeared plain behind
+2026-12-23T20:30,8895c919,15,before,animals,complete,4.5,6.5,90,claude-opus-5-6,,code,,lumpy clay-like bodies and faces without harness
+2026-12-23T20:30,8895c919,15,before,avenue-1891,complete,6,6.5,90,claude-opus-5-6,,code,,ditch is a hard folded trench with square facets
+2026-12-23T20:30,8895c919,15,before,mansion-1891,complete,6,6.5,90,claude-opus-5-6,,code,,open ground and slanting path where the print has a thicket
+2026-12-23T20:30,8895c919,15,before,whole-1891,complete,6,6.5,88,claude-opus-5-6,,code,,pomegranates and ditch look computer-made
+2026-12-23T20:30,8895c919,15,before,plaza-pool,today,6.5,7,95,claude-opus-5-6,,code,,cypress crowns are coarse and fir-like against commons-28
+2026-12-23T20:30,8895c919,15,before,service-building,today,6.5,7,90,claude-opus-5-6,,code,,wall stains too even; foliage in large flat leaves
+2026-12-23T20:30,8895c919,15,before,playground,today,6,6.5,90,claude-opus-5-6,,code,,plastic clean equipment and flat rubber floor
+2026-12-23T20:30,8895c919,15,before,statue-pool,today,6.5,7,95,claude-opus-5-6,,code,,rocks near black and water too evenly yellow against shapur-1
+2026-12-23T20:30,8895c919,15,before,planters-kerbs,today,6.5,6.5,90,claude-opus-5-6,,code,,kerb paint evenly worn all round
+2026-12-23T20:30,8895c919,15,before,aerial,today,6,7,90,claude-opus-5-6,,code,,upper edge of plan.jpg runs up to about 9 m outside the cyan line at its right end
+2026-12-23T20:30,8895c919,15,before,whole-today,today,6.5,7,92,claude-opus-5-6,,code,,conifers coarse; same as the other version
+2026-12-23T20:30,8895c919,15,before,whole,today,6,6.5,90,claude-opus-5-6,,code,,1891 pomegranates and animals look modelled
+2026-12-23T20:30,pass 15,15,after,mansion-front,complete,6.5,7.5,95,claude-opus-5-6,rebuild,code,,ochre and blue-grey clouds on the plaster are not in kitlv-81838; twigs still straight rods
+2026-12-23T20:30,pass 15,15,after,mansion-sides-back,complete,6,5,85,claude-opus-5-6,rebuild,code,,twigs in front of the side view are straight sticks in pink and pale green
+2026-12-23T20:30,pass 15,15,after,entrance-house,complete,6,6,85,claude-opus-5-6,rebuild,code,,orange clouds on the sunlit garden side; empty lower room
+2026-12-23T20:30,pass 15,15,after,inside,complete,6,5,80,claude-opus-5-6,rebuild,code,,open strip of sky between the stair's end wall and ceiling
+2026-12-23T20:30,pass 15,15,after,roof,complete,6.5,5.5,85,claude-opus-5-6,rebuild,code,,crack pattern even over the whole roof; palms sparse on the plain
+2026-12-23T20:30,pass 15,15,after,animals,complete,5.5,5,90,claude-opus-5-6,rebuild,code,,all heads held high; packs are clean white bolsters unlike kitlv-81838
+2026-12-23T20:30,pass 15,15,after,avenue-1891,complete,6.5,7,90,claude-opus-5-6,rebuild,code,,trees too alike and too round; man's cloak closed like a bell
+2026-12-23T20:30,pass 15,15,after,mansion-1891,complete,6.5,6.5,90,claude-opus-5-6,rebuild,code,,animals' pose and packs wrong; sky gap over the stair
+2026-12-23T20:30,pass 15,15,after,whole-1891,complete,6.5,6.5,88,claude-opus-5-6,rebuild,code,,animals' pose and packs; sky gap over the stair
+2026-12-23T20:30,pass 15,15,after,plaza-pool,today,6.5,7,95,claude-opus-5-6,rebuild,code,,cypress crowns are coarse and fir-like against commons-28
+2026-12-23T20:30,pass 15,15,after,service-building,today,6.5,7,90,claude-opus-5-6,rebuild,code,,wall stains too even; foliage in large flat leaves
+2026-12-23T20:30,pass 15,15,after,playground,today,6,6.5,90,claude-opus-5-6,rebuild,code,,plastic clean equipment and flat rubber floor
+2026-12-23T20:30,pass 15,15,after,statue-pool,today,6.5,7,95,claude-opus-5-6,rebuild,code,,rocks near black and water too evenly yellow against shapur-1
+2026-12-23T20:30,pass 15,15,after,planters-kerbs,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,,kerb paint evenly worn all round
+2026-12-23T20:30,pass 15,15,after,aerial,today,6,7,90,claude-opus-5-6,rebuild,code,,upper edge of plan.jpg runs up to about 9 m outside the cyan line at its right end
+2026-12-23T20:30,pass 15,15,after,whole-today,today,6.5,7,92,claude-opus-5-6,rebuild,code,,conifers coarse; same as the other version
+2026-12-23T20:30,pass 15,15,after,whole,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,57,1891 animals' pose and packs; sky gap over the stair
+2026-12-23T20:30,pass 15,15,after,new-views,complete,6,5,85,claude-opus-5-6,rebuild,code,,field pattern stops at a line and turns into smeared patches; plain and ridge flat at night

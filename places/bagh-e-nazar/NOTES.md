@@ -108,7 +108,7 @@ from these two prints. Everything else is carried over from another year and say
 | Platform and white stones | kitlv-81839 | published 1891 | of the year |
 | Furrow beside the cobbles (ditch) | kitlv-81839 | published 1891 | seen for some metres: of the year; along the whole avenue: guess (D) |
 | Cobbled path | kitlv-81839 | published 1891 | of the year at the crossing; elsewhere guess |
-| Path to the mansion | kitlv-81838 | published 1891 | of the year |
+| Track to the mansion | kitlv-81838 | published 1891 | of the year: a trodden earth track about a metre wide, weeds over its edges; its exact line read by eye |
 | Oranges along the avenue | kitlv-81839 | published 1891 | of the year |
 | Date palms before the mansion | kitlv-81838 | published 1891 | sixteen of the year; all others: photograph of 1917 and guess |
 | Pomegranates before the mansion | kitlv-81838 | published 1891 | of the year; leafless in the print, so it was taken in winter |
@@ -118,6 +118,9 @@ from these two prints. Everything else is carried over from another year and say
 | Lanterns, oil lamps | none | - | invented |
 | Ground, road and worn ways on the town side | Weeks tells only of a road | 1892 | guess (D) |
 | Old town and palms far off | none | - | guess (D) |
+| Fields, banks, cart track and scrub behind the mansion | none | - | guess (D) |
+| Mud, straw, cracks and roller's lanes of the roof | none; the print shows only its edge | - | custom of the province (D) |
+| Boards, hinges and nails of the shutters | kitlv-81838: dark board shutters; no iron can be made out | published 1891 | the boards of the year, joints, hinges and nails: guess (D) |
 
 **In only one state, and why**
 | Thing | State | Reason |
@@ -243,6 +246,15 @@ Place: about 12 m north-west of the avenue, ± 10 m; built at x -15 so that its 
 Three, at rest, seen from the side, hooves at y 2664: about 39 m from the camera, ten before the door. **Left** (px 1653..1844): looks to the left, its head behind branches, a wooden pack saddle on its pad, a pale cloth. **Middle** (1880..2160): to the
 right, 1.3 m high at the back, a heap of pale blankets and darker skins, a dark cloth hanging at the haunch, head lowered to touch noses with the third. **Right** (2139..2328): to the left, head low, two bulging striped bags on each side. On the ground
 between them a dark chest with a pale clasp, things on its lid, and a pale sack behind the left one's hind legs. Mules or ponies: cannot be told. Colours: D.
+
+Since round 15 the animals are the shared library's mules (`src/lib/animals`): one bay under a saddle, one nearly black under bales, one dark brown between sacks. They stand where the print has them and look the same ways, but **the library's animals hold their heads up**, while the print's middle and right ones lower theirs towards each other; the striped bags and the dark cloth at the haunch are not there either. Open.
+
+## Before and behind the mansion, round 15
+- **Track (C, kitlv-81838 at 1280 px):** a pale trodden strip that comes up from the lower middle of the picture and winds a little to the door; its edges are lost in low leafy weeds. Built 0.9 to 1.3 m wide between ragged edges; weeds in runs over about a third of the edge; a worn place 11 by 6 m where the animals stand. The width is read by eye against the door (0.95 m).
+- **Pomegranates (C):** each limb winds, no piece straight for more than a hand or two; four further orders of shoots down to 3 to 4 mm. In the print they close up on both sides of the way. Built with bends of 10 to 25 degrees; the library's pomegranate is a tree in leaf with fruit and does not fit the print's bare winter.
+- **Plaster (D):** the print is too small for stains of a hand's size. Fields of 1 to 3 m, runs under sills and spouts, chips at foot, sills and spouts follow how gypsum weathers, not a photograph of this wall.
+- **Fields behind (D):** no picture, plan or word for this side was found but that the garden lay at the town's edge. Plots of about 31 by 24 m, banks of 0.2 to 0.4 m, stubble, plough, fallow, young barley, a cart track.
+- **Mud roof (D):** earth and chopped straw, lanes of the 0.8 m roller, drying cracks.
 
 ## The orange avenue in 1891 (kitlv-81839)
 Trees with thick single or forked trunks, 6-8 m high, crowns meeting; rough grass; a worn path of small cobbles; at the

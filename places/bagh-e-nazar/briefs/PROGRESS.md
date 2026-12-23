@@ -180,3 +180,18 @@ Trick: a box that stops the walker must leave a door 0.12 m wider on either side
 Trick: when three browsers are open one waits up to four minutes: put walks, jumps and pictures into one run.
 18:42 last checks on the last build good (phone, night, map, change of state); copied to ../pub14, READY14 set. Not committed, not published.
 DONE
+
+- 19:34 round 15 started: task, review, report read; first build and first pictures.
+- 19:38 step 1 done and seen by day: trodden track painted into the ground (house-track.js), edges with weeds, pomegranates with bends and four orders of twigs, thicket closed. The library's pomegranate is a tree in leaf; the print's are bare, so ours stay. Next: front from near, animals.
+- 19:40 step 2 and 5 done and seen by day: shutters of single boards with dark joints, strap hinges, nail heads; plaster in warm and cool fields, runs under the sills, chips at foot, sills and spouts; three mules of the library, three coats. Next: fields behind the house, mud roof.
+- 19:42 step 3 built and seen once: plots with banks, track, scrub, stubble behind the house (old-fields.js), roof of mud and straw (mansion/mud-roof.js); banks too dark, roller's lanes too strong: being mended. Next: rooms.
+- 19:45 step 3 mended (banks lit rightly, roller's lanes soft), step 4 done and seen by day: poles and framed trap over the stair, ladder against the wall by the great room's door (1.1 m free), rugs 7 mm thick with wavy edges, fringes, weave (mansion/strip-rug.js), stretched plaster on the shaft's side mended for all walls. Next: furrow, nights, times.
+- 19:47 step 6 done: furrow of its own (furrow.js), low rounded banks with crumbs and leaves; the plain at night as dark as the garden; day and night seen. Times running; then walks, texts.
+- 19:49 print's view measured 4.89 → 9.64 ms: far too much, the thicket's twigs (2 million triangles). Being made flat strips for the finest orders.
+- 19:54 thicket mended: finest twigs as flat strips, four levels; print 4.91 → 5.68 ms, house 4.61 → 5.09; roof still 6.42, being mended (levels change nearer from above, no relief map). Fields are made only when first seen.
+- 19:58 walks good (avenue, track, house, stairs both ways, past the ladder, great room to right room, roof); one 404 in the console came from a rebuild while the page was open, to be checked again; CHANGELOG drafted; times and opening running.
+- 20:01 opening of 1891 was 35 ms slower (own work 551 → 586): the thicket's nearest level is now made when first come near. Final build; last pictures, times, map jumps, phone running in one go.
+- 20:14 R15 finished: walks, map jumps, change of state 6 of 6, phone, times (all measured views under 6: roof 5.87, print 5.76), check-places good; texts done; copied to ../pub15, READY15 set. Not committed, not published.
+Trick: thousands of thin tubes cost more than all leaves: from 5 m on twigs are flat strips, and a twig whose bough is left out must go too, or it floats. Don't rebuild into the served folder while a page is open (404): build into another and swap.
+Open: a lowered head and striped sacks for the library's mules; roof close to the limit; night views and side rooms not timed this round.
+DONE

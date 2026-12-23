@@ -55,7 +55,7 @@ export class Forest {
       const mesh = (g, m, cast) => { const im = new InstancedMesh(g, m, mine.length); im.frustumCulled = false; im.castShadow = cast; im.count = 0; im.userData.noCollide = true; return im; }, turn = (g, share = 1) => { const f = new InstancedBufferAttribute(new Float32Array(mine.length).fill(share), 1); g.setAttribute('iFade', f); return f; };
       const lods = K.lods.map((L, n) => KINDS.filter((k) => L[k]).map((k) => { const im = mesh(L[k], k === 'wood' && n ? M.woodFar : M[k], false); im.receiveShadow = k !== 'bloom'; im.userData.k = k; if (k === 'card') { im.userData.fade = turn(L[k]); im.renderOrder = n - 8; } if (k === 'fill') im.renderOrder = -1; if (k !== 'fruit') im.setColorAt(0, tint.setRGB(1, 1, 1)); G.add(im); return im; }));
       const sh = K.lods[Math.min(looks.card ? looks.shadeLevel ?? 0 : 1, K.lods.length - 1)], shade = ['card', 'leaf', 'wood'].filter((k) => sh[k]).map((k) => { let g = sh[k]; if (k === 'leaf') g = thinned(g, looks.shade ?? 1); if (k === 'card') { g = new BufferGeometry(); for (const [n, a] of Object.entries(sh.card.attributes)) if (n !== 'iFade') g.setAttribute(n, a); g.setIndex(sh.card.index); turn(g, looks.shade ?? 0.8); } const im = mesh(g, M[k], true); if (k === 'card') im.customDepthMaterial = M.cardDepth; im.userData.n = 0; im.onBeforeShadow = () => { im.count = im.userData.n; }; im.onAfterShadow = () => { im.count = 0; }; G.add(im); return im; });
-      this.sets.push({ mine, lods, shade, dist: K.dist || looks.dist, twigs: K.twigs, looks: looks.card, seen: [] });
+      this.sets.push({ mine, lods, shade, dist: K.dist || looks.dist, twigs: K.twigs, above: looks.above, looks: looks.card, seen: [] });
     });
   }
   update(camera) {
@@ -78,7 +78,7 @@ export class Forest {
     }
     if (cy < 5) this.hide(cx, cy, cz); const inn = S.era === 'complete' && cy < 7.6 && indoors(cx, cz);   // from a room only a little of the garden shows
     for (const s of this.sets) {
-      const n = s.lods.map(() => 0), nc = s.lods.map(() => 0), K = (S.phone ? (s.looks ? 0.8 : 1.5) : 1) * (inn ? 0.55 : 1);
+      const n = s.lods.map(() => 0), nc = s.lods.map(() => 0), K = (S.phone ? (s.looks ? 0.8 : 1.5) : 1) * (inn ? 0.55 : 1) * (s.above && cy > 7 ? s.above : 1);   // above: seen from a roof, the levels change nearer
       for (const t of s.seen) {
         let L = 0; while (L < s.lods.length - 1 && t.d > s.dist[L] * K) L++;
         for (const im of s.lods[L]) if (im.userData.k !== 'card') put(im, n[L], t); n[L]++; if (!s.looks) continue;
@@ -86,7 +86,7 @@ export class Forest {
         const at = (l, f) => { const im = s.lods[l].find((m) => m.userData.k === 'card'); if (!im) return; im.userData.fade.array[nc[l]] = f; put(im, nc[l]++, t); }, B = 0.09;
         const up = L < s.lods.length - 1 ? (t.d / (s.dist[L] * K) - 1 + B) / (2 * B) : -1, dn = L ? (t.d / (s.dist[L - 1] * K) - 1 + B) / (2 * B) : 2; if (up > 0) { at(L, 1 - up); at(L + 1, up - 1); } else if (dn < 1) { at(L - 1, 1 - dn); at(L, dn - 1); } else at(L, 1);
       }
-      s.lods.forEach((L, i) => { for (const im of L) { const k = im.userData.k, all = im.geometry.userData.leaves; if (all && k === 'leaf') im.geometry.setDrawRange(0, Math.round(all * share) * 6); const part = im.geometry.userData.part; if (part) im.geometry.setDrawRange(0, Math.round(im.geometry.index.count / part * (i === 3 ? 0.35 + 0.65 * share : 0.6 + 0.4 * share)) * part); /* from the ground the far trees hide each other: fewer cards do */ im.count = k === 'card' ? nc[i] : (k === 'fruit' && !S.hasFruit) || (k === 'bloom' && !S.hasBloom) ? 0 : n[i]; if (!im.count) continue; for (const a of [im.instanceMatrix, im.instanceColor, im.userData.fade]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, im.count * a.itemSize); a.needsUpdate = true; } } });
+      s.lods.forEach((L, i) => { for (const im of L) { const k = im.userData.k, all = im.geometry.userData.leaves; if (all && k === 'leaf') im.geometry.setDrawRange(0, Math.round(all * share) * 6); const part = im.geometry.userData.part; if (part) im.geometry.setDrawRange(0, Math.round(im.geometry.index.count / part * (i === 3 ? 0.35 + 0.65 * share : 0.6 + 0.4 * share)) * part); /* from the ground the far trees hide each other: fewer cards do */ im.count = k === 'card' ? nc[i] : (k === 'fruit' && !S.hasFruit) || (k === 'bloom' && !S.hasBloom) ? 0 : n[i]; if (!im.count) continue; im.geometry.userData.make?.(); for (const a of [im.instanceMatrix, im.instanceColor, im.userData.fade]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, im.count * a.itemSize); a.needsUpdate = true; } } });
     }
   }
   // from the ground, a tree with five nearer crowns standing before the whole of it, each reaching higher in the view, is not drawn: the round of the

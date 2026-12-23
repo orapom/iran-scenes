@@ -6,7 +6,7 @@ import { FRAME, OCHRE, frame, leaf } from './joinery.js';
 import { stuff } from './plaster.js';
 import { poles } from './ceiling.js';
 import { doorway } from './doorway.js';
-import { DOORS, GREAT as Q, SIDE_WINDOWS, STAIR, TOP, U, at, roomLight } from './plan.js';
+import { DOORS, GREAT as Q, SIDE_WINDOWS, TOP, U, at, roomLight } from './plan.js';
 import { Sheet, lineOf, pointed, round, wall } from './wall.js';
 
 export const meta = {
@@ -25,7 +25,6 @@ export function great() {
   const b = (s) => s - Q.s0; wall(W, { ...o, ...lineOf([Q.s0, Q.d1], [Q.s1, Q.d1]), u0: -560, rects: [{ t0: b(-1.32), t1: b(-0.18), y0: 0, y1: 5.32, d: -0.09 }, { t0: b(-1.4), t1: b(-0.1), y0: 5.32, y1: 5.4, d: -0.16 }, { t0: b(B[0]), t1: b(B[1]), y0: B[2], y1: B[3], d: 0.5, hole: true }, { ...band, t1: b(B[0]) - 0.12 }, { ...band, t0: b(B[1]) + 0.1 }], arches: [{ c: b(-0.75), half: pointed(0.33, 4.55, 4.95), y0: 0, d: 0.42, col: '#2b221a', z: 1, margin: 0.12 }] });
   // the ceiling: poles a hand apart, palm mats laid on them
   poles(T, C, Q, light); doorway(T, Q.s1 + 0.35, 1, DOORS.right, light, 14);
-  const e = [0, 1, 2].map((i) => [0, 1, 2, 3, 4, 5, 6].map((j) => ({ p: at(STAIR.s0 - 0.05 + 1.6 * i / 2, TOP - 0.01, STAIR.d1 + 0.05 - (L + 0.1) * j / 6), u: [1.6 * i / 2, L * j / 6], c: [0.36, 0.275, 0.16] }))); C.grid(e, () => true, () => [0.3, 0.12]);
   // the door: a frame in the middle of the wall, two leaves thrown back into the room, over them the half-round lattice of gypsum
   const x = Q.s0 - 0.35; frame(T, 'd', g.d0, g.d1, U, g.y1 + 0.05, x - 0.05, x + 0.05, FRAME, light, 0.055, false); const lf = (hd, dir, seed) => leaf(T, [x + 0.05, hd], [0.985, dir * 0.17], [dir * 0.17, -0.985].map((v) => v * (dir > 0 ? -1 : 1)), 0.4, U + 0.02, g.y1 - 0.01, OCHRE, light, { n: 3, seed, ring: true }); lf(g.d0 + 0.05, -0.2, 11); lf(g.d1 - 0.05, 0.2, 12);
   const cx = (g.d0 + g.d1) / 2, cy = g.y1 + 0.05, bar = (a0, r0, a1, r1, w) => { const p = [cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0 * 0.88], q = [cx + Math.cos(a1) * r1, cy + Math.sin(a1) * r1 * 0.88], l = Math.hypot(q[0] - p[0], q[1] - p[1]), u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; W.box(0, l, -w / 2, w / 2, -0.02, 0.02, [0.82, 0.77, 0.68], { light, T: ([X, Y, Z]) => [-(x + Z), p[1] + u[1] * X + u[0] * Y, p[0] + u[0] * X - u[1] * Y] }); };

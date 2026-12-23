@@ -33,6 +33,8 @@ export const about = {
       en: '**Inside the mansion:** no photograph, plan or description of its rooms was found. The hall, the stairs and the four rooms upstairs follow a Qajar house in the same town with a very similar front. The sizes of the rooms, their doors, the ladder to the roof and all the furnishing are guesses.' },
     { fa: '**پهلوها، پشت و بال چپ کوشک:** تصویری روشن ندارند و ساده ساخته شده‌اند؛ از بال چپ فقط لبه‌ای در عکس پیداست.',
       en: '**The sides, the back and the left wing of the mansion** are in no clear picture and are kept plain; of the left wing the photograph shows only an edge.' },
+    { fa: '**کرت‌های پشت کوشک و کاه‌گل بام:** از آن سو هیچ تصویری پیدا نشد. زمین باز لبهٔ شهر به رسم دشت‌های آن‌جا کرت‌بندی شده و بام به رسم خانه‌های گلی استان ساخته شده است.',
+      en: '**The fields behind the mansion and the mud of its roof:** no picture of that side was found. The open land at the town\'s edge is laid out in plots as is usual in such plains, and the roof is made as mud roofs of the province are.' },
     { fa: '**اتاقک روی بام:** به احتمال زیاد بادگیری کوتاه است، از گونه‌ای که در کازرون بود.',
       en: '**The hut on the roof** is most likely a short wind-catcher, of a kind known in Kazerun.' },
     { fa: '**درون خانهٔ ورودی، جز همان یک جملهٔ ۱۸۰۸، و نمای رو به باغ آن** حدس است.',

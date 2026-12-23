@@ -8,6 +8,7 @@ import { jar, rod } from './goods.js';
 import { stuff } from './plaster.js';
 import { D, EAVE, STAIR, TOP, U, W0, W1, at } from './plan.js';
 import { HATCH, roofAt, sag } from './roof.js';
+import { TRAP } from './ceiling.js';
 import { light as steps } from './stair.js';
 import { Sheet } from './wall.js';
 
@@ -32,10 +33,10 @@ export function things() {
   jar(C, -5.7, 1.5, 0.6, y(-5.7, 1.5), out, [0.44, 0.29, 0.18]); // the shade under them, each at the height of its spot
   const shade = [[2.15, 5.2, 0.62, 0.36, -0.12, 1], [-5.7, 1.5, 0.2, 0.2, 0, 0.8]].map(([s, d, a, b, q, k]) => contact([[-s, d, a, b, q, k]], y(s, d) + 0.03)); return { C, T, shade };
 }
-// the ladder on the landing: two poles, a dozen rungs, up to a trap of boards between the ceiling's poles
+// the ladder on the landing, against the wall beside the great room's door, 1.1 m of free way before it: two poles, a dozen rungs, up to a trap of boards between the ceiling's poles
 export function ladder() {
-  const T = new Sheet(), a = [-2.98, U], b = [-3.86, TOP + 0.02], P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = [2.62, 3.0]; for (const e of d) rod(T, [P(0)[0], U, e], [P(1)[0], TOP + 0.02, e + (e < 2.8 ? 0.02 : -0.02)], 0.03, 0.024, WOOD, steps, 12);
+  const T = new Sheet(), a = [-3.08, U], b = [-2.86, TOP + 0.02], P = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], d = [2.66, 3.04]; for (const e of d) rod(T, [P(0)[0], U, e], [P(1)[0], TOP + 0.02, e + (e < 2.8 ? 0.02 : -0.02)], 0.03, 0.024, WOOD, steps, 12);
   for (let i = 1; i < 13; i++) { const [s, y] = P(i / 13); rod(T, [s, y, d[0] - 0.03], [s, y + 0.006 * Math.sin(i * 3), d[1] + 0.03], 0.016, 0.0145, WOOD.map((v) => v * (0.9 + 0.2 * Math.sin(i * 5) ** 2)), steps, 8); }
-  const x0 = 3.5, x1 = 4.16, z0 = 2.5, z1 = 3.12, y = TOP - 0.09; for (let i = 0; i < 5; i++) T.box(x0, x1, y, y + 0.03, z0 + (z1 - z0) * i / 5 + 0.004, z0 + (z1 - z0) * (i + 1) / 5 - 0.004, [0.19, 0.125, 0.07].map((v) => v * (0.85 + 0.3 * Math.sin(i * 2.7) ** 2)), { light: steps }); for (const [p, q, e, f] of [[x0 - 0.05, x1 + 0.04, z0 - 0.05, z0], [x0 - 0.05, x1 + 0.04, z1, z1 + 0.05], [x0 - 0.05, x0, z0, z1]]) T.box(p, q, y - 0.03, y + 0.1, e, f, [0.13, 0.085, 0.05], { light: steps }); return T;
+  const { x0, x1, z0, z1 } = TRAP, y = TOP - 0.045; for (let i = 0; i < 5; i++) T.box(x0, x1, y, y + 0.03, z0 + (z1 - z0) * i / 5 + 0.004, z0 + (z1 - z0) * (i + 1) / 5 - 0.004, [0.19, 0.125, 0.07].map((v) => v * (0.85 + 0.3 * Math.sin(i * 2.7) ** 2)), { light: steps }); for (const [p, q, e, f] of [[x0 - 0.05, x1 + 0.04, z0 - 0.05, z0], [x0 - 0.05, x1 + 0.04, z1, z1 + 0.05], [x0 - 0.05, x0, z0, z1], [x1, x1 + 0.05, z0, z1]]) T.box(p, q, y - 0.055, y + 0.14, e, f, [0.13, 0.085, 0.05], { light: steps }); return T;
 }
 export function build(ctx) { const M = stuff(shared(ctx)), q = things(), g = new Group(); g.add(...q.shade, q.C.mesh(M.clayOut), q.T.mesh(M.wood), ladder().mesh(M.woodIn)); return g; }

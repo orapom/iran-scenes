@@ -7,6 +7,7 @@ import { BAYS } from '../mansion-front.js';
 import { shared } from '../context.js';
 import { closet, light as store } from './closet.js';
 import { furnish } from './furnish.js';
+import { TRAP, poles } from './ceiling.js';
 import { great, light as high } from './great.js';
 import { hall, light as low } from './hall.js';
 import { leftRoom, light as west } from './left-room.js';
@@ -30,7 +31,7 @@ export function rooms(ctx, S) {
   const s = stair(), under = A.mesh(M.floorIn, { name: 'floor-below' }), over = B.mesh(M.floorIn, { name: 'floor-above' }), steps = s.steps.mesh(M.floorIn, { name: 'steps' }); floors.add(under, over, steps);
   // built when somebody first comes near, one room to a picture, so that no picture waits for all
   let halo = new Group(), done = false; const flames = new Group(); const below = new Group(); group.add(below); const put = (r, m, id) => below.add(r.walls.mesh(m, { name: id }), r.wood.mesh(M.woodIn, { name: id + '-wood' }), r.ceiling.mesh(M.mat, { name: id + '-ceiling' })); const todo = [() => { const h = hall(); below.add(h.walls.mesh(M.smoke, { name: 'hall' }), h.wood.mesh(M.woodIn, { name: 'hall-doors' })); }, () => put(great(), M.white, 'great-room'), () => put(leftRoom(), M.white, 'left-room'), () => put(closet(), M.white, 'closet'), () => put(rightRoom(), M.caravan, 'right-room'), () => { const f = furnish(S); halo = f.halo; flames.add(halo); below.add(f.group); }, () => { const r = things(); group.add(...r.shade, r.C.mesh(M.clayOut, { name: 'on-the-roof' }), r.T.mesh(M.wood, { name: 'roller-fork' })); }, () => {
-    below.add(s.walls.mesh(M.stairs, { name: 'stair-walls' }), s.rope.mesh(M.woodIn, { name: 'stair-rope' }), ladder().mesh(M.woodIn, { name: 'ladder' }), stores().mesh(M.white, { name: 'stores' }));
+    below.add(s.walls.mesh(M.stairs, { name: 'stair-walls' }), s.rope.mesh(M.woodIn, { name: 'stair-rope' }), ladder().mesh(M.woodIn, { name: 'ladder' }), ...(() => { const T = new Sheet(), C = new Sheet(); poles(T, C, STAIR, mid, 5, { thick: 0.057, gap: 0.37, hole: TRAP }); return [T.mesh(M.woodIn, { name: 'stair-poles' }), C.mesh(M.mat, { name: 'stair-ceiling' })]; })(), stores().mesh(M.white, { name: 'stores' }));
     const q = new Mould(), pane = (a, b, y, Y, d) => q.quad([-b, y, d], [-a, y, d], [-a, Y, d], [-b, Y, d]); pane(W0 + 0.05, -4.3, 0, 3.9, 0.88); pane(PORCH.s0 - 0.1, W1 - 0.05, 3.6, 3.9, 0.88);
     const m = new Mesh(q.geometry(), new MeshBasicMaterial({ color: '#0b0806', side: DoubleSide, fog: false })); m.name = 'dark-rooms'; below.add(m); }], ready = () => !todo.length; const total = todo.length;
   // the two stores behind the stacked openings: a back wall, a floor, a little light from the front; what was in them is not known (D)

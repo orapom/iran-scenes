@@ -3,7 +3,9 @@
 // and trodden earth inside, open country outside. One sheet, coloured in the shader from the plan map and the noise.
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { shared, dress } from './context.js';
-import { BARE, LAWN, LAWN_NOW, SHOULDER as SH, SUNK, STRIP, distToLine, dryAt, earthAt, wallX, inside, oldPath, outlineOf } from './layout.js';
+import { BARE, LAWN, LAWN_NOW, SHOULDER as SH, SUNK, STRIP, distToLine, dryAt, earthAt, wallX, inside, outlineOf } from './layout.js';
+import { FIELDS } from './old-fields.js';
+import { TRACK, avenuesAt } from './house-track.js';
 import { PLACE as BEASTS } from './beasts.js';
 
 export const meta = {
@@ -29,7 +31,7 @@ export function build(ctx) {
   const edge = (i) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const q = i + a * wide + b; if (q >= 0 && q < p.count && within[q] !== within[i]) return true; } return false; };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), inn = !!within[i]; p.setY(i, inn ? heightAt(x, z) : LAWN - 0.02);
-    const b = Math.min(x - BARE.x0, BARE.x1 - x, z - BARE.z0 + 2, BARE.z1 + 5 - z); k[i * 3] = old ? Math.min(1, Math.max(0, 0.75 - oldPath(x, z) * 0.5)) : Math.min(1, Math.max(0, b / 4 + 0.5)); if (!old && x > 19 && x < 57 && z < -72 && z > -77) k[i * 3] = 0.62; if (!old) k[i * 3] = Math.max(k[i * 3], 0.72 * sunk(x, z) * Math.min(1, Math.max(0, (-64.5 - z) / 2)));   // the bed before the building: earth and litter (commons-05)
+    const b = Math.min(x - BARE.x0, BARE.x1 - x, z - BARE.z0 + 2, BARE.z1 + 5 - z); k[i * 3] = old ? Math.min(1, Math.max(0, 0.75 - avenuesAt(x, z) * 0.5)) : Math.min(1, Math.max(0, b / 4 + 0.5)); if (!old && x > 19 && x < 57 && z < -72 && z > -77) k[i * 3] = 0.62; if (!old) k[i * 3] = Math.max(k[i * 3], 0.72 * sunk(x, z) * Math.min(1, Math.max(0, (-64.5 - z) / 2)));   // the bed before the building: earth and litter (commons-05)
     if (!old) k[i * 3] = Math.max(k[i * 3], earthAt(x, z)); k[i * 3 + 1] = edge(i) ? Math.min(1, Math.max(0, 0.5 + (inn ? 1 : -1) * distToLine(x, z, closed) / 3)) : inn ? 1 : 0; k[i * 3 + 2] = old ? 0 : dryAt(x, z);   // the distance to the wall, so that its line does not go in steps
   }
   g.setAttribute('aKind', new Float32BufferAttribute(k, 3)); g.computeVertexNormals();
@@ -49,8 +51,9 @@ ${old ? '' : `
       if (q.x < -55.0 && q.y > ${STRIP.z0.toFixed(1)} && q.y < ${STRIP.z1.toFixed(1)}) { float wx = q.y < 57.5 ? ${wallX(12.5).toFixed(3)} + (q.y - 12.5) * ${((wallX(57.5) - wallX(12.5)) / 45).toFixed(5)} : ${wallX(57.5).toFixed(3)} + (q.y - 57.5) * ${((wallX(131) - wallX(57.5)) / 73.5).toFixed(5)}, e = abs(q.x - wx - ${STRIP.off.toFixed(2)}), jt = smoothstep(0.012, 0.004, abs(fract(q.y / 1.5) - 0.5) * 1.5);
         col = mix(col, vec3(0.56, 0.52, 0.44) * (0.78 + 0.22 * c.r + 0.2 * d.g) * (1.0 - 0.45 * jt), smoothstep(0.06, -0.02, e - ${STRIP.half.toFixed(2)} + 0.12 * smoothstep(0.55, 0.75, c.g + (d.b - 0.5) * 0.3)) * (0.75 + 0.25 * smoothstep(0.3, 0.5, b.r))); }`}
       ${old ? `vec3 waste; { vec4 e = texture2D(uNoise, q * 0.0021), f = texture2D(uNoise, q * 0.021), h = texture2D(uNoise, q * 0.3); waste = mix(mix(vec3(0.43, 0.36, 0.27), vec3(0.54, 0.46, 0.355), f.r) * (0.88 + 0.24 * h.r) * vec3(1.06, 1.0, 0.87), mix(vec3(0.17, 0.2, 0.07), vec3(0.36, 0.3, 0.15), e.g) * (0.8 + 0.4 * f.g), smoothstep(0.36, 0.66, e.r + (f.b - 0.5) * 0.2)); }   /* the same land as the sheet outside */ { vec2 g = q; vec4 n1 = texture2D(uNoise, g * 1.3), n2 = texture2D(uNoise, g * 5.7 + 0.3), n3 = texture2D(uNoise, g * 0.37 + 0.1); float nr = smoothstep(60.0, 20.0, distance(vWp, cameraPosition));
-        waste *= 1.0 + nr * (0.34 * (n1.r - 0.5) + 0.30 * (n2.g - 0.5)); waste = mix(waste, vec3(0.60, 0.54, 0.44) * (0.7 + 0.5 * n1.b), nr * smoothstep(0.70, 0.76, n2.b) * smoothstep(0.4, 0.6, n3.g)); waste = mix(waste, vec3(0.40, 0.34, 0.19) * (0.6 + 0.8 * n2.r), nr * 0.75 * smoothstep(0.54, 0.68, n3.r * 0.6 + n1.g * 0.4)); ${WAYS('waste')} }   // pebbles and dry tufts near at hand
+        waste *= 1.0 + nr * (0.34 * (n1.r - 0.5) + 0.30 * (n2.g - 0.5)); waste = mix(waste, vec3(0.60, 0.54, 0.44) * (0.7 + 0.5 * n1.b), nr * smoothstep(0.70, 0.76, n2.b) * smoothstep(0.4, 0.6, n3.g)); waste = mix(waste, vec3(0.40, 0.34, 0.19) * (0.6 + 0.8 * n2.r), nr * 0.75 * smoothstep(0.54, 0.68, n3.r * 0.6 + n1.g * 0.4)); ${WAYS('waste')} ${FIELDS('waste', 'g')} }   // pebbles and dry tufts near at hand
       col = mix(waste, col, smoothstep(0.3, 0.7, vKind.y));` : `col = mix(vec3(0.46, 0.385, 0.29) * (0.8 + 0.4 * b.r), col, smoothstep(0.3, 0.7, vKind.y));`}
+      ${old ? TRACK('col', 'q') : ''}
       float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(q, uShadow.xy)); col *= 1.0 - far * 0.8 * smoothstep(0.1, 0.8, shade + (c.a - 0.5) * 0.5) * (1.0 - uNight);
       ${old ? 'col *= 1.0 - 0.62 * uNight;' : ''} diffuseColor.rgb = col; }` });
   const m = new Mesh(g, mat); m.receiveShadow = true; m.name = 'lawn'; G.add(m);
@@ -61,7 +64,7 @@ ${old ? '' : `
   const out = new Mesh(o, dress(S, new MeshLambertMaterial(), { key: 'plain-' + S.era, lamp: 0.6, map: `if (vWp.x > ${(X0 + 0.4).toFixed(1)} && vWp.x < ${(X1 - 0.4).toFixed(1)} && vWp.z > ${(Z0 + 0.5).toFixed(1)} && vWp.z < ${(Z1 - 0.5).toFixed(1)}) discard; /* the garden's own sheet lies here */ { vec4 a = texture2D(uNoise, vWp.xz * 0.0021), b = texture2D(uNoise, vWp.xz * 0.021), c = texture2D(uNoise, vWp.xz * 0.3);
       vec3 dust = mix(vec3(0.43, 0.36, 0.27), vec3(0.54, 0.46, 0.355), b.r) * (0.88 + 0.24 * c.r); vec3 field = mix(vec3(0.17, 0.2, 0.07), vec3(0.36, 0.3, 0.15), a.g);
       ${old ? 'dust *= vec3(1.06, 1.0, 0.87);' : ''} diffuseColor.rgb = mix(dust, field * (0.8 + 0.4 * b.g), ${old ? 'smoothstep(0.36, 0.66, a.r + (b.b - 0.5) * 0.2)' : 'smoothstep(0.5, 0.6, a.r) * smoothstep(300.0, 700.0, length(vWp.xz))'});${old ? ` { vec2 g = vWp.xz; vec4 n1 = texture2D(uNoise, g * 1.3), n2 = texture2D(uNoise, g * 5.7 + 0.3), n3 = texture2D(uNoise, g * 0.37 + 0.1); float nr = smoothstep(60.0, 20.0, distance(vWp, cameraPosition));
-        diffuseColor.rgb *= 1.0 + nr * (0.34 * (n1.r - 0.5) + 0.30 * (n2.g - 0.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.54, 0.44) * (0.7 + 0.5 * n1.b), nr * smoothstep(0.70, 0.76, n2.b) * smoothstep(0.4, 0.6, n3.g)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.34, 0.19) * (0.6 + 0.8 * n2.r), nr * 0.75 * smoothstep(0.54, 0.68, n3.r * 0.6 + n1.g * 0.4)); ${WAYS('diffuseColor.rgb')} }   // pebbles and dry tufts near at hand
+        diffuseColor.rgb *= 1.0 + nr * (0.34 * (n1.r - 0.5) + 0.30 * (n2.g - 0.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.54, 0.44) * (0.7 + 0.5 * n1.b), nr * smoothstep(0.70, 0.76, n2.b) * smoothstep(0.4, 0.6, n3.g)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.34, 0.19) * (0.6 + 0.8 * n2.r), nr * 0.75 * smoothstep(0.54, 0.68, n3.r * 0.6 + n1.g * 0.4)); ${WAYS('diffuseColor.rgb')} ${FIELDS('diffuseColor.rgb', 'g')} diffuseColor.rgb *= 1.0 - 0.62 * uNight; }   // pebbles and dry tufts near at hand
 ` : ''} }` })); out.name = 'plain'; out.receiveShadow = false; G.add(out);
   G.userData.floor = m; G.userData.plain = out; return G;
 }

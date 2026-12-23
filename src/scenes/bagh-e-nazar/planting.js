@@ -15,6 +15,7 @@ import * as pomegranate from './pomegranate.js';
 import { TREES } from './plan-trees.js';
 import { todays } from './today-trees.js';
 import { palms } from './old-land.js';
+import { trackAt, trackX } from './house-track.js';
 import { CROSS, HOUSE_PATH, avenueX, byEntrance, MANSION as M, OUTLINE_1891 as OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
 
 // the sixteen palms of the print kitlv-81838: [px across the picture, metres from the camera (by the trunk's width), form, size] (NOTES.md)
@@ -36,7 +37,10 @@ export function oldTrees() {
   // the thicket near the camera: on both sides of the way some three bushes for every one before, within 25 m (kitlv-81838);
   // none so high that it hides the mountains: HIGH is each form's height, LOW the slope of the sight line under them
   const HIGH = [2.5, 2.6, 2.75, 3.7, 1.6], LOW = 0.03;
-  const r3 = rng(1308); for (let i = 0, n = 0; i < 1400 && n < 78; i++) { const a = r3() * 2.5 - 1.25, D = 4.5 + 20.5 * Math.sqrt(r3()), x = PRINT[0] + Math.sin(a) * D, z = PRINT[1] + Math.cos(a) * D; if (distToLine(x, z, HOUSE_PATH) < 2.6 || seen(x, z) || p.some((t) => Math.hypot(t.x - x, t.z - z) < 1.25) || Math.sin(x * 0.83 + 1.4 * Math.sin(z * 0.47)) * Math.sin(z * 0.71 - x * 0.22) < -0.12 || d.some((t) => Math.hypot(t.x - x, t.z - z) < 1)) continue; { const back = D > 13 && r3() < 0.6, kind = back ? 3 : Math.floor(r3() * 5), q = r3(); const s = 0.42 + 0.7 * q * q + 0.12 * r3(), tall = 0.8 + 0.5 * r3(), top = 1.65 + (back ? REACH * (0.75 + 0.25 * r3()) : LOW) * D, low = back ? top / (HIGH[kind] * s * tall) : Math.min(1, top / (HIGH[kind] * s * tall)); p.push({ x, z, kind, s: s * Math.sqrt(low), tall: tall * Math.sqrt(low) }); n++; } }
+  const r3 = rng(1308); for (let i = 0, n = 0; i < 1400 && n < 104; i++) { const a = r3() * 2.5 - 1.25, D = 4.5 + 20.5 * Math.sqrt(r3()), x = PRINT[0] + Math.sin(a) * D, z = PRINT[1] + Math.cos(a) * D; if (distToLine(x, z, HOUSE_PATH) < 2.6 || Math.abs(x - trackX(z)) < 2 || seen(x, z) || p.some((t) => Math.hypot(t.x - x, t.z - z) < 1.12) || Math.sin(x * 0.83 + 1.4 * Math.sin(z * 0.47)) * Math.sin(z * 0.71 - x * 0.22) < -0.5 || d.some((t) => Math.hypot(t.x - x, t.z - z) < 1)) continue; { const back = D > 13 && r3() < 0.6, kind = back ? 3 : Math.floor(r3() * 5), q = r3(); const s = 0.42 + 0.7 * q * q + 0.12 * r3(), tall = 0.8 + 0.5 * r3(), top = 1.65 + (back ? REACH * (0.75 + 0.25 * r3()) : LOW) * D, low = back ? top / (HIGH[kind] * s * tall) : Math.min(1, top / (HIGH[kind] * s * tall)); p.push({ x, z, kind, s: s * Math.sqrt(low), tall: tall * Math.sqrt(low) }); n++; } }
+  // low bushes closer to the way, none so high that it hides the beasts or the door
+  const r4 = rng(1309); for (let i = 0, n = 0; i < 900 && n < 30; i++) { const t = 0.12 + 0.62 * r4(), D = t * 49, e = (r4() < 0.5 ? -1 : 1) * (2.0 + 2.4 * t + r4() * (0.8 + 2.4 * t)), x = PRINT[0] + (M.x - 1 - PRINT[0]) * t + e, z = PRINT[1] + D; if (Math.abs(x - trackX(z)) < 1.7 || p.some((q) => Math.hypot(q.x - x, q.z - z) < 1.2) || d.some((q) => Math.hypot(q.x - x, q.z - z) < 0.9)) continue; const s = 0.5 + 0.3 * r4(); p.push({ x, z, kind: 4, s, tall: Math.min(1.1, 1.25 / (1.6 * s)) }); n++; }
+  for (let i = p.length - 1; i >= 0; i--) if (trackAt(p[i].x, p[i].z) < (p[i].z > 122 ? 2.7 : 1.3)) p.splice(i, 1);   // none on the track or where the beasts stand
   // the two old oranges the photographer stood under: their leaves are the print's upper frame
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
   return { o, k, p, d };

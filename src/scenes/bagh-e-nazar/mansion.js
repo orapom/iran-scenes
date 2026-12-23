@@ -10,6 +10,7 @@ import { BAYS } from './mansion-front.js';
 import { CLOSET, D, DOORS, EAVE, GREAT, HALL, LEFT, PORCH, RIGHT, SHAFT, SIDE_WINDOWS, STAIR, STEPS, U, W0, W1, WINGS } from './mansion/plan.js';
 import { backDoor, outer } from './mansion/joinery.js';
 import { stuff } from './mansion/plaster.js';
+import { drawMud } from './mansion/mud-roof.js';
 import { porch } from './mansion/porch.js';
 import { roof } from './mansion/roof.js';
 import { rooms } from './mansion/rooms.js';
@@ -57,7 +58,7 @@ export function build(ctx) {
   S.lamps.push({ x: B.x, z: B.z - 1.6, r: 8, k: 0.42 }, { x: B.x - 3, z: B.z - 6, r: 7, k: 0.16 });
   const c = new Vector3(...[house(0, 4)].flatMap(([x, z]) => [x, 4, z])), q = new Vector3(); let made = false;
   const set = (on, s) => { if (on && !made) { put(near, true); made = true; } if (near.visible !== on) { near.visible = on; far.visible = !on; S.shadowDirty = true; } if (inside.visible !== s) { inside.visible = s; S.shadowDirty = true; } dark.visible = !s || !R.ready(); R.halo.visible = s; };
-  G.userData.update = (t, dt, camera) => { const e = q.copy(camera.position).distanceTo(c); set(near.visible ? e < 46 : e < 42, inside.visible ? e < 24 : e < 21); R.update(t, camera); const o = q.distanceTo(sill) < 3.4; if (o !== wide.visible) { wide.visible = o; shut.visible = !o; S.shadowDirty = true; }
+  G.userData.update = (t, dt, camera) => { const e = q.copy(camera.position).distanceTo(c); set(near.visible ? e < 46 : e < 42, inside.visible ? e < 24 : e < 21); if (q.y > 6.5 && e < 60) drawMud(S); R.update(t, camera); const o = q.distanceTo(sill) < 3.4; if (o !== wide.visible) { wide.visible = o; shut.visible = !o; S.shadowDirty = true; }
     // from the bright garden a room looks dark; the eye gets used to it in a moment once inside
     const w = q.y < 7.6 && indoors(q.x, q.z) ? 1 : 0.4, u = S.U.uIndoor; u.value += (w - u.value) * Math.min(1, S.still ? 1 : (dt || 0.016) * 3); if (Math.abs(w - u.value) < 0.01) u.value = w; housefirst(G, camera); };
   G.userData.floors = [...P.userData.floors, ...R.floorMeshes]; G.userData.solids = [block, ...R.solids]; G.userData.halo = R.halo; G.userData.levels = R.levels(block); G.userData.parts = { far, near, inside, set }; return G;

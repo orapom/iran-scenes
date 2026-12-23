@@ -3,7 +3,8 @@
 import { shared, matt } from '../context.js';
 import { cv, done } from '../tex.js';
 import { rng } from '../../../tex.js';
-import { SPOUTS, EAVE } from '../mansion-front.js';
+import { BAYS, SPOUTS, EAVE } from '../mansion-front.js';
+import { mudRoof } from './mud-roof.js';
 import { Sheet, lineOf, pointed, wall } from './wall.js';
 
 export const meta = {
@@ -30,19 +31,25 @@ export function lit(m, room = false) {
 export function stuff(S) {
   if (S.kushk) return S.kushk; S.U.uIndoor ||= { value: 1 }; const M = S.kushk = {}, bump = { bumpMap: trowel(), bumpScale: 1.5 };
   const run = SPOUTS.map(([s, l]) => `{ float dn = ${EAVE.toFixed(2)} - vUv2.y, x = abs(vUv2.x - ${s.toFixed(2)} + 0.05 * sin(vUv2.y * 2.1) + 0.1 * (s.r - 0.5)); run += ${(0.75 + l * 0.5).toFixed(2)} * smoothstep(0.10 + 0.05 * dn, 0.02, x) * smoothstep(5.2, 0.4, dn); run += 0.35 * smoothstep(0.55, 0.1, x) * smoothstep(3.0, 0.2, dn); }`).join('\n');
+  // under each sill, where rain drips off and the wall stays wet: how far from the sill, how far beside it
+  const sills = BAYS.map((w) => `{ float dn = ${w.y0.toFixed(2)} - q.y, x = abs(q.x - ${((w.s0 + w.s1) / 2).toFixed(2)}) - ${((w.s1 - w.s0) / 2).toFixed(2)}; if (dn > -0.05) sill = max(sill, smoothstep(0.16, -0.06, x + 0.05 * (c.r - 0.5)) * smoothstep(1.25, 0.0, dn)); }`).join('\n');
   M.out = lit(matt(S, 'kushk-out', { ...LIT, grain: 0.07, size: 4, lamp: 0.9, map: `{
     vec2 q = vUv2; vec4 a = texture2D(uNoise, q * 0.045), b = texture2D(uNoise, q * 0.21 + 0.3), c = texture2D(uNoise, q * 1.3), e = texture2D(uNoise, q * 5.1), s = texture2D(uNoise, vec2(q.x * 0.7, q.y * 0.045)), f = texture2D(uNoise, vec2(q.x * 2.3, q.y * 0.09 + 0.4));
     float run = 0.0; if (vUv2.x > -20.0) { ${run} }
-    vec3 k = diffuseColor.rgb; k *= 0.95 + 0.10 * a.r + 0.07 * (b.g - 0.5) + 0.06 * (c.g - 0.5) + 0.05 * (e.g - 0.5);
+    float sill = 0.0; if (q.x > -20.0 && q.y > 3.0) { ${sills} }
+    vec3 k = diffuseColor.rgb; k *= 1.0 + 0.27 * (a.r - 0.5) + 0.12 * (b.r - 0.5); k *= mix(vec3(1.018, 1.0, 0.965), vec3(1.0, 1.0, 1.0), smoothstep(0.38, 0.62, a.g * 0.6 + b.b * 0.4));   // fields of one to three metres, warm and cool
+    k *= 1.0 + 0.07 * (b.g - 0.5) + 0.06 * (c.g - 0.5) + 0.05 * (e.g - 0.5);
     k = mix(k, vec3(0.86, 0.82, 0.73), 0.17 * smoothstep(0.55, 0.61, b.r + (c.r - 0.5) * 0.24));                                     // later coats, paler, in patches with an edge
-    k *= mix(vec3(1.0), vec3(0.97, 0.94, 0.89), smoothstep(0.4, 0.7, a.b));                                                       // warm and grey fields
+    k *= mix(vec3(1.0), vec3(0.985, 0.97, 0.945), smoothstep(0.4, 0.7, a.b));                                                       // warm and grey fields
     k = mix(k, vec3(0.30, 0.265, 0.21), 0.09 * smoothstep(0.46, 0.76, s.r * 0.6 + f.r * 0.45) * smoothstep(5.9, 8.0, q.y));         // dirt running from the eave in narrow streaks
     k = mix(k, vec3(0.19, 0.165, 0.13), min(0.7, run * (0.35 + 0.9 * f.g) * 0.72));
+    k = mix(k, vec3(0.33, 0.285, 0.215), 0.42 * sill * smoothstep(0.34, 0.66, f.r * 0.7 + s.g * 0.3));      // rain off the sills
+    k = mix(k, vec3(0.60, 0.50, 0.36), 0.08 * smoothstep(0.5, 0.7, texture2D(uNoise, q * 0.083 + 0.7).b));                       // earth washed out of the plaster
     float foot = smoothstep(0.95, 0.1, q.y + (b.b - 0.5) * 1.1 + (c.r - 0.5) * 0.35); k = mix(k, vec3(0.36, 0.305, 0.225) * (0.78 + 0.45 * c.g), 0.58 * foot);   // damp, splashed and worn at the foot
-    float gone = smoothstep(0.765, 0.78, b.a * 0.5 + a.g * 0.40 + 0.17 * foot + (c.b - 0.5) * 0.14 + (e.r - 0.5) * 0.05); vec2 st = abs(fract(q * vec2(5.2, 6.4) + c.rg * 0.9) - 0.5); k = mix(k, mix(vec3(0.50, 0.43, 0.33), vec3(0.62, 0.57, 0.47), smoothstep(0.42, 0.3, max(st.x, st.y))) * (0.78 + 0.4 * e.r), 0.8 * gone);   // fallen: rubble in gypsum
+    float gone = smoothstep(0.765, 0.78, b.a * 0.5 + a.g * 0.40 - 0.05 + 0.26 * foot + 0.15 * sill + 0.15 * min(1.0, run) + (c.b - 0.5) * 0.14 + (e.r - 0.5) * 0.05); vec2 st = abs(fract(q * vec2(5.2, 6.4) + c.rg * 0.9) - 0.5); k = mix(k, mix(vec3(0.50, 0.43, 0.33), vec3(0.62, 0.57, 0.47), smoothstep(0.42, 0.3, max(st.x, st.y))) * (0.78 + 0.4 * e.r), 0.8 * gone);   // fallen: rubble in gypsum
     float cr = abs(texture2D(uNoise, q * vec2(0.31, 0.17) + 0.6).r - 0.5 + (e.r - 0.5) * 0.012); k *= 1.0 - 0.26 * smoothstep(0.004, 0.0, cr) * smoothstep(0.54, 0.62, a.b);
     k *= 1.0 - 0.5 * smoothstep(0.012, 0.003, abs(q.x - 0.33 + 0.02 * sin(q.y * 9.0) + 0.05 * (c.r - 0.5))) * step(7.05, q.y) * step(q.y, 7.9);
-    k = mix(vec3(dot(k, vec3(0.35, 0.5, 0.15))), k, 0.67) * 1.1;      // pale and even, as the print has it. Above: the hair crack over the third middle window (print)
+    k = mix(vec3(dot(k, vec3(0.35, 0.5, 0.15))), k, 0.86) * 1.08;      // pale and even, as the print has it. Above: the hair crack over the third middle window (print)
     diffuseColor.rgb = mix(diffuseColor.rgb, k, step(0.02, diffuseColor.r)) * (1.0 - 0.45 * uNight); }` }, bump));
   const inside = (key, map) => lit(matt(S, key, { ...LIT, grain: 0.05, size: 2.2, lamp: 0, map: `{ vec2 q = vUv2; vec4 a = texture2D(uNoise, q * 0.11), b = texture2D(uNoise, q * 0.43 + 0.3), c = texture2D(uNoise, q * 2.1); vec3 k = diffuseColor.rgb * (0.93 + 0.12 * a.r + 0.06 * (c.g - 0.5)); ${map}
     float cr = abs(texture2D(uNoise, q * vec2(0.23, 0.29) + 0.1).r - 0.5 + (c.r - 0.5) * 0.02); k *= 1.0 - 0.2 * smoothstep(0.003, 0.0, cr) * smoothstep(0.54, 0.62, a.b); diffuseColor.rgb = k; }` }, { ...bump, bumpScale: 1.1 }), true);
@@ -56,7 +63,7 @@ export function stuff(S) {
   M.floor = floor('kushk-floor', false); M.floorIn = floor('kushk-floor-in', true);
   const wood = (key, room) => lit(matt(S, key, { ...LIT, grain: 0.2, size: 0.5, lamp: 0.5, map: '{ float g = texture2D(uNoise, vec2(vUv2.x * 9.0, vUv2.y * 0.35)).r, h = texture2D(uNoise, vec2(vUv2.x * 23.0, vUv2.y * 0.8)).g; diffuseColor.rgb *= 0.72 + 0.42 * g + 0.22 * (h - 0.5); }' }), room);
   M.wood = wood('kushk-wood', false); M.woodIn = wood('kushk-wood-in', true);
-  M.roof = lit(matt(S, 'kushk-roof', { ...LIT, grain: 0.2, size: 1.6, map: '{ vec4 b = texture2D(uNoise, vWp.xz * 0.35), c = texture2D(uNoise, vWp.xz * vec2(3.1, 3.7)), e = texture2D(uNoise, vWp.xz * 9.0); diffuseColor.rgb *= 0.78 + 0.25 * b.r + 0.22 * c.r; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.45, 0.29), 0.5 * smoothstep(0.62, 0.72, e.g) * step(0.5, c.b)); diffuseColor.rgb *= 1.0 - 0.55 * uNight; }' }));
+  M.roof = mudRoof(S);
   M.metal = lit(matt(S, 'kushk-brass', { ...LIT, grain: 0.12, size: 0.3, lamp: 0, map: '{ vec3 n = normalize(vNormal); float g = pow(max(0.0, 1.0 - abs(n.z - 0.62) * 2.6), 3.0), d = texture2D(uNoise, vWp.xy * 5.0 + vWp.z).g - 0.5; g += 0.5 * pow(max(0.0, n.y + 0.12 * d), 5.0) + 0.22 * smoothstep(0.45, 0.05, abs(n.z)); diffuseColor.rgb *= (0.50 + 0.30 * smoothstep(-0.6, 0.7, n.y) + 1.9 * g) * (1.0 + 0.45 * d); }' }), true);
   M.cloth = lit(matt(S, 'kushk-cloth', { ...LIT, grain: 0.2, size: 0.12, lamp: 0 }), true);
   // mats plaited of date-palm leaf: strips two fingers wide, over two and under two, the strips sewn side by side
