@@ -787,3 +787,4 @@ Evidence, claim by claim with grades: places/persepolis-site/NOTES.md, "Paint, f
 - **Boulders** (`rock-seat.js`): lowered onto the drawn triangles after the lands are fitted, complete state only.
 - **Tomb leaves** (`tomb-door.js`, `leaf`): the angle is worked out from the plan of the front wall, so that the leaf clears its every bend. That the leaves opened inward and lay so is ours (A).
 - **The southern house** stands on ground cut level at y -11.0 as built (A; `tomb-land.js`): today its south-eastern corner lies in the slope.
+- **Light in a hall** (`hall-cube.js`): give it the room, its columns and openings (from the plan's frames), hand the uniforms to the hall's light and `cubeGLSL` to its shader; `gain` is the strength, `share` how much of the even dimness goes. Openings under a portico count 0.6. Strength is by eye (A).

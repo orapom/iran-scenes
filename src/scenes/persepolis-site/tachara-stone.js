@@ -102,11 +102,12 @@ export function taLight(m, { roof = false } = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LIGHT)
       .replace(/float inner = [^;]*;/, 'float inner = 0.0;')   // the shared plaster's red is the gate's room only
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 taN = normalize(vWn); float sh = taShadow(vWp, taN), sk = taSky(vWp); if (sk != 1.0) sk += taDoors(vWp, taN);
+      { vec3 taN = normalize(vWn); float sh = taShadow(vWp, taN), sk = taSky(vWp); if (sk != 1.0) { sk = max(sk + taDoors(vWp, taN), 0.06); if (dot(taN, taSun) < 0.0) sh = 0.0; }   // under a roof no other lamp shines through the walls on what looks away from the sun (it drew hard pale patches)
         reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
         reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk;
         // the sunlit ground's and walls' bounce on faces turned from the sun, by day; the moonlit sky by night
         reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0);
+        if (sk != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.075, 0.052, 0.034) * (1.0 - 0.45 * taN.y) * clamp(taNight, 0.0, 1.0);   // the fires' light thrown back by the room
         #ifdef RELIEF
           // carved work in the shade: the open sky lies above and to one side, so a rounded body still turns from light to dark
           { vec3 nW = normalize((vec4(normal, 0.0) * viewMatrix).xyz) - taN; float fm = dot(nW, normalize(vec3(0.0, 0.75, 0.0) + normalize(vT) * 0.65));

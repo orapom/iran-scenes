@@ -5,6 +5,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: daylight inside the halls as built
+- The hard pale patches were the lamp and moon pictures' light reaching stone that looks away from it under a roof: taken off there. What the doors and windows send in is now worked out once per hall on a coarse grid, dimmed behind the columns on its way, and kept from six sides (`hall-cube.js`, `door-light.js`): the Hall of a Hundred Columns and the Hadish brighten toward their openings and darken inward; the Apadana, which had this, got more of it. Flutes stay cut in the columns' middle level, and their grooves are shaded, so that they read across the hall. The rooms in the Apadana's towers and its stores have a low warm light of their own (lamps: A). By night the shaded sides are no longer blue under a roof.
+- **Reviewed by:** the orchestrator: ten views as built by day, three by night and four of today beside the build before; the era switch (5 of 5), no console errors. A clear gain: no pale patches, columns stand in their own shade, no blue stone by night; today unchanged. Seen and left: the Hadish's columns and the Hundred Columns' middle rows are rather dark against the bright walls; the floors are still even and cloudy. Codex: unavailable.
+- **Left:** frame times not yet measured in turn with the build before.
+
 ## 2026-12-23: the account for visitors (no change to the scene)
 - **`about.js`, shown at `/persepolis-site/about/`:** what the place is, the two states with their years and who built what, what rests on evidence, what is assumed, what is missing and why; Persian and English. `SOURCES.md`: the writings with their links.
 - **Found on the way:** Palace H in the south-western corner and the columned pavilion below it stand whole in the complete state, but by the 1953 report (pp. 43, 264, 279) they were probably put together after the fire. The page says so; the scene is to be mended in the check of dates.

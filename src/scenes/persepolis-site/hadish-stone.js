@@ -10,9 +10,11 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { taGround } from './tachara-ground.js';
 import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
-import { HD, PH, yF, FRAMES, KIND } from './hadish-plan.js';
-import { doorsGLSL, setDoors, fromFrames } from './door-light.js';
-const DOORS = doorsGLSL({ u: HD.h, v: HD.hv, h: 8.6 }, fromFrames(FRAMES, KIND, /^(nE|nW|south|wn-?\d|ws-?\d)$/));
+import { COLS, G, HD, PH, yF, FRAMES, KIND } from './hadish-plan.js';
+import { cubeGLSL, setDoors, fromFrames } from './door-light.js';
+import { cubeUniforms } from './hall-cube.js';
+const ROOM = { u: HD.h, v: HD.hv, h: 8.6, step: G, r: 0.52, cols: COLS.filter((c) => c[2] === 'hall').map(([u, v]) => [u, v]) }, DOORS = cubeGLSL({ ...ROOM, gain: 2.2, share: 0.32 }),
+  CUBE = cubeUniforms({ ...ROOM, r: 0.35 }, fromFrames(FRAMES, KIND, /^(nE|nW|south|wn-?\d|ws-?\d)$/).map((o) => [...o, o[2] < 0 ? 0.6 : 1]));   // (the north ones look into the portico)
 import { castersOf, addCaster } from './casters.js';
 
 export const NLD = 10;                      // lamps (the shared shader loops over as many)
@@ -59,7 +61,7 @@ const f = (x) => Number(x).toFixed(3), SKY = `
 function here(m) {
   const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, swap = (s, a, b) => { if (!s.includes(a)) throw new Error('hadish-stone: the shared light has changed its shape'); return s.replace(a, b); };
   m.onBeforeCompile = (sh, r) => {
-    prev(sh, r); Object.assign(sh.uniforms, hdU); let s = sh.fragmentShader;
+    prev(sh, r); Object.assign(sh.uniforms, hdU, CUBE); let s = sh.fragmentShader;
     s = swap(s, `- ${f(HC.cx)}, P.y - ${f(yH)},`, `- ${f(HD.cx)}, P.y - ${f(yF)},`); s = swap(s, `- ${f(HC.cz)});`, `- ${f(HD.cz)});`);
     const a = s.indexOf('vec3 p = taLoc(P);'), b = s.indexOf('#endif', a); if (a < 0 || b < 0) throw new Error('hadish-stone: the shared sky has changed its shape');
     s = s.slice(0, a) + 'vec3 p = taLoc(P);' + SKY + '\n    ' + s.slice(b); s = setDoors(s, DOORS);

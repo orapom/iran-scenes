@@ -206,7 +206,7 @@ const spalled = (R, list) => (y, a) => {
 // 64 x 10 cm), 'far' (16, 20 x 35 cm)
 function columnGeo(kind, st, seed, lv) {
   const W = st.whole, near = W ? lv === 'near' : lv !== 'far';
-  const O = ORDER[kind], r = rnd(seed), segs = W ? { near: 144, mid: 48, far: 16 }[lv] : near ? 160 : 24, flutes = near ? 48 : 0;
+  const O = ORDER[kind], r = rnd(seed), segs = W ? { near: 144, mid: 144, far: 16 }[lv] : near ? 160 : 24, flutes = near || (W && lv === 'mid') ? 48 : 0;   // (as built the flutes stay in the middle level: they are few triangles and read across the whole hall)
   const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', W ? lv !== 'far' : near)];
   const y0 = O.base, full = O.shaft, r0 = 0.8, r1 = kind === 'hall' || kind === 'north' ? 0.74 : 0.7;
   const h = W ? y0 + full : st.h, stand = Math.min(full, h - y0), brokeShaft = h - y0 < full - 0.05;

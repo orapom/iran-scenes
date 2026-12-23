@@ -18,8 +18,25 @@ ${list.map(([ax, c, s, w, y0, y1]) => { const area = w * (y1 - y0), at = ax === 
       return 0.0;
     #endif`;
 }
+// the same from a hall's light cube (hall-cube.js), its columns in the way: step: the columns' spacing (an even number of them on both axes), r: a base's radius; gain, share: how strong, and how much of the room's even dimness it replaces.
+// By night the doors give what they gave: the even share alone
+const f3 = f;
+export const cubeGLSL = ({ u, v, h, step, r, gain = 2.0, share = 0.34 }) => `
+    #ifdef TA_ROOF
+      vec3 p = taLoc(P); if (abs(p.x) > ${f3(u + 0.1)} || abs(p.z) > ${f3(v + 0.1)} || p.y > ${f3(h)}) return 0.0;
+      vec3 n = taLoc(N) - taLoc(vec3(0.0)), q = p + n * 0.4, t = vec3(q.x / ${f3(2 * u)} + 0.5, q.z / ${f3(2 * v)} + 0.5, q.y / ${f3(h)}); vec4 a = texture(dlA, t), b = texture(dlB, t); vec3 n2 = n * n;
+      float e = n2.x * (n.x > 0.0 ? a.x : a.y) + n2.z * (n.z > 0.0 ? a.z : a.w) + n2.y * (n.y > 0.0 ? b.x : b.y);
+      // where floor meets column and wall less of the room is seen
+      vec2 c = abs(fract(p.xz / ${f3(step)}) - 0.5) * ${f3(step)}; float o = 1.0; if (p.y < 1.6) { float w = 1.0 - smoothstep(0.1, 1.5, p.y); if (n.y > 0.6) o = 1.0 - 0.5 * (1.0 - smoothstep(${f3(r * 0.95)}, ${f3(r * 2.3)}, length(c))) * w; else o = 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.5, p.y)); o *= 0.72 + 0.28 * smoothstep(0.0, 1.4, min(${f3(u)} - abs(p.x), ${f3(v)} - abs(p.z)) + (n.y > 0.6 ? 0.0 : 1.4)); }
+      // the bottom of a flute sees less of the room than its edges; from afar only the mean is left
+      vec2 cv = (fract(p.xz / ${f3(step)}) - 0.5) * ${f3(step)}; float cr = length(cv); if (cr < ${f3(r * 1.15)} && abs(n.y) < 0.5) o *= mix(0.93, 1.12 - 0.42 * smoothstep(0.55, 1.0, dot(n.xz, cv) / max(cr * length(n.xz), 1e-3)), 1.0 - smoothstep(14.0, 34.0, distance(P, cameraPosition)));
+      return (taSky(P) + ${f3(gain)} * (1.0 - exp(-e * 1.6)) * (1.0 - 0.75 * clamp(taNight, 0.0, 1.0)) - ${f3(share)}) * o - taSky(P);
+    #else
+      return 0.0;
+    #endif`;
 export const doorsMark = (body) => `float taDoors(vec3 P, vec3 N) {\n    ${A}\n    ${body}\n    ${B}\n  }`;
 export function setDoors(src, body) {
+  if (body.includes('dlA') && !src.includes('sampler3D dlA')) src = src.replace('float taDoors(', 'uniform highp sampler3D dlA; uniform highp sampler3D dlB;\n  float taDoors(');
   const a = src.indexOf(A), b = src.indexOf(B); if (a < 0 || b < 0) throw new Error('door-light: the shared light has lost its marks');
   return src.slice(0, a + A.length) + '\n    ' + body + '\n    ' + src.slice(b);
 }

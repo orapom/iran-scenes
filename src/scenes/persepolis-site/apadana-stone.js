@@ -453,7 +453,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
 // (the joists' underside) at 19.15 m; doorways N (u ±8.65, 4.6 m), E and W (v 0, 5.3 m) to 10.6 m, the south ones
 // into the storerooms. vec2(sun, sky) visibility.
 export const APA_ROOF_GLSL = /* glsl */`
-  const float HALL_GAIN = 2.6;
+  const float HALL_GAIN = 3.7;
   const float AR_C = 0.9335804, AR_S = 0.3583679, AR_HI = 30.25, AR_HO = 35.57, AR_RE = 55.0, AR_CEIL = 19.15, AR_ROOF = 20.65, AR_DOOR = 10.6;
   vec3 arLoc(vec3 P) { return vec3(P.x * AR_C - P.z * AR_S - 47.4, P.y - ${'$'}{FLOOR}, P.x * AR_S + P.z * AR_C - 123.0); }
   vec3 arDir(vec3 d) { return vec3(d.x * AR_C - d.z * AR_S, d.y, d.x * AR_S + d.z * AR_C); }
@@ -494,10 +494,12 @@ export const APA_ROOF_GLSL = /* glsl */`
     }
     return tR > tO ? 1.0 : 0.0;
   }
+  // the rooms in the corner towers and the stores behind the hall
+  bool arRoom(vec3 p) { float au = abs(p.x), av = abs(p.z); return p.y < 4.2 && p.y > -0.1 && ((au > 30.2 && av > 30.2 && max(au, av) < 54.6) || (p.z > 35.7 && p.z < 54.6 && au < 30.2)); }
   vec2 apaRoof(vec3 P, vec3 Lw) {
     vec3 p = arLoc(P), d = arDir(Lw);
     float au = abs(p.x), av = abs(p.z);
-    if (p.y < 4.2 && p.y > -0.1 && ((au > 30.2 && av > 30.2 && max(au, av) < 54.6) || (p.z > 35.7 && p.z < 54.6 && au < 30.2))) return vec2(0.0, 0.62);   // the rooms in the towers and the stores
+    if (arRoom(p)) return vec2(0.0, 0.5);
     if (p.y > AR_ROOF - 0.02 || max(au, av) > AR_RE || (au > AR_HO && av > AR_HO) || p.z > AR_HO) return vec2(1.0);
     bool hall = au < AR_HO && av < AR_HO;
     float tR = d.y > 0.01 ? max(AR_CEIL - p.y, 0.0) / d.y : 1e6, sun = 0.0;
@@ -505,7 +507,7 @@ export const APA_ROOF_GLSL = /* glsl */`
     float sky;
     if (hall) {
       float dd = min(min(length(vec2(abs(p.x) - 8.65, p.z + AR_HI)), length(vec2(p.z, abs(p.x) - AR_HI))), 99.0);
-      sky = au > AR_HI + 0.02 || av > AR_HI + 0.02 ? 0.85 : 0.42 + 0.3 * exp(-dd / 9.0);   // the bounce of all the room; the light of each opening is hallCube's
+      sky = au > AR_HI + 0.02 || av > AR_HI + 0.02 ? 0.85 : 0.36 + 0.3 * exp(-dd / 9.0);   // the bounce of all the room; the light of each opening is hallCube's
       float tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HI - p.x) / d.x : 1e6, tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HI - p.z) / d.z : 1e6;
       if (au > AR_HI + 0.02 || av > AR_HI + 0.02) { // in the wall's thickness (a doorway's reveal): straight out
         tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HO - p.x) / d.x : 1e6; tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HO - p.z) / d.z : 1e6; }
@@ -571,7 +573,9 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
           // the daylight of the doorways and windows (hallCube), as an eye used to the room's dimness sees it
           vec3 pH = arLoc(vWp);
           // under the porticoes: the sunlit court's and floor's light thrown up and in, from the open side
-          { float aM = max(abs(pH.x), abs(pH.z)), pk = step(AR_HI + 0.1, aM) * step(aM, AR_RE) * step(pH.y, AR_ROOF) * step(min(abs(pH.x), abs(pH.z)), AR_HO + 0.1) * step(pH.z, AR_HO);
+          if (arRoom(pH)) { vec3 nR = arDir(normalize(vWn));   // no window: what little comes round the doors, and clay lamps set on the floors and in the walls: warm, strongest low down
+            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.8, 0.56) * (0.24 + 0.1 * abs(nR.x) + 0.08 * max(-nR.y, 0.0)) * mix(1.15, 0.55, smoothstep(0.3, 3.4, pH.y)) * (0.8 + 0.35 * sin(pH.x * 0.9 + 0.6) * sin(pH.z * 0.8 + 1.1)) * (1.0 - 0.6 * clamp(aFireK / 0.95, 0.0, 1.0)); }
+          else { float aM = max(abs(pH.x), abs(pH.z)), pk = step(AR_HI + 0.1, aM) * step(aM, AR_RE) * step(pH.y, AR_ROOF) * step(min(abs(pH.x), abs(pH.z)), AR_HO + 0.1) * step(pH.z, AR_HO);
             if (pk > 0.0) { vec3 nP = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz)); float op = abs(pH.z) > abs(pH.x) ? nP.z * sign(pH.z) : nP.x * sign(pH.x);
               reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
           if (max(abs(pH.x), abs(pH.z)) < AR_HI + 0.1 && pH.y < AR_ROOF) { vec3 nH = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
