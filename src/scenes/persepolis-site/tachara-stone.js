@@ -12,7 +12,8 @@
 import { MeshStandardMaterial, MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
 import { noiseTex, lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
-import { TA, yF } from './tachara-plan.js';
+import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
+import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
 import { castersOf, addCaster } from './casters.js';
 
 export const NL = 10;
@@ -88,7 +89,9 @@ const LIGHT = /* glsl */`
     #else
       return 1.0;
     #endif
-  }`;
+  }
+  // what the hall's doorway and windows throw in from the portico (door-light.js)
+  ${doorsMark(doorsGLSL({ u: TA.hu, v: TA.hv, h: TA.beam + 0.5 }, fromFrames(FRAMES, KIND, /^(south|win\d)$/)))}`;
 // wraps a material whose fragment shader has vWp and vWn (world place and normal)
 export function taLight(m, { roof = false } = {}) {
   const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
@@ -98,7 +101,7 @@ export function taLight(m, { roof = false } = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LIGHT)
       .replace(/float inner = [^;]*;/, 'float inner = 0.0;')   // the shared plaster's red is the gate's room only
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 taN = normalize(vWn); float sh = taShadow(vWp, taN), sk = taSky(vWp);
+      { vec3 taN = normalize(vWn); float sh = taShadow(vWp, taN), sk = taSky(vWp); if (sk != 1.0) sk += taDoors(vWp, taN);
         reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
         reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk;
         // the sunlit ground's and walls' bounce on faces turned from the sun, by day; the moonlit sky by night

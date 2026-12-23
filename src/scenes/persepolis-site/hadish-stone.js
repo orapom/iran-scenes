@@ -10,7 +10,9 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { taGround } from './tachara-ground.js';
 import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
-import { HD, PH, yF } from './hadish-plan.js';
+import { HD, PH, yF, FRAMES, KIND } from './hadish-plan.js';
+import { doorsGLSL, setDoors, fromFrames } from './door-light.js';
+const DOORS = doorsGLSL({ u: HD.h, v: HD.hv, h: 8.6 }, fromFrames(FRAMES, KIND, /^(nE|nW|south|wn-?\d|ws-?\d)$/));
 import { castersOf, addCaster } from './casters.js';
 
 export const NLD = 10;                      // lamps (the shared shader loops over as many)
@@ -60,7 +62,7 @@ function here(m) {
     prev(sh, r); Object.assign(sh.uniforms, hdU); let s = sh.fragmentShader;
     s = swap(s, `- ${f(HC.cx)}, P.y - ${f(yH)},`, `- ${f(HD.cx)}, P.y - ${f(yF)},`); s = swap(s, `- ${f(HC.cz)});`, `- ${f(HD.cz)});`);
     const a = s.indexOf('vec3 p = taLoc(P);'), b = s.indexOf('#endif', a); if (a < 0 || b < 0) throw new Error('hadish-stone: the shared sky has changed its shape');
-    s = s.slice(0, a) + 'vec3 p = taLoc(P);' + SKY + '\n    ' + s.slice(b);
+    s = s.slice(0, a) + 'vec3 p = taLoc(P);' + SKY + '\n    ' + s.slice(b); s = setDoors(s, DOORS);
     // the Hadish's stone as the photographs show it: over the buff a blue-grey skin that stays in long upright patches, dark runs of rain, rust-warm where it has flaked
     if (s.includes('float pick(vec2 p)')) s = s.replace('vec2 rl = vec2(0.0);', `
       #ifndef FRESH

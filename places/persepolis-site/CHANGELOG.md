@@ -5,6 +5,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the complete state's plaster and the daylight in its halls
+- **Changed:** the bare plaster of every whole wall and floor (halls, harem, fortifications, houses): hand-laid unevenness, courses telling through, laps, fine cracks, rain runs under the parapets, a damp foot, trodden floors; kept light.
+- **Added:** `door-light.js`: daylight falling in through the doorways and windows of the Tachara's, Hadish's, Hundred Columns' and Tripylon's halls, from the plans' own openings; walls and floors turn from light to dark instead of one even tone.
+- **Checked by the builder:** 23 views by day beside the build before, then the wear lightened and the daylight tuned on 15 and on 7 of them; six rooms by night, phone width, today's state, a tomb of each state; console clean; frame time in turn with the build before, dpr 2, heavily loaded machine: no difference beyond the noise.
+- **Left:** the columns throw no shade in this daylight (the Apadana's hall excepted); painted decoration on the plaster beyond what was found; wear is a judgement, not a find.
+- **Reviewed by:** the orchestrator, 15 views by day beside the build before, three rooms by night, the era switch (5 of 5), no console errors: a modest gain, nothing lost. Independent scores to follow. Codex: unavailable.
+
 ## 2026-12-23: the reliefs carved anew, on the Apadana's stairs and everywhere else
 - **Causes, measured first:** nothing had been lost since 21 December (0bd39bb): the Apadana's relief shader had always mixed figures 72 % to near black by their height and their edges to pale, gave each slab one hue (the rust rectangles),
   and stood three floodlights before the front that burnt it out; the wall over the middle did not know those lamps. The rounder bodies and the light in the shade of 54dfe09 had reached the other palaces only.
@@ -29,7 +36,7 @@ build logs.
 - **Checked by the builder:** both states, day and night, desktop and phone (three views), walks through every new building, console clean. Opening view (today, dpr 2, GPU
   finished, one page at a time, three rounds in turn): least 9.9 ms before, 10.5 after, medians about a tenth higher; the machine was loaded, so measure again on a quiet one. Geometry 508 / 542 MB. 
 - **Reviewed by the orchestrator** in both states by day and today by night, at ten of the new places; the era switch five times, no errors. Codex: unavailable. Not scored yet.
-- **Left:** plastered walls as built are bare and clean, today's restored walls smooth; the moat, three mounds of towers, the north-eastern rock scarp, the drains; the wall's way down the mountain in the south; heights as built are mostly guesses; modern buildings are plain.
+- **Left:** plastered walls as built are bare and clean (mended the same day, above), today's restored walls smooth; the moat, three mounds of towers, the north-eastern rock scarp, the drains; the wall's way down the mountain in the south; heights as built are mostly guesses; modern buildings are plain.
 
 ## 2026-12-23: every part scored by an independent reviewer
 - 16 parts, both eras, against the photographs: `reviews/2026-12-23-opus.md`, rows in `SCORES.csv`. Whole: today 5.5 / 6 (realism / accuracy), complete 4.5 / 5.5.

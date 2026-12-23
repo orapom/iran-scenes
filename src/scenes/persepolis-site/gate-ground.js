@@ -20,7 +20,7 @@ export function gateGroundMaterial(mode, params = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...mp2 });
   const SURF = mode === 'plaster' || mode === 'glaze';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { nTex: { value: noiseTex() } }, lampU, gateLampU);
+    Object.assign(sh.uniforms, { nTex: { value: noiseTex() }, pFoot: { value: params.foot ?? 0 }, pTop: { value: params.top ?? 17.8 } }, lampU, gateLampU);   // (uniforms: one program serves walls of every height)
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vOp; varying vec3 vWn;\n#ifdef HAS_EDGE\nattribute vec4 aE; varying vec4 vE;\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
       #ifdef HAS_EDGE
@@ -31,7 +31,7 @@ export function gateGroundMaterial(mode, params = {}) {
         w4 = instanceMatrix * w4; nn = mat3(instanceMatrix) * nn;
       #endif
         vWp = (modelMatrix * w4).xyz; vOp = w4.xyz; vWn = normalize(mat3(modelMatrix) * nn); }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GATE_LAMP_GLSL + '\n#ifdef HAS_EDGE\nvarying vec4 vE;\n#endif')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float pFoot; uniform float pTop;\n' + HEAD + GATE_LAMP_GLSL + '\n#ifdef HAS_EDGE\nvarying vec4 vE;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
       float fw = max(length(fwidth(vWp)), 1e-4), nearK = 1.0 - smoothstep(0.003, 0.02, fw);
       vec2 p = vOp.xz; vec3 c = vec3(0.6); float rough = 1.0; vec2 bump = vec2(0.0); vec3 eDir = vec3(0.0); float eK = 0.0;
@@ -92,15 +92,36 @@ export function gateGroundMaterial(mode, params = {}) {
           float inner = step(26.45, tt.x) * step(tt.x, 51.3) * step(abs(tt.z), 12.43) * step(tt.y, 16.95);
           vec4 a = NZ(q * 0.035), a2 = NZ(q * 0.011 + 0.21), b = NZ(q * vec2(0.55, 0.3) + 0.4), d = NZ(q * 1.7), e = NZ(q * vec2(0.8, 0.05) + 0.63), w = NZ(q * 0.42 + 0.11);
           c = mix(vec3(0.80, 0.765, 0.70), vec3(0.55, 0.25, 0.17), inner);
-          c *= (0.94 + 0.09 * a.r) * (0.965 + 0.06 * a2.g) * (0.975 + 0.05 * b.g) * (0.985 + 0.03 * d.r * nearK);
-          float thin = smoothstep(0.6, 0.82, a.b * 0.7 + b.r * 0.3) * (1.0 - inner);
+          // (surface detail finer than a pixel fades: no shimmer far off)
+          float mid = 1.0 - smoothstep(0.02, 0.09, fw), fine = 1.0 - smoothstep(0.004, 0.018, fw); mat2 R2 = mat2(0.8, 0.6, -0.6, 0.8);
+          vec4 g1 = NZ(R2 * q * 0.23 + 0.17), g2 = NZ(R2 * q * 0.87 + 0.5), g3 = NZ(q * 5.3 + 0.3);
+          c *= (0.93 + 0.11 * a.r) * (0.955 + 0.08 * a2.g) * (0.965 + 0.07 * b.g) * (0.985 + 0.03 * d.r * nearK) * (1.0 + (g2.r - 0.5) * 0.07 * mid + (g3.g - 0.5) * 0.09 * fine);
+          float thin = smoothstep(0.56, 0.8, a.b * 0.6 + g1.r * 0.4) * (1.0 - inner);
           c = mix(c, vec3(0.74, 0.67, 0.56), thin * 0.28);
+          // straw and grit in the coat; hairline cracks where it dried too fast
+          c *= 1.0 - 0.055 * smoothstep(0.62, 0.8, NZ(R2 * q * vec2(3.1, 9.7) + 0.61).b) * fine;
+          float crk = (1.0 - smoothstep(0.0, 0.009 + fw * 0.6, abs(a.g - 0.5 + (g1.g - 0.5) * 0.10 + (g2.b - 0.5) * 0.012) * 0.8)) * smoothstep(0.52, 0.68, a2.b * 0.5 + b.b * 0.5) * (1.0 - smoothstep(0.008, 0.03, fw)); c *= 1.0 - 0.16 * crk;
+          bump = (w.rg - 0.5) * 0.07 + (b.gb - 0.5) * 0.05 + (g1.ba - 0.5) * 0.05 + (vec2(d.g, d.b) - 0.5) * 0.07 * nearK + (g3.rb - 0.5) * 0.05 * fine;
           if (!flatF) {
-            c *= 1.0 - 0.09 * smoothstep(0.5, 0.8, e.r) * smoothstep(${((params.top ?? 17.8) - 5).toFixed(2)}, ${((params.top ?? 17.8) - 0.4).toFixed(2)}, vWp.y) * (1.0 - inner);
-            float foot = 1.0 - smoothstep(0.0, 1.3 + 0.4 * w.g, vWp.y - ${(params.foot ?? 0).toFixed(2)});
-            c = mix(c, vec3(0.60, 0.50, 0.39), foot * (0.3 + 0.2 * b.b) * (1.0 - inner * 0.6));
+            // the courses of the brick under it, 13 cm high, telling here and there through the coat; the edge of one day's plastering over the last
+            float cy = q.y / 0.135, cf = fract(cy) - 0.5, tell = smoothstep(0.4, 0.75, a.a * 0.5 + g1.b * 0.5) * mid;
+            bump.y += -cf * abs(cf) * 0.5 * tell; c *= 1.0 - 0.07 * smoothstep(0.38, 0.5, abs(cf)) * tell;
+            float dy = fract(q.y / 1.9 + (NZ(q * vec2(0.13, 0.02) + 0.9).r - 0.5) * 0.5), lap = (1.0 - smoothstep(0.0, 0.012 + fw, dy)) * mid; c *= 1.0 - 0.06 * lap; c *= 1.0 + 0.025 * (dy - 0.5); bump.y -= 0.1 * lap;
+            // the rain's runs from under the parapet and the roof's edge, long and thin, buff and grey, no two alike
+            float fall = max(pTop - vWp.y, 0.0), len = 0.5 + 6.5 * pow(smoothstep(0.35, 0.8, NZ(vec2(q.x * 0.11, 0.31)).r), 1.5), run = NZ(vec2(q.x * 0.93, q.y * 0.03) + 0.63).r * 0.6 + NZ(vec2(q.x * 3.1, q.y * 0.05) + 0.2).g * 0.4;
+            float wet = smoothstep(0.42, 0.66, run) * (1.0 - smoothstep(len * 0.3, len, fall)) * (1.0 - inner) * step(pTop, 60.0); c = mix(c, vec3(0.52, 0.46, 0.38), wet * 0.4);
+            c = mix(c, vec3(0.42, 0.385, 0.33), (1.0 - smoothstep(0.05, 0.5, fall + (run - 0.5) * 0.8)) * 0.35 * (1.0 - inner) * step(pTop, 60.0));
+            // the foot: mud splashed up, damp risen to a wavering line with salts drying out along it, the coat rubbed and lost lowest down
+            float up = vWp.y - pFoot, hi = 0.45 + 0.75 * w.g + 0.35 * (g1.r - 0.5), damp = 1.0 - smoothstep(hi * 0.55, hi, up), on = step(-0.5, up);
+            c = mix(c, vec3(0.555, 0.465, 0.365), damp * (0.27 + 0.16 * b.b) * (1.0 - inner * 0.6) * on);
+            c = mix(c, vec3(0.86, 0.835, 0.78), (1.0 - smoothstep(0.0, 0.09, abs(up - hi * 0.98))) * smoothstep(0.45, 0.65, g2.a) * 0.25 * on);
+            float lost = smoothstep(0.6, 0.68, g2.g * 0.55 + g1.r * 0.45 + 0.16 * (1.0 - smoothstep(0.0, 0.35, up))) * (1.0 - smoothstep(0.1, 0.55, up)) * on; c = mix(c, vec3(0.53, 0.42, 0.31) * (0.85 + 0.3 * g3.r), lost * 0.4);
+          } else {
+            // floors: swept and trodden, polished in the ways, dust and darker damp in the hollows, crazed like any clay floor
+            float way = smoothstep(0.4, 0.62, g1.a * 0.4 + a.r * 0.6); c *= 0.93 + 0.1 * way; c = mix(c, c * vec3(0.8, 0.77, 0.73), smoothstep(0.58, 0.76, g1.b * 0.6 + b.r * 0.4) * 0.6 * mid + 0.12 * (1.0 - mid));
+            vec2 cq = R2 * q * 1.35 + (g2.rg - 0.5) * 0.5, ci = floor(cq), cv = fract(cq); float m1 = 9.0, m2 = 9.0; if (fw < 0.02) for (int k = 0; k < 9; k++) { vec2 o = vec2(float(k % 3) - 1.0, float(k / 3) - 1.0), v = o + vec2(h2(ci + o), h2(ci + o + 17.3)) - cv; float l = dot(v, v); if (l < m1) { m2 = m1; m1 = l; } else m2 = min(m2, l); }
+            float craze = (1.0 - smoothstep(0.0, 0.02 + fw * 1.5, sqrt(m2) - sqrt(m1))) * smoothstep(0.42, 0.6, a.b * 0.5 + g1.r * 0.5) * (1.0 - smoothstep(0.006, 0.02, fw)); c *= 1.0 - 0.28 * craze;
           }
-          bump = (w.rg - 0.5) * 0.05 + (b.gb - 0.5) * 0.035 + (vec2(d.g, d.b) - 0.5) * 0.05 * nearK;
           #ifdef HAS_EDGE
           { float ed = min(min(vE.x, vE.y), min(vE.z, vE.w)), jag = (NZ(q * 2.7 + 0.5).g - 0.5) * 0.06 + (d.r - 0.5) * 0.03;
             eK = 1.0 - smoothstep(0.0, max(0.015, 0.06 + jag), ed);
@@ -108,7 +129,7 @@ export function gateGroundMaterial(mode, params = {}) {
             eDir = ed == vE.x ? -Tf : ed == vE.y ? Tf : ed == vE.z ? -U : U;
             c = mix(c, mix(vec3(0.72, 0.63, 0.51), c, 0.4 + 0.3 * inner), eK * (0.2 + 0.35 * step(0.6, NZ(q * 4.3 + 0.2).r))); }
           #endif
-          rough = 0.93; }` : ''}
+          rough = flatF ? 0.86 : 0.93; }` : ''}
       ${mode === 'door' || mode === 'beam' ? `
         // cedar and cypress: dark red-brown, oiled, the grain ${mode === 'door' ? 'upright (planks of the door leaves)' : 'along the beam'}
         { vec3 o = vOp; vec3 an = abs(vWn); float al = ${mode === 'door' ? 'o.y' : '(an.x > 0.5 ? o.z : o.x + o.z)'}, ac = ${mode === 'door' ? '(an.x > 0.5 ? o.z : o.x)' : '(an.y > 0.5 ? o.x * 0.3 + o.z * 0.7 : o.y)'};

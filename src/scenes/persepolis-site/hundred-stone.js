@@ -8,14 +8,15 @@ import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { taStone, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { HC, yF } from './hundred-plan.js';
+import { HC, yF, FRAMES, KIND } from './hundred-plan.js';
+import { doorsGLSL, setDoors, fromFrames, NO_DOORS } from './door-light.js';
 import { castersOf, addCaster } from './casters.js';
 
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky }) {
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS }) {
   const u = {
     taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
     taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
@@ -92,6 +93,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky }) {
         #endif
 `);
       sh.fragmentShader = sh.fragmentShader.slice(0, a) + GLSL + sh.fragmentShader.slice(sh.fragmentShader.indexOf('}', b) + 1);
+      sh.fragmentShader = setDoors(sh.fragmentShader, doors);
     };
     m.customProgramCacheKey = () => ck.call(m) + '-' + name; return m;
   };
@@ -113,7 +115,7 @@ const HALLSKY = `
       if (au < 37.5 && abs(p.z) < 37.5 && h < 13.2) return (0.8 + 0.5 * smoothstep(6.0, -34.0, p.z) * (0.55 + 0.45 * smoothstep(9.0, 2.0, h)) + 0.22 * smoothstep(8.0, 12.6, h)) * (0.8 + 0.2 * smoothstep(0.0, 1.6, h));
       if (au < 31.2 && p.z < -37.4 && p.z > -54.8 && h < 13.2) return mix(0.86, 0.72, smoothstep(-43.0, -53.0, p.z));
       if (au < 40.3 && p.z > -49.1 && p.z < 40.2 && h < 11.1) return 0.55;`;
-export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY });
+export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: doorsGLSL({ u: HC.h, v: HC.h, h: 13.2 }, fromFrames(FRAMES, KIND, /^(nw|ne|win-?\d)$/)) });
 export const ROAD = makeLight('hr', { centre: [153, 1, 48], half: 98, size: 4096, sky: 'if (abs(p.x) > 36.9 && abs(p.x) < 41.7 && p.z < -52.5 && p.y < 4.6 && p.y > 0.0) return 0.55;' });
 
 export const meta = {

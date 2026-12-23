@@ -7,6 +7,7 @@ import { toSite } from './frame.js';
 import * as HDS from './hadish-stone.js';
 import { HD, yF as yH } from './hadish-plan.js';
 import { T_AT, yT, yW } from './treasury-plan.js';
+import { setDoors, NO_DOORS } from './door-light.js';
 import { castersOf, addCaster } from './casters.js';
 
 export const NLR = HDS.NLD;                  // lamps (the shared shader loops over as many)
@@ -68,7 +69,7 @@ function here(m, era) {
     prev(sh, r); Object.assign(sh.uniforms, trU); let s = sh.fragmentShader;
     s = swap(s, `- ${f(HD.cx)}, P.y - ${f(yH)},`, `, P.y - ${f(yT)},`); s = swap(s, `- ${f(HD.cz)});`, ');'); s = swap(s, 'P + N * 0.056', 'P + N * 0.105');
     const a = s.indexOf('vec3 p = taLoc(P);'), b = s.indexOf('#endif', a); if (a < 0 || b < 0) throw new Error('treasury-stone: the shared sky has changed its shape');
-    sh.fragmentShader = s.slice(0, a) + 'vec3 p = taLoc(P); float h = p.y; if (h < -1.6) return 1.0;' + MAIN + (C ? WEST : '') + '\n    ' + s.slice(b);
+    sh.fragmentShader = setDoors(s.slice(0, a) + 'vec3 p = taLoc(P); float h = p.y; if (h < -1.6) return 1.0;' + MAIN + (C ? WEST : '') + '\n    ' + s.slice(b), NO_DOORS);
   };
   m.customProgramCacheKey = () => ck.call(m) + '-tr' + (C ? 'c' : 't'); return m;
 }

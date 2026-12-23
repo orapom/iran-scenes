@@ -157,6 +157,15 @@ Measurements and what each choice rests on: places/persepolis-site/NOTES.md "Rel
 apadana-relief.js (who stands where), apadana-stone.js (facadeStone, the light in the shade, the rows of lamps). A figure is a list of operations in metres: masses and limbs with a rounded edge and a
 cut round them, folds as steps, grooves, beads, curls, locks. To add one: write it with carve(), look at it with a raking light outside the scene, name it in apadana-figures.js or a palace's atlas.
 
+### The plaster as built and the daylight in the halls, 23 December 2026
+| What | How | Grade |
+|---|---|---|
+| The coat itself | the colours and finds as before (lime white outside, the Treasury's greenish-grey, red floors): unchanged | T, as given per palace |
+| Its surface (gate-ground.js, 'plaster') | uneven over metres, straw and grit, fine cracks, brick courses of 13.5 cm telling here and there, the laps of a day's work every 1.9 m | A: how mud plaster on brick behaves; not found or measured here |
+| Wear | rain runs and a dirty edge under parapets, a damp foot 0.4-1.2 m high with a faint line of salts, the coat rubbed thin lowest down; kept light, for these were kept-up palaces | A, low |
+| Floors | trodden ways, dull patches, crazing | A, low |
+| Daylight (door-light.js) | pools before the openings to the open air or a portico of the halls of the Tachara (5), Hadish (14), Hundred Columns (9), Tripylon (2): from each opening's own width, height and place in the plan; the even dimness lowered by as much. The columns' shade is not worked out; the Apadana's hall has its own fuller light | openings T; strength A (the eye used to the room) |
+
 ## Complete west
 
 The complete state ("as built", `?era=complete`) of the west front, the Great Stairway and the Gate of All Nations.

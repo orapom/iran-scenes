@@ -5,7 +5,9 @@ import { lampU } from './stone.js';
 import { toSite } from './frame.js';
 import * as HDS from './hadish-stone.js';
 import { HD, yF as yH } from './hadish-plan.js';
-import { TP, yF } from './tripylon-plan.js';
+import { TP, yF, FRAMES, KIND } from './tripylon-plan.js';
+import { doorsGLSL, setDoors, fromFrames } from './door-light.js';
+const DOORS = doorsGLSL({ u: TP.h, v: 7.77, h: 11 }, fromFrames(FRAMES, KIND, /^(north|south)$/));
 import { castersOf, addCaster } from './casters.js';
 
 export const NLT = HDS.NLD;                 // lamps (the shared shader loops over as many)
@@ -57,7 +59,7 @@ function here(m) {
     prev(sh, r); Object.assign(sh.uniforms, tpU); let s = sh.fragmentShader;
     s = swap(s, `- ${f(HD.cx)}, P.y - ${f(yH)},`, `- ${f(TP.cx)}, P.y - ${f(yF)},`); s = swap(s, `- ${f(HD.cz)});`, `- ${f(TP.cz)});`);
     const a = s.indexOf('vec3 p = taLoc(P);'), b = s.indexOf('#endif', a); if (a < 0 || b < 0) throw new Error('tripylon-stone: the shared sky has changed its shape');
-    sh.fragmentShader = s.slice(0, a) + 'vec3 p = taLoc(P);' + SKY + '\n    ' + s.slice(b);
+    sh.fragmentShader = setDoors(s.slice(0, a) + 'vec3 p = taLoc(P);' + SKY + '\n    ' + s.slice(b), DOORS);
   };
   m.customProgramCacheKey = () => ck.call(m) + '-tp'; return m;
 }

@@ -2,6 +2,7 @@
 // tomb: the tomb's own frame, its own sun shadow (a depth picture of its cut, facade and slope drawn from the sun once, and again when the sun or moon changes), its own ten lamps, the sky that reaches
 // into the portico and the chambers. And it gives it the mountain's looks. Today: tomb-rock.js. As built: the creamy white of the rock when newly cut (the survey), thin colour on the carvings (traces on the ledge and capitals
 // of the oldest of these tombs, 6 km north; which figure had which colour is not known).
+import { setDoors, NO_DOORS } from './door-light.js';
 import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
 import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
@@ -69,7 +70,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
       s = swap(s, '(r2 * 0.03 + 1.0)', '(r2 * 0.35 + 1.0)');   // the floodlights die away faster than the palaces' (night photographs)
       if (id !== 'U') { s = swap(s, 'vec3 taLamps(vec3 P, vec3 N) {', SHADE + '\n  vec3 taLamps(vec3 P, vec3 N) { vec3 p0 = taLoc(P);'); s = swap(s, 'float nl = max(dot(N, l), 0.0);', 'float nl = max(dot(N, l), 0.0); if (nl > 0.0 && p0.z < 1.4 && p0.z > -0.6) nl *= tbShade(p0, taLoc(L.xyz));'); }
       const i = s.indexOf('vec3 p = taLoc(P);'), j = s.indexOf('#endif', i); if (i < 0 || j < 0) throw new Error('tomb-stone: the shared sky has changed its shape');
-      sh.fragmentShader = s.slice(0, i) + 'vec3 p = taLoc(P);' + SKY(id) + '\n    ' + s.slice(j);
+      sh.fragmentShader = setDoors(s.slice(0, i) + 'vec3 p = taLoc(P);' + SKY(id) + '\n    ' + s.slice(j), NO_DOORS);
     };
     m.customProgramCacheKey = () => ck.call(m) + '-tb' + id + tag; return m;
   };

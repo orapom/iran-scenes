@@ -56,6 +56,7 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | the sculptors | `relief-raster.js`, `apadana-sculpt.js` | in Web Workers: the first builds a figure as a height field, mass over mass, each with a cut run round it, drapery in stepped folds; the second joins solids (heads, capitals, ornament) |
 | Apadana columns | `apadana-column.js` | bases, the 13 standing columns and a short shaft, carved composite capitals; `broken-stone.js`: the fallen blocks, split along planes with sharp edges |
 | Apadana ground | `apadana-ground.js` | rails, walks, signs, 13 floodlights at the columns, six rows of small fittings along the stairs' fronts |
+| plaster and daylight as built | `gate-ground.js` ('plaster'), `door-light.js` | uneven, lightly worn mud plaster on every whole wall and floor; light through the halls' doors and windows (PLAN.md, "The plaster as built") |
 | debug camera | `fly.js` | `?fly=1` free camera |
 | scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
 | the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |
