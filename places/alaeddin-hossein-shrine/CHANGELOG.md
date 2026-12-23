@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, ninth step: the Verse of Light and the west minaret's sura drawn after the original, a silver ceiling
+- **Reviewed by:** two blind readings (`reviews/2026-12-23-pass12-read-back-bands.md`), the orchestrator (fourth step, point 1).
+- **Verse of Light:** the script library's drawing of the whole line over the front, with the leaves behind it; it loads when one is near enough and stays sharp at arm's length. **West minaret:** sura 99 all round, turned so that the photo's stretch looks where it does on the photo. What no photo shows is named in NOTES.md.
+- **Mirror work over the tomb's cornice:** was dark green all over. On bl12 the glass is silver, brown and gold, green only where the green lamp reaches, with hard white sparks. So now.
+- **Measured** (load 8 to 9, chip least, ms): opening view 5.5 by day, 5.9 by night, front 6.8, the band from near 5.4, tomb looking up 6.0, phone 4.3.
+- **Left, worst first:** sura 76 on the east face (traced, 0.98 / 1.00, but its 1640 strokes are not named yet, so not shown); the many-storeyed names; the zarih's band; the east minaret; the tomb's vaults in star fields that meet edge to edge and a neat row of pendants under the ledge (bl12); smaller diagonal slabs in the square (bl07); clock tower's neighbours, street with its columned entrance.
+
 ## 2026-12-23: pass 12, eighth step: the greeting on the roof after the original, a dome that keeps its colours from afar
 - **Reviewed by:** a blind reading of the greeting (all ten words, no wrong one; the closed ring it found under the kaf is so on the photo), the orchestrator (second step, points 1 to 3); all standing checks run anew: hidden lists, culling 16 px at worst, 77 of 77 jumps, flood fill clean.
 - **Greeting:** the red letters followed round their edges on c2015-minaret at full size; no font any more.
