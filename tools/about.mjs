@@ -15,7 +15,7 @@ const unknown = (s) => !s || /^(unknown|none|n\/a|-|—|–)$/i.test(s.trim());
 const clean = (u) => { try { const x = new URL(u); for (const k of [...x.searchParams.keys()]) if (/^utm_/.test(k)) x.searchParams.delete(k); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 const urlsIn = (s) => [...new Set((String(s).match(/https?:\/\/[^\s<>|`"]+/g) || []).map((u) => clean(u.replace(/[),.;:]+$/, (e) => (e[0] === ')' && u.includes('(') ? ')' : '')))).filter(Boolean))];
 // a little markdown: links, bold, code marks dropped
-const md = (s) => esc(String(s).replace(/`/g, '')).replace(/\[([^\]]+)\]\((https?:[^\s]+?)\)(?!\))/g, (_, t, u) => `<a href="${u}" rel="noopener">${t}</a>`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const md = (s) => esc(String(s).replace(/`/g, '')).replace(/\[([^\]]+)\]\((https?:[^\s]+?)\)(?!\))/g, (_, t, u) => `<a href="${u}" rel="noopener">${t}</a>`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(«"“])\*([^\s*](?:[^*]*[^\s*])?)\*(?=$|[\s),.;:»"”])/g, '$1<i>$2</i>');
 const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').replace(/^\s*`([^`]*)`\s*$/, '$1').trim());
 
 // Working notes a visitor has no use for: dates of finding, file codes and paths, pointers between rows. What a source was read as (only a summary,
