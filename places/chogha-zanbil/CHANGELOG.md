@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 9: the south-east court's slanting wall, a modelled bull, ravines on the mound, a camp lived in
+- Both: the straight wall that cuts the south-east court, with its stub and piers, from the excavation plan; the fourteen platforms moved outside it. The gates' steps have eleven
+  risers, the lowest three wider between low outer piers (w39).
+- Both: bricks differ less from neighbour to neighbour and more in stains metres wide (r40, w39); plaster loss without vertical jags.
+- `today`: the mound has ravines down its slopes, sharper ledges and tilted slabs of the core along them (w36).
+- `complete`: bull and griffin are one skin over trunk, legs, neck and hump (`skin.js`: a smooth union of limbs taken off a grid), heavier muzzle, folds in the skin; the camp has
+  hearths that burn by night, jars, baskets, bundles, mats and trodden ground (inferred), and no shelters run into each other; night light no longer changes at a level line.
+- Reviewed by: independent Opus review of pass 8, `2026-12-23-opus-after-pass8.md` (whole, realism/accuracy: `today` 6.5/7, `complete` 6/7; after pass 6: 6/6.5 and 5.5/6). This pass
+  answers findings 1, 2, 3, 4, 6 (camp) and parts of 5 and 7.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; the site map's landing places all free; day, night, phone, both eras, no console errors. Frame time not measured (machine under load).
+- Left: rounded ends of the stumps (5), river woods as belts and the bank's cut face (8), rope and grille by the altar and stair (review, section 1), the curved line outside the
+  north-western temples, the long structure of the north-west court.
+
 ## 2026-12-23: pass 8: the bull after the museum piece, a new griffin, coated stumps, trodden paths
 - `complete`: the bull redrawn on a side photograph of the restored one; the griffin rebuilt with crest, feathered wings and talons (inferred); limbs no longer twist.
 - `complete`: trodden paths lead from every outer door to the nearest paved way (`door-paths.js`, inferred), on the ground and on the map; the painted ground now

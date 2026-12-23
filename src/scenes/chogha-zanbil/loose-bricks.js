@@ -30,4 +30,16 @@ export function bricks() {
   for (const [k, d0, d1, s0, s1, n] of HEAPS) for (let i = 0; i < n; i++) { const f = R() * R(), [x, z] = world(k, s0 + (s1 - s0) * R(), d0 + (d1 - d0) * f); L.push([x, height(x, z) + 0.02, z, R(), R()]); }
   const m = brickInstances(L); m.name = 'loose-bricks'; return m;
 }
+// slabs and clods of the mud-brick core, broken off and tilted along the edges the rain has cut into the mound (photo w36)
+export function slabs() {
+  const R = rng(417), g = new BoxGeometry(1, 0.3, 0.62, 3, 1, 2), p = g.attributes.position, L = [];
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = Math.sin(x * 9.1 + z * 13.7 + y * 5) * 0.09, e = Math.max(Math.abs(x) * 2, Math.abs(z) / 0.31); p.setXYZ(i, x * (1 + f), y * (1.1 - 0.35 * e) + f * 0.4, z * (1 - f)); } g.computeVertexNormals();
+  for (let i = 0; i < 9000 && L.length < 520; i++) {
+    const x = (R() - 0.5) * 52, z = (R() - 0.5) * 52, h = height(x, z), dx = (height(x + 0.5, z) - height(x - 0.5, z)), dz = (height(x, z + 0.5) - height(x, z - 0.5)), s = Math.hypot(dx, dz);
+    if (h < 14 || s < 0.62 || s > 2.6) continue; const n = 1 + Math.floor(R() * 4); for (let k = 0; k < n; k++) { const u = x - dx / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6, w = z - dz / s * (0.2 + R() * 1.0) + (R() - 0.5) * 1.6; L.push([u, height(u, w), w, 0.22 + 0.75 * R() ** 2, Math.atan2(-dz, dx)]); }
+  }
+  const im = new InstancedMesh(g, looseMaterial(), L.length), o = new Object3D(), c = new Color();
+  L.forEach(([x, y, z, k, a], i) => { o.position.set(x, y + 0.06 * k, z); o.rotation.set((R() - 0.5) * 0.7, a + (R() - 0.5) * 1.2, 0.2 + R() * 0.55, 'YXZ'); o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.46 + 0.13 * t, 0.325 + 0.105 * t, 0.215 + 0.08 * t)); });
+  im.name = 'mound-slabs'; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
+}
 export function build() { return brickInstances(Array.from({ length: 40 }, (_, i) => [Math.sin(i * 2.4) * 0.12 * i ** 0.6, 0.05, Math.cos(i * 2.4) * 0.12 * i ** 0.6, (i * 0.37) % 1, (i * 0.61) % 1])); }

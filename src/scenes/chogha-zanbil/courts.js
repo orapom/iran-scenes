@@ -23,11 +23,18 @@ export function makeCourts(c) {
   for (const [x, z] of ALTARS) altar(m, x, z, now);
   m.at(0, -LEAN * 62);   // (on the axis of its gate, which the leaning of the ziggurat moves)
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
-  for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(57.6 + i * 1.95, 58.9 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
-  m.turned(64.1, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 64.1, 0, now ? 0.62 : 0.9, now);
+  for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(63.2 + i * 1.95, 64.5 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
+  m.turned(69.7, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 69.7, 0, now ? 0.62 : 0.9, now);
   for (const z of [10.5, 16]) { m.box(56.5, 60.5, 0, 0.3, z - 1.7, z + 1.7, {}); m.box(57, 59.4, 0.3, 0.55, z - 1.2, z + 1.2, { mat: now ? M.brick : M.gypsum }); }
-  for (const z of [-12, -15.5, -19]) m.box(57.2, 58.8, 0, now ? 0.6 : 0.95, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: M.brick });
+  for (const z of [-12, -15.5, -19]) m.box(55.5, 57.1, 0, now ? 0.6 : 0.95, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: M.brick });
   m.back();
+  // the straight wall that cuts the court slantwise between the gate and the ring wall, with what stands off its two ends: drawn on the excavation plan
+  // (NOTES.md#courts); a low one, so that the gate was seen over it, but whoever came in by the Royal Gate walked round its end (height inferred)
+  for (const [x0, z0, x1, z1, t, h] of [[56.7, -29, 66.9, 27, 1.9, 1.15], [53.7, -43.2, 55.2, -40.6, 1.2, 1.15], [55.9, -36.5, 56.8, -36.5, 0.9, 1.6], [56, -32.1, 56.9, -32.1, 0.9, 1.6], [60.4, 28.3, 60.4, 32.6, 2.8, 1.15]]) {
+    const l = Math.hypot(x1 - x0, z1 - z0) / 2; m.at((x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI);
+    if (now) m.rag(-l, l, -0.2, h * 0.45, -t / 2, t / 2, { piece: 2.4, amp: 0.16 }); else { m.box(-l, l, -0.2, h, -t / 2, t / 2, { mat: M.plaster, foot: 0 }); m.box(-l - 0.06, l + 0.06, h, h + 0.1, -t / 2 - 0.06, t / 2 + 0.06, { mat: M.brick, foot: 0 }); }
+    m.back();
+  }
   jar(m, 79.5, 29.5, now ? 0.7 : 1, now);
   m.turned(70.5, 8.5, [[0.85, 0], [0.85, 0.35], [0.55, 0.35], [0.55, 0.02], [0, 0.02]], {});   // the well's kerb
   // the north-west court: tables of glazed brick; the south-west: four water jars

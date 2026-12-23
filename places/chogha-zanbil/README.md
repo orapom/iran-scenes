@@ -61,7 +61,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | scene, camera, light, floors to walk on | `chogha-zanbil.js` |
 | the plan: walls, gates, ways, places of buildings | `plan.js` |
 | ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `loose-bricks.js` |
-| ziggurat complete, guardians | `ziggurat-complete.js`, `guardians.js` |
+| ziggurat complete, guardians | `ziggurat-complete.js`, `guardians.js` (bodies modelled as one skin by `skin.js`) |
 | shared measures of both | `ziggurat-measures.js` |
 | the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |
 | the Dez river and its woods | `river.js` |
@@ -84,7 +84,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps
-- Not built yet, greyed on the site map: the long structure of the north-west court, the slanting line across the south-east court, small remains outside
+- Not built yet, greyed on the site map: the long structure of the north-west court, small remains outside
   the south-west ring wall, house walls in the west, the second wall line of the temenos, the double-lined way by the palace of the tombs, two blocks on
   the outer wall, today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,

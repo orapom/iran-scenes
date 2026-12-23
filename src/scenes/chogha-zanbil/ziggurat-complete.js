@@ -50,14 +50,14 @@ function gate(m, side) {
   // towers with three set-backs either side; the arch deep between them, framed in glazed brick
   m.on('g', () => { for (const g of [-1, 1]) { const B = (a, b, z1, h, o) => m.box(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, H - 0.6, z1, { lamp: 1, ...o });
     B(1.9, 3.1, H + 0.9, 9.6); B(3.1, 6.2, H + 1.9, 10.2); B(6.2, 10.2, H + 1.2, 9.4); m.quiet = true; for (const [a, b, z, h] of [[3.1, 6.2, H + 1.9, 10.2], [6.2, 10.2, H + 1.2, 9.4], [1.9, 3.1, H + 0.9, 9.6]]) m.crenels(Math.min(g * a, g * b), Math.max(g * a, g * b), h, H - 0.6, z, { pitch: 1.03 }); m.quiet = q;
-    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.9, PLINTH.half - 0.3, PLINTH.half + 3.4, { lamp: 0.6 }); m.box(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.15, PLINTH.half, PLINTH.half + 1.7, {}); }
+    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.9, PLINTH.half - 0.3, PLINTH.half + 2.4, { lamp: 0.6 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 1.0, PLINTH.half + 2.4, PLINTH.half + 3.45, { lamp: 0.6 }); m.box(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.15, PLINTH.half, PLINTH.half + 1.7, {}); }
     m.lintel(-w, w, 1.3 + 2.9, 9.0, H - 1.2, H + 0.3, true, { foot: 1.3, lamp: 1 }); for (const g of [-1, 1]) m.box(Math.min(g * w, g * 1.9), Math.max(g * w, g * 1.9), 1.3, 9.0, H - 1.2, H + 0.3, { lamp: 1 });
     m.quiet = true; m.crenels(-1.9, 1.9, 9.0, H - 0.4, H + 0.3, { pitch: 0.95, edges: 'S', solid: false });
     m.box(-1.9, 1.9, 5.0, 5.9, H + 0.3, H + 0.36, { mat: M.plaque, faces: 'SEWtu' }); m.box(-1.9, 1.9, 5.9, 6.2, H + 0.3, H + 0.4, { mat: M.green, faces: 'SEWtu' }); m.box(-1.9, 1.9, 4.7, 5.0, H + 0.3, H + 0.4, { mat: M.blue, faces: 'SEWtu' });
     for (const g of [-1, 1]) for (let y = 1.3; y < 4.7; y += 0.45) m.box(Math.min(g * 1.3, g * 1.75), Math.max(g * 1.3, g * 1.75), y, y + 0.45, H + 0.3, H + 0.34, { mat: M.plaque, faces: 'S' }); m.quiet = q; });
   // the flight inside: 32 steps to the first terrace, vaulted until it comes out under the sky
   const d1 = 47.6, d0 = 38.4, y0 = 1.3, y1 = 8.0, at = (d) => y0 + (y1 - y0) * (d1 - d) / (d1 - d0);
-  m.on('g', () => { m.box(-w, w, 0.9, 1.3, d1, H + 0.4, { faces: 't', mat: M.pave, ao: 0.7 }); flight(m, PLINTH.half + 3.2, PLINTH.half - 0.02, 0, 1.3, 2.3, 7); });
+  m.on('g', () => { m.box(-w, w, 0.9, 1.3, d1, H + 0.4, { faces: 't', mat: M.pave, ao: 0.7 }); flight(m, PLINTH.half + 3.2, PLINTH.half + 2.33, 0, 0.355, 3.15, 3); flight(m, PLINTH.half + 2.33, PLINTH.half - 0.02, 0.355, 1.3, 2.3, 8); });
   m.on(['g', 't1'], () => flight(m, d1, d0, y0, y1, w, 32, 0, { ao: 0.65 }));
   m.quiet = true; for (const g of [-1, 1]) m.box(g < 0 ? -w - 0.3 : w, g < 0 ? -w : w + 0.3, 1.0, 8.0, d0, H - 1.2, { faces: g < 0 ? 'E' : 'W', ao: 0.5 }); m.quiet = q;
   m.at(0, d1, -90); m.on('g', () => m.vault(-2.4, 5.6, (x) => at(d1 - Math.max(0, x)) + 1.5, w, { rise: 1.1, n: 9, ao: 0.42 })); m.back();

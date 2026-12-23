@@ -6,7 +6,7 @@ import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, BAY, S1, LEAN, lean } from './ziggurat-measures.js';
 import { height, coreMesh } from './core-today.js';
 import { torn } from './torn.js';
-import { bricks } from './loose-bricks.js';
+import { bricks, slabs } from './loose-bricks.js';
 import { masonry } from './masonry-material.js';
 import { FLAT, Footing, leaning } from './footing.js';
 
@@ -58,13 +58,13 @@ function gate(m, side) {
     const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9 });
     B(1.1, 1.9, 41.6, d - 0.4, H - 0.3); B(1.9, 3.1, 44, d + 0.7, H); B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
     // flanking blocks of the outer steps, and the low benches beside them
-    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 3.4, { lamp: 0.5 });
+    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
     m.rag(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.05, PLINTH.half, PLINTH.half + 1.7, { along: 'x', amp: 0.25 });
   }
   m.at(0, 0, 90);   // x now runs inwards from outside: x = d
   m.back();
   // outer steps up to the plinth, then the stair through the doorway up to the terrace
-  flight(m, PLINTH.half + 3.2, PLINTH.half - 0.02, 0, 1.3, 2.3, 7);
+  flight(m, PLINTH.half + 3.2, PLINTH.half + 2.33, 0, 0.355, 3.15, 3); flight(m, PLINTH.half + 2.33, PLINTH.half - 0.02, 0.355, 1.3, 2.3, 8);   // eleven risers, the lowest three wider (photo w39)
   flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22);
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
@@ -118,7 +118,7 @@ export function makeToday(ground, material) {
   m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();
   G.add(m.mesh(material, 'ziggurat-today-walls'), coreMesh(material));
   if (feet.g) feet.g.fn(FLAT, -49.2, 49.2, -49.2, 49.2, height);
-  G.add(bricks(material)); G.userData.rough = true;
+  G.add(bricks(material), slabs()); G.userData.rough = true;
   return lean(G);
 }
 export function build() { return makeToday({ g: new Footing() }, masonry({ age: 1 })); }

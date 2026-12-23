@@ -25,6 +25,7 @@ function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
   } else {
     for (const w of WAYS) { line(w.line, w.w + 7, '#700000', 6); line(w.line, w.w, '#00ff00', 0.6); }
     line(TEMENOS, 26, '#400000', 12, true); line(RING, 22, '#700000', 8); line([[90, 23.5], [118, 60], [90, 120], [30, 150], [10, 185]], 8, '#500000', 6);
+    for (const z of [116, 131, 147]) line([[38, z], [80, z + 2], [z > 140 ? 110 : 122, z]], 20, '#580000', 12);   // the camp's ground
     for (const P of doorPaths()) { line(P, 2.4, '#900000', 2.5); line(P, 7, '#300000', 7); }
   }
   const t = new CanvasTexture(c); t.colorSpace = NoColorSpace; t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;

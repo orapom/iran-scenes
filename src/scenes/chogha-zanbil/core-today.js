@@ -44,14 +44,14 @@ export const CUTS = [
 const CREST = [[46, 15.2], [36, 19.2], [27, 22.1], [20, 23.0], [15, 22.6], [7, 24.1], [0, 25.2], [-7, 25.2], [-11, 23.8], [-20, 22.0], [-30, 19], [-46, 15]];
 function mound(x, z) {
   const t = (x - z) * Math.SQRT1_2, u = (x + z) * Math.SQRT1_2, v = Math.min(1, Math.abs(u) / Math.max(4, 33.5 * Math.SQRT2 - Math.abs(t)));
-  const c = (lerpP(CREST, t - 2) + lerpP(CREST, t) + lerpP(CREST, t + 2)) / 3, a = t * 0.36 + fbm2(n1, x * 0.07, z * 0.07, 2) * 1.6;
+  const c = (lerpP(CREST, t - 2) + lerpP(CREST, t) + lerpP(CREST, t + 2)) / 3, a = t * 0.36 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;
   let h = 14.7 + (c - 14.7) * (1 - v ** 1.45);
   // shallow rain gullies running down from the crest, finer ones between them
-  const g = ridged(n4, a, v * 1.3, 2), g2 = ridged(n3, a * 3.1 + 5, v * 2.2, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
-  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 0.95 + g2 * g2 * 0.1) + s * 0.3 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
+  const g = ridged(n4, a, v * 0.7, 2), g2 = ridged(n3, a * 3.1 + 5, v * 1.1, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
+  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.4 - s * (g * g * 0.8 + g ** 7 * 1.5 + g2 ** 5 * 0.45) + s * 0.34 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
   const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(0.14, 0.34, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
-  h += rough * (led * 0.9 - 0.55 * smooth(0.62, 0.85, n4(x * 0.36, z * 0.36)) + n1(x * 1.3, z * 1.3) * 0.17);
+  h += rough * (led * 1.15 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.17);
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(20.5, 18, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.3 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
