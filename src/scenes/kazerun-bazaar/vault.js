@@ -55,7 +55,7 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
     for (const side of [-1, 1]) W.sheet(NU, M, (u, v) => {
       const k = Math.round(u * NU), x = XS[Math.min(NX, k)], [s, w] = pf[Math.round(v * M)], yi = y(x, true), yo = y(x, false), h = k > NX ? DOWN[k - NX - 1] : 1, bump = k > NX ? 0.012 * Math.sin(k * 5 + i * 3 + side) : 0;
       const Y = (yi + (yo - yi) * w) * h, t = side * (hj + bump + (hw + 0.02 - hj) * w) * x, run = k > NX ? 3 + (1 - h) * st.spring : x * 3;
-      return { p: P(s, t, Y), uv: [run, s - a + w * 0.3], sky: sk * (w > 0.99 ? 0.6 : 0.74 + 0.4 * w) * (0.72 + 0.28 * h), lamp: (0.3 + 0.32 * h * x + 0.32 * (1 - x)) * (1 - 0.18 * w) };
+      return { p: P(s, t, Y), uv: [run + a * 1.7, s + w * 0.3], sky: sk * (w > 0.99 ? 0.6 : 0.74 + 0.4 * w) * (0.72 + 0.28 * h), lamp: (0.3 + 0.32 * h * x + 0.32 * (1 - x)) * (1 - 0.18 * w) };
     }, { col, flip: side > 0 });
   }
   // the loose wires along the piers and under the crown, a bulb now and then (every photo)

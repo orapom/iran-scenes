@@ -123,25 +123,31 @@ export let LIGHT = light();   // of the set of materials made last: each era has
 // uBounce: daylight thrown about under the roofs, the same from all sides   // uShop: shop lights by day
 const cache = new WeakMap(), WEAR = { value: null };
 // what time does to a surface, on top of its map. wear: r = cracks, g = broad noise, b = drips
+// the sheets are small and come round every few metres: `vary` jumps to another part of one from patch to patch, so that no two walls wear alike
+const VARY = `
+vec4 vary(sampler2D t, vec2 p, vec2 at) { float k = texture2D(tWear, at * 0.043 + 0.31).g * 14.0, i = floor(k), f = smoothstep(0.3, 0.7, k - i); vec2 dx = dFdx(p), dy = dFdy(p);
+  return mix(textureGrad(t, p + sin(vec2(3.1, 7.3) * i) * 0.5, dx, dy), textureGrad(t, p + sin(vec2(3.1, 7.3) * (i + 1.0)) * 0.5, dx, dy), f); }`;
 const EXTRA = {
-  wall: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.23 + 0.7).rgb;
+  wall: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = vary(tWear, vMapUv * 0.31 + 0.2, vMapUv).rgb, w3 = vary(tWear, vMapUv * 0.23 + 0.7, vMapUv + 40.0).rgb;
     float rep = smoothstep(0.67, 0.69, w3.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.45, 0.43) * (0.8 + 0.4 * w1.g), rep * 0.5);   // patched with cement
-    diffuseColor.rgb *= 1.0 - 0.26 * w1.r * smoothstep(0.57, 0.68, w2.g);
+    diffuseColor.rgb *= 1.0 - 0.2 * w1.r * smoothstep(0.61, 0.7, w2.g);
     float foot = smoothstep(1.15, 0.05, vWy + (w1.g - 0.5) * 1.5) , damp = smoothstep(0.32, 0.0, vWy + (w1.b - 0.5) * 0.4); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), foot * 0.75) * (1.0 - 0.35 * damp); }`,
-  soot: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.17 + 0.7).rgb, w4 = texture2D(tWear, vMapUv * vec2(1.7, 0.13)).rgb;
+  soot: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = vary(tWear, vMapUv * 0.31 + 0.2, vMapUv).rgb, w3 = vary(tWear, vMapUv * 0.17 + 0.7, vMapUv + 40.0).rgb, w4 = texture2D(tWear, vMapUv * vec2(1.7, 0.13)).rgb;
     // the lime gone, the mud plaster showing: in clusters, not everywhere; its upper lip throws a shadow, the lower one catches light, a thin skin of old lime round it; elsewhere patches of newer gypsum
-    vec3 wf = texture2D(tWear, vMapUv * 6.7).rgb; float bare = 0.605 + 0.075 * smoothstep(0.62, 0.42, w3.g), jag = (w1.g - 0.5) * 0.2 + (wf.g - 0.5) * 0.045, d0 = w2.g + jag, d1 = texture2D(tWear, (vMapUv + vec2(0.0, 0.007)) * 0.31 + 0.2).g + jag;
+    vec3 wf = texture2D(tWear, vMapUv * 6.7).rgb; float bare = 0.605 + 0.075 * smoothstep(0.62, 0.42, w3.g), jag = (w1.g - 0.5) * 0.2 + (wf.g - 0.5) * 0.045, d0 = w2.g + jag, d1 = vary(tWear, (vMapUv + vec2(0.0, 0.007)) * 0.31 + 0.2, vMapUv).g + jag;
+    bare += 0.03 - 0.085 * smoothstep(1.1, 0.1, vWy) - 0.05 * smoothstep(2.9, 3.9, vWy);   // most is lost where damp climbs from the paving and where the roof lets the rain in
     float flake = smoothstep(bare, bare + 0.008, d0), skin = smoothstep(bare - 0.022, bare - 0.016, d0) * (1.0 - flake), lip = clamp((d0 - d1) * 90.0, -1.0, 1.0) * flake * (1.0 - smoothstep(bare + 0.008, bare + 0.03, d0)), mend = smoothstep(0.6, 0.612, w2.b + (w1.b - 0.5) * 0.1) * (1.0 - flake);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.9, 0.87, 0.82), skin); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.585, 0.55) * (0.94 + 0.1 * wf.b), mend * 0.45);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.385, 0.31) * (0.62 + 0.45 * w1.g + 0.4 * (wf.g - 0.3)), flake * 0.82) * (1.0 - 0.38 * max(lip, 0.0) + 0.22 * max(-lip, 0.0)) * (0.985 + 0.05 * (wf.b - 0.5));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.45, 0.43) * (0.8 + 0.4 * w1.g), smoothstep(0.66, 0.68, w3.g) * 0.55);
+    float wash = texture2D(tWear, vMapUv * vec2(0.071, 0.05) + 0.55).g; diffuseColor.rgb *= mix(vec3(1.0), vec3(1.1, 0.93, 0.87), smoothstep(0.5, 0.6, wash + (w1.g - 0.5) * 0.07) * (1.0 - flake) * 0.85);   // an old pink wash (negah-4)
     float hand = smoothstep(0.5, 0.95, vWy) * smoothstep(1.95, 1.35, vWy + (w1.b - 0.5) * 0.5), foot = smoothstep(1.2, 0.05, vWy + (w1.g - 0.5) * 1.5), high = smoothstep(2.6, 4.4, vWy + (w3.b - 0.5) * 2.2);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.53, 0.45), min(1.0, foot * 0.8 + hand * (0.3 + 0.45 * w1.b))) * mix(vec3(1.0), vec3(0.68, 0.64, 0.6), high * 0.8);   // greasy at the height of hands, wet dirt at the foot, soot below the roof
     diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(0.52, 0.7, w4.g) * smoothstep(1.4, 3.6, vWy); }`,
   wall20: `{ float ho = texture2D(tWear, vMapUv * 0.037 + 0.15).g, gr = texture2D(tWear, vMapUv * 0.9).g; vec3 mud = vec3(0.47, 0.36, 0.25) * (0.8 + 0.45 * gr); diffuseColor.rgb = mix(diffuseColor.rgb, mud, 0.8 * smoothstep(0.53, 0.56, ho + (gr - 0.5) * 0.04)); diffuseColor.rgb *= mix(vec3(1.0), vec3(1.12, 1.09, 1.02), smoothstep(0.46, 0.43, ho));
-     vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.23 + 0.7).rgb;
+     vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = vary(tWear, vMapUv * 0.31 + 0.2, vMapUv).rgb, w3 = vary(tWear, vMapUv * 0.23 + 0.7, vMapUv + 40.0).rgb;
     float rep = smoothstep(0.67, 0.69, w3.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.4, 0.28) * (0.8 + 0.4 * w1.g), rep * 0.6);   // patched with mud
-    diffuseColor.rgb *= 1.0 - 0.26 * w1.r * smoothstep(0.57, 0.68, w2.g);
+    diffuseColor.rgb *= 1.0 - 0.2 * w1.r * smoothstep(0.61, 0.7, w2.g);
     float foot = smoothstep(1.15, 0.05, vWy + (w1.g - 0.5) * 1.5) , damp = smoothstep(0.32, 0.0, vWy + (w1.b - 0.5) * 0.4); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), foot * 0.75) * (1.0 - 0.35 * damp); }`,
   stone: `{ float a = texture2D(tWear, vMapUv * 0.37 + 0.1).g, b = texture2D(tWear, vMapUv * 0.13 + 0.6).b; diffuseColor.rgb *= 0.72 + 0.62 * smoothstep(0.3, 0.7, a); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.47, 0.38) * (0.7 + 0.6 * a), 0.75 * smoothstep(0.55, 0.64, b + (a - 0.5) * 0.3)); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.68, 0.61, 0.52), smoothstep(0.9, 0.0, vWy + (a - 0.5) * 1.2) * 0.7); }`,   // mortar smeared over some of it, dirt at the foot
   lime: `{ float n = texture2D(tWear, vMapUv * 0.5).g, m = texture2D(tWear, vMapUv * 0.17 + 0.4).g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.7, 0.63, 0.53), smoothstep(1.3, 0.0, vWy + (n - 0.5) * 1.8) * 0.75) * (0.84 + 0.3 * m) * (1.0 - 0.14 * smoothstep(0.55, 0.7, n)); }`,
@@ -164,11 +170,11 @@ export function patch(m, hole, fine, worn, extra) {   // fine: the map's mean br
  vWy = (modelMatrix * vec4(transformed, 1.0)).y;
 #endif
 ${hole ? ' vHole = aHole;' : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vLit; uniform float uLamp, uShop; uniform vec3 uLampCol, uShopCol, uBounce; varying float vWy;${extra ? ' uniform sampler2D tWear;' : ''}${hole ? ' varying vec2 vHole;' : ''}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vLit; uniform float uLamp, uShop; uniform vec3 uLampCol, uShopCol, uBounce; varying float vWy;${extra ? ' uniform sampler2D tWear;' + VARY : ''}${hole ? ' varying vec2 vHole;' : ''}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${hole ? 'if (dot(vHole, vHole) < 0.078) discard;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${dull() ? `diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, ${(1 - dull()).toFixed(2)});` : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${fine ? `diffuseColor.rgb *= mix(1.0, texture2D(map, vMapUv * 5.3 + 0.37).g / ${fine.toFixed(2)}, 0.26);` : ''}${worn ? `
-        float dm = texture2D(map, vMapUv * 0.23 + 0.13).a * 0.62 + texture2D(map, vMapUv.yx * 0.71 + 0.41).a * 0.3 + texture2D(map, vMapUv * 2.3).a * 0.08, lost = smoothstep(${worn}, ${worn} + 0.012, dm), rim = smoothstep(${worn} - 0.02, ${worn}, dm) - lost;
+        float dm = ${extra ? 'vary(map, vMapUv * 0.23 + 0.13, vMapUv + 20.0)' : 'texture2D(map, vMapUv * 0.23 + 0.13)'}.a * 0.62 + texture2D(map, vMapUv.yx * 0.71 + 0.41).a * 0.3 + texture2D(map, vMapUv * 2.3).a * 0.08, lost = smoothstep(${worn}, ${worn} + 0.012, dm), rim = smoothstep(${worn} - 0.02, ${worn}, dm) - lost;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.27, 0.19) * (0.75 + 0.5 * dm), lost * 0.85) * (1.0 - 0.3 * rim);` : ''}\n${extra ? EXTRA[extra] : ''}`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= vLit.x; reflectedLight.indirectSpecular *= vLit.x;
         reflectedLight.indirectDiffuse += material.diffuseColor * uBounce * smoothstep(0.0, 0.5, vLit.x) * (1.0 - vLit.x);

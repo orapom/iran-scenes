@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-sixth pass, plaster that does not repeat
+- **Changed (both eras):** the stains, patches and lost lime of the walls jump to another part of their sheet from patch to patch (`vary` in `mats.js`), so the same blots no longer come back on every pier; each rib of the old vaults wears in its own way (`vault.js`).
+- **Changed (today):** in the metal-roofed lanes most lime is lost at the foot of the walls and under the roof, and an old pinkish wash lies over parts of the plaster (`negah-4`). Where exactly each patch lies is INFERRED. The cracks of the old plaster are fainter and fewer, in the 1920s too.
+- **Not drawn:** the stencils of `negah-4`, which carry names and numbers.
+- **Reviewed by:** answers most of finding 2 of the scoring of pass 41; checked by the builder, day, night, phone and 1920s, no page errors. The first check showed one brown patch at the same height on every rib of the vault, mended before publishing. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds side by side, this pass / pass 45: opening view 6.1 / 5.8 ms, main vault 8.6 / 7.7, metal-roofed lane 6.7 / 7.4, crossing 4.4 / 4.5; measured before the ribs were mended, which only moves their texture.
+- **Left:** drips from the wall tops and damage tied to coolers and corners; hood and lattices of the Shohada mosque; cars' bodies and the empty roadway; goods on the ground before the gate.
+
 ## 2026-12-23: forty-fifth pass, the throng and the roof boards at the gate
 - **Changed (today):** about 44 knots of one to three people stand before the main gate, close to its mouth (they were 26, spread wider), with fewer black chadors and more coloured scarves among them (`negah-2`); a way about a metre wide stays open through them.
 - **Changed (today):** `posters.js` draws twelve different wordless roof boards (there were six): faded, creased, streaked with rust, some with the sheet torn off the tin behind (`com-shohada-square-of-kazerun-1, -2`). Pictures of persons in the photos are left out. The boards are of more uneven heights.
