@@ -29,7 +29,8 @@ function build(ctx) {
     partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement }); if (DEBUG) window.__parts = { times: B.times, built: P, stage: st, scene, renderer };
     return { camera: st.camera, flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 }, update(t, dt, cam) { hooks.update(t, dt, cam); st.update(t, dt, cam); }, applyColors: st.applyColors };
   }
-  atlas(renderer);   // the leaf pictures of the trees that come later: made now, for the loading page holds back every draw between the build and the first frame
+  // the leaf pictures of the trees are drawn when the trees come; but the loading page holds back every draw between the build and the first frame: who starts elsewhere than in the set view needs all parts at once, so then they are made now
+  if (q.has('cam') || q.has('explore')) atlas(renderer);
   // sun or moon, its shadow over the shrine and the court, drawn again only when the sky moves it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 6, 12), last = new Vector3(), aim = new Vector3(), sc = sun.shadow.camera; sun.position.copy(mid).addScaledVector(SUN_DIR, 220); sun.target.position.copy(mid); sun.castShadow = true;

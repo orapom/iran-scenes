@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7, closing step: the zarih's flowers, start-up
+- **Reviewed by:** the builder beside bl17, on the live page.
+- **Zarih:** its gilt flowers fuller; the three names now stand only where the photo shows them (the first version repeated them round the south side); the others carry a small spray.
+- **Start-up** level with pass 6 again (1.08 s of building against 1.07, least of five in turn): the city and the trees' leaf pictures are made just after the first frames.
+- **Left:** as in the entry below.
+
 ## 2026-12-23: pass 7: the quarter, trees and cars; mirror work; the upper galleries; the halls' cut corner
 - **Reviewed by:** the independent scores after pass 6 (`reviews/2026-12-23-scores-after-pass6.md`), which open this pass, and `reviews/2026-12-23-pass6-close-orchestrator.md`. Taken: of the scores' ten faults 2-10 in whole or in part (9: the west band stays without words, no photo
   shows them; 10: the cap is unchanged); of the orchestrator's points 2, 3, 4, 5 and 7. Not done: 1 (no answer yet), 6 (searched again, nothing).
