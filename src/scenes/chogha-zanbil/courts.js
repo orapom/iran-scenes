@@ -40,6 +40,9 @@ export function makeCourts(c) {
   m.turned(70.5, 8.5, [[0.85, 0], [0.85, 0.35], [0.55, 0.35], [0.55, 0.02], [0, 0.02]], {});   // the well's kerb
   // the north-west court: tables of glazed brick; the south-west: four water jars
   m.at(0, LEAN * 60); for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum }); m.back();
+  // a thick block, a small square by the jar stand and a thin line to the ring wall, as on the excavation plan (NOTES.md#courts); use unknown, heights inferred
+  { const h = now ? 0.62 : 1.15, o = { mat: now ? M.brick : M.plaster, foot: 0 }; if (now) { m.rag(-22.6, -18.4, -0.2, h, 55.1, 62.2, { along: 'z', piece: 1.2, amp: 0.22, fray: true }); m.rag(-10.4, -9.9, -0.2, 0.22, 62.8, 71.2, { along: 'z', piece: 1.6, amp: 0.08 }); } else { m.box(-22.6, -18.4, -0.2, h, 55.1, 62.2, o); m.box(-22.7, -18.3, h, h + 0.1, 55, 62.3, { mat: M.brick, foot: 0 }); m.box(-10.4, -9.9, -0.2, 0.3, 62.8, 71.2, { mat: M.brick }); }
+    m.box(-12.6, -10.4, -0.2, now ? 0.35 : 0.6, 60.4, 62.6, { mat: M.brick }); m.box(-14.2, -8.4, -0.2, now ? 0.24 : 0.4, 56.6, 58.2, { mat: M.brick }); }
   for (const x of [-22, -19.4, 24, 26.6]) { m.dy -= 0.05; jar(m, x, 67.4, now ? 0.66 : 1, now); m.dy += 0.05; }
   if (now) { m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
   makeRemains(m, L, now);

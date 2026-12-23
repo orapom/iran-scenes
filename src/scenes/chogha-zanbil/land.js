@@ -9,6 +9,7 @@ import { groundMaterial } from './ground-material.js';
 import { valley } from './river.js';
 import { basin } from './basin.js';
 import { gully, pieces } from './gully.js';
+import { channel } from './channel.js';
 
 export const meta = {
   id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -44,7 +45,8 @@ export function makeLand(era) {
   const land = (x, z, fine = true) => {
     let h = raw(x, z), even = 1;   // (no swells under the floors of the outlying buildings)
     for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) { const w = smooth(r * 1.7, r * 0.9, d); h += (y - h) * w; even = Math.min(even, 1 - w); } }
-    h -= basin(x, z) * (today ? 1 : 0.7); if (today) h -= gully(x, z);
+    h -= basin(x, z) * (today ? 1 : 0.7); if (today) h -= gully(x, z) + channel(x, z) + 0.85 * Math.exp(-(((x - 85) / 12) ** 2 + ((z - 50) / 11) ** 2));   // (the last: dug lower before the south doorway, where r27 and r41 show the ring wall at its full height)
+   
     const c = Math.max(Math.abs(x), Math.abs(z));
     // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
     h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) * even + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16 * even;
@@ -108,7 +110,7 @@ export function* landMeshes(L, mat) {
   // (the near ground in four quarters, so that those behind the eye are not drawn)
   for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
   add(patch(L, -912, 912, -912, 912, 8, [-232, 232, -232, 232], 0)); yield;
-  for (const f of L.fines) { add(patch(L, ...f, 8 / 3, null, 0)); yield; }
+  for (const f of L.fines) { add(patch(L, ...f, f === FINE[0] && L.era !== 'complete' ? 2 : 8 / 3, null, 0)); yield; }
   add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
   if (L.era !== 'complete') { yield; bankMeshes(L).forEach(add); }
   // from there on the land lies flat to the edge of sight

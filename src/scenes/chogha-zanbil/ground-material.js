@@ -10,6 +10,9 @@ import { crackTexture } from './textures.js';
 import { WAYS, TRACK, RING, TEMENOS, SITES, TEMENOS_GATES, RING_GATES, OUTER_GATES } from './plan.js';
 import { GRASS } from './grass.js';
 import { doorPaths } from './door-paths.js';
+import { PALACES } from './palaces.js';
+import { siteFrame } from './temples.js';
+import { place } from './footing.js';
 
 export const meta = { id: 'chogha-zanbil/ground', name: { fa: 'خاک دشت', en: 'The ground of the plain' }, kind: 'material', place: 'chogha-zanbil', made: 'code', sources: ['NOTES.md#terrain'] };
 
@@ -32,6 +35,9 @@ function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
     for (const z of [116, 131, 147]) line([[38, z], [80, z + 2], [z > 140 ? 110 : 122, z]], 24, '#8c0000', 9);   // the camp's ground
     for (const x of [44, 66, 88, 110]) line([[x, 98], [x + 6, 128], [x - 4, 160]], 5, '#500000', 4); line(TEMENOS, 120, '#160000', 30, true);
     for (const { at: [x, z] } of [...TEMENOS_GATES, ...RING_GATES, ...OUTER_GATES]) line([[x - 3, z - 3], [x + 3, z + 3]], 22, '#8c0000', 9);   // worn bare before every gate
+    // bare, trodden ground about the palaces and the temples, thinning out into the grass (inferred)
+    for (const [id, plan] of PALACES) { const f = siteFrame(id); for (const [a, b, d, e] of plan.outer) line([[a, b], [d, b], [d, e], [a, e]].map(([x, z]) => place(f, x, z)), 12, '#3c0000', 11, true); }
+    for (const w of WAYS) line(w.line, w.w + 16, '#260000', 14);
     for (const P of doorPaths()) { line(P, 2.4, '#900000', 2.5); line(P, 7, '#300000', 7); }
   }
   const t = new CanvasTexture(c); t.colorSpace = NoColorSpace; t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;

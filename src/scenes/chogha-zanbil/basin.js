@@ -20,10 +20,12 @@ export const FLOOR = UPPER.P;
 const BB = [Math.min(...FLOOR.map((p) => p[0])) - 5, Math.max(...FLOOR.map((p) => p[0])) + 5, Math.min(...FLOOR.map((p) => p[1])) - 5, Math.max(...FLOOR.map((p) => p[1])) + 5];
 
 // the rain has cut short side gullies into the banks: earth spurs stand out between them, uneven in width and length (on the aerial view; each one's place is invented)
-const spur = (t) => { const p = t / 15 + 0.55 * Math.sin(t * 0.071) + 0.3 * Math.sin(t * 0.19 + 2), v = Math.abs((p % 1 + 1) % 1 - 0.5) * 2; return (1 - (1 - v) ** 1.6) * (0.55 + 0.45 * Math.sin(Math.floor(p) * 2.4)); };
-const step = ({ P, steep }, x, z, w0, w1) => { if (!inside(P, x, z)) return 0; const e = nearest(P, x, z, true); if (e.t < steep) return smooth(0, w0, e.d - 8 * spur(e.t) * smooth(0, 12, e.t) * smooth(0, 12, steep - e.t)); return smooth(0, w1, e.d); };
+// broad fronts of uneven depth, and between them narrow gullies, some short, some cut right back to the edge
+const H = (i) => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5; return s - Math.floor(s); };
+const spur = (t) => { let f = 0.55 + 0.22 * Math.sin(t * 0.052 + 1) + 0.12 * Math.sin(t * 0.17 + 2) + 0.06 * Math.sin(t * 0.53); const i0 = Math.floor(t / 17); let cut = 0; for (let i = i0 - 1; i <= i0 + 1; i++) { const c = (i + 0.15 + 0.7 * H(i)) * 17, w = 2.2 + 3.4 * H(i + 40); cut = Math.max(cut, (0.35 + 0.65 * H(i + 80)) * Math.max(0, 1 - Math.abs(t - c) / w) ** 0.8); } return Math.max(0, f * (1 - cut)); };
+const step = ({ P, steep }, x, z, w0, w1) => { if (!inside(P, x, z)) return 0; const e = nearest(P, x, z, true); if (e.t < steep) return smooth(0, w0, e.d - 9 * spur(e.t) * smooth(0, 12, e.t) * smooth(0, 12, steep - e.t)); return smooth(0, w1, e.d); };
 export function basin(x, z) {
   if (x < BB[0] || x > BB[1] || z < BB[2] || z > BB[3]) return 0;
-  const u = step(UPPER, x, z, 7, 60); if (!u) return 0;
-  const t = nearest(TRENCH, x, z).d; return u * 4.4 + step(LOWER, x, z, 7, 40) * 2.2 + 1.1 * smooth(9, 2, t) * u;
+  const jx = x + 0.9 * Math.sin(z * 0.9 + x * 0.3), jz = z + 0.9 * Math.sin(x * 0.8 - z * 0.25), u = step(UPPER, jx, jz, 5, 60); if (!u) return 0;
+  const t = nearest(TRENCH, x, z).d; return u * 4.4 + step(LOWER, x, z, 7, 40) * 2.2 + 1.1 * smooth(9, 2, t) * u + 0.28 * u * Math.abs(Math.sin(x * 0.11 + 1.7 * Math.sin(z * 0.043) + z * 0.05)) ** 6;
 }

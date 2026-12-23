@@ -107,6 +107,13 @@ one is taken to be printed the wrong way round: it is w37, as the rooms in the r
 that it is the north-east one is **inferred**. How they ended at the top is inferred.
 A low line of four pieces runs outside the north-western temples (x -95 to -109, z -48 to 71; excavation plan, ±1 m): 0.9 m thick, its use and height unknown (**inferred**: 0.42 m today, 1.1 m whole).
 
+South doorway of the ring wall (pass 29): the enlarged excavation plan has a small opening on the slanting stretch in the south, about 1.9 m wide, centre x 73.3, z 45.7, between a stretch
+that ends near (72.5, 48) and one that starts near (74, 45). By the solved camera of r27 it should show at about u 505-540 of 700; the photo's gap is at u 570-579, so the match is
+likely, not certain. It was at (57, 62) before, by eye. In r27 and r41 the wall shows more of its height here than the ground allowed: the land before it is dug 0.85 m lower (judged).
+
+South-west court, on the same plan: a block x -22.6 to -18.4, z 55.1 to 62.2; a small square x -12.6 to -10.4, z 60.4 to 62.6; a thin line x about -10, z 62.8 to 71.2, to the ring wall.
+Use unknown; heights inferred.
+
 ## Guardians
 <a id="guardians"></a>
 A humped bull of glazed terracotta from the north-east gate, and pieces of griffins (museum photographs). The bull's outline is measured on the side view
@@ -162,6 +169,12 @@ walls, turned by about 7°. A thin line at z 94.5, x 2 to 34 is left out: it may
 On the plan over the aerial view (1.09 m a pixel) a gully comes from about (352, 332), bends at (139, 344) and runs south-west past (102, 459) to (49, 626); it cuts the outer wall. On both sides of it three
 pieces of the wall are drawn thick: x -100 to -51, 5 to 54 and 113 to 203, along z 442 to 456, about 7 m wide. Depth of the gully (1 to 3 m) and height of the pieces (about 1.5 m) are **judged by eye**.
 Dark bushes stand all along it on the same picture, and along a stream bed that comes past the reservoir on the west, from about (-381, -68) by (-413, 189) to (-461, 443); species not known.
+
+## Channel
+<a id="channel"></a>
+Two bank lines on the excavation plan inside the temenos, south-east (read off at 3.6 px/m, about 1 m): west bank (170,-18) (162,0) (155,12) (152,24) (160,37) (172,39) (175,50) (176,65) (182,77)
+(187,85); east bank (162,10) (165,21) (178,24) (182,45) (184,60) (192,65) (204,75). West of the lower end a round line x 145 to 187, z 78 to 131. The plan does not name it. Built as a gully of the
+rain, 0.55 to 1.45 m deep, running out where the temenos wall is lost, with a hollow 0.75 m deep inside the round line: what it is and its depth are **inferred**; only `today` has it.
 
 ## North corner
 <a id="north-corner"></a>

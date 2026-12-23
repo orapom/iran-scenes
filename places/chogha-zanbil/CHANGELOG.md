@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 29: torn brick as one worn face; the south doorway, a channel and a block from the plan
+- `today`: the torn bands of brick are one continuous slumped face with hollows, ledges and mud over part of it, and only a few loose bricks standing out (`torn.js`); before, rows of separate cubes.
+- `today`: the south-east gate has one brick pier on each side of its doorway instead of two dark slots, and the walls beside it step up to it (r27); the two small stairs on that terrace have cheeks.
+- Both: the ring wall's south doorway stands where the plan has it, 23 m from where it was (NOTES.md#courts), and the visitors' path and the way from the Susa gate lead there. The ground before it is lower, so more of the wall shows.
+- `today`: the channel inside the temenos (`channel.js`, NOTES.md#channel). Both: the block, small square and thin line in the south-west court.
+- `today`: the washed-out hollow's edge has broad uneven fronts with gullies between them, on a finer mesh, not saw teeth; fields of broken brick lie on the plain (r41, r27).
+- `complete`: bare, trodden ground about the palaces and along the ways (inferred).
+- Reviewed by: independent Opus review of pass 28 (`reviews/2026-12-23-opus-after-pass28.md`): findings 3 and 5 done; 1, 2 and 4 in part; 6, 7 and 8 not begun.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 13 to 15): `today` least 9.6, median 14.0 ms; `complete` 8.6 and 15.2; above the 6 ms aimed at. The brick fields glowed at night; mended after that run and looked at again.
+- Left: the temenos stumps by the path (6); the complete city's freshly cast look (7); the guardians' legs and heads, folds in the clothes, camp litter (8); stubs outside the ring wall x -63 to -56, z 70 to 75; the cross wall x 212 to 223, z -6; the arch over the south-west stair (w39); the photo's gap in the ring wall is still about 40 px from ours in r27.
+
 ## 2026-12-23: pass 28: life in the palaces and on the roofs; the north-west skyline as in r27
 - `complete`: palaces and temples have white bands round the doorways that give on the open, brick sills, a footing of fired brick, shallow buttresses in the courts too, and eaves of palm beams, reed and mud round the palace courts. Upper rooms, mats, jars, reed bundles and shelters stand on the palaces' roofs; looms with clay weights, querns, straw, jars and mats in their courts (`household.js`, all inferred), with people at work.
 - `complete`: the bull's neck is a quarter thicker and its hump runs out into it (museum photo); the griffin's wing is one bent sheet with cut feathers instead of slats; tents of dark goat hair in sewn strips on round poles; people talk, fold their arms and carry bags, four variants of each.

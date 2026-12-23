@@ -57,8 +57,10 @@ function gate(m, side) {
   // the towers, each of three set-backs, and the deep doorway between them, open to the sky
   for (const g of [-1, 1]) {
     const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9, fray: true });
-    B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
-    B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
+    if (side === 'SE') {   // the narrow one: a pier 2.9 m wide on each side of the doorway, one deep jamb, the wall beside it rising to it in steps (r27)
+      B(1.1, 4.0, 43.4, d + 1.5, H); B(4.0, 5.6, 46.4, d + 0.6, H - 0.6); B(5.6, 7.9, 46.4, d + 0.4, H - 1.3);
+    } else { B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
+    B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2); }
     // flanking blocks of the outer steps, and the low benches beside them
     m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
     m.rag(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.05, PLINTH.half, PLINTH.half + 1.7, { along: 'x', amp: 0.25 });
@@ -128,6 +130,7 @@ export function makeToday(ground, material) {
   // the south-east terrace: retaining walls of plastered mud, two small open stairs, the heap of torn brick (r51)
   m.at(0, 0, SIDES.SE);
   m.box(-42, -39.8, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -39.2); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);
+  for (const [c, w, d0, d1, y0, y1, n] of [[-39.2, 0.55, 46.6, 41.2, 6.0, 9.2, 15], [-11.6, 0.7, 47.2, 43.6, 6.0, 8.3, 11]]) for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const a = d0 + (d1 - d0) * (i + 1) / n, b = d0 + (d1 - d0) * i / n, x = c + q * (w + 0.2); m.box(x - 0.2, x + 0.2, 5, y0 + (y1 - y0) * (i + 1) / n + 0.5 + 0.07 * m.R(), a, b + 0.01, { solid: false }); }   // their cheeks, which draw two pale lines down the slope in r27
   m.box(-18.4, -8, 5.6, 7.6, 46.8, 47.4, { mat: M.plaster }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
   m.box(-14, -7.4, 8, 10.3, 43.2, 43.8, { mat: M.plaster }); for (let i = 0; i < 6; i++) m.box(-5.4 + i * 0.9, -4.5 + i * 0.9, 6, 11.0 - i * 0.55, 43.4, 44, {});
   m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();

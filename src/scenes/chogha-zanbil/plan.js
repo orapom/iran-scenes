@@ -14,7 +14,7 @@ export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().fl
 export const PLAIN = 1.6;     // the plain round it stands this much above the court
 export const RING_GATES = [   // where the ring wall opens: at a point, how wide, towers or not
   { id: 'ne', at: [-2.5, -82.9], w: 3.2, tower: 3.5 }, { id: 'royal', at: [84, 25.9], w: 4.2, tower: 6.5 }, { id: 'e', at: [67, -44.3], w: 2.4, tower: 2 },
-  { id: 's', at: [57, 62], w: 2.4, tower: 0 }, { id: 'n', at: [-58, -54.6], w: 2.2, tower: 0 },
+  { id: 's', at: [73.3, 45.7], w: 1.9, tower: 0 }, { id: 'n', at: [-58, -54.6], w: 2.2, tower: 0 },
 ...Object.entries(BAYS).map(([id, [a, b, x, w]]) => ({ id, at: [x, 72.5], w, tower: 0, room: [a, b] })),   // (into the rooms, on the level of the court)
 ];
 // the wall of the holy quarter (temenos): its middle line, gates; `gone` stretches are lost today
@@ -47,11 +47,11 @@ export const WAYS = [
   { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [217.8, -121.4], [150, -60], [112, 0], [90, 25.9]], w: 7 },
   { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25.8, -202.3]], w: 4.5 },
   { id: 'north-east', line: [[25.8, -200], [4, -130], [-2.5, -86]], w: 4 },
-  { id: 'susa-way', line: [[10, 189], [22, 130], [48, 92], [60, 68]], w: 4.5 },
+  { id: 'susa-way', line: [[10, 189], [22, 130], [48, 92], [70, 70], [78, 50]], w: 4.5 },
   { id: 'east-temples', line: [[150, -60], [158, -110], [165, -150]], w: 3.5 },
   { id: 'west-temple', line: [[-82, 105], [-40, 92], [20, 92], [48, 92]], w: 3 },
 ];
-export const TRACK = [[318, -152], [250, -90], [150, 10], [112, 62], [94, 80], [72, 78], [60, 67]];   // today's visitors' path from the car park (its way round to the south doorway is inferred)
+export const TRACK = [[318, -152], [250, -90], [150, 10], [114, 46], [96, 57], [82, 54], [76, 48.4]];   // today's visitors' path from the car park (its way round to the south doorway is inferred)
 
 const seg = (P, i) => [P[i], P[(i + 1) % P.length]];
 export function inside(P, x, z) { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < P[b][0] + (P[a][0] - P[b][0]) * (z - P[b][1]) / (P[a][1] - P[b][1])) c = !c; return c; }

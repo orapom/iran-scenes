@@ -16,19 +16,26 @@ const world = (k, s, d) => (k === 'SW' ? [s, d] : k === 'SE' ? [d, -s] : k === '
 export function looseMaterial(lit = 1) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
   m.onBeforeCompile = (sh) => { addUniforms(sh); sh.fragmentShader = hazeFrag(sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n  totalEmissiveRadiance += diffuseColor.rgb * vec3(${(0.40 * lit).toFixed(3)}, ${(0.22 * lit).toFixed(3)}, ${(0.09 * lit).toFixed(3)}) * uNight;`)); };
-  return m;
+  m.customProgramCacheKey = () => `cz-loose-${lit}`; return m;   // (`lit`: how much of the lamps' light reaches them at night)
 }
-export function brickInstances(list, seed = 5) {   // list: [x, y, z, size 0..1, tone 0..1]
+export function brickInstances(list, seed = 5, dust = 0, lit = 1) {   // list: [x, y, z, size 0..1, tone 0..1]
   const R = rng(seed), g = new BoxGeometry(0.34, 0.1, 0.2, 2, 1, 1), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const f = (Math.sin(p.getX(i) * 91.7 + p.getY(i) * 37.1 + p.getZ(i) * 53.3) * 43758.5) % 1; p.setXYZ(i, p.getX(i) * (0.92 + 0.12 * f), p.getY(i) * (0.85 + 0.2 * f), p.getZ(i) * (0.9 + 0.14 * f)); } g.computeVertexNormals();
-  const im = new InstancedMesh(g, looseMaterial(), list.length), o = new Object3D(), c = new Color();
-  list.forEach(([x, y, z, k, t], i) => { o.position.set(x, y, z); o.rotation.set((R() - 0.5) * 1.1, R() * 6.28, (R() - 0.5) * 0.9); const s = 0.35 + 0.85 * k; o.scale.set(s, 0.7 + 0.4 * k, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(0.36 + 0.2 * t, 0.20 + 0.14 * t, 0.12 + 0.1 * t)); });
+  const im = new InstancedMesh(g, looseMaterial(lit), list.length), o = new Object3D(), c = new Color();
+  list.forEach(([x, y, z, k, t], i) => { o.position.set(x, y, z); o.rotation.set((R() - 0.5) * 1.1, R() * 6.28, (R() - 0.5) * 0.9); const s = 0.35 + 0.85 * k; o.scale.set(s, 0.7 + 0.4 * k, s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(0.36 + 0.2 * t + 0.09 * dust, 0.20 + 0.14 * t + 0.115 * dust, 0.12 + 0.1 * t + 0.105 * dust)); });
   im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
 }
 export function bricks() {
   const R = rng(91), L = [];
   for (const [k, d0, d1, s0, s1, n] of HEAPS) for (let i = 0; i < n; i++) { const f = R() * R(), [x, z] = world(k, s0 + (s1 - s0) * R(), d0 + (d1 - d0) * f); L.push([x, height(x, z) + 0.02, z, R(), R()]); }
   const m = brickInstances(L); m.name = 'loose-bricks'; return m;
+}
+// fields of broken brick on the plain, lying close in patches a few metres wide (photo r41, and the foreground of r27); each one's place is inferred
+const FIELDS = [[149.5, 148.5, 5.2, 1250], [145, 157, 2.6, 330], [201, 213, 6, 700], [207, 208, 3, 200]];
+export function fields({ L }) {
+  const R = rng(733), P = [], F = [...FIELDS]; for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = 112 + R() * 110; F.push([Math.cos(a) * d, Math.sin(a) * d, 2 + R() * 4, 40 + R() * 90]); }
+  for (const [x, z, r, n] of F) { const w = R() * 3; for (let i = 0; i < n; i++) { const a = R() * 6.28, q = r * Math.sqrt(R()) * (1 + 0.3 * Math.sin(a * 3 + w) + 0.18 * Math.sin(a * 7 + w * 2)) * (R() < 0.12 ? 1.5 : 1), X = x + Math.cos(a) * q * 1.3, Z = z + Math.sin(a) * q; P.push([X, L.height(X, Z) + 0.012, Z, R() * R() * 0.75 - 0.12, R()]); } }
+  const m = brickInstances(P, 12, 0.85, 0); m.name = 'brick-fields'; m.castShadow = false; return m;
 }
 // slabs and clods of the mud-brick core, broken off and tilted along the edges the rain has cut into the mound (photo w36)
 export function slabs() {
