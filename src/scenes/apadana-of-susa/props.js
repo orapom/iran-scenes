@@ -6,7 +6,7 @@ import { surf } from './materials.js';
 import { standalone } from './env.js';
 export const meta = { id: 'apadana-of-susa/site-props', name: { fa: 'چراغ، نیمکت و تابلوهای محوطه', en: 'Lamp posts, benches and signs' }, kind: 'prop', place: 'apadana-of-susa', made: 'code', size: { w: 260, d: 330, h: 4.2 }, sources: ['SOURCES.md'], budget: { tris: 9000 } };
 export const LAMPS = [[-172, 262], [-152, 268], [-132, 273], [-112, 278], [-92, 286], [-78, 300]];
-const BENCHES = [[26.6, -33.6, 0.1], [23.6, -33.8, 0.1], [-140, 269.5, 0.25], [-120, 274.5, 0.25], [44, 30, 1.4]], SIGNS = [[3.4, 27, 0.4, 1], [43, 6, -1.2, -1], [-57, 84, 0.2, 1], [40, 118, 1.0, -1], [92, 137, 0.1, 1]];
+const BENCHES = [[26.6, -33.6, 0.1], [23.6, -33.8, 0.1], [-140, 269.5, 0.25], [-120, 274.5, 0.25], [44, 30, 1.4]], SIGNS = [[3.4, 27, 0.4, 1], [43, 6, -1.2, -1], [-57, 84, 0.2, 1], [27, 108, 1.0, -1], [92, 137, 0.1, 1]];
 export function build(env) {
   env = standalone(env, 'today'); const G = new Group(), y = env.ground, m = new Geo(), w = new Geo(), l = new Geo(), solid = []; G.name = 'site-props';
   for (const [x, z] of LAMPS) { const q = y(x, z); m.tint(0.62, 0.64, 0.62); m.lathe(x, z, [[0.13, 0], [0.13, 0.35], [0.06, 0.42], [0.05, 3.6], [0.09, 3.66], [0.09, 3.74]], 10, null, q); l.tint(1, 1, 1); l.lathe(x, z, [[0.08, 3.74], [0.17, 3.85], [0.19, 3.98], [0.13, 4.12], [0.01, 4.17]], 12, null, q); solid.push([x, z, 0.2]); }

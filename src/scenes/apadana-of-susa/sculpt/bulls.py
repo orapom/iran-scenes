@@ -19,7 +19,7 @@ def bull(p, whole=True):
     head = path(q, [((1.34, 1.62, 0), .275), ((1.51, 1.41, 0), .25), ((1.64, 1.13, 0), .195), ((1.68, .99, 0), .18)], .1)
     head = smin(head, ellipsoid(q, (1.38, 1.40, .10), (.20, .25, .15)), .08); head = smin(head, ellipsoid(q, (1.42, 1.66, 0), (.17, .16, .235)), .08); head = smax(head, z - .245, .08)
     head = smin(head, ellipsoid(q, (1.515, 1.60, .185), (.085, .075, .055)), .05)        # the brow over the eye
-    head = np.minimum(head, ellipsoid(q, (1.535, 1.535, .205), (.058, .046, .040)))      # the eye
+    head = np.minimum(head, ellipsoid(q, (1.535, 1.535, .212), (.060, .044, .044)))      # the eye
     head = smax(head, -ellipsoid(q, (1.835, 1.04, .098), (.035, .030, .034)), .02)       # the nostril
     head = smax(head, -box(q, (1.80, .925, 0), (.14, .008, .3), .004, ('z', .35)), .015)  # the mouth
     for k in range(3): head = head + .016 * np.exp(-((length((x - 1.55) / 1.1, y - 1.50) - .135 - .036 * k) / .010) ** 2) * step(.10, .16, z)
@@ -41,11 +41,11 @@ def bull(p, whole=True):
     d = d - .020 * side * (np.exp(-((t - .24) / .012) ** 2) + np.exp(-((t - .44) / .012) ** 2)) * step(-.75, -.6, s) - .024 * band * rosette(s - ks, t - .34, .082)
     tr = side * step(.215, .20, t) * step(-.30, -.27, t) * step(-.02, 0, s + .10) * step(.62, .58, s + .10)
     wave = .5 + .5 * np.cos((t + .018 * np.sin(s * 34)) * 2 * np.pi / .062); lock = np.floor((s + .1) / .26) * .26; f = (s + .1 - lock) / .26
-    d = d - .016 * tr * np.where(f < .44, curls(s, t, .056), wave * .8)
-    sp = step(.80, .84, y) * step(.97, .94, y) * step(.78, .72, x) * step(.34, .4, z); d = d - .024 * sp * curls(x, y, .062)
-    cr = step(1.60, 1.64, y) * step(1.18, 1.24, x) * step(1.62, 1.58, x); d = d - .026 * cr * curls(x * 1.1, z, .062)
-    jw = np.abs(length(x - 1.50, y - 1.42) - .335); d = d - .024 * step(.075, .06, jw) * step(1.36, 1.28, x) * step(.10, .14, z) * curls(np.arctan2(y - 1.42, x - 1.5) * .335, jw, .05)
-    dl = step(.30, .24, z) * step(1.30, 1.36, x) * step(1.0, .94, y) * step(.45, .5, y); d = d - .022 * dl * curls(z, y, .06)
+    d = d - .028 * tr * np.where(f < .44, curls(s, t, .068), wave * .8)
+    sp = step(.80, .84, y) * step(.97, .94, y) * step(.78, .72, x) * step(.34, .4, z); d = d - .036 * sp * curls(x, y, .076)
+    cr = step(1.60, 1.64, y) * step(1.18, 1.24, x) * step(1.62, 1.58, x); d = d - .036 * cr * curls(x * 1.1, z, .076)
+    jw = np.abs(length(x - 1.50, y - 1.42) - .335); d = d - .034 * step(.075, .06, jw) * step(1.36, 1.28, x) * step(.10, .14, z) * curls(np.arctan2(y - 1.42, x - 1.5) * .335, jw, .05)
+    dl = step(.30, .24, z) * step(1.30, 1.36, x) * step(1.0, .94, y) * step(.45, .5, y); d = d - .034 * dl * curls(z, y, .076)
     return np.maximum(d, -y)
 if __name__ == '__main__':
     q = lambda p: np.maximum(np.maximum(bull(p), -p[0]), -p[2])

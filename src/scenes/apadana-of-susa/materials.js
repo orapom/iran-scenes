@@ -90,7 +90,7 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
 /** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
 export function surf(u, o) {
   const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
-  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: o.face === true ? '.32' : o.face.toFixed(2) } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}) };
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: o.face === true ? '.32' : o.face.toFixed(2) } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}), ...(o.land ? { LAND: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (o.flute ? 'varying vec3 vLp; varying vec3 vAx;\n' : '') + (T2 && !o.face ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -124,6 +124,14 @@ export function surf(u, o) {
       diffuseColor.rgb *= gC.rgb * (1. + st * uStain * 2.); gAO = gN.a;
       #ifdef STREAK
       if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.09, .13, .18) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
+      #endif
+      #ifdef LAND
+      { // open ground: patches of damp and dusty earth with crisp edges; on slopes rain-cut rills and the layers of the mound
+        vec2 g = vWp.xz; float p1 = texture2D(uC, g * .0131).g - .434, p2 = texture2D(uC, g.yx * .071 + .2).g - .434;   // .434: the map's mean
+        float e = p1 * 9.5 + p2 * 4.8; float damp = smoothstep(.05, .32, e), dust = smoothstep(.10, .38, -e), sl = smoothstep(.96, .80, N.y);
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .70, .66), damp * .75) * mix(vec3(1.), vec3(1.10, 1.09, 1.07), dust * .6);
+        if (sl > .02) { float hz = a.x > a.z ? vWp.z : vWp.x; float r1 = texture2D(uC, vec2(hz * .13, vWp.y * .021)).g - texture2D(uC, vec2(hz * .13 + .41, vWp.y * .021 + .3)).g, ly = texture2D(uC, vec2(hz * .006, vWp.y * .16)).g - texture2D(uC, vec2(hz * .006 + .5, vWp.y * .16 + .37)).g;
+        diffuseColor.rgb *= mix(vec3(1.), vec3(.80, .74, .68) * (1. - .38 * smoothstep(.02, .10, r1) + .16 * smoothstep(.02, .10, -r1)) * (1. - .22 * smoothstep(.02, .07, ly)), sl); } }
       #endif
       #ifdef PUTLOG
       if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }

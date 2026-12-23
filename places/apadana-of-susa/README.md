@@ -47,6 +47,8 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | layout of the Royal City; its east gate and keep | `cityplan.js`, `citygate.js` | code; places from the general plan, forms inferred |
 | Royal City excavation, small remains | `dig.js`, `digwalls.js`, `land.js` | plan traced from the satellite view; heights and rubble inferred |
 | tall growth in the sunk courts | `thistles.js` | code, refs c014, c052; which plant stands where is inferred |
+| cuts of the pit in the east court | `pitface.js` | code; outline from the satellite view, depth judged from the shadows |
+| garden plots of the platform, 500 BC | `gardens.js` | code; inferred, plants and places alike |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
 | scarps, heaps, furrows, earth colours | `relief.js` | traced from the satellite view; heights judged from shadows |
@@ -77,6 +79,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - the houses of the Royal City, the hamlets and planting; the height of the citadel's wall;
 - the people's dress is taken from the glazed guards; that courtiers wore the same cloth is assumed;
 - the niches, rosette bands and hangings in the hall, and the goods in the stores;
+- the garden plots, runnels and trees on the palace platform; the lanes among the houses of the Acropolis;
+- the artisans' town east of the Royal City is left out: its date is uncertain;
 - the forms of the Royal City's east gate and southern keep (only their places are on the plan), the ways, gardens and open ground;
 - the plans of the houses, each made up in the manner of mud-brick courtyard houses;
 - the door leaves, the painted bands and panels, the niches and vessels of the rooms;

@@ -184,6 +184,15 @@ green hollow between palace, castle and Royal City (also in ref c086). Heights a
 and photographs, not measured. The outer gate's block: two groups of small rooms with thin walls, x 265-282, z 160-182, true
 to about 1 m. The colours follow the same view: pale bare earth, orange burnt-brick wash, olive grass.
 
+## Southern range and the pit of the east court
+
+Read off the satellite view at 12 px/m, 23 Dec 2026; good to about 0.5 m.
+
+- Four long walls: z 135.7 to 140.2, 147 to 151, 159.3 to 163.6 and 166.8 to 169.4. One way for visitors runs north to south through all of them,
+  x 45.5 to 49.3; earlier passes had staggered gaps and the first wall 2.7 m too far north. The same openings are used about 500 BC (inferred).
+- The pit: two upright cuts facing north, z 119.9 from x 38.5 to 57.65 and z 124.9 from there to the court's east wall; the ground slopes down to
+  them from z 104. About 6 m deep, judged from the shadow and from photo c014, which is taken to show this pit.
+
 <a id="missing"></a>
 ## What is really there, and what the scene lacks
 

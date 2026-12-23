@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 11, after the tenth independent review
+- **What was missing:** `reviews/2026-12-23-opus-10.md`, section 0. Added: the deep pit in the south of the east court with its two upright cuts, the
+  visitors' way through the southern range, garden plots on the platform. Still missing: the gully between the court's south-east corner and
+  the gate, the pale strip west of the gate, and all that passes 9 and 10 list.
+- **Wrong and mended:** the southern range's first wall stood 2.7 m too far north and its gaps were staggered: walls and one straight way
+  now follow the satellite view (NOTES.md). About 500 BC the lower roof timber hid the outer head of every bull: it now ends in the
+  outermost saddle, and both heads show from the opening view.
+- **Changed, today:** the land has damp and dusty patches with crisp edges, rain-cut rills and layers on its slopes. The walls are browner and
+  mostly under mud plaster. The bull capital stands on one plain block. Thistle heads differ in size and are darker.
+- **Changed, about 500 BC:** deeper and larger curls on the bulls; trodden earth instead of a green carpet on the Acropolis.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 10: whole 6/6.5 today, 5.5/6.5 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the desktop and the phone, no page errors; map check clean, every built area clicked, errors 0; no freeze;
+  walked the new way through the southern range in both eras (39 and 43 m). GPU at 2560x1600, set view by day, busy machine, least of each
+  run: today 7.8 to 8.1 ms (live version 7.5), complete 6.1 to 6.2 (live 6.1 to 6.4): still above the 6 ms aim. Start-up 1.4 to 1.7 s, the aim is
+  1.5 s. The era-switch test still fails at two spots where the grounds differ (1.8 and 2.7 m). The land's shading was made cheaper after
+  the walks and phone pictures; the desktop views were looked at again.
+- **Left:** the boardwalk may end near z 6 and not 23 (to be checked); people stiff and alone; the hall's even light; statue and its base; friezes
+  flat; residence rooms plain; standing column too clean; the night today without a source of light.
+
 ## 2026-12-23: pass 10, after the ninth independent review
 - **What was missing:** `reviews/2026-12-23-opus-9.md`, section 0. Added: the closed thicket north and east of the hall, the carved figures on the
   statue's base. Still missing: the pale half-round apron south of the hall, brick paving before the courts (c015), and all that pass 9 lists.

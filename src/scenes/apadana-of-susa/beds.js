@@ -14,7 +14,7 @@ export function bedAt(x, z) {
   if (Math.abs(x) < 1.9 && z > -30 && z < 30) return 0; if (Math.hypot((x + 122) / 50, (z - 338) / 56) < 1) return 0;
   if (x > 258 && x < 292 && z > 150 && z < 192) return 0;   // the trodden earth round the outer gate
   if (Math.abs(x) < 29 && Math.abs(z) < 29) lim = 0.47; else if (x > -105 && x < 104 && z > -55 && z < 205) lim = 0.545; if (z > 45 && z < 66 && x > 18) lim = 0.7;
-  for (const [a, b, c, e] of [COURTS.west, COURTS.middle]) if (x > a && x < c && z > b && z < e) lim = 0.30; const [a, b, c, e] = COURTS.east; if (x > a && x < c && z > b && z < e) lim = 0.63;
+  for (const [a, b, c, e] of [COURTS.west, COURTS.middle]) if (x > a && x < c && z > b && z < e) lim = 0.30; const [a, b, c, e] = COURTS.east; if (x > a && x < c && z > b && z < e) lim = z > 108 && x > 38 && z < (x < 56.4 ? 119.5 : 124.5) ? 0.30 : 0.60;
   if (x > 280 && x < 414 && z > 107 && z < 231) lim = 0.68;   // a few weeds on the bare floor of the Royal City excavation
   lim -= 0.20 * scrubAt(x, z);   // closed growth between the shrubs of the thickets
   return step(lim - 0.03, lim + 0.08, n);

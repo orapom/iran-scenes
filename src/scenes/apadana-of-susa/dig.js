@@ -43,7 +43,7 @@ export function build(env) {
   env = standalone(env, 'today'); const g = new Geo(), G = new Group(), y = env.ground; G.name = 'dig';
   const lo = (s) => (s < S.length ? (x, z) => Math.min(y(x, z), pitFloor(x, z) + 0.25) : y);
   LINES.forEach(([a, b, w, h], s) => wallLine(g, a, b, w, h, lo(s), s)); G.add(rubble(env, LINES, y));
-  const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: 0.41, stain: 0.6, far: true, bump: 1.1, color: 0xf4ece2, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
+  const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: 0.41, stain: 0.6, far: true, bump: 1.3, color: 0xd6d6e4, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
   const c = new Geo(), E = PIT_EDGE, y1 = heightAt('today'); cliff(c, [...E.slice(3), E[12]], E, y1, pitFloor, 1); CUT_EDGES.forEach((e, k) => cliff(c, k ? [e[1], e[2], e[3], e[0]] : [e[3], e[0], e[1], e[2]], e, y1, () => (k ? -3 : -9.5), 5 + k)); scarpEdges().forEach((e, k) => cliff(c, e.line, null, y1, y1, 11 + k, 0.5, e.side));
-  const f = new Mesh(soft(c.build()), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xeee6da, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;
+  const f = new Mesh(soft(c.build()), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xd8d2cc, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;
 }

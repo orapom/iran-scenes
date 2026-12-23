@@ -35,7 +35,7 @@ const HID = { hall: 1, south: 1, link: 1, tower: 1, prop: 1 };
 export const FEET = [...WALLS.filter((w) => !w.door && !HID[w.g]).map((w) => [w.x0, w.z0, w.x1, w.z1]), ...SEEN];
 export function build(env) {
   env = standalone(env, 'today');
-  const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.3, far: true, bump: 1.1 }), sets = {}; G.name = 'stumps';
+  const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], tex2: 'brick', tile2: [2.7, 1.36], face: 0.40, stain: 0.5, far: true, bump: 1.4, color: 0xe0e0ee }), sets = {}; G.name = 'stumps';
   WALLS.forEach((w, k) => { if (w.door || HID[w.g]) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k, above); });
   SEEN.forEach(([x0, z0, x1, z1, h], k) => stump(sets.hall || (sets.hall = new Geo()), { x0, x1, z0, z1 }, env.ground, h * (0.85 + 0.3 * hash(k, 3, 5)), k + 900));
   // plastered steps up to the residence's north-western corner (ref c062; the corner is judged from the photo)
