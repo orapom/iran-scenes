@@ -130,9 +130,10 @@ From the class (`BORTLE`: Bortle's naked-eye limit and zenith sky brightness, ma
   stay; on a moonless night the sky is dense and the Milky Way strong. City sites get none of it.
 - **the Milky Way**: full at Bortle 1-2, faint at 4, gone by 5-6, and fading with the moon's brightening (a power of it,
   so a gibbous moon over a dark desert still leaves a faint band).
-- **city glow** (Bortle 5-9): at night the horizon takes a dull orange-brown glow of sodium and white light that fades up
-  the sky, the whole sky is paler and browner, and cloud bases pick up the orange; only the bright stars show. No
-  shooting stars there.
+- **a city's night** (Bortle 5-9): nearly black and hardly coloured, over the roofs a faint glow that is gone a hand's breadth up; only
+  the bright stars show, no shooting stars. After 90 night photos of six city shrines and a castle (their skies, zenith / just over the
+  roofs, sRGB, middle half of them: 2,2,2 to 15,13,18 / 8,7,7 to 30,29,34; Medina 12,14,22 / 30,32,41). `sky: { cityGlow: { color, k } }`
+  from `build` (or in `headings.js`) gives a scene its own glow: `k` 0 none, 1 as here, 3 a hazy metropolis.
 - **dry air** (`dry`: the desert provinces and the high mountains): the day's haze settles after dark (×0.3 at night),
   so the night sky stays clear down to the horizon and the moon's glow stays tight.
 
@@ -172,3 +173,5 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - 23 Dec 2026: `exact: 'sun'` (Chogha Zanbil, the shrine of Alaeddin Hossein), and on foot the sun and the moon at their true places or at
   the bearing of the scene's own light. Checked in the 37 walkable scenes at 08:30, 12:00, 16:00 and 21:00: the drawn body stood up to
   180° from the light before, 0-1° now; the set views and their light are unchanged; the frame time is within the run-to-run noise.
+- 23 Dec 2026: the city's night sky, which had been brown-violet (up to 90,70,48 over the roofs), is nearly black as in the photos (see
+  "a city's night" above), and `cityGlow`. Places of Bortle 4 and darker, and every hour but the night, are unchanged to the pixel.

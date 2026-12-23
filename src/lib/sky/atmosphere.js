@@ -87,12 +87,12 @@ export function skyMaterial(air) {
   const U = {
     top: { value: air.sky1 }, mid: { value: air.sky2 }, bot: { value: air.sky3 }, glow: { value: air.glow }, glowK: { value: 0 }, glowW: { value: 0.2 },
     sunDir: { value: new Vector3(0, 1, 0) }, sunCol: { value: air.sun }, sunUp: { value: 1 }, moonDir: { value: new Vector3(0, 1, 0) }, moonK: { value: 0 },
-    belt: { value: 0 }, night: { value: 0 }, lens: { value: 1 }, hazeK: { value: 0 }, city: { value: 0 }, keep: { value: 0 }, keepGlow: { value: new Color(1, 1, 1) },
+    belt: { value: 0 }, night: { value: 0 }, lens: { value: 1 }, hazeK: { value: 0 }, city: { value: 0 }, cityCol: { value: new Color('#25221e') }, keep: { value: 0 }, keepGlow: { value: new Color(1, 1, 1) },
   };
   const m = new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: U,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 top, mid, bot, glow, sunDir, sunCol, moonDir; uniform float glowK, glowW, sunUp, moonK, belt, night, lens, hazeK, keep, city; uniform vec3 keepGlow; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top, mid, bot, glow, sunDir, sunCol, moonDir; uniform float glowK, glowW, sunUp, moonK, belt, night, lens, hazeK, keep, city; uniform vec3 keepGlow, cityCol; varying vec3 vDir;
       void main(){
         vec3 d = normalize(vDir);
         float e = asin(clamp(d.y, -1.0, 1.0));
@@ -122,8 +122,8 @@ export function skyMaterial(air) {
         c = mix(c, keepGlow * vec3(0.55, 0.66, 0.9), keep * moonK * 0.05 * gm * gm * gm);
         // haze: a pale band thickening right at the horizon
         c = mix(c, bot, hazeK * 0.5 * exp(-ee / 0.08));
-        // city lights at night: a dull sodium-and-white glow hugging the horizon, fading up the sky
-        c += vec3(0.22, 0.12, 0.055) * city * (exp(-ee / 0.06) + 0.35 * exp(-ee / 0.25));
+        // city lights at night: a faint glow hugging the roofs, gone a hand's breadth up
+        c += cityCol * city * (exp(-ee / 0.05) + 0.3 * exp(-ee / 0.22));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

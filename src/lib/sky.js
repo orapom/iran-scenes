@@ -136,14 +136,15 @@ function makeDriver(clock, st, P) {
   const keep = !!opt.keep;
   // how dark the place's sky is (Bortle class, src/lib/sky/darkness.js): star limit, Milky Way, moon wash, city glow, dry air
   const dk = darknessOf(pl, { bortle: opt.bortle, lim: opt.lim, dry: opt.dry });
-  const CITY = new Color('#6b4026'), CITY2 = new Color('#2c2630'), CITY1 = new Color('#121722');
+  // over a lit city the sky is nearly black and hardly coloured (the night photos of six places, see README); a scene may choose the glow over the roofs itself
+  const CITY3 = new Color('#141821'), CITY2 = new Color('#0a0d14'), CITY1 = new Color('#06080d'), CLOUDLIT = new Color('#5c4a3e'), cg = opt.cityGlow ?? {}, cityCol = new Color(cg.color ?? '#25221e').multiplyScalar(cg.k ?? 1);
   let hazeNow = 0;
   const air = newAir(), tmpC = new Color(), tmpC2 = new Color();
   const gradeU = { value: new Color(1, 1, 1) };
   const scan = makeGrade(gradeU); scan(scene); let scanT = 0;
 
   // the engine's sky dome gets the real sky's material; its four drifting clouds and old star sphere are hidden
-  const sMat = skyMaterial(air); const oldSky = skyDome.material; skyDome.material = sMat;
+  const sMat = skyMaterial(air); sMat.uniforms.cityCol.value.copy(cityCol); const oldSky = skyDome.material; skyDome.material = sMat;
   const oldClouds = (on) => { for (const c of P.clouds) c.visible = on; };
   oldClouds(false);
   const stars = makeStars(scene, P.rng), cl = makeClouds(scene);
@@ -273,9 +274,9 @@ function makeDriver(clock, st, P) {
     hazeNow = (wx.haze || 0) * (dk.dry ? MathUtils.lerp(1, 0.3, nightOf(b.sun.alt)) : 1);
     const haze = { tint: wx.hazeTint, k: hazeNow };
     airColors(b.sun, b.moon, air, haze, keep);
-    // city lights: a dull orange glow low over the horizon and a paler, browner sky at night (Bortle 5-9)
+    // a city's night (Bortle 5-9): nearly black, hardly blue; the shader adds a low glow over the roofs
     const ck = dk.city * air.night;
-    if (ck > 0) { const g = ck * (1 - 0.3 * air.moonlight); air.sky3.lerp(CITY, 0.5 * g); air.sky2.lerp(CITY2, 0.32 * g); air.sky1.lerp(CITY1, 0.22 * g); }
+    if (ck > 0) { const g = 0.94 * ck, m = 1 + 0.25 * air.moonlight; air.sky3.lerp(tmpC.copy(CITY3).multiplyScalar(m), g); air.sky2.lerp(tmpC.copy(CITY2).multiplyScalar(m), g); air.sky1.lerp(tmpC.copy(CITY1).multiplyScalar(m), g); }
     if (wx.dim) { air.grade.lerp(tmpC.setRGB(0.86, 0.88, 0.92), wx.dim * (1 - air.night)); }
     W.grade(air);
     Object.assign(state, { t: b.sun.alt, sunAlt: b.sun.alt, sunAz: b.sun.az, moonAlt: b.moon.alt, moonAz: b.moon.az, moonIllum: b.moon.illum, moonPhase: b.moon.phase, night: air.night, moonlight: air.moonlight, weather: wx.name, date: st.date, minutes: st.minutes });
@@ -436,7 +437,7 @@ function makeDriver(clock, st, P) {
     lit.add(tmpC.setRGB(0.55, 0.6, 0.72).multiplyScalar(0.25 * air.moonlight * n));
     amb.copy(air.sky2).lerp(air.sky1, 0.4).multiplyScalar(0.35).add(tmpC.setRGB(0.08, 0.08, 0.085).multiplyScalar(1 - n));
     amb.add(tmpC.copy(air.sky3).multiplyScalar(0.15));
-    amb.add(tmpC.copy(CITY).multiplyScalar(0.35 * dk.city * n));   // city lights on the cloud base
+    amb.add(tmpC.copy(CLOUDLIT).multiplyScalar(0.22 * dk.city * n));   // city lights on the cloud base
   }
   function fogMorning() { const h = st.minutes / 60; return Math.max(1 - smooth(8, 11, h), 0.75 * smooth(20, 24, h)); }
   compute(); settle(0);
