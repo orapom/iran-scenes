@@ -14,11 +14,13 @@ export const meta = {
 const T = Math.PI * 2, H3 = Math.sqrt(3) / 2;
 // ro: [petals, star, eye] by turns; g ground; n1, n2, n3 the small pieces between
 const FIELD = {
+  // the undersides of the great arch and of the lower ones (mhr-48, mh-04): one row of large ringed stars down the middle, halves at both edges, on grey brown
+  soffit: { a: 0.36, swap: 1, g: '#75695c', line: '#d2c8ac', ro: [['#262c3a', '#ddd4b8', '#a23a2a'], ['#262c3a', '#ddd4b8', '#a23a2a'], ['#33404a', '#ddd4b8', '#a8762c'], ['#262c3a', '#ddd4b8', '#a23a2a']], n1: '#ddd4b8', n2: '#6f8a7a', n3: '#a8762c' },
   vault: { a: 0.25, g: '#4c6256', line: '#c9c7ae', ro: [['#1d2a33', '#d8d3bc', '#8f3326'], ['#1d2a33', '#d8d3bc', '#8f3326'], ['#22383a', '#7fa39a', '#d8d3bc'], ['#1d2a33', '#d8d3bc', '#a8762c']], n1: '#d6d2ba', n2: '#6d8f7e', n3: '#93703a' },
   back: { a: 0.25, g: '#587264', line: '#cfccb2', ro: [['#1f2b3a', '#dcd8c2', '#8f3326'], ['#1f2b3a', '#dcd8c2', '#4f8578'], ['#5f8a7a', '#c9cdb4', '#2b4a45'], ['#1f2b3a', '#dcd8c2', '#8f3326']], n1: '#dcd8c2', n2: '#a58440', n3: '#33584f' },
   olive: { a: 0.25, g: '#7f7c4c', line: '#d6cfae', ro: [['#2a2a28', '#ddd6ba', '#96442a'], ['#7a3a22', '#c98b3a', '#2a2a28'], ['#2f5a48', '#b9b684', '#96442a'], ['#2a2a28', '#ddd6ba', '#3d6a58']], n1: '#ddd6ba', n2: '#b98a36', n3: '#44604a' },
 };
-export const SIZE = { vault: [1.0, 1.0 * H3], back: [1.0, 1.0 * H3], olive: [1.0, 1.0 * H3], bands: [0.4, 0.62], wave: [0.44, 0.44], sun: [1.2, 1.2 * H3], check: [0.3, 0.12] };
+export const SIZE = { soffit: [0.72, 0.72 * H3], vault: [1.0, 1.0 * H3], back: [1.0, 1.0 * H3], olive: [1.0, 1.0 * H3], bands: [0.4, 0.62], wave: [0.44, 0.44], sun: [1.2, 1.2 * H3], check: [0.3, 0.12] };
 const hex6 = (g, x, y, r, a, col, e = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); for (let i = 0; i < 6; i++) { const t = i / 6 * T; g.lineTo(Math.cos(t) * r * e, Math.sin(t) * r); } g.closePath(); g.fillStyle = col; g.fill(); g.restore(); };
 const star = (g, x, y, r, n, q, a, col) => { g.beginPath(); for (let i = 0; i < 2 * n; i++) { const t = a + i / n * Math.PI, z = i % 2 ? r * q : r; g.lineTo(x + Math.sin(t) * z, y - Math.cos(t) * z); } g.closePath(); g.fillStyle = col; g.fill(); };
 function rosette(g, x, y, R, n, [petal, pale, eye], line) {
@@ -26,16 +28,18 @@ function rosette(g, x, y, R, n, [petal, pale, eye], line) {
   star(g, x, y, R * 0.56, n, 0.62, 0, pale); star(g, x, y, R * 0.2, 6, 0.75, 0, eye);
 }
 export function ringStars(kind, k = 1) {
-  const [w, h] = SIZE[kind], S = Math.round((kind === 'check' ? 700 : 1000) * k), W = Math.round(w * S), H = Math.round(h * S), [c, g] = canvas(W, H), R = rng(kind.length * 17 + 5); g.setTransform(W / w, 0, 0, H / h, 0, 0); g.lineJoin = 'round';
-  const F = FIELD[kind];
+  const [w, h] = SIZE[kind], S = Math.round((kind === 'check' ? 700 : 1000) * k), sw = FIELD[kind]?.swap, W = Math.round((sw ? h : w) * S), H = Math.round((sw ? w : h) * S), [c, g] = canvas(W, H), R = rng(kind.length * 17 + 5); g.setTransform(W / w, 0, 0, H / h, 0, 0); g.lineJoin = 'round';
+  const F = FIELD[kind]; if (F?.swap) { g.setTransform(0, W / h, H / w, 0, 0, 0); }   // u and v change places
+
   if (F) {
     const a = F.a, ry = a * H3, nx = Math.round(w / a), ny = Math.round(h / ry); g.fillStyle = F.g; g.fillRect(0, 0, w, h);
     for (let pass = 0; pass < 2; pass++) for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) { const jj = ((j % ny) + ny) % ny, x = (i + 0.25 + (jj % 2) / 2) * a, y = (j + 0.5) * ry;
-      if (pass) { rosette(g, x, y, 0.078, 10, F.ro[(((i % nx) + nx) % nx * 1 + jj * 3 + (jj > 1 ? 1 : 0)) % F.ro.length], F.line); continue; }
+      if (pass) { rosette(g, x, y, F.a * 0.312, 10, F.ro[(((i % nx) + nx) % nx * 1 + jj * 3 + (jj > 1 ? 1 : 0)) % F.ro.length], F.line); continue; }
+      g.save(); g.translate(x, y); g.scale(a / 0.25, a / 0.25); g.translate(-x, -y); { const a = 0.25;
       // the net between: a small six-sided flower where three rosettes meet, a lozenge pair on every line from one to the next
       g.strokeStyle = F.line; g.lineWidth = 0.0032; for (let q = 0; q < 10; q++) { const t = q / 10 * T; g.beginPath(); g.moveTo(x + Math.sin(t) * 0.08, y - Math.cos(t) * 0.08); g.lineTo(x + Math.sin(t) * 0.126, y - Math.cos(t) * 0.126); g.stroke(); }
       for (let q = 0; q < 3; q++) { const t = q * T / 6, X = x + Math.cos(t) * a / 2, Y = y + Math.sin(t) * a / 2; for (const s of [-1, 1]) hex6(g, X - Math.sin(t) * s * 0.02, Y + Math.cos(t) * s * 0.02, 0.0105, t, F.n2, 1.25); star(g, X, Y, 0.0085, 4, 0.55, t, F.n1); }
-      for (const s of [-1, 1]) { const X = x, Y = y + s * a / Math.sqrt(3); star(g, X, Y, 0.031, 6, 0.6, 0, F.line); star(g, X, Y, 0.0255, 6, 0.55, 0, s > 0 ? F.n3 : F.n2); for (let q = 0; q < 6; q++) { const t = (q + 0.5) / 6 * T; star(g, X + Math.sin(t) * 0.036, Y - Math.cos(t) * 0.036, 0.0085, 5, 0.55, t, F.n1); } g.fillStyle = F.n1; g.beginPath(); g.arc(X, Y, 0.006, 0, 7); g.fill(); } }
+      for (const s of [-1, 1]) { const X = x, Y = y + s * a / Math.sqrt(3); star(g, X, Y, 0.031, 6, 0.6, 0, F.line); star(g, X, Y, 0.0255, 6, 0.55, 0, s > 0 ? F.n3 : F.n2); for (let q = 0; q < 6; q++) { const t = (q + 0.5) / 6 * T; star(g, X + Math.sin(t) * 0.036, Y - Math.cos(t) * 0.036, 0.0085, 5, 0.55, t, F.n1); } g.fillStyle = F.n1; g.beginPath(); g.arc(X, Y, 0.006, 0, 7); g.fill(); } } g.restore(); }
   } else if (kind === 'bands') {
     g.fillStyle = '#d3cfba'; g.fillRect(0, 0, w, h); const y1 = 0.37; g.fillStyle = '#8f7a55'; g.fillRect(0, 0, w, y1);
     for (let j = 0; j < 9; j++) for (let i = -1; i < 9; i++) { const x = (i + 0.5 + (j % 2) / 2) * 0.05, y = 0.025 + j * 0.04; star(g, x, y, 0.0235, 6, 0.62, 0, '#ddd8c4'); star(g, x, y, 0.0165, 6, 0.7, 0, ['#26324a', '#26324a', '#3f7f80', '#a8762c'][(i + 1 + j * 2) % 4]); g.fillStyle = '#ddd8c4'; g.beginPath(); g.arc(x, y, 0.0045, 0, 7); g.fill(); hex6(g, x + 0.025, y, 0.006, 0, '#7a3a2a'); }
@@ -56,5 +60,5 @@ export function ringStars(kind, k = 1) {
   // each tile its own tone, hair joints, a little unevenness of the glaze
   const n = Math.max(1, Math.round(w / 0.2)), m = Math.max(1, Math.round(h / 0.2)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = R() - 0.5; g.fillStyle = v < 0 ? `rgba(12,14,20,${-v * 0.2})` : `rgba(255,248,230,${v * 0.12})`; g.fillRect(i * w / n, j * h / m, w / n, h / m); }
   g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < W * H / 130; i++) { g.fillStyle = R() < 0.55 ? 'rgba(14,14,12,0.12)' : 'rgba(255,250,235,0.09)'; g.fillRect(R() * W, R() * H, 2, 2); }
-  const t = tex(c); t.repeat.set(1 / w, 1 / h); return t;
+  const t = tex(c); if (F?.swap) t.repeat.set(1 / h, 1 / w); else t.repeat.set(1 / w, 1 / h); return t;
 }

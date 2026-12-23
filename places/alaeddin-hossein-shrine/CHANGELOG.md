@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 11, second step: the great iwan's vault in true tiers, mirror work whose pattern reads
+- **Reviewed by:** the independent scores after pass 10 (points 1 and 4). The builder looked at the frames beside mhr-48, mh-04 (both brightened), int2015-1, bl12 and int2015-2, by day and night.
+- **Great iwan's vault:** no longer rows of small shells laid on a curve, which read as a print, but level tiers of folded cells in real relief: two upright green panels, heads leaning forward to the foot of the next tier, kites between, each tier a hand proud of the one below; dull olive green with ochre tips. The great arch and the lower ones carry one row of large ringed stars on their undersides, as mhr-48 shows.
+- **Mirror work of the tomb and the mirrored hall:** the random light and dark of single panes had drowned the drawing. Now the pattern the glass is cut in (star net, scrolls, panels in toothed guards, the hall's ribs and net) comes first and a pane's own flash second; the light over the tomb's cornice is greyer, the prisms are quieter.
+- **What was done differently:** no new pattern was drawn; every sheet was there, hidden under noise. Raising the sheet's contrast and lowering the per-pane contrast took ten minutes and changed more than two passes of finer facets.
+- **Left:** as in the entry below, without its points on the iwan's vault; of the mirror work the coloured flowers' true places, the arms' vaults with raised star ribs (bl12), the red-glass chandeliers of ls28.
+
 ## 2026-12-23: pass 11: porch, porticos and upper galleries rebuilt, north hall, mosque, the missing shops
 - **Reviewed by:** the independent scores after pass 10 (`reviews/2026-12-23-scores-after-pass10.md`), which open this pass: its points 2, 3 and 6. The builder looked at each part beside the photos named, by day and night.
 - **Wrong until now, mended after bl14, ls27 and mh-04:** the side porticos had a pointed vault; both photos show a **low coved ceiling with straight edges**, its border of beads running round all four sides. The cross arches stand under flat-topped walls, the wall panels are taller and their medallions smaller against them, the sun is a fifth smaller, the carpets lie across the passage edge to edge.

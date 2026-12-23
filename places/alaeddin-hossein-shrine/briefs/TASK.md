@@ -47,6 +47,12 @@ carpets, gravestones and any historic remains. What stands only at certain times
 - Nothing invented: a thing without a photo gets its known outline only and is listed in "Known gaps". Every new area: site map, explore, jumps, night, phone.
 - Check the parts already built against the new evidence as well, and correct proportions and details that prove wrong.
 
+## THE HOLD ON LETTERING IS LIFTED (owner's decision, 23 Dec 2026)
+The shrine's inscriptions are endowed (waqf), free for everyone to photograph, use and copy: they are drawn exactly after the original, old or recent (CLAUDE.md, religious texts). Tool: src/lib/script/README.md, "Drawn after the original".
+A maker's signature is never copied. A known age goes into NOTES.md, nothing waits for it.
+**Pass 12 begins with it**, one publish each, after refs/flat: sura 105 (front, left), sura 76 (east face), the pier names, the roof greeting, the zarih. The library draws the Verse of Light and sura 99 of both minarets; put them in when the
+ORCHESTRATOR gives their hash. Before each publish: laid over the photo and measured, seen beside it at the same size, `check-texts.mjs`, read back blind.
+
 ## THE TEXTS ARE NOT GOOD YET (owner, 23 Dec 2026, 19:30; overrides the way of working in the next section and all earlier praise of the bands)
 «متن های امامزاده اصلا خوب و شبیه اصلش نیست». The words are right; the writing is a font's letters set at the original's places: small, stiff, far apart, hardly laced, uprights thin and few. Density will not cure it.
 The shared library is making a new way (letters drawn stroke by stroke after the flat photo with our own broad nib, measured over it, scored blind for "the same inscription?"), beginning with the minaret's upper band and the Verse of Light.
@@ -58,6 +64,10 @@ Until its hash stands in PROGRESS.md:
 3. **The ground** of each band meanwhile, beside the photo at the same size: gold angular crest, scrolls and leaves (thickness, how dense, colours), borders, tile joints, glaze, true field height.
 4. Judge a text only beside the photo at the same size. Never report texts as done; PROGRESS, CHANGELOG and about.js say "words read and checked, the hand not yet the original's".
 The other parts of the pass go on as planned.
+**20:40, the drawn samples are approved by the owner** ("its great, but if you can make it better, do"). When the ORCHESTRATOR writes the tool's hash in PROGRESS.md, lettering comes before all else, one publish each:
+(a) put in the finished bands: Verse of Light (front, middle), sura 99 (west minaret; the east one has its own layout, draw it after its own photos); (b) sura 105 (front, left), sura 76 (east face), the names on the
+piers, the roof greeting, the zarih, each after its picture in refs/flat; (c) what has only a weak photo last, saying so in NOTES.md. Each beside the photo at the same size, read back blind, checked by machine.
+Until the hash is there: no lettering; grounds of the bands and the other parts.
 
 ## RELIGIOUS TEXTS EXACTLY AS THE ORIGINALS (owner, 23 Dec 2026, 14:15; CLAUDE.md on origin/main, section of the same name; read it first)
 The owner: «در صحنه هایی که متون دینی هست میخوام تا جای ممکن دقیقا مثل اصلش با همون شکل و فونت و اندازه و رنگ و متن باشه. خیلی دقیق».

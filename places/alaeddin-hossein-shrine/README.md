@@ -47,7 +47,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
-| iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; level tiers of cells down to the back arch |
+| iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; true tiers of folded cells down to the back arch (pass 11) |
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |

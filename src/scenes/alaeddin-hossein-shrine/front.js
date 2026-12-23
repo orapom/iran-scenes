@@ -6,7 +6,7 @@ import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Sphere
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { FRONT, PORTICO } from './plan.js';
 import { shared } from './context.js';
-import { cells } from './iwan-cells.js';
+import { tiers } from './iwan-cells.js';
 import { Bag, arch, at, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { edge, eave, gate, hline, line, rail } from './facade.js';
 import { galleries, galleryFloor } from './galleries.js';
@@ -33,7 +33,7 @@ function half(M) {   // the right half, face at z = 0
   const cut = (L, y0, y1) => L.map((o) => arch(o));
   B.add(M.front, face([[0, F.top], ...right, [13.05, 0], [13.05, F.top]], [...cut(ups), ...cut(lows)], uv));
   B.add(M.brick, box(13.05, 14, 0, F.top, -T, 0));
-  for (const o of [...ups, ...lows]) { B.add(M.brick, reveal(arch(o), 0, -0.15, o.y0 > 1)); B.add(o.y0 > 1 ? M.galBand : M.underArch, reveal(arch(o), -0.15, -T, o.y0 > 1)); edge(B, M, o); }
+  for (const o of [...ups, ...lows]) { B.add(M.brick, reveal(arch(o), 0, -0.15, o.y0 > 1)); B.add(o.y0 > 1 ? M.galBand : M.soffitStar, reveal(arch(o), -0.15, -T, o.y0 > 1)); edge(B, M, o); }
   // the plinth of pale marble, a hand proud of the tile, going round the jambs to the wall's back
   for (const [a, b] of [[I.hw - 0.015, F.bays[0] - 1.305], [F.bays[0] + 1.305, F.bays[1] - 1.305], [F.bays[1] + 1.305, 13.4]]) { B.add(M.pStone, box(a, Math.min(b, PORTICO.x1), 0, t, -T - 0.05, -T + 0.01)); B.add(M.plinth, box(a, b, 0, t - 0.06, -T, 0.09)); B.add(M.plinth, box(a - 0.02, b + 0.02, t - 0.06, t, -0.1, 0.12)); }
   // raised brick lines: beside every strip, over and under the panels
@@ -101,8 +101,8 @@ export function build(ctx) {
   { const E = new Bag(); eave(E, M, -13.4, 13.4, 11.9, 0.85); for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
   medallions(B, M.names, F.z + 0.012); pierSigns(B, M, F.z + 0.012);
   // the iwan: vault, hood, back wall with the pierced window, doorway
-  const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.hood, niche.translate(0, 0.3, F.z - 0.9));
-  { const q = arch({ x: 0, w: I.hw * 2, y0: I.spring, spring: I.spring + 0.001, apex: I.apex }, 16); B.add(M.brick, reveal(q, F.z, F.z - 0.18, false)); B.add(M.underArch, reveal(q, F.z - 0.18, F.z - F.wall, false)); }
+  const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.pCrown, niche.translate(0, 0.3, F.z - 0.9));
+  { const q = arch({ x: 0, w: I.hw * 2, y0: I.spring, spring: I.spring + 0.001, apex: I.apex }, 16); B.add(M.brick, reveal(q, F.z, F.z - 0.18, false)); B.add(M.soffitStar, reveal(q, F.z - 0.18, F.z - F.wall, false)); }
   // the back wall is flat and goes up to its own pointed arch, a rib of brick with a strip of stars inside it standing before it; over the marble a broad low window in pierced tile (mh-04, bl09)
   // sizes by mh-04, 54 px a metre at the back wall, and by the standing figures of ts03: the marble 2.52 m wide and 4.2 high, the opening 1.56 by 2.57
   const back = I.back + 0.02, win = { x: 0, w: 1.1, y0: 4.32, spring: 5.5, apex: 6.08 }, A2 = { x: 0, w: I.hw * 2 - 0.62, y0: 0, spring: 6.45, apex: 8.4 }, zr = back + 0.42, big = arch({ x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex }, 16);
@@ -111,7 +111,7 @@ export function build(ctx) {
   { B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 16)]).translate(0, 0, zr)); B.add(M.pBrick, moulding(arch({ ...A2, y0: F.tile0 }, 16), 0.13, 0.1).translate(0, 0, zr)); { const A3 = { ...A2, w: A2.w - 0.36, apex: A2.apex - 0.28 }, zm = (zr + back) / 2; B.add(M.iwan, reveal(arch(A2, 16), zr, zm, false)); B.add(M.iwan, face(arch(A2, 16), [arch({ ...A3, y0: 0.002 }, 16)]).translate(0, 0, zm)); B.add(M.pBrick, moulding(arch({ ...A3, y0: F.tile0 }, 16), 0.12, 0.07).translate(0, 0, zm)); B.add(M.iwan, reveal(arch(A3, 16), zm, back, false)); } for (const s of [-1, 1]) { B.add(M.pStone, box(s > 0 ? A2.w / 2 - 0.02 : -I.hw, s > 0 ? I.hw : -A2.w / 2 + 0.02, 0, F.tile0, back, zr + 0.04)); B.add(M.pStone, box(s > 0 ? 1.37 : -A2.w / 2, s > 0 ? A2.w / 2 : -1.37, 0, F.tile0, back, back + 0.05)); B.add(M.pStone, box(s > 0 ? A2.w / 2 - 0.2 : -A2.w / 2 - 0.01, s > 0 ? A2.w / 2 + 0.01 : -A2.w / 2 + 0.2, 0, F.tile0, back, (zr + back) / 2 + 0.05)); }
     // the vault: level tiers of green cells along either side, from the front arch back; toward the rear it comes down on the lower arch of the back wall (mh-04, mhr-48)
     const z0 = F.z - F.wall, y0 = 6.5, y1 = I.apex - 0.03, mix = (a, b, t) => a + (b - a) * t, ease = (u) => { const e = Math.min(1, Math.max(0, (u - 0.52) / 0.48)); return e * e * (3 - 2 * e); }, sp = (u) => mix(I.spring, A2.spring + 0.05, ease(u)), top = (u) => mix(y1, A2.apex + 0.16, ease(u)), high = (v, ap) => y0 + (ap - y0) * (1 - Math.pow(1 - v, 1.45));
-    for (const s of [-1, 1]) B.add(M.hood, cells((u, v) => { const a = sp(u), ap = top(u), y = high(v, ap), t = Math.min(1, Math.max(0, (y - a) / (ap - a))); return [s * ((I.hw - 0.02) * Math.pow(Math.max(0, 1 - Math.pow(t, 1.25)), 0.526) + 0.06 * Math.max(0, 1 - t * 25)), y, mix(z0, zr, u)]; }, 12, 11, 0.17, [0, 5.5, (F.z + back) / 2], false, (u, v) => high(v, top(u)) < sp(u) + 0.03)); }
+    for (const s of [-1, 1]) B.add(M.hood, tiers((u, v) => { const a = sp(u), ap = top(u), y = high(v, ap), t = Math.min(1, Math.max(0, (y - a) / (ap - a))); return [s * ((I.hw - 0.02) * Math.pow(Math.max(0, 1 - Math.pow(t, 1.25)), 0.526) + 0.06 * Math.max(0, 1 - t * 25)), y, mix(z0, zr, u)]; }, 13, 12, 0.15, [0, 5.5, (F.z + back) / 2], (u, v) => high(v, top(u)) < sp(u) + 0.03)); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
   for (const s of [-1, 1]) { const c = s * 1.64; B.add(M.stripStar, box(c - 0.17, c + 0.17, 1.62, 4.38, back, back + 0.012)); for (const e of [-1, 1]) B.add(M.edging, box(c + e * 0.2 - 0.03, c + e * 0.2 + 0.03, 1.62, 4.44, back, back + 0.014)); B.add(M.pBrick, box(c - 0.19, c + 0.19, 1.66, 2.26, back, back + 0.04)); B.add(M.gold, box(c - 0.145, c + 0.145, 1.71, 2.21, back + 0.04, back + 0.05)); B.add(M.white, box(c - 0.115, c + 0.115, 1.74, 2.18, back + 0.05, back + 0.055)); }
   // the frame of brick round the marble, a pale strip outside it (mh-04)

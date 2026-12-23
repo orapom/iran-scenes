@@ -216,6 +216,8 @@ Read again on bl14, ls27, mh-04 enlarged and on c2018 at its full 6000 px (the f
 | P11-9 | Upper galleries' tile | rosettes 0.16 m across, 0.25 m apart in staggered rows: a pale star with a red eye in ten dark petals; ground green in the vault and the inner bay, olive and ochre in the outer one; undersides of the front arches in bands across (close star net, then pale with two rows of rings), of the arch between the bays rosettes between navy zigzags | C | c2018, mh-04 |
 | P11-10 | Outer end of the galleries | a wooden window with two pointed lights over a solid foot; a loudspeaker on a stand, a flat case | C, sizes D | c2018, mh-04 |
 | P11-11 | Pale patch in the upper gallery's vault by day | a true patch of sun: it falls in over the rail from the left front | - | tested in the scene |
+| P11-13 | Great iwan's vault | level tiers about 0.25 m high, each overhanging the one below with a line of shade under it; dull olive green panels, small ochre triangles at the heads, red specks | C | mh-04, mhr-48 brightened |
+| P11-14 | Underside of the great arch | one row of large stars (dark ring, pale star, red eye) about 0.36 m apart down the middle, halves at the edges, on grey brown; the lower arches alike | C | mhr-48, mh-04 |
 | P11-12 | Mosque's columns | rosy brown stone, clouded, darker to shoulder height; cream carpets with thin rose and sage scrolls; a string of green pennants from column to column (2026) | C | ms2 |
 
 ## The streets
