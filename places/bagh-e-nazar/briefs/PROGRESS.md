@@ -170,3 +170,13 @@ Spots for the scorer, new: gate:complete:day:0,0,-78,0,0.05 (gate, kitlv-81839)
 Trick: the farthest leaves of a kind with four levels are thinned to two fifths from the ground (forest.js, mixed): palms need `full`. Sun through the front's shutters falls only while the sun stands north-east: test with date=2026-06-21&time=07:30.
 Open: whether the gate of kitlv-81839 is the archway of the entrance house itself.
 DONE
+
+18:02 round 14 started: task, review, report, rooms' code read
+18:08 left room, closet, right room built and seen; dyes, sacks, soot, quilts, frames mended after the first pictures
+18:17 roof as a floor of its own, hatch moved over the landing, ladder, roller, dates; service building's stains softer
+18:28 walks, jumps good but one: the door from the great room stopped the walker, its stops widened; shade under things
+18:33 times, change of state good; rooms not drawn from the roof; last build, last walks and pictures
+Trick: a box that stops the walker must leave a door 0.12 m wider on either side than it is. A turned or lofted form that looks like glass has its faces the wrong way round.
+Trick: when three browsers are open one waits up to four minutes: put walks, jumps and pictures into one run.
+18:42 last checks on the last build good (phone, night, map, change of state); copied to ../pub14, READY14 set. Not committed, not published.
+DONE

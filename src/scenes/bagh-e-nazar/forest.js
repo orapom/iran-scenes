@@ -76,7 +76,7 @@ export class Forest {
       }
       s.seen.sort((a, b) => a.d - b.d);                          // the nearest first: they hide the others
     }
-    if (cy < 5) this.hide(cx, cy, cz); const inn = S.era === 'complete' && indoors(cx, cz);   // from a room only a little of the garden shows
+    if (cy < 5) this.hide(cx, cy, cz); const inn = S.era === 'complete' && cy < 7.6 && indoors(cx, cz);   // from a room only a little of the garden shows
     for (const s of this.sets) {
       const n = s.lods.map(() => 0), nc = s.lods.map(() => 0), K = (S.phone ? (s.looks ? 0.8 : 1.5) : 1) * (inn ? 0.55 : 1);
       for (const t of s.seen) {

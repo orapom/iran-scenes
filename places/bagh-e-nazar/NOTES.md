@@ -217,8 +217,12 @@ round heads, a moulding over them, two-leaved doors of upright boards, half-roun
 | Lower hall | 4.0 x 6.8 m, vault from 2.3 to 3.6 m, four ribs 0.35 m broad | ribs, niches and vault: relative; that it lies behind the door: guess |
 | Stairs | 1.5 m wide, fifteen risers of 0.25 m | room for them lies between the axis and the second stacked opening; guess |
 | Room of three windows | 4.0 x 6.8 m, 3.4 m high | the three middle windows are the print's; niches, lattice, ceiling of poles: relatives |
+| Left room upstairs (round 14) | 2.9 x 6.7 to 6.8 m, its end wall 2 degrees askew | its two front windows, shut: print (C); the wind-catcher's mouth 0.54 m wide, 1.0 to 2.36 m above the floor, in a shaft that stands 0.28 m out under the hut: that they end in the walls is the town's custom (D+), the place follows from the hut; the side window standing open, niches, alcove for bedding: D |
+| Closet | 1.5 x 6.8 m | its window with a leaf folded back: print (C); shelves let into the gypsum, that one passes through it to the right room: D |
+| Right room upstairs | 2.6 x 6.7 to 6.8 m, its end wall 3 degrees askew | its window with the leaf folded back: print (C); that plainer people lodged there, coffee fire and its soot: D |
+| Ladder and trap over the landing, hatch, roller on the roof | hatch 1.7 x 1.0 m, 0.6 m high, too low to be seen from the print's camera | all D; hut, spouts and the mud's humps at the front edge: print (C) |
 | Porch behind the arched bay | 2.7 x 2.05 m | arch: print; benches and door: guess |
-The furnishings (mats, a village rug, bolsters, samovar, lamps, jars, a chest) are things of the time, none of them documented here. The rug's pattern is our own. Travellers write on such rooms that they were lent empty.
+The furnishings (mats, a village rug, striped rugs, felt, bolsters, bedding, samovar, lamps, jars, copper bowls, baskets, sacks, a chest) are things of the time, none of them documented here. The rug's pattern is our own. Travellers write on such rooms that they were lent empty.
 The writing on walls that travellers mention is left out: its words are not known.
 
 ## The house by the entrance

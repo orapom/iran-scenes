@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23 (11): the mansion's upper floor whole, and its roof
+A short round, only on the 1891 state, but for two soft stains on today's service building.
+- **Left room upstairs:** the two front windows shut as in the print, a side window standing open, the wind-catcher's shaft with its mouth under the hut and a water jar in its draught, niches, an alcove with bedding. Entered from the landing.
+- **Closet and right room:** through a door in the room of three windows into a narrow closet with shelves of gypsum, and on into the right room: its window with a leaf folded back as in the print, striped rugs, sacks, a coffee fire with its soot on the wall. All of it after a related house, not documented; the names on the map say so.
+- **Not square:** the end walls of both rooms stand 2 and 3 degrees askew (a guess in the manner of such houses, no measurement).
+- **Things in the rooms:** lamps, jars and pots with smooth outlines, a china teapot with spout and handle, brass and copper with a changing gleam, duller dyes; the lamps' light falls off with distance at night.
+- **Roof:** to stand on, reached by the map: hatch, stone roller, the hut and the spouts close by. A ladder on the landing leads to a shut trap; it cannot be climbed. The hatch moved over the landing.
+- **Rooms are made one to a picture** as one comes near, not all at once.
+- **Mended on the way:** window frames let deeper into the walls (sun came past them); the sun's leak through the back wall.
+- **Today:** the run-off stains of the service building wider, softer, uneven, paler (review of round 13).
+- **Checked:** walks by keys from landing to left room, from the room of three windows through closet and right room to their ends and back, up the stairs, in at the front door and out at the back, on the roof to the front and back edge; ten jumps of the mansion on the map, none off; change of state 6 of 6 on the last build; the 1891 opening view on a phone; console clean; check-places without a failure; the new rooms and the roof by day and by night. GPU least ms, round 13 → now: opening view 5.33 → 5.27, house 4.20 → 4.35, room of three windows 4.15 → 4.31, left room 4.39, right room 4.31, roof 5.71; the 1891 state's own opening work 586 → 567 ms. Not checked: the rooms on a phone, and a walk to each of the roof's side edges (one was stopped by the hatch, the other not tried).
+- **Reviewed by:** an independent Opus reviewer, blind, against the version before (reviews/2026-12-23-opus-pass14.md, SCORES.csv): better by about half a point in the state of 1891, today equal (6.5/7): whole of 1891 6.5/6.5 against 6/6.5, inside 6/5.5 against 5.5/5.5, front 6.5/7 against 6.5/6.5, mansion 6/6.5 against 6/6; the rooms upstairs and the roof, seen alone, 6/5.
+- **Mended after the review, before publishing; not scored again:** a gun on the wall (no source) and dates drying on the roof (the garden is in its winter state) taken out; a round of clay under the coffee fire, which lay on the mats.
+- **Left (round 15):** from the review: the empty blurred plain behind the house from the roof; no poles in the ceiling over the stair; striped rugs without thickness or fringes; stretched plaster on the pier in the left room; the mud roof is one soft blur; jars and bundles too alike; the ladder stands in the landing's way; climbing the ladder; the side rooms on the ground floor and the wings' inside; the hut on the roof is a plain box from behind; at the left side window the sun comes past the shutter in one hard thin line; the roof is close to the 6 ms limit; and all that the entry below lists as left.
+
 ## 2026-12-23 (10): the old mansion of 1891 anew, with rooms to walk into; the house by the entrance; the old garden's own walls
 Only the 1891 state; today's garden is as it was.
 - **Place:** the mansion stands where the aerial view of 1956 has it, across the far end of the main avenue with its low wings, not among today's oranges; path, palms, thicket and pack animals moved with it by (-35.5, +25.5), so the print's view still fits. The earlier reasoning for the bare ground is kept in NOTES.md and marked as overturned. The old garden has its own outline from the same view, wider to the north-west, with its own walls, planting, bounds and map.

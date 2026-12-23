@@ -18,7 +18,8 @@ export function roofAt(s, d) {
   const swell = front <= side + 0.4 ? 0.10 + 0.21 * dip * (1 + 0.28 * Math.sin(s * 0.9 + 1) + 0.12 * Math.sin(s * 2.7)) : 0.12 + 0.12 * (D - d < 1 ? back : 1), edge = 1 - Math.exp(-e / 0.13), low = Math.exp(-Math.max(0, e - 0.5) / 0.9);
   return edge * (0.05 + swell * low + 0.15 * (1 - low)) + 0.012 * Math.sin(s * 5.1 + d * 3) * Math.sin(d * 4.3 - s);
 }
-const sag = (s, d) => -0.028 * Math.sin((s - W0) * 0.55) * (d < 1 ? 1 : 0.4) - 0.012 * Math.sin(s * 1.9 + d);
+export const HATCH = { s0: STAIR.s0 - 0.12, s1: STAIR.s1 + 0.12, d0: 2.35, d1: 3.35 };   // over the landing, low enough that the print's camera does not see it
+export const sag = (s, d) => -0.028 * Math.sin((s - W0) * 0.55) * (d < 1 ? 1 : 0.4) - 0.012 * Math.sin(s * 1.9 + d);
 export function roof(near) {
   const F = new Sheet(), W = new Sheet(), P = new Sheet(), line = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * f(i / n)), k = near ? 1 : 0.5;
   const S = line(W0 - O, W1 + O, Math.round(110 * k), (t) => t), Dd = [-O, -O + 0.05, -O + 0.11, -O + 0.2, -O + 0.34, -0.02 + 0.1, 0.35, 0.8, 1.6, 3, 5, 7, D - 0.6, D - 0.1, D + O - 0.24, D + O - 0.1, D + O], mud = [0.50, 0.435, 0.33], C = (s, d) => { const q = 0.9 + 0.16 * Math.sin(s * 3.3 + d) * Math.sin(s * 1.27); return mud.map((v) => v * q); };
@@ -35,8 +36,9 @@ export function roof(near) {
   { const a = -7.75, b = -6.34, y = EAVE + 0.02, Y = 9.28, z = 0.5, Z = 1.9, c = [0.60, 0.535, 0.415], B = (s0, s1, q0, q1, d0, d1, k = c) => P.box(-s1, -s0, q0, q1, d0, d1, k, { light: (p, m) => [m[1] < -0.5 ? 0.3 : 1, 0] }); B(a, a + 0.26, y, Y, z, Z); B(b - 0.2, b, y, Y, z, Z); B(a, b, Y - 0.17, Y, z, Z); B(a, b, y, 8.47, z, z + 0.2); B(a, b, y, Y, Z - 0.2, Z); P.box(-b + 0.2, -a - 0.26, 8.3, Y - 0.17, z + 0.62, z + 0.64, [0.02, 0.016, 0.012], { light: () => [0.3, 0] });
     for (let i = 0; i < 7; i++) W.box(-b + 0.19, -a - 0.25, 8.50 + i * 0.088, 8.522 + i * 0.088, z + 0.07, z + 0.15, [0.14, 0.11, 0.08], { light: () => [0.7, 0] }); for (const s of [-7.25, -6.85]) W.box(-s - 0.02, -s + 0.02, 8.47, Y - 0.17, z + 0.1, z + 0.14, [0.12, 0.09, 0.065], { light: () => [0.7, 0] });
     const h = [0, 1, 2, 3, 4, 5, 6].map((i) => [0, 1, 2, 3, 4].map((j) => { const t = i / 6, u = j / 4; return { p: at(a - 0.07 + (b - a + 0.14) * t, Y + 0.02 + 0.13 * Math.sqrt(Math.max(0, Math.sin(Math.PI * t) * Math.sin(Math.PI * u))), z - 0.08 + (Z - z + 0.16) * u), u: [t, u], c: mud }; })); F.grid(h, () => true, null); P.box(-b - 0.06, -a + 0.06, Y - 0.02, Y + 0.03, z - 0.07, Z + 0.07, [0.56, 0.49, 0.37], {}); }
-  // the hatch at the head of the stairs, shut
-  P.box(-STAIR.s1 - 0.1, -STAIR.s0 + 0.1, EAVE, EAVE + 0.62, 5.2, 6.9, [0.55, 0.48, 0.36], {}); W.box(-STAIR.s1, -STAIR.s0, EAVE + 0.62, EAVE + 0.68, 5.15, 6.95, [0.2, 0.15, 0.1], {});
+  // the hatch over the landing: a low hood of mud and gypsum, its lid of boards shut, falling to the back
+  { const { s0, s1, d0, d1 } = HATCH, y = EAVE + 0.05, Y = EAVE + 0.60, Z = EAVE + 0.42, c = [0.60, 0.535, 0.415], R = [[0, 0], [0.02, 0.8], [0.05, 0.95], [0.10, 1], [0.2, 1.01]], ring = (e) => [[s0 + e, d0 + e], [s1 - e, d0 + e], [s1 - e, d1 - e], [s0 + e, d1 - e], [s0 + e, d0 + e]].flatMap((p, i, A) => (i < 4 ? [0, 0.04, 0.35, 0.65, 0.96].map((t) => [p[0] + (A[i + 1][0] - p[0]) * t, p[1] + (A[i + 1][1] - p[1]) * t]) : [p])), hi = (d) => Y + (Z - Y) * (d - d0) / (d1 - d0); P.grid(ring(0).map((_, i) => R.map(([e, v]) => { const [s, d] = ring(e)[i]; return { p: at(s, y + (hi(d) - y) * v + 0.01 * Math.sin(i * 2.3), d), u: [i * 0.25, v * 0.55], c }; })), () => true, (p, m) => [0.92, 0]);
+    for (let i = 0; i < 6; i++) { const a = s0 + 0.17 + (s1 - s0 - 0.34) * i / 6, b = a + (s1 - s0 - 0.34) / 6 - 0.008; W.box(-b, -a, 0, 0.035, d0 + 0.17, d1 - 0.17, [0.2, 0.15, 0.1].map((v) => v * (0.85 + 0.3 * Math.sin(i * 2.7) ** 2)), { light: () => [0.9, 0], T: ([x, h, d]) => [x, hi(d) + 0.0 + h, d] }); } for (const e of [0.3, 0.7]) W.box(-s1 + 0.17, -s0 - 0.17, 0.035, 0.06, d0 + e - 0.04, d0 + e + 0.04, [0.16, 0.12, 0.08], { light: () => [0.9, 0], T: ([x, h, d]) => [x, hi(d) + h, d] }); }
   return { mud: F, pale: P, wood: W };
 }
 export function build(ctx) { const M = stuff(shared(ctx)), r = roof(true), g = r.mud.mesh(M.roof); g.add(r.pale.mesh(M.out), r.wood.mesh(M.wood)); return g; }

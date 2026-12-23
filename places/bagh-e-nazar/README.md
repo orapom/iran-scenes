@@ -4,7 +4,7 @@
 - **Province:** Fars, Kazerun. Not the garden of the same name in Shiraz.
 - **Scene:** `src/scenes/bagh-e-nazar.js`, parts in `src/scenes/bagh-e-nazar/`
 - **Live:** https://orapom.github.io/iran-scenes/bagh-e-nazar/
-- **State:** thirteenth round of work (23 December 2026): the old mansion of 1891 anew, at its place in the aerial view of 1956, with rooms to walk into; the house by the entrance; the old garden's own walls
+- **State:** fourteenth round of work (23 December 2026): the mansion's whole upper floor to walk through (left room with the wind-catcher, closet, right room) and its roof to stand on, all after a related house; before it the mansion of 1891 anew at its place in the aerial view of 1956, the house by the entrance, the old garden's own walls
 
 ## What it is
 A garden of bitter oranges in the town of Kazerun, by most accounts laid out in 1150 AH (1737-38) by the town's Afsharid governor along two crossing
@@ -48,7 +48,7 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 | town, mountains | `town.js`, `poles.js` (poles and wires of the side street), `blocks-behind.js`, `mountains.js`, `dem.js` | low houses along the real streets; three blocks of flats behind the painted wall after shapur-1, -2 and -4; SRTM land, 240 m cells |
 | 1891, the garden | `old-garden.js`, `earth-wall.js`, `old-gate.js` (gate at the street end), `town-side.js` (stones and tufts before it), `beasts.js` (`sculpt/beasts.py`), `old-land.js`, `lantern.js` | see Eras; the old garden's own outline (`OUTLINE_1891` in `layout.js`); three pack animals with their loads sculpted by script |
 | 1891, the mansion outside | `mansion.js`, `mansion-front.js` (numbers read on the print), `mansion/wall.js`, `plaster.js`, `shell.js`, `joinery.js`, `roof.js`, `wings.js`, `porch.js` | every wall is one sheet that follows its openings, sunk fields and pointed heads, arrises rounded; a plain form from afar, the full one within 42 m |
-| 1891, the mansion inside, **after a related house, not documented** | `mansion/plan.js`, `rooms.js`, `hall.js`, `stair.js`, `great.js`, `furnish.js` | lower hall, stairs with landing, room of three windows; built when somebody comes within 21 m; light worked out from the windows for each point |
+| 1891, the mansion inside, **after a related house, not documented** | `mansion/plan.js`, `rooms.js`, `hall.js`, `stair.js`, `great.js`, `left-room.js`, `closet.js`, `right-room.js`, `ceiling.js`, `doorway.js`, `goods.js`, `furnish.js`, `side-things.js`, `roof-top.js` | lower hall, stairs with landing, room of three windows, left room, closet, right room, things on the roof; built when somebody comes within 21 m, one room to a picture; light worked out from the windows for each point |
 | 1891, the house by the entrance | `entrance-house.js`, `entrance-room.js` | town front after a photograph published in 1917; passage, stair and the upper room of 1808 |
 | people, birds | `life.js` | the shared libraries |
 | site map | `sitemap.js` | |
@@ -81,7 +81,7 @@ In 1891 there is only the moon, two oil lamps on the mansion's door step, oil la
 thick old oranges, the cobbled walk, the platform with white stones, a broken piece of a great jar in the grass, a dark furrow beside the cobbles, the three pack animals with saddle, blankets and striped bags, a chest and a sack, the open gate at the avenue's street end with its rope and benches, date palms, pomegranates, the
 mansion's front. Invented: the two oil lanterns on the ground, by the man at the crossing and by those sitting before the mansion (the prints show daylight only). Inferred: that the prints show this garden (likely, not certain); the mansion's place (at the far end of the main avenue, from the aerial view of 1956 and the print's direction; NOTES.md, "The mansion's place"; about 5 m either way), its sides, back and left wing; bakraei set in rows in the
 plots; how far the furrow runs (built as a dry earth ditch along the avenue: the print shows neither stones nor water); the earthen wall's make and height; the gate's town side, the road and worn ways before it; the land outside and the old town far off. **The inside of the
-mansion is not documented:** no picture, plan or description of its rooms was found. Hall, stairs and the room of three windows are made after a related house of the same town; names on the map say so; behind the other openings it stays dark.
+mansion is not documented:** no picture, plan or description of its rooms was found. Hall, stairs, the room of three windows, the rooms left and right of it, the closet between and the things on the roof are made after a related house of the same town; names on the map say so; behind the other openings it stays dark.
 Of the house by the entrance the town front follows a photograph of 1917; of its inside one sentence of 1808 is known (an upper room matted, stuccoed, with painted glass): these three things are told, the room's size, stair, niches and the pattern of the panes are guesses. The cistern (1892-93) came later and is left out. Whether the animals are mules or ponies, and their colours, the print does not tell.
 
 ## Known gaps
@@ -91,7 +91,7 @@ Of the house by the entrance the town front follows a photograph of 1917; of its
 - The aerial picture at hand ends 100 m south-east of the pool's axis and 140 m south-west: what lies beyond is only OpenStreetMap's streets with invented houses.
 - Roses, palms' crowns, pomegranates and grass are still made the older way (`leaf.js`).
 - Plot trees are widened by 1.2 to 1.4 to close the crowns: their true widths are not known one by one.
-- **Mansion:** rooms left and right, below and above, the wings' inside and the roof cannot be entered; its sides, back and left wing have no picture. The house by the entrance stands within about 10 m of its true place; its garden side is after another garden's gate house.
+- **Mansion:** the rooms left and right on the ground floor and the wings' inside cannot be entered; the roof is reached by the map only (the ladder on the landing cannot be climbed and its trap stays shut); its sides, back and left wing have no picture. The house by the entrance stands within about 10 m of its true place; its garden side is after another garden's gate house.
 - The mansion's turn (8 degrees) is good to about 3; the depths of its bays, the low opening at the left and the right half of the arched bay are guesses. The sixteen palms before it stand where the print's trunks fall; their distances come from the trunks' widths (about 15 % either way), their stubs are laid by rule, and the tops of most lie outside the print, so their heights are guesses within 9-15 m.
 - The statue's depth (front to back) is judged from shading only. The statue's pool is good to about 1 m; seen from the path, the way on to the street bends more than commons-04 shows.
 - Beyond 26 m the grass is only the drawn sward. Which trees have worn earth under them is a guess. Above the path before the building the trees' places are partly guesses (two are read from commons-05).
@@ -99,6 +99,21 @@ Of the house by the entrance the town front follows a photograph of 1917; of its
 - No night photo; no measured plan.
 
 ## Frame time
+**Round 14 (23 December 2026), 2560×1600, GPU ms, least of the frames, turn about with round 13 as published (before → now), on a busy machine.**
+
+| View of 1891, day | before → now |
+|---|---|
+| opening view | 5.33 → 5.27 |
+| print's view | 4.88 → 4.83 |
+| before the house | 4.20 → 4.35 |
+| room of three windows | 4.15 → 4.31 |
+| left room / right room (new) | 4.39 / 4.31 |
+| on the roof (before: flying at the same spot) | 5.33 → 5.71 |
+| night: opening view / left room (new) | 5.62 → 5.67 / 4.47 |
+| today: opening view / service building | 5.12 → 5.09 / 3.97 → 4.14 |
+
+The 1891 state opens in 933 → 947 ms, its own work in 586 → 567 ms (least of seven): no difference that can be told.
+
 **After the mending of round 13 (23 December 2026), 2560×1600, GPU ms, least of the frames, turn about with round 13 as reviewed (reviewed → mended), on a busy machine.**
 
 | View of 1891 | reviewed → mended |
