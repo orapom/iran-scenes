@@ -26,10 +26,10 @@ function windows(B, M, wins, hi = [6.45, 7.85, 8.45], lo = [1.8, 3.3, 4.0]) {
     B.add(M.wood, box(x - w / 2, x + w / 2, o.spring - 0.03, o.spring + 0.03, -T, -T + 0.07)); for (let k = 1; k < Math.round(w / 0.32); k++) { const q = x - w / 2 + w * k / Math.round(w / 0.32); B.add(M.wood, box(q - 0.018, q + 0.018, o.y0, o.apex - 0.06 - Math.pow(Math.abs(q - x) / (w / 2), 1.6) * (o.apex - o.spring), -T, -T + 0.05)); } }
   return L;
 }
-function wing(M) {   // a short south face: x from the inner corner outward
+function wing(M, west = false) {   // a short south face: x from the inner corner outward
   const B = new Bag(), { W, H, wins } = WING, L = windows(B, M, wins); B.add(M.wing, face([[0, 0], [W, 0], [W, H], [0, H]], L.map((o) => arch(o)), { su: W, sv: H }));
   B.add(M.plinth, box(0, W, 0, 1.6, 0, 0.09)); for (const x of [3.0, 4.05, 7.95, 9.0, 10.22, 11.2]) line(B, M, x, x + 0.1, 1.6, 10.8); hline(B, M, 0, W, 10.74, 10.86, 0.09); hline(B, M, 0, W, 11.78, 11.92, 0.09);
-  for (const [x, y] of [[0.78, 1.8], [1.82, 1.8], [2.86, 1.8], [3.95, 1.95]]) {   // four air coolers side by side on thin stands, white louvred faces in blue frames (c2017-4)
+  for (const [x, y] of west ? [[0.78, 1.75], [1.86, 1.75]] : [[0.78, 1.8], [1.82, 1.8], [2.86, 1.8], [3.95, 1.95]]) {   // (the west side has two: dh-west-day)   // four air coolers side by side on thin stands, white louvred faces in blue frames (c2017-4)
     const h = 1.15, a = x - 0.48, b = x + 0.48, z0 = 0.12, z1 = 0.98; B.add(M.blue, box(a, b, y, y + h, z0, z1)); B.add(M.cabin, box(a + 0.05, b - 0.05, y + 0.07, y + h - 0.08, z1, z1 + 0.012)); for (let i = 0; i < 4; i++) B.add(M.louvreGrey, box(a + 0.085 + i * 0.205, a + 0.085 + i * 0.205 + 0.165, y + 0.2, y + h - 0.12, z1 + 0.012, z1 + 0.016));
     for (const [e, s] of [[a, -1], [b, 1]]) B.add(M.cabin, box(s < 0 ? e - 0.012 : e, s < 0 ? e : e + 0.012, y + 0.07, y + h - 0.08, z0 + 0.06, z1 - 0.06)); for (const s of [-0.42, 0.42]) for (const z of [z0 + 0.05, z1 - 0.05]) B.add(M.iron, box(x + s - 0.016, x + s + 0.016, 0, y, z - 0.016, z + 0.016)); B.add(M.iron, box(a, b, 0.55, 0.58, z1 - 0.065, z1 - 0.035)); }
   eave(B, M, -0.6, W, 12.1, 0.85, 0.6, 0.5, false, true); return B;
@@ -55,8 +55,8 @@ function long(M, z0, z1) {   // a long wall, local x = z0 - z
   const bt = HALL.butt.map((b) => z0 - b); for (const x of bt) for (const [m, L] of buttress(M).m) for (const g of L) B.add(m, g.translate(x, 0, 0)); return B;
 }
 export function build(ctx) {
-  const { M } = shared(ctx), H = HALL, B = new Bag('hall'), W = wing(M), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
-  for (const [m, L] of W.m) for (const g of L) { B.add(m, mirrorX(g).scale(kw, 1, 1).translate(-SIDE.x, 0, H.z0)); B.add(m, g.scale(k, 1, 1).translate(SIDE.x, 0, H.z0)); }
+  const { M } = shared(ctx), H = HALL, B = new Bag('hall'), W = wing(M), Ww = wing(M, true), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
+  for (const [m, L] of Ww.m) for (const g of L) B.add(m, mirrorX(g).scale(kw, 1, 1).translate(-SIDE.x, 0, H.z0)); for (const [m, L] of W.m) for (const g of L) B.add(m, g.scale(k, 1, 1).translate(SIDE.x, 0, H.z0));
   // the words of its band, on the east only (side-band.js); a rounded edge of brick ribs at the outer corner, a moulding round the two blind niches
   B.add(M.wingBand, face([[SIDE.x + 0.12, 10.98], [H.xe - 0.1, 10.98], [H.xe - 0.1, 11.64], [SIDE.x + 0.12, 11.64]], [], { u0: SIDE.x + 0.12, su: H.xe - SIDE.x - 0.22, v0: 10.98, sv: 0.66 }).translate(0, 0, H.z0 + 0.014));
   for (const [s, x] of [[1, H.xe], [-1, H.xw]]) { for (const e of [0.02, 0.17]) B.add(M.brick, new CylinderGeometry(0.085, 0.085, 9.1, 10).translate(x - s * e, 6.15, H.z0 + (e > 0.1 ? 0.0 : -0.06))); for (const [y0, sp, ap] of [[6.55, 9.64, 10.12], [1.8, 4.94, 5.42]]) { const c = SIDE.x * s + s * 9.65 * (s > 0 ? k : kw); B.add(M.mold, moulding(arch({ x: c, w: 0.94, y0, spring: sp, apex: ap, pow: 2.2 }), 0.075, 0.07).translate(0, 0, H.z0)); } }

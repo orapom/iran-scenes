@@ -15,7 +15,12 @@ export function tablet(S, field, edge, x0, x1, y0, y1, w = 0.06) { S.add(field, 
 // the inside of an arched passage d deep, both faces' guards left to the caller
 export const passage = (S, m, o, d) => S.add(m, reveal(arch(o, 14), 0, -d, false));
 // a pointed barrel vault running back from z = 0 to -d, without walls
-export const vault = (o) => nicheGeometry({ w: o.w, spring: o.spring, apex: o.apex, y0: o.spring - 0.002, d: o.d, n: o.n ?? 10, back: false });
+export const vault = (o) => soft(nicheGeometry({ w: o.w, spring: o.spring, apex: o.apex, y0: o.spring - 0.002, d: o.d, n: o.n ?? 10, back: false }));
+// normals run round the curve from strip to strip (a mirror shows every flat strip); the ridge stays sharp
+function soft(g0) {
+  const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, n = g.attributes.normal, T = new Map(), key = (i) => `${Math.round(p.getX(i) * 200)},${Math.round(p.getY(i) * 200)}`; for (let i = 0; i < p.count; i++) { const k = key(i), a = T.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); T.set(k, a); }
+  for (let i = 0; i < p.count; i++) { if (Math.abs(p.getX(i)) < 0.01) continue; const a = T.get(key(i)), l = Math.hypot(...a) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); } return g;
+}
 // the lunette over a wall under a vault, looking to +z
 export const lunette = (o, holes = []) => face(arch({ x: o.x ?? 0, w: o.w, y0: o.y0 ?? o.spring - 0.05, spring: o.spring, apex: o.apex }, 12), holes);
 

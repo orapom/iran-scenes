@@ -3,7 +3,7 @@
 // broad smooth stretches of small mosaic go bright and dark as a whole (the picture of the south hall straight up, dh-hall-up; int2015-2; dh-tomb-up for the tomb).
 //   crisp(ctx, 'hall' | 'tomb', { map, tint, gain, piece, tilt, edge })      a Material
 //     faceted geometry (attribute `aF`: two random numbers and the distance to the facet's edges in metres): facetGeometry(); else `piece`: metres, the side of the small
-//     flat pieces a smooth surface is laid with (drawn along the uv, which must be metres times `per`), `tilt`: how far they lean; `map` multiplies (what the glass is cut into)
+//     flat pieces a smooth surface is laid with (drawn along the uv, which must be metres times `per`), `tilt`: how far they lean; `cell`: 'loz' for slanting lozenges halved into two panes, else six-sided pieces; `map` multiplies (what the glass is cut into)
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MeshBasicMaterial } from 'three';
 import { shared } from './context.js';
 import { SOUTH, TOMB, ZARIH } from './inner-plan.js';
@@ -30,11 +30,11 @@ const TOMB_ = `
     vec3 c, h; float t = 60.0; vec3 a = vec3(-4.6, 0.0, -7.0), b = vec3(4.6, 12.5, 5.2), q = clamp(p, a + 0.02, b - 0.02), t3 = abs((mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4)); t = min(t3.x, min(t3.y, t3.z)); h = q + r * t; vec3 n = h3(floor(h * 2.6));
     if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(4.0, 2.75) + vec2(0.5, 0.0)) - 0.5; float o = length(u * vec2(1.0, 1.15)); c = mix(vec3(0.12, 0.09, 0.08), vec3(0.46, 0.3, 0.22), smoothstep(0.24, 0.28, o)) * (0.7 + 0.5 * n.x); }
     else if (h.y < 1.2) c = vec3(0.5, 0.53, 0.42) * (0.8 + 0.3 * n.x);
-    else c = mix(vec3(0.17, 0.18, 0.165), vec3(0.62, 0.62, 0.55), n.x * n.y) * (0.75 + 0.5 * n.z);
+    else c = mix(vec3(0.2, 0.2, 0.17), vec3(0.74, 0.7, 0.55), n.x * n.y) * (0.75 + 0.5 * n.z);
     if (abs(h.x) < 1.9 && h.z < -6.6 && h.y > 0.4 && h.y < 3.3) c = vec3(0.72, 0.5, 0.2) * (0.5 + 0.9 * n.z);     // the zarih
     if (h.x > 4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1); if (h.x < -4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1);
     // the green lamp lights what is near it: seen in the glass as a green room there
-    float g = length((h - vec3(0.0, 5.0, -5.2)) * vec3(0.8, 0.7, 1.0)); c = mix(c, c * vec3(0.4, 1.5, 0.85) + vec3(0.0, 0.1, 0.045), exp(-g * g * 0.05));
+    float g = length((h - vec3(0.0, 5.0, -5.2)) * vec3(0.8, 0.7, 1.0)); c = mix(c, c * vec3(0.5, 1.3, 0.72) + vec3(0.0, 0.07, 0.03), exp(-g * g * 0.075));
     for (int i = 0; i < 2; i++) { vec3 o = i == 0 ? vec3(0.0, 5.0, 0.0) : vec3(0.0, 4.5, -4.4); vec3 m = o - p; float l = length(m), cs = dot(m / l, r), ra = (i == 0 ? 1.05 : 0.4) / l; float an = sqrt(max(0.0, 2.0 - 2.0 * cs)) / ra; float br = exp(-an * an * mix(1.1, 0.35, k)); vec3 w = floor(r * 26.0 + p * 2.0); c += (i == 0 ? vec3(1.0, 0.86, 0.62) : vec3(0.3, 1.0, 0.55)) * br * mix(0.35 + 7.0 * pow(h1(w), 5.0), 0.9, k); }
     return c; }`;
 let N = 0;
@@ -50,9 +50,11 @@ export function crisp(ctx, room = 'hall', o = {}) {
           col = roomAt(vWp, r, day, 0.0) * (0.72 + 0.5 * vF.y); col += 0.05 * vec3(0.9, 0.96, 1.05);
           float e = min(vE.x, min(vE.y, vE.z)), aw = max(fwidth(e), 1e-5), w = ${f(o.edge ?? 0.004)}, on = clamp(w / aw, 0.0, 1.0); float li = (1.0 - smoothstep(max(w, aw) * 0.6, max(w, aw) * 1.3, e)) * on; col = mix(col, vec3(0.62, 0.65, 0.68) * (0.55 + 0.45 * day), li * 0.6);`
         : `float px = max(length(dFdx(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}))), length(dFdy(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)})))); vec2 pu = vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}); float lv = max(0.0, log2(px * 2.6 / ${f(o.piece)})), l0 = floor(lv), fr_ = lv - l0; col = vec3(0.0);
-          for (int i = 0; i < 2; i++) { float l = l0 + float(i), s = ${f(o.piece)} * exp2(l); vec2 g = pu / vec2(s, s * 1.7320508) ; vec2 g2 = g + 0.5, a = fract(g) - 0.5, b = fract(g2) - 0.5; bool A = dot(a * vec2(1.0, 1.732), a * vec2(1.0, 1.732)) < dot(b * vec2(1.0, 1.732), b * vec2(1.0, 1.732)); vec2 hid = A ? floor(g) : floor(g2) + 0.37; vec3 j = h3(vec3(hid, l * 3.0 + floor(vWn.x * 1.5 + 9.0))) ;
-            vec3 r = reflect(V, normalize(n + (j - 0.5) * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? 0.62)} : 1.0))); vec2 hq = A ? a : b; hq.y *= 1.7320508; hq = abs(hq); float he = 0.5 - max(hq.x, dot(hq, vec2(0.5, 0.8660254))), se = 1.0 - smoothstep(0.02, 0.02 + 1.6 * px / s, he); vec3 c_ = roomAt(vWp, r, day, min(0.35, l * 0.08)) * (0.75 + 0.5 * j.z); c_ *= 1.0 - 0.55 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }
-          col = mix(col, vec3(dot(col, vec3(0.3333))), 0.15);`}
+          for (int i = 0; i < 2; i++) { float l = l0 + float(i), s = ${f(o.piece)} * exp2(l); ${o.cell === 'loz' ? `vec2 q2 = vec2(pu.x / s + pu.y / (s * 1.9), pu.x / s - pu.y / (s * 1.9)); vec2 id2 = floor(q2), f2 = fract(q2); float hf = step(f2.x, f2.y); vec3 j = h3(vec3(id2 + 0.5, hf * 5.0 + l * 3.0)); vec3 lean = vec3(j.xy, fract(j.x + j.y * 3.0)) - 0.5; vec3 r = reflect(V, normalize(n + lean * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? 0.62)} : 1.0)));
+            float he = min(min(f2.x, 1.0 - f2.x), min(f2.y, 1.0 - f2.y)), se = 1.0 - smoothstep(0.03, 0.03 + 1.6 * px / s, he); vec3 c_ = roomAt(vWp, r, day, min(0.35, l * 0.08)); c_ *= mix(0.5 + 1.15 * j.z * j.z, 0.9, min(0.8, l * 0.28)); c_ *= 1.0 - 0.38 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }` : `vec2 g = pu / vec2(s, s * 1.7320508) ; vec2 g2 = g + 0.5, a = fract(g) - 0.5, b = fract(g2) - 0.5; bool A = dot(a * vec2(1.0, 1.732), a * vec2(1.0, 1.732)) < dot(b * vec2(1.0, 1.732), b * vec2(1.0, 1.732)); vec2 hid = A ? floor(g) : floor(g2) + 0.37; vec3 j = h3(vec3(hid, l * 3.0 + floor(vWn.x * 1.5 + 9.0))) ;
+            vec3 r = reflect(V, normalize(n + (j - 0.5) * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? 0.62)} : 1.0))); vec2 hq = A ? a : b; hq.y *= 1.7320508; hq = abs(hq); float he = 0.5 - max(hq.x, dot(hq, vec2(0.5, 0.8660254))), se = 1.0 - smoothstep(0.02, 0.02 + 1.6 * px / s, he); vec3 c_ = roomAt(vWp, r, day, min(0.35, l * 0.08)) * (0.75 + 0.5 * j.z); c_ *= 1.0 - 0.55 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }`}
+          col = mix(col, vec3(dot(col, vec3(0.3333))), 0.15);${o.bars ? `
+          { vec3 mp = texture2D(map, vMapUv).rgb; float br = smoothstep(0.93, 0.985, min(mp.r, min(mp.g, mp.b))); vec3 rb = reflect(V, normalize(n + 0.05 * sin(vWp.yzx * 40.0))); col = mix(col, roomAt(vWp, rb, day, 0.4) * 0.9 + vec3(0.2, 0.21, 0.2), br * 0.85); }   // the drawn bars: whole strips of clear glass, not small pieces` : ''}`}
         outgoingLight = col * diffuseColor.rgb * ${f(o.gain ?? 1.4)}; }\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `alaeddin-crisp-${id}`; m.userData.n = 'crisp'; m.userData.faceted = faceted; return m;

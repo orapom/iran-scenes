@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 13, third step: the west face after its photos, the mosque inside after its photos
+- **Reviewed by:** the scores after pass 12 (point 2, west face; east face's black panes); the session's own look beside dh-west-day, dh-west-near, dh-mosque-floor, dh-mosque-wall and dh-mosque-mihrab.
+- **West face is no mirror of the east any more:** its lower bays are glazed, the one by the minaret under a teal sheet; two air coolers stand by the corner, not four. Its long band is written, but no photo lets it be read: scrolls stay.
+- **Mosque inside, after its first pictures by day and without carpets:** pale glazed brick with sky blue joints, a dado of green onyx in two courses, an onyx floor with rusty veins that shows round the carpets, gold-brown curtains on rods, and the prayer niche's navy tile. The niche's wall follows from the qibla; which bay is assumed; its strip of writing is not legible: scrolls.
+- **Panes** of doors and windows outside give back court and sky instead of being black.
+- **Left:** the mirrored hall of piers between the tomb and the great hall (dh-pierhall-1 to -10) is not built yet: next step, and it moves the great hall north.
+
+## 2026-12-23: pass 13, second step: ordered mirror work over the tomb, the great iwan's star tile and gold door
+- **Reviewed by:** the scores after pass 12 (points 1 and 6); the session's own look beside dh-gold-door, dh-tomb-up and dh-mirror-near. New evidence: the shrine's own site.
+- **Tomb chamber, mirror work anew:** small slanting lozenges, each halved into two panes that show what lies along their own mirrored ray; on the arms' walls tendrils of whole glass bars with lobed leaves full of small amber and green pieces; the ledge a clean row of glass prisms; the dome one smooth low bowl under a great star of long crossing lines. Green only where the lamp over the zarih reaches. Onyx dado honey white with rusty veins. Cheaper than before (chip 4.5 against 6.4 ms, looking up).
+- **Great iwan's back wall, measured straight on:** the star net constructed from ten-sided and bow-tie tiles at its true size, its border of small flowers, the window's field of six-sided rings in a zigzag edge. The marble round the door is 3.67 m high, not 4.2: mended, with carved corners and a twisted roll; the leaves have their gilt shields and enamels.
+- **Left:** the names in the mirror («محمد الجواد» and others stand on the photo) are not drawn yet; the enamels' words are not legible: scrolls; the iwan's side walls and porch keep their former tile.
+
 ## 2026-12-23: pass 13, first step: writing from the first frame on; the great hall's mirror vaults as they are
 - **Reviewed by:** the scores after pass 12 (`reviews/2026-12-23-scores-after-pass12.md`), the orchestrator (blank bands); the session's own look beside dh-hall-up. New evidence: the shrine's own site.
 - **No blank strip any more:** until the sharp writing of the Verse of Light and the west minaret has come, the bands show a small far picture painted from the same drawings (`letters/band-first.js`), from the first frame on.

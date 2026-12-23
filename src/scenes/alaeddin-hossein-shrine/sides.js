@@ -1,6 +1,6 @@
 // The east and west faces (20 m deep, photos c2017-4, bl18, ts01): beside the minaret a blind panel with a flower
 // medallion in each storey, then a two-storey bay, the side iwan in dark blue tile with its pierced window, another
-// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face is the east one's mirror image. Lower bays are closed by glass screens (offices, shoe rooms).
+// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day), its lower ones glazed under a teal sheet; the writing of its long band is not legible: scrolls.
 import { CylinderGeometry, Group } from 'three';
 import { SIDE } from './plan.js';
 import { shared } from './context.js';
@@ -16,7 +16,7 @@ export const meta = {
   budget: { tris: 80000 },
 };
 
-function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
+function wall(M, west = false) {   // local x = 11.5 - z along the wall, the face at z = 0
   const B = new Bag('side'), S = SIDE, T = 0.9, W = 20.0, u = (z) => 11.5 - z, t = S.tile0, I = { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex };
   const ups = S.bays.map((z) => ({ x: u(z), w: S.bw, ...S.up, rail: S.rail })), lows = S.bays.map((z) => ({ x: u(z), w: S.bw, ...S.low, y0: 0.02 }));
   B.add(M.side, face([[0, 0], [W, 0], [W, S.top], [0, S.top]], [arch(I, 16), ...ups.map((o) => arch(o)), ...lows.map((o) => arch(o))], { su: 20.1, sv: 12.3 }));
@@ -27,7 +27,9 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
   for (const x of [0.44, px + pw / 2 + 0.02, u(7.2) + 0.02, u(3.5) - 0.12, u(2.52) + 0.02, u(-3.4) - 0.12, u(-4.4) + 0.02, u(-8.02) - 0.12]) line(B, M, x, x + 0.1, t, 10.5);
   hline(B, M, 0, W, 10.46, 10.62, 0.09); hline(B, M, 0, W, 11.74, 11.9, 0.09);
   for (const [a, b] of [[px - pw / 2, px + pw / 2], ...ups.map((o) => [o.x - S.bw / 2, o.x + S.bw / 2])]) { hline(B, M, a, b, 6.12, 6.22, 0.09); hline(B, M, a, b, 5.55, 5.62, 0.06); }
-  lows.forEach((o, k) => {   // closed by metal doors under a glazed lunette (c2017-4): cream with upright ribs by the minaret, pale green with a small blue sign by the halls
+  // the west face's lower bays (dh-west-day, dh-west-near): a teal sheet in the pointed head, under it panes of glass in thin pale frames from a stone sill to 2.9 m; words of today stand on the southern one's sheet: left plain
+  if (west) lows.forEach((o, k) => { const a = o.x - o.w / 2, b = o.x + o.w / 2, z = -0.3, h = 3.3, n = 4; B.add(k ? M.glass : M.tealSheet, face(arch({ ...o, y0: h })).translate(0, 0, z)); B.add(M.cabin, box(a, b, h - 0.05, h + 0.05, z - 0.03, z + 0.06)); B.add(M.plinth, box(a, b, 0.02, 0.32, z - 0.05, z + 0.05)); B.add(M.glass, box(a, b, 0.32, h - 0.05, z - 0.02, z)); for (let i = 0; i <= n; i++) { const x = a + i * o.w / n; B.add(M.cabin, box(x - 0.022, x + 0.022, 0.32, h, z - 0.02, z + 0.035)); } B.add(M.cabin, box(a, b, 2.28, 2.32, z, z + 0.03)); for (const e of [-1, 1]) B.add(M.iron, box(o.x + e * 0.09 - 0.012, o.x + e * 0.09 + 0.012, 0.95, 1.35, z + 0.02, z + 0.06)); if (k) for (const e of [-0.5, 0, 0.5]) B.add(M.cabin, box(o.x + e * o.w * 0.5 - 0.018, o.x + e * o.w * 0.5 + 0.018, h, h + (e ? 1.2 : 1.95), z, z + 0.03)); });
+  else lows.forEach((o, k) => {   // closed by metal doors under a glazed lunette (c2017-4): cream with upright ribs by the minaret, pale green with a small blue sign by the halls
     const a = o.x - o.w / 2, b = o.x + o.w / 2, z = -0.35, h = 3.6, m = k ? M.doorGreen : M.doorCream; B.add(M.glass, face(arch({ ...o, y0: h })).translate(0, 0, z)); B.add(M.iron, box(a, b, h - 0.09, h + 0.03, z - 0.03, z + 0.07)); B.add(m, box(a, b, 0.04, h - 0.09, z - 0.05, z)); for (const x of [a + 0.03, b - 0.03]) B.add(M.iron, box(x - 0.03, x + 0.03, 0, h, z - 0.03, z + 0.06));
     if (!k) { for (let i = 1; i < 18; i++) { const x = a + i * o.w / 18; B.add(m, box(x - 0.018, x + 0.018, 0.06, h - 0.1, z, z + 0.022)); } B.add(M.shade, box(o.x - 0.006, o.x + 0.006, 0.05, 2.35, z + 0.004, z + 0.026)); }
     else { B.add(M.iron, box(a, b, 2.62, 2.7, z, z + 0.05)); for (const f of [0.25, 0.5, 0.75]) B.add(M.shade, box(a + f * o.w - 0.008, a + f * o.w + 0.008, 0.05, f === 0.5 ? 2.62 : h - 0.1, z, z + 0.006)); B.add(M.signBox, box(o.x - 0.48, o.x + 0.48, 2.8, 3.42, z, z + 0.03)); B.add(M.cabin, box(o.x - 0.3, o.x + 0.3, 3.08, 3.13, z + 0.03, z + 0.034)); }
@@ -37,8 +39,8 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
   return B;
 }
 export function build(ctx) {
-  const { M } = shared(ctx), S = SIDE, W = wall(M), B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
-  for (const [m, L] of W.m) for (const g of L) { B.add(m, t(mirrorX(g), -1)); B.add(m, t(g, 1)); }
+  const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
+  for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
   { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) B.add(m, t(g, 1)); }   // the words, on the east only
   const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m))); return G;
 }
