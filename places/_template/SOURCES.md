@@ -7,6 +7,11 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | File | Page URL | Image URL | Author / licence | What it shows | Date found |
 |---|---|---|---|---|---|
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

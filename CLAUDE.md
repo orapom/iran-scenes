@@ -157,6 +157,15 @@ and left. Old buildings, courts, lanes and walls are seldom square, parallel, st
   open tasks, and the next review names it.
 - Every review lays the scene seen from straight above over the plan or satellite outline once.
 
+### Never lose an important source (owner, 23 Dec 2026, binding on every session)
+"make sure we dont loose imporant sources like official data and official websites of scenes anymore. if some source, specially important source is not accessible, you should retry and if not successful, tell me to do it."
+- Every scene first looks for the place's official sources and names them in SOURCES.md under "Official sources": its own website, its keeper (heritage base, endowment, museum, city), the national register file, UNESCO file,
+  excavation and survey reports. "None found" is written there too, with the words searched.
+- A source that does not open is never just noted and left. Try again: later the same day, the next day, and at the start of every pass; with and without www, http and https, another page of the same site, its feed or
+  `/wp-json/`, the web archive, the same thing elsewhere. A site that refuses programs, asks for a login or a check is not tricked: it goes to the owner at once.
+- Still closed after three tries on two days, or refused: a row in `docs/CLOSED-SOURCES.md` (scene, link, why it matters, tries with dates and answers, what the owner should fetch), a message to the orchestrator, and one plain line to
+  the owner in the session's report. The row stays until the source has been read. Official sources and the only photo of a part come first.
+
 ### Religious texts exactly as the originals (owner, 23 Dec 2026)
 In every scene with religious texts (Quran, hadith, names, ziyarat, prayers) they are, as far as possible, exactly those of the original: the same words with the same signs,
 the same script and shape of the letters, the same layout (levels, line breaks, which word stands where), size and place, colours and ground.
