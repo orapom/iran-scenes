@@ -94,7 +94,7 @@ export function masonry({ age = 1 } = {}) {
           c *= mix(1.0, 0.5 + 0.5 * smoothstep(0.004, 0.022, ck), cg * (1.0 - smoothstep(10.0, 45.0, mDist)));                    // drying cracks
           float face = smoothstep(0.62, 0.38, vG.y); vec2 fu = vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) / (TL * 1.25); vec4 fb = texture2D(uB, fu);
           c = mix(c, mix(vec3(0.33, 0.205, 0.13), vec3(0.50, 0.345, 0.235), fb.g) * (0.7 + 0.5 * t2.r) * mix(0.75, 1.0, fb.r), face * smoothstep(0.35, 0.6, t1.b * 0.6 + t2.g * 0.4) * 0.8);   // broken faces: the courses of the core
-          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).a); mNuv = vG.y > 0.45 ? vW.xz * 0.38 : vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) * 0.38; mBump = mix(0.6, 0.24, smoothstep(0.80, 0.97, vG.y));
+          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).a); mNuv = vG.y > 0.45 ? vW.xz * 0.38 : vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) * 0.38; mBump = mix(0.42, 0.2, smoothstep(0.80, 0.97, vG.y));
         } else if (mId == 3) {                             // paving: square bricks
           vec2 t = tiles(vT, 0.38, 0.012); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
           c = mix(c, vec3(0.42, 0.30, 0.21), t.x * 0.75);
@@ -172,7 +172,7 @@ export function masonry({ age = 1 } = {}) {
         { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-18';
+  mat.customProgramCacheKey = () => 'cz-masonry-19';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }

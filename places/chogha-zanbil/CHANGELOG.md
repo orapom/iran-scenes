@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 14: the badlands towards the river, spring grass in drifts, a calmer mound
+- Both: the clay hills between the holy city and the Dez have some sharp crests, ravines and gullies and bare flanks; straw-yellow and green drifts on the plain are stronger (w36).
+- `today`: the mound's skin has longer, smoother runs and fewer small pits; its fallen blocks are thick clods in the mound's own colour (w36).
+- Reviewed by: the same review as pass 13 (`2026-12-23-opus-after-pass12.md`), finding 5. A new independent review follows.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors. Frame time as in pass 13 (not measured anew).
+- Left: a closed wood along the river; the rest as in pass 13.
+
 ## 2026-12-23: pass 13: a court floor worn by feet, a camp that is lived in, people with folds, gestures, loads and shadows
 - `today`: the paving slab by slab: askew, sunk or raised, corners gone, and covered by earth by its height instead of whole tiles missing (r01, w32). The mound's second top and a
   broad crest stand against the sky (r27). The slot behind the south-west stair is closed (w39; sky had shown through a wall that hung in it).

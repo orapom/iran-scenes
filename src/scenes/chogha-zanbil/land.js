@@ -31,7 +31,7 @@ export function makeLand(era) {
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
     // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
     const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z);
-    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42); h += bad * (b * 27 - 17 - 4.5 * ridged(a2, wx * 0.021, wz * 0.021, 3)); }
+    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42), c = ridged(a3, wx * 0.0062 + 3, wz * 0.0082, 4), g = ridged(a2, wx * 0.017, wz * 0.017, 3), g2 = ridged(a1, wx * 0.036 + 9, wz * 0.036, 2); h += bad * (b * 20 + c * 10 - 18.5 - 6.5 * g * g - 3.2 * g2 * g2 * g2); }   // some round, some with a sharp crest, all of them cut by ravines and these by gullies
     return valley(x, z, h);
   };
   const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);
