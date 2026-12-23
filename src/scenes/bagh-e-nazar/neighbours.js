@@ -14,7 +14,7 @@ export const meta = {
 // roofed: [x0, x1, z0, z1, height, wall, roof]
 export const ROOFS = {
   hutNorth: [-78, -73.2, 13, 19, 2.9, '#cdbd9c', '#d5d0c3'], hutYard: [-79.8, -74.4, 20.4, 27.4, 2.9, '#c7b490', '#d8d3c6'], shed: [-90.2, -76.4, 45.2, 50.6, 3.1, '#cbbb98', '#dad6ca'], shedEnd: [-76.4, -71.4, 42, 50.4, 2.7, '#b9a27e', '#bfa98a'], lowRow: [-77.4, -74.6, 83, 90, 2.4, '#bda785', '#d3cbb9'], lowRow2: [-78.4, -75, 90, 104, 2.2, '#a08a68', '#9c8462'],
-  east1: [82.5, 99.5, -41.5, -20.5, 3.6, '#d6c6a4', '#d9d5ca'], east2: [75.4, 84.6, -23, -3.4, 3.4, '#d0bf9d', '#cfcabd'], east3: [83.6, 91.6, 5.4, 14.4, 3.3, '#d9cbad', '#dedacf'], east4: [82, 91.4, 57.4, 70.4, 3.5, '#c9b692', '#a3967f'], east5: [82, 94, 71.6, 84.2, 3.5, '#d3c3a1', '#bdb7a9'], east6: [92.6, 100, 58, 70, 6.6, '#d2c4a8', '#c9c4b8'],
+  east3: [83.6, 91.6, 5.4, 14.4, 3.3, '#d9cbad', '#dedacf'], east4: [82, 91.4, 57.4, 70.4, 3.5, '#c9b692', '#a3967f'], east5: [82, 94, 71.6, 84.2, 3.5, '#d3c3a1', '#bdb7a9'], east6: [92.6, 100, 58, 70, 6.6, '#d2c4a8', '#c9c4b8'],
 };
 // walled yards: [x0, x1, z0, z1, wall height, ground]
 export const COURTS = {

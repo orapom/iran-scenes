@@ -18,14 +18,14 @@ export const PATHS = [
   { id: 'avenue-mouth', line: [[0, -14.9], [0, -9]], w: 9, pat: 'square' },
   { id: 'avenue-far', line: [[0.6, 9], [3.3, 43.6], [7, 94]], w: 5, pat: 'strap', rows: true },
   { id: 'cross-avenue', line: [[-61, 47.4], [3.3, 43.6], [66, 40]], w: 4.2, pat: 'strap', rows: true },
-  { id: 'building-path', line: [[-62, -71], [70, -71], [72, -66]], w: 4.2, pat: 'fan' },
-  { id: 'corner-path', line: [[66, -71], [73.6, -71], [73.6, -87]], w: 4, pat: 'square' },
-  { id: 'south-path', line: [[40, -71], [40, 42]], w: 3, pat: 'fan' },
-  { id: 'north-path', line: [[-60, -71], [-58, 47]], w: 3, pat: 'fan' },
-  { id: 'pool-walk-south', line: [[10, 0], [40, -1]], w: 3, pat: 'fan' },
-  { id: 'pool-walk-north', line: [[-12, 0], [-59, -1]], w: 3, pat: 'fan' },
+  { id: 'building-path', line: [[-62, -71], [72.6, -71]], w: 4, pat: 'fan' },
+  { id: 'corner-path', line: [[63, -75.6], [99.4, -77.2]], w: 6.4, pat: 'square' },
+  { id: 'south-path', line: [[40, -71], [40, 42]], w: 3.2, pat: 'fan' },
+  { id: 'north-path', line: [[-60, -71], [-58, 47]], w: 3.2, pat: 'fan' },
+  { id: 'pool-walk-south', line: [[10, 0], [40, -1]], w: 3.2, pat: 'fan' },
+  { id: 'pool-walk-north', line: [[-12, 0], [-59, -1]], w: 3.2, pat: 'fan' },
   { id: 'play-path', line: [[6, 93], [17, 97.2]], w: 4.6, pat: 'square' },
-  { id: 'far-path', line: [[41, 41.5], [42, 99]], w: 2.6, pat: 'fan' },
+  { id: 'far-path', line: [[41, 41.5], [42, 99]], w: 2.4, pat: 'fan' },
 ];
 const CROSS_LINE = PATHS.find((p) => p.id === 'cross-avenue').line;
 export const PLAZA = { r: 11.2 };
@@ -62,12 +62,17 @@ export const YARDS = [
 export const PLANTERS = [{ x: -18.5, z: 11.3, r: 1.75, R: 3.6 }, { x: 29.1, z: -18.1, r: 1.6, R: 3.2 }, { x: -30.5, z: -25.4, r: 1.7, R: 3.4 }];
 export const PLAY = { x0: 15.4, x1: 25.8, z0: 98.8, z1: 119.2, rim: [12.2, 29, 96.4, 120.4] };   // the rubber field; its broad pale rim
 export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };
-// the east corner
-export const SPOOL = { x0: 77, x1: 95.6, z0: -86, z1: -63.5, rim: 0.42, water: 0.27 };
-export const STATUE = { x: 88.5, z: -75.5 };
-export const MURAL = { x: 97.6, z0: -88, z1: -61, h: 2.7, panel: -67 };
+// the east corner, in a frame of its own (NOTES.md, "The statue's pool, solved"): the origin on the painted wall's face, x into the wall
+// (south-west, 2.7 degrees off the garden's axis), z along it to the right of one who looks at it (north-west)
+export const CORNER = { x: 86.6, z: -60.75, lean: 0.047 };
+export const corner = (a, b) => { const s = Math.sin(CORNER.lean), c = Math.cos(CORNER.lean); return [CORNER.x + a * s - b * c, CORNER.z + a * c + b * s]; };
+export const toCorner = (x, z) => { const s = Math.sin(CORNER.lean), c = Math.cos(CORNER.lean), X = x - CORNER.x, Z = z - CORNER.z; return [X * s + Z * c, -X * c + Z * s]; };
+export const SPOOL = { x0: -11.9, x1: -0.45, z0: -12.85, z1: 12.85, rim: 0.42, water: 0.27 };
+export const STATUE = { x: -3.8, z: -1.3 };
+export const MURAL = { x: 0, z0: -16, z1: 14.4, h: 2.68, step: 4.04, high: 3.22, panel: [5.07, 9.35] };
+export const SPOOL_PLAN = [[SPOOL.x0, SPOOL.z0], [SPOOL.x1, SPOOL.z0], [SPOOL.x1, SPOOL.z1], [SPOOL.x0, SPOOL.z1]].map(([a, b]) => corner(a, b));
 // the mansion of 1891, on the bare ground, its front to the garden (north-east)
-export const MANSION = { x: 45, z: 114, w: 18, d: 11, h: 8.6 };
+export const MANSION = { x: 45, z: 114, w: 17.2, d: 11, h: 8.3, turn: 0.14 };
 export const HOUSE_PATH = [[4.6, 62], [30, 60], [44, 63], [45, 112]];
 // where the print of the mansion was taken from: the ridge and the front's width give about 49 m (NOTES.md)
 export const PRINT = [41.5, 65];
@@ -81,6 +86,7 @@ export function distToLine(x, z, line) {
   }
   return best;
 }
+export const inPool = (x, z, m = 0) => { const [a, b] = toCorner(x, z); return a > SPOOL.x0 - m && a < 1 && b > SPOOL.z0 - m && b < SPOOL.z1 + m; };
 export function inside(x, z, poly) {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > z) !== (poly[j][1] > z) && x < (poly[j][0] - poly[i][0]) * (z - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c;
@@ -94,7 +100,7 @@ export function hard(x, z, m = 0) {
   for (const p of PATHS) if (distToLine(x, z, p.line) < p.w / 2 + m) return true;
   for (const [a, b, r] of DISCS) if (Math.hypot(x - a, z - b) < r + m) return true;
   if (YARDS.some((b) => box(x, z, b, m)) || Object.values(BLOCKS).some((b) => box(x, z, b, m)) || (x > 33.8 && x < 39.6 && z > -76 && z < -72)) return true;
-  return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || box(x, z, { x0: PLAY.rim[0], x1: PLAY.rim[1], z0: PLAY.rim[2], z1: PLAY.rim[3] }, m) || box(x, z, SPOOL, m + 2.6);
+  return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || box(x, z, { x0: PLAY.rim[0], x1: PLAY.rim[1], z0: PLAY.rim[2], z1: PLAY.rim[3] }, m) || inPool(x, z, m + 0.3);
 }
 // what is worn bare or trodden in 1891
 export const oldPath = (x, z) => Math.min(distToLine(x, z, [[0, -90], [0, 0], [3.3, 43.6], [10.5, 141]]) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);

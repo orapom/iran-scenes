@@ -68,6 +68,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Source | URL | What it gave |
 |---|---|---|
 | Satellite basemap, zoom 18 (0.52 m/px) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | the plan: axes, pool, crossing, buildings, playground, bare ground (looked at, not shipped) |
+| The same photos at full size, from the page URLs above (shapur-2 and -4 at 3024 px, kitlv-81838 and -81839 at 3840 px), with the time and lens written in the files (shapur-1 to -4, commons-02, -04, -05, -16, -28, -40, -41) | https://commons.wikimedia.org/w/api.php (imageinfo) | the sun's bearing, so where the camera looks; outlines of relief and statue; the mansion's openings (looked at 23 Dec 2026, not kept) |
 | OpenStreetMap (ODbL), way 153587431 and the streets around | https://www.openstreetmap.org/way/153587431 | outline of the garden, street names |
 | Journal paper on the two gardens named Nazar (Kazerun and Shiraz), part 2, printed pages 605-606 (4-page scan) | https://ensani.ir/file/download/article/20120509090705-4048-2217.pdf | read in full for Kazerun: cistern, its poem and date, water, trees, 3.5 ha. Part 1 not found |
 | Persian Wikipedia, the article on the garden | https://fa.wikipedia.org/wiki/باغ_نظر_(کازرون) | founder, date, losses, and quotations from travellers and local histories (read only as quoted there) |

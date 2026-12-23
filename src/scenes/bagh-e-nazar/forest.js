@@ -62,7 +62,7 @@ export class Forest {
   fill(camera, cx, cy, cz) {
     const S = this.S; this.last.copy(camera.matrixWorld); this.fov = camera.fov; this.aspect = camera.aspect; S.dirty = false; this.beside.length = 0; if (S.U.uHigh) S.U.uHigh.value = Math.min(1, Math.max(0, (cy - 12) / 45)); const share = 0.42 + 0.58 * Math.min(1, Math.max(0, (cy - 5) / 9));
     for (const s of this.sets) {
-      const n = s.lods.map(() => 0), nc = s.lods.map(() => 0), K = S.phone ? (s.looks ? 0.8 : 1.5) : 1; s.seen.length = 0;
+      s.seen.length = 0;
       for (const t of s.mine) {
         const d = Math.hypot(t.x - cx, t.y - cy, t.z - cz); sph.center.set(t.x, t.y, t.z); sph.radius = t.r + 0.6 + d * 0.036; if (!F.intersectsSphere(sph)) continue;
         // a tall tree fills little of its sphere: at the sides of the picture only its crown's half width counts
@@ -70,6 +70,10 @@ export class Forest {
         t.d = Math.max(0, d - t.r * 0.6); s.seen.push(t); if (s.twigs && d < t.r + 5) this.beside.push({ t, list: s.twigs, looks: s.looks });
       }
       s.seen.sort((a, b) => a.d - b.d);                          // the nearest first: they hide the others
+    }
+    if (cy < 5) this.hide(cx, cy, cz);
+    for (const s of this.sets) {
+      const n = s.lods.map(() => 0), nc = s.lods.map(() => 0), K = S.phone ? (s.looks ? 0.8 : 1.5) : 1;
       for (const t of s.seen) {
         let L = 0; while (L < s.lods.length - 1 && t.d > s.dist[L] * K) L++;
         for (const im of s.lods[L]) if (im.userData.k !== 'card') put(im, n[L], t); n[L]++; if (!s.looks) continue;
@@ -79,6 +83,19 @@ export class Forest {
       }
       s.lods.forEach((L, i) => { for (const im of L) { const k = im.userData.k, all = im.geometry.userData.leaves; if (all && k === 'leaf') im.geometry.setDrawRange(0, Math.round(all * share) * 6); const part = im.geometry.userData.part; if (part) im.geometry.setDrawRange(0, Math.round(im.geometry.index.count / part * (i === 3 ? 0.35 + 0.65 * share : 0.6 + 0.4 * share)) * part); /* from the ground the far trees hide each other: fewer cards do */ im.count = k === 'card' ? nc[i] : (k === 'fruit' && !S.hasFruit) || (k === 'bloom' && !S.hasBloom) ? 0 : n[i]; if (!im.count) continue; for (const a of [im.instanceMatrix, im.instanceColor, im.userData.fade]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, im.count * a.itemSize); a.needsUpdate = true; } } });
     }
+  }
+  // from the ground, a tree with five nearer crowns standing before the whole of it, each reaching higher in the view, is not drawn: the round of the
+  // horizon in 512 parts, each keeping the heights of the five highest crowns met so far, nearest first
+  hide(cx, cy, cz) {
+    const N = 512, D = 5, H = (this.tops ||= new Float32Array(N * D)).fill(-9), all = this.sets.flatMap((s) => s.seen).sort((a, b) => a.d - b.d);
+    for (const t of all) {
+      const dx = t.x - cx, dz = t.z - cz, l = Math.hypot(dx, dz), w = t.half || t.r * 0.8; t.out = false; if (l < w * 1.5 + 1) continue; const a = Math.atan2(dx, dz), hw = Math.atan(w / l), top = (t.y + t.r * 0.95 - cy) / l, i0 = Math.floor((a - hw) / 6.28319 * N), i1 = Math.ceil((a + hw) / 6.28319 * N); let open = l < 34;
+      for (let i = i0; i <= i1 && !open; i++) if (H[(((i % N) + N) % N) * D + D - 1] < top) open = true;
+      if (!open) { t.out = true; continue; }
+      // it hides what is behind it only where its crown is thick: the middle seven tenths, up to nine tenths of its height
+      const q = (t.y + t.r * 0.7 - cy) / l; if (t.r < 1.4) continue; const m = hw * 0.7; for (let i = Math.ceil((a - m) / 6.28319 * N); i <= Math.floor((a + m) / 6.28319 * N); i++) { const b = (((i % N) + N) % N) * D; for (let k = 0; k < D; k++) if (H[b + k] < q) { for (let j = D - 1; j > k; j--) H[b + j] = H[b + j - 1]; H[b + k] = q; break; } }
+    }
+    for (const s of this.sets) s.seen = s.seen.filter((t) => !t.out);
   }
   // the trees that cast shadows about (x, z)
   shadows(x, z, R) {

@@ -5,23 +5,25 @@ import { Group, MeshLambertMaterial } from 'three';
 import { shared, dress, matt } from './context.js';
 import { slab } from './tex.js';
 import { Mould, arc } from './geom.js';
-import { BEDS, DISCS, PATHS, PLAZA, PLAY, YARDS } from './layout.js';
+import { BEDS, DISCS, PATHS, PLAZA, PLAY, YARDS, corner } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/paving', name: { fa: 'سنگ‌فرش خیابان‌ها و میدان حوض', en: 'Paving of the avenues and the pool round' }, kind: 'building-part', place: 'bagh-e-nazar', made: 'code',
   size: { w: 140, d: 190, h: 0.3 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 12000 },
 };
 export function slabs(S, pat, { wet = false } = {}) {
-  const t = slab(pat); t.repeat.set(2, 2); return dress(S, new MeshLambertMaterial({ map: t, bumpMap: t, bumpScale: 1.1, polygonOffset: true, polygonOffsetFactor: pat === 'square' ? -2 : -1, polygonOffsetUnits: -1, vertexColors: true }), { key: 'slab-' + pat + wet, map: `
-    { vec2 id = floor(vUv2 * 2.0); float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5), h2 = fract(sin(dot(id, vec2(39.3, 11.1))) * 24634.6), blk = fract(sin(dot(floor(id / vec2(3.0, 2.0)), vec2(7.1, 157.3))) * 1753.1);
-      float edge = step(vColor.r, abs(id.x + 0.5) * 0.1) * step(vColor.r, 0.98);
+  const t = slab(pat); t.repeat.setScalar(pat === 'fan' ? 1.25 : 2); const n = pat === 'fan' ? '2.5' : '2.0'; return dress(S, new MeshLambertMaterial({ map: t, bumpMap: t, bumpScale: 1.1, polygonOffset: true, polygonOffsetFactor: pat === 'square' ? -2 : -1, polygonOffsetUnits: -1, vertexColors: true }), { key: 'slab-' + pat + wet, map: `
+    { vec2 id = floor(vUv2 * ${n}); float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5), h2 = fract(sin(dot(id, vec2(39.3, 11.1))) * 24634.6), blk = fract(sin(dot(floor(id / vec2(3.0, 2.0)), vec2(7.1, 157.3))) * 1753.1);
+      float edge = step(vColor.r, abs(id.x + 0.5) * 0.2 / ${n}) * step(vColor.r, 0.98);
       vec3 grey = mix(vec3(0.62, 0.59, 0.51), vec3(0.74, 0.70, 0.61), h), pink = mix(vec3(0.60, 0.445, 0.42), vec3(0.70, 0.55, 0.515), h2);
-      float isPink = max(edge, max(step(0.9, blk) * step(0.35, h2), step(0.88, h)));
+      float isPink = max(edge, ${pat === 'fan' ? 'step(0.95, blk) * step(0.4, h2)' : 'max(step(0.9, blk) * step(0.35, h2), step(0.88, h))'});
       vec4 n = texture2D(uNoise, vWp.xz * 0.13), n2 = texture2D(uNoise, vWp.xz * 1.1);
       vec3 col = mix(grey, pink, isPink) * (0.8 + 0.3 * n.r + 0.18 * n2.g); col = mix(col, vec3(0.36, 0.32, 0.255), smoothstep(0.55, 0.85, n.b + (n2.r - 0.5) * 0.5) * 0.5);
       diffuseColor.rgb *= col / max(vColor.rgb, vec3(0.05)) * 1.12;
       float shade = planAt(vWp).g, far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(vWp.xz, uShadow.xy)); diffuseColor.rgb *= 1.0 - far * 0.55 * smoothstep(0.25, 0.9, shade + (n2.a - 0.5) * 0.7) * (1.0 - uNight);
       ${wet ? `vec2 w = (vWp.xz - vec2(-4.6, -8.3)) * mat2(0.86, -0.5, 0.5, 0.86); float pool = 1.0 - smoothstep(0.55, 1.0, length(w / vec2(1.5, 4.2)) + (n.r - 0.5) * 0.9 + (n2.g - 0.5) * 0.25);
+      float damp = smoothstep(2.2, 0.0, length(vWp.xz) - 5.2 - 1.6 * n.r) * smoothstep(0.42, 0.62, n.b * 0.6 + n2.g * 0.45) * step(length(vWp.xz), 12.0); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.50, 0.30), 0.5 * damp);   // green damp where the pool sweats
+      vec2 jt = abs(fract(vUv2 * 2.0) - 0.5); diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.468, 0.492, max(jt.x, jt.y)) * (0.5 + n2.r);
       if (pool > 0.0) { vec3 v = normalize(cameraPosition - vWp); float fr = 0.06 + 0.94 * pow(1.0 - v.y, 4.0); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.42, 0.33), pool); wetGlow = uSky * fr * 0.55 * smoothstep(0.35, 0.8, pool); }` : ''} }`, head: wet ? 'vec3 wetGlow = vec3(0.0);' : '' });
 }
 export function build(ctx) {
@@ -36,7 +38,8 @@ export function build(ctx) {
   for (const b of BEDS) if (b.plant === 'lantana') by.square.strip(arc(b.r1 + 1.1, b.a0 - 3, b.a1 + 3, 30), 2.2, 0.016, [1, 1, 1]);
   for (const [x, z, r] of DISCS) { by.square.poly(arc(r, 0, 360, 40).slice(0, -1).map(([a, b]) => [a + x, b + z]), 0.03, [1, 1, 1]); kerb.lathe(x, z, [[r, -0.3], [r, 0.03]], '#9d9484', 40); }
   by.square.poly([[PLAY.rim[0], PLAY.rim[2]], [PLAY.rim[1], PLAY.rim[2]], [PLAY.rim[1], PLAY.rim[3]], [PLAY.rim[0], PLAY.rim[3]]], 0.012, [1, 1, 1]);
-  by.square.poly([[74, -88.5], [97, -88.5], [97, -61], [74, -61]], 0.01, [1, 1, 1]); kerb.box(73.9, 97.1, -0.3, 0, -88.6, -60.9, '#a59c8b', { top: false });
+  // round the statue's pool: a walk at its north-western end, a narrow one at the other
+  for (const [a, b, c, d] of [[-13.4, 0, 12.8, 14.3], [-13.4, 0, -14.6, -12.8], [-13.6, -11.8, -14.6, 14.3]]) by.square.poly([corner(a, c), corner(b, c), corner(b, d), corner(a, d)], 0.011, [1, 1, 1]);
   for (const [k, m] of Object.entries(by)) { const mesh = m.mesh(slabs(S, k, { wet: k === 'square' }), { cast: false, name: 'paving-' + k }); if (k === 'square') wetSpec(mesh.material); G.add(mesh); }
   G.add(kerb.mesh(matt(S, 'kerb', { grain: 0.4, size: 1.4, stain: 0.35 }), { cast: false, name: 'kerbs' })); G.userData.floors = G.children.slice(); return G;
 }

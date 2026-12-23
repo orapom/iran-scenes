@@ -7,7 +7,7 @@ import { shared, matt } from './context.js';
 import { Mould, offset, signed } from './geom.js';
 import { water } from './water.js';
 import { build as statue } from './statue.js';
-import { SPOOL as P, STATUE } from './layout.js';
+import { CORNER, SPOOL as P, STATUE } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/statue-pool', name: { fa: 'استخر تندیس شاپور', en: 'Pool of the statue' }, kind: 'building-part', place: 'bagh-e-nazar', made: 'code',
@@ -22,9 +22,9 @@ export function build(ctx) {
   M.rim(offset(o, -0.55), 0.56, 0, P.rim, '#cfcfc6', '#c9cac3', '#4a93bd').rim(o, 0.16, 0.05, P.rim + 0.06, '#4a93bd', '#5fa6cc', '#3f86b0');
   for (const [a, b] of o.map((p, i) => [offset(o, -0.55)[i], offset(o, -0.55)[(i + 1) % 4]])) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L; for (let t = 0.5; t < L; t += 0.5) M.turned(a[0] + dx * t + dz * -0.27 * -1, a[1] + dz * t + dx * -0.27, Math.atan2(dz, dx) + Math.PI / 2, 0.5, 0.008, P.rim, P.rim + 0.002, '#8d8e88'); }
   const m = M.mesh(matt(S, 'spool', { grain: 0.18, size: 0.8, stain: 0.3 }), { name: 'rim' }); G.add(m); const st = statue(ctx); st.position.set(STATUE.x, 0, STATUE.z); st.rotation.y = -Math.PI / 2; G.add(st);
-  const rm = matt(S, 'rock', { grain: 0.8, size: 0.7 }), rocks = [[84.2, -82.2, 1, [0.82, 0.86, 0.72]], [84.6, -68, 4, [0.74, 0.84, 0.8]], [93, -84.6, 7, [0.5, 0.45, 0.45]]].map(([x, z, s, k]) => { const r = new Mesh(rock(s, k), rm); r.position.set(x, 0.18, z); r.castShadow = r.receiveShadow = true; r.name = 'rock'; return r; }); G.add(...rocks);
+  const rm = matt(S, 'rock', { grain: 0.8, size: 0.7 }), rocks = [[-7.3, -4.7, 1, [0.66, 0.68, 0.9]], [-6.9, 3, 4, [0.7, 0.72, 0.86]], [-1.3, -11.6, 7, [0.45, 0.5, 0.5]], [-1.2, 11.4, 9, [0.35, 0.4, 0.45]]].map(([x, z, s, k]) => { const r = new Mesh(rock(s, k), rm); r.position.set(x, 0.18, z); r.castShadow = r.receiveShadow = true; r.name = 'rock'; return r; }); G.add(...rocks);
   // floating leaves and petals, drifted together in places (shapur-1, -3, -4)
   const L = new Mould(), lr = rng(75), hues = [[0.5, 0.44, 0.2], [0.4, 0.3, 0.12], [0.58, 0.54, 0.34], [0.3, 0.34, 0.1], [0.62, 0.6, 0.48]]; for (let i = 0; i < 900; i++) { const x = P.x0 + 0.3 + Math.pow(lr(), 1.3) * (P.x1 - P.x0 - 0.6), z = P.z0 + 0.3 + lr() * (P.z1 - P.z0 - 0.6), a = lr() * 6.283, s = 0.014 + lr() * lr() * lr() * 0.075, u = [Math.cos(a) * s, Math.sin(a) * s], v = [-u[1] * 0.42, u[0] * 0.42], y = P.water + 0.006; L.quad([x - u[0], y, z - u[1]], [x + v[0], y, z + v[1]], [x + u[0], y + 0.004, z + u[1]], [x - v[0], y, z - v[1]], hues[Math.floor(lr() * 5)]); }
   const lm = L.mesh(matt(S, 'floating', { grain: 0.2, size: 0.3 }, { side: 2 }), { cast: false, name: 'floating-leaves' }); G.add(lm);
-  const w = water(S, ctx.renderer, o, [], P.water, { body: '#8b8a16', deep: '#4c5410', murk: 0.75 }, () => S.noMirror || []); G.add(w); G.userData.solids = [m, ...st.userData.solids]; G.userData.work = st.userData.work; G.userData.update = w.userData.update; G.userData.applyColors = w.userData.applyColors; return G;
+  const w = water(S, ctx.renderer, o, [], P.water, { body: '#8b8a16', deep: '#4c5410', murk: 0.75 }, () => S.noMirror || []); G.add(w); G.userData.solids = [m, ...st.userData.solids]; G.userData.update = w.userData.update; G.userData.applyColors = w.userData.applyColors; G.position.set(CORNER.x, 0, CORNER.z); G.rotation.y = CORNER.lean - Math.PI / 2; return G;
 }

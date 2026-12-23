@@ -24,9 +24,9 @@ function bush(seed, far) {
       if (far) { C.leaf(p, d, v, 0.15, 0.12, col, 0.6); continue; }
       for (let j = 0; j < 5; j++) { const s = j === 4 ? 0 : j % 2 ? 1 : -1, g = j === 4 ? 0.115 : 0.04 + 0.04 * (j >> 1); e.copy(p).addScaledVector(d, g); C.leaf(e, new Vector3().copy(d).multiplyScalar(s ? 0.45 : 1).addScaledVector(u, s), v, 0.052, 0.034, col, 0.5, (r() - 0.5) * 0.5); }
     }
-    // the flower: petals in three whorls, the inner ones upright and darker; every fourth a bud
+    // the flower: petals in four whorls, the inner ones upright and darker, the outer laid back; every fourth a bud
     p.set(...at(1)); const bud = k % 4 === 3, R = bud ? 0.024 : 0.04 + r() * 0.012, c = new Color(HUES[Math.floor(r() * HUES.length)]), n = new Vector3(Math.cos(a) * lean, 0.9, Math.sin(a) * lean).normalize(); u.set(-n.z, 0, n.x).normalize(); v.crossVectors(n, u);
-    for (const [m, open, len, tone, base] of far ? [[4, 0.45, 1.4, 0.9, 0.35]] : bud ? [[4, 0.1, 1.7, 0.75, 0.2]] : [[4, -0.14, 1.15, 0.55, 0.22], [5, 0.2, 1.15, 0.78, 0.42], [6, 0.62, 1.12, 1.0, 0.5]]) for (let j = 0; j < m; j++) { const q = j / m * 6.28 + open * 2; d.copy(n).addScaledVector(u, Math.cos(q) * open).addScaledVector(v, Math.sin(q) * open).normalize(); e.copy(p).addScaledVector(u, Math.cos(q) * R * base).addScaledVector(v, Math.sin(q) * R * base); const s = tone * (0.9 + r() * 0.2); C.leaf(e, d, n, R * len, R * (far ? 1.6 : bud ? 0.9 : 1.4), [Math.min(1, c.r * s), Math.min(1, c.g * s), Math.min(1, c.b * s)], 0.3, 0, far ? 'diamond' : 'petal'); }
+    for (const [m, open, len, tone, base] of far ? [[5, 1.0, 0.95, 0.9, 0.3]] : bud ? [[4, 0.1, 1.7, 0.75, 0.2]] : [[4, -0.1, 0.95, 0.58, 0.16], [5, 0.24, 1.05, 0.78, 0.32], [6, 0.75, 1.08, 0.94, 0.46], [6, 1.35, 1.0, 1.06, 0.5]]) for (let j = 0; j < m; j++) { const q = j / m * 6.28 + open * 2; d.copy(n).addScaledVector(u, Math.cos(q) * open).addScaledVector(v, Math.sin(q) * open).normalize(); e.copy(p).addScaledVector(u, Math.cos(q) * R * base).addScaledVector(v, Math.sin(q) * R * base); const s = tone * (0.9 + r() * 0.2); C.leaf(e, d, n, R * len, R * (far ? 1.0 : bud ? 0.9 : 1.4), [Math.min(1, c.r * s), Math.min(1, c.g * s), Math.min(1, c.b * s)], 0.3, 0, far ? 'diamond' : 'petal'); }
   }
   return { leaf: C.geometry(), wood: W.geometry() };
 }

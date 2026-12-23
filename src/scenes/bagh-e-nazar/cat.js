@@ -2,7 +2,7 @@
 // turned to whoever comes by; 0.4 m high. One smooth body made like the statue (surface nets over a distance field), its coat drawn by the shader.
 import { BufferGeometry, Group, Mesh } from 'three';
 import { shared, matt } from './context.js';
-import { cap, ell, net, smin } from './statue-form.js';
+import { cap, ell, net, smin } from './net.js';
 import { heightAt } from './ground.js';
 
 export const meta = {

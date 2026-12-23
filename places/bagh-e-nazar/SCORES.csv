@@ -85,3 +85,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:34,pass 6,6,after,whole-today,today,6,6,80,claude-opus-5-6,rebuild,code,,painted wall and lawn
 2026-12-23T04:34,pass 6,6,after,whole-1891,complete,5.5,6,60,claude-opus-5-6,rebuild,code,,mansion front bare and without its inside
 2026-12-23T04:34,pass 6,6,after,whole,today,5.5,6,70,claude-opus-5-6,rebuild,code,58,painted wall; lawn; paving pattern of the paths
+2026-12-23T06:03,db17ab1,7,before,plaza-pool,today,6,6,85,claude-opus-5-6,rebuild,code,,right cypress taller than the left; coping without wear; stone at the front tip missing
+2026-12-23T06:03,db17ab1,7,before,orange-avenue,today,6.5,6.5,85,claude-opus-5-6,rebuild,code,,no weeping eucalyptus over the row; lawn beside it flat
+2026-12-23T06:03,db17ab1,7,before,beds,today,6,5.5,70,claude-opus-5-6,rebuild,code,,bare soil and few flowers in the back beds; ring too wide
+2026-12-23T06:03,db17ab1,7,before,lawn-trees,today,6,5.5,70,claude-opus-5-6,rebuild,code,,painted-looking ground with few blades; trunk bark drawn as black strokes
+2026-12-23T06:03,db17ab1,7,before,service-building,today,6,5.5,72,claude-opus-5-6,rebuild,code,,one whole circle to every slab and far too many pink slabs; bench through a lamp post
+2026-12-23T06:03,db17ab1,7,before,playground,today,5.5,5,75,claude-opus-5-6,rebuild,code,,stands square to the grid where the aerial shows it turned about 4 degrees
+2026-12-23T06:03,db17ab1,7,before,statue-pool,today,5,3.5,60,claude-opus-5-6,rebuild,code,,pool a quarter turn wrong; statue not seen from where the photos were taken
+2026-12-23T06:03,db17ab1,7,before,painted-wall,today,4,3,50,claude-opus-5-6,rebuild,code,,wall on the wrong side; relief of sausage-like bodies
+2026-12-23T06:03,db17ab1,7,before,planters-kerbs,today,6,5.5,70,claude-opus-5-6,rebuild,code,,trunk off the ring's middle; weeds too few
+2026-12-23T06:03,db17ab1,7,before,aerial,today,6,5,75,claude-opus-5-6,rebuild,code,,statue pool 22 x 18 m lying the wrong way; cross avenue up to 5.6 m off
+2026-12-23T06:03,db17ab1,7,before,avenue-1891,complete,6,5,75,claude-opus-5-6,rebuild,code,,stone channel with blue water that the print does not show
+2026-12-23T06:03,db17ab1,7,before,mansion-1891,complete,5,4.5,50,claude-opus-5-6,rebuild,code,,round arch; ninth window; closed door; no beasts
+2026-12-23T06:03,db17ab1,7,before,whole-today,today,5.5,5,70,claude-opus-5-6,rebuild,code,,statue pool and painted wall in the wrong place
+2026-12-23T06:03,db17ab1,7,before,whole-1891,complete,5.5,5,58,claude-opus-5-6,rebuild,code,,mansion's front simplified; no beasts
+2026-12-23T06:03,db17ab1,7,before,whole,today,5.5,5,66,claude-opus-5-6,rebuild,code,,statue pool and painted wall in the wrong place
+2026-12-23T06:03,pass 7,7,after,plaza-pool,today,6,6.5,85,claude-opus-5-6,rebuild,code,,black slab joints and cypresses too dark and dense; stone at the pool's front tip missing
+2026-12-23T06:03,pass 7,7,after,orange-avenue,today,6.5,6.5,85,claude-opus-5-6,rebuild,code,,no weeping eucalyptus over the row; lawn beside it flat and bare
+2026-12-23T06:03,pass 7,7,after,beds,today,6,5.5,75,claude-opus-5-6,rebuild,code,,bed ring too wide and cut by a path where the aerial shows one unbroken bed
+2026-12-23T06:03,pass 7,7,after,lawn-trees,today,6,5.5,70,claude-opus-5-6,rebuild,code,,painted-looking ground with few blades; trunk bark drawn as black strokes
+2026-12-23T06:03,pass 7,7,after,service-building,today,6.5,6.5,75,claude-opus-5-6,rebuild,code,,no canopy over the path; sunken bed right of the path missing
+2026-12-23T06:03,pass 7,7,after,playground,today,5.5,5,75,claude-opus-5-6,rebuild,code,,stands square to the grid where the aerial shows it turned about 4 degrees
+2026-12-23T06:03,pass 7,7,after,statue-pool,today,6,7,85,claude-opus-5-6,rebuild,code,,hair as thin zigzag plates; trousers flared; houses behind plain boxes
+2026-12-23T06:03,pass 7,7,after,painted-wall,today,5.5,6.5,80,claude-opus-5-6,rebuild,code,,painted king made of loose blobs; plain blue wall beyond the relief frame
+2026-12-23T06:03,pass 7,7,after,planters-kerbs,today,6,6,70,claude-opus-5-6,rebuild,code,,weeds too few; pine trunk instead of the pale forked tree
+2026-12-23T06:03,pass 7,7,after,aerial,today,6,6,80,claude-opus-5-6,rebuild,code,,cross avenue up to 5.6 m off and about 8 degrees too straight
+2026-12-23T06:03,pass 7,7,after,avenue-1891,complete,6.5,6.5,80,claude-opus-5-6,rebuild,code,,furrow reads as a black crack; man without turban
+2026-12-23T06:03,pass 7,7,after,mansion-1891,complete,6,6.5,60,claude-opus-5-6,rebuild,code,,mules chest and sack hover over the ground; plaster too patchy
+2026-12-23T06:03,pass 7,7,after,whole-today,today,6,6,78,claude-opus-5-6,rebuild,code,,cross avenue and playground skew
+2026-12-23T06:03,pass 7,7,after,whole-1891,complete,6,6.5,65,claude-opus-5-6,rebuild,code,,hovering beasts; no inside
+2026-12-23T06:03,pass 7,7,after,whole,today,6,6,75,claude-opus-5-6,rebuild,code,73,cross avenue and playground skew

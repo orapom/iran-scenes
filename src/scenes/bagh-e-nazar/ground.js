@@ -24,11 +24,11 @@ export function build(ctx) {
   g.setAttribute('aKind', new Float32BufferAttribute(k, 3)); g.computeVertexNormals();
   const uv = 'varying vec3 vKind;', mat = dress(S, new MeshLambertMaterial(), { key: 'ground-' + S.era, vhead: 'attribute vec3 aKind; varying vec3 vKind;', vert: 'vKind = aKind;', head: uv, map: `
     { vec2 q = vWp.xz; vec4 a = texture2D(uNoise, q * 0.011), b = texture2D(uNoise, q * 0.09), c = texture2D(uNoise, q * 0.71 + b.rg * 0.1), d = texture2D(uNoise, q * 3.3); float shade = planAt(vWp).g;
-      vec4 bl = texture2D(uNoise, q * vec2(9.7, 6.1)); vec3 grass = mix(vec3(0.075, 0.13, 0.026), vec3(0.185, 0.24, 0.05), b.r * 0.8 + 0.3 * c.g) * (0.55 + 0.9 * bl.g); grass = mix(grass, vec3(0.30, 0.27, 0.10), smoothstep(0.52, 0.7, a.b * 0.6 + b.b * 0.45) * ${old ? '0.85' : '0.6'});
+      vec4 bl = texture2D(uNoise, q * vec2(9.7, 6.1)); vec3 grass = mix(vec3(0.082, 0.12, 0.036), vec3(0.195, 0.225, 0.07), b.r * 0.8 + 0.3 * c.g) * (0.5 + 0.95 * bl.g) * (0.86 + 0.28 * d.a); grass = mix(grass, ${old ? 'vec3(0.365, 0.295, 0.155) * (0.7 + 0.6 * bl.r)' : 'vec3(0.30, 0.27, 0.10)'}, ${old ? 'smoothstep(0.34, 0.56, a.b * 0.55 + b.b * 0.5) * 0.92' : 'smoothstep(0.52, 0.7, a.b * 0.6 + b.b * 0.45) * 0.6'});
       vec3 earth = mix(vec3(0.27, 0.205, 0.135), vec3(0.42, 0.335, 0.235), b.g * 0.5 + c.r * 0.5) * (0.82 + 0.36 * d.r);
       vec3 litter = mix(vec3(0.17, 0.125, 0.07), vec3(0.36, 0.265, 0.14), smoothstep(0.45, 0.62, c.g)) * (0.7 + 0.6 * d.b);
       float worn = smoothstep(0.42, 0.62, shade * 0.42 + a.g * 0.52 + (c.b - 0.5) * 0.5 + (d.g - 0.5) * 0.25);
-      vec3 col = mix(grass, mix(earth, litter, smoothstep(0.35, 0.7, shade + (c.r - 0.5) * 0.7)), worn * ${old ? '0.7' : '0.88'});
+      vec3 col = mix(grass, mix(earth, litter, smoothstep(0.35, 0.7, shade + (c.r - 0.5) * 0.7)), ${old ? 'min(1.0, worn * 0.8 + 0.55 * smoothstep(0.44, 0.6, b.a * 0.6 + c.a * 0.42))' : 'worn * 0.88'});
       col = mix(col, earth * vec3(1.15, 1.02, 0.9), smoothstep(0.35, 0.75, vKind.x + (c.r - 0.5) * 0.7));
       col = mix(vec3(0.46, 0.385, 0.29) * (0.8 + 0.4 * b.r), col, smoothstep(0.3, 0.7, vKind.y));
       float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(q, uShadow.xy)); col *= 1.0 - far * 0.8 * smoothstep(0.1, 0.8, shade + (c.a - 0.5) * 0.5) * (1.0 - uNight);

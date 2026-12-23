@@ -65,3 +65,20 @@ Spots for the scorer, new: front:today:day:24.5,0,-70.8,-1.5708,0.02 yard:today:
 Trick: a floor or solid that is hidden (visible = false) when the walk's grid is made is not walked on; do not hide such things by distance
 For the coordinator (shared): the parts page asks for a favicon that is not there (404 in the console); refs/README.md of this place had been deleted by the commit of round 5, check-places reports it: put it back when publishing
 DONE
+04:35 round 7 started: read the task, methods, notes, review
+04:37 FOUND: shapur-4 taken 14:18:45 with the sun in it (azimuth 242): it looks to bearing 224, SOUTH-WEST, not south-east; the pool must turn by 90 degrees: aerial shows its north corner at x 73.2, z -72.4; painted wall = the notch wall (x 71..101, z -57..-60); the path runs on past it at z -73..-79
+04:40 solved: pool x 73.2..98.9, z -72.4..-60.9; statue (87.3,-64), facing the street (north-east); wall 24+ m at z about -60; path stays at z -71, a paved court beside the pool leads on to the street
+04:43 wall laid flat from shapur-4 with the solved camera (all lines straight and level: the solution holds); layout, trees, houses, fans, cypresses, beds, bench edited; now originals for the relief and the prints
+04:47 print of the mansion read at 3840 px: front turned about 8 degrees from the garden's axis (its level lines run down to the right), every opening listed; three beasts, a chest and a sack seen; writing the mansion
+04:55 relief sculpted by script from the traced outlines (height field, 48 000 triangles, 53 s); painted wall, king, stones, frame written; next the statue
+05:01 statue sculpted and packed; first pictures: pool, wall, relief and houses stand as in shapur-1 and -4; mending: winding of the mansion's front, stones, mirror
+05:06 1891: mansion's front, dry ground, weeds, ditch, square stones, palms, bare shrubs stand; next the three pack animals (they stand 39 m from the camera, 10 m before the door)
+05:09 beasts sculpted, stand before the door; 1891 looks like the print; now today's corner from near, then times
+05:18 far trees wholly behind five nearer crowns are no longer drawn: gate 5.22 (5.66 before), set 5.44 (5.22), 1891 4.92 (5.18); looking for the rest
+05:23 set view now 6.45 against 6.90 before in the same busy minutes; roses, beds, notes and sources done; now wear at the star pool, lawn's colour, final checks
+05:33 all spots, nights, phone, map, parts seen; change of state and check-places pass; now walks, start-up, last times
+05:47 round 7 done: points 0 to 4, of 5 the star pool's wear and the roses; the lawn only in colour. Night of 1891 seen but not timed (no free browser in ten minutes)
+Spots for the scorer that moved with the statue's pool: statue:today:day:86,0,-73.4,3.28,0.05 statue2:today:day:86.4,3.4,-70.6,3.45,-0.08,1 wall:today:day:81.5,2.1,-67.4,3.02,-0.02,1; new: mural:today:day:92.5,2.2,-68,3.2,-0.05,1 relief:today:day:79.1,1.9,-63.6,3.19,-0.02,1 close:today:day:87.4,3.1,-68.2,3.24,0,1 beasts:complete:day:42.8,0,98.6,3.05,-0.02 path4:today:day:25,0,-70.8,-1.5708,-0.03 (the spot of commons-04)
+Trick: python3 sculpt/relief.py out.png x draws the relief in a minute without making the mesh; sculpt/look.py shows a packed mesh without a browser
+For the coordinator (shared): the parts page builds a part and frames it at once, so a part whose mesh is fetched shows empty; ours hold the place with an unseen box, but build() returning a promise would be better served in src/pages/parts.js. Commons keeps the photos' time and lens (imageinfo, iiprop=metadata): with the sun in the picture this gives the bearing; other scenes placed from photos should be checked so
+DONE

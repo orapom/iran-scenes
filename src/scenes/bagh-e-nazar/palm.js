@@ -11,13 +11,13 @@ export const meta = {
   id: 'bagh-e-nazar/palm', name: { fa: 'نخل خرما', en: 'Date palm' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
   size: { w: 7, d: 7, h: 13 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 45000 },
 };
-// the trunk: ring upon ring of the broad stubs of cut fronds, about seven to a ring, each ring turned by half a stub; a stub leans out by 5-8 cm to a pale cut
-// lip, under it lies the dark hollow of the next (kitlv-81838)
+// the trunk (kitlv-81838, enlarged): broad stubs of cut fronds in rows that climb round it, each tilted, no two alike: they stand out by 3 to 11 cm to a pale cut
+// lip, some worn away or broken short, under each lies the dark hollow of the next
 function trunk(W, at, h, R, sides, rows, seed) {
-  const r = rng(seed + 5), pitch = 0.125, N = Math.round(h / pitch), b = W.p.length / 3, one = Array.from({ length: (N + 1) * 9 }, () => r()), V = []; const prof = rows > 2 ? [[0, 0.1, 0.42], [0.45, 0.55, 0.8], [0.8, 1, 1.05], [0.93, 0.8, 0.62]] : [[0, 0.15, 0.55], [0.8, 0.95, 1]];
+  const r = rng(seed + 5), pitch = 0.125, N = Math.round(h / pitch), b = W.p.length / 3, one = Array.from({ length: (N + 3) * 9 }, () => r()), two = Array.from({ length: (N + 3) * 9 }, () => r()), V = []; const prof = rows > 2 ? [[0, 0.1, 0.42], [0.45, 0.55, 0.8], [0.8, 1, 1.05], [0.93, 0.8, 0.62]] : [[0, 0.15, 0.55], [0.8, 0.95, 1]];
   for (let j = 0; j < N; j++) for (const [f, out, tone] of prof) V.push([j, f, out, tone]); V.push([N, 0, 0.1, 0.5]);
   for (const [j, f, out, tone] of V) for (let i = 0; i <= sides; i++) {
-    const a = i % sides / sides * 7 + (j % 2) / 2 + 0.06 * Math.sin(j), k = Math.floor(a) % 7, g = a - Math.floor(a), wide = Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, g))), 0.3), m = one[Math.min(N, j) * 9 + k], y = (j + f + (g - 0.5) * 0.12 * (m - 0.5) + 0.1 * (m - 0.5)) * pitch, t = Math.min(1, Math.max(0, y / h)), [x, , z] = at(t), foot = 1 + 0.35 * Math.exp(-y / 0.25), rr = R(t) * foot + out * wide * (0.05 + 0.032 * m) - 0.012, e = i / sides * 6.28319, c = Math.cos(e), s = Math.sin(e), l = tone * (0.45 + 0.55 * wide) * (0.85 + 0.3 * m), up = f > 0.85 ? 0.8 : f > 0.1 ? -0.35 : 0, n = Math.hypot(1, up);
+    const a = i / sides * 6.5 + j / 2, q = Math.floor(a) + j * 6, g = a - Math.floor(a), climb = i / sides * pitch, wide = Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, g))), 0.3), m = one[q % one.length], v = two[q % two.length], broken = v > 0.88 ? 0.35 : 1, y = (j + f * (0.75 + 0.5 * v) + (j ? (g - 0.5) * (0.42 + 0.5 * (v - 0.5)) + 0.6 * (m - 0.5) * f : 0)) * pitch + (j ? climb : 0), t = Math.min(1, Math.max(0, y / h)), [x, , z] = at(t), foot = 1 + 0.35 * Math.exp(-y / 0.25), rr = R(t) * foot + out * wide * (0.034 + 0.075 * m) * broken - 0.012, e = i / sides * 6.28319, c = Math.cos(e), s = Math.sin(e), l = tone * (0.45 + 0.55 * wide) * (0.85 + 0.3 * m), up = f > 0.85 ? 0.8 : f > 0.1 ? -0.35 : 0, n = Math.hypot(1, up);
     W.vert([x + c * rr, y - 0.15, z + s * rr], [c / n, up / n, s / n], [a, y], [l, l * 0.985, l * 0.95]);
   }
   for (let j = 0; j + 1 < V.length; j++) for (let i = 0; i < sides; i++) { const q = b + j * (sides + 1) + i; W.i.push(q, q + sides + 1, q + sides + 2, q, q + sides + 2, q + 1); }

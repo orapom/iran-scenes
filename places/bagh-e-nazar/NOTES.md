@@ -19,12 +19,12 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 | Main avenue, street to the pool and on to the playground | 88 → -93 | 0 → 7 (a slight turn) |
 | Cross avenue | -48 → -40 | -72 → 65, crossing the main one at u -43, v 4 |
 | Service building, four blocks: see "Service building" | 74..84.4 | 10.3..60 |
-| Path before the building, straight on to the street in the south-east | 71 (first read as 69) | -30..100 |
+| Path before the building; from the statue's pool on a paved court takes it to the side street | 71 (first read as 69); the court 72.5..80 | -30..73; 63..99 |
 | Paved openings to the street | 83..91.6; 85.4..91.6 | -17..-11; 58.6..65 |
 | Pads and a short path in the plots | 58.6..62.8; 34.4..39.6; 24..26.4 | 36.7..40.9; 37.4..42.3; 37..47 |
 | Playground: blue-green rubber 10.4 × 20.4 m; its broad pale rim | -119.2..-98.8; -120.4..-96.4 | 15.4..25.8; 12.2..29 |
 | Bare ground, where the mansion stood | -129..-98 | 27..65 |
-| Pool with the statue, in the east corner (one pale corner seen under trees; D for its size) | 62..86 | 72..97 |
+| Pool with the statue, in the east corner: its pale rim's north corner is seen under the trees (B); the rest from the photos (C): see "The statue's pool, solved" | 61..72.6 | 73.2..98.9 |
 | Bare round spots (concrete discs, C) | 48, 71, 7 | -61, -65, -67 |
 | Closed crowns nearly everywhere; clearings | -125..-105 (dry), -22 (bright tree) | -60..-20, -27 |
 
@@ -65,10 +65,38 @@ bare ground is what is left of it. It shows the print was taken in Kazerun, in o
 Pulled down in the 1360s (1980s) (fa.wikipedia).
 Inside: no source at all. Two buildings stood "on two sides of the garden" in 1314 AH (1896) (quoted in fa.wikipedia).
 
+## The mansion's front, solved (23 Dec 2026, kitlv-81838 at 3840 px)
+Lens 5439 px, 49 m to the door (px 1916). **The front is not square to the garden:** its level lines run down to the right, the more the higher they lie (0.0145 at 1.5 m over the horizon, 0.020 at 3.8 m, 0.0226 at
+4.7 m): the picture leans 0.6 degrees and the wall is turned about 5 degrees from the picture's plane, its right end farther. With the camera's bearing that makes about 8 degrees from the garden's axis (C, ± 3 degrees). The eave alone
+gives less (0.0149): it sags. Built turned by 0.14 rad. Metres from the door's middle, to the right, and above the wall's foot (foot at y 2597):
+| Thing | Pixels (3840 wide) | Value | Grade |
+|---|---|---|---|
+| Front | x 938..2828 | -8.7..8.4, eave at 8.0 | C |
+| Great blind arch | half width 201, point at y 2192 | 3.64 m wide, point at 3.69 m, nearly upright to 1.2 m, in a flat frame up to a ledge at 3.9 | C |
+| Door | 1862..1970 | 0.95 m wide, 0.3 to 2.2 m, open and dark, a pale frame, a sill | C |
+| Upper windows | (1053,1175) (1230,1348) (1495,1620) (1722,1832) (1871,1977) (2015,2123) (2220,2330) (2490,2608) | 0.95 to 1.1 m wide, 4.4 to 6.3 m high up; six closed by dark boarded shutters or blinds, the last two open with a leaf folded back; the second, seventh and eighth partly behind palms | C; hidden edges D |
+| Bays | from 0.15 m under the eave to the sills | shallow, a sunk blank panel over each window, 1 m high; the middle three stand over one common ledge | C; depths (6 and 14 cm) D |
+| Stacked openings | 1505..1622 and 2222..2330 | upper 2.8 to 4.0, lower 0.3 to 2.4 m, a pale beam between | C |
+| Arched bay at the right | 2555 to beyond a palm, point at x 2635, y 2205 | 1.5 m wide, point at 3.5 m | C; its right half D |
+| Opening low at the left | 1050..1170 | hardly seen through the branches | D |
+| Spouts | x 1200, 1685, 2446 | the mud roof dips to each; dark runs below | C |
+| Hut on the roof | 1050..1205 | 1.4 m wide, a dark slatted opening | C |
+| Small holes in the wall | seven | 5 to 12 cm wide | C |
+| Low wing | beyond x 2828, top at 3.9 m | a narrow door, a slit over it, three small windows, whiter below 2.1 m | C |
+A ninth window, once drawn by symmetry, is dropped: between the eighth and the corner there is no room for it. Inside: no source; only a dark depth of 0.7 to 1.6 m lies behind the openings.
+
+## The beasts of burden (23 Dec 2026; C, kitlv-81838)
+Three, at rest, seen from the side, hooves at y 2664: about 39 m from the camera, ten before the door. **Left** (px 1653..1844): looks to the left, its head behind branches, a wooden pack saddle on its pad, a pale cloth. **Middle** (1880..2160): to the
+right, 1.3 m high at the back, a heap of pale blankets and darker skins, a dark cloth hanging at the haunch, head lowered to touch noses with the third. **Right** (2139..2328): to the left, head low, two bulging striped bags on each side. On the ground
+between them a dark chest with a pale clasp, things on its lid, and a pale sack behind the left one's hind legs. Mules or ponies: cannot be told. Colours: D.
+
 ## The orange avenue in 1891 (kitlv-81839)
 Trees with thick single or forked trunks, 6-8 m high, crowns meeting; rough grass; a worn path of small cobbles; at the
 crossing a low paved platform with squat tapering white stones about 0.5 m high at its corners; the avenue runs on to a
 white doorway at its end.
+Read at 3840 px (23 Dec 2026): the trunks are straight and hardly wider at the foot, 0.3 to 0.4 m, with knobs where limbs were cut. The white stones are cut blocks with rounded edges, a little narrower at the top. The "lone cut stone" at the lower left is **a curved
+shell, hollow, pale: a piece of a great jar or a basin**. Fallen leaves lie over path and grass; low broad-leaved weeds stand in clumps. **Channel:** at the left edge of the cobbles runs a dark furrow a hand or two wide: no stones, no water. Built as a dry
+earth ditch; its run along the whole avenue is a guess (D); that the garden was watered by a qanat is told (1896), but not by which channels.
 
 ## The cistern (lost)
 Built by the entrance in 1310 AH (1892-93) on the order of the governor of Fars; pulled down in 1354 SH (1975).
@@ -132,11 +160,42 @@ the frame's foot on the lower block's top shows that its front stands level with
 | Slab in the water | 717 in shapur-3 | about 2.3 m wide |
 | Check from another side | shapur-1: figure 167 px, frame's front about 105 px | 1.6 m, seen aslant: agrees with 1.87, not with 2.6 |
 
-## The relief on the black panel (C, shapur-1 enlarged ten times)
+## The statue's pool, solved (23 Dec 2026)
+**It lay wrong by a quarter turn.** shapur-4 was taken on 3 September 2024 at 14:18:45 (time and lens, 14 mm, are in the file's data) and the sun stands in it: worked out for that minute it is at bearing 242, 51 degrees up. The horizon, the lens (690 px at 1280) and
+the sun's place give the camera's bearing: 224 degrees. So one looks **south-west**, not south-east: the painted wall stands on the line where the garden steps back (u 57 to 60), and the street lies to the left.
+| Thing | How found | Value | Grade |
+|---|---|---|---|
+| Camera | level lines at three heights: picture leans 0.9 degrees, is tilted up 8.1, turned 5.2 left of the wall's normal | 12.4 m before the wall, eye 1.69 m, at the near rim | C |
+| Wall | its normal bears 229: 2.7 degrees off the garden's axis, as the pale strip's inner edge in the aerial (u 60.0 at v 75, 60.8 at v 95) | face at u 60.7 (v 86.6) | B and C |
+| Pool | aerial: the rim's north corner at u 72.3 to 72.7, v 73.2; photo: far rim's water edge 11.9 m from the camera, far corners 46 degrees to either side | 11.5 by 25.7 m | B and C, ± 1 m |
+| Statue | 8.6 m before the camera, 1.4 m left of it | (87.7, -64.6) | C, ± 0.7 m |
+| Rocks | by their waterlines | 1.8 m wide, 0.7 m high, 5 m before the camera; two small ones in the far corners | C |
+| Houses behind | rows of windows 3.2 m apart give the distance | buff block with a navy strip, four storeys, x 89..106, z -37; dark red one, x 77..90, z -23; pale one across the street. **Both roofs are in the aerial at just these places** (once drawn here as low yards) | C and B |
+| Cypresses, palms behind the wall | bearings and heights | five, 8.5 to 15 m; a palm 11 m, a low one | C; distances D |
+The wall laid flat with this camera shows every level and upright line straight, so the solution holds. **The path** (commons-04) runs straight at z -71 as far as one can see; the pool's corner begins 1 m beside its middle, inside the ± 1 m of both. Built:
+the path ends at the pool's corner, a paved court beside the near rim (pale in the aerial, u 73.5 to 79, v 70 to 80) goes on to the side street, which one sees over the low water from the path. How the two really join is not seen (D).
+Toward the side street there is no high wall (shapur-1, -4, commons-04): built as a low kerb wall with a gap (its form D).
+commons-02, -16, -40 and -41 (14:46, sun at bearing 249, light from the left): they show the **cross avenue** looking north-west, not the long one; so the weeping eucalyptus, 23 m from the camera and some 15 m high, stands behind its south-western row.
+Where along the avenue is not known (put at x -24.5, D).
+
+## The painted wall, laid flat (23 Dec 2026; C, shapur-3 and -4)
+Metres to the right of the wall's middle, and up: top 2.68, from 4.1 on 3.2. King -10..-8.8; bridge -14..-10.2 with arches at -13.5, -12.75, -12, -11.3; colonnade -8.4; domed ruin -7; stones from -8.3 to 1.3, their top edge from 1.0 up to 2.1 at -3 and down again; small stone house -5.0;
+dark mouths -3.9, -1.9, -0.55, 0.6; one broad pale hill behind them, 2.45 high; boulders on its crest; columns 1.64 and 2.5, 2.47 high; second hill from 3.5; frame 5.07..9.35, black field 5.27..9.2, 0.45 to 2.8. Stones 6 to 26 cm. What lies left of -14 is outside the photos (D).
+
+## The relief on the black panel (C, shapur-4 laid flat)
+Traced again at 480 px to the metre (the original file has 3024 px): 38 % of the field is covered, the figures stand 1.5 to 1.9 m high. What was new: the groom wears a cloak and a belted, pleated tunic; the rider's far hand holds the reins, the near one lies at the belt; the kneeling one has sash ends and a sheath; the bearded one lays his bare arm on
+that one's shoulder; the third wears a peaked cap and a cloak gathered on the breast, a sword hanging straight. The depth, 5 to 8 cm, is the brief's; the photos only show that edges cast shadows.
+
+### Read earlier (shapur-1 enlarged ten times)
 Figures fill about 85 % of the black field's height. From the left: a man at the horse's flank in a knee-long tunic, his arm laid on it; a rider with a great ribbed globe on his crown, pleated ribbons
 streaming behind him, one arm bent, one to the reins; the horse's neck, bowed head and forelegs, one lifted; a man bending or kneeling before it with both arms held out; behind him a bearded man in a
 tall hat; at the right a man with a pointed crown and a raised open hand, a cloak over his shoulders; above the horse a winged figure with a ring; rocks along the foot.
 Faces, dress in small and what the tree hides at the right edge cannot be made out. Whom it shows is not known from any source read.
+
+## The statue, read again (23 Dec 2026; C, shapur-2 at 3024 px)
+1009 px = 1 m, soles at y 3120, middle at x 1448. Globe 0.32 m across, its middle at 2.42 m, fluted only low down, an iron ring on top; crown band 2.19 to 2.26 m, 0.25 m wide, four stepped battlements leaning out, their tips 0.37 m apart, chipped; the head stands 3 cm to the onlooker's left; eyes at 2.147 m, 0.10 m apart,
+blank, heavy lidded; moustache drawn out; beard of small round curls in rows, a tuft down to 1.88 m. Hair: to each side three or four waved locks of several strands, to 0.33 and 0.345 m from the middle, each rolled up in a knob. Shoulders 0.78 m, elbows 0.83 m; waist 0.42 m at 1.41 m; strap from (-0.12, 1.84) to (0.08, 1.50); second belt with a knot at
+(0.13, 1.30), two ribbed tabs, two ribbed ends; tunic's hem at 1.01 m; legs 0.23 m each, nearly touching; sheath to 0.25 m. Depths are guesses from the shading (D). Paint: cream, peeled to dark grey on breast, strap and shoulders; the globe greyer.
 
 ## Twigs
 How the models in `foliage/twigs.js` are measured. C: read on the photos named; D: common knowledge of the species, not measured here.
@@ -163,7 +222,7 @@ in the yard falls on a dark crown there. So the lengths below have two sources, 
 | Long middle | x 20.3..43.6, z -84.4..-75.2 | B aerial; its front and end also C, commons-05 |
 | Wing set back 4.5 m | x 43.6..55.8, z to -79.7; its back lies under crowns | B; back D |
 | Wash house | x 55.8..60, z to -74.05, 1.1 m before the middle's front | C, commons-04, -05; B. Its northern end D |
-| Path | its middle at z -71, about 4.2 m wide; slabs about 0.4 m if the eye was at 1.72 m | C; the scene keeps slabs of 0.5 m as on the avenues: **still to be settled** |
+| Path | its middle at z -71, about 4.2 m wide; slabs about 0.4 m if the eye was at 1.72 m | C; settled 23 Dec 2026: 0.37 to 0.4 m by the rows in both photos; each slab carries a quarter of a circle, four make one of 0.8 m; pink nearly only in the edge row |
 | Heights | middle about 4.6 m (3.6 m at least by commons-05; the older fawiki-garden allows up to 5.9), wash house's roof edge 3.7 to 4.4 | C, ± 0.6 |
 | Red platform and step | x 34.1..37.95, 1.05 m deep, 0.3 m high; step x 34.2..36.15 | C, commons-05 |
 | Ramp | x 38..39.4, straight out from the wall to the path; two double yellow rails 0.85 to 0.9 m high | C, both |

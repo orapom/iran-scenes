@@ -12,7 +12,7 @@ export const meta = {
 const V = (x, y, z) => new Vector3(x, y, z), UP = V(0, 1, 0);
 // p: { stems, low, high (their heights), spread, leaf (length), hue, zinnia (share of the heads that are zinnias), cols }
 function plant(seed, { stems, low, high, spread, leaf, hue, zinnia, cols, heads }, step) {
-  const r = rng(seed), C = new Crown(step ? 'diamond' : 'plain'), keep = [1, 0.55, 0.2, 0.08][step], big = [1, 1.3, 2.15, 3.3][step], pick = rng(seed + 5);
+  const r = rng(seed), C = new Crown(step ? 'diamond' : 'plain'), keep = [1, 0.5, 0.16, 0.062][step], big = [1, 1.35, 2.4, 3.9][step], pick = rng(seed + 5);
   const put = (p, dir, out, l, w, k, y) => { const u = r(); if (u > keep) return; const c = (0.35 + 0.65 * Math.min(1, y * 1.25)) * k; C.leaf(p, dir, out, l * big, w * big, [hue[0] * c, hue[1] * c, hue[2] * c], 0.45, (r() - 0.5) * 0.9); };
   const head = (c, t, zin, col) => {
     const k = new Color(col), u = V(-t.z, 0, t.x), tone = (q, y) => [Math.min(1, k.r * q + y), Math.min(1, k.g * q + y * 0.8), k.b * q]; if (u.lengthSq() < 1e-3) u.set(1, 0, 0); u.normalize(); const v = V(0, 0, 0).crossVectors(t, u), d = V(0, 0, 0), p = V(0, 0, 0);
@@ -32,9 +32,9 @@ function plant(seed, { stems, low, high, spread, leaf, hue, zinnia, cols, heads 
 }
 const warm = ['#e2421c', '#ef7a1d', '#f2b62c', '#d92f4a', '#e77a96', '#ef8f2a'], pink = ['#d9486b', '#e88ea6', '#e2622a', '#efb52a', '#c92f2a'];
 const SORTS = [
-  [11, { stems: 17, low: 0.55, high: 1.12, spread: 0.5, leaf: 0.085, hue: [0.15, 0.235, 0.06], zinnia: 0.1, cols: pink, heads: 0.75 }],
-  [23, { stems: 15, low: 0.6, high: 1.3, spread: 0.48, leaf: 0.1, hue: [0.165, 0.25, 0.075], zinnia: 0.75, cols: warm, heads: 0.62 }],
-  [37, { stems: 18, low: 0.5, high: 0.95, spread: 0.54, leaf: 0.078, hue: [0.14, 0.225, 0.05], zinnia: 0.3, cols: warm, heads: 0.7 }],
+  [11, { stems: 21, low: 0.8, high: 1.14, spread: 0.52, leaf: 0.092, hue: [0.15, 0.235, 0.06], zinnia: 0.1, cols: [...pink, ...warm], heads: 1 }],
+  [23, { stems: 19, low: 0.85, high: 1.22, spread: 0.5, leaf: 0.1, hue: [0.165, 0.25, 0.075], zinnia: 0.75, cols: warm, heads: 0.92 }],
+  [37, { stems: 22, low: 0.7, high: 1.02, spread: 0.56, leaf: 0.086, hue: [0.14, 0.225, 0.05], zinnia: 0.3, cols: warm, heads: 1 }],
 ];
 export const kinds = () => SORTS.map(([s, o]) => ({ lods: [0, 1, 2, 3].map((k) => plant(s, o, k)), r: o.spread * 1.7, y: o.high / 2, foot: o.spread * 0.7 }));
 export function build() { const G = new Group(), m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }); SORTS.forEach(([s, o], i) => { const q = new Mesh(plant(s, o, 0).leaf, m); q.position.x = (i - 1) * 1.3; q.castShadow = true; G.add(q); }); return G; }

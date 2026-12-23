@@ -13,6 +13,8 @@ export function build(ctx) {
   const S = shared(ctx), G = new Group(), M = new Mould(), R = new Mould(), gaps = [[0, 3.6], [-62, 2.8], [-14, 3], [61.8, 3.2]];
   OUTLINE.forEach((a, i) => {
     const b = OUTLINE[(i + 1) % OUTLINE.length], street = a[1] === -91 && b[1] === -91; if (street) return; const L = resample([a, b], 7);
+    // on the side street the garden is open: a low kerb wall, a gap where the walk past the statue's pool comes out (commons-04, shapur-1, -4)
+    if (a[0] === 101) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), rot = Math.atan2(b[1] - a[1], b[0] - a[0]); for (const [s, e] of [[0, 0.42], [0.66, 1]]) M.turned(a[0] + (b[0] - a[0]) * (s + e) / 2, a[1] + (b[1] - a[1]) * (s + e) / 2, rot, l * (e - s), 0.26, LAWN - 0.3, 0.42, '#c0ad8e').turned(a[0] + (b[0] - a[0]) * (s + e) / 2, a[1] + (b[1] - a[1]) * (s + e) / 2, rot, l * (e - s), 0.34, 0.42, 0.5, '#cfc5b0'); return; }
     for (let k = 0; k + 1 < L.length; k++) { const [p, q] = [L[k], L[k + 1]], h = 2.35 + 0.18 * Math.sin(k * 1.7 + i * 2.1), l = Math.hypot(q[0] - p[0], q[1] - p[1]), rot = Math.atan2(q[1] - p[1], q[0] - p[0]), x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2, t = (k * 7 + i * 3) % 5; M.turned(x, z, rot, l + 0.02, 0.24, LAWN - 0.3, h, ['#b9a585', '#b3a081', '#c0ad8e', '#a99878', '#bda786'][t]); M.turned(x, z, rot, l + 0.02, 0.32, h, h + 0.07, '#a89b86'); M.turned(p[0], p[1], rot, 0.36, 0.36, LAWN - 0.3, h + 0.12, '#ad9a7b'); }
   });
   // the street front

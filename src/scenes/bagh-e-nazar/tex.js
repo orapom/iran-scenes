@@ -13,9 +13,14 @@ export function slab(kind) {
   const cut = (w, f) => { for (const [dx, s, a] of [[1.4, '255,255,255', 0.35], [0, '86,82,74', 0.42]]) { g.save(); g.translate(dx, dx); g.strokeStyle = `rgba(${s},${a})`; g.lineWidth = w; f(); g.restore(); } };
   const line = (...p) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x * N, y * N) : g.moveTo(x * N, y * N))); g.stroke(); };
   if (kind === 'fan') {
-    // rings of setts about the middle, small square setts in the corners
-    cut(2.6, () => { for (let k = 1; k <= 5; k++) { g.beginPath(); g.arc(N / 2, N / 2, k * 0.093 * N, 0, T); g.stroke(); const n = 4 + k * 5, a0 = k * 0.7; for (let i = 0; i < n; i++) { const a = a0 + i / n * T, R0 = (k - 1) * 0.093 * N, R1 = k * 0.093 * N; g.beginPath(); g.moveTo(N / 2 + Math.cos(a) * R0, N / 2 + Math.sin(a) * R0); g.lineTo(N / 2 + Math.cos(a) * R1, N / 2 + Math.sin(a) * R1); g.stroke(); } }
-      for (const [x, y, sx, sy] of [[0, 0, 1, 1], [1, 0, -1, 1], [1, 1, -1, -1], [0, 1, 1, -1]]) { line([x + sx * 0.075, y], [x + sx * 0.075, y + sy * 0.23]); line([x, y + sy * 0.075], [x + sx * 0.23, y + sy * 0.075]); line([x + sx * 0.15, y], [x + sx * 0.15, y + sy * 0.12]); line([x, y + sy * 0.15], [x + sx * 0.12, y + sy * 0.15]); } });
+    // four slabs of 0.4 m make one circle: a quarter of six rings on each, small square setts in the corner left over (commons-04, -05); drawn at 0.8 m
+    const M = N * 2, [d, q] = cv(M, M, '#cfcfcf'), R = 0.49 * M; speck(q, r, M, M, 9000, 0.16);
+    const arcs = () => { for (let k = 1; k <= 6; k++) { const R1 = R * k / 6, R0 = R * (k - 1) / 6, n = [6, 14, 22, 28, 34, 40][k - 1]; q.beginPath(); q.arc(M / 2, M / 2, R1, 0, T); q.stroke(); for (let i = 0; i < n; i++) { const a = (i + (k % 2) * 0.5) / n * T, e = a + 0.1 * (1 - k / 9); q.beginPath(); q.moveTo(M / 2 + Math.cos(a) * R0, M / 2 + Math.sin(a) * R0); q.lineTo(M / 2 + Math.cos(e) * R1, M / 2 + Math.sin(e) * R1); q.stroke(); } } };
+    const setts = () => { q.save(); q.beginPath(); q.rect(0, 0, M, M); q.arc(M / 2, M / 2, R, 0, T, true); q.clip('evenodd'); for (let k = 0; k <= 5; k++) for (const e of [k * 0.037 * M, M - k * 0.037 * M]) { q.beginPath(); q.moveTo(e, 0); q.lineTo(e, M); q.moveTo(0, e); q.lineTo(M, e); q.stroke(); } q.restore(); };
+    for (const [o, c, w] of [[1.5, 'rgba(255,255,255,.35)', 3], [0, 'rgba(60,57,51,.72)', 3.4]]) { q.save(); q.translate(o, o); q.strokeStyle = c; q.lineWidth = w; arcs(); setts(); q.restore(); }
+    // the joints between the slabs, 6 mm, dark and a little uneven
+    for (const e of [0, M / 2, M]) for (let i = 0; i < 32; i++) { q.fillStyle = `rgba(38,34,28,${(0.62 + 0.36 * r()).toFixed(2)})`; const w = 3.2 + r() * 2.4, o = (r() - 0.5) * 1.6; q.fillRect(e - w / 2 + o, i * M / 32, w, M / 32 + 1); q.fillRect(i * M / 32, e - w / 2 + o, M / 32 + 1, w); }
+    return done(d);
   } else if (kind === 'strap') {
     // two octagons and squares across a slab
     const q = 0.147; cut(4, () => { for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const x = i / 2, y = j / 2, h = 0.5; line([x + q, y], [x + h - q, y], [x + h, y + q], [x + h, y + h - q], [x + h - q, y + h], [x + q, y + h], [x, y + h - q], [x, y + q], [x + q, y]); } });
