@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, noise2, fbm } from '../../tex.js';
 import { BLOCKS } from './quarter-data.js';
 import { NORTH } from './plan.js';
+import { HOUSES, REPLACED } from './precinct-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/city', name: { fa: 'محلهٔ آستانه و کوه‌ها', en: 'The Astaneh quarter and the mountains' },
@@ -16,9 +17,12 @@ export const meta = {
 };
 export function build(ctx) {
   const G = new Group(), r = rng(5), geos = []; G.name = 'city';
-  for (const p of BLOCKS) {
+  // the mapped outlines, those the map lacks (read off the satellite picture), and east of them, where neither map nor picture was traced, plain
+  // houses on a loose grid (no source for each)
+  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), far = (x, z) => [...BLOCKS, ...more].every((p) => p.every(([a, b]) => Math.hypot(a - x, b - z) > 11)) && Math.abs(z - (118 + (x - 60) * 0.2)) > 15; for (let x = 62; x < 226; x += 15) for (let z = -218; z < 226; z += 14) { if (x < 146 && z > -138 && z < 108) continue; const X = x + q() * 3, Z = z + q() * 3; if (x > 74 && x < 94 && z < -130) continue; if (far(X, Z) && q() < 0.93) { const w = 5.4 + q() * 1.6, d = 5 + q() * 1.6, a = (q() - 0.5) * 0.12, c = Math.cos(a), s = Math.sin(a); more.push([[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => [X + u * c - v * s, Z + u * s + v * c])); } }
+  for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i)), ...more]) {
     const cx = p.reduce((a, q) => a + q[0], 0) / p.length, cz = p.reduce((a, q) => a + q[1], 0) / p.length, area = Math.abs(p.reduce((a, q, i) => { const n = p[(i + 1) % p.length]; return a + q[0] * n[1] - n[0] * q[1]; }, 0)) / 2;
-    const h = area > 2500 ? 11 : r() < 0.6 ? 3.4 + r() * 1.4 : 6.4 + r() * 2.6, s = new Shape(); p.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
+    const h = p.h || area > 2500 ? p.h || 11 : r() < 0.6 ? 3.4 + r() * 1.4 : 6.4 + r() * 2.6, s = new Shape(); p.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
     const g = new ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), n = g.attributes.normal, q = g.attributes.position, col = new Float32Array(q.count * 3), c = new Color().setHSL(0.09 + r() * 0.02, 0.18 + r() * 0.16, 0.56 + r() * 0.16), k = new Color('#8d887e'); void cx; void cz;
     for (let i = 0; i < q.count; i++) { const up = n.getY(i) > 0.5, t = up ? k : c; col.set([t.r, t.g, t.b], i * 3); } g.setAttribute('color', new Float32BufferAttribute(col, 3)); geos.push(g);
   }

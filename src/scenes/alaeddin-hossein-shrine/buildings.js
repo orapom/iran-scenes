@@ -18,7 +18,7 @@ export const meta = {
 // a wall of arched bays in local x (0..W), and a way to set it: turn (0 looks to +z), corner x, z
 export const place = (B, S, ry, x, z) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(ry).translate(x, 0, z)); };
 export function bays(M, W, h, n, o) {
-  const S = new Bag(), bw = W / n, A = Array.from({ length: n }, (_, i) => ({ x: (i + 0.5) * bw, w: Math.min(o.w, bw - 0.7), y0: o.y0 ?? 0.02, spring: o.spring, apex: o.apex }));
+  const S = new Bag(), bw = W / n, A = Array.from({ length: n }, (_, i) => ({ x: (i + 0.5) * bw, w: Math.min(o.w, bw - 0.7), y0: o.y0 ?? 0.02, spring: o.spring, apex: o.apex })).filter((_, i) => !o.only || o.only.includes(i));
   S.add(M.brick, face([[0, 0], [W, 0], [W, h], [0, h]], A.map((a) => arch(a))));
   for (const a of A) { const p = o.apex + 0.35; S.add(o.tile, face([[a.x - a.w / 2 - 0.12, o.spring - 0.25], [a.x + a.w / 2 + 0.12, o.spring - 0.25], [a.x + a.w / 2 + 0.12, p], [a.x - a.w / 2 - 0.12, p]], [arch({ ...a, y0: o.spring - 0.25 })]).translate(0, 0, 0.012)); edge(S, M, a); S.add(M.brick, reveal(arch(a), 0, -0.3, o.y0 > 0.1)); S.add(o.fill, face(arch(a), [], { su: 1.4, sv: 1.4 }).translate(0, 0, -0.28)); if (o.mull) { S.add(M.wood, box(a.x - a.w / 2, a.x + a.w / 2, o.spring - 0.06, o.spring + 0.06, -0.28, -0.2)); S.add(M.wood, box(a.x - 0.05, a.x + 0.05, a.y0, o.spring, -0.28, -0.2)); } }
   hline(S, M, 0, W, h - 0.5, h - 0.38, 0.08); S.add(M.plinth, box(0, W, 0, o.dado ?? 0.9, 0, 0.06)); return S;

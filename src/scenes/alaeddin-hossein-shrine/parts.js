@@ -31,6 +31,13 @@ import * as sideIwan from './side-iwan.js';
 import * as square from './square.js';
 import * as gate from './gate.js';
 import * as roofPlant from './roof-plant.js';
+import * as eastCourt from './east-court.js';
+import * as eastYard from './east-yard.js';
+import * as streets from './streets.js';
+import * as carParks from './car-parks.js';
+import * as backGrounds from './back-grounds.js';
+import * as yardTrees from './yard-trees.js';
+import * as traffic from './traffic.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -68,5 +75,13 @@ export const PARTS = [
   part(library, 'library', { fa: 'کتابخانه، بخش نسخه‌های خطی و موزهٔ حرم.', en: 'The library, its manuscripts and the museum.' }, { centre: [-36.8, 3.5, -0.3], size: [4.8, 3.4, 18] }, ['seminary'], ['the-other-rooms'], 0.1),
   part(observatory, 'observatory', { fa: 'رصدخانه با گنبد فلزی بر بام شبستان شمالی.', en: "The observatory with its steel dome on the north hall's roof." }, { centre: [-14.2, 15.7, -57.8], size: [20.5, 6.4, 6.6] }, ['hall'], ['over-the-roof'], 0.1),
   part(roofPlant, 'roof-plant', { fa: 'سایبان‌ها، برج‌های خنک‌کن و کانال‌های بام.', en: 'Canopies, cooling towers and ducts on the roofs.' }, { centre: [-1, 13.9, -49], size: [44.6, 3, 59] }, ['hall'], ['over-the-roof'], 0.1),
+  // the precinct round it (precinct-plan.js), built just after the first frames
+  part(streets, 'streets', { fa: 'سواره‌رو، پیاده‌رو، جدول، چراغ‌ها، میدانچه و ایستگاه اتوبوس.', en: 'Roads, pavements, kerbs, lamps, the roundabout and the bus shelter.' }, { centre: [20, 5, 0], size: [340, 24, 280] }, ['court'], ['the-precinct'], 0.3),
+  part(eastCourt, 'east-court', { fa: 'صحن شرقی با باغچهٔ گرد، دیوارهای کوتاه، سکوی آجری و نردهٔ خیابان.', en: 'The east court: round bed, low walls, brick terrace and the wall to the street.' }, { centre: [50, 4.5, -42], size: [50, 10, 126] }, ['court'], ['the-precinct'], 0.3),
+  part(eastYard, 'east-yard', { fa: 'محوطهٔ سنگ‌ها و ساختمان بلند با بام آبی کنار خیابان.', en: 'The yard of cut stone and the long blue-roofed building by the street.' }, { centre: [62, 2.6, -74], size: [30, 5.4, 64] }, ['east-court'], ['the-precinct'], 0.1),
+  part(carParks, 'car-parks', { fa: 'پارکینگ شیخ روزبهان، پارکینگ سرپوشیدهٔ کنار میدان و بنای گنبددار کهنه.', en: 'The Sheikh Ruzbehan car park, the roofed one beside the square, and the old domed building.' }, { centre: [80, 4, -10], size: [90, 9, 190] }, ['streets'], ['the-precinct'], 0.2),
+  part(backGrounds, 'back-grounds', { fa: 'زمین خاکی شمال شبستان‌ها و باریکهٔ غربی با سایبان آبی.', en: 'The bare ground north of the halls and the west strip with its blue lean-to.' }, { centre: [-10, 2.8, -72], size: [112, 6, 110] }, ['hall'], ['the-precinct'], 0.1),
+  part(yardTrees, 'yard-trees', { fa: 'درختان صحن شرقی، خیابان‌ها و پارکینگ‌ها.', en: 'Trees of the east court, the streets and the car parks.' }, { centre: [30, 5, 0], size: [200, 11, 260] }, ['streets'], ['the-precinct'], 0.4),
+  part(traffic, 'traffic', { fa: 'خودروهای پارک‌شده و گذری.', en: 'Parked and passing cars.' }, { centre: [30, 0.8, 0], size: [240, 1.6, 280] }, ['streets'], ['the-precinct'], 0.3),
 ];
-export const LATER = ['side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

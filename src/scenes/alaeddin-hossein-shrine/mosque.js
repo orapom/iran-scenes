@@ -2,11 +2,11 @@
 // tin roof, its floor 0.85 m over the court. To the court three great arches in tiled corners, each closed by three latticed
 // leaves under a fan of wooden stars, five steps before the middle one, whose leaf stands open; the north wall plain render with
 // small windows; to the square blind arches with a window in each; the east wall is on no photo (grade D). Inside: rooms.js.
-import { Group, SphereGeometry } from 'three';
+import { Group, LatheGeometry, Path, Shape, ShapeGeometry, Vector2 } from 'three';
 import { MOSQUE } from './plan.js';
 import { MASJED } from './rooms-plan.js';
 import { shared } from './context.js';
-import { Bag, arch, box, face, quads, reveal } from './kit.js';
+import { Bag, arch, box, face, quads, reveal, metreUV } from './kit.js';
 import { edge, eave, hline } from './facade.js';
 import { bays, place } from './buildings.js';
 import { FAN, PANEL } from './mosque-sheets.js';
@@ -46,8 +46,9 @@ function south(M) {   // to the square: five blind arches, a smaller arched wind
 export function mosque(B, M, F) {
   const roof = (S, w) => { eave(S, M, 0, w, Q.h - 0.12, 0.35, 0.6, 0.25, true, true); return S; };
   place(B, roof(court(M), D), -Math.PI / 2, Q.x0, Q.z0); place(B, roof(south(M), W), 0, Q.x0, Q.z1); place(B, roof(north(M), W), Math.PI, Q.x1, Q.z0);
-  place(B, roof(bays(M, D, Q.h, 4, { w: 1.5, y0: 2.0, spring: 3.1, apex: 3.9, tile: M.brick, fill: M.glass, mull: true, dado: 0.9 }), D), Math.PI / 2, Q.x1, Q.z1);
-  B.add(M.roof, box(Q.x0, Q.x1, Q.h, Q.h + 0.12, Q.z0, Q.z1)); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { B.add(M.concrete, box(Q.x0 + 3 + i * 4.2, Q.x0 + 4.5 + i * 4.2, Q.h, Q.h + 0.4, Q.z0 + 2.4 + j * 4.2, Q.z0 + 3.9 + j * 4.2)); B.add(M.render, new SphereGeometry(0.78, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(Q.x0 + 3.75 + i * 4.2, Q.h + 0.4, Q.z0 + 3.15 + j * 4.2)); }
+  place(B, roof(bays(M, D, Q.h, 3, { only: [0, 1], w: 1.35, y0: 3.3, spring: 4.4, apex: 4.95, tile: M.brick, fill: M.glass, dado: 0.9 }), D), Math.PI / 2, Q.x1, Q.z1);
+  // the roof and its twelve shallow domes under sheet metal, each over its bay (satellite; v-v7203t2-155)
+  { const o = new Shape([[Q.x0, -Q.z0], [Q.x1, -Q.z0], [Q.x1, -Q.z1], [Q.x0, -Q.z1]].map(([a, b]) => new Vector2(a, b))); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const x = J.x0 + (i + 0.5) * (J.x1 - J.x0) / 4, z = J.z0 + (j + 0.5) * (J.z1 - J.z0) / 3, h = new Path(); h.absarc(x, -z, 1.66, 0, Math.PI * 2, true); o.holes.push(h); B.add(M.steel, new LatheGeometry([[1.78, -0.02], [1.76, 0.14], [1.6, 0.36], [1.24, 0.6], [0.78, 0.76], [0.3, 0.84], [0.001, 0.85]].map(([a, b]) => new Vector2(a, b)), 28).translate(x, Q.h + 0.12, z)); } B.add(M.roof, metreUV(new ShapeGeometry(o, 20).rotateX(-Math.PI / 2).translate(0, Q.h + 0.12, 0).toNonIndexed())); }
   // the five steps, their cheeks and rail
   const r = J.f / J.steps, za = Q.z0 + J.sx[0], zb = Q.z0 + J.sx[1]; for (let i = 0; i < J.steps - 1; i++) { const x = Q.x0 - 0.1 - (J.steps - 1 - i) * 0.31, y = (i + 1) * r; F.add(M.plinth, box(x, Q.x0 + 0.02, y - r, y, za, zb)); }
   F.add(M.plinth, box(Q.x0 - 0.1, J.x0 + 0.05, J.f - 0.1, J.f + 0.004, Q.z0 + J.arches[1] - J.w / 2, Q.z0 + J.arches[1] + J.w / 2)); const zr = (za + zb) / 2 + 1.1, tube = (x0, y0, x1, y1) => B.add(M.iron, quads([[[x0, y0, zr], [x1, y1, zr], [x1, y1 + 0.045, zr], [x0, y0 + 0.045, zr], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); tube(Q.x0 - 1.4, 1.0, Q.x0 - 0.15, 1.78); tube(Q.x0 - 1.4, 0.6, Q.x0 - 0.15, 1.38); for (const [x, y] of [[-1.4, 0], [-0.75, 0.4], [-0.15, 0.8]]) B.add(M.iron, box(Q.x0 + x - 0.02, Q.x0 + x + 0.02, y, y + 1.0, zr - 0.02, zr + 0.02));

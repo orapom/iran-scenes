@@ -35,6 +35,11 @@ on are for this order; it comes before speed and before polishing what is there.
   (place unknown), small things of each court (coolers, taps, shoe racks...) as one row a court. Every court, building and street within about 120 m of the dome on the satellite picture and OpenStreetMap has a row, known or not.
 - PLAN.md was asked for in pass 1 and is not there: write it with the evidence step (frame, plan of the whole precinct, each floor).
 
+**New binding rules in CLAUDE.md since the last pass; read them again** ("Is anything missing?", "Real shapes are crooked", "Go easy on the machine", "An independent Opus review"). Here they mean:
+- With the evidence step, measure every side, length, direction and corner of the shrine, the halls, both courts, seminary, mosque and walls on the satellite picture and OSM, and build with those numbers. Lay the scene seen from
+  straight above over the satellite picture once and save the differences (more than about 1 degree or 0.5 m) as open tasks. The west face is a mirror of the east one: find out how it really differs.
+- Long jobs with `nice -n 15`, one test browser at a time.
+
 **C. Then build, one whole area after another**, each from its photos, inside and outside, published as it stands: east court, west side, every other court, all buildings in and round them, both car parks (surface,
 bays, kerbs, booth, barrier, lamps, cars of types common in Iran without marks or names), the streets with pavements, shops, kerbs, signs, trees and traffic. In every court the small things too, each where a photo shows it:
 water coolers and taps, drinking fountains, shoe racks, benches, bins, notice boards, donation boxes, awnings and tents, stalls and stages of ceremonies, scaffolds, lamps, cameras, planters, prayer

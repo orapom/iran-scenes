@@ -1,9 +1,9 @@
-// Three rooms of which nothing but the outside is known (grade D; no photo or plan was found in three searches): the mosque
-// inside, the north prayer hall, the clock tower's base and hollow shaft. Only their envelope is built: true size, floor, plain
+// Two rooms of which nothing but the outside is known (grade D; no photo or plan was found in five searches): the north prayer hall, the
+// clock tower's base and hollow shaft; and the mosque, known from inside since pass 6 (mosque-inside.js). Only their envelope is built: true size, floor, plain
 // plastered walls and ceiling, the real doors and windows, daylight. No ornament, text, column or furniture is made up.
 import { Group } from 'three';
-import { CLOCK, HALL, MOSQUE } from './plan.js';
-import { BASE, MASJED, NORTH_HALL } from './rooms-plan.js';
+import { CLOCK, HALL } from './plan.js';
+import { BASE, NORTH_HALL } from './rooms-plan.js';
 import { SOUTH } from './inner-plan.js';
 import { SCREEN } from './clock-tower.js';
 import { shared } from './context.js';
@@ -11,6 +11,7 @@ import { inside } from './inside.js';
 import { Bag, arch, box, face, reveal } from './kit.js';
 import { longWindows } from './hall.js';
 import { roomLight, sheet } from './room-kit.js';
+import { build as mosqueIn } from './mosque-inside.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/rooms', name: { fa: 'مسجد، شبستان شمالی و پای برج از درون', en: 'The mosque, north hall and tower base, inside' },
@@ -29,14 +30,6 @@ export function shell(B, F, m, fl, [x0, x1, y0, y1, z0, z1], H = {}) {
 export function panes(B, I, m, holes, depth, set, plain = false) { for (const h of holes) { const S = [[m, reveal(arch(h, 12), 0, -depth)], [I.pane, face(arch(h, 12), [], plain ? { u0: h.x - 9, su: 60, v0: h.y0 - 9, sv: 60 } : { u0: h.x - h.w / 2, su: 0.36, v0: h.y0, sv: 0.5 }).translate(0, 0, -depth)]]; for (const [k, g] of S) B.add(k, set(g)); } }
 const group = (name, B, F, box) => { const G = new Group(), f = F.group(false), w = B.group(false); G.name = name; G.add(w, f); G.userData = { box, floor: f, walls: w }; return G; };
 
-function mosqueIn(ctx, I) {
-  const Q = MASJED, b = [Q.x0, Q.x1, Q.f, Q.top, Q.z0, Q.z1], D = Q.z1 - Q.z0, W = Q.x1 - Q.x0, zA = Q.arches.map((x) => MOSQUE.z0 + x);
-  const R = roomLight(ctx, { box: b, amb: 0.34, win: [[Q.x0 - 0.3, 3, zA[1], 1.5], [Q.x0 - 0.3, 3.4, zA[0], 0.55], [Q.x0 - 0.3, 3.4, zA[2], 0.55], [16, 2.6, Q.z1, 0.7], [23.5, 2.6, Q.z1, 0.7], [Q.x1, 2.8, 29, 0.55]], lamp: [[15.4, 5.4, 26.5, 1.1], [24, 5.4, 26.5, 1.1], [15.4, 5.4, 32, 1.1], [24, 5.4, 32, 1.1]] });
-  const m = R.mat(sheet('plaster'), { per: [2, 2] }), fl = R.mat(sheet('slabs'), { per: [1.6, 1.6], col: '#ece4d6' }), B = new Bag('mosque-in'), F = new Bag('mosque-floor'), A = (x) => ({ x, w: Q.w, y0: Q.f, spring: Q.spring, apex: Q.apex });
-  const w = zA.map((z) => A(Q.z1 - z)), n = Q.north.map((x) => ({ x: MOSQUE.x0 + x - Q.x0, w: 0.72, y0: 2.35, spring: 3.75, apex: 4.25 })), sW = (MOSQUE.x1 - MOSQUE.x0) / 5, s = Array.from({ length: 5 }, (_, i) => ({ x: Q.x1 - (MOSQUE.x0 + (i + 0.5) * sW), w: 1.25, y0: 1.75, spring: 3.05, apex: 3.75 })).filter((h) => h.x > 0.7 && h.x < W - 0.7), eD = (MOSQUE.z1 - MOSQUE.z0) / 4, e = Array.from({ length: 4 }, (_, i) => ({ x: MOSQUE.z1 - (i + 0.5) * eD - Q.z0, w: 1.5, y0: 2.0, spring: 3.1, apex: 3.9 }));
-  shell(B, F, m, fl, b, { w, n, s, e }); for (const h of w) B.add(m, reveal(arch(h, 12), 0, -0.02, false).rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z1));
-  panes(B, I, m, n, 0.22, (g) => g.translate(Q.x0, 0, Q.z0)); panes(B, I, m, s, 0.06, (g) => g.rotateY(Math.PI).translate(Q.x1, 0, Q.z1)); panes(B, I, m, e, 0.2, (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.z0)); void D; return group('mosque-in', B, F, b);
-}
 function northHall(ctx, I) {
   const Q = NORTH_HALL, b = [Q.x0, Q.x1, 0.03, Q.top, Q.z1, Q.z0], R = roomLight(ctx, { box: b, amb: 0.36, row: 0.75, win: [[0, 1.8, Q.z0 + 1, 1.0]], lamp: [[-12, 9, -47, 4], [12, 9, -47, 4], [-12, 9, -74, 4], [12, 9, -74, 4]] });
   const m = R.mat(sheet('plaster'), { per: [2, 2] }), fl = R.mat(sheet('slabs'), { per: [1.6, 1.6], col: '#e4dccd' }), B = new Bag('north-hall'), F = new Bag('north-floor');
@@ -60,6 +53,6 @@ function towerIn(ctx, I) {
   return group('tower-in', B, F, b);
 }
 export function build(ctx) {
-  const I = inside(ctx).M, G = new Group(); G.name = 'rooms'; for (const g of [mosqueIn(ctx, I), northHall(ctx, I), towerIn(ctx, I)]) G.add(g);
+  const I = inside(ctx).M, G = new Group(); G.name = 'rooms'; for (const g of [mosqueIn(ctx), northHall(ctx, I), towerIn(ctx, I)]) G.add(g);
   G.userData.floors = G.children.map((c) => c.userData.floor); G.userData.walls = G.children.map((c) => c.userData.walls); return G;
 }

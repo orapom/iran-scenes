@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Shiraz
 - **Scene:** `src/scenes/alaeddin-hossein-shrine.js`, parts in `src/scenes/alaeddin-hossein-shrine/`
 - **Live:** https://orapom.github.io/iran-scenes/alaeddin-hossein-shrine/
-- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, galleries, seminary court, library and museum; three rooms as bare envelopes (see PARTS.md)
+- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, mosque, galleries, seminary court, library and museum; the east court, streets and car parks round it; two rooms as bare envelopes (see PARTS.md)
 
 ## What it is
 The Astaneh, the second great shrine of Shiraz: the tomb of a son of the seventh Imam, a brother of the one buried at
@@ -43,6 +43,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
+| mosque inside | `mosque-inside.js` | ms2, solved; light by place |
 | rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
@@ -54,6 +55,12 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | what stands on the square | `square.js`, `motorcycle.js`, `barriers.js`, `flags.js` | bl08, nd15, nd22; photos of different years together |
 | street gate, setts, worn paving | `gate.js`, `gate-plan.js`, `setts-sheet.js` | bl10, bl01; places by the satellite picture |
 | what is not worked out or drawn | `light-skip.js`, `cull.js`, `unseen.js`, `make-unseen.mjs` | run `make-unseen.mjs` again after any change of shapes |
+| the precinct's plan | `precinct-plan.js` | three satellite pictures under a metre grid |
+| east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |
+| streets, car parks, old domed building | `streets.js`, `car-parks.js` | kerbs and rows from above, v-209IE from the ground |
+| cars | `cars.js`, `traffic.js` | four kinds lofted in code, two grades, drawn by instances; a dozen drive |
+| north ground, west strip, lane | `back-grounds.js` | from above only |
+| trees outside the front court | `yard-trees.js` | the same grower as `palms.js` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |
 | quarter, mountains | `city.js`, `quarter-data.js` | mapped outlines, estimated heights |

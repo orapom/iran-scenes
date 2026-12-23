@@ -1,0 +1,45 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T04:06,0d51cc9,5,before,whole,today,6,6.5,90,claude-opus-5-6,none,,0,oversaturated coarse tiles and plastic planting
+2026-12-23T04:06,0d51cc9,5,before,front,today,6,6.5,90,claude-opus-5-6,none,,0,arabesque too large and frieze lettering wrong
+2026-12-23T04:06,0d51cc9,5,before,great-iwan,today,5,5.5,80,claude-opus-5-6,none,,0,flat vault instead of muqarnas and wrong portal
+2026-12-23T04:06,0d51cc9,5,before,porch-galleries,today,4.5,5,70,claude-opus-5-6,none,,0,upper corridor bare with oversized blurred tile
+2026-12-23T04:06,0d51cc9,5,before,minarets,today,6,6.5,95,claude-opus-5-6,none,,0,muqarnas too smooth and lantern plastic orange
+2026-12-23T04:06,0d51cc9,5,before,dome,today,5.5,6,90,claude-opus-5-6,none,,0,octagon tiling giant and cropped
+2026-12-23T04:06,0d51cc9,5,before,east-face,today,5,6,85,claude-opus-5-6,none,,0,broken overlapping surfaces in the iwan
+2026-12-23T04:06,0d51cc9,5,before,west-face,today,5,5.5,80,claude-opus-5-6,none,,0,frieze and cartouches without text
+2026-12-23T04:06,0d51cc9,5,before,court,today,5.5,6,80,claude-opus-5-6,none,,0,blotchy oversized paving and missing trees
+2026-12-23T04:06,0d51cc9,5,before,square,today,5.5,6,80,claude-opus-5-6,none,,0,blurred paving and doll-like figures
+2026-12-23T04:06,0d51cc9,5,before,clock-tower,today,5.5,6,85,claude-opus-5-6,none,,0,check panels instead of star mosaic
+2026-12-23T04:06,0d51cc9,5,before,tomb-chamber,today,5.5,6,85,claude-opus-5-6,none,,0,mirror work reads as gravel without sparkle
+2026-12-23T04:06,0d51cc9,5,before,zarih,today,6,6.5,90,claude-opus-5-6,none,,0,dummy crest medallions and flat grey silver
+2026-12-23T04:06,0d51cc9,5,before,south-hall,today,5.5,6,80,claude-opus-5-6,none,,0,pendants too bulky and wall nearly black
+2026-12-23T04:06,0d51cc9,5,before,side-porticos,today,5.5,5.5,75,claude-opus-5-6,none,,0,pattern too large and gold door frame missing
+2026-12-23T04:06,0d51cc9,5,before,mosque-outside,today,5.5,6,85,claude-opus-5-6,none,,0,side wall grey marble instead of brick
+2026-12-23T04:06,0d51cc9,5,before,mosque-inside,today,3,2,20,claude-opus-5-6,none,,0,empty white box
+2026-12-23T04:06,0d51cc9,5,before,north-hall,today,2.5,2,15,claude-opus-5-6,none,,0,empty white box without supports
+2026-12-23T04:06,0d51cc9,5,before,seminary,today,5.5,6,80,claude-opus-5-6,none,,0,niche vaults flat patterned without ribs
+2026-12-23T04:06,0d51cc9,5,before,library,today,5.5,6,70,claude-opus-5-6,none,,0,repeated books and flat orange door
+2026-12-23T04:06,0d51cc9,5,before,museum,today,5.5,6,75,claude-opus-5-6,none,,0,opaque plastic vases and few exhibits
+2026-12-23T04:06,0d51cc9,5,before,observatory-roofs,today,5,5.5,70,claude-opus-5-6,none,,0,dome shutter wrong and roofs empty
+2026-12-23T04:12,8ec77e1,5,after,whole,today,6,6.5,90,claude-opus-5-6,refine,code,60,dome too squat and paving blurred
+2026-12-23T04:12,8ec77e1,5,after,front,today,6,6.5,90,claude-opus-5-6,refine,code,15,plain brick soffits and typed script
+2026-12-23T04:12,8ec77e1,5,after,great-iwan,today,5.5,6,80,claude-opus-5-6,none,,0,smooth vault instead of faceted one
+2026-12-23T04:12,8ec77e1,5,after,porch-galleries,today,4.5,5,65,claude-opus-5-6,light,code,5,one giant tile over upper gallery
+2026-12-23T04:12,8ec77e1,5,after,minarets,today,6,6.5,90,claude-opus-5-6,rebuild,code,20,muqarnas made of square boxes
+2026-12-23T04:12,8ec77e1,5,after,dome,today,6,6,85,claude-opus-5-6,none,,0,wrong oversized tiles on drum base
+2026-12-23T04:12,8ec77e1,5,after,east-face,today,6,6.5,90,claude-opus-5-6,rebuild,code,45,thin typed inscription and coarse niche tile
+2026-12-23T04:12,8ec77e1,5,after,west-face,today,5.5,6,80,claude-opus-5-6,rebuild,code,5,inscription bands left without text
+2026-12-23T04:12,8ec77e1,5,after,court,today,5.5,6,80,claude-opus-5-6,none,,0,oversized smeared paving
+2026-12-23T04:12,8ec77e1,5,after,square,today,5.5,6,80,claude-opus-5-6,new,code,45,mannequin people and blurred paving
+2026-12-23T04:12,8ec77e1,5,after,clock-tower,today,5.5,6.5,85,claude-opus-5-6,refine,code,5,blurred check instead of star mosaic
+2026-12-23T04:12,8ec77e1,5,after,tomb-chamber,today,5.5,6,85,claude-opus-5-6,rebuild,code,35,mirror work reads as gravel
+2026-12-23T04:12,8ec77e1,5,after,zarih,today,6,6.5,85,claude-opus-5-6,none,,0,dull metal and cartoon rosettes
+2026-12-23T04:12,8ec77e1,5,after,south-hall,today,5.5,6,80,claude-opus-5-6,refine,code,10,dark noisy mirrors and bucket capitals
+2026-12-23T04:12,8ec77e1,5,after,side-porticos,today,5.5,6,75,claude-opus-5-6,none,,0,motifs too large and gilded door missing
+2026-12-23T04:12,8ec77e1,5,after,mosque-outside,today,5.5,6,80,claude-opus-5-6,none,,0,side wall marble instead of brick
+2026-12-23T04:12,8ec77e1,5,after,mosque-inside,today,3,3,15,claude-opus-5-6,none,,0,empty white box
+2026-12-23T04:12,8ec77e1,5,after,north-hall,today,2.5,2.5,10,claude-opus-5-6,none,,0,empty white shell
+2026-12-23T04:12,8ec77e1,5,after,seminary,today,5.5,6,80,claude-opus-5-6,none,,0,flat wallpaper vaults and fake kufic
+2026-12-23T04:12,8ec77e1,5,after,library,today,5.5,6,70,claude-opus-5-6,none,,0,flat light and opaque yellow panels
+2026-12-23T04:12,8ec77e1,5,after,museum,today,5.5,6,70,claude-opus-5-6,none,,0,few generic exhibits
+2026-12-23T04:12,8ec77e1,5,after,observatory-roofs,today,5,5.5,65,claude-opus-5-6,none,,0,token shutter and bare main roof

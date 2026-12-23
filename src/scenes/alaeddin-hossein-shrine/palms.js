@@ -28,6 +28,13 @@ function frond(n = 54) {
   for (let i = 0; i < 5; i++) { const a = at(i / 5), b = at((i + 1) / 5), w = 0.014 * (1 - i / 6); tri([-w, a[1], a[2]], [w, a[1], a[2]], [0, b[1], b[2]], 1.25); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
 }
+// grown date palms on their own trunks: [[x, z, trunk height], ...] (yard-trees.js)
+export function datePalms(ctx, L) {
+  const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(40), new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';
+  for (const [x, z, h] of L) { const n = Math.round(h / 0.2); for (let i = 0; i < n; i++) { B.add(M.soffit, new CylinderGeometry(0.24, 0.21, 0.22, 9).rotateY(i).translate(x, i * 0.2 + 0.1, z)); for (let k = 0; k < 6; k++) { const a = (k + i * 0.5) / 6 * Math.PI * 2; B.add(i % 3 ? M.stub : M.soffit, new CylinderGeometry(0.03, 0.08, 0.24, 4).rotateX(0.55).translate(0, 0.14 + i * 0.2, 0.24).rotateY(a).translate(x, 0, z)); } }
+    for (let i = 0; i < K; i++) { const e = i / K, l = 2.7 * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, h + 0.05, z); o.rotation.set(0.82 - 2.2 * Math.pow(1 - e, 0.85) + R(-0.16, 0.16), i * 2.39996 + R(-0.35, 0.35), R(-0.25, 0.25), 'YXZ'); o.scale.set(l * R(0.75, 1.05), l * R(0.6, 1.35), l); o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)).multiplyScalar(0.72 + 0.36 * (1 - e)); if (e > 0.93) c.setRGB(1.35, 1.05, 0.62); im.setColorAt(q++, c); } }
+  im.castShadow = im.receiveShadow = true; im.userData.noCollide = true; G.add(im, B.group()); return G;
+}
 export function build(ctx) {
   const { M, U } = shared(ctx), G = new Group(), r = rng(77), R = (a, b) => a + (b - a) * r(), B = new Bag('tubs'), B2 = new Bag('trunks'); G.name = 'palms';
   // the tubs (tubs.js), each with a young palm of its own size: a few upright fronds, no two alike
@@ -49,8 +56,8 @@ export function build(ctx) {
   G.add(B.group());
   const N = trees3d(undefined, true), T = trees3d(undefined, false), near = [], leaf = [], sun = SUN_DIR.clone(), mk = (k, x, z, h, t, y = 0) => ({ kind: k, x, y, z, h, tint: t, nk: 0.8 });
   for (const [x, z] of POTS.urns) near.push(mk('ball', x, z, 0.72, [0.1, 0.16, 0.06], 0.86)); for (const [x, z] of POTS.troughs) leaf.push(mk('bush', x - 0.3, z, 0.55, [0.2, 0.26, 0.09], 0.34), mk('bush', x + 0.3, z, 0.5, [0.22, 0.26, 0.1], 0.34));
-  near.push(mk('cypress', 27.5, 47, 9.5, [0.1, 0.145, 0.075]), mk('cypress', 16.5, 46, 8, [0.1, 0.14, 0.07]), mk('pine', 21, 44, 9.8, [0.105, 0.135, 0.06]), mk('pine', 33, 41, 10, [0.105, 0.135, 0.06]), mk('cypress', -8, 90, 8.5, [0.1, 0.14, 0.07]), mk('cypress', 4.5, 81.1, 8.6, [0.075, 0.125, 0.06]), mk('cypress', 4.46, 81.14, 8.3, [0.07, 0.115, 0.055]), mk('cypress', 4.54, 81.08, 7.6, [0.08, 0.13, 0.06], 0.3), mk('cypress', 15, 92, 8, [0.1, 0.14, 0.07]), mk('pine', -47, 26, 10, [0.105, 0.135, 0.06]), mk('pine', 43, -5, 9, [0.105, 0.135, 0.06]));
-  for (const [x, z, h] of [[8, 58, 5.5], [14, 61, 6.5], [19, 60, 5.5], [12, 67, 6], [18, 67, 6], [-50, 68, 7], [-46, 76, 7], [-52, 88, 8], [-42, 96, 6], [38, -12, 7], [46, -10, 6], [38, -77, 6], [52, 14, 6], [24, 44, 6], [62, 40, 7], [40, 96, 7]]) leaf.push(mk(r() < 0.5 ? 'ash' : 'locust', x, z, h, [R(0.15, 0.2), R(0.2, 0.25), 0.08]));
+  near.push(mk('cypress', 27.5, 47, 9.5, [0.1, 0.145, 0.075]), mk('cypress', 16.5, 46, 8, [0.1, 0.14, 0.07]), mk('pine', 21, 44, 9.8, [0.105, 0.135, 0.06]), mk('pine', 33, 41, 10, [0.105, 0.135, 0.06]), mk('cypress', -8, 90, 8.5, [0.1, 0.14, 0.07]), mk('cypress', 4.5, 81.1, 8.6, [0.075, 0.125, 0.06]), mk('cypress', 4.46, 81.14, 8.3, [0.07, 0.115, 0.055]), mk('cypress', 4.54, 81.08, 7.6, [0.08, 0.13, 0.06], 0.3), mk('cypress', 15, 92, 8, [0.1, 0.14, 0.07]), mk('pine', -47, 26, 10, [0.105, 0.135, 0.06]));
+  for (const [x, z, h] of [[8, 58, 5.5], [14, 61, 6.5], [19, 60, 5.5], [12, 67, 6], [18, 67, 6], [-50, 68, 7], [-46, 76, 7], [-52, 88, 8], [-42, 96, 6], [24, 44, 6]]) leaf.push(mk(r() < 0.5 ? 'ash' : 'locust', x, z, h, [R(0.15, 0.2), R(0.2, 0.25), 0.08]));
   leaf.push(mk('bush', 6.6, 44.3, 1.3, [0.2, 0.25, 0.09], 0.5), mk('bush', 9.8, 44.4, 1.5, [0.18, 0.24, 0.08], 0.5), mk('bush', 12.8, 41, 1.3, [0.2, 0.25, 0.09], 0.5), mk('ash', -3.2, 32.2, 5.4, [0.1, 0.17, 0.05]), mk('ash', -3.05, 32.05, 4.9, [0.12, 0.19, 0.055]), mk('bush', -3.2, 32.1, 3.6, [0.09, 0.15, 0.045], 2.0));   // the orange tree inside the gate, dense and 5.3 m tall (bl08, nd22)
   B2.add(M.stub, new CylinderGeometry(0.1, 0.14, 2.4, 9).translate(-3.1, 1.2, 32.1));
   // shrubs fill the raised bed and hide the palms' trunks (bl07, bl08)

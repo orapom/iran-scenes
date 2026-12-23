@@ -26,8 +26,8 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Side porticos (east, west) | ground | bl14, ls27 (C) | yes | - | whole, a shoe desk in both (seen in one) | wall medallions one by one; the offices behind the glass screens |
 | Kilim curtain, partitions, bookcases, stands, screens | ground | ls29, ls30, fk0, rf00, nd18 (C) | yes | - | first set | clock panel, notice frames, chairs |
 | Basement or crypt | - | nothing found | no | - | - | not added |
-| Mosque, outside | outside | mh-05, ap-mosque-1, ap-mosque-2, mh-12, bl07 (C); east wall D | yes | whole | pass 3: built anew: three arches, not four, latticed doors, steps, rendered north wall, blind arches to the south | spandrels, walnut leaves and fans after ap-mosque-1; the medallions' words (not legible); east wall (no photo) |
-| Mosque, inside | ground | nothing found in three searches (D) | envelope only | - | pass 3: bare walls, real doors and windows | everything inside it |
+| Mosque, outside (pass 6: roof with twelve metal domes, two high windows in the east wall after ms2) | outside | mh-05, ap-mosque-1, ap-mosque-2, mh-12, bl07 (C); east wall D | yes | whole | pass 3: built anew: three arches, not four, latticed doors, steps, rendered north wall, blind arches to the south | spandrels, walnut leaves and fans after ap-mosque-1; the medallions' words (not legible); east wall (no photo) |
+| Mosque, inside | ground | ms2 (C: solved); satellite for its domes | yes, walked | - | pass 3: bare walls | pass 6: whole: six columns, brick vaults with hooked corners, twelve domes, stone, windows, carpets, fans, bookcase, screen; not known: its prayer niche, the west and south walls from inside, posters left out |
 | Clock tower | outside | bl07, nd17, nd20, c2017-3 (C) | yes | whole | cream render, dark tile frames, sign box; pass 3: open arches with pierced green screens, two tiles by turns, black clocks, louvred room, the board with its words (c2017-3) | pass 4: tile frames on the south face only, plain north and east faces, near-white render; published height 24 m, built 23.1 (photos); west face (no photo) pass 5: green light behind the screens, lit dials |
 | Clock tower, inside | ground | nothing found (D); its door mh-16 | envelope only | - | pass 3: the base's room, the hollow shaft | floors and stair, if any |
 | Seminary, court and garden | ground | ap-seminary-1, ap-seminary-2, mh-16 (C); satellite (B) | yes, walked | whole | pass 3: built anew: tiled bays, pool with water, trees, shrubs, vine on its trellis, both tile patterns, curtained doors, lamps; way in by three steps, the wall to the court with its stair | pass 4: the cut corner with its tile panel (ap-seminary-1), its square Kufic not read; number of bays; three outer walls |
@@ -36,26 +36,31 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Museum | raised ground | ap-museum (C; place D) | yes, walked | - | pass 3: whole; glass with edges and reflections | pass 4: two-handled jar, candlesticks of glass, cards, framed sheets, air conditioner, veined marble; each object's own shape; which floor (the film: upper) |
 | Observatory | roof of the north hall | ap-observatory; satellite, ap-air-262, ap-air-052 for its place (C) | outside | - | - | pass 4: drum, steel dome, low building; its inside (no picture), its door (D) |
 | Stone-carving workshop | behind the shrine | ap-workshop | no | - | - | its caption says only "behind the shrine": place not known |
-| East building | outside | satellite (B, D) | envelope | walls | - | everything but its outline |
+| East building | outside | satellite (B, D), v-v7203t2-155 | envelope | walls | - | everything but its outline |
 | Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | pass 3: walked, by the hatch of the east stair; pass 4: the hut under its blue sheet, four white canopies, cooling towers, ducts |
 | Entrance cabins, canopy | ground | bl07, bl08, nd22, samanu-20 (C, D) | yes | two plain boxes | - | pass 3: grilled door, open doorway, windows, signs, panels, gable roofs, framed canopy; clear curtains; open: wording of the panels, cameras pass 5: board with 17:80, cameras, cables |
 | Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs, one calm buff, granular (mh-16) | wet sheen and worn edges (bl07) pass 5: worn, pecked paving, stains; stays dry |
 | Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves; pass 3: garlanded tubs, upright uneven young palms, dense full crowns on scaly trunks | years mixed; the fountain of 2008 is gone pass 5: orange tree, pine, shrubs, thuja tubs; motorcycles, barriers, flags (square.js) |
 | Street side: two portals, fountain arch, railing, setts | outside | bl10, bl01 (C), satellite for the places (C, D) | yes | - | - | pass 5: whole; its line a metre or two unsure; small red line of words on the west portal not legible; street furniture and traffic |
 | Visitors, pigeons | - | nd22, nd10, fk3 | yes | first set | pilgrims and people at prayer inside | coarse chadors near by (shared library) pass 5: ring of men, sitting people, rows at prayer |
-| Streets, houses | outside | OSM (B, D) | blocks | first set | - | real house fronts |
-| East court: paving, walls and gates to the street | outside | satellite, bl18 (B, D) | no: bare paving and a few trees only | - | - | pass 5: on the map as not built; everything |
-| East court: round planted bed, about 18 m across | outside | satellite (B) | no | - | - | no photo yet |
-| Walled strip by Sheikh Ruzbehan street | outside | satellite (B) | no | - | - | what it is |
-| Long building with a blue roof by the street | outside | satellite (B) | no | - | - | what it is; every face |
-| Ground north of the halls | outside | satellite (B) | no | - | - | what stands there today |
-| Strip and lane west of the halls | outside | satellite (B) | no | - | - | whether it is a court of the shrine |
-| Sheikh Ruzbehan street | outside | OSM (B) | no (plain ground) | - | - | pavements, trees, traffic, fronts |
-| Car park east of that street | outside | OSM node 6367593220, satellite (B) | no | - | - | bays, booth, cars |
-| Car park beside the square | outside | OSM way 836745689, satellite (B) | no | - | - | same |
+| East court: ground, low walls, lamps, trees, benches | outside | satellite (B), v-kwn93s7-105..114, v-v7203t2-155, v-jKi5c-12, -282 (C) | yes, walked | - | - | pass 6: whole; joints of the ground, which trees; mourning arches and flags of Muharram not shown |
+| East court: round planted bed | outside | satellite (B), v-kwn93s7-105, v-vwb408k-105.2 (C) | yes | - | - | pass 6: rim, paths, trees; what the small round thing in it is |
+| East court: brick terrace, iron fence, white house | outside | satellite (B), v-kwn93s7-48, -102 (C) | yes; the house outside only | - | - | pass 6; the house's faces (no photo) |
+| East court: stalls under light roofs, rooms along the wall, container | outside | satellite (B), v-kwn93s7-60 for the kind (D) | yes, outside only | - | - | pass 6; every face |
+| East court: wall of sheets to the street | outside | v-kwn93s7-107, -112 (C), line B | yes | - | - | pass 6; its gates |
+| Yard of cut stone (the carving workshop?) | outside | satellite (B), ap-workshop (D for the place) | yes, walked | - | - | pass 6; what stands in it, from the ground |
+| Long building with a blue roof | outside | satellite (B) | outside only | - | - | pass 6: outline, roof; faces D |
+| Two unfinished shafts at the halls' north corners | outside | v-r66wz0z-32.6, v-f808m1q-161, bl18 (C) | yes | one | - | pass 6: the western one added, both eight-sided; how they are broken off |
+| Ground north of the halls | outside | satellite (B) | yes, walked | - | - | pass 6: sand, wall, containers, scaffold, palm; the halls' north face (no photo) |
+| Strip west of the halls, blue lean-to, lane | outside | satellite (B), v-jKi5c-282 | yes, walked | - | - | pass 6; heights, the houses' walls |
+| Sheikh Ruzbehan street | outside | OSM, satellite (B) | yes, walked | - | - | pass 6: road, pavement, trees, lamps, cars; no picture from the ground; the houses' fronts |
+| Astaneh and Hosseini streets, roundabout | outside | OSM, satellite (B), v-209IE-84..123 (C) | yes | - | - | pass 6: road, kerbs, crossings, flag poles, mast, bus shelter, cars; shops and their signs, the arcade's face |
+| Car park across the street, two smaller grounds | outside | satellite, OSM (B) | yes, walked | - | - | pass 6: bays, about 55 cars, rail; booth and barrier D |
+| Roofed car park beside the square | outside | satellite, OSM (B) | yes, walked | - | - | pass 6: roof, posts, cars; roof's height |
+| Old domed building across the street | outside | satellite (B) | outside only | - | - | pass 6: outline and domes; name, age, faces |
 | Underground car park to the west | below ground | OSM, its entrance only | no | - | - | outside the precinct |
-| Houses and shops round the precinct | outside | OSM (B, D) | plain blocks | - | - | real fronts |
-| Small things of the front court (coolers, taps, shoe racks, boxes, boards) | outside | none gathered yet | no | - | - | to be searched, thing by thing |
-| Small things of the east court | outside | none gathered yet | no | - | - | same |
+| Houses and shops round the precinct | outside | OSM, satellite (B, D) | plain blocks | - | - | pass 6: 34 more outlines off the picture, a loose filling farther east; real fronts |
+| Small things of the front court | outside | bl18, mhr-33, v-f808m1q-184 (C) | partly | - | - | coolers, board, bike hoops there; white cabinets by the minaret, sign stands, the wall of pierced blocks to do |
+| Small things of the east court | outside | v-kwn93s7-48..114, bl18 (C) | partly | - | - | pass 6: bins, tubs, benches, lamps; no drinking fountain seen on any picture |
 | Small things of the square | outside | bl07, bl08, nd15, nd22 (C) | partly | - | - | pass 5: bikes, barriers, flags, tubs; coolers, kiosks, bins not searched |
 | Small things of the seminary's garden | outside | ap-seminary-1, ap-seminary-2 (C) | partly | - | - | its taps, seats |

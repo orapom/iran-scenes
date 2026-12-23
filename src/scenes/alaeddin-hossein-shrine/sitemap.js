@@ -4,6 +4,7 @@
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
+import { BED, EAST_COURT, KIOSK, LONG, NORTH as BACK, PARK_E, PARK_E2, PARK_S, RUIN, SHEDS, STRIP, TERRACE, YARD } from './precinct-plan.js';
 import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST } from './plan.js';
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
@@ -17,8 +18,8 @@ export const sitemap = {
   floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground floor' }, z: 0 }, { id: 'u', name: { fa: 'غرفه‌های بالا', en: 'Upper galleries' }, z: 6.2 }, { id: 'r', name: { fa: 'بام', en: 'Roof' }, z: 12.1 }],
   startFloor: 'g', miniSpan: 120,
   areas: [
-    a('court', 'صحن', 'The court', 'court', 'g', true, box(-34, 10.4, FRONT.z, 34.5), { part: P + 'court', label: [-22, 20], goto: go(-6, 29, -0.2, 0.22) }),
-    a('east-court', 'صحن شرقی', 'The east court', 'court', 'g', false, [[s, 21], [58, 21], [58, -103], [H.xe, -103], [H.xe, H.z0], [s, H.z0]], { part: P + 'court', label: [42, -30] }),
+    a('court', 'صحن', 'The court', 'court', 'g', true, [[-34, FRONT.z], [28, FRONT.z], [28, 21], [10.4, 21], [10.4, 34.5], [-34, 34.5]], { part: P + 'court', label: [-22, 20], goto: go(-6, 29, -0.2, 0.22) }),
+    a('east-court', 'صحن شرقی', 'The east court', 'court', 'g', true, EAST_COURT, { part: P + 'east-court', label: [36, -14], goto: go(33, 8, -0.35, 0.05) }),
     a('square', 'میدان آستانه', 'The Astaneh square', 'court', 'g', true, [[-32, 37.2], [44, 37.2], [44, 77.9], [-27.8, 77.9], [-26, 71]], { part: P + 'court', goto: go(-2, 72, 0, 0.12) }),
     a('street-front', 'پیاده‌رو و سنگ‌فرش خیابان', 'The street side: pavement and setts', 'court', 'g', true, [[-27.8, 77.9], [44, 77.9], [44, 97], [-14, 97], [-24, 83]], { part: P + 'court', nolabel: true, goto: go(-12, 90, 0, 0.15) }),
     ...GATE.frames.map(([x0, x1], i) => a(i ? 'portal-e' : 'portal-w', i ? 'سردر سنگی شرقی' : 'سردر سنگی غربی', i ? 'The east stone portal' : 'The west stone portal', 'gate', 'g', true, box(x0, x1, GATE.z - 0.45, GATE.z + 0.45), { h: 6.9, part: P + 'gate', nolabel: true, goto: go((x0 + x1) / 2, 87, 0, 0.3) })),
@@ -42,7 +43,7 @@ export const sitemap = {
     a('hall-south', 'شبستان جنوبی (درون)', 'The south hall, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -21], goto: go(19, -11.5, 1.05, 0.12) }),
     a('hall-north', 'شبستان شمالی (درون، تنها پوسته)', 'The north hall, inside (envelope only)', 'hall', 'g', false, box(NORTH_HALL.x0, NORTH_HALL.x1, NORTH_HALL.z1, NORTH_HALL.z0), { part: P + 'rooms', label: [10, -52] }),
     a('mosque', 'مسجد', 'The mosque', 'building', 'g', true, box(MOSQUE.x0, MOSQUE.x1, MOSQUE.z0, MOSQUE.z1), { h: 6.4, part: P + 'buildings', goto: go(2, 29, E, 0.06) }),
-    a('mosque-in', 'درون مسجد (تنها پوسته)', 'The mosque, inside (envelope only)', 'hall', 'g', false, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true }),
+    a('mosque-in', 'درون مسجد', 'The mosque, inside', 'hall', 'g', true, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true, goto: go(12.6, 29, E, 0.12) }),
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),
     a('clock-base', 'بنای پای برج', "The tower's base", 'building', 'g', true, box(b.x0, b.x1, b.z0, b.z1), { h: 5.4, nolabel: true, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.1) }),
     a('tower-in', 'درون پای برج (تنها پوسته)', "Inside the tower's base (envelope only)", 'room', 'g', false, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true }),
@@ -56,14 +57,23 @@ export const sitemap = {
     a('library-stair', 'پلهٔ کتابخانه', 'The stair to the library', 'stair', 'g', true, box(-34, -34 + RANGE.out, RANGE.land[1], RANGE.step[0]), { part: P + 'seminary', nolabel: true, goto: go(-31.4, 13.5, 0.4, 0.1) }),
     ...[[1, 'e', 'پلهٔ شرقی غرفه‌ها و بام', 'The east stair, to the galleries and the roof'], [-1, 'w', 'پلهٔ غربی غرفه‌ها', 'The west stair, to the galleries']].flatMap(([k, id, fa, en]) => ['g', 'u'].map((f) => a('stair-' + id + (f === 'u' ? '-u' : ''), fa, en, 'stair', f, true, box(Math.min(k * STAIR.x0, k * STAIR.x1), Math.max(k * STAIR.x0, k * STAIR.x1), STAIR.z0, STAIR.z1), { part: P + 'stairs', nolabel: true, goto: f === 'g' ? go(k * 4.5, 7.12, k > 0 ? E : W, 0.12) : { pos: [k * 4.6, 6.2, 7.0], yaw: k > 0 ? E : W, pitch: 0, level: 'u' } }))),
     a('east-building', 'ساختمان شرق مسجد', 'The building east of the mosque', 'building', 'g', false, box(EAST.x0, EAST.x1, EAST.z0, EAST.z1), { h: 6.2 }),
-    // seen on the satellite picture and OpenStreetMap, not built (places read off the picture, a few metres unsure)
-    a('east-bed', 'باغچهٔ گرد صحن شرقی', 'The round planted bed of the east court', 'garden', 'g', false, round(62, -22, 9)),
-    a('east-strip', 'محوطهٔ دیواردار کنار خیابان', 'The walled strip by the street', 'court', 'g', false, box(55, 69, -96, -51)),
-    a('east-long', 'ساختمان بلند با بام آبی', 'The long building with a blue roof', 'building', 'g', false, box(70, 79.5, -94, -45), { h: 5 }),
-    a('north-ground', 'زمین شمال شبستان‌ها', 'The ground north of the halls', 'area', 'g', false, box(-30, 50, -124, -90)),
-    a('west-strip', 'باریکهٔ غرب شبستان‌ها', 'The strip west of the halls', 'court', 'g', false, box(-34, -26.4, -88, -21)),
-    a('parking-east', 'پارکینگ شیخ روزبهان', 'The Sheikh Ruzbehan car park', 'area', 'g', false, box(91, 121, -80, -32)),
-    a('parking-south', 'پارکینگ کنار میدان', 'The car park beside the square', 'area', 'g', false, [[39.8, 40.6], [53.6, 41.2], [51.5, 84.2], [37.6, 83.5]]),
+    // the precinct (precinct-plan.js): places by three satellite pictures
+    a('east-bed', 'باغچهٔ گرد', 'The round planted bed', 'garden', 'g', true, round(BED.x, BED.z, BED.r), { part: P + 'east-court', goto: go(43.5, -24, -1.55, 0.02) }),
+    a('east-terrace', 'سکوی آجری و خانهٔ سفید', 'The brick terrace and its white house', 'area', 'g', true, box(TERRACE.x0 + 3.2, TERRACE.x1, TERRACE.z0, TERRACE.z1), { part: P + 'east-court', goto: go(47, -34, -0.5, 0.03) }),
+    a('terrace-house', 'خانهٔ سفید (تنها بیرون)', 'The white house (outside only)', 'building', 'g', false, box(...TERRACE.house), { h: 3.6, nolabel: true }),
+    a('kiosk', 'غرفه‌های سایبان‌دار', 'The stalls under light roofs', 'building', 'g', true, box(KIOSK.red[0], KIOSK.blue[1], KIOSK.red[2], KIOSK.front[3]), { h: 3, part: P + 'east-court', nolabel: true, goto: go(51, 4, 0, 0.02) }),
+    ...SHEDS.map((p, i) => a('shed-' + i, 'اتاق‌های کنار دیوار (تنها بیرون)', 'Rooms along the wall (outside only)', 'building', 'g', false, p, { h: 3, nolabel: true })),
+    a('east-strip', 'محوطهٔ سنگ‌ها (کارگاه سنگ‌تراشی؟)', 'The yard of cut stone (the carving workshop?)', 'court', 'g', true, box(STRIP.x0, STRIP.x1, STRIP.z0, STRIP.z1), { part: P + 'east-yard', goto: go(50.6, -61, 0.1, 0) }),
+    a('east-long', 'ساختمان بلند با بام آبی (تنها بیرون)', 'The long building with a blue roof (outside only)', 'building', 'g', false, LONG, { h: 4.8 }),
+    a('north-ground', 'زمین شمال شبستان‌ها', 'The ground north of the halls', 'area', 'g', true, BACK.poly, { part: P + 'back-grounds', goto: go(30, -96, 1.35, 0.02) }),
+    a('west-strip', 'باریکهٔ غرب شبستان‌ها', 'The strip west of the halls', 'court', 'g', true, [[-34, -21], [-25.8, -21], [-25.8, -88], [-36, -88], [-37.4, -57], [-37, -21]], { part: P + 'back-grounds', goto: go(-34, -24, 0, 0.03) }),
+    a('parking-east', 'پارکینگ شیخ روزبهان', 'The Sheikh Ruzbehan car park', 'area', 'g', true, PARK_E.poly, { part: P + 'car-parks', goto: go(94.6, -36, 0, 0) }),
+    a('parking-east-2', 'زمین‌های پارک جنوبی', 'The smaller parking grounds', 'area', 'g', true, PARK_E2.poly, { part: P + 'car-parks', nolabel: true, goto: go(88, -18, -0.7, 0) }),
+    a('parking-south', 'پارکینگ سرپوشیدهٔ کنار میدان', 'The roofed car park beside the square', 'area', 'g', true, PARK_S.poly, { h: 4.4, part: P + 'car-parks', goto: go(44, 41, S, 0) }),
+    a('old-domes', 'بنای کهنهٔ گنبددار (تنها بیرون)', 'The old domed building (outside only)', 'building', 'g', false, RUIN.poly, { h: 4.2 }),
+    a('blue-yard', 'حیاط سرپوشیدهٔ کنار خیابان', 'The covered yard by the street', 'court', 'g', true, YARD, { part: P + 'streets', nolabel: true, goto: go(55.6, 20, S, 0.02) }),
+    a('pavement-east', 'پیاده‌روی خیابان شیخ روزبهان', 'The pavement of Sheikh Ruzbehan street', 'area', 'g', true, [[64.4, 0], [71, 0], [79.4, -45], [79, -110], [75, -110], [75.6, -45], [74.4, -41]], { part: P + 'streets', nolabel: true, goto: go(73, -24, -0.2, 0.03) }),
+    a('parking-under', 'پارکینگ زیرزمینی بین‌الحرمین (ورودی)', 'The underground car park of the arcade (its way in)', 'gate', 'g', false, box(-111, -104, 30, 37)),
     a('entrance', 'ورودی صحن', 'The way into the court', 'gate', 'g', true, box(-12.4, -4.6, 33.2, 37.2), { h: 3.3, part: P + 'court', goto: go(-8.4, 43, 0, 0.12) }),
     a('gallery-e', 'غرفه‌های شرقی', 'The east galleries', 'hall', 'u', true, box(3.46, 10.04, 8.7, 12.2), { part: P + 'front', goto: { pos: [4.8, 6.2, 10.3], yaw: E, pitch: 0.02, level: 'u' } }),
     a('gallery-w', 'غرفه‌های غربی', 'The west galleries', 'hall', 'u', true, box(-10.04, -3.46, 8.7, 12.2), { part: P + 'front', goto: { pos: [-4.8, 6.2, 10.3], yaw: W, pitch: 0.02, level: 'u' } }),
@@ -75,7 +85,7 @@ export const sitemap = {
   paths: [
     { id: 'street-w', name: { fa: 'خیابان حسینی', en: 'Hosseini street' }, kind: 'street', floor: 'g', width: 9, line: [[-22.3, 109.2], [-28.9, 82.4], [-35.2, 68.4], [-43, 56.3], [-50.7, 45.9], [-67, 32.6], [-86.9, 22.7]] },
     { id: 'street-s', name: { fa: 'خیابان آستانه', en: 'Astaneh street' }, kind: 'street', floor: 'g', width: 14, line: [[-10.8, 114.5], [25.3, 112.6], [56, 114.8], [105.2, 123.5]] },
-    { id: 'street-e', name: { fa: 'خیابان شیخ روزبهان', en: 'Sheikh Ruzbehan street' }, kind: 'street', floor: 'g', width: 12, line: [[56, 114.8], [61.7, 47], [65.1, 35.3], [76.4, -9.1], [82.4, -32.9], [81.4, -105.9]] },
+    { id: 'street-e', name: { fa: 'خیابان شیخ روزبهان', en: 'Sheikh Ruzbehan street' }, kind: 'street', floor: 'g', width: 12, line: [[57, 100], [59, 70], [60.8, 46], [64, 34], [68.8, 20], [73.9, 0], [78, -20], [82.3, -45], [83, -70], [82.4, -105.9]] },
   ],
   sources: ['OpenStreetMap contributors, ODbL 1.0'],
 };

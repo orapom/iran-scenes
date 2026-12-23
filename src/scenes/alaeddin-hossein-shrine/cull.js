@@ -4,7 +4,7 @@
 // roofs) everything is drawn. The first cell is the set view itself, and holds only while one looks that way. People and birds move, so they are never listed.
 import { CELLS, NAMES } from './unseen.js';
 
-export const SKIP = ['visitors', 'pigeons', 'pilgrims'];
+export const SKIP = ['visitors', 'pigeons', 'pilgrims', 'traffic'];
 // every mesh of the parts, by a name that is the same each time: part/group/material, and a number where that repeats
 export function named(P) {
   const L = new Map(), n = {};

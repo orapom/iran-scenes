@@ -129,3 +129,6 @@ P4 complete
 04:03 P5 PUBLISHED 8ec77e1 and seen live by day and night (opening view, dome from inside, street gate, east face, gallery), no errors; measured calm (load 8-15): opening view 7.1 ms by day, 7.2 by night, chip 4.4 and 4.8; 6 ms not reached
 04:03 P5 cleaned up: servers 8233 and 8234 stopped, dist-alaeddin, .work/old and this pass's test pictures deleted. Left: dist-codexrev-alaeddin (not made in this pass). Next, pass 6: the owner's order at the top of TASK.md, evidence first
 P5 complete
+04:13 P6 start: brief, guide, notes, parts and the review after pass 5 read; evidence first (owner's order)
+04:44 P6 evidence: 90 new references with their rows (18 videos of a video site, news photos, a sharper satellite picture and three dated older ones); mosque inside, hall's south wall, reading rooms found; north hall: nothing; NOTES 70-94, PLAN, PARTS written
+04:44 P6 east court, stone yard, streets, car parks, north ground, west strip, cars built; day and night looked at; hidden-mesh lists, map jumps and flood fill running

@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, first step: new evidence, the whole east court, the streets and the car parks
+- **Reviewed by:** the independent scores after pass 5 (`reviews/2026-12-23-scores-after-pass5.md`), which open this pass; the owner's order (every court, the car parks, the streets around) comes before its list of faults.
+- **Evidence:** 90 new references: frames of 18 videos (drone flights of about 2015, 2018, 2022 and 2025, ceremonies, a drive round the square, the east court on a night of Muharram 2026), news photos of 2018-2026, a sharper satellite picture and three
+  dated older ones. For the first time inside the **mosque**, the whole **south wall of the mirrored hall**, and the **library's reading rooms** (NOTES.md 70-94). Nothing for the north hall.
+- **How many courts:** two and the seminary's garden; the wide ground the articles put in the west lies in the east (NOTES.md 71).
+- **East court** (was bare paving): screed and asphalt on their crooked outlines, low white walls, round bed, brick terrace behind its iron fence, stalls, rooms, sheet wall to the street, lamps, trees, walkable to its north end; behind it the yard of cut stone
+  and the long building under blue sheet.
+- **Streets and car parks:** Sheikh Ruzbehan street with its bend, leaf-strewn pavement and trees; Astaneh and Hosseini streets with the roundabout, crossings, flag poles, mast, bus shelter; the car park with three rows, two smaller grounds, the roofed one beside
+  the square; about 130 cars of four kinds, twelve of them driving, with their lamps by night; the old domed building across the street.
+- **Halls:** the second brick shaft at the north-west corner; the ground to the north and the strip to the west with its blue lean-to. **City:** 34 houses the map lacks.
+- **Mosque inside** (was an empty white box): built whole after the one photograph, whose camera was solved from its columns; its roof has its twelve metal domes now and its east wall the two high windows seen in that picture.
+- **Map, PARTS.md, PLAN.md** follow; what is built outside only stays «not built» on the map. The sun's shadow follows one who walks out of the front court.
+- **Left:** see PARTS.md; next: the hall's south wall, the library's reading room.
+
 ## 2026-12-23: pass 5 closed: the orchestrator's points on its first two steps, the true state of the map
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass5-first-step-orchestrator.md`, `reviews/2026-12-23-pass5-second-step-orchestrator.md`), all nine points acted on. **Codex: unavailable.**
 - **Hidden inner dome, the cause:** `make-unseen.mjs` drew every part at once, so the roof, which the scene itself hides for an eye in the tomb, stood before the dome. It now shows and hides the parts for each eye as the scene does;

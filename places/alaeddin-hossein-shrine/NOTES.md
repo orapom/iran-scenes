@@ -164,6 +164,45 @@ Hut under a blue and white sheet, x -3..3.6, z -24..-20; four white ridged canop
 | 66 | Canopy's board | white on deep blue: 17:80 «رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ ... سُلْطَانًا نَصِيرًا», a round mark and a leaf at each end, a small plate under the ridge (not legible) | C | bl02 (nearly whole), bl08 (first half) |
 | 67 | Mixed years | cabins and board of bl07/bl08, tower board of 2017 (c2017-3), lamp strings of 2025, barriers of bl08, motorcycles of nd15 stand together: the square of the last ten years, not of one day | - | - |
 
+## The precinct from above
+Measured in pass 6 on three satellite pictures, each turned by 27.4 degrees into the scene's frame under a metre grid: 0.13 m a pixel, winter, marked 2026 (ours for "today"); 0.26 m, summer; 0.26 m, autumn. On the first
+the ground agrees with OpenStreetMap to about 0.5 m; tops lean to the west-south-west by a third of their height, so only feet are read. Every number is in `src/scenes/alaeddin-hossein-shrine/precinct-plan.js` (B for places, D for heights).
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 70 | Courts | two: the front court, paved in pale stone (62 m wide, 24 m deep before the front), and the east court along the halls, 123 m long, 20 to 46 m wide, on crooked lines; plus the seminary's garden court. | B | satellite |
+| 71 | «Western court, once a graveyard» of the articles | west of the shrine there is only the seminary and a strip 6-11 m wide; the wide open ground lies on the **east**. The articles repeat one older text; the pictures of 2015-2026 all show the same, so today's wide court is the east one and the old text is taken as a slip of the side, or an older state (unsure) | B, D | tasnimnews 1561018; satellite, four dates |
+| 72 | East court, ground | pale screed; darker asphalt in a band at z -65..-57 and on both sides of the low walls (dry and clearly black on the drone frame of 2022) | B, C | satellite, v-v7203t2-155 |
+| 73 | Low white walls | two that turn corners, about 0.35 m thick, 0.5 m high | B, D | satellite, v-jKi5c-12 |
+| 74 | Round bed | 16.6 m across, middle x 56, z -23; stone rim a sitting height; laid out after 2020 and before June 2022 | B, C | satellite (2020: none; 2022: there), v-kwn93s7-105 |
+| 75 | Brick terrace | x 46..67, z -50..-39, reddish herringbone, one step up, on its south and west edge a stone kerb with an iron fence of heart scrolls; a white house on it | B, C | satellite, v-kwn93s7-48, -102 (that this is the fence's place: C) |
+| 76 | Stone yard, long building | yard x 48.6..64.4, z -99..-54 behind a wall that throws a 2 m shadow, full of pale blocks; blue sheet roof 9 m wide, 54 m long, following the street; both absent on the archive picture of 2015, there in 2020 | B | satellite |
+| 77 | Carving workshop | «in the grounds behind the shrine», since 1381 solar: taken for that yard, the only one with stone in it (deduction, D) | A, D | ap-workshop's caption |
+| 78 | Wall to the street | pale sheets between posts, cold lamps on it, about 2.7 m | C | v-kwn93s7-107, -112; line B |
+| 79 | Two brick shafts | at the halls' north corners, unfinished, about 26 m, narrowing upward | C | v-r66wz0z-32.6, v-f808m1q-161, bl18 (until pass 5 only the eastern one was built) |
+| 80 | Old domed building | x 89..120, z 3..22: a low block with at least five small domes, each with an eye in the top like a bath's, and a sheet-metal dome 6 m across; name and use not known | B | satellite |
+| 81 | Things beside the walls | ground north of the halls: sandy, containers, scaffold; west wall: a lean-to of blue sheet 44 m long | B | satellite |
+
+## The streets
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 82 | Sheikh Ruzbehan street | carriageway 6-6.5 m, bending with the court by 21 degrees; pavement on its west side 6-7 m wide under a row of broadleaves, covered with leaves in winter | B | satellite, OSM way 135418810 |
+| 83 | Car park across it | 25 x 49 m, three rows across, about 60 cars; two smaller grounds south of it | B | satellite, OSM node 6367593220 |
+| 84 | Car park beside the square | 13.5 x 43 m; since 2020 under a vaulted dark sheet roof 13 x 33 m | B | satellite (archive 2015 open, 2020 roofed), OSM way 836745689 |
+| 85 | Roundabout | 15 m across, low kerb painted yellow | B, C | satellite, v-209IE-90 |
+| 86 | Before the square | two cypresses, a row of white flag poles, two tall ones, a lattice mast, red bollards | C | v-209IE-91.5..102 |
+| 87 | Cars | mostly white; small boxy saloons, longer saloons, hatchbacks, old pickups, yellow taxis | C | v-209IE-0..123 |
+
+## The rooms, new evidence of pass 6
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 88 | Mosque, inside | six round stone columns in two rows, so 3 by 4 bays, as the twelve shallow domes on its roof; capitals flare from round to square; pointed arches; corners filled with raised brick lines; domes plastered; walls of cream glazed brick with green joints over 1.2 m of veined green stone; small windows with pierced white grilles in brown frames, high up; white tie rods, fans, cream carpets; a bookcase, a screen on the east wall | C | ms2 (2026): solved from the columns' spacing: lens 843 px of 1280, neck 2.3 m, capital's top 3.65 m, wall arches 5.2 m |
+| 89 | That ms2 is the mosque | the news story says only «the shrine»; the plan (3 x 4 bays), the roof's domes and the two high windows in the end wall fit no other room | C | ms2, satellite |
+| 90 | Mirrored hall's south wall | mirrored square piers on carved pale marble, free before a wall of brick and tile in two storeys, five bays on each side of a middle niche in amber glass; carved wooden doors beside the niche, through one of them one sees the zarih at once: so the hall adjoins the tomb | C | v-574Ih-63, -126, -153; v-3m9J8-53, -63, -171; v-msi8ag9-12 |
+| 91 | Mirrored hall's end walls | one with three wide bright doors and a small window on each side; the other with two dark arches, a stage between them | C | int2015-2, v-574Ih-72, -126, v-msi8ag9-36 |
+| 92 | Green band | an inscription in brown on pale green over the north doors (the words not taken over: only parts legible) | C | v-3m9J8-9, -36; ag-05 |
+| 93 | Library | reading room of booths, a second room with a lending desk of striped wood, tables edged in tile, a globe; square white pillars, tube lamps, pale floor with dark lozenges; 1.6 m paneling | C | v-jabx1a3-0..26.6 |
+| 94 | North hall | nothing new: no picture of it is known | - | - |
+
 ## Planting
 Young date palms in grey tubs (about 1 m high and 1.4 m across the rim, garlands hanging round them in relief: bl07, bl08; palm crowns about as high as the tub, upright and thin), bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
 samanu-10); clipped balls in stone urns along the front (c2017-1). Species judged from the photos.

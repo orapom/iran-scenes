@@ -57,7 +57,7 @@ seminary's court, the library and the museum (the shrine's own film, a news repo
 - **Upper galleries** (C): two bays each side, 2.64 m wide, 2.6 m deep, floor 6.2; an arch from bay to bay and a window at the outer end (c2018).
 - **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the masonry south of the square (from z 5.3; its outline is D
   already), two lanes 1.1 m wide, 24 risers of 25.8 cm to the galleries; the east one 24 more of 24.6 cm to a hatch in the roof. Where the real stairs are is not known.
-- **Mosque** (outside C, inside D): floor 0.85, ceiling 5.75, walls 0.5 m; its real doors and windows, plain plaster, no furniture.
+- **Mosque** (C, by ms2): floor 0.85, 4 by 3 bays of 4.4 x 4.5 m, columns 0.5 m thick, necks at 2.3, arches from 3.6 to 5.05, wall arches to 5.2, rings of the domes at 5.55, crowns 6.2 over the floor.
 - **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; that no column stands in it is not claimed: none is known.
 - **Clock tower** (D inside): the base as one room with the court's white door (mh-16), the shaft hollow above it; its floors and stair are not known.
 - **Library and museum** (look C, place and size D): the seminary's east range, x -39.2..-34.45, floor 1.9: library z -4..8.7, museum z -9.3..-4.3.
@@ -75,7 +75,7 @@ from below): counted brick by brick, see NOTES.md, "Dome".
 ## The halls
 Outline B: x -25.8 to 25.2, z -8.5 to -88.4. Eave 12.55 (C). Three buttresses 3 m wide on the east wall, at about
 z = -18.5, -46.5, -74.5 (C for the first, D for the others); the west wall is taken as its mirror image (D); the north
-wall D. A tall slab at the north-east corner, x 22.8, z -86.7, about 26 m (C, D for its foot).
+wall D. Two unfinished brick shafts at the north corners, x 24.6 and -25.9, z -84, about 26 m (C, their feet D).
 
 ## Round the court
 Mosque: OSM way 974580102 and the solved photo c2015-masjed: x 10.5-29, z 21.8-36.3, eave 6.4 (B, C). West wall four
@@ -85,13 +85,18 @@ to 24.4, garden court inside (B), height 5.6 (D), wall bays D. East building: ou
 
 ## The square
 Paving, planting, tubs, benches after bl07, nd22 and the satellite picture (C, D). Cabins at z = 34.2-36.7 as in bl07 (C).
-The stone portal frames and the channel fountain farther south (nd17, nd20, bl10) are not built yet.
+
 
 ## Over the roof
 The greeting: 14.6 m long, 12.9-14.8 high, at z = 11.4 (C). Strings of lamps from the balconies to the dome (c2015-minaret).
 
 ## Surroundings
 Houses: outlines OpenStreetMap, heights D. Beyond 230 m plain blocks without a source for each. Ridges: shapes D.
+
+## The precinct
+Courts, streets, car parks and grounds of pass 6: every line in `precinct-plan.js`, read off three satellite pictures in the scene's frame; the facts and their grades in NOTES.md ("The precinct from above", "The streets").
+Nothing there is square: the street bends by 21 degrees along the east court, the long building follows it, the car park's sides differ by 1 m, the north wall runs 4 degrees off the halls.
+Heights are D: walls by the length of their shadows (yard wall 2.4 m), roofs by the usual storey. Faces of the white house, the long building, the sheds and the old domed building are on no photo: plain render and brick only.
 
 ## The viewpoint
 From photo bl07's solved camera: 4 m left of the axis, 65 m from the front, so that the clock tower stands on the left and

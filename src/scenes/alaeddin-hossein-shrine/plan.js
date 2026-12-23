@@ -21,5 +21,4 @@ export const MOSQUE = { x0: 10.5, x1: 29, z0: 21.8, z1: 36.3, h: 6.4 };
 export const CLOCK = { x0: -30.3, x1: -25.45, z0: 27.2, z1: 32.05, h: 19.6, top: 22.5, base: { x0: -31, x1: -19.6, z0: 24.5, z1: 32.1, h: 5.4 } };
 export const WEST = { x0: -63, x1: -34, z0: -20.5, z1: 24.4, h: 5.6, court: [-55.5, -41, -14, 7.5] };   // the old seminary round its garden
 export const EAST = { x0: 37.5, x1: 54.8, z0: 21.3, z1: 36.5, h: 6.2 };
-export const STACK = [22.8, -86.7, 26.3];   // the tall slab at the hall's north-east corner: x, z, height
 export const VIEW = { pos: [-4.2, 3.2, 77], look: [-4.6, 13.0, 0], fov: 40 };

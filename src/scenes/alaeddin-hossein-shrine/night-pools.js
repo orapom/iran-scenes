@@ -32,3 +32,20 @@ export function pools(m, S, gain = 1.6) {
     totalEmissiveRadiance += diffuseColor.rgb * texture2D(uPool, (vPl - vec2(${X0.toFixed(1)}, ${Z0.toFixed(1)})) / ${SPAN.toFixed(1)}).rgb * uPoolN * ${gain.toFixed(2)};`); };
   m.customProgramCacheKey = () => key + '-pools-' + gain; return m;
 }
+
+// The same for the grounds farther out, east court, street and car parks: a coarser picture (kwn93s7: warm lamps on the court, a cold one on
+// the south wall); the lamps stand where east-court.js and streets.js set them
+const YX = -60, YZ = -140, YS = 250, YARD_LAMPS = [
+  [33, -22, 15, 15, '255,178,96', 0.75], [45, 3, 13, 12, '255,178,96', 0.62], [38, -46, 14, 14, '255,184,108', 0.6], [40, -84, 15, 16, '255,184,108', 0.6], [30, 12, 11, 10, '255,190,120', 0.5], [56, -20, 10, 10, '255,184,108', 0.5], [52, 14, 12, 7, '206,232,255', 0.6], [54, -44, 11, 7, '255,196,130', 0.6], [0, -103, 20, 9, '255,196,130', 0.3],
+  ...[[59, 60], [66, 26], [73, 2], [78, -22], [83, -48], [83, -76], [83, -104]].map(([x, z]) => [x, z, 12, 15, '255,190,112', 0.62]), [100, -56, 20, 26, '255,206,150', 0.36], [98, -22, 14, 12, '255,206,150', 0.34], [44, 62, 9, 18, '255,206,150', 0.2], [-30, 104, 18, 14, '255,200,130', 0.5], [6, 106, 22, 12, '255,200,130', 0.5], [40, 107, 20, 12, '255,200,130', 0.5],
+];
+let YARD = null;
+export function yardPools(m, S, gain = 1.7) {
+  YARD ||= (() => { const N = 384, k = N / YS, [c, g] = canvas(N, N); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighter'; for (const [x, z, a, b, col, s] of YARD_LAMPS) { g.save(); g.translate((x - YX) * k, (z - YZ) * k); g.scale(a * k, b * k); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const t = i / 8; q.addColorStop(t, `rgba(${col},${(s * Math.pow(1 - t * t, 2) / (1 + 2.2 * t * t)).toFixed(3)})`); } g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); } const t = new CanvasTexture(c); t.wrapS = t.wrapT = ClampToEdgeWrapping; t.flipY = false; return t; })();
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey?.() || '';
+  m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.uYard = { value: YARD }; sh.uniforms.uYardN = S.U.uLamp;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vYd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYd = (modelMatrix * vec4(position, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vYd; uniform sampler2D uYard; uniform float uYardN;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    totalEmissiveRadiance += diffuseColor.rgb * texture2D(uYard, (vYd - vec2(${YX.toFixed(1)}, ${YZ.toFixed(1)})) / ${YS.toFixed(1)}).rgb * uYardN * ${gain.toFixed(2)};`); };
+  m.customProgramCacheKey = () => key + '-yard-' + gain; return m;
+}

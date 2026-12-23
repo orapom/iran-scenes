@@ -7,6 +7,7 @@ import { Bag, box, face, moulding } from './kit.js';
 import { cabins } from './cabins.js';
 import { canopy } from './canopy.js';
 import { build as curtains } from './canopy-curtains.js';
+import { PALE } from './precinct-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/court', name: { fa: 'صحن، میدان و ورودی‌ها', en: 'The court, the square and the entrances' },
@@ -15,10 +16,10 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-square', 'places/alaeddin-hossein-shrine/NOTES.md#court'],
   budget: { tris: 60000 },
 };
-export const MASTS = [[13.4, 45, 9], [-22.5, 37.5, 9], [35, 24, 10], [34, -34, 10], [34, -70, 10], [-24, 74, 9], [24, 78, 9]];
+export const MASTS = [[13.4, 45, 9], [-22.5, 37.5, 9], [-24, 74, 9], [24, 78, 9]];
 export function build(ctx) {
   const { M } = shared(ctx), B = new Bag('court'), F = new Bag('court-floor'), G = new Group(); G.name = 'court';
-  F.add(M.asphalt, new PlaneGeometry(460, 460).rotateX(-Math.PI / 2).translate(0, -0.1, 0)); F.add(M.paving, box(-34, 62, -0.09, 0, -104, 68)); F.add(M.paving, box(-28, 48, -0.09, 0, 68, 83.4)); F.add(M.setts, box(-34, 52, -0.09, -0.05, 83.4, 97)); F.add(M.render, box(-28, 48, -0.09, 0.004, 83.3, 83.55)); F.add(M.paving, box(-66, -34, -0.09, -0.02, 24.4, 36));
+  F.add(M.asphalt, new PlaneGeometry(460, 460).rotateX(-Math.PI / 2).translate(0, -0.1, 0)); for (const [a, b, c, d] of PALE) F.add(M.paving, box(a, b, -0.09, 0, c, d)); F.add(M.paving, box(-28, 34, -0.09, 0, 68, 83.4)); F.add(M.setts, box(-27, 34, -0.09, -0.02, 83.4, 98)); F.add(M.render, box(-28, 34, -0.09, 0.004, 83.3, 83.55)); F.add(M.paving, box(-66, -34, -0.09, -0.02, 24.4, 36));
   // strips of paler travertine set diagonally across the outer square (bl07)
   const strip = (x0, z0, x1, z1, w = 0.4) => { const l = Math.hypot(x1 - x0, z1 - z0); F.add(M.strip, new PlaneGeometry(l, w).rotateX(-Math.PI / 2).rotateY(-Math.atan2(z1 - z0, x1 - x0)).translate((x0 + x1) / 2, 0.004, (z0 + z1) / 2)); };
   for (let i = -3; i < 4; i++) { strip(i * 11 - 6, 38, i * 11 + 20, 70); strip(i * 11 + 12, 38, i * 11 - 14, 70); } strip(-30, 38.2, 36, 38.2);  for (const x of [-14, 0.4, 14.6]) strip(x, 13.4, x, 34, 0.3); strip(-14, 24, 14.6, 24, 0.3);

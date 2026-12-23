@@ -3,7 +3,8 @@
 // the long walls with three broad buttresses whose tall tiled niches rise over the eave, the flat roofs, the tall slab at
 // the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: south-hall.js.
 import { CylinderGeometry, Group } from 'three';
-import { HALL, ROOF, SIDE, STACK, FRONT } from './plan.js';
+import { HALL, ROOF, SIDE, FRONT } from './plan.js';
+import { SHAFTS } from './precinct-plan.js';
 import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
@@ -65,7 +66,8 @@ export function build(ctx) {
   // (the roof over the shrine has the hatch of the east stair, stairs.js, with a low curb round it)
   const O = new Bag('roof'), hx = [STAIR.a, STAIR.x1], hz = [STAIR.z0, STAIR.zm[0]], zf = FRONT.z - 0.3; for (const [a, b, c, d] of [[-SIDE.x, hx[0], H.z0 - 1, zf], [hx[1], SIDE.x, H.z0 - 1, zf], [hx[0], hx[1], H.z0 - 1, hz[0]], [hx[0], hx[1], hz[1], zf]]) O.add(M.roof, box(a, b, ROOF - 0.2, ROOF, c, d)); for (const [a, b, c, d] of [[hx[0], hx[1], hz[0] - 0.12, hz[0]], [hx[0], hx[1], hz[1], hz[1] + 0.12], [hx[1], hx[1] + 0.12, hz[0] - 0.12, hz[1] + 0.12]]) B.add(M.concrete, box(a, b, ROOF, ROOF + 0.55, c, d));
   O.add(M.roof, box(H.xw, H.xe, 12.0, 12.35, H.z1, H.z0)); O.add(M.render, box(H.xw + 2.5, H.xe - 4, 12.35, 12.6, H.z1 + 7, -33));
-  const [sx, sz, sh] = STACK; B.add(M.concrete, quads([[[sx - 1.4, 0, sz + 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz - 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [sx - 1.4, sh, sz - 1.2], [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx - 1.4, 0, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [sx - 1.4, sh, sz - 1.2], [-1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx + 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, sh, sz - 1.2], [sx - 1.4, sh, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
+  // two unfinished shafts of bare brick at the north corners, eight-sided, narrowing upward, broken off at a slant (bl18, v-f808m1q-161, v-r66wz0z-32.6)
+  for (const [x, z] of SHAFTS) { const h = 26.3, L = []; for (let i = 0; i < 8; i++) { const P = (k, y) => { const a = (k + 0.5) * Math.PI / 4, r = 1.36 - 0.26 * y / h; return [x + Math.sin(a) * r, y + (y > 1 ? Math.sin(a) * 0.28 : 0), z + Math.cos(a) * r]; }, a = (i + 1) * Math.PI / 4; L.push([P(i, 0), P(i + 1, 0), P(i + 1, h), P(i, h), [Math.sin(a), 0, Math.cos(a)], [[i, 0], [i + 1, 0], [i + 1, h], [i, h]]]); } const top = Array.from({ length: 8 }, (_, k) => { const a = (k + 0.5) * Math.PI / 4; return [x + Math.sin(a) * 1.1, h + Math.sin(a) * 0.28 - 0.02, z + Math.cos(a) * 1.1]; }); for (let i = 1; i < 7; i++) L.push([top[0], top[i], top[i + 1], top[0], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); B.add(M.oldBrick, quads(L)); }
   const G = new Group(); G.name = 'hall'; const rf = O.group((m) => m !== M.render); G.add(B.group((m) => m !== M.render), LW.group((m) => m !== M.render), rf);   // the long walls apart: from the square they are not seen, so not drawn
   G.userData.roof = [rf]; return G;
 }

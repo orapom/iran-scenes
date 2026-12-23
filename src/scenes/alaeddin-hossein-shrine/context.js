@@ -15,7 +15,7 @@ import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './po
 import { bandSheet, brickSheet, greeting, insideSheet, doorSheet, moldSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
 import { printSheet, signSheet } from './cabin-sheets.js';
 import { towerSheet } from './clock-tower.js';
-import { pools } from './night-pools.js';
+import { pools, yardPools } from './night-pools.js';
 import { strandSheet } from './chandelier.js';
 import { domeSheet, glaze } from './dome-sheet.js';
 import { medallionSheet } from './medallions.js';
@@ -32,6 +32,8 @@ import { carvedSheet, wordsSheet } from './gate.js';
 import { settsSheet, wornPaving } from './setts-sheet.js';
 import { plasticSheet } from './canopy-curtains.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
+import { groundSheet } from './ground-sheets.js';
+import { heartSheet } from './yard-kit.js';
 
 export const SUN_DIR = new Vector3(-0.42, 0.62, 0.66).normalize();   // the front looks south-south-west: an afternoon sun
 const CACHE = new WeakMap();
@@ -115,6 +117,10 @@ export function shared(ctx) {
   stone('gateStone', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.006, base: [0.86, 0.8, 0.7], dark: [0.66, 0.6, 0.52], seed: 71 }, 0.12);
   lazy('gateWords', () => { const m = new MeshBasicMaterial({ map: wordsSheet(), color: '#000000', transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }); m.userData.basic = [new Color('#000000'), new Color('#38f29a')]; return m; });
   tile('setts', () => settsSheet(), 0.03, { per: 2.4, rough: 0.9, env: 0.04 }); pools(M.setts, S);
+  // the surroundings (ground-sheets.js): courts, streets, car parks, their walls and roofs
+  for (const [n, k2, per, rough] of [['asph', 'asphalt', 8, 0.95], ['screed', 'screed', 8, 0.93], ['sand', 'sand', 5, 1], ['herring', 'herring', 1.7, 0.92], ['pavers', 'pavers', 2.4, 0.93], ['leaves', 'leaves', 2.4, 0.95], ['sheetPale', 'sheet', 3.2, 0.6], ['plasterWall', 'plasterWall', 3.2, 0.95], ['oldBrick', 'oldBrick', 2.2, 0.95]]) { tile(n, () => groundSheet(k2), 0.05, { per, rough, env: 0.03, two: n === 'sheetPale', col: '#ffdcae' }); if (per === 8 || n === 'pavers' || n === 'leaves' || n === 'herring') yardPools(M[n], S); }
+  tile('sheetBlue', () => M.sheetPale.map.clone(), 0.04, { per: 3.2, rough: 0.55, env: 0.06, two: true }); M.sheetBlue.color.set('#4f86c4'); tile('sheetRed', () => M.sheetPale.map.clone(), 0.04, { per: 3.2, rough: 0.6, env: 0.05, two: true }); M.sheetRed.color.set('#b4553c'); tile('sheetGrey', () => M.sheetPale.map.clone(), 0.03, { per: 3.2, rough: 0.6, env: 0.06, two: true }); M.sheetGrey.color.set('#6c7078');
+  tile('heartFence', () => heartSheet(), 0.05, { rough: 0.5, env: 0.05, two: true, col: '#ffd8a0' }); M.heartFence.alphaTest = 0.4; flat('kerbY', '#d8b23c', 0.8); glowing('kerbW', '#d9d4c6', 0.85, '#ffcf98', 0.12); flat('lineWhite', '#dcdad2', 0.9); flat('soil', '#7a6248', 1); flat('hoarding', '#5b87a6', 0.6);
   // inside the side iwans and their galleries
   { const o = { env: 0.14, col: '#f4f6ff', mute: [0.38] }; tile('iwanBack', () => iwanBack(k), 0.8, o); tile('iwanWords', () => iwanWords(k), 0.8, o); M.iwanWords.alphaTest = 0.4; tile('jamb', () => { const t = jambSheet(k); t.repeat.set(1 / 0.9, 1 / 1.8); return t; }, 0.6, { ...o, two: true }); tile('iwanVault', () => iwanVault(k), 0.8, { ...o, per: 2.4, two: true }); tile('iwanLattice', () => iwanLattice(k), 0.6, { ...o, two: true }); M.iwanLattice.alphaTest = 0.5; tile('iwanYellow', () => scrollTile('#a88c4c', '#d8c890', ['#4a6a78', '#7a4a38', '#e0dcc8']), 0.7, { ...o, per: 1.0 }); flat('stripe', '#4c7680', 0.4);
     tile('galBack', () => galleryBack(k), 0.7, o); tile('galVault', () => galleryVault(k), 0.7, { ...o, per: 1.2, two: true }); }
