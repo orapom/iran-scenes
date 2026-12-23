@@ -108,12 +108,13 @@ async function show(id) {
   try { mod = await entry.load(); } catch (e) { if (my === token) info({ error: e }); console.error(e); return; }
   if (my !== token) return;
 
-  if (view) dispose(view.scene);
+  if (view) dispose(view.scene); view = null;
   const scene = new Scene();
   const ctx = partContext({ renderer, scene, camera, night, place: entry.meta.place });
   const t0 = performance.now();
   let out, err = null;
-  try { out = mod.build(ctx); } catch (e) { err = e; console.error(e); }
+  try { out = await mod.build(ctx); } catch (e) { err = e; console.error(e); }   // (a part may return a promise: one whose mesh is fetched)
+  if (my !== token) { if (out?.isObject3D) dispose(out); return; }
   const buildMs = performance.now() - t0;
   if (err || !out) { view = { scene, root: new Group(), hooks: partHooks(new Group()) }; info({ error: err || new Error('build returned nothing') }); return; }
 
