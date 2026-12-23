@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-seventh pass, the muqarnas of the portal rebuilt; metal-roofed lanes out of line
+- **Changed:** `muqarnas.js` written anew: hanging eight-sided pendants, tier over tier turned by half a side, before a lining with three deep hollows, stars on their undersides, white kites, broad ribs (`com-shohada-bazaar-mosque-of-kazerun-2`), in place of rows of scales. In the metal-roofed lanes each shop front stands up to 15 cm out of line and its wall up to 21 cm higher or lower (`negah-4`, amounts by eye), rafters are no longer quite straight.
+- **Shared libraries:** taken as they are on main (people: the robe no longer comes through the cloak).
+- **Reviewed by:** answers findings 2, 3 and 5 of the scoring of pass 33 (`reviews/2026-12-23-opus-scores-pass-33.md`); checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds, this pass / pass 36: opening view 6.6 / 6.1 ms, muqarnas 3.4 / 3.3, cross lane 7.9 / 7.0, shoe lane 5.5 / 5.8, with as many triangles; single rounds differed by up to a third, so to be measured again on a quiet machine. The cross lane is over the 6 ms budget in both. Walking test: one open shop fewer can be entered than before (380 of 660 shops, was 381).
+- **Left:** muqarnas: the upper closing behind the front pendants is inferred, the painted panels are one motif in two colours; fuller, less even shops (`ava-1`); the oblique opening view of `koj-3`; light and wear in the inferred rooms.
+
 ## 2026-12-23: thirty-sixth pass, the cars after the photos and the roofs of the Shohada mosque
 - **Added:** `mosque-roof.js`: the prayer hall's roof with its felt, flashing, stair house, two cooling units under shades and vents, the portal's bare brick back with two openings and a scaffold; `mosque-minaret.js`: the minarets on their own, with broad uprights, zigzag braces, a ladder and two horn loudspeakers (all `com-view-of-kazerun-19`, taken from that roof).
 - **Changed:** the cars (`com-shohada-square-of-kazerun-1`, `com-north-shohada-street-of-kazerun-2`): the small white one short, tall and high-tailed with upright lamps round its corners, a black bumper and dark steel wheels; the long one with wide flat lamps and a body-coloured bumper with black strips; plates without a number, headrests behind the rear window, dust round the wheels.

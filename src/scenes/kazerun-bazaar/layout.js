@@ -192,7 +192,9 @@ export function fronts(old) {
       f.depth = f.open || f.w < 1.9 || depth < 2 ? 0 : depth; F.push(f);
     }
   });
-  clearOf(F, squareFronts()); return F;
+  clearOf(F, squareFronts());
+  if (!old) for (const f of F) { const l = LANES.find((k) => k.id === f.lane); if (l.roof !== 'shed' || !f.depth) continue; const o = ((f.seed * 17) % 6) * 0.03, m = ([x, z]) => [x + f.out[0] * o, z + f.out[1] * o]; f.a = m(f.a); f.b = m(f.b); [f.x, f.z] = m([f.x, f.z]); }   // no ruled line: each front stands up to 15 cm before or behind its neighbours (negah-4; amounts by eye)
+  return F;
 }
 // the shops round the coppersmiths' square: straight fronts between the mouths of the lanes
 export const TURN = 0.42;

@@ -32,12 +32,14 @@ export function dims(roof) {
 export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   const d = f.cream || f.indoor ? { ...dims(roof), wall: 'white' } : dims(roof), W = B.of(d.wall), r = rng(f.seed + 7), hw = f.w / 2, D = f.depth || 0.4, open = isOpen(f), S = sky, plain = roof === 'square' || d.wall === 'old';
   const P = (a, y, b = 0) => [f.x + f.R[0] * a - f.out[0] * b, y, f.z + f.R[1] * a - f.out[1] * b], col = f.cream ? [0.84, 0.77, 0.62] : f.indoor ? [0.86, 0.82, 0.74] : plain ? [1, 1, 1] : (d.wall === 'limed' ? SOIL : PLAS)[Math.floor(r() * PLAS.length)];
+  const uneven = roof === 'shed' && !old && !f.cream && !f.indoor; if (uneven) d.H += (((f.seed * 29) % 7) - 3) * 0.07;   // the walls were cut down shop by shop when the vaults went (negah-4)
   const q = (b, a0, y0, a1, y1, z, o) => b.quad(P(a0, y0, z), P(a1, y0, z), P(a1, y1, z), P(a0, y1, z), o);                    // facing the lane
   const U = f.x * f.R[0] + f.z * f.R[1], lit = (y) => 0.5 - 0.05 * y, face = (a0, y0, a1, y1, k = 1) => q(W, a0, y0, a1, y1, 0, { col, uv: [[U + a0, y0], [U + a1, y0], [U + a1, y1], [U + a0, y1]], sky: [S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y1), S * (0.55 + 0.1 * y1)].map((v) => Math.min(1, v * k)), lamp: [lit(y0), lit(y0), lit(y1), lit(y1)] });
   if (f.open) { if (roof !== 'square') { face(-hw, 3.3, hw, d.H); W.quad(P(-hw, 3.3, 0.3), P(hw, 3.3, 0.3), P(hw, 3.3), P(-hw, 3.3), { col, sky: S * 0.6, lamp: 0.3 }); } return null; }
   if (!f.depth) { face(-hw, 0, hw, d.H); roofOf(0.4); return null; }
   const w = hw - d.pw, T = d.top + (roof === 'shed' && !old && !f.cream && !f.indoor ? ((f.seed * 13) % 5) * 0.06 : 0), s = d.sill;   // no two doors in the metal-roofed lanes are of one height
   face(-hw, 0, -w, d.H); face(w, 0, hw, d.H); face(-w, T, w, d.H);
+  if (uneven) for (const e of [-1, 1]) { const x = e * (hw + 0.003), k = [P(x, 0, 0), P(x, 0, 0.2), P(x, d.H, 0.2), P(x, d.H, 0)]; if (e < 0) k.reverse(); W.quad(...k, { col, sky: S * 0.7, lamp: 0.42 }); }   // the cheeks of a front that stands before its neighbour's
   // sill, jambs, lintel
   const stone = B.of(old || d.wall === 'old' ? 'stone' : roof === 'vault' ? 'white' : 'terrazzo'), so = { col: d.wall === 'old' || old ? [0.95, 0.93, 0.9] : roof === 'vault' ? [0.86, 0.78, 0.6] : [1.12, 1.06, 0.95], sky: S * 0.6, lamp: 0.45 };
   stone.quad(P(-w, 0, -d.out), P(w, 0, -d.out), P(w, s, -d.out), P(-w, s, -d.out), so); (old || d.wall === 'old' ? B.of('sill') : stone).quad(P(-w, s, -d.out), P(w, s, -d.out), P(w, s, 0.32), P(-w, s, 0.32), so);

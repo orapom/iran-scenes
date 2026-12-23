@@ -25,7 +25,7 @@ export function shedLane(B, lane, { r = rng(3) } = {}) {
   for (let i = 0; i < n * 2.2; i++) { const s = r() * (L - 0.4), e = r() < 0.5 ? -1 : 1, v = 0.12 + r() * 0.8, t = e * hw * (1 - v), y = E + (RY - E) * v - 0.012, l = 0.05 + r() ** 2 * 0.5, a = 0.012 + r() * 0.03, k = [P(s, t - a, y - a * 0.6 * e * -1), P(s + l, t - a, y - a * 0.6 * e * -1), P(s + l, t + a, y + a * 0.6 * e * -1), P(s, t + a, y + a * 0.6 * e * -1)]; B.of('eye').quad(...k, {}); }   // nail holes and slits where a sheet has lifted, bright by day
   for (let i = 0; i <= n; i++) {
     const s = Math.min(L - 0.05, Math.max(0.05, i * p)), c = i % 5 === 3 ? STEEL : RUST, o = { col: c, sky: 0.45, lamp: 0.3 }, h = RY - E, b = (t0, y0, t1, y1, k = 0.05) => w.bar(P(s, t0, y0), P(s, t1, y1), k, o), jog = (r() - 0.5) * 0.05;
-    b(-hw, E, hw, E + jog, 0.06); b(-hw, E, 0, RY - 0.05, 0.07); b(hw, E, 0, RY - 0.05, 0.07); b(0, E, 0, RY - 0.05);
+    b(-hw, E, hw, E + jog, 0.06); for (const e of [-1, 1]) { const v = 0.4 + r() * 0.2, k = (r() - 0.5) * 0.09, m = [e * hw * (1 - v), E + (RY - 0.05 - E) * v + k]; b(e * hw, E, ...m, 0.07); b(...m, 0, RY - 0.05, 0.07); }   // old rafters, none of them quite straight b(0, E, 0, RY - 0.05);
     for (const e of [-1, 1]) { b(e * hw / 3, E, e * hw / 3, E + h * 0.66, 0.04); b(e * hw * 0.67, E, e * hw * 0.67, E + h * 0.33, 0.04); b(e * hw / 3, E, 0, RY - 0.1, 0.035); b(e * hw * 0.67, E, e * hw / 3, E + h * 0.66, 0.035); b(e * hw, E, e * hw * 0.67, E + h * 0.33, 0.035);
       if (i < n) w.bar(P(s + p / 2, e * hw, E + 0.02), P(s + p / 2, 0, RY - 0.05), 0.055, o); }   // a rafter between two trusses
     for (const side of [-1, 1]) w.bar(P(s, side * (hw - 0.45), 4.3), P(s, side * (hw - 0.45), E), 0.08, o);
