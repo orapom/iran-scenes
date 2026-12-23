@@ -18,3 +18,14 @@ After each stage: before/after frames from the same spots (both opening views, d
 if they disagree, say so and leave it). The two opening views must stay as the photos. Lamp columns and a few far visitors in the new courts, within the budget. From the air: a lighter level for far umbrellas and fence, aim 8 ms.
 Then **M2** as written above. The orchestrator also saw: the paving's red motif goes on under the new courts at one size (check in the satellite picture whether the north, west and east courts carry it at all); the stair pavilions are plain white boxes
 seen from every court (that is M3, but if you pass them, they are the next thing). Stop with `M2 DONE`. Same rules. The 1910 map's names are already put right (outside only).
+
+## After M2 (looked at; the new camera on day02's line is accepted: lamps and minarets fall as in the photo)
+**Small fix first, then stop with `FLOOR DONE`** (M2 waits for it to go live): the hexagon paving is now the whole foreground of the mosque's opening view and looks drawn. `p2-aer02` (top right of it, enlarged) shows discs packed like a honeycomb, with small
+pale stones at the meeting points, thin soft grey joints, a faint peach tint in only some discs and grey or white in the rest, each a little different; from eye height, `day02` shows hardly any of it, only polished marble with faint streaks and reflections.
+So: far less contrast, no crisp peach blob repeated in each disc, varied tints, slab joints and veins inside the discs, the small stones between, fading into plain polish with distance and grazing angle. Compare day and night with `day02` and `night09` from the
+opening view and `p2-aer02` from the air. Nothing else in this step. GPU no higher.
+
+## Stage M3, go on from here (floor accepted, M2 and it are live)
+As written above: the stair pavilions and escalator towers in their real, open form (they stand white and plain in every court), six red-roofed buildings, Bab an-Nisa and the missing doors, nearby mosques, streets and trees. If a fresh review
+stands in places/prophets-mosque/reviews/2026-12-23-opus.md, put its worst findings for `today` before the far things. Small: from 2 m the marble's veins read as map contours (thin closed lines): make them broken, soft, of one direction a slab.
+Same rules; before/after frames in .work/m3/. End with `M3 DONE`.

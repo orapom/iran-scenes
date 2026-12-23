@@ -43,6 +43,8 @@ explained). The notch at the south-west (x 242..350, z 67..167) holds a separate
 - East part: a grid of straight paths, main verticals near x 580, 640, 715 and 750, cross paths near z -112, -43, 25, 97.
 - North: (241, -25) along the wall; (350, -93) (402, -66) (443, -66) (505, -92); link (360, -85) to (372, -27).
 
+> **Corrected on 23 Dec 2026:** paths near the gate, levels, terrace, forecourt and walls are now in `plan.js` (LV, BANKS, RETAIN, PADS) with their evidence in `places/baqi/NOTES.md`, The entrance.
+
 ### 2.3 The Imams' enclosure
 - Ground trace: a polygonal kerb and rubble-stone wall that still follows an **octagon**. Centre **(290, 27)**, about
   **13.7 m** across the flats (z 20.2..33.8, B). The west side is open to the path. That this is the footprint of the

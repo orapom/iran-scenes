@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the entrance, the enclosures, the yard (stage M2)
+- **Changed:** outside, the terrace along the wall with its parapet and long steps, and the gallery of twelve bays; the gate has two iron leaves; inside, booths and shades, the pale forecourt and lane, stairs, the short path
+  to the north wall, and rubble walls that hold the ground: the graves beside the way to the Imams stand over it, the northern field lies lower. The Imams' enclosure anew: dark basalt of every size in smeared pale mortar, a raised
+  bed edged with slabs, four stones of different shape, al-Abbas's round-headed one, old flagstones; Uthman's wall of smooth sandstone; the wives', Aqil's and the daughters' enclosures in the same masonry. The house for
+  washing the dead with its yard, tent shades, cars and arcade. Where the map had an enclosure of Malik and Nafi the picture of 2025 shows two small stone-edged graves: built so, "attributed".
+  Findings 1-4 of the review of 23 Dec for today: done (wall, graves, Uthman's kerb and the path's kerb grain, pilasters down to the ground, warmer soil).
+- **Done differently:** the levels come from what holds them: each wall in a photo gave a step in the ground. The masonry is real geometry, one shape a stone, with a plain mass in its place beyond about 95 m.
+- **Measured:** GPU least at 2560x1600 in turn with live: opening view day 5.43-5.46 ms (live 5.14-5.32), night 5.35-5.47 (5.22-5.28), at the gate 4.94 (4.03), at the Imams' graves 4.85 (4.30), over the entrance 7.84 (7.41). Walked with
+  real keys from the court over the steps and through the gate to the Imams' graves and back.
+- **Reviewed by:** the worker's own look at frames beside the photos; no independent review or scores yet.
+- **Left:** every level is an estimate; the look of gate leaves, booths, shades and of the house's fronts is a guess (no close photo), its inside is not built and its yard cannot be walked; the inner piers of the north wall; stage M3.
+
 ## 2026-12-23: what stands round the cemetery (what was missing, stage 1)
 - **Changed:** with the mosque (its CHANGELOG has the whole list): the courts' umbrellas in their real pattern, so also those seen over the west and north walls; north of the wall bare ground and the unfinished
   eastern enlargement in place of invented towers; the fence with its gates between the court and the cemetery. The map lists what is not built here: forecourt, ramps, western building, booths, retaining

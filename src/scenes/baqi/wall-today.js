@@ -11,9 +11,9 @@ export const meta = {
 };
 const B = 4.3, box = (w, h, d, x, y, z) => new BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed();
 // one bay for all distances: the stone base, a deep pier on the bay line, the lintel and the coping (today-commons-halimah)
-const frame = () => [box(B, 8, 0.92, 0, -3, 0), box(0.78, 4.2, 1.3, -B / 2, 3.1, 0), box(B, 0.75, 0.8, 0, 4.67, 0), box(B, 0.18, 1.16, 0, 5.12, 0)];
+const frame = () => [box(B, 8, 0.92, 0, -3, 0), box(0.78, 8.2, 1.3, -B / 2, 1.1, 0), box(B, 0.75, 0.8, 0, 4.67, 0), box(B, 0.18, 1.16, 0, 5.12, 0)];
 // what is added near: the base's step and moulding, the pier's foot and cap, a fillet under the lintel, a second coping course
-const detail = () => [box(B, 0.4, 1.12, 0, 0.18, 0), box(B, 0.12, 1.04, 0, 1.03, 0), box(0.94, 0.34, 1.46, -B / 2, 1.22, 0), box(0.94, 0.14, 1.46, -B / 2, 4.42, 0), box(0.9, 0.42, 1.42, -B / 2, 4.8, 0), box(B, 0.1, 0.94, 0, 4.36, 0), box(B, 0.1, 1.34, 0, 5.24, 0)];
+const detail = () => [box(B, 0.4, 1.12, 0, 0.18, 0), box(B, 0.12, 1.04, 0, 1.03, 0), box(0.94, 1.2, 1.46, -B / 2, 0.5, 0), box(0.86, 0.2, 1.4, -B / 2, 1.2, 0), box(0.94, 0.14, 1.46, -B / 2, 4.42, 0), box(0.9, 0.42, 1.42, -B / 2, 4.8, 0), box(B, 0.1, 0.94, 0, 4.36, 0), box(B, 0.1, 1.34, 0, 5.24, 0)];
 // the raised band round an opening, on both faces: a square one round a grille, a pointed one round an arch
 const point = (p, w, y0, top, sh) => { p.moveTo(-w, y0); p.lineTo(w, y0); p.lineTo(w, sh); p.quadraticCurveTo(w * 0.905, top - 0.45, 0, top); p.quadraticCurveTo(-w * 0.905, top - 0.45, -w, sh); return p; };
 const band = (out, hole, d) => { out.holes.push(hole); return [-d - 0.1, d].map((z) => new ExtrudeGeometry(out, { depth: 0.1, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, z)).map((g) => (g.index ? g.toNonIndexed() : g)); };
@@ -25,8 +25,9 @@ function lattice() {
 }
 export function build(ctx) {
   const M = shared(ctx), R = [], A = [], L = []; let n = 0;
-  OUTLINE.forEach((p, i) => {
-    const q = OUTLINE[(i + 1) % OUTLINE.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(len / B));
+  // Al-Baqi's outline, and the same arcade round the yard of the house for washing the dead (satellite picture)
+  [...OUTLINE.map((p, i) => [p, OUTLINE[(i + 1) % OUTLINE.length]]), [[241.6, 67.1], [241.6, 168]], [[241.6, 168], [338, 167.1]]].forEach(([p, q]) => {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(len / B));
     for (let j = 0; j < k; j++, n++) {
       const t = (j + 0.5) / k, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t;
       if (Math.hypot(x - GATE.x, z - GATE.z) < GATE.half + 1) continue;
@@ -47,6 +48,6 @@ export function build(ctx) {
   for (const [list, g, n] of [[R, one, 9], [A, two, 3]]) for (let i = 0; i < list.length; i += n) { const o = inst(g, M.wall, list.slice(i, i + n)); o.userData.noCollide = true; o.visible = false; o.computeBoundingSphere(); near.push(o); G.add(o); }
   G.userData.update = (cam) => { let ch = false; for (const o of near) { const on = o.boundingSphere.center.distanceTo(cam.position) < 170; if (on !== o.visible) { o.visible = on; ch = true; } } return ch; };
   // the gate: two taller piers either side of the opening
-  const piers = [-1, 1].map((e) => new Matrix4().makeTranslation(GATE.x, 0, GATE.z + e * (GATE.half + 0.55))); G.add(inst(new BoxGeometry(1.6, 7, 1.6).translate(0, 2.4, 0), M.wall, piers));
+  const piers = [-1, 1].map((e) => new Matrix4().makeTranslation(GATE.x, height(GATE.x, GATE.z), GATE.z + e * (GATE.half + 0.55))); G.add(inst(new BoxGeometry(1.6, 7, 1.6).translate(0, 2.4, 0), M.wall, piers));
   G.userData.applyColors = (col, night) => { glow.emissiveIntensity = 5 * M.U.uLamp.value; }; return G;
 }

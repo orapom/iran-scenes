@@ -2,6 +2,23 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the honeycomb paving, softer
+- **Changed:** the great panels of round stones no longer look drawn: each stone has its own grey or white, a few a breath of peach, its slab joints and a vein; small pale stones lie where three meet; the joints are thin and
+  grey. From a standing eye the pattern fades into plain polished marble with its reflections, as in `day02` and `night09`; from the air it reads as in `p2-aer02`.
+- **Measured:** GPU least of 14 rounds in turn with the version before: day 5.76 ms (before 5.69), night 5.75 (5.75); from the air 7.08 (7.64).
+- **Reviewed by:** the worker's own look beside the three photos.
+- **Left:** seen from the air our stones are still a little fainter and more even than in `p2-aer02`; stage M3.
+
+## 2026-12-23: measured again and mended (stage M1b)
+- **Changed:** the Saudi east side and southern fronts 6.6 m further west; all 27 sliding domes within about a metre of both sources (three northern ones within 2.6 m), the halls' columns, arches and ceilings on new
+  lines that fit them; 25 lamp columns at their real feet (15 at wrong ones before); the paving at its true size, up to a quarter larger, with the great hexagons before the hall, no red outside the south court, and the plain
+  white marble round the mosque; the six umbrellas that stood folded: 250 in all; three eastern pavilions 10 m to their true place; twenty tall masts in the western court; a few far visitors in the new courts.
+  **The opening view stands 13 m further east** (19, 1.6, 82): where `day02` was taken from, so the lamps stand between the domes and under the minaret as in that photo; at the old spot a true lamp would have hidden the minaret.
+- **Not added:** lamp columns in the northern, western and eastern courts. Where the ground there is open in the picture none is seen: the umbrellas carry the lanterns.
+- **Measured:** GPU least at 2560x1600 in turn with live: opening view day 5.86-5.90 ms (live 5.93), night 5.75-5.95 (5.82-5.85), from the air 6.95, 6.89, 7.88 (7.84, 7.26, 8.55): the mirror is off above 25 m.
+- **Reviewed by:** the worker's own look at frames from the same spots before and after; no independent review or scores yet.
+- **Left:** stage M3 (red-roofed buildings, stair pavilions, doors, mosques near by, streets).
+
 ## 2026-12-23: the courts as they are (what was missing, stage 1)
 - **Changed:** all 244 umbrellas the satellite picture of 26 Sept 2025 shows, on every side of the mosque, in their real pattern and at two heights (there were 86, all in the south, 40 of them over
   open marble); the courts end at their fence, with its 50 numbered gates, granite piers and gate houses; the marble stops there. Outside: grey paving, the white western court (ground only), bare

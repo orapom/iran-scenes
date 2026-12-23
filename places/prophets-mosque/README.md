@@ -16,7 +16,7 @@ The southern courtyard, ~97 m in front of the Ottoman qibla wall, eye height 1.6
 up: the view of most photos of the mosque (`day02`, `day09`, `day10`, `night04`, `night06` in SOURCES.md). The
 portico is square on, the White Dome, the Green Dome and the main minaret stand on the right half, the Bab as-Salam
 minaret on the left, the Saudi minarets beyond, the lamp columns and barriers in front and the umbrellas to either side.
-Camera (6, 1.6, 82) → (6, 17.5, −30), fov 46°. On a portrait phone the view moves 25 m east and 18 m back with a 54°
+Camera (19, 1.6, 82) → (14, 17.5, −30), fov 46° (23 Dec 2026: moved 13 m east, onto the line `day02` was taken from, when the lamps got their true places). On a portrait phone the view moves 5 m east and 18 m back with a 54°
 lens, aimed between the White Dome and the main minaret, as the upright photos (`tasnim15`, `tasnim17`) frame it.
 
 ## How it is built
@@ -41,7 +41,7 @@ for the part viewer:
 | Saudi halls inside | `hall-bay.js`, `halls.js`, `inside.js` | ~2300 columns, ablaq arches, coffers, dome wells, chandeliers; near bays fine, far ones simple, only those in view |
 | court | `floor.js`, `lamps.js`, `lamp-glow.js`, `umbrellas.js`, `umbrella-shape.js`, `barriers.js` | reflecting marble in panels, lamps, all 244 umbrellas (full near, light far) that fold at dusk, barriers |
 | fence and gates | `fence.js` | the metal fence round the courts, 50 gate points, gate houses |
-| round about | `../medina/open-land.js`, `../medina/east-site.js` | the open ground and the western court's paving; the eastern enlargement's unfinished frame (Sept 2025) |
+| round about | `../medina/open-land.js`, `../medina/east-site.js`, `../medina/west-masts.js` | the open ground and the western court's paving; the eastern enlargement's unfinished frame (Sept 2025) |
 | city | `city.js`, `osm.js`, `../medina/city-plan.js` | courtyard pavilions, a ring of made-up blocks for the skyline |
 | hotels | `../medina/hotels.js` | five types from photos at the OSM footprints: arcades, bays, recesses, portals, set-back floors, roof plant |
 | visitors and pigeons | `life.js` | shared libraries; small, far, no faces |
@@ -66,14 +66,14 @@ the evening.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
 - The upper rooms, stairs, minaret interiors, basement and service rooms are not built.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
-- The stair pavilions, escalator towers and the red-roofed buildings are plain boxes; the courts outside the south one have no lamp columns; nine doors of the mosque are missing and groups of doors are one opening. The site map lists all of it.
+- The stair pavilions, escalator towers and the red-roofed buildings are plain boxes; nine doors of the mosque are missing and groups of doors are one opening. The site map lists all of it.
 - The eastern enlargement's heights are estimates, its state after 26 Sept 2025 is not known.
 - Beyond about 500 m the city is plain blocks; nearer, the hotels follow types seen in photos, not each its own front.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
 Opening view, GPU's own least time at 2560x1600, in turn with the version before: day 5.9 ms (before 5.9), night
-6.0 ms (before 6.0); 630,000 triangles (23 Dec 2026). Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
+5.9 ms (before 5.8); 630,000 triangles (23 Dec 2026). Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
 Inside the halls 0.6-1.0 M triangles (measured before the merge).
 
 ## History of the place

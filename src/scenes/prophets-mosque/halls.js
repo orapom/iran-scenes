@@ -15,13 +15,13 @@ export const meta = {
 const NEAR = 21, FAR = 130;
 
 export function halls(U) {
-  const m = surfaceIn(U), g = new Group(), rot = new Matrix4().makeRotationY(Math.PI / 2), M = new Matrix4();
+  const m = surfaceIn(U), g = new Group(), M = new Matrix4();
   const mk = (geo, max) => { const im = new InstancedMesh(geo, m, max); im.count = 0; im.frustumCulled = false; g.add(im); return im; };
   const sets = [{ L: HALLS.C, n: mk(column(true), 60), f: mk(column(false), 1300) }, { L: HALLS.AX, n: mk(arch(true), 130), f: mk(arch(false), 2400) }, { L: HALLS.AZ, turn: true }, { L: HALLS.T, f: mk(ceiling(), 1400) }];
   sets[2].n = sets[1].n; sets[2].f = sets[1].f;
   const wells = new InstancedMesh(domeWell(), m, DOMES.length); DOMES.forEach(([x, z], i) => wells.setMatrixAt(i, M.makeTranslation(x, 0, z))); wells.frustumCulled = false; g.add(wells);
   // chandeliers over the crossings of the wide aisles
-  const CH = HALLS.T.filter(([x, z]) => Math.abs(((x - 4.2) / 6) % 4) < 0.1 && Math.abs(((z + 0.5) / 6) % 6) < 0.1);
+  const CH = HALLS.T.filter((q) => q[4]);
   const ch = new InstancedMesh(chandelier(), m, Math.max(1, CH.length)); CH.forEach(([x, z], i) => ch.setMatrixAt(i, M.makeTranslation(x, CEIL - 3.4, z))); ch.frustumCulled = false; g.add(ch);
   // the inner faces of the outer walls: a marble dado, stone above, lit windows
   const W = [];
@@ -33,7 +33,7 @@ export function halls(U) {
   const floor = hallFloor(m); g.add(floor);
   g.traverse((o) => { if (o.isMesh) o.userData.noReflect = true; });
   g.userData.noReflect = true; g.visible = false;
-  const d = new Vector3(), last = new Matrix4(); let was = false;
+  const V = new Vector3(), d = new Vector3(), last = new Matrix4(); let was = false;
   g.userData.near = (c) => { const p = c.position; return p.y < 24 && (inPoly(p.x, p.z) || [[14, 0], [-14, 0], [0, 14], [0, -14], [30, 0], [-30, 0], [0, -34], [0, 34]].some(([a, b]) => inPoly(p.x + a, p.z + b)) || (p.x > -45 && p.x < 51 && p.z < -50 && p.z > -74)); };
   g.userData.update = (cam) => {
     const on = g.userData.near(cam); g.visible = on; if (!on) { was = false; return; }
@@ -41,11 +41,11 @@ export function halls(U) {
     cam.getWorldDirection(d); const h = Math.hypot(d.x, d.z) || 1, fx = d.x / h, fz = d.z / h, P = cam.position, steep = Math.abs(d.y) > 0.75;
     const half = Math.min(1.5, Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) / Math.max(0.35, h)), cs = Math.cos(half);
     for (const s of sets) { if (!s.turn) { if (s.n) s.n.count = 0; s.f.count = 0; } }
-    for (const s of sets) for (const [x, z] of s.L) {
+    for (const s of sets) for (const [x, z, sx = 1, sz = 1] of s.L) {
       const ux = x - P.x, uz = z - P.z, r = Math.hypot(ux, uz); if (r > FAR) continue;
       if (r > 9 && !steep && (ux * fx + uz * fz) < r * cs - 7) continue;
       const im = s.n && r < NEAR ? s.n : s.f; if (im.count >= im.instanceMatrix.count) continue;
-      if (s.turn) { M.copy(rot); M.setPosition(x, 0, z); } else M.makeTranslation(x, 0, z);
+      if (s.turn) M.makeRotationY(Math.PI / 2).scale(V.set(sx, 1, 1)).setPosition(x, 0, z); else M.makeScale(sx, 1, sz).setPosition(x, 0, z);
       im.setMatrixAt(im.count++, M);
     }
     for (const s of sets) { if (s.n) s.n.instanceMatrix.needsUpdate = true; s.f.instanceMatrix.needsUpdate = true; }

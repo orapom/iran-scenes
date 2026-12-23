@@ -76,8 +76,23 @@ bays are raised is read from oblique pictures and is approximate.
 
 **All of them (23 Dec 2026):** 244 hubs found in the satellite picture of 26 Sept 2025 (0.34 m a pixel, accuracy given as 8.5 m), median match 0.87; the rows of a field agree within 1.6 m. 23.5 m from hub to
 hub, so the 25.5 m membranes overlap: a newspaper gives two heights, 14.40 and 15.30 m, one over the other. Which of two neighbours is the upper one is not known: ours go by turns. North 102, west 45, east 30,
-along the south fronts 37, in the south court six single columns of five. 250 are published; the other six were not found.
+along the south fronts 37, in the south court six single columns of five. 250 are published: the other six stand **folded** in the open strips of the south court, x -185 and -110, z 16.5, 63.5, 87, by their long shadows (found 23 Dec).
 **The picture leans:** the tips of the ten minarets stand 0.49 m east and 0.065 m north of their feet for each metre of height. OpenStreetMap's pavilions fit the picture on the ground.
+
+## The Saudi walls, domes and lamps, measured again {#saudi-walls}
+| Fact | Value | Source |
+|---|---|---|
+| East side | roof edge at x 211.3, projections 214.3 in the picture; less 13.6 m x 0.49: 204.6 and 207.6 | satellite picture of 26 Sept 2025, zoom 19 |
+| The same in OpenStreetMap | 211-216: drawn along the leaning roof; its west side (-201) along the wall's foot. Moved 6.6 m west here, the southern fronts too | way 461699097 |
+| Second source | walls equally far from the outer domes on both sides | plan04 (a drawing: good for the ratio only) |
+| Sliding domes, centres | x -149, -124.5, -99.7, 99.4, 125, 150.6; z -96.7, -147.1, -202.5, -252.6; the northern three -24.7, -0.2, 24.8 (built at -25.8, -1.8, 22.2) | the picture and OSM's squares less 3.6 m: they agree within 1 m |
+| Lamp columns | rows z 16.5, 63.5, 87 on the umbrellas' 23.5 m; feet +/-1 m | the picture; `day02`: far lamps 23.5 m apart 94 m off, a near one 47 m off |
+| Camera of `day02`, solved again | about (20, 110), focal about 4700 px of 2940; the bay is 143 px there, not 113 | its lamps and bays |
+| West side | the picture gives -199 (projections) and -196; ours -201 and -197: 2 m, **left as it is** (the sources disagree) | picture, OSM |
+
+**The paving, by the same picture (23 Dec 2026):** south court, rows from the wall: medallions z -9..10, plain 14-27, medallions 31-51, hexagons 55-95, medallions 99-119; columns repeat after 100.3 m from x -34.2: 32.4, 32.4 and 19.6 m wide
+with ways of about 5 m. Eastern court, where it is open: square panels of 20.5 m in double grey frames, 24 m apart, **no red**; the northern and western courts are nearly covered: the same is assumed. Plain white marble from about
+x -233 to 234 and z -316 to -11 (the dashed line of plan04).
 
 ## The fence {#fence}
 | Fact | Value | Source |
@@ -92,7 +107,7 @@ The photos are of about 1997-2005.
 
 ## Open ground round the courts {#open-land}
 Read from the same picture, +/-2 m: western court x -545..-347, z -398..-118 with grey ways about 14 m wide; the Saqifah site x -476..-399, z -378..-314, fenced bare ground in it; east of x 334 and north of
-Al-Baqi no finished building as far as x 980.
+Al-Baqi no finished building as far as x 980. Twenty masts stand in the western court, about 31 m high (their heads lean 15 m in the picture).
 
 ## The eastern enlargement {#east-site}
 OSM way 486835591, 170 x 226 m. In the picture of 26 Sept 2025: concrete decks, an open frame in the north-west, four round wells, about eight tower cranes. Work began in September 2012 (encyclopaedias). **Heights

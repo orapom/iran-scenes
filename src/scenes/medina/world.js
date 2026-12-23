@@ -42,8 +42,8 @@ export function world(ctx, which) {
       S.applyColors(night, sky); Q.applyColors(col, night); B.applyColors(col, night, lamp); H.userData.applyColors(col, night, S.dir);
     },
     explore: {
-      bounds: COURT_BOUNDS, ground: made(() => [Q.floor, Q.land, B.pave]), solids: made(Q.solids), posts: Q.posts, cell: 0.2,
-      levels: [Q.roofLevel, { id: 'baqi', ground: made(() => [B.land, B.pave]), solids: B.solids, cell: 0.25, bounds: BAQI_BOUNDS }],
+      bounds: COURT_BOUNDS, ground: made(() => [Q.floor, Q.land, B.pave, ...B.ground]), solids: made(Q.solids), posts: Q.posts, cell: 0.2,
+      levels: [Q.roofLevel, { id: 'baqi', ground: made(() => [B.land, B.pave, ...B.ground]), solids: made(B.solids), cell: 0.25, bounds: BAQI_BOUNDS }],
       fly: { maxY: 140, up: 30 },
     },
   };

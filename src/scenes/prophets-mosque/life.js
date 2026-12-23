@@ -51,6 +51,9 @@ export function* steps(scene, cam, still) {
     { count: 32, palette: MEDINA2, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },   // crossing the plaza, never nearer than 35 m
     { count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
     { count: 30, palette: MEDINA2, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    // a few in the northern, western and eastern courts: never seen from the opening view (`away`)
+    { count: 14, palette: MEDINA2, seed: 31, area: { x: [-60, 95], z: [-374, -332] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }, { count: 12, palette: MEDINA, seed: 32, area: { x: [-300, -218], z: [-205, -115] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 12, palette: MEDINA2, seed: 33, area: { x: [218, 316], z: [-256, -165] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
   ]) { const c = makePeople(o); c.group.userData.noReflect = true; scene.add(c.group); crowds.push(c); yield; }
   yield;
   const birds = makeBirdPreset('shrine', {
@@ -64,7 +67,7 @@ export function* steps(scene, cam, still) {
   scene.add(standing(crowds));
   const all = [...crowds, birds];
   return {
-    groups: all.map((a) => a.group),
+    groups: all.map((a) => a.group), away: crowds.slice(5).map((a) => a.group),
     update(t, dt, camera) { for (const a of all) a.update(t, dt, camera); },
     applyColors(col, night) { for (const a of all) { a.applyColors(col, night); if (a.setFill) a.setFill(0.34 * night, 0.315 * night, 0.28 * night); } },   // the lit marble's bounce,
   };

@@ -294,3 +294,32 @@ First frames equal to the starting version on one server (5 rounds each view); f
 M1 DONE
 - 04:43 orchestrator: M1 looked at before/after, good; publishing
 - 04:44 orchestrator: M1b and M2 started
+
+# Brief 4, stages M1b and M2
+- 04:46 M1b: brief read; tiles and map data fetched again, state before being built
+- 04:51 measured: Saudi east side 6.6 m too far out (the map traced the west side at its foot, the east side at the roof's edge in a leaning picture); domes by both sources within 1 m; lamps by the picture and day02 solved again; six more umbrellas stand folded: 250; other courts have grey frames without red
+- 05:06 M1b built and seen: opening view as day02 has it, halls on the new lines, GPU least new/live: day 5.88/5.77, night 5.75/5.85, Al-Baqi day 5.26/5.24, air 6.93/7.86, 6.89/7.26, 7.88/8.55. Now M2
+- 05:23 M2 built, map and walk checked; final pictures and GPU time
+- 05:46 M1b and M2 finished. Map 242 areas, 155 built, library check empty, 139 places on foot all free, 16 in the air, 20 clicks exact. Walked with real keys: court -> steps -> terrace -> gate -> Imams' graves and back, whole. Console clean: both views day and night,
+  both phones, 24 spots before and after (.work/m2/before, .work/m2/after); 1910 opens without an error (one frame, not otherwise checked).
+
+| GPU least ms, 2560x1600, new / live in one run | |
+|---|---|
+| mosque day / night | 5.86-5.90 / 5.93; 5.75-5.95 / 5.82-5.85 (one disturbed run 6.51 / 5.81) |
+| Al-Baqi day / night | 5.43-5.46 / 5.14-5.32; 5.35-5.47 / 5.22-5.28 |
+| at the gate, at the Imams' graves | 4.94 / 4.03; 4.85 / 4.30 |
+| from the air: south, east, west, over the entrance | 6.95 / 7.84; 6.89 / 7.26; 7.88 / 8.55; 7.84 / 7.41 |
+
+First frames as in M1 (longest 0.53-0.55 s from this machine, live 0.39-0.46 from its own server: M1 showed that this gap is the server's, not checked again on one server).
+- **For the orchestrator to decide:** the mosque's opening view moved 13 m east, to day02's line, because the lamps at their true feet would have hidden the main minaret from the old spot.
+- **Not added, against the brief:** lamp columns in the new courts: the picture shows none where the ground is open.
+- **Two sources disagree, left:** the Saudi west side (2 m).
+- **New files:** baqi/rubble.js, entrance.js, yard.js; medina/west-masts.js. **For every scene:** OpenStreetMap outlines traced from a leaning picture are off by the lean at roof height on one side only; compare both sides with the picture's own lean.
+- Next: M3. Independent review and scores of today are due. No commit, no publish.
+M2 DONE
+- 05:47 orchestrator: M2 looked at, good; the hexagon paving in the opening view to be softened before it goes live
+- 05:48 floor fix: brief read
+- 06:05 floor fix done: only prophets-mosque/floor.js (and its CHANGELOG). Seen day and night, desktop and phone, close by and from the air, beside day02, night09, p2-aer02; console clean. GPU least, 14 rounds in turn with the version before: day 5.76 / 5.69,
+  night 5.75 / 5.75; air 7.08 / 7.64. Pictures in .work/m2/floor. Server stopped, builds deleted. No commit, no publish.
+FLOOR DONE
+- 06:05 orchestrator: floor good; M2 going live; then an independent score of today, then M3

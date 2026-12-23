@@ -12,6 +12,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 | `mosque.js`, `baqi.js` | the two halves |
 | `open-land.js`, `east-site.js` | the open ground round the courts, where no invented block may stand; the eastern enlargement's unfinished frame |
 | `hotels.js` | the hotels round about, five types; one mesh, window patterns in the mosque's shader (kinds 40-48) |
+| `west-masts.js` | the tall lamp masts of the western court |
 | `ridge.js`, `ridge-data.js`, `dem/make.py` | the mountains: true distances, drawn in the last bit of the depth range |
 | `cast.js` | shadows of standing visitors, for the stored shadow map only |
 | `shaders.js` | the first picture's shaders, asked for together |
@@ -35,7 +36,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
   roof domes, and no lamps, fence, court visitors or small domes of the old hall.
 - Umbrellas (`fields` in `prophets-mosque/umbrellas.js`): up to 72 full ones within 120 m of the eye, the others light; those the mosque hides are left out (HIDE in `mosque.js`).
 - Eye in the south court: as the mosque scene had it, and no graves or visitors of Al-Baqi (its wall hides them).
-- In the air: everything.
+- In the air (over 25 m): everything, without the marble's mirror.
 
 ## Walking
 Two grids: `g` (the courts) and `baqi`. Their bounds overlap in a strip of about 10 m along the west wall; the paved way inside the

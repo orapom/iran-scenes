@@ -59,6 +59,22 @@ Untagged hotels stand at 45 m (estimate). The signs in the photos are left out o
 | Height | about 22 m (21.6, 17.6, 22.1, 22.0, 23.2) | the same picture; all built 22 m |
 | Others, beyond the picture | not known | not built |
 
+## The entrance {#entrance}
+From the satellite picture of 26 Sept 2025 (plan +/-1 m; leaning 0.49 m east a metre of height), `today-commons-imams`, `duas-baqee3`.
+| Fact | Value | Source |
+|---|---|---|
+| Terrace outside the wall | x 229.8-241, z -40..55; parapet's shadow and face give about 2.5 m of wall; steps at both ends (OSM ways 660252769, 660252767) | picture, OSM; height 1.2 m **estimate** |
+| Gallery on the west wall | x 238-244.5, z 28-82, twelve bays of about 4.5 m | picture; what it is for: not known |
+| Forecourt | 10 to 14 m wide, z 9-69, paler than the lane beside it | picture |
+| Booths, shades | (246, -10), (246, 20), (246, -48); (253, -6), (259, 7.5), (264, 0.5) | picture; look **guess** |
+| Wall beside the way to the Imams | about 1.2 m, graves' ground level with its top; a taller pier where it meets the octagon | today-commons-imams |
+| Northern field | about 1.3 m under the strip south of it, a rubble wall between, from (259, -39) to (302, -41) | duas-baqee3, picture |
+| Lattice fence on the way's other side | about 1.6 m, black iron, crosses round eight-pointed stars | today-commons-imams |
+| Malik and Nafi | OSM way 503769145 has an enclosure 6 x 7 m at (301, -31); the picture shows two small dark graves, (298.4, -31) and (302.2, -32.8), no wall | both; the names by attribution only |
+
+## The yard {#yard}
+House for washing the dead: OSM way 346500326; stepped plan of about 60 x 60 m traced from the picture, roof about 10 m by its shadow (+/-20 %). Tent shades 3 x 2 and 7 + 5 pieces, about 8 x 6 m. Fronts and windows: **guess**.
+
 ## About 1910
 The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts:
 | Fact | Value | Source |

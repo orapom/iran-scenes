@@ -35,41 +35,38 @@ export const MINARETS = [
 
 // The Saudi enlargement (OSM outline, 1985-1994 and 1951-1955), its south fronts set back to z -61..-73 either side of
 // the Ottoman projection. Kept as the outline polygon; the Ottoman part is drawn by facade.js.
+// OpenStreetMap's mapper drew the west side at the wall's foot but the east side and the southern fronts along the roof's edge, in a picture
+// that leans east like ours: those stand 6.6 m further west here (roof edge 213.5-214.3 in the picture of 26 Sept 2025 less 13.6 m x 0.49; the
+// visitors' map plan04 has the walls equally far from the domes on both sides). NOTES.md#saudi-walls.
 export const SAUDI = [
   [164.5, -305.3], [96.8, -305.0], [96.8, -294.8], [32.2, -294.6], [32.2, -305.5], [-15.0, -304.4], [-25.0, -295.1],
   [-85.7, -291.5], [-85.7, -300.5], [-155.0, -303.9], [-150.8, -293.7], [-186.4, -293.4], [-199.3, -286.0],
   [-199.2, -269.4], [-196.5, -252.2], [-200.2, -235.1], [-200.1, -214.2], [-201.2, -194.0], [-201.1, -172.0],
   [-201.5, -155.6], [-197.5, -135.9], [-197.3, -96.2], [-201.1, -96.2], [-201.0, -77.1], [-189.4, -77.1],
-  [-189.4, -71.4], [-139.5, -71.6], [-139.4, -61.3], [-101.0, -61.4], [-101.0, -72.9],
-  [-44.4, -73.0], [50.5, -66.1], [45.1, -66.1], [45.1, -71.1], [122.2, -71.3], [122.2, -62.9], [157.1, -62.9],
-  [157.1, -70.3], [194.9, -70.4], [204.0, -67.7], [203.9, -91.8], [215.4, -91.8], [215.3, -99.3], [212.6, -119.0],
-  [216.1, -139.3], [216.0, -151.8], [201.9, -151.7], [201.8, -171.7], [213.4, -171.8], [213.3, -197.9],
-  [201.6, -197.8], [201.5, -215.3], [212.2, -215.3], [209.1, -223.7], [208.8, -270.6], [211.3, -270.6],
-  [211.2, -281.7], [204.8, -281.7], [197.8, -286.5], [197.8, -295.3],
+  [-189.4, -71.4], [-146.1, -71.6], [-146.0, -61.3], [-107.6, -61.4], [-107.6, -72.9],
+  [-44.4, -73.0], [50.5, -66.1], [45.1, -66.1], [45.1, -71.1], [115.6, -71.3], [115.6, -62.9], [150.5, -62.9],
+  [150.5, -70.3], [188.3, -70.4], [197.4, -67.7], [197.4, -86.0], [204.3, -86.0], [204.3, -91.8], [208.8, -91.8], [208.7, -99.3], [206.0, -119.0],
+  [209.5, -139.3], [209.4, -151.8], [195.3, -151.7], [195.2, -171.7], [206.8, -171.8], [206.7, -197.9],
+  [195.0, -197.8], [194.9, -215.3], [205.6, -215.3], [202.5, -223.7], [202.2, -270.6], [204.7, -270.6],
+  [204.6, -281.7], [198.2, -281.7], [191.2, -286.5], [191.2, -295.3],
 ];
 export const SAUDI_H = 13.6;
 
-// The classic view: standing in the southern courtyard ~95 m from the qibla wall, eye height 1.6 m, looking north
-// (heading 0) a little up, the portico square on, the White Dome, the Green Dome and the main minaret on the right
-// half, the Bab as-Salam minaret on the left (day02, day10, night06).
-export const CAM = { pos: [6, 1.6, 82], look: [6, 17.5, -30], fov: 46 };
+// The classic view: standing in the southern courtyard ~97 m from the qibla wall, eye height 1.6 m, looking north a little up, the White Dome,
+// the Green Dome and the main minaret on the right half, the Bab as-Salam minaret on the left. x 19 is where day02 was taken from (solved
+// again from the lamps: about (20, 110) with a longer lens): so the lamps stand between the domes and under the minaret as in that photo.
+export const CAM = { pos: [19, 1.6, 82], look: [14, 17.5, -30], fov: 46 };
 export const HEADING = 0;
 
 // The courtyard: white marble, the paving of the whole precinct (x, z bounds), and where things stand on it
 export const YARD = { x0: -340, x1: 360, z0: -420, z1: 230 };
-// Lamp columns of the south plaza (p2-aer02, day02, day09): one row along the front panels' south edge and two across
-// the great hexagon panels, 24.5 m apart (from day02 and day09 against the 3.8 m bays; which way the rows are shifted is
-// only good to a few metres, NOTES.md#lamps)
-export const LAMPS = (() => {
-  const L = [];
-  for (const z of [10, 50, 64]) for (let x = -53; x <= 46; x += 24.5) L.push([x, z]);
-  return L;
-})();
-// The umbrellas, all 244 the satellite picture of 26 Sept 2025 shows (250 are published): each hub found by matching one pattern over
+// Lamp columns of the south court: their feet in the satellite picture (+/-1 m), on the umbrellas' own 23.5 m rows; day02 has the same rows.
+// In the other courts none is seen where the ground is open: there the umbrellas carry the lanterns.
+export const LAMPS = [...[-283, -161, -87, -35, -11.5, 12, 36, 64.5, 88.5, 138, 214].map((x) => [x, 16.5]), ...[63.5, 87].flatMap((z) => [-283, -87, -11.5, 12, 88.5, 214].map((x) => [x, z])), [214, 40], [214, 110]];
+// The umbrellas, 250 as published: 244 open in the satellite picture of 26 Sept 2025 and six folded (FOLDED). Each hub found by matching one pattern over
 // the picture, then moved back by its lean (0.49 m east, 0.065 m north a metre of height, from the ten minarets; the hub at 12.9 m), good to
 // about 1.5 m. [court, x of the columns, z of the rows]; hubs 23.5 m apart, so the 25.5 m membranes overlap: two heights by turns.
-// The west and east courts' columns are drawn together by up to 2.5 and 5 m, clear of our Saudi walls, whose east side seems to stand
-// about 7 m too far east (NOTES.md#umbrellas).
+// The west court's columns are drawn together by up to 2.5 m, clear of the wall.
 export const FIELDS = [
   ['n', [-304.4, -281.4, -257.6, -234.6, -211.1], [-401.9, -378.5, -351.3, -327.9]],
   ['n', [-183.0, -159.6], [-401.4, -378.3, -350.8, -327.4]],
@@ -85,9 +82,9 @@ export const FIELDS = [
   ['w', [-306.1, -282.6, -260.1, -237.0, -215.1], [-211.9, -187.2, -163.1]],
   ['w', [-305.6, -283.0, -260.3, -237.7, -215.1], [-135.1, -111.7]],
   ['w', [-305.6, -283.3, -260.1, -237.8, -215.1], [-85.1]],
-  ['e', [225.5, 249.2, 271.3, 294.4, 317.5], [-288.2]],
-  ['e', [225.5, 248.5, 271.5, 294.2, 317.0], [-260.9, -237.5]],
-  ['e', [225.5, 247.8, 271.2, 293.5, 315.9], [-209.8, -185.1, -161.0]],
+  ['e', [220.4, 245.4, 268.7, 293.1, 317.5], [-288.2]],
+  ['e', [219.9, 244.3, 268.7, 292.8, 317.0], [-260.9, -237.5]],
+  ['e', [219.4, 243.2, 268.2, 292.0, 315.9], [-209.8, -185.1, -161.0]],
   ['belt', [220.2], [-83.0]],
   ['belt', [-305.3, -282.5, -259.1, -235.9, -212.5], [-48.4, -25.0]],
   ['belt', [-183.0, -159.6, -136.4], [-47.9, -24.4]],
@@ -103,6 +100,8 @@ export const FIELDS = [
   ['s', [189.2], [17.9, 41.3, 64.8, 88.3, 111.7]],
 ];
 export const UMBRELLAS = FIELDS.flatMap(([court, xs, zs]) => xs.flatMap((x, i) => zs.map((z, j) => Object.assign([x, z, 0.965, (i + j) % 2 ? 1.0625 : 1], { court }))));   // [x, z, scale across, scale up]: rims at 14.4 and 15.3 m
+// six that stand folded in the open strips of the south court in that picture, by their long shadows; whether they are ever opened is not known
+export const FOLDED = [-185, -110].flatMap((x) => [16.5, 63.5, 87].map((z) => [x, z, 0.965, 1]));
 
 // The courts' edge: the metal fence and its numbered gates (OpenStreetMap way 623592432 and its gate points; two or three numbers at one
 // point are openings side by side). x, z along the fence, clockwise from the south-west corner; [numbers, x, z].

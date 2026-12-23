@@ -27,7 +27,7 @@ On a phone the view stands 1.9 m further forward and is turned 4 degrees left an
 
 ## How it is built
 All in code, in `src/scenes/baqi/`: `plan.js` (coordinates, levels, cameras), `terrain.js`, `soil.js` (materials), `paths.js`,
-`wall-today.js`, `graves-today.js` (three levels of detail by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
+`wall-today.js`, `graves-today.js` (three levels of detail by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves), `rubble.js` (the masonry), `entrance.js` (terrace, gallery, gate leaves, forecourt, stairs, retaining walls), `yard.js` (the house for washing the dead, shades, cars),
 `life.js` (visitors, pigeons), `lamp-poles.js` (the tall lamps outside the north wall), `sitemap.js`. Round it: the real mosque, courts and city, see the next section.
 Later parts: PLAN.md, section 5.
 
@@ -89,8 +89,8 @@ and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
 One walks from the court through the west gate to the Imams' graves and back; flying crosses along the whole west wall.
 
 ## Known gaps
-- Today: which hotel front stands on which footprint is read by eye, the blocks beyond about 500 m are made up, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
-  built, the yard south-west of the wall is bare paving. The arcade shows no stone joints. Only five of
+- Today: which hotel front stands on which footprint is read by eye, the blocks beyond about 500 m are made up, the ground levels and the gate's width (8.6 m) are estimates, the look of the gate's leaves, booths and shades and the
+  fronts of the house for washing the dead are guesses, its inside is not built. The arcade shows no stone joints. Only five of
   the tall lamp poles are known. Elsewhere than on
   the way to the Imams' graves, visitors come close when you walk.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
@@ -102,8 +102,8 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 About 1910, 23 Dec 2026 (F3), GPU's own least of five runs at 2560x1600, in turn with `today` on a busy machine: opening view day 5.7 ms (`today` 5.1), night 6.2 (`today` 5.7), `panorama` 5.8, at the great tomb's
 door 5.1. 1.33 M triangles, 431 draw calls. Start 1.2-1.4 s.
 
-`today`: GPU's own least time at 2560x1600, in turn with the version before: day 4.9 ms (before 4.9), night 4.8 ms (before 4.9). 1.27 M
-triangles, 153 draw calls. First picture on a first visit (fresh browser, local
+`today`: GPU's own least time at 2560x1600, in turn with the version before: day 5.4 ms (before 5.2), night 5.4 ms (before 5.2). 1.40 M
+triangles, 185 draw calls (23 Dec 2026). First picture on a first visit (fresh browser, local
 server, machine load about 110): 1.09 s at least, 1.14 s median.
 
 ## History of the place

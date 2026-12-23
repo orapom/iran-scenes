@@ -10,9 +10,9 @@ export const VIEWS = {
     id: 'mosque', camera: { pos: new Vector3(...C0.pos), look: new Vector3(...C0.look), fov: C0.fov }, sky: { heading: HEADING, lim: 3.2 },
     flock: { yMin: 22, yMax: 48, zMin: -120, zMax: -30 },
     phone(camera) {
-      // a portrait phone: the classic upright photo (tasnim15, tasnim17): a little east and further back, aimed
+      // a portrait phone: the classic upright photo (tasnim15, tasnim17): a little further back, aimed
       // between the White Dome and the main minaret so both domes and the minaret stand in the narrow frame
-      camera.position.x += 25; camera.position.z += 18; camera.rotateY(-0.012); camera.rotateX(0.075);
+      camera.position.x += 5; camera.position.z += 18; camera.rotateOnWorldAxis(UP, -0.087); camera.rotateX(0.075);
       if (camera.fov !== 54) { camera.fov = 54; camera.updateProjectionMatrix(); }
     },
   }),
