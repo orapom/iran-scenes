@@ -16,7 +16,7 @@ export function build(ctx) {
   const k = new Kit(), rail = '#dcd9cf', dir = (s) => along(STAIR, Math.min(L - 0.001, Math.max(0.001, s)));
   let last = -1, y0 = 0;
   for (let s = 0; s <= L; s += 0.02) { // treads: one plate for each height
-    const y = stairY(s); if (Math.abs(y - y0) < 1e-4 && s + 0.02 <= L) continue; if (last >= 0) { const m = (last + s) / 2, q = dir(m), len = s - last; k.of(0).color('#8b8d8a'); if (len < 0.8) k.box(q[0], y0 - 0.02, q[1], STAIR_W, 0.04, len + 0.05, Math.atan2(q[3], q[4])); else for (let c = 0; c < 4; c++) { const p = dir(last + len * (c + 0.5) / 4); k.box(p[0], y0 - 0.02, p[1], STAIR_W, 0.04, len / 4 + 0.35, Math.atan2(p[3], p[4])); } }
+    const y = stairY(s); if (Math.abs(y - y0) < 1e-4 && s + 0.02 <= L) continue; if (last >= 0 && y0 > STAIR[0][2] + 0.02) { const m = (last + s) / 2, q = dir(m), len = s - last; k.of(0).color('#8b8d8a'); if (len < 0.8) k.box(q[0], y0 - 0.02, q[1], STAIR_W, 0.04, len + 0.05, Math.atan2(q[3], q[4])); else for (let c = 0; c < 4; c++) { const p = dir(last + len * (c + 0.5) / 4); k.box(p[0], y0 - 0.02, p[1], STAIR_W, 0.04, len / 4 + 0.35, Math.atan2(p[3], p[4])); } }
     last = s; y0 = y;
   }
   const sm = (s) => { let y = 0; for (const d of [-0.5, -0.25, 0, 0.25, 0.5]) y += stairY(Math.min(L, Math.max(0, s + d))); return y / 5; };
@@ -28,7 +28,7 @@ export function build(ctx) {
     for (const [s, y] of pts) { const p = at(s, d); k.tube([[p[0], y - 0.1, p[1], 0.026], [p[0], y + 1.02, p[1], 0.026]], 6); }
     for (let i = 1; i < n; i += 3) { const p = at(L * i / n, d), y = sm(L * i / n), g = groundY(p[0], p[1]); if (y - g > 0.25) k.tube([[p[0], g - 0.4, p[1], 0.07], [p[0], y - 0.1, p[1], 0.07]], 6); }
   }
-  // its foot: a concrete pad level with the gravel path, and one full step up to the first tread
-  const c = new Kit(), t0 = Math.atan2(STAIR[1][0] - STAIR[0][0], STAIR[1][1] - STAIR[0][1]), f = STAIR[0]; c.of(5).color('#d9d3c6'); c.at(f[0], 0, f[1], t0); c.box(0, 33.62, -0.75, 2.5, 0.5, 2.3); 
+  // its foot: one concrete block let into the gravel, a low step high; the stringers and the first tread stand on it
+  const c = new Kit(), t0 = Math.atan2(STAIR[1][0] - STAIR[0][0], STAIR[1][1] - STAIR[0][1]), f = STAIR[0]; c.of(5).color('#d9d3c6'); c.at(f[0], 0, f[1], t0); c.box(0, 33.5, -0.25, 2.3, 1.06, 2.1); 
   const g = new Group(); g.add(k.mesh(plain(ctx), 'stair'), c.mesh(stone(ctx), 'stair-foot')); return g;
 }

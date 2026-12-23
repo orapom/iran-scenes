@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** third pass (23 December 2026): outlines corrected after the satellite picture; the car park, boulevard end, south lawn, square, south path and playground
+- **State:** fourth pass (23 December 2026): the big cave's mouth, the coffee-house room, the slot's width, the closed wood, mown turf, the green cabin and the lawn in their true places
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -30,9 +30,9 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 |---|---|---|
 | plan in numbers, heights | `site.js` | metres east and south of 29.6353 N, 51.6770 E; y = m above sea level − 900 |
 | the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
-| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 381 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
+| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 352 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
 | the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; not used at the opening viewpoint itself |
-| bed of the slot; gravel path | `slot-floor.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
+| bed of the slot, broken blocks; gravel path | `slot-floor.js`, `fallen-block.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
 | rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
 | fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
 | valley floor and mountain; plain and ridges; town | `land.js`; `far.js`, `far-dem.js`; `town.js`, `town-data.js` | elevation tiles; OpenStreetMap streets, invented houses |
@@ -48,15 +48,17 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | south lawn with its building; square; path and platforms | `south-garden.js`; `south-square.js`; `south-path.js` | |
 | playground; clearings in the grove | `playground.js`; `clearings.js` | |
 | benches, bins, lanterns; trees there | `furniture.js`; `west-trees.js` | |
-| coffee house in the twin cave | `twin-cave.js` | |
-| trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, three levels of detail |
-| grass and herbs of the ledges | `herbs.js`, `grass.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
+| coffee house in the twin cave: floor; tables, day-beds, pictures; planted kerb; channel and stone bowl in front | `twin-cave.js`; `cafe-furniture.js`; `cafe-planter.js`; `cafe-front.js` | made when the visitor comes within 66 m |
+| trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, four levels of detail, each made when first needed |
+| the closed wood | `canopy.js` | nine outlines read off the satellite picture, tall trees so close that their crowns meet |
+| mown turf round the visitor; longer tufts | `lawn-near.js`; `grass.js` | the turf is laid in 3 m squares within 9 m as one walks, and sinks into the ground at its edge |
+| grass and herbs of the ledges | `herbs.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
 | people and birds | `life.js` | shared libraries |
 | lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
 | site map | `sitemap.js` | |
 
-`grove.js`, `west-trees.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js` and `drape.js` are numbers and a tool.
-Path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; from the caves the wood by the car park is not drawn.
+`grove.js`, `west-trees.js`, `canopy.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js` and `drape.js` are numbers and a tool.
+Path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; at the opening viewpoint itself, and only there, the trees that the near wood and the west jamb hide are not drawn.
 
 To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node bake/holes.mjs`, then
 `MESHOPT=<folder with node_modules/meshoptimizer> node bake/bake-rock.mjs` (one to two minutes). `bake/make-dem.py` and
@@ -73,12 +75,14 @@ white floodlights and the double-armed lamps, lanterns on lawns, square and path
 `today` only.
 
 ## Known gaps
-Seen in photos, but simplified or missing: the railings beside the walk, the café chairs of 2025, flowers in the
+Seen in photos, but simplified or missing: the railings beside the walk, the café terrace of 2025 before the big cave, flowers in the
 round planters, the small caves high in the north wall, writing on walls. The leaves are cards, too even close by.
 
 Inferred:
 - the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the small window opens;
-- the back of the coffee-house hall;
+- the coffee-house room as a whole: the photos show one side of it from one spot; how far the channel before it runs; the six steps down to the terrace behind the cabin;
+- the hollow above the slot (seen from above only): how high its floor lies; the slot between x 135 and 165, where lit rock breaks the dark band on the satellite picture;
+- which tree stands where in the closed wood;
 - the place and height of the ridge across the big cave's floor, and the heights of the metal stair's two bends;
 - the place of the geese pool;
 - everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
@@ -92,10 +96,10 @@ Not built yet, grey on the map: the promenade and the park's north-west half, th
 Left out: the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 headless on an Apple laptop shared with other builds (load average 13-35), 2560×1600, the graphics card's own time, the version
-before this pass and this one in turn, 9 rounds of 25 frames each, least value: opening view by day **5.95 ms** (before: 5.86), by night
-**6.93 ms** (before: 7.14). By night the 6 ms goal is not met. On the drive before the gate, looking at it: 6.25 ms by day (5.4 before, when there was no car park), 7.5 ms by
-night: over the goal too. Inside the big cave, looking out, 6.6 ms, in the middle of the slot 5.6 ms (both by day, pass 2, not measured again).
+Measured 23 Dec 2026 (pass 4) headless on an Apple laptop shared with other builds (load average 8-27), 2560×1600, the graphics card's own time, the version
+before this pass and this one in turn, 7 rounds of 22 frames each, least value: opening view by day **5.98 ms** (before: 6.04), by night **6.71 ms** (before: 6.98).
+By night the 6 ms goal is not met. Inside the grove west of the waterfall 8.2 ms by day (before: 7.6), most of it leaves: over the goal too. Not measured again since pass 3 or 2: the drive before
+the gate 6.25 ms by day, 7.5 by night; inside the big cave 6.6 ms, in the slot 5.6 ms, by day.
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").

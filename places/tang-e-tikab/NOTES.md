@@ -17,8 +17,8 @@ All plan positions below were read from a satellite picture with a 10 m grid lai
 ## Plan
 | Thing | Position (x, z) | Source |
 |---|---|---|
-| Upper plaza (paved, stone parapet) | polygon (33,−10) (45,−17) (63,−17) (70,−12) (68,−2) (58,0) (48,−2) | satellite |
-| Cabin with green roof | centre (54,7), about 7 x 5 | satellite; mount-tange-tikab-of-kazerun-6.jpg |
+| Upper plaza (paved, stone parapet) | polygon (33,−10) (39,−14) (45,−17) (61,−17.3) (65.4,−16.4) (69.2,−10.8) (66.8,−4) (59,−1.1) (46.6,0.3) (35,−4) | satellite, 5 m grid (23 Dec 2026, pass 4) |
+| Cabin with green roof | centre (53.9,8.8), about 7.6 x 4.1, long side at bearing 35° | satellite; mount-tange-tikab-of-kazerun-6.jpg |
 | Brown roof with a canopy (not the red cabin, see below) | centre (33,3), about 10 x 7 | the same |
 | Twin-mouthed cave (the café) | foot of the south wall, about (52..62, 16..20) | cameras below; same photo |
 | Big cave, mouth | from (12.5,−31) to (34,−52), opening south-east | cameras below; tikab-cave-of-kazerun-2.jpg |
@@ -32,7 +32,7 @@ All plan positions below were read from a satellite picture with a 10 m grid lai
 | Gate, then an arched tunnel of lights | gate (−152.3,88.2), axis from (−147,85.4) to (−72,46), 27.7° north of east | satellite; tange-tikab-of-kazerun-4.jpg |
 | Kiosk with a red pyramid roof | (−150.6,76.2) | the same |
 | Grove | everything between z −20 (west of x −30), the cliff foot in the south and the boulevard at x −170 | satellite |
-| Upstream | the gorge narrows to a slot 5-15 m wide: (75,−15) → (100,−35) → (125,−58) → (150,−85 side bay) and → (180,−73) → (220,−75) | satellite |
+| Upstream (measured finer in "The slot's two feet") | the gorge narrows to a slot 5-15 m wide: (75,−15) → (100,−35) → (125,−58) → (150,−85 side bay) and → (180,−73) → (220,−75) | satellite |
 | South wall | foot (0,45) → (45,20) → (70,−8) → (100,−35); rim (20,110) → (60,75) → (130,47) → (180,15) → (220,0) | satellite, shadow edges |
 | North wall | foot (−70,0) → (15,−3) → (33,−12) → (65,−20) → (95,−38) → (130,−62); rises to the north-east as one big dip slope | satellite |
 | Walled ruin on the hill | about (350,130), 90 x 60, not identified (see research.md) | satellite |
@@ -48,6 +48,10 @@ Each read anew on the satellite picture with a 5 m grid (`World Imagery`, zoom 1
 | Kiosk; round pool | 2.2 m north; 1.2 m east | on the picture | satellite |
 | Statues on the pool's rocks | pelicans and cranes changed about | cranes east, pelicans south-west, flamingos by the channel | the three pale dots of the satellite and tangetikabkazerun12.jpg agree |
 | Metal stair | head (37.5,−44.2), upper flight 40° off east | head (36.0,−41.9), upper flight 26.4° | **between the two.** The picture alone puts the head at (32.5,−42.1), the flight at 25.5°. But tall things lean north-west in it: the 27 m mast is a streak 5-6 m long, so the head, 12-13 m above the plaza, is drawn some 2-3 m too far to the north-west. The ray through the head in tikab-cave-of-kazerun-2.jpg passes x 35.3 at z −42, and tange-tikab-of-kazerun-1.jpg, 102° wide, shows no stair at all. (36.0,−41.9) satisfies the two photos and is 3.5 m from the uncorrected picture, about 2 m from the corrected one |
+| Green cabin, long side | bearing 73° | 35° | satellite roof: 34° (±4). The 77 mm photo read again through its solved camera: foot of the front wall 37°, front eaves 35°, gable 121°, that is 31°. The earlier reading of about 50° took a point hidden by a tree for the cabin's far corner. Its corners also put it 1-2 m further north-west |
+| Plaza, east corner; paved way on its south side | x 75; the way ran beside the plaza | x 69; the way is the plaza's own south edge | satellite; the lawn's front wall lies at z −1 to 0 there, in the photos -3 and -6 even 1-3 m further north |
+| Lawn, its discs and pole, terrace wall | 1.5-3 m too far south-east | moved with the wall | the same two photos; places of the discs ±1.5 m |
+| Paved way to the bridge | from (3,24) straight to (−7,30) | by (15,23), (8.5,29.4), (2.6,34) to (−7.6,30.4) | satellite: pale patches among the trees, the last one runs south-east to (0,38) |
 
 The opening eye moved 1.4 m with this, from (31,−51.5) to (29.9,−50.7), and turns 1.5° further right, so that the stair stays out of the picture as in
 the photo. The solved position (32.6,−52.8) cannot be exact: from there the stair's head would stand in the middle of the photo.
@@ -118,6 +122,23 @@ was 5 m from where one photo puts it; it and the stair have moved since ("Outlin
 | Single holes | fifteen placed from their pixels (`bake/holes.mjs`); two more near the skyline miss our wall and are left out | the same |
 
 ## Slot
+### The slot's two feet
+Read on the satellite with a 10 m grid (23 Dec 2026, pass 4). The dark band is the bed and what the south wall shades, so its north edge is where the north wall
+comes into the light, at or a little above its foot (±2 m).
+
+| x | north edge (z) | south edge (z) | across |
+|---|---|---|---|
+| 90 | −33 | −20 | about 11 m, a block of rock in it |
+| 100 | −45 | −32 | about 9 m |
+| 120 | −59 | −48 | about 9 m |
+| 142-160 | −65 to −63 | −55 | 7-10 m; the band is broken here by lit rock, so this stretch is the least sure |
+| 171 | −69 | −61 | about 6-7 m |
+| 190 | −80.5 | −70.5 | 9-10 m |
+| 211 | −79 | −70 | about 9 m |
+
+**The side bay** is no widening of the bed: a hollow of its own above the north wall, behind a sill of lit rock (z −75 to −78), with a curved back wall from (129.5,−76.5) by
+(147,−86.6) to (159,−83). How high its floor lies (we took y 54-55, some 8 m over the bed) is inference.
+
 Known from above only (satellite picture: the two foot lines, 5-15 m apart; it rises from about y 36 at x 84 to about y 57 at x 215). Searched again on
 23 Dec 2026 for a picture from the ground (Persian and English, three searches): only pages about other gorges of the same or a like name.
 **Everything below is inference** from how such streams look in this limestone, not a fact about this gorge.
@@ -134,6 +155,9 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 |---|---|---|
 | Mouth | about 30 m between the jambs (12.5, −31) and (34, −52), looking south-east (bearing about 136-150°) | two solved photos; published 27 m; earlier reading 22-25 m |
 | Height | about 9 m at the mouth, the hood above it higher to the east | nc-big-cave-people-stair.jpg |
+| Outline of the eye | read off tikab-cave-of-kazerun-2.jpg through its camera, on the plane of the face (u = metres east along the mouth from (23.2,−41.5), y): west foot (−14,45), west edge (−16,48), top (−10,52) (−5,52), hanging flowstone (1.5,51.5), east corner (13.6,57.3), east foot (9,48). It stands back from the face, so each point moves about 1 m east and 1 m up for every 3 m of depth; we set it 9.6 m back in the west and 6 m in the east (D) | the same, tikab-cave-of-kazerun-1.jpg |
+| Hood | its edge rises from (−16,52) by (−9,58) and (−2,62) to about (12,65), then falls to the east corner; brown under it, grey-white pitted rock east of it | the same |
+| Rib between the halls | a slanting blade with its edge behind the eye, no free pillar; leaning up to the west | tikab-cave-of-kazerun-1.jpg |
 | Two halls behind the mouth, drip stone hanging between | main hall east, a smaller one west | tikab-cave-of-kazerun-1.jpg |
 | Depth | 96 m | 2017 local article; its shape past about 25 m is our inference |
 | Walls inside | pale tan, rough, flaked, with scoops; rust and soot in patches | cave.jpg |
@@ -148,7 +172,9 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 | Two leaning slits, a pillar between | about 12 m and 14 m high; 3-4 m and 4-5 m wide | mount-tange-tikab-of-kazerun-6.jpg |
 | Inside | cement floor with a band of river stones, wooden tables and chairs, carpeted benches, a second lit niche to the left | tangetikabkazerun2.jpg, -3.jpg, mount-tange-tikab-of-kazerun.jpg |
 | Floor before the mouths | stands on a wall of squared stone down to the terrace (D: no photo shows its foot) | |
-| Hall behind | about 21 x 15 m, 8 m high: inference | |
+| Room behind | tight: about 6 m from wall to wall where the photos show it, by the size of tables and chairs; bulging walls, a hanging mass over the tables, a low bay on the right, a square-shouldered bright opening about 3 m wide and 2.4 m high at the far left; the plan as a whole, about 13 x 12 m, is inference | tangetikabkazerun2.jpg, -3.jpg |
+| Furniture | tables with carved chairs close together, day-beds with rugs, bolsters and an iron rail, pictures leaning on a ledge, planted kerb of rounded stones on the left | the same |
+| Before the mouths | a rough stone bowl about 1.3 m wide at the head of a narrow channel between two low kerbs | mount-tange-tikab-of-kazerun.jpg |
 
 ## Built things
 | Fact | Value | Source |
@@ -193,6 +219,18 @@ elevation tiles (30 m samples, noisy by 2-3 m here) smoothed to an even fall of 
 built); that the white disc is a basin with water and a rim of 0.5 m; the square's step, beds, grey floor and low walls as to height and material; the paving of
 path, platforms and clearing; the end of the promenade; the exact places of lamps, poles, benches, bins and cars; the houses behind the yard wall.
 The night fountain with blue and red jets (tange-tikab-in-kazerun.jpg) is still not placed: its wall is higher and browner than anything we can tie to this square.
+
+## The wood
+Closed roofs of leaves on the satellite picture (10 m grid, ±2 m; crowns hide their trunks), outlines in `src/scenes/tang-e-tikab/canopy.js`.
+
+| Thing | Value | Source |
+|---|---|---|
+| Notch of the waterfall | trees from (−49,−38) down to z 3, 10 m wide at z −34, 18 m at −25, about 30 m at −20, 20 m below | satellite, 5 m grid |
+| Group beside the foot of the metal stair | (62..72, −29..−16) | the same |
+| Between court and walk; west of court and pool; both sides of the tunnel | closed, but for paths and paving | satellite |
+| Trees on the plaza | (58,−15), (63,−4), (40.5,−7); on the lawn (44,2) | satellite; mount-tange-tikab-of-kazerun-3.jpg |
+| Height | 8-12 m for the tallest | tangetikabkazerun12.jpg, taleghani-park-of-kazerun-4.jpg, against benches and lamps |
+| Turf | short, without gaps, 5-12 cm, some dry blades | taleghani-park-of-kazerun-1.jpg, -3.jpg, -4.jpg |
 
 ## Gate and tunnel
 | Fact | Value | Source |

@@ -121,7 +121,7 @@ function height(x, z, c) {
     c.rough = lerp(c.rough, 0.3, lip);
     // the rock is cut back under the metal stair, which stands on posts over it
     if (x > 34 && x < 66 && z < -18 && z > -48) { const s = onLine(STAIR, x, z, o2), e = Math.abs(s.d) - STAIR_W / 2; if (e < 2) { const k = smooth(2, 0.3, e); c.rough = lerp(c.rough, 0.2, k); if (s.s > 0.02) h = Math.min(h, s.y - 0.75 + 1.3 * Math.max(0, e - 0.25)); } }
-    if (c.rock > 0.3) { const w = smooth(0.3, 1, c.rock), g = smooth(0.35, 0.7, c.rough); h += w * (g > 0 ? g * 0.8 * ledge(x, h, z, 1.75, 5) : 0) + w * (1 - g) * lerp(0.7, 0.42, lip) * ledge(x, h, z, 0.4, 2.2) - pocketDeep(x, z); }
+    if (c.rock > 0.3) { const w = smooth(0.3, 1, c.rock), g = smooth(0.35, 0.7, c.rough); h += w * (g > 0 ? g * 0.8 * (1 - 0.75 * c.slot) * ledge(x, h, z, 1.75, 5) : 0) + w * (1 - g) * lerp(0.7, 0.42, lip) * ledge(x, h, z, 0.4, 2.2) - pocketDeep(x, z); }
   }
   return h;
 }
@@ -143,27 +143,34 @@ function tube(T, u, q, y) {
   const a = T[i], b = T[i + 1], t = Math.min(1, Math.max(0, (q - a[1]) / (b[1] - a[1]))), s = t * t * (3 - 2 * t), hw = lerp(a[3], b[3], s), hh = lerp(a[4], b[4], s), du = (u - lerp(a[0], b[0], s)) / hw, dy = (y - lerp(a[2], b[2], s)) / hh, r = Math.sqrt(du * du + dy * dy);
   let d = (1 - r) * Math.min(hw, hh); const over = Math.max(a[1] - q, q - T[T.length - 1][1]); if (over > 0) d = Math.min(d, 1.2 - over); return d;
 }
-// drip stone hanging from the roof in curtains: [u, q, how far down from y 62, radius] from one end to the other
-const DRIPS = [[[7.0, 2.8, 5.0, 2.0], [4.4, 4.2, 5.7, 1.9], [2.0, 5.0, 5.3, 1.8], [-0.8, 5.2, 5.0, 1.6]], [[9.4, 3.2, 4.3, 1.6], [11, 2.6, 3.8, 1.4]]];   // a broad low curtain, close under the roof (tikab-cave-of-kazerun-2.jpg)
-function drip(u, q, y) {
-  let m = 9; for (const L of DRIPS) for (let i = 0; i < L.length - 1; i++) {
-    const a = L[i], b = L[i + 1], ex = b[0] - a[0], ez = b[1] - a[1], t = Math.min(1, Math.max(0, ((u - a[0]) * ex + (q - a[1]) * ez) / (ex * ex + ez * ez))), l = lerp(a[2], b[2], t) - 0.4 * Math.sin(Math.PI * t) + 0.55 * vn3(u * 0.9, i, q * 0.9) + 0.25 * vn3(u * 2.3, i, q * 2.3), r = lerp(a[3], b[3], t) * (1 - 0.35 * Math.sin(Math.PI * t));
-    const h = (62 - y) / l, e = Math.hypot(u - a[0] - t * ex, q - a[1] - t * ez); m = Math.min(m, h < 1 ? e - r * (1 - h) ** 0.33 * (0.95 + 0.2 * vn3(u * 1.4, y * 0.35, q * 1.4)) : Math.hypot(e, (h - 1) * l) + 0.05);
-  } return m;
+// The mouth, read off tikab-cave-of-kazerun-2.jpg through its solved camera (NOTES.md "Big cave"): one leaning eye under a deep hood. EYE_TOP: the eye's
+// upper edge [u, y], low in the west, sagging in the middle where flowstone hangs, highest at its east corner; BROW: the hood's outer edge.
+// The eye does not lie in the plane of the face: it stands nine to ten metres back in the west and six in the east.
+const EYE_TOP = [[-15, 48.4], [-13.4, 51], [-11.6, 53.2], [-6, 55.1], [-1, 54.8], [4, 53.8], [6.8, 53.4], [11.4, 56.2], [16, 58.9], [19.6, 59.8], [23, 59.8]], BROW = [[-17.5, 50], [-15.6, 52.6], [-8.7, 57.6], [-2, 61.6], [6, 64.2], [12, 65.2], [16, 63], [19, 58.6]];
+const poly1 = (L, u) => { if (u <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (u <= L[i][0]) { const a = L[i - 1], b = L[i]; return lerp(a[1], b[1], smooth(a[0], b[0], u) * 0.4 + 0.6 * (u - a[0]) / (b[0] - a[0])); } return L[L.length - 1][1]; };
+export const eyeDepth = (u) => lerp(9.6, 6, smooth(-9, 9, u));
+const smin = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * 0.25; };
+function underHood(u, q, y) {   // the hollow between the hood's edge and the eye
+  const e = eyeDepth(u), t = Math.min(1, Math.max(0, (q - 1.6) / (e - 1.6))), s = t ** 0.72, drips = Math.max(0, vn3(u * 0.8, 3, q * 0.6)) * 0.9 + 0.5 * Math.max(0, vn3(u * 2.1, 5, q * 1.7)), roof = (q < 1.6 ? poly1(BROW, u) + (1.6 - q) * 1.6 : lerp(poly1(BROW, u), poly1(EYE_TOP, u), s)) - drips * smooth(0.25, 0.8, t);
+  const R = 14 + 0.48 * Math.max(0, y - 49) - 0.55 * Math.max(0, y - 59.4) + 1.2 * (1 - t) - 1.2 * smooth(0, -8, q), L = -14.4 - 1.5 * smooth(9, 0, q) + 0.12 * Math.max(0, y - 48);
+  return smin(smin((roof - y) * 0.82, (R - u) * 0.86, 1.2), smin((u - L) * 0.95, (e + 2.2 - q) * 0.9, 0.6), 0.9);
+}
+// the buttress between the two halls: a slanting blade of rock, its worn edge a few metres behind the eye, thickest in its middle
+function buttress(u, q, y) {
+  if (q < 6 || q > 23) return -9; const c = -2 - 0.66 * (y - 47) + 0.7 * vn3(y * 0.3, 2, q * 0.25), w = 0.7 + 1.2 * smooth(8.6, 14, q) - 2.4 * smooth(15, 21, q) + 0.42 * Math.max(0, 51 - y) * smooth(22, 17, q);
+  return w - Math.hypot((u - c) * 0.83, Math.max(0, 10.6 - q));
 }
 export function bigCave(x, y, z) {
-  const [u, q] = mouthUV(x, z); if (u < -24 || u > 22 || q < -9 || q > 95 || y < 45 || y > 64) return -9;
+  const [u, q] = mouthUV(x, z); if (u < -24 || u > 22 || q < -9 || q > 95 || y < 45 || y > 78) return -9;
   let a = Math.max(tube(HALL, u, q, y - 0.16 * (u + 2) * smooth(16, 0, q)), tube(SIDE, u, q, y));
-  // the great hood over the mouth, higher to the east
-  { const du = (u - 4.6) / 16.2, dq = (q + 1) / 6.2, dy = (y - 51.5 - 0.22 * u) / 10.4; a = Math.max(a, (1 - Math.sqrt(du * du + dq * dq + dy * dy)) * 6); }
-  // the mass of drip stone hanging from the roof, and a rib between the two halls
-  if (q < 10 && y > 52) a = Math.min(a, drip(u, q, y));
-  { const m = Math.hypot((u + 6.6 + 0.25 * (y - 50)) / 1.1, (q - 13) / 5.5); a = Math.min(a, (m - 1) * 1.1); }
-  if (a > -3 && a < 4) {   // worn walls: swells, slanting scoops that meet in blunt ridges, small scoops in them; by the mouth's west jamb upright faces broken off at angles
+  a = Math.max(a, (1 - Math.hypot((u - 10.5) / 9, (y - 53.6 - 0.12 * (u - 10)) / 6, (q - 10) / 8.5)) * 6);   // the high east corner runs back into the dark
+  a = Math.max(Math.min(a, (q - eyeDepth(u)) * 0.95), underHood(u, q, y)); a = smin(a, -buttress(u, q, y), 0.8);
+  if (y > 66) a = Math.max(a, (1 - Math.hypot((u - 9 - 0.6 * (y - 70)) / 5.5, (y - 70 - 0.35 * (u - 9)) / 1.3, (q - 1.5) / 2.6)) * 1.3);   // a second shallow undercut high in the face
+  if (a > -3 && a < 4) {   // worn walls: swells, slanting scoops that meet in blunt ridges, small scoops in them; by the mouth's west jamb upright ribs and folds
     const J = smooth(-8, -12, u) * smooth(11, 6, q), sl = y + 0.45 * u, w1 = 0.35 * vn3(x * 0.5, y * 0.5, z * 0.5);
-    a += lerp(0.6, 0.95, smooth(3, -2, q)) * vn3(x * 0.2, y * 0.24, z * 0.2) + 0.16 * vn3(x * 0.8, y * 0.9, z * 0.8);
-    if (J < 1) { const c = worley(u / 3.4 + w1, sl / 1.7, q / 2.6, 5), e = Math.min(1, c.dx * c.dx + c.dy * c.dy + c.dz * c.dz), i = c.id2, c2 = worley(x / 1.05 + w1, sl / 0.6, z / 1.05, 6), e2 = Math.min(1, c2.dx * c2.dx + c2.dy * c2.dy + c2.dz * c2.dz); a += (1 - J) * ((0.42 - e) * (0.35 + 0.5 * i) + (0.4 - e2) * 0.16); }
-    if (J > 0) { const c = worley(u / 1.7, y / 3.6, q / 1.7, 15), t = c.id * 6.283, c2 = worley(u / 0.7, y / 1.2, q / 0.7, 16), t2 = c2.id * 6.283; a += J * ((0.5 - c.id2) * 0.4 + 0.42 * (c.dx * Math.cos(t) + c.dz * Math.sin(t) + 0.35 * c.dy) + (0.5 - c2.id2) * 0.08 + 0.1 * (c2.dx * Math.cos(t2) + c2.dz * Math.sin(t2) + 0.4 * c2.dy) + 0.45 * (0.3 - Math.abs(vn3(u * 0.55, y * 0.08, q * 0.55)))); }
+    a += lerp(0.6, 0.8, smooth(3, -2, q)) * vn3(x * 0.2, y * 0.24, z * 0.2) + 0.16 * vn3(x * 0.8, y * 0.9, z * 0.8);
+    if (J < 1) { const c = worley(u / 3.4 + w1, sl / 1.7, q / 2.6, 5), e = Math.min(1, c.dx * c.dx + c.dy * c.dy + c.dz * c.dz), i = c.id2, c2 = worley(x / 1.05 + w1, sl / 0.6, z / 1.05, 6), e2 = Math.min(1, c2.dx * c2.dx + c2.dy * c2.dy + c2.dz * c2.dz); a += (1 - J) * ((0.42 - e) * (0.35 + 0.25 * i) + (0.4 - e2) * 0.16); }
+    if (J > 0) a += J * (0.75 * (0.3 - Math.abs(vn3(u * 0.55, y * 0.08, q * 0.55))) + 0.34 * (0.3 - Math.abs(vn3(u * 1.3 + w1, y * 0.17, q * 1.3))) + 0.22 * vn3(x * 0.7, y * 1.3, z * 0.7) + 0.12 * vn3(x * 1.9, y * 2.6, z * 1.9));   // ribs without a break in them: tilted flakes tore the mesh into shards here
   }
   // the small window through the west wall
   { const t = Math.min(1, Math.max(0, (u + 19.5) / 9)), e = Math.hypot(q - lerp(-4.5, 3.2, t), (y - 50.1 - 0.35 * t) * 1.45); if (u > -20 && u < -10) a = Math.max(a, 0.75 + 0.5 * t - e); }
@@ -178,11 +185,17 @@ export function twinCave(x, y, z) {
     const p = S[i], r = S[i + 1], ex = r[0] - p[0], ey = r[1] - p[1], t = Math.min(1, Math.max(0, ((a - p[0]) * ex + (h - p[1]) * ey) / (ex * ex + ey * ey))), w = lerp(p[2], r[2], t);
     d = Math.max(d, w - Math.hypot(a - p[0] - t * ex, h - p[1] - t * ey));
   }
-  d = Math.min(d + 0.05 * Math.max(0, q), 11 - q, q + 8);
-  d = Math.max(d, (1 - Math.hypot((a + 0.5) / 10.5, (h - 2) / 7.8, (q - 11.5) / 7.6)) * 7, (1 - Math.hypot((a - 9.5) / 4.2, (h - 1.2) / 3.4, (q - 13) / 4)) * 3.4);
+  d = Math.min(d + 0.05 * Math.max(0, q), 8.5 - q, q + 8);
+  // behind them a tight, crooked room (tangetikabkazerun2.jpg, -3.jpg): two swellings that join, a low bay on its south-west side, and in its far corner a
+  // square-shouldered opening into a small bright niche; the size of the room is measured by the furniture in the photos, about 6 m across
+  const E = (c, k, s, A, B, D, m) => (1 - Math.hypot((a - c) / A, (h - k) / B, (q - s) / D)) * m, cr = (a - 6.6) * -0.5 + (q - 11.7) * 0.866, al = (a - 6.6) * 0.866 + (q - 11.7) * 0.5;
+  d = Math.max(d, E(-2.8, 2.4, 6.8, 3.9, 8.4, 4.8, 3.9), E(2, 2.4, 9.2, 5, 6.4, 4, 4), E(-1.6, 0.9, 12.2, 4.7, 3.2, 3.2, 3), E(11, 1.2, 14.2, 2.9, 3.1, 2.8, 2.8));
+  if (d < 1.6) { const l = Math.max(-1.6 - al, al - 4), w = Math.hypot(Math.max(0, Math.abs(cr) - 0.95), Math.max(0, h - 1.75)); d = Math.max(d, Math.min(0.62 - w, -l)); }
+  // the bulging walls: the back of the pillar on the left, a great hanging mass over the tables on the right
+  d = smin(smin(smin(d, -E(-0.1, 2.8, 4.9, 1.5, 5.4, 2.2, 1.8), 1), -E(-3.6, 7.2, 11.6, 3.4, 3.2, 3.6, 3), 1.4), -E(5.6, 6.2, 5.4, 1.6, 4.6, 2, 1.7), 1);
   // the pillar between the slits goes back a few metres
   // folds of flowstone down the sides, bulging and drawn in again; the slits wider at the foot, their edges ragged
-  if (d > -3 && d < 4) { const w = 0.5 * vn3(a * 0.4, y * 0.3, q * 0.4), f1 = Math.abs(vn3(a * 0.8 + w, y * 0.09, q * 0.8 - w)), f2 = Math.abs(vn3(a * 2.1 + w * 2, y * 0.16, q * 2.1)), c1 = worley(a / 1.9 + w, y / 2.6, q / 1.9, 8), e = Math.min(1, c1.dx * c1.dx + c1.dy * c1.dy + c1.dz * c1.dz); d += (smooth(3.4, 0.4, h) * 0.45 * smooth(2.5, 0, q) + 0.75 * (0.3 - f1) + 0.22 * (0.3 - f2) + (0.4 - e) * 0.28 + 0.5 * vn3(x * 0.33, y * 0.3, z * 0.33)) * smooth(0, 0.8, h + 0.4); }
+  if (d > -3 && d < 4) { const w = 0.5 * vn3(a * 0.4, y * 0.3, q * 0.4), f1 = Math.abs(vn3(a * 0.8 + w, y * 0.09, q * 0.8 - w)), f2 = Math.abs(vn3(a * 2.1 + w * 2, y * 0.16, q * 2.1)), c1 = worley(a / 1.9 + w, y / 2.6, q / 1.9, 8), e = Math.min(1, c1.dx * c1.dx + c1.dy * c1.dy + c1.dz * c1.dz); d += (smooth(3.4, 0.4, h) * 0.45 * smooth(2.5, 0, q) + 0.75 * (0.3 - f1) + 0.22 * (0.3 - f2) + (0.4 - e) * 0.28 + (q > 2 ? 0.7 : 0.5) * vn3(x * 0.33, y * 0.3, z * 0.33)) * smooth(0, 0.8, h + 0.4) * (al > -1.5 && al < 2.4 && Math.abs(cr) < 2.2 && h < 3 ? 0.45 : 1); }
   return Math.min(d, (h + 0.35) * 0.95);   // the cement floor lies a hand and more above the rock
 }
 
@@ -214,16 +227,19 @@ function relief(c, x, y, z) {
   const w = 0.6 * vn3(x * 0.13, y * 0.13, z * 0.13) + 0.16 * vn3(x * 0.6, y * 0.6, z * 0.6), b = -0.242 * x + 0.94 * y + 0.242 * z + w, w2 = 0.5 * vn3(x * 0.31, y * 0.31, z * 0.31 + 9), s1 = 0.707 * (x + z) + w2, s2 = 0.707 * (x - z) * 0.94 + y * 0.34 - w2;   // in the beds: across, along strike, down the dip
   const big = fbm3(x * 0.085, y * 0.1, z * 0.085, 2), patch = smooth(-0.35, 0.3, vn3(x * 0.06, y * 0.09 + 7, z * 0.06)); let kr = lerp(0.09, 0.45 + 0.55 * patch, smooth(0.32, 1, c.rough)) * (1 - 0.6 * Math.min(1, c.tufa)) * (1 - 0.65 * smooth(-20, -45, x) * smooth(50, 64, z));
   // the slot: the flood has worn its lower walls into one massive polished face, scooped and fluted along the stream; the beds show only above
-  const P = c.slot ? c.slot * smooth(7.5, 3.4, y - c.fl + 1.6 * vn3(x * 0.13, 1, z * 0.13)) : 0; if (P > 0) kr *= 1 - 0.95 * P;
-  const T = x > 38 && x < 72 && z > 4 && z < 34 ? smooth(17, 11, Math.hypot(x - TWIN.c[0] - 2, z - TWIN.c[2])) * smooth(57, 52, y) : 0, thin = (1 - 0.95 * P) * (1 - 0.8 * T) * (1 - 0.5 * c.slot); kr *= 1 - 0.75 * T;   // massive flowstone round the twin mouths: hardly a bed or a joint
+  const P = c.slot ? c.slot * smooth(7.5, 3.4, y - c.fl + 1.6 * vn3(x * 0.13, 1, z * 0.13)) : 0; if (P > 0) kr *= 1 - 0.9 * P;
+  const T = x > 38 && x < 72 && z > 4 && z < 34 ? smooth(17, 11, Math.hypot(x - TWIN.c[0] - 2, z - TWIN.c[2])) * smooth(57, 52, y) : 0, thin0 = (1 - 0.78 * P) * (1 - 0.8 * T) * (1 - 0.5 * c.slot); kr *= 1 - 0.75 * T;
+  const F = y > 45 && z < -20 && z > -72 && x > 2 && x < 68 ? smooth(2, 9, x) * smooth(68, 58, x) * smooth(-20, -27, z) * smooth(45, 49, y) : 0; if (F > 0) kr *= 1 - 0.72 * F;   // the face round the big mouth is massive and pitted, hardly bedded (tikab-cave-of-kazerun-2.jpg)
+  const thin = thin0 * (1 - 0.6 * F);   // massive flowstone round the twin mouths: hardly a bed or a joint
   let r = big * lerp(0.22, 2.1, c.rough) * (1 - 0.35 * P);
-  if (P > 0) { const q = worley(x / 3.1, (y - 0.12 * x) / 1.7, z / 3.1, 131), e = q.dx * q.dx + q.dy * q.dy + q.dz * q.dz, q2 = worley(x / 1.2, (y - 0.12 * x) / 0.6, z / 1.2, 137), e2 = q2.dx * q2.dx + q2.dy * q2.dy + q2.dz * q2.dz; r += P * (0.95 * Math.min(1, e) - 0.35 + 0.22 * Math.min(1, e2) + 0.4 * vn3(x * 0.16, y * 0.75, z * 0.16) + 0.12 * vn3(x * 0.5, y * 1.9, z * 0.5)); }
+  if (P > 0) { const q = worley(x / 3.1, (y - 0.12 * x) / 1.7, z / 3.1, 131), e = q.dx * q.dx + q.dy * q.dy + q.dz * q.dz, q2 = worley(x / 1.2, (y - 0.12 * x) / 0.6, z / 1.2, 137), e2 = q2.dx * q2.dx + q2.dy * q2.dy + q2.dz * q2.dz; r += P * (0.5 * Math.min(1, e) - 0.2 + 0.16 * Math.min(1, e2) + 0.4 * vn3(x * 0.16, y * 0.75, z * 0.16) + 0.12 * vn3(x * 0.5, y * 1.9, z * 0.5)); }
   // beds broken into blocks: each juts out or stands back, is undercut at its foot (the dark line under every ledge), worn at its top; some joints gape
   blocksOf(b, s1, s2, 1.75, 4.4, 3); r += kr * ((bk.id - 0.5) * 1.75 - 0.75 * smooth(0.3, 0.02, bk.f) * (bk.id2 > 0.3 ? 1 : 0.3) - 0.3 * smooth(0.78, 1, bk.f) - (bk.id2 > 0.45 ? 0.55 : 0.12) * smooth(0.24, 0.02, bk.j));
   blocksOf(b, s1, s2, 0.62, 1.55, 11); r += thin * lerp(0.5, 1, kr) * lerp(0.22, 1, smooth(0.32, 1, c.rough)) * ((bk.id - 0.5) * 0.55 - 0.24 * smooth(0.3, 0, bk.f) - 0.1 * smooth(0.75, 1, bk.f) - (bk.id2 > 0.5 ? 0.16 : 0) * smooth(0.12, 0, bk.j));
   const fine = smooth(30, 16, Math.hypot(x - 30, z + 48)); if (fine > 0) { blocksOf(b, s1, s2, 0.2, 0.7, 23); r += fine * ((bk.id - 0.5) * 0.15 - 0.06 * smooth(0.35, 0, bk.f)); }
   // solution pits
   if (c.rough > 0.5 && P < 0.5) { const q = worley(x / 1.9, y / 1.9, z / 1.9, 77), pr = Math.hypot(q.dx, q.dy, q.dz); if (q.id > 0.66) r -= 0.5 * c.rough * smooth(0.3, 0.12, pr) * (0.3 + q.id2); }
+  if (F > 0.05) { const q = worley(x / 2.7, y / 2.3, z / 2.7, 91), e = Math.hypot(q.dx, q.dy, q.dz), q2 = worley(x / 0.95, y / 0.8, z / 0.95, 97), e2 = Math.hypot(q2.dx, q2.dy, q2.dz); r += F * (0.55 * (Math.min(1, e) - 0.45) + (q.id > 0.6 ? -0.6 * smooth(0.36, 0.1, e) : 0) + (q2.id > 0.5 ? -0.26 * smooth(0.4, 0.12, e2) : 0) + 0.5 * (0.3 - Math.abs(vn3((x - z) * 0.35, y * 0.07, 4)))); }
   r += 0.12 * fbm3(x * 1.7, y * 2.2, z * 1.7, 2);
   if (c.tufa > 0.01) {   // curtains and flutes of drip stone down the foot of the cliffs
     const a = x * 0.92 - z * 0.39, sag = a + 0.5 * vn3(a * 0.4, y * 0.16, 3), f1 = 1 - Math.abs(vn3(sag * 0.95, y * 0.07, 1.5)) * 1.9, f2 = 1 - Math.abs(vn3(sag * 2.6, y * 0.12, 9.5)) * 1.9, B = vn3(sag * 0.24, y * 0.09, 21);
@@ -237,9 +253,9 @@ export function density(c, x, y, z) {
   let d = (c.H - y) * c.k;
   if (d > 6.5) d = 6.5; else if (d < -4.5) { return Math.max(d, blocks(x, y, z)); } else if (c.rock > 0.001) {
     d += c.rock * relief(c, x, y, z);
-    if (d > 0 && y > c.H + 0.25 && c.k > 0.45) d = Math.min(d, (c.H - y + 0.75) * c.k + c.rock * relief(c, x, y - 0.75, z) + 0.12);   // nothing stands on thin air above an open slope
+    if (d > 0 && y > c.H + 0.25) d = c.k > 0.45 ? Math.min(d, (c.H - y + 0.75) * c.k + c.rock * relief(c, x, y - 0.75, z) + 0.12) : Math.min(d, (c.H - y + 1.1) * c.k + c.rock * relief(c, x, y - 1.1, z) + 0.75);   // nothing stands on thin air above an open slope
     // the thick brow that hangs over the big mouth, higher to the east
-    if (y > 54 && y < 72 && x > 2 && x < 48 && z < -20 && z > -66) { const [u, q] = mouthUV(x, z), e = (y - 62.6 - 0.2 * u - 1.2 * vn3(u * 0.25, 3, 1)) / 2.7; if (q < 5) d += 2.3 * Math.exp(-e * e) * smooth(-19, -11, u) * smooth(20, 11, u) * smooth(5, 1, q); }
+    if (y > 54 && y < 72 && x > 2 && x < 48 && z < -20 && z > -66) { const [u, q] = mouthUV(x, z), e = (y - poly1(BROW, u) - 2.2 - 1.2 * vn3(u * 0.25, 3, 1)) / 2.7; if (q < 5) d += 2.3 * Math.exp(-e * e) * smooth(-13, -6, u) * smooth(20, 11, u) * smooth(5, 1, q); }
   }
   if (c.rock < 1) d += (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4);
   const a = Math.max(bigCave(x, y, z), twinCave(x, y, z), named(x, y, z)); if (a > -8) d = Math.min(d, -a);

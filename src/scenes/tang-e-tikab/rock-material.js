@@ -23,6 +23,16 @@ vec4 tri1(vec3 p, vec3 w, float s) {   // the same on the one side that faces th
   bool x = w.x > w.y && w.x > w.z, y = !x && w.y > w.z; vec4 t = texture2D(uTile, (x ? p.zy : y ? p.xz : p.xy) * s); vec2 g = t.rg - 0.5; return vec4(x ? vec3(0.0, g.y, g.x) : y ? vec3(g.x, 0.0, g.y) : vec3(g, 0.0), t.b);
 }`;
 
+// The hillside from afar, on the baked rock's rim and on the land beyond it alike, so the one passes into the other: pictures of the noise at sizes and turns
+// that do not fit together, so that no patch comes back at even steps; ledges with dark feet, green on them, worn slabs between.
+export const HILL_GLSL = /* glsl */`
+vec3 hillside(vec3 p, vec3 n, out vec2 rough) {
+  float q1 = texture2D(uTile, mat2(0.86, 0.51, -0.51, 0.86) * p.xz * 0.0063 + 0.17).a, q2 = texture2D(uTile, mat2(0.6, 0.8, -0.8, 0.6) * p.xz * 0.029 + 0.3 * q1).a; vec4 t3 = texture2D(uTile, mat2(0.95, -0.31, 0.31, 0.95) * p.xz * 0.103 + 0.22 * q2), t4 = texture2D(uTile, mat2(0.45, -0.89, 0.89, 0.45) * p.xz * 0.043 + 0.2 * q1), bd = texture2D(uBeds, vec2(dot(p.xz, vec2(0.7071)) / 31.0 + 0.2 * q1, (dot(p, vec3(-0.242, 0.94, 0.242)) + 3.0 * (q2 - 0.5)) / 13.0));
+  float cutb = smoothstep(0.03, 0.25, 1.0 - abs(dot(n, vec3(-0.242, 0.94, 0.242)))), up = smoothstep(0.5, 0.8, n.y), lump = t3.b * 0.5 + t4.b * 0.5; rough = vec2(t3.b - 0.5, t4.b - 0.5);
+  vec3 c = mix(vec3(0.53, 0.455, 0.34), vec3(0.70, 0.645, 0.53), smoothstep(0.35, 0.65, q2 * 0.5 + t3.a * 0.5)); c = mix(c, vec3(0.41, 0.39, 0.33), 0.6 * smoothstep(0.5, 0.62, q1 * 0.3 + t4.a * 0.45 + t3.a * 0.25));
+  c *= mix(0.36, 1.1, smoothstep(0.30, 0.52, lump)) * mix(1.0, mix(0.4, 1.15, smoothstep(0.1, 0.5, bd.b)), cutb);
+  return mix(c, mix(vec3(0.145, 0.175, 0.05), vec3(0.27, 0.295, 0.105), t3.a), 0.85 * up * smoothstep(0.50, 0.59, q1 * 0.14 + q2 * 0.2 + t4.a * 0.3 + t3.a * 0.2 + (1.0 - lump) * 0.18));
+}`;
 // daylight that comes into the caves through their mouths: each mouth a bright window, so the walls near it glow, what faces it stands out grain by
 // grain, and it is dark at the back
 const MOUTH_GLSL = /* glsl */`
@@ -40,8 +50,8 @@ export function build(ctx, near = false) {
   return patch(m, {
     key: near ? 'rock-near' : 'rock', fine: true,
     vHead: `attribute vec2 aSky; attribute float aUp; varying vec3 vA; varying vec3 vN; ${near ? 'attribute vec3 aRelief, aFine; attribute float aHollow; uniform vec2 uNear;' : ''}`,
-    vert: near ? 'float nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;',
-    head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${POCKET_GLSL} vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean;
+    vert: near ? 'float nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;\n#ifdef USE_INSTANCING\n vN = normalize(mat3(instanceMatrix) * normal);\n#endif',
+    head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} ${POCKET_GLSL} vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean;
 ${MOUTH_GLSL}`,
     color: /* glsl */`{
       vec3 n = normalize(vN); gFace = normalize(cross(dFdx(vWP), dFdy(vWP))); gFace *= sign(dot(gFace, n)); vec3 w = n + 0.8 * gFace; w = normalize(w); w *= w; w *= w; w *= w; w /= w.x + w.y + w.z; float af, ag, ad, dist = length(vViewPosition), sky = vA.x, cav = vA.y, up = vA.z;
@@ -49,8 +59,8 @@ ${MOUTH_GLSL}`,
       // the beds: courses of blocks along the strike, dipping to the south-west; only on faces that cut across them
       vec3 bn = vec3(-0.242, 0.94, 0.242); float cut = 1.0 - abs(dot(n, bn)), bc = dot(vWP, bn) + 1.1 * (ad - 0.5), bw = step(0.5, abs(n.x + n.z) * 0.707 / (abs(n.x + n.z) * 0.707 + abs(n.x - n.z) * 0.66 + 0.01));
       vec4 bt = texture2D(uBeds, vec2(bw > 0.5 ? dot(vWP, vec3(0.66, 0.34, -0.66)) / 26.0 + 0.4 : dot(vWP.xz, vec2(0.707)) / 26.0, bc / 13.0));
-      float bk = smoothstep(0.05, 0.26, cut) * mix(0.12, 1.0, smoothstep(8.0, 32.0, dist)) * mix(1.0, 0.35, smoothstep(0.5, 0.15, sky)); if (distance(vWP.xz, vec2(9.0, -34.0)) < 15.0) bk *= 0.3; float fd = dot(vWP.xz, vec2(0.712, 0.702)) - 48.6, foot = smoothstep(11.0, 6.0, fd) * smoothstep(-5.0, -2.0, fd) * smoothstep(60.0, 52.0, vWP.y) * smoothstep(24.0, 36.0, vWP.x); bk *= 1.0 - 0.72 * foot; float worn = vWP.x < 82.0 ? 0.0 : smoothstep(82.0, 92.0, vWP.x) * step(vWP.z, -8.0) * smoothstep(7.5, 3.0, vWP.y - 36.0 - 0.155 * (vWP.x - 84.0) + 3.0 * (ad - 0.5)); bk *= (1.0 - 0.92 * worn) * (1.0 - 0.45 * smoothstep(82.0, 96.0, vWP.x) * step(vWP.z, -8.0)); gBed = vec3(bt.xy - 0.5, bk); float bo = mix(0.58, bt.b, bk);
-      float top = smoothstep(0.25, 0.85, n.y), h = gF.w * 0.55 + gG.w * 0.45;
+      float bk = smoothstep(0.05, 0.26, cut) * mix(0.12, 1.0, smoothstep(8.0, 32.0, dist)) * mix(1.0, 0.35, smoothstep(0.5, 0.15, sky)); if (distance(vWP.xz, vec2(9.0, -34.0)) < 15.0) bk *= 0.3; float fd = dot(vWP.xz, vec2(0.712, 0.702)) - 48.6, foot = smoothstep(11.0, 6.0, fd) * smoothstep(-5.0, -2.0, fd) * smoothstep(60.0, 52.0, vWP.y) * smoothstep(24.0, 36.0, vWP.x); bk *= 1.0 - 0.72 * foot; float worn = vWP.x < 82.0 ? 0.0 : smoothstep(82.0, 92.0, vWP.x) * step(vWP.z, -8.0) * smoothstep(7.5, 3.0, vWP.y - 36.0 - 0.155 * (vWP.x - 84.0) + 3.0 * (ad - 0.5)); bk *= (1.0 - 0.92 * worn) * (1.0 - 0.45 * smoothstep(82.0, 96.0, vWP.x) * step(vWP.z, -8.0)); float face = smoothstep(4.0, 12.0, vWP.x) * smoothstep(68.0, 58.0, vWP.x) * smoothstep(-22.0, -29.0, vWP.z) * smoothstep(46.0, 49.0, vWP.y); bk *= 1.0 - 0.72 * face; gBed = vec3(bt.xy - 0.5, bk); float bo = mix(0.58, bt.b, bk);
+      float top = smoothstep(0.25, 0.85, n.y), h = gF.w * 0.55 + gG.w * 0.45; { float air = smoothstep(140.0, 260.0, dist); h = mix(h, 0.18 + 0.36 * gD.w + 0.3 * big, air); af = mix(af, big * 0.5 + ad * 0.5, air); }   // from high up the finer picture would show its own repeat
       // pale where the rain washes it, a grey skin of lichen on what faces up, ochre where it is sheltered
       vec3 pale = vec3(0.70, 0.65, 0.54), cream = vec3(0.60, 0.52, 0.395), grey = vec3(0.41, 0.395, 0.335), ochre = vec3(0.47, 0.295, 0.145), brown = vec3(0.13, 0.088, 0.055);
       vec3 c = mix(cream, pale, smoothstep(0.3, 0.7, af * 0.45 + ad * 0.35 + bt.a * 0.3 * bk));
@@ -74,6 +84,7 @@ ${MOUTH_GLSL}`,
       // the caves' own walls: pale tan with rusty and sooty patches, not the ochre of the open cliff's foot (cave.jpg)
       float cq = vWP.z < -34.0 && vWP.x < 48.0 ? dot(vWP.xz - vec2(23.2, -41.5), vec2(-0.699, -0.715)) : vWP.z > 14.0 && vWP.x > 36.0 && vWP.x < 70.0 && vWP.y < 54.0 ? dot(vWP.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)) : -9.0, inCave = cq < -1.5 ? 0.0 : smoothstep(-1.5, 2.5, cq) * smoothstep(0.62, 0.3, sky); gCave = cq;
       if (inCave > 0.0) { vec3 k = mix(vec3(0.42, 0.35, 0.26), vec3(0.62, 0.55, 0.435), smoothstep(0.3, 0.7, af * 0.6 + ag * 0.4)); k = mix(k, vec3(0.40, 0.235, 0.14), 0.55 * smoothstep(0.52, 0.7, ad * 0.6 + af * 0.45)); k = mix(k, vec3(0.115, 0.10, 0.085), 0.75 * smoothstep(0.56, 0.7, big * 0.5 + ad * 0.35 + ag * 0.25 + 0.10 * smoothstep(-0.2, -0.8, n.y))); c = mix(c, k, 0.82 * inCave); }
+      c = mix(c, mix(vec3(0.42, 0.40, 0.36), vec3(0.70, 0.67, 0.60), smoothstep(0.3, 0.68, af * 0.6 + ag * 0.4)), 0.55 * face * smoothstep(33.0, 44.0, vWP.x) * (1.0 - inCave));   // grey-white and pitted east of the mouth
       // hollows, joints and the feet of the ledges hold the dark
       float far = smoothstep(8.0, 60.0, dist); c *= mix(mix(0.34, 0.6, far), 1.16, smoothstep(0.30, 0.66, h)) * mix(mix(0.8, 0.55, far), 1.12, smoothstep(0.3, 0.62, gD.w)) * mix(0.26, 1.14, smoothstep(0.08, 0.50, bo)) * mix(0.38, 1.0, smoothstep(0.1, 0.75, cav)) * mix(0.55, 1.12, smoothstep(0.35, 0.66, gN.w));
       c = mix(c, c * vec3(0.8, 0.62, 0.45), (1.0 - cav) * 0.3); c = mix(c, brown, sh * smoothstep(0.55, 0.25, gD.w) * 0.4);
@@ -83,7 +94,9 @@ ${MOUTH_GLSL}`,
       float pat = big * 0.4 + texture2D(uTile, vec2(vWP.x * 0.8 - vWP.z * 0.6, vWP.x * 0.6 + vWP.z * 0.8) * 0.047 + vWP.y * 0.021).a * 0.42 + ag * 0.2;
       gGreen = smoothstep(mix(0.55, 0.42, far), mix(0.82, 0.72, far), n.y) * smoothstep(mix(0.54, 0.47, far), mix(0.66, 0.58, far), pat + 0.26 * (1.0 - cav) + 0.10 * (0.5 - h)) * smoothstep(0.25, 0.5, sky) * (1.0 - smoothstep(0.1, 0.3, up)) * smoothstep(0.75, 0.42, h - 0.5 * (pat - 0.5)) * mix(0.35, 1.0, smoothstep(12.0, 40.0, dist)) * (1.0 - fk);
       vec3 g = mix(vec3(0.13, 0.165, 0.045), vec3(0.29, 0.33, 0.105), ag); g = mix(g, vec3(0.29, 0.22, 0.14), smoothstep(0.6, 0.8, af) * 0.6); c = mix(c, g, clamp(gGreen, 0.0, 1.0) * 0.9);
-      c *= mix(1.0, 1.16, far * top); diffuseColor.rgb = c;
+      c *= mix(1.0, 1.16, far * top);
+      if (cameraPosition.y > 52.0) { float rim = min(min(vWP.x + 126.0, vWP.z + 110.0), min(238.0 - vWP.x, 111.0 - vWP.z)); if (rim < 46.0) { vec2 rg; c = mix(c, hillside(vWP, n, rg), smoothstep(40.0, 6.0, rim + 46.0 * (big - 0.5)) * smoothstep(52.0, 66.0, cameraPosition.y)); } }   // seen from the air the rim of the baked block takes on the look of the land beyond
+      diffuseColor.rgb = c;
     }`,
     normal: /* glsl */`{
       float dist = length(vViewPosition), soft = 1.0 - 0.5 * max(gGreen, gDirt);
@@ -96,7 +109,7 @@ ${MOUTH_GLSL}`,
       reflectedLight.indirectDiffuse *= ao * clamp(1.0 + 0.75 * gLean, 0.35, 1.6);   // the brighter side of an overcast sky picks out the grain
       reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.8, 0.56) * uSunCol * 0.036 * smoothstep(0.12, 0.5, s) * (1.0 - s) * 3.0;   // light thrown back by the sunlit rock
       // the eye outside, used to the daylight, finds the caves black; inside it opens to them
-      if (uNight < 0.97 && s < 0.75 && gCave > -2.5) { float ml = vWP.z < -34.0 && vWP.x < 48.0 ? mouthLight(vWP, wn, vec3(23.2, 51.0, -41.5), vec2(-0.699, -0.715), 230.0, 24.0) * 1.75 * mix(0.22, 1.0, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(23.2, -41.5), vec2(-0.699, -0.715)))) : vWP.z > 14.0 && vWP.x > 34.0 && vWP.x < 72.0 ? mouthLight(vWP, wn, vec3(52.2, 42.0, 18.4), vec2(0.367, 0.93), 62.0, 15.0) * mix(0.25, 1.0, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))) : 0.0;
+      if (uNight < 0.97 && s < 0.75 && gCave > -2.5) { float ml = vWP.z < -34.0 && vWP.x < 48.0 ? mouthLight(vWP, wn, vec3(23.2, 51.0, -41.5), vec2(-0.699, -0.715), 230.0, 24.0) * 1.75 * mix(0.05, 0.78, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(23.2, -41.5), vec2(-0.699, -0.715)))) : vWP.z > 14.0 && vWP.x > 34.0 && vWP.x < 72.0 ? mouthLight(vWP, wn, vec3(52.2, 42.0, 18.4), vec2(0.367, 0.93), 62.0, 15.0) * mix(0.1, 1.0, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))) : 0.0;
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.95, 0.86) * (0.45 + 0.55 * uSunCol) * (1.0 - uNight) * ml * 1.35 * smoothstep(0.75, 0.35, s) * mix(0.35, 1.0, smoothstep(0.1, 0.8, vA.y)); }
     }`,
   });

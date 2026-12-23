@@ -30,21 +30,22 @@ add('walk', 'راه پلکانی', 'Stepped walk with its channel', 'path', band
 add('bridge', 'پل پیاده', 'Footbridge', 'path', box(BRIDGE, BRIDGE.w, BRIDGE.l), { ...go(BRIDGE.x, BRIDGE.z, 60, 0), level: 'bridge' }, { ...part('bridge'), h: 0.4 });
 add('mast', 'دکل نور', 'Light mast', 'tower', circle(MAST, 0.9, 8), go(-19.4, 39, 210, 30), { ...part('mast'), h: 27 });
 add('plaza', 'میدانگاه بالا', 'Upper plaza', 'court', PLAZA, go(52, -7, 200, 6), part('plaza'));
-add('road', 'راه سنگ‌فرش', 'Paved way', 'path', band(ROAD, 4.4), go(47, 1, 260, 0), part('plaza'));
-add('lawn', 'چمن و سکوهای گرد', 'Lawn with round slabs', 'garden', LAWN, go(56, 4.6, 230, 0), { ...part('discs'), detail: { trees: false } });
+add('road', 'راه سنگ‌فرش', 'Paved way', 'path', band(ROAD, 4.4), go(50, -3.3, 250, 0), part('plaza'));
+add('lawn', 'چمن و سکوهای گرد', 'Lawn with round slabs', 'garden', LAWN, go(57.4, 0.6, 250, 0), { ...part('discs'), detail: { trees: false } });
 add('terrace', 'تراس کلبه‌ها', 'Cabin terrace', 'terrace', TERRACE, go(60, 9, 200, 6), part('plaza'));
 add('red-terrace', 'تراس قهوه‌خانه', 'Coffee-house terrace', 'terrace', RED_PAD, go(45.6, 13.6, 150, 8), part('plaza'));
 add('steps', 'پله‌های پهن', 'Wide steps', 'stair', band([STEPS.a, STEPS.b], STEPS.w), go(36, 4.8, 135, 8), part('steps'));
 add('cabin-green', 'کلبهٔ بام سبز', 'Log cabin, green roof', 'building', box(CABIN_GREEN, CABIN_GREEN.w, CABIN_GREEN.d), go(50.4, 4.4, 145, 2), { ...part('cabin-green'), h: 2.6, roof: 'gable', fill: '#7d8050' });
 add('cabin-red', 'کلبهٔ بام سرخ', 'Log cabin, red roof', 'building', box(CABIN_RED, CABIN_RED.w, CABIN_RED.d), go(41.6, 12.4, 200, 4), { ...part('cabin-red'), h: 2.6, roof: 'gable', fill: '#7b4d40' });
-add('twin-cave', 'غار دودهانه (قهوه‌خانه)', 'Twin-mouthed cave (coffee house)', 'area', [twin(-6, -1), twin(5, -1), twin(9, 6), twin(12, 13), twin(6, 18), twin(-5, 18), twin(-10, 12), twin(-9, 5)], go(...twin(-3, 7), 200, 6), { ...part('twin-cave'), fill: '#8a6a48' });
+add('twin-cave', 'غار دودهانه (قهوه‌خانه)', 'Twin-mouthed cave (coffee house)', 'area', [twin(-6, -1), twin(4.4, -1), twin(4.6, 5.4), twin(7, 9), twin(7.4, 11), twin(10, 11.6), twin(13.8, 13.6), twin(12, 16.8), twin(8.6, 15.4), twin(5.6, 12.8), twin(3, 14), twin(-1.6, 15.2), twin(-6, 12.8), twin(-6.6, 7)], go(...twin(-3, 7), 200, 6), { ...part('twin-cave'), fill: '#8a6a48' });
 add('geese-pool', 'حوض غازها', 'Geese pool under the overhang', 'water', CPOOL.area, go(65, 2.6, 100, 4), part('cave-pool'));
 add('gravel', 'راه شنی', 'Gravel path', 'path', band(GRAVEL, 2.4), go(45, -19.6, 95, 0), part('gravel-path'));
 add('stair', 'پلکان فلزی', 'Metal stair to the cave', 'stair', band(STAIR, STAIR_W), go(61.6, -17.4, 345, 14), part('stair'));
 add('cave-lip', 'آستانهٔ غار (دید آغاز)', 'Lip of the cave (the opening view)', 'terrace', [[13, -30], [22, -34], [31, -44], [38, -46], [35, -53], [23, -41.5]], go(29.6, -48.6, EYE.bearing, EYE.pitch), part('boulders'));
 add('big-cave', 'غار تیکاب', 'Tikab cave', 'area', cave(HALL), go(15, -48, 136, 4), { ...part('rock'), fill: '#8a6a48' });
 add('side-hall', 'شاخهٔ کوچک غار', 'Side hall of the cave', 'area', cave(SIDE), go(9, -42, 136, 4), { ...part('rock'), fill: '#8a6a48' });
-add('slot', 'تنگهٔ باریک', 'The narrow slot', 'path', [[76, -20], [84, -21.5], [96, -36], [111, -51], [130, -61], [150, -66], [172, -70], [200, -74], [214, -73], [218, -69], [221, -73], [212, -79], [200, -79.5], [180, -77], [160, -76], [147, -80], [130, -64], [112, -54], [95, -40], [80, -24]], go(92, -30.4, 50, 8), part('rock'));
+add('slot', 'تنگهٔ باریک', 'The narrow slot', 'path', [[76, -14], [84, -16], [100, -32], [120, -48], [130, -52.5], [142, -55], [160, -55], [171, -61], [182, -69.5], [200, -70.5], [214, -69.5], [221, -72], [211, -78.6], [190, -80], [181, -77.8], [171, -69], [160, -62.6], [142, -65.4], [125, -61], [110, -51.6], [100, -44.4], [90, -32.6], [80, -22]], go(92, -30.4, 50, 8), part('rock'));
+add('slot-bay', 'فرورفتگی بالای تنگه (تنها شکل آن)', 'Hollow above the slot (shape only)', 'area', [[133, -75], [146, -78], [158, -76], [159, -83], [152, -87.4], [147, -86.6], [138, -82], [129.5, -76.5]], null);
 // known, not built yet
 add('upstream', 'درهٔ بالادست', 'Upstream valley', 'area', [[222, -69], [240, -72], [262, -84], [300, -80], [326, -98], [372, -112], [400, -140], [394, -152], [364, -124], [318, -112], [296, -94], [262, -98], [236, -84], [222, -76]], null);
 add('side-ravine', 'آبراههٔ جنوبی بالادست', 'Southern side ravine', 'area', [[236, -72], [258, -64], [286, -26], [292, 0], [310, 20], [372, 24], [430, 44], [430, 52], [368, 32], [304, 30], [280, 4], [270, -28], [244, -58]], null);

@@ -17,7 +17,8 @@ export function build(ctx) {
     { at: [-43, 25.6, 3], reach: 46, color: '#ffb23e', power: 13, to: [-52, 40, -22], cone: 50 }, { at: [-62, 24, 3], reach: 42, color: '#ff9a30', power: 10, to: [-72, 37, -16], cone: 52 },
     { at: [MAST.x, my, MAST.z], reach: 150, color: '#dbe8ff', power: 30 }, { at: [POLE.x, LAWN_Y + POLE.h, POLE.z], reach: 62, color: '#fff0d6', power: 13 },
     { at: [66, 36.2, -4], reach: 34, color: '#ffa03c', power: 9, to: [82, 46, 0], cone: 60 }, { at: [44, 37, 9], reach: 30, color: '#ffb45a', power: 5, to: [50, 50, 24], cone: 55 },
-    { at: C(-7, 13, 0.5), reach: 15, color: '#1f5bff', power: 9 }, { at: C(0.5, 5.5, 0.4), reach: 13, color: '#7a35ff', power: 7 }, { at: C(6, 11, 0.6), reach: 13, color: '#ff2a18', power: 7 }, { at: C(10, 13.6, 0.4), reach: 9, color: '#ffc22a', power: 6 },
+    // blue on the hanging rock over the tables, violet up the pillar's back, red low behind the day-beds, the niche yellow, one small orange lamp high up (tangetikabkazerun2.jpg, -3.jpg)
+    { at: C(-1.4, 11.2, 0.5), reach: 9.5, color: '#164bff', power: 15 }, { at: C(-2.6, 5.4, 0.4), reach: 7.5, color: '#7a2cff', power: 10 }, { at: C(-5.4, 12, 0.5), reach: 6.5, color: '#ff2212', power: 11 }, { at: C(10.6, 13.6, 0.5), reach: 6, color: '#ffb81c', power: 13 }, { at: C(3.4, 10.8, 3.6), reach: 3.4, color: '#ff5a18', power: 9 },
     { at: [69.4, 35.6, 3.6], reach: 17, color: '#3a3cff', power: 8, to: [75, 42, -1], cone: 70 }, { at: [42, 39, 11.5], reach: 18, color: '#ff8a40', power: 2.6 },
     { at: [58, 42, -8], reach: 80, color: '#dfe8ff', power: 42, to: [30, 48, -46], cone: 40 }, { at: [POOL.x + 13, POOL.y + 3.4, POOL.z - 5], reach: 26, color: '#eaf2ff', power: 3 },
     { at: [-37, 30.4, 16], reach: 34, color: '#ffbe62', power: 6.5 }, { at: BEAM[0], reach: 40, color: '#2f86ff', power: 16, to: BEAM[1], cone: 13 },   // the court's warm lamp; the blue beam across to the fall (taleghani-park-of-kazerun-7.jpg)

@@ -6,7 +6,7 @@ export const meta = {
   id: 'tang-e-tikab/foliage', name: { fa: 'برگ درختان و گیاهان', en: 'Foliage of the park' }, kind: 'material', place: 'tang-e-tikab', made: 'code', sources: ['places/tang-e-tikab/research.md#trees-in-the-photos'],
 };
 // cells of the picture, 4 across by 3 down: [column, row]
-export const CELL = { pepper: [0, 0], euca: [1, 0], citrus: [2, 0], fine: [3, 0], grass: [0, 1], herb: [1, 1], twigs: [2, 1], cypress: [3, 1], frond: [0, 2], weed: [1, 2], sprig: [2, 2], bent: [3, 2] };
+export const CELL = { pepper: [0, 0], euca: [1, 0], citrus: [2, 0], fine: [3, 0], grass: [0, 1], turf: [1, 1], twigs: [2, 1], cypress: [3, 1], frond: [0, 2], weed: [1, 2], sprig: [2, 2], bent: [3, 2] };
 export const uvOf = (cell, u, v) => { const [c, r] = CELL[cell]; return [(c + 0.02 + u * 0.96) / 4, 1 - (r + 1 - (0.02 + v * 0.96)) / 3]; };
 let tex = null;
 function picture(rng) {
@@ -19,7 +19,8 @@ function picture(rng) {
   at('citrus', () => { for (let i = 0; i < 210; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 205; leaf(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, a + (r() - 0.5) * 1.9, 46 + r() * 22, 12, 105 + r() * 130 * (0.4 + 0.6 * (i / 210))); } });
   at('fine', () => { for (let s = 0; s < 15; s++) { let a = -Math.PI / 2 + (s - 7) * 0.19 + (r() - 0.5) * 0.12, x = 256 + (s - 7) * 7, y = 500; const P = [[x, y]]; for (let i = 0; i < 19; i++) { x += Math.cos(a) * 24; y += Math.sin(a) * 24; a += (r() - 0.5) * 0.16 + (s - 7) * 0.007; P.push([x, y]); if (i > 1) for (const e of [-1, 1]) leaf(x, y, a + e * (0.5 + r() * 0.5), 34 + r() * 14, 4, 140 + r() * 100); } stem(P, 2.4, 'rgb(125,110,85)'); } });
   at('grass', () => { for (let i = 0; i < 150; i++) { const x = 256 + (r() - 0.5) * 130, b = (x - 256) / 65 * 0.26 + (r() - 0.5) * 0.34, h = 250 + r() * 240, w = 1.8 + r() * 1.7, L = 120 + r() * 120; g.fillStyle = `rgb(${L + 10},${L + 8},${L * 0.72 | 0})`; const tx = x + b * h, ty = 508 - h, cx = x + b * h * 0.3, cy = 508 - h * 0.62; g.beginPath(); g.moveTo(x - w, 510); g.quadraticCurveTo(cx - w, cy, tx, ty); g.quadraticCurveTo(cx + w, cy, x + w, 510); g.fill(); if (r() < 0.2) { g.fillStyle = `rgb(215,205,150)`; g.beginPath(); g.ellipse(tx, ty + 8, 4, 18, b * 0.6, 0, 7); g.fill(); } } });
-  at('herb', () => { for (let i = 0; i < 80; i++) { const a = r() * 6.28, d = 40 + r() * 185, x = 256 + Math.cos(a) * d, y = 256 + Math.sin(a) * d, L = 120 + r() * 110; stem([[256, 256], [x, y]], 1.6, 'rgb(120,130,80)'); for (let q = 0; q < 3; q++) { g.fillStyle = `rgb(${L},${L + 5},${L * 0.8 | 0})`; g.beginPath(); g.ellipse(x + Math.cos(a + (q - 1) * 1.1) * 15, y + Math.sin(a + (q - 1) * 1.1) * 15, 17, 11, a + (q - 1) * 1.1, 0, 7); g.fill(); } } });
+  // mown turf: blades of uneven height side by side over the whole width
+  at('turf', () => { for (let i = 0; i < 230; i++) { const x = r() * S, h = (150 + r() * 330) * (0.55 + 0.45 * Math.sin(x / S * 3.14)), b = (r() - 0.5) * 0.8, w = 5 + r() * 4, L = 105 + r() * 130; g.fillStyle = `rgb(${L + 6},${L + 8},${L * 0.72 | 0})`; const tx = Math.max(4, Math.min(S - 4, x + b * h * 0.6)); g.beginPath(); g.moveTo(x - w, 512); g.quadraticCurveTo(x + b * 20 - w, 512 - h * 0.6, tx, 512 - h); g.quadraticCurveTo(x + b * 20 + w, 512 - h * 0.6, x + w, 512); g.fill(); } });
   at('twigs', () => { const go = (x, y, a, l, w, n) => { const X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l, L = 130 + r() * 60; stem([[x, y], [(x + X) / 2 + (r() - 0.5) * 8, (y + Y) / 2], [X, Y]], w, `rgb(${L + 8},${L},${L - 14})`); if (n) for (let i = 0; i < 3; i++) go(X, Y, a + (r() - 0.5) * 1.25, l * (0.66 + r() * 0.2), w * 0.66, n - 1); }; for (let s = 0; s < 4; s++) go(256 + (s - 1.5) * 20, 505, -Math.PI / 2 + (s - 1.5) * 0.35, 120, 6, 4); });
   at('cypress', () => { for (let i = 0; i < 620; i++) { const y = 505 - r() * 480, w = 40 + 150 * Math.sin(Math.min(1, (510 - y) / 480 + 0.12) * 2.6), x = 256 + (r() - 0.5) * w * 2, a = -Math.PI / 2 + (x - 256) / 300 + (r() - 0.5) * 0.5; leaf(x, y, a, 34 + r() * 22, 5, 95 + r() * 125); } });
   // a light, feathery spray that fans out and hangs at its tips, every leaf ending where it will
@@ -35,22 +36,23 @@ function picture(rng) {
   const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height; c2.getContext('2d').putImageData(im, 0, 0);
   const t = new CanvasTexture(c2); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; t.minFilter = LinearMipmapLinearFilter; t.premultiplyAlpha = false; return t;
 }
-const SETS = new WeakMap();
-export function foliage(ctx) {
-  shared(ctx); let m = SETS.get(ctx); if (m) return m; tex ||= picture(ctx.rng);
+const SETS = new WeakMap(), SHORT = new WeakMap();
+// short: the turf round the visitor, which sinks into the ground at its edge
+export function foliage(ctx, short = false) {
+  shared(ctx); const K = short ? SHORT : SETS; let m = K.get(ctx); if (m) return m; tex ||= picture(ctx.rng);
   m = patch(new MeshLambertMaterial({ map: tex, alphaTest: 0.3, alphaToCoverage: true, side: DoubleSide, vertexColors: true, color: 0xffffff }), {
-    key: 'leaf', fine: true, vHead: 'attribute float aSway; uniform float uTime, uWind; varying float vS;',
+    key: short ? 'turf' : 'leaf', fine: true, vHead: 'attribute float aSway; uniform float uTime, uWind; varying float vS;',
     vert: `{ vec3 o = vec3(0.0);
       #ifdef USE_INSTANCING
         o = instanceMatrix[3].xyz;
       #endif
       float g = sin(uTime * 0.5 + o.x * 0.07 + o.z * 0.05) * 0.5 + 0.5; g = (0.25 + 0.75 * g * g) * uWind; float p = o.x * 1.7 + o.z * 2.3 + position.x * 1.3 + position.z * 1.1;
-      transformed.xz += aSway * g * (vec2(0.10, 0.05) + 0.055 * vec2(sin(uTime * 1.9 + p), cos(uTime * 1.55 + p * 1.2)) + 0.018 * vec2(sin(uTime * 5.3 + p * 4.0), sin(uTime * 4.7 + p * 5.0))); vS = aSway; }`,
+      transformed.xz += aSway * g * (vec2(0.10, 0.05) + 0.055 * vec2(sin(uTime * 1.9 + p), cos(uTime * 1.55 + p * 1.2)) + 0.018 * vec2(sin(uTime * 5.3 + p * 4.0), sin(uTime * 4.7 + p * 5.0))); vS = aSway;${short ? ' transformed.y *= smoothstep(9.3, 6.0, distance(o, cameraPosition));' : ''} }`,
     head: 'uniform vec3 uSunDir, uSunCol; varying float vS;',
     // the card's own side does not matter: the crown's normal lights it; the sun shines through from behind
     normal: '#ifdef DOUBLE_SIDED\n normal *= faceDirection; wn = inverseTransformDirection(normal, viewMatrix);\n#endif\n',
     light: '{ vec3 V = normalize(vWP - cameraPosition); float b = pow(max(dot(V, uSunDir), 0.0), 3.0) * 0.9 + 0.28; reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.05, 1.1, 0.6) * uSunCol * b * 0.2 * vColor.r; }',
   });
-  SETS.set(ctx, m); return m;
+  K.set(ctx, m); return m;
 }
 export const build = foliage;

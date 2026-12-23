@@ -8,7 +8,8 @@ import { inTunnel } from './light-tunnel.js';
 import { GATE_TURN } from './gate.js';
 import { WALLS } from './walls.js';
 import { CPOOL } from './cave-pool.js';
-import { TABLES, BENCHES } from './twin-cave.js';
+import { TABLES, BENCHES } from './cafe-furniture.js';
+import { frontStep } from './cafe-front.js';
 import { build as rock } from './rock.js';
 import { build as land } from './land.js';
 import { build as far } from './far.js';
@@ -51,6 +52,7 @@ import { build as gravelPath } from './gravel-path.js';
 import { build as slotFloor, STONES } from './slot-floor.js';
 import { build as grove } from './grove.js';
 import { build as grass } from './grass.js';
+import { build as lawnNear } from './lawn-near.js';
 import { build as herbs } from './herbs.js';
 import { build as life } from './life.js';
 import { build as night } from './night.js';
@@ -58,7 +60,7 @@ import { build as night } from './night.js';
 // a part that is made when the visitor first comes within d metres of (x, z), and drawn only then; from the opening view it costs nothing
 const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; }; return g; };
 export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
-  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 190)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['night', night], ['life', life]];
+  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 190)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
 
 const o = {}, local = (b, x, z, t) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(t), s = Math.sin(t); return [dx * c - dz * s, dx * s + dz * c]; };
 function stairAt(x, z) { onLine(STAIR, x, z, o); if (Math.abs(o.d) > STAIR_W / 2 + 0.1) return null; let s = 0; const i = Math.floor(Math.min(o.s, STAIR.length - 1.0001)); for (let k = 0; k < i; k++) s += Math.hypot(STAIR[k + 1][0] - STAIR[k][0], STAIR[k + 1][1] - STAIR[k][1]); s += (o.s - i) * Math.hypot(STAIR[i + 1][0] - STAIR[i][0], STAIR[i + 1][1] - STAIR[i][1]); return stairY(s); }
@@ -66,7 +68,7 @@ export function groundAt(x, z) {
   const st = stairAt(x, z); if (st !== null) return Math.max(st, Math.min(st + 0.3, groundY(x, z)));
   onLine(WALK, x, z, o); const w = walkY(x, z, o); if (w !== null) return w;
   const T = inTunnel(x, z); if (T !== null) return T;
-  if (x > 26 && x < 75 && z > -19 && z < 45) { const e = onSteps(x, z); if (e) return stepsY(e[0]); const [a, q] = twinUV(x, z); if (q > -4.6 && Math.abs(a) < 8 && q < 3) return CAFE_Y + 0.03; if (a > -8 && a < -2.2 && q <= -4.6 && q > -6.1) return q > -5.4 ? CAFE_Y + 0.03 : CAFE_Y - 0.24; if (twinCave(x, CAFE_Y + 1.2, z) > 0) return CAFE_Y + 0.03; if (inPoly(PLAZA, x, z)) return plazaY(x, z); if (inPoly(LAWN, x, z)) return LAWN_Y; if (inPoly(TERRACE, x, z)) return TERRACE_Y; if (inPoly(RED_PAD, x, z)) return Math.max(RED_Y, groundY(x, z)); }
+  if (x > 26 && x < 75 && z > -19 && z < 45) { const e = onSteps(x, z); if (e) return stepsY(e[0]); const [a, q] = twinUV(x, z); if (q > -4 && Math.abs(a) < 8 && q < 3) return CAFE_Y + 0.03; const fs = q > -6 && q < -3 ? frontStep(a, q) : null; if (fs !== null) return fs; if (a > -8 && a < -2.2 && q <= -4 && q > -5.5) return q > -4.8 ? CAFE_Y + 0.03 : CAFE_Y - 0.24; if (twinCave(x, CAFE_Y + 1.2, z) > 0) return CAFE_Y + 0.03; if (inPoly(PLAZA, x, z)) return plazaY(x, z); if (inPoly(LAWN, x, z)) return LAWN_Y; if (inPoly(TERRACE, x, z)) return TERRACE_Y; if (inPoly(RED_PAD, x, z)) return Math.max(RED_Y, groundY(x, z)); }
   onLine(ROAD, x, z, o); if (Math.abs(o.d) < 2.7) return o.y;
   if (x < -4 && (x < -122 || z > 32)) { const w = westTop(x, z); if (w !== undefined) return w; }
   if (Math.hypot(x - POOL.x, z - POOL.z) < POOL.ring) return POOL.y; if (inPoly(COURT, x, z)) return courtY(x, z);

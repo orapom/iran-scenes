@@ -1,4 +1,4 @@
-// The lawn and the grass under the trees, blade by blade near the visitor: tufts laid cell by cell (12 m) as one comes near, never
+// Longer tufts in the lawn and under the trees (the mown turf itself is lawn-near.js): laid cell by cell (12 m) as one comes near, never
 // more than about thirty metres off; further away the ground's own colour does it.
 import { Group, InstancedMesh, BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3, Color, Sphere } from 'three';
 import { foliage, uvOf } from './foliage.js';
@@ -12,16 +12,24 @@ export const meta = {
   size: { w: 60, d: 60, h: 0.3 }, sources: ['taleghani-park-of-kazerun-4.jpg', 'mount-tange-tikab-of-kazerun-6.jpg'], budget: { tris: 60000 },
 };
 const TURF = [ISLAND, ISLAND_BUS, WEDGE_N, WEDGE_S];
-const S = 12, PER = 1000, NEAR = 26;
+const S = 12, PER = 150, NEAR = 26;
+const o = {};
+// the height of the turf at a place, or undefined where there is none: paving, water, rock, bare earth
+export function turfAt(x, z) {
+  if (polyDist(LAWN, x, z) < -0.35) return onSteps(x, z) || DISCS.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2] + 0.1) ? undefined : LAWN_Y;
+  if (x < -140 && TURF.some((P) => near2(P, x, z, -0.3))) return westTop(x, z) - 0.03;
+  if (padY(x, z) !== undefined || polyDist(LAWN, x, z) < 0.4 || polyDist(TERRACE, x, z) < 0.4 || polyDist(RED_PAD, x, z) < 0.4 || inTunnel(x, z) !== null || onSteps(x, z)) return;
+  surface(x, z, o); if (o.rock > 0.05 || Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.6 || Math.hypot(x - POOL.x, z - POOL.z) < POOL.ring) return; return o.H;
+}
 export function build(ctx) {
   const g = new Group(), mat = foliage(ctx), cells = new Map(), p = [], n = [], c = [], s = [], uv = [], I = [], r = ctx.rng(12);
   for (let i = 0; i < 2; i++) { const a = i * 1.7 + 0.3, X = [Math.cos(a), Math.sin(a)], b = p.length / 3; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { p.push((u - 0.5) * 0.34 * X[0] - v * 0.05 * X[1], v * 0.2, (u - 0.5) * 0.34 * X[1] + v * 0.05 * X[0]); n.push(0, 1, 0); const k = 0.55 + 0.6 * v; c.push(k, k, k); s.push(v * 0.25); uv.push(...uvOf('grass', 0.12 + u * 0.76, v * 0.9)); } I.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
   const geo = new BufferGeometry(); geo.setAttribute('position', new Float32BufferAttribute(p, 3)); geo.setAttribute('normal', new Float32BufferAttribute(n, 3)); geo.setAttribute('color', new Float32BufferAttribute(c, 3)); geo.setAttribute('aSway', new Float32BufferAttribute(s, 1)); geo.setAttribute('uv', new Float32BufferAttribute(uv, 2)); geo.setIndex(I);
-  const M = new Matrix4(), Q = new Quaternion(), Y = new Vector3(0, 1, 0), P = new Vector3(), Z = new Vector3(), C = new Color(), o = {};
+  const M = new Matrix4(), Q = new Quaternion(), Y = new Vector3(0, 1, 0), P = new Vector3(), Z = new Vector3(), C = new Color();
   function make(i, j) {
-    const L = []; let lo = 1e9, hi = -1e9; for (let k = 0; k < PER; k++) { const x = (i + h01(i * 977 + k, j, 1)) * S, z = (j + h01(i, j * 977 + k, 2)) * S; let y; if (polyDist(LAWN, x, z) < -0.35) { if (onSteps(x, z) || DISCS.some((d) => Math.hypot(x - d[0], z - d[1]) < d[2] + 0.1)) continue; y = LAWN_Y; } else if (x < -140 && TURF.some((P) => near2(P, x, z, -0.3))) y = westTop(x, z) - 0.03; else { if (padY(x, z) !== undefined || polyDist(LAWN, x, z) < 0.4 || polyDist(TERRACE, x, z) < 0.4 || polyDist(RED_PAD, x, z) < 0.4 || inTunnel(x, z) !== null || onSteps(x, z)) continue; surface(x, z, o); if (o.rock > 0.05 || Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.6 || Math.hypot(x - POOL.x, z - POOL.z) < POOL.ring) continue; y = o.H; }
-      const d = fbm3(x * 0.09, 4, z * 0.09, 3); if (d < -0.12 && h01(k, i, j) > 0.12) continue; L.push([x, y, z, 0.45 + 0.55 * h01(k, 5, j) + 0.35 * smooth(0, 0.4, d), h01(k, 9, i)]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-    if (!L.length) return null; const m = new InstancedMesh(geo, mat, L.length); L.forEach(([x, y, z, k, q], a) => { M.compose(P.set(x, y - 0.02, z), Q.setFromAxisAngle(Y, q * 6.28), Z.set(k, k * (0.7 + q * 0.6), k)); m.setMatrixAt(a, M); m.setColorAt(a, C.setRGB(0.15 + 0.09 * q, 0.19 + 0.08 * q, 0.055 + 0.04 * q)); });
+    const L = []; let lo = 1e9, hi = -1e9; for (let k = 0; k < PER; k++) { const x = (i + h01(i * 977 + k, j, 1)) * S, z = (j + h01(i, j * 977 + k, 2)) * S; const y = turfAt(x, z); if (y === undefined) continue;
+      const d = fbm3(x * 0.09, 4, z * 0.09, 3); if (d < -0.12 && h01(k, i, j) > 0.12) continue; L.push([x, y, z, 0.4 + 0.4 * h01(k, 5, j) + 0.3 * smooth(0, 0.4, d), h01(k, 9, i)]); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    if (!L.length) return null; const m = new InstancedMesh(geo, mat, L.length); L.forEach(([x, y, z, k, q], a) => { M.compose(P.set(x, y - 0.02, z), Q.setFromAxisAngle(Y, q * 6.28), Z.set(k, k * (0.7 + q * 0.6), k)); m.setMatrixAt(a, M); m.setColorAt(a, C.setRGB(0.17 + 0.08 * q, 0.26 + 0.08 * q, 0.075 + 0.03 * q)); });
     m.receiveShadow = true; m.boundingSphere = new Sphere(new Vector3((i + 0.5) * S, (lo + hi) / 2, (j + 0.5) * S), S * 0.8 + (hi - lo) / 2); m.userData.noCollide = true; g.add(m); return m;
   }
   g.userData.update = (t, dt, cam) => { // one new cell a frame at most

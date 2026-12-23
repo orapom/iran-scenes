@@ -2,6 +2,35 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 4, the weakest built parts: cave mouth, coffee house, slot, wood, lawns
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-3.md` opened this pass; no independent review of the result yet.
+- **Outlines** (NOTES.md, "Outlines measured again", "The slot's two feet", "The wood"): the green cabin's long side from bearing 73° to 35°. Satellite and 77 mm photo
+  agree: the photo's earlier reading of 50° had taken a point behind a tree for a corner. The plaza ends at x 69; its paved way is its own south edge, not a second strip
+  beside it, so lawn, discs, pole and terrace wall moved 1.5-3 m north-west with it. The paved way to the bridge goes round by (2.6,34).
+- **Slot:** both feet read along its whole length; the bed is 9-10 m wide at x 190 instead of 15. The side bay is a hollow of its own above the north wall. Blocks of broken limestone
+  in the gorge's rock (`fallen-block.js`) instead of rounded lumps; the flood-worn walls without sudden steps; no crumbs or thin plates standing over the rims.
+- **Big cave:** the mouth is one leaning eye, high at its east corner, under a deep hood, both traced from the photo through its camera. The second hole and the free pillar are gone: a
+  slanting rib with its edge behind the eye parts the halls. The shards at the west hall's edge are gone. Face east of the mouth massive, pitted, grey-white; the hall
+  darker, black from outside.
+- **Coffee house:** a tight crooked room between bulging walls, a hanging mass over the tables, a square-shouldered opening into a bright niche; carved chairs, day-beds with rugs and iron
+  rails, pictures on a ledge, a planted kerb; before it a channel with a stone bowl. The lamps' colours stand in patches with dark between.
+- **Wood:** nine closed pieces from the waterfall's notch to the tunnel of lights (`canopy.js`), tall trees whose crowns meet; the group beside the metal stair. A fourth, very light level
+  of detail; some far sprays lie flat, so the crowns close from the air. The trees in the west no longer vanish in flight.
+- **Lawns:** short turf without a gap within 9 m of the visitor (`lawn-near.js`), greener ground, paving greyer with grass in its joints.
+- **Quick faults:** no bush in the asphalt; tree trunks run into the ground, and no longer twist; the land beyond the baked block and the block's rim share one colouring, so the seam and the
+  repeated blotches are gone; the metal stair stands on a concrete block.
+- **Done differently:** the cave's mouth was drawn as a curve through points of the photo put back through its solved camera, and checked first as a section printed in letters, before any bake. Seven bakes, not
+  one: each showed something the sections did not.
+- **New in the coffee house, inference:** six low steps from its floor down to the terrace behind the green cabin; without them, now that the cabin stands right, that terrace had no way in.
+- **Checked:** ray test (55 380 points over the bounds, none without a surface; caves as before); walks with real keys: along the plaza to the metal stair, up it to the big cave, the lip to the west hall, up
+  the wide steps into the coffee house, to its niche, down the new steps to the terrace, and in the slot from x 86 to 121; the rest of the slot, to its bend, by the walking grid only. Frames from 2 km up over the satellite: plaza, cabin,
+  tree groups and both feet of the slot lie on it within about 2 m. Day, night, desktop, phone; no console errors; site map check and check-places clean.
+- **Speed**, old and new build in turn, least value on a busy machine (load 8-27): opening view by day 5.98 ms (before 6.04), by night 6.71 (6.98): not slower. Inside the grove 8.2 ms (7.6 before): over the 6 ms
+  goal before and now. Making the parts at the start took about 0.2 s longer in the runs measured, mostly the trees; two savings made after that were not measured by themselves.
+- **Left:** promenade and north-west half of the park, upstream valley, Salman Park; the café terrace before the big cave; flowers in the round planters; the curtain of black and white drips at the
+  geese pool; people, geese and cars; night light on cliffs and grove still weaker than in the photos; walls and paving of the walk too clean; the path from the bridge to the pool court; the
+  brown hollow beside the stair; the lip hides the plaza from inside the hall, which two photos show.
+
 ## 2026-12-23: pass 3, true outlines, and the places before and beside the gate
 - **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-2.md` opened this pass; another independent scorer closed it (`reviews/2026-12-23-opus-scores-3.md`).
 - **Scores, before to after:** whole 5.5/5.5 unchanged. Mean change of the parts this pass worked on: realism +0.31, accuracy +0.5; of the parts it did not touch:

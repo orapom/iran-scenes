@@ -19,7 +19,7 @@ const CELL = 2.5, FULL = 3.8, GONE = 6.4;   // metres: relief whole up to, relie
 // what kind of surface: caves flaked and scooped, the slot's lower walls polished, floors worn in low steps
 function kindAt(x, y, z, k) {
   k.polish = x > 82 && z < -8 ? smooth(82, 90, x) * smooth(7.5, 3.4, y - 36 - 0.155 * (x - 84)) : 0; let c = 0;
-  if (x < 48 && z < -28) { const [u, q] = mouthUV(x, z); c = u > -26 && u < 24 && y < 64 ? smooth(-3, 1.5, q) : 0; } else if (x > 34 && x < 72 && z > 12) { const [a, q] = twinUV(x, z); c = Math.abs(a) < 15 && y < 54 ? smooth(-3, 0, q) : 0; }
+  if (x < 48 && z < -28) { const [u, q] = mouthUV(x, z); c = u > -26 && u < 24 && y < 72 ? smooth(-3, 1.5, q) : 0; } else if (x > 34 && x < 72 && z > 12) { const [a, q] = twinUV(x, z); c = Math.abs(a) < 15 && y < 54 ? smooth(-3, 0, q) : 0; }
   k.cave = c; return k;
 }
 // flakes: cells that are each a tilted plane, so neighbours meet in a small step

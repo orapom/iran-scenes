@@ -12,18 +12,18 @@ export const meta = {
 const walkSide = (d) => offset(WALK, d);
 // [line, top: (x, z, y on the line) => y, thickness]
 export const WALLS = [
-  { pts: [[70.6, -13.6], [64.3, -17.7]], top: (x, z) => plazaY(x, z) + 0.55, t: 0.45 },
+  { pts: [[69.6, -10.6], [65.7, -16.6], [64.3, -17.4]], top: (x, z) => plazaY(x, z) + 0.55, t: 0.45 },
   { pts: [[61, -18], [45, -17.7], [38, -13.6], [32.9, -10.2], [34.8, -3.8], [39.6, 0.7]], top: (x, z) => plazaY(x, z) + 0.55, t: 0.45 },
-  { pts: [[68.4, 1.1], [57, 3.7], [46, 3.3], [37, 7.7], [26.8, 11.9]], top: () => LAWN_Y + 0.12, t: 0.45 },
-  { pts: [[67.5, 4.6], [60, 6.4], [48, 7.2], [44.5, 9.2]], top: () => TERRACE_Y + 0.06, t: 0.4 },
+  { pts: [[66.4, -1], [59, -1], [53.4, -0.7], [46.6, 0.5], [41.6, 4], [37, 7.7], [26.8, 11.9]], top: () => LAWN_Y + 0.12, t: 0.45 },
+  { pts: [[67.5, 3], [62, 2.6], [57.5, 3], [54.3, 3.9], [49.6, 10.6], [45.8, 11.6]], top: () => TERRACE_Y + 0.06, t: 0.4 },
   { pts: [[44.5, 9.2], [37, 12.5], [31, 16.5], [28, 30]], top: () => RED_Y + 0.06, t: 0.4 },
-  { pts: [[63.5, -2.6], [66.2, 1]], top: () => LAWN_Y + 0.12, t: 0.4 },
+  { pts: [[66.4, -1], [67, 2.9]], top: () => LAWN_Y + 0.12, t: 0.4 },
   { pts: walkSide(WALK_W / 2 + 0.25), top: (x, z, y) => Math.max(y + 0.8, floorY(x, z) + 0.25), t: 0.5, skip: 1 }, { pts: walkSide(-WALK_W / 2 - 0.25), top: (x, z, y) => Math.max(y + 1, floorY(x, z) + 0.3), t: 0.5, skip: 1 },
 ];
 // where a line enters or leaves the wide steps' opening: distances along it, so that a wall ends there and not a piece further
 function gaps(pts) {
   const { a, b } = STEPS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, out = []; let s0 = 0;
-  for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), D = (r) => (r[1] - a[1]) * dx - (r[0] - a[0]) * dz, S = (r) => (r[0] - a[0]) * dx + (r[1] - a[1]) * dz; for (const [u, v] of [[D(p) - CUT_W, D(q) - CUT_W], [D(p) + CUT_W, D(q) + CUT_W], [S(p) + 0.4, S(q) + 0.4], [S(p) - l, S(q) - l]]) if (u * v < 0) out.push(s0 + L * u / (u - v)); s0 += L; }
+  for (let i = 1; i < pts.length; i++) { const p = pts[i - 1], q = pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]), D = (r) => (r[1] - a[1]) * dx - (r[0] - a[0]) * dz, S = (r) => (r[0] - a[0]) * dx + (r[1] - a[1]) * dz; for (const [u, v] of [[D(p) - CUT_W + 0.12, D(q) - CUT_W + 0.12], [D(p) + CUT_W - 0.12, D(q) + CUT_W - 0.12], [S(p) + 0.4, S(q) + 0.4], [S(p) - l, S(q) - l]]) if (u * v < 0) out.push(s0 + L * u / (u - v)); s0 += L; }
   return out;
 }
 export function wallLine(k, w) {

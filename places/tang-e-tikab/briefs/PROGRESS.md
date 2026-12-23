@@ -81,3 +81,17 @@ OVER THE GOAL: opening view by night 6.9 ms (7.1 before); before the gate 6.25 m
 FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files. tools/walk-explore.mjs takes the first of many equally short ways and may lead over a slope beside a clear path: long walks need points in between.
 06:42 no commit, no push; server stopped; own frames and the old build removed, kept: ../shots/pass3
 PASS 3 DONE
+07:14 pass 4 started (briefs/2026-12-23-pass4.md): read brief, review 3, notes
+07:22 measured on the satellite (5 and 10 m grids) and through the 77 mm and 24 mm cameras: cabin axis 35, plaza corner x 69, slot's two feet, the bay, the eye of the big cave; first bake started
+07:42 parts A-E standing in a first form: plaza, lawn, cabin, way to the bridge, slot, big cave's mouth, coffee house, closed wood, mown turf; five bakes so far; seam of the outer land gone
+PART A READY (bushes off the asphalt; trunks into the ground; seam and blotches of the outer land; concrete block under the metal stair; trees in the west kept in flight; green cabin 35 degrees; plaza corner x 69; way to the bridge)
+PART B READY (coffee house: room, niche, furniture, planted kerb, channel and stone bowl; six steps to the terrace behind the cabin)
+  the marks were written together at the end: one bake served the rock of A, B and C; seven bakes in all, because the first ones showed new faults
+C: slot's two feet, side bay, broken blocks; the big cave's eye and hood. D: canopy.js, fourth level of detail. E: lawn-near.js
+08:02-08:34 opening view old and new in turn: day 6.04 old, 5.98 new; night 6.98 old, 6.71 new. Inside the grove 7.6 old, 8.2 new: over the 6 ms goal, before and now
+RAY TEST 55 380 points, none without a surface; caves: 1 point without a floor (-33.5, -109), as many roof points missing at the hood as before (92; 93)
+WALKED with real keys: seven ways, all arrived (plaza to stair, stair to cave, lip to west hall, steps to coffee house, to its niche, down to the terrace, slot x 86 to 121)
+FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files (new: cafe-front, cafe-furniture, cafe-planter, canopy, fallen-block, lawn-near). tools/walk-explore.mjs searches for many minutes when a goal
+  cannot be reached: a limit on the places tried, and saying so, would help.
+08:49 no commit, no push; server stopped; old builds and frames removed, kept: ../shots/pass4
+PASS 4 DONE

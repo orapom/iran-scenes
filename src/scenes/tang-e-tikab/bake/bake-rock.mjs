@@ -72,7 +72,7 @@ for (let X = R.x0; X < R.x1; X += CH) for (let Z = R.z0; Z < R.z1; Z += CH) {
   const pos = new Float32Array(P), scale = S.getScale(pos, 3), at3 = new Float32Array(P.length);
   for (let t = 0; t < keep.length; t += 3) { const A = keep[t] * 3, B1 = keep[t + 1] * 3, C1 = keep[t + 2] * 3, a = P[B1] - P[A], d = P[B1 + 1] - P[A + 1], e = P[B1 + 2] - P[A + 2], f = P[C1] - P[A], g1 = P[C1 + 1] - P[A + 1], h = P[C1 + 2] - P[A + 2], m = [d * h - e * g1, e * f - a * h, a * g1 - d * f]; for (const q of [A, B1, C1]) for (let k = 0; k < 3; k++) at3[q + k] += m[k]; }
   for (let a = 0; a < at3.length; a += 3) { const l = Math.hypot(at3[a], at3[a + 1], at3[a + 2]) || 1; at3[a] /= l; at3[a + 1] /= l; at3[a + 2] /= l; }
-  const nw = err / scale * 0.55, [si] = S.simplifyWithAttributes(new Uint32Array(keep), pos, 3, at3, 3, [nw, nw, nw], null, 3, err / scale, []);
+  const nw = err / scale * 0.55, [si] = S.simplifyWithAttributes(new Uint32Array(keep), pos, 3, at3, 3, [nw, nw, nw], null, 3, err / scale, X >= 80 || st < 0.27 ? ['LockBorder'] : []);
   chunks.push({ X, Z, st, pos, idx: si });
   tot[0] += si.length / 3;
 }
