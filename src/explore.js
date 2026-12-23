@@ -27,6 +27,8 @@
 // carries over to it.
 // A land too wide for a grid (`terrain`, a whole island) gives its ground as a function instead: `terrain: { height(x, z),
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
+// A world too large to be there all at once: a floor may arrive late (`ready: false` on it, until it is there) or change (`stale()`: its
+// ground, solids, box and grid are read again, in slices, the old ones serving meanwhile).
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking. Flying goes through everything (owner,
 // 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
@@ -74,8 +76,25 @@ export function explorer(ctx, cfg) {
   // grid frame: the world turned by TURN about y (gx = x C - z S, gz = x S + z C); cell (i, j) covers
   // gx0 + i*cell .. + cell, gz0 + j*cell .. + cell
   // G is the grid of the floor underfoot (cur); a scene without `levels` has just the one
-  const LV = [{ id: cfg.levelId ?? 'g', ground: cfg.ground, solids: cfg.solids, posts: cfg.posts, bounds: cfg.bounds, cell: cfg.cell, terrain: cfg.terrain, G: null },
-    ...(cfg.levels || []).map((l) => ({ bounds: cfg.bounds, cell: cfg.cell, ...l, G: null }))];
+  const LV = [{ id: cfg.levelId ?? 'g', ground: cfg.ground, solids: cfg.solids, posts: cfg.posts, bounds: cfg.bounds, cell: cfg.cell, terrain: cfg.terrain, src: cfg, G: null },
+    ...(cfg.levels || []).map((l) => ({ bounds: cfg.bounds, cell: cfg.cell, ...l, src: l, G: null }))];
+  // Floors that arrive late or change (the scene's own objects are `src`): `ready` there, a value or a function, is read again and again; while
+  // it is false the floor does not exist. `stale()`, put on that object, says that what it lists has changed.
+  const says = (L) => { const r = L.src.ready; return r == null || !!(typeof r === 'function' ? r.call(L.src) : r); };
+  let air = null, low = null, lowOf = '', remade = false;
+  function stale(L) {
+    const { src } = L; for (const k of ['ground', 'solids', 'posts', 'terrain']) L[k] = src[k]; L.bounds = src.bounds ?? cfg.bounds; L.cell = src.cell ?? cfg.cell;
+    L.ver++; L.job = null; air = null;   // (a half-made grid is of what was there before)
+  }
+  for (const L of LV) { L.ver = 0; L.late = false; L.here = says(L); L.stale = () => stale(L); if (Object.isExtensible(L.src)) L.src.stale = L.stale; }
+  const isReady = (L) => {
+    const r = says(L); if (r === L.here) return r; L.here = r;
+    if (r) { L.late = state === 'on'; stale(L); } else { L.job = L.G = L.box = null; if (L === cur) remade = true; }
+    return r;
+  };
+  const old = (L) => !!L.G && L.G.ver !== undefined && L.G.ver !== L.ver;
+  const there = (L) => isReady(L) && (!!L.G || !L.late);   // (one that came while exploring counts once its grid is made, in slices: no stop)
+  const first = () => (isReady(LV[0]) ? LV[0] : LV.find((l) => l.id === cfg.startLevel && isReady(l)) || LV.find(isReady) || LV[0]);
   const MANY = LV.length > 1;
   let G = null, cur = LV[0];
   const groundOf = (L) => (typeof L.ground === 'function' ? L.ground() : L.ground || []).filter(Boolean);
@@ -87,18 +106,20 @@ export function explorer(ctx, cfg) {
   const late = (job) => !job.rush && performance.now() > job.until;
   // work on floor L's grid (or on reading its solids again) for `ms`; true when it is done. No ms: finish it now.
   function work(L, ms = Infinity) {
-    const j = L.job || (L.job = { rush: false, until: 0, it: null }); j.it ||= L.G ? solidSteps(L, L.G, j) : gridSteps(L, j);
+    const j = L.job || (L.job = { rush: false, until: 0, it: null }); if (!j.it) { j.whole = old(L); j.it = L.G && !j.whole ? solidSteps(L, L.G, j) : gridSteps(L, j); }
     j.rush = ms === Infinity; j.until = performance.now() + ms;
-    try { do { if (j.it.next().done) { L.job = null; if (L === cur) G = L.G; return true; } } while (j.rush); } catch (e) { L.job = null; throw e; }
+    try { do { if (j.it.next().done) { if (L.job === j) L.job = null; if (L === cur) { G = L.G; if (j.whole) remade = true; } return true; } } while (j.rush); } catch (e) { if (L.job === j) L.job = null; throw e; }
     return false;
   }
   const buildGrid = () => work(cur);
   function readSolids() { cur.job = null; work(cur); }   // (a half-read one may have begun before the change)
 
   function* gridSteps(L, job) {
-    const t0 = performance.now();
-    if (L.terrain) { L.G = { terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
+    const t0 = performance.now(), ver = L.ver;
+    if (L.terrain) { L.box = null; L.G = { ver, terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
     let spent = 0, t1 = t0; const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
+    // (a floor that came late or changed, while one walks: the sizes of its shapes a few at a time, three.js keeps them)
+    if (!job.rush && (L.late || job.whole)) { const all = []; for (const o of groundOf(L)) o.traverse((m) => { if (m.geometry?.attributes?.position) all.push(m); }); for (const m of all) { if (m.isInstancedMesh ? !m.boundingBox : !m.geometry.boundingBox) (m.isInstancedMesh ? m : m.geometry).computeBoundingBox(); if (late(job)) { rest(); yield; on(); } } }
     const ground = groundOf(L); scene.updateMatrixWorld(true);
     const B = L.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
     let cell = L.cell ?? 0.125;
@@ -110,7 +131,7 @@ export function explorer(ctx, cfg) {
 
     // the height field: the ground objects seen from straight above, their world height packed in 24 bits
     const box = new Box3(); for (const o of ground) box.expandByObject(o);
-    const y0 = box.min.y - 2, y1 = box.max.y + 2;
+    const none = box.isEmpty(), y0 = none ? -1 : box.min.y - 2, y1 = none ? 1 : box.max.y + 2;
     const w = nx * cell, h = nz * cell, cgx = gx0 + w / 2, cgz = gz0 + h / 2;
     const cam = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.5, y1 - y0 + 1);
     cam.position.set(cgx * C + cgz * S, y1 + 0.5, -cgx * S + cgz * C);
@@ -165,9 +186,9 @@ export function explorer(ctx, cfg) {
       for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
       if (late(job)) { rest(); yield; on(); }
     }
-    const g = { nx, nz, cell, gx0, gz0, H0: H, H, blk, sig: -1 }; rest();
+    const g = { ver, nx, nz, cell, gx0, gz0, H0: H, H, blk, sig: -1 }; rest();
     yield* solidSteps(L, g, job, what);
-    g.ms = Math.round(spent + g.readMs); L.G = g;
+    g.ms = Math.round(spent + g.readMs); L.G = g; L.box = box;
     if (cfg.debug) console.log('explore grid', L.id, nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
   }
 
@@ -227,13 +248,13 @@ export function explorer(ctx, cfg) {
   // (from the set view not a floor of which the scene now hides something it lists, as not seen from there: that one waits until one gets to it)
   const hidden = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.parent?.isLOD) return true; return false; };
   const partly = (l) => state === 'off' && [l.ground, typeof l.solids === 'function' && plain(l) ? l.solids() : l.solids].some((q) => Array.isArray(q) && q.some((o) => o && hidden(o)));
-  const unmade = (x, z, y, ask, far = 0) => LV.find((l, k) => !l.G && (k === 0 || (LV[0].G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
+  const unmade = (x, z, y, ask, far = 0) => LV.find((l) => !l.G && isReady(l) && (l === first() || (first().G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
   let idleT = 0, looked = 0;
   function ahead(dt) {
     if (!AHEAD || (idleT += dt) < 3) return;
-    const L = LV.find((l) => l.job) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
+    const L = LV.find((l) => isReady(l) && (l.job || old(l))) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
     if (L) { work(L, 3); return; }
-    if (idleT > 6 && looked < 20) { idleT = 3; looked++; for (const l of LV) if (l.G && signature(l) !== l.G.sig) { work(l, 3); return; } }
+    if (idleT > 6 && looked < 20) { idleT = 3; looked++; for (const l of LV) if (l.G && isReady(l) && signature(l) !== l.G.sig) { work(l, 3); return; } }
   }
   // the button's way in: the view goes on while the grid and the shaders are made ready (a few seconds at the very most),
   // then enter(). enter() itself goes in at once and finishes whatever is missing in one stop.
@@ -241,9 +262,10 @@ export function explorer(ctx, cfg) {
   const frame = () => new Promise((r) => requestAnimationFrame(r));
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
   async function prepare(at, off) {
-    const t0 = performance.now(), L = LV[0];
-    if (!L.G || L.job || signature(L) !== L.G.sig) while (!work(L, 10)) { await frame(); if (off()) return false; }
+    const t0 = performance.now(), L = first();
+    if (!L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!work(L, 10)) { await frame(); if (off()) return false; }
     for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, 10)) { await frame(); if (off()) return false; }
+    for (const l of LV) if (isReady(l) && old(l) && near(l, at().x, at().z, -Infinity, at().y + 1)) while (!work(l, 10)) { await frame(); if (off()) return false; }
     if (ctx.warm) { let ok = false; ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 6000) { await frame(); if (off()) return false; } }
     return !off();
   }
@@ -293,12 +315,13 @@ export function explorer(ctx, cfg) {
   function use(L) {   // make L the floor the lookups read (its grid made, or its solids read again, if need be)
     cur = L; G = L.G;
     if (!G) buildGrid();
-    else if (performance.now() - G.checked > 2000) { G.checked = performance.now(); if (!L.job && signature() !== G.sig) work(L, 4); }   // (a change is read in bits: see update)
+    else if (performance.now() - G.checked > 2000) { G.checked = performance.now(); if (!L.job && (old(L) || signature() !== G.sig)) work(L, 4); }   // (a change is read in bits: see update)
   }
   const on = (L, fn) => { const c = cur; use(L); const r = fn(); cur = c; G = c.G; return r; };   // ask another floor, stay on this one
   // could floor L have ground near (x, z) between heights y0 and y1? (so no grid is made before it is needed)
   function near(L, x, z, y0, y1) {
-    if (L.terrain) return true;
+    if (!isReady(L)) return false; if (L.G ? L.G.terrain : L.terrain) return true;
+    if (!L.box && L.late) { const X = L.bounds.map((p) => p[0]), Z = L.bounds.map((p) => p[1]); return x > Math.min(...X) - 1 && x < Math.max(...X) + 1 && z > Math.min(...Z) - 1 && z < Math.max(...Z) + 1; }   // (its grid will tell more)
     if (!L.box) { scene.updateMatrixWorld(true); L.box = new Box3(); for (const o of groundOf(L)) L.box.expandByObject(o); }
     const b = L.box; return x > b.min.x - 1 && x < b.max.x + 1 && z > b.min.z - 1 && z < b.max.z + 1 && y1 > b.min.y && y0 < b.max.y;
   }
@@ -306,11 +329,11 @@ export function explorer(ctx, cfg) {
   function levelBelow(x, z, y) {
     let best = null, bh = -Infinity, low = null, lh = Infinity;
     for (const L of LV) {
-      if (L !== LV[0] && !near(L, x, z, -Infinity, y + 1)) continue;
+      if (!there(L) || (L !== LV[0] && !near(L, x, z, -Infinity, y + 1))) continue;
       const h = on(L, () => hAt(x, z)); if (Number.isNaN(h)) continue;
       if (h <= y + 0.6 && h > bh) { bh = h; best = L; } if (h < lh) { lh = h; low = L; }
     }
-    return best || low || LV[0];
+    return best || low || first();
   }
   function nearestFree(x, z, shut) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
     for (let r = 0; r <= 40; r += 0.25) {
@@ -321,10 +344,10 @@ export function explorer(ctx, cfg) {
   }
 
   // is (x, z), with the ground at h, in a pocket too small to walk in (under 40 m2 and no way out)? Its cells go into `shut`.
-  function pocket(x, z, h, shut) {
+  function pocket(x, z, h, shut, size = 40) {
     if (G.terrain) return false;
     if (shut.has(cellOf(x, z))) return true;
-    const st = [[x, z]], seen = new Set([cellOf(x, z)]), most = 40 / (G.cell * G.cell);
+    const st = [[x, z]], seen = new Set([cellOf(x, z)]), most = size / (G.cell * G.cell);
     for (let n = 0; n < st.length; n++) {
       if (n > most) return false;
       const [px, pz] = st[n], from = hAt(px, pz);
@@ -332,7 +355,7 @@ export function explorer(ctx, cfg) {
         const qx = px + (a * C + b * S) * G.cell, qz = pz + (b * C - a * S) * G.cell, c = cellOf(qx, qz);
         if (seen.has(c)) continue;
         if (free(qx, qz, from)) { seen.add(c); st.push([qx, qz]); }
-        else if (MANY && LV.some((l) => l !== cur && near(l, qx, qz, from - STEP, from + STEP) && on(l, () => free(qx, qz, from)))) return false;   // a stair
+        else if (MANY && LV.some((l) => l !== cur && there(l) && near(l, qx, qz, from - STEP, from + STEP) && on(l, () => free(qx, qz, from)))) return false;   // a stair
       }
     }
     for (const c of seen) shut.add(c); return true;
@@ -340,7 +363,7 @@ export function explorer(ctx, cfg) {
   // the near plane: the scene's own (which it may set anew each frame) on foot, raised in the air (explore-near.js)
   let line = null, making = null, lineT = -Infinity, ownNear = 0, setNear = -1;
   function seeAround() {   // what stands around, from above: when flying starts, and again if the scene has changed or grown
-    const L = LV[0], sig = L.G?.sig;
+    const L = first(), sig = L.G && `${L.G.sig}/${L.G.ver}`;
     if (cfg.near === false || making || (line && line.sig === sig && performance.now() - lineT < 20000)) return;
     const all = LV.flatMap((l) => l.bounds), xs = all.map((p) => p[0]), zs = all.map((p) => p[1]), B = [Math.min(...xs) - 24, Math.min(...zs) - 24, Math.max(...xs) + 24, Math.max(...zs) + 24];
     const box = new Box3(); for (const o of groundOf(L)) box.expandByObject(o);
@@ -360,10 +383,9 @@ export function explorer(ctx, cfg) {
     setNear = cam.near;
   }
   // where one may fly: the box round all bounds and a bit more; and the lowest ground (all but the lowest 0.5 % of it: pits, skirts)
-  let air = null, low = null, lowOf = '';
   const AIR = () => { if (!air) { const P = LV.flatMap((l) => l.bounds), xs = P.map((p) => p[0]), zs = P.map((p) => p[1]), B = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], m = Math.max(25, 0.1 * Math.max(B[2] - B[0], B[3] - B[1])); air = [B[0] - m, B[1] - m, B[2] + m, B[3] + m]; } return air; };
   function lowest() {
-    const key = LV.map((l) => (l.G ? l.G.sig ?? 1 : 0)).join(); if (key === lowOf) return low;
+    const key = LV.map((l) => (l.G ? `${l.G.sig ?? 1}/${l.G.ver}` : 0)).join(); if (key === lowOf) return low;
     lowOf = key; low = Infinity; const B = AIR();
     for (const L of LV) {
       if (!L.G) continue; const h = [];
@@ -386,12 +408,13 @@ export function explorer(ctx, cfg) {
   // the same for the people of the scene (src/lib/people/avoid.js), from the floors whose grids are made already, whether one explores or not
   scene.userData.walkAt = (x, z, y) => {
     let h = NaN, solid = false; const was = G;
-    for (const L of LV) { if (!L.G || L.job) continue; G = L.G; const c = G.terrain ? -1 : cellOf(x, z); if (!G.terrain && (c < 0 || G.blk[c] === 2)) continue; const q = G.terrain ? hAt(x, z) : G.H[c]; if (Number.isNaN(q) || (!Number.isNaN(h) && Math.abs(q - y) >= Math.abs(h - y))) continue; h = q; solid = G.terrain ? !!G.terrain.blocked?.(x, z, q) : G.blk[c] === 1; }
+    for (const L of LV) { if (!L.G || L.job || !L.here) continue; G = L.G; const c = G.terrain ? -1 : cellOf(x, z); if (!G.terrain && (c < 0 || G.blk[c] === 2)) continue; const q = G.terrain ? hAt(x, z) : G.H[c]; if (Number.isNaN(q) || (!Number.isNaN(h) && Math.abs(q - y) >= Math.abs(h - y))) continue; h = q; solid = G.terrain ? !!G.terrain.blocked?.(x, z, q) : G.blk[c] === 1; }
     G = was; return Number.isNaN(h) || Math.abs(h - y) > 1.5 ? null : { h, solid };
   };
 
   const api = {
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
+    levels: LV,   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale()
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
@@ -417,7 +440,7 @@ export function explorer(ctx, cfg) {
     stay(a, soft) {
       enter(soft, true); if (state !== 'on') return false; api.moved = true;
       let { x, y, z } = a.p; fly = a.fly;
-      if (MANY) use((!fly && LV.find((l) => l.id === a.level)) || levelBelow(x, z, y - 0.8));
+      if (MANY) use((!fly && LV.find((l) => l.id === a.level && isReady(l))) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
       if (!fly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
       pos.set(x, fly ? y : h + EYE, z);
@@ -426,12 +449,12 @@ export function explorer(ctx, cfg) {
       if (fly) seeAround();
       changed(); return true;
     },
-    place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
+    place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level && isReady(l)); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     // what is at (x, z) for someone whose feet are at height y, on whichever floor is nearest: { level, h: the ground there, solid } (tools/check-crowd.mjs)
     probe(x, z, y) {
       if (!G) return null; let best = null;
-      for (const L of LV) { if (MANY && L !== cur && !near(L, x, z, y - 1, y + 1)) continue; const q = on(L, () => { const h = hAt(x, z), c = G.terrain ? -1 : cellOf(x, z); return { level: L.id, h, solid: G.terrain ? !!G.terrain.blocked?.(x, z, h) : c >= 0 && G.blk[c] === 1, out: c >= 0 && G.blk[c] === 2 }; }); if (q.out) continue; if (!Number.isNaN(q.h) && (!best || Math.abs(q.h - y) < Math.abs(best.h - y))) best = q; }
+      for (const L of LV) { if (MANY && L !== cur && !(there(L) && near(L, x, z, y - 1, y + 1))) continue; const q = on(L, () => { const h = hAt(x, z), c = G.terrain ? -1 : cellOf(x, z); return { level: L.id, h, solid: G.terrain ? !!G.terrain.blocked?.(x, z, h) : c >= 0 && G.blk[c] === 1, out: c >= 0 && G.blk[c] === 2 }; }); if (q.out) continue; if (!Number.isNaN(q.h) && (!best || Math.abs(q.h - y) < Math.abs(best.h - y))) best = q; }
       return best;
     },
     dispose,
@@ -441,8 +464,9 @@ export function explorer(ctx, cfg) {
   function enter(soft, quiet) {   // (soft: from start(), parts that came meanwhile are read in bits; quiet: no hint, the visitor was exploring already)
     if (state === 'on') return;
     if (starting) { starting.off = true; starting = null; }
-    if (state === 'off') { cur = LV[0]; G = cur.G; }
-    if (!G) buildGrid(); else if (soft === true) { if (!cur.job && signature() !== G.sig) work(cur, 4); } else if (cur.job || signature() !== G.sig) readSolids();
+    for (const l of LV) isReady(l);
+    if (state === 'off') { cur = first(); G = cur.G; remade = false; }
+    if (!G) buildGrid(); else if (soft === true) { if (!cur.job && (old(cur) || signature() !== G.sig)) work(cur, 4); } else if (cur.job || old(cur) || signature() !== G.sig) readSolids();
     if (state === 'off') {
       pos.copy(camera.position);
       const d = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -451,7 +475,7 @@ export function explorer(ctx, cfg) {
     }
     // (from 'leaving': carry on from where the flight back has got to)
     leave = null; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
-    if (MANY) use(LV.find((l) => l.id === cfg.startLevel) || levelBelow(pos.x, pos.z, pos.y - 0.8));
+    if (MANY) use(LV.find((l) => l.id === cfg.startLevel && isReady(l)) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
     floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
@@ -468,8 +492,11 @@ export function explorer(ctx, cfg) {
     if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
+    return jump(p, y, pt, o);
+  }
+  function jump(p, y, pt, o) {
     let [x, yy, z] = p;
-    if (MANY) use(LV.find((l) => l.id === o.level) || (yy == null ? LV[0] : levelBelow(x, z, yy)));
+    if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
     let h = hAt(x, z);
     const wantFly = o.fly ?? (yy != null && !Number.isNaN(h) && yy - h > EYE + 2.5);
     if (!wantFly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
@@ -482,6 +509,13 @@ export function explorer(ctx, cfg) {
     if (wantFly) seeAround();
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     return true;
+  }
+  // the floor underfoot was made anew (stale) or has gone (ready: false): still a place to stand? else to the nearest one
+  function settle() {
+    remade = false; if (fly) return; const shut = new Set(), good = () => { const h = hAt(pos.x, pos.z); if (Number.isNaN(h) || !free(pos.x, pos.z, h) || pocket(pos.x, pos.z, h, shut, 2)) return false; landing ||= Math.abs(h + EYE - pos.y) > 1; return true; };
+    if (isReady(cur) && good()) return;
+    if (MANY) { use(levelBelow(pos.x, pos.z, pos.y - 0.8)); changed(); if (good()) return; }
+    const f = nearestFree(pos.x, pos.z, shut); if (f) jump([f[0], null, f[1]], yaw, pitch, { fly: false, level: cur.id });   // (out of what has closed round one)
   }
   function glideStep(dt, cam) {
     const g = glide; g.t = Math.min(1, g.t + dt / g.dur);
@@ -596,7 +630,7 @@ export function explorer(ctx, cfg) {
         // this floor ends here: another one going on within a step (the top or the foot of a stair)?
         if (MANY && a === 0) {
           const nx = pos.x + ex, nz = pos.z + ez;
-          const L = LV.find((l) => l !== cur && near(l, nx, nz, from - STEP, from + STEP) && on(l, () => free(nx, nz, from)));
+          const L = LV.find((l) => l !== cur && there(l) && near(l, nx, nz, from - STEP, from + STEP) && on(l, () => free(nx, nz, from)));
           if (L) { use(L); pos.x = nx; pos.z = nz; moved += Math.hypot(ex, ez); ok = true; changed(); break; }
         }
       }
@@ -634,8 +668,9 @@ export function explorer(ctx, cfg) {
     if (state === 'leaving') return flyBack(dt, cam);
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
-    const busy = LV.find((l) => l.job); if (busy) { if (work(busy, 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
-    else if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (MANY) { const l = unmade(pos.x, pos.z, pos.y + 6, () => true, 12); if (l) work(l, 4); } }   // (so are floors one comes near)
+    for (const l of LV) isReady(l); if (remade) { settle(); if (glide) return glideStep(dt, cam); }
+    const busy = LV.find((l) => l.job) || LV.find(old); if (busy) { if (work(busy, 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
+    else if ((checkT += dt) > (LV.some((l) => l.late && !l.G) ? 0.3 : 2)) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (MANY) { const l = unmade(pos.x, pos.z, pos.y + 6, () => true, 12); if (l) work(l, 4); } }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go

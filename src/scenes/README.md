@@ -163,6 +163,15 @@ return { camera, flock, update, applyColors,
   `terrain: { height: (x, z) => y, blocked: (x, z, h) => bool }` in place of `ground` and `solids`, with `bounds`; no grid is
   made. `levels` may still add gridded floors (a fort's rooms). `fly.speed` (m/s, default 11) suits the size of the place.
   `hormuz-island` is the example.
+- **Floors that come late or change** (23 Dec 2026, for worlds too large to be there all at once): `ready: false` on a floor in `levels` (or on
+  `explore` itself, for the first one; a value you change or a function) and it does not exist: nobody stands on it, nothing of it is
+  read. Set its `ground`, `solids`, `posts` or `terrain`, then `ready = true`: its grid is made a few ms a frame when one comes near, and
+  it counts from then on. When a floor that is there changes its ground (a rough field becomes the built city, `terrain` becomes a
+  grid): change those fields on your own object and call its `stale()` (explore mode puts it there: `explore.levels[i].stale()`,
+  `explore.stale()` for the first floor; from outside `view.explore.levels.find((l) => l.id === 'g').stale()`). Its ground, solids, box and
+  grid are read again in slices; the old ones serve until then; a visitor whom the new ground closes in is set beside it. Neighbouring
+  floors must overlap by a body's width (0.8 m), as a stair does. Only a change of ground or bounds needs it: new solids are found by
+  themselves. Make these objects anew in every `build` (two eras can be alive at once).
 - **The camera in `update(t, dt, camera)`** (22 Dec 2026): while exploring it stands where the visitor is (as last drawn)
   and looks where they look, so level of detail, `near()`, shadows that follow and the like just work; before, it was
   always at the set view. In the set view and on the flight back to it, it is the set view's camera, as ever. A phone's
