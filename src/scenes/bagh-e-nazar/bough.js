@@ -15,7 +15,7 @@ export const meta = {
 function make() {
   const r = rng(838), C = new Cards(), W = new Mould(), p = new Vector3(), a = new Vector3(), o = new Vector3(0, 0.6, -0.5);
   // how far down the leaves hang across the picture, x from -2.6 (its right) to 2.6 (its left), at 2.2 m from the camera, metres above the ground
-  const RIM = [[-2.8, 1.66], [-1.7, 1.78], [-1.35, 1.8], [-0.95, 1.72], [-0.6, 1.9], [-0.2, 1.97], [0.2, 2.04], [0.55, 2.06], [0.85, 1.9], [1.1, 1.92], [1.22, 2.3], [1.4, 1.82], [1.7, 1.66], [2.8, 1.6]], rim = (x) => { const k = Math.max(1, RIM.findIndex(([q]) => q >= x)), [x0, y0] = RIM[k - 1], [x1, y1] = RIM[k]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); };
+  const RIM = [[-2.8, 1.62], [-1.7, 1.7], [-1.35, 1.74], [-0.95, 1.62], [-0.6, 1.62], [-0.2, 1.67], [0.2, 1.72], [0.55, 1.72], [0.85, 1.66], [1.1, 1.72], [1.22, 2.1], [1.4, 1.74], [1.7, 1.62], [2.8, 1.56]], rim = (x) => { const k = Math.max(1, RIM.findIndex(([q]) => q >= x)), [x0, y0] = RIM[k - 1], [x1, y1] = RIM[k]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); };
   // the limbs stay above the picture; bent side shoots come down from them, all in leaf
   const limbs = [[[-5.2, 3.6, 1.4], [-3.4, 3.35, 1.7], [-1.9, 3.42, 2.0], [-0.4, 3.24, 2.2], [1.0, 3.3, 2.3], [2.2, 3.1, 2.1], [3.3, 2.95, 2.0]], [[4.6, 3.6, 1.2], [3.2, 3.3, 1.9], [1.8, 3.36, 2.5], [0.2, 3.2, 2.8]]];
   for (const L of limbs) W.tube(L.map(([x, y, z], i) => [x, y, z, 0.036 - 0.026 * i / (L.length - 1)]), 6, '#ffffff');

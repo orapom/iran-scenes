@@ -32,7 +32,7 @@ export function oldTrees() {
   for (let gx = -115.6; gx < -77; gx += 5.6) for (let gz = -87; gz < 144; gz += 5.6) { const x = gx + (r2() - 0.5) * 1.8 + (Math.round(gz / 5.6) % 2) * 2.8, z = gz + (r2() - 0.5) * 1.6, q = r2(); if (x > -77.5 || !inside(x - 2.2, z + (z > 0 ? 2.2 : -2.2), OUTLINE)) continue; (q < 0.06 ? d : q < 0.11 ? p : q < 0.95 ? k : []).push({ x, z, s: q < 0.06 ? 0.8 + r2() * 0.3 : 1.0 + r2() * 0.4 }); }
   const REACH = 0.074;   // the slope of the sight line up to the sills of the mansion's upper windows: the farther pomegranates reach it, the mountains stay free
   // the grove before the mansion: the palms of the print, pomegranates between them
-  for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind }); }
+  for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind, tall: kind === 2 ? 1 : (D > 36 ? 15.2 : 14.3) / ([12.4, 13.8][kind] * s) }); }   // 13 to 15 m: their crowns are lost behind the orange leaves, only the short one on the right shows its head
   for (let i = 0; i < 210; i++) { const x = M.x - 16.5 + r() * 33, z = M.z - 50 + r() * 47; if (distToLine(x, z, HOUSE_PATH) > 4 && !seen(x, z) && !(z < PRINT[1] + 6 && Math.abs(x - PRINT[0] - 1.5) < 8) && !p.concat(d).some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) { const q = 0.85 + r() * 0.4, D = Math.hypot(x - PRINT[0], z - PRINT[1]), up = D > 13 && p.length % 5 < 3; p.push(up ? { x, z, kind: 3, s: 0.95 + 0.1 * q, tall: Math.min(1.35, (1.65 + REACH * D * q * 0.85) / 3.9) } : { x, z, s: q }); } }
   // the thicket near the camera: on both sides of the way some three bushes for every one before, within 25 m (kitlv-81838);
   // none so high that it hides the mountains: HIGH is each form's height, LOW the slope of the sight line under them
@@ -41,6 +41,8 @@ export function oldTrees() {
   // low bushes closer to the way, none so high that it hides the beasts or the door
   const r4 = rng(1309); for (let i = 0, n = 0; i < 900 && n < 30; i++) { const t = 0.12 + 0.62 * r4(), D = t * 49, e = (r4() < 0.5 ? -1 : 1) * (2.0 + 2.4 * t + r4() * (0.8 + 2.4 * t)), x = PRINT[0] + (M.x - 1 - PRINT[0]) * t + e, z = PRINT[1] + D; if (Math.abs(x - trackX(z)) < 1.7 || p.some((q) => Math.hypot(q.x - x, q.z - z) < 1.2) || d.some((q) => Math.hypot(q.x - x, q.z - z) < 0.9)) continue; const s = 0.5 + 0.3 * r4(); p.push({ x, z, kind: 4, s, tall: Math.min(1.1, 1.25 / (1.6 * s)) }); n++; }
   for (let i = p.length - 1; i >= 0; i--) if (trackAt(p[i].x, p[i].z) < (p[i].z > 122 ? 2.7 : 1.3)) p.splice(i, 1);   // none on the track or where the beasts stand
+  // no bush within a good metre and a half of who looks at the house's corner from the garden (22.9, 133)
+  for (let i = p.length - 1; i >= 0; i--) { const t = p[i], dx = t.x - 22.92, dz = t.z - 132.96, a = Math.min(3.5, Math.max(0, -0.574 * dx + 0.819 * dz)); if (Math.hypot(dx + 0.574 * a, dz - 0.819 * a) < 1.5 + 1.5 * t.s) p.splice(i, 1); }
   // the two old oranges the photographer stood under: their leaves are the print's upper frame
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
   return { o, k, p, d };
@@ -49,7 +51,7 @@ export function plant(F, era) {
   const S = F.S,     // n: its number, by which the grass under it is worn or not (context.js); trees added or gone later do not shift the others' numbers
     crown = (L, w, gone = 0) => { for (const t of L) if (t.gone) S.crownNo++; else S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1), n: t.late ? 0 : S.crownNo++ }); S.crownNo += gone; };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4, close: 0 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p.map((t, j) => ({ ...t, kind: t.kind ?? j % 3 })), 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4, close: 0 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p.map((t, j) => ({ ...t, kind: t.kind ?? j % 3 })), 3); F.add({ kinds: palm.kinds(era), looks: { ...palm.looks, above: 0.7 } }, [...T.d, ...palms()], 4);
     F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }

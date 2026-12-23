@@ -366,3 +366,21 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T20:30,pass 15,15,after,whole-today,today,6.5,7,92,claude-opus-5-6,rebuild,code,,conifers coarse; same as the other version
 2026-12-23T20:30,pass 15,15,after,whole,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,57,1891 animals' pose and packs; sky gap over the stair
 2026-12-23T20:30,pass 15,15,after,new-views,complete,6,5,85,claude-opus-5-6,rebuild,code,,field pattern stops at a line and turns into smeared patches; plain and ridge flat at night
+2026-12-23T20:51,7562222f,16,before,mansion-front,complete,6.5,7,90,claude-opus-5-6,,code,,ridge behind too low; right wing windows hidden by the thicket from the print spot
+2026-12-23T20:51,7562222f,16,before,mansion-sides-back,complete,5,5.5,80,claude-opus-5-6,,code,,straight wires of twigs up to several metres long in green and pink across the whole side
+2026-12-23T20:51,7562222f,16,before,thicket,complete,5,5.5,80,claude-opus-5-6,,code,,long straight yellow-green sticks; reads as straw not as bare pomegranate
+2026-12-23T20:51,7562222f,16,before,inside,complete,5,5,70,claude-opus-5-6,,code,,ribs of the vault are only faint soft lines
+2026-12-23T20:51,7562222f,16,before,roof,complete,6,6,85,claude-opus-5-6,,code,,leaflets of the palms large and few; mud smooth
+2026-12-23T20:51,7562222f,16,before,avenue-1891,complete,6.5,6.5,85,claude-opus-5-6,,code,,paving and leaves repeat; crossing with the white stones far off
+2026-12-23T20:51,7562222f,16,before,whole-1891,complete,5.5,6,80,claude-opus-5-6,,code,,thicket of straight sticks before the mansion
+2026-12-23T20:51,7562222f,16,before,whole-today,today,6,6.5,85,claude-opus-5-6,,code,,leaves plastic and bed plants one flat green
+2026-12-23T20:51,7562222f,16,before,whole,today,5.5,6,80,claude-opus-5-6,,code,,thicket before the mansion
+2026-12-23T20:51,pass 16,16,after,mansion-front,complete,6.5,7,90,claude-opus-5-6,rebuild,code,,ridge behind too low; plaster and mules smooth from near
+2026-12-23T20:51,pass 16,16,after,mansion-sides-back,complete,6,5.5,80,claude-opus-5-6,rebuild,code,,twigs bend in a few hard angles; sides are guesswork
+2026-12-23T20:51,pass 16,16,after,thicket,complete,6,6.5,80,claude-opus-5-6,rebuild,code,,crowns end as an even hedge; no large arching limbs in front as in the print
+2026-12-23T20:51,pass 16,16,after,inside,complete,5.5,6,70,claude-opus-5-6,rebuild,code,,rib feet break off in a step above the pilasters; stretched pale stripes on the ribs
+2026-12-23T20:51,pass 16,16,after,roof,complete,5.5,6,85,claude-opus-5-6,rebuild,code,,three middle-distance palm trunks smooth and pale like poles
+2026-12-23T20:51,pass 16,16,after,avenue-1891,complete,6.5,6.5,85,claude-opus-5-6,rebuild,code,,paving and leaves repeat; crossing with the white stones far off
+2026-12-23T20:51,pass 16,16,after,whole-1891,complete,6,6.5,80,claude-opus-5-6,rebuild,code,,ridge too low; hedge-like thicket; bare palm trunks from the roof
+2026-12-23T20:51,pass 16,16,after,whole-today,today,6,6.5,85,claude-opus-5-6,rebuild,code,,leaves plastic and bed plants one flat green
+2026-12-23T20:51,pass 16,16,after,whole,today,6,6.5,80,claude-opus-5-6,rebuild,code,16,ridge and thicket of the 1891 view
