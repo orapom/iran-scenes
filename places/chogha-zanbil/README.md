@@ -71,7 +71,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | tents, huts, kiln, signs | `camp.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
-| land from elevation data; ground; scrub, stones, palms | `land.js`, `dem.js`, `ground-material.js`, `scrub.js` |
+| land from elevation data; ground; scrub, stones, palms | `land.js`, `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
 | brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
 | noise, textures, haze; a part by itself | `noise.js`, `textures.js`, `shade.js`, `solo.js` |
 

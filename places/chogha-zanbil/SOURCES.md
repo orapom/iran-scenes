@@ -6,6 +6,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 | File | Page URL | Image URL | Author / licence | What it shows | Date found |
 |---|---|---|---|---|---|
+| web/bull-livius.jpg | https://www.livius.org/pictures/iran/choga-zanbil/choga-zanbil-inner-court-statue-of-a-cow | https://www.livius.org/storage/5784/conversions/choga_zanbil_cow_tehran_museum-default.jpg | CC0 1.0 | the restored glazed bull in the Tehran museum, side view | 2026-12-23 |
 | r01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r02.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r03.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |

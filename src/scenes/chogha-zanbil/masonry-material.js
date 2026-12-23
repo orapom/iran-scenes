@@ -86,7 +86,7 @@ export function masonry({ age = 1 } = {}) {
           vec3 w3 = pow(abs(vG), vec3(4.0)); w3 /= w3.x + w3.y + w3.z;
           vec4 X = texture2D(uD, vW.zy * vec2(0.23, 0.11)), Y = texture2D(uD, vW.xz * 0.21), Z = texture2D(uD, vW.xy * vec2(0.23, 0.11)), t1 = X * w3.x + Y * w3.y + Z * w3.z;
           vec4 t2 = texture2D(uD, vW.zy * 1.1) * w3.x + texture2D(uD, vW.xz * 1.1) * w3.y + texture2D(uD, vW.xy * 1.1) * w3.z;
-          c = mix(vec3(0.40, 0.275, 0.18), vec3(0.58, 0.43, 0.30), 0.15 + 0.5 * t1.r + 0.35 * A.a) * (0.84 + 0.3 * t2.r);
+          c = mix(vec3(0.40, 0.275, 0.18), vec3(0.58, 0.43, 0.30), 0.2 + 0.2 * t1.r + 0.5 * A.a) * (0.84 + 0.3 * t2.r);
           c = mix(c, vec3(0.42, 0.235, 0.15) * (0.7 + 0.6 * t2.r), smoothstep(0.55, 0.8, t2.b) * 0.5 * near);                     // brick crumbs
           c = mix(c, vec3(0.36, 0.30, 0.17), smoothstep(0.5, 0.75, A.a * 0.6 + t1.b * 0.4) * vG.y * 0.35);                       // a skin of dry grass
           c *= vec3(1.09, 1.0, 0.92);
@@ -94,7 +94,7 @@ export function masonry({ age = 1 } = {}) {
           c *= mix(1.0, 0.5 + 0.5 * smoothstep(0.004, 0.022, ck), cg * (1.0 - smoothstep(10.0, 45.0, mDist)));                    // drying cracks
           float face = smoothstep(0.62, 0.38, vG.y); vec2 fu = vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) / (TL * 1.25); vec4 fb = texture2D(uB, fu);
           c = mix(c, mix(vec3(0.33, 0.205, 0.13), vec3(0.50, 0.345, 0.235), fb.g) * (0.7 + 0.5 * t2.r) * mix(0.75, 1.0, fb.r), face * smoothstep(0.35, 0.6, t1.b * 0.6 + t2.g * 0.4) * 0.8);   // broken faces: the courses of the core
-          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).g); mNuv = vG.y > 0.45 ? vW.xz * 0.38 : vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) * 0.38; mBump = 0.6;
+          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; c *= 0.82 + 0.36 * smoothstep(0.25, 0.75, texture2D(uD, vW.xz * 0.07 + vW.y * 0.04).a); mNuv = vG.y > 0.45 ? vW.xz * 0.38 : vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) * 0.38; mBump = mix(0.6, 0.24, smoothstep(0.80, 0.97, vG.y));
         } else if (mId == 3) {                             // paving: square bricks
           vec2 t = tiles(vT, 0.38, 0.018); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
           c = mix(c, vec3(0.42, 0.30, 0.21), t.x * 0.75);
@@ -156,12 +156,12 @@ export function masonry({ age = 1 } = {}) {
           float fy = foot, bay = 0.5 + 0.5 * cos(6.28318 * vT.x / mix(7.6, 3.8, uAge)), fl = uAge > 0.5 ? 1.0 : 0.86 + 0.14 * sin(uTime * 7.0 + floor(vT.x / 3.8) * 2.3 + sin(uTime * 3.1 + vT.x * 0.3));
           float wash = exp(-fy * mix(0.24, 0.17, uAge)) * mix(0.16 + 0.84 * bay * bay, 0.62 + 0.38 * mix(bay, 1.0, smoothstep(1.0, 5.0, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
           float ny = 0.72 + 0.55 * clamp(-(vec4(normal, 0.0) * viewMatrix).y, -0.5, 1.0);
-          totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * vA.z * uNight * mix(2.5, 2.3, uAge); }`)
+          totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * vA.z * mix(mix(1.0, 0.42, smoothstep(9.0, 46.0, vW.y)) * (0.45 + 0.75 * hash12(vec2(floor(vT.x / 7.6 + 0.5), floor(vW.y / 8.0)) + 3.0)), 1.0, uAge) * uNight * mix(2.5, 2.3, uAge); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         reflectedLight.indirectDiffuse *= occ * mix(0.55, 1.0, vA.x); reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-7';
+  mat.customProgramCacheKey = () => 'cz-masonry-10';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }

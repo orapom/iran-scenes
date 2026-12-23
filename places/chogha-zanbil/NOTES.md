@@ -88,7 +88,10 @@ scale in it: ±15 %). That the niche looks away from the ziggurat is seen on one
 
 ## Guardians
 <a id="guardians"></a>
-A humped bull of glazed terracotta, about 1.35 m, from the north-east gate, and pieces of griffins (museum photographs).
+A humped bull of glazed terracotta from the north-east gate, and pieces of griffins (museum photographs). The bull's outline is measured on the side view
+`web/bull-livius.jpg`: length 0.72 of the picture, back level at half the total height, a round hump that leans back over the withers, thick neck in folds, head
+held up and forward, horns upright and curved in, lop ears, stout legs with marked knees. No measured height was found: 1.35 m to the horn tips is **estimated**.
+Its glaze is nearly all gone; green is **inferred**. **Inferred** too: everything of the griffin but beak, wings and lion's body.
 
 ## Dress
 <a id="dress"></a>

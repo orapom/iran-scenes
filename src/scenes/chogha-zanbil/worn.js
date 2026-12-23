@@ -6,6 +6,7 @@ import { simplex2, fbm2 } from './noise.js';
 import { M } from './mason.js';
 
 const n1 = simplex2(7071), n2 = simplex2(7072), MUD = 14, DIRS = Array.from({ length: 8 }, (_, i) => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);
+const ease = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the stations along a side: close together at the shoulders, a step or so apart between them
@@ -17,12 +18,14 @@ function cuts(a, b, step) {
 
 export function worn(m, [x0, z0, x1, z1], o) {
   if (x1 - x0 < 0.02 || z1 - z0 < 0.02) return;
-  const { h, foot = 0, base = foot - 0.5 } = o, inside = o.solid ?? ((x, z) => x > x0 && x < x1 && z > z0 && z < z1), dy = m.dy, step = o.step ?? 1.1;
+  const { h, foot = 0, base = foot - 0.5 } = o, inside = o.solid ?? ((x, z) => x > x0 && x < x1 && z > z0 && z < z1), dy = m.dy, step = o.step ?? 0.8;
   // how whole the wall is above a point: 0 at its edge, 1 well inside
   const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
   const top = (x, z) => {
-    const [wx, wz] = m.world(x, z), k = 0.76 + 0.5 * fbm2(n1, wx * 0.11, wz * 0.11, 2) + 0.34 * n2(wx * 0.035 + 3, wz * 0.035) + 0.2 * n2(wx * 0.55, wz * 0.55), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
-    return foot + full - Math.min(0.42, full * 0.5) * (1 - whole(x, z)) + 0.05 * n1(wx * 1.9, wz * 1.9) + 0.09 * Math.max(0, n2(wx * 0.8 + 9, wz * 0.8));
+    const [wx, wz] = m.world(x, z), // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
+      v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
+      k = 0.52 + 0.2 * st + gone * (0.42 * fbm2(n1, wx * 0.3, wz * 0.3, 2) + 0.16 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
+    return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
   const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };
@@ -42,7 +45,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
       const col = l.map((s, i) => {
         const y = top(...P(s, at)), [wx, wz] = m.world(...P(s, at)), k = 0.65 + 0.5 * n2(wx * 0.4, wz * 0.4), c = i === 0 ? ca : i === l.length - 1 ? cb : 0, H = y - foot;
         const v = (out, yy) => { const p = P(s + c * out, at + g * out); return [p[0], yy, p[1]]; };
-        return { s, y, v: [v(0, y), v(0.04 + 0.05 * k, y - H * 0.3), v(0.07 + 0.09 * k, foot + Math.min(0.24, H * 0.4)), v(0.3 + 0.25 * k, foot + 0.04), v(0.6 + 0.3 * k, base)] };
+        return { s, y, v: [v(0, y), v(0.015 + 0.03 * k, y - H * 0.3), v(0.03 + 0.05 * k, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
         const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k) => { const u = up[k], f = Math.sqrt(1 - u * u) * g; return ax ? [0, u, f] : [f, u, 0]; }, n0 = n(r), n1_ = n(Math.min(3, r + 1)), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n1_, n1_, n0, n0], t = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]].map((w) => [ax ? w[0] : w[2], w[1]]);

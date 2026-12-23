@@ -1,28 +1,31 @@
 // The ground of the Khuzestan plain at Dur-Untash: stony, crusted clay, buff and brown, with pebbles and brick crumbs, rain
 // runnels, green shoots in the hollows (photo r51), and what people made on it: the trodden path from the car park today, the
-// paved ways and trampled yards of the old city. Ways and paths are painted once into a mask over the holy quarter.
+// paved ways and trampled yards of the old city. Ways and paths are painted once into a mask over the holy city, from the
+// west courts to the royal quarter.
 import { MeshStandardMaterial, CanvasTexture, NoColorSpace, LinearMipmapLinearFilter } from 'three';
 import { addUniforms, HEAD, hazeFrag } from './shade.js';
 import { textures } from './masonry-material.js';
 import { crackTexture } from './textures.js';
 import { WAYS, TRACK, RING, TEMENOS, SITES } from './plan.js';
+import { doorPaths } from './door-paths.js';
 
 export const meta = { id: 'chogha-zanbil/ground', name: { fa: 'خاک دشت', en: 'The ground of the plain' }, kind: 'material', place: 'chogha-zanbil', made: 'code', sources: ['NOTES.md#terrain'] };
 
-const HALF = 256, S = 1024;
+const HALF = 500, S = 2048, CX = 240, CZ = -150;
 function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / (2 * HALF);
   g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
-  const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); const q = P.map(([x, z]) => [(x + HALF) * k, (z + HALF) * k]), n = q.length; g.moveTo(...q[0]); if (close || n < 3 || !blur) q.forEach((v) => g.lineTo(...v)); else { for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); g.lineTo(...q[n - 1]); } if (close) g.closePath(); g.stroke(); };
+  const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); const q = P.map(([x, z]) => [(x - CX + HALF) * k, (z - CZ + HALF) * k]), n = q.length; g.moveTo(...q[0]); if (close || n < 3 || !blur) q.forEach((v) => g.lineTo(...v)); else { for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); g.lineTo(...q[n - 1]); } if (close) g.closePath(); g.stroke(); };
   if (era === 'today') {
     // the trodden paths of the photograph from the mound (w36): from the sunken court north to the gap by the ravine, and a fork
     line([[-70, -95], [-40, -120], [-8, -150], [12, -182], [26, -206], [34, -240]], 4.2, '#900000', 2); line([[12, -182], [24, -160], [50, -140], [72, -108], [84, -80]], 3.2, '#800000', 2); line([[26, -206], [70, -196], [130, -178]], 2, '#600000', 2); line([[-200, -70], [-120, -96], [-70, -95]], 2.6, '#600000', 3);
     line(TRACK, 4.5, '#a00000', 3); line(TRACK, 2.2, '#5f0000', 1); line([[112, 62], [140, 120], [170, 172]], 2, '#600000', 2); line([[165, -150], [150, -60], [112, 0], [96, 24]], 2.6, '#700000', 3); line([[-82, 105], [-40, 92], [12, 88]], 2, '#600000', 2);
     line(TEMENOS, 16, '#000070', 8, true); line(RING, 7, '#000040', 4);
-    for (const s of ['east', 'hishmitik', 'royalTemple', 'west']) { const [x, z] = SITES[s].at; g.filter = 'blur(12px)'; g.fillStyle = '#000060'; g.fillRect((x + HALF - 6) * k, (z + HALF - 6) * k, 50 * k, 40 * k); }
+    for (const s of ['east', 'hishmitik', 'royalTemple', 'west']) { const [x, z] = SITES[s].at; g.filter = 'blur(12px)'; g.fillStyle = '#000060'; g.fillRect((x - CX + HALF - 6) * k, (z - CZ + HALF - 6) * k, 50 * k, 40 * k); }
   } else {
     for (const w of WAYS) { line(w.line, w.w + 7, '#700000', 6); line(w.line, w.w, '#00ff00', 0.6); }
     line(TEMENOS, 26, '#400000', 12, true); line(RING, 22, '#700000', 8); line([[90, 23.5], [118, 60], [90, 120], [30, 150], [10, 185]], 8, '#500000', 6);
+    for (const P of doorPaths()) { line(P, 2.4, '#900000', 2.5); line(P, 7, '#300000', 7); }
   }
   const t = new CanvasTexture(c); t.colorSpace = NoColorSpace; t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
 }
@@ -39,7 +42,7 @@ export function groundMaterial({ era = 'today' } = {}) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 p = vW.xz; float dist = length(vW - cameraPosition), near = 1.0 - smoothstep(30.0, 150.0, dist), close = 1.0 - smoothstep(5.0, 34.0, dist); gNear = near;
         vec4 A = texture2D(uD, p * 0.0093), A2 = texture2D(uD, p * 0.031 + 0.4), B = texture2D(uD, p * 0.09 + 0.37), C = texture2D(uD, p * 0.55), D = texture2D(uD, p * 2.1 + 0.11), F = texture2D(uD, p * 0.0017 + 0.2);
-        vec4 mk = max(abs(p.x), abs(p.y)) < ${HALF.toFixed(1)} ? texture2D(uMask, p / ${(2 * HALF).toFixed(1)} + 0.5) : vec4(0.0);
+        vec2 mp = p - vec2(${CX.toFixed(1)}, ${CZ.toFixed(1)}); vec4 mk = max(abs(mp.x), abs(mp.y)) < ${(HALF - 2).toFixed(1)} ? texture2D(uMask, mp / ${(2 * HALF).toFixed(1)} + 0.5) : vec4(0.0);
         vec4 A3 = texture2D(uD, p * 0.0041 + 0.6), E = texture2D(uD, p * 0.0231 + vec2(0.13, 0.77)); vec3 soil = mix(vec3(0.30, 0.20, 0.13), vec3(0.455, 0.335, 0.235), smoothstep(0.2, 0.8, A.a * 0.35 + A2.a * 0.2 + A3.r * 0.25 + E.r * 0.2));
         soil = mix(soil, vec3(0.335, 0.205, 0.13), smoothstep(0.46, 0.80, A3.a * 0.45 + A2.r * 0.25 + B.a * 0.3) * 0.5);           // redder, stonier stretches
         soil = mix(soil, vec3(0.52, 0.40, 0.29), smoothstep(0.55, 0.8, F.a) * 0.4);
@@ -77,7 +80,7 @@ export function groundMaterial({ era = 'today' } = {}) {
           vec3 wn = normalize(normalize(vG) + vec3(n2.x, 0.0, n2.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-3';
+  mat.customProgramCacheKey = () => 'cz-ground-4';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }

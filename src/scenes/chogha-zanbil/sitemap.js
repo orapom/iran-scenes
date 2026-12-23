@@ -1,4 +1,5 @@
 // The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
+import { doorPaths } from './door-paths.js';
 import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
 import { TEMPLES } from './temples.js';
@@ -77,7 +78,8 @@ export const sitemap = {
   areas: A,
   paths: [
     { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, { id: 'inner', name: nm('دیوار باریک درون حصار', 'Thinner wall inside the temenos'), kind: 'wall', floor: 'g', line: INNER, width: 1.2, h: 3 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
-    ...WAYS.map((w) => ({ id: w.id, name: w.id === 'procession' ? nm('راه تشریفات', 'Processional way') : nm('راه آجرفرش', 'Paved way'), kind: 'street', floor: 'g', line: w.line, width: w.w })), { id: 'track', name: nm('مسیر بازدید امروز', 'Visitors’ path today'), kind: 'path', floor: 'g', line: TRACK, width: 2 },
+    ...WAYS.map((w) => ({ id: w.id, name: w.id === 'procession' ? nm('راه تشریفات', 'Processional way') : nm('راه آجرفرش', 'Paved way'), kind: 'street', floor: 'g', line: w.line, width: w.w })), { id: 'track', name: nm('مسیر بازدید امروز', 'Visitors’ path today'), kind: 'path', floor: 'g', line: TRACK, width: 2, era: 'today' },
+    ...doorPaths().map((line, i) => ({ id: `door-path-${i}`, name: nm('راه خاکی (حدسی)', 'Trodden path (inferred)'), kind: 'path', floor: 'g', line, width: 2, era: 'complete' })),
   ],
   sources: ['Excavation site plan over a satellite picture (SOURCES.md)', 'OpenStreetMap contributors, ODbL 1.0'],
 };

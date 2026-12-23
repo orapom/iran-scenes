@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8: the bull after the museum piece, a new griffin, coated stumps, trodden paths
+- `complete`: the bull redrawn on a side photograph of the restored one; the griffin rebuilt with crest, feathered wings and talons (inferred); limbs no longer twist.
+- `complete`: trodden paths lead from every outer door to the nearest paved way (`door-paths.js`, inferred), on the ground and on the map; the painted ground now
+  reaches the royal quarter, so the processional way is paved all along.
+- `complete`, night: the stages' lights differ from bowl to bowl and fade towards the top, no longer like floodlights.
+- `today`: the ruins outside are level stumps with a coat of mud and upright sides (r28), broken into humps only in places (r39), no longer dunes.
+- Reviewed by: the same review of pass 6 (findings 5, 7, 8 and its night remark); an independent review follows. Different this time: two passes on one review.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone and map, both eras, no console errors. Frame time not measured (machine under load).
+- Left: steps worn as geometry, the long structure of the north-west court, the slanting line across the south-east court, the ring wall's offsets by the Royal Gate.
+
 ## 2026-12-23: pass 7: the ziggurat's true angle, a trodden court, full storerooms, a city in use
 - Both: the ziggurat is no longer square: map and excavation plan agree on about 1.4° (NOTES.md#angles). Stages, rooms, stairs, footings, guardians, fires, lamps and the site map lean
   together (`leaning()` in `footing.js`, `lean()` in `ziggurat-measures.js`).
