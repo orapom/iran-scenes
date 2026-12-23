@@ -44,7 +44,6 @@ const FACES = {
   NW: [
     [S1.half, 1.3, 6.1, 7.8, 49.9], [S1.half, 1.3, 6.1, -49.9, -7.8], [42.0, 5.6, 8.9, 6, 42.4, { mat: M.torn, amp: 1.1 }], [42.0, 5.6, 8.9, -42.4, -6, { mat: M.torn, amp: 1.1 }],
     [40.3, 8.2, step([33, 8.8], [27, 9.9], [-27, 10.8], [-34, 9.9], [-99, 8.8]), -40.7, 40.7, { proud: 0.1 }], [34.8, 9.8, step([29, 11.4], [23, 12.5], [12, 13.4], [-20, 14.0], [-28, 12.9], [-99, 11.6]), -35.2, 35.2],
-    [27.2, 13.8, (s) => 22.5 - 6.8 * Math.min(1, Math.abs(s + 6) / (s < -6 ? 22 : 32)) ** 2.2, -27.4, 27.4, { proud: 0.14, amp: 0.4 }],
   ],
   NE: [
     [S1.half, 1.3, step([30, 5.6], [7, 6.0]), 7.8, 49.9], [S1.half, 1.3, step([-26, 6.0], [-99, 5.2]), -49.9, -7.8], [40.3, 6.8, step([4, 9.6], [-99, 10.6]), -40.7, 40.7, { amp: 1.2 }],
@@ -62,7 +61,8 @@ function gate(m, side) {
     } else { B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
     B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2); }
     // flanking blocks of the outer steps, and the low benches beside them
-    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
+    { const w = sw ? 3.75 : 4.4; m.box(Math.min(g * 2.3, g * w), Math.max(g * 2.3, g * w), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); if (sw) m.rag(Math.min(g * 3.75, g * 5.2), Math.max(g * 3.75, g * 5.2), 0, 1.0, PLINTH.half - 0.3, PLINTH.half + 2.6, { along: 'x', amp: 0.16 }); }   // (narrow upper cheeks, lower ones outside them: w39)
+    m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
     m.rag(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.05, PLINTH.half, PLINTH.half + 1.7, { along: 'x', amp: 0.25 });
   }
   m.at(0, 0, 90);   // x now runs inwards from outside: x = d
@@ -119,6 +119,7 @@ export function makeToday(ground, material) {
     if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }
     if (k === 'SE') for (const [a, b, y] of [[-21, -8, 17.4], [-8.4, 6, 18.2], [5.6, 20, 19.3], [19.6, 31, 19.0]]) torn(m, { d0: 27.2, y0: 14.8, d1: 26.3, y1: y, s0: a, s1: b });   // the core's broken courses under the crest, sinking towards the south corner, over about a quarter of the side's width in the picture (r25, r26, r27)
     if (k === 'NW') for (const [a, b] of [[7.2, 15.5], [17.5, 41], [-41, -17.5], [-15.5, -7.2]]) torn(m, { d0: 44.9, y0: 5.9, d1: 42.5, y1: 9.7, s0: a, s1: b });   // steep broken courses over the first terrace, the small stair between them (f70, f80)
+    if (k === 'NW') torn(m, { d0: 27.75, y0: 13.6, d1: 27.15, y1: 22.8, s0: -27.4, s1: 27.4, mud: -0.05, rough: 0.22, ledge: 0.26, ribs: 0.2, plain: true, back: 1.7, top: (s) => 22.4 - 6.8 * Math.min(1, Math.abs(s + 6) / (s < -6 ? 22 : 32)) ** 2.2 });   // the core's face under its broken arch, the courses weathered into long level ledges (r34, r40, f70)
     // the five rain gutters in each side's first stage: dark slots at the foot
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
     m.back();

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 30: brick as red as in the photos; the broken arch as one face; the western temple after the plan
+- `today`: brick and ground have the colours of r27, compared channel by channel (NOTES.md#today); the haze begins 130 m off. South and east of the ziggurat the ground is bare and stony, with a field of broken brick in the foreground of r27; the grass stays in the north and west.
+- `today`: the arched core on the north-west is one weathered wall with long level ledges under a broken top (r34, r40, f70), not a row of slabs.
+- `today`: the mound is less rippled, with finer rills and a rougher skin, its clods sunk deeper; the stumps beside the visitors' path have washed, rounded tops (r28); lower cheeks beside the south-west stair (w39); a paler, more creased floor in the washed-out hollow.
+- Both: the western temple has the shape the plan gives it, a thick block with a wing and a thin bent court wall, not a square, and stands about 3 m further north-east; the ring wall's west end lies 1 to 2 m further north-east, with the two piers outside it.
+- `complete`: courses, squares of relaid brick and streaks under the terraces' edges show from the opening view; the ground of the holy quarter is trodden, with little green (inferred).
+- Reviewed by: independent Opus review of pass 29 (`reviews/2026-12-23-opus-after-pass29.md`): findings 1, 4 and 7 done; 2, 3, 5, 6 and 8 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 10 to 11): `today` least 8.1, median 8.4 ms; `complete` 7.5 and 9.2; above the 6 ms aimed at. The lamps' colour was made a little less orange after that run and looked at again.
+- Left: the mound still reads as soft earth near by (2); the wells and the torn joint at the south-west stair (3; w37, f73); the path's line through the temenos (6); straight edges of the complete stages (8); guardians, people and camp; tomb vaults; night light.
+
 ## 2026-12-23: pass 29: torn brick as one worn face; the south doorway, a channel and a block from the plan
 - `today`: the torn bands of brick are one continuous slumped face with hollows, ledges and mud over part of it, and only a few loose bricks standing out (`torn.js`); before, rows of separate cubes.
 - `today`: the south-east gate has one brick pier on each side of its doorway instead of two dark slots, and the walls beside it step up to it (r27); the two small stairs on that terrace have cheeks.

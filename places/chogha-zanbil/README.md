@@ -100,6 +100,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - Found by the review of pass 25, to be checked on the plan: a broad dark band inside the temenos' north-east wall at about x -195 to -110, z -165 to -145, and a broken line of dashes at about
   x 103 to 110, z -190 to -130.
 - The channel inside the temenos is on the plan as two lines only; that it is a rain gully, and its depth, are **inferred**. So are the use and height of the block in the south-west court, the places of the fields of broken brick, and the bare ground about the complete city's palaces.
+- The western temple's plan and court wall follow the excavation plan; its doorways, height and roof, and the use and height of the two piers outside the ring wall, are **inferred**.
 - The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.
 - Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
   x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.

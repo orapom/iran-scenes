@@ -21,7 +21,7 @@ function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / (2 * HALF);
   g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
   const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); const q = P.map(([x, z]) => [(x - CX + HALF) * k, (z - CZ + HALF) * k]), n = q.length; g.moveTo(...q[0]); if (close || n < 3 || !blur) q.forEach((v) => g.lineTo(...v)); else { for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); g.lineTo(...q[n - 1]); } if (close) g.closePath(); g.stroke(); };
-  g.filter = 'blur(9px)'; g.fillStyle = era === 'today' ? '#780000' : '#480000'; g.beginPath(); FLOOR.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x - CX + HALF) * k, (z - CZ + HALF) * k)); g.fill();   // the pale silt of the basin
+  g.filter = 'blur(9px)'; g.fillStyle = era === 'today' ? '#a00000' : '#480000'; g.beginPath(); FLOOR.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x - CX + HALF) * k, (z - CZ + HALF) * k)); g.fill();   // the pale silt of the basin
   if (era === 'today') {
     // the trodden paths of the photograph from the mound (w36): from the sunken court north to the gap by the ravine, and a fork
     line([[-70, -95], [-40, -120], [-8, -150], [12, -182], [26, -206], [34, -240]], 4.2, '#900000', 2); line([[12, -182], [24, -160], [50, -140], [72, -108], [84, -80]], 3.2, '#800000', 2); line([[26, -206], [70, -196], [130, -178]], 2, '#600000', 2); line([[-200, -70], [-120, -96], [-70, -95]], 2.6, '#600000', 3);
@@ -67,8 +67,10 @@ export function groundMaterial({ era = 'today' } = {}) {
         soil = mix(soil, vec3(0.52, 0.40, 0.29), smoothstep(0.55, 0.8, F.a) * 0.4);
         soil *= 0.80 + 0.40 * B.r; soil *= mix(1.0, 0.84 + 0.32 * C.r, near); { float cl2 = 1.0 - smoothstep(3.0, 16.0, dist); soil *= mix(1.0, 0.86 + 0.28 * D.r, close); soil *= mix(1.0, 0.74 + 0.52 * texture2D(uD, p.yx * 6.7 + 0.2).r, cl2); }
         float steep = smoothstep(0.96, 0.80, normalize(vG).y); soil = mix(soil, vec3(0.47, 0.355, 0.255) * (0.75 + 0.5 * B.g), steep * 0.6); soil *= 1.0 - 0.30 * smoothstep(0.90, 0.70, normalize(vG).y);   // the ravines' sides are damp and darker
+        float bare = smoothstep(-60.0, 60.0, p.x + p.y) * (1.0 - smoothstep(230.0, 330.0, length(p))), city = uOld * (1.0 - smoothstep(220.0, 300.0, length(p - vec2(-5.0, -8.0))));   // south and east of the ziggurat hardly anything grows (r27, r41, f70); in the old city the ground is trodden (inferred)
+        soil *= mix(vec3(1.0), vec3(1.03, 0.965, 0.90) * (0.74 + 0.52 * texture2D(uD, p * 0.27 + 0.6).r), bare * (1.0 - uOld) * near);
         // pebbles and crumbs of brick, thicker in some stretches
-        float st = smoothstep(0.45, 0.7, A2.r * 0.6 + B.a * 0.5) * 0.75 + 0.25 + mk.b; gStone = st;
+        float st = 0.35 * bare * (1.0 - uOld) + smoothstep(0.45, 0.7, A2.r * 0.6 + B.a * 0.5) * 0.75 + 0.25 + mk.b; gStone = st;
         float pb = smoothstep(0.50, 0.85, C.b) * st, gr = smoothstep(0.45, 0.85, D.b) * st;
         soil = mix(soil, mix(vec3(0.27, 0.19, 0.135), vec3(0.46, 0.30, 0.20), D.r), clamp(pb, 0.0, 1.0) * 0.5 * near);
         soil = mix(soil, vec3(0.52, 0.30, 0.20) * (0.7 + 0.6 * C.r), clamp(gr * 0.6 + mk.b * 0.35 * B.r, 0.0, 1.0) * close);
@@ -77,19 +79,19 @@ export function groundMaterial({ era = 'today' } = {}) {
         soil *= 1.0 - ck.r * crust * 0.45; soil *= 1.0 + (ck.g - 0.5) * crust * 0.16;
         // green: shoots in the damp hollows
         soil = mix(soil, mix(vec3(0.47, 0.36, 0.265), vec3(0.60, 0.47, 0.35), C.r) * (0.85 + 0.3 * B.r), clamp(vBank * 1.3 - 0.15 + (B.a - 0.5) * 0.5, 0.0, 1.0) * step(0.02, vBank) * 0.8); gStone += vBank * 0.6;
-        float gn = smoothstep(0.60, 0.80, A2.r * 0.55 + F.r * 0.3 + B.r * 0.25) * (1.0 - mk.r) * mix(0.6, 1.0, uOld);
+        float gn = smoothstep(0.60, 0.80, A2.r * 0.55 + F.r * 0.3 + B.r * 0.25) * (1.0 - mk.r) * mix(0.6, 0.7, uOld) * (1.0 - 0.8 * max(bare, city));
         soil = mix(soil, vec3(0.20, 0.235, 0.085) * (0.6 + 0.8 * C.r), gn * 0.5 * smoothstep(0.35, 0.62, C.a * 0.5 + D.a * 0.5));
         soil = mix(soil, vec3(0.31, 0.27, 0.165), smoothstep(400.0, 2600.0, dist) * 0.45);
         // spring grass: long yellow drifts gone dry, green where water stands (photo w36), none of it on the bare pale crust
         vec2 dp = vec2(p.x * 0.88 + p.y * 0.47, p.y * 0.88 - p.x * 0.47) + (vec2(A2.r, A2.a) - 0.5) * 26.0; vec4 Dr = texture2D(uD, dp * vec2(0.0048, 0.0085)), Dp = texture2D(uD, p * 0.0026 + 0.15);   // long drifts, and broad stretches with more or less of it
-        float veg = Dr.a * 0.36 + A.a * 0.14 + A2.a * 0.2 + E.a * 0.12 + Dp.r * 0.18, tx = mix(0.55, smoothstep(0.25, 0.7, C.a * 0.35 + C.r * 0.25 + D.b * 0.4), near), keep = (1.0 - 0.75 * vBank) * (1.0 - mk.r) * (1.0 - smoothstep(0.992, 0.93, normalize(vG).y)) * (1.0 - mk.g);
+        float veg = Dr.a * 0.36 + A.a * 0.14 + A2.a * 0.2 + E.a * 0.12 + Dp.r * 0.18, tx = mix(0.55, smoothstep(0.25, 0.7, C.a * 0.35 + C.r * 0.25 + D.b * 0.4), near), keep = (1.0 - 0.75 * vBank) * (1.0 - mk.r) * (1.0 - smoothstep(0.992, 0.93, normalize(vG).y)) * (1.0 - mk.g) * (1.0 - 0.8 * max(bare, city)) * mix(1.0, 0.75, uOld);
         soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.57, 0.33, veg) * 0.5);
         soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.42, 0.66, veg) * keep * (0.42 + 0.5 * tx) * 0.62);
         soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.55, 0.76, veg + (B.a - 0.5) * 0.2) * 0.6 * keep * (0.4 + 0.45 * tx));
         if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35 + (texture2D(uD, p * 0.019 + 0.3).a - 0.5) * 1.5 + (texture2D(uD, p * 0.057 + 0.6).r - 0.5) * 0.9; soil = mix(soil, vec3(0.50, 0.39, 0.175) * (0.7 + 0.5 * C.r), smoothstep(0.05, 0.62, md) * keep * 0.72);
           soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.34, 0.295, 0.135), clamp(0.6 * B.a + 1.6 * (texture2D(uD, p * 0.033).g - 0.35), 0.0, 1.0)) * (0.6 + 0.75 * C.r), smoothstep(0.50, 1.05, md) * keep * (0.58 + 0.3 * tx)); }
         // stones and crumbs lying on it (r50, w36)
-        gPb = vec2(0.0); if (dist < 45.0) { float sh = 0.0, few = (1.0 - 0.75 * mk.r) * (1.0 - mk.g), dn = mix(0.25, 1.0, smoothstep(0.35, 0.65, A2.r * 0.6 + B.a * 0.4)) * few; dn *= 1.0 + 0.7 * (1.0 - uOld) * smoothstep(210.0, 120.0, length(p));
+        gPb = vec2(0.0); if (dist < 45.0) { float sh = 0.0, few = (1.0 - 0.75 * mk.r) * (1.0 - mk.g), dn = mix(0.25, 1.0, smoothstep(0.35, 0.65, A2.r * 0.6 + B.a * 0.4)) * few; dn *= 1.0 + 1.3 * (1.0 - uOld) * smoothstep(210.0, 120.0, length(p));
           vec4 s1 = pebble(p, 0.05, 0.62 * dn, sh), s2 = pebble(p * mat2(0.8, 0.6, -0.6, 0.8), 0.13, 0.42 * dn, sh), s3 = pebble(p * mat2(0.6, -0.8, 0.8, 0.6), 0.38, 0.16 * dn, sh); s2.yz = s2.yz * mat2(0.8, -0.6, 0.6, 0.8); s3.yz = s3.yz * mat2(0.6, 0.8, -0.8, 0.6);
           vec4 S = s3.x > 0.3 ? s3 : s2.x > 0.3 ? s2 : s1; soil *= 1.0 - 0.42 * sh; vec3 sc = mix(vec3(0.33, 0.25, 0.185), vec3(0.60, 0.49, 0.375), S.w); sc = mix(sc, vec3(0.50, 0.28, 0.185), step(mix(0.46, 0.80, uOld), fract(S.w * 7.3)) * 0.8);
           soil = mix(soil, sc * (0.82 + 0.36 * D.r), S.x * 0.92); gPb = S.yz; }

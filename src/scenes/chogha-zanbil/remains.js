@@ -16,7 +16,13 @@ export const PIERS = [[-36, 87, 2.8, 3], [-27.5, 83.8, 2.6, 1.3], [-26.3, 91.6, 
 export const TERRACES = [[-67, 82.4, -34, 82.9], [-34, 88.7, -8, 89], [-24, 83.2, 30, 84.6]];
 export const HOUSE = { at: [-45, 94.6], deg: -7, back: [-8.6, -0.8, 8, 0.7], teeth: [-7.6, -1.6, 7.1], w: 2, d: 3.2 };
 
+// two piers on the outer side of the ring wall near its west end, 1.4 m apart, and the thin bent wall round the court of the western temple
+export const STUBS = [[-62.4, 71.6, 3, 6], [-58.3, 72.2, 2.6, 6.6]];
+export const COURT_WALL = [[-89.6, 86], [-92.4, 88.6], [-94.8, 92], [-94.6, 94.6], [-92, 96.6], [-84.6, 99.4], [-76, 101], [-69, 101.8]];
+
 export function makeRemains(m, L, now) {
+  for (const [x, z, w, d] of STUBS) { const y = L.level(x, z + d / 2); m.at(x, z, 4); if (now) worn(m, [-w / 2, -d / 2, w / 2, d / 2], { foot: y, base: y - 1.8, h: y + 1.0, step: 0.8 }); else { m.box(-w / 2, w / 2, y - 1.8, y + 3.2, -d / 2, d / 2, { mat: M.plaster, foot: y }); m.crenels(-w / 2, w / 2, y + 3.2, -d / 2, d / 2, { pitch: 1.3 }); } m.back(); }
+  for (let i = 0; i + 1 < COURT_WALL.length; i++) { const [[a, b], [c, d]] = [COURT_WALL[i], COURT_WALL[i + 1]], l = Math.hypot(c - a, d - b) / 2 + 0.2, x = (a + c) / 2, z = (b + d) / 2, y = L.level(x, z); m.at(x, z, Math.atan2(d - b, c - a) * 180 / Math.PI); if (now) worn(m, [-l, -0.45, l, 0.45], { foot: y, base: y - 0.6, h: y + 0.5, step: 1.2 }); else { m.box(-l, l, y - 0.6, y + 2.4, -0.4, 0.4, { mat: M.plaster, foot: y }); m.box(-l, l, y + 2.4, y + 2.5, -0.46, 0.46, { mat: M.brick, foot: y }); } m.back(); }
   for (const [x0, z0, x1, z1] of WALK) for (let z = z0; z < z1 - 0.1; z += (z1 - z0) / Math.round((z1 - z0) / 6)) {
     const e = Math.min(z1, z + (z1 - z0) / Math.round((z1 - z0) / 6)), h = now ? 0.10 + 0.05 * Math.sin(z * 1.7) : 0.09;
     m.box(x0 + 0.3, x1 - 0.3, -0.2, h, z, e, { faces: 't', mat: M.brick }); for (const x of [x0, x1 - 0.3]) m.box(x, x + 0.3, -0.2, h + 0.012, z, e, { faces: 'EWt', mat: M.brick }); }

@@ -84,6 +84,9 @@ cuts the mound in `core-today.js`. By the same sight lines and those of w39 the 
 A dark thicket stands on the visitors' approach (r28, r50): placed at about (130, -47) to (130, -101), ±15 m. The path is gravelled (r28) and goes through the stump of the temenos wall by a gap between smooth, level, square-ended stretches (r28); the gap's place, where the path crosses the wall, is by eye. Of the outer wall a bank is left: its height,
 1.2-3.8 m, is **inferred**.
 
+Colour, compared channel by channel in r27 (sRGB means, photo / scene after pass 30): south-west brick in the sun 189 133 90 / 181 124 84 (before 179 139 105); south-east brick in shade 134 74 35 /
+102 63 35 (before 106 78 55); mound 214 179 145 / 198 167 137; plain before it 185 151 114 / 180 150 119. The haze now begins 130 m off.
+
 ## Materials
 <a id="materials"></a>
 Averages in r51 (sRGB): lit brick `#976a4a`, shaded `#5d3318`, mud `#b59578`, ring wall `#876144`, ground `#967c62` / `#98785a`.
@@ -163,6 +166,12 @@ some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at
 Drawn on the excavation plan round the ziggurat, ±0.5 m, use not given: in the north-west court a strip 2 to 4 m wide along the temples' fronts, broken at the round altar, taken here for a raised brick walk
 (**inferred**), with a second, thin line beside it between z -35 and -12; outside the ring wall on the south-west twelve blocks of 1.3 to 2.8 × 1.3 to 4.4 m between thin lines (taken for the edges of low terraces) and a small house, a back wall of 16.6 m with three cross
 walls, turned by about 7°. A thin line at z 94.5, x 2 to 34 is left out: it may be a contour. No heights are given: piers 1.1 m, house 2.5 m, its front wall and two doors are **inferred**.
+
+Western temple and the ring wall's west end (pass 30, from the plan enlarged to 20 px/m, about ±0.5 m): the temple's front wall runs from (-89.2, 78.9) to (-71, 81), turned 6.8 degrees; the block
+is 18.4 x 7.2 m with a narrow room 8.8 x 2.6 m, a wing 6.1 m wide goes on south-west from its east half with a room 2 x 3.6 m, and a thin bent wall closes the court on the west and south
+(-89.6, 86) (-92.4, 88.6) (-94.8, 92) (-94.6, 94.6) (-92, 96.6) (-84.6, 99.4) (-76, 101) (-69, 101.8). Before, it was a square of 18 x 20 m about 3 m too far south-west. Doorways and heights are inferred.
+The ring wall's last stretch lies at z 68.6 (x -60) and 68.1 (x -69.6), 1 to 2 m further north-east than built before; on its outer side stand two piers, x -64 to -61, z 68 to 74.6 and
+x -59.6 to -57, z 69 to 75.5, use unknown.
 
 ## Gully
 <a id="gully"></a>

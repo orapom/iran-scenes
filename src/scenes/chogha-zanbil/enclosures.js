@@ -70,8 +70,8 @@ export function makeEnclosures(c) {
   // the temenos: bays of 9 m between small towers on its outer face, thickest on the south-east
   const lost = (x, z) => (x > 136 && z > 66) || (z > 160 && ((x > -150 && x < -81) || (x > -38 && x < -23))) || (x < -219 && z > 88 && z < 109);
   // today the visitors' way goes through a gap cut in the stump; the stretches beside it are coated smooth, level, with square ends (photo r28)
-  const way = now ? [TEMENOS, INNER].map((l, k) => ({ id: 'way', at: crossing(TRACK, l), w: k ? 4.6 : 4, bare: true })) : [], neat = (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 30;
-  along(m, TEMENOS, [...TEMENOS_GATES, ...way.slice(0, 1)], { closed: true, neat, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 21, bw: 5, bd: 2.4, both: false, side: -1, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
+  const way = now ? [TEMENOS, INNER].map((l, k) => ({ id: 'way', at: crossing(TRACK, l), w: k ? 4.6 : 4, bare: true })) : [], neat = (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 30 ? 2 : 0;
+  along(m, TEMENOS, [...TEMENOS_GATES, ...way.slice(0, 1)], { closed: true, neat, bare: (x, z) => now && Math.hypot(x - way[0].at[0], z - way[0].at[1]) < 16, t: 4.4, foot: lvl, top: (x, z, f) => (now ? (lost(x, z) ? null : f + 1.0 + (x > 150 ? 0.35 : 0)) : f + 7.2), butt: 21, bw: 5, bd: 2.4, both: false, side: -1, worn: now, cren: !now, piece: 14, gate: gate(now ? 1.2 : 7.2, 4.4, 4.0) });
   // the thinner wall inside its south-east stretch, open on the way in by the tower of Nur-kiprat
   along(m, INNER, way.slice(1), { neat, t: 1.2, foot: lvl, top: (x, z, f) => (z > -46 && z < -39 ? null : f + (now ? 0.55 : 3.2)), worn: now, piece: 12 });
   for (const l of EDGE) along(m, l, [], { t: 0.9, foot: lvl, top: (x, z, f) => f + (now ? 0.42 : 1.1), worn: now, piece: 7 });   // (what it was is not known; a low wall that holds back the plain is taken here)

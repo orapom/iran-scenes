@@ -27,5 +27,5 @@ const step = ({ P, steep }, x, z, w0, w1) => { if (!inside(P, x, z)) return 0; c
 export function basin(x, z) {
   if (x < BB[0] || x > BB[1] || z < BB[2] || z > BB[3]) return 0;
   const jx = x + 0.9 * Math.sin(z * 0.9 + x * 0.3), jz = z + 0.9 * Math.sin(x * 0.8 - z * 0.25), u = step(UPPER, jx, jz, 5, 60); if (!u) return 0;
-  const t = nearest(TRENCH, x, z).d; return u * 4.4 + step(LOWER, x, z, 7, 40) * 2.2 + 1.1 * smooth(9, 2, t) * u + 0.28 * u * Math.abs(Math.sin(x * 0.11 + 1.7 * Math.sin(z * 0.043) + z * 0.05)) ** 6;
+  const t = nearest(TRENCH, x, z).d; return u * 4.4 + step(LOWER, x, z, 7, 40) * 2.2 + 1.1 * smooth(9, 2, t) * u + 0.5 * u * Math.abs(Math.sin(x * 0.11 + 1.7 * Math.sin(z * 0.043) + z * 0.05)) ** 6;
 }

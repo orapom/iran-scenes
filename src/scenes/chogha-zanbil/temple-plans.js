@@ -44,7 +44,8 @@ export const HISHMITIK = {
   doors: [[7.6, 9, 9, 11, 2.3, 1], [3.2, 6, 5, 7.2, 2.1], [11.4, 5, 13, 6.2, 2.1], [8, 13.2, 9.6, 15.4, 2.5, 1], [3.6, 18, 5.6, 19.4, 2.2], [11, 21, 13, 23, 2.8, 1], [28.8, 11, 30.8, 12.5, 2.5, 1], [29, 3.6, 30.4, 5, 2.1], [36, 3.6, 37.4, 5, 2.1], [39.4, 6, 41.2, 7.4, 2.1], [39.4, 14, 41.2, 15.4, 2.1], [39.4, 9.4, 45.2, 11.6, 2.9, 1], [32, 16.6, 33.4, 18.8, 2.1]],
 };
 export const SMALL_SE = { outer: [[0, 0, 16, 16]], rooms: [court(2, 7.6, 14, 14, 'حیاط نیایشگاه کوچک', 'Court of the small temple'), R(2, 2, 14, 5.4, { name: { fa: 'اتاق پیکره', en: 'Cella' } })], doors: [[7, 5.4, 8.8, 7.6, 2.4, 1], [6.8, 14, 9.2, 16, 2.6, 1]] };
-export const WEST = { outer: [[0, 0, 18, 20]], rooms: [court(2.2, 9.6, 15.8, 17.8, 'حیاط نیایشگاه چهارگوش', 'Court of the square temple'), R(2.2, 2.2, 15.8, 6.6, { name: { fa: 'اتاق پیکره', en: 'Cella' }, beams: 1 })], doors: [[8, 6.6, 9.8, 9.6, 2.4, 1], [7.8, 17.8, 10.2, 20, 2.7, 1]] };
+// thick walls round two narrow rooms, traced from the enlarged plan (NOTES.md#remains); a thin bent wall closes the court south-west of it (remains.js). Doorways inferred
+export const WEST = { outer: [[0, 0, 18.4, 7.2], [10.1, 7.2, 16.2, 14.2], [13.4, 14.2, 15.6, 17.6]], rooms: [R(5.2, 2.5, 14, 5.1, { name: { fa: 'اتاق پیکره', en: 'Cella' }, beams: 1 }), R(12, 8.4, 14, 12)], doors: [[7, 5.1, 8.6, 7.2, 2.4, 1], [10.1, 9.6, 12, 10.8, 2.2, 1]] };
 export const NUSKU = {   // a T: the wide cella across, and the long court before it with an altar in its middle
   outer: [[4, 11, 33, 26.5], [11, 26.5, 29.5, 60]],
   rooms: [court(15.4, 26.5, 26.6, 57.6, 'حیاط نیایشگاه نوسکو', 'Court of the temple of Nusku'), R(8.6, 16.2, 13.2, 23, { beams: 1 }), R(16.6, 14.6, 28.8, 22, { name: { fa: 'تالار نوسکو', en: 'Hall of Nusku' }, beams: 1, floor: M.gypsum })],

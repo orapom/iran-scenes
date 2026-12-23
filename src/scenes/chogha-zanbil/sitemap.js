@@ -2,7 +2,7 @@
 import { doorPaths } from './door-paths.js';
 import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, EDGE, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
-import { PIERS } from './remains.js';
+import { PIERS, STUBS, COURT_WALL } from './remains.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
 import { STAGES, PLINTH, SIDES, sideFrame } from './ziggurat-measures.js';
@@ -52,6 +52,8 @@ for (const g of [...RING_GATES, ...TEMENOS_GATES.filter((g) => !g.bare), ...OUTE
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], todo = (id, fa, en, kind, poly, era) => add(id, nm(fa, en), kind, poly, { built: false, ...(era && { era }) });
 OUTWORKS.forEach(([x, a, b, t], i) => add(`outwork-${i}`, nm('دیوار بیرونی دروازهٔ شوش', 'Outer wall of the Susa gate'), 'area', box(x - t / 2, a, x + t / 2, b), { h: 3.6, goto: foot([x + (i ? 4 : -4), b + 2], [x, a]), nolabel: true }));
 add('se-inner-wall', nm('دیوار مورب حیاط جنوب‌خاوری', 'Slanting wall across the south-east court'), 'area', [[55.8, -29], [57.6, -29], [67.8, 27], [66, 27]], { h: 1.2, goto: foot([72, 14], [62, 6]) });
+STUBS.forEach(([x, z, w, d], i) => add(`ring-stub-${i}`, nm('جرز بیرونی دیوار گرد', 'Pier outside the ring wall'), 'area', box(x - w / 2, z - d / 2, x + w / 2, z + d / 2), { goto: foot([x, z + 9], [x, z]), h: 1, nolabel: true }));
+add('west-court', nm('حیاط نیایشگاه باختری', 'Court of the western temple'), 'court', [...COURT_WALL, [-73, 98], [-73.5, 86], [-80, 86]], { goto: foot([-84, 93], [-80, 82]), h: 0.1, nolabel: true });
 add('sw-block', nm('تودهٔ آجری حیاط جنوب‌باختری (کاربرد ناشناخته)', 'Block in the south-west court (use unknown)'), 'area', box(-22.6, 55.1, -18.4, 62.2), { goto: foot([-27, 66], [-20.5, 59]), h: 1 });
 add('channel', nm('آبکند درون حصار مقدس', 'Channel inside the temenos'), 'area', [[166, -18], [171, -16], [169, -2], [163, 10], [168, 22], [178, 25], [182, 45], [184, 60], [193, 66], [204, 75], [212, 90], [200, 90], [187, 85], [177, 70], [174, 50], [172, 39], [160, 37], [152, 24], [155, 10], [162, 0]], { goto: foot([196, 58], [178, 40]), eras: ['today'], nolabel: true });
 todo('royal-channel', 'راه یا آبراه دوخطی کنار کاخ گورها (کاربرد ناشناخته)', 'Double-lined way or channel by the palace of the tombs (use unknown)', 'area', [[475, -298], [535, -298], [552, -300], [566, -288], [590, -313], [584, -290], [560, -272], [558, -210], [550, -210], [552, -270], [545, -290], [475, -290]]);

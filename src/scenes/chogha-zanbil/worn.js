@@ -1,7 +1,7 @@
 // What rain leaves of an earth wall: a stump with a rounded, uneven top, washed shoulders, sides that lean out, and a skirt of
 // its own mud at the foot (photos r22, r39). One continuous height over the whole plan, so that pieces of wall that meet join.
 //   worn(m, [x0, z0, x1, z1], { base, foot, h, solid(x, z), N, S, W, E, mat })
-//   neat: a stretch freshly coated by the keepers, with a level top
+//   neat: a stretch freshly coated by the keepers, with a level top; 2: coated some years ago, its edges washed round (r28)
 //   hAt(x, z): the height at a point of the world, for a long wall that rises and falls without steps
 //   N S W E: the stretches of each side that look out, [[from, to], ...]; absent = all of it, [] = none
 import { simplex2, fbm2 } from './noise.js';
@@ -34,12 +34,12 @@ export function worn(m, [x0, z0, x1, z1], o) {
     const [wx, wz] = m.world(x, z), hh = o.hAt ? o.hAt(wx, wz) : h, // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
       royal = o.neat ? 0 : ease(330, 380, wx),   // (the palaces are left to the rain: wall by wall higher and lower)
-      k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.5 * n2(wx * 0.085 + 11, wz * 0.085) + 0.3 * n1(wx * 0.3, wz * 0.3) - 0.14), full = Math.max(0.1, (hh - foot) * clamp(k, 0.16, 1.4));
-    return foot + full - Math.min((o.neat ? 0.02 : 0.07) + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
+      k = (o.neat ? (o.neat === 2 ? 0.88 + 0.10 * n1(wx * 0.16, wz * 0.16) + 0.06 * n2(wx * 0.5, wz * 0.5) : 0.93) : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.5 * n2(wx * 0.085 + 11, wz * 0.085) + 0.3 * n1(wx * 0.3, wz * 0.3) - 0.14), full = Math.max(0.1, (hh - foot) * clamp(k, 0.16, 1.4));
+    return foot + full - Math.min((o.neat === 2 ? 0.16 : o.neat ? 0.02 : 0.07) + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = add(cuts(x0, x1, step), breaks(x0, x1, 0.37)), Z = add(cuts(z0, z1, step), breaks(z0, z1, 0.21)), Y = X.map((x) => Z.map((z) => top(x, z)));
   // free corners are rounded: the square of the last forearm's length before a corner is drawn onto a quarter of a circle
-  const RC = Math.min(o.neat ? 0.07 : 0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
+  const RC = Math.min(o.neat === 2 ? 0.3 : o.neat ? 0.07 : 0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
     free = [[x0, z0, -1, -1, o.W, o.N], [x1, z0, 1, -1, o.E, o.N], [x0, z1, -1, 1, o.W, o.S], [x1, z1, 1, 1, o.E, o.S]].filter(([x, z, gx, gz, p, q]) => has(p, z) && has(q, x) && !inside(x + gx * E, z - gz * E) && !inside(x - gx * E, z + gz * E) && !inside(x + gx * E, z + gz * E));
   const soft = (x, z) => { for (const [cx, cz, gx, gz] of free) { const u = (x - cx) * gx + RC, v = (z - cz) * gz + RC; if (u > 0 && v > 0 && u < RC + 1e-6 && v < RC + 1e-6) { const k = Math.max(u, v) / Math.hypot(u, v); return [cx + gx * (u * k - RC), cz + gz * (v * k - RC)]; } } return [x, z]; };
   const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };

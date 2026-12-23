@@ -62,8 +62,8 @@ function whole(x, z) {
   const [d1, d2] = PEAKS.map(([px, pz]) => Math.hypot(x - px, z - pz)), [cx, cz] = PEAKS[d1 < d2 ? 0 : 1], near = Math.min(d1, d2), v = Math.min(1, Math.max(0, (25 - h) / 10));
   const a = Math.atan2(z - cz, x - cx) * 3.2 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;   // rain runs off each of the two tops on all sides
   const g = ridged(n4, a, near * 0.05, 2), g2 = ridged(n3, a * 3.1 + 5, near * 0.08, 2), s = smooth(1.5, 7, near) * smooth(1, 0.7, v) * smooth(0, 4, Math.abs(d1 - d2));
-  h += fbm2(n2, x * 0.07, z * 0.07, 2) * 0.45 - s * (g * g * 0.85 + g ** 7 * 0.25) + s * 0.3 + back * s * (g * g * 0.36 + g ** 7 * 0.42) + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.05 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.02;
-  h += (0.35 + 0.65 * v) * (1 - 0.6 * back) * 0.16 * (0.30 * (Math.abs(n3(x * 0.42 + 3, z * 0.42)) - 0.4) + 0.17 * (Math.abs(n2(x * 1.05, z * 1.05 + 8)) - 0.4));   // clods and sharp small runnels, no smooth dune (w36)
+  h += fbm2(n2, x * 0.07, z * 0.07, 2) * 0.45 - s * (g * g * 0.62 + g ** 7 * 0.25 + g2 ** 3 * 0.26) + s * 0.3 + back * s * (g * g * 0.36 + g ** 7 * 0.42) + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.05 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.02;
+  h += (0.35 + 0.65 * v) * (1 - 0.6 * back) * 0.11 * (0.30 * (Math.abs(n3(x * 0.42 + 3, z * 0.42)) - 0.4) + 0.17 * (Math.abs(n2(x * 1.05, z * 1.05 + 8)) - 0.4));   // clods and sharp small runnels, no smooth dune (w36)
   return h;
 }
 let rained; const mound = (x, z) => {

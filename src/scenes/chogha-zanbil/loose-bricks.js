@@ -31,7 +31,7 @@ export function bricks() {
   const m = brickInstances(L); m.name = 'loose-bricks'; return m;
 }
 // fields of broken brick on the plain, lying close in patches a few metres wide (photo r41, and the foreground of r27); each one's place is inferred
-const FIELDS = [[149.5, 148.5, 5.2, 1250], [145, 157, 2.6, 330], [201, 213, 6, 700], [207, 208, 3, 200]];
+const FIELDS = [[149.5, 148.5, 5.2, 1250], [145, 157, 2.6, 330], [181, 194, 8, 1300], [171, 188, 6, 600], [186, 183, 4, 300]];
 export function fields({ L }) {
   const R = rng(733), P = [], F = [...FIELDS]; for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = 112 + R() * 110; F.push([Math.cos(a) * d, Math.sin(a) * d, 2 + R() * 4, 40 + R() * 90]); }
   for (const [x, z, r, n] of F) { const w = R() * 3; for (let i = 0; i < n; i++) { const a = R() * 6.28, q = r * Math.sqrt(R()) * (1 + 0.3 * Math.sin(a * 3 + w) + 0.18 * Math.sin(a * 7 + w * 2)) * (R() < 0.12 ? 1.5 : 1), X = x + Math.cos(a) * q * 1.3, Z = z + Math.sin(a) * q; P.push([X, L.height(X, Z) + 0.012, Z, R() * R() * 0.75 - 0.12, R()]); } }
@@ -46,8 +46,8 @@ export function slabs() {
     if (h < 14 || s < 0.45 || s > 2.8 || (x * 0.75 + z * 0.65 > -2 && R() < 0.75)) continue; const n = 3 + Math.floor(R() * 7); for (let k = 0; k < n; k++) { const e = (k - n / 2) * 0.5 + (R() - 0.5) * 0.12, o = (R() - 0.5) * 0.16 + (R() < 0.2 ? R() * 1.2 : 0), u = x - dz / s * e - dx / s * o, w = z + dx / s * e - dz / s * o; L.push([u, Math.round(height(u, w) / 0.4) * 0.4 * 0.5 + height(u, w) * 0.5, w, 0.36 + 0.42 * R() ** 3, Math.atan2(-dz, dx)]); }
   }
   const im = new InstancedMesh(g, looseMaterial(0.3), L.length), o = new Object3D(), c = new Color();
-  L.forEach(([x, y, z, k, a], i) => { const lie = R() < 0.85; o.position.set(x, y - (lie ? 0.17 : 0.12) * k, z); o.rotation.set((R() - 0.5) * (lie ? 0.16 : 0.7), a + (R() - 0.5) * (lie ? 0.5 : 1.4), lie ? 0.05 + R() * 0.14 : 0.2 + R() * 0.55, 'YXZ');   // (most still lie in their beds, half sunk: w36)
-    o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.46 + 0.14 * t, 0.335 + 0.12 * t, 0.235 + 0.1 * t)); });
+  L.forEach(([x, y, z, k, a], i) => { const lie = R() < 0.92; o.position.set(x, y - (lie ? 0.27 : 0.2) * k, z); o.rotation.set((R() - 0.5) * (lie ? 0.16 : 0.7), a + (R() - 0.5) * (lie ? 0.5 : 1.4), lie ? 0.05 + R() * 0.14 : 0.2 + R() * 0.55, 'YXZ');   // (most still lie in their beds, half sunk: w36)
+    o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.48 + 0.13 * t, 0.335 + 0.11 * t, 0.215 + 0.085 * t)); });
   im.name = 'mound-slabs'; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
 }
 export function build() { return brickInstances(Array.from({ length: 40 }, (_, i) => [Math.sin(i * 2.4) * 0.12 * i ** 0.6, 0.05, Math.cos(i * 2.4) * 0.12 * i ** 0.6, (i * 0.37) % 1, (i * 0.61) % 1])); }

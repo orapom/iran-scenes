@@ -4,13 +4,13 @@
 
 // the ring wall round the ziggurat's courts (its middle line), from the north corner round by the east; and the hollow it and
 // the north-west temples enclose, which lies about 1.6 m below the plain
-export const RING = [[-64, -47.5], [-50, -64.3], [-38.9, -73.6], [-27.8, -80.5], [-13.9, -82.8], [0, -82.9], [18, -82.4], [29.2, -80.3], [40.3, -75.4], [50.7, -69.9], [57.6, -59.4], [66, -47], [68.1, -41.4], [75.7, -19.2], [81.2, 0.3], [84, 15.6], [84, 32], [76.4, 42.6], [61.1, 57.9], [50.7, 68.3], [43.7, 71.4], [20, 72.6], [-20, 72.5], [-60, 70.5], [-70, 69]];
+export const RING = [[-64, -47.5], [-50, -64.3], [-38.9, -73.6], [-27.8, -80.5], [-13.9, -82.8], [0, -82.9], [18, -82.4], [29.2, -80.3], [40.3, -75.4], [50.7, -69.9], [57.6, -59.4], [66, -47], [68.1, -41.4], [75.7, -19.2], [81.2, 0.3], [84, 15.6], [84, 32], [76.4, 42.6], [61.1, 57.9], [50.7, 68.3], [43.7, 71.4], [20, 72.6], [-20, 72.5], [-50, 70.4], [-60, 68.6], [-69.6, 68.1]];
 // the thickened stretch of its south-west side: an open bay with a bench opposite the stair, closed behind, and on both sides long rooms that are entered at
 // their far ends (plan; photos f73 and, printed the wrong way round, w37): [from x, to x, the opening's middle, its width]
 export const BLOCK = { x0: -22.4, x1: 32, z1: 77 };
 export const BAYS = { 'bench-a': [-19.7, -4.3, -15.2, 3.4], bay: [-1, 2.7, 0.85, 3.7], 'bench-b': [4.7, 16, 14.1, 3.6], 'bench-c': [18.2, 27.2, 21.7, 1.3] };
 const SW = RING.findIndex((p) => p[0] === 20);
-export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().flatMap(([a, b]) => [[b, 72.4], [b, 76.3], [a, 76.3], [a, 72.4]]), ...RING.slice(SW + 1), [-72, 74.5], [-80, 77.5], [-88, 76], [-95, 68], [-99, 54], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
+export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().flatMap(([a, b]) => [[b, 72.4], [b, 76.3], [a, 76.3], [a, 72.4]]), ...RING.slice(SW + 1), [-71, 72.6], [-74.5, 75.6], [-80, 76.4], [-86, 76], [-91.5, 72.6], [-95.5, 66], [-99, 54], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
 export const PLAIN = 1.6;     // the plain round it stands this much above the court
 export const RING_GATES = [   // where the ring wall opens: at a point, how wide, towers or not
   { id: 'ne', at: [-2.5, -82.9], w: 3.2, tower: 3.5 }, { id: 'royal', at: [84, 25.9], w: 4.2, tower: 6.5 }, { id: 'e', at: [67, -44.3], w: 2.4, tower: 2 },
@@ -34,7 +34,7 @@ export const OUTER_GATES = [{ id: 'royal-gateway', at: [728, -332], w: 5, tower:
 export const SITES = {
   napirisha: { at: [-85, -60], rot: 15 }, kiririsha: { at: [-98, -62], rot: 0 },
   east: { at: [120, -192], rot: 7 }, hishmitik: { at: [-104, -164], rot: -9 },
-  royalTemple: { at: [93, 30], rot: 4 }, west: { at: [-90, 82], rot: 5 }, nurKiprat: { at: [213.6, -42.4], rot: 2 },
+  royalTemple: { at: [93, 30], rot: 4 }, west: { at: [-89.2, 78.9], rot: 6.8 }, nurKiprat: { at: [213.6, -42.4], rot: 2 },
   palace1: { at: [444, -261], rot: -22.7 }, palace2: { at: [380, -427], rot: -24 }, palace3: { at: [601.5, -474.6], rot: -21 }, palace1n: { at: [426, -291], rot: -22.7 }, piers: { at: [626, -352], rot: -24 }, nusku: { at: [590, -80], rot: -4 },
   eastHouse: { at: [184, -25], rot: -2.5 },
   northHouse: { at: [-377.9, -116.6], rot: -30.6 }, northStore: { at: [-357.4, -183.4], rot: -9.6 },
