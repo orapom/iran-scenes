@@ -15,36 +15,40 @@ export const FRONT = { NONE: 0, SHIRT: 20, JACKET: 40, MANTEAU: 60, COAT: 80 };
 
 // how far a point is outside a garment over trunk and arms, as one smooth body: d(p) in metres, negative inside
 export function trunkField(b, sk, { ease = () => 0.014, armEase = () => 0.014, t0 = -0.1, k = 0.08 } = {}) {
-  const S = [], n = 26, q = new Vector3();
+  const S = [], n = 26, q = new Vector3(), P = new Vector3();
   for (let i = 0; i <= n; i++) {
     const t = lerp(t0, 1, i / n), f = sk.spine(t), r = torsoSec(b, t), h = t < 0 ? torsoSec(b, 0) : null;
-    S.push({ t, c: f.c, x: V(1, 0, 0).applyQuaternion(f.q), y: V(0, 1, 0).applyQuaternion(f.q), z: V(0, 0, 1).applyQuaternion(f.q), r: (th) => (h ? Math.max(r(th), h(th)) : r(th)) + ease(t, th), l: 0 });
+    S.push({ t, c: f.c, x: V(1, 0, 0).applyQuaternion(f.q), y: V(0, 1, 0).applyQuaternion(f.q), z: V(0, 0, 1).applyQuaternion(f.q), r: null, l: 0 });
+    const R = new Float32Array(97); for (let j = 0; j <= 96; j++) { const th = (j / 96) * TAU; R[j] = (h ? Math.max(r(th), h(th)) : r(th)) + ease(t, th); } S[i].r = (th) => { const x = (th < 0 ? th + TAU : th) * (96 / TAU), a = Math.min(95, x | 0); return R[a] + (R[a + 1] - R[a]) * (x - a); };
   }
-  const at = (s, p) => { q.copy(p).sub(s.c); const x = q.dot(s.x), z = q.dot(s.z); return Math.hypot(x, z) - s.r(Math.atan2(x, z)); };
+  const at = (s, p) => { const a = p.x - s.c.x, b = p.y - s.c.y, c = p.z - s.c.z, x = a * s.x.x + b * s.x.y + c * s.x.z, z = a * s.z.x + b * s.z.y + c * s.z.z; return Math.sqrt(x * x + z * z) - s.r(Math.atan2(x, z)); };
   const trunk = (p) => {
-    let best = 1e9; for (const s of S) s.l = q.copy(p).sub(s.c).dot(s.y);
+    let best = 1e9; for (let i = 0; i <= n; i++) { const s = S[i], c = s.c, y = s.y; s.l = (p.x - c.x) * y.x + (p.y - c.y) * y.y + (p.z - c.z) * y.z; }
     if (S[n].l >= 0) { const d = Math.max(0, at(S[n], p)); best = Math.hypot(d, S[n].l); }
     if (S[0].l <= 0) best = Math.min(best, Math.hypot(Math.max(0, at(S[0], p)), S[0].l));
     for (let i = 0; i < n; i++) if (S[i].l >= 0 && S[i + 1].l <= 0) { const w = S[i].l / (S[i].l - S[i + 1].l || 1); best = Math.min(best, lerp(at(S[i], p), at(S[i + 1], p), w)); }
     return best;
   };
   const armOf = (s) => {   // (the shoulder's round starts a little below the joint)
-    const A = sk.sh[s], B = sk.elbow[s], C = sk.wrist[s], ab = B.clone().sub(A), bc = C.clone().sub(B), la = ab.length(), lb = bc.length(), v = new Vector3(); ab.divideScalar(la); bc.divideScalar(lb);
+    const A = sk.sh[s], B = sk.elbow[s], C = sk.wrist[s], ab = B.clone().sub(A), bc = C.clone().sub(B), la = ab.length(), lb = bc.length(), R = Float32Array.from({ length: 65 }, (_, i) => armProf(b, (i / 64) * (la + lb), 1.2, armEase((i / 64) * (la + lb)))), len = 64 / (la + lb), k0 = Math.min(la, 0.062 * b.H / 1.75), clampd = (x, a, c) => (x < a ? a : x > c ? c : x); ab.divideScalar(la); bc.divideScalar(lb);
     return (p) => {   // [distance, how far down the arm]
-      v.copy(p).sub(A); const k1 = Math.max(0.05 * b.H / 1.75, Math.min(la, v.dot(ab))), d1 = v.addScaledVector(ab, -k1).length(); v.copy(p).sub(B); const k2 = Math.max(0, Math.min(lb, v.dot(bc))), d2 = v.addScaledVector(bc, -k2).length();
-      const s1 = d1 <= d2 ? k1 : la + k2; return [Math.min(d1, d2) - armProf(b, s1, 1.2, armEase(s1)), s1];
+      let x = p.x - A.x, y = p.y - A.y, z = p.z - A.z; const k1 = clampd(x * ab.x + y * ab.y + z * ab.z, k0, la); x -= ab.x * k1; y -= ab.y * k1; z -= ab.z * k1; const d1 = Math.sqrt(x * x + y * y + z * z);
+      x = p.x - B.x; y = p.y - B.y; z = p.z - B.z; const k2 = clampd(x * bc.x + y * bc.y + z * bc.z, 0, lb); x -= bc.x * k2; y -= bc.y * k2; z -= bc.z * k2; const d2 = Math.sqrt(x * x + y * y + z * z);
+      const s1 = d1 <= d2 ? k1 : la + k2, q = Math.min(63.999, s1 * len), i = q | 0; return [Math.min(d1, d2) - R[i] - (R[i + 1] - R[i]) * (q - i), s1];
     };
   };
   const arm = { 1: armOf(1), [-1]: armOf(-1) };
-  const smin = (a, c) => { const h = Math.max(0, k - Math.abs(a - c)) / k; return Math.min(a, c) - h * h * k * 0.25; };
-  const d = (p) => smin(trunk(p), Math.min(arm[1](p)[0], arm[-1](p)[0]));
-  const e = 0.004, P = new Vector3(), G = new Vector3();
-  const grad = (p, d0) => G.set(d(P.copy(p).setX(p.x + e)) - d0, d(P.copy(p).setY(p.y + e)) - d0, d(P.copy(p).setZ(p.z + e)) - d0).normalize();
+  const smin = (a, c, k) => { const h = Math.max(0, k - Math.abs(a - c)) / k; return Math.min(a, c) - h * h * k * 0.25; };
+  const d = (p) => { const A = arm[1](p), B = arm[-1](p), m = A[0] < B[0] ? A : B; return smin(trunk(p), m[0], k * (1 - 0.9 * sm(0.2, 0.46, m[1] / b.upper))); };   // wide over the shoulder, none where the arm hangs free beside the trunk
+  const where = (p) => { for (const s of S) s.l = q.copy(p).sub(s.c).dot(s.y); let i = 0; while (i < n - 1 && S[i + 1].l > 0) i++; const w = Math.min(1, Math.max(0, S[i].l / (S[i].l - S[i + 1].l || 1))), A = S[i], x = q.copy(p).sub(A.c).lerp(P.copy(p).sub(S[i + 1].c), w); return [x.dot(A.x), lerp(A.t, S[i + 1].t, w), x.dot(A.z)]; };   // across, how far up the trunk, to the front
+  const e = 0.004, G = new Vector3();
+  let steep = 1;   // (measured across the trunk, the distance grows faster than the way out where the shoulders slope)
+  const grad = (p, d0) => { G.set(d(P.copy(p).setX(p.x + e)) - d0, d(P.copy(p).setY(p.y + e)) - d0, d(P.copy(p).setZ(p.z + e)) - d0); steep = Math.max(1, G.length() / e); return G.normalize(); };
   return {
-    d, arm, trunk,
+    d, arm, trunk, where,
     // put a point on the skin (w: how much of the way), or only move it out to at least `out` from it
-    snap(p, w = 1, n = 3) { for (let i = 0; i < n; i++) { const x = d(p); if (Math.abs(x) < 0.0006) break; p.addScaledVector(grad(p, x), -x * w); } return p; },
-    normal: (p) => grad(p, d(p)).clone(),
+    snap(p, w = 1, n = 3) { for (let i = 0; i < n; i++) { const x = d(p); if (Math.abs(x) < 0.0006) break; grad(p, x); p.addScaledVector(G, (-x * w) / steep); } return p; },
+    normal: (p) => { const h = 0.016, f = (x, y, z) => d(P.set(p.x + x, p.y + y, p.z + z)); return new Vector3(f(h, 0, 0) - f(-h, 0, 0), f(0, h, 0) - f(0, -h, 0), f(0, 0, h) - f(0, 0, -h)).normalize(); },   // (over 3 cm: smooth where the sections meet)
     // (lie: 0..1, how far cloth that stands off also comes down on it)
     clear(p, out, lie = 0) { for (let i = 0; i < 3; i++) { const x = d(p), m = x < out ? out - x : (out - x) * lie; if (Math.abs(m) < 0.0005) break; p.addScaledVector(grad(p, x), m); } return p; },
   };
@@ -111,7 +115,7 @@ function hood(F, o) {
 // (trunkField), which it always clears. Fits every pose, bent or seated.
 export function scarf(F, { slot = SLOT.ACC, field, out = 0.009, long = 1, style = 0, thick = 0 }) {
   const { g, b, sk, Q, seed, headSwY } = F, J = Q.lean ? (Q.ear ? 26 : Q.tiny ? 7 : 12) : Q.close ? 60 : 38, nT = Q.tiny ? 1 : Q.ear ? (Q.close ? 7 : 5) : 2, nF = Q.tiny ? 2 : Q.ear ? (Q.lean ? 8 : Q.close ? 16 : 10) : 4, nN = Q.tiny ? 1 : Q.ear ? 4 : 1, nC = Q.tiny ? 1 : Q.ear ? (Q.lean ? 5 : 9) : 2;
-  const h = hood(F, { e: [0.017, 0.014, 0.026, 0.015].map((x) => x + thick + (Q.lean ? 0.006 : 0)), top: style ? 0.084 : 0.074, bot: -0.114, w: 0.0635, nTop: nT, nFace: nF, low: [0.99, 0.95, 0.93], close: 0.1, edge: 0.007, fold: Q.ear ? (th, y) => 0.0022 * Math.sin(Math.abs(th - Math.PI) * 9 + y * 70 + seed) * sm(0.05, -0.05, y) : null });
+  const h = hood(F, { e: [0.017, b.age === 'child' ? 0.022 : 0.014, 0.026, 0.015].map((x) => x + thick + (Q.lean ? 0.006 : 0)), top: style ? 0.084 : 0.074, bot: -0.114, w: 0.0635, nTop: nT, nFace: nF, low: [0.99, 0.95, 0.93], close: 0.1, edge: 0.007, fold: Q.ear ? (th, y) => 0.0022 * Math.sin(Math.abs(th - Math.PI) * 9 + y * 70 + seed) * sm(0.05, -0.05, y) : null });
   const nH = h.rows.length, T = b.T / 0.5, end = Array.from({ length: J + 1 }, (_, j) => h.point(nH - 1, j / J));
   const ring = (t, ease, th) => { const f = sk.spine(t), r = torsoSec(b, Math.min(1, t))(th) + ease; return V(Math.sin(th) * r, 0, Math.cos(th) * r).applyQuaternion(f.q).add(f.c); };
   const cape = (th) => { const c = Math.cos(th); return ((c > 0 ? 0.062 + 0.19 * c * c : 0.062 + 0.18 * c * c) + 0.014 * Math.sin(th * 3 + seed * 2) + (style ? 0.1 * Math.exp(-(((th - 0.55) / 0.34) ** 2)) : 0)) * long; };
@@ -133,14 +137,15 @@ export function scarf(F, { slot = SLOT.ACC, field, out = 0.009, long = 1, style 
 
 // The chador on someone upright or sitting. drape: 0 held closed under the chin, 1 closed lower with one arm bent under it, 2 both arms folded under it,
 // 3 open in front over what is worn beneath. pts: the body (figure.js bodyPts), hold: the hand that holds it or null.
-export function chador(F, { slot, pts, hold, drape = 0, bot, prayer = false }) {
+export function chador(F, { slot, pts, hold, grip = null, drape = 0, bot, prayer = false }) {
   const { g, b, sk, Q, seed, headSwY, clothSw, hipY } = F, J = Q.tiny ? 9 : Q.lean ? (Q.ear ? 40 : 18) : Q.close ? 96 : 62, nT = Q.tiny ? 1 : Q.ear ? (Q.close ? 7 : 5) : 2, nF = Q.tiny ? 2 : Q.ear ? (Q.lean ? 8 : Q.close ? 16 : 10) : 4, nB = Q.tiny ? 4 : Q.ear ? (Q.lean ? 14 : Q.close ? 30 : 20) : 7;
   const h = hood(F, { e: [0.026, 0.02, 0.034, 0.022].map((x) => x + (Q.lean ? 0.005 : 0)), top: 0.07, bot: -0.116, w: 0.064, nTop: nT, nFace: nF, low: [1.3, 1.13, 0.9], close: 0.06, edge: 0.01, fold: Q.ear ? (th, y) => 0.003 * Math.sin(Math.abs(th - Math.PI) * 7 + y * 45 + seed) * sm(0.03, -0.09, y) : null });
   const nH = h.rows.length, sit = sk.seated, shY = (sk.sh[1].y + sk.sh[-1].y) / 2, top = sk.neckBase.y - 0.055, c = sk.head.clone().lerp(sk.Pc, 0.5); if (!sit) c.z = lerp(sk.head.z, sk.Pc.z, 0.6);
-  const ys = [sk.head.y + 0.02]; for (let i = 0; i <= nB; i++) ys.push(lerp(top, bot, (i / nB) ** 1.06));
+  const ys = [sk.head.y + 0.02], fine = Q.ear && !Q.lean, U = (x) => (fine ? x - 0.5 * Math.sin(TAU * x) / TAU : x);   // (rows closer together at the hand, columns toward the two edges)
+  { const D = [0], N = 200; for (let i = 0; i < N; i++) { const x = (i + 0.5) / N, y = lerp(top, bot, x); D.push(D[i] + 1 - 0.1 * (1 - x) + (hold && fine ? 3.2 * bump(y, hold.y, 0.075) : 0)); } for (let i = 0, q = 0; i <= nB; i++) { const w = (i / nB) * D[N]; while (q < N - 1 && D[q + 1] < w) q++; ys.push(lerp(top, bot, (q + (w - D[q]) / (D[q + 1] - D[q])) / N)); } }
   const el = Math.min(sk.elbow[1].y, sk.elbow[-1].y), low = Math.min(...[1, -1].map((s) => sk.elbow[s].y));
   const R = reach(pts, { cx: c.x, cz: c.z, ys, M: Q.lean ? 32 : 72, margin: (y) => 0.004 + 0.009 * sm(shY, low, y), loose: () => 1, hull: (y) => 0.8 * sm(low - 0.05, low + 0.1, y) + (sit ? 0.2 : 0) * sm(low + 0.1, low - 0.05, y) });
-  const H = Math.max(0.1, top - bot), free = (y) => sm(low + 0.06, bot, y), end = Array.from({ length: J + 1 }, (_, j) => h.point(nH - 1, j / J)), w1 = seed * 1.3, open = drape === 3 && !sit;
+  const H = Math.max(0.1, top - bot), free = (y) => sm(low + 0.06, bot, y), end = Array.from({ length: J + 1 }, (_, j) => h.point(nH - 1, U(j / J))), w1 = seed * 1.3, open = drape === 3 && !sit;
   // the two edges in front: closed (one over the other) down to where they are held, opening below it
   const hy = hold ? hold.y : lerp(shY, hipY, 0.55), gap = (y) => (open ? 0.1 + 0.62 * sm(top + 0.02, hipY, y) : -0.05 + (sk.walk ? 0.1 : 0.05 + 0.04 * Math.sin(w1 * 5)) * sm(hy - 0.12, bot, y));
   const pull = hold ? hold.clone() : V(c.x + 0.02, hy, c.z + R(Math.max(1, Math.round((top - hy) / H * nB)), 0));
@@ -148,8 +153,11 @@ export function chador(F, { slot, pts, hold, drape = 0, bot, prayer = false }) {
   const crease = (x) => { const s = Math.sin(x); return 1 - 2 * Math.pow(1 - Math.abs(s), 1.6); };
   const fold = (th, y) => { const f = free(y), a = 0.55 * crease(th * 4.2 + w1 + 0.9 * Math.sin(th * 2 + w1) + y * 0.5) + 0.35 * crease(th * 7.3 - w1 * 2 + 0.7 * Math.sin(th * 3 - w1) - y * 0.9) + 0.25 * Math.sin(th * 15 + w1 * 3 + y * 3); return a * (0.009 + 0.03 * f); };
   const hem = (th) => 0.05 * (0.5 + 0.5 * Math.cos(th)) + 0.036 * Math.sin(th * 2 + w1) + 0.02 * Math.sin(th * 5 - w1 * 2) + (hold ? 0.05 * Math.exp(-(((th - 1.0) / 0.6) ** 2)) : 0) + (sk.walk ? 0.03 * Math.cos(th) : 0) + 0.02;
+  // the hand comes out from under the edge on its side: the cloth lies over wrist and back of the hand up to the knuckles, and runs in under the fingers beyond them
+  const hd = hold && grip ? grip.dir.clone().setZ(0).normalize() : null;
+  const under = (p) => { if (!hd || !fine) return pull.z - (hold ? 0.013 : 0); const x = p.x - pull.x, y = p.y - pull.y, a = -(x * hd.x + y * hd.y), l = Math.abs(x * hd.y - y * hd.x), over = sm(0.016, 0.034, a) * sm(0.075, 0.04, l) * sm(0.17, 0.1, a); return lerp(pull.z - 0.013, pull.z - grip.dir.z * a + b.hand.th * 0.62 + 0.006, over); };
   const at = (i, j) => {
-    const u = j / J;
+    const u = U(j / J);
     if (i < nH) { const o = h.point(i, u); return { p: o.p, uv: [o.th - Math.PI, -o.y, 0.13], ao: 1 }; }
     const n = i - nH + 1, E = end[j]; let kk = Math.min(n, ys.length - 1), y = ys[kk];
     const half = gap(y), th = half + (TAU - 2 * half) * u, back = 0.5 - 0.5 * Math.cos(th); let ao = 1;
@@ -161,13 +169,13 @@ export function chador(F, { slot, pts, hold, drape = 0, bot, prayer = false }) {
     if (!sit && !Q.tiny) p.y += hem(th) * sm(lerp(low, bot, 0.35), bot, y);
     if (kk === 1) { p.lerp(E.p, 0.2); p.y = lerp(p.y, E.p.y, 0.06); }
     // where it is held: drawn in to the hand, creases running out from it
-    if (!open) { const dx = p.x - pull.x, dy = p.y - pull.y, d = Math.hypot(dx, dy); if (Math.cos(th) > 0 && d < 0.3) { const a = Math.atan2(dx, dy), w = 1 - sm(0.02, 0.24, d); if (Q.ear) { const s = 0.009 * Math.sin(a * 6 + w1) * sm(1.5, 4, n) * sm(0.02, 0.06, d) * sm(0.3, 0.1, d); p.z += s; ao -= Math.max(0, -s) * 30; } p.z = lerp(p.z, pull.z - (hold ? 0.013 : 0.0), w * (hold ? 0.95 : 0.35)); if (hold) { p.x -= dx * (0.25 + 0.6 * sm(0.09, 0.0, Math.min(u, 1 - u))) * w; } } }
+    if (!open) { const dx = p.x - pull.x, dy = p.y - pull.y, d = Math.hypot(dx, dy); if (Math.cos(th) > 0 && d < 0.3) { const a = Math.atan2(dx, dy), w = 1 - sm(0.02, 0.24, d); if (Q.ear) { const s = 0.009 * Math.sin(a * 6 + w1) * sm(1.5, 4, n) * sm(0.02, 0.06, d) * sm(0.3, 0.1, d); p.z += s; ao -= Math.max(0, -s) * 30; } p.z = lerp(p.z, under(p), w * (hold ? 0.95 : 0.35)); if (hold) { p.x -= dx * (0.25 + 0.6 * sm(0.09, 0.0, Math.min(u, 1 - u))) * w; } } }
     if (drape === 3 && F.field && y > low) F.field.clear(p, 0.009);
     if (p.y < 0.012 && sk.pose !== 'sitLedge') p.y = 0.012;
     return { p, uv: [th - Math.PI, 0.13 + (sk.head.y - 0.13 - p.y), 0.24], ao: Math.max(0.5, ao) };
   };
   // two rows between hood and shoulders are laid straight across, a little slack
-  const nM = Q.tiny ? 0 : Q.ear ? 4 : 1, first = Array.from({ length: J + 1 }, (_, j) => at(nH, j)), mid = (m, j) => { const x = (m + 1) / (nM + 1), A = end[j].p, B = first[j], p = V(lerp(A.x, B.p.x, x ** 1.25), lerp(A.y, B.p.y, x), lerp(A.z, B.p.z, x ** 1.25)), th = (j / J) * TAU, s = Math.sin(x * Math.PI); p.addScaledVector(V(c.x - p.x, 0, c.z - p.z).normalize(), -0.006 * s * (Math.cos(th) > 0.3 ? -0.8 : 1)); if (Q.ear) p.addScaledVector(V(p.x - c.x, 0, p.z - c.z).normalize(), 0.002 * s * Math.sin(th * 4 + w1)); if (drape === 3 && F.field) F.field.clear(p, 0.01); return { p, uv: [th - Math.PI, 0.13 + 0.12 * x, lerp(0.13, 0.24, x)], ao: 1 - 0.1 * s }; };
+  const nM = Q.tiny ? 0 : Q.ear ? 4 : 1, first = Array.from({ length: J + 1 }, (_, j) => at(nH, j)), mid = (m, j) => { const x = (m + 1) / (nM + 1), A = end[j].p, B = first[j], p = V(lerp(A.x, B.p.x, x ** 1.25), lerp(A.y, B.p.y, x), lerp(A.z, B.p.z, x ** 1.25)), th = U(j / J) * TAU, s = Math.sin(x * Math.PI); p.addScaledVector(V(c.x - p.x, 0, c.z - p.z).normalize(), -0.006 * s * (Math.cos(th) > 0.3 ? -0.8 : 1)); if (Q.ear) p.addScaledVector(V(p.x - c.x, 0, p.z - c.z).normalize(), 0.002 * s * Math.sin(th * 4 + w1)); if (drape === 3 && F.field) F.field.clear(p, 0.01); return { p, uv: [th - Math.PI, 0.13 + 0.12 * x, lerp(0.13, 0.24, x)], ao: 1 - 0.1 * s }; };
   sheet(g, nH + nM + nB + 1, J, (i, j) => (i < nH ? at(i, j) : i < nH + nM ? mid(i - nH, j) : at(i - nM, j)), {
     slot, sw: (p) => (p.y > sk.neckBase.y - 0.03 ? headSwY(p) : clothSw(drape === 3 ? 0.95 : 0.8)(p, p.y)), lay: drape === 3 && F.field ? (o, i) => { if (i >= nH && o.p.y > hipY - 0.05) F.field.clear(o.p, 0.012 + (Q.ear ? Q.lean ? 0.004 : 0 : 0.014)); } : null, apex: h.apex, lean: Q.lean && !Q.ear, hem: 0.008, ease: [nH - 4, nH + nM + 4],
     closed: (i) => i < nH && h.rows[i][1] < 1e-4,

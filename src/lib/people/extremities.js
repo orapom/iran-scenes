@@ -29,7 +29,7 @@ export function hand(g, b, sk, s, Q, sw) {
       const a = i / pN, thenar = Math.exp(-(((a - 0.38) / 0.26) ** 2)), wd = lerp(hw * 0.66, hw * 0.96, sm(0.05, 0.7, a)) - hw * 0.07 * sm(0.8, 1, a), tk = lerp(th * 1.12, 0.0084 * sc, sm(0.25, 1, a)), c = w0.clone().addScaledVector(d, a * pl * 1.02).addScaledVector(n, -0.002 - 0.002 * Math.sin(a * 3) + 0.006 * hc * a * a * 0.5).addScaledVector(out, 0.004 * thenar * sc);
       P.push(ring(c, d, n, (t) => { const s1 = Math.sin(t) * s, cs = Math.cos(t); return ell(wd, tk, tk, 2.5)(t) + (cs > -0.2 ? 0.009 * sc * thenar * Math.max(0, -s1) + 0.0035 * sc * Math.exp(-(((a - 0.35) / 0.3) ** 2)) * Math.max(0, s1) : 0) + (Q.fingers && cs < 0 ? 0.0012 * sc * Math.cos(t * 0 + s1 * 9) * sm(0.8, 1, a) : 0); }));
     }
-    const fa = w0.clone().sub(sk.elbow[s]).normalize(); for (const q of [0.018, 0.045]) P.unshift({ c: w0.clone().addScaledVector(fa, -q), t: fa, v: n, r: ell(hw * 0.66 - q * 0.02, th * 1.2 + q * 0.03, th * 1.2 + q * 0.03, 2.3) });   // the wrist, up into the sleeve
+    const fa = w0.clone().sub(sk.elbow[s]).normalize(); for (const q of [0.018, 0.045]) P.unshift({ c: w0.clone().addScaledVector(fa, -q), t: fa, v: n, r: ell(hw * 0.66 - q * 0.05, th * 1.2 - q * 0.04, th * 1.2 - q * 0.04, 2.3) });   // the wrist, up into the sleeve
     loft(g, P, Q.handN + (Q.close ? 8 : 4), { slot: SLOT.SKIN, sw: swv, capEnd: 0.016 * sc });
     const lens = [0.085, 0.094, 0.088, 0.07], rad = [0.0086, 0.0089, 0.0084, 0.0073], at0 = [0.95, 1, 0.965, 0.89];
     const finger = (p, dir, bend, L, r0, side, seg) => {   // three bones; fuller at the joints and the tip's pad, a nail

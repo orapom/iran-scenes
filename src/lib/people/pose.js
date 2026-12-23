@@ -34,7 +34,7 @@ const standLegs = (b, sk, spread = 1.04, toe = 0.13) => {
 };
 // a woman in a chador holds it closed under her chin with her left hand
 const holdChador = (b, sk, o, s = 1) => ({
-  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 0.95, holds: true, still: true,
+  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 1.45, holds: true, still: true,
 });
 // under a chador (drape 1..3, see cloth.js): one arm bent across the waist, both folded, or both hands met in front
 const across = (b, sk, s, y, z = 0.17) => ({ wrist: sk.Pc.clone().add(V(s * 0.045, b.T * y, z * b.H / 1.62)), pole: V(s * 0.7, -0.7, -0.4), dir: nrm(-s, 0.1, 0.2), n: V(0, 0, -1), curl: 0.8, still: true, under: true });

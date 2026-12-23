@@ -21,7 +21,7 @@ export class Geo {
   constructor() { this.P = []; this.A = []; this.F = []; this.S = []; this.I = []; this.W = []; this.N = new Map(); this.L = []; this.n = 0; }
   v(p, slot = 0, ao = 1, feat = ZF, sw = ZS) {
     this.P.push(p.x, p.y, p.z); this.A.push(slot, ao); this.F.push(feat[0], feat[1], feat[2]); this.S.push(sw[0], sw[1], sw[2], sw[3]);
-    if (p.nrm) this.N.set(this.n, p.nrm);   // a normal known better than the triangles tell it
+    if (p.nrm) { this.N.set(this.n, p.nrm); p.nrm.w = p.nw ?? 1; }   // a normal known better than the triangles tell it (nw: by how much)
     return this.n++;
   }
   t(a, b, c) { this.I.push(a, b, c); }
@@ -41,7 +41,7 @@ export class Geo {
     g.setAttribute('aSwing', new Float32BufferAttribute(this.S, 4));
     g.setIndex(this.I); g.computeVertexNormals();
     const N = g.attributes.normal.array; for (let i = 0; i < this.W.length; i += 2) { const a = this.W[i] * 3, b = this.W[i + 1] * 3, x = N[a] + N[b], y = N[a + 1] + N[b + 1], z = N[a + 2] + N[b + 2], l = Math.hypot(x, y, z) || 1; N[a] = N[b] = x / l; N[a + 1] = N[b + 1] = y / l; N[a + 2] = N[b + 2] = z / l; }
-    for (const [i, n] of this.N) { N[i * 3] = n.x; N[i * 3 + 1] = n.y; N[i * 3 + 2] = n.z; }
+    for (const [i, n] of this.N) { if (n.w < 1) { n.x = lerp(N[i * 3], n.x, n.w); n.y = lerp(N[i * 3 + 1], n.y, n.w); n.z = lerp(N[i * 3 + 2], n.z, n.w); } N[i * 3] = n.x; N[i * 3 + 1] = n.y; N[i * 3 + 2] = n.z; }
     g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }

@@ -129,8 +129,9 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 ## Known limits (next steps)
 
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
-- Faces have one expression; eyelids do not close; heads do not turn by themselves.
+- Expressions are slight (a small smile, a frown, by person); one bone structure under all faces; eyelids do not close; heads do not turn by themselves.
 - Cloth is shaped, not simulated: folds do not change as someone walks, only swing with the legs.
+- The lap of a coat on someone who sits cross-legged is a faceted slab; the hand on a chador has no separate fingers; ears have no inner folds.
 - On far people a chador's edge round the face is a few facets.
 
 ## Changes
@@ -173,3 +174,7 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - 2026-12-23 (sixth): faces, hair and black chadors (the shader only, no call changes): hairlines of single hairs that run back at the temples, more in some, a little grey there; faces that differ in breadth, brow and
   eye sockets, no two skins of one tone, pores in the light; women with a finer jaw, chin, nose and brows; chadors of dull crepe or, now and then, satin (roughness 0.66 to 0.93 by person instead of one). Scored
   blind beside the version before (SCORES.csv): hair 4.5 -> 5.5, chador accuracy 5 -> 5.5, faces 5 -> 5. Next by that review: hands that hold a chador are mittens, sleeves join like tubes, faces are waxy.
+- 2026-12-23 (seventh): people at 1 to 2 m. Sleeve and body are one skin at the shoulder (`shoulder.js`: a net over the union of both, in level `close` only; the other levels got smoother shoulders at no cost), the
+  short sleeve no longer puffs, the forearm runs into the hand without a step, coats have no ledge at the waist, the hand holds the edges of a chador from inside the cloth, nobody's hair comes through a scarf, ears lie on
+  the head. Beards end in single hairs without blotches, skins are lighter and less orange (Haram keeps its own range), faces differ in expression. Skirts, coats and cloaks of walkers stay clear of the lifted knee
+  (`gait.js`; trousers showed through). Bench: `&ph=` walk phases. Scored blind beside the version before: better in 13 of 13 views (SCORES.csv; the walkers were mended after it). `close` has about 17% more triangles, the others the same. No call changes.

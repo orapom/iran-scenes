@@ -1,6 +1,6 @@
 // Per-scene presets: what people wear (the mix of outfits), what they do (the mix of poses) and the colours, as
 // photos of such places show them. Colours are sRGB hex. A scene may pass its own palette or override any part.
-const SKIN = ['#f1d2bb', '#e9c3a6', '#e0b595', '#d6a786', '#cc9a78', '#c08b69', '#b07a5a', '#9c6a4c', '#86583e'];
+const SKIN = ['#f1d2bb', '#ecc9ae', '#e6bf9f', '#e0b595', '#dbae8d', '#d6a786', '#cc9a78', '#c08b69', '#a9765a'];
 const HAIR = ['#15110e', '#1c1511', '#241a13', '#2e2118', '#3a2a1e', '#4a3627', '#5c4532'];
 const GREY = ['#6f6a66', '#8d8882', '#a9a49d', '#c4c0ba', '#dcd9d3'];
 const BLACKS = ['#141416', '#17171a', '#121315', '#1a191c', '#111113'];

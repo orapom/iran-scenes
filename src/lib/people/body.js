@@ -48,7 +48,12 @@ export function torsoSec(b, t) {
   const S = b.sec; let i = 0;
   while (i < S.length - 2 && t > S[i + 1][0]) i++;
   const A = S[i], B = S[i + 1], f = Math.min(1, Math.max(0, (t - A[0]) / (B[0] - A[0])));
-  const w = A[1] + (B[1] - A[1]) * f, fr = A[2] + (B[2] - A[2]) * f, bk = A[3] + (B[3] - A[3]) * f, n = A[4] + (B[4] - A[4]) * f;
+  // smooth through the rows (monotone cubic: no ledge at a row, no overshoot)
+  const P = S[i - 1], N = S[i + 2], h = B[0] - A[0], at = (q) => {
+    const m = (B[q] - A[q]) / h, m0 = P ? (A[q] - P[q]) / (A[0] - P[0]) : m, m2 = N ? (N[q] - B[q]) / (N[0] - B[0]) : m, a = m0 * m > 0 ? 2 * m0 * m / (m0 + m) : 0, c = m * m2 > 0 ? 2 * m * m2 / (m + m2) : 0, g = f * f, k = g * f;
+    return (2 * k - 3 * g + 1) * A[q] + (k - 2 * g + f) * h * a + (3 * g - 2 * k) * B[q] + (k - g) * h * c;
+  };
+  const w = at(1), fr = at(2), bk = at(3), n = at(4);
   const bust = b.bust * Math.exp(-(((t - 0.52) / 0.11) ** 2)), belly = b.belly * Math.exp(-(((t - 0.18) / 0.14) ** 2));
   return (th) => {
     const s = Math.abs(Math.sin(th)), c = Math.cos(th), d = c > 0 ? fr + belly * c : bk;

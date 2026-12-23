@@ -9,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), TAU = Math.PI * 2;
 // y: [middle of the face, half width, back, squareness of the front]
 const RINGS = [
   [0.118, 0.004, 0.006, 0.01, 1], [0.1135, 0.03, 0.034, 0.04, 1], [0.104, 0.05, 0.05, 0.062, 1], [0.09, 0.069, 0.0635, 0.08, 0.98], [0.07, 0.0855, 0.072, 0.0945, 0.94], [0.05, 0.0935, 0.0757, 0.1015, 0.9], [0.032, 0.0955, 0.0762, 0.1035, 0.86],
-  [0.018, 0.0885, 0.0752, 0.1035, 0.84], [0.0, 0.0875, 0.0728, 0.1015, 0.82], [-0.02, 0.0895, 0.0702, 0.0965, 0.8], [-0.04, 0.0905, 0.0665, 0.088, 0.78], [-0.055, 0.0912, 0.063, 0.079, 0.77], [-0.07, 0.0885, 0.0585, 0.071, 0.78], [-0.08, 0.0862, 0.0545, 0.066, 0.82], [-0.09, 0.0868, 0.0512, 0.061, 0.88], [-0.099, 0.0835, 0.0478, 0.058, 0.95], [-0.106, 0.071, 0.044, 0.054, 1], [-0.111, 0.046, 0.04, 0.05, 1], [-0.113, 0.015, 0.034, 0.044, 1],
+  [0.018, 0.0885, 0.0752, 0.1035, 0.88], [0.0, 0.0875, 0.0732, 0.1015, 0.90], [-0.02, 0.0895, 0.0708, 0.0965, 0.92], [-0.04, 0.0905, 0.0668, 0.088, 0.92], [-0.055, 0.0915, 0.0622, 0.079, 0.90], [-0.07, 0.0888, 0.0565, 0.071, 0.88], [-0.08, 0.0865, 0.0512, 0.066, 0.86], [-0.09, 0.0868, 0.0455, 0.061, 0.86], [-0.099, 0.083, 0.0392, 0.058, 0.9], [-0.106, 0.0705, 0.0335, 0.054, 0.95], [-0.111, 0.048, 0.027, 0.05, 1], [-0.113, 0.016, 0.02, 0.044, 1],
 ];
 function ring(y) {   // smooth between the rows (Catmull-Rom)
   let i = 0; while (i < RINGS.length - 2 && y < RINGS[i + 1][0]) i++;
@@ -40,9 +40,9 @@ export function skinAt(y, th, S) {
     // the nose: bridge, tip, wings, and the underside cut back to the lip
     const t = (0.021 - y) / 0.051;
     if (t > -0.3) {
-      const u = Math.min(1, Math.max(0, t)), h = (0.0035 + 0.0195 * u ** 1.12) * S.nose + S.hump * Math.sin(Math.PI * Math.min(1, u * 1.15)), wd = lerp(0.0062, 0.0086, u) * S.noseW, under = sm(-0.0445, -0.031, y), up = sm(-0.3, 0.05, t);
-      d += h * up * under * Math.exp(-(Math.abs(x / wd) ** 2.3)) + 0.0025 * S.nose * under * up * g2(x, y, 0, -0.026, 0.009, 0.007);
-      d += 0.0072 * S.nose * g2(ax, y, 0.0128 * S.noseW, -0.0335, 0.0056, 0.0068) * sm(-0.043, -0.037, y);
+      const u = Math.min(1, Math.max(0, t)), h = (0.0035 + 0.0195 * u ** 1.12) * S.nose + S.hump * Math.sin(Math.PI * Math.min(1, u * 1.15)), wd = lerp(0.0070, 0.0098, u) * S.noseW, under = sm(-0.0445, -0.031, y), up = sm(-0.3, 0.05, t);
+      d += h * up * under * (0.82 * Math.exp(-(Math.abs(x / wd) ** 2.1)) + 0.18 * Math.exp(-((x / (wd * 2.1)) ** 2))) + 0.0034 * S.nose * under * up * g2(x, y, 0, -0.0275, 0.0085, 0.0075);
+      d += 0.0088 * S.nose * g2(ax, y, 0.0132 * S.noseW, -0.0335, 0.0052, 0.0062) * sm(-0.043, -0.037, y);
       d -= 0.0022 * g2(ax, y, 0.0195 * S.noseW, -0.033, 0.0028, 0.007);                                             // the crease round the wing
     }
     d -= 0.0014 * g2(ax, y, 0, -0.0475, 0.0032, 0.006); d += 0.0007 * g2(ax, y, 0.005, -0.048, 0.002, 0.006);         // the groove below the nose
@@ -59,7 +59,7 @@ export function skinAt(y, th, S) {
   return V(x, y, z);
 }
 
-export const HAIR_FRONT = [[0, 0.066], [0.45, 0.062], [0.75, 0.052], [0.98, 0.050], [1.18, 0.036], [1.32, 0.004], [1.45, -0.012], [1.56, 0.008], [1.72, 0.022], [1.95, -0.012], [2.3, -0.052], [Math.PI, -0.066]];
+export const HAIR_FRONT = [[0, 0.074], [0.45, 0.076], [0.75, 0.070], [0.98, 0.052], [1.18, 0.036], [1.32, 0.004], [1.45, -0.012], [1.56, 0.008], [1.72, 0.022], [1.95, -0.012], [2.3, -0.052], [Math.PI, -0.066]];
 export function hairline(th, long) {
   const a = Math.abs(th); let i = 0; while (i < HAIR_FRONT.length - 2 && a > HAIR_FRONT[i + 1][0]) i++;
   const [a0, y0] = HAIR_FRONT[i], [a1, y1] = HAIR_FRONT[i + 1], y = y0 + (y1 - y0) * Math.min(1, Math.max(0, (a - a0) / (a1 - a0)));
@@ -102,13 +102,14 @@ function yRow(f) {
 }
 
 // an ear: a rim, the hollow within it, the lobe; s = side
-export function ear(g, { s, k, put, sw, fine }) {
+export function ear(g, { s, k, put, sw, fine, S = faceOf('m', 'adult') }) {
+  const side = (y, z) => { let a = 1.2, b = 2.4; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; skinAt(y, m, S).z > z ? a = m : b = m; } return skinAt(y, a, S).x; };   // the head's own side below it: the hollow lies on it
   const R = fine === 2 ? [0, 0.3, 0.52, 0.68, 0.82, 0.93, 1, 0.9] : [0, 0.5, 0.8, 1, 0.88], N = fine === 2 ? 24 : 12, base = g.n;
   R.forEach((r, i) => { for (let j = 0; j < N; j++) {
-    const a = (j / N) * TAU, c = Math.cos(a), n = Math.sin(a), back = i === R.length - 1, low = sm(0.1, -0.9, n), w = 0.0175 * (1 - 0.3 * low), h = 0.0315;
+    const a = (j / N) * TAU, c = Math.cos(a), n = Math.sin(a), back = i === R.length - 1, low = sm(0.1, -0.9, n), w = 0.0165 * (1 - 0.34 * low), h = 0.0305;
     const out = back ? 0.004 : 0.0165 * sm(0.35, 0.95, r) * (0.35 + 0.65 * sm(0.75, -0.6, c)) * (1 - 0.35 * low) - 0.0035 * bump(r, 0.45, 0.22) * (1 - low) - 0.004 * bump(r, 0.8, 0.07) * sm(0.6, -0.4, c) * (1 - low);
     const ez = -0.010 + w * r * c - 0.004 * n * r, ey = -0.004 + h * r * n;
-    g.v(put(V(s * (0.0705 + 0.0035 * ey * 20 * 0.2 + out + 0.0045 * sm(0.3, -1, c) * r), ey, ez).multiplyScalar(k)), SLOT.SKIN, back ? 0.6 : 0.62 + 0.38 * sm(0.45, 0.9, r), [0, 0, 0], sw);
+    g.v(put(V(s * Math.max(back ? 0 : side(ey, ez) + 0.0008 + 0.005 * sm(0.55, 0.95, r), 0.0715 + 0.0035 * ey * 20 * 0.2 + out + 0.0055 * sm(0.3, -1, c) * r), ey, ez).multiplyScalar(k)), SLOT.SKIN, back ? 0.6 : 0.62 + 0.38 * sm(0.45, 0.9, r), [0, 0, 0], sw);
   } });
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < N; j++) { const a = base + i * N + j, b = base + i * N + ((j + 1) % N), c = a + N, d = b + N; if (s > 0) { g.t(a, c, b); g.t(b, c, d); } else { g.t(a, b, c); g.t(b, d, c); } }
 }

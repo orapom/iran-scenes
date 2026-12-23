@@ -57,10 +57,10 @@ const demo = {
       const p = people.people[0], hy = { man: 1.61, oldman: 1.57, woman: 1.5, oldwoman: 1.45, boy: 1.17, girl: 1.17 }[p.body];
       cam = { pos: new Vector3(0, hy, 0.75), look: new Vector3(0, hy - 0.02, 0), fov: 30 };
       lamps.push([1.0, 1.5]);
-    } else if (view === 'turn') {   // each of `who` (outfit[:pose[:body[:variant]]],...) seen from several sides: &ang=0,45,90,180 &dist= &h= &aim= &fov= &gap= &sun=degrees
+    } else if (view === 'turn') {   // each of `who` (outfit[:pose[:body[:variant]]],...) seen from several sides: &ang=0,45,90,180 &dist= &h= &aim= &fov= &gap= &sun=degrees &ph=walk phase for each angle
       const A = (q.get('ang') || '0,45,90,180').split(',').map(Number), gap = +(q.get('gap') || 0.95), L = (q.get('who') || 'chador').split(','), dist = +(q.get('dist') || 5), h = +(q.get('h') || 1.5), n = L.length * A.length;
       const look = L.map((s, i) => { const [outfit, , body = Object.keys(OUTFITS[outfit].bodies)[0]] = s.split(':'), r = makePeople({ palette: pal, seed: +(q.get('seed') || 5) + i, points: [{ x: 0, y: 0, z: 0, outfit, body }] }).people[0]; return { body, colors: r.colors }; });
-      const pts = L.flatMap((s, i) => A.map((a, j) => { const [outfit, pose = 'stand', , variant] = s.split(':'), x = (i * A.length + j - (n - 1) / 2) * gap; return { x, y: pose === 'sitLedge' ? 0.45 : 0, z: 0, rot: a * Math.PI / 180 + (q.get('flat') ? 0 : Math.atan2(x, dist)), outfit, pose, ...look[i], variant: +(variant ?? (q.get('vary') ? j : 0)), scale: 1 }; }));
+      const pts = L.flatMap((s, i) => A.map((a, j) => { const [outfit, pose = 'stand', , variant] = s.split(':'), x = (i * A.length + j - (n - 1) / 2) * gap; return { x, y: pose === 'sitLedge' ? 0.45 : 0, z: 0, rot: a * Math.PI / 180 + (q.get('flat') ? 0 : Math.atan2(x, dist)), outfit, pose, ...look[i], variant: +(variant ?? (q.get('vary') ? j : 0)), scale: 1, ...(q.get('ph') ? { phase: +(q.get('ph').split(',')[j] ?? 0) } : {}) }; }));
       people = makePeople({ palette: pal, seed: +(q.get('seed') || 5), points: pts, lod: q.get('lod') === 'auto' ? undefined : { fixed: q.get('lod') || 'near' }, still: true });
       
       cam = { pos: new Vector3(0, h, dist), look: new Vector3(0, +(q.get('aim') || 0.9), 0), fov: +(q.get('fov') || 30) };
