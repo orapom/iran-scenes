@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, after the closing: no word outside its field, quieter ground, small lamps
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-sixth-step-orchestrator.md`, points 1 to 4).
+- **1 Words on the ornament:** «بسم» and the end of the line of the left panel, and two tips on the right one, stood outside the dark field; both lines are drawn a little smaller until they are drawn anew.
+- **2 Ground of the middle panel:** dim, uneven little spirals instead of a regular net of circles. **3 Borders:** small palmettes by turns at either edge on a thin stem, as c2018 shows them enlarged.
+- **4 Lamps:** bl08 shows the strings running from the eave across the written band down over the court, so they stay; bulbs smaller and closer together (they were too large and 0.9 m apart).
+- **Left:** as in the entry below; the near view of the front to be timed again on a calm machine.
+
 ## 2026-12-23: pass 10, last step: best photos of every text, and the true grounds of the front's writing
 - **Reviewed by:** one who knows the shrine: the texts are not good and do not resemble the originals. The words are read and checked; the hand is not yet the original's. No more bands or names are made with a font.
 - **Photos:** every text's best photo at full size, laid flat with its scale (NOTES.md, "Best photos of the texts"; `letters/flats.py`). Two photos held until now as previews of 1920 px are 6000 px wide: c2018 shows the whole front band crisply, c2015-masjed the east minaret's band from about verse 5 to 8, which had been reckoned, not seen.
