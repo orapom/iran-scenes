@@ -9,7 +9,7 @@ import { MeshStandardMaterial, MeshDepthMaterial, RGBADepthPacking, Vector3 } fr
 export const uLife = { value: 0 };   // seconds, for the small movements of standing animals
 
 const f = (v) => (Number.isInteger(v) ? v + '.0' : String(+v.toFixed(5))), v2 = (a) => `vec2(${f(a[0])}, ${f(a[1])})`;
-const BENT = 0.57;   // the share of the neck that bends; the rest stays straight
+const BENT = 0.64;   // the share of the neck that bends; the rest stays straight
 const neckLine = (N) => { const d = [N.poll[0] - N.c[0], N.poll[1] - N.c[1]], L = Math.hypot(...d); return { L, T: d.map((v) => v / L) }; };
 // how a head is held, 0 as sculpted (high) .. 0.5 level .. 1 low: [the neck's bend, the head's turn back up], radians
 export function headPose(N, h) { const at = [[0, 0], N.pose.level, N.pose.low], i = h < 0.5 ? 0 : 1, k = Math.max(0, Math.min(1, h)) * 2 - i; return [0, 1].map((m) => at[i][m] + (at[i + 1][m] - at[i][m]) * k); }
@@ -35,7 +35,8 @@ void leg(inout vec3 p, inout vec3 n, vec2 top, vec2 mid, float phase, float fold
 // staying square to the line, so nothing folds. The head turns back up by 'up' about the poll, and all of it looks aside by 'yaw'.
 void neck(inout vec3 p, inout vec3 n, vec2 q, float a, float up, float yaw) {
   const vec2 C = ${v2(N.c)}, T = ${v2(T)}, H = ${v2(N.head.p)}; const float L = ${f(L)}, F = ${f(BENT)};
-  float w = smoothstep(${f(-N.head.w)}, ${f(N.head.w)}, dot(q - H, ${v2(N.head.n)})), u = dot(q - C, T) / L; u = mix(u, max(u, 1.0), w); if (u <= 0.0) return;
+  float w = smoothstep(${f(-N.head.w)}, ${f(N.head.w)}, dot(q - H, ${v2(N.head.n)})), u = dot(q - C, T) / L, under = max(0.0, dot(q - C, vec2(-T.y, T.x))); u -= ${f(N.under)} * under / L * clamp(1.0 - u, 0.0, 1.0);   // the breast stays with the body: under the throat the bend sets in later
+  u = mix(u, max(u, 1.0), w); if (u <= 0.0) return;
   turnX(p, n, H, -up * w);
   if (abs(a) < 0.001) a = 0.001; float th = a * min(u / F, 1.0), k = cos(th), s = sin(th); vec2 S = vec2(-T.y, T.x), d = p.yz - C - T * L * u;
   p.yz = C + L * F / a * (s * T + (1.0 - k) * S) + L * max(u - F, 0.0) * (k * T + s * S) + vec2(k * d.x - s * d.y, s * d.x + k * d.y); n.yz = vec2(k * n.y - s * n.z, s * n.y + k * n.z);
@@ -64,13 +65,13 @@ void animalPose(inout vec3 p, inout vec3 n) {
 function patch(m, R, load, key) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uLife = uLife; sh.uniforms.uEye = { value: new Vector3(...R.eye.p) };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${moves(R, load)}\nvarying vec3 vRaw; ${load ? 'attribute float aKind; varying float vKind;' : m.isMeshDepthMaterial ? '' : 'attribute vec3 aCoatB, aCoatC, aCoatD;'}\nvec3 gP, gN;`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${moves(R, load)}\nvarying vec3 vRaw; ${load ? 'attribute float aKind; attribute vec2 aCloth; varying float vKind; varying vec2 vCloth;' : m.isMeshDepthMaterial ? '' : 'attribute vec3 aCoatB, aCoatC, aCoatD;'}\nvec3 gP, gN;`)
       .replace('#include <color_vertex>', `#include <color_vertex>\n${load ? '' : `if (aPose.x > 0.5) { vColor.rgb = aPose.x < 1.5 ? aCoatB : aPose.x < 2.5 ? aCoatC : aCoatD;\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb *= instanceColor.rgb;\n#endif\n}`}`)
       .replace('#include <beginnormal_vertex>', 'vRaw = position; gP = position; gN = normal; animalPose(gP, gN); vec3 objectNormal = gN;')
-      .replace('#include <begin_vertex>', `${m.isMeshDepthMaterial ? 'vRaw = position; gP = position; gN = vec3(0.0, 1.0, 0.0); animalPose(gP, gN);' : ''} vec3 transformed = gP; ${load ? 'vKind = aKind;' : ''}`);
+      .replace('#include <begin_vertex>', `${m.isMeshDepthMaterial ? 'vRaw = position; gP = position; gN = vec3(0.0, 1.0, 0.0); animalPose(gP, gN);' : ''} vec3 transformed = gP; ${load ? 'vKind = aKind; vCloth = aCloth;' : ''}`);
     if (m.isMeshDepthMaterial) return;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRaw; uniform vec3 uEye; ${load ? 'varying float vKind;' : ''}
+varying vec3 vRaw; uniform vec3 uEye; ${load ? 'varying float vKind; varying vec2 vCloth; float band(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) - smoothstep(b - w, b + w, x); }' : ''}
 float gH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float gN3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(gH(i), gH(i + vec3(1, 0, 0)), f.x), mix(gH(i + vec3(0, 1, 0)), gH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(gH(i + vec3(0, 0, 1)), gH(i + vec3(1, 0, 1)), f.x), mix(gH(i + vec3(0, 1, 1)), gH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 float gGloss, gSpark;`)
@@ -80,6 +81,14 @@ ${load ? `
 { vec3 p = vRaw * 1000.0; float px = length(fwidth(vRaw)) * 1000.0;   // millimetres
   if (vKind > 0.5 && vKind < 1.5) { float w = sin((p.x + p.y) * 0.9) * sin(p.z * 0.9), slub = gN3(vec3(p.z * 0.35, (p.x + p.y) * 0.03, 3.0)) - 0.5; diffuseColor.rgb *= 1.0 + 0.24 * w * (1.0 - smoothstep(1.2, 4.0, px)) + 0.1 * slub * (1.0 - smoothstep(3.0, 9.0, px)); }
   else if (vKind > 1.5 && vKind < 2.5) { float a = atan(p.x - sign(p.x) * 400.0, p.z), row = floor(p.y / 17.0), w = abs(sin(a * 17.0 + row * 1.5708)), r = abs(fract(p.y / 17.0) - 0.5) * 2.0; diffuseColor.rgb *= 1.0 - (0.42 * r * r + 0.28 * (1.0 - w)) * (1.0 - smoothstep(3.0, 10.0, px)); }
+  else if (vKind > 4.95) {   // shaggy wool: locks lying down the cloth
+    vec2 c = vCloth * 1000.0; c += 14.0 * (vec2(gN3(vec3(c * 0.03, 7.0)), gN3(vec3(c * 0.03, 11.0))) - 0.5); float lock = gN3(vec3(c.y * 0.13, c.x * 0.055, 5.0)), hair = gN3(vec3(c.y * 0.6, c.x * 0.14, 9.0)), tuft = gN3(vec3(c * 0.028, 2.0));
+    diffuseColor.rgb *= (1.0 + 0.55 * (lock - 0.5) * (1.0 - smoothstep(4.0, 14.0, px)) + 0.6 * (hair - 0.5) * (1.0 - smoothstep(0.8, 3.0, px))) * (0.72 + 0.56 * tuft); }
+  else if (vKind > 3.95) {   // flat weave in narrow stripes, 115 mm from one group to the next
+    vec2 c = vCloth * 1000.0; float x = c.x + 5.0 * (gN3(vec3(c.y * 0.012, c.x * 0.004, 1.0)) - 0.5), w = fwidth(c.x) * 0.6 + 0.4, m = mod(x, 115.0), dark = band(m, 6.0, 17.0, w) + band(m, 40.0, 51.0, w) + band(m, 80.0, 84.0, w), hue = band(m, 23.0, 34.0, w) + 0.8 * band(m, 90.0, 95.0, w);
+    vec3 acc = vKind > 4.15 ? vec3(0.05, 0.062, 0.105) : vec3(0.2, 0.05, 0.03); float worn = 0.75 + 0.25 * gN3(vRaw * 23.0);
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, vec3(0.055, 0.038, 0.028), clamp(dark, 0.0, 1.0) * worn), acc, clamp(hue, 0.0, 1.0) * worn);
+    diffuseColor.rgb *= 1.0 + 0.3 * sin(c.x * 1.5) * sin(c.y * 1.1) * (1.0 - smoothstep(0.8, 2.6, px)) + 0.3 * (gN3(vec3(c.x * 0.4, c.y * 0.03, 4.0)) - 0.5) * (1.0 - smoothstep(2.0, 8.0, px)); }
   else if (vKind > 2.5) diffuseColor.rgb *= 0.86 + 0.28 * mix(gN3(p * vec3(0.12, 0.5, 0.12)), 0.5, smoothstep(2.0, 9.0, px));
   diffuseColor.rgb *= 0.88 + 0.24 * gN3(vRaw * 11.0); }` : `
 { float px = length(fwidth(vRaw)); vec3 p = vRaw;

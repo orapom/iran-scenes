@@ -30,7 +30,7 @@ export function equineRig({ leg = 1, neck = 1, ear = 1 } = {}) {
   return {
     fore: { y: Y(0.7), z: 0.3, knee: [Y(0.415), 0.3] }, hind: { y: Y(0.7), z: -0.36, knee: [Y(0.45), -0.46] }, in: 0.042, reach: 0.17, blend: 0.2 * leg, knee: 0.03, fold: 0.75, swing: 0.34, order: 1.5708,
     // c: where the neck leaves the body, poll: its end, head: the plane between neck and head (a point, its normal, half the bend's width), tack: what is worn in front of this z moves with it
-    neck: { c: [Y(0.95), 0.42], poll: N(0, 1.262, 0.72).slice(1), head: { p: N(0, 1.25, 0.695).slice(1), n: [0.3, 0.954], w: 0.085 * neck }, tack: 0.6 + 0.3 * (neck - 1), pose: { level: [0.74, 0.34], low: [1.36, 0.74] }, low: 0.1, nod: 0.05, graze: 0.17, look: 0.15 }, ear: { y: N(0, 1.34, 0)[1], z: N(0, 0, 0.7)[2], amp: 0.45 },
+    neck: { c: [Y(0.95) - 0.04 * neck, 0.42 - 0.04 * neck], poll: N(0, 1.262, 0.72).slice(1), head: { p: N(0, 1.25, 0.695).slice(1), n: [0.3, 0.954], w: 0.085 * neck }, under: 0.55, tack: 0.6 + 0.3 * (neck - 1), pose: { level: [0.74, 0.34], low: [1.36, 0.74] }, low: 0.1, nod: 0.05, graze: 0.17, look: 0.15 }, ear: { y: N(0, 1.34, 0)[1], z: N(0, 0, 0.7)[2], amp: 0.45 },
     tail: { z: -0.56, y: Y(0.94), sway: 0.24 }, bob: 0.009, roll: 0.008, eye: { p: N(0.066, 1.206, 0.842), r: 0.0165 * neck }, stride: 4 * Y(0.7) * Math.sin(0.34),
   };
 }

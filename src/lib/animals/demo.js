@@ -1,6 +1,7 @@
 // A test bench for the animals library: tools/animals-demo.mjs builds it into dist-animals/.
 //   ?view=close&sp=donkey|mule|camel&load=...&coat=...&yaw=<deg>&d=<distance factor>&h=<eye height>   one animal; &walk=1 &step=0..6.28
 //   &hold=high|level|low|0..1: how the head is held (&head=1 looks at the head from near)
+//   ?view=rest&seed=5: five at rest
 //   ?view=lineup      every animal and load     ?view=court  a caravanserai's court      ?view=road  a caravan    ?view=perf&n=60
 //   &theme=night  &still=1
 import { Vector3, Color, Mesh, PlaneGeometry, BoxGeometry, MeshStandardMaterial, CanvasTexture, RepeatWrapping, SRGBColorSpace, MathUtils, Fog, PCFSoftShadowMap } from 'three';
@@ -14,7 +15,7 @@ const demo = { id: 'animals-demo', build(ctx) {
   let A, cam;
   if (view === 'close') {
     const sp = q.get('sp') || 'donkey', S = SPECIES[sp], yaw = MathUtils.degToRad(num('yaw', 70)), D = S.foot[1] * num('d', 1.9);
-    A = makeAnimals({ list: [{ species: sp, rot: yaw, load: q.get('load') || 'none', coat: q.get('coat') || Object.keys(S.coats)[0], scale: 1, tone: 1, life: 0.3, head: q.get('hold') ? (isNaN(q.get('hold')) ? q.get('hold') : +q.get('hold')) : 'high' }], still, lod: { fixed: q.get('lod') || 'close' } });
+    A = makeAnimals({ list: [{ species: sp, rot: yaw, load: q.get('load') || 'none', variant: num('variant', 0), coat: q.get('coat') || Object.keys(S.coats)[0], scale: 1, tone: 1, life: 0.3, head: q.get('hold') ? (isNaN(q.get('hold')) ? q.get('hold') : +q.get('hold')) : 'high' }], still, lod: { fixed: q.get('lod') || 'close' } });
     if (q.get('walk')) { const b = A.animals[0]; b.go = 1; b.step = num('step', 0); const u = A.update; A.update = (t, dt, c) => { b.go = 1; u(t, 0, c); }; }
     const h = S.foot[1] * 0.62; cam = { pos: new Vector3(0, num('h', h), D), look: new Vector3(num('lx', 0), num('ly', h * 0.74), 0), fov: num('fov', 32) };
     if (q.get('head')) { const e = S.rig.eye.p, x = Math.sin(yaw) * e[2], z = Math.cos(yaw) * e[2]; cam = { pos: new Vector3(x + num('lx', 0), e[1] + 0.05, z + num('d', 1.1)), look: new Vector3(x, e[1] - 0.02, z), fov: 35 }; }
@@ -22,6 +23,8 @@ const demo = { id: 'animals-demo', build(ctx) {
     const wall = new Mesh(new BoxGeometry(30, 5, 1), new MeshStandardMaterial({ color: '#b79a70', roughness: 1 })); wall.position.set(0, 2.5, -13); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
     A = makeAnimals({ seed: 6, still, list: [['donkey', -3.6, -3, 0.9, 'panniers'], ['donkey', -1.7, -4.4, 0.3, 'none'], ['mule', 0.8, -4, -0.6, 'sacks'], ['donkey', 2.6, -1.8, -1.9, 'firewood'], ['camel', 4.6, -7, -1.2, 'bales'], ['camel', -5.4, -8, 1.1, 'none'], ['donkey', -0.6, -8.5, 2.6, 'jars'], ['mule', 7, -3.6, -2.4, 'saddle']].map(([species, x, z, rot, load]) => ({ species, x, z, rot, load })) });
     cam = { pos: new Vector3(0, 1.65, 5), look: new Vector3(0, 1.0, -5), fov: 46 };
+  } else if (view === 'rest') {   // five at rest on a halt, heads and loads as they come
+    A = makeAnimals({ seed: num('seed', 5), still, list: [['mule', -2.9, -1.2, 1.9], ['mule', -0.9, -2.6, 1.2], ['donkey', 0.7, -0.6, -1.3], ['mule', 2.5, -2.0, -1.8], ['donkey', 3.6, -0.2, -2.3]].map(([species, x, z, rot]) => ({ species, x, z, rot, load: true, coat: q.get('coat') || undefined })) }); cam = { pos: new Vector3(0, 1.6, 5.4), look: new Vector3(0.2, 0.85, -1), fov: 42 };
   } else if (view === 'road') { A = caravan({ species: q.get('sp') || 'camel', n: 6, path: [[-22, -9], [22, -9], [30, -20], [22, -30], [-22, -30], [-30, -20]], still, at: 22 }); cam = { pos: new Vector3(0, 1.65, 3), look: new Vector3(0, 1.4, -9), fov: 55 }; }
   else if (view === 'perf') { A = makeAnimals({ count: num('n', 60), species: { donkey: 3, mule: 1, camel: 2 }, area: { x: [-25, 25], z: [-60, -4] }, seed: 2, still }); cam = { pos: new Vector3(0, 1.7, 4), look: new Vector3(0, 1.2, -20), fov: 50 }; }
   else { const L = []; let x = 0; for (const [k, S] of Object.entries(SPECIES)) for (const load of S.loads) { x += S.foot[0] * 1.35; L.push({ species: k, x, z: 0, rot: 0.85, load }); x += S.foot[0] * 0.5; } L.forEach((e) => { e.x -= x / 2; }); A = makeAnimals({ list: L, still, lod: { fixed: 'close' } }); cam = { pos: new Vector3(0, 3, x * 0.62), look: new Vector3(0, 0.8, 0), fov: 50 }; }

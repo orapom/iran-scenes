@@ -22,9 +22,9 @@ function hair(x0, y, z) {
   if (z < -0.76 && y < 1.0 && x < 0.07) c = WOOL; return c;
 }
 export const CAMEL = {
-  mesh: 'camel', paint, foot: [1.2, 2.5], load: 'bales', loads: ['bales', 'sacks', 'saddle', 'none'],
+  mesh: 'camel', paint, foot: [1.2, 2.5], load: 'bales', usual: { bales: 4, sacks: 3, blankets: 1 }, loads: ['bales', 'sacks', 'blankets', 'saddle', 'none'],
   rig: { fore: { y: 1.2, z: 0.42, knee: [0.765, 0.43] }, hind: { y: 1.2, z: -0.45, knee: [0.82, -0.58] }, in: 0.05, reach: 0.26, blend: 0.3, knee: 0.05, fold: 0.62, swing: 0.3, order: 0.45,   // (it paces: the legs of one side go almost together)
-    neck: { c: [1.42, 0.62], poll: [2.1, 1.51], head: { p: [2.08, 1.52], n: [0.82, 0.572], w: 0.09 }, tack: 1.25, pose: { level: [0.5, 0.2], low: [1.1, 0.5] }, low: 0.02, nod: 0.03, graze: 0.03, look: 0.13 }, ear: { y: 2.2, z: 1.46, amp: 0.35 }, tail: { z: -0.74, y: 1.5, sway: 0.13 }, bob: 0.014, roll: 0.022,
+    neck: { c: [1.42, 0.62], poll: [2.1, 1.51], head: { p: [2.08, 1.52], n: [0.82, 0.572], w: 0.09 }, under: 0, tack: 1.25, pose: { level: [0.5, 0.2], low: [1.1, 0.5] }, low: 0.02, nod: 0.03, graze: 0.03, look: 0.13 }, ear: { y: 2.2, z: 1.46, amp: 0.35 }, tail: { z: -0.74, y: 1.5, sway: 0.13 }, bob: 0.014, roll: 0.022,
     eye: { p: [0.084, 2.122, 1.657], r: 0.0195 }, stride: 4 * 1.2 * Math.sin(0.3) },
   coats: { sand: [1, 1, 1], brown: [0.62, 0.52, 0.45], pale: [1.45, 1.55, 1.7] }, weights: { sand: 5, brown: 3, pale: 1 },
   back: { y: 1.38, a: 0.29, h: 0.34, z0: -0.52, z1: 0.42, side: 0.52, hump: { z: -0.07, w: 0.3, h: 0.36 } }, collar: { nose: [2.085, 1.8, 0.25, 0.12], cheek: [2.11, 1.55, 0.1, 0.17] },
