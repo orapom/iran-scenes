@@ -30,6 +30,9 @@ export const TEX = {
   // the grey-white limestone of the columns: warm crust, dark veins, tooled face (refs c038, c044, c131)
   limestone: () => once('limestone', () => { const N = 512, a = noise(N, 5, 6, 61), b = noise(N, 100, 3, 62), c = noise(N, 7, 5, 63), p = dots(N, 500, 1, 4, 64);
     return maps(N, N, (k) => { const v = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (a[k] > 0.60 ? 0.6 : 0.03), t = (a[k] - 0.5) * 52 + (b[k] - 0.5) * 18 - v * 22 - p.H[k] * 12; return [208 + t, 200 + t, 182 + t * 0.97, a[k] * 5 + b[k] * 2 - v * 2.4 - p.H[k] * 2, 0.82]; }, 0.7); }),
+  // brick on edge laid slantwise in bands, each band the other way: the castle's court (ref c113)
+  herring: () => once('herring', () => { const N = 1024, a = noise(N, 8, 5, 151), b = noise(N, 100, 3, 152), P = N / 4, r = N / 32;
+    return maps(N, N, (k, x, y) => { const j = Math.floor(y / P), v = y % P, d = (((x + (j % 2 ? 1 : -1) * v) % N) + N) % N, i = Math.floor(d / r), e = Math.min(d % r, r - 1 - d % r, v * 0.7, (P - 1 - v) * 0.7), m = Math.min(1, Math.max(0, (e - 0.8 - a[k] * 2) / 3)), h = hash(i, j, 153), t = (h - 0.5) * 44 + (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34, red = h > 0.86 ? 14 : 0; return [(214 + t + red) * m + 168 * (1 - m), (188 + t * 0.96 - red) * m + 146 * (1 - m), (152 + t * 0.88 - red) * m + 116 * (1 - m), m * 6 + a[k] * 4 + h * 1.6 + b[k] * 1.5, 0.95]; }, 0.9); }),
   // fine plaster, whitewashed or polished: nearly plain
   plaster: () => once('plaster', () => { const N = 512, a = noise(N, 4, 6, 71), b = noise(N, 80, 3, 72);
     return maps(N, N, (k) => { const t = (a[k] - 0.5) * 34 + (b[k] - 0.5) * 12; return [226 + t, 220 + t, 206 + t, a[k] * 7 + b[k] * 1.5, 0.86]; }, 0.6); }),
@@ -94,7 +97,7 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
 /** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
 export function surf(u, o) {
   const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
-  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: o.face === true ? '.32' : o.face.toFixed(2) } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}), ...(o.land ? { LAND: 1 } : {}) };
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: o.face === true ? '.32' : o.face.toFixed(2) } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}), ...(o.land ? { LAND: 1 } : {}), ...(o.glaze ? { GLAZED: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (o.flute ? 'varying vec3 vLp; varying vec3 vAx;\n' : '') + (T2 && !o.face ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -126,8 +129,14 @@ export function surf(u, o) {
       #endif
       vec2 sq = a.y > .6 ? vWp.xz * .043 : vec2(vWp.x + vWp.z, vWp.y * 1.7) * .043; float st = texture2D(uN, sq).a * .5 + texture2D(uC, sq * .37 + .2).g * .9 - .75;
       diffuseColor.rgb *= gC.rgb * (1. + st * uStain * 2.); gAO = gN.a;
+      #ifdef GLAZED
+      if (a.y < .5) { // every brick fired a little differently, so that no two beasts are quite the same
+        float hz = a.x > a.z ? vWp.z : vWp.x, hy = -vWp.y + uOff.y, j = floor(hy / .09), i = floor(hz / .36 + mod(j, 2.) * .5); vec2 id = vec2(i, j) + floor(a.x + .5) * 57.; float r = fract(sin(dot(id, vec2(12.9898, 78.233))) * 43758.5453), r2 = fract(r * 57.31), k = 1. - smoothstep(.03, .10, fwidth(hy));
+        vec3 t = r2 < .16 ? vec3(1.12, .97, .84) : r2 < .34 ? vec3(.86, .97, 1.12) : r2 < .46 ? vec3(1.08, 1.07, 1.02) : vec3(1.); diffuseColor.rgb *= mix(vec3(1.), t * (.84 + .30 * r), .25 + .75 * k); diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.3, .55, .15))), diffuseColor.rgb, .82); }
+      #endif
       #ifdef STREAK
-      if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.09, .13, .18) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
+      if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); { float p1 = texture2D(uC, vec2(hz, vWp.y * 1.6) * .041 + .17).r, p2 = texture2D(uC, vec2(hz * .29, vWp.y * .23)).g; diffuseColor.rgb *= mix(vec3(1.), vec3(.90, .87, .83), smoothstep(.70, .725, p1 + (p2 - .7) * .5)) * mix(vec3(1.), vec3(1.05, 1.04, 1.03), smoothstep(.60, .58, p1 + (p2 - .7) * .5)); }   // patches of newer and older plaster
+      diffuseColor.rgb *= 1. - .42 * smoothstep(1.38, 1.60, r1) - vec3(.09, .13, .18) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
       #endif
       #ifdef LAND
       { // open ground: patches of damp and dusty earth with crisp edges; on slopes rain-cut rills and the layers of the mound

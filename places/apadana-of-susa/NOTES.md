@@ -110,7 +110,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Fact | Value | Source |
 |---|---|---|
 | Shelters | standing column at (12.7, −43.8), bull capital (34, −39.5), column base in the west portico (−43.4, −21.2) | satellite view, photos |
-| Boardwalk | along x = 0, z 23 to −25, 1.6 m wide | satellite view, photos |
+| Boardwalk | along x = 0, z 6 to −25, 1.6 m wide (until pass 12 wrongly to z 23) | satellite view, photos |
 
 <a id="land"></a>
 ## Land
@@ -212,6 +212,8 @@ Checked on the satellite view, OpenStreetMap and the excavated plan, 23 Dec 2026
 | today | Shavur palace across the river | no |
 | 500 BC | Apadana, residence, gate, causeway, outer gate, platform, citadel wall | yes |
 | 500 BC | east gate of the Royal City, keep on its southern tip, village to the north-east (c108) | yes, places from the plan, forms inferred |
-| 500 BC | rooms or courts north-west of the residence (traces only) | no |
+| 500 BC | small fourth court and rooms north-west of the residence | yes, since pass 13: court x −135 to −114.5, z 104 to 124.5. The general plan (c108) puts it at about x −136 to −109, z 111 to 135, and is off by about 8 m at the neighbouring courts too; the satellite view shows wall lines at z 103 and x −137, and the southern wall has a doorway in the middle of the court. The rooms are inferred |
+| 500 BC | long wall north and south from the Gate of Darius (c108, about 190 m) | yes, since pass 13, on the platform only (z 61 to 204); thickness and height inferred |
+| today | courts of the castle with niches, arched doors, brick paving, column pieces on a wall (c113) | yes, since pass 13; which court c113 shows is not known, so the rhythm of doors and windows is not measured |
 | 500 BC | high terrace and temples of the older city on the Acropolis | a worn mound without buildings; its place, size and state are inferred |
 | 500 BC | Royal City: plan of its houses at this date hardly known | inferred houses |

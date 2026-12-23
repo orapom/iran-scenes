@@ -49,6 +49,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | tall growth in the sunk courts | `thistles.js` | code, refs c014, c052; which plant stands where is inferred |
 | cuts of the pit in the east court | `pitface.js` | code; outline from the satellite view, depth judged from the shadows |
 | garden plots of the platform, 500 BC | `gardens.js` | code; inferred, plants and places alike |
+| the castle's two courts | `courtyard.js` | code, after c113 |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
 | scarps, heaps, furrows, earth colours | `relief.js` | traced from the satellite view; heights judged from shadows |

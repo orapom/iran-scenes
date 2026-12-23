@@ -6,12 +6,12 @@ import { Geo } from './geo.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
-import { WALLS, roofAt } from './plan.js';
+import { FULL, roofAt } from './plan.js';
 import { face, panel } from './wallpaint.js';
 export const meta = { id: 'apadana-of-susa/chambers', name: { fa: 'تالارهای شاه و اتاق‌ها', en: "The king's halls and rooms" }, kind: 'building-part', place: 'apadana-of-susa', made: 'code', size: { w: 120, d: 90, h: 9 }, sources: ['NOTES.md#furniture'], budget: { tris: 60000 } };
-const solid = (x, z) => WALLS.some((w) => x > w.x0 - 0.05 && x < w.x1 + 0.05 && z > w.z0 - 0.05 && z < w.z1 + 0.05);
+const solid = (x, z) => FULL.some((w) => x > w.x0 - 0.05 && x < w.x1 + 0.05 && z > w.z0 - 0.05 && z < w.z1 + 0.05);
 function niches(pl, pt) {
-  let n = 0; for (const w of WALLS) {
+  let n = 0; for (const w of FULL) {
     if (w.door || !['king', 'res', 'ec', 'east'].includes(w.g)) continue; const dx = w.x1 - w.x0, dz = w.z1 - w.z0, ax = dx > dz ? 'x' : 'z', L = Math.max(dx, dz); if (L < 3.4) continue;
     const a = ax === 'x' ? w.x0 : w.z0, c0 = ax === 'x' ? w.z0 : w.x0, c1 = ax === 'x' ? w.z1 : w.x1, N = Math.max(1, Math.floor(L / 4.1)), big = w.g === 'king', y0 = 1.35, y1 = big ? 4.3 : 3.7, hw = big ? 0.95 : 0.72;
     for (const [c, s] of [[c0, -1], [c1, 1]]) for (let k = 0; k < N; k++) {

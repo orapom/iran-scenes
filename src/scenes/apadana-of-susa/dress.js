@@ -3,10 +3,14 @@
 import { BufferGeometry, BufferAttribute, InstancedMesh, Matrix4, Color } from 'three';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
-import { skeleton } from '../../lib/people/pose.js';
+import { Vector3 } from 'three';
+import { skeleton, POSES } from '../../lib/people/pose.js';
 import { BODIES } from '../../lib/people/body.js';
 export const meta = { id: 'apadana-of-susa/persian-dress', name: { fa: 'جامهٔ پارسی', en: 'Persian court dress' }, kind: 'prop', place: 'apadana-of-susa', made: 'code', size: { w: 0.75, d: 0.5, h: 1.85 }, sources: ['NOTES.md#people', 'NOTES.md#friezes'], budget: { tris: 3200 } };
 const WHITE = [0.86, 0.79, 0.66], OCHRE = [0.72, 0.47, 0.18], DARK = [0.26, 0.15, 0.10], GREEN = [0.36, 0.40, 0.17], HAIR = [0.045, 0.036, 0.032], SHOE = [0.62, 0.40, 0.16], GOLD = [0.8, 0.58, 0.22];
+// a pose of this scene's own: both hands round the shaft of a spear that stands before the body, one above the other (ref c133)
+export const SPEAR = 0.37;
+POSES.susaSpear = { torso: () => ({ head: [0.03, 0, 0] }), limbs: (b, sk) => ({ legs: POSES.stand.limbs(b, sk, {}).legs, arms: Object.fromEntries([1, -1].map((s) => [s, { wrist: new Vector3(s * 0.052, s > 0 ? 1.20 : 1.08, SPEAR - 0.085), pole: new Vector3(s, -0.9, -0.5), dir: new Vector3(-s * 0.30, 0.02, 1).normalize(), n: new Vector3(-s, 0, -0.25).normalize(), curl: 1.25, still: true }])) }) };
 class Cloth {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; this.i = []; }
   /** a surface f(a 0..1, t 0..1) -> [x, y, z]; look(a, t) -> [colour, weave: 0 plain, 1 squares, 2 roundels]; metres: [round, down] */
@@ -37,7 +41,7 @@ export function dress(kind = 'guard', pose = 'stand') {
     const point = (a, t) => { const c = mid(t), n = mid(Math.min(1, t + 0.02)), m = mid(Math.max(0, t - 0.02)), l = Math.hypot(n[0] - m[0], n[1] - m[1], n[2] - m[2]) || 1, d = [0, 1, 2].map((i) => (n[i] - m[i]) / l); let q = [d[1] * d[0], -1 + d[1] * d[1], d[1] * d[2] - 0.5 * (1 - fall)]; const h = Math.hypot(...q) || 1; q = q.map((v) => v / h);
       const p = [q[1] * d[2] - q[2] * d[1], q[2] * d[0] - q[0] * d[2], q[0] * d[1] - q[1] * d[0]], w = a * T, sn = Math.sin(w), cs = Math.cos(w), o = ease(Math.min(1, Math.max(0, (t - 0.12) / 0.6))), R = mix(0.070, 0.080, o) + 0.016 * Math.exp(-(((t - 0.5) / 0.13) ** 2)) + 0.020 * ease(Math.min(1, t * 5)) * (1 - ease(Math.min(1, Math.max(0, t - 0.42) * 5))), drop = sn > 0 ? mix(R, mix(0.135, 0.36, fall) * (1 - 0.12 * Math.max(0, t - 0.8) * 5), o) : R, wide = R * (sn > 0 ? 1 - 0.55 * sn * fall * Math.min(1, Math.max(0, (t - 0.35) * 5)) * 0.8 : 1), pl = 0.020 * o * Math.max(0, sn) * Math.sin(t * 46 + sn * 1.5);
       return [0, 1, 2].map((i) => c[i] + p[i] * (cs * wide + pl) + q[i] * sn * drop); };
-    g.sheet((a, t) => { const u = a * T, v = 0.05 + t * 2.7; return [A.x * 0.95 + Math.cos(u) * Math.sin(v) * 0.092, A.y - 0.028 + Math.cos(v) * 0.104, A.z + 0.004 + Math.sin(u) * Math.sin(v) * 0.098]; }, 16, 8, () => [WHITE, 1], [0.55, 0.30]);   // the cloth over the shoulder's joint
+    g.sheet((a, t) => { const u = a * T, v = 0.05 + t * 2.7; const k = 1 + 0.26 * Math.min(1, Math.max(0, C.z - 0.12) * 8); return [A.x * (0.95 + 0.10 * (k - 1)) + Math.cos(u) * Math.sin(v) * 0.092 * k, A.y - 0.028 + Math.cos(v) * 0.104 * (1 + (k - 1) * 0.5), A.z + 0.004 + 0.07 * (k - 1) + Math.sin(u) * Math.sin(v) * 0.098 * k]; }, 16, 8, () => [WHITE, 1], [0.55, 0.30]);   // the cloth over the shoulder's joint
     g.sheet(point, 24, 21, (a, t) => { const sn = Math.sin(a * T); return t > 0.955 || (sn > 0.965 && t > 0.3) ? [DARK, 2] : t > 0.52 && sn > 0.25 ? [OCHRE, 0] : [WHITE, 1]; }, [0.8, 0.62], (a, t) => 1 + 0.2 * Math.max(0, Math.sin(a * T)) * Math.sin(t * 46 + 1.2) * Math.min(1, t * 2));
   } }
   const ring = (y, x, z, r, n, m, c, w = 0) => g.sheet((a, t) => { const u = a * T, v = t * T, q = r * (1 + 0.16 * Math.sin(m * u + v)); return [Math.cos(u) * (x + q * Math.cos(v)), y + q * Math.sin(v) * 1.25, Math.sin(u) * (z + q * Math.cos(v)) + 0.008]; }, n, 6, () => [c, w], [0.6, 0.1]);

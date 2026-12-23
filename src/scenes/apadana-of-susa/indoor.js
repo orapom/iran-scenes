@@ -1,14 +1,14 @@
 // The light field of the complete palace, half a metre a cell: how much sky reaches a spot under the roofs (walked from the
 // open air through the doors), how high the roof over it is, and how much the lamps and braziers give at night.
 import { DataTexture, RGBAFormat, UnsignedByteType, LinearFilter } from 'three';
-import { WALLS, ROOFS } from './plan.js';
+import { FULL, ROOFS } from './plan.js';
 export const BOX = { x0: -160, z0: -160, w: 480, d: 400, s: 0.5 };
 /** lamps: [[x, z, power 0..1.5], ...]; bright: { group: least daylight in it, for halls with windows under the roof } */
 export function* lightField(u, lamps, bright = {}) {
   const { x0, z0, w, d, s } = BOX, W = w / s, D = d / s, N = W * D, wall = new Uint8Array(N), roof = new Float32Array(N), low = new Float32Array(N), dist = new Float32Array(N).fill(1e6);
   const each = (a, b, c, e, f) => { const i0 = Math.max(0, Math.round((a - x0) / s)), i1 = Math.min(W, Math.round((c - x0) / s)), j0 = Math.max(0, Math.round((b - z0) / s)), j1 = Math.min(D, Math.round((e - z0) / s)); for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) f(j * W + i); };
   for (const [g, a, b, c, e, h] of ROOFS) each(a, b, c, e, (k) => { if (h > roof[k]) { roof[k] = h; low[k] = bright[g] || 0; } });
-  for (const q of WALLS) if (!q.door) each(q.x0, q.z0, q.x1, q.z1, (k) => { wall[k] = 1; });
+  for (const q of FULL) if (!q.door) each(q.x0, q.z0, q.x1, q.z1, (k) => { wall[k] = 1; });
   yield;
   const spread = (F, max) => {   // chamfer distance that goes round the walls: sweeps until nothing changes much
     for (let pass = 0; pass < 6; pass++) { let ch = 0;

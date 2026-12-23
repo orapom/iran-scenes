@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 13, after the twelfth independent review
+- **What was missing:** `reviews/2026-12-23-opus-12.md`, section 0. Added: the north-western part of the residence with its fourth, small court (c108 and
+  the satellite view; its rooms are inferred); the long wall through the Gate of Darius, as far as the platform goes (height inferred); the
+  castle's courts as places: arched doors, niches with pale rims, windows in pairs, string course, eaves, slantwise brick paving, a low wall
+  with column pieces (c113; the photograph does not tell which court it is, so both are treated alike).
+- **Wrong and mended:** the boardwalk ended at z 23; the satellite view shows it from z 6 to -25. The standing column's shaft was too tall for c121.
+- **Changed, today:** the column bases, slabs and blocks are weathered stone instead of flat facets; the pit's face is breached and uneven and lighter.
+- **Changed, about 500 BC:** guards grip the spear with both hands, one above the other (c133), and differ in height and robe; every glazed brick has its
+  own shade, so the lions are no longer identical in colour (their drawing still is); walls show patches of older and newer plaster and stronger runs.
+- **Done differently:** the grip is a pose registered by the scene itself in the shared pose table, without a change to the library.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 12: whole 6.5/6.5 today, 6/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the desktop and the phone, no page errors; map check clean; no freeze; walked from the west court into the new
+  court (100 m) and through the castle's court (25 m). A walk on into the stores behind it stopped half way in a store room (cause not found yet).
+  GPU at 2560x1600, set view by day, busy machine, least of a run: today 8.3 ms (live version 8.4), complete 8.1; above the 6 ms aim. Start-up 1.9
+  to 2.2 s in those runs, longer when the machine was busiest; the aim is 1.5 s. After the set-view pictures the walls were made a little lighter; close views and freeze repeated.
+  The era-switch test was not repeated (two spots failed in pass 12).
+- **Left:** one drawing for all lions; the bull's low end; Royal City's outer gate block too tidy; land round the platform; throne and furniture; the
+  statue's shoulders and base figures; the night today; the older city's temples; Shavur palace; the castle and the museum inside.
+
 ## 2026-12-23: pass 12, after the eleventh independent review
 - **What was missing:** `reviews/2026-12-23-opus-11.md`, section 0. Added: a citadel full of houses in rows between lanes, and walkable to its far
   end (explore mode used to stop half way across it). Still missing: a gate in the citadel's wall (one has to fly in; its place is not known

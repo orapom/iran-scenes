@@ -1,6 +1,6 @@
 // The site map of ancient Susa (src/lib/sitemap/README.md), north up, one map for both states (each area's `era`): the palace about 500 BC with
 // every hall and court, and the site as visitors see it today. In the scene's own metres, from plan.js and OpenStreetMap.
-import { NORTH, ORIGIN, TERRACE, COURTS } from './plan.js';
+import { NORTH, ORIGIN, TERRACE, COURTS, SMALL } from './plan.js';
 import { FOOTWAYS } from './land.js';
 import { BUILDINGS, RIVER, ROADS } from './osm-data.js';
 import { CITADEL } from './city.js';
@@ -36,6 +36,8 @@ export const sitemap = {
     C('court-east', 'حیاط خاوری و افریز شیران', 'East court, frieze of lions', 'court', box(COURTS.east[0], COURTS.east[1], COURTS.east[2], COURTS.east[3]), 45, 100, 0, 0.2),
     C('court-middle', 'حیاط میانی', 'Middle court', 'court', box(COURTS.middle[0], COURTS.middle[1], COURTS.middle[2], COURTS.middle[3]), -22, 119, 0, 0.2),
     C('court-west', 'حیاط باختری', 'West court', 'court', box(COURTS.west[0], COURTS.west[1], COURTS.west[2], COURTS.west[3]), -72, 94, 180, 0.2),
+    C('court-small', 'حیاط کوچک شمال‌باختری', 'Small north-western court', 'court', box(...SMALL), -124.7, 122, 0, 0.2),
+    C('residence-nw', 'اتاق‌های شمال‌باختری (تقسیم آن‌ها حدسی است)', 'North-western rooms (their division is inferred)', 'room', [[-142.5, 81.3], [-105.5, 81.3], [-105.5, 124.5], [-114.5, 124.5], [-114.5, 104], [-135, 104], [-135, 124.5], [-142.5, 124.5]], -119.5, 99.5, 0, 9),
     C('residence-w', 'اتاق‌های باختری', 'Western rooms', 'room', box(-105.5, 89.5, -86.5, 124.5), -92.3, 111.5, 20, 9),
     C('residence-m', 'اتاق‌های میان دو حیاط', 'Rooms between the courts', 'room', box(-57, 89.5, -38, 124.5), -51, 100, 0, 9),
     C('residence-e', 'اتاق‌های خاوری', 'Eastern rooms', 'room', box(-6, 89.5, 14, 124.5), 10.5, 110, 0, 9),
@@ -47,6 +49,7 @@ export const sitemap = {
     C('gate', 'دروازهٔ داریوش', 'Gate of Darius', 'gate', box(158, 120, 186, 160), 162, 140, -90, 13, 'gate', 8),
     C('statue', 'پیکرهٔ داریوش', 'Statue of Darius', 'tower', box(155.6, 143.4, 157.4, 145.4), 152.4, 143.6, -98, 3, 'gate', 4),
     C('gate-court', 'میدان دروازه', 'Court before the Gate', 'court', box(101, 100, 157, 180), 124, 140, -90, 0.2, 'terrace'),
+    C('gate-wall', 'دیوار بلند دروازه (بلندی آن حدسی است)', 'Long wall by the Gate (its height is inferred)', 'wall', box(170.8, 61.2, 173.2, 203.8), 160, 104, -60, 7),
     C('causeway', 'پل راه به شهر شاهی', 'Causeway to the Royal City', 'street', box(192, 135.2, 256, 144.8), 200, 140, -90, 1, 'terrace'),
     C('gardens-west', 'باغچه‌های باختری سکو (جای آن حدسی است)', 'Western garden plots (their place is inferred)', 'garden', box(-144, -140, -99, -46), -94, -60, 60, 0.6, 'gardens'),
     C('outer-gate', 'دروازهٔ بیرونی', 'Outer gate', 'gate', box(259.5, 159, 283.5, 186), 271.5, 152, 180, 9, 'gate'),
@@ -57,7 +60,7 @@ export const sitemap = {
     A('complete', 'throne', 'جای تخت شاه', 'The throne', 'tower', box(-2.2, 15, 2.2, 19), foot(0, 9.5, 180, 2, 0), 4, 'furniture', { base: 20 }),
     A('complete', 'old-city', 'سکوی بلند شهر کهن', 'High terrace of the older city', 'terrace', box(-118, 530, -46, 594), air(-82, 562, 42, 60), 0, 'land'),
     // ---- today
-    T('t-hall', 'پایه‌ستون‌های تالار', 'Column bases of the hall', 'hall', box(-29, -29, 29, 29), 0, 21, 0, 1, 'remains', 0.47),
+    T('t-hall', 'پایه‌ستون‌های تالار', 'Column bases of the hall', 'hall', box(-29, -29, 29, 29), 0, 4.4, 0, 1, 'remains', 0.47),
     T('t-porch-n', 'ایوان شمالی', 'Northern portico', 'iwan', box(-35.5, -55.5, 35.5, -35), -20, -47, -90, 0.5),
     T('t-bull', 'سرستون گاو', 'Bull capital', 'tower', box(31.5, -41.5, 36.5, -37.5), 33, -46, 187, 3),
     T('t-column', 'پایهٔ زنگی و ستون', 'Bell base and column', 'tower', box(10.7, -45.8, 14.7, -41.8), 8, -48, 220, 3),
@@ -82,7 +85,7 @@ export const sitemap = {
   paths: [
     ...Object.keys(LAND).map((w) => ({ id: 'river-' + w, name: { fa: 'رود شاوور', en: 'Shavur river' }, kind: 'water', floor: 'g', era: w, line: near(line(RIVER), w), width: w === 'today' ? 22 : 34 })).filter((r) => r.line.length > 1),
     ...FOOTWAYS.map(([w, ...l], k) => ({ id: 't-way-' + k, name: { fa: 'راه شنی بازدید', en: 'Gravel way' }, kind: 'path', floor: 'g', era: 'today', line: line([w, ...l], 1), width: w })),
-    { id: 't-walk', name: { fa: 'راه چوبی', en: 'Boardwalk' }, kind: 'path', floor: 'g', era: 'today', line: [[0, 23], [0, -25]], width: 1.6 },
+    { id: 't-walk', name: { fa: 'راه چوبی', en: 'Boardwalk' }, kind: 'path', floor: 'g', era: 'today', line: [[0, 6], [0, -25]], width: 1.6 },
     ...ROADS.filter((r) => r[0] >= 8).map((r, k) => ({ id: 'road-' + k, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'g', era: 'today', line: near(line(r, 1), 'today'), width: r[0] })).filter((r) => r.line.length > 1),
   ],
   sources: ['OpenStreetMap contributors, ODbL 1.0', 'World Heritage nomination file 1455 (plans)', 'satellite view (traced)'],
