@@ -35,7 +35,7 @@ export function raise(m, P, o = {}) {
   const B = P.walls ? P : blockPlan(P), today = o.era === 'today', h = o.h ?? 5, base = o.base ?? -0.5, mat = o.mat ?? M.plaster, R = m.R, was = m.mat; m.mat = mat;
   if (today) {
     for (const w of B.walls) { worn(m, w.b, { base, h: o.low ?? 0.9, solid: B.solid, N: w.N, S: w.S, W: w.W, E: w.E, mat }); }
-    for (const [x0, z0, x1, z1] of B.doors) m.box(x0, x1, base, 0.012, z0, z1, { faces: 't', mat: M.plaster });
+    for (const [x0, z0, x1, z1] of B.doors) m.box(x0, x1, base, 0.012, z0, z1, { faces: 't', mat: M.pave });
   } else {
     for (const w of B.walls) {
       const [x0, z0, x1, z1] = w.b; m.each((g, f) => g.box(f, x0, x1, z0, z1, h)); const q = m.quiet; m.quiet = true;
@@ -61,7 +61,7 @@ export function raise(m, P, o = {}) {
     }
     for (const [x0, z0, x1, z1, dh = 2.3, arch] of B.doors) {
       const along = B.solid((x0 + x1) / 2 - (x1 - x0) / 2 - 0.05, (z0 + z1) / 2) && B.solid(x1 + 0.05, (z0 + z1) / 2);   // the lintel spans from wall to wall
-      if (dh >= h) continue;
+      if (dh >= h) { m.box(x0, x1, base, 0.012, z0, z1, { faces: 't', mat: M.pave }); continue; }
       const at = (x, z) => { const r = B.rooms.find(({ r: [a, b, c, d] }) => x > a && x < c && z > b && z < d); return r && !r.open ? { ao: SHADE[3], mat: o.inner ?? mat, lamp: o.inLamp ?? 0, foot: 0 } : { ao: r ? SHADE[2] : 1, lamp: o.lamp ?? 0, foot: 0 }; }, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, N = along ? at(xc, z0 - 0.1) : at(x0 - 0.1, zc), S = along ? at(xc, z1 + 0.1) : at(x1 + 0.1, zc);
       if (along) m.lintel(x0, x1, dh, h, z0, z1, arch, { mat, N, S }); else { m.at(x0, z1, -90); m.lintel(0, z1 - z0, dh, h, 0, x1 - x0, arch, { mat, N, S }); m.back(); }
       m.box(x0, x1, base, 0.03, z0, z1, { faces: 't', mat: M.pave, ao: 0.6 });

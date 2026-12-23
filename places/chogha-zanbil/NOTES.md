@@ -83,14 +83,24 @@ Averages in r51 (sRGB): lit brick `#976a4a`, shaded `#5d3318`, mud `#b59578`, ri
 Before the south-east gate two rows of seven brick platforms 25 cm high with a jar between them; two low daises and three
 offering tables; a well; a big jar by the Royal Gate. North-west: three or four offering tables of glazed brick. South-west:
 four water jars; rooms with benches in the ring wall. Round brick altars on the axes of the south-west, north-west and
-north-east gates: ring r 3.2 × 0.45, drum r 2.6, about 1.5 high today (r01, r30). Finished heights inferred.
+north-east gates: two round steps (r 3.5 × 0.2, r 3.2 to 0.72), a drum r 2.45, 2 m high, with an arched niche 1.1 × 1.6 m (proportions from w32, no
+scale in it: ±15 %). That the niche looks away from the ziggurat is seen on one altar and taken for all. Finished top inferred.
 
 ## Guardians
 <a id="guardians"></a>
 A humped bull of glazed terracotta, about 1.35 m, from the north-east gate, and pieces of griffins (museum photographs).
 
+## Dress
+<a id="dress"></a>
+The bronze statue of queen Napirasu (Louvre, about 1250 BC) wears a short-sleeved embroidered gown ([Livius](https://www.livius.org/pictures/iran/susa/susa-museum-pieces/susa-statue-of-queen-napirasu-wife-of-untas-napirisa/));
+its long flaring skirt with a fringed hem is seen in the photographs. The sandstone stele of Untash-Napirisha (Louvre Sb 12) was brought from Chogha Zanbil to
+Susa in the 12th century BC. **Inferred:** the same cut, plainer, for townspeople; belts, hair bands, long beards; kilts for workmen; all colours.
+
 ## Walls
 <a id="walls"></a>
+Temenos towers and gates read off the site plan: towers about 5 m wide, 2-3 m deep, every 20 m or so on the outer face; gate blocks 16.4 m deep (NE, Royal
+Passage, Susa) with openings of 4.2, 2.6 and 3 m; two walls run out 10 and 18 m from the Susa gate. A fourth gate between two blocks lies at x 213, z -42:
+taken here for the tower of Nur-kiprat (**inferred**: the only other tower-gate on that side; the plan gives no name).
 Today: ring wall 2.6 over the court, temenos stumps about 1 m, outer wall a bank. Whole: 4.7, 7.2 and 7.5 m, all **inferred**.
 
 ## Temples

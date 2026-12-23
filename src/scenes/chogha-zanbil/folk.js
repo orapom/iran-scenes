@@ -1,17 +1,19 @@
-// People: today a few visitors on the path and in the courts; in the old city priests, worshippers and workmen in long fringed
-// robes and wrapped cloths of undyed wool, red and blue. No picture of the townspeople's dress in full is known: the long robe
-// is taken from the reliefs and figurines of the time, the rest is inferred.
+// People: today a few visitors on the path and in the courts; in the old city priests, worshippers, workmen, women and children.
+// Dress: the queen's statue and the king's stele of about 1250 BC (NOTES.md#dress) show a close gown with short sleeves, a long
+// skirt with a fringed hem, a belt and a band round the hair; for the townspeople and the workmen's kilts this is inferred.
 import { makePeople } from '../../lib/people.js';
 import { Group } from 'three';
 
 const SHOES = ['#4a3626', '#5a4330', '#6b4a35'], SK = ['#c08b69', '#b07a5a', '#9c6a4c', '#86583e', '#a8714f'];
 const OLD = {
   skin: SK, hair: ['#15110e', '#1c1511', '#241a13'], grey: ['#6f6a66', '#a9a49d'],
-  mix: { thobe: 0.75, robe: 0.1, ihram: 0.15 }, poses: { walk: 0.5, stand: 0.42, sitCross: 0.08 }, groups: { pair: 0.25 },
+  mix: { gownMan: 0.42, gown: 0.3, kilt: 0.18, kiltBoy: 0.05, gownGirl: 0.05 }, poses: { walk: 0.5, stand: 0.42, sitCross: 0.08 }, groups: { family: 0.14, pair: 0.3 },
   colors: {
-    thobe: { top: ['#d8ccb0', '#c9b892', '#b58a5e', '#8f3f2c', '#3f5570', '#a98f62', '#e2d8c2', '#6d4a34'], acc2: ['#17120f', '#221a14', '#1b1511', '#c9b892'], shoe: SK },
-    robe: { top: ['#e2d8c2', '#d8ccb0'], acc: ['#7a2f24', '#2f4a68', '#5a3a28'], acc2: ['#c9a24a', '#17120f'], shoe: SHOES },
-    ihram: { top: ['#cdbd98', '#b8a27a', '#d8ccb0'], bottom: ['#cdbd98', '#a98f62', '#7a5a3c'], shoe: SK },
+    gownMan: { top: ['#d8ccb0', '#c9b892', '#b58a5e', '#7e3a2a', '#44566b', '#a98f62', '#e2d8c2', '#6d4a34'], acc: ['#e2d8c2', '#7a2f24', '#2f4a68', '#c9b892'], acc2: ['#7a2f24', '#c9a24a', '#3b2c20', '#2f4a68'], shoe: SHOES },
+    gown: { top: ['#c9b892', '#8f3f2c', '#3f5570', '#b07a4a', '#e2d8c2', '#7d6a3a', '#5a3040'], acc: ['#e2d8c2', '#d2b26a', '#7a2f24', '#2f4a68'], acc2: ['#c9a24a', '#7a2f24', '#2f4a68'], shoe: SHOES },
+    kilt: { top: ['#d8ccb0', '#b8a27a', '#a98f62', '#8a6a48'], acc: ['#c9b892', '#6d4a34', '#e2d8c2'], acc2: ['#5a3a28', '#3b2c20'], shoe: SHOES },
+    kiltBoy: { top: ['#d8ccb0', '#b8a27a'], acc: ['#c9b892'], acc2: ['#5a3a28'], shoe: SK },
+    gownGirl: { top: ['#d8ccb0', '#b58a5e', '#8f3f2c'], acc: ['#e2d8c2', '#c9a24a'], acc2: ['#5a3a28'], shoe: SK },
   },
 };
 export function makeFolk(c) {
@@ -21,10 +23,12 @@ export function makeFolk(c) {
     const m = makePeople({ points: P, palette: 'city', seed: 1250, camera: c.eye, move: false, still: ctx.STILL, mix: { manteau: 0.34, chador: 0.16, shirt: 0.22, jacket: 0.14, tshirt: 0.06, boy: 0.04, girl: 0.04 } }); return wrap([m]);
   }
   const put = (n, f) => { for (let i = 0; i < n; i++) { const [x, z, r] = f(i); P.push(at(x, z, r ?? R() * 6.28)); } };
-  put(8, (i) => [57 + i * 1.95 + (R() - 0.5), (i % 2 ? 1 : -1) * (1.2 + R() * 0.7), 4.7 + (R() - 0.5)]); put(6, () => [-55.5 - R() * 3, -6 + R() * 12, 4.7]); put(7, (i) => [-6 + i * 2 + R(), 58 + R() * 6, 3.1 + (R() - 0.5)]); put(6, () => [-19 + R() * 7, 66 + R() * 2.4, 2.6]);
+  put(8, (i) => [57 + i * 1.95 + (R() - 0.5), (i % 2 ? 1 : -1) * (1.2 + R() * 0.7), 4.7 + (R() - 0.5)]); put(6, () => [-55.5 - R() * 3, -6 + R() * 12, 4.7]); for (const [x, z, r, of] of [[-4.6, 57.6, 0.9, 'gownMan'], [-3.7, 58.2, 4.1, 'gown'], [-5.0, 58.7, 1.9, 'gownGirl'], [4.9, 58.4, 5.2, 'gownMan'], [4.0, 59.1, 2.2, 'gownMan'], [0.5, 55.6, 3.14, 'gown'], [7.8, 60.4, 3.6, 'kilt']]) P.push(at(x, z, r, { outfit: of })); put(6, () => [-19 + R() * 7, 66 + R() * 2.4, 2.6]);
+  const ring = (x, z, n, mix) => { const a0 = R() * 6.28; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.28 + (R() - 0.5) * 0.4, r = 0.62 + n * 0.09; P.push(at(x + Math.sin(a) * r, z + Math.cos(a) * r, a + Math.PI + (R() - 0.5) * 0.5, { outfit: mix[i % mix.length], pose: 'stand' })); } };
+  for (const [x, z, n, m] of [[-24, 62, 3, ['gownMan', 'gownMan', 'kilt']], [20, 65, 4, ['gown', 'gownGirl', 'gown', 'kiltBoy']], [88, 12, 3, ['gownMan', 'gown', 'gownMan']], [103, 44, 4, ['gownMan', 'kilt', 'gownMan', 'gown']], [60, 108, 4, ['gown', 'gown', 'kiltBoy', 'gownMan']], [84, 124, 3, ['kilt', 'kilt', 'gownMan']], [44, 126, 3, ['gown', 'gownGirl', 'gown']], [503.5, -241.5, 3, ['gownMan', 'gownMan', 'gown']], [507, -233, 2, ['gown', 'gown']]]) ring(x, z, n, m);
   put(9, () => [86 + R() * 14, 10 + R() * 14, 4.7]); put(16, (i) => [100 + i * 6 + R() * 3, -8 - i * 6 + R() * 4, i % 3 ? 4 : 0.9]); put(14, () => [98 + R() * 34, 76 + R() * 40]); put(8, () => [-14 + R() * 20, -72 - R() * 8, 0]); put(6, () => [136 + R() * 40, -146 + R() * 14]);
-  for (const [x, z] of [[-1.7, 53.6], [1.7, 53.6], [80.5, 19.4], [80.5, 27.6]]) P.push(at(x, z, x > 60 ? 1.6 : 0, { pose: 'stand', outfit: 'thobe' }));
-  // walkers on the processional way and in the great court
+  for (const [x, z] of [[-1.7, 53.6], [1.7, 53.6], [80.5, 19.4], [80.5, 27.6]]) P.push(at(x, z, x > 60 ? 1.6 : 0, { pose: 'stand', outfit: 'gownMan' }));
+  // walkers, some with children, on the processional way and in the great court
   const a = makePeople({ points: P, palette: OLD, seed: 1251, camera: c.eye, move: false, still: ctx.STILL }), b = makePeople({ count: 26, area: { poly: [[96, 40], [150, 60], [150, 130], [96, 130]] }, palette: OLD, poses: { walk: 0.8, stand: 0.2 }, seed: 1252, camera: c.eye, still: ctx.STILL, ground: (x, z) => L.height(x, z) });
   return wrap([a, b]);
 }

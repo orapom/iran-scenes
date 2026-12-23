@@ -15,10 +15,12 @@ export const RING_GATES = [   // where the ring wall opens: at a point, how wide
   { id: 'bench-a', at: [-9.3, 72.5], w: 1.4, tower: 0, room: [-14, -4.6] }, { id: 'bench-b', at: [7.6, 72.5], w: 1.4, tower: 0, room: [3.4, 11.8] },   // (into the rooms, on the level of the court)
 ];
 // the wall of the holy quarter (temenos): its middle line, gates; `gone` stretches are lost today
-export const TEMENOS = [[-216, -150], [-210, -157], [-195, -160], [-120, -178], [-40, -196], [25, -205], [110, -201], [190, -200.5], [203, -197], [214, -186], [219, -171], [218.3, -123], [214.4, -101], [211.7, -34], [207, 32], [205, 66], [206, 110], [203, 142], [190, 161], [152.8, 175.3], [110, 183], [60, 192], [10, 189], [-60, 184], [-150, 178], [-225, 174], [-231, 150], [-228, 80], [-222, -20], [-218, -100]];
+export const TEMENOS = [[-216, -149], [-212, -154], [-205, -156.5], [-195, -160.5], [-167.5, -168.7], [-150, -174.4], [-130, -178.4], [-105, -184.4], [-80, -187.5], [-50, -191.8], [0, -203.7], [60, -203.7], [100, -201.5], [150, -200.6], [188, -201.5], [200, -199.4], [208, -195.6], [215, -189.8], [219.6, -181], [220.4, -171], [218.3, -123], [214.4, -101], [211.7, -34], [207, 32], [205, 66], [206, 110], [203, 142], [190, 161], [152.8, 175.3], [110, 183], [60, 192], [10, 189], [-60, 184], [-150, 178], [-225, 174], [-231, 150], [-228, 80], [-222, -20], [-218, -100]];
 // a thinner wall along the inside of its south-east stretch
 export const INNER = [[202, -109], [201.4, -40], [199.4, 0], [197.2, 50]];
-export const TEMENOS_GATES = [{ id: 'temenos-ne', at: [25, -205], w: 4, tower: 6 }, { id: 'royal-passage', at: [218.3, -123], w: 4.5, tower: 9 }, { id: 'susa', at: [10, 189], w: 4, tower: 6 }];
+export const TEMENOS_GATES = [{ id: 'temenos-ne', at: [25.8, -203.7], w: 4.2, tower: 6.2, deep: 16.4, off: 1.6 }, { id: 'royal-passage', at: [217.8, -121.4], w: 2.6, tower: 7, deep: 16, off: 1 }, { id: 'nur-kiprat', at: [212.4, -42.4], w: 10.8, bare: true }, { id: 'susa', at: [9.6, 189], w: 3, tower: 5.8, deep: 16.4, off: 1.8 }];
+// two walls that run out from the Susa gate, either side of its road (on the plan; [x, from z, to z, thickness])
+export const OUTWORKS = [[4.9, 195, 205.2, 2.6], [13.3, 195, 212.8, 2]];
 // the outer wall of the city, about 4.6 km round (from the map); gates
 export const OUTER = [[-213, -345], [-239, -287], [-312, -229], [-385, -213], [-408, -205], [-450, -119], [-457, -36], [-447, 54], [-422, 225], [-374, 375], [-339, 418], [-295, 427], [-142, 438], [15, 444], [251, 447], [353, 415], [476, 353], [589, 290], [651, 227], [692, 173], [742, 71], [753, -1], [763, -75], [759, -207], [733, -319], [682, -456], [642, -524], [547, -531], [465, -516], [395, -474], [328, -447], [207, -434], [155, -409], [20, -385], [-110, -365]];
 export const OUTER_GATES = [{ id: 'royal-gateway', at: [728, -332], w: 5, tower: 9 }];
@@ -27,7 +29,7 @@ export const OUTER_GATES = [{ id: 'royal-gateway', at: [728, -332], w: 5, tower:
 export const SITES = {
   napirisha: { at: [-85, -60], rot: 15 }, kiririsha: { at: [-98, -62], rot: 0 },
   east: { at: [120, -192], rot: 7 }, hishmitik: { at: [-104, -164], rot: -9 },
-  royalTemple: { at: [93, 30], rot: 4 }, west: { at: [-90, 82], rot: 5 }, nurKiprat: { at: [205, -15], rot: 0 },
+  royalTemple: { at: [93, 30], rot: 4 }, west: { at: [-90, 82], rot: 5 }, nurKiprat: { at: [213.6, -42.4], rot: 2 },
   palace1: { at: [444, -261], rot: -22.7 }, palace2: { at: [380, -427], rot: -24 }, palace3: { at: [601.5, -474.6], rot: -21 }, palace1n: { at: [426, -291], rot: -22.7 }, piers: { at: [626, -352], rot: -24 }, nusku: { at: [590, -80], rot: -4 },
   eastHouse: { at: [184, -25], rot: -2.5 },
   reservoir: { at: [-418, 170], rot: 0 },
@@ -36,9 +38,9 @@ export const SITES = {
 export const PADS = [[485, -250, 62], [430, -390, 78], [637, -440, 78], [645, -330, 36], [610, -45, 46], [-420, 170, 34], [728, -332, 34], [500, 560, 30], [300, -160, 60]];
 // paved ways of the old city: [from, ..., to], width
 export const WAYS = [
-  { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [218.3, -123], [150, -60], [112, 0], [90, 25.9]], w: 7 },
-  { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25, -205]], w: 4.5 },
-  { id: 'north-east', line: [[25, -200], [4, -130], [-2.5, -86]], w: 4 },
+  { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [217.8, -121.4], [150, -60], [112, 0], [90, 25.9]], w: 7 },
+  { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25.8, -203.7]], w: 4.5 },
+  { id: 'north-east', line: [[25.8, -200], [4, -130], [-2.5, -86]], w: 4 },
   { id: 'susa-way', line: [[10, 189], [4, 130], [1, 78]], w: 4.5 },
   { id: 'east-temples', line: [[150, -60], [158, -110], [165, -150]], w: 3.5 },
   { id: 'west-temple', line: [[-82, 105], [-40, 92], [-16.5, 78]], w: 3 },

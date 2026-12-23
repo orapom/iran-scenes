@@ -117,3 +117,5 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Elevation: Terrarium tiles (SRTM and others), zoom 13 | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | the land over 7.2 km (2026-12-23) |
 | Map data, ODbL 1.0 (river Dez, way 403231758; paths, car park, small temples) | https://www.openstreetmap.org/way/403231758 | river outline, paths, today's buildings (2026-12-23) |
 | Encyclopaedia article on the site (search summary only; the page refuses automated reading) | https://www.iranicaonline.org/articles/coga-zanbil/ | rooms of the first stage, Temples A and B, contents of the stores (2026-12-23) |
+| Statue of queen Napirasu, wife of Untash-Napirisha (museum text and photographs on a history site) | https://www.livius.org/pictures/iran/susa/susa-museum-pieces/susa-statue-of-queen-napirasu-wife-of-untas-napirisa/ | dress: short-sleeved gown, long flared fringed skirt (2026-12-23) |
+| Museum record, stele of Untash-Napirisha (Sb 12) | https://collections.louvre.fr/en/ark:/53355/cl010174487 | dress of king, queen and priestess; brought from Chogha Zanbil (2026-12-23) |

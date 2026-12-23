@@ -20,6 +20,7 @@ import { makeRiver } from './chogha-zanbil/river.js';
 import { makeFires } from './chogha-zanbil/fires.js';
 import { makeCamp } from './chogha-zanbil/camp.js';
 import { makeGuardians } from './chogha-zanbil/guardians.js';
+import { aimLamps } from './chogha-zanbil/lamps.js';
 import { Footing } from './chogha-zanbil/footing.js';
 import { OUTER } from './chogha-zanbil/plan.js';
 
@@ -46,7 +47,7 @@ function* build(ctx) {
   const earth = T('earth', () => groundMaterial({ era })); yield;
   { const it = landMeshes(L, earth); for (;;) { const r = T('ground', () => it.next()); if (r.done) { scene.add(r.value); break; } yield; } }
   // what stands on it, one thing after another
-  const parts = [], city = { ctx, era, L, feet, brick, eye: new Vector3(...VIEW.wide.pos), R: ctx.rng(1250), night: { value: 0 } };
+  const parts = [], city = { ctx, era, L, feet, brick, eye: new Vector3(...VIEW.wide.pos), R: ctx.rng(1250), night: { value: 0 }, lamps: [] };
   const mods = [];
   for (const [k, f] of old ? OLD : NOW) { mods.push(T(k, () => f(city))); yield; }
   for (const o of mods) if (o) { scene.add(o); parts.push(o); }
@@ -74,7 +75,7 @@ function* build(ctx) {
       if (window.__cz?.cam) { cam.pos.fromArray(window.__cz.cam[0]); cam.look.fromArray(window.__cz.cam[1]); fov = window.__cz.cam[2] || 60; camera.position.copy(cam.pos); }
       if (Math.abs(camera.fov - fov) > 0.01 || camera.far < 9000) { camera.far = 9000;   // (the plain beyond the river)
         camera.fov = fov; camera.updateProjectionMatrix(); }
-      for (const p of parts) p.userData.update?.(t, dt, camera);
+      for (const p of parts) p.userData.update?.(t, dt, camera); aimLamps(city.lamps, camera.position);
       // the shadows follow the visitor; from the set view they lie on the ziggurat
       if (camera.position.distanceTo(cam.pos) < 3 && !window.__cz?.cam) want.set(20, 0, 20); else { camera.getWorldDirection(want).setY(0).normalize().multiplyScalar(70).add(camera.position).setY(0); if (Math.max(Math.abs(camera.position.x), Math.abs(camera.position.z)) < 75) want.multiplyScalar(0.3); }
       if (want.distanceTo(focus) > 28) { focus.copy(want); stale = Math.max(stale, 1); }
@@ -87,7 +88,7 @@ function* build(ctx) {
       sun.color.copy(warm).lerp(moon, night); sun.intensity = MathUtils.lerp(4.1, 0.95, night);
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), MathUtils.lerp(0.42, 0.15, night)); lights.hemi.groundColor.set(night > 0.5 ? 0x3a2c22 : 0xb98d66);
       lights.hemi.intensity = MathUtils.lerp(1.45, 0.75, night); lights.back.intensity = MathUtils.lerp(0.25, 0.05, night); lights.key.intensity = 0;
-      U.uHaze.value.copy(col.sky3).lerp(hazeDay, 0.45 * (1 - night)); U.uHazeK.value = MathUtils.lerp(0.00042, 0.0004, night); scene.fog.density = MathUtils.lerp(0.0004, 0.0004, night);
+      U.uHaze.value.copy(col.sky3).lerp(hazeDay, 0.3 * (1 - night)).multiplyScalar(1 + 0.28 * (1 - night)); U.uHazeK.value = MathUtils.lerp(0.00062, 0.0004, night); scene.fog.density = MathUtils.lerp(0.0004, 0.0004, night);
     },
   };
 }

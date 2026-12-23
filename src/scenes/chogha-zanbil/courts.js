@@ -12,13 +12,14 @@ export const meta = {
   id: 'chogha-zanbil/courts', name: { fa: 'حیاط‌ها، سکوها و محراب‌ها', en: 'Courts, platforms and altars' }, kind: 'building-part', place: 'chogha-zanbil', made: 'code',
   size: { w: 192, d: 170, h: 2 }, sources: ['NOTES.md#courts'], budget: { tris: 30000 },
 };
+import { altar } from './altar.js';
 export const ALTARS = [[-15.5, 62.5], [-63.5, -8.5], [14, -66]];
 export function makeCourts(c) {
   const { feet, L, brick, era } = c, now = era === 'today', m = new Mason(feet, 40), G = new Group(); G.name = 'courts';
   // the pavement, in 4 m squares, those on the edge running in under the walls; a gentle unevenness is in the material
   m.quiet = true; for (let x = -104; x < 88; x += 4) for (let z = -88; z < 88; z += 4) { if (Math.abs(x + 2) < 49 && Math.abs(z + 2) < 49) continue; if ([[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]].some(([a, b]) => inside(HOLLOW, x + a, z + b))) m.box(x, x + 4, -0.3, 0, z, z + 4, { faces: 't', mat: M.pave }); } m.quiet = false;
   m.mat = M.brick;
-  for (const [x, z] of ALTARS) m.turned(x, z, now ? [[3.2, 0], [3.2, 0.42], [2.75, 0.42], [2.75, 0.5], [2.6, 0.5], [2.6, 1.5], [0, 1.52]] : [[3.2, 0], [3.2, 0.45], [2.7, 0.45], [2.62, 1.9], [2.75, 1.9], [2.75, 2.1], [0, 2.1]], { seg: 40, hard: true });
+  for (const [x, z] of ALTARS) altar(m, x, z, now);
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
   for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(57.6 + i * 1.95, 58.9 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
   m.turned(64.1, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 64.1, 0, now ? 0.62 : 0.9, now);

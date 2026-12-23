@@ -31,7 +31,7 @@ export function makeLand(era) {
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
     // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
     const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z);
-    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42); h += bad * (b * 19 - 13.5 - 2.2 * ridged(a2, wx * 0.021, wz * 0.021, 2)); }
+    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42); h += bad * (b * 27 - 17 - 4.5 * ridged(a2, wx * 0.021, wz * 0.021, 3)); }
     return valley(x, z, h);
   };
   const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);
@@ -59,6 +59,7 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
     if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
+    if (edge && z > 72 && z < 77.2 && ((x > -15 && x < -3.6) || (x > 2.4 && x < 12.8))) y = -8;   // (under the two rooms in the ring wall and the masonry round them)
     y ??= L.land(x, z, st < 12);
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
     P[q] = x; P[q + 1] = y; P[q + 2] = z;

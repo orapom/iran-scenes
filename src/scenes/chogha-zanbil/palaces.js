@@ -9,6 +9,7 @@ import { levelOf } from './temples.js';
 import { SITES } from './plan.js';
 import { PALACE1, PALACE1N, PALACE2, PALACE3, PIERS } from './palace-plans.js';
 import { solo } from './solo.js';
+import { lamp } from './lamps.js';
 import { furnishRooms, leaves, stoops } from './furnish.js';
 
 export const meta = {
@@ -33,6 +34,7 @@ function tomb(m, t, now) {
   m.at(x, s1 + 0.5, 90); m.vault(0, L, DEEP, 2.1, { kind: 'point', rise: 4.0, k: 16, mat: M.brick, ao: 0.42, n: 3 }); m.box(L, L + 0.2, DEEP, DEEP + 4.2, -2.1, 2.1, { faces: 'W', mat: M.brick, ao: 0.4 }); m.box(-0.5, L + 0.3, DEEP - 0.3, DEEP + 4.4, -2.3, 2.3, { faces: 'EWSNt', mat: M.brick, ao: 0.4 }); m.box(0, L, DEEP - 0.2, DEEP, -2.1, 2.1, { faces: 't', mat: M.pave, ao: 0.45 });
   m.quiet = q; m.back();
   m.on('tomb', () => m.each((g, f) => { g.box(f, x - 0.5, x + 0.5, s1, s1 + 0.55, DEEP); g.box(f, x - 1.75, x + 1.75, s1 + 0.5, s1 + 0.5 + L, DEEP); g.over(f, x - 0.5, x + 0.5, s1, s1 + 0.5, DEEP + 1.95, DEEP + 5); }));
+  if (!now) { m.dy += DEEP; lamp(m, x - 2.0, s1 + 2.6, -90, 1.5, 7); if (!t.short) lamp(m, x + 2.0, s1 + 8, 90, 1.5, 7); m.dy -= DEEP; }
   // the platforms: one had two couches of brick under gypsum
   const e = s1 + 0.5 + L; m.on('tomb', () => { m.box(x - 1.7, x + 1.7, DEEP, DEEP + 0.34, e - 2.3, e - 0.2, { mat: M.gypsum, ao: 0.5 }); });
 }
@@ -40,14 +42,15 @@ function tomb(m, t, now) {
 export function makePalaces(c) {
   const { feet, L, brick, era } = c, now = era === 'today', G = new Group(); G.name = 'palaces';
   for (const [id, plan, h, low] of PALACES) {
-    const m = new Mason(feet, 500), s = SITES[id]; m.dy = levelOf(L, id, plan) + 0.2; m.at(s.at[0], s.at[1], s.rot);
+    const m = new Mason(feet, 500), s = SITES[id]; m.dy = levelOf(L, id, plan) + (now ? 0.27 : 0.2); m.at(s.at[0], s.at[1], s.rot);
     // the floors over the graves are cut where their stairs go down
     const P = blockPlan(plan); if (id === 'palace1') P.rooms = P.rooms.flatMap((r) => { let l = [r]; for (const t of TOMBS) l = l.flatMap((q) => split(q, t.x - 0.62, t.x + 0.62, t.z0 - 5, t.z0)); return l; });
     raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4, bays: 4.4 });
     if (id === 'palace1') for (const t of TOMBS) tomb(m, t, now);
     if (!now && id !== 'piers') { furnishRooms(m, { ...plan, rooms: plan.rooms.filter(({ r }) => (r[2] - r[0]) * (r[3] - r[1]) > 11) }, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? [...TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]), [38.6, 8, 41, 10.3]] : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
+    if (!now && id === 'piers') stoops(m, P, feet.g);
     for (const r of plan.rooms) if (r.open && r.name) { const [a, b, d, e] = r.r; m.turned((a + d) / 2, (b + e) / 2, [[1.5, 0.02], [1.5, now ? 0.2 : 0.4], [0, now ? 0.2 : 0.4]], { mat: M.brick, hard: true }); }
-    m.back(); m.dy = 0; G.add(m.mesh(brick, id));
+    m.back(); m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, id));
   }
   return G;
 }

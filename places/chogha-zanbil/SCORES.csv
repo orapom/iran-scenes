@@ -97,3 +97,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:07,c98f976,4,after,tombs,complete,5.5,5,60,claude-opus-5-6,none,code,0,empty clean vault and only one tomb shown
 2026-12-23T04:07,c98f976,4,after,guardians,complete,5,5,70,claude-opus-5-6,none,code,0,even turquoise bull with column legs
 2026-12-23T04:07,c98f976,4,after,people and camp,complete,5,4,60,claude-opus-5-6,none,code,0,generic modern-looking robes and no women
+2026-12-23T04:35,4b1a1c8,5,after,whole,today,6,6.5,85,claude-opus-5-6,none,code,0,low sun drawn in a frame that looks north
+2026-12-23T04:35,4b1a1c8,5,after,ziggurat,today,6,7,92,claude-opus-5-6,none,code,0,clean box edges and even new-looking brick
+2026-12-23T04:35,4b1a1c8,5,after,gates and stairs,today,6,6.5,90,claude-opus-5-6,none,code,0,steps and tower tops too regular
+2026-12-23T04:35,4b1a1c8,5,after,ring wall and courts,today,5.5,6,80,claude-opus-5-6,none,code,0,ring wall a row of clean boxes
+2026-12-23T04:35,4b1a1c8,5,after,temples,today,5.5,6,85,claude-opus-5-6,none,code,0,smooth dune-like wall tops
+2026-12-23T04:35,4b1a1c8,5,after,temenos wall,today,5.5,6,80,claude-opus-5-6,none,code,0,north-west stretch 2-3.5 m off the plan
+2026-12-23T04:35,4b1a1c8,5,after,outer wall and royal quarter,today,5,6.5,75,claude-opus-5-6,none,code,0,walls are flat-topped slabs with one height
+2026-12-23T04:35,4b1a1c8,5,after,ground and plants,today,5,5.5,75,claude-opus-5-6,none,code,0,blotch pattern and hard horizon edge
+2026-12-23T04:35,4b1a1c8,5,after,night light,today,6.5,6.5,85,claude-opus-5-6,none,code,0,light too even and no lamp falloff
+2026-12-23T04:35,4b1a1c8,5,after,whole,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,bare plaster and brick without wear or life
+2026-12-23T04:35,4b1a1c8,5,after,ziggurat,complete,5.5,6.5,88,claude-opus-5-6,none,code,0,no plinth at the foot of each stage
+2026-12-23T04:35,4b1a1c8,5,after,gates and stairs,complete,6,6.5,88,claude-opus-5-6,none,code,0,one repeated tile pattern on every gate
+2026-12-23T04:35,4b1a1c8,5,after,ring wall and courts,complete,5.5,6.5,82,claude-opus-5-6,none,code,0,open seams and wood grain in the wall rooms
+2026-12-23T04:35,4b1a1c8,5,after,temples,complete,5,6,82,claude-opus-5-6,none,code,0,blank walls and empty courts
+2026-12-23T04:35,4b1a1c8,5,after,temenos wall,complete,5.5,6,82,claude-opus-5-6,none,code,0,gate outworks and projecting towers of the plan missing
+2026-12-23T04:35,4b1a1c8,5,after,outer wall and royal quarter,complete,5,6,72,claude-opus-5-6,none,code,0,closed blocks with bare roofs and gaps in crenels
+2026-12-23T04:35,4b1a1c8,5,after,ground and plants,complete,5,5,75,claude-opus-5-6,none,code,0,same blotched ground as the ruin
+2026-12-23T04:35,4b1a1c8,5,after,night light,complete,6,5.5,85,claude-opus-5-6,none,code,0,glow without visible flames in the palace court
+2026-12-23T04:35,4b1a1c8,5,after,interiors,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,nearly empty rooms with stretched plaster
+2026-12-23T04:35,4b1a1c8,5,after,tombs,complete,5.5,6.5,75,claude-opus-5-6,none,code,0,uniform brick and one plain slab
+2026-12-23T04:35,4b1a1c8,5,after,guardians,complete,5.5,6,70,claude-opus-5-6,none,code,0,tube legs and no glaze wear
+2026-12-23T04:35,4b1a1c8,5,after,people and camp,complete,4.5,4.5,60,claude-opus-5-6,none,code,0,one robe for all and no women

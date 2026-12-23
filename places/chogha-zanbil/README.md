@@ -65,11 +65,11 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | shared measures of both | `ziggurat-measures.js` |
 | the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |
 | the Dez river and its woods | `river.js` |
-| courts, altars, platforms, reservoir; jars | `courts.js`, `vessels.js` |
+| courts, platforms, reservoir; round altars; jars | `courts.js`, `altar.js`, `vessels.js` |
 | three enclosure walls and gates | `enclosures.js` |
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
 | tents, huts, kiln, signs | `camp.js` |
-| fire bowls, lamp housings | `fires.js` |
+| fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
 | land from elevation data; ground; scrub, stones, palms | `land.js`, `dem.js`, `ground-material.js`, `scrub.js` |
 | brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
@@ -90,7 +90,10 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - Three doorways of today's ruins cannot be stepped through.
-- Clothing is the library's plain long robe, not a study of Elamite dress; no women in the complete era yet.
+- Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
+- Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by
+  Palaces I and III. What they are is not known.
+- By the project's rule the sun stays in the frame, though the opening view looks north.
 
 ## Frame time
 Headless on the shared, loaded machine (23 Dec 2026, three browsers open): 4-10 ms at 1280×800, 12-14 ms at 2560×1600, which is over the

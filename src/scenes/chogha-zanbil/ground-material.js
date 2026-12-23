@@ -13,7 +13,7 @@ const HALF = 256, S = 1024;
 function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / (2 * HALF);
   g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
-  const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); P.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + HALF) * k, (z + HALF) * k)); if (close) g.closePath(); g.stroke(); };
+  const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); const q = P.map(([x, z]) => [(x + HALF) * k, (z + HALF) * k]), n = q.length; g.moveTo(...q[0]); if (close || n < 3 || !blur) q.forEach((v) => g.lineTo(...v)); else { for (let i = 1; i < n - 1; i++) g.quadraticCurveTo(...q[i], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); g.lineTo(...q[n - 1]); } if (close) g.closePath(); g.stroke(); };
   if (era === 'today') {
     // the trodden paths of the photograph from the mound (w36): from the sunken court north to the gap by the ravine, and a fork
     line([[-70, -95], [-40, -120], [-8, -150], [12, -182], [26, -206], [34, -240]], 4.2, '#900000', 2); line([[12, -182], [24, -160], [50, -140], [72, -108], [84, -80]], 3.2, '#800000', 2); line([[26, -206], [70, -196], [130, -178]], 2, '#600000', 2); line([[-200, -70], [-120, -96], [-70, -95]], 2.6, '#600000', 3);
@@ -58,12 +58,13 @@ export function groundMaterial({ era = 'today' } = {}) {
         soil = mix(soil, vec3(0.20, 0.235, 0.085) * (0.6 + 0.8 * C.r), gn * 0.5 * smoothstep(0.35, 0.62, C.g * 0.5 + D.g * 0.5));
         soil = mix(soil, vec3(0.31, 0.27, 0.165), smoothstep(400.0, 2600.0, dist) * 0.45);
         // spring grass: long yellow drifts gone dry, green where water stands (photo w36), none of it on the bare pale crust
-        float veg = A.a * 0.35 + A2.a * 0.25 + A3.r * 0.2 + E.a * 0.2, tx = mix(0.55, smoothstep(0.25, 0.7, C.g * 0.6 + D.b * 0.4), near), keep = (1.0 - mk.r) * (1.0 - steep) * (1.0 - mk.g);
+        vec2 dp = vec2(p.x * 0.88 + p.y * 0.47, p.y * 0.88 - p.x * 0.47) + (vec2(A2.r, A2.a) - 0.5) * 26.0; vec4 Dr = texture2D(uD, dp * vec2(0.0035, 0.0125)), Dp = texture2D(uD, p * 0.0026 + 0.15);   // long drifts, and broad stretches with more or less of it
+        float veg = Dr.a * 0.36 + A.a * 0.14 + A2.a * 0.2 + E.a * 0.12 + Dp.r * 0.18, tx = mix(0.55, smoothstep(0.25, 0.7, C.g * 0.6 + D.b * 0.4), near), keep = (1.0 - mk.r) * (1.0 - steep) * (1.0 - mk.g);
         soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.52, 0.40, veg) * 0.55);
-        soil = mix(soil, vec3(0.47, 0.355, 0.155) * (0.72 + 0.5 * C.r), smoothstep(0.50, 0.60, veg) * keep * (0.4 + 0.35 * tx));
-        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.575, 0.67, veg + (B.a - 0.5) * 0.12) * keep * (0.4 + 0.45 * tx));
+        soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.47, 0.55, veg) * keep * (0.5 + 0.4 * tx));
+        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.585, 0.65, veg + (B.a - 0.5) * 0.16) * keep * (0.4 + 0.45 * tx));
         // trodden ways: paler and smooth
-        float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.52, 0.40, 0.285) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.75); gStone *= 1.0 - tr;
+        float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.58, 0.455, 0.335) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.9); gStone *= 1.0 - tr;
         gPave = 0.0;
         if (mk.g > 0.05) { vec2 q = p / 0.38, fr = abs(fract(q) - 0.5); float w = fwidth(q.x) + fwidth(q.y), j = (1.0 - smoothstep(0.02, 0.05 + w, 0.5 - max(fr.x, fr.y))) * (1.0 - smoothstep(0.3, 1.0, w));
           vec3 b = mix(vec3(0.50, 0.32, 0.205), vec3(0.64, 0.45, 0.31), hash12(floor(q))) * (0.8 + 0.4 * B.r); b = mix(b, vec3(0.42, 0.30, 0.21), j * 0.7); b = mix(b, soil, 0.25 + 0.4 * smoothstep(0.5, 0.7, B.a));

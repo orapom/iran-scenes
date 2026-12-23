@@ -46,12 +46,12 @@ export function makeTemples(c) {
     const m = new Mason(feet, 300 + ids.length);
     for (const [id, plan, site, h, low] of TEMPLES) if (ids.includes(id)) {
       const s = SITES[site]; m.dy = HOLLOWED.has(id) ? 0 : levelOf(L, site, plan) + 0.12; m.at(s.at[0], s.at[1], s.rot);
-      const B = blockPlan(plan); raise(m, B, { era, h, low, base: -1.4, inner: M.gypsum, lamp: 0.35, inLamp: 0.5, crenIn: id === 'nusku' }); furnish(m, plan, now); if (!now) { furnishRooms(m, plan, { kind: id === 'east-house' ? 'palace' : 'temple', seed: id.length }); leaves(m, plan, B.solid); stoops(m, B, feet.g); }
-      if (!now && id === 'nur-kiprat') for (const [y0, y1, t] of [[7.4, 8.6, M.plaque], [8.6, 9.6, M.blue], [9.6, 10.6, M.green]]) m.box(-7.06, 7.06, y0, y1, -9.06, 9.06, { mat: t, faces: 'EWSN', solid: false });
+      const B = blockPlan(plan); raise(m, B, { era, h, low, base: -1.4, inner: M.gypsum, lamp: 0.35, inLamp: 0.5, crenIn: id === 'nusku' }); if (id !== 'nur-kiprat') furnish(m, plan, now); if (!now) { furnishRooms(m, plan, { kind: id === 'east-house' ? 'palace' : 'temple', seed: id.length }); leaves(m, plan, B.solid); stoops(m, B, feet.g); }
+      if (!now && id === 'nur-kiprat') for (const [y0, y1, t] of [[7.4, 8.6, M.plaque], [8.6, 9.6, M.blue], [9.6, 10.6, M.green]]) m.box(-4.46, 4.46, y0, y1, -5.56, 5.56, { mat: t, faces: 'EWSN', solid: false });
       if (!now && id !== 'nur-kiprat' && id !== 'east-house') for (const [x0, z0, x1, z1] of plan.outer.slice(0, 4)) m.box(x0 - 0.03, x1 + 0.03, h - 1.05, h - 0.75, z0 - 0.03, z1 + 0.03, { mat: M.blue, faces: 'EWSN', solid: false });
       m.back();
     }
-    m.dy = 0; G.add(m.mesh(brick, `temples-${ids[0]}`));
+    m.dy = 0; c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, `temples-${ids[0]}`));
   };
   group(['napirisha', 'kiririsha', 'ishnikarab']); group(['east']); group(['hishmitik']); group(['small-se', 'west', 'nur-kiprat', 'east-house']); group(['nusku']);
   return G;

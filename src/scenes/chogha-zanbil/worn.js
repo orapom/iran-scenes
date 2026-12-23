@@ -21,8 +21,8 @@ export function worn(m, [x0, z0, x1, z1], o) {
   // how whole the wall is above a point: 0 at its edge, 1 well inside
   const whole = (x, z) => { let d = 0.5; for (const r of [0.06, 0.16, 0.32]) { for (let i = 0; i < 8; i++) if (!inside(x + DIRS[i][0] * r, z + DIRS[i][1] * r)) { d = r * 0.8; break; } if (d < 0.5) break; } return d >= 0.5 ? 1 : Math.sqrt(d / 0.5); };
   const top = (x, z) => {
-    const [wx, wz] = m.world(x, z), k = 0.78 + 0.42 * fbm2(n1, wx * 0.11, wz * 0.11, 2) + 0.16 * n2(wx * 0.55, wz * 0.55), full = Math.max(0.12, (h - foot) * clamp(k, 0.3, 1.25));
-    return foot + full - Math.min(0.26, full * 0.35) * (1 - whole(x, z)) + 0.05 * n1(wx * 1.9, wz * 1.9) + 0.09 * Math.max(0, n2(wx * 0.8 + 9, wz * 0.8));
+    const [wx, wz] = m.world(x, z), k = 0.76 + 0.5 * fbm2(n1, wx * 0.11, wz * 0.11, 2) + 0.34 * n2(wx * 0.035 + 3, wz * 0.035) + 0.2 * n2(wx * 0.55, wz * 0.55), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
+    return foot + full - Math.min(0.42, full * 0.5) * (1 - whole(x, z)) + 0.05 * n1(wx * 1.9, wz * 1.9) + 0.09 * Math.max(0, n2(wx * 0.8 + 9, wz * 0.8));
   };
   const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
   const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };

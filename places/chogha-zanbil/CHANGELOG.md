@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6: lamplit rooms, a peopled city, the temenos gates, a drier plain
+- `complete`: women, children and workmen beside the men, in dress after the queen's statue (NOTES.md#dress; new outfits in the shared people library), in
+  groups that face each other, none in front of the gate's stair. Every room has oil lamps whose light falls off; gypsum walls with grime and trowel marks.
+- `complete`: each stage stands on a plinth (w19); the slits of sky under the crenels are closed.
+- Both: the temenos on the plan's line in the north; its towers had stood on the inside and now stand outside; gates as deep as on the plan; the two walls before
+  the Susa gate; the tower of Nur-kiprat moved to the gate in the south-east wall (inferred). Round altars with their steps and niche (w32).
+- `today`: ruined walls of uneven height, the ring wall crumbling except where it was restored; courses that sag; the plain with long drifts of dry grass, clearer
+  paths, higher hills and a hazy horizon (w36). Paving no longer shows a bare square in the palace court.
+- Both: doors to the halls over tombs 1 and 3 and to the piers' cells, which could not be reached on foot.
+- Reviewed by: independent Opus review of pass 5, `2026-12-23-opus-after-pass5.md` (whole, realism/accuracy: `today` 6/6.5, `complete` 5.5/6.5); this pass answers its
+  findings 2, 5, 6, 8, parts of 3 and 7, and section 1 (built or listed on the map).
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors.
+- Left: README, "Known gaps"; roofs and blank walls of palaces and temples (7), the mound's skin (4), guardians, frame time on a quiet machine.
+
 ## 2026-12-23: pass 5: the palaces from the plan, true walls round the court, a gullied mound
 - Both: Palaces I, II and III traced anew from the site plan after a fault in its fit was found (NOTES.md#palaces); added the rooms north of the palace of
   the tombs, all four pieces of Palace II, a building of thick walls by the gateway, a building with rooms and a thinner wall inside the south-east temenos wall.

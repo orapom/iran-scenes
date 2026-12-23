@@ -8,6 +8,7 @@ import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, STAGES } from './ziggurat-measures.js';
 import { masonry } from './masonry-material.js';
+import { lamp } from './lamps.js';
 import { goods, shrine, leaf } from './stores.js';
 
 export const meta = {
@@ -71,6 +72,7 @@ function room(m, k, i) {
     // a low kerb round the mouth, on the terrace
     m.on('t1', () => { m.box(p - 0.25, r + 0.25, Y1, Y1 + 0.55, z1, z1 + 0.28, {}); m.box(p - 0.25, r + 0.25, Y1, Y1 + 0.55, D0 - 0.28, D0, {}); if (o.flip) m.box(r, r + 0.28, Y1, Y1 + 0.55, D0, z1, {}); else m.box(p - 0.28, p, Y1, Y1 + 0.55, D0, z1, {}); });
   } else ceiling(m, [[a, D0, b, D1]]);
+  { const n = b - a > 8 ? 2 : 1; m.dy = Y0; for (let i = 0; i < n; i++) lamp(m, a + (b - a) * (n === 1 ? (kind === 'vestibule' ? 0.12 : 0.5) : 0.25 + 0.5 * i), D1, 180, 2.1, 6); m.dy = 0; }
   m.quiet = false; m.on('g', () => { if (kind === S) goods(m, [i && L[i - 1][3]?.to ? a + 1.3 : a, o.to ? b - 1.3 : b, D1], Y0, i + k.charCodeAt(0) + k.charCodeAt(1) * 3, o.stair); else shrine(m, kind, [a, D0, b, D1], Y0); }); m.quiet = q;
 }
 
@@ -93,6 +95,6 @@ function doorB(m) {
 export function makeStageRooms(c) {
   const { feet, brick } = c, m = new Mason(feet, 28), G = new Group(); G.name = 'stage-rooms';
   for (const [k, deg] of Object.entries(SIDES)) { m.at(0, 0, deg); ROOMS[k].forEach((r, i) => room(m, k, i)); if (k === 'SE') { foreA(m); doorB(m); } m.back(); }
-  G.add(m.mesh(brick, 'stage-rooms')); return G;
+  c.lamps?.push(...(m.lamps || [])); G.add(m.mesh(brick, 'stage-rooms')); return G;
 }
 export function build() { return makeStageRooms({ feet: {}, brick: masonry({ age: 0 }) }); }

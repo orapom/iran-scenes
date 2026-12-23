@@ -39,8 +39,10 @@ function face(m, S, door, lamp) {
   };
   for (let k = 0; ; k++) { const b = H - k * P, a = Math.max(-H, b - P); if (b <= -H + 0.01) break; const both = k % 2 === 0; strip(a, b, both ? H + 0.42 : H); if (both) m.box(a, b, y1 - 0.3, y1, H - 0.02, H + 0.42, { faces: 't' }); if (!both && b - a < P - 0.01) { /* the last short bay by the corner */ } }
   m.quiet = q;
-  m.crenels(-H, H, y1, H - 0.7, H + 0.05, { edges: 'S', pitch: 1.18, ch: 0.66 });
-  for (const s of [-H * 0.62, -H * 0.3, H * 0.3, H * 0.62]) m.box(s - 0.12, s + 0.12, y0 + 0.25, y0 + 0.5, H + 0.01, H + 0.44, { mat: M.bitumen, faces: 'S', solid: false });   // the gutters' mouths
+  m.crenels(-H, H, y1, H - 0.7, H, { edges: 'S', pitch: 1.18, ch: 0.66 });
+  // every stage above the first stands on a plinth of its own (the museum's model, w19); open before the stairs' doors
+  const pl = S.y0 > 2 ? 0.95 : 0; if (pl) { let l = [[-H - pl, H + pl]]; for (const D of doors) l = l.flatMap(([p, r]) => [[p, D.s - D.w - 0.75], [D.s + D.w + 0.75, r]]); for (const [p, r] of l) m.box(p, r, y0, y0 + pl, H, H + pl, { faces: 'SEWt', lamp, foot: y0 }); }
+  const gz = pl ? H + pl - 0.42 : H; for (const s of [-H * 0.62, -H * 0.3, H * 0.3, H * 0.62]) m.box(s - 0.12, s + 0.12, y0 + 0.25, y0 + 0.5, gz + 0.01, gz + 0.44, { mat: M.bitumen, faces: 'S', solid: false });   // the gutters' mouths
 }
 
 function gate(m, side) {

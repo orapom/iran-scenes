@@ -50,7 +50,7 @@ export const NUSKU = {   // a T: the wide cella across, and the long court befor
   rooms: [court(15.4, 26.5, 26.6, 57.6, 'حیاط نیایشگاه نوسکو', 'Court of the temple of Nusku'), R(8.6, 16.2, 13.2, 23, { beams: 1 }), R(16.6, 14.6, 28.8, 22, { name: { fa: 'تالار نوسکو', en: 'Hall of Nusku' }, beams: 1, floor: M.gypsum })],
   doors: [[13.2, 18.6, 16.6, 20.2, 2.6, 1], [18.6, 22, 21.4, 26.5, 3.4, 1], [18, 11, 20.4, 14.6, 2.8, 1], [19.6, 57.6, 22.4, 60, 3.2, 1]],
 };
-export const NUR_KIPRAT = { outer: [[-7, -9, 7, 9]], rooms: [R(-3.4, -5.4, 3.4, 5.4, { name: { fa: 'برج نور کیپرَت', en: 'Tower of Nur-kiprat' }, beams: 1 })], doors: [[-7, -1, -3.4, 1, 2.8, 1]] };
+export const NUR_KIPRAT = { outer: [[-4.4, -5.5, 4.4, 5.5]], rooms: [R(-1.9, -3.4, 1.9, 3.4, { name: { fa: 'برج نور کیپرَت', en: 'Tower of Nur-kiprat' }, beams: 1, open: false })], doors: [[-4.4, -1, -1.9, 1, 3.0, 1], [1.9, -1, 4.4, 1, 3.0, 1]] };
 // a building with a long range of narrow rooms inside the south-east wall of the holy quarter: its walls are on the site plan, its
 // use and doorways are not known (doorways inferred)
 export const EAST_HOUSE = {

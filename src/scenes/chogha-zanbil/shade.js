@@ -1,10 +1,11 @@
 // Uniforms and shader snippets shared by every Chogha Zanbil material: the time (wind), night 0..1, the hazy air of
 // the Khuzestan plain (aerial perspective toward a pale, dusty horizon), and the ziggurat's turn on the ground, so
 // a world-space shader can find the ziggurat's own axes.
-import { Color } from 'three';
+import { Color, Vector4 } from 'three';
 
 export const U = {
   uTime: { value: 0 }, uNight: { value: 0 },
+  uLamp: { value: Array.from({ length: 6 }, () => new Vector4(0, -999, 0, 1)) },   // oil lamps near the visitor (lamps.js)
   uHaze: { value: new Color() }, uHazeK: { value: 0.0016 },
   uRot: { value: 0 },
 };
@@ -19,7 +20,7 @@ export function hazeFrag(src) {
   return src.replace('#include <fog_fragment>', `
     #ifdef USE_FOG
       float hzA = 1.0 - exp(-uHazeK * vFogDepth);
-      gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(hzA, 0.0, 0.86));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(hzA, 0.0, 0.97));
     #endif`);
 }
 

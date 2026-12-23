@@ -4,6 +4,7 @@
 import { Mason, M } from './mason.js';
 import { jar } from './vessels.js';
 import { goods, leaf } from './stores.js';
+import { lamp } from './lamps.js';
 import { rng } from '../../tex.js';
 import { masonry } from './masonry-material.js';
 
@@ -41,6 +42,11 @@ const THINGS = {
 // kind: 'palace' | 'temple'. avoid: rectangles kept clear (stairs, podiums). First: rooms already furnished are left alone
 export function furnishRooms(m, plan, { kind = 'palace', avoid = [], seed = 1 } = {}) {
   const R = rng(seed * 97 + 5); let small = 0;
+  // lamps on the walls: one in a room, two or three along a hall
+  for (const o of plan.rooms) {
+    const r = Array.isArray(o) ? o : o.r, w = Math.min(r[2] - r[0], r[3] - r[1]), L = Math.max(r[2] - r[0], r[3] - r[1]); if (o.open || w < 1.5) continue;
+    const n = L > 14 ? 3 : L > 7 ? 2 : 1, f = free(r, plan.doors, []).filter((s) => s.l > 0.6); for (let i = 0; i < n && f.length; i++) { const s = f[i % Math.min(2, f.length)], u = n === 1 ? 0.5 : (i + 0.6) / (n + 0.2); onWall(m, r, s, (l) => lamp(m, l * u, 0, 180, 1.8, Math.min(8, 4 + w))); }
+  }
   plan.rooms.forEach((o, i) => {
     const r = Array.isArray(o) ? o : o.r, [x0, z0, x1, z1] = r, w = Math.min(x1 - x0, z1 - z0), L = Math.max(x1 - x0, z1 - z0); if (o.open && o.name && kind === 'palace' && w > 8) { const f = free(r, plan.doors, avoid), s = f[0]; if (s) onWall(m, r, s, (l) => awning(m, Math.min(l - 0.4, 13), R)); f.slice(1, 4).forEach((t, k) => onWall(m, r, t, (l) => THINGS[['jars', 'oven', 'bench'][k]](m, Math.min(l, 6), R))); return; }
     if (o.open || w < 1.7 || (kind === 'temple' && o.name && !/store|انبار/i.test(o.name.en + o.name.fa)) || /passage/i.test(o.name?.en || '')) return;

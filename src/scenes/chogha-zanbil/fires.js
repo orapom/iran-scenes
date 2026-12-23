@@ -38,13 +38,14 @@ export function makeFires(c) {
   const F = [], W = [], m = new Mason(feet, 3), y = (x, z) => feet.g.height(x, z);
   const bowl = (x, z, k = 1, y0 = y(x, z)) => { m.dy = y0; m.turned(x, z, [[0.36 * k, 0], [0.36 * k, 0.15], [0.2 * k, 0.2], [0.17 * k, 0.75 * k], [0.4 * k, 0.95 * k], [0.45 * k, 1.05 * k], [0.36 * k, 1.05 * k], [0, 0.95 * k]], { seg: 14, mat: M.brick }); m.dy = 0; F.push([x, y0 + 0.98 * k, z, 0.8 * k]); W.push([x, y0 + 0.03, z, 9 * k]); };
   for (const deg of Object.values(SIDES)) { const f = frame(0, 0, deg); for (const s of [-5.4, 5.4]) bowl(...place(f, s, 57.4), 1.1); }
-  for (const [x, z] of ALTARS) { F.push([x, 2.1, z, 1.7]); W.push([x, 0.03, z, 17]); }
-  for (const [x, z] of [[92, 15], [92, 32], [33, -210], [17, -210], [3, 195], [17, 195]]) bowl(x, z, 1.2);
+  for (const [x, z] of ALTARS) { F.push([x, 2.94, z, 1.7]); W.push([x, 0.03, z, 17]); }
+  for (const [x, z] of [[92, 15], [92, 32], [33.5, -213], [18, -213], [0.5, 197.5], [18.5, 197.5]]) bowl(x, z, 1.2);
   for (const l of [[[101, 8], [150, -66]], [[156, -72], [214, -112]]]) for (let i = 0; i < 6; i++) for (const g of [-5, 5]) { const x = l[0][0] + (l[1][0] - l[0][0]) * i / 5 + g, z = l[0][1] + (l[1][1] - l[0][1]) * i / 5 + g * 0.6; bowl(x, z, 0.8); }
   // on the terraces, at the doors of the stairs and before the temple
-  for (const [k, i, s] of [['SW', 1, 0], ['SE', 2, -3], ['NE', 3, -6], ['NW', 4, 0]]) { const f = frame(0, 0, SIDES[k]), S = STAGES[i]; for (const g of [-2.6, 2.6]) { const [x, z] = place(f, s + g, S.half + 1.3); bowl(x, z, 0.8, S.y0); } }
+  for (const [k, i, s] of [['SW', 1, 0], ['SE', 2, -3], ['NE', 3, -6], ['NW', 4, 0]]) { const f = frame(0, 0, SIDES[k]), S = STAGES[i]; for (const g of [-2.6, 2.6]) { const [x, z] = place(f, s + g, S.half + 1.75); bowl(x, z, 0.8, S.y0); } }
   // and a row of small ones along the foot of every stage, whose light is what washes its walls (inferred)
-  for (const [k, deg] of Object.entries(SIDES)) { const f = frame(0, 0, deg); STAGES.slice(1).forEach((S, i) => { for (let s = -Math.floor((S.half - 1.5) / 7.6) * 7.6; s < S.half; s += 7.6) { if (CLIMB.some((c) => c.side === k && c.i === i + 1 && s > c.s - 3 && s < c.s + 3) || Math.abs(s) < 3.4) continue; const [x, z] = place(f, s, S.half + 0.95); bowl(x, z, 0.62, S.y0); W.pop(); } }); }
+  for (const [k, deg] of Object.entries(SIDES)) { const f = frame(0, 0, deg); STAGES.slice(1).forEach((S, i) => { for (let s = -Math.floor((S.half - 1.5) / 7.6) * 7.6; s < S.half; s += 7.6) { if (CLIMB.some((c) => c.side === k && c.i === i + 1 && s > c.s - 3 && s < c.s + 3) || Math.abs(s) < 3.4) continue; const [x, z] = place(f, s, S.half + 1.6); bowl(x, z, 0.62, S.y0); W.pop(); } }); }
+  for (const [x, y, z] of c.lamps || []) F.push([x, y - 0.01, z, 0.26]);   // the lamps in the rooms (lamps.js)
   G.add(m.mesh(brick, 'fire-bowls'), sprites(W, true), sprites(F, false)); return G;
 }
 export function build() { return makeFires(solo('complete')); }

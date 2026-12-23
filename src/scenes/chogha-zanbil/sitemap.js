@@ -1,5 +1,5 @@
 // The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
-import { RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, WAYS, TRACK, SITES, PLAIN } from './plan.js';
+import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
@@ -43,10 +43,11 @@ for (const [id, plan, h, , fa, en] of PALACES) {
 { const f = siteF('palace1'); TOMBS.forEach((t, i) => { const s = t.z0 + 0.5, L = t.short ? 6.4 : 11; add(`tomb-${i}`, nm(`آرامگاه ${['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم'][i]}`, `Royal tomb ${i + 1}`), 'room', rect(f, [t.x - 2.1, s, t.x + 2.1, s + L]), { floor: 'tomb', h: 4, goto: foot(place(f, t.x, s + 1.2), place(f, t.x, s + L), 'tomb') }); }); }
 { const [x, z] = SITES.reservoir.at; add('reservoir', nm('آب‌انبار و تصفیه‌خانه', 'Reservoir and filter basin'), 'water', [[x - 12, z - 7], [x + 2.5, z - 7], [x + 2.5, z + 7], [x - 12, z + 7]], { goto: foot([x + 5, z], [x, z]), h: 1 }); }
 const gateName = { ne: ['دروازهٔ حیاط شمال‌خاوری', 'Gate of the north-east court'], royal: ['دروازهٔ شاهی', 'The Royal Gate'], e: ['درگاه خاوری', 'East postern'], sw1: ['درگاه جنوب‌باختری', 'South-west doorway'], sw3: ['درگاه سوم جنوب‌باختری', 'Third south-west doorway'], sw2: ['درگاه دوم جنوب‌باختری', 'Second south-west doorway'], s: ['درگاه جنوبی', 'South doorway'], n: ['درگاه شمالی', 'North doorway'], 'temenos-ne': ['دروازهٔ شمال‌خاوری حصار', 'North-east gate of the temenos'], 'royal-passage': ['گذرگاه شاهی', 'The Royal Passage'], susa: ['دروازهٔ شوش', 'The Susa Gate'], 'royal-gateway': ['دروازهٔ بزرگ شهر', 'The Royal Gateway'] };
-for (const g of [...RING_GATES, ...TEMENOS_GATES, ...OUTER_GATES]) { if (g.room) { add(g.id, nm('اتاق سکودار دیوار گرد', 'Room with benches in the ring wall'), 'room', [[g.room[0], 73.5], [g.room[1], 73.5], [g.room[1], 76.2], [g.room[0], 76.2]], { h: 4, goto: foot([g.at[0], 74.6], [g.room[0], 75]), nolabel: true }); continue; } const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
+for (const g of [...RING_GATES, ...TEMENOS_GATES.filter((g) => !g.bare), ...OUTER_GATES]) { if (g.room) { add(g.id, nm('اتاق سکودار دیوار گرد', 'Room with benches in the ring wall'), 'room', [[g.room[0], 73.5], [g.room[1], 73.5], [g.room[1], 76.2], [g.room[0], 76.2]], { h: 4, goto: foot([g.at[0], 74.6], [g.room[0], 75]), nolabel: true }); continue; } const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
 
 // what is there and is not built yet: from the excavation plan, the satellite picture and the map
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], todo = (id, fa, en, kind, poly, era) => add(id, nm(fa, en), kind, poly, { built: false, ...(era && { era }) });
+OUTWORKS.forEach(([x, a, b, t], i) => add(`outwork-${i}`, nm('دیوار بیرونی دروازهٔ شوش', 'Outer wall of the Susa gate'), 'area', box(x - t / 2, a, x + t / 2, b), { h: 3.6, goto: foot([x + (i ? 4 : -4), b + 2], [x, a]), nolabel: true }));
 todo('se-inner-wall', 'خط مورب حیاط جنوب‌خاوری', 'Slanting line across the south-east court', 'area', [[55, -31], [57, -31], [67, 25], [65, 25]]);
 todo('royal-channel', 'راه یا آبراه دوخطی کنار کاخ گورها (کاربرد ناشناخته)', 'Double-lined way or channel by the palace of the tombs (use unknown)', 'area', [[475, -298], [535, -298], [552, -300], [566, -288], [590, -313], [584, -290], [560, -272], [558, -210], [550, -210], [552, -270], [545, -290], [475, -290]]);
 todo('city-gate-blocks', 'دو تودهٔ ستبر بر حصار بیرونی', 'Two thick blocks on the outer wall', 'building', [[700, -384], [718, -384], [712, -362], [698, -362]]);
@@ -55,6 +56,11 @@ todo('sw-remains', 'اتاق‌های کوچک بیرون دیوار گرد', 'S
 todo('sw-house', 'بنای کوچک جنوب‌باختری', 'Small building on the south-west', 'building', box(-52, 95, -36, 100));
 todo('west-houses', 'دیوار خانه‌های باختر محوطه', 'House walls in the west of the quarter', 'area', box(-205, 20, -160, 45));
 todo('north-remains', 'سازهٔ کوچک شمالی', 'Small structure in the north', 'area', box(-211, -67, -199, -57));
+todo('sw-small', 'بازماندهٔ کوچک کنار نیایشگاه‌های شمالی', 'Small remains by the northern temples', 'area', box(-122, -146, -95, -122));
+todo('ne-lines', 'خط‌های دیوار در شمال‌خاوری (شاید ترانشه)', 'Wall lines in the north-east (perhaps trenches)', 'area', box(145, -115, 165, -85));
+todo('ziggurat-ne-block', 'تودهٔ بیرون‌زدهٔ پای نمای شمال‌خاوری', 'Projecting block at the foot of the north-east face', 'area', box(-16.8, -54.4, -4.4, -52.6));
+todo('palace1-wall', 'دیوار ستبر شمال کاخ گورها', 'Thick wall north of the palace of the tombs', 'area', box(440, -320, 454, -305));
+todo('palace3-wall', 'خط شکستهٔ دیوار کنار کاخ سوم', 'Broken line of wall by the third palace', 'area', box(578, -488, 618, -480));
 todo('car-park', 'پارکینگ', 'Car park', 'area', [[264, -199], [316, -143], [327, -116], [288, -94]], 'today');
 todo('ticket-office', 'گیشهٔ بلیت', 'Ticket office', 'building', box(274, -90, 282, -82), 'today');
 todo('guard-compound', 'ساختمان‌های نگهبانی و پایگاه', 'Guards’ and site offices', 'building', box(212, 85, 255, 120), 'today');
