@@ -7,19 +7,24 @@
 //     lines[k](t): plan position of the foot of tier k at t = 0..1, lines[k + 1] stands forward of it; counts[k]: cups in tier k
 //     (n and n + 1 by turns stagger them); where two lines lie closer than `min` the wall runs on, plain.
 //     bulge: how far a cup swells before its line, as a share of its width; band: height of its edge in metres; seg: facets
+//     net: true: closed tiers of true pointed niches over the same lines (muqarnas-vault.js; `cells`, `depth`, `facets`, `light`; uv then 0..1 over a cell of muqSheets)
 //   Returns non-indexed, flat-shaded geometry: `color` = occlusion (dark up in the cups, bright on bands and ribs), uv = 0..1 over a cell.
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, DoubleSide } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, DoubleSide } from 'three';
 import { shrineShared } from './context.js';
+import { muqarnasNet } from './muqarnas-vault.js';
+import { goldMaterial } from './gold.js';
+import { shelf } from './scallops.js';
 
 export const meta = {
   id: 'shared/muqarnas-cups', name: { fa: 'مقرنس کاسه‌ای', en: 'Muqarnas in tiers of hanging cups' },
   kind: 'building-part', place: 'shared', made: 'code',
-  size: { w: 4, d: 1.6, h: 1.6 },
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
-  budget: { tris: 20000 },
+  size: { w: 4.06, d: 1.7, h: 3.7 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
+  budget: { tris: 24000 },
 };
 
 export function cups(o) {
+  if (o.net) return muqarnasNet(o);
   const { lines, ys, counts } = o, seg = o.seg ?? 8, bulge = o.bulge ?? 0.3, bh = o.band ?? 0.12, min = o.min ?? 0.07, dark = o.dark ?? 0.05, P = [], C = [], U = [];
   const tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); U.push(q[4], q[5]); } }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
   for (let k = 0; k < counts.length; k++) {
@@ -44,7 +49,8 @@ export function cups(o) {
   const G = new BufferGeometry(); G.setAttribute('position', new Float32BufferAttribute(P, 3)); G.setAttribute('color', new Float32BufferAttribute(C, 3)); G.setAttribute('uv', new Float32BufferAttribute(U, 2)); G.computeVertexNormals(); return G;
 }
 
+// alone in the part viewer: the gilded tiers of an iwan's hood, on a straight wall
 export function build(ctx) {
-  const S = shrineShared(ctx), m = new MeshStandardMaterial({ color: '#f2cf86', metalness: 1, roughness: 0.15, vertexColors: true, side: DoubleSide, envMap: S.env.day }); m.userData.shrineEnv = true;
-  const lines = [0, 1, 2, 3, 4].map((k) => (t) => [-2 + 4 * t, k * 0.4]); return new Mesh(cups({ lines, ys: [0, 0.4, 0.8, 1.2, 1.6], counts: [6, 7, 6, 7] }), m);
+  const S = shrineShared(ctx), lines = [0, 1, 2, 3, 4].map((k) => (t) => [-2 + 4 * t, k * 0.3]), m = goldMaterial(S, null, { color: 0xe2ab4e, rough: 0.17, flood: 0.5, key: 'cups' }); m.vertexColors = true; m.side = DoubleSide;
+  const h = new Mesh(cups({ lines, ys: [0, 0.4, 0.8, 1.2, 1.6], cells: 7, depth: 0.5, net: true }), m); h.position.y = 2; h.castShadow = h.receiveShadow = true; const G = shelf(h, 2, 1.6, 1.2); G.userData.applyColors = (c, night) => { S.setNight(night); S.dress(G, night); }; return G;
 }

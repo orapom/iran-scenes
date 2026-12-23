@@ -11,16 +11,18 @@
 // half-width at that height) and back depth D_k (shrinking with it, so the hood closes like a half-dome); its cells
 // are spaced along that U, each a quarter-domed pointed niche cut back by the step to the tier below; between the
 // niches' arches the spandrels stand in the front plane, and over them the soffit steps forward to the next tier.
-import { BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial, DoubleSide } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, Group, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { shrineShared } from './context.js';
 import { archAt } from './arch.js';
+import { muqarnasVault } from './muqarnas-vault.js';
+import { goldMaterial } from './gold.js';
 
 export const meta = {
   id: 'shared/muqarnas-hood', name: { fa: 'مقرنس ایوان', en: 'Muqarnas hood' },
   kind: 'building-part', place: 'shared', made: 'code',
-  size: { w: 9.6, d: 6.5, h: 21 },
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
+  size: { w: 9.6, d: 6.5, h: 10.5 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
   budget: { tris: 40000 },
 };
 
@@ -41,7 +43,13 @@ function uLine(a, Dk) {
   };
 }
 
+// `vault: true` (same call otherwise): closed tiers of true niches from muqarnas-vault.js instead of the light rows of scoops; `facets: true` with it:
+// each niche in plane sheets, for gilding and mirror. The front, the plan and the springing stay where they were.
 export function muqarnasHood(o) {
+  if (o.vault) {
+    const cells = o.cells ?? Math.max(4, Math.round((o.W + 2 * o.D) / (o.cell ?? 1))), V = muqarnasVault({ ...o, cells, tiers: o.tiers ?? 9 }), g = mergeGeometries([V.hood, V.crown]), p = g.attributes.position, u = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), p.getY(i)); return g;
+  }
   const W = o.W, hw = W / 2, D = o.D, zs = o.zs, zt = o.zt, T = o.tiers ?? 9, cell = o.cell ?? 1.0, top = o.top ?? 0.93;
   const st = o.start ?? zs, zTop = st + (zt - st) * top, dz = (zTop - st) / T, PH = o.phi ?? 8, PS = o.psi ?? 4;
   // how deep the hood still is at height z: with `start` it closes like a half-dome from there, else it follows the arch
@@ -128,14 +136,11 @@ export function muqarnasHood(o) {
   return geo;
 }
 
-// the hood alone (part viewer), in plain gilding
+// the hood alone (part viewer): plane sheets of gilded copper, as in the gold iwans of Qom and Najaf, on a strip of its wall
 export function build(ctx) {
-  const S = shrineShared(ctx);
-  const g = new Group();
-  const m = new MeshStandardMaterial({ color: 0xd9a95a, metalness: 1, roughness: 0.3, vertexColors: true, side: DoubleSide, envMap: S.env.day });
-  m.userData.shrineEnv = true;
-  g.add(new Mesh(muqarnasHood({ W: 9.6, D: 6.5, zs: 10.5, zt: 21, tiers: 9 }), m));
-  return g;
+  const S = shrineShared(ctx), g = new Group(), m = goldMaterial(S, null, { color: 0xe2ab4e, rough: 0.17, flood: 0.5, key: 'hood' });
+  m.vertexColors = true; m.side = DoubleSide; const h = new Mesh(muqarnasHood({ W: 9.6, D: 6.5, zs: 10.5, zt: 21, start: 10.5, tiers: 12, cell: 1.6, vault: true, facets: true, depth: 0.34 }), m); h.castShadow = h.receiveShadow = true; g.add(h);
+  g.userData.applyColors = (c, night) => { S.setNight(night); S.dress(g, night); }; return g;
 }
 
 export { mergeGeometries };

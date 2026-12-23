@@ -8,19 +8,23 @@
 //     lines[k](t): plan position of the foot of tier k at t = 0..1; counts[k]: scoops in tier k (n and n + 1 by turns
 //     stagger them); where two lines lie close together the wall simply runs on, plain.
 //     dark, shade: how dark the hollows' depth and their edges are baked.
+//     net: true: closed tiers of true pointed niches over the same lines (muqarnas-vault.js; `cells`, `depth`, `facets`, `light`; uv then 0..1 over a cell of muqSheets)
 //   Returns non-indexed, flat-shaded geometry: `color` = occlusion (dark in the hollows), uv = 0..1 over each scoop.
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, DoubleSide } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, DoubleSide, Group, BoxGeometry } from 'three';
 import { shrineShared } from './context.js';
+import { muqarnasNet, muqSheets } from './muqarnas-vault.js';
+import { tileMaterial } from './tiles.js';
 
 export const meta = {
   id: 'shared/muqarnas-scoops', name: { fa: 'مقرنس طاسه‌ای', en: 'Muqarnas in tiers of scoops' },
   kind: 'building-part', place: 'shared', made: 'code',
-  size: { w: 4, d: 0.8, h: 1.2 },
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
-  budget: { tris: 20000 },
+  size: { w: 4.06, d: 1.3, h: 3.3 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#gold-iwan'],
+  budget: { tris: 24000 },
 };
 
 export function scallops(o) {
+  if (o.net) return muqarnasNet(o);
   const { lines, ys, counts } = o, seg = o.seg ?? 6, rim = o.rim ?? 0.045, dark = o.dark ?? 0.08, min = o.min ?? 0.05, sh = o.shade ?? 1, P = [], C = [], U = [];
   const tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); U.push(q[4], q[5]); } };
   const quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
@@ -48,7 +52,10 @@ export function corniceLines(x0, x1, y0, y1, out, tiers, mitre = false) {
   const lines = [], ys = []; for (let k = 0; k <= tiers; k++) { const q = out * k / tiers, a = mitre ? q : 0; lines.push((t) => [x0 - a + (x1 - x0 + 2 * a) * t, q]); ys.push(y0 + (y1 - y0) * k / tiers); } return { lines, ys };
 }
 
+// alone in the part viewer: a tiled cornice in three tiers, as under the balcony of a minaret or the eaves of a gate
 export function build(ctx) {
-  const S = shrineShared(ctx), m = new MeshStandardMaterial({ color: '#e6c070', metalness: 1, roughness: 0.2, vertexColors: true, side: DoubleSide, envMap: S.env.day }); m.userData.shrineEnv = true;
-  return new Mesh(scallops({ ...corniceLines(-2, 2, 0, 1.2, 0.8, 3), counts: [8, 9, 8] }), m);
+  const S = shrineShared(ctx), L = corniceLines(-2, 2, 0, 1.2, 0.8, 4), g = scallops({ ...L, cells: 9, net: true }), P = muqSheets({ cell: [4 / 9, 0.6], rc: 0.3, n: 8 }).cells, m = tileMaterial(S, P.texture(), null, { rough: 0.22, env: 0.7 }); m.vertexColors = true; m.side = DoubleSide;
+  const h = new Mesh(g, m); h.position.y = 2; h.castShadow = h.receiveShadow = true; return shelf(h, 2, 1.2, 0.8);
 }
+// the wall under a cornice and the slab over it, for the part viewer
+export function shelf(h, w, top, out) { const G = new Group(), s = new MeshStandardMaterial({ color: '#c9b592', roughness: 0.85 }), y = h.position.y, a = new Mesh(new BoxGeometry(2 * w, y, 0.1), s), b = new Mesh(new BoxGeometry(2 * w + 0.06, 0.1, out + 0.12), s), c = new Mesh(new BoxGeometry(2 * w, top, 0.05), s); a.position.set(0, y / 2, -0.05); b.position.set(0, y + top + 0.05, out / 2); c.position.set(0, y + top / 2, -0.35); for (const m of [a, b, c]) { m.castShadow = m.receiveShadow = true; G.add(m); } G.add(h); return G; }
