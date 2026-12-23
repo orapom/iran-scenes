@@ -34,6 +34,16 @@ export const OUTFITS = {
   sasNoblewoman: { bodies: { woman: 1 }, parts: ['longTunic', 'girdle', 'coiffure', 'veil'] },
   sasBoy: { bodies: { boy: 1 }, parts: ['tunic', 'looseTrousers', 'belt'] },
   sasGirl: { bodies: { girl: 1 }, parts: ['longTunic', 'girdle'] },
+  // about 500 to 330 BC (the Achaemenid court), by name or with the palette 'achaemenid': see the README. Lance, staff and shield are in the hands of those whose pose holds them ('lance', 'staff', 'shieldLance')
+  perNoble: { bodies: { man: 0.75, oldman: 0.25 }, bearded: true, parts: ['courtRobe', 'sash', 'bushy', 'beard', 'fluted'] },          // a Persian of the court: robe with wide sleeves, fluted hat
+  perAttendant: { bodies: { man: 1 }, parts: ['courtRobe', 'sash', 'bushy', 'twist'] },                                  // the same with a twisted band
+  perUsher: { bodies: { man: 0.7, oldman: 0.3 }, bearded: true, parts: ['courtRobe', 'sash', 'bushy', 'beard', 'fluted', 'staff'] },
+  perGuard: { bodies: { man: 1 }, bearded: true, parts: ['courtRobe', 'sash', 'bushy', 'squareBeard', 'fluted', 'lance', 'quiver'] },
+  perArcher: { bodies: { man: 1 }, bearded: true, parts: ['courtRobe', 'sash', 'bushy', 'squareBeard', 'twist', 'lance', 'quiver'] },   // Susa's glazed guards
+  perShield: { bodies: { man: 1 }, bearded: true, parts: ['courtRobe', 'sash', 'bushy', 'squareBeard', 'fluted', 'lance', 'shield'] },
+  medeNoble: { bodies: { man: 0.75, oldman: 0.25 }, bearded: true, parts: ['tunic', 'trousers', 'belt', 'bushy', 'beard', 'feltCap'] }, // the riding dress: tunic to the knee, trousers, round felt cap
+  medeServant: { bodies: { man: 1 }, parts: ['tunic', 'trousers', 'belt', 'bushy', 'feltCap'] },
+  medeGuard: { bodies: { man: 1 }, bearded: true, parts: ['tunic', 'trousers', 'belt', 'bushy', 'squareBeard', 'feltCap', 'lance', 'bowCase'] },
   boy: { bodies: { boy: 1 }, parts: ['tshirt', 'trousers'] },
   boyLong: { bodies: { boy: 1 }, parts: ['longsleeve', 'trousers'] },
   girl: { bodies: { girl: 1 }, parts: ['longsleeve', 'trousers'] },                                   // hair in a ponytail

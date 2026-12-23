@@ -89,11 +89,11 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
   else if (slot < 4.5) { pk = iC1.x; rough = 0.42; }
   else if (slot < 5.5) { pk = iC1.y; pk2 = iC0.z; rough = 0.8; sheen = 0.45; }
   else if (slot < 6.5) { pk = iC1.z; rough = 0.8; sheen = 0.3; }
-  else if (slot < 7.5) { pk = -1.0; rough = 0.85; }
+  else if (slot < 7.5) { pk = -1.0; rough = slot < 6.7 ? 0.62 : slot > 7.2 ? 0.34 : 0.85; }
   else if (slot < 8.5) { pk = iC1.y; pk2 = iC1.z; rough = 0.82; sheen = 0.45; }
   else if (slot < 10.5) { pk = -1.0; rough = slot < 9.5 ? 0.3 : 0.12; }
   else { pk2 = iC0.y; rough = 0.66; }
-  col = pk < 0.0 ? (slot < 7.5 ? vec3(0.03, 0.028, 0.026) : slot < 9.5 ? vec3(0.02) : vec3(0.03, 0.035, 0.045)) : unpackRGB(pk);
+  col = pk < 0.0 ? (slot < 6.7 ? vec3(0.085, 0.040, 0.022) : slot < 6.9 ? vec3(0.27, 0.145, 0.062) : slot > 7.2 && slot < 7.4 ? vec3(0.46, 0.31, 0.13) : slot < 7.5 ? vec3(0.03, 0.028, 0.026) : slot < 9.5 ? vec3(0.02) : vec3(0.03, 0.035, 0.045)) : unpackRGB(pk);
   if (slot < 0.5 || slot > 10.5) col = mix(col, vec3(dot(col, vec3(0.3, 0.6, 0.1))), 0.26);   // (skins picked from sunlit photos are too orange)
   vec3 col2 = pk2 < 0.0 ? col : unpackRGB(pk2); if (slot > 1.5 && slot < 2.5) col2 = mix(col2, vec3(dot(col2, vec3(0.3, 0.6, 0.1))), 0.26);   // (the throat in a shirt's opening, like the face)
   vCol = col; vCol2 = col2; vInk = vec4(ink > 1.0 ? unpackRGB(iC1.z) : vec3(0.0), floor(ink)); vMisc = vec4(slot, aSlot.y, rough, sheen);
@@ -347,7 +347,7 @@ export function peopleMaterial(far = false, shared = null, { folds = false, roof
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
     if (roof) sh.fragmentShader = roofed(sh.fragmentShader).replace('uniform vec3 uFill;', 'uniform vec3 uFill; varying vec2 vRoof;\nvec3 inHall(vec3 c) { return mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.05, 1.0, 0.92), clamp((1.0 - vRoof.y) * 4.0, 0.0, 1.0)); }   // (light that came in off walls and floor, no longer the blue of the sky)\n');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v10' : 'people-v10') + (folds ? 'f' : '') + (roof ? 'r' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v11' : 'people-v11') + (folds ? 'f' : '') + (roof ? 'r' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }

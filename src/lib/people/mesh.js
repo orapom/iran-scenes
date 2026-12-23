@@ -7,7 +7,7 @@
 import { Vector3, BufferGeometry, Float32BufferAttribute, CatmullRomCurve3 } from 'three';
 
 // colour slots; the shader picks each vertex's colour from the person's own set
-export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11 };
+export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11, LEATHER: 6.6, WOOD: 6.8, BRONZE: 7.3 };   // (the last three: arms and staffs, one colour for all)
 // walking: aSwing.y kinds
 // (HEAD: 10 + how much the point goes with the head when it turns, 0..1; the library itself leaves heads still)
 export const SW = { NONE: 0, THIGH: 1, SHIN: 2, ARM: 3, FORE: 4, CLOTH: 5, FOOT: 7, HEAD: 10 };
@@ -209,7 +209,7 @@ export function drape(g, pts, o) {
       }
     }
     if (o.after) p = o.after(p, th, y, k);
-    tmp.copy(p);
+    tmp.copy(p); if (p.ao) ao *= p.ao;
     g.v(tmp, o.slot ? o.slot(th, y, p) : 0, ao, o.feat ? o.feat(p) : ZF, o.sw ? o.sw(p, y) : ZS);
   }
   for (let k = 0; k < K - 1; k++) for (let j = 0; j < N; j++) {

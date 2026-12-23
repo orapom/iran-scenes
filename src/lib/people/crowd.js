@@ -96,7 +96,7 @@ export function makePeople(opts = {}) {
       skin: pickA(R, skinList), hair: grey ? pickA(R, pal.grey) : pickA(R, pal.hair),
       top: pickA(R, c.top?.length ? c.top : F.top), bottom: pickA(R, c.bottom?.length ? c.bottom : /chador/i.test(of) ? F.under : F.bottom), shoe: pickA(R, c.shoe?.length ? c.shoe : F.shoe),
       acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
-      beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
+      beard: OUTFITS[of].bearded ? 0.86 + 0.14 * hash(recs.length * 5.1 + o.seed) : b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
       hairAmt: b.sex === 'm' && b.age !== 'child' ? (old ? 0.15 + R() * 0.6 : R() < 0.2 ? 0.45 + R() * 0.4 : 1) : 1,
       print: c.print ? [0, 1].map((i) => { const L = c.print[i ? 'acc' : 'top'] || [0]; return L[Math.floor(hash(recs.length * 3.7 + i * 5 + o.seed) * L.length)]; }) : null, rough: /chador/i.test(of) && !/White/.test(of) ? 0.66 + 0.27 * hash(recs.length * 2.3 + o.seed * 1.9) : 0.86   /* crepe is dull, satin shines */, eye: R(),
     };

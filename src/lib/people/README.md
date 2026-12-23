@@ -128,6 +128,23 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   belted tunic, wide trousers gathered at the ankle; women's long tunic at Bishapur, tunic and veil for noblewomen and court musicians), read in summary only: the
   article itself would not open for us. The dyes (madder, indigo, weld, undyed wool), the soldier's dress and the children's are our own guess, to be checked.
 
+## Achaemenid dress
+About 500 to 330 BC (`achaemenid.js`; outfits by name, or the palette `achaemenid`: courtiers and attendants, no guards):
+
+| outfit | |
+|---|---|
+| `perNoble`, `perAttendant` | the Persian robe: bloused over a sash, wide sleeves that fall in pleats under a raised forearm, a bundle of pleats down the front of the skirt with folds that sag backward from it; fluted hat and long beard, or a twisted band and none |
+| `perGuard`, `perArcher` | the same with lance, quiver and strung bow on the back; fluted hat (Persepolis), twisted band (Susa) |
+| `perShield` | lance and the tall shield with a bay in each side |
+| `perUsher` | a staff with a knob |
+| `medeNoble`, `medeServant`, `medeGuard` | tunic to the knee, trousers, round felt cap with a flap over the hair at the neck; the guard with lance and the bow case at his left hip |
+
+Poses: `lance` (both hands closed round a shaft upright before the body, 0.37 m ahead), `shieldLance` (right hand the lance, left behind the shield), `staff` (left hand), each also walking (`walkLance` ...). Lance, staff and shield are drawn only in a pose that
+holds them (`shaft`, `shield` in the pose's entry); quiver and bow case on anyone upright. In a palette: `top` robe, `bottom` the fall of the sleeves (or the trousers), `acc` hat and shield, `acc2` sash and hems, `shoe`; wood, leather and bronze have one colour each. A hand of a pose of
+your own closes round a rod with `fist: true` (the rod 0.09 m ahead of the wrist along `dir`, 0.024 m toward `n`).
+Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the glazed guards of Susa (`places/persepolis-site/SOURCES.md` apa/cm-03, cm-04, cm-relief, the scans; `places/apadana-of-susa` c028, c133); colours of the robes after Susa's bricks and
+`places/persepolis-site/NOTES.md`. Our guess: what the reliefs do not show (the robe from behind, how the flap is cut), the Medes' colours, the shield's face. Not there yet: the short sword of the Medes, Susa's woven squares (small flowers stand in), women's dress.
+
 ## Known limits (next steps)
 
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
@@ -192,3 +209,4 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - 2026-12-23 (eleventh): option `indoors` (and `setIndoors(sun, sky)`), after the Persepolis palaces' own patch, which also dimmed the lamps. Off by default: the shader of everyone else is the same. Bench: `&roof=1`, `&roof=half`.
 - 2026-12-23 (twelfth): Sasanian men (`sasMan`, `sasServant`, `sasNoble`, `sasSoldier`, `sasBoy`): the loose trousers no longer come through the skirt of the tunic when they stand (up to 70 cm² near, 640 from afar; now none), and less when they walk: slimmer where the tunic covers them, and
   the skirt allows for its own corners where it has few. `tools/check-layers.mjs` now also looks for trousers through a skirt on whoever stands or walks, and moves a walker's cloth as the shader does (it left out the clearance round the knee). Other outfits are the same to the point.
+- 2026-12-23 (thirteenth): the dress and arms of the Achaemenid court (above): nine outfits, poses `lance`, `shieldLance`, `staff`, palette `achaemenid`, hands that close round a shaft. By name only; all 3,360 older figures compared are the same to the point.

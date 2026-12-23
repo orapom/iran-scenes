@@ -130,6 +130,14 @@ PALETTES.sasanian = {
     sasGirl: { top: ['#c9a45a', '#a8553c', '#8fa07a', '#c9b893'], bottom: ['#b9a888'], acc2: ['#6b2f28', '#d9c79a'], shoe: ['#5f4630'] },
   },
 };
+// the court of the Achaemenids, about 500 to 330 BC: robes yellow, brown, white, red and blue with woven rosettes, hats of pale felt; yellow, red and blue shoes. See the README, "Achaemenid dress"
+{
+  const ROBE = ['#d9ccb0', '#c2954a', '#a9502f', '#e3d9c2', '#7d4a30', '#4f6a86', '#b98a52'], FALL = ['#c98f3e', '#d9ccb0', '#b8803a'], EDGE = ['#4a2c22', '#35506a', '#7a2a22'], FELT = ['#cdbd94', '#d9ccae', '#b9a274'], LEATHERS = ['#b9853a', '#8c4030', '#4a5c74', '#7a5a3a'];
+  const per = { top: ROBE, bottom: FALL, acc: FELT, acc2: EDGE, print: { top: [0, 0, 0, 3] }, shoe: LEATHERS }, mede = { top: ['#7f3b2c', '#6c6848', '#b8955a', '#4c607c', '#8a6a48'], bottom: ['#8a4a3a', '#6a6650', '#b39460', '#53678a', '#7e6244'], acc: ['#a9906a', '#8d7450', '#c2ae88'], acc2: ['#5a3a26', '#3a2b20'], shoe: LEATHERS };
+  PALETTES.achaemenid = { ...common, hair: ['#15110e', '#1c1511', '#241a13'],
+    mix: { perNoble: 0.36, perAttendant: 0.16, medeNoble: 0.3, medeServant: 0.18 }, poses: { stand: 0.45, talk: 0.25, armsFolded: 0.1, walk: 0.2 }, groups: { pair: 0.25, knot: 0.15 },
+    colors: { perNoble: per, perAttendant: { ...per, acc2: ['#b88a44', '#7f8f55', '#8c4a34'] }, perUsher: per, perGuard: per, perArcher: { ...per, print: { top: [3] }, acc2: ['#6f7f45', '#4a2c22'] }, perShield: per, medeNoble: mede, medeServant: mede, medeGuard: mede } };
+}
 // colours an outfit uses when a palette does not list it
 export const FALLBACK = {
   top: ['#d8d8d4', '#8c9aa6', '#3a3c40'], bottom: ['#25272b', '#3c4a63'], under: ['#1b1b1f', '#222226', '#2a2624', '#1d2028', '#2c3448', '#3a3436'], acc: ['#2b2c30', '#4a4036'], acc2: ['#efede6'], shoe: SHOES,

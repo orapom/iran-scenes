@@ -199,7 +199,7 @@ export function skeleton(b, poseName, opt = {}) {
     const fdir = r.end.clone().sub(r.mid).normalize();
     const dir = (A.dir || fdir).clone().normalize();
     const n = A.n.clone().addScaledVector(dir, -A.n.dot(dir)).normalize();
-    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch, grip: !!A.grip };
+    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch, grip: !!A.grip, fist: !!A.fist };
   }
   sk.seated = !!P.seated; sk.walk = !!P.walk;
   return sk;
