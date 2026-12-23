@@ -15,7 +15,7 @@ export const PALETTES = {
     ...common,
     mix: { chador: 0.56, chadorWhite: 0.06, manteau: 0.04, shirt: 0.12, jacket: 0.1, robe: 0.03, boy: 0.04, girlScarf: 0.03, girlChador: 0.02 },
     poses: { walk: 0.5, stand: 0.28, phone: 0.04, sitCross: 0.1, prayStand: 0.03, ruku: 0.02, sujud: 0.03 },
-    groups: { family: 0.12, pair: 0.18 },
+    groups: { family: 0.12, pair: 0.18, knot: 0.2 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
       chadorWhite: { top: ['#f2efe9'], pattern: ['#eeebe4', '#f3f0ea', '#e8e6e2', '#eae4da'], motif: ['#8aa2c4', '#c98d9d', '#8fae8d', '#b9a27a', '#9b8fbf', '#7f9aa8'], shoe: SHOES },
@@ -49,7 +49,7 @@ export const PALETTES = {
     ...common,
     mix: { manteau: 0.3, chador: 0.12, shirt: 0.18, jacket: 0.12, tshirt: 0.12, coatW: 0.04, boy: 0.05, girl: 0.04, robe: 0.03 },
     poses: { walk: 0.58, stand: 0.22, phone: 0.1, lean: 0.0, sitLedge: 0.06, sitCross: 0.04 },
-    groups: { family: 0.08, pair: 0.25 },
+    groups: { family: 0.08, pair: 0.25, knot: 0.1 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
       manteau: { top: ['#3b4a5c', '#6b5a4a', '#8c7f70', '#2f3a35', '#a39b8a', '#5a3c3c', '#1e1f24', '#c2b8a3', '#4c5a3f', '#7a6a8a', '#b9a58a', '#2a3440'], bottom: ['#1d1e22', '#2b3140', '#3d3a36', '#141416', '#454a52'], acc: ['#b0303a', '#d8c9a8', '#4a6a8a', '#e0d7cc', '#7a5a8a', '#2b2b2b', '#c98b5a', '#5e7d6a', '#e7b7a5', '#8c2f4c', '#d9c46a', '#f0ece4'], shoe: SHOES },
@@ -67,7 +67,7 @@ export const PALETTES = {
     ...common,
     mix: { manteau: 0.28, chador: 0.08, tshirt: 0.26, shorts: 0.16, shirt: 0.08, boy: 0.08, girl: 0.06 },
     poses: { walk: 0.45, stand: 0.3, sitCross: 0.15, phone: 0.1 },
-    groups: { family: 0.15, pair: 0.25 },
+    groups: { family: 0.15, pair: 0.25, knot: 0.12 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
       manteau: { top: ['#e8e2d4', '#9cc0d8', '#d8a0a8', '#f2efe6', '#c8d8b8', '#e6d3a8', '#a9b8c9', '#efe0e6'], bottom: ['#e8e4dc', '#3c4a63', '#c9c2b2', '#2b3140'], acc: ['#f4efe6', '#e3a46a', '#6aa0c8', '#e8c8d0', '#f0d98a', '#8fbfa8', '#ffffff'], shoe: ['#e8e6e2', '#c9a27a', '#3b3430'] },
@@ -83,7 +83,7 @@ export const PALETTES = {
     ...common,
     mix: { coat: 0.3, coatW: 0.25, chador: 0.15, jacket: 0.15, boyLong: 0.08, girlScarf: 0.07 },
     poses: { walk: 0.65, stand: 0.28, phone: 0.07 },
-    groups: { family: 0.1, pair: 0.2 },
+    groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
       coat: { top: ['#d8d8d4', '#3a3c40'], acc: ['#1f2023', '#2b2c30', '#3e3a36', '#4a4036', '#2a3140', '#504a44', '#5d4a3a'], bottom: ['#1f2023', '#2a2b2f', '#3c4a63'], shoe: SHOES },
@@ -98,7 +98,7 @@ export const PALETTES = {
     ...common,
     mix: { chador: 0.25, manteau: 0.15, robe: 0.15, shirt: 0.18, jacket: 0.12, boy: 0.08, girlScarf: 0.07 },
     poses: { walk: 0.45, stand: 0.35, sitLedge: 0.1, sitCross: 0.1 },
-    groups: { family: 0.1, pair: 0.2 },
+    groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: ['#1a1a1d', '#202022', '#2a2427'], shoe: SHOES },
       manteau: { top: ['#3a3530', '#4c4a40', '#2a2a2e', '#5a4a3c', '#6a4a4a'], bottom: ['#1d1e22', '#2b2b2b'], acc: ['#8c2f4c', '#2b2b2b', '#e0d7cc', '#5e7d6a', '#b0303a', '#d9c46a'], shoe: SHOES },
@@ -112,7 +112,7 @@ export const PALETTES = {
 };
 // colours an outfit uses when a palette does not list it
 export const FALLBACK = {
-  top: ['#d8d8d4', '#8c9aa6', '#3a3c40'], bottom: ['#25272b', '#3c4a63'], acc: ['#2b2c30', '#4a4036'], acc2: ['#efede6'], shoe: SHOES,
+  top: ['#d8d8d4', '#8c9aa6', '#3a3c40'], bottom: ['#25272b', '#3c4a63'], under: ['#1b1b1f', '#222226', '#2a2624', '#1d2028', '#2c3448', '#3a3436'], acc: ['#2b2c30', '#4a4036'], acc2: ['#efede6'], shoe: SHOES,
   pattern: ['#efece6'], motif: ['#8aa2c4', '#c98d9d'],
 };
 

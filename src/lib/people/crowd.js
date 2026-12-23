@@ -10,6 +10,8 @@ import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
 import { BODIES } from './body.js';
+import { POSES } from './pose.js';
+import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
 
 const CACHE = new Map();
@@ -22,9 +24,12 @@ export function geometryFor(body, outfit, pose, lod, variant = 0) {
 
 const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); let t = e.reduce((s, [, v]) => s + v, 0) * r(); for (const [k, v] of e) if ((t -= v) <= 0) return k; return e[e.length - 1][0]; };
 const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
-const pack = (hex) => parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+const pack = (hex) => { const h = String(hex).replace('#', ''); return parseInt((h.length === 3 ? h.replace(/./g, '$&$&') : h).padEnd(6, '0').slice(0, 6), 16); };
 const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand', 'ruku', 'sujud', 'holdParent', 'walkParent']);
-const NEEDS_PROP = new Set(['sitLedge', 'lean']);   // only at points a scene gives (a ledge, a railing)
+const NEEDS_PROP = new Set(['sitLedge', 'lean', 'leanWall']);   // only at points a scene gives (a ledge, a railing)
+
+const isChador = (of) => /chador/i.test(of), hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 500;
 
 let shadowTex = null;
 function shadowTexture() {
@@ -37,6 +42,7 @@ function shadowTexture() {
 }
 
 // area: { x: [x0, x1], z: [z0, z1] } | { center: [x, z], r } | { poly: [[x, z], ...] }
+const lowPose = (p) => POSES[p]?.seated ?? /sit|sujud/.test(p);   // sits, squats, kneels or lies: a wide, low shade
 function areaFns(a) {
   if (a.poly) {
     const P = a.poly, xs = P.map((p) => p[0]), zs = P.map((p) => p[1]);
@@ -53,8 +59,8 @@ export function makePeople(opts = {}) {
   const R = rng(o.seed * 7919 + 13);
   const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
   const mix = o.mix || pal.mix, poseMix = o.poses || pal.poses, groups = o.groups ?? pal.groups ?? {};
-  const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
-  const mat = peopleMaterial(false, null, { folds: !!o.folds }), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
+  const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodClose = o.lod?.close ?? Math.min(4.5, lodNear), lodDot = o.lod?.dot ?? Math.max(60, lodFar * 1.5), lodMax = o.lod?.max ?? Infinity, closeMax = phone() ? 2 : 5, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
+  const mat = peopleMaterial(false, null, { folds: o.folds !== false }), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
   const recs = [];
 
   // ------------------------------------------------------------ who
@@ -74,7 +80,7 @@ export function makePeople(opts = {}) {
     const old = b.age === 'older', grey = old || (b.age === 'adult' && R() < 0.08);
     return {
       skin: pickA(R, o.skin || pal.skin), hair: grey ? pickA(R, pal.grey) : pickA(R, pal.hair),
-      top: pickA(R, c.top?.length ? c.top : F.top), bottom: pickA(R, c.bottom?.length ? c.bottom : F.bottom), shoe: pickA(R, c.shoe?.length ? c.shoe : F.shoe),
+      top: pickA(R, c.top?.length ? c.top : F.top), bottom: pickA(R, c.bottom?.length ? c.bottom : /chador/i.test(of) ? F.under : F.bottom), shoe: pickA(R, c.shoe?.length ? c.shoe : F.shoe),
       acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
       beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
       hairAmt: b.sex === 'm' && b.age !== 'child' ? (old ? 0.15 + R() * 0.6 : R() < 0.2 ? 0.45 + R() * 0.4 : 1) : 1,
@@ -90,6 +96,9 @@ export function makePeople(opts = {}) {
       x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
       walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined,
     };
+    // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
+    const n = hash(recs.length * 1.7 + o.seed * 3.3);
+    if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
     recs.push(rec); return rec;
   };
 
@@ -97,10 +106,11 @@ export function makePeople(opts = {}) {
   const grid = new Map(), cell = Math.max(0.5, o.minGap), gk = (x, z) => `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
   const free = (x, z, gap) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(`${Math.floor(x / cell) + i},${Math.floor(z / cell) + j}`) || []) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < gap * gap) return false; return true; };
   const occupy = (x, z) => { const k = gk(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z]); };
+  const clearOf = (o.keepClear ? [o.keepClear].flat() : []), clear = (x, z, more = 0) => clearOf.every((c) => (x - c.x) ** 2 + (z - c.z) ** 2 >= (c.r + more) ** 2);
   let area = null;
   const spot = (gap = o.minGap) => {
     const [x0, x1, z0, z1] = area.box;
-    for (let i = 0; i < 60; i++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (area.inside(x, z) && free(x, z, gap)) { occupy(x, z); return [x, z]; } }
+    for (let i = 0; i < 60; i++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (area.inside(x, z) && clear(x, z, gap > 1 ? 0.8 : 0) && free(x, z, gap)) { occupy(x, z); return [x, z]; } }
     return null;
   };
   const heading = () => (o.flow !== undefined ? o.flow + (R() < 0.5 ? Math.PI : 0) + (R() - 0.5) * 0.6 : R() * Math.PI * 2);
@@ -112,7 +122,8 @@ export function makePeople(opts = {}) {
 
   if (o.points) {
     for (const p of o.points) {
-      const q = Array.isArray(p) ? { x: p[0], y: p[1], z: p[2] } : p.isVector3 ? { x: p.x, y: p.y, z: p.z } : p;
+      const q = Array.isArray(p) ? { x: p[0], y: p[1], z: p[2] } : p.isVector3 ? { x: p.x, y: p.y, z: p.z } : { ...p };
+      for (const c of clearOf) { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < c.r) { const a = d > 1e-3 ? Math.atan2(dx, dz) : (q.rot ?? 0); q.x = c.x + Math.sin(a) * c.r; q.z = c.z + Math.cos(a) * c.r; } }
       const r = person({ ...q, at: true });
       if (q.rot === undefined) r.rot = r.walking ? heading() : faceAngle(r.x, r.z, r.pose);
     }
@@ -140,6 +151,16 @@ export function makePeople(opts = {}) {
       if (walk) { b2.follow = { rec: a, dx: -0.6, dz: (R() - 0.5) * 0.2 }; a.rot += 0; } else { a.rot = h + 0.45; b2.follow = { rec: a, dx: 0, dz: 0.95, turn: Math.PI - 0.9 }; }
       n -= 2; placeFollowers();
     }
+    const nKnot = Math.round(n * (groups.knot || 0) / 3.6), sits = (poseMix.sitCross || 0) / ((poseMix.sitCross || 0) + (poseMix.stand || 0) + 1e-6);
+    for (let i = 0; i < nKnot && n >= 3; i++) {   // three to five standing in a loose ring and talking, or sitting together
+      const s = spot(1.9); if (!s) break;
+      const m = Math.min(n, 3 + Math.floor(R() * 2.4)), sit = R() < sits, rad = (sit ? 0.62 : 0.36) + 0.1 * m, a0 = R() * 6.283, who = outfitFor(true), women = OUTFITS[who].bodies.woman;
+      for (let j = 0; j < m; j++) {
+        const a = a0 + (j + (R() - 0.5) * 0.45) * (6.283 / (m + 0.7)), q = rad * (0.88 + R() * 0.3), x = s[0] + Math.sin(a) * q, z = s[1] + Math.cos(a) * q; if (!area.inside(x, z)) continue;
+        let of = who; if (j) for (let t = 0; t < 6; t++) { of = outfitFor(true); if (!!OUTFITS[of].bodies.woman === !!women) break; }
+        person({ x, z, rot: Math.atan2(s[0] - x, s[1] - z) + (R() - 0.5) * 0.7, outfit: of, pose: sit ? 'sitCross' : R() < 0.08 ? 'phone' : 'stand' }); occupy(x, z); n--;
+      }
+    }
     while (n > 0) {
       const s = spot(); if (!s) break;
       const r = person({ x: s[0], z: s[1] });
@@ -162,15 +183,16 @@ export function makePeople(opts = {}) {
   // beyond: one BatchedMesh holding every far and tiny geometry, drawn in a single multi-draw call, each person's
   // colours and walk in a small float texture (4 texels each). A person always has a batch instance, hidden while near.
   const meshes = new Map(), cap = new Map();
-  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${lod === 'near' ? r.variant : 0}|${lod}`;
+  const fine = (lod) => lod === 'near' || lod === 'close';
+  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}`;
   for (const r of recs) { const k = keyOf(r, 'near'); cap.set(k, (cap.get(k) || 0) + 1); }
   const ATTRS = [['iC0', 4], ['iC1', 4], ['iP0', 4], ['iP1', 4]];
   const geoOf = (key) => { const [body, outfit, pose, variant, lod] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant); };
-  function meshOf(r) {
-    const key = keyOf(r, 'near');
+  function meshOf(r, lod) {
+    const key = keyOf(r, lod);
     if (meshes.has(key)) return meshes.get(key);
     const geo = geoOf(key).clone();   // instanced attributes are per mesh
-    const n = cap.get(key);
+    const n = Math.min(cap.get(keyOf(r, 'near')), lod === 'close' && !lodFixed ? closeMax + 1 : Infinity);
     for (const [name, sz] of ATTRS) geo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(n * sz), sz));
     const mesh = new InstancedMesh(geo, mat, n);
     mesh.count = 0; mesh.frustumCulled = false; mesh.name = key;
@@ -179,7 +201,7 @@ export function makePeople(opts = {}) {
     meshes.set(key, M); return M;
   }
   // the batch
-  const tiers = lodFixed && lodFixed !== 'near' ? [lodFixed] : lodFixed === 'near' ? [] : ['far', 'tiny'];
+  const tiers = lodFixed ? (fine(lodFixed) ? [] : [lodFixed]) : ['far', 'tiny', 'dot'];
   let batch = null; const geoIds = new Map();
   const PW = 256, PH = Math.max(1, Math.ceil((recs.length * 4) / PW)), pdata = new Float32Array(PW * PH * 4);
   const ptex = new DataTexture(pdata, PW, PH, RGBAFormat, FloatType); ptex.needsUpdate = true;
@@ -192,13 +214,13 @@ export function makePeople(opts = {}) {
     for (const k of keys) geoIds.set(k, batch.addGeometry(geoOf(k)));
     group.add(batch);
   }
-  const m4 = new Matrix4(), q4 = new Quaternion(), v3 = new Vector3(), s3 = new Vector3(), UP = new Vector3(0, 1, 0);
+  const m4 = new Matrix4(), q4 = new Quaternion(), v3 = new Vector3(), s3 = new Vector3(), qL = new Quaternion(), eL = new Euler(), UP = new Vector3(0, 1, 0);
   function writeMatrix(r) {
-    q4.setFromAxisAngle(UP, r.rot); v3.set(r.x, r.y, r.z); s3.setScalar(r.scale); m4.compose(v3, q4, s3);
+    q4.setFromAxisAngle(UP, r.rot); if (r.lean) q4.multiply(qL.setFromEuler(eL.set(r.lean[0], 0, r.lean[1]))); v3.set(r.x, r.y, r.z); s3.setScalar(r.scale); if (r.wide) { s3.x *= r.wide; s3.z *= 0.5 + 0.5 * r.wide; } m4.compose(v3, q4, s3);
     if (r.bid !== undefined) batch.setMatrixAt(r.bid, m4);
-    if (r.lod === 'near') { r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
+    if (fine(r.lod)) { r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
   }
-  const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || 'near')).userData.legLen;
+  const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || lodFixed || 'near')).userData.legLen;
   function personData(r) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
     const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
@@ -217,31 +239,40 @@ export function makePeople(opts = {}) {
   }
   function setLod(r, lod) {
     if (r.lod === lod) return;
-    if (r.lod === 'near') {   // out of its instanced mesh: the last one takes its place
+    if (fine(r.lod)) {   // out of its instanced mesh: the last one takes its place
       const M = r.M, last = M.list.pop();
       if (last !== r) { M.list[r.idx] = last; last.idx = r.idx; writeNear(last); }
       M.mesh.count = M.list.length;
     }
     r.lod = lod;
-    if (lod === 'near') {
-      const M = meshOf(r); r.M = M; r.idx = M.list.length; M.list.push(r); M.mesh.count = M.list.length; writeNear(r);
+    if (fine(lod)) {
+      const M = meshOf(r, lod); r.M = M; r.idx = M.list.length; M.list.push(r); M.mesh.count = M.list.length; writeNear(r);
       if (batch) batch.setVisibleAt(r.bid, false);
-    } else if (batch) { batch.setGeometryIdAt(r.bid, geoIds.get(keyOf(r, lod))); batch.setVisibleAt(r.bid, true); writeMatrix(r); }
+    } else if (lod === 'none') { if (batch) batch.setVisibleAt(r.bid, false); }
+    else if (batch) { batch.setGeometryIdAt(r.bid, geoIds.get(keyOf(r, lod))); batch.setVisibleAt(r.bid, true); writeMatrix(r); }
   }
   const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
   if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
-  function assignLod(force) {
+  // the few nearest are drawn in full; such a figure takes some 30 ms to make, so one new one at a time
+  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.pose}|close|${r.variant}`); let waiting = false;
+  function assignLod(first) {
+    const close = []; waiting = false;
     for (const r of recs) {
       let lod = lodFixed;
       if (!lod) {
         if (!haveCam) lod = 'far';
         else {
-          const d = Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z), h = (r.lod === 'near' ? 1 : -1), h2 = (r.lod === 'tiny' ? -1 : 1);
-          lod = d < lodNear + h ? 'near' : d < lodFar + h2 * 2 ? 'far' : 'tiny';
+          const d = Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z), h = fine(r.lod) ? 1 : -1, h2 = r.lod === 'tiny' ? -1 : 1, h3 = r.lod === 'dot' || r.lod === 'none' ? -1 : 1;
+          lod = d < lodNear + h ? 'near' : d < lodFar + h2 * 2 ? 'far' : d < lodDot + h3 * 2 ? 'tiny' : d < lodMax + h3 ? 'dot' : 'none';
+          if (d < lodClose + (r.lod === 'close' ? 0.5 : 0)) close.push([d, r]);
         }
       }
-      setLod(r, lod);
+      r.want = lod;
     }
+    close.sort((a, b) => a[0] - b[0]); let made = first ? -1 : 0;
+    for (const [, r] of close.slice(0, closeMax)) { if (!ready(r)) { if (made > 0) { waiting = true; if (r.lod === 'close') r.want = 'close'; continue; } made++; } r.want = 'close'; }
+    for (const r of recs) if (r.want !== 'close' && r.lod !== r.want) setLod(r, r.want);   // first those who leave, to make room
+    for (const r of recs) if (r.want === 'close') setLod(r, 'close');
     lastCam.copy(camPos);
   }
   assignLod(true);
@@ -256,11 +287,14 @@ export function makePeople(opts = {}) {
   }
   function writeShadow(r, i) {
     if (!shadows) return;
-    const seated = /sit|sujud/.test(r.pose), w = (seated ? 0.95 : 0.62) * r.scale, d = (seated ? 1.05 : 0.5) * r.scale;
+    const seated = lowPose(r.pose), w = (seated ? 0.95 : 0.62) * r.scale, d = (seated ? 1.05 : 0.5) * r.scale;
     q4.setFromAxisAngle(UP, r.rot); v3.set(r.x, r.y + (r.pose === 'sitLedge' ? -9 : 0.012), r.z);
     s3.set(w, 1, d); shadows.setMatrixAt(i, m4.compose(v3, q4, s3)); shadows.instanceMatrix.needsUpdate = true;
   }
   recs.forEach(writeShadow);
+  // the long shadow the sun throws (option sunShadow): see shadow.js
+  const cast = o.sunShadow ? sunShadows(recs, { ground: o.ground, low: lowPose, long: (r) => isChador(r.outfit) || /robe|thobe|gown/i.test(r.outfit), ...(o.sunShadow === true ? {} : o.sunShadow) }) : null;
+  if (cast) group.add(cast.mesh);
 
   // ------------------------------------------------------------ motion
   // orbit: walkers circle a centre (tawaf): { center: [x, z], dir: 1 anticlockwise seen from above (x east, -z north), -1 clockwise }
@@ -270,13 +304,13 @@ export function makePeople(opts = {}) {
     if (o.orbit) { r.rot = orbitRot(r); return; }
     if (!area) return;
     const ax = r.x + Math.sin(r.rot) * 2.2, az = r.z + Math.cos(r.rot) * 2.2;
-    if (!area.inside(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
-    else if (r.turnDir && area.inside(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4)) r.turnDir = 0;
+    if (!area.inside(ax, az) || !clear(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
+    else if (r.turnDir && area.inside(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4) && clear(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4)) r.turnDir = 0;
   };
   let tNow = 0;
   function update(t, dt = 1 / 60, camera) {
     tNow = t; mat.userData.uniforms.uTime.value = t;
-    if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25) { haveCam = true; assignLod(); } }
+    if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
     if (!o.move || o.still) return;
     dt = Math.min(dt, 0.1);
     let moved = false;
@@ -291,17 +325,20 @@ export function makePeople(opts = {}) {
     for (const r of recs) if (r.follow && r.walking) { const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot); r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c; r.rot = p.rot + (f.turn || 0); r.y = o.ground(r.x, r.z); }
     lodClock += dt;
     if (lodClock > 0.3 && !lodFixed && haveCam) { lodClock = 0; assignLod(); }
-    recs.forEach((r, i) => { if (r.walking) { writeMatrix(r); writeShadow(r, i); } });
+    recs.forEach((r, i) => { if (r.walking) { writeMatrix(r); writeShadow(r, i); cast?.write(r, i); } });
   }
-  function applyColors(col, night) {
+  function applyColors(col, night, sky) {
+    if (cast && sky?.sunDir) cast.setSun(sky.sunDir, (sky.sun ?? 1) * (1 - night));
     if (shadows) shadows.material.opacity = 0.5 - 0.22 * night;
   }
   return {
     group, people: recs, material: mat, update, applyColors,
     // a light of their own colours by night, from lamps or lit paving round them (0 by default): setFill(r, g, b)
     setFill(r, g, b) { mat.userData.uniforms.uFill.value.setRGB(r, g, b); },
+    // where the sun stands (a direction to it, any length) and how strong its light is, 0..1: for sunShadow
+    setSun(dir, strength = 1) { cast?.setSun(dir, strength); },
     setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
-    stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (r.lod !== 'near') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => r.lod === 'near').length }; },
+    stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
     dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
   };
 }

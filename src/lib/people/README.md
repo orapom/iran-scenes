@@ -28,9 +28,9 @@ scene.add(crowd.group);
 | `palette` | `'city'` | `'shrine'`, `'haram'`, `'city'`, `'beach'`, `'winter'`, `'village'` (`palettes.js`) or your own object of the same shape |
 | `mix` | palette's | outfits and their weights, e.g. `{ chador: 0.6, shirt: 0.2, jacket: 0.1, boy: 0.1 }` |
 | `poses` | palette's | poses and their weights, e.g. `{ walk: 0.5, stand: 0.3, sitCross: 0.2 }` |
-| `groups` | palette's | `{ family: 0.1, pair: 0.2 }`: share of people in families (a parent holding a child's hand) and pairs |
+| `groups` | palette's | `{ family: 0.1, pair: 0.2, knot: 0.15 }`: share of people in families (a parent holding a child's hand), pairs, and knots of three to five who stand in a ring and talk or sit together |
 | `seed` | 1 | the same seed gives the same people |
-| `lod` | `{ near: 15, far: 40 }` | metres: detailed within `near`, simpler to `far`, simplest beyond; `{ fixed: 'near' \| 'far' \| 'tiny' }` forces one |
+| `lod` | `{ close: 4.5, near: 15, far: 40, dot: 60, max: Infinity }` | metres: in full within `close` (the five nearest, two on a phone, made one at a time as you come near), detailed within `near`, simpler to `far`, simple to `dot`, about 100 triangles beyond, not drawn past `max`; `{ fixed: 'close' \| 'near' \| 'far' \| 'tiny' \| 'dot' }` forces one |
 | `camera` | | Vector3 or camera for the first level-of-detail choice |
 | `ground` | `() => 0` | ground height (walkers follow it) |
 | `move` | true | walkers move across the area (turning back at its edge); false: frozen mid-stride |
@@ -40,10 +40,12 @@ scene.add(crowd.group);
 | `faceTo` | | Vector3 that standing people roughly face |
 | `qibla` | | rotation about y for `prayStand`, `ruku`, `sujud` |
 | `minGap` | 0.75 | metres between people |
+| `keepClear` | none | `{ x, z, r }` or a list of them: nobody stands or walks within `r` of the point (where a walk starts, a view); `points` inside are moved out to its edge |
+| `sunShadow` | off | `true` or `{ strength: 0.42, shade: (x, z) => 0..1, max: 9 }`: each person throws a long flat shadow away from the sun, by height and direction of the sun; pass the sun with `crowd.setSun(direction, strength)` or as `applyColors(col, night, sky)`. Never together with people who cast into the shadow map |
 | `shadow` | true | a soft contact shadow under everyone |
-| `variants` | 2 | fold variants per near geometry |
+| `variants` | 2 | fold variants per near geometry; chadors have eight (four ways of wearing one, each also mirrored): 0-1 held closed under the chin, 2-3 held lower with an arm bent under it, 4-5 both arms folded under it, 6-7 open in front |
 | `skin` | palette's | list of sRGB skin tones |
-| `folds` | false | fine folds of the clothes drawn per pixel, for people seen from close |
+| `folds` | true | fine folds of the clothes drawn per pixel, for people near; `false` leaves them out |
 
 Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setLOD(camera), stats(), dispose() }`.
 `setFill(r, g, b)` lights everyone a little in their own colours (0 by default): by night, the glow of lamps or lit
@@ -56,21 +58,24 @@ paving round them, so dark clothes keep their shape instead of reading as cut-ou
 ## What there is
 
 - **Bodies** (`body.js`): `man` 1.75 m, `woman` 1.62 m, `oldman`, `oldwoman` (shorter, stooped, neck forward), `boy`,
-  `girl` (~1.28 m, bigger heads). Torso cross-sections from hips to neck, limb profiles (thigh, kneecap, calf, ankle;
-  deltoid, biceps, forearm, wrist), a head shaped from an ellipsoid into skull, jaw and face (brow ridge, eye sockets,
-  nose, nostrils, cheekbones, lips, chin), ears, neck, hands with palm, four fingers in three bends and a thumb (a mitt
-  far away), shoes with heel, collar, toe and sole. Eyes, brows, lips, nostrils, hairline, beard and stubble are drawn
-  in the shader from the head's own coordinates, so they stay sharp at 2 m.
-- **Outfits** (`outfits.js`): `chador` (black, held closed under the chin), `chadorWhite` (light prayer chador with a
-  small print), `manteau` (+ headscarf, trousers), `coatW`, `shirt`, `tshirt`, `shorts`, `jacket` (open, shirt showing),
-  `coat`, `robe` (older man: long robe, open cloak, white skullcap), `boy`, `boyLong`, `girl` (ponytail), `girlScarf`,
-  `girlChador`, `ihram` (the pilgrim's white wrap, waist to mid-shin, and a shoulder cloth over the torso; arms bare),
-  `thobe` (an ankle-length robe and skullcap). Clothes are separate shells over the body with folds, turned-in hems and baked occlusion in the folds;
-  a chador or skirt is draped over the body's points (and over both ends of a stride for walkers).
-- **Poses** (`pose.js`): `stand`, `walk`, `phone`, `prayStand` (qiyam), `ruku`, `sujud`, `sitCross`, `sitLedge`
-  (y = 0 is the ledge top; points only), `lean` (on a railing 1.0 m high, 0.42 m ahead; points only), `holdChild` /
-  `holdParent` and `walkChild` / `walkParent` (the child 0.44 m to the parent's left). A skeleton bends along the spine
-  and reaches hands and feet by two-bone IK, so new poses are a few targets.
+  `girl` (~1.28 m, bigger heads). Torso cross-sections from hips to neck, limb profiles; bent joints are arcs, so a closed knee stays round.
+- **Heads** (`head.js`): rings laid through a measured profile, with brow, sockets, lids, nose, lips, chin, cheekbones and folds set on it; ears with a
+  rim; hair as a layer with a parting and locks. One head per sex and age; each person's own face comes from the shader (`pFace` in `material.js`: nose,
+  jaw, cheeks, chin, brow a few millimetres fuller or flatter, a beard's thickness). Eyes, brows, lips, strands at the hairline, beard and stubble are
+  drawn per pixel at the same places: change `head.js` and `material.js` together.
+- **Hands and feet** (`extremities.js`): a palm with the ball of the thumb, three-boned fingers fuller at the joints, nails from close, a pinching hand
+  (`pinch: true` in a pose); shoes and sandals.
+- **Clothes** (`figure.js`, `cloth.js`): trunk and sleeves are one skin at the shoulder (`trunkField`); shirts and jackets have a collar, and front, lapels,
+  buttons, pockets and yoke drawn from the cloth's own coordinates (sharp at any distance); `scarf`, `chador`, `cloak` and `lap` (the lower half of a coat
+  on someone who sits, squats, kneels or bows) are cut on the body's frames, so they fit bent people too.
+- **Outfits** (`outfits.js`): `chador` (black), `chadorWhite` (light prayer chador with a small print), `manteau` (+ headscarf, trousers), `coatW`, `shirt`,
+  `tshirt`, `shorts`, `jacket` (open, shirt showing), `coat`, `robe` (older man: long robe, open cloak, white skullcap), `boy`, `boyLong`, `girl` (ponytail),
+  `girlScarf`, `girlChador`, `ihram` (the pilgrim's white wrap and shoulder cloth), `thobe` (an ankle-length robe and skullcap), and more below.
+- **Poses** (`pose.js`, `pose-more.js`): `stand`, `walk`, `phone`, `prayStand` (qiyam), `ruku`, `sujud`, `sitCross`, `sitLedge` (y = 0 is the ledge top;
+  points only), `lean` (on a railing 1.0 m high, 0.42 m ahead; points only), `holdChild` / `holdParent` and `walkChild` / `walkParent` (the child 0.44 m to
+  the parent's left); `armsFolded`, `holdBag`, `phoneUp` (taking a photo), `leanWall` (a wall 0.27 m behind; points only), `carryTray`, `lead` (a hand forward
+  on a halter), these also walking (`walkHoldBag`, `walkCarryTray`, `walkLead`); `talk`, `worship`, `carry` / `walkCarry`, `headLoad` / `walkHeadLoad`; `squatPick`, `squatRim`, `kneelPick`, `bendPick` (working at the ground). A skeleton bends along the spine and reaches hands and feet by
+  two-bone IK, so new poses are a few targets. A pose that sits low says `seated: true`: its shade on the ground follows from that, not from its name.
 - **Walking**: legs, arms and cloth swing in the vertex shader (knee flex, body bob), walkers move and steer inside the
   area; no per-frame geometry work.
 - **Materials**: one physical material near (cloth sheen, so a black chador keeps its folds, never flat black) and a
@@ -91,13 +96,29 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 `http://localhost:8131/?view=crowd|plaza|near|face|far|outfits|poses&theme=day|night&pal=shrine|city|beach|winter|village`
 (`&n=200`, `&who=<outfit>`, `&pose=<pose>`, `&lod=near|far|tiny`, `&still=1`).
 
+## Heads and hands: measures
+Means of a public body survey (ANSUR II, 2012: 4,082 men and 1,986 women, mm, from its public tables), beside this library's man and woman:
+
+| | men | here | women | here |
+|---|---|---|---|---|
+| stature | 1756 | 1750 | 1629 | 1620 |
+| head breadth / length | 154 / 200 | 152 / 199 | 148 / 190 | 145 / 189 |
+| cheekbone to cheekbone | 143 | 145 | 134 | 138 |
+| bridge of the nose to chin | 123 | 120 | 113 | 113 |
+| pupil to pupil | 64 | 64 | 62 | 61 |
+| ear, height / width | 64 / 36 | 63 / 35 | 59 / 33 | 60 / 33 |
+| hand, length / breadth | 193 / 88 | 190 / 86 | 181 / 78 | 175 / 77 |
+| foot, length / breadth | 271 / 102 | 265 / 98 | 246 / 93 | 240 / 88 |
+
+Nose width: about 37 mm (men) and 33 mm (women) in a published Iranian sample; here 35 and 31. The other places of the face (mouth, brows, lids) were set by
+looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits), which are not kept in the repo; no face is the likeness of a real person.
+
 ## Known limits (next steps)
 
-- Short hair is a shell with a drawn hairline; no strands or volume beyond that. No women's hair styles except the
-  girl's ponytail.
-- Shirts have a high round collar, no open collar or buttons.
-- Seen from 1-3 m faces, hair and hands still look like a doll's; a walking robe shows a speck of its sleeve through the cloak's back.
-- The open jacket's shirt front has a stepped edge up close. Walkers faster than ~1 m/s take quick steps (the stride is capped at 0.4 rad).
+- Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
+- Faces have one expression; eyelids do not close; heads do not turn by themselves.
+- Cloth is shaped, not simulated: folds do not change as someone walks, only swing with the legs.
+- On far people a chador's edge round the face is a few facets.
 
 ## Changes
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.
@@ -118,3 +139,8 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
   skirt) and the reliefs of the time. `acc` = the fringe, `acc2` = belt and hair band. Used by Chogha Zanbil; nothing else changes.
 - 2026-12-23: `makePeople({ folds: true })`; poses `talk`, `worship` (both forearms raised), `carry` / `walkCarry` (a load in both hands, its middle at 0.6 of the height, 0.3 m ahead),
   `headLoad` / `walkHeadLoad` (one hand steadies a load on the head). The loads themselves are the scene's. Asked for by name only; nothing else changes.
+- 2026-12-23: people seen from close. New heads, hair, ears, hands (`head.js`, `extremities.js`); new cloth (`cloth.js`): shoulders without a gap, collars, fronts
+  and lapels, scarves cut on head, neck and chest (no torn edge, right when bent or seated), one lap for seated and bowing people, a new cloak, and chadors worn in
+  four ways, each mirrored, with folds, an edge round the face and an uneven hem. Per-pixel folds are on for everyone near. Dark cloth has a soft bloom in the light
+  from all round, so folds read by night. Two more levels (`close`, `dot`), `lod.max`, `groups.knot`, `keepClear`, `sunShadow`, 13 poses (`pose-more.js`: they
+  replace the saffron field's own squat, rim, kneel and bend; that scene's names go on working). `#ddd` colours were read as yellow: mended. No call changes needed.

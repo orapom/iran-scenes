@@ -30,7 +30,7 @@ void pSwing(vec4 sw, float z, float ph, float A, float hipY) {
   pA1 = pA2 = pA3 = 0.0; pKnee = 0.0; if (A <= 0.0) return; float kind = sw.y;
   if (kind < 0.5) return;
   if (kind < 2.5 || (kind > 6.95 && kind < 7.5)) { vec4 g = pGait(ph, A, sw.z, sw.w, sw.x); pA1 = g.x; pKnee = 0.196 * (sw.z - sw.w); if (kind > 1.5) pA2 = -g.y; if (kind > 6.5) pA3 = g.z - (g.x - g.y); }
-  else if (kind < 4.5) { float c = cos(ph - 0.25) * sw.x; pA1 = -A * 0.62 * c - 0.03; if (kind > 3.5) pA2 = 0.1 + 0.5 * A * max(0.0, 0.3 - c); }
+  else if (kind < 4.5) { float c = cos(ph - 0.25) * sw.x; pA1 = -A * 0.62 * c - 0.03 * abs(sw.x); if (kind > 3.5) pA2 = 0.1 + 0.5 * A * max(0.0, 0.3 - c); }
   else if (kind < 5.5) {   // cloth over the legs: its front goes with the leg in front, its back with the one behind
     float kn = hipY * 0.48; float l = pGait(ph, A, hipY, kn, 1.0).w, r = pGait(ph, A, hipY, kn, -1.0).w, own = mix(r, l, 0.5 + 0.5 * sw.x), f = clamp(z * 7.0, -1.0, 1.0);
     pA1 = mix(own, f > 0.0 ? max(l, r) : min(l, r), 0.65 * abs(f)) * sw.w;

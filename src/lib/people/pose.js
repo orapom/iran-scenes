@@ -4,6 +4,7 @@
 // the ground is y = 0 under them (for `sitLedge`, y = 0 is the top of the ledge they sit on).
 import { Vector3, Quaternion, Euler } from 'three';
 import { sm } from './mesh.js';
+import { addPoses } from './pose-more.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const qe = (x = 0, y = 0, z = 0) => new Quaternion().setFromEuler(new Euler(x, y, z, 'YXZ'));
@@ -32,19 +33,22 @@ const standLegs = (b, sk, spread = 1.04, toe = 0.13) => {
   return legs;
 };
 // a woman in a chador holds it closed under her chin with her left hand
-const holdChador = (b, sk) => ({
-  wrist: sk.neckBase.clone().add(V(0.075, -0.15, 0.1)), pole: V(1, -0.8, -0.2), dir: nrm(-1, 0.35, 0.15), n: V(0, 0, -1), curl: 1.2,
+const holdChador = (b, sk, o, s = 1) => ({
+  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s, 0.35, 0.15), n: V(0, 0, -1), curl: 1.2, holds: true, still: true,
 });
+// under a chador (drape 1..3, see cloth.js): one arm bent across the waist, both folded, or both hands met in front
+const across = (b, sk, s, y, z = 0.17) => ({ wrist: sk.Pc.clone().add(V(s * 0.045, b.T * y, z * b.H / 1.62)), pole: V(s * 0.7, -0.7, -0.4), dir: nrm(-s, 0.1, 0.2), n: V(0, 0, -1), curl: 0.8, still: true, under: true });
+const chadorArms = (b, sk, o, stand) => (o.drape === 1 ? { 1: holdChador(b, sk, o), [-1]: across(b, sk, -1, 0.34) } : o.drape === 2 ? { 1: across(b, sk, 1, 0.42, 0.19), [-1]: across(b, sk, -1, 0.36) } : o.drape === 3 ? { 1: across(b, sk, 1, 0.24, 0.2), [-1]: across(b, sk, -1, 0.26, 0.2) } : stand);
 
 export const POSES = {
   stand: {
     torso: () => ({ head: [0.06, 0, 0] }),
-    limbs: (b, sk, o) => ({ legs: standLegs(b, sk), arms: { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1), [-1]: hangArm(b, sk, -1) } }),
+    limbs: (b, sk, o) => ({ legs: standLegs(b, sk), arms: chadorArms(b, sk, o, { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1), [-1]: hangArm(b, sk, -1) }) }),
   },
   walk: {   // the neutral stance; the shader swings legs and arms (a stride is drawn even when still)
     walk: true,
     torso: () => ({ y: -0.004, spine: [0.04, 0], head: [0.04, 0, 0] }),
-    limbs: (b, sk, o) => ({ legs: standLegs(b, sk, 0.92, 0.08), arms: { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1, 0.07, 0.045, 0.95), [-1]: hangArm(b, sk, -1, 0.07, 0.045, 0.95) } }),
+    limbs: (b, sk, o) => ({ legs: standLegs(b, sk, 0.92, 0.08), arms: chadorArms(b, sk, o, { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1, 0.07, 0.045, 0.95), [-1]: hangArm(b, sk, -1, 0.07, 0.045, 0.95) }) }),
   },
   phone: {
     torso: () => ({ spine: [0.02, 0.06], neck: 0.25, head: [0.42, 0, 0] }),
@@ -113,7 +117,7 @@ export const POSES = {
     torso: () => ({ head: [0.1, 0.25, 0] }),
     limbs: (b, sk, o) => ({
       legs: standLegs(b, sk),
-      arms: { 1: { wrist: V(0.3, 0.74, 0.06), pole: V(1, 0, -0.6), dir: nrm(0.35, -1, 0.1), n: V(1, 0, 0), curl: 0.75, still: true }, [-1]: o.hold ? holdChador(b, sk) : hangArm(b, sk, -1) },
+      arms: { 1: { wrist: V(0.3, 0.74, 0.06), pole: V(1, 0, -0.6), dir: nrm(0.35, -1, 0.1), n: V(1, 0, 0), curl: 0.75, still: true }, [-1]: o.hold ? holdChador(b, sk, o, -1) : hangArm(b, sk, -1) },
     }),
   },
   holdParent: {   // a child, its right hand up in its parent's left hand (the parent 0.44 m to its right)
@@ -143,6 +147,7 @@ Object.assign(POSES, {
 POSES.walkChild = { ...POSES.holdChild, walk: true };
 POSES.walkParent = { ...POSES.holdParent, walk: true };
 POSES.walkCarry = { ...POSES.carry, walk: true }; POSES.walkHeadLoad = { ...POSES.headLoad, walk: true };
+addPoses(POSES, { standLegs, hangArm, standY });
 const onKnee = (b, sk, s, up = 0.06) => ({ wrist: sk.knee[s].clone().add(V(-s * 0.02, up, 0.04)), pole: V(s * 0.4, 0, -1), dir: nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
 
 // ---------------------------------------------------------------- the skeleton
@@ -193,7 +198,7 @@ export function skeleton(b, poseName, opt = {}) {
     const fdir = r.end.clone().sub(r.mid).normalize();
     const dir = (A.dir || fdir).clone().normalize();
     const n = A.n.clone().addScaledVector(dir, -A.n.dot(dir)).normalize();
-    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone };
+    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch };
   }
   sk.seated = !!P.seated; sk.walk = !!P.walk;
   return sk;

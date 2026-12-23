@@ -18,19 +18,30 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 
 export class Geo {
-  constructor() { this.P = []; this.A = []; this.F = []; this.S = []; this.I = []; this.n = 0; }
+  constructor() { this.P = []; this.A = []; this.F = []; this.S = []; this.I = []; this.W = []; this.N = new Map(); this.n = 0; }
   v(p, slot = 0, ao = 1, feat = ZF, sw = ZS) {
     this.P.push(p.x, p.y, p.z); this.A.push(slot, ao); this.F.push(feat[0], feat[1], feat[2]); this.S.push(sw[0], sw[1], sw[2], sw[3]);
+    if (p.nrm) this.N.set(this.n, p.nrm);   // a normal known better than the triangles tell it
     return this.n++;
   }
   t(a, b, c) { this.I.push(a, b, c); }
+  weld(a, b) { this.W.push(a, b); }   // two points at one place, shaded as one
+  mirror() {   // left and right changed over (the side of a swinging limb too)
+    for (let i = 0; i < this.P.length; i += 3) this.P[i] = -this.P[i];
+    for (const n of this.N.values()) n.x = -n.x;
+    for (let i = 0; i < this.S.length; i += 4) this.S[i] = -this.S[i];
+    for (let i = 0; i < this.I.length; i += 3) { const a = this.I[i]; this.I[i] = this.I[i + 1]; this.I[i + 1] = a; }
+  }
   build() {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(this.P, 3));
     g.setAttribute('aSlot', new Float32BufferAttribute(this.A, 2));
     g.setAttribute('aFeat', new Float32BufferAttribute(this.F, 3));
     g.setAttribute('aSwing', new Float32BufferAttribute(this.S, 4));
-    g.setIndex(this.I); g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    g.setIndex(this.I); g.computeVertexNormals();
+    const N = g.attributes.normal.array; for (let i = 0; i < this.W.length; i += 2) { const a = this.W[i] * 3, b = this.W[i + 1] * 3, x = N[a] + N[b], y = N[a + 1] + N[b + 1], z = N[a + 2] + N[b + 2], l = Math.hypot(x, y, z) || 1; N[a] = N[b] = x / l; N[a + 1] = N[b + 1] = y / l; N[a + 2] = N[b + 2] = z / l; }
+    for (const [i, n] of this.N) { N[i * 3] = n.x; N[i * 3 + 1] = n.y; N[i * 3 + 2] = n.z; }
+    g.computeBoundingSphere(); g.computeBoundingBox();
     return g;
   }
 }
@@ -93,18 +104,43 @@ function capRings(r, dir, len, n) {
   return out;
 }
 
+// a straight line, an arc that starts k before the corner B, a straight line
+function fillet(A, B, C, k) {
+  const u = A.clone().sub(B), w = C.clone().sub(B), la = u.length(), lc = w.length(); u.divideScalar(la); w.divideScalar(lc);
+  const f = Math.acos(Math.max(-1, Math.min(1, u.dot(w)))) / 2, r = k * Math.tan(f), turn = Math.PI - 2 * f, arc = r * turn, P = B.clone().addScaledVector(u, k), O = B.clone().addScaledVector(u.clone().add(w).normalize(), k / Math.cos(f)), e = P.clone().sub(O).normalize(), t = u.clone().negate(), L1 = la - k, L = L1 + arc + lc - k;
+  return {
+    mid: L1 + arc / 2, getLength: () => L,
+    getPointAt: (a) => { const s = a * L; if (s <= L1) return A.clone().addScaledVector(t, s); if (s >= L1 + arc) return B.clone().addScaledVector(w, k + s - L1 - arc); const q = (s - L1) / r; return O.clone().addScaledVector(e, r * Math.cos(q)).addScaledVector(t, r * Math.sin(q)); },
+    getTangentAt: (a) => { const s = a * L; if (s <= L1) return t.clone(); if (s >= L1 + arc) return w.clone(); const q = (s - L1) / r; return t.clone().multiplyScalar(Math.cos(q)).addScaledVector(e, -Math.sin(q)); },
+  };
+}
 // rings along a smooth curve through the given points; prof(s, θ) gives the radius at arc length s
 export function tube(points, prof, front, samples) {
-  const curve = new CatmullRomCurve3(points, false, 'centripetal');
+  let L0 = 0, curve = null, mid = 0;
+  if (points.length === 3) {   // a joint closed far: its corner is an arc, or the rings would run through each other
+    const [A, B0, C] = points, u = A.clone().sub(B0), w = C.clone().sub(B0), la = u.length(), lc = w.length(), cs = u.dot(w) / (la * lc);
+    if (cs > -0.6) {
+      const bi = u.clone().divideScalar(la).add(w.clone().divideScalar(lc)).normalize(), f = Math.acos(Math.min(0.999, cs)) / 2, k = 0.055 * sm(-0.6, -0.2, cs) + 0.004, B = B0.clone().addScaledVector(bi, -0.75 * (k / Math.cos(f) - k * Math.tan(f)));   // (the joint's tip stays where it was)
+      curve = fillet(A, B, C, k); L0 = la + lc; mid = curve.mid; if (samples >= 10) samples = Math.round(samples * (1 + sm(-0.35, 0.3, cs)));
+    }
+  }
+  curve ??= new CatmullRomCurve3(points, false, 'centripetal');
   const L = curve.getLength(), v = front.clone(), out = [];
+  let warp = null; if (mid && samples >= 5) {   // rings closer together round the joint
+     const T = [0], D = 80; for (let i = 1; i <= D; i++) T.push(T[i - 1] + 1 + 5 * bump((i / D) * L, mid, 0.06)); warp = []; for (let i = 0, q = 0; i <= samples; i++) { const w = (i / samples) * T[D]; while (q < D - 1 && T[q + 1] < w) q++; warp.push(Math.min(1, (q + (w - T[q]) / (T[q + 1] - T[q])) / D)); } }
   for (let i = 0; i <= samples; i++) {
-    const a = i / samples, c = curve.getPointAt(a), t = curve.getTangentAt(a);
+    const a = warp ? warp[i] : i / samples, c = curve.getPointAt(a), t = curve.getTangentAt(a);
     v.addScaledVector(t, -v.dot(t));
     if (v.lengthSq() < 1e-6) v.set(0, 1, 0).addScaledVector(t, -t.y); v.normalize();
-    const s = a * L;
+    const s = a * (L0 || L);   // (a rounded joint does not shift the measures along the limb)
     out.push({ c, t: t.clone(), v: v.clone(), s, r: (th) => prof(s, th) });
   }
-  out.L = L; out.prof = prof;
+  out.L = L0 || L; out.prof = prof;
+  // on the inner side of a bend no wider than the bend itself
+  for (let i = 1; i < samples; i++) {
+    const a = out[i - 1], b = out[i + 1], r = out[i], K = b.t.clone().sub(a.t).multiplyScalar(1 / Math.max(1e-5, b.s - a.s)); if (K.length() < 4) continue;
+    const u = new Vector3().crossVectors(r.t, r.v), ku = K.dot(u), kv = K.dot(r.v), f = r.r; r.r = (th) => { const q = ku * Math.sin(th) + kv * Math.cos(th), x = f(th); return q > 0.5 ? Math.min(x, 0.92 / q) : x; };
+  }
   return out;
 }
 

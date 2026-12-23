@@ -1,0 +1,114 @@
+// The head: rings laid through a profile measured on real heads (forehead, brow, nose, lips, chin; width at temples, cheekbones and jaw), with
+// the features set on it, ears with a rim and a hollow, and the hair as a layer with a parting and locks. All in the head's own frame, metres on a
+// man's head (k scales it): y = 0 half way between crown and chin, z forward. The colours of skin, eyes, lips, beard and hairline are drawn by
+// material.js at the same places: a change here goes there too. Sources of the measures: README, "Heads and hands".
+import { Vector3 } from 'three';
+import { SLOT, sm, lerp, bump } from './mesh.js';
+
+const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), TAU = Math.PI * 2;
+// y: [middle of the face, half width, back, squareness of the front]
+const RINGS = [
+  [0.118, 0.004, 0.006, 0.01, 1], [0.1135, 0.03, 0.034, 0.04, 1], [0.104, 0.05, 0.05, 0.062, 1], [0.09, 0.069, 0.0635, 0.08, 0.98], [0.07, 0.0855, 0.072, 0.0945, 0.94], [0.05, 0.0935, 0.0757, 0.1015, 0.9], [0.032, 0.0955, 0.0762, 0.1035, 0.86],
+  [0.018, 0.0885, 0.0752, 0.1035, 0.84], [0.0, 0.0875, 0.0728, 0.1015, 0.82], [-0.02, 0.0895, 0.0702, 0.0965, 0.8], [-0.04, 0.0905, 0.0665, 0.088, 0.78], [-0.055, 0.0912, 0.063, 0.079, 0.77], [-0.07, 0.0885, 0.0585, 0.071, 0.78], [-0.08, 0.0862, 0.0545, 0.066, 0.82], [-0.09, 0.0868, 0.0485, 0.061, 0.88], [-0.099, 0.0835, 0.041, 0.057, 0.95], [-0.106, 0.071, 0.031, 0.052, 1], [-0.111, 0.045, 0.02, 0.045, 1], [-0.113, 0.01, 0.008, 0.03, 1],
+];
+function ring(y) {   // smooth between the rows (Catmull-Rom)
+  let i = 0; while (i < RINGS.length - 2 && y < RINGS[i + 1][0]) i++;
+  const A = RINGS[Math.max(0, i - 1)], B = RINGS[i], C = RINGS[i + 1], D = RINGS[Math.min(RINGS.length - 1, i + 2)], f = Math.min(1, Math.max(0, (B[0] - y) / (B[0] - C[0])));
+  return [1, 2, 3, 4].map((q) => { const a = A[q], b = B[q], c = C[q], d = D[q]; return Math.max(0.002, 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f)); });
+}
+const g2 = (x, y, x0, y0, wx, wy) => Math.exp(-(((x - x0) / wx) ** 2) - ((y - y0) / wy) ** 2);
+
+// what a head is like: from sex and age, in steps of its own for each face
+export function faceOf(sex, age, n = 0) {
+  const f = sex === 'f', kid = age === 'child', old = age === 'older', q = (i) => { const s = Math.sin((n + 1) * 12.9898 + i * 78.233) * 43758.5453; return (s - Math.floor(s)) * 2 - 1; };
+  return { f, kid, old, brow: kid ? 0.0005 : f ? 0.0014 : 0.0036, nose: (kid ? 0.55 : f ? 0.86 : 1) * (1 + 0.1 * q(1)), noseW: (kid ? 0.88 : f ? 0.9 : 1) * (1 + 0.07 * q(2)), hump: kid ? -0.001 : (f ? 0.0002 : 0.0016) + 0.0012 * q(3), jaw: (kid ? 0.93 : f ? 0.915 : 1.02) * (1 + 0.03 * q(4)), cheek: (f || kid ? 0.0035 : 0.002) + 0.0012 * q(5), hollow: kid ? -0.003 : old ? 0.0045 : f ? 0 : 0.0018, lips: (f ? 1.3 : old ? 0.65 : 0.95) * (1 + 0.12 * q(6)), chin: (f || kid ? 0.6 : 1), fold: old ? 1 : kid ? 0 : f ? 0.1 : 0.35, sock: f || kid ? 0.0092 : 0.0112, part: q(7) };
+}
+
+// a point of the skin: y the height, th the angle round (0 = the face)
+export function skinAt(y, th, S) {
+  const [zf, w, zb, sq] = ring(y), s = Math.sin(th), c = Math.cos(th), jaw = lerp(1, S.jaw, sm(-0.01, -0.07, y));
+  let x = w * jaw * Math.sign(s) * Math.abs(s) ** (c > 0 ? 0.98 : 0.92), z = c > 0 ? zf * c ** sq : -zb * Math.abs(c) ** 0.95;
+  if (y < -0.05) { const side = 1 - sm(0.55, 0.95, c); y += 0.034 * side * sm(-0.06, -0.112, y); }   // the jaw rises to the ear, the skull ends above the nape
+  const ax = Math.abs(x);
+  if (c > 0) {
+    const m = sm(0.0, 0.03, z);
+    let d = S.brow * g2(ax, y, 0.026, 0.0305, 0.02, 0.0085) + S.brow * 0.5 * g2(ax, y, 0, 0.034, 0.014, 0.009);
+    d -= S.sock * g2(ax, y, 0.0315, 0.0125, 0.0165, 0.0125) + 0.004 * g2(ax, y, 0.017, 0.0135, 0.006, 0.008);        // the sockets, deepest beside the nose
+    d += (S.sock - 0.0036) * g2(ax, y, 0.0322, 0.0112, 0.0125, 0.0092);                                                        // the eyeball under the lids
+    d += 0.0016 * g2(ax, y, 0.031, 0.0205, 0.014, 0.0028) - 0.0012 * g2(ax, y, 0.031, 0.0176, 0.013, 0.0013);        // the upper lid's fold
+    d -= (0.0008 + 0.0012 * S.fold) * g2(ax, y, 0.03, -0.0005, 0.014, 0.0035);
+    // the nose: bridge, tip, wings, and the underside cut back to the lip
+    const t = (0.021 - y) / 0.051;
+    if (t > -0.3) {
+      const u = Math.min(1, Math.max(0, t)), h = (0.0035 + 0.0195 * u ** 1.12) * S.nose + S.hump * Math.sin(Math.PI * Math.min(1, u * 1.15)), wd = lerp(0.0062, 0.0086, u) * S.noseW, under = sm(-0.0405, -0.0325, y), up = sm(-0.3, 0.05, t);
+      d += h * up * under * Math.exp(-(Math.abs(x / wd) ** 2.3)) + 0.0025 * S.nose * under * up * g2(x, y, 0, -0.026, 0.009, 0.007);
+      d += 0.0072 * S.nose * g2(ax, y, 0.0128 * S.noseW, -0.0335, 0.0056, 0.0068) * sm(-0.043, -0.037, y);
+      d -= 0.0022 * g2(ax, y, 0.0195 * S.noseW, -0.033, 0.0028, 0.007);                                             // the crease round the wing
+    }
+    d -= 0.0014 * g2(ax, y, 0, -0.0475, 0.0032, 0.006); d += 0.0007 * g2(ax, y, 0.005, -0.048, 0.002, 0.006);         // the groove below the nose
+    // the lips
+    const lw = 1 - sm(0.017, 0.0265, ax);
+    d += S.lips * lw * (0.0042 * Math.exp(-(((y + 0.0578 + 1.6 * x * x * 4) / 0.0040) ** 2)) + 0.0052 * Math.exp(-(((y + 0.0685) / 0.0048) ** 2)) * (1 - sm(0.01, 0.024, ax) * 0.6)) - 0.0034 * lw * Math.exp(-(((y + 0.0625) / 0.0015) ** 2));
+    d -= 0.0018 * g2(ax, y, 0.0275, -0.0628, 0.0045, 0.005);                                                        // the corners
+    d -= 0.0022 * g2(ax, y, 0, -0.079, 0.016, 0.0045);
+    d += (0.0024 * g2(ax, y, 0, -0.0935, 0.014, 0.0095) + 0.0012 * g2(ax, y, 0.012, -0.096, 0.01, 0.008)) * S.chin;
+    d += S.cheek * g2(ax, y, 0.047, -0.008, 0.017, 0.013) - S.hollow * g2(ax, y, 0.047, -0.045, 0.014, 0.018) + 0.0015 * g2(ax, y, 0.03, -0.03, 0.013, 0.014);
+    { const q = sm(-0.03, -0.062, y), fx = lerp(0.021, 0.034, q); d -= (0.0009 + 0.0016 * S.fold) * Math.exp(-(((ax - fx) / 0.0034) ** 2)) * sm(-0.026, -0.036, y) * sm(-0.074, -0.06, y); }
+    z += d * m; x += Math.sign(x) * d * 0.25 * m * sm(0.03, 0.06, ax);
+  }
+  return V(x, y, z);
+}
+
+export const HAIR_FRONT = [[0, 0.066], [0.45, 0.062], [0.75, 0.052], [0.98, 0.050], [1.18, 0.036], [1.32, 0.004], [1.45, -0.012], [1.56, 0.008], [1.72, 0.022], [1.95, -0.012], [2.3, -0.052], [Math.PI, -0.066]];
+export function hairline(th, long) {
+  const a = Math.abs(th); let i = 0; while (i < HAIR_FRONT.length - 2 && a > HAIR_FRONT[i + 1][0]) i++;
+  const [a0, y0] = HAIR_FRONT[i], [a1, y1] = HAIR_FRONT[i + 1], y = y0 + (y1 - y0) * Math.min(1, Math.max(0, (a - a0) / (a1 - a0)));
+  return long ? Math.min(y, a > 1.6 ? -0.11 : y) : y;
+}
+// hair over the skin: thicker on top, swept from a parting, in locks, thinning to nothing at the hairline
+export function hairOver(p, S, o) {   // o: { t: thickness, long, locks }
+  const th = Math.atan2(p.x, p.z), hl = hairline(th, o.long), m = sm(hl - 0.002, hl + (o.long ? 0.03 : 0.045), p.y); if (m <= 0) return p;
+  const top = sm(0.02, 0.095, p.y), front = Math.max(0, Math.cos(th)), px = p.x - 0.03 * Math.sign(S.part || 1), sweep = Math.sign(S.part || 1);
+  let d = o.t * (0.5 + 1.0 * top + 0.2 * top * front) * m;
+  if (!o.long) d -= o.t * 0.55 * top * Math.exp(-((px / 0.006) ** 2)) * sm(-0.03, 0.03, p.z);
+  if (o.locks) d += o.t * 0.13 * m * (Math.sin(p.x * 190 * sweep + p.z * 70 + 2 * Math.sin(p.z * 60 + p.y * 40)) * (0.4 + 0.6 * top) + 0.6 * Math.sin(th * 23 + p.y * 90 + 1.7 * Math.sin(th * 9)));
+  const l = Math.hypot(p.x, (p.y - 0.01) * 0.9, p.z + 0.005) || 1; return p.addScaledVector(V(p.x / l, ((p.y - 0.01) * 0.9) / l, (p.z + 0.005) / l), d);
+}
+
+// the proportions of a child's or a woman's face, laid over the same skin (its own coordinates, by which it is painted, stay)
+function morph(p, S) {
+  const e = S.kid ? 0.2 : S.f ? 0.08 : 0, low = S.kid ? 0.13 : S.f ? 0.035 : 0; if (!e) return p; const s = Math.sign(p.x) || 1, ax = Math.abs(p.x), w = p.z > 0 ? e * Math.exp(-(((ax - 0.0318) / 0.017) ** 2) - ((p.y - 0.011) / 0.014) ** 2) : 0;
+  const x = p.x + s * (ax - 0.0318) * w, y = p.y + (p.y - 0.011) * w; p.x = x; p.y = y - low * Math.min(0, y) - (S.kid ? 0.006 : 0) * sm(0.05, -0.02, y); if (S.kid && p.z > 0) p.z += 0.005 * sm(0.03, 0.07, y) * (1 - sm(0.03, 0.07, ax)); return p;
+}
+// the head as a mesh. put(p) → world; o: { k, S, hair, lat, lon, sw, crop: leave out what a cloth covers }
+export function buildHead(g, o) {
+  const { k, S, lat, lon, put, sw } = o, n0 = g.n, rows = [];
+  for (let i = 0; i <= lat; i++) rows.push(lat < 10 ? 0.0025 - 0.113 * Math.cos((Math.PI * (i + 0.5)) / (lat + 1)) : yRow(i / lat));
+  for (const y of rows) for (let j = 0; j < lon; j++) {
+    const a = (j / lon) * TAU, th = lat < 10 ? a : a - 0.42 * Math.sin(a);   // closer together over the face
+    let p = skinAt(y, th, S); if (o.hair) p = hairOver(p, S, o.hair);
+    const f = [p.x, p.y, p.z]; g.v(put(morph(p, S).multiplyScalar(k)), SLOT.HEAD, 1, f, sw);
+  }
+  for (let i = 0; i < lat; i++) for (let j = 0; j < lon; j++) { const a = n0 + i * lon + j, b = n0 + i * lon + ((j + 1) % lon), c = a + lon, d = b + lon; g.t(a, b, c); g.t(b, d, c); }
+  const cap = (i, up) => { const y = rows[i] + (up ? 0.0005 : -0.0005), p = V(0, y, up ? 0 : 0.0); if (up && o.hair) hairOver(p, S, o.hair); const f = [p.x, p.y, p.z], c = g.v(put(morph(p, S).multiplyScalar(k)), SLOT.HEAD, 1, f, sw); for (let j = 0; j < lon; j++) { const a = n0 + i * lon + j, b = n0 + i * lon + ((j + 1) % lon); up ? g.t(c, a, b) : g.t(c, b, a); } };
+  cap(0, false); cap(lat, true);
+}
+// rows of the mesh: closest between eyes and chin
+const W = [[-0.1135, 0.5], [-0.1, 1], [-0.075, 1.9], [-0.03, 2.1], [0.03, 1.5], [0.05, 0.7], [0.1, 0.75], [0.1185, 1.2]];
+let table = null;
+function yRow(f) {
+  if (!table) { table = [[-0.1135, 0]]; let s = 0; const dens = (y) => { let i = 0; while (i < W.length - 2 && y > W[i + 1][0]) i++; return lerp(W[i][1], W[i + 1][1], (y - W[i][0]) / (W[i + 1][0] - W[i][0])); }; for (let i = 1; i <= 400; i++) { const y = lerp(-0.1135, 0.1185, i / 400); s += dens(y); table.push([y, s]); } for (const t of table) t[1] /= s; }
+  let i = 0; while (i < table.length - 2 && table[i + 1][1] < f) i++; const A = table[i], B = table[i + 1]; return lerp(A[0], B[0], (f - A[1]) / (B[1] - A[1] || 1));
+}
+
+// an ear: a rim, the hollow within it, the lobe; s = side
+export function ear(g, { s, k, put, sw, fine }) {
+  const R = fine === 2 ? [0, 0.3, 0.52, 0.68, 0.82, 0.93, 1, 0.9] : [0, 0.5, 0.8, 1, 0.88], N = fine === 2 ? 24 : 12, base = g.n;
+  R.forEach((r, i) => { for (let j = 0; j < N; j++) {
+    const a = (j / N) * TAU, c = Math.cos(a), n = Math.sin(a), back = i === R.length - 1, low = sm(0.1, -0.9, n), w = 0.0175 * (1 - 0.3 * low), h = 0.0315;
+    const out = back ? 0.004 : 0.0165 * sm(0.35, 0.95, r) * (0.35 + 0.65 * sm(0.75, -0.6, c)) * (1 - 0.35 * low) - 0.0035 * bump(r, 0.45, 0.22) * (1 - low) - 0.004 * bump(r, 0.8, 0.07) * sm(0.6, -0.4, c) * (1 - low);
+    const ez = -0.010 + w * r * c - 0.004 * n * r, ey = -0.004 + h * r * n;
+    g.v(put(V(s * (0.0705 + 0.0035 * ey * 20 * 0.2 + out + 0.0045 * sm(0.3, -1, c) * r), ey, ez).multiplyScalar(k)), SLOT.SKIN, back ? 0.6 : 0.62 + 0.38 * sm(0.45, 0.9, r), [0, 0, 0], sw);
+  } });
+  for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < N; j++) { const a = base + i * N + j, b = base + i * N + ((j + 1) % N), c = a + N, d = b + N; if (s > 0) { g.t(a, c, b); g.t(b, c, d); } else { g.t(a, b, c); g.t(b, d, c); } }
+}
