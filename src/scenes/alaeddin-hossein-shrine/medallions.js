@@ -1,7 +1,7 @@
 // The names in the six pier strips of the front, seven to a strip, tall and low by turns: thick white letters stacked on a small dark field with a stepped edge, green or navy,
-// violet in the outer strips. The words are those read on the photo (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family). 25 of them are drawn
-// after the original: c2017-1 and c2018 laid over each other, the pen led along the middle of the ink (letters/names-fuse.py, names-trace.py, names/*.draw); eleven that a cable, a stand or
-// blur hides keep the letters of src/lib/script; six that are not legible stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
+// violet in the outer strips. The words are those read on the photo (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family). Drawn after the original
+// (c2017-1 and c2018 laid over each other: letters/names-fuse.py, names-trace.py, names/*.draw) are those in READ; the others keep the letters of src/lib/script until their drawing has been
+// read back without a fault; six that are not legible stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { khatai } from './khatai.js';
 import { canvas, tex } from './sheets.js';
@@ -31,6 +31,8 @@ const STRIPS = [
 ];
 // the middle of the field in each drawn cell, metres from its upper left corner
 const MID = {hujja: [0.2995, 0.3776], sattar: [0.3099, 0.2057], uyub: [0.2995, 0.3672], ghaffar: [0.3125, 0.3581], baqir: [0.306, 0.2083], munavvir: [0.2995, 0.3711], muqallib: [0.306, 0.3711], asdaq: [0.2969, 0.3581], ahsan: [0.3021, 0.3776], fatima: [0.3, 0.2188], allah: [0.2891, 0.2148], allam: [0.2891, 0.362], muhammad: [0.2969, 0.2148], jamil: [0.306, 0.3542], athar: [0.2995, 0.3581], kashif: [0.293, 0.3581], ahkam: [0.3021, 0.3451], baqir2: [0.3099, 0.2057], ali: [0.3, 0.2406], kathir: [0.293, 0.3581], hadi: [0.306, 0.3776], qadim: [0.2956, 0.3581], riza: [0.2995, 0.2148], sajjad: [0.3125, 0.2018], adal: [0.2995, 0.3711]};
+// only drawings that have gone through the gate for sacred texts (briefs/TASK.md) are shown; every other name keeps the letters of src/lib/script
+const READ = new Set(['muhammad', 'baqir', 'baqir2', 'fatima']);
 const CELLS = []; STRIPS.forEach(([, T, W, col, L], s) => L.forEach((n, i) => { const low = i % 2 === 1, k = n ? n + s : `plain${s}${low ? 'l' : 't'}`; if (!CELLS.some((c) => c.k === k)) CELLS.push({ k, n, low, col, half: low ? W : T }); }));
 CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] });
 const NX = 7, NY = Math.ceil(CELLS.length / NX);
@@ -42,7 +44,7 @@ export function medallionSheet(k = 1) {
     F.moveTo(...at(0, 1, 1, 1)); for (const [sx, sy, back] of [[1, 1, 0], [1, -1, 1], [-1, -1, 0], [-1, 1, 1]]) { const L = back ? [...Q].reverse() : Q; for (let i = 1; i < L.length; i++) { const c = back ? L[i - 1] : L[i], e = L[i], p = e.length > 2 ? e.slice(2) : e; F.quadraticCurveTo(...at(c[0], c[1], sx, sy), ...at(p[0], p[1], sx, sy)); } } F.closePath(); g.fillStyle = col; g.fill(F); g.strokeStyle = '#94822c'; g.lineWidth = s * 0.018; g.lineJoin = 'round'; g.stroke(F);
     if (!n) { const P = tilePainter({ W: s, H: s, w: 1, h: 1, seed: i }); khatai(P, P.rect(0, 0, 1, 1), { ground: col, stem: '#d9d8c8', leaves: ['#d9d8c8', '#9fb0a8'], flowers: [['#e6e2d0', col, '#c9a04a']], rad: [0.05, 0.13], f: 0.028, w: 0.016, gap: 0.12, seed: 30 + i, sym: 'xy', grid: false, pts: Array.from({ length: 60 }, (_, j) => { const t = j / 60 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), q = Math.pow(Math.pow(Math.abs(C), 1.7) + Math.pow(Math.abs(S), 1.7), -1 / 1.7) * 0.36; return [0.5 + C * q, 0.5 + S * q]; }) }); g.drawImage(P.cv, cx - s / 2, cy - s / 2); return; }   // not read: fine scrolls, each its own
     const sx = s / 2 / half[0], sy = s / 2 / half[1];
-    if (MID[n]) { const l = DRAWN.LINES[n], q = 0.94; g.save(); g.clip(F); g.translate(cx - MID[n][0] * sx * q, cy - MID[n][1] * sy * q); g.scale(sx * q, sy * q); draw(g, DRAWN, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.004] }); g.restore(); return; }
+    if (READ.has(n)) { const l = DRAWN.LINES[n], q = 0.94; g.save(); g.clip(F); g.translate(cx - MID[n][0] * sx * q, cy - MID[n][1] * sy * q); g.scale(sx * q, sy * q); draw(g, DRAWN, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.004] }); g.restore(); return; }
     const l = LETTERS.LINES[n]; g.save(); g.translate(cx - l.w / 2 * sx, cy - l.h / 2 * sy); g.scale(sx, sy); draw(g, LETTERS, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.005] }); g.restore(); });
   return tex(c, false);
 }

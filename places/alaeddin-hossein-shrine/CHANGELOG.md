@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, sixth step: names taken back until they are proven
+- **Reviewed by:** the orchestrator: a text goes live only when its strokes are named and the final drawing has been read back without a fault (TASK.md, "Gate for every sacred text").
+- **Taken back at once to the shared hand:** «علی» and the 20 other names in which the blind reading had named a fault or which it could not read. The builder had mended some of them after the reading and published them without a second one: that was wrong. «محمد», «محمد بن علی» (two) and «فاطمه» stay while they go through the gate.
+- **Sura 76** (east face) is traced, but not shown: it goes through the same gate first.
+
 ## 2026-12-23: pass 12, fifth step: 25 names on the piers drawn after the original
 - **Reviewed by:** a blind reading (`reviews/2026-12-23-pass12-read-back-names.md`), whose worst points are mended; the builder compared each with its photo.
 - **Names:** «الله», «محمد», «علی», «فاطمه», the Imams' names and the invocations now stand as the calligrapher stacked them, in fields of the size measured on the photo. Eleven that a cable, a stand or blur hides keep the shared hand; six stay unread and plain.

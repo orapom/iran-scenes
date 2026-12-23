@@ -143,6 +143,12 @@ Write `places/alaeddin-hossein-shrine/about.js` (copy `places/_template/about.js
 - Everything true to NOTES.md as it stands on that day; nothing new claimed. SOURCES.md is shown whole now: every table with title, link and what it gave; no machine paths or working remarks in it.
 - Keep it up to date in every later pass, in the same commit. Check the built page in both languages, desktop and phone, links working. Publish.
 
+## GATE FOR EVERY SACRED TEXT (23 Dec 2026, 22:23, from the coordinator of all scenes; binding)
+No traced band and no traced name goes live before BOTH hold:
+1. every stroke or group carries its letter's name, so that `tools/check-texts.mjs` proves words, letters and dots against the known text (match the traced pieces to the known text in order: that names most of them);
+2. somebody who was not told the text has read back the FINAL drawing without a fault (a drawing changed after its reading is read again).
+Where a rail, lamp or glare covers the photo, look at that spot enlarged. Sura 76 falls under this too. A text on the live page that fails goes back to its former version at once, until it is right.
+
 ## Where you work
 - Your folder is this worktree (`git rev-parse --show-toplevel`), current with origin/main. Never write to the main clone.
 - Yours: src/scenes/alaeddin-hossein-shrine.js, src/scenes/alaeddin-hossein-shrine/, places/alaeddin-hossein-shrine/,
