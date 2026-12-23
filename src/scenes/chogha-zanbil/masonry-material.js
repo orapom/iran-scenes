@@ -205,11 +205,11 @@ export function masonry({ age = 1 } = {}) {
         if (uNight > 0.01) totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.068, 0.062, 0.064), vec3(0.046, 0.041, 0.040), uAge) * mix(0.55, 1.0, vA.x) * uNight;
         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.115, 0.095, 0.075) * (1.0 - abs(vG.y)) * exp(-max(foot, 0.0) * 0.05) * smoothstep(0.7, 0.8, vA.x) * (1.0 - uNight);   // the sunlit ground lights the walls in shade (r27)
         if (uAge > 0.5 && uNight > 0.01) { vec2 zq = abs(vW.xz); float zd = max(zq.x, zq.y);   // today's floodlights spill on what lies about the lit brick: the mud of the terraces, steps and plinth
-          totalEmissiveRadiance += diffuseColor.rgb * uLampC * 0.34 * (1.0 - vA.z) * smoothstep(57.0, 51.0, zd) * exp(-max(vW.y - 1.0, 0.0) * 0.062) * (0.55 + 0.45 * (1.0 - vG.y)) * (0.6 + 0.8 * texture2D(uD, vW.xz * 0.045 + 0.1).a) * uNight; }
+          totalEmissiveRadiance += diffuseColor.rgb * uLampC * 0.22 * (1.0 - vA.z) * smoothstep(57.0, 51.0, zd) * exp(-max(vW.y - 1.0, 0.0) * 0.062) * (0.55 + 0.45 * (1.0 - vG.y)) * (0.6 + 0.8 * texture2D(uD, vW.xz * 0.045 + 0.1).a) * uNight; }
         if (vA.z > 0.0 && uNight > 0.01) {
           float fy = foot, bay = 0.5 + 0.5 * cos(6.28318 * vT.x / 7.6), fl = uAge > 0.5 ? 1.0 : 0.86 + 0.14 * sin(uTime * 7.0 + floor(vT.x / 3.8) * 2.3 + sin(uTime * 3.1 + vT.x * 0.3));
-          float la = vT.x / 7.6, li = floor(la), sd = floor(vA.y * 0.5) * 3.7 + step(0.5, abs(vG.x)) * 17.0 + step(0.0, vG.x + vG.z) * 31.0, ls = mix(hash12(vec2(li, sd)), hash12(vec2(li + 1.0, sd)), smoothstep(0.0, 1.0, la - li)); ls = mix(0.12 + 1.45 * ls * ls, 0.35 + 0.95 * ls, uAge);   // no two burn alike
-          float wash = exp(-fy * mix(0.30, 0.21, uAge)) * mix(0.07 + 0.93 * bay * bay, 0.05 + 0.95 * mix(bay * bay, 0.5, smoothstep(0.5, 5.5, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
+          float la = vT.x / 7.6, li = floor(la), sd = floor(vA.y * 0.5) * 3.7 + step(0.5, abs(vG.x)) * 17.0 + step(0.0, vG.x + vG.z) * 31.0, ls = mix(hash12(vec2(li, sd)), hash12(vec2(li + 1.0, sd)), smoothstep(0.0, 1.0, la - li)); ls = mix(0.12 + 1.45 * ls * ls, 0.70 + 0.45 * ls, uAge);   // no two burn alike
+          float wash = exp(-fy * mix(0.30, 0.15, uAge)) * mix(0.07 + 0.93 * bay * bay, 0.30 + 0.70 * mix(bay * bay, 0.6, smoothstep(0.5, 4.0, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
           float ny = 0.72 + 0.55 * clamp(-(vec4(normal, 0.0) * viewMatrix).y, -0.5, 1.0);
           totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * ls * vA.z * mix(mix(1.0, 0.30, smoothstep(7.5, 10.0, vW.y)) * (0.45 + 0.75 * smoothstep(0.3, 0.7, texture2D(uD, vW.xz * 0.021 + vW.y * 0.004 + 0.3).a)), 1.0, uAge) * uNight * mix(2.5, 2.3, uAge); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>

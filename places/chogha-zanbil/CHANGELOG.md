@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 36: the guards' hut with the flag of Iran; today's lamps set by a photo
+- `today`: the prefabricated guards' hut at the head of the visitors' path, with the official flag from `src/lib/flag.js` on its roof, as in f71 (`guard-hut.js`, on the site map; its place ± 20 m, its length and door inferred: NOTES.md). f71 is the only photo at hand that shows a flag here.
+- `today`: at night the terraces' facings are lit evenly from lamps at their feet and the mound stays dark (f71).
+- Reviewed by: the independent review of pass 35 had not been run; it is taken together with this pass.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU of `today` at 2560x1600, measured in turn with the live pass 35: least 9.4 to 10.3 ms against 10.0 to 10.2, so no slower; still above the 6 ms goal.
+- Left: as after pass 35; the car park itself, the other modern buildings and the road.
+- Paused here on 23 Dec 2026. Go on with: the independent review of passes 35 and 36 together (not run yet), then the weakest parts of `complete` (interiors: storeroom walls, goods, tomb light; night: visible sources, short strong pools; people), its south-east gate about 1 m north-east of the middle of its side as measured for `today`, and the crust of the mound (w36).
+
 ## 2026-12-23: pass 35: the plastered block over the south-west stair, bays that read in the shade, brick in the gates
 - `today`: the stump of the upper temple is again the restorers' smooth mud plaster, level on top, in two faces, 8 m long (w39, w40, w35, r27); pass 34's narrowing was a misreading and is undone (NOTES.md).
 - `today`: the corners between buttress and recess are shaded, so that the bays can be told apart on the side the sun does not reach (r27, r41); the brick is less orange from afar.

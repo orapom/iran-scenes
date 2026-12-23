@@ -15,6 +15,7 @@ import { makeTemples } from './chogha-zanbil/temples.js';
 import { makePalaces } from './chogha-zanbil/palaces.js';
 import { makeCourts } from './chogha-zanbil/courts.js';
 import { makeCourtRubble } from './chogha-zanbil/court-rubble.js';
+import { makeGuardHut } from './chogha-zanbil/guard-hut.js';
 import { makeScrub } from './chogha-zanbil/scrub.js';
 import { makeFolk } from './chogha-zanbil/folk.js';
 import { makeRiver } from './chogha-zanbil/river.js';
@@ -28,7 +29,7 @@ import { OUTER } from './chogha-zanbil/plan.js';
 
 // what stands in each state, in the order it is built: name, maker (city) => object
 const BOTH = [['courts', makeCourts], ['enclosures', makeEnclosures], ['temples', makeTemples], ['palaces', makePalaces], ['camp', makeCamp], ['river', makeRiver], ['scrub', makeScrub], ['fires', makeFires], ['folk', makeFolk]];
-const NOW = [['ziggurat', (c) => makeToday(c.feet, c.brick)], ['fields', fields], ...BOTH, ['rubble', makeCourtRubble]];
+const NOW = [['ziggurat', (c) => makeToday(c.feet, c.brick)], ['fields', fields], ...BOTH, ['rubble', makeCourtRubble], ['hut', makeGuardHut]];
 const OLD = [['ziggurat', makeComplete], ['guardians', makeGuardians], ...BOTH];
 
 const ERA = { value: 'today' };

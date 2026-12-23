@@ -1,5 +1,6 @@
 // The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
 import { doorPaths } from './door-paths.js';
+import { HUT } from './guard-hut.js';
 import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, EDGE, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
 import { PIERS, STUBS, COURT_WALL } from './remains.js';
@@ -20,6 +21,7 @@ const foot = (p, q, level = 'g') => ({ pos: [p[0], null, p[1]], yaw: look(p, q),
 const A = [];
 const add = (id, name, kind, poly, o = {}) => A.push({ id, name, kind, floor: 'g', poly, built: true, ...o });
 
+add('guard-hut', nm('اتاقک نگهبانی و پرچم', 'Guards’ hut with the flag'), 'building', rect(frame(HUT.x, HUT.z, HUT.turn * 180 / Math.PI), [-3, -1.25, 3, 1.25]), { era: 'today', goto: foot([HUT.x + 8, HUT.z - 9], [HUT.x - 1, HUT.z]), h: 2.7 });
 add('courts', nm('حیاط‌های گرد زیگورات', 'Courts round the ziggurat'), 'court', HOLLOW, { goto: foot([40, 63], [20, 40]), h: 0.1, base: -PLAIN * 0, label: [30, 64] });
 add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', zsq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: zsq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: zsq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
 for (const [k, deg] of Object.entries(SIDES)) { const f = sideFrame(deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 5, 61.5), [0, 0]), h: 10 }); }

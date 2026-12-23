@@ -217,7 +217,7 @@ the loads on head and in hand are common in the art of the age.
 
 ## Night
 <a id="night"></a>
-r18: amber light on whole terraces, ring wall and mound dark. It is probably the low sun and not lamps (the pool on the path and the lit sky speak for it), so how the terraces are lit today is **inferred**. Fires of the complete era inferred.
+r18: amber light on whole terraces, ring wall and mound dark. It is probably the low sun and not lamps (the pool on the path and the lit sky speak for it), but f71, at dusk, shows them lit by lamps: see [the guards' hut](#guard-hut). Fires of the complete era inferred.
 
 ## Inscriptions
 None is drawn as text; the 11th courses are a tone band.
@@ -238,3 +238,7 @@ On the aerial view the ravines north and north-east of the city lie side by side
 Edges read off r27 through its solved camera, taken at the plane of the wall (49.9 m from the centre) or 0.4 m before it. The strip of light on the left tower's side is only about 2 pixels of the photo wide, so the towers stand only about 0.4 m before the buttresses, not 2.5 m as built until pass 33. Left tower 3.8 m wide, doorway 4.2 m, right tower 3.8 m; the doorway's middle about 1 m north-east of the middle of that side (the scene's leaning taken off). The excavation plan has the stair within about 0.5 m of the scene's axis, while it draws the whole ziggurat 1.5 to 2 m further south-west than the scene, which gives the same direction. The slope left of the tower lies in the plane of the recesses (top 7.8 m, 1.8 m flat, then down over 1.6 m). The buttresses' south-west edges on that side lie at 7.6 m steps from about -12.3 m; until pass 33 they were counted from the other corner and stood about 2.4 m off. The complete era still has its gate in the middle: open.
 The block of the upper temple's stump (pass 35): its front in r27 is about 32 pixels of the photo long, which is 8 m at that distance and angle, from about -4.7 to 3.3 m; w39, looking up the stair, shows it from about 2 m left to 4 m right of the stair, smooth mud plaster, level on top, in two upright faces; w35 and w40 show the same. (Pass 34 had narrowed it by mistake: what stood too far right was its side face, now sunk in the mound.)
 The tall jar of r39 is square with round corners, broad at the shoulder and narrow at the foot.
+
+### The guards' hut and the flag (pass 36) <a id="guard-hut"></a>
+Photo f71, taken at dusk from the visitors' end, has on its left a prefabricated cabin of ribbed grey-brown sheet with a flat roof and one lit window about a metre from the end nearer the ziggurat; on the roof's edge, just beyond the window, a short pole with the flag of Iran, blown to the right, its cloth about half the wall's height. The ziggurat stands behind it with the dark thicket before its middle: the line from the ziggurat through the thicket (about (130, -75)) leads to the head of the path at the car park (318, -152), and its width in the photo agrees with some 350 m. Place ± 20 m. The cabin's length (6 m), depth and door are **inferred**. No other photo at hand shows a flag. The flag is the shared exact one.
+The same photo shows how the terraces are lit today: all the facings an even strong orange from lamps at their feet, the mound over them dark, the ground dark. The lamps' light is set by it (before, r18 left open whether it was lamps or the low sun).

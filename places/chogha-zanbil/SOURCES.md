@@ -57,7 +57,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | r50.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r51.jpg | unknown | unknown | unknown | the classic panorama from the south corner; the scene's measured view | 2026-12-15 |
 | web/f70.jpg | unknown | https://live.staticflickr.com/7395/16195410968_63e0b6d5f8.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
-| web/f71.jpg | unknown | https://live.staticflickr.com/8819/17089936051_f36c3442e3.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f71.jpg | unknown | https://live.staticflickr.com/8819/17089936051_f36c3442e3.jpg | Flickr (author and licence on the photo page) | the guards' hut with the flag of Iran, the ziggurat lit by lamps at dusk | 2026-12-15 |
 | web/f72.jpg | unknown | https://live.staticflickr.com/1927/31042674458_f3053712e9.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/f73.jpg | unknown | https://live.staticflickr.com/6/10103493_9734f7151c.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/f74.jpg | unknown | https://live.staticflickr.com/5498/11725312644_af5f93b898.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |

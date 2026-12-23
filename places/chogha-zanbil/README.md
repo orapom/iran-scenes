@@ -74,6 +74,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
 | tents, huts, kiln, signs | `camp.js`, `camp-yard.js` (the yards the families share) |
 | fallen brick and the tall jar in the courts (today) | `court-rubble.js` |
+| the guards' hut with the flag of Iran at the head of the visitors' path (today) | `guard-hut.js`, `src/lib/flag.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
 | land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `gully.js` (the gully in the south-west), `channel.js` (the channel inside the temenos), `ravines.js` (behind the north-east wall, and the bank in the north-west), `court-bank.js` (the earth slope west of the courts), `grass.js` (where the spring grass stands), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |
@@ -90,7 +91,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 
 ## Known gaps
 - Not built yet, greyed on the site map: house walls in the west, the second wall line of the temenos (only its south-east stretch is built), the double-lined way by the palace of the tombs, two blocks on
-  the outer wall, the straight embanked road in the north-west, the cut of the stream bed that passes the reservoir (only its bushes are drawn), today's car park, ticket office and guard buildings.
+  the outer wall, the straight embanked road in the north-west, the cut of the stream bed that passes the reservoir (only its bushes are drawn), today's car park, ticket office and guard buildings (but for one hut).
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - The temenos wall follows the plan with a median difference of 0.2 m where it could be measured; at five places the drawing's edge and the scene's still differ by 0.6 to 1.2 m.
