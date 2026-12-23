@@ -57,3 +57,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:12,18da1ba,3,after,south-path,today,5.5,5,75,claude-opus-5-6,new,code,,rock beside the path cuts through the lawn in jagged white patches
 2026-12-23T07:12,18da1ba,3,after,playground,today,4.5,4,60,claude-opus-5-6,new,code,,equipment guessed and of plain coloured tubes; surroundings empty
 2026-12-23T07:12,18da1ba,3,after,whole,today,5.5,5.5,65,claude-opus-5-6,refine,code,,rock and ground materials smooth and warm brown; plants thin; so everything looks modelled
+2026-12-23T09:14,360d9e9,4,after,opening-rock,today,6,6,95,claude-opus-5-6,none,,,metal stair stands in the middle of the photo view; jamb too smooth
+2026-12-23T09:14,360d9e9,4,after,slot,today,6,5,85,claude-opus-5-6,rebuild,code,,walls smooth brown at 3 m with stretched streaks; all but the outline is inference
+2026-12-23T09:14,360d9e9,4,after,big-cave-outside,today,6,5.5,90,claude-opus-5-6,rebuild,code,,mouth about 15 % too low with a ragged straight lintel instead of the smooth rising eye
+2026-12-23T09:14,360d9e9,4,after,big-cave-inside,today,5,5,70,claude-opus-5-6,refine,code,,opening seen from inside is cut by a huge smooth ramp and is not the eye of the photo
+2026-12-23T09:14,360d9e9,4,after,twin-cave,today,5.5,6,85,claude-opus-5-6,none,,,stone bowl is a many-sided plain cup and the lamplight before the mouths is flat
+2026-12-23T09:14,360d9e9,4,after,waterfall,today,5.5,5,80,claude-opus-5-6,none,,,fall hidden behind trees; water a few thin white threads
+2026-12-23T09:14,360d9e9,4,after,pool-basin,today,5.5,5.5,85,claude-opus-5-6,none,,,geese pool has none of the black hanging flowstone curtain or the low arch
+2026-12-23T09:14,360d9e9,4,after,walk-and-bridge,today,5.5,6,85,claude-opus-5-6,refine,code,,walk is a clean even ramp between brick-like walls with no wear or growth
+2026-12-23T09:14,360d9e9,4,after,plaza-terrace,today,5.5,6,85,claude-opus-5-6,refine,code,,paving and stone discs are clean marble-like sheets
+2026-12-23T09:14,360d9e9,4,after,stairs,today,5.5,5.5,85,claude-opus-5-6,refine,code,,wide steps stand in a trench of high brick walls; the photo has a low stone kerb and planted beds
+2026-12-23T09:14,360d9e9,4,after,coffee-house,today,6,6,80,claude-opus-5-6,rebuild,code,,light is an even pink-violet wash without the deep blacks of the photo
+2026-12-23T09:14,360d9e9,4,after,gate,today,6,6,90,claude-opus-5-6,none,,,brick is a coarse blurred print and the plaque is set in type instead of the carved nastaliq
+2026-12-23T09:14,360d9e9,4,after,light-tunnel,today,6,6.5,90,claude-opus-5-6,none,,,bulbs do not glow and throw no light on trees or wet flags
+2026-12-23T09:14,360d9e9,4,after,trees-and-grove,today,5.5,5.5,85,claude-opus-5-6,refine,code,,grove is almost black at night where the photo shows lit crowns and lawn
+2026-12-23T09:14,360d9e9,4,after,people-and-birds,today,5.5,5.5,80,claude-opus-5-6,none,,,geese are all grey with stiff tube necks; the photos show mostly white geese
+2026-12-23T09:14,360d9e9,4,after,town-and-far-land,today,5,5.5,75,claude-opus-5-6,refine,code,,mountain has even repeated gullies and the houses are punched boxes
+2026-12-23T09:14,360d9e9,4,after,night-sky-and-lamps,today,5.5,5.5,80,claude-opus-5-6,none,,,coloured floodlights of the photos are mostly missing; light is even tan
+2026-12-23T09:14,360d9e9,4,after,car-park,today,5,6,80,claude-opus-5-6,refine,code,,cars are faceted toys and their front wheels sink into the asphalt
+2026-12-23T09:14,360d9e9,4,after,south-garden-and-square,today,5.5,5,70,claude-opus-5-6,none,,,small house is a plain box; basin and paving are inference
+2026-12-23T09:14,360d9e9,4,after,south-path,today,5.5,5,75,claude-opus-5-6,none,,,crazy paving is one flat print with wide cream joints
+2026-12-23T09:14,360d9e9,4,after,playground,today,5,5,65,claude-opus-5-6,none,,,equipment is invented and plain-coloured; night has no lamp
+2026-12-23T09:14,360d9e9,4,after,whole,today,6,6,75,claude-opus-5-6,refine,code,95,rock is finely noisy from afar but smooth at 2-5 m; colours warmer and flatter than the photos

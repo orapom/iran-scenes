@@ -3,7 +3,11 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 ## 2026-12-23: pass 4, the weakest built parts: cave mouth, coffee house, slot, wood, lawns
-- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-3.md` opened this pass; no independent review of the result yet.
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-3.md` opened this pass; an independent scorer closed it (`reviews/2026-12-23-opus-scores-4.md`).
+- **Scores, before to after:** whole 5.5/5.5 to 6/6. Coffee house 5/5 to 6/6, big cave outside 5.5/5 to 6/5.5, slot 5.5/4.5 to 6/5. Mean change of the ten parts this pass worked on:
+  realism +0.25, accuracy +0.35; of the eleven it did not touch: +0.18 and +0.18 (the scorers' own noise), so only the coffee house is clearly better. About 95 minutes.
+  Found and open: the rock face round the big cave cut back in a sharp V (the satellite shows an unbroken slope), the cave's opening seen from inside, the lawn's
+  straight end at x 79, car wheels sunk in the asphalt, white geese shown grey, the grove almost black at night.
 - **Outlines** (NOTES.md, "Outlines measured again", "The slot's two feet", "The wood"): the green cabin's long side from bearing 73° to 35°. Satellite and 77 mm photo
   agree: the photo's earlier reading of 50° had taken a point behind a tree for a corner. The plaza ends at x 69; its paved way is its own south edge, not a second strip
   beside it, so lawn, discs, pole and terrace wall moved 1.5-3 m north-west with it. The paved way to the bridge goes round by (2.6,34).
