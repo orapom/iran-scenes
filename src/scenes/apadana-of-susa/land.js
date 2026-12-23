@@ -8,6 +8,7 @@ import { hash } from './tex.js';
 import { scrubAt } from './scrub.js';
 import { surf } from './materials.js';
 import { torn, earthTint } from './relief.js';
+import { bedAt } from './beds.js';
 export const meta = { id: 'apadana-of-susa/land', name: { fa: 'تپه‌های شوش و دشت', en: 'The mounds of Susa and the plain' }, kind: 'terrain', place: 'apadana-of-susa', made: 'code', size: { w: 9000, d: 9000, h: 36 }, sources: ['NOTES.md#land', 'SOURCES.md#other-sources'], budget: { tris: 190000 } };
 
 let H = null;
@@ -70,13 +71,14 @@ function axis(a, b, step, lo, hi) { const o = []; for (let v = a; v <= b + 1e-6;
 /** greenness 0..1 of a spot today: the overgrown flanks and the damp north, the weeds in the pits, bare where people walk */
 function green(x, z, h, era) {
   const n = fbm2(x * 0.021, z * 0.021, 40);
+  if (era === 'complete' && x > 283 && x < 645 && z > -150 && z < 900) return Math.max(0, 0.12 + (n - 0.5) * 0.5);   // the trodden lanes of the city
   if (era === 'complete') return Math.max(0, Math.min(1, 0.55 + (n - 0.5) * 1.6 + (h < -12 ? 0.25 : -0.1)));
-  let g = 0.44 + (n - 0.5) * 1.7 + (fbm2(x * 0.13, z * 0.13, 44) - 0.5) * 0.7; if (h < -9) g += 0.18; g += 0.34 * smooth(-54, -66, z) * smooth(-235, -215, z) * smooth(-212, -190, x) * smooth(150, 110, x);
+  const bd = bedAt(x, z); let g = (x > 258 && x < 292 && z > 150 && z < 192 ? -0.25 : 0.30) + bd * 0.34 + (n - 0.5) * 1.3 + (fbm2(x * 0.13, z * 0.13, 44) - 0.5) * 0.7; if (h < -9) g += 0.18; g += 0.34 * smooth(-54, -66, z) * smooth(-235, -215, z) * smooth(-212, -190, x) * smooth(150, 110, x);
   for (const [a, b, c, e] of PIT.slice(0, 2)) if (x > a && x < c && z > b && z < e) g += 0.45; const [a, b, c, e] = PIT[2]; if (x > a && x < c && z > b && z < e) g -= 0.5;
   if (inside(FLAT, x, z)) g += (Math.abs(x) > 1.8 || Math.abs(z) > 26 ? 0.02 : -0.4); return Math.max(0, Math.min(1, g));
 }
 /** the earth tracks over the mound: worn pale into the ground, no weeds on them */
-let TR = null; function trackDist(x, z) { if (x < -190 || x > 300 || z < 150 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of ROADS) if (onMound(l)) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
+let TR = null; export function trackDist(x, z) { if (x < -190 || x > 300 || z < 150 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of ROADS) if (onMound(l)) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
 const ET = [1, 1, 1, 0];
 export function* build(env) {
   const era = env.era, f = heightAt(era), G = new Group(); G.name = 'land';

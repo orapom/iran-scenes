@@ -4,6 +4,7 @@ import { InstancedMesh, Matrix4, Group, BufferGeometry, BufferAttribute, MeshSta
 import { COURTS, inside } from './plan.js';
 import { hash } from './tex.js';
 import { standalone } from './env.js';
+import { evenly } from './beds.js';
 export const meta = { id: 'apadana-of-susa/scrub', name: { fa: 'بوته‌زار و علف‌ها', en: 'Scrub and weeds' }, kind: 'plant', place: 'apadana-of-susa', made: 'code', size: { w: 400, d: 560, h: 3 }, sources: ['NOTES.md#plants', 'NOTES.md#missing'], budget: { tris: 60000 } };
 // [outline, how dense 0..1]
 export const THICKETS = [
@@ -39,11 +40,11 @@ export function build(env, feet = []) {
   for (let q = 0; q < 9; q++) { const a = q * 2.4, r = q ? 0.25 + 0.55 * hash(q, 1, 62) : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.42, h = 0.35 + 0.4 * (1 - r), t = (hash(q, 2, 62) - 0.5) * 0.5, u = (hash(q, 3, 62) - 0.5) * 0.5; mat.push([x - w, h - t - u, z - w, x - w, h - t + u, z + w, x + w, h + t + u, z + w, x + w, h + t - u, z - w]); }
   const M = new Matrix4(), Q = new Quaternion(), P = new Vector3(), S = new Vector3(), up = new Vector3(0, 1, 0), C = new Color();
   const mesh = (quads, map, cap, name) => { const g = new BufferGeometry(), p = quads.flat(), n = quads.flatMap(() => [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), uv = quads.flatMap(() => [0, 0, 1, 0, 1, 1, 0, 1]), i = quads.flatMap((_, k) => [0, 1, 2, 0, 2, 3].map((v) => v + k * 4)); g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(n), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(i);
-    const m = new InstancedMesh(g, new MeshStandardMaterial({ map, alphaTest: 0.35, side: DoubleSide, roughness: 0.95 }), cap); m.frustumCulled = false; m.receiveShadow = true; m.count = 0; m.setColorAt(0, C.setRGB(1, 1, 1)); m.userData.noCollide = true; m.name = name; G.add(m); return m; };
+    const m = new InstancedMesh(g, evenly(new MeshStandardMaterial({ map, alphaTest: 0.35, side: DoubleSide, roughness: 0.95 })), cap); m.frustumCulled = false; m.receiveShadow = true; m.count = 0; m.setColorAt(0, C.setRGB(1, 1, 1)); m.userData.noCollide = true; m.name = name; G.add(m); return m; };
   const sets = [mesh(tuft, blades(), CAP, 'weeds'), mesh(mat, rounds(), 1500, 'mallow')], green = (x, z) => hash(Math.floor(x / 7), Math.floor(z / 7), 63) * 0.6 + hash(Math.floor(x / 1.3 + z * 0.4), Math.floor(z / 1.3 - x * 0.4), 64) * 0.4;
   let key = ''; G.userData.update = (cam) => { const cx = cam.position.x, cz = cam.position.z, k = Math.round(cx / 5) + ',' + Math.round(cz / 5); if (k === key) return; key = k; const L = [], r = Math.ceil(R / cell), i0 = Math.floor(cx / cell), j0 = Math.floor(cz / cell); for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) for (const q of grid.get(i0 + i + ',' + (j0 + j)) || []) { const d = Math.hypot(q[0] - cx, q[1] - cz); if (d < R) L.push([d, q]); }
     L.sort((a, b) => a[0] - b[0]); const n = [0, 0]; for (const [d, w] of L) { if (w[3] === undefined) { w[3] = env.ground(w[0], w[1]); w[4] = hash(Math.round(w[0] * 9), Math.round(w[1] * 9), 4); w[5] = green(w[0], w[1]) > 0.60 && w[4] < 0.62 ? 1 : 0; } const v = w[5], m = sets[v]; if (n[v] >= m.instanceMatrix.count) continue; const f = Math.min(1, (R - d) / 8), s = w[2] * f; if (v) S.set((0.34 + s * 1.3) * f, (0.16 + s * 0.35) * f, (0.34 + s * 1.3) * f); else S.set(s * (0.8 + w[4] * 0.6), s * (0.7 + w[4]), s);
-      M.compose(P.set(w[0], w[3], w[1]), Q.setFromAxisAngle(up, w[4] * 6.28), S); m.setMatrixAt(n[v], M); m.setColorAt(n[v]++, v ? C.setRGB(0.80 + w[4] * 0.35, 0.80 + w[4] * 0.25, 0.85) : w[4] > 0.45 ? C.setRGB(1.75, 1.5, 1.25) : C.setRGB(1.15, 1.15, 1.05)); } sets.forEach((m, v) => { m.count = n[v]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }); };
+      M.compose(P.set(w[0], w[3], w[1]), Q.setFromAxisAngle(up, w[4] * 6.28), S); m.setMatrixAt(n[v], M); m.setColorAt(n[v]++, v ? C.setRGB(0.80 + w[4] * 0.35, 0.80 + w[4] * 0.25, 0.85) : w[4] > 0.45 ? C.setRGB(1.35, 1.22, 1.12) : C.setRGB(0.9, 0.95, 0.9)); } sets.forEach((m, v) => { m.count = n[v]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }); };
   if (!env.cam) G.userData.update({ position: new Vector3(0, 2, 0) }); return G;
 }
 /** round mallow leaves lying over one another */

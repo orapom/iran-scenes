@@ -29,3 +29,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:26,792c325,2,after,platform-and-city,complete,5,5,45,claude-opus-5-6,new,code,0,sharp box without sloping foot and a city of scattered boxes
 2026-12-23T04:26,792c325,2,after,furniture,complete,5,5,45,claude-opus-5-6,new,code,0,plain throne and canopy without turned legs or ornament
 2026-12-23T04:26,792c325,2,after,people,complete,5.5,6,50,claude-opus-5-6,new,code,0,stiff cone robes without folds and dark faces
+2026-12-23T04:49,9d233b1,3,after,whole,today,5.5,6.5,70,claude-opus-5-6,new,code,0,smooth earth painted grass and round bushes instead of rough growth
+2026-12-23T04:49,9d233b1,3,after,remains,today,5.5,6,75,claude-opus-5-6,new,code,0,standing column has melted ribs instead of pointed leaves and a comb-like broken top
+2026-12-23T04:49,9d233b1,3,after,bull-capital,today,6,5,85,claude-opus-5-6,new,code,0,turned about 180 degrees and on too high a plinth
+2026-12-23T04:49,9d233b1,3,after,castle,today,5.5,6,65,claude-opus-5-6,new,code,0,walls vanish from inside and the second round tower is missing
+2026-12-23T04:49,9d233b1,3,after,land-and-town,today,5,5.5,55,claude-opus-5-6,new,code,0,scarp soft as cloth and the hollow a flat repeating lawn
+2026-12-23T04:49,9d233b1,3,after,royal-city-dig,today,5,6,60,claude-opus-5-6,new,code,0,house walls are a thin even lattice without bricks or fallen earth
+2026-12-23T04:49,9d233b1,3,after,whole,complete,5.5,5.5,65,claude-opus-5-6,new,code,0,blank plaster and sparse rooms beside a copied city
+2026-12-23T04:49,9d233b1,3,after,apadana-outside,complete,6,6,80,claude-opus-5-6,new,code,0,merlons missing on the south-east tower and blank tower walls
+2026-12-23T04:49,9d233b1,3,after,apadana-hall,complete,5.5,5.5,75,claude-opus-5-6,new,code,0,some 20 m of blank cloudy plaster in even brown light
+2026-12-23T04:49,9d233b1,3,after,residence,complete,5,5.5,60,claude-opus-5-6,new,code,0,dark bare rooms all alike and an empty stores corridor
+2026-12-23T04:49,9d233b1,3,after,friezes,complete,6.5,6,70,claude-opus-5-6,new,code,0,no griffins and the blue too saturated and even
+2026-12-23T04:49,9d233b1,3,after,gate-and-statue,complete,5.5,6,70,claude-opus-5-6,new,code,0,statue robe covered with fish-scale ridges instead of hanging pleats
+2026-12-23T04:49,9d233b1,3,after,platform-and-city,complete,4.5,4.5,45,claude-opus-5-6,new,code,0,one cream box house repeated hundreds of times and an empty Acropolis
+2026-12-23T04:49,9d233b1,3,after,furniture,complete,5,5,45,claude-opus-5-6,new,code,0,throne back is a flat plank board on wavy yellow legs
+2026-12-23T04:49,9d233b1,3,after,people,complete,5.5,6,50,claude-opus-5-6,new,code,0,stiff bell robes with a printed grid and nobody moves

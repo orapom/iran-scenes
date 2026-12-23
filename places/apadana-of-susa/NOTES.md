@@ -20,6 +20,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Hall | 58 m inside, 36 columns 8.49 m apart | WH file |
 | Porticoes | north, west, east, 2 × 6 columns each | WH file |
 | Roof height, towers | 21.2 m, 23 m | inferred from the columns |
+| Niches, bands, hangings inside | stepped niches between the doors | inferred |
 
 <a id="columns"></a>
 ## Columns
@@ -74,7 +75,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Fact | Value | Source |
 |---|---|---|
 | Citadel wall | 5-11 m thick, without towers; more than 10 m above the plain | WH file |
-| Its height, houses, hamlets | inferred | README.md |
+| Its height, houses, hamlets | inferred; houses about 17 m a side round a court | README.md |
 | Direction of the streets | 18 degrees off the palace's axes, as the long house in the excavation runs | satellite view; that streets ran so about 500 BC is assumed |
 
 <a id="castle"></a>
@@ -84,6 +85,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 |---|---|---|
 | Footprint | way 378357151 | OpenStreetMap |
 | Heights | estimated from photos | SOURCES.md |
+| Small round western tower | place and size read by eye | satellite view and photos |
 
 <a id="town"></a>
 ## Town
@@ -130,12 +132,14 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 <a id="furniture"></a>
 Thickets round the palace (`scrub.js`): twelve outlines read off the satellite view, good to about 5 m. Densest north and east of
 the hall, thin on the west flank; which shrubs they are is not known, so they stand as one low grey-green kind.
+Beds of thistle and dry stalks (`beds.js`): seen in photos; where each bed lies is judged by eye, not surveyed.
 
 ## Furnishings
 
 | Fact | Value | Source |
 |---|---|---|
 | Throne, stool, canopy | shapes after the audience reliefs of Persepolis | inferred for Susa |
+| Goods of the stores | jars, bales, chests | inferred for Susa |
 | Carpets | pattern after the Pazyryk carpet | inferred for Susa |
 
 <a id="lamps"></a>

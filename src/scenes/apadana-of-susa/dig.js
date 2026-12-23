@@ -8,7 +8,7 @@ import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
 export const meta = { id: 'apadana-of-susa/royal-city-dig', name: { fa: 'خانه‌های کاوشگاه شهر شاهی', en: 'Royal City excavation: houses' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 130, d: 170, h: 13 }, sources: ['NOTES.md#missing'], budget: { tris: 30000 } };
-const S = [], p = (x, y) => [250 + x / 6, 95 + y / 6], add = (a, b, w = 0.8, h = 0.8) => S.push([p(...a), p(...b), w * 0.75, h]);
+const S = [], p = (x, y) => [250 + x / 6, 95 + y / 6], add = (a, b, w = 0.8, h = 0.8) => S.push([p(...a), p(...b), w * 0.95, h * (0.85 + 0.75 * hash(S.length, 1, 19))]);
 // block A, the long house: two long walls and the rooms on their west side
 const A0 = [497, 212], A1 = [418, 455], B0 = [478, 208], B1 = [398, 440], mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], off = (q, x, y) => [q[0] + x, q[1] + y];
 add(A0, A1, 1.1, 1.1); add(B0, B1, 0.8, 0.8); add(A0, B0); add([352, 432], A1, 0.9);
@@ -38,11 +38,11 @@ export function build(env) {
   env = standalone(env, 'today'); const g = new Geo(), G = new Group(), y = env.ground; G.name = 'dig';
   LINES.forEach(([a, b, w, h], s) => {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, n = Math.max(1, Math.round(L / 1.3)), k = 0.92 + hash(s, 4, 8) * 0.14; g.tint(k, k * 0.98, k * 0.95);
-    const R = Array.from({ length: n + 1 }, (_, i) => { const t = -w / 2 + (L + w) * i / n, x = a[0] + ux * t, z = a[1] + uz * t, f = Math.min(y(x, z), s < S.length ? pitFloor(x, z) + 0.25 : 1e9), o = w / 2 * (0.9 + 0.25 * fbm2(x * 0.7, z * 0.7, 12)), q = f + h * (0.7 + 0.6 * fbm2(x * 0.3, z * 0.3, 13)) * (i === 0 || i === n ? 0.75 : 1), P = (d, yy) => [x - uz * d, yy, z + ux * d]; return [P(-o, f - 0.4), P(-o * 0.9, q - 0.12), P(-o * 0.6, q), P(o * 0.6, q), P(o * 0.9, q - 0.12), P(o, f - 0.4)]; });
-    for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) g.quad(R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]);
-    for (const [r, f] of [[R[0], 1], [R[n], 0]]) { const q = [r[0], r[1], r[4], r[5]], t = [r[1], r[2], r[3], r[4]]; for (const c of [q, t]) f ? g.quad(c[3], c[2], c[1], c[0]) : g.quad(...c); }
+    const R = Array.from({ length: n + 1 }, (_, i) => { const t = -w / 2 + (L + w) * i / n, x = a[0] + ux * t, z = a[1] + uz * t, f = Math.min(y(x, z), s < S.length ? pitFloor(x, z) + 0.25 : 1e9), o = w / 2 * (0.9 + 0.25 * fbm2(x * 0.7, z * 0.7, 12)), q = f + h * (0.45 + 1.1 * fbm2(x * 0.3, z * 0.3, 13)) * (i === 0 || i === n ? 0.75 : 1), sl = 0.25 + 0.75 * fbm2(x * 0.45 + 9, z * 0.45, 14), sr = 0.25 + 0.75 * fbm2(x * 0.45, z * 0.45 + 9, 15), P = (d, yy) => [x - uz * d, yy, z + ux * d]; return [P(-o - sl, f - 0.3), P(-o - sl * 0.25, f + (q - f) * 0.30 * sl), P(-o * 0.97, q - 0.10), P(-o * 0.7, q), P(o * 0.7, q), P(o * 0.97, q - 0.10), P(o + sr * 0.25, f + (q - f) * 0.30 * sr), P(o + sr, f - 0.3)]; });
+    for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) g.quad(R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]);
+    for (const [r, f] of [[R[0], 1], [R[n], 0]]) { const q = [r[0], r[1], r[6], r[7]], t = [r[1], r[2], r[5], r[6]], w = [r[2], r[3], r[4], r[5]]; for (const c of [q, t, w]) f ? g.quad(c[3], c[2], c[1], c[0]) : g.quad(...c); }
   });
-  const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], stain: 0.35, far: true, bump: 1.1, color: 0xf4efe8, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
+  const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.45, far: true, bump: 1.1, color: 0xf4ece2, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
   const c = new Geo(), E = PIT_EDGE; cliff(c, [...E.slice(3), E[12]], E, y, pitFloor, 1); CUT_EDGES.forEach((e, k) => cliff(c, k ? [e[1], e[2], e[3], e[0]] : [e[3], e[0], e[1], e[2]], e, y, () => (k ? -3 : -9.5), 5 + k));
   const f = new Mesh(c.build(), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xf2e6d2, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;
 }

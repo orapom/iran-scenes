@@ -7,6 +7,8 @@ import { build as town } from './town.js';
 import { grove } from './trees.js';
 import { build as weeds, shrubs } from './scrub.js';
 import { FEET } from './stumps.js';
+import { build as beds } from './beds.js';
+import { trackDist } from './land.js';
 import { build as people } from './crowd.js';
 import { hash } from './tex.js';
 import { COURTS, inside } from './plan.js';
@@ -28,6 +30,6 @@ function plants() {
 export function* today(env, times) {
   const add = (o, solid = true) => { env.root.add(o); if (solid) env.solids.push(o); if (o.userData.update) env.upd.push((t, d, c) => o.userData.update(c)); if (o.userData.posts) env.posts.push(...o.userData.posts); return o; }, T = (k, t) => { times[k] = Math.round(performance.now() - t); };
   let t = performance.now(); const s = stumps(env); env.root.add(s); env.floors.push(s); T('stumps', t); yield; add(dig(env)); yield;
-  t = performance.now(); add(yield* remains(env)); T('remains', t); yield; t = performance.now(); add(castle(env)); T('castle', t); yield; t = performance.now(); add(town(env)); T('town', t); yield; t = performance.now(); add(yield* grove(env, plants())); yield; add(weeds(env, FEET), false); T('trees', t); yield; add(people(env), false);
+  t = performance.now(); add(yield* remains(env)); T('remains', t); yield; t = performance.now(); add(castle(env)); T('castle', t); yield; t = performance.now(); add(town(env)); T('town', t); yield; t = performance.now(); add(yield* grove(env, plants())); yield; add(weeds(env, FEET), false); add(beds(env, (x, z) => trackDist(x, z) < 2.6), false); T('trees', t); yield; add(people(env), false);
   env.night.push((l, n) => { env.windows.color.setRGB(0.05 + l * 1.5, 0.06 + l * 1.0, 0.08 + l * 0.5); env.water.color.setRGB(0.11 * (1 - n * 0.8), 0.19 * (1 - n * 0.75), 0.14 * (1 - n * 0.7)); });
 }

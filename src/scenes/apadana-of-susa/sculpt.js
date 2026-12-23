@@ -28,7 +28,7 @@ export function brokenBulls(k) {
   const q = bulls(k), { p, n } = q, w = (a, b) => Math.sin(a * 5.1 + 1) * 0.05 + Math.sin(b * 7.7 + a * 3) * 0.04;
   for (let v = 0; v < p.length; v += 3) {
     const x = p[v], y = p[v + 1], z = p[v + 2]; let flat = 0;
-    if (x < 0) { const t = 1.42 + 0.10 * (x + 1.2) + w(x, z); if (y > t) { p[v + 1] = t; flat = 1; } } else { const t = 1.98 - 0.35 * Math.max(0, x - 1.05) + w(x, z); if (y > t) { p[v + 1] = t; flat = 1; } const f = 1.42 + 0.10 * Math.sin(y * 9) + w(z, y); if (x > f && y > 0.75) { p[v] = f; n[v] = 1; n[v + 1] = n[v + 2] = 0; } }
+    if (x < 0) { const t = 1.42 + 0.10 * (x + 1.2) + w(x, z); if (y > t) { p[v + 1] = t; flat = 1; } } else { const e = (x - 1.02) / 0.62, t = 1.90 - 0.42 * e * e - 0.5 * (z / 0.6) ** 4 * 0.4 + w(x, z) * 0.6; if (y > t) { p[v + 1] = t; flat = 1; } const f = 1.42 + 0.10 * Math.sin(y * 9) + w(z, y); if (x > f && y > 0.75) { p[v] = f; n[v] = 1; n[v + 1] = n[v + 2] = 0; } }
     if (flat) { n[v] = Math.sin(x * 9) * 0.2; n[v + 1] = 0.96; n[v + 2] = Math.sin(z * 11) * 0.2; }
     const b = 0.30 + w(x * 1.7, z) + (Math.abs(x) > 1.45 ? 0.18 : 0); if (y < b) { p[v + 1] = b; } if (Math.abs(z) > 0.50 && y < 0.6) p[v + 2] = Math.sign(z) * (0.5 + (Math.abs(z) - 0.5) * 0.25);
   }

@@ -2,6 +2,24 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 4, after the third independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-3.md`, section 0). Added: the castle's small round western
+  tower, beds of thistle and dry stalks, the merlons of the south-east tower, goods in the stores. Still missing: benches, lamp
+  posts, the guards' cabin, denser trees at the castle's foot, griffin friezes, people in the city's lanes.
+- **Changed, today:** bull capital turned round (the low head to the east) on a lower plinth; the standing column with pointed
+  leaves at its foot and a slanting break; castle windows with surrounds and walls that no longer vanish from inside; the
+  excavated houses with unequal, slumped brick walls; bare earth round the outer gate; paler earth.
+- **Changed, about 500 BC:** courtyard houses that differ from one another instead of one copied box, also on the Acropolis;
+  stepped niches, rosette bands and hangings in the hall; a carved throne and canopy; the friezes' glaze varied brick by brick, with
+  a swelling relief; hanging folds on the statue's robe; more lamps, and lamplight that reaches the walls.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 3: whole 5.5/6.5 today, 5.5/5.5 complete. This pass is not scored yet.
+- **Checked:** both eras, day and night, desktop and phone, no page errors; every built area of the map clicked in both states; walked
+  through the hall's bases, down into the pit and from the west court to the east court; no freeze. GPU at 2560x1600 on a busy
+  machine (load 13 to 62), least and median: today by day 6.7 to 9.5 and 7.6 to 13.8 ms, by night 6.4 and 7.0; complete by day 5.2 to
+  5.4 and 7.2 to 10.2, by night 5.8 and 8.9. Today's state is over the budget of about 6. Start-up 1.3 to 2.3 s in the same runs,
+  mostly about 1.5. The era-switch test still fails at two of its spots, where the ground differs by 1.8 and 2.7 m.
+- **Left:** frame time today; beds look like strokes from the air; thin seams between wall blocks; stiff robes; nobody moves.
+
 ## 2026-12-23: pass 3, after the second independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-2.md`, section 0): torn ground, the outer gate's rooms, further
   trenches, mallow and dry grass. All added. Still missing: signs and lamp posts, a bench, the shaft pieces of the east portico.

@@ -8,7 +8,8 @@ import { COLS } from './plan.js';
 export const meta = { id: 'apadana-of-susa/lamps', name: { fa: 'آتشدان و چراغ', en: 'Braziers and lamps' }, kind: 'prop', place: 'apadana-of-susa', made: 'code', size: { w: 0.8, d: 0.8, h: 1.35 }, sources: ['NOTES.md#lamps'], budget: { tris: 60000 } };
 /** [x, z, strength, reach, kind]: kind 'b' a standing brazier, 'w' a bowl on a wall bracket at 2.3 m */
 export const LAMPS = [
-  ...[-17, -8.5, 8.5, 17].flatMap((x) => [-17, -8.5, 8.5, 17].map((z) => [x, z, 0.75, 13, 'b'])).filter((l) => (Math.abs(l[0]) + Math.abs(l[1])) % 17 < 9),
+  ...[-17, -8.5, 8.5, 17].flatMap((x) => [-17, -8.5, 8.5, 17].map((z) => [x, z, 1.15, 15, 'b'])).filter((l) => (Math.abs(l[0]) + Math.abs(l[1])) % 17 < 9),
+  ...[-1, 1].flatMap((s) => [-17, -4, 4, 17].flatMap((t) => [[t, s * 25.6, 0.9, 13, 'b'], [s * 25.6, t, 0.9, 13, 'b']])),
   ...COLS.flatMap((x) => [[x + 4.2, -47.8, 0.7, 12, 'b']]).slice(0, 5), ...COLS.slice(0, 5).flatMap((z) => [[-47.7, z + 4.2, 0.7, 12, 'b'], [47.7, z + 4.2, 0.7, 12, 'b']]),
   [-84, 92, 0.8, 14, 'b'], [-59.5, 92, 0.8, 14, 'b'], [-84, 122, 0.8, 14, 'b'], [-59.5, 122, 0.8, 14, 'b'], [-35.5, 92, 0.8, 14, 'b'], [-8.5, 92, 0.8, 14, 'b'], [-35.5, 122, 0.8, 14, 'b'], [-8.5, 122, 0.8, 14, 'b'],
   ...[22, 38.3, 53, 69].flatMap((x) => [[x, 74, 0.9, 15, 'b'], [x, 130, 0.8, 14, 'b']]), [20, 88, 0.8, 14, 'b'], [20, 116, 0.8, 14, 'b'], [71, 84, 0.8, 14, 'b'], [71, 101, 0.8, 14, 'b'], [71, 118, 0.8, 14, 'b'],

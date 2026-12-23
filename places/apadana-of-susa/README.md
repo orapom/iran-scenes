@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, second pass (both eras, walkable)
+- **State:** built, fourth pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -32,13 +32,16 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | walls, roofs, floors, friezes | `palace.js`, `indoor.js` | from the plan; daylight and lamplight walked through the doors |
 | platform and causeway | `terrace.js` | from the outline in `plan.js` |
 | gate and statue | `gate.js` | hall 21 × 21 m, four columns, niches |
-| throne, carpets, couches, jars, braziers | `furniture.js`, `lamps.js` | code |
-| citadel, Royal City, hamlets, palms | `city.js`, `trees.js` | code |
+| throne and canopy | `throne.js` | after the audience reliefs of Persepolis |
+| goods of the stores | `stores.js` | code, inferred |
+| niches, bands and hangings of the hall | `hallwall.js` | code, inferred |
+| carpets, couches, braziers | `furniture.js`, `lamps.js` | code |
+| citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan |
 | Royal City excavation, small remains | `dig.js`, `land.js` | traced from the satellite view |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
 | scarps, heaps, furrows, earth colours | `relief.js` | traced from the satellite view; heights judged from shadows |
-| scrub and weeds | `scrub.js`, `trees.js` | thicket outlines read off the satellite view; weeds only near the eye |
+| scrub, weeds, beds of thistle | `scrub.js`, `beds.js`, `trees.js` | thicket outlines read off the satellite view; weeds only near the eye |
 | door leaves | `doors.js` | cedar boards with bronze bands |
 | people | `crowd.js`, `dress.js` | `src/lib/people.js`, with Persian dress after the glazed friezes |
 | site map | `sitemap.js` | one floor on the real land; each area belongs to an era |
@@ -63,6 +66,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - daylight in the great hall, which is a little stronger than the doors alone would give;
 - the houses of the Royal City, the hamlets and planting; the height of the citadel's wall;
 - the people's dress is taken from the glazed guards; that courtiers wore the same cloth is assumed;
+- the niches, rosette bands and hangings in the hall, and the goods in the stores;
+- the plans of the houses, each made up in the manner of mud-brick courtyard houses;
 - the door leaves and the painted bands round the rooms.
 
 ## Known gaps

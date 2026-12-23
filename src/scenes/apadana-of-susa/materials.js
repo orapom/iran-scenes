@@ -14,7 +14,7 @@ export const TEX = {
     return maps(N, N, (k) => { const t = (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34 - p.H[k] * 14 + s[k] * 40; return [196 + t, 168 + t * 0.96, 132 + t * 0.86, a[k] * 9 + b[k] * 3 - p.H[k] * 2.2 + s[k] * 0.9, 0.96]; }, 0.9); }),
   // the bare earth of the mound: fine dust, gravel, sherds (refs c034, c033, c076)
   earth: () => once('earth', () => { const N = 1024, a = noise(N, 5, 6, 21), b = noise(N, 90, 3, 22), p = dots(N, 3600, 1.0, 7, 23);
-    return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 66 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 186 + t, g0 = 160 + t * 0.95, b0 = 134 + t * 0.88, q = 140 + i * 80;
+    return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 66 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 198 + t, g0 = 176 + t * 0.95, b0 = 151 + t * 0.88, q = 140 + i * 80;
       return [r0 + (q + (sh ? 28 : 4) - r0) * g, g0 + (q - (sh ? 26 : 4) - g0) * g, b0 + (q - (sh ? 52 : 16) - b0) * g, a[k] * 10 + b[k] * 2 + h * 2.4, 0.97]; }, 0.9); }),
   // low winter green: grass and weeds between bare patches, seen from a little way off
   weed: () => once('weed', () => { const N = 512, a = noise(N, 9, 5, 31), b = noise(N, 128, 2, 32), s = straws(N, 9000, 33, 9);
@@ -141,7 +141,7 @@ export function surf(u, o) {
       { vec3 N = normalize(vWn); vec4 F = texture2D(uField, (vWp.xz + N.xz * .7 - uBox.xy) * uBox.zw); float rh = F.g * 40.;
       float in_ = step(.5, rh) * step(-.6, vWp.y) * (1. - smoothstep(rh + .12, rh + .4, vWp.y + max(N.y, 0.) * .3)); float sky = mix(1., F.r, in_);
       reflectedLight.indirectDiffuse *= sky * gAO; reflectedLight.indirectSpecular *= sky; reflectedLight.directSpecular *= mix(1., smoothstep(.45, .85, F.r), in_);
-      float up = exp(-max(vWp.y - 2., 0.) * .16); reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampC * (F.b * F.b * 3.2 * mix(uLampO, uLamp, in_) * up * gAO * (.65 + .35 * N.y * -.2)); }`);
+      float up = exp(-max(vWp.y - 2., 0.) * .16); reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampC * (F.b * F.b * 4.6 * mix(uLampO, uLamp, in_) * up * gAO * (.65 + .35 * N.y * -.2)); }`);
   };
   m.customProgramCacheKey = () => 'susa' + JSON.stringify(m.defines);
   return m;

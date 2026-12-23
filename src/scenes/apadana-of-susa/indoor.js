@@ -28,7 +28,7 @@ export function* lightField(u, lamps, bright = {}) {
   }
   yield;
   const out = new Uint8Array(N * 4);
-  for (let k = 0; k < N; k++) { let v = roof[k] ? Math.min(0.92, low[k] * 0.8 + 0.17 + 0.8 * Math.exp(-dist[k] / 6)) : 1; if (wall[k] && roof[k]) { let m = 0; for (const o of [1, -1, W, -W, 2, -2, 2 * W, -2 * W]) { const t = k + o; if (t > 0 && t < N && !wall[t] && roof[t]) m = Math.max(m, Math.min(0.92, low[t] * 0.8 + 0.17 + 0.8 * Math.exp(-dist[t] / 6))); } v = m || v; } out[k * 4] = v * 255; out[k * 4 + 1] = roof[k] / 40 * 255; out[k * 4 + 2] = Math.min(1, Math.sqrt(lamp[k] * 0.5)) * 255; out[k * 4 + 3] = 255; }
+  for (let k = 0; k < N; k++) { let v = roof[k] ? Math.min(0.92, low[k] * 0.8 + 0.27 + 0.72 * Math.exp(-dist[k] / 6)) : 1; if (wall[k] && roof[k]) { let m = 0; for (const o of [1, -1, W, -W, 2, -2, 2 * W, -2 * W]) { const t = k + o; if (t > 0 && t < N && !wall[t] && roof[t]) m = Math.max(m, Math.min(0.92, low[t] * 0.8 + 0.27 + 0.72 * Math.exp(-dist[t] / 6))); } v = m || v; } out[k * 4] = v * 255; out[k * 4 + 1] = roof[k] / 40 * 255; out[k * 4 + 2] = Math.min(1, Math.sqrt(lamp[k] * 0.5)) * 255; out[k * 4 + 3] = 255; }
   const t = new DataTexture(out, W, D, RGBAFormat, UnsignedByteType); t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true;
   u.uField.value = t; u.uBox.value = [x0, z0, 1 / w, 1 / d]; return t;
 }

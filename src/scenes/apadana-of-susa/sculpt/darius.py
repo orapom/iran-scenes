@@ -10,16 +10,17 @@ def statue(p, head=True):
     skirt = path(q, [((0, hem + .22, .02), .30), ((0, .95, .0), .285), ((0, 1.42, -.01), .255)], .1); skirt = length(x / 1.18, z - .02) * 1 - (.300 - .045 * step(.35, 1.45, y)) ; skirt = smax(np.maximum(skirt, y - 1.52), hem - y + .06 * step(-.1, .3, z), .02)
     fold = step(1.42, 1.25, y) * step(.04, .16, z + .1)
     cen = np.abs(x) - .055; skirt = skirt + .020 * fold * np.exp(-(cen / .012) ** 2) * step(-.05, .1, z)
-    swag = np.where(np.abs(x) > .06, y - .55 * np.abs(np.abs(x) - .06) * 2.2, y * 0); skirt = skirt - .014 * fold * (np.abs(x) > .06) * np.maximum(0, np.cos(swag * 2 * np.pi / .092)) ** 2
-    skirt = skirt - .010 * fold * (np.abs(x) < .06) * np.cos(x * 2 * np.pi / .030)
+    ax = np.maximum(np.abs(x) - .06, 0); swag = (y - 1.9 * ax - 1.2 * ax ** 2) / .155; saw = swag - np.floor(swag); soft = np.clip(ax / .05, 0, 1)      # few broad folds, hanging in curves from the hips to the pleats, each lapping over the next
+    skirt = skirt - .026 * fold * soft * np.sin(np.pi * saw ** 1.5)  * step(.30, .22, np.abs(x) - .02 * 0)
+    skirt = skirt - .010 * fold * (np.abs(x) < .06) * np.cos(x * 2 * np.pi / .034)
     torso = path(q, [((0, 1.50, 0), .245), ((0, 1.78, .02), .27), ((0, 2.02, .0), .25)], .12); torso = smin(ellipsoid(q, (0, 1.80, 0), (.35, .46, .235)), ellipsoid(q, (0, 2.06, -.01), (.41, .15, .19)), .15)
-    ch = step(1.52, 1.62, y) * step(2.12, 2.0, y) * step(-.02, .10, z); torso = torso - .011 * ch * np.maximum(0, np.cos((y - .75 * np.abs(x) - .25 * np.abs(x) ** 2) * 2 * np.pi / .066)) ** 2   # the shirt's folds, falling from the shoulders
+    ch = step(1.52, 1.62, y) * step(2.12, 2.0, y) * step(-.02, .10, z); u = (y - 1.15 * np.abs(x) - .4 * x ** 2) / .125; u = u - np.floor(u); torso = torso - .018 * ch * np.sin(np.pi * u ** 1.5) * step(.02, .08, np.abs(x))   # the shirt's folds, falling from the shoulders
     d = smin(skirt, torso, .06); d = np.minimum(d, np.maximum(length(x / 1.12, z) - .292, np.abs(y - 1.50) - .045))      # the belt
     d = np.minimum(d, box(q, (.0, 1.42, .292), (.035, .14, .018), .01, ('z', .12)))                                       # the dagger
     rs = path(q, [((-.40, 2.02, 0), .125), ((-.47, 1.62, .0), .115), ((-.46, 1.27, .06), .078)], .05)
     sl = ellipsoid(q, (-.44, 1.62, -.03), (.135, .36, .20)); rs = smin(rs, sl, .06)
     ls = path(q, [((.40, 2.02, 0), .125), ((.45, 1.70, .06), .115), ((.30, 1.68, .24), .085), ((.02, 1.76, .31), .062)], .05); ls = smin(ls, ellipsoid(q, (.42, 1.62, .04), (.12, .30, .19)), .06)
-    pl = .008 * np.cos((y - .5 * np.abs(x)) * 2 * np.pi / .07); d = smin(d, np.minimum(rs, ls) + pl * step(.33, .4, np.abs(x)), .03)
+    pl = .011 * np.cos((np.abs(x) * .8 + z * .75 + .12 * (y - 1.6)) * 2 * np.pi / .105) * step(2.02, 1.75, y); d = smin(d, np.minimum(rs, ls) + pl * step(.33, .4, np.abs(x)), .03)
     d = np.minimum(d, box(q, (-.03, 1.76, .335), (.065, .055, .045), .03)); d = np.minimum(d, box(q, (-.46, 1.17, .08), (.045, .08, .065), .035))
     for sx, fz in ((-1, .02), (1, .24)):          # the legs under the hem, laced shoes
         d = smin(d, path(q, [((sx * .13, .40, fz - .05), .11), ((sx * .13, .10, fz - .04), .085)], .02), .03); d = smin(d, ellipsoid(q, (sx * .13, .05, fz + .10), (.085, .085, .21)), .03)
@@ -30,9 +31,9 @@ def statue(p, head=True):
         h = np.minimum(h, ellipsoid(q, (np.where(x > 0, .058, -.058), 2.493, .150), (.028, .014, .026)))
         beard = box(q, (0, 2.24, .115), (.095, .17, .065), .05) - .007 * np.cos(x * 2 * np.pi / .032) * np.cos((y + .008 * np.sin(x * 90)) * 2 * np.pi / .036); h = smin(h, beard, .03)
         hair = smax(ellipsoid(q, (0, 2.42, -.10), (.185, .16, .14)), -(z + .04) * 0 - (2.27 - y) * 0 + (z - .06), .02) - .008 * np.cos(x * 2 * np.pi / .04) * np.cos(y * 2 * np.pi / .04); h = np.minimum(h, hair)
-        cr = np.maximum(length(x, z - .02) - (.160 + .03 * step(2.58, 2.82, y)), np.abs(y - 2.70) - .125); a = np.arctan2(z - .02, x); cr = np.maximum(cr, y - 2.785 - .035 * np.sign(np.cos(a * 12))); h = np.minimum(h, cr)
+        cr = np.maximum(length(x, z - .02) - (.158 + .014 * step(2.56, 2.82, y)), np.abs(y - 2.68) - .125); a = np.arctan2(z - .02, x); cr = np.maximum(cr, y - 2.762 - .030 * np.sign(np.cos(a * 14))); cr = np.minimum(cr, np.maximum(length(x, z - .02) - .168, np.abs(y - 2.585) - .020)); h = np.minimum(h, cr)
         d = smin(d, h, .03)
     else: d = smax(d, y - (2.17 + .05 * np.sin(x * 9 + 1) + .05 * np.sin(z * 14) + .06 * x), .01)
     return np.maximum(d, -y)
 if __name__ == '__main__':
-    make('darius', statue, (-.75, -.01, -.55), (.75, 2.95, .60), .0125, (30000, 5000), 'the statue of Darius, whole (head and crown inferred)')
+    make('darius', statue, (-.75, -.01, -.55), (.75, 2.95, .60), .0125, (36000, 5000), 'the statue of Darius, whole (head and crown inferred)')
