@@ -34,7 +34,7 @@ const standLegs = (b, sk, spread = 1.04, toe = 0.13) => {
 };
 // a woman in a chador holds it closed under her chin with her left hand
 const holdChador = (b, sk, o, s = 1) => ({
-  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 1.45, holds: true, still: true,
+  wrist: sk.neckBase.clone().add(o?.drape === 1 ? V(s * 0.09, -0.24, 0.145) : V(s * 0.075, -0.15, 0.115)), pole: V(s * 0.75, -1, -0.15), dir: nrm(-s * 0.8, 0.62, 0.18), n: V(-s * 0.25, 0, -1), curl: 1.45, grip: true, holds: true, still: true,
 });
 // under a chador (drape 1..3, see cloth.js): one arm bent across the waist, both folded, or both hands met in front
 const across = (b, sk, s, y, z = 0.17) => ({ wrist: sk.Pc.clone().add(V(s * 0.045, b.T * y, z * b.H / 1.62)), pole: V(s * 0.7, -0.7, -0.4), dir: nrm(-s, 0.1, 0.2), n: V(0, 0, -1), curl: 0.8, still: true, under: true });
@@ -89,7 +89,7 @@ export const POSES = {
     limbs: (b, sk) => {
       const legs = {}, L = b.thigh + b.shin;
       for (const s of [1, -1]) legs[s] = { ankle: V(-s * 0.1 * L / 0.88, 0.055 + (s > 0 ? 0 : 0.03), 0.3 * L / 0.88 + (s > 0 ? 0 : 0.05)), pole: nrm(s, 0.25, 0.55), dir: nrm(-s, -0.15, 0.35), up: nrm(s * 0.6, 0.5, 0.5) };
-      return { legs, arms: (sk2) => ({ 1: onKnee(b, sk2, 1, 0.07), [-1]: onKnee(b, sk2, -1, 0.07) }) };
+      return { legs, arms: (sk2) => ({ 1: onKnee(b, sk2, 1, 0.07, sk2.lap), [-1]: onKnee(b, sk2, -1, 0.07, sk2.lap) }) };
     },
   },
   sitLedge: {   // sitting on a ledge (y = 0 is its top), thighs forward, shins hanging, hands on the thighs
@@ -148,7 +148,8 @@ POSES.walkChild = { ...POSES.holdChild, walk: true };
 POSES.walkParent = { ...POSES.holdParent, walk: true };
 POSES.walkCarry = { ...POSES.carry, walk: true }; POSES.walkHeadLoad = { ...POSES.headLoad, walk: true };
 addPoses(POSES, { standLegs, hangArm, standY });
-const onKnee = (b, sk, s, up = 0.06) => ({ wrist: sk.knee[s].clone().add(V(-s * 0.02, up, 0.04)), pole: V(s * 0.4, 0, -1), dir: nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
+// (lap: with cloth over the knees the hands lie on it, a little higher and further back)
+const onKnee = (b, sk, s, up = 0.06, lap = false) => ({ wrist: sk.knee[s].clone().add(V(-s * (lap ? 0.045 : 0.02), up + (lap ? 0.045 : 0), lap ? -0.005 : 0.04)), pole: V(s * 0.4, 0, -1), dir: lap ? nrm(-s * 0.25, -0.42, 0.85) : nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
 
 // ---------------------------------------------------------------- the skeleton
 export function skeleton(b, poseName, opt = {}) {
@@ -185,7 +186,7 @@ export function skeleton(b, poseName, opt = {}) {
   const hd = tor.head || [0, 0, 0];
   const qH = qN.clone().multiply(qe(hd[0] - b.neckFwd * 0.8, hd[1], hd[2]));
   const head = neckTop.clone().add(V(0, b.head.hh * 0.5, 0.012).applyQuaternion(qH));
-  const sk = { b, pose: poseName, P, Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip, knee: {}, ankle: {}, foot: {}, elbow: {}, wrist: {}, hand: {} };
+  const sk = { b, pose: poseName, P, Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip, knee: {}, ankle: {}, foot: {}, elbow: {}, wrist: {}, hand: {}, lap: !!opt?.lap };
   const lim = P.limbs(b, sk, opt);
   for (const s of [1, -1]) {
     const L = lim.legs[s], r = ik(hip[s], L.ankle, b.thigh, b.shin, L.pole);
@@ -198,7 +199,7 @@ export function skeleton(b, poseName, opt = {}) {
     const fdir = r.end.clone().sub(r.mid).normalize();
     const dir = (A.dir || fdir).clone().normalize();
     const n = A.n.clone().addScaledVector(dir, -A.n.dot(dir)).normalize();
-    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch };
+    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch, grip: !!A.grip };
   }
   sk.seated = !!P.seated; sk.walk = !!P.walk;
   return sk;

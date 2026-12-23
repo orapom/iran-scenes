@@ -44,3 +44,21 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T14:05,after-c0fb223e,4,after,clothes,today,4.1,4.5,100,claude-opus-5-6,refine,code,,moulded shell without real folds; seated lap faceted
 2026-12-23T14:05,after-c0fb223e,4,after,crowd,today,5.5,6,100,claude-opus-5-6,refine,code,,
 2026-12-23T14:05,after-c0fb223e,4,after,night,today,4.5,5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,face,today,3.9,4.3,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,children,today,3,3,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,hair-beard,today,4.5,5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,hands,today,2.8,3,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,scarf,today,4.5,5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,chador,today,4,4.5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,clothes,today,3.2,3.4,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,crowd,today,5,6,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,39c3baa3,5,before,night,today,3.5,4,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,after-39c3baa3,5,after,face,today,4.8,5.1,100,claude-opus-5-6,refine,code,,one stern look; women like the men in a scarf
+2026-12-23T15:55,after-39c3baa3,5,after,children,today,4,4,100,claude-opus-5-6,refine,code,,still adult faces
+2026-12-23T15:55,after-39c3baa3,5,after,hair-beard,today,5,5.3,100,claude-opus-5-6,refine,code,,angular outline, comb of spikes
+2026-12-23T15:55,after-39c3baa3,5,after,hands,today,3.8,4,100,claude-opus-5-6,refine,code,,chador hand grips nothing; step of tone at the wrist
+2026-12-23T15:55,after-39c3baa3,5,after,scarf,today,4.5,5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,after-39c3baa3,5,after,chador,today,4.5,5,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,after-39c3baa3,5,after,clothes,today,4.2,4.6,100,claude-opus-5-6,refine,code,,seated lap a solid block
+2026-12-23T15:55,after-39c3baa3,5,after,crowd,today,5,6,100,claude-opus-5-6,refine,code,,
+2026-12-23T15:55,after-39c3baa3,5,after,night,today,4.5,5,100,claude-opus-5-6,refine,code,,

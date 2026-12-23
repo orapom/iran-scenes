@@ -131,7 +131,7 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
 - Expressions are slight (a small smile, a frown, by person); one bone structure under all faces; eyelids do not close; heads do not turn by themselves.
 - Cloth is shaped, not simulated: folds do not change as someone walks, only swing with the legs.
-- The lap of a coat on someone who sits cross-legged is a faceted slab; the hand on a chador has no separate fingers; ears have no inner folds.
+- The lap of a coat on someone who sits cross-legged is a slab without legs in it; the hand on a chador shows its fingers but the cloth is not pinched between them; hands have a boxy back and a visible step of tone at a bare wrist.
 - On far people a chador's edge round the face is a few facets.
 
 ## Changes
@@ -178,3 +178,7 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   short sleeve no longer puffs, the forearm runs into the hand without a step, coats have no ledge at the waist, the hand holds the edges of a chador from inside the cloth, nobody's hair comes through a scarf, ears lie on
   the head. Beards end in single hairs without blotches, skins are lighter and less orange (Haram keeps its own range), faces differ in expression. Skirts, coats and cloaks of walkers stay clear of the lifted knee
   (`gait.js`; trousers showed through). Bench: `&ph=` walk phases. Scored blind beside the version before: better in 13 of 13 views (SCORES.csv; the walkers were mended after it). `close` has about 17% more triangles, the others the same. No call changes.
+- 2026-12-23 (eighth): heads and T-shirts from near. Mesh columns lie 2 mm apart over the nose and lips (they were 5.5 mm: a nose of three planks) and 10 mm at the back; the nose has wings, a tip and a root that runs into the forehead; ears have rim, groove,
+  inner ridge, bowl and flap; the neck narrows upward, has its two muscles and the larynx, and is painted together with the face (one skin, stubble under the jaw; slot 11.5). By person: length of nose and lower face, eyes' distance and size, breadth of the
+  mouth, temples. Children: short nose, small mouth, round cheeks, small chin; a girl's hair goes behind her ears. Age spots are soft. The hand on a chador shows its fingers; hands lie on the lap of a coat. T-shirts have a round ribbed neckline and whole
+  sleeve hems (the short sleeve ran past its end and folded back); a walker's shirt no longer tears at the side or lets the trousers through. Scored blind beside the version before: better in 16 of 17 views, the crowd equal (SCORES.csv). `close` (within 5 m) has about 18% more triangles, the others within 4%. No call changes.

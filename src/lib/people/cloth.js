@@ -11,7 +11,7 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), TAU = Math.PI * 2;
 // Coordinates of cloth for the shader (aFeat): (across, along, front) round the trunk or a limb, so creases, seams and prints go
 // with the body. `along` says what it is: trunk -1..1 (half metres of its length), leg from 2, arm from 5, sheets of cloth from 8;
 // and 20 more for each kind of front: 1 a shirt, 2 a jacket, 3 a manteau, 4 a buttoned coat.
-export const FRONT = { NONE: 0, SHIRT: 20, JACKET: 40, MANTEAU: 60, COAT: 80 };
+export const FRONT = { NONE: 0, SHIRT: 20, JACKET: 40, MANTEAU: 60, COAT: 80, TEE: 100 };
 
 // how far a point is outside a garment over trunk and arms, as one smooth body: d(p) in metres, negative inside
 export function trunkField(b, sk, { ease = () => 0.014, armEase = () => 0.014, t0 = -0.1, k = 0.08 } = {}) {
@@ -155,7 +155,7 @@ export function chador(F, { slot, pts, hold, grip = null, drape = 0, bot, prayer
   const hem = (th) => 0.05 * (0.5 + 0.5 * Math.cos(th)) + 0.036 * Math.sin(th * 2 + w1) + 0.02 * Math.sin(th * 5 - w1 * 2) + (hold ? 0.05 * Math.exp(-(((th - 1.0) / 0.6) ** 2)) : 0) + (sk.walk ? 0.03 * Math.cos(th) : 0) + 0.02;
   // the hand comes out from under the edge on its side: the cloth lies over wrist and back of the hand up to the knuckles, and runs in under the fingers beyond them
   const hd = hold && grip ? grip.dir.clone().setZ(0).normalize() : null;
-  const under = (p) => { if (!hd || !fine) return pull.z - (hold ? 0.013 : 0); const x = p.x - pull.x, y = p.y - pull.y, a = -(x * hd.x + y * hd.y), l = Math.abs(x * hd.y - y * hd.x), over = sm(0.016, 0.034, a) * sm(0.075, 0.04, l) * sm(0.17, 0.1, a); return lerp(pull.z - 0.013, pull.z - grip.dir.z * a + b.hand.th * 0.62 + 0.006, over); };
+  const under = (p) => { if (!hd || !fine) return pull.z - (hold ? 0.013 : 0); const x = p.x - pull.x, y = p.y - pull.y, a = -(x * hd.x + y * hd.y), l = Math.abs(x * hd.y - y * hd.x), over = sm(0.030, 0.046, a) * sm(0.075, 0.04, l) * sm(0.17, 0.1, a); return lerp(pull.z - 0.014 - 0.3 * Math.min(0.065, Math.max(0, -a)) * sm(0.09, 0.05, l), pull.z - grip.dir.z * a + b.hand.th * 0.62 + 0.006, over); };
   const at = (i, j) => {
     const u = U(j / J);
     if (i < nH) { const o = h.point(i, u); return { p: o.p, uv: [o.th - Math.PI, -o.y, 0.13], ao: 1 }; }
