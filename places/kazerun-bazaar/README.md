@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, thirty-third pass
+- **State:** built, thirty-fifth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -61,6 +61,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | start of North Shohada Street, corner building, glass block, planted triangles | `north-street.js` | today only, after three photos of 2023 and the image |
 | corner building, glass block | `corner-building.js`, `glass-block.js` (with `north-kit.js`) | after `com-north-shohada-street-of-kazerun, -1` and the satellite outline; outside only |
 | west corner of Shohada Square, radio mast | `west-corner.js`, `radio-mast.js` | after `com-shohada-square-of-kazerun-10`; places from bearings in the photo, outside only |
+| skyline: wooded hill, mast, two brick minarets | `skyline.js` (ground in `land.js`, `dem.js`) | bearings from `com-view-of-kazerun-18`, the hill from elevation data; today only |
 | doors and windows of the houses | `house-wall.js` | kinds from the town's photos, which wall has which is free |
 | house with a balustrade | `balustrade-house.js` | after `com-sang-farsh-fruit-and-vegetable-market`; outside only, ground floor INFERRED |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
@@ -104,7 +105,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - The hosseiniyeh: outline and yard from the satellite image; front, heights and whole inside are inferred.
 - The Bazaar Mosque: place, outline and dome from the satellite image; its front, heights and whole inside are inferred. The large hall beside it is built from outside only, its use unknown.
 - Nothing on the map is greyed any more; the Abafath and Shah Hamzeh shrines are not on it, because nothing shows where or how they stand (NOTES.md). Zeytoun, the north-eastern part of Berlian and the free-standing block are INFERRED but for their outlines.
-- The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today. No animals stand in the caravanserai's court yet.
+- The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; the rough timber roof of `negah-4` stands over the lane by the Abafath shrine, though the photo does not say which lane it shows.
 - Shop signs and the monument's ribbon are blank and the roof boards carry wordless pictures: the real ones carry names of people and firms. Which stall stands where before the gates is invented.
 

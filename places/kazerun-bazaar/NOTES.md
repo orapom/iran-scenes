@@ -51,6 +51,9 @@ Today: grocers and spice sellers, clothes, shoes, cloth, gold, pots and burners 
 smiths' row and the felt makers' lane are silent (local news 2016; photos). Shopkeepers hung a cloth over the shop front at the noon call.
 The felt workshop (`ava-4`, `koj-4`): round felts of about 0.8-1 m with dark or pale toothed edges and rosettes in red, orange and brown cover the walls; on the floor a
 striped plastic sheet with rugs laid out in dyed wool, heaps of wool, a blue cooler on a crate, two men seated at the back. For the 1920s the same trade is inferred, with a reed mat in place of the sheet.
+The grocer of the 1920s is INFERENCE: the accounts give date palms (1850), a bazaar of daily needs and open shops, no list of goods. Built with what such shops commonly sold: dates in palm-leaf
+baskets, grain and pulses in open bins and sacks, clay jars, cones of sugar in blue paper, strings of dried limes, a hanging balance. The shoemaker's canvas shoes, the leather strip up
+the heel and the flat soles are from the 1920s account; his block, last, hides and rolls of canvas are inferred.
 
 ## What the writers saw
 Titles and authors: SOURCES.md.
@@ -204,3 +207,11 @@ windows and a framed board on its roof; a guyed lattice mast above the net. INFE
 scene's origin, from the bearings of the monument, the glass block and the bazaar's north end; these agree only to about 5 degrees). The bearings of the net (31 to 38 degrees west of
 north) and of the brick block (26 to 30) then fall on the square's edge between South Shohada and Salman Farsi Street, where OpenStreetMap has a supermarket, a restaurant and a
 fast-food shop. Heights from their angle at about 120 m: net 9 to 9.5 m, brick 12 to 13.6 m, mast about 31 m. Places good to about 6 m, the mast to about 20 m.
+
+## Skyline
+`com-view-of-kazerun-18` (48 mm equivalent, about 40 degrees across; taken from about 244 W, 45 N of the origin): a hill with planted trees and a red and white lattice mast on its top;
+about 23 degrees to the left of the mast a pair of banded brick minarets with two balconies each. The elevation data has a hill of about 80 m, 1.25 to 1.5 km off at a bearing of 95 degrees,
+which is taken for the wooded one: mast bearing about 96 degrees from the camera, minarets about 73. The minarets' distance (about 800 m) and height (35 m) are INFERRED from their angle; the mast's height
+(46 m) is an estimate. `com-view-of-kazerun-19`: a long ridge with a band of pale cliffs over scree, blue-grey in haze; in the scene its shape is the elevation data, the gullies and beds are drawn.
+Main gate in 2023 (`com-shohada-square-of-kazerun-1`): one sweeping concave curve to the arch's point, a picture board before the upper steel frame, a long orange shelter in front (about 12 m,
+scaled on the arch), a grey one to its right. That the shelter's back wall is open in the middle is INFERRED; cars hide it in the photo.

@@ -66,9 +66,9 @@ export function bag(B, x, y, z, w, h, d, yaw, col, band) {
 }
 // a shoe, toe towards +z turned by yaw
 // kind: 0 a slip-on, 1 a sports shoe on a thick pale sole, 2 an ankle boot, 3 a woman's shoe with a heel, 4 a laced leather shoe
-export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05], kind = 0) {
+export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05], kind = 0, m = 'paint') {
   if (kind === 1) sole = [0.72, 0.72, 0.7];
-  const b = B.of('paint'), o = at(z), c = Math.cos(yaw), s = Math.sin(yaw), P = (a, h, d) => [x + a * c + d * s, y + h, z - a * s + d * c];
+  const b = B.of(m), o = at(z), c = Math.cos(yaw), s = Math.sin(yaw), P = (a, h, d) => [x + a * c + d * s, y + h, z - a * s + d * c];
   const up = kind === 1 ? 0.018 : kind === 3 ? 0.03 : 0, hi = [1, 1.15, 1, 0.8, 1.05][kind], ww = [1, 1.08, 1, 0.8, 0.95][kind];
   if (kind === 3) { const q = P(0, 0, -0.1); b.box(q[0], q[1], q[2], 0.035, 0.05, 0.035, { yaw, col: sole, ...o }); const t = P(0, 0, 0.07); b.box(t[0], t[1], t[2], 0.065, 0.02, 0.12, { yaw, col: sole, ...o }); } else b.box(x, y, z, 0.085 * ww, 0.022 + up, 0.26, { yaw, col: sole, ...o });
   if (kind === 2) b.sheet(8, 1, (u, v) => { const a = u * 6.2832; return { p: P(Math.cos(a) * 0.036, 0.07 + v * 0.1, -0.08 + Math.sin(a) * 0.046), uv: [u, v], ...o }; }, { col, flip: true });
@@ -77,6 +77,13 @@ export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05], kind = 0) 
   const S = [[-0.128, 0.022, 0.05, 0], [-0.118, 0.034, 0.088, 0.4], [-0.05, 0.037, 0.078, 1], [0.01, 0.041, 0.068, 0.7], [0.05, 0.044, 0.056, 0], [0.1, 0.039, 0.042, 0], [0.126, 0.024, 0.03, 0], [0.135, 0.006, 0.02, 0]];
   b.sheet(7, z > -0.9 ? 6 : 4, (u, v) => { const [d, w, h, q] = S[Math.round(u * 7)], a = v * Math.PI, top = Math.sin(a); return { p: P(-Math.cos(a) * w * ww, 0.018 + up * (kind === 3 ? Math.max(0, 0.06 - d) * 8 * 0.7 : 1) + Math.pow(top, 0.7) * h * hi - (top > 0.8 && kind !== 2 ? q * (kind === 3 ? 0.06 : 0.05) : 0), d), uv: [u, v], col: top > 0.8 && q > 0.5 ? shade(col, 0.4) : col, ...o }; }, { col, flip: false });
 }
+// whatever `draw` adds to material m, turned about the x axis through (y, z): a shoe hung by its heel, a pan on its rim
+export function tip(B, m, y, z, ang, draw) {
+  const b = B.of(m), i0 = b.p.length; draw(); const c = Math.cos(ang), s = Math.sin(ang);
+  for (let i = i0; i < b.p.length; i += 3) { const Y = b.p[i + 1] - y, Z = b.p[i + 2] - z; b.p[i + 1] = y + Y * c - Z * s; b.p[i + 2] = z + Y * s + Z * c; const n = b.n[i + 1], q = b.n[i + 2]; b.n[i + 1] = n * c - q * s; b.n[i + 2] = n * s + q * c; }
+}
+// a palm-leaf basket heaped with `fill`
+export function basket(B, x, y, z, R, h, fill, up = 0.08) { turned(B, 'mat', x, y, z, [[0.01, 0], [R * 0.78, 0], [R * 0.95, h * 0.5], [R, h * 0.94], [R * 1.05, h], [R * 0.96, h], [R * 0.93, h * 0.85]], [0.72, 0.58, 0.36], 14); heap(B, x, y + h * 0.88, z, R * 0.95, up, fill, 14); }
 // an open crate or tray with a heap in it
 export function tray(B, x, y, z, w, d, h, wood, fill, heap = 0.08) {
   box(B, 'paint', x, y, z, w, h, d, wood); const b = B.of('grain'), o = at(z);

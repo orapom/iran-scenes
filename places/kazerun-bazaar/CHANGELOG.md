@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-fifth pass, the main gate as in 2023, the ridge and the wooded hill
+- **Added:** `skyline.js`: the hill with trees and a lattice mast east of the bazaar, a pair of banded brick minarets (`com-view-of-kazerun-18`, NOTES.md#skyline); before the main gate the long orange shelter, over it the picture board (`com-shohada-square-of-kazerun-1`), lettering left out.
+- **Changed:** elevation data at 125 m in place of 250 m, cliffs, gullies and scrub on the slopes, more haze (`com-view-of-kazerun-19`); the gates' arches in one concave sweep to the point.
+- **Reviewed by:** answers findings 8 and 9 of the scoring of pass 33 (`reviews/2026-12-23-opus-scores-pass-33.md`); checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a busy machine, best of three rounds, passes 34 and 35 together / pass 33: opening view 5.5 / 5.4 ms, main gate 6.4 / 6.9, gate from the square 4.8 / 4.8, North Shohada Street 3.8 / 3.8; level.
+- **Left:** the unfinished floor and scaffolding beside the Shohada mosque, loudspeakers on its minaret; cars' true shapes; the muqarnas; the ruled line of the metal-roofed lanes; the oblique opening view of `koj-3`.
+
+## 2026-12-23: thirty-fourth pass, the grocer and the shoemaker of the 1920s
+- **Added (era 1920s):** the grocer has open bins on a stepped stand, palm-leaf baskets of dates, large clay jars, sugar cones, strings of dried limes, a hanging balance and higher piles of sacks (inferred, NOTES.md#trades); the shoemaker's canvas shoes hang by the heel on strings, toes down, with the leather strip up the heel the 1920s account names (before, they floated flat in the air), and he has a block, a last, hides and rolls of canvas.
+- **Reviewed by:** answers finding 2 of the scoring of pass 29 (1920s part); checked by the builder. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 in the 1920s era on a very busy machine, best of three rounds, this pass / pass 33: matted lane 7.3 / 5.6 ms, shoe lane 5.7 / 4.2, vaulted lane 4.4 / 4.0, with nearly the same triangles (1.08 / 1.07 million) and 3 to 8 more draw calls. Slower in the best rounds, but single rounds differed by up to three times: to be measured again on a quiet machine.
+- **Left:** the felt workshop's rough stone room open at the back; the muqarnas' big clusters; people in cars.
+
 ## 2026-12-23: thirty-third pass, clothes that hang
 - **Changed:** hung clothes (`goods/kit.js` `garment`): body and sleeves run into each other, deep folds with dark hollows, uneven lengths, turned and hung as they come; prints on cloth about half as large (`fabrics.js`); slippers with round toes and heels, more of them black, six rows to a board with gaps (after `ava-1`, `com-kazerunhistoricalbazaar`).
 - **Reviewed by:** answers finding 2 of the scoring of pass 29 in part; checked by the builder. Codex: unavailable.

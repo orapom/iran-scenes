@@ -162,3 +162,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:10,57df488,29,after,caravanserai,complete,5,4.5,65,claude-opus-5-6,none,code,0,embossed stone and an empty court
 2026-12-23T07:10,57df488,29,after,mosque,complete,4.5,3.5,60,claude-opus-5-6,none,code,0,bare grey hall and crude slabs on the gate
 2026-12-23T07:10,57df488,29,after,telegraph,complete,5,4,65,claude-opus-5-6,none,code,0,plaster stretched in streaks over the arches
+2026-12-23T10:00,66b7b74,33,after,whole,today,5.5,6,85,claude-opus-5-6,none,code,0,smooth people and repeated clean surfaces
+2026-12-23T10:00,66b7b74,33,after,entrance-front,today,6.5,6,95,claude-opus-5-6,none,code,0,square-on view and dark narrow arch unlike the oblique photo
+2026-12-23T10:00,66b7b74,33,after,vaulted-lanes,today,6,6,90,claude-opus-5-6,none,code,0,identical round-edged piers and noisy floor
+2026-12-23T10:00,66b7b74,33,after,metal-roofed-lanes,today,6,6,90,claude-opus-5-6,none,code,0,one ruled bay and one plaster stain repeated
+2026-12-23T10:00,66b7b74,33,after,shops-and-goods,today,5.5,5.5,75,claude-opus-5-6,none,code,0,goods too sparse and clean with garments cutting through each other
+2026-12-23T10:00,66b7b74,33,after,people,today,5,5.5,80,claude-opus-5-6,none,code,0,doll faces and plastic chadors
+2026-12-23T10:00,66b7b74,33,after,shohada-square-garden,today,5.5,6,85,claude-opus-5-6,none,code,0,ball-shaped trees and flat bright grass
+2026-12-23T10:00,66b7b74,33,after,square-street,today,5.5,5.5,85,claude-opus-5-6,none,code,0,wrong car bodies and no shelter before the gate
+2026-12-23T10:00,66b7b74,33,after,shohada-mosque-outside,today,6,6,85,claude-opus-5-6,none,code,0,muqarnas is a fan of small cells with black gaps
+2026-12-23T10:00,66b7b74,33,after,shohada-mosque-hall,today,5.5,4,80,claude-opus-5-6,none,code,0,inside wholly inferred and evenly lit
+2026-12-23T10:00,66b7b74,33,after,seminary,today,5,4,65,claude-opus-5-6,none,code,0,flat inferred brick walls with one repeated stain
+2026-12-23T10:00,66b7b74,33,after,seminary-hall,today,5,3.5,75,claude-opus-5-6,none,code,0,bare inferred room with open seams in the dado
+2026-12-23T10:00,66b7b74,33,after,fruit-market,today,6,6,90,claude-opus-5-6,none,code,0,faceted produce and too clean a roof
+2026-12-23T10:00,66b7b74,33,after,north-shohada-street,today,5.5,6,75,claude-opus-5-6,none,code,0,mountains and cables unlike the photos
+2026-12-23T10:00,66b7b74,33,after,bazaar-mosque,today,5,4,75,claude-opus-5-6,none,code,0,blank inferred walls and a flat dark mihrab
+2026-12-23T10:00,66b7b74,33,after,hosseiniyeh,today,5,4,80,claude-opus-5-6,none,code,0,inferred hall with plain slabs as screens
+2026-12-23T10:00,66b7b74,33,after,car-park,today,5,5,85,claude-opus-5-6,none,code,0,empty clean asphalt and identical cars
+2026-12-23T10:00,66b7b74,33,after,berlian,today,5,4,75,claude-opus-5-6,none,code,0,ribbed skylights read as a solid ceiling
+2026-12-23T10:00,66b7b74,33,after,roofed-passages,today,5.5,4.5,85,claude-opus-5-6,none,code,0,same kit as the main lanes and use inferred
+2026-12-23T10:00,66b7b74,33,after,whole,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,too tidy with the same plaster and cloaked man everywhere
+2026-12-23T10:00,66b7b74,33,after,market-square,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,large bare sand square with hardly anyone
+2026-12-23T10:00,66b7b74,33,after,lanes,complete,6,5,85,claude-opus-5-6,none,code,0,dead straight ruled fronts where the account says twisting
+2026-12-23T10:00,66b7b74,33,after,shops-and-goods,complete,5,4.5,70,claude-opus-5-6,none,code,0,identical clean boxes and cloaks pierced at the shoulder
+2026-12-23T10:00,66b7b74,33,after,bath,complete,5,4,80,claude-opus-5-6,none,code,0,even light with no beams or steam or wet sheen
+2026-12-23T10:00,66b7b74,33,after,caravanserai,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,drawn-looking stone and ruled arcade with empty rooms
+2026-12-23T10:00,66b7b74,33,after,mosque,complete,4.5,3.5,75,claude-opus-5-6,none,code,0,bare surfaces and a mihrab like a grey door
+2026-12-23T10:00,66b7b74,33,after,telegraph,complete,5.5,4,80,claude-opus-5-6,none,code,0,large empty office with plan and fittings inferred

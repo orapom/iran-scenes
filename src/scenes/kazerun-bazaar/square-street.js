@@ -7,6 +7,7 @@ import { COLS } from './car.js';
 import { park } from './fleet.js';
 import { mats } from './mats.js';
 import { draw as moto } from './motorbike.js';
+import { LANES } from './layout.js';
 
 export const meta = {
   id: 'kazerun-bazaar/square-street', name: { fa: 'ایستگاه، تیر برق و اتوبوس میدان', en: 'Shelters, power poles and bus of the square' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
@@ -19,15 +20,16 @@ for (const e of [E1, E2]) { const L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1
 const on = (e, t, out) => [e.a[0] + e.d[0] * e.L * t + e.n[0] * out, e.a[1] + e.d[1] * e.L * t + e.n[1] * out], turn = (e) => Math.atan2(e.n[0], e.n[1]);
 export const STREET_TREES = [[...on(E1, 0.62, 3.6), 'broad', 0.85], [...on(E2, 0.3, 3.4), 'broad', 0.95], [...on(E2, 0.52, 3.4), 'broad', 0.8], [...on(E1, 0.06, 3.6), 'broad', 0.75]];
 
-export function shelter(B, x, z, yaw, col) {   // open to the front (+z of its own frame), 8.4 m long: a bent tube frame, a back wall with bills, a bench
-  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('paint'), o = { col, lamp: 0.45 }, dark = { col: [0.12, 0.12, 0.12], lamp: 0.3, sky: 0.5 }, hw = 4.2;
+export function shelter(B, x, z, yaw, col, hw = 4.2) {   // open to the front (+z of its own frame), 2 hw long: a bent tube frame, a back wall with bills, a bench
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('paint'), o = { col, lamp: 0.45 }, dark = { col: [0.12, 0.12, 0.12], lamp: 0.3, sky: 0.5 };
   const prof = [[-hw, 0], [-hw + 0.1, 0.9], [-hw + 0.45, 1.75], [-hw + 1.05, 2.3], [-hw + 1.8, 2.5], [hw - 1.8, 2.5], [hw - 1.05, 2.3], [hw - 0.45, 1.75], [hw - 0.1, 0.9], [hw, 0]];
   for (const d of [0.75, -0.55]) for (let i = 1; i < prof.length; i++) k.bar(P(prof[i - 1][0], prof[i - 1][1], d), P(prof[i][0], prof[i][1], d), 0.17, o);
   for (let i = 1; i < prof.length; i++) { const [a, b] = [prof[i - 1], prof[i]], q = [P(a[0], a[1] + 0.05, 0.75), P(b[0], b[1] + 0.05, 0.75), P(b[0], b[1] + 0.05, -0.55), P(a[0], a[1] + 0.05, -0.55)]; if (i < 2 || i > prof.length - 2) continue; B.of('sheet').quad(...q, { col: [0.75, 0.74, 0.72], lamp: 0.2 }); B.of('sheet').quad(...[...q].reverse(), { col: [0.5, 0.5, 0.5], sky: 0.4, lamp: 0.5 }); }
-  const b0 = P(0, 0, -0.5); B.of('white').box(b0[0], 0.25, b0[2], hw * 2 - 2.2, 1.75, 0.06, { yaw, col: [0.55, 0.53, 0.48], sky: 0.6, lamp: 0.5 });
-  for (let i = 0; i < 26; i++) { const u = -2.9 + (i * 0.618 % 1) * 5.7, y = 0.55 + (i * 0.37 % 1) * 1.05, q = P(u, 0, -0.455 + (i % 3) * 0.003), h = 0.2 + (i % 4) * 0.06; k.box(q[0], y, q[2], h * 0.72, h, 0.006, { yaw, col: [[0.75, 0.74, 0.7], [0.62, 0.6, 0.5], [0.5, 0.56, 0.6], [0.66, 0.5, 0.42]][i % 4], sky: 0.6, lamp: 0.5 }); }
-  const s0 = P(0, 0, -0.18); B.of('metal').box(s0[0], 0.43, s0[2], 4.6, 0.05, 0.42, { yaw, col: [0.55, 0.55, 0.55], sky: 0.6, lamp: 0.4 }); for (const u of [-2, 0, 2]) { const q = P(u, 0, -0.18); k.box(q[0], 0, q[2], 0.06, 0.43, 0.36, { yaw, ...dark }); }
-  for (const u of [-hw, -2, 0, 2, hw]) { const q = P(u, 0, u === hw || u === -hw ? 0.75 : -0.4); streetPosts.push([q[0], q[2], 0.25]); }
+  const gap = hw > 5 ? 2.1 : 0, ends = gap ? [[-hw + 1.1, -gap], [gap, hw - 1.1]] : [[-hw + 1.1, hw - 1.1]];   // the long one stands before the gate: its wall is taken to be open in the middle (INFERRED, the photo has cars in front)
+  for (const [a, b] of ends) { const q = P((a + b) / 2, 0, -0.5); B.of('white').box(q[0], 0.25, q[2], b - a, 1.75, 0.06, { yaw, col: [0.55, 0.53, 0.48], sky: 0.6, lamp: 0.5 }); }
+  for (let i = 0; i < 26 * hw / 4.2; i++) { const u = (-2.9 + (i * 0.618 % 1) * 5.7) * hw / 4.2; if (Math.abs(u) < gap + 0.25) continue; const y = 0.55 + (i * 0.37 % 1) * 1.05, q = P(u, 0, -0.455 + (i % 3) * 0.003), h = 0.2 + (i % 4) * 0.06; k.box(q[0], y, q[2], h * 0.72, h, 0.006, { yaw, col: [[0.75, 0.74, 0.7], [0.62, 0.6, 0.5], [0.5, 0.56, 0.6], [0.66, 0.5, 0.42]][i % 4], sky: 0.6, lamp: 0.5 }); }
+  for (const [a, b] of gap ? ends.map(([a, b]) => [a + 0.2, b - 0.2]) : [[-2.3, 2.3]]) { const s0 = P((a + b) / 2, 0, -0.18); B.of('metal').box(s0[0], 0.43, s0[2], b - a, 0.05, 0.42, { yaw, col: [0.55, 0.55, 0.55], sky: 0.6, lamp: 0.4 }); } for (const u of gap ? [-4.4, -2.7, 2.7, 4.4] : [-2, 0, 2]) { const q = P(u, 0, -0.18); k.box(q[0], 0, q[2], 0.06, 0.43, 0.36, { yaw, ...dark }); }
+  for (const u of [-hw, hw]) { const q = P(u, 0, 0.75); streetPosts.push([q[0], q[2], 0.25]); } for (let u = -hw + 1; u < hw - 0.5; u += 1) { if (Math.abs(u) < gap) continue; const q = P(u, 0, -0.3); streetPosts.push([q[0], q[2], 0.45]); }
 }
 export function pole(B, x, z, yaw, kind) {   // concrete, square, tapering, 10.5 m
   const k = B.of('paint'), c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b = 0) => [x + a * c + b * s, y, z - a * s + b * c], CON = { col: [0.52, 0.49, 0.43], lamp: 0.3 }, ST = { col: [0.1, 0.09, 0.08], lamp: 0.2 }, n = 5;
@@ -62,7 +64,8 @@ function pavement(B) {
   for (const [x, z] of STREET_TREES) B.of('earth').quad([x - 0.65, Y + 0.012, z + 0.65], [x + 0.65, Y + 0.012, z + 0.65], [x + 0.65, Y + 0.012, z - 0.65], [x - 0.65, Y + 0.012, z - 0.65], { col: [0.8, 0.75, 0.7], lamp: 0.3 });
 }
 export function squareStreet(B) {
-  streetPosts.length = 0; pavement(B); const S = (e, t, col) => { const p = on(e, t, 5.2); shelter(B, p[0], p[1], turn(e), col); }; S(E1, 0.3, [0.5, 0.17, 0.05]); S(E1, 0.75, [0.5, 0.52, 0.53]);
+  streetPosts.length = 0; pavement(B); const S = (e, t, col) => { const p = on(e, t, 5.2); shelter(B, p[0], p[1], turn(e), col); }; // the long orange one stands before the main gate, the grey one to its right (com-shohada-square-of-kazerun-1)
+  { const m = LANES.find((l) => l.id === 'main-1').path.at(0, 0), E = [E1, E2].map((e) => [Math.abs((m[0] - e.a[0]) * e.n[0] + (m[1] - e.a[1]) * e.n[1]) + Math.max(0, -((m[0] - e.a[0]) * e.d[0] + (m[1] - e.a[1]) * e.d[1]), (m[0] - e.a[0]) * e.d[0] + (m[1] - e.a[1]) * e.d[1] - e.L), e]).sort((a, b) => a[0] - b[0])[0][1], t = ((m[0] - E.a[0]) * E.d[0] + (m[1] - E.a[1]) * E.d[1]) / E.L, p = on(E, t - 0.8 / E.L, 5.2); shelter(B, p[0], p[1], turn(E), [0.5, 0.17, 0.05], 6); const u = t + 12.4 / E.L < 0.95 ? t + 12.4 / E.L : t - 12.4 / E.L; S(E, u, [0.5, 0.52, 0.53]); }
   const W = [[E1, 0.52, 1], [E2, 0.12, 0], [E2, 0.42, 1], [E2, 0.78, 0]].map(([e, t, kind]) => { const p = on(e, t, 4.4); return pole(B, p[0], p[1], turn(e) + (kind ? 0 : 0), kind); });
   for (let i = 1; i < W.length; i++) for (let a = 0; a < 3; a++) { const p = W[i - 1][a], q = W[i][a], n = 10; let o = p; for (let j = 1; j <= n; j++) { const t = j / n, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - 0.45 * Math.sin(t * Math.PI), p[2] + (q[2] - p[2]) * t]; B.of('paint').bar(o, m, 0.022, { col: [0.04, 0.04, 0.04] }); o = m; } }
   for (const [e, t, out, i] of [[E1, 0.12, 8, 1], [E1, 0.27, 8.1, 0], [E1, 0.43, 7.9, 1], [E1, 0.6, 8, 3], [E1, 0.78, 8.1, 1], [E2, 0.06, 8, 0], [E2, 0.2, 8.1, 1], [E2, 0.34, 8, 6], [E1, 0.36, 11.2, 1], [E2, 0.12, 11.4, 5], [E1, 0.08, 11.3, 0], [E1, 0.9, 11.2, 2], [E2, 0.32, 11.3, 1], [E2, 0.9, 8, 1]]) { const q = on(e, t, out); park(q[0], q[1], Math.atan2(-e.d[0], -e.d[1]), COLS[i]); }   // the queue of taxis
