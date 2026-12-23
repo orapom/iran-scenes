@@ -21,6 +21,7 @@ function facing(m, d, y0, top, s0, s1, o = {}) {
   const half = o.half ?? d, pr = o.proud ?? 0.42, t = o.t ?? 1.6, T = typeof top === 'function' ? top : () => top; let s = s1;
   while (s > s0 + 0.02) {
     const k = Math.floor((half - s + 1e-4) / (BAY / 2)), e = Math.max(s0, half - (k + 1) * BAY / 2), out = k % 2 === 0 ? pr : 0;
+    if (!out && !o.mat && s - e > 1.2) for (const [a, b, u] of [[0, 0.13, 0.76], [0.13, 0.34, 0.87]]) for (const [p, r] of [[e + a, e + b], [s - b, s - a]]) m.box(p, r, y0, T((p + r) / 2) - 0.3, d - 0.2, d + 0.012, { faces: 'S', ao: u, lamp: o.lamp ?? 0.9, solid: false });   // the shade in the corners between buttress and recess, which parts the bays even when the sun is off the wall (r27, r41)
     m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.12, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat, fray: e <= s0 + 0.02 || s >= s1 - 0.02 || m.R() < 0.3 }); s = e;
   }
 }
@@ -79,10 +80,11 @@ function gate(m, side) {
   // outer steps up to the plinth, then the stair through the doorway up to the terrace
   flight(m, PLINTH.half + 3.2, PLINTH.half + 2.33, 0, 0.355, 3.15, 3); flight(m, PLINTH.half + 2.33, PLINTH.half - 0.02, 0.355, 1.3, 2.3, 8);   // eleven risers, the lowest three wider (photo w39)
   flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22, 0, { ao: 0.76 }); if (side === 'NW' || side === 'NE') grille(m, d - 0.02, 1.3);   // (photo r08; which side it shows is not certain)
+  if (side === 'SE') m.rag(-1.75, 1.75, 5.4, 9.0, 41.0, 41.75, { along: 'x', piece: 0.9, amp: 0.3 });   // (the core behind the flight's head, faced with brick)
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22, 0, { ao: 0.76 }); m.box(-1.6, 1.6, 10.6, 11.35, 34.1, 36.5, { faces: 't', ao: 0.8 }); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
-    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.rag(-4.7, -3.4, 19.6, 24.0, 22, 26.2, { along: 'x', piece: 0.9, amp: 0.25, mat: M.brick }); m.rag(-3.4, 0.3, 20.4, 24.5, 22, 26.42, { along: 'x', piece: 0.8, amp: 0.25, mat: M.brick }); for (const [a, b, y] of [[0.3, 0.9, 23.6], [0.9, 1.7, 22.7], [1.7, 2.6, 21.8], [2.6, 4.0, 20.9]]) m.rag(a, b, 19.4, y, 22, 26.2, { along: 'x', piece: 0.4, amp: 0.3, mat: M.brick }); for (let i = 0; i < 7; i++) m.box(-4.7 - (i + 1) * 0.31, -4.7 - i * 0.31, 19, 24.0 - (i + 1) * 0.4, 22, 26.1, { mat: M.brick, solid: false });   // the slot is closed behind the stair by brick; over it the stump of the upper temple, a brown block with two upright edges and a slope on its left, stands against the sky (photos w39, r27)
+    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.box(-4.7, -0.6, 19.4, 24.35, 24.4, 26.2, { mat: M.plaster }); m.box(-0.6, 3.3, 19.4, 24.55, 24.4, 26.42, { mat: M.plaster }); for (let i = 0; i < 7; i++) m.box(-4.7 - (i + 1) * 0.31, -4.7 - i * 0.31, 19, 24.0 - (i + 1) * 0.4, 24.4, 26.1, { mat: M.plaster, solid: false });   // the slot is closed behind the stair by brick; over it the stump of the upper temple under the restorers' smooth mud plaster, level on top, in two upright faces, with a slope on its left, stands against the sky (photos w39, r27)
     // (the block of brick to the left stands forward and lower than the mud behind it, though from the foot of the stair both look equally high: where the sight lines of r27 and w39 cross)
     m.rag(-7.3, -1.85, 14.5, 20.8, 26, 32.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 19.6, 26, 32.1, { along: 'x', piece: 0.7, amp: 0.5 });
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }

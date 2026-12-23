@@ -113,7 +113,7 @@ export function height(x, z) {
   if (d < 34 || (z > 34 && x < -8 && d < 47)) h = under(x, z, h);
   for (const c of CUTS) for (const k of c.side ? [c.side] : ['SW', 'SE', 'NE', 'NW']) {
     const s = k === 'SW' ? x : k === 'SE' ? -z - SE_OFF : k === 'NE' ? -x : z, dd = k === 'SW' ? z : k === 'SE' ? x : k === 'NE' ? -z : -x;
-    if (dd > c.d0 && dd < c.d1 && Math.abs(s) < c.w) h = Math.min(h, c.y0 + (c.y1 - c.y0) * (dd - c.d0) / (c.d1 - c.d0) - 0.6);
+    if (dd > c.d0 && dd < c.d1 && Math.abs(s) < (c.side || dd < 45.4 ? c.w : 3.4)) h = Math.min(h, c.y0 + (c.y1 - c.y0) * (dd - c.d0) / (c.d1 - c.d0) - 0.6, !c.side && dd > 45.4 && Math.abs(s) > 1.05 ? 0.9 : 99);
   }
   return h;
 }

@@ -85,7 +85,7 @@ export function masonry({ age = 1 } = {}) {
               c = mix(mix(er * 0.93, er, dirt), mix(sl, er * 1.15, dirt * 0.65), fl.x); mCav = mix(0.7, 1.0, max(fl.x, dirt)); mBump = 0.22; mNuv = vT * 0.7; }
             else { vec2 fl = tiles(vW.xz + 0.19, 0.38, 0.016); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.435, 0.29), fl.y * 0.6 + 0.4 * A.a) * (0.84 + 0.32 * B.r); c = mix(c, vec3(0.40, 0.29, 0.20), fl.x * 0.7); c = mix(c, vec3(0.53, 0.40, 0.28) * (0.85 + 0.3 * B.r), 0.35 * smoothstep(0.4, 0.7, B.a)); mBump = 0.3; mCav = 1.0; mNuv = vT * 0.7; } }
           if (mId == 10) { float r1 = texture2D(uD, vT * vec2(0.9, 2.6)).r; c *= 0.55 + 0.75 * r1; c = mix(c, vec3(0.45, 0.32, 0.22), 0.45 * C.r); mBump = 2.4; }
-          c *= mix(vec3(1.03, 0.95, 0.89), up ? vec3(1.03, 0.97, 0.91) : mix(vec3(1.10, 0.94, 0.90), vec3(1.02, 0.93, 0.90), near), uAge);   // (as red as in r27, r34 and r40: compared channel by channel)
+          c *= mix(vec3(1.03, 0.95, 0.89), up ? vec3(1.03, 0.97, 0.91) : mix(vec3(1.05, 0.945, 0.90), vec3(1.00, 0.935, 0.905), near), uAge);   // (as red as in r27, r34 and r40: compared channel by channel)
           mBump *= mix(1.0, 1.35, uAge);
         } else if (mId == 1) {                             // mud plaster with chopped straw
           c = mix(vec3(0.46, 0.295, 0.195), vec3(0.62, 0.455, 0.325), 0.25 + 0.6 * A.a) * (0.84 + 0.3 * B.r) * (0.92 + 0.16 * C.r);
@@ -102,7 +102,7 @@ export function masonry({ age = 1 } = {}) {
             float hd = texture2D(uD, vec2(vT.x * 0.31, floor(vT.y / 0.9) * 0.17)).b; c *= 0.93 + 0.14 * hd;                                                              // laid on by hand, a lift at a time
             float off = smoothstep(0.72, 0.755, texture2D(uD, vT * 0.11 + 0.31).a * 0.75 + texture2D(uD, vT * 0.9).a * 0.25 + 0.05 * smoothstep(1.4, 0.2, foot) - 0.06 * smoothstep(2.0, 5.0, foot)) * (up ? 0.0 : 1.0);   // here and there it has dropped off, most of it low down, where the rain splashes: the mud brick shows (inferred)
             if (off > 0.0) { vec2 bu = vT / (TL * 1.25); vec4 b = texture2D(uB, bu); c = mix(c, mix(vec3(0.40, 0.27, 0.18), vec3(0.55, 0.39, 0.27), 0.5 * b.g + 0.5 * A.a) * (0.8 + 0.4 * B.r) * mix(0.62, 1.0, b.r), off); mCav = mix(1.0, 0.5 + 0.5 * b.r, off); mBump = mix(mBump, 0.4, off); mNuv = mix(mNuv, bu, step(0.5, off)); } }
-          else if (uAge > 0.5 && vW.y > 19.0) c = mix(vec3(0.47, 0.315, 0.205), vec3(0.56, 0.385, 0.255), A.a) * (0.88 + 0.24 * B.r) * (0.94 + 0.12 * C.r);   // the restorers' block over the south-west stair: plain, as brown as the brick (w39)
+          else if (uAge > 0.5 && vW.y > 19.0) c = mix(vec3(0.455, 0.265, 0.165), vec3(0.535, 0.325, 0.205), A.a) * (0.88 + 0.24 * B.r) * (0.94 + 0.12 * C.r);   // the restorers' block over the south-west stair: plain, as brown as the brick (w39)
           else if (uAge > 0.5) {                           // fallen off in patches, lowest down first: the coursed brick under it
             float off = smoothstep(0.50, 0.545, 0.42 * (texture2D(uD, vT * vec2(0.021, 0.05) + 0.4).a - 0.5) + texture2D(uD, vT * 0.13 + 0.31).a * 0.75 + texture2D(uD, vT * 0.9).a * 0.25 - 0.10 * smoothstep(0.2, 1.3, foot));
             vec2 bu = vT / (TL * 1.25); vec4 b = texture2D(uB, bu); vec3 rw = mix(vec3(0.42, 0.28, 0.19), vec3(0.57, 0.41, 0.285), 0.5 * b.g + 0.5 * A.a) * (0.8 + 0.4 * B.r) * mix(0.62, 1.0, b.r);
@@ -141,13 +141,13 @@ export function masonry({ age = 1 } = {}) {
             float cut = 0.80 - 0.34 * h3 * step(0.45, h2); inn = min(inn, cut - (h1 > 0.5 ? lq.x : -lq.x) - (h2 > 0.72 ? lq.y : -lq.y));                    // a corner gone
             float slabH = 0.34 + 0.5 * h1 + 0.12 * dot(lp, vec2(h2 - 0.5, h3 - 0.5)) - step(0.93, h3), gd = min(min(length(vW.xz - vec2(0.0, 54.0)), length(vW.xz - vec2(0.0, -54.0))), min(length(vW.xz - vec2(54.0, 0.0)), length(vW.xz - vec2(-54.0, 0.0)))), earthH = (0.60 - broad) * mix(3.4, 5.2, smoothstep(12.0, 22.0, gd)) + (fine - 0.5) * 1.7 + 0.98 - 0.85 * smoothstep(22.0, 10.0, gd) - 0.7 * step(0.5, vW.y);   // before the gates and on the plinth most slabs are still there (w37)
            
-            float slab = smoothstep(0.0, 0.02 + fw * 0.6, inn) * smoothstep(-0.10, 0.12, slabH - earthH); slab = mix(smoothstep(-0.7, 0.8, 0.55 - earthH) * 0.75, slab, nearB);
+            float slab = smoothstep(0.0, 0.055 + fw * 0.6, inn) * smoothstep(-0.10, 0.12, slabH - earthH); slab = mix(smoothstep(-0.7, 0.8, 0.55 - earthH) * 0.75, slab, nearB);
             vec2 cv = vec2(cos(h2 * 6.28), sin(h2 * 6.28)); float ck = h3 > 0.62 ? 1.0 - smoothstep(0.004, 0.016 + fw, abs(dot(lp, cv) - (h1 - 0.5) * 0.3 + (texture2D(uD, vT * 0.6 + h1).a - 0.5) * 0.5)) : 0.0; ck *= nearB;
             vec3 earth = mix(vec3(0.52, 0.395, 0.285), vec3(0.67, 0.535, 0.405), 0.3 * A.a + 0.45 * texture2D(uD, wp * 0.034 + 0.7).a + 0.25 * B.r) * (0.88 + 0.24 * C.r);
             { float sa = texture2D(uD, wp * 0.052 + 0.13).a, sb = texture2D(uD, mat2(0.8, -0.6, 0.6, 0.8) * wp * 0.15 + 0.6).a; earth *= mix(vec3(0.86, 0.80, 0.74), vec3(1.04, 1.02, 1.0), smoothstep(0.22, 0.74, sa * 0.6 + sb * 0.4)); earth = mix(earth, vec3(0.50, 0.29, 0.19), smoothstep(0.70, 0.86, texture2D(uD, wp * 1.7).g) * 0.4 * nearB * smoothstep(0.35, 0.6, sb)); }   // damp and trodden stains, red brick grit (r39)
             vec3 sl = mix(vec3(0.46, 0.285, 0.19), vec3(0.67, 0.47, 0.33), h1) * mix(vec3(1.0), h2 > 0.8 ? vec3(1.03, 0.92, 0.84) : vec3(0.98, 1.0, 0.99), 0.8) * (0.8 + 0.4 * C.r) * (1.0 - 0.45 * ck);
             float film = smoothstep(-0.25, 0.75, earthH - slabH + 0.55) * 0.70 + 0.20; sl = mix(sl, earth, film);                                             // dust that thins towards the slab's middle
-            float lip = nearB * (1.0 - slab) * (1.0 - smoothstep(0.0, 0.055, -inn)) * smoothstep(0.0, 0.5, slabH - earthH); earth *= 1.0 - 0.34 * lip;            // the narrow shade under an edge that stands up
+            float lip = nearB * (1.0 - slab) * (1.0 - smoothstep(0.0, 0.055, -inn)) * smoothstep(0.0, 0.5, slabH - earthH); earth *= 1.0 - 0.16 * lip;            // the narrow shade under an edge that stands up
             c = mix(earth, sl, slab); mCav = 1.0 - 0.12 * lip; mBump = mix(0.2, 0.26, slab); }
         } else if (mId == 15 || mId == 16) {               // one glazed figure: crazed glaze, worn to the clay on its edges
           c = mix(mId == 15 ? vec3(0.09, 0.25, 0.19) : vec3(0.05, 0.16, 0.28), mId == 15 ? vec3(0.24, 0.42, 0.31) : vec3(0.15, 0.32, 0.42), B.r * 0.6 + C.r * 0.4);

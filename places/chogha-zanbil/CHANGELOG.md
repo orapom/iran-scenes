@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 35: the plastered block over the south-west stair, bays that read in the shade, brick in the gates
+- `today`: the stump of the upper temple is again the restorers' smooth mud plaster, level on top, in two faces, 8 m long (w39, w40, w35, r27); pass 34's narrowing was a misreading and is undone (NOTES.md).
+- `today`: the corners between buttress and recess are shaded, so that the bays can be told apart on the side the sun does not reach (r27, r41); the brick is less orange from afar.
+- `today`: no more wedges of mud in the four gates; the head of the south-east flight is closed with brick.
+- `today`: in the temples' court the fallen brick lies as broken courses of whole bricks, the jar is square with round corners, the slabs' joints are fainter (r39). The brick fields before the classic viewpoint have more and smaller pieces, sunk into the ground (r41).
+- `complete`: the fire bowls throw a stronger light on the paving round them.
+- Reviewed by: independent Opus review of pass 34 (`reviews/2026-12-23-opus-after-pass34.md`): 1, 3 and most of 4 done; 5, 6 and 7 in part; 2 and 8 not begun.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600: `today` least 10.8 and 11.2 ms against 9.5 live, `complete` 8.5 and 11.8 against 10.5, on a machine under a load of 40 to 165: too noisy to tell; to be measured again in the next pass.
+- Left: the mound's cracked crust and thick blocks (2); the complete era's south-east gate still in the middle of its side; storeroom walls, vault texture, goods in the rooms (8); a gully or channel through the temenos' south-west wall at about x -130 to -110, z 125 to 215 (plan); grass and flowers; cloth; ruins and roads listed in the README.
+
 ## 2026-12-23: pass 34: the south-east gate and its buttresses in their measured place; brick that reads as brick from afar; a calmer mound
 - `today`: the south-east gate measured again on r27: two flat towers only 0.4 m before the wall, a 4.2 m doorway a metre off the side's middle, the slope beside it in the wall's own plane; the buttresses of that side moved by 2.4 m to the photo's rhythm (NOTES.md). The stump of the upper temple is 3 m narrower and breaks down in steps on its right.
 - `today`: single bricks and courses stay visible as far as the classic viewpoint, the big dark stains are weaker (r27, r41).

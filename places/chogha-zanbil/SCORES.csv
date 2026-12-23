@@ -625,3 +625,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T15:31,4e0a7a2d,33,after,tombs,complete,5.5,6,75,claude-opus-5-6,none,code,0,lit without a lamp and vault too smooth
 2026-12-23T15:31,4e0a7a2d,33,after,guardians,complete,6.5,6.5,90,claude-opus-5-6,none,code,0,glaze reads as painted plaster
 2026-12-23T15:31,4e0a7a2d,33,after,people and camp,complete,5.5,5,80,claude-opus-5-6,none,code,0,tube-like robes and painted beards
+2026-12-23T15:52,b344f63f,34,after,whole,today,6,7,85,claude-opus-5-6,none,code,0,mound looks like soft dunes
+2026-12-23T15:52,b344f63f,34,after,ziggurat,today,6,7,95,claude-opus-5-6,none,code,0,top block is brick instead of smooth plaster
+2026-12-23T15:52,b344f63f,34,after,gates and stairs,today,6,6.5,90,claude-opus-5-6,none,code,0,mud wedges in the niches and blank panel over the south-east flight
+2026-12-23T15:52,b344f63f,34,after,ring wall and courts,today,6,6.5,90,claude-opus-5-6,none,code,0,rubble jar and paving of the temples' court unlike r39
+2026-12-23T15:52,b344f63f,34,after,temples,today,5.5,6.5,90,claude-opus-5-6,none,code,0,walls of one rounded profile
+2026-12-23T15:52,b344f63f,34,after,temenos wall,today,6,7,80,claude-opus-5-6,none,code,0,no crumbled foot; gully through the south-west side missing
+2026-12-23T15:52,b344f63f,34,after,outer wall and royal quarter,today,5.5,6.5,80,claude-opus-5-6,none,code,0,palace walls are flat slabs of even height
+2026-12-23T15:52,b344f63f,34,after,ground and plants,today,6,6,75,claude-opus-5-6,none,code,0,large sharp rubble and one repeated green bush
+2026-12-23T15:52,b344f63f,34,after,night light,today,6,5,90,claude-opus-5-6,none,code,0,lamp pools too regular and not proven by a photo
+2026-12-23T15:52,b344f63f,34,after,whole,complete,6,6.5,85,claude-opus-5-6,none,code,0,great walls without wear and night too flat
+2026-12-23T15:52,b344f63f,34,after,ziggurat,complete,6,6.5,95,claude-opus-5-6,none,code,0,brick reads as smooth plaster from the opening view
+2026-12-23T15:52,b344f63f,34,after,gates and stairs,complete,6,6,90,claude-opus-5-6,none,code,0,arch ends in a flat brown plane
+2026-12-23T15:52,b344f63f,34,after,ring wall and courts,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,even row of domed crenels and no wear
+2026-12-23T15:52,b344f63f,34,after,temples,complete,5.5,6,85,claude-opus-5-6,none,code,0,courts nearly bare
+2026-12-23T15:52,b344f63f,34,after,temenos wall,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,plaster uniform at the scale of the wall
+2026-12-23T15:52,b344f63f,34,after,outer wall and royal quarter,complete,5.5,6,80,claude-opus-5-6,none,code,0,palaces stand on empty grassland
+2026-12-23T15:52,b344f63f,34,after,ground and plants,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,ground of one tone and not trampled
+2026-12-23T15:52,b344f63f,34,after,night light,complete,5,5,85,claude-opus-5-6,none,code,0,fire bowls light neither wall nor floor
+2026-12-23T15:52,b344f63f,34,after,interiors,complete,5,5.5,75,claude-opus-5-6,none,code,0,clean boxes with oversized brick and stretched vault texture
+2026-12-23T15:52,b344f63f,34,after,tombs,complete,5.5,6,80,claude-opus-5-6,none,code,0,vault evenly orange without light falloff
+2026-12-23T15:52,b344f63f,34,after,guardians,complete,5.5,6,90,claude-opus-5-6,none,code,0,bull's head coarse beside the museum photo
+2026-12-23T15:52,b344f63f,34,after,people and camp,complete,5,5,80,claude-opus-5-6,none,code,0,robes are smooth tubes without folds
