@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 13, fourth step: the Fatimiyya tent after its own pictures
+- **Reviewed by:** the session's own look beside dh-tent-1 to -9 and dh-mud-house; a blind reading of the verse without a fault.
+- **Checked by the orchestrator, 24 Dec, 00:30:** beside os1909, os1912, os1915, os1919 and os1935, day and night, console clean; walking test over all floors reaches every named place; chip 5.8 to 7.7 ms least in and by the tent (load 13 to 22). Left against the photos: the white and black printed banners along the net, shields without words, orange trees with too little fruit, ground too smooth, the mounds too flat, pennants too few and too large, a large blank teal screen by the way in.
+- **The Fatimiyya tent as its pictures show it:** low wall of mud plaster, dark green net on tubes, a row of round shields, strings of black pennants, the mud house one can enter (plank door, grilles, lanterns, banner with 33:33), the plot of symbolic graves of al-Baqi behind its fence, round bed with a lamp pole, bitter oranges and palms, palm-frond screen and cloth arch at the way in. The black cloth, stone rim and nine flags of before are gone.
+- **Not yet:** the words on the shields (ready and checked by machine, but their final drawing has not been read back blind: the shields stand without words); the culling lists were not made anew after this step; the green light in the house's grilles does not show from outside by night.
+
 ## 2026-12-23: pass 13, third step: the west face after its photos, the mosque inside after its photos
 - **Reviewed by:** the scores after pass 12 (point 2, west face; east face's black panes); the session's own look beside dh-west-day, dh-west-near, dh-mosque-floor, dh-mosque-wall and dh-mosque-mihrab.
 - **West face is no mirror of the east any more:** its lower bays are glazed, the one by the minaret under a teal sheet; two air coolers stand by the corner, not four. Its long band is written, but no photo lets it be read: scrolls stay.

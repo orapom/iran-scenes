@@ -338,6 +338,19 @@ Pass 13's table (one row a surface; "far off": 0 same, 3 quite another thing, ju
 | West face | dh-west-dusk | like the east in bays, with writing under the eave | mirrored, without writing | 2 | seen, words not legible |
 | Floor north of the zarih | dh-zarih-north | honey and green onyx slabs, dark green field before the zarih | plain pale slabs | 2 | seen |
 
+## The Fatimiyya tent
+Replaces row 74 as far as it speaks of rim, cloth and flags. Built as the shrine's own pictures of the Fatimiyya days show it (the owner's decision, 23 Dec 2026).
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Wall | mud plaster, rounded top, 0.88 m high (confirmed by one who knows the place; 0.75 to 0.9 m on the picture), ring of 16.6 m | A, B | dh-tent-1, satellite |
+| Net | dark green, on thin tubes, from the wall to about 2.7 m; blue and black cloth in the north-east | B, height C | dh-tent-1, -2 |
+| Shields | 0.75 m, touching, from the way in to the north; read: «یا محمد رسول الله», «یا علی بن ابی طالب», «یا فاطمة الزهراء», «یا حسن بن علی المجتبی», the sixth «یا علی بن الحسین السجاد»; the fifth in part, the rest not | B | dh-tent-1 |
+| Verse over the house's door | 33:33, its end, dark red printed naskh on white; edition: Tanzil, checked by machine, read back blind without a fault | B | dh-mud-house |
+| Way in | south-west, 2.5 m wide; free wall of 2.4 m beside it | C | satellite, dh-tent-3 |
+| Symbolic graves of al-Baqi (قبور نمادین بقیع) | plot 5 x 4.2 m, five low heaps with pointed stones, fence of hollow blocks set on their corners | B, places C | dh-tent-2, -8 |
+| Mud house | 6.2 x 3.8 x 2.2 m, turned about 12 degrees | C | dh-mud-house, satellite |
+| Trees | bitter oranges, date palms | B, places C | dh-tent-2, -5, -8 |
+
 ## Flags and banners
 What the photos show, for the shared cloth and flags (`src/lib/cloth.js`, `src/lib/flags/`). Sizes C, from the minarets' distance (28.1 m) or the dome's breadth, drawn nearer for things in the court.
 | What | Where, how it hangs | Size | Colours, words | Photo, time | In the scene |

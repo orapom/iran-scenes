@@ -22,7 +22,7 @@ export const POTS = { urns: [[-13.3, 13.25], [-6.75, 13.2], [-2.95, 13.2], [2.95
 const PALMS = [[5.8, 42.2, 3.2], [8.6, 41.6, 2.1], [11, 43.6, 2.8]];
 
 // one frond: a bent midrib with narrow leaflets in a shallow V, 1 m long along +z, bending down
-function frond(n = 84) {
+export function frond(n = 84) {
   const P = [], C = [], at = (t) => [0, 0.42 * Math.sin(t * 1.9) - 0.5 * t * t, t], tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(k, k, k * 0.92); };
   for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.0085, a = at(t), b = at(t1), L = 0.4 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.74, a[1] + L * (0.42 + 0.1 * (i % 3)) - L * L * 1.1, t + L * (0.7 + 0.05 * (i % 2))], 0.7 + 0.3 * (i * 7 % 5) / 4); }
   for (let i = 0; i < 5; i++) { const a = at(i / 5), b = at((i + 1) / 5), w = 0.014 * (1 - i / 6); tri([-w, a[1], a[2]], [w, a[1], a[2]], [0, b[1], b[2]], 1.25); }
@@ -30,7 +30,7 @@ function frond(n = 84) {
 }
 // leaves against the eye are left out: standing beside a tub one looks past them
 // a palm whose crown the eye stands in is left out whole; cutting single leaflets left loose tips hanging in the air
-function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 cr = (modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz; if (projectionMatrix[2][3] < -0.5 && dot(cr, cr) < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
+export function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ vec3 cr = (modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz; if (projectionMatrix[2][3] < -0.5 && dot(cr, cr) < 3.2) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
 // grown date palms on their own trunks: [[x, z, trunk height], ...] (yard-trees.js)
 export function datePalms(ctx, L) {
   const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(64), frondMat(), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';

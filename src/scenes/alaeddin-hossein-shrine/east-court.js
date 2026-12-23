@@ -4,7 +4,7 @@
 import { BoxGeometry, CylinderGeometry, Group, LatheGeometry, Vector2 } from 'three';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
-import { tent, tentFlags } from './fatimiyya-tent.js';
+import { build as tent } from './fatimiyya-tent.js';
 import { coolers } from './water-coolers.js';
 import { tub } from './tubs.js';
 import { bin, field, ironFence, along, sheetRoof, sides4, wall } from './yard-kit.js';
@@ -24,7 +24,7 @@ export function build(ctx) {
   // the edge between pale stone and screed: a worn kerb stone let into the ground; the gutter along the halls
   F.add(M.strip, box(27.9, 28.15, -0.05, 0.008, -8.5, 19.4)); F.add(M.render, box(26.9, 27.12, -0.05, 0.01, -90, -8.5)); F.add(M.white, box(35, 36.6, -0.02, 0.012, -32.6, -31.2));
   for (const L of LOW) wall(S, M.white, L, 0, 0.52, 0.35, M.render);
-  tent(M, S, B); coolers(M, S);   // the Fatimiyya tent's ring; the two water coolers before the awnings
+  const TENT = tent(ctx); coolers(M, S);   // the Fatimiyya tent's ring; the two water coolers before the awnings
   // the brick terrace, one step up, its iron fence on a stone kerb with a way in at the west end, the white house and the small room
   { const T = TERRACE, h = T.house, r = T.room; F.add(M.herring, box(T.x0 + 3.2, T.x1, 0, T.y, T.z0 + 0.2, T.z1)); F.add(M.render, box(T.x0 + 2.9, T.x0 + 3.2, 0, T.y / 2, T.z0 + 0.2, T.z1)); ironFence(S, M, [[T.x0 + 5.6, T.z1 - 0.1], [T.x1 - 0.2, T.z1 - 0.1]], T.y + 0.3); ironFence(S, M, [[T.x0 + 3.4, T.z0 + 0.4], [T.x0 + 3.4, T.z1 - 0.1]], T.y + 0.3);
     const P = [[h[0], h[3]], [h[1], h[3]], [h[1], h[2]], [h[0], h[2]]]; sides4(S, M.plasterWall, P, 0, 3.5, { gap: 2.5, w: 1.1, h: 1.1, y: 1.5 }, M); S.add(M.sheetPale, box(h[0] - 0.4, h[1] + 0.4, 3.5, 3.62, h[2] - 0.4, h[3] + 0.4)); S.add(M.plasterWall, box(52.6, 57, 3.0, 3.1, -46, -42.6)); for (const [x, z] of [[52.8, -45.8], [52.8, -42.8]]) S.add(M.iron, box(x - 0.04, x + 0.04, 0, 3, z - 0.04, z + 0.04)); S.add(M.semDoor, box(59.6, 60.7, T.y, 2.4, h[3] + 0.11, h[3] + 0.16));
@@ -43,5 +43,5 @@ export function build(ctx) {
   for (const [x, z, h] of COURT_LAMPS) { S.add(M.iron, new CylinderGeometry(0.06, 0.12, h, 8).translate(x, h / 2, z)); for (const s of [-1, 1]) { B.add(M.louvreGrey, new BoxGeometry(0.36, 0.14, 0.5).translate(x + s * 0.4, h, z)); B.add(M.warmLamp, new BoxGeometry(0.28, 0.02, 0.4).translate(x + s * 0.4, h - 0.08, z)); } B.add(M.iron, box(x - 0.6, x + 0.6, h - 0.02, h + 0.05, z - 0.03, z + 0.03)); }
   for (const [x, z, a] of [[46.9, -37.6, 0], [29.4, -40, 1.6], [42.4, 6.2, 0.3]]) bin(S, M, x, z, a); for (const [x, z, s] of [[43.4, -34.8, 0.8], [29.2, -12, 0.75], [29.3, -26, 0.75], [44.6, 9.6, 0.8], [60.4, -3.4, 0.8], [62, -9.6, 0.75], [47.6, -34.2, 0.75]]) tub(S, M, x, z, s, x);
   for (const [x, z, a] of [[38.6, -11, 1.5], [41, -20, 1.5], [52, -34.4, 0], [57, -34.8, 0]]) for (const [m, g] of [[M.cream, box(-0.9, 0.9, 0.38, 0.48, -0.24, 0.24)], [M.cream, box(-0.75, -0.5, 0, 0.38, -0.2, 0.2)], [M.cream, box(0.5, 0.75, 0, 0.38, -0.2, 0.2)]]) S.add(m, g.rotateY(a).translate(x, 0, z));
-  const fl = F.group(false), so = S.group(); fl.name = 'east-floor'; so.name = 'east-solid'; G.add(fl, so, B.group(false), tentFlags(ctx)); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
+  const fl = F.group(false), so = S.group(); fl.name = 'east-floor'; so.name = 'east-solid'; G.add(fl, so, B.group(false), TENT); G.userData.floors = [fl, ...TENT.userData.floors]; G.userData.walls = [so, ...TENT.userData.walls]; G.userData.applyColors = TENT.userData.applyColors; return G;
 }
