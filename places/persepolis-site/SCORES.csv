@@ -1,0 +1,49 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T03:51,dac1825,score1,after,west-front,today,5,6,85,claude-opus-5-6,none,code,0,camouflage of flat yellow patches instead of rust and black runs down the wall
+2026-12-23T03:51,dac1825,score1,after,west-front,complete,5,5.5,80,claude-opus-5-6,none,code,0,blurred brown ground and one clean block pattern along the whole wall
+2026-12-23T03:51,dac1825,score1,after,grand-stair,today,5.5,6.5,90,claude-opus-5-6,none,code,0,even slanting joints and unbroken faces where the photograph has opened joints and lost corners
+2026-12-23T03:51,dac1825,score1,after,grand-stair,complete,5,6,90,claude-opus-5-6,none,code,0,steps and wall share one smeared mottle with no tooling or wear
+2026-12-23T03:51,dac1825,score1,after,gate,today,6,6.5,90,claude-opus-5-6,none,code,0,sky shows through the joints of the jambs and beside the bulls
+2026-12-23T03:51,dac1825,score1,after,gate,complete,5.5,6,85,claude-opus-5-6,none,code,0,plaster walls bare and flat beside the finely carved bulls
+2026-12-23T03:51,dac1825,score1,after,gate-in,complete,4.5,5.5,80,claude-opus-5-6,none,code,0,flat red walls and grey columns with no light falling in from the doorways
+2026-12-23T03:51,dac1825,score1,after,apadana-stairs,today,4.5,6,80,claude-opus-5-6,none,code,0,figures are flat dark cut-outs on rust-coloured rectangles; burnt out by night
+2026-12-23T03:51,dac1825,score1,after,apadana-stairs,complete,4.5,5.5,85,claude-opus-5-6,none,code,0,figures read as black silhouettes; lions and bulls blurred shadows
+2026-12-23T03:51,dac1825,score1,after,apadana-hall,today,5.5,6,80,claude-opus-5-6,none,code,0,columns dark brown and smeared with plain bell bases
+2026-12-23T03:51,dac1825,score1,after,apadana-hall,complete,4.5,5.5,80,claude-opus-5-6,none,code,0,bare grey-green walls and a plain grey floor
+2026-12-23T03:51,dac1825,score1,after,apadana-hall-in,complete,5,5.5,75,claude-opus-5-6,none,code,0,no paint or furnishing and no daylight falling through the doors
+2026-12-23T03:51,dac1825,score1,after,tachara,today,5.5,6,85,claude-opus-5-6,none,code,0,lion and bull stretched out of shape and guards all one stamped figure
+2026-12-23T03:51,dac1825,score1,after,tachara,complete,5,6,85,claude-opus-5-6,none,code,0,pale blank walls round a flat black front
+2026-12-23T03:51,dac1825,score1,after,tachara-in,today,5.5,6,85,claude-opus-5-6,none,code,0,one beige stone where the photographs show grey polished stone with rust and breaks
+2026-12-23T03:51,dac1825,score1,after,tachara-in,complete,4.5,6,75,claude-opus-5-6,none,code,0,flat red floor and even light; wood without grain at joints
+2026-12-23T03:51,dac1825,score1,after,hadish,today,5.5,6,80,claude-opus-5-6,none,code,0,floor of thick crazy paving like stepping stones; doorways not broken enough
+2026-12-23T03:51,dac1825,score1,after,hadish,complete,4.5,5.5,80,claude-opus-5-6,none,code,0,puffy relief on smooth plaster-like stone
+2026-12-23T03:51,dac1825,score1,after,hadish-in,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,shapeless capitals and empty rooms in even light
+2026-12-23T03:51,dac1825,score1,after,tripylon,today,6,6.5,85,claude-opus-5-6,none,code,0,puffy squat figures with thick dark outlines
+2026-12-23T03:51,dac1825,score1,after,tripylon,complete,5,6,80,claude-opus-5-6,none,code,0,blank walls and floor with no joints
+2026-12-23T03:51,dac1825,score1,after,tripylon-in,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,columns and plaster without any surface detail
+2026-12-23T03:51,dac1825,score1,after,hundred-columns,today,5,6,75,claude-opus-5-6,none,code,0,doorways uniform beige with straight hairline joints instead of separate broken blocks
+2026-12-23T03:51,dac1825,score1,after,hundred-columns,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,plaster and stone nearly one colour without shadow under the portico
+2026-12-23T03:51,dac1825,score1,after,hundred-columns-in,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,floor a plain pale sheet and light the same in every corner
+2026-12-23T03:51,dac1825,score1,after,treasury,today,6,6.5,85,claude-opus-5-6,none,code,0,reliefs too thick and simple; wall tops one repeated crust
+2026-12-23T03:51,dac1825,score1,after,treasury,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,bare smooth court walls
+2026-12-23T03:51,dac1825,score1,after,treasury-in,complete,4.5,5.5,70,claude-opus-5-6,none,code,0,column paint sharp and repeated like wallpaper; corridors empty
+2026-12-23T03:51,dac1825,score1,after,harem,today,5.5,6,75,claude-opus-5-6,none,code,0,wall tops one repeated crust and no grass or people
+2026-12-23T03:51,dac1825,score1,after,harem,complete,4,5,65,claude-opus-5-6,none,code,0,corridor of blank walls and a plain grey-green floor
+2026-12-23T03:51,dac1825,score1,after,harem-in,today,5,6,70,claude-opus-5-6,none,code,0,many-sided columns and three cases of the same plain pots
+2026-12-23T03:51,dac1825,score1,after,harem-in,complete,4.5,5,65,claude-opus-5-6,none,code,0,empty hall of flat surfaces
+2026-12-23T03:51,d4e5833,score1,before,tombs-front,today,6,6.5,85,claude-opus-5-6,none,code,0,even horizontal ripple over all the cut rock
+2026-12-23T03:51,dac1825,score1,after,tombs-front,today,6.5,7,85,claude-opus-5-6,none,code,0,rock blurred at two metres and the southern front brown and whole where it is grey and broken
+2026-12-23T03:51,d4e5833,score1,before,tombs-front,complete,5,6,85,claude-opus-5-6,none,code,0,cut rock smooth as plaster
+2026-12-23T03:51,dac1825,score1,after,tombs-front,complete,5,6,85,claude-opus-5-6,none,code,0,cut rock smooth as plaster
+2026-12-23T03:51,d4e5833,score1,before,tombs-chambers,today,5,5.5,75,claude-opus-5-6,none,code,0,glittering specks on the vault and no soot or scratches
+2026-12-23T03:51,dac1825,score1,after,tombs-chambers,today,5,5.5,75,claude-opus-5-6,none,code,0,glittering specks on the vault and no soot or scratches
+2026-12-23T03:51,d4e5833,score1,before,tombs-chambers,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,bent slab edges and flat brown light
+2026-12-23T03:51,dac1825,score1,after,tombs-chambers,complete,4.5,5.5,75,claude-opus-5-6,none,code,0,bent slab edges and flat brown light
+2026-12-23T03:51,d4e5833,score1,before,unfinished-tomb,today,5,5.5,75,claude-opus-5-6,none,code,0,herringbone ripple on every block
+2026-12-23T03:51,dac1825,score1,after,unfinished-tomb,today,5.5,5.5,75,claude-opus-5-6,none,code,0,blocks soft like cushions and sky through the top course
+2026-12-23T03:51,d4e5833,score1,before,unfinished-tomb,complete,5,5,70,claude-opus-5-6,none,code,0,the same weathered ruin as today
+2026-12-23T03:51,dac1825,score1,after,unfinished-tomb,complete,5.5,5,70,claude-opus-5-6,none,code,0,the same weathered ruin as today
+2026-12-23T03:51,dac1825,score1,after,plaza-and-land,today,5,5.5,55,claude-opus-5-6,none,code,0,the pine wood on the plain and most of the northern mud-brick walls are missing
+2026-12-23T03:51,dac1825,score1,after,plaza-and-land,complete,4.5,5,55,claude-opus-5-6,none,code,0,bare smeared ground with blank walls and no life
+2026-12-23T03:51,dac1825,score1,after,whole,today,5.5,6,65,claude-opus-5-6,none,code,0,sun stands in the north while the light comes from the south-west
+2026-12-23T03:51,dac1825,score1,after,whole,complete,4.5,5.5,70,claude-opus-5-6,none,code,0,plain smooth walls and floors everywhere

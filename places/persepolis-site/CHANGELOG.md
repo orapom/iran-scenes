@@ -5,6 +5,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: every part scored by an independent reviewer
+- 16 parts, both eras, against the photographs: `reviews/2026-12-23-opus.md`, rows in `SCORES.csv`. Whole: today 5.5 / 6 (realism / accuracy), complete 4.5 / 5.5.
+- The tombs' last pass: fronts 6 / 6.5 to 6.5 / 7, unfinished tomb 5 / 5.5 to 5.5 / 5.5, chambers and the complete fronts unchanged.
+- Weakest: the harem as built (4 / 5) and the reliefs of the Apadana's stairs (4.5 / 6).
+- Not checked: phone frames, frame times, frames while walking.
+- Codex: unavailable. Left: the reliefs, after the missing parts of the terrace.
+
 ## 2026-12-23: the site map made honest
 - Compared with the satellite picture, OpenStreetMap and the excavation report's plan of the whole terrace: the map grows from 144 to 183 areas, 101 of them built.
 - Taken back to "not built yet", because only a stand-in is there: the court between the gate and the Apadana, the Apadana's east court, the north-west quarter, the Apadana's four towers and southern storerooms.
