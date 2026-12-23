@@ -19,6 +19,10 @@ for w in r.iter('way'):
     if t.get('tourism') == 'museum': out['museum'] = P
     if t.get('amenity') == 'parking': out['parking'].append(P)
     if t.get('barrier') == 'wall' and near(P[0]): out['walls'].append(P)
+# the footpath by the Burnt Building: OpenStreetMap draws it through the ruin; the satellite image shows two paths that end at the timber walkway
+i = next(i for i, t in enumerate(out['tracks']) if [596.5, 85.9] in t['p']); out['tracks'][i:i + 1] = [
+    dict(w=1.8, foot=True, p=[[666.0, 132.0], [654.9, 123.6], [643.9, 111.1], [630.9, 99.6], [616.9, 91.6], [603.9, 85.2], [592.1, 82.0]]),
+    dict(w=3, foot=True, p=[[595.5, 53.6], [595.1, 38.6], [593.1, 16.6], [588.9, 2.6], [578.9, -9.4], [562.9, -25.4], [542.9, -39.4], [530.9, -55.4], [523.9, -75.4], [514.9, -99.4], [507.9, -121.4], [500.9, -143.4], [497.7, -161.4], [500.9, -175.4], [510.9, -184.9], [528.9, -190.4], [552.9, -192.4], [574.9, -191.4], [596.9, -183.4], [618.9, -173.9], [630.9, -171.8], [646.9, -172.4], [670.5, -176.7]])]
 for n in r.iter('node'):
     t = {k.get('k'): k.get('v') for k in n.iter('tag')}
     if t.get('power') == 'tower': out['pylons'].append(loc(*N[n.get('id')]))

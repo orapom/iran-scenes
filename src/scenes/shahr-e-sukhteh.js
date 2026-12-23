@@ -26,12 +26,12 @@ function* build(ctx) {
 
   const mat = yield* groundMaterial({ phone, fresh: whole }); lap('material'); yield;
   const fields = [], OLD = whole ? plan() : null; if (!whole) for (const a of AREAS) { fields.push(yield* makeField(a, era)); yield; } lap('fields'); if (whole) yield;
-  const G = whole ? OLD.G : makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : {});
+  const G = whole ? OLD.G : makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : whole ? { split: 0.85, fine: 2 } : {});
   const yaw = MathUtils.degToRad(VIEW.yaw), eye = new Vector3(VIEW.x, VIEW.y, VIEW.z), dir = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), look = eye.clone().addScaledVector(dir, 100); look.y -= Math.tan(MathUtils.degToRad(phone ? 7.5 : VIEW.pitch)) * 100;
   scene.add(land.group); land.group.updateMatrixWorld();
   for (let i = 0; i < 60; i++) { land.update(eye, 45); if (!land.group.userData.busy) break; yield; } lap('land');
-  if (!whole) { scene.add(stairs(plans, mat, 1), hearths(plans, G, mat)); yield; scene.add(plants(G)); yield; } const SH = sherds(G, { count: phone ? 1200 : 2800 }); scene.add(SH.group); SH.follow(eye); yield;
-  const NOW = whole ? yield* city(OLD, mat, eye, { phone, warm: ctx.warm, still: ctx.STILL }) : yield* modern(G, mat); scene.add(NOW.group); lap('today'); yield;
+  if (!whole) { scene.add(stairs(plans, mat, 1), hearths(plans, G, mat)); yield; scene.add(plants(G)); yield; } const SH = sherds(G, { count: phone ? 1200 : 2800, old: whole }); scene.add(SH.group); SH.follow(eye); yield;
+  const NOW = whole ? yield* city(OLD, mat, eye, { phone, warm: ctx.warm, still: ctx.STILL, night0: ctx.col.sky1.getHSL({}).l < 0.15 }) : yield* modern(G, mat); scene.add(NOW.group); lap('today'); yield;
 
   // the sun, by night the moon: shadows round the visitor, drawn again only when they have moved or the light has turned
   const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), dirL = new Vector3(), STARS = new Vector3(-0.62, 0.66, 0.43).normalize(); let dark = 0;   // (STARS: in the old city a night without a moon is lit softly from the south-west, so that walls keep their shape: ours)

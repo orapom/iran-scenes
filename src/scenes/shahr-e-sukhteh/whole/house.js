@@ -47,6 +47,7 @@ export function house(seed, W, D, side) {
   if (!small) for (const o of rooms) if (o.k === 'court') o.k = 'court';
   const hearth = rooms.filter((o) => o.k === 'kitchen').map((o) => [o.box[0], o.box[1]]);
   const n = strips.N.length, far = r() < 0.5, all = r() < 0.2, up = r() < (small ? 0.12 : 0.27) && (n > 1 || small) ? { q: [far && !all ? Math.max(0, rooms[strips.N[n - 1]].q[0] - I) : 0, 0, far || all ? W : Math.min(W, rooms[strips.N[0]].q[2] + I), T + dn + I - 1], H: 1.95 + r() * 0.5 } : null;   // now and then a room on the roof (an upper floor is supposed for Building 33 and the House of the Courts)
+  if (up) { const q = up.q, k = 0.1; if (q[0] < 0.01) q[0] = k; q[1] = k; if (q[2] > W - 0.01) q[2] = W - k; }   // its walls stand a hand's breadth in from the walls below: never two faces in one plane (gen/check-planes.mjs)
   return { id: 'h' + seed, H, y: [0], low: [], rooms, doors, faces: F, roofs: [{ l: 0, whole: [[whole, hole]], inner, rim }], stairs: stair ? [{ a: [stair.x, stair.z0], b: [stair.x, stair.z1], w: sw, roof: 1 }] : [], hearths: hearth, env: [rect(0, 0, W, D)], lowtops: [], up, seed, W, D };
 }
 // a single room (on a roof), its door to the south

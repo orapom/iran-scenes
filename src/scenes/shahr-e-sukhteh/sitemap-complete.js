@@ -1,6 +1,6 @@
 // The site map of the city about 2500 BC: the excavated buildings room by room, the inferred quarters as blocks, streets and squares, lake, pond,
 // river, fields' belt, cemetery. What is ours, not found, says so in its name; what is known but not built yet is grey. Same frame as sitemap.js.
-import { WHOLE } from './plan/whole.js';
+import { WHOLE } from './whole/known.js';
 import { WAYS } from './plan/city-ways.js';
 import { NAMES, makeTown } from './whole/town.js';
 import { spot } from './whole/spot.js';
@@ -13,7 +13,7 @@ const f1 = (v) => +v.toFixed(1), mid = (r) => { let x = 0, z = 0; for (const p o
 const areas = [], add = (id, fa, en, kind, poly, o = {}) => areas.push({ id, name: { fa, en }, kind, poly, floor: 'g', built: true, h: 0.3, roof: 'none', ...o }), go = (x, z, yaw = 0, up = 0, inside = 0) => ({ pos: [f1(x), up ? f1(then(x, z, 20) + up) : null, f1(z)], yaw, pitch: up ? -0.4 : inside ? -0.24 : -0.05, ...(up ? { fly: true } : {}) });
 const KIND = { court: ['حیاط', 'Court'], room: ['اتاق', 'Room'] };
 // known buildings: outline, rooms, and a spot before the door
-const STAND = { b1: [260, -457, 0.05], cq: [300, -166, 0] }, LATER = new Set(['b20', 'burnt', 'a26']), town = makeTown();
+const STAND = { b1: [260, -457, 0.05], cq: [292.5, -196.5, 0.08] }, LATER = new Set(['b20', 'burnt', 'a26']), town = makeTown();
 for (const [id, B] of Object.entries(WHOLE)) {
   const [fa, en] = NAMES[id], big = B.env.slice().sort((a, b) => b.length - a.length)[0], court = B.rooms.map((r, i) => [r, i]).filter(([r]) => r.open).sort((a, b) => b[0].a - a[0].a)[0]?.[0] || B.rooms.slice().sort((a, b) => b.a - a.a)[0], s = STAND[id];
   add(id, fa, en, 'building', big, { h: B.H, roof: 'flat', goto: s ? go(...s) : go(...spot(court)), ...(LATER.has(id) ? { fill: '#b9a48c' } : {}) });

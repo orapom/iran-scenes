@@ -23,13 +23,16 @@ It is frontal, and the same spot looks up the stair of the city's largest buildi
 | Heights and south rows of Building 1 | `plan/building-1-near.js`, made by `gen/near.py` | photo c2016-11 with its camera solved |
 | Spoil heaps, pink flat, yards | `plan/spoil.js` | satellite image |
 | Roads, tracks, museum, pylons | `plan/ways.js`, made by `gen/ways.py` | OpenStreetMap |
-| The mound and the plain | `relief.js` (`gen/make-dem.py`, `gen/make-land.py`), `land/height.js`, `land/ground.js` | elevation data corrected with the contour map, cut by a flow model |
+| The mound and the plain | `relief.js` (`gen/make-dem.py`, `gen/make-land.py`), `land/height.js`, `land/ground.js` | elevation data corrected with the contour map |
+| Gullies, stream beds, tones, hummocks of today | `relief-today.js`, `plan/gullies.js` (`gen/today-land.py`), `land/gullies.js`, `land/map.js` | pale lines of the satellite image cut into the ground; small rills by rule |
 | The dug areas | `dig/field.js` | each area one height field: distance to the wall's edge, floor and top, so sides stay upright and tops level at any distance |
-| Ground drawn | `land/terrain.js`, `land/material.js`, `land/textures.js`, `land/light.js` | tiles from 98 km to 6 m; soil, salt, plaster, cracked mud in one material |
+| Ground drawn | `land/terrain.js`, `land/material.js`, `land/textures.js`, `land/light.js` | tiles from 98 km to 3 m; soil, salt, plaster, cracked mud in one material; `land/skin-today.js`: the look of today, crust, sherds, silt, banks, the coat on the walls with its wear |
 | Great stair and lesser flights | `dig/stairs.js` | worn steps |
 | Hearths, opened graves | `dig/hearth.js`, `dig/graves.js` | from the plans; the graves' places are ours |
-| Grave lids, fence, rope rods, timber stubs, walkway, shelter, boards, power line | `today/*.js` | photos, satellite, OpenStreetMap |
-| Visitor building, building in a walled plot, museum complex | `today/visitor-building.js`, `today/walled-house.js`, `today/museum.js`, with `today/kit.js` | outlines from the satellite image; heights, windows and doors ours; outside only |
+| Grave lids, fence, rope rods, timber stubs, walkway, shelter, low roof, boards, direction signs, lamps, power line | `today/*.js` | photos, satellite, OpenStreetMap |
+| Visitor building | `today/visitor-building.js`, `visitor-court.js`, `mast.js`, `ramp-walk.js`, with `mud-kit.js` | after three photos; one walks through its arch to the court; rooms shut |
+| Building in a walled plot, museum complex | `today/walled-house.js`, `today/museum.js`, with `today/kit.js` | outlines from the satellite image; heights, windows and doors ours |
+| The museum's room | `today/museum-room.js`, `wall-case.js`, `grave-case.js` | after photos c2016-29 to -34, set in the octagonal hall (ours) |
 | Plants, sherds | `land/plants.js`, `land/sherds.js` | sherds are strewn round the visitor's feet, always the same ones in the same place |
 | Site maps | `sitemap.js` (today), `sitemap-complete.js` (about 2500 BC) | the same plans, room by room |
 
@@ -54,11 +57,11 @@ It is frontal, and the same spot looks up the stair of the city's largest buildi
 | Reed boat | `whole/things/tutan.js` | bundles of reed |
 | Cemetery | `whole/cemetery/`: `places.js`, `pits.js`, `burial.js` | the ten kinds of grave after report 2 fig. 6 |
 
-**The finds** (`finds/`, one file each, true size, own pictures by brush in code): goat goblet, artificial eye, game of twenty with pieces and dice, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster vessels.
-In `today` they stand in the octagonal hall of the museum (`today/museum-room.js`), made only when a visitor comes within 60 m. **The room, its cases and what stands where are ours**: no picture of the museum's inside was found, and several originals are kept elsewhere.
+**The finds** (`finds/`, one file each, true size, own pictures by brush in code): goat goblet, artificial eye, game of twenty with pieces and dice, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster vessels, storage jars, buff plate, pear-shaped beaker, cloth.
+In `today` they stand in the octagonal hall of the museum (`today/museum-room.js`), made only when a visitor comes within 60 m. The room is built after photos of the real one; which room of the complex they show is not known, and what stands in which case is ours. Several originals are kept elsewhere.
 
 ## Day and night
-`today`: no lamps stand on the mound in our sources: by night only the moon, the stars and the lit windows of the museum.
+`today`: by night the moon, the stars, the lit windows of the museum, and small floodlights along two digs and the boarded path; the lamps are on photos, that they burn at night is ours.
 `complete`: hearths, ovens and stone lamps burn in the houses, a fire in the square, door light in the lanes. A page opened in this era has the date of 23 June, whose moon stands in the south-west in the evening (that of 10 June is not up);
 a visitor who comes over from `today` keeps the date, and a night without a moon is then lit softly from the south-west (ours).
 
@@ -96,6 +99,15 @@ The page opens on 10 June at 09:00, when the sun, high in the east and outside t
 | City wall, gate | none reported in what we read: none built | - |
 | Drains | the nomination file speaks of a water and sewage system without a plan | not built |
 
+### Known / inferred, for the era `today`
+| Thing | Known | Inferred |
+|---|---|---|
+| Gullies, beds, salt, dark ground | their lines and tones on the satellite image, their look on photos | depths, the small rills, single hummocks |
+| Wear of the walls | its kinds, on photos | its places |
+| Visitor building | outline, vaults, catchers, arch, yard | court side, rooms, heights |
+| Museum room | cases, jars, grave, floor, ceiling | which room it is, what stands where |
+| Signs, lamps, low roof | shape, words | places |
+
 ## Known gaps
 In `complete`:
 - People stand, sit or work without moving their hands; only those on the way move. They pass through each other and through a visitor.
@@ -113,15 +125,15 @@ In `complete`:
 - The South rows of Building 1 (on the aerial picture, not on the plan) are left out: their phase is not known to us.
 
 In `today`:
-- No independent review yet: SCORES.csv has no rows.
-- Not built, and marked so on the site map: Central Quarters (placed from the squares map, good to some 20-30 m; nothing of it shows on the ground), Workshop 29, the inside of the museum's long building, the small house south of the visitor building, the ground behind the museum. Place not known: Workshops 4, 5, 10, 18, 19, 35, rooms 27, 28, 88, 88a, test trenches 22-25, 27, 36, the other shelters. These last are drawn as a column off the west edge of the site, named as unplaced.
-- Heights, windows and doors of all modern buildings are ours: no photo of their outsides was found.
+- Not built, and marked so on the site map: Central Quarters (placed from the squares map, good to some 20-30 m; nothing of it shows on the ground), Workshop 29, the inside of the museum's long building, the rooms of the visitor building, the ground behind the museum. Place not known: Workshops 4, 5, 10, 18, 19, 35, rooms 27, 28, 88, 88a, test trenches 22-25, 27, 36, the other shelters. These last are drawn as a column off the west edge of the site, named as unplaced.
+- Heights, windows and doors of the museum's outsides and of the walled plot are ours; the visitor building's court side, rooms and mast height too. Ours as well: at which fork a direction sign stands, where the lamps stand, over which room the low roof lies.
 - North rooms of the residential area: no plan found, laid out by us on the satellite image (grade D). Which ruin is the House of the Pit, the Stairs, XH-XC is judged by shape; the shelter's place is judged too.
 - Building 1 north of the platform and all other digs: wall heights by eye from photos, not solved.
 - The Burnt Building is cleaner in ours than in c2016-01: its stumps there are torn, half buried and black in places. That c2016-01 shows it, and c2016-37 the residential area, is our judgement: the captions do not say.
-- The gullies are of the right kind, not surveyed; the highest point is 16.4 m, not 17.4 m.
+- The gullies lie where the satellite image shows pale lines; between these, and in depth, they are inferred; undercut banks are upright, not hollow (the ground is a height field). The highest point is 16.4 m, not 17.4 m.
 - Against c2016-11: our sky is bluer than its grey one; the photo's torn earth is more ragged; its foreground has more clods and footprints; crumbled holes in the court's walls are only colour in ours.
-- Not modelled: lamp masts (c2019-05, -12), torn plaster (c2016-18), heaps of sorted sherds (c2016-26, c2019-13), the deep cracks in the crust (c2016-20).
+- Fallen coat, holes and cracks of the walls are colour, without depth; where they are is ours. Not modelled: rubble at the foot of bare walls (c2016-18), heaps of sorted sherds (c2016-26, c2019-13), the test cut with stepped sides (c2019-23).
+- Seen from very near, the foot of a gully's bank shows the teeth of the mesh; the change of a wall's two sides shows as a line on strongly curved corners.
 - Night has not been compared with a night photo: none found yet.
 
 ## Frame time
@@ -136,6 +148,9 @@ Start-up in the scene 0.87-1.2 s (page 1.1-2.9 s). Buildings that come near take
 `complete` with its life, the same day, load 9-24 (three to ten other sessions drawing): least GPU of 24 frames, over several runs: set view by day 6.4-9.0 ms, by night 6.9 (9.1-10.9 before the shader of the fires was shortened); in rooms 5.5-6.4; streets and yards 5.2-9.9; by the lake 6.6-11.8; 45 m up 7.1-11.6; close to the eight people of
 the burial 10.5-17. In the same hours `today`'s set view, which has not changed, took 4.8-5.5 ms, and measured in turns people cost 1-2 ms, the ground 3-4 ms, animals, birds, smoke and plants nothing that shows. **So `complete` is over the budget of 6 ms**, by some 1-3 ms in the set view and more close to people: the next pass must look at the ground's shader
 and the near figures. Making the life takes 45 steps after the first picture, the longest 34-41 ms; the page's longest stop with `era=complete` was 133 ms, on opening. 1.1-2.1 million triangles.
+
+Task 5 (today true to the photos), 23 Dec 2026, load 16-20, the build before it and the new one in turns in the same minutes, GPU at 2560x1600, least / quarter / median of 96 frames: set view of `today` 4.87 / 5.09 / 5.57 ms before, **4.48 / 4.70 / 5.12** now; `complete` before 6.36-6.63 least,
+now **5.96-6.19** (quarter 8.1 to 6.1-6.8): at the budget, still over it on a busy machine. By night: `today` 5.09 before, 4.69 now; `complete` 6.48 before, 5.75 now (least). Of the city's 6 ms, 2.7 are vertices, sky and the engine's own passes, 1.7 the ground's colours, 0.6 shadows.
 
 ## History of the place
 Founded about 3550 BC; largest about 2600-2450; shrunk to a few hectares after 2400; left by about 2000. Named for the layers of ash in it. Noted by travellers in the 19th century,

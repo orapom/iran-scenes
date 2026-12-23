@@ -5,23 +5,26 @@ import { BufferAttribute, Color, DoubleSide, MeshLambertMaterial } from 'three';
 import { LIGHT } from './light.js';
 import { FRAG, VERT, NO_POINTS, uniforms } from '../whole/fire-light.js';
 import { plaster, gravel, soil, cracks, clouds } from './textures.js';
+import { TODAY, PARS, COLOR, litterTile } from './skin-today.js';
+import { landMap, farTones } from './map.js';
 export const meta = { id: 'shahr-e-sukhteh/ground-material', name: { fa: 'خاک، نمک و کاهگل', en: 'Soil, salt and mud plaster' }, kind: 'material', place: 'shahr-e-sukhteh', made: 'code', sources: ['src/scenes/shahr-e-sukhteh/PLAN.md#colours'] };
 const C = (h) => new Color(h);
 // the city of 2500 BC: greyer fresh plaster (the bricks were light grey, nomination file p. 32), each house its own tone (aS.z), less salt, crops where today has asphalt
 const FRESH = { cPlaster: '#c3b397', cPlaster2: '#a39276', cCrust: '#a59277', cCrust2: '#938167', cSand: '#bcab8c', cSoil: '#b3a288', cPink: '#ad997c', cRaw: '#9c8a6e', cTorn: '#6a5c4a', cStraw: '#ae9a6c', cGreen: '#6c7650' };
 const CITY = [['smoothstep(0.66, 1.0, n2.a', '0.35 * smoothstep(0.66, 1.0, n2.a'], ['vec3 pl = mix(cPlaster, cPlaster2, clamp(smoothstep(0.45, 0.95, n2.b) * 0.3 + (1.0 - vA.x) * 0.9 + steep * 0.3 + (n3.a - 0.5) * 0.5, 0.0, 1.0));', `
       // mud smeared by hand, seen in the face's own plane (the noises above lie on the ground: on a wall they would run down it as curtains)
-      float smear = 0.0, fresh1 = 0.0; vec4 q2 = vec4(0.5); float qk = 1.0 - smoothstep(75.0, 115.0, far); if (vS.x > 0.3 && qk > 0.0) {   // (bare ground has none; from afar it is not seen)
+      float smear = 0.0, fresh1 = 0.0; vec4 q2 = vec4(0.5); float qk = 1.0 - smoothstep(46.0, 74.0, far); if (vS.x > 0.3 && qk > 0.0) {   // (bare ground has none; from afar it is not seen)
         vec4 q1 = textureGrad(tN, qA * 0.055 + vS.z * 3.1, dA * 0.055, dB * 0.055); q2 = textureGrad(tN, qA * 0.21 + 0.4, dA * 0.21, dB * 0.21); vec2 qW = qA + (q2.rg - 0.5) * 0.5 + (q1.ba - 0.5) * 1.4; mat2 m1 = mat2(0.36, -0.34, 0.17, 1.15), m2 = mat2(1.05, 0.12, -0.42, 0.33); float turnS = smoothstep(0.4, 0.6, q1.r);
         smear = mix(textureGrad(tN, m1 * qW, m1 * dA, m1 * dB).r, textureGrad(tN, m2 * qW + 0.6, m2 * dA, m2 * dB).g, turnS) - 0.5; fresh1 = smoothstep(0.60, 0.635, q1.g + (q2.b - 0.5) * 0.22); n3 = mix(n3, q2, steep * qk); n2 = mix(n2, q1, steep * qk); smear *= qk; fresh1 *= qk; q2 = mix(vec4(0.5), q2, qk); }
       vec3 pl = mix(cPlaster, cPlaster2, clamp(smoothstep(0.45, 0.95, n2.b) * 0.3 + (1.0 - vA.x) * (vA.x > 0.56 ? 0.9 : 0.2) + steep * 0.3 + (n3.a - 0.5) * 0.4, 0.0, 1.0));
       pl *= 1.0 + smear * 0.17 * mix(0.55, 1.0, steep) + fresh1 * 0.055; pl *= mix(vec3(1.0), vec3(0.90, 0.85, 0.79), steep * smoothstep(0.9, 0.72, vA.x + (q2.r - 0.5) * 0.16) * smoothstep(0.55, 0.59, vA.x));   // patches of newer coat; the foot of the wall worn and damp
-      pl *= (0.80 + 0.36 * vS.z) * mix(vec3(1.03, 0.985, 0.92), vec3(0.985, 1.0, 1.035), fract(vS.z * 7.3));`], ['w > 1.02 ? cRoad * (0.85 + 0.3 * g.r)', 'w > 1.02 ? mix(cStraw, cGreen, smoothstep(1.2, 1.7, w)) * (0.62 + 0.5 * g.r + 0.3 * n3.g)'], ['if (far < 78.0) g2 = mix(textureGrad(tN, wq * 1.3', 'if (far < 34.0) g2 = mix(textureGrad(tN, wq * 1.3'], ['1.0 - smoothstep(9.0, 34.0, dist)', '1.0 - smoothstep(7.0, 22.0, dist)'], ['uniform float fresh;', 'uniform float fresh; uniform vec3 cStraw, cGreen;']];
+      pl *= (0.80 + 0.36 * vS.z) * mix(vec3(1.03, 0.985, 0.92), vec3(0.985, 1.0, 1.035), fract(vS.z * 7.3));`], ['w > 1.02 ? cRoad * (0.85 + 0.3 * g.r)', 'w > 1.02 ? mix(cStraw, cGreen, smoothstep(1.2, 1.7, w)) * (0.62 + 0.5 * g.r + 0.3 * n3.g)'], ['if (bare && far < 78.0) g2 = mix(textureGrad(tN, wq * 1.3', 'if (bare && far < 34.0) g2 = mix(textureGrad(tN, wq * 1.3'], ['1.0 - smoothstep(9.0, 34.0, dist)', '1.0 - smoothstep(7.0, 22.0, dist)'], ['uniform float fresh;', 'uniform float fresh; uniform vec3 cStraw, cGreen;']];
 export function* groundMaterial(opts = {}) {
   const S = opts.phone ? 256 : 512, U = { tP: { value: plaster(S) } }; yield; U.tG = { value: gravel(S) }; yield; U.tS = { value: soil(S) }; yield; U.tC = { value: cracks(512) }; yield; U.tN = { value: clouds(256) };
   U.bounce = LIGHT.bounce; U.fresh = { value: opts.fresh ? 1 : 0 };
   for (const [k, h] of Object.entries({ cPlaster: '#cfbe98', cPlaster2: '#b09265', cCrust: '#ab906f', cCrust2: '#977a5b', cGrey: '#b9aa93', cSand: '#cdb795', cSalt: '#e9e2d6', cRaw: '#a98a68', cSoil: '#b8a280', cPink: '#c2a686', cTorn: '#7f6a52', cMud: '#d0be9f', cWay: '#96897a', cRoad: '#6b6864' })) U[k] = { value: C(h) };
   if (opts.fresh) for (const [k, h] of Object.entries(FRESH)) U[k] = { value: C(h) };
+  else { for (const [k, h] of Object.entries(TODAY)) U[k] = { value: C(h) }; U.tL = { value: litterTile(S) }; yield; U.tM = { value: yield* landMap(opts.phone ? 1024 : 2048) }; U.tF = { value: yield* farTones() }; yield; }
   const m = new MeshLambertMaterial({ color: 0xffffff }); if (opts.fresh) m.shadowSide = DoubleSide;   // (a roof is one skin: it must cast from its upper face)
   m.userData.U = U;
   m.onBeforeCompile = (sh) => {
@@ -39,12 +42,12 @@ vS = aS; vA = aL; mat4 wM = modelMatrix;
       .replace('#include <color_fragment>', `
       vec3 b = pow(abs(normalize(vN)), vec3(4.0)); b /= b.x + b.y + b.z; float far = length(vViewPosition), nearK = 1.0 - smoothstep(25.0, 90.0, far);
       vec2 wr = vec2(vW.x * 0.8253 + vW.z * 0.5646, vW.z * 0.8253 - vW.x * 0.5646), wq = vec2(vW.x * 0.342 - vW.z * 0.94, vW.x * 0.94 + vW.z * 0.342);   // turned grids: no rows along the axes
-      vec4 n1 = texture2D(tN, wr * 0.0047), n2 = texture2D(tN, wq * 0.029 + 0.31), n3 = texture2D(tN, wr * 0.23 + 0.7); { float up = smoothstep(50.0, 190.0, far); n3 = mix(n3, n2.wzyx, up); if (up > 0.0) n2 = mix(n2, texture2D(tN, wr * 0.0117 + 0.13), up * 0.8); } float calm = smoothstep(7.0, 42.0, far);
+      vec4 n1 = vec4(0.5); if (max(vS.x, vS.z) < 0.97) n1 = textureGrad(tN, wr * 0.0047, dFdx(wr) * 0.0047, dFdy(wr) * 0.0047); vec4 n2 = texture2D(tN, wq * 0.029 + 0.31), n3 = texture2D(tN, wr * 0.23 + 0.7); { float up = smoothstep(50.0, 190.0, far); n3 = mix(n3, n2.wzyx, up); if (up > 0.0) n2 = mix(n2, texture2D(tN, wr * 0.0117 + 0.13), up * 0.8); } float calm = smoothstep(7.0, 42.0, far);
       float steep = 1.0 - smoothstep(0.72, 0.95, vN.y), mound = smoothstep(0.7, 3.0, vW.y + (n2.r - 0.5) * 1.5);
       vec3 wx = dFdx(vW), wy = dFdy(vW); bool flatTop = b.y > 0.5, facesX = b.x > b.z;
       qA = flatTop ? vW.xz : facesX ? vW.zy : vW.xy; dA = flatTop ? wx.xz : facesX ? wx.zy : wx.xy; dB = flatTop ? wy.xz : facesX ? wy.zy : wy.xy;
       mat2 turn = mat2(0.8253, -0.5646, 0.5646, 0.8253); qR = flatTop ? turn * qA : qA; rA = flatTop ? turn * dA : dA; rB = flatTop ? turn * dB : dB;
-      vec4 g = vec4(0.5); if (vS.x < 0.97 && far < 78.0) g = mix(textureGrad(tG, qR * 0.95, rA * 0.95, rB * 0.95), g, calm); hG = g.a; vec4 g2 = vec4(0.5); if (far < 78.0) g2 = mix(textureGrad(tN, wq * 1.3 + 0.37, rA * 1.3, rB * 1.3), g2, calm);
+      bool bare = max(vS.x, vS.z) < 0.97 || vS.w > 0.02; vec4 g = vec4(0.5); if (bare && far < 78.0) g = mix(textureGrad(tG, qR * 0.95, rA * 0.95, rB * 0.95), g, calm); hG = g.a; vec4 g2 = vec4(0.5); if (bare && far < 78.0) g2 = mix(textureGrad(tN, wq * 1.3 + 0.37, rA * 1.3, rB * 1.3), g2, calm);
       // the mound: warm brown crust, greyer and paler where the wind has swept it, redder on slopes
       vec3 crust = mix(mix(cCrust, cCrust2, smoothstep(0.2, 0.9, n2.g)), cGrey, smoothstep(0.42, 0.8, n1.b) * 0.6 * (1.0 - steep));
       crust = mix(crust, cCrust2 * vec3(1.12, 0.98, 0.86), steep * 0.45); crust *= 0.93 + 0.14 * n3.b;
@@ -64,7 +67,7 @@ vS = aS; vA = aL; mat4 wM = modelMatrix;
       vec4 ck = vec4(0.5); if (vS.y > 0.02) ck = textureGrad(tC, vW.xz * 0.55, wx.xz * 0.55, wy.xz * 0.55); hC = ck.a; float wet = smoothstep(0.5, 0.62, vS.y + (n3.b - 0.5) * 0.9 + (so.a - 0.5) * 0.25) * (1.0 - steep) * step(0.02, dug) * (1.0 - torn);
       vec3 mud = mix(cMud, cPink * 1.06, smoothstep(0.4, 0.8, n3.r) * 0.6) * mix(1.0, ck.r * 2.0, 0.92 - 0.55 * smoothstep(8.0, 45.0, far)) * (0.95 + 0.1 * so.r); col = mix(col, mud, wet); gC = wet;
       // plaster
-      vec4 p = vec4(0.5); if (vS.x > 0.03 && far < 90.0) p = mix(vec4(0.5), textureGrad(tP, qA * 0.95, dA * 0.95, dB * 0.95), nearK); hP = p.a; float pk = smoothstep(0.38, 0.56, vS.x + (n3.r - 0.5) * 0.3 + (p.a - 0.5) * 0.2 + (so.a - 0.5) * 0.3 * step(0.02, vS.z));
+      vec4 p = vec4(0.5); if (vS.x > 0.03 && far < 56.0) p = mix(vec4(0.5), textureGrad(tP, qA * 0.95, dA * 0.95, dB * 0.95), 1.0 - smoothstep(18.0, 56.0, far)); hP = p.a; float pk = smoothstep(0.38, 0.56, vS.x + (n3.r - 0.5) * 0.3 + (p.a - 0.5) * 0.2 + (so.a - 0.5) * 0.3 * step(0.02, vS.z));
       vec3 pl = mix(cPlaster, cPlaster2, clamp(smoothstep(0.45, 0.95, n2.b) * 0.3 + (1.0 - vA.x) * 0.9 + steep * 0.3 + (n3.a - 0.5) * 0.5, 0.0, 1.0)); pl = mix(pl, cGrey * 1.14, smoothstep(0.55, 0.9, n3.g) * 0.12 * b.y);
       pl *= mix(vec3(1.0), p.rgb * 2.0, 0.98) * (0.95 + 0.1 * n3.b); col = mix(col, pl, pk * (1.0 - wet * 0.8)); gP = pk;
       // tracks and road
@@ -79,6 +82,7 @@ vS = aS; vA = aL; mat4 wM = modelMatrix;
         vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
         vec3 gr = sign(det) * ((h1 - h0) / m * r1 + (h2 - h0) / m * r2) * fade; normal = normalize(abs(det) * normal - gr); } }`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vA.x; reflectedLight.directDiffuse *= 0.55 + 0.45 * vA.x; reflectedLight.indirectDiffuse += diffuseColor.rgb * bounce * (0.35 + 0.65 * vA.x) * (1.0 - 0.5 * max(0.0, vN.y));');
+    if (!opts.fresh) { const F = sh.fragmentShader, a = F.indexOf('vec3 b = pow(abs(normalize(vN))'), z = F.indexOf('diffuseColor.rgb *= col;') + 24; sh.fragmentShader = (F.slice(0, a) + COLOR + F.slice(z)).replace('varying vec4 vS;', `varying vec4 vS;\n${PARS}`); }
     if (opts.fresh) sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse *= vA.x;', 'reflectedLight.indirectDiffuse *= vA.x * mix(vec3(1.0), vec3(1.03, 0.98, 0.9), max(0.0, vN.y) * (1.0 - smoothstep(0.45, 0.75, vA.x)));');   // (inside, the light on a floor comes off the walls)
     if (opts.fresh) {   // firelight (whole/fire-light.js); a doorway drawn from afar is a dark spot by day and glows by night in the houses that are awake
       uniforms(sh.uniforms); sh.vertexShader = sh.vertexShader.replace('attribute vec4 aS;', `${VERT[0]} attribute vec4 aS;`).replace('vS = aS;', `${VERT[1]} vS = aS;`);
@@ -87,7 +91,7 @@ vS = aS; vA = aL; mat4 wM = modelMatrix;
     }
     if (opts.fresh) for (const [a, b] of CITY) sh.fragmentShader = sh.fragmentShader.replace(a, b);
   };
-  m.customProgramCacheKey = () => (opts.fresh ? 'sokhteh-city-15' : 'sokhteh-ground-11'); return m;
+  m.customProgramCacheKey = () => (opts.fresh ? 'sokhteh-city-16' : 'sokhteh-ground-12'); return m;
 }
 // a geometry of another part in this material: how much of it is plaster, salt, raw earth, and the light it gets
 export function skin(g, coat = 1, salt = 0, raw = 0, ao = 1) { const n = g.attributes.position.count, a = new Float32Array(n * 4), l = new Float32Array(n * 2); for (let i = 0; i < n; i++) { a[i * 4] = coat; a[i * 4 + 1] = salt; a[i * 4 + 2] = raw; l[i * 2] = ao; } g.setAttribute('aS', new BufferAttribute(a, 4)); g.setAttribute('aL', new BufferAttribute(l, 2)); g.deleteAttribute('uv'); return g; }

@@ -103,3 +103,43 @@
 - No shared files changed in this task. Nothing committed or published. My test pictures, run scripts and logs are deleted, my server on 8430 is stopped; kept beside the worktree: perf.mjs, ab.mjs (cost of single things), syn.mjs (nobody in a wall), bench/ (finds and animals alone).
 - Fresh pictures: ../shots/complete-*.jpg, life-*.jpg, life-night-*.jpg, find-*.jpg.
 - DONE
+
+# Task 5: `today` true to the photos, and the plain faults of `complete`
+
+- 11:02 Started. Read the review, rules, guide, notes, plan, logs and code.
+
+- 11:19 **STAGE 1 READY** (complete: plain faults). What and why:
+  - Banks: the compound of the Central Quarters moved 30 m north (`whole/known.js`; its place has 18-33 m of error, and at the old place its south end hung over the edge of the second hollow, floor 12 m, ground 2 m); its ground levelled, the hollow's edge eased to 1:6, the pond's north shore moved to z -140 (all inferred). Houses take their floor from the ground before their door; the ground is no longer pulled up round them, only a ramp at each door (steeper than 0.6: 0.03 % of the ground near walls, all by Building 1, whose court is measured); walls go down to the lowest ground (`town.foot`).
+  - Green by the water only up to 1 m above it.
+  - Walls in one plane: 1088 pairs, all of upper rooms standing flush with the house below (seen at 200,-461,-90,10); set in by 10 cm. New `gen/check-planes.mjs`: 0 left of 150615 faces.
+  - The hanging line in Building 1's court: a 20 cm sliver of the low wall's top along the high wall (from the tracing), given to the high wall.
+  - Graves: whole rims in three rings; kinds 5 and 6 of brick on the ground as in U p. 64; the bowl upside down over kind 10 (U p. 67).
+  - Walkers rerouted; `gen/check-walkers.mjs` tests all paths in the square against mats, bricks, mud, fire and people: 0 faults.
+  - Night: the people round the fire (by day those at work) are made in start-up; in the first frame at 22:00. Start-up 1.18 s on the loaded machine.
+  - Look at (era=complete): 300,-120,0,-3; 200,-461,-90,10; 255.3,-465,-60,-3; 4,-26.2,0,-42; -22,-15.6,0,-42; 4.3,-17,0,-60.
+
+STAGE 2 READY 11:56. Burnt Building: the ruin plan lies right (gen/fit-plan.py: best at shift 0). Wrong was what had been read off the satellite mosaic with the origin pixel 2195, 1819 in place of 2181.55, 1806.2 (gen/trace.py works it out): walkway, wire fences of the cemetery, mound outline and washes, map areas stood 6.9 m too far west and 6.6 m too far north. All corrected; the walkway now runs round the ruin as on the image. The path: OpenStreetMap draws one line through the ruin, the image shows two that end at the walkway: plan/ways.js and gen/ways.py follow the image.
+Finds: seals on a round grid (kit.js disc) without saw-teeth, seal grooves and board as a true plait after U p. 140, goblet of pale buff clay with two-stemmed plants and feathered boughs after U p. 138, painting without a seam, the eye with a gold-ringed dark pupil and a copy five times as large beside it (on the label). Look: /parts/?part=shahr-e-sukhteh/seals, game-of-twenty, goat-goblet, artificial-eye; 583,87,30,-8; from above 581,68,0,-89,55.
+
+STAGE 3 READY 11:56. Visitor building after c-089, c2019-26, c2019-04, new files today/mud-kit.js, visitor-building.js, visitor-court.js, mast.js, ramp-walk.js. Counted: east wing 5 vaults to the road and 5 behind, each with a catcher (6 to the front row counted with the one behind the north bay), north block 2 rows of 7, 6 catchers; one arched way through, 2 lattice windows, 3 boards, boulder, 2 brick edges, white bowls, mast at the north-west corner (place found by the lines of sight of two photos). One walks through the arch into a porch on the court. The yard is levelled into the slope (plan/spoil.js PADS): before, the ground fell 4 m under the house. The path from the Burnt Building down to the yard is the boarded one of c2019-26, with its rope posts and two lamp posts. Decision: the eight round sunshades of the satellite image are gone: the photos of 2019 show the place empty. Look: 733,139,90,1,2.4; 597,82.5,-117,-6; 709,139.6,90,-2; 650,85,-150,-14,9.
+
+STAGE 4 READY 11:56. Museum room after c2016-29 to -34: today/wall-case.js, grave-case.js, museum-room.js rewritten; new finds storage-jars, buff-plate, pear-beaker, textile. Six wall cases behind long glass, 14 finds each on a stand near the glass, the row of 8 jars, the grave in its case, wood floor, tile ceiling with light panels, dark strip, armchairs. Decision: which room of the museum the photos show is not known, so the room is set in the octagonal hall (said on the map and in the file); the grave stands knee-high and not in the floor, because the ground lies close below the floor. Cards: the museum's own only where the photo can be read. Look: 816,798,-175,-30; 821.5,793,-130,-7; 816.8,789,50,-35.
+
+## 12:44 STAGE 5 READY: the land of today
+Gullies and stream beds traced from the satellite image by gen/today-land.py (pale lines of the image steer the water; output plan/gullies.js 67.8 km of lines, relief-today.js), cut into the mesh by land/gullies.js
+(uneven edge, steep side, silt bed, rills by rule), painted for the air by land/map.js, hummocks in land/ground.js, shader land/skin-today.js. Look: 300,-430,90,-28; 420,-300,-60,-14; -85,-215,20,-14; 250,-200,0,-89,900.
+Decided: complete keeps the old relief.js (height.js `before`), so its city stands exactly where it was checked; its valleys are closed anyway. Tones are four classes a 10 m cell, no picture.
+## 12:44 STAGE 6 READY: the coated walls
+Normals of the faces from the plan (no folds), noise in the face's own plane, fallen coat with courses, holes, cracks on the tops, grey and pale areas, floors in their own clay. Building 1 hardly any fallen coat (c2016-11). Look: set view; 128,-671,-40,-22; 252,-470,20,-12; 579,80,34,-7.
+Speed (GPU at 2560x1600, old and new in turns, loaded machine): today 4.83 -> 4.44 least; complete 6.44 -> 5.96 least (tiles and people a little farther-fetched, fewer reads).
+## 13:18 STAGE 7 READY: signs, lamps, low roof
+today/way-sign.js (words of c2019-03, -08, -14 only), lamp-row.js, low-roof.js. Forks, lamp places and the roof's room are ours. Look: 298.5,-329,90,-2; 549,-187.5,180,-2; 707,-212,180,-8.
+
+- Checks: check-walk 219 (today) and 277 (complete) jumps, all with a floor; check-rooms 103 buildings, 809 rooms, 0 not reached, roofs 84 of 84; check-planes 0 pairs; check-walkers 0 faults; check-era-switch 6 of 6, 0 errors; check-freeze 332 ms on opening, 50 ms or less after (opens `today`); check-places 0 failures;
+  no console errors in any picture run, both eras, day and night, desktop and phone. Era switch, freeze and rooms ran on the final code.
+- GPU in turns with the old build, least: today day 4.87 -> 4.48, night 5.09 -> 4.69; complete day 6.59 -> 6.19 (another run 6.44 -> 5.96), night 6.48 -> 5.75. **complete by day lies at 6 ms, not safely under it**, on a machine with load 16-20: measure again when it is quiet.
+- What cost in complete was mostly not the shader: tiles a step coarser and people's levels a little nearer brought the gain; fewer texture reads alone brought none that could be measured.
+- Not done: undercut (hollow) banks, a height field cannot have them; heaps of sorted sherds; rubble under fallen coat; review findings 6, 7, 8 (goods), 10 of `complete` (not in this brief).
+- Weakest now: teeth of the mesh at the foot of banks seen from close by; fallen coat is colour only; the crust between the gullies is still plain at 10-40 m against c2016-20.
+- No shared files changed, nothing committed or published, no scores written. Before-pictures: ../shots/before5/; new: ../shots/today-*.jpg, complete-*.jpg (day, night, phone, places); complete-b33, -house, -houseroom, -lane26, -room, -stair and today-*-4k are older. Test files, old build and server (8430) removed.
+DONE

@@ -55,5 +55,5 @@ export function cracks(S = 512) {
 }
 export function clouds(S = 256) {   // slow variation, four different noises
   const N = [1, 2, 3, 4].map((k) => noise2(k * 71, 8)), d = new Uint8Array(S * S * 4); for (let i = 0; i < S * S; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = 255 * Math.min(1, Math.max(0, (fbm(N[k], (i % S) / S * 8, Math.floor(i / S) / S * 8, 5) - 0.5) * 1.9 + 0.5));
-  const t = new DataTexture(d, S, S, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new DataTexture(d, S, S, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
 }

@@ -20,9 +20,9 @@ function edges(F) { const K = new Map(), key = (x, z, y) => `${x.toFixed(2)},${z
   const m = (L) => { if (!L || L.length !== 2) return null; const [a, b] = L, c = 1 + a[0] * b[0] + a[1] * b[1]; return c < 0.35 ? null : [(a[0] + b[0]) / c, (a[1] + b[1]) / c]; }; return (f) => ({ ma: m(K.get(key(f.x0, f.z0, f.y1))), mb: m(K.get(key(f.x1, f.z1, f.y1))) }); }
 export const headOf = (d) => (d.out ? Z.doorOut : d.w > 1.15 ? 2.0 : Z.doorIn);
 const roomAt = (B, x, z) => B.rooms.findIndex((r) => inPoly(r.p, x, z));
-export function* raise(B, base, { seed = 1, plain = false } = {}) {
+export function* raise(B, base, { seed = 1, plain = false, foot = Z.foot, land = null } = {}) {
   const M = new Mud(), S = new Stuff(), R = new Stuff(), Y = levels(B, base), r = rnd(seed * 7 + 3), tone = toneOf(seed), ceil = (l) => Y[l] + B.H, top = (l) => ceil(l) + Z.roof + Z.parapet, solids = [], glow = []; M.tone = tone;
-  const low = (i) => base + B.low[i - 1], F = B.faces.map(([x0, z0, x1, z1, k, lo, li, lw]) => ({ x0, z0, x1, z1, k, gy: k === 1 ? Y[lo] : null, y0: k === 3 ? (lw ? low(lw) : ceil(lo)) : k === 4 ? Y[lo] - 0.1 : k ? Math.min(Y[lo], Y[li]) - Z.foot : Y[lo] - 0.05, y1: k === 4 ? Y[li] + 0.02 : k === 0 ? ceil(lo) + 0.02 : k === 3 && lo < 0 ? low(-lo) : k === 1 && lw ? low(lw) : top(li) })), edge = edges(F);
+  const low = (i) => base + B.low[i - 1], F = B.faces.map(([x0, z0, x1, z1, k, lo, li, lw]) => ({ x0, z0, x1, z1, k, gy: k === 1 ? (land && lo === 0 ? Math.min(Y[lo], land((x0 + x1) / 2, (z0 + z1) / 2)) : Y[lo]) : null, y0: k === 3 ? (lw ? low(lw) : ceil(lo)) : k === 4 ? Y[lo] - 0.1 : k ? Math.min(Y[lo], Y[li]) - foot : Y[lo] - 0.05, y1: k === 4 ? Y[li] + 0.02 : k === 0 ? ceil(lo) + 0.02 : k === 3 && lo < 0 ? low(-lo) : k === 1 && lw ? low(lw) : top(li) })), edge = edges(F);
   // what stands in the rooms comes first: its fires light the walls (light-in.js: daylight from the doorways, firelight from hearths and lamps)
   const room = roomLights(B, Y, mouths, headOf, glow), use = (i) => { M.room = S.room = R.room = i === null ? null : room(i); }, off = () => use(null);
   if (!plain) { yield* furnish(B, { M, S, R, Y, seed, solids, glow, use }); off(); yield; }

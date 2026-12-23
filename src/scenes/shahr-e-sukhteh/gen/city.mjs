@@ -2,7 +2,7 @@
 // relief round the excavated buildings. ALL OF IT IS INFERRED (D): only the size of the quarters, the houses' size and rooms, lanes of 1.5-2 m,
 // doors to the south and the turn of the walls (4-24 degrees west of north, as in every dig) come from the reports.
 // node gen/city.mjs [picture.ppm]   writes ../plan/city.js: per house x, z, turn (1/1000), width, depth (dm), side of the door (0 south, 1 east, 2 north, 3 west)
-import fs from 'node:fs'; import { then, shore, LAKE, POND } from '../whole/land.js'; import { WHOLE } from '../plan/whole.js'; import { WAYS } from '../plan/city-ways.js';
+import fs from 'node:fs'; import { then, shore, LAKE, POND } from '../whole/land.js'; import { WHOLE } from '../whole/known.js'; import { WAYS } from '../plan/city-ways.js';
 let s = 20260; const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, between = (a, b) => a + (b - a) * rnd();
 const X0 = -320, Z0 = -960, W = 1240, H = 1260, C = 2, NX = W * C, NZ = H * C, occ = new Int16Array(NX * NZ);
 const fill = (R, v, m = 0) => { const X = R.map((p) => p[0]), Z = R.map((p) => p[1]), a0 = Math.max(0, Math.floor((Math.min(...X) - m - X0) * C)), a1 = Math.min(NX - 1, Math.ceil((Math.max(...X) + m - X0) * C)), b0 = Math.max(0, Math.floor((Math.min(...Z) - m - Z0) * C)), b1 = Math.min(NZ - 1, Math.ceil((Math.max(...Z) + m - Z0) * C)); let hit = 0;

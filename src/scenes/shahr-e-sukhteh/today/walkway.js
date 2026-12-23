@@ -3,7 +3,7 @@
 import { BoxGeometry, Group, InstancedMesh, MeshLambertMaterial, Object3D } from 'three';
 import { bounced } from '../land/light.js';
 export const meta = { id: 'shahr-e-sukhteh/walkway', name: { fa: 'گذرگاه چوبی', en: 'Timber walkway' }, kind: 'prop', place: 'shahr-e-sukhteh', made: 'code', size: { w: 60, d: 45, h: 1.5 }, sources: ['src/scenes/shahr-e-sukhteh/PLAN.md#burnt-building'], budget: { tris: 12000 } };
-export const LINE = [[3300, 1898], [3342, 1914], [3342, 1940], [3329, 1967], [3310, 1971]].map(([x, z]) => [(x - 2195) * 0.514, (z - 1819) * 0.514]);
+export const LINE = [[3300, 1898], [3342, 1914], [3342, 1940], [3329, 1967], [3310, 1971]].map(([x, z]) => [(x - 2181.55) * 0.514, (z - 1806.2) * 0.514]);
 const W = 1.7;
 export function deckAt(height) {   // the deck's height at each point of the line: over the highest ground under it
   return LINE.map(([x, z]) => height(x, z) + 0.35);

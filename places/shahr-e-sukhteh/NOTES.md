@@ -115,7 +115,7 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Find | Facts used | Source | Ours |
 |---|---|---|---|
 | Goblet, grave 731 | five pictures in one frieze: looks at the plant; near it, forelegs raised; leaps; eats; comes down. Buff, dark brown paint | U p. 138; V2 fig. 40a; c-072 | height 10 cm (no size read in a report); the brushwork |
-| Artificial eye, grave 6705 | bitumen and fat, gold wire, pupil with parallel lines and rhombuses, a hole on either side; left eye of a woman of 28-30; about 2800 BC | V3 pp. 39-40, fig. 16 | the exact pattern |
+| Artificial eye, grave 6705 | bitumen and fat, gold wire, pupil with parallel lines and rhombuses, a hole on either side; left eye of a woman of 28-30; about 2800 BC | V3 pp. 39-40, fig. 16 | the exact pattern; a copy five times as large stands beside it, and its card says so |
 | Game, grave 731 | board 33.4 x 12.7 x 0.6 cm, a snake biting its tail, 20 fields (6, 2, 12); dice 1.1-1.2 cm thick, 3.5-4.4 cm long; one: rhombus, two: triangles, three, four | U pp. 139-140, V2 fig. 16 | the list there gives some 25-30 pieces, the study of 2024 says 27: we show 10 triangles, 9 stepped triangles, 4 stepped crosses, 2 small stepped ones, 2 stone cones |
 | Polychrome jar, grave 712 | shape and pattern | V2 fig. 16 no. 3 | size, about 20 cm |
 | Painted bowls, grave 9034 | shape, three signs inside, rim band | V2 figs 32, 57 | diameter 16 cm |
@@ -124,7 +124,24 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Seals | chlorite disc with maze and cross; bronze cells; bone square; 2-7 cm | U pp. 93-96 | the maze is simplified |
 | Figurines | humped bull, standing man, seated woman (4-10 cm), bronze woman 15.2 cm | U pp. 101-108 | - |
 | Tokens | cones, balls, discs, cylinders of clay | V2, PDF pages 146-157; V3, PDF pages 129-135 | sizes |
+| Storage jars, buff plate, pear-shaped beaker, cloth | shape and pattern | photos c2016-29 to -34 | sizes, from the cases and hands beside them |
 | Alabaster | conical bowl, cylindrical mortar, short-stemmed cup | U pp. 87-89 | - |
+
+## The visitor building
+Seen on the photos, counted there; metres from the satellite outline and from people and doors in the photos (grade C). Files: `today/visitor-building.js`, `visitor-court.js`, `mast.js`, `ramp-walk.js`.
+| Fact | Value | Source |
+|---|---|---|
+| East wing, on the road | five low vaults in front, five behind, each with an upright air catcher | c-089 |
+| North block | two rows of seven vaults, six catchers in sight | c2019-26, c2019-04 |
+| Way in | one arched way through the east wing, lattice windows beside it | c-089 |
+| Forecourt | grey gravel, edges of brick on their corners, white bowls, one boulder, boards | c-089 |
+| Mast | lattice, guyed, at the north-west corner; place from the lines of sight of two photos | c2019-26, c2019-12; its height, 42 m, is ours |
+| Path to the Burnt Building | boards laid across, cream rope posts, lamp posts | c2019-26 |
+Ours: the side to the court, the rooms (shut), the small house on the south, the height of the yard.
+
+## The museum
+Photos c2016-29 to -34 show a room, not which room of the complex it is: it is set in the octagonal hall (ours). Seen: long wall cases behind glass over a grey base, sloping dark panels, a dark strip along the wall, wood floor, ceiling of tiles with light panels, a row of big pale jars,
+a grave with skeleton and vessels in a floor case, a piece of cloth, a large plate of buff ware. The order of the cases, the armchairs' places and the grave case standing knee-high (the ground lies close under the floor) are ours. Cards carry the museum's words only where a photo can be read; the others say what we know from the reports.
 
 ## Heights of the ruins today
 | Fact | Value | Source |
@@ -144,7 +161,8 @@ Sizes, grades and the frame are in `src/scenes/shahr-e-sukhteh/PLAN.md`. What wa
 | Building 20 | taken as the ruin at x 108-144, z -695 to -665 (north-west of Building 1); its scale bar is read as 3 m, which Space 1 (2.50 x 4.42 m) confirms | paper S p. 44 for the direction; satellite; V3 p. 113 |
 | Page 28 of paper S | the captions and the pictures do not match: the sheet with 20 small rooms without doors is the House of the Foundations by the text | paper S p. 41 |
 | Burnt Building | the drawing's north arrow is about 25 degrees off the satellite image | paper S fig. 7 |
-| Elevation data | SRTM gives 15-23 m of relief with 3 m of noise; the mound was corrected with the contour map and the satellite image, the gullies are modelled, not surveyed | gen/make-land.py |
+| Elevation data | SRTM gives 15-23 m of relief with 3 m of noise; the mound was corrected with the contour map and the satellite image, for `today` the gullies follow the pale lines of the satellite image: 68 km of them | gen/make-land.py, gen/today-land.py |
+| Origin on the satellite mosaic | pixel 2181.55, 1806.2 (an earlier reading, 2195, 1819, had put walkway, fences and map outlines 6.9 m too far west and 6.6 m too far north) | gen/trace.py, gen/fit-plan.py |
 
 ## Site map
 The scene's metres are true east and south from 30.5953 N, 61.3264 E; the map uses the same traced plans. The quarters' borders are approximate.

@@ -1,6 +1,6 @@
 // All buildings of the city of 2500 BC in one list with their places, heights and a grid to find them by: the excavated ones (plan/whole.js)
 // and the inferred houses (plan/city.js, planned by house.js when first asked for). `at(x, z)`: the building over a point.
-import { WHOLE } from '../plan/whole.js';
+import { WHOLE } from './known.js';
 import { CITY } from '../plan/city.js';
 import { VIEW } from '../plan/index.js';
 import { house, hut } from './house.js';
@@ -25,16 +25,23 @@ export function makeTown() {
   }
   // Building 33: a second floor over its centre (a hypothesis of the excavators)
   { const T = L.find((t) => t.id === 'b33'); T.up = placed(hut(33, [0, 0, 10.4, 5], 2.4), 130.2, -441.2, 0.12); }   // a second floor over its centre: a hypothesis of the excavators, its size ours
+  const moved = L.filter((t) => t.id === 'cq'), touch = (E, x, z, W, D, c, s) => { for (let a = -1; a <= 1; a += 0.5) for (let b = -1; b <= 1; b += 0.5) { const u = a * (W / 2 + 1), v = b * (D / 2 + 1); if (poly(E, x + u * c + v * s, z - u * s + v * c) > -0.2) return true; } return false; };
   const A = new Int16Array(bytes(CITY.at).buffer), S = bytes(CITY.size);
   for (let i = 0; i < CITY.n; i++) {
     const x = A[i * 3] / 10, z = A[i * 3 + 1] / 10, turn = A[i * 3 + 2] / 1000, W = S[i * 3] / 10, D = S[i * 3 + 1] / 10, r = Math.hypot(W, D) / 2, c = Math.cos(turn), s = Math.sin(turn), hx = (Math.abs(c) * W + Math.abs(s) * D) / 2, hz = (Math.abs(s) * W + Math.abs(c) * D) / 2;
-    const base = (then(x, z, 9) * 2 + then(x - s * D / 3, z + c * D / 3, 9) + then(x + s * D / 3, z - c * D / 3, 9)) / 4 + 0.08 + 0.22 * hash(i, 5), T = { id: 'h' + i, i, base, known: false, box: [x - hx, z - hz, x + hx, z + hz], x, z, r, seed: i + 1, turn, W, D, c, s, side: S[i * 3 + 2], ox: x - c * W / 2 - s * D / 2, oz: z + s * W / 2 - c * D / 2, get B() { const B = house(i + 1, W, D, S[i * 3 + 2]); if (B.up) T.up = hut(i + 1, B.up.q, B.up.H); Object.defineProperty(T, 'B', { value: B, configurable: true, writable: true }); return B; } }; L.push(T); put(T, [T.box[0] - 1.6, T.box[1] - 1.6, T.box[2] + 1.6, T.box[3] + 1.6]);
+    if (moved.some((q) => x > q.box[0] - hx - 1.4 && x < q.box[2] + hx + 1.4 && z > q.box[1] - hz - 1.4 && z < q.box[3] + hz + 1.4 && touch(q.B.env[0], x, z, W, D, c, s))) continue;   // (inferred houses where the compound stands now, known.js; the others keep their numbers)
+    // the floor lies by the ground before the door, but no more than 35 cm off the middle of the plot: what is higher at the back is dug in, what is lower stands on a deeper wall
+    const m = (then(x, z, 9) * 2 + then(x - s * D / 3, z + c * D / 3, 9) + then(x + s * D / 3, z - c * D / 3, 9)) / 4, sd = S[i * 3 + 2], du = sd === 1 ? W / 2 + 0.8 : sd === 3 ? -W / 2 - 0.8 : 0, dv = sd === 0 ? D / 2 + 0.8 : sd === 2 ? -D / 2 - 0.8 : 0, dl = then(x + du * c + dv * s, z - du * s + dv * c, 9), base = Math.min(m + 0.35, Math.max(m - 0.35, dl)) + 0.08 + 0.1 * hash(i, 5), T = { id: 'h' + i, i, base, known: false, box: [x - hx, z - hz, x + hx, z + hz], x, z, r, seed: i + 1, turn, W, D, c, s, side: S[i * 3 + 2], ox: x - c * W / 2 - s * D / 2, oz: z + s * W / 2 - c * D / 2, get B() { const B = house(i + 1, W, D, S[i * 3 + 2]); if (B.up) T.up = hut(i + 1, B.up.q, B.up.H); Object.defineProperty(T, 'B', { value: B, configurable: true, writable: true }); return B; } }; L.push(T); put(T, [T.box[0] - 2.4, T.box[1] - 2.4, T.box[2] + 2.4, T.box[3] + 2.4]);
   }
   const local = (T, x, z) => { if (T.known) return [x, z]; const u = x - T.ox, v = z - T.oz; return [u * T.c - v * T.s, u * T.s + v * T.c]; };
   const near = (x, z) => grid.get(Math.floor(x / C) * 4096 + Math.floor(z / C)) || [];
   // the building at a point, and how far inside its outer edge (m) for a plain house
   const over = (x, z, m = 0) => { for (const T of near(x, z)) { const b = T.box; if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue; if (T.known) { if (T.B.env.some((r) => poly(r, x, z) > -m)) return T; } else { const [u, v] = local(T, x, z); if (u > -m && v > -m && u < T.W + m && v < T.D + m) return T; } } return null; };
   const inside = (T, x, z) => { if (T.known) { let e = -9; for (const r of T.B.env) e = Math.max(e, poly(r, x, z)); return e; } const [u, v] = local(T, x, z); return Math.min(u, v, T.W - u, T.D - v); };
-  return { list: L, near, over, inside, local, cell: C };
+  // the outer doorways of a building: where the ground is brought up (or down) to the threshold: [x, z, outward x, z, half its width, length of the ramp]
+  const mouth = (T) => T.mouth ||= T.B.doors.filter((d) => d.out).map((d) => { const s = T.known ? (inside(T, d.c[0] + d.u[0], d.c[1] + d.u[1]) > inside(T, d.c[0] - d.u[0], d.c[1] - d.u[1]) ? -1 : 1) : T.side === 0 || T.side === 1 ? 1 : -1, out = (x, z) => (T.known ? [x, z] : [T.ox + x * T.c + z * T.s, T.oz - x * T.s + z * T.c]), a = out(d.c[0] + d.u[0] * s * d.t / 2, d.c[1] + d.u[1] * s * d.t / 2), b = out(d.c[0] + d.u[0] * s * (d.t / 2 + 1), d.c[1] + d.u[1] * s * (d.t / 2 + 1)), nx = b[0] - a[0], nz = b[1] - a[1]; return [...a, nx, nz, d.w / 2, Math.min(T.known ? 6 : 2.3, 1.1 + 3.2 * Math.abs(T.base - then(a[0] + nx * 1.5, a[1] + nz * 1.5, 1)))]; });
+  // how far a building's walls go down below its floor: past the lowest ground round it
+  const foot = (T) => { if (T.foot) return T.foot; let lo = T.base; for (const r of T.known ? T.B.env : [[[0, 0], [T.W, 0], [T.W, T.D], [0, T.D]].map(([u, v]) => [T.ox + u * T.c + v * T.s, T.oz - u * T.s + v * T.c])]) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)); for (let k = 0; k < n; k++) lo = Math.min(lo, then(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, 3)); } return T.foot = Math.max(0.8, T.base - lo + 0.5); };
+  return { list: L, near, over, inside, local, mouth, foot, cell: C };
 }
 export function poly(R, x, z) { let e = 1e9, s = -1; for (let a = 0, b = R.length - 1; a < R.length; b = a++) { const dx = R[b][0] - R[a][0], dz = R[b][1] - R[a][1], px = x - R[a][0], pz = z - R[a][1], t = Math.min(1, Math.max(0, (px * dx + pz * dz) / (dx * dx + dz * dz || 1))); e = Math.min(e, (px - dx * t) ** 2 + (pz - dz * t) ** 2); if (R[a][1] > z !== R[b][1] > z && px < dx * pz / dz) s = -s; } return Math.sqrt(e) * s; }

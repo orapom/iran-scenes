@@ -1,0 +1,11 @@
+// Short lamp posts with a pair of floodlights along the edges of the digs (photos c2019-05, -12). That they stand there the photos show; the single places are ours.
+import { BoxGeometry, Color, CylinderGeometry, Group, InstancedMesh, MeshLambertMaterial, Object3D } from 'three';
+import { bounced } from '../land/light.js';
+export const meta = { id: 'shahr-e-sukhteh/lamp-row', name: { fa: 'چراغ‌های کنار کاوش', en: 'Lamps along the digs' }, kind: 'prop', place: 'shahr-e-sukhteh', made: 'code', size: { w: 0.7, d: 0.3, h: 3 }, sources: ['src/scenes/shahr-e-sukhteh/PLAN.md#today'], budget: { tris: 1600 } };
+export const SPOTS = [[600, 40, 2.4], [585, 38.5, 3], [568, 39, 3.1], [550, 41, -2.6], [544, 58, -1.6], [543.5, 78, -1.5], [690, -127, 2.8], [686, -141, 1.7], [686, -219, 0.6], [702, -221, 0.1], [719, -219, -0.2], [735, -208, -0.7], [753, -190, -1.2], [754, -168, -1.6]];   // x, z, the way the lamps look
+export function lampRow(height, spots = SPOTS) {
+  const G = new Group(), n = spots.length, steel = bounced(new MeshLambertMaterial({ color: '#5f6468' })), glass = new MeshLambertMaterial({ color: '#d8dcdd', emissive: new Color('#fff0d0'), emissiveIntensity: 0 }), P = new InstancedMesh(new CylinderGeometry(0.035, 0.045, 3, 8), steel, n), B = new InstancedMesh(new BoxGeometry(0.3, 0.38, 0.12), steel, n * 2), F = new InstancedMesh(new BoxGeometry(0.25, 0.3, 0.02), glass, n * 2), o = new Object3D(); o.rotation.order = 'YXZ';
+  spots.forEach(([x, z, a], i) => { const y = height(x, z), t = (Math.sin(i * 37.7) * 0.04); o.position.set(x, y + 1.3, z); o.rotation.set(t, 0, t * 0.7); o.updateMatrix(); P.setMatrixAt(i, o.matrix); for (const s of [-1, 1]) { const q = i * 2 + (s > 0 ? 1 : 0), b = a + s * 0.25, cx = x + Math.cos(a) * s * 0.2, cz = z - Math.sin(a) * s * 0.2; o.rotation.set(0.35, b, 0); o.position.set(cx, y + 2.85, cz); o.updateMatrix(); B.setMatrixAt(q, o.matrix); o.position.set(cx + Math.sin(b) * 0.066, y + 2.828, cz + Math.cos(b) * 0.066); o.updateMatrix(); F.setMatrixAt(q, o.matrix); } });
+  for (const m of [P, B, F]) { m.castShadow = m !== F; m.computeBoundingSphere(); G.add(m); } G.name = 'lamp-row'; G.userData.applyColors = (c, night) => { glass.emissiveIntensity = 1.2 * night; }; return G;
+}
+export function build() { return lampRow(() => 0, [[0, 0, 0.4]]); }

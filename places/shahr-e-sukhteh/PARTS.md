@@ -27,15 +27,17 @@ not from what is built. Every row goes into `sitemap.js`; `built: true` only whe
 | Cemetery, second square | 30.59538, 61.32735 | seen | task 1 |
 | Cemetery, stripped pale area on the north | 30.59655, 61.32619 | seen | task 1; spoil in 1c |
 | Cemetery, small trenches | 30.59624, 61.32658; 30.59497, 61.32514; 30.59422, 61.32724 | seen | 1c |
-| the dry lake bed (central depression) with pale washes | 30.6003, 61.3262 | seen | ground and map outline (about); the salt washes are not traced one by one |
-| second flat depression | near 30.5955, 61.3298 | seen | ground only, to check |
+| the dry lake bed (central depression) with pale washes | 30.6003, 61.3262 | seen | task 5: ground, map outline (about), washes traced |
+| second flat depression, with its pale beds | near 30.5955, 61.3298 | seen | task 5, its beds traced |
+| the net of gullies, pale stream beds, dark and white ground | all over | seen | task 5: 68 km of lines from the image, smaller rills by rule |
+| direction signs, floodlights along the digs, low roof over a room | - | photos | task 5; places ours |
 | bare pink flats | 30.59401, 61.32812 and one in the SW | seen | the first in 1c; the one in the SW not found again |
 | planted strip or pit on the west flat | 30.60041, 61.32293 | seen, unclear what it is | 1c, as an old cut with two walls: a deep narrow shadow on the satellite, not planting |
-| asphalt visitor road through the site, footpaths, signs | - | seen, OSM | task 1; boards without text |
-| visitor building with court, sunshades, car park, kiosks | 30.59413, 61.33365 | seen, OSM | 1c, outside only; kiosks and the small house on its south not built |
+| asphalt visitor road through the site, footpaths, signs | - | seen, OSM | task 1; ochre boards without text; three direction signs in task 5 |
+| visitor building with court, sunshades, car park, kiosks | 30.59413, 61.33365 | seen, OSM | task 5: after the photos, with arch, porch, court, forecourt, boards, mast, boarded path, small house on the south (outside); rooms shut; kiosks not built; the sunshades were gone by 2019 |
 | building in a walled plot by the road | 30.58942, 61.33183 | seen, use unknown | 1c, outside only |
-| museum complex: long building, octagonal hall, round court, huts, wall, garden, car park with roofs | 30.58794, 61.33475 | seen, OSM | 1c, outside; task 3: the octagonal hall inside, with eleven finds (its arrangement ours); the long building's inside and the ground behind it not built |
-| metal shelters over digs (five in the nomination file; check which stand now) | - | report | one in 1c, place judged (C); the others: place not known |
+| museum complex: long building, octagonal hall, round court, huts, wall, garden, car park with roofs | 30.58794, 61.33475 | seen, OSM | 1c, outside; task 5: the photographed room with its cases, jars and grave, set in the octagonal hall; the long building's inside and the ground behind it not built |
+| metal shelters over digs (five in the nomination file; check which stand now) | - | report | one in 1c, place judged (C); a second, low roof in task 5; the others: place not known |
 | highway, power line, tree rows, stream beds, eastern cliff edge, tracks | - | seen, OSM | part, task 1 |
 | fence with five wires, grave lids, sherd cover | - | photos | task 1 |
 

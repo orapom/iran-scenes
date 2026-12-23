@@ -4,6 +4,9 @@ import { Group, Mesh } from 'three';
 import { Mud, Stuff, hash } from './mesh.js';
 import { jar, bowl, WARE } from './things/jars.js';
 import { basket, bundles, quern } from './things/stores.js';
+// what lies on the ground there and is not walked over: [name, x, z, turn, half its width, half its depth] (gen/check-walkers.mjs)
+const MATS = [[264.4, -455.6, 0.25, 1.2, 0.8, 1], [266.6, -458.2, 0.05, 1.2, 0.8, 1], [258.6, -454.7, -0.3, 1.1, 0.75, 0]];
+export const THINGS = [...MATS.map(([x, z, t, a, b, corn]) => [corn ? 'corn' : 'mat', x, z, t, a, b]), ['bricks', 256.35, -456.4, -0.13, 2.1, 1.65], ['stack', 253.45, -459.2, 0, 0.25, 1], ['mud', 256.55, -459.4, 0, 0.95, 0.75], ['fire', 263.6, -457.4, 0, 0.5, 0.5], ['mould', 258.55, -457.9, 0, 0.3, 0.8], ['jars', 264.9, -462.1, 0, 1.2, 0.8]];
 export function square(G, mats) {
   const M = new Mud(), S = new Stuff(), R = new Stuff(), g = new Group(), y = (x, z) => G.height(x, z), sit = (x, z, r) => Math.min(y(x, z), y(x + r, z), y(x - r, z), y(x, z + r), y(x, z - r)) - 0.012, turn = -0.13; g.name = 'square';
   const brick = (x, z, t, h = 0.1, up = 0) => { M.tone = 0.25 + 0.5 * hash(x, z); M.box(x, z, 0.4, 0.2, t, y(x, z) + up - 0.02, y(x, z) + up + h, { ao: 0.95, foot: 0.7 }); };
@@ -16,7 +19,7 @@ export function square(G, mats) {
   { const X = 258.55, Z = -457.26, h = y(X, Z); for (const [a, b, w, d] of [[-0.215, 0, 0.03, 0.26], [0.215, 0, 0.03, 0.26], [0, -0.115, 0.42, 0.03], [0, 0.115, 0.56, 0.03]]) S.board(X + a, h + 0.05, Z + b, w, 0.11, d, 0, [104, 78, 50], 1); }
   blot(263.6, -457.4, 0.46, 0.44, 0.2, 14); for (let i = 0; i < 9; i++) { const w = i * 0.698, X = 263.6 + Math.cos(w) * 0.5, Z = -457.4 + Math.sin(w) * 0.5; M.box(X, Z, 0.2, 0.13, -w + 1.57, y(X, Z) - 0.03, y(X, Z) + 0.09, { ao: 0.8 }); } for (let i = 0; i < 5; i++) S.pole([263.6 + Math.cos(i * 1.26) * 0.34, y(263.6, -457.4) + 0.05, -457.4 + Math.sin(i * 1.26) * 0.34], [263.6, y(263.6, -457.4) + 0.12, -457.4], 0.028, [60, 46, 34], 1, { sides: 6, cap: 1 });
   bundles(S, 266.3, y(266.3, -455.9), -455.9, 0.5, 1, 5, 1);
-  for (const [x, z, t, a, b, corn] of [[264.4, -455.6, 0.25, 1.2, 0.8, 1], [266.6, -458.2, 0.05, 1.2, 0.8, 1], [258.6, -454.7, -0.3, 1.1, 0.75, 0]]) {
+  for (const [x, z, t, a, b, corn] of MATS) {
     const c = Math.cos(t), s = Math.sin(t), h = Math.max(...[[-a, -b], [a, -b], [a, b], [-a, b], [0, 0]].map(([p, q]) => y(x + p * c - q * s, z + p * s + q * c))) + 0.02; R.mat([[[-a, -b], [a, -b], [a, b], [-a, b]].map(([p, q]) => [x + p * c - q * s, z + p * s + q * c])], h, true, 1.05, [196, 178, 142], t); for (let k = R.P.length - 12; k < R.P.length; k += 3) R.P[k + 1] = y(R.P[k], R.P[k + 2]) + 0.03;
     if (corn) for (let k = 0; k < 2; k++) S.lathe(x + (k - 0.5) * 0.9 * c, y(x + (k - 0.5) * 0.9 * c, z + (k - 0.5) * 0.9 * s) + 0.0, z + (k - 0.5) * 0.9 * s, [[0.5 - k * 0.12, 0], [0.42 - k * 0.1, 0.05], [0.24, 0.12 - k * 0.02], [0.08, 0.17 - k * 0.03], [0.005, 0.18 - k * 0.03]], [206, 170, 104], 0.98, { sides: 16, tile: 0.25 });
   }

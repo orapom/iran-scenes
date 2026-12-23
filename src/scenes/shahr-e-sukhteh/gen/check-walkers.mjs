@@ -1,0 +1,8 @@
+// Does anybody walk over the grain, the drying bricks, the wet mud, the fire or through somebody who stands there, in the square before Building 1?
+// No browser. node src/scenes/shahr-e-sukhteh/gen/check-walkers.mjs
+import { build } from 'esbuild'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const S = fileURLToPath(new URL('../whole/', import.meta.url)), out = join(tmpdir(), `sokhteh-walkers-${process.pid}.mjs`);
+await build({ stdin: { contents: `export { plan } from './index.js'; export { square } from './life/cast.js'; export { along } from './life/path.js'; export { THINGS } from './square.js';`, resolveDir: S }, bundle: true, format: 'esm', platform: 'node', outfile: out, logLevel: 'error' });
+const { plan, square, along, THINGS } = await import(pathToFileURL(out)), { town } = plan(), Q = square(town.list.find((t) => t.id === 'b1')), bad = new Set();
+for (const w of [...Q.walkers, ...Q.beasts.filter((b) => b.path)]) { const a = { x: 0, z: 0, rot: 0, path: { ...w.path } }, who = w.kind || w.who.join(' '); for (let i = 0; i < 6000; i++) { along(a, 0.05); for (const [n, x, z, t, u, v] of THINGS) { const c = Math.cos(t), s = Math.sin(t), p = (a.x - x) * c + (a.z - z) * s, q = (a.z - z) * c - (a.x - x) * s; if (Math.abs(p) < u + 0.2 && Math.abs(q) < v + 0.2) bad.add(`${who} over ${n}`); } for (const p of [...Q.day, ...Q.beasts.filter((b) => !b.path)]) if (p.y === undefined && Math.hypot(p.x - a.x, p.z - a.z) < 0.5) bad.add(`${who} through ${p.kind || p.pose + ' ' + p.body} at ${p.x},${p.z}`); } }
+for (const b of bad) console.log(b); console.log(Q.walkers.length, 'walkers,', bad.size, 'faults'); process.exit(bad.size ? 1 : 0);

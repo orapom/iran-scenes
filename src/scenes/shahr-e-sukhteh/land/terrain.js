@@ -14,19 +14,19 @@ function indices() {
   return (index = new BufferAttribute(new Uint16Array(id), 1));
 }
 export function makeTerrain(G, mat, { split = 1, fine = 2.8, near = 1.5, leaf = 3 } = {}) {
-  const group = new Group(); group.name = 'ground'; const tiles = new Map(), Y = new Float32Array(M * M); let shown = [], frame = 0, made = 0;
+  const group = new Group(); group.name = 'ground'; const tiles = new Map(), Y = new Float32Array(M * M), SL = new Float32Array(V * V * 3); let shown = [], frame = 0, made = 0;
   const finest = (x, z, s) => { let c = 9; for (const f of G.fields) if (f.c < c && f.x1 > x && f.x0 < x + s && f.z1 > z && f.z0 < z + s) c = f.c; return c; };   // the finest dig under a square: its tiles need not be finer
   const digs = (x, z, s) => G.fields.some((f) => f.x1 > x && f.x0 < x + s && f.z1 > z && f.z0 < z + s);
   function make(x0, z0, s) {
-    const c = s / N, rd = G.reader(x0 - c, z0 - c, x0 + s + c, z0 + s + c, c), n = V * V + 4 * V, P = new Float32Array(n * 3), Q = new Int8Array(n * 3), A = new Uint8Array(n * 4), L = new Uint8Array(n * 2);
+    const c = s / N, rd = G.reader(x0 - c, z0 - c, x0 + s + c, z0 + s + c, c), n = V * V + 4 * V, P = new Float32Array(n * 3), Q = new Int8Array(n * 3), A = new Uint8Array(n * 4), L = new Uint8Array(n * 2); SL.fill(0);
     let lo = 1e9, hi = -1e9;
     for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
       const x = x0 + (i - 1) * c, z = z0 + (j - 1) * c, inn = i > 0 && j > 0 && i < M - 1 && j < M - 1;
       if (!inn) { Y[j * M + i] = rd(x, z); continue; }
       const o = rd(x, z, true), q = (j - 1) * V + i - 1; Y[j * M + i] = o.y; if (o.y < lo) lo = o.y; if (o.y > hi) hi = o.y;
-      P[q * 3] = x - x0; P[q * 3 + 1] = o.y; P[q * 3 + 2] = z - z0; A[q * 4] = o.coat * 255; A[q * 4 + 1] = o.salt * 255; A[q * 4 + 2] = o.raw * 255; A[q * 4 + 3] = o.way * 127; L[q * 2] = o.ao * 255; L[q * 2 + 1] = o.torn * 255;
+      P[q * 3] = x - x0; P[q * 3 + 1] = o.y; P[q * 3 + 2] = z - z0; A[q * 4] = o.coat * 255; A[q * 4 + 1] = o.salt * 255; A[q * 4 + 2] = o.raw * 255; A[q * 4 + 3] = o.way * 127; L[q * 2] = o.ao * 255; L[q * 2 + 1] = o.torn * 255; if (o.sl) { SL[q * 3] = o.sl; SL[q * 3 + 1] = o.nx; SL[q * 3 + 2] = o.nz; }
     }
-    for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const m = (j + 1) * M + i + 1, dx = Y[m + 1] - Y[m - 1], dz = Y[m + M] - Y[m - M], k = 127 / Math.hypot(dx, 2 * c, dz), q = (j * V + i) * 3; Q[q] = -dx * k; Q[q + 1] = 2 * c * k; Q[q + 2] = -dz * k; }
+    for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const m = (j + 1) * M + i + 1, w = (j * V + i) * 3, a = SL[w] * 2 * c, dx = a ? a * SL[w + 1] : Y[m + 1] - Y[m - 1], dz = a ? a * SL[w + 2] : Y[m + M] - Y[m - M], k = 127 / Math.hypot(dx, 2 * c, dz), q = (j * V + i) * 3; Q[q] = -dx * k; Q[q + 1] = 2 * c * k; Q[q + 2] = -dz * k; }
     let t = V * V; const sk = Math.max(s <= 192 && digs(x0, z0, s) ? 1.8 : 0.25, c * 2.5);
     for (const f of [(k) => k, (k) => N * V + k, (k) => k * V, (k) => k * V + N]) for (let k = 0; k < V; k++, t++) { const a = f(k); for (let e = 0; e < 3; e++) { P[t * 3 + e] = P[a * 3 + e]; Q[t * 3 + e] = Q[a * 3 + e]; } P[t * 3 + 1] -= sk; for (let e = 0; e < 4; e++) A[t * 4 + e] = A[a * 4 + e]; L[t * 2] = L[a * 2]; L[t * 2 + 1] = L[a * 2 + 1]; }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('normal', new BufferAttribute(Q, 3, true)); g.setAttribute('aS', new BufferAttribute(A, 4, true)); g.setAttribute('aL', new BufferAttribute(L, 2, true)); g.setIndex(indices());

@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: today true to the photos, plain faults of the old city mended
+- **Land of today:** gullies, stream beds, salt and dark ground traced from the satellite image (`gen/today-land.py`, 68 km of lines) and cut into the ground with broken, upright banks; rills, hummocks, a crust with cracks, sherds thick round the digs and on slopes. From the air the net of pale gullies replaces the random blots.
+- **Coated walls:** firm faces without folds (their normals come from the plan), straw in the face's own plane, fallen coat with brick courses, holes, cracks on the tops, grey and pale coats; floors in their own clay.
+- **Visitor building** rebuilt after photos: vaults with air catchers, arched way in, porch, forecourt, mast, boarded path. **Museum** room after photos: wall cases, storage jars, grave, cloth, plate, wood floor. Seals, game board, goblet and eye done again; four new finds.
+- **Position:** walkway, fences, map outlines stood 6.9 m too far west and 6.6 m too far north (wrong origin read on the satellite mosaic): put right. The path no longer runs through the Burnt Building.
+- **New:** three direction signs with the words of the photos, floodlights along two digs, the second, low roof.
+- **`complete`:** compound of the Central Quarters moved off the cliff, no turf on slopes, 1,088 pairs of walls in one plane parted, whole rims round the graves, brick graves above ground, walkers round the mats, people at the fire in the first frame by night.
+- **Frame time, old and new in turns:** `today` 4.87 to 4.48 ms, `complete` some 6.5 to 6.0-6.2 ms (least, loaded machine).
+- **Done differently:** the image does not become a texture: its pale lines steer a flow model, so that even the gullies too small for it join the seen ones.
+- **Reviewed by:** the builder's own pictures beside the photos; an independent review is due.
+- **Left:** review findings 6, 7, 8 (goods in the graves), 10 of `complete`; README.md, "Known gaps".
+
 ## 2026-12-23: independent review of both eras
 - **Review:** `reviews/2026-12-23-opus-1.md`, by a reviewer who did not build the scene; 20 rows in SCORES.csv. `today` 5 / 6, `complete` 5 / 5 (realism / accuracy). Weakest: the museum hall (4 / 3).
 - **Next:** `briefs/2026-12-23-5-today-true.md`: the plain faults first, then visitor building, museum, land and walls of `today` after the photos; then rooms, people and fields of `complete`.

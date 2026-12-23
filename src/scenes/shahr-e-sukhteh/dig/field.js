@@ -106,7 +106,7 @@ export function* makeField(area, era) {
   if (!whole) for (const P of area.plans) if (P.near) yield* patch(P.near, P.levels, { x0, z0, c, W, H, D, TP, FL, kind, mix });
   for (let q = 0; q < n; q++) {
     if (mix[q] < 0.004 || (low && low[q] < 0.02)) continue; const d = D[q], x = x0 + (q % W) * c, z = z0 + ((q / W) | 0) * c, f = nB(x * 1.3, z * 1.3) - 0.5;
-    y[q] = shape(d, FL[q], TP[q], c); const k = kind[q] + f * 0.3; coat[q] = Math.max(ss(-0.24, -0.06, d + f * 0.3), ss(-0.1, -0.03, d), 0.92 * (1 - ss(0.3, 0.42, k)));
+    y[q] = shape(d, FL[q], TP[q], c); const k = kind[q] + f * 0.3; coat[q] = Math.max(whole ? ss(-0.24, -0.06, d + f * 0.3) : ss(-0.4, -0.24, d + f * 0.25), ss(-0.1, -0.03, d), (whole ? 0.92 : 0.62) * (1 - ss(0.3, 0.42, k)));   // (0.62: a floor of trodden clay, not the walls' coat)
   }
   yield;
   // stairs: flights of steps from foot to head
@@ -125,7 +125,7 @@ export function* makeField(area, era) {
   const torn = new Float32Array(n); if (!whole) for (const P of area.plans) for (const t of P.torn || []) { over(t, 0.8, { x0, z0, c, W, H }, (q, e, x, z) => { const k = ss(-0.35, 0.25, e + (nB(x * 1.9, z * 1.9) - 0.5) * 0.9) * ss(0.2, -0.1, D[q]); if (k > torn[q]) torn[q] = k; }); yield; }
   // the light that reaches a place: lower than its surroundings, less sky
   const ao = y.slice(); for (let i = 0; i < n; i++) if (mix[i] < 0.004) ao[i] = land(x0 + (i % W) * c, z0 + ((i / W) | 0) * c, 9); yield;
-  const q = Math.round(0.55 / c), b1 = blur(ao.slice(), W, H, q); yield; for (let i = 0; i < n; i++) { const d = Math.max(0, b1[i] - ao[i]); ao[i] = 1 / (1 + d * 1.5); }
+  const q = Math.round(0.55 / c), b1 = blur(ao.slice(), W, H, q); yield; for (let i = 0; i < n; i++) { const d = Math.max(0, b1[i] - ao[i]); ao[i] = 1 / (1 + d * 1.5); } if (!whole) blur(ao, W, H, Math.max(1, Math.round(0.16 / c)));   // (even along a wall: no streaks)
   return { id: area.id, x0, z0, x1: x0 + (W - 1) * c, z1: z0 + (H - 1) * c, c, W, H, d: D, floor: FL, top: TP, torn, mix, coat, kind, ao, wall: solid, graves };
 }
 // the four cells round a point, for bilinear reading

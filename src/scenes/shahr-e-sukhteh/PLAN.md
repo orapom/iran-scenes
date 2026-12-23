@@ -5,7 +5,7 @@ Papers S, G and C are named in places/shahr-e-sukhteh/SOURCES.md, "Other sources
 
 ## Frame
 Metres; x true east, z true south, y up. Origin 30.5953 N, 61.3264 E. y = 0 is the plain, 478 m above sea level (elevation data).
-The satellite image (zoom 18, 0.514 m a pixel) is the master for position: every plan is laid on it. Its own error is not known to us (a few metres at most).
+The satellite image (zoom 18, 0.514 m a pixel; the scene's origin is pixel 2181.55, 1806.2 of our mosaic, worked out in gen/trace.py: x = (px - 2181.55) * 0.514, z = (py - 1806.2) * 0.514) is the master for position: every plan is laid on it. Its own error is not known to us (a few metres at most).
 
 ## Sizes
 | Item | Value | Grade, source |
@@ -30,10 +30,13 @@ The satellite image (zoom 18, 0.514 m a pixel) is the master for position: every
 ## Land
 relief.js, made by gen/make-land.py from SRTM 1 arc-second (30 m cells, noise of some 3 m): smoothed, then given the outline, the steep edge and the high ground
 of the published contour map (paper S fig. 1), redrawn on the satellite view where the same edges show; the washes are the pale lines of the satellite image;
-gullies come from a flow model, so their pattern is of the right kind, not surveyed. Under Building 1 the ground climbs 6.6 % to the north (solved from photo c2016-11); a knoll of 0.55 m is added under its north half and the ground let down 1.1-1.3 m on its west and east, as the photo's skyline asks (C).
+this relief (relief.js) is what the city of 2500 BC stands on, its valleys closed again (whole/land.js).
+**Today** has its own, relief-today.js and plan/gullies.js, made by gen/today-land.py: the foot of the mound in the west follows the edge of the dark ground in the image; the pale lines of the image are found by their shape (ridges of brightness, 0.8 to 3 cells of 2.5 m wide) and
+steer the water that runs off the relief, so the net of gullies is the one seen from the air (B in place where a pale line shows, D between them); wide pale beds are the lines themselves, as wide as they are strong (B). Their depth is ours: gullies 0.35-0.85 m, beds 0.12-0.38 m, after photos c2016-20, c2019-23 (C).
+land/gullies.js cuts them into the mesh with a broken edge and adds rills of 0.13-0.33 m, 0.14-0.38 m deep, by rule (D). land/map.js paints lines, tones (four classes a 10 m cell, from the image) and sherds as one picture for the view from the air. Hummocks some 12 m wide and up to 0.9 m high: land/ground.js, kind after c2016-19, places D. Under Building 1 the ground climbs 6.6 % to the north (solved from photo c2016-11); a knoll of 0.55 m is added under its north half and the ground let down 1.1-1.3 m on its west and east, as the photo's skyline asks (C).
 The low dark rise in the far west (x -325, z -600) is too low for the elevation data: its outline is the satellite's dark ground, its height, up to 2.6 m, ours (D).
 plan/spoil.js: heaps of pale spoil, the bare pink flat, asphalt and gravel yards: places B from the satellite image, heights D.
-land/height.js adds clods and, on the plain, ridges cut by the north-north-west wind (D in place, right in kind). land/ground.js lays digs, tracks (OpenStreetMap) and road on it.
+land/height.js adds clods and, on the plain, ridges cut by the north-north-west wind (D in place, right in kind). land/ground.js lays digs, tracks (OpenStreetMap, the path by the Burnt Building after the image) and road on it, and levels the yard of the visitor building into the slope (plan/spoil.js PADS; before, the ground fell 4 m under the house: D).
 
 ## Plans
 plan/<building>.js hold **outlines of standing wall** ([outer ring, holes...], so thickness and doors are exact), the dug area, stairs, hearths, plinths, soundings
@@ -63,7 +66,7 @@ platform behind it +2.0 with seven timber stubs in its crest. North of the platf
 on the right, the block and the lump before it) are drawn from the photo's outlines set back on the ground; they fall on the aerial's walls within about 0.3 m.
 
 ## Burnt Building
-Floors about 1 m down. The timber walkway on its east is on the satellite image.
+Floors about 1 m down. The timber walkway round its north and east is on the satellite image. The plan was fitted to the image again (gen/fit-plan.py): best at no shift; what stood wrong was the walkway, read with a wrong origin.
 
 ## Hearths
 Square rims 0.7-0.9 m wide with a round bowl (all drawings; photo c2016-16). The two great hearths of Building 20 are on its plan.
@@ -73,17 +76,21 @@ Paper C fig. 8: gabled mud lids 0.5-0.6 m wide with a triangular eye, tall earth
 
 ## Colours
 Set against colours sampled from the 2016 photos: plaster tops #dfc699, faces #ccaa71, in shade #957345, floors #dcc299 to #dcbd93, trodden soil #c1a276, torn earth #a78a64, mound #ac8b69. In the material (lit, so not the same figures):
-plaster #cfbe98 to #b09265, soil #b8a280, pinkish silt #c2a686, dried mud #d0be9f, torn earth #7f6a52, crust of the mound #ab906f and #977a5b, silt of the plain #cdb795, salt #e9e2d6, raw earth #a98a68.
+plaster #cfbe98 to #b09265, soil #b8a280, pinkish silt #c2a686, dried mud #d0be9f, torn earth #7f6a52, crust of the mound #ab906f and #977a5b, silt of the plain #cdb795, salt #e9e2d6, raw earth #a98a68 (the city's shader, land/material.js, has its own set).
+`today` (land/skin-today.js): plaster #cdbd9a to #b8a27a, grey coats #b7aa92 (c2019-19), bare brick wall #b09472 (c2016-18), floors of trodden clay #bba888, crust #cfb893 to #b79f7f (c2016-20), dark ground #93866f, silt of the beds #d3c3a6, broken banks #8f7050, slopes thick with sherds #a47a57 (c2019-13).
+The coat has fallen in patches where a noise says so (D), hardly at Building 1, which c2016-11 shows whole; brick courses 11.5 cm high.
 
 ## Plants
 Saltbush tufts and tamarisk (charcoal studies; photos c2016-01, -04; the dark dots north-west of the mound on the satellite image).
 
 ## Sherds
-Photos c2016-08, -09: buff, red and grey pieces of 3-10 cm among grit; bands painted dark on some.
+Photos c2016-08, -09: buff, red and grey pieces of 3-10 cm among grit; bands painted dark on some. How thick they lie (`litter` in land/map.js): thickest within 45 m of a dig and on slopes (c2019-13, -18, c2016-26), thin on the level crust, none on silt. Beyond the pieces in the round near the feet, a tile of flat sherds; from 27 m on only their colour.
 
 ## Today
 Outlines of the modern buildings (visitor building with court, sunshades and car park; building in the walled plot; museum complex): satellite image (B). OpenStreetMap's museum lies some 10 m north of it; the satellite is the master.
-**All their heights, windows and doors are ours (D)**: no photo of their outsides was found. Tracks, road and pylons: OpenStreetMap. Boards stand without text: we do not know the text.
+Visitor building: rebuilt from photos c-089, c2019-26, c2019-04 (NOTES.md, "The visitor building"); the round sunshades of the satellite image are gone, as the photos of 2019 show none. Museum room: NOTES.md, "The museum". Heights, windows and doors of the walled plot and of the museum's
+outsides are ours (D). Tracks, road and pylons: OpenStreetMap. The ochre boards stand without text: we do not know it. The three brown direction signs carry the words of photos c2019-03, -08, -14; at which fork each stands is ours, chosen so that its arrow points right (D).
+Lamps with two floodlights along the digs: c2019-05, -12 (kind C, places D). Low roof of poles, brush and mud over one room: c2019-16, -22 (C); over which room, D.
 Shelter: four small vaults on steel posts, photos c2016-37 and c2019-02; its size from the photos (C), its place, over the deep dig among the north rooms, judged from the shaded square on the satellite image (C).
 
 ## Viewpoint
