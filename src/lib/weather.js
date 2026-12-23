@@ -151,6 +151,7 @@ export function makeWeather(P, clock, region) {
   }
 
   const api = {
+    blows: windTo,   // the way the wind blows, in the scene (length 1): cloth reads it from scene.userData.weather (src/lib/cloth.js)
     get levels() { return cur; },
     get flash() { return flash; },
     // 0..1: how much the weather's lid hides the sun, moon and stars (a full grey sky, fog, dust, falling snow)
@@ -301,6 +302,7 @@ export function makeWeather(P, clock, region) {
       if (parts) { parts.ahead.dispose(); parts.pr.dispose(); parts.sh.dispose(); }
     },
   };
+  scene.userData.weather = api;
   return api;
 }
 const tmpV2 = new Vector2();

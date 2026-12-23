@@ -1,0 +1,48 @@
+# Flags, banners and hanging cloth
+
+Real cloth in the scene's own wind: `src/lib/flags.js` (what a scene uses), `src/lib/cloth.js` and `cloth/` (the physics and the look), `flags/` (one
+file per kind, each shown in /parts/). The official flag of Iran is always the drawing of `src/lib/flag.js`.
+
+## In a scene
+```js
+import { flagpole } from '../../lib/flags.js';
+const f = flagpole(ctx, { design: 'iran', w: 2.1, at: [[0, 0, 0], [4, 0, 0]], pole: { h: 9, finial: 'ball' } });   // metres; `at`: the poles' feet
+root.add(f);
+// each frame, with the scene's other updates:
+f.userData.update(t, dt, camera);
+```
+Changing over from a flag of your own: take out its geometry, its material and its wave function; put the lines above in their place, with the same foot,
+height and breadth; hand its `userData.update` on. The wind and the rain come by themselves from the weather. Nothing else is needed.
+
+| option | |
+|---|---|
+| `design` | `iran`; plain `red`, `green`, `black`, `white`, `yellow`, `blue`; or an object `{ ratio, look: { map, ... } }` of your own |
+| `w`, `h` | the cloth's breadth along the wind and its height; `h` follows from the design |
+| `pole` | `{ h, kind: 'steel' \| 'wood' \| 'lattice', r, finial: 'ball' \| 'cap' \| 'spear' \| 'hand' \| 'none', rope, base, color }`, or `false` for a pole of your own (then `at` is the hoist's upper end) |
+| `wind`, `calm` | m/s or `{ speed, dir: [x, z] }` or a function, over the weather's; `calm: 0.6` in a sheltered court, `1` indoors |
+| `near` | how many at most are simulated at once (4); a scene never simulates more than 10 |
+| `look` | `back: 'same'` (both faces read the right way round), `'through'` (printed on one face of thin cloth: it shows through, turned round and paler) or a texture; `thru` light through it, `weave`, `crease`, `hem`, `hemEnd`, `hoist`, `rings`, `fringe`, `fringeOn`, `fray`, `tail`, `fade`, `dust`, `thread` |
+| `cloth` | `mass` kg/m2 (0.13), `bend`, `shear`, `clips` (held by so many rings instead of a sleeve), `taper` (1: a triangle) |
+
+## How it works
+- **Near** (nearer than about 15 m, or 7 times its length): a sheet of 24 x 14 points, position-based (XPBD) in fixed steps of 1/60 s with two halves: the
+  same at 30, 60 and 120 frames a second and after a pause. Stretch, shear, bend, weight; the wind pushes every small face by its angle; gusts travel along the
+  cloth at 0.6 of the wind; the eddies behind the pole push it from side to side. It cannot close round its pole, and folds keep off each other.
+- **Far**: loops of 4 s recorded from the same solver at 0.4, 2.6, 4.2, 6.5, 10 and 16 m/s, on the same points, played by the vertex shader in one draw
+  call for all. A cloth that comes near starts from the very shape and speed its loop has; one that goes away is eased into it. A loop is made when its wind first blows.
+- **Wind**: the weather's level: 0 none (it hangs), a fair day (0.08) a breeze of 4 m/s with lulls, 0.3 about 8 m/s, a thunderstorm 15, a blizzard 20.
+  Wet cloth is darker and heavier. Out of the picture nothing is computed. With reduced motion (STILL) it shows one pose.
+
+## Physics beside real flags
+Film strips (5 pictures a second) of three clips on Wikimedia Commons beside the bench at 1.5, 4, 7 and 14 m/s (23 Dec 2026, by eye):
+[flag in the wind](https://commons.wikimedia.org/wiki/File:Flag_of_the_United_States_of_America_in_the_wind.webm) (fresh wind, against the light),
+[strong wind](https://commons.wikimedia.org/wiki/File:POW_MIA_flag_at_half-staff_in_strong_wind,_Sugar_Land,_Texas,_2025.webm),
+[two flags on slanting staffs](https://commons.wikimedia.org/wiki/File:Flag_of_Hungary_and_flag_of_the_European_Union_waving_on_a_pole.webm) (light, with lulls).
+Alike: one to one and a half waves along the cloth in a fresh wind, the free corners curling over, the upper edge sagging toward the free end in lighter wind.
+The wind in the clips is not known, so the speeds were matched by look only.
+
+## Test bench
+`node tools/flags-demo.mjs`, then `node tools/serve.mjs 8143 dist-flags`: http://localhost:8143/?view=one&design=iran&wind=5&d=8 (options: `flags/demo.js`).
+
+## Changes
+- 2026-12-23: first version: cloth, poles and finials, the flag of Iran, plain colours. `weather.js` puts itself on `scene.userData.weather`.
