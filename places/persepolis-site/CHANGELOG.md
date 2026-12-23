@@ -5,6 +5,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the account for visitors (no change to the scene)
+- **`about.js`, shown at `/persepolis-site/about/`:** what the place is, the two states with their years and who built what, what rests on evidence, what is assumed, what is missing and why; Persian and English. `SOURCES.md`: the writings with their links.
+- **Found on the way:** Palace H in the south-western corner and the columned pavilion below it stand whole in the complete state, but by the 1953 report (pp. 43, 264, 279) they were probably put together after the fire. The page says so; the scene is to be mended in the check of dates.
+- **Reviewed by:** the orchestrator: the text read whole in Persian and English, the page seen at desktop and phone width, no errors. The statements were not checked again against the books. Codex: unavailable.
+- **Left:** many pictures in `SOURCES.md` still have an unknown address, author or licence.
+
 ## 2026-12-23: the worst faults of the third review (as built; today only the tomb chambers)
 <!-- worst3 -->
 - **Step 1, faults plain to see.** *Northern fortifications inside:* the cause was not ground breaking into rooms: the reviewer's spot lay inside a wall 2.6 m thick, and explore mode let one stand in the core of every thick wall of the site. The builders of walls now also hand the walk level plates through each mass, and the palaces' walls are cut level and filled (`walk-mass.js`): nobody can land in masonry any more. All 139 rooms of the northern and eastern works, garrison, Hall of Thirty-two Columns, towers, stores and southern houses sounded by rays (floor, ground, ceiling) and each looked into. Found and mended: the slope through the floor of the southern double-walled house (its ground now levelled as built), sky showing between low walls and high roofs in the four-columned house and the southern hall.

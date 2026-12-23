@@ -1,0 +1,171 @@
+// The account of this scene for visitors, shown at persepolis-site/about/ (made by tools/about.mjs). Persian first, then English; every text { fa, en }, each a
+// string or a list of paragraphs. Plain words, no working notes; **bold** and [links](https://...) work. All sources come from SOURCES.md by themselves.
+// "The report" is the 1953 excavation report, "the tomb survey" the 1970 volume (SOURCES.md); page numbers are theirs. What each claim rests on: NOTES.md, PLAN.md.
+export const about = {
+  what: {
+    fa: [
+      'تخت جمشید مجموعه‌ای از کاخ‌ها، تالارها، دروازه‌ها و انبارهای شاهان هخامنشی است که بر صفه‌ای سنگی در پای کوه رحمت، رو به دشت مرودشت، ساخته شده است. نام باستانی‌اش پارسه بود و یونانیان آن را پرسپولیس می‌خواندند. درازای صفه در سوی غرب حدود ۴۵۵ متر و پهنایش نزدیک به ۳۰۰ متر است و لبهٔ آن در کنار پلکان بزرگ ۱۱٫۷ متر از دشت بالاتر است.',
+      'داریوش یکم (۵۲۲ تا ۴۸۶ پیش از میلاد) کار را آغاز کرد: دامنهٔ ناهموار کوه را تراشیدند و پر کردند، راه‌آب‌ها را در سنگ کندند و خزانه، آپادانا، تچر و کاخ سه‌دروازه را پی ریختند. پسرش خشایارشا آپادانا و تچر را به پایان برد و دروازهٔ ملل، هدیش و حرم‌سرا را ساخت و تالار صدستون را آغاز کرد. اردشیر یکم آن تالار را تمام کرد. پس از او، به گفتهٔ [گزارش کاوش](https://archive.org/details/oip68) (ص ۴۲ و ۴۳)، کار ساختمانی نزدیک به صد سال خوابید تا اردشیر سوم دوباره دست به کار شد.',
+      'در آغاز سال ۳۳۰ پیش از میلاد اسکندر مقدونی شهر را گرفت و چند ماه بعد [کاخ‌ها در آتش سوختند](https://www.livius.org/articles/place/persepolis/). دیوارهای خشتی کم‌کم آب شدند و فرو ریختند، ولی ستون‌ها، درگاه‌ها و پلکان‌های سنگی ماندند. کاوش علمی بزرگ آن در دههٔ ۱۳۱۰ خورشیدی (دههٔ ۱۹۳۰ میلادی) انجام شد و گزارش همان کاوش پایهٔ بیشتر اندازه‌های این صحنه است. تخت جمشید از سال ۱۳۵۸ (۱۹۷۹) در [فهرست میراث جهانی](https://whc.unesco.org/en/list/114) جای دارد.',
+      'این صحنه همهٔ صفه را به اندازهٔ واقعی نشان می‌دهد، با آرامگاه‌های کوه، بناهای دشت جنوبی و زمین‌های پیرامون. نمای آغازین همان منظرهٔ آشنای کسی است که از دشت به پلکان بزرگ نزدیک می‌شود. از آنجا می‌توانید راه بروید، از پله‌ها بالا بروید، وارد تالارها شوید یا بر فراز صفه پرواز کنید.',
+    ],
+    en: [
+      'Persepolis is a group of palaces, halls, gates and storehouses of the Achaemenid kings, on a stone terrace at the foot of Kuh-e Rahmat, the Mountain of Mercy, facing the plain of Marvdasht. Its ancient name was Parsa; the Greeks called it Persepolis. The terrace is about 455 metres long on its western side and about 300 metres wide, and at the Great Stairway its edge stands 11.7 metres above the plain.',
+      'Darius I (522 to 486 BC) began it. The rough slope was cut and filled, drains were cut into the rock, and the Treasury, the Apadana, the Tachara and the Tripylon were started. His son Xerxes finished the Apadana and the Tachara, built the Gate of All Nations, the Hadish and the harem, and began the Hall of a Hundred Columns. Artaxerxes I completed that hall. After him, says the [excavation report](https://archive.org/details/oip68) (pp. 42-43), building stopped for about a hundred years, until Artaxerxes III took it up again.',
+      'Early in 330 BC Alexander of Macedon took the city, and some months later [the palaces burned](https://www.livius.org/articles/place/persepolis/). The mud-brick walls slowly melted and fell; the stone columns, doorways and stairs stayed. The great scientific excavation took place in the 1930s, and its report is the basis of most measurements in this scene. Persepolis has been on the [World Heritage List](https://whc.unesco.org/en/list/114) since 1979.',
+      'The scene shows the whole terrace at true size, with the tombs on the mountain, the buildings on the southern plain and the land around. The opening view is the familiar one of somebody walking up to the Great Stairway from the plain. From there you can walk, climb the steps, go into the halls or fly over the terrace.',
+    ],
+  },
+
+  eras: [
+    {
+      id: 'today', name: { fa: 'امروز', en: 'Today' },
+      years: { fa: 'ویرانهٔ امروز، بر پایهٔ عکس‌ها و تصویرهای ماهواره‌ای', en: 'The ruin as it is now, after photographs and satellite pictures' },
+      text: {
+        fa: [
+          'از ۷۲ ستون آپادانا ۱۳ ستون ایستاده است؛ همان شماری که در سال ۱۸۴۰ میلادی بود، در حالی که در سال ۱۶۱۹ هنوز ۲۰ ستون برپا بود. آنچه از کاخ‌های دیگر مانده بیشتر سنگی است: درگاه‌ها، پنجره‌ها، ته‌ستون‌ها، پلکان‌ها و نقش‌هایشان. دیوارها از خشت بودند و از میان رفته‌اند. دیوارک‌های کوتاه گلی که امروز نقشهٔ خزانه، حرم‌سرا و پادگان را نشان می‌دهند پی دیوارهای کهن‌اند که مرمتگران رویشان را پوشانده‌اند.',
+          'چیزهای امروزی هم هست: موزه، که بال اصلی حرم‌سراست و در دههٔ ۱۳۱۰ آن را بازساختند؛ سایبان‌ها بر فراز نقش‌ها، پله‌پوش‌های چوبی، نرده‌ها، راه‌ها و چراغ‌ها؛ و در دشت، اسکلت فلزی چادرهای جشن سال ۱۳۵۰ با کاجستان پیرامونش. نور شب از روی تنها عکس شبی که از نمای غربی یافتیم تنظیم شده است.',
+          'یکی از دو نقش بار عام شاه هنوز در خزانه است و دیگری در موزهٔ ملی ایران نگهداری می‌شود، پس جای آن در این حالت خالی است.',
+        ],
+        en: [
+          'Of the Apadana\'s 72 columns 13 are standing, the same number as in 1840; in 1619 there were still 20. What is left of the other palaces is mostly stone: doorways, windows, column bases, stairs and their carvings. The walls were of mud brick and are gone. The low earthen walls that show the plan of the Treasury, the harem and the garrison today are the feet of the ancient walls, capped by the restorers.',
+          'Modern things are shown too: the museum, which is the main wing of the harem, rebuilt in the 1930s; the shelters over the reliefs, the timber covers on the steps, rails, paths and lamps; and on the plain the steel frames of the tents of the 1971 celebrations with the pine woods round them. The light at night follows the only night photograph of the west front that we found.',
+          'One of the two reliefs of the king in audience is still in the Treasury. The other is in the National Museum of Iran, so its place is empty in this state.',
+        ],
+      },
+    },
+    {
+      id: 'complete', name: { fa: 'کامل', en: 'As built' },
+      years: { fa: 'واپسین سال‌های هخامنشی، اندکی پیش از ۳۳۰ پیش از میلاد', en: 'The last Achaemenid years, shortly before 330 BC' },
+      text: {
+        fa: [
+          'تخت جمشید هیچ‌گاه یک‌باره ساخته نشد. در این حالت کار حدود دو سده در کنار هم دیده می‌شود، چنان‌که پیش از آتش‌سوزی می‌توانست به چشم آید. اگر همین‌جا را در زمان داریوش یا خشایارشا می‌دیدید، بخشی از این بناها هنوز نبود.',
+          '**داریوش یکم:** صفه، نخستین بخش‌های خزانه، و آغاز آپادانا، تچر و کاخ سه‌دروازه. گزارش کاوش ساخت نخستین خزانه را میان ۵۱۱ و ۵۰۷ پیش از میلاد می‌داند (ص ۴۰ و ۴۱). کاخ سه‌دروازه در پایان زندگی او یا آغاز پادشاهی پسرش کامل شد.',
+          '**خشایارشا:** پایان آپادانا و تچر، دروازهٔ ملل، هدیش، حرم‌سرا، بخش شمالی خزانه و آغاز تالار صدستون (ص ۴۱ و ۴۲).',
+          '**اردشیر یکم:** پایان تالار صدستون. این را از لوح پی همان تالار می‌دانیم (ص ۱۲۹). او کاخی را هم که پدرش آغاز کرده بود تمام کرد، ولی جای آن کاخ روشن نیست (ص ۲۸۱).',
+          '**اردشیر دوم:** آنچه از او در اینجا مانده یک آرامگاه است و معمولاً آرامگاه جنوبی کوه را از او می‌دانند.',
+          '**اردشیر سوم:** نقش‌ها و شاید همهٔ پلکان غربی تچر، نمایی که به کاخ G تعلق داشت، و به احتمال زیاد آرامگاه شمالی (ص ۴۳). [لیویوس](https://www.livius.org/articles/place/persepolis/) تالار سی‌ودو ستون و آغاز دروازهٔ ناتمام را هم از زمان او می‌داند؛ گزارش کاوش برای دروازه نام شاهی را نمی‌آورد.',
+          '**داریوش سوم:** آرامگاه ناتمام، پانصد متر جنوب صفه. این آرامگاه و دروازهٔ ناتمام در این حالت هم ناتمام‌اند، چون هرگز به پایان نرسیدند.',
+          'در میانهٔ پلکان‌های آپادانا نگهبانان ایستاده‌اند، نه شاه. نقش بار عام که نخست آنجا بود همان روزگار باستان برداشته و به خزانه برده شد؛ [دلیلش روشن نیست](https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-apadana-north-stairs-central-relief/). در این حالت هر دو نقش در خزانه‌اند.',
+          '**آنچه به احتمال زیاد از این زمان نیست:** کاخ H در گوشهٔ جنوب غربی و کوشک ستون‌دار زیر آن. به نظر نویسندهٔ گزارش، کاخ H پس از ویرانی تخت جمشید با سنگ‌های کاخ‌های دیگر سرهم شد و شاید هرگز به پایان نرسید؛ کوشک هم تنها پس از فرو ریختن باروی آن گوشه می‌توانست ساخته شود (ص ۴۳، ۲۶۴ و ۲۷۹). [لیویوس](https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-palace-of-artaxerxes/) همان جا را کاخ اردشیر یکم می‌داند، و گزارش نیز از لایه‌ای کهن‌تر در زیر آن خبر می‌دهد. صحنه فعلاً هر دو بنا را سالم نشان می‌دهد؛ به آن‌ها با تردید نگاه کنید.',
+        ],
+        en: [
+          'Persepolis was never built all at once. This state brings the work of nearly two centuries together, as it could have been seen just before the fire. Had you stood here under Darius or Xerxes, some of these buildings would not have been there yet.',
+          '**Darius I:** the terrace, the first parts of the Treasury, and the beginning of the Apadana, the Tachara and the Tripylon. The excavation report dates the first Treasury to between 511 and 507 BC (pp. 40-41). The Tripylon was finished at the end of his life or early in his son\'s reign.',
+          '**Xerxes:** the completion of the Apadana and the Tachara, the Gate of All Nations, the Hadish, the harem, the northern part of the Treasury, and the start of the Hall of a Hundred Columns (pp. 41-42).',
+          '**Artaxerxes I:** the completion of the Hall of a Hundred Columns, known from its own foundation tablet (p. 129). He also finished a palace that his father had begun, but where it stood is not certain (p. 281).',
+          '**Artaxerxes II:** all he left here is a tomb, usually taken to be the southern one on the mountain.',
+          '**Artaxerxes III:** the carvings, and perhaps the whole, of the Tachara\'s western stair, a front that belonged to Palace G, and most probably the northern tomb (p. 43). [Livius](https://www.livius.org/articles/place/persepolis/) also gives him the Hall of Thirty-two Columns and the start of the Unfinished Gate; for the gate the excavation report names no king.',
+          '**Darius III:** the unfinished tomb, 500 metres south of the terrace. This tomb and the Unfinished Gate are unfinished in this state too, because they never were completed.',
+          'In the middle of the Apadana\'s stairs stand guards, not the king. The audience scene that was first there was taken out in antiquity and set up in the Treasury; [nobody knows why](https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-apadana-north-stairs-central-relief/). In this state both reliefs are in the Treasury.',
+          '**Probably not of this time:** Palace H in the south-western corner and the columned pavilion below it. The author of the report believes that Palace H was put together from the stones of other palaces after Persepolis had been destroyed, and perhaps never finished, and that the pavilion could only be built once the fortification at that corner had fallen (pp. 43, 264, 279). [Livius](https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-palace-of-artaxerxes/) takes the same spot for the palace of Artaxerxes I, and the report itself mentions an older level below. For now the scene shows both buildings whole; look at them with doubt.',
+        ],
+      },
+    },
+  ],
+
+  known: [
+    {
+      fa: '**نقشه و اندازهٔ بناها.** دیوارها، ستون‌ها، درگاه‌ها، پنجره‌ها و پله‌های کاخ‌ها از نقشه‌ها و برش‌های [گزارش کاوش سال ۱۹۵۳](https://archive.org/details/oip68) گرفته شده است: برای نمونه پلکان بزرگ با ۱۱۱ پله در هر سو، ستون‌های آپادانا با بلندی کمی بیش از ۱۹ متر، و تالار صدستون با ضلع درونی ۶۸٫۵ متر. جای هر بنا بر صفه با تصویر ماهواره‌ای و نقشهٔ آزاد OpenStreetMap سنجیده شده و خطای آن در بیشتر جاها یکی دو متر است.',
+      en: '**Plans and sizes.** The walls, columns, doorways, windows and steps of the palaces come from the plans and sections of the [1953 excavation report](https://archive.org/details/oip68): the Great Stairway with 111 steps on each side, the Apadana\'s columns, a little over 19 metres high, the Hall of a Hundred Columns, 68.5 metres square inside. Each building\'s place on the terrace was checked against satellite pictures and OpenStreetMap; in most places it is right to a metre or two.',
+    },
+    {
+      fa: '**آرامگاه‌ها.** اندازهٔ نماها، اتاق‌ها و گورها از [بررسی آرامگاه‌های شاهی، چاپ ۱۹۷۰](https://archive.org/details/oip70)، و شکل دامنه از داده‌های ارتفاعی ماهواره‌ای است.',
+      en: '**The tombs.** The sizes of the fronts, chambers and graves come from the [survey of the royal tombs published in 1970](https://archive.org/details/oip70), the shape of the slope from satellite elevation data.',
+    },
+    {
+      fa: '**نقش‌ها.** چه کسی کجا ایستاده، چه پوشیده و چه در دست دارد از عکس‌ها و لوحه‌های گزارش است: هیئت‌های هدیه‌آور، نگهبانان، بزرگان، شاه با چتر، پهلوان و هیولا، شیر و گاو. خود پیکره‌ها را از نو ساخته‌ایم؛ رونوشت خط به خط سنگ اصلی نیستند.',
+      en: '**The carvings.** Who stands where, what they wear and what they carry follows photographs and the report\'s plates: the delegations with their gifts, guards, nobles, the king under his parasol, the hero and the monster, the lion and the bull. The figures themselves are modelled anew; they are not line-for-line copies of the originals.',
+    },
+    {
+      fa: '**رنگ‌ها.** نقش‌های تخت جمشید رنگین بودند. بر بسیاری از آن‌ها ردی از رنگ مانده و [پژوهشی از سال ۲۰۲۴](https://www.mdpi.com/2571-9408/7/1/1) رنگدانه‌ها را نام می‌برد: آبی مصری، آزوریت، مالاکیت، شنگرف، گل اخرا و جز آن. همین پژوهش از زمینهٔ آبی پشت پیکره‌های پلکان آپادانا و تچر و از رنگ آبی گاوهای نگهبان تالار صدستون خبر می‌دهد. ستون‌های خزانه پوششی گچی با نقش لوزی و پیچک داشتند که تکه‌هایش یافت شده است. کف سرخ تنها در تچر و خزانه دیده شده، پس تنها در همان‌ها سرخ است.',
+      en: '**The colours.** The carvings of Persepolis were painted. Traces remain on many of them, and a [study of 2024](https://www.mdpi.com/2571-9408/7/1/1) names the pigments: Egyptian blue, azurite, malachite, cinnabar, ochres and others. It also reports blue grounds behind the figures on the stairs of the Apadana and the Tachara, and blue paint on the guardian bulls of the Hall of a Hundred Columns. The Treasury\'s columns had plaster shells painted with lozenges and scrolls, of which pieces were found. Red floors are known only from the Tachara and the Treasury, so only those are red here.',
+    },
+    {
+      fa: '**درها و اسباب.** پاشنهٔ درها، ورق‌های مفرغی با گل دوازده‌پر و میخ‌های زرین‌سر در کاوش پیدا شد. شکل تخت شاه، چهارپایه، سایبان و بخورسوزها از روی نقش‌هاست. در خزانه ظرف‌های سنگی، هاون‌های سبز و ۶۵۶ لوح گلی یافتند که بسیاری‌شان در یک اتاق روی هم بود.',
+      en: '**Doors and furnishings.** Door sockets, bronze sheets with twelve-petalled rosettes and gold-headed nails were found in the excavation. The shape of the throne, footstool, canopy and censers comes from the carvings. In the Treasury the excavators found stone vessels, green mortars and 656 clay tablets, many of them heaped in one room.',
+    },
+    {
+      fa: '**تیر و بام.** بلندی تیرهای سقف در تچر و هدیش از بریدگی‌های جرزهای سنگی‌شان به دست می‌آید. در تالار صدستون خاکستر سدر بر کف مانده بود و همین نشان می‌دهد سقف از چوب سدر بوده است.',
+      en: '**Beams and roofs.** The height of the roof beams in the Tachara and the Hadish can be read from the cuttings in their stone corner piers. Cedar ash lay on the floor of the Hall of a Hundred Columns, which tells us that its roof was of cedar.',
+    },
+  ],
+
+  assumed: [
+    {
+      fa: '**بلندی دیوارها، بام‌ها و برج‌ها.** از دیوارهای خشتی چیزی به بلندی نخستین نمانده است. بام آپادانا را از بلندی ستون‌ها حساب کرده‌ایم (حدود ۲۳ متر بالاتر از حیاط)، ولی ستبری بام، کنگره‌ها و سه متر بلندی بیشتر برج‌ها حدس است. در دروازهٔ ملل ستون‌ها اندازه‌گیری شده‌اند و بلندی دیوار و بام از ماست. در کاخ سه‌دروازه، پادگان و خانه‌های دشت تقریباً هیچ بلندی‌ای سند ندارد.',
+      en: '**The height of walls, roofs and towers.** No mud-brick wall stands to its first height. The Apadana\'s roof is worked out from its columns, about 23 metres over the court, but the thickness of the roof, the battlements and the extra three metres of the towers are a guess. At the Gate of All Nations the columns were measured; the height of wall and roof is ours. In the Tripylon, the garrison and the houses of the plain almost no height is documented.',
+    },
+    {
+      fa: '**باروها.** گزارش بلندی باروی خشتی را ۱۰ تا ۱۵ متر بالاتر از لبهٔ صفه می‌داند (ص ۶۲). ما نیز در همین حدود ساخته‌ایم، ولی شکل کنگره‌ها، اتاق‌های بالای آن و دری که در باروی شرقی به سوی آرامگاه‌ها باز می‌شود حدس است. نشان چنین گذری را کسی نیافته است.',
+      en: '**The fortifications.** The report puts the mud-brick wall at 10 to 15 metres above the terrace\'s edge (p. 62), and ours is about that high. The form of its battlements, the rooms at its top and the gate through the eastern wall toward the tombs are a guess; nobody has found such a passage.',
+    },
+    {
+      fa: '**رنگ در جاهایی که ردی نمانده.** زمینهٔ آبی پلکان‌های هدیش و سه‌دروازه از روی آپادانا و تچر است. جامهٔ نگهبانان را از کمانداران آجرلعابی شوش گرفته‌ایم. رنگ پوست، سرستون‌ها، ستون‌های چوبی تچر و نوارهای رنگین دیوار تالارها از ماست. گزارش سال ۱۹۵۳ هنوز مطمئن نبود که زمینهٔ نقش‌ها رنگ داشته است (ص ۸۲)؛ ما از پژوهش تازه‌تر پیروی کرده‌ایم.',
+      en: '**Colour where no trace is left.** The blue grounds on the stairs of the Hadish and the Tripylon follow the Apadana and the Tachara. The guards\' robes follow the glazed-brick archers of Susa. The colours of skin, capitals, the Tachara\'s wooden columns and the painted bands on the halls\' walls are ours. The 1953 report was not yet sure that the grounds of the carvings were painted (p. 82); we follow the later study.',
+    },
+    {
+      fa: '**اندود دیوارها.** سفیدی بیرون کاخ‌ها و سرخی درون دروازه و آپادانا بر پایهٔ تکه‌های اندود تخت جمشید در موزه‌هاست، ولی جای پیدا شدن آن تکه‌ها ثبت نشده است. در خزانه و حرم‌سرا اندود خاکستری مایل به سبز بر خود دیوارها دیده شده است.',
+      en: '**The plaster.** The white outside of the palaces and the red inside the Gate and the Apadana rest on pieces of plaster from Persepolis in museums, but where on the site those pieces were found was not recorded. In the Treasury and the harem the greenish-grey plaster was seen on the walls themselves.',
+    },
+    {
+      fa: '**آجرهای لعابی.** نوار گل‌ها بر بالای دیوارها از روی آجرهای لعابی شوش کشیده شده است. تکه‌هایی از آجر لعابی در تخت جمشید هم یافته‌اند، اما طرح کامل و جای دقیقش را نمی‌دانیم.',
+      en: '**The glazed bricks.** The band of rosettes at the top of the walls is drawn after the glazed bricks of Susa. Pieces of glazed brick were found at Persepolis too, but the whole design and its exact place are not known.',
+    },
+    {
+      fa: '**جای اسباب، پرده‌ها و فرش‌ها.** نوع هر چیز پشتوانه‌ای دارد: نقش‌ها، یافته‌های کاوش، قالی پازیریک یا نوشته‌های کهن. اما اینکه تخت شاه، فرش، نیمکت یا پرده در کجای تالار بوده و چه رنگی داشته حدس ماست. آتشدان‌ها و مشعل‌ها هم همین‌گونه‌اند؛ تنها در یک اتاق حرم‌سرا سوراخ‌هایی در دیوار هست که شاید جای مشعل بوده است.',
+      en: '**The place of furniture, hangings and carpets.** Each kind of thing has some support: the carvings, finds from the excavation, the Pazyryk carpet or ancient texts. But where in a hall the throne, a carpet, a couch or a curtain was, and in what colour, is our guess. The same goes for braziers and torches; only one room of the harem has holes in the wall that may have held torches.',
+    },
+    {
+      fa: '**آدم‌ها.** جامهٔ پارسی و مادی و نیزهٔ نگهبانان از نقش‌هاست. شمار آدم‌ها و جای ایستادنشان حدس است. تخت شاه را خالی گذاشته‌ایم و در حرم‌سرا کسی را نگذاشته‌ایم، چون هیچ سندی نمی‌گوید چه کسی کجا بوده است.',
+      en: '**The people.** The Persian and Median dress and the guards\' lances come from the carvings. How many people there were and where they stood is a guess. The throne is left empty and nobody is shown in the harem, because no source says who was where.',
+    },
+    {
+      fa: '**کاخ‌های کم‌شناخته.** از کاخ D تنها یک آستانه، رد یک دیوار و دو ته‌ستون مانده است؛ بنای کامل آن کم‌اعتمادترین بخش این حالت است و از روی تچر ساخته شده. از کاخ G تنها سکو و نمای جنوبی را ساخته‌ایم، زیرا از خود بنا چیزی نمی‌دانیم. نیمهٔ شرقی کاخ سه‌دروازه را آب شسته بود و قرینهٔ نیمهٔ غربی است.',
+      en: '**The least known palaces.** Of Palace D only a sill, the trace of a wall and two column bases remain; its complete building, modelled on the Tachara, is the least certain part of this state. Of Palace G only the platform and southern front are built, for nothing is known of the building itself. The eastern half of the Tripylon had been washed away and mirrors the western half.',
+    },
+    {
+      fa: '**خانه‌های دشت جنوبی.** نقشه‌شان را از پی‌هایی که در تصویر ماهواره‌ای پیداست برداشته‌ایم. گزارش کاوش این خانه‌ها را نخوانده‌ایم، پس بلندی، کاربرد و تاریخ هر یک نامطمئن است.',
+      en: '**The houses of the southern plain.** Their plans are traced from the footings visible on satellite pictures. We have not read an excavation report on them, so their heights, use and dates are uncertain.',
+    },
+    {
+      fa: '**ویرانهٔ امروز هم حدس‌هایی دارد.** سنگ‌های افتاده، شکستگی‌ها، لکه‌ها، بوته‌ها و درختان از نظر نوع و تراکم به عکس‌ها می‌مانند، ولی یک‌به‌یک در جای واقعی خود نیستند. ویترین‌های موزه هم تنها از نظر نوع اشیا درست‌اند.',
+      en: '**Today\'s ruin holds guesses too.** Fallen stones, breaks, stains, bushes and trees match the photographs in kind and density, but not one by one in their real places. The museum\'s cases are right only in the kind of objects they hold.',
+    },
+  ],
+
+  missing: [
+    {
+      fa: '**متن نوشته‌ها.** جای بیشتر کتیبه‌ها ساده مانده یا با نشانه‌هایی ناخوانا پر شده است. تا متنی نشانه به نشانه با اصل سنجیده نشود آن را نمی‌نویسیم. قاب‌های خالی پلکان سه‌دروازه اما در واقعیت هم خالی بودند.',
+      en: '**The words of the inscriptions.** Most inscription panels are left plain or filled with unreadable signs. We write no text until it has been checked sign by sign against the original. The blank panels on the Tripylon\'s stair, though, were blank in reality.',
+    },
+    {
+      fa: '**خندق و بخشی از باروها.** پشت باروی شرقی خندقی بود که هم دفاعی بود و هم سیلاب کوه را می‌برد (ص ۲۱۱). هنوز ساخته نشده، چون باید دامنهٔ کوه را از نو برید. باروی گوشهٔ پست جنوب غربی هم نیست؛ گزارش در بودنش تردید ندارد (ص ۴۳ و ۶۲). در حالت امروز چند تپهٔ برج‌های شرقی و برجی از صفه که زیر محوطهٔ کنونی جنوب مانده نشان داده نشده است.',
+      en: '**The moat and part of the fortifications.** Behind the eastern wall ran a moat, for defence and to carry off the mountain\'s floods (p. 211). It is not built yet, because the slope would have to be cut anew. The fortification of the low south-western corner is missing too, though the report has no doubt that it existed (pp. 43, 62). In today\'s state some of the eastern tower mounds are missing, and so is the bastion that lies under the present yard in the south.',
+    },
+    {
+      fa: '**راه‌آب‌های زیر صفه.** شبکه‌ای از کانال‌های سنگی زیر بناها می‌گذرد. در صحنه تنها یک چالهٔ شبکه‌دار و یک آبراه سرپوشیده پیداست.',
+      en: '**The drains under the terrace.** A network of stone channels runs beneath the buildings. The scene shows only one grated pit and one covered drain.',
+    },
+    {
+      fa: '**شهر و دشت در روزگار آبادی.** صفه تنها نبود. در پای آن بناهای دیگری یافته‌اند و باید خانه‌ها، باغ‌ها، راه‌ها، کشتزارها و جوی‌هایی هم بوده باشد، ولی نقشه‌ای از آن‌ها نداریم. برای همین دشت در حالت کامل جز چند بنای جنوبی خالی است. این خالی بودن نشانهٔ نادانسته‌هاست، نه نشانهٔ بیابان.',
+      en: '**The town and the plain in their time.** The terrace did not stand alone. Other buildings have been found at its foot, and there must have been houses, gardens, roads, fields and channels as well, but we have no plan of them. That is why the plain is empty in the complete state, except for a few buildings in the south. The emptiness stands for what is not known, not for a desert.',
+    },
+    {
+      fa: '**زمین‌های ناشناخته.** همهٔ محوطه کاویده نشده است. کاوشگران دههٔ ۱۳۱۰ تنها بخشی از باروی شرقی را کندند (ص ۲۰۶ تا ۲۱۲)، کاخ D را در یک جا آزمودند (ص ۲۶۹) و نگهبان‌خانه‌های تالار صدستون را فقط با گمانه دنبال کردند. از پشته‌های کوتاهی که ۵۰ تا ۱۰۰ متر در غرب صفه‌اند نه کاربردی می‌دانستند و نه تاریخی (ص ۵۵). دو بنای دیگر در دشت جنوبی زیر خاک‌اند و روی نقشه «ساخته‌نشده» آمده‌اند. نبودن چیزی در این جاها به معنای خالی بودنشان نیست.',
+      en: '**Ground nobody knows.** The site has not been dug everywhere. The excavators of the 1930s opened only one section of the eastern fortification (pp. 206-212), tested Palace D in one place (p. 269) and followed the guardrooms of the Hall of a Hundred Columns by trenches alone. Of the low mounds 50 to 100 metres west of the terrace they knew neither purpose nor date (p. 55). Two more buildings on the southern plain lie under earth and are marked "not built" on the map. Where nothing is shown in such places, it does not mean that nothing was there.',
+    },
+    {
+      fa: '**جزئیات سرستون‌ها و جامه‌ها.** برخی سرستون‌ها، از جمله در تالار سه‌دروازه و ایوان تالار صدستون، سر انسان داشتند و اینجا گاو ساده‌اند. ردای چین‌دار پارسی بر تن آدم‌ها هنوز ساده است و جامهٔ هر یک از ملت‌ها تنها در نوع خود درست است.',
+      en: '**Details of capitals and dress.** Some capitals, among them those of the Tripylon\'s hall and of the portico of the Hall of a Hundred Columns, had human heads; here they are plain bulls. The pleated Persian robe on the people is still plain, and the dress of each nation is right only in its kind.',
+    },
+    {
+      fa: '**درون بناهای فرعی.** اتاق‌های پادگان، تالار سی‌ودو ستون، باروها، و برج‌ها و انبارهای آپادانا در حالت کامل بیشتر خالی‌اند، زیرا هنوز به آن‌ها نرسیده‌ایم، نه برای آنکه خالی بوده باشند.',
+      en: '**Inside the lesser buildings.** The rooms of the garrison, the Hall of Thirty-two Columns, the fortifications, and the Apadana\'s towers and stores are mostly bare in the complete state because we have not got to them yet, not because they were empty.',
+    },
+    {
+      fa: '**چیزهای کوچک امروز.** همهٔ نیمکت‌ها، تابلوها و شیشه‌های محافظ، بخش دور پارکینگ و دروازهٔ بلیت هنوز نیست.',
+      en: '**Small things of today.** Not every bench, board and protective glass is there, nor the far side of the car park and the ticket gates.',
+    },
+  ],
+};

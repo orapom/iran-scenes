@@ -140,19 +140,21 @@ image URL column. Elevation data, plans and published reconstructions are listed
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
-| Excavation report, *Persepolis I: Structures, Reliefs, Inscriptions* (1953) | not recorded | text, the stairway and gate chapter, the Apadana chapter and its table of column heights, the reconstructed plan of stair and gate (1:600), the gate's extant remains (1:300), the west doorway's elevation (1:100): grade A facts in NOTES.md |
-| SRTM 1 arc-second elevation data (public domain) | not recorded (fetched through a public elevation API) | Kuh-e Rahmat and the plain (`dem.js`, 2255 points on a 100 × 125 m grid) |
+| Excavation report, Persepolis I: Structures, Reliefs, Inscriptions (1953), the main source; "the report" in the texts of this page | https://archive.org/details/oip68 | its own dating of every building (pp. 39-43, 129, 223, 279-282); text, the stairway and gate chapter, the Apadana chapter and its table of column heights, the reconstructed plan of stair and gate (1:600), the gate's extant remains (1:300), the west doorway's elevation (1:100): grade A facts in NOTES.md |
+| SRTM 1 arc-second elevation data (public domain), read through a public elevation service | https://www.opentopodata.org/ | Kuh-e Rahmat and the plain (`dem.js`, 2255 points on a 100 × 125 m grid) |
 | Satellite imagery (tile service) | https://server.arcgisonline.com/ | terrace outline, stair niche, gravel and paving, column shadows (grade B) |
 | An 1840s measured plan of the plateau; a 1900s sketch plan with a scale in feet | not recorded | terrace outline cross-check |
 | 360° panorama tour of the site (look only) | https://www.panoman.ir/vt/shiraz/persepolis/index.html | views from the terrace |
 | Online reconstruction of the complete site (look only) | https://persepolis.getty.edu/?locale=fa | the complete state, by comparison |
-| 3D scans of reliefs (their licences do not allow use: depth and the head's measures compared on 21 December 2026; no outline in the scene comes from them) | https://sketchfab.com/3d-models/persepolis-achaemenid-immortal-1089033c7c , https://sketchfab.com/3d-models/relief-detail-head-b517d6a992 , https://sketchfab.com/3d-models/relief-of-north-stairs-of-apadana-persepolis-3cbaa2ba12864556b330049e3e2c0a32 , https://sketchfab.com/3d-models/lion-vs-bull-relief-apadana-staircase-732d6e90be124e1a8ffc209eb3c49da2 | relief depth and head proportions |
+| 3D scans of reliefs (their licences do not allow use: depth and the head's measures compared on 21 December 2026; no outline in the scene comes from them) | https://sketchfab.com/3d-models/persepolis-achaemenid-immortal-1089033c7c https://sketchfab.com/3d-models/relief-detail-head-b517d6a992 https://sketchfab.com/3d-models/relief-of-north-stairs-of-apadana-persepolis-3cbaa2ba12864556b330049e3e2c0a32 https://sketchfab.com/3d-models/lion-vs-bull-relief-apadana-staircase-732d6e90be124e1a8ffc209eb3c49da2 | relief depth and head proportions |
+| Persepolis III: The Royal Tombs and Other Monuments (1970), "the tomb survey" | https://archive.org/details/oip70 | plans, sections and plates of the two finished tombs and the unfinished one; whose they are (p. 107) |
+| Livius, "Persepolis" and its pages on single buildings (online encyclopedia of ancient history; read 23 Dec 2026) | https://www.livius.org/articles/place/persepolis/ https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-hall-of-32-columns/ https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-unfinished-gate/ https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-palace-of-artaxerxes/ https://www.livius.org/articles/place/persepolis/persepolis-photos/persepolis-apadana-north-stairs-central-relief/ | the building phases king by king, the taking and burning of 330 BC, the audience reliefs moved to the Treasury |
 | Persepolis (encyclopedia article) | https://en.wikipedia.org/wiki/Persepolis | history: founding, 330 BC, excavations from 1930, UNESCO 1979 |
-| Apadana; Gate of All Nations (encyclopedia articles) | https://en.wikipedia.org/wiki/Apadana , https://en.wikipedia.org/wiki/Gate_of_All_Nations | history: builders of the hall and the gate |
+| Apadana; Gate of All Nations (encyclopedia articles) | https://en.wikipedia.org/wiki/Apadana https://en.wikipedia.org/wiki/Gate_of_All_Nations | history: builders of the hall and the gate |
 | UNESCO World Heritage listing | https://whc.unesco.org/en/list/114 | inscription as a World Heritage Site |
 | Apadana (encyclopedia article) | https://en.wikipedia.org/wiki/Apadana | complete Apadana: plan, towers, cedar roof, doorways (look only) |
 | Susa (encyclopedia article on Iranian history) | https://www.iranicaonline.org/?p=5664 | glazed brick friezes and the cedar named in the foundation texts (analogy) |
-| An Achaemenid god in colour (journal article, open access) | https://www.mdpi.com/2571-9408/7/1/1 | paint on Persepolis reliefs: traces, pigments (why paint is kept off) |
+| An Achaemenid god in colour (journal article, open access) | https://www.mdpi.com/2571-9408/7/1/1 | paint on Persepolis reliefs: traces, pigments: the colours of the complete state |
 | Pigment analysis of Persepolis fragments (museum repository) | https://repository.si.edu/server/api/core/bitstreams/689a5c45-596f-49ff-be33-8f422fa625cd/content | hematite red on plaster and floor fragments (the hall's red) |
 | Griffin capital at Persepolis (university page) | https://web.stanford.edu/group/archaeolog/cgi-bin/archaeolog/2008/10/21/achaemenid-persian-griffin-capital-at-persepolis/ | the horned lion-griffin impost; its place in the building open |
 | Excavation pages and guide (institute) | https://isac.uchicago.edu/sites/default/files/uploads/shared/docs/oic21.pdf | the Apadana's plan, towers and doorways |
@@ -166,8 +168,8 @@ For `src/scenes/persepolis-site/sitemap.js`; the fit and what is drawn from what
 | OpenStreetMap contributors, ODbL 1.0: ways 95531795 (terrace), 95531814 (Hall of a Hundred Columns), 95531793 (Tripylon), 95531822 (Tachara), 95531811 (Palace G; named otherwise there), 95531809 (Hadish), 95531800 (Palace H; named otherwise there), 95531815 (Harem), 95531805 (museum), 95531781 (Treasury), 95531787 (garrison quarters), 435001961 (Unfinished Gate), 1274042324 (Army Road, its east end), 381502517 (shelter roofs), 95531791 (north tomb), 630479661 (south tomb, place only), 304030905, 381502497, 381502499, 632117040, 304030907 (visitor buildings, ticket office, hotel); for the fit: 95531785 (Great Stairway), 95531813 (gate), 95531802 (Apadana) | https://www.openstreetmap.org/way/95531795 (and so on, by id) | the outlines of the terrace and of what is not built yet; the corners the scene is fitted to |
 | OpenStreetMap contributors, ODbL 1.0: ways 27923085, 80772913, 381502522, 381502527, 381502540, 381502545, 381502554, 381502565, 381502568, 381502570, 381502579, 381502580, 381502589, 381502595, 381502603, 381502612, 381502616, 381502635, 402016164, 435002295, 435002297, 435002298, 531427600, 531427601; node 5968508778 (the griffin capitals' board) | https://www.openstreetmap.org/ | paths, steps, the car park; the griffin capitals' place |
 | Satellite imagery (tile service, zoom 18, 0.52 m per pixel), looked at and traced only | https://server.arcgisonline.com/ | the rooms along Army Road, the double wall, the north and east fortifications, the hundred-column portico and court, the Hall of Thirty-two Columns, Palace D, the rooms by the Tripylon and north of the Harem, the cistern, the south and the unfinished tombs, the ruins on the southern plain, two shelters (±2 m) |
-| Excavation report (1953) and `src/scenes/persepolis-site/PLAN.md` | see "Other sources" | the plan of the built parts, the platforms' levels |
-| SRTM 1 arc-second (public domain), as sampled in `dem.js` | see "Other sources" | the heights of the plain and of the tombs' ledges |
+| Excavation report (1953) and the measurements taken from it (`src/scenes/persepolis-site/PLAN.md`) | https://archive.org/details/oip68 | the plan of the built parts, the platforms' levels |
+| SRTM 1 arc-second (public domain), as sampled in `dem.js` | https://www.opentopodata.org/ | the heights of the plain and of the tombs' ledges |
 
 ## The tombs on the mountain
 Look only, never shipped; paths are under `refs/`. All found 2026-12-22.
@@ -397,15 +399,23 @@ Looked at only. The excavation plans were measured; no outline was taken off a p
 | oip-text/oip68.txt | https://archive.org/details/oip68 | https://archive.org/stream/oip68/oip68_djvu.txt | publisher's open scan, its text | 2026-12-23 | the 1953 report: pp. 159 f. (doors, floors), 255-263 (the harem) |
 
 ## The rest of the terrace (23 Dec 2026)
-- The 1953 excavation report's pocket plan of the whole terrace (fig. 21): https://archive.org/download/oip68/page/leaf608.jpg; the eastern fortification 1:200 (fig. 82): https://archive.org/download/oip68/page/leaf253.jpg (publisher's open scans, looked at only).
-- Satellite imagery at zoom 20, turned to the terrace axes: footings of the garrison, both fortifications, the Apadana's towers, the southern houses, the tent city, the buildings of today (traced, ±0.4 to 2 m).
-- OpenStreetMap contributors, ODbL 1.0: the hotel, the visitors' buildings, the shelter over the Tachara's reliefs, the griffin capital's place.
+
+| Source | URL | What it gave |
+|---|---|---|
+| The 1953 excavation report's pocket plan of the whole terrace (fig. 21; publisher's open scan, looked at only) | https://archive.org/download/oip68/page/leaf608.jpg | the garrison, the fortifications, the courts, the Apadana's towers and stores |
+| The same report's plan of the eastern fortification 1:200 (fig. 82) | https://archive.org/download/oip68/page/leaf253.jpg | the eastern tower, its curtains, the garrison's houses |
+| Satellite imagery at zoom 20, turned to the terrace axes (traced, ±0.4 to 2 m) | https://server.arcgisonline.com/ | footings of the garrison, both fortifications, the Apadana's towers, the southern houses, the tent city, the buildings of today |
+| OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/ | the hotel, the visitors' buildings, the shelter over the Tachara's reliefs, the griffin capital's place |
 
 ## Paint, furniture and people of the complete state (23 Dec 2026)
 Read, nothing copied; which page holds which claim: NOTES.md, "Paint, furniture and people".
-- The 1953 excavation report's text (oip-text/oip68.txt, above): paint, floors, doors, fittings, stores, guards.
-- "An Achaemenid God in Color", Heritage 2024, 7(1), 1: https://www.mdpi.com/2571-9408/7/1/1 (open access, CC BY): pigments of the Hundred Columns' winged figure, the bulls, the stairs' blue grounds.
-- The Deipnosophists, vol. 3, translation of 1854, public domain: https://www.gutenberg.org/ebooks/66508 (book 12, the Persian court).
-- Esther 1:6, versions side by side (seen as search extracts): https://biblehub.com/esther/1-6.htm
-- The Pazyryk carpet: https://citizendium.org/wiki/Pazyryk_Carpet and https://en.wikipedia.org/wiki/Persian_carpet (seen as search extracts only).
-- Not read, wanted: the 2010s monograph on the colour of Persepolis; the 1984 pigment analyses in Studies in Conservation; the 2016 study of the red floors in Heritage Science 4:3.
+
+| Source | URL | What it gave |
+|---|---|---|
+| The 1953 excavation report's text (oip-text/oip68.txt, above) | https://archive.org/stream/oip68/oip68_djvu.txt | paint, floors, doors, fittings, stores, guards |
+| "An Achaemenid God in Color", Heritage 2024, 7(1), 1 (open access, CC BY) | https://www.mdpi.com/2571-9408/7/1/1 | pigments of the Hundred Columns' winged figure, the bulls, the stairs' blue grounds |
+| The Deipnosophists, vol. 3, translation of 1854, public domain | https://www.gutenberg.org/ebooks/66508 | book 12, the Persian court |
+| Esther 1:6, versions side by side (seen as search extracts) | https://biblehub.com/esther/1-6.htm | hangings, couches and cloth at the court of Susa |
+| The Pazyryk carpet (two encyclopedia pages, seen as search extracts only) | https://citizendium.org/wiki/Pazyryk_Carpet https://en.wikipedia.org/wiki/Persian_carpet | the kind of carpet |
+
+Not read, wanted: the 2010s monograph on the colour of Persepolis; the 1984 pigment analyses in Studies in Conservation; the 2016 study of the red floors in Heritage Science 4:3.
