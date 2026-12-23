@@ -13,7 +13,7 @@ export function labels(v, host) {
   const tags = M.floors.length > 1 ? M.floors.map((f, i) => { const b = model.items.filter((it) => it.f === i && (i || it.kids.length)); return b.length ? { f: i, b, el: make(f.name.fa, f.name.en, 'sm-n-tag') } : null; }).filter(Boolean) : [];   // each floor's name beside it when they are pulled apart
   // the panel's own buttons, title and floor list: no name goes under them
   let busy = [], busyAt = ''; const taken = () => { const k = v.size.join(); if (k !== busyAt) { busyAt = k; const o = host.getBoundingClientRect(); busy = [...host.parentElement.querySelectorAll('.sm-floors, .sm-title, .sm-top .sm-b, .sm-dial, .sm-zoom .sm-b, .sm-key, .sm-scale')].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]); } return busy; };
-  let sized = false;
+  let sized = false; const shown = [];   // the names that stand on the map now: [area, box]
   const size = () => { if (sized || !box.offsetParent) return; for (const l of L) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; } sized = L.every((l) => l.w); };
   const vis = (l, on) => { if (l.on !== on) { l.on = on; l.el.style.opacity = on ? 1 : 0; } };
   function full(hot = -9) {   // after each drawing of the full map
@@ -24,8 +24,8 @@ export function labels(v, host) {
       if (!on) { vis(l, false); continue; }
       const p = l.at || model.spot(l.i, v.apart > 0.3), y = p[1] + (it ? v.liftOf(it.f) : 0), [x, sy, ok] = v.project(p[0], y, p[2]), px = l.s / v.cam.span * Math.min(W, H); cand.push({ l, x, y: sy, ok, px, pr: (l.i === hot ? 1e9 : 0) + px * (it ? (it.a.built ? 1.3 : 1) * (MAIN[it.a.kind] || 1) ** 0.5 : 1) });
     }
-    cand.sort((a, b) => b.pr - a.pr);
-    for (const c of cand) { const { l } = c, w = (l.w || 60) / 2 + 3, h = l.h || 28, b = [c.x - w, c.y - h + 2, c.x + w, c.y + 4]; const on = c.ok && (c.px > 24 || l.i === hot) && b[0] > -10 && b[2] < W + 10 && b[1] > 0 && b[3] < H && !kept.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]); vis(l, on); if (on) { kept.push(b); l.el.style.transform = `translate(${(c.x - w + 3).toFixed(1)}px,${(c.y - h + 2).toFixed(1)}px)`; l.el.classList.toggle('sm-n-hot', l.i === hot); } }
+    cand.sort((a, b) => b.pr - a.pr); shown.length = 0;
+    for (const c of cand) { const { l } = c, w = (l.w || 60) / 2 + 3, h = l.h || 28, b = [c.x - w, c.y - h + 2, c.x + w, c.y + 4]; const on = c.ok && (c.px > 24 || l.i === hot) && b[0] > -10 && b[2] < W + 10 && b[1] > 0 && b[3] < H && !kept.some((k) => b[0] < k[2] && b[2] > k[0] && b[1] < k[3] && b[3] > k[1]); vis(l, on); if (on) { kept.push(b); if (l.i >= 0) shown.push([l.i, b]); l.el.style.transform = `translate(${(c.x - w + 3).toFixed(1)}px,${(c.y - h + 2).toFixed(1)}px)`; l.el.classList.toggle('sm-n-hot', l.i === hot); } }
   }
 
   // ---------------------------------------------------------------- the corner map's rim
@@ -48,5 +48,5 @@ export function labels(v, host) {
     }
   }
   const inside = (it, me) => { const [e, n] = model.fromXZ(me.x, me.z), P = it.P; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > n) !== (P[j][1] > n) && e < (P[j][0] - P[i][0]) * (n - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-  return { full, mini, hideRim() { rim.hidden = true; }, destroy() { box.remove(); rim.remove(); } };
+  return { full, mini, at: (x, y) => { for (const [i, b] of shown) if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return i; return -1; }, hideRim() { rim.hidden = true; }, destroy() { box.remove(); rim.remove(); } };
 }

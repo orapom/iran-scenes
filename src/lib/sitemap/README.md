@@ -59,7 +59,7 @@ defaults), `model.js` (the meshes), `region.js` (plans cut and joined), `solids.
 ## Keeping it current
 
 Every pass updates the `built` flags (and adds areas) in the same commit as the scene: a part that becomes walkable
-gets `built: true` and a `goto`; a part planned but not built stays on the map as `built: false`. The CHANGELOG says
+gets `built: true` and a `goto`; one of which only the outside or the floor stands gets `built: 'shell'`; a part planned but not built stays on the map as `built: false`. The CHANGELOG says
 what the map gained.
 
 ## Format
@@ -80,7 +80,8 @@ export const sitemap = {
     kind: 'court',             // building room hall iwan court garden terrace stair street path water roof tower wall gate hill park area
     floor: 'g',                // a floor id, a list of them, or '*' (every floor)
     poly: [[x, z], ...],       // or [[lat, lon], ...] with coords 'latlon'
-    built: true,               // false: hatched grey, "not built yet", not clickable
+    built: true,               // 'shell': only its outside or its floor is built: half-toned, says so, clickable (give it a goto);
+                               // false: hatched grey, "not built yet", not clickable
     part: 'falak-ol-aflak/gate',   // optional: the one-thing-per-file meta id of the part that builds it
     goto: { pos: [x, y, z], yaw, pitch, fly, level },   // where a click takes you; y null (or near the ground) = on foot,
                                // y well above the ground = flying; yaw 0 looks along -z, + turns left
@@ -138,6 +139,10 @@ scene's explore levels and a click also lands on the right level (`goto.level`, 
 switch to their floor when clicked.
 
 ## Changes
+
+- 23 Dec 2026: a third state, `built: 'shell'` (outside or floor only): half-toned in 3D, on relief and in the flat plan, with its own words
+  («فقط پوسته ساخته شده · shell only») and its own line in the key, which shows only on maps that use it. `true` and `false` work as before.
+- 23 Dec 2026: on the full 3D map a name counts as its area: pointing at it lights the area, a click or tap on it goes there, dragging from it moves the map.
 
 - 23 Dec 2026: floors pulled apart are framed where they are, also high up on a mountain; long floor names are cut short.
 - 23 Dec 2026: a map per era (`sitemap: (era) => ...`) and `era` on areas, paths and labels.

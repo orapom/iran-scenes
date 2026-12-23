@@ -5,18 +5,19 @@ export function input(v, el, { full, onPick, onHover, onGrow }) {
   const on = (t, f, o) => { el.addEventListener(t, f, o); off.push(() => el.removeEventListener(t, f, o)); }, rel = (e) => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const lim = (p) => ({ x: Math.min(v.model.half[0], Math.max(-v.model.half[0], p.x)), z: Math.min(v.model.half[1], Math.max(-v.model.half[1], p.z)) });
   const cur = () => ({ x: v.cam.x, y: v.cam.y, z: v.cam.z, span: v.cam.span, az: v.cam.az, tilt: v.cam.tilt });
+  const under = (x, y) => { const i = v.labels?.at(x, y) ?? -1; return i >= 0 ? i : v.hit(x, y).i; };   // a name counts as its area
   const zoom = (k, x, y) => {   // about the ground point under (x, y)
     const c = { ...cur(), span: v.want.span, x: v.want.x, z: v.want.z }, s = Math.min(v.bigSpan * 1.5, Math.max(10, c.span / k)), q = 1 - s / c.span, p = v.onPlane(x, y); v.pose({ ...lim(p ? { x: c.x + (p.x - c.x) * q, z: c.z + (p.z - c.z) * q } : c), span: s, az: v.want.az, tilt: v.want.tilt }, 0.22);
   };
   on('pointerdown', (e) => {
     began = full(); if (!began) return; const p = rel(e); ptr.set(e.pointerId, p); try { el.setPointerCapture(e.pointerId); } catch {} held = false; clearTimeout(hold);
-    if (ptr.size === 1) { moved = 0; mode = e.button === 2 || e.shiftKey || e.button === 1 ? 'turn' : 'move'; v.pose(cur()); grab = v.onPlane(...p); if (e.button === 0) hold = setTimeout(() => { if (moved < 7 && ptr.size === 1) { held = true; onPick(v.hit(...p).i, ...p, 'goal', e.pointerType); } }, 520); }
+    if (ptr.size === 1) { moved = 0; mode = e.button === 2 || e.shiftKey || e.button === 1 ? 'turn' : 'move'; v.pose(cur()); grab = v.onPlane(...p); if (e.button === 0) hold = setTimeout(() => { if (moved < 7 && ptr.size === 1) { held = true; onPick(under(...p), ...p, 'goal', e.pointerType); } }, 520); }
     else if (ptr.size === 2) { const [a, b] = [...ptr.values()]; two = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), a: Math.atan2(b[1] - a[1], b[0] - a[0]), y: (a[1] + b[1]) / 2 }; moved = 99; }
     onHover(-1);
   });
   on('pointermove', (e) => {
     if (!full()) return; const p = rel(e);
-    if (!ptr.has(e.pointerId)) { if (e.pointerType === 'mouse') { const n = performance.now(); if (n - hoverAt > 40) { hoverAt = n; onHover(v.hit(...p).i, ...p); } } return; }
+    if (!ptr.has(e.pointerId)) { if (e.pointerType === 'mouse') { const n = performance.now(); if (n - hoverAt > 40) { hoverAt = n; onHover(under(...p), ...p); } } return; }
     const o = ptr.get(e.pointerId); ptr.set(e.pointerId, p); const dx = p[0] - o[0], dy = p[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved < 5) return;
     if (ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), t = Math.atan2(b[1] - a[1], b[0] - a[0]), y = (a[1] + b[1]) / 2, k = two.d / Math.max(20, d); let r = (t - two.a) * 180 / Math.PI; if (r > 180) r -= 360; if (r < -180) r += 360; v.pose({ span: v.cam.span * k, az: v.cam.az - r, tilt: Math.max(0, Math.min(78, v.cam.tilt - (y - two.y) * 0.3)) }); two = { d, a: t, y }; return; }
     if (mode === 'turn') { v.pose({ az: v.cam.az + dx * 0.35, tilt: Math.max(0, Math.min(78, v.cam.tilt - dy * 0.3)) }); return; }
@@ -24,7 +25,7 @@ export function input(v, el, { full, onPick, onHover, onGrow }) {
   });
   const up = (e) => {
     if (!ptr.has(e.pointerId)) return; ptr.delete(e.pointerId); clearTimeout(hold); if (ptr.size) { mode = 'move'; grab = v.onPlane(...[...ptr.values()][0]); return; }
-    if (e.type === 'pointerup' && moved < 7 && !held && full()) { const p = rel(e); onPick(v.hit(...p).i, ...p, e.button === 2 ? 'goal' : 'go', e.pointerType); }
+    if (e.type === 'pointerup' && moved < 7 && !held && full()) { const p = rel(e); onPick(under(...p), ...p, e.button === 2 ? 'goal' : 'go', e.pointerType); }
   };
   on('pointerup', up); on('pointercancel', up); on('pointerleave', () => onHover(-1));
   on('click', () => { if (!full() && !began) onGrow(); });   // (a click that began on the full map has already picked)

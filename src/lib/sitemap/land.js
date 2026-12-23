@@ -35,7 +35,7 @@ export function buildLand({ M, S, land, O, half, U, K }) {
     const ring = (R) => { q.beginPath(); R.forEach((p, i) => (i ? q.lineTo(X(p[0]), Y(p[1])) : q.moveTo(X(p[0]), Y(p[1])))); q.closePath(); };
     for (const it of S.items.filter((o) => o.ground).sort((a, b) => b.A - a.A)) {
       ring(it.P); q.lineWidth = Math.max(1.5, 0.35 * s);
-      if (it.a.built) { q.globalAlpha = it.a.kind === 'park' || it.a.kind === 'hill' ? 0.55 : 0.9; q.fillStyle = css(it.a.fill || it.a.kind); q.fill(); q.globalAlpha = 0.6; q.strokeStyle = css('lineSoft'); q.stroke(); q.globalAlpha = 1; } else {
+      if (it.a.built) { q.globalAlpha = it.a.kind === 'park' || it.a.kind === 'hill' ? 0.55 : 0.9; q.fillStyle = css(it.a.fill || it.a.kind); q.fill(); if (it.a.built === 'shell') { q.globalAlpha = 0.45; q.fillStyle = css('none'); q.fill(); } q.globalAlpha = 0.6; q.strokeStyle = css('lineSoft'); q.stroke(); q.globalAlpha = 1; } else {
         q.save(); q.clip(); q.strokeStyle = css('none'); q.globalAlpha = 0.4; q.lineWidth = Math.max(1, 0.22 * s); q.beginPath(); const xs = it.P.map((p) => X(p[0])), ys = it.P.map((p) => Y(p[1])), a = Math.min(...xs), b = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), st = Math.max(7, 2.2 * s); for (let t = a - (y1 - y0); t < b; t += st) { q.moveTo(t, y1); q.lineTo(t + (y1 - y0), y0); } q.stroke(); q.restore();
         q.globalAlpha = 0.8; q.setLineDash([8, 6]); q.strokeStyle = css('none'); ring(it.P); q.stroke(); q.setLineDash([]); q.globalAlpha = 1; }
     }

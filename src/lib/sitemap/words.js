@@ -1,7 +1,7 @@
 // The map's words, Persian first, English second; and small helpers for text.
 export const T = {
   map: 'نقشه', mapEn: 'Site map', grow: 'بزرگ کردن نقشه · Larger map', shrink: 'کوچک کردن · Smaller', close: 'بستن نقشه · Close',
-  notBuilt: 'هنوز ساخته نشده', notBuiltEn: 'not built yet', built: 'ساخته شده', builtEn: 'built', go: 'برو به', goEn: 'Go to', goBtn: 'برو', goBtnEn: 'Go', here: 'شما اینجایید', hereEn: 'you are here', set: 'نمای صحنه',
+  notBuilt: 'هنوز ساخته نشده', notBuiltEn: 'not built yet', built: 'ساخته شده', builtEn: 'built', shell: 'فقط پوسته ساخته شده', shellEn: 'shell only', shellTip: 'فقط بیرون یا کف آن ساخته شده', shellTipEn: 'only its outside or floor is built', go: 'برو به', goEn: 'Go to', goBtn: 'برو', goBtnEn: 'Go', here: 'شما اینجایید', hereEn: 'you are here', set: 'نمای صحنه',
   floors: 'طبقه‌ها · Floors', whole: 'همه', wholeEn: 'Whole', noExplore: 'این صحنه هنوز گردش ندارد', noExploreEn: 'this scene cannot be explored yet',
   flat: 'نقشهٔ تخت از بالا · Flat plan', deep: 'نقشهٔ سه‌بعدی · 3D map', apart: 'جدا کردن طبقه‌ها · Pull the floors apart', turnN: 'شمال رو به بالا · North up', turnMe: 'چرخش با نگاه شما · Turn with you',
   goal: 'مقصد', goalEn: 'Goal', setGoal: 'مقصد کن', setGoalEn: 'Set goal', dropGoal: 'پاک کردن مقصد · Clear the goal', arrived: 'رسیدید', arrivedEn: 'you are there', parts: 'جاهای این نقشه · Places on this map',

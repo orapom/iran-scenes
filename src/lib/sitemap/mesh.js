@@ -7,7 +7,7 @@ import { tint, fillOf } from './colours.js';
 export function buffer(line = false) {
   const P = [], N = [], T = [], H = [], runs = [];
   let part = -1, role = 'building', fill = null, k = 1, from = 0;
-  const end = () => { const n = P.length / 3; if (n > from) runs.push({ from, to: n, role, fill, k }); from = n; };
+  const end = () => { const n = P.length / 3; if (n > from) runs.push({ from, to: n, role, fill, k, part }); from = n; };
   const B = {
     get empty() { return !P.length; }, get count() { return P.length / 3; },
     pen(p, r, f = null, shade = 1) { end(); part = p; role = r; fill = f; k = shade; return B; },
@@ -30,8 +30,8 @@ export function buffer(line = false) {
 }
 
 // give a mesh its colours for a theme (its triangles or lines were tagged with a role, and perhaps an own fill)
-export function paint(g, theme) {
+export function paint(g, theme, shell = null) {   // shell: the parts of which only the shell is built, half-toned
   const C = g.attributes.color, c = C.array;
-  for (const r of g.userData.runs) { const q = r.fill ? fillOf(theme, r.fill) : tint(theme, r.role); for (let i = r.from * 3; i < r.to * 3; i += 3) { c[i] = q.r * r.k; c[i + 1] = q.g * r.k; c[i + 2] = q.b * r.k; } }
+  for (const r of g.userData.runs) { let q = r.fill ? fillOf(theme, r.fill) : tint(theme, r.role); if (shell?.has(r.part)) q = q.clone().lerp(tint(theme, 'none'), 0.5); for (let i = r.from * 3; i < r.to * 3; i += 3) { c[i] = q.r * r.k; c[i + 1] = q.g * r.k; c[i + 2] = q.b * r.k; } }
   C.needsUpdate = true;
 }

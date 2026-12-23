@@ -25,8 +25,8 @@ export function plan(M, host, { state, onPick, onZoom }) {
   const order = M.areas.map((a, i) => [area2(a.P), i]).sort((p, q) => q[0] - p[0]).map((p) => M.areas[p[1]]);
   for (const a of order) {
     const g = document.createElementNS(NS, 'polygon');
-    g.setAttribute('points', pts(a.P)); g.dataset.id = a.id; g.setAttribute('class', `sm-a sm-${a.kind} ${a.built ? 'sm-built' : 'sm-not'}`); g.style.setProperty('--f', a.fill || FILL[a.kind] || FILL.area);
-    const t = document.createElementNS(NS, 'title'); t.textContent = `${a.name.fa} · ${a.name.en}${a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
+    g.setAttribute('points', pts(a.P)); g.dataset.id = a.id; g.setAttribute('class', `sm-a sm-${a.kind} ${a.built ? 'sm-built' : 'sm-not'}${a.built === 'shell' ? ' sm-shell' : ''}`); g.style.setProperty('--f', a.fill || FILL[a.kind] || FILL.area);
+    const t = document.createElementNS(NS, 'title'); t.textContent = `${a.name.fa} · ${a.name.en}${a.built === 'shell' ? ` (${T.shellTip} · ${T.shellTipEn})` : a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
     if (a.built) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${T.go} ${a.name.fa} · ${T.goEn} ${a.name.en}`); }
     a.el = g; a.span = Math.sqrt(area2(a.P)); gA.append(g);
   }

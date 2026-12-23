@@ -30,7 +30,7 @@ export function buildModel(M) {
   const topOf = (it) => it.y + it.h + (it.ground ? it.up || 0 : 0);
   const dirOf = (yaw = 0) => { const N = M.map.north || 0, a = (N * Math.PI / 180) - yaw; return [Math.sin(a), Math.cos(a)]; };   // a scene yaw → [east, north]
   const ring = (it, P) => region([P, ...it.over.map((o) => o.P)], (q) => { if (!q[0]) return false; for (let j = 1; j < q.length; j++) if (q[j]) return false; return true; });   // an outline less the courts in it
-  const trees = [], contact = [], layers = [], caps = [];
+  const shells = new Set(M.areas.flatMap((a, i) => (a.built === 'shell' ? [i] : []))), trees = [], contact = [], layers = [], caps = [];
 
   // ---------------------------------------------------------------- one floor
   for (const L of S.layers) {
@@ -184,7 +184,7 @@ export function buildModel(M) {
   return {
     group, layers, caps, meshes, items, S, U, O, K, half, plate, land: ground3, landAt: land && land.at, plateY, topAt, spot, tall: Math.max(...items.map((it) => topOf(it))) - plateY,
     toXZ: ([e, n]) => [K.X(e), K.Z(n)], fromXZ: (x, z) => [x + O[0], O[1] - z], sceneXZ: (x, z) => enToScene(M.map.north || 0, (x + O[0]) / S.k, (O[1] - z) / S.k),
-    paint(theme) { for (const g of all) paint(g, theme); ground3?.paint(theme); },
+    paint(theme) { for (const g of all) paint(g, theme, shells); ground3?.paint(theme); },
     dispose() { group.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); U.uAO.value?.dispose(); },
   };
 }

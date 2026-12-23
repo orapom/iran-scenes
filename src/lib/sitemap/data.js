@@ -64,7 +64,7 @@ export function check(map) {
     if (!KINDS.includes(a.kind)) P.push(`${a.id}: kind "${a.kind}" is not one of ${KINDS.join(', ')}`);
     for (const f of [].concat(a.floor ?? [])) if (f !== '*' && !fl.has(f)) P.push(`${a.id}: floor "${f}" is not in floors`);
     if (!(a.poly?.length >= 3)) P.push(`${a.id}: poly needs 3 points or more`);
-    if (typeof a.built !== 'boolean') P.push(`${a.id}: built must be true or false`);
+    if (typeof a.built !== 'boolean' && a.built !== 'shell') P.push(`${a.id}: built must be true, 'shell' or false`);
     if (a.built && !a.goto) P.push(`${a.id}: a built area wants goto { pos, yaw, pitch }`);
     for (const k of ['h', 'base']) if (a[k] != null && !Number.isFinite(a[k])) P.push(`${a.id}: ${k} must be a number of metres`);
     if (a.h != null && !(a.h > 0)) P.push(`${a.id}: h must be more than 0`);

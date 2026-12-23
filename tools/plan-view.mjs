@@ -30,7 +30,7 @@ try {
     g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.45)'; g.fillStyle = '#fff'; g.font = '22px sans-serif';
     for (let e = Math.ceil((mid[0] - span / 2) / step) * step; e < mid[0] + span / 2; e += step) { const [a] = P(e, 0); g.beginPath(); g.moveTo(a, 0); g.lineTo(a, u.height); g.stroke(); g.fillText(e, a + 4, 24); }
     for (let n = Math.ceil((mid[1] - span) / step) * step; n < mid[1] + span; n += step) { const [, a] = P(0, n); g.beginPath(); g.moveTo(0, a); g.lineTo(u.width, a); g.stroke(); g.fillText(n, 4, a - 4); }
-    g.lineWidth = 3; for (const a of areas) { g.strokeStyle = a.built ? '#ff2d2d' : '#2d7dff'; g.beginPath(); a.P.forEach((t, i) => g[i ? 'lineTo' : 'moveTo'](...P(...t))); g.closePath(); g.stroke(); }
+    g.lineWidth = 3; for (const a of areas) { g.strokeStyle = a.built === 'shell' ? '#ff9d2d' : a.built ? '#ff2d2d' : '#2d7dff'; g.beginPath(); a.P.forEach((t, i) => g[i ? 'lineTo' : 'moveTo'](...P(...t))); g.closePath(); g.stroke(); }
     return { hid, step, px: q, u: u.toDataURL('image/jpeg', 0.92) };
   }, { N, unit, mid, span, W, H, top, hide, areas: outline ? A.map((a) => ({ P: a.P, built: a.built })) : [] });
   if (r.error) throw new Error(r.error); writeFileSync(out, Buffer.from(r.u.split(',')[1], 'base64'));
