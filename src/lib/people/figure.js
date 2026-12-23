@@ -196,11 +196,12 @@ export function personGeometry(spec) {
   const creaseArm = (sv, th, L) => (Q.ear ? 0.0055 * Math.sin(sv * 82 + th * 1.5 + seed) * bump(sv, b.upper, 0.055) * (0.6 - 0.4 * Math.cos(th)) + 0.003 * Math.sin(sv * 60 - th * 2 + seed * 2) * bump(sv, L - 0.05, 0.05) + 0.003 * Math.sin(sv * 34 + th * 2.5) * bump(sv, b.upper * 0.5, 0.08) : 0);
   // under a skirt only what shows below it is made (no thigh pushes through): how far down the leg it begins
   const under = sk.seated || sk.pose === 'ruku' ? 0 : ['manteau', 'coat', 'tunic', 'kameez'].some((x) => parts.has(x)) ? (b.thigh + b.shin) * (sk.walk ? (Q.lean ? 0.46 : 0.42) : 0.36) : parts.has('manteauShort') ? (b.thigh + b.shin) * 0.17 : 0;
+  const skirted = parts.has('tunic') && under > 0;
   const trousers = (o) => { g.mark('trousers');   // { slot, ease, to: 'ankle'|'knee' }
     if (!under && !(sk.seated && ['manteau', 'coat', 'tunic', 'kameez', 'manteauShort'].some((x) => parts.has(x)))) LF(g, torRings(-0.16, 0.14, Math.max(3, Q.torS >> 2), (t) => garmentSec(t, () => o.ease * 0.45)), Q.torN, { slot: o.slot, closeStart: true });
     for (const s of [1, -1]) {
       const L = b.thigh + b.shin, end = o.to === 'knee' ? b.thigh + 0.05 : L + 0.005;
-      const rings = legRings(s, (sv, th) => (o.loose ? 0.014 + o.loose * Math.sin(Math.min(1, sv / (L - 0.02)) * 2.75) * (1 + 0.16 * Math.sin(th * 5 + sv * 6)) : o.ease + 0.012 * sv / L) + 0.004 * Math.sin(sv * 55 + th * 3 + seed) * (bump(sv, b.thigh, 0.07) + bump(sv, L - 0.03, 0.05)) + 0.003 * wav(th * 2, sv * 20, seed - s), under, end);
+      const rings = legRings(s, (sv, th) => (o.loose ? 0.014 + o.loose * (skirted ? 0.35 + 0.65 * sm(L * 0.545, L * 0.63, sv) : 1) * Math.sin(Math.min(1, sv / (L - 0.02)) * 2.75) * (1 + 0.16 * Math.sin(th * 5 + sv * 6)) : o.ease + 0.012 * sv / L) + 0.004 * Math.sin(sv * 55 + th * 3 + seed) * (bump(sv, b.thigh, 0.07) + bump(sv, L - 0.03, 0.05)) + 0.003 * wav(th * 2, sv * 20, seed - s), under, end);
       LF(g, rings, Q.limbN, { slot: o.slot, sw: legSw(s), capStart: under ? 0 : sk.seated || sk.pose === 'ruku' ? 0.012 : 0.05, feat: (i) => [Math.sin(i.th) * 0.07, 2 + (i.ring.s ?? 0), Math.cos(i.th) * 0.07], ao: (info) => 1 - 0.2 * bump(info.ring.s ?? 0, b.thigh, 0.05) * Math.max(0, -Math.cos(info.th)) });
       const last = rings[rings.length - 1];
       if (!Q.lean) LF(g, [last, { ...last, c: last.c.clone().addScaledVector(last.t, -0.005), k: 0.82 }], Q.limbN, { slot: o.slot, sw: legSw(s), ao: 0.5 });
@@ -243,9 +244,9 @@ export function personGeometry(spec) {
     const top = sk.spine(0.12).c.y, bot = Math.max(0.03, lerp(hipY, 0, o.to));
     const ys = []; const n = Q.drapeBody;
     for (let i = 0; i <= n; i++) ys.push(lerp(top, bot, i / n));
-    const c = sk.spine(0.1).c;
+    const c = sk.spine(0.1).c, sag = parts.has('looseTrousers') ? 0.004 + 0.2 * (1 - Math.cos(Math.PI / (Q.drapeN >> 1))) : 0;   // (a ring of few corners cuts across the round of the leg)
     drape(g, pts.filter((p) => p.y <= top + 0.02), {
-      N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: o.wrap ? (y) => 0.01 - 0.022 * (1 - sm(top - 0.02, top - 0.16, y)) : () => 0.01, loose: (y) => o.loose * sm(top, top - 0.25, y), band: 0.04,
+      N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: o.wrap ? (y) => 0.01 - 0.022 * (1 - sm(top - 0.02, top - 0.16, y)) : (y) => 0.01 + sag * sm(top - 0.1, top - 0.3, y), loose: (y) => o.loose * sm(top, top - 0.25, y), band: 0.04,
       pleat: { depth: (y) => 0.035 * sm(top - 0.1, bot, y), seed },
       feat: (p) => [p.x - c.x, p.y - sk.Pc.y + (o.front ?? 0), p.z - c.z],
       slot: o.hem ? (th, y) => (y < bot + o.hem ? SLOT.ACC : o.slot) : () => o.slot, sw: clothSw(0.95),
