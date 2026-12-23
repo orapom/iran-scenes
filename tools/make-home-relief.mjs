@@ -1,7 +1,7 @@
 // Paints the main page's relief (site/home/*.webp): the seas by depth and the ground in its own colours, Iran strongest,
 // by day (a low sun from the north-east, across the Zagros) and by night (the moon from the north-west, the towns lit), from
 // ETOPO 2022 (NOAA, public domain) and our own ground cover (site/terrain/cover-*.bin). No photograph.
-//   node tools/make-home-relief.mjs [sea|land|iran|iran2 ...]     needs cwebp; TERRAIN_CACHE as in tools/terrain-fetch.mjs
+//   node tools/make-home-relief.mjs [sea|land|land2|iran|iran2|tiles|t0..t15 ...]     needs cwebp; TERRAIN_CACHE as in tools/terrain-fetch.mjs
 // The pictures lie in the flat map's units (src/map/project.js): their corners are written to src/map/home-relief.json.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, mkdirSync, rmSync, statSync } from 'node:fs';
@@ -54,32 +54,45 @@ function unpack(name) {
   return { G, planes };
 }
 // each kind of ground in its own clear colour (nature's hue, an atlas's strength)
-const GROUND = { 'forest-broad': '#2f8a3e', 'forest-needle': '#2b7a4a', woodland: '#5f9c48', shrub: '#c9a865', grass: '#b9b562', wetland: '#5fae7c', mangrove: '#2f8f62', crop: '#9cc255', mosaic: '#a9bb5b', urban: '#c9a685', ice: '#ffffff', lake: '#48b4c4', playa: '#f3dfb4', kavir: '#e6bd8a', 'salt-dome': '#f0d3c4', 'sand-pale': '#f4cc7e', 'sand-orange': '#f0a552', limestone: '#d9b478', 'marl-red': '#d98a5c', 'marl-grey': '#cdb184', 'volcanic-old': '#b98a68', 'volcanic-young': '#a4705c', basement: '#c99468', ophiolite: '#a89a66', intrusive: '#d3a088', alluvium: '#e9c98a', lut: '#ec9c4e', rock: '#cf9f66', plateau: '#e3bd78', reed: '#74b36a', palm: '#7fb552' };
+const GROUND = { 'forest-broad': '#1f7a30', 'forest-needle': '#1d6b3c', woodland: '#4f8f3a', shrub: '#c9a865', grass: '#b9b562', wetland: '#5fae7c', mangrove: '#2f8f62', crop: '#8fb254', mosaic: '#a3b45c', urban: '#c9a685', ice: '#ffffff', lake: '#48b4c4', playa: '#f3dfb4', kavir: '#e6bd8a', 'salt-dome': '#f0d3c4', 'sand-pale': '#f4cc7e', 'sand-orange': '#f0a552', limestone: '#d9b478', 'marl-red': '#d98a5c', 'marl-grey': '#cdb184', 'volcanic-old': '#b98a68', 'volcanic-young': '#a4705c', basement: '#c99468', ophiolite: '#a89a66', intrusive: '#d3a088', alluvium: '#e9c98a', lut: '#ec9c4e', rock: '#cf9f66', plateau: '#e3bd78', reed: '#74b36a', palm: '#7fb552' };
 const URBAN = C.classes.indexOf('urban'), LAKE = C.classes.indexOf('lake');
-function ground(g, box, name) {   // the ground's colour (linear, softened), how green it is, and where towns stand
-  const { G, planes } = unpack(name), n = g.W * g.H, ch = [0, 1, 2].map(() => new Float32Array(n)), town = new Float32Array(n), has = new Float32Array(n), pal = C.classes.map((c) => (GROUND[c] ? hex(GROUND[c]) : null)), green = hex('#6fae45');
+// value noise in map units, so that neighbouring pictures meet
+const rnd = (i, j) => { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (rnd(i, j) * (1 - u) + rnd(i + 1, j) * u) * (1 - v) + (rnd(i, j + 1) * (1 - u) + rnd(i + 1, j + 1) * u) * v; };
+const FOREST = new Set(['forest-broad', 'forest-needle', 'mangrove', 'woodland', 'palm'].map((c) => C.classes.indexOf(c))), DUNE = new Set(['sand-pale', 'sand-orange', 'lut'].map((c) => C.classes.indexOf(c))), SALT = new Set(['playa', 'kavir', 'salt-dome'].map((c) => C.classes.indexOf(c)));
+function ground(g, box, name) {   // the ground's colour (linear, softened) with its own grain, its snow, and where towns stand
+  const { G, planes } = unpack(name), n = g.W * g.H, ch = [0, 1, 2].map(() => new Float32Array(n)), town = new Float32Array(n), kind = [0, 1, 2, 3].map(() => new Float32Array(n)), has = new Float32Array(n), pal = C.classes.map((c) => (GROUND[c] ? hex(GROUND[c]) : null)), green = hex('#4f9440');
   for (let j = 0; j < g.H; j++) for (let i = 0; i < g.W; i++) {
     const [lon, lat] = unproject(box[0] + (i + 0.5) * g.s, box[1] + (j + 0.5) * g.s), [X, Y] = fwd(lon, lat), a = Math.round((X - G.x0) / G.step), b = Math.round((Y - G.y0) / G.step), k = j * g.W + i;
     if (a < 0 || b < 0 || a >= G.nx || b >= G.ny) continue; const q = b * G.nx + a; let c = pal[planes[0][q]]; if (!c || planes[0][q] === LAKE) continue;   // (the page draws the lakes)
-    c = mix(c, green, smooth(0.2, 0.7, planes[1][q] / 255) * 0.6); has[k] = 1; ch[0][k] = c[0]; ch[1][k] = c[1]; ch[2][k] = c[2]; if (planes[0][q] === URBAN) town[k] = 1;
+    c = mix(c, green, smooth(0.2, 0.7, planes[1][q] / 255) * 0.6); has[k] = 1; ch[0][k] = c[0]; ch[1][k] = c[1]; ch[2][k] = c[2]; const t = planes[0][q]; if (t === URBAN) town[k] = 0.55 + 0.75 * rnd(a, b); if (FOREST.has(t)) kind[0][k] = 1; if (DUNE.has(t)) kind[1][k] = 1; if (SALT.has(t)) kind[2][k] = 1; if (name === 'iran') kind[3][k] = planes[2][q] / 255;
   }
   const r = (name === 'iran' ? 1.3 : 3) / g.s, H1 = blur(has, g.W, g.H, r), R1 = ch.map((v) => blur(v, g.W, g.H, r)), wide = (name === 'iran' ? 14 : 70) / g.s, H2 = blur(has, g.W, g.H, wide), R2 = ch.map((v) => blur(v, g.W, g.H, wide)), plain = hex('#e0bd80');
   const far2 = (k) => (H2[k] > 1e-3 ? mix(plain, [R2[0][k] / H2[k], R2[1][k] / H2[k], R2[2][k] / H2[k]], name === 'iran' ? 1 : smooth(0.02, 0.45, H2[k])) : plain);
-  const at = (k) => (H1[k] > 0.02 ? mix(far2(k), [R1[0][k] / H1[k], R1[1][k] / H1[k], R1[2][k] / H1[k]], name === 'iran' ? 1 : smooth(0.55, 1, H2[k])) : far2(k));   // the data's edge melts into the plain ground
+  const plainAt = (k) => (H1[k] > 0.02 ? mix(far2(k), [R1[0][k] / H1[k], R1[1][k] / H1[k], R1[2][k] / H1[k]], name === 'iran' ? 1 : smooth(0.55, 1, H2[k])) : far2(k));   // the data's edge melts into the plain ground
+  const [fo, du, sa, sn] = kind.map((v) => blur(v, g.W, g.H, r)), fineness = 1 / g.s;   // pixels a unit: the finest grain only where it can be seen
+  const at = (k) => {
+    let c = plainAt(k); const x = box[0] + ((k % g.W) + 0.5) * g.s, y = box[1] + (Math.floor(k / g.W) + 0.5) * g.s;
+    if (fo[k] > 0.05 && fineness > 1) { const t = noise(x * 2.6, y * 2.6) * 0.6 + noise(x * 0.9, y * 0.9) * 0.4; c = c.map((v) => v * (1 + (t - 0.55) * 1.1 * fo[k])); }   // crowns of trees
+    if (du[k] > 0.05 && fineness > 1) { const w = Math.sin((x * 0.8 + y * 0.45) * 5 + noise(x * 0.5, y * 0.5) * 9) * 0.5 + (noise(x * 0.25, y * 0.25) - 0.5); c = c.map((v) => v * (1 + w * 0.2 * du[k])); }   // rows of dunes
+    if (sa[k] > 0.05) { const w = noise(x * 0.16 + noise(x * 0.09, y * 0.09) * 4, y * 0.3 + noise(y * 0.07, x * 0.07) * 4); c = mix(c, [0.93, 0.85, 0.74], smooth(0.52, 0.8, w) * 0.6 * sa[k]); }   // pale salt drawn out in bands
+    return c;
+  };
   // towns by night: a small bright heart and a wide glow
-  const near = blur(town, g.W, g.H, 0.8 / g.s), mid = blur(town, g.W, g.H, 2.6 / g.s), far = blur(town, g.W, g.H, 9 / g.s);
-  return { at, lamp: (k) => Math.min(1.4, near[k] * 1.1 + mid[k] * 0.9 + far[k] * 1.3) };
+  const near = blur(town, g.W, g.H, 0.45 / g.s), mid = blur(town, g.W, g.H, 1.8 / g.s), far = blur(town, g.W, g.H, 8 / g.s);
+  return { at, snow: (k) => sn[k], lamp: (k) => { const l = near[k] * 1.25 + mid[k] * 0.75; if (l < 0.02 || fineness < 2) return Math.min(1.5, l + far[k] * 1.3); const x = box[0] + (k % g.W) * g.s, y = box[1] + Math.floor(k / g.W) * g.s; return Math.min(1.5, l * (0.45 + 1.1 * noise(x * 3.1, y * 3.1)) + far[k] * 1.3); } };   // (from near a town is many lamps)
 }
 const gray = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, sat = (c, f) => { const y = gray(c); return c.map((v) => Math.max(0, y + (v - y) * f)); };
 const NIGHT0 = hex('#0b1a5c'), NIGHT1 = hex('#2352a8'), SUN = hex('#fff0c2'), SHADE = hex('#3a2a6e'), SNOW = hex('#ffffff'), MOON = hex('#a9ccff'), DARK = hex('#050a22'), LAMP = hex('#ffb64a'), HEART = hex('#fff0c0');
 // by day: the ground in a low warm sun, violet shade, snow on the high ridges
-function byDay(c, z, v, snow) { c = mix(c, SNOW, smooth(snow, snow + 900, z) * 0.85); return v > 0 ? mix(c, SUN, Math.min(0.62, v * 0.6)) : mix(c.map((q) => q * (1 + v * 0.35)), SHADE, Math.min(0.72, -v * 0.62)); }
+function byDay(c, z, v, snow) { c = mix(c, SNOW, smooth(snow, snow + 900, z) * 0.85); return v > 0 ? mix(c.map((q) => q * (1 + v * 0.38)), SUN, Math.min(0.32, v * 0.3)) : mix(c.map((q) => q * (1 + v * 0.35)), SHADE, Math.min(0.72, -v * 0.62)); }
 // by night: the same ground in blue moonlight, and the towns' lamps
 function byNight(c, z, v, lamp, k = 1) {
-  const y = gray(c); let o = mix(mix(NIGHT0, NIGHT1, Math.min(1, y * 1.4)), [c[0] * 0.1, c[1] * 0.2, c[2] * 0.5], 0.35); o = mix(o, MOON, smooth(2200, 4200, z) * 0.35);
+  const y = gray(c); let o = mix(mix(NIGHT0, NIGHT1, Math.min(1, y * 1.4)), [c[0] * 0.1, c[1] * 0.25, c[2] * 0.62], 0.42); o = sat(o, 1.35); o = mix(o, MOON, smooth(2200, 4200, z) * 0.35);
   o = v > 0 ? mix(o, MOON, Math.min(0.62, v * 0.36)) : mix(o, DARK, Math.min(0.9, -v * 0.85)); o = o.map((q) => q * k); const l = lamp * lamp * 0.9 + lamp * 0.35; return o.map((q, i) => q + LAMP[i] * l + HEART[i] * smooth(0.55, 1.2, lamp) * 0.6);
 }
 function save(name, W, H, paint, q) {
+  if (process.env.THEME && !name.includes(process.env.THEME)) return;   // THEME=night: only those
   const b = Buffer.alloc(W * H * 3); for (let k = 0; k < W * H; k++) { const c = paint(k); b[k * 3] = out8(c[0]); b[k * 3 + 1] = out8(c[1]); b[k * 3 + 2] = out8(c[2]); }
   const t = join(CACHE, name + '.ppm'); writeFileSync(t, Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`), b]));
   execFileSync('cwebp', ['-quiet', '-q', String(q), '-m', '6', '-sharp_yuv', t, '-o', OUT + name + '.webp']); rmSync(t);
@@ -96,24 +109,35 @@ function shape([x, y], W, HH, s) {
 const on = (n) => !want.length || want.includes(n);
 
 if (on('sea')) {
-  const g = heights(ALL, 1500), z = blur(g.z.map((v) => Math.min(0, v)), g.W, g.H, 1.6), l = light({ ...g, z }, 42, 16, 4);
+  const g = heights(ALL, 2400), z = blur(g.z.map((v) => Math.min(0, v)), g.W, g.H, 2), l = light({ ...g, z }, 42, 16, 4);
   const day = [[0, '#8fe6d6'], [12, '#5fd3cf'], [40, '#32b7c6'], [90, '#1b99bb'], [400, '#127aab'], [1500, '#0f5f98'], [3500, '#0c4580']], night = [[0, '#1f6f8e'], [12, '#175a80'], [40, '#114570'], [90, '#0d355f'], [400, '#0a274e'], [1500, '#081b3e'], [3500, '#06122e']];
   for (const [n, s, lt, dk] of [['day', day, '#c9fbf0', '#0a3a78'], ['night', night, '#5f9fd0', '#030820']]) { const S = s.map(([d, c]) => [Math.log(1 + d), hex(c)]), Lt = hex(lt), D = hex(dk); save(`sea-${n}`, g.W, g.H, (k) => { const c = ramp(S, Math.log(1 + Math.max(0, -z[k]))), v = l.o[k]; return v > 0 ? mix(c, Lt, v * 0.2) : mix(c, D, -v * 0.35); }, 66); }
 }
-if (on('land')) {
-  const g = heights(ALL, 2200), T = ground(g, ALL, 'region'), iran = shape(ALL, g.W, g.H, g.s), soft = blur(iran, g.W, g.H, 7 / g.s), wide = blur(iran, g.W, g.H, 26 / g.s);
+for (const [part, px, q] of [['land', 2200, 50], ['land2', 4600, 44]]) {
+  if (!on(part)) continue;
+  const g = heights(ALL, px), T = ground(g, ALL, 'region'), iran = shape(ALL, g.W, g.H, g.s), soft = blur(iran, g.W, g.H, 7 / g.s), wide = blur(iran, g.W, g.H, 26 / g.s), suf = part === 'land2' ? '@2' : '';
   // Iran stands a little above the plate: a soft shadow on the side away from the light
   const cast = (k, az) => { const d = 9 / g.s, i = k % g.W + Math.round(Math.sin(az * Math.PI / 180) * d), j = Math.floor(k / g.W) - Math.round(Math.cos(az * Math.PI / 180) * d); return i < 0 || j < 0 || i >= g.W || j >= g.H ? 0 : Math.min(1, soft[j * g.W + i] * 0.8 + wide[k] * 0.35); };
-  const ld = light(g, 42, 40, 10), ln = light(g, 305, 40, 10), haze = hex('#e9dcc4');
+  const inside = (k) => soft[k] > 0.999, haze = hex('#e9dcc4'), md = hex('#8a7a78'), mn = hex('#0c1430');   // under Iran nothing is seen
   // the lands around: the same ground, a little paler, so that Iran stays the first thing seen
-  save('land-day', g.W, g.H, (k) => { const c = mix(sat(T.at(k), 0.88), haze, 0.2); return mix(byDay(c, g.z[k], (ld.o[k] + ld.deep[k] * 0.3) * 0.7, 3600), SHADE, cast(k, 42) * 0.5); }, 50);
-  save('land-night', g.W, g.H, (k) => mix(byNight(T.at(k), g.z[k], (ln.o[k] + ln.deep[k] * 0.35) * 0.8, T.lamp(k) * 0.8, 0.4), DARK, cast(k, 305) * 0.5), 50);
+  { const l = light(g, 42, 40, 12); save('land-day' + suf, g.W, g.H, (k) => { if (inside(k)) return md; const c = mix(sat(T.at(k), 0.95), haze, 0.14); return mix(byDay(c, g.z[k], (l.o[k] + l.deep[k] * 0.35) * 0.8, 3600), SHADE, cast(k, 42) * 0.5); }, q); }
+  { const l = light(g, 305, 40, 12); save('land-night' + suf, g.W, g.H, (k) => (inside(k) ? mn : mix(byNight(T.at(k), g.z[k], (l.o[k] + l.deep[k] * 0.35) * 0.85, T.lamp(k) * 0.85, 0.45), DARK, cast(k, 305) * 0.5)), q); }
 }
-for (const [part, px, q] of [['iran', 1300, 58], ['iran2', 2800, 52]]) {
-  if (!on(part)) continue;
-  const g = heights(IRAN, px, true), T = ground(g, IRAN, 'iran'), suf = part === 'iran2' ? '@2' : '', edge = blur(shape(IRAN, g.W, g.H, g.s), g.W, g.H, 2 / g.s), out = (k) => edge[k] < 0.002, md = hex('#e0bd80'), mn = hex('#1f3f78');
-  const ld = light(g, 42, 30, 8), ln = light(g, 300, 30, 7.5);
-  save('iran-day' + suf, g.W, g.H, (k) => (out(k) ? md : byDay(sat(T.at(k), 1.12), g.z[k], ld.o[k] + ld.deep[k] * 0.4, 3300)), q);
-  save('iran-night' + suf, g.W, g.H, (k) => (out(k) ? mn : byNight(T.at(k), g.z[k], ln.o[k] + ln.deep[k] * 0.4, T.lamp(k))), q);
+// Iran: a small picture, a finer one, and for a near view tiles of all the heights hold
+function paintIran(inner, px0, name, suf, q, m = 0) {   // m: painted this much wider and cut, so that softened light and colour meet at the edges
+  const u = inner[2] / px0, M = Math.round(m / u), box = [inner[0] - M * u, inner[1] - M * u, inner[2] + 2 * M * u, inner[3] + 2 * M * u], px = px0 + 2 * M;
+  const g = heights(box, px, true), inn = shape(box, g.W, g.H, g.s); const cw = px0, ch = g.H - 2 * M, cut = (f) => (k) => f((Math.floor(k / cw) + M) * g.W + (k % cw) + M);
+  const T = ground(g, box, 'iran'), edge = blur(inn, g.W, g.H, 2 / g.s), out = (k) => edge[k] < 0.002, md = hex('#e0bd80'), mn = hex('#1f3f78');
+  const cap = (k, c) => mix(c, SNOW, Math.max(smooth(0.3, 0.75, T.snow(k)) * smooth(1700, 2600, g.z[k]), smooth(3000, 3800, g.z[k])) * 0.88);
+  { const l = light(g, 42, 30, 11); save(`${name}-day${suf}`, cw, ch, cut((k) => (out(k) ? md : byDay(cap(k, sat(T.at(k), 1.18)), g.z[k], l.o[k] + l.deep[k] * 0.45, 9000))), q); }
+  { const l = light(g, 300, 30, 10.5); save(`${name}-night${suf}`, cw, ch, cut((k) => (out(k) ? mn : byNight(cap(k, T.at(k)), g.z[k], l.o[k] + l.deep[k] * 0.45, T.lamp(k)))), q); }
 }
-writeFileSync(new URL('../src/map/home-relief.json', import.meta.url), JSON.stringify({ all: ALL, iran: IRAN }));
+if (on('iran')) paintIran(IRAN, 1300, 'iran', '', 58);
+if (on('iran2')) paintIran(IRAN, 2800, 'iran', '@2', 52);
+const N = 4, TW = 1024 / N, TH = 920 / N, over = 1, tile = (n) => [-12 + (n % N) * TW - over, -10 + Math.floor(n / N) * TH - over, TW + 2 * over, TH + 2 * over];   // (they lap over each other a little)
+const RJ = new URL('../src/map/home-relief.json', import.meta.url), tiles = [];
+for (let n = 0; n < N * N; n++) {
+  const b = tile(n), s = shape(b, 64, Math.ceil(64 * TH / TW), b[2] / 64); if (!s.some((v) => v)) continue; tiles.push([n, ...b]);
+  if (on('tiles') || on('t' + n)) paintIran(b, 1500, `t${n}`, '', 50, 26);
+}
+writeFileSync(RJ, JSON.stringify({ all: ALL, iran: IRAN, tiles }));

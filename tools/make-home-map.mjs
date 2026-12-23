@@ -18,7 +18,7 @@ import { PLACES } from '../src/places.js';
 import { naturalEarth } from './terrain-fetch.mjs';
 import { simplify } from './simplify.mjs';
 
-const Q = 4;                                       // steps a unit (a unit is about 1.85 km)
+const Q = 16;                                      // steps a unit (a unit is about 1.85 km)
 const VIEW = [19.5, 8.5, 83.5, 49.5];              // lon/lat: what the page may show (Egypt and Turkey to India and Kazakhstan)
 const BOX = [18.5, 7.5, 84.5, 50.5];               // provinces that reach into this are kept
 const KIND = { coast: 0, province: 1, border: 2, iranProvince: 3, iranBorder: 4, disputed: 5, iranCoast: 6 };
@@ -119,14 +119,14 @@ for (const u of units) u.arcs = u.rings.map((r) => {
 const near = [40, 22, 67, 43];
 for (const a of arcs) {
   const g = a.run.map((i) => pts[i]), p = g.map(([x, y]) => project(x, y));
-  const tol = a.kind === KIND.iranProvince || a.kind === KIND.iranBorder || a.kind === KIND.iranCoast ? 0.35 : g.some((q) => inBox(q, near)) ? 1 : g.some((q) => inBox(q, VIEW)) ? 1.6 : 15;
+  const tol = a.kind === KIND.iranProvince || a.kind === KIND.iranBorder || a.kind === KIND.iranCoast ? 0.09 : g.some((q) => inBox(q, near)) ? 0.4 : g.some((q) => inBox(q, VIEW)) ? 1.2 : 15;
   let s = p;
   if (a.run[0] === a.run[a.run.length - 1]) {   // a closed line: cut at its farthest point, or it would shrink to nothing
     let m = 0, d = -1; p.forEach((q, i) => { const e = Math.hypot(q[0] - p[0][0], q[1] - p[0][1]); if (e > d) { d = e; m = i; } });
     const t = Math.min(tol, d * 0.12); s = [...simplify(p.slice(0, m + 1), t), ...simplify(p.slice(m), t).slice(1)];
   } else s = simplify(p, tol);
-  // whole steps; away from Iran every second one (it packs smaller), except where a line ends, for others may end there too
-  const G = tol < 0.5 ? 1 : 2, R = (v, end) => (end ? Math.round(v * Q) : Math.round((v * Q) / G) * G);
+  // whole steps; away from Iran every fourth one (it packs smaller), except where a line ends, for others may end there too
+  const G = tol < 0.2 ? 1 : 4, R = (v, end) => (end ? Math.round(v * Q) : Math.round((v * Q) / G) * G);
   a.p = s.map(([x, y], i) => { const end = !i || i === s.length - 1; return [R(x, end), R(y, end)]; }).filter((q, i, l) => !i || i === l.length - 1 || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]);
 }
 const ringPts = (r) => r.flatMap((n) => { const p = n < 0 ? arcs[~n].p.slice().reverse() : arcs[n].p; return p.slice(0, -1); });
@@ -164,7 +164,7 @@ const lakes = [];
 for (const f of (await naturalEarth('ne_10m_lakes')).features) for (const poly of polysOf(f.geometry)) {
   const r = poly[0]; if (!r.some((p) => inBox(p, VIEW))) continue;
   const p = r.map(([x, y]) => project(x, y)); if (Math.abs(area(p)) < (r.some((q) => inBox(q, [44, 25, 63.4, 39.8])) ? 60 : 200)) continue;
-  const m = p.length >> 1; lakes.push([...simplify(p.slice(0, m + 1), 0.6), ...simplify(p.slice(m), 0.6).slice(1)].map(([x, y]) => [Math.round(x * Q), Math.round(y * Q)]));
+  const m = p.length >> 1; lakes.push([...simplify(p.slice(0, m + 1), 0.15), ...simplify(p.slice(m), 0.15).slice(1)].map(([x, y]) => [Math.round(x * Q), Math.round(y * Q)]));
 }
 const [bx, by1] = project(VIEW[0], VIEW[1]), [bx1, by] = project(VIEW[2], VIEW[3]);
 const box = [bx, by, bx1 - bx, by1 - by].map((v) => Math.round(v * Q));
@@ -196,7 +196,7 @@ const water = (() => {
     const lines = [], seen = new Set(), ends = [...seg.keys()].sort((a, b) => seg.get(a).length - seg.get(b).length);
     for (const s of ends) { if (seen.has(s)) continue; const l = [s]; seen.add(s); let c = s; for (;;) { const n = seg.get(c).find((k) => !seen.has(k)); if (n == null) { if (l.length > 2 && seg.get(c).includes(s)) l.push(s); break; } seen.add(n); l.push(n); c = n; }
       const p = l.map((k) => P.get(k)).map(([x, y]) => [x * S + X0, y * S + Y0]); if (p.length < 24 + lv * 2) continue;
-      const m = p.length >> 1; lines.push([...simplify(p.slice(0, m + 1), 0.9), ...simplify(p.slice(m), 0.9).slice(1)].map(([x, y]) => [Math.round(x * 2) * (Q / 2), Math.round(y * 2) * (Q / 2)])); }
+      const m = p.length >> 1; lines.push([...simplify(p.slice(0, m + 1), 0.5), ...simplify(p.slice(m), 0.5).slice(1)].map(([x, y]) => [Math.round(x * 2) * (Q / 2), Math.round(y * 2) * (Q / 2)])); }
     return lines;
   });
 })();

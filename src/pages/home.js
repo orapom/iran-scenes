@@ -17,10 +17,10 @@ let theme = initialTheme(); applyTheme(theme);
 
 // ------------------------------------------------------------------ colours
 const INK = {
-  day: { sea: '#1b99bb', water: '#f2fffb', waterA: [0.5, 0.32, 0.18], coast: '#f2fffa', shore: '#1c6f8c', prov: '#8a6a4a', provA: 0.36, border: '#6d4a38', borderA: 0.75,
+  day: { sea: '#1b99bb', water: '#f2fffb', waterA: [0.5, 0.32, 0.18], coast: '#f2fffa', river: '#1287c4', riverBack: '#f4fbe8', shore: '#1c6f8c', prov: '#8a6a4a', provA: 0.36, border: '#6d4a38', borderA: 0.75,
     iranGlow: '#fff6d2', iranLine: '#4a1f2e', iranProv: '#5a2b35', iranProvA: 0.6, dark: 'rgba(70,40,40,.42)', lake: '#35b3cb', hot: 'rgba(255,253,235,.42)', hotLine: '#4a1022',
     iranText: '#33121f', iranHalo: 'rgba(255,241,206,.86)', text: '#5a3f30', halo: 'rgba(246,230,200,.8)', seaText: '#ffffff', seaHalo: 'rgba(8,74,112,.75)' },
-  night: { sea: '#0d355f', water: '#7cc4ea', waterA: [0.36, 0.22, 0.12], coast: '#6fc3e8', shore: '#4a94c4', prov: '#6f8fd0', provA: 0.3, border: '#8fa8e0', borderA: 0.55,
+  night: { sea: '#0d355f', water: '#7cc4ea', waterA: [0.36, 0.22, 0.12], coast: '#6fc3e8', river: '#5cc6ff', riverBack: '#07103a', shore: '#4a94c4', prov: '#6f8fd0', provA: 0.3, border: '#8fa8e0', borderA: 0.55,
     iranGlow: '#8fc0ff', iranLine: '#dcebff', iranProv: '#c3d8ff', iranProvA: 0.34, dark: 'rgba(3,7,25,.55)', lake: '#1c6c9c', hot: 'rgba(190,215,255,.28)', hotLine: '#ffffff',
     iranText: '#ffffff', iranHalo: 'rgba(8,16,58,.86)', text: '#b4c6ee', halo: 'rgba(5,10,34,.8)', seaText: '#bfe6ff', seaHalo: 'rgba(4,16,44,.7)' },
 };
@@ -67,6 +67,10 @@ function pattern(p, [x, y, w]) {
   if (!p.pat) { p.pat = ctx.createPattern(p.img, 'no-repeat'); const s = w / p.img.naturalWidth; p.pat.setTransform(new DOMMatrix([s, 0, 0, s, x, y])); }
   return p.pat;
 }
+
+// the rivers come after the first picture: [wet, dry most of the year] by size, the great ones first
+let RIVERS = null, riversP = null;
+const moreRivers = () => (riversP ||= import('../map/home-rivers.json').then((m) => { const f = (l) => readLines(l, m.default.q).reduce((P, r) => add(P, r), new Path2D()); RIVERS = { wet: m.default.wet.map(f), dry: m.default.dry.map(f), born: performance.now() }; draw(); }, () => { riversP = null; }));
 
 // ------------------------------------------------------------------ the view: centre (map units) and scale (pixels a unit)
 const V = { x: 480, y: 450, k: 1 }, H = { x: 480, y: 450, k: 1 };
@@ -220,7 +224,8 @@ const line = (P, c, w, a = 1) => { ctx.globalAlpha = a; ctx.strokeStyle = c; ctx
 function frame(now) {
   raf = 0; stepGoal(now); slide(now);
   const C = INK[theme], sea = pic(`sea-${theme}`), land = pic(`land-${theme}`), iran = pic(`iran-${theme}`), k = V.k, z = k / H.k;
-  const fine = k * dpr > 1.75 && iran.ok ? pic(`iran-${theme}@2`) : null;
+  const fine = k * dpr > 1.3 && iran.ok ? pic(`iran-${theme}@2`) : null, land2 = k * dpr > 0.9 && iran.ok && land.ok ? pic(`land-${theme}@2`) : null;
+  const near = k * dpr > 3.4 && iran.ok ? R.tiles.filter(([, x, y, w, h]) => sx(x) < W && sy(y) < HH && sx(x + w) > 0 && sy(y + h) > 0).map(([n, ...b]) => [pic(`t${n}-${theme}`), b]) : [];
   // the light comes up once Iran's picture is there; then the places
   if (iran.ok && light < 1) { born ||= now; const q = Math.min(1, (now - born) / 1500); light = q * q * (3 - 2 * q); reach = Math.min(1, Math.max(0, (now - born - 650) / 900)); }
   else if (iran.ok && reach < 1) reach = Math.min(1, Math.max(0, (now - born - 650) / 900));
@@ -232,13 +237,16 @@ function frame(now) {
   WATER.forEach((P, i) => line(P, C.water, 0.8, C.waterA[i] * wl));
   line(KIND[0], C.coast, 5, 0.16); line(KIND[6], C.coast, 7, 0.22); line(KIND[0], C.coast, 2.4, 0.3); line(KIND[6], C.coast, 3, 0.4);
   ctx.fillStyle = land.ok ? pattern(land, R.all) : (theme === 'day' ? '#afbdc5' : '#111b2c'); ctx.fill(LAND);
+  if (land2?.ok) { ctx.fillStyle = pattern(land2, R.all); ctx.fill(LAND); }
   if (hot && !hot.iran) { ctx.fillStyle = C.hot; ctx.fill(hot.path); }
   line(KIND[1], C.prov, 0.7, C.provA * Math.min(1, 0.55 + z * 0.3)); line(KIND[0], C.shore, 0.8, 0.8); line(KIND[2], C.border, 1.15, C.borderA);
   ctx.setLineDash([5 / k, 4 / k]); line(KIND[5], C.border, 1.3, C.borderA); ctx.setLineDash([]);
   // Iran
   if (!iran.ok || light < 1) { ctx.fillStyle = C.dark; ctx.globalAlpha = 0.5; ctx.fill(IRAN); ctx.globalAlpha = 1; }
   line(KIND[4], C.iranGlow, 9, 0.16 * light); line(KIND[4], C.iranGlow, 4.5, 0.3 * light);
-  if (iran.ok) { ctx.globalAlpha = light; ctx.fillStyle = pattern(iran, R.iran); ctx.fill(IRAN); if (fine?.ok) { ctx.fillStyle = pattern(fine, R.iran); ctx.fill(IRAN); } ctx.globalAlpha = 1; }
+  if (iran.ok) { ctx.globalAlpha = light; ctx.fillStyle = pattern(iran, R.iran); ctx.fill(IRAN); if (fine?.ok) { ctx.fillStyle = pattern(fine, R.iran); ctx.fill(IRAN); }
+    if (near.some(([p]) => p.ok)) { ctx.save(); ctx.clip(IRAN); for (const [p, b] of near) if (p.ok) ctx.drawImage(p.img, ...b); ctx.restore(); } ctx.globalAlpha = 1; }
+  rivers(C, k, z, now);
   ctx.fillStyle = C.lake; ctx.fill(LAKES); line(LAKES, C.shore, 0.7, 0.7);
   if (hot?.iran) { ctx.fillStyle = C.hot; ctx.fill(hot.path); }
   line(KIND[3], C.iranProv, 0.95, C.iranProvA); line(KIND[4], C.iranLine, 1.5); line(KIND[6], C.iranLine, 1.1, 0.85);
@@ -247,6 +255,12 @@ function frame(now) {
   pins(); names(now);
   setPlate();
   if (goal || slideV || fading || light < 1 && iran.ok || reach < 1 && iran.ok) draw();
+}
+// rivers: a line of water, wider with the land it drains; the smaller ones, and the beds dry most of the year, as one comes near
+function rivers(C, k, z, now) {
+  if (!RIVERS) return; const a = still.matches ? 1 : Math.min(1, (now - RIVERS.born) / 700), big = W < 640 ? 0.8 : 1; if (a < 1) draw();
+  [0, 0, 1.25, 2, 3.4].forEach((from, i) => { const v = a * (from ? Math.min(1, Math.max(0, (z - from) * 2.5)) : 1); if (!v) return; const w = [2.1, 1.45, 1.2, 1, 0.8][i] * big * Math.min(1.9, z ** 0.4); line(RIVERS.wet[i], C.riverBack, w + 1.3, 0.35 * v); line(RIVERS.wet[i], C.river, w, v); });
+  [0.7, 0.8, 2, 3.4, 5].forEach((from, i) => { const v = a * Math.min(1, Math.max(0, (z - from) * 2)); if (v) line(RIVERS.dry[i], C.river, [1.2, 1, 0.9, 0.8, 0.7][i], 0.4 * v); });
 }
 // the places' links go with the map
 function pins() {
@@ -343,5 +357,5 @@ paintTheme();
 measure(); Object.assign(V, H); draw();
 document.fonts.load('500 40px Markazi', 'ایران Iran').then(() => { lettersReady = true; widths.clear(); const h = !away; measure(); if (h) Object.assign(V, H); draw(); });
 let rs = 0; new ResizeObserver(() => { cancelAnimationFrame(rs); rs = requestAnimationFrame(() => { const b = home.getBoundingClientRect(); if (Math.abs(b.width - W) < 1 && Math.abs(b.height - HH) < 1) return; const h = !away; measure(); if (h) Object.assign(V, H); else keep(V); setAway(); cancelAnimationFrame(raf); raf = 0; frame(performance.now()); }); }).observe(home);
-addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => moreNames()));
+addEventListener('load', () => (window.requestIdleCallback || setTimeout)(() => { moreNames(); moreRivers(); }));
 if (new URLSearchParams(location.search).get('debug') === '1') window.__home = { V, H, glide, frame, unitAt, units, M, places, pics, get light() { return Math.min(light, reach); } };   // for the checks
