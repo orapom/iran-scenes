@@ -192,3 +192,5 @@ CRUST READY 20:15
 20:37 end: opening view day, night, phone looked at, console clean, walks through the hole both ways OK, check-places clean; README, NOTES, CHANGELOG, sitemap.js written (about.js still true). Kept: ../shots/hole/compare.jpg, ../shots/hole/pass8/ (last pictures), scripts. Gone: server 8402, dist-tang-e-tikab, comparison copy of the old version
 FOR THE COORDINATOR: to publish: src/scenes/tang-e-tikab (new: sectors.js, hole-far.js, parked.js, bake/hole-far.mjs; deleted: cars.js) and places/tang-e-tikab; needs src/lib/cars.js, which is live. No scores yet
 PASS 8 DONE
+
+20:54 orchestrator: pass 8 and its scores are published; the session pauses here until the owner says to go on. Where to go on: CHANGELOG.md, "independent scores after pass 8", "Next"; then the part-by-part list in reviews/2026-12-23-opus-scores-8.md. For the twin cave's triangles: what was ruled out stands in the CHANGELOG entry "pass 8, second part".

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: independent scores after pass 8
+- An Opus 5.6 worker that did not build the scene scored 27 parts (`reviews/2026-12-23-opus-scores-8.md`, `SCORES.csv`): whole 6 / 6.5, as after pass 7. Halal-Haram Hole 6.5 / 6.5 (was 6 / 6.5), car park 6 / 6 (5 / 6),
+  upstream valley 5 / 4.5 (4.5 / 5), twin cave 5 / 6 (5.5 / 6.5). Parts nobody touched moved by up to a point too, so steps of half a point say little.
+- **Next, worst first:** the wood is too open (the satellite shows closed crowns from the car park to the pool); jagged light and shadow triangles on the twin cave at 5 m; near rock too smooth and cream; the lot, garden and houses west of the
+  promenade; streaked black and white flowstone and tufa at the waterfall and the geese pool; frame time on a quiet machine (last measured 7.98 ms by day, goal 6).
+
 ## 2026-12-23: pass 8, second part: crust, cars, mountains, ruin
 - **The hole's crust** (`rock-material.js`, `crust()`): the noise had been laid on the wall from one side and drew out to hair wherever the rock turns away; it is now read in space, in no direction. By night a dark veil dims the lamp-lit slope in the opening.
 - **Parked cars** come from the shared library (`parked.js`); this scene's own `cars.js` is deleted. Same places; wheels and shadows on the ground, day and night looked at.

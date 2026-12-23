@@ -155,3 +155,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T18:49,0b2fe12,7,after,halal-haram-hole,today,6,6.5,90,claude-opus-5-6,new,code,,lens a smooth oval; groove and pits look stamped
 2026-12-23T18:49,0b2fe12,7,after,upstream-valley,today,4.5,5,70,claude-opus-5-6,new,code,,huge flat pale shards stand in the gorge at the fork
 2026-12-23T18:49,0b2fe12,7,after,whole,today,6,6.5,80,claude-opus-5-6,refine,code,189,smooth pale rock near by and outside the gorge
+2026-12-23T20:53,5e0e4db,8,after,opening-rock,today,6.5,6.5,95,claude-opus-5-6,none,,,foreground slab one smooth cream skin without the photo's grey pitted relief
+2026-12-23T20:53,5e0e4db,8,after,slot,today,5.5,4.5,85,claude-opus-5-6,none,,,bed and walls are inference; grey gravel sheet meets the wall in a hard straight line
+2026-12-23T20:53,5e0e4db,8,after,big-cave-outside,today,6,6.5,90,claude-opus-5-6,refine,code,,slope below the mouth smooth cream with evenly scattered plants; photo is grey broken rock
+2026-12-23T20:53,5e0e4db,8,after,big-cave-inside,today,6.5,6,65,claude-opus-5-6,none,,,walls soft and wax-like with stretched texture; deep part is inference
+2026-12-23T20:53,5e0e4db,8,after,twin-cave,today,5,6,90,claude-opus-5-6,refine,code,,shadows on the rock break into large jagged triangles by day at 5 m
+2026-12-23T20:53,5e0e4db,8,after,waterfall,today,5,5.5,85,claude-opus-5-6,none,,,water is flat white ribbons and trees hide most of the black tufa
+2026-12-23T20:53,5e0e4db,8,after,pool-basin,today,6,6.5,95,claude-opus-5-6,none,,,geese pool has no wet streaked curtain rock; its edge slabs overlap raggedly
+2026-12-23T20:53,5e0e4db,8,after,walk-and-bridge,today,5.5,6.5,90,claude-opus-5-6,none,,,walk surface a smooth cream sheet without the long slabs and joints and grass
+2026-12-23T20:53,5e0e4db,8,after,plaza-terrace,today,6,6.5,95,claude-opus-5-6,none,,,paving pattern a clean stripe of white slabs; bare concrete part joins with a hard edge
+2026-12-23T20:53,5e0e4db,8,after,stairs,today,6,6,95,claude-opus-5-6,none,,,wide steps too regular; no round pebble planters with flowers
+2026-12-23T20:53,5e0e4db,8,after,coffee-house,today,6,6,80,claude-opus-5-6,none,,,day hall nearly black and bare; rugs loud red and blue where the photo's are brown kilim
+2026-12-23T20:53,5e0e4db,8,after,gate,today,6.5,7,95,claude-opus-5-6,none,,,plaque lettering is ours and flat; photo is carved stone with ornament
+2026-12-23T20:53,5e0e4db,8,after,light-tunnel,today,6.5,7,95,claude-opus-5-6,none,,,bulbs give no pools of light; joints evenly wide
+2026-12-23T20:53,5e0e4db,8,after,trees-and-grove,today,5,5.5,85,claude-opus-5-6,none,,,wood too open: from above the lawn shows everywhere where the satellite has closed crowns
+2026-12-23T20:53,5e0e4db,8,after,people-and-birds,today,5.5,5.5,80,claude-opus-5-6,none,,,figures stiff doll-like with plain cloth at 3 m
+2026-12-23T20:53,5e0e4db,8,after,town-and-far-land,today,6,5.5,75,claude-opus-5-6,refine,code,,town is a wide band of equal pale boxes; west side of the boulevard mostly bare sand
+2026-12-23T20:53,5e0e4db,8,after,night-sky-and-lamps,today,6,6,90,claude-opus-5-6,none,,,lamps without glow or beams; ground far from lamps nearly black
+2026-12-23T20:53,5e0e4db,8,after,car-park,today,6,6,90,claude-opus-5-6,refine,code,,asphalt patches are hard dark rectangles repeated all over the surface
+2026-12-23T20:53,5e0e4db,8,after,south-garden-and-square,today,5.5,5.5,85,claude-opus-5-6,none,,,small house a blank box; its details and the basin are inference
+2026-12-23T20:53,5e0e4db,8,after,south-path,today,5.5,5.5,90,claude-opus-5-6,none,,,paving large grey cells with even cream joints; no stepped stone walls beside it
+2026-12-23T20:53,5e0e4db,8,after,playground,today,5.5,5,90,claude-opus-5-6,none,,,equipment invented from four coloured spots; plain clean plastic
+2026-12-23T20:53,5e0e4db,8,after,north-park,today,5.5,5.5,85,claude-opus-5-6,refine,code,,ways are blank cream strips; pines like stacked flat plates
+2026-12-23T20:53,5e0e4db,8,after,promenade,today,6,6,90,claude-opus-5-6,none,,,tiles too large and clean; pebbly surface of the photo missing
+2026-12-23T20:53,5e0e4db,8,after,salman-park,today,6,6.5,85,claude-opus-5-6,refine,code,,palm promenade: stones too large and blurred; mountain behind too low and smooth
+2026-12-23T20:53,5e0e4db,8,after,halal-haram-hole,today,6.5,6.5,90,claude-opus-5-6,refine,code,,rock round the lens soft and blurred with worm-like slots; photo is hard flaked stone
+2026-12-23T20:53,5e0e4db,8,after,upstream-valley,today,5,4.5,80,claude-opus-5-6,refine,code,,ruin ground a stretched smooth skin with a few large boulders; no legible wall line
+2026-12-23T20:53,5e0e4db,8,after,whole,today,6,6.5,85,claude-opus-5-6,refine,code,64,surfaces too clean and smooth from near; wood too thin
