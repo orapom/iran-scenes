@@ -44,6 +44,9 @@ Optional, for a scene that wants more:
   in scene coordinates, where the bodies are drawn), `realSunDir`, `weather`, `date`, `minutes`.
 - `sky: { light }` returned from `build`: a DirectionalLight that the sky aims from the drawn sun (or moon) every
   frame, so shadows follow the time.
+- `sky: { light, trueHeight: true }` (22 Dec 2026): the light keeps the drawn body's side but comes from as high as the body
+  really stands. The sky draws a high sun lower to keep it in the picture (13° drawn, 45° real in one scene), and a light
+  that low leaves a walled court in shade at noon. For scenes with walled courts; without it nothing changes.
 - `sky: { keep: true }` returned from `build` (or `keep` in `headings.js`): the scene keeps its own hand-made look in
   the real sky (lut-kaluts, persepolis): the engine's deep navy night on any night (a moonless one a touch darker, the
   land only gently dimmed), the haze hardly greying the sky, the old wide pale glow round the sun and moon instead of
@@ -180,5 +183,6 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - 23 Dec 2026: `exact: 'sun'` (Chogha Zanbil, the shrine of Alaeddin Hossein), and on foot the sun and the moon at their true places or at
   the bearing of the scene's own light. Checked in the 37 walkable scenes at 08:30, 12:00, 16:00 and 21:00: the drawn body stood up to
   180° from the light before, 0-1° now; the set views and their light are unchanged; the frame time is within the run-to-run noise.
+- 23 Dec 2026: `trueHeight` (above) is on for the shrines of Imam Ali and Imam Reza: their walled courts, in shade at noon before, are in the sun.
 - 23 Dec 2026: the city's night sky, which had been brown-violet (up to 90,70,48 over the roofs), is nearly black as in the photos (see
   "a city's night" above), and `cityGlow`. Places of Bortle 4 and darker, and every hour but the night, are unchanged to the pixel.

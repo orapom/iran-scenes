@@ -255,7 +255,7 @@ function makeDriver(clock, st, P) {
   }
 
   // ---------------------------------------------------------------- per frame
-  const real = { sun: new Vector3(), moon: new Vector3() }, show = { sun: new Vector3(), moon: new Vector3() };   // show: as given to the scene
+  const lit = new Vector3(), real = { sun: new Vector3(), moon: new Vector3() }, show = { sun: new Vector3(), moon: new Vector3() };   // show: as given to the scene
   const draw = { sun: new Vector3(), moon: new Vector3() }, mDraw = { rel: 0, alt: 0 };   // draw: where they are drawn
   const sInfo = {}, mInfo = {}, q1 = new Quaternion(), q2 = new Quaternion(), ax = new Vector3(), Ld = new Vector3();
   const eqM = new Matrix4(), S = new Matrix4(), Rm = new Matrix4();
@@ -326,7 +326,12 @@ function makeDriver(clock, st, P) {
         if (!f.isFogExp2 && fk > 1) f.near = fogStash.near / fk;
       }
       const sl = place.sky?.light;   // a scene may hand its sun light over: aimed from the shown sun (or moon) each frame
-      if (sl) { const d = b.sun.alt > -4 ? show.sun : show.moon, dist = sl.position.distanceTo(sl.target.position) || 100; sl.position.copy(sl.target.position).addScaledVector(d, dist); }
+      if (sl) {
+        const up = b.sun.alt > -4, dist = sl.position.distanceTo(sl.target.position) || 100, d = lit.copy(up ? show.sun : show.moon);
+        // trueHeight: from the drawn body's side, but from as high as it really stands (it is drawn low to be in the picture)
+        if (opt.trueHeight) { const y = (up ? real.sun : real.moon).y, h = Math.hypot(d.x, d.z); if (y > d.y && h > 1e-4) { const c = Math.sqrt(Math.max(0, 1 - y * y)) / h; d.set(d.x * c, y, d.z * c); } }
+        sl.position.copy(sl.target.position).addScaledVector(d, dist);
+      }
       B.moonHalo.material.color.copy(col.moon).multiplyScalar(0.6);
       W.afterColors(air, col);
     },
