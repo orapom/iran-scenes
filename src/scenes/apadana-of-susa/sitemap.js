@@ -1,4 +1,4 @@
-// The site map of ancient Susa (src/lib/sitemap/README.md), north up, a floor for each state: the palace about 500 BC with
+// The site map of ancient Susa (src/lib/sitemap/README.md), north up, one ground, each area marked with its state (`era`): the palace about 500 BC with
 // every hall and court, and the site as visitors see it today. In the scene's own metres, from plan.js and OpenStreetMap.
 import { NORTH, ORIGIN, TERRACE, COURTS } from './plan.js';
 import { BUILDINGS, RIVER, ROADS } from './osm-data.js';
@@ -8,7 +8,7 @@ const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], D = Ma
 const air = (x, z, h = 26, d = 40) => ({ pos: [x + d * 0.5, h, z - d], yaw: 153 * D, pitch: -24 * D, fly: true });
 // on foot in its own state; in the other the same click flies over the spot
 const foot = (when, x, z, yaw, pitch, y) => { const on = { pos: [x, y + 1.63, z], yaw: yaw * D, pitch: pitch * D, fly: false }, off = air(x, z), g = () => (era() === when ? on : off); return { get pos() { return g().pos; }, get yaw() { return g().yaw; }, get pitch() { return g().pitch; }, get fly() { return g().fly; } }; };
-const A = (floor, id, fa, en, kind, poly, goto, h, part, o) => ({ id, name: { fa, en }, kind, floor, poly, built: !!goto, ...(goto ? { goto } : {}), ...(h ? { h } : {}), ...(part ? { part: 'apadana-of-susa/' + part } : {}), ...o });
+const A = (era, id, fa, en, kind, poly, goto, h, part, o) => ({ id, name: { fa, en }, kind, era, poly, built: !!goto, ...(goto ? { goto } : {}), ...(h ? { h } : {}), ...(part ? { part: 'apadana-of-susa/' + part } : {}), ...o });
 const C = (id, fa, en, kind, poly, x, z, yaw, h, part = 'palace', pitch = 3) => A('complete', id, fa, en, kind, poly, foot('complete', x, z, yaw, pitch, 0), h, part);
 const T = (id, fa, en, kind, poly, x, z, yaw, h, part = 'remains', y = 0.1) => A('today', id, fa, en, kind, poly, foot('today', x, z, yaw, -3, y), h, part);
 const line = (a, from = 0) => { const L = []; for (let k = from; k < a.length; k += 2) L.push([a[k], a[k + 1]]); return L; };
@@ -16,11 +16,8 @@ const near = (L) => L.filter(([x, z]) => Math.abs(x) < 620 && Math.abs(z - 120) 
 const RV = near(line(RIVER)), ap = [[-56.6, -55.5], [56.6, -55.5], [56.6, 53], [-56.6, 53]];
 export const sitemap = {
   meta: { id: 'apadana-of-susa/sitemap', name: { fa: 'نقشهٔ شوش باستان', en: 'Site map of ancient Susa' }, kind: 'sitemap', place: 'apadana-of-susa', made: 'code', sources: ['places/apadana-of-susa/NOTES.md#plan'] },
-  origin: ORIGIN, north: NORTH, miniSpan: 130, get startFloor() { return era(); },
-  floors: [
-    { id: 'complete', name: { fa: 'حدود ۵۰۰ پ.م.', en: 'About 500 BC' }, get z() { return era() === 'complete' ? -20 : 1000; } },
-    { id: 'today', name: { fa: 'امروز', en: 'Today' }, get z() { return era() === 'complete' ? 1000 : -20; } },
-  ],
+  origin: ORIGIN, north: NORTH, miniSpan: 130,
+  floors: [{ id: 'g', name: { fa: 'محوطه', en: 'Ground' }, z: -20 }],
   areas: [
     // ---- about 500 BC
     C('terrace', 'سکوی کاخ', 'Palace platform', 'terrace', TERRACE, 60, -120, 160, 1, 'terrace'),
@@ -72,9 +69,9 @@ export const sitemap = {
     A('today', 't-shavur', 'کاخ شاوور', 'Shavur palace', 'building', BUILDINGS.shavurPalace),
   ],
   paths: [
-    { id: 'river', name: { fa: 'رود شاوور', en: 'Shavur river' }, kind: 'water', floor: '*', line: RV, width: 22 },
-    { id: 't-walk', name: { fa: 'راه چوبی', en: 'Boardwalk' }, kind: 'path', floor: 'today', line: [[0, 23], [0, -25]], width: 1.6 },
-    ...ROADS.filter((r) => r[0] >= 8).map((r, k) => ({ id: 'road-' + k, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'today', line: near(line(r, 1)), width: r[0] })).filter((r) => r.line.length > 1),
+    { id: 'river', name: { fa: 'رود شاوور', en: 'Shavur river' }, kind: 'water', line: RV, width: 22 },
+    { id: 't-walk', name: { fa: 'راه چوبی', en: 'Boardwalk' }, kind: 'path', era: 'today', line: [[0, 23], [0, -25]], width: 1.6 },
+    ...ROADS.filter((r) => r[0] >= 8).map((r, k) => ({ id: 'road-' + k, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', era: 'today', line: near(line(r, 1)), width: r[0] })).filter((r) => r.line.length > 1),
   ],
   sources: ['OpenStreetMap contributors, ODbL 1.0', 'World Heritage nomination file 1455 (plans)', 'satellite view (traced)'],
 };
