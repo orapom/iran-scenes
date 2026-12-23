@@ -1,6 +1,6 @@
 // The main page: one flat map of Iran and the lands around it with every first-level province, Iran alone in the light
-// (the low sun by day, the moon by night), and the places marked `home` in src/places.js as round pictures tied to their
-// true points. The places are plain links in the page (tools/build.mjs writes them); this script draws the map under them.
+// (the low sun by day, the moon by night), and the places marked `home` in src/places.js as stars at their true points with
+// their names beside. They are plain links in the page (tools/home.mjs writes them); this script draws the map under them.
 // Drawn on a canvas: the relief pictures (tools/make-home-relief.mjs) fill crisp outlines (tools/make-home-map.mjs).
 import M from '../map/home.json';
 import R from '../map/home-relief.json';
@@ -17,12 +17,12 @@ let theme = initialTheme(); applyTheme(theme);
 
 // ------------------------------------------------------------------ colours
 const INK = {
-  day: { sea: '#437d94', water: '#e9f4f2', waterA: [0.5, 0.34, 0.2], coast: '#f4faf8', shore: '#3c6377', prov: '#5f7583', provA: 0.42, border: '#4a6070', borderA: 0.85,
-    iranGlow: '#fffbe8', iranLine: '#2f2a3c', iranProv: '#3b3348', iranProvA: 0.62, dark: 'rgba(36,58,74,.42)', lake: '#6fa3b2', hot: 'rgba(255,253,240,.34)', hotLine: '#1b2a3a',
-    iranText: '#231f33', iranHalo: 'rgba(250,240,212,.82)', text: '#2c4354', halo: 'rgba(214,223,227,.8)', sub: '#40586a', seaText: '#f3fafa', seaHalo: 'rgba(24,66,88,.72)', line: '#fffdf2', lineBack: 'rgba(20,35,55,.6)', beam: '255,250,226', beamA: 0.05, dot: '#b3202c' },
-  night: { sea: '#0c1c31', water: '#7fa9cf', waterA: [0.34, 0.22, 0.12], coast: '#8db4dc', shore: '#5f86ae', prov: '#5b7596', provA: 0.36, border: '#7f99b8', borderA: 0.62,
-    iranGlow: '#cfe2ff', iranLine: '#eef5ff', iranProv: '#0a1428', iranProvA: 0.75, dark: 'rgba(3,7,15,.55)', lake: '#122c49', hot: 'rgba(214,230,255,.3)', hotLine: '#ffffff',
-    iranText: '#ffffff', iranHalo: 'rgba(9,18,38,.86)', text: '#a9bcd4', halo: 'rgba(8,14,26,.8)', sub: '#93a7c1', seaText: '#a8c8e4', seaHalo: 'rgba(5,12,24,.6)', line: '#ffe3a6', lineBack: 'rgba(4,8,18,.75)', beam: '255,222,150', beamA: 0.035, dot: '#ffcf6e' },
+  day: { sea: '#1b99bb', water: '#f2fffb', waterA: [0.5, 0.32, 0.18], coast: '#f2fffa', shore: '#1c6f8c', prov: '#8a6a4a', provA: 0.36, border: '#6d4a38', borderA: 0.75,
+    iranGlow: '#fff6d2', iranLine: '#4a1f2e', iranProv: '#5a2b35', iranProvA: 0.6, dark: 'rgba(70,40,40,.42)', lake: '#35b3cb', hot: 'rgba(255,253,235,.42)', hotLine: '#4a1022',
+    iranText: '#33121f', iranHalo: 'rgba(255,241,206,.86)', text: '#5a3f30', halo: 'rgba(246,230,200,.8)', seaText: '#ffffff', seaHalo: 'rgba(8,74,112,.75)' },
+  night: { sea: '#0d355f', water: '#7cc4ea', waterA: [0.36, 0.22, 0.12], coast: '#6fc3e8', shore: '#4a94c4', prov: '#6f8fd0', provA: 0.3, border: '#8fa8e0', borderA: 0.55,
+    iranGlow: '#8fc0ff', iranLine: '#dcebff', iranProv: '#c3d8ff', iranProvA: 0.34, dark: 'rgba(3,7,25,.55)', lake: '#1c6c9c', hot: 'rgba(190,215,255,.28)', hotLine: '#ffffff',
+    iranText: '#ffffff', iranHalo: 'rgba(8,16,58,.86)', text: '#b4c6ee', halo: 'rgba(5,10,34,.8)', seaText: '#bfe6ff', seaHalo: 'rgba(4,16,44,.7)' },
 };
 
 // ------------------------------------------------------------------ shapes (in map units)
@@ -77,25 +77,36 @@ function keep(v) {   // never beyond the data
   v.k = Math.min(kMax, Math.max(kMin, v.k)); const w = W / v.k / 2, h = HH / v.k / 2;
   v.x = Math.min(BOX[0] + BOX[2] - w, Math.max(BOX[0] + w, v.x)); v.y = Math.min(BOX[1] + BOX[3] - h, Math.max(BOX[1] + h, v.y)); return v;
 }
-const places = [...document.querySelectorAll('.places a')].map((a) => ({ a, x: +a.dataset.x, y: +a.dataset.y, hot: 0, r: null }));
-let blocks = [];   // what stands over the map (title, glasses, buttons): names keep clear of it
+const places = [...document.querySelectorAll('.places a')].map((a) => ({ a, x: +a.dataset.x, y: +a.dataset.y, tag: a.querySelector('.tag'), at: [0, 0], w: 0, h: 0 }));
+let blocks = [];   // what stands over the map (title, buttons): names keep clear of it
 const IR = [8, 4, 984, 890];   // Iran's own box
 function measure() {
   const b = home.getBoundingClientRect(); W = b.width; HH = b.height; narrow = W <= 1100;
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * HH)));
   for (const c of [cv, was]) { c.width = Math.round(W * dpr); c.height = Math.round(HH * dpr); }
   const rel = (e) => { const r = e.getBoundingClientRect(); return [r.left - b.left, r.top - b.top, r.right - b.left, r.bottom - b.top]; };
-  const list = rel(document.querySelector('.places')), head = [...document.querySelectorAll('h1>span,h1 small,header p span')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return rel(g); });
-  for (const p of places) { const g = p.a.querySelector('.glass'), r = rel(g), w = g.offsetWidth / 2; p.r = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2, w]; }
-  blocks = [...head.filter((r) => r[2] > r[0]), ...places.map((p) => rel(p.a)), rel(document.querySelector('.tools')), [0, HH - 40, W, HH], ...(!narrow ? [[Math.min(...head.map((r) => (r[2] > r[0] ? r[0] : W))) - 70, 0, W, Math.max(...head.map((r) => r[3])) + 20]] : [[0, 0, W, Math.max(...head.map((r) => r[3])) * 1.12]])].map(([x0, y0, x1, y1]) => [x0 - 8, y0 - 6, x1 + 8, y1 + 6]);
-  const foot = HH - list[1], hb = Math.max(...head.map((r) => (r[2] > r[0] ? r[3] : 0)));
-  home.style.setProperty('--foot', Math.round(narrow ? foot - places[0].r[2] * 1.2 : foot * 0.78) + 'px'); home.style.setProperty('--head', Math.round(hb) + 'px');
-  // the whole: Iran as large as fits between the title and the glasses (beside the title on a wide page)
-  const top = narrow ? hb + 8 : HH * 0.035, bottom = HH - list[1] + (narrow ? 12 : -HH * 0.012), left = narrow ? 8 : W * 0.06, right = narrow ? 8 : W * 0.06;
+  const head = [...document.querySelectorAll('h1>span,h1 small')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return rel(g); });
+  const hb = Math.max(...head.map((r) => r[3])), hl = Math.min(...head.map((r) => r[0]));
+  blocks = [...head, rel(document.querySelector('.tools')), ...(W > 640 ? [[0, HH - 34, W, HH]] : []), narrow ? [0, 0, W, hb] : [hl - 30, 0, W, hb + 10]].map(([x0, y0, x1, y1]) => [x0 - 8, y0 - 6, x1 + 8, y1 + 6]);
+  home.style.setProperty('--head', Math.round(hb) + 'px');
+  // the whole: Iran as large as fits (beside the title on a wide page, under it on a narrow one)
+  const top = narrow ? hb + 8 : HH * 0.03, bottom = W > 640 ? 46 : 14, left = narrow ? 8 : W * 0.04, right = left;
   H.k = Math.min((W - left - right) / IR[2], (HH - top - bottom) / IR[3]);
   kMin = Math.max(W / BOX[2], HH / BOX[3], H.k * 0.42); H.k = Math.max(H.k, kMin); kMax = Math.max(H.k * 9, 5);
-  const cx = narrow ? W / 2 : W * 0.455, cy = top + (HH - top - bottom) / 2;
+  const cx = narrow ? W / 2 : Math.max(left + (IR[2] * H.k) / 2, Math.min(W * 0.455, hl + 0.04 * W - (IR[2] * H.k) / 2)), cy = top + (HH - top - bottom) * (narrow ? 0.42 : 0.5);
   H.x = IR[0] + IR[2] / 2 - (cx - W / 2) / H.k; H.y = IR[1] + IR[3] / 2 - (cy - HH / 2) / H.k; keep(H);
+  // each name on the side of its star where nothing else is: the best of all ways together (they are few)
+  const g = W < 640 ? 10 : 17, X = (p) => (p.x - H.x) * H.k + W / 2, Y = (p) => (p.y - H.y) * H.k + HH / 2, r = W < 640 ? 8 : 13;
+  const hit = (b, o) => Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1]));
+  const ways = places.map((p) => {
+    const w = p.w = p.tag.offsetWidth, h = p.h = p.tag.offsetHeight, x = X(p), y = Y(p);
+    return [[g, -h / 2], [-g - w, -h / 2], [g, -h - 1], [g, 1], [-g - w, -h - 1], [-g - w, 1], [-w / 2, g], [-w / 2, -g - h], [-w * 0.25, g], [-w * 0.75, g], [-w * 0.25, -g - h], [-w * 0.75, -g - h]].map((d, n) => {
+      const b = [x + d[0], y + d[1], x + d[0] + w, y + d[1] + h]; let c = n * 4 + (Math.max(0, 5 - b[0]) + Math.max(0, b[2] - W + 5)) * 400;
+      for (const q of places) if (q !== p) c += hit(b, [X(q) - r, Y(q) - r, X(q) + r, Y(q) + r]) * 4; return { d, b: [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3], c };
+    });
+  });
+  let best = 1e12; const go = (n, c, set) => { if (c >= best) return; if (n === ways.length) { best = c; set.forEach((w, m) => { places[m].at = w.d; }); return; } for (const w of ways[n]) go(n + 1, c + w.c + set.reduce((t, o) => t + hit(w.b, o.b) * 6, 0), [...set, w]); };
+  go(0, 0, []);
 }
 function setAway() {
   const a = Math.abs(V.k / H.k - 1) > 0.02 || Math.hypot(V.x - H.x, V.y - H.y) * V.k > 6;
@@ -141,22 +152,22 @@ const two = (s) => { let i = s.indexOf(' و '); if (i < 0) i = s.lastIndexOf(' '
 // is a point of the map in Iran?
 const probe = document.createElement('canvas').getContext('2d'), inIran = (x, y) => probe.isPointInPath(IRAN, x, y);
 function names(now) {
-  const C = INK[theme], dt = Math.min(60, now - lastT || 16), taken = blocks.slice(), ties = new Set(), show = []; fading = false;
-  for (const p of places) { if (!p.on) continue; const x = sx(p.x), y = sy(p.y); taken.push([x - 9, y - 9, x + 9, y + 9]); const n = Math.ceil(Math.hypot(p.r[0] - x, p.r[1] - y) / 14); for (let i = 1; i < n; i++) { const a = x + ((p.r[0] - x) * i) / n, b = y + ((p.r[1] - y) * i) / n; const t = [a - 7, b - 8, a + 7, b + 8]; ties.add(t); taken.push(t); } }
-  const free = (b, over) => b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < HH - 4 && !taken.some((o) => !(over && ties.has(o)) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const C = INK[theme], dt = Math.min(60, now - lastT || 16), taken = blocks.slice(), show = []; fading = false;
+  for (const p of places) { const x = sx(p.x), y = sy(p.y), a = x + p.at[0], b = y + p.at[1]; taken.push([x - 11, y - 11, x + 11, y + 11], [a - 3, b - 2, a + p.w + 3, b + p.h + 2]); }
+  const free = (b) => b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < HH - 4 && !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   // lines: [text, size, weight, dy]; tried at each spot
-  const put = (key, spots, lines, st, own, over) => {   // over: may stand on the lines that tie the places to their points
+  const put = (key, spots, lines, st, own) => {
     const w = Math.max(...lines.map((l) => width(l[0], l[2], l[1]))) / 2 + 3, h0 = lines[0][1] * 0.62, h1 = lines[lines.length - 1][3] + lines[lines.length - 1][1] * 0.36;
     // (a province's name goes first where it does not stick out of the country)
     for (const strict of own ? [true, false] : [false]) for (const [x, y] of spots) {
-      const b = [x - w, y - h0, x + w, y + h1]; if (!free(b, over) || (own && !probe.isPointInPath(shapeOf(own).path, ux(x), uy((b[1] + b[3]) / 2)))) continue;
+      const b = [x - w, y - h0, x + w, y + h1]; if (!free(b) || (own && !probe.isPointInPath(shapeOf(own).path, ux(x), uy((b[1] + b[3]) / 2)))) continue;
       if (strict && !(inIran(ux(b[0]), uy(y)) && inIran(ux(b[2]), uy(y)))) continue;
       if (st === 'land' && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [x, b[1]], [x, b[3]]].some(([p, q]) => inIran(ux(p), uy(q)))) continue; taken.push(b); show.push({ key, x, y, lines, st }); return true; }
     return false;
   };
   const z = V.k / H.k, big = Math.min(1.35, Math.max(1, W / 1440));
   for (const s of SEAS) { const f = (narrow ? 17 : 21) * s.s * big * Math.min(1.3, Math.max(0.9, z ** 0.25)); const at = s.at.map(([x, y]) => [sx(x), sy(y)]), key = 's' + s.en;
-    if (!put(key, at, [[s.fa, f, 500, 0], [s.en, f * 0.78, 400, f * 0.72]], 'sea') && s.must) for (const [q, over] of [[1], [0.88], [1, true], [0.88, true]]) if (put(key, at, [[s.fa, f * q, 500, 0]], 'sea', null, over)) break; }
+    if (!put(key, at, [[s.fa, f, 500, 0], [s.en, f * 0.78, 400, f * 0.72]], 'sea') && s.must) for (const q of [1, 0.88, 0.78]) if (put(key, at, [[s.fa, f * q, 500, 0]], 'sea')) break; }
   // Iran's provinces: first those the places stand in, then the larger ones, each only where it has room
   const mine = units.slice(0, M.names.length).sort((a, b) => holds(b) - holds(a) || b.n[4] - a.n[4]);
   for (const u of mine) {
@@ -204,7 +215,7 @@ function frame(now) {
   raf = 0; stepGoal(now); slide(now);
   const C = INK[theme], sea = pic(`sea-${theme}`), land = pic(`land-${theme}`), iran = pic(`iran-${theme}`), k = V.k, z = k / H.k;
   const fine = k * dpr > 1.75 && iran.ok ? pic(`iran-${theme}@2`) : null;
-  // the light comes up once Iran's picture is there; then the lines reach the glasses
+  // the light comes up once Iran's picture is there; then the places' stars
   if (iran.ok && light < 1) { born ||= now; const q = Math.min(1, (now - born) / 1500); light = q * q * (3 - 2 * q); reach = Math.min(1, Math.max(0, (now - born - 650) / 900)); }
   else if (iran.ok && reach < 1) reach = Math.min(1, Math.max(0, (now - born - 650) / 900));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.sea; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -227,23 +238,16 @@ function frame(now) {
   line(KIND[3], C.iranProv, 0.95, C.iranProvA); line(KIND[4], C.iranLine, 1.5); line(KIND[6], C.iranLine, 1.1, 0.85);
   if (hot) line(hot.path, C.hotLine, 2);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ties(C); names(now);
+  pins(); names(now);
   setPlate();
-  if (goal || slideV || fading || light < 1 && iran.ok || reach < 1 && iran.ok || places.some((p) => p.moving)) draw();
+  if (goal || slideV || fading || light < 1 && iran.ok || reach < 1 && iran.ok) draw();
 }
-// from each true point a faint beam and a hairline to its glass
-function ties(C) {
+// the places' links go with the map
+function pins() {
   for (const p of places) {
-    const x = sx(p.x), y = sy(p.y), [gx, gy, r] = p.r, d = Math.hypot(gx - x, gy - y);
-    p.on = x > 0 && x < W && y > 0 && y < HH && d > r + 6;
-    const want = p.want ? 1 : 0; p.moving = Math.abs(want - p.hot) > 0.01; p.hot = still.matches ? want : p.hot + (want - p.hot) * 0.2; if (!p.on) continue;
-    const a = Math.atan2(gy - y, gx - x), s = Math.asin(Math.min(1, (r + 1) / d)), t = Math.sqrt(d * d - r * r), e = 1 - (1 - reach) ** 3, T = t * e;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, d); g.addColorStop(0, `rgba(${C.beam},${C.beamA * 3 + p.hot * 0.4})`); g.addColorStop(1, `rgba(${C.beam},${C.beamA * 0.6 + p.hot * 0.3})`);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a - s) * T, y + Math.sin(a - s) * T); ctx.lineTo(x + Math.cos(a + s) * T, y + Math.sin(a + s) * T); ctx.fill();
-    const L = (d - r) * e; ctx.lineCap = 'butt';
-    for (const [c, w] of [[C.lineBack, 3], [C.line, 1.5 + p.hot]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
+    const x = sx(p.x), y = sy(p.y), off = x < -20 || y < -20 || x > W + 20 || y > HH + 20; if (off !== p.off) { p.off = off; p.a.hidden = off; }
+    if (!off) { p.a.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; p.a.style.opacity = reach; p.tag.style.transform = `translate(${p.at[0].toFixed(1)}px,${p.at[1].toFixed(1)}px)`; }
   }
-  for (const p of places) { if (!p.on) continue; const x = sx(p.x), y = sy(p.y), q = (W < 640 ? 3 : 4) + p.hot * 1.5; for (const [c, w] of [[C.lineBack, q + 2.4], [C.line, q + 1.4], [C.dot, q - 0.6]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, w, 0, 7); ctx.fill(); } }
 }
 
 // ------------------------------------------------------------------ pointing at a province
@@ -299,7 +303,7 @@ function up(e) {
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !P.size) hideName(); });
 cv.addEventListener('touchmove', (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
-cv.addEventListener('wheel', (e) => {
+home.addEventListener('wheel', (e) => {   // (over a place's name too)
   const d = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode ? 400 : 1), f = Math.exp(-Math.max(-160, Math.min(160, d)) * (e.ctrlKey ? 0.012 : 0.0028));
   if (zoomAt(f, ...pos(e), 180) || e.ctrlKey) e.preventDefault();   // (at the farthest view the wheel is the page's again)
 }, { passive: false });
@@ -312,11 +316,11 @@ cv.addEventListener('keydown', (e) => {
 });
 let keyT = 0; cv.addEventListener('blur', () => { clearTimeout(keyT); hideName(); });
 $('in').onclick = () => zoomAt(1.7, W / 2, HH / 2, 420); $('out').onclick = () => zoomAt(1 / 1.7, W / 2, HH / 2, 420); $('whole').onclick = () => { whole(); cv.focus({ preventScroll: true }); };
-for (const p of places) for (const [n, v] of [['pointerenter', 1], ['focus', 1], ['pointerleave', 0], ['blur', 0]]) p.a.addEventListener(n, () => { p.want = v; draw(); });
+for (const p of places) { p.a.addEventListener('pointerenter', hideName); p.a.addEventListener('focus', () => { if (p.off) whole(); }); }
 
 // ------------------------------------------------------------------ day and night
 const tb = $('theme');
-function paintTheme() { tb.innerHTML = theme === 'night' ? SUN : MOON; const t = theme === 'night' ? 'روز · Day' : 'شب · Night'; tb.title = t; tb.setAttribute('aria-label', t); document.querySelector('meta[name=theme-color]').content = theme === 'night' ? '#0c1523' : '#bcc7cc'; }
+function paintTheme() { tb.innerHTML = theme === 'night' ? SUN : MOON; const t = theme === 'night' ? 'روز · Day' : 'شب · Night'; tb.title = t; tb.setAttribute('aria-label', t); document.querySelector('meta[name=theme-color]').content = theme === 'night' ? '#0a1a48' : '#e6d2a8'; }
 let turning = 0;
 tb.onclick = async () => {
   const to = theme === 'night' ? 'day' : 'night', my = ++turning;

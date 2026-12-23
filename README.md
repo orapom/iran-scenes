@@ -97,8 +97,7 @@ standard, build and check day and night on desktop and phone, the review, the ch
 Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders, coasts and seas come from
 [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 The main page's map: provinces of Iran and its neighbours from Natural Earth's admin 1 (`tools/make-home-map.mjs`), relief painted from
-ETOPO 2022 and our own ground cover (`tools/make-home-relief.mjs`), pictures of the places from our own scenes
-(`tools/make-home-pictures.mjs`). Its letters are Markazi Text, under the SIL Open Font License
+ETOPO 2022 and our own ground cover (`tools/make-home-relief.mjs`); the lights by night are its towns. Its letters are Markazi Text, under the SIL Open Font License
 ([site/fonts/markazi-OFL.txt](site/fonts/markazi-OFL.txt)), not CC0.
 The 3D map's heights and sea depths come from NOAA's
 [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (15 arc-second over Iran, 60 arc-second for

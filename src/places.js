@@ -10,9 +10,9 @@
 // the scene's log has it). `first`: { year, approx? }, the first building on the spot when the present one is later
 // (`from` is then the present building); kind 'used' (a cemetery): in use since `from`. Each date was checked against two
 // sources; see the site work log.
-// `home: true`: the place stands on the main page (/), with its picture; all built places are on the workshop's map (/dev/).
-// One word adds or removes one; then `node tools/make-home-pictures.mjs` makes its two pictures. `card` (optional): { name?,
-// what? }, each { fa, en }: a shorter or wider name there, and a few words on what it is.
+// `home: true`: the place stands on the main page (/), as a star with its name; all built places are on the workshop's map (/dev/).
+// One word adds or removes one. `card` (optional): { name?,
+// what? }, each { fa, en }: a shorter or wider name there, and a few words on what it is (seen when pointed at).
 // `country`: two-letter code (default 'IR'); `province` and `county` only inside Iran. `sea`: { fa, en } for a place in
 // open sea that belongs to no province. `kinds`: the list filters it falls under: 'nature', 'historic', 'holy', 'poets',
 // 'sea' (islands and sea), 'iranica' (Greater Iran and Persian culture: a place inside or outside today's Iran whose tie to

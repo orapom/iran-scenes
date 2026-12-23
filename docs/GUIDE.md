@@ -97,8 +97,7 @@ If the place is not on the map yet, add one line to `PLACES` (copy a neighbour's
 - `age` (with `completeYear` for a reconstruction), `ref` (a Wikimedia Commons category: one source among many).
 - `built: true` only once the scene is worth showing. Map pins can be checked against the borders with
   `node tools/check-places.mjs <admin_1.geojson> <ocean.geojson> ...` (see `tools/check-pins.mjs`).
-- `home: true` (the owner decides) puts a built place on the main page: then `node tools/make-home-pictures.mjs` makes its day and
-  night picture from the scene, and `card: { name, what }` may give it a shorter name and a few words there. Without it the
+- `home: true` (the owner decides) puts a built place on the main page, as a star with its name; `card: { name, what }` may give it a shorter name and a few words there. Without it the
   place is on `/dev/` only. A scene's "Map" and previous/next lead back to the map one came from (`src/pages/from.js`).
 - In a worker's run, `src/places.js` and `src/view.js` are shared files: the orchestrator adds the entry and the loader,
   or `publish-part.sh` does it on publish (chapter 13). Do not edit them yourself unless your task says so.

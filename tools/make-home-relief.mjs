@@ -1,6 +1,6 @@
-// Paints the main page's relief (site/home/*.webp): the land and the seas around Iran in quiet stone, and Iran itself in the
-// light, by day (a low sun from the north-east, across the Zagros) and by night (the moon from the north-west), from
-// ETOPO 2022 (NOAA, public domain) and our own ground cover (site/terrain/cover-iran.bin). No photograph.
+// Paints the main page's relief (site/home/*.webp): the seas by depth and the ground in its own colours, Iran strongest,
+// by day (a low sun from the north-east, across the Zagros) and by night (the moon from the north-west, the towns lit), from
+// ETOPO 2022 (NOAA, public domain) and our own ground cover (site/terrain/cover-*.bin). No photograph.
 //   node tools/make-home-relief.mjs [sea|land|iran|iran2 ...]     needs cwebp; TERRAIN_CACHE as in tools/terrain-fetch.mjs
 // The pictures lie in the flat map's units (src/map/project.js): their corners are written to src/map/home-relief.json.
 import { execFileSync } from 'node:child_process';
@@ -46,16 +46,38 @@ function light(g, az, forms, fine) {
   return { o, deep, big };
 }
 // the ground cover's planes (class, vegetation, snow, water), as src/map/terrain3d.js reads them
-const C = JSON.parse(readFileSync('site/terrain/cover.json', 'utf8')), CG = C.grids.iran, planes = (() => {
-  const b = inflateRawSync(readFileSync('site/terrain/cover-iran.bin')), n = CG.nx * CG.ny, nx = CG.nx;
-  return Array.from({ length: CG.planes }, (_, p) => { const Q = new Uint8Array(n); for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, a = i ? Q[k - 1] : j ? Q[k - nx] : 0, bb = j ? Q[k - nx] : a, c = i && j ? Q[k - nx - 1] : bb; const pr = c >= Math.max(a, bb) ? Math.min(a, bb) : c <= Math.min(a, bb) ? Math.max(a, bb) : a + bb - c; Q[k] = (pr + b[p * n + k]) & 255; } return Q; });
-})();
-const cls = (n) => C.classes.indexOf(n), SALT = new Set(['playa', 'kavir', 'salt-dome'].map(cls)), SAND = new Set(['sand-pale', 'sand-orange', 'lut'].map(cls)), WOOD = new Set(['forest-broad', 'forest-needle', 'woodland', 'mangrove'].map(cls));
-function cover(g, box) {   // vegetation, wood, salt and sand, softened a little
-  const n = g.W * g.H, veg = new Float32Array(n), wood = new Float32Array(n), salt = new Float32Array(n), sand = new Float32Array(n);
-  for (let j = 0; j < g.H; j++) for (let i = 0; i < g.W; i++) { const [lon, lat] = unproject(box[0] + (i + 0.5) * g.s, box[1] + (j + 0.5) * g.s), [X, Y] = fwd(lon, lat), a = Math.round((X - CG.x0) / CG.step), b = Math.round((Y - CG.y0) / CG.step), k = j * g.W + i;
-    if (a < 0 || b < 0 || a >= CG.nx || b >= CG.ny) continue; const q = b * CG.nx + a, c = planes[0][q]; veg[k] = planes[1][q] / 255; wood[k] = WOOD.has(c) ? 1 : 0; salt[k] = SALT.has(c) ? 1 : 0; sand[k] = SAND.has(c) ? 1 : 0; }
-  const r = 1.2 / g.s; return [veg, wood, salt, sand].map((v) => blur(v, g.W, g.H, r));
+// Two grids: Iran's own (1 km) and the region's (4 km).
+const C = JSON.parse(readFileSync('site/terrain/cover.json', 'utf8'));
+function unpack(name) {
+  const G = C.grids[name], b = inflateRawSync(readFileSync(`site/terrain/cover-${name}.bin`)), n = G.nx * G.ny, nx = G.nx;
+  const planes = Array.from({ length: G.planes }, (_, p) => { const Q = new Uint8Array(n); for (let k = 0; k < n; k++) { const i = k % nx, j = (k - i) / nx, a = i ? Q[k - 1] : j ? Q[k - nx] : 0, bb = j ? Q[k - nx] : a, c = i && j ? Q[k - nx - 1] : bb; const pr = c >= Math.max(a, bb) ? Math.min(a, bb) : c <= Math.min(a, bb) ? Math.max(a, bb) : a + bb - c; Q[k] = (pr + b[p * n + k]) & 255; } return Q; });
+  return { G, planes };
+}
+// each kind of ground in its own clear colour (nature's hue, an atlas's strength)
+const GROUND = { 'forest-broad': '#2f8a3e', 'forest-needle': '#2b7a4a', woodland: '#5f9c48', shrub: '#c9a865', grass: '#b9b562', wetland: '#5fae7c', mangrove: '#2f8f62', crop: '#9cc255', mosaic: '#a9bb5b', urban: '#c9a685', ice: '#ffffff', lake: '#48b4c4', playa: '#f3dfb4', kavir: '#e6bd8a', 'salt-dome': '#f0d3c4', 'sand-pale': '#f4cc7e', 'sand-orange': '#f0a552', limestone: '#d9b478', 'marl-red': '#d98a5c', 'marl-grey': '#cdb184', 'volcanic-old': '#b98a68', 'volcanic-young': '#a4705c', basement: '#c99468', ophiolite: '#a89a66', intrusive: '#d3a088', alluvium: '#e9c98a', lut: '#ec9c4e', rock: '#cf9f66', plateau: '#e3bd78', reed: '#74b36a', palm: '#7fb552' };
+const URBAN = C.classes.indexOf('urban'), LAKE = C.classes.indexOf('lake');
+function ground(g, box, name) {   // the ground's colour (linear, softened), how green it is, and where towns stand
+  const { G, planes } = unpack(name), n = g.W * g.H, ch = [0, 1, 2].map(() => new Float32Array(n)), town = new Float32Array(n), has = new Float32Array(n), pal = C.classes.map((c) => (GROUND[c] ? hex(GROUND[c]) : null)), green = hex('#6fae45');
+  for (let j = 0; j < g.H; j++) for (let i = 0; i < g.W; i++) {
+    const [lon, lat] = unproject(box[0] + (i + 0.5) * g.s, box[1] + (j + 0.5) * g.s), [X, Y] = fwd(lon, lat), a = Math.round((X - G.x0) / G.step), b = Math.round((Y - G.y0) / G.step), k = j * g.W + i;
+    if (a < 0 || b < 0 || a >= G.nx || b >= G.ny) continue; const q = b * G.nx + a; let c = pal[planes[0][q]]; if (!c || planes[0][q] === LAKE) continue;   // (the page draws the lakes)
+    c = mix(c, green, smooth(0.2, 0.7, planes[1][q] / 255) * 0.6); has[k] = 1; ch[0][k] = c[0]; ch[1][k] = c[1]; ch[2][k] = c[2]; if (planes[0][q] === URBAN) town[k] = 1;
+  }
+  const r = (name === 'iran' ? 1.3 : 3) / g.s, H1 = blur(has, g.W, g.H, r), R1 = ch.map((v) => blur(v, g.W, g.H, r)), wide = (name === 'iran' ? 14 : 70) / g.s, H2 = blur(has, g.W, g.H, wide), R2 = ch.map((v) => blur(v, g.W, g.H, wide)), plain = hex('#e0bd80');
+  const far2 = (k) => (H2[k] > 1e-3 ? mix(plain, [R2[0][k] / H2[k], R2[1][k] / H2[k], R2[2][k] / H2[k]], name === 'iran' ? 1 : smooth(0.02, 0.45, H2[k])) : plain);
+  const at = (k) => (H1[k] > 0.02 ? mix(far2(k), [R1[0][k] / H1[k], R1[1][k] / H1[k], R1[2][k] / H1[k]], name === 'iran' ? 1 : smooth(0.55, 1, H2[k])) : far2(k));   // the data's edge melts into the plain ground
+  // towns by night: a small bright heart and a wide glow
+  const near = blur(town, g.W, g.H, 0.8 / g.s), mid = blur(town, g.W, g.H, 2.6 / g.s), far = blur(town, g.W, g.H, 9 / g.s);
+  return { at, lamp: (k) => Math.min(1.4, near[k] * 1.1 + mid[k] * 0.9 + far[k] * 1.3) };
+}
+const gray = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, sat = (c, f) => { const y = gray(c); return c.map((v) => Math.max(0, y + (v - y) * f)); };
+const NIGHT0 = hex('#0b1a5c'), NIGHT1 = hex('#2352a8'), SUN = hex('#fff0c2'), SHADE = hex('#3a2a6e'), SNOW = hex('#ffffff'), MOON = hex('#a9ccff'), DARK = hex('#050a22'), LAMP = hex('#ffb64a'), HEART = hex('#fff0c0');
+// by day: the ground in a low warm sun, violet shade, snow on the high ridges
+function byDay(c, z, v, snow) { c = mix(c, SNOW, smooth(snow, snow + 900, z) * 0.85); return v > 0 ? mix(c, SUN, Math.min(0.62, v * 0.6)) : mix(c.map((q) => q * (1 + v * 0.35)), SHADE, Math.min(0.72, -v * 0.62)); }
+// by night: the same ground in blue moonlight, and the towns' lamps
+function byNight(c, z, v, lamp, k = 1) {
+  const y = gray(c); let o = mix(mix(NIGHT0, NIGHT1, Math.min(1, y * 1.4)), [c[0] * 0.1, c[1] * 0.2, c[2] * 0.5], 0.35); o = mix(o, MOON, smooth(2200, 4200, z) * 0.35);
+  o = v > 0 ? mix(o, MOON, Math.min(0.62, v * 0.36)) : mix(o, DARK, Math.min(0.9, -v * 0.85)); o = o.map((q) => q * k); const l = lamp * lamp * 0.9 + lamp * 0.35; return o.map((q, i) => q + LAMP[i] * l + HEART[i] * smooth(0.55, 1.2, lamp) * 0.6);
 }
 function save(name, W, H, paint, q) {
   const b = Buffer.alloc(W * H * 3); for (let k = 0; k < W * H; k++) { const c = paint(k); b[k * 3] = out8(c[0]); b[k * 3 + 1] = out8(c[1]); b[k * 3 + 2] = out8(c[2]); }
@@ -74,32 +96,24 @@ function shape([x, y], W, HH, s) {
 const on = (n) => !want.length || want.includes(n);
 
 if (on('sea')) {
-  const g = heights(ALL, 720), z = blur(g.z.map((v) => Math.min(0, v)), g.W, g.H, 2.2);
-  const day = [[0, '#74a7b1'], [25, '#6097a5'], [90, '#4c8699'], [400, '#3c768e'], [1500, '#336a85'], [3500, '#275672']], night = [[0, '#1d3a55'], [25, '#173049'], [90, '#11263d'], [400, '#0c1c31'], [1500, '#081427'], [3500, '#050d1c']];
-  for (const [n, s] of [['day', day], ['night', night]]) { const S = s.map(([d, c]) => [Math.log(1 + d), hex(c)]); save(`sea-${n}`, g.W, g.H, (k) => ramp(S, Math.log(1 + Math.max(0, -z[k]))), 70); }
+  const g = heights(ALL, 1500), z = blur(g.z.map((v) => Math.min(0, v)), g.W, g.H, 1.6), l = light({ ...g, z }, 42, 16, 4);
+  const day = [[0, '#8fe6d6'], [12, '#5fd3cf'], [40, '#32b7c6'], [90, '#1b99bb'], [400, '#127aab'], [1500, '#0f5f98'], [3500, '#0c4580']], night = [[0, '#1f6f8e'], [12, '#175a80'], [40, '#114570'], [90, '#0d355f'], [400, '#0a274e'], [1500, '#081b3e'], [3500, '#06122e']];
+  for (const [n, s, lt, dk] of [['day', day, '#c9fbf0', '#0a3a78'], ['night', night, '#5f9fd0', '#030820']]) { const S = s.map(([d, c]) => [Math.log(1 + d), hex(c)]), Lt = hex(lt), D = hex(dk); save(`sea-${n}`, g.W, g.H, (k) => { const c = ramp(S, Math.log(1 + Math.max(0, -z[k]))), v = l.o[k]; return v > 0 ? mix(c, Lt, v * 0.2) : mix(c, D, -v * 0.35); }, 66); }
 }
 if (on('land')) {
-  const g = heights(ALL, 1500), iran = shape(ALL, g.W, g.H, g.s), soft = blur(iran, g.W, g.H, 7 / g.s), wide = blur(iran, g.W, g.H, 26 / g.s);
+  const g = heights(ALL, 2200), T = ground(g, ALL, 'region'), iran = shape(ALL, g.W, g.H, g.s), soft = blur(iran, g.W, g.H, 7 / g.s), wide = blur(iran, g.W, g.H, 26 / g.s);
   // Iran stands a little above the plate: a soft shadow on the side away from the light
   const cast = (k, az) => { const d = 9 / g.s, i = k % g.W + Math.round(Math.sin(az * Math.PI / 180) * d), j = Math.floor(k / g.W) - Math.round(Math.cos(az * Math.PI / 180) * d); return i < 0 || j < 0 || i >= g.W || j >= g.H ? 0 : Math.min(1, soft[j * g.W + i] * 0.8 + wide[k] * 0.35); };
-  for (const [n, az, base, hi, lit, dark] of [['day', 42, '#afbdc5', '#c2cdd3', '#e3e9eb', '#748998'], ['night', 305, '#111b2c', '#17243a', '#2c3e59', '#070d19']]) {
-    const l = light(g, az, 34, 9), B = hex(base), Hi = hex(hi), Lt = hex(lit), D = hex(dark);
-    save(`land-${n}`, g.W, g.H, (k) => { const c = mix(B, Hi, smooth(200, 3500, g.z[k])), v = l.o[k] * 0.85 + l.deep[k] * 0.3; const o = v > 0 ? mix(c, Lt, Math.min(1, v)) : mix(c, D, Math.min(1, -v)); return mix(o, D, cast(k, az) * 0.62); }, 46);
-  }
+  const ld = light(g, 42, 40, 10), ln = light(g, 305, 40, 10), haze = hex('#e9dcc4');
+  // the lands around: the same ground, a little paler, so that Iran stays the first thing seen
+  save('land-day', g.W, g.H, (k) => { const c = mix(sat(T.at(k), 0.88), haze, 0.2); return mix(byDay(c, g.z[k], (ld.o[k] + ld.deep[k] * 0.3) * 0.7, 3600), SHADE, cast(k, 42) * 0.5); }, 50);
+  save('land-night', g.W, g.H, (k) => mix(byNight(T.at(k), g.z[k], (ln.o[k] + ln.deep[k] * 0.35) * 0.8, T.lamp(k) * 0.8, 0.4), DARK, cast(k, 305) * 0.5), 50);
 }
-for (const [part, px, q] of [['iran', 1300, 52], ['iran2', 2800, 50]]) {
+for (const [part, px, q] of [['iran', 1300, 58], ['iran2', 2800, 52]]) {
   if (!on(part)) continue;
-  const g = heights(IRAN, px, true), [veg, wood, salt, sand] = cover(g, IRAN), suf = part === 'iran2' ? '@2' : '', edge = blur(shape(IRAN, g.W, g.H, g.s), g.W, g.H, 2 / g.s), out = (k) => edge[k] < 0.002;
-  { // day: the ground's own colours, warm where the sun strikes, blue-violet in the shade
-    const l = light(g, 42, 26, 7), low = hex('#d8cea9'), mid = hex('#cbbf98'), high = hex('#d3c4ab'), top = hex('#efe9e2'), green = hex('#8fae6c'), forest = hex('#47794f'), white = hex('#efe8da'), dune = hex('#deb87c'), sun = hex('#fff5d6'), shade = hex('#3d4a78');
-    save('iran-day' + suf, g.W, g.H, (k) => { if (out(k)) return mid; const z = g.z[k]; let c = ramp([[0, low], [900, mid], [2200, high], [3900, top]], z);
-      c = mix(c, white, salt[k] * 0.75); c = mix(c, dune, sand[k] * 0.55); c = mix(c, green, smooth(0.13, 0.42, veg[k]) * 0.9); c = mix(c, forest, Math.min(1, wood[k] * smooth(0.25, 0.6, veg[k]) * 1.1));
-      const v = l.o[k] + l.deep[k] * 0.35; return v > 0 ? mix(c, sun, Math.min(0.85, v * 0.8)) : mix(c, shade, Math.min(0.8, -v * 0.78)); }, q);
-  }
-  { // night: moonlight, silver on the slopes that face it
-    const l = light(g, 300, 28, 6.5), low = hex('#2c4263'), mid = hex('#3a5276'), top = hex('#8ea6c8'), wd = hex('#1f3a4c'), pale = hex('#56709a'), moon = hex('#dbe8fb'), shade = hex('#070e20');
-    save('iran-night' + suf, g.W, g.H, (k) => { if (out(k)) return mid; let c = ramp([[0, low], [1400, mid], [4000, top]], g.z[k]); c = mix(c, pale, salt[k] * 0.6 + sand[k] * 0.25); c = mix(c, wd, smooth(0.2, 0.6, veg[k]) * 0.6);
-      const v = l.o[k] + l.deep[k] * 0.4; return v > 0 ? mix(c, moon, Math.min(0.9, v * 0.56)) : mix(c, shade, Math.min(0.92, -v * 0.95)); }, q);
-  }
+  const g = heights(IRAN, px, true), T = ground(g, IRAN, 'iran'), suf = part === 'iran2' ? '@2' : '', edge = blur(shape(IRAN, g.W, g.H, g.s), g.W, g.H, 2 / g.s), out = (k) => edge[k] < 0.002, md = hex('#e0bd80'), mn = hex('#1f3f78');
+  const ld = light(g, 42, 30, 8), ln = light(g, 300, 30, 7.5);
+  save('iran-day' + suf, g.W, g.H, (k) => (out(k) ? md : byDay(sat(T.at(k), 1.12), g.z[k], ld.o[k] + ld.deep[k] * 0.4, 3300)), q);
+  save('iran-night' + suf, g.W, g.H, (k) => (out(k) ? mn : byNight(T.at(k), g.z[k], ln.o[k] + ln.deep[k] * 0.4, T.lamp(k))), q);
 }
 writeFileSync(new URL('../src/map/home-relief.json', import.meta.url), JSON.stringify({ all: ALL, iran: IRAN }));
