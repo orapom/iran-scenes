@@ -6,13 +6,17 @@ import { archPts } from '../../lib/shrine/arch.js';
 
 const plain = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); if (!q.attributes.normal) q.computeVertexNormals(); if (!q.attributes.uv) metreUV(q); return q; };
 
+// a plain material's colour, roughness and metal written on the points
+function paint(g, mat) { const n = g.attributes.position.count, C = new Float32Array(n * 3), R = new Float32Array(n * 2), c = mat.color; for (let i = 0; i < n; i++) { C.set([c.r, c.g, c.b], i * 3); R[i * 2] = mat.roughness; R[i * 2 + 1] = mat.metalness; } g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('aRM', new Float32BufferAttribute(R, 2)); }
 export class Bag {
   constructor(name) { this.name = name; this.m = new Map(); }
   add(mat, geo, mx) { const g = plain(geo); if (mx) g.applyMatrix4(mx); if (!this.m.has(mat)) this.m.set(mat, []); this.m.get(mat).push(g); return this; }
   // cast: false (none), true (all), or a function of the material
   group(cast = true) {
-    const G = new Group(); G.name = this.name || 'bag';
-    for (const [mat, L] of this.m) { const m = new Mesh(L.length > 1 ? mergeGeometries(L) : L[0], mat); m.castShadow = typeof cast === 'function' ? cast(mat) : cast; m.receiveShadow = true; G.add(m); }
+    const G = new Group(), one = new Map(); G.name = this.name || 'bag'; const put = (g, mat, c) => { const m = new Mesh(g, mat); m.castShadow = c; m.receiveShadow = true; G.add(m); };
+    for (const [mat, L] of this.m) { const c = typeof cast === 'function' ? cast(mat) : cast, g = L.length > 1 ? mergeGeometries(L) : L[0], f = mat.userData?.flat?.();
+      if (!f) { put(g, mat, c); continue; } const k = `${f.name}${c}`; paint(g, mat); if (!one.has(k)) one.set(k, [f, c, []]); one.get(k)[2].push(g); }
+    for (const [f, c, L] of one.values()) put(L.length > 1 ? mergeGeometries(L) : L[0], f, c);   // all plain colours of a part are one mesh (context.js, `plainAll`)
     return G;
   }
 }

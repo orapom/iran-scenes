@@ -19,9 +19,9 @@ export function inside(ctx) {
   // mirror: a painted pattern (which glass, which came) times the library's flashing glass
   // the light in the rooms, by place: warm round the great chandelier and the rooms' lamps, green round the lamp over the
   // zarih and the green tubes on the cornice; in the hall from the doors and windows, dying away up in the vaults
-  const TOMB_L = `{ vec3 q = vWp; float a = length(q - vec3(0.0, 5.2, 0.0)), g = length((q - vec3(0.0, 5.4, -5.4)) * vec3(1.0, 0.8, 0.8)); float gu = smoothstep(2.7, 5.4, q.y); vec3 L = mix(vec3(0.62, 0.65, 0.72), vec3(0.16, 0.48, 0.24), gu);
+  const TOMB_L = `{ vec3 q = vWp; float a = length(q - vec3(0.0, 5.2, 0.0)), g = length((q - vec3(0.0, 5.4, -5.4)) * vec3(1.0, 0.8, 0.8)); float gu = smoothstep(2.7, 5.4, q.y); vec3 L = mix(vec3(0.34, 0.36, 0.41), vec3(0.12, 0.38, 0.19), gu);
     L += vec3(1.05, 0.95, 0.80) * 0.85 / (1.0 + a * a * 0.12); L += vec3(0.12, 0.9, 0.42) * 1.05 / (1.0 + g * g * 0.8); L += vec3(0.05, 0.42, 0.16) * gu * (1.0 - smoothstep(9.5, 15.0, q.y)); L += vec3(0.1, 0.2, 0.13) * smoothstep(12.0, 14.5, q.y);
-    vec2 c = abs(q.xz); float lz = q.z > 0.0 ? 4.95 : 6.2, r = min(length(vec3(c.x - 4.5, q.y - 3.0, c.y - lz)), length(vec3(c.x - 7.2, q.y - 3.0, c.y - lz))); L += vec3(0.85, 0.9, 0.95) * 0.7 / (1.0 + r * r * 0.4); diffuseColor.rgb *= L; }`;
+    vec2 c = abs(q.xz); float lz = q.z > 0.0 ? 4.95 : 6.2, r = min(length(vec3(c.x - 4.5, q.y - 3.0, c.y - lz)), length(vec3(c.x - 7.2, q.y - 3.0, c.y - lz))); L += vec3(0.85, 0.9, 0.95) * 0.95 / (1.0 + r * r * 0.7); diffuseColor.rgb *= L; }`;
   const HALL_L = `{ vec3 q = vWp; float n = q.z + 32.7, e = 24.2 - abs(q.x), up = smoothstep(3.0, 10.6, q.y); vec3 L = vec3(0.235, 0.23, 0.225) * (1.0 - 0.1 * up); L += vec3(0.95, 0.98, 1.02) * min(0.95, exp(-n * 0.2) * 1.15 + exp(-e * 0.26) * 0.75) * (1.0 - 0.68 * up); vec2 k = fract(vec2(q.x / 4.4 + 0.5, (q.z + 9.2) / 4.7)) - 0.5; L += vec3(0.7, 0.63, 0.5) * 0.85 * exp(-dot(k, k) * 12.0) * up; L *= 0.82 + 0.3 * sin(q.x * 0.31 + 1.0) * sin(q.z * 0.44); diffuseColor.rgb *= L; }`;
   // the glints of real mirror work (int2015-1, int2015-2): many and small, most of them faint and only a few bright, and they lie on the pale
   // slivers of the pattern, never on its cames and coloured pieces

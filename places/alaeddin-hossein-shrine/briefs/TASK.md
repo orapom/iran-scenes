@@ -7,6 +7,41 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## THE OWNER'S ORDER OF 23 DEC 2026, 02:35: FIRST BEFORE EVERYTHING ELSE
+The owner knows this place in person: "gather more evidence and create it more accurately, especially the different parts of the architecture and the buildings; it has
+more than one صحن and you should build it fully, even the parking"; and: even the water coolers (آبسردکن) in the courts, the temporary and the historic structures in the
+courts, every inside part, every court, and the streets around. If pass 5 still runs: finish and publish the step in hand, close the pass, no new side work. Passes 6 and
+on are for this order; it comes before speed and before polishing what is there.
+
+**A. Evidence first (a whole step; publish its SOURCES, NOTES, PLAN and PARTS).** Aim: 60 or more new photos or video frames, each with its row, covering every court, building and street side.
+- Search in Persian and English: آستان سید علاءالدین حسین + صحن / صحن شرقی / صحن غربی / حیاط / آبسردکن / سقاخانه / پارکینگ / ایستگاه صلواتی / موکب / خیمه / کفشداری / سرویس بهداشتی /
+  زائرسرا / مهمانسرا / دفتر / حجره / درب خیابان روزبهان / گودبرداری / توسعه; news agencies' photo series of ceremonies there (Muharram, Ramadan, Nowruz, the 2020s), videos (walks, drone, live prayers: take
+  stills), map reviews' photos and street-level pictures, wikimapia 4178205, Commons, the shrine's own pages, older books and photos (the graveyard, the old arcades round the court).
+- Newer and sharper satellite pictures than ours, with their date, and older ones: what was there when. Ask of each structure: still there today?
+- Sources disagree already: Persian Wikipedia's article on the tomb tells of a main way in from the south into a small outer court, and of a wide ground west of the building, once a graveyard,
+  now the west court. Settle how many courts there are, their names, and which year we show (today).
+
+**B. What the satellite picture and OpenStreetMap already show** (tile picture z19: 0.26 m a pixel, dome at 29.60527 N, 52.5487 E; leads to check, east and south of the dome in metres):
+1. **The big east court**, along the whole east side of the halls, about 35-45 m wide and 100 m or more long. The site map calls it built, but it is bare paving with a few trees: set `built: false` until it is
+   real. In it: a round planted bed with a rim about 18 m across (E 71, S 11), big trees north-west of it (E 48, S 15), a walled strip and a long building with a blue roof by the street
+   (about E 104, N 25, some 45 m long), the ground at the halls' north end (E 85, N 60-90), walls, gates and railings toward the street.
+2. **The street east of it (Sheikh Ruzbehan)** with its trees and traffic, and **the car park across it**, full of cars in rows (E 125, N 8; OSM node «پارکینگ شیخ روزبهان ۲», 29.60528, 52.54983).
+3. **A second car park** south of the shrine (OSM way 836745689: E 16..28, S 54 to E -5..7, S 98), and the underground one of the Beyn al-Haramayn complex to the west (entrance 29.60545, 52.54753).
+4. The west side and any west court; the seminary's garden court (built) and its cells; the building east of the mosque; the cleared ground to the north; the square; the houses round about.
+
+**The map and the parts list tell the truth, in your very next publish (also of pass 5):**
+- `built: true` only for what is really built. East court: false. Envelopes (north hall, mosque inside, clock tower inside): false too, or a state of their own if the shared map gets one; their names keep «تنها پوسته».
+- Add as areas of the map and rows of PARTS.md, not built: both car parks, Sheikh Ruzbehan street, the blue-roofed building and the walled strip, the round planted bed, the ground to the north, any west court, the workshop
+  (place unknown), small things of each court (coolers, taps, shoe racks...) as one row a court. Every court, building and street within about 120 m of the dome on the satellite picture and OpenStreetMap has a row, known or not.
+- PLAN.md was asked for in pass 1 and is not there: write it with the evidence step (frame, plan of the whole precinct, each floor).
+
+**C. Then build, one whole area after another**, each from its photos, inside and outside, published as it stands: east court, west side, every other court, all buildings in and round them, both car parks (surface,
+bays, kerbs, booth, barrier, lamps, cars of types common in Iran without marks or names), the streets with pavements, shops, kerbs, signs, trees and traffic. In every court the small things too, each where a photo shows it:
+water coolers and taps, drinking fountains, shoe racks, benches, bins, notice boards, donation boxes, awnings and tents, stalls and stages of ceremonies, scaffolds, lamps, cameras, planters, prayer
+carpets, gravestones and any historic remains. What stands only at certain times is a group of its own, with its date in PARTS.md.
+- Nothing invented: a thing without a photo gets its known outline only and is listed in "Known gaps". Every new area: site map, explore, jumps, night, phone.
+- Check the parts already built against the new evidence as well, and correct proportions and details that prove wrong.
+
 ## Where you work
 - Your folder is this worktree (`git rev-parse --show-toplevel`), current with origin/main. Never write to the main clone.
 - Yours: src/scenes/alaeddin-hossein-shrine.js, src/scenes/alaeddin-hossein-shrine/, places/alaeddin-hossein-shrine/,

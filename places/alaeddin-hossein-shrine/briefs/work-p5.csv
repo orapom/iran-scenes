@@ -1,0 +1,11 @@
+part,method,tool,minutes
+minarets,rebuild,code,20
+front,refine,code,15
+clock-tower,refine,code,5
+square,new,code,45
+east-face,rebuild,code,45
+west-face,rebuild,code,5
+tomb-chamber,rebuild,code,35
+south-hall,refine,code,10
+porch-galleries,light,code,5
+whole,refine,code,60

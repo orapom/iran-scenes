@@ -8,7 +8,7 @@ const LIGHTS = ShaderChunk.lights_fragment_begin.replaceAll(CALL, `if ( dot( dir
 const seen = new WeakSet();
 export function skipDark(root) {
   root.traverse((o) => { for (const m of [].concat(o.material || [])) {
-    if (seen.has(m) || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) continue; seen.add(m);
+    if (seen.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial) || m.clearcoat > 0) continue; seen.add(m);
     const f = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = function (sh, r) { f.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', LIGHTS); };
     m.customProgramCacheKey = () => `${key}|skip`; m.needsUpdate = true;

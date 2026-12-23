@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5 closed: the orchestrator's points on its first two steps, the true state of the map
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass5-first-step-orchestrator.md`, `reviews/2026-12-23-pass5-second-step-orchestrator.md`), all nine points acted on. **Codex: unavailable.**
+- **Hidden inner dome, the cause:** `make-unseen.mjs` drew every part at once, so the roof, which the scene itself hides for an eye in the tomb, stood before the dome. It now shows and hides the parts for each eye as the scene does;
+  the exception in `cull.js` is taken out again; the check looks straight up in every cell too.
+- **Porch's upper gallery:** its star tile drawn sharp. **Tomb by day:** darker glass, the light dying away from the lamps.
+- **Street gate by night:** the stray letter gone (one line of words ran into the other's picture), green spill on the slabs, a dense conifer that the lamps touch. **Muqarnas** blue-grey from afar. **Paving** with a finer face near by.
+- **Map and PARTS.md tell the truth:** the east court and the three bare envelopes (north hall, mosque inside, clock tower inside) are marked not built; on the map, not built: the round bed, the walled strip and the blue-roofed building of the
+  east court, the ground to the north, the strip to the west, two car parks; Sheikh Ruzbehan street by its name. PARTS.md has a row for each, and one a court for its small things.
+- **Left, for pass 6 (the owner's order):** evidence for every court and the streets, then the east court, car parks, small things of the courts; the whole frame is still over 6 ms in the opening view.
+
+## 2026-12-23: pass 5, third step: fewer draw calls
+- **Plain colours of a part drawn in one go** (`kit.js`, `context.js`: colour, roughness and metal written on the points), the set view a cell of its own (`cull.js`), the halls' long walls and the side iwans
+  apart from what is seen in front, farther tubs with fewer facets; dark lamps left out of the shader on leaves and people too. The street gates' leaves open outward.
+- **Draw calls** in the opening view 273 (pass 4) to about 190, though the square is much fuller. Times: README; the machine was busy all night.
+- **Checked:** pictures with and without culling compared at random eyes in every cell; day, night, garden, library looked at. **Reviewed by:** the builder. **Codex: unavailable.**
+
 ## 2026-12-23: pass 5, second step: inside the side iwans, the halls' south faces, the tomb's panels, people at prayer
 - **Reviewed by:** the builder beside c2017-4 (8320 px), bl18, pano2014 (turned into flat views from its own standpoint), int2015-2. **Codex: unavailable.**
 - **Side iwans and their galleries** (`side-iwan.js`, `tile-fields-inside.js`): banded jamb, ribbed dark vault, back wall of flowers on plum with golden vases, the pierced window, green corners over the door, dark roundels;

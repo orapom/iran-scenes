@@ -20,12 +20,12 @@ const N = 12, TURN = Math.PI * 2 / N;
 // the sheet: four fields side by side (u in quarters): foot panel, dark cell, golden shield, white scrolls; turquoise round each
 const FIELDS = [
   { ground: '#262a55', cols: ['#ece6d6', '#c8963a', '#a8573a'], shield: ['#e9e0c8', '#a8492e', '#c8963a'], k: 1, shade: 0.12 },
-  { ground: '#1b1e3c', cols: ['#a8803a', '#7a7460', '#8a4a34'], shield: ['#3a2f2c', '#b98a38', '#8a6a34'], k: 1.1, shade: 0.6 },
-  { ground: '#20244c', cols: ['#d8a63c', '#ece6d6', '#b8872e'], shield: ['#d8a02c', '#5a3a1c', '#ece6d6'], k: 1.25, shade: 0.34 },
-  { ground: '#1e2142', cols: ['#e4dcc8', '#b8a070', '#e4dcc8'], shield: ['#2a2a50', '#e4dcc8', '#a8573a'], k: 0.8, shade: 0.5 },
+  { ground: '#39436a', cols: ['#a8803a', '#7a7460', '#8a4a34'], shield: ['#3a2f2c', '#b98a38', '#8a6a34'], k: 1.1, shade: 0.4 },
+  { ground: '#343d6c', cols: ['#d8a63c', '#ece6d6', '#b8872e'], shield: ['#d8a02c', '#5a3a1c', '#ece6d6'], k: 1.25, shade: 0.24 },
+  { ground: '#36406a', cols: ['#e4dcc8', '#b8a070', '#e4dcc8'], shield: ['#2a2a50', '#e4dcc8', '#a8573a'], k: 0.8, shade: 0.32 },
 ];
 export function muqSheet(k = 1) {
-  const H = Math.round(512 * k), W = H * 4, P = tilePainter({ W, H, w: 4, h: 1, seed: 47 }), { g, X, Y } = P, turq = '#62807c';
+  const H = Math.round(512 * k), W = H * 4, P = tilePainter({ W, H, w: 4, h: 1, seed: 47 }), { g, X, Y } = P, turq = '#7d999a';
   P.fill(P.rect(0, 0, 4, 1), turq);
   FIELDS.forEach((f, i) => { const o = i + 0.5, pts = [[o - 0.42, 0.03]]; for (let a = 0; a <= 16; a++) { const t = Math.PI * (1 - a / 16); pts.push([o + Math.cos(t) * 0.42, 0.64 + Math.sin(t) * 0.3]); } pts.push([o + 0.42, 0.03]);
     arab(P, P.rect(i, 0, i + 1, 1), { ground: f.ground, line: f.cols[1], line2: '#3f7f88', cols: f.cols, rep: 0.5, weight: 1.0, pts, grid: false });

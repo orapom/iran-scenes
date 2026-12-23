@@ -68,6 +68,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
+- **The east court is not built**: bare paving and a few trees stand for a court of some 40 by 100 m with a round planted bed, a walled strip and a long blue-roofed building by the street. Not built either: the car parks,
+  Sheikh Ruzbehan street, the ground north and west of the halls, the small things of the courts (coolers, taps, shoe racks). All are on the map as not built and in PARTS.md.
 - **Envelope only (grade D):** the north hall, the mosque and the clock tower inside. No photo, film or plan of them was found in four searches,
   so they have their true size, floor, plain walls and ceiling, real doors and windows and daylight, and nothing else.
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
@@ -95,8 +97,10 @@ Measured in turn with the version before pass 4 on the same machine (load 38-65)
 (12.0-17.6 ms in the opening view at load 8-16), so whether it still stands at 9.8 and 8.4 is not known. Page start 1.2-1.5 s. The opening view draws 570,000 triangles (539,000 before).
 The seminary's garden is over 6 ms on the chip alone.
 
-Pass 5, first step, 23 Dec 2026, 0:30, before the square was filled; old and new in turn at load 24-85, chip's least time: day 5.0 to 4.3, court 4.2 to 3.6, tomb 5.2 to 4.6, seminary 6.4 to 5.6; draw calls in the
-opening view 273 to 217. The machine was never calm enough (load under 12) to measure the whole frame.
+Pass 5, 23 Dec 2026, 2:15-3:13, load 16-30, never calm. Old (pass 4) and new in turn in one browser, both pages at rest, whole frame / chip, least of 180 frames: day 8.7 / 5.3 to 7.6 / 4.7 ms at load 24
+(7.8 / 4.9 to 7.4 / 4.6 at load 16), night 8.9 / 5.2 to 8.5 / 4.9 at load 21; draw calls 273 to 195 by day, though the square is much fuller. Chip's least time elsewhere: phone 2.1 and 2.4, tomb 4.7, south hall 4.3,
+north hall 2.6, mosque 3.1, library 3.1, gallery 4.0, roof 4.7, seminary's garden 6.1 (load 41). Page start 1.3-1.9 s under that load.
+**The aim of 6 ms for the whole frame is not met in the opening view**, and the garden's chip time is at the limit. The empty sky and page alone take about 2.8 ms of the frame; what is left is spread evenly over the parts.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

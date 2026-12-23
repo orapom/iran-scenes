@@ -44,3 +44,18 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Street side: two portals, fountain arch, railing, setts | outside | bl10, bl01 (C), satellite for the places (C, D) | yes | - | - | pass 5: whole; its line a metre or two unsure; small red line of words on the west portal not legible; street furniture and traffic |
 | Visitors, pigeons | - | nd22, nd10, fk3 | yes | first set | pilgrims and people at prayer inside | coarse chadors near by (shared library) pass 5: ring of men, sitting people, rows at prayer |
 | Streets, houses | outside | OSM (B, D) | blocks | first set | - | real house fronts |
+| East court: paving, walls and gates to the street | outside | satellite, bl18 (B, D) | no: bare paving and a few trees only | - | - | pass 5: on the map as not built; everything |
+| East court: round planted bed, about 18 m across | outside | satellite (B) | no | - | - | no photo yet |
+| Walled strip by Sheikh Ruzbehan street | outside | satellite (B) | no | - | - | what it is |
+| Long building with a blue roof by the street | outside | satellite (B) | no | - | - | what it is; every face |
+| Ground north of the halls | outside | satellite (B) | no | - | - | what stands there today |
+| Strip and lane west of the halls | outside | satellite (B) | no | - | - | whether it is a court of the shrine |
+| Sheikh Ruzbehan street | outside | OSM (B) | no (plain ground) | - | - | pavements, trees, traffic, fronts |
+| Car park east of that street | outside | OSM node 6367593220, satellite (B) | no | - | - | bays, booth, cars |
+| Car park beside the square | outside | OSM way 836745689, satellite (B) | no | - | - | same |
+| Underground car park to the west | below ground | OSM, its entrance only | no | - | - | outside the precinct |
+| Houses and shops round the precinct | outside | OSM (B, D) | plain blocks | - | - | real fronts |
+| Small things of the front court (coolers, taps, shoe racks, boxes, boards) | outside | none gathered yet | no | - | - | to be searched, thing by thing |
+| Small things of the east court | outside | none gathered yet | no | - | - | same |
+| Small things of the square | outside | bl07, bl08, nd15, nd22 (C) | partly | - | - | pass 5: bikes, barriers, flags, tubs; coolers, kiosks, bins not searched |
+| Small things of the seminary's garden | outside | ap-seminary-1, ap-seminary-2 (C) | partly | - | - | its taps, seats |

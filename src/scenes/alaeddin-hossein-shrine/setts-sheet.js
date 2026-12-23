@@ -13,8 +13,8 @@ export const meta = {
 export function wornPaving(m, S) {
   const f = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); sh.uniforms.uWorn = { value: S.U.noise }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uWorn; float gPeck;').replace('#include <roughnessmap_fragment>', `
-    { float far = length(vViewPosition), near = 1.0 - smoothstep(4.0, 22.0, far); vec4 w0 = texture2D(uWorn, vMw / 1.13), w1 = texture2D(uWorn, vMw / 17.0 + 0.37), w2 = texture2D(uWorn, vMw.yx / 4.1);
-      gPeck = (w0.a + w0.b - 1.0) * near; float stain = smoothstep(0.56, 0.74, w2.r) * smoothstep(0.42, 0.6, w1.g), path = smoothstep(0.42, 0.62, w1.r);
+    { float far = length(vViewPosition), near = 1.0 - smoothstep(4.0, 22.0, far); vec4 w0 = texture2D(uWorn, vMw / 1.13), w1 = texture2D(uWorn, vMw / 17.0 + 0.37), w2 = texture2D(uWorn, vMw.yx / 4.1), w3 = texture2D(uWorn, vMw.yx / 0.23 + 0.31); float close = 1.0 - smoothstep(2.0, 7.0, far);
+      gPeck = (w0.a + w0.b - 1.0) * near + (w3.a + w3.b - 1.0) * 0.75 * close; float stain = smoothstep(0.56, 0.74, w2.r) * smoothstep(0.42, 0.6, w1.g), path = smoothstep(0.42, 0.62, w1.r);
       diffuseColor.rgb *= 1.0 + gPeck * 0.26; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.8, 0.77, 0.74), stain * 0.75); diffuseColor.rgb *= mix(vec3(0.95, 0.93, 0.92), vec3(1.04, 1.03, 1.02), path); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.05, 0.93, 0.88), smoothstep(0.5, 0.68, w2.g) * 0.6); }
     #include <roughnessmap_fragment>
     roughnessFactor = clamp(roughnessFactor * (1.0 + gPeck * 0.7), 0.12, 1.0);`); };
