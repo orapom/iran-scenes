@@ -84,7 +84,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the look of the two water coolers are ours; name, size and places are told by one who knows the place. Taps and shoe racks outside: on no picture, not built.
+- **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Taps and shoe racks outside: on no picture, not built.
 - **Writing:** the words are the originals'; in the long bands their places too, in the shared thuluth hand, not the writer's own strokes; the smaller texts are still set type. What no photo lets one read is a plain band (NOTES.md, "Inscriptions").
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
 - **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).

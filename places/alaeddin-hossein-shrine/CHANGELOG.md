@@ -2,7 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-23: pass 10, fourth and last step: the long bands of writing as the originals have them, piece by piece
+## 2026-12-23: pass 10, fifth step: the two water coolers at their true size
+- **Reviewed by:** one who knows the place gave size and shape; the builder looked at them by day, night and on the phone.
+- **Coolers:** square blocks of 1.2 by 1.2 m, 2.5 m high, 1.5 m apart, a drinking place on all four sides, disposable cups on all four corners (they were narrow cases of 0.6 m). Brushed steel, three taps a side, tray and grate, louvred head: as such coolers are elsewhere (C). One can walk round them; two people stand there; the site map has their true squares.
+- **Notes:** a table of every flag, banner, string and cloth seen on the photos, for the shared flags and cloth.
+- **Left:** as in the entry below.
+
+## 2026-12-23: pass 10, fourth step: the long bands of writing as the originals have them, piece by piece
 - **Reviewed by:** an independent worker who was not told the texts read every band back from pictures, three times (`reviews/2026-12-23-pass10-read-back.md`); the orchestrator's reviews of the second and third step. The builder looked at each band beside its photo.
 - **How:** the photos' originals (up to 8320 px) were laid flat, round the shaft for the minarets, straight for the walls, and the place of each word, on the finest ones of each joined piece of a word, read off (`letters/lay.py`). The words stand there in the shared thuluth of `src/lib/script/`. `letters/bake-bands.py` adds what these originals do: uprights of the lower words run on to the upper edge across the words above, never through a dot, a hamza or the name «الله»; every vowel sign is set nearest its own letter or left out.
 - **Minarets, upper band:** sura 99, with the crest of gold palmettes and scrolls (points 1 and 2 of the second step's review), and new strips of vine with white buds over and under it (point 3). The band was a sixth too high; mended by the shaft's width. **Lower band:** sura 97 from bl18, with everything round it: brick, vine, yellow roll, a strip of small white flowers.

@@ -1,7 +1,7 @@
 // The site map of the shrine of Sayyid Ala al-Din Husayn (src/lib/sitemap/README.md), north up, in the scene's metres;
 // set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms of which only the envelope is known say so
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
-import { COOLERS } from './water-coolers.js';
+import { COOLERS, SIZE } from './water-coolers.js';
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
@@ -52,7 +52,7 @@ export const sitemap = {
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),
     a('clock-base', 'بنای پای برج', "The tower's base", 'building', 'g', true, box(b.x0, b.x1, b.z0, b.z1), { h: 5.4, nolabel: true, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.1) }),
     a('tower-in', 'درون برج ساعت (حدسی، بی‌عکس)', 'Inside the clock tower (assumed, no picture)', 'room', 'g', true, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true, goto: go(-24.4, 27.2, 1.35, 0.25) }),
-    ...COOLERS.map(([x, z], i) => a('cooler-' + i, 'آبسردکن', 'Water cooler', 'area', 'g', true, box(x - 0.6, x, z - 0.3, z + 0.3), { part: P + 'east-court', nolabel: true, goto: go(x - 3.2, z, -W, 0.05) })),
+    ...COOLERS.map(([x, z], i) => a('cooler-' + i, 'آبسردکن', 'Water cooler', 'area', 'g', true, box(x - SIZE / 2, x + SIZE / 2, z - SIZE / 2, z + SIZE / 2), { part: P + 'east-court', nolabel: true, goto: go(x - 3.6, z, -W, 0.05) })),
     a('seminary', 'مدرسهٔ محمودیه', 'The Mahmudiyya seminary', 'building', 'g', true, box(WEST.x0, WEST.x1, WEST.z0, WEST.z1), { h: 5.6, part: P + 'seminary', label: [-48, 17], goto: go(-28, 14, 1.35, 0.08) }),
     a('seminary-garden', 'باغچهٔ مدرسه', "The seminary's garden", 'garden', 'g', true, box(WEST.court[0], WEST.court[1], WEST.court[2], WEST.court[3]), { part: P + 'seminary', goto: go(-49.6, 5, 0.5, 0.05) }),
     a('seminary-corner', 'گوشهٔ پخ حیاط با کاشی مربع', "The garden court's cut corner, with its square tile panel", 'area', 'g', true, [[WEST.court[1], WEST.court[3] - 1.7], [WEST.court[1], WEST.court[3]], [WEST.court[1] - 1.7, WEST.court[3]]], { part: P + 'seminary', nolabel: true, goto: go(-47.2, 6.2, -1.45, 0.3) }),

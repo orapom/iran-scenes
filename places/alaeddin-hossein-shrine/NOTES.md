@@ -266,12 +266,31 @@ Not read, so plain ornament: nine names of the front's strips, three of its four
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome, sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
 Searches of 23 Dec 2026 for closer pictures of the texts, the west face, the minarets' bands and the north hall (Persian, the shrine's name with كتيبه، مناره، گنبد، سوره قدر، زلزال، خوشنويس; شبستان جديد, شبستان شمالي, نماز, گزارش تصويري): nothing that was not here already. Originals of bl06, bl12, bl16, bl17, bl18, bl20, c2015-minaret, c2017-1, c2017-4, mh-04 fetched again at full size and straightened.
 
-## The two water coolers
-Two square cases of stainless steel with a cup holder, side by side on the court's side (west) of the red and blue awnings, to the right of the Fatimiyya tent, past the big tree: told by one who knows the place (B). The spot in the
-scene: x 46.5, z -6.6 and -5.2, fronts to the west. The look (0.6 x 0.6 x 1.36 m, two push taps, tray, louvres, rack of cups) is the ordinary public cooler (C). The three coolers assumed before, by the seminary and the halls, are taken away.
-Searches of 23 Dec 2026 for the tent and the coolers (خیمه فاطمیه، خیمه معرفت، بیت‌الزهرا، موکب, with the shrine's name): seven in all, no picture.
+## Flags and banners
+What the photos show, for the shared cloth and flags (`src/lib/cloth.js`, `src/lib/flags/`, not out yet). Sizes C, from the minarets' distance (28.1 m) or the dome's breadth, drawn nearer for things in the court.
+| What | Where, how it hangs | Size | Colours, words | Photo, time | In the scene |
+|---|---|---|---|---|---|
+| Flag on the dome | on its own thin pole beside the finial, from the little gallery, higher than the balls; flies or hangs | about 2.4 x 1.9 m, pole about 3 m | green, yellow round writing in the middle, not legible; another time a narrow black one | bl07, bl08, bl18, c2017-4; black: v-vwb408k-0, nd22 | yes, green, without words, smaller |
+| National flag | middle pole in the front court, before the great iwan; hangs along the pole | about 2.5 to 3 m long | the official one | bl08, nd15 | yes, official, but only 1.66 x 0.95 m: to be enlarged with the shared cloth |
+| Flags beside it | two poles left and right in the front court | about 2 m long | plain green (bl07); national and black with yellow writing, not legible (nd15); black (bl02) | bl07, nd15, bl02 | green |
+| Middle flag of another day | the middle pole | about 2 m | rose red, words not legible | bl07 | no |
+| Mourning strips on the front | flat on all piers and round the iwan, full height | about 0.5 m wide | black with red fields, white writing, not legible | nd05, bl02, v-vwb408k-0 | no (a season) |
+| Strings of pennants | across the front court to the roof edge; over the east court | pennants about 0.3 m | many colours; by night orange | bl18, v-kwn93s7-30 | no |
+| Banners on the cabins and fence | on frames, standing cloths | about 1 x 2 m | each of its day; «یا فاطمه» on one | nd15, nd22, bl02 | plain or none |
+| Cloth over the zarih | a vaulted cover behind the gilt cresting | as the zarih | dark green, pale green writing (table above) | nd18, int2015-1 | yes |
+| Printed band on the zarih | under the cornice | 0.2 m | navy, salmon plates (row 97) | bl17 | yes |
+| Row of white poles | before the square, seven, and two tall ones | about 8 m | without flags | v-209IE-94.5 | yes, without flags |
+| Fatimiyya tent | no picture | - | - | - | plain cloth and nine plain flags, ours |
 
-Their place was looked at on the live scene by one who knows the shrine and confirmed on 23 Dec 2026: grade A.
+## The two water coolers
+| Fact | Value | Grade |
+|---|---|---|
+| Place | on the court's side (west) of the red and blue awnings, to the right of the Fatimiyya tent, past the big tree; middles at x 45.6, z -7.25 and -4.55, so that one can walk round them | A for the place, told and confirmed on the live scene by one who knows it (23 Dec 2026) |
+| Size | each about 1.2 x 1.2 m, square, about 2.5 m high; 1.5 m between them | A, told by the same |
+| Use | a drinking place on all four sides, disposable cups on all four corners | A, told by the same |
+| Material and parts | brushed stainless steel, three push taps a side over a tray with a grate, louvred head, flat top, tubes for the cups; a bin beside them | C, as such coolers are elsewhere; no picture of these |
+
+Searches of 23 Dec 2026 for the tent and the coolers (خیمه فاطمیه، خیمه معرفت، بیت‌الزهرا، موکب, with the shrine's name): seven in all, no picture.
 
 **Ground of the Fatimiyya tent:** no picture shows it. The stone path, step and heap of brick that stood there rested on nothing sure and are taken away: plain ground (D).
 

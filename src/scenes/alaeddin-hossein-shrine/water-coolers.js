@@ -1,31 +1,53 @@
-// The two drinking-water coolers (آبسردکن) of the east court. That there are two, square, with a cup holder, side by side before the red and blue
-// awnings, to the right of the Fatimiyya tent past the big tree, is told by one who knows the place; no picture shows them, so the case itself is the ordinary Iranian
-// public cooler of stainless steel: louvres below, two push taps over a sunk tray with a grate, a drain, a rack of steel cups. No words or marks on them.
+// The two drinking-water coolers (آبسردکن) of the east court, before the red and blue awnings. Told by one who knows the place: two square blocks of about 1.2 by 1.2 m,
+// some 2.5 m high, 1.5 m apart, a drinking place on all four sides, disposable cups on all four corners. No picture shows them: that they are of brushed stainless
+// steel, three taps a side, the sunk tray, the louvred head and the waste bin follow such coolers elsewhere (C). No words or marks on them.
 import { CylinderGeometry, Group, SphereGeometry } from 'three';
+import { rng } from '../../tex.js';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
+import { canvas, tex } from './sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/water-coolers', name: { fa: 'دو آبسردکن صحن شرقی', en: 'The two water coolers of the east court' },
-  kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 0.6, d: 0.74, h: 1.36 },
-  sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-two-water-coolers'], budget: { tris: 4000 },
+  kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 1.4, d: 4.1, h: 2.5 },
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-two-water-coolers'], budget: { tris: 16000, textures: 1 },
 };
-export const COOLERS = [[46.5, -6.6, -Math.PI / 2], [46.5, -5.2, -Math.PI / 2]];   // x, z of the back's middle, the way it faces: west, to the court
-export function cooler(M) {   // its back at z = 0, facing +z
-  const S = new Bag(), a = (m, g) => S.add(m, g), w = 0.3, d = 0.6;
-  // the lower case with the cooling works, the niche with the taps, the tank above, all one square column
-  a(M.stainless, box(-w, w, 0.1, 0.74, 0, d)); a(M.stainless, box(-w, w, 0.74, 1.08, 0, 0.3)); a(M.stainless, box(-w, w, 1.08, 1.33, 0, d)); a(M.stainless, box(-w - 0.012, w + 0.012, 1.33, 1.355, -0.005, d + 0.012)); for (const s of [-1, 1]) a(M.stainless, box(s * w - (s > 0 ? 0.014 : 0), s * w + (s > 0 ? 0 : 0.014), 0.74, 1.08, 0.3, d));
-  for (const x of [-0.25, 0.25]) for (const z of [0.05, d - 0.05]) a(M.iron, box(x - 0.022, x + 0.022, 0, 0.1, z - 0.022, z + 0.022));
-  // the tray, a hand's breadth out in front, its grate over the dark
-  a(M.stainless, box(-w, w, 0.7, 0.745, d, d + 0.12)); a(M.stainless, box(-w, w, 0.745, 0.79, d + 0.108, d + 0.12)); a(M.stainless, new CylinderGeometry(0.011, 0.011, 2 * w, 10).rotateZ(Math.PI / 2).translate(0, 0.79, d + 0.113)); a(M.stainless, new CylinderGeometry(0.0225, 0.0225, 2 * w, 10).rotateZ(Math.PI / 2).translate(0, 0.7225, d + 0.12)); for (const s of [-1, 1]) a(M.stainless, box(s * w - 0.007, s * w + 0.007, 0.745, 0.79, d, d + 0.12)); a(M.dark, box(-w + 0.02, w - 0.02, 0.745, 0.748, 0.31, d + 0.1)); for (let i = 0; i < 18; i++) { const x = -w + 0.035 + i * 0.0312; a(M.iron, box(x - 0.005, x + 0.005, 0.762, 0.769, 0.31, d + 0.1)); }
-  for (const x of [-0.13, 0.13]) { a(M.iron, new CylinderGeometry(0.017, 0.017, 0.12, 10).rotateX(Math.PI / 2).translate(x, 0.985, 0.36)); a(M.iron, new CylinderGeometry(0.013, 0.015, 0.09, 10).translate(x, 0.945, 0.42)); a(M.iron, new SphereGeometry(0.022, 10, 8).translate(x, 0.99, 0.42)); a(M.gateBlue, box(x - 0.014, x + 0.014, 1.008, 1.018, 0.39, 0.47)); }   // push taps
-  for (let i = 0; i < 8; i++) for (const [x0, x1, z0, z1] of [[-0.22, 0.22, d, d + 0.003], [-w - 0.003, -w, 0.1, 0.5], [w, w + 0.003, 0.1, 0.5]]) a(M.dark, box(x0, x1, 0.2 + i * 0.045, 0.216 + i * 0.045, z0, z1)); a(M.dark, box(-w + 0.02, w - 0.02, 1.105, 1.109, d, d + 0.002)); a(M.gateBlue, box(0.2, 0.25, 1.27, 1.295, d, d + 0.003));
-  // the cup holder on the side: two rails and four cups
-  a(M.iron, box(w, w + 0.12, 0.93, 0.936, 0.2, 0.56)); a(M.iron, box(w + 0.114, w + 0.12, 0.93, 1.02, 0.2, 0.56)); for (const z of [0.2, 0.554]) a(M.iron, box(w, w + 0.12, 1.014, 1.02, z, z + 0.006)); for (let i = 0; i < 4; i++) a(M.stainless, new CylinderGeometry(0.036, 0.028, 0.085, 14, 1, true).translate(w + 0.058, 0.98, 0.25 + i * 0.087));
-  a(M.iron, new CylinderGeometry(0.018, 0.018, 0.62, 8).translate(-0.18, 0.37, -0.025)); a(M.iron, new CylinderGeometry(0.018, 0.018, 0.34, 8).rotateZ(Math.PI / 2).translate(-0.35, 0.06, -0.025));   // the drain, down the back and away to the side
-  a(M.cabin, new CylinderGeometry(0.012, 0.012, 0.6, 6).translate(-w + 0.04, 0.32, -0.02)); a(M.dark, box(-0.6, -0.5, 0.002, 0.008, -0.08, 0.03)); return S;
+export const SIZE = 1.2, COOLERS = [[45.6, -7.25], [45.6, -4.55]];   // the middles: x, z
+// brushed steel, 0.45 m a repeat: fine upright strokes, a soft lighter cloud
+export function brushedSheet() {
+  const [c, g] = canvas(256, 256), R = rng(77); g.fillStyle = '#a3a9ac'; g.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x++) { g.fillStyle = `rgba(${R() < 0.5 ? '235,240,242' : '96,104,110'},${R() * 0.1})`; g.fillRect(x, 0, 1, 256); }
+  for (let i = 0; i < 700; i++) { const x = R() * 256, y = R() * 256, h = 40 + R() * 180; g.fillStyle = `rgba(${R() < 0.5 ? '245,248,250' : '90,98,104'},${0.02 + R() * 0.03})`; for (const e of [0, -256]) g.fillRect(x, y + e, 0.7, h); }
+  return tex(c);
 }
-export function coolers(M, B) { for (const [x, z, r] of COOLERS) for (const [m, L] of cooler(M).m) for (const g of L) B.add(m, g.rotateY(r).translate(x, 0, z)); }
+const H = SIZE / 2, TRAY = 0.82, HEAD = 1.52, TOP = 2.5;
+function side(M) {   // one of the four: its face at z = H, looking along +z
+  const S = new Bag(), a = (m, g) => S.add(m, g), st = M.brushed;
+  // the tray over the lower case: a rounded lip in front, the grate over the dark
+  a(st, box(-H, H, TRAY - 0.05, TRAY, H, H + 0.07)); for (const [r, y] of [[0.026, TRAY - 0.026], [0.012, TRAY + 0.018]]) a(st, new CylinderGeometry(r, r, SIZE, 12).rotateZ(Math.PI / 2).translate(0, y, H + 0.07));
+  a(M.dark, box(-H + 0.12, H - 0.12, TRAY, TRAY + 0.003, 0.28, H + 0.05)); for (let i = 0; i < 26; i++) { const x = -0.45 + i * 0.036; a(M.iron, box(x - 0.005, x + 0.005, TRAY + 0.012, TRAY + 0.02, 0.29, H + 0.05)); }
+  // three push taps on the back of the niche
+  for (const x of [-0.27, 0, 0.27]) { a(M.iron, new CylinderGeometry(0.018, 0.018, 0.13, 10).rotateX(Math.PI / 2).translate(x, 1.2, 0.34)); a(M.iron, new CylinderGeometry(0.013, 0.015, 0.1, 10).translate(x, 1.155, 0.4)); a(M.iron, new SphereGeometry(0.023, 10, 8).translate(x, 1.205, 0.4)); a(M.gateBlue, box(x - 0.015, x + 0.015, 1.224, 1.234, 0.37, 0.455)); }
+  // seams of the panels, louvres in the head and below
+  for (const y of [0.16, TRAY - 0.07, HEAD + 0.035, 1.98]) a(M.dark, box(-H + 0.03, H - 0.03, y, y + 0.004, H, H + 0.0015)); for (let i = 0; i < 7; i++) a(M.dark, box(-0.36, 0.36, 2.08 + i * 0.045, 2.097 + i * 0.045, H, H + 0.002)); for (let i = 0; i < 5; i++) a(M.dark, box(-0.3, 0.3, 0.3 + i * 0.05, 0.318 + i * 0.05, H, H + 0.002));
+  return S;
+}
+function cups(M) {   // on the corner between +x and +z: a clear tube of paper cups, the lowest one looking out
+  const S = new Bag(), q = H + 0.045, a = (m, g) => S.add(m, g.translate(q, 0, q));
+  a(M.cabin, new CylinderGeometry(0.036, 0.036, 0.5, 14).translate(0, 1.5, 0)); a(M.iron, new CylinderGeometry(0.043, 0.043, 0.018, 14).translate(0, 1.76, 0)); a(M.iron, new CylinderGeometry(0.043, 0.043, 0.03, 14, 1, true).translate(0, 1.25, 0)); a(M.cabin, new CylinderGeometry(0.036, 0.026, 0.07, 14).translate(0, 1.205, 0));
+  for (let i = 0; i < 9; i++) a(M.steel, new CylinderGeometry(0.0375, 0.0375, 0.004, 14).translate(0, 1.29 + i * 0.05, 0)); a(M.iron, box(-0.06, 0, 1.34, 1.36, -0.06, 0)); a(M.iron, box(-0.06, 0, 1.64, 1.66, -0.06, 0)); return S;
+}
+export function cooler(M) {   // standing round 0, 0
+  const S = new Bag(), st = M.brushed, w = H - 0.02;
+  S.add(M.dark, box(-w + 0.04, w - 0.04, 0, 0.09, -w + 0.04, w - 0.04)); S.add(st, box(-H, H, 0.09, TRAY, -H, H)); S.add(st, box(-0.28, 0.28, TRAY, HEAD, -0.28, 0.28)); S.add(st, box(-H, H, HEAD, TOP - 0.05, -H, H)); S.add(st, box(-H - 0.025, H + 0.025, TOP - 0.05, TOP, -H - 0.025, H + 0.025));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) S.add(st, box(x * H - (x > 0 ? 0.11 : 0), x * H + (x > 0 ? 0 : 0.11), TRAY, HEAD, z * H - (z > 0 ? 0.11 : 0), z * H + (z > 0 ? 0 : 0.11)));
+  const one = [side(M), cups(M)]; for (let i = 0; i < 4; i++) for (const s of one) for (const [m, L] of s.m) for (const g of L) S.add(m, g.clone().rotateY(i * Math.PI / 2));
+  return S;
+}
+export function coolers(M, B) {
+  const one = cooler(M); for (const [x, z] of COOLERS) for (const [m, L] of one.m) for (const g of L) B.add(m, g.clone().translate(x, 0, z));
+  const [bx, bz] = [46.05, (COOLERS[0][1] + COOLERS[1][1]) / 2]; B.add(M.steel, new CylinderGeometry(0.19, 0.17, 0.62, 18).translate(bx, 0.35, bz)); B.add(M.dark, new CylinderGeometry(0.165, 0.165, 0.004, 18).translate(bx, 0.662, bz)); B.add(M.iron, new CylinderGeometry(0.195, 0.195, 0.02, 18, 1, true).translate(bx, 0.655, bz));   // a bin for the cups, at the back of the gap
+}
 export function build(ctx) {
-  const { M } = shared(ctx), B = new Bag('water-coolers'), G = new Group(); G.name = 'water-coolers'; coolers(M, B); const w = B.group(); G.add(w); G.userData.walls = [w]; return G;
+  const { M } = shared(ctx), B = new Bag('water-coolers'), G = new Group(); G.name = 'water-coolers'; coolers(M, B); const w = B.group(); w.position.set(-COOLERS[0][0], 0, -(COOLERS[0][1] + COOLERS[1][1]) / 2); G.add(w); G.userData.walls = [w]; return G;
 }
