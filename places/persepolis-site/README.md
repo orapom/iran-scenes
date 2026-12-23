@@ -51,9 +51,11 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | gate colossi | `gate-sculpt.js`, `gate-figures.js`, `gate-bull-head.js`, `gate-manbull-head.js`, `gate-head-carving.js` (and, not committed yet, `gate-bull-body.js`, `gate-manbull-body.js`, `gate-bull-surface.js`) | bulls and winged man-bulls as signed-distance solids meshed by marching cubes in Web Workers; course joints cut through the bodies |
 | gate, complete | `complete-gate.js` | crisp jambs, lintels and cornices, plastered mud-brick walls with niches, roof, doors, glazed frieze |
 | Apadana platform | `apadana-platform.js`, `apadana-earth.js`, `apadana-plan.js` | platform walls, kerbed wall beds, gravel and fallen blocks; every shared measurement |
-| Apadana stairways and reliefs | `apadana-stair.js`, `apadana-relief.js`, `apadana-figures.js`, `apadana-sculpt.js`, `apadana-head.js`, `apadana-stone.js` | 4 × 31 steps per stairway; reliefs as a height atlas, with sculpted figure meshes near the eye (LOD down to 2.4 mm head cells); the steel shelter |
-| Apadana columns | `apadana-column.js` | bases, the 13 standing columns and a short shaft, carved composite capitals, fallen pieces |
-| Apadana ground | `apadana-ground.js` | rails, walks, signs, 16 floodlights |
+| Apadana stairways and reliefs | `apadana-stair.js`, `apadana-relief.js`, `apadana-stone.js` | 4 × 31 steps per stairway; who stands where on the reliefs, as a height atlas (16 × 10 m, 3.9 mm), with meshes of the figures near the eye (3.6 mm, heads 2.2 mm); figure and ground one stone, stains from the wall's top; the steel shelter |
+| the reliefs' figures, all palaces and tombs | `relief-people.js`, `relief-dress.js`, `relief-carve.js`, `relief-lionbull.js`, `relief-beasts.js`, `relief-royal.js`, `apadana-figures.js`, `apadana-head.js` | all our own construction: dress and arms from heads, joints and drapery rules, the lion and bull from joints and thicknesses, the rest in round measures by eye; photographs only looked at (NOTES.md "Reliefs"); no two parts alike in height |
+| the sculptors | `relief-raster.js`, `apadana-sculpt.js` | in Web Workers: the first builds a figure as a height field, mass over mass, each with a cut run round it, drapery in stepped folds; the second joins solids (heads, capitals, ornament) |
+| Apadana columns | `apadana-column.js` | bases, the 13 standing columns and a short shaft, carved composite capitals; `broken-stone.js`: the fallen blocks, split along planes with sharp edges |
+| Apadana ground | `apadana-ground.js` | rails, walks, signs, 13 floodlights at the columns, six rows of small fittings along the stairs' fronts |
 | debug camera | `fly.js` | `?fly=1` free camera |
 | scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
 | the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |
@@ -86,8 +88,8 @@ Apadana's night has no night photo to check against.
   wide). A rebuild of bodies, wings and jamb bond is in progress, not committed.
 - Complete state: torches are small cones without glow, their light ignores occlusion; plaster colours and batter low
   confidence; no people.
-- Apadana: complete state not built; relief heads cleaner and more even than the stone; stone an even beige-grey where
-  photos show near-black polished faces; capitals' volutes read as round bosses.
+- Apadana's reliefs: the delegations' dress and gifts are of the right kind, not each checked against its plate; guards with four poses, faces
+  nine; the end panels' inscriptions left out until their text is confirmed; the stairs' night has no photograph; no paint as built. Capitals' volutes read as round bosses.
 - Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
 - Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show;
   too much block contrast on the wall; no rubble on the plaza; stars where the night photo's sky is black.

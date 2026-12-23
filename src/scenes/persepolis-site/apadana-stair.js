@@ -20,8 +20,8 @@ import { stoneMaterial, litMaterial, lampU } from './stone.js';
 import { APA, at, floorY, rnd } from './apadana-plan.js';
 import { apaMaterial, apaComplete } from './apadana-stone.js';
 import { freshMats } from './complete-parapet.js';
-import { reliefAtlas, ReliefBuilder, REG, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
-import { personSolids, beastSolids } from './apadana-figures.js';
+import { reliefAtlas, ReliefBuilder, REG, TIP, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
+import { solidsOf as solids } from './apadana-figures.js';
 import { sculptMesh, sculptDetail } from './apadana-sculpt.js';
 
 // pass 5: the sculpted figures' fine carving (curls' spirals, lids, flutes, pleats, finger bands; finer than the
@@ -40,7 +40,7 @@ const detailOf = (f, sol) => {
     const i = SLOT.size; if (i >= 60) return Promise.resolve(null);
     const st = f.kind === 'p' ? 0.0015 : 0.0026, x = (i % 10) * SW, y = Math.floor(i / 10) * SH;
     e = { x, y, st }; SLOT.set(f.key, e);
-    e.p = sculptDetail(sol, st, SW, SH).then((r) => { UPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
+    e.p = sculptDetail(sol, st, SW, SH, null, f.s > 1 ? 0.003 : 0.0036).then((r) => { UPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
   }
   return e.p;
 };
@@ -60,7 +60,7 @@ const headDetailOf = (f, sol) => {
     const i = HSLOT.size; if (i >= 60) return Promise.resolve(null);
     const x = (i % 10) * HSW, y = Math.floor(i / 10) * HSH;
     e = { x, y, st: HST, box: sol.head }; HSLOT.set(f.key, e);
-    e.p = sculptDetail(sol, HST, HSW, HSH, sol.head).then((r) => { HUPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
+    e.p = sculptDetail(sol, HST, HSW, HSH, sol.head, 0.0022).then((r) => { HUPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
   }
   return e.p;
 };
@@ -109,7 +109,7 @@ export function apadanaStair(side, era = 'today') {
   const fresh = C ? freshMats() : null, fw = (m) => apaComplete(m, { light: false });
   const mStep = C ? fw(fresh.step) : stoneMaterial('step', { seed: east ? 5.3 : 6.1 }), mTop = C ? fw(fresh.top) : stoneMaterial('top', { seed: east ? 3.3 : 3.9 });
   const mWall = C ? fw(fresh.wall) : stoneMaterial('wall', { seed: east ? 2.2 : 2.9, footY: y0, courseH: 0.85, repair: east ? 0.03 : 0.08 });
-  const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0, fresh: C });
+  const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0, fresh: C, stair: true, slabs: yt + 9 });
   const atlas = reliefAtlas(era);
   const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH, fresh: C };
   const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts), mSculpt = apaMaterial('relief', { ...rOpts, sculpt: true });
@@ -171,21 +171,24 @@ export function apadanaStair(side, era = 'today') {
     par(XO1, XF, 0, HC, (a) => lineO(a) + PH, s);             // the outer parapet = the central facade
     // the end of the wing's parapet toward the middle third (seen over the outer flight's foot)
   }
-  local.add(shadowy(new Mesh(gp.build(), mWall)));
+  local.add(shadowy(new Mesh(gp.build(), apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0, slabs: yt + PH, fresh: C }))));
 
   // ------------------------------------------------------------------ the merlons on every parapet
   {
     const gm = new GB([['aK', 1]]);
     const M = (x, y, z, keep) => {
       if (!keep.ok) return;
-      const w = 0.74, h = 0.92, d = 0.6, hs = [0.46, 0.18, 0.18, 0.18];
+      // four steps; in the lower two a tall narrow niche within a niche on both faces (lv-general-default)
+      const w = 0.76, h = 0.92, d = 0.6, hs = [0.4, 0.2, 0.2, 0.2], nw = 0.13, n2 = 0.065;
       for (let k = 0, yy = y; k < keep.tiers; k++) {
-        const ww = w * (1 - k * 0.2) / 2, y1 = yy + h * hs[k];
-        if (k === 0) {   // the body: two posts and a lintel full thickness, a thinner core between: the recess on both faces
-          const pw = ww * 0.3, rh = (y1 - yy) * 0.72;
-          gm.box(x - d / 2, x + d / 2, yy, y1, z - ww, z - ww + pw); gm.box(x - d / 2, x + d / 2, yy, y1, z + ww - pw, z + ww);
-          gm.box(x - d / 2, x + d / 2, yy + rh, y1, z - ww + pw, z + ww - pw); gm.box(x - d * 0.3, x + d * 0.3, yy, yy + rh, z - ww + pw, z + ww - pw);
-        } else gm.box(x - d / 2, x + d / 2, yy, y1, z - ww, z + ww, 'ny');
+        const ww = w * (1 - k * 0.21) / 2, y1 = yy + h * hs[k], g = (a, b, c, e, f, q) => gm.box(a, b, c, e, z + f, z + q);
+        if (k < 2) {
+          const foot = k ? 0 : 0.09, cap = k ? (y1 - yy) * 0.6 : y1 - yy, X = (t) => [x - d / 2 + t, x + d / 2 - t];
+          if (foot) g(...X(0), yy, yy + foot, -nw, nw);
+          g(...X(0), yy, y1, -ww, -nw); g(...X(0), yy, y1, nw, ww); if (k) g(...X(0), yy + cap, y1, -nw, nw);
+          g(...X(0.035), yy + foot, yy + cap, -nw, -n2); g(...X(0.035), yy + foot, yy + cap, n2, nw); if (k) g(...X(0.035), yy + cap - 0.045, yy + cap, -n2, n2);
+          g(...X(0.075), yy + foot, yy + cap, -n2, n2);
+        } else g(x - d / 2, x + d / 2, yy, y1, -ww, ww);
         yy = y1;
       }
     };
@@ -205,6 +208,8 @@ export function apadanaStair(side, era = 'today') {
   // crisp heights (an 8 mm box over them: the cut steep, no saw on the 1.2 cm grid), built when the camera comes close and moved with it, the mid mesh cut away under it
   const near = new ReliefBuilder(atlas), far = new ReliefBuilder(atlas), specs = [];
   // a panel on a face at x = X looking along nx (±1), from z = za to zb on side s (|z|), bottom/top as functions of |z|
+  // the top of the wall a face belongs to, where the rain's stains start (apadana-stone.js)
+  const crownAt = (X, az) => (X > XP1 + 1 || X === XO1 ? lineO(az) : az < HC ? yt : lineI(az)) + PH;
   const panel = (X, nx, s, za, zb, bot, top, reg, o = {}) => {
     const N = [nx, 0, 0], Tv = [0, 0, -nx];   // T = Y x N
     // the panel's left end as seen from the front: the end toward -T
@@ -213,7 +218,7 @@ export function apadanaStair(side, era = 'today') {
     const azAt = (a) => Math.abs(zl + dir * a);
     // flip: the figures (drawn facing +T) face the middle and up the flights (|z| falling) unless told otherwise
     const flip = o.flip ?? dir !== -s;
-    const spec = { O: [X + nx * 0.004, 0, zl], T: Tv, N, len, bottom: (a) => bot(azAt(a)), top: (a) => top(azAt(a)), reg, uOff: o.uOff ?? 0, scale: o.scale ?? 1, flip, worn: worn };
+    const spec = { O: [X + nx * 0.004, 0, zl], T: Tv, N, len, bottom: (a) => bot(azAt(a)), top: (a) => top(azAt(a)), reg, uOff: o.uOff ?? 0, scale: o.scale ?? 1, flip, worn: worn, crown: (a) => crownAt(X, azAt(a)) };
     near.panel({ ...spec, step: o.step ?? 0.05, blur: 0.012 }); far.panel({ ...spec, step: 0 });
     specs.push({ X, nx, zl, dir, spec, step: o.step ?? 0.05 });
   };
@@ -230,11 +235,18 @@ export function apadanaStair(side, era = 'today') {
       panel(XP1, 1, s, HC, AL, () => yb, () => yb + RH, REG[rows[k]], { uOff: deleg(s) || rows[k] === 'royal' ? ATLAS_MX - 0.06 - WL : r() * 16 });
       panel(XP1, 1, s, HC, AL, () => yb + RH, () => yb + RH + BH, REG.rosette, { scale: 0.25 / BH, flip: false });
     }
-    panel(XP1, 1, s, AL, HF, lineI, (a) => lineI(a) + PH, REG.guards, { uOff: r() * 16, step: 0.06 });
-    panel(XP1, 1, s, AL, HF - 0.05, () => y0 + 0.04, (a) => lineI(a) - 0.04, REG.tri, { scale: 0.5, step: 0.06 });
-    // the central facade (x = 14): the panel of guards in the middle, the end triangles, the parapet's face
-    panel(XF, 1, s, AP, HC, lineO, (a) => lineO(a) + PH, REG.guards, { uOff: r() * 16, step: 0.06 });
-    panel(XF, 1, s, 3.15, HC - 0.05, () => y0 + 0.04, (a) => lineO(a) - 0.04, REG.tri, { scale: 0.5, uOff: 1.14, step: 0.06 });
+    // the corners under the flights (cm-02, lv-general-default): the lion on the bull filling the high end, trees shrinking with the slope to
+    // the low tip, the band of rosettes along the slope over them, and over that, on the parapet, a row of broader trees
+    const corner = (X, line, a0, a1) => {
+      const H1 = line(a0) - y0, full = (yt - y0), k = Math.min(1, H1 / full), ll = 4.6 * k, am = a0 + ll, sc = 0.75 / k, top = (a) => line(a) - 0.03, BD = 0.18;
+      panel(X, 1, s, a0, am, () => y0 + 0.04, top, REG.lion, { uOff: REG.lion[2] - ll * sc, scale: sc, step: 0.035 });
+      panel(X, 1, s, am, a1, () => y0 + 0.04, top, REG.corner, { scale: 0.75, uOff: TIP, step: 0.05 });
+      panel(X, 1, s, a0, a1, top, (a) => top(a) + BD, REG.rosette, { scale: 0.25 / BD, flip: false, step: 0.06 });
+      panel(X, 1, s, a0, a1, (a) => top(a) + BD, (a) => line(a) + PH, REG.parapet, { scale: 0.7 / (PH - BD + 0.03), step: 0.06 });
+    };
+    corner(XP1, lineI, AL, HF);
+    corner(XF, lineO, 3.15, HC);
+    panel(XF, 1, s, AP, 3.15, lineO, (a) => lineO(a) + PH, REG.parapet, { scale: 0.8, step: 0.06 });
     // the parapets' inner faces over the flights and the landing: guards climbing
     panel(XI1, -1, s, AP, HF, (a) => (a < AL ? yt : lineI(a)), (a) => (a < AL ? yt : lineI(a)) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
     panel(XO1, -1, s, 0.002, HC, lineO, (a) => lineO(a) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
@@ -243,9 +255,12 @@ export function apadanaStair(side, era = 'today') {
   // the central panel spans the axis: built once
   {
     const N = [1, 0, 0], Tv = [0, 0, -1], len = 6.3;
-    const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn };
+    const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn, crown: (a) => crownAt(XF, Math.abs(len / 2 - a)) };
     near.panel({ ...spec, step: 0.04, blur: 0.012 }); far.panel({ ...spec, step: 0 });
     specs.push({ X: XF, nx: 1, zl: len / 2, dir: -1, spec, step: 0.04 });
+    // over it, up to the merlons: the winged ring between two sphinxes and palms (lv-central_frieze01)
+    const l2 = 2 * AP, s2 = { ...spec, O: [XF + 0.004, 0, AP], len: l2, bottom: () => yt + PH - 1.3 * l2 / 4 - 0.05, top: () => yt + PH - 0.05, reg: REG.over, uOff: 0, scale: 4 / l2, crown: () => yt + PH };
+    near.panel({ ...s2, step: 0.04, blur: 0.012 }); far.panel({ ...s2, step: 0 }); specs.push({ X: XF, nx: 1, zl: AP, dir: -1, spec: s2, step: 0.04 });
   }
   const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
   const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
@@ -273,13 +288,13 @@ export function apadanaStair(side, era = 'today') {
   const SHOWN = new Map();       // placement key -> mesh
   const present = new Set();     // figure ids (index + 1) whose meshes are fully in
   const wantPre = new Set();
-  const FIGS = atlas.figs, solidsOf = (f) => f.sol || (f.sol = f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k));
+  const FIGS = atlas.figs, solidsOf = (f) => f.made || (f.made = solids(f));
   const geoOf = (fi) => {
     let e = GEO.get(fi);
     if (!e) {
       const f = FIGS[fi]; e = { geo: null, pending: true, used: performance.now() }; GEO.set(fi, e);
       su.aDet.value = detTex(); su.aDetH.value = hdetTex();
-      Promise.all([sculptMesh(solidsOf(f), f.flakes || [], f.s > 1 ? 0.003 : 0.004, () => !wantPre.has(fi)), detailOf(f, solidsOf(f))]).then(([g, det]) => {
+      Promise.all([sculptMesh(solidsOf(f), f.flakes || [], f.s > 1 ? 0.003 : 0.0036, () => !wantPre.has(fi)), detailOf(f, solidsOf(f))]).then(([g, det]) => {
         e.pending = false;
         if (!g) { GEO.delete(fi); return; }
         { // the detail map's place of every vertex: (u, v, metres a texel), 0 without one
@@ -315,7 +330,7 @@ export function apadanaStair(side, era = 'today') {
   const placements = (sp, si, a0, a1, margin) => {
     const S = sp.spec, [ru0, rv0, rw, rh] = S.reg, out = [];
     for (let fi = 0; fi < FIGS.length; fi++) {
-      const f = FIGS[fi]; if (f.v0 < rv0 - 1e-6 || f.v1 > rv0 + rh + 1e-6) continue;
+      const f = FIGS[fi]; if (f.kind === 'o' || f.v0 < rv0 - 1e-6 || f.v1 > rv0 + rh + 1e-6) continue;
       const bx = f.kind === 'p' ? [-0.2, 0.36] : [-0.36, 0.62];
       const uA = f.x + f.dir * f.s * bx[0] - ru0, uB = f.x + f.dir * f.s * bx[1] - ru0, u0 = Math.min(uA, uB), u1 = Math.max(uA, uB);
       if (u0 < 0 || u1 > rw) continue;
@@ -410,7 +425,7 @@ export function apadanaStair(side, era = 'today') {
         if (!SHOWN.has(key) && e && e.geo) {
           const m = new Mesh(e.geo, mSculpt); m.matrixAutoUpdate = false; m.matrix.copy(q.m); m.receiveShadow = true; m.renderOrder = -1;   // drawn before the carving behind it, so the depth test spares its shading
           m.userData.fi = q.fi; m.userData.t0 = now; m.userData.fade = 0;
-          m.onBeforeRender = () => { su.uFade.value = m.userData.fade; mSculpt.uniformsNeedUpdate = true; };
+          m.userData.top = crownAt(best.X, Math.abs(q.m.elements[14])); m.onBeforeRender = () => { su.uFade.value = m.userData.fade; su.uTop.value = m.userData.top; mSculpt.uniformsNeedUpdate = true; };
           figs.add(m); SHOWN.set(key, m);
         }
       }

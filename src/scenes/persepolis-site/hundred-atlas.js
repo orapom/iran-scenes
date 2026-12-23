@@ -18,7 +18,7 @@ export const PANEL = { aud: [0, 8.2, 3.2, 8.12], dais: [3.24, 8.2, 2.9, 7.3], gr
 const ROW = 1.03, BAND = 0.115;   // the guards' registers, the rosette bands between them
 const NATIONS = [['cap', 'tunic'], ['hood', 'tunic'], ['pointed', 'long'], ['hood', 'tunic'], ['fillet', 'tunic'], ['pointed', 'tunic'], ['fillet', 'tunic'], ['bare', 'tunic'], ['cap', 'tunic'], ['fillet', 'dhoti'], ['bare', 'dhoti'], ['phryg', 'short'], ['fillet', 'tunic'], ['curly', 'long']];
 const SOL = {
-  pers: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear' }), pers2: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', v: 1 }), mede: () => personSolids({ hat: 'cap', dress: 'tunic', hold: 'spear' }), shield: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', shield: true, quiver: false }),
+  pers: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear' }), pers2: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', v: 1 }), ...Object.fromEntries([0, 1, 2, 3].map((v) => ['mede' + v, () => personSolids({ hat: 'cap', dress: 'tunic', hold: 'spear', v })])), shield: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', shield: true, quiver: false }),
   plainP: () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false }), usher: () => personSolids({ hat: 'cap', dress: 'tunic', hold: 'flower' }), arms: () => personSolids({ hat: 'cap', dress: 'tunic', hold: 'bow' }), pail: () => personSolids({ hat: 'hood', dress: 'robe', hold: 'jar' }), whisk: () => personSolids({ hat: 'hood', dress: 'robe', hold: 'flower' }),
   bullS: () => beastSolids('bull'), king, censer, griffin, disc: () => FIG.disc(),
 };
@@ -26,7 +26,7 @@ const solids = (f) => (f[0] === '#' ? bearer(...NATIONS[+f.slice(1)], +f.slice(1
 const STAMPS = (() => {
   const T = [], at = (p, f, x, y, d, s, g = 1) => T.push({ f, x: PANEL[p][0] + x, foot: PANEL[p][1] - y, d, s, p, g });
   // five rows of guards, two files of five facing each other: Persians and Medes in turn, the uppermost all Persians, the outer six behind shields
-  for (let r = 0; r < 5; r++) for (let i = 0; i < 10; i++) { const k = i < 5 ? i : 9 - i, up = r === 4, f = up ? (k > 3 ? 'plainP' : 'shield') : (k + r) % 2 ? 'mede' : k % 4 ? 'pers' : 'pers2'; at('aud', f, i < 5 ? 0.29 + i * 0.283 : 1.78 + (i - 5) * 0.283, 0.02 + BAND + r * ROW, i < 5 ? 1 : -1, 0.89); }
+  for (let r = 0; r < 5; r++) for (let i = 0; i < 10; i++) { const k = i < 5 ? i : 9 - i, up = r === 4, f = up ? (k > 3 ? 'plainP' : 'shield') : (k + r) % 2 ? 'mede' + (i * 3 + r) % 4 : 'guard' + 'abcd'[(i * 3 + r * 2 + (k >> 1)) % 4]; at('aud', f, i < 5 ? 0.29 + i * 0.283 : 1.78 + (i - 5) * 0.283, 0.02 + BAND + r * ROW, i < 5 ? 1 : -1, 0.89); }
   // the audience: guard, weapon-bearer, whisk-bearer, the king, two censers, the usher bowing, the pail-bearer
   const A = 5 * ROW + BAND + 0.02;
   at('aud', 'plainP', 0.32, A, 1, 1.4); at('aud', 'arms', 0.68, A, 1, 1.42); at('aud', 'whisk', 0.94, A, 1, 1.4); at('aud', 'king', 1.13, A, 1, 1, 1.75); at('aud', 'censer', 2.2, A, 1, 1); at('aud', 'censer', 2.34, A, 1, 1); at('aud', 'usher', 2.62, A, -1, 1.42); at('aud', 'pail', 2.99, A, -1, 1.35);

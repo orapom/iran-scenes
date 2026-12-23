@@ -130,6 +130,22 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | East stair shelter | modern steel space frame ≈ 88 × 16.7 m, underside ≈ 6.6-7 m over the landing | satellite (B), photos (C) |
 | Today's surface | gravel; kerbed beds on the walls' lines; fallen drums, capital and impost pieces; boardwalks, rope rails, signs | photos (C) |
 
+## Reliefs
+- **A guard** (`relief-dress.js`, `relief-people.js`): our own construction, no outline taken off an image. Sole to hat's top 0.92 m, eight heads of 0.115 m; landmarks in heads from the sole: knee 2.1, tunic's hem 2.45,
+  hip 3.6, belt 4.55, elbow 4.75, shoulder 6.1. The body is a column of stations (height, back, front), legs, quiver and bow case axes with a half width at each joint, the foot a last 1.24 heads long; the drapery
+  comes from rules: seven pleats fan from the back of the arm to a stepped edge, four folds sag before them, nine hang on either side of a bundle of five pleats. What the parts are and how they lie over each other
+  (the near arm over the body, the hand over the shaft, a dark cut round each) was learnt by looking at apa/cm-04, cm-03 and cm-relief (CC BY-SA). An earlier draft outlined after cm-04 was thrown away before it was published.
+- **Depth:** the 3D scans gave 2.0 cm for the body's flat plane (0.021 of the height); built 2.4 to 3.5 cm, rounder, because the photographs' shading shows fuller bodies than a flat plane gives (a choice, not a measurement).
+- **Lion and bull** under each flight (`relief-lionbull.js`): our own construction, a skeleton of joints with a thickness at each, in lengths of the lion's face (ears to chin, taken as 0.585 m), the face built in its
+  own frame with one half mirrored. Proportions judged by eye from lion/lb-04 (public domain), lb-01, 02, 03, 06, 11 (CC BY) and apa/cm-02 (CC BY-SA): the pair 7.4 faces long and 3.8 high, the lion's back 2.2 and its
+  mane 3.1 faces up, the bull's trunk rising from 1.4 to 2.2; near foreleg folded, the far one thrown up before the breast. No outline is taken off a photograph or a 3D scan.
+  The slope over it 0.22, a band of rosettes 0.18 m wide along the slope, broad trees on the parapet over that (cm-02, lv-general-default), slim trees shrinking to the low tip.
+- **Other figures:** animals, trees, chariots, winged ring, king, attendants, hero, throne-bearers and mourners are set out by eye in round measures; no outline taken off an image. The arrangement only is from photographs.
+- **Middle panel** (lv-central_frieze01, its order only): eight guards in a double frame, four and four facing a blank slab, those on the right with shields; over it, to the merlons, the winged ring between two sphinxes and palms.
+- **Colour** (cm-04, cm-03): figure and ground the same blue-grey to warm grey; rust and black in tongues from the wall's top edge, down to 0.15 to 1.6 m; here and there a face or a vessel polished brown-black (cm-03, cm-relief).
+- **Merlons:** four steps, in the lower two a narrow niche within a niche (lv-general-default). The northern stair's parapet runs flat, without merlons, in cm-08 and cm-12: so nearly all are left out there.
+- **Fallen blocks** (cm-09, cm-21): split along planes with sharp edges, grey weathered faces, brown and orange breaks, some with flutes.
+
 ## Complete state (west front, stair, gate)
 
 | Fact | Value | Source |

@@ -5,6 +5,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the reliefs carved anew, on the Apadana's stairs and everywhere else
+- **Causes, measured first:** nothing had been lost since 21 December (0bd39bb): the Apadana's relief shader had always mixed figures 72 % to near black by their height and their edges to pale, gave each slab one hue (the rust rectangles),
+  and stood three floodlights before the front that burnt it out; the wall over the middle did not know those lamps. The rounder bodies and the light in the shade of 54dfe09 had reached the other palaces only.
+- **Changed, the Apadana's stairs:** a second sculptor (height fields: mass over mass, each with its cut, stepped folds) and every figure drawn anew; the men's dress and arms (relief-dress.js) built from heads, joints and drapery rules, no outline off a photograph; the lion and bull, our own construction from joints and proportions after openly licensed photographs (relief-lionbull.js), fill their corner, trees and rosettes along the slope, the
+  framed panel of eight guards under the winged ring; the long rows of guards at the outer ends; one stone for figure and ground, soft stains from the wall's top; light and shade under the shelter; at night rows of small lamps at the foot; merlons with their niches.
+- **Everywhere else:** king, attendants, hero and beasts, throne-bearers, mourners, servants, guards of the Tachara, Hadish, Tripylon, Hundred Columns, Treasury and tombs from the same hands.
+- **Also:** the fallen blocks are broken limestone with flat faces and sharp edges; the thirteen columns pale grey to buff instead of dark brown, their floodlights no longer burnt out.
+- **Taken out:** the rows of invented wedge signs beside the middle panel (no text without a source); guards on the parapets' outer faces, where the photographs show trees.
+- **Method:** the trial on the middle panel compared the drawn textures with sculpted height fields plus meshes near the eye; the second won at once. A unit slip had made the workers' heads fifteen times too fine: 132 kinds of figure now take 4 s of worker time.
+- **Checked by the builder:** 1.5, 5 and 15 m, 11:00 and 21:30, both states, beside the photographs; console clean; frame time in turn with the build before, dpr 2, loaded machine: no difference beyond the noise. Not checked: phones by night, every delegation against its plate.
+- **Reviewed by:** the orchestrator, beside photographs: today by day, complete by night, a phone by night, the era switch (5 of 5), no console errors. Independent scores to follow. Codex: unavailable.
+- **Left:** figures cleaner and more alike than the worn originals; shallow under the night lamps; the complete stair by night has moonlight only.
+
 ## 2026-12-23: what was missing on the terrace and round it
 - **Added on the terrace:** the garrison's row of rooms, the Hall of Thirty-two Columns with its portico and the rooms east of the Unfinished Gate; the north fortification with its great bastion; the eastern fortification's towers and curtains
   with the garrison's houses; the terrace's true stepped northern and southern edges and the north-western hill at its measured heights; the Apadana's four towers and southern storerooms with their rooms, its hall's walls as they lie today; new

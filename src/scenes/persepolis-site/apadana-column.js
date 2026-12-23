@@ -16,7 +16,7 @@ import { Mesh, Group, LOD, InstancedMesh, BufferGeometry, Float32BufferAttribute
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terraceGroup } from './frame.js';
 import { APA, ORDER, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
-import { blockGeo } from './apadana-earth.js';
+import { brokenStone } from './broken-stone.js';
 import { apaMaterial } from './apadana-stone.js';
 import { sculpt } from './gate-sculpt.js';
 import { bullUnit, griffinUnit, UNIT_BOUNDS } from './apadana-capital.js';
@@ -248,7 +248,7 @@ function drumGeo() { const rings = [[0, 0.78], [1.2, 0.76]]; const g = lathe(rin
 export function apadanaColumns(era = 'today') {
   if (era === 'complete') return completeColumns();
   const site = terraceGroup('apadana-columns');
-  const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd6cfc4, streak: 1, cyl: true });   // greyish brown with dark run-off streaks, honey where broken (cm-08, cm-15)
+  const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xdedcdc, streak: 0.95, cyl: true, bounce: true });   // pale grey to buff with dark run-off streaks, honey where broken, the court's light on their shaded side (cm-08, cm-10, cm-24)
   const places = columnPlaces(), r = rnd(9.9);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const standing = [];
@@ -286,8 +286,8 @@ export function apadanaColumns(era = 'today') {
   // the fallen pieces (pass 2): big rough blocks of capitals, imposts and lintels lying in the grass (1-3 m, many
   // half sunk), drums on their sides, gathered more along the north edge, the porticoes and beside the bases
   {
-    const d = drumGeo(), blocks = [blockGeo(1.1), blockGeo(2.3), blockGeo(3.7), blockGeo(5.2)];
-    const dl = [], bl = [[], [], [], []];
+    const d = drumGeo(), blocks = [1.1, 2.3, 3.7, 5.2, 6.4, 7.9, 9.3].map(brokenStone), NB = blocks.length, mBlock = apaMaterial('carved', { seed: 3.6, footY: 2.6, rock: true, stair: true });
+    const dl = [], bl = blocks.map(() => []);
     const spot = () => {
       const q = r();
       if (q < 0.35) { const pl = places[Math.floor(r() * places.length)], ang = r() * Math.PI * 2, dist = 1.8 + r() * 3.5; return [pl.u + Math.cos(ang) * dist, pl.v + Math.sin(ang) * dist]; }
@@ -298,18 +298,18 @@ export function apadanaColumns(era = 'today') {
     };
     for (let i = 0; i < 9; i++) {   // the row of fallen blocks (most of them now stand sorted in rows: court-things.js) along the north facade's foot (cm-13: dozens, 0.6-1.5 m)
       const u = -44 + r() * 88, v = -APA.edge - 2 * APA.band - 2.6 - r() * 3.5, [tx, tz] = at(u, v), s = 0.35 + r() * 0.55;
-      bl[i % 4].push([tx, courtY(u, v), tz, r() * Math.PI * 2, s]);
+      bl[i % NB].push([tx, courtY(u, v), tz, r() * Math.PI * 2, s]);
     }
     for (let i = 0; i < 110; i++) {
       const [u, v, low] = spot(), [tx, tz] = at(u, v), y = low ? courtY(u, v) : floorY(u);
       if (r() < 0.18) dl.push([tx, y, tz, r() * Math.PI * 2, 0.6 + r() * 0.8]);
-      else { const s = 0.45 + r() * r() * 1.3; bl[i % 4].push([tx, y, tz, r() * Math.PI * 2, s]); }
+      else { const s = 0.45 + r() * r() * 1.3; bl[i % NB].push([tx, y, tz, r() * Math.PI * 2, s]); }
     }
     const md = new InstancedMesh(d, mat, dl.length);
     dl.forEach(([x, y, z, a, len], i) => { o.position.set(x, y + 0.62, z); o.rotation.set(0, a, Math.PI / 2, 'YXZ'); o.scale.set(1, len, 1); o.updateMatrix(); md.setMatrixAt(i, o.matrix); });
     md.name = 'apadana-drums'; site.add(shadowy(md));
     o.rotation.order = 'XYZ';
-    bl.forEach((list, j) => { const mc = new InstancedMesh(blocks[j], mat, list.length); list.forEach(([x, y, z, a, s], i) => { const sy = s * (0.5 + r() * 0.3); o.position.set(x, y + sy * 0.55, z); o.rotation.set((r() - 0.5) * 0.25, a, (r() - 0.5) * 0.25, 'XYZ'); o.scale.set(s * (1.1 + r() * 0.6), sy, s * (0.8 + r() * 0.4)); o.updateMatrix(); mc.setMatrixAt(i, o.matrix); }); mc.name = 'apadana-blocks'; site.add(shadowy(mc)); });
+    bl.forEach((list, j) => { const mc = new InstancedMesh(blocks[j], mBlock, list.length); list.forEach(([x, y, z, a, s], i) => { const sy = s * (0.5 + r() * 0.3); o.position.set(x, y + sy * 0.55, z); o.rotation.set((r() - 0.5) * 0.25, a, (r() - 0.5) * 0.25, 'XYZ'); o.scale.set(s * (1.1 + r() * 0.6), sy, s * (0.8 + r() * 0.4)); o.updateMatrix(); mc.setMatrixAt(i, o.matrix); }); mc.name = 'apadana-blocks'; site.add(shadowy(mc)); });
     o.scale.set(1, 1, 1); o.rotation.order = 'XYZ';
   }
   site.userData = { standing: standing.map((c) => c.id), mat };

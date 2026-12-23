@@ -9,8 +9,8 @@
 //  - at night floodlights low in the ground light the standing columns from below, warm and orange, and a row of
 //    fittings under the shelter's edge washes the east facade; their fittings dark boxes by day. Each column's lamp
 //    stands on the side the site's default view (from the west, on the plain) looks at, so that side is lit.
-// The floodlights drive the Apadana's own lamp uniforms (apadana-stone.js apaLampU): 13 at the standing columns, 3
-// for the east facade.
+// The floodlights drive the Apadana's own lamp uniforms (apadana-stone.js apaLampU): 13 at the standing columns, and
+// rows of small fittings along the two stairways' fronts.
 import { Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { terraceGroup, toSite } from './frame.js';
 import { APA, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
@@ -87,19 +87,27 @@ export function apadanaGround(era = 'today') {
     const st = STANDING[pl.id]; if (!st || st.h < 12) continue;
     const [px, pz] = at(pl.u, pl.v), dl = Math.hypot(-100 - px, 40 - pz), k = (r() - 0.5) * 0.5, ca = Math.cos(k), sa = Math.sin(k), ex = (-100 - px) / dl, ez = (40 - pz) / dl,
       du = (ex * ca - ez * sa) * 9, dv = (ex * sa + ez * ca) * 9, [tx, tz] = at(pl.u + du, pl.v + dv), [cx, cz] = at(pl.u, pl.v), y = floorY(pl.u);
-    LAMPS.push([[tx, y + 0.3, tz], [cx, y + st.h * 0.5, cz], 110, 0.55]);
+    LAMPS.push([[tx, y + 0.3, tz], [cx, y + st.h * 0.5, cz], 30, 0.55]);
   }
-  for (const v of [-30, 0, 30]) {   // the east facade, from fittings 9 m out in the courtyard
-    const u = E + APA.run + 9, [tx, tz] = at(u, v), [ax, az] = at(E + APA.run - 1, v);
-    LAMPS.push([[tx, courtY(u, v) + 0.4, tz], [ax, courtY(u, v) + 1.8, az], 14, 0.55]);
-  }
+  // the stairs' fronts: rows of small fittings on the ground close before them (2.2 m out), throwing their light up along the stone, so the
+  // carving stands out by its own shadows (three floodlights 9 m out washed it flat and burnt it to a pale sheet)
+  const FIT = [], rows = [];
+  const row = (u0, v0, du, dv, half, gap, power) => {
+    const [ax, az] = at(u0, v0), [bx, bz] = at(u0 + du, v0 + dv), y = courtY(u0, v0) + 0.22, A = toSite(ax, y, az), B = toSite(bx, y, bz); rows.push([A, B, gap, half, power]);
+    for (let k = -Math.floor(half / gap); k <= half / gap; k++) { const [x, z] = at(u0 + du * k * gap, v0 + dv * k * gap); FIT.push([x, courtY(u0, v0) + 0.02, z, Math.atan2(dv, du)]); }
+  };
+  const O1 = E + 2 * APA.band + 2.2, O2 = E + APA.band + 2.2, WM = (APA.centre / 2 + APA.front / 2) / 2 + 0.6, WH = (APA.front - APA.centre) / 4 - 0.4;
+  row(O1, 0, 0, 1, 13.2, 3.3, 3.6); row(O2, WM, 0, 1, WH, 3.3, 3.6); row(O2, -WM, 0, 1, WH, 3.3, 3.6);
+  row(0, -O1, 1, 0, 13.2, 3.3, 2.5); row(WM, -O2, 1, 0, WH, 3.3, 2.5); row(-WM, -O2, 1, 0, WH, 3.3, 2.5);
+  rows.forEach(([A, B, gap, half, power], i) => { apaLampU.aRowP.value[i].set(A.x, A.y, A.z, gap); apaLampU.aRowD.value[i].set(B.x - A.x, B.z - A.z, half, power); });
   LAMPS.slice(0, NLAMP).forEach(([p, a, pw, cone], i) => {
     const P = toSite(...p), A = toSite(...a), D = A.clone().sub(P).normalize();
     apaLampU.aLampP.value[i].set(P.x, P.y, P.z, pw); apaLampU.aLampD.value[i].set(D.x, D.y, D.z, cone);
   });
   {
-    const hm = new MeshBasicMaterial({ color: 0x2a2a2a }), h = new InstancedMesh(new BoxGeometry(0.32, 0.14, 0.26).translate(0, 0.07, 0), hm, LAMPS.length);
-    LAMPS.forEach(([p], i) => { o.position.set(p[0], p[1] - (i >= LAMPS.length - 3 ? 0.4 : 0.25), p[2]); o.updateMatrix(); h.setMatrixAt(i, o.matrix); });
+    const hm = new MeshBasicMaterial({ color: 0x2a2a2a }), h = new InstancedMesh(new BoxGeometry(0.32, 0.14, 0.26).translate(0, 0.07, 0), hm, LAMPS.length + FIT.length);
+    LAMPS.forEach(([p], i) => { o.position.set(p[0], p[1] - 0.25, p[2]); o.updateMatrix(); h.setMatrixAt(i, o.matrix); });
+    FIT.forEach(([x, y, z, a], i) => { o.position.set(x, y, z); o.rotation.set(0, a, 0); o.scale.set(0.9, 0.9, 0.55); o.updateMatrix(); h.setMatrixAt(LAMPS.length + i, o.matrix); }); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
     site.add(h);
     h.onBeforeRender = () => { hm.color.setScalar(0.16 - 0.08 * lampU.lampK.value); };
   }
@@ -131,6 +139,7 @@ function braziers() {
   const fire = fires(flames); site.add(fire);
   const POW = 11;   // ~0.5 of full light 4 m off, 0.15 at 8 m: a fire's pool that reaches the next columns, no hot spot at its foot
   for (let i = 0; i < NLAMP; i++) { const p = W[i]; if (p) apaLampU.aLampP.value[i].set(p.x, p.y, p.z, POW); else apaLampU.aLampP.value[i].set(0, -999, 0, 0); apaLampU.aLampD.value[i].set(0, -1, 0, -2); }
+  for (const d of apaLampU.aRowD.value) d.w = 0;   // no fittings before the stairs
   fire.onBeforeRender = () => {
     const t = performance.now() / 1000; fire.tick();
     W.forEach((p, i) => { if (i < NLAMP) apaLampU.aLampP.value[i].w = POW * (1 + 0.12 * Math.sin(t * 8.1 + i * 2.3) + 0.07 * Math.sin(t * 19.3 + i * 4.1)); });

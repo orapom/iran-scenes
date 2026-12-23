@@ -74,11 +74,11 @@ const STAMPS = (() => {
   at('guards', 'shieldGuard', 0.86, 0.02, 1, 2.5); at('guards', 'guard', 0.3, 0.02, 1, 2.5); at('atten', 'bottle', 0.95, 0.02, 1, 2.2); at('atten', 'censer', 0.38, 0.02, 1, 2.2);
   at('serv', 'sP0', 1.25, 0.03, 1, 1.38); at('serv', 'sM1', 0.8, 0.03, 1, 1.38); at('serv', 'sP2', 0.34, 0.03, 1, 1.38); at('ibex', 'sP1', 1.3, 0.03, 1, 1.38); at('ibex', 'ibex', 0.82, 0.03, 1, 1.35); at('ibex', 'sM3', 0.3, 0.03, 1, 1.38);
   // the western front: four guards each side between the end panels and the middle one
-  for (let i = 0; i < 5; i++) { at('westF', i % 2 ? 'pers2' : 'pers', 1.22 + i * 0.52, 0.17, 1, 1.72); at('westF', i % 2 ? 'pers2' : 'pers', 7.18 - i * 0.52, 0.17, -1, 1.72); }
+  for (let i = 0; i < 5; i++) { at('westF', 'guard' + 'acbda'[i], 1.22 + i * 0.52, 0.17, 1, 1.72); at('westF', 'guard' + 'bdacb'[i], 7.18 - i * 0.52, 0.17, -1, 1.72); }
   at('westF', 'winged', 4.2, 2.17, 1, 0.56, 1.9); at('westF', 'sphinx', 2.62, 2.2, 1, 1.12); at('westF', 'sphinx', 5.78, 2.2, -1, 1.12);
   for (let i = 0; i < 2; i++) { at('eastC', 'pers', 0.5 + i * 0.62, 0.16, 1, 2.0); at('eastC', 'pers', 3.62 - i * 0.62, 0.16, -1, 2.0); }
-  at('lion', 'lionFold', 0.03, 0.1, 1, 1.0, 2.6); at('glion', 'lionBull', 0.32, 0.06, 1, 0.98); at('eastL', 'pers', 0.42, 0.06, 1, 1.2); at('eastL', 'pers2', 0.86, 0.06, 1, 1.2);
-  for (let i = 0; i < 8; i++) at('row', i % 2 ? 'pers2' : 'pers', 0.4 + i * 0.525, 0.06, 1, 1.18); for (let i = 0; i < 6; i++) at('gfac', i % 2 ? 'pers2' : 'pers', 0.35 + i * 0.7, 0.05, 1, 1.7);
+  at('lion', 'lionFold', 0.03, 0.1, 1, 1.0, 2.6); at('glion', 'lionBull', 0.2, 0.06, 1, 0.62); at('eastL', 'pers', 0.42, 0.06, 1, 1.2); at('eastL', 'pers2', 0.86, 0.06, 1, 1.2);
+  for (let i = 0; i < 8; i++) at('row', 'guard' + 'cadbacbd'[i], 0.4 + i * 0.525, 0.06, 1, 1.18); for (let i = 0; i < 6; i++) at('gfac', 'guard' + 'bacdab'[i], 0.35 + i * 0.7, 0.05, 1, 1.7);
   for (let i = 0; i < 4; i++) at('trib', i < 2 ? 'curlyT' : 'curlyU', 0.25 + i * 0.36, 0.04, 1, 1.12); at('trib', 'medeR', 1.85, 0.04, 1, 1.16); for (let i = 0; i < 2; i++) at('trib', 'curlyR', 2.95 + i * 0.75, 0.04, 1, 1.14); at('trib', 'ram', 2.5, 0.04, 1, 0.95); at('trib', 'ram', 3.32, 0.04, 1, 0.95);
   return T;
 })();

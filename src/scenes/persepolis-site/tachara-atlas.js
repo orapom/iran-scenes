@@ -24,8 +24,8 @@ const STAMPS = (() => {
   at('pair', 'censer', 0.98, 0.02, 1, 2.0); at('pair', 'bottle', 0.32, 0.02, 1, 2.0);
   at('cub', 'heroCub', 0.4, 0.02, 1, 2.45); at('bottle', 'bottle', 0.32, 0.02, 1, 1.95); at('censer', 'censer', 0.32, 0.02, 1, 1.95);
   // the south front: two files of nine guards facing the middle panel
-  for (let i = 0; i < 9; i++) { at('south', i % 2 ? 'guard2' : 'guard', 6.98 - 0.12 - i * 0.665, 0.08, 1, 1.74); at('south', i % 2 ? 'guard2' : 'guard', 8.42 + 0.12 + i * 0.665, 0.08, -1, 1.74); }
-  at('tri', 'lionBull', 4.0, 0.08, 1, 0.98);
+  for (let i = 0; i < 9; i++) { at('south', 'guard' + 'acbdabdca'[i], 6.98 - 0.12 - i * 0.665, 0.08, 1, 1.74); at('south', 'guard' + 'bdacdbcab'[i], 8.42 + 0.12 + i * 0.665, 0.08, -1, 1.74); }
+  at('tri', 'lionBull', 4.0, 0.08, 1, 0.62);
   for (let r = 0; r < 2; r++) for (let i = 0; i < 2; i++) { at('west', i % 2 ? 'servM1' : 'servP1', 0.3 + i * 0.5, 0.06 + r * 0.95, 1, 0.9); at('west', i % 2 ? 'servM2' : 'servP2', 3.2 - i * 0.5, 0.06 + r * 0.95, -1, 0.9); }
   // the servants of the stairs, one a step, dress by dress in turn
   const M = ['bowl', 'cub', 'jar', 'cloth'], P = ['jar', 'cloth', 'bowl', 'cub'];

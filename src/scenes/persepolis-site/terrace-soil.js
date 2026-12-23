@@ -2,6 +2,8 @@
 // unlevelled north-western quarter in dry straw grass over red-brown earth, with rock showing and the paths people have trodden over it; the bank under the north fortification. Where each lies: the satellite (PLAN.md, "Part 10");
 // the colours: the same and photographs. It is ground.js's soil with its last word on the colour, so the night's lamps and the site's shadows stay as they were.
 import { groundMaterial } from './ground.js';
+import { apaLampU, ROW_GLSL } from './apadana-stone.js';
+import { lampU } from './stone.js';
 
 // the trodden ways of the north-western quarter, terrace metres (satellite)
 export const WAYS = [[[8, -34], [22, -42], [40, -52], [53, -57], [65, -59], [72, -60], [80, -56], [95, -51], [108, -46], [117, -43], [128, -45], [141, -47]], [[70, -23], [82, -27], [88, -36], [100, -39], [124, -39.5]], [[116, -43], [113, -34], [112, -24]], [[133, -66], [139, -58], [143, -49]], [[15, -98], [16, -80], [20, -60], [22, -42]]];
@@ -26,7 +28,10 @@ export function terraceSoil(complete = false) {
         vec3 gc = mix(so, gr, clamp(court, 0.0, 1.0)); gc = mix(gc, vec3(0.63, 0.545, 0.44) * (0.9 + 0.2 * n4.r) * (1.0 + (n5.b - 0.5) * 0.3 * nk), 0.85 * (1.0 - smoothstep(0.45, 1.0, wd)));
         ${complete ? `gc = mix(so, vec3(0.66, 0.6, 0.505) * (0.93 + 0.14 * n2.r) * (1.0 + (n4.r - 0.5) * 0.12 * mk + (n5.g - 0.5) * 0.14 * nk) * (1.0 - 0.1 * smoothstep(0.55, 0.75, n3.b)), smoothstep(-14.0, -17.5, tp.y + jag * 0.5) > 0.5 ? 0.0 : 1.0);` : ''}
         col = gc; }
-      diffuseColor.rgb = col;`); if (a === sh.fragmentShader || !a.includes('vec4 W[')) throw new Error('terrace-soil: the ground shader has changed its shape'); sh.fragmentShader = a; };
+      diffuseColor.rgb = col;`); if (a === sh.fragmentShader || !a.includes('vec4 W[')) throw new Error('terrace-soil: the ground shader has changed its shape'); sh.fragmentShader = a;
+    // the spill of the fittings before the Apadana's stairs on the gravel at their feet
+    if (!complete) { Object.assign(sh.uniforms, { aRowP: apaLampU.aRowP, aRowD: apaLampU.aRowD, aLampCol: apaLampU.aLampCol, rowK: lampU.lampK }); sh.fragmentShader = a.replace('void main() {', `${ROW_GLSL}\n uniform vec3 aLampCol; uniform float rowK;\n void main() {`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (rowK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * rowSpill(vWp) * rowK;`); }
+  };
   m.customProgramCacheKey = () => ck.call(m) + '-terrace-soil' + (complete ? 'c' : ''); return m;
 }
 export const meta = {

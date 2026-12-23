@@ -29,6 +29,7 @@ const SOL = {
   // the great guards (g...) and the small ones of the portico and the southern stair
   gPers: () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false }, true), gPersQ: () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear' }, true), gMede: () => draped({ hat: 'cap', dress: 'tunic', hold: 'spear' }, true),
   pers: () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false }), persQ: () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear' }), persV: () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear', v: 1 }),
+  ...Object.fromEntries([...'abcd'].map((k, v) => ['gPers' + k, () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false, v })])),
   king: () => jamb('king'), attendant: () => jamb('attendant'), whisk: () => jamb('whisk'),
   usher: () => draped({ hat: 'fluted', dress: 'robe', hold: 'staff', quiver: false }),
 };
@@ -39,7 +40,7 @@ const STAMPS = (() => {
   for (let t = 0; t < 3; t++) { const n = t === 1 ? 10 : 9; for (let i = 0; i < n; i++) at('dE', '#' + ((t * 9 + i * 5) % 14), 0.27 + (i + 0.5) * 1.86 / n, 0.03 + t * 0.465, 1, 0.44, 1.35); }
   at('dE', 'prince', 0.44, 1.52, 1, 2.4); at('dE', 'throned', 0.86, 1.52, 1, 1.26, 1.5); at('dE', 'winged', 1.2, 4.84, 1, 0.98, 2.0);
   for (let t = 0; t < 2; t++) for (let i = 0; i < 5; i++) for (const d of [-1, 1]) at('dE', 'lionS', 1.2 - d * (0.27 + i * 0.165), 4.33 + t * 0.235, d, 0.27, 0.7);
-  for (let i = 0; i < 4; i++) { at('nC', 'gPers', 0.58 + i * 0.615, 0.2, 1, 1.94, 1.35); at('nC', 'gPers', 6.72 - i * 0.615, 0.2, -1, 1.94, 1.35); } at('nC', 'sphinxSeated', 2.24, 2.52, 1, 1.06, 1.35); at('nC', 'sphinxSeated', 5.06, 2.52, -1, 1.06, 1.35);
+  for (let i = 0; i < 4; i++) { at('nC', 'gPers' + 'acbd'[i], 0.58 + i * 0.615, 0.2, 1, 1.94, 1.35); at('nC', 'gPers' + 'bdca'[i], 6.72 - i * 0.615, 0.2, -1, 1.94, 1.35); } at('nC', 'sphinxSeated', 2.24, 2.52, 1, 1.06, 1.35); at('nC', 'sphinxSeated', 5.06, 2.52, -1, 1.06, 1.35);
   at('nF', 'gPersQ', 1.62, 0.17, -1, 1.94, 1.35); at('nF', 'gMede', 2.24, 0.17, -1, 1.94, 1.35); at('nF', 'gPersQ', 2.86, 0.17, -1, 1.94, 1.35); at('nE', 'gPersQ', 0.46, 0.17, 1, 1.94, 1.35); at('nE', 'gMede', 1.32, 0.17, 1, 1.94, 1.35);
   at('nS', 'standingFight', 2.93, 0.15, 1, 1, 1.75); at('nT', 'lyingFight', 2.78, 0.07, 1, 1, 1.5); at('ush', 'usher', 0.11, 0.03, 1, 0.94); at('ush', 'usher', 0.21, 0.03, 1, 0.94);
   for (let k = 0; k < 10; k++) for (const [p, c] of [['persS', 'P'], ['medeS', 'M']]) { at(p, pick(c), k * CELL + 0.1, 0.012, r() < 0.16 ? -1 : 1, 0.785); at(p, pick(c), k * CELL + 0.32, 0.012, r() < 0.12 ? -1 : 1, 0.785); at(p, pick(c), k * CELL + 0.55, NS.R + 0.008, r() < 0.16 ? -1 : 1, 0.69); }

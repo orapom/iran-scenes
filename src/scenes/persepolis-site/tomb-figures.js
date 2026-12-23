@@ -2,28 +2,13 @@
 // fire, one hand raised; the winged symbol with straight, square-ended wings; the bearers of the throne, arms linked; the mourners, a sleeve raised to the mouth; the bearer of the bow case and axe;
 // the horned lion's head on the throne's legs; the lions of the frieze. The guards, their robes and heads are the Apadana's and the Tripylon's. No names, no text.
 import { personSolids } from './apadana-figures.js';
-import { draped } from './tripylon-figures.js';
+import { kingBow, bearerUp, mournerFig, axeBearerFig } from './relief-royal.js';
 
 const cap = (a, b, ra, rb, h, k = 0.004) => ({ t: 'cap', a, b, ra, rb, h, rd: Math.max(ra, rb) * 0.95, wf: 0.45, k }), ell = (c, r, h, k = 0.004) => ({ t: 'ell', c, r, h, rd: Math.min(r[0], r[1]) * 0.85, wf: 0.45, k });
 const poly = (p, h, rd = 0.03, k = 0.003) => ({ t: 'poly', poly: p, h, rd, wf: 0.5, k }), seg = (a, b, w, h) => ({ t: 'seg', a, b, w, h }), ring = (c, R, w, h) => ({ t: 'ring', c, R, w, h });
 const path = (P, w, h) => P.slice(1).map((p, i) => seg(P[i], p, w, h));
-// the near arm of the shared figure starts at the shoulder; everything from there on is taken off to give these their own arms
-const armless = (p) => { const i = p.L.findIndex((q) => q.t === 'cap' && q.a[0] === -0.008 && q.a[1] === 0.69); return i > 0 ? p.L.slice(0, i) : [...p.L]; };
-
 // 0.98 to the crown's top (0.92 a man's height without it). crown: how tall its cylinder stands over the brow
-export function king(crown = 0.12, bare = false) {
-  const p = draped({ hat: 'fluted', dress: 'robe', hold: 'none', quiver: false }, true), L = armless(p), S = [...p.S];
-  if (!bare) { L.push(poly([[-0.066, 0.838], [0.074, 0.838], [0.084, 0.838 + crown], [-0.078, 0.838 + crown]], 0.0225, 0.01)); S.push(seg([-0.07, 0.852], [0.077, 0.852], 0.004, 0.0022), seg([-0.074, 0.822 + crown], [0.081, 0.822 + crown], 0.004, -0.003)); }
-  L.push(poly([[0.012, 0.725], [0.088, 0.722], [0.084, 0.605], [0.03, 0.6]], 0.022, 0.012)); for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) S.push(ring([0.034 + i * 0.015, 0.615 + j * 0.018], 0.0055, 0.0022, -0.002));   // the long square beard
-  // the wide sleeve hanging from the raised arm, the forearm and the open hand; the other hand at the belt round the bow's end
-  L.push(cap([-0.008, 0.69], [0.055, 0.575], 0.038, 0.03, 0.0225), poly([[-0.03, 0.66], [0.06, 0.6], [0.13, 0.585], [0.1, 0.5], [0.04, 0.43], [-0.03, 0.46]], 0.0215, 0.02), cap([0.055, 0.575], [0.155, 0.63], 0.026, 0.017, 0.0245), cap([0.155, 0.632], [0.21, 0.668], 0.014, 0.009, 0.0255), cap([0.165, 0.64], [0.185, 0.672], 0.007, 0.005, 0.0255));
-  for (let i = 0; i < 6; i++) S.push(seg([0.0 + i * 0.019, 0.6 - i * 0.008], [-0.012 + i * 0.018, 0.465 + i * 0.008], 0.0045, -0.0045));
-  L.push(cap([0.06, 0.52], [0.13, 0.535], 0.022, 0.018, 0.022), ell([0.145, 0.54], [0.02, 0.022], 0.025)); for (let i = 0; i < 3; i++) S.push(seg([0.132, 0.53 + i * 0.01], [0.164, 0.531 + i * 0.01], 0.0016, -0.002));
-  // the bow: from the hand down to his foot, its string
-  const B = [[0.148, 0.535], [0.196, 0.47], [0.226, 0.37], [0.232, 0.27], [0.212, 0.16], [0.17, 0.075], [0.152, 0.055]]; for (let i = 1; i < B.length; i++) L.push(cap(B[i - 1], B[i], 0.0095, 0.0095, 0.0185, 0.001)); S.push(seg([0.147, 0.51], [0.154, 0.06], 0.0026, 0.0035));
-  L.push(cap([0.147, 0.51], [0.154, 0.06], 0.004, 0.004, 0.006, 0.001));
-  return { L, S, box: [-0.2, -0.01, 0.27, 0.86 + crown] };
-}
+export const king = kingBow;
 // the winged ring with its figure, 2.2 across, 1.72 high, looking toward -x: the wings straight, their ends square, waved bands; the ribbons end in three prongs
 export function symbol() {
   const L = [], S = [], h = 0.018;
@@ -42,30 +27,10 @@ export function symbol() {
   return { L, S, box: [-1.16, 0.12, 1.16, 1.72] };
 }
 // a bearer of the throne: the feet apart, the arms out sideways to his neighbours', the forearms up, the hands flat under the rail (0.92 to the hat, the palms at 0.975)
-export function bearer(hat, dress, v = 0, blade = 0) {
-  const p = personSolids({ hat, dress, hold: 'none', v }), L = armless(p), S = [...p.S];
-  for (const d of [-1, 1]) L.push(cap([d * 0.03, 0.69], [d * 0.15, 0.735], 0.045, 0.034, 0.0245), cap([d * 0.15, 0.735], [d * 0.163, 0.87], 0.032, 0.021, 0.026), poly([[d * 0.143, 0.865], [d * 0.183, 0.865], [d * 0.198, 0.915], [d * 0.19, 0.975], [d * 0.168, 0.975], [d * 0.142, 0.92]], 0.026, 0.01), cap([d * 0.147, 0.89], [d * 0.128, 0.925], 0.008, 0.007, 0.025));
-  for (const d of [-1, 1]) { S.push(seg([d * 0.137, 0.865], [d * 0.186, 0.865], 0.0035, 0.002)); for (let i = 0; i < 3; i++) S.push(seg([d * (0.158 + i * 0.009), 0.92], [d * (0.163 + i * 0.009), 0.97], 0.0016, -0.0024)); }
-  if (dress !== 'robe' && dress !== 'long') { L.push(cap([-0.085, 0.49], [0.085, 0.49], 0.014, 0.014, 0.0225, 0.002)); S.push(...path([[0.0, 0.47], [0.05, 0.36], [0.07, 0.3]], 0.004, -0.004), ...path([[-0.05, 0.44], [0.02, 0.35], [0.09, 0.33]], 0.003, -0.003)); }
-  // a sword slung at the hip, its hilt behind him, or the short dagger on the thigh
-  if (blade === 1) L.push(cap([-0.2, 0.4], [0.17, 0.55], 0.017, 0.013, 0.0235, 0.001), cap([0.17, 0.55], [0.21, 0.566], 0.02, 0.022, 0.0245, 0.001)); if (blade === 2) L.push(cap([-0.02, 0.5], [0.055, 0.3], 0.017, 0.01, 0.0245, 0.001), ell([0.06, 0.29], [0.017, 0.015], 0.025));
-  return { L, S, box: [-0.225, -0.01, 0.225, 0.99] };
-}
-// a courtier in mourning: the right hand hanging before the thigh, the left sleeve raised to the mouth
-export function mourner() {
-  const p = draped({ hat: 'bare', dress: 'robe', hold: 'none', quiver: false }, true), L = armless(p);
-  L.push(cap([-0.008, 0.69], [0.05, 0.56], 0.038, 0.03, 0.0225), poly([[-0.03, 0.62], [0.055, 0.6], [0.085, 0.7], [0.095, 0.745], [0.12, 0.735], [0.12, 0.62], [0.085, 0.49], [0.02, 0.44], [-0.04, 0.5]], 0.023, 0.018), cap([0.055, 0.6], [0.1, 0.72], 0.022, 0.017, 0.0255), ell([0.104, 0.75], [0.018, 0.026], 0.027), cap([0.05, 0.47], [0.085, 0.38], 0.018, 0.014, 0.0225), ell([0.09, 0.355], [0.014, 0.026], 0.0235));
-  return fillet({ L, S: [...p.S, ...[0, 1, 2, 3, 4].map((i) => seg([0.07 + i * 0.01, 0.66 - i * 0.02], [0.03 + i * 0.012, 0.5 - i * 0.005], 0.0045, -0.0045))], box: p.box });
-}
-// the low open fillet of the guards and mourners: a smooth band standing over the hair
-const fillet = (p) => ({ ...p, L: [...p.L, poly([[-0.066, 0.836], [0.071, 0.836], [0.079, 0.902], [-0.075, 0.902]], 0.0205, 0.01)], S: [...p.S, seg([-0.068, 0.846], [0.073, 0.846], 0.0035, 0.002)] });
-export const guard = () => fillet(draped({ hat: 'bare', dress: 'robe', hold: 'spear', quiver: false }, true));
-export const guardFlat = () => draped({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false }, true);
-export const spearBearer = () => fillet(draped({ hat: 'bare', dress: 'robe', hold: 'spear', quiver: true }, true));
-// the bearer of the king's axe and bow case, in the riding dress
-export function axeBearer() { const p = personSolids({ hat: 'cap', dress: 'tunic', hold: 'none', gorytos: true }), L = armless(p), S = p.S;
-  L.push(cap([-0.008, 0.69], [0.055, 0.57], 0.038, 0.029, 0.0225), cap([0.055, 0.57], [0.125, 0.54], 0.024, 0.018, 0.024), ell([0.14, 0.54], [0.021, 0.022], 0.0255), cap([0.12, 0.44], [0.2, 0.75], 0.009, 0.008, 0.0225, 0.001), cap([0.15, 0.765], [0.245, 0.745], 0.014, 0.009, 0.024, 0.001), poly([[-0.17, 0.62], [-0.05, 0.55], [-0.04, 0.42], [-0.12, 0.3], [-0.2, 0.36], [-0.21, 0.5]], 0.021, 0.014));
-  return { L, S: [...S, ...path([[-0.17, 0.6], [-0.08, 0.52], [-0.08, 0.42], [-0.13, 0.33]], 0.004, -0.004)], box: [-0.23, -0.01, 0.3, 0.985] }; }
+export const bearer = (hat, dress, v = 0, blade = 0) => bearerUp(hat, dress, v, blade, true);
+// a courtier in mourning: the right hand hanging before the thigh, the left sleeve raised to the mouth; the guards; the bearer of the king's axe and bow case
+export const mourner = mournerFig, axeBearer = axeBearerFig;
+export const guard = () => personSolids({ hat: 'fillet', dress: 'robe', hold: 'spear', quiver: false }), guardFlat = () => personSolids({ hat: 'fluted', dress: 'robe', hold: 'spear', quiver: false }), spearBearer = () => personSolids({ hat: 'fillet', dress: 'robe', hold: 'spear', quiver: true });
 // the head on the throne's legs: a snarling lion with a bull's horn and ear, the neck in feathers, a paw thrust out below; looking toward +x; metres, 1.36 high from the paw's plate to the horn
 export function monster() {
   const L = [], S = [];

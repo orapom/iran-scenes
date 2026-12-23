@@ -5,9 +5,9 @@
 //    the broken faces (vertex attribute aK > 0) fresh and honey-coloured.
 //  - 'relief': the carved facades. A height atlas (apadana-relief.js) drawn once at start-up gives the relief: the
 //    mesh is displaced by it near (geometry), and the shader takes its normal from the atlas at every pixel, so the
-//    figures' edges, folds, curls and rosettes read at any distance. As the photos show, the raised, polished faces
-//    of the figures are darker and a little glossy, the matt ground paler grey, the carving worn and the polish lost
-//    where the weather reached it (the north stairway, the parapets' tops, the lower courses splashed with soil).
+//    figures' edges, folds, curls and rosettes read at any distance. Figure and ground are one grey stone (cm-04, cm-03: only
+//    the form's shading tells them apart): blue-grey with warmer clouds; rust and black run down from the wall's top edge in
+//    soft tongues that ignore joints and figures; dust lies in the cuts; hands have darkened a face here and there.
 // Night: lamps in the ground at the columns' feet and before the stairs (APA_LAMPS), up to 16, looped only at night;
 // the stair under its shelter lit evenly from the roof.
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
@@ -17,13 +17,32 @@ import { completeLight, torchU } from './complete-light.js';
 import { APA_FLOOR } from './apadana-plan.js';
 import { hallLight, HALL_LIGHT_GLSL } from './apadana-light.js';
 
-export const NLAMP = 16;
+export const NLAMP = 16, NROW = 6;
 // [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
 export const apaLampU = {
   aLampP: { value: Array.from({ length: NLAMP }, () => new Vector4(0, -999, 0, 0)) },
   aLampD: { value: Array.from({ length: NLAMP }, () => new Vector4(0, 1, 0, 0.5)) },
   aLampCol: { value: new Color(1.0, 0.62, 0.32) },
+  // rows of fittings along a facade's foot: [the row's middle x, y, z, spacing], [its direction x, z, half its length, power]
+  aRowP: { value: Array.from({ length: NROW }, () => new Vector4(0, -999, 0, 4)) }, aRowD: { value: Array.from({ length: NROW }, () => new Vector4(1, 0, 1, 0)) },
 };
+// the light of those rows on a point: the nearest three fittings of each (the others are too far to tell)
+export const ROW_GLSL = /* glsl */`
+  uniform vec4 aRowP[${NROW}]; uniform vec4 aRowD[${NROW}];
+  vec3 apaRows(vec3 P, vec3 N) {
+    float a = 0.0;
+    for (int k = 0; k < ${NROW}; k++) {
+      vec4 O = aRowP[k], D = aRowD[k]; if (D.w <= 0.0) continue; vec3 T = vec3(D.x, 0.0, D.y), d = P - O.xyz; float t = dot(d, T), i0 = floor(t / O.w + 0.5); if (abs(t) > D.z + 9.0 || dot(d, d) - t * t > 400.0) continue;
+      for (int j = -1; j <= 1; j++) { float u = (i0 + float(j)) * O.w; if (abs(u) > D.z) continue; vec3 l = T * u - d; float r2 = max(dot(l, l), 0.4); l *= inversesqrt(r2);
+        a += D.w * (0.8 + 0.4 * fract(sin((i0 + float(j)) * 12.7 + float(k)) * 437.5)) * mix(1.0, 0.3, smoothstep(-0.9, 0.9, u - t)) * smoothstep(1.5, 0.7, abs(u - t) / O.w) * max(dot(N, l), 0.0) / (r2 + 2.0) * smoothstep(-0.25, 0.35, -l.y); }
+    }
+    return vec3(a);
+  }
+  // what the lit wall throws back on the ground before it
+  float rowSpill(vec3 P) {
+    float a = 0.0; for (int k = 0; k < ${NROW}; k++) { vec4 O = aRowP[k], D = aRowD[k]; if (D.w <= 0.0) continue; vec2 d = P.xz - O.xz; float t = dot(d, D.xy), q = length(d - D.xy * t); if (q < 14.0) a += D.w * 0.06 * exp(-q * 0.42) * smoothstep(D.z + 3.0, D.z - 2.0, abs(t)); }
+    return a;
+  }`;
 
 const COMMON = /* glsl */`
   uniform sampler2D nTex; uniform float aSeed; uniform float lampK;
@@ -33,8 +52,35 @@ const COMMON = /* glsl */`
   float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   float gFw;
   vec4 NZ(vec2 p, float s) { return textureLod(nTex, p, log2(max(gFw * s * 256.0, 1e-3))); }
+  ${ROW_GLSL}
+  float rockN(vec3 P, float s) { return (NZ(P.xy * s + P.z * s * 0.31, s).r + NZ(P.zy * s + 0.37 - P.x * s * 0.27, s).g + NZ(P.xz * s + 0.71 + P.y * s * 0.23, s).b) / 3.0; }
+  // the facades' stone: gp the place on the face (m, along and up), dT how far under the wall's top edge. Soft tongues of rust and black
+  // from the top, broader clouds of warm grey, pale salts, white flecks where the skin is bruised
+  vec3 facadeStone(vec2 gp, float dT, float fw, float worn, float seed, out float rust) {
+    vec4 a = NZ(gp * 0.043 + seed * 0.13, 0.043), b = NZ(gp.yx * vec2(0.19, 0.17) + 0.31, 0.19), d = NZ(gp * 0.83 + 0.77, 0.83), e = NZ(gp * 3.3 + 0.2, 3.3);
+    vec4 r1 = NZ(vec2(gp.x * 0.31, gp.y * 0.021) + seed * 0.37, 0.31), r2 = NZ(vec2(gp.x * 1.27, gp.y * 0.06) + 0.61, 1.27), w = NZ(vec2(gp.x * 0.061, 0.37 + seed * 0.11), 0.061);
+    vec3 c = mix(vec3(0.375, 0.39, 0.405), vec3(0.45, 0.435, 0.4), smoothstep(0.25, 0.75, a.r * 0.55 + b.g * 0.45));
+    c *= 0.95 + (b.r - 0.5) * 0.12 + (d.g - 0.5) * 0.12 + (e.r - 0.5) * 0.2 * (1.0 - smoothstep(0.003, 0.016, fw)) + (NZ(mat2(0.6, -0.8, 0.8, 0.6) * gp * 5.3 + 0.1 + b.rg * 0.2, 5.3).r - 0.5) * 0.24 * (1.0 - smoothstep(0.0015, 0.007, fw));
+    #ifdef FRESH
+      rust = 0.0; return c * 0.8;
+    #else
+      // how far down the tongues reach here (0.15 to 1.6 m), broken by the finer drips
+      float reach = 0.15 + 2.6 * pow(smoothstep(0.38, 0.8, w.r * 0.6 + r1.g * 0.4), 1.4) + 0.5 * worn, tg = dT + (r1.r - 0.5) * 1.1 * min(1.0, reach) + (r2.r - 0.5) * 0.45 * min(1.0, reach);
+      rust = (1.0 - smoothstep(reach * 0.25, reach, tg)) * (0.62 + 0.38 * d.r);
+      c = mix(c, vec3(0.44, 0.305, 0.185) * (0.8 + 0.4 * d.b), rust * 0.62);
+      c = mix(c, vec3(0.42, 0.35, 0.25), smoothstep(0.56, 0.74, a.b * 0.5 + b.b * 0.5) * 0.4);                       // honey clouds, soft
+      float blk = (1.0 - smoothstep(0.02, 0.16 + 0.5 * smoothstep(0.45, 0.8, r1.b), dT + (r2.g - 0.5) * 0.3)) * (0.5 + 0.5 * d.g);
+      c = mix(c, vec3(0.13, 0.125, 0.12), blk * 0.6);
+      c = mix(c, vec3(0.2, 0.2, 0.2), smoothstep(0.6, 0.85, r1.a) * smoothstep(0.35, 0.7, a.a) * 0.3 * (1.0 + worn));           // grey-black wash lines
+      c = mix(c, vec3(0.5, 0.485, 0.45), smoothstep(0.6, 0.85, NZ(mat2(0.8, 0.6, -0.6, 0.8) * gp * 4.1 + 0.3 + b.ba * 0.3, 4.1).g * 0.6 + d.a * 0.4) * 0.2 * (1.0 - smoothstep(0.002, 0.008, fw)));   // bruised flecks
+      return c;
+    #endif
+  }
   vec3 apaLamps(vec3 P, vec3 Nw) {
-    vec3 acc = vec3(0.0);
+    vec3 acc = apaRows(P, Nw);
+    #ifdef STAIR
+      return acc;   // the columns' floodlights stand behind and above the stairs
+    #endif
     for (int i = 0; i < ${NLAMP}; i++) {
       vec4 L = aLampP[i]; if (L.w <= 0.0) continue;
       vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
@@ -57,7 +103,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
     aStreak: { value: opts.streak ?? 0 }, aAtlas: { value: opts.atlas || null }, aTexel: { value: opts.texel ?? [1 / 2048, 1 / 2048] },
     // the near window (relief): where the fine carved mesh stands in, this coarser mesh is cut away (world: centre,
     // the face's along and normal axes, the half length; 0 = none)
-    hC: { value: new Vector3() }, hT: { value: new Vector3(1, 0, 0) }, hN: { value: new Vector3(0, 0, 1) }, hL: { value: 0 }, uFade: { value: 1 },
+    hC: { value: new Vector3() }, hT: { value: new Vector3(1, 0, 0) }, hN: { value: new Vector3(0, 0, 1) }, hL: { value: 0 }, uFade: { value: 1 }, uTop: { value: 0 }, aSlabs: { value: opts.slabs ?? 0 },
     aDet: { value: null }, aDetTx: { value: [1 / 3840, 1 / 4032] },
     // pass 5c: the heads' own detail map (0.65 mm: the curls' spirals, the lids), for the head part of a figure's mesh (aDu.z < 0)
     aDetH: { value: null }, aDetHTx: { value: [1 / 3400, 1 / 3048] } };
@@ -69,7 +115,12 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         attribute vec4 aLat; varying vec4 vLat; attribute float aOcc; varying float vOcc;
       #endif
       #ifdef RELIEF
-        attribute vec2 aUv; attribute vec3 aT; attribute float aSc; varying vec2 vUv; varying vec3 vT; varying float vSc;
+        attribute vec2 aUv; attribute vec3 aT; attribute float aSc; varying vec2 vUv; varying vec3 vT; varying float vSc; varying float vTop;
+        #ifdef SCULPT
+          uniform float uTop;
+        #else
+          attribute float aTop;
+        #endif
       #endif
       #ifdef SCULPT
         attribute float aH; attribute float aBrk; varying float vH; varying float vBrk; varying vec3 vFn;
@@ -87,6 +138,11 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif
       #ifdef RELIEF
         vUv = aUv; vT = normalize(mat3(modelMatrix) * aT); vSc = aSc;
+        #ifdef SCULPT
+          vTop = uTop;
+        #else
+          vTop = aTop;
+        #endif
       #endif
       #ifdef SCULPT
         vH = aH; vBrk = aBrk; vFn = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
@@ -96,7 +152,10 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       ${COMMON}
       uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; uniform vec2 aTexel; varying float vK;
       #ifdef RELIEF
-        varying vec2 vUv; varying vec3 vT; varying float vSc;
+        varying vec2 vUv; varying vec3 vT; varying float vSc; varying float vTop;
+      #endif
+      #ifdef SLABS
+        uniform float aSlabs;
       #endif
       #ifdef LAT
         varying vec4 vLat; varying float vOcc;
@@ -116,7 +175,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #ifdef SCULPT
         if (uFade < 0.999 && h2(floor(gl_FragCoord.xy) + 0.37) > uFade) discard;   // fading in over the carving
       #endif
-      float ssh = 1.0;
+      float ssh = 1.0, aoR = 1.0;
       vec3 Ng = normalize(vWn);
       float fw = max(length(fwidth(vWp)), 1e-4);
       // a plane for the noise: the face's own axes
@@ -183,14 +242,14 @@ export function apaMaterial(mode = 'carved', opts = {}) {
             bool hd = vDu.z < 0.0; float dst = abs(vDu.z); vec2 dtx = hd ? aDetHTx : aDetTx;
             #define DT(q) (hd ? texture2D(aDetH, q).r : texture2D(aDet, q).r)
             float front = smoothstep(0.55, 0.9, dot(normalize(vWn), normalize(vFn))), dw = front * (1.0 - smoothstep(0.003, 0.0075, fw)) * (1.0 - clamp(vBrk, 0.0, 1.0));   // pass 5c: none on a break
-            const float DK = 0.003 * 255.0 / 127.0;
+            const float DK = 0.006 * 255.0 / 127.0;
             float d0 = (DT(vDu.xy) - 0.502) * DK;
             float dx = DT(vDu.xy + vec2(dtx.x, 0.0)) - DT(vDu.xy - vec2(dtx.x, 0.0));
             float dy = DT(vDu.xy + vec2(0.0, dtx.y)) - DT(vDu.xy - vec2(0.0, dtx.y));
             detG = vec2(dx, dy) * DK / (2.0 * dst) * dw;
             relG = vec2(0.0);
-            c *= 1.0 - 0.45 * smoothstep(0.0, 0.0012, -d0) * dw;
-            c *= 1.0 + 0.1 * smoothstep(0.0, 0.0012, d0) * dw;
+            c *= 1.0 - 0.3 * smoothstep(0.0, 0.003, -d0) * dw;
+            
           }
         #else
           // the ground beside a sculpted figure (aK < 0): the mesh is the carving there, so no drawn cut or polish
@@ -208,29 +267,51 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         #ifdef FRESH
           loss = 0.0;
         #endif
-        // the polish by slab: some panels kept their dark sheen (cm-relief: the faces and caps near black), others dulled
-        float pSlab = 0.4 + 0.6 * h1(floor(dot(vWp, normalize(vT)) / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed)) * 3.1 + floor(vWp.y / 1.06) * 7.0 + aSeed);
-        #ifdef FRESH
-          pSlab = 0.9 + 0.1 * pSlab;
+        vec3 Tf = normalize(vec3(-Ng.z, 0.0, Ng.x));
+        #ifdef SCULPT
+          { vec3 F = normalize(vFn); Tf = normalize(vec3(-F.z, 0.0, F.x)); }
         #endif
-        float polish = smoothstep(0.25, 0.6, hc) * (1.0 - wear) * (0.65 + 0.35 * n3.a) * (1.0 - loss) * pSlab;
-        // the figures' polished faces dark grey to near black, the ground paler, the edges of the carving catching dust
-        vec3 dark = vec3(0.13, 0.13, 0.135) * (0.85 + 0.3 * n2.r);
-        c = mix(c * vec3(1.06, 1.05, 1.04), dark, polish * 0.72);
-        float cav = smoothstep(0.02, 0.2, length(relG * aTexel) * 40.0) * (1.0 - smoothstep(0.3, 0.6, hc));
-        c = mix(c, vec3(0.52, 0.49, 0.44), cav * 0.25);
-        c = mix(c, mix(vec3(0.66, 0.62, 0.55), vec3(0.64, 0.53, 0.38), smoothstep(0.4, 0.75, n3.g)) * (0.92 + 0.16 * n5.r), loss * 0.85);
-        // staining by panel (photos: each slab of the facade its own colour, honey-washed, grey or crusted dark, in
-        // clouds across it), and the fine joints between the slabs
-        { float along = dot(vWp, normalize(vT)), sl = along / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed);
-          float pid = floor(sl) + floor(vWp.y / 1.06) * 17.0, hp = h1(pid * 1.7 + aSeed * 3.0);
-          vec3 stain = hp < 0.3 ? vec3(1.24, 1.02, 0.76) : (hp < 0.55 ? vec3(0.86, 0.855, 0.85) : (hp < 0.7 ? vec3(1.05, 1.02, 0.97) : vec3(1.0)));
+        float along = dot(vWp, Tf), rust; c = facadeStone(vec2(along, vWp.y), vTop - vWp.y, fw, aWorn, aSeed, rust);
+        // the slabs: each a shade of its own, no more; their fine joints
+        { float cy = floor(vWp.y / 1.06), sl = along / 2.2 + 0.37 * h1(cy + aSeed), pid = floor(sl) + cy * 17.0; c *= 0.955 + 0.09 * h1(pid * 1.7 + aSeed * 3.0);
+          float jd = min(fract(sl), 1.0 - fract(sl)) * 2.2, jy = min(fract(vWp.y / 1.06), 1.0 - fract(vWp.y / 1.06)) * 1.06; float jw = (1.0 - smoothstep(0.0, 0.006 + fw, min(jd, jy))) * (1.0 - 0.55 * smoothstep(0.1, 0.25, hc));
           #ifdef FRESH
-            stain = mix(vec3(1.0), stain, 0.15);   // as built: one stone, the slabs matched; the weather's washes not yet there
+            jw *= 0.35;
           #endif
-          c *= mix(vec3(1.0), stain, smoothstep(0.3, 0.75, n1.r * 0.5 + n2.g * 0.3 + n3.b * 0.2 + 0.1));
-          float jd = min(fract(sl), 1.0 - fract(sl)) * 2.2; c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.008 + fw, jd)); }
-        rough = mix(rough, 0.34, polish);
+          c *= 1.0 - 0.38 * jw * min(1.0, 0.01 / fw + 0.25); }
+        // the cuts: less sky reaches them, dust stays in them; the ridges are rubbed a little paler
+        float hb = textureLod(aAtlas, vUv, 3.6).r, hw = textureLod(aAtlas, vUv, 5.4).r, pit = clamp(max(hb - hc, (hw - hc) * 0.8) * ${(opts.depth ?? 0.05).toFixed(3)} * 70.0, 0.0, 1.0);
+        #ifndef FRESH
+          c = mix(c, vec3(0.46, 0.385, 0.285), pit * 0.3 * (0.4 + 0.6 * n3.g));
+        #endif
+        aoR = 1.0 - 0.62 * pit;
+        c *= 1.0 + 0.1 * smoothstep(0.0, 0.12, hc - hb) - 0.2 * pit;
+        c = mix(c, mix(vec3(0.5, 0.485, 0.45), vec3(0.52, 0.46, 0.37), smoothstep(0.4, 0.75, n3.g)) * (0.92 + 0.16 * n5.r), loss * 0.8);
+        // the polish of many hands on the highest parts of a few figures: faces and vessels brown-black and glossy (cm-03, cm-relief)
+        float polish = 0.0;
+        #ifndef FRESH
+          polish = smoothstep(0.42, 0.56, hc) * step(0.8, h1(floor(along / 1.7) * 3.1 + floor(vWp.y / 1.06) * 7.0 + aSeed)) * smoothstep(0.0, 0.3, 0.5 - abs(fract(along / 1.7) - 0.5)) * smoothstep(0.0, 0.3, 0.5 - abs(fract(vWp.y / 1.06) - 0.5)) * smoothstep(0.4, 0.6, n2.r * 0.5 + n3.a * 0.5) * (1.0 - loss) * (1.0 - clamp(aWorn * 1.6, 0.0, 1.0));
+          c = mix(c, vec3(0.085, 0.075, 0.07), polish * 0.6);
+        #endif
+        rough = mix(rough, 0.42, polish);
+        #ifdef FRESH
+          rough = 0.5;
+        #endif
+      #endif
+      #ifdef SLABS
+        if (abs(Ng.y) < 0.75) {   // the walls between the carved faces: the same stone, its joints
+          float along = dot(vWp, T0), cy = floor(vWp.y / 1.06), rust; c = facadeStone(vec2(along, vWp.y), aSlabs - vWp.y, fw, aWorn, aSeed, rust);
+          float sl = along / 2.2 + 0.37 * h1(cy + aSeed); c *= 0.955 + 0.09 * h1((floor(sl) + cy * 17.0) * 1.7 + aSeed * 3.0);
+          c *= 1.0 - 0.38 * (1.0 - smoothstep(0.0, 0.006 + fw, min(min(fract(sl), 1.0 - fract(sl)) * 2.2, min(fract(vWp.y / 1.06), 1.0 - fract(vWp.y / 1.06)) * 1.06))) * min(1.0, 0.01 / fw + 0.25);
+        }
+      #endif
+      #ifdef ROCK
+        // a broken block (broken-stone.js): long weathered faces blue-grey, the fresh breaks brown and orange, rough and shadowed in their hollows
+        // (from the place in space, not along each splinter's own plane, else every facet starts its pattern anew)
+        { vec3 P = vWp; float w1 = rockN(P, 0.35), w2 = rockN(P + 3.1, 0.9), w3 = rockN(P + 7.7, 3.3);
+          c = mix(vec3(0.24, 0.245, 0.25), vec3(0.345, 0.335, 0.31), smoothstep(0.38, 0.62, w1)) * (0.75 + 0.5 * w2) * (0.8 + 0.4 * w3);
+          c = mix(c, mix(vec3(0.29, 0.215, 0.145), vec3(0.34, 0.285, 0.21), smoothstep(0.4, 0.6, w2)) * (0.7 + 0.6 * w3), smoothstep(0.05, 0.3, vK + (w1 - 0.5) * 0.5) * 0.7);
+          c = mix(c, vec3(0.13, 0.125, 0.12), smoothstep(0.54, 0.7, w2 * 0.6 + w1 * 0.4) * 0.35); }
       #endif
       // soil splash low down
       #ifndef FRESH
@@ -238,7 +319,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif
       // small pits
       vec2 pc = floor(gp * 9.0 + bo); float pd = length(fract(gp * 9.0 + bo) - 0.5);
-      #if !defined(RELIEF) && !defined(FRESH)
+      #if !defined(RELIEF) && !defined(FRESH) && !defined(SLABS)
         c *= 1.0 - 0.4 * step(0.86, h2(pc)) * smoothstep(0.16, 0.03, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
       #endif
       vec3 latN = vec3(0.0);
@@ -263,6 +344,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         float qu = NZ(RA * (gp + vec2(e2, 0.0)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(e2, 0.0)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
         float qv = NZ(RA * (gp + vec2(0.0, e2)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(0.0, e2)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
         g += vec2(qu - q0, qv - q0) / e2 * (0.06 + 0.1 * clamp(vK, 0.0, 1.0)) * (1.0 - smoothstep(0.03, 0.12, fw));
+        #ifdef ROCK
+          { float hr = 1.0 - smoothstep(0.008, 0.05, fw), k0 = rockN(vWp, 1.7) + 0.5 * rockN(vWp, 5.3), ee = 0.03; g = vec2(rockN(vWp + T0 * ee, 1.7) + 0.5 * rockN(vWp + T0 * ee, 5.3) - k0, rockN(vWp + B0 * ee, 1.7) + 0.5 * rockN(vWp + B0 * ee, 5.3) - k0) / ee * 0.055 * hr; }
+        #endif
         vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y - latN);
         #ifdef RELIEF
           // the atlas slope is per unit of uv: one uv unit is ATLAS_M metres along and ATLAS_M up
@@ -272,7 +356,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           #endif
           vec3 Tw = normalize(vT - Fn * dot(vT, Fn)), Bw = normalize(vec3(0.0, 1.0, 0.0) - Fn * Fn.y);
           vec2 rg = relG * vSc * ${(opts.depth ?? 0.05).toFixed(3)} / vec2(${(opts.atlasMx ?? 8).toFixed(2)}, ${(opts.atlasM ?? 8).toFixed(2)});
-          rg *= 1.0 - 0.6 * smoothstep(0.01, 0.06, fw);   // far off the carving's fine slope fades (its mips already soften it)
+          rg *= 1.0 - 0.35 * smoothstep(0.02, 0.1, fw);   // far off the carving's fine slope fades (its mips already soften it)
           Nw = normalize(Nw - Tw * rg.x - Bw * rg.y);
           #ifdef SCULPT
             if (vDu.z != 0.0) { float lx = length(vFx), ly = length(vFy); Nw = normalize(Nw - vFx / (lx * lx) * detG.x - vFy / (ly * ly) * detG.y); }
@@ -313,18 +397,35 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           { float ko = 1.0 - clamp(vOcc, 0.0, 1.0); reflectedLight.indirectDiffuse *= ko; reflectedLight.indirectSpecular *= ko; reflectedLight.directDiffuse *= mix(0.6, 1.0, ko); }
         #endif
         reflectedLight.directDiffuse *= mix(1.0, ssh, 0.92); reflectedLight.directSpecular *= ssh;
+        #if defined(STAIR) || defined(BOUNCE)
+          // under the shelter and on the shaded faces: the sunlit court's bounce by day
+          reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.27, 0.25, 0.215) * (1.0 - clamp(lampK / 0.95, 0.0, 1.0)) * (0.75 + 0.25 * (1.0 - abs(vWn.y)));
+        #endif
+        #ifdef RELIEF
+          // carved work in the shade: the open sky lies out, above and to one side, so a rounded body turns from light to dark
+          { vec3 F0 = normalize(vWn);
+            #ifdef SCULPT
+              F0 = normalize(vFn);
+            #endif
+            vec3 nW = normalize((vec4(normal, 0.0) * viewMatrix).xyz) - F0, side = normalize(vec3(F0.z, 0.0, -F0.x)); float fm = dot(nW, normalize(vec3(0.0, 0.78, 0.0) + side * 0.62));
+            float sk = clamp(1.0 + 1.15 * fm, 0.34, 1.45) * aoR; reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk; }
+        #endif
         if (lampK > 0.001) {
           vec3 Nw2 = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
           reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, Nw2) * lampK;
         }`);
   };
   m.defines = mode === 'relief' ? { RELIEF: 1 } : {};
+  if (opts.slabs) m.defines.SLABS = 1;
+  if (opts.rock) m.defines.ROCK = 1;
+  if (opts.bounce) m.defines.BOUNCE = 1;
+  if (opts.stair || opts.slabs || mode === 'relief') m.defines.STAIR = 1;
   if (opts.cyl) m.defines.CYL = 1;
   if (opts.lat) m.defines.LAT = 1;
   if (opts.hole) m.defines.HOLE = 1;
   if (opts.fresh) m.defines.FRESH = 1;
   if (opts.sculpt) { m.defines.SCULPT = 1; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
-  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '') + (opts.lat ? 'l' : '');
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '') + (opts.lat ? 'l' : '') + (opts.slabs ? 'b' : '') + (opts.stair ? 't' : '') + (opts.rock ? 'k' : '') + (opts.bounce ? 'o' : '');
   m.userData.u = u;
   // the complete state: the hall's roof shade, the braziers, the moon and the fill (apaComplete below)
   return opts.fresh ? apaComplete(m, { fill: 0.11 }) : m;

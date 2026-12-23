@@ -152,6 +152,11 @@ from every side (open image collections, site photo libraries, travel photo sets
 Terrace top (frame.js `topH`): from part 3 the courtyards north and east of the Apadana are at y 0 (they were a
 ramp to 2.6), the west forecourt, the platform's footprint and the south at 2.6.
 
+### The reliefs, 23 December 2026
+Measurements and what each choice rests on: places/persepolis-site/NOTES.md "Reliefs". Files: relief-raster.js (the sculptor of height fields), relief-carve.js (its operations), relief-people.js, relief-dress.js, relief-lionbull.js, relief-beasts.js, relief-royal.js (the figures),
+apadana-relief.js (who stands where), apadana-stone.js (facadeStone, the light in the shade, the rows of lamps). A figure is a list of operations in metres: masses and limbs with a rounded edge and a
+cut round them, folds as steps, grooves, beads, curls, locks. To add one: write it with carve(), look at it with a raking light outside the scene, name it in apadana-figures.js or a palace's atlas.
+
 ## Complete west
 
 The complete state ("as built", `?era=complete`) of the west front, the Great Stairway and the Gate of All Nations.

@@ -10,16 +10,17 @@
 import { BufferGeometry, BufferAttribute } from 'three';
 import { edgeTable, triTable } from 'three/addons/objects/MarchingCubes.js';
 import { headLib } from './apadana-head.js';
+import { rasterLib } from './relief-raster.js';
 
-function workerMain(headLib) {
+export function workerMain(headLib, rasterLib) {
   let ET = null, TT = null;
   // pass 5c: the profile head (apadana-head.js) as a solid 'hf': its shapes sampled into a grid per kind of head and
   // resolution, kept (a few heads a worker)
-  const HL = headLib(), GR = new Map();
+  const HL = headLib(), RL = rasterLib(), GR = new Map();
   const headGrid = (P, res, fine, full = 0) => {
     const key = JSON.stringify(P.v) + '|' + res.toFixed(2) + (fine ? 'f' : '') + '|' + full.toFixed(5);
     let g = GR.get(key);
-    if (!g) { if (GR.size > 24) GR.delete(GR.keys().next().value); g = HL.grid(P.v, res, fine, full ? [full / P.s, full / (P.zs * 0.001)] : null); GR.set(key, g); }
+    if (!g) { if (GR.size > 40) GR.delete(GR.keys().next().value); g = HL.grid(P.v, res, fine, full ? [full / P.s, full / (P.zs * 0.001)] : null); GR.set(key, g); }
     return g;
   };
   const bil = (g, A, x, y) => {
@@ -114,17 +115,21 @@ function workerMain(headLib) {
     return { U, S, K };
   }
   // the height map: from z = top down along each ray (sphere tracing, then a bisection for the exact surface)
-  function height(job) {
+  // base: a height field already there (field2): the solids lie over it, the strokes cut it too
+  function height(job, base) {
     const { U, S, K } = lists(job, job.st * 1000 * 0.5), [x0, y0] = job.o, st = job.st, nx = job.nx, ny = job.ny, out = new Float32Array(nx * ny), T = 8;
     for (let ty = 0; ty < ny; ty += T) for (let tx = 0; tx < nx; tx += T) {
       const cx = x0 + (tx + T / 2) * st, cy = y0 + (ty + T / 2) * st, rr = T * st * 0.75 + 0.01;
-      const u = U.filter((P) => near2(P, cx, cy, rr)); if (!u.length) continue;
-      const s = S.filter((P) => near2(P, cx, cy, rr)), k = K.filter((P) => near2(P, cx, cy, rr));
+      const u = U.filter((P) => near2(P, cx, cy, rr)); if (!u.length && !base) continue;
+      const s = S.filter((P) => near2(P, cx, cy, rr)), k = K.filter((P) => near2(P, cx, cy, rr)); if (!u.length && !k.length) continue;
       for (let j = ty; j < Math.min(ny, ty + T); j++) for (let i = tx; i < Math.min(nx, tx + T); i++) {
         const x = x0 + (i + 0.5) * st, y = y0 + (j + 0.5) * st;
+        const b0 = base ? base[j * nx + i] : 0;
+        if (b0 > 0 && (!u.length || field(u, s, [], x, y, b0, null) > 0)) { let z = b0; for (const P of k) { let q; if (P.t === 'seg') { const wx = x - P.a[0], wy = y - P.a[1], h = Math.min(1, Math.max(0, (wx * P.ex + wy * P.ey) / P.l2)); q = Math.hypot(wx - P.ex * h, wy - P.ey * h) / P.w; } else q = Math.abs(Math.hypot(x - P.c[0], y - P.c[1]) - P.R) / P.w; if (q < 1) { const b = 1 - q * q; z += P.h * b * b; } } out[j * nx + i] = Math.max(0.0015, z); continue; }
+        if (!u.length) continue;
         // straight down in steps of 2.5 mm (the field's slope in z is not 1 everywhere), then halve to the surface
         if (field(u, s, k, x, y, 0.0005, null) > 0) { out[j * nx + i] = 0; continue; }
-        let z = 0.034, prev = z;
+        let z = 0.05, prev = z;
         while (z > 0.0005 && field(u, s, k, x, y, z, null) > 0) { prev = z; z -= 0.001; }
         let a = Math.max(0.0005, z), b = prev;
         for (let n = 0; n < 7; n++) { const m = (a + b) / 2; if (field(u, s, k, x, y, m, null) < 0) a = m; else b = m; }
@@ -253,13 +258,80 @@ function workerMain(headLib) {
     }
     return out;
   }
+  // ---- the second sculptor (relief-raster.js): a figure with R is a height field; its solids L (the head; what a palace adds to
+  // the figure) are laid over it, the strokes S cut in, the flakes F broken off
+  function field2(job, box, st, fine) {
+    const f = RL.soften(RL.build(job.R, box, st), 1), { H, nx, ny } = f, brk = new Uint8Array(H.length);
+    const hf = (job.L || []).filter((P) => P.t === 'hf').map((P) => prep({ ...P })), rest = (job.L || []).filter((P) => P.t !== 'hf');
+    if (rest.length || (job.S || []).length) {
+      const h = height({ L: rest, S: job.S, F: [], o: [box[0], box[1]], st, nx, ny }, H); for (let k = 0; k < H.length; k++) if (h[k] > H[k] || (H[k] > 0 && h[k] > 0)) H[k] = h[k];
+    }
+    for (const P of hf) {
+      const res = Math.max(0.3, Math.min(2.5, st / P.s * (fine ? 0.5 : 1))), g = headGrid(P, res, fine), c = 0.0045, cd = 0.005;
+      const i0 = Math.max(0, Math.floor((P.bx0 - box[0]) / st)), i1 = Math.min(nx, Math.ceil((P.bx1 - box[0]) / st)), j0 = Math.max(0, Math.floor((P.by0 - box[1]) / st)), j1 = Math.min(ny, Math.ceil((P.by1 - box[1]) / st));
+      for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) {
+        const ax = (box[0] + (i + 0.5) * st - P.ox) / P.s, ay = (P.oy - box[1] - (j + 0.5) * st) / P.s, k = j * nx + i; let h = bil(g, g.form, ax, ay) * P.zk;
+        if (h > 0.0004) { H[k] = h + (P.up || 0) * Math.min(1, bil(g, g.inn, ax, ay) * P.s / 0.004); if (fine) H[k] += bil(g, g.fine, ax, ay) * P.zk; }
+        else if (H[k] > 0) { const q = 1 - bil(g, g.out, ax, ay) * P.s / c; if (q > 0) H[k] = Math.max(0.002, H[k] - cd * q); }
+      }
+    }
+    if (job.R.over && job.R.over.length) RL.build({ ops: job.R.over }, box, st, H);   // the headgear, over the head
+    for (const Q of job.F || []) {
+      const P = prep({ ...Q }), i0 = Math.max(0, Math.floor((P.c[0] - P.br - box[0]) / st)), i1 = Math.min(nx, Math.ceil((P.c[0] + P.br - box[0]) / st)), j0 = Math.max(0, Math.floor((P.c[1] - P.br - box[1]) / st)), j1 = Math.min(ny, Math.ceil((P.c[1] + P.br - box[1]) / st));
+      for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) { const k = j * nx + i, d = dist(P, box[0] + (i + 0.5) * st, box[1] + (j + 0.5) * st, 1); if (d < 0 && H[k] > P.fl) { const u = i * st * 90, v = j * st * 90; H[k] = Math.min(H[k], P.fl * (1 + 0.16 * Math.sin(u + 1.3 * Math.sin(v * 0.7)) * Math.sin(v * 1.1 + 0.8 * Math.sin(u * 0.6)) + 0.05 * Math.sin(u * 3.1 + v * 2.3))); brk[k] = 1; } }
+    }
+    f.brk = brk; return f;
+  }
+  // its height map: made finer than the texels asked for and averaged, so the outline has no steps
+  function height2(job) {
+    const q = Math.max(1, Math.min(3, Math.round(job.st / 0.0016))), st = job.st / q, box = [job.o[0], job.o[1], job.o[0] + job.nx * job.st, job.o[1] + job.ny * job.st], f = field2(job, box, st, job.st < 0.0021), out = new Float32Array(job.nx * job.ny);
+    for (let j = 0; j < job.ny; j++) for (let i = 0; i < job.nx; i++) { let a = 0, n = 0; for (let v = 0; v < q; v++) for (let u = 0; u < q; u++) { const y = j * q + v, x = i * q + u; if (y < f.ny && x < f.nx) { a += f.H[y * f.nx + x]; n++; } } out[j * job.nx + i] = n ? a / n : 0; }
+    return out;
+  }
+  // what a mesh of 3-4 mm cells can carry without a saw along every cut: the rest is the detail map's
+  const meshField = (f) => { const H = f.H.slice(), g = RL.soften({ ...f, H }, 3); for (let i = 0; i < H.length; i++) if (f.H[i] <= 0) H[i] = 0; g.brk = f.brk; return g; };
+  // its mesh: a grid carried by the heights, its rim moved onto the outline; the head part (box HB) at its own finer cell, its
+  // vertices last (from hv0). The mesh's own height, for the detail map below, is the grid's
+  function mesh2(job) {
+    const pos = [], nor = [], brk = [], idx = [], st = 0.0015, f0 = field2(job, job.box, st, false), D = RL.outline(f0), f = meshField(f0), HB = job.head;
+    const part = (b, c, skip) => {
+      const nx = Math.ceil((b[2] - b[0]) / c), ny = Math.ceil((b[3] - b[1]) / c), id = new Int32Array((nx + 1) * (ny + 1)).fill(-1), base = pos.length / 3;
+      const vert = (i, j) => {
+        const q = j * (nx + 1) + i; if (id[q] >= 0) return id[q];
+        let x = b[0] + i * c, y = b[1] + j * c; const d = RL.at(D, x, y), e = 0.002, rim = d < c * 0.55;
+        if (rim) { const gx = RL.at(D, x + e, y) - RL.at(D, x - e, y), gy = RL.at(D, x, y + e) - RL.at(D, x, y - e), l = Math.hypot(gx, gy) || 1; const m = Math.max(-c * 1.5, Math.min(c * 0.55, d)); x -= gx / l * m; y -= gy / l * m; }
+        const z = rim ? -0.001 : RL.at(f, x, y); let gx = (RL.at(f, x + e, y) - RL.at(f, x - e, y)) / (2 * e), gy = (RL.at(f, x, y + e) - RL.at(f, x, y - e)) / (2 * e);
+        const l = Math.hypot(gx, gy, 1), v = pos.length / 3; pos.push(x, y, z); nor.push(-gx / l, -gy / l, 1 / l);
+        const bi = Math.min(f.nx - 1, Math.max(0, Math.round((x - f.x0) / f.st - 0.5))), bj = Math.min(f.ny - 1, Math.max(0, Math.round((y - f.y0) / f.st - 0.5))); brk.push(f.brk[bj * f.nx + bi]);
+        return (id[q] = v);
+      };
+      const on = new Uint8Array((nx + 1) * (ny + 1)); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) on[j * (nx + 1) + i] = RL.at(D, b[0] + i * c, b[1] + j * c) > 0 ? 1 : 0;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const x = b[0] + (i + 0.5) * c, y = b[1] + (j + 0.5) * c; if (skip && x > skip[0] + c * 1.5 && x < skip[2] - c * 1.5 && y > skip[1] + c * 1.5 && y < skip[3] - c * 1.5) continue;
+        const q = j * (nx + 1) + i; if (!(on[q] || on[q + 1] || on[q + nx + 1] || on[q + nx + 2])) continue;
+        const A = vert(i, j), B = vert(i + 1, j), C = vert(i + 1, j + 1), E = vert(i, j + 1); if ((i + j) & 1) idx.push(A, B, C, A, C, E); else idx.push(A, B, E, B, C, E);
+      }
+      return base;
+    };
+    part(job.box, job.cell, HB); const hv0 = HB ? part(HB, Math.min(job.cell, 0.0022), null) : pos.length / 3;
+    return { pos: new Float32Array(pos), nor: new Float32Array(nor), brk: new Float32Array(brk), idx: new Uint32Array(idx), hv0 };
+  }
+  // (+-6 mm in bytes)
+  // its detail map: what the fine heights have over the mesh's (cell: the mesh's grid there), +-3 mm in bytes
+  function detail2(job) {
+    const [x0, y0] = job.o, st = job.st, box = [x0, y0, x0 + job.nx * st, y0 + job.ny * st], f = field2(job, box, st, true), c = job.cell, out = new Uint8Array(job.pw * job.ph).fill(128);
+    const g = meshField(field2(job, job.gbox, 0.0015, false)), nx = Math.ceil((box[2] - job.gbox[0]) / c) + 2, ny = Math.ceil((box[3] - job.gbox[1]) / c) + 2, G = { H: new Float32Array(nx * ny), nx, ny, st: c, x0: job.gbox[0] - c / 2, y0: job.gbox[1] - c / 2 };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) G.H[j * nx + i] = RL.at(g, job.gbox[0] + i * c, job.gbox[1] + j * c);
+    for (let j = 0; j < Math.min(job.ny, f.ny); j++) for (let i = 0; i < Math.min(job.nx, f.nx); i++) { const h = f.H[j * f.nx + i]; if (h > 0.002) out[j * job.pw + i] = Math.max(0, Math.min(255, Math.round(128 + (h - RL.at(G, x0 + (i + 0.5) * st, y0 + (j + 0.5) * st)) / 0.006 * 127))); }
+    return out;
+  }
   self.onmessage = (e) => {
     const m = e.data;
     if (m.tables) { ET = m.tables.edge; TT = m.tables.tri; return; }
     const t0 = Date.now();
-    if (m.job.kind === 'height') { const h = height(m.job); self.postMessage({ id: m.id, h, ms: Date.now() - t0 }, [h.buffer]); }
-    else if (m.job.kind === 'detail') { const d = detail(m.job); self.postMessage({ id: m.id, d, ms: Date.now() - t0 }, [d.buffer]); }
-    else { const r = mesh(m.job); self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.brk.buffer, r.idx.buffer]); }
+    if (m.job.kind === 'height') { const h = m.job.R ? height2(m.job) : height(m.job); self.postMessage({ id: m.id, h, ms: Date.now() - t0 }, [h.buffer]); }
+    else if (m.job.kind === 'detail') { const d = m.job.R ? detail2(m.job) : detail(m.job); self.postMessage({ id: m.id, d, ms: Date.now() - t0 }, [d.buffer]); }
+    else { const r = m.job.R ? mesh2(m.job) : mesh(m.job); self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.brk.buffer, r.idx.buffer]); }
   };
 }
 
@@ -267,7 +339,7 @@ let POOL = null, ID = 0;
 const WAIT = new Map(), QUEUE = [], IDLE = [];
 function pool() {
   if (POOL) return POOL;
-  const src = `(${workerMain.toString()})(${headLib.toString()})`, url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  const src = `(${workerMain.toString()})(${headLib.toString()}, ${rasterLib.toString()})`, url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2));
   POOL = [];
   for (let i = 0; i < n; i++) {
@@ -309,14 +381,15 @@ function run(job, pri, cancelled, set) {
 // solids -> height map over the figure's box at st metres a texel: { h (Float32, metres), nx, ny, o: [x0, y0] }
 export function sculptHeight(sol, st, set) {
   const [x0, y0, x1, y1] = sol.box, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st);
-  return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny, full: set !== 'apadana' }, 0, null, set).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
+  return run({ kind: 'height', R: sol.R, L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny, full: set !== 'apadana' }, 0, null, set).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
 }
 // strokes this wide and wider are cut in the mesh, finer ones go to the detail map
 export const CUT = 0.003;
 // solids -> the detail map over the figure's box at st metres a texel, into a pw x ph slot: { d (Uint8), pw, ph }
 // (the heads' map, box given, after the meshes: a mesh shows without it and takes it when it lands)
-export function sculptDetail(sol, st, pw, ph, box = null) {
+export function sculptDetail(sol, st, pw, ph, box = null, cell = 0.004) {
   const [x0, y0, x1, y1] = box || sol.box, nx = Math.min(pw, Math.ceil((x1 - x0) / st)), ny = Math.min(ph, Math.ceil((y1 - y0) / st));
+  if (sol.R) return run({ kind: 'detail', R: sol.R, S: sol.S, L: sol.L, o: [x0, y0], st, nx, ny, pw, ph, gbox: box || sol.box, cell: box ? Math.min(cell, 0.0022) : cell }, box ? 0.5 : 2).then((d) => ({ d: d.d, ms: d.ms }));
   return run({ kind: 'detail', S: sol.S, L: box ? sol.L.filter((P) => P.t === 'hf') : [], o: [x0, y0], st, nx, ny, pw, ph, cut: box ? Math.min(CUT, HCUT) : CUT }, box ? 0.5 : 2).then((d) => ({ d: d.d, ms: d.ms }));
 }
 // solids + flakes -> BufferGeometry (position, normal, aBrk) in the figure frame; cancelled(): drop it if no longer wanted
@@ -325,6 +398,11 @@ export function sculptDetail(sol, st, pw, ph, box = null) {
 export const HCELL = 0.0024, HCUT = 0.002;
 export function sculptMesh(sol, flakes, cell, cancelled) {
   const H = sol.head;
+  if (sol.R) return run({ kind: 'mesh', R: sol.R, L: sol.L, S: sol.S, F: flakes, box: sol.box, cell, head: H }, 1, cancelled).then((d) => {
+    if (!d) return null;
+    const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(d.pos, 3)); g.setAttribute('normal', new BufferAttribute(d.nor, 3)); g.setAttribute('aBrk', new BufferAttribute(d.brk, 1)); g.setIndex(new BufferAttribute(d.idx, 1));
+    g.computeBoundingSphere(); g.userData.ms = d.ms; g.userData.hv0 = d.hv0; return g;
+  });
   const body = run({ kind: 'mesh', L: sol.L, S: sol.S, F: flakes, box: sol.box, cell, cut: CUT, part: H ? 'body' : null }, 1, cancelled);
   const head = H ? run({ kind: 'mesh', L: sol.L, S: sol.S, F: flakes, box: H, cell: Math.min(cell, HCELL), cut: Math.min(CUT, HCUT), fuller: 0.0004, part: 'head' }, 1, cancelled) : Promise.resolve(null);
   return Promise.all([body, head]).then(([d, e]) => {
