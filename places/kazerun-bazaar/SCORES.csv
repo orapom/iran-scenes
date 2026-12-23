@@ -135,3 +135,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T05:32,c21a0b7,24,after,caravanserai,complete,5.5,4.5,80,claude-opus-5-6,none,code,0,outlined stone pattern and too clean court
 2026-12-23T05:32,c21a0b7,24,after,mosque,complete,4.5,3,70,claude-opus-5-6,none,code,0,walls and mihrab almost without relief
 2026-12-23T05:32,c21a0b7,24,after,telegraph,complete,5,3.5,75,claude-opus-5-6,none,code,0,floating handrail and stone pattern on every floor
+2026-12-23T07:10,57df488,29,after,whole,today,5,6,80,claude-opus-5-6,none,code,0,clean repeated pieces and blank blocks round the bazaar
+2026-12-23T07:10,57df488,29,after,entrance-front,today,5.5,6.5,90,claude-opus-5-6,none,code,0,ribs too round and goods too tidy
+2026-12-23T07:10,57df488,29,after,vaulted-lanes,today,5,6,85,claude-opus-5-6,none,code,0,ribs like pipes and wires like bent sticks
+2026-12-23T07:10,57df488,29,after,metal-roofed-lanes,today,5.5,6,85,claude-opus-5-6,none,code,0,one bay repeated along every lane
+2026-12-23T07:10,57df488,29,after,shops-and-goods,today,5,5.5,75,claude-opus-5-6,none,code,0,same cream box with goods in straight rows
+2026-12-23T07:10,57df488,29,after,people,today,4.5,5,65,claude-opus-5-6,none,code,0,doll faces and glossy cone chadors
+2026-12-23T07:10,57df488,29,after,shohada-square-garden,today,5,6,80,claude-opus-5-6,none,code,0,trees made of large blades and no town behind
+2026-12-23T07:10,57df488,29,after,square-street,today,5,5.5,80,claude-opus-5-6,none,code,0,main gate too low with blank walls beside it
+2026-12-23T07:10,57df488,29,after,shohada-mosque-outside,today,5.5,6,85,claude-opus-5-6,none,code,0,muqarnas is a ribbed shell not hanging cells
+2026-12-23T07:10,57df488,29,after,shohada-mosque-hall,today,4.5,3.5,60,claude-opus-5-6,none,code,0,inside inferred and bare
+2026-12-23T07:10,57df488,29,after,seminary,today,5,4,60,claude-opus-5-6,none,code,0,front inferred with one even brick pattern
+2026-12-23T07:10,57df488,29,after,seminary-hall,today,4.5,3.5,60,claude-opus-5-6,none,code,0,large blank walls
+2026-12-23T07:10,57df488,29,after,fruit-market,today,5,5.5,80,claude-opus-5-6,none,code,0,greens are flat slabs and puddles flat grey shapes
+2026-12-23T07:10,57df488,29,after,north-shohada-street,today,5.5,6,80,claude-opus-5-6,none,code,0,chequered net and wrong kerb trees
+2026-12-23T07:10,57df488,29,after,bazaar-mosque,today,4.5,4,60,claude-opus-5-6,none,code,0,long blank front and plain blue mihrab
+2026-12-23T07:10,57df488,29,after,hosseiniyeh,today,4.5,4,60,claude-opus-5-6,none,code,0,houses round the square have no doors or windows
+2026-12-23T07:10,57df488,29,after,car-park,today,5,5,75,claude-opus-5-6,none,code,0,blank blocks all round and even asphalt
+2026-12-23T07:10,57df488,29,after,berlian,today,4.5,4,55,claude-opus-5-6,none,code,0,upper goods are coloured slabs and end walls blank
+2026-12-23T07:10,57df488,29,after,roofed-passages,today,5.5,4.5,75,claude-opus-5-6,none,code,0,same pieces as the lanes and long bare stained walls
+2026-12-23T07:10,57df488,29,after,whole,complete,5,4.5,65,claude-opus-5-6,none,code,0,one beige plaster and swept empty ground
+2026-12-23T07:10,57df488,29,after,market-square,complete,5,4,60,claude-opus-5-6,none,code,0,wide empty ground and coloured cubes in far shops
+2026-12-23T07:10,57df488,29,after,lanes,complete,5,5,75,claude-opus-5-6,none,code,0,straight even lane where the account says twisting
+2026-12-23T07:10,57df488,29,after,shops-and-goods,complete,4.5,4.5,60,claude-opus-5-6,none,code,0,grocer almost empty and givehs floating
+2026-12-23T07:10,57df488,29,after,bath,complete,5,3.5,65,claude-opus-5-6,none,code,0,flat white light holes and no steam
+2026-12-23T07:10,57df488,29,after,caravanserai,complete,5,4.5,65,claude-opus-5-6,none,code,0,embossed stone and an empty court
+2026-12-23T07:10,57df488,29,after,mosque,complete,4.5,3.5,60,claude-opus-5-6,none,code,0,bare grey hall and crude slabs on the gate
+2026-12-23T07:10,57df488,29,after,telegraph,complete,5,4,65,claude-opus-5-6,none,code,0,plaster stretched in streaks over the arches

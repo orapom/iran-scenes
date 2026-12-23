@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirtieth pass, the fruit market's greens and wet floor, fuller shoe shops
+- **Changed:** fruit market: herbs as tied bunches of leaves laid across one another instead of brick-like bars, carrots and green peppers thinner and more of them on a mound, dull stained trays on worn legs, bulbs lit by day too, water along the gutter and in the trodden places that darkens the floor and shines at a low angle, trodden leaves (`negah-1`). Shoe shops: shelves a third fuller (`com-kazerunhistoricalbazaar`, `ava-1`).
+- **Reviewed by:** answers the rest of findings 3 and 7 of the scoring of pass 24 (herbs, wet floor, shoes); checked by the builder against the photos. Pass 29 was scored by an independent reviewer (`reviews/2026-12-23-opus-scores-pass-29.md`): whole 5 / 6 today, 5 / 4.5 about 1927, so realism has not risen since pass 24; its finding 9 is what this pass had begun to answer. Codex: unavailable.
+- **Frame time:** GPU at 2560×1600, least of the samples, new / pass 29, on a very busy machine (load above 20): opening view 5.8 to 7.3 / 5.9 to 6.5 over six rounds taken in turns, so level within the noise but not shown to be under 6 ms; fruit market 4.0 / 3.5, shoe shops 5.2 / 5.0, metal-roofed lane 6.0 / 5.7. To be measured again when the machine is quiet. Walk check 764,527 / 386,520 cells, no page errors.
+- **Left:** crates with open sides under the tables, scales and bags at the stalls, more buyers; spice shops.
+
 ## 2026-12-23: twenty-ninth pass, the metal-roofed lanes worn and sooty
 - **Changed:** walls of the metal-roofed lanes: soot below the roof, streaks, plaster fallen in patches to the mud coat, grease at the height of hands and wet dirt at the foot (`negah-4`, `ava-1`); roof sheets nearly black with a few rusty ones, more gaps between them, nail holes and slits that let the sky through by day; the timberwork a lighter rust-brown than the sheets; coolers faded, partly rusted and none quite straight; name boards of very different sizes; more old wooden posts before the shops.
 - **Reviewed by:** answers finding 8 of the scoring of pass 24; checked by the builder against the photos. Codex: unavailable.
