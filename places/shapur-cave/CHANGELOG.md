@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23: The page about this place (`about.js`)
+Written for visitors in Persian and English: what the place is, each state shown, what rests on evidence, what is assumed, what is missing. The scene itself did not change.
+Reviewed by the orchestrating session on desktop and phone width. Left: keep it true as parts are added.
+
 ## 2026-12-23: first version of the whole cave (pass 1)
 - **Added:** the page /shapur-cave/ with two states. Front hall fitted to 6 564 points measured from twelve photos solved together; daylight and floodlights baked in Blender, the sun's beam live; four
   terraces, walls, all flights; statue and its pieces in place, posts and chain, panels (rows that spell nothing), outer wall, mast, cabin; passage, dome hall, cisterns, dry tank, dripstone; cliff, stair of 230
