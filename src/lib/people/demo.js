@@ -37,7 +37,7 @@ const demo = {
 
     if (view === 'crowd') {
       cam = { pos: new Vector3(0, 1.7, 9), look: new Vector3(0, 0.9, -10), fov: 42 };
-      people = makePeople({ count: N, palette: pal, seed: 3, ...(q.get('only') ? { mix: { [q.get('only')]: 1 }, poses: { [q.get('onlyPose') || 'stand']: 1 }, groups: {}, variants: 1 } : {}), area: { x: [-13, 13], z: [-34, 5] }, camera: cam.pos, qibla: 0, still: q.get('still') === '1', lod: q.get('lod') ? { fixed: q.get('lod') } : undefined });
+      people = makePeople({ count: N, palette: pal, seed: 3, ...(q.get('only') ? { mix: { [q.get('only')]: 1 }, poses: { [q.get('onlyPose') || 'stand']: 1 }, groups: {}, variants: 1 } : {}), area: { x: [-13, 13], z: [-34, 5] }, camera: cam.pos, qibla: 0, still: q.get('still') === '1', ...(q.get('sun') ? { sunShadow: true } : {}), ...(q.get('clear') ? { keepClear: { x: 0, z: 0, r: +q.get('clear') } } : {}), lod: q.get('lod') ? { fixed: q.get('lod') } : undefined });
       for (const [x, z] of [[-6, -4], [6, -9], [-4, -20], [7, -26], [0, 2]]) lamps.push([x, z]);
     } else if (view === 'plaza') {   // as a scene sees people: from a raised spot, 15-70 m away
       cam = { pos: new Vector3(0, 5, 22), look: new Vector3(0, 0, -20), fov: 42 };
@@ -101,7 +101,7 @@ const demo = {
         back.intensity = MathUtils.lerp(0.6, 0.1, night);
         for (const l of pl) l.intensity = 26 * MathUtils.smoothstep(night, 0.3, 1.0);
         scene.fog.color.copy(col.sky3);
-        people.applyColors(col, night);
+        people.applyColors(col, night); if (q.get('sun')) people.setSun(key.position, 1 - night);
       },
     };
   },

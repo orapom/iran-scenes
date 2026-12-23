@@ -84,7 +84,7 @@ export function makePeople(opts = {}) {
       acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
       beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
       hairAmt: b.sex === 'm' && b.age !== 'child' ? (old ? 0.15 + R() * 0.6 : R() < 0.2 ? 0.45 + R() * 0.4 : 1) : 1,
-      rough: /chador/i.test(of) && !/White/.test(of) ? 0.58 : 0.86, eye: R(),
+      print: c.print ? [0, 1].map((i) => { const L = c.print[i ? 'acc' : 'top'] || [0]; return L[Math.floor(hash(recs.length * 3.7 + i * 5 + o.seed) * L.length)]; }) : null, rough: /chador/i.test(of) && !/White/.test(of) ? 0.58 : 0.86, eye: R(),
     };
   };
   const person = (p) => {
@@ -134,7 +134,7 @@ export function makePeople(opts = {}) {
     for (let i = 0; i < nFam && n >= 2; i++) {   // a parent holding a child's hand, sometimes another adult with them
       const s = spot(1.4); if (!s) break;
       const walk = R() < (poseMix.walk || 0) / ((poseMix.walk || 0) + (poseMix.stand || 0) + 1e-6), h = walk ? heading() : R() * Math.PI * 2;
-      const adultOf = ['chador', 'manteau', 'shirt', 'jacket', 'coatW', 'coat', 'gown', 'gownMan'].filter((k) => mix[k]);
+      const adultOf = ['chador', 'manteau', 'shirt', 'jacket', 'coatW', 'coat', 'coatHat', 'gown', 'gownMan', 'sasMan', 'sasWoman'].filter((k) => mix[k]);
       const parent = person({ x: s[0], z: s[1], rot: h, outfit: adultOf.length ? pickW(R, Object.fromEntries(adultOf.map((k) => [k, mix[k]]))) : 'shirt', pose: walk ? 'walkChild' : 'holdChild', scale: 1 });
       if (BODIES[parent.body].age === 'older') parent.body = BODIES[parent.body].sex === 'f' ? 'woman' : 'man';
       const kids = Object.keys(mix).filter((k) => CHILD_OUTFITS.has(k) && k !== 'girlChador');
@@ -225,8 +225,8 @@ export function makePeople(opts = {}) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
     const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
     r.rate = r.walking && o.move && !o.still ? strideRate(r.speed, L, A, r.scale) : 0;
-    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), c.rough,
-      r.phase, r.rate, A, L, c.beard, c.hairAmt, BODIES[r.body].sex === 'f' ? 1 : 0, c.eye];
+    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0),
+      r.phase, r.rate, A, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
   }
   function writeNear(r) {
     const g = r.M.mesh.geometry, d = personData(r);

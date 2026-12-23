@@ -22,10 +22,22 @@ export const OUTFITS = {
   kilt: { bodies: { man: 1 }, parts: ['kilt', 'sash', 'sandals'] },                                             // a workman's knee-long wrap
   kiltBoy: { bodies: { boy: 1 }, parts: ['kilt', 'sandals'] },
   gownGirl: { bodies: { girl: 1 }, parts: ['gown', 'sandals'] },
+  // winter: a wool hat, or a coat's hood drawn up
+  coatHat: { bodies: { man: 0.85, oldman: 0.15 }, parts: ['coat', 'trousers', 'woolHat'] },
+  coatHood: { bodies: { man: 0.7, woman: 0.3 }, parts: ['coat', 'trousers', 'hood'] },
+  // about 270 AD (Sasanian), by name or with the palette 'sasanian': see the README
+  sasMan: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['tunic', 'looseTrousers', 'belt', 'bushy', 'pointedCap'] },   // townsman: belted tunic, loose trousers, felt cap
+  sasServant: { bodies: { man: 1 }, parts: ['tunic', 'looseTrousers', 'belt', 'bushy'] },
+  sasNoble: { bodies: { man: 0.7, oldman: 0.3 }, parts: ['tunic', 'looseTrousers', 'belt', 'bushy', 'kolah', 'ribbons', 'cape'] },   // tall cap, diadem ribbons, a cloak
+  sasSoldier: { bodies: { man: 1 }, parts: ['tunic', 'looseTrousers', 'belt', 'bushy', 'kolah'] },
+  sasWoman: { bodies: { woman: 0.8, oldwoman: 0.2 }, parts: ['longTunic', 'girdle', 'coiffure'] },
+  sasNoblewoman: { bodies: { woman: 1 }, parts: ['longTunic', 'girdle', 'coiffure', 'veil'] },
+  sasBoy: { bodies: { boy: 1 }, parts: ['tunic', 'looseTrousers', 'belt'] },
+  sasGirl: { bodies: { girl: 1 }, parts: ['longTunic', 'girdle'] },
   boy: { bodies: { boy: 1 }, parts: ['tshirt', 'trousers'] },
   boyLong: { bodies: { boy: 1 }, parts: ['longsleeve', 'trousers'] },
   girl: { bodies: { girl: 1 }, parts: ['longsleeve', 'trousers'] },                                   // hair in a ponytail
   girlScarf: { bodies: { girl: 1 }, parts: ['manteauShort', 'trousers', 'scarf'] },
   girlChador: { bodies: { girl: 1 }, parts: ['chadorPattern'] },
 };
-export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador', 'kiltBoy', 'gownGirl']);
+export const CHILD_OUTFITS = new Set(['boy', 'boyLong', 'girl', 'girlScarf', 'girlChador', 'kiltBoy', 'gownGirl', 'sasBoy', 'sasGirl']);

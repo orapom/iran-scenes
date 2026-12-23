@@ -8,7 +8,7 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 export function hand(g, b, sk, s, Q, sw) {
   const h = sk.hand[s], w0 = sk.wrist[s], d = h.dir, n = h.n, sc = b.hand.len / 0.19;
   const across = V().crossVectors(d, n).normalize().multiplyScalar(-s);   // toward the thumb
-  const pl = b.hand.len * 0.54, hw = b.hand.w * 0.5, th = b.hand.th * 0.5;
+  const pl = b.hand.len * (Q.fingers ? 0.485 : 0.54), hw = b.hand.w * 0.5, th = b.hand.th * 0.5;
   const swv = sw({ ring: { s: 99 } });
   const ring = (c, t, v, r) => ({ c, t, v, r });
   const palm = [];
@@ -26,25 +26,25 @@ export function hand(g, b, sk, s, Q, sw) {
     // the palm: narrow at the wrist, the ball of the thumb on one side, the heel of the hand on the other, a row of knuckles
     const P = [], out = across.clone().normalize(), hc = h.curl;
     const pN = Q.close ? 8 : 5; for (let i = 0; i <= pN; i++) {
-      const a = i / pN, thenar = Math.exp(-(((a - 0.38) / 0.26) ** 2)), wd = lerp(hw * 0.66, hw * 0.96, sm(0.05, 0.75, a)), tk = lerp(th * 1.12, 0.0098 * sc, sm(0.25, 1, a)), c = w0.clone().addScaledVector(d, a * pl * 1.02).addScaledVector(n, -0.002 - 0.002 * Math.sin(a * 3) + 0.006 * hc * a * a * 0.5).addScaledVector(out, 0.004 * thenar * sc);
+      const a = i / pN, thenar = Math.exp(-(((a - 0.38) / 0.26) ** 2)), wd = lerp(hw * 0.66, hw * 0.96, sm(0.05, 0.7, a)) - hw * 0.07 * sm(0.8, 1, a), tk = lerp(th * 1.12, 0.0084 * sc, sm(0.25, 1, a)), c = w0.clone().addScaledVector(d, a * pl * 1.02).addScaledVector(n, -0.002 - 0.002 * Math.sin(a * 3) + 0.006 * hc * a * a * 0.5).addScaledVector(out, 0.004 * thenar * sc);
       P.push(ring(c, d, n, (t) => { const s1 = Math.sin(t) * s, cs = Math.cos(t); return ell(wd, tk, tk, 2.5)(t) + (cs > -0.2 ? 0.009 * sc * thenar * Math.max(0, -s1) + 0.0035 * sc * Math.exp(-(((a - 0.35) / 0.3) ** 2)) * Math.max(0, s1) : 0) + (Q.fingers && cs < 0 ? 0.0012 * sc * Math.cos(t * 0 + s1 * 9) * sm(0.8, 1, a) : 0); }));
     }
     const fa = w0.clone().sub(sk.elbow[s]).normalize(); for (const q of [0.018, 0.045]) P.unshift({ c: w0.clone().addScaledVector(fa, -q), t: fa, v: n, r: ell(hw * 0.66 - q * 0.02, th * 1.2 + q * 0.03, th * 1.2 + q * 0.03, 2.3) });   // the wrist, up into the sleeve
-    loft(g, P, Q.handN + (Q.close ? 8 : 4), { slot: SLOT.SKIN, sw: swv, capEnd: 0.011 * sc });
-    const lens = [0.074, 0.083, 0.077, 0.06], rad = [0.0086, 0.0089, 0.0084, 0.0073], at0 = [0.95, 1, 0.965, 0.89];
+    loft(g, P, Q.handN + (Q.close ? 8 : 4), { slot: SLOT.SKIN, sw: swv, capEnd: 0.016 * sc });
+    const lens = [0.085, 0.094, 0.088, 0.07], rad = [0.0086, 0.0089, 0.0084, 0.0073], at0 = [0.95, 1, 0.965, 0.89];
     const finger = (p, dir, bend, L, r0, side, seg) => {   // three bones; fuller at the joints and the tip's pad, a nail
       const pts = [p.clone()]; let q = p.clone(), v = dir.clone();
       for (let i = 0; i < seg.length; i++) { const a = bend[i]; v = v.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)).normalize(); q = q.clone().addScaledVector(v, L * seg[i]); pts.push(q.clone()); }
       let j1 = seg[0] * L, j2 = (seg[0] + seg[1]) * L; const prof = (sv, t) => r0 * (1.02 - 0.24 * sv / L + 0.07 * Math.exp(-(((sv - j1) / (0.13 * L)) ** 2)) + 0.05 * Math.exp(-(((sv - j2) / (0.1 * L)) ** 2)) + (Math.cos(t) > 0 ? 0.05 * Math.exp(-(((sv - 0.93 * L) / (0.1 * L)) ** 2)) : 0));
       const T = tube(pts, prof, side, Q.close ? 12 : 5); loft(g, T, Q.handN, { slot: SLOT.SKIN, sw: swv, capEnd: r0 * 0.72, capN: Q.close ? 3 : 1 }); if (!Q.close) return;
-      const e = T[T.length - 1], up = side.clone().addScaledVector(v, -side.dot(v)).normalize().negate(), u = V().crossVectors(v, up), c = e.c.clone().addScaledVector(up, r0 * 0.62).addScaledVector(v, -r0 * 0.25);   // the nail
+      const e = T[T.length - 1], up = side.clone().addScaledVector(v, -side.dot(v)).normalize().negate(), u = V().crossVectors(v, up), c = e.c.clone().addScaledVector(up, r0 * 0.68).addScaledVector(v, -r0 * 0.25);   // the nail
       const N = 4, base = g.n; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { const x = (j / N) * 2 - 1, y = i / N, w = r0 * 0.6 * (1 - 0.35 * Math.max(0, Math.abs(y - 0.45) - 0.35) * 2); g.v(c.clone().addScaledVector(u, x * w).addScaledVector(v, (y - 0.5) * r0 * 1.7).addScaledVector(up, r0 * (0.17 - 0.24 * x * x - 0.14 * Math.max(0, y - 0.6) - (i === 0 || i === N || j === 0 || j === N ? 0.12 : 0))), SLOT.SKIN, 1.13, undefined, swv); }
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const a = base + i * (N + 1) + j, c1 = a + N + 1; g.t(a, a + 1, c1); g.t(a + 1, c1 + 1, c1); }
     };
     for (let f = 0; f < 4; f++) {
       const off = (1.5 - f) * hw * 0.47, L = lens[f] * sc, cu = h.pinch ? [1.05, 1.0, 0.6, 0.45][f] : hc * (0.82 + f * 0.1);
-      const p = w0.clone().addScaledVector(d, pl * at0[f] - 0.018 * sc).addScaledVector(out, off).addScaledVector(n, 0.003 * hc);
-      finger(p, d.clone().addScaledVector(out, (1.5 - f) * 0.05).normalize(), [cu * 0.5, cu * 0.72, cu * 0.5], L + 0.018 * sc, rad[f] * 1.05 * sc, n, [0.5, 0.28, 0.22]);
+      const p = w0.clone().addScaledVector(d, pl * at0[f] - 0.03 * sc).addScaledVector(out, off).addScaledVector(n, -0.0022 * sc + 0.002 * hc);
+      finger(p, d.clone().addScaledVector(out, (1.5 - f) * 0.05).normalize(), [cu * 0.5, cu * 0.72, cu * 0.5], L + 0.03 * sc, rad[f] * 1.12 * sc, n, [0.56, 0.25, 0.19]);
     }
     // the thumb, from the wrist's side round toward the palm
     const tp = w0.clone().addScaledVector(d, pl * 0.14).addScaledVector(out, hw * 0.36).addScaledVector(n, th * 0.3), td = d.clone().multiplyScalar(0.85).addScaledVector(out, 0.44 - 0.1 * hc).addScaledVector(n, 0.22 + hc * 0.3 + (h.pinch ? 0.25 : 0)).normalize();

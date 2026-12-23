@@ -25,7 +25,7 @@ scene.add(crowd.group);
 | `count` | 40 | people over an `area` |
 | `area` | | `{ x: [x0, x1], z: [z0, z1] }`, `{ center: [x, z], r }` or `{ poly: [[x, z], ...] }` |
 | `points` | | instead of an area: `[{ x, y, z, rot?, pose?, outfit?, body?, colors?, scale?, variant? }]` (or `[x, y, z]`, or Vector3s) |
-| `palette` | `'city'` | `'shrine'`, `'haram'`, `'city'`, `'beach'`, `'winter'`, `'village'` (`palettes.js`) or your own object of the same shape |
+| `palette` | `'city'` | `'shrine'`, `'haram'`, `'city'`, `'beach'`, `'winter'`, `'village'`, `'sasanian'` (`palettes.js`) or your own object of the same shape |
 | `mix` | palette's | outfits and their weights, e.g. `{ chador: 0.6, shirt: 0.2, jacket: 0.1, boy: 0.1 }` |
 | `poses` | palette's | poses and their weights, e.g. `{ walk: 0.5, stand: 0.3, sitCross: 0.2 }` |
 | `groups` | palette's | `{ family: 0.1, pair: 0.2, knot: 0.15 }`: share of people in families (a parent holding a child's hand), pairs, and knots of three to five who stand in a ring and talk or sit together |
@@ -113,6 +113,17 @@ Means of a public body survey (ANSUR II, 2012: 4,082 men and 1,986 women, mm, fr
 Nose width: about 37 mm (men) and 33 mm (women) in a published Iranian sample; here 35 and 31. The other places of the face (mouth, brows, lids) were set by
 looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits), which are not kept in the repo; no face is the likeness of a real person.
 
+## Prints, winter, 270 AD
+- **Prints**: an outfit's colours in a palette may carry `print: { top: [0, 1, 1, 2], acc: [0, 3] }`, the kinds to choose from (0 plain, 1 checks, 2 stripes, 3 small
+  flowers) for the garment and for the headscarf, drawn in the shader in the colour `acc2`; for one person `colors: { print: [1, 0] }`. The palette `village` uses them.
+- **Winter**: `coatHat` (wool hat), `coatHood` (the coat's hood up); both in the palette `winter`.
+- **Sasanian dress** (about 270 AD; palette `sasanian`): `sasMan` (belted tunic to the knee, loose trousers gathered at the ankle, bushy curled hair, a low rounded felt
+  cap), `sasServant` (the same bareheaded), `sasNoble` (tall rounded cap, diadem with two pleated ribbons, cloak), `sasSoldier` (tall cap, no cloak or ribbons; weapons are the
+  scene's), `sasWoman` (long tunic girdled below the bust, hair rolled up), `sasNoblewoman` (+ a light veil down the back), `sasBoy`, `sasGirl`. After the reliefs of
+  Shapur I at Bishapur (photographs) and what is published about them: the article "Clothing" in the Encyclopaedia Iranica, part on the Sasanian period (men's knee-long
+  belted tunic, wide trousers gathered at the ankle; women's long tunic at Bishapur, tunic and veil for noblewomen and court musicians), read in summary only: the
+  article itself would not open for us. The dyes (madder, indigo, weld, undyed wool), the soldier's dress and the children's are our own guess, to be checked.
+
 ## Known limits (next steps)
 
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
@@ -144,3 +155,6 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   four ways, each mirrored, with folds, an edge round the face and an uneven hem. Per-pixel folds are on for everyone near. Dark cloth has a soft bloom in the light
   from all round, so folds read by night. Two more levels (`close`, `dot`), `lod.max`, `groups.knot`, `keepClear`, `sunShadow`, 13 poses (`pose-more.js`: they
   replace the saffron field's own squat, rim, kneel and bend; that scene's names go on working). `#ddd` colours were read as yellow: mended. No call changes needed.
+- 2026-12-23 (second): the same people after two blind reviews (SCORES.csv): softer jaw, single hairs at the hairline, lines on older faces, children's own proportions, knuckles, a seamless
+  shoulder, scarves with slanting folds, chadors that lie on a bowed or prostrate back (they had a hole at the top and no head). New by name: outfits `coatHat`, `coatHood` and the
+  `sas...` ones, palette `sasanian`, prints on clothes (`headgear.js`, `cloth.js`); `village` has checked shirts, printed scarves and a few printed chadors, `winter` hats and hoods.

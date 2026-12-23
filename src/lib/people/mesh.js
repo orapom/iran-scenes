@@ -209,7 +209,7 @@ export function drape(g, pts, o) {
     }
     if (o.after) p = o.after(p, th, y, k);
     tmp.copy(p);
-    g.v(tmp, o.slot ? o.slot(th, y, p) : 0, ao, ZF, o.sw ? o.sw(p, y) : ZS);
+    g.v(tmp, o.slot ? o.slot(th, y, p) : 0, ao, o.feat ? o.feat(p) : ZF, o.sw ? o.sw(p, y) : ZS);
   }
   for (let k = 0; k < K - 1; k++) for (let j = 0; j < N; j++) {
     const a = base + k * N + j, b = base + k * N + ((j + 1) % N), c = base + (k + 1) * N + j, d = base + (k + 1) * N + ((j + 1) % N);

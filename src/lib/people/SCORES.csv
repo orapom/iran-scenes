@@ -1,0 +1,18 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T08:20,6c4926b,1,before,face,today,3.0,3.0,100,claude-opus-5-6,none,code,,bulb nose and no jaw or lips
+2026-12-23T08:20,6c4926b,1,before,hair-beard,today,2.5,3.0,100,claude-opus-5-6,none,code,,smooth helmet and smeared beard
+2026-12-23T08:20,6c4926b,1,before,hands,today,2.5,2.5,100,claude-opus-5-6,none,code,,thumb detached from the hand
+2026-12-23T08:20,6c4926b,1,before,scarf,today,2.5,3.0,100,claude-opus-5-6,none,code,,torn edge with holes at the shoulder
+2026-12-23T08:20,6c4926b,1,before,chador,today,3.0,3.5,100,claude-opus-5-6,none,code,,bottle shape with a ringed neck
+2026-12-23T08:20,6c4926b,1,before,clothes,today,3.0,3.0,100,claude-opus-5-6,none,code,,arms stuck on and a blurred shirt front
+2026-12-23T08:20,6c4926b,1,before,seated-bowing,today,2.5,2.5,100,claude-opus-5-6,none,code,,bowed chador headless with a hole
+2026-12-23T08:20,6c4926b,1,before,crowd,today,4.5,4.5,100,claude-opus-5-6,none,code,,identical glossy cones
+2026-12-23T08:20,after-1d7ce4e,1,after,face,today,4.5,5.0,100,claude-opus-5-6,rebuild,code,,hard planes and one skin; children still uncanny
+2026-12-23T08:20,after-1d7ce4e,1,after,hair-beard,today,4.5,5.0,100,claude-opus-5-6,rebuild,code,,solid shell; beard edge like a stencil
+2026-12-23T08:20,after-1d7ce4e,1,after,hands,today,4.0,4.5,100,claude-opus-5-6,rebuild,code,,swollen back of the hand and stiff thumb
+2026-12-23T08:20,after-1d7ce4e,1,after,scarf,today,4.5,5.0,100,claude-opus-5-6,rebuild,code,,fitted hood joined to a bib
+2026-12-23T08:20,after-1d7ce4e,1,after,chador,today,4.5,5.0,100,claude-opus-5-6,rebuild,code,,neck pinched and the hand grips nothing
+2026-12-23T08:20,after-1d7ce4e,1,after,clothes,today,5.0,5.0,100,claude-opus-5-6,rebuild,code,,ragged sleeve joint and a ledge at the waist
+2026-12-23T08:20,after-1d7ce4e,1,after,seated-bowing,today,4.0,4.5,100,claude-opus-5-6,rebuild,code,,angular hips; tent-like chador
+2026-12-23T08:20,after-1d7ce4e,1,after,crowd,today,5.5,5.5,100,claude-opus-5-6,rebuild,code,,same folds repeat; sitters are mounds
+2026-12-23T08:20,after-1d7ce4e,1,after,sasanian-dress,270 AD,4,4.5,100,claude-opus-5-6,new,code,,tunics are stiff barrels; belt tails float

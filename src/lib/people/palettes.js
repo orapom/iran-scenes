@@ -81,12 +81,14 @@ export const PALETTES = {
   // winter in a city or the mountains: coats and dark scarves
   winter: {
     ...common,
-    mix: { coat: 0.3, coatW: 0.25, chador: 0.15, jacket: 0.15, boyLong: 0.08, girlScarf: 0.07 },
+    mix: { coat: 0.17, coatHat: 0.09, coatHood: 0.05, coatW: 0.24, chador: 0.15, jacket: 0.15, boyLong: 0.08, girlScarf: 0.07 },
     poses: { walk: 0.65, stand: 0.28, phone: 0.07 },
     groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: BLACKS, shoe: SHOES },
       coat: { top: ['#d8d8d4', '#3a3c40'], acc: ['#1f2023', '#2b2c30', '#3e3a36', '#4a4036', '#2a3140', '#504a44', '#5d4a3a'], bottom: ['#1f2023', '#2a2b2f', '#3c4a63'], shoe: SHOES },
+      coatHat: { top: ['#d8d8d4', '#3a3c40'], acc: ['#1f2023', '#2b2c30', '#3e3a36', '#2a3140', '#4d5538', '#5d4a3a', '#6a2f2c'], acc2: ['#22242a', '#3a4152', '#6b2f33', '#7d7a72', '#2f4438', '#c9c2b2'], bottom: ['#1f2023', '#2a2b2f', '#3c4a63'], shoe: SHOES },
+      coatHood: { top: ['#d8d8d4', '#3a3c40'], acc: ['#23252b', '#2a3140', '#4d5538', '#7a2f2c', '#30505e'], bottom: ['#1f2023', '#2a2b2f', '#3c4a63'], shoe: SHOES },
       coatW: { top: ['#ddd'], acc: ['#2a2c31', '#4a3b30', '#5d5a55', '#1f2328', '#6a3a3a', '#3a4a5a', '#7a6a5a'], bottom: ['#1d1e22', '#2b3140'], shoe: SHOES },
       jacket: { top: ['#e8e7e3', '#2d2d30', '#8c9aa6'], acc: ['#1f2023', '#2b2c30', '#3e4a5a', '#4a4036'], bottom: ['#1f2023', '#2a2b2f', '#3c4a63'], shoe: SHOES },
       boyLong: { top: ['#3d5f86', '#8b2f2f', '#2a2b2e', '#5f7e60'], bottom: ['#2c3445', '#3b3f47'], shoe: ['#30343a', '#5a4a3c'] },
@@ -96,18 +98,36 @@ export const PALETTES = {
   // a village: older men in robes and caps, women in chadors or long manteaus, children
   village: {
     ...common,
-    mix: { chador: 0.25, manteau: 0.15, robe: 0.15, shirt: 0.18, jacket: 0.12, boy: 0.08, girlScarf: 0.07 },
+    mix: { chador: 0.22, chadorWhite: 0.05, manteau: 0.13, robe: 0.15, shirt: 0.18, jacket: 0.12, boy: 0.08, girlScarf: 0.07 },
     poses: { walk: 0.45, stand: 0.35, sitLedge: 0.1, sitCross: 0.1 },
     groups: { family: 0.1, pair: 0.2, knot: 0.12 },
     colors: {
       chador: { top: ['#1a1a1d', '#202022', '#2a2427'], shoe: SHOES },
-      manteau: { top: ['#3a3530', '#4c4a40', '#2a2a2e', '#5a4a3c', '#6a4a4a'], bottom: ['#1d1e22', '#2b2b2b'], acc: ['#8c2f4c', '#2b2b2b', '#e0d7cc', '#5e7d6a', '#b0303a', '#d9c46a'], shoe: SHOES },
+      chadorWhite: { top: ['#efe9dc'], pattern: ['#efe9dc', '#e6dccb', '#dfd7e2', '#3a3440'], motif: ['#b8455a', '#7a8f5c', '#5a6fa0', '#c98d3a', '#a05a86'], shoe: SHOES },
+      manteau: { top: ['#3a3530', '#4c4a40', '#2a2a2e', '#5a4a3c', '#6a4a4a'], bottom: ['#1d1e22', '#2b2b2b'], acc: ['#8c2f4c', '#2b2b2b', '#e0d7cc', '#5e7d6a', '#b0303a', '#d9c46a'], acc2: ['#e8d9b0', '#c0455a', '#3f5a48', '#2b2f4a'], print: { top: [0, 0, 3], acc: [3, 3, 0] }, shoe: SHOES },
       robe: { top: ['#d8d2c3', '#c9c2b2', '#a9a395', '#6d6a60'], acc: ['#2d2620', '#3b3128', '#4a3f33', '#5a4c3a'], acc2: ['#f2f0ea', '#e8e4da', '#2b2b2b'], shoe: SHOES },
-      shirt: { top: ['#d3d9df', '#c9cfc4', '#e8d9c0', '#8c9aa6', '#a8b49a'], bottom: ['#25272b', '#3a3c42', '#45423c'], shoe: SHOES },
+      shirt: { top: ['#d3d9df', '#c9cfc4', '#e8d9c0', '#8c9aa6', '#a8b49a', '#9a5a4a'], acc2: ['#3a4a63', '#5a2f2c', '#3f5a48', '#2b2b30'], print: { top: [0, 1, 1, 2] }, bottom: ['#25272b', '#3a3c42', '#45423c'], shoe: SHOES },
       jacket: { top: ['#e8e7e3', '#cfd5db'], acc: ['#2b2c30', '#4a4036', '#3b3630', '#3e4a3a'], bottom: ['#1f2023', '#35332f'], shoe: SHOES },
       boy: { top: ['#dfe3e6', '#5d7a99', '#a33f3a', '#3e6b4e'], bottom: ['#2c3445', '#3b3f47'], shoe: ['#30343a', '#5a4a3c'] },
-      girlScarf: { top: ['#5a4a6a', '#3d4d5e', '#6a3a3a'], bottom: ['#1c1d20', '#2c3445'], acc: ['#e9c9d3', '#f2efe9', '#d9c46a'], shoe: SHOES },
+      girlScarf: { top: ['#5a4a6a', '#3d4d5e', '#6a3a3a'], bottom: ['#1c1d20', '#2c3445'], acc: ['#e9c9d3', '#f2efe9', '#d9c46a'], acc2: ['#b8455a', '#5a6fa0', '#5e7d6a'], print: { acc: [3, 3, 0] }, shoe: SHOES },
     },
+  },
+};
+// about 270 AD, a royal city of the Sasanians: madder, indigo, weld, undyed wool and linen; caps of felt. See the README, "Sasanian dress"
+PALETTES.sasanian = {
+  ...common, hair: ['#15110e', '#1c1511', '#241a13', '#2e2118'],
+  mix: { sasMan: 0.34, sasServant: 0.16, sasWoman: 0.26, sasNoble: 0.05, sasNoblewoman: 0.03, sasSoldier: 0.05, sasBoy: 0.06, sasGirl: 0.05 },
+  poses: { walk: 0.45, stand: 0.3, talk: 0.07, armsFolded: 0.03, sitCross: 0.1, carry: 0.02, walkCarry: 0.03 },
+  groups: { family: 0.06, pair: 0.2, knot: 0.12 },
+  colors: {
+    sasMan: { top: ['#8a3f2e', '#b08a4e', '#c9b893', '#5f6a4a', '#7a5a3c', '#a86b3a', '#4a5566'], bottom: ['#b9a888', '#8c7a5e', '#5a4a3a', '#6b5648'], acc: ['#6b5238', '#8a6f4e', '#4a3a2c', '#7a4a34'], acc2: ['#4a2f22', '#c9b48a', '#6b2f28'], shoe: ['#4a3626', '#5f4630', '#3a2b20'] },
+    sasServant: { top: ['#b8a684', '#9a8868', '#8c7a5e', '#a89878'], bottom: ['#8c7a5e', '#6b5a46', '#a89878'], acc2: ['#5a4030', '#8a7452'], shoe: ['#5f4630', '#4a3626'] },
+    sasNoble: { top: ['#7a2230', '#2f4a6b', '#c09a3e', '#5a2f58', '#e0d6bc'], bottom: ['#c9b48a', '#7a2230', '#2f4a6b', '#e0d6bc'], acc: ['#5a1f2a', '#24405a', '#8a6a2a', '#e6dfcf'], acc2: ['#e8dcc0', '#c0453a', '#d9b45a'], shoe: ['#7a2a26', '#4a3626'] },
+    sasSoldier: { top: ['#7a3a2c', '#5f6a4a', '#8a6f4e'], bottom: ['#8c7a5e', '#6b5648'], acc: ['#6f6a62', '#5a4632'], acc2: ['#3a2b20', '#7a2a26'], shoe: ['#4a3626'] },
+    sasWoman: { top: ['#a8553c', '#c9a45a', '#6f7f5a', '#8a4a58', '#c9b893', '#5a6f86', '#b98a6a'], bottom: ['#b9a888'], acc2: ['#d9c79a', '#6b2f28', '#4a5566'], shoe: ['#5f4630', '#4a3626'] },
+    sasNoblewoman: { top: ['#8a2a3a', '#2f5a6b', '#c9a03e', '#6a3a6a'], bottom: ['#e0d6bc'], acc: ['#efe6d0', '#e0c9a8', '#d9b0a0'], acc2: ['#e8c860', '#efe6d0'], shoe: ['#7a2a26'] },
+    sasBoy: { top: ['#b08a4e', '#8a3f2e', '#c9b893', '#5f6a4a'], bottom: ['#8c7a5e', '#b9a888'], acc2: ['#5a4030'], shoe: ['#5f4630'] },
+    sasGirl: { top: ['#c9a45a', '#a8553c', '#8fa07a', '#c9b893'], bottom: ['#b9a888'], acc2: ['#6b2f28', '#d9c79a'], shoe: ['#5f4630'] },
   },
 };
 // colours an outfit uses when a palette does not list it
