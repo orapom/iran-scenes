@@ -16,7 +16,7 @@ const CUT = [
   [[-0.36, 1, 0.22, 0.66], [0.12, -1, 0, 0.72], [-1, 0.12, 0.25, 0.98], [1, -0.25, 0.1, 0.92], [0.2, -0.3, 1, 0.8], [0.15, 0.7, 0.7, 0.9], [0.66, 0.7, 0.2, 1.05], [0.1, -0.8, 0.6, 0.82], [0, 0, -1, 0.95]],
 ];
 export function build(ctx) {
-  const g = new Group(), mat = rockMaterial(ctx), v = new Vector3();
+  const g = new Group(), mat = rockMaterial(ctx, false, 'cave'), v = new Vector3();
   BOULDERS.forEach((b, k) => {
     const R = (i) => h01(k, i, 9); let N = CUT[k];
     if (!N) { N = [[1, 0.1, 0, 1], [-1, 0.22, 0.05, 1], [0, 1, 0.08, 1], [0, -1, 0, 1], [0.1, 0.12, 1, 1], [-0.12, -0.1, -1, 1]]; for (let i = 0; i < 7; i++) { const a = R(i) * 6.28, y = R(i + 20) * 1.5 - 0.5; N.push([Math.cos(a), y, Math.sin(a), 0.86 + R(i + 40) * 0.26]); } }

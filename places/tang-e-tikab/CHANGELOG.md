@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7, second part: what was new made sound
+- **Times:** pass 7 ran from 15:23 to 18:32 (three builders one after the other); this part from 17:15. Not scored yet: no independent review of pass 7 has been made.
+- **Found and mended:** the visitor's lamp deep in the big cave never gave light (it was added before the shelter was multiplied in); patches that came back in rows on the slopes upstream; the hall by Abshar Street had a mint-green
+  roof; the map's jump to the geese stood behind the terrace wall.
+- **Speed:** the hole, the lamp and the upstream slopes are now compiled only into the rock that lies there: 0.2 ms less by day, 0.1 by night, the pictures unchanged. The opening view is still **slower than before pass 7**: day 7.3 ms against 6.6, night 8.1
+  against 7.4 (README.md, "Frame time").
+- **Documents:** NOTES.md "Upstream valley", "Ruined enclosure", "Abshar Street"; README's parts, inferences and frame time; SOURCES.md.
+- **Checked:** opening view day, night, desktop, phone; hole, cave, upstream valley, ruin, hall and geese by day and night; the hole walked with real keys both ways and from the cave's lip, the southern branch 151 m up from the slot; the ways to the
+  ruin, its inner enclosure, the saddle, the northern branch and the hollow above the slot by search on the scene's own ground, not with keys; 48 000 points in the hole, the slot and upstream, none without ground; console clean; check-places clean.
+- **Left:** the 0.7 ms above and the 6 ms goal; the crust round the hole is rougher and redder in the photo and the lens's upper edge more layered; a small hook on the overhang of the big mouth; a frame from above laid over the satellite picture for the new
+  parts; the northern branch above (399,-110) could not be reached by the way tried; the shared cars (`src/lib/cars.js`) instead of this scene's own; the garden west of the promenade and the houses between park
+  and town are not built and not yet on the map in grey.
+
 ## 2026-12-23: the Halal-Haram Hole, the valley upstream, the ruin (first part of pass 7)
 - **Halal-Haram Hole, new** (owner's wish): the narrow way through the west jamb of the big cave's mouth in its real shape, after a clip of somebody passing through it and `cave.jpg`: bright slanting lens, dark groove, bend, worn
   edges, pale recess with moss outside. One can walk through it both ways; on the map by name with a jump. Its place is our reading of photos (NOTES.md, "Halal-Haram Hole"). Left: the photo's crust is rougher and redder.

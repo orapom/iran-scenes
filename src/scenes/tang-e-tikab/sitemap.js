@@ -44,7 +44,7 @@ add('steps', 'پله‌های پهن', 'Wide steps', 'stair', band([STEPS.a, STE
 add('cabin-green', 'کلبهٔ بام سبز', 'Log cabin, green roof', 'building', box(CABIN_GREEN, CABIN_GREEN.w, CABIN_GREEN.d), go(50.4, 4.4, 145, 2), { ...part('cabin-green'), h: 2.6, roof: 'gable', fill: '#7d8050' });
 add('cabin-red', 'کلبهٔ بام سرخ', 'Log cabin, red roof', 'building', box(CABIN_RED, CABIN_RED.w, CABIN_RED.d), go(41.6, 12.4, 200, 4), { ...part('cabin-red'), h: 2.6, roof: 'gable', fill: '#7b4d40' });
 add('twin-cave', 'غار دودهانه (قهوه‌خانه)', 'Twin-mouthed cave (coffee house)', 'area', [twin(-6, -1), twin(4.4, -1), twin(4.6, 5.4), twin(7, 9), twin(7.4, 11), twin(10, 11.6), twin(13.8, 13.6), twin(12, 16.8), twin(8.6, 15.4), twin(5.6, 12.8), twin(3, 14), twin(-1.6, 15.2), twin(-6, 12.8), twin(-6.6, 7)], go(...twin(-3, 7), 200, 6), { ...part('twin-cave'), fill: '#8a6a48' });
-add('geese-pool', 'حوض غازها', 'Geese pool under the overhang', 'water', CPOOL.area, go(65, 2.2, 100, 4), part('cave-pool'));
+add('geese-pool', 'حوض غازها', 'Geese pool under the overhang', 'water', CPOOL.area, go(65.2, 4, 78, -7), part('cave-pool'));
 add('gravel', 'راه شنی', 'Gravel path', 'path', band(GRAVEL, 2.4), go(45, -19.6, 95, 0), part('gravel-path'));
 add('stair', 'پلکان فلزی', 'Metal stair to the cave', 'stair', band(STAIR, STAIR_W), go(61.6, -17.4, 345, 14), part('stair'));
 add('cave-lip', 'آستانهٔ غار (دید آغاز)', 'Lip of the cave (the opening view)', 'terrace', [[13, -23.5], [20, -27], [27, -34], [36.5, -41.5], [34, -47], [24, -35]], go(31, -45, EYE.bearing, EYE.pitch), part('boulders'));

@@ -35,7 +35,7 @@ All plan positions below were read from a satellite picture with a 10 m grid lai
 | Upstream (measured finer in "The slot's two feet") | the gorge narrows to a slot 5-15 m wide: (75,−15) → (100,−35) → (125,−58) → (150,−85 side bay) and → (180,−73) → (220,−75) | satellite |
 | South wall | foot (0,45) → (45,20) → (70,−8) → (100,−35); rim (20,110) → (60,75) → (130,47) → (180,15) → (220,0) | satellite, shadow edges |
 | North wall | foot (−70,0) → (15,−3) → (33,−12) → (65,−20) → (95,−38) → (130,−62); rises to the north-east as one big dip slope | satellite |
-| Walled ruin on the hill | about (350,130), 90 x 60, not identified (see research.md) | satellite |
+| Walled ruin on the hill | x 333 to 451, z 73 to 159, see "Ruined enclosure" | satellite |
 
 ### Outlines measured again (23 Dec 2026)
 Each read anew on the satellite picture with a 5 m grid (`World Imagery`, zoom 18, 0.52 m a pixel; the next zoom has no picture here).
@@ -165,7 +165,41 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 | Bed | gravel, washed cobbles, silt banks, a channel that swings between the walls, stones and blocks at the walls' feet | a dry stream bed of the Zagros; no source here |
 | Walls | the lowest 4-7 m massive, scooped and polished; beds above | flood wear; the beds as in "Rock" |
 | Plants | oleander, wild almond, grasses, low herbs | kinds recorded near the town (research.md), none of them seen here |
-| End | a bend at x 214; the real gorge goes on | satellite |
+| End | since pass 7 none: the bed goes on into the southern branch ("Upstream valley") | satellite |
+
+## Upstream valley
+Beyond x 214 the gorge goes on. Read in pass 7 on the satellite picture with a 10 m grid (about 2 m): the black lines at the foot of the shaded slopes are the beds. Numbers: `up-field.js`.
+
+| Thing | Value | Source |
+|---|---|---|
+| Fork | about (245,-61), some 30 m beyond the slot's upper end | satellite |
+| Southern branch | (250,-58) (275,-32) (295,-6) (311,21), there it turns east: (346,20) (385,32) (430,48); bed 4 to 8 m wide | satellite |
+| Northern branch | (256,-69) (284,-82) (318,-103) (356,-118) (396,-126) (430,-146); bed 5 to 8 m, wider at its upper end | satellite |
+| Hollow between them | open slope with scrub; single larger bushes at fifteen places read one by one | satellite: dark dots |
+| Pale track over the saddle | (386,31) (405,41) (430,48) (454,35) (461,26), about 2.4 m wide | satellite |
+| Heights of the beds | from y 57 at the slot's end to y 123 at (311,21) and 146 at (396,-126) | **inference (D):** the elevation tiles have one true sample in 30 m and smooth a narrow gorge away; the beds must lie under them |
+| Cliffs beside the beds, steps in the slopes | 26 m near the slot, 2 to 8 m further up | **inference (D)** from the width of the shade |
+| Gravel, stones, oleander, almond, tussocks | as in the slot | **inference (D):** no photo from the ground was found |
+| Way up from the slot into the hollow above it | a chute of broken rock at its west end, (127,-59) to (139,-78) | **inference (D):** so that one can get there |
+
+## Ruined enclosure
+On the hill south-east of the gorge, 29.6343 N, 51.6806 E. Known from above only.
+
+| Thing | Value | Source |
+|---|---|---|
+| Outer ring | crooked, 21 corners, 117 m east to west, 86 m north to south | satellite, 10 m grid |
+| Inner enclosure | in its middle and east, about 45 by 70 m, with a line across the western part and a small annex at the north-east corner | satellite |
+| Walls | lines about 2 m wide with a narrow shade | satellite |
+| Their state | banks of fallen dry stone, 1 to 1.5 m high | **inference (D)** from the shade; no gate, tower or room is made up |
+| Name | perhaps Qal'eh Dokhtar, national list no. 6090; no text, photo or coordinate says so | research.md, section 5 |
+
+## Abshar Street
+| Thing | Value | Source |
+|---|---|---|
+| Street from the junction by the square along Salman Park | about 120 m: two carriageways, a planted strip between them, a row of small round trees on either side | satellite, 10 m grid (about 1 m); trees: abshar-street-of-kazerun-1.jpg, -2.jpg |
+| Hall with a turquoise roof | corners (-263,164) (-220,207) (-239,227) (-282,182) (-274,172), ridge from (-272,173) to (-230,217); a low flat house before its south-east end | satellite |
+| Its height (6.4 m at the eaves, 8.9 at the ridge), windows, gate | | **inference (D)**; what it is used for is not known, the inside is not built |
+| House in the walled yard by the car park | two flat-roofed blocks set off against each other, a white-roofed link, a blue tin roof at the north corner | satellite, 5 m grid; walls, doors and the height of 4.4 m are inference (D) |
 
 ## Big cave
 | Fact | Value | Source |
@@ -340,4 +374,4 @@ Closed roofs of leaves on the satellite picture (10 m grid, ±2 m; crowns hide t
 
 ## Site map
 The scene is laid out in true metres east and north of the origin, so the map needs no fit (north 0, scale 1). Streets and
-Salman Park's outline: OpenStreetMap (way 381689212). The ruined enclosure's outline is a rough one from the satellite picture.
+Salman Park's outline: OpenStreetMap (way 381689212). The ruined enclosure's outlines: "Ruined enclosure".

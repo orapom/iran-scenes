@@ -129,7 +129,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
-| Free world satellite basemap, zoom 15 and 18 | tile service, looked at only | plan of the gorge with a metre grid (positions in NOTES.md); 23 Dec 2026: outlines, platforms and every crown of the north-west half and the promenade |
+| Free world satellite basemap, zoom 15 and 18 | tile service, looked at only | plan of the gorge with a metre grid (positions in NOTES.md); 23 Dec 2026: outlines, platforms and every crown of the north-west half and the promenade; pass 7: the two beds of the valley upstream, the ruined enclosure, Abshar Street, its hall and the house in the yard |
 | Terrarium elevation tiles, zoom 12 (2633-2636 / 1693-1696), 13 and 14 (SRTM 1 arc-second here) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | heights of the plain, the mountain and the gorge, about 30 m between true samples |
 | OpenStreetMap (ODbL) | https://www.openstreetmap.org/#map=17/29.6353/51.6775 | park outline, streets, the cave's point (node 7581217224) |
 | National monuments list for Kazerun County (Persian Wikipedia copy) | https://fa.wikipedia.org/wiki/%D9%81%D9%87%D8%B1%D8%B3%D8%AA_%D8%A2%D8%AB%D8%A7%D8%B1_%D9%85%D9%84%DB%8C_%D8%B4%D9%87%D8%B1%D8%B3%D8%AA%D8%A7%D9%86_%DA%A9%D8%A7%D8%B2%D8%B1%D9%88%D9%86 | nos. 9827 (Tikab cave and shelters) and 6090 (Qal'eh Dokhtar), neighbouring caves |

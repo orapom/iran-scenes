@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** sixth pass (23 December 2026): the opening view after its photo (camera solved again), Salman Park, brighter cliffs by night
+- **State:** seventh pass (23 December 2026): the Halal-Haram Hole to walk through, the valley upstream with the ruined enclosure, the opening view nearer to its photo
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -33,6 +33,8 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 370 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
 | the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; also at the opening viewpoint since pass 6 |
 | Halal-Haram Hole through the west jamb | `hole-field.js`, `halal-haram-hole.js`, `hole-data.js` (made by `bake/bake-rock.mjs hole`) | its own mesh at 3.6 cm, about 34 000 triangles; the main rock leaves its place open, so after changing its shape both bakes are needed |
+| **valley upstream**: lines and heights; its rock | `up-field.js`; `rock-up-data.js` (made by `bake/bake-rock.mjs up`) | fetched only when somebody walks up the slot or flies high; until then the coarse land stands there |
+| beds, stones, track; scrub; ruined enclosure; hollow above the slot | `up-bed.js`; `up-scrub.js`; `ruin.js`; `slot-bay.js` | |
 | bed of the slot, broken blocks; gravel path | `slot-floor.js`, `fallen-block.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
 | rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
 | fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
@@ -45,6 +47,7 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | gate, tunnel of lights, kiosk | `gate.js`, `light-tunnel.js`, `kiosk.js` | |
 | **before and beside the gate**: plan in numbers | `west-plan.js` (heights in `field.js`) | outlines from the satellite picture, crooked as they are |
 | car park, boulevard, islands, kerbs, low walls | `car-park.js`, `asphalt-material.js`, `drape.js` | areas cut along a grid and laid over the ground |
+| Abshar Street beside Salman Park; hall with a turquoise roof; house in the yard | `abshar-street.js`; `street-hall.js`; `yard-house.js` | outsides only |
 | lamps, poles, wires, high mast; parked cars | `street-lamps.js`; `cars.js` | three kinds of car, no badges |
 | south lawn with its building; square; path and platforms | `south-garden.js`; `south-square.js`; `south-path.js` | |
 | **north-west half and promenade**: plan in numbers, crowns, heights and what is laid on them | `north-plan.js`, `north-crowns.js`, `north-field.js` | outlines and every crown from the satellite picture; the ground's own finer sheet (2 m) is made in `land.js` when one comes near |
@@ -62,7 +65,7 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, four levels of detail, each made when first needed |
 | the closed wood | `canopy.js` | nine outlines read off the satellite picture, tall trees so close that their crowns meet |
 | mown turf round the visitor; longer tufts | `lawn-near.js`; `grass.js` | the turf is laid in 3 m squares within 9 m as one walks, and sinks into the ground at its edge |
-| grass and herbs of the ledges; those of the opening view | `herbs.js`; `opening-herbs.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
+| grass and herbs of the ledges; those of the opening view | `herbs.js`; `opening-herbs.js`, `low-herbs.js`, `mallow.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
 | people and birds | `life.js` | shared libraries |
 | lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
 | site map | `sitemap.js` | |
@@ -76,7 +79,7 @@ To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node ba
 
 ## Day and night
 Season: late March after rain, 2024 or later (the animal statues date from 2022). By day a broken grey-white sky; daylight enters the caves through their mouths (worked out in the rock's shader), and
-they look black from outside and open up to the eye inside. By night the lamps of
+they look black from outside and open up to the eye inside; deep in the big cave, where no daylight comes, the visitor carries a lamp. By night the lamps of
 the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
 violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly. Before the gate the high mast's
 white floodlights and the double-armed lamps, lanterns on lawns, square and paths; along the promenade 67 white lamps, one in five yellow; in Salman Park palms lit yellow and green from below, masts and lanterns. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
@@ -97,19 +100,24 @@ Inferred:
 - which tree stands where in the closed wood;
 - the place and height of the ridge across the big cave's floor, and the heights of the metal stair's two bends;
 - the place of the geese pool;
-- everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
-  ("Upstream valley" on the map);
+- everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above);
+- the valley upstream and the ruined enclosure: their lines are read from above, the heights of the beds, the cliffs, the walls' state and all that lies and grows there are inference (NOTES.md, "Upstream valley", "Ruined enclosure");
+- the hall by Abshar Street and the house in the yard: outlines from above, heights and walls inference, insides not built;
 - before and beside the gate: what NOTES.md, "West and south", lists as inference (kinds of play equipment, the small building's walls, the basin's section, paving kinds, exact places of lamps, benches and cars);
 - in Salman Park what NOTES.md, "Salman Park", lists as inference (places of the palms, courts, pitch, huts, orchard walls, most lamps);
 - the crocodile among the pool's statues: read from its shape in one photo;
 - the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
 
 Guessed: the kinds of the weeping tree (probably pepper tree), the grey-leaved and the yellow tree; the shape of the houses in the town.
-Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar).
+Not built: the garden west of the promenade, the houses between park and town, the insides of the park's small buildings.
 Left out: the night fountain with blue and red jets, which fits neither the square nor Salman Park (NOTES.md); the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 (pass 6) headless on an Apple laptop shared with other builds (load average 20-45), 2560×1600, the graphics card's own time, the version before this pass and this one
+Pass 7 (23 Dec 2026), measured the same way, computer very busy (load 45-60), the version before the pass and this one in turn, least value: opening view by day **7.3 ms** (before: 6.6), by night **8.1 ms** (7.4).
+**Slower again, and over the 6 ms goal.** The hole's look, the lamp deep in the cave and the upstream slopes are compiled only into the rock that lies there (`modeAt` in `rock-material.js`), which won back 0.2 by day and 0.1 by night;
+where the rest goes was not found. Fewer texture reads at a distance, no fine grain or a higher limit for the three-way projection saved nothing that could be measured.
+
+Pass 6: measured 23 Dec 2026 headless on an Apple laptop shared with other builds (load average 20-45), 2560×1600, the graphics card's own time, the version before this pass and this one
 in turn, least value: opening view by day **6.6 ms** (before: 5.8), by night **7.9 ms** (6.5): **slower than before, and over the 6 ms goal.** The new eye stands where the photo was taken and sees wider (70° instead of 56°), so
 that much more of the costly near rock fills the frame. Nothing of Salman Park is drawn there. In the grove 8.50 (8.38), at the gate by night 7.43 (7.49): the same. New places: paved place of
 Salman Park 4.2 ms by day, its lawns 3.4, the palm promenade by night 7.05. Pines of the north-west lawns 7.26 (pass 5, not measured again). The night figure was taken before the last savings; a later try on a busy machine gave 8.8 against 7.3.

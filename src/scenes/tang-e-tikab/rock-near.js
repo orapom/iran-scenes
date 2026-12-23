@@ -4,7 +4,7 @@
 // so nothing jumps and nothing gapes where the fine mesh ends. Nothing of it is downloaded. While a cell is shown fine its triangles in
 // the baked mesh are folded away, in place, and unfolded when the visitor has gone.
 import { Group, Mesh, BufferGeometry, BufferAttribute, Sphere, Vector3 } from 'three';
-import { build as rockMaterial } from './rock-material.js';
+import { build as rockMaterial, modeAt } from './rock-material.js';
 import { vn3, worley, smooth, lerp } from './noise.js';
 import { mouthUV, twinUV } from './field.js';
 import { EYE } from './site.js';
@@ -73,7 +73,7 @@ function refine(c, tris, len) {
 
 // chunks: [{ mesh, x, z (its middle), P, N (Int8 of the packed vertices), A (Uint8 of them), I }]
 export function nearRock(ctx, chunks, small) {
-  const g = new Group(), K0 = small ? 0.75 : 1, cells = new Map(); let mat = null, R = GONE * K0;
+  const g = new Group(), K0 = small ? 0.75 : 1, cells = new Map(), mats = {}; let R = GONE * K0;
   const key = (x, y, z) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)},${Math.floor(z / CELL)}`;
   function sort(c) {   // a chunk's triangles by cell, when one first comes near it
     c.cells = new Map(); for (let t = 0; t < c.I.length; t += 3) { let x = 0, y = 0, z = 0; for (let e = 0; e < 3; e++) { const v = c.I[t + e] * 3; x += c.P[v] / 3; y += c.P[v + 1] / 3; z += c.P[v + 2] / 3; } const q = key(x + c.x, y, z + c.z); let o = c.cells.get(q); if (!o) { o = { c, tris: [], box: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], on: false, mesh: null, used: 0 }; c.cells.set(q, o); } o.tris.push(t); for (let e = 0; e < 3; e++) { const v = c.I[t + e] * 3; for (let d = 0; d < 3; d++) { const p = c.P[v + d] + (d === 0 ? c.x : d === 2 ? c.z : 0); o.box[d] = Math.min(o.box[d], p); o.box[d + 3] = Math.max(o.box[d + 3], p); } } }
@@ -86,10 +86,10 @@ export function nearRock(ctx, chunks, small) {
     const p = camera.position; tick++; if (!busy && last.distanceToSquared(p) < 0.04) return; last.copy(p); busy = false; const want = [];
     const k = K0 * (0.66 + 0.34 * smooth(0.5, 2.2, Math.hypot(p.x - EYE.x, p.y - EYE.y, p.z - EYE.z))); R = GONE * k; U.uNear.value.set(FULL * k, GONE * k + 0.01);
     for (const c of chunks) { const m = CHUNK_HALF + R; if (Math.abs(p.x - c.x) > m || Math.abs(p.z - c.z) > m) { if (c.cells) for (const o of c.cells.values()) if (o.on) fold(o, false); continue; } if (!c.cells) { sort(c); busy = true; } for (const o of c.cells.values()) { const d = away(o.box, p); if (d < R && k > 0) { o.used = tick; if (!o.on) want.push([d, o]); } else if (o.on && d > R + 0.6) fold(o, false); } }
-    if (!want.length) return; want.sort((a, b) => a[0] - b[0]); const t0 = performance.now(); mat ||= rockMaterial(ctx, true);
+    if (!want.length) return; want.sort((a, b) => a[0] - b[0]); const t0 = performance.now();
     for (const [, o] of want) {
       if (performance.now() - t0 > 7) { busy = true; break; }
-      if (!o.mesh) { const geo = refine(o.c, o.tris, small ? 0.17 : 0.145), m = o.mesh = new Mesh(geo, mat); m.position.copy(o.c.mesh.position); const b = o.box, q = new Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).sub(m.position); geo.boundingSphere = new Sphere(q, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 + 0.2); m.castShadow = m.receiveShadow = true; m.renderOrder = -1; m.userData.noCollide = true; g.add(m); cells.set(o, 1); }
+      if (!o.mesh) { const geo = refine(o.c, o.tris, small ? 0.17 : 0.145), k = modeAt(o.box[0], o.box[2], o.box[3], o.box[5]), m = o.mesh = new Mesh(geo, mats[k] ||= rockMaterial(ctx, true, k)); m.position.copy(o.c.mesh.position); const b = o.box, q = new Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).sub(m.position); geo.boundingSphere = new Sphere(q, Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) / 2 + 0.2); m.castShadow = m.receiveShadow = true; m.renderOrder = -1; m.userData.noCollide = true; g.add(m); cells.set(o, 1); }
       fold(o, true);
     }
     if (cells.size > 420) for (const o of [...cells.keys()].filter((q) => !q.on).sort((a, b) => a.used - b.used).slice(0, 160)) { o.mesh.geometry.dispose(); g.remove(o.mesh); o.mesh = null; cells.delete(o); }

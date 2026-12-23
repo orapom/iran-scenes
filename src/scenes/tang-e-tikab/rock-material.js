@@ -49,19 +49,29 @@ float mouthLight(vec3 p, vec3 n, vec3 m, vec2 inward, float area, float reach) {
 
 const POCKET_GLSL = `float pocket(vec2 p) { float m = 0.0; vec2 d; ${POCKETS.map(([x, z, l, w, t]) => `d = p - vec2(${x.toFixed(2)}, ${z.toFixed(2)}); m = max(m, 1.0 - length(vec2(dot(d, vec2(${Math.cos(t).toFixed(3)}, ${Math.sin(t).toFixed(3)})), dot(d, vec2(${(-Math.sin(t)).toFixed(3)}, ${Math.cos(t).toFixed(3)}))) / vec2(${l.toFixed(2)}, ${w.toFixed(2)})));`).join(' ')} return m; }`;
 
+// Three things belong to one place each: the hole's look, the lamp deep in the big cave, the slopes upstream. Written into the shader of all the rock they cost every
+// point half a millisecond a frame, so a piece of rock gets them only if it lies there: 'all', 'cave' (the lamp alone) or 'open' (none), by its box in plan.
+const HC = holeXZ(-16.4, 5.2);
+export function modeAt(x0, z0, x1, z1) {
+  if (x1 > 231 || Math.hypot(Math.max(x0 - HC[0], 0, HC[0] - x1), Math.max(z0 - HC[1], 0, HC[1] - z1)) < 5.2) return 'all';
+  return x0 < 48 && z0 < -20 && x1 > -60 && (x0 - 23.8) * -0.8 + (z0 + 35.4) * -0.6 > 2.5 ? 'cave' : 'open';   // measured at the corner that lies furthest into the hill
+}
+const without = (s, mode) => { if (mode !== 'all') s = s.replace('if (dist < 60.0 && dH < 4.6)', 'if (false)').replace('if (vWP.x > 232.0 && n.y > 0.45)', 'if (false)'); return mode === 'open' ? s.replace('if (gCave > 3.0 && vWP.z < -20.0)', 'if (false)') : s; };
+
 // near: the finely broken mesh round the visitor (rock-near.js), whose relief fades out with the distance
-export function build(ctx, near = false) {
+export function build(ctx, near = false, mode = 'all') {
   shared(ctx);
   const m = new MeshLambertMaterial({ color: 0xffffff });
   return patch(m, {
-    key: near ? 'rock-near' : 'rock', fine: true,
+    key: (near ? 'rock-near-' : 'rock-') + mode, fine: true,
     vHead: `attribute vec2 aSky; attribute float aUp; varying vec3 vA; varying vec3 vN; ${near ? 'attribute vec3 aRelief, aFine; attribute float aHollow; uniform vec2 uNear;' : ''}`,
     vert: near ? 'float nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;\n#ifdef USE_INSTANCING\n vN = normalize(mat3(instanceMatrix) * normal);\n#endif',
     head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} ${POCKET_GLSL} ${HOLE_GLSL} float gWorn = 0.0, gHole = 0.0, gLens = 9.0; vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean, gLow = 0.0;
 ${MOUTH_GLSL}`,
-    color: /* glsl */`{
+    color: without(/* glsl */`{
       vec3 n = normalize(vN); gFace = normalize(cross(dFdx(vWP), dFdy(vWP))); gFace *= sign(dot(gFace, n)); float dH = distance(vWP, ${v3(-16.4, 44.4, 5.2)}), reg = smoothstep(4.6, 3.0, dH); vec3 w = n + 0.8 * (1.0 - reg) * gFace; w = normalize(w); w *= w; w *= w; w *= w; w /= w.x + w.y + w.z; float af, ag, ad, dist = length(vViewPosition), sky = vA.x, cav = vA.y, up = vA.z;
       gF = tri(vWP, w, 0.21, af); if (dist < 46.0) gG = tri(vWP.yzx + 3.1, w.yzx, 0.97, ag), gG.xyz = gG.zxy; else { gG = vec4(0.0, 0.0, 0.0, 0.5); ag = af; } gN = vec4(0.0, 0.0, 0.0, 0.6); if (dist < 14.0 && uNight < 0.95 && (n.y < 0.6 || vWP.y > 46.0)) { gN = mix(gN, tri1(vWP + 1.7, w, 4.3), smoothstep(14.0, 5.0, dist)); } gD = tri(vWP, w, 0.037, ad); float big = texture2D(uTile, vWP.xz * 0.0071 + vWP.y * 0.004).a;
+      if (vWP.x > 232.0 && n.y > 0.45) { vec4 u1 = texture2D(uTile, mat2(0.6, 0.8, -0.8, 0.6) * vWP.xz * 0.087 + 0.2 * big), u2 = texture2D(uTile, mat2(0.83, -0.56, 0.56, 0.83) * vWP.xz * 0.37 + 0.3 * big); af = mix(af, u1.a, 0.72); gF.w = mix(gF.w, u1.b, 0.72); ag = mix(ag, u2.a, 0.65); gG.w = mix(gG.w, u2.b, 0.65); ad = mix(ad, big, 0.5); }   // wide smooth slopes: a second picture at another turn and size, so that no patch comes back in rows
       // the beds: courses of blocks along the strike, dipping to the south-west; only on faces that cut across them
       vec3 bn = vec3(-0.242, 0.94, 0.242); float cut = 1.0 - abs(dot(n, bn)), bc = dot(vWP, bn) + 1.1 * (ad - 0.5), bw = step(0.5, abs(n.x + n.z) * 0.707 / (abs(n.x + n.z) * 0.707 + abs(n.x - n.z) * 0.66 + 0.01));
       float bk = smoothstep(0.05, 0.26, cut) * mix(0.12, 1.0, smoothstep(8.0, 32.0, dist)) * mix(1.0, 0.35, smoothstep(0.5, 0.15, sky)); if (distance(vWP.xz, vec2(11.5, -27.5)) < 15.0) bk *= 0.3; float fd = dot(vWP.xz, vec2(0.712, 0.702)) - 48.6, foot = smoothstep(11.0, 6.0, fd) * smoothstep(-5.0, -2.0, fd) * smoothstep(60.0, 52.0, vWP.y) * smoothstep(24.0, 36.0, vWP.x); bk *= 1.0 - 0.72 * foot; float worn = vWP.x < 82.0 ? 0.0 : smoothstep(82.0, 92.0, vWP.x) * step(vWP.z, -8.0) * smoothstep(7.5, 3.0, vWP.y - 36.0 - 0.155 * (vWP.x - 84.0) + 3.0 * (ad - 0.5)); bk *= (1.0 - 0.92 * worn) * (1.0 - 0.45 * smoothstep(82.0, 96.0, vWP.x) * step(vWP.z, -8.0)); float face = smoothstep(4.0, 12.0, vWP.x) * smoothstep(68.0, 58.0, vWP.x) * smoothstep(-18.0, -25.0, vWP.z) * smoothstep(43.3, 46.3, vWP.y); bk *= 1.0 - 0.72 * face;
@@ -129,24 +139,24 @@ ${MOUTH_GLSL}`,
         c *= mix(1.0, 0.34, smoothstep(-18.1, -16.9, uu + 0.25 * (af - 0.5)) * smoothstep(-15.5, -16.2, uu) * smoothstep(1.1, 0.7, hd));   // the hollow is dark between its two ends (hh-c)
         vec3 ga = ${v3(-15.6, 44.62, 5.12)}, gb = ${v3(-15.75, 45.24, 4.60)}; float gt = clamp(dot(vWP - ga, gb - ga) / dot(gb - ga, gb - ga), 0.0, 1.0); c *= mix(1.0, mix(0.5, 0.12, gt), ins * smoothstep(0.30, 0.12, distance(vWP, ga + (gb - ga) * gt) + 0.05 * (af - 0.5))); }
       diffuseColor.rgb = c;
-    }`,
+    }`, mode),
     normal: /* glsl */`{
       float dist = length(vViewPosition), soft = (1.0 - 0.5 * max(gGreen, gDirt)) * (1.0 - 0.62 * gWorn);
       wn = normalize(vN); wn = normalize(mix(wn, gFace, 0.55 * smoothstep(6.0, 16.0, dist)));   // seen near, the smooth normal; the flat facets only give the far wall its edge
       vec3 g = soft * (gF.xyz * mix(4.2, 5.5, smoothstep(5.0, 60.0, dist)) * (1.0 - 0.75 * gHole) + gG.xyz * 3.4 * smoothstep(46.0, 8.0, dist) * (1.0 - 0.85 * gHole) + gN.xyz * 2.6) + gD.xyz * mix(1.2, 5.0, smoothstep(10.0, 60.0, dist)) + gBed.z * (1.0 - gHole) * (vec3(-0.242, 0.94, 0.242) * gBed.y * 6.0 + vec3(0.5, 0.0, -0.5) * gBed.x * 4.0); g *= 1.0 / (1.0 + 0.30 * length(g) * smoothstep(20.0, 6.0, dist)); vec3 w0 = wn; wn = normalize(wn - (g - wn * dot(g, wn))); gLean = dot(wn - w0, normalize(vec3(uSunDir.x, 0.6, uSunDir.z)));
       normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
     }`,
-    light: /* glsl */`{
-      // deep in the cave no daylight is left: there the visitor's own lamp lights the rock near by
-      if (gCave > 8.0 && vWP.z < -40.0) { float deep = smoothstep(13.0, 23.0, dot(cameraPosition.xz - vec2(23.8, -35.4), vec2(-0.8, -0.6))) * step(cameraPosition.y, 62.0); if (deep > 0.0) { vec3 L = cameraPosition + vec3(0.0, 0.25, 0.0) - vWP; float r2 = dot(L, L); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.92, 0.79) * deep * 1.9 / (1.0 + 0.055 * r2) * (0.12 + 0.88 * max(dot(wn, L / sqrt(r2)), 0.0)) * mix(0.45, 1.0, smoothstep(0.1, 0.8, vA.y)); } }
+    light: without(/* glsl */`{
       float s = vA.x; reflectedLight.directDiffuse *= smoothstep(0.10, 0.30, s); float ao = mix(0.02, 1.0, pow(s, 1.7)) * mix(0.5, 1.0, smoothstep(0.1, 0.9, vA.y));
       reflectedLight.indirectDiffuse *= ao * clamp(1.0 + 0.75 * gLean, 0.35, 1.6) * (1.0 + 1.3 * gLow);   // the brighter side of an overcast sky picks out the grain
       reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.8, 0.56) * uSunCol * 0.036 * smoothstep(0.12, 0.5, s) * (1.0 - s) * 3.0;   // light thrown back by the sunlit rock
+      // deep in the cave no daylight is left: there the visitor's own lamp lights the rock near by
+      if (gCave > 3.0 && vWP.z < -20.0) { float deep = smoothstep(3.0, 7.0, gCave) * smoothstep(10.0, 19.0, dot(cameraPosition.xz - vec2(23.8, -35.4), vec2(-0.8, -0.6))) * step(cameraPosition.y, 62.0); if (deep > 0.0) { vec3 L = cameraPosition + vec3(0.0, 0.25, 0.0) - vWP; float r2 = dot(L, L); reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.95, 0.88) * deep * 1.7 / (1.0 + 0.055 * r2) * (0.12 + 0.88 * max(dot(wn, L / sqrt(r2)), 0.0)) * mix(0.45, 1.0, smoothstep(0.1, 0.8, vA.y)); } }
       if (gHole > 0.0 && uNight > 0.0) reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.55, 0.68, 1.0) * uNight * gHole * 0.30 * smoothstep(1.1, 0.15, gLens);   // by night a little of the sky's light comes through the hole
       // the eye outside, used to the daylight, finds the caves black; inside it opens to them
       if (uNight < 0.97 && s < 0.75 && gCave > -2.5) { float ml = vWP.z < -20.0 && vWP.x < 48.0 ? mouthLight(vWP, wn, vec3(23.8, 48.3, -35.4), vec2(-0.8, -0.6), 230.0, 24.0) * 1.75 * mix(max(0.05, 0.9 * smoothstep(7.0, 3.0, distance(cameraPosition, vec3(11.6, 44.5, -27.0)))), 0.78, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(23.8, -35.4), vec2(-0.8, -0.6)))) * (1.0 + 2.1 * smoothstep(4.5, 2.0, distance(vWP, vec3(11.6, 44.6, -27.6)))) : vWP.z > 14.0 && vWP.x > 34.0 && vWP.x < 72.0 ? mouthLight(vWP, wn, vec3(52.2, 42.0, 18.4), vec2(0.367, 0.93), 62.0, 15.0) * mix(0.1, 1.0, smoothstep(-3.0, 6.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))) : 0.0;
         if (vWP.z > 14.0 && gCave > 0.6) reflectedLight.indirectDiffuse *= mix(1.0, mix(0.22, 1.0, smoothstep(-3.0, 4.0, dot(cameraPosition.xz - vec2(52.2, 19.4), vec2(0.367, 0.93)))), smoothstep(0.6, 2.2, gCave));   // from outside both mouths are black
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.95, 0.86) * (0.45 + 0.55 * uSunCol) * (1.0 - uNight) * ml * 1.35 * smoothstep(0.75, 0.35, s) * mix(0.35, 1.0, smoothstep(0.1, 0.8, vA.y)); }
-    }`,
+    }`, mode),
   });
 }
