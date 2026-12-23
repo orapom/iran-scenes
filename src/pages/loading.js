@@ -2,6 +2,7 @@
 // building the scene (its modules starting, then mount), then the first frames (shaders compiled on the first render)
 // until the canvas shows. Each stage's real time is kept per place in localStorage, so the next visit weighs the stages
 // as they really take; the bar never goes back and reaches 100% only when the scene is drawn. Then it fades in ~300 ms.
+import { firstView } from '../lib/ready.js';
 const L = window.__ld;
 const now = () => performance.now();
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -29,6 +30,7 @@ export async function track(fn) {
   if (hold) r.render = draw;
   // the engine draws in the next animation frame (its callback is asked for before ours); one more and it is on screen
   await frame(); await frame();
+  await firstView();   // writing that stands in the opening view (src/lib/ready.js), a few seconds at most
   e.first = L.got.first = now() - tf;
   finish(true);
   return v;

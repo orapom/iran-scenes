@@ -97,6 +97,8 @@ export function core() {
     const kx = t.w / t.u[0], ky = t.h / t.u[1], by = t.pens.map(() => []); for (const r of records(t)) by[r.q].push(r);
     return { w: t.w, h: t.h, pens: t.pens, L: by.map((r) => (r.length ? layer(shapes(r, kx, ky), 50 * t.h / 1000, !t.s) : null)) };
   }
+  // a far picture (bake/far.mjs): how much ink each of nx * ny places holds, 0..7
+  function grey(t) { const C = reader(t.d), v = new Uint8Array(t.nx * t.ny); for (let j = 0, o = 0; j < t.ny; j++) for (let i = 0; i < t.nx; i++, o++) { const k = ((i ? v[o - 1] : 0) * 8 + (j ? v[o - t.nx] : 0)) * 8; let q = C.bit(k + 1); q = q * 2 + C.bit(k + 2 + q); v[o] = q * 2 + C.bit(k + 4 + q); } return v; }
   const near = (l, x0, y0, x1, y1) => l && x1 > l.b[0] && y1 > l.b[1] && x0 < l.b[2] && y0 < l.b[3];
   // which shapes lie in a rectangle; the stretches [x, x) of a level line that are ink, melted into one another
   function pick(l, x0, y0, x1, y1) { const out = [], m = ++l.turn; l.sh.each(x0, y0, x1, y1, (g) => { for (const k of g) if (l.smark[k] !== m) { l.smark[k] = m; const b = l.S[k].b; if (x1 > b[0] && y1 > b[1] && x0 < b[2] && y0 < b[3]) out.push(l.S[k]); } }); return out; }
@@ -144,5 +146,5 @@ export function core() {
     for (let i = 0; i < s.length; i += 4) { if (used[i >> 2]) continue; const R = []; let e = i; while (e >= 0) { used[e >> 2] = 1; R.push([s[e], s[e + 1]]); e = find(s[e + 2], s[e + 3]); } if (R.length > 2) out.push(R); }
     return out;
   }
-  return { open, field, dist, cover, wide, loops, records, shapes };
+  return { open, field, dist, cover, wide, loops, records, shapes, grey };
 }

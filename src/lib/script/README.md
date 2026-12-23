@@ -36,6 +36,22 @@ On trial, not yet scored well enough for a scene: `worn` (metres, `carved` and `
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
 
+**The first seconds.** The letters need 2 to 8 s in a full scene (the file, the worker, the shader). Until then stands a small far picture that ships with the scene, in the band's own colours, frame and light; the sharp band comes under it
+and it thins out in 0.35 s. Make it beside the packed file, 8 KB for the 14 m of the Verse of Light, 3 KB for a minaret's round:
+```sh
+node src/lib/script/bake/far.mjs src/scenes/<id>/letters/front.js        # -> front.far.js
+```
+```js
+import far from './letters/front.far.js';      // a plain import: it must be there with the first frame
+inscription(ctx, { from: () => import('./letters/front.js'), far, first: true, ... });      // first: a band of the opening view is fetched at once, not when it is first drawn
+```
+Without `far` the band's `material` itself, or its mean colour, stands there, and the page's loading screen waits up to 3 s for a `first` band. `NUR_WHOLE`, `ZALZALA_WEST`, `ZALZALA_EAST` of `drawn.js` have both files in them.
+Measured at the shrine at Shiraz: mean colour of the band in the first frame and 6 s later 80 79 82 / 81 79 83 by night, 126 120 108 / 127 120 108 by day.
+
+**Light on a band by night**: `lit: { from: 'above' | 'below', color: '#ffdca8', strength: 1, out: 0.5, off: 0.35 }`: a strip of lamps along it, `out` metres before the wall, `off` metres beyond its edge. Strong at the near edge, thin at the far one,
+grazing, so joints, cuts and raised letters show; it comes on with the scene's lamps (`uLamp`), nothing changes for a band that does not ask. Over the front at Shiraz (cold floodlights from below, beside c2018):
+`lit: { from: 'below', color: '#cfd8ff', strength: 1.2, out: 1.2, off: 0.9 }`.
+
 **Its file** is made once by `bake/pack.py`, one a place or one a wall:
 ```sh
 python3 src/lib/script/bake/pack.py draw  src/scenes/<id>/letters/front.js nur=nur.draw+vine.draw:1310:6110:3.264:0.68     # drawings: from x to x, metres broad and high
@@ -221,6 +237,8 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24, eighth version: `far` (a first picture that ships with the scene, `bake/far.mjs`), `first` (bands of the opening view), `lit` (lamps along a band by night); the sharp band takes over by a cross-fade. A band with a stone `material` shows that stone
+  until its letters come. Older calls work as before. (`../shrine/glaze.js`: walls of different size now share one shader.)
 - 2026-12-23, seventh version: both minarets read again on two averaged photos (99:7 and 99:8 of the east are now the original's), every fault of six blind readings mended; `bake/shaft.py`; the ground packed as strokes
   (`pack.py`: a leaf is two ends, a bow, a swing and a breadth): the Verse of Light 72 KB instead of 216; `deep` in `inscription()`: a ground soft at its edges, coming and going, in several tones. Older files and calls work as before.
 - 2026-12-23, sixth version: the whole Verse of Light and both minarets' sura 99; ground grown after the photos in three blues (`ground.py grow`; the pens `nur-teal` and `nur-rust` of the stretch became `nur-blue`, `-teal`,

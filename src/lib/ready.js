@@ -16,6 +16,10 @@ export function pending() {
   for (const m of performance.getEntriesByType?.('mark') || []) { const q = /^(.+)-(start|ready)$/.exec(m.name); if (q) on.set(q[1], q[2] === 'start'); }   // (in the order of time)
   return [...waiting.values(), ...[...on].filter(([, w]) => w).map(([k]) => k)];
 }
+// What the opening view itself needs (a written band in it): the page's loading screen stays for these, `most` milliseconds at the longest (src/pages/loading.js)
+const FIRST = new Set();
+export function first(promise) { const p = Promise.resolve(promise).then(() => {}, () => {}).then(() => { FIRST.delete(p); }); FIRST.add(p); return promise; }
+export const firstView = (most = 3000) => (FIRST.size ? Promise.race([Promise.all(FIRST), new Promise((r) => setTimeout(r, most))]) : null);
 // nothing awaited, and still so a little later (one part may ask for the next)
 export function ready() {
   return new Promise((done) => { let calm = 0; const look = () => { calm = pending().length ? 0 : calm + 1; if (calm > 3) done(true); else setTimeout(look, 100); }; look(); });

@@ -22,6 +22,16 @@ function uniforms(b, o) {
 }
 const hook = (m, key, fn) => { const was = m.onBeforeCompile, id = m.customProgramCacheKey.call(m); m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); fn(sh); }; m.customProgramCacheKey = () => `${id}|${key}`; };
 
+// A strip of lamps along a band by night (`lit` of inscription()): one light for every pixel, reckoned from a line `out` metres before the wall and `off` metres above (or below) the band: strong at the near edge, thin at the far one,
+// grazing, so that joints, cuts and raised letters stand out. Real light on the surface: colour, gloss and slope all answer. It comes on with S.U.uLamp; by day it costs one comparison.
+export function lampLook(m, S, o, H) {
+  const up = o.from !== 'below', L = { value: new Vector4(...new Color(o.color ?? '#ffdca8').multiplyScalar(o.strength ?? 1).toArray(), 0) }, P = { value: new Vector4(Math.max(0.05, o.out ?? 0.5), o.off ?? 0.35, H, up ? 1 : -1) }; m.userData.lit = L.value;
+  hook(m, 'lit', (sh) => {
+    sh.uniforms.uLsL = L; sh.uniforms.uLsP = P; sh.uniforms.uLsN = S.U.uLamp;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uLsL, uLsP; uniform float uLsN;').replace('#include <lights_fragment_maps>', `if (uLsN > 0.001) { vec3 lsU = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz) * uLsP.w; float lsD = (uLsP.w > 0.0 ? 1.0 - vMapUv.y : vMapUv.y) * uLsP.z + uLsP.y, lsR = length(vec2(lsD, uLsP.x)); IncidentLight lsI; lsI.visible = true; lsI.direction = (lsU * lsD + nonPerturbedNormal * uLsP.x) / lsR; lsI.color = uLsL.rgb * uLsN * PI * length(vec2(uLsP.y + uLsP.z * 0.5, uLsP.x)) / lsR; RE_Direct(lsI, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); }\n#include <lights_fragment_maps>`);
+  }); return L.value;
+}
+
 // o: W, H (panel, metres), at, scale, ground, ink, layers: [{ color, metal, rough }] under the letters, edge: [colour, metres], frame: [[metres, colour], ...], calm: share of ink from afar, over: colours above the ink; deep: { soft (metres: the edge of the layers under the ink), sink 0..1 (how far they come and go), fade 0..1 (how far the letters' own paint is rubbed off, in brushed streaks), tones: [colour, colour], share }: a ground like old glaze
 export function paintLook(m, b, o) {
   const U = uniforms(b, o), L = b.pens.length, col = (c) => new Color(c.color ?? c), all = o.layers, E = o.edge, F = o.frame ?? [], far = b.far.length, metal = all.some((l) => l.metal != null || l.rough != null), glazed = !!o.glazed;

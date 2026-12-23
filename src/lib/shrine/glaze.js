@@ -4,7 +4,7 @@
 //   glaze(material, S, { w, h, tile: 0.2, joint: 0.0016, tilt: 0.007, vary: 1, chips: 1, relief: 1, gloss: 0.085 })   w, h: metres that uv 0..1 spans
 import { Vector2, Color } from 'three';
 export function glaze(m, S, o = {}) {
-  const f = (v) => Number(v).toFixed(5), T = o.tile ?? 0.2, id = `glaze-${T}-${o.joint ?? 0}-${o.tilt ?? 0}-${o.vary ?? 1}-${o.chips ?? 1}-${o.w}-${o.h}-${o.relief ?? 1}-${o.gloss ?? 0}`;
+  const f = (v) => Number(v).toFixed(5), T = o.tile ?? 0.2, id = `glaze-${T}-${o.joint ?? 0}-${o.tilt ?? 0}-${o.vary ?? 1}-${o.chips ?? 1}-${o.relief ?? 1}-${o.gloss ?? 0}`;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uGlN = { value: S.U.noise }; sh.uniforms.uGlS = { value: new Vector2(o.w ?? 1, o.h ?? 1) }; sh.uniforms.uGlJ = { value: new Color(o.jointCol ?? '#8f887a') };
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>

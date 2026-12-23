@@ -5,29 +5,53 @@
 import { BufferGeometry, Color, DataTexture, Float32BufferAttribute, Group, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector2, Vector3, Vector4 } from 'three';
 import { shrineShared } from '../shrine/context.js';
 import { tileMaterial } from '../shrine/tiles.js';
-import { later } from '../ready.js';
+import { later, first } from '../ready.js';
 import { store } from './light/store.js';
-import { paintLook, cutLook } from './light/look.js';
+import { paintLook, cutLook, lampLook } from './light/look.js';
+import { farSheet, fits } from './light/far.js';
 
 // look: 'tile' glazed 20 cm tiles | 'painted' matt colour on plaster, wood or cloth | 'carved' cut in with a V-shaped chisel | 'raised' standing out of the ground
 // width, height: the written field in metres (default: the text's own size); the text keeps its proportions within 4 % and is never cut off; pad: metres round it; frame: [[metres, colour], ...] from the outside in
 // ink, signs, under: { <pen>: colour or { color, metal, rough } }, edge: [colour, metres], ground, tile: metres; carved and raised: depth, bevel, material (the stone itself; else `ground` as its colour), ink laid in the cut, worn: metres the edges have crumbled
 // deep: { soft, sink, tones, share } a ground like old glaze: the layers under the letters soft at their edge and coming and going, the ground itself in several tones (look.js; tile and painted)
 // radius: metres, a band that runs round a shaft (seen from outside; below 0: from inside); part: [from, to] in shares of the text's length (one side of a room); fallback size: w, h where width, height are left out
+// far: the text's small far picture (bake/far.mjs: `import far from './letters/front.far.js'`), shown from the first frame until the letters have come; without it the band's mean colour, or its own `material`, stands there
+// first: true  a band of the opening view: fetched at once, not when it is first drawn, and, when it has no `far`, the page's loading screen waits for it (3 seconds at most)
+// lit: { from: 'above' | 'below', color, strength 1, out 0.5, off 0.35 }  a strip of lamps along the band by night: `out` metres before it, `off` metres beyond its edge; it comes on with the scene's lamps
 export function inscription(ctx, o) {
   const G = new Group(), near = o.near ?? 45, look = o.look ?? 'tile', state = { asked: false, dead: false }; G.name = 'inscription'; G.userData.text = o.id;
-  const pad = o.pad ?? 0, frame = o.frame ?? [], rim = pad + frame.reduce((a, b) => a + b[0], 0), S = shrineShared(ctx), quick = o.wait === false; let done, made = null; G.userData.ready = new Promise((r) => { done = r; });
+  const pad = o.pad ?? 0, frame = o.frame ?? [], rim = pad + frame.reduce((a, b) => a + b[0], 0), S = shrineShared(ctx), quick = o.wait === false, pic = fits(o.far?.[o.id] ?? (o.far?.d ? o.far : null), (o.width ?? 1) / (o.part ? o.part[1] - o.part[0] : 1), o.height ?? 1) ? o.far[o.id] ?? o.far : null; let done, made = null; G.userData.ready = new Promise((r) => { done = r; });
   if (!(o.width && o.height)) { G.userData.pending = true; load(); } else stand();
-  function stand() { const W = o.width + 2 * rim, H = o.height + 2 * rim, m = new Mesh(strip(W, H, 0, 1, o.radius), new MeshStandardMaterial({ color: mean(), roughness: look === 'tile' ? 0.3 : 0.9 })); m.receiveShadow = true; m.onBeforeRender = (r, s, cam) => { state.cam = cam; if (state.asked) return; m.getWorldPosition(P0); const d = P0.distanceTo(P1.setFromMatrixPosition(cam.matrixWorld)) - Math.hypot(W, H) / 2; if (d < near) load(); }; G.add(m); made = m; }
+  function stand() {
+    const W = o.width + 2 * rim, H = o.height + 2 * rim, m = new Mesh(strip(W, H, 0, 1, o.radius), plain(W, H)); m.receiveShadow = true; G.add(m); made = m; if (o.first) load();
+    m.onBeforeRender = (r, s, cam) => { state.cam = cam; dusk(m.material); if (state.asked) return; m.getWorldPosition(P0); const d = P0.distanceTo(P1.setFromMatrixPosition(cam.matrixWorld)) - Math.hypot(W, H) / 2; if (d < near) load(); };
+  }
+  function dusk(m) { if (!m.userData.shrineEnv || o.material) return; const n = S.U.uNight.value; m.envMap = n > 0.5 ? S.env.night : S.env.day; m.envMapIntensity = (o.env ?? 0.8) + (0.5 - (o.env ?? 0.8)) * n; }      // glaze mirrors the day or the night
+  // what stands there until then: glazed as the band will be, the stone or cloth itself, or its mean colour
+  function plain(W, H) {
+    const cut = look === 'carved' || look === 'raised', map = pic && !o.material?.map ? farSheet(pic, { ...o, look, ...(o.material ? { ground: '#ffffff' } : {}) }, { W, H, rim, part: o.part }) : null; let m;
+    if (o.material && (cut || map || o.material.map)) { m = o.material.clone(); m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.userData = o.material.userData; if (map) m.map = map; }
+    else if (map && look === 'tile') m = tileMaterial(S, map, null, { rough: o.rough ?? 0.16, env: o.env ?? 0.8, glaze: o.tile === 0 ? null : { w: W, h: H, tile: o.tile ?? 0.2, ...(o.glaze ?? {}) } });
+    else m = new MeshStandardMaterial({ color: map ? '#ffffff' : mean(), map: map ?? (o.lit ? white() : null), roughness: look === 'tile' ? 0.3 : o.rough ?? 0.9 });
+    if (o.lit) lampLook(m, S, o.lit, H); return m;
+  }
   function mean() { const c = new Color(o.ground ?? '#cfc6b4'); if (look === 'tile' || look === 'painted') c.lerp(new Color(o.ink?.color ?? o.ink ?? '#f3efe2'), o.calm ?? 0.28); return c; }
   function load() {
     state.asked = true; const p = Promise.resolve(typeof o.from === 'function' ? o.from() : o.from).then((m) => { const T = m.default ?? m, t = T[o.id ?? Object.keys(T)[0]]; if (!t) throw new Error(`script: no text "${o.id}"`); return t; });
-    const all = p.then(async (t) => { const s = store(ctx.renderer), q = await s.open(t); if (state.dead) return; await Promise.all(raise(s, t, q)); }).then(() => done(G), (e) => { console.error('inscription', o.id, e); done(G); }); if (!quick) later(all, `inscription ${o.id ?? ''}`);
+    const all = p.then(async (t) => { const s = store(ctx.renderer), q = await s.open(t); if (state.dead) return; await Promise.all(raise(s, t, q)); }).then(() => done(G), (e) => { console.error('inscription', o.id, e); done(G); }); if (!quick) later(all, `inscription ${o.id ?? ''}`); if (o.first && !pic) first(all);
   }
   function raise(s, t, q) {
     const w = o.width ?? t.w * (o.part ? o.part[1] - o.part[0] : 1), h = o.height ?? t.h, x0 = (o.part?.[0] ?? 0) * t.w, tw = (o.part ? o.part[1] - o.part[0] : 1) * t.w, k = Math.min(w / tw, h / t.h), sx = Math.min(w / tw, k * 1.04), sy = Math.min(h / t.h, k * 1.04), W = w + 2 * rim, H = h + 2 * rim, ox = rim + (w - tw * sx) / 2, oy = rim + (h - t.h * sy) / 2, n = Math.max(1, Math.ceil(W / 9)), wait = [];
     for (let i = 0; i < n; i++) wait.push(panel(s, t, q, { W, H, a: i / n, b: (i + 1) / n, ox, oy, sx, sy, x0, tw }));
-    if (made) { const old = made; made = null; Promise.all(wait).then(() => { G.remove(old); old.geometry.dispose(); old.material.dispose(); }); } return wait;
+if (made) { const old = made; made = null; Promise.all(wait).then(() => go(old)); } return wait;
+  }
+  // the sharp band is there, under the first picture: that one thins out over it, so nothing flashes
+  function go(old) {
+    const end = () => { G.remove(old); old.geometry.dispose(); if (old.material.map && pic) old.material.map.dispose(); old.material.dispose(); state.veil?.dispose(); }; if (ctx.STILL || state.dead || !state.veil) return end();
+    old.material = state.veil; old.receiveShadow = false; old.renderOrder = 1; let t0 = 0; old.onBeforeRender = () => { dusk(state.veil); const n = performance.now(); t0 ||= n; state.veil.opacity = Math.max(0, 1 - (n - t0) / 350); if (n - t0 > 350 && !state.ended) { state.ended = true; setTimeout(end); } };
+  }
+  function veil() {      // the first picture's material once more, see-through; made with the band's, so that no frame waits for its shader
+    if (state.veil || !made || ctx.STILL) return; const a = made.material, m = a.clone(); m.onBeforeCompile = a.onBeforeCompile; m.customProgramCacheKey = a.customProgramCacheKey; m.userData = a.userData; m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; state.veil = m; return m;
   }
   function panel(s, t, q, d) {
     const pw = (d.b - d.a) * d.W, px = d.a * d.W, f0 = Math.max(0, (px - d.ox) / d.sx), f1 = Math.min(d.tw, (px + pw - d.ox) / d.sx), cut = look === 'carved' || look === 'raised', pens = [], layers = [], far = [], at = []; if (f1 <= f0) return Promise.resolve();
@@ -39,17 +63,20 @@ export function inscription(ctx, o) {
     if (o.material) { m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey; m.userData = o.material.userData; } else if (cut) { m.color.set(o.ground ?? '#cfc6b4'); if (o.ink?.rough != null) { m.envMap = S.env.day; m.userData.shrineEnv = true; } }
     const keep = !!m.map && look !== 'tile'; m.map ??= white(); const at2 = [d.ox + f0 * d.sx, d.oy];
     const L = { W: d.W, H: d.H, at: at2, scale: [d.sx, d.sy], ground: o.ground ?? '#1d2560', layers, edge: o.edge, frame, calm: o.calm, map: keep, glazed: look === 'tile', proud: o.proud, deep: o.deep, depth: look === 'carved' ? -depth : depth, bevel, ink: cut ? o.ink : null, shade: o.shade, shift: o.shift, worn: o.worn, grain: cut && ((!o.material && o.grain !== 0) || o.worn) ? { noise: S.U.noise, rough: o.material ? 0 : o.grain ?? 1 } : null };
-    const U = cut ? cutLook(m, b, L) : paintLook(m, b, L), mesh = new Mesh(strip(d.W, d.H, d.a, d.b, o.radius), m); mesh.receiveShadow = true; mesh.castShadow = o.castShadow ?? false; mesh.name = `inscription ${o.id ?? ''}`; let t0 = 0;
+    const U = cut ? cutLook(m, b, L) : paintLook(m, b, L), mesh = new Mesh(strip(d.W, d.H, d.a, d.b, o.radius), m), over = !!made; if (o.lit) lampLook(m, S, o.lit, d.H); mesh.receiveShadow = true; mesh.castShadow = o.castShadow ?? false; mesh.name = `inscription ${o.id ?? ''}`; let t0 = 0;
     b.wake = ctx.STILL ? redraw : null;
-    b.setFar = (tex, texel) => { U.uInB.value = tex; U.uInM.value.w = texel; if (!U.uInY.value) t0 = performance.now(); if (ctx.STILL) U.uInY.value = 1; };
-    mesh.onBeforeRender = (r, sc, cam) => { if (m.userData.shrineEnv && !o.material) { const n = S.U.uNight.value; m.envMap = n > 0.5 ? S.env.night : S.env.day; m.envMapIntensity = (o.env ?? 0.8) + (0.5 - (o.env ?? 0.8)) * n; } watch(s, b, mesh, cam, r, at2, d); if (t0) { const v = Math.min(1, (performance.now() - t0) / 350); U.uInY.value = ctx.STILL ? 1 : v; if (v === 1) t0 = 0; } };
+    b.setFar = (tex, texel) => { U.uInB.value = tex; U.uInM.value.w = texel; if (ctx.STILL || over) U.uInY.value = 1; else if (!U.uInY.value) t0 = performance.now(); };
+    mesh.onBeforeRender = (r, sc, cam) => { dusk(m); watch(s, b, mesh, cam, r, at2, d); if (t0) { const v = Math.min(1, (performance.now() - t0) / 350); U.uInY.value = ctx.STILL ? 1 : v; if (v === 1) t0 = 0; } };
     m.addEventListener('dispose', () => { if (!b.gone) s.drop(b); }); mesh.userData.band = b;
     return new Promise((ok) => { b.come = async () => {      // the shader is made beside the page's thread first, so that no frame waits for it
         if (state.come?.has(b)) return; (state.come ||= new Set()).add(b); let root = G; while (root.parent) root = root.parent;
-        try { await Promise.race([ctx.renderer.compileAsync(mesh, state.cam ?? ctx.camera, root.isScene ? root : ctx.scene), new Promise((r) => setTimeout(r, 4000))]); } catch { /* it is made when first drawn, then */ }
+        const v = veil(), both = v ? new Group().add(new Mesh(mesh.geometry, v)) : null, sc = root.isScene ? root : ctx.scene; if (both) ctx.renderer.compileAsync(both, state.cam ?? ctx.camera, sc).catch(() => {});
+        try { await Promise.race([ctx.renderer.compileAsync(mesh, state.cam ?? ctx.camera, sc), new Promise((r) => setTimeout(r, 4000))]); } catch { /* it is made when first drawn, then */ }
         if (!state.dead) G.add(mesh); b.wake?.(); ok();
-      }; s.seen(b, o.width ? 60 : 200); });
+      }; s.seen(b, o.width ? eye(d) : 200); });
   }
+  // how large the band is seen by the page's camera, so that a band of the opening view gets its far picture right the first time
+  function eye(d) { const c = state.cam ?? ctx.camera; if (!o.first || !c?.isPerspectiveCamera) return 60; let root = G; while (root.parent) root = root.parent; if (!root.isScene) return 60; G.updateWorldMatrix(true, false); c.updateWorldMatrix(true, false); G.getWorldPosition(P0); const l = Math.max(1, P0.distanceTo(P1.setFromMatrixPosition(c.matrixWorld))); return c.projectionMatrix.elements[5] * ctx.renderer.domElement.height / 2 / l; }
   // a place of the panel (metres from its upper left corner) in the group's own space
   function spot(x, y, W, H, v) { if (!o.radius) return v.set(x - W / 2, H / 2 - y, 0); const a = (x - W / 2) / o.radius; return v.set(Math.sin(a) * o.radius, H / 2 - y, (Math.cos(a) - 1) * o.radius); }
   function watch(s, b, mesh, cam, r, at2, d) {
@@ -67,7 +94,7 @@ export function inscription(ctx, o) {
     const n = Math.max(2, Math.ceil((b - a) * W / Math.abs(R) / 0.06)), p = [], N = [], uv = [], ix = [], v = new Vector3(); for (let i = 0; i <= n; i++) { const s = a + (b - a) * i / n, an = (s - 0.5) * W / R; for (const y of [0, H]) { spot(s * W, y, W, H, v); p.push(v.x, v.y, v.z); N.push(Math.sin(an), 0, Math.cos(an)); uv.push(s, 1 - y / H); } if (i < n) { const q = i * 2; ix.push(q, q + 1, q + 3, q, q + 3, q + 2); } }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g;
   }
-  G.userData.dispose = () => { state.dead = true; G.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); };
+  G.userData.dispose = () => { state.dead = true; G.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); state.veil?.dispose(); };
   G.userData.applyColors = (col, night, sky) => { S.setNight(night, sky); };
   return G;
 }
