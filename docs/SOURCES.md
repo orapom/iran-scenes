@@ -42,6 +42,10 @@ Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed unde
 | Iranian cultural-heritage organisation pages and conservation reports (Persian) | restoration history, measured drawings |
 | Internet Archive (archive.org) | old books and travellers' plates, out-of-print surveys |
 
+Old excavation reports in full (from Bishapur, 23 Dec 2026):
+- repo.library.stonybrook.edu: open PDFs of old excavation reports with plans and plates (Bishapur I and II, Qasr-i Abu Nasr).
+- irangazetteer.ucla.edu: plans from such reports in good size, with an entry and bibliography for each site.
+
 ## Written descriptions (owner, 22 Dec 2026: use them for every place, beside photos and encyclopedias)
 | Source | Used for |
 |---|---|
@@ -54,6 +58,8 @@ Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose
 How: note in NOTES.md the author, title, date of the visit, edition and page or URL, in your own words (a short quotation at most), and mark each fact
 *seen by the writer*, *hearsay* or *our inference*. Convert old measures (gaz, zar', farsakh, foot) and say how. A text shows its own time: use it for the
 era it describes, never for "today"; where text and photo or plan disagree, the photo or plan of the same date wins. Never cite a passage you have not read.
+
+- shamela.ws: the Arabic geographers (Muqaddasi, Istakhri, Ibn Hawqal and others) page by page, with the edition's page numbers to cite.
 
 ## Geography and terrain
 | Source | Used for |

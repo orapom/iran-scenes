@@ -71,6 +71,11 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
   one date for the complete state; give every map entry and every part a row with its date, page and grade in NOTES.md ("The complete state, dated"); let
   a small script check that no map id or part id is without a row.
 
+## Is there enough evidence for another state? (23 Dec 2026, from Bishapur's Islamic period)
+- Before a reconstruction is begun, count by rays what its opening view would show, and grade each share by its evidence (A measured, B read off photos, C concluded, D assumed). At
+  Bishapur only 2-3 % of the picture was well attested among the buildings, so the third state was not built; the study stays in the place's folder, with the source still unread.
+- Give the study to an independent reader without telling the verdict: ten corrections came from one round.
+
 ## Small lessons from the scenes
 - **Cloudy dark blotches on a tiled wall by day** (23 Dec 2026, Alaeddin Hossein shrine): thin brass, such as lamp chains, merged into one mesh smears in the
   shadow map. Leave that mesh out of the shadow pass (`castShadow = false`); nobody misses the shadow of a chain.
