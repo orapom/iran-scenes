@@ -365,7 +365,7 @@ function makeDriver(clock, st, P) {
       // the dome's uniforms
       const U = sMat.uniforms;
       U.sunDir.value.copy(draw.sun); U.moonDir.value.copy(draw.moon); U.sunUp.value = sunUp * (1 - air.night);
-      U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = sa > -4 ? sunLens : lens;
+      U.sunK.value = air.sunK; U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = sa > -4 ? sunLens : lens;
       U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; U.hazeK.value = hazeNow; U.city.value = dk.city * air.night;
       U.keep.value = keep ? 1 : 0; if (keep) U.keepGlow.value.set(1, 0.945, 0.84).lerp(tmpC.copy(col.moon), air.night);
     },
