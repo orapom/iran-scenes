@@ -37,3 +37,17 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | outline-1-bank-270 | city-outline | complete | day | 214, -357 | 1.65 | 114 | -3 | 38 | p1-fig6, p1-fig9 |
 | outline-2-bend-270 | city-outline | complete | day | -219, -512 | 1.65 | 222 | -6 | 50 | p1-fig9, b003 |
 | outline-3-above-270 | city-outline | complete | day | -150, -200 | abs 905 | 0 | -89.5 | 60 | p1-fig9, p1-fig7 |
+| surr-1-set-day | columns-surroundings | today | day | opening view | | | |  | b010, b023 |
+| surr-2-from-n-day | columns-surroundings | today | day | -0.4, -11.5 | 1.65 | 178 | 4 | 58 | b041, b106 |
+| surr-3-from-se-day | columns-surroundings | today | day | 10, 13 | 3.6 | 322 | -6 | 60 | f339, b070 |
+| surr-4-above-day | columns-surroundings | today | day | 1, 0 | abs 72 | 0 | -89.5 | 50 | p2-plan9, sat-cols |
+| surr-5-bath-day | columns-surroundings | today | day | 5.2, -13.6 | 1.65 | 325 | 4 | 62 | p2-sketch1, f280 |
+| surr-1-set-night | columns-surroundings | today | night | opening view | | | |  |  |
+| surr-1-set-270 | columns-surroundings | complete | day | opening view | | | |  | b010, p2-plan9 |
+| surr-2-from-n-270 | columns-surroundings | complete | day | -0.4, -11.5 | 1.65 | 178 | 4 | 58 | b041 |
+| surr-4-above-270 | columns-surroundings | complete | day | 1, 0 | abs 72 | 0 | -89.5 | 50 | p2-plan9 |
+| bath-1-first-room-day | columns-bath | today | day | -1.25, -18.9 | abs 2.6 | 128 | -18 | 84 | p2-sketch1, f280 |
+| bath-2-from-above-day | columns-bath | today | day | -1.5, -25 | abs 6.2 | 160 | -28 | 60 | p2-sketch1, p2-plan9 |
+
+The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
+`columns-bath`: the bath from inside, made in that pass, so without a score before it.

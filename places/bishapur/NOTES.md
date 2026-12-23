@@ -26,7 +26,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 ## Camera and skyline
 | Fact | Value | Source |
 |---|---|---|
-| Camera | x -19.85, z -2.44, eye 4.0 m; heading 81°, pitch +2.5°, horizontal fov 63° | elevation skyline laid over photo b010 (build log 2026-12-20) |
+| Camera | x -19.85, z -2.44, eye 5.4 m; heading 81°, pitch +0.9°, horizontal fov 63° (eye 4.0 m, pitch +2.5° until 23 Dec 2026) | elevation skyline laid over photo b010 (build log 2026-12-20); its height: b010's camera solved on the columns and plan 9, 5-6 m over the paving (columns-surroundings pass 1) |
 | Camera distance | 20 m (15 m until columns pass 1): in b010 shaft + capital fill 0.45 of the frame height | b010 (columns pass 1, 2026-12-20) |
 | Phone heading | 92° | `src/scenes/bishapur.js` |
 | Sun / moon | bearing ~102°, ~17.5° up (spring morning ~7:40); b010 itself is in evening light | build log 2026-12-20 (plan) |
@@ -47,6 +47,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | Upper step | 1.95 m square, 0.47 m high | b106, b041 (read 1.8 m in pass 2, 2.0 m in pass 5) |
 | Lower step | 2.6 m square, 0.5 m high (pass 5 read 2.75 × 0.55 m; not yet changed) | b106, b041 |
 | Platform | one under both, 0.27 m high, ~7.0 × 3.3 m | b106, b041, b070 |
+| Bearing of the pair | 51.6° (45° in the scene until 23 Dec 2026) | plan 9 laid on the satellite picture; b010's spacing gives 52.3° |
 | Column centres | 3.2 m apart on a SW-NE line; lower steps 0.6 m apart, upper 1.25 m | b106, b041 |
 | Total height | ~8.6 m (sum of the above); one article gives ~9 m; Wikipedia's "37 m" is a typo | https://www.kavehfarrokh.com/arthurian-legends-and-iran-europe-links/the-ancient-sassanian-city-of-bishapur |
 | Date | AD 266, from the inscription (year 24 of Shapur I) | https://irangazetteer.humspace.ucla.edu/catalogue/bishapur-%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1/ |
@@ -56,13 +57,29 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 ## City ruins
 | Fact | Value | Source |
 |---|---|---|
-| Date of the rooms round the columns | Islamic period, some 2 m over the Sasanian level (the complete state still builds rows on them as Shapur's: part columns-surroundings) | plan 9 of the conservation article (AUDIT of 23 Dec 2026) |
-| Excavated rooms round the columns | narrow parallel rooms ~2-2.5 m wide inside, 6-8 m long, long axes at bearing ~60-70°, walls ~0.9-1 m | satellite z18 with a 5 m grid; b010 (city pass 1, 2026-12-21) |
-| Near wall heights | 1.5-2.6 m; thickness 0.9-1.4 m | b041, b049, b057, b010 |
-| Field over the dug floors | ~1.4 m higher (wall 2.2 m from the floor, grass at 0.6-0.8 of its height) | b041, b023 (city pass 2) |
-| Vault | barrel, 2 m span, springing 1.2 m, ~6.5 m long; door sill 0.55 m, head 1.6 m, width ~0.75 m | b041, b023, scaled from the 0.70 m column foot |
+| Date of the rooms round the columns | Islamic period, some 2 m over the Sasanian level: they stand in today's state only | plan 9 of the conservation article (P2) |
+| Their plan, heights and depth | see "Round the columns" below; the earlier reading (seven regular rows, field 1.4 m over the floors) was wrong | P2 |
 | Rubble walls | pale limestone rubble 0.10-0.6 m in rough courses in gypsum-and-earth mortar | b049, b057, f279, b041 |
 | North rampart | half-round towers ~7-8 m across every ~11-12 m | satellite z18; b021, f182 |
+
+## Round the columns
+Plan 9 of P2 (measured 1998) is the base: `rooms/plan.js` keeps its own picture points, 27.5 to the metre. Grades: A measured there, B read off photos or the satellite picture, D assumed.
+| Fact | Value | Source |
+|---|---|---|
+| Plan on the ground | long side at bearing 51.6°, scale within 2 %, columns 1.6 m from the map node | plan 9 correlated with the satellite picture z18 (its own walls against bright and dark), B |
+| Check | cameras of b010, b023 and f339 solved on ten column and platform points (4-12 px of 1500); the plan's corners then fall on the photos' corners within ~10-25 px | B |
+| Platform | 6.5 x 3.2 m on the plan (652 x 327 cm, P1 fig. 11); the scene's is 7.0 x 3.3 (part column-base) | A |
+| Rooms | some 35 in five groups; the W house's walls run 6° off the pair's line, the S building's square to it, the NE walls 4° off; walls 0.45-1.1 m | plan 9, A |
+| Field over the paving | ~2.9 m | wall tops flush with the field in b010, b023, B |
+| Wall tops over the paving | E block 2.4-3.6 m, low NE walls 1.6-2.4, W house 1.5-2.4, bank of the S lane ~3, room by that lane ~1-1.5 | b010, b023, f339 at the plan's points, B; walls no photo shows: D |
+| Floors | level round the columns, 0.9 m at the NE rooms, the S lane up to 1.45 at the vault, S building 1.55 | b010, b023, B; the rest D |
+| Vaulted room | plan (740-827, 1023-1092), 3.2 x 2.5 m; the round-headed hole in its front 0.76 m wide, sill 2.1, crown of the mound 3.6 m over the paving | plan 9, A; b023, b041, B; its floor D |
+| Bath | rooms 2.5 x 2.7 and 2.8 x 2.7 m; niches 1.1-1.6 m wide, 0.6-0.95 deep; two smoke pipes in the wall between; floor of square tiles on 4 x 4 brick piers and slanting tiles | plan 9, sketch 1, A; heights, tile size and how much of the floor lies open today D |
+| Ovens or jars | ten circles 0.6-0.7 m; which they are the plan does not say | A; form D |
+| Rows N of the plan | ten rooms along the lane, pitch 2.4-3.6 m, 5.2 and 8.6 m long | satellite picture, to ~1 m, B; heights D |
+| Two digs farther N | pale ground 27 x 25 m at (65,-170) and ~13 m at (128,-154), only a few wall lines readable | satellite picture, B; no more is built |
+| Spoil heap NW | crest ~5 m over the paving, its face to the court rough stone | b070, f339, b079, B |
+| 270 | none of these rooms: an open square. What stood round it and its size are not known; 57 x 53 m is where the street grid's blocks leave off (D) | P2, P1 |
 
 ## Palace quarter and Temple of Anahita
 | Fact | Value | Source |
@@ -167,13 +184,11 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Towers elsewhere | every ~36 m | D |
 | Moat | on the sides away from the river; SW and SE of the wall, some 40 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; P1 fig. 9 and satellite, B; depth D |
 | Gates | four are named; NW at the head of the ancient bridge on the columns' axis (P1, B), SW at the track (B), SE assumed (P1: nothing is known there), the opening in the N rampart is a postern (Livius), not one of the four; every gate's form D | Wikipedia, A; P1; OpenStreetMap |
-| Vaulted rows | today's dug rooms (see City ruins), roofed at 3.3 m, parapet to 3.7 m, vault springing 1.75 m | plan B; heights D |
+| Square round the columns | open; no building of 270 is known there (the rooms dug are later) | P2; size D |
 | Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
 | Date palms | among the gardens' trees; no source read here names them for Bishapur itself | D |
 | House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |
-| Left out | the first two rooms of the inner SW row (they would hide the monument from the set view) | scene choice |
 
-- **Fronts of the vaulted rows** (pass 2): heights 3.1-3.85 m, lintels, reed mats, piers, upper chambers and the goods before the doors are all D; only the rooms' plan is B.
 - **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
 - **Wall line on the river side** (city-outline pass 1, 23 Dec 2026): 15 m behind the edge of the real bank; before, both were up to ~335 m off.
 
@@ -246,7 +261,7 @@ describes it. It is modelled after the colossal statue of Shapur I in his cave ~
 | Beard | short and full, moustache; no ring seen | b065, b092 |
 
 - **In the scene:** the same proportions at 2.5 m to the crown's rim, 3.0 m with the globe, chosen to fit the pedestal's ~1.1 x 1.0 m block (D). Limestone throughout, the globe too (D).
-- **Facing** NW, out between the columns: the vaulted rooms stand ~3 m behind it on the SE, the open square lies NW (D).
+- **Facing** NW, out between the columns: the direction is assumed (D).
 
 ## Colours
 | Fact | Value | Source |

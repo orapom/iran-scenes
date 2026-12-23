@@ -1,3 +1,4 @@
+// (Not in the scene since 23 Dec 2026: the rooms round the columns are of Islamic times, so they do not stand in 270; its cloths' dyes are used elsewhere.)
 // The rows of narrow vaulted rooms round the columns, whole: each room ~2.1 m wide and 6-8.5 m long under a barrel vault, 0.9 m
 // walls between, a door in one end, a flat terrace on top; where the digs found them, one of their vaults still stands
 // (b041, b023; dig.js has their plan). Today's stumps of the same walls are in ../city.js. Their use is unknown, their

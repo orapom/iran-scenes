@@ -190,6 +190,7 @@ function* build(ctx) {
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
       RB.applyColors(col, night, K.gorge);
       SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8);
+      if (!whole) CITY.userData.rooms.mat.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.32 * (1 - night)).lerp(K.moon, 0.035 * night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },
   };

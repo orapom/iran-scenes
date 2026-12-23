@@ -4,6 +4,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The ruins round the columns after the measured plan, and an open square in 270 (columns-surroundings, pass 1)
+Seven regular rows of rooms stood round the columns, in both states. A plan measured in 1998 (P2, plan 9) shows what is really there, and that it is of Islamic times.
+- **Today** (new folder `rooms/`): some 35 rooms in five groups at their true, crooked places, 110 walls, the stepped lane, the S lane with its niches, ten clay ovens, ten more rooms N of the plan off the satellite picture, and the few wall lines that can be read of two digs farther N. The small regular rows that
+  had been made up in the field beyond are gone.
+- **Depth** (`dig.js`): the digs lie ~3 m under the field, not 1.4. Wall tops and floors were read off three photos whose cameras were solved on the plan. The ground there has a patch of its own at 0.5 m; the court is pale grit, the spoil heap in the NW stands.
+- **Bath by the columns** (`rooms/bath.js`): two rooms with niches under pointed heads, smoke pipes, a tiled floor on brick piers, half open in the first room, the broken start of the vaults.
+- **Vaulted room** (`rooms/vault.js`): a low mound with a round-headed hole looking down the lane, in its true place; before a neat tunnel right behind the columns.
+- **Masonry** (`rooms/walls.js`, `rubble-tex.js`): field stones and split stone of all sizes in thick mortar, faces that bulge, broken tops and ends with loose stones and grass; before squared blocks in rows.
+- **The pair of columns** turned from bearing 45 to 51.6 degrees (plan on the satellite picture; b010 gives 52.3). **The set view's eye** went up from 4.0 to 5.4 m (b010's camera stands 5-6 m over the paving, and the field is higher now); place and heading as before.
+- **270**: none of these rooms. The columns stand in an open square; what stood round it is unknown and nothing is made up for it, its size is assumed, and the map says so. Well, people and animals of the square stay (assumed, as before); the shop rows with their goods and mats are gone from it.
+- **Site map:** 50 entries round the columns instead of 7, room by room, all open on a click; the two N digs built as far as their lines can be read.
+- Tested: 54 of 54 map jumps round the columns in both states, all others too (100 entries); on foot: court, all lanes, ramp, the room by the lane, the S building, one room of the W house, the bath's long room and back room. Rooms closed on the plan have no way in; the bath's two main rooms and the vaulted room are too
+  tight for the walker and are reached from the map. Switch today / complete: the place is kept, but one is lifted or lowered with the ground where today's field lies over the old level (the checking tool calls 2.5 m of that bad). Console clean; phone, plain pixels, night looked at.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-0751-opus-before.md`, `-0837-`, `-0906-`, `-0924-` and `reviews/2026-12-23-0944-opus-after.md` (as it ships). Realism/accuracy, before, then the four after: columns-surroundings today 4.5/4.5, 5/6, 5.5/6, 5/6, **5.5/6**; complete 4.5/4, 4.5/5, 4.5/5, 4.5/5, **5/5.5**;
+  columns-bath (new) 4/5, 4/5, 3.5/4.5, **4/5**; whole today 5/5.5, 5.5/5.5, 5.5/6, 5/6, **5.5/6**; whole complete 4.5/4.5, 4.5/4.5, 4.5/5, 4.5/5, **5/5**.
+- **Done differently:** the plan was laid on the satellite picture by a program, not by eye; then photos were solved as cameras on it, which gave heights no plan has. The first round, which put the plan and the depth right, brought most. Single stones set on the bath's faces were scored lower and were taken out again.
+- **Left, worst first:** the walls' relief flat from 2-5 m and one kind of masonry for all (b041 has coursed squared stretches and bare mortar core too); the bath as thin walls, not sunk in a slumped mass of earth, its arches streaked inside (f280); the spoil heap without its high stone face and broken end (b070); platform and
+  steps too high and loose-jointed (part column-base); the field beyond the digs bare from the ground.
+- After the last review only the small and far loose stones got fewer faces (0.45 million triangles less in the set view); compared by eye, no difference seen.
+- **Frame time:** no slower that can be measured; the scene builds about 0.8 s longer (numbers in the README).
+
 ## 2026-12-23: The river and the city's edge (city-outline, pass 1)
 The river W of the museum was drawn up to ~335 m from its real course, so the city lacked its whole north-west bulge. River, bank, wall and map now follow the satellite picture and the published survey plan.
 - **River** (new folder `bank/`): the course traced on the satellite picture (z18), with its pale gravel bed, 15 to 130 m wide, a low green terrace at the N bend and the far bank; down the plain to x -1900 as well.

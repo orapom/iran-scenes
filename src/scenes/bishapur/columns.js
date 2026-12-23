@@ -15,6 +15,7 @@ import { loadSculta, loadWhole, hasWhole, scultaGeometry } from './sculta/load.j
 import { kingStatue } from './statue.js';
 import { loadStatue } from './sculta/load.js';
 import { groundY } from './site.js';
+import { AXIS } from './rooms/plan.js';
 
 // opened in the complete state: its capitals are fetched along with the rest, so they are usually there for the first frame
 if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) { loadWhole().catch(() => {}); loadStatue().catch(() => {}); }
@@ -29,7 +30,7 @@ export const meta = {
 };
 let W = 1;   // the weathering: 1 today, a trace when complete
 
-export const PAIR = { axis: Math.PI / 4, half: 1.6 };   // SW-NE, half the distance between the centres
+export const PAIR = { axis: AXIS, half: 1.6 };   // SW-NE, bearing 51.6 (rooms/plan.js: the measured plan on the satellite picture; it stood at 45 until 23 Dec 2026), half the distance between the centres
 export const H = { plat: 0.27, step1: 0.5, step2: 0.47, base: 0.51, shaft: 6.2, cap: 0.74 };
 
 // small deterministic 3D value noise (for the stone's damage; same position -> same offset, so shared edges stay shut)

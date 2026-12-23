@@ -1,11 +1,6 @@
-// The city's ruins as they stand. Round the columns: the excavated blocks of narrow parallel rooms seen on the
-// satellite picture (geo/sat18_cols_zoom.jpg: rooms ~2 m wide inside, 6-8 m long, long axes at bearing ~70, walls
-// ~0.9 m) E, N and SW of the columns, with the open trodden ground round the monument; one room in the E block keeps
-// its barrel vault, a small dark arched door at its W end (b041, b023). The near walls are built stone by stone:
-// pale limestone rubble, rounded and angular, in rough courses proud of a grey gypsum-and-earth mortar core (b049,
-// b057, b041), their tops broken in steps with stones lying loose on them, grass on the tops, fallen stones heaped
-// at their feet. Farther off (the ruin field along the turned street grid, the north rampart with its half-round
-// towers) the walls are the core alone, textured with the same rubble (city-tex.js), half buried in their talus.
+// The city's ruins as they stand, away from the columns: the ruin field's low broken lines along the turned street grid, half buried in their
+// talus, their walls the core alone, textured with rubble (city-tex.js); the north rampart with its half-round towers (city/wall.js). The
+// rooms round the columns are in rooms/, put in here.
 import {
   Mesh, BoxGeometry, IcosahedronGeometry, Matrix4, Euler, Vector3, Quaternion, Group, InstancedMesh,
   Color, MeshStandardMaterial, MeshBasicMaterial, Shape, Path, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute, DoubleSide,
@@ -16,6 +11,9 @@ import { rubbleTex, RUBBLE_TILE } from './city-tex.js';
 import { WIND } from './landscape.js';
 import { cityWall } from './city/wall.js';
 import { across, trackAt } from './bank/course.js';
+import { rooms } from './rooms/index.js';
+import { rng } from '../../tex.js';
+import { digDist } from './dig.js';
 
 const D2R = Math.PI / 180;
 // the ground's height, remembered at 5 cm (the walls' corners and faces ask for the same points many times)
@@ -290,214 +288,21 @@ class Builder {
   }
 }
 
-// ------------------------------------------------------------------ the vaulted room (b041, b023)
-// A barrel vault ~2 m span springing 1.2 m over the dug floor, its shell 0.55 m of rubble, 6.5 m long, a W end wall
-// with a door 0.76 m wide under a round head, its sill 0.55 m up (b041, b023); stones of the shell's outer face in rings, grass on its back.
-function vault(B, ox, oz, yawDeg, len, coreMat) {
-  const r = B.rnd, a = 1.0, th = 0.55, hs = 1.2, out = [];
-  const yaw = yawDeg * D2R, dx = Math.sin(yaw), dz = -Math.cos(yaw);   // along (bearing yawDeg)
-  const gy = groundY(ox + dx * len / 2, oz + dz * len / 2);
-  const W = { ax: ox, az: oz, dx, dz, nx: -dz, nz: dx, yaw: -Math.atan2(dz, dx) };
-  // the shell's outer form, lofted section by section (b041, b023): not a clean half tube but a lumpy rubble mass,
-  // its haunches banked out where the field's earth and fallen core lie against them, low swells and hollows
-  // along its back; the sections close on the end wall's outline at the W end and on a plain cap at the E end
-  const R0 = a + th, NA = 22, NS = Math.max(6, Math.ceil(len / 0.3)), sk = r() * 30;
-  const sec = (u) => {
-    const ends = Math.min(1, u / 0.5, (len - u) / 0.5), pts = [];
-    const fx = (side) => R0 + 0.55 + fbm(u * 0.7 + sk + side, 3.1, 2) * 0.5;
-    pts.push([-fx(0) * (0.4 + 0.6 * ends) - R0 * (1 - ends) * 0.6, -0.7, -1]);
-    pts.push([-(R0 + 0.35 + 0.25 * fbm(u * 0.9 + sk, 1.3, 2)) * (0.3 + 0.7 * ends) - R0 * (1 - ends) * 0.7, 0.35, -1]);
-    for (let k = 0; k <= NA; k++) {
-      const t = Math.PI * (1 - k / NA), sn = Math.sin(t), haunch = 0.62 * Math.pow(Math.max(0, 1 - sn / 0.55), 2);
-      const lump = (fbm(u * 0.85 + sk, t * 1.6 + 4.2, 3) - 0.5) * 0.34 + (fbm(u * 2.3 + sk * 2, t * 4.1, 2) - 0.5) * 0.1;
-      const rr = R0 + (lump + haunch) * ends;
-      pts.push([Math.cos(t) * rr, hs + sn * rr, t]);
-    }
-    pts.push([(R0 + 0.35 + 0.25 * fbm(u * 0.9 + sk, 6.3, 2)) * (0.3 + 0.7 * ends) + R0 * (1 - ends) * 0.7, 0.35, -1]);
-    pts.push([fx(9) * (0.4 + 0.6 * ends) + R0 * (1 - ends) * 0.6, -0.7, -1]);
-    return pts;
-  };
-  const vp = [], vuv = [], vc = [], vi = [], NP = NA + 5;
-  for (let i = 0; i <= NS; i++) {
-    const u = len * i / NS, pts = sec(u); let arc = 0;
-    pts.forEach(([x, y], k) => {
-      if (k) arc += Math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]);
-      vp.push(x, y, u); vuv.push(u / RUBBLE_TILE, arc / RUBBLE_TILE);
-      // earth and grass over the crown and the banked haunches, the rubble bare on the steeper flanks
-      const earth = Math.max(0, fbm(u * 0.6 + sk, arc * 0.5, 2) - 0.42) * 2.2 * (y > hs + 0.9 || y < 0.6 ? 1 : 0.35);
-      const c = 0.88 + (fbm(u * 3 + sk, arc * 3, 2) - 0.5) * 0.12, e2 = Math.min(1, earth);
-      vc.push(c * (1 - e2) + 0.6 * e2, c * 0.98 * (1 - e2) + 0.56 * e2, c * 0.94 * (1 - e2) + 0.4 * e2);
-    });
-    if (i < NS) for (let k = 0; k < NP - 1; k++) { const A = i * NP + k, Bq = A + NP; vi.push(A, Bq, A + 1, A + 1, Bq, Bq + 1); }
-  }
-  // the W end: a ring from the outer section to the end wall's outline (the end wall itself carries the door)
-  const ring = (u, inner) => {
-    const pts = sec(u), base = vp.length / 3;
-    pts.forEach(([x, y, t]) => { vp.push(x, y, u); vuv.push(x / RUBBLE_TILE, y / RUBBLE_TILE); vc.push(0.86, 0.84, 0.8); });
-    pts.forEach(([x, y, t]) => {
-      const q2 = inner ? (t < 0 ? [Math.sign(x) * R0, y] : [Math.cos(t) * R0, hs + Math.sin(t) * R0]) : [0, hs * 0.6];
-      vp.push(q2[0], q2[1], u); vuv.push(q2[0] / RUBBLE_TILE, q2[1] / RUBBLE_TILE); vc.push(0.86, 0.84, 0.8);
-    });
-    for (let k = 0; k < NP - 1; k++) { const A = base + k, Bq = base + NP + k; vi.push(A, A + 1, Bq, A + 1, Bq + 1, Bq); }
-  };
-  ring(0, true); ring(len, false);
-  const shell = new BufferGeometry();
-  shell.setAttribute('position', new Float32BufferAttribute(vp, 3)); shell.setAttribute('uv', new Float32BufferAttribute(vuv, 2));
-  shell.setAttribute('color', new Float32BufferAttribute(vc, 3)); shell.setIndex(vi);
-  // the W end wall with its door
-  const fw = new Shape();
-  fw.moveTo(-a - th, -0.7); fw.lineTo(-a - th, hs); fw.absarc(0, hs, a + th, Math.PI, 0, true); fw.lineTo(a + th, -0.7); fw.closePath();
-  const door = new Path(), dw = 0.38, dh = 1.22, sill = 0.55;
-  door.moveTo(-dw, sill); door.lineTo(-dw, dh); door.absarc(0, dh, dw, Math.PI, 0, true); door.lineTo(dw, sill); door.closePath();
-  fw.holes.push(door);
-  const face = new ExtrudeGeometry(fw, { depth: 0.55, bevelEnabled: false, curveSegments: 18 }); face.translate(0, 0, -0.55);
-  // the dark inside, seen through the door
-  const ins = new Shape(); ins.moveTo(-a + 0.02, -0.5); ins.lineTo(-a + 0.02, hs); ins.absarc(0, hs, a - 0.02, Math.PI, 0, true); ins.lineTo(a - 0.02, -0.5); ins.closePath();
-  const dark = new ExtrudeGeometry(ins, { depth: 0.3, bevelEnabled: false, curveSegments: 12 }); dark.translate(0, 0, 0.9);
-  // place: shape x = across (W.n), shape y = up, extrude z = along
-  const place = (g, uvScale) => {
-    const p = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) {
-      const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
-      p.setXYZ(i, ox + dx * sz + W.nx * sx, gy + sy, oz + dz * sz + W.nz * sx);
-      if (uv && uvScale) uv.setXY(i, uv.getX(i) / RUBBLE_TILE, uv.getY(i) / RUBBLE_TILE);
-    }
-    g.computeVertexNormals();
-    return g;
-  };
-  {
-    const g = place(shell, false), n = g.attributes.normal;
-    // make sure the outer faces point out (the loft's winding is not checked by hand)
-    let up = 0; for (let i = 0; i < n.count; i++) up += n.getY(i);
-    if (up < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const tmp = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = tmp; } g.computeVertexNormals(); }
-    B.core.push(g.toNonIndexed());
-    const f = place(face, true); f.setAttribute('color', new Float32BufferAttribute(new Float32Array(f.attributes.position.count * 3).fill(0.9), 3));
-    B.core.push(f.index ? f.toNonIndexed() : f);
-  }
-  const dm = new Mesh(place(dark), new MeshBasicMaterial({ color: 0x0c0a08 })); out.push(dm);
-  // stones showing in the rubble where the earth has washed off: set flush in the mass, a few cm proud, tilted
-  // every way (no rings: the outer face of the shell was never coursed)
-  for (let i = 0; i < 90; i++) {
-    const u = 0.2 + r() * (len - 0.4), pts = sec(u), k = 2 + Math.floor(r() * (NA + 1)), [px, py, t] = pts[k], s2 = 0.14 + Math.pow(r(), 1.5) * 0.24;
-    const rr = Math.hypot(px, py - hs) + 0.01;
-    B.stone(W, u, py - Math.sin(t) * 0.05, px - Math.cos(t) * 0.05, s2 * (1 + r() * 0.4), s2 * 0.6, s2, Math.PI / 2 - t + (r() - 0.5) * 0.3, r() * 6.3, (r() - 0.5) * 0.3, 0.66 + r() * 0.22, gy);
-  }
-  const R = R0 + 0.05;
-  // voussoirs round the door, and the end wall's face stones
-  for (let k = 0; k < 9; k++) {
-    const t = Math.PI * (k + 0.5) / 9, rr = dw + 0.14;
-    B.stone(W, -0.6, dh + Math.sin(t) * rr, Math.cos(t) * rr, 0.3, 0.26, 0.16, Math.PI / 2 - t, 0, 0, 0.85 + r() * 0.2, gy);
-  }
-  for (let y = -0.1; y < hs + a + th - 0.1;) {
-    const ch = 0.17 + r() * 0.1; let w = -a - th;
-    while (w < a + th) {
-      const L = 0.2 + r() * 0.3, wc = w + L / 2; w += L + 0.02;
-      const yc = y + ch / 2, rr = Math.hypot(wc, Math.max(0, yc - hs));
-      if (rr > a + th - 0.08 || (Math.abs(wc) < dw + 0.28 && ((yc < dh && yc > sill - 0.12) || Math.hypot(wc, yc - dh) < dw + 0.28))) continue;
-      if (r() < 0.06) continue;
-      B.stone(W, -0.56 + r() * 0.04, yc, wc, 0.2, ch * 0.92, L * 0.92, (r() - 0.5) * 0.12, 0, (r() - 0.5) * 0.12, 0.75 + r() * 0.3, gy);
-    }
-    y += ch + 0.015;
-  }
-  // grass on the vault's back
-  for (let i = 0; i < 170; i++) {
-    const u = 0.1 + r() * (len - 0.2), pts = sec(u), [px, py] = pts[2 + Math.floor(Math.pow(r(), 0.8) * (NA + 1))], x = ox + dx * u + W.nx * px, z = oz + dz * u + W.nz * px;
-    B.tuft(x, gy + py - 0.03, z, 0.8 + r() * 1.1, r() < 0.55);
-  }
-  return out;
-}
-
-// ------------------------------------------------------------------ a block of narrow parallel rooms
-// origin at the block's corner; rooms side by side along bearing `vb`, each `len` long along bearing `ub`
-function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
-  const r = B.rnd, U = [Math.sin(ub * D2R), -Math.cos(ub * D2R)], V = [Math.sin(vb * D2R), -Math.cos(vb * D2R)];
-  const at = (u, v) => [ox + U[0] * u + V[0] * v, oz + U[1] * u + V[1] * v];
-  const pitch = 2.1 + 0.9, skip = o.skip ?? [];
-  // the long walls between the rooms
-  for (let k = 0; k <= n; k++) {
-    if (skip.includes('L' + k)) continue;
-    const v = k * pitch, l0 = r() < 0.3 ? r() * 1.5 : 0, l1 = len - (r() < 0.3 ? r() * 2 : 0);
-    const hk = h * (0.7 + r() * 0.55), tk = 0.9 + r() * 0.5, tw = 0.35 + r() * 0.5;
-    // a breach now and then: the wall broken through to a low stump of rubble (b041, b010)
-    if (r() < 0.4 && l1 - l0 > 4) {
-      const b0 = l0 + 1.2 + r() * (l1 - l0 - 3.6), b1 = b0 + 0.8 + r() * 1.4;
-      B.wall(...at(l0, v), ...at(b0, v), hk, tk, { rough: 0.6, ends: [l0 > 0, true], talus: true, talusW: tw });
-      B.wall(...at(b0 + 0.1, v), ...at(b1 - 0.1, v), 0.35 + r() * 0.3, tk, { rough: 0.9, ends: [true, true], talus: true, talusW: tw + 0.3 });
-      B.wall(...at(b1, v), ...at(l1, v), hk * (0.75 + r() * 0.3), tk, { rough: 0.6, ends: [true, l1 < len], talus: true, talusW: tw });
-    } else B.wall(...at(l0, v), ...at(l1, v), hk, tk, { rough: 0.6, ends: [l0 > 0, l1 < len], talus: true, talusW: tw });
-  }
-  // the end walls across them (the W one with a gap where a door was, and broken)
-  for (const [u, nm] of [[0, 'A'], [len, 'B']]) {
-    if (skip.includes(nm)) continue;
-    const segs = [];
-    for (let k = 0; k < n; k++) if (!skip.includes(nm + k)) segs.push(k);
-    // runs of rooms whose end wall stands, as one wall each
-    let s = 0;
-    while (s < segs.length) {
-      let e2 = s; while (e2 + 1 < segs.length && segs[e2 + 1] === segs[e2] + 1) e2++;
-      // long end walls broken into lengths of different heights with breaches down to low stumps between them
-      // (b010: the wall behind the columns stands in broken piers, not one even band)
-      const v0 = segs[s] * pitch, v1 = (segs[e2] + 1) * pitch, tk = 1.0 + r() * 0.4;
-      for (let a0 = v0; a0 < v1 - 0.2;) {
-        const a1 = Math.min(v1, a0 + 3 + r() * 4.5), last = a1 >= v1 - 0.3;
-        B.wall(...at(u, a0), ...at(u, last ? v1 : a1), h * (0.55 + r() * 0.65), tk, { rough: 0.6, ends: [a0 > v0, !last], talus: true, talusW: 0.35 + r() * 0.5 });
-        if (last) break;
-        const g = 0.8 + r() * 1.4, b1 = Math.min(v1, a1 + g);
-        B.wall(...at(u, a1 + 0.1), ...at(u, b1 - 0.1), 0.3 + r() * 0.35, tk, { rough: 0.9, ends: [true, true], talus: true, talusW: 0.8 });
-        a0 = b1;
-      }
-      s = e2 + 1;
-    }
-  }
-  return at;
-}
-
 // in steps, a rest between them
 export function* city(stoneMat, rnd) {
   const G = new Group(), B = new Builder(rnd);
   const t0 = performance.now(), rt = rubbleTex(512), tTex = performance.now() - t0;
   const coreMat = new MeshStandardMaterial({ color: new Color('#fff4e0').multiplyScalar(1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
 
-  // ---- the blocks round the columns (satellite, b041, b070)
-  // E block: 7 rooms, their W end wall across the view ~10 m behind the columns
-  rooms(B, 9.6, -11.2, 70, 160, 7, 7.5, 2.2);
-  // S block, 3-6 m SE of the monument (satellite: dark rooms at x 2..10, z 2..9): the vault in its first room, seen
-  // between the columns from b041's spot (NW) and right of them from b023's (WNW), its door in the W end
-  // the vault runs ~125 (b041: its door end faces the NW spot squarely, its flank going away right of it; b023)
-  const atS = rooms(B, 1.6, 3.4, 70, 160, 3, 7.2, 2.1, { skip: ['A0', 'A1', 'L0', 'L1', 'L2'] });
-  // its door 2 m along the room from the block's W end (b041: just left of the right column from the NW spot)
-  const [vx, vz] = atS(2.3, 1.6);
-  // broken rubble piers and heaps between the vault and the monument's base (b041: 1-1.8 m stumps behind the right base)
-  B.wall(...atS(0.1, 0.1), ...atS(0.2, 1.1), 1.7, 1.1, { rough: 0.8, talus: true, talusW: 0.6 });
-  B.wall(...atS(0.4, 2.3), ...atS(0.3, 3.4), 1.2, 1.0, { rough: 0.9, talus: true, talusW: 0.8 });
-  B.wall(...atS(-0.2, 4.4), ...atS(1.9, 4.6), 0.9, 1.0, { rough: 0.9, talus: true, talusW: 0.7 });
-  G.add(...vault(B, vx, vz, 125, 6.6, coreMat));
-  // NE block, between the street and the N blocks (b010: rooms and stumps right up to the monument, b041 left)
-  rooms(B, -1.0, -19.5, 70, 160, 4, 8, 1.9, { skip: ['B1', 'L2'] });
-  // N block: two rows of rooms
-  rooms(B, 1.5, -41, 70, 160, 6, 8, 1.7, { skip: ['B2', 'B3'] });
-  rooms(B, 10.6, -44.5, 70, 160, 5, 8.5, 1.5, { skip: ['L5'] });
-  // SW block: two rows, to the right of the classic frame (in it on a phone)
-  rooms(B, -17.5, 5.5, 70, 160, 4, 6, 1.7, { skip: ['A1', 'A2'] });
-  rooms(B, -11.2, 3.2, 70, 160, 4, 6.5, 1.9, { skip: ['B'] });
-  // the walls edging the open ground round the columns, and the near broken walls in front (b010's foreground)
-  B.wall(-13, -9.2, -1.5, -12.6, 1.5, 0.9, { rough: 0.6 });
-  B.wall(-14.5, -6.5, -12.8, -16, 1.1, 0.85, { rough: 0.7 });
-  B.wall(-9.5, -15.5, -3.2, -17.3, 0.9, 0.8, { rough: 0.7 });
-  B.wall(-15.5, 1.6, -14.6, 4.4, 0.6, 0.8, { rough: 0.8 });
-
-  // the middle field (b010: rooms and walls all across the field out to ~100 m, lower and half buried farther off)
-  for (const [x, z, n, l, h] of [[34, -30, 4, 7, 1.3], [40, -12, 3, 6, 1.1], [52, -46, 5, 8, 1.2], [58, -22, 4, 7, 1.0], [30, 9, 3, 6, 1.2], [70, -6, 5, 8, 1.0], [76, -40, 4, 9, 0.9], [46, 18, 3, 7, 1.0],
-    [26, -21, 3, 6.5, 1.2], [30, -52, 5, 8, 1.0], [62, -62, 4, 7, 0.9], [90, -22, 4, 8, 0.8], [96, -54, 3, 7, 0.8], [112, -4, 5, 8, 0.8], [86, 8, 3, 6, 0.8]]) {
-    rooms(B, x, z, 70, 160, n, l, h, { skip: ['L' + Math.floor(rnd() * n), 'B' + Math.floor(rnd() * n)] });
-  }
+  // ---- round the columns: the measured rooms, lanes and bath, their own files (rooms/)
+  const ROOMS = yield* rooms(stoneMat, rng(2664)); G.add(ROOMS);
   yield; const tNear = performance.now();
   // ---- the ruin field: low broken lines along the turned grid, half buried in their own talus
   const c = Math.cos(GRID), s = Math.sin(GRID);
   for (let i = 0; i < 170; i++) {
     const u = -250 + rnd() * 900, v = -320 + rnd() * 560;     // grid coordinates: u along bearing 55, v along 145
     const x = u * c + v * s, z = -u * s + v * c;
-    if (Math.hypot(x - 2, z + 12) < 45 || Math.hypot(x - 520, z + 190) < 75) continue;
+    if (Math.hypot(x - 2, z + 12) < 52 || Math.hypot(x - 520, z + 190) < 75) continue;
     const along = rnd() < 0.5, L = 6 + rnd() * 30, h = 0.3 + rnd() * 0.6;
     const dx = along ? c : s, dz = along ? -s : c;
     // broken into lengths with gaps
@@ -535,6 +340,6 @@ export function* city(stoneMat, rnd) {
     tm.receiveShadow = true; G.add(tm);
   }
   GY.clear(); G.userData.low = B.low;   // the field's low walls (bank/gate.js: in the way of a visitor)
-  G.userData.counts = { ms: Math.round(performance.now() - t0), texMs: Math.round(tTex), nearMs: Math.round(tNear - t0 - tTex), fieldMs: Math.round(tField - tNear), stones: B.stones.map((l) => l.length), tufts: B.tufts.length, coreTris: cores.attributes.position.count / 3 };
+  G.userData.rooms = ROOMS.userData; G.userData.counts = { ms: Math.round(performance.now() - t0), texMs: Math.round(tTex), nearMs: Math.round(tNear - t0 - tTex), fieldMs: Math.round(tField - tNear), stones: B.stones.map((l) => l.length), tufts: B.tufts.length, coreTris: cores.attributes.position.count / 3 };
   return G;
 }

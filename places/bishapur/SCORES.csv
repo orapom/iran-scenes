@@ -29,3 +29,27 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:42,d41744c+2,city-outline-1,after,whole,complete,5,5,65,claude-opus-5-6,none,,,plain clean box houses and doll-like figures
 2026-12-23T07:42,d41744c+2,city-outline-1,after,city-outline,today,4.5,5,60,claude-opus-5-6,rebuild,code,68,bend is an empty field with no bank or wall trace
 2026-12-23T07:42,d41744c+2,city-outline-1,after,city-outline,complete,5,5.5,65,claude-opus-5-6,rebuild,code,68,wall is one repeated stone pattern without wear or structure
+2026-12-23T07:51,671a88f,columns-surroundings-1,before,whole,today,5,5.5,75,claude-opus-5-6,none,,,generic patterned masonry and artificial plants
+2026-12-23T07:51,671a88f,columns-surroundings-1,before,whole,complete,4.5,4.5,65,claude-opus-5-6,none,,,doll-like people and plain box buildings
+2026-12-23T07:51,671a88f,columns-surroundings-1,before,columns-surroundings,today,4.5,4.5,60,claude-opus-5-6,none,,,regular block pattern instead of mortared rubble
+2026-12-23T07:51,671a88f,columns-surroundings-1,before,columns-surroundings,complete,4.5,4,50,claude-opus-5-6,none,,,four plain boxes instead of the surveyed rooms
+2026-12-23T08:37,671a88f+,columns-surroundings-1,after,whole,today,5.5,5.5,75,claude-opus-5-6,none,,,mountains soft and without folded strata
+2026-12-23T08:37,671a88f+,columns-surroundings-1,after,whole,complete,4.5,4.5,60,claude-opus-5-6,none,,,town of blank boxes with doll-like people
+2026-12-23T08:37,671a88f+,columns-surroundings-1,after,columns-surroundings,today,5,6,80,claude-opus-5-6,rebuild,code,50,rubble walls are flat stone pictures
+2026-12-23T08:37,671a88f+,columns-surroundings-1,after,columns-surroundings,complete,4.5,5,60,claude-opus-5-6,rebuild,code,50,empty square with blank plastic surfaces
+2026-12-23T08:37,671a88f+,columns-surroundings-1,after,columns-bath,today,4,5,60,claude-opus-5-6,rebuild,code,50,angular arch with gaps and stray surfaces
+2026-12-23T09:06,671a88f+2,columns-surroundings-1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,mountains look melted and lack the real folds
+2026-12-23T09:06,671a88f+2,columns-surroundings-1,after,whole,complete,4.5,5,70,claude-opus-5-6,none,,,model-like town with uniform plaster and stiff figures
+2026-12-23T09:06,671a88f+2,columns-surroundings-1,after,columns-surroundings,today,5.5,6,85,claude-opus-5-6,rebuild,code,72,all rubble walls share one flat pebble pattern
+2026-12-23T09:06,671a88f+2,columns-surroundings-1,after,columns-surroundings,complete,4.5,5,60,claude-opus-5-6,rebuild,code,72,bare square with plain walls and simplified figures
+2026-12-23T09:06,671a88f+2,columns-surroundings-1,after,columns-bath,today,4,5,65,claude-opus-5-6,rebuild,code,72,floating pebbles and smeared stone in the arches
+2026-12-23T09:24,671a88f+3,columns-surroundings-1,after,whole,today,5,6,75,claude-opus-5-6,none,,,hills and walls are smooth forms with a repeated texture
+2026-12-23T09:24,671a88f+3,columns-surroundings-1,after,whole,complete,4.5,5,65,claude-opus-5-6,none,,,model-like people and bare box houses
+2026-12-23T09:24,671a88f+3,columns-surroundings-1,after,columns-surroundings,today,5,6,75,claude-opus-5-6,rebuild,code,90,walls are even slabs with one repeated pebble texture
+2026-12-23T09:24,671a88f+3,columns-surroundings-1,after,columns-surroundings,complete,4.5,5,60,claude-opus-5-6,rebuild,code,90,empty square with plain box houses
+2026-12-23T09:24,671a88f+3,columns-surroundings-1,after,columns-bath,today,3.5,4.5,45,claude-opus-5-6,rebuild,code,90,vaults missing and stones float before flat walls
+2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,one flat rubble pattern on all walls
+2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,whole,complete,5,5,75,claude-opus-5-6,none,,,blank box houses and smooth untextured stone
+2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-surroundings,today,5.5,6,85,claude-opus-5-6,rebuild,code,95,walls are flat faces without stone relief
+2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-surroundings,complete,5,5.5,75,claude-opus-5-6,rebuild,code,95,smooth cream stone and simple figures near by
+2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-bath,today,4,5,65,claude-opus-5-6,rebuild,code,95,arches are cut-outs with smeared texture

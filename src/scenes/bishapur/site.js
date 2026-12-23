@@ -2,18 +2,19 @@
 // votive columns (29.778252 N, 51.570787 E, 807 m above sea level). Positions from OpenStreetMap and the satellite
 // picture, the land from the elevation data (dem.js); measurements in PLAN.md (work folder).
 import { DEM } from './dem.js';
-import { digDist, digRise } from './dig.js';
+import { digDist, digGround } from './dig.js';
 import { STATE, ditch } from './outline.js';
 import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
 import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp } from './gorge/plan.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
-// the columns measured at ~8.6 m, b010 shows them at 0.45 of the frame's height from ~20 m.)
-const HEAD = 81 * Math.PI / 180, PITCH = 2.5 * Math.PI / 180;
+// the columns measured at ~8.6 m, b010 shows them at 0.45 of the frame's height from ~20 m; 23 Dec 2026: its camera solved on the
+// columns and the measured plan stands 5-6 m over their paving, on the slope of the spoil heap, so the eye went up from 4.0 to 5.4.)
+const HEAD = 81 * Math.PI / 180, PITCH = 0.9 * Math.PI / 180;
 export const CAM = {
-  x: -19.85, y: 4.0, z: -2.44,
-  lookX: -19.85 + Math.sin(HEAD) * 100, lookY: 4.0 + Math.tan(PITCH) * 100, lookZ: -2.44 - Math.cos(HEAD) * 100,
+  x: -19.85, y: 5.4, z: -2.44,
+  lookX: -19.85 + Math.sin(HEAD) * 100, lookY: 5.4 + Math.tan(PITCH) * 100, lookZ: -2.44 - Math.cos(HEAD) * 100,
   hfov: 63,
 };
 
@@ -198,8 +199,8 @@ export function groundY(x, z) {
   else h += ((fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5) * city * (1 - 0.75 * dug) * (1 - flatBank(x, z));   // (the field runs level to the river's cut bank: P1 fig. 6)
   // the open street round the columns is level and trodden
   const st = Math.max(0, 1 - d0 / 14); h = h * (1 - st * st) + 0 * st * st;
-  // the unexcavated field stands ~1.4 m over the dug floors (dig.js)
-  if (!whole) h += digRise(x, z, dd);
+  // the undug field stands ~3 m over the paving round the columns (dig.js)
+  if (!whole) h = digGround(x, z, h);
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k) * (1 - share(x)); }
   h = riverY(x, z, h, fbm);
