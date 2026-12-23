@@ -125,3 +125,7 @@ P4 complete
 03:11 SHARED: chadors near by read as smooth black cones (src/lib/people): folds and a visible edge round the face would help every shrine
 03:26 P5 read the orchestrator's two reviews of this pass and the owner's order for pass 6: this pass closes with their nine points, the true flags of the map and the list of what is missing
 03:51 P5 the nine points of the orchestrator's two reviews done, map and PARTS true, conifers, portals; note: minutes in work-p5.csv are split by estimate from this log's times, not timed part by part
+03:56 orchestrator: 8ec77e1 seen live, good, dome whole from four spots; three small points in reviews/2026-12-23-pass5-close-orchestrator.md, after the owner's order.
+04:03 P5 PUBLISHED 8ec77e1 and seen live by day and night (opening view, dome from inside, street gate, east face, gallery), no errors; measured calm (load 8-15): opening view 7.1 ms by day, 7.2 by night, chip 4.4 and 4.8; 6 ms not reached
+04:03 P5 cleaned up: servers 8233 and 8234 stopped, dist-alaeddin, .work/old and this pass's test pictures deleted. Left: dist-codexrev-alaeddin (not made in this pass). Next, pass 6: the owner's order at the top of TASK.md, evidence first
+P5 complete

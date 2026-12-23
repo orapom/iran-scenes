@@ -10,7 +10,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Street gate by night:** the stray letter gone (one line of words ran into the other's picture), green spill on the slabs, a dense conifer that the lamps touch. **Muqarnas** blue-grey from afar. **Paving** with a finer face near by.
 - **Map and PARTS.md tell the truth:** the east court and the three bare envelopes (north hall, mosque inside, clock tower inside) are marked not built; on the map, not built: the round bed, the walled strip and the blue-roofed building of the
   east court, the ground to the north, the strip to the west, two car parks; Sheikh Ruzbehan street by its name. PARTS.md has a row for each, and one a court for its small things.
-- **Left, for pass 6 (the owner's order):** evidence for every court and the streets, then the east court, car parks, small things of the courts; the whole frame is still over 6 ms in the opening view.
+- **Left, for pass 6 (the owner's order):** evidence for every court and the streets, then the east court, car parks, small things of the courts; the whole frame, measured calm at last (README), is 7.1 ms by day and 7.2 by night in the opening view, over the aim of 6.
 
 ## 2026-12-23: pass 5, third step: fewer draw calls
 - **Plain colours of a part drawn in one go** (`kit.js`, `context.js`: colour, roughness and metal written on the points), the set view a cell of its own (`cull.js`), the halls' long walls and the side iwans

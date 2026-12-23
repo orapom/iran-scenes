@@ -97,10 +97,19 @@ Measured in turn with the version before pass 4 on the same machine (load 38-65)
 (12.0-17.6 ms in the opening view at load 8-16), so whether it still stands at 9.8 and 8.4 is not known. Page start 1.2-1.5 s. The opening view draws 570,000 triangles (539,000 before).
 The seminary's garden is over 6 ms on the chip alone.
 
-Pass 5, 23 Dec 2026, 2:15-3:13, load 16-30, never calm. Old (pass 4) and new in turn in one browser, both pages at rest, whole frame / chip, least of 180 frames: day 8.7 / 5.3 to 7.6 / 4.7 ms at load 24
-(7.8 / 4.9 to 7.4 / 4.6 at load 16), night 8.9 / 5.2 to 8.5 / 4.9 at load 21; draw calls 273 to 195 by day, though the square is much fuller. Chip's least time elsewhere: phone 2.1 and 2.4, tomb 4.7, south hall 4.3,
-north hall 2.6, mosque 3.1, library 3.1, gallery 4.0, roof 4.7, seminary's garden 6.1 (load 41). Page start 1.3-1.9 s under that load.
-**The aim of 6 ms for the whole frame is not met in the opening view**, and the garden's chip time is at the limit. The empty sky and page alone take about 2.8 ms of the frame; what is left is spread evenly over the parts.
+**Pass 5**, 23 Dec 2026, 3:56-4:03, load 8-15, 2560x1600. Pass 4 and pass 5 in turn in one browser, both pages at rest; milliseconds, whole frame / chip, the least of 180 frames (the best round's middle value of the whole frame in brackets):
+
+| View | pass 4 | pass 5 |
+|---|---|---|
+| opening, day | 8.2 / 4.9 (11.3) | 7.1 / 4.4 (8.6) |
+| opening, night | 7.7 / 4.9 (8.3) | 7.2 / 4.8 (8.2) |
+| court | 6.8 / 4.0 (7.3) | 6.3 / 3.6 (7.1) |
+| tomb chamber | 8.1 / 5.1 (8.6) | 7.4 / 4.5 (7.7) |
+| south hall | 6.9 / 4.9 (7.8) | 6.2 / 4.2 (7.0) |
+| seminary's garden | 8.2 / 6.2 (9.0) | 7.6 / 5.6 (8.3) |
+
+Draw calls in the opening view 273 to 198 by day, though the square is much fuller. **The aim of 6 ms for the whole frame is still not met** in any of these views; the chip alone is under 6 ms in all of them. The empty sky and page take about
+2.8 ms; the rest is spread evenly over the parts. Phone (chip, load 17-30): 2.1 by day, 2.4 by night. Page start 1.3-1.9 s at load 12-41, not measured calm (aim 1.5).
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for
