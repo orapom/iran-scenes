@@ -1,6 +1,6 @@
 // The two great monoliths at the front corners of the portico (part 4): 7.52 m high, 1.5 m wide, 1.03 m deep (the report's profile).
 // Their portico sides are cut back in steps from 5.93 m up, the bed of the lost wooden beams and roof edge: the evidence for the
-// roof as built (tachara-hall.js). Three framed panels on the inner face carried text on the stone: left plain here.
+// roof as built (tachara-hall.js). Three framed panels on the inner face carry texts: the uppermost of the western one is cut (tachara-texts.js), the others are plain until they are read sign by sign.
 // Today their backs and outer edges are ragged; the west one whole, the east one's upper block set back on.
 import { TA, yF } from './tachara-plan.js';
 import { vn } from './tachara-geo.js';

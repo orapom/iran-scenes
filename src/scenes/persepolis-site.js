@@ -24,6 +24,7 @@ import { flyControl } from './persepolis-site/fly.js';
 import { PARTS, WHOLE } from './persepolis-site/parts.js';
 import { levelTerrace } from './persepolis-site/hundred-ground.js';
 import { sinkTerrace } from './persepolis-site/hadish-south.js';
+import { founderStone } from './persepolis-site/founder-stone.js';
 import { sinkTripylon } from './persepolis-site/tripylon-ground.js';
 import { sinkTreasury } from './persepolis-site/treasury-ground.js';
 import { fitLand } from './persepolis-site/tomb-land.js';
@@ -78,6 +79,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   if (B.out.front && B.out['hadish-south']) sinkTerrace(B.out.front);   // south of the Hadish the terrace itself lies 9 m lower
   if (B.out.front && B.out['tripylon-ground']) sinkTripylon(B.out.front, B.out['hundred-ground'], env.era === 'complete');   // and under the Tripylon's court and eastern way
   if (B.out['treasury-ground']) sinkTreasury(B.out.front, [B.out['hundred-ground'], B.out['tripylon-ground'], B.out['hadish-south']], env.era === 'complete');   // and in the whole south-east, where the Treasury and the harem lie 3 m lower
+  if (B.out.front && B.out['treasury-ground']) B.out.front.add(founderStone(env.era === 'complete'));   // in the southern wall, once its top lies where it belongs
   if (B.out['tomb-land']) fitLand(B.out.ground, B.out.front);   // the mountain's foot at the tombs has its own finer land: the site's goes under it
   if (era === 'complete') T('rock-seat', () => seatRocks(B.out['tomb-rocks'] || B.out['mount-rocks'], [B.out['tomb-land'], B.out.ground, B.out['fort-east-ground']], [B.out['mount-wall'], B.out['fort-north'], B.out['fort-east']]));   // no stone in the air or in a wall
   const P = B.out, land = P.ground, front = P.front, stair = P.stair, pines = P.trees;

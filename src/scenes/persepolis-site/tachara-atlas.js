@@ -84,10 +84,12 @@ function drawn(F, C) {
   // the triangle's plants: palm stems and bushy heads rising with the slope
   { const [x, f] = PANEL.tri; for (let i = 0; i < 20; i++) { const u = 0.5 + i * 0.168, ht = Math.min(1.7, (u - 0.1) * 0.3 - 0.03); if (ht < 0.12) continue;
     area(x + u - 0.08, x + u + 0.08, f - 0.08 - ht, f - 0.08, (a, b) => { const dx = a - x - u, y = f - 0.08 - b, t = y / ht; if (t > 0.72) { const d = Math.hypot(dx, (y - ht * 0.76)); const an = Math.atan2(dx, y - ht * 0.72) / 0.42, q = Math.abs(an - Math.round(an)); return d < Math.min(0.075, ht * 0.24) && q < 0.41 ? 0.014 * Math.sqrt(1 - (q / 0.43) ** 2) : 0; } const s = y / 0.06, q = s - Math.floor(s), ww = 0.042 - 0.012 * q; return Math.abs(dx) < ww ? 0.005 + 0.009 * (1 - 0.6 * q) : 0; }); } }
-  // the framed panels that carry text on the stone: left plain (no text is made up here), only their raised frames
+  // the framed panels that carry text on the stone: only their raised frames here (the signs are cut apart, cuneiform/)
   const frame = (x0, x1, y0, y1) => { const w = 0.016; area(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.012 : 0)); };
-  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) frame(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1); }
-  { const [x, f] = PANEL.west; frame(x + 1.25, x + 2.25, f - 1.86, f - 0.04); area(x, x + 3.5, f - 0.98, f - 0.94, () => 0.01); }
+  { const [x, f] = PANEL.south; for (const c of [0.62, 14.78]) frame(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1); }
+  { const [x, f] = PANEL.west; frame(x + 1.314, x + 2.186, f - 1.876, f - 0.024);   // the text's field 0.84 x 1.82 m, bands of rosettes up both its sides, a ledge between the servants' rows
+    for (const a of [1.186, 2.186]) area(x + a, x + a + 0.128, f - 1.88, f - 0.02, (u, v) => { const c = u - x - a - 0.064, p = 0.118, k = Math.floor((f - v) / p) + 0.5; return Math.abs(c) > 0.055 ? 0.011 : rosette(c, f - v - k * p, 0.046); });
+    area(x, x + 1.186, f - 0.98, f - 0.94, () => 0.01); area(x + 2.314, x + 3.5, f - 0.98, f - 0.94, () => 0.01); }
   // the parasol over the king (north doorways): its pole and ribbed canopy with the tassels
   { const [x, f] = PANEL.kingIn, cx = x + 0.86, cy = f - 2.72; area(x + 0.3, x + 1.48, f - 3.02, f - 2.6, (u, v) => { const d = (u - cx) / 0.52, y = cy - v; if (Math.abs(d) > 1) return 0; const t = 0.24 * Math.sqrt(1 - d * d) * (1 - 0.35 * Math.abs(d)); if (y > 0 && y < t) { const r = d * 6, q = Math.abs(r - Math.round(r)); return 0.034 - 0.012 * (q > 0.42 ? 1 : 0) - 0.01 * Math.abs(d); } if (y <= 0 && y > -0.045) { const r = u * 45, q = r - Math.floor(r); return q < 0.6 ? 0.026 : 0; } return 0; });
     const a = [x + 0.62, f - 1.22], b = [cx - 0.06, cy]; for (let t = 0; t < 1; t += 0.001) for (let k = -5; k <= 5; k++) put(a[0] + (b[0] - a[0]) * t + k / PPM, a[1] + (b[1] - a[1]) * t, dome(Math.abs(k), 5.5, 0.03)); }
@@ -96,7 +98,7 @@ function drawn(F, C) {
 function ornament(O) {
   const R = (p) => { const [x, f, w, h] = PANEL[p]; return [x, x + w, Math.max(0, f - h), f]; };
   for (const p of ['kingOut', 'kingIn', 'bull', 'lion', 'monster', 'guards', 'pair', 'cub', 'bottle', 'censer']) O.ground(...R(p), 'blue', 0);
-  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) O.ground(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1, 'blue', BLANK); } { const [x, f] = PANEL.west; O.ground(x + 1.25, x + 2.25, f - 1.86, f - 0.04, 'blue', BLANK); }
+  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) O.ground(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1, 'blue', BLANK); } { const [x, f] = PANEL.west; O.ground(x + 1.314, x + 2.186, f - 1.876, f - 0.024, 'blue', BLANK); }
   O.band(...R('ros'), 16); O.palms(...R('palm'), 16, 0.125);
   { const [x, f] = PANEL.tri; for (let i = 0; i < 20; i++) { const u = 0.5 + i * 0.168, ht = Math.min(1.7, (u - 0.1) * 0.3 - 0.03); if (ht > 0.12) O.area(x + u - 0.08, x + u + 0.08, f - 0.08 - ht, f - 0.08, (a, b) => (f - 0.08 - b > ht * 0.72 ? 'green' : Math.floor((f - b) / 0.06) % 3 ? 'yellow' : 'red')); } }
   { const [x, f] = PANEL.kingIn, cx = x + 0.86, cy = f - 2.72; O.area(x + 0.3, x + 1.48, f - 3.02, f - 1.22, parasol(cx, 0.52, cy)); }

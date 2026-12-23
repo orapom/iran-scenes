@@ -535,6 +535,15 @@ export function apaFires(m) {
   m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + '-apaF'; return m;
 }
 
+// today: the floodlights along the stairs' feet on a thin skin of another make (its shader has vWp and vWn, world)
+export function apaRowLight(m) {
+  const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { prev?.(sh, r); Object.assign(sh.uniforms, { aRowP: apaLampU.aRowP, aRowD: apaLampU.aRowD, aLampCol: apaLampU.aLampCol, lampK: lampU.lampK });
+    sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec3 aLampCol; uniform float lampK;\n' + ROW_GLSL + '\nvoid main() {').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaRows(vWp, normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * lampK;`); };
+  m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + '-apaR'; return m;
+}
+
 // wraps a complete-state material: the roof shade (APA_ROOF_GLSL) on the sun, sky and fill, the braziers (apaLampU,
 // set by apadana-ground.js in the complete state) and, unless it has them, the complete state's moon and fill
 // (complete-light.js). Works on any MeshStandardMaterial whose fragment shader has vWp and vWn (world).

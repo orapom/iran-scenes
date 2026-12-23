@@ -49,6 +49,7 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | ground and mountain | `ground.js`, `dem.js` | plain, fields, road, paved plaza and walk, gravel forecourt; Kuh-e Rahmat from SRTM elevation data with a rock shader |
 | trees, furniture, town, people | `trees.js`, `trees3d.js`, `furniture.js`, `town.js`, `people.js` | pines and cypresses, shelter and signs, Marvdasht in the haze, instanced visitors (today only) |
 | lamps | `parts.js`, `complete-light.js` | floodlights and 17 masts today; torches and braziers in the complete state |
+| Inscriptions | `cuneiform/` (signs, wedges, light, one data file a text, `tools/`), `gate-texts.js`, `apadana-texts.js`, `tachara-text-west.js`, `tachara-texts.js`, `founder-stone.js` | thirteen Old Persian texts cut sign by sign after their stones, one Kufic text (today); made when a visitor comes within 25-60 m |
 | Gate of All Nations | `gate.js`, `gate-ruin.js`, `gate-stone.js`, `gate-column.js`, `gate-ground.js` | eroded jamb courses, columns with 48 flutes, footings and boardwalk; near/far LOD |
 | gate colossi | `gate-sculpt.js`, `gate-figures.js`, `gate-bull-head.js`, `gate-manbull-head.js`, `gate-head-carving.js` (and, not committed yet, `gate-bull-body.js`, `gate-manbull-body.js`, `gate-bull-surface.js`) | bulls and winged man-bulls as signed-distance solids meshed by marching cubes in Web Workers; course joints cut through the bodies |
 | gate, complete | `complete-gate.js` | crisp jambs, lintels and cornices, plastered mud-brick walls with niches, roof, doors, glazed frieze |
@@ -113,7 +114,7 @@ Apadana's night has no night photo to check against.
 - Complete state: torches are small cones without glow, their light ignores occlusion; plaster colours and batter low
   confidence.
 - Apadana's reliefs: the delegations' dress and gifts are of the right kind, not each checked against its plate; guards with four poses, faces
-  nine; the end panels' inscriptions left out until their text is confirmed; the stairs' night has no photograph. Capitals' volutes read as round bosses.
+  nine; the northern end panel's Elamite and Babylonian texts only ruled; the stairs' night has no photograph. Capitals' volutes read as round bosses.
 - Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
 - Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show; no rubble on the plaza; stars where the night photo's sky is black.
 - The ground: no puddles, ruts or footprints; the slope right under the tomb platform is smoother than in the photographs; high up the mountain is still a painted skin.

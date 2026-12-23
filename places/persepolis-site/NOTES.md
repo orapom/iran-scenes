@@ -190,8 +190,75 @@ From the 1953 excavation report, pp. 255-263, figs 105-108 (full text: archive.o
 
 ## Inscriptions
 
-No inscription text is used. The gate's inscription panels and the Apadana's panels are drawn as rows of unreadable
-cuneiform-like signs (or left blank, as the Apadana's central panel is); no text is confirmed here.
+Until 23 Dec 2026 every panel was plain or filled with unreadable signs. Since then they are cut one by one, each after the stone itself (`src/scenes/persepolis-site/cuneiform/`, its `tools/README.md`).
+The editions: **E1** the sign-by-sign edition of all Achaemenid royal inscriptions in their three languages, https://oracc.museum.upenn.edu/ario/ (data CC0, text after the standard edition of 2009; it marks every broken
+sign and every sign the carver left out); **E2** transliterations with the stones' lines, https://www.livius.org/sources/content/achaemenid-royal-inscriptions/ ; **R** the excavation report of 1953, with plates.
+Short names (DPa, XPa ...) are those of the editions. OP Old Persian, El Elamite, Bab Babylonian. "leaf" = page image of https://archive.org/details/oip68 ; "cm" = refs/script/cm.
+
+| Text | Where | Languages, lines | Photographs, drawings | Here |
+|---|---|---|---|---|
+| DPd, DPe (OP), DPf (El), DPg (Bab) | one stone 7.20 x 2.05 m at the upper edge of the terrace's southern wall, off centre; from the left DPd, DPe, DPf, DPg (R p. 63) | 24 lines each | leaf 368; cm d118, d119, d120, found | **DPd and DPe cut, 530 + 555 signs**; the other two fields ruled only |
+| XPa | Gate of All Nations: above each of the four colossi on the passage faces, almost the same four times (R p. 65) | OP, El, Bab, 20 each | leaf 375; engravings of the 1840s of all four, sign by sign, cm fcnw, fcne, fcsw, fcse; cm goan1, xerx, p2411 | **the four OP texts cut, 604 signs each, each with its own line ends**; El and Bab ruled only |
+| XPb | Apadana, northern stairs, western panel: OP 30 lines; eastern stairs, southern wing OP, northern wing El 18 and Bab 19 in one panel. All middle panels and the northern stairs' eastern one were left blank in antiquity (R p. 82) | OP, El, Bab | leaf 387, 437; cm pan1, cun1857, cun1934, d41, r24, ins2 | **both OP texts cut: east 456 signs, north the 25 lines that stand, 381** (as built the first five after the eastern copy); El + Bab ruled only |
+| DPa | Tachara, both jambs of the doorway from the portico into the hall, over the king: OP nearest the portico, El, Bab (R p. 223) | 6 each | leaf 533, 534; cm dpa | **both OP texts cut, 100 signs each** |
+| DPb, "XPk" | on the folds of the king's robe on the same jambs; mutilated (R pp. 223 f.) | OP 2, El 4, Bab 4 | copies only | left out: nothing to read on today's stone |
+| DPc | Tachara, frames of all 18 windows and niches: OP along the lintel, El up the left frame, Bab up the right (R p. 223) | 1 each | leaf 522; Commons "Window with inscription DPc" | plain |
+| XPc ("ca") | Tachara, inner faces of both antae: OP on top, El, Bab (R p. 223) | OP 15, El 14, Bab 13 | leaf 522; cm d86, tach | **western OP cut, 442 signs**; the rest plain |
+| XPc ("cb") | Tachara, southern stairs' front: OP in the middle, El on the right, Bab on the left (R p. 223) | OP 15 (other lines) | leaf 521; cm ins1, arch02 | **OP cut, 442 signs, 25 lines on this stone**; El and Bab plain |
+| **A3Pa** ("Art. III b" in R) | Tachara, western stairs, middle of the front | OP only, **35 lines** on this stone (26 on its copies at Palace H) | leaf 549, 552; cm **tab537, opins, twr**, naq; cast of the 19th century cm insbm | **cut, 577 of 577 signs, both states** |
+| A3Pa, copies | front of Palace H, three times (R p. 279) | OP, 26 | not found sharp enough | plain |
+| XPd ("db") | Hadish, western and eastern stairs: OP in the middle, El right, Bab left (R p. 238) | OP 19, El 12, Bab 11 | leaf 556, 558, 564; cm whad, hdr | plain |
+| XPd ("da") | Hadish, antae of the portico: OP, El, Bab from the top (R p. 238) | the same | leaf 572 | plain |
+| XPe | Hadish: door frames, window frames, robes (R p. 238) | OP 4 (or 1-2), El, Bab | leaf 573, 574, 577, 578; cm xpe | plain |
+| DPh | gold and silver tablets under the Apadana's corners | OP 10, El 7, Bab 8 | cm corner | under the ground, not shown |
+| A2/3Pa | southern tomb, over each of the thirty bearers of the throne | 30 short labels in each language | Commons, tomb photographs | plain: a label is read on few of them |
+| Column bases, bricks, vessels, weights (XPg, XPi-q, DPi, WD ...) | loose or on tori | short | - | left out |
+| Two Middle Persian texts of the 4th century AD | Tachara, southern face of the eastern jamb of the same doorway (R p. 224 n.) | two blocks of lines | leaf 552 | today only; to do |
+| Two Kufic texts, AH 344 and AH 392 | the same jamb beside them, and the western jamb (R p. 224 n.) | 8 and more lines | leaf 553; cm adud | **AH 344 cut (the longer one; today only)**; AH 392 to do |
+| Persian and Arabic texts of the 15th century, thuluth | Tachara | 4 to 6 lines | cm ibr, saadi (rubbings) | today only; to do |
+| Travellers' names | everywhere | - | - | left out on purpose: names of people |
+
+### A3Pa, the western stairs of the Tachara
+| | |
+|---|---|
+| Text | E1 (Q007281), sign for sign; the stone's own 35 lines read off three photographs and the same as in E2. Where E1 writes x-š-**a**-ç-a in the third line after the king's title (it follows another copy), this stone has x-š-ç-a: both photographs are clear there (line 11), so has ours. The signs the carver forgot (three, marked in E1) are missing here too |
+| Field | 0.84 x 1.82 m from the relief's scale (1.82 m the height of the two rows of servants beside it); before 23 Dec 2026 it was 1.00 m broad, and the bands of rosettes up both its sides were missing |
+| Signs | every sign placed on the photograph laid flat (2 pixels a millimetre) and its wedges fitted to the cuts; heads about 14 mm, lines 50 mm apart, ruled lines between, two upright lines at each side |
+| Photographs | cm tab537 (2252 x 3378, the whole panel), opins (3000 x 4000, lines 2-23 in raking light), twr (whole panel, square on) |
+| Checked | against E1 by machine: the order of the signs; a reader who was not told the text wrote down all 35 lines from pictures of ours: 577 of 577 signs the same as the edition, none doubtful |
+| Today | the crack with its pale mortar, its branches and the flaked places beside it, drawn along the photograph's; four signs that no photograph shows are left out (line 1: v, z; line 3: h; line 4: a) |
+| As built | whole; those four signs as E1 reads them |
+| Ours | the depth of the cuts (about 3 mm), how the crust sits, whether the signs were once painted (left as bare stone) |
+
+### The other Old Persian texts
+All read by the same tool (`cuneiform/tools/README.md`): the signs in the order of E1, the places and wedges from the picture; `check.py` finds all 13 texts (5 999 signs) equal to E1, but for the one sign of A3Pa named above.
+"Lost" are signs whose wedges find nothing in the picture; they are not cut today and are cut as built. The threshold is ours, so single signs may stand on the wrong side of it.
+What this proves and what not: the order of the signs was taken from E1, so their being equal to it shows only that nothing went wrong on the way. That the stones say the same rests on the outlines laid over the pictures, looked at
+line by line by the builder; where a stone is broken or the picture coarse (XPa north-east lines 2, 3, 12; XPa on the engravings' hatched parts; the lowest lines of DPd and XPb east) single signs were not confirmed. Only A3Pa was read back by somebody else.
+On the western anta (XPc) many signs stand about one wedge's breadth too far left within their line: the plate is coarse there and the fit caught the neighbouring stroke. To mend with a sharper picture.
+
+| Text | Read on | Lines | Signs, lost today | Size (from the plate's scale) | Ours |
+|---|---|---|---|---|---|
+| XPa north-west, north-east | leaf 375 | 20, 20 | 604 (38), 604 (43) | field 1.50 m broad: a third of the jamb on plate and engraving (B) | height over the floor (6.95 and 8.05 m to its foot; engraving, +-0.5 m); cracks after the plate |
+| XPa south-west, south-east | engravings cm fcsw, fcse, which hatch what was broken in the 1840s | 20, 20 | 604 (60), 604 (71) | the same | what broke since; no photograph was used |
+| XPb east | leaf 387 A | 30; three line ends differ from E1's division | 456 (17) | 1.26 x 2.11 m (1:12) | place at the wing's end: between the last delegation and the lion and bull, as high as the three rows; its frame of rosettes is missing |
+| XPb north | leaf 437 | 25 of 30 | 381 (11) | 1.28 x 1.82 m (1:12) | the same; the lost first slab is not shown as a gap |
+| XPc south stairs | cm ins1, leaf 521 A | 25 (15 in E1) | 442 (20) | 1.08 x 1.67 m (1:16) | flaked places in kind |
+| XPc western anta | leaf 522 B | 15 | 442 (2) | 0.92 x 0.56 m (1:10, made 8 % smaller to fit the frame there) | - |
+| DPa both jambs | leaf 533, 534 | 6, 6 | 100 (0), 100 (1) | 0.49 x 0.20 m (1:6) | height: 4.0 m over the floor, between relief and lintel |
+| DPd, DPe | leaf 368 | 24, 24 | 530 (13), 555 (11) | 1.72 x 1.83 m each; the stone 7.20 x 2.05 m (R) | place along the bastion: 14.7 m from its western corner, off R fig. 24 (+-2 m) |
+
+What the eastern anta still bears, and the Hadish's texts, wait: on the plates the anta stands broken, and the Hadish's middle panel (leaf 558 B) has lost too much for the tool to be sure of its line ends.
+The rows of unreadable signs that stood over the gate's colossi until 23 Dec 2026 are gone.
+
+### The Kufic text of AH 344 (AD 955-956)
+| | |
+|---|---|
+| Place | Tachara, southern face of the southern doorway's eastern jamb, left of the two Middle Persian texts (R p. 224 n.). How high: ours (1.6 to 1.95 m over the floor) |
+| Text | بسم الله حضره الامير / الجليل عضد الدولة / فناخسره بن الحسن سنة اربع / واربعين وثلثماية في منصرفه / مظفرا من فتح اصبهان / واسره / ابن ماكان وكسره جيش / خراسان واحضر من قرا ما / في هذه الاثار من الكتا[بة]: read on leaf 553 A; the sense agrees with the published translation, https://squarekufic.com/2015/01/05/remembering-a-battle-adud-al-dawlas-second-inscription-in-persepolis/ . The last two letters have gone with a break and are not cut |
+| Letters | no dots on the stone, none here; 267 cuts drawn by hand over the plate, letter by letter (`cuneiform/tools/kufic-344.draw`); 18 x 34 cm (1:3) |
+| Checked | a reader who was not told the text read every word (and knew it for this text while reading) |
+| Ours | depth, the swelling of the cuts, some small letters simpler than on the stone (the closed heads of m, w, f) |
 
 ## Site map
 

@@ -140,8 +140,8 @@ export const about = {
 
   missing: [
     {
-      fa: '**متن نوشته‌ها.** جای بیشتر کتیبه‌ها ساده مانده یا با نشانه‌هایی ناخوانا پر شده است. تا متنی نشانه به نشانه با اصل سنجیده نشود آن را نمی‌نویسیم. قاب‌های خالی پلکان سه‌دروازه اما در واقعیت هم خالی بودند.',
-      en: '**The words of the inscriptions.** Most inscription panels are left plain or filled with unreadable signs. We write no text until it has been checked sign by sign against the original. The blank panels on the Tripylon\'s stair, though, were blank in reality.',
+      fa: '**متن‌های ایلامی و بابلی.** سیزده نوشتهٔ فارسی باستان نشانه به نشانه از روی خود سنگ‌ها تراشیده شده است: دروازهٔ ملل، پلکان آپادانا، تچر و سنگ بنیاد در دیوار جنوبی. ترتیب نشانه‌ها با متن علمی سنجیده شده است. کنار بیشترشان همان سخن به ایلامی و بابلی هم هست، ولی جای آن‌ها هنوز ساده یا تنها خط‌کشی است. نوشته‌های کاخ هدیش و آرامگاه‌ها هم هنوز نیست. چیزی را که نخوانده‌ایم نمی‌نویسیم. نشانه‌هایی که امروز شکسته‌اند تنها در حالت کامل دیده می‌شوند. قاب خالی میان پلکان آپادانا و قاب‌های پلکان سه‌دروازه در واقعیت هم خالی بودند.',
+      en: '**The Elamite and Babylonian texts.** Thirteen Old Persian inscriptions are cut sign by sign after the stones themselves: at the Gate of All Nations, on the Apadana\'s stairs, in the Tachara and on the founder\'s stone in the southern wall. The order of the signs was checked against the scholarly edition. Most have the same words beside them in Elamite and Babylonian; those fields are still plain or only ruled. The inscriptions of the Hadish and the tombs are missing too. What we have not read, we do not write. Signs that are broken away today are shown only in the complete state. The blank panels in the middle of the Apadana\'s stairs and on the Tripylon\'s stair were blank in reality.',
     },
     {
       fa: '**خندق و بخشی از باروها.** پشت باروی شرقی خندقی بود که هم دفاعی بود و هم سیلاب کوه را می‌برد (ص ۲۱۱). هنوز ساخته نشده، چون باید دامنهٔ کوه را از نو برید. در حالت امروز چند تپهٔ برج‌های شرقی و برجی از صفه که زیر محوطهٔ کنونی جنوب مانده نشان داده نشده است.',

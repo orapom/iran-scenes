@@ -1,8 +1,8 @@
 // The Tachara's two stairs (part 4). The southern one, before the portico: two opposed flights of 20 steps climbing toward
-// the middle, and between them the front 15.4 m long: two files of nine guards with spear, bow and quiver facing the framed panel in the middle, one more
-// panel at either end (their text is not carved here: left plain), rosettes over them; above, the portico's parapet of palmettes and
+// the middle, and between them the front 15.4 m long: two files of nine guards with spear, bow and quiver facing the text in the middle (tachara-texts.js), one more
+// panel at either end (Babylonian and Elamite: left plain until they are read sign by sign), rosettes over them; above, the portico's parapet of palmettes and
 // merlons, whole as built, today only its western end. The western one, a later addition: two flights to a
-// landing before the side entrance, its front with servants in two rows either side of a framed panel, the lion on the bull in the triangles.
+// landing before the side entrance, its front with servants in two rows either side of the framed text (tachara-text-west.js), the lion on the bull in the triangles.
 import { Mesh } from 'three';
 import { TA, tacharaGroup, yC, yF } from './tachara-plan.js';
 import { SB, merlonT, vn } from './tachara-geo.js';
@@ -10,6 +10,8 @@ import { ReliefPanel, taAtlas, PANEL } from './tachara-atlas.js';
 import { flight, rosettes } from './tachara-flight.js';
 import { taStone, TONE, taLight, casts, shadowHook } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
+import { westText } from './tachara-text-west.js';
+import { southText } from './tachara-texts.js';
 
 // what stands of each parapet today, from its foot: [to x, share of the height] (photographs from the court, the south-west and the east)
 const seg = (L) => (x) => { for (const [to, k] of L) if (x <= to) return k; return L[L.length - 1][1]; };
@@ -29,6 +31,7 @@ export function tacharaStair(era = 'today') {
   b.box(-U, U, yC - 0.3, yt, V1 + 0.01, VF - e, { id: 0.42, fin: { '+y': C ? 0 : 0.7 }, skip: '-y -s +s' });
   b.box(-U, U, yC - 0.3, yC + 0.17, VF - e, VF + 0.035, { id: 0.55, skip: '-y -d' });
   rp.at(id).add('south', { O: [-U, yC + 0.17, VF], T: [1, 0, 0], N: [0, 0, 1], step: 0.045, id: 0.42 });
+  g.add(southText(C, { O: [-0.54, yC + 0.17 + 1.86, VF], T: [1, 0, 0], N: [0, 0, 1] }));
   rosettes(rp, id, { O: [-U, yC + 2.23, VF + 0.004], T: [1, 0, 0], N: [0, 0, 1] }, 2 * U);
   for (const k of [-1, 1]) for (let i = 0; i < 1; i++) { const up = (s, y, d) => [k * U + y, yC + 0.17 + s, VF + d]; void up; b.box(k * U - 0.02, k * U + 0.02, yC + 0.17, yC + 2.23, VF - e, VF + 0.014, { id: 0.4, skip: '-d' }); }
   // the portico's parapet over the front: 0.325 thick, palmettes on both faces, a rosette border, merlons
@@ -50,7 +53,11 @@ export function tacharaStair(era = 'today') {
   b.at(id); const lz = w.l1 - w.l0;
   b.box(w.u1 + e, -W + 0.05, yC - 0.3, yF - 0.004, w.l0, w.l1, { id: 0.38, fin: { '+y': C ? 0 : 0.6 }, skip: '-y +s' });
   b.box(w.u1 - 0.035, w.u1 + e, yC - 0.3, yC + 0.17, w.l0, w.l1, { id: 0.5, skip: '-y +s' });
-  rp.at(id).add('west', { O: [w.u1, yC + 0.17, w.l0], T: [0, 0, 1], N: [-1, 0, 0], u1: lz, uOff: (PANEL.west[2] - lz) / 2, step: 0.05 });
+  // the front round the text; the text's own field (0.84 x 1.82 m) is a plane of its own, dead flat, so the raised frame beside it does not swell into the signs
+  { const o = { O: [w.u1, yC + 0.17, w.l0], T: [0, 0, 1], N: [-1, 0, 0], uOff: (PANEL.west[2] - lz) / 2, step: 0.05 }, a = lz / 2 - 0.42, c = lz / 2 + 0.42;
+    for (const q of [{ u0: 0, u1: a }, { u0: c, u1: lz }, { u0: a, u1: c, hi: 0.04 }, { u0: a, u1: c, lo: 1.86 }]) rp.at(id).add('west', { ...o, ...q });
+    rp.at(id).add('plain', { O: [w.u1, yC + 0.21, w.l0 + a], T: [0, 0, 1], N: [-1, 0, 0], u1: 0.84, hi: 1.82, step: 0.3 }); }
+  g.add(westText(era, { O: [w.u1, yC + 0.17 + 1.86, w.l0 + lz / 2 - 0.42], T: [0, 0, 1], N: [-1, 0, 0] }));
   rosettes(rp, id, { O: [w.u1, yC + 2.08, w.l0], T: [0, 0, 1], N: [-1, 0, 0] }, lz);
   // the landing's parapet: as built whole; today one slab of it stands by the southern flight
   { const a = C ? w.l0 : w.l1 - 1.3, h = C ? 0.915 : 0.86; b.box(w.u1 + e, w.u0, yF - 0.02, yF + h, a, w.l1, { id: 0.47, fin: { '+y': C ? 0 : 1.6, '-d': C ? 0 : 1.6 }, skip: '-y' });

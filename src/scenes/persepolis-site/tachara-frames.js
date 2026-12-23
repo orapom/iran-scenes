@@ -9,6 +9,7 @@ import { stoneFrame } from './tachara-frame.js';
 import { ReliefPanel, taAtlas, PANEL } from './tachara-atlas.js';
 import { taStone, TONE, casts, shadowHook } from './tachara-stone.js';
 import { antae } from './tachara-antae.js';
+import { antaText, doorTexts, kuficText } from './tachara-texts.js';
 
 const REL = { kingOut: 'kingOut', kingIn: 'kingIn', bull: 'bull', lion: 'lion', monster: 'monster', guards: 'guards', cub: 'cub', bottle: 'bottle', censer: 'censer', pair: 'pair' };
 
@@ -39,6 +40,10 @@ export function tacharaFrames(era = 'today') {
   lod.position.set(...c); lod.addLevel(A, 0); lod.addLevel(B, 70); g.add(lod);
   casts(A); n2.castShadow = false; f1.receiveShadow = f2.receiveShadow = false; f1.userData.noCollide = f2.userData.noCollide = n2.userData.noCollide = true;
   shadowHook(n1, () => atlas.start()); shadowHook(f1, (r, s, cam) => { if (cam.position.distanceTo(lod.getWorldPosition(cam.position.clone())) < 130) atlas.start(); });
+  // the Old Persian texts: on the western anta (the eastern one's is broken), and over the king on both jambs of the southern doorway
+  { const f = FRAMES.find((q) => q.id === 'south'), w0 = KIND.A.w / 2 - 0.002, D = f.T / 2 - 0.045, y = yF + 4.02;
+    g.add(antaText(C, { O: [-TA.hu, yF + TA.beam - 0.185, TA.s - 0.055], T: [0, 0, -1], N: [1, 0, 0] }), doorTexts(C, { O: [w0, y, f.t + D - 0.49], T: [0, 0, 1], N: [-1, 0, 0] }, { O: [-w0, y, f.t + D], T: [0, 0, -1], N: [1, 0, 0] }));
+    if (!C) g.add(kuficText({ O: [KIND.A.w / 2 + 0.35 + 0.06, yF + 1.95, f.t + f.T / 2 + 0.002], T: [1, 0, 0], N: [0, 0, 1] })); }
   site.userData = { tops, atlas, tris: { near: near.tris + rn.i.length / 3, far: far.tris + rf.i.length / 3 } };
   return site;
 }

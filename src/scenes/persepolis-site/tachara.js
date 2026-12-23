@@ -35,8 +35,8 @@ export const TACHARA_PARTS = [
   },
   {
     meta: { id: 'tachara-stair', fa: 'پلکان‌های تچر', en: 'The Tachara\'s stairs',
-      about: { fa: 'پلکان دوسویهٔ جنوبی با هجده نگهبان بر نمای میانی، خدمتکارانی که خوراک بالا می‌برند، و نبرد شیر و گاو؛ و پلکان غربی که بعدها افزوده شد. نوشته‌ها ساخته نشده و جایشان ساده است.',
-        en: 'The southern double stair: eighteen guards on its front, servants carrying food up the steps, the lion and bull; and the western stair added later. The texts are not carved: their panels are plain.' },
+      about: { fa: 'پلکان دوسویهٔ جنوبی با هجده نگهبان بر نمای میانی، خدمتکارانی که خوراک بالا می‌برند، و نبرد شیر و گاو؛ و پلکان غربی که بعدها افزوده شد. نوشتهٔ فارسی باستان هر دو پلکان نشانه به نشانه از روی سنگ تراشیده شده؛ جای متن‌های بابلی و ایلامی هنوز ساده است.',
+        en: 'The southern double stair: eighteen guards on its front, servants carrying food up the steps, the lion and bull; and the western stair added later. The Old Persian texts of both are cut sign by sign after the stones; the Babylonian and Elamite panels are still plain.' },
       place: { centre: [86.5, 4.2, 185.7], size: [41, 4.1, 42.5] }, needs: ['tachara-platform'], frame: whole, sources: src('tachara-stair.js'), cost: cost(0.1) },
     build: (env) => tacharaStair(env.era),
   },

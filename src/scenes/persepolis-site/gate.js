@@ -10,7 +10,7 @@
 //    passage in high relief (gate-figures.js, sculpted in gate-sculpt.js); no lintel;
 //  - the east doorway the same with the winged man-bulls, its lintel still in place at 11.77-13.52 m, a cornice
 //    block on its north jamb, a fallen double-bull capital resting on the lintel's south end;
-//  - the trilingual inscriptions on the passage faces above the colossi (rows of signs, unreadable);
+//  - the inscriptions on the passage faces above the colossi: the Old Persian ones cut sign by sign, the other two fields ruled only (gate-texts.js);
 //  - the four columns (gate-column.js) on their bell bases at +-4.3 m from the centre: SW and NW standing to their
 //    volute blocks (the NW broken lower), the SE re-erected and complete with its double bulls, the NE a base only;
 //  - the south doorway's stone sill, the stumps of its jambs and its pivot stones; the stone bench along the walls
@@ -18,6 +18,7 @@
 //  - the gravel floor and forecourt, the start of the avenue east between its low niched walls;
 //  - today's timber boardwalk through both doorways and south toward the Apadana, the glass screens on steel posts
 //    round the colossi's plinths, floodlights in the ground (the gate is floodlit at night).
+import { gateTexts } from './gate-texts.js';
 import { terraceSoil } from './terrace-soil.js';
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, LOD, PlaneGeometry, CylinderGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Vector3, MathUtils } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -102,8 +103,7 @@ export function gate(M, complete = false) {
   const G = GATE, cx = G.cx;
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const mBlock = gateMaterial('block', { seed: 2.3, fresh }), mCarve = gateMaterial('carve', { seed: 4.1, courses: COURSES.slice(2), fresh }),
-    mCol = gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86], fresh }),
-    mInscr = gateMaterial('inscr', { seed: 8.2, fresh, params: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } });
+    mCol = gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86], fresh });
   const mGravel = gateGroundMaterial('gravel', { fade: [[7.6, 71.6, -31, 31], [G.xEo + 8, G.xEo + 70, -4.7, 4.7]] }),   // (the worn patches give out before the sheet's edge)
     mMud = gateGroundMaterial('mud'), mDeck = gateGroundMaterial('deck'), mSteel = gateGroundMaterial('steel', { metalness: 0.6 });
 
@@ -235,21 +235,8 @@ export function gate(M, complete = false) {
     });
   }
 
-  // the inscription panels on the passage faces above the colossi: three columns of signs (Elamite outermost, Old
-  // Persian in the middle, Babylonian innermost), from 6.35 to 9.1 m, ~0.4-4.5 m in from the outer face
-  { const ib = new BB();
-    for (const s of [1, -1]) {
-      const z = s * (G.jIn - 0.004);
-      for (const [xa, xb] of [[G.xWo + 0.35, G.xWi - 0.45], [G.xEi + 0.45, G.xEo - 0.35]]) {
-        const N = [0, 0, -s], y0 = 6.35, y1 = 9.1;
-        // u from the outer edge of the jamb inward, v down from the top: aF set by hand
-        const outerX = xa < cx ? xa : xb, dir = xa < cx ? 1 : -1, W = xb - xa, H = y1 - y0;
-        const c = [[xa, y0, z], [xb, y0, z], [xb, y1, z], [xa, y1, z]];
-        const e1 = sub(c[1], c[0]), e2 = sub(c[2], c[0]), order = dot(cross(e1, e2), N) >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-        for (const i of order) { ib.p.push(...c[i]); ib.n.push(...N); ib.f.push((c[i][0] - outerX) * dir, y1 - c[i][1], W, H); ib.b.push(0); }
-      }
-    }
-    const m = new Mesh(ib.build(), mInscr); m.receiveShadow = true; site.add(m); }
+  // the texts on the passage faces above the colossi: three fields on each jamb (gate-texts.js)
+  site.add(gateTexts(G, complete));
 
   // ---------------------------------------------------------------- the columns
   for (const c of G.cols) {
