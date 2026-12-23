@@ -35,11 +35,11 @@ export function worn(m, [x0, z0, x1, z1], o) {
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = o.neat ? 0 : ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
       royal = o.neat ? 0 : ease(330, 380, wx),   // (the palaces are left to the rain: wall by wall higher and lower)
       k = (o.neat ? 0.93 : 0.52 + 0.2 * st) + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12) + royal * (0.42 * n2(wx * 0.085 + 11, wz * 0.085) + 0.16 * n1(wx * 0.3, wz * 0.3) - 0.08), full = Math.max(0.1, (hh - foot) * clamp(k, 0.16, 1.4));
-    return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
+    return foot + full - Math.min((o.neat ? 0.02 : 0.07) + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = add(cuts(x0, x1, step), breaks(x0, x1, 0.37)), Z = add(cuts(z0, z1, step), breaks(z0, z1, 0.21)), Y = X.map((x) => Z.map((z) => top(x, z)));
   // free corners are rounded: the square of the last forearm's length before a corner is drawn onto a quarter of a circle
-  const RC = Math.min(0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
+  const RC = Math.min(o.neat ? 0.07 : 0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
     free = [[x0, z0, -1, -1, o.W, o.N], [x1, z0, 1, -1, o.E, o.N], [x0, z1, -1, 1, o.W, o.S], [x1, z1, 1, 1, o.E, o.S]].filter(([x, z, gx, gz, p, q]) => has(p, z) && has(q, x) && !inside(x + gx * E, z - gz * E) && !inside(x - gx * E, z + gz * E) && !inside(x + gx * E, z + gz * E));
   const soft = (x, z) => { for (const [cx, cz, gx, gz] of free) { const u = (x - cx) * gx + RC, v = (z - cz) * gz + RC; if (u > 0 && v > 0 && u < RC + 1e-6 && v < RC + 1e-6) { const k = Math.max(u, v) / Math.hypot(u, v); return [cx + gx * (u * k - RC), cz + gz * (v * k - RC)]; } } return [x, z]; };
   const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };
@@ -65,7 +65,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
         let D = ax ? [c, g] : [g, c]; if (moved) for (const [cx, cz, gx, gz] of free) { const u = (B[0] - cx) * gx + RC, w = (B[1] - cz) * gz + RC; if (u > 0 && w > 0) { const l = Math.hypot(u, w); D = [gx * u / l, gz * w / l]; } }
         const bite = o.bite ? o.bite * ease(0.25, 0.6, n1(wx * 0.23 + 9, wz * 0.23)) * (0.6 + 0.4 * n2(wx * 0.9, wz * 0.9)) : 0;
         const v = (out, yy) => [Q[0] + D[0] * out, yy, Q[1] + D[1] * out];
-        return { s, y, D, r: moved, v: [v(0, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
+        return { s, y, D, r: moved, v: [v(0, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v((0.13 + 0.2 * k) * (o.neat ? 0.45 : 1), foot + 0.03), v((0.4 + 0.3 * k) * (o.neat ? 0.45 : 1), base)] };
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
         const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k, C) => { const u = up[k], f = Math.sqrt(1 - u * u), [dx, dz] = C.r ? C.D : ax ? [0, g] : [g, 0], l = Math.hypot(dx, dz) || 1; return [dx / l * f, u, dz / l * f]; }, r1 = Math.min(3, r + 1), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n(r1, A), n(r1, B), n(r, B), n(r, A)], t = [[A.s, A.v[r + 1][1]], [B.s, B.v[r + 1][1]], [B.s, B.v[r][1]], [A.s, A.v[r][1]]];

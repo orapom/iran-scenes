@@ -61,7 +61,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 |---|---|
 | scene, camera, light, floors to walk on | `chogha-zanbil.js` |
 | the plan: walls, gates, ways, places of buildings | `plan.js` |
-| ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `loose-bricks.js` |
+| ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `erosion.js` (rain run down the mound), `torn.js`, `loose-bricks.js` |
 | ziggurat complete, guardians | `ziggurat-complete.js`, `visitors.js` (posts, lines, grilles today), `guardians.js` (bodies modelled as one skin by `skin.js`) |
 | shared measures of both | `ziggurat-measures.js` |
 | the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |

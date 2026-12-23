@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 25: rain on the mound, square-cut walls, a torn brick edge, dry grass and gravel
+- `today`: the mound's ribs and gullies are no longer drawn by noise: 26,000 drops of rain are let run down it once at the start (`erosion.js`, about 0.1 s), and take and leave soil; mud bricks of about 40 cm lie in broken rows across the slopes (w36). The method is new here and could serve other scenes' bare slopes.
+- `today`: broken courses of core brick under the east end of the crest (r27), in place of smooth flutes.
+- `today`: the ring wall's rooms and the stretches of the temenos by the path have sharp upright corners, level tops and a narrower skirt (w37, f73, r28); the plaster's net of cracks is mostly gone.
+- `today`: the visitors' path is of broken stone, not rippled sand (r28); more yellow grass gone dry on the plain (w36), without the parallel stripes.
+- `today`, night: the clods on the mound no longer glitter.
+- `complete`: the fourteen platforms and the offering tables' tops are of brick, not white (`NOTES.md#courts`); the plaster in the rooms has lost its long upright streaks.
+- Reviewed by: independent Opus review of pass 24 (`reviews/2026-12-23-opus-after-pass24.md`): findings 2, 4 and 6 done, 1, 3, 5 and 7 in part. The "lit gap in the ring wall" by night is the south-west gate of the ring wall, through which the lit ziggurat shows; it is open by day too.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 13 to 20), the live pass 24 and this pass in turn: `today` medians 12.3 to 13.7 before, 12.1 after; `complete` 8.1 to 10.7 before, 10.9 after: no slower within what so loaded a machine can show, but above the 6 ms aimed at.
+- Left: undercut ledges and holes in the mound; the square masonry box beyond the ring wall (w36, place not known); more trodden paths; the stair's depth; the hollow's bank and the paving of the north house (8); goods in the stores; the small temple before the Royal Gate, 16 m where the map has 20.5.
+
 ## 2026-12-23: pass 24: rooms, the mound's skin, walls that meet the ground, fires that light their surroundings
 - `complete`, indoors: finer plaster without the repeated crack, dark joints in the brick, soot over the lamps (**inferred**), vaults drawn round instead of in facets.
 - `complete`: the heaps of soil at the foot of the temenos and outer walls are gone; they made a saw-toothed edge. The walls now meet the ground directly.

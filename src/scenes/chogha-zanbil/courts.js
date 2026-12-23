@@ -24,9 +24,9 @@ export function makeCourts(c) {
   ALTARS.forEach(([x, z], i) => altar(m, x, z, now, now && i === 2));
   m.at(0, -LEAN * 62);   // (on the axis of its gate, which the leaning of the ziggurat moves)
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
-  for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(63.2 + i * 1.95, 64.5 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
+  for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(63.2 + i * 1.95, 64.5 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: M.brick });
   m.turned(69.7, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 69.7, 0, now ? 0.62 : 0.9, now);
-  for (const z of [10.5, 16]) { m.box(56.5, 60.5, 0, 0.3, z - 1.7, z + 1.7, {}); m.box(57, 59.4, 0.3, 0.55, z - 1.2, z + 1.2, { mat: now ? M.brick : M.gypsum }); }
+  for (const z of [10.5, 16]) { m.box(56.5, 60.5, 0, 0.3, z - 1.7, z + 1.7, {}); m.box(57, 59.4, 0.3, 0.55, z - 1.2, z + 1.2, { mat: M.brick }); }
   for (const z of [-12, -15.5, -19]) m.box(55.5, 57.1, 0, now ? 0.6 : 0.95, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: M.brick });
   m.back();
   // the straight wall that cuts the court slantwise between the gate and the ring wall, with what stands off its two ends: drawn on the excavation plan

@@ -405,3 +405,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:43,56e2919,23,after,tombs,complete,5.5,6,75,claude-opus-5-6,none,code,0,end wall brick smeared into bands
 2026-12-23T10:43,56e2919,23,after,guardians,complete,5.5,6,85,claude-opus-5-6,none,code,0,bull lacks folds and joints of the original
 2026-12-23T10:43,56e2919,23,after,people and camp,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,stiff cloth and repeated figures
+2026-12-23T10:58,12e0a3e,24,after,whole,today,6,7,85,claude-opus-5-6,none,code,0,mound reads as sand dunes
+2026-12-23T10:58,12e0a3e,24,after,ziggurat,today,6,7,95,claude-opus-5-6,none,code,0,no broken mud brick or torn courses in the mound
+2026-12-23T10:58,12e0a3e,24,after,gates and stairs,today,6.5,7,95,claude-opus-5-6,none,code,0,stair slot too wide and shallow
+2026-12-23T10:58,12e0a3e,24,after,ring wall and courts,today,6,7,90,claude-opus-5-6,none,code,0,wall ends rounded and tops slumped
+2026-12-23T10:58,12e0a3e,24,after,temples,today,5.5,6.5,90,claude-opus-5-6,none,code,0,wall stumps look melted
+2026-12-23T10:58,12e0a3e,24,after,temenos wall,today,5.5,6.5,85,claude-opus-5-6,none,code,0,stretches by the path not smooth and square as in the photo
+2026-12-23T10:58,12e0a3e,24,after,outer wall and royal quarter,today,5,6.5,75,claude-opus-5-6,none,code,0,walls are swollen ribbons and the basin bank is faceted
+2026-12-23T10:58,12e0a3e,24,after,ground and plants,today,5,5.5,75,claude-opus-5-6,none,code,0,streaked grass patches and no gravel or dry grass
+2026-12-23T10:58,12e0a3e,24,after,night light,today,5.5,5,80,claude-opus-5-6,none,code,0,lit gap in the ring wall and flecks on the mound
+2026-12-23T10:58,12e0a3e,24,after,whole,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,great wall faces too clean and even
+2026-12-23T10:58,12e0a3e,24,after,ziggurat,complete,6,6.5,95,claude-opus-5-6,none,code,0,stages read as clean boxes
+2026-12-23T10:58,12e0a3e,24,after,gates and stairs,complete,6,6.5,95,claude-opus-5-6,none,code,0,no wear and the flight behind the arch is hardly seen
+2026-12-23T10:58,12e0a3e,24,after,ring wall and courts,complete,5.5,6,90,claude-opus-5-6,none,code,0,brick platforms shown as white slabs
+2026-12-23T10:58,12e0a3e,24,after,temples,complete,5.5,6,90,claude-opus-5-6,none,code,0,plaster grain too coarse and doors flat
+2026-12-23T10:58,12e0a3e,24,after,temenos wall,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,wall feet meet the ground badly
+2026-12-23T10:58,12e0a3e,24,after,outer wall and royal quarter,complete,5.5,6,75,claude-opus-5-6,none,code,0,identical crenels and flat empty roofs
+2026-12-23T10:58,12e0a3e,24,after,ground and plants,complete,5,5.5,75,claude-opus-5-6,none,code,0,streaked patches and untrampled camp ground
+2026-12-23T10:58,12e0a3e,24,after,night light,complete,6,5.5,85,claude-opus-5-6,none,code,0,stages glow evenly without visible fires
+2026-12-23T10:58,12e0a3e,24,after,interiors,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,vertical streaks in the plaster and bare stores
+2026-12-23T10:58,12e0a3e,24,after,tombs,complete,5.5,6,85,claude-opus-5-6,none,code,0,brick pattern stretched over the vault
+2026-12-23T10:58,12e0a3e,24,after,guardians,complete,6,6,90,claude-opus-5-6,none,code,0,glaze too glossy and griffin legs shapeless
+2026-12-23T10:58,12e0a3e,24,after,people and camp,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,doll-like figures and stone-like tent cloth
