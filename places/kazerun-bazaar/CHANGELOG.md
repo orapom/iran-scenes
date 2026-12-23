@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-sixth pass, the cars after the photos and the roofs of the Shohada mosque
+- **Added:** `mosque-roof.js`: the prayer hall's roof with its felt, flashing, stair house, two cooling units under shades and vents, the portal's bare brick back with two openings and a scaffold; `mosque-minaret.js`: the minarets on their own, with broad uprights, zigzag braces, a ladder and two horn loudspeakers (all `com-view-of-kazerun-19`, taken from that roof).
+- **Changed:** the cars (`com-shohada-square-of-kazerun-1`, `com-north-shohada-street-of-kazerun-2`): the small white one short, tall and high-tailed with upright lamps round its corners, a black bumper and dark steel wheels; the long one with wide flat lamps and a body-coloured bumper with black strips; plates without a number, headrests behind the rear window, dust round the wheels.
+- **Reviewed by:** answers finding 7 and the note on the mosque's roof in the scoring of pass 33 (`reviews/2026-12-23-opus-scores-pass-33.md`); checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a busy machine, best of three rounds, this pass / pass 35: opening view 5.6 / 5.6 ms, main gate from the square 4.8 / 4.5, mosque front 3.5 / 3.5, parked cars from close by 3.2 / 3.1; level.
+- **Left:** car interiors are only a hint on the glass; the broken ribbed cupola at the roof's edge in the photo; the muqarnas; the ruled line of the metal-roofed lanes; the oblique opening view of `koj-3`.
+
 ## 2026-12-23: thirty-fifth pass, the main gate as in 2023, the ridge and the wooded hill
 - **Added:** `skyline.js`: the hill with trees and a lattice mast east of the bazaar, a pair of banded brick minarets (`com-view-of-kazerun-18`, NOTES.md#skyline); before the main gate the long orange shelter, over it the picture board (`com-shohada-square-of-kazerun-1`), lettering left out.
 - **Changed:** elevation data at 125 m in place of 250 m, cliffs, gullies and scrub on the slopes, more haze (`com-view-of-kazerun-19`); the gates' arches in one concave sweep to the point.

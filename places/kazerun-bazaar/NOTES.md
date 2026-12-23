@@ -114,6 +114,8 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 | Muqarnas | navy panels that curl forward to a point, white kites on their shoulders, turquoise ribs; clusters hang from points on the walls, three deep hollows between them, the next clusters half a step aside; lobes at the crown. Tiers, clusters and overhang by eye | photos 2, 3 |
 | Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in the left side wall (the one in the right wall is inferred, not seen) | photos 2, 3 |
 | Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |
+| Roofs | `com-view-of-kazerun-19` is taken from the prayer hall's own roof, looking north-east: the square's monument stands right behind the south-eastern minaret, the bazaar's gates to its right. Grey felt in strips, silver flashing, low plastered walls, a plastered stair house with a niche, two white cooling units under sheet-iron shades, vents; on the minaret broad rusty uprights, three ring beams, zigzag braces, a ladder and two horn loudspeakers | photo; places on the roof by eye |
+| Back of the portal | bare pale brick, two tall empty openings, a plastered top, a scaffold of thin tubes | `com-view-of-kazerun-19`; that this brickwork is the portal's back is INFERRED from its place left of the minaret |
 | Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |
 | Lettering | not read with certainty: not reproduced | - |
 

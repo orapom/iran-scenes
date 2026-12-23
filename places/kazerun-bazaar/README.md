@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, thirty-fifth pass
+- **State:** built, thirty-sixth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -38,6 +38,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | shelters, power poles, bus | `square-street.js` | today only, after `com-shohada-square-of-kazerun-1`, `-2`; their places inferred |
 | broad evergreen of the square | `broad-tree.js` | after the same photos; species not known |
 | prayer hall of the Shohada mosque | `mosque-hall.js` | today only, inferred: roof and place from the satellite image, inside after such halls in general |
+| Shohada mosque: minarets; roofs and the portal's back | `mosque-minaret.js`; `mosque-roof.js` | `com-view-of-kazerun-19` |
 | Shohada mosque of the bazaar, its tiles | `mosque.js`, `mosque-tiles.js` | today only, after `com-shohada-bazaar-mosque-of-kazerun-1..3`; court and rear partly inferred |
 | Sang-farsh fruit and vegetable market | `market.js` | today only, after `com-sang-farsh-fruit-and-vegetable-market`, `com-view-of-kazerun-18`; stalls inferred |
 | shrine of Sayyed Mir Abdollah | `mir-abdollah.js` | today only, outside only, after `com-view-of-kazerun-18` |

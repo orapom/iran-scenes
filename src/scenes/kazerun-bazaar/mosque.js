@@ -9,6 +9,8 @@ import { hood } from './muqarnas.js';
 import { mats } from './mats.js';
 import { Q, mosqueMats } from './mosque-tiles.js';
 import { hall } from './mosque-hall.js';
+import { minaret } from './mosque-minaret.js';
+import { roofs } from './mosque-roof.js';
 import { archAt } from '../../lib/shrine/arch.js';
 
 export const meta = {
@@ -44,7 +46,7 @@ export function mosque(B) {
     const c = e * (half + Q.hw) / 2, l = half - Q.hw; w.box(c, 0, -0.04, l + 0.05, Q.dado, 0.24, { col: MARB, lamp: 0.5 }); for (const k of [0.33, 0.66]) p.box(e * (Q.hw + l * k), 0.02, 0.083, 0.008, Q.dado - 0.04, 0.004, { col: [0.45, 0.44, 0.42] });
     const s = [[e * half, 0, 0], [e * half, 0, -2.95], [e * half, Q.ph, -2.95], [e * half, Q.ph, 0]]; if (e < 0) s.reverse(); K.quad(...s, { lamp: 0.3 });
   }
-  K.quad([half, 0, -2.95], [-half, 0, -2.95], [-half, 0.01, -2.95], [half, 0.01, -2.95], {}); K.quad([half, 4.4, -2.95], [-half, 4.4, -2.95], [-half, Q.ph, -2.95], [half, Q.ph, -2.95], { lamp: 0.2 });
+  K.quad([half, 0, -2.95], [-half, 0, -2.95], [-half, 0.01, -2.95], [half, 0.01, -2.95], {}); K.quad([half, 4.4, -2.95], [-half, 4.4, -2.95], [-half, 5.7, -2.95], [half, 5.7, -2.95], { lamp: 0.2 });
   for (const e of [-1, 1]) { const a = e * half, b = e * Q.door.hw, v = [[a, 0, -2.95], [b, 0, -2.95], [b, 4.4, -2.95], [a, 4.4, -2.95]]; if (e < 0) v.reverse(); K.quad(...(e < 0 ? [v[3], v[2], v[1], v[0]].reverse() : v), { lamp: 0.2, sky: 0.6 }); } K.quad([Q.door.hw, 3.8, -2.95], [-Q.door.hw, 3.8, -2.95], [-Q.door.hw, 4.4, -2.95], [Q.door.hw, 4.4, -2.95], { lamp: 0.2, sky: 0.6 });
   p.box(0, Q.ph, -1.45, Q.pw + 0.1, 0.07, 3.1, { col: CREAM });
 
@@ -81,24 +83,20 @@ export function mosque(B) {
     q(K, [P(Q.tall, Q.lh - 0.4, 0), P(Q.tall, Q.lh - 0.4, BACK - WZ), P(Q.tall, Q.th, BACK - WZ), P(Q.tall, Q.th, 0)], { lamp: 0.3 });
     q(K, [[e * end, 0, WZ], [e * end, 0, REAR], [e * end, Q.lh, REAR], [e * end, Q.lh, WZ]], { lamp: 0.25 }); q(K, [[e * (end - 0.3), 0, REAR], [e * (end - 0.3), 0, WZ - 0.35], [e * (end - 0.3), Q.lh, WZ - 0.35], [e * (end - 0.3), Q.lh, REAR]], { sky: 0.8, lamp: 0.25 });
     q(K, [[e * (end - 0.3), Q.lh, BACK], [e * end, Q.lh, BACK], [e * end, Q.lh, REAR], [e * (end - 0.3), Q.lh, REAR]], {}); p.box(e * (half + Q.tall / 2), Q.th, WZ - 0.12, Q.tall, 0.06, 0.36, { col: CREAM }); p.box(e * (half + Q.tall + Q.low / 2), Q.lh, WZ - 0.12, Q.low, 0.06, 0.36, { col: CREAM });
-    minaret(e * (half + 2.0), -3.4, e < 0 ? 14.2 : 16.6);
+    minaret(B, e * (half + 2.0), -3.4, Q.th - 0.5, e < 0 ? 14.2 : 16.6, { horns: e < 0 });
   }
   // the gallery's court side: brick with wide pointed openings (one is seen through the right-hand window); the court; the tiled front across it
   const O = [-9.6, -5.6, 0, 5.6, 9.6], hw = [1.3, 1.5, 1.5, 1.5, 1.3]; O.forEach((x, i) => { const x0 = i ? (O[i - 1] + x) / 2 : -end + 0.3, x1 = i < 4 ? (O[i + 1] + x) / 2 : end - 0.3, a = { x, hw: hw[i], spring: 2.5, apex: 4.0 }, o = { sky: 0.55, lamp: 0.3 }; holed(K, (u, y) => [u, y, BACK], (u, y) => [u, y], x0, x1, 0, 5.7, a, o); holed(K, (u, y) => [u, y, BACK - 0.35], (u, y) => [u, y], x0, x1, 0, 5.7, a, { sky: 0.9, lamp: 0.3 }, -1); reveal(K, (u, y, z) => [u, y, BACK + z], a, 0, 0, -0.35, o); }); K.quad([-end + 0.3, 5.7, BACK], [end - 0.3, 5.7, BACK], [end - 0.3, 5.7, BACK - 0.35], [-end + 0.3, 5.7, BACK - 0.35], {});
   K.quad([-half, 5.7, -2.95], [half, 5.7, -2.95], [half, 5.7, BACK], [-half, 5.7, BACK], { sky: 0.45, lamp: 0.3 }); for (const e of [-1, 1]) K.quad([e * half, 5.7, -2.95], [e * half, 5.7, BACK], [e * half, Q.th - 0.3, BACK], [e * half, Q.th - 0.3, -2.95], { sky: 0.6, lamp: 0.3 });   // over the way behind the portal
   T.quad([-end, 0.02, WZ - 0.35], [end, 0.02, WZ - 0.35], [end, 0.02, BACK - 0.35], [-end, 0.02, BACK - 0.35], { sky: 0.5, lamp: 0.35 }); T.quad([-end, 0.02, BACK - 0.35], [end, 0.02, BACK - 0.35], [end, 0.02, FAR], [-end, 0.02, FAR], { sky: 0.95, lamp: 0.35 });
   const m0 = (Q.small[0].x + Q.small[1].x) / 2; for (let i = 0; i < 5; i++) { const x0 = -end + 0.3 + i * (2 * end - 0.6) / 5, wd = (2 * end - 0.6) / 5, a = { ...Q.small[0] }, sx = wd / (m0 - Q.tall), P = (x, y, z = 0) => [x0 + (x - Q.tall) * sx, y, FAR + z]; holed(W, P, (x, y) => [x / (Q.tall + Q.low), y / Q.th], Q.tall, m0, 0, Q.lh, { ...a }, { sky: 0.9, lamp: 0.4 }); if (i !== 2) net((x, y) => P(x, y, -0.2), a, 0, [0.74, 0.7, 0.6], { sky: 0.8, lamp: 0.4 }); reveal(p, P, a, 0, 0, -0.5, { col: [0.36, 0.43, 0.45], sky: 0.6, lamp: 0.3 }); }
-  hall(B, { end, front: FAR, rear: REAR, h: Q.lh, bays: 5 });
+  hall(B, { end, front: FAR, rear: REAR, h: Q.lh, bays: 5 }); roofs(B, { end, front: FAR, rear: REAR, h: Q.lh, half, ph: Q.ph, way: 5.82, back: -2.95, wayBack: BACK });
+  K.quad([half, 5.8, BACK], [-half, 5.8, BACK], [-half, 5.8, -2.95], [half, 5.8, -2.95], { lamp: 0.1 });
   // the basin: a low round rim of pale stone, blue inside
   const px = -1.35, pz = -12.9, U = { col: [0.62, 0.59, 0.52], lamp: 0.3 }; p.lathe(px, 0.02, pz, [[2.35, 0], [2.35, 0.42], [2.0, 0.42], [2.0, 0.28]], 40, U); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.2832, b = (i + 1) / 40 * 6.2832; B.of('metal').quad([px + Math.cos(b) * 2, 0.31, pz + Math.sin(b) * 2], [px + Math.cos(a) * 2, 0.31, pz + Math.sin(a) * 2], [px, 0.31, pz], [px, 0.31, pz], { col: [0.05, 0.2, 0.23], lamp: 0.2 }); }
   B.of('scallop').quad([-end - 1, 0.0, 9], [end + 1, 0.0, 9], [end + 1, 0.0, WZ], [-end - 1, 0.0, WZ], { lamp: 0.5 });   // the paving before it
 
   for (let i = 0; i < 4; i++) p.box(5.2, 0.42 + (i > 1 ? 0.12 + (i - 2) * 0.17 : 0), 7.6 + (i > 1 ? 0.24 : (i - 0.5) * 0.2), 2.4, i > 1 ? 0.13 : 0.04, i > 1 ? 0.04 : 0.17, { col: [0.85, 0.6, 0.01], lamp: 0.4, skip: '' }); for (const e of [-1, 1]) p.box(5.2 + e * 1.05, 0, 7.65, 0.06, 0.88, 0.42, { col: [0.7, 0.48, 0.01], lamp: 0.4 });   // the yellow bench of photo 1
-  function minaret(x, z, top) {   // eight sides of brick between steel corners, stopped short
-    const R = 1.25, n = 8, y0 = Q.th - 0.5, P = (i, y, r = R) => { const a = -(i + 0.5) / n * Math.PI * 2; return [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; };
-    for (let i = 0; i < n; i++) { const L = 2 * R * Math.sin(Math.PI / n), h = top - 0.5 * (i % 3) * 0.6; K.quad(P(i, y0), P(i + 1, y0), P(i + 1, h), P(i, h), { lamp: 0.25, uv: [[i * L, y0], [i * L + L, y0], [i * L + L, h], [i * L, h]] }); K.quad(P(i + 1, y0, R - 0.12), P(i, y0, R - 0.12), P(i, h, R - 0.12), P(i + 1, h, R - 0.12), { sky: 0.5 });
-      if (i % 2 === 0) p.bar(P(i, y0, R + 0.03), P(i, top + 0.7, R + 0.03), 0.17, { col: STEEL }); for (const y of [y0 + 2.4, y0 + 4.9, top - 0.4]) p.bar(P(i, y, R + 0.02), P(i + 1, y, R + 0.02), 0.12, { col: STEEL }); if (i % 4 === 1) p.bar(P(i, y0 + 0.6, R + 0.03), P(i + 1, y0 + 4.7, R + 0.03), 0.09, { col: STEEL }); }
-  }
 }
 // in the scene: the mesh group on its place, and its painter
 export function mosqueAt(M, renderer) {
