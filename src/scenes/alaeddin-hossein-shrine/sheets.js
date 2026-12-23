@@ -5,6 +5,7 @@ import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
 import { COL, starLattice } from './sheet-front.js';
+import { khatai } from './khatai.js';
 import { GLYPHS, TEXTS } from './letters/paths.js';
 
 export const tex = (cv, rep = true) => { const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; if (rep) t.wrapS = t.wrapT = RepeatWrapping; return t; };
@@ -22,8 +23,8 @@ export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = nul
 export const BANDS = { nur: [0.75, 1], fil: [0.5, 0.75], fajr: [0.25, 0.5], zalzala: [0, 0.25] };
 export function bandSheet(k = 1) {
   const W = Math.round(4096 * k), h = Math.round(256 * k), [c, g] = canvas(W, h * 4), navy = '#232a5e', ink = '#f1eee4';
-  const ground = (y, gr, m = 0.5) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, W / h, 1), { ground: gr, line: m === 0.5 ? '#39458a' : '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: m, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, y); };
-  const rows = (t, y, x0, x1, em, tall) => { const [a, b] = TEXTS[t]; line(g, a, x0, x1, y + h * 0.84, em * h * 1.22, ink, tall, 14); line(g, b, x0, x1, y + h * 0.5, em * h * 1.22, ink, tall, 14); };
+  const ground = (y, gr, m = 0.5) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); if (m === 0.5) khatai(P, P.rect(0, 0, W / h, 1), { ground: gr, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); else arab(P, P.rect(0, 0, W / h, 1), { ground: gr, line: m === 0.5 ? '#39458a' : '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: m, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, y); };
+  const rows = (t, y, x0, x1, em, tall) => { const [a, b] = TEXTS[t]; line(g, a, x0, x1, y + h * 0.86, em * h * 1.4, ink, tall, 20); line(g, b, x0, x1, y + h * 0.52, em * h * 1.4, ink, tall, 20); };
   const frame = (y, col) => { g.strokeStyle = col; g.lineWidth = h * 0.09; g.strokeRect(0, y + h * 0.045, W, h * 0.91); g.strokeStyle = ink; g.lineWidth = Math.max(1, h * 0.012); g.strokeRect(h * 0.1, y + h * 0.1, W - h * 0.2, h * 0.8); };
   ground(0, navy); rows('nur', 0, h * 0.18, W - h * 0.18, 0.3, 1.05); frame(0, COL.turqD);
   for (const [t, i] of [['fil', 1], ['fajr', 2]]) { const y = i * h, e = W * 0.07;   // side panels: W px for 4.9 m, so letters are drawn wider and squeezed by the uv

@@ -6,6 +6,7 @@ import { arab } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
 
+import { khatai } from './khatai.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/tile-fields', name: { fa: 'نقش کاشی‌های نما', en: 'The tile designs of the front' },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -31,6 +32,8 @@ export function vineStrip(P, x0, x1, y0, y1, o) {
   const f = R(cx - hw, y0 + 0.05, cx + hw, y1 - 0.05); P.fill(f, o.ground); g.save(); g.beginPath(); g.rect(X(f.x0), Y(f.y1), 2 * hw * u, Y(f.y0) - Y(f.y1)); g.clip();
   // the guard's thin lines
   for (const s of [-1, 1]) { g.fillStyle = o.line; g.fillRect(X(cx + s * hw) - u * 0.008, Y(f.y1), u * 0.016, Y(f.y0) - Y(f.y1)); }
+  // a quiet ground of hair-thin stems and dots behind the great curls, so that no place between them is bare (bl20)
+  { const hh = Math.min(2.06, f.y1 - f.y0), q = R(f.x0, f.y1 - hh, f.x1, f.y1); khatai(P, q, { ground: o.ground, stem: o.leaf, stem2: o.vine, leaves: [o.leaf, o.vine], flowers: [[o.leaf, o.rose, o.heart], [o.vine2, o.rose, o.heart]], rad: [0.035, 0.09], f: 0.015, w: 0.005, gap: 0.09, seed: 7, sym: 'xy', grid: false }); const X0 = Math.round(X(f.x0)), W0 = Math.round(2 * hw * u), H0 = Y(q.y0) - Y(q.y1); for (let y = 1; y * hh < f.y1 - f.y0; y++) g.drawImage(P.cv, X0, Y(q.y1), W0, H0, X0, Y(q.y1) + y * H0, W0, H0); }
   const mids = []; for (let i = 0; i <= NAME_Y.length; i++) mids.push(i === 0 ? NAME_Y[0] + 0.55 : i === NAME_Y.length ? NAME_Y[i - 1] - 0.55 : (NAME_Y[i - 1] + NAME_Y[i]) / 2);
   for (const y of mids) {
     for (const s of [-1, 1]) for (const v of [-1, 1]) { const Q = (dx, dy, r, a, d, c, w, t) => curl(P, cx + s * dx * hw, y + v * dy, r * hw, s > 0 ? a : Math.PI - a, s * d * v, c, w, t);
@@ -44,8 +47,8 @@ export function vineStrip(P, x0, x1, y0, y1, o) {
 }
 export const STRIP = {
   violet: { ground: '#51539c', guardCol: '#8d9aa6', marks: ['#cfe0d4', '#5d7f86'], guard: 0.06, line: '#c9cfe4', vine: '#d3d6ec', vine2: '#a9aedb', leaf: '#8f9ad0', bud: '#c9c7d2', rose: '#c0803c', heart: '#3a2c50', crest: '#e6dcc6', dots: ['#e4e4f0', '#8fb0b4'], w: 0.011 },
-  turq: { ground: '#2f93a6', guardCol: '#5d4a55', marks: ['#e6dfcc', '#8d4a38', '#e6dfcc', '#3a3f6a'], slant: true, guard: 0.1, gap: 0.075, mark: 0.03, line: '#8fd0cc', vine: '#1b6fa4', vine2: '#1d5f94', leaf: '#8ed2cc', bud: '#c4a59a', rose: '#a8655a', heart: '#d8d2c0', crest: '#eee2c0', dots: ['#9adcd4', '#6a4a5e'], w: 0.02, ros: 0.115 },
-  outer: { ground: '#4a9fae', guardCol: '#8fa6ae', marks: ['#dfe6da', '#5a7f94'], guard: 0.09, line: '#a9d6d2', vine: '#2b7fae', vine2: '#2f74a4', leaf: '#b4e0da', bud: '#c9d8d0', rose: '#b8945c', heart: '#e4dcc4', crest: '#efe6cc', dots: ['#b4e4dc', '#4f6f94'], w: 0.017 },
+  turq: { ground: '#3a9fb4', guardCol: '#5d4a55', marks: ['#e6dfcc', '#8d4a38', '#e6dfcc', '#3a3f6a'], slant: true, guard: 0.1, gap: 0.075, mark: 0.03, line: '#a9dcd6', vine: '#1f3f7c', vine2: '#e2efe6', leaf: '#dcefe6', bud: '#c4a59a', rose: '#a8655a', heart: '#d8d2c0', crest: '#eee2c0', dots: ['#9adcd4', '#6a4a5e'], w: 0.02, ros: 0.115 },
+  outer: { ground: '#4a9fae', guardCol: '#8fa6ae', marks: ['#dfe6da', '#5a7f94'], guard: 0.09, line: '#b9ded8', vine: '#28508c', vine2: '#e6f0e8', leaf: '#e0efe6', bud: '#c9d8d0', rose: '#b8945c', heart: '#e4dcc4', crest: '#efe6cc', dots: ['#b4e4dc', '#4f6f94'], w: 0.017 },
 };
 // the corners over an arch: one half is laid out by chance once, kept clear of the arch and of its neighbours, and mirrored
 export function corners(P, x0, x1, y0, y1, A, o) {

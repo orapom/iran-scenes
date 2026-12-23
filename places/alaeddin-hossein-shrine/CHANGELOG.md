@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8, second step: the great iwan, the porch's vaults, the front's strips
+- **Reviewed by:** the builder beside mh-04, bl09, bl20, mhr-48; takes point 4 of the scores after pass 7 and part of point 7.
+- **Great iwan, a wrong shape mended:** it ended in a low half-dome on a second arch; the photos show one deep pointed vault of green cells running back to a flat wall that goes up to its own arch, a brick rib with a strip of stars before it, and a broad window in pierced tile over the marble. Built so; walls in small rosettes on warm grey.
+- **Porch, a wrong direction mended:** its two vaults ran along the front and crossed the arches as one looked in; now each runs from its front arch back to the wall, brick ribs one behind another, an arch between the two bays (mh-04).
+- **Front:** pier strips with dark and ivory curls on a ground of hair-thin stems (bl20), the whole sheet at 1.2 times the resolution; the inscription bands' letters larger and closer over a fine ground.
+- **Checked:** day, night, phone; flood fill reaches every named place, jumps 61 of 61, culling at most 41 px at random eyes.
+- **Cost, in turn with pass 7 on a busy machine:** README; level in the opening view, the mirrored hall about 1 ms dearer on the chip, start-up 0.06 s longer.
+- **Left, worst first:** north hall, clock tower and seminary's cells inside (no picture known); water coolers (the owner's answer); the bands' script is still set type, not interlaced thuluth; people near by (shared library); mosque's woodwork and columns; seminary's vault ribs and bushes; museum's exhibits; square's paving and posters; west face without words; far city.
+
 ## 2026-12-23: pass 8, first step: the porticos' tiles, the porch, the mirrored hall's vaults, the dome's base, the observatory
 - **Reviewed by:** the independent scores after pass 7 (`reviews/2026-12-23-scores-after-pass7.md`), which open this pass; its points 2, 3, 5, 6, 8 and part of 9 are taken here. The builder looked at each part beside the photos named.
 - **Side porticos** (ls27, bl14): a new painter of fine scrolls (`khatai.js`: thin winding stems, blossoms of 4-5 cm, palmettes) draws the vaults with their many-ringed sun, bead border and yellow corners, the wall panels under a flat arch with a running cloud band, grey, yellow, white and navy fields; gilt tympanum beaten in relief with its turquoise drop, turned gilt columns, a soft twisted rope, framed notice, crimson carpets. The west side's middle walls are white (ls27), the east's yellow (bl14).
@@ -11,7 +20,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Dome's base** (c2015-minaret): a small arcade of round-footed tongues instead of loose blocks; star mosaic at half the scale, duller. **Minarets:** the muqarnas swells out lower and deeper (bl20), caps in bronze instead of orange, the lantern's red dies away.
 - **Observatory** (ap-observatory): battered drum of paler stones, pale steel dome with its broad shutter between two rails; the halls' roof in screed, not marble.
 - **Checked:** day, night, phone; lists of hidden meshes made again (at most 34 px differ at random eyes); map jumps 61 of 61; flood fill reaches every named place.
-- **Left, worst first:** as after pass 7: north hall, tower and cells inside (no picture), water coolers, dense script on front and minarets; next step: the great iwan's vault and back wall.
+- **Left, worst first:** as after pass 7: north hall, tower and cells inside (no picture), water coolers, dense script on front and minarets.
 
 ## 2026-12-23: pass 7, closing step: the zarih's flowers, start-up
 - **Reviewed by:** the builder beside bl17, on the live page.

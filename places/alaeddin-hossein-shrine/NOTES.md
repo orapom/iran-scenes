@@ -98,6 +98,7 @@ A bookcase with a framed prayer against the square's east side, a cupboard in th
 | 34a | Vault's tile | sun in rings: yellow heart, white, navy, two rows of yellow leaves, about 1.8 m across; border of dark red six-sided beads; yellow quarter medallions in the corners | C | ls27, bl14 |
 | 34b | Middle bay's walls | white with navy roundels in ls27, yellow with dark roundels in bl14 and bl18: taken as west and east (ls27's open window lies on the left of one going north, so on the west side) | C, sides D | ls27, bl14, bl18 |
 | 34c | Front porch | walls and vault in rosettes about 17 cm apart on violet grey, two nested ribs of yellow brick, a blind arch round the small door; at the way into the portico a brick pier with a strip 0.3 m wide of ten-petalled stars, one every 0.27 m | C | mh-04, bl09, bl14 |
+| 34d | Great iwan's inside | one pointed vault of green cells back to a flat wall that rises to its own arch; the window over the marble about 2.1 m wide, its tip about 2.3 m over the marble's top | C | mh-04, bl09 |
 | 35 | End doorway | 1.9 x 2.75 m in gilt metal under a rope-edged arch | C | ls27 (a man in it) |
 
 ## The south hall

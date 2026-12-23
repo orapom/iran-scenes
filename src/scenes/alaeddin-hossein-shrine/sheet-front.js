@@ -44,7 +44,7 @@ export function longPanel(P, x0, x1, y0, y1, o = {}) {
 export function starLattice(P, r, o = {}) { girih(P, r, { ground: o.ground ?? COL.rust, line: o.line ?? COL.cream, star: o.star ?? COL.turqD, rep: o.rep ?? 0.22, w: o.w ?? 0.035 }); }
 
 export function frontSheet(k = 1) {
-  const F = FRONT, W = 13.05, H = 12, P = tilePainter({ W: Math.round(2560 * k), H: Math.round(2360 * k), w: W, h: H, seed: 41 }), R = P.rect, t = F.tile0;
+  const F = FRONT, W = 13.05, H = 12, P = tilePainter({ W: Math.round(3072 * k), H: Math.round(2825 * k), w: W, h: H, seed: 41 }), R = P.rect, t = F.tile0;
   P.brick(R(0, 0, W, H), COL.brick);
   P.fill(R(0, 0, W, t), '#cbb091');
   // the great iwan's corners: broad white ribbons on turquoise, a red and violet flower; every other field by its own drawing (tile-fields.js)

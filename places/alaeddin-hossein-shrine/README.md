@@ -44,7 +44,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
-| dome's base, iwan's vault | `octagon-sheet.js`, `iwan-cells.js` | c2015-minaret; mhr-48, mh-04 |
+| dome's base, iwan's vault | `octagon-sheet.js`, `iwan-cells.js` | c2015-minaret; mhr-48, mh-04; rows of cells to a flat back wall |
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
@@ -100,6 +100,9 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 8, 23 Dec 2026, 10:50-11:10, measured in turn with pass 7 on the same machine (load 12-24; 2560x1600; milliseconds, chip's least time / whole frame, pass 7 first): opening view by day 5.1 / 7.8 against 5.2 / 8.2, by night 5.5 / 8.1 against 5.4 / 8.1; tomb chamber 5.4 / 8.5 against 5.9 / 9.0;
+before the great iwan 6.0 / 10.4 against 6.2 / 11.2; mirrored hall 6.8 / 10.6 against 7.9 / 10.9. Building the scene 1.47 s against 1.41, the least of five in turn. The machine was busy: only the differences count, and the aim of 6 ms for the whole frame is still not met.
+
 Pass 7, 23 Dec 2026, 8:40, measured in turn with pass 6 on the same machine (load 14-18; 2560x1600; milliseconds, chip's least time / whole frame): opening view by day 7.1 / 11.7 against 6.6 / 10.5, by night 6.7 / 10.5 against 6.9 / 10.0; before the last cut, east court 4.4 / 7.4
 against 4.0 / 6.7, Sheikh Ruzbehan street 5.1 / 8.3 against 4.2 / 6.7. The machine was busy, so only the differences count: about level in the opening view, up to 1 ms dearer in the street (its trees). Older figures below.
 
