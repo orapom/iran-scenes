@@ -1,0 +1,28 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T09:56,0b17aa6,1,before,tile-panel,today,3.5,3,100,claude-opus-5-6,none,,,sparse identical spirals on empty flat blue
+2026-12-23T09:56,0b17aa6,1,before,tile-ornament,today,5,4.5,100,claude-opus-5-6,none,,,clip-art vase and coarse mirrored stamp
+2026-12-23T09:56,0b17aa6,1,before,mirror-mosaic,today,4.5,3.5,100,claude-opus-5-6,none,,,grey diamond pixels under a painted lattice
+2026-12-23T09:56,0b17aa6,1,before,muqarnas-hood,today,3,2.5,100,claude-opus-5-6,none,,,stepped tiers with a floating cup and open holes
+2026-12-23T09:56,0b17aa6,1,before,muqarnas-cups,today,3.5,3,100,claude-opus-5-6,none,,,bulging tubs with broken triangle shading
+2026-12-23T09:56,0b17aa6,1,before,muqarnas-scoops,today,3,3,100,claude-opus-5-6,none,,,coarse shells without pattern or arches
+2026-12-23T09:56,0b17aa6,1,before,gold-plate,today,6,5.5,100,claude-opus-5-6,none,,,thick pillow bevels and even studs
+2026-12-23T09:56,0b17aa6,1,before,marble-paving,today,4,2.5,100,claude-opus-5-6,none,,,smeared streaks and no slab pattern (shown on a cube)
+2026-12-23T09:56,0b17aa6,1,before,muqarnas-vault,today,0,0,0,claude-opus-5-6,none,,,did not exist
+2026-12-23T09:56,unpublished,1,during,tile-panel,today,6.5,6.5,100,claude-opus-5-6,rebuild,code,25,flat printed look without glaze reflection
+2026-12-23T09:56,unpublished,1,during,tile-ornament,today,6,6,100,claude-opus-5-6,rebuild,code,10,stiff motifs on flat colour
+2026-12-23T09:56,unpublished,1,during,mirror-mosaic,today,6,6,100,claude-opus-5-6,rebuild,code,12,one triangular grid with matt facets
+2026-12-23T09:56,unpublished,1,during,muqarnas-hood,today,5,4.5,100,claude-opus-5-6,rebuild,code,15,uniform radial spikes
+2026-12-23T09:56,unpublished,1,during,muqarnas-cups,today,5,5,100,claude-opus-5-6,rebuild,code,5,moulded look with torn reflections in the top row
+2026-12-23T09:56,unpublished,1,during,muqarnas-scoops,today,6,5.5,100,claude-opus-5-6,rebuild,code,5,identical scoops with stretched pattern
+2026-12-23T09:56,unpublished,1,during,gold-plate,today,6.5,5.5,100,claude-opus-5-6,refine,code,10,blotchy brown stains
+2026-12-23T09:56,unpublished,1,during,marble-paving,today,5.5,4.5,100,claude-opus-5-6,rebuild,code,12,squiggly veins and red insets missing
+2026-12-23T09:56,unpublished,1,during,muqarnas-vault,today,6,5.5,100,claude-opus-5-6,new,code,15,same scoop in rows without stars
+2026-12-23T09:56,8efc0fd,1,after,tile-panel,today,6.5,6,100,claude-opus-5-6,rebuild,code,25,clean vector-like drawing with even glaze
+2026-12-23T09:56,8efc0fd,1,after,tile-ornament,today,6,6,100,claude-opus-5-6,rebuild,code,10,sparse flowers on flat colour
+2026-12-23T09:56,8efc0fd,1,after,mirror-mosaic,today,6.5,6,100,claude-opus-5-6,rebuild,code,12,one regular triangle grid instead of varied star strapwork
+2026-12-23T09:56,8efc0fd,1,after,muqarnas-hood,today,5,4.5,100,claude-opus-5-6,rebuild,code,15,uniform folded-paper scales without true cells
+2026-12-23T09:56,8efc0fd,1,after,muqarnas-cups,today,5,5,100,claude-opus-5-6,rebuild,code,5,smooth moulded scoops with smeared reflections
+2026-12-23T09:56,8efc0fd,1,after,muqarnas-scoops,today,6,5.5,100,claude-opus-5-6,rebuild,code,5,identical cells with thick plain rims
+2026-12-23T09:56,8efc0fd,1,after,gold-plate,today,6,6,100,claude-opus-5-6,refine,code,10,orange and black reflections cut off at plate edges
+2026-12-23T09:56,8efc0fd,1,after,marble-paving,today,6,5.5,100,claude-opus-5-6,rebuild,code,12,red insets too many and too small
+2026-12-23T09:56,8efc0fd,1,after,muqarnas-vault,today,6,5.5,100,claude-opus-5-6,new,code,15,same scoop repeated without star tiers or squinches
