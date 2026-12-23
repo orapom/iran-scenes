@@ -121,6 +121,16 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
   stripes. Light blue sheet roofs with open sides (`com-view-of-kazerun-18`).
 - Inferred (D): heights (eaves 4.6 m, ridge 6.1 m), the rows of stalls, the fruit on them, the walls round it.
 
+## Berlian
+- Outline: OSM way «مجتمع تجاری برلیان», about 49 x 66 m, moved some 10 m to the image. On the image its south-western part has two dark ribbed skylights side by side, corners about (3, 138), (10, 131), (-8, 114), (-14, 122) and (12, 128), (18, 121),
+  (1, 105), (-6, 113): each about 24 x 9.5 m with a pale strip of 3.3 m between them, running south-west to north-east. A pale roof some 4 m wide passes their south-western end from Bazar-e Now, about (-20, 125) to (-8, 114). B.
+- INFERRED (no photo found): everything under the roof, the heights, two storeys, gallery, stair, shops, the door from the passage. The north-eastern part under grey roofs is not built.
+
+## Passages between the western and the main lane
+- Two long pale gables, tan rather than grey, about (-53, -1) to (-34, 16) and (-42, -17) to (-16, 6), and one across from (-42, 6) to (-31, -5) (B). That they are roofed passages with shops, that they reach both lanes, and the name (perhaps the
+  Baradaran bazaar, which local pages name without a place) are INFERRED.
+- Seen from above all the metal roofs of the bazaar are pale grey-green to cream; from below, in the photos, they are dark with rust and soot.
+
 ## North Shohada Street
 - Photos: `com-north-shohada-street-of-kazerun`, `-1`, `-2` (December 2023). A three-storey corner building of pale stone slabs, its front bending inwards, windows in strips with blinds, a deep grey metal band under the roof with a blue and a yellow
   line (the firm's name is left out); beyond it a tall block of blue-green glass in rusty scaffolding, dark net over its lower half; dense low orange trees on the kerbs; concrete and lattice poles, many cables, strings of bulbs; blue and white kerb stones; a
@@ -161,9 +171,9 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 
 ## What the place has and the scene has not (checked 2026-12-23)
 Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. All are on the map, greyed.
-- Shopping complexes Zeytoun, about (4,84)-(62,93), and Berlian, about (-25,127)-(56,136) (OSM ways, moved about 10 m to the image).
+- Shopping complex Zeytoun, about (4,84)-(62,93), and the north-eastern part of Berlian (OSM ways, moved about 10 m to the image).
 - Planted triangles north of the square.
-- A free-standing block at about (-67,28) and long pale roofs at about (-36,1), names unknown; one may be the Baradaran bazaar, which local pages name without a place.
+- A free-standing block at about (-67,28), name unknown.
 - Abafath and Shah Hamzeh shrines, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
 - Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.
 

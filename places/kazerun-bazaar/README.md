@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, nineteenth pass
+- **State:** built, twentieth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -55,6 +55,8 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | stalls, pictures of the roof boards | `street-stall.js`, `posters.js` | after `negah-2`, `com-shohada-square-of-kazerun-1, -2` |
 | goods put out in the lanes | `goods/spill.js` | after `ava-1` |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
+| Berlian shopping complex, two skylit halls | `berlian.js` | today only; plan and roof from the satellite image, inside INFERRED |
+| start of North Shohada Street, corner building, glass block, planted triangles | `north-street.js` | today only, after three photos of 2023 and the image |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
 | caravanserai with its coffee-shop | `serai.js` | 1920s only; stone building, coffee-shop and columns from a written account, the rest inferred |
@@ -94,7 +96,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - The Haj Taj mosque's front is inferred and its inside is not built.
 - The hosseiniyeh: outline and yard from the satellite image; front, heights and whole inside are inferred.
 - The Bazaar Mosque: place, outline and dome from the satellite image; its front, heights and whole inside are inferred. The large hall beside it is built from outside only, its use unknown.
-- Not built, greyed on the map: the Zeytoun and Berlian shopping complexes, a free-standing block and long roofs west of the main lane, the planted triangles north of the square (NOTES.md).
+- Not built, greyed on the map: the Zeytoun shopping complex, the north-eastern part of Berlian, a free-standing block west of the main lane (NOTES.md).
 - The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today. No animals stand in the caravanserai's court yet.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; the rough timber roof of `negah-4` stands over the lane by the Abafath shrine, though the photo does not say which lane it shows.
 - Shop signs and the monument's ribbon are blank and the roof boards carry wordless pictures: the real ones carry names of people and firms. Which stall stands where before the gates is invented.

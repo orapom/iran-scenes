@@ -27,6 +27,7 @@ import { bazaarMosqueAt } from './kazerun-bazaar/bazaar-mosque.js';
 import { hosseiniyehAt } from './kazerun-bazaar/hosseiniyeh.js';
 import { hoSquareAt, HO_TREES } from './kazerun-bazaar/hosseiniyeh-square.js';
 import { northStreetAt, NORTH_TREES, ISLE_TREES } from './kazerun-bazaar/north-street.js';
+import { berlianAt } from './kazerun-bazaar/berlian.js';
 import { carParkAt } from './kazerun-bazaar/car-park.js';
 import { fleet, clearCars, carPosts } from './kazerun-bazaar/fleet.js';
 import { seminaryAt } from './kazerun-bazaar/seminary.js';
@@ -59,7 +60,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
-  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
@@ -73,7 +74,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   sun.castShadow = true; sun.shadow.mapSize.set(SM, SM); Object.assign(sun.shadow.camera, { left: -RAD, right: RAD, top: RAD, bottom: -RAD, near: 20, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; scene.add(sun, sun.target);
   const follow = (p) => { mid.set(p.x, 0, p.z); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 140); aimed.copy(dir); renderer.shadowMap.needsUpdate = true; };
   GD.place(VIEW.pos); T.userData.place(VIEW.pos); follow(VIEW.pos);
-  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), eye: new Color('#eef3f2'), bounce: new Color(0.62, 0.605, 0.575) };
+  const look = new Vector3(), looked = new Vector3(), seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), eye: new Color('#eef3f2'), bounce: new Color(0.62, 0.605, 0.575) };
   LIGHT.uLampCol.value.copy(old ? C.oil : C.tube);
   if (/[?&]debug=1/.test(location.search)) window.__kz = { t: tick, ms: Math.round(performance.now() - t0), open: open.length, shops: F.length, sun, root, people, M, LIGHT, info: renderer.info };
 
@@ -85,7 +86,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     },
     update(t, dt, camera) {
       const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p); New[3]?.userData.place(p); New[4]?.userData.place(p); cars?.userData.place(p);
-      if (seen.distanceToSquared(p) > 64) { seen.copy(p); T.userData.place(p); }
+      camera.getWorldDirection(look); const steep = Math.abs(look.y) > 0.75; if (seen.distanceToSquared(p) > 64 || look.dot(looked) < 0.985) { seen.copy(p); looked.copy(look); T.userData.place(p, steep ? null : look); }
       if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
     },
     applyColors(col, night, sky) {

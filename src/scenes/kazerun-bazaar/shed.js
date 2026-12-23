@@ -20,6 +20,7 @@ export function shedLane(B, lane, { r = rng(3) } = {}) {
   for (let i = 0; i < n; i++) for (const side of [-1, 1]) {   // the sheets, dark with rust and soot; they do not quite meet, and a clear one lies among them now and then
     const a = i * p, b = a + p - (r() < 0.3 ? 0.03 + r() * 0.04 : 0), c = 0.34 + 0.14 * r(), clear = r() < 0.05, col = clear ? [1.2, 1.25, 1.2] : [c * 1.05, c * 0.98, c * 0.92], o = { col, sky: clear ? 0.7 : 0.3, lamp: 0.2, uv: [[a, 0], [b, 0], [b, hw], [a, hw]] }, lift = r() < 0.2 ? 0.05 : 0;
     const k = [P(a, side * (hw + 0.25), E - 0.05), P(b, side * (hw + 0.25), E - 0.05), P(b, lift * side, RY - lift * 0.3), P(a, lift * side, RY - lift * 0.3)]; if (side < 0) k.reverse(), o.uv.reverse(); roof.quad(...k, o);
+    if (!clear) { const f = 0.88 + 0.24 * ((c - 0.34) / 0.14), T = lane.tan ? [0.66, 0.53, 0.38] : [0.6, 0.6, 0.51]; B.of('metal').quad(...k.map(([x, y, z]) => [x, y + 0.035, z]), { col: T.map((v) => v * f), sky: 1, lamp: 0, uv: o.uv }); }   // seen from above the sheets are pale, faded by the sun (satellite image)
   }
   for (let i = 0; i <= n; i++) {
     const s = Math.min(L - 0.05, Math.max(0.05, i * p)), c = i % 5 === 3 ? STEEL : RUST, o = { col: c, sky: 0.45, lamp: 0.3 }, h = RY - E, b = (t0, y0, t1, y1, k = 0.05) => w.bar(P(s, t0, y0), P(s, t1, y1), k, o), jog = (r() - 0.5) * 0.05;

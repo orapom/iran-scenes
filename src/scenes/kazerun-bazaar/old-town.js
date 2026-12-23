@@ -1,3 +1,4 @@
+import { inBerlian } from './layout.js';
 // The 1920s only (era `complete`): the caravanserai by the market square, its coffee-shop roof on stone columns; the bath
 // with rows of little domes on its flat roof; a mosque with its minarets (a traveller's account of the 1920s, NOTES.md). It gives neither plan
 // nor place: the types are simple ones after his words, their places inferred (NOTES.md#the-old-bazaar).
@@ -23,7 +24,7 @@ export const meta = {
 // x, z: middle; yaw: its front (+z of its own frame) looks along (sin yaw, cos yaw)
 export const SITES = { serai: SERAI, bath: BATH, mosque: { x: 44, z: -76, yaw: 2.15, w: 22, d: 20, fore: 7.6 } };   // the mosque is turned to the qibla (237 degrees); fore: open ground kept before its door
 const local = (s, x, z) => { const c = Math.cos(s.yaw), i = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z; return [dx * c - dz * i, dx * i + dz * c]; };
-export const reserved = (x, z, old) => (old ? Object.values(SITES).some((s) => { const p = local(s, x, z); return Math.abs(p[0]) < s.w / 2 + 0.4 && Math.abs(p[1]) < s.d / 2 + 0.4 || (s.fore && Math.abs(p[0]) < 3.6 && p[1] > 0 && p[1] < s.d / 2 + s.fore); }) : inMosque(x, z, 0.6) || inMarket(x, z, 0.5) || inShrine(x, z, 0.5) || inSeminary(x, z, 0.5) || inBazaarMosque(x, z, 0.5) || inHosseiniyeh(x, z, 0.5) || inNorth(x, z, 0.6));
+export const reserved = (x, z, old) => (old ? Object.values(SITES).some((s) => { const p = local(s, x, z); return Math.abs(p[0]) < s.w / 2 + 0.4 && Math.abs(p[1]) < s.d / 2 + 0.4 || (s.fore && Math.abs(p[0]) < 3.6 && p[1] > 0 && p[1] < s.d / 2 + s.fore); }) : inMosque(x, z, 0.6) || inMarket(x, z, 0.5) || inShrine(x, z, 0.5) || inSeminary(x, z, 0.5) || inBazaarMosque(x, z, 0.5) || inHosseiniyeh(x, z, 0.5) || inNorth(x, z, 0.6) || inBerlian(x, z, 0.2));
 
 export function oldTown(M) {
   const G = new Group(); G.name = 'old town';

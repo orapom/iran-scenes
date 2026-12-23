@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twentieth pass, passages and the Berlian halls
+- **Changed:** three roofed passages between the western and the main lane, with their shops; the Berlian complex with its two skylit halls, gallery, stair and shops, and the passage that leads to it from Bazar-e Now and on to the middle alley; the metal
+  roofs are pale from above, as on the satellite image. Outlines from the image; insides, doors and the use as passages INFERRED (NOTES.md).
+- **Reviewed by:** the builder, against the image; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** over the budget as measured, on a machine with a load of 12 and without the live version beside it. GPU best / median: opening view 6.9 / 12, spice lane 7.1 / 12, new passage 7.9 / 12, Berlian 5.5 / 9.6, square 6.0 / 10. Trees far off and outside the picture are no longer drawn, which brings the opening view back to the triangles it had before (1.89 million). To be measured again on a quiet machine, and the passages made lighter.
+- **Left:** Zeytoun, the north-eastern part of Berlian, the free-standing block, two shrines; photos of any of them.
+
 ## 2026-12-23: nineteenth pass, the start of North Shohada Street
 - **Changed:** after three photos of 2023 and the satellite image: the corner building with its bent front and forecourt, the glass block in scaffolding, the low shops before it, two planted triangles, orange trees on both kerbs, poles, cables, strings of
   bulbs, the snack stand, dense traffic. The street bends as it really does and the square's north edge follows the houses; an invented row of shops that stood there is gone. The roof of the cars closes on the cabin.

@@ -27,8 +27,8 @@ export function dims(roof) {
   return { H: WALL[roof], top: 2.7, sill: 0.14, out: 0.16, pw: 0.16, wall: 'limed' };
 }
 export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
-  const d = f.cream ? { ...dims(roof), wall: 'white' } : dims(roof), W = B.of(d.wall), r = rng(f.seed + 7), hw = f.w / 2, D = f.depth || 0.4, open = isOpen(f), S = sky, plain = roof === 'square' || d.wall === 'old';
-  const P = (a, y, b = 0) => [f.x + f.R[0] * a - f.out[0] * b, y, f.z + f.R[1] * a - f.out[1] * b], col = f.cream ? [0.84, 0.77, 0.62] : plain ? [1, 1, 1] : (d.wall === 'limed' ? SOIL : PLAS)[Math.floor(r() * PLAS.length)];
+  const d = f.cream || f.indoor ? { ...dims(roof), wall: 'white' } : dims(roof), W = B.of(d.wall), r = rng(f.seed + 7), hw = f.w / 2, D = f.depth || 0.4, open = isOpen(f), S = sky, plain = roof === 'square' || d.wall === 'old';
+  const P = (a, y, b = 0) => [f.x + f.R[0] * a - f.out[0] * b, y, f.z + f.R[1] * a - f.out[1] * b], col = f.cream ? [0.84, 0.77, 0.62] : f.indoor ? [0.86, 0.82, 0.74] : plain ? [1, 1, 1] : (d.wall === 'limed' ? SOIL : PLAS)[Math.floor(r() * PLAS.length)];
   const q = (b, a0, y0, a1, y1, z, o) => b.quad(P(a0, y0, z), P(a1, y0, z), P(a1, y1, z), P(a0, y1, z), o);                    // facing the lane
   const U = f.x * f.R[0] + f.z * f.R[1], lit = (y) => 0.5 - 0.05 * y, face = (a0, y0, a1, y1, k = 1) => q(W, a0, y0, a1, y1, 0, { col, uv: [[U + a0, y0], [U + a1, y0], [U + a1, y1], [U + a0, y1]], sky: [S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y1), S * (0.55 + 0.1 * y1)].map((v) => Math.min(1, v * k)), lamp: [lit(y0), lit(y0), lit(y1), lit(y1)] });
   if (f.open) { if (roof !== 'square') { face(-hw, 3.3, hw, d.H); W.quad(P(-hw, 3.3, 0.3), P(hw, 3.3, 0.3), P(hw, 3.3), P(-hw, 3.3), { col, sky: S * 0.6, lamp: 0.3 }); } return null; }
@@ -61,7 +61,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
     const p = B.of('paint');
     if (r() < 0.5) { const h = 0.55 + r() * 0.3, c = P(0, 0, -0.07); const bw = w * (1.5 + r() * 0.4), k = Math.floor(r() * SIGN.length), o = { yaw, sky: S * 0.75, lamp: 0.55 }, y = T + 0.12, G = [0.3, 0.3, 0.29]; B.of('sign').box(c[0], y, c[2], bw, h, 0.1, { ...o, col: SIGN[k] }); q(B.of('sign'), -bw / 2 + 0.06, y + h * 0.1, bw / 2 - 0.06, y + h * (0.24 + r() * 0.12), -0.123, { ...o, col: SIGN[(k + 2) % SIGN.length] });
       for (const e of [0, h - 0.04]) p.box(c[0], y + e, c[2], bw + 0.05, 0.04, 0.14, { ...o, col: G, skip: '' }); for (const e of [-1, 1]) { const u = P(e * bw / 2, 0, -0.07); p.box(u[0], y, u[2], 0.04, h, 0.14, { ...o, col: G }); } if (r() < 0.5) for (const e of [-0.3, 0.3]) { const a = P(e * bw, y + h, -0.1), b = P(e * bw, y + h + 0.16, -0.42); p.bar(a, b, 0.022, { ...o, col: G }); p.box(b[0], b[1] - 0.05, b[2], 0.2, 0.06, 0.1, { ...o, col: [0.1, 0.1, 0.1] }); } }   // no lettering: framed, faded, some with lamps
-    if (roof === 'shed' && r() < 0.42) cooler(B, P, yaw, (r() - 0.5) * 0.9, 3.72 + r() * 0.2, Math.floor(r() * 4), S * 0.8);
+    if (roof === 'shed' && r() < 0.42 && !f.indoor) cooler(B, P, yaw, (r() - 0.5) * 0.9, 3.72 + r() * 0.2, Math.floor(r() * 4), S * 0.8);
   }
   if (roof === 'shed') { const h = 0.12 + r() * 0.42, c = P(hw - 0.02, 0, 0.16); W.box(c[0], d.H - 0.02, c[2], 0.42 + r() * 0.2, h, 0.32, { yaw, col, sky: S * 0.8, lamp: 0.25 }); if (r() < 0.6) { const e = P((r() - 0.5) * hw, 0, 0.16); W.box(e[0], d.H - 0.02, e[2], 0.5 + r() * 0.9, 0.06 + r() * 0.14, 0.3, { yaw, col, sky: S * 0.8, lamp: 0.25 }); } }   // the stumps of the lost vaults stand on the walls (negah-4)
   roofOf(D);
