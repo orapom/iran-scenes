@@ -20,6 +20,7 @@ export function model(m) {
   // bumpers, strip, sill
   for (const [v, z0] of [['front', 1.58], ['rear', -1.5]]) { const s = v === 'front' ? 1 : -1; m.planes([[0, 1, 0, -0.235], [0, -1, 0, 0.525], [0, 0, s, -z0 * s]], MAT.black, { inset: -0.028, on: [MAT.paint], tag: 2 }); if (q > 1) m.planes([[0, 1, 0, -0.44], [0, -1, 0, 0.446], [0, 0, s, -z0 * s]], MAT.gap, { inset: 0.004, on: [MAT.black] }); }
   if (q) { m.cut('front', rect(-1, 0.275, 0.42, 0.34, 0.015), MAT.gap, { inset: 0.02, on: [MAT.black] }); m.cut('side', rect(-0.76, 0.5, 0.86, 0.542, 0.01), MAT.black, { inset: -0.01, on: [MAT.paint] }); m.cut('side', [[-2, 0.1], [2, 0.1], [2, 0.245], [-2, 0.245]], MAT.black, { on: [MAT.paint] }); }
+  if (q) m.cut('front', rect(0.52, 0.425, 0.66, 0.465, 0.008), MAT.amber, { inset: -0.004, on: [MAT.black], face: 0.1 });
   arch(m, A[0], 0.325); arch(m, A[1], 0.32);
   // the front: lamps round the corner, the slatted opening, plate
   m.cut('front', round([[0.35, 0.575], [0.85, 0.575], [0.85, 0.715], [0.33, 0.7]], 0.03), MAT.head, { inset: q > 1 ? 0.006 : 0, wall: MAT.gap, face: 0.1, min: 1.7 });

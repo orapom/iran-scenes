@@ -50,3 +50,5 @@ needed (0.1 to 0.3 s, one per frame at most, so the first walk up to a new kind 
 ## Changes
 - 23 Dec 2026: first version: the way of modelling, the material, parked and driving cars, lamps by night, the small saloon.
 - 23 Dec 2026, second: long saloon, taxi, rounded saloon, hatchback, old saloon, pickup, van, minibus, motorcycle with and without rider; the demo street.
+- 23 Dec 2026, third: seen from 8 m on, the far wheels, the wheel wells and the mirrors were open at the back: closed. Head lamps with mirror bowls; the motorcycle's engine, cylinder and side covers
+  at their true size; the rider's shoulders and hands; orange lamps in the small saloon's bumper.
