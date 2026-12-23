@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 19: the head of the south-west stair, small remains round the ziggurat, feet of the complete walls
+- `today`: over the head of the south-west stair stands the smooth plastered block, highest of all, with the stepped brick block on its left, as in w39 and r27; the skyline from the south now agrees with r27.
+- Both: the strip in the north-west court (as a brick walk), ten piers, low terrace edges and a small house outside the ring wall on the south-west, after the plan; on the site map. Their use is inferred.
+- `complete`: a bank of washed earth lies against the feet of the temenos and outer walls and their towers, following the slope.
+- Reviewed by: independent Opus review of pass 17, findings 2 and part of 7, and its list of missing things.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU at 2560×1600 on a loaded machine (load 13): `today` 7.6 ms least, 9.7 median; `complete` 7.4 and 12.2; to be measured again on a quiet one.
+- Left: the lobes in the royal hollow; age on the complete walls; the ring wall's rounded coping; the thick block on the temenos' south-east wall.
+
 ## 2026-12-23: pass 18: broken walls, laid terraces, clay mound, grass in drifts; the north corner and the south-western gully
 - `today`: temples and palaces are broken walls now: each length has lost its own number of courses, with upright breaks that show the raw brick, instead of one soft skin.
 - `today`: terraces, treads and wall crests are laid with square bricks, askew, chipped and with open joints (f73, w37); before, they had the bond of a wall's face. `complete`: even square bricks.

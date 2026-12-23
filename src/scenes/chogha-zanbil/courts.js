@@ -14,6 +14,7 @@ export const meta = {
   size: { w: 192, d: 170, h: 2 }, sources: ['NOTES.md#courts'], budget: { tris: 30000 },
 };
 import { altar } from './altar.js';
+import { makeRemains } from './remains.js';
 export const ALTARS = [[0.9, 61.8], [-65.4, 3.4], [-1.6, -64]];   // south-west and north-west as drawn on the excavation plan, before the stairs (photos f73, w32); the north-east one is not drawn: set likewise on its gate's axis
 export function makeCourts(c) {
   const { feet, L, brick, era } = c, now = era === 'today', m = new Mason(feet, 40), G = new Group(); G.name = 'courts';
@@ -41,6 +42,7 @@ export function makeCourts(c) {
   m.at(0, LEAN * 60); for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum }); m.back();
   for (const x of [-22, -19.4, 24, 26.6]) jar(m, x, 67.4, now ? 0.66 : 1, now);
   if (now) { m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
+  makeRemains(m, L, now);
   G.add(m.mesh(brick, 'courts'));
   // the reservoir in the west wall: a long basin outside, a small one inside, and the nine slots by which water rose between them
   const r = new Mason(feet, 41), [rx, rz] = SITES.reservoir.at, y = L.level(rx, rz); r.dy = y; r.at(rx, rz, 0); r.mat = M.brick;

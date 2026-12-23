@@ -46,7 +46,7 @@ function tuft(seed, n, h, col, spread = 0.16, wide = 0.006) {
 // a date palm: a ringed trunk and arching fronds of narrow leaflets
 export function palm(seed) {
   const R = rng(seed), L = new Leaves(), H = 6.5 + R() * 2, S = 8, K = 26, rad = (j, v) => 0.21 + 0.035 * v + 0.07 * Math.exp(-j * 0.5) - 0.0022 * j;   // (the stubs of cut fronds: short rings that widen upwards)
-  for (let j = 0; j < K; j++) for (let i = 0; i < S; i++) { const y0 = H * j / K, y1 = H * (j + 1) / K, o = (j % 2) * 0.39, a = i / S * 6.28 + o, b = (i + 1) / S * 6.28 + o, P = (t, y, v) => [Math.cos(t) * rad(j, v), y, Math.sin(t) * rad(j, v)], n = [Math.cos((a + b) / 2), 0.1, Math.sin((a + b) / 2)], c = [0.25, 0.19, 0.135].map((v) => v * (0.7 + 0.35 * R())); L.tri(P(a, y0, 0), P(a, y1, 1), P(b, y1, 1), n, c); L.tri(P(a, y0, 0), P(b, y1, 1), P(b, y0, 0), n, c); }
+  for (let j = 0; j < K; j++) for (let i = 0; i < S; i++) { const y0 = H * j / K, y1 = H * (j + 1) / K, o = (j % 2) * 0.39, a = i / S * 6.28 + o, b = (i + 1) / S * 6.28 + o, P = (t, y, v) => [Math.cos(t) * rad(j, v), y, Math.sin(t) * rad(j, v)], n = [Math.cos((a + b) / 2), 0.1, Math.sin((a + b) / 2)], tn = 0.7 + 0.35 * R(), c = [0.25, 0.19, 0.135].map((v) => v * tn); L.tri(P(a, y0, 0), P(a, y1, 1), P(b, y1, 1), n, c); L.tri(P(a, y0, 0), P(b, y1, 1), P(b, y0, 0), n, c); }
   for (let f = 0; f < 42; f++) {
     // a frond: a bending rib with narrow leaflets on both sides, folded upwards into a trough near the trunk and hanging towards the tip
     const a = f * 2.4 + R() * 0.3, el = 1.25 - f / 42 * 1.8, len = 2.8 + R() * 0.7, ca = Math.cos(a), sa = Math.sin(a), N = 24, dead = f > 38; let x = 0, y = H, e = el, px = 0, py = H;

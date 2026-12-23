@@ -2,6 +2,7 @@
 import { doorPaths } from './door-paths.js';
 import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, INNER, EDGE, WAYS, TRACK, SITES, PLAIN } from './plan.js';
 import { place, frame } from './footing.js';
+import { PIERS } from './remains.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
 import { STAGES, PLINTH, SIDES, sideFrame } from './ziggurat-measures.js';
@@ -53,9 +54,9 @@ OUTWORKS.forEach(([x, a, b, t], i) => add(`outwork-${i}`, nm('دیوار بیر�
 add('se-inner-wall', nm('دیوار مورب حیاط جنوب‌خاوری', 'Slanting wall across the south-east court'), 'area', [[55.8, -29], [57.6, -29], [67.8, 27], [66, 27]], { h: 1.2, goto: foot([72, 14], [62, 6]) });
 todo('royal-channel', 'راه یا آبراه دوخطی کنار کاخ گورها (کاربرد ناشناخته)', 'Double-lined way or channel by the palace of the tombs (use unknown)', 'area', [[475, -298], [535, -298], [552, -300], [566, -288], [590, -313], [584, -290], [560, -272], [558, -210], [550, -210], [552, -270], [545, -290], [475, -290]]);
 todo('city-gate-blocks', 'دو تودهٔ ستبر بر حصار بیرونی', 'Two thick blocks on the outer wall', 'building', [[700, -384], [718, -384], [712, -362], [698, -362]]);
-todo('nw-long', 'سازهٔ دراز حیاط شمال‌باختری (کاربرد ناشناخته)', 'Long structure in the north-west court (use unknown)', 'area', box(-64, -10, -59.5, 63));
-todo('sw-remains', 'اتاق‌های کوچک بیرون دیوار گرد', 'Small rooms outside the ring wall', 'area', box(-60, 82, 40, 92));
-todo('sw-house', 'بنای کوچک جنوب‌باختری', 'Small building on the south-west', 'building', box(-52, 95, -36, 100));
+add('nw-long', nm('گذر آجری حیاط شمال‌باختری (کاربرد آن گمان است)', 'Brick walk in the north-west court (its use is a guess)'), 'area', box(-63.5, 9.2, -59.5, 62), { h: 0.2, goto: foot([-61.5, 58], [-61.5, 10]) });
+PIERS.forEach(([x, z, w, d], i) => add(`pier-${i}`, nm('پایهٔ خشتی بیرون دیوار گرد (کاربرد ناشناخته)', 'Mud-brick pier outside the ring wall (use unknown)'), 'area', box(x - w / 2, z - d / 2, x + w / 2, z + d / 2), { h: 1.1, goto: foot([x, z + d / 2 + 4], [x, z]), nolabel: true }));
+add('sw-house', nm('بنای کوچک جنوب‌باختری (کاربرد ناشناخته)', 'Small building on the south-west (use unknown)'), 'building', box(-53.6, 93, -37, 98.8), { h: 2.7, goto: foot([-44, 104], [-45, 95]), nolabel: true });
 todo('west-houses', 'دیوار خانه‌های باختر محوطه', 'House walls in the west of the quarter', 'area', box(-205, 20, -160, 45));
 todo('north-remains', 'سازهٔ کوچک شمالی', 'Small structure in the north', 'area', box(-211, -67, -199, -57));
 todo('sw-small', 'بازماندهٔ کوچک کنار نیایشگاه‌های شمالی', 'Small remains by the northern temples', 'area', box(-122, -146, -95, -122));

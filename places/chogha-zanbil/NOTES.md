@@ -76,7 +76,7 @@ at 25-29, top 20.9-21.4; mud stump 24.4; crest 23.9; ring wall 2.6-2.9.
 The mound: the mud stump on the south-west at (-4, 15), 24.4 m; a dip of about 3 m; a second top at about (-15, -4), 24.8 m, placed where the lines of sight of f70 (from the
 west), r27 (from the south) and w40 meet; from it a broad crest, nearly as high as the stump, runs along the north-east side (24.7 to 23 m) and falls to the east corner, ending in a low torn brick edge (r27, r25, r26). By eye:
 ±3 m across, ±1 m high. w40 shows the top on the other side from f70 and w35, so it is taken to be printed the wrong way round. The core brick on the north-west ends in an arched top (f70, r40).
-Behind the head of the south-west stair the slot is closed by brick with a smooth plastered band on top (w39). On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
+Behind the head of the south-west stair the slot is closed by brick, and over it a smooth block of mud plaster in two faces, about 7.7 m wide, stands higher than all brickwork (w39, r27). Its height, about 23.5 m, and that of the brick block to its left, about 22.6 m, are from w39, whose lines agree if it was taken from upon the round altar before the stair (about z 63, eye 2.9 m); ±1 m. On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
 16.5 m from the gate's axis, ±4 m, about 1.7 m wide; its age and use are unknown. The plinth is cut through, a brick wide, below each of the first stage's rain gutters (w27); that this is so at
 every gutter is **inferred**.
 A dark thicket stands on the visitors' approach (r28, r50): placed at about (130, -47) to (130, -101), ±15 m. The path is gravelled (r28) and goes through the stump of the temenos wall by a gap between smooth, level, square-ended stretches (r28); the gap's place, where the path crosses the wall, is by eye. Of the outer wall a bank is left: its height,
@@ -148,6 +148,12 @@ Plan and contours laid over the aerial view: between Palace I, the temple of Nus
 trench along the bank's foot, a second, lower floor in the south, and an outlet through the outer wall's line at about x 755, z -20. Pixels were turned into metres with the ziggurat
 and Palace I as fixed points (1.09 m a pixel; Palace III then falls within 15 m of its place, so the edge is good to about that). The depth is **inferred**: the elevation data lie
 some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at the bank (drawn on a mesh of 2.7 m) and 2.2 m at the second step, 0.7 of it in `complete`. Its age is not known.
+
+## Remains
+<a id="remains"></a>
+Drawn on the excavation plan round the ziggurat, ±0.5 m, use not given: in the north-west court a strip 2 to 4 m wide along the temples' fronts, broken at the round altar, taken here for a raised brick walk
+(**inferred**); outside the ring wall on the south-west ten blocks of 1.3 to 2.8 × 1.3 to 4.4 m between thin lines (taken for the edges of low terraces) and a small house, a back wall of 16.6 m with three cross
+walls, turned by about 7°. No heights are given: piers 1.1 m, house 2.5 m, its front wall and two doors are **inferred**.
 
 ## Gully
 <a id="gully"></a>

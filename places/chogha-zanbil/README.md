@@ -68,6 +68,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | the Dez river and its woods | `river.js` |
 | courts, platforms, reservoir; round altars; jars | `courts.js`, `altar.js`, `vessels.js` |
 | three enclosure walls and gates | `enclosures.js` |
+| the brick walk of the north-west court; piers, low terraces and a small house outside the ring wall (use inferred) | `remains.js` |
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
 | tents, huts, kiln, signs | `camp.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
@@ -85,8 +86,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps
-- Not built yet, greyed on the site map: the long structure of the north-west court, small remains outside
-  the south-west ring wall, house walls in the west, the second wall line of the temenos (only its south-east stretch is built), the double-lined way by the palace of the tombs, two blocks on
+- Not built yet, greyed on the site map: house walls in the west, the second wall line of the temenos (only its south-east stretch is built), the double-lined way by the palace of the tombs, two blocks on
   the outer wall, today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
