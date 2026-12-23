@@ -18,13 +18,14 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
 
 export class Geo {
-  constructor() { this.P = []; this.A = []; this.F = []; this.S = []; this.I = []; this.W = []; this.N = new Map(); this.n = 0; }
+  constructor() { this.P = []; this.A = []; this.F = []; this.S = []; this.I = []; this.W = []; this.N = new Map(); this.L = []; this.n = 0; }
   v(p, slot = 0, ao = 1, feat = ZF, sw = ZS) {
     this.P.push(p.x, p.y, p.z); this.A.push(slot, ao); this.F.push(feat[0], feat[1], feat[2]); this.S.push(sw[0], sw[1], sw[2], sw[3]);
     if (p.nrm) this.N.set(this.n, p.nrm);   // a normal known better than the triangles tell it
     return this.n++;
   }
   t(a, b, c) { this.I.push(a, b, c); }
+  mark(name) { this.L.push([this.n, name]); }   // what the points from here on belong to (tools/check-layers.mjs)
   weld(a, b) { this.W.push(a, b); }   // two points at one place, shaded as one
   mirror() {   // left and right changed over (the side of a swinging limb too)
     for (let i = 0; i < this.P.length; i += 3) this.P[i] = -this.P[i];

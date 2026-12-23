@@ -159,3 +159,7 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   shoulder, scarves with slanting folds, chadors that lie on a bowed or prostrate back (they had a hole at the top and no head). New by name: outfits `coatHat`, `coatHood` and the
   `sas...` ones, palette `sasanian`, prints on clothes (`headgear.js`, `cloth.js`); `village` has checked shirts, printed scarves and a few printed chadors, `winter` hats and hoods.
 - 2026-12-23 (third): the palettes `city`, `winter` and `village` let a few of those who stand talk, fold their arms or carry a bag (never chosen for someone in a chador).
+- 2026-12-23 (fourth): nothing worn underneath comes through any more. The cloak (`robe`, `sasNoble`) is laid clear of robe, arms and skirt after its rows are smoothed and swings with the skirt; forearms that
+  reach forward come out between its edges, hanging arms are not made at all, on someone who bows it hangs from the back with the head bare, and nobody works at the ground in it. The lap of a coat, tunic or
+  manteau follows the splayed knees of someone who sits cross-legged. `tools/check-layers.mjs [outfit] [pose]` measures it without a browser: the robe through the cloak was 130 to 500 cm² in every upright
+  pose and 2,500 bowing, now none (raised arms aside). Run it after any change to clothes or poses. No call changes; faces, hair and all other standing figures are the same to the point.
