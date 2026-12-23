@@ -31,6 +31,7 @@ import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 import { gorge } from './bishapur/gorge/gate.js';
 import { bank } from './bishapur/bank/gate.js';
 import { build as southScarp } from './bishapur/gorge/scarp.js';
+import { far as fortressFar } from './bishapur/fortress/index.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
 const SUN_NDC = [0.62, 0.70];
@@ -123,6 +124,9 @@ function* build(ctx) {
   scene.add(sun, sun.target);
   mark('rest'); yield;
 
+  // Qal'eh Dokhtar on its rock, seen from afar; close by it comes with the gorge (bishapur/fortress/)
+  const FORT = yield* fortressFar({ era }); scene.add(FORT); mark('fortress'); yield;
+
   // Tang-e Chogan with its six reliefs: fetched and built when the visitor comes near (bishapur/gorge/)
   const GORGE = gorge({ era, detail: stone, noise, leaf, land: L.mat, rings: L.meshes, stone: rubbleStone, still: ctx.STILL, camera: ctx.camera }, { scene, renderer, city: BOUNDS, onshow: () => { sunAt = -1; } });
 
@@ -189,7 +193,7 @@ function* build(ctx) {
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
       RB.applyColors(col, night, K.gorge);
-      SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8);
+      SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8); FORT.userData.mat.userData.bounce.value.copy(K.gorge).multiplyScalar(0.36);
       if (!whole) CITY.userData.rooms.mat.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.32 * (1 - night)).lerp(K.moon, 0.035 * night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },

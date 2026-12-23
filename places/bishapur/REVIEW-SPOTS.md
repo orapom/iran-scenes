@@ -48,6 +48,16 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | surr-4-above-270 | columns-surroundings | complete | day | 1, 0 | abs 72 | 0 | -89.5 | 50 | p2-plan9 |
 | bath-1-first-room-day | columns-bath | today | day | -1.25, -18.9 | abs 2.6 | 128 | -18 | 84 | p2-sketch1, f280 |
 | bath-2-from-above-day | columns-bath | today | day | -1.5, -25 | abs 6.2 | 160 | -28 | 60 | p2-sketch1, p2-plan9 |
+| fort-1-from-w-day | fortress | today | day | 700, -170 | 1.65 | 92 | 9 | 30 | q01, f248, f002 |
+| fort-2-keep-close-day | fortress | today | day | 921, -168 | 1.65 | 128 | 10 | 60 | q02, f248 |
+| fort-3-from-ne-day | fortress | today | day | 1075, -440 | abs 130 | 208 | -12 | 20 | p1-fig8 |
+| fort-4-above-day | fortress | today | day | 890, -215 | abs 400 | 0 | -89.5 | 42 | sat-fort, p1-fig13 |
+| fort-5-over-river-day | fortress | today | day | 985, -372 | 1.65 | 203 | 14 | 50 | q03 |
+| fort-1-from-w-night | fortress | today | night | 700, -170 | 1.65 | 92 | 9 | 30 |  |
+| fort-1-from-w-270 | fortress | complete | day | 738, -178 | 1.65 | 91 | 11 | 36 | q01, p1-fig13 |
+| fort-2-keep-close-270 | fortress | complete | day | 921, -168 | 1.65 | 128 | 10 | 60 | q02 |
+| fort-3-from-ne-270 | fortress | complete | day | 1075, -440 | abs 130 | 208 | -12 | 20 | p1-fig8, p1-fig13 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.
+The fortress's 270 spot from the W stands farther E than today's: the city wall of 270 runs through today's.

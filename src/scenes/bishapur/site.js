@@ -5,7 +5,8 @@ import { DEM } from './dem.js';
 import { digDist, digGround } from './dig.js';
 import { STATE, ditch } from './outline.js';
 import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
-import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp } from './gorge/plan.js';
+import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp, rockS } from './gorge/plan.js';
+import { inHill, hillY } from './fortress/plan.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
@@ -179,7 +180,9 @@ export function cragDetail(x, z, y, slope, box) {
 }
 
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
-export function groundY(x, z) {
+// (over the hill of Qal'eh Dokhtar the 30 m data is too smooth: fortress/plan.js gives it its terrace, its cut and its ledges)
+export function groundY(x, z) { const h = land0(x, z); return inHill(x, z) ? hillY(x, z, h, rockS(x, z).d, fbm, STATE.complete) : h; }
+function land0(x, z) {
   let h = demAt(x, z);
   h = neRock(x, z, h);
   h += rockRelief(x, z, h) * (1 - 0.65 * neSide(x, z));

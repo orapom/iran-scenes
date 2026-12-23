@@ -246,6 +246,29 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 - **Farther east:** orchard, river and road to x 1420 from the satellite picture (B).
 - **From the shapur-cave session, not checked here:** cave mouth 29.80784 N, 51.61180 E, scene x 3960, z -3280, ~1320 m above sea level.
 
+## The fortress
+Qal'eh Dokhtar, fortress pass 1, 23 Dec 2026. Grades as above: A published, B plan or satellite picture, C photos, D assumed. `src/scenes/bishapur/fortress/plan.js`.
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| Plan | P1 fig. 13 at 1.068 px a metre, fixed on the palace's middle, not turned: its walls fall within 1-3 m on those the satellite picture shows (the dug wall at (837,-240), the W tower (905,-169), the keep on the pale ridge) | P1, satellite, B |
+| Two long walls down the NW slope | (812,-330) to (896,-300) and (807,-299) to (890,-271); not on the plan W of x 895, plain on the satellite picture and as pale lines in b087 and f269 | satellite, B |
+| Thickness | SE curtain ~6 m, towers there ~7-11 m across, W wall 3.4-4.4 m, N walls 5-7.5 m, house walls ~0.8 m | P1 fig. 13, B (its lines are thick: +-0.5 m) |
+| Role, SE side | the highest towers and walls stand to the S, where the rock hangs on to the mountain; the gap there was "deepened by digging away the mountain" | P1, A |
+| Strength | much weaker than Ardashir's fortress at Gor | P1, note 8, A |
+| Crest of the hill | ~64 m; the keep's stump 75-76 m, 20 to 21 m under the stump's top the ground outside | f232's skyline against the S mountain, C |
+| Eye of f004 | on the keep, about (932,-182), 80-87 m up | its camera solved on nine points of palace, rampart, museum, gate house and road, errors up to 28 px: only as a check, D |
+| Stump, terrace | stump at (948,-152), ~14 m over the level terrace; terrace wall on the NE ~7 m; SE towers ~15 m high outside | P1 fig. 8 at 16 px a metre, C |
+| Rock below | beds some metres thick, dipping to the NW, rubble and walls on the steps | q03, P1 fig. 8, C; 6.8 m in the scene D |
+| Masonry | field stones and split stone some 0.2-0.4 m long in rough courses, arrow slits ~0.15 x 0.55 m, set singly | q02, C (no scale in the picture) |
+| Vault mouths | about a dozen on the W slope, half choked | q01, f248, C; which rooms: D (set in rooms of the plan) |
+| Shrubs | 31 dark spots | satellite, B; kind unknown |
+| Heights in 270 | walls 7-10 m, SE curtain to 72 m, towers 74-77 m, rooms ~3 m with flat roofs, stepped merlons as on the city wall | D, all assumed |
+
+- **Not built because unknown:** the entrance (one, on the city's side, say tourist pages), the rock-cut reservoirs (Livius; no place given), the squinches a tourist page names, a gate at the river and one at the hill's foot (P1 draws both only as proposals).
+- **House walls:** of which time they are is not published; they stand in both states.
+- **f018, f109, f210** (a stucco meander over a curved wall) were found while looking for the fortress; where they were taken is unknown.
+
 ## The king's statue
 Complete state only. **Conjectural:** that a statue of the king stood between the columns is known from the inscription (Iran Gazetteer, A); nothing of it was found, and no source read here
 describes it. It is modelled after the colossal statue of Shapur I in his cave ~6 km off, dated to the 260s.

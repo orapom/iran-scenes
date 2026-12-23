@@ -53,3 +53,15 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-surroundings,today,5.5,6,85,claude-opus-5-6,rebuild,code,95,walls are flat faces without stone relief
 2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-surroundings,complete,5,5.5,75,claude-opus-5-6,rebuild,code,95,smooth cream stone and simple figures near by
 2026-12-23T09:44,671a88f+4,columns-surroundings-1,after,columns-bath,today,4,5,65,claude-opus-5-6,rebuild,code,95,arches are cut-outs with smeared texture
+2026-12-23T10:19,e293478,fortress-1,before,whole,today,5.5,5.5,65,claude-opus-5-6,none,,,fortress ruins missing on the hill
+2026-12-23T10:19,e293478,fortress-1,before,whole,complete,4.5,4.5,55,claude-opus-5-6,none,,,no fortress above a town of plain boxes
+2026-12-23T10:19,e293478,fortress-1,before,fortress,today,3,2.5,5,claude-opus-5-6,none,,,keep and terrace walls missing
+2026-12-23T10:19,e293478,fortress-1,before,fortress,complete,2.5,1.5,0,claude-opus-5-6,none,,,fortress not built at all
+2026-12-23T11:10,e293478+,fortress-1,after,whole,today,5.5,5.5,85,claude-opus-5-6,none,,,clay-like mountains and repeated pebble walls
+2026-12-23T11:10,e293478+,fortress-1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,doll-like figures and plain box houses
+2026-12-23T11:10,e293478+,fortress-1,after,fortress,today,5,5,80,claude-opus-5-6,new,code,60,keep walls are a stretched stone texture without relief
+2026-12-23T11:10,e293478+,fortress-1,after,fortress,complete,4,5,70,claude-opus-5-6,new,code,60,flat untextured merlons and tilted lid roofs
+2026-12-23T11:22,e293478+2,fortress-1,after,whole,today,5.5,6,90,claude-opus-5-6,none,,,mountains look modelled and walls repeat one pebble pattern
+2026-12-23T11:22,e293478+2,fortress-1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,generic box town and empty square around the columns
+2026-12-23T11:22,e293478+2,fortress-1,after,fortress,today,5,5.5,85,claude-opus-5-6,new,code,78,smooth hill without the rubble that buries the ruin
+2026-12-23T11:22,e293478+2,fortress-1,after,fortress,complete,4,5,70,claude-opus-5-6,new,code,78,loose wall boxes with cut ends instead of a linked building

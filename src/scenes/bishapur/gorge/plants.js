@@ -12,6 +12,7 @@ import { groveSteps, willowGeo } from './willow.js';
 import { done } from './impostor.js';
 import { broadGeo } from './broadleaf.js';
 import { boulders } from './boulders.js';
+import { SHRUBS } from '../fortress/plan.js';
 import { THREAD, STREAM, PATH_N, ROAD, CAUSEWAY, WEIR, WEIR_Y, ORCHARD, BUND, FOOT_N, FOOT_S, RELIEFS, rockN, rockS, nearest, inPoly, mix } from './plan.js';
 
 export const meta = {
@@ -47,6 +48,7 @@ export function* steps(ctx = {}) {
     const S = r(), P = S < 0.5 ? BUND : S < 0.8 ? STREAM : THREAD, [x0, z0, nx, nz] = line(P, r()), q0 = nearest(THREAD, x0, z0), side = S < 0.5 ? r() * 9 - 1 : S < 0.8 ? (r() - 0.5) * 17 : (r() < 0.6 ? 1 : -1) * (mix(THREAD[q0.k][2], THREAD[q0.k + 1][2], q0.t) + 1 + r() * 8), x = x0 - nx * side, z = z0 - nz * side; if (!free(x, z, 0.7) || !open(x, z, 24) || !clear(x, z) || !wide(x, z) || off(THREAD, x, z) < 10 || off(STREAM, x, z) < 1.4) continue;
     if (fbm(x * 0.045 + 8, z * 0.045, 2) < 0.4 + 0.16 * r()) continue; const b = r(); T.shrub.push([x, z, 0.8 + b * b * 1.5, 1.4 + b * 2.2]);
   }
+  if (!whole) T.shrub.push(...SHRUBS);   // on the fortress's hill, each where it really stands
   if (!whole) for (let i = 0; i < 100; i++) for (let j = 0; j < 62; j++) { const u = i * 5.4 - 200, v = j * 5.4 - 170, x = 1120 + u * 0.93 - v * 0.36 + (r() - 0.5) * 0.7, z = -310 + u * 0.36 * 0.6 + v * 0.93 + (r() - 0.5) * 0.7; if (x < 1416 && inPoly(ORCHARD, x, z) && r() < 0.95 && off(ORCHARD.concat([ORCHARD[0]]), x, z) > 2.5) T.orange.push([x, z, 1.35 + r() * 0.5, 2.3 + r() * 0.7]); }
   for (let i = 0; i < 3600 && T.bush.length < 900; i++) { const N = r() < 0.6, P = N ? FOOT_N : FOOT_S, k = N ? 0.12 + r() * 0.82 : 0.2 + r() * 0.62, [x0, z0, nx, nz] = line(P, k), e = (N ? -1 : 1) * (5 + r() * (N ? 88 : 27)), x = x0 + nx * e, z = z0 + nz * e; if (x > (N ? 700 : 885) && x < 1410) T.bush.push([x, z, 0.3 + r() * r() * 1.0, 0.5 + r() * 0.7]); }
   const KIND = { orange: { g: [4, 0.55, 0.45, 0.95, 0], k: [0.13, 0.19, 0.065], lift: 0.55 }, bush: { g: [4, 0.8, 0.35, 0.7, 1], k: [0.33, 0.35, 0.17], lift: 0.3 } };

@@ -4,6 +4,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The fortress over the gorge, Qal'eh Dokhtar (fortress, pass 1)
+The rock at the mouth of Tang-e Chogan was a bare swell. It now carries the fortress, in both states, from the published survey plan.
+- **Plan** (new folder `fortress/`, `plan.js`): keep with its towers to the mountain, W wall and tower, terrace wall, thick N walls, lower ward on the rock, 20 rooms and some 25 single walls, the two long walls down the NW slope off the satellite picture; all at their true, crooked places.
+- **The hill:** the level terrace, the shoulder under the SW tower, the cut towards the mountain, rock beds in steps on the river side. Its earth in a sheet of its own at 1 m; shrubs where the satellite picture has them; the bright palace turf no longer runs up it (f232, f242).
+- **Today:** walls as worn masses of coursed rubble, the keep's stump, arrow slits, 12 choked vault mouths, loose stones on the tops, at the feet and over the slope.
+- **270:** the same walls whole, with merlons and slits, rooms with doors and flat roofs. Every height is assumed.
+- **Seen from afar** by a coarse model, so it stands on the skyline from the columns and the palace.
+- **On foot:** from the Kazerun road up to the keep, the terrace, the W wall, the houses and the cut, in both states. 14 map entries.
+- **Mended on the way:** rows of dashes and a saw-toothed join on the hill, slivers of sky in the river face, the Kazerun road's fringed edge.
+- Tested: 114 of 114 map jumps in both states before the last round, the gorge's and fortress's 23 again after it; phone, night, part viewer; console clean. Today / complete switch: two spots by the columns still lift the visitor by some 2.6 m, as before this pass.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-1019-opus-before.md`, `-1110-opus-after.md`, `-1122-opus-after.md`. Realism/accuracy: fortress today 3/2.5, then 5/5, then **5/5.5**; complete 2.5/1.5, 4/5, **4/5**; whole today 5.5/5.5, 5.5/5.5, 5.5/6; whole complete 4.5/4.5, 4.5/5, 4.5/5.
+- After the last review only the dashes, one join and the far model's start-up were mended; compared by eye, not scored again.
+- **Left, worst first:** the slope not buried in its own rubble as in q01; the masonry folded, with dark joints, where q02 is flat with pale mortar; the river face too even (q03); the 270 fortress a set of walls more than a building: no entrance, stairs or life; not found: entrance, reservoirs.
+- **Frame time:** opening view as before; on and before the hill 3 to 6 ms more (README).
+
 ## 2026-12-23: The ruins round the columns after the measured plan, and an open square in 270 (columns-surroundings, pass 1)
 Seven regular rows of rooms stood round the columns, in both states. A plan measured in 1998 (P2, plan 9) shows what is really there, and that it is of Islamic times.
 - **Today** (new folder `rooms/`): some 35 rooms in five groups at their true, crooked places, 110 walls, the stepped lane, the S lane with its niches, ten clay ovens, ten more rooms N of the plan off the satellite picture, and the few wall lines that can be read of two digs farther N. The small regular rows that

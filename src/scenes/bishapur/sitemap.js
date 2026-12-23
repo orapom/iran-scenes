@@ -6,6 +6,7 @@
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
 import { SCARP, RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
+import { WALLS as FW, TERRACE } from './fortress/plan.js';
 import { COURSE, WEST, TRACKS } from './bank/course.js';
 import { FLOORS, northRooms, DIG_N, xz as rxz } from './rooms/plan.js';
 import { SQUARE } from './city/plan.js';
@@ -45,6 +46,25 @@ const ruins = [...FLOORS.filter(([id]) => !/niche|stair-top|s5-way/.test(id)).ma
   ...northRooms.flatMap((R, i) => R.map((P, k) => { const [x, z] = mid(P).map(r1); return { id: 'ruin-n' + i + k, name: { fa: 'ردیف شمالی، اتاق ' + faD(i * 6 + k + 1) + ' (امروز، از عکس ماهواره، تقریبی)', en: 'N rows, room ' + (i * 6 + k + 1) + ' (today, off the satellite picture, approximate)' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/rooms', nolabel: true, poly: P.map((q) => q.map(r1)), goto: fly(r1(x - 9), 9, r1(z + 6), 58, -0.45) }; })),
   { id: 'dig-n', name: { fa: 'ساختمان کاوش‌شدهٔ شمال ستون‌ها (تنها خط دیوارهای دیدنی از ماهواره)', en: 'Excavated building N of the columns (only the wall lines the satellite picture shows)' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/rooms', poly: DIG_N.big, goto: fly(45, 14, -152, 45, -0.4) },
   { id: 'dig-n2', name: { fa: 'کاوش کوچک شمال ستون‌ها (تنها خط دیوارها)', en: 'Small dig N of the columns (wall lines only)' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/rooms', nolabel: true, poly: DIG_N.small, goto: fly(116, 12, -144, 50, -0.45) }];
+// the fortress over the gorge, from the published survey plan (fortress/plan.js). How high it stood in 270 is assumed
+const thick = (id) => { const w = FW.find((q) => q.id === id), v = (i) => (Array.isArray(w.w) ? w.w[Math.min(i, w.w.length - 1)] : w.w) / 2, n = w.pts.length, side = (d) => w.pts.map(([x, z], i) => { const a = w.pts[Math.max(0, i - 1)], b = w.pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [r1(x - (b[1] - a[1]) / l * v(i) * d), r1(z + (b[0] - a[0]) / l * v(i) * d)]; }); return [...side(1), ...side(-1).reverse()]; };
+const fgo = (x, z, b, pitch = 0.05) => ({ pos: [x, null, z], yaw: rad(b), pitch, level: 'gorge' }), ffly = (x, y, z, b, pitch) => ({ pos: [x, y, z], yaw: rad(b), pitch, fly: true, level: 'gorge' });
+const fort = [
+  ['fortress', 'قلعه دختر (ساسانی؛ بلندی دیوارها در حالت کامل فرضی)', 'Fortress Qal\'eh Dokhtar (Sasanian; its height in the complete state is assumed)', 'building', [[886, -203], [902, -214], [930, -256], [936, -264], [960, -281], [990, -244], [962, -226], [978, -186], [980, -166], [970, -153], [954, -136], [932, -121], [919, -133], [900, -164]], ffly(845, 78, -120, 62, -0.28), 0],
+  ['fort-keep', 'ارگ: برج‌های رو به کوه', 'Keep: the towers towards the mountain', 'tower', [[979, -186], [980, -166], [974, -155], [957, -137], [944, -130], [930, -121], [919, -134], [932, -141], [940, -150], [931, -178], [936, -181], [946, -164], [955, -158], [972, -178]], fgo(946, -199, 172, 0.12), 0],
+  ['fort-terrace', 'سکوی بالای تنگ', 'Terrace over the gorge', 'court', TERRACE.map((p) => p.map(r1)), fgo(955, -200, 15, -0.12), 0],
+  ['fort-ward', 'محوطهٔ بالا', 'Upper ward', 'court', [[891, -200], [908, -208], [928, -200], [932, -178], [940, -158], [936, -146], [925, -143], [912, -164], [904, -176]], fgo(921, -168, 130, 0.12), 0],
+  ['fort-ward-w', 'دیوار غربی و برج آن', 'W wall and its tower', 'wall', thick('ward-w-n'), fgo(884, -172, 80, 0.12), 1],
+  ['fort-ward-w2', 'دیوار غربی، بخش جنوبی', 'W wall, S part', 'wall', thick('ward-w-s'), fgo(897, -150, 85, 0.15), 1],
+  ['fort-low', 'محوطهٔ پایین روی صخره', 'Lower ward on the rock', 'court', [[940, -253], [957, -230], [968, -236], [980, -248], [966, -262], [952, -262]], ffly(1000, 52, -285, 235, -0.1), 0],
+  ['fort-n-block', 'دیوارهای ستبر شمالی', 'Thick walls on the N side', 'wall', thick('n-spine'), ffly(915, 74, -272, 120, -0.35), 1],
+  ['fort-climb-1', 'دیوار شیب شمالی، یکم', 'First wall up the N slope', 'wall', thick('climb-1-w'), fgo(822, -319, 100, 0.15), 1],
+  ['fort-climb-2', 'دیوار شیب شمالی، دوم', 'Second wall up the N slope', 'wall', thick('climb-2-w'), fgo(822, -287, 95, 0.15), 1],
+  ['fort-houses-w', 'خانه‌های شیب غربی', 'Houses on the W slope', 'building', [[812, -210], [818, -230], [835, -246], [862, -222], [878, -204], [876, -166], [858, -170], [838, -184], [820, -176]], fgo(850, -192, 75, 0.08), 0],
+  ['fort-houses-n', 'خانه‌های تیغهٔ شمالی', 'Houses on the N crest', 'building', [[893, -244], [912, -252], [923, -246], [938, -226], [932, -220], [912, -208], [903, -220]], fgo(889, -240, 110, 0.05), 0],
+  ['fort-houses-s', 'خانه‌ها و دیوار پای باروی جنوبی', 'Houses and wall below the SW tower', 'building', [[861, -159], [874, -138], [888, -128], [902, -117], [908, -110], [916, -118], [908, -123], [890, -134], [878, -142], [866, -158]], fgo(866, -132, 60, 0.12), 0],
+  ['fort-cut', 'بریدگی میان صخره و کوه', 'Cut between the rock and the mountain', 'area', [[944, -114], [968, -134], [988, -152], [994, -160], [986, -164], [968, -148], [946, -128], [936, -118]], fgo(958, -127, 40, 0.1), 0],
+].map(([id, fa, en, kind, poly, goto, quiet]) => ({ id, name: { fa, en }, kind, floor: 'g', built: true, part: 'bishapur/fortress', nolabel: !!quiet, poly, goto }));
 export const sitemap = {
   meta: { id: 'bishapur/sitemap', name: { fa: 'نقشهٔ شهر باستانی بیشاپور', en: 'Site map of Bishapur' }, kind: 'sitemap', place: 'bishapur', made: 'code',
     sources: ['OpenStreetMap (ODbL): ways 380125940, 591894123, 591894124, 591894143, 1346191140, 1346191142, 1346191143, 318206787, 380125941, 201110794, nodes 6903646362, 11377168047, 12451412988; the gorge: nodes 6903603923, 6903615783, 6903626748, 6903632013, 6903636571, 6903638550, ways 318203824, 318203826, 201110798, 380125931, 380125944, 458285300', 'the published palace plan (f266) and site plan (b061)', 'satellite picture z18', 'places/bishapur/NOTES.md#site-map', 'places/bishapur/NOTES.md#the-complete-city'] },
@@ -55,6 +75,7 @@ export const sitemap = {
   areas: [
     // ---- Tang-e Chogan with its six reliefs
     ...gorgeAreas,
+    ...fort,
     { id: 'gorge', name: { fa: 'تنگ چوگان', en: 'Tang-e Chogan' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-cliffs', poly: [[905, -350], [938, -350], [938, -322], [905, -322]], goto: { pos: [850, 38, -395], yaw: rad(80), pitch: -0.1, fly: true, level: 'gorge' } },
     { id: 'south-scarp', name: { fa: 'دیوارهٔ کوه جنوبی', en: 'Wall of the S mountain' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-south-scarp', poly: [...SCARP.slice(1, 12).map(([x, z]) => [x, z - 12]), ...SCARP.slice(1, 12).reverse().map(([x, z]) => [x, z + 10])], goto: { pos: [1180, null, -192], yaw: rad(68), pitch: 0.28, level: 'gorge' } },
     { id: 'gorge-weir', name: { fa: 'آب‌بند، راه گذشتن از رود', en: 'Weir, the way over the river' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-roads', nolabel: true, poly: [[886, -367], [890, -360], [936, -382], [932, -389]], goto: { pos: [894, null, -355.5], yaw: rad(115), pitch: -0.05, level: 'gorge' } },
@@ -114,7 +135,6 @@ export const sitemap = {
     ...[
       ['old-bridge', 'پل باستانی (ساسانی؛ پایه‌ای از آن مانده)', 'Ancient bridge (Sasanian; a stump is left)', 'path', [[-303, -429], [-313, -436], [-329, -457], [-319, -450]]],
       ['gorge-bridge', 'پل بزرگ دهانهٔ تنگ (ساسانی؛ جای احتمالی)', 'Great bridge at the gorge mouth (Sasanian; likely place)', 'path', oct(578, -421, 8)],
-      ['fortress', 'قلعه دختر (ساسانی)', 'Fortress Qal\'eh Dokhtar (Sasanian)', 'building', [[830, -290], [895, -330], [985, -190], [940, -120], [850, -150]]],
       ['fire-temple', 'چهارتاقی، شاید آتشکدهٔ بزرگ', 'Four piers, perhaps the great fire temple', 'building', oct(-440, 285, 7)],
       ['block-building', 'ساختمان سنگی بیرون بارو (ساسانی)', 'Block building outside the rampart (Sasanian)', 'building', box([483, -333], -10, -10, 10, 10)],
       ['royal-quarter', 'محلهٔ شاهی (ساسانی؛ مرز پیشنهادی)', 'Royal quarter (Sasanian; proposed bounds)', 'area', [[309, -159], [572, -348], [789, -51], [548, 169]]],

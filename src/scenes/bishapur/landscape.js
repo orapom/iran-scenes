@@ -22,6 +22,7 @@ import { weight as gorgeWeight, scree, screeAt } from './gorge/plan.js';
 import { gorgeLook } from './gorge/look.js';
 import { bankLook, fieldLook, parcel, across, beside, threadAt, WEST, COURSE, share } from './bank/course.js';
 import { STATE, inCity } from './outline.js';
+import { inHill } from './fortress/plan.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 
@@ -625,7 +626,7 @@ export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)));   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
+  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104));   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
     if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the

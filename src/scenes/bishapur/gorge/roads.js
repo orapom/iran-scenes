@@ -15,10 +15,10 @@ export const meta = {
 const dense = (P, step) => { const L = []; for (let i = 0; i < P.length - 1; i++) { const n = Math.ceil(Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / step); for (let k = 0; k < n; k++) L.push([mix(P[i][0], P[i + 1][0], k / n), mix(P[i][1], P[i + 1][1], k / n)]); } L.push(P[P.length - 1].slice(0, 2)); return L; };
 const smooth = (L, r) => L.map((p, i) => { let x = 0, z = 0, n = 0; for (let k = -r; k <= r; k++) { const q = L[Math.min(L.length - 1, Math.max(0, i + k))]; x += q[0]; z += q[1]; n++; } return [x / n, z / n]; });
 // a strip laid on the ground (or at y(x, z)); skirt: its sides go down that far
-function strip(L, w, y, skirt = 0) {
+function strip(L, w, y, skirt = 0, flare = 0.15) {
   const pos = [], I = [], M = 4, R = M + 1 + (skirt ? 2 : 0);
   L.forEach(([x, z], i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l;
-    const row = []; for (let k = 0; k <= M; k++) { const e = (k / M - 0.5) * w; row.push([x + nx * e, y(x + nx * e, z + nz * e, e), z + nz * e]); } if (skirt) { row.unshift([row[0][0] - nx * 0.15, row[0][1] - skirt, row[0][2] - nz * 0.15]); row.push([row[M + 1][0] + nx * 0.15, row[M + 1][1] - skirt, row[M + 1][2] + nz * 0.15]); }
+    const row = []; for (let k = 0; k <= M; k++) { const e = (k / M - 0.5) * w; row.push([x + nx * e, y(x + nx * e, z + nz * e, e), z + nz * e]); } if (skirt) { row.unshift([row[0][0] - nx * flare, row[0][1] - skirt, row[0][2] - nz * flare]); row.push([row[M + 1][0] + nx * flare, row[M + 1][1] - skirt, row[M + 1][2] + nz * flare]); }
     for (const p of row) pos.push(...p); if (i) for (let k = 0; k < R - 1; k++) { const q = i * R + k; I.push(q - R, q - R + 1, q, q, q - R + 1, q + 1); } });
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
@@ -30,7 +30,7 @@ export function build(ctx = {}) {
   const S = smooth(dense(ROAD.filter((p) => p[0] < 1500), 2), 4), high = smooth(dense([...HIGHWAY].slice(1), 3), 3), W = 616;
   const road = add(strip(S, 6.6, (x, z, e) => groundY(x, z) + 0.1 - 0.0035 * e * e), asphalt, 'gorge-road'); road.castShadow = false;
   const crown = (x, z) => Math.max(deck(x, z, groundY(x, z), false), groundY(x + 3, z), groundY(x - 3, z));
-  for (const L of [high, dense([HIGHWAY[0], [571, -533], [548, -592]], 3)]) add(strip(L, 8, (x, z, e) => crown(x, z) + 0.16 - 0.002 * e * e, 0.5), asphalt, 'kazerun-road').castShadow = false;
+  for (const L of [high, dense([HIGHWAY[0], [571, -533], [548, -592]], 3)]) add(strip(L, 8, (x, z, e) => crown(x, z) + 0.16 - 0.002 * e * e, 0.75, 1.7), asphalt, 'kazerun-road').castShadow = false;
   // the bridge over the river: a plain concrete deck on piers with parapets
   const [a, b] = HIGHWAY, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = Math.atan2(-uz, ux), dy = floorY(600) + 0.45, cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2, C = [box(l + 3, 0.7, 10.2, cx, dy - 0.36, cz, turn)];
   for (const s of [-1, 1]) C.push(box(l + 3, 0.85, 0.3, cx - uz * 4.95 * s, dy + 0.4, cz + ux * 4.95 * s, turn));

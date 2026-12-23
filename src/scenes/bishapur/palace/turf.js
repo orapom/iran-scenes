@@ -40,13 +40,14 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), vec3(0.86, 0.69, 0.49) * (0.66 + 0.5 * t1.g), path * 0.95);
         // the eye sees no green by moonlight
         diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(0.85, 0.98, 1.2), uNight * 0.8);
+        // (the fortress's hill and the mountains are buff earth and stone, hardly any green on them: f232, f242)
         float edge = min(min(w.x - ${box[0].toFixed(1)}, ${box[1].toFixed(1)} - w.x), min(w.y - ${box[2].toFixed(1)}, ${box[3].toFixed(1)} - w.y));
-        diffuseColor.a = uK * smoothstep(0.0, ${fade.toFixed(1)}, edge + (a - 0.5) * ${(fade * 0.85).toFixed(1)});`)
+        diffuseColor.a = uK * (1.0 - 0.85 * smoothstep(13.0, 24.0, vW.y)) * smoothstep(0.0, ${fade.toFixed(1)}, edge + (a - 0.5) * ${(fade * 0.85).toFixed(1)});`)
       // hummocks and tussocks: the light plays on them though the ground's mesh is smooth (b105)
       .replace('#include <normal_fragment_maps>', `{ float hh = tn(vW.xz * 0.23) * 1.5 + tn(vW.xz * 0.8 + 5.0) * 0.4 + tn(vW.xz * 2.7) * 0.09 * (1.0 - smoothstep(20.0, 70.0, length(vViewPosition)));
         vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5); }`);
   };
-  m.customProgramCacheKey = () => 'bsp-turf' + box + fade + trodden; return m;
+  m.customProgramCacheKey = () => 'bsp-turf2' + box + fade + trodden; return m;
 }
 // the triangles of a ground mesh inside a box, sharing its points
 function cut(g, b) {
