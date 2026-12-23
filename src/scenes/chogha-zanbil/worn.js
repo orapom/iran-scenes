@@ -69,7 +69,7 @@ export function worn(m, [x0, z0, x1, z1], o) {
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
         const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k, C) => { const u = up[k], f = Math.sqrt(1 - u * u), [dx, dz] = C.r ? C.D : ax ? [0, g] : [g, 0], l = Math.hypot(dx, dz) || 1; return [dx / l * f, u, dz / l * f]; }, r1 = Math.min(3, r + 1), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n(r1, A), n(r1, B), n(r, B), n(r, A)], t = [[A.s, A.v[r + 1][1]], [B.s, B.v[r + 1][1]], [B.s, B.v[r][1]], [A.s, A.v[r][1]]];
-        const flip = ax ? g < 0 : g > 0, o2 = { mat: r < 2 ? o.mat ?? M.plaster : MUD, foot, ao: r === 2 ? 0.85 : 1 };
+        const flip = ax ? g < 0 : g > 0, o2 = { mat: r < 2 || o.neat ? o.mat ?? M.plaster : MUD, foot, ao: r === 2 && !o.neat ? 0.85 : 1 };
         if (flip) m.quad([p[1], p[0], p[3], p[2]], [nn[1], nn[0], nn[3], nn[2]], [t[1], t[0], t[3], t[2]], o2); else m.quad(p, nn, t, o2);
       }
     }

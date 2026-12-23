@@ -95,11 +95,13 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
   south-west and the three thick pieces of that wall follow the plan, their depth and height are judged by eye.
 - Found by the review of pass 17 and not built: a thick dark block on the temenos' south-east wall at about x 200 to 210, z 80 to 90; a comb-shaped mark at about x 83 to 89, z 135 to 143; the two lobes and
   side gullies inside the washed-out hollow of the royal quarter.
+- Found by the review of pass 25, to be checked on the plan: a broad dark band inside the temenos' north-east wall at about x -195 to -110, z -165 to -145, and a broken line of dashes at about
+  x 103 to 110, z -190 to -130.
 - The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.
 - Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
   x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.
 - The ziggurat's outline lies 1.5 to 2 m north-east of the plan's square, within the plan's fit; still to be checked.
-- Three doorways of today's ruins cannot be stepped through.
+- Two doorways of today's ruins cannot be stepped through.
 - Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
 - Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by
   Palaces I and III, three blocks outside the Royal Gate, two parallel walls in the south, a block by Palace II. What they are is not known; faint lines on the plan south of

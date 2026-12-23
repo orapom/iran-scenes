@@ -10,7 +10,7 @@ export const RING = [[-64, -47.5], [-50, -64.3], [-38.9, -73.6], [-27.8, -80.5],
 export const BLOCK = { x0: -22.4, x1: 32, z1: 77 };
 export const BAYS = { 'bench-a': [-19.7, -4.3, -15.2, 3.4], bay: [-1, 2.7, 0.85, 3.7], 'bench-b': [4.7, 16, 14.1, 3.6], 'bench-c': [18.2, 27.2, 21.7, 1.3] };
 const SW = RING.findIndex((p) => p[0] === 20);
-export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().flatMap(([a, b]) => [[b, 72.4], [b, 76.3], [a, 76.3], [a, 72.4]]), ...RING.slice(SW + 1), [-76, 82], [-96, 64], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
+export const HOLLOW = [...RING.slice(0, SW), ...Object.values(BAYS).reverse().flatMap(([a, b]) => [[b, 72.4], [b, 76.3], [a, 76.3], [a, 72.4]]), ...RING.slice(SW + 1), [-72, 74.5], [-80, 77.5], [-88, 76], [-95, 68], [-99, 54], [-101, 30], [-101, -34], [-96, -66], [-72, -66]];
 export const PLAIN = 1.6;     // the plain round it stands this much above the court
 export const RING_GATES = [   // where the ring wall opens: at a point, how wide, towers or not
   { id: 'ne', at: [-2.5, -82.9], w: 3.2, tower: 3.5 }, { id: 'royal', at: [84, 25.9], w: 4.2, tower: 6.5 }, { id: 'e', at: [67, -44.3], w: 2.4, tower: 2 },
@@ -41,7 +41,7 @@ export const SITES = {
   reservoir: { at: [-418, 170], rot: 0 },
 };
 // pads levelled for buildings far from the ziggurat: x, z, radius
-export const PADS = [[485, -250, 62], [430, -390, 78], [637, -440, 78], [645, -330, 36], [610, -45, 46], [-420, 170, 34], [728, -332, 34], [500, 560, 30], [300, -160, 60], [-366, -120, 26], [-349, -181, 19]];
+export const PADS = [[485, -250, 62], [430, -390, 78], [637, -440, 78], [645, -330, 36], [610, -45, 46], [-420, 170, 34], [728, -332, 34], [500, 560, 30], [300, -160, 60], [-366, -120, 34], [-349, -181, 19]];
 // paved ways of the old city: [from, ..., to], width
 export const WAYS = [
   { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [217.8, -121.4], [150, -60], [112, 0], [90, 25.9]], w: 7 },

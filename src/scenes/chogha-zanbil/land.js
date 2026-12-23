@@ -42,14 +42,14 @@ export function makeLand(era) {
   };
   const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);
   const land = (x, z, fine = true) => {
-    let h = raw(x, z);
-    for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) h += (y - h) * smooth(r * 1.7, r * 0.9, d); }
+    let h = raw(x, z), even = 1;   // (no swells under the floors of the outlying buildings)
+    for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) { const w = smooth(r * 1.7, r * 0.9, d); h += (y - h) * w; even = Math.min(even, 1 - w); } }
     h -= basin(x, z) * (today ? 1 : 0.7); if (today) h -= gully(x, z);
     const c = Math.max(Math.abs(x), Math.abs(z));
     // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
-    h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16;
+    h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) * even + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16 * even;
     if (today) h += 0.8 * Math.exp(-(((x - 150) / 26) ** 2 + ((z - 128) / 20) ** 2)) - 0.35 * Math.exp(-(((x - 128) / 20) ** 2 + ((z - 150) / 16) ** 2));
-    if (fine) h += fbm2(a1, x * 0.31, z * 0.31, 3) * (today ? 0.075 : 0.04);
+    if (fine) h += fbm2(a1, x * 0.31, z * 0.31, 3) * (today ? 0.075 : 0.04) * (0.25 + 0.75 * even);
     return h;
   };
   // what is left of the outer wall: a bank with an uneven crest (metres over the ground; photo of the far side in w36)

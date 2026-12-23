@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 26: ledges in the mound, cracked brick on the wall tops, a long torn edge, true floors
+- `today`: the torn courses of core brick under the south-east crest run about three times as far as before and sink towards the south corner (r25, r26, r27).
+- `today`: ledges break out of the mound's slopes; they are now cut after the rain has run, which had washed them away. Longer ribs, more drops, the clods sunk deeper (w36).
+- `today`: the bricks on terraces, treads and wall tops are flat, square and cracked into two or three pieces, with thin joints (f73, w37), not round cobbles.
+- `today`: the ring wall and the other plastered walls are nearly the brown of the brick (r27, w35), and brick shows in larger stretches; the inner jambs of the south-west gate stop 1.4 to 1.9 m below its towers (w39).
+- Both: the paving by the north-western temples no longer ends in a spike with a drop: the hollow's edge there follows the line on the plan. The floor of the house in the north corner is no longer crossed by soil.
+- `today`: the visitors' path is a little warmer, though it still reads grey; the thicket by it is greyer and uneven in height (r28).
+- `complete`: the brick keeps its courses at a distance and has fewer brown blotches; shorter streaks in the plaster, less gloss on the glazed figures.
+- Tried and dropped: a net of cracks painted on the mound's crust; it looked drawn on.
+- Reviewed by: independent Opus review of pass 25 (`reviews/2026-12-23-opus-after-pass25.md`): findings 1, 3, 5 and 6 done, 2, 4, 7 and 8 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (one fewer than before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a heavily loaded machine (load 29 to 32): `today` least 8.5, median 11.8 ms; `complete` 9.3 and 14.9; above the 6 ms aimed at, to be measured again on a quiet machine.
+- Left: undercuts and holes in the mound; the darkness of the stair's passage (w39); the hollow's soft bank; goods in the stores; bare palace courts, wear and trodden ground in the complete city; the brickwork of the tomb's end wall; the small temple before the Royal Gate, 16 m where the map has 20.5; new from the review and not yet checked on the plan: a dark band inside the temenos' north-east wall (x -195 to -110, z -165 to -145) and a line of dashes at x 103 to 110, z -190 to -130.
+
 ## 2026-12-23: pass 25: rain on the mound, square-cut walls, a torn brick edge, dry grass and gravel
 - `today`: the mound's ribs and gullies are no longer drawn by noise: 26,000 drops of rain are let run down it once at the start (`erosion.js`, about 0.1 s), and take and leave soil; mud bricks of about 40 cm lie in broken rows across the slopes (w36). The method is new here and could serve other scenes' bare slopes.
 - `today`: broken courses of core brick under the east end of the crest (r27), in place of smooth flutes.

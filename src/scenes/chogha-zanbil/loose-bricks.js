@@ -39,7 +39,7 @@ export function slabs() {
     if (h < 14 || s < 0.45 || s > 2.8) continue; const n = 3 + Math.floor(R() * 7); for (let k = 0; k < n; k++) { const e = (k - n / 2) * 0.5 + (R() - 0.5) * 0.12, o = (R() - 0.5) * 0.16 + (R() < 0.2 ? R() * 1.2 : 0), u = x - dz / s * e - dx / s * o, w = z + dx / s * e - dz / s * o; L.push([u, Math.round(height(u, w) / 0.4) * 0.4 * 0.5 + height(u, w) * 0.5, w, 0.36 + 0.42 * R() ** 3, Math.atan2(-dz, dx)]); }
   }
   const im = new InstancedMesh(g, looseMaterial(0.3), L.length), o = new Object3D(), c = new Color();
-  L.forEach(([x, y, z, k, a], i) => { const lie = R() < 0.7; o.position.set(x, y - (lie ? 0.27 : 0.2) * k, z); o.rotation.set((R() - 0.5) * (lie ? 0.16 : 0.7), a + (R() - 0.5) * (lie ? 0.5 : 1.4), lie ? 0.05 + R() * 0.14 : 0.2 + R() * 0.55, 'YXZ');   // (most still lie in their beds, half sunk: w36)
+  L.forEach(([x, y, z, k, a], i) => { const lie = R() < 0.85; o.position.set(x, y - (lie ? 0.17 : 0.12) * k, z); o.rotation.set((R() - 0.5) * (lie ? 0.16 : 0.7), a + (R() - 0.5) * (lie ? 0.5 : 1.4), lie ? 0.05 + R() * 0.14 : 0.2 + R() * 0.55, 'YXZ');   // (most still lie in their beds, half sunk: w36)
     o.scale.set(k, k * (0.8 + R() * 0.6), k * (0.8 + R() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(); im.setColorAt(i, c.setRGB(0.46 + 0.14 * t, 0.335 + 0.12 * t, 0.235 + 0.1 * t)); });
   im.name = 'mound-slabs'; im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); return im;
 }

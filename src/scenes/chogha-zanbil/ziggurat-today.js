@@ -57,7 +57,8 @@ function gate(m, side) {
   // the towers, each of three set-backs, and the deep doorway between them, open to the sky
   for (const g of [-1, 1]) {
     const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9, fray: true });
-    B(1.1, 1.9, 41.6, d - 0.4, H - 0.3); B(1.9, 3.1, 44, d + 0.7, H); B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
+    B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
+    B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
     // flanking blocks of the outer steps, and the low benches beside them
     m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
     m.rag(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.05, PLINTH.half, PLINTH.half + 1.7, { along: 'x', amp: 0.25 });
@@ -113,7 +114,7 @@ export function makeToday(ground, material) {
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
     gate(m, k);
     if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }
-    if (k === 'SE') { torn(m, { d0: 27.2, y0: 14.8, d1: 26.3, y1: 19.3, s0: 7, s1: 20 }); torn(m, { d0: 27.0, y0: 14.8, d1: 26.0, y1: 19.0, s0: 20, s1: 31 }); }   // the core's broken courses under the crest's east end (r27)
+    if (k === 'SE') for (const [a, b, y] of [[-21, -8, 17.4], [-8.4, 6, 18.2], [5.6, 20, 19.3], [19.6, 31, 19.0]]) torn(m, { d0: 27.2, y0: 14.8, d1: 26.3, y1: y, s0: a, s1: b });   // the core's broken courses under the crest, sinking towards the south corner, over about a quarter of the side's width in the picture (r25, r26, r27)
     if (k === 'NW') for (const [a, b] of [[7.2, 15.5], [17.5, 41], [-41, -17.5], [-15.5, -7.2]]) torn(m, { d0: 44.9, y0: 5.9, d1: 42.5, y1: 9.7, s0: a, s1: b });   // steep broken courses over the first terrace, the small stair between them (f70, f80)
     // the five rain gutters in each side's first stage: dark slots at the foot
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
