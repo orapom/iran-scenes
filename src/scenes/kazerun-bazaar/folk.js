@@ -2,6 +2,7 @@
 // about the square: the potseller on his stool and the woman at his wares (koj-3). In the 1920s robes, caps and chadors.
 import { bathers } from './bath.js';
 import { travellers } from './serai.js';
+import { clerks } from './telegraph.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
@@ -55,7 +56,7 @@ export function folk(ctx, shops, old, camera) {
     const c = Math.cos(yaw), s = Math.sin(yaw), add = (a, b, turn, outfit) => still.push({ x: x + a * c + b * s, y: 0.02, z: z - a * s + b * c, rot: yaw + turn, pose: 'stand', outfit });
     if (r() < 0.55) add((r() - 0.5) * 1.6, -1.25, (r() - 0.5) * 0.6, r() < 0.7 ? 'shirt' : 'tshirt'); for (let i = 0, n = Math.floor(r() * 2.4); i < n; i++) add(-0.9 + i * 0.95 + r() * 0.3, 1.5 + r() * 0.3, Math.PI + (r() - 0.5) * 0.7, r() < 0.6 ? 'chador' : pickMix(r, mix));
   }
-  if (old) still.push(...bathers(), ...travellers());
+  if (old) still.push(...bathers(), ...travellers(), ...clerks());
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
   let tick = 0;
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });

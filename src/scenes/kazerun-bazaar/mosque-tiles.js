@@ -66,10 +66,10 @@ const paint = {
     wall(0, Q.d, Q.side, true); wall(Q.d, w - Q.d, Q.door, false); wall(w - Q.d, w, Q.side, true); return P;
   },
   cell() {   // left half: a facet with its point; right half: the white kites between
-    const P = tilePainter({ W: 1024, H: 512, w: 2, h: 1, seed: 9 }), R = P.rect; P.fill(R(0, 0, 2, 1), '#1b8c8e');
+    const P = tilePainter({ W: 1024, H: 512, w: 2, h: 1, seed: 9 }), R = P.rect; P.fill(R(0, 0, 2, 1), '#1b8c8e'); for (const [e, q] of [[0.035, 0.42], [0.965, 0.58]]) P.fill([[e, 0.67], [e, 0.985], [q, 0.985]], '#f3eedd');   // white corners beside the point
     { const x0 = 0.03, x1 = 0.97, c = 0.5, p = [[x0, 0.02], [x0, 0.62], [c, 0.97], [x1, 0.62], [x1, 0.02]]; arab(P, R(0, 0, 1, 1), { ...scroll, ground: '#141d7a', line: '#d8d6cc', line2: '#2a7fa0', cols: ['#f1ecdc', '#e3bd55', '#2a9aa0'], rep: 0.62, grid: false }); P.outline(p, '#12171f', 0.045); P.outline(p, '#e6cf7a', 0.016); }
     shamsa(P, 0.5, 0.45, 0.16, 0.24, { ground: '#1b8c8e', line: '#f1ecdc', cols: ['#f1ecdc', '#e3bd55'], edge: '#f1ecdc' });
-    arab(P, R(1.04, 0.04, 1.96, 0.96), { ...scroll, ground: '#d9d2ba', line: '#24368f', line2: '#2a9aa0', cols: ['#24368f', '#c98a3a', '#2a9aa0'], rep: 0.4, grid: false }); return P;
+    arab(P, R(1.04, 0.04, 1.96, 0.96), { ...scroll, ground: '#f0ebda', line: '#24368f', line2: '#d9c9a0', cols: ['#24368f', '#c98a3a', '#2a9aa0'], rep: 0.7, grid: false }); return P;
   },
   mihrab() {   // x 0..3: the face round the niche; 3..5: the niche unrolled; plain scrolls, no lettering (inferred)
     const w = 5, h = 3.9, P = tilePainter({ W: 1280, H: 1000, w, h, seed: 13 }), R = P.rect, A = { x: 1.5, hw: 0.95, spring: 2.1, apex: 3.3 }; P.fill(R(0, 0, w, h), CREAM[0]);

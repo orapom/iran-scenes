@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-third pass, the mosque's muqarnas and the telegraph station
+- **Changed:** muqarnas of the Shohada mosque built anew after its two photos: rows of navy panels that curl forward to a point, white kites on their shoulders, clusters hanging from points, three deep hollows, a lobed crown. The ceiling beams behind the lattice windows are paler (they read as dark specks).
+  1920s: the two-storey telegraph station near the caravanserai, which the written account names and the scene lacked: arched galleries, office with its instruments, stair, the operator's room, the line over the roofs. Both storeys can be walked (a grid of its own for the upper one). Plan, rooms and exact place INFERRED.
+- **Reviewed by:** an independent Opus worker scored pass 22 (reviews/2026-12-23-opus-scores-pass-22.md, SCORES.csv: whole today 5 / 5.5, 1920s 5 / 4.5); this pass answers its finding 4 in part (the lettered bands still repeat) and the telegraph station of finding 10. Codex: unavailable.
+- **Frame time:** as before. GPU, best of two rounds in turns with the live version, load 30 to 50, new / live: opening view 5.3 / 5.5 ms, the mosque 3.2 / 3.4 and 3.3 / 3.3; medians 3.9 to 8.2 / 3.6 to 8.4. The 1920s square was not measured beside the live version.
+- **Left:** near the crown the muqarnas still reads a little like a fan; the bands; the true shapes of the corner building and the glass block, trees, fruit market, people (shared library), blank town walls; Zeytoun, the north-eastern part of Berlian, the free-standing block, two shrines.
+
 ## 2026-12-23: twenty-second pass, cars, clothes, shoes and worn lanes
 - **Changed:** three car bodies (square saloon, short one, longer rounder one) with rimmed lamps, bowls and indicators. Clothes in the colours of the photos (black, denim, grey, pale pink), fuller, on dummies too; five kinds of shoe, some pairs askew, gaps on the shelves.
   Metal-roofed lanes: pipes, meters, bundles of cable, hanging bulbs, rope-bound posts and water stains under the coolers (`wear.js`), three kinds of cooler, doors and wall tops of uneven height, paler plaster. Kinds of fittings after `negah-4` and `ava-7`; where each one hangs is INFERRED.

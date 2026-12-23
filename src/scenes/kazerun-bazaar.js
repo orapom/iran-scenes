@@ -15,6 +15,7 @@ import { square, wares, mouth } from './kazerun-bazaar/square.js';
 import { streets, posts } from './kazerun-bazaar/streets.js';
 import { houses, trees as treeSpots } from './kazerun-bazaar/blocks.js';
 import { oldTown } from './kazerun-bazaar/old-town.js';
+import { outline } from './kazerun-bazaar/telegraph.js';
 import { land } from './kazerun-bazaar/land.js';
 import { trees } from './kazerun-bazaar/trees.js';
 import { goods } from './kazerun-bazaar/goods/index.js';
@@ -83,6 +84,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     explore: {
       bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-150, 105], [-240, 50]], ground: [L.children[0], ...[lanes, SG, TG, H, O, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
       solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? animalPosts() : [...posts, ...wheels]), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
+      ...(O ? { levels: [{ id: 'telegraph-up', ground: () => [...O.userData.up.floor.children, ...O.userData.up.stair.children], solids: () => [O.userData.up.walls], posts: [], bounds: outline(0.5), cell: 0.12 }] } : {}),
     },
     update(t, dt, camera) {
       const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p); New[3]?.userData.place(p); New[4]?.userData.place(p); cars?.userData.place(p);
@@ -103,6 +105,6 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   };
 }
 // what is walked on in a group: its floor meshes
-const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'ogee', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && m.parent.name !== 'telegraph-up' && ['terrazzo', 'petal', 'scallop', 'ogee', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
 
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

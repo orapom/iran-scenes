@@ -61,6 +61,8 @@ Titles and authors: SOURCES.md.
 | a traveller, 1889-90 (vol. ii, pp. 205-207) | palms, oranges; 2,000-2,500 people; shoes of cotton and hide; walls pulled down at the end of the 18th century | seen; the history is hearsay |
 | a traveller of the 1920s, book 1928 (pp. 126-137) | about ten thousand people; narrow winding streets from a market square in the middle; on one side of it a stone caravanserai with a coffee-shop, its roof on stone columns; near it the two-storey telegraph station; from the square the bazaar street "starts its twisting, turning way" (p. 127) lined with open shops; minarets; small domes in rows on the flat roofs of the baths; many shoemakers: white twilled canvas, a leather strip up the heel, flat soles; saddlers; butchers with water trickling over the meat under green branches | seen by the writer |
 
+Telegraph station: the account gives two storeys and "near the caravanserai", nothing more. Built as INFERENCE: 14 x 10 m, arched galleries before both storeys, office with key, sounder, paper-strip receiver and battery jars below, the operator's room above, iron posts with three wires.
+
 A Persian retelling of the 1928 book adds blue-tiled basins at the butchers'; the English text (p. 136) has none, so none are built.
 
 ## The old bazaar (era `complete`)
@@ -106,7 +108,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 | Tiles | navy lettered band round the portal, turquoise spandrels, cream glazed-brick edges, a twisted turquoise rope round the arches, white vases at the foot of the bands; wings in a pale ten-pointed star net with turquoise and orange | photos 1-3 |
 | Court | buff paving about 15 m deep behind the gallery, lower than its neighbours (their shadows fall into it); a pale round basin about 4.5 m across, a little south-west of the middle | satellite image (B) |
 | Prayer hall | a pale flat roof south-west of the court, on the side of the qibla (front looks 57° east of north, so the hall faces 237°); 24 x 14 m taken. Inside not known: columns, mihrab, minbar and carpets are inferred (D) | satellite image (B) |
-| Muqarnas | navy facets and white kites in turquoise ribs, in clusters that hang from points on the walls with deep hollows between; eight lobes at the crown. Tiers, clusters and overhang by eye | photos 2, 3 |
+| Muqarnas | navy panels that curl forward to a point, white kites on their shoulders, turquoise ribs; clusters hang from points on the walls, three deep hollows between them, the next clusters half a step aside; lobes at the crown. Tiers, clusters and overhang by eye | photos 2, 3 |
 | Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in the left side wall (the one in the right wall is inferred, not seen) | photos 2, 3 |
 | Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |
 | Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |

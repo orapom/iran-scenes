@@ -82,3 +82,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:15,1045dfa,20,after,bath,complete,5,3.5,75,claude-opus-5-6,none,code,0,only the domes documented and no steam or wet sheen
 2026-12-23T04:15,1045dfa,20,after,caravanserai,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,stone joints look inflated and the court is too clean
 2026-12-23T04:15,1045dfa,20,after,mosque,complete,4.5,3,65,claude-opus-5-6,none,code,0,almost wholly inferred and bare with a broken arch ring
+2026-12-23T05:20,3714db0,22,after,whole,today,5,5.5,80,claude-opus-5-6,none,code,0,doll-like people and angular cars and blank town walls
+2026-12-23T05:20,3714db0,22,after,entrance-front,today,6,6.5,90,claude-opus-5-6,none,code,0,even plaster pattern and too clean wares
+2026-12-23T05:20,3714db0,22,after,vaulted-lanes,today,6,6,80,claude-opus-5-6,none,code,0,equal bays with a hard notch between rib and pier
+2026-12-23T05:20,3714db0,22,after,metal-roofed-lanes,today,5.5,6,85,claude-opus-5-6,none,code,0,flat plank ceiling where the photo has a pole gable
+2026-12-23T05:20,3714db0,22,after,shops-and-goods,today,5,5,75,claude-opus-5-6,none,code,0,clothes are flat cut-outs with torn edges
+2026-12-23T05:20,3714db0,22,after,people,today,4.5,5,70,claude-opus-5-6,none,code,0,smooth plastic bodies with one gesture
+2026-12-23T05:20,3714db0,22,after,shohada-square-garden,today,5.5,6,85,claude-opus-5-6,none,code,0,trees are balls of brush strokes with dark spheres inside
+2026-12-23T05:20,3714db0,22,after,square-street,today,5,5.5,75,claude-opus-5-6,none,code,0,angular cars before a long clean wall
+2026-12-23T05:20,3714db0,22,after,shohada-mosque-outside,today,5.5,6,85,claude-opus-5-6,none,code,0,muqarnas is a fan of fins without deep hollows
+2026-12-23T05:20,3714db0,22,after,shohada-mosque-hall,today,5,4,70,claude-opus-5-6,none,code,0,bare hall with a flat mihrab and no evidence for the inside
+2026-12-23T05:20,3714db0,22,after,seminary,today,5,4.5,60,claude-opus-5-6,none,code,0,even brick texture and inferred elevations
+2026-12-23T05:20,3714db0,22,after,seminary-hall,today,4.5,3.5,65,claude-opus-5-6,none,code,0,recesses hardly read and nothing but the dome is known
+2026-12-23T05:20,3714db0,22,after,fruit-market,today,5,5.5,75,claude-opus-5-6,none,code,0,solid block stalls with loose coloured balls in a bright hall
+2026-12-23T05:20,3714db0,22,after,north-shohada-street,today,5,5.5,75,claude-opus-5-6,none,code,0,corner building lost its hollow middle bay and wings
+2026-12-23T05:20,3714db0,22,after,bazaar-mosque,today,4.5,4,65,claude-opus-5-6,none,code,0,streaks jump above the arches and the mihrab is a flat blue hole
+2026-12-23T05:20,3714db0,22,after,hosseiniyeh,today,4.5,4,65,claude-opus-5-6,none,code,0,bare box hall and windowless blocks round the square
+2026-12-23T05:20,3714db0,22,after,car-park,today,4.5,5,75,claude-opus-5-6,none,code,0,toy booth and blank walls round empty asphalt
+2026-12-23T05:20,3714db0,22,after,berlian,today,5,4,55,claude-opus-5-6,none,code,0,skylights read as a closed beige ceiling
+2026-12-23T05:20,3714db0,22,after,roofed-passages,today,5.5,4.5,75,claude-opus-5-6,none,code,0,the same racks and signs and coolers repeat on both sides
+2026-12-23T05:20,3714db0,22,after,whole,complete,5,4.5,60,claude-opus-5-6,none,code,0,documented telegraph station is missing and trousers look modern
+2026-12-23T05:20,3714db0,22,after,market-square,complete,5.5,4,60,claude-opus-5-6,none,code,0,soft ground print without tracks and an almost empty square
+2026-12-23T05:20,3714db0,22,after,lanes,complete,5.5,5,70,claude-opus-5-6,none,code,0,square evenly spaced beams instead of rough poles
+2026-12-23T05:20,3714db0,22,after,shops-and-goods,complete,4.5,4.5,65,claude-opus-5-6,none,code,0,shoes float on small boards before the shopkeeper's face
+2026-12-23T05:20,3714db0,22,after,bath,complete,5,4,65,claude-opus-5-6,none,code,0,dry evenly lit rooms without steam or light shafts
+2026-12-23T05:20,3714db0,22,after,caravanserai,complete,5.5,4.5,70,claude-opus-5-6,none,code,0,nearly empty rooms and ghostly plaster stripes on the stone
+2026-12-23T05:20,3714db0,22,after,mosque,complete,4.5,3,60,claude-opus-5-6,none,code,0,clean empty shell with raw white slabs for benches

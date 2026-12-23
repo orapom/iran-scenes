@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, twenty-second pass
+- **State:** built, twenty-third pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -61,6 +61,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
 | caravanserai with its coffee-shop | `serai.js` | 1920s only; stone building, coffee-shop and columns from a written account, the rest inferred |
+| telegraph station (1920s) | `telegraph.js` | two storeys, near the caravanserai: that much is in the account; plan, galleries, rooms, instruments and exact place INFERRED; both storeys and the stair can be walked |
 | mosque of the 1920s | `town-mosque.js` | 1920s only, inferred, turned to the qibla |
 | where the three stand | `old-town.js` | inferred |
 | bath, inside and out | `bath.js` | 1920s only; the rows of domes from a written account, the rest inferred |
