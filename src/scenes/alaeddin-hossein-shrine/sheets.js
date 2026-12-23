@@ -1,6 +1,7 @@
 // The smaller painted sheets: the inscription bands (confirmed texts only, NOTES.md#inscriptions), the
 // minaret's lozenge tile, the tiles inside the iwan and the porch, plain brick.
 import * as LETTERS from './letters/bands.js';
+import { sidePanel } from './side-panel.js';
 import { draw } from '../../lib/script/ink.js';
 import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
 import { tilePainter } from '../../lib/shrine/tiles.js';
@@ -23,7 +24,7 @@ export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = nul
 // src/lib/script, each where c2017-1 has it (letters/lay.py). BANDS: where each stands on the sheet, [u0, u1, v0, v1]; its size in metres
 export const BANDS = { nur: [0, 1, 0.5, 1, 14.6, 0.85], fil: [0, 5.35 / 14.6, 0, 0.5, 5.35, 0.85], fajr: [0.5, 0.5 + 5.35 / 14.6, 0, 0.5, 5.35, 0.85] };
 export function bandSheet(k = 1) {
-  const W = Math.round(6144 * k), px = W / 14.6, h = Math.round(0.85 * px), [c, g] = canvas(W, h * 2), navy = '#232a5e', ink = '#f1eee4';
+  const W = Math.round(8192 * k), px = W / 14.6, h = Math.round(0.85 * px), [c, g] = canvas(W, h * 2), navy = '#232a5e', ink = '#f1eee4';
   const words = (t, x, y, w, k = 1) => { const l = LETTERS.LINES[t]; g.save(); g.translate(x + (w - l.w * px * k) / 2, y + (h - l.h * px * (k + 1) / 2) / 2); g.scale(px * k, px * (k + 1) / 2); draw(g, LETTERS, t, 0, 0, l.w, l.h, { ink, signs: '#cfd0d2', edge: [navy, 0.006] }); g.restore(); };
   // the fields and borders after c2018 at 6000 px, laid flat (letters/flats.py): fine teal spirals on near-black navy; a slate-blue border with a dark chain; on the side
   // panels a cusped field with a gold edge on blue-grey scrolls, a thin gold line round it, a pale border with small brown palmettes
@@ -37,12 +38,13 @@ export function bandSheet(k = 1) {
   words('nur', 0, 0, W); chain(0, 0, W, '#46616f', '#232d42', 0.2); line1(0, 0, W, 0.088, ink, 0.014);
   // half of the cusped field, from its point to where the edge runs straight: [u, v] from the panel's end, v from the middle
   const CUSP = [[0.082, 0], [0.094, 0.03, 0.098, 0.07], [0.108, 0.1, 0.116, 0.1], [0.118, 0.17, 0.127, 0.2], [0.138, 0.23, 0.144, 0.225], [0.148, 0.31, 0.158, 0.345], [0.168, 0.4, 0.186, 0.41]];
-  for (const t of ['fil', 'fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: '#2d4657', line: '#93a9b4', cols: ['#aebcc2', '#587f94', '#8a7a3c'], rep: 0.36, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
+  sidePanel(g, 'fil', Math.round(BANDS.fil[0] * W), h, Math.round(5.35 * px), h, (x, y, w) => { chain(x, y, w, '#8f8c92', '#4c3a3e', 0.28); line1(x, y, w, 0.082, '#a98a34', 0.014); });
+  for (const t of ['fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: '#2d4657', line: '#93a9b4', cols: ['#aebcc2', '#587f94', '#8a7a3c'], rep: 0.36, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
     // two pairs of white leaves at either end
     g.fillStyle = '#cfcfc6'; for (const e of [0.052, 0.948]) for (const v of [0.24, 0.76]) for (const q of [-1, 1]) { g.beginPath(); g.ellipse(x + e * w + q * h * 0.06, y + v * h, h * 0.055, h * 0.018, q * 0.25, 0, 7); g.fill(); }
     const X = (u) => x + u * w, Y = (v) => y + (0.5 + v) * h, F = new Path2D(); F.moveTo(X(CUSP[0][0]), Y(0)); for (const [a, p, c, d] of CUSP.slice(1)) F.quadraticCurveTo(X(a), Y(-d), X(c), Y(-d)), void p; { const R = [...CUSP].reverse(); F.lineTo(X(1 - R[0][2]), Y(-R[0][3])); for (let i = 1; i < R.length; i++) { const k = R[i - 1], n = R[i], [u, v] = n.length > 2 ? [n[2], n[3]] : n; F.quadraticCurveTo(X(1 - k[0]), Y(-k[3]), X(1 - u), Y(-v)); } for (let i = 1; i < CUSP.length; i++) { const [a, , c, d] = CUSP[i]; F.quadraticCurveTo(X(1 - a), Y(d), X(1 - c), Y(d)); } F.lineTo(X(R[0][2]), Y(R[0][3])); for (let i = 1; i < R.length; i++) { const k = R[i - 1], n = R[i], [u, v] = n.length > 2 ? [n[2], n[3]] : n; F.quadraticCurveTo(X(k[0]), Y(k[3]), X(u), Y(v)); } F.closePath(); }
     g.fillStyle = '#19183a'; g.fill(F); g.strokeStyle = '#9a7c2a'; g.lineWidth = Math.max(1.5, h * 0.022); g.lineJoin = 'round'; g.stroke(F);
-    if (t === 'fil') { g.fillStyle = ink; g.fillRect(X(0.098), Y(-0.014), w * 0.79, h * 0.018); } words(t, x, y, w, t === 'fil' ? 0.83 : 0.89);   // drawn smaller, so that every word stays on the dark field
+    words(t, x, y, w, 0.89);   // drawn smaller, so that every word stays on the dark field
     chain(x, y, w, '#8f8c92', '#4c3a3e', 0.28); line1(x, y, w, 0.082, '#a98a34', 0.014); }
   return tex(c, true);
 }

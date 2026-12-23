@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, second step: sura 105 drawn after the original, the great iwan's side walls
+- **Reviewed by:** the orchestrator (pass 11, second step, points 2 and 3), a blind reading of the letters (`reviews/2026-12-23-pass12-read-back-fil.md`); the builder laid the drawing over the photo and looked at both at the same size.
+- **Sura 105, the front's left panel:** no font any more: about 330 strokes and marks read off c2018 at full size, laid down with a pen of our own: two interlaced storeys, the close fence of uprights, the long stroke through the middle, which had been a mere line before and is the yeh of «في». The field with its cusps, gold edge, scrolls, rosettes and gold clouds after the same photo.
+- **Great iwan:** its side walls were one plain field of stars with two small openings. On mhr-48 and mh-04 they are parted by brick into storeys: a broad arch into the porch, a band of yellow tile, over it a broad balcony with its rail. Built so. The vault has fewer, larger tiers with taller upright panels; the portal's marble is warmer.
+- **What was done differently:** the middle lines were not placed by hand but found: a few points a stroke, noted on the enlarged photo, and between them the line follows the ridge of the photo's ink (`letters/trace.py`). A panel of 5.3 m took 25 minutes in all; the first fit already lay within 3 % everywhere.
+- **Left:** the Verse of Light, sura 99, the right panel, the east face, names, roof greeting and zarih still have the font's letters; the iwan is about 1.5 m deeper behind the arches than the photos suggest.
+
 ## 2026-12-23: pass 12, first step: the south hall's mirror work silver again
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass11-second-step-orchestrator.md`, points 1 and 4) and the independent scores after pass 11. The builder looked at it beside int2015-2, day, night and phone.
 - **Mirror work:** pass 11 had made the pattern legible at the price of nearly black vaults with white lines. The panes are silver-grey now, ribs a warm grey, the net over the vaults quieter; the dark joints still draw the pattern.

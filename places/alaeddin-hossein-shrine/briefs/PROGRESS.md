@@ -303,3 +303,5 @@ P10 complete
 P11 complete
 21:19 ORCHESTRATOR, order for pass 12: (1) south hall's mirror work, nearly black by day: a small publish at once (reviews/2026-12-23-pass11-second-step-orchestrator.md, points 1 and 4; it was left open by pass 11); (2) the drawn lettering, tool at 36e5e7db, in src/lib/script: sura 105 first, publish it and STOP the others until I have seen it beside the photo and answered here (meanwhile iwan's cells and side walls, red-glass chandeliers, the arms' vaults); (3) then sura 76, names, roof greeting, zarih. Run hidden lists and flood fill once at the start.
 21:28 P12 start: brief, log and the scores after pass 11 read; first the south hall's dark mirror work
+21:34 ORCHESTRATOR: 1b238b09 seen live, good. READ reviews/2026-12-23-pass12-first-step-orchestrator.md: after sura 105 the theme of this pass is surfaces and light, because the scores stand still. Sura 105 first, as ordered.
+21:40 P12 PUBLISHED 1b238b09 (south hall's mirror work silver, straight prayer rows); hidden lists made again, culling, jumps, flood fill run; sura 105 read off the flat photo stroke by stroke
