@@ -7,7 +7,7 @@ import { GATE } from './gate-plan.js';
 import { GREAT_BED } from './court-things.js';
 import { READ } from './library-reading.js';
 import { BED, EAST_COURT, KIOSK, LONG, NORTH as BACK, PARK_E, PARK_E2, PARK_S, RUIN, SHEDS, STRIP, TERRACE, YARD } from './precinct-plan.js';
-import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST } from './plan.js';
+import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST, HALL_RIM } from './plan.js';
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
 const go = (x, z, yaw = 0, pitch = 0.12) => ({ pos: [x, null, z], yaw, pitch }), E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, P = 'alaeddin-hossein-shrine/', H = HALL, F = FRONT, s = SIDE.x, b = CLOCK.base, T = TOMB, R = ROOMS;
@@ -43,9 +43,9 @@ export const sitemap = {
     a('portico-w', 'رواق کاشی غربی', 'The tiled west portico', 'hall', 'g', true, box(-ALLEY.x1, -ALLEY.x0, ALLEY.z1, ALLEY.z0), { part: P + 'porticos', goto: go(-11.6, 6.8, 0, 0.06) }),
     a('side-iwan-e', 'ایوان شرقی', 'The east iwan', 'iwan', 'g', true, box(s - SIDE.iwan.d, s, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(22, -0.4, W, 0.18) }),
     a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
-    a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, box(H.xw, H.xe, H.z1, H.z0), { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
+    a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, HALL_RIM, { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
     a('hall-south', 'شبستان جنوبی (درون)', 'The south hall, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -21], goto: go(19, -11.5, 1.05, 0.12) }),
-    a('hall-north', 'شبستان شمالی (درون، تنها پوسته)', 'The north hall, inside (envelope only)', 'hall', 'g', false, box(NORTH_HALL.x0, NORTH_HALL.x1, NORTH_HALL.z1, NORTH_HALL.z0), { part: P + 'rooms', label: [10, -52] }),
+    a('hall-north', 'شبستان شمالی (درون، تنها پوسته)', 'The north hall, inside (envelope only)', 'hall', 'g', false, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -52] }),
     a('mosque', 'مسجد', 'The mosque', 'building', 'g', true, box(MOSQUE.x0, MOSQUE.x1, MOSQUE.z0, MOSQUE.z1), { h: 6.4, part: P + 'buildings', goto: go(2, 29, E, 0.06) }),
     a('mosque-in', 'درون مسجد', 'The mosque, inside', 'hall', 'g', true, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true, goto: go(12.6, 29, E, 0.12) }),
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),

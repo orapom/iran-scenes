@@ -1,48 +1,44 @@
-// The quarter round the shrine: every house at its true outline (OpenStreetMap, quarter-data.js), plain brick or plaster
-// blocks of one to three storeys with dark window strips; the big shopping building in the south-west; the bare
+// The quarter round the shrine: every house at its true outline (OpenStreetMap, quarter-data.js), built by houses.js with
+// parapets, courts and roof things; the big shopping building in the south-west; the bare
 // mountains of Shiraz on the horizon. Heights are estimates (grade D); streets and houses in detail come in a later pass.
-import { BufferGeometry, CircleGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, Shape } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 import { BLOCKS } from './quarter-data.js';
 import { NORTH } from './plan.js';
 import { build as far2 } from './city-far.js';
+import { Houses, houseMaterial } from './houses.js';
 import { shared } from './context.js';
 import { yardPools } from './night-pools.js';
-import { HOUSES, REPLACED } from './precinct-plan.js';
+import { HOUSES, REPLACED, inPoly } from './precinct-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/city', name: { fa: 'محلهٔ آستانه و کوه‌ها', en: 'The Astaneh quarter and the mountains' },
   kind: 'terrain', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 9000, d: 9000, h: 500 },
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#surroundings', 'OpenStreetMap (ODbL), SOURCES.md'],
-  budget: { tris: 40000 },
+  budget: { tris: 120000 },
 };
+let QUARTER = null;
+// the houses, made once; their yards' trees are planted by yard-trees.js
+export function quarter() {
+  if (QUARTER) return QUARTER; const r = rng(5), Q = new Houses(r);
+  // the mapped outlines and those the map lacks (read off the satellite picture); east of them, where neither map nor picture was traced, rows of
+  // lots wall to wall, back to back between lanes, as the picture shows that side (no source for each)
+  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more];
+  for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i)), ...more]) Q.add(p, { h: p.h });
+  const near = known.map((p) => { const X = p.map((e) => e[0]), Z = p.map((e) => e[1]); return { p, b: [Math.min(...X) - 4, Math.max(...X) + 4, Math.min(...Z) - 4, Math.max(...Z) + 4] }; }), free = (x, z, k) => near.every(({ p, b }) => x < b[0] || x > b[1] || z < b[2] || z > b[3] || (!inPoly(x, z, p) && p.every(([a, c], i) => { const [d, e] = p[(i + 1) % p.length], t = Math.min(1, Math.max(0, ((x - a) * (d - a) + (z - c) * (e - c)) / ((d - a) ** 2 + (e - c) ** 2 || 1))); return Math.hypot(x - a - (d - a) * t, z - c - (e - c) * t) > k; })));
+  // left open: the precinct with its grounds, the shopping building's block, the streets
+  const clear = (x, z, k = 2.6) => !(x > -66 && x < 121.5 && z > -136 && z < 35) && !(x > -150 && x < 63 && z > 20 && z < 132) && !(x > 72 && x < 93 && z < -130) && Math.abs(z - (x < 0 ? 120 - x * 0.1 : 110 + x * 0.12)) > 13 && Math.abs(z - 18) > (x < -60 ? 8 : 0) && free(x, z, k);
+  for (let z = -232, j = 0; z < 232; z += j++ % 2 ? 20.5 : 15.6) for (let x = -232 + q() * 6; x < 232;) { const w = 9 + q() * 7.5, bow = Math.sin(z / 60 + x / 90) * 3 + x * 0.03, d = 15.2; if (q() < 0.04) { x += 4; continue; } const L = [[x, z + bow], [x + w, z + bow + 0.03 * w], [x + w - 0.2, z + d + bow + 0.03 * w], [x - 0.2, z + d + bow]]; if ([...L, [x + w / 2, z + d / 2 + bow], [x + w / 2, z + bow], [x + w / 2, z + d + bow]].every(([a, b]) => clear(a, b))) Q.lot(j % 2 ? [L[2], L[3], L[0], L[1]] : L, 0.26 + q() * 0.16); x += w + 0.02; }
+  return (QUARTER = Q);
+}
 export function build(ctx) {
-  const G = new Group(), r = rng(5), geos = []; G.name = 'city';
-  // the mapped outlines, those the map lacks (read off the satellite picture), and east of them, where neither map nor picture was traced, plain
-  // houses on a loose grid (no source for each)
-  const more = HOUSES.map(([a, b, c, d, h]) => Object.assign([[a, c], [b, c], [b, d], [a, d]], { h })), q = rng(23), known = [...BLOCKS, ...more], far = (x, z) => known.every((p) => p.every(([a, b]) => Math.hypot(a - x, b - z) > 11)) && Math.abs(z - (118 + (x - 60) * 0.2)) > 15; for (let x = 62; x < 226; x += 15) for (let z = -218; z < 226; z += 14) { if (x < 146 && z > -138 && z < 108) continue; const row = Math.round((z + 218) / 14), X = x + q() * 0.6, Z = z + (row % 2 ? -1.5 : 1.5) + q() * 0.6; if (x > 74 && x < 94 && z < -130) continue; if (far(X, Z) && q() < 0.93) { const w = 7.1 + q() * 0.5, d = 5 + q() * 0.9, a = (q() - 0.5) * 0.03, c = Math.cos(a), s = Math.sin(a); more.push([[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => [X + u * c - v * s, Z + u * s + v * c])); } }
-  for (const p of [...BLOCKS.filter((_, i) => !REPLACED.includes(i)), ...more]) {
-    const cx = p.reduce((a, q) => a + q[0], 0) / p.length, cz = p.reduce((a, q) => a + q[1], 0) / p.length, area = Math.abs(p.reduce((a, q, i) => { const n = p[(i + 1) % p.length]; return a + q[0] * n[1] - n[0] * q[1]; }, 0)) / 2;
-    const h = p.h || area > 2500 ? p.h || 9.2 : r() < 0.6 ? 3.4 + r() * 1.4 : 6.4 + r() * 2.6, s = new Shape(); p.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
-    const g = new ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), n = g.attributes.normal, q = g.attributes.position, col = new Float32Array(q.count * 3), c = new Color().setHSL(0.09 + r() * 0.02, 0.18 + r() * 0.16, 0.56 + r() * 0.16), k = new Color('#a8a194').multiplyScalar(0.78 + r() * 0.5); void cx; void cz;
-    for (let i = 0; i < q.count; i++) { const up = n.getY(i) > 0.5, t = up ? k : c; col.set([t.r, t.g, t.b], i * 3); } g.setAttribute('color', new Float32BufferAttribute(col, 3)); geos.push(g);
-  }
-  const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), uLamp = { value: 0 };
-  mat.onBeforeCompile = (sh) => { sh.uniforms.uLamp = uLamp; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position; vN2 = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec3 vN2; uniform float uLamp; float wGlow = 0.0;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        if (vN2.y < 0.5) { float u = abs(vN2.x) > abs(vN2.z) ? vW.z : vW.x; vec2 q = vec2(u / 3.1, vW.y / 3.2), f = fract(q), id = floor(q); float rnd = fract(sin(dot(id + floor(vN2.xz * 3.0), vec2(12.9, 78.2))) * 43758.5);
-          float aa = fwidth(q.x) + fwidth(q.y), win = smoothstep(0.32 - aa, 0.32 + aa, f.x) * smoothstep(0.68 + aa, 0.68 - aa, f.x) * smoothstep(0.34 - aa, 0.34 + aa, f.y) * smoothstep(0.76 + aa, 0.76 - aa, f.y) * step(0.45, rnd) * smoothstep(1.2, 0.3, aa);
-          diffuseColor.rgb *= 0.92 + 0.08 * step(0.06, fract(vW.y / 3.2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.17, 0.18), win * 0.85); wGlow = win * step(0.78, rnd); }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * (wGlow * vec3(1.0, 0.72, 0.38) * 0.7 + diffuseColor.rgb * vec3(1.0, 0.7, 0.42) * 0.045 * exp(-vW.y * 0.2));'); };
-  const m = new Mesh(mergeGeometries(geos), mat); m.castShadow = m.receiveShadow = true; m.name = 'houses'; G.add(m);
+  const G = new Group(), q = rng(24), uLamp = { value: 0 }, Q = quarter(), mat = houseMaterial(uLamp), m = new Mesh(Q.geometry(), mat); G.name = 'city'; void q; m.castShadow = m.receiveShadow = true; m.name = 'houses'; G.add(m);
+  // the shopping building's roof lights: white pyramids in two rows (satellite picture)
+  { const P = [], N = []; for (const [x, z] of [[-73, 53], [-73, 60.4], [-73, 67.8], [-73, 75.1], [-73, 82.4], [-73, 89.8], [-73, 97.1], [-81.4, 89.8], [-96.8, 89.8]]) { const s = 2.1, y = 9.25, t = [x, y + 1.5, z], c = [[-s, -s], [s, -s], [s, s], [-s, s]].map(([a, b]) => [x + a, y, z + b]); for (let i = 0; i < 4; i++) { const a = c[i], b = c[(i + 1) % 4], n = [[0, 0.8, -0.6], [0.6, 0.8, 0], [0, 0.8, 0.6], [-0.6, 0.8, 0]][i]; P.push(...b, ...a, ...t); N.push(...n, ...n, ...n); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); const k = new Mesh(g, new MeshStandardMaterial({ color: '#e4e4e0', roughness: 0.5 })); k.material.name = 'roof-lights'; k.name = 'roof-lights'; k.castShadow = true; k.userData.noCollide = true; G.add(k); }
   // beyond the mapped quarter: the flat city as plain blocks on its streets' grid, out to 1.6 km (city-far.js), and the valley floor
-  // crowns in the yards of the near quarter, as the drone frames show them (places D)
-  const yards = []; while (yards.length < 190) { const x = -222 + q() * 444, z = -222 + q() * 444; if (x > -62 && x < 124 && z > -142 && z < 128) continue; yards.push([x, z, 6 + q() * 5, 8]); }
-  G.add(far2({ phone: ctx.phone, uLamp, yards }));
-  { const fl = new Mesh(new CircleGeometry(7000, 48).rotateX(-Math.PI / 2).translate(0, -0.4, 0), yardPools(new MeshStandardMaterial({ color: '#7d776c', roughness: 1 }), shared(ctx))); fl.userData.noCollide = true; G.add(fl); }
+  G.add(far2({ phone: ctx.phone, uLamp }));
+  { const fl = new Mesh(new CircleGeometry(7000, 48).rotateX(-Math.PI / 2).translate(0, -0.4, 0), yardPools(new MeshStandardMaterial({ color: '#aba499', roughness: 1 }), shared(ctx))); fl.userData.noCollide = true; G.add(fl); }
   // the ridges: Shiraz lies in a long valley running north-west; bare hills 250-500 m over it, 3-6 km off, to the north-east and south-west (ls, nd20, holy2017)
   const n1 = noise2(71, 64), P = [], C = [], N = 220, turn = NORTH * Math.PI / 180, lo = new Color('#a89680'), hi = new Color('#8f7f72');
   for (const [R, hmax, off] of [[3600, 300, 0], [5200, 520, 9]]) for (let i = 0; i < N; i++) { const f = (j) => { const a = j / N * Math.PI * 2, az = a + turn, w = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(az - 0.78 + Math.PI)), 1.2); return [Math.sin(a) * R, hmax * w * (0.35 + 0.9 * fbm(n1, j / N * 22 + off, off, 5)), -Math.cos(a) * R]; }, a = f(i), b = f((i + 1) % N); for (const [q, c] of [[[a[0], -20, a[2]], lo], [[b[0], -20, b[2]], lo], [b, hi], [[a[0], -20, a[2]], lo], [b, hi], [a, hi]]) { P.push(...q); C.push(c.r, c.g, c.b); } }

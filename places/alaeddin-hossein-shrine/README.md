@@ -48,7 +48,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
 | rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
-| clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
+| clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
+| upper galleries' tiles, the zarih's cloth band and flowers | `gallery-tiles.js`, `zarih-banner.js` | mh-04, c2018; bl17 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
@@ -62,12 +63,12 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |
 | streets, car parks, old domed building | `streets.js`, `car-parks.js` | kerbs and rows from above, v-209IE from the ground |
 | shopping front across the street | `arcade.js` | v-209IE-104..107 |
-| cars | `cars.js`, `traffic.js` | four kinds lofted in code, two grades, drawn by instances; a dozen drive |
+| cars | `cars.js`, `car-body.js`, `traffic.js` | five kinds: rings round the plan, a glass house, wheels in cut arches; lamps, seams, plates and hub caps by the shader; two grades, instances; a dozen drive |
 | north ground, west strip, lane | `back-grounds.js` | from above only |
-| trees outside the front court | `yard-trees.js` | the same grower as `palms.js` |
+| trees outside the front court, in streets and yards | `yard-trees.js` | the forest of `src/scenes/bagh-e-nazar/` (modelled twigs, four grades, real twigs beside the eye); bushes from the grower of `palms.js` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |
-| quarter, city, mountains | `city.js`, `quarter-data.js`, `city-far.js` | mapped outlines, estimated heights; beyond them rows of roofs, yards and trees after the drone frames |
+| quarter, city, mountains | `city.js`, `houses.js`, `quarter-data.js`, `city-far.js` | mapped outlines with parapets, courts, yards, stair heads, tanks and coolers; where nothing is mapped, rows of lots; heights estimated; beyond them rows of roofs, yards and trees after the drone frames |
 | site map | `sitemap.js` | shared library |
 
 ## Day and night
@@ -82,7 +83,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - **Water coolers (آبسردکن), taps, shoe racks:** the owner knows water coolers in the court; no picture found shows one, nor any tap or shoe rack outside, so none is built. Whoever knows their place and kind, please say.
 - **Envelope only (grade D):** the north hall and the clock tower inside: true size, floor, plain walls, real doors and windows, daylight, nothing else; no photo, film or plan was found.
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
-- **Known skew not built:** the halls' north wall leans 1.2 degrees on the satellite picture, ours is straight (PLAN.md).
+- **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
   (their look is from photos) in the seminary's east range.
 - Not built: the seminary's cells (doors shut), the inside of the observatory, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
@@ -91,13 +92,16 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, the plates and four of the enamels of the zarih, the square Kufic of the seminary's corner.
+  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, most names in its flowers, the square Kufic of the seminary's corner.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from
   outside it, and appears when one walks. The fountain of older photos (January 2008) is gone and not built.
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 7, 23 Dec 2026, 8:40, measured in turn with pass 6 on the same machine (load 14-18; 2560x1600; milliseconds, chip's least time / whole frame): opening view by day 7.1 / 11.7 against 6.6 / 10.5, by night 6.7 / 10.5 against 6.9 / 10.0; before the last cut, east court 4.4 / 7.4
+against 4.0 / 6.7, Sheikh Ruzbehan street 5.1 / 8.3 against 4.2 / 6.7. The machine was busy, so only the differences count: about level in the opening view, up to 1 ms dearer in the street (its trees). Older figures below.
+
 22 Dec 2026, 22:12, a calm machine (load 3-5; from the library on 6-9), 2560x1600, 90 frames, after the inside was built; milliseconds, whole frame / the graphics
 chip's least time: day 9.8 / 5.0, night 8.4 / 4.6; phone 5.5 / 2.7 by day, 6.3 / 2.7 by night; tomb chamber 8.5 / 5.1, south hall 7.5 / 4.9, north hall
 4.3 / 2.7, mosque 5.6 / 2.8, library 6.0 / 3.4, seminary 7.3 / 3.8, gallery 7.2 / 3.2, roof 7.2 / 3.1, court 10.0 / 4.1. Page start 1.0-1.2 s (aim 1.5: met).

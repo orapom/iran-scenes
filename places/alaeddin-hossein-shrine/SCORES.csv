@@ -43,3 +43,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:12,8ec77e1,5,after,library,today,5.5,6,70,claude-opus-5-6,none,,0,flat light and opaque yellow panels
 2026-12-23T04:12,8ec77e1,5,after,museum,today,5.5,6,70,claude-opus-5-6,none,,0,few generic exhibits
 2026-12-23T04:12,8ec77e1,5,after,observatory-roofs,today,5,5.5,65,claude-opus-5-6,none,,0,token shutter and bare main roof
+2026-12-23T07:20,a4496b4,6,after,whole,today,6,7,90,claude-opus-5-6,light,code,2,clean computer-made surfaces (provisional)
+2026-12-23T07:20,a4496b4,6,after,front,today,6,7,95,claude-opus-5-6,none,,0,coarse tile drawing without wear (provisional)
+2026-12-23T07:20,a4496b4,6,after,great-iwan,today,5.5,6.5,90,claude-opus-5-6,rebuild,code,11,plain door surround and repeated wall pattern (provisional)
+2026-12-23T07:20,a4496b4,6,after,porch-galleries,today,5,5.5,75,claude-opus-5-6,refine,code,4,one star tile over walls and vault
+2026-12-23T07:20,a4496b4,6,after,minarets,today,6,7,95,claude-opus-5-6,rebuild,code,8,shallow muqarnas and flat orange cap
+2026-12-23T07:20,a4496b4,6,after,dome,today,6.5,7,95,claude-opus-5-6,refine,code,6,blocky tooth course and garish octagon tiles
+2026-12-23T07:20,a4496b4,6,after,east-face,today,6,7,95,claude-opus-5-6,none,,0,oversized medallions and plain type lettering
+2026-12-23T07:20,a4496b4,6,after,west-face,today,6,6,90,claude-opus-5-6,none,,0,pattern in place of inscriptions
+2026-12-23T07:20,a4496b4,6,after,court,today,5.5,6.5,90,claude-opus-5-6,refine,code,4,tower billboard missing and stiff people
+2026-12-23T07:20,a4496b4,6,after,square,today,5.5,6.5,90,claude-opus-5-6,refine,code,4,uniform paving and mannequin figures
+2026-12-23T07:20,a4496b4,6,after,clock-tower,today,5.5,6.5,90,claude-opus-5-6,none,,0,wrong hood shape and missing billboard
+2026-12-23T07:20,a4496b4,6,after,tomb-chamber,today,5.5,6.5,90,claude-opus-5-6,none,,0,mirror work reads as noise
+2026-12-23T07:20,a4496b4,6,after,zarih,today,5.5,6.5,90,claude-opus-5-6,none,,0,placeholder rosettes and flat metal
+2026-12-23T07:20,a4496b4,6,after,south-hall,today,5.5,6,85,claude-opus-5-6,rebuild,code,16,bare brick side with gap to sky
+2026-12-23T07:20,a4496b4,6,after,side-porticos,today,6,6.5,90,claude-opus-5-6,none,,0,enlarged patterns and small rugs
+2026-12-23T07:20,a4496b4,6,after,mosque-outside,today,6,7,95,claude-opus-5-6,refine,code,5,flat brown woodwork
+2026-12-23T07:20,a4496b4,6,after,mosque-inside,today,5.5,5,80,claude-opus-5-6,new,code,18,plastic columns and no photo to check
+2026-12-23T07:20,a4496b4,6,after,north-hall,today,3,3,20,claude-opus-5-6,none,,0,empty white box and no photo to check
+2026-12-23T07:20,a4496b4,6,after,seminary,today,5.5,6.5,85,claude-opus-5-6,none,,0,unribbed vaults and invented kufic
+2026-12-23T07:20,a4496b4,6,after,library,today,6,6.5,80,claude-opus-5-6,new,code,8,flat orange panels and too regular books
+2026-12-23T07:20,a4496b4,6,after,museum,today,5.5,6.5,80,claude-opus-5-6,none,,0,plastic vases and few exhibits
+2026-12-23T07:20,a4496b4,6,after,observatory-roofs,today,5.5,6.5,80,claude-opus-5-6,none,,0,dome shutter wrong and bare roofs
+2026-12-23T07:20,a4496b4,6,after,precinct-air,today,5,6,80,claude-opus-5-6,rebuild,code,18,blank box city on dark ground
+2026-12-23T07:20,a4496b4,6,after,east-court,today,5.5,6,80,claude-opus-5-6,new,code,30,flat speckled ground and too few trees
+2026-12-23T07:20,a4496b4,6,after,streets,today,5,5,65,claude-opus-5-6,new,code,24,loose branches and gateway not visible
+2026-12-23T07:20,a4496b4,6,after,car-park,today,4.5,5.5,75,claude-opus-5-6,new,code,10,crude repeated overlapping cars

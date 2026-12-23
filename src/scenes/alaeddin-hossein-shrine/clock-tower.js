@@ -6,6 +6,7 @@ import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { edge, hline, line } from './facade.js';
 import { CLOCK } from './plan.js';
 import { BASE } from './rooms-plan.js';
+import { board } from './board.js';
 import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
 import { rng } from '../../tex.js';
@@ -51,14 +52,13 @@ export function clockTower(B, M) {
     if (side) for (let i = 0; i < 8; i++) { const x = -1.75 + i * 0.5; S.add(M.rose, box(x - 0.1, x + 0.1, 17.05, 17.65, 0, 0.02)); } else { S.add(M.clockBand, box(-1.62, 1.62, 17.08, 17.7, 0, 0.03)); for (const [p, q, t, v] of [[-1.67, 1.67, 17.03, 17.08], [-1.67, 1.67, 17.7, 17.75], [-1.67, -1.62, 17.03, 17.75], [1.62, 1.67, 17.03, 17.75]]) S.add(M.cream, box(p, q, t, v, 0, 0.05)); }
     S.add(M.dark, box(-0.68, 0.68, 17.95, 19.31, 0, 0.05)); S.add(M.dial, face([[-0.64, 17.99], [0.64, 17.99], [0.64, 19.27], [-0.64, 19.27]], [], { u0: -0.64, v0: 17.99, su: 1.28, sv: 1.28 }).translate(0, 0, 0.06)); for (const [p, q, t, v] of [[-0.74, 0.74, 17.89, 17.95], [-0.74, 0.74, 19.31, 19.37], [-0.74, -0.68, 17.89, 19.37], [0.68, 0.74, 17.89, 19.37]]) S.add(M.cream, box(p, q, t, v, 0, 0.09));
     place(B, S, s * Math.PI / 2, cx + Math.sin(s * Math.PI / 2) * w, cz + Math.cos(s * Math.PI / 2) * w); }
-  // the board on the base (board.js)
-  { const x0 = -25.2, x1 = -19.9, y0 = 3.55, y1 = 5.95, z = b.z1 + 0.35; B.add(M.signBox, box(x0, x1, y0, y1, b.z1 - 0.2, z)); B.add(M.board, face([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], { u0: x0, su: x1 - x0, v0: y0, sv: y1 - y0 }).translate(0, 0, z + 0.006)); for (const [p, q, r, t] of [[x0, x1, y0, y0 + 0.1], [x0, x1, y1 - 0.1, y1], [x0, x0 + 0.1, y0, y1], [x1 - 0.1, x1, y0, y1]]) B.add(M.iron, box(p, q, r, t, z, z + 0.04)); }
-  // the room on top: walls leaning out, of sloping boards between corner and middle posts, dark behind them
-  const T = Q.top, y0 = h + 0.12, y1 = T - 0.22, r0 = w * 0.7, r1 = w * 0.86, R = (y) => r0 + (r1 - r0) * (y - y0) / (y1 - y0), n = 13, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], turn = (m, L) => { for (let s = 0; s < 4; s++) B.add(m, quads(L).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); };
+  board(B, M);   // the sign box on the base
+  // the room on top: walls leaning out, of boards that overlap a little between corner and middle posts, shut (bl07, nd17)
+  const T = Q.top, y0 = h + 0.12, y1 = T - 0.22, r0 = w * 0.7, r1 = w * 0.86, R = (y) => r0 + (r1 - r0) * (y - y0) / (y1 - y0), n = 11, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], turn = (m, L) => { for (let s = 0; s < 4; s++) B.add(m, quads(L).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); };
   turn(M.shade, [[[-r0 + 0.14, y0, r0 - 0.14], [r0 - 0.14, y0, r0 - 0.14], [r1 - 0.14, y1, r1 - 0.14], [-r1 + 0.14, y1, r1 - 0.14], [0, -0.1, 1], uv]]);
-  for (let i = 0; i < n; i++) { const d = (y1 - y0) / n, a = y0 + i * d, o = R(a) + 0.03, q = R(a + d) - 0.1, t = a + d * 1.02; turn(M.louvre, [[[-o, a, o], [o, a, o], [q, t, q], [-q, t, q], [0, 0.8, 0.6], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [o, a, o], [-o, a, o], [0, 0, 1], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [q, t - 0.035, q], [-q, t - 0.035, q], [0, -0.8, -0.6], uv]]); }
+  for (let i = 0; i < n; i++) { const d = (y1 - y0) / n, a = y0 + i * d, o = R(a) + 0.035, q = R(a + d) - 0.008, t = a + d * 1.03; turn(M.louvre, [[[-o, a, o], [o, a, o], [q, t, q], [-q, t, q], [0, 0.8, 0.6], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [o, a, o], [-o, a, o], [0, 0, 1], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [q, t - 0.035, q], [-q, t - 0.035, q], [0, -0.8, -0.6], uv]]); }
   for (const f of [-1, 0, 1]) { const p = (y, e) => f * (R(y) - 0.02) + e, z = (y) => R(y) + 0.07; turn(M.louvre, [[[p(y0, -0.07), y0, z(y0)], [p(y0, 0.07), y0, z(y0)], [p(y1, 0.07), y1, z(y1)], [p(y1, -0.07), y1, z(y1)], [0, -0.1, 1], uv], ...[-0.07, 0.07].map((e) => [[p(y0, e), y0, z(y0)], [p(y0, e), y0, z(y0) - 0.15], [p(y1, e), y1, z(y1) - 0.15], [p(y1, e), y1, z(y1)], [Math.sign(e), 0, 0], uv])]); }
   // its roof: a wide boarded soffit rising to the edge, a dark fascia, a low hipped top
-  const c = w * 1.36, e = T + 0.12; turn(M.soffit, [[[-r1, y1, r1], [r1, y1, r1], [c, T, c], [-c, T, c], [0, -1, 0.3], uv]]); turn(M.tin, [[[-c, T - 0.02, c], [c, T - 0.02, c], [c, e, c], [-c, e, c], [0, 0, 1], uv], [[-c, e, c], [c, e, c], [0.01, T + 0.62, 0], [-0.01, T + 0.62, 0], [0, 1, 0.3], uv]]);
+  const c = w * 1.2, e = T + 0.12; turn(M.soffit, [[[-r1, y1, r1], [r1, y1, r1], [c, T, c], [-c, T, c], [0, -1, 0.3], uv]]); turn(M.tin, [[[-c, T - 0.02, c], [c, T - 0.02, c], [c, e, c], [-c, e, c], [0, 0, 1], uv], [[-c, e, c], [c, e, c], [0.01, T + 0.62, 0], [-0.01, T + 0.62, 0], [0, 1, 0.3], uv]]);
 }
 export function build(ctx) { const { M } = shared(ctx), B = new Bag('clock-tower'); clockTower(B, M); return B.group(); }

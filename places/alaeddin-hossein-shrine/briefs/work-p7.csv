@@ -1,0 +1,13 @@
+part,method,tool,minutes
+precinct-air,rebuild,code,12
+streets,rebuild,code,8
+car-park,rebuild,code,12
+east-court,refine,code,8
+tomb-chamber,refine,code,6
+south-hall,refine,code,7
+zarih,refine,code,5
+porch-galleries,rebuild,code,7
+clock-tower,refine,code,6
+great-iwan,refine,code,4
+north-hall,refine,code,3
+court,refine,code,1

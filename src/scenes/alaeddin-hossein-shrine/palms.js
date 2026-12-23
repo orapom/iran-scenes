@@ -22,15 +22,17 @@ export const POTS = { urns: [[-13.3, 13.25], [-6.75, 13.2], [-2.95, 13.2], [2.95
 const PALMS = [[5.8, 42.2, 3.2], [8.6, 41.6, 2.1], [11, 43.6, 2.8]];
 
 // one frond: a bent midrib with narrow leaflets in a shallow V, 1 m long along +z, bending down
-function frond(n = 54) {
+function frond(n = 84) {
   const P = [], C = [], at = (t) => [0, 0.42 * Math.sin(t * 1.9) - 0.5 * t * t, t], tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(k, k, k * 0.92); };
-  for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.013, a = at(t), b = at(t1), L = 0.4 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.74, a[1] + L * (0.42 + 0.1 * (i % 3)) - L * L * 1.1, t + L * (0.7 + 0.05 * (i % 2))], 0.7 + 0.3 * (i * 7 % 5) / 4); }
+  for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.0085, a = at(t), b = at(t1), L = 0.4 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.74, a[1] + L * (0.42 + 0.1 * (i % 3)) - L * L * 1.1, t + L * (0.7 + 0.05 * (i % 2))], 0.7 + 0.3 * (i * 7 % 5) / 4); }
   for (let i = 0; i < 5; i++) { const a = at(i / 5), b = at((i + 1) / 5), w = 0.014 * (1 - i / 6); tri([-w, a[1], a[2]], [w, a[1], a[2]], [0, b[1], b[2]], 1.25); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
 }
+// leaves against the eye are left out: standing beside a tub one looks past them
+function frondMat() { const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (dot(vViewPosition, vViewPosition) < 2.6) discard;'); }; m.customProgramCacheKey = () => 'alaeddin-frond'; return m; }
 // grown date palms on their own trunks: [[x, z, trunk height], ...] (yard-trees.js)
 export function datePalms(ctx, L) {
-  const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(40), new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';
+  const { M } = shared(ctx), G = new Group(), B = new Bag('date-trunks'), r = rng(5), R = (a, b) => a + (b - a) * r(), K = 64, im = new InstancedMesh(frond(64), frondMat(), L.length * K), o = new Object3D(), c = new Color(); let q = 0; G.name = 'date-palms';
   for (const [x, z, h] of L) { const n = Math.round(h / 0.2); for (let i = 0; i < n; i++) { B.add(M.soffit, new CylinderGeometry(0.24, 0.21, 0.22, 9).rotateY(i).translate(x, i * 0.2 + 0.1, z)); for (let k = 0; k < 6; k++) { const a = (k + i * 0.5) / 6 * Math.PI * 2; B.add(i % 3 ? M.stub : M.soffit, new CylinderGeometry(0.03, 0.08, 0.24, 4).rotateX(0.55).translate(0, 0.14 + i * 0.2, 0.24).rotateY(a).translate(x, 0, z)); } }
     for (let i = 0; i < K; i++) { const e = i / K, l = 2.7 * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, h + 0.05, z); o.rotation.set(0.82 - 2.2 * Math.pow(1 - e, 0.85) + R(-0.16, 0.16), i * 2.39996 + R(-0.35, 0.35), R(-0.25, 0.25), 'YXZ'); o.scale.set(l * R(0.75, 1.05), l * R(0.6, 1.35), l); o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)).multiplyScalar(0.72 + 0.36 * (1 - e)); if (e > 0.93) c.setRGB(1.35, 1.05, 0.62); im.setColorAt(q++, c); } }
   im.castShadow = im.receiveShadow = true; im.userData.noCollide = true; G.add(im, B.group()); return G;
@@ -41,7 +43,7 @@ export function build(ctx) {
   const F = []; TUBS.forEach(([x, z, s], i) => { tub(B, M, x, z, s, i * 0.7, z > 51); F.push([x, 1.2 * s, z, s * R(1.0, 1.35), 9 + Math.floor(r() * 7), R(0.85, 1.15), R(-0.16, 0.16)]); });
   for (const [x, z, s] of THUJA) tub(B, M, x, z, s, x);
   for (const [x, z, h] of PALMS) { const seg = Math.round(h / 0.18); for (let i = 0; i < seg; i++) { B.add(M.soffit, new CylinderGeometry(0.21, 0.19, 0.2, 9).rotateY(i).translate(x, 0.7 + i * 0.18, z)); for (let k = 0; k < 7; k++) { const a = (k + i * 0.5) / 7 * Math.PI * 2; B.add(i % 3 ? M.stub : M.soffit, new CylinderGeometry(0.035, 0.085, 0.24, 4).rotateX(0.55).translate(0, 0.72 + i * 0.18, 0.22).rotateY(a).translate(x, 0, z)); } } F.push([x, 0.7 + h, z, 2.55, 78]); }
-  const fg = frond(), n = F.reduce((a, f) => a + f[4], 0), mat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, color: '#6d8a4c' }), im = new InstancedMesh(fg, mat, n), o = new Object3D(), c = new Color(); let q = 0;
+  const fg = frond(), n = F.reduce((a, f) => a + f[4], 0), mat = frondMat(), im = new InstancedMesh(fg, mat, n), o = new Object3D(), c = new Color(); let q = 0;
   for (const [x, y, z, L, k, up, lean] of F) for (let i = 0; i < k; i++) { const e = i / k; let l = L * R(0.82, 1.08) * (0.7 + 0.3 * e); o.position.set(x, y - (1 - e) * 0.05, z);
     if (up) { l = L * R(0.7, 1.15); o.rotation.set(-1.46 * up + 0.72 * Math.pow(e, 1.5) + (r() < 0.16 ? R(0.2, 0.55) : R(-0.1, 0.1)), i * 2.39996 + R(-0.5, 0.5), lean + R(-0.2, 0.2), 'YXZ'); o.scale.set(l * R(0.55, 0.8), l * R(0.5, 1.5), l); } else { o.rotation.set(0.82 - 2.2 * Math.pow(1 - e, 0.85) + R(-0.16, 0.16), i * 2.39996 + R(-0.35, 0.35), R(-0.25, 0.25), 'YXZ'); o.scale.set(l * R(0.75, 1.05), l * R(0.6, 1.35), l * (0.8 + 0.25 * Math.sin(e * 3))); }
     o.updateMatrix(); im.setMatrixAt(q, o.matrix); c.setRGB(R(0.75, 1.08), R(0.82, 1.08), R(0.72, 1)); if (e > (up ? 0.9 : 0.93)) c.setRGB(1.35, 1.05, 0.62); else if (!up) c.multiplyScalar(0.72 + 0.36 * (1 - e)); im.setColorAt(q++, c); }

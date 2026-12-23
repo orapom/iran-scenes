@@ -12,7 +12,9 @@ export const PORTICO = { z0: 7.8, y: 0.02, spring: 3.35, apex: 5.25, x1: 12.6 };
 export const SIDE = { x: 13.9, z0: 11.4, z1: -8.5, top: 12.3, tile0: 1.58, band: [10.67, 11.69],
   iwan: { z: -0.45, hw: 2.68, spring: 7.5, apex: 10.08, d: 4.6 }, panel: { z: 9.6, w: 2.85 },
   bays: [5.42, -6.28], bw: 3.36, up: { y0: 6.2, spring: 8.35, apex: 10.12 }, low: { y0: 0, spring: 3.55, apex: 5.43 }, rail: 7.15 };
-export const HALL = { xe: 25.2, xw: -25.8, z0: -8.5, z1: -88.4, top: 12.55, butt: [-18.5, -46.5, -74.5], buttW: 3, buttD: 1.5, h2: 13.6 };
+// the halls; their north end by OpenStreetMap and three satellite pictures laid over each other: the north-east corner is cut off, from the east wall's end
+// at z = ze to x = cut on the north wall, which leans 1.2 degrees: z = zn there, zw at the west corner
+export const HALL = { xe: 25.2, xw: -25.8, z0: -8.5, z1: -88.4, top: 12.55, ze: -82.2, cut: 16.8, zn: -88.9, zw: -88.0, butt: [-18.5, -46.5, -74.5], buttW: 3, buttD: 1.5, h2: 13.6 };
 export const MINARET = { x: 14.05, z: 12.04, r0: 1.32, r1: 1.24, foot: 1.55, band: [19.55, 20.75], muq: [21.0, 22.85], balc: 23.1, rb: 2.08, eave: 26.05, re: 2.56, tip: 29.05, top: 30.0 };
 export const DOME = { apex: 31.1, R: 6.13, yR: 22.4, neck: 4.6, yNeck: 17.7, oct: 5.9, octF: 3.5, yOct: 15.5, top: 34.1 };
 export const ROOF = 12.1;
@@ -22,3 +24,7 @@ export const CLOCK = { x0: -30.3, x1: -25.45, z0: 27.2, z1: 32.05, h: 19.6, top:
 export const WEST = { x0: -63, x1: -34, z0: -20.5, z1: 24.4, h: 5.6, court: [-55.5, -41, -14, 7.5] };   // the old seminary round its garden
 export const EAST = { x0: 37.5, x1: 54.8, z0: 21.3, z1: 36.5, h: 6.2 };
 export const VIEW = { pos: [-4.2, 3.2, 77], look: [-4.6, 13.0, 0], fov: 40 };
+
+// the halls' outline, from the south-east corner round by the north; is a point inside it, m from the walls
+export const HALL_RIM = [[HALL.xe, HALL.z0], [HALL.xe, HALL.ze], [HALL.cut, HALL.zn], [HALL.xw, HALL.zw], [HALL.xw, HALL.z0]];
+export const inHall = (x, z, m = 0) => x > HALL.xw + m && x < HALL.xe - m && z < HALL.z0 - m && z > HALL.zn + m + (HALL.cut - Math.min(x, HALL.cut)) * (HALL.zw - HALL.zn) / (HALL.cut - HALL.xw) && (x - HALL.cut) * (HALL.ze - HALL.zn) - (z - HALL.zn) * (HALL.xe - HALL.cut) < -m * Math.hypot(HALL.xe - HALL.cut, HALL.ze - HALL.zn);

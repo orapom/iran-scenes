@@ -16,7 +16,7 @@ export const meta = {
 };
 export function build(ctx) {
   const { M } = shared(ctx), F = new Bag('back-floor'), B = new Bag('back-grounds'), r = rng(63), G = new Group(); G.name = 'back-grounds';
-  F.add(M.sand, field(NORTH.poly, -0.01)); wall(B, M.plasterWall, NORTH.wall, 0, 3.2, 0.3, M.render); wall(B, M.plasterWall, [[-34.8, -112.4], [-34.6, -90]], 0, 2.6, 0.3, M.render); wall(B, M.plasterWall, [[38, -117.4], [38.6, -105.8], [35, -103.8]], 0, 2.4, 0.3);
+  F.add(M.sand, field(NORTH.poly, -0.01)); F.add(M.sand, field([[-34, -90], [27, -90], [27, -81.6], [25, -82], [16.6, -88.7], [-26, -87.8], [-34, -87.8]], -0.012)); wall(B, M.plasterWall, NORTH.wall, 0, 3.2, 0.3, M.render); wall(B, M.plasterWall, [[-34.8, -112.4], [-34.6, -90]], 0, 2.6, 0.3, M.render); wall(B, M.plasterWall, [[38, -117.4], [38.6, -105.8], [35, -103.8]], 0, 2.4, 0.3);
   for (const [x0, x1, z0, z1, h] of NORTH.boxes) { B.add(M.cabin, box(x0, x1, 0.1, h, z0, z1)); const n = Math.round((z1 - z0) / 0.3); for (let i = 0; i < n; i++) for (const x of [x0 - 0.03, x1]) B.add(M.cabin, box(x, x + 0.03, 0.2, h - 0.1, z0 + i * 0.3 + 0.05, z0 + i * 0.3 + 0.18)); if (h > 2) B.add(M.doorGreen, box(x0 + 0.5, x0 + 1.4, 0.2, 2.1, z1, z1 + 0.03)); }
   // green nets over a store against the wall, a pile of sand and gravel, the stone ring of a well house
   sheetRoof(B, M.green2, [[-29.6, -108.4], [-24, -108.6], [-24, -111.4], [-29.6, -111.2]], 2, 0.6, 0.1, true); for (const [x, z] of [[-29.6, -108.4], [-24, -108.6]]) B.add(M.iron, box(x - 0.03, x + 0.03, 0, 2, z - 0.03, z + 0.03));

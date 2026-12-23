@@ -1,0 +1,94 @@
+// The bodies of the cars (cars.js), modelled in code without marks or names: rings laid round the plan from sill to shoulder, a bonnet and boot
+// between them, the glass house with its raked screens, wheels. Lamps, grille, seams, handles, trims, plates and hub caps are drawn by the
+// shader from the place on the car, so the far grade shows them too. Lengths and wheelbases are those of the kinds seen in v-209IE-90..117.
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, MeshPhysicalMaterial, Vector4 } from 'three';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/car-body', name: { fa: 'بدنهٔ خودروها', en: 'Car bodies' },
+  kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 1.7, d: 4.4, h: 1.45 },
+  sources: ['reference frames v-209IE-90, -97.5, -106.5, -112.5, -117 (SOURCES.md)'],
+  budget: { tris: 4200 },
+};
+// l, w: half length and width; nose, bonnet, waist, boot: heights; g: glass at the waist from front to back, r: roof from front to back; h: height; rw, ax: wheels; sq: how
+// square the plan is; style 0: black bumpers and strips, 0.7: painted bumpers with a black strip, 1: all painted; lamp: head lamp [inner x, y, half height], tail the same; hatch: tail lamps upright
+export const KINDS = {
+  small: { l: 1.97, w: 0.802, nose: 0.74, bonnet: 0.87, waist: 0.92, boot: 0.95, g: [0.93, -1.62], r: [0.2, -1.08], h: 1.45, rw: 0.27, ax: [1.2, -1.145], sq: 5.5, style: 0, lamp: [0.42, 0.655, 0.07], tail: [0.44, 0.7, 0.09] },
+  saloon: { l: 2.205, w: 0.85, nose: 0.68, bonnet: 0.87, waist: 0.93, boot: 0.98, g: [1.03, -1.5], r: [0.2, -0.9], h: 1.41, rw: 0.3, ax: [1.36, -1.31], sq: 5, style: 0.7, lamp: [0.42, 0.62, 0.062], tail: [0.42, 0.76, 0.085] },
+  modern: { l: 2.19, w: 0.86, nose: 0.68, bonnet: 0.9, waist: 0.97, boot: 1.03, g: [1.13, -1.62], r: [0.16, -0.94], h: 1.46, rw: 0.31, ax: [1.36, -1.3], sq: 3.7, style: 1, lamp: [0.46, 0.68, 0.09], tail: [0.4, 0.84, 0.1] },
+  hatch: { l: 1.918, w: 0.826, nose: 0.66, bonnet: 0.9, waist: 0.95, boot: 1.0, g: [1.14, -1.86], r: [0.18, -1.36], h: 1.43, rw: 0.3, ax: [1.2, -1.24], sq: 3.5, style: 1, lamp: [0.4, 0.68, 0.085], tail: [0.58, 0.86, 0.15] },
+  pickup: { l: 2.2, w: 0.81, nose: 0.76, bonnet: 0.92, waist: 0.95, boot: 0.95, g: [0.78, -0.5], r: [0.24, -0.38], h: 1.5, rw: 0.31, ax: [1.32, -1.3], sq: 5.5, style: 0, lamp: [0.5, 0.67, 0.08], tail: [0.66, 0.68, 0.12], bed: [-0.6, -2.12] },
+};
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+export function carGeometry(K, near = true) {
+  const P = [], N = [], A = [], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], unit = (q) => { const l = Math.hypot(...q) || 1; return q.map((v) => v / l); };
+  // a grid of points as a smooth skin facing away from (0, 0.6, its z); wrap: the first index closes
+  const skin = (G, part, wrap = false, away = null) => { const n = G.length, m = G[0].length, at = (i, j) => G[wrap ? (i + n) % n : Math.min(n - 1, Math.max(0, i))][Math.min(m - 1, Math.max(0, j))]; const no = (i, j) => { const q = cross(sub(at(i + 1, j), at(i - 1, j)), sub(at(i, j + 1), at(i, j - 1))); return !wrap && Math.hypot(...q) < 1e-7 ? no(i < n / 2 ? i + 1 : i - 1, j) : unit(q); }; let s = 0; for (let i = 0; i < n; i += 3) for (let j = 0; j < m; j++) { const p = at(i, j), q = no(i, j), c = away || [0, 0.55, p[2] * 0.7]; s += (p[0] - c[0]) * q[0] + (p[1] - c[1]) * q[1] + (p[2] - c[2]) * q[2]; } const f = s < 0 ? -1 : 1;
+    for (let i = 0; i < (wrap ? n : n - 1); i++) for (let j = 0; j < m - 1; j++) { const I = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; for (const k of f > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { P.push(...at(...I[k])); N.push(...no(...I[k]).map((v) => v * f)); A.push(part); } } };
+  const quad = (p, n, part) => { const c = cross(sub(p[1], p[0]), sub(p[2], p[0])), f = c[0] * n[0] + c[1] * n[1] + c[2] * n[2]; for (const k of f < 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { P.push(...p[k]); N.push(...n); A.push(part); } };
+  const box = (x, y, z, w, h, d, part) => { const s = [w / 2, h / 2, d / 2], c = [x, y, z]; for (let a = 0; a < 3; a++) for (const e of [-1, 1]) { const b = (a + 1) % 3, k = (a + 2) % 3, n = [0, 0, 0]; n[a] = e; quad([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const q = [...c]; q[a] += e * s[a]; q[b] += u * s[b]; q[k] += v * s[k]; return q; }), n, part); } };
+  const { l, w, g, r, h, rw, ax } = K, n = near ? 72 : 28, half = n / 2, e = 2 / K.sq;
+  // stations round the plan, closer at the corners; the angle runs from the nose (0) over the right side to the tail
+  const T = Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI; return t - 0.12 * Math.sin(4 * t); }), top = (z) => K.waist + (K.bonnet - K.waist) * sm(g[0] - 0.2, g[0] + 0.15, z) - (K.bonnet - K.nose) * Math.pow(sm(g[0], l, z), 2.2) + (K.boot - K.waist) * sm(g[1] + 0.5, g[1] - 0.1, z) - 0.05 * sm(-l + 0.22, -l, z);
+  const ring = (inset, fy, bump = 0) => T.map((t) => { const c = sp(Math.cos(t), e), s = sp(Math.sin(t), e), end = Math.pow(Math.abs(c), 6), z = c * (l - inset * 0.7 + bump * end), x = s * (w - inset) * (1 - 0.055 * Math.pow(Math.abs(c), 4)); return [x, fy(c * l), z]; });
+  const at = (k) => (z) => { const y = top(z); return k < 0 ? y + k : k; }, B = K.style ? 0.035 : 0.075, R = [[0.09, 0.2, 0], [0.025, 0.25, B * 0.7], [0.006, 0.33, B], [0, 0.5, B], [0.004, 0.55, B * 0.3], [0, 0.62, 0.012], [0.008, -0.09, 0], [0.024, -0.04, 0], [0.055, -0.012, -0.02], [0.095, -0.0004, -0.04]];
+  const G = R.map(([i, y, b]) => ring(i, at(y), b)); skin(T.map((_, i) => G.map((q) => q[i])), 0, true);
+  // bonnet, scuttle and boot: from one side of the upper ring to the other
+  { const U = G[G.length - 1], m = near ? 8 : 4, D = []; for (let i = 0; i <= half; i++) { const a = U[i], b = U[(n - i) % n]; D.push(Array.from({ length: m + 1 }, (_, j) => { const q = j / m, x = b[0] + (a[0] - b[0]) * q, o = 1 - Math.pow(2 * q - 1, 4); return [x, a[1] + 0.022 * o * Math.min(1, Math.abs(a[0]) / w * 1.3), a[2]]; })); } skin(D, 0, false, [0, -9, 0]); }
+  // the glass house: rings from the waist to the roof's edge, then the roof
+  { const y0 = Math.min(K.waist, K.bonnet) - 0.02, er = 2 / (K.style ? 5.5 : 7), H = [[0, 0], [0.12, 0], [0.5, 0], [0.86, 0.004], [0.95, 0.012], [1, 0.05]], rings = H.map(([v, d]) => { const y = y0 + (h - 0.012 - y0) * v, k = Math.min(1, v / 0.95), a = g[0] + (r[0] - g[0]) * Math.pow(k, 1.05), b = g[1] + (r[1] - g[1]) * Math.pow(k, 1.15), x = w * (0.925 - 0.165 * Math.pow(k, 1.25)); return T.map((t) => { const c = sp(Math.cos(t), er), s = sp(Math.sin(t), er), q = (a - b) / 2 - d; return [s * (x - d), y, (a + b) / 2 + c * q + (c > 0 ? 0.05 : 0.02) * (1 - s * s) * c * (1 - k * 0.5)]; }); });
+    skin(T.map((_, i) => rings.map((q) => q[i])), 1, true, [0, 0.9, (g[0] + g[1]) / 2]); const U = rings[rings.length - 1], m = near ? 6 : 3, D = []; for (let i = 0; i <= half; i++) { const a = U[i], b = U[(n - i) % n]; D.push(Array.from({ length: m + 1 }, (_, j) => { const q = j / m; return [b[0] + (a[0] - b[0]) * q, a[1] + 0.024 * (1 - Math.pow(2 * q - 1, 2)) * Math.pow(Math.min(1, Math.abs(a[0]) / w * 1.4), 0.6), a[2]]; })); } skin(D, 5, false, [0, -9, 0]); }
+  // under it and in the wheel wells: dark
+  box(0, 0.42, 0, w * 1.4, 0.5, l * 1.62, 3);
+  for (const s of [-1, 1]) { if (near) { box(s * (w + 0.075), K.waist + 0.055, g[0] - 0.3, 0.17, 0.11, 0.07, K.style ? 5 : 4); box(s * (w - 0.02), K.waist + 0.02, g[0] - 0.3, 0.1, 0.03, 0.05, 4); }
+    for (const z of ax) { const q = near ? 28 : 12, S = near ? [[rw * 0.6, 0.02], [rw * 0.7, 0.0], [rw * 0.9, -0.004], [rw * 0.985, 0.012], [rw, 0.05], [rw, 0.17]] : [[rw * 0.6, 0.01], [rw * 0.94, 0], [rw, 0.03], [rw, 0.17]], ca = Math.abs(z) / (l - 0.09), X = s * (w * Math.pow(Math.max(0, 1 - Math.pow(ca, K.sq)), 1 / K.sq) * (1 - 0.055 * Math.pow(ca, 4)) - 0.03), W = Array.from({ length: q }, (_, i) => { const a = i / q * 6.28318; return [[X - s * 0.018, rw + Math.cos(a) * 0.008, z + Math.sin(a) * 0.008], ...S.map(([d, i2]) => [X - s * i2, rw + Math.cos(a) * d, z + Math.sin(a) * d])]; }); skin(W, 2, true, [X - s * 0.5, rw, z]); } }
+  if (K.bed) { const [a, b] = K.bed, m = (a + b) / 2, d = a - b, y = K.waist; box(0, y + 0.03, m, w * 1.6, 0.02, d - 0.08, 3); for (const s of [-1, 1]) { box(s * w * 0.9, y + 0.12, m, 0.05, 0.24, d, 5); for (const k of [0.36, 0.56, 0.74]) box(s * w * 0.9, y + k, m, 0.03, 0.03, d, 4); for (const z of [a, m, b]) box(s * w * 0.9, y + 0.42, z, 0.035, 0.66, 0.035, 4); } box(0, y + 0.12, b, w * 1.8, 0.24, 0.05, 5); for (const k of [0.36, 0.56, 0.74]) box(0, y + k, a, w * 1.8, 0.03, 0.03, 4); }
+  const o = new BufferGeometry(); for (const [k, a, s] of [['position', P, 3], ['normal', N, 3], ['aPart', A, 1]]) o.setAttribute(k, new Float32BufferAttribute(a, s)); return o;
+}
+const f3 = (v) => v.toFixed(3);
+export function carMaterial(K, env) {
+  const m = new MeshPhysicalMaterial({ roughness: 0.42, metalness: 0.0, clearcoat: 0.9, clearcoatRoughness: 0.06, envMap: env, envMapIntensity: 0.7 }); m.name = 'car'; m.shadowSide = DoubleSide; const [gx, gy, gh] = K.lamp, [tx, ty, th] = K.tail;
+  const U = { uB: { value: new Vector4(K.l, K.w, K.waist, K.h) }, uW: { value: new Vector4(K.ax[0], K.ax[1], K.rw, K.style) }, uG: { value: new Vector4(K.g[0], K.g[1], K.r[0], K.r[1]) }, uL: { value: new Vector4(gx, gy, gh, K.bed ? 1 : 0) }, uT: { value: new Vector4(tx, ty, th, K.bonnet) } };
+  m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart; varying float vPart; varying vec3 vL, vNl; varying float vId;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart; vL = position; vNl = normal; vId = fract(instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.61);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying float vPart, vId; varying vec3 vL, vNl; uniform vec4 uB, uW, uG, uL, uT; float cRough = 0.42, cCoat = 0.9, cMetal = 0.0; vec3 cGlow = vec3(0.0);
+      float ln(float d, float w, float px) { return (1.0 - smoothstep(w, w + px, abs(d))) * min(1.0, w * 2.5 / px + 0.25); }
+      float rbox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+      float hc(float n) { return fract(sin(n * 91.7) * 4375.5); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 paint = diffuseColor.rgb, c = paint; float ax = abs(vL.x), px = max(length(fwidth(vL)), 0.0005), dirt = smoothstep(0.55, 0.2, vL.y) * 0.45; const vec3 BLACK = vec3(0.022), DUST = vec3(0.3, 0.26, 0.2);
+        if (vPart < 0.5) {
+          float af = distance(vL.zy, vec2(uW.x, uW.z)), ar = distance(vL.zy, vec2(uW.y, uW.z)), a = min(af, ar) - uW.z - 0.055; if (ax > uB.y * 0.72 && a < 0.0) discard;
+          bool side = abs(vNl.x) > 0.55, face = abs(vNl.z) > 0.45 && !side, deck = vNl.y > 0.8;
+          c = mix(c, c * 0.5, (1.0 - smoothstep(0.0, 0.02, a)) * float(ax > uB.y * 0.72));
+          // the sills, bumpers and rub strips
+          if (vL.y < 0.27) { c = BLACK * 1.6; cCoat = 0.0; cRough = 0.8; }
+          float bz = (vL.z > 0.0 ? uW.x : -uW.y) + uW.z + 0.075; bool bump = abs(vL.z) > bz && vL.y < 0.535; if (bump) { c = mix(c, c * 0.35, ln(vL.y - 0.53, 0.006, px)); if (side) c = mix(c, vec3(0.03), ln(abs(vL.z) - bz - 0.004, 0.004, px)); if (uW.w < 0.5) { c = vL.y > 0.33 ? BLACK * 1.5 : c * 0.8; cCoat = vL.y > 0.33 ? 0.05 : cCoat; cRough = 0.65; } else if (vL.y > 0.45 && vL.y < 0.49 && uW.w < 0.8) { c = BLACK * 1.4; cCoat = 0.05; cRough = 0.65; } else if (vL.y < 0.36 && face && ax < uB.y * 0.62) { c = BLACK; cCoat = 0.0; } }
+          if (side && !bump) { float st = ln(vL.y - 0.525, uW.w < 0.8 ? 0.034 : 0.02, px); if (a > 0.01) { c = mix(c, uW.w < 0.8 ? BLACK * 1.4 : paint * 0.72, st); if (uW.w < 0.8 && st > 0.5) { cCoat = 0.05; cRough = 0.6; } }
+            // doors: seams at the pillars, handles, the filler flap
+            float d1 = uG.x - 0.16, d2 = (uG.x + uG.y) * 0.5 + 0.03, d3 = max(uG.y + 0.34, uW.y + 0.28); float seam = max(ln(vL.z - d1, 0.0035, px), uL.w > 0.5 ? ln(vL.z - uG.y - 0.02, 0.0035, px) : max(ln(vL.z - d2, 0.0035, px), ln(vL.z - d3 + 0.32 * smoothstep(0.62, 0.34, vL.y) * 0.0, 0.0035, px))) * step(0.29, vL.y); c = mix(c, vec3(0.015), seam * 0.85);
+            c = mix(c, c * 0.72, ln(vL.y - uB.z + 0.13, 0.004, px) * 0.6);
+            for (int i = 0; i < 2; i++) { float hz = i == 0 ? d2 + 0.13 : (uL.w > 0.5 ? 9.0 : d3 + 0.13), h = rbox(vec2(vL.z - hz, vL.y - uB.z + 0.19), vec2(0.075, 0.018), 0.012); c = mix(c, uW.w < 0.8 ? BLACK : paint * 0.8, 1.0 - smoothstep(-px, px * 0.5, h)); c = mix(c, c * 0.45, ln(vL.y - uB.z + 0.212, 0.004, px) * step(abs(vL.z - hz), 0.075)); }
+            float r1 = rbox(vec2(vL.z - uB.x + 0.55, vL.y - 0.62), vec2(0.045, 0.018), 0.01); c = mix(c, vec3(0.75, 0.32, 0.03), 1.0 - smoothstep(-px, px, r1)); }
+          // the front: lamps that turn the corner, grille, plate
+          if (vL.z > uB.x - 0.4 && vL.y > 0.535 && !deck) { float d = rbox(vec2(ax - (uL.x + uB.y) * 0.5 - 0.02, vL.y - uL.y), vec2((uB.y - uL.x) * 0.5 + 0.03, uL.z), 0.03), k = 1.0 - smoothstep(-px, px, d); if (vL.z > uB.x - 0.24) { vec2 q = vec2(ax - (uL.x + uB.y) * 0.5 + 0.05, vL.y - uL.y); float rr = length(q * vec2(1.0, 1.1)); vec3 lamp = mix(vec3(0.5, 0.53, 0.56), vec3(0.9), smoothstep(uL.z * 1.15, uL.z * 0.4, rr)) * (0.72 + 0.28 * sin(ax * 90.0)); lamp = mix(lamp, vec3(0.12), ln(rr - uL.z * 0.95, 0.006, px)); lamp = mix(lamp, vec3(0.8, 0.36, 0.05), smoothstep(uB.y - 0.12, uB.y - 0.09, ax)); c = mix(c, lamp, k); c = mix(c, BLACK, ln(d, 0.006, px)); if (k > 0.5) { cRough = 0.08; cCoat = 1.0; } }
+            if (ax < uL.x - 0.03) { float gd = rbox(vec2(vL.x, vL.y - uL.y), vec2(uL.x - 0.05, uL.z * 0.8), 0.02), gk = 1.0 - smoothstep(-px, px, gd); vec3 gr = mix(BLACK, vec3(0.16), ln(fract((vL.y - uL.y) / 0.026) - 0.5, 0.2, px / 0.026) * 0.6); gr = mix(gr, vec3(0.62), ln(gd + 0.006, 0.005, px)); c = mix(c, gr, gk); if (gk > 0.5) { cCoat = 0.2; } } }
+          // the back: lamps red with an amber and a white field, the lid's seam
+          if (vL.z < -uB.x + 0.4 && vL.y > 0.535 && !deck) { float d = rbox(vec2(ax - (uT.x + uB.y) * 0.5 - 0.02, vL.y - uT.y), vec2((uB.y - uT.x) * 0.5 + 0.03, uT.z), 0.02), k = 1.0 - smoothstep(-px, px, d); if (vL.z < -uB.x + 0.2) { float f = (vL.y - uT.y) / uT.z; vec3 lamp = vec3(0.32, 0.012, 0.01) * (0.8 + 0.4 * step(0.5, fract(ax * 34.0))); lamp = mix(lamp, vec3(0.6, 0.22, 0.02), step(0.35, f)); lamp = mix(lamp, vec3(0.55), step(abs(f + 0.1), 0.16) * step(ax, uT.x + 0.14)); c = mix(c, lamp, k); c = mix(c, BLACK, ln(d, 0.005, px)); if (k > 0.5) cRough = 0.12; c = mix(c, vec3(0.012), max(ln(ax - uT.x + 0.03, 0.003, px), ln(vL.y - uB.z + 0.01, 0.003, px) * step(ax, uT.x)) * 0.8 * step(d, 9.0) * (1.0 - k)); } }
+          if (face) { float back = step(vL.z, 0.0); vec2 q = vec2(vL.x, vL.y - (back > 0.5 && uW.w < 0.5 ? 0.66 : back > 0.5 ? 0.7 : 0.42)); float d = rbox(q, vec2(0.255, 0.056), 0.006), k = 1.0 - smoothstep(-px, px, d); vec3 p = mix(vec3(0.72), vec3(0.75, 0.55, 0.05), step(0.94, vId)); p = mix(p, vec3(0.03, 0.09, 0.35), step(q.x, -0.215)); float ch = floor((q.x + 0.2) / 0.05); p = mix(p, vec3(0.05), step(-0.2, q.x) * step(q.x, 0.22) * step(abs(q.y), 0.032) * step(0.35, hc(ch * 3.1 + floor(q.y / 0.016) + floor(fract((q.x + 0.2) / 0.05) * 3.0) * 7.0 + vId * 50.0)) * step(0.16, fract((q.x + 0.2) / 0.05)) * (1.0 - smoothstep(0.004, 0.02, px))); c = mix(c, p, k); c = mix(c, BLACK, ln(d, 0.004, px)); if (k > 0.5) { cCoat = 0.1; } }
+          if (deck) { float bs = max(ln(ax - uB.y + 0.13, 0.004, px) * step(uG.x + 0.02, vL.z), ln(vL.z - uG.x - 0.02, 0.005, px)); if (vL.z < 0.0 && uL.w < 0.5) bs = max(ln(ax - uB.y + 0.15, 0.004, px) * step(vL.z, uG.y - 0.02), 0.0); c = mix(c, vec3(0.012), bs * 0.85); c = mix(c, c * 0.8, ln(ax - uB.y * 0.52, 0.01, px) * step(uG.x, vL.z) * 0.6); }
+          float sp = 0.5 + 0.5 * sin(vL.z * 23.0 + vL.y * 31.0) * sin(vL.x * 19.0 - vL.y * 47.0); c = mix(c, DUST, dirt * (0.5 + 0.5 * sp) * (0.4 + 0.6 * vId)); cCoat *= 1.0 - dirt; }
+        else if (vPart < 1.5) { // the glass: side panes between the posts, screens; black rubber round each
+          float v = clamp((vL.y - uB.z) / (uB.w - uB.z), 0.0, 1.0), a = mix(uG.x, uG.z, v), b = mix(uG.y, uG.w, v), z = (vL.z - b) / (a - b); bool side = abs(vNl.x) > 0.6; float mid = (uG.x + uG.y) * 0.5 + 0.03, d;
+          if (side) { float lo = b + 0.13, hi = a - 0.17; d = max(max(lo - vL.z, vL.z - hi), max(uB.z + 0.015 - vL.y, vL.y - uB.w + 0.085)); if (uL.w < 0.5) { d = max(d, 0.035 - abs(vL.z - mid)); d = max(d, 0.012 - abs(vL.z - mix(uG.y, uG.w, 0.35) - 0.36)); } }
+          else d = max(ax - uB.y * mix(0.8, 0.66, v), max(uB.z + (vL.z > 0.0 ? -0.02 : 0.03) - vL.y, vL.y - uB.w + 0.065));
+          float g = 1.0 - smoothstep(-px, px * 0.5, d); vec3 gl = mix(vec3(0.012, 0.016, 0.018), vec3(0.05, 0.055, 0.055), smoothstep(0.2, 1.0, v)); gl = mix(gl, vec3(0.07, 0.065, 0.06), side ? 0.0 : smoothstep(0.32, 0.26, v) * 0.5); if (g > 0.5) { cRough = 0.03; cCoat = 1.0; } c = mix(paint, gl, g); c = mix(c, vec3(0.012), ln(d - 0.008, 0.011, px)); if (side && abs(vL.z - mid) < 0.04 && v > 0.03 && v < 0.88) { c = mix(c, vec3(0.015), 0.92); } if (side && vL.y > uB.w - 0.06) c = mix(c, vec3(0.02), ln(vL.y - uB.w + 0.045, 0.006, px)); }
+        else if (vPart < 2.5) { float z0 = vL.z > 0.0 ? uW.x : uW.y, rr = length(vec2(vL.z - z0, vL.y - uW.z)) / uW.z, an = atan(vL.y - uW.z, vL.z - z0) + vId * 6.0; vec3 tyre = vec3(0.028, 0.027, 0.026) * (0.9 + 0.3 * step(0.8, rr)); tyre = mix(tyre, DUST * 0.6, 0.18); float al = hc(floor(vId * 40.0)); float sp = al > 0.45 ? smoothstep(-0.2, 0.15, cos(an * 5.0) + 0.15) : smoothstep(0.3, 0.75, abs(sin(an * 7.0))); vec3 rim = mix(vec3(0.05), vec3(0.42, 0.43, 0.44), mix(sp, 1.0, max(smoothstep(0.26, 0.2, rr), smoothstep(0.55, 0.59, rr)))); rim = mix(rim, vec3(0.04), ln(rr - 0.2, 0.012, px / uW.z)); c = rr < 0.655 ? rim : tyre; if (rr > 0.655) { cCoat = 0.0; cRough = 0.92; } else { cCoat = 0.2; cRough = 0.35; cMetal = 0.5; } }
+        else if (vPart < 3.5) { c = vec3(0.01); cCoat = 0.0; cRough = 1.0; }
+        else if (vPart < 4.5) { c = BLACK; cCoat = 0.1; cRough = 0.55; }
+        diffuseColor.rgb = c; }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = cRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = cMetal;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat = saturate(cCoat);'); };
+  m.customProgramCacheKey = () => 'alaeddin-car2'; void f3; return m;
+}

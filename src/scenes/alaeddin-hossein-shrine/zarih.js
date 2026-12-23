@@ -5,6 +5,7 @@
 // of gilt flowers with blue ovals, four gilt vases, and the green cloth with the name of the one buried here.
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, SphereGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
+import { FLOWERS } from './zarih-banner.js';
 import { inside } from './inside.js';
 import { ZARIH, FLOOR } from './inner-plan.js';
 import { Bag, box, face, moulding, quads } from './kit.js';
@@ -40,7 +41,7 @@ export function build(ctx) {
   // the onyx step with its carved scroll panels and lip, the silver plinth
   B.add(M.onyx, box(-Z.w / 2, Z.w / 2, FLOOR, 0.1, -Z.d / 2, Z.d / 2)); B.add(M.marble, box(-Z.w / 2 + 0.04, Z.w / 2 - 0.04, 0.1, Y.step - 0.03, -Z.d / 2 + 0.04, Z.d / 2 - 0.04)); B.add(M.onyx, box(-Z.w / 2, Z.w / 2, Y.step - 0.05, Y.step, -Z.d / 2, Z.d / 2)); B.add(M.silver, box(-w / 2 - 0.08, w / 2 + 0.08, Y.step, Y.plinth, -d / 2 - 0.08, d / 2 + 0.08));
   for (const [W, D, ry, n, door, row] of [[w, d, 0, 3, true, 0], [d, w, -Math.PI / 2, 2, false, 1], [w, d, Math.PI, 3, false, 2], [d, w, Math.PI / 2, 2, false, 3]]) { const S = sideOf(M, W, n, door, row === 2), x = Math.sin(ry) * D / 2, z = Math.cos(ry) * D / 2; S.add(M.ztext, text(W, row, o)); S.add(M.gold, box(-W / 2 - o - 0.02, W / 2 + o + 0.02, Y.band, Y.top, 0, o + 0.03)); S.add(M.gold, box(-W / 2 - o - 0.01, W / 2 + o + 0.01, Y.corn - 0.02, Y.corn, 0, o + 0.02));
-    const k = Math.round((W + 2 * o) / 0.31), med = []; for (let i = 0; i < k; i++) { const c = -W / 2 - o + (i + 0.5) * (W + 2 * o) / k; med.push([[c - 0.13, Y.top, o - 0.02], [c + 0.13, Y.top, o - 0.02], [c + 0.13, Y.top + 0.35, o + 0.01], [c - 0.13, Y.top + 0.35, o + 0.01], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]); } S.add(M.zmed, quads(med)); place(B, S, ry, x, z); }
+    const k = Math.round((W + 2 * o) / 0.31), med = []; for (let i = 0; i < k; i++) { const c = -W / 2 - o + (i + 0.5) * (W + 2 * o) / k; med.push([[c - 0.13, Y.top, o - 0.02], [c + 0.13, Y.top, o - 0.02], [c + 0.13, Y.top + 0.35, o + 0.01], [c - 0.13, Y.top + 0.35, o + 0.01], [0, 0, 1], (() => { const n = row === 0 ? [0, 1, 0, 2, 0, 3, 0, 1, 0, 2, 0, 3][(i + 10) % 12] : 0; return [[n / FLOWERS, 0], [(n + 1) / FLOWERS, 0], [(n + 1) / FLOWERS, 1], [n / FLOWERS, 1]]; })()]); } S.add(M.zmed, quads(med)); if (row === 0) S.add(M.zbanner, quads([[[-W / 2 - 0.02, Y.p1 + 0.02, 0.03], [W / 2 + 0.02, Y.p1 + 0.02, 0.03], [W / 2 + 0.02, Y.plate, 0.05], [-W / 2 - 0.02, Y.plate, 0.05], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); place(B, S, ry, x, z); }
   // behind the grilles stands glass, pale green on three sides, red on the north (bl17; bl00, bl03, bl12): nothing of the inside is seen
   // the cloth over the top: a low rounded mound
   { const P = [], U = [], nx = 28, nz = 14, hx = w / 2 + 0.03, hz = d / 2 + 0.03, f = (i, j) => { const u = i / nx, v = j / nz, a = Math.min(1, Math.min(u, 1 - u) * 9), b = Math.min(1, Math.min(v, 1 - v) * 3.4), k = Math.sin(a * Math.PI / 2) * Math.pow(Math.sin(b * Math.PI / 2), 0.8); return [[(u * 2 - 1) * hx, Y.top + 0.02 + k * (0.66 + 0.015 * Math.sin(u * 23) + 0.012 * Math.sin(v * 17 + u * 6)), (v * 2 - 1) * hz], [u, 1 - v]]; };

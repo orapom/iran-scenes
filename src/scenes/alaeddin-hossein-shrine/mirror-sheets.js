@@ -12,7 +12,7 @@ const wrap = (S, f) => { for (const x of [-S, 0, S]) for (const y of [-S, 0, S])
 
 // a net of eight-pointed stars and crosses; each star cut into sixteen slivers round a coloured heart
 export function starSheet(k = 1, cold = false) {
-  const S = Math.round(768 * k), [c, g] = canvas(S, S), n = 4, q = S / n, R = rng(3), came = cold ? '#17181b' : '#16201b', G = cold ? ['#6d7fa8', '#b0a06a', '#8f9ca0', '#5d6b9a'] : ['#3f8f66', '#c79a4a', '#5c79b4', '#4c9a72'];
+  const S = Math.round(768 * k), [c, g] = canvas(S, S), n = 4, q = S / n, R = rng(3), came = cold ? '#17181b' : '#16201b', G = cold ? ['#7d8696', '#a39a80', '#8f9ca0', '#6f788c'] : ['#3f8f66', '#c79a4a', '#5c79b4', '#4c9a72'];
   g.fillStyle = '#c9cfcc'; g.fillRect(0, 0, S, S); const w = Math.max(1.4, S / 230);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = R(), shade = Array.from({ length: 16 }, () => 185 + R() * 60), hue = G[(i + j * 2) % 4], H = G[(i * 3 + j + 1) % 4];
     wrap(S, (ox, oy) => { const cx = ox + (i + 0.5) * q, cy = oy + (j + 0.5) * q, p = (a, r) => [cx + Math.cos(a) * r * q, cy + Math.sin(a) * r * q]; if (cx < -q || cy < -q || cx > S + q || cy > S + q) return;

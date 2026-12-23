@@ -19,7 +19,7 @@ export const meta = {
 // the bays that are taken, for cars.js (seeded: the same every time)
 export function parkedCars() {
   const r = rng(77), L = []; for (const [x, a, b] of PARK_E.rows) for (let z = a; z < b; z += 2.55) if (r() < (x > 105 ? 0.93 : 0.7)) L.push(anyCar(r, { x: x + (r() - 0.5) * 0.5, z: z + (r() - 0.5) * 0.2, yaw: Math.PI / 2 * (r() < 0.5 ? 1 : -1) + (r() - 0.5) * 0.06 }));
-  for (const [x, z, y] of [[92, -17.6, 0.05], [94.4, -17.4, 0.04], [97, -17.6, 0.02], [108.8, -8.6, 0.1], [79.8, 6.6, 1.9], [86.2, 12, 1.1], [30, 12, 0.06], [87.4, -35.4, 1.5]]) L.push(anyCar(r, { x, z, yaw: y })); return L;
+  for (const [x, z, y] of [[92, -17.6, 0.05], [94.4, -17.4, 0.04], [97, -17.6, 0.02], [108.8, -8.6, 0.1], [79.8, 6.6, 1.9], [86.2, 12, 1.1], [30, 12, 0.06]]) L.push(anyCar(r, { x, z, yaw: y })); return L;
 }
 export function parkedSouth() { const r = rng(19), L = []; for (let z = 49; z < 78; z += 2.6) for (const x of [40.2, 47.6]) if (r() < 0.72) L.push(anyCar(r, { x, z, yaw: x < 44 ? -Math.PI / 2 : Math.PI / 2 })); return L; }
 export function build(ctx) {

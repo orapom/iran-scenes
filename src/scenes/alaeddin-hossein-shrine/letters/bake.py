@@ -88,3 +88,11 @@ h = ' '.join(q['76'][:10]).translate({ord(c): None for c in '\u06de\u06da\u06d6\
 for t in h: H[min(2, int(c * 3 / n))].append(t); c += len(t)
 E = {'insan-h': [' '.join(r) for r in H], 'alayk': ['السّلام عليك'], 'assalam': ['السّلام'], 'insan-r': R[:3], 'insan-l': R[3:], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
 write('side.js', 'the inscriptions of the east face', {k: [shaped(am, r) for r in v] for k, v in E.items()})
+# the zarih's south side from close (bl17 at 4000 px): the three names that can be read in the gilt flowers' enamels, and the printed cloth band
+# over the grilles with two half-verses in nastaliq and three medallions (lowest row first)
+GLYPHS.clear()
+write('zarih-names.js', "the names and the cloth band's words on the zarih's south side", {'kabir': [shaped(am, 'كبير'), shaped(am, 'يا')], 'adil': [shaped(am, 'عادل'), shaped(am, 'يا')], 'ghiyath': [shaped(am, 'غياث'), shaped(am, 'يا')],
+    'chashm': [shaped(na, 'چشم آلوده کجا، دیدن دلدار کجا', 500)], 'qisse': [shaped(na, 'قصه عشق من و زلف تو دیدن دارد', 500)], 'zahra': [shaped(am, 'يا فاطمة الزهراء'), shaped(am, 'السلام عليك')], 'ali': [shaped(am, 'بن ابي طالب'), shaped(am, 'يا علي')], 'rasul': [shaped(am, 'يا رسول الله'), shaped(am, 'السلام عليك')]})
+# the first line on the big blue sign boxes on the clock tower's base (mh-16, bl07); the lines under it are not legible
+GLYPHS.clear()
+write('tower-sign.js', "the first line of the sign on the clock tower's base", {'basmala': [shaped(am, 'بسم الله الرحمن الرحیم')]})

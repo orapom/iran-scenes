@@ -73,7 +73,7 @@ widest 6.13 at 22.4, point 31.1; balls to 34. The pattern, by c2015-dome with it
 from below): counted brick by brick, see NOTES.md, "Dome".
 
 ## The halls
-Outline B: x -25.8 to 25.2, z -8.5 to -88.4. Eave 12.55 (C). Three buttresses 3 m wide on the east wall, at about
+Outline B: x -25.8 to 25.2, z -8.5 to -88; the north-east corner is cut off from (25.2, -82.2) to (16.8, -88.9), the north wall leans 1.2 degrees from there to (-25.8, -88.0) (NOTES.md 95; until pass 7 built square). Eave 12.55 (C). Three buttresses 3 m wide on the east wall, at about
 z = -18.5, -46.5, -74.5 (C for the first, D for the others); the west wall is taken as its mirror image (D); the north
 wall D. Two unfinished brick shafts at the north corners, x 24.6 and -25.9, z -84, about 26 m (C, their feet D).
 

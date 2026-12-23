@@ -105,6 +105,8 @@ export function build(ctx) {
     B.add(M.hood, cells(surf(F.z - F.wall, z1, I.hw - 0.02, I.spring, I.apex - 0.03, false), 15, 4, 0.1, [0, 6.5, F.z - 1.2])); B.add(M.hood, cells(surf(z1 - 0.4, back + 0.05, A2.w / 2, A2.spring, A2.apex - 0.05, true), 15, 9, 0.13, [0, 6, F.z - 2], true)); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
   for (const s of [-1, 1]) { B.add(M.stripStar, box(s * 2.02 - 0.2, s * 2.02 + 0.2, 1.62, 5.2, back, back + 0.03)); B.add(M.mold, box(s * 2.02 - 0.27, s * 2.02 - 0.2, 1.62, 5.27, back, back + 0.06)); B.add(M.wood, box(s * 2.02 - 0.17, s * 2.02 + 0.17, 1.75, 2.35, back + 0.03, back + 0.07)); B.add(M.white, box(s * 2.02 - 0.12, s * 2.02 + 0.12, 1.81, 2.29, back + 0.07, back + 0.075)); }
+  // the stepped frame of brick round the marble (mh-04)
+  { const f = [[-1.66, 1.62], [-1.66, 5.22], [1.66, 5.22], [1.66, 1.62]]; B.add(M.mold, moulding(f, 0.12, 0.1).translate(0, 0, back)); B.add(M.stripStar, moulding(f.map(([x, y]) => [x * 1.075, y > 2 ? y + 0.125 : y]), 0.1, 0.02).translate(0, 0, back)); }
   doorway(B, M, back);
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1

@@ -1,9 +1,17 @@
 // The trees outside the front court: those of the east court and its round bed, the stone yard, the car parks, the back grounds, the rows along
 // Sheikh Ruzbehan street and before the square, and four date palms. Places by the satellite pictures (winter and summer); kinds by
-// the crown's look there and in v-kwn93s7-107, v-209IE-102 (broadleaves of the street taken as ash and locust).
-import { CylinderGeometry, Group } from 'three';
+// the crown's look there and in v-kwn93s7-107, v-209IE-102 (broadleaves of the street taken as ash and locust). Drawn with the forest of the
+// Nazar Garden scene (bagh-e-nazar/forest.js: modelled twigs, four grades, real twigs beside the eye).
+import { Group } from 'three';
 import { rng } from '../../tex.js';
 import { trees3d } from '../pishkuh/trees.js';
+import { Forest, season } from '../bagh-e-nazar/forest.js';
+import { shared as garden } from '../bagh-e-nazar/context.js';
+import * as broadleaf from '../bagh-e-nazar/broadleaf.js';
+import * as pine from '../bagh-e-nazar/pine.js';
+import * as cypress from '../bagh-e-nazar/cypress.js';
+import { quarter } from './city.js';
+import { YARD_LAMPS } from './night-pools.js';
 import { shared, SUN_DIR } from './context.js';
 import { Bag, box } from './kit.js';
 import { canvas, tex } from './sheets.js';
@@ -17,7 +25,7 @@ export const meta = {
   kind: 'plant', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 180, d: 230, h: 11 },
   sources: ['src/scenes/alaeddin-hossein-shrine/precinct-plan.js'],
-  budget: { tris: 220000 },
+  budget: { tris: 600000 },
 };
 // bark of old ash and locust: long upright furrows that part and meet, no bands across
 let BARK = null;
@@ -26,15 +34,24 @@ function bark() {
   for (let i = 0; i < 230; i++) { const x = r() * W, y = r() * H, l = 40 + r() * 120, b = (r() - 0.5) * 12, dark = r() < 0.55; g.strokeStyle = dark ? `rgba(62,52,42,${0.2 + r() * 0.3})` : `rgba(222,214,198,${0.12 + r() * 0.2})`; g.lineWidth = 1 + r() * 3.4; for (const [u, v] of [[0, 0], [W, 0], [-W, 0], [0, H], [0, -H]]) { g.beginPath(); g.moveTo(x + u, y + v); g.quadraticCurveTo(x + b + u, y + l / 2 + v, x + b * 0.3 + u, y + l + v); g.stroke(); } }
   BARK = tex(c); return BARK;
 }
+// the trees between the shopping building and Hosseini street, off the satellite picture
+const WEST = [[-54.5, 62.8, 9, 'pine'], [-47.4, 60.4, 8, 'ash'], [-43.4, 71.4, 8.4, 'pine'], [-54.3, 81, 9.6, 'ash'], [-48, 88.8, 9.2, 'pine'], [-53.6, 94, 8.6, 'pine'], [-42.6, 95, 8.8, 'ash'], [-51.4, 102, 9, 'pine'], [-54.8, 73, 8, 'ash'], [-53.9, 25.4, 8.6, 'ash'], [-49.3, 30.3, 7.6, 'locust'], [-46, 81, 7.8, 'locust']];
 export function build(ctx) {
-  const { M, U, phone } = shared(ctx), G = new Group(), r = rng(58), R = (a, b) => a + (b - a) * r(), near = [], leaf = [], B = new Bag('tree-pits'); G.name = 'yard-trees';
-  const add = (x, z, h, kind, tint) => (kind === 'pine' || kind === 'cypress' ? near : leaf).push({ kind, x, y: x > 47 && x < 64.4 && z > -31 && z < -14.6 ? 0.4 : 0, z, h, tint: tint || (kind === 'pine' ? [0.105, 0.135, 0.06] : [R(0.13, 0.19), R(0.18, 0.24), 0.07]), nk: phone ? 0.5 : 0.95 });
-  for (const [x, z, h, k] of TREES) { const wide = h > 6 && k !== 'pine', dark = x < 52 && z > -16 && z < 12; add(x, z, h, k, dark ? [0.1, 0.15, 0.05] : null); if (wide) for (const [a, b, y, c] of [[1.1, 0.7, 0.42, 0.5], [-1.2, -0.5, 0.46, 0.46], [0.1, -1.1, 0.56, 0.44]]) { add(x + a, z + b, h * c, 'bush', dark ? [0.09, 0.14, 0.045] : null); leaf[leaf.length - 1].y = h * y; } } for (let i = 0; i < 7; i++) add(49.4 + i * 1.8, -30.2 + Math.sin(i * 2) * 0.8, 1.2, 'bush'); for (const [x, z] of [[51, -58], [58, -96], [62, -88], [63, -70], [50.4, -80]]) add(x, z, 1.4, 'bush');
+  const { M, U, phone } = shared(ctx), S = garden(ctx), F = new Forest(S), G = new Group(), r = rng(58), R = (a, b) => a + (b - a) * r(), low = [], B = new Bag('tree-pits'), L = { b: [], p: [], c: [] }; G.name = 'yard-trees'; season(S, '2026-10-10'); S.sunDir = SUN_DIR.clone(); S.eye.set(-4, 3, 77);
+  // broad crowns: the mulberry-like form for ash, the two feathered ones for locust; each scaled to its height
+  const Hb = [10.6, 11.6, 9], Hp = [14.2, 12.2, 15], add = (x, z, h, kind, wide = 1, y = 0) => { if (kind === 'bush') { low.push({ kind, x, y, z, h, tint: [R(0.1, 0.16), R(0.15, 0.2), 0.06], nk: phone ? 0.5 : 0.95 }); return; } const k = kind === 'pine' ? 'p' : kind === 'cypress' ? 'c' : 'b', f = k === 'b' ? (kind === 'ash' ? 0 : r() < 0.5 ? 1 : 2) : Math.floor(r() * 3), t = { x, z, y: y - 0.05, kind: f, s: h / (k === 'b' ? Hb[f] : k === 'p' ? Hp[f] : 9), w: wide }; L[k].push(t); };
+  for (const [x, z, h, k] of [...TREES, ...WEST]) add(x, z, h, k, h > 6 && k !== 'pine' ? 1.15 : 1, x > 47 && x < 64.4 && z > -31 && z < -14.6 ? 0.4 : 0);
+  for (let i = 0; i < 7; i++) add(49.4 + i * 1.8, -30.2 + Math.sin(i * 2) * 0.8, 1.2, 'bush'); for (const [x, z] of [[51, -58], [58, -96], [62, -88], [63, -70], [50.4, -80]]) add(x, z, 1.4, 'bush');
   // the street's rows: on the west pavement near the kerb, between the kerb and the court; a sparser one across the street and on Hosseini street
-  const row = (L, step, h0, h1, from, skip = 0.06) => along(L, step, (x, z) => { if (r() < skip) return; add(x + R(-0.3, 0.3), z + R(-0.6, 0.6), R(h0, h1), r() < 0.62 ? 'ash' : 'locust'); B.add(M.soil, box(x - 0.6, x + 0.6, 0.02, 0.07, z - 0.6, z + 0.6)); }, from);
+  const row = (line, step, h0, h1, from, skip = 0.06) => along(line, step, (x, z) => { if (r() < skip) return; add(x + R(-0.3, 0.3), z + R(-0.6, 0.6), R(h0, h1), r() < 0.62 ? 'ash' : 'locust'); B.add(M.soil, box(x - 0.6, x + 0.6, 0.02, 0.07, z - 0.6, z + 0.6)); }, from);
   row(shift(KERB_W, -1.3), 7.6, 7.2, 10.4, 4); row(shift(KERB_E, 1.1), 17, 6, 8.6, 9, 0.2); row(shift(HOSSEINI, 7.4), 9, 7, 9.4, 26, 0.15);
-  const N = trees3d(undefined, true), T = trees3d(undefined, false), sun = SUN_DIR.clone(); for (const w of [N.woodMat, T.woodMat]) { w.map = bark(); w.emissiveMap = w.map; w.emissive.set('#a07a4c'); w.emissiveIntensity = 0; } N.plant(G, near, sun); T.plant(G, leaf, sun); G.add(datePalms(ctx, DATES), B.group(false)); void CylinderGeometry;
-  G.traverse((o) => { if (o.isInstancedMesh) o.userData.noCollide = true; }); G.userData.posts = [...TREES.filter((t) => t[3] !== 'bush').map(([x, z]) => [x, z, 0.24]), ...DATES.map(([x, z]) => [x, z, 0.3])];
-  const crowns = new Set(); G.traverse((o) => { if (o.material?.isMeshLambertMaterial) crowns.add(o.material); }); G.userData.applyColors = () => { const l = U.uLamp.value; N.woodMat.emissiveIntensity = T.woodMat.emissiveIntensity = 0.16 * l; for (const m of crowns) { m.emissive.set('#8a7038'); m.emissiveMap = m.map; m.emissiveIntensity = 0.07 * l; } };
-  G.userData.update = (t) => { if (!ctx.STILL) N.uniforms.uTime.value = T.uniforms.uTime.value = t; }; return G;
+  // in the houses' courts and yards (houses.js)
+  for (const [x, z, h] of quarter().trees) add(x, z, h, r() < 0.16 ? 'pine' : r() < 0.5 ? 'ash' : 'locust', 1.1);
+  F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, L.b, 6); F.add({ kinds: pine.kinds(), looks: pine.looks }, L.p, 4); if (L.c.length) F.add({ kinds: cypress.kinds(), looks: cypress.looks }, L.c, 3);
+  for (const [x, z, a, b, , k] of YARD_LAMPS) S.lamps.push({ x, z, r: Math.max(a, b), k: k * 0.8 }); S.drawPlan();
+  const T = trees3d(undefined, false), T2 = new Group(); T2.name = 'bushes'; T.woodMat.map = bark(); T.plant(T2, low, SUN_DIR.clone()); F.group.name = 'forest'; G.add(F.group, T2, datePalms(ctx, DATES), B.group(false));
+  G.traverse((o) => { if (o.isInstancedMesh) o.userData.noCollide = true; }); G.userData.posts = [...F.posts.filter(([x, z]) => x > -66 && x < 124 && z > -140 && z < 126).map(([x, z, k]) => [x, z, Math.max(0.2, k * 0.7)]), ...DATES.map(([x, z]) => [x, z, 0.3])];
+  G.userData.applyColors = (col, night) => { const l = U.uLamp.value; S.U.uNight.value = night; S.U.uLamp.value = l * 0.75; if (col?.sky2) S.U.uSky.value.copy(col.sky2); for (const o of T2.children) if (o.material?.isMeshLambertMaterial) { o.material.emissive.set('#8a7038'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.07 * l; } };
+  G.userData.shadows = (x, z, k) => { S.U.uShadow.value.set(x, z, k); F.shadows(x, z, k); }; G.userData.forest = F;
+  G.userData.update = (t, dt, camera) => { if (!ctx.STILL) S.U.uTime.value = T.uniforms.uTime.value = t; if (camera) F.update(camera); }; return G;
 }

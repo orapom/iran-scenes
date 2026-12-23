@@ -261,6 +261,18 @@ it fell to ruin and was rebuilt and enlarged under the Safavids. The dome paid f
 and was replaced on a metal frame with the same tile pattern (the note prints 1329 AH; by the other sources this is 1329 solar, 1950).
 None of these texts describes the north hall, the mosque's inside or the clock tower (all younger): nothing was built from them, and today's scene is unchanged by them.
 
+## New measurements and readings of pass 7
+| # | What | Fact | Grade | From |
+|---|---|---|---|---|
+| 95 | Halls, north end | the north-east corner is cut off: from (25.2, -82.2) on the east wall to (16.8, -88.9), 10.6 m at 40 degrees; the north wall from there to the west corner (-25.8, -88.0) leans 1.2 degrees. The eastern brick shaft stands at the outer end of the cut | B | OpenStreetMap way 974580100; roof edge on all of the zoom-20 and zoom-19 satellite pictures (each picture leans and lies a few metres off: compared by the shafts, whose feet and tops show both) |
+| 96 | Zarih, gilt flowers | three of the nine names in view can be read, in ivory on blue: «يا كبير», «يا عادل», «يا غياث»; the others: a scroll | C | bl17 at 4000 px |
+| 97 | Zarih, cloth band over the grilles | navy with salmon plates and lobed medallions: «چشم آلوده کجا، دیدن دلدار کجا» right of the doors, «قصه عشق من و زلف تو دیدن دارد» left; medallions «يا علي بن ابي طالب», «السلام عليك يا فاطمة الزهراء», «السلام عليك يا رسول الله». Printed cloth, so of its day; bl00 shows another | C | bl17 at 4000 px |
+| 98 | Upper galleries, inside | rosettes of twelve ivory petals about 17 cm apart on navy (vault), olive green (back walls), blue (side arches); every field between ribs of yellow brick and a line of white dots; a loudspeaker on the outer bay's rail | C | mh-04, c2018 enlarged |
+| 99 | Clock tower's sign | a boxed frame on the base, 4.4 (from the tower to the base's corner) by about 7 m and 2.4 m high, roof of dark sheet sloping; blue, first line «بسم الله الرحمن الرحیم», two more lines not legible; its short side a picture of two persons (left plain). A grey cooler on the wall below, a dark plate over the door | C | mh-16 (May 2025), bl07 |
+| 100 | Clock tower's room on top | boards that close it, not open louvres; the roof reaches about a fifth beyond the shaft | C | bl07, nd17 |
+| 101 | Great iwan | back wall ivory stars on pale grey-blue with red eyes; doorway of warm brown veined marble in a stepped frame of brick | C | mh-04 enlarged |
+| 102 | East court by night | orange light under the trees, the sheet wall blue-white under cold lamps | C | v-kwn93s7-107 |
+
 ## Dates
 - The chronogram «خیر باقی» counts 810 + 113 = 923 AH (1517). This settles 923, and explains the 810 AH that some
   articles print: they counted only the first word.

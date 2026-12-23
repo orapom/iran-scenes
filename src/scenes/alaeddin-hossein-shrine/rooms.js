@@ -10,6 +10,7 @@ import { shared } from './context.js';
 import { inside } from './inside.js';
 import { Bag, arch, box, face, reveal } from './kit.js';
 import { longWindows } from './hall.js';
+import { field } from './yard-kit.js';
 import { roomLight, sheet } from './room-kit.js';
 import { build as mosqueIn } from './mosque-inside.js';
 
@@ -34,8 +35,9 @@ function northHall(ctx, I) {
   const Q = NORTH_HALL, b = [Q.x0, Q.x1, 0.03, Q.top, Q.z1, Q.z0], R = roomLight(ctx, { box: b, amb: 0.36, row: 0.75, win: [[0, 1.8, Q.z0 + 1, 1.0]], lamp: [[-12, 9, -47, 4], [12, 9, -47, 4], [-12, 9, -74, 4], [12, 9, -74, 4]] });
   const m = R.mat(sheet('plaster'), { per: [2, 2] }), fl = R.mat(sheet('slabs'), { per: [1.6, 1.6], col: '#e4dccd' }), B = new Bag('north-hall'), F = new Bag('north-floor');
   // the windows of the long walls where the outside has them, both rows
-  const L = longWindows().filter((o) => o.z < Q.z0 - 1 && o.z > Q.z1 + 1), e = L.map((o) => ({ ...o, x: o.z - Q.z1 })), w = L.map((o) => ({ ...o, x: Q.z0 - o.z })), d = Array.from({ length: SOUTH.nx }, (_, i) => ({ x: Q.x1 - (-SOUTH.x + (i + 0.5) * SOUTH.bx), w: 2.7, y0: 0.03, spring: 2.45, apex: 4.05 }));
-  shell(B, F, m, fl, b, { e, w, s: d }); panes(B, I, m, e, 0.4, (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.z1)); panes(B, I, m, w, 0.4, (g) => g.rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z0));
+  const L = longWindows().filter((o) => o.z < Q.z0 - 1 && o.z > Q.z1 + 1), e = longWindows(HALL.ze).filter((o) => o.z < Q.z0 - 1 && o.z > Q.ze + 1).map((o) => ({ ...o, x: o.z - Q.ze })), w = L.map((o) => ({ ...o, x: Q.z0 - o.z })), d = Array.from({ length: SOUTH.nx }, (_, i) => ({ x: Q.x1 - (-SOUTH.x + (i + 0.5) * SOUTH.bx), w: 2.7, y0: 0.03, spring: 2.45, apex: 4.05 }));
+  { const P = [[Q.x0, Q.z0], [Q.x0, Q.z1], [Q.cut, Q.z1], [Q.x1, Q.ze], [Q.x1, Q.z0]], H = [w, [], [], e, d]; P.forEach(([ax, az], i) => { const [bx, bz] = P[(i + 1) % 5], L = Math.hypot(bx - ax, bz - az); B.add(m, face([[0, 0.03], [L, 0.03], [L, Q.top], [0, Q.top]], H[i].map((h) => arch({ ...h, y0: Math.max(h.y0, 0.031) }, 12))).rotateY(Math.atan2(-(bz - az), bx - ax)).translate(ax, 0, az)); }); F.add(fl, field(P, 0.03)); B.add(m, field(P, Q.top + 0.05)); { const g = field(P, Q.top), n = g.attributes.normal, q = g.attributes.position; for (let i = 0; i < n.count; i++) n.setY(i, -1); for (let i = 0; i < q.count; i += 3) { const t = [q.getX(i + 1), q.getY(i + 1), q.getZ(i + 1)]; q.setXYZ(i + 1, q.getX(i + 2), q.getY(i + 2), q.getZ(i + 2)); q.setXYZ(i + 2, ...t); } B.add(m, g); } }
+  panes(B, I, m, e, 0.4, (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.ze)); panes(B, I, m, w, 0.4, (g) => g.rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z0));
   // the backs of the eleven doors to the south hall; the middle one stands open
   for (const h of d) { const put = (k, g) => B.add(k, g.rotateY(Math.PI).translate(Q.x1, 0, Q.z0)); if (Math.abs(Q.x1 - h.x) < 1) continue; put(I.dark, face(arch(h, 12)).translate(0, 0, -0.06)); for (const y of [0.1, 0.9, 1.7, 2.4]) put(I.wood, box(h.x - 1.2, h.x + 1.2, y, y + 0.07, -0.06, -0.03)); for (const k of [-0.62, 0, 0.62]) put(I.wood, box(h.x + k - 0.04, h.x + k + 0.04, 0.05, 2.4, -0.06, -0.03)); }
   void HALL; return group('north-hall', B, F, b);

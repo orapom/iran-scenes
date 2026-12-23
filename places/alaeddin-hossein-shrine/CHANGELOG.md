@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7: the quarter, trees and cars; mirror work; the upper galleries; the halls' cut corner
+- **Reviewed by:** the independent scores after pass 6 (`reviews/2026-12-23-scores-after-pass6.md`), which open this pass, and `reviews/2026-12-23-pass6-close-orchestrator.md`. Taken: of the scores' ten faults 2-10 in whole or in part (9: the west band stays without words, no photo
+  shows them; 10: the cap is unchanged); of the orchestrator's points 2, 3, 4, 5 and 7. Not done: 1 (no answer yet), 6 (searched again, nothing).
+- **Halls' north end (a fault of all passes before):** the north-east corner is cut off over 10.6 m and the north wall leans 1.2 degrees, by OpenStreetMap and three satellite pictures; built so outside, inside, on the roof, the map and the walking floor.
+- **The quarter** (`houses.js`): every mapped house with parapet, court, roof felt, stair head, tank, cooler, windows and doors; rows of lots with yards where nothing is mapped; pale lanes instead of dark ground; the shopping building's roof lights; far roofs with parapets and courts. From the air shadows reach 150 m.
+- **Trees** outside the front court drawn with the Nazar Garden's forest: modelled twigs, no loose branches. **Cars** (`car-body.js`): five bodies with cut wheel arches, lamps, seams, plates; none overlap. **Grounds:** concrete in 4 m bays, worn asphalt.
+- **East court by night:** its own four lamps (orange masts, a cold one at the sheet wall), as v-kwn93s7-107.
+- **Mirror work:** darker glass, hard small sparks at any distance, green in pools, pieces that follow ribs and webs instead of streaks; the hall's middle bay closed above, lighter carpets.
+- **Zarih:** the cloth band with two half-verses and three medallions, three names in the gilt flowers, all read on bl17 at full size; other flowers keep a scroll.
+- **Upper galleries:** rosette mosaics in three grounds between brick ribs and dotted lines, bright window (mh-04, c2018). **Great iwan:** pale walls, warm marble, stepped brick frame. **Clock tower:** the sign box (first line only legible), closed boards on top, a cooler. **Palms:** finer leaflets, none against the eye.
+- **Opening view:** parts that leave no pixel in it are not drawn: 1,008,000 to 572,000 triangles; frame time as before within the measuring error (load 14-18).
+- **Left, worst first:** the north hall, the tower and the seminary's cells inside (no picture known); water coolers (place and kind unknown); the front's and minarets' script still less dense than the real; people stiff near by (shared library); minarets' caps; mosque's woodwork and columns; seminary's vault ribs; museum's exhibits; west face without words.
+
 ## 2026-12-23: pass 6, fourth step: the minarets' muqarnas, the city from the air, the street's trees, light in the east court
 - **Reviewed by:** the builder beside the photos; takes `reviews/2026-12-23-pass6-first-step-orchestrator.md` points 1-7 (point 4 answered, not changed), `reviews/2026-12-23-pass6-second-step-orchestrator.md` points 2-6, and point 7 of the scores after pass 5.
 - **Minarets:** the muqarnas built a third time, after a frame from close by (v-jKi5c-94.8): one flaring dish with two rows of round-footed hollows, tongues, ochre stars and kites, dark green between.
