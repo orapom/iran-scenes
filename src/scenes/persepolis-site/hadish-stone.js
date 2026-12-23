@@ -10,7 +10,7 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { taGround } from './tachara-ground.js';
 import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
-import { COLS, G, HD, PH, yF, FRAMES, KIND } from './hadish-plan.js';
+import { COLS, G, HD, yF, FRAMES, KIND } from './hadish-plan.js';
 import { cubeGLSL, setDoors, fromFrames } from './door-light.js';
 import { cubeUniforms } from './hall-cube.js';
 const ROOM = { u: HD.h, v: HD.hv, h: 8.6, step: G, r: 0.52, cols: COLS.filter((c) => c[2] === 'hall').map(([u, v]) => [u, v]) }, DOORS = cubeGLSL({ ...ROOM, gain: 2.2, share: 0.32 }),
@@ -49,14 +49,12 @@ export const casts = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow =
 export const hook = (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; };
 
 // the sky a point sees under the roofs as built: the hall by the windows of its four walls and its doors, the portico by its open front, the rest dim (the eye used
-// to the room, not absolute light); palace H likewise, from its own floor
+// to the room, not absolute light)
 const f = (x) => Number(x).toFixed(3), SKY = `
-      float au = abs(p.x), h = p.y, k = p.y - ${f(PH.y - yF)};
+      float au = abs(p.x), h = p.y;
       if (au < 13.4 && abs(p.z) < 13.45 && h < 8.6) return (0.62 + 0.52 * smoothstep(-3.0, 13.0, p.z) * smoothstep(8.0, 2.0, h) + 0.16 * smoothstep(0.0, -13.0, p.z)) * (0.78 + 0.22 * smoothstep(0.0, 1.8, min(13.4 - au, 13.45 - abs(p.z))));
       if (au < 14.0 && p.z < -15.4 && p.z > -25.2 && h < 8.6) return mix(1.05, 0.82, smoothstep(-24.0, -16.0, p.z));
-      if (au < 28.0 && p.z > -27.4 && p.z < 15.5 && h < 8.6) return 0.6;
-      if (p.x < -37.4 && p.x > -63.6 && p.z < -9.0 && p.z > -19.5 && k < 6.4) return mix(1.0, 0.8, smoothstep(-19.0, -10.0, p.z));
-      if (p.x < -30.3 && p.x > -65.4 && p.z > -19.3 && p.z < 15.2 && k < 6.4) return 0.68;`;
+      if (au < 28.0 && p.z > -27.4 && p.z < 15.5 && h < 8.6) return 0.6;`;
 // a material already carrying the shared light (HALL.adopt) moved to this place
 function here(m) {
   const prev = m.onBeforeCompile, ck = m.customProgramCacheKey, swap = (s, a, b) => { if (!s.includes(a)) throw new Error('hadish-stone: the shared light has changed its shape'); return s.replace(a, b); };

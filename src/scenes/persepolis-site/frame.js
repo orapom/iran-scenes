@@ -38,9 +38,9 @@ export const OUTLINE = [
   [-7.6, -36.75, 's'], [7.6, -36.75, 's'], [7.6, 36.75, 's'], [-7.6, 36.75, 'w'],
   [-9.0, 36.75, 'w'], [-9.0, 42, 'w'], [-10.6, 42, 'w'], [-10.6, 56.5, 'w'], [-23.6, 56.5, 'w'], [-23.6, 187.5, 'w'],
   [-19.6, 187.5, 'w'], [-19.6, 274.5, 'w'], [-15, 274.5, 'w'], [-15, 300, 'w'], [-10, 300, 'w'],
-  // the south, in its steps (the report's plan of the terrace, 2.5 m further south as the Treasury stands here; the satellite within 1 m)
-  [-10, 300.5, 'w'], [3, 301.5, 'w'], [6, 316.5, 'w'], [14, 315.5, 'w'], [17, 335.5, 'w'], [23.5, 334.5, 'w'], [24.5, 341.5, 'w'], [30.5, 340.5, 'w'], [31, 349, 'w'], [77.5, 353.5, 'w'], [77.5, 361.5, 'w'], [139, 362, 'w'],
-  [139, 355.5, 'w'], [218.5, 354.5, 'w'], [254, 354, 'w'], [262, 345, 'w'], [275, 340, 'e'], [282, 150, 'e'], [296, -18, 'e'],
+  // the south, in its steps (the report's plan of the terrace, 2.5 m further south as the Treasury stands here; the satellite within 1 m; 'f' from the low corner on: the southern fortification stood there, south-fort.js)
+  [-10, 300.5, 'w'], [3, 301.5, 'f'], [6, 316.5, 'f'], [14, 315.5, 'f'], [17, 335.5, 'f'], [23.5, 334.5, 'f'], [24.5, 341.5, 'f'], [30.5, 340.5, 'f'], [31, 349, 'f'], [77.5, 353.5, 'f'], [77.5, 361.5, 'f'], [139, 362, 'f'],
+  [139, 355.5, 'f'], [218.5, 354.5, 'f'], [254, 354, 'f'], [262, 345, 'f'], [275, 340, 'e'], [282, 150, 'e'], [296, -18, 'e'],
   // the north, from the mountain westward: the corner bastion, the great bastion, the set-backs ('f': the fortification stood on it as built, not a parapet)
   [292.5, -31.8, 'f'], [277, -36.6, 'f'], [271.8, -24.2, 'f'], [253.8, -28.6, 'f'], [256.3, -43.8, 'f'], [228.3, -48, 'f'], [226.3, -34.4, 'f'], [142.8, -47.2, 'f'], [144.6, -60.8, 'f'], [131.6, -63, 'f'], [133, -70.6, 'f'],
   [107, -74.6, 'f'], [108, -81.7, 'f'], [100.8, -83, 'f'], [102, -90.3, 'f'],

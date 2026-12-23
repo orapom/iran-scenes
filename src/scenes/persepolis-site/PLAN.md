@@ -452,13 +452,13 @@ The fallen stones, the lost blocks and the broken edges are in kind and density,
 | Stone columns in the hall and portico; the same in the apartments | T, medium: the pieces fell into the harem; which rooms they stood in is not known |
 | Red floor | A, low: the Tachara's |
 | Court walls niched, 5.2 m; gate 7.7 m | T for the niches (cuttings on the stairs' stones), A for the heights, low |
-| Palace H as a finished building | A, low: the report doubts it was ever finished, and thinks it later than the Achaemenids; wooden shafts, roof 7 m |
+| Palace H: not there | the report thinks it later than the fire (pp. 43, 279-282); it stood here whole until 23 Dec 2026. Open ground instead: what stood before is unknown |
 | Palace G: only the platform and its front | nothing of the building was found: left out on purpose |
 | Palace D: portico, hall, side rooms round the few fixed lines | **A, very low**: the report only suggests a plan like the Tachara's |
 | Braziers, parapets, pale plaster | A, low |
 
 **The terrace round it**: south of the palaces the real ground lies 9.35 m under the Hadish's floor. `sinkTerrace()` (in `hadish-south.js`, called in the scene file) takes the terrace's rough top and its outer wall
-down there (tz over 294, dying out at tx 126-142), and clears the rough top from D's court. The harem's rooms and the pavilion below palace H are not built: the Treasury and Harem part should lay them on this level (y -4.23).
+down there (tz over 294, dying out at tx 126-142), and clears the rough top from D's court. The low ground lies at y -4.23.
 
 **Files**: `hadish-plan.js`, `hadish-stone.js` (the shared stone under this place's own light, shadow and roofs), `hadish-frame.js`, `hadish-frames.js`, `hadish-atlas.js` (16 x 8 m of relief; servants, rosettes, palmettes and
 the stairs' lion and bull come from the Tachara's), `hadish-platform.js`, `hadish-stair.js`, `hadish-eaststair.js`, `hadish-south.js`, `hadish-columns.js`, `hadish-hall.js`, `hadish-ground.js`, `hadish-g.js`, `hadish-h.js`, `hadish-d.js`.
@@ -691,7 +691,7 @@ Pixels that differ by more than 24 of 255: at most 0.18 % of the picture, all ed
 at the unfinished tomb, 71 MB once the north tomb has been visited too, beside about 1 150 MB for the scene; none is carried over an era switch.
 
 ## Part 10: the rest of the terrace
-What the first nine parts left as rough ground. Sources: the excavation report's plan of the whole terrace (fig. 21, the pocket plan; what that expedition only traced on the surface is in broken lines),
+What the first nine parts left as rough ground. Sources: the excavation report's plan of the whole terrace (fig. 21, the pocket plan; the unshaded broken lines in its north are what the Iranian Antiquity Service dug after 1939, elsewhere broken lines are reconstruction: the plan's own title and key, p. 5 n. 27),
 fig. 82 (1:200) and its text (pages 61-62, 206-212); the satellite at zoom 20, turned to the terrace axes, where the places stand today as restored footings. Fig. 21 was laid on the model by the Hundred Columns'
 portico and stretched 2.25 % south of it, so that its hall meets the measured 68.5 m; the rest agrees with the satellite to about 1 m (T). **M**, **T**, **A** as above. Records: records-missing.md in the work folder.
 
@@ -749,9 +749,9 @@ A traveller of 1704 (quoted by the report, page 212) found the cistern's shaft e
 
 | What | Value | Grade, source, confidence |
 |---|---|---|
-| Houses of the southern plain | four buildings, 61 x 51, 66 x 64, 40 x 40 and 44 x 49 m, every wall traced | T, satellite at zoom 20, ±0.4 m; laid 3 m south; no report was read for them. Two more further west show only as marks in the grass: not built |
-| Pavilion at the south-western corner | 4 x 4 columns | T, fig. 21; the report thinks it later than the wall it replaced |
-| Southern inner wall | 3.8 m thick, a tower at its eastern end | T, fig. 21, a low remnant today |
+| Houses of the southern plain | four buildings, 61 x 51, 66 x 64, 40 x 40 and 44 x 49 m, every wall traced | T, satellite at zoom 20, ±0.4 m; laid 3 m south; the hall is fig. 14 of the 1953 report (sixteen columns, three porticoes of 2 x 4: Darius I or Xerxes, p. 55); no report was read for the other three, their date is unknown. Two more further west show only as marks in the grass: not built |
+| Pavilion at the south-western corner | twelve rough foundation slabs, 4 x 3 | M, p. 264, fig. 21; later than the wall it replaced: today only |
+| Southern fortification | about 11 m thick, its inner face on fig. 21's broken line, its outer on the terrace's edge | T, p. 206 n. 1; as built `south-fort.js`; today a low remnant 3.8 m wide |
 | The wall over the mountain | 2.6 m half width, along the crest for about 400 m | T, satellite ±3 m, the report page 62; its towers' places between the knolls A |
 | Tent city | a middle of 15 m radius, five avenues, fifty rings of 7.2 m | T, satellite ±1.5 m; eight rings past the picture's edge by the others' spacing; frames C |
 | Hotel, visitors' buildings, offices, garden | outlines T (OpenStreetMap, satellite), heights and faces A | medium |
@@ -792,3 +792,13 @@ Evidence, claim by claim with grades: places/persepolis-site/NOTES.md, "Paint, f
 - **Quarters** (`quarter-room.js`): a `Room` puts things along a room's walls, clear of its doorways, piers and what is there already, into a `Fit` of its own that is dropped beyond some 30 m; the things are in `soldier-goods.js`. Doorways are read from the plans.
 - **The towers' stair**: the shafts (`SHAFT` in `apadana-stores-plan.js`) are cut through the towers' mass up to 10.6 m; the steps are in the walk's `ground` list, not among the solids.
 - **Stone block by block** (`TONE`, `taStone({ tone })`): the block's own number (`id`, the mesh's `aS.x`) picks its stone; the noise is shifted by it, so patterns end at the joints. Without `tone` the stone is as before (east, south, tombs).
+
+## The complete state, dated, 23 December 2026
+The state as built is early 330 BC. Why, what it means for each building, and the date of every map entry and part: `places/persepolis-site/NOTES.md`, "The complete state, dated". Changed in the scene:
+- `hadish-h.js`: as built only the open ground of the south-western corner with the terrace's parapets; Palace H, its court wall and its unfinished eastern stairs are today's alone. Its front stands as built on Palace G (`hadish-g.js`), where the report's measurements put it.
+- `south-fort.js` (new, part `fort-south`): the southern fortification. Its line from fig. 21, moved 2.5 m south as the terrace's edge is here. Tops 10 m over the low ground, 12.5 m at the two thick places (p. 62: 10 to 15 m; which places were towers: A). Its shadow falls on the Treasury's street and the harem's yards (their lights' casters).
+  The harem stands about 5 m too far west here, so the wall west of it is 15 m thick instead of 19 and the yard 4 to 7 m wide instead of 5 to 7.5. The last 14 m in the east (A) close the gap to the eastern wall; a service gate there (p. 63) was tried and taken out: the slope outside lies 4 m over the street.
+- `frame.js`: the southern edge's stretches are kind 'f' (a fortification stood on them), so no parapet is drawn there.
+- `south-houses.js`, `south-houses-plan.js`: the pavilion's twelve slabs, today only; the hall of fig. 14 with sixteen columns, the eastern portico's bases today, and as built three porticoes, four corner towers, brown-red floors.
+- `hadish-stone.js`, `hadish-ground.js`: Palace H's inner light and its brazier taken out (the brazier stands in the court).
+- `sitemap.js`: entries marked by state.

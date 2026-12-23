@@ -1,15 +1,14 @@
 // Palace H (part 6), on the terrace's south-western corner. Today: a low mound of rubble; on it the round-topped slabs that carried its columns and a few lines of rough base stones; before it, facing
-// the Tachara's court, a front pieced together in late antiquity from two older palaces: guards from palace G's, tribute-bearers from another; the court's western wall in reused blocks,
-// an unfinished stair against the Hadish's platform. As built (the report's tentative plan): portico, hall of sixteen columns, an eastern room of four, small rooms, two guardrooms.
-import { Mesh, InstancedMesh, CylinderGeometry, Object3D } from 'three';
+// the Tachara's court, a front pieced together from two older palaces: guards from palace G's, tribute-bearers from another; the court's western wall in reused blocks, an unfinished stair against the Hadish's
+// platform. As built: only the open ground and the terrace's parapets. By the excavation report all of it (palace, court wall, stair) was put together after the fire of 330 BC (1953, pp. 43, 62, 279, 282); its front stands on
+// palace G, where it came from (p. 274, hadish-g.js). What stood on this ground before is unknown: an older level was found under it (p. 281, n. 19), perhaps the palace of Artaxerxes I.
+import { Mesh } from 'three';
 import { PH, hadishGroup, yC } from './hadish-plan.js';
 import { SB, rnd, vn } from './tachara-geo.js';
 import { HadishPanel, hadishAtlas } from './hadish-atlas.js';
 import { ReliefPanel, taAtlas } from './tachara-atlas.js';
 import { stone, ground, soil, casts, hook } from './hadish-stone.js';
-import { mudWall } from './hundred-walls.js';
-import { ceiling, parapet } from './hadish-hall.js';
-import { courses, wallBase } from './hadish-platform.js';
+import { wallBase } from './hadish-platform.js';
 import { gFront } from './hadish-g.js';
 import { seg, nearTo } from './hadish-stair.js';
 
@@ -19,19 +18,9 @@ const FX = (x, y, d) => [-28.25 - x, y, PH.n - d];   // along the front from its
 export function palaceH(era = 'today') {
   const C = era === 'complete', { site, g } = hadishGroup('hadish-h'), b = new SB(), fl = new SB(), rh = new HadishPanel(), rt = new ReliefPanel(), r = rnd(4.4), id = (s, y, d) => [s, y, d], T = (q, m, name) => { const o = new Mesh(q.build(), m); o.name = name; casts(o); hook(o); g.add(o); return o; };
   const patch = (u0, u1, v0, v1, H, st) => fl.at(id).grid((p, q) => { const u = u0 + (u1 - u0) * p, v = v0 + (v1 - v0) * q; return [u, H(u, v), v]; }, Math.ceil((u1 - u0) / st), Math.ceil((v1 - v0) / st), [0, 1, 0], 0.5, 0);
-  const mats = [hadishAtlas(era), taAtlas(era)];
+  const mats = C ? [] : [hadishAtlas(era), taAtlas(era)];
   if (C) {
-    const wall = new SB(), wood = new SB(), yb = 5.0, rt9 = 7.0; patch(-72, -31.3, -37, PH.edgeS - 0.1, () => yC + 0.02, 12); patch(-31.3, -28.05, -42, 14.2, () => yC + 0.02, 12); patch(-28.06, -25.9, -30.75, -27.4, () => yC + 0.02, 12);
-    courses(b, (x, y, d) => [-28.1 - x, y, PH.n - 0.3 - d], 37.4, yC - 0.3, PH.y, r, { C, hs: [0.9, 1.1] }); courses(b, (x, y, d) => [-65.5 - d, y, PH.n + x - 0.3], 38, yC - 0.3, PH.y, r, { C }); courses(b, (x, y, d) => [-65.5 + x, y, 15.35 + d], 35.4, yC - 0.3, PH.y, r, { C }); courses(b, (x, y, d) => [-30.15 + d, y, 15.35 - x], 36.5, yC - 0.3, PH.y, r, { C });
-    wall.box(-65.4, -30.2, PH.y - 0.2, PH.y, PH.n - 0.2, 15.3, {}); wall.box(-30.2, -28.08, PH.y - 0.2, PH.y, PH.n - 0.2, -21, {}); wall.box(-70.7, -65.4, yC, PH.y, -19.41, -10.51, {});
-    PH.walls.forEach((w, i) => mudWall(wall, w, { h: rt9, y0: PH.y, low: false, seed: i * 3 })); mudWall(wall, { ...PH.courtW, n: 1 }, { h: 3.6, y0: yC, low: false });
-    ceiling(wood, wall, [-63.6, -44.35, -7.3, 13.6], PH.y, yb, rt9, [9.45, 5.14, 0.87, -3.44]); ceiling(wood, wall, [-63.6, -37.35, -19.9, -9.0], PH.y, yb, rt9, [-13.66, -18.0]); ceiling(wood, wall, [-42.55, -31.75, 2.6, 13.55], PH.y, yb, rt9, [9.83, 6.26]); ceiling(wood, wall, [-42.55, -31.75, -7.25, 1.15], PH.y, 4.2, rt9, []); ceiling(wood, wall, [-35.45, -31.75, -17.55, -9.0], PH.y, 4.2, rt9, []); ceiling(wood, wall, [-68.95, -65.4, -17.55, -12.3], PH.y, 4.2, rt9, []);
-    parapet(wall, [-65.47, -30.18, -19.41, 15.33], PH.y + rt9); parapet(wall, [-70.7, -65.47, -19.41, -10.51], PH.y + rt9, 0.45, 'nsw');
-    // the stair at the north-western corner, up to the guardroom
-    for (let i = 0; i < 12; i++) b.at(id).box(-67.6, -65.75, yC - 0.2, yC + (i + 1) * 1.9 / 12, -23.6 + i * 0.34, i === 11 ? -17.5 : -23.6 + (i + 1) * 0.34, { id: r(), skip: '-y' });
-    T(wall, ground('plaster', { foot: PH.y, top: PH.y + rt9 }), 'hadish-h-walls'); T(wood, ground('beam', { color: 0xd8cfc6 }), 'hadish-h-ceiling');
-    const geo = new CylinderGeometry(0.24, 0.27, yb - 0.3, 24).translate(0, (yb - 0.3) / 2 + 0.05, 0), sh = new InstancedMesh(geo, ground('door'), PH.cols.length), o = new Object3D(), bs = new SB(); PH.cols.forEach(([u, v], i) => { o.position.set(u, PH.y, v); o.updateMatrix(); sh.setMatrixAt(i, o.matrix); bs.box(u - 0.55, u + 0.55, PH.y + yb - 0.27, PH.y + yb, v - 0.22, v + 0.22, { id: i * 0.05 }); }); sh.name = 'hadish-h-shafts'; g.add(sh); T(bs, ground('beam'), 'hadish-h-brackets');
-    for (const [u, v] of PH.cols) b.grid((s, t) => { const a = s * 6.2832; return [u + Math.cos(a) * 0.42 * Math.min(1, t * 2), PH.y + (t <= 0.5 ? 0.07 : 0.07 - (t - 0.5) * 0.14), v + Math.sin(a) * 0.42 * Math.min(1, t * 2)]; }, 24, 2, [0, 1, 0], 0.5, 0);
+    patch(-72, -31.3, -37, PH.edgeS - 0.1, () => yC + 0.02, 12); patch(-31.3, -28.05, -42, 14.2, () => yC + 0.02, 12); patch(-28.06, -25.9, -30.75, -27.4, () => yC + 0.02, 12);
   } else {
     patch(PH.edgeW2 + 0.3, -31.3, -37, PH.n - 0.3, (u, v) => yC + 0.035 + 0.06 * (vn(u * 0.3, v * 0.3, 1) - 0.5), 1.2); patch(-31.3, -28.05, -42, 14.2, (u, v) => yC + 0.035 + (v > PH.n ? 0.5 * s01(-22, -19, v) * s01(-28, -31.3, u) : 0), 1.1); patch(-72, -31.3, PH.n - 0.31, PH.edgeS - 0.1, (u, v) => yC + 0.035 + mound(u, v), 0.95);
     patch(-28.06, -25.9, -30.75, -27.4, (u, v) => yC + 0.035 + 0.04 * (vn(u, v, 1) - 0.5), 1);
@@ -48,7 +37,7 @@ export function palaceH(era = 'today') {
     wallBase(b, PH.courtW, [[-43.4, -41.4]], yC, r, { h: 0.45, lost: 0.45 });
     for (let i = 0; i < 60; i++) { const u = -66 + r() * 36, v = -30 + r() * 45, k = 0.12 + r() * r() * 0.4, y = yC + (v > PH.n && u < -31.3 ? mound(u, v) : 0); if (Math.abs(v - PH.n) < 1.2) continue; b.rock(u - k, u + k, y - 0.06, y + k * (0.6 + r() * 0.5), v - k * 0.7, v + k * 0.7, { id: r(), fin: 1.2, amp: k * 0.3, wear: 0.03, step: k * 0.8, seed: i * 1.7 }); }
   }
-  const m = T(b, stone({ fresh: C, seed: 6.2 }), 'hadish-h-stone'); hook(m, (q, s, cam) => { if (nearTo(cam, m, 100)) mats.forEach((a) => a.start()); });
+  if (!C) { const m = T(b, stone({ seed: 6.2 }), 'hadish-h-stone'); hook(m, (q, s, cam) => { if (nearTo(cam, m, 100)) mats.forEach((a) => a.start()); }); }
   if (rh.i.length) g.add(new Mesh(rh.build(), stone({ fresh: C, seed: 6.2, relief: mats[0] }))); if (rt.i.length) g.add(new Mesh(rt.build(), stone({ fresh: C, seed: 6.2, relief: mats[1] })));
   const f = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xe8dfd0 }) : soil()); f.name = 'hadish-h-ground'; hook(f); casts(f); g.add(f); site.userData.tris = b.tris + fl.tris; return site;
 }

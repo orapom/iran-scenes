@@ -195,10 +195,9 @@ cuneiform-like signs (or left blank, as the Apadana's central panel is); no text
 
 ## Site map
 
-`src/scenes/persepolis-site/sitemap.js` (format: `src/lib/sitemap/README.md`). It shows what stands **today**; the
-map library has no era of its own, so the complete state (`?era=complete`) uses the same map: its walls stand on the
-same plan, but the modern things on the map (the plaza's paving and shelter, the shelter roofs, the visitor buildings)
-are not there.
+`src/scenes/persepolis-site/sitemap.js` (format: `src/lib/sitemap/README.md`). One map for both
+states; since 23 Dec 2026 an area marked `era: 'today'` or `era: 'complete'` shows in that state only (modern things, what is later than the
+fire, what is gone), and ground nobody has dug says so in its name ("The complete state, dated").
 
 **The fit to the earth.** The scene's frame against OpenStreetMap: a least-squares turn and shift (no scaling) over
 11 corners. Result: scene (0, 0, 0), the Great Stairway's top landing, is at **29.936032 N, 52.888705 E**, and the
@@ -358,10 +357,85 @@ period, **A** our judgement. "Report": the 1953 excavation report (SOURCES.md, o
 | The other three towers' contents (a fragment of an ibex statue in the north-eastern one, not shown) | A | report p. 73 for the ibex | arms, mats, jars, by analogy |
 | Guards' house by the Treasury's street: a big vessel, perhaps for water, in the main room's corner; tall narrow-mouthed pots; canteens; a pitcher by the only latrine found at Persepolis, two low walls with two steps; a round stone slab nearly 1 m across, for grinding or pounding; iron scale armour; iron and bronze arrowheads; knives, a sickle, a spade; bridle bits; a socket stone for one single leaf turning inward | T | report pp. 207-210 | `garrison-house-inside.js`; our houses follow another, simpler plan, so the rooms are A |
 | Spears, shields, bow cases | T (carved), the racks A | the stairs' guards | racks and pegs |
-| The garrison's row of rooms, the Hall of Thirty-two Columns and the rooms east of the Unfinished Gate were only traced, not dug: their contents and even their use are unknown | unknown | report fig. 21 | sleeping rooms, kitchen, mill, arms, stores, benches: all A, of the kinds found in the guards' house |
+| The garrison's row of rooms, the Hall of Thirty-two Columns and the rooms east of the Unfinished Gate were dug after 1939 by the Iranian Antiquity Service; its finds are not in the report, so their contents and even their use are unknown to us | unknown | report p. 5 n. 27, fig. 21 | sleeping rooms, kitchen, mill, arms, stores, benches: all A, of the kinds found in the guards' house |
 | Clay sealings, tablets without writing | T | report pp. 73, 209 | left out: too small |
 | "Not a single receptacle indicating use as a lamp has been found at Persepolis" | T (negative) | report, note 169 | no lamps: torches on brackets (after the harem's wall sockets, P within the site), burning by day too where there is no window (A) |
 | Reed mats, wool blankets, sacks, baskets, pegs, plank doors, benches of mud brick in the quarters | A | benches of mud brick and mats laid in roofs are known on the site; nothing of these survives here | so |
+
+## The complete state, dated
+Checked on 23 Dec 2026 against the 1953 excavation report's own text, plan titles and keys ("p." below; SOURCES.md, oip68), and for the tombs the 1970 survey ("s. p.", oip70). Where another source is meant it is named.
+
+**The date: early 330 BC, the last months before the fire.** Why this one: the walls, rooms and doors we build from are the plans as the fire left them (the report calls its Treasury plan the building "as it was found by Alexander", p. 157), and only at
+that date can the works of all the kings stand side by side. An earlier date would need stages nobody has drawn (the Treasury of Darius with its western half, p. 42, is the one exception). What it means, building by building:
+- **Unfinished then, so unfinished here:** the Unfinished Gate (pp. 43, 130) and the tomb 500 m south of the terrace (p. 43; s. p. 107). How far the gate's brick walls had risen is not known (A).
+- **Altered by then, shown altered:** the Treasury in its third form, its western part razed for the harem, three porticoes and several doors walled up (pp. 42, 129, 200); the western stair of the palace of Darius with the carvings of Artaxerxes III (pp. 43, 224, 228); the
+  king's audience scenes in the Treasury and guards in their place on the Apadana's stairs (the 1953 report did not know yet that the scenes had been moved: Livius, page in `about.js`); Palace G with the front of Artaxerxes III (p. 274).
+- **Later than the fire, so not shown:** Palace H, the reused wall west of its court and its unfinished eastern stairs (pp. 43, 62, 279, 282), the pavilion below it (pp. 43, 62, 264; key of fig. 21: "U = post-Achaemenid pavilion?"), the hill of chips on Palace D (p. 269; the like one on G by analogy, A), foundations
+  of Islamic houses (pp. 55, 211 n. 76; not in today's state either), everything modern.
+- **Where the sources disagree.** Palace H's ground: the report calls its building later than the fire and a palace of Artaxerxes I on the spot "possible but undecided"; an older level lies below (p. 281 with n. 19). Livius takes the spot for the palace of
+  Artaxerxes I. Both can be true of two levels; no plan of the older one is known to us. So the ground stands open and is called unknown, and the front stands where the report's measurements put it, on Palace G. Hall of Thirty-two Columns and the start of the
+  Unfinished Gate: Artaxerxes III after Livius; the report names no king. The northern tomb: the survey gives it to Artaxerxes III and the southern to Artaxerxes II, "absolute proof is lacking" (s. p. 99; report p. 43).
+
+**What was dug, by the report (pp. 3-5, 130, 269, 274, 281).** Dug by the expedition of 1931-39: the main wing and west wing of the harem, most of the Gate of All Nations, the stairs of the Apadana and the Council Hall (Tripylon), the court between Apadana and Hundred Columns, the Treasury whole, the northern part of the harem, the portico of the Hundred
+Columns, the Apadana's north front and south, one tower of the eastern fortification with a house of the garrison, one bastion of the northern, the cistern to 24 m, parts of a group of buildings south of the terrace (fig. 14). Trenched before: the Hundred Columns (1877, no record of finds, p. 42). Only sounded: the walls round the court of the Hundred Columns, Palace D in one plot
+and some trenches, the southern edge of Palace G. After 1939, by the Iranian Antiquity Service: the garrison's row, the Hall of Thirty-two Columns, the rooms east of the Unfinished Gate, the gate's plan, the Army Road (p. 5 n. 27; the unshaded broken lines in the NORTH of fig. 21 are its survey, as the plan's title says; elsewhere broken lines are reconstruction). **Corrected here:** our notes had called those
+buildings "only traced, not dug"; they were dug, but their finds are not in the report we read.
+**Unknown ground, so named on the map:** the north-western quarter (never levelled, p. 61; no digging reported), the ground under Palace H, the building of Palace G, the yards between harem and fortification ("courtyards or gardens", p. 255), six of the seven eastern towers (mounds, p. 206), the low mounds 50-100 m west of the terrace (p. 55), two buildings under earth and most of the plain in the south, the town. Not on the map one by one: the bottom of the cistern, the drains' full course (p. 210), the terrace's fill.
+
+Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = shown today / as built. The names in code letters are the map's entries and the scene's parts; a star stands for a row of like ones.
+
+| Place | Map entries; parts | Then | Later, modern | T / C | Reason |
+|---|---|---|---|---|---|
+| Terrace wall | `terrace` `west-wall-n` `west-wall-s` `north-wall` `south-wall` `ne-bastion`; `front` | Darius I, his inscriptions on its southern face, pp. 39 f., 62 f. | some stones reused (p. 61); top courses set again | yes / yes | - |
+| Great Stairway | `great-stairway` `stair-foot` `stair-mid-n` `stair-mid-s` `stair-top`; `stair` `lamps` | Darius I, p. 40 (Terrace) | timber covers, rails, masts today | yes / yes | as built with torches (A) |
+| Fortification round the stairway up to the Gate | none | p. 64, broken lines of figs 21, 26; about 10 m over the edge; "its details are problematical" | gone | no / **no** | LARGE: open, see below |
+| Gate of All Nations | `gate` `gate-hall` `gate-west` `gate-east` `gate-south` `tank`; `gate` | Xerxes, p. 41; perhaps planned by Darius | boardwalks | yes / yes | - |
+| North-western quarter | `nw-quarter`; `front` | rock and earth never levelled, p. 61; perhaps a postern, p. 63 n. 4 | - | yes / yes | unknown ground, named so |
+| Rows of walls and stones there | `nw-traces` `nw-found-stones`; `court-things` | undated traces; finds set out by the excavators | modern setting | yes / no | undated: not rebuilt |
+| Courts and ways | `court-north` `court-east` `court-hundred` `court-wall` `army-road` `army-road-east` `road-rooms-n` `road-rooms-s` `court-fence` `north-street`; `court-things` `hundred-ground` `hundred-road` | with the buildings beside them, pp. 82, 130; avenue dug after 1939, p. 5 n. 27 | ropes, boards today | yes / yes | paving as built A |
+| Griffin capital, huts, northern roof | `griffin-capitals` `guard-hut-e` `north-roof`; `court-griffin` | the capital Achaemenid, never set up here | set up in modern times | yes / no | modern place |
+| Apadana | `apadana` `apadana-hall` `apadana-portico-*` `apadana-tower-*` `apadana-stores` `apadana-stair-*` `apadana-forecourt-w`; `apadana-platform` `apadana-north-stair` `apadana-east-stair` `apadana-columns` `apadana-ground` `apadana-hall` `apadana-inside` `apadana-stores-south` `apadana-stores-inside` `apadana-tower-stair` | Darius I to Xerxes, pp. 40 f., 70 | centre panels moved to the Treasury in antiquity (Livius) | yes / yes | the two porches at the edge: foundations only, plan unknown (p. 81), A |
+| Shelters | `apadana-shelter` `tripylon-shelter` `tachara-shelter` `plaza-shelter`; `tripylon-shelter` `court-tachara-shelter` `furniture` | - | modern | yes / no | modern |
+| Tripylon (Council Hall) | `tripylon` `tripylon-rooms` `tripylon-north-*` `tripylon-hall` `tripylon-south-*` `tripylon-courtyard`; `tripylon-ground` `tripylon-platform` `tripylon-stair` `tripylon-south` `tripylon-frames` `tripylon-columns` `tripylon-hall` `tripylon-inside` | end of Darius I or beginning of Xerxes, p. 40 | crude walls in one room, date unknown (p. 122): not shown | yes / yes | - |
+| Tachara (palace of Darius) | `tachara`; `tachara*` | Darius I and Xerxes, pp. 40 f., 223 | western stair: Artaxerxes III replaced or finished it, pp. 43, 228 | yes / yes | with that stair |
+| Hadish (palace of Xerxes) | `hadish` `hadish-*`; `hadish-ground` `hadish-platform` `hadish-stair` `hadish-eaststair` `hadish-south` `hadish-frames` `hadish-columns` `hadish-hall` `hadish-inside` | Xerxes, p. 41 | north-western corner cut or fallen when Palace H's stairs were made, p. 282 | yes / yes | as built whole |
+| Palace G | `palace-g`; `hadish-g` | front of Artaxerxes III, found again at Palace H, pp. 43, 274; an earlier building perhaps | hill of chips; walls restored by the excavators | yes / part | only platform and front; the building unknown. Missing: the small stair in the north-west with its two bulls (p. 274), whose parapet is itself a reused piece: its date is open |
+| Palace D | `palace-d`; `hadish-d` | no king can be named, p. 269 | hill of chips piled up after the fire, p. 269; footings restored | yes / yes | the plan by the report's suggestion (like the Tachara's), A, very low |
+| Palace H, its court wall and eastern stairs | `palace-h`; `hadish-h` | - | after the fire, before Islam, pp. 43, 279, 282 | yes / **no (since 23 Dec)** | stood whole here before |
+| Ground of the south-western corner | `sw-ground`; `hadish-h` | unknown; an older level, p. 281 n. 19 | - | no / ground only | unknown; the parapets by p. 62, fig. 21 |
+| Pavilion | `south-pavilion`; `south-houses-foot` | - | after the fortification had fallen, pp. 43, 62, 264 | yes / **no (since 23 Dec)** | twelve foundation slabs without bases (p. 264); we had sixteen with bases |
+| Southern fortification | `south-fort` `south-fort-sw` `south-inner-wall` `south-ledge`; `fort-south` `south-houses-foot` | with the terrace, from Darius I, pp. 40, 43, 62, 206 n. 1 | a low remnant south of the Treasury | remnant / **yes (since 23 Dec)** | line fig. 21; heights A. The service gate postulated in the south-east (p. 63) not built |
+| Yards inside it | `harem-yard-w` `harem-yard-s`; `hadish-south` | "courtyards or gardens", p. 255 | - | no / ground only | unknown |
+| Harem | `harem` `harem-north` `harem-west-corridor` `harem-room-*` `harem-main` `harem-main-*` `museum-court`; `treasury-walls` `treasury-hall` `treasury-inside` `treasury-frames` `treasury-ground` | Xerxes, pp. 42, 255 | one door blocked later in antiquity (p. 259) | yes / yes | - |
+| Museum | `museum` `museum-portico` `museum-hall`; `treasury-museum` | the harem's main wing | rebuilt 1931-32 as the expedition's house, pp. 3, 255 | yes / as the harem | one part, two states |
+| Rooms closing the street by the harem | none | after the Hundred Columns was well advanced; Achaemenid by its pots, p. 263, X' on fig. 21 | - | no / **no** | open, see below |
+| Treasury | `treasury` `treasury-*`; `treasury-columns` `treasury-relief` `treasury-stores` | Darius I, enlarged by him, third form under Xerxes, pp. 40-42, 200 | walls lowered and capped, p. 5 | yes / yes | third form; both audience reliefs here |
+| Hall of a Hundred Columns | `hundred-*`; `hundred-*` | Xerxes to Artaxerxes I, pp. 42, 129 | trenched 1877; one column set up again | yes / yes | - |
+| Unfinished Gate | `unfinished-gate`; `hundred-gate` | never finished, pp. 43, 130; Livius: begun by Artaxerxes III | - | yes / unfinished | - |
+| Garrison's row, Hall of Thirty-two Columns, rooms east of the gate | `garrison` `garrison-*` `hall-32` `hall-32-portico`; `garrison-*` | no king in the report; Livius: the hall Artaxerxes III | dug after 1939, p. 5 n. 27; footings restored | yes / yes | their finds not read |
+| Guards' houses by the Treasury | `garrison-house` `east-street`; `fort-east-ground` `fort-east-house-inside` | first ones with the wall, Darius I; the house we follow lies over them, later but Achaemenid, pp. 207-210 | footings restored | yes / yes | - |
+| Eastern fortification | `east-fort` `east-tower-*` `east-moat`; `fort-east` | Darius I, pp. 40, 206-211 | one tower dug, six are mounds; western faces set up again | yes / yes | moat not built (p. 211); the gate toward the tombs is ours (A) |
+| Stone wall at the mountain's foot | `east-stone-wall`; `fort-east` | - | modern facing | yes / no | modern |
+| Northern fortification | `north-fort` `north-bastion` `north-fort-rooms`; `fort-north` | Darius I; tablets of 509-494 BC stored there later, pp. 40-42 | one bastion dug | yes / yes | - |
+| Wall over the mountain, the slope | `mountain-wall` `mountain`; `mount-wall` `tomb-land` `tomb-rocks` `ground` | part of the defences, p. 62; date as the terrace's, not proved | mounds | yes / yes | - |
+| Cistern | `cistern`; `court-cistern` | perhaps Darius I, pp. 40, 212 | grating today | yes / yes | - |
+| Southern tomb | `tomb-south` `tomb-south-*`; `tomb-face` `tomb-court` `tomb-crypt` `tomb-door` `tomb-fittings` | Artaxerxes II, usually, p. 43; s. p. 99 | - | yes / yes | - |
+| Northern tomb, its platform and building | `tomb-north` `tomb-north-*` `tomb-platform`; `tomb-platform` | Artaxerxes III, most probably, p. 43; s. pp. 102, 105 | footings restored | yes / yes | the building uncovered by the Iranian excavators, its use and date by its place only |
+| Unfinished tomb | `tomb-unfinished`; `tomb-quarry` | Darius III, p. 43; s. p. 107 | - | yes / unfinished | same in both |
+| Hall on the southern plain | `south-3`; `south-houses-hall` | Darius I or early Xerxes by its red floors, p. 55, fig. 14 | footings restored | yes / yes | sixteen columns and three porticoes since 23 Dec (we had twelve and none); its court with the stepped parapets and the buildings north of it on fig. 14: open |
+| Other buildings there | `south-1` `south-2` `south-4`; `south-houses-stores` `south-houses-house` `south-houses-pavilion` | dug later; no report read: **date unknown**. Kept because the report gives the area to Darius and Xerxes (p. 55) | footings restored | yes / yes | named so on the map |
+| Buildings under earth there | `south-5` `south-6` | unknown | not dug | no / no | unknown |
+| Plain west of the terrace | `plaza` `avenue` `forecourt-n` `forecourt-s` `west-road` `photo-spot`; `ground` `town` `trees` `people` | unknown; low mounds, p. 55 | all modern | yes / bare plain | the emptiness is not knowledge: a label says so |
+| Visitors' and other buildings of today | `visitor-*` `ticket-office` `hotel` `hotel-garden` `show-stand` `west-pavilion` `office-*` `car-shed` `south-yard` `south-old-wall` `south-garden` `south-pool` `south-grove` `south-gateway`; `west-today` `south-today` | - | modern | yes / no | modern |
+| Tent city and its woods | `tent-*` `pine-wood-*`; `west-tent-city` `west-woods` | - | 1971 | yes / no | modern |
+| Paths | `osm-*` | the ways of that time are unknown | visitors' paths | yes / no | modern |
+| People as built | `asbuilt-people` | dress by the carvings, places ours | - | no / yes | A |
+
+**Open, too large for this round** (in the order that matters):
+1. The fortification round the Great Stairway: fig. 21 and p. 64 draw thick walls on both sides of the landing up to the Gate and along the edge north and south of it. It would change the opening view of the complete state altogether (the Gate would show only between walls). The owner should see a trial first.
+2. The two rooms that closed the northern end of the street between harem and Treasury (p. 263): the way we walk there would be shut.
+3. The rest of fig. 14 on the southern plain: the court with stepped parapets, its four stairs, the porticoed building north of it.
+4. The stair with two bulls at Palace G; the moat; the service gate in the south-east (our slope is too high there); the dates of the three other southern houses (a report on them is wanted).
 
 ## In the real place, not here yet
 Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap and the excavation report's plan of the whole terrace (fig. 21) laid over the scene: 82 places were missing or only stood in for. Most were built the same day
@@ -370,6 +444,7 @@ Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap 
 Where | What | Why, source
 ---|---|---
 Terrace, east | the moat behind the fortification with its retaining wall; towers 1, 2 and 7; the rock scarp in the north-east (8 m high on the report's contours) | they would cut the published slope of the tombs; the report, figs 21, 82
+Great Stairway, as built | the fortification round it up to the Gate | large, see "The complete state, dated"; p. 64, figs 21, 26
 Terrace, south | the bastion that runs south under today's yard | only its two sides are drawn, fig. 21
 Under the terrace | the drains and tunnels, open here and there | the report's figs 21, 82; only one grated pit and one covered drain are shown
 Southern plain | two or three more buildings further west (OpenStreetMap's outlines, marks in the grass) | no walls to trace

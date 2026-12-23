@@ -71,6 +71,7 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | fires and lamps beyond the shader's slots | `lamp-pool.js`, `fire.js` | the nearest to the eye are worked out, fading in and out |
 | debug camera | `fly.js` | `?fly=1` free camera |
 | scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
+| the southern fortification as built | `south-fort.js` | the line of the excavation report's fig. 21; heights ours |
 | the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |
 | round the terrace | `south-houses*.js`, `mountain-wall.js`, `south-today.js`, `west-today.js`, `tent-city.js`, `pine-woods.js`, `around-soil.js`, `kit.js`, `around.js` | traced on the satellite; today's buildings plain |
 
@@ -86,7 +87,9 @@ Apadana's night has no night photo to check against.
 ## Eras
 `today` / `complete` (the era switch or `?era=complete`), same camera for both.
 - **today:** the ruin as it stands, with timber step covers, paving, rails, lamps and visitors.
-- **complete (as built):** so far the west front, the Great Stairway and the Gate of All Nations: whole courses and
+- **complete (as built): early 330 BC, the last months before the fire.** The plans we build from are the buildings as the fire left them, and only then did the works of all the kings stand together. So the Unfinished Gate and the unfinished tomb are
+  unfinished, the Treasury has its third form, the palace of Darius the stair of Artaxerxes III; Palace H and the pavilion below it are left out, because the excavation report believes them later than the fire, and the southern fortification stands in the pavilion's place.
+  The date of every building, with its page, and what is still open: NOTES.md, "The complete state, dated". First built were the west front, the Great Stairway and the Gate of All Nations: whole courses and
   merlon parapets, sharp steps, the roofed gate hall with plastered mud-brick walls, timber ceiling, open doors, a glazed
   frieze, whole colossi with heads, torches and braziers at night. Evidence: the 1953 excavation report's plans and
   elevations (measured), excavated traces (footings, pivot stones, fallen merlons), and analogy for the rest (painted
@@ -94,6 +97,7 @@ Apadana's night has no night photo to check against.
   `PLAN.md` "Complete west". The palaces, the Treasury and the harem are built whole too, painted, furnished and peopled (NOTES.md, "Paint, furniture and people").
 
 ## Known gaps
+- The complete state lacks the fortification round the Great Stairway up to the Gate (report p. 64, fig. 26): it would change the opening view, so it waits for a decision (NOTES.md, "The complete state, dated").
 - What of the real place is not here yet: NOTES.md, "In the real place, not here yet".
 - Frame time over budget at the desktop default view (see below), mostly the mountain's shader.
 - Colossi (both eras): stand like free statues on narrow plinths instead of carved from the jamb's block; bodies thin,

@@ -3,7 +3,7 @@
 // plaster, bronze braziers in the court, the portico and the hall (analogy with the gate's; no fitting survives).
 import { Mesh, MeshStandardMaterial, CylinderGeometry, BoxGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { HD, PH, COLS, hadishGroup, yC, yF, yS } from './hadish-plan.js';
+import { HD, COLS, hadishGroup, yC, yF, yS } from './hadish-plan.js';
 import { SB, rnd, vn } from './tachara-geo.js';
 import { toSite } from './frame.js';
 import { stone, ground, soil, lit, casts, hook, hdU, NLD } from './hadish-stone.js';
@@ -38,7 +38,7 @@ function fittings(g) {
   hdU.taLc.value.set(1.0, 0.56, 0.25); const q = new Mesh(merge(fx), lit(taPlain(0x8f8c84, 0.6))); q.userData.noCollide = true; q.name = 'hadish-floodlights'; g.add(q);
 }
 function fires(g, site) {
-  const at = [[-3.8, yF, -21.6], [3.8, yF, -21.6], [-3.79, yF, -3.79], [3.79, yF, 3.79], [3.79, yF, -3.79], [-3.79, yF, 3.79], [0, yF, -40], [-20.8, yF, 0], [-50.2, PH.y, -11.4], [52.5, yC + 0.06, -9.9]], S = 0.8, met = [], fl = [], w = [];
+  const at = [[-3.8, yF, -21.6], [3.8, yF, -21.6], [-3.79, yF, -3.79], [3.79, yF, 3.79], [3.79, yF, -3.79], [-3.79, yF, 3.79], [0, yF, -40], [-20.8, yF, 0], [-44, yC + 0.03, -26], [52.5, yC + 0.06, -9.9]], S = 0.8, met = [], fl = [], w = [];
   at.forEach(([u, y, v], i) => { for (let k = 0; k < 3; k++) { const a = k * 2.094; met.push(new CylinderGeometry(0.02, 0.03, S, 5).translate(0, S / 2, 0).rotateZ(0.14).rotateY(a).translate(u + Math.cos(a) * 0.13, y, v - Math.sin(a) * 0.13)); } met.push(new CylinderGeometry(0.33, 0.14, 0.22, 16, 1, true).translate(u, y + S + 0.07, v), new CylinderGeometry(0.34, 0.34, 0.03, 16).translate(u, y + S + 0.16, v));
     fl.push({ x: u, y: y + S + 0.13, z: v }); const p = Pt(u, y + S + 0.5, v); w.push(p); hdU.taLp.value[i].set(p.x, p.y, p.z, 11); hdU.taLd.value[i].set(0, 1, 0, -2); });
   hdU.taLc.value.set(1.0, 0.52, 0.22); const m = new Mesh(merge(met), lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); m.name = 'hadish-braziers'; g.add(m);
