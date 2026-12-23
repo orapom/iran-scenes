@@ -18,9 +18,15 @@
 //     bright teeth of glass; `crisp` (0): 0-1, evens the glass within each figure and rounds the bands, so that the pattern reads; stars are cut as raised points, hexagons filled with small dim facets; `frameW`: the lines' width
 //   const m = mirrorMaterial(S, { cut: 0.075 });   real cut glass (mirror-cut.js, which lists its options): every triangle a low pyramid of three plane
 //     mirrors, each with its own sharp scrap of the room, between dark cames; for walls and vaults one can stand close to
+//   any of the above with contrast: 2.1, calm: 0.7   so that the pattern reads at once and not the single panes (mirror-tone.js); the wall keeps its mean
+//     brightness, near and far. `contrast` (1): the power the drawn sheet's tones (`map`), or the figures of `strap`, are raised to; `calm` (0): 0-1, how
+//     far the panes' random tones are evened out (their leaning is `tilt`: less of it is calmer too, but the wall then mirrors less of the room and dims by some percent); `pieces` (0): 0-1, with a `map` of flat-toned pieces: each drawn piece leans and flashes
+//     as one pane (every piece needs a tone of its own: a ground of one tone would become one great pane); `mirrors` (0): 0-1, with `pieces`: each
+//     piece shows its own sharp scrap of the hall instead of a blurred one, `room` as for `cut`; `edge` (0): 0-1, with a `map`: the ground edges of the glass beside the cames, bright on one side, dim on the other
 import { MeshStandardMaterial, Color, Group, Mesh, PlaneGeometry, BoxGeometry } from 'three';
 import { shrineShared } from './context.js';
-import { cutMirror } from './mirror-cut.js';
+import { ROOM, cutMirror, cutRoom } from './mirror-cut.js';
+import { TONE_HEAD, edgeGlsl, evenGain, mirrorsGlsl, pieceGlsl, raise, toneGains, toneGlsl } from './mirror-tone.js';
 
 export const meta = {
   id: 'shared/mirror-mosaic', name: { fa: 'آینه‌کاری', en: 'Mirror mosaic' },
@@ -35,13 +41,20 @@ export function mirrorMaterial(S, o = {}) {
   m.userData.shrineEnv = !!o.outdoor; m.userData.envDay = o.env ?? 1.3; m.userData.envNight = o.envNight ?? 1.3;   // indoors it keeps the room's own light, day and night
   const F = (o.facet ?? 0.035).toFixed(4), C = (o.cell ?? 0.42).toFixed(3), line = (o.line ?? 0.022).toFixed(3);
   const plaster = new Color(o.frameCol ?? o.plaster ?? '#c9c6bd'), gold = o.gold ? new Color(o.gold) : null;
+  // evened panes: the random number behind their tone pulled toward its middle, and the mean given back
+  const calm = o.glass ? o.calm ?? 0 : 0, con = o.contrast ?? 1, onMap = con !== 1 || !!o.pieces || !!o.edge, glassy = o.glass && o.pieces && o.mirrors, Z = calm ? 'mZ' : 'mFac.z', low = o.low ?? 0.5, dep = o.depth ?? 0;
+  const even = calm ? evenGain((z) => (low + (1.05 - low) * z) * (1 - dep + dep * (0.12 + 1.1 * z * z) * 0.8), calm) : 1;
+  // shares of a wall of `strap`: bands, stars, hexagons, small triangles
+  const figs = o.strap && con !== 1 ? (() => { const c = o.crisp ?? 0, h = o.hexTone ?? 0.62, a = [1.22, 1.1, h, 0.4], b = [1.0, 0.83, h * 0.68, 0.2]; return raise(a.map((v, i) => v + (b[i] - v) * c), [0.35, 0.216, 0.283, 0.017], con); })() : null;
   m.onBeforeCompile = (sh) => {
+    if (glassy) { sh.uniforms.uCmN = { value: S.U.noise }; }
+    const tone = (con !== 1 || o.pieces) && m.map ? toneGains(m.map, con) : null; if (tone) { sh.uniforms.mtMean = { value: tone.mean }; sh.uniforms.mtG = { value: tone.gains }; sh.uniforms.mtF = { value: tone.flash }; }
     sh.uniforms.uPlaster = { value: plaster }; sh.uniforms.uGlow = S.U.uGlow; sh.uniforms.uLamp = S.U.uLamp;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvWn = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform vec3 uPlaster, uGlow; uniform float uLamp; varying vec3 vWp; varying vec3 vWn; vec3 mFac = vec3(0.5); float mLine = 0.0; float mSeam = 0.0, mGlint = 0.0;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
+        uniform vec3 uPlaster, uGlow; uniform float uLamp; varying vec3 vWp; varying vec3 vWn; vec3 mFac = vec3(0.5); float mLine = 0.0; float mSeam = 0.0, mGlint = 0.0;${onMap ? '\n        ' + TONE_HEAD : ''}${calm ? ' float mZ = 0.5;' : ''}${o.pieces ? ' float mPk = 0.0;' : ''}${glassy ? `\n        uniform sampler2D uCmN;\n${cutRoom({ ...ROOM, ...(o.room || {}) })}` : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>${tone && con !== 1 ? toneGlsl(con) : ''}${o.edge ? edgeGlsl(o.edge) : ''}
         {
           vec3 aw = abs(normalize(vWn));
           vec2 p = (aw.x > aw.y && aw.x > aw.z) ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
@@ -60,17 +73,19 @@ export function mirrorMaterial(S, o = {}) {
             float kReg = sStar < 0.0 ? 1.0 : (sHex < 0.0 ? 2.0 : (sTri < 0.0 ? 3.0 : 0.0)), kEdge = min(abs(sStar), min(abs(sHex), abs(sTri)));
             float kgp = length(fwidth(kp)), kk = 1.0 - smoothstep(0.05, 0.25, kgp); if (kReg == 1.0 || kReg == 3.0) id = mix(id, vec3(kid * 3.0 + (kReg == 3.0 ? 40.0 : 0.0), kr6 + (kf > 0.0 ? 9.0 : 0.0) + 0.5), step(0.4, kk));` : ''}
             mFac = fract(sin(vec3(dot(id, vec3(12.99, 78.23, 3.71)), dot(id, vec3(39.35, 11.13, 7.13)), dot(id, vec3(73.1, 27.9, 1.93)))) * 43758.55);
+            ${o.pieces ? (tone ? pieceGlsl(o.pieces) : 'float mPc = 1.0;') : ''}${calm ? `mZ = mix(mFac.z, 0.5, ${calm.toFixed(3)}); diffuseColor.rgb *= ${even.toFixed(4)};` : ''}
             vec3 vw = normalize(cameraPosition - vWp); float sw = fract(mFac.x * 7.0 + dot(vw, vec3(2.3, 3.1, 2.7)) * (1.0 + mFac.y));
-            mGlint = smoothstep(${(1 - 0.16 * (o.glint ?? 1)).toFixed(3)}, 1.0, sw) * (0.4 + 0.6 * mFac.z);
+            mGlint = smoothstep(${(1 - 0.16 * (o.glint ?? 1)).toFixed(3)}, 1.0, sw) * (0.4 + 0.6 * mFac.z)${o.pieces ? ' * mPc' : ''};
             // tone: facet by facet, and broad slow changes of light over the wall; some glass leans to blue, some to warm
             float br = 0.5 + 0.5 * sin(p.x * 1.7 + 2.0 * sin(p.y * 0.9)) * sin(p.y * 1.3 + 1.6 * sin(p.x * 0.7));
-            diffuseColor.rgb *= mix(${(o.low ?? 0.5).toFixed(2)}, 1.05, mFac.z) * mix(0.72, 1.12, br) * (1.0 - ${(o.salt ?? 0.45).toFixed(2)} * step(mFac.y, 0.1)) * mix(vec3(0.90, 0.97, 1.10), vec3(1.08, 1.0, 0.86), mFac.x);
+            diffuseColor.rgb *= mix(${(o.low ?? 0.5).toFixed(2)}, 1.05, ${Z}) * mix(0.72, 1.12, br)${calm ? ` * ${(1 - (o.salt ?? 0.45) * 0.1 * calm).toFixed(4)}` : ''} * (1.0 - ${((o.salt ?? 0.45) * (1 - calm)).toFixed(2)} * step(mFac.y, 0.1)) * mix(vec3(0.90, 0.97, 1.10), vec3(1.08, 1.0, 0.86), mFac.x);
             ${o.depth ? `{ float ed = min(min(min(ff.x, 1.0 - ff.x), min(ff.y, 1.0 - ff.y)), 0.7071 * (dg < 0.5 ? abs(ff.x - ff.y) : abs(ff.x + ff.y - 1.0))), gw = fw / fs;
-              float cut = smoothstep(0.03, 0.03 + max(0.05, gw), ed); diffuseColor.rgb *= mix(1.0, (0.12 + 1.1 * mFac.z * mFac.z) * mix(0.25, 1.0, cut), ${o.depth.toFixed(2)}); mGlint *= cut; }` : ''}
+              float cut = smoothstep(0.03, 0.03 + max(0.05, gw), ed); diffuseColor.rgb *= mix(1.0, (0.12 + 1.1 * ${Z} * ${Z}) * mix(0.25, 1.0, cut), ${o.depth.toFixed(2)}); mGlint *= cut; }` : ''}
             ${o.strap ? `diffuseColor.rgb *= mix(1.0, kReg < 0.5 ? 1.22 : (kReg < 1.5 ? 1.1 : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} : 0.4)), kk);
             mLine = (1.0 - smoothstep(${(o.frameW ?? 0.012).toFixed(3)}, ${(o.frameW ?? 0.012).toFixed(3)} + kgp * 1.2, kEdge)) * (1.0 - smoothstep(0.04, 0.2, kgp));` : ''}
             ${o.strap && o.crisp ? `{ float kt = kReg < 0.5 ? mix(0.74, 1.18, smoothstep(0.0, 0.05, kEdge)) * (0.86 + 0.2 * mFac.z) : (kReg < 1.5 ? 0.45 + 0.75 * mFac.z : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} * (0.35 + 1.0 * mFac.z * mFac.z) : 0.2));
               diffuseColor.rgb = mix(diffuseColor.rgb, kBase * kt, ${o.crisp.toFixed(2)} * kk); mGlint *= mix(1.0, kReg < 0.5 ? 0.5 : 0.8, ${o.crisp.toFixed(2)} * kk); }` : ''}
+            ${figs ? `diffuseColor.rgb *= mix(1.0, kReg < 0.5 ? ${figs[0].toFixed(3)} : (kReg < 1.5 ? ${figs[1].toFixed(3)} : (kReg < 2.5 ? ${figs[2].toFixed(3)} : ${figs[3].toFixed(3)})), kk);` : ''}
             ${gold ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${gold.r.toFixed(3)}, ${gold.g.toFixed(3)}, ${gold.b.toFixed(3)}), step(0.8, mFac.y) * 0.75);` : ''}
             ${o.frame ? `vec2 hp = p / ${o.frame.toFixed(3)}; const vec2 hs = vec2(1.0, 1.7320508); vec2 ha = mod(hp, hs) - hs * 0.5, hb = mod(hp + hs * 0.5, hs) - hs * 0.5, hq = dot(ha, ha) < dot(hb, hb) ? ha : hb;
             float an = atan(hq.y, hq.x), rr = length(hq), af = abs(mod(an, 1.0471976) - 0.5235988); vec2 sp = rr * vec2(cos(af), sin(af)), tA = vec2(0.27, 0.0), tB = 0.46 * vec2(0.8660254, 0.5), te = normalize(tB - tA);
@@ -114,11 +129,11 @@ export function mirrorMaterial(S, o = {}) {
       .replace('#include <emissivemap_fragment>', o.glass ? `#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * mGlint * (1.0 - mLine) * ${(o.flash ?? 0.9).toFixed(2)} * envMapIntensity + diffuseColor.rgb * ${(o.glow ?? 0).toFixed(3)} * envMapIntensity;` : '#include <emissivemap_fragment>')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.85, mLine);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, mLine);')
-      .replace('#include <opaque_fragment>', `diffuseColor.rgb = mix(diffuseColor.rgb, uPlaster, mLine);
+      .replace('#include <opaque_fragment>', `${glassy ? mirrorsGlsl(o.mirrors, o.tilt ?? 0.55) + '\n        ' : ''}diffuseColor.rgb = mix(diffuseColor.rgb, uPlaster, mLine);
         outgoingLight = mix(outgoingLight, uPlaster * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + 0.18 * vec3(0.9)) , mLine * 0.85);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}${o.depth ? `-depth${o.depth}` : ''}${o.crisp ? `-crisp${o.crisp}` : ''}` : ''}`;
+  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}${o.depth ? `-depth${o.depth}` : ''}${o.crisp ? `-crisp${o.crisp}` : ''}` : ''}${calm ? `-calm${calm}` : ''}${onMap ? `-tone${con}-${o.pieces ?? 0}-${o.edge ?? 0}-${!!m.map}` : ''}${glassy ? `-mirrors${o.mirrors}${JSON.stringify(o.room ?? '')}` : ''}`;
   return m;
 }
 

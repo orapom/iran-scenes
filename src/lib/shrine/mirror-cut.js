@@ -9,17 +9,9 @@
 //     room: { wall, dark, floor, gold, lamp, window, accent } colours of what it mirrors (sRGB); a `map` on the material multiplies the glass
 import { MeshStandardMaterial, Color } from 'three';
 export const ROOM = { wall: '#d6cbb8', dark: '#2a2520', floor: '#6a4c3c', gold: '#b48a4a', lamp: '#fff0d2', window: '#dfeaf5', accent: '#5d7472' };
-export function cutMirror(S, o = {}) {
-  const f = (v) => Number(v).toFixed(5), v3 = (c) => `vec3(${new Color(c).toArray().map((v) => v.toFixed(4)).join(', ')})`, R = { ...ROOM, ...(o.room || {}) }, s = o.cut;
-  const m = new MeshStandardMaterial({ color: new Color(o.tint ?? '#e9ecea'), metalness: 1, roughness: o.rough ?? 0.1, envMap: o.outdoor ? S.env.night : S.env.room, envMapIntensity: o.env ?? 1 });
-  m.userData.shrineEnv = !!o.outdoor; m.userData.envDay = o.env ?? 1; m.userData.envNight = o.envNight ?? 1;
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uLamp = S.U.uLamp; sh.uniforms.uCmN = { value: S.U.noise };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = mat3(modelMatrix) * objectNormal;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vWn = mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal;\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform float uLamp; uniform sampler2D uCmN; varying vec3 vWp; varying vec3 vWn; vec3 cmL = vec3(0.0); float cmLine = 0.0;
-        vec3 cmH(vec3 q) { return fract(sin(vec3(dot(q, vec3(12.99, 78.23, 3.71)), dot(q, vec3(39.35, 11.13, 7.13)), dot(q, vec3(73.1, 27.9, 1.93)))) * 43758.55); }
+const v3 = (c) => `vec3(${new Color(c).toArray().map((v) => v.toFixed(4)).join(', ')})`;
+// GLSL: `cmRoom(direction)`, the light of a mirror-lined hall that way; needs `uniform float uLamp; uniform sampler2D uCmN` (S.U.noise)
+export const cutRoom = (R = ROOM) => `        vec3 cmH(vec3 q) { return fract(sin(vec3(dot(q, vec3(12.99, 78.23, 3.71)), dot(q, vec3(39.35, 11.13, 7.13)), dot(q, vec3(73.1, 27.9, 1.93)))) * 43758.55); }
         // the hall round about, by direction: carpet, a dado, arched bays by turns pale, dark and gilded, windows, and lamps in rings under a pale vault
         vec3 cmRoom(vec3 d) {
           float az = atan(d.z, d.x) * 2.5464791 + 0.3, el = d.y, b = floor(az), u = az - b - 0.5; vec3 h = cmH(vec3(b, 3.0, 5.0)); float arch = 0.46 - 0.9 * u * u * (1.0 + abs(u));
@@ -34,7 +26,18 @@ export function cutMirror(S, o = {}) {
           vec3 fl = mix(${v3(R.floor)}, ${v3(R.wall)} * 0.5, smoothstep(0.45, 0.62, t1.g)) * (0.9 + 0.7 * smoothstep(-0.9, -0.2, el)); // carpets and trodden stone
           c = mix(c, fl, smoothstep(-0.24, -0.3, el)); c *= 0.75 + 2.1 * t1.b * (0.35 + 1.1 * t2.r * t2.r);
           vec2 lq = vec2(az * 5.0, (el - 0.5) * 12.0), lc = fract(lq) - 0.5; float ring = smoothstep(0.26, 0.36, el) * smoothstep(0.8, 0.66, el) * step(0.36, cmH(vec3(floor(az * 0.9), 2.0, 1.0)).x);
-          c += ${v3(R.lamp)} * (mix(5.0, 8.0, uLamp) * ring * smoothstep(0.36, 0.08, length(lc)) + 0.4 * ring); return c; }`)
+          c += ${v3(R.lamp)} * (mix(5.0, 8.0, uLamp) * ring * smoothstep(0.36, 0.08, length(lc)) + 0.4 * ring); return c; }`;
+export function cutMirror(S, o = {}) {
+  const f = (v) => Number(v).toFixed(5), R = { ...ROOM, ...(o.room || {}) }, s = o.cut;
+  const m = new MeshStandardMaterial({ color: new Color(o.tint ?? '#e9ecea'), metalness: 1, roughness: o.rough ?? 0.1, envMap: o.outdoor ? S.env.night : S.env.room, envMapIntensity: o.env ?? 1 });
+  m.userData.shrineEnv = !!o.outdoor; m.userData.envDay = o.env ?? 1; m.userData.envNight = o.envNight ?? 1;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uLamp = S.U.uLamp; sh.uniforms.uCmN = { value: S.U.noise };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = mat3(modelMatrix) * objectNormal;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vWn = mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal;\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        uniform float uLamp; uniform sampler2D uCmN; varying vec3 vWp; varying vec3 vWn; vec3 cmL = vec3(0.0); float cmLine = 0.0;
+${cutRoom(R)}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { vec3 N = normalize(vWn), V = normalize(vWp - cameraPosition); if (dot(N, V) > 0.0) N = -N; vec3 aw = abs(N), ta, tb; vec2 p;
           if (aw.x > aw.y && aw.x > aw.z) { p = vWp.zy; ta = vec3(0.0, 0.0, 1.0); tb = vec3(0.0, 1.0, 0.0); } else if (aw.y > aw.z) { p = vWp.xz; ta = vec3(1.0, 0.0, 0.0); tb = vec3(0.0, 0.0, 1.0); } else { p = vWp.xy; ta = vec3(1.0, 0.0, 0.0); tb = vec3(0.0, 1.0, 0.0); }
