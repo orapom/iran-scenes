@@ -41,6 +41,7 @@ site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 
 | 28 rooms in the outer row of the first stage, an inner row walled up when the stages rose, Temple B of Inshushinak entered from outside on the south-east, the older Temple A opening on the former court | found (excavation plan, encyclopaedia articles); each room's place is read off the plan |
 | Which rooms were storerooms, the places of the stairs down into them, doors between short rooms, 4 m ceilings, what lies in them | storerooms reached by stairs from the terrace, with grain, timber, pottery, ornaments and door leaves, are reported; which room had what is **inferred** |
 | Benches, mats, jars, ovens and awnings in temples and palaces | **inferred** |
+| White bands round doorways, footings of fired brick, eaves round the palace courts, upper rooms and gear on the roofs, looms, querns and stores in the courts | **inferred**; the like is known from towns of this age in the region |
 | A row of fire bowls along the foot of every stage | **inferred** |
 | How the height is shared among stages 2-5; crenels; gutters' form | **inferred** |
 | Only the south-west side leads on above the first terrace | reported; the inner stairs circling SW → SE → NE to the top are **inferred** |
@@ -64,6 +65,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `erosion.js` (rain run down the mound), `torn.js`, `loose-bricks.js` |
 | ziggurat complete, guardians | `ziggurat-complete.js`, `visitors.js` (posts, lines, grilles today), `guardians.js` (bodies modelled as one skin by `skin.js`) |
 | shared measures of both | `ziggurat-measures.js` |
+| looms, querns, shelters in the courts; upper rooms and gear on the roofs | `household.js` |
 | the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |
 | the Dez river and its woods | `river.js` |
 | courts, platforms, reservoir; round altars; jars | `courts.js`, `altar.js`, `vessels.js` |

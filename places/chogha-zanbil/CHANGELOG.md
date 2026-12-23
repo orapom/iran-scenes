@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 28: life in the palaces and on the roofs; the north-west skyline as in r27
+- `complete`: palaces and temples have white bands round the doorways that give on the open, brick sills, a footing of fired brick, shallow buttresses in the courts too, and eaves of palm beams, reed and mud round the palace courts. Upper rooms, mats, jars, reed bundles and shelters stand on the palaces' roofs; looms with clay weights, querns, straw, jars and mats in their courts (`household.js`, all inferred), with people at work.
+- `complete`: the bull's neck is a quarter thicker and its hump runs out into it (museum photo); the griffin's wing is one bent sheet with cut feathers instead of slats; tents of dark goat hair in sewn strips on round poles; people talk, fold their arms and carry bags, four variants of each.
+- `complete`: the ziggurat's brick no longer turns to level streaks at a distance.
+- `today`: the brickwork north-west of the south-west stair is 1 to 3 m lower and steps down as in r27 (NOTES.md); the plastered block over the stair is narrower, lower and uneven; no stump of the temenos stands before the photo's camera any more; more broken brick on the plain; fainter joints on the wall tops.
+- Reviewed by: independent Opus review of pass 27 (`reviews/2026-12-23-opus-after-pass27.md`): findings 1, 3 and 7 done, 6 and 8 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 15 to 16): `today` least 9.0, median 14.6 ms; `complete` 7.4 and 11.0; above the 6 ms aimed at. A shelter was taken out of the courts after that run; only one court was looked at again.
+- Left: the ring wall's opening seen in r27 and r41 (2); the stair's dark slot (4); the palaces' and temples' stumps, still soft (5); paving sunk in earth (6); fuller rooms; the tomb vault's courses at the crown; the marks on the plan listed by this review (x 596 z -461; x 567 z -306; x 236 to 242 z -18 to -5).
+
 ## 2026-12-23: pass 27: the outline of r27, solved from the photo; brick to the foot of every wall
 - `today`: the camera of r27 was solved from ten corners of the brickwork (NOTES.md#today), and the mound cut to that photo's outline: the saddle between the two tops is about 1.5 m deeper, the crest up to 1.4 m lower. Before, both had been set by eye.
 - `today`: the block of brick left of the south-west stair's head stands about 3 m further forward and 2.3 m lower (front at 32.1, top 20.8 m) and the plastered mud behind it 1.2 m further back and 0.8 m higher (23.9 to 24.1 m): where the sight lines of r27 and w39 cross. The mud now stands clear above the brick, as in both photos.

@@ -191,3 +191,9 @@ r18: amber light on whole terraces, ring wall and mound dark. It is probably the
 
 ## Inscriptions
 None is drawn as text; the 11th courses are a tone band.
+
+### North-west half of the south-west side in r27 (pass 28)
+Read from the photo's skyline with the solved camera (heights + 0.55 m, as before; about ±1 m). Distances s run along the side, negative towards the north-west:
+- second terrace's upper face (d 35): top 11.3 m at the corner, 12.6 from s -30.5, 13.1 from -20.4, 14.5 from -17.4, 15.0 from -13.9, 16.8 from -9.8;
+- the band under it (d 40.3): 8.6 m at the corner, 10.9 from s -26.6; the lowest (d 42.5) sinks below 6 m beyond s -36.4;
+- the plastered block over the stair ends at s 5.2, tops 23.4 and 23.7 m, uneven. That the north-west side's own bands are lower at both ends follows from the same skyline.

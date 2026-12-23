@@ -83,9 +83,9 @@ export function groundMaterial({ era = 'today' } = {}) {
         if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35 + (texture2D(uD, p * 0.019 + 0.3).a - 0.5) * 1.5 + (texture2D(uD, p * 0.057 + 0.6).r - 0.5) * 0.9; soil = mix(soil, vec3(0.50, 0.39, 0.175) * (0.7 + 0.5 * C.r), smoothstep(0.05, 0.62, md) * keep * 0.72);
           soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.34, 0.295, 0.135), clamp(0.6 * B.a + 1.6 * (texture2D(uD, p * 0.033).g - 0.35), 0.0, 1.0)) * (0.6 + 0.75 * C.r), smoothstep(0.50, 1.05, md) * keep * (0.58 + 0.3 * tx)); }
         // stones and crumbs lying on it (r50, w36)
-        gPb = vec2(0.0); if (dist < 45.0) { float sh = 0.0, few = (1.0 - 0.75 * mk.r) * (1.0 - mk.g), dn = mix(0.25, 1.0, smoothstep(0.35, 0.65, A2.r * 0.6 + B.a * 0.4)) * few;
+        gPb = vec2(0.0); if (dist < 45.0) { float sh = 0.0, few = (1.0 - 0.75 * mk.r) * (1.0 - mk.g), dn = mix(0.25, 1.0, smoothstep(0.35, 0.65, A2.r * 0.6 + B.a * 0.4)) * few; dn *= 1.0 + 0.7 * (1.0 - uOld) * smoothstep(210.0, 120.0, length(p));
           vec4 s1 = pebble(p, 0.05, 0.62 * dn, sh), s2 = pebble(p * mat2(0.8, 0.6, -0.6, 0.8), 0.13, 0.42 * dn, sh), s3 = pebble(p * mat2(0.6, -0.8, 0.8, 0.6), 0.38, 0.16 * dn, sh); s2.yz = s2.yz * mat2(0.8, -0.6, 0.6, 0.8); s3.yz = s3.yz * mat2(0.6, 0.8, -0.8, 0.6);
-          vec4 S = s3.x > 0.3 ? s3 : s2.x > 0.3 ? s2 : s1; soil *= 1.0 - 0.42 * sh; vec3 sc = mix(vec3(0.33, 0.25, 0.185), vec3(0.60, 0.49, 0.375), S.w); sc = mix(sc, vec3(0.50, 0.28, 0.185), step(0.80, fract(S.w * 7.3)) * 0.8);
+          vec4 S = s3.x > 0.3 ? s3 : s2.x > 0.3 ? s2 : s1; soil *= 1.0 - 0.42 * sh; vec3 sc = mix(vec3(0.33, 0.25, 0.185), vec3(0.60, 0.49, 0.375), S.w); sc = mix(sc, vec3(0.50, 0.28, 0.185), step(mix(0.46, 0.80, uOld), fract(S.w * 7.3)) * 0.8);
           soil = mix(soil, sc * (0.82 + 0.36 * D.r), S.x * 0.92); gPb = S.yz; }
         // trodden ways: paler and smooth
         float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.58, 0.455, 0.335) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.9); gStone *= 1.0 - tr;
@@ -105,7 +105,7 @@ export function groundMaterial({ era = 'today' } = {}) {
           vec3 wn = normalize(normalize(vG) + vec3(n2.x + gPb.x, 0.0, n2.y + gPb.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-20';
+  mat.customProgramCacheKey = () => 'cz-ground-21';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }

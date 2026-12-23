@@ -10,6 +10,7 @@ import { SITES } from './plan.js';
 import { PALACE1, PALACE1N, PALACE2, PALACE3, PIERS } from './palace-plans.js';
 import { solo } from './solo.js';
 import { lamp } from './lamps.js';
+import { courtLife, roofLife } from './household.js';
 import { furnishRooms, leaves, stoops } from './furnish.js';
 
 export const meta = {
@@ -45,7 +46,8 @@ export function makePalaces(c) {
     const m = new Mason(feet, 500), s = SITES[id]; m.dy = levelOf(L, id, plan) + (now ? 0.27 : 0.2); m.at(s.at[0], s.at[1], s.rot);
     // the floors over the graves are cut where their stairs go down
     const P = blockPlan(plan); if (id === 'palace1') P.rooms = P.rooms.flatMap((r) => { let l = [r]; for (const t of TOMBS) l = l.flatMap((q) => split(q, t.x - 0.62, t.x + 0.62, t.z0 - 5, t.z0)); return l; });
-    raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4, bays: 4.4 });
+    raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4, bays: 4.4, dado: true, frames: true });
+    if (!now) { if (id !== 'piers') roofLife(m, plan, h, id.length + id.charCodeAt(6)); plan.rooms.forEach((r, i) => { if (r.open && r.name) courtLife(m, r.r, plan.doors, i + id.charCodeAt(6)); }); }
     if (id === 'palace1') for (const t of TOMBS) tomb(m, t, now);
     if (!now && id !== 'piers') { furnishRooms(m, { ...plan, rooms: plan.rooms.filter(({ r }) => (r[2] - r[0]) * (r[3] - r[1]) > 11) }, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? [...TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]), [38.6, 8, 41, 10.3]] : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
     if (!now && id === 'piers') stoops(m, P, feet.g);

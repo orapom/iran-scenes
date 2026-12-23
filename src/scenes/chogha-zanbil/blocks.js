@@ -59,10 +59,13 @@ export function raise(m, P, o = {}) {
       for (const [a, b, t] of w.E) m.box(x0, x1, base, h, a, b, { faces: 'E', ...L(t) });
       // shallow buttresses on the walls that look out on the open, evenly spaced (their rhythm as on the ziggurat's stages; inferred)
       if (o.bays) for (const [sd, l] of [['N', w.N], ['S', w.S], ['W', w.W], ['E', w.E]]) for (const [a, b, t] of l) {
-        if (t !== 0 || b - a < 3.4) continue; const n = Math.max(1, Math.round((b - a) / o.bays)), p = (b - a) / n, H = h - 0.55, e = L(0);
-        for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * p, u = c - p * 0.21, v = c + p * 0.21, d = 0.32;
+        if ((t !== 0 && t !== 2) || b - a < 3.4) continue; const n = Math.max(1, Math.round((b - a) / o.bays)), p = (b - a) / n, H = h - 0.55, e = L(t);
+        for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * p, u = c - p * 0.21, v = c + p * 0.21, d = t === 2 ? 0.16 : 0.32;
           if (sd === 'N') m.box(u, v, base, H, z0 - d, z0, { faces: 'NEWt', ...e }); else if (sd === 'S') m.box(u, v, base, H, z1, z1 + d, { faces: 'SEWt', ...e }); else if (sd === 'W') m.box(x0 - d, x0, base, H, u, v, { faces: 'WNSt', ...e }); else m.box(x1, x1 + d, base, H, u, v, { faces: 'ENSt', ...e }); }
       }
+      // a footing of fired brick that keeps the rain's splash off the plaster (inferred)
+      if (o.dado) for (const [sd, l] of [['N', w.N], ['S', w.S], ['W', w.W], ['E', w.E]]) for (const [a, b, t] of l) { if (t !== 0 && t !== 2) continue; const e = { mat: M.brick, ao: SHADE[t], foot: 0, lamp: o.lamp ?? 0 }, y = 0.44, d = o.bays && b - a >= 3.4 ? (t === 2 ? 0.22 : 0.39) : 0.09;
+        if (sd === 'N') m.box(a, b, base, y, z0 - d, z0, { faces: 'NEWt', ...e }); else if (sd === 'S') m.box(a, b, base, y, z1, z1 + d, { faces: 'SEWt', ...e }); else if (sd === 'W') m.box(x0 - d, x0, base, y, a, b, { faces: 'WNSt', ...e }); else m.box(x1, x1 + d, base, y, a, b, { faces: 'ENSt', ...e }); }
       m.quiet = q;
     }
     // crenels along every edge that looks out on the open, unbroken over the joints between the pieces of wall and over the doorways
@@ -73,12 +76,23 @@ export function raise(m, P, o = {}) {
       if (sd === 'N') m.crenels(a, b, h, at, at + k, p); else if (sd === 'S') m.crenels(a, b, h, at - k, at, { ...p, edges: 'S' });
       else { m.at(at, a, 90); m.crenels(0, b - a, h, sd === 'E' ? 0 : -k, sd === 'E' ? k : 0, { ...p, edges: sd === 'E' ? 'N' : 'S' }); m.back(); }
     }
+    // round a court the roof ends in eaves: the tips of its palm beams, a layer of reed, a rim of mud over them (inferred)
+    if (o.dado && !o.crenIn) { const out = new Set(edges(B, false, h).map((e) => e[0] + e[3].toFixed(2) + e[1].toFixed(2))), q = m.quiet; m.quiet = true;
+      for (const [sd, a, b, at, t] of edges(B, true, h)) { if (out.has(sd + at.toFixed(2) + a.toFixed(2))) continue; const l = b - a; if (sd === 'S') m.at(a, at, 0); else if (sd === 'N') m.at(b, at, 180); else if (sd === 'E') m.at(at, b, -90); else m.at(at, a, 90);
+        m.box(-0.05, l + 0.05, h - 0.05, h + 0.02, -0.02, 0.42, { mat: M.reed, faces: 'EWSu', ao: 0.8 }); m.box(-0.05, l + 0.05, h + 0.02, h + 0.24, -0.35, 0.36, { mat: M.plaster, foot: -99 });
+        for (let x = 0.3; x < l; x += 0.62) m.box(x - 0.06, x + 0.06, h - 0.19, h - 0.05, 0, 0.34 + 0.1 * R(), { mat: M.wood, faces: 'EWSu', ao: 0.8 }); m.back(); }
+      m.quiet = q; }
     for (const [x0, z0, x1, z1, dh = 2.3, arch] of B.doors) {
       const along = B.solid((x0 + x1) / 2 - (x1 - x0) / 2 - 0.05, (z0 + z1) / 2) && B.solid(x1 + 0.05, (z0 + z1) / 2);   // the lintel spans from wall to wall
       if (dh >= h) { m.box(x0, x1, base, 0.012, z0, z1, { faces: 't', mat: M.pave }); continue; }
       const at = (x, z) => { const r = B.rooms.find(({ r: [a, b, c, d] }) => x > a && x < c && z > b && z < d); return r && !r.open ? { ao: SHADE[3], mat: o.inner ?? mat, lamp: o.inLamp ?? 0, foot: 0 } : { ao: r ? SHADE[2] : 1, lamp: o.lamp ?? 0, foot: 0 }; }, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, N = along ? at(xc, z0 - 0.1) : at(x0 - 0.1, zc), S = along ? at(xc, z1 + 0.1) : at(x1 + 0.1, zc);
       if (along) m.lintel(x0, x1, dh, h, z0, z1, arch, { mat, N, S }); else { m.at(x0, z1, -90); m.lintel(0, z1 - z0, dh, h, 0, x1 - x0, arch, { mat, N, S }); m.back(); }
       m.box(x0, x1, base, 0.03, z0, z1, { faces: 't', mat: M.pave, ao: 0.6 });
+      // round the doorways that give on the open: a raised band washed white with gypsum, a sill of brick worn by feet (inferred)
+      if (o.frames) { const open = (x, z) => { const r = B.rooms.find(({ r: [a, b, c, d] }) => x > a && x < c && z > b && z < d); return r ? r.open : !B.solid(x, z) && !B.outer.some(([a, b, c, d]) => x > a && x < c && z > b && z < d); }, q = m.quiet, l = (along ? x1 - x0 : z1 - z0), f = 0.26, p = 0.24, top = dh + 0.34; m.quiet = true;
+        for (const [x, z, deg, yes] of along ? [[x0, z1, 0, open(xc, z1 + 0.2)], [x1, z0, 180, open(xc, z0 - 0.2)]] : [[x1, z1, -90, open(x1 + 0.2, zc)], [x0, z0, 90, open(x0 - 0.2, zc)]]) { if (!yes) continue; m.at(x, z, deg); const e = { mat: M.gypsum, foot: 0, ao: 0.95, lamp: o.lamp ?? 0 };
+          m.box(-f, 0, 0, top, 0, p, { faces: 'EWSt', ...e }); m.box(l, l + f, 0, top, 0, p, { faces: 'EWSt', ...e }); m.box(0, l, dh + 0.02, top, 0, p, { faces: 'Stu', ...e }); m.box(-f - 0.08, l + f + 0.08, top, top + 0.1, 0, p + 0.07, { faces: 'EWStu', ...e, mat: M.wood }); m.box(0, l, -0.3, 0.06, -0.05, 0.4, { faces: 'EWSt', mat: M.brick, ao: 0.95 }); m.back(); }
+        m.quiet = q; }
     }
   }
   for (const r of B.rooms) {

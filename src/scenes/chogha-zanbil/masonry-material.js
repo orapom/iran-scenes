@@ -62,21 +62,21 @@ export function masonry({ age = 1 } = {}) {
           c = mix(mix(vec3(0.44, 0.30, 0.20), vec3(0.34, 0.225, 0.15), uAge) * (0.75 + 0.5 * b.b), c, mCav);                                                 // mud in the joints
           float far = smoothstep(40.0, 160.0, mDist); c *= mix(1.0, 0.90, far);
           // courses that weathered back or were relaid: level bands, seen from afar as in the photographs
-          float cr = floor(vT.y / 0.105); c *= 0.93 + 0.14 * hash12(vec2(cr, 3.0));
-          float ins = step(10.5, mod(cr, 11.0)); c = mix(c, c * vec3(1.13, 1.10, 1.04), ins * (1.0 - uAge) * 0.9); c *= 1.0 - ins * mix(0.22, 0.10, uAge) * smoothstep(0.35, 0.65, texture2D(uD, vT * vec2(2.3, 9.0)).r) * near;   // every eleventh course was inscribed: faint wear, no signs drawn
+          float cr = floor(vT.y / 0.105); float aw = (1.0 - uAge) * smoothstep(18.0, 90.0, mDist); c *= mix(0.93 + 0.14 * hash12(vec2(cr, 3.0)), 1.0, aw * 0.85);
+          float ins = step(10.5, mod(cr, 11.0)); c = mix(c, c * vec3(1.13, 1.10, 1.04), ins * (1.0 - uAge) * mix(0.9, 0.3, aw)); c *= 1.0 - ins * mix(0.22, 0.10, uAge) * smoothstep(0.35, 0.65, texture2D(uD, vT * vec2(2.3, 9.0)).r) * near;   // every eleventh course was inscribed: faint wear, no signs drawn
           float st = smoothstep(0.52, 0.80, S.g) * uAge * (up ? 0.0 : 1.0);
           c = mix(c, vec3(0.50, 0.36, 0.25) * (0.8 + 0.4 * B.r), st * 0.45);                                             // mud washed down the face
           c = mix(c, c * vec3(0.62, 0.56, 0.52), smoothstep(0.62, 0.9, texture2D(uD, vec2(wp.x * 0.21 + 0.4, wp.y * 0.035)).g) * 0.45 * mix(0.9, 1.0, uAge));
           c = mix(c, vec3(0.63, 0.51, 0.385) * (0.85 + 0.3 * B.r), (1.0 - smoothstep(0.05, 0.5 + 0.7 * A.a, foot)) * 0.45 * mix(0.5, 1.0, uAge));  // dust and salt at the foot
           if (uAge < 0.5 && !up && mId == 0 && vA.x > 0.75 && max(abs(vW.x), abs(vW.z)) < 54.0) {   // the finished ziggurat, some decades in use: bays laid and mended at different times, damp feet, long streaks (inferred)
-            float bay = hash12(vec2(floor(wp.x / 3.8), floor(vW.y / 5.8) + step(0.5, abs(vG.x)) * 17.0)); c *= 0.965 + 0.07 * bay;
+            float bay = hash12(vec2(floor(wp.x / 3.8), floor(vW.y / 5.8) + step(0.5, abs(vG.x)) * 17.0)); c *= 0.94 + 0.12 * bay;
             c *= mix(vec3(0.94, 0.925, 0.915), vec3(1.05, 1.04, 1.025), smoothstep(0.30, 0.70, texture2D(uD, wp * vec2(0.017, 0.023) + 0.21).a));
             vec2 pc = vec2(floor(vT.x / 0.38 + 0.5 * mod(floor(vT.y / 0.105), 2.0)), floor(vT.y / 0.105)); float hb = hash12(pc + 11.0), rl = smoothstep(0.50, 0.66, texture2D(uD, vT * vec2(0.055, 0.075) + 0.7).a * 0.72 + 0.28 * hb); c *= mix(vec3(1.0), vec3(1.10, 1.08, 1.045), rl * 0.7) * mix(1.0, 0.84 + 0.32 * hb, near);                 // stretches relaid in newer, paler brick
             c *= 1.0 - 0.13 * smoothstep(0.54, 0.80, texture2D(uD, vec2(wp.x * 0.11, wp.y * 0.011 + 0.6)).a) * smoothstep(0.8, 4.0, foot);
             c *= mix(vec3(0.70, 0.67, 0.66), vec3(1.0), smoothstep(0.1, 1.0 + 1.9 * texture2D(uD, vec2(wp.x * 0.05, 0.3)).a, foot)); }
           if (up && mId == 0) {
             if (uAge > 0.5) { vec2 fl = flags(vW.xz + 0.19, 0.38); float dirt = smoothstep(0.38, 0.62, texture2D(uD, vW.xz * 0.05 + 0.2).a * 0.65 + 0.35 * B.a); vec3 er = vec3(0.50, 0.37, 0.255) * (0.72 + 0.45 * B.r), sl = mix(vec3(0.56, 0.39, 0.265), vec3(0.70, 0.53, 0.385), fl.y * 0.75 + 0.25 * A.a) * (0.78 + 0.42 * C.r);
-              c = mix(mix(er * 0.84, er, dirt), mix(sl, er * 1.15, dirt * 0.65), fl.x); mCav = mix(0.7, 1.0, max(fl.x, dirt)); mBump = 0.22; mNuv = vT * 0.7; }
+              c = mix(mix(er * 0.93, er, dirt), mix(sl, er * 1.15, dirt * 0.65), fl.x); mCav = mix(0.7, 1.0, max(fl.x, dirt)); mBump = 0.22; mNuv = vT * 0.7; }
             else { vec2 fl = tiles(vW.xz + 0.19, 0.38, 0.016); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.435, 0.29), fl.y * 0.6 + 0.4 * A.a) * (0.84 + 0.32 * B.r); c = mix(c, vec3(0.40, 0.29, 0.20), fl.x * 0.7); c = mix(c, vec3(0.53, 0.40, 0.28) * (0.85 + 0.3 * B.r), 0.35 * smoothstep(0.4, 0.7, B.a)); mBump = 0.3; mCav = 1.0; mNuv = vT * 0.7; } }
           if (mId == 10) { float r1 = texture2D(uD, vT * vec2(0.9, 2.6)).r; c *= 0.55 + 0.75 * r1; c = mix(c, vec3(0.45, 0.32, 0.22), 0.45 * C.r); mBump = 2.4; }
           mBump *= mix(1.0, 1.35, uAge);
@@ -85,7 +85,7 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, vec3(0.70, 0.575, 0.42), smoothstep(0.62, 0.85, C.b) * 0.35 * near);
           c *= 1.0 - 0.16 * smoothstep(0.5, 0.8, S.g) * uAge; mNuv = vT * 0.8; mBump = mix(0.35, 0.2, uAge);
           float cr = 1.0 - smoothstep(0.006, 0.03, abs(texture2D(uD, vT * 0.24).a - 0.5)); c *= 1.0 - cr * 0.22 * near * uAge * smoothstep(0.55, 0.75, texture2D(uD, vT * 0.05 + 0.6).r);
-          if (up) { c = mix(c, vec3(0.57, 0.43, 0.30), 0.4); if (uAge > 0.5 && vW.y < 19.0) { vec2 fl = flags(vT, 0.38); float sh = smoothstep(0.40, 0.56, texture2D(uD, vT * 0.10 + vW.xz * 0.013).a); c = mix(c, mix(c * 0.62, mix(vec3(0.44, 0.29, 0.19), vec3(0.62, 0.45, 0.32), fl.y) * (0.8 + 0.4 * C.r), fl.x), sh * 0.85); } }   // (a crest laid with brick, its coat mostly gone: f73)
+          if (up) { c = mix(c, vec3(0.57, 0.43, 0.30), 0.4); if (uAge > 0.5 && vW.y < 19.0) { vec2 fl = flags(vT, 0.38); float sh = smoothstep(0.40, 0.56, texture2D(uD, vT * 0.10 + vW.xz * 0.013).a); c = mix(c, mix(c * 0.82, mix(vec3(0.44, 0.29, 0.19), vec3(0.62, 0.45, 0.32), fl.y) * (0.8 + 0.4 * C.r), fl.x), sh * 0.85); } }   // (a crest laid with brick, its coat mostly gone: f73)
           else if (uAge < 0.5 && vA.x > 0.75) {            // a city in use: plastered at different times, patched, damp at the foot, streaked under its crenels (inferred)
             float t0 = texture2D(uD, vW.xz * 0.0045 + 0.3).a, pt = texture2D(uD, floor(vT / vec2(2.3, 1.15)) * 0.137 + 0.05).r, pe = smoothstep(0.60, 0.64, texture2D(uD, vT * 0.075 + 0.2).a * 0.8 + 0.2 * B.g);
             c *= mix(vec3(0.86, 0.83, 0.80), vec3(1.13, 1.09, 1.04), smoothstep(0.36, 0.64, t0)); c *= mix(1.0, 0.82 + 0.36 * pt, pe * 0.8);
@@ -168,6 +168,9 @@ export function masonry({ age = 1 } = {}) {
           float rg = texture2D(uD, vec2(vT.x * 0.12, vT.y * 3.4)).g; c = mix(vec3(0.47, 0.28, 0.175), vec3(0.66, 0.47, 0.32), 0.45 * rg + 0.55 * texture2D(uD, vT * 0.5 + vW.xz * 0.31).a) * (0.86 + 0.24 * C.r); mNuv = vT * vec2(0.4, 2.2); mBump = 0.22; mRough = 0.9; }
         else if (mId == 18) {                              // dyed wool hanging in folds, a woven border at its foot
           float fd = 0.5 + 0.5 * sin(vT.x * 34.0 + 1.5 * texture2D(uD, vT * vec2(0.3, 0.06)).r); c = mix(vec3(0.19, 0.045, 0.05), vec3(0.42, 0.115, 0.10), fd) * (0.9 + 0.2 * C.r); mNuv = vT * 1.4; mBump = 0.15; mRough = 0.95; }
+        else if (mId == 19) {                              // goat hair woven in strips a hand and a half wide, sewn side by side, some lighter, faded along the ridge
+          float sp = vT.y / 0.62, sw = abs(fract(sp) - 0.5) * 2.0, th = 0.5 + 0.5 * sin(vT.y * 900.0) * near; c = mix(vec3(0.055, 0.040, 0.032), vec3(0.135, 0.098, 0.074), 0.25 + 0.45 * hash12(vec2(floor(sp), 5.0)) + 0.3 * B.r) * (0.86 + 0.2 * th) * (0.85 + 0.3 * C.r);
+          c = mix(c, vec3(0.34, 0.27, 0.19), smoothstep(0.90, 0.94, sw) * (1.0 - smoothstep(0.97, 0.99, sw)) * 0.55); c = mix(c, vec3(0.36, 0.285, 0.205), smoothstep(0.5, 0.8, A.a * 0.6 + 0.4 * B.a) * 0.3); mNuv = vT * 2.6; mBump = 0.3; mRough = 1.0; }
         else { c = mix(vec3(0.40, 0.37, 0.33), vec3(0.56, 0.52, 0.46), B.r) * (0.85 + 0.3 * C.r); mNuv = vT * 0.6; mBump = 0.25; }
         if (vA.x < 0.75 && (mId == 0 || mId == 2)) c *= mix(0.55, 1.0, mCav);                              // (joints stay dark where no light rakes them)
         if (uAge < 0.5 && vA.x < 0.75 && !up) for (int i = 0; i < 6; i++) { vec3 d = vW - uLamp[i].xyz; if (uLamp[i].w > 8.5 || d.y < 0.0 || d.y > 2.0) continue;   // soot on the wall over a lamp (inferred)
@@ -204,7 +207,7 @@ export function masonry({ age = 1 } = {}) {
         { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-32';
+  mat.customProgramCacheKey = () => 'cz-masonry-33';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }
