@@ -18,7 +18,8 @@ export function torchPlaces() {
   const O = [], put = (r, wall, want) => { const s = wallSpot(r, wall, want); if (s) O.push({ ...s, y: foot(r), b: [r[0] - 0.75, r[1] + 0.75, r[2] - 0.75, r[3] + 0.75] }); };
   for (const r of H_ROOMS) { if (SKIP(r)) continue; const X = r[1] - r[0], Z = r[3] - r[2], long = Math.max(X, Z), thin = Math.min(X, Z);
     if (isApart(r)) { put(r, 'w', 0.62); put(r, 'e', 0.38); } else if (long > 11 && thin < 4) { const n = Math.round(long / 9), u = X > Z; for (let i = 0; i < n; i++) put(r, u ? (i & 1 ? 'n' : 's') : i & 1 ? 'w' : 'e', (i + 0.5) / n); }
-    else if (long > 12) { put(r, 'w', 0.5); put(r, 'e', 0.5); } else if (X * Z > 9) put(r, X > Z ? 's' : 'w', 0.5); }
+    // the great hall: two more on the wall across from the door, so that whoever comes in sees a fire
+    else if (long > 12) { put(r, 'w', 0.5); put(r, 'e', 0.5); put(r, 's', 0.27); put(r, 's', 0.73); } else if (X * Z > 9) put(r, X > Z ? 's' : 'w', 0.5); }
   return O;
 }
 export function haremTorches(g, places = torchPlaces()) {

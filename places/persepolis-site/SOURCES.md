@@ -400,3 +400,12 @@ Looked at only. The excavation plans were measured; no outline was taken off a p
 - The 1953 excavation report's pocket plan of the whole terrace (fig. 21): https://archive.org/download/oip68/page/leaf608.jpg; the eastern fortification 1:200 (fig. 82): https://archive.org/download/oip68/page/leaf253.jpg (publisher's open scans, looked at only).
 - Satellite imagery at zoom 20, turned to the terrace axes: footings of the garrison, both fortifications, the Apadana's towers, the southern houses, the tent city, the buildings of today (traced, ±0.4 to 2 m).
 - OpenStreetMap contributors, ODbL 1.0: the hotel, the visitors' buildings, the shelter over the Tachara's reliefs, the griffin capital's place.
+
+## Paint, furniture and people of the complete state (23 Dec 2026)
+Read, nothing copied; which page holds which claim: NOTES.md, "Paint, furniture and people".
+- The 1953 excavation report's text (oip-text/oip68.txt, above): paint, floors, doors, fittings, stores, guards.
+- "An Achaemenid God in Color", Heritage 2024, 7(1), 1: https://www.mdpi.com/2571-9408/7/1/1 (open access, CC BY): pigments of the Hundred Columns' winged figure, the bulls, the stairs' blue grounds.
+- The Deipnosophists, vol. 3, translation of 1854, public domain: https://www.gutenberg.org/ebooks/66508 (book 12, the Persian court).
+- Esther 1:6, versions side by side (seen as search extracts): https://biblehub.com/esther/1-6.htm
+- The Pazyryk carpet: https://citizendium.org/wiki/Pazyryk_Carpet and https://en.wikipedia.org/wiki/Persian_carpet (seen as search extracts only).
+- Not read, wanted: the 2010s monograph on the colour of Persepolis; the 1984 pigment analyses in Studies in Conservation; the 2016 study of the red floors in Heritage Science 4:3.

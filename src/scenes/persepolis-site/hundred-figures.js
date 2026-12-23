@@ -12,7 +12,7 @@ export const king = throned;
 export function censer() {
   const L = [poly([[-0.07, 0], [0.07, 0], [0.058, 0.05], [0.03, 0.36], [-0.03, 0.36], [-0.058, 0.05]], 0.026, 0.02), ell([0, 0.38], [0.062, 0.03], 0.032), poly([[-0.05, 0.39], [0.05, 0.39], [0.014, 0.53], [-0.014, 0.53]], 0.03, 0.015), ell([0, 0.55], [0.018, 0.022], 0.03)], S = [];
   for (let i = 0; i < 9; i++) { const y = 0.03 + i * 0.037, w = 0.06 - i * 0.0036; S.push(seg([-w, y], [w, y], 0.005, -0.006)); }
-  return { L, S, box: [-0.09, -0.01, 0.09, 0.59] };
+  return { L, S, ink: 'metal', box: [-0.09, -0.01, 0.09, 0.59] };
 }
 // a bearer of the throne, both arms raised to the rail over him (0.92 to the hat's top, the hands at 0.98); the bird-headed monster of the western wall
 export const bearer = (hat, dress, v) => bearerUp(hat, dress, v), griffin = () => rampant('griffin');

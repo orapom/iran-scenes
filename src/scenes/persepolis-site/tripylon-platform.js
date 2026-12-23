@@ -52,7 +52,7 @@ export function tripylonPlatform(era = 'today') {
     for (const [u, v, a, c, h] of [[-7.1, -1.6, 0.42, 0.5, 0.42], [-7.2, -0.4, 0.34, 0.42, 0.5], [-7.0, 0.7, 0.45, 0.36, 0.36], [-7.15, 1.9, 0.36, 0.5, 0.46], [-6.9, 3.3, 0.5, 0.4, 0.4], [-7.1, 4.6, 0.36, 0.42, 0.5], [-6.3, -2.6, 0.3, 0.36, 0.3], [-6.2, 1.4, 0.3, 0.26, 0.3]]) b.rock(u - a, u + a, yF - 0.08, yF + h, v - c, v + c, { id: r(), fin: 1.4, amp: 0.12, wear: 0.05, step: 0.22, seed: u * 2 + v, fq: 1.7 });
     for (const [cu, cv, R0, n, H] of [[-5.3, -6.9, 1.15, 120, 0.6], [-3.6, -5.6, 0.95, 60, 0.28]]) for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * R0, q = 0.055 + r() * 0.075, u = cu + Math.cos(a) * d, v = cv + Math.sin(a) * d * 0.8, y = yF + H * Math.max(0, 1 - d / R0) * (0.55 + 0.45 * r()); b.rock(u - q, u + q * 1.3, y - 0.05, y + q * 1.3, v - q, v + q, { id: r(), fin: 1.4, amp: 0.04, wear: 0.025, step: 0.2, seed: i * 1.3 + cu, fq: 3 }); }
   }
-  const m = new Mesh(b.build(), stone({ fresh: C, seed: 2.9 })), f = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xc8735a, roughness: 0.7 }) : gravel()); m.name = 'tripylon-stones'; f.name = 'tripylon-floor'; casts(m); hook(m); hook(f); g.add(m, f);
+  const m = new Mesh(b.build(), stone({ fresh: C, seed: 2.9 })), f = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xcfcbb6, roughness: 0.7 }) : gravel()); m.name = 'tripylon-stones'; f.name = 'tripylon-floor'; casts(m); hook(m); hook(f); g.add(m, f);
   if (mud.tris) { const q = new Mesh(mud.build(), ground('mud')); q.name = 'tripylon-clay-walls'; casts(q); hook(q); g.add(q); }
   site.userData.tris = b.tris + fl.tris + mud.tris; void NS; return site;
 }

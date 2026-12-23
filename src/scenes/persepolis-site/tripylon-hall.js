@@ -6,7 +6,8 @@ import { Mesh, CylinderGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { COLS, FRAMES, KIND, PORCH, TP, WALLS, WOOD, fullTop, halfW, tripylonGroup, yF, yW } from './tripylon-plan.js';
 import { SB } from './tachara-geo.js';
-import { ground, casts, hook } from './tripylon-stone.js';
+import { ground, casts, hook, lit } from './tripylon-stone.js';
+import { palaceLeaf, bronzeLook, goldLook } from './hall-doors.js';
 import { mudWall } from './hundred-walls.js';
 import { merlons } from './hundred-hall.js';
 import { ceiling, parapet } from './hadish-hall.js';
@@ -14,7 +15,7 @@ import { ceiling, parapet } from './hadish-hall.js';
 const Y = (h) => yF + h, BYID = new Map(FRAMES.map((f) => [f.id, f]));
 export function tripylonHall(era = 'today') {
   const { site, g } = tripylonGroup('tripylon-hall'); if (era !== 'complete') return site;
-  const wall = new SB(), wood = new SB(), door = new SB(), B = TP.beam, RT = TP.roof, LO = TP.low;
+  const wall = new SB(), wood = new SB(), door = new SB(), brz = new SB(), gld = new SB(), B = TP.beam, RT = TP.roof, LO = TP.low;
   // ---------------------------------------------------------------- the walls: the doorways' stones and the wide gateways cut out of them
   WALLS.forEach((w, i) => { const f = w.f && BYID.get(w.f), base = w.fl - yF, cut = [], o = []; if (f) cut.push([f.c - halfW + 0.01, f.c + halfW - 0.01, -0.3, fullTop - base - 0.01]); for (const [c, x, h] of w.o || []) (h || x > 1.9 ? cut.push([c - x / 2, c + x / 2, -0.3, h || 3.6]) : o.push([c, x])); mudWall(wall, { ...w, f: null, o }, { h: w.H - base, y0: w.fl, low: false, cut, seed: i }); });
   // the walls of the corridors stand on rooms of two levels: close their feet down to the lower one
@@ -36,11 +37,11 @@ export function tripylonHall(era = 'today') {
   mudWall(wall, { r: [-45.9, -16.94, -17.0, -15.85], ax: 'u', o: [] }, { h: 4.2, y0: 3.83, low: false }); merlons(wall, -45.9, -16.94, (s, yy, z) => [s, yy, -17.0 + z], 8.03, 0.4, 1.1, 0.8);
   // ---------------------------------------------------------------- the doors: two leaves in each great doorway, standing open into the hall
   for (const f of FRAMES) { const K = KIND.A, into = f.id === 'south' || f.id === 'east' ? -1 : 1, w = K.w / 2, d0 = into * f.T / 2;
-    for (const h of [-1, 1]) { const an = 92 * Math.PI / 180, c = Math.cos(an), sn = Math.sin(an); door.at((a, y, t) => { const x = h * w - h * (a * c + t * sn), z = d0 + into * (a * sn - t * c) + into * 0.05; return f.ax === 'u' ? [f.c + x, y, f.t + z] : [f.t + z, y, f.c - x]; }); door.box(0, w, Y(0.07), Y(K.h + 0.04), -0.05, 0.05, { id: 0.5 }); for (const q of [0.5, 2.3, 4.3, K.h - 0.5]) door.box(0, w, Y(q), Y(q + 0.16), -0.066, 0.066, { id: 0.9 }); } }
+    for (const h of [-1, 1]) { const an = 92 * Math.PI / 180, c = Math.cos(an), sn = Math.sin(an); const M = (a, y, t) => { const x = h * w - h * (a * c + t * sn), z = d0 + into * (a * sn - t * c) + into * 0.05; return f.ax === 'u' ? [f.c + x, y, f.t + z] : [f.t + z, y, f.c - x]; }; palaceLeaf(door.at(M), brz.at(M), gld.at(M), w, Y(0.07), Y(K.h + 0.04), 0.055); } }
   // ---------------------------------------------------------------- the wooden columns of the western rooms, plastered and painted, on stone discs
   const gs = []; for (const [u, v] of WOOD) { const y = u < -26.3 ? 3.75 : yW, top = Y(LO - 1.3); for (const [r0, r1, a, c] of [[0.42, 0.44, y, y + 0.22], [0.34, 0.4, y + 0.22, y + 0.36], [0.2, 0.235, y + 0.36, top - 0.5], [0.36, 0.24, top - 0.5, top]]) { const q = new CylinderGeometry(r0, r1, c - a, 20, 1).translate(u, (a + c) / 2, v).toNonIndexed(); q.deleteAttribute('uv'); q.setAttribute('aS', new Float32BufferAttribute(new Float32Array(q.attributes.position.count * 2).fill(0.5), 2)); gs.push(q); } }
   const T = (geo, m, n) => { const o = new Mesh(geo, m); o.name = n; casts(o); hook(o); g.add(o); return o; };
-  T(wall.build(), ground('plaster', { foot: yF, top: Y(RT) }), 'tripylon-walls'); T(wood.build(), ground('beam', { color: 0xd8cfc6 }), 'tripylon-ceiling'); T(door.at((s, y, d) => [s, y, d]).build(), ground('door'), 'tripylon-doors'); T(mergeGeometries(gs), ground('plaster', { foot: -50, top: 90, color: 0xb9705a }), 'tripylon-posts');
+  T(wall.build(), ground('plaster', { foot: yF, top: Y(RT) }), 'tripylon-walls'); T(wood.build(), ground('beam', { color: 0xd8cfc6 }), 'tripylon-ceiling'); T(door.at((s, y, d) => [s, y, d]).build(), ground('door', { color: 0xb59a8a }), 'tripylon-doors'); for (const [b, m, n] of [[brz, bronzeLook(), 'bronze'], [gld, goldLook(), 'gold']]) T(b.at((s, y, d) => [s, y, d]).build(), lit(m, { roof: true }), 'tripylon-doors-' + n).userData.noCollide = true; T(mergeGeometries(gs), ground('plaster', { foot: -50, top: 90, color: 0xa8604c }), 'tripylon-posts');
   site.userData.tris = wall.tris + wood.tris + door.tris; void COLS; return site;
 }
 export const meta = {

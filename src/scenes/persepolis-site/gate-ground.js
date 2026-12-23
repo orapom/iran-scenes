@@ -89,7 +89,7 @@ export function gateGroundMaterial(mode, params = {}) {
           if (!flatF) {
             // the courses of the brick under it, 13 cm high, telling here and there through the coat; the edge of one day's plastering over the last
             float cy = q.y / 0.135, cf = fract(cy) - 0.5, tell = smoothstep(0.4, 0.75, a.a * 0.5 + g1.b * 0.5) * mid;
-            bump.y += -cf * abs(cf) * 0.5 * tell; c *= 1.0 - 0.07 * smoothstep(0.38, 0.5, abs(cf)) * tell;
+            bump.y += -cf * abs(cf) * 0.24 * tell; c *= 1.0 - 0.07 * smoothstep(0.38, 0.5, abs(cf)) * tell;
             float dy = fract(q.y / 1.9 + (NZ(q * vec2(0.13, 0.02) + 0.9).r - 0.5) * 0.5), lap = (1.0 - smoothstep(0.0, 0.012 + fw, dy)) * mid; c *= 1.0 - 0.06 * lap; c *= 1.0 + 0.025 * (dy - 0.5); bump.y -= 0.1 * lap;
             // the rain's runs from under the parapet and the roof's edge, long and thin, buff and grey, no two alike
             float fall = max(pTop - vWp.y, 0.0), len = 0.5 + 6.5 * pow(smoothstep(0.35, 0.8, NZ(vec2(q.x * 0.11, 0.31)).r), 1.5), run = NZ(vec2(q.x * 0.93, q.y * 0.03) + 0.63).r * 0.6 + NZ(vec2(q.x * 3.1, q.y * 0.05) + 0.2).g * 0.4;

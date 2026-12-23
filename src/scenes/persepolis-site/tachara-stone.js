@@ -15,6 +15,7 @@ import { TURN, toSite } from './frame.js';
 import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
 import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
 import { castersOf, addCaster } from './casters.js';
+import { PAINT_GLSL } from './relief-paint.js';
 
 export const NL = 10;
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
@@ -126,7 +127,7 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 });
   const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null } };
   m.userData.u = u;
-  m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}) };
+  m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}) }; if (relief?.paint) Object.assign(u, relief.paint.u);
   const mx = relief ? relief.MX.toFixed(2) : '1.0', my = relief ? relief.MY.toFixed(2) : '1.0', hs = relief ? (1 / relief.HS).toFixed(4) : '1.0';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -145,6 +146,9 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
       uniform sampler2D nTex; uniform float uSeed; varying vec2 vS; varying vec3 vWp; varying vec3 vWn;
       #ifdef RELIEF
         varying vec2 vUv; varying vec3 vT; uniform sampler2D rTex;
+      #endif
+      #ifdef PAINT
+        ${PAINT_GLSL}
       #endif
       float th(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
       float gF; vec4 TN(vec2 p, float s) { return textureLod(nTex, p, log2(max(gF * s * 256.0, 1e-3))); }
@@ -189,6 +193,9 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
         { vec2 px = vec2(1.0 / ${mx}, 1.0 / ${my}), e2 = px * max(0.0045, gF);
           vec2 h0 = texture2D(rTex, vUv).rg; float hb = textureLod(rTex, vUv, 5.0).r;
           rl = vec2(texture2D(rTex, vUv + vec2(e2.x, 0.0)).r - texture2D(rTex, vUv - vec2(e2.x, 0.0)).r, texture2D(rTex, vUv + vec2(0.0, e2.y)).r - texture2D(rTex, vUv - vec2(0.0, e2.y)).r) * ${hs} / (2.0 * e2 / px);
+          #ifdef PAINT   // as built: the pigments over the stone (relief-paint.js), matt where the stone is polished
+            { vec4 pt = reliefPaint(vUv, h0.r * ${hs}, 0.5 + (d.g - 0.5) * 0.7 + grain * 0.8, gF, 0.0); c = mix(c, pt.rgb / max(diffuse, vec3(0.01)), pt.a); rough = mix(rough, 0.93, pt.a); rg = max(rg, pt.a); }
+          #endif
           // the hollows beside the figures: less sky, dust in them
           c *= 1.0 - clamp((hb - h0.r) * ${hs} * 26.0, 0.0, 0.42);
           #ifndef FRESH
@@ -231,7 +238,7 @@ export function taStone({ fresh = false, relief = null, seed = 1 } = {}) {
           reflectedLight.indirectSpecular += env * fr * (1.0 - rg) * mix(1.0, 0.03, clamp(taNight, 0.0, 1.0)); }
         #endif`);
   };
-  m.customProgramCacheKey = () => 'ta-stone' + (relief ? 'R' : '') + (fresh ? 'F' : '');
+  m.customProgramCacheKey = () => 'ta-stone' + (relief ? 'R' : '') + (relief?.paint ? 'P' : '') + (fresh ? 'F' : '');
   return taLight(m, { roof: fresh });
 }
 export const meta = {

@@ -18,6 +18,7 @@ import { terraceGroup } from './frame.js';
 import { APA, ORDER, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
 import { brokenStone } from './broken-stone.js';
 import { apaMaterial } from './apadana-stone.js';
+import { BLUE, RED, capitalBands, columnPaint } from './column-paint.js';
 import { sculpt } from './gate-sculpt.js';
 import { bullUnit, griffinUnit, UNIT_BOUNDS } from './apadana-capital.js';
 
@@ -331,8 +332,11 @@ function completeColumns() {
   // the root has its own name: the walk (explore) reads its solids from 'apadana-columns' and reads them again whenever
   // their instance counts change, so that name goes to a child holding only the fixed solids below
   const site = terraceGroup('apadana-columns-complete');
-  const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd8d2c8, cyl: true, fresh: true });
-  const matU = apaMaterial('carved', { seed: 3.3, footY: 2.6, tone: 0xd8d2c8, fresh: true, lat: true });
+  // painted (column-paint.js): the hall and the northern portico have the composite capital, the side porticoes only their beasts
+  const S = 8.65, grid = `if (max(abs(q.x), abs(q.y)) < 26.0) cc = (floor(q / ${S.toFixed(2)}) + 0.5) * ${S.toFixed(2)}; else { cc.x = (floor(q.x / ${S.toFixed(2)}) + 0.5) * ${S.toFixed(2)}; cc.y = -q.y < ${((APA.rowsP[0] + APA.rowsP[1]) / 2).toFixed(3)} ? ${(-APA.rowsP[0]).toFixed(3)} : ${(-APA.rowsP[1]).toFixed(3)}; }`, comp = ORDER.hall, head = comp.base + comp.shaft - 0.1;
+  const P = (m, bands, tag) => columnPaint(m, { cx: APA.cx, cz: APA.cz, y: floorY(0), centre: grid, bands, tag }), high = capitalBands({ head, droop: comp.droop, risen: comp.risen, vol: comp.vol });
+  const mkMat = (kind, o, tag) => { const m = apaMaterial('carved', o); if (comp.droop && (kind === 'hall' || kind === 'north')) return P(m, high, 'ac' + tag); const h = UNIT_Y(kind) - 0.1; return P(m, [{ y0: h - 0.14, y1: h, a: RED, k: 0.55 }, { y0: h, y1: h + 2.4, a: BLUE, k: 0.4 }], 'as' + tag + kind); };
+  const mats = {}, matUs = {}; for (const k of Object.keys(ORDER)) { mats[k] = mkMat(k, { seed: 2.7, footY: 2.6, tone: 0xd8d2c8, cyl: true, fresh: true }, 'c'); matUs[k] = mkMat(k, { seed: 3.3, footY: 2.6, tone: 0xd8d2c8, fresh: true, lat: true }, 'u'); }
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const byKind = { hall: [], north: [], east: [], west: [] };
   for (const pl of columnPlaces()) { const [tx, tz] = at(pl.u, pl.v); byKind[pl.kind].push({ ...pl, tx, tz, y: floorY(pl.u) - 0.1, rot: pl.kind === 'east' || pl.kind === 'west' ? Math.PI / 2 : 0 }); }
@@ -342,7 +346,7 @@ function completeColumns() {
     const meshes = LV.map(([lv]) => {
       const q = columnGeo(kind, { whole: true }, seedOf[kind], lv);
       const geo = q.cap ? merge([q.body, q.cap.toNonIndexed()]) : q.body;
-      const im = shadowy(new InstancedMesh(geo, mat, list.length)); im.name = `apadana-columns-${kind}-${lv}`; im.count = 0; im.frustumCulled = false; site.add(im); return im;
+      const im = shadowy(new InstancedMesh(geo, mats[kind], list.length)); im.name = `apadana-columns-${kind}-${lv}`; im.count = 0; im.frustumCulled = false; site.add(im); return im;
     });
     groups.push({ kind, list, meshes, dist: LV.map(([, d]) => d) });
   }
@@ -352,7 +356,7 @@ function completeColumns() {
   for (const [kind, list] of Object.entries(byKind)) {
     const prims = kind === 'east' ? griffinUnit() : bullUnit(), g = { kind, list, meshes: [], dist: [10, 45, 1e9], unit: UNIT_Y(kind) };
     units.push(g);
-    const add = (i, geo) => { const im = shadowy(new InstancedMesh(geo, matU, list.length)); im.name = `apadana-capitals-${kind}-${['near', 'mid', 'far'][i]}`; im.count = 0; im.frustumCulled = false; g.meshes[i] = im; site.add(im); };
+    const add = (i, geo) => { const im = shadowy(new InstancedMesh(geo, matUs[kind], list.length)); im.name = `apadana-capitals-${kind}-${['near', 'mid', 'far'][i]}`; im.count = 0; im.frustumCulled = false; g.meshes[i] = im; site.add(im); };
     const J = (cell) => sculpt({ prims, cell, bounds: UNIT_BOUNDS, noise: cell < 0.1 ? 0.001 : 0, occ: true });
     const T = twin[kind === 'east' ? 'g' : 'b'] ||= (() => { const far = J(0.12), mid = far.then(() => J(0.05)), near = mid.then(() => J(0.03)); return [near, mid, far]; })();
     g.ready = Promise.all(T.map((q, i) => q.then((geo) => { add(i, geo); dirty = true; })));
@@ -393,6 +397,6 @@ function completeColumns() {
   }
   // first assignment: all far (the default view), so the shadow map and the first frame have them
   cam.set(1e4, 0, 1e4); for (const g of groups) assign(g);
-  site.userData = { complete: true, mat, groups, units, ready: Promise.all(units.map((u) => u.ready)) };
+  site.userData = { complete: true, mat: mats.hall, groups, units, ready: Promise.all(units.map((u) => u.ready)) };
   return site;
 }

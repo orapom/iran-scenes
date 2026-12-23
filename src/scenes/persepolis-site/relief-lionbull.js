@@ -115,8 +115,8 @@ function lionFace(C) {
 }
 
 export function lionBull() {
-  const C = carve();
-  bull(C); lionBody(C); lionFace(C); lionArm(C);
+  const C = carve(); C.ink = 'ox';
+  bull(C); C.ink = 'beast'; lionBody(C); lionFace(C); lionArm(C);
   return { R: { ops: C.ops }, L: [], S: [], box: [-0.02, -0.02, 4.42, 2.3] };
 }
 export const meta = {

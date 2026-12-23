@@ -61,6 +61,9 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | plaster and daylight as built | `gate-ground.js` ('plaster'), `door-light.js` | uneven, lightly worn mud plaster on every whole wall and floor; light through the halls' doors and windows (PLAN.md, "The plaster as built") |
 | Treasury and harem | `treasury*.js` | footings today, whole walls as built, from the excavation report's plans (PLAN.md, Part 8); `treasury-grass.js`: spring grass between the footings |
 | the harem's rooms as built | `harem-plan.js`, `harem-column.js`, `harem-doors.js`, `harem-torches.js`, `harem-furniture.js`, `harem-rooms.js` | columns, niches, doors and floors as the report measured them; torches at the height of the sockets it found; **judgement:** the openings high in the walls, the furniture's places and colours, curtains' cloth (PLAN.md, "The harem again") |
+| paint as built | `relief-paint.js`, `column-paint.js`, `treasury-shell.js`, `hall-bands.js` | each carved mass names its pigment while the relief is carved, stamped into a colour picture beside the height atlas; columns, bulls, beams and wall bands; evidence and grades in NOTES.md, "Paint, furniture and people" |
+| the great halls inside, as built | `apadana-inside.js`, `hundred-inside.js`, `tachara-inside.js`, `hadish-inside.js`, `tripylon-inside.js`, `treasury-stores.js` (each a part); shared: `hall-fit.js`, `hall-doors.js`, `hall-cloth.js`, `hall-throne.js`, `store-goods.js` | door leaves with bronze and gold, hangings, carpets, the seat of state, couches, arms, the Treasury's goods; kinds attested, **places a judgement** |
+| people as built | `people-asbuilt.js` | guards, courtiers, attendants, a delegation, scribes, on the shared figures of `src/lib/people.js` with hats and lances of our own |
 | the museum today | `treasury-museum.js`, `museum-doors.js`, `museum-cases.js`, `museum-finds.js`, `museum-floor.js` | the harem's rebuilt wing; cases with finds by kind, our own simple shapes |
 | fires and lamps beyond the shader's slots | `lamp-pool.js`, `fire.js` | the nearest to the eye are worked out, fading in and out |
 | debug camera | `fly.js` | `?fly=1` free camera |
@@ -85,7 +88,7 @@ Apadana's night has no night photo to check against.
   frieze, whole colossi with heads, torches and braziers at night. Evidence: the 1953 excavation report's plans and
   elevations (measured), excavated traces (footings, pivot stones, fallen merlons), and analogy for the rest (painted
   plaster analyses, the glazed bricks of Susa); each choice and its grade is in NOTES.md "Complete state" and
-  `PLAN.md` "Complete west". The Apadana's complete state is briefed but not built.
+  `PLAN.md` "Complete west". The palaces, the Treasury and the harem are built whole too, painted, furnished and peopled (NOTES.md, "Paint, furniture and people").
 
 ## Known gaps
 - What of the real place is not here yet: NOTES.md, "In the real place, not here yet".
@@ -94,9 +97,9 @@ Apadana's night has no night photo to check against.
   legs short, man-bull wings a fan of ribs; complete faces are interpretations (bull's jaw boxy, man-bull's ears too
   wide). A rebuild of bodies, wings and jamb bond is in progress, not committed.
 - Complete state: torches are small cones without glow, their light ignores occlusion; plaster colours and batter low
-  confidence; no people.
+  confidence. The people's robes are plain gowns: the shared figures have no pleated Persian robe yet.
 - Apadana's reliefs: the delegations' dress and gifts are of the right kind, not each checked against its plate; guards with four poses, faces
-  nine; the end panels' inscriptions left out until their text is confirmed; the stairs' night has no photograph; no paint as built. Capitals' volutes read as round bosses.
+  nine; the end panels' inscriptions left out until their text is confirmed; the stairs' night has no photograph. Capitals' volutes read as round bosses.
 - Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
 - Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show; no rubble on the plaza; stars where the night photo's sky is black.
 - The ground: no puddles, ruts or footprints; the slope right under the tomb platform is smoother than in the photographs; high up the mountain is still a painted skin.

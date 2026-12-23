@@ -111,7 +111,7 @@ export function apadanaStair(side, era = 'today') {
   const mWall = C ? fw(fresh.wall) : stoneMaterial('wall', { seed: east ? 2.2 : 2.9, footY: y0, courseH: 0.85, repair: east ? 0.03 : 0.08 });
   const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0, fresh: C, stair: true, slabs: yt + 9 });
   const atlas = reliefAtlas(era);
-  const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH, fresh: C };
+  const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH, fresh: C, paint: atlas.paint };
   const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts), mSculpt = apaMaterial('relief', { ...rOpts, sculpt: true });
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 

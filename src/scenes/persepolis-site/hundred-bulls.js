@@ -2,6 +2,7 @@
 // portico's side walls, on a plinth. The beast is the Gate of All Nations' (gate-bull-body.js) at nine tenths, the plan's length and breadth (hundred-plan.js).
 // Today the western one stands set up again with its head, its horns and ears gone, its wall of blocks behind it; of the eastern one the
 // forelegs, breast and flank to about 3.4 m (photographs, the report's plates). As built both whole.
+import { BLUE, columnPaint } from './column-paint.js';
 import { Mesh, LOD, Float32BufferAttribute } from 'three';
 import { HC, hallGroup, yF } from './hundred-plan.js';
 import { SB, rnd } from './tachara-geo.js';
@@ -27,7 +28,7 @@ export function hundredBulls(era = 'today') {
     jobs.push([lod, k > 0 ? mirrorZ(prims) : prims]);
   }
   const m = new Mesh(b.build(), mat); m.name = 'hundred-bull-stones'; HALL.casts(m); HALL.hook(m); g.add(m);
-  const bounds = [-6.3, -0.05, -1.35, 1.2, 5.8, 1.35], put = (lod, geo, d) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2), rg = geo.attributes.aReg; for (let i = 0; i < n; i++) { s[i * 2] = 0.55; s[i * 2 + 1] = rg && rg.getX(i) > 8.5 ? 1.6 : 0; } geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const q = new Mesh(geo, mat); q.name = 'hundred-bull'; if (!d) HALL.casts(q); lod.addLevel(q, d); };
+  const blue = C ? columnPaint(HALL.stone({ fresh: C, seed: 6.6 }), { cx: HC.cx, cz: HC.cz, y: yF, centre: '', bands: [{ y0: PL + 0.35, y1: 9, a: BLUE, k: 0.72 }], tag: 'hb' }) : mat, bounds = [-6.3, -0.05, -1.35, 1.2, 5.8, 1.35], put = (lod, geo, d) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2), rg = geo.attributes.aReg; for (let i = 0; i < n; i++) { s[i * 2] = 0.55; s[i * 2 + 1] = rg && rg.getX(i) > 8.5 ? 1.6 : 0; } geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const q = new Mesh(geo, blue); q.name = 'hundred-bull'; if (!d) HALL.casts(q); lod.addLevel(q, d); };
   site.userData.ready = Promise.all(jobs.map(async ([lod, prims]) => { put(lod, await sculpt({ prims, cell: 0.14, bounds, noise: 0 }), 60); put(lod, await sculpt({ prims, cell: 0.05, bounds, noise: C ? 0.003 : 0.008 }), 0); }));
   return site;
 }

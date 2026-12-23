@@ -80,8 +80,8 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury') || k.startsWith('tomb') || k.startsWith('garrison') || k.startsWith('fort-') || k.startsWith('court-') || /^(south-|west-|mount-)/.test(k))]) if (P[id]) scene.add(P[id]);
-  const crowd = P.people?.userData;
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', 'asbuilt-people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury') || k.startsWith('tomb') || k.startsWith('garrison') || k.startsWith('fort-') || k.startsWith('court-') || /^(south-|west-|mount-)/.test(k))]) if (P[id]) scene.add(P[id]);
+  const crowd = P.people?.userData, court = P['asbuilt-people']?.userData;
   WEST.also(P['apadana-columns']); WEST.also(P.gate); NORTH.also(P['hundred-road']);   // they shade the footings and the courts' things beside them
   const far = farLevels(scene, Object.values(P), [toSite(...CAM.pos), toSite(...PHONE.pos)]);   // lighter meshes for what stands far off (far.js)
 
@@ -175,6 +175,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
 
   const vm = new Vector3();
   function update(t, dt, cam) {
+    court?.update?.(t, dt, cam);
     viewer.cam = cam;   // the relief sets nearest the viewer are made first (apadana-sculpt.js)
     loose?.userData.tick(cam);
     if (pines.userData.uniforms) pines.userData.uniforms.uTime.value = t;
@@ -184,6 +185,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
 
   const warm = new Color(0xfff0dc), moonC = new Color(0x9fb4d8);
   function applyColors(col, night) {
+    court?.applyColors?.(col, night);
     const n = night;
     key.color.copy(warm).lerp(moonC, n); key.intensity = MathUtils.lerp(3.1, 0.16, n);
     lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.45); lights.hemi.groundColor.set(0x9a8a72).lerp(new Color(0x141820), n);
@@ -211,7 +213,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
       bounds: [[-118, -108], [10, -108], [102, -92], [103, -84], [109, -83], [108, -76], [134, -72], [133, -64], [145.5, -62], [144, -48.4], [226, -36], [227.6, -49], [257, -44.6], [255, -20], [264, -14], [264, 198], [276, 198], [276, 340], [262, 350], [139, 355], [139, 361.5], [77, 361], [77, 353], [31, 349], [22, 335], [13, 317], [-9, 322], [-118, 322]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
       ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], P['hundred-ground'], P['hundred-road']?.getObjectByName('hundred-road-surface'), ...['hadish-ground', 'hadish-platform', 'hadish-stair', 'hadish-eaststair', 'hadish-south', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-ground', 'tripylon-platform', 'tripylon-stair', 'tripylon-south'].map((k) => P[k]), ...['treasury-streets', 'treasury-rooms', 'treasury-rooms-green', 'treasury-red-floor', 'treasury-holding-wall', 'treasury-bank'].map((k) => scene.getObjectByName(k)), P['treasury-museum']?.userData.floor, ...['garrison-floors', 'apadana-stores-floors', 'south-threshold', 'north-fort-floors', 'north-fort-stair', 'east-fort-floor', 'east-fort-top'].map((k) => scene.getObjectByName(k)), P['tomb-platform']?.userData.way, scene.getObjectByName('treasury-ramp'), ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
-      solids: () => [P['south-today'], P['west-today'], P['west-tent-city'], P['south-houses-foot'], scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate'], P['hadish-frames'], P['hadish-columns'], P['hadish-hall'], P['hadish-g'], P['hadish-h'], P['hadish-d'], P['tripylon-frames'], P['tripylon-columns'], P['tripylon-hall'], P['tripylon-shelter'], P['treasury-walls'], P['treasury-columns'], P['treasury-relief'], P['treasury-frames'], P['treasury-museum'], P['treasury-hall'], P['treasury-inside'], P['treasury-ground'], ...PARTS.map((p) => p.meta.id).filter((k) => /^(garrison|fort-|court-|apadana-stores)/.test(k)).map((k) => P[k])].filter(Boolean),
+      solids: () => [P['apadana-inside'], P['hundred-inside'], P['tachara-inside'], P['hadish-inside'], P['tripylon-inside'], P['treasury-stores'], P['south-today'], P['west-today'], P['west-tent-city'], P['south-houses-foot'], scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate'], P['hadish-frames'], P['hadish-columns'], P['hadish-hall'], P['hadish-g'], P['hadish-h'], P['hadish-d'], P['tripylon-frames'], P['tripylon-columns'], P['tripylon-hall'], P['tripylon-shelter'], P['treasury-walls'], P['treasury-columns'], P['treasury-relief'], P['treasury-frames'], P['treasury-museum'], P['treasury-hall'], P['treasury-inside'], P['treasury-ground'], ...PARTS.map((p) => p.meta.id).filter((k) => /^(garrison|fort-|court-|apadana-stores)/.test(k)).map((k) => P[k])].filter(Boolean),
       // the tombs on the mountain are a floor of their own (the slope behind the terrace, reached by the street south of the Hall of a Hundred Columns), their chambers another, the plain from
       // the terrace's south-western corner to the unfinished tomb a third
       levels: P['tomb-land'] ? [

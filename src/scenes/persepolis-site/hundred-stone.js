@@ -112,7 +112,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
 // niches; the portico by its open front; corridors and guardrooms dim (the eye is used to the room: not absolute light)
 const HALLSKY = `
       float au = abs(p.x), h = p.y;
-      if (au < 37.5 && abs(p.z) < 37.5 && h < 13.2) return (0.8 + 0.5 * smoothstep(6.0, -34.0, p.z) * (0.55 + 0.45 * smoothstep(9.0, 2.0, h)) + 0.22 * smoothstep(8.0, 12.6, h)) * (0.8 + 0.2 * smoothstep(0.0, 1.6, h));
+      if (au < 37.5 && abs(p.z) < 37.5 && h < 13.2) return (0.62 + 0.68 * smoothstep(10.0, -34.0, p.z) * (0.55 + 0.45 * smoothstep(9.0, 2.0, h)) + 0.22 * smoothstep(8.0, 12.6, h)) * (0.8 + 0.2 * smoothstep(0.0, 1.6, h));
       if (au < 31.2 && p.z < -37.4 && p.z > -54.8 && h < 13.2) return mix(0.86, 0.72, smoothstep(-43.0, -53.0, p.z));
       if (au < 40.3 && p.z > -49.1 && p.z < 40.2 && h < 11.1) return 0.55;`;
 export const HALL = makeLight('hh', { centre: [HC.cx, 4, HC.cz - 5], half: 68, size: 4096, sky: HALLSKY, doors: doorsGLSL({ u: HC.h, v: HC.h, h: 13.2 }, fromFrames(FRAMES, KIND, /^(nw|ne|win-?\d)$/)) });

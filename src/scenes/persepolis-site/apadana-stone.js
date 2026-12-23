@@ -16,6 +16,7 @@ import { LAT_GLSL } from './gate-stone.js';
 import { completeLight, torchU } from './complete-light.js';
 import { APA_FLOOR } from './apadana-plan.js';
 import { hallLight, HALL_LIGHT_GLSL } from './apadana-light.js';
+import { PAINT_GLSL } from './relief-paint.js';
 
 export const NLAMP = 16, NROW = 6;
 // [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
@@ -108,7 +109,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
     // pass 5c: the heads' own detail map (0.65 mm: the curls' spirals, the lids), for the head part of a figure's mesh (aDu.z < 0)
     aDetH: { value: null }, aDetHTx: { value: [1 / 3400, 1 / 3048] } };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK });
+    Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK }, opts.paint ? opts.paint.u : {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; attribute float aK; varying float vK;
       #ifdef LAT
@@ -153,6 +154,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; uniform vec2 aTexel; varying float vK;
       #ifdef RELIEF
         varying vec2 vUv; varying vec3 vT; varying float vSc; varying float vTop;
+      #endif
+      #ifdef PAINT
+        ${PAINT_GLSL}
       #endif
       #ifdef SLABS
         uniform float aSlabs;
@@ -284,6 +288,14 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         #ifndef FRESH
           c = mix(c, vec3(0.46, 0.385, 0.285), pit * 0.3 * (0.4 + 0.6 * n3.g));
         #endif
+        float coat = 0.0;
+        #ifdef PAINT   // as built: the pigments over the stone (relief-paint.js)
+          { float up = 0.0;
+            #ifdef SCULPT
+              up = 1.0;
+            #endif
+            vec4 pt = reliefPaint(vUv, hc * ${(opts.depth ?? 0.05).toFixed(3)}, 0.5 + (n3.g - 0.5) * 0.6 + (n5.r - 0.5) * 0.7, fw, up); coat = pt.a; c = mix(c, pt.rgb / (aTone * 1.85), coat); }
+        #endif
         aoR = 1.0 - 0.62 * pit;
         c *= 1.0 + 0.1 * smoothstep(0.0, 0.12, hc - hb) - 0.2 * pit;
         c = mix(c, mix(vec3(0.5, 0.485, 0.45), vec3(0.52, 0.46, 0.37), smoothstep(0.4, 0.75, n3.g)) * (0.92 + 0.16 * n5.r), loss * 0.8);
@@ -295,7 +307,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         #endif
         rough = mix(rough, 0.42, polish);
         #ifdef FRESH
-          rough = 0.5;
+          rough = mix(0.5, 0.93, coat);
         #endif
       #endif
       #ifdef SLABS
@@ -424,8 +436,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
   if (opts.lat) m.defines.LAT = 1;
   if (opts.hole) m.defines.HOLE = 1;
   if (opts.fresh) m.defines.FRESH = 1;
+  if (opts.paint) m.defines.PAINT = 1;
   if (opts.sculpt) { m.defines.SCULPT = 1; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
-  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '') + (opts.lat ? 'l' : '') + (opts.slabs ? 'b' : '') + (opts.stair ? 't' : '') + (opts.rock ? 'k' : '') + (opts.bounce ? 'o' : '');
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '') + (opts.paint ? 'P' : '') + (opts.lat ? 'l' : '') + (opts.slabs ? 'b' : '') + (opts.stair ? 't' : '') + (opts.rock ? 'k' : '') + (opts.bounce ? 'o' : '');
   m.userData.u = u;
   // the complete state: the hall's roof shade, the braziers, the moon and the fill (apaComplete below)
   return opts.fresh ? apaComplete(m, { fill: 0.11 }) : m;

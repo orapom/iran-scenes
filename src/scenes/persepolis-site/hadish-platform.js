@@ -67,7 +67,7 @@ export function hadishPlatform(era = 'today') {
     fl.grid((p, q) => { const u = -W + 0.6 + (2 * W - 1.2) * p, v = n + 0.5 + (15.9 - n - 0.5) * q; return [u, yF - 0.075 + 0.05 * (vn(u * 0.4, v * 0.4, 1) - 0.5) + 0.02 * (vn(u * 1.3, v * 1.3, 2) - 0.5), v]; }, 62, 48, [0, 1, 0], 0.5, 0);
   }
   const m = new Mesh(b.build(), stone({ fresh: C, seed: 2.9 })); m.name = 'hadish-stones'; casts(m); hook(m); g.add(m);
-  const q = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xc8735a, roughness: 0.7 }) : soil()); q.name = 'hadish-floor'; hook(q); g.add(q);
+  const q = new Mesh(fl.build(), C ? ground('plaster', { foot: -50, top: 90, color: 0xcfcbb6, roughness: 0.7 }) : soil()); q.name = 'hadish-floor'; hook(q); g.add(q);
   site.userData = { tris: b.tris + fl.tris }; void KIND; void WS; return site;
 }
 export const meta = {

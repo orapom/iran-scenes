@@ -13,15 +13,20 @@ export const loop = (P, n = 4) => cat(P, n, true), curve = (P, n = 4) => cat(P, 
 const radii = (r, n, N) => { const O = []; for (let i = 0; i < N - 1; i++) for (let k = 0; k < n; k++) O.push(+(r[i] + (r[i + 1] - r[i]) * k / n).toFixed(5)); O.push(r[N - 1]); return O; };
 export function carve() {
   const ops = [], CUT = [0.007, 0.0075];
+  // ink: what the parts now being laid are (robe, skin, shoe...), for the paint of the complete state (relief-paint.js); the carving does not ask it
+  const put = (o) => { if (C.ink) o.ink = C.ink; ops.push(o); };
   const C = {
-    ops,
-    mass: (p, h, r, o = {}) => (ops.push({ o: 'm', p: loop(p, o.n), h, r, e: o.e ?? 0.45, ...(o.c === 0 ? {} : { c: o.c || CUT }), ...(o.k !== undefined ? { k: o.k } : {}) }), C),
-    limb: (p, r, h, o = {}) => (ops.push({ o: 'l', p: curve(p), r: radii(r, 4, p.length), h, e: o.e ?? 0.4, ...(o.c === 0 ? {} : { c: o.c || CUT }), ...(o.k !== undefined ? { k: o.k } : {}) }), C),
-    fold: (p, w, d, q) => (ops.push({ o: 'f', p: curve(p), w, d, ...(q ? { q } : {}) }), C),
-    line: (p, w, d, q) => (ops.push({ o: 'g', p: curve(p), w, d, ...(q ? { q } : {}) }), C),
-    beads: (p, R, d, s) => (ops.push({ o: 'b', p: curve(p), R, d, s }), C),
-    curls: (p, R, d) => (ops.push({ o: 'u', p: loop(p), R, d }), C),
-    locks: (p, n, d, a) => (ops.push({ o: 's', p: loop(p), n, d, a }), C),
+    ops, ink: '',
+    mass: (p, h, r, o = {}) => (put({ o: 'm', p: loop(p, o.n), h, r, e: o.e ?? 0.45, ...(o.c === 0 ? {} : { c: o.c || CUT }), ...(o.k !== undefined ? { k: o.k } : {}) }), C),
+    limb: (p, r, h, o = {}) => (put({ o: 'l', p: curve(p), r: radii(r, 4, p.length), h, e: o.e ?? 0.4, ...(o.c === 0 ? {} : { c: o.c || CUT }), ...(o.k !== undefined ? { k: o.k } : {}) }), C),
+    fold: (p, w, d, q) => (put({ o: 'f', p: curve(p), w, d, ...(q ? { q } : {}) }), C),
+    line: (p, w, d, q) => (put({ o: 'g', p: curve(p), w, d, ...(q ? { q } : {}) }), C),
+    beads: (p, R, d, s) => (put({ o: 'b', p: curve(p), R, d, s }), C),
+    curls: (p, R, d) => (put({ o: 'u', p: loop(p), R, d }), C),
+    locks: (p, n, d, a) => (put({ o: 's', p: loop(p), n, d, a }), C),
   };
   return C;
 }
+
+// f(C, ...) with everything it lays inked n
+export const inked = (n, f) => (C, ...a) => { const w = C.ink; C.ink = n; f(C, ...a); C.ink = w; };

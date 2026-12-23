@@ -15,6 +15,7 @@ import { apadanaColumns } from './apadana-column.js';
 import { apadanaGround } from './apadana-ground.js';
 import { apadanaHall } from './apadana-hall.js';
 import { apadanaStores } from './apadana-stores.js';
+import { apadanaInside } from './apadana-inside.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-3-the-apadana';
 const MEASURED = '2026-12-20';
@@ -78,4 +79,11 @@ export const APADANA_PARTS = [
   },
   stores('hall', 'پی دیوارهای تالار آپادانا', 'The footings of the Apadana\'s hall', 'تنها امروز: پی کوتاه چهار دیوار خشتی تالار با جای درگاه‌ها.', 'Today only: the low footings of the hall\'s four mud-brick walls, open at its doorways.', [88.3, 2.9, 97.8], [92, 1, 92]),
   stores('south', 'برج‌ها و انبارهای آپادانا', 'The Apadana\'s towers and storerooms', 'تنها امروز: پی اتاق‌ها و راهروهای دو برج شرقی و انبارهای جنوبی.', 'Today only: the footings of the two eastern towers\' rooms and corridors and of the southern storerooms.', [120, 2.9, 100], [92, 1, 120]),
+  {
+    meta: { id: 'apadana-inside', fa: 'درون آپادانا (کامل)', en: 'Inside the Apadana as built',
+      about: { fa: 'تنها در حالت کامل: جایگاه شاه با سایبان، فرش‌های میانه، پرده‌های میان پنجره‌ها، نوارهای رنگین دیوار و تیر، صندوق‌ها و خمره‌ها؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
+        en: 'Complete state only: the seat of state under its canopy, carpets down the middle, hangings between the windows, painted bands on walls and beams, chests and jars; each of a kind attested by finds or reliefs, its place our judgement.' },
+      place: { centre: [88, 11, 98], size: [88, 20, 88] }, needs: ['apadana-hall'], sources: [PLAN, 'places/persepolis-site/NOTES.md#paint-furniture-and-people'], cost: cost(0.6) },
+    build: (env) => apadanaInside(env.era),
+  },
 ];

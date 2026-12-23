@@ -7,6 +7,7 @@ import { hundredFrames } from './hundred-frames.js';
 import { hundredColumns } from './hundred-columns.js';
 import { hundredBulls } from './hundred-bulls.js';
 import { hundredHall } from './hundred-hall.js';
+import { hundredInside } from './hundred-inside.js';
 import { hundredRoad } from './hundred-road.js';
 import { unfinishedGate } from './hundred-gate.js';
 
@@ -71,5 +72,12 @@ export const HUNDRED_PARTS = [
         en: 'The gate that was never finished: two jambs of rough blocks with the raw outline of guardian beasts, four bases, one with its first unfluted drum, and the double-bull capital; unfinished in both eras.' },
       place: { centre: [188, 3.2, -43], size: [64.7, 6.9, 56.5] }, needs: ['hundred-ground'], sources: src('hundred-gate.js'), cost: cost(0.0) },
     build: (env) => unfinishedGate(env.era),
+  },
+  {
+    meta: { id: 'hundred-inside', fa: 'درون تالار صدستون (کامل)', en: 'Inside the Hall of a Hundred Columns as built',
+      about: { fa: 'تنها در حالت کامل: جایگاه شاه، فرش‌ها، پرده‌ها، نوارهای رنگین، جنگ‌افزار نگهبان‌خانه‌ها؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
+        en: 'Complete state only: the seat of state, carpets, hangings, painted bands, the guardrooms\' arms; each of a kind attested by finds or reliefs, its place our judgement.' },
+      place: { centre: [229, 6.5, 73], size: [110, 13, 110] }, needs: ['hundred-hall'], sources: src('hundred-inside.js'), cost: cost(0.6) },
+    build: (env) => hundredInside(env.era),
   },
 ];

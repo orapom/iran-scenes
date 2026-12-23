@@ -11,6 +11,7 @@ import { tacharaPlatform } from './tachara-platform.js';
 import { tacharaStair } from './tachara-stair.js';
 import { tacharaFrames } from './tachara-frames.js';
 import { tacharaHall } from './tachara-hall.js';
+import { tacharaInside } from './tachara-inside.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-4-the-tachara', DATE = '2026-12-22';
 const cost = (ms) => ({ ms, how: 'alone (solo), framed to fit, shown minus hidden, day, 1280x800 dpr 2, preview machine under other load (+-1 ms)', date: DATE });
@@ -52,5 +53,12 @@ export const TACHARA_PARTS = [
         en: 'Complete state only: the plastered mud-brick walls between the stone frames, the hall\'s twelve and the portico\'s eight wooden columns on stone bases, the cedar beams, the earth roof with its stepped parapet, four wooden doors. Nothing of it stands today.' },
       place: { centre: [85.7, 9.6, 180.7], size: [41.3, 9.6, 47.6] }, needs: ['tachara-platform', 'tachara-frames'], frame: whole, sources: src('tachara-hall.js'), cost: cost(0.5) },
     build: (env) => tacharaHall(env.era),
+  },
+  {
+    meta: { id: 'tachara-inside', fa: 'درون تچر (کامل)', en: 'Inside the Tachara as built',
+      about: { fa: 'تنها در حالت کامل: تخت‌ها، میزها، ظرف‌های طاقچه‌ها، فرش و پرده، نوارهای رنگین؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
+        en: 'Complete state only: couches, tables, vessels in the niches, carpets and hangings, painted bands; each of a kind attested by finds or reliefs, its place our judgement.' },
+      place: { centre: [86, 6, 182], size: [42, 7, 48] }, needs: ['tachara-hall'], sources: src('tachara-inside.js'), cost: cost(0.6) },
+    build: (env) => tacharaInside(env.era),
   },
 ];

@@ -4,6 +4,7 @@
 import { personSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { kingWalking } from './relief-royal.js';
+import { wingedInk } from './relief-paint.js';
 
 const cap = (a, b, ra, rb, h, k = 0.004) => ({ t: 'cap', a, b, ra, rb, h, rd: Math.max(ra, rb) * 0.95, wf: 0.45, k }), ell = (c, r, h, k = 0.004) => ({ t: 'ell', c, r, h, rd: Math.min(r[0], r[1]) * 0.85, wf: 0.45, k });
 const poly = (p, h, rd = 0.03, k = 0.003) => ({ t: 'poly', poly: p, h, rd, wf: 0.5, k }), seg = (a, b, w, h) => ({ t: 'seg', a, b, w, h }), ring = (c, R, w, h) => ({ t: 'ring', c, R, w, h });
@@ -26,7 +27,7 @@ export function winged() {
   for (let i = 0; i < 6; i++) S.push(seg([-0.07 + i * 0.026, 0.86], [-0.055 + i * 0.024, 0.64], 0.006, -0.005));
   L.push(ell([0.01, 1.03], [0.066, 0.075], 0.025), poly([[0.01, 1.03], [0.085, 1.03], [0.09, 0.9], [0.03, 0.87]], 0.027, 0.012), ell([-0.055, 0.99], [0.05, 0.052], 0.026), poly([[-0.055, 1.07], [0.062, 1.07], [0.075, 1.2], [-0.068, 1.2]], 0.027, 0.01), cap([0.066, 1.035], [0.088, 1.018], 0.011, 0.009, 0.025));
   S.push(ring([0.042, 1.04], 0.012, 0.004, -0.006), seg([-0.055, 1.085], [0.066, 1.085], 0.007, -0.006)); for (let j = 0; j < 6; j++) for (let i = 0; i < 3; i++) S.push(ring([0.034 + i * 0.019, 0.99 - j * 0.018], 0.008, 0.003, -0.004)); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) S.push(ring([-0.085 + i * 0.026, 1.015 - j * 0.026], 0.011, 0.004, -0.004));
-  return { L, S, box: [-1.17, 0.12, 1.17, 1.24] };
+  return { L, S, inkAt: wingedInk(0.48), box: [-1.17, 0.12, 1.17, 1.24] };
 }
 // the crown prince: the king's tall crown, long beard and robe, one hand raised toward the throne, no staff
 export const prince = () => kingWalking(false);
@@ -44,7 +45,7 @@ export function lionS() {
   const h = 0.02, L = [ell([-0.02, 0.24], [0.2, 0.075], h, 0.01), ell([0.16, 0.27], [0.085, 0.1], h + 0.003, 0.008), ell([-0.17, 0.24], [0.075, 0.085], h + 0.002, 0.008), ell([0.22, 0.32], [0.075, 0.075], h + 0.006), cap([0.24, 0.32], [0.31, 0.3], 0.042, 0.03, h + 0.008), cap([-0.23, 0.27], [-0.29, 0.36], 0.013, 0.012, h), cap([-0.29, 0.36], [-0.24, 0.42], 0.012, 0.014, h)], S = [];
   for (const [x, y, b, k] of [[0.2, 0.2, 0.29, 0], [0.13, 0.2, 0.1, 0.004], [-0.15, 0.2, -0.08, 0], [-0.2, 0.2, -0.27, 0.004]]) L.push(cap([x, y], [b, 0.03], 0.034, 0.02, h - 0.006 + k), ell([b + 0.02, 0.018], [0.034, 0.018], h - 0.006 + k));
   for (let i = 0; i < 9; i++) S.push(seg([0.17 + Math.cos(i * 0.6 + 1) * 0.05, 0.31 + Math.sin(i * 0.6 + 1) * 0.05], [0.17 + Math.cos(i * 0.6 + 1.2) * 0.085, 0.31 + Math.sin(i * 0.6 + 1.2) * 0.085], 0.008, -0.004)); S.push(seg([0.28, 0.285], [0.335, 0.285], 0.006, -0.006));
-  return { L, S, box: [-0.32, -0.01, 0.36, 0.45] };
+  return { L, S, ink: 'beast', box: [-0.32, -0.01, 0.36, 0.45] };
 }
 export const meta = {
   id: 'persepolis-site/tripylon-figures', name: { fa: 'نقش‌های کاخ سه‌دروازه', en: 'The carved figures of the Tripylon' }, kind: 'relief', place: 'persepolis-site', made: 'code',

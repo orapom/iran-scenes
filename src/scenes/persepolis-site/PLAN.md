@@ -774,3 +774,10 @@ After the second independent review (its nos. 2, 3, 5, 6, 8 and 10). Files: `gro
 - **The mountain's stones** are placed by rule, not traced: rows along the level lines, boulders below them, most round the northern tomb. The paths g1 to g3 are traced on the satellite (T, ±1.5 m).
 
 **Left:** the high mountain; ruts and footprints; the plain below the terrace as built (roads, gardens, canal: no plan yet); fallen blocks against the wall's foot; the eastern fortification's ruled tops; roofs of the great shelter and the museum in the wrong tone; visitors in the courts.
+
+## Paint, furnishing and people of the complete state, 23 December 2026
+Evidence, claim by claim with grades: places/persepolis-site/NOTES.md, "Paint, furniture and people". Only the complete state; today's builders are untouched.
+- **Reliefs**: every carve operation names an ink; `relief-paint.js` stamps the inks into an atlas beside the heights; the shader (`PAINT`) mixes it into the stone by its grain.
+- **A hall inside**: one file per hall fills a `Fit` (`hall-fit.js`) with furniture, carpets, cloths, bands, beams; the Fit merges each kind into one mesh in the hall's own light, drops them beyond a distance, and leaves an unseen solid for the walk. Hangings fall into the gaps between the frames of the hall's plan by themselves.
+- **People**: five crowds by how they are lit (open air, portico, hall, stores, courts' business); the last two go home at night. Under a roof the sun is taken off their materials, since the shared figures know only the scene's lights.
+- **Left**: pleated robes, bow cases and shields for the guards; lions and bulls on the canopy; the glazed frieze's writing; paint on the Gate's bulls; today's visitors in the courts and the plain below as built (step 5 of the brief) not begun; the leaves' wear on capitals.

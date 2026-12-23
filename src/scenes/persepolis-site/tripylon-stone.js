@@ -47,7 +47,7 @@ export const nearTo = (cam, u, v, d = 95) => { const a = cam.matrixWorld.element
 // (never exactly 1.0 under a roof: the shared light takes that for the open sky)
 const f = (x) => Number(x).toFixed(3), SKY = `
       float au = abs(p.x), h = p.y;
-      if (au < 7.8 && abs(p.z) < 7.85 && h < 11.0) return (0.7 + 0.28 * (1.0 - smoothstep(0.5, 6.0, min(au, abs(p.z)))) * (1.0 - smoothstep(2.0, 8.5, h)) + 0.1 * (1.0 - smoothstep(-7.0, 0.0, p.z))) * (0.8 + 0.2 * smoothstep(0.0, 1.8, min(7.8 - au, 7.85 - abs(p.z))));
+      if (au < 7.8 && abs(p.z) < 7.85 && h < 11.0) return (0.6 + 0.4 * (1.0 - smoothstep(0.5, 6.0, min(au, abs(p.z)))) * (1.0 - smoothstep(2.0, 8.5, h)) + 0.1 * (1.0 - smoothstep(-7.0, 0.0, p.z))) * (0.8 + 0.2 * smoothstep(0.0, 1.8, min(7.8 - au, 7.85 - abs(p.z))));
       if (au < 7.95 && p.z < -10.4 && p.z > -17.7 && h < 11.0) return mix(1.05, 0.82, smoothstep(-17.0, -11.0, p.z));
       if (au < 7.8 && p.z > 10.4 && p.z < 17.9 && h < 9.0) return mix(0.82, 1.05, smoothstep(11.0, 17.5, p.z));
       if (p.z > 17.9 && p.z < 28.4 && h < 5.6 && (p.x < -8.6 || p.x > 8.4) && p.x > -15.1 && p.x < 13.0) return 0.85;

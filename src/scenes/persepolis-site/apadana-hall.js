@@ -32,6 +32,7 @@ import { TI, whole } from './apadana-stores-plan.js';
 import { cells, shell } from './treasury-mass.js';
 import { lid } from './treasury-timber.js';
 import { SB } from './tachara-geo.js';
+import { palaceLeaf, bronzeLook, goldLook } from './hall-doors.js';
 
 const HI = APA.half, HO = APA.outer, RE = 55.2, F = APA_FLOOR;
 // heights (site y): the beams' top = the joists' foot, the roof's top, the parapet, the towers
@@ -74,10 +75,10 @@ export function apadanaHall(era = 'today') {
   const g = new Group(); g.position.set(APA.cx, 0, APA.cz); site.add(g);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const mPlaster = apaComplete(gateGroundMaterial('plaster', { top: HALL.rt, foot: F }), { fill: 0.13, plaster: true });
-  const mBeam = apaComplete(gateGroundMaterial('beam')), mDoor = apaComplete(gateGroundMaterial('door'));
+  const mBeam = apaComplete(gateGroundMaterial('beam')), mDoor = apaComplete(gateGroundMaterial('door', { color: 0xb59a8a }));
   const [mGlaze, mGlazeT] = [0, 3.0].map((up) => apaComplete(gateGroundMaterial('glaze', { y0: HALL.frieze[0] + up, h: HALL.frieze[1] - HALL.frieze[0] })));   // the south block's band, the towers' (3 m higher)
   const stone = freshMats(), mStone = apaComplete(stone.wall, { light: false });
-  const wall = new GB(), wood = new GB(), sto = new GB(), door = new GB(), glaze = new GB(), glazeT = new GB();
+  const wall = new GB(), wood = new GB(), sto = new GB(), door = new SB(), brz = new SB(), gld = new SB(), glaze = new GB(), glazeT = new GB();
   const bx = (gb, u0, u1, y0, y1, v0, v1, skip) => gb.box(Math.min(u0, u1), Math.max(u0, u1), y0, y1, Math.min(v0, v1), Math.max(v0, v1), skip);
 
   // ---------------------------------------------------------------- the walls, towers and the storerooms' block
@@ -136,17 +137,12 @@ export function apadanaHall(era = 'today') {
       }
     }
     // two timber leaves, pivoting at the hall's side of the jambs, open 72° into the hall (edge-on to the doorway)
-    const inner = d.s < 0 ? d.t1 : d.t0, into = -d.s, lw = d.w / 2, th = 0.14, ang = 72 * Math.PI / 180;
+    const inner = d.s < 0 ? d.t1 : d.t0, into = -d.s, lw = d.w / 2, ang = 72 * Math.PI / 180;
     for (const k of [-1, 1]) {
       const piv = d.c + k * d.w / 2, ca = Math.cos(ang), sa = Math.sin(ang);
-      // the leaf as a box from the pivot: along the wall toward the middle (cos) and into the hall (sin)
-      const P = (al, dep, y) => (d.alongU ? [piv - k * al * ca + dep * 0, y, inner + into * al * sa] : [inner + into * al * sa, y, piv - k * al * ca]);
-      const n0 = P(0, 0, F), n1 = P(lw, 0, F), y1 = d.top - 0.05;
-      const off = d.alongU ? [th * sa * k * 0.5, 0, th * ca * 0.5] : [th * ca * 0.5, 0, th * sa * k * 0.5];
-      const q = (p, s) => [p[0] + off[0] * s, p[1], p[2] + off[2] * s];
-      const A = q(n0, 1), B = q(n1, 1), C = q(n1, -1), D = q(n0, -1), up = (p) => [p[0], y1, p[2]];
-      for (const [a, b] of [[A, B], [B, C], [C, D], [D, A]]) { door.quad(a, b, up(b), up(a)); door.quad(b, a, up(a), up(b)); }
-      door.quad(up(A), up(B), up(C), up(D)); door.quad(up(D), up(C), up(B), up(A));
+      // the leaf from the pivot: a along it toward the middle (cos) and into the hall (sin), t through its thickness
+      const M = (a, y, t) => { const x = piv - k * a * ca + t * into * sa, z = inner + into * a * sa + t * k * ca; return d.alongU ? [x, y, z] : [z, y, x]; };
+      palaceLeaf(door.at(M), brz.at(M), gld.at(M), lw, F, d.top - 0.05, 0.08);
     }
   }
 
@@ -194,7 +190,7 @@ export function apadanaHall(era = 'today') {
   mk(wall, mPlaster, 'apadana-hall-walls'); mk(pm, mPlaster, 'apadana-hall-merlons'); mk(sto, mStone, 'apadana-hall-doorways');
   // the towers and the storerooms: walls round their rooms, a timber ceiling under the mass over them
   { const W = storeCells(), b = new SB(), t = new SB(); shell(b, W.grid, { skipUnder: F }); for (const r of W.rooms) lid(t, b, r, F + 3.2, F + 3.9, { slab: false, over: 0, p: 0.7 }); mk(b, mPlaster, 'apadana-towers'); mk(t, mBeam, 'apadana-towers-ceilings'); }
-  mk(wood, mBeam, 'apadana-hall-ceiling'); mk(door, mDoor, 'apadana-hall-doors');
+  mk(wood, mBeam, 'apadana-hall-ceiling'); mk(door, mDoor, 'apadana-hall-doors'); mk(brz, apaComplete(bronzeLook()), 'apadana-hall-doors-bronze').userData.noCollide = true; mk(gld, apaComplete(goldLook()), 'apadana-hall-doors-gold').userData.noCollide = true;
   const gl = mk(glaze, mGlaze, 'apadana-hall-frieze'); gl.castShadow = false; mk(glazeT, mGlazeT, 'apadana-hall-frieze-towers').castShadow = false;
   site.userData = { complete: true, HALL };
   return site;

@@ -50,7 +50,7 @@ export const hook = (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!
 // to the room, not absolute light); palace H likewise, from its own floor
 const f = (x) => Number(x).toFixed(3), SKY = `
       float au = abs(p.x), h = p.y, k = p.y - ${f(PH.y - yF)};
-      if (au < 13.4 && abs(p.z) < 13.45 && h < 8.6) return (0.74 + 0.4 * smoothstep(-2.0, 13.0, p.z) * smoothstep(8.0, 2.0, h) + 0.16 * smoothstep(0.0, -13.0, p.z)) * (0.78 + 0.22 * smoothstep(0.0, 1.8, min(13.4 - au, 13.45 - abs(p.z))));
+      if (au < 13.4 && abs(p.z) < 13.45 && h < 8.6) return (0.62 + 0.52 * smoothstep(-3.0, 13.0, p.z) * smoothstep(8.0, 2.0, h) + 0.16 * smoothstep(0.0, -13.0, p.z)) * (0.78 + 0.22 * smoothstep(0.0, 1.8, min(13.4 - au, 13.45 - abs(p.z))));
       if (au < 14.0 && p.z < -15.4 && p.z > -25.2 && h < 8.6) return mix(1.05, 0.82, smoothstep(-24.0, -16.0, p.z));
       if (au < 28.0 && p.z > -27.4 && p.z < 15.5 && h < 8.6) return 0.6;
       if (p.x < -37.4 && p.x > -63.6 && p.z < -9.0 && p.z > -19.5 && k < 6.4) return mix(1.0, 0.8, smoothstep(-19.0, -10.0, p.z));

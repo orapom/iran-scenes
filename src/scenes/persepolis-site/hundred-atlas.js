@@ -10,6 +10,7 @@ import { personSolids, beastSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { king, censer, bearer, griffin } from './hundred-figures.js';
 import { rnd, vn } from './tachara-geo.js';
+import { Paint, paintStamps } from './relief-paint.js';
 
 export const MX = 16, MY = 8.25, PPM = 256, HS = 8;
 const W = MX * PPM, H = MY * PPM;
@@ -46,16 +47,16 @@ export function hallAtlas(era = 'today') {
   if (ATL[era]) return ATL[era];
   const C = era === 'complete', D = new Uint16Array(W * H * 2), tex = new DataTexture(D, W, H, RGFormat, HalfFloatType);
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
-  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false };
+  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['pale', 0] }) : null };
   A.start = async () => {
     if (A.started) return; A.started = true; performance.mark('reliefs-hundred-start');
     const F = new Float32Array(W * H), G = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
-    drawn(F); await rest();
+    const O = A.paint?.begin(); drawn(F, O); await rest();   // the doorways' ground stays bare stone: no sure paint was found there (NOTES.md)
     await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'hundred')); })); performance.mark('reliefs-hundred-heights');
     let n = 0; for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (++n % 12 === 0) await rest(); }
     for (const p in PANEL) { const [x, f, w, h] = PANEL[p], a = Math.round(x * PPM), e = Math.round((x + w) * PPM); for (let y = Math.max(0, (f - h) * PPM | 0); y < f * PPM; y++) for (let i = 0; i < 10; i++) { F[y * W + a + i] *= i / 10; F[y * W + e - 1 - i] *= i / 10; } }
-    await rest(); if (!C) losses(F, G); await rest();
+    if (O) { await paintStamps(O, STAMPS, solids, PANEL); O.done(); } if (!C) losses(F, G); await rest();
     for (let y0 = 0; y0 < H; y0 += 256) { for (let y = y0; y < Math.min(H, y0 + 256); y++) { const r = (H - 1 - y) * W; for (let x = 0; x < W; x++) { const i = y * W + x, k = (r + x) * 2; D[k] = LUT[Math.min(4096, F[i] * HS * 4096 | 0)]; D[k + 1] = LUT[G[i] << 4]; } } await rest(); }
     tex.needsUpdate = true; A.ready = true; performance.mark('reliefs-hundred-ready');
   };
@@ -69,16 +70,16 @@ function stamp(F, m, t) {
     for (let i = 0; i < nx; i++) { const a = i * RES, ia = a | 0, fa = a - ia, k = jb * w + ia, v = ((h[k] * (1 - fa) + h[k + 1] * fa) * (1 - fb) + (h[k + w] * (1 - fa) + h[k + w + 1] * fa) * fb) * gain; if (v < 0.0006) continue; const x = Math.floor(ox + t.d * (i + 0.5)); if (x < xa || x >= xb) continue; const q = y * W + x; if (F[q] < v) F[q] = v; } }
 }
 // ------------------------------------------------------------------ the drawn ornament
-function drawn(F) {
+function drawn(F, O) {
   const area = (x0, x1, y0, y1, f) => { for (let j = Math.max(0, Math.round(y0 * PPM)); j < y1 * PPM; j++) for (let i = Math.round(x0 * PPM); i < x1 * PPM; i++) { const h = f((i + 0.5) / PPM, (j + 0.5) / PPM), q = j * W + i; if (h > F[q]) F[q] = h; } };
   const ros = (dx, dy, R) => { const d = Math.hypot(dx, dy); if (d > R) return 0; if (d < R * 0.24) return 0.012; const a = Math.atan2(dy, dx) / (Math.PI / 6), k = Math.abs(a - Math.round(a)), w = Math.sin(Math.min(1, d / R * 1.08) * Math.PI * 0.62); return k < 0.44 * w ? 0.0105 * Math.sqrt(1 - (k / 0.46) ** 2) : 0.002; };
   // a band of twelve-petalled rosettes between fillets, along x or along y
-  const bandH = (x0, x1, yc, h = BAND) => { const n = Math.round((x1 - x0) / (h * 0.98)), p = (x1 - x0) / n; area(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.009) return 0.011; const k = Math.floor((u - x0) / p) + 0.5; return ros(u - x0 - k * p, c, h * 0.37); }); };
-  const bandV = (xc, y0, y1, h = BAND) => { const n = Math.round((y1 - y0) / (h * 0.98)), p = (y1 - y0) / n; area(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.009) return 0.011; const k = Math.floor((v - y0) / p) + 0.5; return ros(c, v - y0 - k * p, h * 0.37); }); };
-  const pole = (x, y0, y1, r = 0.022) => area(x - r, x + r, y0, y1, (u) => 0.022 * Math.sqrt(Math.max(0, 1 - ((u - x) / r) ** 2)) + 0.006);
+  const bandH = (x0, x1, yc, h = BAND) => { const n = Math.round((x1 - x0) / (h * 0.98)), p = (x1 - x0) / n; O?.band(x0, x1, yc - h / 2, yc + h / 2, n); area(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.009) return 0.011; const k = Math.floor((u - x0) / p) + 0.5; return ros(u - x0 - k * p, c, h * 0.37); }); };
+  const bandV = (xc, y0, y1, h = BAND) => { const n = Math.round((y1 - y0) / (h * 0.98)), p = (y1 - y0) / n; O?.band(xc - h / 2, xc + h / 2, y0, y1, n, true); area(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.009) return 0.011; const k = Math.floor((v - y0) / p) + 0.5; return ros(c, v - y0 - k * p, h * 0.37); }); };
+  const pole = (x, y0, y1, r = 0.022) => (O?.area(x - r, x + r, y0, y1, (u, v) => (Math.floor(v / 0.09) % 4 ? 'yellow' : 'red')), area)(x - r, x + r, y0, y1, (u) => 0.022 * Math.sqrt(Math.max(0, 1 - ((u - x) / r) ** 2)) + 0.006);
   // the canopy: rows of beasts between rosette bands, the winged ring in each, the net of tassels below
   const canopy = (x0, x1, yb, rows, rh) => {
-    let y = yb; area(x0, x1, y - 0.16, y, (u, v) => { const t = (y - v) / 0.16, a = (u - v) * 26, c = (u + v) * 26, g = Math.min(Math.abs(a - Math.round(a)), Math.abs(c - Math.round(c))); return t > 0.35 ? (g < 0.16 ? 0.011 : 0.004) : ((u * 30) % 1 + 1) % 1 < 0.62 ? 0.012 : 0; }); y -= 0.16;
+    let y = yb; O?.area(x0, x1, y - 0.16 - rows * (0.08 + rh), y, (u, v) => (v > yb - 0.16 ? (Math.floor(u * 30) % 2 ? 'red' : 'blue') : 'yellow')); area(x0, x1, y - 0.16, y, (u, v) => { const t = (y - v) / 0.16, a = (u - v) * 26, c = (u + v) * 26, g = Math.min(Math.abs(a - Math.round(a)), Math.abs(c - Math.round(c))); return t > 0.35 ? (g < 0.16 ? 0.011 : 0.004) : ((u * 30) % 1 + 1) % 1 < 0.62 ? 0.012 : 0; }); y -= 0.16;
     for (let r = 0; r < rows; r++) { bandH(x0, x1, y - 0.04, 0.08); y -= 0.08 + rh; const cy = y + rh / 2, cx = (x0 + x1) / 2; area(cx - 0.3, cx + 0.3, cy - rh / 2, cy + rh / 2, (u, v) => { const dx = Math.abs(u - cx), dy = v - cy, d = Math.hypot(dx, dy); if (d < 0.045) return Math.abs(d - 0.033) < 0.008 ? 0.013 : 0.007; return dx < 0.28 && Math.abs(dy) < 0.045 * (1 - dx * 1.6) ? 0.006 + 0.004 * (Math.abs(((dx * 40) % 1) - 0.5) > 0.2 ? 1 : 0) : 0; }); }
     bandH(x0, x1, y - 0.04, 0.08);
   };
@@ -86,6 +87,8 @@ function drawn(F) {
     const A = f - 5 * ROW - BAND; pole(x + 0.5, A - 1.95, A); pole(x + 2.79, A - 1.95, A); canopy(x + 0.42, x + 2.87, A - 1.86, 2, 0.24); }
   { const [x, f, w] = PANEL.dais, cx = x + w / 2;
     // the dais: its rails, the turned legs with the lion's foot on a fluted drum
+    // its paint is attested: the legs a bright blue, red ochre higher up (NOTES.md)
+    O?.area(x + 0.01, x + 0.53, f - 3.54, f, (u, v) => (f - v > 2.95 ? 'red' : Math.floor((f - v) / 0.225) % 3 ? 'blue' : 'yellow')).area(x + w - 0.53, x + w - 0.01, f - 3.54, f, (u, v) => (f - v > 2.95 ? 'red' : Math.floor((f - v) / 0.225) % 3 ? 'blue' : 'yellow')).area(x + 0.03, x + w - 0.03, f - 3.76, f - 3.52, () => 'red'); for (const h of [1.16, 2.36]) O?.area(x + 0.5, x + w - 0.5, f - h - 0.09, f - h, () => 'red');
     for (const [h, t] of [[1.16, 0.09], [2.36, 0.09]]) area(x + 0.5, x + w - 0.5, f - h - t, f - h, (u, v) => 0.012 + 0.018 * Math.sqrt(Math.max(0, 1 - ((v - (f - h - t / 2)) / (t / 2)) ** 2)));
     area(x + 0.03, x + w - 0.03, f - 3.76, f - 3.52, (u, v) => 0.012 + 0.035 * Math.sqrt(Math.max(0, 1 - ((v - (f - 3.64)) / 0.12) ** 2)));
     const leg = (y) => { if (y > 2.95) return [0.19, 1]; if (y > 2.05) { const q = (y - 2.05) / 0.225, z = q - Math.floor(q); return [0.17 + 0.07 * Math.sqrt(Math.max(0, 1 - (2 * z - 1) ** 2)), 1]; } if (y > 1.2) return [0.13 + 0.09 * Math.abs(Math.cos((y - 1.2) * 3.4)), 1]; if (y > 1.06) return [0.24, 1]; if (y > 0.62) return [0.25 - 0.05 * (1.06 - y), 2]; if (y > 0.05) { const q = (y - 0.05) / 0.19, z = q - Math.floor(q); return [0.12 + 0.08 * Math.sqrt(Math.max(0, 1 - (2 * z - 1) ** 2)), 1]; } return [0.24, 1]; };

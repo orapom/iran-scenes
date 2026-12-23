@@ -7,6 +7,8 @@
 import { Mesh, InstancedMesh, CylinderGeometry, Object3D } from 'three';
 import { TA, WALLS, FRAMES, COLS, KIND, frameW, frameTop, tacharaGroup, yF } from './tachara-plan.js';
 import { SB, merlonT } from './tachara-geo.js';
+import { palaceLeaf, bronzeLook, goldLook } from './hall-doors.js';
+import { columnPaint, BLUE, RED, WHITE, OCHRE } from './column-paint.js';
 import { taStone, taLight, casts } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { sculpt } from './gate-sculpt.js';
@@ -20,7 +22,7 @@ function upright() {
 const Y = (h) => yF + h, US = 0.36, RT = TA.roof;
 export function tacharaHall(era = 'today') {
   const { site, g } = tacharaGroup('tachara-hall'); if (era !== 'complete') return site;
-  const wall = new SB(), wood = new SB(), door = new SB(), base = new SB(), byId = new Map(FRAMES.map((f) => [f.id, f])), { W, n, s, hu } = TA, i = 0.012;
+  const wall = new SB(), wood = new SB(), door = new SB(), brz = new SB(), gld = new SB(), base = new SB(), byId = new Map(FRAMES.map((f) => [f.id, f])), { W, n, s, hu } = TA, i = 0.012;
   // ---------------------------------------------------------------- the walls, cut for the frames
   for (const w of WALLS) {
     const [u0, u1, v0, v1] = w.r, al = w.ax === 'u', a0 = al ? u0 : v0, a1 = al ? u1 : v1, c0 = al ? v0 : u0, c1 = al ? v1 : u1;
@@ -52,14 +54,17 @@ export function tacharaHall(era = 'today') {
   for (const [id, hinge, into] of [['south', -1, -1], ['north1', 1, -1], ['north2', -1, -1], ['entry', 1, 1]]) {
     const f = byId.get(id), K = KIND[f.k], w = K.w, d0 = into * f.T / 2, an = 94 * Math.PI / 180, c = Math.cos(an), q = Math.sin(an), sx = hinge * w / 2;
     const m = (a, y, t) => { const x = sx - hinge * (a * c + t * q), z = d0 + into * (a * q - t * c) + into * 0.05; return f.ax === 'u' ? [f.c + x, y, f.t + z] : [f.t + z, y, f.c - x]; };
-    door.at(m).box(0, w, Y(0.07), Y(K.h + 0.04), -0.045, 0.045, { id: 0.5 }); for (const h of [0.5, 2.1, 3.7]) door.box(0, w, Y(h), Y(h + 0.14), -0.06, 0.06, { id: 0.9 });
+    palaceLeaf(door.at(m), brz.at(m), gld.at(m), w, Y(0.07), Y(K.h + 0.04));
   }
   // ---------------------------------------------------------------- the columns: stone bases, wooden shafts, the bull brackets
   for (const [u, v] of COLS) { base.box(u - 0.39, u + 0.39, Y(0), Y(0.145), v - 0.39, v + 0.39, { id: (u + v + 40) % 1, skip: '-y' }); base.box(u - 0.305, u + 0.305, Y(0.145), Y(0.275), v - 0.305, v + 0.305, { id: (u + v + 40) % 1, skip: '-y' }); }
   const T = (b, m, name) => { const o = new Mesh(b.build(), m); o.name = name; casts(o); g.add(o); return o; };
   const mWood = taLight(gateGroundMaterial('beam'), { roof: true });
-  T(wall, taLight(gateGroundMaterial('plaster', { foot: yF, top: Y(RT) }), { roof: true }), 'tachara-walls'); T(wood, mWood, 'tachara-ceiling'); T(door, taLight(gateGroundMaterial('door'), { roof: true }), 'tachara-doors'); T(base, taStone({ fresh: true, seed: 3.3 }), 'tachara-bases');
-  const foot = TA.beam - SADDLE * US, sh = new InstancedMesh(new CylinderGeometry(0.2, 0.2175, foot - 0.275, 28).translate(0, (foot + 0.275) / 2, 0), taLight(upright(), { roof: true }), COLS.length), o = new Object3D();
+  // the shafts painted: a thin red wash, blue, white and yellow rings at foot and head (after the Treasury's painted columns; A)
+  const ring = (y) => [{ y0: y, y1: y + 0.12, a: BLUE, k: 0.75 }, { y0: y + 0.12, y1: y + 0.16, a: WHITE, k: 0.75 }, { y0: y + 0.16, y1: y + 0.3, a: OCHRE, b: RED, n: 12, k: 0.7 }, { y0: y + 0.3, y1: y + 0.34, a: WHITE, k: 0.75 }], near = [...new Set(COLS.map((q) => q.join()))].map((q) => q.split(',').slice(0, 2));
+  const mShaft = columnPaint(taLight(upright(), { roof: true }), { cx: TA.cx, cz: TA.cz, y: yF, centre: near.map(([u, v]) => `if (abs(q.x - ${(+u).toFixed(2)}) < 0.5 && abs(q.y - ${(+v).toFixed(2)}) < 0.5) cc = vec2(${(+u).toFixed(2)}, ${(+v).toFixed(2)});`).join(' '), bands: [{ y0: 0.6, y1: 4.9, a: '#7a3a2c', k: 0.5 }, ...ring(0.32), ...ring(TA.beam - SADDLE * US - 0.4)], tag: 'ta' });
+  T(wall, taLight(gateGroundMaterial('plaster', { foot: yF, top: Y(RT) }), { roof: true }), 'tachara-walls'); T(wood, mWood, 'tachara-ceiling'); T(door, taLight(gateGroundMaterial('door', { color: 0xb59a8a }), { roof: true }), 'tachara-doors'); for (const [b, m, n] of [[brz, bronzeLook(), 'bronze'], [gld, goldLook(), 'gold']]) T(b, taLight(m, { roof: true }), 'tachara-doors-' + n).userData.noCollide = true; T(base, taStone({ fresh: true, seed: 3.3 }), 'tachara-bases');
+  const foot = TA.beam - SADDLE * US, sh = new InstancedMesh(new CylinderGeometry(0.2, 0.2175, foot - 0.275, 28).translate(0, (foot + 0.275) / 2, 0), mShaft, COLS.length), o = new Object3D();
   COLS.forEach(([u, v], k) => { o.position.set(u, yF, v); o.updateMatrix(); sh.setMatrixAt(k, o.matrix); }); sh.name = 'tachara-shafts'; sh.castShadow = true; g.add(sh);
   // the shafts are drawn instanced; for the palace's own sun shadow a plain copy, unseen
   { const c = new SB(); for (const [u, v] of COLS) c.box(u - 0.19, u + 0.19, Y(0.2), Y(TA.beam), v - 0.19, v + 0.19, { skip: '-y +y' }); const q = new Mesh(c.build(), taStone({ fresh: true })); q.visible = false; q.userData.noCollide = true; casts(q); g.add(q); }

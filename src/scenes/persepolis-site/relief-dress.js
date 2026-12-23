@@ -4,7 +4,7 @@
 // of stations (height, how far to the back, how far to the front), a leg, case or quiver an axis with a half width at each joint, a
 // foot a last of one length, and the drapery comes from rules: pleats fan from one line to another, folds hang between a pleat and the
 // hem. What the parts are, and how they lie over each other, was learnt by looking at photographs (NOTES.md "Reliefs").
-import { loop } from './relief-carve.js';
+import { loop, inked } from './relief-carve.js';
 
 export const H = 0.115;
 const LAND = { ankle: 0.5, knee: 2.1, hem: 2.45, hip: 3.6, belt: 4.55, elbow: 4.75, shoulder: 6.1 };   // the landmarks, in heads from the sole
@@ -21,14 +21,14 @@ const limb = (C, J, h, o) => { const R = run(J, 3); C.limb(q(...R.map(([x, y]) =
 
 // ---------------------------------------------------------------- shoes
 // one foot on its last: the heel at x, 1.24 heads long, the instep falling to the toe; laced: three straps over the instep and their knot
-function shoe(C, x, h, laced) {
+const shoe = inked('shoe', (C, x, h, laced) => {
   const L = 1.24, up = (t) => 0.07 + 0.5 * (1 - t) ** 1.35;
   C.mass(q([x - 0.05, 0, 1], [x - 0.1, 0.2], [x - 0.06, 0.4], [x + 0.02, 0.56], [x + 0.4, 0.56], ...[0.46, 0.6, 0.75, 0.9].map((t) => [x + L * t, up(t) + 0.04]), [x + L, 0.075], [x + L * 0.985, 0, 1]), h, 0.017);
   C.line(q([x - 0.05, 0.075], [x + 0.5, 0.085], [x + L * 0.94, 0.06]), 0.0022, -0.0018);
   if (!laced) return;
   for (let i = 0; i < 3; i++) { const t = 0.4 + i * 0.115; C.line(q([x + L * t + 0.03, up(t) + 0.02], [x + L * t - 0.05, up(t) * 0.55], [x + L * t - 0.17, 0.09]), 0.0024, -0.0024); }
   C.line(q([x + 0.0, 0.43], [x + 0.22, 0.35], [x + 0.44, 0.42]), 0.0024, -0.0022); C.beads(q([x + 0.44, 0.42], [x + 0.45, 0.42]), 0.0052, 0.0026);
-}
+});
 export function shoes(C, dv = 0, laces = true) { shoe(C, -0.83 - 0.08 * dv, 0.0165, laces); shoe(C, 0.32 + 0.06 * dv, 0.0212, laces); }
 
 // ---------------------------------------------------------------- the court robe
@@ -62,13 +62,14 @@ export function robeTop(C, w = 1, far = true) {
   // the fan: its lower edge a flight of steps, one for each pleat
   const end = (t) => mid(FAN.to[0], FAN.to[1], t), org = (t) => mid(FAN.from[0], FAN.from[1], t), edge = [];
   for (let i = 0; i < FAN.n; i++) { const a = end(i / FAN.n), b = end((i + 1) / FAN.n); edge.push([a[0] + 0.05, a[1] + 0.03, 1], [mix(a[0], b[0], 0.7) + 0.035, mix(a[1], b[1], 0.7) - 0.1, 1]); }
-  C.mass(Z([[-0.1, 4.85], ...edge, [FAN.to[1][0] - 0.12, FAN.to[1][1] - 0.02], [-0.55, 3.6], [-0.74, 4.1], [-0.72, 4.75]]), 0.0288, 0.016, { e: 0.62, c: [0.006, 0.006], k: 0.003 });
+  const was = C.ink; C.ink = 'fan'; C.mass(Z([[-0.1, 4.85], ...edge, [FAN.to[1][0] - 0.12, FAN.to[1][1] - 0.02], [-0.55, 3.6], [-0.74, 4.1], [-0.72, 4.75]]), 0.0288, 0.016, { e: 0.62, c: [0.006, 0.006], k: 0.003 });
   for (let i = 1; i < FAN.n; i++) { const t = i / FAN.n, a = org(t), b = end(t); C.fold(Z([[b[0] + 0.02, b[1] - 0.02], [mix(a[0], b[0], 0.55) - 0.06, mix(a[1], b[1], 0.55)], a]), 0.0125, 0.0056); }
+  C.ink = was;
 }
 
 // ---------------------------------------------------------------- tunic and trousers
 export function tunic(C, w, dv, bare) {
-  const s = 0.1 * dv, { ankle, knee, hem, belt } = LAND, calf = bare ? 0.3 : 0.36;
+  const s = 0.1 * dv, { ankle, knee, hem, belt } = LAND, calf = bare ? 0.3 : 0.36, was = C.ink; C.ink = bare ? 'skin' : 'legs';
   limb(C, [[-0.3, hem + 0.6, 0.5], [-0.42 - s * 0.5, knee, bare ? 0.3 : 0.37], [-0.6 - s, 1.5, calf], [-0.62 - s, 0.95, bare ? 0.19 : 0.27], [-0.62 - s, ankle, bare ? 0.17 : 0.24]], 0.0185, { e: 0.35 });
   limb(C, [[0.2, hem + 0.6, 0.55], [0.34 + s * 0.4, knee, bare ? 0.33 : 0.41], [0.38 + s * 0.7, 1.5, calf + 0.02], [0.5 + s * 0.8, 0.95, bare ? 0.2 : 0.28], [0.55 + s * 0.8, ankle, bare ? 0.175 : 0.25]], 0.0232, { e: 0.35 });
   if (bare) for (const x of [-0.5, 0.42]) { C.line(q([x + 0.14, 1.95], [x + 0.1, 1.5], [x + 0.12, 1.05]), 0.004, -0.002); C.line(q([x - 0.1, 2.08], [x + 0.08, 2.0], [x + 0.24, 2.1]), 0.0036, -0.0018); }   // shin and knee
@@ -76,7 +77,7 @@ export function tunic(C, w, dv, bare) {
     C.line(q([0.46 + s * 0.4, 2.2], [0.56 + s * 0.6, 1.5], [0.62 + s * 0.8, 0.85]), 0.0028, -0.0017);
     for (const [x, d] of [[0.55 + s * 0.8, 1], [-0.62 - s, 1]]) for (let i = 0; i < 2; i++) C.fold(q([x - 0.24, 0.8 + i * 0.13], [x, 0.74 + i * 0.13], [x + 0.24, 0.83 + i * 0.13]), 0.007, 0.0018 * d);
   }
-  const S = [[2.9, 0.84, 0.88], [3.5, 0.79, 0.84], [4.1, 0.69, 0.75], [belt + 0.1, 0.61, 0.66]], sag = (x) => hem - 0.05 * Math.cos(x * 1.6);
+  C.ink = was; const S = [[2.9, 0.84, 0.88], [3.5, 0.79, 0.84], [4.1, 0.69, 0.75], [belt + 0.1, 0.61, 0.66]], sag = (x) => hem - 0.05 * Math.cos(x * 1.6);
   const p = q(...wider(column(S, [[-0.88, sag(-0.88), 1], [0, sag(0)], [0.93, sag(0.93), 1]]), w)), Q = loop(p);
   C.mass(p, 0.0245, 0.04, { e: 0.4 });
   C.line(q(...wider([-0.86, -0.3, 0.3, 0.91].map((x) => [x, sag(x) + 0.12]), w)), 0.0026, -0.002, Q);
@@ -87,15 +88,15 @@ export function torso(C, w = 1, neckline = true) {
   C.mass(q(...wider(column(S, [], [[0.3, 6.18], [-0.06, 6.34], [-0.42, 6.16]]), w)), 0.0262, 0.048, { e: 0.36 });
   if (neckline) C.line(q(...wider([[0.5, 5.86], [0.22, 5.66], [-0.1, 5.8]], w)), 0.003, -0.0018);
 }
-export function belt(C, w = 1, ends = true) {
+export const belt = inked('belt', (C, w = 1, ends = true) => {
   const line = (d) => [-0.66, -0.2, 0.3, 0.7].map((x) => [x, LAND.belt - 0.045 * x + d - 0.05 * Math.cos(x * 2)]), t = 0.1;
   C.mass(q(...wider([...line(-t), ...line(t).reverse()], w)), 0.0282, 0.007, { c: [0.004, 0.0035] });
   if (ends) { C.limb(q(...wider([[0.5, 4.45], [0.56, 4.0], [0.5, 3.5]], w)), m(0.065, 0.06, 0.08), 0.0288, { c: [0.004, 0.003] }); C.mass(q(...wider([[0.4, 4.64], [0.6, 4.62], [0.61, 4.38], [0.41, 4.36]], w)), 0.0303, 0.008); }
   for (const d of [-0.035, 0.035]) C.line(q(...wider(line(d), w)), 0.0018, -0.0014);
-}
+});
 
 // ---------------------------------------------------------------- arms: the quiver with the bow over the shoulder; the bow case at the hip
-export function quiver(C) {
+export const quiver = inked('leather', (C) => {
   const J = [[-0.72, 4.2, 0.2], [-0.92, 5.1, 0.29], [-1.12, 6.0, 0.36], [-1.29, 6.95, 0.4]], at = (t, s) => { const L = side(J, s), i = Math.round(t * (L.length - 1)); return L[i]; };
   C.mass(q(...side(J, 1).map((p, i, A) => (i === A.length - 1 ? [...p, 1] : p)), ...side(J, -1).reverse().map((p, i) => (i ? p : [...p, 1]))), 0.018, 0.02);
   for (const d of [0.12, 0.2]) { const a = at(1, 0.94), b = at(1, -0.94); C.line(q([a[0] + 0.02, a[1] - d], [b[0] + 0.02, b[1] - d]), 0.0024, -0.0018); }   // the lid
@@ -103,16 +104,16 @@ export function quiver(C) {
   C.limb(q([-0.2, 6.2], [-0.8, 6.18], s), m(0.058, 0.058, 0.058), 0.0205, { c: [0.003, 0.003] }); C.limb(q(s, [s[0] - 0.01, s[1]]), m(0.1, 0.1), 0.0225, { c: [0.003, 0.003] });
   for (let i = 0; i < 3; i++) { const x = s[0] + 0.12 + (i - 1) * 0.13; C.limb(q([s[0] + 0.12, 5.35], [x, 4.85], [x + (i - 1) * 0.03, 4.5]), m(0.016, 0.026, 0.055), 0.0155, { c: 0 }); }
   C.limb(q([s[0] + 0.03, 5.9], [s[0] + 0.12, 5.35]), m(0.018, 0.018), 0.0155, { c: 0 });
-}
-export function bowOver(C) {
+});
+export const bowOver = inked('wood', (C) => {
   // below the arm: the lower limb down the back of the robe, its end curled forward
   limb(C, [[-0.5, 4.3, 0.045], [-0.56, 3.5, 0.062], [-0.53, 2.85, 0.07], [-0.4, 2.42, 0.064], [-0.2, 2.36, 0.055], [-0.14, 2.52, 0.03]], 0.0288, { c: [0.004, 0.004] });
   // above it: from behind the hat, round the neck and down over the breast under the arm, the tip a duck's head turned back
   limb(C, [[-0.94, 7.1, 0.04], [-0.92, 7.28, 0.07], [-0.78, 7.33, 0.07], [-0.7, 7.1, 0.072], [-0.5, 6.6, 0.08], [0.02, 6.1, 0.08], [0.32, 5.6, 0.07], [0.42, 5.05, 0.05]], 0.0345, { c: [0.005, 0.007], k: 0 });
   C.limb(q([-0.8, 7.2], [-0.74, 6.2], [-0.62, 5.0], [-0.6, 3.9]), m(0.018, 0.018, 0.018, 0.018), 0.031, { c: [0.003, 0.003] });
-}
+});
 // the case: a leather bag along an axis from its blunt foot before the thigh to its narrow mouth behind the back
-export function gorytos(C, w = 1) {
+export const gorytos = inked('leather', (C, w = 1) => {
   const J = [[1.04, 2.2, 0.05], [0.98, 2.27, 0.25], [0.86, 2.42, 0.42], [0.66, 2.72, 0.58], [0.3, 3.24, 0.7], [-0.2, 3.86, 0.7], [-0.72, 4.46, 0.54], [-1.08, 4.92, 0.26], [-1.24, 5.14, 0.17]].map(([x, y, r]) => [x * w, y, r]);
   const rim = (s, a, b) => side(J, s).slice(a, b), n = side(J, 1).length;
   C.limb(q([-0.25 * w, 2.6], [-0.55 * w, 2.36], [-0.86 * w, 2.4]), m(0.09, 0.075, 0.03), 0.026, { c: [0.003, 0.003] });   // the tie's end, hanging behind it
@@ -124,7 +125,7 @@ export function gorytos(C, w = 1) {
   // the bow's end out of the mouth: a bird's head, the beak curled in under it
   const e = [-1.45 * w, 5.02]; limb(C, [[-1.2 * w, 5.1, 0.17], [-1.32 * w, 5.24, 0.18], [e[0], e[1] + 0.1, 0.21], [e[0] + 0.01, e[1] - 0.02, 0.21]], 0.0326, { c: [0.005, 0.006], k: 0.003 });
   C.line(q([e[0] + 0.2, e[1] + 0.06], [e[0] + 0.1, e[1] - 0.1], [e[0] - 0.07, e[1] - 0.09], [e[0] - 0.09, e[1] + 0.06], [e[0] + 0.02, e[1] + 0.1]), 0.0032, -0.0042); C.beads(q([e[0], e[1] + 0.01], [e[0] + 0.001, e[1] + 0.01]), 0.0055, 0.0034);
-}
+});
 export const meta = {
   id: 'persepolis-site/relief-dress', name: { fa: 'جامه و سلاح مردان نقش‌برجسته‌ها', en: 'Dress and arms of the men of the reliefs' }, kind: 'relief', place: 'persepolis-site', made: 'code',
   size: { w: 0.4, d: 0.035, h: 0.8 }, sources: ['places/persepolis-site/NOTES.md#reliefs'],

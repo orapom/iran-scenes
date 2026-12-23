@@ -6,7 +6,8 @@
 import { Mesh } from 'three';
 import { HD, WALLS, FRAMES, KIND, G, halfW, fullTop, hadishGroup, yF } from './hadish-plan.js';
 import { SB } from './tachara-geo.js';
-import { ground, casts, hook } from './hadish-stone.js';
+import { ground, casts, hook, lit } from './hadish-stone.js';
+import { palaceLeaf, bronzeLook, goldLook } from './hall-doors.js';
 import { mudWall } from './hundred-walls.js';
 import { merlons } from './hundred-hall.js';
 
@@ -21,7 +22,7 @@ export const parapet = (b, [u0, u1, v0, v1], y, th = 0.45, sides = 'nsew') => { 
 
 export function hadishHall(era = 'today') {
   const { site, g } = hadishGroup('hadish-hall'); if (era !== 'complete') return site;
-  const wall = new SB(), wood = new SB(), door = new SB(), RT = HD.roof, B = HD.beam;
+  const wall = new SB(), wood = new SB(), door = new SB(), brz = new SB(), gld = new SB(), RT = HD.roof, B = HD.beam;
   // ---------------------------------------------------------------- the walls, cut for the frames; a niche keeps the wall behind it
   WALLS.forEach((w, i) => {
     const fs = (w.f || []).map((k) => BYID.get(k)), cut = fs.map((f) => [f.c - halfW(f.k) + 0.01, f.c + halfW(f.k) - 0.01, f.k === 'W' ? 0.39 : -0.3, fullTop(f.k) - 0.01]); mudWall(wall, w, { h: RT, y0: yF, low: false, cut, seed: i });
@@ -42,8 +43,8 @@ export function hadishHall(era = 'today') {
   // ---------------------------------------------------------------- the doors, single leaves standing open into the rooms (the report's plan)
   for (const [id, hinge, into] of [['south', 1, -1], ['nE', -1, 1], ['nW', -1, 1], ['east', 1, 1], ['west', 1, -1], ['9S', 1, 1], ['9N', 1, -1], ['10S', -1, 1], ['10N', -1, -1]]) {
     const f = BYID.get(id), K = KIND[f.k], w = K.w, d0 = into * f.T / 2, an = 96 * Math.PI / 180, c = Math.cos(an), sn = Math.sin(an), sx = hinge * w / 2;
-    door.at((a, y, t) => { const x = sx - hinge * (a * c + t * sn), z = d0 + into * (a * sn - t * c) + into * 0.05; return f.ax === 'u' ? [f.c + x, y, f.t + z] : [f.t + z, y, f.c - x]; });
-    door.box(0, w, Y(0.07), Y(K.h + 0.04), -0.045, 0.045, { id: 0.5 }); for (const h of [0.5, 2.2, K.h - 0.5]) door.box(0, w, Y(h), Y(h + 0.14), -0.06, 0.06, { id: 0.9 });
+    const M = (a, y, t) => { const x = sx - hinge * (a * c + t * sn), z = d0 + into * (a * sn - t * c) + into * 0.05; return f.ax === 'u' ? [f.c + x, y, f.t + z] : [f.t + z, y, f.c - x]; };
+    palaceLeaf(door.at(M), brz.at(M), gld.at(M), w, Y(0.07), Y(K.h + 0.04));
   }
   // the benches along the portico's walls
   for (const [a, c] of [[-13.2, -9.6], [-5.7, 5.7], [9.6, 13.2]]) wall.box(a, c, Y(0), Y(0.42), -15.55, -15.12, {}); for (const s of [-1, 1]) wall.box(s > 0 ? 12.82 : -13.25, s > 0 ? 13.25 : -12.82, Y(0), Y(0.42), -23.4, -18.95, {});
@@ -56,7 +57,7 @@ export function hadishHall(era = 'today') {
   for (const [a, c, u, t] of [[-58, -27.6, -25.87, 1], [-58, -27.6, -17.8, -1], [-30.7, -27.6, 25.87, -1], [-58, -47.2, 25.87, -1], [-58, -47.2, 17.8, 1]]) merlons(wall, a, c, (s, yy, z) => [u + t * z, yy, s], Y(CW), 0.4, 1.1, 0.9);
   ceiling(wood, wall, [-23.25, -19.7, -58, HD.n], yF, 4.0, CW - 0.02, []); wall.box(-23.25, -19.7, Y(4.7), Y(CW - 0.01), -58, HD.n, {});
   const T = (b, m, n) => { const o = new Mesh(b.build(), m); o.name = n; casts(o); hook(o); g.add(o); return o; };
-  T(wall, ground('plaster', { foot: yF, top: Y(RT) }), 'hadish-walls'); T(wood, ground('beam', { color: 0xd8cfc6 }), 'hadish-ceiling'); T(door, ground('door'), 'hadish-doors');
+  T(wall, ground('plaster', { foot: yF, top: Y(RT) }), 'hadish-walls'); T(wood, ground('beam', { color: 0xd8cfc6 }), 'hadish-ceiling'); T(door, ground('door', { color: 0xb59a8a }), 'hadish-doors'); for (const [b, m, n] of [[brz, bronzeLook(), 'bronze'], [gld, goldLook(), 'gold']]) T(b, lit(m, { roof: true }), 'hadish-doors-' + n).userData.noCollide = true;
   site.userData.tris = wall.tris + wood.tris + door.tris; return site;
 }
 export const meta = {

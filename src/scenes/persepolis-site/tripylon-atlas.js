@@ -14,6 +14,7 @@ import { king, bearer } from './hundred-figures.js';
 import { winged, prince, noble, lionS, draped, jamb } from './tripylon-figures.js';
 import { standingFight, lyingFight, sphinxSeated } from './tripylon-beasts.js';
 import { rnd, vn } from './tachara-geo.js';
+import { Paint, paintStamps, parasol } from './relief-paint.js';
 import { ReliefPanel, PANEL as TAP, MY as TMY } from './tachara-atlas.js';
 import { NS } from './tripylon-plan.js';
 
@@ -53,16 +54,18 @@ export function tripylonAtlas(era = 'today') {
   if (ATL[era]) return ATL[era];
   const C = era === 'complete', D = new Uint16Array(W * H * 2), tex = new DataTexture(D, W, H, RGFormat, HalfFloatType);
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
-  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false };
+  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['blue', 0.8] }) : null };
   A.start = async () => {
     if (A.started) return; A.started = true; performance.mark('reliefs-tripylon-start');
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
-    for (const _ of drawn(F)) await rest();
+    // the stair's ground blue, thinner than the Apadana's (nothing is reported here); the great doorways' bare stone, where only the figures' paint was found (NOTES.md)
+    const O = A.paint?.begin(); if (O) for (const p of ['dK', 'dE']) { const [x, f, w, h] = PANEL[p]; O.ground(x, x + w, Math.max(0, f - h), f, 'blue', 0); }
+    for (const _ of drawn(F, O)) await rest();
     await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'tripylon')); })); performance.mark('reliefs-tripylon-heights');
     let n = 0; for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (++n % 10 === 0) await rest(); }
     for (const p of ['dK', 'dE']) { const [x, f, w, h] = PANEL[p], a = Math.round(x * PPM), e = Math.round((x + w) * PPM); for (let y = Math.max(0, (f - h) * PPM | 0); y < f * PPM; y++) for (let i = 0; i < 12; i++) { F[y * W + a + i] *= i / 12; F[y * W + e - 1 - i] *= i / 12; } }
-    await rest(); if (!C) for (const _ of losses(F, Q)) await rest();
+    if (O) { await paintStamps(O, STAMPS, solids, PANEL); O.done(); } if (!C) for (const _ of losses(F, Q)) await rest();
     for (let y0 = 0; y0 < H; y0 += 256) { for (let y = y0; y < Math.min(H, y0 + 256); y++) { const r = (H - 1 - y) * W; for (let x = 0; x < W; x++) { const i = y * W + x, k = (r + x) * 2; D[k] = LUT[Math.min(4096, F[i] * HS * 4096 | 0)]; D[k + 1] = LUT[Q[i] << 4]; } } await rest(); }
     tex.needsUpdate = true; A.ready = true; performance.mark('reliefs-tripylon-ready');
   };
@@ -78,18 +81,18 @@ function stamp(F, m, t) {
     for (let i = 0; i < nx; i++) { const a = i * RES, ia = a | 0, fa = a - ia, k = jb * w + ia, v = ((h[k] * (1 - fa) + h[k + 1] * fa) * (1 - fb) + (h[k + w] * (1 - fa) + h[k + w + 1] * fa) * fb) * gain; if (v < 0.0006) continue; const x = Math.floor(ox + t.d * (i + 0.5)); if (x < xa || x >= xb) continue; const q = y * W + x; if (F[q] < v || OVER[t.f]) F[q] = v; } }
 }
 // ------------------------------------------------------------------ the drawn ornament
-function* drawn(F) {
+function* drawn(F, O) {
   const area = (x0, x1, y0, y1, f) => { for (let j = Math.max(0, Math.round(y0 * PPM)); j < Math.min(H, y1 * PPM); j++) for (let i = Math.round(x0 * PPM); i < x1 * PPM; i++) { const h = f((i + 0.5) / PPM, (j + 0.5) / PPM), q = j * W + i; if (h > F[q]) F[q] = h; } };
   const ros = (dx, dy, R) => { const d = Math.hypot(dx, dy); if (d > R) return 0; if (d < R * 0.24) return 0.013; const a = Math.atan2(dy, dx) / (Math.PI / 6), k = Math.abs(a - Math.round(a)), w = Math.sin(Math.min(1, d / R * 1.08) * Math.PI * 0.62); return k < 0.44 * w ? 0.0115 * Math.sqrt(1 - (k / 0.46) ** 2) : 0.002; };
   // in a panel's own metres: x from its left, y over its foot line
   const on = (p) => { const [ax, af] = PANEL[p], A = (x0, x1, y0, y1, f) => area(ax + x0, ax + x1, af - y1, af - y0, (u, v) => f(u - ax, af - v)); return {
-    A, H: (x0, x1, yc, h = 0.13) => { const n = Math.max(1, Math.round((x1 - x0) / h)), q = (x1 - x0) / n; A(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((u - x0) / q) + 0.5; return ros(u - x0 - k * q, c, h * 0.38); }); },
-    V: (xc, y0, y1, h = 0.13) => { const n = Math.max(1, Math.round((y1 - y0) / h)), q = (y1 - y0) / n; A(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((v - y0) / q) + 0.5; return ros(c, v - y0 - k * q, h * 0.38); }); },
-    frame: (x0, x1, y0, y1, w = 0.018) => A(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0)),
+    A, H: (x0, x1, yc, h = 0.13) => { const n = Math.max(1, Math.round((x1 - x0) / h)), q = (x1 - x0) / n; O?.band(ax + x0, ax + x1, af - yc - h / 2, af - yc + h / 2, n); A(x0, x1, yc - h / 2, yc + h / 2, (u, v) => { const c = v - yc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((u - x0) / q) + 0.5; return ros(u - x0 - k * q, c, h * 0.38); }); },
+    V: (xc, y0, y1, h = 0.13) => { const n = Math.max(1, Math.round((y1 - y0) / h)), q = (y1 - y0) / n; O?.band(ax + xc - h / 2, ax + xc + h / 2, af - y1, af - y0, n, true); A(xc - h / 2, xc + h / 2, y0, y1, (u, v) => { const c = u - xc; if (Math.abs(c) > h / 2 - 0.011) return 0.012; const k = Math.floor((v - y0) / q) + 0.5; return ros(c, v - y0 - k * q, h * 0.38); }); },
+    frame: (x0, x1, y0, y1, w = 0.018) => (O?.ground(ax + x0, ax + x1, af - y1, af - y0, 'blue', 0), A)(x0, x1, y0, y1, (u, v) => (Math.min(u - x0, x1 - u, v - y0, y1 - v) < w ? 0.013 : 0)),
     // the guards' tall shield before the body: a long oval with a round notch in each side, a rim, a boss
     shield: (cx, cy, w, h, d) => A(cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, (u, v) => { const x = (u - cx) / (w / 2), y = (v - cy) / (h / 2), r = Math.hypot(x, y), n = Math.hypot((Math.abs(x) - 0.84) * w, y * h) / 2; if (r > 1 || n < w * 0.075) return 0; const e = Math.min((1 - r) * w / 2, n - w * 0.075), b = Math.hypot(x * w, y * h) / 2 / (w * 0.2); return d * (0.72 + 0.2 * Math.sqrt(1 - r * r) + (e < w * 0.06 ? 0.08 : 0) + (b < 1 ? 0.16 * Math.sqrt(1 - b * b) : 0)); }),
     // palm trunks side by side: stacked upturned scales, a fan of leaves at the head (the plates)
-    palm: (x0, x1, y0, y1, p = 0.21, sc = 0.118) => { const n = Math.max(1, Math.round((x1 - x0) / p)), q0 = (x1 - x0) / n, h = y1 - y0; A(x0, x1, y0, y1, (u, v) => { const k = Math.floor((u - x0) / q0) + 0.5, dx = (u - x0 - k * q0) / q0, y = v - y0, top = h - 0.13;
+    palm: (x0, x1, y0, y1, p = 0.21, sc = 0.118) => { const n = Math.max(1, Math.round((x1 - x0) / p)), q0 = (x1 - x0) / n, h = y1 - y0; O?.palms(ax + x0, ax + x1, af - y1, af - y0, n, 0.13); A(x0, x1, y0, y1, (u, v) => { const k = Math.floor((u - x0) / q0) + 0.5, dx = (u - x0 - k * q0) / q0, y = v - y0, top = h - 0.13;
       if (y > top) { const dy = (y - top) / q0, d = Math.hypot(dx, dy); if (d < 0.17) return 0.017; if (d > 0.74 || Math.abs(dx) > 0.47) return 0; const a = Math.atan2(dx, dy) / 0.4, c = Math.abs(a - Math.round(a)); return c < 0.4 ? 0.016 * Math.sqrt(1 - (c / 0.42) ** 2) : 0.002; }
       const s = y / sc, c = s - Math.floor(s), d = Math.hypot(dx * 2.15, c); return d < 1 ? 0.006 + 0.018 * Math.max(0, 1 - Math.abs(d - 0.8) / 0.22) + (d < 0.4 ? 0.007 : 0) : 0; }); } }; };
   { const q = on('nC'), w = PANEL.nC[2]; for (const m of [0, 1]) { const X = (a, b) => (m ? [w - b, w - a] : [a, b]); q.H(...X(0.02, 2.95), 0.075, 0.13); q.H(...X(0.02, 2.95), 2.36, 0.14); q.V(X(0.085, 0.085)[0], 0.14, 2.29); q.V(X(2.88, 2.88)[0], 0.14, 2.29); q.palm(...X(0.05, 1.98), 2.52, 3.16); q.H(...X(0.02, 2.95), 3.25, 0.14); q.A(...X(0.02, 2.95), 2.44, 2.5, () => 0.011); } q.frame(3.0, w - 3.0, 0.06, 3.3); for (let i = 0; i < 4; i++) q.shield(6.74 - i * 0.615, 1.06, 0.56, 0.88, 0.075); } yield 0;
@@ -100,9 +103,10 @@ function* drawn(F) {
   { const q = on('nT'); q.palm(0.2, 2.76, 0.0, 1.19); q.A(0, 4.9, 1.21, 1.26, () => 0.011); q.V(4.84, 0, 1.21, 0.1); } yield 0;
   for (const p of ['persS', 'medeS']) { const q = on(p); for (let k = 0; k < 10; k++) q.A(k * CELL, (k + 1) * CELL, 0.765, 0.8, () => 0.008); } for (const p of ['persF', 'medeF']) on(p).A(0, 8.5, 0.745, 0.765, () => 0.008); { const q = on('guardP'); q.A(0, 7.94, 0.69, 0.72, () => 0.008); for (let i = 0; i < 20; i++) q.shield(0.09 + i * 0.1975, 0.33, 0.168, 0.34, 0.046); } on('ush').frame(0.005, 0.355, 0.005, 0.975, 0.014);
   // the parasol: a flat ribbed cone, its tassels, the pole
-  { const q = on('dK'), cx = 1.15, y0 = 4.05; q.A(0.1, 2.2, y0 - 0.32, y0 + 0.62, (u, v) => { const d = (u - cx) / 1.0, y = v - y0; if (Math.abs(d) < 0.05 && y < 0 && y > -0.3) return 0.03; if (Math.abs(d) > 1) return 0; const t = 0.5 * (1 - Math.abs(d)) ** 0.85 + 0.03; if (y > 0.0 && y < t) return 0.05 - 0.022 * Math.abs(d) + (Math.abs((((d * 9) % 1) + 1) % 1 - 0.5) > 0.42 ? -0.006 : 0); if (y <= 0 && Math.abs(d) < 0.45) { const a = Math.atan2(d, 0.12 - y) / 0.155, r = Math.hypot(d, 0.12 - y), c = Math.abs(a - Math.round(a)); return r > 0.15 && r < 0.36 - 0.05 * (Math.abs(a) % 2) && c < 0.34 ? 0.01 + 0.022 * Math.sqrt(1 - (c / 0.35) ** 2) : 0; } return y <= 0 && y > -0.03 ? 0.024 : 0; });
+  { const q = on('dK'), cx = 1.15, y0 = 4.05; { const [ax, af] = PANEL.dK; O?.area(ax + 0.1, ax + 2.2, af - y0 - 0.62, af - 2.1, parasol(ax + cx, 1.0, af - y0)); } q.A(0.1, 2.2, y0 - 0.32, y0 + 0.62, (u, v) => { const d = (u - cx) / 1.0, y = v - y0; if (Math.abs(d) < 0.05 && y < 0 && y > -0.3) return 0.03; if (Math.abs(d) > 1) return 0; const t = 0.5 * (1 - Math.abs(d)) ** 0.85 + 0.03; if (y > 0.0 && y < t) return 0.05 - 0.022 * Math.abs(d) + (Math.abs((((d * 9) % 1) + 1) % 1 - 0.5) > 0.42 ? -0.006 : 0); if (y <= 0 && Math.abs(d) < 0.45) { const a = Math.atan2(d, 0.12 - y) / 0.155, r = Math.hypot(d, 0.12 - y), c = Math.abs(a - Math.round(a)); return r > 0.15 && r < 0.36 - 0.05 * (Math.abs(a) % 2) && c < 0.34 ? 0.01 + 0.022 * Math.sqrt(1 - (c / 0.35) ** 2) : 0; } return y <= 0 && y > -0.03 ? 0.024 : 0; });
     const a = [0.98, 2.1], b = [cx, y0]; q.A(0.9, 1.25, a[1], b[1], (u, v) => { const t = (v - a[1]) / (b[1] - a[1]), d = Math.abs(u - (a[0] + (b[0] - a[0]) * t)); return d < 0.03 ? 0.036 * Math.sqrt(1 - (d / 0.032) ** 2) + (Math.abs(((v * 5) % 1) - 0.5) < 0.12 ? 0.008 : 0) : 0; }); } yield 0;
   // the eastern doorway: the dais with its rails and turned legs, the canopy with its net of tassels
+  { const [ax, af] = PANEL.dE; O?.area(ax + 0.02, ax + 2.38, af - 1.52, af, (u, v) => (af - v > 1.38 || (af - v) % 0.465 < 0.04 && af - v > 0.4 ? 'red' : Math.min(u - ax, ax + 2.4 - u) < 0.25 ? (Math.floor((af - v) / 0.115) % 3 ? 'blue' : 'yellow') : null)).area(ax + 0.08, ax + 2.32, af - 4.8, af - 4.02, (u, v) => (af - v < 4.2 ? (Math.floor(u * 20) % 2 ? 'red' : 'blue') : 'yellow')); }
   { const q = on('dE'), round = (y0, y1, h) => (u, v) => h * Math.sqrt(Math.max(0, 1 - ((v - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2)) + 0.006; for (const [a, b] of [[0.455, 0.5], [0.92, 0.965]]) q.A(0.2, 2.2, a, b, round(a, b, 0.012)); q.A(0.03, 2.37, 1.39, 1.52, round(1.39, 1.52, 0.022));
     for (const c of [0.13, 2.27]) { q.A(c - 0.11, c + 0.11, 0, 1.4, (u, v) => { const z = v / 0.115, k = z - Math.floor(z), r = v > 0.62 && v < 0.95 ? 0.1 - 0.04 * (v - 0.62) : 0.06 + 0.038 * Math.sqrt(Math.max(0, 1 - (2 * k - 1) ** 2)), d = (u - c) / r; return Math.abs(d) < 1 ? 0.008 + 0.026 * Math.sqrt(1 - d * d) : 0; }); q.A(c - 0.022, c + 0.022, 1.52, 4.1, (u) => 0.006 + 0.02 * Math.sqrt(Math.max(0, 1 - ((u - c) / 0.022) ** 2))); }
     q.A(0.08, 2.32, 4.02, 4.2, (u, v) => { const t = (v - 4.02) / 0.18, a = (u - v) * 20, c = (u + v) * 20, g = Math.min(Math.abs(a - Math.round(a)), Math.abs(c - Math.round(c))), z = (((u * 20) % 1) + 1) % 1; return t > 0.42 ? (g < 0.17 ? 0.017 : 0.004) : Math.abs(z - 0.5) < 0.18 + 0.2 * (1 - t / 0.42) ? 0.018 : 0; });

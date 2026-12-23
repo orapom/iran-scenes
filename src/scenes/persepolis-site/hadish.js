@@ -8,6 +8,7 @@ import { hadishSouth } from './hadish-south.js';
 import { hadishFrames } from './hadish-frames.js';
 import { hadishColumns } from './hadish-columns.js';
 import { hadishHall } from './hadish-hall.js';
+import { hadishInside } from './hadish-inside.js';
 import { palaceG } from './hadish-g.js';
 import { palaceH } from './hadish-h.js';
 import { palaceD } from './hadish-d.js';
@@ -40,4 +41,6 @@ export const HADISH_PARTS = [
     'The terrace\'s south-western corner: a front pieced together from two other palaces, guards and tribute-bearers, the round column slabs on a mound of rubble; complete: the excavators\' tentative plan with a hall of sixteen columns.', [100.6, 7.5, 238.2], [69.9, 10.4, 89.7], ['front'], 'hadish-h.js', 0.3, palaceH),
   P('hadish-d', 'کاخ D', 'Palace D', 'کم‌شناخته‌ترین کاخ، شرق هدیش: آستانه‌ای شکسته، دو ته‌ستون، پایهٔ یک مجسمه و پی بازسازی‌شدهٔ اتاق‌های زیرین؛ حالت کامل آن با اطمینان کم و به قیاس تچر است.',
     'The least known palace, east of the Hadish: a broken sill, two column bases, a statue\'s pedestal, the restored footings of its substructure; its complete state is low-confidence, by analogy with the Tachara.', [194.3, 6.4, 207.1], [69.1, 8.1, 80.1], ['front'], 'hadish-d.js', 0.3, palaceD),
+  P('hadish-inside', 'درون هدیش (کامل)', 'Inside the Hadish as built', 'تنها در حالت کامل: جایگاه شاه با سایبان، فرش‌ها، پرده‌ها، تخت‌های دو سرای ستون‌دار، جنگ‌افزار نگهبان‌خانه‌ها، نوارهای رنگین دیوار و تیر؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
+    'Complete state only: the seat of state under its canopy, carpets, hangings, the couches of the two columned apartments, the guardrooms\' arms, painted bands on walls and beams; each of a kind attested by finds or reliefs, its place our judgement.', [153.5, 7.4, 237.3], [56, 8, 56], ['hadish-hall'], 'hadish-inside.js', 0.6, hadishInside),
 ];

@@ -284,6 +284,56 @@ court floor | 21, sun | 173 165 161 | 1.11 | 0.95
 Rendered now: back wall 191 157 128 (1.54, 0.64); foot 163 158 149 (1.07, 0.88); masses 165 139 112 and 167 142 117 (1.45, 0.64); right wall 89 75 61 and left 77 64 51 (1.48, 0.62); panel 198 166 139 (1.47, 0.68); floor 164 147 130.
 Before this pass: back wall 185 168 143 (1.24, 0.70); masses 158 141 120 (1.28, 0.70); right wall 99 87 71 (1.33, 0.64).
 
+## Paint, furniture and people
+How the complete state is coloured, furnished and peopled, claim by claim (23 Dec 2026). **T**: attested at Persepolis. **P**: a period parallel from elsewhere. **A**: our judgement. "Report": the 1953 excavation report (SOURCES.md, oip68), read page by page in its text;
+"Harvard": the 2024 study of the winged figure from the Hall of a Hundred Columns ([Heritage 7/1](https://www.mdpi.com/2571-9408/7/1/1)); "Athenaeus": the Greek compiler's book 12 in an 1854 translation ([Gutenberg 66508](https://www.gutenberg.org/ebooks/66508)), citing a fourth-century writer on Persia, a hostile and gossiping witness.
+
+### Paint
+| Claim | Grade | Source | Here |
+|---|---|---|---|
+| Traces of pigment "everywhere at the sculptures" of the Apadana's stairs | T | report p. 82 n. 90 | every carved figure painted |
+| The ground behind the figures of the Apadana's and the Tachara's stair fronts Egyptian blue, no stone to be seen | T | Harvard, citing the monograph on the site's colour (pp. 109, 206); not read by us | blue grounds there; the Hadish's and Tripylon's stairs alike by analogy (A) |
+| The report's authors did not know whether the ground was painted; an earlier excavator held the polished dark stone was meant to show | disagreement | report p. 82; Harvard | we follow the later laboratory study; grounds in doorways, where none was proved, stay bare stone |
+| The king's robe in the Tripylon's north doorway red, blue along the lower edge; his shoes blue, the attendants' red; holes for gold on tiara, necklace, bracelets | T | report p. 116 | so |
+| The throne's legs bright blue and red ochre in a doorway of the Hundred Columns; feathers green, blue, red; robe cinnabar and iron red; triangles and starbursts in borders; hair and beard blue | T | Harvard | the king and winged figures so |
+| Royal beards inlaid with blue; gold leaf on the edge of the king's cloak | T | Harvard; report (beard-shaped inlays) | blue beards for kings |
+| Guards' robes yellow, brown, white with rosettes and triangles | P | the glazed-brick archers of Susa (Harvard) | the guards' robes, in turn |
+| Pigments found: Egyptian blue, azurite, malachite, green earth, cinnabar, red and yellow ochre, realgar | T | Harvard | the palette (`relief-paint.js`), toned down: matt, thin, the stone's grain through it |
+| Skin, crown and ring colours | A | none known | brown, ochre-gold |
+| The guardian bull of the Hundred Columns' northern portico keeps wide blue paint | T | Harvard | the bulls blue |
+| Red on the tongue and nostrils of a capital's beast (Apadana, eastern portico) | T | report p. 80 | too small to show; noted |
+| Leaves, scrolls and rings of the capitals; the Tachara's wooden shafts | A | no trace published | thin blue, green, red, ochre |
+| The Treasury's court reliefs: no colour found | T (negative) | report pp. 163-166 | left bare stone |
+| The Treasury's columns: plaster shells with lozenges and paired scrolls in blue, white, red; hall 41: unit 8.8-9.4 cm, twenty round; hall 38: a third of that, greenish-grey for white; room 33: brown and dark blue triangles, circles, spirals, pattern lost | T | report pp. 160 f., 174 | `treasury-shell.js`; room 33's order of motifs A |
+| Rosette frames in blue, white, red round Treasury doorways | T | report p. 159 | the bands round the walls of all halls repeat it: **A** elsewhere |
+| Red floors in the Tachara and the Treasury ONLY; the Apadana mud with greenish-grey; the Hundred Columns not red; the Tripylon's unknown; none reported for the Hadish | T | report pp. 32, 72 f., 111, 132, 159 | **corrected**: the Hadish's and Tripylon's floors were red before, now greenish grey (A) |
+| Glazed brick friezes with writing on the Apadana's south-eastern tower | T | report pp. 78 f. | patterned bands as before; the writing left out (no text of our own) |
+
+### Doors, cloth, furniture, vessels
+| Claim | Grade | Source | Here |
+|---|---|---|---|
+| Bronze sheets with twelve-petalled rosettes, bronze bands, gold-headed nails, gold tacks near doorways | T | report pp. 72, 74-76, 130 f. | `hall-doors.js`: plank leaves, bronze bands, rosettes, gold nail heads; their pattern A |
+| Fabrics fed the Apadana's fire | T | report p. 79 | hangings and carpets; none survives, every place and pattern A |
+| Bronze tubes with flanges, "curtain rings" | T | report p. 159 | cloths on rods |
+| Hangings on silver rings and marble pillars, couches of gold and silver | P | Esther 1:6 ([Bible Hub](https://biblehub.com/esther/1-6.htm)), a story set at Susa; versions differ on the colours | cloths between portico columns |
+| The knotted carpet from Pazyryk, 183 x 200 cm, deep red field, borders; dated 5th to 3rd century BC, Persian origin argued | P | [Citizendium](https://citizendium.org/wiki/Pazyryk_Carpet), [Wikipedia](https://en.wikipedia.org/wiki/Persian_carpet) | field of squares in borders, our own drawing |
+| Carpets of Sardis spread for the king's walk through the guards' hall | P | Athenaeus 12 (514) | runners down the middle aisles |
+| Throne with turned legs, lion's paws and half rosettes, footstool on bull's feet, probably sheeted with gold | T (carved) | report pp. 133, 164, 166 | `hall-throne.js`, seen empty |
+| Canopy on round poles, rosette borders, network and tassels at its edge; lions and bulls on it | T (carved) | report pp. 116 f., 133 | so, without the animals |
+| Throne between four gold pillars under embroidered purple | P | Athenaeus 12 (514) | the canopy's four poles |
+| Where a throne stood | unknown | - | toward the wall across from the main doors (A) |
+| Two censers before the king, towel, flask, pail in servants' hands | T (carved) | report pp. 133, 226 | censers, stands, jars |
+| Stone vessels chiefly in halls 38 and 41, green stone mortars, plates and pestles, 656 clay tablets massed in the middle of room 33, weights, stored furniture | T | report pp. 174, 182 and the finds' pages | `treasury-stores.js`; shelves and chests A; the tablets carry no signs |
+
+### People
+| Claim | Grade | Source | Here |
+|---|---|---|---|
+| Persians in robe and fluted hat, Medes in tunic, trousers and domed hat, alternating, all with lances | T (carved) | report p. 132 f. | guards by turns at doorways |
+| Guardrooms beside the Hundred Columns' portico; pots found there | T | report pp. 131 f. | arms and pots inside, a guard at each door |
+| Ushers with staffs lead the first man of each delegation by the hand | T (carved) | the Apadana's stairs | one delegation in the eastern court, by day |
+| The king's spearmen with golden apples on their lances' butts | P | Athenaeus 12 (514), who has them at the points | a gilt ball at the foot of each lance |
+| How many, and where in a hall | unknown | - | few, at doors and in twos and threes; the throne empty (A) |
+
 ## In the real place, not here yet
 Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap and the excavation report's plan of the whole terrace (fig. 21) laid over the scene: 82 places were missing or only stood in for. Most were built the same day
 (PLAN.md, "Part 10"); each of the rest has its outline in `sitemap.js` with `built: false` or is named here.

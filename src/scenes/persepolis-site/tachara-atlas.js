@@ -6,6 +6,7 @@ import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearF
 import { sculptHeight } from './apadana-sculpt.js';
 import { FIG } from './tachara-figures.js';
 import { rnd, vn } from './tachara-geo.js';
+import { Paint, paintStamps, parasol } from './relief-paint.js';
 
 export const MX = 16, MY = 8, PPM = 256, HS = 8, W = MX * PPM, H = MY * PPM;
 // the panels, metres: [left, foot line (from the top), width, height]; the figures walk toward +x
@@ -40,7 +41,7 @@ export function taAtlas(era = 'today') {
   if (ATL[era]) return ATL[era];
   const C = era === 'complete', D = new Uint16Array(W * H * 2), tex = new DataTexture(D, W, H, RGFormat, HalfFloatType);
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
-  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false };
+  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['blue', 0.92] }) : null };
   const F = new Float32Array(W * H), G = new Uint8Array(W * H);
   const LUT = new Uint16Array(4096); for (let i = 0; i < 4096; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
   // texture row 0 is the atlas' bottom (v up)
@@ -51,6 +52,7 @@ export function taAtlas(era = 'today') {
     const maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'tachara')); })); performance.mark('reliefs-tachara-heights');
     for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (t.f === 'sphinx') await 0; }
+    if (A.paint) { const O = A.paint.begin(); ornament(O); await paintStamps(O, STAMPS, solids, PANEL); O.done(); }
     // the jambs' panels: the carving dies out at the panel's edge, so the pushed-out face stays closed to the frame
     for (const p of ['kingOut', 'kingIn', 'bull', 'lion', 'monster', 'guards', 'pair', 'cub', 'bottle', 'censer']) { const [x, f, w, h] = PANEL[p], a = Math.round(x * PPM), e = Math.round((x + w) * PPM); for (let y = (f - h) * PPM | 0; y < f * PPM; y++) for (let i = 0; i < 14; i++) { F[y * W + a + i] *= i / 14; F[y * W + e - 1 - i] *= i / 14; } }
     await new Promise((r) => setTimeout(r, 0)); if (!C) losses(F, G);
@@ -89,6 +91,15 @@ function drawn(F, C) {
   // the parasol over the king (north doorways): its pole and ribbed canopy with the tassels
   { const [x, f] = PANEL.kingIn, cx = x + 0.86, cy = f - 2.72; area(x + 0.3, x + 1.48, f - 3.02, f - 2.6, (u, v) => { const d = (u - cx) / 0.52, y = cy - v; if (Math.abs(d) > 1) return 0; const t = 0.24 * Math.sqrt(1 - d * d) * (1 - 0.35 * Math.abs(d)); if (y > 0 && y < t) { const r = d * 6, q = Math.abs(r - Math.round(r)); return 0.034 - 0.012 * (q > 0.42 ? 1 : 0) - 0.01 * Math.abs(d); } if (y <= 0 && y > -0.045) { const r = u * 45, q = r - Math.floor(r); return q < 0.6 ? 0.026 : 0; } return 0; });
     const a = [x + 0.62, f - 1.22], b = [cx - 0.06, cy]; for (let t = 0; t < 1; t += 0.001) for (let k = -5; k <= 5; k++) put(a[0] + (b[0] - a[0]) * t + k / PPM, a[1] + (b[1] - a[1]) * t, dome(Math.abs(k), 5.5, 0.03)); }
+}
+// its paint as built: the fronts' ground Egyptian blue (attested here, NOTES.md); the doorways' bare polished stone, the figures alone coloured
+function ornament(O) {
+  const R = (p) => { const [x, f, w, h] = PANEL[p]; return [x, x + w, Math.max(0, f - h), f]; };
+  for (const p of ['kingOut', 'kingIn', 'bull', 'lion', 'monster', 'guards', 'pair', 'cub', 'bottle', 'censer']) O.ground(...R(p), 'blue', 0);
+  { const [x, f] = PANEL.south; for (const c of [0.62, 7.7, 14.78]) O.ground(x + c - 0.5, x + c + 0.5, f - 1.98, f - 0.1, 'blue', 0); } { const [x, f] = PANEL.west; O.ground(x + 1.25, x + 2.25, f - 1.86, f - 0.04, 'blue', 0); }
+  O.band(...R('ros'), 16); O.palms(...R('palm'), 16, 0.125);
+  { const [x, f] = PANEL.tri; for (let i = 0; i < 20; i++) { const u = 0.5 + i * 0.168, ht = Math.min(1.7, (u - 0.1) * 0.3 - 0.03); if (ht > 0.12) O.area(x + u - 0.08, x + u + 0.08, f - 0.08 - ht, f - 0.08, (a, b) => (f - 0.08 - b > ht * 0.72 ? 'green' : Math.floor((f - b) / 0.06) % 3 ? 'yellow' : 'red')); } }
+  { const [x, f] = PANEL.kingIn, cx = x + 0.86, cy = f - 2.72; O.area(x + 0.3, x + 1.48, f - 3.02, f - 1.22, parasol(cx, 0.52, cy)); }
 }
 // ------------------------------------------------------------------ what time took (today): faces hacked, skins of stone gone
 function losses(F, G) {

@@ -1,6 +1,7 @@
 // The Tripylon's stone columns (part 7): four in the hall, two in each portico, four smaller in the courtyard's porches. A bell base on a low round plinth, a full torus, a fluted shaft,
 // a capital of drooping and rising leaves and scrolls under double bulls (the report's 1:50 drawing; the total height is not given there: 10 m to the beams is this model's choice).
 // The bulls of the hall bore bearded human heads: here they are plain bulls (PLAN.md, left out). Today only the bases, broken, a capital's lump and a drum.
+import { capitalBands, columnPaint } from './column-paint.js';
 import { CylinderGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Float32BufferAttribute, LOD, Group } from 'three';
 import { COLS, PORCH, TP, tripylonGroup, yF } from './tripylon-plan.js';
 import { SB } from './tachara-geo.js';
@@ -22,7 +23,7 @@ export function columnGeo(lv, o) {
 function merge(a, b) { const g = a.clone(); for (const k of ['position', 'normal', 'aS']) { const p = a.attributes[k], q = b.attributes[k], f = new Float32Array(p.array.length + q.array.length); f.set(p.array); f.set(q.array, p.array.length); g.setAttribute(k, new Float32BufferAttribute(f, p.itemSize)); } g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 
 export function tripylonColumns(era = 'today') {
-  const C = era === 'complete', { site, g } = tripylonGroup('tripylon-columns'), mat = stone({ fresh: C, seed: 4.4 }), o = new Object3D();
+  const C = era === 'complete', { site, g } = tripylonGroup('tripylon-columns'), mat = C ? columnPaint(stone({ fresh: C, seed: 4.4 }), { cx: TP.cx, cz: TP.cz, y: yF, centre: `cc = vec2(sign(q.x) * ${TP.c.toFixed(3)}, abs(q.y) < 9.0 ? sign(q.y) * ${TP.cv.toFixed(3)} : q.y < 0.0 ? -15.5 : 15.8);`, bands: capitalBands({ ...COL, unit: 0.9 }), tag: 'tp' }) : stone({ fresh: C, seed: 4.4 }), o = new Object3D();
   if (!C) {
     const L = [[-2.6, -2.63, 0.98, 1, 0], [2.6, -2.63, 0.62, 1, 0], [-2.6, 2.63, 0.9, 1, 0], [2.6, 2.63, 0.78, 1, 1], [2.6, -15.5, 0.5, 1, 1], [-9.45, 21.3, 0.42, 0.62, 0], [-6.0, -4.2, 0.98, 0.95, 0], [-5.9, 0.2, 0.9, 0.9, 0]], list = [];
     L.forEach(([u, v, h, k, bite], i) => { const m = new Mesh(columnGeo('near', { h: h / k - PL, seed: i * 2.3 + 1, bite }), mat); m.position.set(u, yF - 0.04, v); m.rotation.y = i * 1.7; m.scale.setScalar(k); m.name = 'tripylon-base'; list.push(m); casts(m); g.add(m); });

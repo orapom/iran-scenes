@@ -2,8 +2,9 @@
 // Today (the plan of the remains, the satellite, photographs): every base in its place, whole, chipped or broken down, a stump of the shaft on about one
 // in four, one column of the portico set up again whole; between them the fallen drums, bases and blocks gathered in rows.
 // Each kind is drawn instanced in three levels; once a frame each stone goes to the level its distance asks for.
+import { capitalBands, columnPaint, gridAt } from './column-paint.js';
 import { InstancedMesh, Mesh, Object3D, Vector3, Group, MeshBasicMaterial, CylinderGeometry, BufferGeometry, Float32BufferAttribute, DynamicDrawUsage } from 'three';
-import { COLS, HC, hallGroup, yF } from './hundred-plan.js';
+import { COLS, G, HC, hallGroup, yF } from './hundred-plan.js';
 import { COL, columnGeo } from './hundred-column.js';
 import { SB, rnd } from './tachara-geo.js';
 import { HALL } from './hundred-stone.js';
@@ -20,8 +21,10 @@ class Levels {
   assign(k) { const n = [0, 0, 0], o = this.o; for (const q of k.places) { const [u, y, v, a, s = 1] = q, d = Math.hypot(u - this.cam.x, y + 3 - this.cam.y, v - this.cam.z); let l = d < k.dist[0] ? 0 : d < k.dist[1] ? 1 : 2; while (l < 2 && !k.mesh[l]) l++; const m = k.mesh[l]; if (!m) continue; if (q.m) { m.setMatrixAt(n[l]++, q.m); continue; } o.position.set(u, y, v); o.rotation.set(0, a, 0); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(n[l]++, o.matrix); } k.mesh.forEach((m, i) => { if (m) { m.count = n[i]; m.instanceMatrix.needsUpdate = true; } }); }
 }
 const LOW = new Set(['9,0', '8,0', '9,1', '5,1', '9,2', '4,2', '8,3', '4,3', '2,3', '1,3', '0,3', '9,4', '8,4', '7,4', '6,4', '3,4', '1,4', '9,5', '5,5', '2,5', '2,7', '9,8', '6,8', '5,8', '0,8', '6,9']);   // "column,row" lost to their beds in the 1930s plan
+// as built: the capitals' leaves and scrolls and the beasts painted (column-paint.js)
+const painted = (m) => columnPaint(m, { cx: HC.cx, cz: HC.cz, y: yF, centre: `if (q.y > -37.0) { ${gridAt(G, 0.5, G, 0.5)} } else { ${gridAt(G, 0.5, G, 0)} cc.y = q.y < ${(-HC.nw - 1.5 * G).toFixed(3)} ? ${(-HC.nw - 2 * G).toFixed(3)} : ${(-HC.nw - G).toFixed(3)}; }`, bands: capitalBands({ ...COL, unit: 0.9 }), tag: 'hh' });
 export function hundredColumns(era = 'today') {
-  const C = era === 'complete', { site, g } = hallGroup('hundred-columns'), L = new Levels(g), mat = HALL.stone({ fresh: C, seed: 4.1, tint: [1.02, 0.99, 0.945] }), ghost = new SB(), solid = [];
+  const C = era === 'complete', { site, g } = hallGroup('hundred-columns'), L = new Levels(g), mat = C ? painted(HALL.stone({ fresh: C, seed: 4.1 })) : HALL.stone({ fresh: C, seed: 4.1, tint: [1.02, 0.99, 0.945] }), ghost = new SB(), solid = [];
   const shade = (u, v, r, h) => { for (const [a, b] of [[r, r * 0.7], [r * 0.7, r]]) ghost.box(u - a * 0.92, u + a * 0.92, yF, yF + h - 0.14, v - b * 0.92, v + b * 0.92, { skip: '-y' }); };
   if (C) {
     const P = COLS.map(([u, v]) => [u, yF - 0.02, v, 0]); L.add(['near', 'mid', 'far'].map((l) => columnGeo(l, { whole: true })), mat, P, [11, 42], 'hundred-col');

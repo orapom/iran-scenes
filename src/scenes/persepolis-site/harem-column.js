@@ -13,5 +13,5 @@ export const meta = {
 };
 export async function build(ctx = {}) {
   const [{ Group, Mesh }, { columnGeo }, { stone, painted, ground }, { bracket }] = await Promise.all([import('three'), import('./hadish-columns.js'), import('./treasury-stone.js'), import('./treasury-timber.js')]), g = new Group(), b = new SB(), C = ctx.era === 'complete';
-  turned(b, 0, BELL.top - 0.02, 5.37, 0); bracket(b, 0, 5.37, 0); g.add(new Mesh(columnGeo({ h: 0.68, whole: true }).scale(BELL.k, BELL.k, BELL.k), stone({ fresh: C })), new Mesh(b.build(), C ? ground('door', { color: 0xe6dcd2 }) : painted([0.36, 0.055, 0.056]))); return g;
+  turned(b, 0, BELL.top - 0.02, 5.37, 0); bracket(b, 0, 5.37, 0); g.add(new Mesh(columnGeo({ h: 0.68, whole: true }).scale(BELL.k, BELL.k, BELL.k), stone({ fresh: C })), new Mesh(b.build(), C ? ground('beam', { color: 0xe6dcd2, upright: true }) : painted([0.36, 0.055, 0.056]))); return g;
 }

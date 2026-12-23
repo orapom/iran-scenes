@@ -7,6 +7,7 @@ import { tripylonSouth } from './tripylon-south.js';
 import { tripylonFrames } from './tripylon-frames.js';
 import { tripylonColumns } from './tripylon-columns.js';
 import { tripylonHall } from './tripylon-hall.js';
+import { tripylonInside } from './tripylon-inside.js';
 import { tripylonShelter } from './tripylon-shelter.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-7-the-tripylon', DATE = '2026-12-22', src = (f) => [PLAN, `src/scenes/persepolis-site/${f} (header)`];
@@ -31,4 +32,6 @@ export const TRIPYLON_PARTS = [
     'Complete state only: plastered mud-brick walls, the four-columned hall, two porticoes between towers, guardrooms, the inner courtyard, vestibule and western rooms, cedar ceilings, two-leaved doors, merlons. Its heights are a judgement.', [171.7, 9.8, 151.8], [77, 14.7, 70.3], ['tripylon-frames', 'tripylon-columns'], 'tripylon-hall.js', 0.6, tripylonHall, whole),
   P('tripylon-shelter', 'سایبان‌های کاخ سه‌دروازه', 'The Tripylon\'s shelters', 'تنها امروز: سقف فلزی سفید بر پلکان شمالی و سقف کوچک‌تری بر درگاه شرقی، که نقش‌ها را از باران و آفتاب نگه می‌دارند.',
     'Today only: the white steel roof over the northern stairway and a smaller one over the eastern doorway, keeping rain and sun off the carvings.', [179.6, 5.6, 128.1], [49.5, 11.8, 46.4], ['tripylon-ground'], 'tripylon-shelter.js', 0.3, tripylonShelter),
+  P('tripylon-inside', 'درون کاخ سه‌دروازه (کامل)', 'Inside the Tripylon as built', 'تنها در حالت کامل: فرش، چهارپایه‌ها، عودسوزها، صندوق‌ها، پرده‌ها و نوارهای رنگین؛ نوع هر چیز از یافته‌ها و نقش‌ها، جای آن گمان ما.',
+    'Complete state only: a carpet, stools, censers, chests, hangings and painted bands; each of a kind attested by finds or reliefs, its place our judgement.', [182.4, 7.7, 139.3], [30, 10, 40], ['tripylon-hall'], 'tripylon-inside.js', 0.6, tripylonInside),
 ];

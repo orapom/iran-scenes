@@ -23,6 +23,7 @@ import { trees } from './trees.js';
 import { furniture } from './furniture.js';
 import { town } from './town.js';
 import { people } from './people.js';
+import { peopleAsBuilt } from './people-asbuilt.js';
 import { gate } from './gate.js';
 import { APADANA_PARTS } from './apadana.js';
 import { TACHARA_PARTS } from './tachara.js';
@@ -109,6 +110,15 @@ export const PARTS = [
       sources: [`${PLAN}#complete-west`, `${PLAN}#parts-to-build-next-in-order`, 'src/scenes/persepolis-site/gate.js (header)'],
       cost: cost(0.7) },
     build: (env) => gate(env.M, intact(env)),
+  },
+  {
+    meta: { id: 'asbuilt-people', fa: 'مردم تخت‌جمشید کامل', en: 'The people of Persepolis as built',
+      about: { fa: 'تنها در حالت کامل: نگهبانان پارسی و مادی در کنار درگاه‌ها و پلکان‌ها، چند درباری و خدمتکار در تالارها، گروهی هدیه‌آور در حیاط آپادانا و کاتبان خزانه؛ جامه‌ها از نقش‌ها، جای آنان گمان ما. تخت شاه خالی است.',
+        en: 'Complete state only: Persian and Median guards at doorways and stairs, a few courtiers and attendants in the halls, a delegation in the court before the Apadana, scribes in the Treasury; dress after the reliefs, places our judgement. The king\'s seat stands empty.' },
+      place: { centre: [190, 4, 110], size: [330, 14, 330] }, needs: ['apadana-platform'],
+      sources: ['places/persepolis-site/NOTES.md#paint-furniture-and-people'],
+      cost: cost(0.6) },
+    build: (env) => peopleAsBuilt(env.era),
   },
   {
     meta: { id: 'people', fa: 'دیدارکنندگان', en: 'The visitors',
