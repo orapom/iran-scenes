@@ -11,6 +11,7 @@ import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
 import { BODIES } from './body.js';
 import { POSES } from './pose.js';
+import { makeAvoid } from './avoid.js';
 import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
 
@@ -308,22 +309,25 @@ export function makePeople(opts = {}) {
     if (!area.inside(ax, az) || !clear(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
     else if (r.turnDir && area.inside(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4) && clear(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4)) r.turnDir = 0;
   };
+  const avoid = makeAvoid({ group, recs, area: o.orbit || o.avoid === false ? null : area, ground: o.ground, clear }); let settled = false;
   let tNow = 0;
   function update(t, dt = 1 / 60, camera) {
     tNow = t; mat.userData.uniforms.uTime.value = t;
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
     if (!o.move || o.still) return;
     dt = Math.min(dt, 0.1);
-    let moved = false;
+    let moved = false; const known = avoid.on(t);
+    if (known && !settled) { settled = true; if (avoid.settle()) { placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); }); } }
     for (const r of recs) {
       if (!r.walking) continue;
       if (r.follow) continue;
-      steer(r, dt);
-      r.x += Math.sin(r.rot) * r.speed * dt; r.z += Math.cos(r.rot) * r.speed * dt;
-      r.y = o.ground(r.x, r.z); moved = true;
+      if (!known || !avoid.step(r, dt)) steer(r, dt);
+      const x = r.x + Math.sin(r.rot) * r.speed * dt, z = r.z + Math.cos(r.rot) * r.speed * dt; moved = true;
+      if (known && !avoid.may(r, x, z) && avoid.may(r, r.x, r.z)) continue;
+      r.x = x; r.z = z; r.y = known ? avoid.y(r, o.ground(x, z), dt) : o.ground(x, z);
     }
     if (!moved) return;
-    for (const r of recs) if (r.follow && r.walking) { const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot); r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c; r.rot = p.rot + (f.turn || 0); r.y = o.ground(r.x, r.z); }
+    for (const r of recs) if (r.follow && r.walking) { const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot); r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c; r.rot = p.rot + (f.turn || 0); r.y = known ? avoid.y(r, o.ground(r.x, r.z), dt) : o.ground(r.x, r.z); }
     lodClock += dt;
     if (lodClock > 0.3 && !lodFixed && haveCam) { lodClock = 0; assignLod(); }
     recs.forEach((r, i) => { if (r.walking) { writeMatrix(r); writeShadow(r, i); cast?.write(r, i); } });
@@ -332,7 +336,7 @@ export function makePeople(opts = {}) {
     if (cast && sky?.sunDir) cast.setSun(sky.sunDir, (sky.sun ?? 1) * (1 - night));
     if (shadows) shadows.material.opacity = 0.5 - 0.22 * night;
   }
-  return {
+  const api = {
     group, people: recs, material: mat, update, applyColors,
     // a light of their own colours by night, from lamps or lit paving round them (0 by default): setFill(r, g, b)
     setFill(r, g, b) { mat.userData.uniforms.uFill.value.setRGB(r, g, b); },
@@ -342,6 +346,8 @@ export function makePeople(opts = {}) {
     stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
     dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
   };
+  globalThis.__crowds?.push(api);   // (only when a check script has asked for them: tools/check-crowd.mjs)
+  return api;
 }
 
 // one person: makePerson({ body, outfit, pose, colors, lod: 'near' | 'far', x, y, z, rot, scale, seed, walk })

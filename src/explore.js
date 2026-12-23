@@ -383,13 +383,20 @@ export function explorer(ctx, cfg) {
   const keys = new Set();
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
+  // the same for the people of the scene (src/lib/people/avoid.js), from the floors whose grids are made already, whether one explores or not
+  scene.userData.walkAt = (x, z, y) => {
+    let h = NaN, solid = false; const was = G;
+    for (const L of LV) { if (!L.G || L.job) continue; G = L.G; const c = G.terrain ? -1 : cellOf(x, z); if (!G.terrain && (c < 0 || G.blk[c] === 2)) continue; const q = G.terrain ? hAt(x, z) : G.H[c]; if (Number.isNaN(q) || (!Number.isNaN(h) && Math.abs(q - y) >= Math.abs(h - y))) continue; h = q; solid = G.terrain ? !!G.terrain.blocked?.(x, z, q) : G.blk[c] === 1; }
+    G = was; return Number.isNaN(h) || Math.abs(h - y) > 1.5 ? null : { h, solid };
+  };
+
   const api = {
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return; fly = !!b;
-      if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
+      noEdge(); if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
       else {
         if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
         const h = hAt(pos.x, pos.z), shut = new Set();
@@ -421,6 +428,12 @@ export function explorer(ctx, cfg) {
     },
     place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
+    // what is at (x, z) for someone whose feet are at height y, on whichever floor is nearest: { level, h: the ground there, solid } (tools/check-crowd.mjs)
+    probe(x, z, y) {
+      if (!G) return null; let best = null;
+      for (const L of LV) { if (MANY && L !== cur && !near(L, x, z, y - 1, y + 1)) continue; const q = on(L, () => { const h = hAt(x, z), c = G.terrain ? -1 : cellOf(x, z); return { level: L.id, h, solid: G.terrain ? !!G.terrain.blocked?.(x, z, h) : c >= 0 && G.blk[c] === 1, out: c >= 0 && G.blk[c] === 2 }; }); if (q.out) continue; if (!Number.isNaN(q.h) && (!best || Math.abs(q.h - y) < Math.abs(best.h - y))) best = q; }
+      return best;
+    },
     dispose,
   };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
@@ -481,7 +494,7 @@ export function explorer(ctx, cfg) {
   }
   function exit() {
     if (state !== 'on') return;
-    glide = null;
+    glide = null; noEdge();
     state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
     pad.hidden = true; hint.classList.remove('xp-show');
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
@@ -493,9 +506,11 @@ export function explorer(ctx, cfg) {
   addStyle();
   const pad = document.createElement('div'); pad.className = 'xp-pad'; pad.hidden = true;
   pad.style.cssText = 'position:absolute;inset:0;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab';
-  pad.innerHTML = `<div class="xp-stick" aria-hidden="true"><i></i></div><div class="xp-hint" lang="fa" dir="rtl" role="status"></div>`;
+  pad.innerHTML = `<div class="xp-stick" aria-hidden="true"><i></i></div><div class="xp-hint" lang="fa" dir="rtl" role="status"></div><button type="button" class="xp-edge" hidden></button>`;
   host.append(pad);
-  const stickEl = pad.querySelector('.xp-stick'), knob = stickEl.firstElementChild, hint = pad.querySelector('.xp-hint');
+  const stickEl = pad.querySelector('.xp-stick'), knob = stickEl.firstElementChild, hint = pad.querySelector('.xp-hint'), edge = pad.querySelector('.xp-edge');
+  edge.innerHTML = `<span lang="fa" dir="rtl">${coarse ? 'لبهٔ بام: برای پایین رفتن بزنید' : 'لبهٔ بام: برای پایین رفتن کلید C'}</span><small>${coarse ? 'The edge: tap to go down' : 'The edge: press C to go down'}</small>`;
+  edge.addEventListener('pointerdown', (e) => e.stopPropagation()); edge.addEventListener('click', () => goDown());
   const stick = { on: false, id: -1, x: 0, y: 0, dx: 0, dy: 0 }, looks = new Map(); let pinch = null, hintTimer = 0;
   const SR = 52;   // the stick's reach, px
   function showHint() {
@@ -558,6 +573,7 @@ export function explorer(ctx, cfg) {
     if (e.type === 'keyup') { keys.delete(e.code); return; }
     if (!e.repeat) {
       if (e.code === 'Escape') { exit(); return; }
+      if (e.code === 'KeyC' && !fly && below) { goDown(); return; }
       if (e.code === 'KeyF') { api.setFly(!fly); return; }
       if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') push += 2;
       if (e.key === '-' || e.code === 'NumpadSubtract') push -= 2;
@@ -584,10 +600,27 @@ export function explorer(ctx, cfg) {
           if (L) { use(L); pos.x = nx; pos.z = nz; moved += Math.hypot(ex, ez); ok = true; changed(); break; }
         }
       }
-      if (!ok) { vel.multiplyScalar(0.5); break; }
+      if (!ok) { vel.multiplyScalar(0.5); atEdge(sx, sz, from); break; }
     }
     return moved;
   }
+
+  // on foot at the edge of a roof or a terrace there is no way on but down: after half a second of pushing on, a pill says so, and the
+  // key C (or a tap on it) takes one to the nearest place to stand below
+  let edgeT = 0, edgeAt = 0, below = null;
+  function atEdge(sx, sz, from) {
+    const now = performance.now(), l = Math.hypot(sx, sz) || 1; if (now - edgeAt > 400) edgeT = now; edgeAt = now;
+    if (now - edgeT < 500 || below) return;
+    // (not at a wall, a rail or a parapet: only where the ground itself ends)
+    for (let d = 0.15; d < 0.8; d += 0.1) { const x = pos.x + sx / l * d, z = pos.z + sz / l * d, q = G.terrain ? -1 : cellOf(x, z); if (G.terrain ? G.terrain.blocked?.(x, z, hAt(x, z)) : q < 0 || (G.blk[q] === 1 && !(G.H[q] < from - 1))) return; }   // (what is marked at the foot below is the wall one stands on)
+    for (const d of [0.8, 1.4, 2.2, 3.2, 4.5]) {   // just over the edge, with nothing in the way: how deep is it?
+      const x = pos.x + sx / l * d, z = pos.z + sz / l * d; let L = null, h = -Infinity;
+      for (const c of LV) { if (!c.G) continue; const y = on(c, () => (free(x, z, hAt(x, z)) ? hAt(x, z) : NaN)); if (y > from - 1.5) return; if (y > h) { h = y; L = c; } }   // (ground goes on there: it is a wall or a rail that stops us)
+      if (L) { below = { p: [x, h + EYE, z], level: L.id }; edge.hidden = false; return; }
+    }
+  }
+  const goDown = () => { if (!below) return; const b = below; noEdge(); goto(b.p, yaw, pitch, { fly: false, level: b.level }); };
+  const noEdge = () => { below = null; edge.hidden = true; edgeT = 0; };
 
   // the camera where the visitor is now (as last drawn); not in the set view, nor on the flight back to it
   function put(cam) {
@@ -635,6 +668,7 @@ export function explorer(ctx, cfg) {
       if (pos.y > FLY_MAX) { pos.y = FLY_MAX; if (vel.y > 0) vel.y = 0; }
     } else {
       tryMove(vel.x * dt + fwd.x * pd, vel.z * dt + fwd.z * pd);
+      if (below && performance.now() - edgeAt > 2500) noEdge();
       const fl = floorAt(pos.x, pos.z); if (!Number.isNaN(fl)) floor = fl;
       const want = floor + EYE, k = landing ? 3 : 9;
       pos.y += (want - pos.y) * (1 - Math.exp(-dt * k));
@@ -700,6 +734,10 @@ function addStyle() {
   font:500 15px/1.6 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;pointer-events:none;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .9s ease}
 .xp-hint.xp-show{opacity:1;transition:opacity .35s ease}
+.xp-edge{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);border:0;cursor:pointer;padding:8px 18px;border-radius:999px;background:rgba(12,16,22,.6);color:#f3f1ea;
+  font:500 14px/1.5 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.xp-edge small{display:block;font-size:11px;opacity:.8}.xp-edge[hidden]{display:none}
+@media (max-width:600px){.xp-edge{bottom:150px}}
 @media (max-width:600px){.xp-hint{font-size:13px;padding:10px 14px;bottom:96px}}
 @media (prefers-reduced-motion:reduce){.xp-hint,.xp-stick i{transition:none}}`;
   document.head.append(st);

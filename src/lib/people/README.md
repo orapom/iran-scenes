@@ -41,6 +41,7 @@ scene.add(crowd.group);
 | `qibla` | | rotation about y for `prayStand`, `ruku`, `sujud` |
 | `minGap` | 0.75 | metres between people |
 | `keepClear` | none | `{ x, z, r }` or a list of them: nobody stands or walks within `r` of the point (where a walk starts, a view); `points` inside are moved out to its edge |
+| `avoid` | true | walkers of an `area` keep out of walls, graves, kerbs, counters and basins and step up where the ground does, wherever explore mode knows the ground (some seconds after the scene opens; where a scene gives its ground as a function, once one explores): nothing to set up; `false` leaves it out |
 | `sunShadow` | off | `true` or `{ strength: 0.42, shade: (x, z) => 0..1, max: 9 }`: each person throws a long flat shadow away from the sun, by height and direction of the sun; pass the sun with `crowd.setSun(direction, strength)` or as `applyColors(col, night, sky)`. Never together with people who cast into the shadow map |
 | `shadow` | true | a soft contact shadow under everyone |
 | `variants` | 2 | fold variants per near geometry; chadors have eight (four ways of wearing one, each also mirrored): 0-1 held closed under the chin, 2-3 held lower with an arm bent under it, 4-5 both arms folded under it, 6-7 open in front |
@@ -163,3 +164,6 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   reach forward come out between its edges, hanging arms are not made at all, on someone who bows it hangs from the back with the head bare, and nobody works at the ground in it. The lap of a coat, tunic or
   manteau follows the splayed knees of someone who sits cross-legged. `tools/check-layers.mjs [outfit] [pose]` measures it without a browser: the robe through the cloak was 130 to 500 cm² in every upright
   pose and 2,500 bowing, now none (raised arms aside). Run it after any change to clothes or poses. No call changes; faces, hair and all other standing figures are the same to the point.
+- 2026-12-23 (fifth): walkers no longer go through things (`avoid.js`): each looks 1.5 m ahead in the ground and solids of explore mode (`scene.userData.walkAt`) and turns in time; whoever was set down in a
+  wall steps out of it once. People given as `points`, on an `orbit`, or moved by the scene itself are left alone. `tools/check-crowd.mjs <base url> <id>` walks every crowd for an hour and counts who enters
+  something solid or leaves the ground: Imam Reza Shrine 352 of 941 before, 8 after (each for a moment), Imam Ali 123 -> 13, Bayn al-Haramayn 65 -> 3, Nasir al-Mulk 5 -> 0.
