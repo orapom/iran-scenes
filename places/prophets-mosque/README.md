@@ -39,7 +39,9 @@ for the part viewer:
 | Saudi walls and gates | `saudi-walls.js` | bays with ablaq lattice windows in pale and rose panels; 13 open gates |
 | old hall inside | `old-hall.js`, `qibla-wall.js`, `mihrab.js`, `minbar.js`, `chamber.js`, `muezzin-platform.js` | columns, painted domes, passages, qibla wall, Rawdah; the chamber's screen from outside only |
 | Saudi halls inside | `hall-bay.js`, `halls.js`, `inside.js` | ~2300 columns, ablaq arches, coffers, dome wells, chandeliers; near bays fine, far ones simple, only those in view |
-| court | `floor.js`, `lamps.js`, `lamp-glow.js`, `umbrellas.js`, `umbrella-shape.js`, `barriers.js` | reflecting marble in panels, lamps, umbrellas that fold at dusk, barriers |
+| court | `floor.js`, `lamps.js`, `lamp-glow.js`, `umbrellas.js`, `umbrella-shape.js`, `barriers.js` | reflecting marble in panels, lamps, all 244 umbrellas (full near, light far) that fold at dusk, barriers |
+| fence and gates | `fence.js` | the metal fence round the courts, 50 gate points, gate houses |
+| round about | `../medina/open-land.js`, `../medina/east-site.js` | the open ground and the western court's paving; the eastern enlargement's unfinished frame (Sept 2025) |
 | city | `city.js`, `osm.js`, `../medina/city-plan.js` | courtyard pavilions, a ring of made-up blocks for the skyline |
 | hotels | `../medina/hotels.js` | five types from photos at the OSM footprints: arcades, bays, recesses, portals, set-back floors, roof plant |
 | visitors and pigeons | `life.js` | shared libraries; small, far, no faces |
@@ -64,19 +66,21 @@ the evening.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
 - The upper rooms, stairs, minaret interiors, basement and service rooms are not built.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
+- The stair pavilions, escalator towers and the red-roofed buildings are plain boxes; the courts outside the south one have no lamp columns; nine doors of the mosque are missing and groups of doors are one opening. The site map lists all of it.
+- The eastern enlargement's heights are estimates, its state after 26 Sept 2025 is not known.
 - Beyond about 500 m the city is plain blocks; nearer, the hotels follow types seen in photos, not each its own front.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view, GPU's own least time at 2560x1600, in turn with the version before: day 5.8 ms (before 5.6), night
-5.8 ms (before 5.7); 640,000 triangles. Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
+Opening view, GPU's own least time at 2560x1600, in turn with the version before: day 5.9 ms (before 5.9), night
+6.0 ms (before 6.0); 630,000 triangles (23 Dec 2026). Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
 Inside the halls 0.6-1.0 M triangles (measured before the merge).
 
 ## History of the place
 The Prophet built the mosque in 622 after his arrival in Medina ([Wikipedia: Prophet's Mosque](https://en.wikipedia.org/wiki/Prophet%27s_Mosque)). The Umayyad caliph al-Walid I rebuilt and enlarged it in 706–707, taking in the Prophet's house, and four corner towers, the first minarets, were added then (same source). In 1279 the Mamluk sultan Qalawun put a wooden dome over the Prophet's tomb ([Wikipedia: Green Dome](https://en.wikipedia.org/wiki/Green_Dome)); Sultan Qaitbay renovated the mosque from 1474, replaced the wooden dome with a stone one in 1476 and, after a fire in 1481, rebuilt it again with the south-eastern main minaret (same sources). The present dome was built in 1818 under the Ottoman sultan Mahmud II and first painted green in 1837 (Wikipedia: Green Dome). Sultan Abdulmejid I rebuilt the mosque over thirteen years from 1849 (Wikipedia: Prophet's Mosque). The Saudi enlargements began in 1951; the largest, from 1985 to 1994, added six minarets about 104 m tall, bringing the total to ten, and in 2010 250 retractable umbrellas were set up over about 143,000 m² of the outer courtyards (same source).
 
 ## Files here
-- `SOURCES.md`: every reference image (130), the OSM data and the sources used for the history. `refs/`: the local copies
+- `SOURCES.md`: every reference image (136), the OSM data and the sources used for the history. `refs/`: the local copies
   (git-ignored; `node tools/fetch-refs.mjs prophets-mosque`).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: the Codex reviews.

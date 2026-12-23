@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+<<<<<<< HEAD
+## 2026-12-23: what stands round the cemetery (what was missing, stage 1)
+- **Changed:** with the mosque (its CHANGELOG has the whole list): the courts' umbrellas in their real pattern, so also those seen over the west and north walls; north of the wall bare ground and the unfinished
+  eastern enlargement in place of invented towers; the fence with its gates between the court and the cemetery. The map lists what is not built here: forecourt, ramps, western building, booths, retaining
+  walls, the house for the dead with its yard, northern passage, road. Malik and Nafi's enclosure has its measured place (301, -31) and says "attributed".
+- **Measured:** GPU least at 2560x1600 in turn with live: day 5.65 to 5.80 ms (live 5.26 to 5.79), night 5.10 (5.01). Walked with real keys from the court through gate 361 to the Imams' graves and back.
+- **Reviewed by:** the worker's own look; no independent review or scores yet.
+- **Left:** stages M2 (the entrance, the enclosures, the house for the dead) and M3; the names in the map of 1910 (outside only) were left to that state's own pass.
+
+=======
+>>>>>>> origin/main
 ## 2026-12-23: about 1910, after the independent review (stage A)
 - **Changed:** Isma'il's guessed tomb taken out; Uthman's tomb built anew (slim turrets, middle part forward, deep pointed portal); tomb heights and the ground measured again; cones, high rounded quarter-arches and
   dark openings behind the parapet of the Imams' tomb; plaster without looping cracks, flaked at the foot; rubble instead of brick patterns; plank doors, one leaf ajar on a dim plain room; crowded stony ground, broken walls by the

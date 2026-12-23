@@ -74,6 +74,30 @@ bays are raised is read from oblique pictures and is approximate.
 | Umbrellas {#umbrellas} | 250, 25.5 × 25.5 m each, 14.4 m tall open, 21.7 m closed, over ~143,000 m²; open by day, folded at dusk and night | Wikipedia: Prophet's Mosque; umbd01-05, night01, night06 |
 | Barriers {#barriers} | white expanding lattice ~1.25 m high on castors before green moulded plastic barriers ~2 m long | day02, day09, night01, night06 |
 
+**All of them (23 Dec 2026):** 244 hubs found in the satellite picture of 26 Sept 2025 (0.34 m a pixel, accuracy given as 8.5 m), median match 0.87; the rows of a field agree within 1.6 m. 23.5 m from hub to
+hub, so the 25.5 m membranes overlap: a newspaper gives two heights, 14.40 and 15.30 m, one over the other. Which of two neighbours is the upper one is not known: ours go by turns. North 102, west 45, east 30,
+along the south fronts 37, in the south court six single columns of five. 250 are published; the other six were not found.
+**The picture leans:** the tips of the ten minarets stand 0.49 m east and 0.065 m north of their feet for each metre of height. OpenStreetMap's pavilions fit the picture on the ground.
+
+## The fence {#fence}
+| Fact | Value | Source |
+|---|---|---|
+| Line and gates | 50 gate points, numbers 301-369 | OSM way 623592432; order as in plan04 |
+| Pier | 0.8 m wide, about 4.1 m high with its rounded head, a lantern on each side | fence05, fence06, against people (10 %) |
+| Panel | about 6.8 m between piers, 2.5 m high on a foot wall of 0.85 m, three parts, stars above and below, gilded spikes | fence03, fence05, fence06 |
+| Gate | about 7.4 m wide, two leaves | fence04 |
+| Gate house | 3.1 m across, 5.6 m high; beside which gates: a guess (those of two or three openings) | fence05, fence06 |
+| Number | about 800 sections and 80 gates | the maker's page |
+The photos are of about 1997-2005.
+
+## Open ground round the courts {#open-land}
+Read from the same picture, +/-2 m: western court x -545..-347, z -398..-118 with grey ways about 14 m wide; the Saqifah site x -476..-399, z -378..-314, fenced bare ground in it; east of x 334 and north of
+Al-Baqi no finished building as far as x 980.
+
+## The eastern enlargement {#east-site}
+OSM way 486835591, 170 x 226 m. In the picture of 26 Sept 2025: concrete decks, an open frame in the north-west, four round wells, about eight tower cranes. Work began in September 2012 (encyclopaedias). **Heights
+are estimates (+/-40 %)**, columns under the decks inferred. Its state since is not known.
+
 ## The hotels to the north {#north-hotels}
 | Fact | Value | Source |
 |---|---|---|
@@ -129,7 +153,7 @@ The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts
 ## Site map {#site-map}
 Scene metres are true metres east and south of the pin 24.4672 N, 39.6111 E (alt. ~600 m); north is up (0 deg). Outline, domes,
 minarets, pavilions: OSM ways as in "Plan". Old hall: p2-pln01. Sliding domes, inner courts, gates: air04, to 2-3 m. The basement,
-the car park and the cemetery are drawn as rough extents, marked not built.
+the car park and the cemetery are drawn as rough extents, marked not built. Doors 1-42: plan04 and OSM. Northern stair pavilions: see `osm.js`, COURT_HOUSES.
 
 ## Inner court and carpets {#inner-court}
 From p2-sah06 (heights against people, to about 0.5 m): the old hall's court front is red-washed, on red columns with gilt

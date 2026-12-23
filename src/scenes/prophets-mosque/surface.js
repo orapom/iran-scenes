@@ -57,7 +57,7 @@ export const K = {
   REDWASH: 37,  // the red lime-wash of the old hall's court front
   CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
   GREYSTAR: 39,   // the lamps' grey stone, plain
-  HPAIR: 40, HONE: 41, HGLASS: 42, HTALL: 43, HSTRIP: 44, HWOOD: 45, HARC: 46, HGATE: 47, HSTONE: 48,   // the hotels' fronts (medina/hotels.js): paired or single windows, glass grid, tall arches, strips, wooden bays, arcade, portal, plain
+  HPAIR: 40, HONE: 41, HGLASS: 42, HTALL: 43, HSTRIP: 44, HWOOD: 45, HARC: 46, HGATE: 47, HSTONE: 48, EARTH: 49, SETTS: 50, CONCRETE: 51,   // bare ground, grey paving and raw concrete (medina/outer-ground.js, east-site.js); the hotels' fronts (medina/hotels.js): paired or single windows, glass grid, tall arches, strips, wooden bays, arcade, portal, plain
 };
 
 export function surface(U, opts = {}) {
@@ -228,7 +228,7 @@ export function surface(U, opts = {}) {
             c = mix(c, vec3(0.085, 0.10, 0.115) * (0.7 + 0.7 * h21(floor(q) + id * 90.0)), win * 0.9); gRough = 0.8;
             gEmit = uLamp * (win * vec3(1.0, 0.80, 0.55) * (step(0.62, h21(floor(q) + id * 50.0)) * 0.42 + ar * 0.5) + c * vec3(1.0, 0.82, 0.62) * 0.16 * exp(-y / 22.0));
           }
-          else if (k >= 40) {
+          else if (k >= 40 && k < 49) {
             // one uv cell is a window bay by a storey (tall arches and arcades: v runs 0..1 over their whole height)
             float id = floor(vUv0.x / 64.0 + 0.0005), tn = mod(id, 6.0), u = vUv0.x - id * 64.0, v = vUv0.y; vec2 q = vec2(u, v), f = fract(q), aw = fwidth(q) + 1e-4;
             vec3 st = tn < 0.5 ? vec3(0.50, 0.485, 0.455) : tn < 1.5 ? vec3(0.60, 0.44, 0.255) : tn < 2.5 ? vec3(0.65, 0.555, 0.42) : tn < 3.5 ? vec3(0.50, 0.37, 0.29) : tn < 4.5 ? vec3(0.34, 0.335, 0.33) : vec3(0.58, 0.485, 0.365);
@@ -293,6 +293,9 @@ export function surface(U, opts = {}) {
             c = mix(k == 34 ? vec3(0.035, 0.17, 0.075) : vec3(0.19, 0.035, 0.028), vec3(0.62, 0.45, 0.16), g1 * 0.55); gRough = 0.28;
           }
           else if (k == 36) { c = vec3(0.40, 0.34, 0.27) * (0.8 + 0.35 * broad); vec2 st = abs(fract(vW.xz / vec2(90.0, 70.0) + 0.13 * broad) - 0.5); c = mix(c, vec3(0.20, 0.195, 0.19), step(0.42, max(st.x, st.y)) * 0.8); gRough = 0.95; gEmit = uLamp * c * vec3(1.0, 0.72, 0.42) * 0.28; }
+          else if (k == 49) { c = mix(vec3(0.47, 0.335, 0.215), vec3(0.36, 0.27, 0.19), smoothstep(0.35, 0.7, texture2D(tNoise, vW.xz * 0.017).r)) * (0.82 + 0.3 * grain) * (0.88 + 0.22 * broad); gRough = 0.97; }
+          else if (k == 50) { vec4 a = ashlar(vW.xz, 0.6, 0.6, 0.02); vec2 b = abs(fract(vW.xz / 7.2) - 0.5) * 7.2; c = vec3(0.235, 0.245, 0.245) * (0.9 + 0.14 * a.x) * (0.88 + 0.2 * broad) * mix(0.8, 1.0, a.y); c *= 1.0 - 0.22 * smoothstep(3.32, 3.36, max(b.x, b.y)); gRough = 0.75; }
+          else if (k == 51) { vec2 q = abs(n.y) > 0.6 ? vW.xz : vec2(vW.x + vW.z, vW.y); vec4 a = ashlar(q, 2.4, 1.2, 0.012); c = vec3(0.50, 0.475, 0.425) * (0.86 + 0.12 * a.x) * (0.78 + 0.34 * broad) * mix(0.9, 1.0, a.y); gRough = 0.92; }
           else if (k == 37) { c = vec3(0.285, 0.092, 0.058) * (0.86 + 0.2 * broad) * (0.94 + 0.1 * grain); gRough = 0.85; }
           else if (k == 38) {
             // a field of small flowers with a medallion, a dark figured border between two light lines (p2-sah04)
@@ -313,7 +316,7 @@ export function surface(U, opts = {}) {
           if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.46 + 0.66 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
           if (k == 1) { wash = 0.52 + 0.42 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
           if (k == 9 || k == 23 || k == 24 || k == 39) wash = 0.16;
-          if (k == 4) wash = 0.36; if (k == 33) wash = 0.22;
+          if (k == 4) wash = 0.36; if (k == 33 || k == 50) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
           if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
           if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(0.92, 1.10, 0.86); }

@@ -4,14 +4,21 @@
 // in its middle), a row of plain bordered panels, a second medallion row, a row of great panels of hexagons with rose
 // centres, and again. Placed from the aerial photos (NOTES.md#floor). The marble mirrors what stands on it: a planar
 // reflection, drawn out toward the viewer as polish does, faint by day, strong at night, with pools of lamplight.
-import { MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry, Vector2, Vector3 } from 'three';
+import { MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry, Vector2, Vector3, DataTexture, RedFormat, LinearFilter } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { YARD, LAMPS, OTT } from './plan.js';
+import { YARD, LAMPS, UMBRELLAS, OTT } from './plan.js';
 
 export const meta = {
   id: 'prophets-mosque/floor', name: { fa: 'سنگ‌فرش مرمر صحن', en: 'The marble paving' }, kind: 'material', place: 'prophets-mosque', made: 'code',
   size: { w: 700, d: 650, h: 0 }, sources: ['places/prophets-mosque/NOTES.md#floor'], budget: { tris: 2 },
 };
+
+// the pools of light under the umbrellas' lanterns at night, summed once into a small picture of the whole yard (2.7 m a point)
+function pools() {
+  const w = 256, h = 240, a = new Float32Array(w * h), sx = (YARD.x1 - YARD.x0) / w, sz = (YARD.z1 - YARD.z0) / h, r = 11;
+  for (const [x, z] of UMBRELLAS) { const i0 = Math.round((x - YARD.x0) / sx - 0.5), j0 = Math.round((z - YARD.z0) / sz - 0.5); for (let j = Math.max(0, j0 - r); j <= Math.min(h - 1, j0 + r); j++) for (let i = Math.max(0, i0 - r); i <= Math.min(w - 1, i0 + r); i++) { const u = YARD.x0 + (i + 0.5) * sx - x, v = YARD.z0 + (j + 0.5) * sz - z; a[j * w + i] += Math.exp(-(u * u + v * v) / 130); } }
+  const t = new DataTexture(Uint8Array.from(a, (v) => Math.min(255, v * 170)), w, h, RedFormat); t.minFilter = t.magFilter = LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
+}
 
 export function floor(renderer, U, skip = () => [], outline = null) {   // outline: [x, z] of the paving's edge, else the whole yard
   const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.3;
@@ -22,11 +29,11 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
   const uMir = { value: 1 }, lamps = LAMPS.map(([x, z]) => new Vector3(x, z, 0));
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tRefl: { value: rt.texture }, uTM: { value: tm }, uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uLamps: { value: lamps }, uMir });
+    Object.assign(sh.uniforms, { tRefl: { value: rt.texture }, uTM: { value: tm }, uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uLamps: { value: lamps }, uMir, tPool: { value: pools() } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTM; varying vec4 vRUv; varying vec3 vWq;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRUv = uTM * vec4(position, 1.0); vWq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D tRefl, tNoise; uniform float uNight, uLamp, uMir; uniform vec3 uLamps[${lamps.length}];
+      uniform sampler2D tRefl, tNoise, tPool; uniform float uNight, uLamp, uMir; uniform vec3 uLamps[${lamps.length}];
       varying vec4 vRUv; varying vec3 vWq; float gR;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float ln(float d, float w){ float a = fwidth(d) * 0.8; return (1.0 - smoothstep(w - a * 0.5, w + a, abs(d))) * min(1.0, (w * 2.5) / (w * 1.5 + a)); }
@@ -111,6 +118,7 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         // night: pools of warm light under the lamp columns and the floodlit front's spill
         float pool = 0.0;
         if (uLamp > 0.01) for (int i = 0; i < ${lamps.length}; i++) { vec2 d = vWq.xz - uLamps[i].xy; pool += exp(-dot(d, d) / 130.0); }
+        pool += 0.75 * texture2D(tPool, (vWq.xz - vec2(${YARD.x0.toFixed(1)}, ${YARD.z0.toFixed(1)})) / vec2(${(YARD.x1 - YARD.x0).toFixed(1)}, ${(YARD.z1 - YARD.z0).toFixed(1)})).r;
         pool += 0.7 * exp(-max(vWq.z - ${OTT.zS.toFixed(1)}, 0.0) / 14.0) * step(${(OTT.x0 - 6).toFixed(1)}, vWq.x) * step(vWq.x, ${(OTT.x1 + 6).toFixed(1)});
         pool = 0.16 + pool * 0.8;
         totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.60, 0.62, 0.62) * pool * (1.0 - amt * 0.4);

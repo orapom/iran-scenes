@@ -3,6 +3,7 @@
 // cut back from an earlier one or left out; none reaches into Al-Baqi. Box: [x, z, width, depth, height].
 import { OSM } from '../prophets-mosque/osm.js';
 import { OUTLINE, inside } from '../baqi/plan.js';
+import { open } from './open-land.js';
 import { rng } from '../../tex.js';
 export const meta = {
   id: 'medina/city-plan', name: { fa: 'نقشهٔ شهر پیرامون', en: 'Plan of the city around' }, kind: 'building', place: 'prophets-mosque', made: 'code',
@@ -37,13 +38,13 @@ export const BLOCKS = (() => {
   const L = [], put = (list, cut) => { for (const o of list) { const b = add(L, o, cut); if (b && b[2] > o[2] * 0.6 && b[3] > o[3] * 0.6 && !inBaqi(b)) L.push(b.slice(0, 5)); } };
   // OSM also tags the domes and the pulpit as buildings: nothing inside the mosque's own outline is a city block. Small ones
   // first, so that a wide podium gives way to the hotels that stand on it.
-  const city = OSM.filter((b) => b[5] === 'city' && !(b[0] > -205 && b[0] < 220 && b[1] > -310 && b[1] < -10)).map((b) => { const p = FROM_PHOTO.find(([x, z]) => x === b[0] && z === b[1]); return p ? [...b.slice(0, 4), p[2]] : b; });
+  const city = OSM.filter((b) => b[5] === 'city' && !open(b) && !(b[0] > -205 && b[0] < 220 && b[1] > -310 && b[1] < -10)).map((b) => { const p = FROM_PHOTO.find(([x, z]) => x === b[0] && z === b[1]); return p ? [...b.slice(0, 4), p[2]] : b; });
   put([...city].sort((a, b) => b[4] - a[4] || a[2] * a[3] - b[2] * b[3]), true); put(ESTIMATES, false); count = L.length;
   const r = rng(431), ring = [];   // blocks beyond 480 m (none nearer than the OSM ones)
   for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 520 + r() * 420; const x = Math.sin(a) * d, z = -Math.cos(a) * d, w = 30 + r() * 40, b = 25 + r() * 35; let h = 20 + r() * 40 * (d < 700 ? 1.2 : 0.8);
     // west of Al-Baqi the photographed town stays under 2.4 degrees from Uthman's grave, and the ridge shows over it
     const e = Math.hypot(x - 590, z + 46), az = Math.atan2(x - 590, -(z + 46)) * 180 / Math.PI + 360; if (az > 240 && az < 292) h = Math.min(h, 5.6 + e * 0.036); ring.push([x, z, w, b, h]); }
-  put(ring, true); return L;
+  put(ring.filter((b) => !open(b)), true); return L;   // none where the satellite picture shows open or cleared ground
 })();
 export const NEAR = BLOCKS.slice(0, count), RING = BLOCKS.slice(count);   // built in full (hotels.js); plain blocks for the skyline
 

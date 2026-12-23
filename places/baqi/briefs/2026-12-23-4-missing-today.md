@@ -10,3 +10,8 @@ Source: places/baqi/reviews/2026-12-23-missing.md (sections 1, 2, 4, 6, 7). Befo
 the Imams' enclosure wall in irregular dark basalt with pale mortar and its four graves, as in the review of 23 Dec (today, findings 1-4).
 **Stage M3:** six red-roofed buildings, stair pavilions and escalator towers, Bab an-Nisa and the missing doors, nearby mosques, streets and trees.
 After each stage: before/after frames from the same spots (both opening views, day and night, phone, walk, air), GPU least time, console clean, records in the CHANGELOG of both places. Own files cleaned up. No commit, no publish.
+<<<<<<< HEAD
+**State at the start:** 1910 is live (7627919); this tree equals it. You wrote the list; now carry it out. Do not touch src/scenes/medina/1910/ except where a shared plan forces it. Right umbrella pattern of the east:
+`git show b563e3b:src/scenes/baqi/city-today.js`. `OUT=dist-medina node tools/build.mjs`, port 8226, one browser, scripts that end in about a minute. Log in places/baqi/briefs/PROGRESS.md.
+=======
+>>>>>>> origin/main

@@ -270,3 +270,29 @@ F2 DONE
 - **Weak:** night is just over 6 ms on this busy machine; the lamps' places are guesses; from high up a pale band lies before the mountains; stones close up are still angular; the opening view shows only the heads of a few palms.
 F3A DONE
 - 03:41 orchestrator: frames looked at beside the photos, good; 1910 map hooked by era, no-map.js gone; publishing
+<<<<<<< HEAD
+- 03:42 orchestrator: 1910 LIVE as 7627919; stage M1 of brief 4 started
+
+# Brief 4, stage M1: today's missing parts
+- 03:43 M1: brief read; frames of the state before
+- 03:50 satellite picture dated 26 Sep 2025 (0.34 m); it leans 0.49 m east a metre of height (from ten minarets); 244 umbrella hubs found by matching, pitch 23.5 m. The list's 'first column 7 m too far west' was wrong: it had not taken the lean out
+- 03:52 fence: line and 50 gate points from OpenStreetMap, look and sizes from 11 photos on the maker's page; now writing
+- 04:01 built and seen by day and night: umbrellas, fence, open ground, eastern site, maps; night light under the umbrellas' lanterns added; now all frames, map clicks, walk, GPU
+- 04:40 checked: 15 spots before and after, console clean, day and night, both phones; map 244 areas, 147 built, library check empty, 133 places on foot all free, 14 in the air, 18 clicks exact; walked with real keys court -> gate 361 -> Imams' graves -> court, whole
+
+| GPU least ms, 2560x1600, new / live in one run | |
+|---|---|
+| mosque day / night | 5.89 / 5.93; 5.96 / 6.02 (a disturbed run gave 6.24 / 6.79) |
+| Al-Baqi day / night | 5.65 / 5.26 and 5.80 / 5.79; 5.10 / 5.01 |
+| from the air, south | 10.73 / 11.99 |
+
+First frames equal to the starting version on one server (5 rounds each view); fence, ground outside and eastern site are made after the first picture.
+- **Changed files:** prophets-mosque/ plan, umbrellas, floor, surface, carpets, city, osm, sitemap, new fence.js; medina/ court-plan, city-plan, mosque, world, PLAN.md, new open-land.js, east-site.js; baqi/sitemap.js; records of both places. 1910/ not touched, so the names in its map
+  (outside only) are still to be put right there.
+- **Found, not done (measure first, then mend):** our Saudi east wall about 7 m too far east (the east court's umbrellas are drawn together by up to 5 m because of it); western sliding domes about 8 m too far east, northernmost row 5 m too far south; the south court's
+  lamp rows at z 50 and 64 against about 61 and 85 in the picture; no lamp columns or visitors in the new courts. The picture's date and lean are useful for every scene that measures on it.
+- Pictures: .work/m1/before and .work/m1/after. Server stopped, build folder and tiles deleted. No commit, no publish.
+M1 DONE
+- 04:43 orchestrator: M1 looked at before/after, good; publishing
+=======
+>>>>>>> origin/main

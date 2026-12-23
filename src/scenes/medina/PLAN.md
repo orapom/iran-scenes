@@ -10,6 +10,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 | `city-plan.js` | the buildings: OSM first, the older estimates only where OSM has nothing; no overlaps, none in Al-Baqi |
 | `court-plan.js` | the marble's outline, the walking bounds and the umbrellas, all clipped at Al-Baqi's outline |
 | `mosque.js`, `baqi.js` | the two halves |
+| `open-land.js`, `east-site.js` | the open ground round the courts, where no invented block may stand; the eastern enlargement's unfinished frame |
 | `hotels.js` | the hotels round about, five types; one mesh, window patterns in the mosque's shader (kinds 40-48) |
 | `ridge.js`, `ridge-data.js`, `dem/make.py` | the mountains: true distances, drawn in the last bit of the depth range |
 | `cast.js` | shadows of standing visitors, for the stored shadow map only |
@@ -24,14 +25,15 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
    the court.
 2. After the first frame, in slices of at most about 20 ms (`slices.js`): view `mosque`: Al-Baqi's ground, paths, enclosures, graves and visitors; view
    `baqi`: the court's visitors. Explore mode asks for its ground through `made()`, which finishes the rest at once.
-   In both: the mosque's rooms.
+   In both: the mosque's rooms, the fence, the ground outside it and the eastern site.
 3. Shaders (`shaders.js`): asked for all together in the first `update()`, and once more in the second for what the sky shows; the engine's warm-up
    (`src/warm.js`) makes the rest later and does not repeat these.
 4. No dynamic import: the whole scene is about 120 KB compressed, the rooms about a tenth of it, and from Al-Baqi the far half is the view itself.
 
 ## Drawn from where
 - Eye on the ground in Al-Baqi: no inner courts, court front, carpets, barriers, or walls facing west and north; no mirror. Beyond x 330 also light
-  umbrellas and roof domes, and no lamps, court visitors or small domes of the old hall.
+  roof domes, and no lamps, fence, court visitors or small domes of the old hall.
+- Umbrellas (`fields` in `prophets-mosque/umbrellas.js`): up to 72 full ones within 120 m of the eye, the others light; those the mosque hides are left out (HIDE in `mosque.js`).
 - Eye in the south court: as the mosque scene had it, and no graves or visitors of Al-Baqi (its wall hides them).
 - In the air: everything.
 

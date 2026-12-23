@@ -6,7 +6,7 @@ import { BoxGeometry, InstancedMesh, Matrix4, Object3D, Mesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { K, tag } from './surface.js';
 import { box } from './kit.js';
-import { OSM } from './osm.js';
+import { COURT_HOUSES } from './osm.js';
 import { RING } from '../medina/city-plan.js';
 import { hotels } from '../medina/hotels.js';
 
@@ -24,8 +24,8 @@ export function city(mat) {
   im.receiveShadow = true; im.userData.noReflect = true; out.push(im, hotels(mat));
   // the white pavilions: a marble box with a cornice and a dark doorway on each long side
   const G = [];
-  for (const b of OSM.filter((q) => q[5] === 'kiosk')) {
-    const [x, z, w, d] = b, h = 4.2;
+  for (const { x, z, w, d } of COURT_HOUSES) {
+    const h = 4.2;
     const g1 = new BoxGeometry(w, h, d); g1.translate(x, h / 2, z); G.push(tag(g1, K.WHITE));
     const g2 = new BoxGeometry(w + 0.5, 0.35, d + 0.5); g2.translate(x, h + 0.1, z); G.push(tag(g2, K.PANEL));
     const g3 = new BoxGeometry(Math.min(3, w * 0.4), 2.6, d + 0.06); g3.translate(x, 1.3, z); G.push(tag(g3, K.GLASS));
