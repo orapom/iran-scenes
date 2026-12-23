@@ -66,6 +66,6 @@ export function glaze(m) {
     float bn = 1.0 - smoothstep(0.35, 1.1, max(bf.x, bf.y)); roughnessFactor *= mix(1.0, 0.45 + 1.0 * bh.z, bn);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
     normal = normalize(normal + (bh - 0.5) * vec3(0.16, 0.16, 0.0) * bn);`)
-    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); totalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv).rgb * 0.8 + vec3(0.05, 0.04, 0.03) + eg * vec3(0.24, 0.2, 0.14); }`); };
+    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); vec3 et = texture2D(emissiveMap, vEmissiveMapUv).rgb; totalEmissiveRadiance *= et * et * 1.15 + et * 0.25 + vec3(0.03, 0.03, 0.03) + eg * eg * vec3(0.3, 0.3, 0.26); }   // white stays bright, turquoise and blue sink: the pattern is seen under the lamps`); };
   m.customProgramCacheKey = () => key + '-glaze'; return m;
 }

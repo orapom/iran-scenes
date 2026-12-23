@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, closing: the frame at the ends of the line, lit writing by night, lamps in the mirrors
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass12-fifth-step-orchestrator.md`, `-sixth-step-`). No drawing was changed.
+- **Verse of Light:** the bare strip beside «قال» is gone: the frame closes on the line's ends; the writing is not stretched. **By night** the three panels and the west minaret's band are lit as from the eaves.
+- **Dome by night:** the pattern stays visible under the lamps: white shines, turquoise and blue sink.
+- **Mirror work of the tomb:** the lamps burst in the panes that happen to face them, small, hard, white or green, and go out as one steps aside.
+- **Left, for pass 13, in this order:** (1) sura 76 on the east face: traced whole from c2017-4, waiting for a letter's name on each of its 1640 strokes, then a blind reading; (2) the east minaret, when the library's drawing reads surely; (3) many-storeyed names on the piers, the zarih's band; (4) the tomb's vaults in star fields that meet edge to edge, a neat row of pendants under the ledge (bl12); (5) roofs seen from above: plant, pipes, seams, cables; (6) paving with bl07's long diagonal bands; (7) square, iwan and mirrored hall under 6 ms; (8) the street's columned entrance.
+
 ## 2026-12-23: pass 12, ninth step: the Verse of Light and the west minaret's sura drawn after the original, a silver ceiling
 - **Reviewed by:** two blind readings (`reviews/2026-12-23-pass12-read-back-bands.md`), the orchestrator (fourth step, point 1).
 - **Verse of Light:** the script library's drawing of the whole line over the front, with the leaves behind it; it loads when one is near enough and stays sharp at arm's length. **West minaret:** sura 99 all round, turned so that the photo's stretch looks where it does on the photo. What no photo shows is named in NOTES.md.

@@ -107,6 +107,9 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 12, 23 Dec 2026, 22:35 to 22:58, load 6-9, 2560x1600, 60 frames, chip's least milliseconds: opening view by day 5.5, by night 5.9, phone 4.3; square 7.0, before the great iwan 7.4, front from near 6.2, its band at 5 m 5.4, mirrored hall 7.0,
+tomb looking up 6.3, east court 5.3; start-up 1.6 to 2.0 s. Over the aim of 6 ms: square, iwan, mirrored hall.
+
 Pass 11, 23 Dec 2026, 20:52, load 8-13, 2560x1600, 60 frames, chip's least / middle milliseconds: opening view by day 5.5 / 7.2, by night 5.9 / 7.0; the front from near (its bands) 4.6 / 4.7; porch 5.0 / 5.2; west portico 5.4 / 6.2; upper gallery 5.1 / 6.9; north hall 2.9 / 3.0; mosque 5.7 / 5.9; shops by day 4.5, by night 4.6. The whole frame 7 to 13 ms in the rooms and about 20 ms in the opening view in this run (other work ran on the machine), start-up 1.8 to 2.2 s: both aims are not met.
 
 Pass 10, 23 Dec 2026, 19:24, load 6-10, 2560x1600, chip's least milliseconds (not measured in turn with pass 9): opening view by day 5.3, by night 5.7, phone 4.3 / 4.5, tomb 5.9, mirrored hall 5.4, north hall 2.5, mosque 5.3, library 4.4,

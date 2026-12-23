@@ -12,7 +12,7 @@ import { edge, eave, gate, hline, line, rail } from './facade.js';
 import { galleries, galleryFloor } from './galleries.js';
 import { mouth } from './porch-mouth.js';
 import { STAIR } from './rooms-plan.js';
-import { BANDS } from './sheets.js';
+import { BANDS, NUR_IN } from './sheets.js';
 import { vault } from './inner-kit.js';
 import { iwanChandelier } from './chandelier.js';
 import { build as verse } from './verse-of-light.js';
@@ -100,7 +100,7 @@ export function build(ctx) {
   // the three inscription panels
   const [y0, y1] = F.band, bm = F.bandMid, panel = (a, b, row, z = F.z + 0.03) => { const [u0, u1, v0, v1] = BANDS[row], su = (b - a) / (u1 - u0), sv = (y1 - y0) / (v1 - v0); B.add(M.band, face([[a, y0], [b, y0], [b, y1], [a, y1]], [], { u0: a - u0 * su, su, v0: y0 - v0 * sv, sv }).translate(0, 0, z)); };
   panel(-bm, bm, 'nur'); panel(-12.85, -bm - 0.2, 'fil'); panel(bm + 0.2, 12.85, 'fajr');
-  for (const x of [-bm - 0.2, bm, -13.0, 12.85]) B.add(M.mold, box(x, x + 0.2, y0 - 0.04, y1 + 0.04, F.z, F.z + 0.09));
+  for (const [x, w] of [[-bm - 0.2, 0.2 + NUR_IN], [bm - NUR_IN, 0.2 + NUR_IN], [-13.0, 0.2], [12.85, 0.2]]) B.add(M.mold, box(x, x + w, y0 - 0.04, y1 + 0.04, F.z, F.z + 0.09));
   { const E = new Bag(); eave(E, M, -13.4, 13.4, 11.9, 0.85); for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
   medallions(B, M.names, F.z + 0.012); pierSigns(B, M, F.z + 0.012);
   // the iwan: vault, hood, back wall with the pierced window, doorway

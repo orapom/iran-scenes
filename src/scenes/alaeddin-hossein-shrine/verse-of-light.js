@@ -20,5 +20,5 @@ export function nightGlow(ctx, band, glow, col = [0.78, 0.82, 1.0]) {
 }
 export function build(ctx) {
   const m = inscription(ctx, { ...NUR, from: () => import('../../lib/script/drawn/nur-whole.js'), width: W, height: H, frame: [], near: 95, calm: 0.1, rough: 0.32, env: 0.4 });
-  m.position.set(0, (FRONT.band[0] + FRONT.band[1]) / 2, FRONT.z + 0.036); m.name = 'verse-of-light'; return nightGlow(ctx, m, 0.24);
+  m.position.set(0, (FRONT.band[0] + FRONT.band[1]) / 2, FRONT.z + 0.036); m.name = 'verse-of-light'; return nightGlow(ctx, m, 0.52);
 }

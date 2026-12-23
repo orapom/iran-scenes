@@ -21,6 +21,7 @@ export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = nul
   for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i], set)); if (bold) { g.strokeStyle = col; g.lineWidth = bold; g.lineJoin = 'round'; g.stroke(glyph(row.g[i], set)); } g.restore(); } g.restore();
 }
 // The front's band: the long middle panel (its ground and border; the Verse of Light itself: verse-of-light.js) and the two side panels with pointed ends (side-panel.js; the minarets' bands: minaret-bands.js). BANDS: where each stands on the sheet, [u0, u1, v0, v1]; its size in metres
+export const NUR_IN = 0.18;   // metres the middle panel's frame stands in from the sheet's ends; the brick posts beside it cover the rest (front.js)
 export const BANDS = { nur: [0, 1, 0.5, 1, 14.6, 0.85], fil: [0, 5.35 / 14.6, 0, 0.5, 5.35, 0.85], fajr: [0.5, 0.5 + 5.35 / 14.6, 0, 0.5, 5.35, 0.85] };
 export function bandSheet(k = 1) {
   const W = Math.round(8192 * k), px = W / 14.6, h = Math.round(0.85 * px), [c, g] = canvas(W, h * 2), navy = '#232a5e', ink = '#f1eee4';
@@ -33,7 +34,7 @@ export function bandSheet(k = 1) {
     run(x, y + t / 2, 1, 0, w); run(x, y + h - t / 2, 1, 0, w); run(x + t / 2, y + t, 0, 1, h - 2 * t); run(x + w - t / 2, y + t, 0, 1, h - 2 * t); };
   const line1 = (x, y, w, d, col, t) => { g.strokeStyle = col; g.lineWidth = Math.max(1, h * t); g.strokeRect(x + h * d, y + h * d, w - 2 * h * d, h * (1 - 2 * d)); };
   { const r = rng(57); g.fillStyle = '#1d1838'; g.fillRect(0, 0, W, h); g.lineCap = 'round'; for (let i = 0; i < 1500; i++) { const cx = r() * W, cy = r() * h, R = h * (0.025 + r() * 0.05), a0 = r() * 7, turn = r() < 0.5 ? 1 : -1; g.strokeStyle = ['#2b5f70', '#2b5f70', '#34507e', '#4c4a3a'][Math.floor(r() * 4)]; g.globalAlpha = 0.18 + r() * 0.34; g.lineWidth = Math.max(0.7, h * (0.004 + r() * 0.005)); g.beginPath(); for (let k = 0; k <= 14; k++) { const q = k / 14, d = R * (1 - q * 0.8), t = a0 + turn * q * 6.5; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(t) * d, cy + Math.sin(t) * d); } g.stroke(); if (r() < 0.35) { g.fillStyle = g.strokeStyle; g.beginPath(); g.ellipse(cx + R, cy, R * 0.45, R * 0.16, a0, 0, 7); g.fill(); } } g.globalAlpha = 1; }   // dim, uneven little spirals, hardly seen between the letters
-  chain(0, 0, W, '#46616f', '#232d42', 0.2); line1(0, 0, W, 0.088, ink, 0.014);
+  { const e = Math.round(NUR_IN * px); chain(e, 0, W - 2 * e, '#46616f', '#232d42', 0.2); line1(e, 0, W - 2 * e, 0.088, ink, 0.014); }   // the frame closes on the line's two ends (front-nur-c2018)
   for (const t of ['fil', 'fajr']) sidePanel(g, t, Math.round(BANDS[t][0] * W), h, Math.round(5.35 * px), h, (x, y, w) => { chain(x, y, w, '#8f8c92', '#4c3a3e', 0.28); line1(x, y, w, 0.082, '#a98a34', 0.014); });
   return tex(c, true);
 }
