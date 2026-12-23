@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: mended between passes 11 and 12
+- About 500 BC some guards had lost their clothes: the shared people library now steps people out of solid things, and their feet stood inside
+  the hall's column bases while their dress is a mesh of its own. They stand clear of the bases now, and nobody of this era is moved.
+- Checked: four views of the hall, east court and gate by day. Not reviewed.
+
 ## 2026-12-23: pass 11, after the tenth independent review
 - **What was missing:** `reviews/2026-12-23-opus-10.md`, section 0. Added: the deep pit in the south of the east court with its two upright cuts, the
   visitors' way through the southern range, garden plots on the platform. Still missing: the gully between the court's south-east corner and
