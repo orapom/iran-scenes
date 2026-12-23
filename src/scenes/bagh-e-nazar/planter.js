@@ -10,7 +10,7 @@ import { LAWN_NOW as LAWN, PLANTERS } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/planter', name: { fa: 'باغچهٔ گرد دور درخت', en: 'Ring bed round an old tree' }, kind: 'prop', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 7.4, d: 7.4, h: 0.9 }, sources: ['places/bagh-e-nazar/NOTES.md#tree-beds'], budget: { tris: 60000 },
+  size: { w: 7.4, d: 7.4, h: 0.9 }, sources: ['places/bagh-e-nazar/NOTES.md#tree-beds'], budget: { tris: 200000 },
 };
 function ring(M, r, x, z, R, w, y0, y1, cols, wob, seed) {
   const N = 72, joint = 9 + Math.floor(r() * 3), rad = (a) => R * (1 + wob * Math.sin(a * 2 + seed) + wob * 0.6 * Math.sin(a * 3 + seed * 2)); let col = 0, h = 0;
@@ -27,12 +27,19 @@ export function build(ctx) {
     // earth: heaped in the inner ring, a step lower between the two
     const N = 32, c = E.vert([x, L + 0.36, z], [0, 1, 0], [0, 0], [0.24, 0.185, 0.12]); let was = null; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, s = [Math.sin(a), Math.cos(a)], P = [[q * 0.6, 0.33], [q - 0.08, 0.27], [q + 0.02, 0.15], [R * 0.955 - 0.05, 0.12]].map(([d, y]) => E.vert([x + s[0] * d, L + y + 0.018 * Math.sin(a * 5 + d * 3), z + s[1] * d], [0, 1, 0], [s[0] * d, s[1] * d], [0.27, 0.205, 0.135])); if (was) { E.i.push(c, was[0], P[0]); for (const k of [0, 2]) E.i.push(was[k], was[k + 1], P[k + 1], was[k], P[k + 1], P[k]); } was = P; }
     // weeds, thickest along the kerbs
-    // low leafy ones, 5 to 20 cm: rosettes of broad leaves that rise and bend over, in clumps (spring-00)
-    for (let i = 0; i < 600; i++) {
-      const inn = i < 390, a = r() * 6.283, d = inn ? (q - 0.12) * Math.sqrt(0.06 + 0.94 * r()) : q + 0.14 + (R - q - 0.36) * (r() < 0.5 ? r() * 0.35 : 1 - r() * 0.35), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (Math.sin(X * 3.1 + n) * Math.sin(Z * 2.7 - n) < (inn ? -0.6 : -0.05)) continue;
-      const y = L + (inn ? 0.29 + 0.05 * (1 - d / q) : 0.13), h = 0.04 + 0.13 * r() * r() + 0.02, leaves = 6 + Math.floor(r() * 3), g = 0.75 + r() * 0.55, pale = r() < 0.25 ? 1.35 : 1, a0 = r() * 6.283;
-      for (let k = 0; k < leaves; k++) { const b = a0 + k * 2.4, l = 0.06 + 0.08 * r(), u = [Math.cos(b), Math.sin(b)], w = l * (0.32 + 0.12 * r()), up = h * (0.5 + 0.6 * r()), o = 0.012 + 0.03 * r(), v = g * (0.8 + 0.4 * r()), c0 = [0.115 * v * pale, 0.19 * v * pale, 0.05 * v], c1 = [0.15 * v * pale, 0.235 * v * pale, 0.065 * v], pt = (t, s, e) => [X + u[0] * (o + l * t) - u[1] * s, y + e, Z + u[1] * (o + l * t) + u[0] * s];
-        const A = pt(0, 0, up * 0.55), T = pt(1, 0, up * 0.78), S0 = pt(0.42, w, up * 1.12), S1 = pt(0.42, -w, up * 1.12); W.quad(A, S0, T, T, c0).quad(A, T, S1, S1, c1); }
+    // rosettes of 5 to 12 rounded leaves of 3 to 6 cm on short stalks, lying low, over about half the inner ring; a few stalks stand up (spring-00)
+    for (let i = 0; i < 760; i++) {
+      const inn = i < 560, a = r() * 6.283, d = inn ? (q - 0.12) * Math.sqrt(0.03 + 0.97 * r()) : q + 0.14 + (R - q - 0.36) * (r() < 0.5 ? r() * 0.35 : 1 - r() * 0.35), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (Math.sin(X * 3.1 + n) * Math.sin(Z * 2.7 - n) + 0.3 * Math.sin(X * 7.3 + Z * 5.1) < (inn ? -0.12 : 0)) continue;
+      const y = L + (inn ? 0.275 + 0.05 * (1 - d / q) : 0.13), leaves = 5 + Math.floor(r() * 8), g = 0.75 + r() * 0.5, pale = r() < 0.25 ? 1.3 : 1, a0 = r() * 6.283, high = r() < 0.16 ? 0.05 + 0.08 * r() : 0;
+      for (let k = 0; k < leaves; k++) {
+        const b = a0 + k * 2.4, l = 0.03 + 0.03 * r(), u = [Math.cos(b), Math.sin(b)], w = l * (0.42 + 0.12 * r()), o = 0.012 + 0.0065 * k * (0.7 + 0.6 * r()), h = 0.012 + 0.022 * (1 - k / 12) + high * (k % 3 ? 0.5 : 1), v = g * (0.75 + 0.5 * r()), c0 = [0.10 * v * pale, 0.18 * v * pale, 0.045 * v], c1 = [0.13 * v * pale, 0.22 * v * pale, 0.06 * v], pt = (t, s, e) => [X + u[0] * (o + l * t) - u[1] * s * w, y + h + e, Z + u[1] * (o + l * t) + u[0] * s * w];
+        const N0 = pt(0, 0, 0), T = pt(1, 0, -0.004), M0 = pt(0.55, 0, 0.002), A1 = pt(0.25, 0.75, 0.005), A2 = pt(0.72, 0.85, 0.006), B1 = pt(0.25, -0.75, 0.005), B2 = pt(0.72, -0.85, 0.006); W.quad(N0, A1, A2, M0, c0).quad(M0, A2, T, T, c0).quad(N0, M0, B2, B1, c1).quad(M0, T, T, B2, c1); if (k % 3 === 0) W.quad([X, y - 0.01, Z], [X + 0.002, y - 0.01, Z + 0.002], N0, N0, [0.14 * v, 0.17 * v, 0.06 * v]);
+      }
+    }
+    // and small ones between them, so that leaves cover about half to 60 % of the inner ring; bare earth stays near the trunk and in patches
+    const e = rng(2200 + n); for (let i = 0; i < 1000; i++) {
+      const a = e() * 6.283, d = (q - 0.1) * Math.sqrt(0.06 + 0.94 * e()), X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (Math.sin(X * 3.1 + n) * Math.sin(Z * 2.7 - n) + 0.3 * Math.sin(X * 7.3 + Z * 5.1) < -0.42) continue;
+      const y = L + 0.285 + 0.05 * (1 - d / q), a0 = e() * 6.283, g = 0.8 + 0.5 * e(), high = 0.02 + 0.07 * e() * e(); for (let k = 0; k < 7; k++) { const b = a0 + k * 2.4, l = 0.045 + 0.035 * e(), u = [Math.cos(b), Math.sin(b)], w = l * 0.34, o = 0.01 + 0.009 * k, v = g * (0.7 + 0.6 * e()), h = high * (0.5 + 0.5 * e()), pt = (t, s, up) => [X + u[0] * (o + l * t) - u[1] * s, y + up, Z + u[1] * (o + l * t) + u[0] * s], A = pt(0, 0, h * 0.4), T = pt(1, 0, h * 0.85); W.quad(A, pt(0.35, w, h + 0.006), pt(0.75, w * 0.8, h + 0.006), T, [0.11 * v, 0.2 * v, 0.05 * v]).quad(A, T, pt(0.75, -w * 0.8, h + 0.006), pt(0.35, -w, h + 0.006), [0.135 * v, 0.23 * v, 0.06 * v]); }
     }
     // seats round it: a long one behind, two narrow ones face to face at the side
     const at = (a, d) => [x + Math.sin(a) * d, z + Math.cos(a) * d]; for (const [a, d, turn, h, col] of [[2.5 + n, R + 1.3, 0, 0.75, '#3d6b41'], [1.0 + n, R + 0.9, 0.9, 0.3, '#93a83a'], [1.35 + n, R + 1.7, -2.2, 0.3, '#93a83a']]) { const [X, Z] = at(a, d), Y = new Mould(); slatted(Y, X, Z, a + Math.PI + turn, col, h); for (let i = 1; i < Y.p.length; i += 3) Y.p[i] += L; const o = B.p.length / 3; for (const k of ['p', 'n', 'u', 'c']) for (const v of Y[k]) B[k].push(v); for (const v of Y.i) B.i.push(v + o); }

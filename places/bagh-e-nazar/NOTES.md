@@ -18,7 +18,7 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 | Curved flower bed north-west of the pool, one unbroken arc; pale walk outside it, straight along its outer edge | bed 7.4 to 9.85 m from the pool's middle, seen from u -6 to 8; walk to u -9..7.6 | walk's edge at -12.7 |
 | Main avenue, street to the pool and on to the playground | 88 → -93 | 0 → 7 (a slight turn) |
 | Cross avenue: see "The cross avenue, measured" | -53.6 → -32.4 | -61 → 74, crossing the main one at u -43, v 3.4 |
-| Service building, four blocks: see "Service building" | 74..84.4 | 10.3..60 |
+| Service building, four blocks: see "Service building" | 74..84.4 | 10.3..59.3 |
 | Path before the building; from the statue's pool on a paved court takes it to the side street | 71 (first read as 69); the court 72.5..80 | -30..73; 63..99 |
 | Paved openings to the street | 83..91.6; 85.4..91.6 | -17..-11; 58.6..65 |
 | Pads and a short path in the plots | 58.6..62.8; 34.4..39.6; 24..26.4 | 36.7..40.9; 37.4..42.3; 37..47 |
@@ -202,7 +202,7 @@ the sun's place give the camera's bearing: 224 degrees. So one looks **south-wes
 | Thing | How found | Value | Grade |
 |---|---|---|---|
 | Camera | level lines at three heights: picture leans 0.9 degrees, is tilted up 8.1, turned 5.2 left of the wall's normal | 12.4 m before the wall, eye 1.69 m, at the near rim | C |
-| Wall | its normal bears 229: 2.7 degrees off the garden's axis, as the pale strip's inner edge in the aerial (u 60.0 at v 75, 60.8 at v 95) | face at u 60.7 (v 86.6) | B and C |
+| Wall | its normal bears 229: 2.7 degrees off the garden's axis by the photo, about 2 by the aerial (see "The pool's turn, measured again"; built 2.0), as the pale strip's inner edge in the aerial (u 60.0 at v 75, 60.8 at v 95) | face at u 60.7 (v 86.6) | B and C |
 | Pool | aerial: the rim's north corner at u 72.3 to 72.7, v 73.2; photo: far rim's water edge 11.9 m from the camera, far corners 46 degrees to either side | 11.5 by 25.7 m | B and C, ± 1 m |
 | Statue | 8.6 m before the camera, 1.4 m left of it | (87.7, -64.6) | C, ± 0.7 m |
 | Pale block across the side street | its right end about 35 degrees left of the axis of shapur-4, its grey strip at 45 | x 130.6..145.4, z -32..-12 | C, ± 4 m; its height D |
@@ -284,7 +284,7 @@ So real crowns are greyer and far richer in contrast: single leaves shine nearly
 It begins at the pool's right tip and runs to the right edge of the picture, about 2 to 3 m wide. At its sunny edge only the joints and the grooves of the moulded slabs are full: dark brown lines 2 to 4 cm wide round each slab and each sunk field; farther in the slabs drown under thin olive water with a few pale islands, which mirrors the trees and little sky.
 
 ## Playground, colours from the air (B)
-Salmon-red at u -112, v 21; pinkish at -105.4, v 21; yellow in a bend at -103, v 19; a browner field at -113 to -108, v 22 to 25; no coloured rounds in the rubber. So two roofs 6.7 m apart, the yellow slide at the northern one. Built: slide's middle at u about -105.5 (2 m off).
+Salmon-red at u -112, v 21; pinkish at -105.4, v 21; yellow in a bend at -103, v 19; a browner field at -113 to -108, v 22 to 25; no coloured rounds in the rubber. So two roofs 6.7 m apart, the yellow slide at the northern one. The slide now stands there: 1.8 m further on than its tower's roof.
 
 ## Service building (23 Dec 2026)
 **How the plan was found.** commons-04 and -05 are two zooms from nearly one spot on the path, looking south-east. The far end of the path gives each its horizon; the feet of four things
@@ -338,3 +338,24 @@ through the trunks: a yellow winding slide, blue posts, a slide of red and blue 
 | Street | seven trees on its far pavement; pale cars at (18,-98), (42,-94), (84,-94) | z -104..-107 |
 | South-west | houses beyond x 32 at the wall, else open ground | z over 134 |
 Not checked: beyond v = 100 and u = -140 the aerial picture at hand ends.
+
+## The pool's turn, measured again (23 Dec 2026, B: aerial without its drawn grid, 16 px to the metre)
+Lines fitted to the edges, degrees off the garden's grid: north-west rim 0.7 (by eye 2.2), north-east rim 1.8 (2.5), painted wall's inner edge 1.7 over 19 m (2.4); the photo gave 2.7. All turn the same way, so the pool is **not** square to the grid. Built: 2.0, good to about 0.7.
+
+## The north-west wall and the strip inside it, measured (23 Dec 2026, B)
+Inner edge, u : v: -121:-63.2, -112:-64.0, -103:-65.1, -85:-66.7, -76:-67.2, -58:-68.3, -46:-69.7, -40:-70.5, -34:-70.7, -28:-71.0, -22:-71.6, -13:-72.75. So 4.6 to 4.7 degrees as far as u -57, then about 5.5 (not 8) to the step. Before, the wall ran 0.7 to 1.1 m too far out. Built: (-72.7, 12.5), (-68.4, 57.5), (-62.5, 131) in x, z.
+A nearly white strip 1.0 to 1.4 m wide lies along its inside, whole from u -121 to -57, in pieces to u -19. Built 1 m wide as worn concrete slabs; what it is (a walk, a covered channel) is not known (D).
+
+## The dry west (23 Dec 2026, B: aerial; u, v)
+Bright orange earth (-132..-112, -59..-55); orange-brown (-137..-123, -52..-36); mottled (-140..-120, -32..-20); ochre (-113..-105, -30..-20) and (-76..-69, -33..-18); pale (-101, -61..-59), (-90..-84, -61..-57). Median colours: 184 148 107 for the first, 84 80 48 for the second, 65 70 32 and 86 89 51 for the ochre ones, lawn beside them 17 36 16. `DRY` in layout.js; between the patches crowns hide the ground.
+
+## The rows checked again (23 Dec 2026)
+Gaps over 5.6 m between neighbours along both avenues, held against the aerial. Real: the crossings, the pool, the avenue at u 19 to 23 (pale spot), the cross avenue at x 37 to 48 (south path and bare earth). Green in the aerial, so filled: (3.9, -53.3) and (-52.8, 49.3).
+
+## Colours by ratio (23 Dec 2026, C)
+Blue to green of leaves: commons-28 right crown 0.78, commons-02 0.65, commons-28 cypress 0.84 to 0.88. Scene before and now, whole crown (bright parts): right orange 0.36 (0.47) and 0.52 (0.65); cypress 0.49 (0.68) and 0.60 (0.77); avenue 0.47 (0.63) and 0.58 (0.71).
+Statue's pool, brightness against the blue wall: water in shapur-1 2.2 to 2.5, scene 1.5 to 1.9 before, 2.1 to 2.5 now (after the mending 1.91 over the whole water in the spot `statue`, 1.99 there just before it); frame 1.26 to 1.56, scene 1.11 before, 1.61 now; blocks 0.91 to 1.37, scene 1.05 before, about 1.25 now; figure 1.47 to 1.71, scene 1.55 to 1.68 before (it was right).
+
+## Poles and wires of the side street (23 Dec 2026, C)
+From bearings in shapur-1, along the near pavement: (110.5, -67) 11.5 m with a lamp's arm, (110.6, -62) and (111.5, -51.3) 9 m, wires sagging between, thick cables lower down. Distances good to 3 m; the farther poles each way are guesses (D).
+Buff block (shapur-3, 63 px to the metre), from its left end: a metal duct at 15.1 to 16.05 m, from 0.6 above the parapet to 2.1 below; loose cables from 16.45, 16.65 and 16.9, 5.4 to 8 m long; a pale one slanting from 16.9 to 16.1; a small aerial; its right side clad in pale ribbed sheet.

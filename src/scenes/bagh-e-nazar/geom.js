@@ -19,10 +19,11 @@ export class Mould {
     if (top) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col); if (bottom) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], col); return this;
   }
   // a box standing round (x, z), its long side along the plan angle rot (atan2 of dz, dx)
-  turned(x, z, rot, w, d, y0, y1, col) {
+  turned(x, z, rot, w, d, y0, y1, col, { bottom = false } = {}) {
     const c = Math.cos(rot), s = Math.sin(rot), q = (a, b, y) => [x + a * c - b * s, y, z + a * s + b * c], X = w / 2, Z = d / 2;
     const P = [[-X, Z], [X, Z], [X, -Z], [-X, -Z]];
     for (let i = 0; i < 4; i++) { const [a, b] = [P[i], P[(i + 1) % 4]], l = Math.hypot(a[0] - b[0], a[1] - b[1]); this.quad(q(...a, y0), q(...b, y0), q(...b, y1), q(...a, y1), col, [[0, y0], [l, y0], [l, y1], [0, y1]]); }
+    if (bottom) this.quad(q(...P[3], y0), q(...P[2], y0), q(...P[1], y0), q(...P[0], y0), col);
     return this.quad(q(...P[0], y1), q(...P[1], y1), q(...P[2], y1), q(...P[3], y1), col);
   }
   // a wall of thickness w following a closed plan (offsets inwards when w > 0), from y0 to y1

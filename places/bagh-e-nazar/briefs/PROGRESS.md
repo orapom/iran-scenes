@@ -128,3 +128,16 @@ DONE
 11:08 mended after the blind review: walk back to 10.5 m with a kerb and filled bed beside it, orange rows closed (4 to 6 m, 4 or 5 stems), shoots rooted in the crown, crowns of 1891 meeting with one gap, rust on one lamp post in five, fan joints half way, rubber's edge 0.8 m; least GPU ms live/now: set 4.95/4.74, night 5.02/5.17, avenue 4.96/4.88, 1891 4.92/4.97, 1891 night 6.01/5.50; frozen copy in pub10 again
 Trick: whatever is built of several twig cards (a shoot) needs one common turn value, else a level change leaves pieces of it in the air. Stretching a tree by more than a fifth shows in its fruit: scale the whole tree instead
 DONE
+11:25 round 11 started: read the task, methods, notes, review, log
+11:27 part 1: leaves in the twig pictures now shade each other (depth of the model read while the picture is made): single leaves at 10 m at once; next colour, then the other species
+11:32 leaves' colours measured against commons-28/-02 (blue to green 0.41 -> 0.5-0.6 in the shade, 0.65-0.8 where bright), pines and cypresses grey-green; brighter crowns; next the statue's pool
+11:33 statue's colours measured against the blue wall: the figure was right (1.55-1.68, photo 1.47-1.71), frame too dark (1.11, photo 1.26-1.56), water too dark (1.5-1.9, photo 1.9-2.4); poles placed by their bearings in shapur-1
+11:46 statue's pool: frame, blocks, water lightened by the measured ratios; new files rock.js, floating.js, poles.js; duct, cables, sheeted side on the buff block; pool turned 2.0 (was 2.7), north-west wall by the measured line
+11:47 written: dry west and pale strip, two trees in the rows' gaps, stems parted at the foot, uneven thicket, limbs with knots, feathered far palms, slide's place, rosettes, king's crown and face, rubber's joints, wash house
+11:53 parts 1-7 built and looked at (statue, king, dry west, strip, print, playground, planter, opening by night); plan.mjs: wall and strip on the aerial's line; next the map, all spots, times, texts
+12:18 checks done (spots, phone, map, walks, change of state, times), README, NOTES, CHANGELOG, map written; copying to pub11
+DONE
+12:36 mending after the blind review started (p-mend.txt)
+12:51 mended after the blind review: near leaves, statue's water and rocks, left orange of the opening view, stems' foot, ring beds, shrubs of 1891; least GPU ms live/now: set 4.88/4.97, avenue 4.76/5.02, statue 3.47/3.86, 1891 5.65/5.74; change of state, phone, console good; copied to pub11 again
+Trick: the opening camera looks towards +z, so the left of the picture is +x: check the side before changing one tree
+DONE

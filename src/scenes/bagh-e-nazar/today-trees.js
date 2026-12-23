@@ -19,6 +19,8 @@ const ADD = [
     ['c', 13.6, 7.75, 0.66, 2], ['c', 13.6, 11, 0.83, 2], ['c', 14.2, 13.6, 0.93, 2], ['c', 13, 15.6, 1.1, 2], ['c', 14.6, 16.6, 1.06, 2], ['d', 9, 8.9, 0.5], ['d', 6.5, -7.5, 0.86], ['b', 5, 11, 0.62, 1], ['k', 5.5, -10.4, 1.25, 0], ['k', 5.2, -14.2, 1.3, 1]].map(([k, a, b, s, f]) => { const [x, z] = corner(a, b); return [k, x, z, s, f]; }),
   // the hanging eucalyptus behind the left row of the cross avenue, as one walks to the north-west (commons-02, -40, -41: 14:46, the sun on the left)
   ['e', -24.5, 53.8, 0.98, 1], ['c', -54, 57.2, 0.95, 2],
+  // two places left open in the rows by the list, green in the aerial (NOTES.md, "The rows checked again")
+  ['o', 3.9, -53.3, 0.95, 1, 1, true], ['o', -52.8, 49.3, 0.95, 0, 1, true],
   // either side of the way on to the street, their crowns reaching over it (commons-04; places D)
   ['b', 63.6, -66.6, 0.95, 1], ['b', 70.2, -66.4, 0.9, 0], ['b', 65.8, -81.6, 0.9, 2], ['b', 73.5, -82.4, 0.95, 1], ['b', 82.5, -82.8, 0.9, 0],
   // the south corner: one big round dark crown on bare earth, two small ones (aerial)

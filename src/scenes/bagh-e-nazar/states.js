@@ -16,11 +16,12 @@ import { build as cat } from './cat.js';
 import { build as bank } from './bank.js';
 import { build as fronts } from './street-fronts.js';
 import { build as neighbours } from './neighbours.js';
+import { build as poles } from './poles.js';
 import { build as mansion } from './mansion.js';
 import { build as beasts } from './beasts.js';
 import { build as oldGarden } from './old-garden.js';
 import { build as oldLand } from './old-land.js';
 
 const gather = (parts) => ({ parts, floors: parts.flatMap((p) => p.userData.floors || []), solids: parts.flatMap((p) => p.userData.solids || []), posts: parts.flatMap((p) => p.userData.posts || []) });
-export const today = (ctx) => { const t = gather([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town, flats, planter, cat, bank, fronts, neighbours].map((b) => b(ctx))); t.benches = t.parts[4].userData.benches; return t; };
+export const today = (ctx) => { const t = gather([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town, flats, planter, cat, bank, fronts, neighbours, poles].map((b) => b(ctx))); t.benches = t.parts[4].userData.benches; return t; };
 export const complete = (ctx) => gather([oldGarden, mansion, beasts, oldLand].map((b) => b(ctx)));

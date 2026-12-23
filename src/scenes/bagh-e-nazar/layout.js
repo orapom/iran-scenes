@@ -9,7 +9,7 @@ export const SUNK = { x0: 23, x1: 38.4, z0: -69.5, z1: -63.5 };   // the bare be
 // on the south-east two houses and a low-walled yard stand 4 to 6 m inside the straight line between z -1.8 and -24.3 (aerial: roof edges and shadows,
 // NOTES.md, "The south-east side, measured"); in 1891 the wall is taken to have run straight (D)
 export const JUT = [[74.8, -1.8], [68.7, -1.8], [68.6, -8.2], [71.3, -8.2], [70.2, -24.3], [73.26, -24.3]];
-const WEST = [[-86, -91], [-78.6, 12.5], [-72.6, 12.5], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124]], EAST = [[71, -57], [101, -60], [97.5, -91]];
+const WEST = [[-86, -91], [-78.6, 12.5], [-72.7, 12.5], [-68.4, 57.5], [-62.5, 131], [-72, 146], [77, 133], [83.5, 124]], EAST = [[71, -57], [101, -60], [97.5, -91]];
 export const OUTLINE = [...WEST, ...JUT, ...EAST], OUTLINE_1891 = [...WEST, ...EAST];
 export const outlineOf = (era) => (era === 'complete' ? OUTLINE_1891 : OUTLINE);
 export const STREET_Z = -91;                     // the front on the street
@@ -58,9 +58,9 @@ export const DISCS = [[-61, -48, 2.6], [-65, -71, 3.2], [-67, -7, 2.4]];
 // a north block, a joint, the long middle, a wing set back 4.5 m behind a yard with trees, a wash house that comes forward again
 export const BLOCKS = {
   north: { x0: 10.3, x1: 19.2, z0: -84.2, z1: -75.4, h: 4.2 }, middle: { x0: 20.3, x1: 43.6, z0: -84.4, z1: -75.2, h: 4.6 },
-  wing: { x0: 43.6, x1: 55.8, z0: -84.2, z1: -79.7, h: 4.2 }, wash: { x0: 55.8, x1: 60, z0: -82.6, z1: -74.05, h: 3.75 },
+  wing: { x0: 43.6, x1: 55.8, z0: -84.2, z1: -79.7, h: 4.2 }, wash: { x0: 55.8, x1: 59.3, z0: -82.6, z1: -74.05, h: 3.75 },
 };
-export const BUILDING = { x0: 10.3, x1: 60, z0: -84.4, z1: -74.05 };
+export const BUILDING = { x0: 10.3, x1: 59.3, z0: -84.4, z1: -74.05 };
 // the room that can be entered (D), the way in: a platform with a step, a ramp
 export const ROOM = { x0: 32.7, x1: 39.3, z0: -80.4, z1: -75.5, y: 0.3, h: 3.2, door: [34.65, 35.75] };
 // paved ground the aerial shows apart from the paths: two openings to the street, pads, a short path, the yard and apron at the building
@@ -81,8 +81,8 @@ export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };
 // worn way that leads to it
 export const EARTH = { corner: [[56, 108], [63, 112], [70, 115.6], [76, 116.6], [79.5, 119], [84, 124], [77, 134], [54, 136]], yard: [[75.6, 5], [70, 4.7], [67.2, 3.6], [66.4, -0.6], [62.6, -4.6], [63.4, -6.7], [66.4, -5.4], [68.8, -1.6], [75.6, -1.6]] };
 // the east corner, in a frame of its own (NOTES.md, "The statue's pool, solved"): the origin on the painted wall's face, x into the wall
-// (south-west, 2.7 degrees off the garden's axis), z along it to the right of one who looks at it (north-west)
-export const CORNER = { x: 86.6, z: -60.75, lean: 0.047 };
+// (south-west, 2 degrees off the garden's axis), z along it to the right of one who looks at it (north-west)
+export const CORNER = { x: 86.6, z: -60.75, lean: 0.035 };
 export const corner = (a, b) => { const s = Math.sin(CORNER.lean), c = Math.cos(CORNER.lean); return [CORNER.x + a * s - b * c, CORNER.z + a * c + b * s]; };
 export const toCorner = (x, z) => { const s = Math.sin(CORNER.lean), c = Math.cos(CORNER.lean), X = x - CORNER.x, Z = z - CORNER.z; return [X * s + Z * c, -X * c + Z * s]; };
 export const SPOOL = { x0: -11.9, x1: -0.45, z0: -12.85, z1: 12.85, rim: 0.42, water: 0.27 };
@@ -110,6 +110,16 @@ export function inside(x, z, poly) {
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > z) !== (poly[j][1] > z) && x < (poly[j][0] - poly[i][0]) * (z - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c;
   return c;
 }
+// today's dry places in the west (aerial, NOTES.md "The dry west"): middle x, z, half widths, how dry; orange-brown earth with straw between
+export const DRY = [[-57, 122, 3, 11.5, 1.1], [-44, 130, 9.5, 7.5, 0.95], [-26, 130, 7.5, 11, 0.62], [-25, 109, 6, 5, 0.75], [-25.5, 72.5, 8.5, 4.5, 0.72], [-40, 113, 6, 4, 0.5], [-60, 101, 1.8, 2.5, 0.8], [-58.6, 87, 2.6, 4, 0.85], [-24, 97, 4, 5, 0.45]];
+export function dryAt(x, z) {
+  if (x > -14 || z < 60) return 0; let k = 0; const X = x + 1.6 * Math.sin(z * 0.41 + 0.9 * Math.sin(x * 0.33)) + 0.7 * Math.sin(z * 1.3 + x), Z = z + 1.6 * Math.sin(x * 0.37 + 1.1) + 0.7 * Math.sin(x * 1.1 - z * 0.6);
+  for (const [a, b, u, v, q] of DRY) { const d = Math.hypot((X - a) / u, (Z - b) / v); k = Math.max(k, q * Math.min(1, Math.max(0, 1.55 - d * 0.95))); } return k;
+}
+// the pale strip along the inside of the north-west wall, about 1 m wide, from z 19 to 122 (aerial): how far from its middle
+export const wallX = (z) => (z < 57.5 ? lerp(WEST[2][0], WEST[3][0], (z - WEST[2][1]) / (WEST[3][1] - WEST[2][1])) : lerp(WEST[3][0], WEST[4][0], (z - WEST[3][1]) / (WEST[4][1] - WEST[3][1])));
+export const STRIP = { z0: 19, z1: 122, off: 0.78, half: 0.5 };
+export const onStrip = (x, z) => x < -55 && z > STRIP.z0 && z < STRIP.z1 && Math.abs(x - wallX(z) - STRIP.off) < STRIP.half + 0.08;
 // how bare the ground is there, 0..1, its edge a metre or two wide and uneven
 export function earthAt(x, z) {
   let k = 0; if (!(x > 52 && z > 105) && !(x > 60 && z > -9 && z < 8)) return 0;

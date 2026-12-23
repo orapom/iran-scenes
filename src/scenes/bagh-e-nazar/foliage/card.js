@@ -38,8 +38,8 @@ const PLACE = `
 const CUT = `vec2 px = vAt.xy * vec2(${COLS * CELL}.0, ${ROWS * CELL}.0), dx = dFdx(px), dy = dFdy(px); float lod = clamp(0.25 * log2(max(dot(dx, dx), 1e-6) * max(dot(dy, dy), 1e-6)), 0.0, 5.0);
   vec4 leafC = textureLod(uLeafC, vAt.xy, lod); float cut = leafC.a * (1.0 + lod * uFat);`;
 export function cardMaterials(S, looks, renderer) {
-  const T = atlas(renderer), { gloss = 0.05, through = 0.5, sway = 0.05, bend = 0.35, tint = [1, 1, 1], fat = 0.22, soft = 0, hide = 1, sunk = 0.0, thru = [1.42, 1.62, 0.74] } = looks; S.U.uNear ||= { value: null }; S.U.uHigh ||= { value: 0 }; S.U.uSun ||= { value: new Vector3(0.4, 0.8, 0.3) };
-  const U = { uLeafC: { value: T.colour }, uLeafN: { value: T.face }, uExt: { value: T.ext }, uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uTint: { value: new Vector3(...tint) }, uThruCol: { value: new Vector3(...thru) }, uFat: { value: fat }, uSoft: { value: soft }, uHide: { value: hide } };
+  const T = atlas(renderer), { gloss = 0.05, through = 0.5, sway = 0.05, bend = 0.35, tint = [1, 1, 1], fat = 0.22, soft = 0, hide = 1, sunk = 0.0, thru = [1.42, 1.62, 0.74], close = 0 } = looks; S.U.uNear ||= { value: null }; S.U.uHigh ||= { value: 0 }; S.U.uSun ||= { value: new Vector3(0.4, 0.8, 0.3) };
+  const U = { uLeafC: { value: T.colour }, uLeafN: { value: T.face }, uExt: { value: T.ext }, uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uClose: { value: close }, uTint: { value: new Vector3(...tint) }, uThruCol: { value: new Vector3(...thru) }, uFat: { value: fat }, uSoft: { value: soft }, uHide: { value: hide } };
   // the leaves' edges are soft by coverage, which leaves the canvas a little transparent there: with black behind it nothing of the page shines through (keeping its alpha whole by blending doubled the frame time)
   if (renderer.domElement?.style) renderer.domElement.style.background = '#000';
   const m = new MeshLambertMaterial({ side: DoubleSide, alphaToCoverage: true }), d = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });

@@ -27,5 +27,5 @@ function tree(seed, { h, w, bare, lean }) {
   return { lods, twigs: C.levels[0].list, w: w + 1, r: Math.max(w + 1, h * 0.52), y: h / 2, foot: 0.33 };
 }
 export const kinds = () => [tree(611, { h: 14.2, w: 3.7, bare: 4.2, lean: 0.5 }), tree(627, { h: 12.2, w: 4, bare: 3.2, lean: -0.7 }), tree(645, { h: 15, w: 3.3, bare: 5, lean: 0.2 })];
-export const looks = { card: { name: 'pine', gloss: 0.03, through: 0.7, bend: 0.5, sway: 0.09, fat: 0.18, soft: 1 }, leaf: {}, bark: 'pine', sway: 0.09, flutter: 0, dist: [13, 28, 58] };
+export const looks = { card: { name: 'pine', gloss: 0.08, through: 0.8, thru: [1.2, 1.36, 1.15], tint: [1.08, 1.16, 1.2], bend: 0.5, sway: 0.09, fat: 0.18, soft: 1 }, leaf: {}, bark: 'pine', sway: 0.09, flutter: 0, dist: [13, 28, 58] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }

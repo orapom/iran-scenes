@@ -1,7 +1,7 @@
 // The site map of the garden (src/lib/sitemap/README.md): its outline and the streets from OpenStreetMap (ODbL), the rest from the
 // aerial view through layout.js. One map for both states: each thing carries the state it
 // belongs to (`era`), and the page shows those of the state it is in.
-import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, EARTH, JUT, OUTLINE, OUTLINE_1891, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, PLANTERS, ROOM } from './layout.js';
+import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, EARTH, JUT, OUTLINE, OUTLINE_1891, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, DRY, STRIP, wallX, PLANTERS, ROOM } from './layout.js';
 import { COURTS, ROOFS, TANK } from './neighbours.js';
 import { PLACE as BEASTS } from './beasts.js';
 import { STREETS } from './streets.js';
@@ -27,6 +27,8 @@ export const sitemap = {
     A('garden', 'باغ نظر', 'Nazar Garden', 'garden', 'ground', OUTLINE, [-22, 6], 0.6, { label: [-38, -20], detail: { trees: 190, treeH: 6 }, era: 'today' }),
     A('garden-1891', 'باغ نظر', 'Nazar Garden', 'garden', 'ground', OUTLINE_1891, [-22, 6], 0.6, { label: [-38, -20], detail: { trees: 190, treeH: 6 }, era: 'complete' }),
     A('earth-yard', 'زمین خاکی کنار دیوار کوتاه', 'Bare yard by the low wall', 'area', 'ground', EARTH.yard, [62, 0], -Math.PI / 2, { nolabel: true }), A('earth-corner', 'گوشهٔ خاکی با درخت بزرگ', 'Bare corner with the big round tree', 'area', 'ground', EARTH.corner, [58, 114], Math.PI + 0.7, { nolabel: true }),
+    ...DRY.filter((d) => d[4] > 0.7).map(([x, z, u, v], i) => A('dry-' + (i + 1), 'خاک نارنجی و چمن خشک', 'Orange-brown earth and dry grass', 'area', 'ground', arc(1, 0, 360, 20).slice(0, -1).map(([a, b]) => [Math.max(wallX(z + b * v) + 1.6, x + a * u), Math.min(139, z + b * v)]), [Math.max(-59, x) + 1, Math.min(134, z)], Math.PI / 2, { nolabel: true, era: 'today' })),
+    A('wall-strip', 'نوار روشن کنار دیوار شمال غربی', 'Pale strip along the north-west wall', 'path', 'ground', [...[0, 0.37, 1].map((t) => STRIP.z0 + t * (STRIP.z1 - STRIP.z0)).map((z) => [wallX(z) + STRIP.off - STRIP.half, z]), ...[1, 0.37, 0].map((t) => STRIP.z0 + t * (STRIP.z1 - STRIP.z0)).map((z) => [wallX(z) + STRIP.off + STRIP.half, z])], [wallX(62) + 1.4, 62], Math.PI - 0.06, { nolabel: true, era: 'today' }),
     A('plaza', 'میدان حوض', 'Pool round', 'court', 'paving', arc(PLAZA.r, 0, 360, 40).slice(0, -1), [0, -9.6], Math.PI, { nolabel: true }),
     A('star-pool', 'حوض ستاره‌ای', 'Star pool', 'water', 'star-pool', POOL_OUTER, [0, -8.4], Math.PI, { h: 0.45 }),
     ...PATHS.filter((p) => N[p.id]).map((p) => A(p.id, N[p.id][0], N[p.id][1], 'path', 'paving', band(p.line, p.w), N[p.id][2], N[p.id][3])),

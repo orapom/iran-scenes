@@ -32,8 +32,10 @@ export function oldTrees() {
   // the grove before the mansion: the palms of the print, pomegranates between them
   for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind }); }
   for (let i = 0; i < 210; i++) { const x = M.x - 16.5 + r() * 33, z = M.z - 50 + r() * 47; if (distToLine(x, z, HOUSE_PATH) > 4 && !seen(x, z) && !(z < 71 && Math.abs(x - 43) < 8) && !p.concat(d).some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) p.push({ x, z, s: 0.85 + r() * 0.4 }); }
-  // the thicket near the camera: on both sides of the way some three bushes for every one before, within 25 m (kitlv-81838)
-  const r3 = rng(1308); for (let i = 0, n = 0; i < 1400 && n < 95; i++) { const a = r3() * 2.5 - 1.25, D = 4.5 + 20.5 * Math.sqrt(r3()), x = PRINT[0] + Math.sin(a) * D, z = PRINT[1] + Math.cos(a) * D; if (distToLine(x, z, HOUSE_PATH) < 2.6 || seen(x, z) || p.some((t) => Math.hypot(t.x - x, t.z - z) < 1.45) || d.some((t) => Math.hypot(t.x - x, t.z - z) < 1)) continue; p.push({ x, z, s: 0.62 + r3() * 0.42 }); n++; }
+  // the thicket near the camera: on both sides of the way some three bushes for every one before, within 25 m (kitlv-81838);
+  // none so high that it hides the mountains: HIGH is each form's height, LOW the slope of the sight line under them
+  const HIGH = [2.5, 2.6, 2.75, 3.7, 1.6], LOW = 0.03;
+  const r3 = rng(1308); for (let i = 0, n = 0; i < 1400 && n < 78; i++) { const a = r3() * 2.5 - 1.25, D = 4.5 + 20.5 * Math.sqrt(r3()), x = PRINT[0] + Math.sin(a) * D, z = PRINT[1] + Math.cos(a) * D; if (distToLine(x, z, HOUSE_PATH) < 2.6 || seen(x, z) || p.some((t) => Math.hypot(t.x - x, t.z - z) < 1.25) || Math.sin(x * 0.83 + 1.4 * Math.sin(z * 0.47)) * Math.sin(z * 0.71 - x * 0.22) < -0.12 || d.some((t) => Math.hypot(t.x - x, t.z - z) < 1)) continue; { const kind = Math.floor(r3() * 5), q = r3(); const s = 0.42 + 0.7 * q * q + 0.12 * r3(), tall = 0.8 + 0.5 * r3(), low = Math.min(1, (1.65 + LOW * D) / (HIGH[kind] * s * tall)); p.push({ x, z, kind, s: s * Math.sqrt(low), tall: tall * Math.sqrt(low) }); n++; } }
   // the two old oranges the photographer stood under: their leaves are the print's upper frame
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
   return { o, k, p, d };
@@ -42,7 +44,7 @@ export function plant(F, era) {
   const S = F.S,     // n: its number, by which the grass under it is worn or not (context.js); trees added or gone later do not shift the others' numbers
     crown = (L, w, gone = 0) => { for (const t of L) if (t.gone) S.crownNo++; else S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1), n: t.late ? 0 : S.crownNo++ }); S.crownNo += gone; };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, bark: 'oldorange', shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4, close: 0 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p.map((t, j) => ({ ...t, kind: t.kind ?? j % 3 })), 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
@@ -55,7 +57,7 @@ export function plant(F, era) {
   const own = (t, k) => { const q = Math.sin(t.x * 12.9898 + t.z * 78.233 + k * 37.719) * 43758.5453; return q - Math.floor(q); };
   const row = (t) => Math.abs(t.x - avenueX(t.z)) < 7 || Math.abs(t.z - crossZ(t.x)) < 7 || Math.hypot(t.x + 57.5, t.z - 2) < 21;
   T.o = T.o.map((t) => {
-    if (Math.hypot(t.x, t.z + 6) < 15) return { ...t, kind: (t.kind ?? 0) % 3 }; const a = own(t, 1), kind = Math.floor(own(t, 2) * 3);
+    if (Math.hypot(t.x, t.z + 6) < 15) return { ...t, kind: t.x > 5 && t.x < 6 && t.z > -13 ? 4 : (t.kind ?? 0) % 3, w: t.x > 5 && t.x < 6 && t.z > -13 ? 0.94 : t.w }; const a = own(t, 1), kind = Math.floor(own(t, 2) * 3);
     if (row(t)) { const s = (4.4 + 1.1 * own(t, 3)) / orange.TALL[kind]; return { ...t, kind, s, w: Math.min(1.2, Math.max(t.s * (t.w || 1) / s, 1 / s)) }; }
     const thin = a < 0.125 && !t.own; return { ...t, kind: thin ? 3 : kind, tall: 0.82 + 0.38 * own(t, 3), gone: !t.own && !thin && a > 0.95 && T.o.filter((u) => Math.hypot(u.x - t.x, u.z - t.z) < 3.3).length > 2 }; });
   T.k = T.k.map((t) => ({ ...t, tall: 0.86 + 0.3 * own(t, 3) }));

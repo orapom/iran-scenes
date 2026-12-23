@@ -4,7 +4,7 @@
 - **Province:** Fars, Kazerun. Not the garden of the same name in Shiraz.
 - **Scene:** `src/scenes/bagh-e-nazar.js`, parts in `src/scenes/bagh-e-nazar/`
 - **Live:** https://orapom.github.io/iran-scenes/bagh-e-nazar/
-- **State:** eleventh round of work (23 December 2026): the painted stones one by one; oranges of uneven height in four forms, greyer and glossier leaves, single shoots; water in the plaza's joints; forked old trees in 1891, their crowns meeting but for a small gap; the statue's paint
+- **State:** twelfth round of work (23 December 2026): single leaves from ten metres on, less yellow; the statue's bright yellow pool with broken rocks and drifts of petals; the dry west and the measured north-west wall; poles and wires
 
 ## What it is
 A garden of bitter oranges in the town of Kazerun, by most accounts laid out in 1150 AH (1737-38) by the town's Afsharid governor along two crossing
@@ -28,12 +28,12 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 | Part | File(s) | How |
 |---|---|---|
 | plan | `layout.js`, `plan-trees.js`, `today-trees.js`, `streets.js` | paths, pools, buildings; some 900 trees read from the crowns in the aerial, those by the building and the statue's pool from photos; the pool's corner has a frame of its own (`CORNER`); OpenStreetMap streets |
-| trees | `orange.js`, `bakraei.js`, `cypress.js`, `pine.js`, `eucalyptus.js`, `broadleaf.js`, `palm.js`, `bough.js`, `pomegranate.js` | each species' own shape: where its boughs stand, how its twigs point, its stems, its tones; 2-4 forms a species (oranges: usual, taller, lower, and a thin one that stands only away from the avenues; long single shoots), 4 levels of detail; drawn by `forest.js` (nearest first; from the ground a tree wholly behind five nearer crowns is left out; where two levels meet each gives a share of its twigs), placed by `planting.js`; plot crowns widened until they nearly touch, as in the aerial |
+| trees | `orange.js`, `bakraei.js`, `cypress.js`, `pine.js`, `eucalyptus.js`, `broadleaf.js`, `palm.js`, `bough.js`, `pomegranate.js` | each species' own shape: where its boughs stand, how its twigs point, its stems, its tones; 2-5 forms a species (oranges: usual, taller, lower, and a dense dark one at the left of the opening view, and a thin one that stands only away from the avenues; long single shoots), 4 levels of detail; drawn by `forest.js` (nearest first; from the ground a tree wholly behind five nearer crowns is left out; where two levels meet each gives a share of its twigs), placed by `planting.js`; plot crowns widened until they nearly touch, as in the aerial |
 | leaves and wood of the trees | `foliage/` | `twigs.js`, `blade.js`: sixteen twigs and small boughs modelled leaf by leaf; `atlas.js`: these drawn by the graphics card at the opening, from the side and from the tip, into two pictures of 2048 x 1024 (colour and outline; facing, openness, light let through), no photo; `card.js`: twigs as cards that turn about their axis to the eye and give way to an end-on card, soft-edged by coverage; `crown.js`: twigs set over the boughs' masses, sky between them; `near.js`: within about 3.5 m the real twigs in the cards' place; `limbs.js`: branches grown from the stems to the boughs, with relief near by; `shade.js`: sun, light from behind, sky's shine, moon, lamps, wind |
 | season | `forest.js` | from the sky's date: orange fruit November to mid-March, green August to October, blossom from 18 March to the end of April |
-| ground, grass, litter | `ground.js`, `turf.js`, `grass.js`, `contact.js` | bare earth in the south corner, in the yard on the south-east and round the ring beds; in 1891 short thin grass, clumps of broad-leaved weeds, trodden earth and leaves; a sward drawn once blade by blade, worn earth under some trees from a map (`context.js`, `bareMap`) that the blades follow too; long blades in three rings (to 8, 17 and 26 m, only on the side you look to), fallen leaves; today's lawns 0.26 m, the beds before the building 0.36 m under the paths; soft contact shade under the animals of 1891 |
+| ground, grass, litter | `ground.js`, `turf.js`, `grass.js`, `contact.js` | orange-brown earth and dry grass in the west and a pale strip inside the north-west wall (`DRY`, `STRIP` in `layout.js`); bare earth in the south corner, in the yard on the south-east and round the ring beds; in 1891 short thin grass, clumps of broad-leaved weeds, trodden earth and leaves; a sward drawn once blade by blade, worn earth under some trees from a map (`context.js`, `bareMap`) that the blades follow too; long blades in three rings (to 8, 17 and 26 m, only on the side you look to), fallen leaves; today's lawns 0.26 m, the beds before the building 0.36 m under the paths; soft contact shade under the animals of 1891 |
 | paving | `paving.js` | three slab patterns: fans of 0.4 m slabs, a quarter circle on each, pink edge rows; strapwork and moulded squares of 0.5 m; wet and green patches and dirty joints by the pool; standing water first in joints and grooves |
-| star pool, statue pool | `pool.js`, `statue-pool.js`, `water.js` | true mirror over murky water (off from the air) |
+| star pool, statue pool | `pool.js`, `statue-pool.js`, `water.js`, `rock.js`, `floating.js` | true mirror over murky water (off from the air); rocks as heaps of black lumps cut by planes and cracked into pieces of 0.1 to 0.25 m; petals and leaves in drifts; both made in the first moments after the opening |
 | statue of Shapur | `statue.js`, `sculpt/statue.py` | sculpted by script from distance fields after shapur-2 at full size (crown, globe, waved locks on the shoulders, paint peeled at the photo's own spots, curled beard, belts, strap, sword), thinned in Blender, two levels; the concrete frame and blocks measured on shapur-1 to -3 |
 | painted wall | `mural.js`, `mural/paint.js`, `mural/stones.js`, `mural/house.js`, `mural/king.js` | the wall laid flat with the solved camera of shapur-4, its picture drawn anew at 290 px to the metre in the first seconds after the opening; the bank of fitted flat stones, each the ground nearest its seed; frame of rough render |
 | relief on the black panel | `relief.js`, `sculpt/relief.py` | outlines traced from the flat picture, rounded bodies and drawn folds 2-8 cm deep on a height field, turned into a mesh, two levels, with its own light and shade computed as a picture that also stains the stone |
@@ -44,7 +44,7 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 | tree beds | `planter.js` | ring kerbs round three old trees, weeds, seats, two families' rugs |
 | playground | `playground.js`, `play/tower.js`, `play/small.js` | rubber tiles; two towers with slides and a bridge, placed and coloured by the aerial; swings, seesaw, spring animals |
 | walls, what lies behind them | `walls.js`, `neighbours.js` | yards, huts, shed, tank, houses (two of them inside the garden's straight line on the south-east), cars, wheel marks within 40 m, piece by piece from the aerial |
-| town, mountains | `town.js`, `blocks-behind.js`, `mountains.js`, `dem.js` | low houses along the real streets; three blocks of flats behind the painted wall after shapur-1, -2 and -4; SRTM land, 240 m cells |
+| town, mountains | `town.js`, `poles.js` (poles and wires of the side street), `blocks-behind.js`, `mountains.js`, `dem.js` | low houses along the real streets; three blocks of flats behind the painted wall after shapur-1, -2 and -4; SRTM land, 240 m cells |
 | 1891 | `old-garden.js`, `mansion.js`, `mansion-front.js`, `beasts.js` (`sculpt/beasts.py`), `old-land.js`, `lantern.js` | see Eras; the mansion's openings stand in `mansion-front.js` as pixels of the print; three pack animals with their loads sculpted by script |
 | people, birds | `life.js` | the shared libraries |
 | site map | `sitemap.js` | |
@@ -75,7 +75,7 @@ mansion is unknown, so only a shallow dark depth lies behind its openings, and n
 
 ## Known gaps
 - From the air the wood is dark and closed, a little lighter and more even than the aerial view; the relief's figures are smoother than real carving.
-- The end-on picture of an orange twig can read as one large star-shaped leaf at 5 to 10 m where the light is flat; at the farthest level leaves are drawn about twice their size.
+- What the pale strip inside the north-west wall is, and the poles beyond the three seen in shapur-1, are guesses. At the farthest level leaves are drawn about twice their size.
 - Cards turn towards the eye: walking close past a crown, twigs about 4 m away can be seen to swing a little. The cypresses are still more even than the old pair in commons-30 (no long bare side tops); eucalyptus strands are stiff.
 - The aerial picture at hand ends 100 m south-east of the pool's axis and 140 m south-west: what lies beyond is only OpenStreetMap's streets with invented houses.
 - Roses, palms' crowns, pomegranates and grass are still made the older way (`leaf.js`).
@@ -87,26 +87,23 @@ mansion is unknown, so only a shallow dark depth lies behind its openings, and n
 - No night photo; no measured plan.
 
 ## Frame time
-2560×1600, 23 December 2026, GPU ms, the least of some hundred frames, measured turn about with the version before this round (before → now), some views twice. The machine was very busy (load 10 to 30): each pair is good to about half a millisecond; medians under that load were 5 to 24:
+2560×1600, 23 December 2026, GPU ms, the least of some hundred frames, measured turn about with the version before this round (before → now). The machine was busy: each pair is good to about half a millisecond. After the last mending, against the live version (live → now): opening view 4.88 → 4.97, avenue 4.76 → 5.02, statue 3.47 → 3.86, 1891 5.65 → 5.74.
 
 | View | Before | Now |
 |---|---|---|
-| Set view, day | 4.76 (disturbed runs 6.18, 8.97) | 4.90 (5.40, 6.01) |
-| Set view, night | 5.17 (disturbed 6.84) | 5.18 (6.66) |
-| Set view, 1891, day | 5.04 | 5.19 |
-| Set view, 1891, night | 5.36 | 5.66 |
-| Where the print was taken, 1891 | 4.82 | 4.76 |
-| Before the mansion, 1891 | 3.23 | 3.18 |
-| Inside the street gate | 5.20 | 4.99 |
-| Path before the building | 5.35 | 5.30 |
-| Cross avenue | 5.50 | 5.62 |
-| Beside the pool, over the beds | 5.54 to 5.93 | 5.49 to 5.73 |
+| Set view, day | 4.82, 4.87, 4.88 | 4.99, 5.04, 4.97 |
+| Set view, night | 5.18, 5.14 | 5.24, 5.19 |
+| Set view, 1891, day | 5.39 | 5.20 |
+| Set view, 1891, night | 5.49, 5.14 | 5.31, 5.30 |
+| Where the print was taken, 1891 | 4.65 | 4.56 |
+| Inside the street gate | 4.95, 4.90 | 5.20, 4.83 |
+| Cross avenue | 4.93 | 5.02 |
+| Statue's pool | 3.55, 3.59, 3.40 (disturbed 5.52) | 3.76, 3.81, 3.64 (disturbed 6.49) |
+| From the air | 7.07 | 6.93 |
 
-After the mends that followed the blind review, turn about with the live version (live → now): set view 4.95 → 4.74, its night 5.02 → 5.17, avenue 4.96 → 4.88, 1891 4.92 → 4.97, its night 6.01 → 5.50 (disturbed).
-
-The set views are under 6 in the undisturbed runs. The statue's pool was not timed this round. Leaving out trees that stand wholly behind five nearer crowns gave 0.3 to 0.4 at the gate.
+The set views are under 6 in the undisturbed runs. Leaving out trees that stand wholly behind five nearer crowns gave 0.3 to 0.4 at the gate.
 Making leaf edges soft by blending instead of coverage doubled the time: not to be tried again. Leaf pictures: two of 2048 x 1024 with their smaller copies, 22 MB, drawn once for each opening from models kept for both states.
-Opening the page (turn about, least of seven, before → now): today 0.95 → 0.97 s, 1891 0.64 → 0.63 s; the scene's own work 0.75 → 0.75 s and 0.38 → 0.42 s. The painting is drawn in small steps after the opening. The sculpted meshes (statue 0.9 MB, relief 0.6, animals 0.5, as text) are fetched beside it.
+Opening the page (turn about, least of seven, before → now): today 1.03 → 0.95 s, 1891 0.58 → 0.60 s; the scene's own work 0.76 → 0.76 s and 0.38 → 0.40 s. The painting is drawn in small steps after the opening. The sculpted meshes (statue 0.9 MB, relief 0.6, animals 0.5, as text) are fetched beside it.
 
 ## History of the place
 - 1150 AH (1737-38): founded, by most accounts; the word Nazar counts to 1150 (fa.wikipedia; news report of 2018).

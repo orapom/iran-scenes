@@ -23,5 +23,5 @@ function tree(seed, { h, w, bare, twig, size, tint }) {
   return { lods, twigs: C.levels[0].list, w: w * 1.05, r: Math.max(w * 1.05, h * 0.55), y: h / 2, foot: 0.4 };
 }
 export const kinds = () => [tree(801, { h: 10.6, w: 4.3, bare: 2.7, twig: INDEX.mulberry, size: 1.15, tint: [0.9, 0.95, 0.95] }), tree(823, { h: 11.6, w: 4.6, bare: 3.2, twig: INDEX.locust, size: 1.6, tint: [1, 1, 1] }), tree(841, { h: 9, w: 3.9, bare: 2.2, twig: INDEX.locust, size: 1.45, tint: [1.15, 1.08, 1] })];
-export const looks = { card: { name: 'broadleaf', gloss: 0.05, through: 0.7, bend: 0.4, sway: 0.08, fat: 0.35 }, leaf: {}, bark: 'broadleaf', sway: 0.08, flutter: 0, dist: [10.5, 23, 48] };
+export const looks = { card: { name: 'broadleaf', gloss: 0.14, through: 0.95, thru: [1.25, 1.45, 1.25], bend: 0.4, sway: 0.08, fat: 0.35 }, leaf: {}, bark: 'broadleaf', sway: 0.08, flutter: 0, dist: [10.5, 23, 48] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }

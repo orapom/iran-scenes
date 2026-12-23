@@ -205,3 +205,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:36,pass 10,10,after,whole-today,today,6,6.5,87,claude-opus-5-6,rebuild,code,,foliage from 10 m on reads as computer-made
 2026-12-23T10:36,pass 10,10,after,whole-1891,complete,6,6,82,claude-opus-5-6,rebuild,code,,avenue open to the sky
 2026-12-23T10:36,pass 10,10,after,whole,today,6,6,85,claude-opus-5-6,rebuild,code,71,foliage from 10 m on reads as computer-made
+2026-12-23T12:34,cbcb7dc,11,before,plaza-pool,today,5,6.5,90,claude-opus-5-6,,code,,near crowns are blurred maple-like clumps too green; coping one even saturated blue
+2026-12-23T12:34,cbcb7dc,11,before,orange-avenue,today,5,5.5,85,claude-opus-5-6,,code,,leaves too green and soft; pink slabs too violet; no soil strip along the row
+2026-12-23T12:34,cbcb7dc,11,before,beds,today,5,5.5,85,claude-opus-5-6,,code,,kerbs sharp and clean; pine needles too yellow
+2026-12-23T12:34,cbcb7dc,11,before,lawn-trees,today,5,5,75,claude-opus-5-6,,code,,leaf clusters read as maple stars; canopy much thinner than commons-45
+2026-12-23T12:34,cbcb7dc,11,before,service-building,today,5,6,75,claude-opus-5-6,,code,,wall too grey against the warm buff of commons-05; hard black stains; end block 1.3 m too long
+2026-12-23T12:34,cbcb7dc,11,before,playground,today,4.5,5.5,85,claude-opus-5-6,,code,,yellow slide 1.9 m off and ends in the air; thick dotted mat joints
+2026-12-23T12:34,cbcb7dc,11,before,statue-pool,today,4.5,5.5,85,claude-opus-5-6,,code,,rocks too big and melted-looking; water too dark olive against shapur-1 and -4
+2026-12-23T12:34,cbcb7dc,11,before,painted-wall,today,4,5,75,claude-opus-5-6,,code,,king bulky with both crown blocks the same brown; bare blue block without ducts cables or poles
+2026-12-23T12:34,cbcb7dc,11,before,aerial,today,4.5,6,80,claude-opus-5-6,,code,,no dry clearings and no pale wall top in the west; crowns too dark and alike
+2026-12-23T12:34,cbcb7dc,11,before,avenue-1891,complete,5,6,85,claude-opus-5-6,,code,,crowns soft and maple-like; bark with drawn eyes; cobbles are round discs
+2026-12-23T12:34,cbcb7dc,11,before,mansion-1891,complete,5,6,55,claude-opus-5-6,,code,,inside does not exist; pomegranates brown and low where kitlv-81838 is grey and reaches the upper windows
+2026-12-23T12:34,cbcb7dc,11,before,planters-kerbs,today,4,5.5,80,claude-opus-5-6,,code,,weeds are large flat triangles; kerb edges too sharp
+2026-12-23T12:34,cbcb7dc,11,before,whole-today,today,4.5,5.5,80,claude-opus-5-6,,code,,soft over-green foliage; statue pool and west of the garden off the photos
+2026-12-23T12:34,cbcb7dc,11,before,whole-1891,complete,5,6,70,claude-opus-5-6,,code,,mansion has no inside; bark and cobbles drawn; soft crowns
+2026-12-23T12:34,cbcb7dc,11,before,whole,today,4.5,5.5,76,claude-opus-5-6,,code,,foliage bark and kerbs computer-made from near; west part and slide wrong from above
+2026-12-23T12:34,pass 11,11,after,plaza-pool,today,5.5,6.5,90,claude-opus-5-6,rebuild,code,,left orange tree thin and gappy where commons-28 has a dense dark mass; coping one even saturated blue
+2026-12-23T12:34,pass 11,11,after,orange-avenue,today,5.5,6,85,claude-opus-5-6,rebuild,code,,near leaves chalky with bluish shade; pink slabs too violet; no soil strip along the row
+2026-12-23T12:34,pass 11,11,after,beds,today,5,6,85,claude-opus-5-6,rebuild,code,,kerb blocks sharp and clean where the photos show peeling sloped ones
+2026-12-23T12:34,pass 11,11,after,lawn-trees,today,5,5.5,75,claude-opus-5-6,rebuild,code,,smeared bark on the big trunks; canopy much thinner than commons-45
+2026-12-23T12:34,pass 11,11,after,service-building,today,5,6,75,claude-opus-5-6,rebuild,code,,wall too grey against the warm buff of commons-05; hard black stains; stub limbs on the trees
+2026-12-23T12:34,pass 11,11,after,playground,today,5,6.5,85,claude-opus-5-6,rebuild,code,,towers and slides clean flat plastic
+2026-12-23T12:34,pass 11,11,after,statue-pool,today,5,6,85,claude-opus-5-6,rebuild,code,,water too saturated yellow and flat like paint; rocks smooth like potatoes
+2026-12-23T12:34,pass 11,11,after,painted-wall,today,4.5,5.5,85,claude-opus-5-6,rebuild,code,,king cartoon-like; crest boulders grey eggs; blue too dark and saturated
+2026-12-23T12:34,pass 11,11,after,aerial,today,5,6.5,85,claude-opus-5-6,rebuild,code,,crowns too dark and alike; statue water bright yellow where the aerial is dark green
+2026-12-23T12:34,pass 11,11,after,avenue-1891,complete,5.5,6,85,claude-opus-5-6,rebuild,code,,bark with drawn eyes and squiggles; cobbles are round discs; furrow a flat brown stripe
+2026-12-23T12:34,pass 11,11,after,mansion-1891,complete,5,6,55,claude-opus-5-6,rebuild,code,,inside does not exist; pomegranates brown and low where kitlv-81838 is grey and reaches the upper windows
+2026-12-23T12:34,pass 11,11,after,planters-kerbs,today,4.5,5.5,80,claude-opus-5-6,rebuild,code,,weeds too few against spring-00; kerb edges too sharp
+2026-12-23T12:34,pass 11,11,after,whole-today,today,5,6,82,claude-opus-5-6,rebuild,code,,foliage and kerbs still read as computer-made at once
+2026-12-23T12:34,pass 11,11,after,whole-1891,complete,5,6,70,claude-opus-5-6,rebuild,code,,mansion has no inside; bark and cobbles drawn
+2026-12-23T12:34,pass 11,11,after,whole,today,5,6,78,claude-opus-5-6,rebuild,code,54,foliage bark and kerbs computer-made from near
