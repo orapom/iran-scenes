@@ -7,6 +7,7 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 |---|---|---|---|
 | Thuluth, one line; two or three levels | ready | `thuluth.js`, `bake/hand.py`, `stack.py` | Layla Thuluth 2.0 (OFL), strokes broadened, tall strokes drawn up |
 | Thuluth, every piece where the original has it (layout table), interlaced rows, the last yeh turned back into a long line | ready | `laid.js`, `bake/table.py` | the same |
+| Thuluth as dense as the old tile bands (`dense`) | ready | `dense.js`, `bake/table.py`, `near.py`, `share.py` | the same |
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
 | Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
@@ -40,8 +41,27 @@ No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row ra
    band whose letters are plaited or whose leaves differ is to be drawn after its photo, or stays plain.
    **Square Kufic:** `python3 src/lib/script/bake/cells.py photo.jpg "x,y x,y x,y x,y" 23x23 --sheet check.png` prints the rows for `cells: [...]`; draw it with
    `joint: ['#d9cdb4', 0.006]`. A "?" is never filled in from the text.
-5. **Bake:** `sh src/lib/script/bake/fonts.sh .work/script-fonts` once, then
-   `nice python3 src/lib/script/bake/bake.py src/scenes/<id>/letters/texts.mjs src/scenes/<id>/letters/lines.js --sheet .work/<id>/read`.
+   **As dense as the original** (thuluth with `lay`): `dense: true` or `dense: { ink: 0.31 }`, without `bold` and `gaps`. Measure the photo first:
+   `python3 src/lib/script/bake/share.py photo.jpg "x,y x,y x,y x,y" --sheet check.png` (corners of the written field from the upper left clockwise; `--field` if it has pointed
+   ends) prints the share of the ground under ink; both sharp originals measured so far have 0.31 to 0.32, our bands before had 0.25 to 0.28. The baker then picks the pen that gives
+   this share and prints it. `dense` also draws uprights on through the row above, draws fathas and kasras long where there is room, puts a sign only where its own letter is the
+   nearest and nothing else is close beyond it, and fills the gaps with small signs, each as big as its gap allows. Settings: `least`, `apart` (font units: smaller = more
+   filling; 66 and 34 for a close-set band, 115 and 110 for an open one), `sizes`, `pen: [from, to]`, `kinds: ['v', 'hook', 'leaf', 'ring', 'drop']` (ring and drop are true to
+   Shiraz, but blind readers took them for sukuns and dots: off unless asked). Compare with a coarse photo through `share.py ... --like <the band's breadth in its pixels>`.
+   A photo that is itself blurred gives too high a share (0.42 for a band that has about 0.31 on a sharp one).
+   **Single options** in `opt`, without `dense`: `cross: 40` (uprights drawn on across the strokes above, to 40 font units from the edge; never through a dot, a hamza or the
+   name «الله», never along another stroke), `near: true` (comes with `cross`; signs by outlines, not cells), `kaf: true` (the stem of a last kaf grows too), `big: 1.1`, `broad: 1`
+   (all letters that much higher, broader). In a piece: `stay: true` (its uprights are not drawn on), `full: true` (with `through`: up to the edge whatever it crosses),
+   `flat: 400` (the arm of its kaf pressed down so far, where a word stands close over it). A hamza after a joining letter may have its own place: `[['شي', ...], ['ء', ...]]`.
+5. **Bake.** Once, from the repo's root (needs node, a C compiler and HarfBuzz's `hb-shape`: `brew install harfbuzz`, or the package `libharfbuzz-bin`):
+   ```sh
+   python3 -m venv .work/script-venv
+   .work/script-venv/bin/pip install fonttools numpy scipy pillow shapely opencv-python-headless
+   sh src/lib/script/bake/fonts.sh .work/script-fonts
+   ```
+   (tried from nothing on 23 Dec 2026: Python 3.14, fonttools 4.63 and 4.69, numpy 2.4 and 2.5, scipy 1.17 and 1.18, shapely 2.2, opencv 4.13 and 5.1 all give the same outlines). Then
+   `nice .work/script-venv/bin/python3 src/lib/script/bake/bake.py src/scenes/<id>/letters/texts.mjs src/scenes/<id>/letters/lines.js --sheet .work/<id>/read`.
+   In a worktree without its own `.work/script-fonts` add `--fonts <that folder>`. `--sheet` also writes `<text>+signs.png` with the filling signs: that is what visitors see, have that one read.
    Every line it prints with LOOK (a word touching another, a sign without room) is to be looked at. 20 words on two levels take a minute.
 6. **Check the words:** `node tools/check-texts.mjs <id>` must end without SIGNS, WORDS or WRONG VERSE.
 7. **Have it read back:** give the pictures of `--sheet` (renamed a.png, b.png ...) to an Opus 5.6 worker that is not told the text; it writes down
@@ -68,6 +88,11 @@ kept and the strokes are ours. No photo and no texture from one is shipped. The 
 `node tools/check-texts.mjs [scene]` reads every string of every scene against the Quran text; `--list file` writes all texts and all bands still plain, scene by
 scene; `--selftest` shows that it catches a changed sign, a missing word and a wrong word.
 
+## The second trial, 23 Dec 2026: density
+Two originals of different hands: a stretch of the Verse of Light over the front at Shiraz and a greeting on a dado panel in Najaf (`dense.js`). Same tables, old setting / `dense`: ink share 0.26 / 0.31
+(photos 0.31 and 0.32); blind score beside the photo, density 3.5 / 6.5 and 4.5 / 6, whole from 5 m 4 / 6 and 4.5 / 5.5. Three blind readings by three fresh workers. Still missing: the small copies
+of undotted letters (ح س ص ع) under their own letters, doubled vowel strokes, strokes that swell and taper, letters stacked inside one word (المحجلين on two levels), about half of the vowel signs.
+
 ## The trial, 23 Dec 2026
 The right panel over the great iwan at Shiraz (`laid.js`), read piece by piece off one photo of 750 px for 5.2 m. What it taught: lay our letters over the photo with a grid after each
 bake; interlaced rows go wrong in the dots first, so place those by hand (`at`); five blind readings were needed, none found a wrong word, all found a dot or sign beside
@@ -75,6 +100,10 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-23, third version: `dense`, `cross`, `near`, `kaf`, `big`, `flat`, `full`, `stay`; `share.py`; `<text>+signs.png`; scaled gap signs no longer fail when a layout comes from the cache.
+  Texts without a new option keep their outlines, but for forms that were **wrong**: the dot of za no longer rises with its stem; lam-alef's arms and the head of alif wasla are drawn out without a
+  step; **lam and alif are joined (لا) also when the lam bears a sign** (the font then set them side by side, as in every signed الْأَرْض): bake such a text again and look at it.
+  `check-texts.mjs`: the Quran's own spellings (السموات, كمشكوة) are no fault, a letter that neither text has is one, also among the long vowels.
 - 2026-12-23, second version: layout tables for interlaced bands (`through`, `fix`, `back`, `at`, `short`), signs only beside their own letter, letters cut off by the field reported,
   floriated Kufic, square Kufic, `joint` in `bandSheet`. Same calls as before.
 - 2026-12-23: first version: thuluth in one line and on levels, layout tables, naskh, nastaliq; `ink.js`, `relief.js`; `tools/check-texts.mjs`.

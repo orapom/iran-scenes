@@ -5,22 +5,33 @@ the free place nearest its letter. Used by bake.py."""
 import numpy as np
 from scipy.ndimage import distance_transform_edt as edt
 from scipy.signal import fftconvolve
-from hand import C, KNEE, LOW, box, grow, mv, outline, raster, shape, stretched, tall
+import near as after
+from hand import C, KNEE, LOW, box, grow, knee, mv, outline, raster, shape, stretched, tall
 SX = (.62, 1.5)                              # how far a piece may be drawn narrower or broader than the hand's own
 BARE = str.maketrans('', '', ''.join(map(chr, [*range(0x610, 0x61b), *range(0x64b, 0x660), 0x670, 0x640, *range(0x6d6, 0x6ee)])))
 bare = lambda t: t.translate(BARE)
 wide = lambda cs, f: [[(o, [(x * f, y) for x, y in a]) for o, a in c] for c in cs]
 
-def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, signs=True, room=2.6):
+def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, signs=True, room=2.6,
+          cross=None, near=None, kaf=False, big=1, broad=None, sizes=((1, 1),), clear=34, pen=45, below=1300, side=0):
     """words: the text; lay: per word its pieces [letters, x0, x1, base line, options], in photo units (photo: breadth and
     height of the field there; x from its left, y from its upper edge); em: photo units that 1000 font units take.
     options: up: how high its tall strokes go (photo y), low: they stay as the hand draws them, short: they are this much shorter;
-    through: they pass between and across the letters of the row above, as on interlaced bands; bare: a last yeh without dots;
-    dots: [[letter, up, right], ...] the dots or hamza of its n-th letter moved so far (font units); fix: it does not give way; at: [[letter, x, y], ...] the middle of its n-th letter's dots stands at this place of the photo (such a piece does not give way either); back: [y, x]: the last yeh is turned back and runs to x at the height y."""
+    through: they pass between and across the letters of the row above, as on interlaced bands (full: right up to the edge, whatever they cross); bare: a last yeh without dots;
+    dots: [[letter, up, right], ...] the dots or hamza of its n-th letter moved so far (font units); fix: it does not give way; at: [[letter, x, y], ...] the middle of its n-th letter's dots stands at this place of the photo (such a piece does not give way either); back: [y, x]: the last yeh is turned back and runs to x at the height y; stay: its uprights are not drawn on by cross; flat: the arm of its kaf
+    is pressed down so far (font units).
+    cross: how far under the upper edge (font units) the uprights end that are drawn on across the strokes above them; near: a sign only where its own letter is the
+    nearest (comes with cross); sizes, clear, pen, below, side: near.py; kaf: the stem of a last kaf grows as an alif does; big: every piece so much higher than the table's em has it,
+    broad: so much broader (left out: the same)."""
+    if near is None: near = cross is not None
+    signs = signs and not near; high = (lambda n: tall(n) or n.startswith(('arabickaf', 'kafisolated'))) if kaf else tall
+    if big != 1 or broad: em *= big; k = (broad or big) / 2; lay = [[[q[0], (q[1] + q[2]) / 2 - k * (q[2] - q[1]), (q[1] + q[2]) / 2 + k * (q[2] - q[1]), *q[3:]] for q in row] for row in lay]
     s = em / 1000; W, H = int(photo[0] / s / C), int(photo[1] / s / C); P = 60; ink = np.zeros((H + 2 * P, W + 2 * P), bool); wall = np.ones_like(ink); wall[P:P + H, P:P + W] = False
     items, notes = [], []
     for wi, (t, row) in enumerate(zip(words, lay, strict=True)):
-        pieces, marks = shape(t); assert len(pieces) == len(row), f'{t}: {len(pieces)} pieces, the table has {len(row)}'
+        pieces, marks = shape(t)
+        if len(pieces) < len(row): pieces = [q for p in pieces for c in [[0] + [i for i in range(1, len(p)) if t[p[i][2]] == 'ء'] + [len(p)]] for q in (p[a:b] for a, b in zip(c, c[1:]))]      # a hamza after a joining letter (شيء) stands by itself if the table has it so
+        assert len(pieces) == len(row), f'{t}: {len(pieces)} pieces, the table has {len(row)}'
         ends = [min([g[2] for g in p]) for p in pieces] + [len(t)]
         for i, (p, r) in enumerate(zip(pieces, row)):
             said = bare(t[ends[i]:ends[i + 1]]); assert bare(r[0]) == said, f'{t}: the table has {r[0]}, the text {said}'
@@ -32,7 +43,7 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
             x0 = min(box(sum(outline(n), []))[0] + x for n, x, _ in p); x1 = max(box(sum(outline(n), []))[2] + x for n, x, _ in p)
             f = (r[2] - r[1]) / s / (x1 - x0); g = round(min(SX[1], max(SX[0], f)) * 20) / 20
             if abs(g - f) > .12: notes.append(f'{t} / {r[0]}: {f:.2f} of its breadth asked, {g:.2f} drawn')
-            cx = (r[1] + r[2]) / 2 / s; items.append(dict(w=wi, p=p, f=g, x=cx - (x0 + x1) / 2 * g, y=(photo[1] - r[3]) / s, o=o, t=t, n=r[0], x0=x0 * g, x1=x1 * g, d={j: -o['short'] for j, q in enumerate(p) if o.get('short') and tall(q[0])}))
+            cx = (r[1] + r[2]) / 2 / s; items.append(dict(w=wi, p=p, f=g, x=cx - (x0 + x1) / 2 * g, y=(photo[1] - r[3]) / s, o=o, t=t, n=r[0], x0=x0 * g, x1=x1 * g, d={j: -o[k] for j, q in enumerate(p) for k in ('short', 'flat') if o.get(k) and (tall(q[0]) if k == 'short' else q[0].startswith(('kafi', 'kafm')) and q[0] != 'kafisolated')}))
     for it in items:                         # dots at a place of the photo
         for j, x, y in it['o'].get('at', []):
             n, gx, _ = it['p'][j]; b = box(outline(n)[1]); it['p'][j][0] += f"@{round((photo[1] - y) / s - it['y'] - (b[1] + b[3]) / 2)},{round((x / s - it['x']) / it['f'] - gx - (b[0] + b[2]) / 2)}"
@@ -67,17 +78,18 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
         if it['over'] > 2: notes.append(f"{it['t']} / {it['n']}: {it['over']:.0f} cells close to another stroke")
         if abs(dx) > 14 * s * C or abs(dy) > 6 * s * C: notes.append(f"{it['t']} / {it['n']}: moved {dx:.0f}, {-dy:.0f} photo units")
     # the tall strokes, a step at a time, all together
-    live = [(it, i) for it in items for i, (n, *_ ) in enumerate(it['p']) if tall(n) and not it['o'].get('low') and not it['o'].get('short') and not it['o'].get('through')]; STEP = 80
+    live = [(it, i) for it in items for i, (n, *_ ) in enumerate(it['p']) if high(n) and not it['o'].get('low') and not it['o'].get('short') and not it['o'].get('through')]; STEP = 80
     for it in sorted((q for q in items if q['o'].get('through')), key=lambda q: -q['x']):       # first the strokes that pass through the upper row: as high as their heads find room
         add(it, -1); lim = photo[1] - it['o'].get('up', top * photo[1])
         for i, (n, gx, _) in enumerate(it['p']):
-            if not tall(n): continue
+            if not high(n): continue
             cs = lambda q: mv(wide(sum(stretched(n, q), []), it['f']), gx * it['f'], 0); best = None
             for d in range(2400, -241, -STEP):
                 b = box(cs(d))
                 if (it['y'] + b[3]) * s > lim: continue
-                X0, Y1 = int(b[0] // C) - 8, int(b[3] // C) + 9; m = raster(cs(d), X0 * C, Y1 * C, int((b[2] - b[0]) / C) + 18, int((b[3] - KNEE) / C) + 9); r, c = at(X0, Y1, it); o = occ[r:r + m.shape[0], c:c + m.shape[1]] > 0; hit = (o & m).any(1); run = most = 0
+                X0, Y1 = int(b[0] // C) - 8, int(b[3] // C) + 9; m = raster(cs(d), X0 * C, Y1 * C, int((b[2] - b[0]) / C) + 18, int((b[3] - knee(n)) / C) + 9); r, c = at(X0, Y1, it); o = occ[r:r + m.shape[0], c:c + m.shape[1]] > 0; hit = (o & m).any(1); run = most = 0
                 for v in hit: run = run + 1 if v else 0; most = max(most, run)
+                if it['o'].get('full'): best = (0, d, 0); break
                 bad = 40 * (o & grow(m, 3))[:26].any() + max(0, most - 7) * 6 + d * -.02
                 if best is None or bad < best[0]: best = (bad, d, most)
             it['d'][i] = best[1]
@@ -88,7 +100,7 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
         for it, i in live:
             n, gx, _ = it['p'][i]; d = it['d'].get(i, 0); cs = lambda q: mv(wide(sum(stretched(n, q), []), it['f']), gx * it['f'], 0); b = box(cs(d + STEP)); lim = photo[1] - it['o'].get('up', top * photo[1])
             if (it['y'] + b[3]) * s > lim or d >= 2400: continue
-            X0, Y1 = int(b[0] // C) - 8, int(b[3] // C) + 9; w_, h_ = int((b[2] - b[0]) / C) + 18, int((b[3] - KNEE) / C) + 10
+            X0, Y1 = int(b[0] // C) - 8, int(b[3] // C) + 9; w_, h_ = int((b[2] - b[0]) / C) + 18, int((b[3] - knee(n)) / C) + 10
             new, old = raster(cs(d + STEP), X0 * C, Y1 * C, w_, h_), raster(cs(d), X0 * C, Y1 * C, w_, h_); more = new & ~grow(old, 1); r, c = at(X0, Y1, it); o = occ[r:r + h_, c:c + w_]
             if ((o - old > 0) & grow(more, gap)).any(): continue
             o += new.astype(np.int16) - old.astype(np.int16); it['d'][i] = d + STEP; go.append((it, i))
@@ -141,4 +153,6 @@ def place(words, lay, w, h, photo, em, gap=5, reach=(26, 9), top=0.03, mix=30, s
             for i, (n, gx, _) in enumerate(it['p']): out.append([n, it['x'] + gx * it['f'], it['y'], it['d'].get(i, 0), it['f']])
         out += sig; stand.append((a, len(out)))
     allink = ((occ > 0) | sg | line)[P:P + H, P:P + W]
-    return dict(k=[w / photo[0] * s, h / photo[1] * s], g=out, stand=stand, ink=allink, free=np.ones_like(allink), notes=notes, lost=lost)
+    r = dict(k=[w / photo[0] * s, h / photo[1] * s], g=out, stand=stand, ink=allink, free=np.ones_like(allink), notes=notes, lost=lost)
+    if near or cross is not None: after.finish(r, words, lay, h, bare, high, cross, near, sizes, clear, pen, below, side); r['ink'] = r['ink'] | line[P:P + H, P:P + W]
+    return r

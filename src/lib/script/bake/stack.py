@@ -8,7 +8,7 @@ Then the tall strokes are drawn up as far as the free room lets them, toward the
 import ctypes, subprocess, tempfile
 import numpy as np
 from PIL import Image, ImageDraw
-from hand import C, R, word, grow, raster, stretched, outline, tall, mv, box, KNEE, HEAD
+from hand import C, R, word, grow, raster, stretched, outline, tall, mv, box, knee
 
 GAP, GAPS = 6, 3                             # clear cells round strokes and dots, round signs
 PASS = 62                                    # cells of a word that must have passed before the next may go under it (or 55 %)
@@ -93,8 +93,8 @@ def grown(pl, free, P, left):
     todo = [i for i, g in enumerate(out) if tall(g[0]) and not g[3]]; live = set(todo)
     while live:                              # all a step at a time, so that neighbours grow alike
         for i in sorted(live):
-            n, gx, gy, _, d = out[i]; b, dots = stretched(n, d + STEP); b1, d1 = stretched(n, d); x0, _, x1, y1 = box(b + dots); y0 = KNEE
-            c0, c1 = int((gx + x0) / C) + P - 6, int((gx + x1) / C) + P + 7; r0 = R + H - int((gy + y1) / C) - 7; r1 = R + H - int((gy + KNEE) / C)
+            n, gx, gy, _, d = out[i]; b, dots = stretched(n, d + STEP); b1, d1 = stretched(n, d); x0, _, x1, y1 = box(b + dots)
+            c0, c1 = int((gx + x0) / C) + P - 6, int((gx + x1) / C) + P + 7; r0 = R + H - int((gy + y1) / C) - 7; r1 = R + H - int((gy + knee(n)) / C)
             if r0 < 0 or c0 < 0 or c1 > WW: live.discard(i); continue
             fr = lambda cs: raster(mv(cs, gx, gy), (c0 - P) * C, (R + H - r0) * C, c1 - c0, r1 - r0)
             new, old = fr(b + dots), fr(b1 + d1); add = new & ~grow(old, 1)

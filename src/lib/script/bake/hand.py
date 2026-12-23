@@ -13,7 +13,7 @@ BOLD = 74                                    # added to the strokes when drawn (
 SIGN = 0.64                                  # the vowel signs' size
 KNEE, HEAD = 640, 270                        # a tall stroke is drawn out between this height and its head
 MARKS = {'damma', 'dammatan', 'fatha', 'fathatan', 'kasra', 'kasratan', 'sukun', 'superscriptalef'}
-ismark = lambda n: n in MARKS or n.startswith('shadda')
+ismark = lambda n: n.split('*')[0] in MARKS or n.startswith('shadda')         # 'fatha*1.2*1.8': one and a fifth its size, then drawn 1.8 times as long
 LOW = {'kasra', 'kasratan'}
 BREAK = set('اأإآٱدذرزوؤةىء')               # letters that do not join the next one
 tall = lambda n: n.startswith(('alef', 'lam', 'tah', 'zah')) and not n.startswith('alefmaksura')
@@ -44,6 +44,7 @@ def outline(n):                              # (strokes with their holes, dots a
     if '@' in n: m, by = n.rsplit('@', 1); b, d = outline(m); dy, dx = (*map(int, by.split(',')), 0)[:2]; _O[n] = (b, mv(d, dx, dy)); return _O[n]
     if n.endswith('!'): _O[n] = (outline(n[:-1])[0], []); return _O[n]     # without its dots, as many a last yeh is written
     if n.startswith('yback'): _O[n] = (yback(*map(int, n.split(':')[1:])), []); return _O[n]
+    if '*' in n: m, z, *l = n.split('*'); z = float(z); l = z * float(l[0]) if l else z; b, d = outline(m); q = box(d); k = max(0, .3 * (l - z) * (q[2] - q[0])) / (l * (q[2] - q[0])); _O[n] = (b, [[(o, [(x * l, y * z + k * x * l) for x, y in a]) for o, a in c] for c in d]); return _O[n]      # a long one rises as steeply as the short
     pen = DecomposingRecordingPen(GS); GS[n].draw(pen); cs, cur = [], []
     for op, a in pen.value:
         if op == 'moveTo': cur = [('M', [a[0]])]
@@ -62,11 +63,15 @@ def outline(n):                              # (strokes with their holes, dots a
     dy = {'noonfinal': -400, 'noonisolated': -430}.get(n, 0)   # the dot of a last nun stands in its bowl, as in thuluth: no doubt whose it is
     _O[n] = (body, mv(dots, 0, dy)); return _O[n]
 
-def stretched(n, d):                         # the tall stroke drawn d higher, its head and its hamza carried up whole
+def knee(n):                                 # where a tall stroke begins to be drawn out: the slanting arms of lam-alef from low down, or they would grow a step and a club head
+    return 330 if n.startswith('lamwithalef') else KNEE
+def stretched(n, d):                         # the tall stroke drawn d higher, its head and its hamza carried up whole; the dot of za stays over the bowl
     body, dots = outline(n)
     if not d: return body, dots
-    top = box(body)[3] - HEAD; f = lambda y: y if y <= KNEE else y + d * min(1, (y - KNEE) / (top - KNEE))
-    return [[(o, [(x, f(y)) for x, y in a]) for o, a in c] for c in body], [mv([c], 0, d)[0] if box([c])[1] > KNEE else c for c in dots]
+    if n.startswith(('kafinitial', 'kafmedial')):      # its arm pressed down (d below 0), as where another word stands close over it; never drawn up
+        top = box(body)[3]; k = max(.35, (top + d - 380) / (top - 380)) if d < 0 else 1; return [[(o, [(x, y if y <= 380 else 380 + (y - 380) * k) for x, y in a]) for o, a in c] for c in body], dots
+    K = knee(n); top = box(body)[3] - (420 if n.startswith('alefwasla') else HEAD); f = lambda y: y if y <= K else y + d * min(1, (y - K) / (top - K))
+    return [[(o, [(x, f(y)) for x, y in a]) for o, a in c] for c in body], [mv([c], 0, d)[0] if box([c])[1] > KNEE and not n.startswith('zah') else c for c in dots]
 
 def raster(cs, x0, y1, W, H, S=2, C=C):           # ink on cells, row 0 at the top; holes stay open
     g = np.zeros((H * S, W * S), bool)
@@ -84,6 +89,11 @@ def shape(text):
     js = json.loads(subprocess.check_output(['hb-shape', '--output-format=json', FONT, text])); assert all(g['g'] not in ('.notdef', 0) for g in js), text
     js.reverse(); assert max(g['cl'] for g in js) < len(text)
     base = [g for g in js if not ismark(g['g'])]; marks = [g for g in js if ismark(g['g'])]; pieces = [[]]
+    for i in range(len(base) - 1, 0, -1):    # lam and alif are one letter also where the lam bears a sign, which keeps the font from joining them
+        a, b = base[i - 1], base[i]; k = b['g'][4:-5] if b['g'].startswith('alef') and b['g'].endswith('final') else None
+        if k is None or a['g'] not in ('laminitial', 'lammedial') or k.startswith('maksura'): continue
+        n = next((q for q in ([f'lamwithalef{k[4:] if k.startswith("with") else k}{e}' for e in (('final',) if a['g'] == 'lammedial' else ('isolated', 'isolatedd'))]) if q in GS), None)
+        if n: base[i - 1:i + 1] = [{**a, 'g': n, 'ax': F['hmtx'][n][0]}]
     for a, b in zip(base, base[1:]):         # a dot under the arm of the kaf that follows keeps clear of it
         if b['g'] == 'kafmedial' and a['g'].startswith('feh'): a['g'] += '@-150'
     x = 0
