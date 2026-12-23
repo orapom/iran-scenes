@@ -212,3 +212,8 @@ P8 complete
 13:23 P9 seminary's panel straightened from the photo and drawn, vault nets, dado, pale narrow brick (mosque too); hall's amber and contrast; tomb's cornices; porch dado
 13:23 METHOD: before drawing an ornament, fetch the photo's original size and straighten the panel to a square (four corners, .work/rect.py): writing and proportions become readable that a crop does not give
 13:23 P9 checks: hidden lists, culling, jumps 61 of 61, flood fill, timing against live: level
+13:25 ORCHESTRATOR: main account's cap is 95 % of its week (80 % at 13:25); I read it at each step and will stop the runner between passes from about 92 %. Publish each part as it is ready and keep this log current, so that a stop loses nothing.
+13:28 P9 PUBLISHED 8c7e1451 and seen live by day, night and on the phone, great iwan, seminary, hall; no errors once the new version was fully served
+13:28 P9 not done: the list of what stands on the satellite picture was not gone through again; no new search for pictures of the north hall; the dome's outline on a second photo; the library's glaze, hand gold and slabs marble
+13:28 P9 cleaned: server on 8233 stopped, test build, pictures and downloaded originals deleted, six live pictures kept
+P9 complete
