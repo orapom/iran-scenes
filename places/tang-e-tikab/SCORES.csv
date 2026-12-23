@@ -35,3 +35,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T05:13,d785168,2,after,town-and-far-land,today,5,5,65,claude-opus-5-6,none,,,town of equal boxes with black window grids
 2026-12-23T05:13,d785168,2,after,night-sky-and-lamps,today,5,5,65,claude-opus-5-6,none,,,flat washed light and pale lanterns
 2026-12-23T05:13,d785168,2,after,whole,today,5.5,5.5,60,claude-opus-5-6,refine,code,,near surfaces soft tan and too clean
+2026-12-23T07:12,18da1ba,3,after,opening-rock,today,6,6,90,claude-opus-5-6,none,,,floor of the lip smooth and doughy: no fine karst roughness
+2026-12-23T07:12,18da1ba,3,after,slot,today,5.5,4.5,75,claude-opus-5-6,none,,,bed about 5 m too far north-west and wider than the satellite shows; form is inference
+2026-12-23T07:12,18da1ba,3,after,big-cave-outside,today,5.5,5,85,claude-opus-5-6,none,,,shape of the mouth wrong: a free pillar on the left and a flat hood instead of one leaning eye with drip stone
+2026-12-23T07:12,18da1ba,3,after,big-cave-inside,today,5,5,65,claude-opus-5-6,none,,,big smooth facets and folded triangles in the walls at 3 m; no dark-to-light contrast at the mouth
+2026-12-23T07:12,18da1ba,3,after,twin-cave,today,6,6,80,claude-opus-5-6,none,,,rock round the slits smooth and brown; mouths too narrow and regular; plants on the rock missing
+2026-12-23T07:12,18da1ba,3,after,waterfall,today,5.5,5,70,claude-opus-5-6,none,,,narrow dark notch with a sharp-edged stain; real fall is a broad overgrown tufa wall
+2026-12-23T07:12,18da1ba,3,after,pool-basin,today,5.5,5.5,85,claude-opus-5-6,refine,code,,geese pool rock is plain brown: the black and white drip curtain of three photos is missing
+2026-12-23T07:12,18da1ba,3,after,walk-and-bridge,today,5.5,6,85,claude-opus-5-6,refine,code,,walls and slabs clean and new: no weeds broken slabs or fallen coping
+2026-12-23T07:12,18da1ba,3,after,plaza-terrace,today,5.5,5.5,80,claude-opus-5-6,none,,,green cabin turned 25-40 degrees wrong; lawn almost bare instead of green
+2026-12-23T07:12,18da1ba,3,after,stairs,today,5.5,5.5,85,claude-opus-5-6,refine,code,,wide steps bare: planters without flowers; slab floating beside the wall; gaps in the side curb
+2026-12-23T07:12,18da1ba,3,after,coffee-house,today,5,5,65,claude-opus-5-6,refine,code,,by day an empty brown hall with flat facets; a dozen pieces of plain furniture
+2026-12-23T07:12,18da1ba,3,after,gate,today,5.5,6,90,claude-opus-5-6,refine,code,,brick pattern flat and generic: round middle pillar diamond patterns and rolled edges missing
+2026-12-23T07:12,18da1ba,3,after,light-tunnel,today,6,6.5,90,claude-opus-5-6,refine,code,,lamps hardly shine: no glow round the bulbs and little light on the flags
+2026-12-23T07:12,18da1ba,3,after,trees-and-grove,today,5.5,5.5,75,claude-opus-5-6,refine,code,,wood too thin: satellite shows a closed roof of leaves; from the air over the plaza the west half is not drawn at all
+2026-12-23T07:12,18da1ba,3,after,people-and-birds,today,4.5,5,55,claude-opus-5-6,none,,,figures like smooth dolls: flat clothes stiff arms helmet hair
+2026-12-23T07:12,18da1ba,3,after,town-and-far-land,today,5,5,65,claude-opus-5-6,none,,,houses are equal boxes with a dot grid of windows; ridge drawn with regular vertical stripes
+2026-12-23T07:12,18da1ba,3,after,night-sky-and-lamps,today,5.5,5,70,claude-opus-5-6,none,,,light much weaker than in the photos: cliffs and grove stay dark; wall relief reads inside out
+2026-12-23T07:12,18da1ba,3,after,car-park,today,4.5,5.5,75,claude-opus-5-6,new,code,,cars are crude wedges without shade under them; asphalt a pale blurred sheet
+2026-12-23T07:12,18da1ba,3,after,south-garden-and-square,today,5,5,65,claude-opus-5-6,new,code,,small house is a blank box; square almost empty and its materials guessed
+2026-12-23T07:12,18da1ba,3,after,south-path,today,5.5,5,75,claude-opus-5-6,new,code,,rock beside the path cuts through the lawn in jagged white patches
+2026-12-23T07:12,18da1ba,3,after,playground,today,4.5,4,60,claude-opus-5-6,new,code,,equipment guessed and of plain coloured tubes; surroundings empty
+2026-12-23T07:12,18da1ba,3,after,whole,today,5.5,5.5,65,claude-opus-5-6,refine,code,,rock and ground materials smooth and warm brown; plants thin; so everything looks modelled

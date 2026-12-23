@@ -3,7 +3,10 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 ## 2026-12-23: pass 3, true outlines, and the places before and beside the gate
-- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-2.md` opened this pass; the closing scores are the orchestrator's to add.
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-2.md` opened this pass; another independent scorer closed it (`reviews/2026-12-23-opus-scores-3.md`).
+- **Scores, before to after:** whole 5.5/5.5 unchanged. Mean change of the parts this pass worked on: realism +0.31, accuracy +0.5; of the parts it did not touch:
+  +0.3 and +0.0 (the scorers' own noise). New parts: car park 4.5/5.5, south garden and square 5/5, south path 5.5/5, playground 4.5/4. Found and open: green cabin
+  turned wrong, plaza's east corner 5-6 m too far, trees in the west not drawn when flying over the plaza, the wood too thin.
 - **Outlines mended** (NOTES.md, "Outlines measured again"): tunnel of lights turned 2° and moved at the gate, stepped walk south of the bridge 4-5 m east, bridge
   turned 10°, kiosk, round pool, the statues on its rocks; the metal stair's head 2.7 m and its upper flight 13°, weighed between the leaning
   satellite picture and two photos. The rock was baked again under the stair. The two tiled walls across the pool. The coffee house's floor stands
