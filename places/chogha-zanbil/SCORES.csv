@@ -383,3 +383,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:21,c492721,22,after,tombs,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,clean oversized brick and no visible lamp
 2026-12-23T10:21,c492721,22,after,guardians,complete,6,6.5,90,claude-opus-5-6,none,code,0,glaze like smooth plastic
 2026-12-23T10:21,c492721,22,after,people and camp,complete,5,5,75,claude-opus-5-6,none,code,0,stiff cloth and flat tents
+2026-12-23T10:43,56e2919,23,after,whole,today,6.5,7,85,claude-opus-5-6,none,code,0,mound skin smooth and ground blotched
+2026-12-23T10:43,56e2919,23,after,ziggurat,today,6.5,7,90,claude-opus-5-6,none,code,0,no broken mud brick on the mound
+2026-12-23T10:43,56e2919,23,after,gates and stairs,today,6.5,6.5,90,claude-opus-5-6,none,code,0,plaster block grey and no dark passage behind the arch
+2026-12-23T10:43,56e2919,23,after,ring wall and courts,today,6.5,7,90,claude-opus-5-6,none,code,0,wall tops too smooth
+2026-12-23T10:43,56e2919,23,after,temples,today,6,6.5,85,claude-opus-5-6,none,code,0,wall stumps read as dunes
+2026-12-23T10:43,56e2919,23,after,temenos wall,today,6,7,85,claude-opus-5-6,none,code,0,smooth extruded profile
+2026-12-23T10:43,56e2919,23,after,outer wall and royal quarter,today,5.5,6.5,75,claude-opus-5-6,none,code,0,soft bank round the washed-out hollow
+2026-12-23T10:43,56e2919,23,after,ground and plants,today,5.5,6,75,claude-opus-5-6,none,code,0,camouflage blotches from above
+2026-12-23T10:43,56e2919,23,after,night light,today,5.5,5.5,80,claude-opus-5-6,none,code,0,uniform glow without a photo to prove it
+2026-12-23T10:43,56e2919,23,after,whole,complete,6,6.5,80,claude-opus-5-6,none,code,0,clean and uniform surfaces
+2026-12-23T10:43,56e2919,23,after,ziggurat,complete,6,7,90,claude-opus-5-6,none,code,0,brick relief lost at a distance
+2026-12-23T10:43,56e2919,23,after,gates and stairs,complete,6,6.5,90,claude-opus-5-6,none,code,0,no vault ring or reveal behind the glazed frame
+2026-12-23T10:43,56e2919,23,after,ring wall and courts,complete,6,7,90,claude-opus-5-6,none,code,0,paving grid too regular
+2026-12-23T10:43,56e2919,23,after,temples,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,bare court walls
+2026-12-23T10:43,56e2919,23,after,temenos wall,complete,5.5,7,90,claude-opus-5-6,none,code,0,stepped foot with sand wedges
+2026-12-23T10:43,56e2919,23,after,outer wall and royal quarter,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,flat slab roofs with pale squares
+2026-12-23T10:43,56e2919,23,after,ground and plants,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,little trodden ground and blotches from above
+2026-12-23T10:43,56e2919,23,after,night light,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,light does not fall off from the fires
+2026-12-23T10:43,56e2919,23,after,interiors,complete,5,5.5,70,claude-opus-5-6,none,code,0,coarse plaster relief and repeated cracks
+2026-12-23T10:43,56e2919,23,after,tombs,complete,5.5,6,75,claude-opus-5-6,none,code,0,end wall brick smeared into bands
+2026-12-23T10:43,56e2919,23,after,guardians,complete,5.5,6,85,claude-opus-5-6,none,code,0,bull lacks folds and joints of the original
+2026-12-23T10:43,56e2919,23,after,people and camp,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,stiff cloth and repeated figures

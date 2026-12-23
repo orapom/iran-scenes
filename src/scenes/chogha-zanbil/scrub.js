@@ -1,6 +1,7 @@
 // What grows and lies on the plain of Dur-Untash: camel-thorn and jujube scrub in rounded green bushes, small green shoots,
 // dry tussocks (photo r51), stones and crumbs of brick near the visitor; date palms and tamarisks by the old city.
 // Everything is instanced; the small things lie in a square of tiles that follows the eye.
+import { GULLY, STREAM } from './gully.js';
 import { Matrix4, InstancedMesh, BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, MeshStandardMaterial, Object3D, Color, DoubleSide, Group, DynamicDrawUsage } from 'three';
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
@@ -73,6 +74,8 @@ export function makeScrub(c) {
   const green = [0.115, 0.185, 0.045], mat = leafy('a'), B = [[], []];
   // the bushes the classic photograph shows, where they stand; then the plain's own
   if (now) for (const [x, z, s] of [[136, 97, 2.6], [122, 118, 1.15], [104, 128, 0.55], [96, 131, 0.5], [84, 150, 0.85], [118, 113, 0.5], [149, 146, 0.42], [44, 141, 1.2], [156, 150, 0.3], [143, 156, 0.26]]) B[0].push([x, L.height(x, z) - 0.05, z, s, 1, 0.8]);
+  // the dark strings of bushes in the south-western gully and along the stream bed that passes the reservoir (aerial view under the plan, NOTES.md#gully)
+  if (now) for (const [line, step] of [[GULLY, 7], [STREAM, 11]]) for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], d = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = R() * step; t < d; t += step * (0.3 + 1.7 * R() ** 1.6)) { const x = a[0] + (b[0] - a[0]) * t / d + (R() - 0.5) * 6, z = a[1] + (b[1] - a[1]) * t / d + (R() - 0.5) * 6; B[1].push([x, L.height(x, z) - 0.08, z, 0.7 + 1.9 * R() * R(), 0.75 + 0.3 * R(), 0.8 + 0.3 * R()]); } }
   // the thicket on the visitors' approach, dark and man-high and more, between the south-east gate and the temenos (photos r28, r50; its place taken from r28: ±15 m)
   if (now) { const T = []; for (let i = 0; i < 46; i++) { const t = (i % 40) / 39, tree = i >= 40, x = 130 + 7 * Math.sin(t * 5) + (R() - 0.5) * 10, z = -47 - 54 * (tree ? 0.06 + 0.07 * (i - 40) : t) + (R() - 0.5) * 4, s = tree ? 4.4 + 1.3 * R() : (2.4 + 1.7 * R()) * (1 - 0.35 * t); T.push([x, L.height(x, z) - 0.1, z, s, 0.8 + 0.3 * R(), 0.95 + 0.25 * R()]); } G.add(put(bush(9, 2300, 0.045, [0.085, 0.11, 0.05]), mat, T)); }
   // what the outer wall has left in its bank: broken brick and clods

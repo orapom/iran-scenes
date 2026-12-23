@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 24: rooms, the mound's skin, walls that meet the ground, fires that light their surroundings
+- `complete`, indoors: finer plaster without the repeated crack, dark joints in the brick, soot over the lamps (**inferred**), vaults drawn round instead of in facets.
+- `complete`: the heaps of soil at the foot of the temenos and outer walls are gone; they made a saw-toothed edge. The walls now meet the ground directly.
+- `complete`, night: the fires before the gates and on the altars light the steps, the guardians and the walls near them; along the stages no two fires burn alike (**inferred**).
+- `today`: the mound is pale where it lies flat and brown where it is steep, with more ledges and broken rows of half-sunk clods (w36); the spots are gone.
+- `today`: the plastered block over the south-west stair is as brown as the brick and 0.4 m lower, the brick to its left 0.5 m higher (w39).
+- `today`, night: floodlights of uneven strength.
+- `today`: bushes along the south-western gully and the stream bed in the west (aerial view under the plan); of the stream only the bushes are drawn, not its cut.
+- Both: the plain's patches have softer edges and are less stretched.
+- Reviewed by: independent Opus review of pass 23 (`reviews/2026-12-23-opus-after-pass23.md`): findings 5 and 6 done but for the tomb's end wall, 1, 2, 3 and 7 in part. The reservoir was not moved: with the scene's own fit of the plan (`NOTES.md`) its drawn place falls about 8 m from where it stands, within the error of the plan there, not 25.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 17 to 18): `today` least 10.5 ms, median 12.7; `complete` 6.8 and 9.2; above the 6 ms aimed at, to be measured again on a quiet one.
+- Left: the north-west core brick as one torn mass (4); the hollow's bank (8); the dark passage behind the stair's arch (2); the tomb's end wall; the embanked road in the north-west; flat roofs of the palaces; people, guardians, camp cloth.
+
 ## 2026-12-23: pass 23: the mound's outline after four photos, brick by brick on the complete ziggurat, open seams closed
 - `today`: the mound has a peak behind the plaster block, a notch before it and a long smooth slope beyond (r27), a small top between the stump and the crest (r28) and a higher arched core wall on the north-west (f70); small lumps cut to a third, fewer and deeper clods (w36). Heights by eye, ±1 m.
 - `complete`: the ziggurat's brick varies brick by brick and in ragged stretches; the square patches and upright bands of pass 21 are gone.

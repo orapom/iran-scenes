@@ -76,7 +76,7 @@ at 25-29, top 20.9-21.4; mud stump 24.4; crest 23.9; ring wall 2.6-2.9.
 The mound: the mud stump on the south-west at (-4, 15), 24.4 m; a small top at about (-7, 7), a dip of 2 to 3 m (r28); the crest's highest point at about (-11, -11), 26.8 m, with a shoulder at (-15, -4), placed where the lines of sight of f70 (from the
 west), r27 (from the south) and w40 meet; from it a broad crest, nearly as high as the stump, runs along the north-east side (24.7 to 23 m) and falls to the east corner, ending in a low torn brick edge (r27, r25, r26). By eye:
 ±3 m across, ±1 m high. w40 shows the top on the other side from f70 and w35, so it is taken to be printed the wrong way round. The core brick on the north-west ends in an arched top (f70, r40).
-Behind the head of the south-west stair the slot is closed by brick, and over it a smooth block of mud plaster in two faces, about 7.7 m wide, stands higher than all brickwork (w39, r27). Its height, about 23.5 m, and that of the brick block to its left, about 22.6 m, are from w39, whose lines agree if it was taken from upon the round altar before the stair (about z 63, eye 2.9 m); ±1 m. On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
+Behind the head of the south-west stair the slot is closed by brick, and over it a smooth block of mud plaster in two faces, about 7.7 m wide, stands higher than all brickwork (w39, r27). Its height, about 23.1 m, and that of the brick block to its left, about 23.1 m, are from w39, whose lines agree if it was taken from upon the round altar before the stair (about z 63, eye 2.9 m); ±1 m. On the north-west, south-west of the gate, a narrow stair between two low cheeks goes straight up the rubble above the first terrace (f70; r34 shows it the wrong way round): about
 16.5 m from the gate's axis, ±4 m, about 1.7 m wide; its age and use are unknown. The plinth is cut through, a brick wide, below each of the first stage's rain gutters (w27); that this is so at
 every gutter is **inferred**.
 A dark thicket stands on the visitors' approach (r28, r50): placed at about (130, -47) to (130, -101), ±15 m. The path is gravelled (r28) and goes through the stump of the temenos wall by a gap between smooth, level, square-ended stretches (r28); the gap's place, where the path crosses the wall, is by eye. Of the outer wall a bank is left: its height,
@@ -159,6 +159,7 @@ walls, turned by about 7°. A thin line at z 94.5, x 2 to 34 is left out: it may
 <a id="gully"></a>
 On the plan over the aerial view (1.09 m a pixel) a gully comes from about (352, 332), bends at (139, 344) and runs south-west past (102, 459) to (49, 626); it cuts the outer wall. On both sides of it three
 pieces of the wall are drawn thick: x -100 to -51, 5 to 54 and 113 to 203, along z 442 to 456, about 7 m wide. Depth of the gully (1 to 3 m) and height of the pieces (about 1.5 m) are **judged by eye**.
+Dark bushes stand all along it on the same picture, and along a stream bed that comes past the reservoir on the west, from about (-381, -68) by (-413, 189) to (-461, 443); species not known.
 
 ## North corner
 <a id="north-corner"></a>

@@ -8,6 +8,8 @@ export const meta = {
   size: { w: 300, d: 300, h: 3 }, sources: ['NOTES.md#gully'], budget: { tris: 0 },
 };
 export const GULLY = [[351.7, 331.7], [306.1, 378.4], [241.4, 396], [177.4, 361.1], [138.8, 343.6], [135.5, 389.2], [134.4, 416.2], [118.7, 444.7], [101.6, 458.6], [97.6, 488.8], [79.4, 529.7], [58.5, 562.2], [48.2, 605.8], [49.1, 625.8]];
+// the bed of the stream that passes the reservoir on the west, from the same picture; only its bushes are drawn, not its cut
+export const STREAM = [[-461, 443], [-427, 387], [-432, 321], [-436, 249], [-413, 189], [-394, 116], [-371, 40], [-381, -68]];
 // how much lower the ground lies in it, metres: steep-sided, deeper downstream (the depth is judged by eye, not measured)
 export function gully(x, z) {
   if (x < 25 || x > 375 || z < 315 || z > 650) return 0;

@@ -87,7 +87,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 
 ## Known gaps
 - Not built yet, greyed on the site map: house walls in the west, the second wall line of the temenos (only its south-east stretch is built), the double-lined way by the palace of the tombs, two blocks on
-  the outer wall, today's car park, ticket office and guard buildings.
+  the outer wall, the straight embanked road in the north-west, the cut of the stream bed that passes the reservoir (only its bushes are drawn), today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - The temenos wall follows the plan with a median difference of 0.2 m where it could be measured; at five places the drawing's edge and the scene's still differ by 0.6 to 1.2 m.

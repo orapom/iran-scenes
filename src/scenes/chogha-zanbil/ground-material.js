@@ -75,11 +75,11 @@ export function groundMaterial({ era = 'today' } = {}) {
         soil = mix(soil, vec3(0.20, 0.235, 0.085) * (0.6 + 0.8 * C.r), gn * 0.5 * smoothstep(0.35, 0.62, C.a * 0.5 + D.a * 0.5));
         soil = mix(soil, vec3(0.31, 0.27, 0.165), smoothstep(400.0, 2600.0, dist) * 0.45);
         // spring grass: long yellow drifts gone dry, green where water stands (photo w36), none of it on the bare pale crust
-        vec2 dp = vec2(p.x * 0.88 + p.y * 0.47, p.y * 0.88 - p.x * 0.47) + (vec2(A2.r, A2.a) - 0.5) * 26.0; vec4 Dr = texture2D(uD, dp * vec2(0.0035, 0.0125)), Dp = texture2D(uD, p * 0.0026 + 0.15);   // long drifts, and broad stretches with more or less of it
+        vec2 dp = vec2(p.x * 0.88 + p.y * 0.47, p.y * 0.88 - p.x * 0.47) + (vec2(A2.r, A2.a) - 0.5) * 26.0; vec4 Dr = texture2D(uD, dp * vec2(0.0048, 0.0085)), Dp = texture2D(uD, p * 0.0026 + 0.15);   // long drifts, and broad stretches with more or less of it
         float veg = Dr.a * 0.36 + A.a * 0.14 + A2.a * 0.2 + E.a * 0.12 + Dp.r * 0.18, tx = mix(0.55, smoothstep(0.25, 0.7, C.a * 0.35 + C.r * 0.25 + D.b * 0.4), near), keep = (1.0 - 0.75 * vBank) * (1.0 - mk.r) * (1.0 - smoothstep(0.992, 0.93, normalize(vG).y)) * (1.0 - mk.g);
-        soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.52, 0.40, veg) * 0.55);
-        soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.47, 0.60, veg) * keep * (0.42 + 0.5 * tx) * 0.62);
-        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.60, 0.69, veg + (B.a - 0.5) * 0.2) * 0.6 * keep * (0.4 + 0.45 * tx));
+        soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.57, 0.33, veg) * 0.5);
+        soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.42, 0.66, veg) * keep * (0.42 + 0.5 * tx) * 0.62);
+        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.55, 0.76, veg + (B.a - 0.5) * 0.2) * 0.6 * keep * (0.4 + 0.45 * tx));
         if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35 + (texture2D(uD, p * 0.019 + 0.3).a - 0.5) * 1.5 + (texture2D(uD, p * 0.057 + 0.6).r - 0.5) * 0.9; soil = mix(soil, vec3(0.43, 0.345, 0.165) * (0.7 + 0.5 * C.r), smoothstep(0.35, 0.62, md) * keep * 0.5);
           soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.34, 0.295, 0.135), clamp(0.6 * B.a + 1.6 * (texture2D(uD, p * 0.033).g - 0.35), 0.0, 1.0)) * (0.6 + 0.75 * C.r), smoothstep(0.50, 1.05, md) * keep * (0.58 + 0.3 * tx)); }
         // stones and crumbs lying on it (r50, w36)
@@ -97,13 +97,13 @@ export function groundMaterial({ era = 'today' } = {}) {
           gPave = smoothstep(0.45, 0.55, mk.g + (C.r - 0.5) * 0.2); soil = mix(soil, b, gPave); }
         diffuseColor.rgb = soil;`)
       .replace('#include <emissivemap_fragment>', `
-        if (uNight > 0.01) { float bx = max(max(abs(vW.x), abs(vW.z)) - 52.0, 0.0); totalEmissiveRadiance += diffuseColor.rgb * uNight * (vec3(0.055, 0.046, 0.040) + vec3(0.85, 0.46, 0.20) * mix(0.24, 0.34, uOld) * exp(-bx * 0.028)); }`)
+        if (uNight > 0.01) { float bx = max(max(abs(vW.x), abs(vW.z)) - 52.0, 0.0); totalEmissiveRadiance += diffuseColor.rgb * uNight * (vec3(0.055, 0.046, 0.040) + vec3(0.85, 0.46, 0.20) * mix(0.24, 0.52, uOld) * exp(-bx * 0.028)); }`)
       .replace('#include <normal_fragment_maps>', `
         { vec3 a = texture2D(uDN, p * 0.55).xyz * 2.0 - 1.0, b = texture2D(uDN, p * 2.1 + 0.11).xyz * 2.0 - 1.0, c2 = texture2D(uDN, p * 0.12).xyz * 2.0 - 1.0; vec2 n2 = (a.xy * 0.15 * gNear + b.xy * 0.26 * close + c2.xy * 0.2 + (texture2D(uDN, p.yx * 1.13 + 0.37).yx * 2.0 - 1.0) * 0.12 * gNear + (texture2D(uDN, p * 6.7 + 0.2).xy * 2.0 - 1.0) * 0.3 * (1.0 - smoothstep(3.0, 16.0, dist))) * (0.55 + 0.6 * gStone) * (1.0 - 0.7 * gPave) * (1.0 - smoothstep(60.0, 400.0, dist) * 0.8);
           vec3 wn = normalize(normalize(vG) + vec3(n2.x + gPb.x, 0.0, n2.y + gPb.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-14';
+  mat.customProgramCacheKey = () => 'cz-ground-15';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }
