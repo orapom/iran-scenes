@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** first version, corrected after an outside review (23 December 2026)
+- **State:** second pass (23 December 2026): the rock from near, the slot, the inside of the big cave, the stairs
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -30,7 +30,9 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 |---|---|---|
 | plan in numbers, heights | `site.js` | metres east and south of 29.6353 N, 51.6770 E; y = m above sea level − 900 |
 | the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
-| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 345 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
+| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 381 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
+| the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; not used at the opening viewpoint itself |
+| bed of the slot; gravel path | `slot-floor.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
 | rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
 | fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
 | valley floor and mountain; plain and ridges; town | `land.js`; `far.js`, `far-dem.js`; `town.js`, `town-data.js` | elevation tiles; OpenStreetMap streets, invented houses |
@@ -54,7 +56,8 @@ To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node ba
 `bake/make-town.mjs` make the elevation and town modules.
 
 ## Day and night
-Season: late March after rain, 2024 or later (the animal statues date from 2022). By day a broken grey-white sky. By night the lamps of
+Season: late March after rain, 2024 or later (the animal statues date from 2022). By day a broken grey-white sky; daylight enters the caves through their mouths (worked out in the rock's shader), and
+they look black from outside and open up to the eye inside. By night the lamps of
 the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
 violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly.
 
@@ -68,8 +71,9 @@ round planters, the small caves high in the north wall, writing on walls. The le
 Inferred:
 - the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the small window opens;
 - the back of the coffee-house hall;
+- the place and height of the ridge across the big cave's floor, and the heights of the metal stair's two bends;
 - the place of the geese pool;
-- the rock face of the narrow slot (seen only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
+- everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
   ("Upstream valley" on the map);
 - the crocodile among the pool's statues: read from its shape in one photo;
 - the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
@@ -79,12 +83,10 @@ Not built yet, grey on the map: the upstream valley, the ruined enclosure on the
 Left out: the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 headless on an Apple laptop shared with many other builds (load average 31-64), 2560×1600, the graphics card's own
-time, least of 110 frames in turn with frames in which the whole scene was hidden: opening view 6.3-6.4 ms by day, 7.6-7.7 ms by night, tunnel of
-lights 6.8 ms (8.0 in the first version). The hidden frames themselves read 2 ms at best and 5-8 ms at the middle, so other programs' work is in
-these numbers; the 6 ms goal is **not shown to be met**, by night it probably is not. To be measured again on a quiet machine. Dearest: the
-grove (1.3-2.3 ms) and the rock's surface (1-2 ms). The page starts in 1.3-2.5 s here, more under heavy load. The rock is a 2.5 MB script,
-about 1.7 MB packed.
+Measured 23 Dec 2026 headless on an Apple laptop shared with other builds (load average 15-20), 2560×1600, the graphics card's own time, the version
+before this pass and this one in turn, 40 rounds by day and 20 by night of 25 frames each, least value: opening view by day **5.9 ms** (before: 6.05), by night
+**7.0 ms** (before: 7.2). By night the 6 ms goal is not met. Near the rock 10 000-190 000 triangles are added by `rock-near.js`:
+inside the big cave, looking out, 6.6 ms (before: 6.0), in the middle of the slot 5.6 ms (before: 3.8), both by day. So the inside of the cave is over 6 ms too. The page is about 2.5 MB packed; its rock alone 1.85 MB.
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").

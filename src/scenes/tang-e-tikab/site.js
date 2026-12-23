@@ -65,6 +65,8 @@ export const DISCS = [[53.6, 3.1 + 2, 1.75], [47.3, 6.1, 1.25], [44.6, 5.2 + 1.4
 // the wide steps with round planters from the paved way up to the coffee-house terrace, between the cabins
 export const STEPS = { a: [36.8, 5.6], b: [46.2, 15], y0: 33.05, y1: 37, w: 3.8, n: 14 };
 export const onSteps = (x, z) => { const { a, b } = STEPS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, s = (x - a[0]) * dx + (z - a[1]) * dz, d = -(x - a[0]) * dz + (z - a[1]) * dx; return s > -0.4 && s < l && Math.abs(d) < STEPS.w / 2 + 0.3 ? [s / l, d] : null; };
+// the paved and planted levels are cut open for them, a hand wider than their side walls
+export const CUT_W = STEPS.w / 2 + 0.3;
 export const stepsY = (t) => STEPS.y0 + (STEPS.y1 - STEPS.y0) * Math.min(1, Math.max(0, Math.ceil(t * STEPS.n) / STEPS.n));
 
 // the gravel path along the foot of the plaza's north wall, from the top of the walk to the metal stair
@@ -90,7 +92,7 @@ export const TUNNEL = { a: [-147, 84], b: [-71, 47.5], w: 4.6, h: 3, y0: 14.15, 
 export const KIOSK = { x: -150, z: 74, y: 14.4 };
 
 // ---- the metal stair up to the big cave: [x, z, y]
-export const STAIR = [[62.5, -21, 33.9], [59, -28.5, 38.2], [48, -35.5, 42.4], [37.5, -44.2, 46]];
+export const STAIR = [[62.5, -21, 33.9], [59, -28.5, 39.3], [48, -35.5, 42.9], [37.5, -44.2, 46]];
 export const STAIR_W = 1.7;
 
 export const BOUNDS = [[-184, 82], [-184, 104], [-160, 104], [-118, 112], [-60, 96], [-20, 66], [20, 44], [47, 30], [66, 30], [80, 4], [110, -28], [150, -46], [196, -58], [213, -62], [217, -70], [212, -82], [198, -92], [180, -92], [143, -104], [108, -66], [70, -40], [48, -64], [20, -80], [-20, -124], [-46, -124], [-40, -86], [-6, -50], [-30, -36], [-66, -34], [-120, -26], [-160, -24]];

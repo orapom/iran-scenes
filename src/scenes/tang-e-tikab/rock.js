@@ -4,6 +4,7 @@ import { Group, Mesh, BufferGeometry, BufferAttribute, InterleavedBuffer, Interl
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { DATA, TABLE, PLANTS, Q, OFF, CHUNK } from './rock-data.js';
 import { build as rockMaterial } from './rock-material.js';
+import { nearRock } from './rock-near.js';
 
 export const meta = {
   id: 'tang-e-tikab/rock', name: { fa: 'سنگ تنگ', en: 'The gorge rock' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
@@ -14,7 +15,7 @@ await MeshoptDecoder.ready;
 const bytes = (b64) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64); const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
 
 export function build(ctx) {
-  const g = new Group(), mat = rockMaterial(ctx), D = bytes(DATA); let o = 0;
+  const g = new Group(), mat = rockMaterial(ctx), D = bytes(DATA), chunks = []; let o = 0;
   for (const [x, z, nv, ni, bv, bi] of TABLE) {
     const V = new Uint8Array(nv * 12), I = new Uint8Array(ni * 4);
     MeshoptDecoder.decodeVertexBuffer(V, nv, 12, D.subarray(o, o + bv)); o += bv; MeshoptDecoder.decodeIndexBuffer(I, ni, 4, D.subarray(o, o + bi)); o += bi;
@@ -26,8 +27,9 @@ export function build(ctx) {
     geo.setIndex(new BufferAttribute(nv < 65536 ? Uint16Array.from(new Uint32Array(I.buffer)) : new Uint32Array(I.buffer), 1));
     geo.boundingSphere = new Sphere(new Vector3(0, (lo + hi) / 2, 0), Math.hypot(CHUNK * 0.75, (hi - lo) / 2));
     const m = new Mesh(geo, mat); m.position.set(x + CHUNK / 2, 0, z + CHUNK / 2);   // at its middle, so near ones are drawn first
-    m.castShadow = m.receiveShadow = true; m.userData.chunk = [x, z]; g.add(m);
+    m.castShadow = m.receiveShadow = true; m.userData.chunk = [x, z]; g.add(m); chunks.push({ mesh: m, x: m.position.x, z: m.position.z, P, N: new Int8Array(V.buffer, 8), A: V, I: geo.index.array });
   }
+  if (!ctx.standalone) { const n = nearRock(ctx, chunks, innerWidth / Math.max(1, innerHeight) < 0.8); g.add(n); }
   return g;
 }
 

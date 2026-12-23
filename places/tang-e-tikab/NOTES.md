@@ -99,6 +99,18 @@ is 5 m from where one photo puts it; the satellite picture's place was kept.
 | Slope above it; upper cliff | about 40°; 15-20 m | the same |
 | Single holes | fifteen placed from their pixels (`bake/holes.mjs`); two more near the skyline miss our wall and are left out | the same |
 
+## Slot
+Known from above only (satellite picture: the two foot lines, 5-15 m apart; it rises from about y 36 at x 84 to about y 57 at x 215). Searched again on
+23 Dec 2026 for a picture from the ground (Persian and English, three searches): only pages about other gorges of the same or a like name.
+**Everything below is inference** from how such streams look in this limestone, not a fact about this gorge.
+
+| Thing | What we made | Ground for it |
+|---|---|---|
+| Bed | gravel, washed cobbles, silt banks, a channel that swings between the walls, stones and blocks at the walls' feet | a dry stream bed of the Zagros; no source here |
+| Walls | the lowest 4-7 m massive, scooped and polished; beds above | flood wear; the beds as in "Rock" |
+| Plants | oleander, wild almond, grasses, low herbs | kinds recorded near the town (research.md), none of them seen here |
+| End | a bend at x 214; the real gorge goes on | satellite |
+
 ## Big cave
 | Fact | Value | Source |
 |---|---|---|
@@ -106,6 +118,9 @@ is 5 m from where one photo puts it; the satellite picture's place was kept.
 | Height | about 9 m at the mouth, the hood above it higher to the east | nc-big-cave-people-stair.jpg |
 | Two halls behind the mouth, drip stone hanging between | main hall east, a smaller one west | tikab-cave-of-kazerun-1.jpg |
 | Depth | 96 m | 2017 local article; its shape past about 25 m is our inference |
+| Walls inside | pale tan, rough, flaked, with scoops; rust and soot in patches | cave.jpg |
+| Mouth seen from inside | a smooth eye shape between slanting, scooped sides that glow with the light from outside; low rough drip stone at its upper edge | nc-big-cave-inside-wide.webp |
+| Floor | rough; a dark ridge across it behind the light, with a gap in it. Its place (about 17 m in) and height (about 0.6 m) are our estimate (D) | nc-big-cave-inside-wide.webp |
 | Small window | through the west wall (place is our reading of cave.jpg) | cave.jpg |
 | Fallen blocks | a row along the lip, up to 3 m long | nc-big-cave-people-stair.jpg, cave-from-inside.jpg |
 
@@ -126,7 +141,7 @@ is 5 m from where one photo puts it; the satellite picture's place was kept.
 | Green cabin | about 7.6 x 4.6 m, logs, eaves about 2.6 m, arched windows with yellow bars, a low roof thick with pale moss and dry grass | mount-tange-tikab-of-kazerun-6.jpg |
 | Red cabin | about 5.2 x 4.2 m, one-slope board roof falling to the front, small square windows, pebbled base | the same |
 | Grill | brick piers, white hood | the same |
-| Metal stair | white tube rails, about 1.7 m wide, three flights | tikab-cave-of-kazerun-2.jpg |
+| Metal stair | white tube rails, about 1.7 m wide, three flights, open metal treads (painted rust-brown in an older photo, pale later: we take grey steel); it stands on posts over the rock. The heights of its two bends, 39.3 and 42.9, were raised on 23 Dec 2026 to clear the rock (D) | tikab-cave-of-kazerun-2.jpg, cave-entrance.jpg |
 | Pool | ring wall about 0.55 m high, heaps of rock with bird statues (two pelicans, two flamingos, two grey cranes) and, at the channel's mouth, a stone-coloured reptile with its head thrown up, by its shape a crocodile; channel between walls from the basin | tangetikabkazerun12.jpg |
 | Paving by the pool | fish-scale flags about 0.9 m wide with grass between | the same, taleghani-park-of-kazerun-8.jpg |
 | Waterfall | about 18 m from the lip to the basin over black tufa, a hollow behind the lower fall, statues of a wild goat and wild sheep on the ledge to its left | tangetikabkazerun1.jpg, -14.jpg, -16.jpg |

@@ -57,3 +57,17 @@ GPU (least; load 31-64): opening day 6.3-6.4, night 7.6-7.7, tunnel 6.8 ms. NOT 
 Codex: unavailable (not installed). No commit, no push. Server on 8402 stopped.
 PART A READY
 DONE
+02:19 pass 2 started (briefs/2026-12-23-pass2.md): read brief, review, spots, code
+02:25 before: opening view GPU least of 210 frames, old and new build in turn: day 6.2, night 8.5-9.2 (load 17-18); frames of the 14 spots kept in ../shots/p2-before
+02:26 searched the web for a ground photo of the upstream gorge (3 searches, Persian and English: only pages about other gorges of the same or a like name): none found, the slot stays inference
+02:33 step 1: wide steps cut open (floors, lawn, walls), rock cut back under the metal stair, block moved off it, grey treads, concrete foot; found on the way: every stone wall had its faces turned inside out (grey band, joints like holes at night): fixed; slot foot goes with the new stream bed; first bake of the new rock (123 s)
+02:56 STEP 1 READY
+02:56 the near rock decided after a trial on the slot wall and the cave wall: the baked mesh is divided and broken up in the page within 7.6 m of the visitor (rock-near.js), nothing downloaded; daylight through the cave mouths worked out in the shader; cave walls, drip stone, twin cave folds and west jamb shaped anew (three bakes)
+03:22 last bake: 380 000 triangles, 2055 KB before base64; ray test: open ground 38 402 points, 0 without a surface; caves 7 503 points with a hollow, 1 without a floor (-27.5, -102.5), 23 at the walls solid in the mesh, 94 without a roof (the strip where the hood ends, as before: 101); site map check clean
+03:49 cause of the torn wall feet found: the bake threw away wall triangles whose nearest column was plain ground; fixed in bake-rock.mjs, last bake 380 767 triangles, 2059 KB
+04:33 GPU, old and new build in turn, 40 and 20 rounds, least: day 6.09 old, 6.03 new; night 7.19 old, 7.02 new (load 11-26); page 2.5 MB gzipped; walks with real keys: gate to pool 124 m, metal stair to big cave 60 m, plaza to twin cave 48 m, up the wide steps 20 m, no stop, no console errors
+04:50 near relief made lighter after measuring: inside the big cave 7.4 to 6.6 ms (6.0 before the pass), slot 5.6 ms (3.8 before), by day
+FOR THE COORDINATOR: every chunk is fetched twice at start (performance entries: 147, the 2.9 MB one twice; not measured on the build before this pass); harmless where the server allows caching, double the download where it does not.
+FOR THE COORDINATOR: publish needs no shared files; new part files: rock-near, slot-floor, bed-material, gravel-path, shrub-oleander. Not committed, not pushed.
+04:51 old frames, builds and the server removed; kept: ../shots/score-2026-12-23 (before) and ../shots/after.jpg
+PASS 2 DONE

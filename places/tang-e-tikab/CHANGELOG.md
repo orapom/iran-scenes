@@ -2,6 +2,28 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 2, the rock from near, the slot, the inside of the big cave, the stairs
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores.md` opened this pass; the scores after it are the orchestrator's.
+- **The rock from near** (slot, both caves, west jamb): knife edges, flat facets and stretched texture had three causes: the baked mesh is made for eight metres
+  and more, the shader showed its flat faces on purpose, and the texture's direction came from smoothed normals that did not fit the faces. Now the mesh is
+  divided and broken up in the page round the visitor (`rock-near.js`), the shader uses smooth normals near, and the texture follows the real faces.
+- **Slot:** a stream bed of gravel, cobbles, silt, blocks, oleander, almond and herbs instead of the bare green sheet; massive, scooped lower walls, beds above.
+  All inference: no photo from the ground was found (NOTES.md, "Slot").
+- **Big cave inside:** daylight from the mouth on walls and floor; pale, flaked, scooped walls; the mouth an eye shape with a low curtain of drip
+  stone instead of a row of teeth; the ridge across the floor. The west jamb breaks into upright faces instead of lumps.
+- **Twin cave:** pillar and jambs in folds, wider at the foot, massive rock round them.
+- **Stairs:** the wide steps are cut open through terrace, lawn and walls; no rock on the metal stair, which has grey steel treads, a concrete foot and a
+  gravel path before it (also on the site map).
+- **Two old faults found on the way:** all stone walls were turned inside out (hence the grey band above the brick and the joints like black holes at
+  night); the bake threw away wall triangles beside plain ground (hence the torn feet of the walls).
+- **Done differently:** relief made in the page from the baked mesh instead of a finer bake: a finer bake of the slot alone cost 600 KB, this costs none. Old and new
+  version timed in turn in one browser: differences of 0.1 ms can be read on a busy machine.
+- **Checked:** ray test (38 402 points of open ground, none without a surface; caves: 1 of 7 503 without a floor, at a wall); five walks with real keys, gate to
+  pool, metal stair to big cave, plaza to twin cave, up the wide steps, slot to its end; day, night, desktop, phone; console clean.
+- **Left:** a few thin spikes and dark notches high on the slot's walls; the boulders of the slot are smoother than broken limestone; the high slot walls
+  still show even courses; the hood over the big cave and the second hollow beside it (review, "big-cave-outside") are untouched; from the photo's own
+  camera the metal stair still shows where the photo has none; planters with flowers on the steps; grass tufts too solid.
+
 ## 2026-12-23: fixes after the outside review, before the first publish
 - **Reviewed by:** an independent reviewer that had not built the scene (`reviews/2026-12-22-opus-review.md`: four blockers, fifteen
   findings). Codex: unavailable (not installed on this machine); the next pass must try again.

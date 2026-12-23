@@ -1,0 +1,63 @@
+part,spot,x,y,z,yaw,pitch,fov,time_of_day,photo
+opening-rock,photo-14mm,32.6,48.6,-52.8,-3.1556,-0.0803,85.6,day,tange-tikab-of-kazerun-1.jpg
+opening-rock,floor-2m,30,48.10,-49.5,-3.5779,-0.5585,56,day,tange-tikab-of-kazerun-1.jpg
+opening-rock,jamb-4m,26,48.25,-47.5,-4.5728,0.1396,60,day,tange-tikab-of-kazerun-1.jpg
+slot,entry,86,38.36,-25.5,-0.8727,0.1745,60,day,none (satellite only); rock as mount-tange-tikab-of-kazerun-3.jpg
+slot,middle,121,44.05,-54.5,-1.0472,0.2094,60,day,none (satellite only); rock as nc-pool-rock-close.webp
+slot,wall-3m,121,44.05,-54.5,-2.6180,0.1396,60,day,none (satellite only); rock as nc-pool-rock-close.webp
+big-cave-outside,photo-plaza,31.4,40.5,5.1,-6.1104,0.2304,54.9,day,tikab-cave-of-kazerun-2.jpg
+big-cave-outside,from-below,50,34.78,-19.5,-5.4978,0.3491,60,day,nc-big-cave-people-stair.jpg
+big-cave-outside,mouth-5m,37.2,47.65,-44.6,-4.8869,0.1745,65,day,tikab-cave-of-kazerun-1.jpg
+big-cave-outside,photo-plaza-night,31.4,40.5,5.1,-6.1104,0.2304,54.9,night,nc-night-2018-parking-cliff.jpg
+big-cave-inside,looking-out,7.5,49.62,-57.5,-2.3736,0.0349,65,day,nc-big-cave-inside-wide.webp
+big-cave-inside,west-hall,7.2,49.52,-42.1,-2.3632,-0.1309,56,day,cave-from-inside.jpg
+big-cave-inside,wall-3m,9,49.82,-55,-3.9444,0.1396,60,day,cave.jpg
+big-cave-inside,looking-out-night,7.5,49.62,-57.5,-2.3736,0.0349,65,night,none (no night photo inside)
+twin-cave,photo-77mm,33.6,51.2,-53,-2.9007,-0.1606,19.1,day,mount-tange-tikab-of-kazerun-6.jpg
+twin-cave,front-5m,49,37.75,14,-2.8798,0.3142,65,day,mount-tange-tikab-of-kazerun-6.jpg
+twin-cave,front-5m-night,49,37.75,14,-2.8798,0.3142,65,night,mount-tange-tikab-of-kazerun.jpg
+twin-cave,looking-out,58,39.18,23.5,-5.9341,0.0873,56,day,nc-view-out-teahouse-cave.webp
+waterfall,court,-42,25.86,10.6,-5.9341,0.3840,60,day,tangetikabkazerun1.jpg
+waterfall,ledge,-46.5,25.83,7.4,-6.2308,0.3142,38,day,tangetikabkazerun14.jpg
+waterfall,court-night,-38,24.35,26,-5.9341,0.1745,60,night,taleghani-park-of-kazerun-8.jpg
+pool-basin,photo-pool,-40,25.74,15,-3.5779,-0.1396,56,day,tangetikabkazerun12.jpg
+pool-basin,ring-3m,-41.2,24.35,38,-5.0615,-0.1745,60,day,tangetikabkazerun12.jpg
+pool-basin,pool-night,-55,24.35,50,-0.1396,0.0524,56,night,mount-tange-tikab-1.jpg
+pool-basin,geese-pool,65,36.35,2.6,-1.7453,0.0698,60,day,nc-pool-rock-curtain.webp
+pool-basin,geese-pool-night,65,36.35,2.6,-1.7453,0.0698,60,night,tange-tikab-park-of-kazerun.jpg
+walk-and-bridge,photo-48mm,52,43.0,-33,-3.9095,0.0052,30.3,day,tange-tikab-of-kazerun.jpg
+walk-and-bridge,walk-near,5,28.92,12.5,-3.8746,-0.1396,56,day,mount-tange-tikab-of-kazerun-2.jpg
+walk-and-bridge,bridge-4m,-4.5,27.70,20,-3.8746,0.0349,60,day,mount-tange-tikab-of-kazerun-2.jpg
+plaza-terrace,photo-clouds,58,40.53,-30,-3.9270,-0.1222,50,day,nc-terrace-cabins-clouds.webp
+plaza-terrace,paving-3m,46,34.48,-9,-3.5779,-0.2443,60,day,mount-tange-tikab-of-kazerun-3.jpg
+plaza-terrace,lawn,45,34.95,2,-2.0944,0.0000,60,day,mount-tange-tikab-of-kazerun-6.jpg
+plaza-terrace,plaza-night,60,34.63,-12,-3.7525,0.0349,60,night,nc-night-2018-parking-cliff.jpg
+stairs,metal-stair,61.6,34.42,-17.4,-6.0214,0.2443,60,day,cave-entrance.jpg
+stairs,wide-steps,35.2,34.47,4,-2.3562,0.0698,60,day,tangetikabkazerun4.jpg
+stairs,wide-steps-night,35.2,34.47,4,-2.3562,0.0698,60,night,tangetikabkazerun4.jpg
+coffee-house,hall,52,39.18,27,-3.4907,0.1047,65,day,tangetikabkazerun2.jpg
+coffee-house,hall-night,52,39.18,27,-3.4907,0.1047,65,night,tangetikabkazerun2.jpg
+coffee-house,hall-in-night,50.5,39.18,25,-2.1817,0.0698,65,night,tangetikabkazerun3.jpg
+coffee-house,red-cabin,43,37.24,11,-3.7525,0.0698,60,day,mount-tange-tikab-of-kazerun-6.jpg
+gate,forecourt,-168,15.58,95,-1.1170,0.1396,50,day,tange-tikab-of-kazerun-3.jpg
+gate,plaque-5m,-158,15.57,89.4,-1.1170,0.5236,40,day,theentranceoftaleghanipark3.jpg
+gate,forecourt-night,-168,15.58,95,-1.1170,0.1396,50,night,none (no night photo of the gate)
+light-tunnel,inside,-144,16.12,82.6,-1.1170,-0.0349,65,day,entrance-of-taleghani-park-2.jpg
+light-tunnel,inside-night,-144,16.12,82.6,-1.1170,-0.0349,65,night,entrance-of-taleghani-park-2.jpg
+trees-and-grove,grove,-95,20.23,28,-1.2217,0.1047,60,day,tangetikabkazerun12.jpg
+trees-and-grove,tree-3m,-60,26.16,10,-5.2360,0.1745,60,day,taleghani-park-of-kazerun.jpg
+trees-and-grove,grove-night,-95,20.23,28,-1.2217,0.1047,60,night,taleghani-park-of-kazerun-1.jpg
+people-and-birds,pair-3m,56.6,34.89,-4.6,-3.5779,-0.0698,45,day,nc-big-cave-people-stair.jpg
+people-and-birds,court-pair,-36.4,24.35,29.6,-0.7854,-0.0698,45,day,mount-tange-tikab-of-kazerun-4.jpg
+people-and-birds,plaza-night,51,34.77,-5,-1.3090,-0.0349,50,night,nc-night-2018-parking-cliff.jpg
+people-and-birds,geese,65,36.35,2.6,-1.6930,-0.1222,32,day,nc-pool-ducks.webp
+town-and-far-land,photo-24mm,22.9,47.9,-48,-3.5901,-0.1623,56.8,day,mount-tange-tikab-of-kazerun-5.jpg
+town-and-far-land,tele,52,43,-33,-3.9444,0.0175,15,day,tange-tikab-park-of-kazerun-2.jpg
+town-and-far-land,tele-night,52,43,-33,-3.9444,0.0175,15,night,none (no night photo of the town from here)
+night-sky-and-lamps,sky,31,48.6,-51.5,-3.5779,0.4189,70,night,none (sky by almanac)
+night-sky-and-lamps,cabin-lanterns,42.5,36.35,7,-2.3562,0.0698,60,night,tangetikabkazerun17.jpg
+night-sky-and-lamps,mast,-31,25.60,51,-0.8203,0.6632,65,night,taleghani-park-of-kazerun-8.jpg
+whole,opening-day,31,48.6,-51.5,-3.2987,-0.0803,56,day,tange-tikab-of-kazerun-1.jpg
+whole,opening-night,31,48.6,-51.5,-3.2987,-0.0803,56,night,nc-night-2018-parking-cliff.jpg
+whole,opening-phone-day,31,48.6,-51.5,-3.0020,-0.0960,56,day,mount-tange-tikab-of-kazerun-3.jpg
+whole,above,40,75,-20,-3.7525,-0.3491,60,day,nc-terrace-cabins-clouds.webp

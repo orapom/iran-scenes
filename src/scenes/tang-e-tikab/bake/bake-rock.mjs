@@ -22,8 +22,8 @@ function cellOf(cx, cz) {
   if (cx > 38 && cx < 70 && cz > 8 && cz < 36) return [0.25, 0.09];        // the twin cave
   if (cx > 14 && cx < 96 && cz > -8 && cz < 40) return [0.34, 0.15];
   if (cx > -70 && cx < -20 && cz > -44 && cz < 4) return [0.36, 0.16];
+  if (cx > 82 && cz > -112 && cz < -8) return [0.4, 0.15];                // the slot
   if (cx > -40 && cx < 170 && cz > -50 && cz < 88 - Math.max(0, cx - 100) * 0.5) return [0.5, cz > 62 || cx > 120 ? 0.42 : 0.33];
-  if (cx > 90 && cz > -112 && cz < -40) return [0.5, 0.2];
   if (cx < -30 && cz > 56) return [0.7, 0.5];
   return [0.8, 0.75];
 }
@@ -65,9 +65,9 @@ for (let X = R.x0; X < R.x1; X += CH) for (let Z = R.z0; Z < R.z1; Z += CH) {
   for (let t = 0; t < I.length; t += 3) { const a = find(I[t]); par[find(I[t + 1])] = a; par[find(I[t + 2])] = a; }
   const cnt = new Map(); for (let t = 0; t < I.length; t += 3) { const a = find(I[t]); cnt.set(a, (cnt.get(a) || 0) + 1); }
   // small pieces: loose crumbs, unless they are a corner of a surface that goes on in the next chunk
-  const edge = new Set(), high = new Map(), low = new Map(), M = 2.6 * st; for (let t = 0; t < I.length; t++) { const a = I[t] * 3, f = find(I[t]); if (P[a] < X + M || P[a] > X + CH - M || P[a + 2] < Z + M || P[a + 2] > Z + CH - M) edge.add(f); const i = Math.min(n - 1, Math.round((P[a] - x0) / st)), k = Math.min(n - 1, Math.round((P[a + 2] - z0) / st)); high.set(f, Math.max(high.get(f) ?? -99, -Math.abs(P[a + 1] - cols[k * n + i].H), P[a + 1] - cols[k * n + i].H)); low.set(f, Math.min(low.get(f) ?? 99, P[a + 1] - cols[k * n + i].H)); }
-  const loose = new Set(); for (const [f, q] of cnt) if (!edge.has(f) ? q < 1500 : (q < 700 && low.get(f) > 0.25)) loose.add(f);
-  const keep = []; for (let t = 0; t < I.length; t += 3) { if (loose.has(find(I[t]))) continue; const bare = (v) => { const a = v * 3, i = Math.round((P[a] - x0) / st), k = Math.round((P[a + 2] - z0) / st); return cols[Math.min(n - 1, k) * n + Math.min(n - 1, i)].rock < 0.02 && !BLOCKS.some((b) => Math.hypot(P[a] - b[0], P[a + 2] - b[1]) < b[3] + 1.2); }; if (bare(I[t]) && bare(I[t + 1]) && bare(I[t + 2])) continue; keep.push(I[t], I[t + 1], I[t + 2]); }
+  const edge = new Set(), M = 2.6 * st; for (let t = 0; t < I.length; t++) { const a = I[t] * 3, f = find(I[t]); if (P[a] < X + M || P[a] > X + CH - M || P[a + 2] < Z + M || P[a + 2] > Z + CH - M) edge.add(f); }
+  const loose = new Set(); for (const [f, q] of cnt) if (!edge.has(f) && q < 1500) loose.add(f);   // a small piece at the rim may be the corner of a wall that goes on in the next chunk: judged below, over all of them
+  const keep = []; for (let t = 0; t < I.length; t += 3) { if (loose.has(find(I[t]))) continue; const bare = (v) => { const a = v * 3, i = Math.round((P[a] - x0) / st), k = Math.round((P[a + 2] - z0) / st); for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) if (cols[Math.max(0, Math.min(n - 1, k + e)) * n + Math.max(0, Math.min(n - 1, i + f))].rock >= 0.02) return false; return !BLOCKS.some((b) => Math.hypot(P[a] - b[0], P[a + 2] - b[1]) < b[3] + 1.2); }; if (bare(I[t]) && bare(I[t + 1]) && bare(I[t + 2])) continue; keep.push(I[t], I[t + 1], I[t + 2]); }
   if (!keep.length) continue;
   const pos = new Float32Array(P), scale = S.getScale(pos, 3), at3 = new Float32Array(P.length);
   for (let t = 0; t < keep.length; t += 3) { const A = keep[t] * 3, B1 = keep[t + 1] * 3, C1 = keep[t + 2] * 3, a = P[B1] - P[A], d = P[B1 + 1] - P[A + 1], e = P[B1 + 2] - P[A + 2], f = P[C1] - P[A], g1 = P[C1 + 1] - P[A + 1], h = P[C1 + 2] - P[A + 2], m = [d * h - e * g1, e * f - a * h, a * g1 - d * f]; for (const q of [A, B1, C1]) for (let k = 0; k < 3; k++) at3[q + k] += m[k]; }

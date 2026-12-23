@@ -1,0 +1,19 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T02:18,5ca868e,1,after,opening-rock,today,6,6,95,claude-opus-5-6,new,code,,jamb inside is melted round lumps
+2026-12-23T02:18,5ca868e,1,after,slot,today,4,4,60,claude-opus-5-6,new,code,,floor mesh torn at the wall foot
+2026-12-23T02:18,5ca868e,1,after,big-cave-outside,today,5.5,5.5,90,claude-opus-5-6,new,code,,hood and mouth shape wrong: saddle above and a false second hole
+2026-12-23T02:18,5ca868e,1,after,big-cave-inside,today,4.5,4.5,70,claude-opus-5-6,new,code,,walls are smooth lumps and flat facets almost black by day
+2026-12-23T02:18,5ca868e,1,after,twin-cave,today,5.5,6,85,claude-opus-5-6,new,code,,pillar and jambs break into sharp facets at 5 m
+2026-12-23T02:18,5ca868e,1,after,waterfall,today,5,5,85,claude-opus-5-6,new,code,,water is flat white ribbons on a sharp-edged black patch
+2026-12-23T02:18,5ca868e,1,after,pool-basin,today,5,5.5,80,claude-opus-5-6,new,code,,geese pool rock has no curtains streaks or hollow
+2026-12-23T02:18,5ca868e,1,after,walk-and-bridge,today,5,6,85,claude-opus-5-6,new,code,,walls and slabs clean and new without wear weeds or railings
+2026-12-23T02:18,5ca868e,1,after,plaza-terrace,today,5,5.5,80,claude-opus-5-6,new,code,,paving flat and spotless with a hard-edged sand-coloured sheet
+2026-12-23T02:18,5ca868e,1,after,stairs,today,4.5,4.5,75,claude-opus-5-6,new,code,,terrace wall and lawn strip cross right over the wide steps
+2026-12-23T02:18,5ca868e,1,after,coffee-house,today,5,5,70,claude-opus-5-6,new,code,,wide empty box of a hall instead of the narrow folded cave
+2026-12-23T02:18,5ca868e,1,after,gate,today,5.5,6,90,claude-opus-5-6,new,code,,rough mottled brick instead of thin smooth courses
+2026-12-23T02:18,5ca868e,1,after,light-tunnel,today,6,6,90,claude-opus-5-6,new,code,,bulbs do not glow and the paving is flat and too even
+2026-12-23T02:18,5ca868e,1,after,trees-and-grove,today,5,5,75,claude-opus-5-6,new,code,,leaves are visible flat cards and trunks bare poles
+2026-12-23T02:18,5ca868e,1,after,people-and-birds,today,5,4.5,60,claude-opus-5-6,new,code,,people at 3 m are smooth dolls without folds or faces
+2026-12-23T02:18,5ca868e,1,after,town-and-far-land,today,5.5,6,75,claude-opus-5-6,new,code,,ridge is soft regular folds and houses equal boxes
+2026-12-23T02:18,5ca868e,1,after,night-sky-and-lamps,today,5,5,80,claude-opus-5-6,new,code,,even flat floodlight instead of strong pools of colour
+2026-12-23T02:18,5ca868e,1,after,whole,today,5.5,5.5,80,claude-opus-5-6,new,code,,rock slope is one repeated slab pattern

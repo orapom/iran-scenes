@@ -1,13 +1,13 @@
 // What every material of the gorge shares: time, night, the lamps (a short list lit in the shader, so no three.js light is
 // switched on and off), the wind, and the detail texture drawn once on the graphics card.
-import { Color, Vector3, Vector4, Frustum, Matrix4, Sphere } from 'three';
+import { Color, Vector2, Vector3, Vector4, Frustum, Matrix4, Sphere } from 'three';
 import { rockTexture } from './rock-texture.js';
 
 export const LAMPS = 16;
 export const U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uLampOn: { value: 0 }, uWind: { value: 1 },
   uSunDir: { value: new Vector3(0.4, 0.7, 0.5).normalize() }, uSunCol: { value: new Color(1, 1, 1) },
-  uGlow: { value: new Vector3() }, uLampN: { value: LAMPS }, uTile: { value: null }, uBeds: { value: null }, uWet: { value: 0.35 },
+  uGlow: { value: new Vector3() }, uLampN: { value: LAMPS }, uTile: { value: null }, uBeds: { value: null }, uWet: { value: 0.35 }, uNear: { value: new Vector2(4, 7) },
   uLampP: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -999, 0, 1)) },    // place, reach
   uLampC: { value: Array.from({ length: LAMPS }, () => new Vector3()) },                  // colour x strength
   uLampD: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -1, 0, -2)) },      // where it points, cosine of its edge (-2: all round)

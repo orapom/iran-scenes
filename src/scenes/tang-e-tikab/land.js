@@ -48,8 +48,8 @@ export function build(ctx) {
   const inB = (x, z, m) => x > BAKE.x0 + m && x < BAKE.x1 - m && z > BAKE.z0 + m && z < BAKE.z1 - m;
   const hill = (x, z) => { const near = x > -260 && x < 300 && z > -160 && z < 200, y = near ? baseHeight(x, z) : dem(x, z), r = smooth(17, 30, y); return [y + r * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
   const Y = (x, z) => { if (x < BAKE.x0 + 4) { const h = hill(x, z), b = surface(x, z, c).H, w = smooth(BAKE.x0 + 1, BAKE.x0 - 12, x); return [Math.min(b, c.rock > 0.01 ? 1e9 : b) + w * (h[0] - baseHeight(x, z)) - smooth(BAKE.x0 - 1, BAKE.x0 + 4, x) * 1.2 * c.rock, c.rock]; } surface(x, z, c); return [Math.min(c.H, floorY(x, z) + (c.rock > 0.01 ? 0.1 : 20)) + (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4) + 0.3 * smooth(0, 0.4, c.rock) - (c.dS > 1.6 || c.dN > 1.6 ? 0.9 : 0), Math.max(c.rock, x > 20 && x < 66 && z < 0 && z > -26 ? 0.62 * smooth(4.5, 2, Math.abs(onLine(GRAVEL, x, z, gv).d)) : 0)]; }, gv = {};
-  const floor = sheet(-190, -30, 272, 172, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4), slot = sheet(80, -106, 164, 98, 1, (x, z) => { const q = Y(x, z); return [q[0], Math.max(q[1], 0.45 + 0.5 * smooth(-0.3, 0.4, vn3(x * 0.3, 8, z * 0.3)))]; }, (x, z) => c.dS < 2.5 && c.dN < 2.5);
+  const floor = sheet(-190, -30, 272, 172, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4);
   const outer = sheet(-640, -700, 186, 156, 8, hill, (x, z) => !inB(x, z, 6) && !(x > -190 && x < -120 && z > -30 && z < 140));
-  for (const q of [floor, slot, outer]) { const m = new Mesh(q, mat); m.receiveShadow = true; m.renderOrder = 0.5; g.add(m); }
+  for (const q of [floor, outer]) { const m = new Mesh(q, mat); m.receiveShadow = true; m.renderOrder = 0.5; g.add(m); }
   g.children[0].name = 'floor'; return g;
 }

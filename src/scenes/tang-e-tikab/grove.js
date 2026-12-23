@@ -4,9 +4,9 @@ import { Group, InstancedMesh, Matrix4, Quaternion, Vector3, Euler, Color } from
 import { foliage } from './foliage.js';
 import { bark } from './plant-parts.js';
 import { levels } from './tree-kit.js';
-import { groundY, surface, column, padY, onLine, caveAt } from './field.js';
+import { groundY, inPoly, surface, column, padY, onLine, caveAt } from './field.js';
 import { inTunnel } from './light-tunnel.js';
-import { WALK, POOL, EYE, MAST, GATE, KIOSK, FALL, onSteps } from './site.js';
+import { WALK, POOL, EYE, MAST, GATE, KIOSK, FALL, onSteps, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y } from './site.js';
 import * as pepper from './tree-pepper.js';
 import * as grey from './tree-grey.js';
 import * as euca from './tree-eucalyptus.js';
@@ -40,7 +40,7 @@ export function places(rng) {
   // bushes on the apron under the big cave, and on the waterfall's ledges
   for (let i = 0, n = 0; i < 2500 && n < 95; i++) { const x = -6 + r() * 72, z = -50 + r() * 42; column(x, z, c); if (c.H > 46.5 || c.H < 32 || c.rock < 0.8 || c.k < 0.5 || padY(x, z) !== undefined || Math.hypot(x - EYE.x, z - EYE.z) < 11 || (x > 44 && z < -22 && z > -34)) continue; put(r() < 0.75 ? 'almond' : 'grey', x, z, 0.2 + r() * 0.34); n++; }
   for (let i = 0, n = 0; i < 1500 && n < 26; i++) { const x = -60 + r() * 25, z = -30 + r() * 18, y = groundY(x, z); if (y < 27 || Math.abs(x + 47.6) < 1.4 || Math.abs(groundY(x + 0.4, z) - y) + Math.abs(groundY(x, z + 0.4) - y) > 0.9) continue; put(['almond', 'pepper', 'grey'][n % 3], x, z, n % 3 ? 0.28 + r() * 0.35 : 0.4 + r() * 0.5); n++; }
-  const O = L.filter((t) => caveAt(t.x, t.z) === null); for (const t of O) t.y = groundY(t.x, t.z); return O;
+  const O = L.filter((t) => caveAt(t.x, t.z) === null); for (const t of O) t.y = (inPoly(LAWN, t.x, t.z) ? LAWN_Y : inPoly(TERRACE, t.x, t.z) ? TERRACE_Y : inPoly(RED_PAD, t.x, t.z) ? RED_Y : 0.12 + groundY(t.x, t.z)) - 0.12; return O;   // on the terraces the ground's own mesh lies lower beside the wide steps
 }
 export function build(ctx) {
   const g = new Group(), T = places(ctx.rng), leaf = foliage(ctx), wood = bark(ctx), sets = [], c = new Color(), M = new Matrix4(), Q = new Quaternion(), E = new Euler(), P = new Vector3(), S = new Vector3();

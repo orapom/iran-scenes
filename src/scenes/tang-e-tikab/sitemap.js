@@ -1,6 +1,6 @@
 // The site map of the gorge (src/lib/sitemap/README.md): the park, both caves and the slot, north up; the parts come from
 // site.js, so the map moves with the scene. Streets: OpenStreetMap. Update the `built` flags every pass.
-import { STEPS, PLAZA, LAWN, TERRACE, RED_PAD, COURT, ROAD, WALK, WALK_W, STAIR, STAIR_W, POOL, BASIN, CHANNEL, CABIN_GREEN, CABIN_RED, GATE, TUNNEL, KIOSK, MAST, BRIDGE, MOUTH, HALL, SIDE, TWIN, EYE, plazaY, LAWN_Y, TERRACE_Y, RED_Y, CAFE_Y } from './site.js';
+import { STEPS, PLAZA, LAWN, TERRACE, RED_PAD, COURT, ROAD, WALK, WALK_W, STAIR, STAIR_W, POOL, BASIN, CHANNEL, CABIN_GREEN, CABIN_RED, GATE, TUNNEL, KIOSK, MAST, BRIDGE, MOUTH, HALL, SIDE, TWIN, EYE, GRAVEL, plazaY, LAWN_Y, TERRACE_Y, RED_Y, CAFE_Y } from './site.js';
 import { offset } from './kit.js';
 import { baseHeight } from './field.js';
 import { CPOOL } from './cave-pool.js';
@@ -38,15 +38,27 @@ add('cabin-green', 'کلبهٔ بام سبز', 'Log cabin, green roof', 'buildin
 add('cabin-red', 'کلبهٔ بام سرخ', 'Log cabin, red roof', 'building', box(CABIN_RED, CABIN_RED.w, CABIN_RED.d), go(41.6, 12.4, 200, 4), { ...part('cabin-red'), h: 2.6, roof: 'gable', fill: '#7b4d40' });
 add('twin-cave', 'غار دودهانه (قهوه‌خانه)', 'Twin-mouthed cave (coffee house)', 'area', [twin(-6, -1), twin(5, -1), twin(9, 6), twin(12, 13), twin(6, 18), twin(-5, 18), twin(-10, 12), twin(-9, 5)], go(...twin(-3, 7), 200, 6), { ...part('twin-cave'), fill: '#8a6a48' });
 add('geese-pool', 'حوض غازها', 'Geese pool under the overhang', 'water', CPOOL.area, go(65, 2.6, 100, 4), part('cave-pool'));
+add('gravel', 'راه شنی', 'Gravel path', 'path', band(GRAVEL, 2.4), go(45, -19.6, 95, 0), part('gravel-path'));
 add('stair', 'پلکان فلزی', 'Metal stair to the cave', 'stair', band(STAIR, STAIR_W), go(61.6, -17.4, 345, 14), part('stair'));
 add('cave-lip', 'آستانهٔ غار (دید آغاز)', 'Lip of the cave (the opening view)', 'terrace', [[13, -30], [22, -34], [31, -44], [38, -46], [35, -53], [23, -41.5]], go(29.6, -48.6, EYE.bearing, EYE.pitch), part('boulders'));
 add('big-cave', 'غار تیکاب', 'Tikab cave', 'area', cave(HALL), go(15, -48, 136, 4), { ...part('rock'), fill: '#8a6a48' });
 add('side-hall', 'شاخهٔ کوچک غار', 'Side hall of the cave', 'area', cave(SIDE), go(9, -42, 136, 4), { ...part('rock'), fill: '#8a6a48' });
 add('slot', 'تنگهٔ باریک', 'The narrow slot', 'path', [[76, -20], [84, -21.5], [96, -36], [111, -51], [130, -61], [150, -66], [172, -70], [200, -74], [214, -73], [218, -69], [221, -73], [212, -79], [200, -79.5], [180, -77], [160, -76], [147, -80], [130, -64], [112, -54], [95, -40], [80, -24]], go(92, -30.4, 50, 8), part('rock'));
 // known, not built yet
-add('upstream', 'درهٔ بالادست', 'Upstream valley', 'area', [[222, -69], [240, -66], [300, -60], [360, -76], [420, -70], [420, -92], [360, -100], [300, -86], [240, -84], [222, -74]], null);
-add('ruin', 'محوطهٔ ویران (احتمالاً قلعه دختر)', 'Ruined enclosure (probably Qal‘eh Dokhtar)', 'area', [[270, 96], [300, 88], [345, 92], [350, 110], [440, 104], [462, 130], [440, 160], [360, 164], [345, 158], [290, 160], [268, 140]], null);
+add('upstream', 'درهٔ بالادست', 'Upstream valley', 'area', [[222, -69], [240, -72], [262, -84], [300, -80], [326, -98], [372, -112], [400, -140], [394, -152], [364, -124], [318, -112], [296, -94], [262, -98], [236, -84], [222, -76]], null);
+add('side-ravine', 'آبراههٔ جنوبی بالادست', 'Southern side ravine', 'area', [[236, -72], [258, -64], [286, -26], [292, 0], [310, 20], [372, 24], [430, 44], [430, 52], [368, 32], [304, 30], [280, 4], [270, -28], [244, -58]], null);
+add('ruin', 'محوطهٔ ویران (احتمالاً قلعه دختر)', 'Ruined enclosure (possibly Qal‘eh Dokhtar)', 'area', [[335, 92], [356, 72], [408, 84], [450, 84], [450, 100], [440, 126], [408, 154], [390, 160], [378, 154]], null);
 add('salman-park', 'پارک سلمان', 'Salman Park', 'park', [[-111, 171], [42, 405], [-106, 522], [-230, 419], [-162, 351], [-232, 286]], null);
+add('car-park', 'پارکینگ پارک طالقانی', 'Car park of Taleghani Park', 'court', [[-252, -30], [-240, -34], [-204, 4], [-186, 38], [-164, 82], [-180, 90], [-212, 46], [-196, 28]], null);
+add('boulevard-end', 'پایان بولوار آبشار', 'End of Abshar Boulevard', 'path', [[-232, 42], [-222, 40], [-180, 90], [-130, 160], [-138, 176], [-150, 164]], null);
+add('promenade', 'پیاده‌راه بولوار آبشار', 'Promenade of Abshar Boulevard', 'path', [[-544, -346], [-528, -352], [-330, -132], [-222, 32], [-240, 44], [-346, -122]], null);
+add('playground', 'زمین بازی', 'Playground', 'court', [[-192, 1], [-180, -5], [-170, 6], [-172, 22], [-184, 20]], null);
+add('grove-clearing', 'گردی میان باغ', 'Round clearing in the grove', 'garden', [[-152, 6], [-140, 4], [-132, 14], [-134, 26], [-146, 30], [-155, 20]], null);
+add('south-path', 'راه و سکوهای پای دیوار جنوبی', 'Path and platforms under the south wall', 'path', [[-6, 41], [-2, 46], [-22, 61], [-36, 72], [-54, 90], [-72, 106], [-112, 138], [-116, 132], [-74, 98], [-52, 80], [-34, 62], [-22, 54]], null);
+add('south-garden', 'چمن و بنای کوچک جنوب سردر', 'South lawn with a small building', 'garden', [[-128, 110], [-112, 104], [-96, 112], [-104, 134], [-128, 136]], null);
+add('south-square', 'میدانچهٔ حوض گرد (ورودی جنوبی)', 'Square with a round basin (south entrance)', 'court', [[-130, 146], [-108, 146], [-96, 158], [-62, 196], [-82, 212], [-130, 178]], null);
+add('west-park-south', 'پارک طالقانی، باریکهٔ پای کوه', 'Taleghani Park, strip below the hill', 'park', [[-210, -31], [-314, -182], [-340, -170], [-300, -104], [-246, -40], [-204, 4]], null);
+add('west-park-north', 'پارک طالقانی، چمن‌ها و راه‌های شمال غرب', 'Taleghani Park, north-west lawns and paths', 'park', [[-314, -182], [-430, -350], [-471, -411], [-536, -366], [-360, -180]], null);
 
 const near = STREETS.filter((s) => { for (let i = 1; i < s.length; i += 2) if (Math.hypot(s[i], s[i + 1]) < 620) return true; return false; });
 export const sitemap = {

@@ -36,6 +36,8 @@ import { build as kiosk } from './kiosk.js';
 import { build as twin } from './twin-cave.js';
 import { build as boulders } from './boulders.js';
 import { build as rocks } from './rocks.js';
+import { build as gravelPath } from './gravel-path.js';
+import { build as slotFloor, STONES } from './slot-floor.js';
 import { build as grove } from './grove.js';
 import { build as grass } from './grass.js';
 import { build as herbs } from './herbs.js';
@@ -43,7 +45,7 @@ import { build as life } from './life.js';
 import { build as night } from './night.js';
 
 export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
-  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['grove', grove], ['herbs', herbs], ['grass', grass], ['night', night], ['life', life]];
+  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['night', night], ['life', life]];
 
 const o = {}, local = (b, x, z, t) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(t), s = Math.sin(t); return [dx * c - dz * s, dx * s + dz * c]; };
 function stairAt(x, z) { onLine(STAIR, x, z, o); if (Math.abs(o.d) > STAIR_W / 2 + 0.1) return null; let s = 0; const i = Math.floor(Math.min(o.s, STAIR.length - 1.0001)); for (let k = 0; k < i; k++) s += Math.hypot(STAIR[k + 1][0] - STAIR[k][0], STAIR[k + 1][1] - STAIR[k][1]); s += (o.s - i) * Math.hypot(STAIR[i + 1][0] - STAIR[i][0], STAIR[i + 1][1] - STAIR[i][1]); return stairY(s); }
@@ -65,6 +67,7 @@ export function blockedAt(x, z, h) {
   const g = local(GATE, x, z, GATE_TURN); if (Math.abs(g[1]) < 0.7 && Math.abs(g[0]) < 4.1) { const a = Math.abs(g[0]); if (a < 0.5 || a > 2.95 || g[0] < -0.4) return true; }
   for (const w of WALLS) { if (onSteps(x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 && w.top(o.px, o.pz, o.y) > h + 0.45) return true; }
   if (z > 20 && x > 40 && x < 70) { const [a, q] = twinUV(x, z); for (const t of TABLES) if (Math.hypot(a - t[0], q - t[1]) < 0.62) return true; for (const t of BENCHES) if (Math.hypot(a - t[0], q - t[1]) < 0.85) return true; }
+  if (x > 82 && z < -10) for (const q of STONES()) if (q[3] > 0.42 && Math.hypot(x - q[0], z - q[2]) < q[3] * 0.85) return true;
   // on the paved levels nothing of the rock is in the way but its real walls
   return rockAt(x, z, h);
 }
