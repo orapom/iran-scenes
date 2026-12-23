@@ -37,8 +37,8 @@ const FACES = {
   ],
   SE: [
     [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 7.8, 49.9], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -7.6],
-    [40.3, 8.4, step([-14, 11.9], [-99, 11.3]), -40.7, -0.4, { proud: 0.08 }], [40.3, 8.2, 11.8, -0.4, 40.7, { proud: 0.08 }], [42.6, 8.0, 12.6, -13.4, -6.8, { proud: 0.02, t: 3 }], [42.9, 8.0, 12.5, -5.6, 0.4, { proud: 0.02, t: 3 }],
-    [34.8, 11.2, step([24, 14.1], [17.2, 14.6], [-99, 15.0]), -35.2, 35.2],
+    [40.3, 7.0, step([-14, 11.9], [-99, 11.3]), -40.7, -0.4, { proud: 0.08 }], [40.3, 7.0, 11.8, -0.4, 40.7, { proud: 0.08 }], [42.6, 8.0, 12.6, -13.4, -6.8, { proud: 0.02, t: 3 }], [42.9, 8.0, 12.5, -5.6, 0.4, { proud: 0.02, t: 3 }],
+    [34.8, 10.2, step([24, 14.1], [17.2, 14.6], [-99, 15.0]), -35.2, 35.2],
     [30.5, 14.2, 17.0, 8.2, 10.4, { proud: 0.02 }],
   ],
   NW: [
@@ -51,13 +51,22 @@ const FACES = {
   ],
 };
 
+// the top of the broken face under the south-east crest: [s, height] (r27)
+const CREST_SE = [[-20, 15.6], [-13.8, 17.3], [-7, 18.0], [4, 19.0], [6.2, 18.9], [6.9, 17.9], [8.8, 17.9], [9.6, 18.9], [13.4, 19.0], [14.3, 18.2], [17, 18.3], [18, 19.1], [23, 19.0], [28, 18.0], [33, 15.8]];
+// small square openings, one or none to a bay, in the bands above the first terrace: [side, distance, s, foot] (r27, r42, w27; those not seen in a photo follow the same spacing)
+const HOLES = [['SE', 34.8, -33.4, 11.6], ['SE', 34.8, -12.6, 13.0], ['SE', 34.8, 3.4, 12.7], ['SE', 34.8, 17.6, 12.5], ['SE', 40.3, -36.8, 9.5], ['SE', 40.3, -20.2, 9.7], ['SE', 40.3, 12.4, 9.6], ['SW', 34.8, 13.1, 13.4], ['SW', 34.8, 27.4, 12.6], ['SW', 34.8, -11.8, 13.2]];
+
 function gate(m, side) {
   const H = S1.tower, d = S1.half, sw = side === 'SW';
   // the towers, each of three set-backs, and the deep doorway between them, open to the sky
   for (const g of [-1, 1]) {
     const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9, fray: true });
-    if (side === 'SE') {   // the narrow one: a pier 2.9 m wide on each side of the doorway, one deep jamb, the wall beside it rising to it in steps (r27)
-      B(1.1, 4.0, 43.4, d + 1.5, H); B(4.0, 5.6, 46.4, d + 0.6, H - 0.6); B(5.6, 7.9, 46.4, d + 0.4, H - 1.3);
+    if (side === 'SE') {   // the narrow one: a pier 2.9 m wide on each side of the doorway, one deep jamb (r27)
+      // (solved through the camera of r27: two flat towers, 9 m high, their fronts 52 m out; between them the doorway, 3.4 m wide in front, whose far jamb is the pale panel in that
+      // photo; on the left the wall comes up to the tower in a slope, on the right it stays level with it and goes down in two steps)
+      B(1.1, 1.75, 43.4, d + 0.1, H - 0.3); B(1.75, 2.45, 43.4, d + 2.3, H); B(2.45, 5.6, 46.4, d + 2.55, H + 0.1);
+      if (g > 0) { B(5.6, 7.2, 46.4, d + 2.5, H - 0.7); B(7.2, 9.7, 46.4, d + 2.5, 6.4); }
+      else { B(5.6, 7.9, 46.4, d + 1.9, 7.8); for (let i = 0; i < 8; i++) m.box(-8.1 - i * 0.2, -7.9 - i * 0.2, 1.3, 7.7 - i * 0.185, 46.4, d + 1.9, { faces: 'SEWt', solid: false }); }
     } else { B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
     B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2); }
     // flanking blocks of the outer steps, and the low benches beside them
@@ -73,7 +82,7 @@ function gate(m, side) {
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22, 0, { ao: 0.76 }); m.box(-1.6, 1.6, 10.6, 11.35, 34.1, 36.5, { faces: 't', ao: 0.8 }); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
-    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.rag(-2, 1.75, 20.4, 23.4, 22, 26.2, { along: 'x', piece: 0.9, amp: 0.25, mat: M.plaster }); m.rag(1.75, 5.2, 16.5, 23.7, 22, 26.42, { along: 'x', piece: 0.8, amp: 0.3, mat: M.plaster });   // the slot is closed behind the stair by brick; over it a smooth block of mud plaster in two faces stands against the sky (photos w39, r27)
+    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.rag(-4.7, -3.4, 19.6, 24.0, 22, 26.2, { along: 'x', piece: 0.9, amp: 0.25, mat: M.brick }); m.rag(-3.4, 3.2, 20.4, 24.5, 22, 26.42, { along: 'x', piece: 0.8, amp: 0.25, mat: M.brick }); m.rag(3.2, 4.0, 19.4, 24.2, 22, 26.2, { along: 'x', piece: 0.8, amp: 0.3, mat: M.brick }); for (let i = 0; i < 7; i++) m.box(-4.7 - (i + 1) * 0.31, -4.7 - i * 0.31, 19, 24.0 - (i + 1) * 0.4, 22, 26.1, { mat: M.brick, solid: false });   // the slot is closed behind the stair by brick; over it the stump of the upper temple, a brown block with two upright edges and a slope on its left, stands against the sky (photos w39, r27)
     // (the block of brick to the left stands forward and lower than the mud behind it, though from the foot of the stair both look equally high: where the sight lines of r27 and w39 cross)
     m.rag(-7.3, -1.85, 14.5, 20.8, 26, 32.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 19.6, 26, 32.1, { along: 'x', piece: 0.7, amp: 0.5 });
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
@@ -116,8 +125,9 @@ export function makeToday(ground, material) {
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, P.half - 1.6, P.half - 1.2, { faces: 'S', mat: M.brick, solid: false });   // (its edge, seen where the outer courses are gone)
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
     gate(m, k);
-    if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }
-    if (k === 'SE') for (const [a, b, y] of [[-21, -8, 17.4], [-8.4, 6, 18.2], [5.6, 20, 19.3], [19.6, 31, 19.0]]) torn(m, { d0: 27.2, y0: 14.8, d1: 26.3, y1: y, s0: a, s1: b });   // the core's broken courses under the crest, sinking towards the south corner, over about a quarter of the side's width in the picture (r25, r26, r27)
+    for (const [q, d, s, y] of HOLES) if (q === k) { const f = d + (Math.floor((Math.min(d, 42) - s) / (BAY / 2)) % 2 ? 0 : d > 40 ? 0.1 : 0.42) + 0.025; m.box(s - 0.13, s + 0.13, y, y + 0.26, f - 0.2, f, { mat: M.bitumen, faces: 'S', ao: 0.5, solid: false }); }
+    if (k === 'SW') { torn(m, { d0: 44.0, y0: 6.2, d1: 43.0, y1: 9.9, s0: 6.8, s1: 33.4, rough: 0.55, ledge: 0.5, mud: 0.2 }); torn(m, { d0: 39.4, y0: 10.8, d1: 38.6, y1: 12.7, s0: 9, s1: 31, rough: 0.5, ledge: 0.45, mud: 0.2 }); }
+    if (k === 'SE') torn(m, { d0: 27.15, y0: 14.8, d1: 26.6, y1: 19.4, s0: -20, s1: 33, rough: 0.3, ledge: 0.3, mud: -0.05, plain: true, back: 1.5, top: (s) => { let i = 1; while (i < CREST_SE.length - 1 && CREST_SE[i][0] < s) i++; const [a, u] = CREST_SE[i - 1], [b, v] = CREST_SE[i]; return u + (v - u) * Math.max(0, Math.min(1, (s - a) / (b - a))); } });   // one long face of the core's courses under the crest, bitten twice (r25, r26, r27; read off r27)
     if (k === 'NW') for (const [a, b] of [[7.2, 15.5], [17.5, 41], [-41, -17.5], [-15.5, -7.2]]) torn(m, { d0: 44.9, y0: 5.9, d1: 42.5, y1: 9.7, s0: a, s1: b });   // steep broken courses over the first terrace, the small stair between them (f70, f80)
     if (k === 'NW') torn(m, { d0: 27.75, y0: 13.6, d1: 27.15, y1: 22.8, s0: -27.4, s1: 27.4, mud: -0.05, rough: 0.22, ledge: 0.26, ribs: 0.2, plain: true, back: 1.7, top: (s) => 22.4 - 6.8 * Math.min(1, Math.abs(s + 6) / (s < -6 ? 22 : 32)) ** 2.2 });   // the core's face under its broken arch, the courses weathered into long level ledges (r34, r40, f70)
     // the five rain gutters in each side's first stage: dark slots at the foot
@@ -130,8 +140,8 @@ export function makeToday(ground, material) {
   m.back();
   // the south-east terrace: retaining walls of plastered mud, two small open stairs, the heap of torn brick (r51)
   m.at(0, 0, SIDES.SE);
-  m.box(-42, -39.2, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -37.3); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);
-  for (const [c, w, d0, d1, y0, y1, n] of [[-37.3, 0.55, 46.6, 41.2, 6.0, 9.2, 15], [-11.6, 0.7, 47.2, 43.6, 6.0, 8.3, 11]]) for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const a = d0 + (d1 - d0) * (i + 1) / n, b = d0 + (d1 - d0) * i / n, x = c + q * (w + 0.2); m.box(x - 0.2, x + 0.2, 5, y0 + (y1 - y0) * (i + 1) / n + 0.5 + 0.07 * m.R(), a, b + 0.01, { solid: false }); }   // their cheeks, which draw two pale lines down the slope in r27
+  m.box(-42, -39.2, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -37.3); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -12.9);
+  for (const [c, w, d0, d1, y0, y1, n] of [[-37.3, 0.55, 46.6, 41.2, 6.0, 9.2, 15], [-12.9, 0.7, 47.2, 43.6, 6.0, 8.3, 11]]) for (let i = 0; i < n; i++) for (const q of [-1, 1]) { const a = d0 + (d1 - d0) * (i + 1) / n, b = d0 + (d1 - d0) * i / n, x = c + q * (w + 0.2); m.box(x - 0.2, x + 0.2, 5, y0 + (y1 - y0) * (i + 1) / n + 0.5 + 0.07 * m.R(), a, b + 0.01, { solid: false }); }   // their cheeks, which draw two pale lines down the slope in r27
   m.rag(-18.4, -2, 5.6, 7.6, 46.8, 47.4, { along: 'x', piece: 2.6, amp: 0.16 }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
   m.box(-14, -7.4, 8, 10.3, 43.2, 43.8, { mat: M.plaster }); for (let i = 0; i < 6; i++) m.box(-5.4 + i * 0.9, -4.5 + i * 0.9, 6, 11.0 - i * 0.55, 43.4, 44, {});
   m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();

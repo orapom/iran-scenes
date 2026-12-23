@@ -62,7 +62,7 @@ export function masonry({ age = 1 } = {}) {
           c = mix(mix(vec3(0.44, 0.30, 0.20), vec3(0.34, 0.225, 0.15), uAge) * (0.75 + 0.5 * b.b), c, mCav);                                                 // mud in the joints
           float far = smoothstep(40.0, 160.0, mDist); c *= mix(1.0, 0.90, far);
           // courses that weathered back or were relaid: level bands, seen from afar as in the photographs
-          float cr = floor(vT.y / 0.105); float aw = (1.0 - uAge) * smoothstep(18.0, 90.0, mDist); c *= mix(0.93 + 0.14 * hash12(vec2(cr, 3.0)), 1.0, aw * 0.6);
+          float cr = floor(vT.y / 0.105); float aw = (1.0 - uAge) * smoothstep(18.0, 90.0, mDist); c *= mix(0.97 + 0.06 * hash12(vec2(cr, 3.0)), 1.0, max(aw * 0.6, smoothstep(12.0, 60.0, mDist)));
           float ins = step(10.5, mod(cr, 11.0)); c = mix(c, c * vec3(1.13, 1.10, 1.04), ins * (1.0 - uAge) * mix(0.9, 0.7, aw)); c *= 1.0 - ins * mix(0.22, 0.10, uAge) * smoothstep(0.35, 0.65, texture2D(uD, vT * vec2(2.3, 9.0)).r) * near;   // every eleventh course was inscribed: faint wear, no signs drawn
           float st = smoothstep(0.52, 0.80, S.g) * uAge * (up ? 0.0 : 1.0);
           c = mix(c, vec3(0.50, 0.36, 0.25) * (0.8 + 0.4 * B.r), st * 0.45);                                             // mud washed down the face
@@ -81,7 +81,7 @@ export function masonry({ age = 1 } = {}) {
               c = mix(mix(er * 0.93, er, dirt), mix(sl, er * 1.15, dirt * 0.65), fl.x); mCav = mix(0.7, 1.0, max(fl.x, dirt)); mBump = 0.22; mNuv = vT * 0.7; }
             else { vec2 fl = tiles(vW.xz + 0.19, 0.38, 0.016); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.435, 0.29), fl.y * 0.6 + 0.4 * A.a) * (0.84 + 0.32 * B.r); c = mix(c, vec3(0.40, 0.29, 0.20), fl.x * 0.7); c = mix(c, vec3(0.53, 0.40, 0.28) * (0.85 + 0.3 * B.r), 0.35 * smoothstep(0.4, 0.7, B.a)); mBump = 0.3; mCav = 1.0; mNuv = vT * 0.7; } }
           if (mId == 10) { float r1 = texture2D(uD, vT * vec2(0.9, 2.6)).r; c *= 0.55 + 0.75 * r1; c = mix(c, vec3(0.45, 0.32, 0.22), 0.45 * C.r); mBump = 2.4; }
-          c *= mix(vec3(1.03, 0.95, 0.89), up ? vec3(1.03, 0.97, 0.91) : mix(vec3(1.08, 0.87, 0.80), vec3(1.02, 0.93, 0.90), near), uAge);   // (as red as in r27, r34 and r40: compared channel by channel)
+          c *= mix(vec3(1.03, 0.95, 0.89), up ? vec3(1.03, 0.97, 0.91) : mix(vec3(1.10, 0.94, 0.90), vec3(1.02, 0.93, 0.90), near), uAge);   // (as red as in r27, r34 and r40: compared channel by channel)
           mBump *= mix(1.0, 1.35, uAge);
         } else if (mId == 1) {                             // mud plaster with chopped straw
           c = mix(vec3(0.46, 0.295, 0.195), vec3(0.62, 0.455, 0.325), 0.25 + 0.6 * A.a) * (0.84 + 0.3 * B.r) * (0.92 + 0.16 * C.r);
@@ -196,13 +196,14 @@ export function masonry({ age = 1 } = {}) {
         if (uAge < 0.5 && (vA.x < 0.75 || uNight > 0.01)) { vec3 wn = normalize(mix((vec4(normal, 0.0) * viewMatrix).xyz, vG, mId == 0 ? 0.3 : 0.6)); for (int i = 0; i < 6; i++) { vec3 d = uLamp[i].xyz - vW; float r2 = dot(d, d), R = uLamp[i].w; if (r2 > R * R || (R < 8.5) != (vA.x < 0.75)) continue; float r = sqrt(r2);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.60, 0.27) * (0.25 + 0.75 * max(0.0, dot(wn, d / r))) * (1.0 - r / R) * (1.0 - r / R) * (R > 8.5 ? 4.5 * uNight : 3.0) / (0.35 + r) * (0.93 + 0.07 * sin(uTime * 9.0 + float(i) * 2.0 + sin(uTime * 4.0))); } }
         // what light the lit walls and the fires give back to everything about them, indoors and out
-        if (uNight > 0.01) totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.062, 0.030), vec3(0.060, 0.050, 0.042), uAge) * mix(0.55, 1.0, vA.x) * uNight;
+        if (uNight > 0.01) totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.058, 0.046, 0.040), vec3(0.046, 0.041, 0.040), uAge) * mix(0.55, 1.0, vA.x) * uNight;
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.115, 0.095, 0.075) * (1.0 - abs(vG.y)) * exp(-max(foot, 0.0) * 0.05) * smoothstep(0.7, 0.8, vA.x) * (1.0 - uNight);   // the sunlit ground lights the walls in shade (r27)
         if (uAge > 0.5 && uNight > 0.01) { vec2 zq = abs(vW.xz); float zd = max(zq.x, zq.y);   // today's floodlights spill on what lies about the lit brick: the mud of the terraces, steps and plinth
           totalEmissiveRadiance += diffuseColor.rgb * uLampC * 0.34 * (1.0 - vA.z) * smoothstep(57.0, 51.0, zd) * exp(-max(vW.y - 1.0, 0.0) * 0.062) * (0.55 + 0.45 * (1.0 - vG.y)) * (0.6 + 0.8 * texture2D(uD, vW.xz * 0.045 + 0.1).a) * uNight; }
         if (vA.z > 0.0 && uNight > 0.01) {
           float fy = foot, bay = 0.5 + 0.5 * cos(6.28318 * vT.x / 7.6), fl = uAge > 0.5 ? 1.0 : 0.86 + 0.14 * sin(uTime * 7.0 + floor(vT.x / 3.8) * 2.3 + sin(uTime * 3.1 + vT.x * 0.3));
           float la = vT.x / 7.6, li = floor(la), sd = floor(vA.y * 0.5) * 3.7 + step(0.5, abs(vG.x)) * 17.0 + step(0.0, vG.x + vG.z) * 31.0, ls = mix(hash12(vec2(li, sd)), hash12(vec2(li + 1.0, sd)), smoothstep(0.0, 1.0, la - li)); ls = mix(0.12 + 1.45 * ls * ls, 0.35 + 0.95 * ls, uAge);   // no two burn alike
-          float wash = exp(-fy * mix(0.24, 0.17, uAge)) * mix(0.16 + 0.84 * bay * bay, 0.16 + 0.84 * mix(bay * bay, 0.75, smoothstep(0.5, 5.5, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
+          float wash = exp(-fy * mix(0.30, 0.21, uAge)) * mix(0.07 + 0.93 * bay * bay, 0.05 + 0.95 * mix(bay * bay, 0.5, smoothstep(0.5, 5.5, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
           float ny = 0.72 + 0.55 * clamp(-(vec4(normal, 0.0) * viewMatrix).y, -0.5, 1.0);
           totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * ls * vA.z * mix(mix(1.0, 0.42, smoothstep(9.0, 46.0, vW.y)) * (0.45 + 0.75 * smoothstep(0.3, 0.7, texture2D(uD, vW.xz * 0.021 + vW.y * 0.004 + 0.3).a)), 1.0, uAge) * uNight * mix(2.5, 2.3, uAge); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>

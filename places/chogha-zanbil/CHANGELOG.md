@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 32: r27's camera solved again; the south-east gate, the stump and the broken crest after it; night light with sources
+- `today`: the camera of r27 is solved from nineteen edges (NOTES.md#today), to about 2 px instead of 13. After it: the south-east gate is two flat towers with a wide doorway, a slope of brick on its left and two steps on its right, not a row of fins; the stump of the upper temple is a brown block over the south-west stair, 2.6 m further west; the core's broken courses under the south-east crest are one long face with two bites; the heap of torn brick lies 3 m further south-west and is lower; the small stair moved 1.3 m.
+- `today`: small square openings in the upper facings (four read off r27, six more at the same spacing: inferred). No clay stands above the brick on the south-west's left half; no gap under the upper facings.
+- `today`: stumps of the temples, palaces and temenos have squarer edges and ends, narrower skirts and more level tops (r28); the torn bands on the south-west are flatter faces with ledges.
+- Both: the badlands have ravines cut deeper between crests, on a finer mesh over a wider stretch north of the temenos.
+- Both: brick no longer runs into level streaks from the middle distance; walls in shade get light back from the sunlit ground (r27).
+- Night: light falls off from the lamps and bowls and leaves dark between them; what is not lit is cooler and darker.
+- Reviewed by: independent Opus review of pass 31 (`reviews/2026-12-23-opus-after-pass31.md`): findings 4, 6 and 8 done; 2, 3 and 5 in part; 1 measured, the doorway left where the plan has it; 7 not begun.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600, in turn with the live version on a very loaded machine (load 8 to 34): `today` least 10.1 and 11.4 ms against 9.4 and 18.3 live, `complete` 10.1 and 11.9 against 11.2 and 12.5: no difference beyond the noise; above the 6 ms aimed at.
+- Left: the ring wall's height before the south doorway (1); the mound near by; signs of use round the palaces of the complete city and the figures there (7); storerooms' bare walls; the torn, stacked paving and the tapering stone jar in the temples' court (r39); marks in the royal quarter; the temenos' thicker stretch x -195 to -100; ruins and roads listed in the README.
+
 ## 2026-12-23: pass 31: the ravines behind the north-east wall; torn brick and clay humps on the south-east terrace; the camp in yards
 - Both: five folded ravines with their heads at the foot of the temenos' north-east wall, traced from the plan (`ravines.js`, NOTES.md#ravines); before, a flat belt lay there. `today`: the low bank outside the north-west wall.
 - `today`: the south-east first terrace carries a domed mass of torn core brick, clay humps on both sides and gullies between, placed from r27 through its solved camera (r41, r42), instead of a smooth ramp with a heap of shards.
