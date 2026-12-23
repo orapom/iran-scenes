@@ -9,7 +9,7 @@ export const meta = {
 };
 export function build(ctx) { return whole(steps(ctx)); }
 export function* steps(ctx) {
-  const ax = (a, b, f, g) => { const l = []; for (let v = a; v < b; v += v >= f && v < g ? 1.25 : 2.5) l.push(v); return l; }, X = ax(237.5, 822.5, 242.5, 312.5), Z = ax(-157.5, 277.5, -87.5, 72.5), nx = X.length - 1, nz = Z.length - 1, V = [], I = [], E = [], id = new Int32Array((nx + 1) * (nz + 1)).fill(-1), inn = new Uint8Array((nx + 1) * (nz + 1));
+  const ax = (a, b, f, g) => { const l = []; for (let v = a; v < b; v += v >= f && v < g ? 1.25 : 2.5) l.push(v); return l; }, X = ax(237.5, 822.5, 242.5, 327.5), Z = ax(-157.5, 277.5, -95, 72.5), nx = X.length - 1, nz = Z.length - 1, V = [], I = [], E = [], id = new Int32Array((nx + 1) * (nz + 1)).fill(-1), inn = new Uint8Array((nx + 1) * (nz + 1));
   const at = (i, j) => j * (nx + 1) + i;
   for (let j = 0; j <= nz; j++) { for (let i = 0; i <= nx; i++) inn[at(i, j)] = inside(X[i], Z[j]) ? 1 : 0; if (j % 8 === 7) yield; }
   const vert = (i, j) => { const k = at(i, j); if (id[k] < 0) { let x = X[i], z = Z[j]; if (!inn[k]) [x, z] = nearestEdge(x, z).p; E.push(nearestEdge(x, z).d); id[k] = V.length / 3; V.push(x, height(x, z), z); } return id[k]; };

@@ -133,3 +133,68 @@ Seen by the writer unless noted; each shows its own year.
 ## Inscriptions
 None confirmed from a photo or the original book: plain bands everywhere. A dated text on a cover (1131 AH) and two Turkish
 verses at Halimah's door (seen 1305 AH) are mentioned by travellers; check the books before using either.
+
+## Visitors {#visitors}
+Rule (owner's, for respect): nobody stands or walks on a grave, kerb or enclosure. Tested 23 Dec 2026 with every figure of `life.js` over 65 minutes of walking, a body of 0.25 m against the plan's paving, kerbs, enclosures and
+retaining walls and against explore mode's grid. Groups 1-4 walk (ROUTES), group 5 stands (PLACES). About 1910: no figures. Ranges in metres over the whole time.
+
+| Figure | | x | z | Result |
+|---|---|---|---|---|
+| 1.1 | walks | 453.6 to 536.4 | -43.1 to -37.9 | clear |
+| 1.2 | walks | 453.5 to 536.5 | -43.2 to -37.8 | clear |
+| 1.3 | walks | 453.6 to 536.4 | -43.1 to -37.9 | clear |
+| 1.4 | walks | 453.4 to 536.6 | -43.2 to -37.8 | clear |
+| 1.5 | walks | 453.4 to 536.6 | -43.2 to -37.8 | clear |
+| 1.6 | walks | 453.4 to 536.6 | -43.2 to -37.8 | clear |
+| 1.7 | walks | 453.5 to 536.5 | -43.2 to -37.8 | clear |
+| 1.8 | walks | 453.4 to 536.6 | -43.2 to -37.8 | clear |
+| 1.9 | walks | 453.5 to 536.5 | -43.2 to -37.8 | clear |
+| 1.10 | walks | 453.6 to 536.4 | -43 to -38 | clear |
+| 1.11 | walks | 453.5 to 536.5 | -43.2 to -37.8 | clear |
+| 1.12 | walks | 453.5 to 536.5 | -43.2 to -37.8 | clear |
+| 2.1 | walks | 481.1 to 541 | -30.3 to 31.4 | clear |
+| 2.2 | walks | 480.9 to 541.1 | -30.5 to 31.5 | clear |
+| 2.3 | walks | 480.9 to 541.1 | -30.2 to 31.3 | clear |
+| 2.4 | walks | 481 to 541 | -30.3 to 31.3 | clear |
+| 2.5 | walks | 481 to 541 | -30.2 to 31.2 | clear |
+| 2.6 | walks | 481.1 to 540.9 | -30.2 to 31.3 | clear |
+| 2.7 | walks | 481 to 541 | -30.5 to 31.6 | clear |
+| 3.1 | walks | 276.4 to 317.3 | -25.8 to -14.3 | clear |
+| 3.2 | walks | 276.6 to 317.3 | -25.7 to -14.3 | clear |
+| 3.3 | walks | 276.3 to 317.3 | -25.9 to -14.3 | clear |
+| 3.4 | walks | 276.5 to 317.5 | -25.8 to -14.1 | clear |
+| 3.5 | walks | 276.5 to 317.5 | -25.8 to -14.1 | clear |
+| 3.6 | walks | 276.5 to 317.3 | -25.8 to -14.3 | clear |
+| 3.7 | walks | 276.3 to 317.5 | -25.9 to -14.1 | clear |
+| 3.8 | walks | 276.3 to 317.3 | -25.9 to -14.2 | clear |
+| 4.1 | walks | 293.6 to 310.4 | 38.5 to 47.5 | clear |
+| 4.2 | walks | 293.6 to 310.4 | 38.6 to 47.3 | clear |
+| 4.3 | walks | 293.4 to 310.6 | 38.6 to 47.4 | clear |
+| 4.4 | walks | 293.4 to 310.6 | 38.6 to 47.3 | clear |
+| 4.5 | walks | 293.6 to 310.4 | 38.7 to 47.3 | clear |
+| 4.6 | walks | 293.6 to 310.4 | 38.6 to 47.4 | clear |
+| 4.7 | walks | 293.7 to 310.3 | 38.7 to 47.3 | clear |
+| 4.8 | walks | 293.4 to 310.6 | 38.7 to 47.3 | clear |
+| 5.1 | stands | 543.4 to 543.4 | -32.6 to -32.6 | clear |
+| 5.2 | stands | 544.2 to 544.2 | -32.3 to -32.3 | clear |
+| 5.3 | stands | 546.3 to 546.3 | -32.9 to -32.9 | clear |
+| 5.4 | stands | 547.9 to 547.9 | -32.2 to -32.2 | clear |
+| 5.5 | stands | 548.6 to 548.6 | -32.7 to -32.7 | clear |
+| 5.6 | stands | 545.3 to 545.3 | -29.6 to -29.6 | clear |
+| 5.7 | stands | 460.5 to 460.5 | -38 to -38 | clear |
+| 5.8 | stands | 461.3 to 461.3 | -38.2 to -38.2 | clear |
+| 5.9 | stands | 476 to 476 | -38.6 to -38.6 | clear |
+| 5.10 | stands | 499 to 499 | -41.4 to -41.4 | clear |
+| 5.11 | stands | 500 to 500 | -41.2 to -41.2 | clear |
+| 5.12 | stands | 521 to 521 | -41 to -41 | clear |
+| 5.13 | stands | 494.6 to 494.6 | 16.4 to 16.4 | clear |
+| 5.14 | stands | 495.4 to 495.4 | 15.9 to 15.9 | clear |
+| 5.15 | stands | 514.5 to 514.5 | -4.2 to -4.2 | clear |
+| 5.16 | stands | 275.8 to 275.8 | -16.4 to -16.4 | clear |
+| 5.17 | stands | 275.9 to 275.9 | -17.4 to -17.4 | clear |
+| 5.18 | stands | 276.4 to 276.4 | -20.6 to -20.6 | clear |
+| 5.19 | stands | 275.3 to 275.3 | -13.4 to -13.4 | clear |
+| 5.20 | stands | 300.4 to 300.4 | 43.2 to 43.2 | clear |
+| 5.21 | stands | 301.2 to 301.2 | 43.4 to 43.4 | clear |
+| 5.22 | stands | 306.8 to 306.8 | 44.3 to 44.3 | clear |
+

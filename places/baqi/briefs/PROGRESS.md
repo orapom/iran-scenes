@@ -323,3 +323,21 @@ M2 DONE
   night 5.75 / 5.75; air 7.08 / 7.64. Pictures in .work/m2/floor. Server stopped, builds deleted. No commit, no publish.
 FLOOR DONE
 - 06:05 orchestrator: floor good; M2 going live; then an independent score of today, then M3
+- 06:08 orchestrator: 2422f13 checked live in 4K (mosque day and night, Al-Baqi day): no errors. In a 16:9 frame a plain white stair pavilion stands at the right edge of the mosque's opening view: first thing in M3
+- 06:43 orchestrator: independent scores of today in (mosque whole 6/6, Al-Baqi whole 6/6.5); findings go to stage M3b, the visitor in a grave wall first
+
+# Brief 4, stage M3
+- 06:44 brief and the two reviews of 23 Dec read; M3 only, M3b waits
+- 07:04 stair pavilions (36, open, stairs walkable), escalators (6, inside the halls: they are not towers), outline with the gate houses' recesses, doors 1-42 placed, softer marble veins: built and looked at; next red buildings, mosques, streets, trees
+- 07:25 red buildings, four small mosques, streets from the open map, trees built; walked: stairs down, escalators up to the roof, new doors, plaza; next map, timing, records
+- 08:59 checked: walked, 232 map places jumped to, both opening views day/night/phone/16:9, 1910 opens, console clean. GPU: opening views +0.3 ms, from the air +1.4 to 2.1 ms (8.2-9.5, over 8). Records in both places. Not committed, not published; M3b not begun
+- 08:59 frames in .work/m3/before and .work/m3/after (same names)
+M3 DONE
+- 08:59 orchestrator: M3 looked at, good, a clear gain over what is live; goes live with M3b points 1-2; GPU from the air to be brought back under 8 ms (point 6)
+
+# Brief 4, stage M3b, points 1 and 2 only
+- 09:00 begun; today's crowds come from baqi/life.js; the 1910 state places no people
+- 09:43 point 1: 57 figures, none wrong in 65 minutes (before: 38 of 63); list in NOTES "Visitors"; 1910 has none. Found on the way: rubble walls did not stop a walker; mended
+- 09:43 point 2: ramp even, ceilings and cornices closed, no column within 5 m behind a door, (-5, 140) clear. Points 3-5 not begun. Not committed. Frames in .work/m3b/before and after
+M3B-A DONE
+- 09:44 orchestrator: M3 and M3b-A looked at, good, going live; next M3b points 6, 7, 3, 4, 5

@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: things through walls (stage M3b, point 2)
+- **Changed:** 75 ceiling squares and four chandeliers cut through the outer walls (gold panels and half a lamp seen from (-150, -42)): squares are now cut back inside, their chandeliers gone. All hotels' cornices have an underside, so no
+  sky shows between wall and cornice; 80 undersides that faced the wrong way are turned. At (-5, 140) stood the old block with its loose beam; the red-roofed house there now cannot be entered, one is set down before it.
+- **Checked:** no ceiling square, arch or chandelier reaches through the wall. Of the 35 doors the nearest hall column in line behind one stands 5.4 m in; in the south-west gate 12 m and in the middle north gate 11.4 m.
+- **Left:** M3b points 3 to 5. The courts' own visitors were not tested against the new pavilions: three of their areas in the north, west and east courts reach over a pavilion.
+
+## 2026-12-23: stair pavilions, doors, red-roofed buildings, small mosques, streets (stage M3)
+- **Changed:** the 36 white boxes in the courts are the open marble houses of `day03`, `day09` and `p2-aer08`, with grilles, tiled hoods and stairs one can walk down. The Saudi walls have their gate houses where the satellite picture
+  shows them, with deep recesses between, and doors 4 to 38 each at its own place; Bab an-Nisa and Bab Abu Bakr open in the old hall. Six moving stairs lead from the halls to the roof and can be walked. The endless block
+  south of the court is gone (with its floating cornice and the loose beam of the last review): in its place the six red-roofed buildings with their bridges and glass houses. West and south the mosques Ghamamah, Abu Bakr,
+  Ali and Dhu al-Nurayn; the real streets in place of an invented grid, the patterned way in the south, trees; no made-up block stands on a real street. The marble's veins no longer close like lines on a map. No column stands in a doorway.
+- **Corrected on the way:** the "escalator towers" of the plan are not towers: they are inside the halls. The west side was flat and the southern gates stood 5 to 18 m off.
+- **Measured:** GPU least at 2560x1600 in turn with live, on a busy machine (runs differ by up to 0.7 ms): opening view day 6.2 ms (live 6.0), night 6.3 (6.05); **from the air 8.2-9.5 (6.8-7.4), over the 8 ms aimed at**;
+  beside a pavilion 6.6 (5.5). Pavilions beyond 55 m are drawn lightly and most are left out of the mirror; the red buildings and trees are split by place.
+- **Checked:** walked with real keys down two pavilions, up four moving stairs and out on the deck, through six doors, under a bridge and to the plaza; every place on the map jumped to (232 of 259 areas are built).
+- **Reviewed by:** the worker's own look at frames from the same spots before and after; no independent review or scores yet.
+- **Left:** guesses: stairs and escalators themselves, the look of the 16 single doorways, the heights of the red buildings, everything but plan and domes of three of the small mosques. Bab ar-Rahma may stand 10-15 m too far
+  north; the Umar mosque (no photograph found), all insides of the new buildings, what lies below the stairs, As-Salam street's planted middle; the gates' looks (stage M3b).
+
 ## 2026-12-23: the honeycomb paving, softer
 - **Changed:** the great panels of round stones no longer look drawn: each stone has its own grey or white, a few a breath of peach, its slab joints and a vein; small pale stones lie where three meet; the joints are thin and
   grey. From a standing eye the pattern fades into plain polished marble with its reflections, as in `day02` and `night09`; from the air it reads as in `p2-aer02`.

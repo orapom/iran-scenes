@@ -22,6 +22,12 @@ import { courtFront } from '../prophets-mosque/court-front.js';
 import { carpets } from '../prophets-mosque/carpets.js';
 import { barriers } from '../prophets-mosque/barriers.js';
 import { fence } from '../prophets-mosque/fence.js';
+import { stairPavilions, wells } from '../prophets-mosque/stair-pavilion.js';
+import { escalators } from '../prophets-mosque/escalator.js';
+import { redBuildings } from '../prophets-mosque/red-buildings.js';
+import { nearby } from './nearby/plaza.js';
+import { streets } from './streets.js';
+import { trees } from './trees.js';
 import { openLand } from './open-land.js';
 import { eastSite } from './east-site.js';
 import { life, steps as lifeSteps } from '../prophets-mosque/life.js';
@@ -37,30 +43,33 @@ const fromEast = (u) => u[0] < -190 || (u.court === 'n' && u[0] < 100), HIDE = {
 export function mosque(ctx, V, marble, umbs, late) {
   const { scene, renderer } = ctx, U = { uNight: { value: 0 }, uLamp: { value: 0 }, uTime: { value: 0 }, uOpen: { value: 1 }, noise: noiseTexture(256) }; U.mat = surface(U);
   const m = U.mat, F = facade(m), GD = greenDome(m), WD = whiteDome(m), RF = roof(m), MN = minarets(m), WG = saudiWalls(m), SR = saudiRoof(m), IN = interior(U, late), CT = city(m), LP = lamps(m);
-  const UM = fields(U, umbs), UF = umbrellas({ ...U, uOpen: { value: 0 } }, FOLDED), WM = westMasts(), FN = new Group(), ES = new Group(), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72]), courtMast()), BR = barriers(m), CF = courtFront(m), RG = carpets(m);
-  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UF, WM.group, FN, ES, UC, CF, RG, ...MN, ...CT);
+  const UM = fields(U, umbs), UF = umbrellas({ ...U, uOpen: { value: 0 } }, FOLDED), WM = westMasts(), FN = new Group(), ES = new Group(), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72]), courtMast()), BR = barriers(m), CF = courtFront(m), RG = carpets(m), SP = stairPavilions(m), EG = new Group(), RB = new Group(), FB = new Group(); let EC = null, NB = null, ST = null;
+  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UF, WM.group, FN, ES, UC, CF, RG, SP, EG, RB, FB, ...MN, ...CT);
   const far = [SR.userData.far]; for (const o of far) { o.traverse((c) => { c.layers.disable(0); c.userData.noCollide = c.userData.noReflect = true; c.castShadow = false; }); scene.add(o); }
-  const FL = floor(renderer, U, (sc) => { const L = []; sc.traverse((o) => { if (o.isSprite || o.isBatchedMesh || o.userData.noReflect) L.push(o); }); return L; }, marble); scene.add(FL.mesh);
+  const FL = floor(renderer, U, (sc) => { const L = []; sc.traverse((o) => { if (o.isSprite || o.isBatchedMesh || o.userData.noReflect) L.push(o); }); return L; }, marble, wells); scene.add(FL.mesh);
   let LF = V.id === 'mosque' ? life(scene, V.camera.pos, ctx.STILL) : null;
   // what cannot be seen leaves layer 0 (not `visible`: explore mode still reads it for its floors). From the south court the
   // hall hides the roofs, the inner courts and the far walls; from Al-Baqi's ground also what is low, west or north;
   // over 90 m from its wall light roof domes stand in for the full ones. The umbrellas choose for themselves (umbrellas.js, fields).
-  const wall = (re) => WG.children.filter((o) => re.test(o.name)), south = [SR, SR.userData.domes, UC, CF, ...RF.children.filter((o) => o.isInstancedMesh), ...wall(/^[new]\d/)], east = [UC, CF, RG, BR, ...wall(/^(n|w|sw)\d/)], out = [...east, LP, FN, ...RF.children.filter((o) => o.isInstancedMesh), SR.userData.domes], all = new Set([...south, ...out]);
+  const wall = (re) => WG.children.filter((o) => re.test(o.name)), pav = (re) => SP.children.flatMap((q) => q.children.filter((o) => re.test(o.name))), south = [EG, ...pav(/^n/), SR, SR.userData.domes, UC, CF, ...RF.children.filter((o) => o.isInstancedMesh), ...wall(/^[new]\d/)], east = [UC, CF, RG, BR, ...wall(/^(n|w|sw)\d/)], out = [...east, LP, EG, SP, FB, FN, ...RF.children.filter((o) => o.isInstancedMesh), SR.userData.domes], all = new Set([...south, ...out]);
   let zone = null, OL = null;
   // neither opening view shows the fence, the ground outside it or the eastern site: made after the first frame
   const add = (g, make) => late.push([function* () { return make(); }, (o) => { g.add(o); zone = null; renderer.shadowMap.needsUpdate = true; }]);
-  add(ES, () => (OL = openLand(m))); add(FN, () => fence(U)); add(ES, () => eastSite(m));
+  add(EG, () => (EC = escalators(m))); add(RB, () => redBuildings(m)); add(FB, () => (NB = nearby(m))); add(FB, () => (ST = streets(m))); add(FB, () => trees()); add(ES, () => (OL = openLand(m))); add(FN, () => fence(U)); add(ES, () => eastSite(m));
   const crowd = (groups, away = []) => { for (const g of groups) { out.push(g); all.add(g); } south.push(...away); zone = null; };
   // from Al-Baqi the court's visitors stand behind its wall: made after the first frame, shown all together
   if (LF) crowd(LF.groups, LF.away); else { const g = new Group(); late.push([() => lifeSteps(g, new Vector3(...CAM.pos), ctx.STILL), (l) => { LF = l; crowd([g], l.away); scene.add(g); }]); }
   return {
-    U, floor: FL.mesh, get land() { return OL; }, get mirror() { return zone !== 'baqi' && zone !== 'graves'; }, posts: [...IN.userData.posts, ...[...umbs, ...FOLDED].map(([x, z]) => [x, z, 0.98])],
-    solids: () => [F, WG, IN.userData.walls, BR, LP, UC.userData.masts, FN, ES, ...MN, ...CT],
-    roofLevel: { id: 'roof', ground: [SR.userData.deck], solids: () => [GD, WD, RF, SR, ...MN], cell: 0.25, bounds: [[-205, -308], [218, -308], [218, -62], [-205, -62]] },
+    U, floor: FL.mesh, get land() { return OL; }, get stairs() { return [SP.userData.ground, EC && EC.userData.ground]; }, get mirror() { return zone !== 'baqi' && zone !== 'graves'; }, posts: [...IN.userData.posts, ...[...umbs, ...FOLDED].map(([x, z]) => [x, z, 0.98])],
+    solids: () => [SP.userData.walls, EC && EC.userData.walls, RB, FB, F, WG, IN.userData.walls, BR, LP, UC.userData.masts, FN, ES, ...MN, ...CT],
+    // the plaza of the small mosques, beyond the west gates
+    plazaLevel: { id: 'plaza', ground: () => [NB && NB.userData.ground, ST, OL], solids: () => [NB && NB.userData.walls, CT[1]], cell: 0.25, bounds: [[-500, 4], [-342, 4], [-342, 204], [-500, 204]] },
+    roofLevel: { id: 'roof', ground: [SR.userData.deck], solids: () => [GD, WD, RF, SR, EC && EC.userData.walls, ...MN], cell: 0.25, bounds: [[-205, -308], [218, -308], [218, -62], [-205, -62]] },
     cull(cam) {
       const p = cam.position; IN.userData.update(cam);
-      const z = low(p) ? (p.x > 330 ? 'graves' : 'baqi') : p.y < 5 && p.z > OTT.zS + 4 && p.x > -190 && p.x < 200 ? 'south' : p.y > 25 ? 'air' : 'all'; const moved = UM.userData.look(p, z, HIDE[z]); if (z === zone) return moved ? 1 : 0; zone = z;
+      const z = low(p) ? (p.x > 330 ? 'graves' : 'baqi') : p.y < 5 && p.z > OTT.zS + 4 && p.x > -190 && p.x < 200 ? 'south' : p.y > 25 ? 'air' : 'all'; const moved = [UM.userData.look(p, z, HIDE[z]), SP.userData.look(p)].some(Boolean); if (z === zone) return moved ? 1 : 0; zone = z;
       const off = new Set(z === 'graves' ? out : z === 'baqi' ? east : z === 'south' ? south : []); for (const o of all) o.traverse((c) => { if (off.has(o)) c.layers.disable(0); else c.layers.enable(0); });
+      for (const c of [...SP.userData.walls.children, ...SP.userData.ground.children]) if (c.name === 'solid') c.layers.disable(0);
       for (const o of far) o.traverse((c) => { if (z === 'graves') c.layers.enable(0); else c.layers.disable(0); }); FL.mirror(z !== 'baqi' && z !== 'graves' && z !== 'air'); return 1;
     },
     update(t, dt, camera) { UM.userData.update(); UC.userData.update(); FL.update(); if (LF) LF.update(t, dt, camera); },

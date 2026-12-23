@@ -3,7 +3,12 @@
 // inside is the measured plan p2-pln01; the Saudi halls' domes, courts and gates are read from air04 (NOTES.md#halls).
 // Update the `built` flags every pass, in the same commit as the scene.
 import { SAUDI, SAUDI_H, OTT, UPPER, GREEN, WHITE, MINARETS, HALL, GATES, UMBRELLAS, FENCE, COURT_GATES } from './plan.js';
-import { DOMES, COURTS, FIRST, SGATES, GAP } from './plan-halls.js';
+import { DOMES, COURTS, FIRST, SGATES, gap, ESCALATORS, escRect } from './plan-halls.js';
+import { RED } from './red-buildings.js';
+import { AT as GHAMAMAH } from '../medina/nearby/ghamamah.js';
+import { AT as ABU_BAKR } from '../medina/nearby/abu-bakr.js';
+import { AT as ALI } from '../medina/nearby/ali.js';
+import { AT as NURAYN } from '../medina/nearby/dhu-al-nurayn.js';
 import { OSM, COURT_HOUSES } from './osm.js';
 import { MARBLE } from '../medina/court-plan.js';
 import { WEST_COURT, SAQIFAH } from '../medina/open-land.js';
@@ -15,10 +20,6 @@ const NO = (id, f, en, kind, poly, floor = 'g', more = {}) => ({ id, name: { fa:
 const E = Math.PI / 2, { x0, x1, z0, z1 } = HALL;
 const MN = { raisiyya: ['منارهٔ رئیسیه', 'Main minaret (al-Raisiyya)', 'minaret-raisiyya'], salam: ['منارهٔ باب‌السلام', 'Bab as-Salam minaret', 'minaret-salam'], saudi: ['منارهٔ سعودی', 'Saudi minaret', 'minaret-saudi'] };
 let nm = 0;
-// what each built Saudi gate stands for: real doors by their numbers (plan04, OpenStreetMap), and what is not right yet
-const one = (f, e, n = 3) => ['درهای ' + f + '، یک دهانه به‌جای ' + (n === 3 ? 'سه' : 'دو'), `doors ${e}, one opening for ${n === 3 ? 'three' : 'two'}`];
-const PART = { s1: ['در ۵', 'door 5'], s2: ['در ۳۷', 'door 37'], s3: ['در ۴، جایش ۱۷ متر خطا دارد', 'door 4, 17 m out of place'], s4: ['در ۳۸، جایش ۱۴ متر خطا دارد', 'door 38, 14 m out of place'], w1: ['درهای ۷ تا ۹، یک دهانه و نابجا', 'doors 7-9, one opening and out of place'], w2: one('۱۰ و ۱۱', '10-11', 2), w3: one('۱۲ تا ۱۴', '12-14'),
-  e1: one('۳۳ تا ۳۵', '33-35'), e2: one('۳۱ و ۳۲', '31-32', 2), e3: one('۲۸ تا ۳۰', '28-30'), n1: one('۲۴ تا ۲۶', '24-26'), n2: one('۲۰ تا ۲۲', '20-22'), n3: one('۱۶ و ۱۷', '16-17', 2) };
 const umb = (...c) => UMBRELLAS.filter((u) => c.includes(u.court)), box = (L, m) => rect(Math.min(...L.map((q) => q[0])) - m, Math.max(...L.map((q) => q[0])) + m, Math.min(...L.map((q) => q[1])) - m, Math.max(...L.map((q) => q[1])) + m);
 
 const areas = [
@@ -51,7 +52,8 @@ const areas = [
   A('second-enlargement', 'شبستان گسترش دوم سعودی', 'Second Saudi enlargement', 'building', 'halls', SAUDI, [-108, -170], 0.3, 0.12, { h: SAUDI_H, label: [-110, -170] }),
   A('first-enlargement', 'شبستان گسترش نخست سعودی (با ستون‌های گسترش دوم)', 'First Saudi enlargement (with the second one’s columns)', 'hall', 'halls', rect(FIRST.x0, FIRST.x1, -76, FIRST.z1), [4, -190], 0, 0.12, { label: [2, -192] }),
   ...COURTS.map(([a, b, c, d], i) => A('inner-court-' + (i + 1), i ? 'صحن درونی شمالی' : 'صحن درونی جنوبی', i ? 'North inner court' : 'South inner court', 'court', 'umbrellas', rect(a, b, c, d), [(a + b) / 2 - 8, (c + d) / 2 + 4], -0.4, 0.25)),
-  ...SGATES.map((g) => { const [nx, nz] = g.n, w = GAP, q = (s, t) => [g.at[0] + nx * t - nz * s, g.at[1] + nz * t + nx * s]; return A('gate-' + g.id, g.name.fa + (PART[g.id] ? '، ' + PART[g.id][0] : ''), g.name.en + (PART[g.id] ? ', ' + PART[g.id][1] : ''), 'gate', 'saudi-walls', [q(-w, 1.8), q(w, 1.8), q(w, -4), q(-w, -4)], [g.at[0] + nx * 17, g.at[1] + nz * 17], Math.atan2(nx, nz), 0.16, { nolabel: true, h: 17 }); }),
+  ...SGATES.map((g) => { const [nx, nz] = g.n, w = gap(g), q = (s, t) => [g.at[0] + nx * t - nz * s, g.at[1] + nz * t + nx * s], far = g.big ? 17 : /^d(10|11|31|32)$/.test(g.id) ? 9 : 12; return A('gate-' + g.id, g.name.fa, g.name.en, 'gate', g.big ? 'saudi-walls' : 'saudi-door', [q(-w, 1.8), q(w, 1.8), q(w, -4), q(-w, -4)], [g.at[0] + nx * far, g.at[1] + nz * far], Math.atan2(nx, nz), 0.16, { nolabel: true, h: g.big ? 17 : 13.6 }); }),
+  ...ESCALATORS.map((e, i) => { const [a, b, c, d] = escRect(e), dx = Math.round(Math.cos(e[2])), dz = -Math.round(Math.sin(e[2])); return A('escalator-' + (i + 1), 'پله‌برقی بام ' + fa(i + 1) + ' (تا روی بام رفتنی؛ نمای درونی حدسی)', `Escalators to the roof ${i + 1} (can be walked up to the deck; looks inside a guess)`, 'stair', 'escalator', rect(a, b, c, d), [e[0] - dx * (i > 3 ? 0.1 : 1.4), e[1] - dz * (i > 3 ? 0.1 : 1.4)], Math.atan2(-dx, -dz), 0.3, { nolabel: true, floor: ['g', 'roof'] }); }),
   ...MINARETS.map((m) => { const [f, e, p] = MN[m.kind], n = m.kind === 'saudi' ? ++nm : 0, r = m.kind === 'saudi' ? 4 : 2.6; return A('minaret-' + m.kind + (n || ''), f + (n ? ' ' + fa(n) : ''), e + (n ? ' ' + n : ''), 'tower', p, rect(m.x - r, m.x + r, m.z - r, m.z + r), [m.x + 26, m.h * 0.62, m.z + 26], Math.PI / 4, 0, { nolabel: true, h: m.h, floor: ['g', 'roof'] }); }),
   // the roofs
   A('saudi-roof', 'بام نمازگاه سعودی', 'The Saudi prayer deck', 'terrace', 'saudi-roof', SAUDI, [40, -84], 3.0, 0.06, { floor: 'roof', h: 0.4, goto: { pos: [40, null, -84], yaw: 3.0, pitch: 0.06, level: 'roof' }, label: [-170, -170] }),
@@ -59,29 +61,29 @@ const areas = [
   A('green-dome', 'گنبد سبز', 'The Green Dome', 'roof', 'green-dome', ring(GREEN.x, GREEN.z, 8.3), [35, 26, -4], 0, -0.02, { floor: 'roof', roof: 'dome', h: 19, fill: '#2f6a3a' }),
   A('white-dome', 'گنبد سفید', 'The White Dome', 'roof', 'white-dome', ring(WHITE.x, WHITE.z, 5.5), [13, 23, -2], 0, -0.08, { floor: 'roof', roof: 'dome', h: 11, fill: '#dfe3e6' }),
   ...DOMES.map(([x, z], i) => A('sliding-dome-' + (i + 1), 'گنبد لغزان ' + fa(i + 1), 'Sliding dome ' + (i + 1), 'roof', 'saudi-roof', rect(x - 9, x + 9, z - 9, z + 9), [x, z + 3], 0, 1.1, { floor: 'roof', roof: 'dome', h: 6, nolabel: true, goto: { pos: [x + 1, null, z + 3], yaw: 0, pitch: 1.1, level: 'g' } })),
-  // the pavilions on the courts: plain boxes so far, so not counted as built
-  ...COURT_HOUSES.map(({ n, use, x, z, w, d }, i) => NO(n ? 'pavilion-' + n : use + '-' + i, n ? 'ورودی زیرزمین ' + fa(n) + ' (فعلاً جعبهٔ ساده)' : use === 'shop' ? 'فروشگاه (فعلاً جعبهٔ ساده)' : 'برج پله‌برقی بام (فعلاً جعبهٔ ساده)', n ? `Stair pavilion ${n} (a plain box so far)` : use === 'shop' ? 'Shop (a plain box so far)' : 'Escalator tower to the roof (a plain box so far)', use === 'escalator' ? 'stair' : 'building', rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2), 'g', { nolabel: true, h: 4.4 })),
+  // the houses over the stairs: what lies below them is not built
+  ...COURT_HOUSES.filter((h) => h.n).map(({ n, x, z }) => A('pavilion-' + n, 'ورودی پله‌های زیر صحن ' + fa(n) + ' (پایین پله‌ها ساخته نشده)', `Stair pavilion ${n} (what lies below the stairs is not built)`, 'building', 'stair-pavilion', rect(x - 7.1, x + 7.1, z + 7.1, z - 7.1), [x, z + 13], 0, 0.1, { nolabel: true, h: 7.3 })),
+  ...COURT_HOUSES.filter((h) => h.use === 'shop').map(({ x, z, w, d }) => NO('shop', 'فروشگاه (فعلاً جعبهٔ ساده)', 'Shop (a plain box so far)', 'building', rect(x - w / 2, x + w / 2, z + d / 2, z - d / 2), 'g', { nolabel: true })),
   // not built yet
   NO('basement', 'زیرزمین و تأسیسات', 'Basement and services', 'area', SAUDI, 'b', { label: [0, -190] }),
   NO('parking', 'پارکینگ زیر صحن', 'Car park under the courts', 'area', rect(-260, 280, 100, -14), 'b'),
   NO('library', 'اتاق‌های کنار دیوار باختری', 'Rooms by the west wall', 'room', rect(OTT.x0 + 0.9, x0 - 1, -34.6, -67.4), 'g', { nolabel: true }),
   NO('baqi', 'جنت‌البقیع', "Al-Baqi cemetery", 'area', rect(236, 350, 50, -95)),
-  // doors of the mosque that are missing (numbers on the visitors' map; places from OpenStreetMap, those of 6, 15, 27, 36 read from the map)
-  ...[[2, 'باب ابوبکر صدیق', 'Bab Abu Bakr as-Siddiq', -44, -41], [39, 'باب‌النساء', 'Bab an-Nisa', 49, -69], [18, 'در', 'Door', -103, -298], [19, 'باب بدر', 'Bab Badr', -57, -292], [23, 'باب احد', 'Bab Uhud', 66, -295], [6, 'در', 'Door', -181, -73], [15, 'در', 'Door', -194, -289], [27, 'در', 'Door', 199, -292], [36, 'در', 'Door', 199, -71]]
-    .map(([n, f, e, x, z]) => NO('door-' + n, f === 'در' ? 'در شمارهٔ ' + fa(n) : `${f} (در ${fa(n)})`, e === 'Door' ? 'Door ' + n : `${e} (door ${n})`, 'gate', rect(x - 3, x + 3, z - 2, z + 2), 'g', { nolabel: true })),
   // inside and beside the mosque
   NO('mosque-library', 'کتابخانهٔ مسجدالنبی', "The mosque's library", 'room', rect(-199, -188, -215, -285)), NO('audio-library', 'کتابخانهٔ صوتی', 'Audio library', 'room', rect(-100, -88, -284, -290), 'g', { nolabel: true }), NO('women-library', 'کتابخانهٔ زنان', "Women's library", 'room', rect(106, 120, -284, -292), 'g', { nolabel: true }),
   NO('health-jibril', 'درمانگاه باب جبرئیل', 'Bab Jibril health centre', 'building', rect(233, 241, -62, -74), 'g', { nolabel: true }), NO('lost-children', 'مرکز کودکان گم‌شده', 'Centre for lost children', 'building', rect(243, 276, -104, -116), 'g', { nolabel: true }),
   ...[[-22, 123, 12, 4], [168, 122, 11, 4], [-196, 122, 11, 3], [-105, -415, 11, 3], [182, -415, 11, 3], [-212, -415, 11, 4]].map(([x, z, w, d], i) => NO('lockers-' + (i + 1), 'صندوق امانات ' + fa(i + 1), 'Luggage lockers ' + (i + 1), 'building', rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2), 'g', { nolabel: true })),
   NO('zamzam', 'جای برداشتن آب زمزم', 'Zamzam filling place', 'building', rect(-328, -318, 116, 123), 'g', { nolabel: true }),
-  // the six red-roofed buildings: one plain block stands there
-  ...[[-300, -221, 'نمایشگاه گسترش مسجد', 'Exhibition of the mosque’s enlargement'], [-206, -143, 'موزهٔ سیره', "Museum of the Prophet's biography"], [-131, -71, 'درمانگاه صافیه', 'Safiyyah health centre'], [-38, 21, 'ساختمان خدمات', 'Services building'], [35, 97, 'ساختمان خدمات', 'Services building'], [110, 192, 'اشیای گم‌شده', 'Lost property']].map(([a, b, f, e], i) => NO('red-' + (i + 1), f + ' (فعلاً جعبهٔ ساده)', e + ' (a plain box so far)', 'building', rect(a, b, 176, 133), 'g', { h: 12 })),
+  // the six red-roofed buildings: outside only
+  ...RED.map(([a, b], i) => { const [f, e] = [['نمایشگاه گسترش مسجد', 'Exhibition of the mosque’s enlargement'], ['موزهٔ سیره', "Museum of the Prophet's biography"], ['درمانگاه صافیه', 'Safiyyah health centre'], ['ساختمان خدمات', 'Services building'], ['ساختمان خدمات', 'Services building'], ['اشیای گم‌شده', 'Lost property']][i]; return A('red-' + (i + 1), f + ' (تنها از بیرون)', e + ' (outside only)', 'building', 'red-buildings', rect(a, b, 175.4, 134.4), [(a + b) / 2, 186], 0, 0.12, { h: 12, nolabel: true }); }),
   // the third enlargement
   A('east-enlargement', 'گسترش خاوری: اسکلت ناتمام در عکس ۴ مهر ۱۴۰۴ (بلندی‌ها تخمینی)', 'Eastern enlargement: the unfinished frame in the picture of 26 Sept 2025 (heights estimated)', 'building', 'east-site', rect(345, 505, -203, -421), [300, 70, -170], -1.0, -0.32, { h: 15, part: 'medina/east-site' }),
   NO('third-west-court', 'صحن باختری گسترش سوم (زمین و تیرهای چراغ)', 'Western court of the third enlargement (ground and masts only)', 'court', WEST_COURT), NO('saqifah', 'سقیفهٔ بنی‌ساعده: زمین حصارکشی‌شده در عکس ۴ مهر ۱۴۰۴', "Saqifah Bani Sa'idah: a fenced site in the picture of 26 Sept 2025", 'area', SAQIFAH),
   // round about
-  ...[['ghamamah', 'مسجد غمامه', 'Ghamamah mosque', -420, 154, 35, 27], ['abu-bakr', 'مسجد ابوبکر', 'Abu Bakr mosque', -480, 113, 24, 18], ['ali', 'مسجد علی', 'Ali mosque', -480, 23, 31, 12], ['nurayn', 'مسجد ذوالنورین', 'Dhu al-Nurayn mosque', -162, 400, 27, 17], ['museum', 'موزهٔ السلام', 'As-Salam museum', -356, -78, 35, 60], ['authority', 'ادارهٔ امور مسجد', "The mosque's administration", -358, 37, 33, 61], ['court-of-law', 'دادگاه', 'Court of law', 22, 234, 107, 51], ['safiyyah', 'موزه و باغ صفیه', 'Safiyyah museum and park', -11, 381, 65, 74]].map(([id, f, e, x, z, w, d]) => NO(id, f + ' (فعلاً جعبهٔ ساده)', e + ' (a plain box so far)', 'building', rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2), 'g', { h: 12 })),
-  NO('umar', 'مسجد عمر', 'Umar mosque', 'building', rect(-467, -441, 297, 331)), NO('south-street', 'خیابان جنوبی با ردیف درختان', 'The street in the south with its rows of trees', 'street', rect(-300, 241, 205, 180)), NO('salam-street', 'خیابان السلام', 'As-Salam street', 'street', rect(-540, -385, -4, -40)), NO('north-street', 'خیابان شمالی', 'The street in the north', 'street', rect(-15, 30, -425, -620)),
+  ...[['ghamamah', 'مسجد غمامه', 'Ghamamah mosque', GHAMAMAH, 31.6, 23.6, [-424, 126], 3.28, 20], ['abu-bakr', 'مسجد ابوبکر', 'Abu Bakr mosque', ABU_BAKR, 12.6, 12.6, [-462, 128], 1.05, 13], ['ali', 'مسجد علی', 'Ali mosque', ALI, 31, 10.4, [-478, 42], 0, 9]].map(([id, f, e, [x, z, a = 0], w, d, to, yaw, h]) => A(id, f + ' (تنها از بیرون)', e + ' (outside only)', 'building', 'plaza', [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([u, v]) => [x + u * w / 2 * Math.cos(a) + v * d / 2 * Math.sin(a), z - u * w / 2 * Math.sin(a) + v * d / 2 * Math.cos(a)]), to, yaw, 0.12, { h, part: 'medina/' + (id === 'ghamamah' || id === 'ali' ? id : 'abu-bakr'), goto: { pos: [to[0], null, to[1]], yaw, pitch: 0.12, level: 'plaza' } })),
+  A('nurayn', 'مسجد ذوالنورین (تنها از بیرون)', 'Dhu al-Nurayn mosque (outside only)', 'building', 'plaza', rect(NURAYN[0] - 13.5, NURAYN[0] + 13.5, NURAYN[1] + 8.2, NURAYN[1] - 8.2), [-150, 24, 372], 2.7, -0.4, { h: 13, part: 'medina/dhu-al-nurayn', goto: { pos: [-150, 26, 366], yaw: 2.75, pitch: -0.45, fly: true } }),
+  ...[['museum', 'موزهٔ السلام', 'As-Salam museum', -356, -78, 35, 60], ['authority', 'ادارهٔ امور مسجد', "The mosque's administration", -358, 37, 33, 61], ['court-of-law', 'دادگاه', 'Court of law', 22, 234, 107, 51], ['safiyyah', 'موزه و باغ صفیه', 'Safiyyah museum and park', -11, 381, 65, 74]].map(([id, f, e, x, z, w, d]) => NO(id, f + ' (فعلاً جعبهٔ ساده)', e + ' (a plain box so far)', 'building', rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2), 'g', { h: 12 })),
+  NO('umar', 'مسجد عمر (عکسی از بیرونش پیدا نشد)', 'Umar mosque (no photograph of its outside found)', 'building', rect(-467, -441, 297, 331)), A('south-street', 'خیابان جنوبی با ردیف درختان', 'The street in the south with its rows of trees', 'street', 'streets', rect(-262, 241, 202, 180), [40, 196], -E, 0.04, { part: 'medina/streets' }), NO('salam-street', 'خیابان السلام (تنها آسفالت آن)', 'As-Salam street (its asphalt only)', 'street', rect(-540, -385, -4, -40)), NO('north-street', 'خیابان شمالی (تنها کف آن)', 'The street in the north (its paving only)', 'street', rect(-15, 30, -425, -620)),
 ];
 const S = (id, f, en, line, width) => ({ id, name: { fa: f, en }, kind: 'path', floor: 'g', line, width });
 export const sitemap = {

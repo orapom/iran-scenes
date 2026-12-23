@@ -8,6 +8,7 @@ import { K, tag } from './surface.js';
 import { at, box, extrude, archShape, frame, panel, merge, muqarnas } from './kit.js';
 import { SAUDI_H } from './plan.js';
 import { RUNS, SGATES } from './plan-halls.js';
+import { saudiDoor } from './saudi-door.js';
 
 export const meta = {
   id: 'prophets-mosque/saudi-walls', name: { fa: 'دیوارها و دروازه‌های سعودی', en: 'The Saudi walls and gates' }, kind: 'building-part', place: 'prophets-mosque', made: 'code',
@@ -61,7 +62,9 @@ export function saudiWalls(mat) {
     im.name = k; g.add(im);
   }
   o.scale.setScalar(1);
-  const gm = new InstancedMesh(gate(), mat, SGATES.length); SGATES.forEach((q, i) => { o.position.set(q.at[0], 0, q.at[1]); o.rotation.y = Math.atan2(q.n[0], q.n[1]); o.updateMatrix(); gm.setMatrixAt(i, o.matrix); }); g.add(gm);
+  const facing = (q) => (q.n[1] > 0.7 ? 'sw' : q.n[1] < -0.7 ? 'n' : q.n[0] < 0 ? 'w' : 'e');
+  const big = gate(), small = saudiDoor();
+  for (const [geo, L, name] of ['sw', 'n', 'w', 'e'].flatMap((c) => [[big, SGATES.filter((q) => q.big && facing(q) === c), c + '0'], [small, SGATES.filter((q) => !q.big && facing(q) === c), c + '0']])) { const gm = new InstancedMesh(geo, mat, L.length); gm.name = name; L.forEach((q, i) => { o.position.set(q.at[0], 0, q.at[1]); o.rotation.y = Math.atan2(q.n[0], q.n[1]); o.updateMatrix(); gm.setMatrixAt(i, o.matrix); }); g.add(gm); }
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   return g;
 }

@@ -5,7 +5,7 @@ import { Group, InstancedMesh, Mesh, Object3D, Shape, Path } from 'three';
 import { K, tag } from './surface.js';
 import { at, box, extrude, lathe, panel, merge, finial } from './kit.js';
 import { SAUDI } from './plan.js';
-import { DOMES, COURTS, FIRST } from './plan-halls.js';
+import { DOMES, COURTS, FIRST, ESCALATORS, escRect } from './plan-halls.js';
 
 export const meta = {
   id: 'prophets-mosque/saudi-roof', name: { fa: 'بام سعودی و گنبدهای لغزان', en: 'The Saudi roof and its sliding domes' }, kind: 'building-part', place: 'prophets-mosque', made: 'code',
@@ -25,6 +25,7 @@ export function saudiRoof(mat) {
   const g = new Group(), o = new Object3D(), sh = new Shape(SAUDI.map(([x, z]) => ({ x, y: -z }))), G = [];
   for (const [x0, x1, z0, z1] of COURTS) sh.holes.push(new Path([[x0, -z0], [x1, -z0], [x1, -z1], [x0, -z1]].map(([x, y]) => ({ x, y }))));
   for (const [x, z] of DOMES) sh.holes.push(new Path([[x - 8.9, -z - 8.9], [x + 8.9, -z - 8.9], [x + 8.9, -z + 8.9], [x - 8.9, -z + 8.9]].map(([a, b]) => ({ x: a, y: b }))));
+  for (const e of ESCALATORS) { const [a, b, c, d] = escRect(e, 0, 0.1, 22); sh.holes.push(new Path([[a, -c], [b, -c], [b, -d], [a, -d]].map(([x, y]) => ({ x, y })))); }   // over the moving stairs
   const d = extrude(sh, 0.45, K.ROOF); d.rotateX(-Math.PI / 2); d.translate(0, SDECK - 0.45, 0);
   const deck = new Mesh(d, mat); g.add(deck);
   const wall = (ax, az, bx, bz, h, t = 0.5, y = SDECK) => G.push(box(Math.abs(bx - ax) + t, h, Math.abs(bz - az) + t, (ax + bx) / 2, y + h / 2, (az + bz) / 2, K.CREAM), box(Math.abs(bx - ax) + t + 0.24, 0.16, Math.abs(bz - az) + t + 0.24, (ax + bx) / 2, y + h, (az + bz) / 2, K.CREAM));

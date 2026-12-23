@@ -13,3 +13,11 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T02:10,1cc91e5,6,before,imams-enclosure,today,5.5,6,90,claude-opus-5-6,none,code,0,wall of even flat slabs instead of irregular basalt in pale mortar
 2026-12-23T02:10,1cc91e5,6,before,wall,today,6.5,7,85,claude-opus-5-6,none,code,0,pilasters seem to float above the wall's foot
 2026-12-23T02:10,1cc91e5,6,before,whole,today,6,6.5,75,claude-opus-5-6,none,code,0,Imams' enclosure wall and stones look generic
+2026-12-23T06:43,54fe72b,7,after,graves-ground,today,6,7,90,claude-opus-5-6,refine,code,,soil pattern streaks down the mounds and repeats
+2026-12-23T06:43,54fe72b,7,after,imams-enclosure,today,6.5,7,95,claude-opus-5-6,refine,code,,flat shadowless light at night
+2026-12-23T06:43,54fe72b,7,after,wall,today,6,7,90,claude-opus-5-6,refine,code,,brush-stroke texture without joints; relief too shallow
+2026-12-23T06:43,54fe72b,7,before,entrance,today,5.5,5.5,80,claude-opus-5-6,none,code,0,gate is a gap between two bare piers
+2026-12-23T06:43,54fe72b,7,before,washing-building,today,4.5,4.5,60,claude-opus-5-6,none,code,0,clay block with black rectangles and no door
+2026-12-23T06:43,54fe72b,7,before,visitors,today,5,5,50,claude-opus-5-6,none,code,0,a figure stands inside the wall of a grave enclosure
+2026-12-23T06:43,54fe72b,7,before,night,today,5.5,6,80,claude-opus-5-6,none,code,0,whole wall glows evenly salmon under a brown sky
+2026-12-23T06:43,54fe72b,7,after,whole,today,6,6.5,80,claude-opus-5-6,refine,code,,no town to the east; soil and wall textures give it away

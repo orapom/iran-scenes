@@ -29,3 +29,17 @@ opening view and `p2-aer02` from the air. Nothing else in this step. GPU no high
 As written above: the stair pavilions and escalator towers in their real, open form (they stand white and plain in every court), six red-roofed buildings, Bab an-Nisa and the missing doors, nearby mosques, streets and trees. If a fresh review
 stands in places/prophets-mosque/reviews/2026-12-23-opus.md, put its worst findings for `today` before the far things. Small: from 2 m the marble's veins read as map contours (thin closed lines): make them broken, soft, of one direction a slab.
 Same rules; before/after frames in .work/m3/. End with `M3 DONE`.
+
+## Stage M3b, straight after M3 (independent scores of 06:43; reports in places/*/reviews/2026-12-23-opus*.md)
+1. **First of all, for respect:** no visitor may stand in or on a grave, kerb or enclosure: (285, -12.5) stands in a grave wall. Test every figure of Al-Baqi, both eras, all its walk positions, against walls, kerbs and graves; list the result.
+2. The broken ramp and hanging kerb stones at (300, -78); chandelier and ceiling panels through the south-west facade from (-150, -42); columns in two doorways; floating cornice from (-300, -60); loose beam from (-5, 140).
+3. **Old mosque 5-7 m too far east of the Saudi building? (mosque finding 2).** Measure on the satellite picture with its lean, each thing at its own height, and on a second source; both minarets, Green Dome, White Dome, the south wall's
+   corners at the foot. Move nothing before two sources agree; write the numbers in NOTES. If it is real, move the old block whole, with doors, floor, map, views and the 1910 state's shared points.
+4. Bab as-Salam and the Saudi gates as real gate houses (gate01-03, p2-sal02).
+5. Al-Baqi's wall by night: no even glow; its light must come from lamps that are there.
+Same rules; frames in .work/m3b/. End with `M3B DONE`.
+
+6. (from the look at M3) From the air GPU back under 8 ms: far lighter forms of pavilions, red buildings, trees and hotels, merged and culled; opening view of the mosque back to 6.0. Measure against 2422f13 in one run.
+7. (from step M3b-A) The mosque courts' visitors: no walker through the new stair pavilions, columns, lamps or fences (three groups in the north, west and east courts overlap them); test as in Al-Baqi.
+
+**Order now:** 6 (speed), 7, 3, 4, 5. Stop after each of 6+7, 3, and 4+5 is not needed: go through all, end with `M3B DONE`. Commit nothing.

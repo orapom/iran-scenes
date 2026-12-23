@@ -33,7 +33,7 @@ export function inside(U, late = null) {
   old.userData.noReflect = true; if (late) late.push([rooms]); else whole(rooms());
   // from afar the openings are closed by dark doors
   const D = [];
-  for (const g of SGATES) D.push(box(5.4, 9, 0.1, g.at[0] - g.n[0] * 3.9, 4.5, g.at[1] - g.n[1] * 3.9, K.SHADE, Math.atan2(g.n[0], g.n[1])));
+  for (const g of SGATES) D.push(box(g.big ? 5.4 : 3, g.big ? 9 : 5.5, 0.1, g.at[0] - g.n[0] * (g.big ? 3.9 : 0.8), g.big ? 4.5 : 2.75, g.at[1] - g.n[1] * (g.big ? 3.9 : 0.8), K.SHADE, Math.atan2(g.n[0], g.n[1])));
   const doors = new Mesh(merge(D), U.mat), D2 = GATES.map((g) => box(0.1, g.h, g.w, g.side === 'w' ? OTT.x0 + 0.5 : OTT.x1 - 0.5, g.h / 2, g.z, K.WOOD)), doors2 = new Mesh(merge(D2), U.mat);
   root.add(hall, old, doors, doors2);
   // walls for walking: boxes [w, d, x, z]

@@ -25,14 +25,15 @@ const MIX = [['A', 'yellow'], ['B', 'sand'], ['C', 'cream'], ['S', 'cream'], ['A
 
 export function geometry(list = NEAR) {
   const P = [], N = [], T = [], A = [];
-  const quad = (a, b, c, d, n, k, u0, u1, v0, v1) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); T.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let i = 0; i < 6; i++) { N.push(n[0], n[1], n[2]); A.push(k); } };
+  // the corners in either order: the face is turned to its normal
+  const quad = (a, b, c, d, n, k, u0, u1, v0, v1) => { if (n[1] < 0 && (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0) [b, d] = [d, b]; P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); T.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1); for (let i = 0; i < 6; i++) { N.push(n[0], n[1], n[2]); A.push(k); } };
   list.forEach(([x, z, w, d, h], no) => {
     const r = rng(77 + no * 13), known = KNOWN.find(([a, b]) => Math.hypot(a - x, b - z) < 14), low = h < 27, [type, stone] = known ? known.slice(2) : low ? ['L', ['cream', 'rose', 'sand'][no % 3]] : MIX[Math.floor(r() * MIX.length)];
     const id = (no * 6 + STONE[stone]) * 64, top = h - (low ? 0 : 4), base = low ? 5.2 : 8, n = Math.max(1, Math.round((top - base - 1.6) / 3.5)), sy = (top - base - 1.6) / n, yT = base + n * sy;
     const solid = (cx, cz, sw, sd, y0, y1, k, flat = K.HSTONE, cell = 0) => {   // a box of one kind on its sides (cell: a window bay's width), plain on top
       for (const [nx, nz, L, o] of [[0, 1, sw, sd / 2], [0, -1, sw, sd / 2], [1, 0, sd, sw / 2], [-1, 0, sd, sw / 2]]) {
         const q = (s, y) => [cx + nx * o + nz * s, y, cz + nz * o - nx * s], u = cell ? Math.max(1, Math.round(L / cell)) : 1; quad(q(-L / 2, y0), q(L / 2, y0), q(L / 2, y1), q(-L / 2, y1), [nx, 0, nz], k, id, id + u, 0, cell ? Math.max(1, Math.round((y1 - y0) / 3.5)) : 1); }
-      const a = sw / 2, b = sd / 2; quad([cx - a, y1, cz + b], [cx + a, y1, cz + b], [cx + a, y1, cz - b], [cx - a, y1, cz - b], [0, 1, 0], flat, id, id + 1, 0, 1); };
+      const a = sw / 2, b = sd / 2; if (y0 > 0.1) quad([cx - a, y0, cz - b], [cx + a, y0, cz - b], [cx + a, y0, cz + b], [cx - a, y0, cz + b], [0, -1, 0], flat, id, id + 1, 0, 1); quad([cx - a, y1, cz + b], [cx + a, y1, cz + b], [cx + a, y1, cz - b], [cx - a, y1, cz - b], [0, 1, 0], flat, id, id + 1, 0, 1); };
     const front = d > w * 1.15 ? 1 : 0;   // the portal is on the longer sides
     [[0, 1, w, d / 2], [0, -1, w, d / 2], [1, 0, d, w / 2], [-1, 0, d, w / 2]].forEach(([nx, nz, L, o], side) => {
       const at = (s, y, out = 0) => [x + nx * (o + out) + nz * s, y, z + nz * (o + out) - nx * s], nn = [nx, 0, nz];

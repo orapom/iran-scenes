@@ -1,17 +1,18 @@
 // Rubble masonry of the cemetery (today-commons-ahlulbayt, today-commons-imams): dark basalt of every size, some brown, roughly bedded, in wide,
 // pale, smeared mortar. Each stone is a shape of its own: an eight-cornered outline cut from its place in the bed, a low blunt face, sunk in
 // an uneven mortar skin. Far off one plain mass stands in.
-import { BufferGeometry, Float32BufferAttribute, Mesh, Group } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshBasicMaterial } from 'three';
 import { shared } from './soil.js';
 import { rng } from '../../tex.js';
 export const meta = {
   id: 'baqi/rubble', name: { fa: 'دیوار سنگ لاشه', en: 'Rubble wall' }, kind: 'building-part', place: 'baqi', made: 'code', size: { w: 5.7, d: 0.55, h: 2 },
   sources: ['src/scenes/baqi/PLAN.md#23-the-imams-enclosure', 'places/baqi/NOTES.md#entrance'], budget: { tris: 12000 },
 };
+const STOP = new MeshBasicMaterial({ visible: false });
 const TONE = [[0.105, 0.105, 0.112], [0.135, 0.13, 0.13], [0.165, 0.158, 0.155], [0.125, 0.118, 0.115], [0.20, 0.175, 0.155], [0.23, 0.205, 0.18], [0.15, 0.15, 0.158]];
 // W: [{ a, b: [x, z] of the ends, y: [foot at a, at b], h: [height at a, at b], t: thickness, faces: which sides are seen (1 left of a->b, -1 right) }]
 export function rubble(ctx, W, seed = 1, reach = 95) {
-  const M = shared(ctx), r = rng(seed), G = new Group(), SV = [], SC = [], MV = [], FV = [];
+  const M = shared(ctx), r = rng(seed), G = new Group(), SV = [], SC = [], MV = [], FV = [], HV = [];
   for (const { a, b, y, h, t = 0.5, faces = [1, -1], ends = true } of W) {
     const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, top = (s) => h[0] + (h[1] - h[0]) * s / l + 0.05 * Math.sin(s * 2.3 + seed) + 0.03 * Math.sin(s * 6.1), foot = (s) => y[0] + (y[1] - y[0]) * s / l;
     const sides = faces.map((e) => ({ L: l, H: (s) => top(e > 0 ? s : l - s), p: (s, v, o) => { const q = e > 0 ? s : l - s; return [a[0] + ux * q + uz * e * (t / 2 + o), foot(q) + v, a[1] + uz * q - ux * e * (t / 2 + o)]; } }));
@@ -20,7 +21,7 @@ export function rubble(ctx, W, seed = 1, reach = 95) {
       // the mortar skin
       const nx = Math.max(1, Math.round(L / 0.16)), ny = 9, P = []; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const s = L * i / nx, v = -0.25 + (H(s) + 0.25) * j / ny; P.push(p(s, v, i && i < nx && j < ny ? (r() - 0.5) * 0.028 : 0)); }
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const q = i * (ny + 1) + j; for (const k of [q, q + ny + 1, q + 1, q + 1, q + ny + 1, q + ny + 2]) MV.push(...P[k]); }
-      for (const k of [[0, -0.25], [L, -0.25], [0, H(0)], [0, H(0)], [L, -0.25], [L, H(L)]]) FV.push(...p(k[0], k[1], 0));
+      for (const k of [[0, -0.25], [L, -0.25], [0, H(0)], [0, H(0)], [L, -0.25], [L, H(L)]]) { FV.push(...p(k[0], k[1], 0)); HV.push(...p(k[0], k[1] < 0 ? k[1] : k[1] + 0.6, 0)); }
       const stone = (s0, s1, v0, v1) => {
         const w = s1 - s0, k = v1 - v0, c = () => 0.06 + r() * 0.30, O = [[s0 + w * c(), v0], [s1 - w * c(), v0 + k * r() * 0.08], [s1, v0 + k * c()], [s1 - w * r() * 0.06, v1 - k * c()], [s1 - w * c(), v1], [s0 + w * c(), v1 - k * r() * 0.08], [s0, v1 - k * c()], [s0 + w * r() * 0.06, v0 + k * c()]];
         const out = 0.012 + r() * 0.035, mx = (s0 + s1) / 2 + (r() - 0.5) * w * 0.3, my = (v0 + v1) / 2 + (r() - 0.5) * k * 0.3, tone = TONE[Math.floor(r() * TONE.length)], f = 0.8 + r() * 0.5, C = p(mx, my, out + 0.004 + r() * 0.014), F = O.map(([s, v]) => p(s + (mx - s) * 0.13, v + (my - v) * 0.13, out + (r() - 0.5) * 0.014)), B = O.map(([s, v]) => p(s, v, -0.014));
@@ -36,7 +37,9 @@ export function rubble(ctx, W, seed = 1, reach = 95) {
         for (let j = 0; j < 4; j++) { const A = K[j], B = K[(j + 1) % 4]; push(at(A, -0.02, 1), at(A, hh, 0.8), at(B, -0.02, 1), at(B, -0.02, 1), at(A, hh, 0.8), at(B, hh, 0.8), at(A, hh, 0.8), at([0, 0], hh * 1.15, 1), at(B, hh, 0.8)); } } }
   }
   const mk = (V, mat, C) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3)); if (C) g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new Mesh(g, mat); m.material.side = 2; m.castShadow = m.receiveShadow = true; G.add(m); return m; };
-  const near = [mk(MV, M.mortar), mk(SV, M.field, SC)], far = mk(FV, M.rubble), c = far.geometry.boundingSphere || (far.geometry.computeBoundingSphere(), far.geometry.boundingSphere); near[1].userData.noCollide = true; far.visible = false; far.userData.noCollide = true; let was = true;
+  const near = [mk(MV, M.mortar), mk(SV, M.field, SC)], far = mk(FV, M.rubble), c = far.geometry.boundingSphere || (far.geometry.computeBoundingSphere(), far.geometry.boundingSphere); for (const m of [...near, far]) m.userData.noCollide = true; far.visible = false; let was = true;
+  // what stops a walker, always there and never drawn, 0.6 m higher than the stone so that nobody steps over a low grave wall: the grid is often made while the eye is far off
+  const stop = new BufferGeometry(); stop.setAttribute('position', new Float32BufferAttribute(HV, 3)); const solid = new Mesh(stop, STOP); solid.name = 'solid'; solid.userData.noReflect = true; G.add(solid);
   G.userData.tris = (MV.length + SV.length) / 9; G.userData.update = (cam) => { const on = c.center.distanceTo(cam.position) - c.radius < reach; if (on === was) return false; was = on; near.forEach((m) => { m.visible = on; }); far.visible = !on; return true; };
   return G;
 }

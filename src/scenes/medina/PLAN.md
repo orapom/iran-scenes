@@ -26,7 +26,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
    the court.
 2. After the first frame, in slices of at most about 20 ms (`slices.js`): view `mosque`: Al-Baqi's ground, paths, enclosures, graves and visitors; view
    `baqi`: the court's visitors. Explore mode asks for its ground through `made()`, which finishes the rest at once.
-   In both: the mosque's rooms, the fence, the ground outside it and the eastern site.
+   In both: the mosque's rooms, the fence, the ground outside it, the eastern site, the escalators, the red-roofed buildings, the small mosques, streets and trees.
 3. Shaders (`shaders.js`): asked for all together in the first `update()`, and once more in the second for what the sky shows; the engine's warm-up
    (`src/warm.js`) makes the rest later and does not repeat these.
 4. No dynamic import: the whole scene is about 120 KB compressed, the rooms about a tenth of it, and from Al-Baqi the far half is the view itself.
@@ -39,5 +39,6 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 - In the air (over 25 m): everything, without the marble's mirror.
 
 ## Walking
-Two grids: `g` (the courts) and `baqi`. Their bounds overlap in a strip of about 10 m along the west wall; the paved way inside the
+Four grids: `g` (the courts, the halls, the stairs down and the moving stairs), `roof`, `plaza` (the small mosques, west of the gates) and `baqi`. The marble and the city's ground have holes
+over the 36 stair wells (`wells` in `stair-pavilion.js`); the moving stairs end on the deck, where the walk goes over to `roof`. The bounds of `g` and `baqi` overlap in a strip of about 10 m along the west wall; the paved way inside the
 gate is in the ground of both, so the walk carries over there and flying crosses anywhere along the strip.

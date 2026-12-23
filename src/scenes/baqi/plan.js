@@ -48,7 +48,7 @@ const Q = 12, near = new Map(), nk = (i, j) => (i + 64) * 256 + j + 64;
 SEGS.forEach((s) => { const r = s[4] + 2; for (let i = Math.floor((Math.min(s[0], s[2]) - r) / Q); i <= Math.floor((Math.max(s[0], s[2]) + r) / Q); i++) for (let j = Math.floor((Math.min(s[1], s[3]) - r) / Q); j <= Math.floor((Math.max(s[1], s[3]) + r) / Q); j++) {
   if (segD((i + 0.5) * Q, (j + 0.5) * Q, s[0], s[1], s[2], s[3]) > r + Q * 0.7072) continue; const k = nk(i, j); if (!near.has(k)) near.set(k, []); near.get(k).push(s); } });
 // metres to the nearest paved edge (negative: on the paving); exact up to 2 m, beyond that only "far" (1e9)
-export const pathDist = (x, z) => { let g = 1e9; if (x < 316 && z > -86 && z < 73) { if (PADS.some((P) => within(P, x, z))) return -1; for (const [a, b] of RETAIN) g = Math.min(g, segD(x, z, a[0], a[1], b[0], b[1]) - 0.35); } const l = near.get(nk(Math.floor(x / Q), Math.floor(z / Q))); let m = 1e9; if (l) for (let i = 0; i < l.length; i++) { const s = l[i], d = segD(x, z, s[0], s[1], s[2], s[3]) - s[4]; if (d < m) m = d; } m = Math.min(m, g); return m > 2 ? 1e9 : m; };
+export const pathDist = (x, z) => { let g = 1e9; if (x < 327 && z > -92 && z < 73) { if (PADS.some((P) => within(P, x, z))) return -1; for (const [a, b] of RETAIN) g = Math.min(g, segD(x, z, a[0], a[1], b[0], b[1]) - 0.35); } const l = near.get(nk(Math.floor(x / Q), Math.floor(z / Q))); let m = 1e9; if (l) for (let i = 0; i < l.length; i++) { const s = l[i], d = segD(x, z, s[0], s[1], s[2], s[3]) - s[4]; if (d < m) m = d; } m = Math.min(m, g); return m > 2 ? 1e9 : m; };
 const EDGES = OUTLINE.map((p, i) => { const q = OUTLINE.at(i - 1); return [p[0], p[1], q[0], q[1]]; }), Z0 = -160, ROWS = Array.from({ length: 110 }, (_, k) => EDGES.filter((e) => Math.min(e[1], e[3]) <= Z0 + k * 4 + 4 && Math.max(e[1], e[3]) >= Z0 + k * 4));
 export const inside = (x, z) => { const l = ROWS[Math.floor((z - Z0) / 4)]; let c = false; if (l) for (let i = 0; i < l.length; i++) { const e = l[i], b = e[1], f = e[3]; if ((b > z) !== (f > z) && x < (e[2] - e[0]) * (z - b) / (f - b) + e[0]) c = !c; } return c; };
 export const nearestEdge = (x, z) => { let m = 1e9, r = 0, s = 0; for (let i = 0; i < OUTLINE.length; i++) { const p = OUTLINE[i], q = OUTLINE[(i + 1) % OUTLINE.length], u = q[0] - p[0], v = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v))), a = p[0] + u * t, b = p[1] + v * t, d = (x - a) * (x - a) + (z - b) * (z - b); if (d < m) { m = d; r = a; s = b; } } return { d: Math.sqrt(m), p: [r, s] }; };
@@ -64,7 +64,9 @@ const BANKS = [
   [[[246.6, 8], [266, 8], [265.6, 71], [243, 71]], () => 1.2, 1], [[[267, 5], [275, 4.2], [287.6, 20.4], [299, 25], [301, 41], [283, 41], [269, 11]], () => 1.75, 1.2],
   [[[275.4, 4.6], [279.2, 0], [277, -4.2], [282.4, -9.2], [288.4, -9.2], [290, -21.6], [294.5, -20.5], [314, 0], [338, 15], [338, 27], [321, 48], [301, 40], [299.5, 24.5], [292.6, 19.3], [287.6, 19.9]], () => 3.0, 3],
 ];
-export const RETAIN = [[[259, -38.8], [282, -39.6]], [[282, -39.6], [302, -40.7]], [[275.1, 4.2], [281, 11.6]], [[281, 11.6], [287, 19.4]], [[258.8, 9.6], [261.4, 42]], [[261.4, 42], [264.6, 68.6]], [[281.8, -22.2], [281.8, -10]], [[281.8, -10], [276.4, -4.4]], [[276.4, -4.4], [278, -0.6]], [[278, -0.6], [274.6, 3.4]], [[301.1, -81.5], [306.6, -53]]];
+export const RETAIN = [[[259, -38.8], [282, -39.6]], [[282, -39.6], [302, -40.7]], [[275.1, 4.2], [281, 11.6]], [[281, 11.6], [287, 19.4]], [[258.8, 9.6], [261.4, 42]], [[261.4, 42], [264.6, 68.6]], [[281.8, -22.2], [281.8, -10]], [[281.8, -10], [276.4, -4.4]], [[276.4, -4.4], [278, -0.6]], [[278, -0.6], [274.6, 3.4]], [[301.1, -81.5], [306.6, -53]], [[301.3, -82], [324.5, -89.27]]];
+// the way along the north wall climbs from the low northern field to the ground east of it: 1.7 m in 24 m, held on its south side by the last wall above
+const RAMP = { x0: 301, x1: 325, y0: 0.8 }, rampSide = (x, z) => z + 64.05 + (x - 241.8) * 0.3133;   // metres south of the way's south edge
 // paved ground that is no path: the forecourt and the lane beside it (satellite picture of 26 Sept 2025)
 export const PADS = [[[248, 9], [250, 14], [250.2, 50], [252, 56.5], [255, 61], [264.3, 68.8], [258.4, 9.5]], [[243, 4], [247, 5], [248, 9], [250, 14], [250.2, 50], [252, 56.5], [255, 61], [263, 67.6], [243, 67.6]]];
 function within(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
@@ -73,6 +75,7 @@ export function height(x, z) {
   let y = x <= 250 ? 1.2 : 5;
   for (let i = 1; i < LV.length; i++) if (x > LV[i - 1][0] && x <= LV[i][0]) { const t = (x - LV[i - 1][0]) / (LV[i][0] - LV[i - 1][0]); y = LV[i - 1][1] + (LV[i][1] - LV[i - 1][1]) * t * t * (3 - 2 * t); }
   if (x < 339 && z > -89 && z < 72) for (const [P, to, f] of BANKS) if (within(P, x, z)) { const k = Math.min(1, Math.max(0, rim(P, x, z) - 0.1) / f); y += (to(x, z) - y) * k; }
+  if (x > 291 && x < RAMP.x1 && z < -78) { const s = rampSide(x, z); if (s < 1.5) { const t = Math.max(0, (x - RAMP.x0) / (RAMP.x1 - RAMP.x0)), r = RAMP.y0 + (y - RAMP.y0) * t; y = Math.min(y, r + (y - r) * Math.max(0, (s - 0.75) / 0.75)); } }
   y += Math.min(1, Math.max(0, (x - 300) / 40)) * 0.22 * (Math.sin(x * 0.071 + z * 0.043) + Math.sin(z * 0.093 - x * 0.031));
   const r = Math.hypot(x - IMAMS.x, z - IMAMS.z), k = Math.min(1, Math.max(0, (r - 7.4) / 2.4)); return IMAMS.floor + (y - IMAMS.floor) * k;
 }

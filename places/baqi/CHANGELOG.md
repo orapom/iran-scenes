@@ -2,6 +2,24 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: nobody on the graves (stage M3b, points 1 and 2)
+- **Changed:** visitors no longer stand on or walk over graves, kerbs or enclosures: before, 38 of 63 did at some time, 16 from the first moment, six of them walking through the two enclosures by (285, -12.5) and two standing in or on their walls. Those who walk now
+  follow lines down the middle of the paved ways, those who stand have places on open paving. The state about 1910 has no figures.
+  The way along the north wall climbs 1.7 m evenly over 24 m, held by a new rubble wall, where it jumped 1.6 m within two metres; the wall beside the northern path now reaches the ground it holds; no kerb hangs.
+  In walk mode the rubble walls of enclosures and graves stop the visitor, also when one arrives from afar (before, they often did not, in the live version too).
+- **Checked:** every figure at 14,000 moments of 65 minutes against paving, kerbs, enclosures, retaining walls and explore mode's own grid: none wrong; list in NOTES.md, "Visitors". Walked with real keys up the ramp, against the new wall
+  and four enclosures, and from the court to the Imams' graves.
+- **Measured:** GPU least at 2560x1600 in turn with live, M3 included, on a busy machine: day 5.8 ms (live 5.3), night 5.6 (5.3); the mosque 6.8 (6.2) and 6.6 (6.2).
+- **Reviewed by:** the worker's own look at frames from the same spots before and after; no independent review yet.
+- **Left:** the ramp's length and slope are an estimate after the gentle ways of `duas-baqee3`; M3b points 3 to 5.
+
+## 2026-12-23: what stands round the cemetery, stage M3
+- **Changed:** with the mosque (its CHANGELOG has the whole list): open stair pavilions, gate houses with recesses on the mosque's east side, the red-roofed buildings beyond the south-west corner, real streets and trees.
+  Nothing inside the cemetery's wall was changed; the state about 1910 is untouched.
+- **Measured:** GPU least at 2560x1600 in turn with live: opening view day 5.5-6.2 ms over four runs (live 5.25-6.0), night 5.7 (5.3).
+- **Reviewed by:** the worker's own look; no independent review or scores yet.
+- **Left:** stage M3b, first the visitor who stands in a grave's wall at (285, -12.5).
+
 ## 2026-12-23: the entrance, the enclosures, the yard (stage M2)
 - **Changed:** outside, the terrace along the wall with its parapet and long steps, and the gallery of twelve bays; the gate has two iron leaves; inside, booths and shades, the pale forecourt and lane, stairs, the short path
   to the north wall, and rubble walls that hold the ground: the graves beside the way to the Imams stand over it, the northern field lies lower. The Imams' enclosure anew: dark basalt of every size in smeared pale mortar, a raised

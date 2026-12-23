@@ -4,7 +4,7 @@
 // end, a ring of dark squares in its middle), plain bordered panels, medallions again, great panels of hexagons, medallions; in the other
 // courts square panels in grey frames only; a rectangle of plain white marble round the mosque. The marble mirrors what stands on it: a planar
 // reflection, drawn out toward the viewer as polish does, faint by day, strong at night, with pools of lamplight.
-import { MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry, Vector2, DataTexture, RedFormat, LinearFilter } from 'three';
+import { MeshStandardMaterial, PlaneGeometry, Shape, Path, ShapeGeometry, Vector2, DataTexture, RedFormat, LinearFilter } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { YARD, LAMPS, UMBRELLAS, OTT } from './plan.js';
 
@@ -20,10 +20,11 @@ function pools() {
   const t = new DataTexture(Uint8Array.from(a, (v) => Math.min(255, v * 127.5)), w, h, RedFormat); t.minFilter = t.magFilter = LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 
-export function floor(renderer, U, skip = () => [], outline = null) {   // outline: [x, z] of the paving's edge, else the whole yard
+export function floor(renderer, U, skip = () => [], outline = null, holes = []) {   // outline: [x, z] of the paving's edge, else the whole yard; holes: [x0, x1, z0, z1] of the stair wells
+  const at2 = ([x, z]) => new Vector2(x - (YARD.x0 + YARD.x1) / 2, (YARD.z0 + YARD.z1) / 2 - z), cut = (o, H) => { const s = new Shape(o.map(at2)); for (const [a, b, c, d] of H) s.holes.push(new Path([[a, c], [b, c], [b, d], [a, d]].map(at2))); return s; };
   const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.3;
   const w = YARD.x1 - YARD.x0, l = YARD.z1 - YARD.z0;
-  const refl = new Reflector(outline ? new ShapeGeometry(new Shape(outline.map(([x, z]) => new Vector2(x - (YARD.x0 + YARD.x1) / 2, (YARD.z0 + YARD.z1) / 2 - z)))) : new PlaneGeometry(w, l), { textureWidth: 512, textureHeight: 512, clipBias: 0.002, multisample: 0 });
+  const refl = new Reflector(outline ? new ShapeGeometry(cut(outline, holes)) : new PlaneGeometry(w, l), { textureWidth: 512, textureHeight: 512, clipBias: 0.002, multisample: 0 });
   const tm = refl.material.uniforms.textureMatrix.value, rt = refl.getRenderTarget();
   refl.material.dispose();
   const uMir = { value: 1 };
@@ -50,7 +51,9 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         float px = fwidth(p.x) + fwidth(p.y);
         // slabs 1.2 m, each its own shade, with fine joints
         vec2 s = p / 1.2; vec2 sf = abs(fract(s) - 0.5); float joint = ln(0.5 - max(sf.x, sf.y), 0.006);
-        float vein = smoothstep(0.035, 0.0, abs(sin((p.x * 0.8 + p.y * 0.35) + n1 * 9.0 + n2 * 3.0)) * 0.3) * 0.05;
+        // each slab's veins run one way: soft drawn-out clouds, broken off along their length, never a closed line
+        float va = h21(floor(s) + 11.0) * 6.2832; vec2 vq = vec2(dot(p, vec2(cos(va), sin(va))), dot(p, vec2(-sin(va), cos(va)))) + 7.0 * h21(floor(s) + 5.0);
+        vec3 v1 = texture2D(tNoise, vq * vec2(0.06, 0.85)).rgb; float vein = smoothstep(0.50, 0.78, v1.g * 0.6 + v1.r * 0.4) * smoothstep(0.38, 0.62, n1) * 0.05;
         vec3 c = vec3(0.35, 0.355, 0.35) * (0.88 + 0.18 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
         // which panel, by the satellite picture: in the south court rows in z and columns in x (100.3 m repeat: wide, wide, small)
         float z = p.y, zm = z, zc = 0.0, hz = 0.0, xm, xc, hx; int kind = 0; bool white = p.x > -233.0 && p.x < 234.5 && z > -316.0 && z < -11.0, two = false;

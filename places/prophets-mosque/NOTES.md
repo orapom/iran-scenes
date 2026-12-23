@@ -141,7 +141,52 @@ barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, gr
 | Courts | two in the first enlargement, 48 x 36 m, six umbrellas each | air04, air01, p2-exp03 |
 | First / second enlargement | a parapet line at x -58.8, 61.2 and z -213.5 | air04 |
 | Outer wall bay | ~6 m; lattice window under black and white voussoirs, a pair above | p2-sah04, p2-sah05 |
-| Gates | 13 built; their exact number and places are not surveyed | OSM outline's projections, gate01, gate02, p2-sal02 |
+| Gates | see "Doors" | plan04, OSM |
+
+## Doors {#doors}
+Doors 4-38 by plan04's numbers. Its scale from the 27 domes (3.0 px a metre in our copy) puts each door on the wall to about +/-3 m; names from OSM.
+| Fact | Value | Source |
+|---|---|---|
+| Gate houses | the blocks that stand out of the west, north and east walls, 13.5-14 m wide: doors 7, 9, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 33, 35; also 5 and 37 in the south | satellite picture, roof edges, lean taken out, +/-1 m |
+| Deep recesses | 11 m back either side of the middle block: x -188.6, z -155 to -173.5 and -200.5 to -216.8 (west); the same in the east; doors 10, 11, 31, 32 in them | the same picture |
+| Doors 4, 38 | x -60, 66: OSM and plan04 differ by 9 m, the middle is taken (+/-4 m) | OSM, plan04 |
+| Doors 21, 4, 38 as gate houses | a guess from their names' weight | none |
+| Single doorways (6, 8, 10, 11, 13, 15, 17, 19, 23, 25, 27, 29, 31, 32, 34, 36) | places as above; one drawing for all, after gate01 and p2-sah05 | looks: a guess |
+| Bab an-Nisa (39), Bab Abu Bakr (2) | z -68.9 in the east wall, z -41 in the west wall of the old hall; widths 2.6 and 2.8 m | OSM; widths a guess |
+| Bab ar-Rahma (3) | stands at z -70 (p2-pln01); OSM has -60.8, plan04 about -55 | **open**: to be settled with the old hall's place |
+
+## Stair pavilions {#stair-pavilions}
+| Fact | Value | Source |
+|---|---|---|
+| Plan | 14.2 x 14.2 m, a block 13.6 m long either side, 25 m over all | satellite picture (pavilion 209), +/-0.4 m |
+| Heights | front screen 7.3 m, sides 5.6 m | day03 against its own width; the side's shadow gives 5.3 m |
+| Front | portal 3.1 m wide, crown 6.3 m; openings 2.9 x 3.45 m with grilles; three windows each side; lattice box and blind niche at the corners | day03, day09, p2-aer08 |
+| Stairs | 30 steps down to -5.1 m, going north | a guess |
+
+## Escalators {#escalators}
+Six on plan04 (doors 6, 10, 15 and their counterparts in the east). They are not towers: OSM's four outlines lie inside the walls, and the picture shows a dark roof light of about 4.5 x 11 m over
+the middle ones, above a flat stone roof. Place inside the halls +/-3 m; their looks are a guess.
+
+## The red-roofed buildings {#red-buildings}
+| Fact | Value | Source |
+|---|---|---|
+| West and east ends (x) | -300/-221.6, -207.8/-146.8, -132.6/-74.8, -41.2/17, 31.4/92.4, 106.6/186.4; z 134.4 to 175.4 | satellite picture, +/-1 m |
+| Roofs | leaning wings, a terrace, three long hipped roofs (the middle one 9.7 m wide with green caps and a skylight at either end); eight-sided glass houses on the bridges between | the same; p2-aer08, air02 |
+| Heights | terrace 8 m, ridge 12.6 m | the west side's shadow gives 7.5 m for the wall; the rest by eye, +/-1 m |
+
+## The small mosques {#small-mosques}
+| Mosque | Plan | Height | Source |
+|---|---|---|---|
+| Ghamamah | middle (-419, 155), 31.6 x 23.6 m, turned 7.8 deg; six domes and five over the porch | hall 8.2 m, minaret 22.5 m, by eye | satellite picture; near01, near02 |
+| Abu Bakr | (-482, 116), one dome of 5.2 m radius | 7 m, minaret 17 m: a guess | satellite picture only |
+| Ali | (-478, 23), 31 x 10.4 m, seven domes | about 6 m, from its shadow | satellite picture only |
+| Dhu al-Nurayn | (-164, 400), 27 x 16.4 m, one dome | about 9 m, from its shadow | satellite picture only |
+
+near02 shows the north porch in black basalt, near01 the south and west walls lighter; both are taken as they look.
+
+## Streets and trees {#streets}
+Lines from OSM, widths by class (trunk 14 m ... service 4.5 m: an assumption). The south way's two carriageways, circles about 5.6 m apart, planted strip and round place (-62, 190.5): satellite picture, +/-1 m.
+Tree rows from OSM and the same picture; crowns 3-4.5 m; the kind is not known.
 
 ## Interiors {#interiors}
 | Fact | Value | Source |
@@ -168,7 +213,7 @@ The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts
 ## Site map {#site-map}
 Scene metres are true metres east and south of the pin 24.4672 N, 39.6111 E (alt. ~600 m); north is up (0 deg). Outline, domes,
 minarets, pavilions: OSM ways as in "Plan". Old hall: p2-pln01. Sliding domes, inner courts, gates: air04, to 2-3 m. The basement,
-the car park and the cemetery are drawn as rough extents, marked not built. Doors 1-42: plan04 and OSM. Northern stair pavilions: see `osm.js`, COURT_HOUSES.
+the car park and the cemetery are drawn as rough extents, marked not built. Doors 1-42: plan04 and OSM ("Doors"). Northern stair pavilions: see `osm.js`, COURT_HOUSES.
 
 ## Inner court and carpets {#inner-court}
 From p2-sah06 (heights against people, to about 0.5 m): the old hall's court front is red-washed, on red columns with gilt
