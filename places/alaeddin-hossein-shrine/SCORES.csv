@@ -95,3 +95,29 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T09:47,b958dee,7,after,east-court,today,6,6,82,claude-opus-5-6,refine,code,8,too clean ground and yellow brick
 2026-12-23T09:47,b958dee,7,after,streets,today,6.5,5.5,70,claude-opus-5-6,rebuild,code,8,junction in photos not shown in frame
 2026-12-23T09:47,b958dee,7,after,car-park,today,6,6,80,claude-opus-5-6,rebuild,code,12,repeated car models and plain surroundings
+2026-12-23T12:20,e2e617b,8,after,whole,today,6.5,7,92,claude-opus-5-6,none,,0,paving and planting too clean and synthetic
+2026-12-23T12:20,e2e617b,8,after,front,today,6,7,92,claude-opus-5-6,refine,code,9,pillar lettering coarse and porch tiles repeated
+2026-12-23T12:20,e2e617b,8,after,great-iwan,today,5.5,6,85,claude-opus-5-6,rebuild,code,12,portal lacks veined marble columns and gold frame
+2026-12-23T12:20,e2e617b,8,after,porch-galleries,today,5,5.5,80,claude-opus-5-6,rebuild,code,12,one coarse star tile repeated everywhere
+2026-12-23T12:20,e2e617b,8,after,minarets,today,6,7,92,claude-opus-5-6,refine,code,4,muqarnas simplified and lantern columns stubby
+2026-12-23T12:20,e2e617b,8,after,dome,today,6.5,7,92,claude-opus-5-6,refine,code,4,kufic panels reduced to swastika-like meanders
+2026-12-23T12:20,e2e617b,8,after,east-face,today,6,6.5,90,claude-opus-5-6,none,,0,inscription squeezed and gate too simple
+2026-12-23T12:20,e2e617b,8,after,west-face,today,5.5,6,85,claude-opus-5-6,none,,0,inscription band and cartouches left blank
+2026-12-23T12:20,e2e617b,8,after,court,today,6,6.5,88,claude-opus-5-6,none,,0,pinkish clean paving and repeated back wall
+2026-12-23T12:20,e2e617b,8,after,square,today,6,6.5,88,claude-opus-5-6,none,,0,plastic people and unworn paving
+2026-12-23T12:20,e2e617b,8,after,clock-tower,today,6,6.5,90,claude-opus-5-6,refine,code,3,brown checks instead of star-pattern tile panels
+2026-12-23T12:20,e2e617b,8,after,tomb-chamber,today,5.5,6.5,85,claude-opus-5-6,refine,code,10,mirror work reads as grey noise
+2026-12-23T12:20,e2e617b,8,after,zarih,today,6.5,7,90,claude-opus-5-6,light,code,1,thin grille with blank medallions and plaque
+2026-12-23T12:20,e2e617b,8,after,south-hall,today,5.5,6.5,85,claude-opus-5-6,rebuild,code,20,mirror work dull without real reflections
+2026-12-23T12:20,e2e617b,8,after,side-porticos,today,6,6.5,87,claude-opus-5-6,rebuild,code,14,narrow separate rugs and coarse tile motifs
+2026-12-23T12:20,e2e617b,8,after,mosque-outside,today,6,7,90,claude-opus-5-6,none,,0,bricks too large and too yellow
+2026-12-23T12:20,e2e617b,8,after,mosque-inside,today,5,5,75,claude-opus-5-6,none,,0,smooth plastic columns and no photo to verify
+2026-12-23T12:20,e2e617b,8,after,north-hall,today,3,3,15,claude-opus-5-6,none,,0,empty white box
+2026-12-23T12:20,e2e617b,8,after,seminary,today,5.5,6,82,claude-opus-5-6,none,,0,kufic panel replaced by meaningless meanders
+2026-12-23T12:20,e2e617b,8,after,library,today,6,6.5,80,claude-opus-5-6,none,,0,repeated book blocks and crude yellow door
+2026-12-23T12:20,e2e617b,8,after,museum,today,5.5,6.5,78,claude-opus-5-6,none,,0,few simplified exhibits and opaque vases
+2026-12-23T12:20,e2e617b,8,after,observatory-roofs,today,5.5,6.5,80,claude-opus-5-6,refine,code,4,flat bare roof and unweathered observatory
+2026-12-23T12:20,e2e617b,8,after,precinct-air,today,5.5,6.5,82,claude-opus-5-6,none,,0,city made of repeated boxes
+2026-12-23T12:20,e2e617b,8,after,east-court,today,6,6,82,claude-opus-5-6,none,,0,flat clean ground and repeated long facade
+2026-12-23T12:20,e2e617b,8,after,streets,today,6,5.5,70,claude-opus-5-6,none,,0,columned gateway and shopfronts not shown
+2026-12-23T12:20,e2e617b,8,after,car-park,today,6,6,80,claude-opus-5-6,none,,0,few car models repeated

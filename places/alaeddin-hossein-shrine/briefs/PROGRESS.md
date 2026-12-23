@@ -199,3 +199,16 @@ P7 complete
 11:52 P8 third step PUBLISHED 3b2a601 and seen live, no errors; reading the orchestrator's second review
 11:54 ORCHESTRATOR: 3b2a601 seen live, very good. For pass 9: reviews/2026-12-23-pass8-close-orchestrator.md beside the new scores.
 11:54 P8 the orchestrator's second review acted on: light under the arches, folded vault cells in two greens, second rib, plain marble, duller glaze, scrolls for unread names, blue joints; lettering stays set type
+12:07 P8 last step PUBLISHED e2e617b and seen live by day, night and on the phone, great iwan, porch, hall; no errors
+12:07 P8 the hall was not timed again after it was made silver; the figures in README are from the second step
+12:07 P8 cleaned again: server on 8233 stopped, test build and pictures deleted, six live pictures kept
+12:07 P8 open for the next pass: reviews/2026-12-23-pass8-close-orchestrator.md (its points are set for pass 9), then the Left list of CHANGELOG.md
+P8 complete
+12:12 ORCHESTRATOR: e2e617b seen live, sound: glaze, shade and the second rib are right. Still for pass 9: the iwan's vault cells lie in long slanting rows; mhr-48 and bl09 show level tiers. Shade a little brighter yet.
+12:21 P9 start: brief, log, the scores after pass 8 and the closing review read
+12:21 P9 plan: (1) great iwan: marble portal, level tiers of cells, gate, walls; porch corner; (2) seminary: corner panel, ribbed vaults, dado, brick; (3) clock tower's tile frames, dome's base squares, minaret lantern; (4) hall's amber bay and contrast, tomb's cornice
+12:28 P9 the dome's base read on the 4966 px original of c2015-minaret: square Kufic «الله» and «محمد» (right and mirrored), ten-petalled star arches, tiled corners; the drum is roses and lotus, not star mosaic: both drawn anew
+13:23 P9 the great iwan's doorway, back arch and window were a third too large or too high: measured again on mh-04 and ts03, rebuilt; vault in level tiers
+13:23 P9 seminary's panel straightened from the photo and drawn, vault nets, dado, pale narrow brick (mosque too); hall's amber and contrast; tomb's cornices; porch dado
+13:23 METHOD: before drawing an ornament, fetch the photo's original size and straighten the panel to a square (four corners, .work/rect.py): writing and proportions become readable that a crop does not give
+13:23 P9 checks: hidden lists, culling, jumps 61 of 61, flood fill, timing against live: level

@@ -128,7 +128,7 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 | 45 | Garden court | tiled spandrels, brick piers, plaster vaults with a drawn net, red-brown dado, a green window over each door, a long blue pool | C | ap-seminary-1, ap-seminary-2; its outline from the satellite picture (B) |
 | 45a | Garden | a great dark broadleaf tree beside the pool, orange-like evergreens and dense shrubs, a round clipped bush, a vine on a trellis of pale pipes, stone blocks; places of the plants D | C, D | ap-seminary-1, ap-seminary-2 |
 | 45b | Corners over the arches | by turns a dark fret of lozenges in white on turquoise, and pale turquoise lozenges with nine dark ones in each corner | C | ap-seminary-1 |
-| 45d | Cut corner | in the south-east: a dark arch under a lobed plaster rim, a square tile panel of about 1.6 m over it (square Kufic, not read), a row of lozenges | C | ap-seminary-1 |
+| 45d | Cut corner | in the south-east: a dark arch under a lobed plaster rim, a square tile panel of about 1.6 m over it (square Kufic, read in part: P9-9), a row of lozenges | C | ap-seminary-1 |
 | 45c | Night lamps | a bulb in each vault, a floodlight on an arm at the roof's edge: seen by day; how they shine is judged (D) | C, D | ap-seminary-1 |
 | 46 | Way in | from the shrine's court by three steps; up or down is not said: built upward (D) | A, D | a Persian guide page (hamgardi.com, place 3510) and other Persian articles |
 | 47 | History | first building about 450 years old, of the shrine; bought and restored as a seminary in 1302 AH | A | caption of ap-seminary-1 |
@@ -277,6 +277,23 @@ None of these texts describes the north hall, the mosque's inside or the clock t
 | 100 | Clock tower's room on top | boards that close it, not open louvres; the roof reaches about a fifth beyond the shaft | C | bl07, nd17 |
 | 101 | Great iwan | back wall ivory stars on pale grey-blue with red eyes; doorway of warm brown veined marble in a stepped frame of brick | C | mh-04 enlarged |
 | 102 | East court by night | orange light under the trees, the sheet wall blue-white under cold lamps | C | v-kwn93s7-107 |
+
+## New measurements and readings of pass 9
+Read on the originals of c2015-minaret (4966x4000) and c2017-3 (4160x3120), looked at on 23 Dec 2026, and on enlargements of mh-04, ts03, bl11 and ap-seminary-1.
+
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P9-1 | Dome's eight-sided base | square Kufic on 7x7 tiles of 2.8 cm: «الله» and «محمد», each once right way round and once mirrored; over the window a lozenge of 15x15 tiles with one name turned four times, not read | B; reading C | c2015-minaret (72 px a metre) |
+| P9-2 | Its arches | yellow stars of ten petals 0.35 m apart in rows of 0.26 m; short sides: white hexagons on dark red round a paler star arch; tiled corners between brick posts | B | c2015-minaret |
+| P9-3 | Drum | 30 white round-headed panels of roses, 0.94 m apart, yellow between; a band of pink lotus on sand; plain yellow tongues over it | B | c2015-minaret |
+| P9-4 | Minaret's lantern | capitals about 0.26 m wide at the top and 0.43 m high in four rows of cut prisms; two rows of small prisms under the eave | C | c2015-minaret |
+| P9-5 | Clock tower's tiles | stars 0.26 by 0.21 m apart with turquoise discs; hexagon tile of 0.125 m; storeys from below hexagon, star, hexagon, star; a thin turquoise line inside the brick frame; the body smooth (the weave in ap-tower lies over the whole film picture) | B, C | c2017-3 (430 px a metre), bl07, ap-tower |
+| P9-6 | Great iwan's doorway | marble 2.52 m wide, top at 4.2 m; opening 1.56 by 2.57 m; back wall's arch: springing 6.45 m, tip 8.4 m; window 1.1 m wide from 4.3 to 6.1 m | C | mh-04 (54 px a metre), checked by the men standing in ts03 |
+| P9-7 | Great iwan's walls | grey-green rosettes with a red eye, 0.36 m apart in rows of 0.24 m, on ochre brown with small white stars | C | mh-04 |
+| P9-8 | Porch's walls | back wall a square net of 0.15 m in rose white on olive grey; upper galleries small rings 0.115 m apart | C | mh-04 |
+| P9-9 | Seminary's corner panel | an upright square in the middle, eight olive fields round it, white chevrons at the edges, a square in each corner with «الله» and «محمد» on its outer side (mirrored on the left); all the other writing not read, left plain; a short word on the plaster over the arch, not read, left out | C | ap-seminary-1, straightened |
+| P9-10 | Seminary's vaults | plain plaster; at the back a pointed panel of fine net 0.49 of the bay's width, a bolder net either side, a row of small drawn kites over them; dado very dark red-brown | C | ap-seminary-1 |
+| P9-11 | Hall's south wall | brick and blue tile beside the amber bay are real: v-574Ih-63 and v-574Ih-126 show them, behind the free mirrored piers | B | v-574Ih-63, -126 |
 
 ## Dates
 - The chronogram «خیر باقی» counts 810 + 113 = 923 AH (1517). This settles 923, and explains the 810 AH that some

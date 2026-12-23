@@ -44,7 +44,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
-| dome's base, iwan's vault | `octagon-sheet.js`, `iwan-cells.js` | c2015-minaret; mhr-48, mh-04; rows of cells to a flat back wall |
+| dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
+| iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; level tiers of cells down to the back arch |
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
@@ -93,13 +94,17 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, most names in its flowers, the square Kufic of the seminary's corner.
+  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, most names in its flowers.
+- Left as plain tile, because not read: the middle of the seminary's corner panel and its eight olive fields, the fourfold name over the window of the dome's base; the short word over the seminary's corner arch is left out.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from
   outside it, and appears when one walks. The fountain of older photos (January 2008) is gone and not built.
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 9, 23 Dec 2026, 13:20, in turn with the live pass 8 (load 6-24; 2560x1600; chip's least milliseconds, pass 8 first): opening view by day 5.2 / 5.2, by night 5.8 / 5.9, before the great iwan 7.8 / 8.1, mirrored hall 5.8 / 6.5,
+seminary's garden 8.5 / 6.9. The machine was busy: only the differences count. 212 draw calls and 586,000 triangles in the opening view (207 and 566,000 before).
+
 Pass 8, 23 Dec 2026, 10:50-11:10, measured in turn with pass 7 on the same machine (load 12-24; 2560x1600; milliseconds, chip's least time / whole frame, pass 7 first): opening view by day 5.1 / 7.8 against 5.2 / 8.2, by night 5.5 / 8.1 against 5.4 / 8.1; tomb chamber 5.4 / 8.5 against 5.9 / 9.0;
 before the great iwan 6.0 / 10.4 against 6.2 / 11.2; mirrored hall 6.8 / 10.6 against 7.9 / 10.9. Building the scene 1.47 s against 1.41, the least of five in turn. The machine was busy: only the differences count, and the aim of 6 ms for the whole frame is still not met.
 

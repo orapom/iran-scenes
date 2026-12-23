@@ -83,15 +83,12 @@ void shamsaPts;
 export function doorSheet(kind) {
   if (kind === 'leaf') { const P = tilePainter({ W: 360, H: 1008, w: 0.99, h: 2.77, seed: 31 }), r = P.rect(0, 0, 0.99, 2.77); P.fill(r, '#c08d34'); arab(P, P.rect(0.05, 0.05, 0.94, 2.72), { ground: '#5f7fb8', line: '#e6cf92', cols: ['#e6cf92', '#efe9da', '#24407c'], rep: 0.2, grid: false }); arab(P, P.rect(0.15, 0.15, 0.84, 2.62), { ground: '#c99a42', line: '#f1dca0', cols: ['#f1dca0', '#7f9ccc', '#f1dca0'], rep: 0.3, grid: false });
     for (const [y, ry] of [[2.12, 0.34], [1.3, 0.3], [0.58, 0.34]]) { shamsa(P, 0.495, y, 0.27, ry, { ground: '#a9c0e0', line: '#c99a42', cols: ['#efe9da', '#24407c'], edge: '#8a5f1e', n: 4, rep: 0.26, w: 0.02 }); shamsa(P, 0.495, y, 0.1, 0.15, { ground: '#3f64ac', edge: '#e6cf92', n: 6, rep: 0.2, w: 0.012 }); } P.outline([[0.15, 0.15], [0.84, 0.15], [0.84, 2.62], [0.15, 2.62]], '#7c5418', 0.02); return P.texture(); }
-  if (kind === 'top') { const P = tilePainter({ W: 640, H: 300, w: 2.16, h: 1, seed: 32 }); arab(P, P.rect(0, 0, 2.16, 1), { ground: '#2c46a0', line: '#dfe6f4', cols: ['#dfe6f4', '#d8b45a', '#6f92d0'], rep: 0.46, grid: false }); shamsa(P, 1.08, 0.52, 0.2, 0.3, { ground: '#58a47c', line: '#e6cf92', edge: '#e6cf92', n: 4, rep: 0.3, w: 0.02 }); return P.texture(); }
+  if (kind === 'top') { const P = tilePainter({ W: 640, H: 300, w: 2.16, h: 1, seed: 32 }); arab(P, P.rect(0, 0, 2.16, 1), { ground: '#4a5890', line: '#dcc27c', cols: ['#dfe3ec', '#d8b45a', '#93a6cc'], rep: 0.46, grid: false }); shamsa(P, 1.08, 0.5, 0.25, 0.34, { ground: '#8dbba4', line: '#e6cf92', edge: '#e6cf92', n: 4, rep: 0.3, w: 0.03 }); return P.texture(); }
   const P = tilePainter({ W: 256, H: 256, w: 1.2, h: 1.2, seed: 33 }); girih(P, P.rect(0, 0, 1.2, 1.2), { ground: '#141a22', line: '#cfcab8', star: null, rep: 0.2, w: 0.045 }); return P.texture(true);
 }
-// the white, navy and yellow check band under the balconies; the drum: twelve small arched panels of flowers under a yellow band
+// the white, navy and yellow check band under the balconies
 export function smallSheet(kind) {
   if (kind === 'check') { const [c, g] = canvas(128, 64); g.fillStyle = '#ece6d2'; g.fillRect(0, 0, 128, 64); for (let i = 0; i < 2; i++) for (const [r, col] of [[3, '#26264c'], [1.6, '#d8a640']]) for (let y = -3; y <= 3; y++) { const w = Math.max(0, r - Math.abs(y)); if (w > 0) { g.fillStyle = col; g.fillRect(32 + i * 64 - w * 8, 32 + y * 8 - 4, w * 16, 8); } } g.fillStyle = '#2f8a90'; g.fillRect(0, 0, 128, 5); g.fillRect(0, 59, 128, 5); return tex(c); }
-  const W = 4.8, H = 2.38, P = tilePainter({ W: 1024, H: 508, w: W, h: H, seed: 35 }); arab(P, P.rect(0, 0, W, H), { ground: '#d2c07e', line: '#8c8a56', cols: ['#c06a7a', '#efe9da', '#6f8f5c'], rep: 0.48, weight: 0.8 });
-  for (let i = 0; i < 6; i++) { const x = (i + 0.5) * W / 6, pts = [[x - 0.3, 0.12], [x - 0.3, 0.9], [x - 0.2, 1.12], [x, 1.32], [x + 0.2, 1.12], [x + 0.3, 0.9], [x + 0.3, 0.12]]; arab(P, P.rect(x - 0.4, 0, x + 0.4, 1.4), { ground: '#a8c4cc', line: '#efe9da', line2: '#4a7a9a', cols: ['#c06a7a', '#efe9da', '#d8a640'], rep: 0.3, pts, grid: false }); P.outline(pts, '#efe9da', 0.035); }
-  P.fill(P.rect(0, 1.42, W, 1.47), '#8a5f2a'); P.fill(P.rect(0, 2.05, W, 2.1), '#8a5f2a'); return P.texture(true);
 }
 // the mosque's orange wooden screens of rosettes, the crosses of the metal fence (cut out)
 export function woodSheet(kind) {

@@ -4,7 +4,7 @@
 import { BufferGeometry, Float32BufferAttribute, Group } from 'three';
 import { inside } from './inside.js';
 import { TOMB } from './inner-plan.js';
-import { Bag, arch, face, quads, reveal } from './kit.js';
+import { Bag, arch, face, moulding, quads, reveal } from './kit.js';
 import { blind, guard, place, rect } from './inner-kit.js';
 
 export const meta = {
@@ -28,6 +28,8 @@ export function build(ctx) {
   // dark ribs along the edges of the facets
   const rib = []; for (let k = 0; k < L.length - 2; k++) for (let i = 0; i < N; i++) for (const q of [i, (k % 2 ? i + 1 : i + N - 1) % N]) rib.push([L[k][i], L[k + 1][q]]);
   for (const [a, b] of rib) { const t = 0.03, l = Math.hypot(a[0], a[2]) || 1, nx = a[2] / l * t, nz = -a[0] / l * t, i = 0.985; B.add(M.black, quads([[[a[0] * i - nx, a[1] - 0.03, a[2] * i - nz], [b[0] * i - nx, b[1] - 0.03, b[2] * i - nz], [b[0] * i + nx, b[1] - 0.03, b[2] * i + nz], [a[0] * i + nx, a[1] - 0.03, a[2] * i + nz], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); }
+  // two closed cornices, one round the square and one round the sixteen sides, each a band of cut glass between threads of gold, so that the frieze ends in one line (bl12)
+  { const c = Q.h - 0.15, lie = (g, y) => g.rotateX(Math.PI / 2).translate(0, y, 0), sqr = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]], oct = (q) => ring(q, 0).map(([x, , z]) => [x, z]); for (const [P2, w2, y, d, m] of [[sqr(c), 0.15, y0 + 0.1, 0.1, M.edge], [sqr(c - 0.025), 0.03, y0 + 0.1, 0.125, M.gold], [oct(R - 0.13), 0.13, y1 + 0.09, 0.09, M.edge], [oct(R - 0.15), 0.025, y1 + 0.09, 0.11, M.gold]]) B.add(m, lie(moulding(P2, w2, d, true), y)); }
   // the panels of the drum
   for (let i = 0; i < N; i++) { const S = new Bag(), win = i % 4 === 0, o = { x: 0, w: w - 0.34, y0: y1 + 0.12, spring: y2 - 0.75, apex: y2 - 0.12 }; S.add(M.starG, face(rect(-w / 2, w / 2, y1, y2), win ? [arch(o)] : []));
     if (win) { S.add(M.lattice, face(arch(o), [], { su: 0.9, sv: 0.9 }).translate(0, 0, -0.25)); S.add(M.plain, reveal(arch(o), 0, -0.25)); guard(S, M.edge, arch(o), 0.08, 0.05); } else blind(S, i % 2 ? M.scrollG : M.gem, M.edge, o, 0.07);

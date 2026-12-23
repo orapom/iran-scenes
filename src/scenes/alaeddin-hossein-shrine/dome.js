@@ -1,10 +1,11 @@
 // The dome (photos c2015-dome, c2015-minaret, c2017-4, court2007; sizes PLAN.md#the-dome): an eight-sided base with
-// arched panels of yellow girih tile, a round drum with a floral band and small arched panels, a ring of brick teeth, the
+// arched panels of yellow star tile and square Kufic, a round drum with a band of lotus flowers and panels of roses, a ring of brick teeth, the
 // full bulb 12.3 m across in rows of glazed-brick lozenges, a small green iron ring and the finial of brass balls with a
 // green flag. The light metal frame of 1952 carries it.
 import { CylinderGeometry, Group, LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry, TorusGeometry, Vector2, DoubleSide } from 'three';
 import { DOME, ROOF } from './plan.js';
 import { shared } from './context.js';
+import { DRUM } from './drum-sheet.js';
 import { FACE } from './octagon-sheet.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 
@@ -24,15 +25,15 @@ export function build(ctx) {
   // the eight-sided base: four long sides (7 m) with three panels, four short ones (3.4 m) with one
   for (let i = 0; i < 4; i++) for (const long of [true, false]) {
     const w = long ? f : side, r = long ? a : (a + f) * c, ang = i * Math.PI / 2 + (long ? 0 : Math.PI / 4), put = (m, g) => B.add(m, g.rotateY(ang).translate(Math.sin(ang) * r, 0, Math.cos(ang) * r));
-    const o = long ? [{ x: 0, w: 1.5, y0: 12.7, spring: 13.5, apex: 14.15 }] : [], pan = long ? [-2.35, 2.35] : [0];
+    const o = long ? [FACE.win] : [], A = FACE.arch, pan = long ? [-FACE.field[0], FACE.field[0]] : [0];
     const uv = { u0: -w, su: 2 * w, v0: FACE.y0, sv: FACE.h }, mat = long ? M.octLong : M.octShort; put(mat, face([[-w, y0], [w, y0], [w, y1], [-w, y1]], o.map((q) => arch(q)), uv)); for (const q of o) { put(M.dark, face(arch(q)).translate(0, 0, -0.4)); put(M.brick, reveal(arch(q), 0, -0.4)); put(M.octMold, moulding(arch(q), 0.1, 0.05)); }
-    for (const x of pan) put(M.octMold, moulding(arch({ x, w: long ? 1.69 : 2.04, y0: 12.0, spring: 13.62, apex: 14.42 }), 0.07, 0.07));
-    put(M.octMold, box(-w, w, 14.66, 14.78, 0, 0.1)); put(M.octMold, box(-w, w, y1 - 0.12, y1, 0, 0.12)); for (const s of [-1, 1]) put(M.octMold, box(s * w - 0.12, s * w + 0.12, y0, y1, -0.05, 0.05));
+    for (const x of pan) put(M.octMold, moulding(arch(long ? { ...A, x } : { x, w: 2.1, y0: 12.0, spring: 13.62, apex: 14.42 }), 0.075, 0.07));
+    put(M.octMold, box(-w, w, 14.66, 14.78, 0, 0.1)); put(M.octMold, box(-w, w, y1 - 0.12, y1, 0, 0.12)); for (const x of long ? FACE.posts : [w - 0.3]) for (const s of [-1, 1]) { const g = box(-0.045, 0.045, y0, x > 1.4 || !long ? y1 - 0.12 : 14.66, 0, 0.07); put(M.octMold, g.translate(s * x, 0, 0)); }   // posts of brick; the corners themselves are tiled (c2015-minaret)
     put(M.tin, quads([[[-w - 0.15, y1 + 0.02, 0.32], [w + 0.15, y1 + 0.02, 0.32], [w * 0.8, y1 + 0.34, -1.1], [-w * 0.8, y1 + 0.34, -1.1], [0, 0.95, 0.3], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
   }
   const lathe = (p, n = 72) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n), round = (m, p, u, v0, vs) => { const g = lathe(p), k = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * u, (q.getY(i) - v0) * vs); B.add(m, g); };
   // the drum: panels below, the flowered band over them, teeth, a check ring
-  round(M.drum, [[4.62, 15.4], [4.6, 17.78]], 6, 15.4, 1 / 2.38); B.add(M.mold, lathe([[4.62, 17.74], [4.74, 17.8], [4.74, 17.9], [4.66, 17.94]]));
+  round(M.drum, [[4.62, 15.4], [4.6, 17.78]], DRUM.n, 15.4, 1 / 2.38); B.add(M.mold, lathe([[4.62, 17.74], [4.74, 17.8], [4.74, 17.9], [4.66, 17.94]]));
   B.add(M.dark, lathe([[4.62, 17.9], [4.62, 18.4]])); // a small arcade under the bulb (c2015-minaret): close tongues of yellow tile with round feet, the shadow between them, a plain ledge over it
   { const n = 104, w = 0.105, F = [[-w, 18.3], [-w, 18.02]]; for (let i = 1; i < 6; i++) { const t = Math.PI * i / 6; F.push([-Math.cos(t) * w, 18.02 - Math.sin(t) * w]); } F.push([w, 18.02], [w, 18.3]); for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, put = (g) => B.add(M.toothTile, g.rotateY(t).translate(Math.sin(t) * 4.6, 0, Math.cos(t) * 4.6)); put(face(F).translate(0, 0, 0.17)); put(quads(F.slice(0, -1).map((p, j) => { const q = F[j + 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [[...p, 0], [...q, 0], [...q, 0.17], [...p, 0.17], [(q[1] - p[1]) / l, -(q[0] - p[0]) / l, 0], [[0, 0], [l, 0], [l, 0.17], [0, 0.17]]]; }))); } round(M.toothTile, [[4.66, 18.29], [4.79, 18.3], [4.82, 18.4], [4.74, 18.42]], 40, 18.29, 4); }
   round(M.check, [[4.72, 18.38], [4.86, 18.42], [4.86, 18.6], [4.78, 18.62]], 40, 18.38, 4);

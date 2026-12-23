@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 9: the great iwan's true sizes, the dome's base and drum, the seminary, the hall
+- **Reviewed by:** the independent scores after pass 8 (`reviews/2026-12-23-scores-after-pass8.md`), which open this pass (its points 2, 3 in part, 6, 7, 8, 9, 10 in part), and `reviews/2026-12-23-pass8-close-orchestrator.md` (points 1 to 4). The builder looked at each part beside the photos named; two of them were fetched again at full size (c2015-minaret 4966 px, c2017-3 4160 px).
+- **Great iwan, wrong sizes mended** (mh-04, ts03, bl11): the marble doorway was a third too large (3.5 m wide; now 2.5 by 4.2 m, the opening 1.56 by 2.57); the back wall's arch stood 1 m too high; the window over the door is narrow, a star lattice in the arch over a field of small mosaic. The marble is pale and greenish with rusty veins, slim twisted columns on urns, enamel between beads of gold. The vault is level tiers of green cells with ochre heads, coming down on the back arch. Walls in rosettes on ochre brown; white scrolled gates with gold collars.
+- **Porch:** each wall has its own small tile (`fine-tiles.js`), dark green vaults; the stone dado now goes round the jambs and along the back of the front wall, where tile ran down to the floor.
+- **Dome's base** (c2015-minaret): the wrong meanders are gone. The square Kufic is «الله» and «محمد», right way round and mirrored, set tile by tile; yellow ten-petalled stars in the arches, tiled corners, brick posts. The drum carries white panels of roses and a band of lotus, not star mosaic (`drum-sheet.js`).
+- **Clock tower** (c2017-3, ap-tower): both tile patterns drawn anew, a thin turquoise line inside the brick, Persian figures on the dial. The "brick weave" of the body in ap-tower is the film's own cloth overlay: the body stays smooth.
+- **Minarets:** slim capitals in four rows of cut prisms, two rows of prisms under the eave.
+- **Seminary** (ap-seminary-1, its corner panel straightened out): the panel drawn after the photo; «الله» and «محمد» in its corner squares, the rest, not read, as plain tile instead of meanders. Vaults in plain plaster with a net panel, ribs and side panels; dado dark red-brown; narrow pale brick, there and on the mosque; the mosque's wood darker.
+- **Mirrored hall** (int2015-2, v-574Ih-63): the amber bay glows; near-black hollows beside white flashes; one bay takes pale blue daylight. **Tomb:** two closed cornices round the dome's square and drum.
+- **Checked:** day, night, phone, console clean; hidden lists made again, culling below 60 px at random eyes, jumps 61 of 61, flood fill level with the live version.
+- **Left, worst first:** north hall, clock tower and seminary's cells inside (no picture known); water coolers (the owner's answer); interlaced thuluth on piers and bands; the seminary panel's middle writing and the word in its arch; the fourfold name over the dome's window (not read); the dome's outline against a second photo; the library's glaze, `hand` gold and `slabs` marble; the mosque's round arches, woodwork and columns; people near by (shared library); museum's exhibits; roofs near the dome; far city.
+
 ## 2026-12-23: pass 8, last step: the orchestrator's points on its second step
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass8-second-step-orchestrator.md`), beside mh-04, bl09, bl20.
 - **1 Shade under the arches:** the court's paving throws light up into iwan, porch and arch undersides by day. **3 Dado** there in the new marble without drawn veins.
