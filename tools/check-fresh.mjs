@@ -35,6 +35,6 @@ await test('while exploring: a button', S, mapUp, openMap, { loads: 1, note: 'BU
 await test('the button reloads', S, mapUp, openMap, { loads: 2, note: null }, { gone: deep, click: true, during: (p) => p.evaluate(() => window.__view.explore.enter()) });
 await test('network down: nothing', S, mapUp, openMap, { loads: 1, note: null }, { offline: true });
 await test('scene chunk never there', S, null, null, { loads: 2, note: null }, { before: /^falak-ol-aflak-/, wait: 15000 });
-await test('map page, 3D map chunk gone', '', () => document.querySelector('svg .isl'), (p) => p.evaluate(() => document.querySelector('[data-m="3d"], [data-mode="3d"]').click()), { loads: 2, note: null }, { gone: /^map3d-/ });
+await test('map page, 3D map chunk gone', 'dev/', () => document.querySelector('svg .isl'), (p) => p.evaluate(() => document.querySelector('[data-m="3d"], [data-mode="3d"]').click()), { loads: 2, note: null }, { gone: /^map3d-/ });
 await test('part viewer, a part gone', 'parts/', () => document.querySelector('#groups a[data-id]'), part, { loads: 2, note: null }, { gone: /^chandelier-/, wait: 9000 });
 await browser.close(); srv.kill(); console.log(bad ? `${bad} failed` : 'all well'); process.exit(bad ? 1 : 0);

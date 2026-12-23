@@ -1,19 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iran in 3D · ایران سه‌بعدی</title>
-<meta name="description" content="Real-looking 3D scenes of places in Iran, its seas and the lands around it, by day and by night.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ایران سه‌بعدی · Iran in 3D</title>
+<meta name="description" content="جاهایی از ایران، سه‌بعدی و در اندازهٔ واقعی، در روز و شب. Places in Iran in 3D, at true size, by day and by night.">
+<meta name="theme-color" content="#bcc7cc">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="./style.css">
-<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="modulepreload" href="./assets/home.js">
+<script>
+// an address of the old map (now /dev/) goes on to it: ?map=3d, #fars, #c/IQ, #region
+(function(){var q=new URLSearchParams(location.search);if(q.has('map')||q.has('shot')||location.hash.length>1&&location.hash!=='#map'){location.replace('./dev/'+location.search+location.hash);return}
+var t;try{t=q.get('theme')||localStorage.getItem('iran-scenes.theme')}catch(e){}
+if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';
+var d=document.documentElement;d.dataset.theme=t;d.classList.add('js');
+['sea','land','iran'].forEach(function(n){var l=document.createElement('link');l.rel='preload';l.as='image';l.href='./home/'+n+'-'+t+'.webp?v={{rev}}';document.head.append(l)})})();
+</script>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/markazi.woff2?v={{rev}}" crossorigin>
+<style>
+{{css}}
+</style>
 </head>
-<body class="mapp">
-<header><div><h1>Iran in 3D<span lang="fa">ایران سه‌بعدی</span></h1><p>Places in Iran, its seas and the lands around it, by day and by night. <span id="count"></span> built.</p></div><div class="grow"></div><button class="btn" id="themebtn" type="button" aria-label="Day or night"></button></header>
-<div class="mapwrap"><svg id="map" role="group" aria-label="Map of Iran's provinces and the countries around: choose a province or a country to see its places"></svg><div id="tip" hidden></div><aside id="panel" hidden></aside></div>
-<nav id="filters" aria-label="Show only · فقط"></nav>
-<section id="list"></section>
-<footer>three.js, every texture drawn in code. Public domain (CC0): use them anywhere, change them, add places. Province and country borders, coasts and seas: Natural Earth (public domain); borders as the data draws them, dashed where it marks them disputed. 3D map heights: NOAA ETOPO 2022 (public domain).</footer>
-<script type="module" src="./assets/map.js"></script>
+<body>
+<main id="home" data-rev="{{rev}}">
+  <canvas id="map" tabindex="0" role="application" aria-roledescription="نقشه · map" aria-label="نقشهٔ ایران و سرزمین‌های پیرامون با همهٔ استان‌ها. با کلیدهای جهت جابه‌جا می‌شود، با + و − نزدیک و دور، و با صفر به آغاز برمی‌گردد. Map of Iran and the lands around it. Arrow keys move it, + and − zoom, 0 goes back."></canvas>
+  <canvas id="was" aria-hidden="true"></canvas>
+  <div class="air" aria-hidden="true"></div>
+  <header><h1><span lang="fa">ایران <span>سه‌بعدی</span></span><small lang="en" dir="ltr">Iran in 3D</small></h1><p><span lang="fa">در جاهای کهن ایران قدم بزنید</span><span lang="en" dir="ltr">Walk through Iran’s ancient places</span></p></header>
+  <nav class="places" aria-label="جاها · Places" style="--n:{{n}}">
+{{places}}
+  </nav>
+  <div class="tools" role="group" aria-label="نقشه · Map">
+    <button id="theme" type="button"></button>
+    <button id="in" type="button" aria-label="نزدیک‌تر · Zoom in" title="نزدیک‌تر · Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="out" type="button" aria-label="دورتر · Zoom out" title="دورتر · Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button id="whole" type="button" aria-label="همهٔ ایران · Back to the whole" title="همهٔ ایران · Back to the whole" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+  <div id="name" aria-live="polite" hidden></div>
+</main>
+<footer>
+  <p lang="fa">مالکیت عمومی (CC0)، آزاد برای همه. مرزها: <span dir="ltr">Natural Earth</span>؛ خط‌چین یعنی مورد اختلاف. پستی و بلندی: <span dir="ltr">NOAA ETOPO 2022</span></p>
+  <p lang="en" dir="ltr">Public domain (CC0), free for all. Borders: Natural Earth, dashed where disputed. Relief: NOAA ETOPO 2022</p>
+</footer>
+<script type="module" src="./assets/home.js"></script>
 </body>
 </html>

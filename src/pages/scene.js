@@ -10,6 +10,7 @@
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
 import { where } from '../places.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
+import { mapOf as mapFrom } from './from.js';
 import { ageTagged, reconstructionText } from './age.js';
 import { exploreButtons } from './explore-ui.js';
 import { track, fail } from './loading.js';
@@ -22,7 +23,9 @@ const q = new URLSearchParams(location.search);
 const embed = q.get('embed') === '1', debug = q.get('debug') === '1';
 let theme = initialTheme(); applyTheme(theme);
 const stage = document.getElementById('stage');
-const built = PLACES.filter((x) => x.built && LOADERS[x.id]);
+// the map one came from (./from.js): "Map" leads back to it, previous and next go round the places on it
+const from = mapFrom(p), built = PLACES.filter((x) => x.built && LOADERS[x.id] && (from === 'dev' || x.home));
+if (from === 'home') built.sort((a, b) => a.lon - b.lon);   // as they stand there, west to east
 const i = built.findIndex((x) => x.id === id), prev = built[(i - 1 + built.length) % built.length], next = built[(i + 1) % built.length];
 const eras = await erasOf(id).catch((e) => { fail(e); throw e; });
 // the state a page opens in: `opens` in places.js, else the scene's first one
@@ -50,7 +53,7 @@ else {
   // the age in one quiet line per language; a phone leaves out the era to keep it short
   const line = (lang) => { const a = ageTagged(p.age, lang); return a.length ? `<small class="age" lang="${lang}"${lang === 'fa' ? ' dir="rtl"' : ''}>${a.map((x, i) => `<span class="a-${x.k}">${i ? ' · ' : ''}${x.t}</span>`).join('')}</small>` : ''; };
   ui.innerHTML = `
-    <a class="btn back" href="../" title="Map / نقشه">← <span>Map</span></a>
+    <a class="btn back" href="${from === 'dev' ? '../dev/' : '../'}" title="Map / نقشه">← <span>Map</span></a>
     <div class="tr">
       ${eras ? `<div class="era" role="radiogroup" aria-label="State of the place / وضعیت">${eras.map((e) => `<button type="button" role="radio" data-era="${e}"><b lang="fa">${ERA_NAME[e]?.fa || e}</b><span>${ERA_NAME[e]?.en || e}</span></button>`).join('')}</div>` : ''}
       <button class="btn theme" type="button" aria-label="Day or night"></button>

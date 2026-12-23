@@ -1,5 +1,6 @@
-// Builds the site into dist/: the map (index.html, with its 3D terrain in terrain/), one page per built place
-// (<id>/index.html), and the scripts in dist/assets/ (map.js, scene.js, and iran-scenes.js for apps), sharing chunks so three.js loads once.
+// Builds the site into dist/: the main page (index.html, its pictures in home/), the workshop's map with every place
+// (dev/index.html, with its 3D terrain in terrain/), one page per built place
+// (<id>/index.html), and the scripts in dist/assets/ (home.js, map.js, scene.js, and iran-scenes.js for apps), sharing chunks so three.js loads once.
 //   node tools/build.mjs            all built places
 //   node tools/build.mjs damavand   only that one (faster while working on a scene)
 //   OUT=dist-damavand node tools/build.mjs damavand   into another folder (so several builds can run side by side)
@@ -11,6 +12,7 @@ import { join, relative } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
 import { metaFromSource, validateMeta } from '../src/lib/part.js';
 import { aboutPage } from './about.mjs';
+import { homePage } from './home.mjs';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -42,7 +44,7 @@ const partsPlugin = { name: 'parts-index', setup(b) {
 } };
 
 const out = await build({
-  entryPoints: { map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 });
@@ -54,7 +56,9 @@ for (const f of Object.keys(out.metafile.outputs)) {
 }
 // site/fresh.js goes inline at the top of each page, so it is there whatever else fails to load
 const fresh = `<script>\n${readFileSync('site/fresh.js', 'utf8')}</script>\n</head>`, page = (f) => readFileSync(f, 'utf8').replace('</head>', () => fresh);
-writeFileSync(`${D}/index.html`, page('site/index.html')); copyFileSync('site/style.css', `${D}/style.css`);
+writeFileSync(`${D}/index.html`, homePage(page('site/index.html')));
+for (const d of ['home', 'fonts']) cpSync(`site/${d}`, `${D}/${d}`, { recursive: true });
+mkdirSync(`${D}/dev`, { recursive: true }); writeFileSync(`${D}/dev/index.html`, page('site/dev.html')); copyFileSync('site/style.css', `${D}/style.css`);
 writeFileSync(`${D}/.nojekyll`, '');
 // the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
 if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
@@ -71,4 +75,4 @@ for (const p of built) {
   mkdirSync(`${D}/${p.id}/about`, { recursive: true }); writeFileSync(`${D}/${p.id}/about/index.html`, await aboutPage(aboutTpl, p));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
-console.log(`${D}: map + ${built.length} scene pages + parts (${parts.length}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
+console.log(`${D}: main page + map + ${built.length} scene pages + parts (${parts.length}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);

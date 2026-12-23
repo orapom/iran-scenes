@@ -3,7 +3,7 @@
 
 Before any work, read docs/GUIDE.md (the complete guide); CLAUDE.md holds the binding rules.
 One real-looking three.js scene per province of Iran (31), each from one fixed angle, by day and by night, with the
-shared flock and moon. The map page links them. Public domain, published on GitHub Pages from `main` by
+shared flock and moon. The main page (`/`) shows those with `home: true` in `src/places.js`, the map at `/dev/` all of them. Public domain, published on GitHub Pages from `main` by
 `.github/workflows/pages.yml`.
 
 ## Rules

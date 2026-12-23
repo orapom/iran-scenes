@@ -55,7 +55,7 @@ export async function open3d(box, ctx) {
   const { PLACES, SEAS } = ctx;
   box.innerHTML = `<div class="t3-load" role="status"><div class="bar"><i></i></div><span><span lang="fa">بارگیری پستی و بلندی</span> · Loading the terrain <b></b></span></div>`;
   const bar = box.querySelector('.bar i'), txt = box.querySelector('.t3-load b');
-  const base = new URL('./terrain/', document.baseURI);
+  const base = new URL('../terrain/', document.baseURI);
   const [V, C] = await Promise.all(['vectors.json', 'cover.json'].map(async (f) => (await fetch(new URL(f, base))).json()));
   const G = { ...V.grids, coarse: C.grids.coarse }, CG = C.grids;
   // what comes first (a coarse relief, ~0.2 MB), then the rest behind the open map: the region's cover, Iran's fine

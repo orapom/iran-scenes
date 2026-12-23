@@ -28,7 +28,8 @@ gardens, villages and cities), is in [CLAUDE.md](CLAUDE.md) under "Standards for
 ## Set up
 1. Fork the repository on GitHub and clone your fork. Node 22.
 2. `npm ci`
-3. `node tools/build.mjs` then `node tools/serve.mjs` → http://localhost:8102/ (the map) and
+3. `node tools/build.mjs` then `node tools/serve.mjs` → http://localhost:8102/ (the main page),
+   http://localhost:8102/dev/ (the map with every place) and
    http://localhost:8102/<id>/?debug=1 (a scene, with frame time).
 4. Make a branch: `git checkout -b <id>-<what>` (e.g. `damavand-river`).
 

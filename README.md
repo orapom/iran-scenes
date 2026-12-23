@@ -1,8 +1,8 @@
 # Iran in 3D · ایران سه‌بعدی
 
-Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31 provinces, its seas and islands, and places in the lands around it, each from one fixed view, by day and by night, with a flock of birds and the moon. Open the map, click a place.
+Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31 provinces, its seas and islands, and places in the lands around it, each from one fixed view, by day and by night, with a flock of birds and the moon. The main page is one map of Iran and the lands around it, with the places being worked on now; the map with every place, in 2D and 3D, is at `/dev/`.
 
-**Site:** https://orapom.github.io/iran-scenes/
+**Site:** https://orapom.github.io/iran-scenes/ · all places: https://orapom.github.io/iran-scenes/dev/
 
 | Built | Province | Place |
 |---|---|---|
@@ -88,12 +88,18 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 To add a place or refine one, see [CONTRIBUTING.md](CONTRIBUTING.md): fork, branch, the `places/<id>/` folder
 standard, build and check day and night on desktop and phone, the review, the changelog entry and the pull request.
 - `src/view.js`: the public entry; `LOADERS` lists the built scenes.
-- `src/pages/`, `site/`: the map and the scene pages.
+- `src/pages/`, `site/`: the main page (`site/index.html`, `site/home.css`, `src/pages/home.js`), the map with every place at
+  `/dev/` (`site/dev.html`, `src/pages/map.js`) and the scene pages. A place stands on the main page when it has `home: true`
+  in `src/places.js`.
 
 ## License
 
 Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders, coasts and seas come from
 [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+The main page's map: provinces of Iran and its neighbours from Natural Earth's admin 1 (`tools/make-home-map.mjs`), relief painted from
+ETOPO 2022 and our own ground cover (`tools/make-home-relief.mjs`), pictures of the places from our own scenes
+(`tools/make-home-pictures.mjs`). Its letters are Markazi Text, under the SIL Open Font License
+([site/fonts/markazi-OFL.txt](site/fonts/markazi-OFL.txt)), not CC0.
 The 3D map's heights and sea depths come from NOAA's
 [ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (15 arc-second over Iran, 60 arc-second for
 the region; NOAA NCEI, doi:10.25921/fd45-gt74, CC0 1.0), and its coasts, lakes, rivers and borders from Natural Earth;

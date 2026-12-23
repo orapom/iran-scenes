@@ -1,0 +1,84 @@
+/* The main page (site/index.html); the build puts this file inside it. The map itself is drawn by src/pages/home.js, in the colours it keeps there. */
+@font-face{font-family:Markazi;src:url(./fonts/markazi.woff2?v={{rev}}) format('woff2');font-weight:400 700;font-display:swap}
+:root{--ink:#14293b;--soft:#34495a;--sea:#437d94;--air:206,216,221;--rim:#fdfbf2;--rim2:rgba(20,41,59,.55);--btn:rgba(238,243,244,.86);--focus:#0d3b66;color-scheme:light}
+[data-theme=night]{--ink:#eaf1fb;--soft:#b4c3d8;--sea:#0c1c31;--air:6,12,24;--rim:#e8d3a2;--rim2:rgba(4,8,18,.8);--btn:rgba(17,28,46,.86);--focus:#ffe0a0;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:rgb(var(--air));color:var(--ink);font:400 18px/1.3 Markazi,"Geeza Pro",Tahoma,serif}
+#home{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;background:rgb(var(--air));direction:ltr}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map{cursor:grab;outline-offset:-4px;touch-action:pan-y}
+#map.held{cursor:grabbing}
+.away #map{touch-action:none}
+#was{pointer-events:none;opacity:0}
+/* the haze along the page's lower edge, where the words stand (and along the upper one on a narrow page) */
+.air{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(var(--air),.97) 0,rgba(var(--air),.93) calc(var(--foot,150px)*.62),rgba(var(--air),.55) var(--foot,150px),rgba(var(--air),0) calc(var(--foot,150px)*1.65)),radial-gradient(ellipse 34vw 46vh at 94% 12%,rgba(var(--air),.86) 0,rgba(var(--air),.7) 45%,rgba(var(--air),0) 100%)}
+.away .air{background:linear-gradient(to top,rgba(var(--air),.97) 0,rgba(var(--air),.93) calc(var(--foot,150px)*.62),rgba(var(--air),.55) var(--foot,150px),rgba(var(--air),0) calc(var(--foot,150px)*1.65))}
+header{position:absolute;top:clamp(14px,3.4vh,44px);right:clamp(18px,3.4vw,72px);pointer-events:none;text-align:right;transform-origin:100% 0;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.away header{transform:scale(.5)}header p{transition:opacity .4s}.away header p{opacity:0}
+h1{margin:0;font-weight:500;line-height:.8;direction:rtl;color:var(--ink)}
+h1>span{display:block;font-size:clamp(58px,8.6vw,190px);letter-spacing:-.005em}
+h1>span>span{display:block;margin-top:.02em}
+h1 small{display:block;margin-top:.55em;font-size:clamp(22px,2.5vw,46px);font-weight:500;line-height:1;color:var(--ink)}
+header p{margin:.9em 0 0;direction:rtl;font-size:clamp(18px,1.45vw,27px);line-height:1.2;color:var(--ink)}header p span{display:block}header p span+span{font-size:.86em;color:var(--soft)}
+.places{position:absolute;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(var(--n),auto);justify-content:center;align-items:end;gap:clamp(28px,4.2vw,110px);width:94vw;margin:auto;pointer-events:none}
+.places a{pointer-events:auto;direction:rtl;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:clamp(12px,1.3vw,26px);color:inherit;text-decoration:none;outline:0}
+.places a:focus-visible .glass{outline:3px solid var(--focus);outline-offset:4px}.places a:focus-visible b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+.glass{position:relative;display:block;width:var(--g);height:var(--g);border-radius:50%;--g:min(15vw,23.5vh);border:2px solid var(--rim);box-shadow:0 0 0 1px var(--rim2),0 10px 30px rgba(4,12,24,.35);overflow:hidden;background:rgba(var(--air),.7);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.glass i{position:absolute;inset:0;background:var(--day) center/cover;transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.glass i+i{background-image:none;opacity:0}
+[data-theme=night] .glass i:first-child{background-image:none}
+[data-theme=night] .glass i+i{background-image:var(--night);opacity:1}
+.both .glass i:first-child{background-image:var(--day)!important}.both .glass i+i{background-image:var(--night)!important}
+.places a:hover .glass,.places a:focus-visible .glass{transform:scale(1.05);box-shadow:0 0 0 1px var(--rim2),0 0 0 6px color-mix(in srgb,var(--rim) 45%,transparent),0 14px 40px rgba(4,12,24,.45)}
+.places a:hover .glass i,.places a:focus-visible .glass i{transform:scale(1.06)}
+.eye{position:relative;display:block}
+/* the way in, on the rim */
+.go{position:absolute;left:50%;bottom:0;transform:translate(-50%,42%);display:flex;gap:.42em;align-items:baseline;direction:rtl;padding:.2em .8em .34em;border-radius:99px;background:var(--rim);color:#14293b;font-size:clamp(16.5px,1.2vw,23px);font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 0 0 1px var(--rim2),0 4px 12px rgba(4,12,24,.35);transition:background .3s,color .3s}
+.go span+span{font-weight:500;font-size:.9em}
+.places a:hover .go,.places a:focus-visible .go{background:#14293b;color:#fff}[data-theme=night] .places a:hover .go,[data-theme=night] .places a:focus-visible .go{background:#fff;color:#14293b}
+.cap{display:block;max-width:15.5em;text-wrap:balance;direction:rtl;text-align:right;line-height:1.12}
+.cap b{display:block;font-weight:600;font-size:clamp(22px,1.95vw,38px)}
+.cap i{display:block;font-style:normal;font-size:clamp(17.5px,1.3vw,25px);line-height:1.1;direction:ltr;text-align:right;margin-top:.12em}
+.cap small{display:block;font-size:clamp(17px,1.15vw,22px);line-height:1.2;color:var(--soft);margin-top:.4em}
+.cap small span{display:inline-block}
+.cap small+small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tools{position:absolute;left:calc(clamp(12px,1.6vw,28px) + env(safe-area-inset-left));top:clamp(12px,2.6vh,28px);display:grid;gap:8px}
+.tools button{width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--ink);cursor:pointer}
+.tools button[hidden]{display:none}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=night] .tools button{box-shadow:0 0 0 1px rgba(180,200,230,.42)}
+.tools button:hover{background:var(--ink);color:rgb(var(--air))}
+:focus-visible{outline:3px solid var(--focus)}
+#name{position:absolute;left:0;top:0;pointer-events:none;padding:5px 14px 7px;border-radius:4px;background:var(--ink);color:rgb(var(--air));direction:rtl;text-align:center;line-height:1.05;white-space:nowrap;will-change:transform}
+#name[hidden]{display:none}
+#name b{display:block;font-weight:600;font-size:23px}#name span{display:block;font-size:16.5px;direction:ltr}
+footer{position:absolute;left:0;right:0;top:calc(max(100svh,480px) - 36px);display:flex;justify-content:center;gap:4px 34px;padding:0 20px;font-size:clamp(15px,.85vw,19px);line-height:1.25;color:var(--soft);pointer-events:none}
+footer p{margin:0;direction:rtl;white-space:nowrap}footer p[lang=en]{direction:ltr}
+/* the one entrance: the light comes up over Iran (home.js), then the glasses */
+@media (prefers-reduced-motion:no-preference){.js .places a{animation:rise 1.1s .55s cubic-bezier(.2,.7,.2,1) backwards}.js .places a:nth-child(2){animation-delay:.67s}.js .places a:nth-child(3){animation-delay:.79s}@keyframes rise{from{opacity:0}}}
+@media (prefers-reduced-motion:reduce){.glass,.glass i,header{transition:none}}
+/* narrow: the title over Iran, the words under their glass, the credits below the first screen */
+@media (max-width:1100px){
+  .places{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start;bottom:62px;gap:14px}
+  .places a{grid-template-columns:minmax(0,1fr);justify-items:center;align-self:start;align-content:start;gap:18px}
+  .cap,.cap i,.cap small{text-align:center}
+  .cap{padding:0}
+  .glass{--g:min(21vw,18.5vh)}
+  h1>span>span{display:inline}
+  h1>span{font-size:clamp(50px,13.4vw,128px)}
+  h1 small{margin-top:.5em}header p{margin-top:.35em}header p span{display:inline-block}header p span+span{margin-right:.8em}
+  .air{background:linear-gradient(to top,rgba(var(--air),.97) 0,rgba(var(--air),.93) calc(var(--foot,150px)*.62),rgba(var(--air),.5) var(--foot,150px),rgba(var(--air),0) calc(var(--foot,150px)*1.45)),linear-gradient(to bottom,rgba(var(--air),.9) 0,rgba(var(--air),.72) calc(var(--head,120px)*.8),rgba(var(--air),0) calc(var(--head,120px)*1.5))}
+  footer{display:block;text-align:center;top:calc(max(100svh,480px) - 50px)}
+}
+@media (max-width:640px){
+  .places{pointer-events:auto;touch-action:pan-y pinch-zoom;bottom:14px;gap:8px;width:calc(100vw - 20px)}
+  .glass{--g:min(29vw,17.5vh)}
+  .cap b{font-size:18.5px;line-height:1.05}.cap i{font-size:15.5px;line-height:1.02;margin-top:.25em}.cap small{font-size:15px;line-height:1.08}
+  .places a{gap:17px}
+  .go{font-size:16px;padding:.18em .7em .32em}
+  header p{line-height:1.05}header p span{display:block}header p span+span{margin:.1em 0 0;font-size:.9em}h1 small{margin-top:.4em}
+  #in,#out{display:none}
+  footer{position:static;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:15px;pointer-events:auto}
+  footer p{white-space:normal}footer p+p{margin-top:6px}
+}
+@media (max-height:620px) and (min-width:641px){h1>span{font-size:clamp(40px,14vh,80px)}.cap small{display:none}}

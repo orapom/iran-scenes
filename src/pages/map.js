@@ -1,4 +1,4 @@
-// The map: Iran's provinces, its seas and the islands of the Persian Gulf, a pin on each place. A province (click, tap,
+// The workshop's map (/dev/; the main page is ./home.js): Iran's provinces, its seas and the islands of the Persian Gulf, a pin on each place. A province (click, tap,
 // Enter) zooms in and lists its places grouped by county. The zoom-out button (or Escape from a province, or a pinch)
 // shows the region around Iran, Egypt and Turkey to Afghanistan and Uzbekistan, whose country outlines load only then;
 // a country with places zooms in to them. Escape or the back button goes up a level. Built places open their page; the
@@ -10,8 +10,9 @@ import { AREAS, areaIn, pathRings, inRings } from '../map/areas.js';
 import { PLACES, COUNTRIES, countryOf, where } from '../places.js';
 import { ageLine } from './age.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
+import { cameFrom } from './from.js';
 
-let theme = initialTheme(); applyTheme(theme);
+let theme = initialTheme(); applyTheme(theme); cameFrom('dev');
 const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('map'), wrap = svg.parentElement;
 const BASE = [-20, -20, data.view.w + 40, data.view.h + 40];
@@ -132,9 +133,9 @@ function wire(node, p) {
     e.stopPropagation();
     // on a touch screen the first tap shows what it is; the link in the tip (or a second tap) opens it
     if ((touch || e.pointerType === 'touch') && pinnedId !== p.id) { placeTip(p, e, true); return; }
-    if (p.built) location.href = `./${p.id}/`; else placeTip(p, e, true);
+    if (p.built) location.href = `../${p.id}/`; else placeTip(p, e, true);
   });
-  node.addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (p.built) location.href = `./${p.id}/`; else placeTip(p, null, true); } });
+  node.addEventListener('keydown', (e) => { if (e.key === 'Enter') { if (p.built) location.href = `../${p.id}/`; else placeTip(p, null, true); } });
   node.addEventListener('focus', () => placeTip(p, null));
   node.addEventListener('blur', () => hideTip());
 }
@@ -165,7 +166,7 @@ function placeTip(p, e, pinned, at) {
   unhot(); hot(p.id, true);
   tip.dataset.id = p.id;
   const [x, y] = e?.clientX ? [e.clientX, e.clientY] : at || anchor(pinEls[p.id]);
-  const act = p.built ? (pinned ? `<a class="go" href="./${p.id}/">Open the scene · <span lang="fa">دیدن صحنه</span> →</a>` : '<em>Open the scene →</em>') : '<em>Coming soon · <span lang="fa">به‌زودی</span></em>';
+  const act = p.built ? (pinned ? `<a class="go" href="../${p.id}/">Open the scene · <span lang="fa">دیدن صحنه</span> →</a>` : '<em>Open the scene →</em>') : '<em>Coming soon · <span lang="fa">به‌زودی</span></em>';
   show(`<b lang="fa">${esc(p.fa.place)}</b><span lang="fa">${esc(where(p, 'fa'))}</span><i>${esc(p.en.place)} · ${esc(where(p, 'en'))}</i>${ageHTML(p)}${tieHTML(p)}${noteHTML(p)}${act}`, x, y, pinned);
 }
 function provTip(k, e) {
@@ -485,7 +486,7 @@ function layout() {
 // ------------------------------------------------------------------ the list under the map
 const list = document.getElementById('list');
 function item(p, inPanel) {
-  const name = p.built ? `<a class="open" href="./${p.id}/">${esc(p.fa.place)}</a>` : esc(p.fa.place);
+  const name = p.built ? `<a class="open" href="../${p.id}/">${esc(p.fa.place)}</a>` : esc(p.fa.place);
   const city = p.province ? p.fa.city : p.sea ? '' : `${p.fa.city}، ${COUNTRIES[countryOf(p)].fa}`;
   return `<div class="item${p.built ? ' built' : ''}${p.imaginary ? ' imaginary' : ''}" data-id="${p.id}" data-kinds="${(p.kinds || []).join(' ')}">
     <b lang="fa" dir="rtl">${name}</b>${inPanel || !city ? '' : `<span lang="fa" dir="rtl">${esc(city)}</span>`}<i>${esc(p.en.place)}</i>${ageHTML(p)}${!inPanel ? tieHTML(p) + noteHTML(p) : ''}${p.built ? '' : '<em>soon</em>'}
@@ -610,7 +611,7 @@ async function setMode(m, remember = true) {
       pick: (p, e, at) => {
         const tch = touch || e.pointerType === 'touch';
         if (tch && pinnedId !== p.id) { placeTip(p, null, true, rel(at)); return; }
-        if (p.built) location.href = `./${p.id}/`; else placeTip(p, null, true, rel(at));
+        if (p.built) location.href = `../${p.id}/`; else placeTip(p, null, true, rel(at));
       },
       hover: (p, e, at) => placeTip(p, e, false, at), unhover: () => { if (!tip.classList.contains('pinned')) hideTip(); },
       unpin: () => hideTip(),

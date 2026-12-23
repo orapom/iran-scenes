@@ -32,7 +32,7 @@ the guide. A rule the owner adds goes into CLAUDE.md first and into the matching
 **The goal.** Iran in 3D: real-looking three.js scenes of real places (every province of Iran, and holy and historic
 places beyond it), each opening on its classic photo viewpoint, by day and by night, under the real sky of that place
 and time. Every scene is a **whole place you can walk, climb and fly through at true scale**, inside and out, not one
-facade. The map page links them. The work is public domain (CC0) and published on GitHub Pages from `main`
+facade. The main page (`/`) shows the few with `home: true`, the map at `/dev/` all of them. The work is public domain (CC0) and published on GitHub Pages from `main`
 (live: https://orapom.github.io/iran-scenes/).
 
 **The one rule: replicate reality.** Real shapes and proportions, the real layout and placement of every building,
@@ -97,6 +97,9 @@ If the place is not on the map yet, add one line to `PLACES` (copy a neighbour's
 - `age` (with `completeYear` for a reconstruction), `ref` (a Wikimedia Commons category: one source among many).
 - `built: true` only once the scene is worth showing. Map pins can be checked against the borders with
   `node tools/check-places.mjs <admin_1.geojson> <ocean.geojson> ...` (see `tools/check-pins.mjs`).
+- `home: true` (the owner decides) puts a built place on the main page: then `node tools/make-home-pictures.mjs` makes its day and
+  night picture from the scene, and `card: { name, what }` may give it a shorter name and a few words there. Without it the
+  place is on `/dev/` only. A scene's "Map" and previous/next lead back to the map one came from (`src/pages/from.js`).
 - In a worker's run, `src/places.js` and `src/view.js` are shared files: the orchestrator adds the entry and the loader,
   or `publish-part.sh` does it on publish (chapter 13). Do not edit them yourself unless your task says so.
 
@@ -383,7 +386,9 @@ Most gain for the time: Sculta for architecture. Frame time was measured on a bu
 - Scenes: sample the DEM on a grid in the scene's frame, store it as a compact module (persepolis-site/`dem.js`:
   SRTM 1 arc-second, 100 × 125 m cells, int16 heights in base64), and build the mesh from it. Name the dataset in
   SOURCES.md. Nothing is raised or smoothed by hand.
-- The map: `node tools/make-terrain.mjs` (ETOPO 2022 and Natural Earth via `tools/terrain-fetch.mjs`, cached
+- The main page's flat map: `tools/make-home-map.mjs` (every province of Iran and its neighbours, each shared line once),
+  then `tools/make-home-relief.mjs` (its day and night relief), `tools/make-home-font.sh` when new signs are needed.
+- The map at `/dev/`: `node tools/make-terrain.mjs` (ETOPO 2022 and Natural Earth via `tools/terrain-fetch.mjs`, cached
   outside the repo).
 
 ### 6.5.1 Mirror work (aine-kari)
