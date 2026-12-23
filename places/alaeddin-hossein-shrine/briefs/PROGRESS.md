@@ -148,3 +148,7 @@ P5 complete
 07:02 METHOD: muqarnas as one flaring dish whose hollows and painted sheet come from the same outlines, on the minarets: better than free-standing niches (two tries before), and quicker, about 8 minutes, once a close frame was at hand
 07:02 SHARED: src/scenes/pishkuh/trees.js: the bark has hard bands across the trunk, like bamboo, seen from near in every scene that uses it; here its woodMat gets an own map of upright furrows (yard-trees.js, bark()), which could go into the library
 07:02 work-p6.csv: the step totals are from this log; their split over the parts is an estimate
+07:05 P6 fourth step PUBLISHED a4496b4; seen live by day, night and on the phone, from the street, the air and close at a minaret: no console errors
+07:05 P6 cleaned: server on 8233 stopped, test build, downloaded videos, frames, satellite tiles and test pictures deleted (about 1 GB); refs, scripts, scores, reviews and the last six live pictures kept
+07:05 P6 open for the next pass: water coolers (ask the owner), mirror work from near (point 5), denser script on the front and the minarets (point 8), booths of the reading room, the halls' north wall 1.2 degrees askew, whole frame on a calm machine; PARTS.md has the rest
+P6 complete
