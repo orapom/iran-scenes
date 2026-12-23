@@ -33,9 +33,9 @@ export function build(ctx) {
   { const x = 18.4, z = 50.4, r = 2.15, h = 2.5, P = (i) => [x + Math.cos(i * Math.PI / 3 + 0.5) * r, z + Math.sin(i * Math.PI / 3 + 0.5) * r]; for (let i = 0; i < 6; i++) { const a = P(i), b = P(i + 1); B.add(M.iron, new CylinderGeometry(0.05, 0.05, h, 8).translate(a[0], h / 2, a[1])); if (i !== 1) { wall(B, M.cabin, [a, b], 0, 1.0, 0.06, M.oak); if (i > 2) wall(B, M.sail, [a, b], 1.05, h, 0.03); } } B.add(M.sail, new ConeGeometry(r + 0.35, 1.0, 6, 1, true).rotateY(-0.5 + Math.PI / 6 + Math.PI / 3).translate(x, h + 0.5, z)); B.add(M.iron, new CylinderGeometry(0.03, 0.03, 0.4, 6).translate(x, h + 1.1, z)); F.add(M.render, new CylinderGeometry(r + 0.2, r + 0.3, 0.08, 6).rotateY(-0.5 + Math.PI / 6).translate(x, 0.02, z)); }
   // the great bed east of the axis: a stone edge that goes round in steps, dry soil under its trees
   wall(B, M.render, [...GREAT_BED, GREAT_BED[0]], 0, 0.42, 0.34, M.strip); F.add(M.sand, field(GREAT_BED, 0.3));
-  // the round step round the west lamp mast, two white parasols and a long awning beside the portals
+  // the round step round the west lamp mast, two white parasols beside the portals
   for (const [r, y] of [[2.2, 0.16], [1.75, 0.32]]) F.add(M.render, new CylinderGeometry(r, r + 0.03, 0.16, 36).translate(-26.4, y - 0.08, 57.2)); B.add(M.gateStone, new CylinderGeometry(0.5, 0.6, 0.7, 20).translate(-26.4, 0.65, 57.2));
   for (const x of [-12.5, -8.6]) { B.add(M.railWhite, new CylinderGeometry(0.03, 0.03, 2.5, 8).translate(x, 1.25, 77)); B.add(M.sail, new ConeGeometry(1.45, 0.5, 12, 1, true).translate(x, 2.5, 77)); B.add(M.gateStone, new CylinderGeometry(0.3, 0.34, 0.16, 16).translate(x, 0.08, 77)); }
-  B.add(M.sail, box(-6.6, 4.6, 2.7, 2.76, 74.4, 77.2)); for (const x of [-6.5, -1, 4.5]) for (const z of [74.5, 77.1]) B.add(M.iron, box(x - 0.03, x + 0.03, 0, 2.7, z - 0.03, z + 0.03));
+  // the long awning beside the portals (satellite) is left out: it stood right under the eye of the set view (VIEW, plan.js) and hid the square
   const fl = F.group(false), so = B.group(); fl.name = 'things-floor'; so.name = 'things'; G.add(fl, so); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
 }
