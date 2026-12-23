@@ -15,6 +15,8 @@ function mask(era) {   // R trodden earth, G paving, B brick rubble about ruins
   g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round';
   const line = (P, w, col, blur = 0, close) => { g.filter = blur ? `blur(${blur}px)` : 'none'; g.strokeStyle = col; g.lineWidth = w * k; g.beginPath(); P.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + HALF) * k, (z + HALF) * k)); if (close) g.closePath(); g.stroke(); };
   if (era === 'today') {
+    // the trodden paths of the photograph from the mound (w36): from the sunken court north to the gap by the ravine, and a fork
+    line([[-70, -95], [-40, -120], [-8, -150], [12, -182], [26, -206], [34, -240]], 4.2, '#900000', 2); line([[12, -182], [24, -160], [50, -140], [72, -108], [84, -80]], 3.2, '#800000', 2); line([[26, -206], [70, -196], [130, -178]], 2, '#600000', 2); line([[-200, -70], [-120, -96], [-70, -95]], 2.6, '#600000', 3);
     line(TRACK, 4.5, '#a00000', 3); line(TRACK, 2.2, '#5f0000', 1); line([[112, 62], [140, 120], [170, 172]], 2, '#600000', 2); line([[165, -150], [150, -60], [112, 0], [96, 24]], 2.6, '#700000', 3); line([[-82, 105], [-40, 92], [12, 88]], 2, '#600000', 2);
     line(TEMENOS, 16, '#000070', 8, true); line(RING, 7, '#000040', 4);
     for (const s of ['east', 'hishmitik', 'royalTemple', 'west']) { const [x, z] = SITES[s].at; g.filter = 'blur(12px)'; g.fillStyle = '#000060'; g.fillRect((x + HALF - 6) * k, (z + HALF - 6) * k, 50 * k, 40 * k); }
@@ -55,6 +57,11 @@ export function groundMaterial({ era = 'today' } = {}) {
         float gn = smoothstep(0.60, 0.80, A2.r * 0.55 + F.r * 0.3 + B.r * 0.25) * (1.0 - mk.r) * mix(0.6, 1.0, uOld);
         soil = mix(soil, vec3(0.20, 0.235, 0.085) * (0.6 + 0.8 * C.r), gn * 0.5 * smoothstep(0.35, 0.62, C.g * 0.5 + D.g * 0.5));
         soil = mix(soil, vec3(0.31, 0.27, 0.165), smoothstep(400.0, 2600.0, dist) * 0.45);
+        // spring grass: long yellow drifts gone dry, green where water stands (photo w36), none of it on the bare pale crust
+        float veg = A.a * 0.35 + A2.a * 0.25 + A3.r * 0.2 + E.a * 0.2, tx = mix(0.55, smoothstep(0.25, 0.7, C.g * 0.6 + D.b * 0.4), near), keep = (1.0 - mk.r) * (1.0 - steep) * (1.0 - mk.g);
+        soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.52, 0.40, veg) * 0.55);
+        soil = mix(soil, vec3(0.47, 0.355, 0.155) * (0.72 + 0.5 * C.r), smoothstep(0.50, 0.60, veg) * keep * (0.4 + 0.35 * tx));
+        soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.575, 0.67, veg + (B.a - 0.5) * 0.12) * keep * (0.4 + 0.45 * tx));
         // trodden ways: paler and smooth
         float tr = clamp(mk.r * 1.5 + (B.r - 0.5) * 0.4 * mk.r, 0.0, 1.0); soil = mix(soil, vec3(0.52, 0.40, 0.285) * (0.86 + 0.2 * B.r) * (0.9 + 0.2 * D.r), tr * 0.75); gStone *= 1.0 - tr;
         gPave = 0.0;
@@ -65,11 +72,11 @@ export function groundMaterial({ era = 'today' } = {}) {
       .replace('#include <emissivemap_fragment>', `
         if (uNight > 0.01) { float bx = max(max(abs(vW.x), abs(vW.z)) - 52.0, 0.0); totalEmissiveRadiance += diffuseColor.rgb * uNight * (vec3(0.055, 0.046, 0.040) + vec3(0.85, 0.46, 0.20) * mix(0.24, 0.34, uOld) * exp(-bx * 0.028)); }`)
       .replace('#include <normal_fragment_maps>', `
-        { vec3 a = texture2D(uDN, p * 0.55).xyz * 2.0 - 1.0, b = texture2D(uDN, p * 2.1 + 0.11).xyz * 2.0 - 1.0, c2 = texture2D(uDN, p * 0.12).xyz * 2.0 - 1.0; vec2 n2 = (a.xy * 0.72 * gNear + b.xy * 1.0 * close + c2.xy * 0.8) * (0.55 + 0.6 * gStone) * (1.0 - 0.7 * gPave) * (1.0 - smoothstep(60.0, 400.0, dist) * 0.8);
+        { vec3 a = texture2D(uDN, p * 0.55).xyz * 2.0 - 1.0, b = texture2D(uDN, p * 2.1 + 0.11).xyz * 2.0 - 1.0, c2 = texture2D(uDN, p * 0.12).xyz * 2.0 - 1.0; vec2 n2 = (a.xy * 0.42 * gNear + b.xy * 0.62 * close + c2.xy * 0.5) * (0.55 + 0.6 * gStone) * (1.0 - 0.7 * gPave) * (1.0 - smoothstep(60.0, 400.0, dist) * 0.8);
           vec3 wn = normalize(normalize(vG) + vec3(n2.x, 0.0, n2.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-2';
+  mat.customProgramCacheKey = () => 'cz-ground-3';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }

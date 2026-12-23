@@ -91,11 +91,11 @@ export class Mason {
   // the masonry over a doorway, x0..x1 wide: a flat lintel, or a round arch springing `w/2` below yd
   lintel(x0, x1, yd, y1, z0, z1, arch, o = {}) {
     const w = x1 - x0, r = w / 2, xc = (x0 + x1) / 2, a = { ...o, solid: 'over', foot: -99, ao: Math.min(o.ao ?? this.ao, 0.8) };
-    if (!arch) { this.box(x0, x1, yd, y1, z0, z1, { ...a, faces: 'SNtu' }); return; }
+    if (!arch) { this.box(x0, x1, yd, y1, z0, z1, { ...a, faces: 'tu' }); const q = this.quiet; this.quiet = true; this.box(x0, x1, yd, y1, z0, z1, { ...a, ...o.S, faces: 'S' }); this.box(x0, x1, yd, y1, z0, z1, { ...a, ...o.N, faces: 'N' }); this.quiet = q; return; }
     const n = 8; for (let i = 0; i < n; i++) {
       const a0 = Math.PI * i / n, a1 = Math.PI * (i + 1) / n, xa = xc - Math.cos(a0) * r, xb = xc - Math.cos(a1) * r, ya = yd - r + Math.sin(a0) * r, yb = yd - r + Math.sin(a1) * r;
-      this.quad([[xa, ya, z1], [xb, yb, z1], [xb, y1, z1], [xa, y1, z1]], [0, 0, 1], [[xa, ya], [xb, yb], [xb, y1], [xa, y1]], a);
-      this.quad([[xb, yb, z0], [xa, ya, z0], [xa, y1, z0], [xb, y1, z0]], [0, 0, -1], [[-xb, yb], [-xa, ya], [-xa, y1], [-xb, y1]], a);
+      this.quad([[xa, ya, z1], [xb, yb, z1], [xb, y1, z1], [xa, y1, z1]], [0, 0, 1], [[xa, ya], [xb, yb], [xb, y1], [xa, y1]], { ...a, ...o.S });
+      this.quad([[xb, yb, z0], [xa, ya, z0], [xa, y1, z0], [xb, y1, z0]], [0, 0, -1], [[-xb, yb], [-xa, ya], [-xa, y1], [-xb, y1]], { ...a, ...o.N });
       const am = (a0 + a1) / 2; this.quad([[xa, ya, z1], [xa, ya, z0], [xb, yb, z0], [xb, yb, z1]], [Math.cos(am), -Math.sin(am), 0], [[z1, a0 * r], [z0, a0 * r], [z0, a1 * r], [z1, a1 * r]], { ...a, ao: 0.6 });
     }
     this.quad([[x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [0, 1, 0], [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], a);

@@ -85,7 +85,7 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, vec3(0.36, 0.30, 0.17), smoothstep(0.5, 0.75, A.a * 0.6 + t1.b * 0.4) * vG.y * 0.35);                       // a skin of dry grass
           float face = smoothstep(0.62, 0.38, vG.y); vec2 fu = vec2(abs(vG.x) > abs(vG.z) ? vW.z : vW.x, vW.y) / (TL * 1.25); vec4 fb = texture2D(uB, fu);
           c = mix(c, mix(vec3(0.33, 0.205, 0.13), vec3(0.50, 0.345, 0.235), fb.g) * (0.7 + 0.5 * t2.r) * mix(0.75, 1.0, fb.r), face * smoothstep(0.35, 0.6, t1.b * 0.6 + t2.g * 0.4) * 0.8);   // broken faces: the courses of the core
-          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; mNuv = up ? vW.xz * 0.35 : vT * 0.35; mBump = 0.7;
+          c *= 1.0 - 0.14 * smoothstep(0.45, 0.75, t1.g) * (1.0 - vG.y); c *= vA.x; mNuv = up ? vW.xz * 0.9 : vT * 0.9; mBump = 0.32;
         } else if (mId == 3) {                             // paving: square bricks
           vec2 t = tiles(vT, 0.38, 0.018); c = mix(vec3(0.47, 0.30, 0.19), vec3(0.62, 0.44, 0.30), t.y * 0.7 + 0.3 * A.a) * (0.82 + 0.36 * B.r) * (0.9 + 0.2 * C.r);
           c = mix(c, vec3(0.42, 0.30, 0.21), t.x * 0.75);
@@ -122,12 +122,12 @@ export function masonry({ age = 1 } = {}) {
           float k = mBump * (1.0 - smoothstep(30.0, 130.0, mDist)); normal = normalize(Tn * sc * nt.x * k + Bn * sc * nt.y * k + normal * nt.z); }`)
       .replace('#include <emissivemap_fragment>', `
         // by day the light that comes in at doors and is thrown about a room
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.31, 0.235, 0.17) * smoothstep(0.75, 0.35, vA.x) * mix(0.6, 1.0, occ) * (1.0 - uNight);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.98, 0.80, 0.62) * (0.86 + 0.22 * A.r) * (0.80 + 0.30 * abs((vec4(normal, 0.0) * viewMatrix).x) + 0.14 * (vec4(normal, 0.0) * viewMatrix).y) * smoothstep(0.75, 0.35, vA.x) * mix(0.6, 1.0, occ) * (1.0 - uNight);
         // what light the lit walls and the fires give back to everything about them, indoors and out
         if (uNight > 0.01) totalEmissiveRadiance += diffuseColor.rgb * mix(vec3(0.115, 0.062, 0.030), vec3(0.060, 0.050, 0.042), uAge) * mix(0.55, 1.0, vA.x) * uNight;
         if (vA.z > 0.0 && uNight > 0.01) {
-          float fy = foot, bay = 0.5 + 0.5 * cos(6.28318 * vT.x / 3.8), fl = uAge > 0.5 ? 1.0 : 0.86 + 0.14 * sin(uTime * 7.0 + floor(vT.x / 3.8) * 2.3 + sin(uTime * 3.1 + vT.x * 0.3));
-          float wash = exp(-fy * mix(0.24, 0.17, uAge)) * mix(0.60 + 0.40 * bay, 0.62 + 0.38 * mix(bay, 1.0, smoothstep(1.0, 5.0, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
+          float fy = foot, bay = 0.5 + 0.5 * cos(6.28318 * vT.x / mix(7.6, 3.8, uAge)), fl = uAge > 0.5 ? 1.0 : 0.86 + 0.14 * sin(uTime * 7.0 + floor(vT.x / 3.8) * 2.3 + sin(uTime * 3.1 + vT.x * 0.3));
+          float wash = exp(-fy * mix(0.24, 0.17, uAge)) * mix(0.16 + 0.84 * bay * bay, 0.62 + 0.38 * mix(bay, 1.0, smoothstep(1.0, 5.0, fy)), uAge) * (0.5 + 0.5 * smoothstep(0.0, 0.7, fy));
           float ny = 0.72 + 0.55 * clamp(-(vec4(normal, 0.0) * viewMatrix).y, -0.5, 1.0);
           totalEmissiveRadiance += diffuseColor.rgb * uLampC * wash * ny * fl * vA.z * uNight * mix(2.5, 2.3, uAge); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>

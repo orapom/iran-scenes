@@ -23,13 +23,36 @@ bay pitch comes out at 7.6 m with an error of 1.2 pixels of 2576.
 | Fact | Value | Source |
 |---|---|---|
 | Height when whole | about 52 m, five stages | encyclopaedia articles (52-53) |
-| Stage 1 | 99.4 m a side, 8 m high; 28 rooms in it (not built yet) | plan; encyclopaedia articles |
+| Stage 1 | 99.4 m a side, 8 m high; 28 rooms in its outer row (#stage-rooms) | plan; encyclopaedia articles |
 | Stages 2-5: half-widths 35, 25.5, 17.3, 9.8; tops 19.55, 31.1, 42.65, 50.6 | set-backs after the plan and model; **shares of the height inferred** | plan, museum model |
 | Facing | fired brick, about 2 m thick; bricks 37 × 37 × 10 cm; every 11th course inscribed | encyclopaedia articles |
 | Glaze | blue and green, some with gold or silver sheen; square plaques with a boss | museum photographs |
 
 <a id="stairs"></a>Stairs: a gate and vaulted flight in the middle of each side; three end on the first terrace, the south-west one goes
 on (Livius). The flights to stages 3-5 are inferred.
+
+## Rooms in the first stage
+<a id="stage-rooms"></a>
+The first stage began as a square building round an open paved court. Its outer row holds 28 rooms, read off the site plan as stretches along each side
+(`stage-rooms.js`; ±0.5 m): 10 on the south-east, 7 on the north-west, 5 on the south-west, 6 on the north-east; inside width about 2.8 m between 41.6 and
+44.4 m from the centre. An inner row (about 3.2 m wide) on the south-east and north-east was closed when the higher stages filled the court. Temple B of
+Inshushinak opens outwards on the south-east; Temple A opened on the court, its door later bricked up. Some court rooms were kept as storerooms reached by
+stairs from the first terrace; found in them: grain, wood, pottery, ornaments, door leaves (encyclopaedia articles, search summaries only). One panel of a
+temple door set with glass rods is in a museum. **Inferred:** which rooms had stairs, the short doors between rooms, floor 1.3 and ceiling 5.3, all contents' places.
+
+## Angles and lengths
+<a id="angles"></a>
+Measured on the map (OSM) and on the site plan, to see what is not square:
+| Thing | Sides (m) and turns | In the scene |
+|---|---|---|
+| Ziggurat | 95.9 / 96.7 / 96.0 / 97.1; corners within 1.3° of square (map outline of the standing wall) | square |
+| Palace I | 54.8 / 66.7 / 55.2 / 67.6 | traced from the plan |
+| Palace III | 89.1 × 43.3, turned 24° | same |
+| Palace II | wings at 71°, −24°, 63.5°, −110.8°: not square to each other | square wings: **open task** |
+| Temenos | a crooked four-sided figure with bends; adjoining sides turn 91.9° and 4.6° | bends built; south-east side 3-4 m too far out between z −120 and 60: **open task** |
+| Ring wall | half-round north-east, off by 2-3 m on the north arc and at x 70-85: **open task** | |
+| Small temple before the Royal Gate | 20.5 m a side | 16 m: **open task** |
+| Square temple west | 19 × 19 | same |
 
 ## Today
 <a id="today"></a><a id="south-east"></a>
@@ -70,7 +93,14 @@ Outside the west wall; nine slots 15 × 80 cm, 80 cm apart, into a small inner b
 
 ## Terrain
 <a id="terrain"></a>
-Elevation tiles (Terrarium, SRTM-based), zoom 13, sampled every 60 m over 7.2 km (`dem.js`); finer relief is noise.
+Elevation tiles (Terrarium, SRTM-based), zoom 13, sampled every 60 m over 7.2 km (`dem.js`); finer relief is noise. Between the holy quarter and the river the photograph from the mound (w36)
+shows round-backed clay hills with creased ravines, yellow dry grass in drifts, green in the damp hollows and pale trodden paths: built after it; the
+single hills' places are not surveyed.
+
+## River
+<a id="river"></a>
+The Dez passes 1.16 km from the ziggurat at the nearest (map way 403231758), about 38-40 m below the court (elevation data along it, a plane fitted with
+4.4 m spread), with woods on its banks (w36). Its ancient bed is not known; today's is drawn in both eras.
 
 ## Plants
 <a id="plants"></a>

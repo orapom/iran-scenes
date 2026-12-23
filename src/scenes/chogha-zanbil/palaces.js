@@ -9,6 +9,7 @@ import { levelOf } from './temples.js';
 import { SITES } from './plan.js';
 import { PALACE1, PALACE2, PALACE3 } from './palace-plans.js';
 import { solo } from './solo.js';
+import { furnishRooms, leaves, stoops } from './furnish.js';
 
 export const meta = {
   id: 'chogha-zanbil/palaces', name: { fa: 'کاخ‌ها و آرامگاه‌های شاهی', en: 'The palaces and royal tombs' }, kind: 'building', place: 'chogha-zanbil', made: 'code',
@@ -44,6 +45,7 @@ export function makePalaces(c) {
     const P = blockPlan(plan); if (id === 'palace1') P.rooms = P.rooms.flatMap((r) => { let l = [r]; for (const t of TOMBS) l = l.flatMap((q) => split(q, t.x - 0.62, t.x + 0.62, t.z0 - 5, t.z0)); return l; });
     raise(m, P, { era, h, low, base: -1.6, inner: M.gypsum, lamp: 0.3, inLamp: 0.45, pitch: 1.4 });
     if (id === 'palace1') for (const t of TOMBS) tomb(m, t, now);
+    if (!now) { furnishRooms(m, plan, { kind: 'palace', seed: id.charCodeAt(6), avoid: id === 'palace1' ? TOMBS.map((t) => [t.x - 1, t.z0 - 6, t.x + 1, t.z0 + 0.4]) : [] }); leaves(m, plan, P.solid); stoops(m, P, feet.g); }
     for (const r of plan.rooms) if (r.open && r.name) { const [a, b, d, e] = r.r; m.turned((a + d) / 2, (b + e) / 2, [[1.5, 0.02], [1.5, now ? 0.2 : 0.4], [0, now ? 0.2 : 0.4]], { mat: M.brick, hard: true }); }
     m.back(); m.dy = 0; G.add(m.mesh(brick, id));
   }

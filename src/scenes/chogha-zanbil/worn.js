@@ -31,6 +31,9 @@ export function worn(m, [x0, z0, x1, z1], o) {
     const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
     m.quad(q.map(([a, b]) => [X[a], Y[a][b], Z[b]]), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
   }
+  // (pieces meet at stations of their own: an apron hangs from every edge of the top so that no sky shows through the seam)
+  const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => [X[i], Y[i][j] - d, Z[j]], q = [p(a, 0), p(b, 0), p(b, 0.5), p(a, 0.5)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0], v[2]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
+  const ii = X.map((_, i) => i), jj = Z.map((_, j) => j); hem(ii.map((i) => [i, 0])); hem(ii.map((i) => [i, Z.length - 1])); hem(jj.map((j) => [0, j])); hem(jj.map((j) => [X.length - 1, j]));
   // the sides: s along, `at` its line, g outwards; mitred where the wall turns a corner outwards
   const side = (ax, S, at, g, runs) => {
     const P = (s, t) => (ax ? [s, t] : [t, s]), open = (s, d) => !inside(...P(s + d * 0.05, at - g * 0.05));

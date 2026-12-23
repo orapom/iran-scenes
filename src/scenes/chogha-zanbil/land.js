@@ -3,9 +3,10 @@
 // bank that is left of the outer wall. `land(x, z)` is what the visitor walks on and what the meshes are made from.
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group } from 'three';
 import { DEM } from './dem.js';
-import { simplex2, fbm2, ridged, smooth } from './noise.js';
+import { simplex2, fbm2, ridged, billow, smooth } from './noise.js';
 import { HOLLOW, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './plan.js';
 import { groundMaterial } from './ground-material.js';
+import { valley } from './river.js';
 
 export const meta = {
   id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
@@ -28,7 +29,10 @@ export function makeLand(era) {
     let h = PLAIN + k * (dem(x, z) * 0.92 - 0.5);
     const wild = smooth(380, 900, r) + 0.7 * smooth(180, 300, -z - 0.15 * Math.abs(x)) * smooth(300, 60, Math.abs(x + 90));
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
-    return h;
+    // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
+    const bad = Math.max(smooth(-212, -300, z) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z);
+    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42); h += bad * (b * 19 - 13.5 - 2.2 * ridged(a2, wx * 0.021, wz * 0.021, 2)); }
+    return valley(x, z, h);
   };
   const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);
   const land = (x, z, fine = true) => {
@@ -44,7 +48,7 @@ export function makeLand(era) {
     }
     return h;
   };
-  return { land, raw, height: (x, z) => (inHollow(x, z) ? 0 : land(x, z)), level: (x, z) => land(x, z, false) };
+  return { era, land, raw, height: (x, z) => (inHollow(x, z) ? 0 : land(x, z)), level: (x, z) => land(x, z, false) };
 }
 const HB = [-104, 88, -88, 86];
 export const inHollow = (x, z) => x > HB[0] && x < HB[1] && z > HB[2] && z < HB[3] && inside(HOLLOW, x, z);
@@ -77,7 +81,7 @@ export function* landMeshes(L, mat) {
   const G = new Group(); G.name = 'land'; const add = (g) => { const m = new Mesh(g, mat); m.receiveShadow = true; G.add(m); return m; };
   // (the near ground in four quarters, so that those behind the eye are not drawn)
   for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
-  add(patch(L, -912, 912, -912, 912, 12, [-236, 236, -236, 236], 0)); yield;
+  add(patch(L, -912, 912, -912, 912, 8, [-232, 232, -232, 232], 0)); yield;
   add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
   // from there on the land lies flat to the edge of sight
   const n = 48, P = [], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a), k = 3560 / Math.max(Math.abs(c), Math.abs(s)); for (const [r, y] of [[k, -46], [9000, -34], [26000, -30]]) P.push(c * r, y, s * r); if (i < n) for (const o of [0, 1]) { const q = i * 3 + o; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); } }

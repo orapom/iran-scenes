@@ -6,6 +6,7 @@ import { PALACES, TOMBS } from './palaces.js';
 import { STAGES, PLINTH, SIDES } from './ziggurat-measures.js';
 import { ALTARS } from './courts.js';
 import { CLIMB } from './ziggurat-complete.js';
+import { ROOMS, CLOSED, D0, D1 } from './stage-rooms.js';
 
 const sq = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]], nm = (fa, en) => ({ fa, en });
 const siteF = (k) => frame(SITES[k].at[0], SITES[k].at[1], SITES[k].rot), rect = (f, [a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]].map(([x, z]) => place(f, x, z));
@@ -19,9 +20,14 @@ const add = (id, name, kind, poly, o = {}) => A.push({ id, name, kind, floor: 'g
 add('courts', nm('حیاط‌های گرد زیگورات', 'Courts round the ziggurat'), 'court', HOLLOW, { goto: foot([40, 63], [20, 40]), h: 0.1, base: -PLAIN * 0, label: [30, 64] });
 add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', sq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: sq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: sq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
 for (const [k, deg] of Object.entries(SIDES)) { const f = frame(0, 0, deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 0, 61), [0, 0]), h: 10 }); }
-STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', sq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 6, (STAGES[i].half + s.half) / 2], [40, (STAGES[i].half + s.half) / 2], `t${i + 1}`), eras: ['complete'] }));
-add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', sq(STAGES[4].half), { floor: 't4', h: 8, eras: ['complete'], goto: foot([-13, 0], [0, 0], 't4') });
-for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(frame(0, 0, SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, eras: ['complete'], goto: foot(place(frame(0, 0, SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
+STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', sq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 6, (STAGES[i].half + s.half) / 2], [40, (STAGES[i].half + s.half) / 2], `t${i + 1}`), era: 'complete' }));
+add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', sq(STAGES[4].half), { floor: 't4', h: 8, era: 'complete', goto: foot([-13, 0], [0, 0], 't4') });
+for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(frame(0, 0, SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, era: 'complete', goto: foot(place(frame(0, 0, SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
+// the rooms inside the first stage: the outer row (built), the inner row walled up in antiquity (known from the plan only)
+const ROOM = { store: ['انبار درون پایه', 'Storeroom in the first stage'], A: ['نیایشگاه الف اینشوشیناک', 'Temple A of Inshushinak'], vestibule: ['پیش‌درگاه نیایشگاه ب', 'Vestibule of temple B'], fore: ['پیش‌اتاق نیایشگاه ب', 'Fore-room of temple B'], B: ['نیایشگاه ب اینشوشیناک', 'Temple B of Inshushinak'], niche: ['پستوی نیایشگاه ب', 'Inner room of temple B'] };
+const SPOT = {"SE0":[0.5,43],"SE1":[0.5,43.4],"SE2":[0.5,43],"SE3":[0.5,43.4],"SE4":[0.5,43],"SE5":[0.5,43],"SE6":[0.5,43],"SE7":[0.5,43],"SE8":[0.5,43],"SE9":[0.5,43],"NW0":[0.6,43.4],"NW1":[0.5,43.4],"NW2":[0.5,43.4],"NW3":[0.5,43],"NW4":[0.5,43.4],"NW5":[0.3,43.4],"NW6":[0.5,43],"SW0":[0.5,43],"SW1":[0.5,43.4],"SW2":[0.5,43.4],"SW3":[0.5,43],"SW4":[0.5,43],"NE0":[0.5,43.4],"NE1":[0.5,43.4],"NE2":[0.5,43.4],"NE3":[0.5,43.4],"NE4":[0.4,43],"NE5":[0.5,43.4]};   // where one can stand between the goods: [part of the length, distance from the centre]
+for (const k of Object.keys(ROOMS)) { const f = frame(0, 0, SIDES[k]); ROOMS[k].forEach(([a, b, kind], i) => add(`room-${k.toLowerCase()}-${i}`, nm(...ROOM[kind]), 'room', rect(f, [a, D0, b, D1]), { h: 4, base: 1.3, era: 'complete', nolabel: kind !== 'A' && kind !== 'B', goto: foot(place(f, a + (b - a) * (SPOT[`${k}${i}`]?.[0] ?? 0.3), SPOT[`${k}${i}`]?.[1] ?? 43.6), place(f, (SPOT[`${k}${i}`]?.[0] ?? 0.3) > 0.5 ? a : b, 43)) }));
+  (CLOSED[k] || []).forEach(([a, b], i) => add(`closed-${k.toLowerCase()}-${i}`, nm('اتاق تیغه‌شدهٔ ردیف درونی', 'Inner room, walled up in antiquity'), 'room', rect(f, [a, 36.4, b, 39.6]), { built: false, nolabel: true })); }
 ALTARS.forEach(([x, z], i) => add(`altar-${i}`, nm('محراب گرد', 'Round altar'), 'area', Array.from({ length: 12 }, (_, k) => [x + 3.2 * Math.cos(k / 2 * 1.0472), z + 3.2 * Math.sin(k / 2 * 1.0472)]), { h: 2, goto: foot([x + 5.5, z], [x, z]), nolabel: true }));
 add('platforms', nm('چهارده سکوی قربانی', 'The fourteen platforms'), 'area', [[57, -4.6], [71.4, -4.6], [71.4, 4.6], [57, 4.6]], { h: 0.3, goto: foot([73.5, 0], [60, 0]) });
 for (const [id, plan, site, h, , fa, en] of TEMPLES) {
@@ -38,6 +44,20 @@ for (const [id, plan, h, , fa, en] of PALACES) {
 { const [x, z] = SITES.reservoir.at; add('reservoir', nm('آب‌انبار و تصفیه‌خانه', 'Reservoir and filter basin'), 'water', [[x - 12, z - 7], [x + 2.5, z - 7], [x + 2.5, z + 7], [x - 12, z + 7]], { goto: foot([x + 5, z], [x, z]), h: 1 }); }
 const gateName = { ne: ['دروازهٔ حیاط شمال‌خاوری', 'Gate of the north-east court'], royal: ['دروازهٔ شاهی', 'The Royal Gate'], e: ['درگاه خاوری', 'East postern'], sw1: ['درگاه جنوب‌باختری', 'South-west doorway'], sw2: ['درگاه دوم جنوب‌باختری', 'Second south-west doorway'], s: ['درگاه جنوبی', 'South doorway'], n: ['درگاه شمالی', 'North doorway'], 'temenos-ne': ['دروازهٔ شمال‌خاوری حصار', 'North-east gate of the temenos'], 'royal-passage': ['گذرگاه شاهی', 'The Royal Passage'], susa: ['دروازهٔ شوش', 'The Susa Gate'], 'royal-gateway': ['دروازهٔ بزرگ شهر', 'The Royal Gateway'] };
 for (const g of [...RING_GATES, ...TEMENOS_GATES, ...OUTER_GATES]) { const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
+
+// what is there and is not built yet: from the excavation plan, the satellite picture and the map
+const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], todo = (id, fa, en, kind, poly, era) => add(id, nm(fa, en), kind, poly, { built: false, ...(era && { era }) });
+todo('se-inner-wall', 'دیوار مورب حیاط جنوب‌خاوری', 'Slanting wall in the south-east court', 'area', [[55, -31], [57, -31], [67, 25], [65, 25]]);
+todo('ring-rooms', 'اتاق‌های درون دیوار گرد جنوب‌باختری', 'Rooms in the south-west ring wall', 'area', box(-22, 70, 32, 75));
+todo('sw-remains', 'اتاق‌های کوچک بیرون دیوار گرد', 'Small rooms outside the ring wall', 'area', box(-60, 82, 40, 92));
+todo('sw-house', 'بنای کوچک جنوب‌باختری', 'Small building on the south-west', 'building', box(-52, 95, -36, 100));
+todo('east-house', 'بنای اتاق‌دار کنار حصار جنوب‌خاوری', 'Building with rooms by the south-east wall', 'building', box(180, -25, 198, 15));
+todo('west-houses', 'دیوار خانه‌های باختر محوطه', 'House walls in the west of the quarter', 'area', box(-205, 20, -160, 45));
+todo('north-remains', 'سازهٔ کوچک شمالی', 'Small structure in the north', 'area', box(-211, -67, -199, -57));
+todo('temenos-inner', 'خط دوم دیوار حصار جنوب‌خاوری', 'Second wall line of the south-east temenos', 'area', box(198, -110, 201, 60));
+todo('car-park', 'پارکینگ', 'Car park', 'area', [[264, -199], [316, -143], [327, -116], [288, -94]], 'today');
+todo('ticket-office', 'گیشهٔ بلیت', 'Ticket office', 'building', box(274, -90, 282, -82), 'today');
+todo('guard-compound', 'ساختمان‌های نگهبانی و پایگاه', 'Guards’ and site offices', 'building', box(212, 85, 255, 120), 'today');
 
 const shut = (l) => [...l, l[0]];
 export const sitemap = {

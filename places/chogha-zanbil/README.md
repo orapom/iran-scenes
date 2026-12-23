@@ -3,7 +3,7 @@
 - **Persian / English:** «چغازنبیل» / Chogha Zanbil, the ancient Dur-Untash (city «شوش» / Shush, province «خوزستان» / Khuzestan)
 - **Scene:** `src/scenes/chogha-zanbil.js`, parts in `src/scenes/chogha-zanbil/`; site map `src/scenes/chogha-zanbil/sitemap.js`
 - **Live:** https://orapom.github.io/iran-scenes/chogha-zanbil/
-- **State:** built, two eras (`today`, `complete`), walkable and flyable; pass 2 of 23 Dec 2026
+- **State:** built, two eras (`today`, `complete`), walkable and flyable; pass 4 of 23 Dec 2026
 
 ## What it is
 Chogha Zanbil is the ziggurat and holy city that the Elamite king Untash-Napirisha founded about 1250 BC near Shush. The
@@ -38,6 +38,10 @@ site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 
 |---|---|
 | Base 105.2 m, first stage 8 m, buttress rhythm 7.6 m, a gate with a vaulted stair in each side | measured |
 | Five stages, about 52 m, a temple on top faced with glazed brick | the excavator's reconstruction |
+| 28 rooms in the outer row of the first stage, an inner row walled up when the stages rose, Temple B of Inshushinak entered from outside on the south-east, the older Temple A opening on the former court | found (excavation plan, encyclopaedia articles); each room's place is read off the plan |
+| Which rooms were storerooms, the places of the stairs down into them, doors between short rooms, 4 m ceilings, what lies in them | storerooms reached by stairs from the terrace, with grain, timber, pottery, ornaments and door leaves, are reported; which room had what is **inferred** |
+| Benches, mats, jars, ovens and awnings in temples and palaces | **inferred** |
+| A row of fire bowls along the foot of every stage | **inferred** |
 | How the height is shared among stages 2-5; crenels; gutters' form | **inferred** |
 | Only the south-west side leads on above the first terrace | reported; the inner stairs circling SW → SE → NE to the top are **inferred** |
 | The plan of the top temple, its colours' arrangement, the god's image (a plain veiled shape) | **inferred**; glazed blue-green brick and plaques were found |
@@ -59,6 +63,8 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `loose-bricks.js` |
 | ziggurat complete, guardians | `ziggurat-complete.js`, `guardians.js` |
 | shared measures of both | `ziggurat-measures.js` |
+| the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |
+| the Dez river and its woods | `river.js` |
 | courts, altars, platforms, reservoir; jars | `courts.js`, `vessels.js` |
 | three enclosure walls and gates | `enclosures.js` |
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
@@ -75,17 +81,19 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - **Day**: opens at 16:20 in early April: afternoon sun from the west-south-west, the south-west face lit, the south-east in shade,
   as in r51. The sky library turns the sun, really behind the camera, into the frame.
 - **Night, today**: broad amber floodlight on the brick terraces, the mud top and ring wall dark (r18).
-- **Night, complete**: fire bowls at gates, altars, stair doors and along the ways; the walls lit from their feet.
+- **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps
-- Palace, temple and tomb interiors carry few furnishings; the rooms inside the first stage are not cut out.
+- Not built yet, greyed on the site map: the slanting inner wall of the south-east court, rooms in and outside the south-west ring wall, a building with
+  rooms by the south-east temenos wall, house walls in the west, the second wall line of the temenos, today's car park, ticket office and guard buildings.
+- The ring wall's northern arc and the temenos's south-east side stand 2-4 m off the plan (NOTES.md#angles); the small temple before the Royal Gate is
+  20.5 m a side on the map and 16 m here.
 - The mud mound today is smoother than the real gullied one; the upper south-east scarp needs its broken brick edge.
 - Clothing is the library's plain long robe, not a study of Elamite dress; no women in the complete era yet.
-- The excavation house, car park and guard buildings of today are not built.
 
 ## Frame time
-Headless on the shared, loaded machine at 1280×800 (23 Dec 2026): `today` 3-6 ms, `complete` 4-7 ms, up to twice that while
-other sessions render; 20-42 draw calls, 0.8-1.1 million triangles; start-up 0.5-0.7 s of building. Not yet measured at 2560×1600.
+Headless on the shared, loaded machine (23 Dec 2026, three browsers open): 4-10 ms at 1280×800, 12-14 ms at 2560×1600, which is over the
+6 ms budget (not yet measured on a quiet machine); 28-44 draw calls, 1.2-1.6 million triangles; start-up 0.8-1.0 s of building.
 
 ## History of the place
 Chogha Zanbil was founded about 1250 BC (the conventional date; the king's reign may fall in the 14th or 13th century

@@ -115,3 +115,5 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Livius, Dur-Untash (with inner court, outer court, ziggurat pages) | https://www.livius.org/articles/place/dur-untas-choga-zanbil/ | courts, gates, stairs, tombs (2026-12-23) |
 | Map data, ODbL 1.0 (outer wall way 403231761) | https://www.openstreetmap.org/way/403231761 | outer wall, palaces' corners, position (2026-12-23) |
 | Elevation: Terrarium tiles (SRTM and others), zoom 13 | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | the land over 7.2 km (2026-12-23) |
+| Map data, ODbL 1.0 (river Dez, way 403231758; paths, car park, small temples) | https://www.openstreetmap.org/way/403231758 | river outline, paths, today's buildings (2026-12-23) |
+| Encyclopaedia article on the site (search summary only; the page refuses automated reading) | https://www.iranicaonline.org/articles/coga-zanbil/ | rooms of the first stage, Temples A and B, contents of the stores (2026-12-23) |

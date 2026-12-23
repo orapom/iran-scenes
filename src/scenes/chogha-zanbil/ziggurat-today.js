@@ -67,9 +67,22 @@ function gate(m, side) {
   flight(m, PLINTH.half + 3.2, PLINTH.half - 0.02, 0, 1.3, 2.3, 7);
   flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22);
   if (sw) {
+    arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
   }
+}
+// the brick arch that still spans the stair (photo w39): one ring of bricks on edge over narrow piers, open to the sky above it
+function arch(m, z0, z1, y, r) {
+  for (const g of [-1, 1]) m.box(Math.min(g * r, g * 1.12), Math.max(g * r, g * 1.12), 1.3, y, z0, z1, { ao: 0.8 });
+  const n = 17, R = r + 0.4, q = m.quiet; m.quiet = true;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * i / n, b = Math.PI * (i + 1) / n - 0.018, o = 0.02 * ((i * 7) % 3), P = (t, k, z) => [-Math.cos(t) * k, y + Math.sin(t) * k, z], c = (a + b) / 2, w = (b - a) * r;
+    for (const [z, s] of [[z1 + o * 0.6, 1], [z0 - o * 0.6, -1]]) { const p = [P(a, r, z), P(b, r, z), P(b, R + o, z), P(a, R + o, z)], t = [[0, 0.01], [0, w], [0.38, w], [0.38, 0.01]]; if (s > 0) m.quad([p[1], p[0], p[3], p[2]].reverse(), [0, 0, 1], [t[1], t[0], t[3], t[2]].reverse(), { lamp: 0.4 }); else m.quad([p[1], p[0], p[3], p[2]], [0, 0, -1], [t[1], t[0], t[3], t[2]], { lamp: 0.4 }); }
+    m.quad([P(a, r, z1), P(a, r, z0), P(b, r, z0), P(b, r, z1)], [Math.cos(c), -Math.sin(c), 0], [[z1, 0], [z0, 0], [z0, w], [z1, w]], { ao: 0.6 });
+    m.quad([P(a, R + o, z0), P(a, R + o, z1), P(b, R + o, z1), P(b, R + o, z0)], [-Math.cos(c), Math.sin(c), 0], [[z0, 0], [z1, 0], [z1, w], [z0, w]], {});
+  }
+  m.quiet = q;
 }
 // a flight going in from d0 (outer, y0) to d1 (inner, y1), half-width w about s = 0 (or s0)
 export function flight(m, d0, d1, y0, y1, w, n, s0 = 0, o = {}) {

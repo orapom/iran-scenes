@@ -10,6 +10,7 @@ import { SIDES, PLINTH, BAY, STAGES } from './ziggurat-measures.js';
 import { flight } from './ziggurat-today.js';
 import { masonry } from './masonry-material.js';
 import { Footing } from './footing.js';
+import { makeStageRooms, hollows, mouths, B_DOOR } from './stage-rooms.js';
 
 export const meta = {
   id: 'chogha-zanbil/ziggurat-complete', name: { fa: 'زیگورات کامل', en: 'The ziggurat complete' }, kind: 'building', place: 'chogha-zanbil', made: 'code',
@@ -36,7 +37,7 @@ function face(m, S, door, lamp) {
     for (const [p, r] of l) m.box(p, r, y0, y1, H - 1, d, { faces: 'SEW', lamp, foot: y0 });
     for (const D of doors) { const p = Math.max(a, D.s - D.w), r = Math.min(b, D.s + D.w); if (r - p > 0.01) m.box(p, r, D.y, y1, H - 1, d, { faces: 'SEW', foot: y0, lamp }); }
   };
-  for (let k = 0; ; k++) { const b = H - k * P, a = Math.max(-H, b - P); if (b <= -H + 0.01) break; const both = k % 2 === 0; strip(a, b, both ? H + 0.42 : H); if (!both && b - a < P - 0.01) { /* the last short bay by the corner */ } }
+  for (let k = 0; ; k++) { const b = H - k * P, a = Math.max(-H, b - P); if (b <= -H + 0.01) break; const both = k % 2 === 0; strip(a, b, both ? H + 0.42 : H); if (both) m.box(a, b, y1 - 0.3, y1, H - 0.02, H + 0.42, { faces: 't' }); if (!both && b - a < P - 0.01) { /* the last short bay by the corner */ } }
   m.quiet = q;
   m.crenels(-H, H, y1, H - 0.7, H + 0.05, { edges: 'S', pitch: 1.18, ch: 0.66 });
   for (const s of [-H * 0.62, -H * 0.3, H * 0.3, H * 0.62]) m.box(s - 0.12, s + 0.12, y0 + 0.25, y0 + 0.5, H + 0.01, H + 0.44, { mat: M.bitumen, faces: 'S', solid: false });   // the gutters' mouths
@@ -80,7 +81,7 @@ export function makeComplete(c) {
   for (const [k, deg] of Object.entries(SIDES)) {
     m.at(0, 0, deg);
     m.on('g', () => { m.box(-P.half, P.half, 0, P.top, P.half - 3.2, P.half, { faces: 'S' }); m.box(-P.half, P.half, 0, P.top, S1, P.half, { faces: 't', mat: M.pave }); });
-    m.on('t1', () => face(m, STAGES[0], [{ s: 0, w: 1.9, y: 8 }], 0.75)); gate(m, k);
+    m.on('t1', () => face(m, STAGES[0], k === 'SE' ? [{ s: 0, w: 1.9, y: 8 }, B_DOOR] : [{ s: 0, w: 1.9, y: 8 }], 0.75)); gate(m, k);
     for (let i = 1; i < 4; i++) { const w = CLIMB.find((q) => q.i === i && q.side === k); m.on(`t${i + 1}`, () => face(m, STAGES[i], w ? [{ s: w.s, w: 1.1, y: STAGES[i].y0 + 2.8 }] : null, 0.55)); }
     m.back();
   }
@@ -88,8 +89,8 @@ export function makeComplete(c) {
   const top = (H, y, holes) => { const q = m.quiet; m.quiet = true; for (const [a, b, c2, d] of carve(-H, -H, H, H, holes)) m.box(a, c2, y - 0.3, y, b, d, { faces: 't', mat: M.pave }); m.quiet = q; };
   const turn = (deg, [x0, z0, x1, z1]) => { const t = deg * Math.PI / 180, C = Math.round(Math.cos(t)), S = Math.round(Math.sin(t)), p = [[x0, z0], [x1, z1]].map(([x, z]) => [C * x - S * z, S * x + C * z]); return [Math.min(p[0][0], p[1][0]), Math.min(p[0][1], p[1][1]), Math.max(p[0][0], p[1][0]), Math.max(p[0][1], p[1][1])]; };
   // what is solid of the first stage, and its terrace, with the four stairs' cuts
-  m.on('g', () => solid(m, -S1, -S1, S1, S1, Object.values(SIDES).map((d) => turn(d, [-1.2, 38.4, 1.2, S1 + 1])), 8 + TALL)); m.on('t1', () => solid(m, -S1, -S1, S1, S1, Object.values(SIDES).map((d) => turn(d, [-1.2, 38.4, 1.2, 41.9])), 8.0));
-  top(S1, 8.0, Object.values(SIDES).map((d) => turn(d, [-1.2, 38.4, 1.2, 41.9])));
+  m.on('g', () => solid(m, -S1, -S1, S1, S1, Object.entries(SIDES).flatMap(([k, d]) => [[-1.2, 38.4, 1.2, S1 + 1], ...hollows(k)].map((q) => turn(d, q))), 8 + TALL)); m.on('t1', () => solid(m, -S1, -S1, S1, S1, Object.entries(SIDES).flatMap(([k, d]) => [[-1.2, 38.4, 1.2, 41.9], ...mouths(k)].map((q) => turn(d, q))), 8.0));
+  top(S1, 8.0, Object.entries(SIDES).flatMap(([k, d]) => [[-1.2, 38.4, 1.2, 41.9], ...mouths(k)].map((q) => turn(d, q))));
   for (const k of CLIMB) {
     const S = STAGES[k.i], H = S.half, deg = SIDES[k.side]; m.at(0, 0, deg); const r = climb(m, k); m.back(); const lows = r.low.map((q) => turn(deg, q)), highs = r.high.map((q) => turn(deg, q));
     m.on(r.lo, () => solid(m, -H, -H, H, H, lows, S.y1 + TALL)); m.on(r.up, () => solid(m, -H, -H, H, H, highs, S.y1)); top(H, S.y1, highs);
@@ -105,6 +106,6 @@ export function makeComplete(c) {
     m.quiet = q; m.box(-1.3, 1.3, 0, 0.7, -6.7, -5.5, { mat: M.gypsum }); m.box(-1.0, 1.0, 0.7, 0.9, -6.7, -5.7, { mat: M.gold }); m.turned(0, -6.2, [[0.3, 0.9], [0.36, 1.1], [0.26, 1.6], [0.24, 1.9], [0.3, 2.15], [0.1, 2.28], [0.14, 2.42], [0.1, 2.6], [0, 2.66]], { mat: M.gold, seg: 18 });
     for (const s of [-3.4, 3.4]) m.box(s - 0.5, s + 0.5, 0, 0.75, 4.9, 5.7, { mat: M.plaque });
   }); m.back(); m.dy = 0;
-  G.add(m.mesh(brick, 'ziggurat-complete')); return G;
+  G.add(m.mesh(brick, 'ziggurat-complete'), makeStageRooms(c)); return G;
 }
 export function build() { const f = () => new Footing(); return makeComplete({ feet: { g: f(), t1: f(), t2: f(), t3: f(), t4: f() }, brick: masonry({ age: 0 }) }); }

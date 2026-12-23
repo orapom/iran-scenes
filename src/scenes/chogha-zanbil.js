@@ -16,6 +16,7 @@ import { makePalaces } from './chogha-zanbil/palaces.js';
 import { makeCourts } from './chogha-zanbil/courts.js';
 import { makeScrub } from './chogha-zanbil/scrub.js';
 import { makeFolk } from './chogha-zanbil/folk.js';
+import { makeRiver } from './chogha-zanbil/river.js';
 import { makeFires } from './chogha-zanbil/fires.js';
 import { makeCamp } from './chogha-zanbil/camp.js';
 import { makeGuardians } from './chogha-zanbil/guardians.js';
@@ -23,7 +24,7 @@ import { Footing } from './chogha-zanbil/footing.js';
 import { OUTER } from './chogha-zanbil/plan.js';
 
 // what stands in each state, in the order it is built: name, maker (city) => object
-const BOTH = [['courts', makeCourts], ['enclosures', makeEnclosures], ['temples', makeTemples], ['palaces', makePalaces], ['camp', makeCamp], ['scrub', makeScrub], ['fires', makeFires], ['folk', makeFolk]];
+const BOTH = [['courts', makeCourts], ['enclosures', makeEnclosures], ['temples', makeTemples], ['palaces', makePalaces], ['camp', makeCamp], ['river', makeRiver], ['scrub', makeScrub], ['fires', makeFires], ['folk', makeFolk]];
 const NOW = [['ziggurat', (c) => makeToday(c.feet, c.brick)], ...BOTH];
 const OLD = [['ziggurat', makeComplete], ['guardians', makeGuardians], ...BOTH];
 
@@ -71,7 +72,8 @@ function* build(ctx) {
       U.uTime.value = t; const tall = camera.aspect < 0.85, v = tall ? VIEW.tall : VIEW.wide; cam.pos.set(...v.pos); cam.look.set(...v.look);
       let fov = tall ? MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(16)) / camera.aspect)) : camera.aspect < 1.5 ? v.fov * 1.5 / camera.aspect : v.fov;
       if (window.__cz?.cam) { cam.pos.fromArray(window.__cz.cam[0]); cam.look.fromArray(window.__cz.cam[1]); fov = window.__cz.cam[2] || 60; camera.position.copy(cam.pos); }
-      if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      if (Math.abs(camera.fov - fov) > 0.01 || camera.far < 9000) { camera.far = 9000;   // (the plain beyond the river)
+        camera.fov = fov; camera.updateProjectionMatrix(); }
       for (const p of parts) p.userData.update?.(t, dt, camera);
       // the shadows follow the visitor; from the set view they lie on the ziggurat
       if (camera.position.distanceTo(cam.pos) < 3 && !window.__cz?.cam) want.set(20, 0, 20); else { camera.getWorldDirection(want).setY(0).normalize().multiplyScalar(70).add(camera.position).setY(0); if (Math.max(Math.abs(camera.position.x), Math.abs(camera.position.z)) < 75) want.multiplyScalar(0.3); }

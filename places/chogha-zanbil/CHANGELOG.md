@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 4: rooms inside the ziggurat, furnished halls, the badlands and the Dez
+- `complete`: the first stage is hollow where it was: 28 rooms from the excavation plan, storerooms with stairs down from the first terrace, the two
+  temples of Inshushinak, with goods, podiums, door leaves. Temples and palaces furnished (benches, mats, jars, ovens, awnings), doors that led into walls or
+  tomb stairs corrected: the walk test now tries every one of the 151 doorways. Rooms have light by day. By night every stage has its fire bowls.
+- `today`: the brick arch over the south-west stair (w39); ruins' walls joined without gaps; finer, less rippled mud.
+- Both: badlands with ravines, spring grass and trodden paths after the photograph from the mound (w36); the Dez on its mapped course with its woods. The
+  engine's camera ended at 1.2 km and hid it: this scene now sees 9 km.
+- Map: the rooms, the closed inner row, and everything known but not built yet, greyed; areas marked by era.
+- Method: a list made from plan, map and photos before building; the plan laid over the scene's outlines, which found the errors in NOTES.md#angles.
+- Reviewed by: the pass-3 review (`2026-12-23-opus-after-pass3.md`) set the work; an independent review of this pass follows with the next commit.
+- Left: README, "Known gaps"; 12-14 ms at 2560×1600 on the loaded machine; three doorways of today's ruins cannot be stepped through; the sun in the north.
+
 ## 2026-12-23: passes 2 and 3, after the independent review of pass 1
 - `today`: the stumps of temples, palaces and temenos are no longer boxes: rounded, uneven, washed tops, sides with fallen plaster and bare
   mud brick, a skirt of mud at the foot (`worn.js`; photos r22, r39). The mound is rebuilt on its crest line as read off r51: one broad back with shallow gullies and a broken scarp on the
