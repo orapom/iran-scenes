@@ -71,6 +71,12 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
   one date for the complete state; give every map entry and every part a row with its date, page and grade in NOTES.md ("The complete state, dated"); let
   a small script check that no map id or part id is without a row.
 
+## When the score stands still: look at the surfaces, and set colours by numbers (23 Dec 2026, from the Alaeddin Hossein shrine)
+- A whole stayed at 6-6.5 / 6.5-7 through four passes although each added parts: nearly all of the judge's worst points were about surfaces (clean, flat, plastic). When two passes bring no
+  gain, stop adding parts for a pass and work on surfaces only. (Whether this moves the score there is still being tried.)
+- Compare colours by numbers: mean L, a, b, contrast and chroma of the same field on the photo and on our frame. It showed in five minutes that a tile had been greyed to half its chroma
+  after a single rainy photo. Take several photos in different light before setting a colour.
+
 ## Is there enough evidence for another state? (23 Dec 2026, from Bishapur's Islamic period)
 - Before a reconstruction is begun, count by rays what its opening view would show, and grade each share by its evidence (A measured, B read off photos, C concluded, D assumed). At
   Bishapur only 2-3 % of the picture was well attested among the buildings, so the third state was not built; the study stays in the place's folder, with the source still unread.
