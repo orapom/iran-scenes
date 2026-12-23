@@ -103,18 +103,19 @@ bays are raised is read from oblique pictures and is approximate.
 **All of them (23 Dec 2026):** 244 hubs found in the satellite picture of 26 Sept 2025 (0.34 m a pixel, accuracy given as 8.5 m), median match 0.87; the rows of a field agree within 1.6 m. 23.5 m from hub to
 hub, so the 25.5 m membranes overlap: a newspaper gives two heights, 14.40 and 15.30 m, one over the other. Which of two neighbours is the upper one is not known: ours go by turns. North 102, west 45, east 30,
 along the south fronts 37, in the south court six single columns of five. 250 are published: the other six stand **folded** in the open strips of the south court, x -185 and -110, z 16.5, 63.5, 87, by their long shadows (found 23 Dec).
-**The picture leans** 0.60 m east and 0.065 m north for each metre of height (corrected 23 Dec 2026; 0.49 before, and used for everything in this section: see "The old block"). OpenStreetMap's pavilions fit the picture on the ground.
+**The picture leans** 0.60 m east and 0.065 m north for each metre of height (corrected 23 Dec 2026; 0.49 before; the umbrellas are moved 1.4 m west for it, and their columns then stand on the lamp columns' own lines, measured on the ground). OpenStreetMap's pavilions fit the picture on the ground.
 
 ## The Saudi walls, domes and lamps, measured again {#saudi-walls}
 | Fact | Value | Source |
 |---|---|---|
-| East side | roof edge at x 211.3, projections 214.3 in the picture; less 13.6 m x 0.49: 204.6 and 207.6 | satellite picture of 26 Sept 2025, zoom 19 |
-| The same in OpenStreetMap | 211-216: drawn along the leaning roof; its west side (-201) along the wall's foot. Moved 6.6 m west here, the southern fronts too | way 461699097 |
+| East side | roof edge in the picture: wall 210.9-211.6, gate houses 213.5-214.4, recesses 201.8-202.2; less 13.6 m x 0.60: 203, 206, 193.9. In air04, laid over by its 26 clear domes: 199, 202, 190. **Built: 202, 205, 192.9, straight from end to end (+/-1.5 m)** | satellite picture of 26 Sept 2025, zoom 19; air04 |
+| The same in OpenStreetMap | 211-216: drawn along the leaning roof; its west side (-201) along the wall's foot | way 461699097 |
+| West side | picture, lean taken out: wall -197.4, gate houses -200.5 to -200.9, recesses -189.4: OSM's foot line to 0.5 m | satellite picture, OSM |
 | Second source | walls equally far from the outer domes on both sides | plan04 (a drawing: good for the ratio only) |
-| Sliding domes, centres | x -149, -124.5, -99.7, 99.4, 125, 150.6; z -96.7, -147.1, -202.5, -252.6; the northern three -24.7, -0.2, 24.8 (built at -25.8, -1.8, 22.2) | the picture and OSM's squares less 3.6 m: they agree within 1 m |
+| Sliding domes, centres | x -149, -124.5, -99.7, 99.4, 125, 150.6; z -95.5, -145.9, -201.1, -251.2; the northern three -26.1, -1.1, 23.9 | one dome's picture matched 27 times in the satellite picture (+/-0.3 m in it), air04 and OSM's squares for the layout. x of the rows of three: all three sources within 1 m, kept; z 1.2-1.4 m further south; the northern three 0.7-1.7 m further east |
+| How true the satellite picture is | its rows of domes stand up to 1.7 m east or west of each other; in air04 and OSM they are straight: **the picture itself is bent by 1-2 m**, so one spot in it is no better than that | the three laid over each other |
 | Lamp columns | rows z 16.5, 63.5, 87 on the umbrellas' 23.5 m; feet +/-1 m | the picture; `day02`: far lamps 23.5 m apart 94 m off, a near one 47 m off |
 | Camera of `day02`, solved again | about (20, 110), focal about 4700 px of 2940; the bay is 143 px there, not 113 | its lamps and bays |
-| West side | the picture gives -199 (projections) and -196; ours -201 and -197: 2 m, **left as it is** (the sources disagree) | picture, OSM |
 
 **The paving, by the same picture (23 Dec 2026):** south court, rows from the wall: medallions z -9..10, plain 14-27, medallions 31-51, hexagons 55-95, medallions 99-119; columns repeat after 100.3 m from x -34.2: 32.4, 32.4 and 19.6 m wide
 with ways of about 5 m. Eastern court, where it is open: square panels of 20.5 m in double grey frames, 24 m apart, **no red**; the northern and western courts are nearly covered: the same is assumed. Plain white marble from about
@@ -197,7 +198,7 @@ the middle ones, above a flat stone roof. Place inside the halls +/-3 m; their l
 ## The red-roofed buildings {#red-buildings}
 | Fact | Value | Source |
 |---|---|---|
-| West and east ends (x) | -300/-221.6, -207.8/-146.8, -132.6/-74.8, -41.2/17, 31.4/92.4, 106.6/186.4; z 134.4 to 175.4 | satellite picture, +/-1 m |
+| West and east ends (x) | -300.9/-222.5, -208.7/-147.7, -133.5/-75.7, -42.1/16.1, 30.5/91.5, 105.7/185.5; z 134.4 to 175.4 | satellite picture, +/-1 m |
 | Roofs | leaning wings, a terrace, three long hipped roofs (the middle one 9.7 m wide with green caps and a skylight at either end); eight-sided glass houses on the bridges between | the same; p2-aer08, air02 |
 | Heights | terrace 8 m, ridge 12.6 m | the west side's shadow gives 7.5 m for the wall; the rest by eye, +/-1 m |
 

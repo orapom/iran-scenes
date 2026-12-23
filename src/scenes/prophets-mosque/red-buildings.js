@@ -9,7 +9,7 @@ export const meta = {
   id: 'prophets-mosque/red-buildings', name: { fa: 'شش ساختمان بام‌سرخ', en: 'The six red-roofed buildings' }, kind: 'building', place: 'prophets-mosque', made: 'code',
   size: { w: 486, d: 42, h: 13 }, sources: ['places/prophets-mosque/NOTES.md#red-buildings'], budget: { tris: 45000 },
 };
-export const RED = [[-300, -221.6], [-207.8, -146.8], [-132.6, -74.8], [-41.2, 17], [31.4, 92.4], [106.6, 186.4]];   // west and east ends
+export const RED = [[-300.9, -222.5], [-208.7, -147.7], [-133.5, -75.7], [-42.1, 16.1], [30.5, 91.5], [105.7, 185.5]];   // west and east ends
 const Z = [134.4, 175.4], M = [139.6, 169.6], T = 8, E = 6.2;   // outer walls, terrace edges, terrace, eaves
 
 // a hipped roof; a side whose ridge inset is 0 ends in a gable. h: [x0, x1, z0, z1, eave, ridge], hip: how far the ridge stops short

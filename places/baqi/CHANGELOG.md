@@ -2,6 +2,9 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the mosque behind measured again
+- The mosque's east wall, sliding domes and umbrellas, seen from here, stand at their corrected places: see the mosque's changelog. Nothing within Al-Baqi changed. An hour of walking: nobody in a solid or off the ground.
+
 ## 2026-12-23: the wall by night, and the skyline (stage M3b, point 5)
 - **Changed:** the wall no longer glows. The round lamps on top of it and the light from lamps at its foot were invented: no photo shows any, by day or by night. It now has the light of the tall poles outside, of the mosque's court and
   of the moon, each from its own side: dark faces with lit edges and copings, as in `night-commons-2007`. The minarets behind it stand 3-6 m further west; the state about 1910 has its mosque moved with today's.

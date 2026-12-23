@@ -2,13 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: domes, walls and red buildings measured again
+- The lean of the satellite picture is 0.60 m a metre, not 0.49, so what had been placed with it was checked on three sources (satellite picture, drone photo `air04`, OpenStreetMap). NOTES "The Saudi walls, domes and lamps".
+- **East wall of the Saudi mosque**: straight now, up to 4.4 m further west; its gate houses in one line. Before it bent by 3.4 m from north to south.
+- **Sliding domes**: 1.2-1.4 m further south, the northern three evenly spaced; the columns between them follow. **Umbrellas** 1.4 m west, onto the lamp columns' lines. **Red buildings** 0.9 m west. The deep recesses in the west 0.8 m. The building site east of the courts with the same lean.
+- Found: the satellite picture is itself bent by 1-2 m.
+- Checked: visitors walked an hour without touching anything; 229 of 232 places on the map reached at once, the other three within 0.5 m; day, night, desktop, phone, no errors; GPU least 5.86 ms (live 5.75), Al-Baqi 5.58 (5.61). Looked at by the builder of this pass only; an independent score is due.
+- Left: the two open courts of the first enlargement may be 48 x 36 m where air04 shows about 52 x 36.5; the inside of the old hall (brief 6).
+
 ## 2026-12-23: the old mosque and the minarets in their true places, real gate houses, speed (stage M3b, points 3, 4, 6, 7)
 - **Changed, places:** the old mosque with its domes, two minarets, inside, doors, map and the state about 1910 stands 2.9 m further west and 1.4 m further north; the eight Saudi minarets 3-6 m further west (NOTES, "The old block").
   Its south front has its 21 arches (it had 25 bays and was 8 m too long), the door in the middle one, a portico 7.8 m deep; the east wall runs at its real slant; doors 2 and 3 at their places in the west wall.
 - **Changed, buildings:** the gate house of Bab as-Salam and the high west wall with its great arches (`bab-salam.js`, `west-side.js`); the 19 big Saudi gates as porches of three arches on white columns under a green tiled hood (`saudi-gate.js`).
 - **Changed, visitors of the courts:** every walk is tried out beforehand and keeps clear of lamps, masts, pavilions, barriers (`medina/strollers.js`).
 - **Found on the way:** the satellite picture leans 0.60 m a metre, not the 0.49 used since stage M1b, which had trusted OpenStreetMap's minaret feet. What was measured with 0.49 (sliding domes, outer walls, gate houses, red buildings)
-  may stand up to about 1.7 m too far east. Not moved: a pass of its own.
+  may stand up to about 1.7 m too far east. Not moved in this stage: see the entry above.
 - **Done differently:** three photographs' cameras were solved as a check. The dusk photo of 2007 fits the moved minarets with 1.9 px where the old places gave 3.3.
 - **Measured:** GPU least at 2560x1600 in one run with 2422f13: opening view day 5.87 ms (5.80), night 5.71 (5.75); from the air 6.63 (6.79) and 7.27 (7.46). First picture, least and median of nine in turn: 0.60 and 0.66 s (0.49, 0.53); Al-Baqi 0.74 and 0.79 (0.69, 0.74): still about 0.1 s behind. Light forms from 40 m up; pavilions and fence by distance.
 - **Checked:** 230 visitors over 53 minutes, none in anything the explore grid holds solid; walked through Bab as-Salam, doors 2, 3, 39-41 and four Saudi gates, from the hall to the inner court, from the court to the Imams' graves; every map target can be stood on or is moved less than 0.5 m.

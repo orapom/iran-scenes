@@ -356,3 +356,6 @@ M3B-A DONE
 - 12:00 all points done: 6 (5.87 against 5.80 ms, air 6.63 and 7.27 against 6.79 and 7.46; first picture about 0.1 s behind 2422f13), 7, 3 (moved, three sources), 4, 5. Open: the picture's lean was wrong since M1b (0.49 instead of 0.60): sliding domes, outer walls and red buildings may stand up to 1.7 m too far east. Nothing committed. Frames in .work/m3b/before and after
 M3B DONE
 - 12:05 orchestrator: M3b looked at beside day02, p2-sal01, gate01/02: a clear gain (21 arches, Bab as-Salam, west wall, gates' loggias); going live. For the next pass: the plain stone wall now at the end of the hall's aisle where tiles stood; the lean 0.60 for sliding domes, outer walls, red buildings
+
+- 12:20 orchestrator: 2d83276 published and checked live (mosque day, Al-Baqi day and night): no errors, start-up 2.3-2.8 s, GPU least 6.1 / 5.6 / 6.0 ms at load 20. Brief 6 (old hall inside) written; its worker is not started yet
+- 12:40 orchestrator: starting a worker on the main account waits for the owner (told so by the coordinator). Done here meanwhile: crowds walk clean in both scenes; domes, outer walls, umbrellas, red buildings measured on three sources and moved; going live as number 17

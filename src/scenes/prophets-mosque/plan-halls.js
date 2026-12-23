@@ -7,13 +7,14 @@ export const meta = {
   size: { w: 417, d: 243, h: 0 }, sources: ['places/prophets-mosque/NOTES.md#halls'], budget: { tris: 4000 },
 };
 
-// The sliding domes, 18 m squares: centres from the satellite picture (its lean at 16 m taken out) and OpenStreetMap's squares (traced
-// 3.6 m too far east, as their roofs lean) agree within a metre; the three northern ones are up to 2.6 m off, moved onto the columns' lines.
-const DX = [-149, -124.5, -99.7, 99.4, 125, 150.6], DZ = [-96.7, -147.1, -202.5, -252.6];
-export const DOMES = [...DX.flatMap((x) => DZ.map((z) => [x, z])), ...[22.2, -1.8, -25.8].map((x) => [x, DZ[3]])];
+// The sliding domes, 18 m squares: centres by matching one dome's picture 27 times in the satellite picture, laid over the drone photo air04 and
+// OpenStreetMap's squares: they agree within a metre. NOTES.md#saudi-walls.
+const DX = [-149, -124.5, -99.7, 99.4, 125, 150.6], DZ = [-95.5, -145.9, -201.1, -251.2];
+const NX = [23.9, -1.1, -26.1];
+export const DOMES = [...DX.flatMap((x) => DZ.map((z) => [x, z])), ...NX.map((x) => [x, DZ[3]])];
 // The lines the columns stand on: 6 m apart in the middle, on a dome's edges and at its thirds, and even steps of 5.2-7.9 m between
 const steps = (a, b, s) => { const n = Math.max(1, Math.round(Math.abs(b - a) / s)); return Array.from({ length: n }, (_, i) => a + (b - a) * i / n); }, at4 = (c, s = 1) => [-9, -3, 3, 9].map((d) => c + d * s);
-export const XL = [...steps(-212, -158, 6), ...DX.slice(0, 3).flatMap((c) => at4(c)), ...steps(-82.8, 85.2, 6), 85.2, ...DX.slice(3).flatMap((c) => at4(c)), ...steps(165.6, 213.6, 6)];
+export const XL = [...steps(-212, -158, 6), ...DX.slice(0, 3).flatMap((c) => at4(c)), ...steps(-84.7, -35.1, 6.2), ...[...NX].reverse().flatMap((c) => at4(c)), ...steps(38.9, 84.4, 6.5), 84.4, ...DX.slice(3).flatMap((c) => at4(c)), ...steps(165.6, 213.6, 6)];
 export const ZL = [...steps(-57.7, -87.7, 6), ...DZ.flatMap((c, i) => [...at4(c, -1).slice(0, i < 3 ? 3 : 4), ...(i < 3 ? steps(c - 9, DZ[i + 1] + 9, 6.3) : [])]), ...steps(-267.6, -309.6, 6)];
 // [x0, x1, z0 (south), z1 (north)]
 export const COURTS = [[-22.8, 25.2, -74.9, ZL.find((z) => z < -111)], [-22.8, 25.2, ZL.find((z) => z < -130), ZL.find((z) => z < -166)]];
@@ -39,8 +40,8 @@ export const SGATES = [
   { id: 'd7', n0: 7, at: [-201, -94], big: 1, name: { fa: 'باب ملک سعود (در ۷)', en: 'King Saud gate (door 7)' } },
   { id: 'd8', n0: 8, at: [-197.4, -118.5], big: 0, name: { fa: 'باب ملک سعود (در ۸)', en: 'King Saud gate (door 8)' } },
   { id: 'd9', n0: 9, at: [-200.9, -147.8], big: 1, name: { fa: 'باب ملک سعود (در ۹)', en: 'King Saud gate (door 9)' } },
-  { id: 'd10', n0: 10, at: [-188.6, -164.2], big: 0, name: { fa: 'باب عقیق (در ۱۰)', en: 'Bab al-Aqiq (door 10)' } },
-  { id: 'd11', n0: 11, at: [-188.6, -208.6], big: 0, name: { fa: 'باب عقیق (در ۱۱)', en: 'Bab al-Aqiq (door 11)' } },
+  { id: 'd10', n0: 10, at: [-189.4, -164.2], big: 0, name: { fa: 'باب عقیق (در ۱۰)', en: 'Bab al-Aqiq (door 10)' } },
+  { id: 'd11', n0: 11, at: [-189.4, -208.6], big: 0, name: { fa: 'باب عقیق (در ۱۱)', en: 'Bab al-Aqiq (door 11)' } },
   { id: 'd12', n0: 12, at: [-200.5, -225.8], big: 1, name: { fa: 'باب مجیدی (در ۱۲)', en: 'Bab al-Majidi (door 12)' } },
   { id: 'd13', n0: 13, at: [-197.2, -252.5], big: 0, name: { fa: 'باب مجیدی (در ۱۳)', en: 'Bab al-Majidi (door 13)' } },
   { id: 'd14', n0: 14, at: [-200.2, -278], big: 1, name: { fa: 'باب مجیدی (در ۱۴)', en: 'Bab al-Majidi (door 14)' } },
@@ -58,13 +59,13 @@ export const SGATES = [
   { id: 'd26', n0: 26, at: [153.8, -305.6], big: 1, name: { fa: 'باب عثمان (در ۲۶)', en: 'Uthman gate (door 26)' } },
   { id: 'd27', n0: 27, at: [185.5, -294.8], big: 0, name: { fa: 'در شمارهٔ ۲۷', en: 'Door 27' } },
   { id: 'd28', n0: 28, at: [205, -276], big: 1, name: { fa: 'باب علی (در ۲۸)', en: 'Ali gate (door 28)' } },
-  { id: 'd29', n0: 29, at: [202.6, -250.5], big: 0, name: { fa: 'باب علی (در ۲۹)', en: 'Ali gate (door 29)' } },
-  { id: 'd30', n0: 30, at: [205.8, -223.9], big: 1, name: { fa: 'باب علی (در ۳۰)', en: 'Ali gate (door 30)' } },
-  { id: 'd31', n0: 31, at: [195, -206.6], big: 0, name: { fa: 'باب ابوذر (در ۳۱)', en: 'Abu Dharr gate (door 31)' } },
-  { id: 'd32', n0: 32, at: [195.3, -161.8], big: 0, name: { fa: 'باب ابوذر (در ۳۲)', en: 'Abu Dharr gate (door 32)' } },
-  { id: 'd33', n0: 33, at: [209.4, -145.4], big: 1, name: { fa: 'باب ملک عبدالعزیز (در ۳۳)', en: 'King Abdulaziz gate (door 33)' } },
-  { id: 'd34', n0: 34, at: [206, -118.8], big: 0, name: { fa: 'باب ملک عبدالعزیز (در ۳۴)', en: 'King Abdulaziz gate (door 34)' } },
-  { id: 'd35', n0: 35, at: [208.7, -93.2], big: 1, name: { fa: 'باب ملک عبدالعزیز (در ۳۵)', en: 'King Abdulaziz gate (door 35)' } },
+  { id: 'd29', n0: 29, at: [202, -250.5], big: 0, name: { fa: 'باب علی (در ۲۹)', en: 'Ali gate (door 29)' } },
+  { id: 'd30', n0: 30, at: [205, -223.9], big: 1, name: { fa: 'باب علی (در ۳۰)', en: 'Ali gate (door 30)' } },
+  { id: 'd31', n0: 31, at: [192.9, -206.6], big: 0, name: { fa: 'باب ابوذر (در ۳۱)', en: 'Abu Dharr gate (door 31)' } },
+  { id: 'd32', n0: 32, at: [192.9, -161.8], big: 0, name: { fa: 'باب ابوذر (در ۳۲)', en: 'Abu Dharr gate (door 32)' } },
+  { id: 'd33', n0: 33, at: [205, -145.4], big: 1, name: { fa: 'باب ملک عبدالعزیز (در ۳۳)', en: 'King Abdulaziz gate (door 33)' } },
+  { id: 'd34', n0: 34, at: [202, -118.8], big: 0, name: { fa: 'باب ملک عبدالعزیز (در ۳۴)', en: 'King Abdulaziz gate (door 34)' } },
+  { id: 'd35', n0: 35, at: [205, -93.2], big: 1, name: { fa: 'باب ملک عبدالعزیز (در ۳۵)', en: 'King Abdulaziz gate (door 35)' } },
 ];
 // the wall as runs [ax, az, bx, bz] without the gates (and without the side open to the old hall); gates get their facing
 export const RUNS = [];
@@ -78,7 +79,7 @@ SAUDI.forEach(([ax, az], i) => {
 // The moving stairs up to the roof, six on the visitors' map: by doors 6, 15, 27 and 36 and in the middle block of either long side, where the
 // satellite picture shows a dark roof light of 4.5 x 11 m. [foot x, z on its middle line, turn (0: rising east), side of the hall (+1: right of the rise)]
 export const ESC = { len: 24.2, w: 6.4 };
-export const ESCALATORS = [[-175.4, -78.4, 0, -1], [181.4, -77.4, Math.PI, 1], [-175.4, -288.6, 0, 1], [180, -289.6, Math.PI, -1], [-191, -174.8, Math.PI / 2, 1], [197.6, -173.0, Math.PI / 2, -1]];
+export const ESCALATORS = [[-175.4, -78.4, 0, -1], [181.4, -77.4, Math.PI, 1], [-175.4, -288.6, 0, 1], [180, -289.6, Math.PI, -1], [-191, -174.8, Math.PI / 2, 1], [196.6, -173.0, Math.PI / 2, -1]];
 export const escRect = ([x, z, a], m = 0, u0 = 0, u1 = ESC.len) => { const c = Math.round(Math.cos(a)), s = -Math.round(Math.sin(a)), p = [x + c * u0, x + c * u1], q = [z + s * u0, z + s * u1], w = ESC.w / 2; return [Math.min(...p) - (c ? 0 : w) - m, Math.max(...p) + (c ? 0 : w) + m, Math.max(...q) + (c ? w : 0) + m, Math.min(...q) - (c ? w : 0) - m]; };
 export const inEsc = (x, z, m = 0) => ESCALATORS.some((e) => { const [a, b, c, d] = escRect(e, m); return x > a && x < b && z < c && z > d; });
 // the way in behind a door: no column stands in it

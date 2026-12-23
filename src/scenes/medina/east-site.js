@@ -17,7 +17,7 @@ const FRAME = [355, 395, -421, -352, 12];
 const CORES = [[433, -397], [460, -397], [435, -373], [459, -373]];   // round wells between the north-eastern decks
 const CRANES = [[408, -346, 46, 10, 48, 1], [432, -388, 52, 80, 45, 0], [497, -357, 50, 88, 55, 0], [458, -316, 54, 265, 52, 0], [405, -291, 44, 275, 40, 1], [452, -287, 50, 195, 45, 0], [500, -266, 48, 262, 55, 0], [498, -314, 50, 85, 50, 0]];   // pivot as seen, height, bearing and length of the jib, red?
 export const HOARDING = [[334, -205], [334, -432], [476, -430], [479, -346], [511, -339], [512, -262], [479, -200], [366, -196], [334, -205]];
-const lean = (x, z, h) => [x - 0.49 * h, z + 0.065 * h];
+const lean = (x, z, h) => [x - 0.6 * h, z + 0.065 * h];
 
 export function eastSite(mat) {
   const G = [], C = [], S = [], g = new Group(), o = new Object3D();
