@@ -30,6 +30,10 @@ Five passes missed whole courts because the list of parts came from articles and
   picture for a quarter of an hour (Ala al-Din Husayn).
 - Ask before testing whether the port shows your own build: `node tools/serve.mjs --check <port> <folder>`. One session tested another session's older
   build for two hours without a sign.
+- Satellite pictures lean: in the one used for Medina a roof lies 0.49 m further east for every metre of its height, and OpenStreetMap outlines traced from such a
+  picture are right at the foot on one side and off by the lean on the other (6.6 m at the Prophet's Mosque). Compare both sides of a tall building first.
+- Follow the visitors, not only the opening view: 38 of the 63 walkers in Al-Baqi crossed graves, kerbs or walls at some time, and no review had seen it. Put
+  paths on the middle of paved ways, let the crowd walk an hour against the walls and kerbs, and walk into the low walls yourself. Holy places first.
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
 - Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
   side no review view looked at.
