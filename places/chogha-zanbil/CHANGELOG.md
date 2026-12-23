@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 23: the mound's outline after four photos, brick by brick on the complete ziggurat, open seams closed
+- `today`: the mound has a peak behind the plaster block, a notch before it and a long smooth slope beyond (r27), a small top between the stump and the crest (r28) and a higher arched core wall on the north-west (f70); small lumps cut to a third, fewer and deeper clods (w36). Heights by eye, ±1 m.
+- `complete`: the ziggurat's brick varies brick by brick and in ragged stretches; the square patches and upright bands of pass 21 are gone.
+- `complete`: crenels of the outer and temenos walls no longer hang in the air where the wall steps down a slope (its ends were open); the soil at the feet of towers thins out at its ends.
+- `today`: no open slits at the bay's sides; the frame of the round altar's niche no longer sticks out; the four jars stand in the paving.
+- Both: spring grass is broken up and mixed with straw as seen from above (w36, r50); black flakes on the paving gone (a division by zero in the pebble shader).
+- `today`, night: fallen bricks and clods take the floodlight like the mud under them.
+- Reviewed by: independent Opus review of pass 22 (`reviews/2026-12-23-opus-after-pass22.md`): findings 7 and 8 done but for the jars at night, 1, 3, 4 and 5 in part.
+- Checked: walk test, 224 doorways and the rooms of the ring wall: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 11 to 18): `today` least 7.7 ms, medians 8.5 to 15.7; `complete` 7.0 and 8.1; above the 6 ms aimed at, to be measured again on a quiet one.
+- Left: the south-west stair's depth, pits and broken shoulders (2); the royal hollow, the gully and the outer wall's torn faces (6); lamps of uneven strength (4); row of blocks at about z 54 to 61 in the south-west court and lines in the east of the temenos (x 105 to 110, z -180 to -130; x 195 to 205, z -145 to -130), use unknown; people, guardians, interiors' plaster.
+
 ## 2026-12-23: pass 22: the middle wall's gaps in their right places, torn brick on the north-west, cleaner city walls, floodlights that fall off
 - `today`: the standing and lost stretches of the temenos wall on the south-west were exchanged; they now follow the plan (standing x -225 to -150 and -81 to -38, lost between them and at -38 to -23), and the south-east wall ends at z 66.
 - `today`: over the first terrace of the north-west side stands the steep, torn core of broken brick courses either side of the small stair (f70, f80), no longer a soft slope.

@@ -61,7 +61,7 @@ function niche(m, top, o) {
   }
   for (const g of [-1, 1]) m.box(g < 0 ? -NW - 0.1 : NW, g < 0 ? -NW : NW + 0.1, Y0, ys, zb, zf(NW) + 0.005, { faces: g < 0 ? 'E' : 'W', ao: 0.75, foot: Y0 });
   m.box(-NW, NW, Y0 - 0.1, Y0 + 0.05, zb, R, { faces: 'St', ao: 0.8 });
-  const F = 0.21, r1 = R + 0.05, path = [[-1, 0, Y0], ...Array.from({ length: 13 }, (_, i) => [-Math.cos(Math.PI * i / 12), Math.sin(Math.PI * i / 12), ys]), [1, 0, Y0]], pt = ([c, s, y], w) => [c * (NW + w), y + s * (NW + w)], on = ([u, y], r) => { const a = u / R; return [Math.sin(a) * r, y, Math.cos(a) * r]; };
+  const F = 0.21, r1 = R + 0.018, path = [[-1, 0, Y0], ...Array.from({ length: 13 }, (_, i) => [-Math.cos(Math.PI * i / 12), Math.sin(Math.PI * i / 12), ys]), [1, 0, Y0]], pt = ([c, s, y], w) => [c * (NW + w), y + s * (NW + w)], on = ([u, y], r) => { const a = u / R; return [Math.sin(a) * r, y, Math.cos(a) * r]; };
   for (let i = 0; i + 1 < path.length; i++) { const a = pt(path[i], 0), b = pt(path[i + 1], 0), c = pt(path[i + 1], F), d = pt(path[i], F), mid = (a[0] + b[0]) / 2 / R; m.quad([on(d, r1), on(a, r1), on(b, r1), on(c, r1)], [Math.sin(mid), 0, Math.cos(mid)], [d, a, b, c], o);
     const n = [(c[0] + d[0]) / 2, i === 0 || i === path.length - 2 ? 0 : (c[1] + d[1]) / 2 - ys, 0], l = Math.hypot(...n); m.quad([on(d, R - 0.02), on(d, r1), on(c, r1), on(c, R - 0.02)], n.map((v) => v / l), [[0, d[1]], [0.07, d[1]], [0.07, c[1]], [0, c[1]]], { ao: 0.8 }); }
 }

@@ -40,7 +40,7 @@ export function makeCourts(c) {
   m.turned(70.5, 8.5, [[0.85, 0], [0.85, 0.35], [0.55, 0.35], [0.55, 0.02], [0, 0.02]], {});   // the well's kerb
   // the north-west court: tables of glazed brick; the south-west: four water jars
   m.at(0, LEAN * 60); for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum }); m.back();
-  for (const x of [-22, -19.4, 24, 26.6]) jar(m, x, 67.4, now ? 0.66 : 1, now);
+  for (const x of [-22, -19.4, 24, 26.6]) { m.dy -= 0.05; jar(m, x, 67.4, now ? 0.66 : 1, now); m.dy += 0.05; }
   if (now) { m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
   makeRemains(m, L, now);
   G.add(m.mesh(brick, 'courts'));

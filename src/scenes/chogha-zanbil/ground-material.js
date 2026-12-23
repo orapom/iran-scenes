@@ -48,7 +48,7 @@ export function groundMaterial({ era = 'today' } = {}) {
         uniform sampler2D uD, uDN, uCk, uMask; uniform float uOld; varying float vBank; varying vec3 vW; varying vec3 vG; float gNear, gStone, gPave; vec2 gPb; ${GRASS}
         // loose stones, one at most in each cell of s metres: (how much, slope x, slope z, tone); the shade round its foot comes back in sh
         vec4 pebble(vec2 p, float s, float dens, inout float sh) {
-          vec2 q = p / s, i = floor(q), f = fract(q) - 0.5; float w = fwidth(q.x) + fwidth(q.y), h = hash12(i + s * 91.0); float vis = 1.0 - smoothstep(0.25, 0.8, w); if (h > dens || vis <= 0.0) return vec4(0.0);
+          vec2 q = p / s, i = floor(q), f = fract(q) - 0.5; float w = fwidth(q.x) + fwidth(q.y), h = hash12(i + s * 91.0); float vis = 1.0 - smoothstep(0.25, 0.8, w); if (h >= dens || dens <= 0.0 || vis <= 0.0) return vec4(0.0);
           float h2 = hash12(i.yx + 7.3), h3 = hash12(i + 31.7), a = h3 * 6.28, r = mix(0.13, 0.33, h2 * h2); vec2 o = (vec2(h3, hash12(i.yx + 53.1)) - 0.5) * (0.9 - 2.0 * r), d = f - o; vec2 e = vec2(cos(a) * d.x + sin(a) * d.y, cos(a) * d.y - sin(a) * d.x) * vec2(1.0, 1.35 + 0.5 * h2);
           float ang = atan(e.y, e.x), l = length(e) / (r * (1.0 + 0.13 * sin(ang * 3.0 + a * 5.0) + 0.08 * sin(ang * 5.0 + a))), m = (1.0 - smoothstep(1.0 - min(0.5, 0.12 + 2.0 * w), 1.0, l)) * vis;
           sh = max(sh, (1.0 - smoothstep(0.8, 1.55, l)) * vis * (1.0 - m)); return vec4(m, normalize(d + 1e-5) * l * l * 0.9 * m, h2 * 0.4 + 0.6 * h / dens); }`)
@@ -80,8 +80,8 @@ export function groundMaterial({ era = 'today' } = {}) {
         soil = mix(soil, vec3(0.50, 0.42, 0.335) * (0.86 + 0.28 * B.r), smoothstep(0.52, 0.40, veg) * 0.55);
         soil = mix(soil, vec3(0.50, 0.375, 0.155) * (0.70 + 0.5 * C.r), smoothstep(0.47, 0.60, veg) * keep * (0.42 + 0.5 * tx) * 0.62);
         soil = mix(soil, vec3(0.165, 0.215, 0.07) * (0.65 + 0.7 * C.r), smoothstep(0.60, 0.69, veg + (B.a - 0.5) * 0.2) * 0.6 * keep * (0.4 + 0.45 * tx));
-        if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35; soil = mix(soil, vec3(0.43, 0.345, 0.165) * (0.7 + 0.5 * C.r), smoothstep(0.35, 0.62, md) * keep * 0.5);
-          soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.28, 0.265, 0.115), B.a) * (0.6 + 0.75 * C.r), smoothstep(0.55, 0.85, md) * keep * (0.62 + 0.3 * tx)); }
+        if (keep > 0.02) { float md = meadow(p) + (B.r - 0.5) * 0.7 + (A2.r - 0.5) * 0.5 + (C.r - 0.5) * 0.35 + (texture2D(uD, p * 0.019 + 0.3).a - 0.5) * 1.5 + (texture2D(uD, p * 0.057 + 0.6).r - 0.5) * 0.9; soil = mix(soil, vec3(0.43, 0.345, 0.165) * (0.7 + 0.5 * C.r), smoothstep(0.35, 0.62, md) * keep * 0.5);
+          soil = mix(soil, mix(vec3(0.15, 0.175, 0.06), vec3(0.34, 0.295, 0.135), clamp(0.6 * B.a + 1.6 * (texture2D(uD, p * 0.033).g - 0.35), 0.0, 1.0)) * (0.6 + 0.75 * C.r), smoothstep(0.50, 1.05, md) * keep * (0.58 + 0.3 * tx)); }
         // stones and crumbs lying on it (r50, w36)
         gPb = vec2(0.0); if (dist < 45.0) { float sh = 0.0, few = (1.0 - 0.75 * mk.r) * (1.0 - mk.g), dn = mix(0.25, 1.0, smoothstep(0.35, 0.65, A2.r * 0.6 + B.a * 0.4)) * few;
           vec4 s1 = pebble(p, 0.05, 0.62 * dn, sh), s2 = pebble(p * mat2(0.8, 0.6, -0.6, 0.8), 0.13, 0.42 * dn, sh), s3 = pebble(p * mat2(0.6, -0.8, 0.8, 0.6), 0.38, 0.16 * dn, sh); s2.yz = s2.yz * mat2(0.8, -0.6, 0.6, 0.8); s3.yz = s3.yz * mat2(0.6, 0.8, -0.8, 0.6);
@@ -103,7 +103,7 @@ export function groundMaterial({ era = 'today' } = {}) {
           vec3 wn = normalize(normalize(vG) + vec3(n2.x + gPb.x, 0.0, n2.y + gPb.y)); normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz); }`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-ground-12';
+  mat.customProgramCacheKey = () => 'cz-ground-14';
   return mat;
 }
 export function build() { return groundMaterial({ era: 'today' }); }
