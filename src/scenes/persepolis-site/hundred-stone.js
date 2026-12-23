@@ -17,7 +17,7 @@ export const NLH = 10;   // lamps a light (the Tachara's shader loops over as ma
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
-export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null }) {
+export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, nightSky = 0.3 }) {
   const u = {
     taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
     taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
@@ -84,7 +84,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
       // as built: this limestone dressed smooth and rubbed, less of a mirror than the Tachara's, its veins faint
       if (m.userData.fresh) sh.fragmentShader = sh.fragmentShader.replace('mix(0.16 + 0.06 * d.b, 0.85, rg)', 'mix(0.42 + 0.1 * d.b, 0.88, rg)').replace('c += 0.022 *', 'c += 0.006 *').replace('float fr = 0.035 + 0.6 *', 'float fr = 0.02 + 0.28 *');
       // under the roofs the moonlit sky the shared plaster adds at night does not reach
-      sh.fragmentShader = sh.fragmentShader.replace('if (taNight > 0.001) reflectedLight.directDiffuse', '{ float sk9 = taSky(vWp); if (sk9 != 1.0) reflectedLight.indirectDiffuse *= mix(1.0, 0.3, clamp(taNight, 0.0, 1.0)); }\n      if (taNight > 0.001) reflectedLight.directDiffuse');
+      sh.fragmentShader = sh.fragmentShader.replace('if (taNight > 0.001) reflectedLight.directDiffuse', `{ float sk9 = taSky(vWp); if (sk9 != 1.0) reflectedLight.indirectDiffuse *= mix(1.0, ${f(nightSky)}, clamp(taNight, 0.0, 1.0)); ${nightSky < 0.2 ? 'if (sk9 != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.085, 0.052, 0.028) * clamp(taNight, 0.0, 1.0);' : ''} }\n      if (taNight > 0.001) reflectedLight.directDiffuse`);
       // instanced stones (the columns): the world place takes the instance's own matrix too
       sh.vertexShader = sh.vertexShader.replace('vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);', `
         #ifdef USE_INSTANCING

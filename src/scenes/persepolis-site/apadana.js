@@ -16,6 +16,8 @@ import { apadanaGround } from './apadana-ground.js';
 import { apadanaHall } from './apadana-hall.js';
 import { apadanaStores } from './apadana-stores.js';
 import { apadanaInside } from './apadana-inside.js';
+import { apadanaStoresInside } from './apadana-stores-inside.js';
+import { apadanaTowerStair } from './apadana-tower-stair.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-3-the-apadana';
 const MEASURED = '2026-12-20';
@@ -85,5 +87,18 @@ export const APADANA_PARTS = [
         en: 'Complete state only: the seat of state under its canopy, carpets down the middle, hangings between the windows, painted bands on walls and beams, chests and jars; each of a kind attested by finds or reliefs, its place our judgement.' },
       place: { centre: [88, 11, 98], size: [88, 20, 88] }, needs: ['apadana-hall'], sources: [PLAN, 'places/persepolis-site/NOTES.md#paint-furniture-and-people'], cost: cost(0.6) },
     build: (env) => apadanaInside(env.era),
+  },
+  {
+    meta: { id: 'apadana-stores-inside', fa: 'درون برج‌ها و انبارهای آپادانا (کامل)', en: 'Inside the Apadana\'s towers and stores as built',
+      about: { fa: 'تنها در حالت کامل: اثاث زرکوب انباشته، دو سگ سنگی و خمرهٔ دهلیز برج جنوب شرقی، دیگ و استخوان راهروی نگهبانان، تیر چوبی، ته‌ستون و رنگ سبز انبارها، از یافته‌های کاوش؛ برج‌های دیگر به قیاس.',
+        en: 'Complete state only: stacked furniture, the two stone mastiffs and the jar of the south-eastern tower\'s vestibule, the guards\' pots and bones in its passage, timber, column bases and green pigment in its stores, by the finds; the other towers by analogy.' },
+      place: { centre: [88, 4, 98], size: [111, 4, 111] }, needs: ['apadana-hall'], sources: [PLAN, 'places/persepolis-site/NOTES.md#the-soldiers-quarters-the-towers-and-the-stores'], cost: cost(0.5) },
+    build: (env) => apadanaStoresInside(env.era),
+  },
+  {
+    meta: { id: 'apadana-tower-stair', fa: 'پلکان برج‌های جنوبی آپادانا (کامل)', en: 'The stair in the Apadana\'s southern towers as built',
+      about: { fa: 'تنها در حالت کامل: پله‌های خشتی اندوده از راهروی نگهبانان تا پاگردی در شش متری و بازگشت به سوی غرب.', en: 'Complete state only: plastered mud-brick steps from the guards\' passage to a landing six metres up and back westward.' },
+      place: { centre: [88, 7, 150], size: [111, 10, 10] }, needs: ['apadana-hall'], sources: [PLAN, 'places/persepolis-site/NOTES.md#the-soldiers-quarters-the-towers-and-the-stores'], cost: cost(0.1) },
+    build: (env) => apadanaTowerStair(env.era),
   },
 ];

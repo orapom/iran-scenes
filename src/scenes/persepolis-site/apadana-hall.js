@@ -8,7 +8,7 @@
 //    2.6 m into the storerooms; A: the north ones with stone jambs and sills, the east and west 5.25 / 5.37 m): the
 //    jambs, lintel and sill of fresh grey limestone, a cavetto cornice over the lintel on the portico side; two timber
 //    leaves to each on pivots at the hall's side, standing open into it (as the gate; A);
-//  - the four corner towers (≈ 20 m square, A: the plan), with their rooms on the ground floor (apadana-stores-plan.js; the stairs' steps not modelled), standing
+//  - the four corner towers (≈ 20 m square, A: the plan), with their rooms on the ground floor (apadana-stores-plan.js; the southern towers' stairs: apadana-tower-stair.js), standing
 //    3 m over the roof (A, low: as most published reconstructions); the storerooms' block between the south towers;
 //  - the roof: cedar main beams in the units' saddles (north-south over the hall and the north portico, east-west
 //    over the east and west porticoes), joists across every 0.6 m, planks, then a metre of rammed earth (A: as the
@@ -46,12 +46,13 @@ export const HALL = (() => {
 export const DOORS = DOOR_SPEC.map(([s, c, w, h]) => [s, c, w, F + h]);
 const JAMB = 1.1, LINT = 1.2;
 // the walls in plan (u0, u1, v0, v1) and their height, for the walk's solids (apadana-ground.js) and the build below
+const CE = TI + 0.3;   // the northern and southern walls end in the towers' masses, not in the rooms behind them
 export function hallBlocks() {
   const B = [];
   const span = (a0, a1, gaps) => { const out = []; let s = a0; for (const [c, w] of gaps) { out.push([s, c - w / 2 - JAMB]); s = c + w / 2 + JAMB; } out.push([s, a1]); return out; };
   const gapsOf = (side) => DOORS.filter((d) => d[0] === side).map((d) => [d[1], d[2]]).sort((a, b) => a[0] - b[0]);
-  for (const [a, b] of span(-HO, HO, gapsOf('n'))) B.push([a, b, -HO, -HI, HALL.rt]);
-  for (const [a, b] of span(-HO, HO, gapsOf('s'))) B.push([a, b, HI, HO, HALL.rt]);
+  for (const [a, b] of span(-CE, CE, gapsOf('n'))) B.push([a, b, -HO, -HI, HALL.rt]);
+  for (const [a, b] of span(-CE, CE, gapsOf('s'))) B.push([a, b, HI, HO, HALL.rt]);
   for (const [a, b] of span(-HI, HI, gapsOf('e'))) B.push([HI, HO, a, b, HALL.rt]);
   for (const [a, b] of span(-HI, HI, gapsOf('w'))) B.push([-HO, -HI, a, b, HALL.rt]);
   // (the towers and the storerooms, with their rooms: storeCells())
@@ -189,7 +190,7 @@ export function apadanaHall(era = 'today') {
   const mk = (gb, m, name) => { const o = shadowy(new Mesh(gb.build(), m)); o.name = name; g.add(o); return o; };
   mk(wall, mPlaster, 'apadana-hall-walls'); mk(pm, mPlaster, 'apadana-hall-merlons'); mk(sto, mStone, 'apadana-hall-doorways');
   // the towers and the storerooms: walls round their rooms, a timber ceiling under the mass over them
-  { const W = storeCells(), b = new SB(), t = new SB(); shell(b, W.grid, { skipUnder: F }); for (const r of W.rooms) lid(t, b, r, F + 3.2, F + 3.9, { slab: false, over: 0, p: 0.7 }); mk(b, mPlaster, 'apadana-towers'); mk(t, mBeam, 'apadana-towers-ceilings'); }
+  { const W = storeCells(), b = new SB(), t = new SB(); shell(b, W.grid, { skipUnder: F }); for (const r of W.rooms) lid(t, b, r, F + 3.2, F + 3.9, { slab: false, over: 0, p: 0.7 }); for (const r of W.shafts) lid(t, b, r, F + 9.9, F + 10.6, { slab: false, over: 0, p: 0.7 }); mk(b, mPlaster, 'apadana-towers'); mk(t, mBeam, 'apadana-towers-ceilings'); }
   mk(wood, mBeam, 'apadana-hall-ceiling'); mk(door, mDoor, 'apadana-hall-doors'); mk(brz, apaComplete(bronzeLook()), 'apadana-hall-doors-bronze').userData.noCollide = true; mk(gld, apaComplete(goldLook()), 'apadana-hall-doors-gold').userData.noCollide = true;
   const gl = mk(glaze, mGlaze, 'apadana-hall-frieze'); gl.castShadow = false; mk(glazeT, mGlazeT, 'apadana-hall-frieze-towers').castShadow = false;
   site.userData = { complete: true, HALL };

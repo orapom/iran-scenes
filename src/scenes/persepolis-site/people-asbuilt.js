@@ -12,6 +12,7 @@ import { TA, yF as yA, yC as yTC } from './tachara-plan.js';
 import { HD, yF as yD, G as GD } from './hadish-plan.js';
 import { TP, yF as yP } from './tripylon-plan.js';
 import { T_AT, yT } from './treasury-plan.js';
+import { yG } from './garrison-plan.js';
 
 const ROBE = ['#b08a4e', '#c9bfa2', '#8f4a3a', '#a9743f', '#5a6c86', '#bda777'], TUNIC = ['#7f3b2c', '#6c6848', '#b8955a', '#4c607c', '#8a6a48'], TUNIC_LEG = ['#8a4a3a', '#6a6650', '#b39460', '#53678a', '#7e6244'], TROU = ['#b9a888', '#8c4a34', '#cbbf9f', '#5a6a80'], phone = () => typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
 // who stands where: [frame, u, v, y, rot (0: toward the frame's south), kind, how it is lit: 0 open air, 1 portico, 2 hall, 3 the Treasury's rooms, 4 the courts' business; 3 and 4 by day only]; what comes first is kept on small screens
@@ -32,10 +33,14 @@ export function places() {
   const p = at(TP.cx, TP.cz, yP + 0.012); for (const s of [-1, 1]) { p(s * 2.9, -11.2, N, 'persian', 1); p(s * 2.9, 11.2, 0, 'persian', 1); } p(5.4, 0.9, W - 0.5, 'courtier', 2); p(4.5, 1.5, 1.9, 'courtMede', 2); for (const s of [-1, 1]) at(TP.cx, TP.cz, TP.court + 0.02)(s * 3.0, -26.2, N, 'mede');
   // the Treasury: the entrance's guard, two scribes at the archive's table, a porter
   const r = at(T_AT[0], T_AT[1], yT + 0.015); r(65.4, 4.4, N, 'mede', 3); r(59.0, 41.6, 0.5, 'courtier', 3); r(57.6, 42.4, 1.3, 'dishIn', 3); r(24.4, 47.0, N, 'porter', 3); r(56.0, 59.0, 0.3, 'courtMede', 4); r(56.9, 59.9, -2.4, 'courtier', 4);
+  // the soldiers' quarters, the Hall of Thirty-two Columns, the south-eastern tower: a few men at their doors, eating, at the mill, at rest
+  const q = at(0, 0, yG + 0.115), S = Math.PI; q(233.9, 116.4, W, 'mede', 2); q(233.9, 113.6, W, 'persian', 2); q(242.6, 107.3, 1.1, 'sitter', 2); q(244.6, 109.6, S + 0.3, 'sitter', 2); q(245.4, 106.4, -0.2, 'sitter', 2); q(243.3, 120.2, 0.6, 'courtMede', 2); q(244.1, 121.1, -2.4, 'courtMede', 2); q(241.7, 146.6, W - 0.6, 'sitter', 2); q(244.6, 158.0, 2.2, 'courtMede', 2); q(254.6, 121.0, 0, 'porter', 2);
+  q(238.1, 61.6, 1.2, 'sitter', 2); q(236.0, 60.3, -0.4, 'sitter', 2); q(236.9, 78.9, 2.6, 'courtMede', 2); q(230.0, 70.2, W, 'persian', 1); q(230.0, 75.3, W, 'mede', 1); q(227.6, 33.4, 0.5, 'courtMede', 2);
+  a(42.6, 35.4, -1.2, 'mede', 2); a(35.4, 42.6, 1.4, 'sitter', 2);
   return P;
 }
 const KIND = {
-  persian: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, guard2: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, mede: { o: 'sasMan', p: 'lead', lance: 1 }, courtier: { o: 'gownMan', p: ['stand', 'talk'], hat: 'fluted' }, courtMede: { o: 'sasMan', p: ['talk', 'stand'] }, attendant: { o: 'gownMan', p: 'armsFolded', hat: 'band' },
+  persian: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, guard2: { o: 'gownMan', p: 'lead', hat: 'fluted', lance: 1 }, mede: { o: 'sasMan', p: 'lead', lance: 1 }, courtier: { o: 'gownMan', p: ['stand', 'talk'], hat: 'fluted' }, sitter: { o: 'sasMan', p: 'sitCross' }, courtMede: { o: 'sasMan', p: ['talk', 'stand'] }, attendant: { o: 'gownMan', p: 'armsFolded', hat: 'band' },
   usher: { o: 'gownMan', p: 'lead', hat: 'fluted', staff: 1 }, led: { o: 'sasServant', p: 'stand', hat: 'cap' }, bearer: { o: 'sasServant', p: 'carry', hat: 'cap', load: 1 }, dish: { o: 'sasMan', p: 'carryTray', dish: 1 }, dishIn: { o: 'gownMan', p: 'carryTray', dish: 1, hat: 'band' }, walker: { o: 'sasServant', p: 'stand', hat: 'cap' }, porter: { o: 'sasServant', p: 'carry', hat: 'cap', load: 2 },
 };
 const c3 = new Color(), paint = (g, hex, f) => { const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, C = []; for (let i = 0; i < p.count; i++) { c3.set(hex); if (f) c3.multiplyScalar(f(p.getX(i), p.getY(i), p.getZ(i))); C.push(c3.r, c3.g, c3.b); } q.setAttribute('color', new Float32BufferAttribute(C, 3)); q.deleteAttribute('uv'); return q; };

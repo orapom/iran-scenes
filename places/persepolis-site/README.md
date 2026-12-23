@@ -64,6 +64,9 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | paint as built | `relief-paint.js`, `column-paint.js`, `treasury-shell.js`, `hall-bands.js` | each carved mass names its pigment while the relief is carved, stamped into a colour picture beside the height atlas; columns, bulls, beams and wall bands; evidence and grades in NOTES.md, "Paint, furniture and people" |
 | the great halls inside, as built | `apadana-inside.js`, `hundred-inside.js`, `tachara-inside.js`, `hadish-inside.js`, `tripylon-inside.js`, `treasury-stores.js` (each a part); shared: `hall-fit.js`, `hall-doors.js`, `hall-cloth.js`, `hall-throne.js`, `store-goods.js` | door leaves with bronze and gold, hangings, carpets, the seat of state, couches, arms, the Treasury's goods; kinds attested, **places a judgement** |
 | people as built | `people-asbuilt.js` | guards, courtiers, attendants, a delegation, scribes, on the shared figures of `src/lib/people.js` with hats and lances of our own |
+| soldiers' quarters inside, as built | `garrison-inside.js`, `garrison-house-inside.js`, `quarter-room.js`, `soldier-goods.js` | mats, arms, scale armour, kitchen, mill, stores, latrine; the kinds by the finds of the one house dug |
+| the Apadana's towers and stores inside, as built | `apadana-stores-inside.js`, `apadana-tower-stair.js`, `tower-mastiff.js` | stacked furniture, two stone mastiffs, pots and bones, building supplies, the stair |
+| daylight in a columned hall | `hall-cube.js`, `door-light.js` | the doors' and windows' light on a coarse grid, dimmed behind the columns |
 | the museum today | `treasury-museum.js`, `museum-doors.js`, `museum-cases.js`, `museum-finds.js`, `museum-floor.js` | the harem's rebuilt wing; cases with finds by kind, our own simple shapes |
 | fires and lamps beyond the shader's slots | `lamp-pool.js`, `fire.js` | the nearest to the eye are worked out, fading in and out |
 | debug camera | `fly.js` | `?fly=1` free camera |

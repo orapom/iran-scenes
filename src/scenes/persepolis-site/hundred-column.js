@@ -38,11 +38,11 @@ function bell(y, a, fine) {
 }
 // lv: 'near' | 'mid' | 'far'. h: the height standing (whole: to the top of the scroll block); base only below 1.05, with the torus below 1.4
 export function columnGeo(lv, { h = 99, whole = false, seed = 1, bite = 0 } = {}) {
-  const fine = lv === 'near', far = lv === 'far', S = { near: COL.flutes * 4, mid: 40, far: 14 }[lv], gs = [], cutF = lv !== 'far', SF = far ? 14 : COL.flutes * 4   /* the flutes stay in the middle level */, id = (seed * 0.37) % 1;
+  const fine = lv === 'near', far = lv === 'far', S = { near: COL.flutes * 4, mid: 40, far: 14 }[lv], gs = [], cutF = fine || (whole && lv === 'mid'), SF = cutF ? COL.flutes * 4 : S   /* as built the flutes stay in the middle level */, id = (seed * 0.37) % 1;
   const rag = (H, amp, r) => (a) => H - amp * (0.5 + 0.5 * Math.cos(a - seed)) * (0.6 + 0.4 * vn(Math.cos(a) * 1.5 + seed, Math.sin(a) * 1.5, 1)) - amp * 0.4 * vn(Math.cos(a) * 2.2, Math.sin(a) * 2.2 + seed, r);
   const bitten = (f) => (bite ? (y, a) => { const r = f(y, a), c = Math.cos(a - seed * 2.1), q = (0.62 - bite * 0.12 + Math.abs(y - 0.6) * 0.5) / Math.max(0.05, c); return c > 0.05 && r > q ? q + 0.02 * vn(a * 5, y * 6, seed) : r; } : f);
   const nb = h < COL.bell - 0.02, HB = Math.min(h, COL.bell);
-  gs.push(turn(steps(0, HB, fine ? 30 : far ? 2 : 14), fine ? 200 : far ? S : 100, bitten((y, a) => bell(y, a, !far)), { id, top: nb ? rag(h, 0.35, 0.7) : null, cap: true }));
+  gs.push(turn(steps(0, HB, fine ? 30 : cutF ? 14 : far ? 2 : 5), fine ? 200 : cutF ? 100 : S, bitten((y, a) => bell(y, a, cutF)), { id, top: nb ? rag(h, 0.35, 0.7) : null, cap: true }));
   if (h > 1.05) gs.push(turn(steps(COL.bell, COL.base, far ? 2 : 6), far ? S : 48, (y) => { const t = (y - COL.bell) / (COL.base - COL.bell); return 0.5 + 0.075 * Math.max(0, Math.sin(Math.min(1, t * 1.15) * Math.PI)) ** 0.7; }, { id, cap: h < 1.5 }));
   if (h > 1.5) {
     const top = Math.min(COL.head, h), broken = h < COL.head - 0.02, N = COL.flutes, rad = (y) => COL.r0 + (COL.r1 - COL.r0) * (y - COL.base) / COL.shaft + 0.05 * sst(COL.base + 0.16, COL.base, y);

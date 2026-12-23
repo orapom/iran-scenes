@@ -160,8 +160,8 @@ export const about = {
       en: '**Details of capitals and dress.** Some capitals, among them those of the Tripylon\'s hall and of the portico of the Hall of a Hundred Columns, had human heads; here they are plain bulls. The pleated Persian robe on the people is still plain, and the dress of each nation is right only in its kind.',
     },
     {
-      fa: '**درون بناهای فرعی.** اتاق‌های پادگان، تالار سی‌ودو ستون، باروها، و برج‌ها و انبارهای آپادانا در حالت کامل بیشتر خالی‌اند، زیرا هنوز به آن‌ها نرسیده‌ایم، نه برای آنکه خالی بوده باشند.',
-      en: '**Inside the lesser buildings.** The rooms of the garrison, the Hall of Thirty-two Columns, the fortifications, and the Apadana\'s towers and stores are mostly bare in the complete state because we have not got to them yet, not because they were empty.',
+      fa: '**درون بناهای فرعی.** اتاق‌های باروها در حالت کامل هنوز بیشتر خالی‌اند، زیرا به آن‌ها نرسیده‌ایم، نه برای آنکه خالی بوده باشند. پادگان، تالار سی‌ودو ستون، و برج‌ها و انبارهای آپادانا اثاث دارند: نوع بسیاری از چیزها از یافته‌های کاوش است، ولی جای آن‌ها و شمارشان حدس ماست.',
+      en: '**Inside the lesser buildings.** The rooms in the fortifications are still mostly bare in the complete state because we have not got to them yet, not because they were empty. The garrison, the Hall of Thirty-two Columns, and the Apadana\'s towers and stores are furnished: many of the kinds of things come from the finds of the excavation, but their places and numbers are our guess.',
     },
     {
       fa: '**چیزهای کوچک امروز.** همهٔ نیمکت‌ها، تابلوها و شیشه‌های محافظ، بخش دور پارکینگ و دروازهٔ بلیت هنوز نیست.',

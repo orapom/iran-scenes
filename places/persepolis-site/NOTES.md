@@ -334,6 +334,29 @@ How the complete state is coloured, furnished and peopled, claim by claim (23 De
 | The king's spearmen with golden apples on their lances' butts | P | Athenaeus 12 (514), who has them at the points | a gilt ball at the foot of each lance |
 | How many, and where in a hall | unknown | - | few, at doors and in twos and threes; the throne empty (A) |
 
+## The soldiers' quarters, the towers and the stores
+What stands in the garrison, the Hall of Thirty-two Columns, the guards' houses by the Treasury's street, the Apadana's towers and its southern storerooms as built (23 Dec 2026). Grades as above: **T** attested at Persepolis, **P** a parallel of the
+period, **A** our judgement. "Report": the 1953 excavation report (SOURCES.md, oip68), the pages read in its text.
+
+| Claim | Grade | Source | Here |
+|---|---|---|---|
+| The Apadana's eastern stores held furniture trimmed with gold bands (rosettes), gold tacks, scalloped bronze plaques; it burnt where it stood | T | report pp. 74 f. | couches, tables and stools stacked, chests, bales, a chair of state; the forms from the reliefs' throne (P), the stacking A |
+| No pivot and no trace of a door in any doorway of the eastern and central stores | T | report p. 75 | no leaves there |
+| A broken canteen of baked clay at the doorway of one store; one bowl of bronze | T | report p. 75 | a canteen lying in a store |
+| The western stores nearly all lost, thought alike | T (the loss), A (the likeness) | report p. 75 | furnished as the eastern ones |
+| The central stores nearly without finds | T | report p. 75 | nearly bare |
+| South-eastern tower: a broken jar in the vestibule's north-eastern corner, two statues of sitting mastiffs in its north-western corner | T | report p. 73, fig. 46 | so; `tower-mastiff.js`, our own modelling, their size A |
+| The guards' passage: pots, many sheep's bones between two floors, one arrowhead, traces of cooking fires considered | T | report p. 73 | pots, bones, a hearth (its form A), mats (A) |
+| The stair: mud-brick steps 1.40 m wide, risers 16 cm, treads 34.5 cm on average, eastward from the passage; a landing about 6 m up, then back; wood from about 11 m | T (six steps, four more traced), the rest the report's reasoning | report p. 74, fig. 36 | `apadana-tower-stair.js`, up to a closed door; the south-western one by symmetry (A) |
+| The tower's inner rooms: supplies for building, much charcoal of timber, a bowl lined with green pigment, small bell-shaped column bases 33 cm high, 45.5 cm across the top | T | report p. 74 | timber, bases, pigment and lime (the lime A) |
+| The other three towers' contents (a fragment of an ibex statue in the north-eastern one, not shown) | A | report p. 73 for the ibex | arms, mats, jars, by analogy |
+| Guards' house by the Treasury's street: a big vessel, perhaps for water, in the main room's corner; tall narrow-mouthed pots; canteens; a pitcher by the only latrine found at Persepolis, two low walls with two steps; a round stone slab nearly 1 m across, for grinding or pounding; iron scale armour; iron and bronze arrowheads; knives, a sickle, a spade; bridle bits; a socket stone for one single leaf turning inward | T | report pp. 207-210 | `garrison-house-inside.js`; our houses follow another, simpler plan, so the rooms are A |
+| Spears, shields, bow cases | T (carved), the racks A | the stairs' guards | racks and pegs |
+| The garrison's row of rooms, the Hall of Thirty-two Columns and the rooms east of the Unfinished Gate were only traced, not dug: their contents and even their use are unknown | unknown | report fig. 21 | sleeping rooms, kitchen, mill, arms, stores, benches: all A, of the kinds found in the guards' house |
+| Clay sealings, tablets without writing | T | report pp. 73, 209 | left out: too small |
+| "Not a single receptacle indicating use as a lamp has been found at Persepolis" | T (negative) | report, note 169 | no lamps: torches on brackets (after the harem's wall sockets, P within the site), burning by day too where there is no window (A) |
+| Reed mats, wool blankets, sacks, baskets, pegs, plank doors, benches of mud brick in the quarters | A | benches of mud brick and mats laid in roofs are known on the site; nothing of these survives here | so |
+
 ## In the real place, not here yet
 Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20), OpenStreetMap and the excavation report's plan of the whole terrace (fig. 21) laid over the scene: 82 places were missing or only stood in for. Most were built the same day
 (PLAN.md, "Part 10"); each of the rest has its outline in `sitemap.js` with `built: false` or is named here.

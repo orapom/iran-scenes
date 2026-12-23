@@ -5,6 +5,7 @@ import { garrisonGround } from './garrison-ground.js';
 import { garrisonWalls } from './garrison-walls.js';
 import { garrisonColumns } from './garrison-columns.js';
 import { garrisonHall } from './garrison-hall.js';
+import { garrisonInside } from './garrison-inside.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md#part-10-the-rest-of-the-terrace', DATE = '2026-12-23', src = (f) => [PLAN, `src/scenes/persepolis-site/${f} (header)`];
 const cost = (ms) => ({ ms, how: 'in the whole scene from its own near view, shown minus hidden, day, 1280x800 dpr 1, preview machine under load: rough', date: DATE });
@@ -17,5 +18,6 @@ export const GARRISON_PARTS = [
     P('garrison-walls-' + k, `پی ${fa}`, `Footings: ${en}`, `تنها امروز: پی کوتاه خشتی ${fa}.`, `Today only: the low mud-brick footings of ${en}.`, c, s, ['garrison-ground'], 'garrison-walls.js', 0.3, (env) => garrisonWalls(k, env.era)),
     P('garrison-hall-' + k, `بنای کامل ${fa}`, `As built: ${en}`, `تنها در حالت کامل: دیوارهای اندوده، سقف چوبی و جان‌پناه ${fa}.`, `Complete state only: plastered walls, timber ceilings and parapets of ${en}.`, c, s, ['garrison-ground'], 'garrison-hall.js', 0.3, (env) => garrisonHall(k, env.era)),
   ]),
+  P('garrison-inside', 'درون پادگان و تالار سی‌ودو ستون (کامل)', 'Inside the garrison and the Hall of Thirty-two Columns as built', 'تنها در حالت کامل: حصیر و روانداز، نیزه و زره فلسی، آسیاب دستی و اجاق، کیسه و خمره، نیمکت‌های گلی؛ نوع چیزها از یافته‌های خانهٔ نگهبانان، جایشان گمان ما.', 'Complete state only: mats and blankets, spears and scale armour, grinding slabs and hearths, sacks and jars, benches of mud brick; the kinds after the finds in the guards\' house, their places our judgement.', [262, 1, 8], [110, 3, 200], ['garrison-ground'], 'garrison-inside.js', 0.5, (env) => garrisonInside(env.era)),
 ];
 void Group;

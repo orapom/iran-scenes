@@ -21,12 +21,17 @@ export const TODAY = {
   hall: [S(HALL.solid), K(HALL.doors)], ne: [S(NE.solid), K([...NE.rooms, ...NE.doors])],
   south: [S([...SE.solid, E(ST.solid[0])]), K([...SE.rooms, ...SE.doors, ...ST.rooms.map(E).filter((r) => r[1] > r[0]), ...ST.doors.filter((r) => r[0] > 32), ...HALL.doors])],
 };
+// the south-eastern tower's stair (mud-brick steps 1.40 m wide, risers 16 cm, treads 34.5 cm on average, the lowest six well preserved, going up eastward from the guards' passage; a landing about 6 m up, then back
+// westward: the report p. 74); the south-western tower's by symmetry. The shafts are open up to TOP over the floor
+export const SHAFT = { up: [84.3, 99.8, 175.2, 176.6], land: [98.6, 99.8, 172.7, 176.6], back: [94.0, 99.8, 172.7, 174.0], TOP: 10.6 };
+const SHAFTS = [SHAFT.up, SHAFT.land, SHAFT.back], isShaft = (r) => SHAFTS.some((q) => q.every((v, i) => Math.abs(v - r[i]) < 1e-6));
 // as built, in the hall's own frame (u, v): the towers and the stores from the floor F up to their tops, the rooms h high
 export function whole(F, tower, roof, h = 3.9, door = 2.9) {
-  const uv = ([a, b, p, q]) => [a - c, b - c, p - m, q - m], T = [NE, SE, side(NE), side(SE)], R = APA.edge - 0.3, up = (r, y) => add(uv(r), F - 0.05, y), rooms = [...T.flatMap((t) => t.rooms), ...ST.rooms, ...ST.west].map(uv);
+  const uv = ([a, b, p, q]) => [a - c, b - c, p - m, q - m], T = [NE, SE, side(NE), side(SE)], R = APA.edge - 0.3, up = (r, y) => add(uv(r), F - 0.05, y), rooms = [...T.flatMap((t) => t.rooms.filter((r) => !isShaft(r) && !isShaft(flip([r])[0]))), ...ST.rooms, ...ST.west].map(uv), shafts = [...SHAFTS, ...flip(SHAFTS)].map(uv);
   const adds = [...[1, -1].flatMap((s) => [1, -1].map((t) => add([Math.min(s * TI, s * R), Math.max(s * TI, s * R), Math.min(t * TI, t * R), Math.max(t * TI, t * R)], F - 0.05, tower))), add([-TI, TI, APA.outer, R], F - 0.05, roof)]; void up;
-  return { adds, cuts: [...rooms.map((r) => cut(r, F - 1, F + h)), ...[...T.flatMap((t) => t.doors), ...ST.doors].map((r) => cut(uv(r), F - 1, F + door)), cut(uv([59.2, 61.0, 176.8, 179]), F - 1, F + door)], rooms };
+  return { adds, cuts: [...rooms.map((r) => cut(r, F - 1, F + h)), ...shafts.map((r) => cut(r, F - 1, F + SHAFT.TOP)), ...[...T.flatMap((t) => t.doors), ...ST.doors].map((r) => cut(uv(r), F - 1, F + door)), cut(uv([59.2, 61.0, 176.8, 179]), F - 1, F + door)], rooms, shafts };
 }
+export const PLAN = { NE, SE, NW: side(NE), SW: side(SE), ST };
 export const ROOMS = [...NE.rooms, ...SE.rooms, ...ST.rooms.map(E).filter((r) => r[1] > r[0])];
 export const meta = {
   id: 'persepolis-site/apadana-stores-plan', name: { fa: 'پلان برج‌ها و انبارهای آپادانا', en: 'Plan of the Apadana\'s towers and storerooms' }, kind: 'terrain', place: 'persepolis-site', made: 'code',

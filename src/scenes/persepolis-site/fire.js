@@ -9,8 +9,8 @@ export const meta = {
   size: { w: 0.9, d: 0.9, h: 1.3 }, sources: ['places/persepolis-site/NOTES.md'], budget: { tris: 2 },
 };
 
-// at: the feet of the flames ({ x, y, z }, in the parent's own space); w, h the card's size in metres
-export function fires(at, { w = 0.95, h = 1.35 } = {}) {
+// at: the feet of the flames ({ x, y, z }, in the parent's own space); w, h the card's size in metres; day: how strong they burn by day too (rooms without a window)
+export function fires(at, { w = 0.95, h = 1.35, day = 0 } = {}) {
   const pos = [], card = [], idx = [];
   at.forEach((p, i) => { const b = i * 4; for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(p.x, p.y, p.z); card.push(x, y, i * 7.31); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); });
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('card', new Float32BufferAttribute(card, 3)); g.setIndex(idx);
@@ -43,7 +43,7 @@ export function fires(at, { w = 0.95, h = 1.35 } = {}) {
         #include <colorspace_fragment>
       }` });
   const o = new Mesh(g, m); o.renderOrder = 3; o.frustumCulled = false; o.name = 'fires'; o.userData.noCollide = true;
-  o.tick = () => { u.uT.value = performance.now() / 1000 % 1000; u.uK.value = Math.min(1, lampU.lampK.value * 1.2) * 0.95; };
+  o.tick = () => { u.uT.value = performance.now() / 1000 % 1000; u.uK.value = Math.max(day, Math.min(1, lampU.lampK.value * 1.2)) * 0.95; };
   o.onBeforeRender = o.tick;
   return o;
 }

@@ -1,6 +1,6 @@
 // What the fittings of the halls as built have in common: a hall's inside file (apadana-inside.js and the others) puts furniture, carpets, hangings, painted bands and stores into a Fit; the Fit makes a few
 // meshes of them in the hall's own light, left out when the eye is far off, and an unseen copy of what the walk goes round.
-import { BoxGeometry, Group, LOD, Mesh, MeshBasicMaterial } from 'three';
+import { BoxGeometry, Float32BufferAttribute, Group, LOD, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FURNITURE, carpetMap, rug } from './harem-furniture.js';
 import { Bands, bandMap, cutsOf } from './hall-bands.js';
@@ -9,11 +9,14 @@ import { throne, canopy, dais } from './hall-throne.js';
 import { taPlain } from './tachara-ground.js';
 import { rnd } from './tachara-geo.js';
 
+let DIM = null;
 export class Fit {
   // lit(material) puts a material into the hall's light; fall(x): how far the floor lies over y there; hook(mesh): its shadow picture's hook, if it has one; y: the floor
-  constructor({ lit, hook = null, y = 0, seed = 1, fall = () => 0 }) { Object.assign(this, { lit, hook, y, fall, r: rnd(seed), loose: [], cloths: [[], [], [], []], rugs: [[], []], bands: { frame: new Bands(), lotus: new Bands(), beam: new Bands() }, solid: [] }); }
+  constructor({ lit, hook = null, y = 0, seed = 1, fall = () => 0 }) { Object.assign(this, { lit, hook, y, fall, r: rnd(seed), loose: [], cloths: [[], [], [], []], rugs: [[], []], bands: { frame: new Bands(), lotus: new Bands(), beam: new Bands() }, solid: [], dim: [] }); }
   put(geo, x, z, a = 0, y = 0, body = null) { this.loose.push(geo.rotateY(a).translate(x, this.y + this.fall(x) + y, z)); if (body) this.block(x, z, body[0], body[1], body[2] ?? 1, a); return this; }
   block(x, z, w, d, h = 1, a = 0) { this.solid.push(new BoxGeometry(w, h, d).rotateY(a).translate(x, this.y + h / 2, z)); return this; }
+  // the dimness on the floor under and round a thing w by d: soft, nothing at e beyond it
+  shade(x, z, w, d, a = 0, k = 0.5, e = 0.22) { const g = new PlaneGeometry(w + 2 * e, d + 2 * e, 6, 6).rotateX(-Math.PI / 2), p = g.attributes.position, C = [], X = [-w / 2 - e, -w / 2, -w / 4, 0, w / 4, w / 2, w / 2 + e], Z = [-d / 2 - e, -d / 2, -d / 4, 0, d / 4, d / 2, d / 2 + e]; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const q = j * 7 + i, m = Math.min(i, 6 - i, 1) * Math.min(j, 6 - j, 1), n = Math.min(i, 6 - i, 2) * Math.min(j, 6 - j, 2) / 4; p.setX(q, X[i]); p.setZ(q, Z[j]); C.push(0, 0, 0, k * m * (0.55 + 0.45 * n)); } g.setAttribute('color', new Float32BufferAttribute(C, 4)); g.deleteAttribute('uv'); this.dim.push(g.rotateY(a).translate(x, this.y + this.fall(x) + 0.012, z)); return this; }
   rug(k, w, l, x, z, a = 0, y = 0) { this.rugs[k].push(rug(w, l).rotateY(a).translate(x, this.y + this.fall(x) + y + 0.006, z)); return this; }
   hang(k, w, h, x, y, z, a = 0, o = {}) { this.cloths[k].push(hanging(w, h, { seed: 1 + this.r() * 50, ...o }).rotateY(a).translate(x, this.y + y, z)); return this; }
   // hangings on a room's walls in the stretches between its stone frames: one in every `skip`, foot at y0, h high, at most `max` wide
@@ -45,6 +48,7 @@ export class Fit {
     this.cloths.forEach((q, i) => { if (!q.length) return; const m = taPlain(0xffffff, 0.97); m.map = clothMap(i); m.side = 2; T(mergeGeometries(q), m, 'cloth-' + i); });
     this.rugs.forEach((q, i) => { if (!q.length) return; const m = taPlain(0xffffff, 0.97); m.map = carpetMap(3 + i, i ? '#26405a' : '#7c2a20'); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -2; T(mergeGeometries(q), m, 'carpets-' + i); });
     for (const [k, b] of Object.entries(this.bands)) if (b.size) { const m = taPlain(0xffffff, 0.95); m.map = bandMap(k); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; T(b.build(), m, 'band-' + k); }
+    if (this.dim.length) { const o = new Mesh(mergeGeometries(this.dim), DIM ??= new MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); o.name = name + '-dimness'; o.userData.noCollide = true; o.position.set(-c[0], -c[1], -c[2]); o.renderOrder = 1; g.add(o); }
     lod.name = name; lod.position.set(...c); lod.addLevel(g, 0); lod.addLevel(new Group(), far); const out = new Group(); out.add(lod);
     if (this.solid.length) { const o = new Mesh(mergeGeometries(this.solid), new MeshBasicMaterial({ visible: false })); o.name = name + '-solid'; out.add(o); } return out;
   }
