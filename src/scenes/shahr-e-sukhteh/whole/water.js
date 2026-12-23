@@ -16,9 +16,10 @@ export function waterMaterial() {
       .replace('#include <opaque_fragment>', `
       vec3 e = normalize(cameraPosition - vQ); float d = length(cameraPosition - vQ); vec2 r = (rip(vQ.xz * 1.1, uT) * 0.6 + rip(vQ.zx * 0.23 + 3.0, uT * 0.6)) * 0.02 / (1.0 + d * 0.02); vec3 n = normalize(vec3(r.x, 1.0, r.y));
       float f = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(e, n)), 5.0); vec3 q = reflect(-e, n); q.y = abs(q.y); vec3 sky = mix(uLow, uTop, smoothstep(0.02, 0.6, q.y));
+      if (uDark > 0.0) outgoingLight = mix(outgoingLight, vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))) * vec3(0.34, 0.32, 0.30), uDark);
       outgoingLight = mix(outgoingLight, sky, clamp(f * 1.05 + 0.05, 0.0, 1.0)) + uSun * pow(max(0.0, dot(q, uDir)), 420.0) * 1.6;
       #include <opaque_fragment>`);
-  }; m.customProgramCacheKey = () => 'sokhteh-water-3'; return m;
+  }; m.customProgramCacheKey = () => 'sokhteh-water-4'; return m;
 }
 function sheet(R, y, mat) { const T = ShapeUtils.triangulateShape(R.map((p) => new Vector2(p[0], p[1])), []), g = new BufferGeometry(), P = [], N = [], I = []; for (const p of R) { P.push(p[0], y, p[1]); N.push(0, 1, 0); } for (const [a, b, c] of T) { const s = (R[b][0] - R[a][0]) * (R[c][1] - R[a][1]) - (R[b][1] - R[a][1]) * (R[c][0] - R[a][0]); s < 0 ? I.push(a, b, c) : I.push(a, c, b); } g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(N), 3)); g.setIndex(I); const m = new Mesh(g, mat); m.receiveShadow = false; return m; }
 const wider = (R, m) => { const x = R.reduce((s, p) => s + p[0], 0) / R.length, z = R.reduce((s, p) => s + p[1], 0) / R.length; return R.map((p) => { const d = Math.hypot(p[0] - x, p[1] - z); return [p[0] + (p[0] - x) / d * m, p[1] + (p[1] - z) / d * m]; }); };

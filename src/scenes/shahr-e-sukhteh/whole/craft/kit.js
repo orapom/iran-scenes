@@ -1,6 +1,6 @@
 // What all yards share: a place with its own right and forward turned into the scene, an awning of reed mat on poles, chips strewn on the ground.
 import { hash, lin } from '../mesh.js';
-export const WOOD = lin([164, 138, 106]), REED = lin([204, 184, 132]), CLAY = lin([186, 156, 118]), WET = lin([120, 98, 74]), WHITE = lin([232, 222, 200]), LAPIS = lin([44, 72, 150]), TURQ = lin([84, 166, 156]), RED = lin([160, 62, 36]), WOOL = lin([228, 218, 196]), FLINT = lin([112, 98, 86]), ASH = lin([92, 86, 80]);
+export const WOOD = lin([164, 138, 106]), REED = lin([204, 184, 132]), CLAY = lin([186, 156, 118]), WET = lin([120, 98, 74]), WHITE = lin([232, 222, 200]), LAPIS = lin([44, 72, 150]), TURQ = lin([84, 166, 156]), RED = lin([160, 62, 36]), WOOL = lin([228, 218, 196]), FLINT = lin([112, 98, 86]), ASH = lin([136, 128, 118]);
 export class Yard {   // u: to the right, v: forward, as someone who stands at (x, z) and faces `t` (0 = +z) sees it
   constructor(k, x, z, t = 0) { Object.assign(this, { ...k, x, z, t, c: Math.cos(t), s: Math.sin(t), folk: k.folk || [] }); }
   at(u, v) { return [this.x + u * this.c + v * this.s, this.z - u * this.s + v * this.c]; }

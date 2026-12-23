@@ -30,18 +30,28 @@ function index() {
 export function gullies(x0, z0, x1, z1, res) {
   if (res > 6 || x1 < -1100 || x0 > 1000 || z1 < -1150 || z0 > 1500) return null; if (!grid) index(); const set = new Set();
   for (let i = Math.floor(x0 / S); i <= x1 / S; i++) for (let j = Math.floor(z0 / S); j <= z1 / S; j++) for (const s of grid.get(cell(i, j)) || []) if (s.x1 > x0 && s.x0 < x1 && s.z1 > z0 && s.z0 < z1 && s.w * 2.2 > res) set.add(s);
-  if (!set.size) return null; const L = [...set], o = { h: 0, bed: 0, side: 0 };
+  if (!set.size) return null; const L = [...set], o = { h: 0, bed: 0, side: 0, e: 9, bw: 0 }, fine = res < 0.2;   // e: metres to the brink (inside: less than 0), bw: how far from the brink the foot of the bank lies
   return (x, z) => {
-    o.h = o.bed = o.side = 0; let e1 = -1;
+    o.h = o.bed = o.side = o.bw = 0; o.e = 9; let e1 = -1, bite = 0, slump = 0;
     for (const s of L) {
       if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const px = x - s.a[0], pz = z - s.a[1], t = Math.min(1, Math.max(0, (px * s.dx + pz * s.dz) / s.q)), d = Math.hypot(px - s.dx * t, pz - s.dz * t); if (d > s.m) continue;
-      if (e1 < 0) e1 = (nA(x * 0.42, z * 0.42) - 0.5) * 1.1 + (res < 0.5 ? (nB(x * 1.9, z * 1.9) - 0.5) * 0.45 : 0) + 1;   // (the edge breaks away in bites, large and small)
-      const k = s.k0 + (s.k1 - s.k0) * t, w = s.w * (0.35 + 0.65 * k) * e1, u = d / w, soft = Math.max(s.bed ? 0.12 : 0.22, res * 1.25 / w); if (u > 1 + soft * 1.6) continue;
+      if (e1 < 0) { e1 = (nA(x * 0.42, z * 0.42) - 0.5) * 1.1 + (res < 0.5 ? (nB(x * 1.9, z * 1.9) - 0.5) * 0.45 : 0) + 1; if (fine) { bite = (nB(x * 5.3, z * 5.3) - 0.5) * 0.13 + (nA(x * 15.7, z * 15.7) - 0.5) * 0.05; slump = ss(0.52, 0.7, nA(x * 0.62 + 40, z * 0.62)); } }   // (the edge breaks away in bites, large and small)
+      const k = s.k0 + (s.k1 - s.k0) * t, w = s.w * (0.35 + 0.65 * k) * e1 + bite * Math.min(1, s.w * 2.5) * k;
+      if (fine) {   // near by the earth breaks off short; here and there a piece has slid down and lies as a slope of clods
+        const e = d - w, D = s.h * k; if (e > 0.4) continue; const bw = 0.03 + Math.min(0.5, w * 0.55) * slump + (s.bed ? 0.12 : 0), g = ss(0, -bw, e);
+        const y = D * (g * (0.84 + 0.16 * ss(0, w * 0.7, -e - bw)) + 0.09 * (1 - ss(0, 0.4, e)) * (1 - g)) + slump * g * (1 - g) * (nB(x * 9, z * 9) - 0.5) * 0.3 * D; if (y > o.h) o.h = y;
+        if (e < o.e) { o.e = e; o.bw = bw; } o.bed = Math.max(o.bed, ss(0, -0.12, e + bw) * k * (s.bed ? 1 : s.w < 0.34 ? 0.3 : 0.7)); o.side = Math.max(o.side, (1 - ss(0, 0.06, e)) * (1 - ss(0, 0.1, -e - bw)) * Math.min(1, D * 6)); continue;
+      }
+      const u = d / w, soft = Math.max(s.bed ? 0.12 : 0.22, res * 1.25 / w); if (u > 1 + soft * 1.6) continue;
       const g = 1 - ss(1 - soft, 1 + soft * 0.4, u), y = s.h * k * (g + 0.12 * (1 - ss(1, 1 + soft * 1.6, u)) * (1 - g)) * ss(s.w * 2.2, s.w * 0.9, res); if (y > o.h) o.h = y;
       o.bed = Math.max(o.bed, g * k * (s.bed ? 1 : s.w < 0.34 ? 0.3 : 0.7)); o.side = Math.max(o.side, 4 * g * (1 - g) * k * Math.min(1, s.h * 3));
     }
     return o;
   };
+}
+// is there a gully deep enough to be drawn in finer cells near this square?
+export function deepIn(x0, z0, s, m) {
+  if (!grid) index(); for (let i = Math.floor((x0 - m) / S); i <= (x0 + s + m) / S; i++) for (let j = Math.floor((z0 - m) / S); j <= (z0 + s + m) / S; j++) for (const q of grid.get(cell(i, j)) || []) if (q.h * Math.max(q.k0, q.k1) > 0.16 && q.x1 - q.m + q.w > x0 - m && q.x0 + q.m - q.w < x0 + s + m && q.z1 - q.m + q.w > z0 - m && q.z0 + q.m - q.w < z0 + s + m) return true; return false;
 }
 export function build() {   // alone (part viewer): 48 m of the slope at the western stream
   const x0 = -110, z0 = -260, n = 240, c = 0.2, g = new PlaneGeometry(n * c, n * c, n, n).rotateX(-Math.PI / 2), P = g.attributes.position, cut = gullies(x0, z0, x0 + n * c, z0 + n * c, c), y0 = land(x0 + 24, z0 + 24, 9);

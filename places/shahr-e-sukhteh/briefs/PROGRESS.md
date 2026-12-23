@@ -143,3 +143,47 @@ today/way-sign.js (words of c2019-03, -08, -14 only), lamp-row.js, low-roof.js. 
 - Weakest now: teeth of the mesh at the foot of banks seen from close by; fallen coat is colour only; the crust between the gullies is still plain at 10-40 m against c2016-20.
 - No shared files changed, nothing committed or published, no scores written. Before-pictures: ../shots/before5/; new: ../shots/today-*.jpg, complete-*.jpg (day, night, phone, places); complete-b33, -house, -houseroom, -lane26, -room, -stair and today-*-4k are older. Test files, old build and server (8430) removed.
 DONE
+
+# Task 6: the city lived in, and the last raw edges of `today`
+
+- 13:37 Started. Old build kept in dist-old6 for comparing; before-frames in ../shots/before6/.
+- 13:55 (owner session) Note added at the end of the task 6 brief: check-crowd needs --era complete; one person in a solid at 10.9, -440.8. Read it before the final checks.
+
+## 13:55 STAGE 1 READY: the raw edges of `today`
+- **Gullies.** The bank was one or two mesh cells wide with its colour in the corners, so foot and brink ran in steps. Now `gullies.js` gives the distance to the brink, and in
+  the fine tiles the corners beside it are moved onto the brink and onto the foot (`terrain.js`, `snap`); the edge breaks away in bites of 3-10 cm, the bank stands nearly upright,
+  here and there a piece has slid down. Under deep ones the cells are 6 cm within 5 m. The face is lit and coloured by its own plane, with layers in it; the bed near by has the crust's
+  tone with flecks of salt, as on c2016-20, no longer a white band. The same for the upper edges of the old walls: no teeth there either.
+- **Coat at 579,80:** a real inner corner; the noises lay on two planes and met in a line. They now run along x + z and x - z, which go on round every corner.
+- **Crust 10-40 m:** clods, dark stones and flecks of salt that the fine texture lost at that distance.
+- **Heaps of sorted sherds** (`land/sherd-heaps.js`): five groups of four or five beside digs; which digs is ours.
+- **Visitor building:** gravel of stones 2-4 cm over the whole yard, bowls 0.55 m wide and 0.34 m high, those along the way sunk (c-089), asphalt with dust on it, by night no longer blue.
+- Places: `?time=09:00` 300,-430,90,-28; 380,-380,45,-6; 293,-434,115,-25; 579,80,34,-7; 733,139,90,1,2.4 (also 22:00); 296,-434.5,-30,-25 (heaps). Before/after: `.work/shahr-e-sukhteh/shots/before6/t-*.jpg` and `shots/today-*.jpg`.
+- Found on the way: test pictures are now taken by one browser for many views, with files straight from a build folder (`.work/.../t/shot.mjs`): old and new can be shot side by side, and no build has to wait for a picture.
+
+## 15:47 STAGE 2 READY: rooms and walls (ready since about 14:00, logged late)
+- Strokes, coats by house, soot, coved floors, Building 20 white and ochre, things after the areas of Building 33 and Building 1. Not in the wall's relief: the strokes are colour and light.
+- Look (`era=complete`): 128,-680 (Building 20, from the map: Space 4 and 5), Building 33 kitchens and L.92, Building 1's rooms, each by a jump of the map; before: `shots/before6/`, now: `shots/complete-room.jpg`.
+
+## 15:47 STAGE 3 READY: people
+- Poses of our own (`life/poses.js`), dress cut below the knee (`life/dress.js`), tools in the hand (`life/loads.js`), fishers, pen, cooking, eating, refuse. Look: 262,-450,0,-5; 58,-456,20,-10; 153,-433,0,-10; 263.5,-452,25,-8; `shots/complete-day.jpg`, `-fish`, `-pen`.
+- **Wishes for the people library** (not touched): (1) a kilt whose lap follows the spread knees: now one stiff roll; we cut those faces away. (2) Shins and feet under a kilt when seated or squatting. (3) A one-piece dress ending below the knee, close-fitting. (4) Squatting and kneeling poses with both hands at one point in front (hammer, drill, knife, quern). (5) A hook to cut or replace a garment's geometry per outfit, so that we need not alter shared geometry in place.
+
+## 15:47 STAGE 4 READY: graves and water
+- `cemetery/goods.js`: dead and goods in graves 1 and 3-9; the third grave's chamber hollow. `craft/pipes.js`: basin and pipes. Map: line "course inferred". Look: 343.2,-260.4 towards 340.5,-263.2; 347.5,-260.4 towards 344,-263.1; graves -21.8,-27.6; -9,-27.6 (steep down); -9,-16; -3.6,-16.9.
+- **Decided:** tablet left out. The one free photo does not let the signs be read surely, and an invented or smudged text is against the rules. Pipes lie above the ground with their coat as a low bank: buried ones could not be seen; the text says bed and coat, not depth. Water is shown clean, since a basin of sewage is only one reading.
+
+## 15:47 STAGE 5 READY: land and houses from the air
+- `whole/house.js` (five kinds of plan), `gen/join.mjs`, `whole/fields.js`, `crops.js`, `poplar.js`, `blades.js`, `greens.js`, `water.js`; night light by height. Look: 300,-420,40,-38,60 day and night; 404,-1003,-60,-14; 300,-893,200,-8 (ripe corn); 620,-700,-20,-25,120 day and night; 62,-448,160,12 (poplar); 66,-462,74,-3 at 22:00; phone set view.
+- **Found:** `gen/city.mjs` no longer gives the published `plan/city.js` (2,212 houses instead of 2,265: the known buildings and streets have changed since it ran). The published plots were kept and joined; run `city.mjs` again only if the layout is to change.
+
+## Checks at the end
+- check-walk: 219 jumps (today), 280 (complete), all with a floor; check-era-switch: 0 errors; check-freeze: 89 ms on opening, 53 or less after; check-rooms over **all** 2,278 buildings: 15,936 rooms, 0 not reached, roofs 1,944 of 1,944 (after that run only plants, people's tools and the size of ground tiles changed); check-planes 0; check-walkers 0 faults; check-places: nothing of ours (one failure in another place).
+- check-crowd `--era complete`: 1 in a solid, 42 outside the walk. Looked at: the one at 10.9, -440.8 is the boatman on his reed boat on the lake, where explore mode rightly does not let one walk; the 42 are reapers north of the walk's border (z -1050). No fault, nothing to mend.
+- No console errors or warnings in any picture run, both eras, day and night, desktop and phone.
+- Speed (README.md, "Frame time"): `complete` set view 5.69 day, 5.28 night, old 6.23 and 5.97: under 6 ms, with little to spare on a loaded machine. **`today` got slower: 4.61 to 4.97, beside a gully 5.20 to 6.32**, there over the budget.
+- Weakest now: strokes and soot without relief; hands do not move; stubble looks thin from standing height; grave chamber seen only from above; big blank walls of the undug houses in the lanes.
+- Shared files unchanged, nothing committed or published, no scores written.
+- Fresh pictures: `../shots/today-*.jpg`, `complete-*.jpg` (day, night, phone, places; those not taken again are older by their date). Kept for comparing: `../shots/before6/`. Test files, old build and server (8430) removed.
+DONE
+- 16:15 (owner session) After the move to the newest main: skins made fuller (the library now takes a quarter of their colour out), the clay carrier at the pipes is a man in a wrap (a knee came through the gown), the spinner sits 0.5 m further left so that the brick maker is seen. All checks run again: clean.

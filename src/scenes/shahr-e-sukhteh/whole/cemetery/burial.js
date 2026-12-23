@@ -4,18 +4,13 @@
 import { Group, Matrix4, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { jar, bowl, beaker, WARE } from '../things/jars.js';
 import { basket } from '../things/stores.js';
-import { Stuff, lin } from '../mesh.js';
+import { Stuff } from '../mesh.js';
+import { wrapped } from './goods.js';
 import { TEN } from './places.js';
 import * as goblet from '../../finds/goat-goblet.js';
 import * as game from '../../finds/game-of-twenty.js';
 import * as alabaster from '../../finds/alabaster.js';
 export const meta = { id: 'shahr-e-sukhteh/burial', name: { fa: 'آماده کردن یک خاک‌سپاری', en: 'A burial being made ready' }, kind: 'prop', place: 'shahr-e-sukhteh', made: 'code', size: { w: 1.6, d: 1.4, h: 0.5 }, sources: ['places/shahr-e-sukhteh/NOTES.md#graves'], budget: { tris: 5000 } };
-const LINEN = lin([222, 210, 184]), LINEN2 = lin([204, 188, 158]), CORD = lin([140, 112, 78]);
-export function wrapped(S, x, y, z, k = 1) {   // head to the north; a bundle of cloth: no limb or face shows
-  const L = (P, r, c) => { for (let i = 1; i < P.length; i++) S.pole([x + P[i - 1][0] * k, y + P[i - 1][1] * k, z + P[i - 1][2] * k], [x + P[i][0] * k, y + P[i][1] * k, z + P[i][2] * k], r[i - 1] * k, c, 1, { r2: r[i] * k, sides: 12, cap: 3, tile: 0.75 }); };
-  L([[0.02, 0.1, -0.56], [0.0, 0.12, -0.44], [0, 0.14, -0.28], [-0.02, 0.15, -0.02], [-0.04, 0.15, 0.16]], [0.07, 0.115, 0.165, 0.15, 0.165], LINEN); L([[-0.02, 0.13, 0.14], [0.26, 0.11, -0.04], [0.36, 0.1, -0.05]], [0.155, 0.105, 0.07], LINEN); L([[0.33, 0.09, -0.03], [0.12, 0.08, 0.36], [0.16, 0.07, 0.47]], [0.095, 0.07, 0.04], LINEN2); L([[0.08, 0.13, -0.26], [0.22, 0.1, -0.3]], [0.1, 0.06], LINEN2);
-  for (const [v, r] of [[-0.36, 0.15], [-0.14, 0.168], [0.08, 0.166]]) for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, b = (i + 1) / 12 * 6.2832, p = (w) => [x + (Math.cos(w) * r - 0.01) * k, y + (0.14 + Math.sin(w) * r) * k, z + v * k]; S.pole(p(a), p(b), 0.006 * k, CORD, 1, { sides: 5 }); }   // cords round it
-}
 export function burial(k, H) {
   const { S, R } = k, g = TEN[1], q = TEN[2], y = H(g.x + g.a + 0.5, g.z) - g.d + 0.015, folk = [], w = (x, z, r, pose, body, outfit, o = {}) => folk.push({ x, z, rot: r, pose, body, outfit, ...o });
   R.mat([[[g.x - 0.78, g.z - 0.6], [g.x - 0.02, g.z - 0.66], [g.x - 0.02, g.z + 0.62], [g.x - 0.74, g.z + 0.58]]], y + 0.012, true, 0.75, [186, 166, 128], 0); wrapped(S, g.x - 0.5, y + 0.015, g.z, 0.95);

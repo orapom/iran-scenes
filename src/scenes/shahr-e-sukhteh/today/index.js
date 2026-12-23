@@ -9,6 +9,7 @@ import { museum, MUSEUM, hallFloor, hallWall, inHall } from './museum.js';
 import { museumRoom, solid } from './museum-room.js';
 import { visitorBuilding } from './visitor-building.js';
 import { visitorCourt } from './visitor-court.js';
+import { sherdHeaps } from '../land/sherd-heaps.js';
 import { mast } from './mast.js';
 import { rampWalk, onWalk } from './ramp-walk.js';
 import { walledHouse } from './walled-house.js';
@@ -31,6 +32,7 @@ export function* modern(G, mat) {
   const SH = shelter(mat); SH.position.set(707.4, Math.max(H(702.5, -193), H(713, -193), H(707.4, -189.6)) - 0.5, -193.2); SH.rotation.y = 0.12; A.add(SH);
   for (const [l, q, x, z, a] of [['graves', 'monument', 295, -329, Math.PI / 2], ['east', null, 549, -184.6, Math.PI], [null, 'monument', 57, 26, Math.PI / 2]]) { const s = waySign(l, q); s.position.set(x, H(x, z), z); s.rotation.y = a; A.add(s); }
   { const [x, z, a] = ROOM, o = lowRoof(mat); let y = 0; for (const [u, v] of [[-1.9, 0], [1.9, 0], [0, -1.5], [0, 1.5], [-1.7, -1.3], [1.7, 1.3], [-1.7, 1.3], [1.7, -1.3]]) y = Math.max(y, H(x + u, z + v)); o.position.set(x, y - 0.02, z); o.rotation.y = a; A.add(o); }
+  const SP = sherdHeaps(G); A.add(SP); yield;
   const LR = lampRow(H); A.add(LR);
   const V = visitorBuilding(H), RW = rampWalk(H), M = [V, RW, LR]; A.add(V, RW); yield; A.add(visitorCourt(H), mast(671.4, 115.7, H)); yield; M.push(walledHouse(H)); A.add(M.at(-1)); yield; M.push(museum(H)); A.add(M.at(-1)); yield; A.add(powerLine(H));
   // walking: the walkway's deck is over the ground
@@ -41,6 +43,6 @@ export function* modern(G, mat) {
   // the room of the finds is made when someone comes within 60 m of the hall, a case at a time; until then it costs nothing
   const [hx, hz] = MUSEUM.hall; let room = null, job = null, tone = [null, 0];
   return { group: A, height, blocked: (x, z) => V.userData.blocked(x, z) || (x > 798 && z > 770 && x < 834 && z < 806 ? hallWall(x, z) || solid(x, z) : false),
-    update(t, dt, cam) { if (room || Math.hypot(cam.position.x - hx, cam.position.z - hz) > 60) return false; job ||= museumRoom(floor); const s = job.next(); if (!s.done) return false; room = s.value; room.userData.applyColors(...tone); A.add(room); return true; },
+    update(t, dt, cam) { if (SP.userData.follow(cam.position)) return true; if (room || Math.hypot(cam.position.x - hx, cam.position.z - hz) > 60) return false; job ||= museumRoom(floor); const s = job.next(); if (!s.done) return false; room = s.value; room.userData.applyColors(...tone); A.add(room); return true; },
     applyColors: (c, n) => { tone = [c, n]; for (const m of M) m.userData.applyColors(c, n); room?.userData.applyColors(c, n); } };
 }

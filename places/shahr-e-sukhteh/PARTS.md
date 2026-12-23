@@ -51,12 +51,13 @@ State after task 3 (life, crafts, finds, night) (not yet reviewed by an independ
 | Central Quarters compound: double wall, two room blocks, open court | built; place good to 18-33 m |
 | Eastern Residential Area: Foundations, Pit, Stairs, XH-XC, north rooms, each inside | built; the two lanes meeting at a right angle still to check on the plan of phase 7 |
 | Building 20, Burnt Building, corridor of Workshop 26, Workshop 28 | built, named as later on the map (Workshop 28: its date not checked) |
-| City blocks, lanes, courts, ovens, stores | built, inferred; animals in courts; pens and waste heaps no |
+| City blocks, lanes, courts, ovens, stores | built, inferred; task 6: joined, unequal houses; animals in courts |
 | Craftsmen's quarter in the north-west, southern craft area: stone, beads, flint, copper, pottery; kilns and furnaces | task 3: yards of alabaster, beads, reed, wood in the north-west, weavers and the potter's kiln beside Building 1; spots inferred; flint, copper, shell no |
-| Drains or water channels | no; no plan found |
-| Cemetery: open ground, low heaps, three open pits | built; task 3: the ten kinds of grave open, a burial being made ready, goods like those of grave 731; the true places of 731 and 6705 not known |
+| Water pipes and oval basin | task 6: basin and 33 m of pipe, one stretch open; course inferred, the rest of it on the map only. Drains: no, no plan found |
+| Cemetery: open ground, low heaps, three open pits | built; task 3: the ten kinds of grave open, a burial being made ready, goods like those of grave 731; task 6: the dead and their things in eight of them, one hollow chamber; the true places of 731 and 6705 not known |
+| Ash, dung, straw in the lanes; fishers' place; pen with butcher | task 6; places inferred |
 | River arm, great lake far off, marsh, fields, poplar, tamarisk, date palm | built; places inferred |
-| People, cattle, goats, sheep, dogs, birds, reed boats | task 3; donkeys not sourced, so none; fish no |
+| People, cattle, goats, sheep, dogs, birds, reed boats | task 3; donkeys not sourced, so none; task 6: fish drying and in baskets |
 | Finds: goblet, eye, board with pieces and dice, painted pottery, combs, seals, figurines, beads, textiles, alabaster, tokens | task 3: goblet, eye, game, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster in the museum of `today`; goblet, game and mortar also by the graves; textiles no |
 | Hearth fires, lamps, smoke | task 3 |
 | City wall, gate | none reported: not built |

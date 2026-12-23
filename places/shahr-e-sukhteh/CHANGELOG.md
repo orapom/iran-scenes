@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the city lived in, raw edges of today mended
+- **`today`:** upright, broken banks of the gullies without teeth; crust with clods and flecks of salt at 10-40 m; heaps of sorted sherds; gravel and sunk bowls at the visitor building.
+- **Rooms:** hand-smeared mud by house and age, soot over hearths, floors that curve into the walls; Building 20 white with red ochre doorways, its two great hearths; Building 33 and Building 1 furnished after their dug areas.
+- **People:** hands at the tool, knees apart, thread from the hand (own poses); women's dress to below the knee after the bronze woman, some fringed cloth, short wraps at work. New: fishers, a pen with a butcher, cooking, eating, grinding, ash, dung and straw in the lanes.
+- **Graves and water:** wrapped dead on mats with their vessels, baskets and beads, one hollow chamber; clay water pipes with an open stretch and the oval basin.
+- **City and land:** undug houses of five kinds of plan with lower yard walls, 612 of them now lean on a neighbour; fields drawn per pixel with plots, banks and rows, corn, stubble, pulses and sedge near by, ragged grass on the shore, poplars leaf by leaf; night from the air darker, without green; people in the phone's opening view; goats' legs.
+- **Mended on the way:** a few houses whose door opened on a gap too narrow to walk; reapers stood in stubble.
+- **Checks:** all 2,278 buildings and 15,936 rooms can be walked into; 0 pairs of walls in one plane.
+- **Frame time, old and new in turns:** `complete` 6.23 to 5.69 ms by day, 5.97 to 5.28 by night; `today` 4.61 to 4.97, beside a gully 5.2 to 6.3 (least).
+- **Done differently:** the fields are one small table read by the shader, by the plants and by the people, so that edges are sharp at any distance and reapers stand in ripe corn.
+- **Reviewed by:** the builder's own pictures from the review's spots; an independent review is due.
+- **Left:** README.md, "Known gaps"; the written tablet; moving hands; firelight between rooms.
+
 ## 2026-12-23: today true to the photos, plain faults of the old city mended
 - **Land of today:** gullies, stream beds, salt and dark ground traced from the satellite image (`gen/today-land.py`, 68 km of lines) and cut into the ground with broken, upright banks; rills, hummocks, a crust with cracks, sherds thick round the digs and on slopes. From the air the net of pale gullies replaces the random blots.
 - **Coated walls:** firm faces without folds (their normals come from the plan), straw in the face's own plane, fallen coat with brick courses, holes, cracks on the tops, grey and pale coats; floors in their own clay.

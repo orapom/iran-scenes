@@ -40,22 +40,24 @@ It is frontal, and the same spot looks up the stair of the city's largest buildi
 | Part | File(s) | How |
 |---|---|---|
 | Excavated buildings made whole | `plan/whole.js`, made by `gen/whole.py` | rooms, doorways, roofs and wall faces worked out from the traced walls; one net of shared lines (`gen/net.py`), so that walls, tops, roofs and doorways meet without a gap; two more tracings: Building 33 of 2600-2450 BC and the Central Quarters compound |
-| The other 2,265 houses | `plan/city.js`, made by `gen/city.mjs`; `whole/house.js`; streets and squares `plan/city-ways.js` | plots by rule, each house its own plan from its seed |
+| The other 2,265 houses | `plan/city.js`, made by `gen/city.mjs`, then `gen/join.mjs` (closes narrow gaps, so that they stand in blocks; every door keeps a way); `whole/house.js`; streets and squares `plan/city-ways.js` | plots by rule, each house its own plan from its seed |
 | Walls, vaulted doorways, wooden doors, roofs of poles, mats and mud, stairs | `whole/raise.js`, `whole/mesh.js`, heights in `whole/heights.js` | straight faces with slight wear, in the ground's own material |
 | What stands in the rooms | `whole/furnish.js`, `whole/things/jars.js`, `whole/things/stores.js` | hearths where the plans have them; jars, bins, querns, ovens, mats, baskets, reeds, bricks |
 | Things on the roofs | `whole/things/roof-things.js` | mats with drying crops, firewood, jars, ladders; places ours |
 | Where a jump of the map sets one down | `whole/spot.js` | the place with the longest view in each room; the furniture keeps it free |
 | Near and far | `whole/near.js`, `whole/shells.js`, `whole/town.js` | full buildings within some 38 m, made a few ms a frame; merged shells beyond |
+| Fields, plants close by | `whole/fields.js` (plots, one table for shader and people), `whole/crops.js`, `whole/poplar.js`, `whole/blades.js` | corn, stubble, pulses, sedge within 26 m of the visitor; the nearest poplars leaf by leaf |
+| Water pipes and basin | `whole/craft/pipes.js` | one stretch of 6.6 m open, the rest under its coat; the line beyond on the site map only |
 | Land, water, plants | `whole/land.js`, `whole/ground.js`, `whole/water.js`, `whole/greens.js` | relief of today with its gullies closed; lake, pond, river arm, marsh; reed, tamarisk, poplar, date palm, corn |
 | Walking | `whole/walk.js`; check `gen/check-rooms.mjs` | a small chart of each building, made when first needed; second floor `roof`. The check walks into every room without a browser |
 | Square before Building 1 | `whole/square.js` | bricks and corn drying, jars, mould and mud pit, the evening's fire place |
 | Light in the rooms | `whole/light-in.js` | daylight by the doorways, firelight by hearth, oven and lamp, worked out at the corners of walls, floors and things while a building is made: no light is computed while one walks |
 | Fires | `whole/fire.js`, `whole/fire-light.js`, `whole/things/lamp.js` | flames, smoke, light before the doors; four fires or lit doorways near the visitor per pixel; doorways of far houses glow by night |
-| People | `whole/life/index.js`, `cast.js` (square, streets, shore, fields), `home.js` (courts, rooms, roofs), `dress.js`, `loads.js`, `path.js` | the shared people library, ancient dress by name; some 2,600 by day, 1,700 in the evening, 30 on the move |
+| People | `whole/life/index.js`, `cast.js` (square, streets, shore, fields), `home.js` (courts, rooms, roofs), `poses.js`, `dress.js`, `loads.js`, `refuse.js`, `path.js` | the shared people library, ancient dress by name; some 2,600 by day, 1,700 in the evening, 30 on the move |
 | Animals | `whole/life/cattle.js`, `goat.js`, `sheep.js`, `dog.js`, with `beast.js`, `hide.js`, `herds.js` | some 790, three levels of detail; birds from the shared library |
-| Crafts | `whole/craft/`: `kiln.js`, `weaving.js`, `stone-yard.js`, `bead-yard.js`, `reed-yard.js`, `wood-yard.js` | yards with tools, work in its stages, workers |
+| Crafts | `whole/craft/`: `kiln.js`, `weaving.js`, `stone-yard.js`, `bead-yard.js`, `reed-yard.js`, `wood-yard.js`, `fishers.js`, `pen.js` | yards with tools, work in its stages, workers |
 | Reed boat | `whole/things/tutan.js` | bundles of reed |
-| Cemetery | `whole/cemetery/`: `places.js`, `pits.js`, `burial.js` | the ten kinds of grave after report 2 fig. 6 |
+| Cemetery | `whole/cemetery/`: `places.js`, `pits.js`, `goods.js`, `burial.js` | the ten kinds of grave after report 2 fig. 6 |
 
 **The finds** (`finds/`, one file each, true size, own pictures by brush in code): goat goblet, artificial eye, game of twenty with pieces and dice, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster vessels, storage jars, buff plate, pear-shaped beaker, cloth.
 In `today` they stand in the octagonal hall of the museum (`today/museum-room.js`), made only when a visitor comes within 60 m. The room is built after photos of the real one; which room of the complex they show is not known, and what stands in which case is ours. Several originals are kept elsewhere.
@@ -74,7 +76,7 @@ The page opens on 10 June at 09:00, when the sun, high in the east and outside t
 | Thing | Known (source in NOTES.md) | Inferred by us |
 |---|---|---|
 | Extent | about 80 ha lived in; quarters: east, centre, monumental, craftsmen in the north-west | the border of the built ground; 2,265 houses with their lanes, all but the dug ones |
-| House plans | rooms round a court, one door to the lane, mostly on the south; 6-10 rooms; walls 20-40 cm, in big buildings 60-120 cm | every plan of an undug house; walls of 42 and 36 cm in them |
+| House plans | rooms round a court, one door to the lane, mostly on the south; 6-10 rooms; walls 20-40 cm, in big buildings 60-120 cm | every plan of an undug house, in five kinds; lower walls round the yards; which house leans on which; walls of 42 and 36 cm in them |
 | Building 1 | plan, thickness of walls, great stair of nine steps, 1.5 m high (from a photo) | which rooms lie at the platform's height; the low south wall of the court and its gateway; doors where none is left |
 | Building 33 | plan of Layer 1; kitchens in the north, stateroom, outer court; upper floor supposed by its excavators | its exact place (some 2 m); size of the upper floor |
 | Central Quarters compound | published reconstruction: excavated, surface and air-photo parts | its place (18-33 m of error); gates; no rooms are added between the two blocks |
@@ -88,16 +90,17 @@ The page opens on 10 June at 09:00, when the sun, high in the east and outside t
 | Second hollow | a small dry lake between city and cemetery is named | that it held a shallow pond |
 | River | a branch of the Helmand delta by the city | which old channel, its width |
 | Fields and trees | emmer and bread wheat, tamarisk, poplar, date palm, reed | all places and numbers; pulses, vine and melon as the green strips |
-| Cemetery | south-west, no monuments known | low heaps and three open pits, their places |
-| Dress | a bronze woman in a plain long close dress to below the knee, hair in a chignon with a ribbon, a vessel on her head; cloth of wool and plant fibre | men's short wrap and long shirt; children's dress; colours; women's dress reaches the ankle in ours; bare feet |
+| Cemetery | south-west, no monuments known | low heaps, their places |
+| Dress | a bronze woman in a plain long close dress to below the knee, hair in a chignon with a ribbon, a vessel on her head; cloth of wool and plant fibre | men's short wrap and long shirt; children's dress; colours; who wears the fringed cloth over the shoulder; bare feet |
 | What people do | corn, wool, bread, brick making, herds, fishing, crafts | who does what where; how many are about |
 | Animals | humped cattle, sheep, goats, dogs; ducks, geese, cormorants | their numbers, places and coats; herons and egrets. No donkeys: only wild ass is known. The few camel bones are not shown |
 | Crafts | potters west of Building 1, weavers on its east, craftsmen in the north-west; alabaster in four steps; tools of the bead cutters | exact spots; form of kiln, ground loom, bow drill, awnings |
 | Fires and lamps | hearths, ovens; alabaster lamps, known from graves | which burn; lamps on ledges in the rooms |
-| Graves | ten kinds, their sections; bodies wrapped, on mats, with vessels | that ten lie open side by side; places; the people at the burial and what they do |
+| Graves | ten kinds, their sections; bodies wrapped, on mats, with vessels | that ten lie open side by side; places; how many things lie in each and where; the people at the burial and what they do |
 | **Finds shown in this era** | goblet and game of grave 731: 2600-2400 BC, so within the date or up to a century after it | they lie ready beside a shaft of the same kind of grave; its true place is not known. The artificial eye (about 2800 BC) is older and is shown in `today` only |
 | City wall, gate | none reported in what we read: none built | - |
-| Drains | the nomination file speaks of a water and sewage system without a plan | not built |
+| Water pipes | clay pipes of 1 m, 17.6 and 13.9 cm wide at the ends, under a coat of mud, from the higher east to an oval basin at the centre of the hill (nomination file pp. 72-73) | the whole course, size of the basin, that they lie above the ground, that one stretch is open for mending; drains are not built |
+| Refuse, fishing, slaughter | thick layers of ash, bones, dung; fish bones, nets, hooks; a pen with sunk bowls | each place and heap |
 
 ### Known / inferred, for the era `today`
 | Thing | Known | Inferred |
@@ -111,9 +114,10 @@ The page opens on 10 June at 09:00, when the sun, high in the east and outside t
 ## Known gaps
 In `complete`:
 - People stand, sit or work without moving their hands; only those on the way move. They pass through each other and through a visitor.
-- The women's dress is too long against the one figure we have; everybody has the library's hair and faces.
+- Everybody has the library's hair and faces.
+- The written tablet is not shown: its signs cannot be read surely from the one free photo, and none are invented.
 - Craft yards of flint, copper and shell, and the ovens' bread, are missing. The kiln's inside cannot be seen.
-- Chambers of the catacombs are dark mouths, not hollow; graves 731 and 6705 are not at a known place.
+- Only the chamber of the third kind of grave is hollow; that of the catacomb is closed, as it was after a burial. Graves 731 and 6705 are not at a known place.
 - Firelight does not pass from one room to the next, and people indoors are lit through a wall by the two nearest fires.
 - By night no one walks about.
 - Short flights of steps inside Building 1 and the House of the Stairs that lead to no known floor are left out; its other stairs reach the roof.
@@ -132,8 +136,8 @@ In `today`:
 - The Burnt Building is cleaner in ours than in c2016-01: its stumps there are torn, half buried and black in places. That c2016-01 shows it, and c2016-37 the residential area, is our judgement: the captions do not say.
 - The gullies lie where the satellite image shows pale lines; between these, and in depth, they are inferred; undercut banks are upright, not hollow (the ground is a height field). The highest point is 16.4 m, not 17.4 m.
 - Against c2016-11: our sky is bluer than its grey one; the photo's torn earth is more ragged; its foreground has more clods and footprints; crumbled holes in the court's walls are only colour in ours.
-- Fallen coat, holes and cracks of the walls are colour, without depth; where they are is ours. Not modelled: rubble at the foot of bare walls (c2016-18), heaps of sorted sherds (c2016-26, c2019-13), the test cut with stepped sides (c2019-23).
-- Seen from very near, the foot of a gully's bank shows the teeth of the mesh; the change of a wall's two sides shows as a line on strongly curved corners.
+- Fallen coat, holes and cracks of the walls are colour, without depth; where they are is ours. Not modelled: rubble at the foot of bare walls (c2016-18), the test cut with stepped sides (c2019-23).
+- The change of a wall's two sides shows as a line on strongly curved corners.
 - Night has not been compared with a night photo: none found yet.
 
 ## Frame time
@@ -151,6 +155,9 @@ and the near figures. Making the life takes 45 steps after the first picture, th
 
 Task 5 (today true to the photos), 23 Dec 2026, load 16-20, the build before it and the new one in turns in the same minutes, GPU at 2560x1600, least / quarter / median of 96 frames: set view of `today` 4.87 / 5.09 / 5.57 ms before, **4.48 / 4.70 / 5.12** now; `complete` before 6.36-6.63 least,
 now **5.96-6.19** (quarter 8.1 to 6.1-6.8): at the budget, still over it on a busy machine. By night: `today` 5.09 before, 4.69 now; `complete` 6.48 before, 5.75 now (least). Of the city's 6 ms, 2.7 are vertices, sky and the engine's own passes, 1.7 the ground's colours, 0.6 shadows.
+
+Task 6 (the city lived in), 23 Dec 2026, load 7-24, old and new build in turns in one browser, GPU at 2560x1600, least / median: set view of `complete` by day 6.23 / 7.63 ms before, **5.69 / 7.33** now; by night 5.97 / 6.45 before, **5.28 / 5.62** now; close to the people in the square 5.96 / 7.82, now 5.54 / 7.28; by the lake 6.56 / 6.86, now 6.38 / 6.69; in a lane 4.26, now 4.18.
+`today`: set view 4.61 / 4.86 before, **4.97 / 5.35** now; beside a gully 5.20 / 5.45, now **6.32 / 6.57** (nearly upright banks, clods): over the budget there. What helped: the ground drawn after the walls, tools and refuse only near by, larger tiles of ground.
 
 ## History of the place
 Founded about 3550 BC; largest about 2600-2450; shrunk to a few hectares after 2400; left by about 2000. Named for the layers of ash in it. Noted by travellers in the 19th century,

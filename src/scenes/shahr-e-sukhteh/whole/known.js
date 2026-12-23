@@ -14,4 +14,5 @@ move(PLAN.cq, CQ.dx, CQ.dz);
   for (const f of B.faces) { const a = [f[0], f[1]], b = [f[2], f[3]]; if (is(a, P) && is(b, E)) f[7] = 0; else if (is(a, Q) && is(b, E) && f[4] === 3) { f[2] = P[0]; f[3] = P[1]; } }
   B.lowtops[0][0][0] = B.lowtops[0][0][0].filter((p) => !is(p, E));
   for (const f of B.roofs) for (const k of ['whole', 'rim']) for (const g of f[k]) for (const r of g) { const i = r.findIndex((p, j) => is(p, Q) && is(r[(j + 1) % r.length], E)); if (i >= 0) r.splice(i + 1, 0, [...P]); } } }
+PLAN.b1.hearths = [[258.8, -476.1]];   // the horseshoe hearth in the middle of the central room, Space 5 (paper on Buildings 1 and 20, p. 36, fig. 3)
 export const WHOLE = PLAN;

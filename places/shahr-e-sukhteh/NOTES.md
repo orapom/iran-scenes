@@ -42,6 +42,11 @@ Drawings of all ten: V2 p. 77 fig. 6, U pp. 61-67. Bodies lie on the side with d
 Ten types: simple pit; pit parted by a brick wall; pseudo-catacomb; catacomb; brick rectangle; brick square; two-walled; round; round with
 a blocked door; pithos (paper S fig. 9). Pits with a brick wall about 1 m wide and 20-40 vessels: paper C fig. 10.
 
+Laid in for the scene (U pp. 62-70; V3 pp. 32-60), task 6: every body wholly wrapped, crouched on its side, no fixed direction; things from 2 in a simple pit to 22 in the round grave (real rich ones 20-60 and more). Grave 731 held a man of 25-30 years and 61 things, among them baskets, a wooden spoon, grape remains, a seal, bird bones, a game board. How many things lie in each of our ten, and where, is ours. The pithos stays closed, nothing is shown of the newborn's burial.
+
+## Water pipes
+Clay pipes 1 m long, 17.6 cm wide at one end and 13.9 cm at the other, pushed into each other, on a bed of soft earth, without bitumen, under a coat of mud of about 8 cm; pieces up to 7 m long; they ran from the higher eastern parts westwards to an oval basin at the centre of the hill; middle to late 3rd millennium BC (U pp. 72-73). Whether they brought or took away water the text does not settle: it speaks of a water and sewage system. Not given: the course, the size of the basin, the place of the pieces. Ours: basin 3.0 x 2.0 m inside its rim, 0.36 m high, at 339.5, -263.2; course along the street from 620, -202 (ground about 16 m) down to 12.2 m; clean water; that a stretch is being coated anew.
+
 ## Finds
 | Find | Facts | Source |
 |---|---|---|
@@ -92,6 +97,8 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Men | no figure shows clothing: a short wrap, a plain long shirt are **inferred** | - |
 | Our women's dress reaches the ankle, not the knee | the shared people library has no shorter one yet (wish in PROGRESS.md) | - |
 
+Task 6: women's dress now ends just below the knee as on the bronze woman (U p. 106); a part of the women and a few men wear a cloth with a fringe over one shoulder, men at work a short wrap. That dress was draped and fringed here is our reading of cloth remains with fringes; who wears what is ours.
+
 ## Animals
 | Fact | Value | Source |
 |---|---|---|
@@ -110,6 +117,19 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Beads | lapis, turquoise, agate, carnelian; in grave 2701 five jasper drill heads, two flint blades, stone chips | U p. 110 |
 | Wood, reed | combs, unfinished pieces, a ruler, hooks (Building 1); mats, baskets, rope in graves and Workshop 1 | building 1 paper p. 40; V3 pp. 554-570 |
 | Forms of kiln, loom, bow drill; the exact spots | ours (D) | - |
+
+## Inside the buildings (task 6)
+- **Building 20** (V3 pp. 113-117): walls white, the doorways red ochre with white over it; Space 4 hearth 113 x 115 cm without ash; Space 5 hearth 116 x 120 x 20 cm with much ash, stairs in its south-west corner; Space 3 animal bones; Space 6 a store; Space 7 a large buff jar; Space 12 bins, figurines, tokens.
+- **Building 33** (V3 pp. 160-190): kitchens L.36 + 43, cooking L.33 + 37, stores L.68, 80, 81, 94, 120, court L.19, open court L.119 with a silo of 1.80 m, an oven of 1.81 m, a basin of 1.20 x 1.70 m; mats in L.92; two sunk bowls in L.107, taken for a place for goats and hens and for slaughter.
+- **Building 1**: textile workshop with triangular clay cakes, combs, bone tools.
+- **Ours:** where in a room a thing stands, which coat of mud a room has, how far soot and wear go. The houses' coats differ by age.
+
+## Daily life (task 6)
+- Food and refuse (U pp. 128-130; V3 pp. 182-183, 554-570): fish of 11-30 cm, nets, hooks, baskets; cattle, sheep, goats; dung as fuel; ash, bones, sherds and seeds in thick layers between the houses.
+- Ours: fishers' place at 58.5, -460, pen with a butcher at 153, -436, each heap of ash and dung, who cooks, eats, spins and grinds where.
+
+## The houses not dug (task 6)
+Rooms on one to four sides of a court, now and then in two rows; smaller rooms and stores 1.5-2.5 m wide; stairs of about 80 cm; walls shared between neighbours (U pp. 34-50; V3 p. 170). Ours: five kinds of plan by a throw of the dice, lower yard walls of 1.6-2.35 m on sides without rooms, which house leans on which.
 
 ## The finds as built
 | Find | Facts used | Source | Ours |

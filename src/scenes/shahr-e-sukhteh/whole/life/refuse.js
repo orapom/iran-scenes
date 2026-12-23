@@ -1,0 +1,25 @@
+// What people and animals leave in the lanes: ash from the hearths with sherds and bones in it, cattle dung, some of it patted into cakes that dry against a wall for the
+// fire, straw. The city's rubbish lies between and in its houses, metres deep: ash, bones, sherds, seeds, dung as fuel (nomination file pp. 128-130; report 3, pp. 182-183, 554-570).
+// Where each heap lies is ours; clear of the middle of the way, so that nobody walks through one.
+import { Group, Mesh, MeshLambertMaterial } from 'three';
+import { Stuff, hash, lin } from '../mesh.js';
+export const meta = { id: 'shahr-e-sukhteh/refuse', name: { fa: 'خاکستر، استخوان و تپاله', en: 'Ash, bones and dung' }, kind: 'prop', place: 'shahr-e-sukhteh', made: 'code', size: { w: 1.4, d: 1, h: 0.25 }, sources: ['places/shahr-e-sukhteh/NOTES.md#daily-life-task-6'], budget: { tris: 900 } };
+const ASH = lin([152, 144, 133]), CHAR = lin([104, 96, 88]), BONE = lin([222, 210, 186]), SHERD = [[202, 178, 138], [182, 137, 106], [158, 140, 112]].map(lin), DUNG = lin([92, 74, 54]), DRY = lin([132, 110, 80]), STRAW = lin([204, 180, 128]);
+// a flat-lying bit; H: the ground's height
+const bit = (S, H, x, z, up, a, w, d, col) => { const c = Math.cos(a), s = Math.sin(a), y = H(x, z) + up; S.board(x, y, z, w, 0.012, d, a, col, 0.95, 0.25); void c; void s; };
+export function heap(S, H, x, z, r, seed) {   // ash, thrown out day after day: low, spread, darker where it is fresh
+  const N = 16, o = S.n, h = r * 0.24, ring = [1, 0.72, 0.4, 0]; ring.forEach((q, j) => { for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, e = 1 + 0.16 * Math.sin(a * 2 + seed) + 0.1 * Math.sin(a * 3 + seed * 1.7) + 0.05 * Math.sin(a * 7 + seed * 3), X = x + Math.cos(a) * r * q * e, Z = z + Math.sin(a) * r * q * e, g = [0.006, 0.5, 0.88, 1][j] * h; S.v(X, H(X, Z) + g, Z, Math.cos(a) * 0.35, 0.93, Math.sin(a) * 0.35, 0.26 + 0.2 * Math.abs(X * 0.7 % 1), 0.1 + 0.8 * Math.abs(Z * 0.7 % 1), j > 1 && hash(seed, i % 5) < 0.6 ? CHAR : ASH, 0.86 + 0.26 * hash(i % N, j + seed)); } });
+  for (let j = 0; j < 3; j++) for (let i = 0; i < N; i++) { const q = o + j * (N + 1) + i, p = q + N + 1; S.I.push(q, p, q + 1, q + 1, p, p + 1); }
+  for (let i = 0; i < 18; i++) { const a = hash(i, seed) * 6.283, q = Math.sqrt(hash(i, seed + 3)) * 1.15, up = h * Math.max(0, 1 - q) * 0.95 + 0.006, w = 0.04 + 0.06 * hash(i, seed + 5); bit(S, H, x + Math.cos(a) * r * q, z + Math.sin(a) * r * q, up, a * 2.3, w, i % 4 ? w * 0.7 : 0.018, i % 4 ? SHERD[i % 3] : BONE); }
+}
+export function dung(S, H, x, z, k = 1) { S.lathe(x, H(x, z) - 0.004, z, [[0.13 * k, 0], [0.12 * k, 0.02], [0.08 * k, 0.03], [0.05 * k, 0.045], [0.005, 0.05]], hash(x, z) < 0.5 ? DUNG : DRY, 1, { sides: 9, tile: 0.25, wob: 0.09 }); }
+export function straw(S, H, x, z, r, n) { for (let i = 0; i < n; i++) { const a = hash(i, x) * 6.283, q = Math.sqrt(hash(i, z)) * r; bit(S, H, x + Math.cos(a) * q, z + Math.sin(a) * q, 0.005, a * 5, 0.1 + 0.1 * hash(i, 3), 0.006, STRAW); } }
+// WAYS: the streets; over(x, z, m): is there a building within m
+export function* refuse(H, ways, over, mat, keep) {
+  const P = new Map(), C = 48, g0 = new Group(); let n = 0; for (const [k, s] of ways.entries()) for (let i = 1; i < s.p.length; i++) { const [a, b] = s.p[i - 1], [c, d] = s.p[i], L = Math.hypot(c - a, d - b), ux = (c - a) / L, uz = (d - b) / L; for (let q = 3; q < L; q += 5.5) { const h = (j) => hash(k * 57 + i * 13 + q, j + 70), g = h(1) < 0.5 ? 1 : -1, t = q + h(2) * 3, at = (o) => [a + ux * t - uz * o, b + uz * t + ux * o]; if (Math.hypot(at(0)[0] - 262, at(0)[1] + 450) < 24) continue;
+    // out from the middle to the foot of the wall
+    let o = s.w / 2 - 0.4; while (o < s.w / 2 + 1.2 && !over(...at(g * (o + 0.5)), 0.1)) o += 0.15; const [x, z] = at(g * o), f = h(3); if (keep(x, z) || over(x, z, 0.05)) continue; const key = Math.floor(x / C) + ',' + Math.floor(z / C); if (!P.has(key)) P.set(key, new Stuff()); const S = P.get(key); if (f < 0.34) heap(S, H, x, z, 0.4 + 0.3 * h(4), h(5) * 40); else if (f < 0.5) for (let e = 0; e < 1 + h(6) * 3; e++) { const p = at((h(7 + e) - 0.5) * s.w * 0.9); if (!keep(...p) && !over(...p, 0.15)) dung(S, H, ...p, 0.8 + 0.5 * h(e)); } else if (f < 0.68) straw(S, H, x, z, 0.8, 26); else if (f < 0.76) for (let e = 0; e < 14; e++) { const p = [x + ux * (e % 5 - 2) * 0.27, z + uz * (e % 5 - 2) * 0.27]; dung(S, H, p[0] - uz * g * -0.13 * Math.floor(e / 5), p[1] + ux * g * -0.13 * Math.floor(e / 5), 0.8); } } if (++n % 4 === 0) yield; }
+  for (const [k, S] of P) { const m = new Mesh(S.geometry(), mat), [i, j] = k.split(',').map(Number); m.receiveShadow = true; m.name = 'refuse'; m.userData.at = [(i + 0.5) * C, (j + 0.5) * C]; g0.add(m); }
+  g0.name = 'refuse'; g0.userData.follow = (p) => { for (const m of g0.children) m.visible = Math.hypot(m.userData.at[0] - p.x, m.userData.at[1] - p.z, p.y - 12) < 92; }; return g0;
+}
+export function build() { const S = new Stuff(); heap(S, () => 0, 0, 0, 0.6, 3); dung(S, () => 0, 1, 0); straw(S, () => 0, 1.6, 0, 0.5, 24); return new Mesh(S.geometry(), new MeshLambertMaterial({ vertexColors: true })); }

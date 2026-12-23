@@ -26,8 +26,9 @@ function* build(ctx) {
 
   const mat = yield* groundMaterial({ phone, fresh: whole }); lap('material'); yield;
   const fields = [], OLD = whole ? plan() : null; if (!whole) for (const a of AREAS) { fields.push(yield* makeField(a, era)); yield; } lap('fields'); if (whole) yield;
-  const G = whole ? OLD.G : makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : whole ? { split: 0.85, fine: 2 } : {});
+  const G = whole ? OLD.G : makeGround(fields), land = makeTerrain(G, mat, phone ? { split: 0.9, fine: 2.2 } : whole ? { split: 0.7, fine: 1.6 } : {});
   const yaw = MathUtils.degToRad(VIEW.yaw), eye = new Vector3(VIEW.x, VIEW.y, VIEW.z), dir = new Vector3(Math.sin(yaw), 0, -Math.cos(yaw)), look = eye.clone().addScaledVector(dir, 100); look.y -= Math.tan(MathUtils.degToRad(phone ? 7.5 : VIEW.pitch)) * 100;
+  if (whole) land.group.renderOrder = 1;   // (the ground after what stands on it: what is hidden behind the walls is not worked out for nothing)
   scene.add(land.group); land.group.updateMatrixWorld();
   for (let i = 0; i < 60; i++) { land.update(eye, 45); if (!land.group.userData.busy) break; yield; } lap('land');
   if (!whole) { scene.add(stairs(plans, mat, 1), hearths(plans, G, mat)); yield; scene.add(plants(G)); yield; } const SH = sherds(G, { count: phone ? 1200 : 2800, old: whole }); scene.add(SH.group); SH.follow(eye); yield;
@@ -35,10 +36,11 @@ function* build(ctx) {
 
   // the sun, by night the moon: shadows round the visitor, drawn again only when they have moved or the light has turned
   const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), dirL = new Vector3(), STARS = new Vector3(-0.62, 0.66, 0.43).normalize(); let dark = 0;   // (STARS: in the old city a night without a moon is lit softly from the south-west, so that walls keep their shape: ours)
-  let R = 0, stale = true;
+  let R = 0, stale = true, moon = null;
   sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.bias = whole ? -0.00006 : -0.0003; sun.shadow.normalBias = 0.04; sun.target.position.set(1e6, 0, 0); scene.add(sun, sun.target); sun.position.set(1e6, 900, 300);
   function aim(cam) {
     const up = Math.max(0, cam.position.y - G.height(cam.position.x, cam.position.z)), r = up > 45 ? 190 : up > 12 ? 90 : 42, k = r * 0.3; dirL.copy(sun.position).sub(sun.target.position).normalize(); if (dark > 0) dirL.copy(STARS); cam.getWorldDirection(dir);
+    if (moon) { const q = 1 - 0.38 * MathUtils.smoothstep(up, 15, 70); sun.intensity = moon[0] * q; lights.hemi.intensity = moon[1] * q; }   // (from the air at night the eye is not at home in the dark lanes: the whole lies darker)
     const x = Math.round((cam.position.x + dir.x * r * 0.55) / k) * k, z = Math.round((cam.position.z + dir.z * r * 0.55) / k) * k, moved = r !== R || x !== sun.target.position.x || z !== sun.target.position.z;
     if (moved) { const s = sun.shadow.camera; R = r; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 1200; s.updateProjectionMatrix(); sun.target.position.set(x, G.height(x, z), z); }
     sun.position.copy(sun.target.position).addScaledVector(dirL, 600); if (moved || stale || dirL.distanceToSquared(last) > 4e-6) { last.copy(dirL); stale = false; sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
@@ -61,7 +63,7 @@ function* build(ctx) {
       LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night);
       if (whole) {   // a night with a clear direction: one side in the moon, the other in the dark, where fires show
         const up = sky ? sky.moonAlt > 2 : true, m = up ? 0.55 + 0.45 * Math.min(1, (sky?.moonlight ?? 1) * 2) : 0.4; dark = night > 0.5 && !up ? 1 : 0;
-        sun.intensity = MathUtils.lerp(2.75, 3.3 * m, night); lights.hemi.intensity = MathUtils.lerp(1.95, 0.95, night); LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night).multiplyScalar(1 - 0.6 * night);
+        sun.intensity = MathUtils.lerp(2.75, 2.8 * m, night); lights.hemi.intensity = MathUtils.lerp(1.95, 0.85, night); moon = night > 0.5 ? [sun.intensity, lights.hemi.intensity] : null; LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night).multiplyScalar(1 - 0.6 * night);
       }
       NOW.applyColors(col, night, sky, sun);
     },

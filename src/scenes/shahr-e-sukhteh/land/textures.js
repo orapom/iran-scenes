@@ -21,6 +21,16 @@ export function plaster(S = 512) {
   dot(46, 1.4, 2.8, 'rgba(84,66,48,0.8)', 'rgba(255,255,255,0.8)');
   return pack(A, B, S);
 }
+// 2.17 m square: mud laid on with the hand in sweeps of a forearm's length, the fingers' grooves side by side, each sweep over the last (the old city's walls)
+export function strokes(S = 512) {
+  const r = rng(907), A = canvas(S), B = canvas(S), z = S / 512; for (const g of [A, B]) { g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); g.lineCap = 'round'; }
+  for (let i = 0; i < 760; i++) {
+    const x = r() * S, y = r() * S, R = (70 + r() * 150) * z, a0 = (r() < 0.7 ? -1.57 : 1.57) + (r() - 0.5) * 1.1, da = (0.22 + r() * 0.3) * (110 * z / R + 0.35), w = 3.6 * z, k = r(), up = k > 0.5, cx = x - Math.cos(a0) * R, cy = y - Math.sin(a0) * R;
+    wrap(S, cx, cy, R + 60 * z, (u, v) => { A.lineWidth = 19 * z; A.strokeStyle = up ? `rgba(168,160,150,${0.1 + r() * 0.12})` : `rgba(84,78,70,${0.08 + r() * 0.1})`; A.beginPath(); A.arc(u, v, R, a0 - da, a0 + da); A.stroke(); B.lineWidth = 20 * z; B.strokeStyle = `rgba(${up ? 170 : 105},0,0,0.35)`.replace(/(\d+),0,0/, '$1,$1,$1'); B.beginPath(); B.arc(u, v, R, a0 - da, a0 + da); B.stroke();
+      for (let f = -2; f < 3; f++) { if (r() < 0.42) continue; const q = R + (f + r() * 0.8 - 0.4) * w * 1.15, e = da * (0.35 + 0.6 * r()); A.lineWidth = 1.25 * z; A.strokeStyle = 'rgba(62,52,42,0.26)'; A.beginPath(); A.arc(u, v, q, a0 - e, a0 + e); A.stroke(); A.strokeStyle = 'rgba(214,204,188,0.2)'; A.beginPath(); A.arc(u, v, q + 1.5 * z, a0 - e, a0 + e); A.stroke(); B.lineWidth = 1.7 * z; B.strokeStyle = 'rgba(40,40,40,0.5)'; B.beginPath(); B.arc(u, v, q, a0 - e, a0 + e); B.stroke(); B.strokeStyle = 'rgba(220,220,220,0.4)'; B.beginPath(); B.arc(u, v, q + 1.9 * z, a0 - e, a0 + e); B.stroke(); } });
+  }
+  return pack(A, B, S);
+}
 // 1.4 m square: trodden silt of the floors: crumbs, clods, dark specks, bits of straw (photos c2016-11, -12)
 export function soil(S = 512) {
   const r = rng(57), z = S / 512, A = canvas(S), B = canvas(S), n = noise2(23, 64), m = noise2(29, 32), a = A.createImageData(S, S), b = B.createImageData(S, S);

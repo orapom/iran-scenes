@@ -1,7 +1,7 @@
 // The ground as it stands: the land with the digs, the tracks and the washes on it. `height` for walking and for whatever
 // stands on it; `sample` also gives what the surface is made of, for the drawn mesh (terrain.js, material.js).
 import { height as land } from './height.js';
-import { gullies } from './gullies.js';
+import { deepIn, gullies } from './gullies.js';
 import { inField, read, shape } from '../dig/field.js';
 import { noise2 } from '../../../tex.js';
 import { WAYS } from '../plan/ways.js';
@@ -24,7 +24,7 @@ export function makeGround(fields) {
   // the parts of the ground that touch a box: a reader for that box only (a tile of the mesh asks for thousands of points)
   function reader(x0, z0, x1, z1, res = 0) {
     const F = fields.filter((f) => f.x1 > x0 && f.x0 < x1 && f.z1 > z0 && f.z0 < z1), S = SEGS(x0, z0, x1, z1), HS = near(HP, x0, z0, x1, z1), FS = near(FT, x0, z0, x1, z1), PS = near(PD, x0, z0, x1, z1), cut = gullies(x0, z0, x1, z1, res);
-    return (x, z, full) => {
+    const rd = (x, z, full) => {
       let y = land(x, z, res), track = 9, road = 99, lump = 0, pad = 0; const o = out;
       for (const s of S) { const d = dist(s, x, z) - s.w; if (s.k === 1) { if (d < track) track = d; } else if (d < road) road = d; }
       if (res < 5 && y > 1.4) {   // hummocks, a dozen metres wide, away from what was dug or levelled (photo c2016-19)
@@ -45,9 +45,12 @@ export function makeGround(fields) {
       }
       y += lump; o.y = y; return full ? o : y;
     };
+    rd.edge = cut && res && res < 0.2 ? cut : null;
+    rd.wall = F.length && res && res < 0.2 ? (x, z) => { for (const f of F) if (inField(f, x, z) && read(f, 'mix', x, z) > 0.95 && read(f, 'top', x, z) > read(f, 'floor', x, z) + 0.2) return read(f, 'd', x, z); return 9; } : null; return rd;   // metres into a wall
   }
   // walking: the reader of the 16 m square one stands in is kept
   const cache = new Map();
   const height = (x, z) => { const i = Math.floor(x / 16), j = Math.floor(z / 16), k = i * 65536 + j; let r = cache.get(k); if (!r) { if (cache.size > 400) cache.clear(); cache.set(k, r = reader(i * 16, j * 16, i * 16 + 16, j * 16 + 16)); } return r(x, z); };
-  return { height, reader, fields };
+  const deep = new Map(), gully = (x, z, s) => { const k = x + ',' + z; let v = deep.get(k); if (v === undefined) deep.set(k, v = deepIn(x, z, s, 0.5)); return v; };   // (asked for squares of 6 m)
+  return { height, reader, fields, gully };
 }

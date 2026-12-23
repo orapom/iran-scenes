@@ -14,8 +14,15 @@ function fine(M, a, s, at) {
   for (const i of T) M.I.push(i);
 }
 export class Mud {
-  constructor() { this.P = []; this.N = []; this.S = []; this.L = []; this.G = []; this.I = []; this.n = 0; this.tone = 0.5; this.coat = 1; this.room = null; }   // coat: 1 plaster, 0 bare earth; room: the light of the room being built (light-in.js), read at every corner
-  v(x, y, z, a, b, c, ao, coat = this.coat, raw = this.tone) { this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.S.push(coat * 255, 0, raw * 255, 0); const R = this.room; this.L.push(Math.min(255, (R?.day ? Math.max(0.12, ao * R.day(x, y, z, a, b, c)) : ao) * 255), 0); this.G.push(R?.fire ? Math.min(255, R.fire(x, y, z, a, b, c) * 127) : 0); return this.n++; }
+  constructor() { this.P = []; this.N = []; this.S = []; this.L = []; this.G = []; this.I = []; this.n = 0; this.tone = 0.5; this.coat = 1; this.fin = 0; this.room = null; }   // coat: 1 plaster, 0 bare earth; room: the light of the room being built (light-in.js), read at every corner
+  v(x, y, z, a, b, c, ao, coat = this.coat, raw = this.tone) { this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.S.push(coat * 255, this.fin * 255, raw * 255, 0); const R = this.room; this.L.push(Math.min(255, (R?.day ? Math.max(0.12, ao * R.day(x, y, z, a, b, c)) : ao) * 255), R?.soot ? R.soot(x, y, z, b) * 255 : 0); this.G.push(R?.fire ? Math.min(255, R.fire(x, y, z, a, b, c) * 127) : 0); return this.n++; }
+  soot(v) { this.L[this.n * 2 - 1] = Math.max(this.L[this.n * 2 - 1], v * 255); }   // on the corner made last
+  // where a wall meets the floor the coat runs round in a curve, wider here and narrower there
+  cove(ax, az, bx, bz, y, r = 0.06) {
+    const L = Math.hypot(bx - ax, bz - az); if (L < 0.3) return; const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, n = Math.max(1, Math.round(L / 0.6)), o = this.n;
+    for (let i = 0; i <= n; i++) { const t = i / n * L, e = i === 0 || i === n ? 0.012 : 0, x = ax + ux * t, z = az + uz * t, k = r * (0.65 + 0.7 * hash(Math.round(x * 3), Math.round(z * 3))); for (const [u, h, up, c] of [[0.006, 1.3, 0.1, 1], [0.35, 0.4, 0.7, 0.85], [1.4, 0.02, 0.98, 0.42]]) this.v(x + nx * (u * k + e), y + h * k, z + nz * (u * k + e), nx * (1 - up * up) ** 0.5, up, nz * (1 - up * up) ** 0.5, 0.97, c, c < 0.5 ? 0.9 : this.tone); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const q = o + i * 3 + j; this.I.push(q + 1, q, q + 3, q + 1, q + 3, q + 4); }
+  }
   quad(a, b, c, d) { this.I.push(a, b, c, a, c, d); }
   // an upright face from a to b (seen from its right hand side going a -> b, x east, z south), from y0 to y1
   wall(ax, az, bx, bz, y0, y1, { ao = 1, foot = 0.75, fine = true, round = true, top = ao, ma = null, mb = null, gy = null, lit = null, rows = null } = {}) {
@@ -49,7 +56,7 @@ export const toneOf = (seed) => { const v = Math.abs(seed * 0.6180339) % 1; retu
 const V = new Vector3(), M3 = new Matrix3();
 export class Stuff {
   constructor() { this.shade = new Shade(); this.P = []; this.N = []; this.U = []; this.C = []; this.G = []; this.I = []; this.n = 0; this.room = null; }
-  v(x, y, z, a, b, c, u, w, col, l = 1) { const R = this.room; if (R?.day) l *= R.day(x, y, z, a, b, c); this.G.push(R?.fire ? Math.min(255, R.fire(x, y, z, a, b, c) * 127) : 0); this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.U.push(u, w); this.C.push(Math.min(255, col[0] * l), Math.min(255, col[1] * l), Math.min(255, col[2] * l)); return this.n++; }
+  v(x, y, z, a, b, c, u, w, col, l = 1) { const R = this.room; if (R?.day) l *= R.day(x, y, z, a, b, c); if (R?.soot && b < -0.4) l *= 1 - 0.6 * R.soot(x, y, z, 0); this.G.push(R?.fire ? Math.min(255, R.fire(x, y, z, a, b, c) * 127) : 0); this.P.push(x, y, z); this.N.push(a * 127, b * 127, c * 127); this.U.push(u, w); this.C.push(Math.min(255, col[0] * l), Math.min(255, col[1] * l), Math.min(255, col[2] * l)); return this.n++; }
   // a round pole from a to b; caps where asked
   pole(a, b, r, col, l = 1, { sides = 6, r2 = r, cap = 0, tile = 0 } = {}) {
     const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d) || 1, e = d.map((v) => v / L), q = Math.abs(e[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]; let s = [e[1] * q[2] - e[2] * q[1], e[2] * q[0] - e[0] * q[2], e[0] * q[1] - e[1] * q[0]]; const k = Math.hypot(...s); s = s.map((v) => v / k); const t = [e[1] * s[2] - e[2] * s[1], e[2] * s[0] - e[0] * s[2], e[0] * s[1] - e[1] * s[0]], o = this.n;
