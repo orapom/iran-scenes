@@ -66,7 +66,7 @@ lights (along the road E and SE, N of the river, at the museum). No reference ph
 `today` and `complete` (`?era=complete`, ~270, the reign of Shapur I). The Temple of Anahita (whole
 walls and gables, intact double-bull capitals, a flooded court) and the palace (whole walls, vaults, the dome, painted
 niche frames, mosaic borders) change between them (evidence in SOURCES.md, reasoning in NOTES.md). The columns stand
-whole in an open square (the rooms round them are of Islamic times and do not stand in 270; what stood there is unknown), and the ruin field gives way to the walled city: streets, houses, gardens, wall and gates (what is known and what is assumed: NOTES.md, "The complete city").
+whole in an open square. **The half-ruined rooms round them today are of the Islamic period**, built later and on average some 2 m higher than the level of the columns, so they do not stand in 270 (P1, P2 in SOURCES.md). **What stood there in 270 is unknown**: the bare square and its size are our assumption, not a finding (دیوارهای نیمه‌ویران پیرامون ستون‌ها از دورهٔ اسلامی‌اند و در سال ۲۷۰ نبوده‌اند؛ آنچه در آن سال آنجا بود ناشناخته است), and the ruin field gives way to the walled city: streets, houses, gardens, wall and gates (what is known and what is assumed: NOTES.md, "The complete city").
 
 ## Known gaps
 - River and city edge (city-outline pass 1): the bank tidier than P1's photo, the water flat from afar; the field's wall traces, mounds, pits and trenches, the house in the bend and the ancient bridge missing; today's ditches SE and SW not cut; the river's course in 270 unknown, today's is shown; the houses of the N and W cannot be entered.

@@ -4,6 +4,10 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: What is known of the ground round the columns (map and README)
+The map entries and the README now say plainly, in Persian and English, that the walls seen there today are of the Islamic period and that what stood
+there in 270 is unknown; the open square is an assumption. Nothing in the picture changed. Reviewed by the orchestrating session. Left: the ground of 270 should read as a crossing of streets.
+
 ## 2026-12-23: The madrasa, the arched postern, the block building and the laid-out blocks (palace-neighbours, pass 1)
 Four things round the palace were missing or a mere gap in a wall.
 - **Madrasa (today only):** on its true, slightly crooked outline: outer walls of laid rubble with four round corner buttresses, lime-coated stumps of the rooms, eight ribbed globe bases on arched plinths, flagstones, well hole, board. It is of Islamic times, so it is not in 270.

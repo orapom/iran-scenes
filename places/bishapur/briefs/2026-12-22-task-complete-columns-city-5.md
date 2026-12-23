@@ -74,7 +74,7 @@ Frame cost of the whole scene < 6 ms target (log it); start-up < 1.5 s; no conso
 
 CHECKOUT (from 22 Dec 2026): you run in ~/p/iran-scenes/.work/bishapur-wt, Bishapur's own checkout, brought to the latest
 origin/main before each pass, so src/lib/, the site map and explore mode are the published ones. Wherever a brief says
-/Users/moparo/p/iran-scenes or "the repo", use this checkout; never write in the main clone. Do not commit or push:
+~/p/iran-scenes or "the repo", use this checkout; never write in the main clone. Do not commit or push:
 the driver does. Only src/scenes/bishapur.js, src/scenes/bishapur/ and places/bishapur/ are kept and published.
 If the end of ~/p/iran-scenes-work/bishapur/DRIVER.log says "not published" or "build failed", fix the cause first: the live
 site is then behind the checkout.
