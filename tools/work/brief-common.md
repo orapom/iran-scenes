@@ -95,3 +95,5 @@ has these is not DONE.
 ## Report back (short, as your final message and in PROGRESS.md)
 What you changed/built, frame cost (ms) day and night, start-up time, which reference photos you matched, and what
 still differs from reality. Stop your server when done (kill the background process).
+
+Never `pkill -f <words>` or `killall`: it also stops every other session's worker whose task text holds those words (23 Dec 2026: Nazar Garden's builder, twice). Stop only what you started, by its process id: `cmd & P=$!` ... `kill $P`. Start a worker with "Read <task file> and carry it out", not with the whole task in the command.

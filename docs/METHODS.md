@@ -22,6 +22,7 @@ Five passes missed whole courts because the list of parts came from articles and
 - Before building (and once now for scenes under way): number every court, building, street and open ground inside the place and about 100 m
   round it on the satellite picture and OSM; one row each in the parts list and on the map, "unknown" allowed. It takes a few minutes.
 - Show the numbered picture to the owner in the next report with one question: what is missing? Go on building meanwhile.
+- Never `pkill -f <words>` or `killall`: it also stops every other session's worker whose task text holds those words (23 Dec 2026: Nazar Garden's builder, twice). Stop only what you started, by its process id: `cmd & P=$!` ... `kill $P`. Start a worker with "Read <task file> and carry it out", not with the whole task in the command.
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
 - Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
   side no review view looked at.
