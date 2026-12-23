@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the Halal-Haram Hole, the valley upstream, the ruin (first part of pass 7)
+- **Halal-Haram Hole, new** (owner's wish): the narrow way through the west jamb of the big cave's mouth in its real shape, after a clip of somebody passing through it and `cave.jpg`: bright slanting lens, dark groove, bend, worn
+  edges, pale recess with moss outside. One can walk through it both ways; on the map by name with a jump. Its place is our reading of photos (NOTES.md, "Halal-Haram Hole"). Left: the photo's crust is rougher and redder.
+- **Upstream valley, hollow above the slot, ruined enclosure, new:** the gorge goes on beyond the bend; its rock is fetched when somebody comes near.
+- **Opening view:** no more hole and splinter in the slab, the hanging tooth nearly gone, herbs laid along the photo's lines of sight, the twin cave's right mouth wider.
+- **Also:** seam and tongue over the big cave's mouth gone; geese swim instead of lying in a flying pose; Salman Park's play group and benches; Abshar Street, a hall on it and the house in the yard.
+- **Flags:** all reference photos looked through again, no flag in any of them, none built.
+- **Checked:** opening view day, night, phone; hole day and night; five places upstream; walk through the hole with real keys; map check and console clean. **Left:** speed (about 6.9 ms by day against the goal of 6), a full round of the upstream ways.
+
 ## 2026-12-23: the visitors' account (`about.js`)
 - New page `tang-e-tikab/about/`, Persian and English: what the place is, what rests on evidence, what is assumed, what is missing, and the story of the Halal-Haram Hole with its sources.
 - **Left:** its lists of what is missing change when the hole's real passage and the upstream valley go live.

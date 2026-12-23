@@ -15,7 +15,16 @@ await MeshoptDecoder.ready;
 const bytes = (b64) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64); const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
 
 export function build(ctx) {
-  const g = new Group(), mat = rockMaterial(ctx), D = bytes(DATA), chunks = []; let o = 0;
+  const g = new Group(), mat = rockMaterial(ctx), chunks = []; unpack({ DATA, TABLE, Q, OFF, CHUNK }, mat, g, chunks);
+  if (!ctx.standalone) { const n = nearRock(ctx, chunks, innerWidth / Math.max(1, innerHeight) < 0.8); g.add(n); }
+  // the valley upstream is a file of its own, fetched when somebody walks up the slot or flies high; until then the coarse land stands there (land.js)
+  let asked = false; const up = new Group(); up.name = 'rock-up'; g.add(up); const fetchUp = () => { asked = true; return import('./rock-up-data.js').then((B) => { unpack(B, mat, up, chunks); g.userData.upPlants = places(B); up.userData.ready = true; }, () => { asked = false; }); };
+  g.userData.loadUp = fetchUp;
+  g.userData.update = (t, dt, cam) => { const p = cam.position; if (!asked && ((p.x > 150 && p.z < 60) || p.y > 88)) fetchUp(); up.visible = p.x > 120 || p.y > 62; };
+  return g;
+}
+export function unpack({ DATA, TABLE, Q, OFF, CHUNK }, mat, g, chunks) {
+  const D = bytes(DATA); let o = 0;
   for (const [x, z, nv, ni, bv, bi] of TABLE) {
     const V = new Uint8Array(nv * 12), I = new Uint8Array(ni * 4);
     MeshoptDecoder.decodeVertexBuffer(V, nv, 12, D.subarray(o, o + bv)); o += bv; MeshoptDecoder.decodeIndexBuffer(I, ni, 4, D.subarray(o, o + bi)); o += bi;
@@ -29,12 +38,11 @@ export function build(ctx) {
     const m = new Mesh(geo, mat); m.position.set(x + CHUNK / 2, 0, z + CHUNK / 2);   // at its middle, so near ones are drawn first
     m.castShadow = m.receiveShadow = true; m.userData.chunk = [x, z]; g.add(m); chunks.push({ mesh: m, x: m.position.x, z: m.position.z, P, N: new Int8Array(V.buffer, 8), A: V, I: geo.index.array });
   }
-  if (!ctx.standalone) { const n = nearRock(ctx, chunks, innerWidth / Math.max(1, innerHeight) < 0.8); g.add(n); }
-  return g;
 }
 
 // the wild plants' places on it: [x, y, z, kind 0 grass 1 herb 2 cushion, chance 0..1]
-export function plantPlaces() {
+export const plantPlaces = () => places({ PLANTS, Q, OFF });
+function places({ PLANTS, Q, OFF }) {
   const B = bytes(PLANTS), v = new DataView(B.buffer), out = [];
   for (let i = 0; i < B.length; i += 8) out.push([(v.getInt16(i, true) + 32768) / Q + OFF[0], (v.getInt16(i + 2, true) + 32768) / Q + OFF[1], (v.getInt16(i + 4, true) + 32768) / Q + OFF[2], B[i + 6], B[i + 7] / 255]);
   return out;

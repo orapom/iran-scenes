@@ -21,9 +21,9 @@ export function build(ctx) {
     const R = (i) => h01(k, i, 9); let N = CUT[k];
     if (!N) { N = [[1, 0.1, 0, 1], [-1, 0.22, 0.05, 1], [0, 1, 0.08, 1], [0, -1, 0, 1], [0.1, 0.12, 1, 1], [-0.12, -0.1, -1, 1]]; for (let i = 0; i < 7; i++) { const a = R(i) * 6.28, y = R(i + 20) * 1.5 - 0.5; N.push([Math.cos(a), y, Math.sin(a), 0.86 + R(i + 40) * 0.26]); } }
     N = N.map((n) => { const l = Math.hypot(n[0], n[1], n[2]); return [n[0] / l, n[1] / l, n[2] / l, n[3]]; });
-    const geo = mergeVertices(new IcosahedronGeometry(1, k < 2 ? 30 : 14).deleteAttribute('uv').deleteAttribute('normal')), P = geo.attributes.position, sky = new Float32Array(P.count * 2), up = new Float32Array(P.count), y0 = groundY(b[0], b[1]) + b[4] * 0.62;
+    const geo = mergeVertices(new IcosahedronGeometry(1, k < 2 ? 18 : 9).deleteAttribute('uv').deleteAttribute('normal')), P = geo.attributes.position, sky = new Float32Array(P.count * 2), up = new Float32Array(P.count), pw = k < 2 ? 13 : 30, y0 = groundY(b[0], b[1]) + b[4] * 0.62;
     for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i); let s = 0; for (const n of N) { const q = (v.x * n[0] + v.y * n[1] + v.z * n[2]) / n[3]; if (q > 0) s += q ** 60; } const d = s ** (-1 / 60), wx = v.x * d * b[3], wy = v.y * d * b[4], wz = v.z * d * b[5];
+      v.fromBufferAttribute(P, i); let s = 0; for (const n of N) { const q = (v.x * n[0] + v.y * n[1] + v.z * n[2]) / n[3]; if (q > 0) s += q ** pw; } const d = s ** (-1 / pw), wx = v.x * d * b[3], wy = v.y * d * b[4], wz = v.z * d * b[5];
       // broken faces: chips in steps, a bedding notch or two, grit
       const a = worley(wx * 2.4 + k * 9, wy * 3.4, wz * 2.4, 40), c = (a.id - 0.5) * 0.10, e = worley(wx * 6.5, wy * 9 + k, wz * 6.5, 41), t = (wy + 0.12 * wx) / 0.31 + k, f = Math.abs(t - Math.round(t));
       const w = 1 + c + (e.id - 0.5) * 0.035 + 0.05 * fbm3(wx * 1.9 + k * 9, wy * 2.6, wz * 1.9, 4) - 0.035 * Math.exp(-(f * f) / 0.006); v.set(wx * w, wy * w + wx * b[7], wz * w);

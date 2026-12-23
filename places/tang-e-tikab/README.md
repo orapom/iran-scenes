@@ -32,6 +32,7 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
 | rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 370 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
 | the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; also at the opening viewpoint since pass 6 |
+| Halal-Haram Hole through the west jamb | `hole-field.js`, `halal-haram-hole.js`, `hole-data.js` (made by `bake/bake-rock.mjs hole`) | its own mesh at 3.6 cm, about 34 000 triangles; the main rock leaves its place open, so after changing its shape both bakes are needed |
 | bed of the slot, broken blocks; gravel path | `slot-floor.js`, `fallen-block.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
 | rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
 | fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
@@ -88,7 +89,7 @@ Seen in photos, but simplified or missing: the railings beside the walk, the caf
 round planters, the small caves high in the north wall, writing on walls. The leaves are cards, too even close by.
 
 Inferred:
-- the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the small window opens;
+- the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the Halal-Haram Hole lies and how it runs between its two ends;
 - how far the rock over the big mouth stands out as a roof (NOTES.md, "The face over the big mouth");
 - in the north-west half all that NOTES.md, "North-west half and promenade", lists as inference: surfaces, the ditch's section, platforms, kinds of trees, walls of the buildings;
 - the coffee-house room as a whole: the photos show one side of it from one spot; how far the channel before it runs; the six steps down to the terrace behind the cabin;
@@ -112,6 +113,14 @@ Measured 23 Dec 2026 (pass 6) headless on an Apple laptop shared with other buil
 in turn, least value: opening view by day **6.6 ms** (before: 5.8), by night **7.9 ms** (6.5): **slower than before, and over the 6 ms goal.** The new eye stands where the photo was taken and sees wider (70° instead of 56°), so
 that much more of the costly near rock fills the frame. Nothing of Salman Park is drawn there. In the grove 8.50 (8.38), at the gate by night 7.43 (7.49): the same. New places: paved place of
 Salman Park 4.2 ms by day, its lawns 3.4, the palm promenade by night 7.05. Pines of the north-west lawns 7.26 (pass 5, not measured again). The night figure was taken before the last savings; a later try on a busy machine gave 8.8 against 7.3.
+
+## The Halal-Haram Hole
+«سوراخ حلال حروم», in the town's speech «سولاخ حلال حروم»: a hole as narrow as a body through the west jamb of the big cave's mouth. Outside, one stands in a pale recess before a dark hollow and goes in feet first; the
+passage bends, and head and shoulders must be turned; inside it opens as a bright slanting lens beside the head of a standing person, its lower edge rubbed smooth by all who crept through. A visitor of 2015 calls it the main point of the
+cave; a clip of 2021 shows somebody struggling through; some use the name for the whole cave. As in other places of this name (Darab, the Ayyub cave in Kerman), where it is told that whoever gets through was lawfully born, it is an old
+folk belief and joke; no text we found says so for Kazerun, and it says nothing about anybody: how tight the way is depends on one's size.
+Shape and marks follow `cave.jpg` and frames of the clip; that it lies in this jamb is our reading (NOTES.md, "Halal-Haram Hole"). On the map its entry sets one down inside, before the lens; in explore mode one can go through it both ways, the
+eye at the height of a creeping person.
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").

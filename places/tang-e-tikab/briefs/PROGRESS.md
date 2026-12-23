@@ -127,3 +127,31 @@ FOR THE SCORER: score-spots.csv still has the old camera of photo 1; new: 31,46.
 FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files (new: opening-herbs, salman-* (14 files), tree-palm)
 14:32 no commit, no push; server stopped, own frames and builds removed; kept: ../shots/pass6 (opening-compare.jpg, last, night, scripts)
 PASS 6 DONE
+15:23 pass 7 started (briefs/2026-12-23-pass7.md): read brief, review 6, notes, code
+15:52 found: under the cave's roof groundY() stopped 0.7 m over the floor (its lower limit hung on the hill's height): walkers, blocks and herbs stood too high; mended
+## HAND-OVER (pass 7), kept up to date; last change 16:33
+Tools (outside the repo): ../shots/pass7/ : g.sh (build + pictures: "name=x,y,z,bearing,pitch,fov[,night]", or o14 = the photo's view beside the photo), bake.sh main|up, march.mjs (picture of the solid
+without a bake), way.mjs (can one walk from a to b), ab2.mjs and bench.mjs (GPU time, variants in turn), var.py (shader variants of a build in ../va). Server 8402. The version before this pass: ../old7 (built), ../oldsrc (source).
+DONE, seen in pictures by day:
+- opening view: slab raised to the photographer's feet (field.js brow(), caveFloor()), hole and splinter gone, tooth nearly gone (a small hook is left), herbs laid again along the photo's lines of sight
+  (opening-herbs.js; new mallow.js, low-herbs.js, three new cells in foliage.js), blocks (BOULDERS in field.js), twin cave's mouths after the photo (SLITS), colours of slab, jamb, south wall's foot (rock-material.js)
+- groundY() was 0.7 m too high under the cave's roof: mended (field.js groundRaw)
+- upstream valley: up-field.js (lines, heights, ruin's outline), up-bed.js, up-scrub.js, ruin.js; its rock is rock-up-data.js, fetched only when somebody goes there (rock.js, land.js up-coarse); hollow above the slot with a
+  chute up to it (CHUTE in site.js, slot-bay.js); bounds, site map (check clean before the last parts). Slot to (311,21) walked by way.mjs; the ways to the ruin, the hollow and the north branch were still being computed
+- geese: the fault was this scene's: the copied geometry froze their poses (cave-pool.js); mended, seen
+- Salman Park: play group, benches; Abshar Street (abshar-street.js), house in the yard (yard-house.js): seen
+- big cave: seam and tongue gone, mouth narrower at its upper right (field.js)
+HALF DONE:
+- big cave inside: darker, pitted colours and the visitor's own lamp deep inside (rock-material.js): written, NOT looked at
+- street-hall.js: written, wired in parts.js and town.js, NOT built or looked at since
+- speed: 6.9 ms against 6.6 of the version before (day); goal 6.0 not reached; variants were being measured (../shots/pass7/ab2.txt)
+NOT DONE: night and phone pictures, ray test, walks with real keys, README, NOTES (headings #upstream-valley, #ruined-enclosure, #abshar-street are named by meta but do not exist yet), SOURCES, CHANGELOG, frame from above over the satellite.
+SWITCHED OFF: nothing. Last whole build that worked: 16:30, before street-hall.js.
+16:35 THE HOLE begun: numbers and shape in hole-field.js, mesh and looks in halal-haram-hole.js, its fine mesh baked into hole-data.js ("bake-rock.mjs hole"; the main bake leaves its place open, so both bakes are needed)
+16:58 pass 7c started (briefs/2026-12-23-pass7c.md): taking over at the hand-over
+17:04 hole: wall inside is now one scooped face with the groove, slots and pits of cave.jpg laid out in its pixels; passage bends the other way, toward the valley: the lens shows trees and valley over nearly its whole width; recess a scoop without a rim; next: roughness, colours, then the one main bake
+17:15 next builder takes over; first: walks with real keys through the hole
+17:18 walks with real keys through the hole: out→in, in→out, from the lip: all three OK, console clean
+17:21 hole: frames in ../shots/hole/final/ and ../shots/hole/compare.jpg; map jump 'halal-haram-hole' seen (stands inside before the lens); about.js, README, NOTES, SOURCES, research.md are written
+HOLE READY 17:21. Left: photo's crust is rougher and redder, the lens's upper edge more layered; the passage is dark by day.
+17:21 part 2a: pictures of the whole scene

@@ -4,6 +4,7 @@ import { Group, Mesh, BufferGeometry, BufferAttribute, MeshLambertMaterial } fro
 import { baseHeight, surface, dem, floorY, onLine, polyDist, swell, ledge } from './field.js';
 import { northW, inZone, sunk, acrossN } from './north-field.js';
 import { salmanW, salmanSunk } from './salman-field.js';
+import { UP, inUp } from './up-field.js';
 import { GRAVEL, PLAZA } from './site.js';
 import { YARD_WALL, SQUARE, GARDEN } from './west-plan.js';
 import { patch, shared } from './light.js';
@@ -51,7 +52,7 @@ export function build(ctx) {
   const g = new Group(), mat = groundMaterial(ctx), c = {};
   const north = (x, z) => { surface(x, z, c); const r = c.rock; return [c.H + r * (swell(x, z) + 0.8 * smooth(0.3, 1, r) * ledge(x, c.H, z, 2.4, 8)) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4) - sunk(x, z), r > 0.01 ? r : -1]; };
   const inB = (x, z, m) => x > BAKE.x0 + m && x < BAKE.x1 - m && z > BAKE.z0 + m && z < BAKE.z1 - m;
-  const hill = (x, z) => { if (x < -200 && northW(x, z) > 0.5) return north(x, z); const near = x > -260 && x < 300 && z > -160 && z < 200, y = (near || salmanW(x, z) > 0 ? baseHeight(x, z) : dem(x, z)) - salmanSunk(x, z); let r = smooth(17, 30, y); if (x < -200 && acrossN(x, z) < 70) r = -0.8; return [y + Math.max(0, r) * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 2.2 + (h01(Math.round(x), 3, Math.round(z)) - 0.5) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
+  const hill = (x, z) => { if (x < -200 && northW(x, z) > 0.5) return north(x, z); const near = x > -260 && x < 470 && z > -176 && z < 200, y = (near || salmanW(x, z) > 0 ? baseHeight(x, z) : dem(x, z)) - salmanSunk(x, z); let r = smooth(17, 30, y); if (x > 226 && inUp(Math.max(x, UP.x0), z)) return [y - 0.4 * r, r]; if (x < -200 && acrossN(x, z) < 70) r = -0.8; return [y + Math.max(0, r) * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 2.2 + (h01(Math.round(x), 3, Math.round(z)) - 0.5) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
   const Y = (x, z) => { if (x < BAKE.x0 + 4) { const h = hill(x, z), b = surface(x, z, c).H, w = smooth(BAKE.x0 + 1, BAKE.x0 - 12, x); return [Math.min(b, c.rock > 0.01 ? 1e9 : b) + w * (h[0] - baseHeight(x, z)) - smooth(BAKE.x0 - 1, BAKE.x0 + 4, x) * 1.2 * c.rock, c.rock]; } surface(x, z, c); return [Math.min(c.H, floorY(x, z) + (c.rock > 0.01 ? 0.1 : 20)) + (1 - c.rock) * (0.05 * vn3(x * 0.4, 2, z * 0.4) + (x < -20 && z > 40 ? 0.12 : 0)) + 0.3 * smooth(0, 0.4, c.rock) - (c.dS > 1.6 || c.dN > 1.6 ? 0.9 : 0), Math.max(c.rock, x > 66 && z < -9 && polyDist(PLAZA, x, z) > 0.8 ? 0.7 * smooth(69.5, 76.5, x + 1.8 * vn3(x * 0.5, 7, z * 0.5)) : 0, x > 20 && x < 66 && z < 0 && z > -26 && polyDist(PLAZA, x, z) > 1.6 ? 0.62 * smooth(4.5, 2, Math.abs(onLine(GRAVEL, x, z, gv).d)) : 0)]; }, gv = {};
   const floor = sheet(-129, -30, 211, 143, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4);
   // west and south of the baked rock: car park, boulevard, square, and the hills' feet behind them; at its rim it meets the coarse sheet
@@ -67,8 +68,12 @@ export function build(ctx) {
   // behind the corner where three sheets and the baked rock meet: a lower layer, so that no sky shows through the joint
   { const under = new Mesh(sheet(-152, -84, 6, 9, 8, (x, z) => { const q = hill(Math.min(x, -128.01), z); return [q[0] - (x > -128 ? 0.5 : 1.1), q[1]]; }, () => true), mat); under.name = 'joint'; under.renderOrder = 0.5; g.add(under); }
   g.children[0].name = 'floor';
-  const I = outer.index.array, P = outer.attributes.position.array, A = [], B = []; for (let i = 0; i < I.length; i += 6) { let mx = 0, mz = 0; for (let k = 0; k < 6; k++) { mx += P[I[i + k] * 3] / 6; mz += P[I[i + k] * 3 + 2] / 6; } const L = inZone(mx, mz) ? B : A; for (let k = 0; k < 6; k++) L.push(I[i + k]); }
+  const I = outer.index.array, P = outer.attributes.position.array, A = [], B = [], E = []; for (let i = 0; i < I.length; i += 6) { let mx = 0, mz = 0; for (let k = 0; k < 6; k++) { mx += P[I[i + k] * 3] / 6; mz += P[I[i + k] * 3 + 2] / 6; } const L = inZone(mx, mz) ? B : mx > UP.x0 && inUp(mx, mz) ? E : A; for (let k = 0; k < 6; k++) L.push(I[i + k]); }
   outer.setIndex(A); const cg = new BufferGeometry(); for (const k in outer.attributes) cg.setAttribute(k, outer.attributes[k]); cg.setIndex(B); const coarse = new Mesh(cg, dryM); coarse.receiveShadow = true; coarse.renderOrder = 0.5; coarse.name = 'north-coarse'; g.add(coarse);
+  // the valley upstream: these squares stand for it until its own rock has come (rock.js); then only their rim stays, sunk under it
+  const ug = new BufferGeometry(); for (const k in outer.attributes) ug.setAttribute(k, k === 'position' ? outer.attributes[k].clone() : outer.attributes[k]); ug.setIndex(E); const rough = new Mesh(ug, dryM); rough.receiveShadow = true; rough.renderOrder = 0.5; rough.name = 'up-coarse'; g.add(rough);
+  const settle = () => { const U = ug.attributes.position, m = (x, z) => Math.min(x - UP.x0, UP.x1 - x, z - UP.z0, UP.z1 - z), keep = []; for (let i = 0; i < E.length; i += 3) if (!(m(P[E[i] * 3], P[E[i] * 3 + 2]) > 6 && m(P[E[i + 1] * 3], P[E[i + 1] * 3 + 2]) > 6 && m(P[E[i + 2] * 3], P[E[i + 2] * 3 + 2]) > 6)) keep.push(E[i], E[i + 1], E[i + 2]); for (const i of new Set(E)) if (m(P[i * 3], P[i * 3 + 2]) > 0.5) U.setY(i, U.getY(i) - 7); U.needsUpdate = true; ug.setIndex(keep); };
+  let settled = false; rough.userData.update = () => { if (!settled && g.parent?.getObjectByName('rock-up')?.userData.ready) { settled = true; settle(); } };
   let fine = null; g.userData.update = (t, dt, cam) => { const p = cam?.position; if (fine || !p || p.x > -60 || Math.hypot(Math.max(0, p.x + 262), p.z + 60) > 230 && p.x > -262) return; fine = new Mesh(finer(north, hill), groundMaterial(ctx, true)); fine.receiveShadow = true; fine.renderOrder = 0.5; fine.name = 'north-fine'; g.add(fine); coarse.visible = false; g.children[2].material = fine.material; }; g.userData.makeNorth = () => g.userData.update(0, 0, { position: { x: -300, z: -100 } });
   return g;
 }

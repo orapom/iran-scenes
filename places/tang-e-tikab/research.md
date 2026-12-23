@@ -86,7 +86,7 @@ so the photo value may be off by 10-15 %. The depth cannot be checked from the p
 | Name | What the sources say | Our reading |
 |---|---|---|
 | «غار تیکاب» | the registered cave | the big single mouth with the metal stair: certain |
-| «حلال و حرام» | the broadcaster calls it a cave; a [visitor's comment of 11 July 2015](https://hamgardi.com/fa/Place/12077-%D8%BA%D8%A7%D8%B1-%D8%AA%D9%86%DA%AF-%D8%AA%DB%8C%DA%A9%D8%A7%D8%A8) calls it a **hole inside the cave** | a hole in the big cave, possibly the one in `cave.jpg`: likely, not certain |
+| «حلال و حرام» | the broadcaster calls it a cave; a [visitor's comment of 11 July 2015](https://hamgardi.com/fa/Place/12077-%D8%BA%D8%A7%D8%B1-%D8%AA%D9%86%DA%AF-%D8%AA%DB%8C%DA%A9%D8%A7%D8%A8) calls it a **hole inside the cave** | the hole in the big cave that `cave.jpg` shows: a clip of 2021 (`hh-*`) shows the same bright lens and a person creeping through, titled with this name; the town's channel says «سولاخ حلال حروم». Which hole it is: certain; where in the cave: the west jamb, likely (NOTES.md, "Halal-Haram Hole") |
 | «دو چشم» (two eyes) | named once, no place given | possibly the two tall dark openings side by side in the wall opposite (`nc-big-cave-inside-person.webp`): inference from the name only |
 | teahouse cave | "opposite the big cave" (2017) | the openings behind the log cabins (`mount-tange-tikab-of-kazerun-6.jpg`, `nc-teahouse-steps-winter.webp`): likely |
 

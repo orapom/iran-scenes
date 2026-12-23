@@ -9,6 +9,7 @@ import { vn3, worley, smooth, lerp } from './noise.js';
 import { mouthUV, twinUV } from './field.js';
 import { EYE } from './site.js';
 import { U } from './light.js';
+import { holeDist, HOLE_IN } from './hole-field.js';
 
 export const meta = {
   id: 'tang-e-tikab/rock-near', name: { fa: 'سنگ از نزدیک', en: 'The rock from near' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
@@ -36,7 +37,7 @@ export function relief(x, y, z, ny) {
   }
   if (P > 0) { const c = worley(x / 0.7 + wx, y / 0.32, z / 0.7, 313); d += P * 0.05 * (Math.min(1, c.dx * c.dx + c.dy * c.dy + c.dz * c.dz) - 0.3); }
   if (up > 0) { const t = b / 0.085 + 1.5 * vn3(x * 0.8, 3, z * 0.8), f = t - Math.floor(t); d += up * hard * 0.028 * (smooth(0.55, 0.95, f) - f); }
-  return d + 0.02;
+  return (d + 0.02) * (x > 4 && x < 17 && z < -17 && z > -33 ? smooth(HOLE_IN - 0.1, HOLE_IN + 1.8, holeDist(x, y, z)) : 1);   // it dies away toward the hole, which has a fine mesh of its own
 }
 
 const nz = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; };

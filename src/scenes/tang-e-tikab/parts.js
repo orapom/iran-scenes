@@ -34,6 +34,9 @@ import { build as gate } from './gate.js';
 import { build as tunnel } from './light-tunnel.js';
 import { build as forecourt, STUMP, GATE_WALLS } from './forecourt.js';
 import { build as carPark, WEST_WALLS } from './car-park.js';
+import { build as abshar } from './abshar-street.js';
+import { build as yardHouse, BLOCKS as YARD_BLOCKS } from './yard-house.js';
+import { build as streetHall, HALL_P, LOW_P } from './street-hall.js';
 import { build as cars } from './cars.js';
 import { build as streetLamps, DOUBLE, POLES, FLOOD } from './street-lamps.js';
 import { build as southGarden } from './south-garden.js';
@@ -75,6 +78,12 @@ import { build as boulders } from './boulders.js';
 import { build as rocks } from './rocks.js';
 import { build as gravelPath } from './gravel-path.js';
 import { build as slotFloor, STONES } from './slot-floor.js';
+import { build as hole } from './halal-haram-hole.js';
+import { holeWay } from './hole-field.js';
+import { build as slotBay } from './slot-bay.js';
+import { build as upBed, bedTop, UP_STONES } from './up-bed.js';
+import { build as upScrub } from './up-scrub.js';
+import { build as ruin, ruinTop } from './ruin.js';
 import { build as grove } from './grove.js';
 import { build as grass } from './grass.js';
 import { build as lawnNear } from './lawn-near.js';
@@ -86,12 +95,15 @@ import { build as night } from './night.js';
 const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
 // the north-west half: d metres from its middle line, which runs from the car park to the turning place
 const north = (make, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const { x, z } = cam.position, u = Math.min(1, Math.max(0, ((x + 250) * -270 + (z + 20) * -340) / 188500)), on = Math.hypot(x + 250 + 270 * u, z + 20 + 340 * u) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
-export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
-  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 250)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['north-ways', north(northWays, 210)], ['north-lawns', north(northLawns, 210)], ['promenade', north(promenade, 210)], ['storm-ditch', north(stormDitch, 170)], ['picnic-pads', north(picnicPads, 170)], ['turning-place', north(turningPlace, 210)], ['prom-lamps', north(promLamps, 170)], ['north-trees', north(northTrees, 200)], ['works', north(works, 260)], ['foot-rocks', north(footRocks, 170)], ...[['ground', salmanGround], ['stair', salmanStair], ['seats', salmanSeats], ['benches', salmanBenches], ['playground', salmanPlay], ['promenade', salmanPromenade], ['pitch', salmanPitch], ['courts', salmanCourts], ['garden', salmanGarden], ['lamps', salmanLamps], ['trees', salmanTrees]].map(([n, f]) => ['salman-' + n, when(f, -85, 355, 285)]), ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
+export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['hole', hole], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
+  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 250)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['abshar-street', when(abshar, -225, 260, 230)], ['yard-house', when(yardHouse, -188, 163, 240)], ['street-hall', when(streetHall, -245, 200, 260)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['north-ways', north(northWays, 210)], ['north-lawns', north(northLawns, 210)], ['promenade', north(promenade, 210)], ['storm-ditch', north(stormDitch, 170)], ['picnic-pads', north(picnicPads, 170)], ['turning-place', north(turningPlace, 210)], ['prom-lamps', north(promLamps, 170)], ['north-trees', north(northTrees, 200)], ['works', north(works, 260)], ['foot-rocks', north(footRocks, 170)], ...[['ground', salmanGround], ['stair', salmanStair], ['seats', salmanSeats], ['benches', salmanBenches], ['playground', salmanPlay], ['promenade', salmanPromenade], ['pitch', salmanPitch], ['courts', salmanCourts], ['garden', salmanGarden], ['lamps', salmanLamps], ['trees', salmanTrees]].map(([n, f]) => ['salman-' + n, when(f, -85, 355, 285)]), ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['slot-bay', when(slotBay, 146, -72, 60)], ['up-bed', when(upBed, 330, -30, 185)], ['up-scrub', when(upScrub, 345, 0, 215)], ['ruin', when(ruin, 390, 110, 190)], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
 
+const HOUSE_BLOCKS = YARD_BLOCKS.slice(0, 3).map((b) => b[0]);
 const o = {}, local = (b, x, z, t) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(t), s = Math.sin(t); return [dx * c - dz * s, dx * s + dz * c]; };
 function stairAt(x, z) { onLine(STAIR, x, z, o); if (Math.abs(o.d) > STAIR_W / 2 + 0.1) return null; let s = 0; const i = Math.floor(Math.min(o.s, STAIR.length - 1.0001)); for (let k = 0; k < i; k++) s += Math.hypot(STAIR[k + 1][0] - STAIR[k][0], STAIR[k + 1][1] - STAIR[k][1]); s += (o.s - i) * Math.hypot(STAIR[i + 1][0] - STAIR[i][0], STAIR[i + 1][1] - STAIR[i][1]); return stairY(s); }
 export function groundAt(x, z) {
+  { const h = holeWay(x, z); if (h !== undefined) return h; }   // bent low, through the hole in the west jamb
+  if (x > 229) { const y = groundY(x, z), b = bedTop(x, z); return Math.max(y, b ?? -1e9) + ruinTop(x, z); }   // the valley upstream: rock, gravel, the ruin's banks
   const st = stairAt(x, z); if (st !== null) return Math.max(st, Math.min(st + 0.3, groundY(x, z)));
   if (x < 38 && x > 35 && z < -40 && z > -43.5 && onHead(x, z)) return Math.max(HEAD.y, groundY(x, z));
   onLine(WALK, x, z, o); const w = walkY(x, z, o); if (w !== null) return w;
@@ -107,6 +119,8 @@ export function groundAt(x, z) {
 const inBox = (b, x, z, m = 0, t = b.turn) => { const q = local(b, x, z, t); return Math.abs(q[0]) < b.w / 2 + m && Math.abs(q[1]) < b.d / 2 + m; };
 const outside = (w, x, z) => { const b = w.box ||= [0, 1].flatMap((n) => [Math.min(...w.pts.map((p) => p[n])) - 1, Math.max(...w.pts.map((p) => p[n])) + 1]); return x < b[0] || x > b[1] || z < b[2] || z > b[3]; };
 export function blockedAt(x, z, h) {
+  if (holeWay(x, z) !== undefined) return false;
+  if (x < -150 && z > 130 && z < 235) for (const P of [HALL_P, LOW_P, ...HOUSE_BLOCKS]) if (inPoly(P, x, z)) return true;
   if (inBox(CABIN_GREEN, x, z, 0.15) || inBox(CABIN_RED, x, z, 0.3)) return true;
   if (Math.hypot(x - MAST.x, z - MAST.z) < 0.8 || Math.hypot(x - POLE.x, z - POLE.z) < 0.25 || Math.hypot(x - OVEN.x, z - OVEN.z) < 1 || Math.hypot(x - KIOSK.x, z - KIOSK.z) < 2.2) return true;
   if (Math.hypot(x - POOL.x, z - POOL.z) < POOL.r + 0.5 || (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.25) || inPoly(CPOOL.area, x, z)) return true;
@@ -126,6 +140,7 @@ export function blockedAt(x, z, h) {
     for (const b of PARK_HUTS) if (inBox(b, x, z, 0.15)) return true; { const { a, b, r } = SPLAY, l = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2, u = Math.min(1, Math.max(0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l)); if (Math.hypot(x - a[0] - u * (b[0] - a[0]), z - a[1] - u * (b[1] - a[1])) < r) return true; } return false;
   }
   if (z > 20 && x > 40 && x < 70) { const [a, q] = twinUV(x, z); for (const t of TABLES) if (Math.hypot(a - t[0], q - t[1]) < 0.62) return true; for (const t of BENCHES) if (Math.hypot(a - t[0], q - t[1]) < 0.85) return true; }
+  if (x > 229) { for (const q of UP_STONES()) if (q[3] > 0.42 && Math.abs(x - q[0]) < 1.6 && Math.hypot(x - q[0], z - q[2]) < q[3] * 0.8) return true; return false; }
   if (x > 82 && z < -10) for (const q of STONES()) if (q[3] > 0.42 && Math.hypot(x - q[0], z - q[2]) < q[3] * 0.85) return true;
   // on the paved levels nothing of the rock is in the way but its real walls
   return rockAt(x, z, h);

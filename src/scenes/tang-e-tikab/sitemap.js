@@ -4,11 +4,14 @@ import { STEPS, PLAZA, LAWN, TERRACE, RED_PAD, COURT, ROAD, WALK, WALK_W, STAIR,
 import { offset } from './kit.js';
 import { baseHeight, polyDist } from './field.js';
 import { ASPHALT, MEDIAN, ISLAND, APRON, MAT, CLEARING, RING, SOUTH_PATH, PLATFORMS, FORK, GARDEN, HOUSE, SQUARE, ROUND, FORECOURT } from './west-plan.js';
+import { PASS, holeXZ } from './hole-field.js';
 import { CPOOL } from './cave-pool.js';
 import { STREETS } from './town-data.js';
 import * as N from './north-plan.js';
 import * as P from './salman-plan.js';
 import { LONGWAY } from './north-field.js';
+import { BRANCH_S, BRANCH_N, TRACK, RUIN } from './up-field.js';
+import { BAY } from './slot-bay.js';
 
 const D = Math.PI / 180, r2 = (v) => +v.toFixed(2), yaw = (bearing) => r2(-bearing * D);
 const circle = (c, r, n = 28) => Array.from({ length: n }, (_, k) => [r2(c.x + r * Math.cos(k / n * 6.2832)), r2(c.z + r * Math.sin(k / n * 6.2832))]);
@@ -46,13 +49,18 @@ add('gravel', 'راه شنی', 'Gravel path', 'path', band(GRAVEL, 2.4), go(45, 
 add('stair', 'پلکان فلزی', 'Metal stair to the cave', 'stair', band(STAIR, STAIR_W), go(61.6, -17.4, 345, 14), part('stair'));
 add('cave-lip', 'آستانهٔ غار (دید آغاز)', 'Lip of the cave (the opening view)', 'terrace', [[13, -23.5], [20, -27], [27, -34], [36.5, -41.5], [34, -47], [24, -35]], go(31, -45, EYE.bearing, EYE.pitch), part('boulders'));
 add('big-cave', 'غار تیکاب', 'Tikab cave', 'area', cave(HALL), go(14.7, -40.6, 142, 4), { ...part('rock'), fill: '#8a6a48' });
+add('halal-haram-hole', 'سوراخ حلال حروم', 'Halal-Haram Hole', 'path', [...offset(PASS.map((p) => holeXZ(p[0], p[2])), 0.7), ...offset(PASS.map((p) => holeXZ(p[0], p[2])), -0.7).reverse()].map((p) => [r2(p[0]), r2(p[1])]), go(11.59, -28.87, 206.5, -2), { ...part('halal-haram-hole'), fill: '#c9a26a' });
 add('side-hall', 'شاخهٔ کوچک غار', 'Side hall of the cave', 'area', cave(SIDE), go(9.7, -33.8, 142, 4), { ...part('rock'), fill: '#8a6a48' });
 add('slot', 'تنگهٔ باریک', 'The narrow slot', 'path', [[76, -14], [84, -16], [100, -32], [120, -48], [130, -52.5], [142, -55], [160, -55], [171, -61], [182, -69.5], [200, -70.5], [214, -69.5], [221, -72], [211, -78.6], [190, -80], [181, -77.8], [171, -69], [160, -62.6], [142, -65.4], [125, -61], [110, -51.6], [100, -44.4], [90, -32.6], [80, -22]], go(92, -30.4, 50, 8), part('rock'));
-add('slot-bay', 'فرورفتگی بالای تنگه (تنها شکل آن)', 'Hollow above the slot (shape only)', 'area', [[133, -75], [146, -78], [158, -76], [159, -83], [152, -87.4], [147, -86.6], [138, -82], [129.5, -76.5]], null);
-// known, not built yet
-add('upstream', 'درهٔ بالادست', 'Upstream valley', 'area', [[222, -69], [240, -72], [262, -84], [300, -80], [326, -98], [372, -112], [400, -140], [394, -152], [364, -124], [318, -112], [296, -94], [262, -98], [236, -84], [222, -76]], null);
-add('side-ravine', 'آبراههٔ جنوبی بالادست', 'Southern side ravine', 'area', [[236, -72], [258, -64], [286, -26], [292, 0], [310, 20], [372, 24], [430, 44], [430, 52], [368, 32], [304, 30], [280, 4], [270, -28], [244, -58]], null);
-add('ruin', 'محوطهٔ ویران (احتمالاً قلعه دختر)', 'Ruined enclosure (possibly Qal‘eh Dokhtar)', 'area', [[335, 92], [356, 72], [408, 84], [450, 84], [450, 100], [440, 126], [408, 154], [390, 160], [378, 154]], null);
+add('slot-bay', 'فرورفتگی بالای تنگه (جز شکل آن، گمان)', 'Hollow above the slot (all but its outline is inference)', 'area', BAY, go(143, -79.4, 100, 2), part('slot-bay'));
+// upstream: the two beds, the hollow between them, the saddle's track, the enclosure (up-field.js); what the ground looks like is inference
+const bedOf = (L, a, b, w) => band(L.filter((p) => p[0] >= a && p[0] <= b).map((p) => [p[0], p[1]]), w);
+add('upstream', 'درهٔ بالادست، شاخهٔ جنوبی', 'Upstream valley, southern branch', 'path', bedOf(BRANCH_S, 224, 456, 7), go(251, -57.4, 135, 12), part('up-bed'));
+add('upstream-north', 'درهٔ بالادست، شاخهٔ شمالی', 'Upstream valley, northern branch', 'path', bedOf(BRANCH_N, 245, 430, 7), go(300, -92, 70, 10), part('up-bed'));
+add('up-hollow', 'دامنهٔ بوته‌زار میان دو شاخه', 'Scrubby hollow between the two branches', 'area', [[296, -44], [306, -20], [316, 6], [346, 8], [380, 18], [396, 10], [396, -40], [392, -70], [394, -108], [366, -108], [336, -100], [308, -86], [294, -68]], go(340, -45, 250, -4), part('up-scrub'));
+add('up-track', 'راه خاکی گردنه', 'Pale track over the saddle', 'path', band(TRACK, 2.4), go(418, 46, 180, 6), part('up-bed'));
+add('ruin', 'محوطهٔ ویران (شاید قلعه دختر؛ ثابت نشده)', 'Ruined enclosure (perhaps Qal‘eh Dokhtar; not proven)', 'area', RUIN.outer, go(346, 100, 100, -2), { ...part('ruin'), h: 1.4 });
+add('ruin-inner', 'حصار درونی محوطهٔ ویران', 'Inner enclosure of the ruin', 'area', [...RUIN.inner.slice(0, 5), [393, 122], [400, 116], [408, 110], [416.4, 103], [416, 97.6], [410, 89.4], [404, 82.2]], go(392, 108, 330, 0), part('ruin'));
 const W = (a) => a.map((p) => [p[0], p[1]]);
 // a point well inside a crooked outline
 const inside = (P) => { let b = null, m = 1; for (let i = 0; i < P.length; i++) for (let j = i + 2; j < P.length; j++) { const x = (P[i][0] + P[j][0]) / 2, z = (P[i][1] + P[j][1]) / 2, d = polyDist(P, x, z); if (d < m) { m = d; b = [r2(x), r2(z)]; } } return b; };
@@ -105,7 +113,7 @@ const near = STREETS.filter((s) => { for (let i = 1; i < s.length; i += 2) if (M
 export const sitemap = {
   meta: { id: 'tang-e-tikab/sitemap', name: { fa: 'نقشهٔ تنگ تیکاب', en: 'Map of Tang-e Tikab' }, kind: 'sitemap', place: 'tang-e-tikab', made: 'code', sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/SOURCES.md'] },
   origin: { lat: 29.6353, lon: 51.6770, alt: 900 }, north: 0, floors: [{ id: 'g', name: { fa: 'زمین', en: 'Ground' }, z: 0 }], startFloor: 'g', miniSpan: 150, view: { az: 60, tilt: 55 },
-  relief: { box: [-600, -450, 250, 545], fn: baseHeight }, areas: A,
+  relief: { box: [-600, -450, 470, 545], fn: baseHeight }, areas: A,
   paths: [{ id: 'channel', name: { fa: 'جوی آبشار', en: 'Channel from the waterfall' }, kind: 'water', floor: 'g', line: CHANNEL.map((p) => [p[0], p[1]]), width: 1.5 }, ...near.map((s, i) => ({ id: 'street-' + i, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'g', width: s[0], line: Array.from({ length: (s.length - 1) / 2 }, (_, k) => [s[1 + k * 2], s[2 + k * 2]]) }))],
   sources: ['OpenStreetMap contributors, ODbL 1.0 (streets)', 'Satellite picture with a 10 m grid (plan)', 'Photos solved in NOTES.md (heights)', 'Terrarium elevation tiles, SRTM (relief)'],
 };
