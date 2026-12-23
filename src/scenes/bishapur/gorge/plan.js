@@ -12,11 +12,15 @@ const unit = (x, z) => { const l = Math.hypot(x, z); return [x / l, z / l]; };
 export const RELIEFS = [
   { id: 1, bank: 's', at: [944, -282], n: unit(0.62, -0.78), w: 9.2, h: 5.5, sill: 1.0, back: 1.0, hollow: 0 },
   { id: 2, bank: 's', at: [1054, -183], n: unit(0.1, -0.995), w: 12.46, h: 4.52, sill: 0.7, back: 1.5, hollow: 0.25 },
-  { id: 3, bank: 'n', at: [950, -454], n: unit(-0.62, 0.78), w: 9.2, h: 6.8, sill: 2.4, back: 1.3, hollow: 1.25 },
+  { id: 3, bank: 'n', at: [950, -454], n: unit(-0.62, 0.78), w: 9.2, h: 7.3, sill: 2.4, back: 1.3, hollow: 2.1, wide: [0.9, 0.55],
+    // the hollow as measured across the chord (21 photos joined into one model, NOTES.md "Relief III"): not a circle, a rounded wedge; metres behind the panel's plane
+    curve: [0.07, -0.24, -0.54, -0.83, -1.09, -1.33, -1.55, -1.74, -1.90, -2.02, -2.11, -2.16, -2.16, -2.13, -2.05, -1.94, -1.81, -1.64, -1.45, -1.23, -1.01, -0.76, -0.51, -0.25], lean: 0.0466 },
   { id: 4, bank: 'n', at: [991, -427], n: unit(-0.46, 0.887), w: 7.45, h: 3.4, sill: 1.8, back: 0.6, hollow: 0 },
   { id: 5, bank: 'n', at: [1041, -413.5], n: unit(-0.22, 0.975), w: 9.4, h: 5.0, sill: 3.2, back: 0.8, hollow: 0 },
   { id: 6, bank: 'n', at: [1063.5, -407.5], n: unit(-0.16, 0.987), w: 11, h: 4.5, sill: 6.5, back: 1.4, hollow: 0 },
 ];
+// how far a panel's face lies behind its plane, u metres from its middle
+export const hollowAt = (r, u) => { if (!r.curve) return -r.hollow * (1 - (u / (r.w / 2)) ** 2); const n = r.curve.length - 1, x = Math.min(n - 1e-6, Math.max(0, (u / r.w + 0.5) * n)), i = x | 0, t = x - i, C = (k) => r.curve[Math.min(n, Math.max(0, k))], a = C(i - 1), b = C(i), c = C(i + 1), d = C(i + 2); return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); };
 export const along = (r) => (r.bank === 'n' ? [r.n[1], -r.n[0]] : [-r.n[1], r.n[0]]);   // along the panel, to the east
 const ends = (r, e = 1.6) => { const t = along(r), k = r.w / 2 + e; return [[r.at[0] - t[0] * k, r.at[1] - t[1] * k], [r.at[0] + t[0] * k, r.at[1] + t[1] * k]]; };
 const E = (i) => ends(RELIEFS[i - 1]);

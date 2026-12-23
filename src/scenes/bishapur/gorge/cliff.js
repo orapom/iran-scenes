@@ -8,7 +8,7 @@ import { build as rockMat } from './cliff-material.js';
 import { n3, f3, h3, chunk } from './rock-form.js';
 import { faceMap } from './face-map.js';
 import { inHill, bedAt } from '../fortress/plan.js';
-import { FOOT_N, FOOT_S, RELIEFS, CHANNEL, along, floorY, sm, mix, sat } from './plan.js';
+import { FOOT_N, FOOT_S, RELIEFS, CHANNEL, along, hollowAt, floorY, sm, mix, sat } from './plan.js';
 
 export const meta = {
   id: 'bishapur/gorge-cliffs', name: { fa: 'صخره‌های تنگ چوگان', en: 'Cliffs of Tang-e Chogan' },
@@ -24,7 +24,7 @@ const APRON = { 1: 0.35, 2: 0.6, 3: 0.22, 4: 0.12, 5: 0.24, 6: 0.72 };   // how 
 // where a panel sits: its middle at the cliff's foot line, the ground's level there, its plane (metres out from the foot line; behind it the rock)
 export function seat(r) {
   const t = along(r), gx = r.at[0] + r.n[0] * 3, gz = r.at[1] + r.n[1] * 3, base = groundY(gx, gz), y0 = base + r.sill, y1 = y0 + r.h, front = -0.05 * (r.sill + r.h / 2) - 0.2;
-  const plane = front - r.back; return { r, t, base, y0, y1, front, plane, out: (u) => plane - r.hollow * (1 - (u / (r.w / 2)) ** 2) };
+  const plane = front - r.back; return { r, t, base, y0, y1, front, plane, lean: r.lean || 0, out: (u) => plane + hollowAt(r, u) };
 }
 
 // in steps, so that index.js can rest between them
@@ -35,7 +35,7 @@ export function* steps(ctx = {}) {
     const at = (s) => { let i = 0; while (i < S.length - 2 && S[i + 1] < s) i++; const k = (s - S[i]) / (S[i + 1] - S[i]); return [mix(FOOT[i][0], FOOT[i + 1][0], k), mix(FOOT[i][1], FOOT[i + 1][1], k), mix(FOOT[i][2], FOOT[i + 1][2], k)]; };
     const sAt = (x) => { let i = 0; while (i < FOOT.length - 2 && FOOT[i + 1][0] < x) i++; return mix(S[i], S[i + 1], (x - FOOT[i][0]) / (FOOT[i + 1][0] - FOOT[i][0])); };
     // the panels of this bank: where along the cliff they begin and end
-    const panels = RELIEFS.filter((r) => r.bank === name && !(whole && r.id > 3)).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2, b: m + r.w / 2 }; });
+    const panels = RELIEFS.filter((r) => r.bank === name && !(whole && r.id > 3)).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2 - (r.wide ? r.wide[0] : 0), b: m + r.w / 2 + (r.wide ? r.wide[1] : 0) }; });
     // columns: finer round the panels, one exactly at each edge
     const cols = []; { const edges = panels.flatMap((p) => [p.a, p.b]).sort((p, q) => p - q); let s = sAt(x0), e = 0; const end = sAt(x1); while (s < end) { cols.push(s); const nearP = panels.some((p) => s > p.a - 7 && s < p.b + 7); let n = s + (nearP ? 0.34 : s > sAt(1190) ? 1.3 : 0.6); if (e < edges.length && n > edges[e] - 0.12 && s < edges[e]) { n = edges[e]; e++; } s = n; } }
     const NW = 58, NS = 32, NR = NW + NS + 1, nc = cols.length, pos = new Float32Array(nc * NR * 3), A = [1, 1, 1, 1].map(() => new Float32Array(nc * NR)), col = new Float32Array(nc * NR * 3).fill(1), BP = new Float32Array(side > 0 ? nc * NR * 3 : 0); let time = performance.now();
@@ -99,7 +99,7 @@ export function* steps(ctx = {}) {
     const m = new Mesh(g, side > 0 && ctx.faceRock ? ctx.faceRock : mats); m.name = 'gorge-cliff-' + name; m.castShadow = m.receiveShadow = true; G.add(m);
     // each opening's rim, as panel.js wants it: points of the rock's edge with their place on the panel
     for (const h of hole) {
-      const pt = (i, j) => { const o = (i * NR + j) * 3; return { p: [pos[o], pos[o + 1], pos[o + 2]], u: cols[i] - h.p.s, y: pos[o + 1], s: cols[i] * side }; }, rim = { bottom: [], top: [], west: [], east: [] };
+      const pt = (i, j) => { const o = (i * NR + j) * 3; return { p: [pos[o], pos[o + 1], pos[o + 2]], u: Math.max(-h.p.r.w / 2, Math.min(h.p.r.w / 2, cols[i] - h.p.s)), y: pos[o + 1], s: cols[i] * side }; }, rim = { bottom: [], top: [], west: [], east: [] };
       for (let i = h.c0; i <= h.c1; i++) { rim.bottom.push(pt(i, h.r0)); rim.top.push(pt(i, h.r1)); } for (let j = h.r0; j <= h.r1; j++) { rim.west.push(pt(h.c0, j)); rim.east.push(pt(h.c1, j)); }
       G.userData.open[h.p.r.id] = { ...h.p, rim };
     }

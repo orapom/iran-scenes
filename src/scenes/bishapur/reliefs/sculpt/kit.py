@@ -50,7 +50,7 @@ def inside(U, V, P):
 
 class Body:
     """pieces that grow into one another; z: how far its edge stands out of what lies behind the relief"""
-    def __init__(s, p, z=0.04, k=0.03): s.p, s.z, s.k, s.L = p, z, k, []
+    def __init__(s, p, z=0.04, k=0.03): s.p, s.z, s.k, s.L = p, z, k, []; s.mask = ((slice(0, 0), slice(0, 0)), np.zeros((0, 0), bool))   # (stays empty when a piece lies off the panel)
     def tube(s, P, f=0.7, z=0.0, smooth=True):   # a limb: [(u, v, r), ...]
         P = spline(P) if smooth else np.asarray(P, float); P[:, 2] = np.maximum(P[:, 2], 0.004); r = P[:, 2].max(); s.L.append(('t', P, f, z, (P[:, 0].min() - r, P[:, 0].max() + r, P[:, 1].min() - r, P[:, 1].max() + r))); return s
     def swell(s, P, h=0.08, r=0.08, z=0.0, smooth=True):   # an outline, rounded up to h within r of its edge

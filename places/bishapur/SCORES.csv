@@ -113,3 +113,15 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,postern,complete,5,5.5,75,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,mirrored and smeared stone texture on flat walls
 2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,block-building,complete,4,4.5,50,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,bare flat-topped boxes with tiled texture and no purpose
 2026-12-23T14:27,81e7417e+,palace-neighbours-1,after,laid-out-blocks,today,5.5,6,75,claude-opus-5-6,"contact shade and weeds at the feet, stones closer in mortar",three.js code,71,blocks cleanly cut and shallow with almost no dowel slots
+2026-12-23T15:35,0dd7f6c1,relief-3-1,before,whole,today,5,5.5,75,claude-opus-5-6,none,,,cut-out bushes and one repeated rubble texture
+2026-12-23T15:35,0dd7f6c1,relief-3-1,before,whole,complete,4.5,5,65,claude-opus-5-6,none,,,bare box houses and doll-like people
+2026-12-23T15:35,0dd7f6c1,relief-3-1,before,relief-3,today,3.5,3,15,claude-opus-5-6,none,,,no carved figures at all
+2026-12-23T15:35,0dd7f6c1,relief-3-1,before,relief-3,complete,3,2.5,10,claude-opus-5-6,none,,,empty niche without any figure
+2026-12-23T16:39,0dd7f6c1+,relief-3-1,after,whole,today,5,5.5,90,claude-opus-5-6,none,,,cut-out bushes and smooth bare ground in the gorge
+2026-12-23T16:39,0dd7f6c1+,relief-3-1,after,whole,complete,4.5,5,80,claude-opus-5-6,none,,,plain stiff people and generic box houses
+2026-12-23T16:39,0dd7f6c1+,relief-3-1,after,relief-3,today,5.5,6,95,claude-opus-5-6,"photos joined into a 3D model, unrolled in metres, sculpted by script",python height map,78,rounded bolster rock instead of a sharply cut niche
+2026-12-23T16:39,0dd7f6c1+,relief-3-1,after,relief-3,complete,4.5,5.5,95,claude-opus-5-6,"photos joined into a 3D model, unrolled in metres, sculpted by script",python height map,78,identical copied riders in smooth plastic-like stone
+2026-12-23T17:04,0dd7f6c1+,relief-3-1,after,whole,today,5,5.5,90,claude-opus-5-6,none,,,left mountain smooth like melted wax
+2026-12-23T17:04,0dd7f6c1+,relief-3-1,after,whole,complete,4.5,5,80,claude-opus-5-6,none,,,doll people and blank box houses
+2026-12-23T17:04,0dd7f6c1+,relief-3-1,after,relief-3,today,5.5,6,95,claude-opus-5-6,"photos joined into a 3D model, unrolled in metres, sculpted by script",python height map,89,soft toy-like figures in smeared rock
+2026-12-23T17:04,0dd7f6c1+,relief-3-1,after,relief-3,complete,5,6,90,claude-opus-5-6,"photos joined into a 3D model, unrolled in metres, sculpted by script",python height map,89,one copied rider in even beige clay

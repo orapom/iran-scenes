@@ -29,6 +29,7 @@ export const about = {
     { fa: `خط رود، بارو و خندق امروز: از عکس ماهواره‌ای و [مقالهٔ طراحی شهر](${P1}).`, en: `Today's river, wall line and ditch: from the satellite picture and the [article on the city's design](${P1}).` },
     { fa: `شبکهٔ خیابان‌ها: بخشی از خط‌ها هنوز در عکس ماهواره‌ای پیداست و بقیه با همان فاصله‌ها کامل شده است.`, en: `The street grid: some of its lines still show on the satellite picture; the rest are filled in at the same spacing.` },
     { fa: `نقش‌برجستهٔ دوم تنگ چوگان، پیروزی شاپور بر رومیان: پیکرها از روی عکس‌ها تراشیده شده‌اند.`, en: `Relief II in the gorge, Shapur's triumph over Rome: its figures are modelled from photos.` },
+    { fa: `نقش‌برجستهٔ سوم تنگ چوگان، پیروزی شاپور در پنج ردیف: گودی سنگ و جای پیکرها از روی ۲۱ عکس اندازه‌گیری شده است. نام شاه و سه امپراتور روم از [لیویوس](https://www.livius.org/articles/place/bishapur/bishapur-relief-iii/) است.`, en: `Relief III in the gorge, Shapur's triumph in five rows: the hollow of the rock and the places of the figures are measured on 21 photos. The names of the king and the three Roman emperors follow [Livius](https://www.livius.org/articles/place/bishapur/bishapur-relief-iii/).` },
   ],
   assumed: [
     { fa: `همهٔ خانه‌ها، مغازه‌ها و باغ‌های سال ۲۷۰: شکل، بلندی و جای در و پنجره‌شان حدس است. تنها می‌دانیم که در نوشته‌ای از سده‌های میانه، خانه‌ها پراکنده در میان باغ‌ها توصیف شده‌اند.`, en: `All houses, shops and gardens of 270: their form, height, doors and windows are guesses. We only know that a medieval account describes houses scattered among gardens.` },
@@ -36,6 +37,7 @@ export const about = {
     { fa: `پیکرهٔ شاه میان دو ستون: تنها پایه‌اش مانده و شکل پیکره حدس است.`, en: `The king's statue by the columns: only its pedestal survives, the figure is a guess.` },
     { fa: `سقف و گنبد تالار کاخ: پژوهشگران دربارهٔ آن هم‌رأی نیستند. گنبدی حدود بیست متر پیشنهاد شده و همان نشان داده شده است ([لیویوس](https://www.livius.org/articles/place/bishapur/bishapur-palace/)).`, en: `The roof and dome of the palace hall: scholars disagree. A dome some twenty metres across has been proposed, and that is what is shown ([Livius](https://www.livius.org/articles/place/bishapur/bishapur-palace/)).` },
     { fa: `شکل دروازه‌ها، بلندی دیوارهای قلعه‌دختر و خیابانی که از دروازهٔ جنوب غربی می‌آید: کاوشگر بعدی شهر در دو سوی این خیابان نشانهٔ روشنی از ساختمان نیافت.`, en: `The form of the gates, the height of the fortress walls, and the street from the south-west gate: the later excavator found no clear trace of buildings along it.` },
+    { fa: `بخش‌های ازدست‌رفتهٔ نقش‌برجستهٔ سوم در حالت کامل: کودک بالدار بالای شاه از روی نقش‌برجستهٔ دوم، و سر و سینهٔ مردان و سواران ردیف پایین از روی ردیف‌های بالاتر فرض شده‌اند.`, en: `The lost pieces of relief III in the complete state: the winged child over the king is assumed after relief II, and the heads and chests of the lowest row after the rows above.` },
     { fa: `رود در سال ۲۷۰: بسترش شاید جای دیگری بوده است. در هر دو حالت بستر امروز نشان داده می‌شود.`, en: `The river in 270: its bed may have been elsewhere. Both states show today's course.` },
   ],
   missing: [

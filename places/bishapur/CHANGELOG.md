@@ -4,6 +4,23 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Relief III of Tang-e Chogan, Shapur I's triumph in five rows (relief-3, pass 1)
+The panel was an empty niche. It now carries the whole relief, in both states.
+- **The hollow:** 21 photos joined into one 3D model gave its true curve: ~2.1 m deep and more pointed than a circle, where the scene had 1.25 m.
+- **Figures:** five rows on that curve: 73 riders on the left; on the right some 40 men with tribute, a led horse, an elephant, lions and a chariot and pair; in the middle the king, Valerian, Gordian under the horse and Philip on his knee.
+- **Today:** the bed of the old water channel, the breaks in the middle, cracks, pockets, lost faces, and the grey, orange, cream and black stains, each where the photos show it.
+- **270:** the same carving whole, with the ledge and the heads of the lowest row that the channel took. No paint and no inscription, as no source was found.
+- **Round it:** brow, side walls and the rock shelf at the foot.
+- **Site map:** the relief is built and can be jumped to; the view before it looks up at it.
+- Tested: 8 of 8 map jumps at the reliefs in both states, phone, dpr 1, night, part viewer; console clean. The other map jumps were not run again.
+- **Reviewed by:** independent Opus reviews `reviews/2026-12-23-1535-opus-before.md`, `-1639-opus-after.md` and `-1704-opus-after.md` (as it ships). Realism/accuracy: today 3.5/3, then 5.5/6, **5.5/6**; 270 3/2.5, then 4.5/5.5, **5/6**; whole today 5/5.5 and whole 270 4.5/5, unchanged.
+- **Done differently:** photos joined into a 3D model instead of being flattened, as the face is hollow. Some 90 minutes of work; the first round brought nearly all of the gain, the second half a point in 270 only.
+- **Left, worst first:** the figures round and toy-like, riders too much alike (w03, t07); the rock round it soft and flaky, without the sharp edge and straight side wall (b130, w08); cracks, holes and black runs look applied (b120, w04). Also: in 270 today's ragged shelf hides the lowest feet.
+- **Guessed:** the winged child, the heads and chests of the lowest row on the right.
+- **Found, not mended:** after switching today / complete in the gorge one sees the coarse far land from below for some seconds, until the gorge has loaded; older than this pass.
+- **Not done:** the small fix owed to the townsfolk's caps and loads: `src/lib/people.js` has no `onMove` yet.
+- **Frame time:** above the 6 ms target before the relief, as before (README).
+
 ## 2026-12-23: The page about this place (`about.js`)
 Written for visitors in Persian and English: what the place is, each state shown, what rests on evidence, what is assumed, what is missing. It says plainly that the ruins round the columns are of the Islamic period and that what stood there in 270 is unknown.
 Reviewed by the orchestrating session on desktop and phone width. Left: keep it true as parts are added.

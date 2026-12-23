@@ -78,6 +78,14 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | blk-3-above-day | block-building | today | day | 485, -333 | abs 54 | 0 | -89.5 | 42 | sat-blocks, b061 |
 | stones-1-path-day | laid-out-blocks | today | day | 474.6, -225.0 | 2.2 | 110 | -7 | 52 | f278 |
 | stones-2-ne-day | laid-out-blocks | today | day | 590.5, -216 | 2.0 | 238 | -6 | 38 | f249, f027 |
+| rel3-1-front-day | relief-3 | today | day | 943.2, -445.4 | 1.65 | 38.5 | 17 | 50 | b130, b120, w12 |
+| rel3-2-middle-day | relief-3 | today | day | 946.6, -449.7 | 1.65 | 38.5 | 32 | 60 | t07, w04 |
+| rel3-3-left-day | relief-3 | today | day | 944.6, -451.3 | 1.65 | 38.5 | 30 | 60 | w03, w08 |
+| rel3-4-right-day | relief-3 | today | day | 948.4, -448.3 | 1.65 | 38.5 | 32 | 60 | t03, t05, t06 |
+| rel3-1-front-night | relief-3 | today | night | 943.2, -445.4 | 1.65 | 38.5 | 17 | 50 |  |
+| rel3-1-front-270 | relief-3 | complete | day | 943.2, -445.4 | 1.65 | 38.5 | 17 | 50 | b130, w12 |
+| rel3-2-middle-270 | relief-3 | complete | day | 946.6, -449.7 | 1.65 | 38.5 | 32 | 60 | t07 |
+| rel3-4-right-270 | relief-3 | complete | day | 948.4, -448.3 | 1.65 | 38.5 | 32 | 60 | t03, t05, t06 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

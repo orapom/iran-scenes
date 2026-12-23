@@ -218,7 +218,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 |---|---|---|---|---|
 | I, Shapur I, investiture | 944, -282 (B) | NE (C) | 9.20 (A) x 5.5 (D) | 1.0 (D) |
 | II, Shapur I, triumph | 1054, -183 (B) | N (C) | 12.46 x 4.52 (A) | 0.7 (C, b095) |
-| III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A) | 2.4 (C, b101; fits the channel's scar) |
+| III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A); 7.3 high in the scene with the lowest row down to its feet (C) | 2.4 (C, b101; fits the channel's scar) |
 | IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A) | 1.8 (C, f158, against people) |
 | V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A), 5.0 in the scene | 3.2 (C, f153) |
 | VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), 4.5 in the scene | 6.5 (C, f151) |
@@ -228,7 +228,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 - **Dates:** I between 244 and 260, V 273-276 (Livius, relief pages I and V); IV under Bahram II (274-293 there); VI commonly Shapur II (309-379).
 - **The old water channel:** ran along the N cliff and damaged III, IV and V, not VI, which is higher; removed in the 1970s (Livius, relief pages IV-VI). Its scar is one level line: ~1.6 m over IV's lower edge
   (b108), at the horses' feet on V (b118), ~1.1 m up on III (f164) (C). In the scene 3.45 m over the path.
-- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved. II is done: "Relief II" below.
+- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved. II and III are done: "Relief II" and "Relief III" below.
 - **Heights of the ground:** the radar puts the river ~3 m below the columns at the bridge; the scene's city field lies ~5 m higher there, so the gorge's floor follows the scene (6.9 m at the bridge,
   rising 0.66 %) (D). The hill S of the mouth is the elevation data's (59 m).
 - **River, stream, road, path, weir, orchard, pipe, steps:** OpenStreetMap and the satellite picture (B). The bridge's form, the weir's and the pipe's: D.
@@ -307,6 +307,25 @@ laid on one another by matched points and flattened onto the panel; they agree w
 - **Damage (C, f159, f163, r01, r08):** a crack from (0, 2.50) down to (4.56, 0.20), a second at the lower left; holes at (3.88, 3.32), (5.8-6.5, 3.1-3.3) in a rotted hollow, (10.2, 1.70), (9.18, 2.55) and smaller; white and dark runs down the left end; feet at the right worn off.
 - **Depths (D):** no published section was found. Figures stand out up to ~0.35 m, ledges 0.13-0.30 m, judged by their shadows.
 - **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. An inscription is not known on it: none is shown. The fine scratched writing by the horse's head in b083 looks modern and is left out.
+
+<a id="relief-iii"></a>
+## Relief III (relief-3 pass 1)
+Places are metres on the panel unrolled from its hollow: u along the curve from the left edge as one looks at it (0-10.26), v up from the feet of the lowest row (0-7.30).
+
+- **Its form (C):** 21 photos (among w01-w14, t01-t09, b025, b120, b130, f150, f164) joined into one 3D model by matched points, 0.85 pixels off on average. The ledges gave the upright. Chord to height came out as 1.35, as the published 9.20 x 6.80 (A), so 9.20 m is the chord, and that sets the scale.
+  The face is a hollow ~2.1 m deep, more pointed than a circle (the scene had 1.25 m before), ~10.3 m along the curve. The photos were only measured from; nothing of them is shipped.
+- **Who is who (A, Livius, relief page III):** Shapur I on horseback, under the horse Gordian III, to the left the captive Valerian, and Philip the Arab. The page calls this group very damaged. In the scene Philip kneels before the horse, as on relief II and as t07 and w04 show a kneeling man there (C).
+- **Rows (A, same page):** horsemen on the left; on the right men on foot with tribute. It takes the middle row's horsemen for courtiers and officers ("probably"), the elephant for a sign of the victory over the Kushans, and the men of rows 4 and 5 for Romans, with doubt because of their trousers. Lions, diadem and chariot are named in its picture captions.
+- **Left (C):** 14, 15, 14, 15 and 15 riders from the top row to the lowest, and in each row the hindmost horse, seen whole at the panel's edge. Places read off w02, w03, w07, w08.
+- **Right (C):** row 1 eight men with vessels, cloth, bow and sack; row 2 nine men with trays, sacks and a goblet, two lions led; row 3 men in cloaks behind a led horse, the elephant with its driver; row 4 two men in cloaks, a groom, a pair of horses with a chariot, two more men; row 5 a file of men in long robes, their upper halves lost (their number and dress above the waist are D).
+- **Middle (C):** the king's group in row 3; the fields over it (u 5.5-6.95) and under it (5.6-7.05) are uncarved. A winged child with a ring over the group is assumed after relief II (D): the rock is broken away there.
+- **Depths (C):** measured in the 3D points: ledges 0.12 m over the sunk ground, figures up to ~0.13 m.
+- **Damage (C, w01-w09, t02-t09):** the bed of the water channel, v ~0.8-1.4, took the horses' feet of row 4, the ledge under it and the heads of row 5; two breaks across the middle; a long crack at the right; pockets, lost faces; grey seepage over left and middle, orange where it stays dry, cream and black runs.
+- **The year 270:** the same carving whole, with the fourth ledge and the heads of row 5 put back (their form is D, after the rows above). No source for paint or an inscription was found: none is shown.
+
+## Standards on the reliefs
+Only what a photo shows. Forms: carved clearly / worn / only read so by an author.
+- **Relief III, row 4, right, over the groom before the chariot (u ~8.0, v 2.27-2.52):** a small upright rectangular block under the ledge. **Not sure:** it may be a tablet or standard held up, or only a piece of the frame. Photo w04 (Wikimedia Commons, page in SOURCES.md). Built as a plain block. No cloth or flag was made out on this relief.
 
 ## Round the palace
 Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a plan or picture, C read off a photo with its camera solved, D judged by eye.
