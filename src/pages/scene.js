@@ -56,7 +56,7 @@ else {
       <button class="btn theme" type="button" aria-label="Day or night"></button>
       ${eras ? '<p class="recon" hidden><span lang="fa" dir="rtl"></span><span class="en"></span></p>' : ''}
     </div>
-    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${where(p, 'fa', { county: false })}</span><i>${p.en.place} · ${where(p, 'en', { county: false })}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}</div>
+    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${where(p, 'fa', { county: false })}</span><i>${p.en.place} · ${where(p, 'en', { county: false })}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}<a class="abt" lang="fa" dir="rtl" href="about/">توضیح و منابع <span lang="en" dir="ltr">About &amp; sources</span></a></div>
     ${built.length > 1 ? `<nav class="pn"><a class="btn" href="../${prev.id}/" title="${prev.en.place}">‹</a><a class="btn" href="../${next.id}/" title="${next.en.place}">›</a></nav>` : ''}`;
   document.body.append(ui);
   const tb = ui.querySelector('.theme');
@@ -80,9 +80,10 @@ else {
     const sw = ui.querySelector('.era'), btns = [...sw.querySelectorAll('button')], rc = ui.querySelector('.recon');
     paintEra = () => {
       for (const b of btns) { const on = b.dataset.era === era; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
-      const recon = era === 'complete';
+      // every state but today is a reconstruction and says so: its own `eraNames.<era>.line: { fa, en }`, else the usual words
+      const recon = era !== 'today', own = ERA_NAME[era]?.line, about = { ...p.age, completeYear: era === 'complete' ? p.age?.completeYear : undefined };
       rc.hidden = !recon;
-      if (recon) { rc.firstElementChild.textContent = reconstructionText(p.age, 'fa'); rc.lastElementChild.textContent = reconstructionText(p.age, 'en'); }
+      if (recon) { rc.firstElementChild.textContent = own?.fa || reconstructionText(about, 'fa'); rc.lastElementChild.textContent = own?.en || reconstructionText(about, 'en'); }
       document.body.dataset.era = era;
     };
     for (const b of btns) b.onclick = () => setEra(b.dataset.era);

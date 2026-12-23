@@ -741,3 +741,12 @@ src/scenes/persepolis-site/ (PLAN.md, parts.js, dem.js), and the owner's decisio
 - A site map in every scene: `src/scenes/<id>/sitemap.js` + the shared `src/lib/sitemap/` (being built), with built flags updated every pass.
 - The orchestrator starts no new scenes; each new place is built in its own session.
 - **Where to find sources:** docs/SOURCES.md is the shared catalogue of source kinds the sessions used and the gaps; add good finds there.
+
+## The account of each scene for its visitors (23 Dec 2026)
+Every scene page links to `<id>/about/` ("توضیح و منابع"): what the place is, each state shown, what is known, assumed and missing, and all sources.
+The build makes it (`tools/about.mjs`) from two files of the place:
+- `places/<id>/about.js`, written for visitors in Persian and English: copy `places/_template/about.js`. Without it the README's "What it is" is shown
+  and the page says that the full account is still to be written. `node tools/about.mjs` lists the places without one.
+- `places/<id>/SOURCES.md`: every table is read; a photo needs its page address, a book, plan or data set its title, link and what it gave.
+A scene may show more than two states: any `eras` entry but `today` says that it is a reconstruction, in its own words when the scene gives
+`eraNames: { islamic: { fa, en, line: { fa, en } } }`.

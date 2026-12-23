@@ -10,6 +10,7 @@ import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, e
 import { join, relative } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
 import { metaFromSource, validateMeta } from '../src/lib/part.js';
+import { aboutPage } from './about.mjs';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -58,7 +59,7 @@ writeFileSync(`${D}/.nojekyll`, '');
 // the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
 if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
 mkdirSync(`${D}/parts`, { recursive: true }); writeFileSync(`${D}/parts/index.html`, page('site/parts.html'));
-const tpl = page('site/scene.html');
+const tpl = page('site/scene.html'), aboutTpl = readFileSync('site/about.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
   // {{where.en}}: city and province (or country, or sea); {{loc.en}}: the same, ending in the country
@@ -66,6 +67,8 @@ for (const p of built) {
   v.loc = { en: v.where.en + (countryOf(p) === 'IR' && p.province ? ', Iran' : '') };
   const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   writeFileSync(`${D}/${p.id}/index.html`, tpl.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
+  // the account behind the scene's link: what it is, its states, all sources
+  mkdirSync(`${D}/${p.id}/about`, { recursive: true }); writeFileSync(`${D}/${p.id}/about/index.html`, await aboutPage(aboutTpl, p));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
 console.log(`${D}: map + ${built.length} scene pages + parts (${parts.length}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);

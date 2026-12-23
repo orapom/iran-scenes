@@ -264,3 +264,15 @@ body.exploring .ui :is(.label,.pn){opacity:0;pointer-events:none;transition:opac
 }
 @media (max-width:600px){.time{left:8px;right:8px;bottom:8px;gap:0;padding:0 3px}.time .tb{width:30px}.time .when{min-width:0;padding:0 6px}.time .dt .en,.time .clk .en{display:none}.time .track{margin:0 4px}.label{bottom:60px!important}.ui .pn{bottom:64px!important}}
 body.embed .time{display:none}
+/* about a place: what it is, the states shown, the sources (tools/about.mjs) */
+.about main{max-width:760px;margin:0 auto;padding:20px 20px 60px}
+.about h1{font-size:30px;line-height:1.35;margin:26px 0 0}.about :is(h1,h2,h3) small{color:var(--mute);font-weight:500;font-size:.62em;display:inline-block;margin-inline-start:6px}
+.about h2{font-size:21px;margin:34px 0 6px;padding-top:18px;border-top:1px solid var(--line)}.about h3{font-size:17px;margin:20px 0 4px}
+.about p{margin:8px 0;line-height:1.95}.about .en{color:var(--mute);font-size:14px;line-height:1.6;text-align:left}.about .mute{color:var(--mute)}.about .note{color:var(--mute);font-size:14px}
+.about a{text-underline-offset:3px}.about .btn small{color:var(--mute)}.about ul{padding-inline-start:20px;margin:0}
+.about .src{text-align:left;padding-left:26px;font-size:14px;overflow-wrap:anywhere}.about .src li{margin:8px 0}.about .src span{display:block;color:var(--mute);font-size:13px}.about .src .u{color:var(--pin)}
+.about details{border-bottom:1px solid var(--line)}.about summary{cursor:pointer;padding:10px 0;text-align:left}.about summary small{color:var(--mute)}
+/* the link to it on the scene's name */
+.label .abt{align-self:flex-start;font-size:12.5px;margin-top:6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.label .abt[dir=rtl]{align-self:stretch}
+@media (max-width:600px){.about h1{font-size:25px}.label .abt{padding:4px 0 2px;margin-top:3px}.era:has(button:nth-child(3)) button{min-width:44px;padding:0 5px}.era:has(button:nth-child(3)) button b{font-size:12px}.tr:has(.era button:nth-child(3)) .recon{top:88px}}
+.label .abt span{font-size:11.5px;margin-inline-start:4px;color:inherit}
