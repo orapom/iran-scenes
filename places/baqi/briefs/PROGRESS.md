@@ -207,3 +207,66 @@ PART E2 DONE
 - For the people library (not changed): figures at 1-3 m still look plain (flat hands and faces, cloaks like shells); a cheap cast shadow for walkers would help every scene.
 Final frames, both views, day and night, desktop and phone: .work/medina/shots/new-*.jpg. New files: baqi/lamp-poles.js, medina/cast.js. Servers stopped; nothing committed or published.
 PART E3 DONE
+
+# Step 5, the evidence for about 1910
+- 20:40 brief read
+- 20:53 found: whole-mosque plan already in refs (p2-pln01), Rif'at Pasha 1901-08, Burckhardt's town plan, Sadiq Bey 1880-81, roof photo 1908; camera of the town view solved (2.1 px): minaret heights; Imams' tomb about 20 m across by two independent photos (PLAN.md had 13.7)
+- 20:58 step 5 finished: src/scenes/medina/PLAN-1910.md; NOTES, SOURCES and CHANGELOG of both places; five pictures (1.3 MB)
+- For the owner to decide: (1) `complete` cannot keep today's cameras: at Al-Baqi, Uthman's tomb stands in front of nearly everything; at the mosque, the camera would be among houses. Proposed: Al-Baqi from (346, 19)
+  looking 280, all five minarets, the Green Dome and the great tomb in one frame; the mosque from its old court. (2) The houses between are guesses, one by one: is that acceptable, said openly?
+- Weakest points: the Friday Gate's place (+/-25 m), the great tomb's exact size (20-27 m), whether the south portico stood in 1910, no plan of the eastern quarter.
+- By hand: the two library pictures (about 1907, 1916). Other refusals: PLAN-1910.md section 6.
+PLAN 1910 DONE
+
+# Step 6, building the state of about 1910
+- 21:00 F1: brief read, old pictures looked at
+- 21:23 F1 PAUSED on the owner's word. No commit, no publish.
+- **State of the files:** `src/scenes/baqi.js` is the committed version again, so the site has only `today`; tracked files under src/ equal HEAD. The state of 1910 lies unhooked in
+  `src/scenes/medina/1910/` (untracked: do not clean). Its hook is `1910/baqi-hook.js.txt`: copy it over `src/scenes/baqi.js` to switch `complete` on. `node tools/build.mjs baqi` run after this: see the line below.
+- **Exists (parts 1-6, all drawn and looked at):** plan, views, materials, masonry (tools), ground, light, imams-porch, imams-tomb, tomb-small, tombs-small (11), tomb-uthman, wall-old, graves-old, world.
+- **Found while building:** the close photo's camera solved (2.1 px rms): (244.5, -9.2), looking 129.7, 27.4 degrees high. With the panorama it puts the main door on the **north-west** face (bearing about 317), the
+  second door south-west, the blank wall with the spout west, the turret-room on the north-east wall at (295, 20.6). The daughters' tomb falls where that photo shows it. Panorama: eye 15.3 m, pitch -1.65. Flats 17.5 m, crown 19.6 (plan said 20.0).
+- **Measured:** build of the 1910 world 460-870 ms (once 1129) at machine load 50-70; opening view about 700,000 triangles, 168 draw calls; phone 535,000; close to the tomb 824,000 and 480 calls; panorama 1.04 M and 609 calls (before the last
+  graves change). Pictures: `.work/medina/shots/1910-*.jpg` (day, night, both phones, photo, panorama, door, uthman, wives, air). `day`, `photo`, `panorama` and `air` are older than the last fixes.
+- **Half done, not seen in a picture:** the last edits (bump masked where the texture turns, against a dashed line on turrets and domes; smaller stones in the rubble; black slab behind the small tombs' windows moved forward).
+- **Not done:** GPU time; first picture under 1.5 s; proof that `today` is the same with the hook on (pixels, scripts fetched); switching state by the button (`arriving()` never run); walking; console on the final version;
+  `meta` warnings (PARTS_WARN=1); records (README, NOTES with the camera and door finding, CHANGELOG, parts list, correction of the crown and door in PLAN-1910.md section 3).
+- **Next step, exactly:** copy the hook over `src/scenes/baqi.js`; `OUT=dist-medina node tools/build.mjs baqi`; serve on 8226; `node .work/medina/old.mjs` for day, photo, panorama, door, wives; then `.work/f1/chk.mjs today new`, `chk.mjs new`, and
+  `chk.mjs today old` with the committed baqi.js, compared pixel by pixel. That run was cut off before it gave any result. Then GPU time and the records, "F1 DONE", stop. F2 and F3 not begun.
+- Build after unhooking: succeeds (exit 0). `today` was not rendered again: it is unchanged because its source equals HEAD. The parts of 1910 do show in the local part viewer (/parts/), which lists every file with `meta`.
+- My server (8226) is stopped; no browser of mine is running.
+F1 PAUSED
+- 21:23 orchestrator: paused at the owner's word. Live: cb5c232. Go on with F1 of briefs/2026-12-22-6-build-1910.md from the next step above; the camera question for 1910 is still with the owner
+- 01:08 orchestrator: resumed on the owner's word; main merged; F1 to be finished, then F2
+- 01:11 orchestrator: cleaned .work (old pictures, saved pages); dist-medina stays while F1/F2 runs, delete it after publishing
+- 01:20 F1 surfaces and graves rewritten after the review; F2 parts written: mosque-old, mosque-domes, minaret-north, minaret-rahma, town-wall, friday-gate, house-kinds, houses, palms
+- 01:52 **F1 finished** (faults 1-6 of the review): sunken pale rubble, 15 kinds of graves in white and grey, seamless paler limewash stained at the foot, cracks and fallen render instead of folds, palm-rib
+  cages (whole, gabled, collapsed), trodden earth with gravel. Written accounts read and noted (NOTES.md): Burckhardt, Burton, Rif'at Pasha; Qajar pilgrims only as quoted in one article, no diary itself.
+- 01:52 **F2 finished**: mosque-old, mosque-domes, minaret-north, minaret-rahma, town-wall, friday-gate, house-kinds, houses (202 near, about 1356 far), palms. No Saudi part, lamp or hotel is in the state.
+- Hook: `src/scenes/baqi.js` now has `eras`, `eraNames`, `shared: []`; the old world is built in slices (longest seen 50-110 ms, once 240 under load).
+- **Measured:** GPU least of three: 1910 day 5.58, night 5.63; today day 5.09, night 5.12 ms: **0.5 ms over today's, under the 6 ms budget**. First picture 1.0-1.34 s. In the air 2.0 M triangles.
+- **today unchanged:** `baqi.js` as committed against the new one: day 0 pixels; night 0.040 (AE), two runs of the old one 0.060. Scripts 1,490 bytes more in the listing that counts each file twice, one file more.
+- check-era-switch: 6 of 6 ok, 0 errors. Walked from the gate towards the tomb. Consoles clean, desktop and phone. Meta of all parts valid.
+- **Not done or weak:** no independent review or scores; at the tomb's door 1.67 M triangles and 669 draw calls, its GPU time not measured; the town's rows look regular from high up; palms are only just in the opening view (over the wall, right).
+  Sitemap still shows today only (F3). For the label: COMPLETE YEAR: 1910, عثمانی, Ottoman
+F2 DONE
+- 01:53 orchestrator: F1 and F2 looked at beside the old photos, good, saved locally; an independent score runs, then F3 (briefs/2026-12-23-2-f3.md)
+- 02:05 orchestrator: owner asleep; passes go on, weakest part first; permissions wait
+- 02:14 F3 stage A: review and brief read; old-madain-377 solved: camera (208, -19), 10.7 m up = the town wall by the gate; tomb heights and ground measured again in the panorama
+- 02:18 written: doors, gate-hall, Uthman anew, rubble, ground, palms anew, town in blocks with suburbs, lamps, dark sky, map of 1910, shaders.js gone
+- 02:51 orchestrator: the owner asks what is missing or was lost; a read-only worker lists it (briefs/2026-12-23-3-missing.md). Files: nothing lost in the merge but two stand-in views it replaced
+- 03:01 orchestrator: list of missing parts read (32); brief 4 (missing today) written, starts when F3A is live; told the shared-code session about one map per era
+- 03:06 orchestrator: one map per era is live on main (2afc81a): hook `sitemap: (era) => ...` to 1910/sitemap.js and drop no-map.js after main is merged, before publishing 1910
+- 03:23 **F3 stage A finished.** Review findings: 1 done (Isma'il out; the daughters' tomb 6 % in, as in the photo), 2 done, 3 done as far as the budget lets (denser, stony, broken walls), 4 done, 5 done, 6 land and palms done, 7 rubble and
+  the merloned hall done, 8 night sky, lamps and doors done. Kept: the review's "Keep" list.
+- **Measured** (GPU least of five, load 14-24, other programs on the GPU): day 5.74, night **6.18** (today's own night 5.67 in the same runs), panorama 5.81, tomb's door 5.12, today 5.13 ms. Start 1.2-1.4 s.
+- **today unchanged**, both addresses, against a build of the last commit: Al-Baqi day 0 pixels, night 0.04 (two runs of the old one: 0.02); mosque day 58 (old against itself 45), night 18 (28): moving light, not the scene. Downloads 1.5 KB and one file less.
+  First picture without shaders.js, six runs each, least/median: Al-Baqi 1498/2093 ms (before 1546/2668); mosque 1470/2663 (before 1423/2327), under heavy load: no slower beyond the noise.
+- Switch of state: same spot and look; the eye is 3.9 m lower or higher because the ground of 1910 is measured flatter than today's estimate, so `check-era-switch` calls the four walking switches BAD (its measure includes height); flying is ok.
+- Walked from the gate to the tomb's door, which stops one; no console errors.
+- **Needed from the shared page (for the orchestrator):** a map per state. In a scene's default export beside `sitemap`: `sitemaps: { complete: () => import('./medina/1910/sitemap.js') }`. In `src/pages/scene.js`, make the panel by a function of the era
+  (`def.sitemaps?.[era] || def.sitemap`) and, when a switch is finished (after `shown(v)` in change()), `const was = panel.state; panel.destroy(); panel = sitemapPanel(ui, map, { ...same, start: was === 'closed' ? null : was })`. The panel already has
+  destroy(). Then `1910/no-map.js` and its call in world.js go. `sitemap.js` of 1910 passes check() without a warning.
+- **Weak:** night is just over 6 ms on this busy machine; the lamps' places are guesses; from high up a pale band lies before the mountains; stones close up are still angular; the opening view shows only the heads of a few palms.
+F3A DONE
+- 03:41 orchestrator: frames looked at beside the photos, good; 1910 map hooked by era, no-map.js gone; publishing

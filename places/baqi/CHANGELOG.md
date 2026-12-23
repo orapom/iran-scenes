@@ -2,6 +2,32 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: about 1910, after the independent review (stage A)
+- **Changed:** Isma'il's guessed tomb taken out; Uthman's tomb built anew (slim turrets, middle part forward, deep pointed portal); tomb heights and the ground measured again; cones, high rounded quarter-arches and
+  dark openings behind the parapet of the Imams' tomb; plaster without looping cracks, flaked at the foot; rubble instead of brick patterns; plank doors, one leaf ajar on a dim plain room; crowded stony ground, broken walls by the
+  way in; the merloned hall by the gate; ploughed field, palms with long feathered fronds and young ones; the town in blocks with bent lanes, roof screens and awnings; suburbs. Night: a dark starry sky, three oil lamps, a few
+  windows. A map of 1910, shown when that state is (what is built only outside says so in its name). The scene's own shader step removed for the engine's.
+- **Done differently:** one more old photograph's camera was solved; it stands on the town wall where the gate had been estimated without it, and gave the merloned hall its place. Costly surface detail is now worked out only where it shows
+  (opening view 6.7 to 5.7 ms in the same test).
+- **Decided:** houses on the line of sight to the Green Dome are low; the lamps' places; the grave markers of the photo moved nearer its camera.
+- **Reviewed by:** `reviews/2026-12-23-opus.md` opened this pass; no new scores yet.
+- **Left (stage B):** the mosque's court with garden, well and lamps, the lanes, the insides, visitors, the wall round the Imams' graves of `today`.
+
+## 2026-12-23: the state of about 1910, outside
+- **Changed:** `complete` built as a world of its own: the Imams' tomb with its porch, eleven small tombs, Uthman's tomb, the old wall and graves; the Ottoman mosque with its five minarets,
+  domes and court fronts; the town wall, the Friday Gate, the town, palm gardens. Facts from six travellers in NOTES. `today` is unchanged: by day no pixel differs, by night less than
+  between two runs of the old version; it fetches one small file and 0.7 KB more, nothing of 1910.
+- **Done differently:** each old photograph's camera was solved first, then the model rendered from that very spot beside it; this found the door's direction and four errors. One texture fetch that
+  returns the four corners of a noise cell made the procedural walls about 0.9 ms cheaper than computed noise.
+- **Reviewed by:** the orchestrator, on two early frames; no independent review or scores yet.
+- **Left:** people, oil lamps, insides, the map of 1910 (F3); the court's garden, well and lamps; the two library pictures to open by hand.
+
+## 2026-12-22: the evidence for about 1910
+- **Changed:** evidence and measured plan for the state of about 1910: the whole Ottoman mosque, the town between, the surroundings, what each view shows, the parts
+  (`src/scenes/medina/PLAN-1910.md`). The Imams' tomb was larger than planned: about 20 m, by two photographs. Three pictures and five texts added to SOURCES. No code.
+- **Reviewed by:** none yet.
+- **Left:** two library pictures to open by hand, the other open points in the plan's section 6; then the building.
+
 ## 2026-12-22: ground, stones, paths and lamps
 - **Changed:** mounds a little higher with soft shoulders, stones more varied, smaller and sunk in, dark where they stand; shadows by day also take part of the sky's fill, so stones, kerbs
   and visitors stand on the ground; interlocking pavers and bevelled, worn kerb blocks; five tall lamp poles outside the north wall at places solved from

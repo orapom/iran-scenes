@@ -1,0 +1,15 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T02:10,1cc91e5,6,before,imams-tomb-1910,complete,6.5,7,50,claude-opus-5-6,none,code,0,turret buttresses low and straight not high and curved; no interior
+2026-12-23T02:10,1cc91e5,6,before,small-tombs-1910,complete,6,5.5,50,claude-opus-5-6,none,code,0,domed tomb at the right edge where the close photo shows none
+2026-12-23T02:10,1cc91e5,6,before,uthman-tomb-1910,complete,5.5,6,50,claude-opus-5-6,none,code,0,portal recess hardly visible by day; dome too small; turrets swollen
+2026-12-23T02:10,1cc91e5,6,before,graves-ground-1910,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,graves too sparse; flat mounds and faceted stones from near
+2026-12-23T02:10,1cc91e5,6,before,old-mosque-1910,complete,5.5,6,45,claude-opus-5-6,none,code,0,blank walls and an empty plain court; not walkable
+2026-12-23T02:10,1cc91e5,6,before,town-wall-gate-1910,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,regular brick grid instead of rubble stone
+2026-12-23T02:10,1cc91e5,6,before,houses-1910,complete,5.5,5,50,claude-opus-5-6,none,code,0,repeated boxes with grid masonry; lanes not walkable
+2026-12-23T02:10,1cc91e5,6,before,palms-land-1910,complete,5,5,55,claude-opus-5-6,none,code,0,even single palms on bare earth; agave-like at middle distance
+2026-12-23T02:10,1cc91e5,6,before,night-1910,complete,5,5,40,claude-opus-5-6,none,code,0,no lamp or lit window anywhere; modern orange glow
+2026-12-23T02:10,1cc91e5,6,before,whole-1910,complete,6,6,55,claude-opus-5-6,none,code,0,looping contour-like cracks on all plaster
+2026-12-23T02:10,1cc91e5,6,before,graves-ground,today,6.5,7,80,claude-opus-5-6,none,code,0,soil greyer and more even than the photos
+2026-12-23T02:10,1cc91e5,6,before,imams-enclosure,today,5.5,6,90,claude-opus-5-6,none,code,0,wall of even flat slabs instead of irregular basalt in pale mortar
+2026-12-23T02:10,1cc91e5,6,before,wall,today,6.5,7,85,claude-opus-5-6,none,code,0,pilasters seem to float above the wall's foot
+2026-12-23T02:10,1cc91e5,6,before,whole,today,6,6.5,75,claude-opus-5-6,none,code,0,Imams' enclosure wall and stones look generic

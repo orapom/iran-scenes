@@ -9,11 +9,10 @@ import { MARBLE, COURT_BOUNDS, BAQI_BOUNDS, COURT_UMBRELLAS } from './court-plan
 import { mosque } from './mosque.js';
 import { baqi } from './baqi.js';
 import { slices } from './slices.js';
-import { firstShaders } from './shaders.js';
 
 export function world(ctx, which) {
   const t0 = performance.now(), V = VIEWS[which](), { scene, renderer, STILL } = ctx, debug = /[?&]debug=1/.test(location.search);
-  ctx.camera.far = 3000; const before = new Set(scene.children);
+  ctx.camera.far = 3000;
   const late = slices([]), Q = mosque(ctx, V, MARBLE, COURT_UMBRELLAS, late), B = baqi(ctx, V, late), H = ridge(), S = light(ctx, V.camera.pos, V.camera.look);
   scene.add(H);
   const { U } = Q;
@@ -23,7 +22,6 @@ export function world(ctx, which) {
   scene.onBeforeRender = (r, sc, cam, ...a) => { if (prev) prev.call(scene, r, sc, cam, ...a); if (cam !== ctx.camera) return; const c = Q.cull(cam) | B.cull(cam); if (c) renderer.shadowMap.needsUpdate = true; };
   if (STILL) late.finish();
   const made = (list) => () => { late.finish(); return list(); };   // explore mode asks for the ground: what is still to be made is made now
-  const own = scene.children.filter((o) => !before.has(o));
   if (debug) { window.__medina = { scene, U, Q, B, S, late, view: V.id }; console.log('medina build ms', Math.round(performance.now() - t0), V.id); }
   return {
     camera: V.camera, sky: V.sky, flock: V.flock,
@@ -34,7 +32,7 @@ export function world(ctx, which) {
       if (Math.abs(openTo - open) > 1e-4) renderer.shadowMap.needsUpdate = true;
       S.update(camera); Q.update(t, dt, camera); if (B.update(t, dt, camera)) renderer.shadowMap.needsUpdate = true;
       if (V.phone && camera.aspect < 0.8 && camera.position.distanceTo(V.camera.pos) < 12) V.phone(camera);   // last: a visitor's own eye is left alone
-      if (asked < 2) { if (!asked++) { Q.cull(camera); B.cull(camera); firstShaders(ctx, camera, own, Q.mirror); } else firstShaders(ctx, camera, scene.children, Q.mirror); }
+      if (!asked) { asked = 1; Q.cull(camera); B.cull(camera); }
     },
     applyColors(col, night, sky) {
       const alt = sky && sky.sunAlt !== undefined ? sky.sunAlt : null, lamp = alt !== null ? MathUtils.smoothstep(-alt, -4, 4) : MathUtils.smoothstep(night, 0.3, 1);

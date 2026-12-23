@@ -116,6 +116,16 @@ barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, gr
 | Saudi halls | column feet 1.7 m square, capitals 5.4-6.6 m, arch spring 7.9 m, ceiling 12.3 m | read against people, p2-exp05, p2-exp08 (10%) |
 | Inscriptions | none drawn: the red band of the qibla wall, the green boards and tiles carry plain scrolls | rule: only verified text |
 
+## The mosque about 1910 {#about-1910}
+The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts:
+| Fact | Value | Source |
+|---|---|---|
+| Outline | 87.8 m south, 65.3 north, 139.9 east, 139 west; corners in the plan file | p2-pln01, whole plan |
+| The same by a visitor of 1901-08 | 116.25 long without the north rooms, 86.25 south, 66 north; 327 columns; aisles 12 south, 3 west, 2 east, 2 or 3 north | Mir'at al-Haramayn p. 448, 466 |
+| Court | 38 x 59 m, garden and well in its east half | p2-pln01 |
+| Minarets now gone | Sulaymaniyya 58 m, Majidiyya 61 m, Bab ar-Rahma 39 m (+/-3) | old-town-print-1926, camera solved to 2.1 px |
+| Court front | spring 6.0, arch crown 8.7, parapet 11.0, railing 13.6, crest 15.0 m | old-sadiq-court-1881, scaled by the plan's bays |
+
 ## Site map {#site-map}
 Scene metres are true metres east and south of the pin 24.4672 N, 39.6111 E (alt. ~600 m); north is up (0 deg). Outline, domes,
 minarets, pavilions: OSM ways as in "Plan". Old hall: p2-pln01. Sliding domes, inner courts, gates: air04, to 2-3 m. The basement,

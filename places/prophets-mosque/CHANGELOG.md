@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the evidence for about 1910
+- **Changed:** the mosque as it stood about 1910, measured from the whole of `p2-pln01`, with heights from photographs of 1880-1908 (`src/scenes/medina/PLAN-1910.md`). Two pictures and two texts
+  added to SOURCES. No code.
+- **Reviewed by:** none yet.
+- **Left:** two library pictures to open by hand, the other open points in the plan's section 6; then the building.
+
 ## 2026-12-22: the south front, the lamps, the paving, the dome
 - **Changed:** arches in three stepped orders with deeper screens, framed recessed leaves, the double window set deep; lamps with louvred glass in a pierced gilded border, a shield
   with its boss and stars in relief; the paving's panels corrected from the air (no red in the hexagons, the dark ring turned and twice as large); marble by night

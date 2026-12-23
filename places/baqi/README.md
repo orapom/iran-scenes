@@ -4,7 +4,7 @@
 - **Province / country:** outside Iran; Saudi Arabia (`SA` in `src/places.js`)
 - **Scene:** `src/scenes/baqi.js`, parts in `src/scenes/baqi/`, measured plan `src/scenes/baqi/PLAN.md`
 - **Live:** https://orapom.github.io/iran-scenes/baqi/
-- **State:** `today` is live in a first version (22 Dec 2026); `complete` is planned only.
+- **State:** `today` is live (22 Dec 2026); `complete` (about 1910) is built outside, with its night and its own map (not shown yet), without people or insides.
 
 ## What it is
 Al-Baqi (Jannat al-Baqi) is the oldest Islamic cemetery of Medina, east of the Prophet's Mosque, in use since the first
@@ -40,16 +40,31 @@ Day: a summer evening, the sun in frame about 18 deg above the horizon. Night to
 arcade over dark grave fields (one night photo only). Night in the old state: moonlight and a few oil lamps, a guess.
 
 ## Eras
-Only `today` exists so far, so the scene has no era switch yet. Planned: the same terrain, and one camera, for both.
 - `today`: the cemetery as it is now (photos of 2007-2021, satellite, OpenStreetMap).
-- `complete`: **about 1910 (1907-1916)**. The clearest general view, with every dome in it, is dated to the 1910s, and
-  catalogue texts describe the same buildings about 1907 and in 1916.
+- `complete`, shown as «حدود ۱۹۱۰» / c. 1910: **1907-1916**. The clearest general view, with every dome in it, is dated to the 1910s, and
+  catalogue texts describe the same buildings about 1907 and in 1916. Loaded only when asked for; it shares nothing with `today` but the mountains.
+
+**Houses.** That the town stood there, its wall, the kinds and heights of houses are documented; blocks, lanes, suburbs and every single house are guesses. Where houses would hide the mosque from
+the opening view, low ones were chosen.
+
+**Night.** Moon and stars under a sky without town light, and three oil lamps: at the great tomb's door, in the Friday Gate, at the cemetery's gate; a few lit windows. Where lamps hung is a guess.
+
+**The cameras differ.** Today's stands east of Uthman's grave; about 1910 his domed tomb stood in front of nearly everything there. The old state opens at (346, 19),
+looking west (280): the Imams' tomb, the daughters', wives' and Aqil's tombs, the Friday Gate, the Green Dome and all five minarets in one frame. `?era=complete&cam=photo` and
+`&cam=panorama` stand where the two best old photographs were taken. Walking or flying, a change of state keeps the visitor's place.
+
+Files of the old state, in `src/scenes/medina/1910/`: `plan.js` (all numbers), `views.js`, `world.js`, `light.js`, `materials.js`, `masonry.js` (tools); `ground.js`, `imams-tomb.js`, `imams-porch.js`,
+`tomb-small.js`, `tombs-small.js`, `tomb-uthman.js`, `wall-old.js`, `grave-kinds.js`, `graves-old.js`, `grave-markers.js`; `mosque-old.js`, `mosque-domes.js` (today's domes and southern
+minarets in the surfaces of that time, by `recast.js`), `minaret-north.js`, `minaret-rahma.js`; `gate-hall.js`, `doors.js`, `lamps.js`; `sitemap.js` (the map of this state; the page changes maps with the era); `town-wall.js`, `friday-gate.js`, `house-kinds.js`, `houses.js`, `palms.js`.
 
 | | Documented | Inferred | Guess |
 |---|---|---|---|
-| Imams' tomb | eight sides, turrets, drum, dome, doors, parapet; wooden boxes, mihrab, lamps; steel grille | footprint = the octagon still in the ground; all heights follow from it | vault inside, floor, lamp positions |
+| Imams' tomb | eight sides, turrets, drum, dome, porch, parapet, which way the doors face; wooden boxes, mihrab, lamps; steel grille | about 20 m across its turrets (two photos); the four eastern walls | vault inside, floor, lamp positions |
 | Other tombs | their forms, from photos | places of the daughters, wives, Aqil, Malik, Ibrahim, Halimah, Uthman | most sizes; places of the House of Sorrow, Isma'il, the aunts |
-| Wall | height, material, four gates | north side, main gate in the west | south line |
+| Wall | height, material, four gates | north side, main gate in the west | south and east lines, three of the gates |
+| Graves | their kinds | crowded west, open east | each single one |
+| Mosque about 1910 | plan, five minarets, domes, court fronts | heights of walls and north building | the gates' faces |
+| Town | wall's height and look, two towers at the gate, kinds and height of houses | the wall's line by the cemetery (+/-20 m), the gate's place (+/-25 m) | the wall's far side, every single house |
 
 ## One scene with the mosque
 Al-Baqi and the Prophet's Mosque adjoin, so they are one world at one scale (owner's decision, 22 Dec 2026), built by
@@ -84,7 +99,10 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 - Only one night photo. The graves of the Prophet's aunts and Umm al-Banin are not located.
 
 ## Frame time
-GPU's own least time at 2560x1600, in turn with the version before: day 4.9 ms (before 4.9), night 4.8 ms (before 4.9). 1.27 M
+About 1910, 23 Dec 2026 (F3), GPU's own least of five runs at 2560x1600, in turn with `today` on a busy machine: opening view day 5.7 ms (`today` 5.1), night 6.2 (`today` 5.7), `panorama` 5.8, at the great tomb's
+door 5.1. 1.33 M triangles, 431 draw calls. Start 1.2-1.4 s.
+
+`today`: GPU's own least time at 2560x1600, in turn with the version before: day 4.9 ms (before 4.9), night 4.8 ms (before 4.9). 1.27 M
 triangles, 153 draw calls. First picture on a first visit (fresh browser, local
 server, machine load about 110): 1.09 s at least, 1.14 s median.
 

@@ -59,10 +59,59 @@ Untagged hotels stand at 45 m (estimate). The signs in the photos are left out o
 | Height | about 22 m (21.6, 17.6, 22.1, 22.0, 23.2) | the same picture; all built 22 m |
 | Others, beyond the picture | not known | not built |
 
+## About 1910
+The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts:
+| Fact | Value | Source |
+|---|---|---|
+| Imams' tomb across its turrets | about 20 m: 20.1 (19.5-22) from the panorama without assuming a size; 24-27 from the north-west | old-commons-before; old-town-print-1926. **Replaces** the 13.7 m octagon as its outline |
+| Its crown and wall tops | 20 m and about 10 m | both photos, C |
+| Domes in a row, right to left | Ibrahim, Aqil, the wives, the daughters, the great dome; the aunts beside the gate's two towers | Mir'at al-Haramayn, p. 426 |
+| Size of the cemetery | 150 x 100 m (p. 425), against about 300 m long by the tombs and by Burckhardt's sketch | unresolved; the longer one is used |
+| Town wall | 2304 m round; 35-40 feet high | Mir'at p. 411; Burckhardt |
+| Friday Gate | two towers side by side, once painted in bands; about x 215, z -20 (+/-25) | Burton; Burckhardt's sketch; the panorama's viewpoint |
+| Lanes and houses | lanes under 2 m; two, three and more storeys, dark stone | Mir'at p. 407, 410 |
+
+### Found while building it (23 Dec 2026)
+| Fact | Value | How |
+|---|---|---|
+| Place of the close photograph (`old-commons-khalili`) | (244.5, -9.2), looking 129.7 degrees, 27.4 degrees high: at the cemetery's west gate | four turrets and the finial, 2.1 px rms; as a check, a corner of the daughters' tomb falls where the photo shows it |
+| Imams' tomb: main door | north-west face (bearing about 317) | that camera with the panorama's |
+| second door, blank wall with the spout | south-west; west | the same |
+| the square turret-room | on the north-east wall, (295, 20.6) | its rays from both pictures cross there |
+| flats of the octagon, crown | 17.5 m; 19.6 m (20.0 before) | C |
+| Panorama's camera | (233, 15.3 up, 19), looking 77, 1.65 degrees down | horizon and foot of the tombs, by eye |
+| Beyond the south wall | low flat-roofed houses, not palms, to the right of the tomb | `old-commons-khalili`; direction C, distance D |
+
+### Measured again after the independent review (23 Dec 2026)
+| Fact | Value | How |
+|---|---|---|
+| Camera of `old-madain-377` | about (208, -19), 10.7 m up, looking 105 degrees | solved from the domes of Aqil, the wives, the daughters and the Imams (four points, four unknowns: no check in itself). It lands **on the town wall by the Friday Gate**, whose place was estimated without it |
+| Flat-roofed hall with pointed merlons in that picture | corners about (228..245, -11..-21), 16 by 10 m, wall about 4.3 m | its roof corners from that camera; C. Its use is not known |
+| Ground of the cemetery | nearly level: the feet of the tombs of the wives, Halimah and Uthman within about a metre of one another (+/-2 m far off) | rows below the horizon in `old-commons-before`. The rise of 4 m to the east used in `today` is an estimate and looks too much |
+| Crowns over their own ground | daughters 7.2, wives 8.1, Aqil 7.4, Malik 6.1, Ibrahim 8.4, Halimah 7.2, House of Sorrow 9.4, Uthman 14.2 m | the same; +/-0.7 m near, +/-2 m at Uthman |
+| Isma'il's tomb | **left out**: the guessed place is open ground in `old-commons-khalili`, and no picture or text read gives another | review of 23 Dec 2026 |
+| North of the wall | a dark ploughed field, a pale bank, then a crowded belt of palms, many low and young | `old-commons-before` |
+
+### Written accounts, read on 23 Dec 2026
+Seen by the writer unless noted; each shows its own year.
+| Who, when | What | Where |
+|---|---|---|
+| Burckhardt, 1815 | just outside the wall near the Friday Gate; a square of several hundred paces, walled; the suburb joins it on the south, date groves on the other sides; graves are heaps of earth edged with loose stones; ruins of domes (before the rebuilding of 1818 and later) | Travels in Arabia, chapter on the visits of Medina, Project Gutenberg 9457 |
+| the same | houses of dark stone, not whitewashed, mostly two storeys, flat roofs; lanes two or three paces wide | the same, pp. 323-324 |
+| Burton, 1853 | an irregular oblong; walls meeting the suburb at the south-west; a lane between it and the town wall, the desert road on the north; the gate a mere doorway | Personal Narrative, vol. 2, chapter 31, Gutenberg 4658 |
+| the same | order of his round: Uthman, Halimah, an enclosure of ovals of loose stones (martyrs), Ibrahim near the centre, Nafi, Malik, Aqil, the wives, the daughters, the dome of al-Abbas last, on the right of the gate as one enters | the same, pp. 37-40 |
+| the same | that dome is larger and handsomer than the others; inside, a railed mass of tombs in the middle under green cloths with white letters, a narrow way round it | the same, pp. 39-40 |
+| the same | from the gate northwards, the city gate on the left, a small dome close to the road: the Prophet's aunts | the same, p. 44. **Agrees with where ours stands** |
+| Rif'at Pasha, 1901-08 | on Thursdays people of Medina lay sweet basil and flowers on the graves; Uthman's dome built by Sultan Mahmud in 1233 AH | Mir'at al-Haramayn, vol. 1, pp. 426-427 |
+| Farahani, 1885 | the four Imams lie in a large eight-sided tomb, whitewashed inside and in the dome | p. 228 of the edition of 1983, **read only as quoted** in https://ensani.ir/fa/article/85350 |
+| Na'ib al-Sadr, 1888 | sat on the ground outside the tomb; a courtyard for it had been planned a few years earlier and was not allowed: so it had none | quoted in the same article |
+| al-Batanuni, 1910 | the grille inside is large, of copper or brass, engraved in Persian | his p. 237, quoted in the same article; for the inside (F3) |
+
 ## Captions that are wrong or disputed
 - `old-madain-345` and `today-wikishia-shelters` are mirrored (compare `old-wikishia-before1` and the numbered panorama).
 - The print of the Imams' tomb is dated 1890-91 on one site and early 20th century by its collection.
 - The low grave beside the four Imams: Fatima bint Asad, Fatima al-Zahra or Fatima daughter of al-Hasan, by source.
+- `old-town-print-1926` is dated 1926 but is the negative of 1880 (`old-sadiq-town-1880`).
 - `plan-wikishia-graves` is a photograph, not a plan. No drawn plan of the graves was found.
 
 ## Inscriptions

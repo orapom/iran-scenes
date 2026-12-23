@@ -83,6 +83,9 @@ explained). The notch at the south-west (x 242..350, z 67..167) holds a separate
   (x 300..560, z 205..330); road and cutting north; open cleared land east.
 
 ## 3. complete: about 1910 (1907-1916)
+> **Corrected on 22 Dec 2026 by `src/scenes/medina/PLAN-1910.md`, section 3:** the Imams' tomb was about 20 m across, not 15.5; multiply the heights of 3.3 by 1.29 (crown 20.0,
+> wall 9.8, finial 22.4). The panorama's camera, the extent, the neighbours and the views are treated there too.
+
 **Why this date.** The clearest general view, with every dome in it (`old-commons-before`, 1280 px, ten numbered
 buildings), is dated 1910s on Commons. The British Library's album view of the cemetery (about 1907) and the Library of
 Congress view (1916) are of the same buildings by their catalogue text; **we saw only search summaries of those two

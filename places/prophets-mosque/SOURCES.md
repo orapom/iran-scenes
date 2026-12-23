@@ -142,10 +142,14 @@ shutterstock, depositphotos), news (Tasnim photo report, 7), Pinterest (4), Pexe
 video stills. Found by image search (Bing) for the English and Persian names with day, night, umbrellas, aerial,
 minaret, dome, marble, gate and plan; each row written as the file was saved. Best day view from the classic spot:
 `day02` (frontal, the main measure), `day10`, `day09`; best night view: `night06` (wide, frontal), `night04`.
+| `old-sadiq-court-1881.jpg` | https://commons.wikimedia.org/wiki/File:Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg/1280px-Khalili_Collection_Hajj_and_Arts_of_Pilgrimage_Arc.pp-0254.11.jpg | dated 1298 AH (1881); CC BY-SA 4.0 | the court looking south: the hall's arcade, crest, railing, muezzins' platform, garden of Fatima at the left, Green Dome | 2026-12-22 |
+| `old-roof-1908.jpg` | https://commons.wikimedia.org/wiki/File:T_E_Lawrence_and_the_Arab_Revolt_1916_-_1918_Q59694.jpg | https://upload.wikimedia.org/wikipedia/commons/6/6b/T_E_Lawrence_and_the_Arab_Revolt_1916_-_1918_Q59694.jpg | 1908 (pre-1914); public domain | over the roofs from the north-west: west arcade's domes, court railing, small domes, Green Dome, White Dome, main minaret, houses beyond. File Q58757 of the same set is this view **mirrored** | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
+| Mir'at al-Haramayn, vol. 1 (visits of 1901-1908, printed 1925), pages 407-426, 448-450, 466-467, 479 | https://ablibrary.net/book_content/b/9995/450 (address = page + 2) | the mosque as it stood: size, aisles, columns, gates, minarets, north rooms, court |
+| Burton, Personal Narrative, vol. 1 (1853, during the rebuilding) | https://www.gutenberg.org/cache/epub/4657/pg4657.txt | gates, minarets then, garden, well |
 | Wikipedia: Prophet's Mosque | https://en.wikipedia.org/wiki/Prophet%27s_Mosque | history from 622 to the Saudi enlargements; minarets; umbrellas |
 | Wikipedia: Green Dome | https://en.wikipedia.org/wiki/Green_Dome | the dome of 1279, 1481, 1818 and its green paint of 1837 |
 | OpenStreetMap (Overpass API, ODbL), 500 m round 24.4672 N 39.6111 E | https://overpass-api.de/ | the mosque outline (way 461699097), Green Dome (232440740), White Dome (444217620), the ten minarets with heights (506272259-506272268), hotels and pavilions round the courtyards: the plan in `src/scenes/prophets-mosque/plan.js` and `city.js` |
