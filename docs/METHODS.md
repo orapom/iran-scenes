@@ -79,4 +79,6 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 ## Small lessons from the scenes
 - **Cloudy dark blotches on a tiled wall by day** (23 Dec 2026, Alaeddin Hossein shrine): thin brass, such as lamp chains, merged into one mesh smears in the
   shadow map. Leave that mesh out of the shadow pass (`castShadow = false`); nobody misses the shadow of a chain.
+- **Brighten a photo's dark recess two- to threefold before judging it** (Alaeddin Hossein shrine): an iwan's tiers, a gallery's tile and a porch bracket were legible in photos held since
+  the first pass.
 - **Fetch the full size of a reference photo** before judging or drawing from it: two photos held as 1920 px previews were 6000 px wide at the source.
