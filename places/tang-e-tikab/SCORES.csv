@@ -79,3 +79,27 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T09:14,360d9e9,4,after,south-path,today,5.5,5,75,claude-opus-5-6,none,,,crazy paving is one flat print with wide cream joints
 2026-12-23T09:14,360d9e9,4,after,playground,today,5,5,65,claude-opus-5-6,none,,,equipment is invented and plain-coloured; night has no lamp
 2026-12-23T09:14,360d9e9,4,after,whole,today,6,6,75,claude-opus-5-6,refine,code,95,rock is finely noisy from afar but smooth at 2-5 m; colours warmer and flatter than the photos
+2026-12-23T11:38,05a2976,5,after,opening-rock,today,6,5.5,90,claude-opus-5-6,none,,,rock lip hides the plaza that fills the photo's middle
+2026-12-23T11:38,05a2976,5,after,slot,today,5.5,5,60,claude-opus-5-6,none,,,smooth sand hump with printed pebbles and blurred walls at 3 m
+2026-12-23T11:38,05a2976,5,after,big-cave-outside,today,6,6.5,90,claude-opus-5-6,rebuild,code,,mouth too low and flat; the slanting two-lobed eye and beds of the hood missing
+2026-12-23T11:38,05a2976,5,after,big-cave-inside,today,5.5,5.5,50,claude-opus-5-6,refine,code,,smooth evenly lit clay-like walls instead of dark pitted flaked rock
+2026-12-23T11:38,05a2976,5,after,twin-cave,today,6,6,85,claude-opus-5-6,none,,,slits too narrow; the wide black right mouth of the photo is missing
+2026-12-23T11:38,05a2976,5,after,waterfall,today,5.5,5.5,80,claude-opus-5-6,none,,,trees hide the fall and its water is a few thin threads
+2026-12-23T11:38,05a2976,5,after,pool-basin,today,5.5,6,90,claude-opus-5-6,none,,,geese pool lacks the streaked flowstone curtain and hollow
+2026-12-23T11:38,05a2976,5,after,walk-and-bridge,today,5.5,6.5,90,claude-opus-5-6,none,,,one clean beige without cracks weeds or dirt; gap under the wall's coping
+2026-12-23T11:38,05a2976,5,after,plaza-terrace,today,5.5,5.5,80,claude-opus-5-6,refine,code,,high curved retaining wall of the plaza reduced to a knee-high parapet
+2026-12-23T11:38,05a2976,5,after,stairs,today,5.5,6,90,claude-opus-5-6,refine,code,,tree by the metal stair with an open trunk hanging over the rock
+2026-12-23T11:38,05a2976,5,after,coffee-house,today,5.5,5.5,75,claude-opus-5-6,none,,,flat pink wash and cartoon rugs instead of deep separate colours
+2026-12-23T11:38,05a2976,5,after,gate,today,6,6,90,claude-opus-5-6,none,,,flat printed plaque instead of the carved one; round columns and brick patterns missing
+2026-12-23T11:38,05a2976,5,after,light-tunnel,today,6,6.5,90,claude-opus-5-6,none,,,bulbs sparse and without glow at night
+2026-12-23T11:38,05a2976,5,after,trees-and-grove,today,5.5,5.5,80,claude-opus-5-6,refine,code,,straight stick twigs and flat leaves close by; no undergrowth
+2026-12-23T11:38,05a2976,5,after,people-and-birds,today,5,5,60,claude-opus-5-6,refine,code,,mannequin figures standing idle; no sitting families
+2026-12-23T11:38,05a2976,5,after,town-and-far-land,today,5,5.5,60,claude-opus-5-6,refine,code,,town of equal pale boxes; straight ground seams seen from above
+2026-12-23T11:38,05a2976,5,after,night-sky-and-lamps,today,5.5,5.5,80,claude-opus-5-6,none,,,cliffs far too dim against the photos' bright yellow floodlight
+2026-12-23T11:38,05a2976,5,after,car-park,today,5,6,80,claude-opus-5-6,refine,code,,block-like cars; hills with green camouflage patches
+2026-12-23T11:38,05a2976,5,after,south-garden-and-square,today,4.5,5,65,claude-opus-5-6,none,,,blank box building and a still unlit basin
+2026-12-23T11:38,05a2976,5,after,south-path,today,5,5,75,claude-opus-5-6,none,,,straight vertical seam and torn hollow in the cliff beside the path
+2026-12-23T11:38,05a2976,5,after,playground,today,5,5,80,claude-opus-5-6,rebuild,code,,clean faceted equipment on an empty apron; kinds inferred
+2026-12-23T11:38,05a2976,5,after,north-park,today,5,6,75,claude-opus-5-6,new,code,,blank cream ways with saw-toothed kerbs
+2026-12-23T11:38,05a2976,5,after,promenade,today,5.5,6.5,85,claude-opus-5-6,new,code,,smooth clean tiles and an empty plain on the town's side
+2026-12-23T11:38,05a2976,5,after,whole,today,5.5,6,70,claude-opus-5-6,refine,code,108,opening view hides the plaza behind an empty tan lip

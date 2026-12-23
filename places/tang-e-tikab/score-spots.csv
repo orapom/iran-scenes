@@ -74,3 +74,10 @@ south-path,path-mid-night,-66,20.73,95.4,-0.9599,0.0349,60,night,taleghani-park-
 playground,apron,-174.6,19.04,13,-5.2360,-0.0349,60,day,none (satellite only); sat-park.jpg
 playground,tower-4m,-180,19.04,7.5,-5.4105,0.0349,60,day,none (satellite only); sat-park.jpg
 playground,apron-night,-174.6,19.04,13,-5.2360,-0.0349,60,night,none (satellite only)
+north-park,lawns,-435,37.64,-291,-2.3392,0.0000,60,day,none (satellite only); sat-park.jpg
+north-park,platform-3m,-419.6,36.9,-279.2,-2.2419,-0.2443,60,day,none (satellite only); sat-park.jpg
+north-park,ditch-way,-402.5,37.87,-300,-2.4669,-0.0698,60,day,none (satellite only); sat-park.jpg
+north-park,lawns-night,-435,37.64,-291,-2.3392,0.0000,60,night,none (satellite only)
+promenade,photo-walk,-250.5,22.64,0.4,0.5586,-0.0524,60,day,taleghani-park-of-kazerun-6.jpg
+promenade,beds-4m,-375.5,28.48,-167,1.3847,-0.1396,60,day,walkingpathwayoftaleghanipark.jpg
+promenade,photo-walk-night,-250.5,22.64,0.4,0.5586,-0.0524,60,night,taleghani-park-of-kazerun-6.jpg

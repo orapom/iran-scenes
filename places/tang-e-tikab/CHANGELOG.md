@@ -3,7 +3,10 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 ## 2026-12-23: pass 5, the north-west half of the park and the promenade
-- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-4.md` opened this pass; not reviewed yet since.
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-4.md` opened this pass; an independent scorer closed it (`reviews/2026-12-23-opus-scores-5.md`).
+- **Scores, before to after:** whole 6/6 to 5.5/6. New: north park 5/6, promenade 5.5/6.5. Big cave outside 6/5.5 to 6/6.5, inside 5/5 to 5.5/5.5. Mean change of the nine older parts this pass
+  worked on: realism 0.0, accuracy +0.11; of the twelve it did not touch: -0.17 and +0.04 (the scorers' own noise). A wider place, not a finer one. About 108 minutes.
+  Found and open, the worst first: the opening view hides the plaza that fills the middle of the photo behind a bulging rock floor, and the metal stair's landing stands there instead.
 - **New, all to its crooked outline on the satellite picture:** the promenade of Abshar Boulevard (474 m: raised strip with 67 lamps, gutter, tiled walk with its grooved strip, middle beds, second way, bed and drain),
   after the two night photographs; the turning place at its north-west end; the lane and the small white building on the town's side. In the park the long way at the mountain's foot, the wide way,
   the second one, the links, nine lawns, 29 picnic platforms and a ring of round slabs, the storm ditch, the narrow strip with its track, 526 trees each where its crown is seen, a new kind (pine), blocks
