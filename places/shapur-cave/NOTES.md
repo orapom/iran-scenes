@@ -120,7 +120,5 @@ known to us; they are set further in (D).
 Wild pigeons (de Bode p. 216), scattered shrubs and pistachio-like trees on the slope (satellite; species to be confirmed), a fig-like green
 tuft on the smoothed panel (mouth-2016-a).
 
-## boundary with the Bishapur scene (agreed 22 Dec 2026)
-Bishapur has the city, the river up to the gorge (its line ends at x 1900, z -470 in its own frame, origin 29.778252 N, 51.570787 E, 807 m)
-and the rock reliefs (not built there yet). This scene has the cave, the climb, its slope and the river upstream of that.
-Each draws the other's part only as low-detail background. The 30 m elevation data flattens the cliffs: raise the cliff from photos.
+## one world with Bishapur
+Since 23 Dec 2026 the cave stands in Bishapur's world; its place there, the seam of the two lands and the way up the valley are in `places/bishapur/NOTES.md`, "One world with Shapur Cave". The cave keeps its own frame.

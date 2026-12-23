@@ -42,3 +42,5 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T06:23,c578197+3,1,after,shell,complete,4.5,4.5,65,claude-opus-5-6,new,code+blender,,smeared rock without strata or side recesses
 2026-12-23T06:23,c578197+3,1,after,statue-in-place,complete,5.5,5.5,85,claude-opus-5-6,new,code+blender,,plaster-smooth figure with flat orange crown globe
 2026-12-23T06:23,c578197+3,1,after,hall,complete,3.5,3.5,40,claude-opus-5-6,new,code+blender,,same lathe-turned cones and blurred colour blobs
+2026-12-23T17:35,897305f8,join-1,before,whole,today,5.5,5.5,85,claude-opus-5-6,none,,,cave rock lacks slanting folds and ledges
+2026-12-23T17:35,897305f8,join-1,before,whole,complete,5,5,80,claude-opus-5-6,none,,,cave rock swirls and statue looks like plaster

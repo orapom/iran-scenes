@@ -11,7 +11,7 @@ import { turfMat } from '../palace/turf.js';
 const dim = new Color(), APRON = [402, 640, -374, -296];
 function clip(g) { const p = g.attributes.position, I = g.index, n = I ? I.count : p.count, o = []; for (let i = 0; i < n; i += 3) { const a = I ? I.getX(i) : i, x = p.getX(a), z = p.getZ(a); if (x > APRON[0] - 9 && x < APRON[1] && z > APRON[2] - 9 && z < APRON[3] + 9) o.push(a, I ? I.getX(i + 1) : i + 1, I ? I.getX(i + 2) : i + 2); } const c = new BufferGeometry(); for (const k of ['position', 'normal', 'uv']) if (g.attributes[k]) c.setAttribute(k, g.attributes[k]); c.setIndex(o); return o.length ? c : null; }
 
-export function neighbours({ whole, detail, turf, ground, camera }, { scene, renderer, onshow, bank }) {
+export function neighbours({ whole, detail, turf, ground, camera }, { scene, real = scene, renderer, onshow, bank }) {
   if (whole) return { on: false, busy: false, ground: () => [], solids: () => [], update() {}, applyColors() {} };   // (270: city/complete.js builds what stood then)
   let G = null, asked = false, on = false, last = null, coat = null, skin = null, solid = null, sheets = null; const pause = () => new Promise((r) => setTimeout(r)), root = new Group(), far = (p, m) => PLACES.some(([x, z]) => Math.hypot(x - p.x, z - p.z, Math.max(0, p.y - 8)) < m);
   const earth = stoneMat(detail, '#e2d8c4', { scale: 0.8, amp: 0.5, bump: 0.3, roughness: 1, vertexColors: true, bounce: true });
@@ -20,7 +20,7 @@ export function neighbours({ whole, detail, turf, ground, camera }, { scene, ren
   const land = () => { if (!sheets) { sheets = groundSheets().map((g, i) => { const m = new Mesh(g, earth); m.receiveShadow = true; m.name = 'madrasa-land-' + i; root.add(m); return m; }); const t = new Mesh(sheets[1].geometry, turf); t.receiveShadow = true; t.renderOrder = 2; t.userData.noCollide = true; root.add(t); } return sheets; };
   async function load() {
     const m = await import('./index.js'); land(); await pause(); G = await m.build({ detail }, pause); if (last) colours(...last);
-    G.userData.near(camera); try { await renderer.compileAsync(G, camera, scene); } catch {} scene.add(G); onshow(); }
+    G.userData.near(camera); try { await renderer.compileAsync(G, camera, real); } catch {} scene.add(G); onshow(); }
   const colours = (night, day, dark) => { last = [night, day, dark]; if (skin) skin.userData.night.value = night; for (const m of [earth, ...(G?.userData.mats || [])]) m.userData.bounce.value.copy(day).multiplyScalar(m === earth || m === G?.userData.mats[1] ? 0.85 : 0.62).lerp(dim.copy(dark).multiplyScalar(0.5), night); };
   return {
     get on() { return on; }, get busy() { return asked && !G?.parent; }, ground: () => land(), solids: () => [solid ||= proxies(false)],

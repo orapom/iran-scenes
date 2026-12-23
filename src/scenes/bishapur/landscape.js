@@ -11,7 +11,7 @@
 // and tamarisk along the Shapur river, orchards on the plain. The river itself is a ribbon in its stony bed.
 import {
   BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, InstancedMesh, IcosahedronGeometry, CylinderGeometry,
-  Object3D, Color, Uint32BufferAttribute, DoubleSide, Vector3, Group,
+  Object3D, Color, Uint32BufferAttribute, BufferAttribute, DoubleSide, Vector3, Group,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
@@ -26,6 +26,7 @@ import { inHill } from './fortress/plan.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { taken } from './neighbours/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
+import { EAST } from './world/seam.js';
 
 export const LEAFLIT = { value: new Color(0, 0, 0) };   // the light inside the crowns: through the leaves and off the ground, set by day and night
 export const GRAVEL = { value: null };   // the river gravel's picture, set when the gorge is built
@@ -379,9 +380,21 @@ export function* land(groundTex, noise) {
   const far = new Mesh(yield* grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);
+  // the rings' land up the valley, E of the seam with the cave's finer land (world/valley.js), is drawn by meshes of its own, so that it can give way
+  const east = new Group(); east.name = 'land-east'; for (const m of [mid, far]) east.add(partEast(m, m === far ? 40 : 10));
   for (const m of [near, mid, far, ...crags, ...(dig ? [dig] : [])]) m.receiveShadow = true;
   mid.castShadow = true;
-  return { meshes: [near, ...crags, ...(dig ? [dig] : []), mid, far], mat, band, mid, near, dig, MR, NR };
+  for (const m of east.children) m.receiveShadow = true;
+  return { east, meshes: [near, ...crags, ...(dig ? [dig] : []), mid, far], mat, band, mid, near, dig, MR, NR };
+}
+
+// takes the cells that the cave's land covers out of a ring and gives them back as a mesh over the same points
+function partEast(ring, step) {
+  const g = ring.geometry, p = g.attributes.position, I = g.index.array, a = [], b = [], [x0, x1, z0, z1] = EAST;
+  for (let t = 0; t < I.length; t += 6) {   // (two triangles, one cell)
+    const x = p.getX(I[t]), z = p.getZ(I[t]), e = x >= x0 && x + step <= x1 && z >= z0 && z + step <= z1 ? a : b; for (let k = 0; k < 6; k++) e.push(I[t + k]);
+  }
+  g.setIndex(new BufferAttribute(new Uint32Array(b), 1)); const h = new BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) h.setAttribute(k, v); h.setIndex(new BufferAttribute(new Uint32Array(a), 1)); return new Mesh(h, ring.material);
 }
 
 // a fine patch of ground (the temple's pit, its walk and stair trench) on the middle ring's 10 m nodes: inside it the

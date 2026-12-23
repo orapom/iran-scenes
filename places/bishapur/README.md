@@ -7,6 +7,8 @@
 - **State:** built, refined part by part: landscape, columns, city and the Temple of Anahita done (5 passes each), the
   palace quarter at pass 5, Tang-e Chogan at pass 4 (reliefs II and III carved, pass 1 each; the other four still blank). The `complete` era covers the whole walled city (columns and city at pass 1); the ruins round the columns follow the measured plan (pass 1); the fortress over the gorge stands in both states (pass 1).
 
+**One world, two addresses (23 Dec 2026):** /bishapur/ and /shapur-cave/ are the same world; the cave's own files and notes are in `places/shapur-cave/`.
+
 ## What it is
 The ruined Sasanian city of Bishapur, about 15 km west of Kazerun, at the mouth of the Tang-e Chogan gorge on the
 Shapur river. It was founded by the Sasanian king Shapur I in the 3rd century AD (about 266) after his victories over
@@ -33,7 +35,9 @@ was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do n
 ## How it is built
 | Part | File(s) | How |
 |---|---|---|
-| scene, lights, camera | `src/scenes/bishapur.js` | builds the parts in order, one shadow-casting sun drawn once (4096 map round the columns), fog, day/night colour blend, wind and the phone turn; `?debug=1` exposes `window.__bsp` (build timings, triangle count) |
+| the two addresses | `src/scenes/bishapur.js`, `src/scenes/shapur-cave.js` | thin: each names its own side and how to fetch the other |
+| what joins them | `src/scenes/bishapur/world/`: `world.js` (fetching, the one sun, light and haze by place, explore mode's floors), `frame.js` (the cave's place), `seam.js`, `valley.js` (one ground), `road.js`, `verge.js` (boulders, shrubs, orchards), `bounds.js`, `rough-floor.js`, `veil.js`, `sitemap.js` (one map) | both states; NOTES.md, "One world with Shapur Cave" |
+| the city's side: parts, light wanted, camera | `src/scenes/bishapur/side.js` | builds the parts in order, one shadow-casting sun drawn once (4096 map round the columns), fog, day/night colour blend, wind and the phone turn; `?debug=1` exposes `window.__bsp` (build timings, triangle count) |
 | site frame and ground height | `src/scenes/bishapur/site.js`, `dem.js` | origin between the columns, metres; `groundY()` from a 60 m elevation grid (171 × 171, bilinear), the NE mountain reshaped (gorge end lifted 46 m), tilted rock beds, the city field, ruin mounds, the river cut, the temple pit |
 | excavations | `src/scenes/bishapur/dig.js` | the measured plan's floors dug ~3 m below the field, each at its own level; the spoil heap; drawn in a ground patch of its own at 0.5 m |
 | ruins round the columns (today) | `src/scenes/bishapur/rooms/`: `plan.js` (the plan of 1998), `index.js`, `walls.js`, `rubble-tex.js`, `arch.js`, `vault.js`, `bath.js`, `oven.js`, `steps.js`, `assemble.js` | 110 walls as broken masses with bulging faces, their stones' relief and loose stones; the vaulted room, the bath with niches and its floor on piers, ten ovens, the stepped lane |

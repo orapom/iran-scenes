@@ -1,9 +1,9 @@
 // The account of this scene for visitors, shown at shapur-cave/about/ (made by tools/about.mjs). Persian first, then English.
 export const about = {
   what: {
-    fa: ['غار شاپور غاری آهکی و بزرگ بر فراز تنگ چوگان است، در حدود چهار کیلومتری شهر باستانی بیشاپور. خود غار طبیعی و بسیار کهن‌تر از ساسانیان است.',
+    fa: ['غار شاپور غاری آهکی و بزرگ بر فراز تنگ چوگان است، در حدود پنج کیلومتری شهر باستانی بیشاپور. در این صحنه می‌شود از ستون‌های بیشاپور پیاده از راه تنگ چوگان تا اینجا آمد. خود غار طبیعی و بسیار کهن‌تر از ساسانیان است.',
       'نزدیک دهانهٔ غار تندیس بزرگ شاپور یکم، شاه ساسانی سدهٔ سوم میلادی، ایستاده است. بلندی‌اش حدود ۶٫۷ متر است و آن را از ستون سنگی خود غار تراشیده‌اند. تندیس در زمانی نامعلوم شکست و افتاد و در بهمن ۱۳۳۶ روی دو پایهٔ بتنی دوباره برپا شد.'],
-    en: ['Shapur Cave is a large limestone cave high above the gorge Tang-e Chogan, about four kilometres from the ancient city of Bishapur. The cave itself is natural and far older than the Sasanians.',
+    en: ['Shapur Cave is a large limestone cave high above the gorge Tang-e Chogan, about five kilometres from the ancient city of Bishapur. In this scene one can walk here from the columns of Bishapur, through the gorge. The cave itself is natural and far older than the Sasanians.',
       'Near its mouth stands the colossal statue of Shapur I, the Sasanian king of the 3rd century AD. It is about 6.7 metres high and was cut from a pillar of the cave\'s own rock. It broke and fell at an unknown date and was set up again on two concrete legs in February 1958.'],
   },
   eras: [
@@ -18,6 +18,7 @@ export const about = {
     { fa: 'شیب کوه و دره از داده‌های ارتفاعی، و مسیر پله‌ها از نقشهٔ OpenStreetMap.', en: 'The mountain and valley from elevation data, the line of the stairs from OpenStreetMap.' },
   ],
   assumed: [
+    { fa: 'راه دره و خاکریز جلوی دهانه در سال ۲۷۰: اینکه مردم آن زمان از کجا به غار می‌رفتند دانسته نیست.', en: 'The way up the valley and the bank before the mouth in 270: how people reached the cave then is not known.' },
     { fa: 'شکل تالار گنبدی و آب‌انبارها: اندازه‌های کلی از نوشتهٔ بازدیدکنندگان است و شکلشان حدس ماست. نقشهٔ برداشت‌شده‌ای از غار پیدا نکردیم.', en: 'The dome hall and the cisterns: the main sizes come from travellers\' accounts, the form is our guess. We found no survey plan of the cave.' },
     { fa: 'کف غار در سال ۲۷۰: گزارشی از کف پیش از ۱۳۳۶ پیدا نکردیم.', en: 'The cave\'s floor in 270: we found no record of the floor from before 1958.' },
     { fa: 'شلوار، شمشیر و گوی تاج تندیس کامل: از گوی تنها اندازه و جای سوراخ نگه‌دارنده‌اش دانسته است.', en: 'The trousers, sword and crown globe of the whole statue: of the globe only its size and the hole that held it are known.' },

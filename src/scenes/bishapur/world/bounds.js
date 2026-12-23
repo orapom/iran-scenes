@@ -1,0 +1,3 @@
+// Where one may walk between the gorge and the cave: the valley floor from the last relief up, along the road and the river's right side, and the mountain's
+// foot under the cave (world metres). S of the road the bounds stay close to it. No imports.
+export const VALLEY = [[1376, -150], [1372, -505], [1560, -640], [1800, -900], [2250, -1300], [2800, -1800], [3150, -2350], [3330, -2900], [3560, -3150], [3850, -3250], [3905, -3278], [3990, -3260], [4060, -3230], [4180, -3080], [4500, -2900], [4900, -2720], [5060, -2300], [5060, -1500], [4790, -1330], [4080, -1090], [3560, -830], [3320, -690], [2640, -545], [2330, -300], [2060, -185], [1700, -140]];

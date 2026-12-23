@@ -3,8 +3,8 @@
 - **Persian / English:** «غار شاپور» / Shapur Cave
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/shapur-cave.js`, parts in `src/scenes/shapur-cave/`; what goes where, in numbers: `PLAN.md` there
-- **State:** first version of the whole cave (23 Dec 2026): front hall, terraces, statue, dome hall, cisterns, stair and slope. To be joined to Bishapur's
-  world later (owner, 22 Dec 2026).
+- **State:** first version of the whole cave (23 Dec 2026): front hall, terraces, statue, dome hall, cisterns, stair and slope. Since the same day it stands in
+  Bishapur's world: one walks here from the city and back. This address opens before the statue.
 
 ## What it is
 A large limestone cave high above the Chogan gorge, about 4 km from ancient Bishapur. Near its mouth stands the colossal statue of the
@@ -22,6 +22,9 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 ## How it is built
 | Part | File(s) | How |
 |---|---|---|
+| the address; the cave's side | `src/scenes/shapur-cave.js`; `side.js` | what joins it to the city: `src/scenes/bishapur/world/` (see `places/bishapur/README.md`) |
+| what one walks on and what stops one | `walk.js` | worked out from the parts, in the cave's own frame |
+| mountain closed round the cliff; bank up to the mouth (270) | `collar.js`; `ramp.js` | smooth fill, assumed |
 | mouth, front hall, passage | `shell.js` | `gen/shell.py`: one skin of rock fitted through 6 564 points measured from twelve photos (NOTES.md "survey"), beds and stains by rule (`gen/dress.py`) |
 | light in the cave | `light.js` | worked out once in Blender (`gen/bake.py`): daylight through the mouth with its bounces, and the floodlights; per point for rock and floor, from a grid of six-sided probes for all that stands inside; the sun's own beam live |
 | rock, gravel, rubble surfaces | `rock.js` | three seamless textures made by rule (`gen/textures.py`) |

@@ -1,0 +1,135 @@
+// One world with two addresses: Bishapur with Tang-e Chogan (/bishapur/) and Shapur Cave over it (/shapur-cave/), 5 km of one valley. Each address builds
+// its own side at once, as it always did, and fetches the other when the visitor comes towards it, on foot, in the air or by a jump on the map; from then on both
+// stand in one frame (frame.js) on one ground (valley.js), under one sun. The sides (../side.js, ../../shapur-cave/side.js) are left whole: each draws into a group
+// of its own and says what light, haze and exposure it wants; here the two are mixed by where the eye is, and here the one sun and its shadow map are kept.
+//   buildWorld(ctx, { home: 'city' | 'cave', side: its module, load: { city?, cave?, valley } , shared }) -> what a scene's build() returns
+import { Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap, Vector3 } from 'three';
+import { VALLEY } from './bounds.js';
+import { MOUTH, toCave, toWorld, UP } from './frame.js';
+import { REACH } from './seam.js';
+import { roughFloor } from './rough-floor.js';
+import { veil } from './veil.js';
+
+const smooth = MathUtils.smoothstep, STEP = 40, GRID = 35 * Math.PI / 180, CITY = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
+// kept between the views of a page: the modules that have come, and where the last visitor was (a switch of era builds the new state round them)
+const HAVE = {}, LAST = { t: -1e9, p: new Vector3(), away: false };
+const box = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]];
+
+export function* buildWorld(ctx, { home, side, load, shared }) {
+  const { scene, renderer, camera, lights } = ctx, whole = ctx.era === 'complete', fromCity = home === 'city'; HAVE[home] = side;
+  // ---- the one sun and its shadow map
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  const sun = new DirectionalLight(0xffffff, 3), want = () => ({ sun: { color: new Color(), intensity: 0 }, hemi: { color: new Color(), groundColor: new Color(), intensity: 0 }, fog: new Color(), density: 0.00016, exposure: 1 });
+  sun.castShadow = true; scene.add(sun, sun.target); scene.fog = new FogExp2(ctx.col.sky3.clone(), fromCity ? 0.00017 : 0.00016);
+  const group = (n, on = true) => { const g = new Group(); g.name = n; g.visible = on; scene.add(g); return g; }, east = group('land-east'), valleyRoot = group('valley-root');
+  const stage = { sun, dir: new Vector3(0.933, 0.301, 0.198).normalize(), city: want(), cave: want(), land: group('city-land', fromCity), east, map(n) { const s = sun.shadow; if (s.mapSize.x === n) return; s.mapSize.set(n, n); s.map?.dispose(); s.map = null; renderer.shadowMap.needsUpdate = true; } };
+  const roots = { city: group('city', fromCity), cave: group('cave', !fromCity) }, S = { city: null, cave: null }; let valley = null, joined = false;
+  const lens = (near, far) => { if (lens.near === near && lens.far === far) return; lens.near = near; lens.far = far; camera.near = near; camera.far = far; camera.updateProjectionMatrix(); };
+  lens(fromCity ? 0.3 : 0.12, fromCity ? 16000 : 9000);
+
+  // ---- the side one opens with
+  const start = (k, m) => m.build(ctx, { ...stage, root: roots[k] });
+  S[home] = yield* start(home, side); yield; const H = S[home], CAM = H.camera, base = CAM.pos.clone();
+
+  // ---- the other side and the valley between: asked for when one comes near, built a few ms a frame, shown when its shaders are ready
+  const other = fromCity ? 'cave' : 'city'; let asked = false, gen = null, made = null, last = null, failed = 0;
+  function* rest() {      // (the modules are there)
+    if (other === 'city') shared?.push(...HAVE.city.SHARED);
+    const s = yield* start(other, HAVE[other]); S[other] = s; if (last) s.applyColors(...last); yield;
+    valley = yield* HAVE.valley.join({ ctx, city: S.city, cave: S.cave, root: valleyRoot });
+  }
+  const ask = () => {
+    if (asked) return; asked = true;
+    ctx.later?.(new Promise((done) => { made = done; }), fromCity ? 'shapur-cave' : 'bishapur');
+    Promise.all([HAVE[other] || load[other](), HAVE.valley || load.valley()]).then(([a, b]) => { HAVE[other] = a; HAVE.valley = b; gen = rest(); }, (e) => { console.warn('the other side:', e); made(); asked = ++failed > 3; });
+  };
+  let seen = 1; const ready = () => { stage.land.visible = true; joined = true; made?.(); lens.near = 0; seen = 0; show(near.cave); };
+  const feed = (ms) => {
+    if (!gen) return; const t = performance.now(); let r; do r = gen.next(); while (!r.done && performance.now() - t < ms); if (!r.done) return; gen = null;
+    const g = roots[other], all = [g, valleyRoot, ...(other === 'city' ? [stage.land] : [])]; Promise.race([Promise.all(all.map((o) => ctx.warm(o, true))), new Promise((f) => setTimeout(f, 9000))]).then(ready);
+  };
+  valleyRoot.visible = false;
+  // from the city's side the cave's land takes over E of the seam only once one is well up the gorge: the set view keeps its own far hills
+  const show = (b) => { east.visible = !joined || !b; valleyRoot.visible = joined && b; if (fromCity) roots.cave.visible = joined && b; };
+
+  // ---- where the eye is
+  const near = { cave: !fromCity, mouth: 1e9, moved: false }, p = new Vector3(), dirC = new Vector3();
+  const share = () => (!S.cave || !roots.cave.visible ? 0 : !S.city || !joined ? 1 : smooth(p.x, 1500, 2700));
+  let leads = '', fx = NaN, fz = NaN, k = fromCity ? 0 : 1; const lastDir = new Vector3();
+  function shadows() {      // who aims the sun's shadow map: the city, the cave, or, in the valley between, this: a square round the visitor
+    const w = S.city && p.x < 1700 && (joined || fromCity) ? 'city' : S.cave && (!joined || near.mouth < 520) ? 'cave' : 'valley';
+    if (w !== leads) { S[leads]?.leave(); leads = w; if (S[w]) S[w].take(); else { stage.map(4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; fx = NaN; } }
+    if (w === 'city' && lastDir.distanceToSquared(stage.dir) > 1e-4) { lastDir.copy(stage.dir); S.city.stale(); }
+    if (w !== 'valley') return; const x = Math.round(p.x / STEP) * STEP, z = Math.round(p.z / STEP) * STEP; if (x === fx && z === fz && lastDir.distanceToSquared(stage.dir) < 1e-4) return; fx = x; fz = z; lastDir.copy(stage.dir);
+    const high = p.y - way.height(x, z) > 160, r = high ? 600 : 90, c = sun.shadow.camera; c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = high ? 2400 : 700; c.updateProjectionMatrix();
+    sun.target.position.set(x, way.height(x, z), z); sun.position.copy(sun.target.position).addScaledVector(stage.dir, high ? 1200 : 320); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true;
+  }
+
+  // ---- explore mode: floors of both sides. Those of a side not there yet answer roughly, so that a jump lands; being asked for a place twice over fetches it
+  let ax = NaN, az = NaN; const asks = (x, z) => { if (Math.abs(x - ax) < 1 && Math.abs(z - az) < 1) ask(); ax = x; az = z; };
+  const caveFloor = { height: (x, z) => { const [a, b] = toCave(x, z); if (S.cave) return S.cave.walk.grid().height(a, b) + UP; asks(x, z); return roughFloor(a, b, whole) + UP; }, blocked: (x, z) => !!S.cave && S.cave.walk.grid().blocked(...toCave(x, z)) };
+  const way = { height: (x, z) => { if (valley) return valley.height(x, z); if (fromCity) return S.city.groundY(x, z); const q = S.cave.slopeY(...toCave(x, z)); return Math.max(q == null ? -1e9 : q + UP, UP + S.cave.land.height(x, z)); }, blocked: (x, z) => !!valley && valley.blocked(x, z) };
+  const CAVE = { id: 'cave', bounds: null, terrain: caveFloor }, WAY = { id: 'valley', bounds: VALLEY, terrain: { height: (x, z) => { const [a, b] = toCave(x, z); return b < 34 && b > -20 && a > -36 && a < 57 ? NaN : way.height(x, z); }, blocked: way.blocked } };      // (close under the mouth the cave's own floor alone holds one)
+  CAVE.bounds = [[-22, -96], [21, -96], [22, -60], [24, -8], [56, -6], [58, 54], [-36, 54], [-34, 2], [-17, -2], [-19, -60]].map(([a, b]) => toWorld(a, b));
+  const fly = { get speed() { return !near.moved || p.x < 1300 || near.mouth < 250 ? (near.mouth < 250 ? 9 : 11) : 11 + 34 * Math.min(smooth(p.x, 1300, 1800), smooth(near.mouth, 250, 700)); }, maxY: 760, up: fromCity ? 18 : 1.5 };
+  const body = { eye: 1.6, step: 0.5, head: 2.0, radius: 0.2, turn: GRID, fly, debug: /[?&]debug=1/.test(location.search) }; let explore, city = null;
+  if (fromCity) explore = { ...body, ...H.walk, levels: [...H.walk.levels, WAY, CAVE] };
+  else {
+    // the city's own floors: rough until it is there, then its true ones. Its first floor is a grid that explore mode draws from the built city, so
+    // that floor starts as a rough function and is handed over (`city` is explore mode's own record of the floor, had from the call to solids())
+    const late = (k, id, bounds, rough) => ({ id, bounds, terrain: { height: (x, z) => { const l = S.city?.[k]?.level; if (l) return l.terrain.height(x, z); asks(x, z); return rough(x, z); }, blocked: (x, z, h) => !!S.city?.[k]?.level.terrain.blocked(x, z, h) } });
+    const field = (x, z) => 0.0105 * x - 0.006 * z;
+    const G = { id: 'g', bounds: CITY, terrain: { height: (x, z) => { if (S.city) return S.city.groundY(x, z); asks(x, z); return field(x, z); } }, ground: () => (S.city ? S.city.walk.ground() : []), solids() { city = this; return S.city && joined ? S.city.walk.solids() : []; } };
+    explore = { ...body, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 462), field), G] };
+  }
+  function handOver() {      // (on foot only: made in one go it would stop the flight)
+    if (!city?.terrain || !S.city || !joined || p.x > 800 || p.y > 40) return; city.terrain = null; city.G = city.box = city.job = null; city.posts = S.city.walk.posts;
+  }
+
+  const V = veil(renderer); let t0 = 0; const waits = () => {      // is what the visitor stands before still on its way?
+    if (!near.moved) return null; const c = S.city;
+    if (near.mouth < 900 && !(S.cave && (!fromCity || joined))) return ['غار شاپور آماده می‌شود…', 'Shapur Cave is being prepared…'];
+    if (!fromCity && p.x < 1900 && !joined) return ['بیشاپور آماده می‌شود…', 'Bishapur is being prepared…'];
+    if (c && p.x > 560 && p.x < 1412 && c.gorge.waits) return ['تنگ چوگان آماده می‌شود…', 'Tang-e Chogan is being prepared…']; return null;
+  };
+
+  // a switch of era with the visitor away from the opening view: what stands round them is made now, before the new state is shown
+  const away = performance.now() - LAST.t < 5000 && LAST.away;
+  if (away) {
+    p.copy(LAST.p); const m = Math.hypot(p.x - MOUTH[0], p.z - MOUTH[1]);
+    if (HAVE[other] && HAVE.valley && (fromCity ? p.x > 1100 : m > 700)) { asked = true; yield* rest(); joined = true; stage.land.visible = true; near.cave = true; lens.near = 0; show(true); }
+    if (S.city && p.x > 500 && p.x < 1450) {      // (the gorge builds itself between frames: waited for while there are frames, not when the page wants everything at once)
+      let turned = false; requestAnimationFrame(() => { turned = true; }); const e = camera.position.clone(), t = performance.now(); camera.position.copy(p); S.city.update(0, 0, camera, false); camera.position.copy(e);
+      while (S.city.gorge.busy && performance.now() - t < 20000 && (turned || performance.now() - t < 60)) yield;
+    }
+  }
+  if (body.debug) window.__world = { S, stage, near, roots, ask, height: (x, z) => way.height(x, z), floor: caveFloor, get busy() { return (asked && !joined) || !!S.city?.busy; }, get joined() { return joined; }, get k() { return k; }, get leads() { return leads; }, toWorld, toCave, get valley() { return valley; } };
+
+  return {
+    camera: CAM, sky: H.sky, flock: H.flock, explore, gone() { V.gone(); },
+    update(t, dt, cam) {
+      p.copy(cam.position); near.mouth = Math.hypot(p.x - MOUTH[0], p.y - UP, p.z - MOUTH[1]); near.moved = p.distanceTo(base) > 4 || base.distanceTo(CAM.pos) > 4;
+      LAST.p.copy(p); LAST.away = near.moved; LAST.t = performance.now();
+      if (!asked && (fromCity ? p.x > 1150 || (p.y > 160 && p.x > 600) || near.mouth < 1500 : near.mouth > 900)) ask();
+      const w = waits(); feed(w ? 90 : 6); if (w) V.show(true, ...w); else V.show(false);
+      const far = p.x > (near.cave ? 1050 : 1150); if (fromCity && far !== near.cave) { near.cave = far; show(far); }
+      if (S.city) { const on = (joined || fromCity) && Math.hypot(p.x - 500, p.z + 200) < 3000; roots.city.visible = on; if (on) S.city.update(t, dt, cam, leads === 'city'); }
+      if (S.cave && (roots.cave.visible || !fromCity)) { S.cave.update(t, dt, cam); if (near.mouth < 900 && (joined || !fromCity)) S.cave.walk.work(3); }
+      if (valley && valleyRoot.visible) valley.update(cam, !seen); seen = 1;
+      if (!fromCity) handOver();
+      const out = !S.cave || !roots.cave.visible || S.cave.sees.out; stage.land.visible = out && (fromCity || joined); valleyRoot.visible = joined && near.cave && out; east.visible = !(joined && near.cave);
+      const inside = !!S.cave && near.mouth < 260 && roots.cave.visible; lens(inside ? 0.12 : 0.3, fromCity || joined ? 16000 : 9000);
+      shadows();
+    },
+    applyColors(col, night, sky) {
+      last = [col, night, sky]; k = share(); for (const s of ['city', 'cave']) S[s]?.applyColors(col, night, sky);
+      const a = stage.city, b = stage.cave, { hemi, back, key } = lights, mix = MathUtils.lerp; back.intensity = key.intensity = 0;
+      // (the cave's night is meant for its floodlit hall: out in the valley the moon lights the land as it does the city's)
+      const l = S.city && S.cave ? k * (1 - 0.85 * night * smooth(near.mouth, 120, 700)) : k;
+      sun.color.copy(a.sun.color).lerp(b.sun.color, l); sun.intensity = mix(a.sun.intensity, b.sun.intensity, l);
+      hemi.color.copy(a.hemi.color).lerp(b.hemi.color, l); hemi.groundColor.copy(a.hemi.groundColor).lerp(b.hemi.groundColor, l); hemi.intensity = mix(a.hemi.intensity, b.hemi.intensity, l);
+      scene.fog.color.copy(a.fog).lerp(b.fog, k); scene.fog.density = mix(a.density, b.density, k); if (S.cave) renderer.toneMappingExposure = mix(1, b.exposure, k);
+      if (S.city) stage.dir.set(0.933, 0.301, 0.198).normalize(); if (k > 0) { dirC.copy(S.cave.dir); if (S.city) stage.dir.lerp(dirC, k).normalize(); else stage.dir.copy(dirC); }
+    },
+  };
+}

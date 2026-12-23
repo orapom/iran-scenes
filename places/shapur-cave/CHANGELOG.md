@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-23: One world with Shapur Cave (join, pass 1)
+Bishapur, Tang-e Chogan and Shapur Cave were two scenes. They are now one world with two addresses: /bishapur/ opens on the columns, /shapur-cave/ before the statue.
+- **On foot:** from the columns through the gorge, up the valley road, over the bridge, by the village and the footpath to the foot of the stair, up the 230 steps, past the statue into the dome hall and to the cisterns, and back, without changing page, today and in 270.
+- **Fetched on approach:** each address opens with its own side only; the other comes when one goes towards it or jumps there on the map. A jump that has to wait shows a dim picture that says so.
+- **Land:** the city's land and the cave's 30 m land meet in a strip 300 m wide past the last relief, with one height for the eye and the feet. The gaps in the mountain round the cave, seen from below and from the air, are closed.
+- **New in the valley:** the road with its bridge, the dirt track, the river, boulders, shrubs and orchard trees round the visitor. In 270 a trodden way, a ford and a bank up to the mouth, all assumed.
+- **One site map** for both addresses, all jumps both ways.
+- **Flag:** the one on the mast at the cave's mouth is now the exact flag of the shared library; none in 270.
+- **Switch today/270:** in the gorge, the valley or the cave the new state is shown only once what stands round the visitor is ready.
+- **Older faults mended:** the spring of Sasan had a map kind that does not exist.
+- **Tested:** 148 map jumps today and 130 in 270 (one lands in the air: the climb to the fortress in 270, older); the whole way of 7.9 km in both states by explore mode's rules without a stop; the stair by keyboard; switches of state in cave, gorge and valley; console clean.
+- **Start and frame** at the opening views, old and new measured in turn, least of three: city 3.5 / 3.5 s and 10.8 / 11.2 ms, city 270 2.5 / 2.3 s and 12.2 / 11.9 ms, cave 1.45 / 1.58 s and 4.5 / 4.6 ms, cave 270 1.43 / 1.51 s and 4.2 / 4.1 ms (busy computer).
+- **Reviewed by:** independent Opus review before, `places/bishapur/reviews/2026-12-23-1735-opus-before.md`: join 3.5/3.5 in both states. The one after follows.
+- **Left:** the valley's mountains are smooth 30 m data without beds or cliffs; the village is plain boxes; one kind of orchard tree; the bridge's form is ours.
+
 ## 2026-12-23: The page about this place (`about.js`)
 Written for visitors in Persian and English: what the place is, each state shown, what rests on evidence, what is assumed, what is missing. The scene itself did not change.
 Reviewed by the orchestrating session on desktop and phone width. Left: keep it true as parts are added.

@@ -156,7 +156,7 @@ export const sitemap = {
       ['round-figure', 'نقش گرد روی زمین (شاید تازه)', 'Round figure in the ground (perhaps modern)', 'area', oct(-122, -450, 12.5)],
       ['compound-bend', 'ساختمان و باغ تازه درون پیچ رود', 'Modern building and garden in the bend', 'building', [[1, -459], [51, -470], [54, -453], [5, -441]]],
       ['compound-road', 'محوطهٔ دیواردار کنار پل جاده', 'Walled compound by the road bridge', 'building', [[550, -378], [596, -405], [606, -368], [572, -341]]],
-      ['sasan-spring', 'چشمهٔ ساسان و استخر آن', 'Spring of Sasan and its pool', 'pool', oct(1450, -505, 15)],
+      ['sasan-spring', 'چشمهٔ ساسان و استخر آن', 'Spring of Sasan and its pool', 'water', oct(1450, -505, 15)],
       ['hill-sw', 'پشته در جنوب غربی (شاید قلعه)', 'Mound in the SW (perhaps a castle)', 'area', oct(-540, 527, 15)],
       ['mosque-yard', 'محوطهٔ دیواردار مسجد جامع', 'Walled ground of the congregational mosque', 'court', [[-300, 530], [-229, 626], [-363, 742], [-404, 604]]],
     ].map(([id, fa, en, kind, poly]) => ({ id, name: { fa, en }, kind, floor: 'g', built: false, poly })),
