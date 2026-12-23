@@ -85,9 +85,8 @@ Never: reversed (check the uv and the side the plane is seen from), cut off by a
 Letters of a font set at the original's places have the right words and the wrong writing: small, stiff, far apart. Where a photo shows a band (about 120 real pixels of height are enough), draw it.
 A drawing is a text file (`drawn/nur.draw`), one stroke a line: `letter | x,y[,breadth] x,y ... [/ next part] | options`, under the word it belongs to (`= 24:35 عَلِيمٌ`), in thousandths of the band's height.
 The stroke bears its letter's name, so `check-texts.mjs` can prove that the strokes spell the words and the words stand in the verse. The photo guides and measures; what ships are our curves under our nib.
-**First find out how old the writing is and who wrote it** (a signature, a date, the year the tiles were renewed; into NOTES.md). Old work (the writer dead for more than 70 years) is drawn
-after the original itself. A living or recent writer's work, and any whose age is not known, is not: same words, script, layout, density, size, colours, but strokes of our own.
-The first two samples (Shiraz: a signed panel and a minaret, age unknown) were taken out again on 23 Dec 2026 until that is settled.
+Inscriptions of shrines, mosques and other endowed (waqf) places are drawn after the original whether old or recent (owner's decision, 23 Dec 2026; CLAUDE.md); a signature is left out. Elsewhere a living or
+recent writer's work gets strokes of our own. Note the age and its source in NOTES.md where it is known.
 1. **Flat.** Lay the best photo flat so that one pixel is one unit: follow the two frame lines along the whole band (a line fitted through them, not four corners), 1000 pixels between them, 60 above and
    below. A shaft is unrolled first. Lay a second photo from another day over the first: one shows the pen, the other the marks (ring or comma?) and the ground.
 2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
@@ -105,7 +104,7 @@ The first two samples (Shiraz: a signed panel and a minaret, age unknown) were t
 Time, measured on 23 Dec 2026: about 4 minutes a metre for reading off and fitting, 7 with ground, mending and blind tests. A letter met before in the same hand may be copied and bent to its new place.
 
 ## Fidelity
-Old works (the calligrapher dead for more than 70 years) are drawn after the original itself; a living or recent one's text, layout, size and colour are
+Endowed places: see above. Elsewhere: old works (the calligrapher dead for more than 70 years) are drawn after the original itself; a living or recent one's text, layout, size and colour are
 kept and the strokes are ours. No photo and no texture from one is shipped. The fonts are not shipped either, only the outlines a text uses.
 
 ## Check

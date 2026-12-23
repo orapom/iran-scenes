@@ -165,10 +165,11 @@ the same script and shape of the letters, the same layout (levels, line breaks, 
   fault to mend, not a gap to note.
 - No mistakes in a sacred text: the words from a named edition (Quran: Tanzil), checked by machine, and each drawn line read back letter by letter by somebody who was not told it.
   What cannot be read on any photo stays a plain band until a better photo is found: search for one (videos, close photos, books), never guess.
-- Old works are drawn after the original itself; for a living or recent calligrapher's work the text, script, layout, size and colour are the same and the strokes our own. No photo
-  and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
-- The way to do it (owner, 23 Dec 2026: "tell all sessions to use the new way for texts"): first find out how old the writing is and who wrote it; wherever the work is old (next line) and a photo shows the letters, they are drawn after it stroke by stroke, measured over
-  it and scored beside it (`src/lib/script/README.md`, "Drawn after the original"), not set from a font. Letters from a font only where no photo is sharp enough, and NOTES.md says so.
+- The way to do it (owner, 23 Dec 2026: "tell all sessions to use the new way for texts"): wherever a photo shows the letters, they are drawn after it stroke by stroke, measured over it
+  and scored beside it (`src/lib/script/README.md`, "Drawn after the original"), not set from a font. Letters from a font only where no photo is sharp enough, and NOTES.md says so.
+- Inscriptions of shrines, mosques and other endowed (waqf) places are drawn exactly after the original, old or recent: they are endowed and free for everyone to photograph, use and copy
+  (owner's decision, 23 Dec 2026). NOTES.md gives the age where it is known; a maker's signature is not copied. Elsewhere, a living or recent calligrapher's work keeps its text, script,
+  layout, size and colour, with strokes of our own. No photo and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
 - Shared means: `src/lib/script/` (from 23 Dec 2026: its README goes step by step) and `node tools/check-texts.mjs [scene]`. Reviews score `texts` as a part.
 
 ### The flag of Iran, official and exact (owner, 23 Dec 2026)
