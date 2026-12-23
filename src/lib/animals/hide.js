@@ -1,5 +1,6 @@
 // The hide and the tack of the pack animals: standard lit materials whose vertex shader moves each instance's animal from its numbers
-//   aGait = (step: phase of the walk in radians, walk 0..1, life: a number of its own, load bob 0..1)
+//   aGait = (step: phase of the walk in radians, walk 0..1, life: a number of its own, -)
+//   aPose = (which of the coats in the vertices, the neck's bend down, the head's turn back up, the look aside; radians)
 // Legs swing about the shoulder and the hip in the order of the animal's own walk and bend at knee and hock as they lift; the
 // head nods; standing, it looks about, flicks its ears, switches its tail. In the fragment shader: short hair along the body, a soft
 // rim, and the eyes. RIG (donkey.js, mule.js, camel.js) says where the joints are, in metres.
@@ -8,10 +9,19 @@ import { MeshStandardMaterial, MeshDepthMaterial, RGBADepthPacking, Vector3 } fr
 export const uLife = { value: 0 };   // seconds, for the small movements of standing animals
 
 const f = (v) => (Number.isInteger(v) ? v + '.0' : String(+v.toFixed(5))), v2 = (a) => `vec2(${f(a[0])}, ${f(a[1])})`;
+const BENT = 0.57;   // the share of the neck that bends; the rest stays straight
+const neckLine = (N) => { const d = [N.poll[0] - N.c[0], N.poll[1] - N.c[1]], L = Math.hypot(...d); return { L, T: d.map((v) => v / L) }; };
+// how a head is held, 0 as sculpted (high) .. 0.5 level .. 1 low: [the neck's bend, the head's turn back up], radians
+export function headPose(N, h) { const at = [[0, 0], N.pose.level, N.pose.low], i = h < 0.5 ? 0 : 1, k = Math.max(0, Math.min(1, h)) * 2 - i; return [0, 1].map((m) => at[i][m] + (at[i + 1][m] - at[i][m]) * k); }
+// where a point (y, z) of the head comes to with it: the same sum as in the shader, for the library's own checks
+export function headAt(N, [y, z], [a, up]) {
+  const { T, L } = neckLine(N), turn = (c, d, g) => [c[0] + Math.cos(g) * d[0] - Math.sin(g) * d[1], c[1] + Math.sin(g) * d[0] + Math.cos(g) * d[1]], H = N.head.p, p = turn(H, [y - H[0], z - H[1]], -up); a = a || 1e-3;
+  const s = Math.sin(a), k = Math.cos(a), S = [-T[1], T[0]], e = [0, 1].map((i) => N.c[i] + L * BENT / a * (s * T[i] + (1 - k) * S[i]) + L * (1 - BENT) * (k * T[i] + s * S[i])); return turn(e, [p[0] - N.c[0] - T[0] * L, p[1] - N.c[1] - T[1] * L], a);
+}
 function moves(R, load) {
-  const F = R.fore, H = R.hind, N = R.neck;
+  const F = R.fore, H = R.hind, N = R.neck, { T, L } = neckLine(N);
   return `
-attribute vec4 aGait; uniform float uLife;
+attribute vec4 aGait, aPose; uniform float uLife;
 float gBell(float x, float w) { return exp(-x * x / (w * w)); }
 void turnX(inout vec3 p, inout vec3 n, vec2 c, float a) { float k = cos(a), s = sin(a); vec2 d = p.yz - c; p.yz = c + vec2(k * d.x - s * d.y, s * d.x + k * d.y); n.yz = vec2(k * n.y - s * n.z, s * n.y + k * n.z); }
 void turnY(inout vec3 p, inout vec3 n, float z, float a) { float k = cos(a), s = sin(a), d = p.z - z; p = vec3(k * p.x + s * d, p.y, z - s * p.x + k * d); n = vec3(k * n.x + s * n.z, n.y, -s * n.x + k * n.z); }
@@ -21,6 +31,16 @@ void leg(inout vec3 p, inout vec3 n, vec2 top, vec2 mid, float phase, float fold
   turnX(p, n, mid, fold * ${f(R.fold)} * up * k * aGait.y);
   turnX(p, n, top, -sw * w - fold * 0.32 * ${f(R.fold)} * up * w);
 }
+// the neck: its line runs from c (u 0) to the poll (u 1); over the first part it bends along a circle by 'a' (down), then goes on straight, each slice
+// staying square to the line, so nothing folds. The head turns back up by 'up' about the poll, and all of it looks aside by 'yaw'.
+void neck(inout vec3 p, inout vec3 n, vec2 q, float a, float up, float yaw) {
+  const vec2 C = ${v2(N.c)}, T = ${v2(T)}, H = ${v2(N.head.p)}; const float L = ${f(L)}, F = ${f(BENT)};
+  float w = smoothstep(${f(-N.head.w)}, ${f(N.head.w)}, dot(q - H, ${v2(N.head.n)})), u = dot(q - C, T) / L; u = mix(u, max(u, 1.0), w); if (u <= 0.0) return;
+  turnX(p, n, H, -up * w);
+  if (abs(a) < 0.001) a = 0.001; float th = a * min(u / F, 1.0), k = cos(th), s = sin(th); vec2 S = vec2(-T.y, T.x), d = p.yz - C - T * L * u;
+  p.yz = C + L * F / a * (s * T + (1.0 - k) * S) + L * max(u - F, 0.0) * (k * T + s * S) + vec2(k * d.x - s * d.y, s * d.x + k * d.y); n.yz = vec2(k * n.y - s * n.z, s * n.y + k * n.z);
+  turnY(p, n, C.y, yaw * min(u, 1.0));
+}
 void animalPose(inout vec3 p, inout vec3 n) {
   float t = uLife + aGait.z * 37.0, st = aGait.x, go = aGait.y;
   vec3 q = p;
@@ -28,14 +48,12 @@ void animalPose(inout vec3 p, inout vec3 n) {
   float ax = abs(q.x);
   if (q.y < ${f(F.y + 0.05)} && ax > ${f(R.in)} && q.z > ${f(F.z - R.reach)} && q.z < ${f(F.z + R.reach + 0.06)}) leg(p, n, vec2(${f(F.y)}, ${f(F.z)}), ${v2(F.knee)}, st + (q.x > 0.0 ? 0.0 : 3.14159) + ${f(R.order)}, 1.0);
   else if (q.y < ${f(H.y + 0.05)} && ax > ${f(R.in)} && q.z < ${f(H.z + R.reach + 0.04)}) leg(p, n, vec2(${f(H.y)}, ${f(H.z)}), ${v2(H.knee)}, st + (q.x > 0.0 ? 0.0 : 3.14159), -0.8);`}
-  float nk = smoothstep(${f(N.z0)}, ${f(N.z1)}, q.z) * smoothstep(${f(N.y0)}, ${f(N.y0 + 0.2)}, q.y), rest = 1.0 - go;
+  float rest = 1.0 - go;
   ${load ? '' : `
   float sd = q.x > 0.0 ? 1.0 : -1.0, ear = smoothstep(${f(R.ear.y)}, ${f(R.ear.y + 0.08)}, q.y) * step(abs(q.z - ${f(R.ear.z)}), 0.13) * step(0.03, abs(q.x));
   if (ear > 0.0) turnX(p, n, ${v2([R.ear.y, R.ear.z])}, ear * ${f(R.ear.amp)} * (gBell(fract(t * 0.13 + sd * 0.21) - 0.5, 0.035) - 0.7 * gBell(fract(t * 0.071 + sd * 0.1) - 0.5, 0.06) - 0.35 * go));`}
-  if (nk > 0.0) {
-    turnX(p, n, ${v2(N.c)}, nk * (${f(N.low)} * go + ${f(N.nod)} * go * sin(st * 2.0 + 0.6) - rest * (0.03 * sin(t * 0.6) - ${f(N.graze)} * smoothstep(0.35, 0.9, sin(t * 0.19)))));
-    turnY(p, n, ${f(N.c[1])}, nk * rest * ${f(N.look)} * (sin(t * 0.23 + 0.7) + 0.5 * sin(t * 0.41)));
-  }
+  float bend = aPose.y + ${f(N.low)} * go + ${f(N.nod)} * go * sin(st * 2.0 + 0.6) - rest * (0.03 * sin(t * 0.6) - ${f(N.graze)} * smoothstep(0.35, 0.9, sin(t * 0.19)) * (1.0 - 0.8 * smoothstep(0.3, 1.2, aPose.y)));
+  ${load ? `if (q.z > ${f(N.tack)}) ` : ''}neck(p, n, q.yz, bend, aPose.z, aPose.w * rest + rest * ${f(N.look)} * (sin(t * 0.23 + 0.7) + 0.5 * sin(t * 0.41)));
   ${load ? '' : `
   if (q.z < ${f(R.tail.z)} && q.y < ${f(R.tail.y)} && abs(q.x) < 0.075) { float d = ${f(R.tail.y)} - q.y; p.x += d * (0.12 * go * sin(st) + ${f(R.tail.sway)} * rest * sin(t * 3.1) * smoothstep(0.1, 0.8, sin(t * 0.47))); }`}
   p.y += go * ${f(R.bob)} * cos(st * 2.0) * step(${f(F.y * 0.75)}, q.y); p.x += go * ${f(R.roll)} * sin(st) * smoothstep(${f(F.y * 0.6)}, ${f(F.y * 1.4)}, q.y);
@@ -46,7 +64,8 @@ void animalPose(inout vec3 p, inout vec3 n) {
 function patch(m, R, load, key) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uLife = uLife; sh.uniforms.uEye = { value: new Vector3(...R.eye.p) };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${moves(R, load)}\nvarying vec3 vRaw; ${load ? 'attribute float aKind; varying float vKind;' : ''}\nvec3 gP, gN;`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${moves(R, load)}\nvarying vec3 vRaw; ${load ? 'attribute float aKind; varying float vKind;' : m.isMeshDepthMaterial ? '' : 'attribute vec3 aCoatB, aCoatC, aCoatD;'}\nvec3 gP, gN;`)
+      .replace('#include <color_vertex>', `#include <color_vertex>\n${load ? '' : `if (aPose.x > 0.5) { vColor.rgb = aPose.x < 1.5 ? aCoatB : aPose.x < 2.5 ? aCoatC : aCoatD;\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb *= instanceColor.rgb;\n#endif\n}`}`)
       .replace('#include <beginnormal_vertex>', 'vRaw = position; gP = position; gN = normal; animalPose(gP, gN); vec3 objectNormal = gN;')
       .replace('#include <begin_vertex>', `${m.isMeshDepthMaterial ? 'vRaw = position; gP = position; gN = vec3(0.0, 1.0, 0.0); animalPose(gP, gN);' : ''} vec3 transformed = gP; ${load ? 'vKind = aKind;' : ''}`);
     if (m.isMeshDepthMaterial) return;

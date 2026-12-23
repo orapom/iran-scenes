@@ -1,5 +1,6 @@
 // A test bench for the animals library: tools/animals-demo.mjs builds it into dist-animals/.
 //   ?view=close&sp=donkey|mule|camel&load=...&coat=...&yaw=<deg>&d=<distance factor>&h=<eye height>   one animal; &walk=1 &step=0..6.28
+//   &hold=high|level|low|0..1: how the head is held (&head=1 looks at the head from near)
 //   ?view=lineup      every animal and load     ?view=court  a caravanserai's court      ?view=road  a caravan    ?view=perf&n=60
 //   &theme=night  &still=1
 import { Vector3, Color, Mesh, PlaneGeometry, BoxGeometry, MeshStandardMaterial, CanvasTexture, RepeatWrapping, SRGBColorSpace, MathUtils, Fog, PCFSoftShadowMap } from 'three';
@@ -13,7 +14,7 @@ const demo = { id: 'animals-demo', build(ctx) {
   let A, cam;
   if (view === 'close') {
     const sp = q.get('sp') || 'donkey', S = SPECIES[sp], yaw = MathUtils.degToRad(num('yaw', 70)), D = S.foot[1] * num('d', 1.9);
-    A = makeAnimals({ list: [{ species: sp, rot: yaw, load: q.get('load') || 'none', coat: q.get('coat') || Object.keys(S.coats)[0], scale: 1, tone: 1, life: 0.3 }], still, lod: { fixed: q.get('lod') || 'close' } });
+    A = makeAnimals({ list: [{ species: sp, rot: yaw, load: q.get('load') || 'none', coat: q.get('coat') || Object.keys(S.coats)[0], scale: 1, tone: 1, life: 0.3, head: q.get('hold') ? (isNaN(q.get('hold')) ? q.get('hold') : +q.get('hold')) : 'high' }], still, lod: { fixed: q.get('lod') || 'close' } });
     if (q.get('walk')) { const b = A.animals[0]; b.go = 1; b.step = num('step', 0); const u = A.update; A.update = (t, dt, c) => { b.go = 1; u(t, 0, c); }; }
     const h = S.foot[1] * 0.62; cam = { pos: new Vector3(0, num('h', h), D), look: new Vector3(num('lx', 0), num('ly', h * 0.74), 0), fov: num('fov', 32) };
     if (q.get('head')) { const e = S.rig.eye.p, x = Math.sin(yaw) * e[2], z = Math.cos(yaw) * e[2]; cam = { pos: new Vector3(x + num('lx', 0), e[1] + 0.05, z + num('d', 1.1)), look: new Vector3(x, e[1] - 0.02, z), fov: 35 }; }
