@@ -18,6 +18,15 @@ const urlsIn = (s) => [...new Set((String(s).match(/https?:\/\/[^\s<>|`"]+/g) ||
 const md = (s) => esc(String(s).replace(/`/g, '')).replace(/\[([^\]]+)\]\((https?:[^\s]+?)\)(?!\))/g, (_, t, u) => `<a href="${u}" rel="noopener">${t}</a>`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const cells = (l) => l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, '|').replace(/^\s*`([^`]*)`\s*$/, '$1').trim());
 
+// Working notes a visitor has no use for: dates of finding, file codes and paths, pointers between rows. What a source was read as (only a summary,
+// a page not checked) stays, in plain words.
+const plain = (t) => String(t)
+  .replace(/\bread (?:only )?as (?:a )?(?:web )?search summar(?:y|ies)\b/gi, 'known only from a summary').replace(/\bsearch summary only\b/gi, 'known only from a summary').replace(/\b(?:entry |page )?(?:(?:found|read|fetched|seen|opened)(?: on)? )?20\d\d-\d\d-\d\d\b/gi, '')
+  .replace(/\bfor the (?:future|coming|later) `?complete`? (?:era|state)\b/gi, '').replace(/,?\s*\bsee (?:its|the|their)(?: \w+)? rows? (?:above|below)\b/gi, '')
+  .replace(/`?\b(?:src|places|refs|tools|\.work|raw)\/[\w./*-]+`?/g, '').replace(/,?\s*\bsee NOTES(?:\.md)?\b/gi, '').replace(/\(\s*(?:history,\s*)?NOTES(?:,\s*history)?\s*\)/g, '').replace(/\bNOTES\.md(?:#[\w-]+)?/g, 'our notes')
+  .replace(/`[a-z]{1,4}\d{2,4}`/g, '').replace(/\(\s*(?:[a-z]{1,3}\d{2,4}(?:\s*[,;]\s*|\s+and\s+)?)+\s*\)/g, '')
+  .replace(/([(;,])\s*[,;]+/g, '$1').replace(/[,;]\s*\)/g, ')').replace(/\(\s*[,;]?\s*/g, '(').replace(/\(\)/g, '').replace(/\s+([,;.)])/g, '$1').replace(/\s{2,}/g, ' ').replace(/^[\s,;·:]+|[\s,;·]+$/g, '');
+
 // every table of a SOURCES.md: { photos: [{ page, by, what }], other: [{ what, urls, gave }], lost: photos with no address }
 export function readSources(text) {
   const photos = [], other = []; let lost = 0, head = null;
@@ -30,10 +39,10 @@ export function readSources(text) {
     if (/^(file|image)/.test(head[0])) {
       const page = urlsIn(at(/page/))[0] || urlsIn(at(/image url/))[0] || urlsIn(c.join(' '))[0];
       if (!page) { lost++; continue; }
-      photos.push({ page, by: unknown(at(/licen|author/)) ? '' : at(/licen|author/), what: unknown(at(/what/)) ? '' : at(/what/) });
+      photos.push({ page, by: unknown(at(/licen|author/)) ? '' : at(/licen|author/), what: unknown(at(/what/)) ? '' : plain(at(/what/)) });
     } else if (c.some((x) => !unknown(x))) {
       const urls = urlsIn(c.join(' ')), rest = c.slice(1).filter((x) => !unknown(x) && !/^https?:\S+$/.test(x) && !/^unknown/i.test(x));
-      other.push({ what: c[0].replace(/https?:\/\/\S+/g, '').trim() || urls[0] || '', urls, gave: rest.map((x) => x.replace(/https?:\/\/\S+/g, '').trim()).filter(Boolean).join(' · ') });
+      other.push({ what: plain(c[0].replace(/https?:\/\/\S+/g, '')) || urls[0] || '', urls, gave: rest.map((x) => plain(x.replace(/https?:\/\/\S+/g, ''))).filter(Boolean).join(' · ') });
     }
   }
   return { photos, other, lost };
