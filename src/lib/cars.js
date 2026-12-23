@@ -8,10 +8,20 @@ import { Box3, Color, Group, InstancedBufferAttribute, InstancedBufferGeometry, 
 import { Model } from './cars/model.js';
 import { carMaterial, carUniforms, glowMaterial, poolMaterial, shadeMaterial } from './cars/material.js';
 import * as small from './cars/small.js';
+import * as saloon from './cars/saloon.js';
+import * as taxi from './cars/taxi.js';
+import * as modern from './cars/modern.js';
+import * as hatch from './cars/hatch.js';
+import * as old from './cars/old.js';
+import * as pickup from './cars/pickup.js';
+import * as van from './cars/van.js';
+import * as minibus from './cars/minibus.js';
+import * as moto from './cars/moto.js';
+import * as rider from './cars/rider.js';
 
-export const BODIES = { small };
+export const BODIES = { small, saloon, taxi, modern, hatch, old, pickup, van, minibus, moto, rider };
 // paints as seen in the street: white far ahead, then silver, greys and black (photos 126068467, 88424004, 84634848 in SOURCES.md)
-export const PAINT = { white: '#e4e4e0', silver: '#a6a8a8', grey: '#5b5f62', black: '#141517', navy: '#1c2a45', cream: '#cfc6a8', red: '#74181a', green: '#2f5140', blue: '#1c6fa8', beige: '#a59a84', taxi: '#e0a30e', taxiGreen: '#2f8f43', brown: '#5a3f2c' };
+export const PAINT = { white: '#e4e4e0', silver: '#a6a8a8', grey: '#5b5f62', black: '#141517', navy: '#1c2a45', cream: '#cfc6a8', red: '#74181a', green: '#4d6f62', blue: '#2f83bb', beige: '#a59a84', taxi: '#e0a30e', taxiGreen: '#2f8f43', brown: '#5a3f2c' };
 const METAL = new Set(['silver', 'grey', 'navy', 'beige', 'green', 'brown']);   // paints with metal flakes; { metallic } on a car says otherwise
 const MIX = { white: 46, silver: 16, grey: 13, black: 9, navy: 3, cream: 3, red: 3, green: 2, beige: 3, brown: 1 };
 // what drives where: weights by kind of place; an entry may be a scene's own { small: 3, pickup: 1 }

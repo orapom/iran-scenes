@@ -60,4 +60,11 @@ export function inside(m, { w = 0.62, floor = 0.3, seat = 0.52, back = 0.95, row
   const c = sw || [w * 0.54, dash[1] - 0.03, dash[0] - 0.13], t = 0.45, P = Array.from({ length: 21 }, (_, i) => { const a = i / 20 * TAU; return [c[0] + Math.cos(a) * 0.185, c[1] + Math.sin(a) * 0.185 * Math.cos(t), c[2] + Math.sin(a) * 0.185 * Math.sin(t)]; }); m.tube(P, 0.013, MAT.rubber, 6, false); m.box(c, [0.34, 0.05, 0.03], MAT.rubber, { tilt: t }); m.box([0, 1.0 + (back - 0.95), rows[0] + 0.62], [0.2, 0.055, 0.02], MAT.rubber); void r0; return m;
 }
 export function wipers(m, L) { if (m.q > 1) for (const [x0, y0, x1, y1] of L) { const p = [x0, y0, m.depth('front', Math.abs(x0), y0, 0) + 0.012], q = [x1, y1, m.depth('front', Math.abs(x1), y1, 0) + 0.014]; const g = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, m.depth('front', Math.abs((x0 + x1) / 2), (y0 + y1) / 2, 0) + 0.016]; m.tube([p, g, q], 0.007, MAT.rubber, 4); } return m; }
+// a band round the front ('front') or the back as far as depth z0, between two heights: bumpers and their strips; raised by `up`
+export function band(m, view, y0, y1, z0, mat = MAT.black, up = 0.012, o = {}) { const s = view === 'front' ? 1 : -1; return m.planes([[0, 1, 0, -y0], [0, -1, 0, y1], [0, 0, s, -z0 * s]], mat, { inset: m.q ? -up : 0, on: [MAT.paint], tag: 2, ...o }); }
+// a bar along plan points [x, z] from the middle outwards: height h, depth d, its face out by half a depth; chrome and plastic bumpers
+export function bar(m, P, y, h, d, mat, e = 0.35) {
+  const n = m.q > 1 ? 12 : m.q ? 8 : 4, G = P.map(([x, z], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = Math.abs(b[1] - a[1]) / l, nz = Math.sign(P[0][1]) * Math.abs(b[0] - a[0]) / l; return Array.from({ length: n + 1 }, (_, j) => { const t = j / n * TAU, c = sp(Math.cos(t), e), s = sp(Math.sin(t), e); return [x + nx * c * d / 2, y + s * h / 2, z + nz * c * d / 2]; }); });
+  for (let i = 0; i < G.length - 1; i++) { const c = [0, 1, 2].map((k) => (P[i][k ? 1 : 0] + P[i + 1][k ? 1 : 0]) / 2); m.grid([G[i], G[i + 1]], mat, [c[0], y, c[2]], { tag: 0 }); } const E = G[G.length - 1], c = P[P.length - 1]; for (let j = 0; j < n; j++) { m.quad([[c[0], y, c[1]], E[j], E[j + 1], [c[0], y, c[1]]], mat); } return m;
+}
 export const parts = { Model, MAT, rect, round, disc, grow };

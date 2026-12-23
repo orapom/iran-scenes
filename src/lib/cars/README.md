@@ -29,7 +29,24 @@ scene.add(cars.group);
 3. Hook `update`, `applyColors`, `posts`; delete the scene's own car files; compare the set views day and night, and the frame time, before publishing.
 
 ## Bodies
-See the files; each has `meta` (sizes) and `spec` (length, width, height, wheelbase).
+| kind | what | length x width x height, wheelbase (m) | usual paints |
+|---|---|---|---|
+| `small` | small saloon, the one seen most | 3.94 x 1.61 x 1.46, 2.35 | any |
+| `saloon` | long low saloon | 4.41 x 1.70 x 1.41, 2.67 | any |
+| `taxi` | the same body, plainer, sign on the roof, chequered band, yellow plate | 4.41 x 1.70 x 1.41, 2.67 | `taxi` (yellow), `taxiGreen` |
+| `modern` | taller rounded saloon | 4.50 x 1.72 x 1.46, 2.67 | any |
+| `hatch` | small rounded hatchback | 3.84 x 1.65 x 1.43, 2.44 | any |
+| `old` | old square saloon, chrome bumpers | 4.30 x 1.61 x 1.42, 2.50 | white, cream, ... |
+| `pickup` | one-ton pickup with sheet-iron sides and the shelf over the cab | 4.69 x 1.69 x 1.86, 2.78 | blue |
+| `van` | van with a sliding door | 4.74 x 1.69 x 1.95, 2.43 | white |
+| `minibus` | town and village minibus | 5.95 x 2.08 x 2.55, 3.50 | cream, white, red |
+| `moto` | 125 cc motorcycle on its stand | 1.94 x 0.75 x 1.05, 1.20 | red, black |
+| `rider` | the same with its rider: for driving | the same, 1.70 high | red, black |
+
+`/parts/?part=shared/cars-street` shows them all in a street. Measured there (23 Dec 2026, M3 Pro, 2560x1600, other programs running): 19 parked and 5 driving vehicles, seen from the
+kerb, cost 2.0 to 2.2 ms of GPU time and 0.2 ms of CPU time. The near grade of a body has 24,000 to 40,000 triangles (motorcycle 7,000), the middle 8,000 to 16,000, the far 2,000 to 3,000; it is made when first
+needed (0.1 to 0.3 s, one per frame at most, so the first walk up to a new kind may stutter once).
 
 ## Changes
 - 23 Dec 2026: first version: the way of modelling, the material, parked and driving cars, lamps by night, the small saloon.
+- 23 Dec 2026, second: long saloon, taxi, rounded saloon, hatchback, old saloon, pickup, van, minibus, motorcycle with and without rider; the demo street.

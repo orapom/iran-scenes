@@ -5,13 +5,13 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Uint8BufferAttribute } from 'three';
 
 // what a triangle is made of: colour, roughness, metal, clear coat, kind (drawn in material.js), paint: 1 takes the car's own paint
-export const KIND = { plain: 0, head: 1, tail: 2, amber: 3, plate: 4, grille: 5, tyre: 6, rim: 7, glass: 8, inside: 9, reverse: 10, sign: 11, checker: 12, steel: 13, cap: 14 };
+export const KIND = { plain: 0, head: 1, tail: 2, amber: 3, plate: 4, grille: 5, tyre: 6, rim: 7, glass: 8, inside: 9, reverse: 10, sign: 11, checker: 12, steel: 13, cap: 14, cloth: 15 };
 const M = (c, r = 0.6, m = 0, coat = 0, kind = 0, paint = 0) => { const q = new Color(c); return { c: [q.r, q.g, q.b], r, m, coat, kind, paint }; };
 export const MAT = {
   paint: M('#ffffff', 0.45, 0, 1, 0, 1), paint2: M('#d8d8d8', 0.5, 0, 0.9, 0, 1), black: M('#303338', 0.62, 0, 0.12), rubber: M('#121213', 0.7), gap: M('#070707', 0.95), dark: M('#0b0b0c', 0.95),
   grey: M('#4b4d50', 0.6, 0, 0.1), chrome: M('#c9cccf', 0.16, 1, 0.3), silver: M('#9da0a3', 0.35, 0.8, 0.2), steel: M('#7d7f82', 0.42, 0.9, 0, 13), glass: M('#050708', 0.05, 0, 1, 8),
   head: M('#c9ced2', 0.12, 0.0, 1, 1), tail: M('#8e0d0c', 0.16, 0, 1, 2), amber: M('#c55a08', 0.18, 0, 1, 3), reverse: M('#c8c6c2', 0.16, 0, 1, 10), plate: M('#dcdcd8', 0.5, 0, 0.3, 4), grille: M('#1a1b1c', 0.6, 0, 0.1, 5),
-  tyre: M('#1b1a19', 0.93, 0, 0, 6), rim: M('#a6a8aa', 0.36, 0.55, 0.3, 7), cap: M('#9a9c9e', 0.42, 0.2, 0.3, 14), inside: M('#4e4a45', 0.95, 0, 0, 9), insideDark: M('#1c1b1b', 0.9, 0, 0, 9), sign: M('#e8b90c', 0.4, 0, 0.6, 11), wood: M('#6d5338', 0.9), skin: M('#a87758', 0.7), cloth: M('#2d3546', 0.95), cloth2: M('#5a5b55', 0.95),
+  tyre: M('#1b1a19', 0.93, 0, 0, 6), rim: M('#a6a8aa', 0.36, 0.55, 0.3, 7), cap: M('#9a9c9e', 0.42, 0.2, 0.3, 14), inside: M('#4e4a45', 0.95, 0, 0, 9), insideDark: M('#1c1b1b', 0.9, 0, 0, 9), sign: M('#e8b90c', 0.4, 0, 0.6, 11), wood: M('#6d5338', 0.9), skin: M('#a87758', 0.7), shirt: M('#ffffff', 0.95, 0, 0, 15), trousers: M('#2b2f38', 0.95), hair: M('#15120f', 0.7), checker: M('#ffffff', 0.5, 0, 0.6, 12, 1), lens: M('#e6e9ea', 0.08, 0, 1, 1), white: M('#d9d8d2', 0.5, 0, 0.8), red: M('#8f1d17', 0.5, 0, 0.7),
 };
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (q) => { const l = Math.hypot(q[0], q[1], q[2]) || 1; return [q[0] / l, q[1] / l, q[2] / l]; };
@@ -53,7 +53,7 @@ export class Model {
     for (const [a, b, c, d2] of [[[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]], [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]], [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]]]) this.quad([P(...a), P(...b), P(...c), P(...d2)], m); return this;
   }
   // a tube through points, r one radius or one per point
-  tube(P, r, m, n = 8, cap = true) {
+  tube(P, r, m, n = 8, cap = true) {   // smooth, joints not eased
     const R = (i) => (Array.isArray(r) ? r[i] : r), G = []; let u = null; P.forEach((p, i) => { const t = unit(sub(P[Math.min(P.length - 1, i + 1)], P[Math.max(0, i - 1)])); if (!u) u = unit(cross(t, Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])); u = unit(sub(u, t.map((x) => x * dot(u, t)))); const v = cross(t, u); G.push(Array.from({ length: n + 1 }, (_, j) => { const a = j / n * 6.283185; return [0, 1, 2].map((k) => p[k] + (u[k] * Math.cos(a) + v[k] * Math.sin(a)) * R(i)); })); });
     const N = G.map((ring, i) => ring.map((q) => unit(sub(q, P[i])))); for (let i = 0; i < G.length - 1; i++) for (let j = 0; j < n; j++) { const V = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]].map(([a, b]) => [...G[a][b], ...N[a][b]]); this.tri(V[0], V[1], V[2], m); this.tri(V[0], V[2], V[3], m); }
     if (cap) for (const [i, e] of [[0, 1], [G.length - 1, -1]]) { const t = unit(sub(P[i === 0 ? 1 : i - 1], P[i])), nn = t.map((x) => -x); for (let j = 1; j < n - 1; j++) { const a = [...G[i][0], ...nn], b = [...G[i][j], ...nn], c = [...G[i][j + 1], ...nn]; e > 0 ? this.tri(a, c, b, m) : this.tri(a, b, c, m); } } return this;
