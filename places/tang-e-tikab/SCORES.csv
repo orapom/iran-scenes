@@ -17,3 +17,21 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T02:18,5ca868e,1,after,town-and-far-land,today,5.5,6,75,claude-opus-5-6,new,code,,ridge is soft regular folds and houses equal boxes
 2026-12-23T02:18,5ca868e,1,after,night-sky-and-lamps,today,5,5,80,claude-opus-5-6,new,code,,even flat floodlight instead of strong pools of colour
 2026-12-23T02:18,5ca868e,1,after,whole,today,5.5,5.5,80,claude-opus-5-6,new,code,,rock slope is one repeated slab pattern
+2026-12-23T05:13,d785168,2,after,opening-rock,today,6,6,90,claude-opus-5-6,refine,code,,smeared tan rock without fine relief at 2-4 m
+2026-12-23T05:13,d785168,2,after,slot,today,5,4,60,claude-opus-5-6,rebuild,code,,bed about twice as wide as on the satellite
+2026-12-23T05:13,d785168,2,after,big-cave-outside,today,5.5,5,85,claude-opus-5-6,refine,code,,mouth shape wrong: low arch and an extra hole at the right
+2026-12-23T05:13,d785168,2,after,big-cave-inside,today,5,5,65,claude-opus-5-6,rebuild,code,,west hall edge breaks into triangular shards
+2026-12-23T05:13,d785168,2,after,twin-cave,today,5.5,6,80,claude-opus-5-6,refine,code,,rock folds and flat facets instead of drip curtains and streaks
+2026-12-23T05:13,d785168,2,after,waterfall,today,5,5,75,claude-opus-5-6,none,,,water is thin white ribbons with no spray
+2026-12-23T05:13,d785168,2,after,pool-basin,today,5,5,75,claude-opus-5-6,none,,,two tiled divider walls across the round pool missing
+2026-12-23T05:13,d785168,2,after,walk-and-bridge,today,5,5,80,claude-opus-5-6,none,,,clean new concrete between tall even walls instead of worn slabs and rubble
+2026-12-23T05:13,d785168,2,after,plaza-terrace,today,5,6,85,claude-opus-5-6,none,,,flat new-looking paving and stretched wall stones
+2026-12-23T05:13,d785168,2,after,stairs,today,5.5,5,85,claude-opus-5-6,refine,code,,metal stair upper flight about 16 degrees and its head 5 m off
+2026-12-23T05:13,d785168,2,after,coffee-house,today,4.5,4,60,claude-opus-5-6,none,,,cave floor is a thin sheet floating over the terrace
+2026-12-23T05:13,d785168,2,after,gate,today,5.5,6,85,claude-opus-5-6,none,,,blotchy random brick on flat piers instead of ribbed round columns
+2026-12-23T05:13,d785168,2,after,light-tunnel,today,6,6,85,claude-opus-5-6,none,,,bulbs do not glow and the night light is one flat tint
+2026-12-23T05:13,d785168,2,after,trees-and-grove,today,4.5,5,65,claude-opus-5-6,none,,,smooth green ground with evenly scattered tufts
+2026-12-23T05:13,d785168,2,after,people-and-birds,today,4,5,50,claude-opus-5-6,none,,,plastic dolls at 3 m and metallic geese
+2026-12-23T05:13,d785168,2,after,town-and-far-land,today,5,5,65,claude-opus-5-6,none,,,town of equal boxes with black window grids
+2026-12-23T05:13,d785168,2,after,night-sky-and-lamps,today,5,5,65,claude-opus-5-6,none,,,flat washed light and pale lanterns
+2026-12-23T05:13,d785168,2,after,whole,today,5.5,5.5,60,claude-opus-5-6,refine,code,,near surfaces soft tan and too clean

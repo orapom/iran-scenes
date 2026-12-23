@@ -3,7 +3,10 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 ## 2026-12-23: pass 2, the rock from near, the slot, the inside of the big cave, the stairs
-- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores.md` opened this pass; the scores after it are the orchestrator's.
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores.md` opened this pass; another independent scorer closed it (`reviews/2026-12-23-opus-scores-2.md`).
+- **Scores, before to after (realism/accuracy):** slot 4/4 to 5/4, stairs 4.5/4.5 to 5.5/5, big cave inside 4.5/4.5 to 5/5, whole 5.5/5.5 unchanged. Parts this pass did not
+  touch moved by up to 1 between the two scorers, mostly down, so half a point is within the noise. New and still open: outlines off the satellite (light tunnel, metal
+  stair, walk south of the bridge, slot width), the coffee house's floor, the divider walls of the round pool.
 - **The rock from near** (slot, both caves, west jamb): knife edges, flat facets and stretched texture had three causes: the baked mesh is made for eight metres
   and more, the shader showed its flat faces on purpose, and the texture's direction came from smoothed normals that did not fit the faces. Now the mesh is
   divided and broken up in the page round the visitor (`rock-near.js`), the shader uses smooth normals near, and the texture follows the real faces.
