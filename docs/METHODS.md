@@ -54,3 +54,13 @@ Five passes missed whole courts because the list of parts came from articles and
   5/5.5 to 5.5/6. Start with one tree on a bare page beside the photo at 3, 8 and 25 m. Still weak: hanging species (eucalyptus) turn stiff, far
   leaves go lime-yellow. Code: `src/scenes/bagh-e-nazar/`.
 - Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.
+
+## Two states, today and complete: date every ruin first (23 Dec 2026, from Bishapur)
+What went wrong: rooms beside the two columns were rebuilt as Shapur I's because they were dug beside a Sasanian monument. The measured plan's own
+title calls them Islamic, their floors lie about 2 m above the columns' level, and a 1930s photo shows their walls over the bases. After they were taken
+out, a bare square stayed that looks known to be empty, though the layer of 270 was hardly dug there. A way to avoid both:
+- Before a ruin is rebuilt in the complete state, or left out of it, write its period, its level and the source in NOTES.md. Read the plan's title,
+  caption and legend. A neighbour's date is no evidence.
+- Look at both states from the same spots: what stands today and is missing in the complete state, or the reverse, needs a reason.
+- Give the visitor that reason on the map entry, in Persian and English.
+- Unknown ground is named unknown, on the map and in the README, never shown as if it were known to have been empty.
