@@ -11,6 +11,7 @@ import { inside } from './alaeddin-hossein-shrine/inside.js';
 import { shared, SUN_DIR } from './alaeddin-hossein-shrine/context.js';
 import { skipDark } from './alaeddin-hossein-shrine/light-skip.js';
 import { culler, named } from './alaeddin-hossein-shrine/cull.js';
+import { barkOf } from './bagh-e-nazar/barks.js';
 import { atlas } from './bagh-e-nazar/foliage/atlas.js';
 import { NORTH, VIEW, inHall } from './alaeddin-hossein-shrine/plan.js';
 
@@ -29,8 +30,8 @@ function build(ctx) {
     partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement }); if (DEBUG) window.__parts = { times: B.times, built: P, stage: st, scene, renderer };
     return { camera: st.camera, flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 }, update(t, dt, cam) { hooks.update(t, dt, cam); st.update(t, dt, cam); }, applyColors: st.applyColors };
   }
-  // the leaf pictures of the trees are drawn when the trees come; but the loading page holds back every draw between the build and the first frame: who starts elsewhere than in the set view needs all parts at once, so then they are made now
-  if (q.has('cam') || q.has('explore')) atlas(renderer);
+  // the leaf and bark pictures of the trees are drawn when the trees come; but the loading page holds back every draw between the build and the first frame: who starts elsewhere than in the set view needs all parts at once, so then they are made now
+  if (q.has('cam') || q.has('explore')) { atlas(renderer); for (const k of ['broadleaf', 'pine']) barkOf(renderer, k); }
   // sun or moon, its shadow over the shrine and the court, drawn again only when the sky moves it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 6, 12), last = new Vector3(), aim = new Vector3(), sc = sun.shadow.camera; sun.position.copy(mid).addScaledVector(SUN_DIR, 220); sun.target.position.copy(mid); sun.castShadow = true;
@@ -53,7 +54,7 @@ function build(ctx) {
   const ensure = () => { if (done) return; while (todo.length) more(); done = true; cull.ready(); POSTS.push(...P.traffic.userData.posts, ...P['yard-trees'].userData.posts); P.traffic.userData.eye = P.pilgrims.userData.eye = P.seminary.userData.garden.userData.eye = eye; shade(); hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
   // a phone's tall opening view is taken from outside the street gate, which would hide the shrine: there it is left out, until one walks
   let tall = false; const walking = () => !tall || eye.distanceTo(PHONE) > 3, PHONE = new Vector3(-2, 3.2, 90);
-  let last_ = null, indoor = 0, room = 0, gal = 0; const cull = culler(P), reveal = () => { ensure(); cull.all(); for (const o of Object.values(P)) { o.visible = true; for (const c of o.children) c.visible = true; } };   // the walking grid reads only what is visible; show() hides again on the next frame
+  let last_ = null, indoor = 0, room = 0, yard = 0, gal = 0; const cull = culler(P), reveal = () => { ensure(); cull.all(); for (const o of Object.values(P)) { o.visible = true; for (const c of o.children) c.visible = true; } };   // the walking grid reads only what is visible; show() hides again on the next frame
   // the shadow map covers 116 m: it stands over the front court, and follows the eye in 24 m steps when that leaves it
   // from the air it reaches 150 m to each side and lies ahead of the eye, so the houses and the street trees keep their shadows
   let wide = false; const shade = () => P['yard-trees']?.userData.shadows(mid.x, mid.z, wide ? 150 : 58), follow = () => { const e = eye, high = done && e.y > 26, far = high || (done && (e.x > 34 || e.z < -34 || e.x < -46 || e.z > 84)), g = high ? Math.min(110, e.y * Math.hypot(gaze.x, gaze.z) / Math.max(0.2, -gaze.y)) / (Math.hypot(gaze.x, gaze.z) || 1) : 0, X = far ? Math.round((e.x + gaze.x * g) / 24) * 24 : 0, Z = far ? Math.round((e.z - 8 + gaze.z * g) / 24) * 24 : 12; if (X === mid.x && Z === mid.z && high === wide) return; if (high !== wide) { wide = high; const k = high ? 150 : 58; sc.left = sc.bottom = -k; sc.right = sc.top = k; sun.shadow.normalBias = high ? 0.11 : 0.045; sc.updateProjectionMatrix(); } mid.set(X, 6, Z); sun.position.copy(mid).addScaledVector(last.lengthSq() ? last : SUN_DIR, 220); sun.target.position.copy(mid); sun.target.updateMatrixWorld(); shade(); renderer.shadowMap.needsUpdate = true; };
@@ -65,13 +66,15 @@ function build(ctx) {
     P.observatory.visible = P['roof-plant'].visible = out && !(e.z > 14 && e.y < 9); P.rooms.visible = P.library.visible = true; P.stairs.visible = Math.abs(e.x) < 14 && e.z > 3 && e.z < 40 && e.y < 24; P.seminary.visible = out; const by = (o, r) => { const b = o.userData.box; o.visible = !!b && e.x > b[0] - r && e.x < b[1] + r && e.y < b[3] + 6 && e.z > b[4] - r && e.z < b[5] + r; }; for (const o of P.rooms.children) { by(o, o.name === 'north-hall' ? (e.z < -20 ? 8 : 0) : 22); if (o.name !== 'north-hall' && !out) o.visible = false; } for (const o of P.library.children) if (o.userData.box) by(o, 24);
     { const set = Math.abs(e.x + 4.2) < 1.4 && e.z > 76 && e.z < 78 && gaze.z < -0.97; if (set) for (const k of ['traffic', 'back-grounds', 'east-court', 'car-parks', 'yard-trees', 'streets', 'city', 'seminary', 'kilim']) P[k].visible = false; for (const g of P.visitors.userData.away) g.visible = !set; } };
   const ms = Math.round(performance.now() - t0); if (DEBUG) { window.__alaeddin = { scene, P, times: B.times, ms, sun, C, cull, named, camera, rule: (e) => { eye.copy(e); show(); }, info: renderer.info }; console.log('alaeddin-hossein-shrine build', ms, 'ms', JSON.stringify(B.times)); }
+  // away from the front court the eye opens to the shade: there one looks at sides the sun does not reach (daylight pictures of the court and the town: v-v7203t2-155, v-vwb408k-105.2)
+  const open = () => { const e = eye; return done && !indoor && (e.y > 18 || (e.x > 20 && e.z < 34) || (e.z < -10 && e.x > -36)) ? 1 : 0; }, hemi = () => { const k = C.U.uLamp.value; lights.hemi.intensity = MathUtils.lerp(1.05 + 0.95 * yard, 0.42, k) * (1 - 0.62 * room); };
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
     sky: { heading: NORTH, lim: 3.4 }, flock: { yMin: 30, yMax: 44, zMin: -60, zMax: -20 },
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       tall = !cam0 && cam.aspect < 0.8; if (!cam0 && tall) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
-      if (!done && (cam0 || (++frames > 8 && frames % 3 === 0 && (todo.length ? more() : true)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); if (!q.has('allseen')) cull.see(eye, renderer.shadowMap.needsUpdate, gaze); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5);
+      if (!done && (cam0 || (++frames > 8 && frames % 3 === 0 && (todo.length ? more() : true)))) ensure(); if (cam0) { eye.copy(cam.position); cam.getWorldDirection(gaze); } show(); if (!q.has('allseen')) cull.see(eye, renderer.shadowMap.needsUpdate, gaze); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5); { const o = open(), y0 = yard; yard = cam0 ? o : yard + (o - yard) * Math.min(1, dt * 1.6); if (y0 !== yard) hemi(); }
       { const u = C.uGal.value; u.x = cam0 ? gal : u.x + (gal - u.x) * Math.min(1, dt * 3); }
       if (done) place(dt); hooks.update(t, dt, cam);
     },
@@ -80,7 +83,7 @@ function build(ctx) {
       if (sky?.sunDir) {   // the front looks away from the drawn sun (which the sky eases into the frame): the light keeps that sun's side and height, but falls on the front, as the true sun does here from morning to evening
         const d = n < 0.5 ? sky.sunDir : sky.moonDir; aim.set(MathUtils.clamp(d.x * 1.3, -0.75, 0.75), Math.max(0.3, d.y), 0.62).normalize(); if (aim.distanceTo(last) > 0.004) { last.copy(aim); sun.position.copy(mid).addScaledVector(aim, 220); renderer.shadowMap.needsUpdate = true; } }
       night(col, n, sky); const k = C.U.uLamp.value; haze.copy(col.sky3).lerp(H.haze, 0.35 * (1 - n)); scene.fog.color.copy(haze);
-      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); lights.hemi.intensity = MathUtils.lerp(1.05, 0.42, k) * (1 - 0.62 * room);
+      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); hemi();
       for (const l of lamps) l.intensity = l.userData.k * k * dim * (1 - 0.9 * indoor);
     },
     explore: {

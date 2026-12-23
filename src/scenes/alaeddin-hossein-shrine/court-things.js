@@ -5,7 +5,6 @@ import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, TorusGeometry } fro
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
 import { field, wall } from './yard-kit.js';
-import { COOLERS, cooler } from './water-coolers.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/court-things', name: { fa: 'اسباب صحن و میدان: صندوق نذر، تابلوها، کیوسک، باغچه', en: 'Things of the court and square: offering boxes, boards, kiosk, bed' },
@@ -20,7 +19,6 @@ export function build(ctx) {
   // offering boxes: silver frame, glass on all sides, notes on the bottom, a slot in the lid
   for (const [x, z, a] of [[12.1, 13.35, 0.12], [7.75, 13.3, -0.05]]) { const P = (m, g) => B.add(m, g.rotateY(a).translate(x, 0, z)), w = 0.3, h = 1.66; for (const s of [-1, 1]) for (const t of [-1, 1]) P(M.iron, box(s * w - 0.022, s * w + 0.022, 0, h, t * w - 0.022, t * w + 0.022)); for (const y of [0.04, 0.34, h - 0.02]) for (const s of [-1, 1]) { P(M.iron, box(-w, w, y - 0.03, y + 0.03, s * w - 0.024, s * w + 0.024)); P(M.iron, box(s * w - 0.024, s * w + 0.024, y - 0.03, y + 0.03, -w, w)); } P(M.steel, box(-w, w, 0.06, 0.34, -w + 0.01, w - 0.01)); P(M.steel, box(-w - 0.03, w + 0.03, h, h + 0.05, -w - 0.03, w + 0.03)); P(M.dark, box(-0.1, 0.1, h + 0.05, h + 0.055, -0.012, 0.012));
     for (const s of [-1, 1]) { P(M.plastic, box(-w, w, 0.36, h - 0.04, s * w - 0.004, s * w + 0.004)); P(M.plastic, box(s * w - 0.004, s * w + 0.004, 0.36, h - 0.04, -w, w)); } for (let i = 0; i < 34; i++) { const u = Math.sin(i * 12.9) * 0.22, v = Math.cos(i * 7.7) * 0.22; P([M.green2, M.sign2, M.rose, M.poolFloor][i % 4], new BoxGeometry(0.14, 0.004, 0.066).rotateZ(Math.sin(i) * 0.3).rotateY(i * 1.7).translate(u, 0.37 + i * 0.006, v)); } }
-  for (const [x, z, r] of COOLERS) for (const [m, L] of cooler(M).m) for (const g of L) B.add(m, g.rotateY(r).translate(x, 0, z));
   // three ladder rails that keep motorcycles out
   for (const [x, z] of [[17.6, 15.6], [20.2, 16.6], [22.8, 17.6]]) { for (const s of [-0.34, 0.34]) B.add(M.iron, new CylinderGeometry(0.024, 0.024, 1.02, 8).translate(x + s, 0.51, z)); for (const y of [0.32, 0.66, 1.02]) B.add(M.iron, new CylinderGeometry(0.02, 0.02, 0.68, 8).rotateZ(Math.PI / 2).translate(x, y, z)); }
   // boards: a tall white one leaning at the halls' corner, two on stands before the front, their words not legible: plain bands

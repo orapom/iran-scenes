@@ -19,9 +19,9 @@ export function build(ctx) {
     makePeople({ ...common, seed: 22, count: 7, area: { x: [-11, -6], z: [28, 42] }, poses: w }),
     makePeople({ ...common, seed: 23, count: 9, area: { poly: [[-28, 39], [-13, 39], [-13, 46.5], [-28, 49]] }, poses: w }),
     makePeople({ ...common, seed: 24, count: 9, area: { poly: [[13, 50], [32, 50], [32, 72], [22, 72]] }, poses: w }),
-    makePeople({ ...common, seed: 25, count: 15, area: { poly: [[29, 12], [43, 10], [38.6, -7], [38.6, -19], [46, -36], [40.6, -38], [32, -44], [28.6, -50], [28.6, 10]] }, poses: w }),
+    makePeople({ ...common, lod: { near: 15, far: 42 }, seed: 25, count: 15, area: { poly: [[29, 12], [43, 10], [38.6, -7], [38.6, -19], [46, -36], [40.6, -38], [32, -44], [28.6, -50], [28.6, 10]] }, poses: w }),
     // the east court's north part, the pavement of Sheikh Ruzbehan street, the pavement before the portals
-    makePeople({ ...common, seed: 29, count: 5, area: { poly: [[29, -66], [46, -66], [46, -96], [42, -96], [41.6, -74], [29, -74]] }, poses: w }),
+    makePeople({ ...common, lod: { near: 15, far: 42 }, seed: 29, count: 5, area: { poly: [[29, -66], [46, -66], [46, -96], [42, -96], [41.6, -74], [29, -74]] }, poses: w }),
     makePeople({ ...common, seed: 30, count: 7, area: { poly: [[66.2, 0], [68.4, 0], [73.6, -22], [77, -42], [77.6, -90], [76.4, -90], [76.2, -44], [71.6, -26]] }, poses: { walk: 0.9, stand: 0.1 } }),
     makePeople({ ...common, seed: 31, count: 9, area: { poly: [[-20, 86], [30, 85], [30, 95], [-16, 94]] }, poses: { walk: 0.75, stand: 0.25 } }),
     makePeople({ ...common, seed: 26, points: [[-0.9, 13.6, 0.1, 'stand'], [1.0, 13.7, -0.2, 'stand'], [-8.6, 9.6, 1.5, 'walk'], [9.3, 9.9, -1.5, 'stand']].map(([x, z, rot, pose], i) => ({ x, y: 0.02, z, rot, pose, seed: i })), move: false }),

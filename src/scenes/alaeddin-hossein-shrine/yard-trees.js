@@ -1,4 +1,4 @@
-// The trees outside the front court: those of the east court and its round bed, the stone yard, the car parks, the back grounds, the rows along
+// The trees outside the front court: those of the east court and the Fatimiyya tent's ring, the stone yard, the car parks, the back grounds, the rows along
 // Sheikh Ruzbehan street and before the square, and four date palms. Places by the satellite pictures (winter and summer); kinds by
 // the crown's look there and in v-kwn93s7-107, v-209IE-102 (broadleaves of the street taken as ash and locust). Drawn with the forest of the
 // Nazar Garden scene (bagh-e-nazar/forest.js: modelled twigs, four grades, real twigs beside the eye).

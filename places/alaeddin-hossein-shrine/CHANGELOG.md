@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, third step: the Fatimiyya tent, two water coolers, lighter daylight in the east court
+- **Reviewed by:** one who knows the place, on the live scene. The builder looked at the court from the same spot, by day and night, and walked it.
+- **The round ring is the Fatimiyya tent:** renamed everywhere, a file of its own (`fatimiyya-tent.js`); ring and cloth keep their size. The printed cloth, a bin and a dark patch had been taken from a film that shows another thing, gone today: now plain mourning cloth, plain flags, no words. No picture of the tent was found.
+- **Two water coolers** stand where they really are, before the red and blue awnings; the three assumed ones are gone.
+- **Daylight** away from the front court: the shade is no longer almost black, walls facing away from the sun are pale as on the drone pictures. Bench tops are of one piece. People in the east court keep their detail farther off.
+- **Left:** the cloth's pattern and the flags of the tent (no picture); the open points of the entry below.
+
 ## 2026-12-23: pass 10: the dome's true outline, the iwan's walls and gates, mirror glass, star work, the written bands as the originals have them
 - **Reviewed by:** the independent scores after pass 9 (`reviews/2026-12-23-scores-after-pass9.md`), which open this pass, and `reviews/2026-12-23-pass9-orchestrator.md`. The builder looked at each part beside the photos named.
 - **Dome** (orchestrator's point 1): its outline was measured on three photographs together (480 points, three cameras, one profile) and rebuilt: widest low, at 21.6 m, then long, nearly straight shoulders to the point. Under it the ledge of turquoise rolls and chequers stands out on its own, over two rows of small yellow piers (they were plain scallops). The drum's yellow is quieter, its flowers small and many. The lamps on the strings are half as large; the slits in the tin roof at the base's corners are closed.

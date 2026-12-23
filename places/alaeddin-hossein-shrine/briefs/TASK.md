@@ -84,19 +84,32 @@ Order: after the religious texts' table and search, beside the worst findings of
 The owner knows the place: «اونجایی که نوشتی باغ گرد، اون در خیمه فاطمیه است. اگه تونستی عکسای بیشتر ازش پیدا کن و خودش و پرچماش اینا رو درست کن. جلوی اون یه خورده سمت راست خیمه فاطمیه، بعد از این درخت بزرگه، جلوی
 اون چیزای قرمز و آبی 2 تا آبسردکن اونجاست، 2 تا آبسردکن مربعی با جالیبانی یا اینجور چیزا.»
 **1. «خیمهٔ فاطمیه» / "The Fatimiyya tent"** is what we call «باغچهٔ گرد» (precinct-plan.js BED: x 56, z -23, r 8.3). Rename it so on the site map, in `meta`, README and NOTES.
-- Known from v-kwn93s7-105 and -107 (enlarged by the orchestrator): a cream stone rim that people sit on, and ON it, all along, a dark near-black printed cloth, about a child's height with the rim, hung from a straight top line, its
-  lower edge toothed; on it a row of large pale round medallions with writing, one of them red inside, and at the end of the run a coloured printed piece (red, blue, gold); trees and shrubs inside, small pale pennants above the edge.
-  Ours has the cloth low and before the rim, with white flower rosettes, a brown bare floor and red bricks: wrong. Give the true height, medallions, toothed hem, pennants, dense planting.
-- The writing on the medallions is not legible there: no invented words (plain rings and arabesque until read).
-- Search more, above all videos (480x270 frames are all we have: get kwn93s7 at its best size, every frame of 95-115 s; other videos of the court in Muharram, Safar, Fatimiyya 1403-1405; aparat, map reviews, the shrine's own channels and
-  site): «خیمه فاطمیه», «خیمه معرفت», «بیت‌الزهرا» («صحن شرقی»), «موکب», «چای‌خانه» with «سید علاءالدین حسین» / «آستانه شیراز». The orchestrator's four web searches gave no picture: only that an exhibition «بیت‌الزهرا» was set in the east
-  court, and tents «خیمه معرفت» beside the shrine in Muharram. Look too at the newest satellite pictures: is a roof or tent top to be seen over the circle, posts, ropes?
-- Is there a roofed tent as well as the ring? Not known; the orchestrator asks the owner. Until then the ring as in the frames, with its flags and pennants; no roof invented.
+- **The owner corrected this at 16:50, it overrides everything before:** «این فیلمی که داری به من نشون میدی از یه بخش دیگه ایه که الان وجود نداره، از این خیمه فاطمیه نیست... اندازه و ارتفاع پارچه و اینا که الان گذاشتی درسته، اندازه کل اون
+  محوطه خیمه هم درسته.» So the film kwn93s7 (frames -105, -107) shows another thing in the court that is gone today: do NOT build after it. **Keep as they are: the cloth's height and size, the ring's size (r 8.3) and place.**
+  Mend NOTES row 74, the SOURCES rows of those frames and the comments that take them for this ring. Whatever else was placed only from those frames (bin, patch in the paving): mark it, take it away if nothing else shows it.
+- What is open: the cloth's true pattern, the flags, the ground inside. Search for pictures of the tent itself: videos and map reviews of the court of 1403-1405, the shrine's own site and channels: «خیمه فاطمیه», «خیمه معرفت», «بیت‌الزهرا»
+  («صحن شرقی»), «موکب» with «سید علاءالدین حسین» / «آستانه شیراز»; the newest satellite pictures. The orchestrator's four web searches gave none.
+- **Flags and cloth wait for the shared library** `src/lib/cloth.js`, `src/lib/flags/` (in work; hash will stand in PROGRESS.md): no flag or cloth physics of our own meanwhile.
+- Found nothing: keep the cloth's size; plain sober mourning cloth and flags without invented words, marked C/D in NOTES. No roof invented.
 **2. Two water coolers**, square stainless-steel cases with taps, tray and a cup holder, standing side by side in front (court side, west) of the red and blue awnings, to the right of the tent as one looks east from the court, past the big tree:
 about x 46.2, z -6.6 and -5.2, their fronts to the west, backs to the red awning (KIOSK.red x 47.8..54.2, z -7..-2.5). Place: B, the owner's word; look: square case about 0.6 x 0.6 x 1.3 m, C. Correct the spot if a picture shows it.
 Take away the three coolers assumed before (two by the seminary's wall, one by the halls): nobody saw them there. Rename on the map without «حدسی».
 **3. Also seen on the owner's screenshot:** in the explore view the day is very dark and brown, tree and wall shadows almost black: compare with a photo of the court by day and lighten; the visitors are featureless cones from above; the bench tops are split.
 Publish as its own step; frame from the owner's spot (about x 24, y 14, z -11, looking east) day and night into .work/shots.
+
+## THE PAGE FOR VISITORS, «توضیح و منابع» (owner's wish, relayed 23 Dec 2026, 16:58; after the tent and the coolers, in this pass)
+The owner: «یه لینکی، یه چیزی باشه واسه هر صحنه‌ای که مفصل اینا رو توضیح بده، همه منابع رو بیاره».
+Write `places/alaeddin-hossein-shrine/about.js` (copy `places/_template/about.js` from origin/main; last chapter of its docs/GUIDE.md; model: Bishapur's). The build makes `/<id>/about/` and reads SOURCES.md by itself.
+- Persian first, plain good Persian for visitors, in detail; English beside it. No grades, file names, pass numbers, working notes. Respectful wording of the holy place and names.
+- `what`: who is buried here, where, the building's history by period, each date with its source; where sources disagree, say so (NOTES.md; the «western court, once a graveyard» of the articles).
+- `eras`: today; which years the scene mixes (NOTES row 67).
+- `known`: plan and outline, dome's outline from three photos, minarets, tiles, zarih, halls, courts, car park, streets; and the **religious texts one by one**: which text stands where, on which photo it was read, checked against which
+  edition, and what is not yet the original writer's hand.
+- `assumed`: north hall inside, clock tower inside, seminary's cells, the stretches of texts completed by reckoning; the tent's cloth as far as no picture shows it. The tent's name and size and the coolers' place: "told by one who knows
+  the place", no name of a person.
+- `missing`: unread texts (nine names, west face, long panels, frieze under the dome), closed rooms, what else the real place has, each with why.
+- Everything true to NOTES.md as it stands on that day; nothing new claimed. SOURCES.md is shown whole now: every table with title, link and what it gave; no machine paths or working remarks in it.
+- Keep it up to date in every later pass, in the same commit. Check the built page in both languages, desktop and phone, links working. Publish.
 
 ## Where you work
 - Your folder is this worktree (`git rev-parse --show-toplevel`), current with origin/main. Never write to the main clone.

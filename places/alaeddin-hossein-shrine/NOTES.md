@@ -184,7 +184,7 @@ the ground agrees with OpenStreetMap to about 0.5 m; tops lean to the west-south
 | 71 | «Western court, once a graveyard» of the articles | west of the shrine there is only the seminary and a strip 6-11 m wide; the wide open ground lies on the **east**. The articles repeat one older text; the pictures of 2015-2026 all show the same, so today's wide court is the east one and the old text is taken as a slip of the side, or an older state (unsure) | B, D | tasnimnews 1561018; satellite, four dates |
 | 72 | East court, ground | pale screed; darker asphalt in a band at z -65..-57 and on both sides of the low walls (dry and clearly black on the drone frame of 2022) | B, C | satellite, v-v7203t2-155 |
 | 73 | Low white walls | two that turn corners, about 0.35 m thick, 0.5 m high | B, D | satellite, v-jKi5c-12 |
-| 74 | Round bed | 16.6 m across, middle x 56, z -23; stone rim a sitting height; laid out after 2020 and before June 2022 | B, C | satellite (2020: none; 2022: there), v-kwn93s7-105 |
+| 74 | The Fatimiyya tent (the round ring) | ring 16.6 m across, middle x 56, z -23, a rim of sitting height with cloth round it on the court's side; laid out after 2020 and before June 2022. Its name, the size as a whole and the height of the cloth (0.88 m) are confirmed by one who knows the place (23 Dec 2026). The frames v-kwn93s7-105 and -107, taken for it before, show another thing in the court that is gone today: nothing here rests on them any more. Cloth (plain black, green and red edges) and flags (plain, nine): ours, no picture | B place and size, D cloth and flags | satellite (2020: none; 2022: there); told by one who knows the place |
 | 75 | Brick terrace | x 46..67, z -50..-39, reddish herringbone, one step up, on its south and west edge a stone kerb with an iron fence of heart scrolls; a white house on it | B, C | satellite, v-kwn93s7-48, -102 (that this is the fence's place: C) |
 | 76 | Stone yard, long building | yard x 48.6..64.4, z -99..-54 behind a wall that throws a 2 m shadow, full of pale blocks; blue sheet roof 9 m wide, 54 m long, following the street; both absent on the archive picture of 2015, there in 2020 | B | satellite |
 | 77 | Carving workshop | «in the grounds behind the shrine», since 1381 solar: taken for that yard, the only one with stone in it (deduction, D) | A, D | ap-workshop's caption |
@@ -264,11 +264,15 @@ Not read, so plain ornament: nine names of the front's strips, three of its four
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome, sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
 Searches of 23 Dec 2026 for closer pictures of the texts, the west face, the minarets' bands and the north hall (Persian, the shrine's name with كتيبه، مناره، گنبد، سوره قدر، زلزال، خوشنويس; شبستان جديد, شبستان شمالي, نماز, گزارش تصويري): nothing that was not here already. Originals of bl06, bl12, bl16, bl17, bl18, bl20, c2015-minaret, c2017-1, c2017-4, mh-04 fetched again at full size and straightened.
 
+## The two water coolers
+Two square cases of stainless steel with a cup holder, side by side on the court's side (west) of the red and blue awnings, to the right of the Fatimiyya tent, past the big tree: told by one who knows the place (B). The spot in the
+scene: x 46.5, z -6.6 and -5.2, fronts to the west. The look (0.6 x 0.6 x 1.36 m, two push taps, tray, louvres, rack of cups) is the ordinary public cooler (C). The three coolers assumed before, by the seminary and the halls, are taken away.
+Searches of 23 Dec 2026 for the tent and the coolers (خیمه فاطمیه، خیمه معرفت، بیت‌الزهرا، موکب, with the shrine's name): seven in all, no picture.
+
 ## Assumed, without a picture
 The owner asked for these by name and has no picture either; built soberly, named «(حدسی، بی‌عکس)» on the site map, grade D throughout. A picture found later replaces them.
 | Thing | What is known | What is assumed, and why |
 |---|---|---|
-| Water coolers (`water-coolers.js`) | that they are there: the owner knows the place | three ordinary public coolers of stainless steel, 1.24 x 0.5 x 1.55 m, four push taps, tray, drain, cups; two in the front court against the seminary's wall (shade in the afternoon, water and power in the building behind), one by the halls' east wall in the shade of the eave |
 | North hall inside (`north-hall.js`) | outline, height, windows in two rows, eleven doors to the mirrored hall | 25 columns 0.6 m thick on every second line of the mirrored hall's grid (8.8 x 9.03 m), for 49 m cannot be roofed in one span with the flat roof the satellite shows; beams, plaster, stone foot, carpets, fans, tube lamps, a row of screens, bookcases, chairs. No ornament, no writing |
 | Clock tower inside (`tower-works.js`) | the base's door and window, four storeys of pierced arches, four dials | an iron stair in short flights round the shaft, a floor of planks at 15.6 m, the works in an iron frame with rods to the dials, weights, pendulum |
 
@@ -299,7 +303,7 @@ None of these texts describes the north hall, the mosque's inside or the clock t
 | 99 | Clock tower's sign | a boxed frame on the base, 4.4 (from the tower to the base's corner) by about 7 m and 2.4 m high, roof of dark sheet sloping; blue, first line «بسم الله الرحمن الرحیم», two more lines not legible; its short side a picture of two persons (left plain). A grey cooler on the wall below, a dark plate over the door | C | mh-16 (May 2025), bl07 |
 | 100 | Clock tower's room on top | boards that close it, not open louvres; the roof reaches about a fifth beyond the shaft | C | bl07, nd17 |
 | 101 | Great iwan | back wall ivory stars on pale grey-blue with red eyes; doorway of warm brown veined marble in a stepped frame of brick | C | mh-04 enlarged |
-| 102 | East court by night | orange light under the trees, the sheet wall blue-white under cold lamps | C | v-kwn93s7-107 |
+| 102 | East court by night (an evening of ceremonies, 2026) | orange light under the trees, the sheet wall blue-white under cold lamps | C | v-kwn93s7-107 |
 
 ## New measurements and readings of pass 9
 Read on the originals of c2015-minaret (4966x4000) and c2017-3 (4160x3120), looked at on 23 Dec 2026, and on enlargements of mh-04, ts03, bl11 and ap-seminary-1.
