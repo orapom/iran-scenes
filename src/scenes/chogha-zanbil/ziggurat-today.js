@@ -113,6 +113,7 @@ export function makeToday(ground, material) {
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
     gate(m, k);
     if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }
+    if (k === 'NW') for (const [a, b] of [[7.2, 15.5], [17.5, 41], [-41, -17.5], [-15.5, -7.2]]) torn(m, { d0: 44.9, y0: 5.9, d1: 42.5, y1: 9.7, s0: a, s1: b });   // steep broken courses over the first terrace, the small stair between them (f70, f80)
     // the five rain gutters in each side's first stage: dark slots at the foot
     for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
     m.back();

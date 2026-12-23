@@ -82,7 +82,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 ## Day and night
 - **Day**: opens at 16:20 in early April: afternoon sun from the west-south-west, the south-west face lit, the south-east in shade,
   as in r51. The sky library turns the sun, really behind the camera, into the frame.
-- **Night, today**: broad amber floodlight on the brick terraces, the mud top and ring wall dark (**inferred**; r18, once taken for lamplight, is probably the low sun).
+- **Night, today**: amber floodlights at the foot of the brick terraces, in pools that fade upwards, with some spill on the mud, the steps and the plinth; the mound and ring wall nearly dark (**inferred**; r18, once taken for lamplight, is probably the low sun).
 - **Night, complete**: fire bowls at gates, altars, stair doors, along the ways and along the foot of every stage; the walls are lit from them.
 
 ## Known gaps

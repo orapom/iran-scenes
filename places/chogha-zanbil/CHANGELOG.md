@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 22: the middle wall's gaps in their right places, torn brick on the north-west, cleaner city walls, floodlights that fall off
+- `today`: the standing and lost stretches of the temenos wall on the south-west were exchanged; they now follow the plan (standing x -225 to -150 and -81 to -38, lost between them and at -38 to -23), and the south-east wall ends at z 66.
+- `today`: over the first terrace of the north-west side stands the steep, torn core of broken brick courses either side of the small stair (f70, f80), no longer a soft slope.
+- `today`: the crest of the mound stands about 0.5 to 0.8 m higher and is smoother (r27); its clods lie deeper and its surface has no combed streaks near the eye. Ruined walls are less swollen, with steeper sides (w36).
+- `today`, night: the floodlights make pools at the foot of the brick that fade upwards, and light the terraces, steps and plinth beside it too (their places are **inferred**).
+- `complete`: far fewer stains and fallen patches on walls in use; the brick courses of the ziggurat can be read again; no grass at the edges of the paved ways.
+- Reviewed by: independent Opus review of pass 21 (`reviews/2026-12-23-opus-after-pass21.md`): findings 1, 3 and 5 done, 2, 4, 6 and 7 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU: 2560x1600 on a loaded machine (load 21 to 24): `today` least 7.8 ms, median 9.9; `complete` 8.1 and 10.5; above the 6 ms aimed at, to be measured again on a quiet one.
+- Left: people and guardians (8); three kinds of grass and the gravel path (7); thinner, crisper walls in the royal quarter (4); the royal hollow's lobes; the restored brick footing of w02, whose place is not known yet; the open points of pass 21.
+
 ## 2026-12-23: pass 21: the middle enclosure on the plan's line, washed walls instead of blocks, a mended face on the complete ziggurat
 - Both: the temenos wall moved by up to 1.6 m onto the plan's line all round, its north-east and Susa gates and their ways with it (measured by unrolling the plan along the wall).
 - `today`: the ruined temples, palaces and small remains are continuous walls with humped, washed tops (r39, f82), no longer lengths that step up and down like blocks.

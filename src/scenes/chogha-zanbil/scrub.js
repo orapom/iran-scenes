@@ -66,7 +66,7 @@ const GATES = [...TEMENOS_GATES, ...OUTER_GATES], CAMP = (x, z) => x > 30 && x <
 // inside a building of the complete city, or within a step of it: no grass on floors in use
 const HOUSES = [...TEMPLES.map(([, p, site]) => [p, site]), ...PALACES.map(([k, p]) => [p, k])].map(([p, site]) => { const { at, rot } = SITES[site], a = rot * Math.PI / 180, B = p.outer.reduce((b, o) => [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])]); return { x: at[0], z: at[1], c: Math.cos(a), s: Math.sin(a), B }; });
 const built = (x, z) => HOUSES.some((h) => { const dx = x - h.x, dz = z - h.z, u = h.c * dx + h.s * dz, v = h.c * dz - h.s * dx; return u > h.B[0] - 1 && u < h.B[2] + 1 && v > h.B[1] - 1 && v < h.B[3] + 1; });
-const busy = (now, x, z) => (!now && (CAMP(x, z) || GATES.some((g) => Math.hypot(x - g.at[0], z - g.at[1]) < 14))) || inHollow(x, z) || nearest(TEMENOS, x, z, true).d < 5 || (now ? nearest(TRACK, x, z).d < 3 : WAYS.some((w) => nearest(w.line, x, z).d < w.w / 2 + 1.5) || nearest(OUTER, x, z, true).d < 7) || Object.values(SITES).some((s) => Math.hypot(x - s.at[0], z - s.at[1]) < 12) || (!now && built(x, z));
+const busy = (now, x, z) => (!now && (CAMP(x, z) || GATES.some((g) => Math.hypot(x - g.at[0], z - g.at[1]) < 14))) || inHollow(x, z) || nearest(TEMENOS, x, z, true).d < 5 || (now ? nearest(TRACK, x, z).d < 3 : WAYS.some((w) => nearest(w.line, x, z).d < w.w / 2 + 4) || nearest(OUTER, x, z, true).d < 7) || Object.values(SITES).some((s) => Math.hypot(x - s.at[0], z - s.at[1]) < 12) || (!now && built(x, z));
 
 export function makeScrub(c) {
   const { L, era } = c, now = era === 'today', G = new Group(), R = rng(515), n1 = simplex2(616); G.name = 'scrub';
