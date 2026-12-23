@@ -13,11 +13,12 @@ Bishapur, Tang-e Chogan and Shapur Cave were two scenes. They are now one world 
 - **One site map** for both addresses, all jumps both ways.
 - **Flag:** the one on the mast at the cave's mouth is now the exact flag of the shared library; none in 270.
 - **Switch today/270:** in the gorge, the valley or the cave the new state is shown only once what stands round the visitor is ready.
-- **Older faults mended:** the spring of Sasan had a map kind that does not exist.
+- **Older faults mended:** the spring of Sasan had a map kind that does not exist; hair, caps, belts and loads of the townsfolk of 270 go along when somebody is stepped out of a wall (373 pieces, none more than 6 cm off its wearer 11 s after opening).
+- **Two rounds** of looks: the first gave the way itself, the second (rock beds, edges) half a point more.
 - **Tested:** 148 map jumps today and 130 in 270 (one lands in the air: the climb to the fortress in 270, older); the whole way of 7.9 km in both states by explore mode's rules without a stop; the stair by keyboard; switches of state in cave, gorge and valley; console clean.
 - **Start and frame** at the opening views, old and new measured in turn, least of three: city 3.5 / 3.5 s and 10.8 / 11.2 ms, city 270 2.5 / 2.3 s and 12.2 / 11.9 ms, cave 1.45 / 1.58 s and 4.5 / 4.6 ms, cave 270 1.43 / 1.51 s and 4.2 / 4.1 ms (busy computer).
-- **Reviewed by:** independent Opus review before, `places/bishapur/reviews/2026-12-23-1735-opus-before.md`: join 3.5/3.5 in both states. The one after follows.
-- **Left:** the valley's mountains are smooth 30 m data without beds or cliffs; the village is plain boxes; one kind of orchard tree; the bridge's form is ours.
+- **Reviewed by:** independent Opus review before, `places/bishapur/reviews/2026-12-23-1735-opus-before.md`: join 3.5/3.5 in both states; after, `2026-12-23-1900-opus-after.md` (today 3.5/4, 270 4/4) and, once the valley's rock had beds and the edges of the cave's cliff ran out into the land, `2026-12-23-1935-opus-after.md`: **join today 4/4.5, 270 4.5/4.5**; whole city 6/6 and 5/5.5 (5.5/6 and 5/5 before), whole cave 5.5/6 and 5/5.5 (5.5/5.5 and 5/5).
+- **Left:** the valley's mountains are 30 m data, their beds only drawn on, no true cliffs and too few boulders; the bush of large leaves in the river bed by relief VI hides the view up the valley; the village is plain boxes; one kind of orchard tree; the bridge's form is ours.
 
 ## 2026-12-23: Relief III of Tang-e Chogan, Shapur I's triumph in five rows (relief-3, pass 1)
 The panel was an empty niche. It now carries the whole relief, in both states.

@@ -82,6 +82,6 @@ export function attire(recs, wear, mat = hideMat()) {
       o.position.set(r.x + (dx * C + dz * S) * s, r.y + (dy + bob) * s, r.z + (dz * C - dx * S) * s); o.rotation.set(0, r.rot, 0); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); if (ch) m.instanceMatrix.needsUpdate = true; }
   }
   dye(); write(0, true); let clock = -1;
-  return { group: root, material: mat, update: (t, cam) => { let all = false; if (cam && Math.abs(t - clock) > 0.25) { clock = t; if (sort(cam.position)) { dye(); all = true; } } write(t, all); } };
+  let moved = false; return { group: root, material: mat, moved() { moved = true; }, update: (t, cam) => { let all = moved; moved = false; if (cam && Math.abs(t - clock) > 0.25) { clock = t; if (sort(cam.position)) { dye(); all = true; } } write(t, all); } };
 }
 export function build() { const at = (x, body) => ({ x, y: 0, z: 0, rot: 0, scale: 1, body }), a = attire([at(-0.3, 'man'), at(0.3, 'woman')], [{ hair: '#2a1d14', cap: '#8a6f4e', belt: '#6b3a2a' }, { hair: '#2a1d14', belt: '#c9b48a' }]); return a.group; }

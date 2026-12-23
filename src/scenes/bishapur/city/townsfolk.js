@@ -44,11 +44,11 @@ export async function townsfolk(ground, streets, still, shops = []) {
   // how far a pose moves the head and the waist from where they are standing
   const head = (body, outfit, pose) => { const g = geometryFor(body, outfit, pose, 'near'), p = g.attributes.position, s = g.attributes.aSlot; let x = 0, z = 0, n = 0; for (let i = 0; i < p.count; i++) if (s.getX(i) > 10.5) { x += p.getX(i); z += p.getZ(i); n++; } return [x / n, g.userData.height - SKULL[body], z / n]; };
   const add = (L, seed, night, at, poly) => {
-    const c = makePeople({ ...o, seed, points: L.map((e) => e.p) });
+    let d = null; const c = makePeople({ ...o, seed, points: L.map((e) => e.p), onMove: () => d?.moved() });   // (whoever the library steps out of a solid takes hair, cap, belt and load along)
     for (const e of L) { const { body, outfit, pose } = e.p; if (/^sit/.test(pose)) { const a = (STAND[body] ||= head(body, outfit, 'stand')), b = head(body, outfit, pose); e.w.headOff = e.w.waistOff = b.map((v, i) => v - a[i]); e.w.belt = null; } }
     { const f = peopleMaterial(false, c.material.userData.uniforms, { folds: true }); c.material.defines = f.defines; c.material.onBeforeCompile = f.onBeforeCompile; c.material.customProgramCacheKey = f.customProgramCacheKey; }   // the cloth's fine folds, near by
     const done = new Set(); c.group.traverse((m) => { m.userData.noCollide = true; if (m.isMesh && m.material?.isMeshStandardMaterial && !done.has(m.material)) { done.add(m.material); shadeHue(m.material); } }); if (!done.has(c.material)) shadeHue(c.material);
-    const d = attire(c.people, L.map((e) => e.w), wool); d.group.traverse((m) => { m.userData.noCollide = true; }); if (!poly) for (const g of [c.group, d.group]) g.traverse((m) => { if (m.isMesh && m.name !== 'people-shadows') m.castShadow = true; });   // (those who stand: the shadow map is drawn once)
+    d = attire(c.people, L.map((e) => e.w), wool); d.group.traverse((m) => { m.userData.noCollide = true; }); if (!poly) for (const g of [c.group, d.group]) g.traverse((m) => { if (m.isMesh && m.name !== 'people-shadows') m.castShadow = true; });   // (those who stand: the shadow map is drawn once)
     const train = L.some((e) => e.lead) ? packTrain(c.people.filter((_, i) => L[i].lead), ground) : null;
     crowds.push({ c, d, night, at, poly, train });
   };
@@ -68,6 +68,7 @@ export async function townsfolk(ground, streets, still, shops = []) {
   }
   let night = 0;
   const api = {
+    worn: () => crowds.map(({ c, d }) => [c.people, d.group]),
     groups: crowds.flatMap((c) => [c.c.group, c.d.group, ...(c.train ? [c.train] : [])]),
     update(t, dt, cam) { for (const { c, d, night: n, at, poly, train } of crowds) { const on = !!(n || night < 0.6) && (!at || Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) < at[2]); if (!poly && on !== c.group.visible) api.onchange?.(); c.group.visible = d.group.visible = on; if (train) train.visible = on; if (!on) continue;
       if (poly && !still) for (const r of c.people) { const f = r.home ??= r.rot; if (!inside(poly, r.x + Math.sin(r.rot) * 1.5, r.z + Math.cos(r.rot) * 1.5)) r.rot += (r.side ??= r.phase > 3.14 ? 1 : -1) * 1.4 * Math.min(dt, 0.1); else { const e = Math.atan2(Math.sin(2 * (f - r.rot)), Math.cos(2 * (f - r.rot))) / 2; r.rot += e * Math.min(1, dt * 0.5); } }   // turns back at the street's end, else keeps to its line

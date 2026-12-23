@@ -1,6 +1,6 @@
 // Outside: the limestone cliff round the mouth, growing out of the cave's own edge, and the ground before it down to the foot of the stair.
 // The cliff's height and lean are from photos and the satellite picture (the 30 m elevation data flattens it), its beds by rule.
-import { Group, Mesh } from 'three';
+import { BufferAttribute, Group, Mesh } from 'three';
 import face from './data/face.js';
 import slope from './data/slope.js';
 import { build as rock } from './rock.js';
@@ -12,6 +12,8 @@ export const meta = {
   size: { w: 182, d: 140, h: 120 }, sources: ['places/shapur-cave/NOTES.md#outside'], budget: { tris: 40000 },
 };
 const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+// how far a point is from the sheet's edge: 0 there, 1 well inside
+function rims(g, d, f) { const p = g.attributes.position, A = new Float32Array(p.count); for (let k = 0; k < p.count; k++) A[k] = Math.max(0, f(Math.floor(k / d.cols), k % d.cols, p.getX(k), p.getZ(k))); g.setAttribute('aRim', new BufferAttribute(A, 1)); return g; }
 // the sheet's outer edges are laid on the land as it is drawn, the stair's own strip left as it is
 function settle(g) {
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), v = z - wallZ(x), w = Math.max(sm(34, 58, v), sm(-52, -74, x), sm(74, 97, x)); if (w <= 0) continue;
@@ -25,6 +27,6 @@ export function slopeHeight(g) {
   return (x, z) => { const v = z - wallZ(x), i = find(X, x), j = find(V, v); if (i < 0 || j < 0) return null; const a = (x - X[i]) / (X[i + 1] - X[i]), b = (v - V[j]) / (V[j + 1] - V[j]), k = j * cols + i; return (p.getY(k) * (1 - a) + p.getY(k + 1) * a) * (1 - b) + (p.getY(k + cols) * (1 - a) + p.getY(k + cols + 1) * a) * b; };
 }
 export function build(ctx) {
-  const g = new Group(), f = new Mesh(sheet(face), rock(ctx, { kind: 'cliff', color: 0xe2e8ee })), s = new Mesh(settle(sheet(slope)), rock(ctx, { kind: 'slope', color: 0xe2e8ee })); f.name = 'face'; s.name = 'slope';
+  const g = new Group(), f = new Mesh(rims(sheet(face), face, (i, j) => Math.min(1, (face.rows - 1 - i) / (face.rows * 0.3))), rock(ctx, { kind: 'cliff', color: 0xe2e8ee, rim: true })), s = new Mesh(rims(settle(sheet(slope)), slope, (i, j, x, z) => Math.min(1, (62 - z + wallZ(x)) / 16, (x + 77) / 22, (99 - x) / 22)), rock(ctx, { kind: 'slope', color: 0xe2e8ee, rim: true })); f.name = 'face'; s.name = 'slope';
   for (const m of [f, s]) m.castShadow = m.receiveShadow = true; g.add(f, s); g.userData = { face: f, slope: s }; return g;
 }

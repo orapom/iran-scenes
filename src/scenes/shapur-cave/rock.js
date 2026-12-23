@@ -8,22 +8,22 @@ export const meta = {
   size: { w: 2.6, d: 2.6, h: 0.1 }, sources: ['places/shapur-cave/NOTES.md#cave'], budget: { tris: 1 },
 };
 // kind: 'shell' (baked, rock on all sides) | 'floor' (baked, gravel, rock where steep) | 'wall' (probes, rubble) | 'stone' (probes, rock) | 'cliff' | 'slope' (open air, the scene's own sun)
-export function build(ctx, { kind = 'stone', color = 0xffffff, vertexColors = kind !== 'wall' && kind !== 'stone', bump = 1, tone = kind === 'stone' ? 0.45 : 1 } = {}) {
+export function build(ctx, { kind = 'stone', color = 0xffffff, vertexColors = kind !== 'wall' && kind !== 'stone', bump = 1, tone = kind === 'stone' ? 0.45 : 1, rim = false } = {}) {      // rim: the sheet has aRim, 0 at its edges, where it dissolves into the land under it
   const { light, tex } = shared(ctx), inside = kind !== 'cliff' && kind !== 'slope', baked = kind === 'shell' || kind === 'floor';
   const m = new MeshLambertMaterial({ color, vertexColors, side: FrontSide }); if (kind === 'wall' || kind === 'stone') m.shadowSide = DoubleSide;
   m.userData.caveLit = light; m.name = 'rock-' + kind;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, light.U, { tRock: { value: tex.rock }, tGrav: { value: tex.gravel }, tRub: { value: tex.rubble } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 cPw, cNw; uniform mat4 cToCave; ${baked ? 'attribute vec4 aBake; varying vec3 vBake;' : ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 cPw, cNw; uniform mat4 cToCave; ${rim ? 'attribute float aRim; varying float vRim;' : ''} ${baked ? 'attribute vec4 aBake; varying vec3 vBake;' : ''}`)
       .replace('#include <color_vertex>', '#include <color_vertex>\n' + (vertexColors ? 'vColor.rgb *= vColor.rgb;' : ''))
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 q = vec4(transformed, 1.0); vec3 nn = objectNormal;
         #ifdef USE_INSTANCING
           q = instanceMatrix * q; nn = mat3(instanceMatrix) * nn;
         #endif
-          mat4 cm = cToCave * modelMatrix; cPw = (cm * q).xyz; cNw = normalize(mat3(cm) * nn); ${baked ? 'vBake = aBake.xyz;' : ''} }`);
+          mat4 cm = cToCave * modelMatrix; cPw = (cm * q).xyz; cNw = normalize(mat3(cm) * nn);${rim ? ' vRim = aRim;' : ''} ${baked ? 'vBake = aBake.xyz;' : ''} }`);
     const flat = kind === 'floor' || kind === 'slope';
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 cPw, cNw; ${baked ? 'varying vec3 vBake;' : ''} uniform sampler2D tRock, tGrav, tRub; vec3 cNd; float cTone;\n${LIGHT_GLSL}
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 cPw, cNw; ${rim ? 'varying float vRim;' : ''} ${baked ? 'varying vec3 vBake;' : ''} uniform sampler2D tRock, tGrav, tRub; vec3 cNd; float cTone;\n${LIGHT_GLSL}
       vec3 unS(vec4 t){ return vec3(atanh(clamp(t.rg * 2.0 - 1.0, -0.97, 0.97)), t.b); }
       // slope and tone of a texture laid on from the three sides; w weights
       void side(sampler2D t, vec3 p, vec3 w, vec3 s, inout vec3 g, inout float tone, float k){
@@ -31,6 +31,7 @@ export function build(ctx, { kind = 'stone', color = 0xffffff, vertexColors = ki
         g += k * (w.x * vec3(0.0, a.g, a.r) + w.y * vec3(c.r, 0.0, c.g) + w.z * vec3(b.r, b.g, 0.0)); tone += k * (w.x * a.b + w.y * c.b + w.z * b.b);
       }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+        ${rim ? 'if (vRim < 0.999 && vRim * 1.5 - 0.25 + 0.0 < texture2D(tRock, cPw.xz / 11.0).b * 0.55 + 0.45 * fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard;' : ''}
         { vec3 N = normalize(cNw) * (gl_FrontFacing ? 1.0 : -1.0), w = pow(abs(N), vec3(4.0)); w /= w.x + w.y + w.z; vec3 g = vec3(0.0), gb = vec3(0.0); float tone = 0.0, tb = 0.0;
           float far = smoothstep(${inside ? '18.0, 60.0' : '30.0, 160.0'}, length(vViewPosition));
           ${kind === 'wall' ? 'side(tRub, cPw / 3.0, w, vec3(1.0), g, tone, 1.0);' : flat ? `
@@ -52,5 +53,5 @@ export function build(ctx, { kind = 'stone', color = 0xffffff, vertexColors = ki
         reflectedLight.directDiffuse = vec3(0.0); reflectedLight.indirectDiffuse = diffuseColor.rgb * E; }`);
     else sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= clamp(0.35 + 1.25 * cTone, 0.3, 1.25);');
   };
-  m.customProgramCacheKey = () => `cave-${kind}-${vertexColors}-${bump}-${tone}`; return m;
+  m.customProgramCacheKey = () => `cave-${kind}-${vertexColors}-${bump}-${tone}-${rim}`; return m;
 }
