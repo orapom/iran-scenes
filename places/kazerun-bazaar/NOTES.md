@@ -121,6 +121,14 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
   stripes. Light blue sheet roofs with open sides (`com-view-of-kazerun-18`).
 - Inferred (D): heights (eaves 4.6 m, ridge 6.1 m), the rows of stalls, the fruit on them, the walls round it.
 
+## North Shohada Street
+- Photos: `com-north-shohada-street-of-kazerun`, `-1`, `-2` (December 2023). A three-storey corner building of pale stone slabs, its front bending inwards, windows in strips with blinds, a deep grey metal band under the roof with a blue and a yellow
+  line (the firm's name is left out); beyond it a tall block of blue-green glass in rusty scaffolding, dark net over its lower half; dense low orange trees on the kerbs; concrete and lattice poles, many cables, strings of bulbs; blue and white kerb stones; a
+  snack stand with a giant ice cream and a maize cob; cars nose to tail, mostly white.
+- Place (satellite image, B, about 2 m): front of the corner building (-125, 152.5), (-113, 157), (-101, 157.8), (-89, 161), (-84, 164.5) with a reddish forecourt; glass block from (-68, 178) to (-52.5, 195.5), some 26 m deep at least, a low row of
+  shops between it and the street; the street's middle (-83, 114), (-79, 131), (-66, 152), (-50, 170), (0, 217): it bends, first drawn straight. The planted triangles north of the round: OpenStreetMap and the image.
+- INFERRED: heights (10.9 m, 17.4 m), the backs of both buildings, where the stand is exactly, the trees one by one.
+
 ## Shrine of Sayyed Mir Abdollah
 - Place: the photo's own position (-244, 45) and the ring of the drum on the satellite image, about (-194, 14), agree; the block's edge runs (-207, 15) to
   (-192, 27) and looks north-west.

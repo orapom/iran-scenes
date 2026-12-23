@@ -31,10 +31,11 @@ export function streets(B, old) {
     const f = front(a, b, { lane: 'street', side: 1, i: 0, depth: 4.4, trade: ['grocer', 'clothes', 'shoes', 'cloth', 'spices', 'pots'][seed % 6], seed }), m = [f.x, f.z]; if ([-1, 0.5, 3].some((k) => [-0.5, 0, 0.5].some((u) => reserved(f.x - f.out[0] * k + f.R[0] * f.w * u, f.z - f.out[1] * k + f.R[1] * f.w * u, old)))) return;
     if (![-0.45, 0, 0.45].every((u) => !near(f.x + f.R[0] * f.w * u, f.z + f.R[1] * f.w * u, me, 0.1))) return;
     if (![1, 2.5, 4.3].every((k) => free(m[0] - f.out[0] * k, m[1] - f.out[1] * k, 0.2, old, null) && [-0.4, 0.4].every((u) => free(m[0] + f.R[0] * f.w * u - f.out[0] * k, m[1] + f.R[1] * f.w * u - f.out[1] * k, 0.2, old, null)))) f.depth = 0;
-    f.cream = !old && me.id === 'shohada' && f.x > ROUND.c[0] + 20; clearOf([f], built); if (f.depth) built.push(f);
+    f.cream = !old && me.id === 'shohada' && f.x > ROUND.c[0] + 20 && f.z > -108; clearOf([f], built); if (f.depth) built.push(f);
     const o = shop(B, f, 'shed', { sky: 1, old }); if (o) open.push(o);
     if (f.cream) { upper(B, f, seed); return; }   // the bazaar's own front
-    if (old || !f.depth || (seed * 31) % 100 < 35) return;   // the upper storey
+    if (old || !f.depth || (seed * 31) % 100 < 35 || Math.hypot(f.x + 55, f.z + 180) < 17) return;   // (the row before the glass block has one storey)
+      // the upper storey
     const P = (u, y, d = 0) => [f.x + f.R[0] * u - f.out[0] * d, y, f.z + f.R[1] * u - f.out[1] * d], c = WALLS[seed % WALLS.length], h = 7.6 + (seed % 5) * 0.18, hw = f.w / 2, y0 = 4.24, w = { col: c, sky: 1, lamp: 0.2 };
     p.quad(P(-hw, y0, -0.25), P(hw, y0, -0.25), P(hw, h, -0.25), P(-hw, h, -0.25), w); p.quad(P(hw, y0, 4.4), P(-hw, y0, 4.4), P(-hw, h, 4.4), P(hw, h, 4.4), w); p.quad(P(-hw, y0, 4.4), P(-hw, y0, -0.25), P(-hw, h, -0.25), P(-hw, h, 4.4), w); p.quad(P(hw, y0, -0.25), P(hw, y0, 4.4), P(hw, h, 4.4), P(hw, h, -0.25), w); p.quad(P(-hw, h, -0.25), P(hw, h, -0.25), P(hw, h, 4.4), P(-hw, h, 4.4), w); p.quad(P(-hw, y0, 0), P(hw, y0, 0), P(hw, y0, -0.25), P(-hw, y0, -0.25), { ...w, sky: 0.5 });
     const lit = (seed * 17) % 10 < 4 ? 0.9 : 0.05, yaw = Math.atan2(f.out[0], f.out[1]); for (const u of f.w > 3.6 ? [-0.25, 0.25] : [0]) { const k = P(u * f.w, 0, -0.26); B.of('paint').box(k[0], 5.4, k[2], 1.15, 1.35, 0.05, { yaw, col: [0.7, 0.7, 0.68], sky: 1, lamp: 0.2 }); B.of('paint').box(k[0], 5.46, k[2], 1.03, 1.23, 0.07, { yaw, col: lit > 0.5 ? [0.35, 0.3, 0.2] : GLASS, sky: 1, lamp: lit }); }

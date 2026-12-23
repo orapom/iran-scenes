@@ -1,6 +1,7 @@
 // The site map (src/lib/sitemap/README.md): the lanes, squares and streets of layout.js, north up, with the neighbours of the
 // bazaar that are not built yet. Outlines traced on the satellite image; the shrine and mosques after OpenStreetMap.
 import { MOSQUE } from './mosque.js';
+import { ISLES, BB, GG } from './north-street.js';
 import { MARKET, FOOT } from './market.js';
 import { SHRINE } from './mir-abdollah.js';
 import { SEMINARY } from './seminary.js';
@@ -23,7 +24,6 @@ const MISSING = [
   ['berlian', 'مجتمع تجاری برلیان', 'Berlian shopping complex', 'building', [[-25, 127], [7, 90], [56, 136], [27, 172]], 8],
   ['block-west', 'بنای جدا میان راستهٔ غربی و راستهٔ اصلی (نام نامعلوم)', 'Free-standing block between the western and main lanes (name unknown)', 'building', [[-83, 32], [-71, 42], [-51, 23], [-62, 13]], 5],
   ['long-roofs', 'سقف‌های بلند میان راسته‌ها (شاید بازار برادران)', 'Long roofs between the lanes (perhaps the Baradaran bazaar)', 'building', [[-57, 1], [-36, 21], [-14, 7], [-40, -19]], 6],
-  ['kheyrat-islands', 'باغچه‌های سه‌گوش شمال میدان شهدا', 'Planted triangles north of Shohada Square', 'garden', [[-122, 138], [-100, 143], [-76, 149], [-91, 151], [-113, 147]]],
 ];
 const c0 = sq(6, 6), c1 = sq(SQ.mouth, -9);
 
@@ -44,6 +44,9 @@ export const sitemap = {
     { id: 'hosseiniyeh-yard', name: { fa: 'حیاط حسینیه', en: 'Yard of the hosseiniyeh' }, kind: 'court', floor: 'g', poly: rect(HO, -15.5, 14, 8, 17.5), built: true, goto: { pos: [inHo(0, 16)[0], 0, inHo(0, 16)[1]], yaw: HO.yaw, pitch: 0.1 } },
     { id: 'hosseiniyeh-square', name: PLACES.find((p) => p.id === 'hosseiniyeh-square').name, kind: 'court', floor: 'g', poly: PLACES.find((p) => p.id === 'hosseiniyeh-square').poly, built: true, part: 'kazerun-bazaar/hosseiniyeh-square', goto: { pos: [143, 0, -13], yaw: 1.4, pitch: 0.05 } },
     { id: 'abuzar-parking', name: PLACES.find((p) => p.id === 'abuzar-parking').name, kind: 'court', floor: 'g', poly: PLACES.find((p) => p.id === 'abuzar-parking').poly, built: true, part: 'kazerun-bazaar/car-park', goto: { pos: [-90, 0, 44], yaw: 1.7, pitch: 0 } },
+    ...ISLES.map((poly, k) => ({ id: `kheyrat-island-${k + 1}`, name: { fa: `باغچهٔ سه‌گوش شمال میدان، ${k ? 'دوم' : 'یکم'}`, en: `Planted triangle north of the square, ${k + 1}` }, kind: 'garden', floor: 'g', poly, built: true, part: 'kazerun-bazaar/north-street', goto: { pos: [-116, 0, -121], yaw: yawAt([-116, -121], poly[0]), pitch: 0 } })),
+    { id: 'north-corner', name: { fa: 'ساختمان نبش خیابان شهدای شمالی (فقط بیرون)', en: 'Corner building of North Shohada Street (outside only)' }, kind: 'building', floor: 'g', poly: BB, built: true, h: 10.9, part: 'kazerun-bazaar/north-street', goto: { pos: [-92, 0, -146], yaw: yawAt([-92, -146], [-104, -157.5]), pitch: 0.2 } },
+    { id: 'glass-block', name: { fa: 'بنای شیشه‌ای در دست ساخت (فقط بیرون)', en: 'Glass block under construction (outside only)' }, kind: 'building', floor: 'g', poly: GG, built: true, h: 19, part: 'kazerun-bazaar/north-street', goto: { pos: [-54, 0, -172], yaw: yawAt([-54, -172], [-66, -181]), pitch: 0.3 } },
     ...MISSING.map(([id, fa, en, kind, L, h]) => ({ id, name: { fa, en }, kind, floor: 'g', poly: P(L), built: false, ...(h ? { h } : {}) })),
     { id: 'abafath-shrine', name: { fa: 'امامزاده اباالفتح (یحیی)', en: 'Abafath shrine (Yahya)' }, kind: 'building', floor: 'g', poly: P([[70, 0], [96, 0], [96, -24], [72, -30]]), built: false, h: 7 },
     { id: 'shohada-hall', name: { fa: 'شبستان مسجد شهدا (حدسی)', en: 'Prayer hall of the Shohada mosque (inferred)' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, -20.4, -MOSQUE.d), built: true, h: 6.1, part: 'kazerun-bazaar/mosque-hall', goto: { pos: [MOSQUE.x - 22.4 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z - 22.4 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.03 } },

@@ -20,7 +20,6 @@ export function car(B, x, z, yaw, col, { lamp = 0.3 } = {}) {
   bx(0, 0.24, 0, 1.54, 0.05, 4.1, k); { const q = (e, f) => { const v = P(e * 1.15, 0, f * 2.45); return [v[0], 0.014, v[2]]; }; B.of('shade').quad(q(-1, 1), q(1, 1), q(1, -1), q(-1, -1), { uv: [[0, 0], [1, 0], [1, 1], [0, 1]] }); }   // the floor pan, the soft dark under it
   if (col[2] < 0.1 && col[0] > 0.6) for (const e of [-1, 1]) for (let i = 0; i < 46; i++) for (const j of [0, 1]) if ((i + j) % 2) { const a = -0.92 + i * 0.04, y = 0.66 + j * 0.035; face(e, [P(e * 0.842, y, a + 0.04), P(e * 0.842, y, a), P(e * 0.84, y + 0.035, a), P(e * 0.84, y + 0.035, a + 0.04)], k); }   // the taxis' checked band
   // the cabin: body-coloured shell, glass set in it
-  const S = (e, d, y, q = 0) => P(e * (0.775 - (y - 0.9) * 0.41 + q), y, d), roof = (d) => 1.385 + 0.025 * Math.sin((d + 0.98) / 1.12 * Math.PI);
   const lo = [0.98, -1.46], hi = [0.14, -0.98], NN = 7, span = (y) => { const h = (y - 0.88) / 0.505; return [lo[0] + (hi[0] - lo[0]) * h, lo[1] + (hi[1] - lo[1]) * h, 0.783 - (y - 0.88) * 0.41]; };
   const side = (d, y) => { const [a, b, w] = span(y), t = Math.min(0.999, Math.abs((d - (a + b) / 2) / ((a - b) / 2))); return w * (1 - t ** NN) ** (1 / NN); };
   p.sheet(56, 5, (u, v) => { const y = 0.88 + 0.52 * v, [a, b, w] = span(Math.min(1.385, y)), t = u * 6.2832, c0 = Math.cos(t), s0 = Math.sin(t), g = (x) => Math.sign(x) * Math.abs(x) ** 0.3; return { p: P(w * g(s0), y, (a + b) / 2 + (a - b) / 2 * g(c0)), uv: [u * 6, v], lamp }; }, { col });   // the shell
@@ -38,7 +37,7 @@ export function car(B, x, z, yaw, col, { lamp = 0.3 } = {}) {
     }
     const li = B.of('paint'); bx(e * 0.53, 0.59, 2.1, 0.36, 0.14, 0.06, { col: [0.75, 0.78, 0.78], lamp: 0.6 }, li); bx(e * 0.755, 0.6, 2.06, 0.1, 0.12, 0.08, { col: [0.75, 0.32, 0.04], lamp: 0.5 }, li); bx(e * 0.6, 0.64, -2.1, 0.34, 0.17, 0.06, { col: [0.36, 0.012, 0.012], lamp: 0.6 }, li);
   }
-  p.sheet(8, 6, (u, v) => { const d = -0.98 + 1.12 * u, a = (v * 2 - 1); return { p: P(a * 0.577, roof(d) + 0.035 * (1 - a * a), d), uv: [d, a], lamp }; }, { col });
+  p.sheet(16, 6, (u, v) => { const q = -Math.cos(u * Math.PI), d = -0.42 + 0.562 * q, a = v * 2 - 1, w = 0.582 * (1 - Math.min(0.9999, Math.abs(q)) ** 6.67) ** 0.15; return { p: P(a * w, 1.394 + 0.045 * (1 - a * a) * (1 - q * q) ** 0.6, d), uv: [d, a], lamp }; }, { col });   // the roof, closing on the shell all round
   for (const f of [1, -1]) for (const [m, k0, out, y0, y1] of [[k, 0.9, 0.006, 0.905, 1.372], [gl, 0.87, 0.011, 0.92, 1.36]]) p.sheet(12, 4, (u, v) => { const y = y0 + (y1 - y0) * v, w = span(y)[2] * k0, a = (u * 2 - 1) * w; const [q, b] = span(y), g = (q + b) / 2 + f * (q - b) / 2 * (1 - Math.min(0.999, Math.abs(a) / span(y)[2]) ** 6.67) ** (1 / 6.67); return { p: P(a, y + out * 0.5, g + f * out), uv: [a, y], sky: m === gl ? 0.5 + 0.5 * v : 1, lamp: m.lamp }; }, { col: m.col, flip: f < 0 });
   bx(0, 0.6, 2.1, 0.66, 0.12, 0.05, k); bx(0, 0.38, -2.215, 0.5, 0.11, 0.02, { col: [0.7, 0.7, 0.66], lamp }); bx(0, 0.66, -2.115, 0.72, 0.025, 0.03, k);   // grille, blank plate, boot handle
 }

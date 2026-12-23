@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: nineteenth pass, the start of North Shohada Street
+- **Changed:** after three photos of 2023 and the satellite image: the corner building with its bent front and forecourt, the glass block in scaffolding, the low shops before it, two planted triangles, orange trees on both kerbs, poles, cables, strings of
+  bulbs, the snack stand, dense traffic. The street bends as it really does and the square's north edge follows the houses; an invented row of shops that stood there is gone. The roof of the cars closes on the cabin.
+- **Reviewed by:** the builder, against the photos and the image; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median, one round on a busy machine, without the live version beside it: the new street 3.5 / 5.3 and 4.1 / 4.5 ms, square 4.9 / 8.6, opening view 6.8 / 11.4, spice lane 6.8 / 11.9 (5.4 / 7.3 and 5.4 / 7.4 the round before; they draw some 8 % more triangles now).
+- **Left:** both buildings are closed (outside only); people on the pavements; the two shopping complexes, the unnamed block and roofs, two shrines.
+
 ## 2026-12-23: eighteenth pass, real shapes are crooked
 - **Changed:** every lane, alley and square laid over the satellite image again. Mended: the Sang-farsh market (its front 31 degrees askew, the hall narrower at the back, the small nose of its roof, the slanting edge of the canopies, the second and third
   gable where they stand), the coppersmiths' square (no longer a rectangle), the alley north of it (an S-bend that had been drawn straight, and its way on to the north), the end of the southern lane, the edge of Shohada Square at the market.
