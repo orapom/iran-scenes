@@ -73,6 +73,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | the brick walk of the north-west court; piers, low terraces and a small house outside the ring wall (use inferred) | `remains.js` |
 | temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js`, `worn.js`, `torn.js` |
 | tents, huts, kiln, signs | `camp.js`, `camp-yard.js` (the yards the families share) |
+| fallen brick and the tall jar in the courts (today) | `court-rubble.js` |
 | fire bowls, lamp housings; oil lamps indoors | `fires.js`, `lamps.js` |
 | people | `folk.js` (shared library) |
 | land from elevation data; ground; scrub, stones, palms | `land.js`, `basin.js` (the washed-out hollow of the royal quarter), `gully.js` (the gully in the south-west), `channel.js` (the channel inside the temenos), `ravines.js` (behind the north-east wall, and the bank in the north-west), `court-bank.js` (the earth slope west of the courts), `grass.js` (where the spring grass stands), `dem.js`, `ground-material.js`, `door-paths.js` (inferred paths of the complete city), `scrub.js` |

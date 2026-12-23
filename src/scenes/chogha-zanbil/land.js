@@ -38,8 +38,12 @@ export function makeLand(era) {
     const city = r < 900 && r > 380 && inside(OUTER, x, z) ? smooth(0, 60, nearest(OUTER, x, z, true).d) : 0; wild *= 1 - 0.8 * city;   // (inside the city the ground is even but for its basin)
     if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
     // the badlands between the holy quarter and the river: round-backed clay hills with creased ravines (photo w36)
-    const bad = Math.max(smooth(10, 95, beyond(x, z)) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z) * (1 - city);
-    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 4, 2.2, 0.42), c = ridged(a3, wx * 0.0062 + 3, wz * 0.0082, 4), g = ridged(a2, wx * 0.017, wz * 0.017, 3), g2 = ridged(a1, wx * 0.036 + 9, wz * 0.036, 2); h += bad * (b * 13 + c * 15 - 18.5 - 9.5 * g * g - 4.5 * g2 * g2 * g2); }   // some round, some with a sharp crest, all of them cut by ravines and these by gullies
+    const out = x > 120 && z < 60 && !inside(OUTER, x, z) ? nearest(OUTER, x, z, true).d : 0;
+    const bad = Math.max(smooth(7, 42, out) * smooth(60, -60, z) * smooth(1400, 1000, x), smooth(10, 95, beyond(x, z)) * smooth(420, 250, x) * smooth(-900, -500, x), smooth(620, 1000, r)) * smooth(-1500, -1000, z) * smooth(500, -100, z) * (1 - city);
+    if (bad > 0.01) { const wx = x + 26 * a1(x * 0.006, z * 0.006), wz = z + 26 * a2(x * 0.006, z * 0.006), b = billow(a1, wx * 0.0085, wz * 0.0068, 3, 2.2, 0.42);
+      // long ravines side by side, running from the edge of the plateau down to the river, sharp above and below, and short gullies that come down to them on both sides (excavation plan, aerial view)
+      const t = wx * 0.0185 + 0.95 * a3(wx * 0.004 + 7, wz * 0.0035), f = t - Math.floor(t), v = Math.abs(f - 0.5) * 2, dp = 0.7 + 0.45 * a2(Math.floor(t + 0.5) * 3.7, wz * 0.004), t2 = wz * 0.034 + 0.9 * v * (f > 0.5 ? 1 : -1) + 0.6 * a1(wx * 0.012, wz * 0.012), v2 = Math.abs(t2 - Math.floor(t2) - 0.5) * 2;
+      h += bad * (b * 7 - 5 - (1 - v) * 15 * dp - (1 - v2) * 7 * (0.35 + 0.65 * v) * dp); }
     return valley(x, z, h);
   };
   const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);

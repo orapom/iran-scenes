@@ -74,6 +74,8 @@ let rained; const mound = (x, z) => {
   // steep-sided runnels straight down the slope, a step apart, each breaking off in a small lip above (r42)
   { const [p, q] = Math.hypot(x + 15, z + 4) < Math.hypot(x + 4, z - 15) ? [-15, -4] : [-4, 15], r = Math.hypot(x - p, z - q), t = Math.atan2(z - q, x - p) * Math.max(6, Math.round(r / 6) * 6), k = smooth(0.26, 0.55, v) * smooth(4, 9, r), c = 1 - Math.abs(n4(t * 1.15 + 0.5 * n1(x * 0.3, z * 0.3), r * 0.09)), lip = r * 0.42 + 1.4 * n2(t * 0.8, r * 0.05), f = lip - Math.floor(lip);
     h -= k * mix(1, 0.3, smooth(-6, 6, x + z * 0.4)) * (0.34 * smooth(0.62, 0.97, c) + 0.26 * (smooth(0.0, 0.14, f) - f) * smooth(-0.1, 0.35, n3(x * 0.2, z * 0.2))); }
+  // the crust breaks away in plates: small sharp scarps that run across the slope, the broken soil under them (r42, w36)
+  { const q = n1(x * 0.16 + 3, z * 0.16) + 0.55 * n2(x * 0.5, z * 0.5) + 0.3 * n3(x * 1.3, z * 1.3), k = smooth(0.0, 0.18, v) * mix(1, 0.22, smooth(-8, 3, x + z * 0.4)); h -= k * (0.55 * smooth(0.1, 0.15, q) + 0.45 * smooth(0.55, 0.6, q) - 0.14 * smooth(-0.15, 0.1, q) * (1 - smooth(0.1, 0.15, q)) - 0.16 * smooth(0.3, 0.55, q) * (1 - smooth(0.55, 0.6, q))); }
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(23, 19, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.9 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }

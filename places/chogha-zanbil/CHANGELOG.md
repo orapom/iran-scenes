@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 33: ravines side by side down to the river; fallen brick and the tall jar in the court; broken crusts on the mound
+- Both: the badlands are long, sharp ravines side by side with short gullies, from the plateau's edge to the river (aerial view, w36), not round hills, and go on outside the outer wall along the royal quarter, where the ground breaks off steeply (NOTES.md).
+- `today`: in the temples' court the heap of broken courses at the wall's foot and the tall tapering stone jar of r39, and spilled brick at the feet of other walls (`court-rubble.js`; the last inferred). The courts' floor is stained, trodden earth with fewer, clearer islands of slabs.
+- `today`: the mound's crust breaks off in small sharp scarps and its steep sides have rough, edged clods (r42, w36), its south-east slope stays smooth (r27).
+- `today`: the south-east gate's towers have level tops and the slope on the left is straight; the round shadow on its front is gone. Brick changes a little from bay to bay and keeps its grain at a distance.
+- Reviewed by: independent Opus review of pass 32 (`reviews/2026-12-23-opus-after-pass32.md`): finding 4 done; 1, 2, 3 and 5 in part; 6, 7 and 8 not begun.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 beside the live version on a loaded machine (load 10 to 24): `today` least 8.6 and 10.0 ms against 9.4 live, `complete` 7.8 and 8.7 against 8.8: no slower; above the 6 ms aimed at.
+- Left: the heap on the south-east terrace, whose courses still bend; the stump's right edge (6); even plaster and merlons of the complete city, storeroom doors (7); fires on the upper stages, moonlight in the courts (8); the ring wall's height before the south doorway; ruins and roads listed in the README.
+
 ## 2026-12-23: pass 32: r27's camera solved again; the south-east gate, the stump and the broken crest after it; night light with sources
 - `today`: the camera of r27 is solved from nineteen edges (NOTES.md#today), to about 2 px instead of 13. After it: the south-east gate is two flat towers with a wide doorway, a slope of brick on its left and two steps on its right, not a row of fins; the stump of the upper temple is a brown block over the south-west stair, 2.6 m further west; the core's broken courses under the south-east crest are one long face with two bites; the heap of torn brick lies 3 m further south-west and is lower; the small stair moved 1.3 m.
 - `today`: small square openings in the upper facings (four read off r27, six more at the same spacing: inferred). No clay stands above the brick on the south-west's left half; no gap under the upper facings.

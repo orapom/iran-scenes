@@ -227,3 +227,9 @@ Read from the photo's skyline with the solved camera (heights + 0.55 m, as befor
 - second terrace's upper face (d 35): top 11.3 m at the corner, 12.6 from s -30.5, 13.1 from -20.4, 14.5 from -17.4, 15.0 from -13.9, 16.8 from -9.8;
 - the band under it (d 40.3): 8.6 m at the corner, 10.9 from s -26.6; the lowest (d 42.5) sinks below 6 m beyond s -36.4;
 - the plastered block over the stair ends at s 5.2, tops 23.4 and 23.7 m, uneven. That the north-west side's own bands are lower at both ends follows from the same skyline.
+
+### Fallen brick and the tall jar in the temples' court (pass 33) <a id="court-rubble"></a>
+Photo r39 looks along the court between the temples and the ziggurat towards the round altar: at the foot of the temples' wall, on the left, broken and tilted courses go down like worn steps, up to about 0.8 m high and 2 m deep; before them a stone jar with square shoulders that narrows to its foot, a little over 1 m high beside the visitors' signs. By eye the heap lies at about z 10 to 27 along the wall at x -74, the jar about 5 m from the wall near z 14.5, each within about 3 m. The floor there is hard, stained earth with islands of cracked slabs. The brick spilled along the other walls is inferred.
+
+### The badlands' run (pass 33)
+On the aerial view the ravines north and north-east of the city lie side by side, 40 to 60 m apart, and run from the plateau's edge down to the river, with short gullies on both sides; along the royal quarter the ground breaks off steeply just outside the outer wall (plan sheet 2). The scene has them with that spacing and direction as far as the royal quarter; single ravines are placed after the plan only behind the temenos (above), the others are inferred, and so is their depth.

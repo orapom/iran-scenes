@@ -64,9 +64,9 @@ function gate(m, side) {
     if (side === 'SE') {   // the narrow one: a pier 2.9 m wide on each side of the doorway, one deep jamb (r27)
       // (solved through the camera of r27: two flat towers, 9 m high, their fronts 52 m out; between them the doorway, 3.4 m wide in front, whose far jamb is the pale panel in that
       // photo; on the left the wall comes up to the tower in a slope, on the right it stays level with it and goes down in two steps)
-      B(1.1, 1.75, 43.4, d + 0.1, H - 0.3); B(1.75, 2.45, 43.4, d + 2.3, H); B(2.45, 5.6, 46.4, d + 2.55, H + 0.1);
+      B(1.1, 1.75, 43.4, d + 0.1, H - 0.3); B(1.75, 2.45, 43.4, d + 2.3, H); m.box(Math.min(g * 2.45, g * 5.6), Math.max(g * 2.45, g * 5.6), 1.3, H + 0.1, 46.4, d + 2.55, { faces: 'SEWNt', lamp: 0.9 });
       if (g > 0) { B(5.6, 7.2, 46.4, d + 2.5, H - 0.7); B(7.2, 9.7, 46.4, d + 2.5, 6.4); }
-      else { B(5.6, 7.9, 46.4, d + 1.9, 7.8); for (let i = 0; i < 8; i++) m.box(-8.1 - i * 0.2, -7.9 - i * 0.2, 1.3, 7.7 - i * 0.185, 46.4, d + 1.9, { faces: 'SEWt', solid: false }); }
+      else { m.box(-7.9, -5.6, 1.3, 7.8, 46.4, d + 2.3, { faces: 'SEWNt', lamp: 0.9 }); for (let i = 0; i < 14; i++) m.box(-8.02 - i * 0.12, -7.9 - i * 0.12, 1.3, 7.7 - i * 0.105, 46.4, d + 2.3, { faces: 'SEWt', solid: false }); }
     } else { B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
     B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2); }
     // flanking blocks of the outer steps, and the low benches beside them
