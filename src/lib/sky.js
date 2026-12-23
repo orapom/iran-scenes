@@ -371,7 +371,7 @@ function makeDriver(clock, st, P) {
       const U = sMat.uniforms;
       U.sunDir.value.copy(draw.sun); U.moonDir.value.copy(draw.moon); U.sunUp.value = sunUp * (1 - air.night);
       U.sunK.value = air.sunK; U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = sa > -4 ? sunLens : lens;
-      U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; U.hazeK.value = hazeNow; U.city.value = dk.city * air.night;
+      U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; cl.DU.moonVis.value = air.night * b.moon.illum * moonUp * (1 - W.hide); cl.DU.lens.value = lens; U.hazeK.value = hazeNow; U.city.value = dk.city * air.night;
       U.keep.value = keep ? 1 : 0; if (keep) U.keepGlow.value.set(1, 0.945, 0.84).lerp(tmpC.copy(col.moon), air.night);
     },
     update(t, dt, cam) {
@@ -399,7 +399,7 @@ function makeDriver(clock, st, P) {
       cl.place(cam);
       const sunH = (h) => b.sun.alt + Math.sqrt(2 * h / 6371) / RAD;   // a cloud at h km sees the sun longer than the ground
       const DU = cl.DU; DU.sunDir.value.copy(draw.sun); DU.moonDir.value.copy(draw.moon); DU.horizon.value.copy(air.sky3);
-      DU.halo.value = wx.halo ? 1 : 0; DU.sunVis.value = smooth(-1, 4, b.sun.alt); DU.lens.value = 1;
+      DU.halo.value = wx.halo ? 1 : 0; DU.sunVis.value = smooth(-1, 4, b.sun.alt);
       const fm = wx.morning ? fogMorning() : 1;
       for (let i = 0; i < 3; i++) {
         const l = wx.layers?.[i]; if (!l) continue;

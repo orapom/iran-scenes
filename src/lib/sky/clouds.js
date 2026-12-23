@@ -46,7 +46,7 @@ const NOISE_GLSL = `uniform sampler2D noise;
 function layerMaterial() {
   const L = () => ({ value: new Vector4() });
   const U = {
-    noise: { value: noiseTex() }, sunDir: { value: new Vector3(0, 1, 0) }, moonDir: { value: new Vector3(0, 1, 0) }, horizon: { value: new Color() },
+    noise: { value: noiseTex() }, puff: { value: null }, moonVis: { value: 0 }, sunDir: { value: new Vector3(0, 1, 0) }, moonDir: { value: new Vector3(0, 1, 0) }, horizon: { value: new Color() },
     // per layer: kind, height km, coverage, density | wind x, wind y, scale, darkness | lit colour, ambient colour
     A0: L(), A1: L(), A2: L(), B0: L(), B1: L(), B2: L(),
     lit0: { value: new Color() }, lit1: { value: new Color() }, lit2: { value: new Color() },
@@ -57,7 +57,7 @@ function layerMaterial() {
     side: BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, uniforms: U,
     vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w; gl_Position = p; }`,
     fragmentShader: `${NOISE_GLSL}
-      uniform vec3 sunDir, moonDir, horizon, lit0, lit1, lit2, amb0, amb1, amb2; uniform vec4 A0, A1, A2, B0, B1, B2; uniform float halo, sunVis, lens; varying vec3 vDir;
+      uniform sampler2D puff; uniform float moonVis; uniform vec3 sunDir, moonDir, horizon, lit0, lit1, lit2, amb0, amb1, amb2; uniform vec4 A0, A1, A2, B0, B1, B2; uniform float halo, sunVis, lens; varying vec3 vDir;
       // density of one layer at point p (km in the layer's plane); k: kind
       float dens(float k, vec2 p, float cov, float sc){
         if (k < 1.5) {               // cirrus: patches of fine streaks along the wind, with hooked ends, clear sky between
@@ -68,13 +68,17 @@ function layerMaterial() {
           return pm * smoothstep(0.42, 0.75, s) * (0.5 + 0.5 * n1(q * vec2(2.0, 5.0)));
         } else if (k < 2.5) {        // cirrostratus: a thin even veil, barely textured
           return cov * (0.55 + 0.45 * fbm(p * 0.02 * sc));
-        } else if (k < 3.5) {        // altocumulus: small rounded cloudlets in rows ("mackerel sky"), in broad patches
-          float pm = smoothstep(0.95 - cov, 1.15 - cov, fbm(p * 0.008 * sc + 0.7));
-          if (pm < 0.01) return 0.0;
-          vec2 q = p * 0.45 * sc;
-          float rows = 0.5 + 0.5 * sin(q.y * 6.2832 * 0.42 + 3.0 * n1(q * 0.07));
-          float cells = n1(q * vec2(0.5, 0.9)) * 0.7 + n1(q * 1.9) * 0.3;
-          return pm * smoothstep(0.55, 0.72, cells * (0.65 + 0.45 * rows));
+        } else if (k < 3.5) {        // altocumulus: small rounded cloudlets in rows ("mackerel sky"), in broad patches, soft at every edge
+          float pm = smoothstep(0.86 - cov, 1.26 - cov, fbm(p * 0.008 * sc + 0.7));
+          if (pm < 0.02) return 0.0;
+          // round heads (puffs.js), bent by a smooth noise and mixed from two turned nets so that no pattern repeats; toward a patch's rim
+          // the cloudlets get smaller and thinner instead of being cut
+          vec2 q = p * sc, w = vec2(textureLod(noise, q * 0.013, 3.0).r, textureLod(noise, q.yx * 0.013 + 0.4, 3.0).r) - 0.5;
+          vec2 u = q * vec2(0.21, 0.27) + w * 1.1;
+          vec4 a = texture2D(puff, u), b = texture2D(puff, mat2(0.80, 0.60, -0.60, 0.80) * u * 0.57 + 0.37);
+          float rows = sin(q.y * 2.6 + q.x * 0.5 + 14.0 * w.x);
+          float body = a.r * 0.6 + b.r * 0.4 + (a.a - 0.5) * 0.18 + 0.09 * rows;
+          return smoothstep(0.0, 0.4, body + (pm - 1.0) * 0.45 - 0.63);
         } else if (k < 4.5) {        // stratocumulus: broad grey rolls with gaps
           vec2 q = p * 0.045 * sc;
           float n = fbm(q + vec2(0.0, 0.35 * sin(q.x * 2.0)));
@@ -104,6 +108,11 @@ function layerMaterial() {
         float fade = 1.0 - exp(-dist / (h < 3.0 ? 28.0 : 70.0));
         c = mix(c, horizon, fade * 0.75);
         float a = clamp(de * (k > 4.5 ? 1.0 : 1.25), 0.0, 1.0) * smoothstep(0.004, 0.05, d.y) * (k < 3.5 ? smoothstep(0.015, 0.12, d.y) : 1.0) * (1.0 - 0.6 * fade);
+        if (moonVis > 0.0) {         // before the moon a cloud is lit from behind: the disc shines through it, dimmed, in a soft glow
+          float m = distance(d, moonDir) * 57.3 / lens;
+          c += vec3(0.62, 0.66, 0.74) * moonVis * (0.55 * exp(-m / 1.6) + 0.12 * exp(-m / 6.0)) * (1.0 - 0.5 * de);
+          a *= 1.0 - 0.6 * moonVis * (1.0 - smoothstep(0.9, 2.6, m));
+        }
         return vec4(c * a, a);
       }
       void main(){
@@ -205,7 +214,7 @@ export function makeClouds(scene) {
   const DU = dome.material.uniforms, SU = shapes.material.uniforms, heads = makeHeads(MAXSHAPES); SU.heads.value = heads.tex;
   return {
     dome, shapes, DU, SU, MAXSHAPES,
-    setLayer(i, kind, h, cov, den, wx, wy, sc, dark) { DU['A' + i].value.set(kind, h, cov, den); DU['B' + i].value.set(wx, wy, sc, dark); },
+    setLayer(i, kind, h, cov, den, wx, wy, sc, dark) { if (kind === KIND.altocumulus && !DU.puff.value) DU.puff.value = puffTex(); DU['A' + i].value.set(kind, h, cov, den); DU['B' + i].value.set(wx, wy, sc, dark); },
     setShapes(list) {   // [{ dir: Vector3, dist km, w rad, hw, kind, seed }]
       const n = Math.min(list.length, MAXSHAPES); if (n && !SU.puff.value) SU.puff.value = puffTex();
       for (let i = 0; i < n; i++) { const s = list[i]; iDir.setXYZW(i, s.dir.x, s.dir.y, s.dir.z, s.dist); iShape.setXYZW(i, s.w, s.hw, s.kind, s.seed); heads.set(i, s.kind, s.seed, s.hw); }

@@ -186,3 +186,8 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - 23 Dec 2026: `trueHeight` (above) is on for the shrines of Imam Ali and Imam Reza: their walled courts, in shade at noon before, are in the sun.
 - 23 Dec 2026: the city's night sky, which had been brown-violet (up to 90,70,48 over the roofs), is nearly black as in the photos (see
   "a city's night" above), and `cityGlow`. Places of Bortle 4 and darker, and every hour but the night, are unchanged to the pixel.
+- 23 Dec 2026: the mackerel sky (altocumulus) had hard, torn edges like cut paper, by night dark shreds that also cut a black hole out of the moon.
+  Now it is made of round cloudlets (the heads of `puffs.js`, two turned nets, bent by a smooth noise), soft at every edge, smaller and thinner
+  toward a patch's rim. Before the moon every layer is lit from behind: the disc shines through, dimmed, in a soft glow (`moonVis`). Looked at on
+  falak-ol-aflak, imam-ali-shrine, naqsh-e-rostam by day, the first two by night too, dusk, and imam-reza-shrine on a phone; cirrus, stratocumulus and
+  the halo's veil keep their shapes. Cost: 0.5-0.6 ms more of the graphics card in this weather only (3.6 -> 4.15 ms at falak-ol-aflak, 2560x1600).
