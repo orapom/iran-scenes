@@ -27,7 +27,10 @@ float pFace(vec3 f, vec4 p) {
   d += 0.0042 * pHash(n + 4.0) * smoothstep(0.032, 0.05, ax) * exp(-pow((f.y + 0.066) / 0.026, 2.0)) + 0.0034 * pHash(n + 5.0) * exp(-pow((ax - 0.044) / 0.02, 2.0) - pow((f.y + 0.028) / 0.022, 2.0));
   d += 0.0036 * pHash(n + 6.0) * exp(-pow(ax / 0.018, 2.0) - pow((f.y + 0.094) / 0.012, 2.0)) + 0.0014 * pHash(n + 7.0) * exp(-pow((ax - 0.024) / 0.022, 2.0) - pow((f.y - 0.032) / 0.008, 2.0));
   float ch = mix(-0.044, -0.014, smoothstep(0.028, 0.066, ax)), z = smoothstep(ch + 0.01, ch - 0.028, f.y) * (1.0 - (1.0 - smoothstep(0.018, 0.034, ax)) * smoothstep(-0.088, -0.070, f.y));
-  return 1.55 * d * fr + smoothstep(0.45, 1.0, p.x) * z * (0.0034 + 0.004 * exp(-pow(ax / 0.03, 2.0)) * smoothstep(-0.07, -0.1, f.y)) * smoothstep(-0.03, 0.01, f.z);
+  // broader or narrower at the cheekbones and temples, a heavier or flatter brow, deeper or shallower eyes
+  d += 0.0024 * pHash(n + 8.0) * smoothstep(0.045, 0.066, ax) * exp(-pow((f.y + 0.004) / 0.04, 2.0)) + (0.0016 * pHash(n + 9.0) - 0.0016 * mod(p.z, 2.0)) * exp(-pow((f.y - 0.027) / 0.007, 2.0) - pow(ax / 0.045, 2.0)) - 0.0012 * (0.5 + 0.5 * pHash(n + 10.0)) * exp(-pow((ax - 0.031) / 0.014, 2.0) - pow((f.y + 0.008) / 0.008, 2.0));
+  d += mod(p.z, 2.0) * (-0.0026 * smoothstep(0.03, 0.05, ax) * exp(-pow((f.y + 0.066) / 0.024, 2.0)) - 0.0012 * exp(-pow(ax / 0.022, 2.0) - pow((f.y + 0.096) / 0.012, 2.0)) + 0.0011 * exp(-pow((ax - 0.044) / 0.016, 2.0) - pow((f.y + 0.02) / 0.016, 2.0)) - 0.0010 * exp(-pow(ax / 0.011, 2.0) - pow((f.y + 0.02) / 0.02, 2.0)));   // women: a finer jaw and chin, fuller cheeks, a smaller nose, no brow ridge
+  return 1.75 * d * fr + smoothstep(0.45, 1.0, p.x) * z * (0.0034 + 0.004 * exp(-pow(ax / 0.03, 2.0)) * smoothstep(-0.07, -0.1, f.y)) * smoothstep(-0.03, 0.01, f.z);
 }
 vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }
 ${GAIT_GLSL}
@@ -107,6 +110,8 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   // the skin: blotches, warmer cheeks, nose and ears, darker round the eyes, a shaven jaw
   float blot = vn(f.xy * 90.0 + f.z * 60.0 + id) * 0.6 + vn(f.xy * 260.0 + id) * 0.4;
   c *= mix(vec3(0.95, 0.93, 0.92), vec3(1.04, 1.03, 1.02), blot);
+  { float hue = hsh(vec2(id, 11.0)) - 0.5, big = vn(f.xy * 34.0 + vec2(f.z * 20.0, id)); c *= vec3(1.0 + 0.05 * hue, 1.0 - 0.015 * hue, 1.0 - 0.09 * hue) * mix(vec3(0.93, 0.90, 0.88), vec3(1.06, 1.05, 1.04), big);   // no two skins alike, and none even
+    c *= 1.0 - 0.10 * det * smoothstep(0.62, 0.95, vn(f.xy * 780.0 + f.z * 500.0)); }   // pores
   float warm = exp(-pow((ax - 0.046) / 0.02, 2.0) - pow((f.y + 0.018) / 0.018, 2.0)) + 0.9 * exp(-pow(ax / 0.014, 2.0) - pow((f.y + 0.028) / 0.013, 2.0));
   c *= mix(vec3(1.0), vec3(1.05, 0.93, 0.90), warm * front);
   float sock = exp(-pow((ax - 0.030) / 0.017, 2.0) - pow((f.y - 0.010) / 0.0125, 2.0)); c *= mix(vec3(1.0), vec3(0.86, 0.79, 0.77), sock * front * mix(0.8, 0.45, fem));
@@ -136,7 +141,7 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
     c *= 1.0 - 0.36 * min(w, 1.0) * front; c = mix(c, c * vec3(0.72, 0.6, 0.5), 0.6 * smoothstep(0.80, 0.86, vn(f.xy * 70.0 + id)));
   }
   // brows: hairs, thicker toward the nose
-  float bx = (ax - 0.0105) / 0.041, arch = 0.0288 + 0.0055 * sin(clamp(bx, 0.0, 1.0) * 2.5) - 0.002 * bx, bw = mix(0.0036, 0.0012, smoothstep(0.35, 1.0, bx)) * mix(1.0, 0.66, max(fem, kid)) * smoothstep(-0.06, 0.10, bx);
+  float bx = (ax - 0.0105) / 0.041, arch = 0.0288 + 0.0055 * sin(clamp(bx, 0.0, 1.0) * 2.5) - 0.002 * bx, bw = mix(0.0036, 0.0012, smoothstep(0.35, 1.0, bx)) * mix(1.0, 0.58, max(fem, kid)) * smoothstep(-0.06, 0.10, bx);
   float br = (1.0 - smoothstep(bw * 0.35, bw * 1.25, abs(f.y - arch))) * step(0.0, bx + 0.06) * (1.0 - smoothstep(0.88, 1.0, bx));
   float hs = vn(vec2(f.x * sign(f.x) * 700.0 - f.y * 900.0, f.y * 260.0 + id)); br *= mix(0.8, smoothstep(0.12, 0.6, hs + br * 0.55), det);
   c = mix(c, hair * 0.7, br * 0.9 * front);
@@ -150,9 +155,10 @@ vec3 faceColor(vec3 skin, vec3 hair, vec3 f, vec4 p) {
   // hair on the head: strands from the parting, an edge that thins out in single hairs
   float th = atan(f.x, f.z), recede = (1.0 - hairAmt) * 0.05 * (1.0 - smoothstep(0.5, 1.7, abs(th)));
   float st = strands(f, th), st2 = vn(vec2(th * 95.0, f.y * 120.0));
-  float hl = f.y - hairline(th, fem) - recede - (0.007 * fract(id * 0.37) + 0.005 * sin(th * 4.0 + id) - 0.002) * (1.0 - smoothstep(0.6, 1.1, abs(th))), edge = mix(0.008, 0.0025, fem) * mix(0.5, 1.0, det), hm = smoothstep(-edge, edge * 1.4, hl + (mix(st2, st, 0.5) - 0.5) * 0.017 * det);
+  float tem = exp(-pow((abs(th) - 0.62) / 0.24, 2.0)) * (1.0 - fem) * (1.0 - kid) * (0.004 + 0.016 * fract(id * 0.61));   // the temples run back, more in some
+  float hl = f.y - hairline(th, fem) - recede - tem - (0.007 * fract(id * 0.37) + 0.005 * sin(th * 4.0 + id) - 0.002) * (1.0 - smoothstep(0.6, 1.1, abs(th))), edge = mix(0.010, 0.0025, fem) * mix(0.5, 1.0, det), fine = vn(vec2(th * 210.0 + f.y * 45.0, f.y * 95.0 + id)), hm = smoothstep(-edge, edge * 1.6, hl + (mix(st2, fine, 0.6) - 0.5) * mix(0.034, 0.012, max(fem, 0.75 * smoothstep(0.12, 0.35, hair.g))) * det);   // single hairs, and skin between them
   float thin = smoothstep(0.0, 0.45, hairAmt); hm *= 1.0 - (1.0 - thin) * smoothstep(0.05, 0.085, f.y + 0.02 * cos(th));
-  vec3 hc = hair * mix(0.9, mix(0.55, 1.35, st), det * 0.9); hc *= mix(0.72, 1.0, smoothstep(0.0, 0.02, hl));
+  vec3 hc = hair * mix(0.9, mix(0.5, 1.45, st), det * 0.9); hc = mix(mix(c, hc, 0.72), hc, smoothstep(0.0, 0.022, hl)); hc = mix(hc, vec3(0.42, 0.40, 0.38), (1.0 - smoothstep(0.0, 0.04, hl)) * step(0.55, fract(id * 0.23)) * (1.0 - kid) * (1.0 - fem) * 0.35 * smoothstep(0.5, 1.2, abs(th)) * step(0.55, fine));   // it thins toward the skin; some grey at the temples
   c = mix(c, hc, hm); rough = mix(rough, 0.74, hm); gHair = hm * det;
   // the beard: stubble to full, its edge in single hairs
   if (beard > 0.01) {
@@ -237,6 +243,7 @@ float foldH(vec3 o, float seed) {   // 0 in the valleys, 1 on the ridges
 const FRAG_FOLD_NORMAL = /* glsl */`
 #include <normal_fragment_maps>
 if (gHair > 0.01) { vec3 t = normalize(cross(normal, vec3(0.0, 1.0, 0.13))); float th = atan(vFeat.x, vFeat.z), n = strands(vFeat, th); normal = normalize(normal + t * (n - 0.5) * 0.9 * gHair); }
+if (vMisc.x > 10.5 && gHair < 0.4) { float px = length(fwidth(vFeat)) + 1e-6, k = (1.0 - smoothstep(0.0004, 0.0016, px)) * (1.0 - gEye); if (k > 0.0) { vec2 q = vFeat.xy * 420.0 + vFeat.z * 260.0, e = vec2(0.35, 0.0); float h0 = vn(q) + 0.5 * vn(q * 2.6); vec2 g = vec2(vn(q + e.xy) + 0.5 * vn((q + e.xy) * 2.6) - h0, vn(q + e.yx) + 0.5 * vn((q + e.yx) * 2.6) - h0); vec3 t = normalize(cross(normal, vec3(0.0, 1.0, 0.13))); normal = normalize(normal + (t * g.x + cross(t, normal) * g.y) * 0.22 * k); } }
 { float nv = abs(dot(normal, normalize(vViewPosition))); gKeep = smoothstep(0.02, 0.35, nv);   // where a surface turns away: no folds and little sheen, or it is all specks
   if (gFold >= 0.0) { vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); det *= float(gl_FrontFacing) * 2.0 - 1.0;
     vec3 e = vec3(0.004, 0.0, 0.0), gr = (vec3(foldH(gCl + e, gSeed), foldH(gCl + e.yxz, gSeed), foldH(gCl + e.yzx, gSeed)) - gFold) * (0.011 * gAmp / e.x);
@@ -290,7 +297,7 @@ export function peopleMaterial(far = false, shared = null, { folds = false } = {
   reflectedLight.indirectDiffuse += amb / (1.0 + 0.65 * amb) * vMisc.w * vMisc.y * (0.034 + 0.16 * rim) * (0.45 + 0.7 * max(0.0, dot(normal, vec3(0.42, 0.62, 0.66)))) * (gFold < 0.0 ? 1.0 : mix(0.3, 1.6, smoothstep(0.1, 0.75, gFold))); }`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v3' : 'people-v3') + (folds ? 'f' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v4' : 'people-v4') + (folds ? 'f' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }

@@ -16,3 +16,13 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T08:20,after-1d7ce4e,1,after,seated-bowing,today,4.0,4.5,100,claude-opus-5-6,rebuild,code,,angular hips; tent-like chador
 2026-12-23T08:20,after-1d7ce4e,1,after,crowd,today,5.5,5.5,100,claude-opus-5-6,rebuild,code,,same folds repeat; sitters are mounds
 2026-12-23T08:20,after-1d7ce4e,1,after,sasanian-dress,270 AD,4,4.5,100,claude-opus-5-6,new,code,,tunics are stiff barrels; belt tails float
+2026-12-23T13:30,after-15671f4,3,before,face,today,5.0,5.0,100,claude-opus-5-6,none,code,,waxy and nearly the same features on everyone
+2026-12-23T13:30,after-15671f4,3,before,hair-beard,today,4.5,4.5,100,claude-opus-5-6,none,code,,a straight bowl-cut fringe on all younger men
+2026-12-23T13:30,after-15671f4,3,before,chador,today,5.0,5.0,100,claude-opus-5-6,none,code,,glossy like satin or leather up close
+2026-12-23T13:30,after-15671f4,3,before,scarf,today,5.0,5.0,100,claude-opus-5-6,none,code,,
+2026-12-23T13:30,after-15671f4,3,before,clothes,today,4.5,5.0,100,claude-opus-5-6,none,code,,sleeves join like separate tubes
+2026-12-23T13:30,after-c2b291d,3,after,face,today,5.0,5.0,100,claude-opus-5-6,refine,code,,waxy; women look masculine (softened after this score)
+2026-12-23T13:30,after-c2b291d,3,after,hair-beard,today,5.5,5.5,100,claude-opus-5-6,refine,code,,blotchy line on grey hair (mended after this score)
+2026-12-23T13:30,after-c2b291d,3,after,chador,today,5.0,5.5,100,claude-opus-5-6,refine,code,,hands that hold it are mittens
+2026-12-23T13:30,after-c2b291d,3,after,scarf,today,5.0,5.0,100,claude-opus-5-6,refine,code,,
+2026-12-23T13:30,after-c2b291d,3,after,clothes,today,4.5,5.0,100,claude-opus-5-6,refine,code,,smudgy dark patches on the manteau

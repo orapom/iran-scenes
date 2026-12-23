@@ -86,7 +86,7 @@ export function makePeople(opts = {}) {
       acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
       beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
       hairAmt: b.sex === 'm' && b.age !== 'child' ? (old ? 0.15 + R() * 0.6 : R() < 0.2 ? 0.45 + R() * 0.4 : 1) : 1,
-      print: c.print ? [0, 1].map((i) => { const L = c.print[i ? 'acc' : 'top'] || [0]; return L[Math.floor(hash(recs.length * 3.7 + i * 5 + o.seed) * L.length)]; }) : null, rough: /chador/i.test(of) && !/White/.test(of) ? 0.58 : 0.86, eye: R(),
+      print: c.print ? [0, 1].map((i) => { const L = c.print[i ? 'acc' : 'top'] || [0]; return L[Math.floor(hash(recs.length * 3.7 + i * 5 + o.seed) * L.length)]; }) : null, rough: /chador/i.test(of) && !/White/.test(of) ? 0.66 + 0.27 * hash(recs.length * 2.3 + o.seed * 1.9) : 0.86   /* crepe is dull, satin shines */, eye: R(),
     };
   };
   const person = (p) => {
