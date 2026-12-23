@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, last step: best photos of every text, and the true grounds of the front's writing
+- **Reviewed by:** one who knows the shrine: the texts are not good and do not resemble the originals. The words are read and checked; the hand is not yet the original's. No more bands or names are made with a font.
+- **Photos:** every text's best photo at full size, laid flat with its scale (NOTES.md, "Best photos of the texts"; `letters/flats.py`). Two photos held until now as previews of 1920 px are 6000 px wide: c2018 shows the whole front band crisply, c2015-masjed the east minaret's band from about verse 5 to 8, which had been reckoned, not seen.
+- **Grounds after c2018, beside it at the same size:** side panels with their cusped field, gold edge, blue-grey scrolls and pale border (they were plain hexagons); the middle panel's fine teal spirals and slate border; the medallions' cusped outline with a gold edge.
+- **Left, worst first:** all lettering to be drawn anew stroke by stroke after the flat photos, with the shared library's coming method; the minarets' crest and vine beside the flat pictures; grounds of the east face and halls; then the list of the entries below.
+
 ## 2026-12-23: pass 10, closing: the porch's wall, closer names, brushed steel
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-fifth-step-orchestrator.md`, points 1 and 2, and its word on the coolers' steel).
 - **1 Dark blotches behind the porch's arches:** two causes: thin brass (chains, lamp frames) cast smeared shadows there, and the wall's tiles differed too much in tone. Both mended.
@@ -24,14 +30,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Notes:** a table of every flag, banner, string and cloth seen on the photos, for the shared flags and cloth.
 - **Left:** as in the entry below.
 
-## 2026-12-23: pass 10, fourth step: the long bands of writing as the originals have them, piece by piece
+## 2026-12-23: pass 10, fourth step: the long bands: words at their places on the photos (the hand not yet the original's)
 - **Reviewed by:** an independent worker who was not told the texts read every band back from pictures, three times (`reviews/2026-12-23-pass10-read-back.md`); the orchestrator's reviews of the second and third step. The builder looked at each band beside its photo.
 - **How:** the photos' originals (up to 8320 px) were laid flat, round the shaft for the minarets, straight for the walls, and the place of each word, on the finest ones of each joined piece of a word, read off (`letters/lay.py`). The words stand there in the shared thuluth of `src/lib/script/`. `letters/bake-bands.py` adds what these originals do: uprights of the lower words run on to the upper edge across the words above, never through a dot, a hamza or the name «الله»; every vowel sign is set nearest its own letter or left out.
 - **Minarets, upper band:** sura 99, with the crest of gold palmettes and scrolls (points 1 and 2 of the second step's review), and new strips of vine with white buds over and under it (point 3). The band was a sixth too high; mended by the shaft's width. **Lower band:** sura 97 from bl18, with everything round it: brick, vine, yellow roll, a strip of small white flowers.
 - **Front:** the Verse of Light with all 56 words in their places, spelled as there («السموات», «كمشكوة»), larger and denser (point 4); suras 105 and 89 in fields with pointed ends. **East face and halls:** sura 76 stacked three deep as on c2017-4. The three small panels too.
 - **Mended:** the halls' buttresses carried a cut-off piece of the Verse of Light; now plain scrolls.
 - **Third step's review:** coolers of brushed steel, a round-edged tray, the drain at the back; plain ground in the tent; the box and the page now tell the date of 923 AH with the same care. The coolers' place is confirmed on site.
-- **What was done differently:** reading places off a flattened photo first and only then drawing. The band looks like the original at a glance, which set type on levels never did.
+- **What was done differently:** reading places off a flattened photo first and only then drawing. **Judged since by one who knows the shrine: the writing does not look like the original's.** It is a font's letters at the original's places.
 - **Left:** names on the front's piers, zarih's band, roof greeting and signs still in set type; nine names, three long panels, the west face, the west minaret's lower band and the frieze under the dome unread; awnings, tent cloth and flags wait for the shared cloth; the shared cars (`src/lib/cars.js`) to be tried; seminary's cells.
 
 ## 2026-12-23: pass 10, third step: the Fatimiyya tent, two water coolers, lighter daylight in the east court

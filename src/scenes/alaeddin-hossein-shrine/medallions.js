@@ -23,10 +23,10 @@ export const meta = {
 const STRIPS = [
   [-2.98, [0.225, 0.29], [0.235, 0.16], '#22263a', ['adal', 'muhammad', 'athar', 'fatima', null, 'husayn', null]],
   [2.98, [0.225, 0.29], [0.235, 0.16], '#1f5c4e', ['ahkam', 'allah', 'asdaq', 'ali', 'ahsan', 'hasan', 'asma']],
-  [-6.76, [0.25, 0.31], [0.255, 0.18], '#28564e', ['uyub', 'sajjad', 'ghaffar', 'sadiq', 'muqallib', 'riza', 'hadi']],
-  [6.76, [0.25, 0.31], [0.255, 0.18], '#28564e', ['allam', 'baqir', 'kashif', 'kazim', 'munavvir', 'baqir', 'hujja']],
-  [-10.62, [0.215, 0.29], [0.24, 0.155], '#3b3c8c', ['qadim', 'sattar', 'kathir', null, 'sharif', 'fattah', null]],
-  [10.62, [0.215, 0.29], [0.24, 0.155], '#33306e', ['daim', null, 'vasi', null, 'badi', 'bala', 'jamil']],
+  [-6.76, [0.25, 0.31], [0.255, 0.18], '#163f35', ['uyub', 'sajjad', 'ghaffar', 'sadiq', 'muqallib', 'riza', 'hadi']],
+  [6.76, [0.25, 0.31], [0.255, 0.18], '#163f35', ['allam', 'baqir', 'kashif', 'kazim', 'munavvir', 'baqir', 'hujja']],
+  [-10.62, [0.215, 0.29], [0.24, 0.155], '#2c2280', ['qadim', 'sattar', 'kathir', null, 'sharif', 'fattah', null]],
+  [10.62, [0.215, 0.29], [0.24, 0.155], '#2a2070', ['daim', null, 'vasi', null, 'badi', 'bala', 'jamil']],
 ];
 const CELLS = []; STRIPS.forEach(([, T, W, col, L], s) => L.forEach((n, i) => { const low = i % 2 === 1, k = n ? n + s : `plain${s}${low ? 'l' : 't'}`; if (!CELLS.some((c) => c.k === k)) CELLS.push({ k, n, low, col, half: low ? W : T }); }));
 CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] });
@@ -34,8 +34,9 @@ const NX = 7, NY = Math.ceil(CELLS.length / NX);
 export function medallionSheet(k = 1) {
   const s = Math.round(320 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0';
   CELLS.forEach(({ n, low, col, half }, i) => { const cx = (i % NX + 0.5) * s, cy = (Math.floor(i / NX) + 0.5) * s, H = s * 0.47;
-    // the dark field: a lozenge with a stepped, toothed edge
-    g.fillStyle = col; g.beginPath(); for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), p = low ? 1.75 : 1.6, r = Math.pow(Math.pow(Math.abs(C), p) + Math.pow(Math.abs(S), p), -1 / p) * (a % 4 === 0 ? 1 : a % 2 ? 0.93 : 0.86); g.lineTo(cx + C * r * H, cy + S * r * H); } g.fill();
+    // the dark field: cusped, pointed above and below, with a gold edge (c2018 at 6000 px)
+    const Q = low ? [[0, 1], [0.2, 0.72, 0.36, 0.72], [0.42, 0.52, 0.62, 0.54], [0.8, 0.5, 0.8, 0.3], [0.94, 0.24, 1, 0]] : [[0, 1], [0.1, 0.8, 0.3, 0.76], [0.42, 0.74, 0.44, 0.58], [0.72, 0.6, 0.74, 0.4], [0.94, 0.36, 0.86, 0.17], [0.97, 0.1, 1, 0]], F = new Path2D(), at = (u, v, sx, sy) => [cx + u * sx * H, cy - v * sy * H];
+    F.moveTo(...at(0, 1, 1, 1)); for (const [sx, sy, back] of [[1, 1, 0], [1, -1, 1], [-1, -1, 0], [-1, 1, 1]]) { const L = back ? [...Q].reverse() : Q; for (let i = 1; i < L.length; i++) { const c = back ? L[i - 1] : L[i], e = L[i], p = e.length > 2 ? e.slice(2) : e; F.quadraticCurveTo(...at(c[0], c[1], sx, sy), ...at(p[0], p[1], sx, sy)); } } F.closePath(); g.fillStyle = col; g.fill(F); g.strokeStyle = '#94822c'; g.lineWidth = s * 0.018; g.lineJoin = 'round'; g.stroke(F);
     if (!n) { const P = tilePainter({ W: s, H: s, w: 1, h: 1, seed: i }); khatai(P, P.rect(0, 0, 1, 1), { ground: col, stem: '#d9d8c8', leaves: ['#d9d8c8', '#9fb0a8'], flowers: [['#e6e2d0', col, '#c9a04a']], rad: [0.05, 0.13], f: 0.028, w: 0.016, gap: 0.12, seed: 30 + i, sym: 'xy', grid: false, pts: Array.from({ length: 60 }, (_, j) => { const t = j / 60 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), q = Math.pow(Math.pow(Math.abs(C), 1.7) + Math.pow(Math.abs(S), 1.7), -1 / 1.7) * 0.36; return [0.5 + C * q, 0.5 + S * q]; }) }); g.drawImage(P.cv, cx - s / 2, cy - s / 2); return; }   // not read: fine scrolls, each its own
     const l = LETTERS.LINES[n], sx = s / 2 / half[0], sy = s / 2 / half[1]; g.save(); g.translate(cx - l.w / 2 * sx, cy - l.h / 2 * sy); g.scale(sx, sy); draw(g, LETTERS, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.005] }); g.restore(); });
   return tex(c, false);

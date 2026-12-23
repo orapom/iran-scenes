@@ -230,6 +230,7 @@ samanu-10); clipped balls in stone urns along the front (c2017-1). Species judge
 
 ## Inscriptions
 Every text of the place that is known of. Quran: compared by machine, word for word, with the Tanzil text in the plain spelling (alquran.cloud, edition quran-simple-clean), 23 Dec 2026: suras 76, 89, 97, 99, 105 and 24:35, no difference.
+**State (owner, 23 Dec 2026): the words are read and checked, the hand is not yet the original's.** The letters are a font's set at the original's places: too small, stiff, far apart. They are to be drawn anew, stroke by stroke, after the flat pictures below.
 "Ours" says what is not the original's. From pass 10's fourth step the long bands (minarets, front, east face, halls) and the three panels of the east face stand in the shared thuluth hand (`src/lib/script/`), each word or joined piece of a word
 where the photo has it, uprights crossing the words above as there; vowel signs where they find a place by their own letter, the others left out. The strokes are this hand's, not the writer's; its letters are broader, so words are drawn a little
 narrower and a few stand up to 0.13 m from their place. All other texts are still set type (Amiri, Noto Nastaliq).
@@ -265,6 +266,35 @@ narrower and a few stand up to 0.13 m from their place. All other texts are stil
 Not read, so plain ornament: six names of the front's strips, three of its four long panels and the discs of its outer columns; the shields in the corners of the side faces; inside, the frieze under the dome, the band in the south hall, the great iwan's band, the framed prayers.
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome, sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
 Searches of 23 Dec 2026 for closer pictures of the texts, the west face, the minarets' bands and the north hall (Persian, the shrine's name with كتيبه، مناره، گنبد، سوره قدر، زلزال، خوشنويس; شبستان جديد, شبستان شمالي, نماز, گزارش تصويري): nothing that was not here already. Originals of bl06, bl12, bl16, bl17, bl18, bl20, c2015-minaret, c2017-1, c2017-4, mh-04 fetched again at full size and straightened.
+
+## Best photos of the texts
+Each at the photo's full size, laid flat by `src/scenes/alaeddin-hossein-shrine/letters/flats.py` into `refs/flat/` (never committed; originals in `refs/orig/`). Scale: real pixels of the photo a metre at the middle, along / up. A shaft is usable to about 60 degrees from its middle.
+| Text | Flat picture | Scale | What it shows, and its faults |
+|---|---|---|---|
+| Front, middle panel | **front-nur-c2018** | 190 / 202 | **the best**: whole line, night, crisp strokes with their pen ends, every vowel and filling mark; right third a little darker and smaller (125 px high). At the far left a small signature, not drawn and not copied here |
+| | front-nur-c2017-1 | 150 / 169 | whole line, dull rain light, smeared by the phone; good for colours by day |
+| Front, left panel (105) | **front-fil-c2018** | 229 / 226 | whole panel; a yellow lens spot over «يجعل كيدهم» and near it |
+| Front, right panel (89:27-30) | front-fajr-c2018 | 129 / 170 | whole panel, reddish, small; to be used with the next |
+| | front-fajr-c2017-1 | 137 / 141 | whole panel, by day |
+| West minaret, upper band (99) | **minaret-up-west-c2015-minaret** | 212 / 203 | from «خرجت» (verse 2) to «ليروا» (verse 6); evening sun left, shade right; crest and vine clear |
+| East minaret, upper band (99) | **minaret-up-east-c2015-masjed** | 131 / 112 | **new:** from about «أوحى لها يومئذ» (verses 5, 6) to «ومن يعمل» (verse 8), sunlit, crest in gold |
+| | minaret-up-east-c2017-4 | 257 / 213 | **new:** from about «زلزالها» (verse 1) to «تحدث أخبا» (verse 4); against the light, smeared by the phone |
+| East minaret, lower band (97) | minaret-low-east-bl18 | 118 | from «أنزلناه» to about «تنزل»; the best for reading, few pixels |
+| | minaret-low-east-c2017-4 | 277 / 253 | nearly the same stretch, larger, but strokes smeared to slants: for uprights and spacing only |
+| West minaret, lower band | - | - | bl20 only, 150 px for the whole width: not legible |
+| Pier strips, names | **pier-1-c2018, pier-2-c2018** | 210-236 | the upper three to four names of the two left strips, crisp, with the medallions' true edge. The right strips on the same photo are about 140 px wide |
+| | pier-1 to pier-6-c2017-1 | 162 / 150 | all six strips; a rail hides the fourth names, a stand's frame some of strips 3 and 4 |
+| East face, long band (76) | **east-insan-c2017-4** | 227 / 206 | whole line, even light |
+| Halls' south face, long band (76) | halls-insan-c2017-4 | 186 along | left half legible; to the right glare over the tiles, the last fifth white |
+| Halls' panels over the windows | halls-panel-corner-c2017-4 | 215 / 241 | dense strokes, not read |
+| Roof greeting | **roof-greeting-c2015-minaret** | 186 / 185 | all of it, sharp, the red letters' edges and frame too |
+| Zarih, blue band | **zarih-south-bl17** | about 710 | south side, left half sharp, a frame hides the middle; scale from the band's height |
+| | zarih-north-bl12 | about 255 | north side, soft |
+| Zarih's flowers, doors | bl17, bl19 (not flat) | - | 1800 x 4000 and 3000 x 4000 px |
+
+**What the new pictures change:** of sura 99 the stretch from about «زلزالها» (verse 1) to «ومن يعمل» (verse 8) can now be seen, on two photos of the east minaret beside the one of the west; only the beginning and the end are still reckoned. The bands live today were placed before these were found.
+**Searches of 23 Dec 2026, 19:40** (Persian and English: inscriptions, tile and calligrapher, photo series, close-ups on photo sites, drone films, west face): general pages only, no new close-up. What helped was fetching the full size of photos we had as previews: c2018 and c2015-masjed are 6000 px wide, not 1920.
+Not found on any photo near enough: west face, west minaret's lower band, frieze under the dome, the great iwan's band.
 
 ## Flags and banners
 What the photos show, for the shared cloth and flags (`src/lib/cloth.js`, `src/lib/flags/`). Sizes C, from the minarets' distance (28.1 m) or the dome's breadth, drawn nearer for things in the court.

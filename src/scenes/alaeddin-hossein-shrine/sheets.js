@@ -7,7 +7,6 @@ import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
 import { COL, starLattice } from './sheet-front.js';
-import { khatai } from './khatai.js';
 import { GLYPHS, TEXTS } from './letters/paths.js';
 
 export const tex = (cv, rep = true) => { const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; if (rep) t.wrapS = t.wrapT = RepeatWrapping; return t; };
@@ -26,13 +25,20 @@ export const BANDS = { nur: [0, 1, 0.5, 1, 14.6, 0.85], fil: [0, 5.35 / 14.6, 0,
 export function bandSheet(k = 1) {
   const W = Math.round(6144 * k), px = W / 14.6, h = Math.round(0.85 * px), [c, g] = canvas(W, h * 2), navy = '#232a5e', ink = '#f1eee4';
   const words = (t, x, y, w) => { const l = LETTERS.LINES[t]; g.save(); g.translate(x + (w - l.w * px) / 2, y + (h - l.h * px) / 2); g.scale(px, px); draw(g, LETTERS, t, 0, 0, l.w, l.h, { ink, signs: '#cfd0d2', edge: [navy, 0.006] }); g.restore(); };
-  const frame = (x, y, w, col) => { g.strokeStyle = col; g.lineWidth = h * 0.08; g.strokeRect(x + h * 0.04, y + h * 0.04, w - h * 0.08, h * 0.92); g.strokeStyle = ink; g.lineWidth = Math.max(1, h * 0.012); g.strokeRect(x + h * 0.088, y + h * 0.088, w - h * 0.176, h * 0.824); };
-  { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); khatai(P, P.rect(0, 0, W / h, 1), { ground: navy, stem: '#7d7f94', leaves: ['#6f7fae', '#8d875f'], flowers: [['#6f7fae', '#b8923e', '#8a3f4a'], ['#a8965f', '#6f7fae', '#8a3f4a']], rad: [0.1, 0.3], f: 0.05, w: 0.018, gap: 0.16, grid: false, seed: 5, sym: 'x' }); g.drawImage(P.cv, 0, 0); }
-  g.fillStyle = 'rgba(31,34,80,0.72)'; g.fillRect(0, 0, W, h); words('nur', 0, 0, W); frame(0, 0, W, COL.turqD);
-  for (const t of ['fil', 'fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: COL.turqD, line: '#cfe3dc', cols: ['#4a62a6', '#d8a640', '#4a62a6'], rep: 0.45, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
-    // the violet field with pointed ends, a pale line between its two levels (on the right panel that line is the tail of the last yeh)
-    g.beginPath(); [[0.062, 0.5], [0.096, 0.1], [0.904, 0.1], [0.938, 0.5], [0.904, 0.9], [0.096, 0.9]].forEach(([u, v], j) => (j ? g.lineTo(x + u * w, y + v * h) : g.moveTo(x + u * w, y + v * h))); g.closePath(); g.fillStyle = navy; g.fill(); g.strokeStyle = COL.rust; g.lineWidth = Math.max(1, h * 0.012); g.stroke();
-    if (t === 'fil') { g.fillStyle = ink; g.fillRect(x + w * 0.07, y + h * 0.488, w * 0.86, h * 0.016); } words(t, x, y, w); frame(x, y, w, '#9a9a94'); }
+  // the fields and borders after c2018 at 6000 px, laid flat (letters/flats.py): fine teal spirals on near-black navy; a slate-blue border with a dark chain; on the side
+  // panels a cusped field with a gold edge on blue-grey scrolls, a thin gold line round it, a pale border with small brown palmettes
+  const chain = (x, y, w, bg, dark, gap) => { const t = h * 0.075, R = (p, q, r, v) => { g.fillStyle = bg; g.fillRect(p, q, r, v); }; R(x, y, w, t); R(x, y + h - t, w, t); R(x, y, t, h); R(x + w - t, y, t, h); g.fillStyle = dark; const mark = (cx, cy, e) => { g.beginPath(); g.moveTo(cx - t * 0.55, cy); g.quadraticCurveTo(cx - t * 0.2, cy - t * 0.42 * e, cx, cy - t * 0.1 * e); g.quadraticCurveTo(cx + t * 0.2, cy - t * 0.42 * e, cx + t * 0.55, cy); g.quadraticCurveTo(cx, cy + t * 0.3 * e, cx - t * 0.55, cy); g.fill(); }; const n = Math.round(w / (gap * h)); for (let i = 0; i < n; i++) for (const [cy, e] of [[y + t * 0.5, 1], [y + h - t * 0.5, -1]]) mark(x + (i + 0.5) * w / n, cy, e); for (let i = 1; i < 5; i++) for (const cx of [x + t * 0.5, x + w - t * 0.5]) mark(cx, y + i * h / 5, 1); };
+  const line1 = (x, y, w, d, col, t) => { g.strokeStyle = col; g.lineWidth = Math.max(1, h * t); g.strokeRect(x + h * d, y + h * d, w - 2 * h * d, h * (1 - 2 * d)); };
+  { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, W / h, 1), { ground: '#14142c', line: '#2c6f7c', cols: ['#2c6f7c', '#5d5638', '#3a4a86'], rep: 0.26, weight: 0.7, grid: false }); g.drawImage(P.cv, 0, 0); }
+  words('nur', 0, 0, W); chain(0, 0, W, '#46616f', '#232d42', 0.2); line1(0, 0, W, 0.088, ink, 0.014);
+  // half of the cusped field, from its point to where the edge runs straight: [u, v] from the panel's end, v from the middle
+  const CUSP = [[0.082, 0], [0.094, 0.03, 0.098, 0.07], [0.108, 0.1, 0.116, 0.1], [0.118, 0.17, 0.127, 0.2], [0.138, 0.23, 0.144, 0.225], [0.148, 0.31, 0.158, 0.345], [0.168, 0.4, 0.186, 0.41]];
+  for (const t of ['fil', 'fajr']) { const x = Math.round(BANDS[t][0] * W), y = h, w = Math.round(5.35 * px), P = tilePainter({ W: w, H: h, w: w / h, h: 1, seed: 5 }); arab(P, P.rect(0, 0, w / h, 1), { ground: '#2d4657', line: '#93a9b4', cols: ['#aebcc2', '#587f94', '#8a7a3c'], rep: 0.36, weight: 0.8, grid: false }); g.drawImage(P.cv, x, y);
+    // two pairs of white leaves at either end
+    g.fillStyle = '#cfcfc6'; for (const e of [0.052, 0.948]) for (const v of [0.24, 0.76]) for (const q of [-1, 1]) { g.beginPath(); g.ellipse(x + e * w + q * h * 0.06, y + v * h, h * 0.055, h * 0.018, q * 0.25, 0, 7); g.fill(); }
+    const X = (u) => x + u * w, Y = (v) => y + (0.5 + v) * h, F = new Path2D(); F.moveTo(X(CUSP[0][0]), Y(0)); for (const [a, p, c, d] of CUSP.slice(1)) F.quadraticCurveTo(X(a), Y(-d), X(c), Y(-d)), void p; { const R = [...CUSP].reverse(); F.lineTo(X(1 - R[0][2]), Y(-R[0][3])); for (let i = 1; i < R.length; i++) { const k = R[i - 1], n = R[i], [u, v] = n.length > 2 ? [n[2], n[3]] : n; F.quadraticCurveTo(X(1 - k[0]), Y(-k[3]), X(1 - u), Y(-v)); } for (let i = 1; i < CUSP.length; i++) { const [a, , c, d] = CUSP[i]; F.quadraticCurveTo(X(1 - a), Y(d), X(1 - c), Y(d)); } F.lineTo(X(R[0][2]), Y(R[0][3])); for (let i = 1; i < R.length; i++) { const k = R[i - 1], n = R[i], [u, v] = n.length > 2 ? [n[2], n[3]] : n; F.quadraticCurveTo(X(k[0]), Y(k[3]), X(u), Y(v)); } F.closePath(); }
+    g.fillStyle = '#19183a'; g.fill(F); g.strokeStyle = '#9a7c2a'; g.lineWidth = Math.max(1.5, h * 0.022); g.lineJoin = 'round'; g.stroke(F);
+    if (t === 'fil') { g.fillStyle = ink; g.fillRect(X(0.098), Y(-0.014), w * 0.79, h * 0.018); } words(t, x, y, w); chain(x, y, w, '#8f8c92', '#4c3a3e', 0.28); line1(x, y, w, 0.082, '#a98a34', 0.014); }
   return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
