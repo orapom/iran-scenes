@@ -1,1 +1,16 @@
 time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T03:38,b2e4386,1,after,whole,today,5,6,65,claude-opus-5-6,new,code,0,bare smooth ground without scrub scarps or gullies
+2026-12-23T03:38,b2e4386,1,after,remains,today,5,6,75,claude-opus-5-6,new,code,0,thick walls south of the hall and bases that the satellite view does not show
+2026-12-23T03:38,b2e4386,1,after,bull-capital,today,5.5,6,85,claude-opus-5-6,new,code,0,broken neck and saddle have the wrong shape and no cracks
+2026-12-23T03:38,b2e4386,1,after,castle,today,5,5.5,60,claude-opus-5-6,new,code,0,brick reads as planks on a flat face without bands or window depth
+2026-12-23T03:38,b2e4386,1,after,land-and-town,today,4,4.5,45,claude-opus-5-6,new,code,0,scrub scarps and gullies missing and grass is flat repeating paint
+2026-12-23T03:38,b2e4386,1,after,royal-city-dig,today,4,4.5,40,claude-opus-5-6,new,code,0,house walls bend up the bank and the great cut has no upright face
+2026-12-23T03:38,b2e4386,1,after,whole,complete,5,5.5,60,claude-opus-5-6,new,code,0,very large blank plaster walls look like a model
+2026-12-23T03:38,b2e4386,1,after,apadana-outside,complete,5.5,6,75,claude-opus-5-6,new,code,0,smooth and fluted shafts side by side and capitals unreadable from the opening view
+2026-12-23T03:38,b2e4386,1,after,apadana-hall,complete,5,6,75,claude-opus-5-6,new,code,0,dim even brown by day without light from the doors
+2026-12-23T03:38,b2e4386,1,after,residence,complete,4,5.5,55,claude-opus-5-6,new,code,0,rooms are nearly empty blank boxes
+2026-12-23T03:38,b2e4386,1,after,friezes,complete,6,5.5,60,claude-opus-5-6,new,code,0,flat pictures without relief and smeared faces
+2026-12-23T03:38,b2e4386,1,after,gate-and-statue,complete,5,5.5,65,claude-opus-5-6,new,code,0,statue has scale-like robe and blank face
+2026-12-23T03:38,b2e4386,1,after,platform-and-city,complete,4,4.5,40,claude-opus-5-6,new,code,0,bare brown platform top and no Acropolis terrace
+2026-12-23T03:38,b2e4386,1,after,furniture,complete,4.5,4.5,40,claude-opus-5-6,new,code,0,plain board throne under a stiff box canopy
+2026-12-23T03:38,b2e4386,1,after,people,complete,4,3.5,35,claude-opus-5-6,new,code,0,plain shirts and turbans instead of Persian court dress

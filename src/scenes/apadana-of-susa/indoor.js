@@ -17,6 +17,8 @@ export function* lightField(u, lamps, bright = {}) {
       if (ch < 200) break; }
   };
   for (let k = 0; k < N; k++) if (!roof[k] && !wall[k]) dist[k] = 0;
+  // the open porticoes are nearly as bright as the sky, so their doors throw daylight into the hall
+  for (const [g, a, b, c, e] of ROOFS) if (g.startsWith('port')) each(a, b, c, e, (k) => { if (!wall[k]) dist[k] = 1.5; });
   spread(dist, 30); yield;
   const lamp = new Float32Array(N), near = new Float32Array(N);
   // each lamp fills its own room: a small walked neighbourhood
@@ -26,7 +28,7 @@ export function* lightField(u, lamps, bright = {}) {
   }
   yield;
   const out = new Uint8Array(N * 4);
-  for (let k = 0; k < N; k++) { let v = roof[k] ? Math.max(low[k], 0.15 + 0.7 * Math.exp(-dist[k] / 7)) : 1; if (wall[k] && roof[k]) { let m = 0; for (const o of [1, -1, W, -W, 2, -2, 2 * W, -2 * W]) { const t = k + o; if (t > 0 && t < N && !wall[t] && roof[t]) m = Math.max(m, Math.max(low[t], 0.15 + 0.7 * Math.exp(-dist[t] / 7))); } v = m || v; } out[k * 4] = v * 255; out[k * 4 + 1] = roof[k] / 40 * 255; out[k * 4 + 2] = Math.min(1, Math.sqrt(lamp[k] * 0.5)) * 255; out[k * 4 + 3] = 255; }
+  for (let k = 0; k < N; k++) { let v = roof[k] ? Math.min(0.92, low[k] * 0.8 + 0.17 + 0.8 * Math.exp(-dist[k] / 6)) : 1; if (wall[k] && roof[k]) { let m = 0; for (const o of [1, -1, W, -W, 2, -2, 2 * W, -2 * W]) { const t = k + o; if (t > 0 && t < N && !wall[t] && roof[t]) m = Math.max(m, Math.min(0.92, low[t] * 0.8 + 0.17 + 0.8 * Math.exp(-dist[t] / 6))); } v = m || v; } out[k * 4] = v * 255; out[k * 4 + 1] = roof[k] / 40 * 255; out[k * 4 + 2] = Math.min(1, Math.sqrt(lamp[k] * 0.5)) * 255; out[k * 4 + 3] = 255; }
   const t = new DataTexture(out, W, D, RGBAFormat, UnsignedByteType); t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true;
   u.uField.value = t; u.uBox.value = [x0, z0, 1 / w, 1 / d]; return t;
 }

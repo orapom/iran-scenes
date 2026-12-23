@@ -101,6 +101,11 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 
 <a id="land"></a>
 ## Land
+- **Depth of the Royal City pit.** On the satellite view the shelter roofs (about 6.6 m up) throw shadows of about 5.5 m, and the
+  pit's south-east face throws one of 14 to 17 m, so the face is roughly 15 m high, within a few metres. The scene has 12 to 14 m.
+- **North edge of the hall's platform:** its shadow is 4 to 5 m long, so the drop is about 5 m; the scene has about 4 m.
+- **Round the hall** the satellite view shows thin lines and trodden bands, not the plan's thick walls, and 32 of the 36 bases;
+  `stumps.js` (`SEEN`) and `remains.js` (`HALL`) follow what is seen, base by base.
 
 | Fact | Value | Source |
 |---|---|---|
@@ -122,6 +127,9 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Species | eucalyptus, tamarisk, konar, cypress, date palm | photos; planting in 500 BC inferred |
 
 <a id="furniture"></a>
+Thickets round the palace (`scrub.js`): twelve outlines read off the satellite view, good to about 5 m. Densest north and east of
+the hall, thin on the west flank; which shrubs they are is not known, so they stand as one low grey-green kind.
+
 ## Furnishings
 
 | Fact | Value | Source |
@@ -141,7 +149,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 
 | Fact | Value | Source |
 |---|---|---|
-| Dress | long robes of the shared library stand in for court dress | README.md |
+| Dress | pleated robe with wide sleeves, woven squares, roundel borders, twisted headband, bow and quiver (guards); fluted tiara (courtiers, assumed) | refs c028, c133 |
 
 <a id="angles"></a>
 ## Are the walls square?

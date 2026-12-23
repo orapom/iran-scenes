@@ -5,6 +5,7 @@ import { DEM } from './land-data.js';
 import { ROADS, RIVER } from './osm-data.js';
 import { TERRACE, COURTS, inside, edgeDist } from './plan.js';
 import { hash } from './tex.js';
+import { scrubAt } from './scrub.js';
 import { surf } from './materials.js';
 export const meta = { id: 'apadana-of-susa/land', name: { fa: 'تپه‌های شوش و دشت', en: 'The mounds of Susa and the plain' }, kind: 'terrain', place: 'apadana-of-susa', made: 'code', size: { w: 9000, d: 9000, h: 36 }, sources: ['NOTES.md#land', 'SOURCES.md#other-sources'], budget: { tris: 190000 } };
 
@@ -23,8 +24,12 @@ const FLAT = [[-146, 57], [-59, 53], [-58, -53], [57, -53], [58, 45], [103, 45],
 const PIT = [COURTS.west, COURTS.middle, [22, 74, 73, 128]];
 const castle = [-122, 338];
 // the great pit of the Royal City (its floor carries the houses, dig.js) and the narrower cuts north of it: a gentle bank on the north-west, a cliff on the south-east
-const DIGS = [[[[283, 166], [343, 109], [368, 116], [386, 120], [384, 139], [412, 152], [398, 170], [380, 154], [338, 190], [303, 229], [290, 229], [296, 200], [287, 184]], -4.6], [[[366, 60], [383, 60], [383, 112], [367, 116]], -9.5], [[[408, 118], [417, 118], [413, 150], [406, 148]], -3]];
+const DIGS = [[[[283, 166], [343, 109], [368, 116], [386, 120], [384, 139], [412, 152], [398, 170], [380, 154], [338, 190], [303, 229], [290, 229], [296, 200], [287, 184]], -11], [[[366, 60], [383, 60], [383, 112], [367, 116]], -9.5], [[[408, 118], [417, 118], [413, 150], [406, 148]], -3]];
 
+const RAMP = [288, 174];
+/** the floor of the great pit: its west end climbs, so that one can walk down into it */
+export const pitFloor = (x, z) => -11 + 10.2 * (1 - smooth(4, 38, Math.hypot(x - RAMP[0], z - RAMP[1]))) + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5;
+export const PIT_EDGE = DIGS[0][0], CUT_EDGES = [DIGS[1][0], DIGS[2][0]];
 function today(x, z) {
   const d = demAt(x, z), out = inside(FLAT, x, z) ? 0 : edgeDist(FLAT, x, z);
   const sx = demAt(x + 9, z) - d, sz = demAt(x, z + 9) - d, slope = Math.min(1, Math.hypot(sx, sz) / 5);
@@ -32,9 +37,9 @@ function today(x, z) {
   const l = Math.hypot(sx, sz) || 1, along = (x * sx + z * sz) / l, across = (x * -sz + z * sx) / l, g = Math.abs(vn(across * 0.11 + 7, along * 0.018, 5) - 0.5) * 2, rim = smooth(-13, -8, d);
   let h = d + (fbm2(x * 0.045, z * 0.045, 9) - 0.5) * (1.1 + 2.6 * slope) * rim - (1 - g) ** 2.2 * 3.4 * slope * rim;
   h = h * smooth(0, 16, out) + (fbm2(x * 0.09, z * 0.09, 3) - 0.5) * 0.24 * (1 - smooth(0, 16, out));
-  for (const [a, b, c, e] of PIT) { const q = Math.min(x - a, c - x, z - b, e - z); if (q > -0.5) h -= 1.15 * smooth(0, 2.6, q); }
-  if (x > 270 && x < 430 && z > 50 && z < 240) for (const [P, f] of DIGS) if (inside(P, x, z)) { const e = edgeDist(P, x, z), nw = (x - 283) * 0.69 + (z - 166) * 0.73 < 14, t = smooth(0, nw ? 9 : 2.6, e + (fbm2(x * 0.2, z * 0.2, 17) - 0.5) * 1.6); h += (Math.min(h, f + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5) - h) * t; }
-  if (out > 0 && ((z < -50 && x < 62) || (x < -54 && z < 58))) h -= 2.3 * smooth(0.3, 3.2, out) * (1 - smooth(10, 34, out));   // the excavated floor ends in a steep edge on the north and north-west
+  for (const [a, b, c, e] of PIT) { const q = Math.min(x - a, c - x, z - b, e - z); if (q > -0.5) h -= 1.7 * smooth(0, 2.6, q); }
+  if (x > 270 && x < 430 && z > 50 && z < 240) for (const [P, f] of DIGS) if (inside(P, x, z)) { const e = edgeDist(P, x, z), nw = (x - 283) * 0.69 + (z - 166) * 0.73 < 14, t = smooth(0, nw ? 5.5 : 2.6, e + (fbm2(x * 0.2, z * 0.2, 17) - 0.5) * 1.6); h += (Math.min(h, f < -10.5 ? pitFloor(x, z) : f + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5) - h) * t; }
+  if (out > 0 && ((z < -50 && x < 62) || (x < -54 && z < 58))) h -= 4.2 * smooth(0.3, 3.4, out) * (1 - smooth(14, 60, out));   // the excavated floor ends in a steep edge on the north and north-west
   const cd = Math.hypot((x - castle[0]) / 58, (z - castle[1]) / 66); if (cd < 1.3) h += (9.2 - h) * (1 - smooth(0.78, 1.3, cd));   // the castle's levelled hilltop
   return h;
 }
@@ -64,12 +69,14 @@ function green(x, z, h, era) {
   if (era === 'complete') return Math.max(0, Math.min(1, 0.55 + (n - 0.5) * 1.6 + (h < -12 ? 0.25 : -0.1)));
   let g = 0.44 + (n - 0.5) * 1.7 + (fbm2(x * 0.13, z * 0.13, 44) - 0.5) * 0.7; if (h < -9) g += 0.18; g += 0.34 * smooth(-54, -66, z) * smooth(-235, -215, z) * smooth(-212, -190, x) * smooth(150, 110, x);
   for (const [a, b, c, e] of PIT.slice(0, 2)) if (x > a && x < c && z > b && z < e) g += 0.45; const [a, b, c, e] = PIT[2]; if (x > a && x < c && z > b && z < e) g -= 0.5;
-  if (inside(FLAT, x, z)) g -= 0.10 + (Math.abs(x) > 29 || Math.abs(z) > 29 ? 0.12 : 0); return Math.max(0, Math.min(1, g));
+  if (inside(FLAT, x, z)) g += (Math.abs(x) > 1.8 || Math.abs(z) > 26 ? 0.02 : -0.4); return Math.max(0, Math.min(1, g));
 }
+/** the earth tracks over the mound: worn pale into the ground, no weeds on them */
+let TR = null; function trackDist(x, z) { if (x < -190 || x > 300 || z < 150 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of ROADS) if (onMound(l)) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
 export function* build(env) {
   const era = env.era, f = heightAt(era), G = new Group(); G.name = 'land';
   const X = axis(-160, era === 'complete' ? 300 : 420, 2.5, -5200, 5200), Z = axis(-150, 420, 2.5, -5200, 5200), nx = X.length, nz = Z.length, P = new Float32Array(nx * nz * 3), N = new Float32Array(nx * nz * 3), C = new Float32Array(nx * nz * 3).fill(1), M = new Float32Array(nx * nz * 4);
-  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
+  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; if (era !== 'complete') { const tr = 1 - smooth(1.2, 3.6, trackDist(x, z)); M[k * 4] *= 1 - tr; const q = 1 - 0.34 * scrubAt(x, z) * (1 - tr) + 0.14 * tr; C[k * 3] = q; C[k * 3 + 1] = q * 0.99; C[k * 3 + 2] = q * 0.94; } const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const l = Math.max(0, i - 1), r = Math.min(nx - 1, i + 1), u = Math.max(0, j - 1), d = Math.min(nz - 1, j + 1), ax = (P[(j * nx + r) * 3 + 1] - P[(j * nx + l) * 3 + 1]) / (X[r] - X[l]), az = (P[(d * nx + i) * 3 + 1] - P[(u * nx + i) * 3 + 1]) / (Z[d] - Z[u]), m = 1 / Math.hypot(ax, 1, az); N[k * 3] = -ax * m; N[k * 3 + 1] = m; N[k * 3 + 2] = -az * m; const st = Math.hypot(ax, az); if (st > 0.35) M[k * 4] *= Math.max(0, 1 - (st - 0.35) * 2.4); }
   yield;
   const mat = surf(env.u, { tex: 'earth', tile: [4.2, 4.2], tex2: 'weed', tile2: [3.1, 3.1], far: true, stain: 0.28, color: 0xffffff, bump: 1.1 });
@@ -92,10 +99,11 @@ export function ribbon(line, width, yAt, lift, step = 8, out = { p: [], n: [], i
   return out;
 }
 export function ribbonGeo(o) { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(o.p), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(o.n), 3)); g.setIndex(o.i); return g; }
+const onMound = (l) => l.some((v, k) => k % 2 === 0 && v > -170 && l[k + 1] > 200 && l[k + 1] < 330 && v < 260);
 function roads(env, y) {
-  const G = new Group(), a = { p: [], n: [], i: [] }, d = { p: [], n: [], i: [] }; G.name = 'roads';
-  for (const [wd, ...l] of ROADS) { if (wd < 3) continue; const mound = l.some((v, k) => k % 2 === 0 && v > -170 && l[k + 1] > 200 && l[k + 1] < 330 && v < 260); ribbon(l, wd, y, 0.12, 9, mound ? d : a); }
-  const m = new Mesh(ribbonGeo(a), surf(env.u, { tex: 'plaster', tile: [6, 6], vc: false, color: 0x6a6660, stain: 0.3 })), q = new Mesh(ribbonGeo(d), surf(env.u, { tex: 'earth', tile: [5, 5], vc: false, color: 0xe8dcc8, stain: 0.3 })); m.receiveShadow = q.receiveShadow = true; G.add(m, q); return G;
+  const G = new Group(), a = { p: [], n: [], i: [] }; G.name = 'roads';
+  for (const [wd, ...l] of ROADS) { if (wd < 3 || onMound(l)) continue; ribbon(l, wd, y, 0.12, 9, a); }
+  const m = new Mesh(ribbonGeo(a), surf(env.u, { tex: 'plaster', tile: [6, 6], vc: false, color: 0x6a6660, stain: 0.3 })); m.receiveShadow = true; G.add(m); return G;
 }
 function river(env, era) {   // the Shavur: a slow green river in a walled cut today; the same line, wider and reedy, then
   const o = ribbon(RIVER, era === 'complete' ? 34 : 22, () => 0, era === 'complete' ? -14.0 : -15.2, 14), m = new Mesh(ribbonGeo(o), new MeshStandardMaterial({ color: new Color(0x5f7a66), roughness: 0.12, metalness: 0.0 })); m.name = 'river'; m.receiveShadow = true; m.userData.noCollide = true; env.water = m.material; return m;

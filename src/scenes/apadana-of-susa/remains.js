@@ -10,12 +10,12 @@ import { hash } from './tex.js';
 import { surf } from './materials.js';
 export const meta = { id: 'apadana-of-susa/remains', name: { fa: 'پایه‌ستون‌ها و سرستون گاو', en: 'Column bases and the bull capital' }, kind: 'building-part', place: 'apadana-of-susa', made: 'code', size: { w: 110, d: 82, h: 7.5 }, sources: ['NOTES.md#today'], budget: { tris: 210000 } };
 // how each base survives, row by row from north to south (satellite view): 2 a tall block, 1 a low one, 0 only the slab in the ground
-const HALL = ['222211', '212112', '022122', '110201', '101121', '021021'];
+const HALL = ['222211', '212112', '022122', '111201', '201121', '021122'];
 export const BULL = { x: 34, z: -39.5 }, STAND = { x: 12.73, z: -43.8 }, WSH = { x: -43.4, z: -21.2 };
 export function* build(env) {
   const G = new Group(), y = env.ground, st = new Geo(), pl = new Geo(), wd = new Geo(), mt = new Geo(), rf = new Geo(), rp = new Geo(), solid = new Geo(); G.name = 'remains';
   COLS.forEach((z, j) => COLS.forEach((x, i) => {
-    const s = j * 6 + i + 1, k = +HALL[j][i], q = (m) => hash(s, m, 13), y0 = y(x, z); st.tint(0.9 + q(1) * 0.16, 0.9 + q(1) * 0.14, 0.88 + q(1) * 0.12);
+    const s = j * 6 + i + 1, k = +HALL[j][i], q = (m) => hash(s, m, 13), y0 = y(x, z); if (!k) return; st.tint(0.9 + q(1) * 0.16, 0.9 + q(1) * 0.14, 0.88 + q(1) * 0.12);
     rock(st, x + (q(2) - 0.5) * 0.3, y0 - 0.25, z + (q(3) - 0.5) * 0.3, 3.0, 0.42 + q(4) * 0.14, 3.0, s, { cuts: 2, rough: 0.05, n: 8 });
     if (k) rock(st, x + (q(5) - 0.5) * 0.35, y0 + 0.16, z + (q(6) - 0.5) * 0.35, 2.3 + q(7) * 0.25, k > 1 ? 0.95 + q(8) * 0.45 : 0.4 + q(8) * 0.3, 2.2 + q(9) * 0.25, s + 60, { cuts: 6, rough: 0.05, turn: (q(10) - 0.5) * 0.14, n: 11 });
     if (k > 1 && q(11) > 0.4) rock(st, x + 1.7, y0 - 0.1, z + (q(12) - 0.5) * 2, 0.8, 0.45, 0.6, s + 120, { n: 5 });

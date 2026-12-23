@@ -21,10 +21,23 @@ export function stump(g, w, y0, h, seed) {
   const base = g.p.length / 3; for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = X[i], z = Z[j]; g.v(i === 0 ? x + b + r : i === nx ? x - b - r : x, top(x, z), j === 0 ? z + b + r : j === nz ? z - b - r : z, (fbm2(x, z, 5) - 0.5) * 0.12, 1, (fbm2(z, x, 6) - 0.5) * 0.12); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = base + j * (nx + 1) + i, c = a + nx + 1; g.i.push(a, c, a + 1, a + 1, c, c + 1); }
 }
+// round the hall the ground shows only thin lines and trodden bands, not the full thick walls: read off the satellite view
+// [x0, z0, x1, z1, height]
+const cells = []; for (let k = 0; k < 8; k++) cells.push([-7.2, 43.4 + k * 2.7, -5, 43.9 + k * 2.7, 0.4], [-4.4, 44.6 + k * 2.7, -2.6, 45.1 + k * 2.7, 0.35], [-1.8, 43.4 + k * 2.7, 0.6, 43.9 + k * 2.7, 0.35], [1.2, 44.6 + k * 2.7, 3.4, 45.1 + k * 2.7, 0.4]);
+export const SEEN = [[-51, -34.6, -2.5, -33.6, 0.35], [2.5, -34.6, 28, -33.6, 0.45], [38, -34.6, 49, -33.8, 0.3], [-29, -30, -3, -26.4, 0.16], [3, -30, 27.6, -26.4, 0.16],
+  [27.6, -26.4, 28.6, -1.8, 0.5], [33.2, -33, 34.2, -1.8, 0.5], [28.6, -2.6, 33.2, -1.8, 0.4], [27.6, 2, 28.6, 28.4, 0.5], [33.2, 2, 34.2, 28.4, 0.42], [28.6, 2, 33.2, 2.8, 0.45],
+  [-35.6, -33, -34.6, -3, 0.45], [-29, -26, -26.6, -1.8, 0.24], [-29, 1.8, -26.6, 28.4, 0.24], [-35.4, 3.2, -34.6, 8, 0.3], [-35, 2.4, -29, 3.2, 0.3],
+  [-50, 28.4, -9.5, 29.6, 0.5], [-6.5, 28.4, 6.5, 29.6, 0.5], [10, 28.4, 48, 29.6, 0.5], [-26, 24.4, -7, 27.6, 0.16], [8, 24.4, 27, 27.6, 0.16], [-29.6, 31, -28.8, 43, 0.3],
+  [-8.2, 42, -7.2, 64, 0.55], [3.4, 42, 4.4, 64, 0.55], [-2.6, 42, -1.8, 64, 0.5], [-5, 42, -4.4, 64, 0.45], [0.6, 42, 1.2, 64, 0.45], [-7.2, 63.4, 3.4, 64, 0.45], ...cells,
+  [-55.5, 64, -49.8, 84, 0.35], [40, 59.6, 41, 66, 0.5], [53.5, 58.6, 55.4, 66, 0.5], [41, 59.6, 52, 60.6, 0.4]];
+const HID = { hall: 1, south: 1, link: 1, tower: 1 };
+/** the outlines of everything that stands, for the weeds at its foot */
+export const FEET = [...WALLS.filter((w) => !w.door && !HID[w.g]).map((w) => [w.x0, w.z0, w.x1, w.z1]), ...SEEN];
 export function build(env) {
   env = standalone(env, 'today');
-  const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], stain: 0.3, far: true, bump: 1.1 }), sets = {}; G.name = 'stumps';
-  WALLS.forEach((w, k) => { if (w.door) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k); });
+  const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.3, far: true, bump: 1.1 }), sets = {}; G.name = 'stumps';
+  WALLS.forEach((w, k) => { if (w.door || HID[w.g]) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k); });
+  SEEN.forEach(([x0, z0, x1, z1, h], k) => stump(sets.hall || (sets.hall = new Geo()), { x0, x1, z0, z1 }, env.ground, h * (0.85 + 0.3 * hash(k, 3, 5)), k + 900));
   for (const id in sets) { const m = new Mesh(sets[id].build(), mat); m.castShadow = m.receiveShadow = true; m.name = 'stumps-' + id; G.add(m); }
   G.userData.material = mat; return G;
 }

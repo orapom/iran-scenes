@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, first pass (both eras, walkable)
+- **State:** built, second pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -37,7 +37,9 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | Royal City excavation, small remains | `dig.js`, `land.js` | traced from the satellite view |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
-| people | `crowd.js` | `src/lib/people.js` |
+| scrub and weeds | `scrub.js`, `trees.js` | thicket outlines read off the satellite view; weeds only near the eye |
+| door leaves | `doors.js` | cedar boards with bronze bands |
+| people | `crowd.js`, `dress.js` | `src/lib/people.js`, with Persian dress after the glazed friezes |
 | site map | `sitemap.js` | a floor for each era |
 
 ## Day and night
@@ -59,7 +61,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - where the throne stood, all furniture, carpets, hangings and braziers (shapes after reliefs and finds);
 - daylight in the great hall, which is a little stronger than the doors alone would give;
 - the houses of the Royal City, the hamlets and planting; the height of the citadel's wall;
-- the people's dress: the shared library has no Persian court dress yet, so long robes stand in.
+- the people's dress is taken from the glazed guards; that courtiers wore the same cloth is assumed;
+- the door leaves and the painted bands round the rooms.
 
 ## Known gaps
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.
@@ -67,7 +70,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - The towers' stairs and upper floors, the museum's and castle's interiors and the Shavur palace are not built.
 - Missing parts are grey on the map and listed in NOTES.md, "What is really there"; the depth of the Royal City's pits is
   estimated from shadows.
-- Column shafts are smooth from afar (their flutes appear within 46 m).
+- The court people only stand; no one walks or carries anything yet.
 
 ## Frame time
 See the newest entry of `CHANGELOG.md`.

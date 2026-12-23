@@ -51,13 +51,20 @@ export const U = () => ({ uField: { value: blank }, uBox: { value: [-160, -160, 
 
 const VERT = '#include <common>\nvarying vec3 vWp; varying vec3 vWn;\n#ifdef HAS_AO\nattribute float aAO; varying float vAO;\n#endif\n';
 const FRAG = `#include <common>
+#define FLUTE_TOP 15.7
 varying vec3 vWp; varying vec3 vWn;
 #ifdef HAS_AO
 varying float vAO;
 #endif
 uniform sampler2D uC, uN, uField; uniform vec4 uBox; uniform float uLamp, uLampO; uniform vec3 uLampC; uniform vec2 uTile; uniform vec2 uOff; uniform float uBump, uStain;
 #ifdef TWO
-uniform sampler2D uC2, uN2; uniform vec2 uTile2; varying vec4 vMask;
+uniform sampler2D uC2, uN2; uniform vec2 uTile2;
+#ifndef FACE
+varying vec4 vMask;
+#endif
+#endif
+#ifdef FLUTE
+varying vec3 vLp; varying vec3 vAx;
 #endif
 vec4 gC, gN; vec3 gNw; float gAO;
 void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
@@ -65,7 +72,10 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
   #ifdef FAR
   float df = smoothstep(14., 70., length(vWp - cameraPosition)); if (df > 0.) { vec2 q2 = q * .173 + .37; c = mix(c, texture2D(uC, q2), df * .62); n = mix(n, texture2D(uN, q2), df * .4); }
   #endif
-  #ifdef TWO
+  #ifdef FACE
+  // brickwork where the mud plaster has fallen off the faces; plaster on top and in patches
+  if (abs(N.y) < .45) { vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float m = smoothstep(.30, .42, texture2D(uC, u * .047 + .13).r * .8 + texture2D(uN, u * .21).a * .3 - .32); c = mix(c, c2, m); n = mix(n, n2, m); }
+  #elif defined(TWO)
   vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * 1.1 + (mid - .86) * 1.6); c = mix(c, c2, m); n = mix(n, n2, m);
   #endif
   vec2 d = (n.xy * 2. - 1.) * uBump * sign(uTile); gC += w * c; gN += w * n; gNw += w * normalize(N + T * d.x + B * d.y);
@@ -73,10 +83,10 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
 /** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
 export function surf(u, o) {
   const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
-  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}) };
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
-    s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (T2 ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (o.flute ? 'varying vec3 vLp; varying vec3 vAx;\n' : '') + (T2 && !o.face ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec4 w = vec4(position, 1.); vec3 n = objectNormal;
       #ifdef USE_INSTANCING
       w = instanceMatrix * w; n = mat3(instanceMatrix) * n;
@@ -85,7 +95,11 @@ export function surf(u, o) {
       #ifdef HAS_AO
       vAO = aAO;
       #endif
-      ${T2 ? 'vMask = aMask;' : ''}`);
+      ${T2 && !o.face ? 'vMask = aMask;' : ''}${o.flute ? `vLp = position; { vec3 e = vec3(1., 0., 0.);
+      #ifdef USE_INSTANCING
+      e = mat3(instanceMatrix) * e;
+      #endif
+      vAx = mat3(modelMatrix) * e; }` : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', FRAG)
       .replace('#include <map_fragment>', `
       { vec3 N = normalize(vWn), a = abs(N); gC = vec4(0.); gN = vec4(0.); gNw = vec3(0.);
@@ -101,6 +115,12 @@ export function surf(u, o) {
       #endif
       vec2 sq = a.y > .6 ? vWp.xz * .043 : vec2(vWp.x + vWp.z, vWp.y * 1.7) * .043; float st = texture2D(uN, sq).a * .5 + texture2D(uC, sq * .37 + .2).g * .9 - .75;
       diffuseColor.rgb *= gC.rgb * (1. + st * uStain * 2.); gAO = gN.a;
+      #ifdef STREAK
+      if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.05, .08, .12) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
+      #endif
+      #ifdef FLUTE
+      { float r = length(vLp.xz); if (r < .803 && vLp.y > 1.42 && vLp.y < FLUTE_TOP) { float an = atan(vLp.z, vLp.x) * 20., fw = fwidth(an) , k = 1. - smoothstep(1.2, 3.0, fw); float c = abs(cos(an)); vec3 ex = normalize(vAx), ez = vec3(-ex.z, 0., ex.x); vec2 rd = vLp.xz / r; vec3 tg = -rd.y * ex + rd.x * ez; gNw = normalize(gNw) + tg * (.75 * sin(an * 2.) * k); float hol = 1. - pow(c, .7); diffuseColor.rgb *= 1. - .30 * hol * k - .10 * (1. - k); gAO *= 1. - .25 * hol * k; } }
+      #endif
       #ifdef HAS_AO
       gAO *= vAO; diffuseColor.rgb *= mix(vec3(.62, .55, .46), vec3(1.), smoothstep(.1, .8, vAO));
       #endif
@@ -110,7 +130,7 @@ export function surf(u, o) {
       .replace('#include <aomap_fragment>', `
       { vec3 N = normalize(vWn); vec4 F = texture2D(uField, (vWp.xz + N.xz * .7 - uBox.xy) * uBox.zw); float rh = F.g * 40.;
       float in_ = step(.5, rh) * step(-.6, vWp.y) * (1. - smoothstep(rh + .12, rh + .4, vWp.y + max(N.y, 0.) * .3)); float sky = mix(1., F.r, in_);
-      reflectedLight.indirectDiffuse *= sky * gAO; reflectedLight.indirectSpecular *= sky;
+      reflectedLight.indirectDiffuse *= sky * gAO; reflectedLight.indirectSpecular *= sky; reflectedLight.directSpecular *= mix(1., smoothstep(.45, .85, F.r), in_);
       float up = exp(-max(vWp.y - 2., 0.) * .16); reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampC * (F.b * F.b * 3.2 * mix(uLampO, uLamp, in_) * up * gAO * (.65 + .35 * N.y * -.2)); }`);
   };
   m.customProgramCacheKey = () => 'susa' + JSON.stringify(m.defines);
