@@ -14,13 +14,27 @@ const N = 1024, RING = new Float64Array(N + 1);
   for (let i = 0; i <= N; i++) { const x = (i % N) / 4, k = Math.floor(x), f = x - k, s = f * f * f * (f * (f * 6 - 15) + 10); RING[i] = p[k & 255] * (1 - s) + p[(k + 1) & 255] * s; } }
 const ring = (x) => { x = (x * 4) % N; if (x < 0) x += N; const k = x | 0; return RING[k] + (RING[k + 1] - RING[k]) * (x - k); };
 
+// a box with rounded edges for a cloth to lie on, its top's middle at the origin; MARGIN: how far off it the points stay, so that the cloth between them does not cut its edges
+export const MARGIN = 0.016;
+export function onBox([bx, by, bz]) {
+  const r = Math.min(0.03, bx / 2, by / 2, bz / 2), R = r + MARGIN, a = bx / 2 - r, b = by / 2 - r, c = bz / 2 - r;
+  return (p) => {
+    const x = p[0], y = p[1] + by / 2, z = p[2], ax = Math.abs(x) - a, ay = Math.abs(y) - b, az = Math.abs(z) - c; if (ax >= R || ay >= R || az >= R) return false;
+    if (ax <= 0 && ay <= 0 && az <= 0) { if (ay >= ax && ay >= az) p[1] = Math.sign(y) * (b + R) - by / 2; else if (ax > az) p[0] = Math.sign(x) * (a + R); else p[2] = Math.sign(z) * (c + R); return true; }
+    const dx = Math.max(0, ax), dy = Math.max(0, ay), dz = Math.max(0, az), l = Math.sqrt(dx * dx + dy * dy + dz * dz); if (l >= R) return false; const f = R / l - 1;
+    p[0] += Math.sign(x) * dx * f; p[1] += Math.sign(y) * dy * f; p[2] += Math.sign(z) * dz * f; return true;
+  };
+}
+
 export class Sheet {
   // hang: 'pole' (the hoist held all along, or by `clips` rings), 'bar' (the upper edge), 'line' (the upper edge along a sagging line),
-  //       'corners' (the two upper corners), 'free' (nothing: it falls on `lie`)
+  //       'corners' (the two upper corners), 'spread' (the upper edge and the two lower corners), 'frame' (the upper and the lower edge), 'free'
+  //       (nothing: it falls on `lie`), 'over' (thrown over a box: over = [x, y, z] its size, off = [x, z] how far the cloth's middle is from the box's; the
+  //       origin is the middle of the box's top, the cloth's breadth along x, its height along z). slack: the held edges are this much nearer than the cloth is long
   // taper: 0 a rectangle, 1 a triangle; mass kg/m2; air: the mass of air that moves with the cloth, kg/m2; bend, shear: 0..1 stiffness
   // foot: kg of a bar or fringe along the lower edge; pole: its radius (0: none); lie(p): moves a point out of what it lies on, true when it touches
-  constructor({ w = 2, h = 1.2, nx = 24, ny = 14, hang = 'pole', clips = 0, taper = 0, mass = 0.13, air = 0.12, bend = 0.05, shear = 0.5, foot = 0, pole = 0.03, sag = 0, seed = 1, lie = null } = {}) {
-    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) });
+  constructor({ w = 2, h = 1.2, nx = 24, ny = 14, hang = 'pole', clips = 0, taper = 0, mass = 0.13, air = 0.12, bend = 0.05, shear = 0.5, foot = 0, pole = 0.03, sag = 0, slack = 0.012, over = null, off = null, seed = 1, lie = null } = {}) {
+    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) }); if (over) this.lie = onBox(over); this.rounds = hang === 'frame' || hang === 'spread' ? 6 : over ? 3 : 1;
     const n = this.n = nx * ny, F = (m = n) => new Float64Array(m);
     this.X = F(); this.Y = F(); this.Z = F(); this.PX = F(); this.OX = F(); this.OY = F(); this.OZ = F(); this.PY = F(); this.PZ = F(); this.VX = F(); this.VY = F(); this.VZ = F();
     this.AX = F(); this.AY = F(); this.AZ = F(); this.C = F(); this.W = F().fill(1);
@@ -29,9 +43,10 @@ export class Sheet {
       const u = i / (nx - 1), v = j / (ny - 1);
       rx[k] = left + u * w; ry[k] = hang === 'pole' ? top - (0.5 + (v - 0.5) * (1 - taper * u)) * h : -v * h;
       if (hang !== 'pole' && taper) rx[k] = left + w * (0.5 + (u - 0.5) * (1 - taper * v));
-      this.X[k] = rx[k]; this.Y[k] = ry[k] - (hang === 'line' ? sag * 4 * u * (1 - u) : 0);
+      if (over) { this.throwOver(k, u, v, over, off || [0, 0]); continue; }
+      const tight = hang === 'spread' || hang === 'frame' ? 1 - slack : 1; this.X[k] = rx[k] * tight; this.Y[k] = ry[k] * tight - (hang === 'line' ? sag * 4 * u * (1 - u) : 0);
       const held = hang === 'pole' ? i === 0 && (!clips || Math.round(j * (clips - 1) / (ny - 1)) * (ny - 1) / (clips - 1) - j < 0.5 && Math.abs(Math.round(j * (clips - 1) / (ny - 1)) * (ny - 1) / (clips - 1) - j) <= 0.5)
-        : hang === 'bar' || hang === 'line' ? j === 0 : hang === 'corners' ? j === 0 && (i === 0 || i === nx - 1) : false;
+        : hang === 'bar' || hang === 'line' ? j === 0 : hang === 'spread' ? j === 0 || (j === ny - 1 && (i === 0 || i === nx - 1)) : hang === 'frame' ? j === 0 || j === ny - 1 : hang === 'corners' ? j === 0 && (i === 0 || i === nx - 1) : false;
       if (held) this.W[k] = 0;
     }
     // rest lengths: along the rows, down the columns, the two diagonals
@@ -47,6 +62,13 @@ export class Sheet {
     this.kShear = 0.02 + (1 - shear) * 1.2; this.kBend = 1 / Math.max(1e-4, bend); this.save();
   }
   save() { this.OX.set(this.X); this.OY.set(this.Y); this.OZ.set(this.Z); this.PX.set(this.X); this.PY.set(this.Y); this.PZ.set(this.Z); }
+  // where a point of a cloth thrown over a box starts: flat on the top, bent down over the edge, fanned out round the corners. What lies on the top is held:
+  // its weight keeps it there (on a rail it is tied)
+  throwOver(k, u, v, [bx, , bz], [ox, oz]) {
+    const { w, h, nx, ny } = this, x = (u - 0.5) * w + ox, z = (v - 0.5) * h + oz, ex = Math.max(0, Math.abs(x) - bx / 2), ez = Math.max(0, Math.abs(z) - bz / 2), l = Math.hypot(ex, ez), q = l > 0 ? 0.14 * l + MARGIN * 1.2 : 0;
+    this.RX[k] = x; this.RY[k] = z; this.X[k] = Math.sign(x) * (Math.min(Math.abs(x), bx / 2) + (l ? ex / l * q : 0)); this.Z[k] = Math.sign(z) * (Math.min(Math.abs(z), bz / 2) + (l ? ez / l * q : 0)); this.Y[k] = MARGIN - l * 0.98;
+    if (Math.abs(x) <= Math.max(bx / 2 + 1e-6, w / (nx - 1) * 0.51) && Math.abs(z) <= Math.max(bz / 2 + 1e-6, h / (ny - 1) * 0.51)) this.W[k] = 0;
+  }
   // moves a held point (a hand, a line that swings)
   hold(k, x, y, z) { this.X[k] = x; this.Y[k] = y; this.Z[k] = z; }
 
@@ -84,6 +106,7 @@ export class Sheet {
         const o = TO[k]; if (o >= 0) { const x = X[k] - X[o], y = Y[k] - Y[o], z = Z[k] - Z[o], l2 = x * x + y * y + z * z, m = TL[k]; if (l2 > m * m) { const f = m / Math.sqrt(l2); X[k] = X[o] + x * f; Y[k] = Y[o] + y * f; Z[k] = Z[o] + z * f; } }
       }
       // from the held edge outward: along the rows, then the columns, the diagonals, the bends, and back along the rows
+      for (let r = 1; r < this.rounds; r++) { this.rows(r & 1 ? 1 : -1); this.links(0, n - nx, nx, LV, 0, 0); if (nx > 8) this.back(); }   // held on more than one side: the pull must reach across
       this.rows(1); this.links(0, n - nx, nx, LV, 0, 0); this.links(0, n - nx, nx + 1, LA, kS, 1); this.links(1, n - nx, nx - 1, LB, kS, 2);
       this.links(0, n, 2, this.LH2, kB, 3); this.links(0, n - 2 * nx, 2 * nx, this.LV2, kB, 3); this.rows(-1); this.rows(1);
       // folds keep their breadth: points four apart never meet
@@ -107,6 +130,8 @@ export class Sheet {
       X[k] += x * fa; Y[k] += y * fa; Z[k] += z * fa; X[q] -= x * fb; Y[q] -= y * fb; Z[q] -= z * fb;
     }
   }
+  // the columns from the foot upward
+  back() { const { n, nx, X, Y, Z, W, LV } = this; for (let k = n - nx - 1; k >= 0; k--) { const q = k + nx, x = X[q] - X[k], y = Y[q] - Y[k], z = Z[q] - Z[k], wa = W[k], wb = W[q], l = Math.sqrt(x * x + y * y + z * z), f = (l - LV[k]) / (l * (wa + wb) + 1e-9); X[k] += x * f * wa; Y[k] += y * f * wa; Z[k] += z * f * wa; X[q] -= x * f * wb; Y[q] -= y * f * wb; Z[q] -= z * f * wb; } }
   // links between k and k + off for k in [k0, k1): soft (compliance), kind 0 all, 1 and 2 the diagonals (none at a row's end or start), 3 bends (they only push)
   links(k0, k1, off, L, soft, kind) {
     const { nx, X, Y, Z, W } = this; let i = k0 % nx;

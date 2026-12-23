@@ -3,16 +3,17 @@
 //
 //   const c = new Cloth(ctx, { hang: 'pole', w: 2, h: 1.14, items: [{ at: [0, 8, 0] }], look: { map } });
 //   scene.add(c.object);                         // and call c.object.userData.update(t, dt, camera) every frame
-// items: at [x, y, z] (metres, in the object's frame), turn (radians about y; not for 'pole', which turns with the wind), scale.
+// items: at [x, y, z] (metres, in the object's frame), turn (radians about y; not for 'pole', which turns with the wind), roll (then about z: along a sloping
+// line), scale, color (over the drawing's own). `move(i, matrix)` moves one (a line that swings).
 // The wind comes from the scene's weather (weather.js puts it on scene.userData.weather); option `wind`: a number (m/s), { speed, dir: [x, z] } or a
 // function of that; `calm`: 0..1 how sheltered it hangs (1: indoors, no wind at all); `still`: one natural pose (ctx.STILL does the same).
-import { Box3, BufferGeometry, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Sphere, Vector3, Vector4 } from 'three';
+import { Box3, BufferGeometry, Color, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Sphere, Vector3, Vector4 } from 'three';
 import { DT, Sheet } from './cloth/solver.js';
-import { BANDS, FRAMES, FPS, bandOf, liveTexture, loopsFor } from './cloth/loops.js';
+import { BANDS, FPS, bandOf, liveTexture, loopsFor } from './cloth/loops.js';
 import { clothDepth, clothMaterial } from './cloth/material.js';
 
-const UP = new Vector3(0, 1, 0), V = new Vector3(), V2 = new Vector3(), Q = new Quaternion(), M = new Matrix4(), S = new Sphere(), smooth = (x) => x * x * (3 - 2 * x), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const LIVE = 10, inScene = new WeakMap();   // at most this many simulated at once in a scene
+const UP = new Vector3(0, 1, 0), V = new Vector3(), V2 = new Vector3(), Q = new Quaternion(), Q2 = new Quaternion(), ALONG = new Vector3(0, 0, 1), M = new Matrix4(), S = new Sphere(), smooth = (x) => x * x * (3 - 2 * x), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const COL = new Color(), LIVE = 10, inScene = new WeakMap();   // at most this many simulated at once in a scene
 
 // the wind at a flag from the weather's levels: a fair day has a light breeze, still air (0) none, a storm (1) about 20 m/s
 export function windSpeed(level, fog = 0, breeze = 4) { const x = clamp(level / 0.08, 0, 1); return breeze * smooth(x) * (1 - 0.7 * fog) + 17.5 * Math.max(0, level - 0.08); }
@@ -40,16 +41,18 @@ export class Cloth {
     const { hang = 'pole', w = 2, h = 1.2, items = [{ at: [0, 0, 0] }], look = {}, near = 4 } = o;
     const long = Math.max(w, h), short = Math.min(w, h), fine = o.grid || (w >= h ? [24, clamp(Math.round(24 * h / w), 5, 16)] : [clamp(Math.round(24 * w / h), 5, 16), 24]);
     const spec = { w, h, nx: fine[0], ny: fine[1], hang, taper: o.taper || 0, clips: o.clips || 0, mass: o.mass || 0.13, air: o.air ?? 0.1 + 0.02 * short, bend: o.bend ?? 0.05, shear: o.shear ?? 0.5, foot: o.foot || 0, pole: o.pole ?? 0.03, sag: o.sag || 0 };
-    Object.assign(this, { spec, hang, w, h, items, opt: o, still: o.still ?? !!ctx.STILL, reach: o.nearDist ?? Math.max(15, long * 7), t: 0, acc: 0, turn: 0, tick: 0, slots: [], loops: loopsFor(spec) });
-    const [nx, ny] = fine, n = nx * ny, N = items.length, cap = this.cap = this.still ? 0 : Math.min(near, N, LIVE);
+    if (o.slack != null) spec.slack = o.slack; if (hang === 'over') Object.assign(spec, { over: o.over, off: o.off || [0, 0] });
+    if ((o.calm || 0) >= 0.99 && (hang === 'over' || items.length === 1)) spec.frames = 1;   // indoors: it hangs as it fell, one shape
+    Object.assign(this, { spec, hang, w, h, items, opt: o, still: o.still ?? !!ctx.STILL, reach: spec.frames === 1 ? 0 : o.nearDist ?? Math.max(15, long * 7), t: 0, acc: 0, turn: 0, tick: 0, slots: [], loops: loopsFor(spec) });
+    const FRAMES = this.frames = this.loops.frames, [nx, ny] = fine, n = nx * ny, N = items.length, cap = this.cap = this.still || FRAMES === 1 ? 0 : Math.min(near, N, LIVE);
     this.live = liveTexture(n, Math.max(1, cap));
     const U = this.U = { tLoop: { value: this.loops.tex }, tLive: { value: this.live }, uGrid: { value: new Vector4(nx, ny, 0, 0) }, uTime: { value: 0 }, uTurn: { value: hang === 'pole' ? 0 : -99 }, uThick: { value: o.thick ?? 0.0012 }, uWave: { value: new Vector4(FRAMES, 0, 0, 0) } };
     const G = this.object = new Group(); G.name = o.name || 'cloth'; G.userData.noCollide = G.userData.noSnow = true; G.userData.sway = false;
     // where each hangs, and what it plays now
     this.mats = []; this.state = items.map((it, i) => ({ i, seed: (i * 0.618 + 0.13) % 1, band: -1, from: 0, k: 1, slot: -1, d: 1e9, own: hang === 'pole' ? ((i * 0.37) % 1 - 0.5) * 0.24 : 0, side: 1 }));
-    const all = new Sphere(); const place = (it) => { Q.setFromAxisAngle(UP, hang === 'pole' ? 0 : it.turn || 0); return M.compose(V.set(...it.at), Q, V2.setScalar(it.scale || 1)).clone(); };
+    const all = new Sphere(); const place = (it) => { Q.setFromAxisAngle(UP, hang === 'pole' ? 0 : it.turn || 0); if (it.roll) Q.multiply(Q2.setFromAxisAngle(ALONG, it.roll)); return M.compose(V.set(...it.at), Q, V2.setScalar(it.scale || 1)).clone(); };
     this.at = items.map(place); this.at.forEach((m, i) => { const e = m.elements; S.set(V.set(e[12], e[13] - (hang === 'pole' ? 0 : h * 0.5), e[14]), Math.hypot(w, h) * (items[i].scale || 1)); if (i) all.union(S); else all.copy(S); });
-    const box = hang === 'pole' ? new Box3(new Vector3(0, -h / 2, -w * 0.05), new Vector3(w, h / 2, w * 0.05)) : new Box3(new Vector3(-w / 2, -h, -h * 0.05), new Vector3(w / 2, 0, h * 0.05));
+    const box = hang === 'pole' ? new Box3(new Vector3(0, -h / 2, -w * 0.05), new Vector3(w, h / 2, w * 0.05)) : hang === 'over' ? new Box3(new Vector3(-w / 2, -h / 2, -h / 2), new Vector3(w / 2, 0.02, h / 2)) : new Box3(new Vector3(-w / 2, -h, -h * 0.05), new Vector3(w / 2, 0, h * 0.05));
     const mesh = (geo, count, fineOne, like) => {
       geo.boundingBox = box.clone(); geo.boundingSphere = box.getBoundingSphere(new Sphere());
       const m = clothMaterial(U, look, w, h, like), q = new InstancedMesh(geo, m, count); q.boundingSphere = all.clone(); q.castShadow = q.receiveShadow = true; q.customDepthMaterial = clothDepth(U, fineOne); q.userData.noCollide = q.userData.noSnow = q.userData.noShelter = true; q.userData.sway = false; q.name = fineOne ? 'cloth-near' : 'cloth';
@@ -58,6 +61,7 @@ export class Cloth {
     };
     this.fine = mesh(sheetGeometry((nx - 1) * 2, (ny - 1) * 2, true), Math.max(1, cap), true, null); this.fine.count = 0; this.fine.visible = false;
     this.far = mesh(sheetGeometry(nx - 1, ny - 1, false), N, false, this.fine.material); this.at.forEach((m, i) => this.far.setMatrixAt(i, m));
+    if (items.some((it) => it.color)) { const c = new Color(); items.forEach((it, i) => this.far.setColorAt(i, c.set(it.color || '#fff'))); for (let i = 0; i < Math.max(1, cap); i++) this.fine.setColorAt(i, c); }
     this.mats = [this.fine.material, this.far.material]; G.userData.materials = this.mats;
     this.scene = ctx.scene?.isScene ? ctx.scene : null; this.wind = {}; this.readWind(0);
     for (const s of this.state) { s.band = bandOf(this.speedAt(s)); this.loops.need(s.band); s.phase = s.seed * FRAMES * 7.3 % FRAMES; s.pace = 0.94 + 0.12 * ((s.seed * 7.7) % 1); this.write(s); }
@@ -74,15 +78,16 @@ export class Cloth {
     for (const m of this.mats) { m.userData.cloth.uWetCloth.value = W.wet * 0.85; } if (this.hang === 'pole') this.U.uTurn.value = this.turn;
   }
   speedAt(s) { // with its gusts and lulls; a wet cloth is heavier, so it takes more wind to lift it; a hanging one feels the wind across it
-    const W = this.wind; let v = W.speed * (1 + (this.still ? 0.1 : 0.34) * lull(this.t, s.seed * 9)); if (this.hang !== 'pole') { const a = this.items[s.i].turn || 0, L = this.local, c = L.x * Math.sin(a) + L.z * Math.cos(a); s.side = c < 0 ? -1 : 1; v *= 0.4 + 0.6 * Math.abs(c); }
+    const W = this.wind; let v = W.speed * (1 + (this.still ? 0.1 : 0.34) * lull(this.t, s.seed * 9)); if (this.hang !== 'pole') { const a = this.items[s.i].turn || 0, L = this.local, c = L.x * Math.sin(a) + L.z * Math.cos(a); s.side = c < 0 && this.hang !== 'over' ? -1 : 1; v *= 0.4 + 0.6 * Math.abs(c); }
     return Math.max(0, v);
   }
   write(s, only = false) {
-    const row = s.slot >= 0 ? -1 - s.slot : s.band * FRAMES, from = s.from, q = s.slot >= 0 ? this.fine : this.far, i = s.slot >= 0 ? s.slot : s.i;
-    q.src.setXYZW(i, s.back != null ? s.back * FRAMES : row, s.back != null ? row : from, s.back != null ? s.k : s.slot >= 0 ? 1 : s.k, 1); q.src.needsUpdate = true;
-    if (!only) { q.vary.setXYZW(i, s.phase, s.pace, s.side, s.own); q.vary.needsUpdate = true; if (s.slot >= 0) { q.setMatrixAt(i, this.at[s.i]); q.instanceMatrix.needsUpdate = true; } }
+    const row = s.slot >= 0 ? -1 - s.slot : s.band * this.frames, from = s.from, q = s.slot >= 0 ? this.fine : this.far, i = s.slot >= 0 ? s.slot : s.i;
+    q.src.setXYZW(i, s.back != null ? s.back * this.frames : row, s.back != null ? row : from, s.back != null ? s.k : s.slot >= 0 ? 1 : s.k, 1); q.src.needsUpdate = true;
+    if (!only) { q.vary.setXYZW(i, s.phase, s.pace, s.side, s.own); q.vary.needsUpdate = true; if (s.slot >= 0) { q.setMatrixAt(i, this.at[s.i]); q.instanceMatrix.needsUpdate = true; if (q.instanceColor) { q.setColorAt(i, COL.set(this.items[s.i].color || '#fff')); q.instanceColor.needsUpdate = true; } } }
     if (s.slot >= 0) { this.far.src.setW(s.i, 0); this.far.src.needsUpdate = true; }
   }
+  move(i, m) { this.at[i].copy(m); this.far.setMatrixAt(i, m); this.far.instanceMatrix.needsUpdate = true; const s = this.state[i]; if (s.slot >= 0) { this.fine.setMatrixAt(s.slot, m); this.fine.instanceMatrix.needsUpdate = true; } }
   // starts to simulate a cloth from the very shape its loop shows
   wake(s) {
     let j = 0; while (this.slots[j]) j++; if (j >= this.cap) return; const n = this.spec.nx * this.spec.ny, a = this._a || (this._a = new Float32Array(n * 3)), b = this._b || (this._b = new Float32Array(n * 3)), f = s.phase + this.U.uTime.value * FPS * s.pace, g = 0.5;
@@ -120,7 +125,7 @@ export class Cloth {
     const e = V.setFromMatrixPosition(eye.matrixWorld).applyMatrix4(M.copy(this.object.matrixWorld).invert()); let far = null;
     for (const s of this.state) { const m = this.at[s.i].elements; s.d = Math.hypot(e.x - m[12], e.y - m[13], e.z - m[14]);
       const b = bandOf(this.speedAt(s), s.band); if (s.slot >= 0) { if (s.back == null) s.band = b; if (b !== this.want && !this.loops.cpu[b]) this.want = b; if (s.d > this.reach * 1.15 && s.back == null && this.loops.cpu[b]) { s.back = s.band; s.k = 0; this.write(s); s.k = 1e-4; } else if (s.back != null && s.d < this.reach) { s.back = null; s.k = 1; this.write(s); } if (s.back == null && (!far || s.d > far.d)) far = s; }
-      else if (b !== s.band && s.k >= 1) { this.want = b; if (!this.loops.cpu[b]) continue; s.from = s.band * FRAMES; s.band = b; s.k = 1e-4; this.write(s); } }
+      else if (b !== s.band && s.k >= 1) { this.want = b; if (!this.loops.cpu[b]) continue; s.from = s.band * this.frames; s.band = b; s.k = 1e-4; this.write(s); } }
     if (!this.cap) return; let best = null; for (const s of this.state) if (s.slot < 0 && s.k >= 1 && s.d < this.reach && (!best || s.d < best.d)) best = s; if (!best) return;
     if (this.slots.filter(Boolean).length < this.cap && live(this.scene) < LIVE) this.wake(best); else if (far && far.d > best.d * 1.3 + 1 && this.loops.cpu[far.band]) { far.back = far.band; far.k = 0; this.write(far); far.k = 1e-4; }
   }

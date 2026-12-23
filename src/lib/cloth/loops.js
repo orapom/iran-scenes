@@ -4,18 +4,18 @@ import { DataTexture, FloatType, HalfFloatType, NearestFilter, RGBAFormat, DataU
 import { DT, Sheet } from './solver.js';
 
 export const BANDS = [0.4, 2.6, 4.2, 6.5, 10, 16];   // m/s
-export const FRAMES = 96, FPS = 24;                    // 4 s
-const JOIN = 20, made = new Map();
+export const LONG = 96, FPS = 24;                    // 4 s
+const made = new Map();
 
 export function loopsFor(spec) {
-  const key = JSON.stringify(spec); if (made.has(key)) return made.get(key);
+  const FRAMES = spec.frames || LONG, JOIN = FRAMES > 1 ? 20 : 0, key = JSON.stringify(spec); if (made.has(key)) return made.get(key);
   const { nx, ny } = spec, n = nx * ny, data = new Uint16Array(n * FRAMES * BANDS.length * 4), tex = new DataTexture(data, n, FRAMES * BANDS.length, RGBAFormat, HalfFloatType);
   tex.minFilter = tex.magFilter = NearestFilter; tex.generateMipmaps = false; tex.userData.shared = true;
   const cpu = BANDS.map(() => null);
   const work = [];
   function* record(b) {
     const s = new Sheet({ ...spec, seed: 3 + b * 5 }), per = 1 / FPS / DT, total = FRAMES + JOIN, rec = new Float32Array(total * n * 3), w = { speed: BANDS[b] };
-    for (let i = 0; i < (b ? 150 : 420); i++) { s.step(w); if (i % 8 === 7) yield; }   // it settles first; a limp cloth takes longer to fall
+    for (let i = 0; i < (spec.over ? 300 : b ? 150 : 420); i++) { s.step(w); if (i % 8 === 7) yield; }   // it settles first; a limp cloth takes longer to fall
     let k = 0, at = 0;
     for (let f = 0; f < total; f++) { while (at < f * per - 1e-6) { s.step(w); at++; } for (let i = 0; i < n; i++) { rec[k++] = s.X[i]; rec[k++] = s.Y[i]; rec[k++] = s.Z[i]; } if (f % 3 === 2) yield; }
     // the end runs into the beginning
@@ -25,7 +25,7 @@ export function loopsFor(spec) {
     cpu[b] = out; tex.needsUpdate = true;
   }
   const L = {
-    key, tex, nx, ny, n, cpu,
+    key, tex, frames: FRAMES, nx, ny, n, cpu,
     // the loop for a band, made now if it is not there
     need(b) { while (!L.ask(b, 1e3)); return cpu[b]; },
     // the same, a few milliseconds at a time: true once it is there

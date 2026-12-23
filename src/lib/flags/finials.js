@@ -24,6 +24,8 @@ export function hand(h = 0.3) {
   s.lineTo(1.95 * u, 4.6 * u); s.bezierCurveTo(2.4 * u, 5.2 * u, 2.9 * u, 6.2 * u, 3.25 * u, 6.6 * u); s.bezierCurveTo(3.7 * u, 7 * u, 4.05 * u, 6.6 * u, 3.85 * u, 6.1 * u); s.bezierCurveTo(3.4 * u, 4.9 * u, 2.6 * u, 3.2 * u, 0.95 * u, 2 * u); s.lineTo(-0.95 * u, 2 * u);
   return plain([lathe([[u * 0.75, 0], [u * 0.85, u * 0.5], [u * 0.5, u * 0.9], [u * 1.05, u * 1.4], [u * 0.8, u * 1.9], [0, u * 2.3]], 16), new ExtrudeGeometry(s, { depth: u * 0.18, bevelEnabled: true, bevelThickness: u * 0.1, bevelSize: u * 0.08, bevelSegments: 2, curveSegments: 8 }).translate(0, 0, -u * 0.09)]);
 }
-export const FINIALS = { ball, cap, spear, hand };
+// a turned knob: rings, an onion and a small button (the flag mast on the dome at Karbala)
+export const knob = (h = 0.5) => plain([lathe([[0.1, 0], [0.13, 0.06], [0.08, 0.1], [0.11, 0.17], [0.07, 0.22], [0.1, 0.3], [0.08, 0.34], [0.24, 0.44], [0.3, 0.55], [0.24, 0.66], [0.09, 0.76], [0.07, 0.8], [0.13, 0.87], [0.11, 0.93], [0, 1]].map(([r, y]) => [r * h * 0.72, y * h]), 24)]);
+export const FINIALS = { knob, ball, cap, spear, hand };
 export function finial(kind = 'cap', size) { return kind === 'none' ? new BufferGeometry() : FINIALS[kind](size); }
 export async function build() { const { Group, Mesh, MeshStandardMaterial } = await import('three'), G = new Group(), m = new MeshStandardMaterial({ color: 0xd0a24a, metalness: 0.85, roughness: 0.35 }); [ball(0.09), cap(0.06), spear(0.42), hand(0.46)].forEach((g, i) => { const q = new Mesh(g, m); q.position.x = i * 0.4 - 0.6; q.castShadow = true; G.add(q); }); return G; }

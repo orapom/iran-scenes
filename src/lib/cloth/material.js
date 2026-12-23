@@ -36,7 +36,7 @@ const VERT_PARS = `
 const BEGIN = 'clothPoint(uv, clP, clN);';
 
 const FRAG_PARS = `
-  uniform sampler2D tCrease; uniform vec4 uSize, uEdge, uLook, uHoist; uniform vec3 uHoistCol, uThread, uDust; uniform float uWetCloth, uGlow; varying vec2 vCloth;
+  uniform sampler2D tCrease; uniform vec4 uSize, uEdge, uLook, uHoist; uniform vec3 uHoistCol, uThread, uDust; uniform float uWetCloth, uGlow, uSheen; varying vec2 vCloth;
   // uSize: breadth, height in metres, fringe's length, fray; uEdge: hems (upper and lower, free end), stitch, corner cut (swallow tail); uLook: light through, thread, creases, fading
   float clThru; vec2 clM; float clHash(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }`;
 
@@ -117,13 +117,13 @@ export function creaseTexture() {
 }
 const white = () => { const c = document.createElement('canvas'); c.width = c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 4, 4); return new CanvasTexture(c); };
 
-// U: the sheet's uniforms (cloth.js). o: { map, color, back: 'same' | 'through' | a texture, thru, weave, crease, fade, dust, hem, hemEnd, hoist, rings, hoistColor, thread, fringe, fringeOn, fray, tail, roughness, glow }
+// U: the sheet's uniforms (cloth.js). o: { map, color, back: 'same' | 'through' | a texture, thru, weave, crease, fade, dust, hem, hemEnd, hoist, rings, hoistColor, thread, fringe, fringeOn, fray, tail, roughness, sheen (0.4 dull .. 2 satin) }
 export function clothMaterial(U, o, w, h, like = null) {   // like: the same cloth's other material (the fine sheet and the plain one share their settings)
   const back = o.back?.isTexture ? 2 : o.back === 'through' ? 1 : 0, cut = !!(o.fringe || o.fray || o.tail || o.cut), L = like?.userData.cloth || {
     tCrease: { value: creaseTexture() }, tBack: { value: back === 2 ? o.back : null }, uSize: { value: new Vector4(w, h, o.fringe || 0, o.fray || 0) },
-    uEdge: { value: new Vector4(o.hem ?? 0.018, o.hemEnd ?? 0.03, o.stitch ?? 1, o.tail || 0) }, uLook: { value: new Vector4(o.thru ?? 0.5, o.weave ?? 1, o.crease ?? 0.36, o.fade || 0) },
+    uEdge: { value: new Vector4(o.hem ?? 0.018, o.hemEnd ?? 0.03, o.stitch ?? 1, o.tail || 0) }, uLook: { value: new Vector4(o.thru ?? 0.5, o.weave ?? 1, o.crease ?? 0.18, o.fade || 0) },
     uHoist: { value: new Vector4(o.hoist ?? 0, o.rings ?? 0, { foot: 1, end: 2, all: 3 }[o.fringeOn] || 1, o.dust || 0) }, uHoistCol: { value: new Color(o.hoistColor || '#e9e6dc') }, uThread: { value: new Color(o.thread || '#d8d2c0') }, uDust: { value: new Color(o.dustColor || '#a08c6e') },
-    uWetCloth: { value: 0 }, uGlow: { value: 0 } };
+    uWetCloth: { value: 0 }, uGlow: { value: 0 }, uSheen: { value: o.sheen ?? 0.4 } };
   const m = new MeshStandardMaterial({ map: like?.map || o.map || white(), color: o.color || 0xffffff, roughness: o.roughness ?? 0.82, metalness: 0, side: DoubleSide, name: 'cloth' }); m.shadowSide = DoubleSide;
   if (cut) { m.alphaTest = 0.5; m.alphaToCoverage = true; }
   m.userData.sway = false; m.userData.noSnow = true; m.userData.cloth = L;
@@ -143,7 +143,7 @@ export function clothMaterial(U, o, w, h, like = null) {   // like: the same clo
         #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_PARS}\n${back === 2 ? 'uniform sampler2D tBack;' : ''}`).replace('#include <map_fragment>', FRAG_MAP).replace('#include <normal_fragment_maps>', FRAG_NORMAL).replace('#include <lights_physical_pars_fragment>', FRAG_THRU)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.45, uWetCloth);')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= mix(0.4, 1.0, uWetCloth);')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= mix(uSheen, 1.0, uWetCloth);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uGlow;');
   };
   m.defines = { ...m.defines, CLOTH_BACK: back, ...(like ? {} : { CLOTH_FINE: 1 }), ...(cut ? { CLOTH_CUT: 1 } : {}) };

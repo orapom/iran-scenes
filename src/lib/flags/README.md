@@ -14,14 +14,28 @@ f.userData.update(t, dt, camera);
 Changing over from a flag of your own: take out its geometry, its material and its wave function; put the lines above in their place, with the same foot,
 height and breadth; hand its `userData.update` on. The wind and the rain come by themselves from the weather. Nothing else is needed.
 
+### The other ways of hanging
+```js
+import { banner, bunting, drape, domeFlag, handFlag, standard } from '../../lib/flags.js';   // each gives back a group with userData.update
+banner(ctx, { design: 'black', w: 1, h: 3, at: [[0, 4, 0]], turn: 0, hang: 'bar' })            // a long banner on a bar, `at` the middle of its upper edge
+banner(ctx, { design, w: 2.6, h: 1.1, at, hang: 'spread', ties: 0.5 })                          // a cloth tied between two posts by a cord and its corners
+banner(ctx, { design, w: 11, h: 12, at, hang: 'frame', rod: false })                            // a great cloth held above and below, over an iwan
+bunting(ctx, { strings: [[[0, 5, 0], [12, 5, 0]], ...], colours: ['green', 'white', 'red'] })   // small flags on ropes across a street or court
+drape(ctx, { design: 'green', over: [1.9, 0.55, 0.85], at: [[0, 0.55, 0]], w: 2.7, h: 1.65 })   // thrown over a grave, a zarih, a rail (`at`: its top's middle)
+domeFlag(ctx, { design: 'karbala-red', w: 3.85, h: 3, at: [[0.4, 26, 0]], mast: { h: 5, arm: 0.5 } })   // on a mast beside a dome's finial
+const f = standard(ctx, { design: 'black' }); hand.add(f);                                      // carried: its origin is the grip, `userData.grips` both hands
+```
+A cloth thrown over something is one still shape by default (`calm: 1`, indoors); give `calm: 0.6` outdoors and its sides stir.
+A long banner free at its foot stands out at 45 degrees in a breeze of 4 m/s, as a real one does: tie it (`hang: 'frame'`), or give `foot` (kg) or `calm`.
+
 | option | |
 |---|---|
-| `design` | `iran`; plain `red`, `green`, `black`, `white`, `yellow`, `blue`; or an object `{ ratio, look: { map, ... } }` of your own |
+| `design` | `iran`; plain `red`, `green`, `black`, `white`, `yellow`, `blue`; `karbala-red`, `karbala-black` («يا حسين», the dome's flag, 3.85 x 3 m); or an object `{ ratio, look: { map, ... } }` of your own |
 | `w`, `h` | the cloth's breadth along the wind and its height; `h` follows from the design |
 | `pole` | `{ h, kind: 'steel' \| 'wood' \| 'lattice', r, finial: 'ball' \| 'cap' \| 'spear' \| 'hand' \| 'none', rope, base, color }`, or `false` for a pole of your own (then `at` is the hoist's upper end) |
 | `wind`, `calm` | m/s or `{ speed, dir: [x, z] }` or a function, over the weather's; `calm: 0.6` in a sheltered court, `1` indoors |
 | `near` | how many at most are simulated at once (4); a scene never simulates more than 10 |
-| `look` | `back: 'same'` (both faces read the right way round), `'through'` (printed on one face of thin cloth: it shows through, turned round and paler) or a texture; `thru` light through it, `weave`, `crease`, `hem`, `hemEnd`, `hoist`, `rings`, `fringe`, `fringeOn`, `fray`, `tail`, `fade`, `dust`, `thread` |
+| `look` | `back: 'same'` (both faces read the right way round), `'through'` (printed on one face of thin cloth: it shows through, turned round and paler) or a texture; `thru` light through it, `weave`, `crease`, `hem`, `hemEnd`, `hoist`, `rings`, `fringe`, `fringeOn`, `fray`, `tail`, `fade`, `dust`, `thread`, `sheen` (0.4 dull, 2 satin) |
 | `cloth` | `mass` kg/m2 (0.13), `bend`, `shear`, `clips` (held by so many rings instead of a sleeve), `taper` (1: a triangle) |
 
 ## How it works
@@ -45,4 +59,5 @@ The wind in the clips is not known, so the speeds were matched by look only.
 `node tools/flags-demo.mjs`, then `node tools/serve.mjs 8143 dist-flags`: http://localhost:8143/?view=one&design=iran&wind=5&d=8 (options: `flags/demo.js`).
 
 ## Changes
+- 2026-12-23: hung from bars, stretched, strings of small flags, draped, over domes, carried; the flag of the dome at Karbala; quieter creases, `sheen`; designs in `designs.js`.
 - 2026-12-23: first version: cloth, poles and finials, the flag of Iran, plain colours. `weather.js` puts itself on `scene.userData.weather`.
