@@ -1,5 +1,5 @@
 // Cloth that hangs and blows: flags, banners, bunting, draped cloth. Near ones are simulated (cloth/solver.js), all others play loops recorded from the
-// same solver (cloth/loops.js), all drawn by one vertex shader, so nothing jumps at the change. See cloth/README.md; ready flags: flags.js.
+// same solver (cloth/loops.js), all drawn by one vertex shader, so nothing jumps at the change. See flags/README.md; ready flags: flags.js.
 //
 //   const c = new Cloth(ctx, { hang: 'pole', w: 2, h: 1.14, items: [{ at: [0, 8, 0] }], look: { map } });
 //   scene.add(c.object);                         // and call c.object.userData.update(t, dt, camera) every frame
@@ -46,7 +46,7 @@ export class Cloth {
     Object.assign(this, { spec, hang, w, h, items, opt: o, still: o.still ?? !!ctx.STILL, reach: spec.frames === 1 ? 0 : o.nearDist ?? Math.max(15, long * 7), t: 0, acc: 0, turn: 0, tick: 0, slots: [], loops: loopsFor(spec) });
     const FRAMES = this.frames = this.loops.frames, [nx, ny] = fine, n = nx * ny, N = items.length, cap = this.cap = this.still || FRAMES === 1 ? 0 : Math.min(near, N, LIVE);
     this.live = liveTexture(n, Math.max(1, cap));
-    const U = this.U = { tLoop: { value: this.loops.tex }, tLive: { value: this.live }, uGrid: { value: new Vector4(nx, ny, 0, 0) }, uTime: { value: 0 }, uTurn: { value: hang === 'pole' ? 0 : -99 }, uThick: { value: o.thick ?? 0.0012 }, uWave: { value: new Vector4(FRAMES, 0, 0, 0) } };
+    const U = this.U = { tLoop: { value: this.loops.tex }, tLive: { value: this.live }, uGrid: { value: new Vector4(nx, ny, 0, 0) }, uTime: { value: 0 }, uTurn: { value: hang === 'pole' ? 0 : -99 }, uThick: { value: o.thick ?? 0.0012 }, uWave: { value: new Vector4(FRAMES, hang === 'over' ? 0.3 : clamp(0.65 * Math.min(w, hang === 'pole' ? w : h * 1.2), 0.3, 2.5), 0, 0) } };
     const G = this.object = new Group(); G.name = o.name || 'cloth'; G.userData.noCollide = G.userData.noSnow = true; G.userData.sway = false;
     // where each hangs, and what it plays now
     this.mats = []; this.state = items.map((it, i) => ({ i, seed: (i * 0.618 + 0.13) % 1, band: -1, from: 0, k: 1, slot: -1, d: 1e9, own: hang === 'pole' ? ((i * 0.37) % 1 - 0.5) * 0.24 : 0, side: 1 }));
@@ -55,7 +55,7 @@ export class Cloth {
     const box = hang === 'pole' ? new Box3(new Vector3(0, -h / 2, -w * 0.05), new Vector3(w, h / 2, w * 0.05)) : hang === 'over' ? new Box3(new Vector3(-w / 2, -h / 2, -h / 2), new Vector3(w / 2, 0.02, h / 2)) : new Box3(new Vector3(-w / 2, -h, -h * 0.05), new Vector3(w / 2, 0, h * 0.05));
     const mesh = (geo, count, fineOne, like) => {
       geo.boundingBox = box.clone(); geo.boundingSphere = box.getBoundingSphere(new Sphere());
-      const m = clothMaterial(U, look, w, h, like), q = new InstancedMesh(geo, m, count); q.boundingSphere = all.clone(); q.castShadow = q.receiveShadow = true; q.customDepthMaterial = clothDepth(U, fineOne); q.userData.noCollide = q.userData.noSnow = q.userData.noShelter = true; q.userData.sway = false; q.name = fineOne ? 'cloth-near' : 'cloth';
+      const m = clothMaterial(U, look, w, h, like), q = new InstancedMesh(geo, m, count); q.boundingSphere = all.clone(); q.castShadow = q.receiveShadow = true; q.customDepthMaterial = clothDepth(U, false); q.userData.noCollide = q.userData.noSnow = q.userData.noShelter = true; q.userData.sway = false; q.name = fineOne ? 'cloth-near' : 'cloth';
       const s = new InstancedBufferAttribute(new Float32Array(count * 4), 4), v = new InstancedBufferAttribute(new Float32Array(count * 4), 4); geo.setAttribute('aSrc', s); geo.setAttribute('aVar', v); q.src = s; q.vary = v; q.raycast = () => {}; G.add(q);
       q.onBeforeRender = (r, sc, cam) => { this.seen = true; if (!r.getRenderTarget() || !this.eye) this.eye = cam; this.scene = sc.isScene ? sc : this.scene; }; return q;
     };
@@ -111,7 +111,7 @@ export class Cloth {
     if (!this.fine.count) return;
     this.acc += d; let steps = Math.floor(this.acc / DT + 1e-3); if (steps > 4) { steps = 4; this.acc = steps * DT; } this.acc -= steps * DT; const a = clamp(this.acc / DT, 0, 1);
     if (this.opt.carried) this.carry(d);
-    for (const s of this.slots) if (s) { const q = s.sheet; q.wet = this.wind.wet; if (steps) { const w = this.windFor(s); for (let i = 0; i < steps; i++) { if (i === steps - 1) { q.OX.set(q.X); q.OY.set(q.Y); q.OZ.set(q.Z); } q.step(w); } } this.put(s, a); }
+    for (const s of this.slots) if (s) { const q = s.sheet; q.wet = this.wind.wet; if (steps) { const w = this.windFor(s); if (w.speed < 0.6 && !this.moved && q.resting()) continue; for (let i = 0; i < steps; i++) { if (i === steps - 1) { q.OX.set(q.X); q.OY.set(q.Y); q.OZ.set(q.Z); } q.step(w); } } this.put(s, a); }
   }
   windFor(s) {
     const w = s.w || (s.w = { speed: 0, dir: [1, 0, 0] }), L = this.local; w.speed = this.wind.speed * (1 + 0.34 * lull(this.t, s.seed * 9));

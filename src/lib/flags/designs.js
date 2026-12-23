@@ -5,9 +5,9 @@ import { plainLook } from './plain.js';
 import { yaHusayn } from './karbala.js';
 
 export const DESIGNS = {
-  iran: { ratio: RATIO, look: (w) => ({ map: iranFlagTexture(w > 1 ? 2048 : 1024), back: 'same', thru: 0.5, hem: 0.016, hemEnd: 0.03, hoist: 0.035, rings: 0, thread: '#e8e4da' }) },
-  'karbala-red': { ratio: 3.85 / 3, look: () => yaHusayn('red') },      // over the dome of Imam Husayn through the year
-  'karbala-black': { ratio: 3.85 / 3, look: () => yaHusayn('black') },  // the same dome in Muharram and Safar
+  iran: { ratio: RATIO, look: (w) => ({ map: iranFlagTexture(w > 1 ? 2048 : 1024), back: 'same', thru: 0.62, hem: 0.016, hemEnd: 0.03, hoist: 0.035, rings: 0, thread: '#e8e4da' }), cloth: { clips: 4 } },
+  'karbala-red': { ratio: 3.85 / 3, look: () => yaHusayn('red'), cloth: { clips: 4 } },      // over the dome of Imam Husayn through the year
+  'karbala-black': { ratio: 3.85 / 3, look: () => yaHusayn('black'), cloth: { clips: 4 } },  // the same dome in Muharram and Safar
   cloth: { ratio: 1.5, look: () => ({ back: 'same' }) },                // white, to be coloured flag by flag
 };
 for (const c of ['red', 'green', 'black', 'white', 'yellow', 'blue']) DESIGNS[c] = { ratio: 1.5, look: (w) => plainLook(c, w) };

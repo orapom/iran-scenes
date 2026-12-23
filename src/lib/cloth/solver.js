@@ -34,7 +34,7 @@ export class Sheet {
   // taper: 0 a rectangle, 1 a triangle; mass kg/m2; air: the mass of air that moves with the cloth, kg/m2; bend, shear: 0..1 stiffness
   // foot: kg of a bar or fringe along the lower edge; pole: its radius (0: none); lie(p): moves a point out of what it lies on, true when it touches
   constructor({ w = 2, h = 1.2, nx = 24, ny = 14, hang = 'pole', clips = 0, taper = 0, mass = 0.13, air = 0.12, bend = 0.05, shear = 0.5, foot = 0, pole = 0.03, sag = 0, slack = 0.012, over = null, off = null, seed = 1, lie = null } = {}) {
-    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, inner: 0.05, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) }); if (over) this.lie = onBox(over); this.rounds = hang === 'frame' || hang === 'spread' ? 6 : over ? 3 : 1;
+    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, inner: 0.05, idle: 0, asleep: false, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) }); if (over) this.lie = onBox(over); this.rounds = hang === 'frame' || hang === 'spread' ? 6 : over ? 3 : 1;
     const n = this.n = nx * ny, F = (m = n) => new Float64Array(m);
     this.X = F(); this.Y = F(); this.Z = F(); this.PX = F(); this.OX = F(); this.OY = F(); this.OZ = F(); this.PY = F(); this.PZ = F(); this.VX = F(); this.VY = F(); this.VZ = F();
     this.AX = F(); this.AY = F(); this.AZ = F(); this.C = F(); this.W = F().fill(1);
@@ -73,12 +73,12 @@ export class Sheet {
   hold(k, x, y, z) { this.X[k] = x; this.Y[k] = y; this.Z[k] = z; }
 
   // the air's push, once a step. wind: speed m/s and its direction in the sheet's frame (default along x for a pole, along z otherwise)
-  blow({ speed = 0, dir = null, rough = 1 } = {}) {
+  blow({ speed = 0, dir = null, rough = 1 } = {}, steps = 1) {
     const { nx, ny, X, Y, Z, VX, VY, VZ, AX, AY, AZ, C, W } = this, area = this.dx * this.dy, m0 = (this.mass * (1 + 0.8 * this.wet)), m = m0 + this.air, t = this.t, pole = this.hang === 'pole';
     const gw = G * m0 / m, g = this.down; AX.fill(g[0] * gw); AY.fill(g[1] * gw); AZ.fill(g[2] * gw); C.fill(0);
     const dx = dir ? dir[0] : pole ? 1 : 0, dy = dir ? dir[1] : 0, dz = dir ? dir[2] : pole ? 0 : 1, lv = Math.hypot(dx, dz) || 1, sx = -dz / lv, sz = dx / lv;   // s: across the wind, level
     // gusts: they travel at ~0.6 of the wind; the eddies behind the pole push the cloth to one side, then the other, wider toward the free end
-    const adv = this.adv = (this.adv || 0) + speed * 0.62 * DT, L1 = 0.55 + 0.12 * this.w, L2 = L1 * 0.41, kn = 0.5 * RHO * 1.15 / m * 0.25, kt = 0.5 * RHO * 0.035 / m * 0.25, sd = this.seed * 31.7;
+    const adv = this.adv = (this.adv || 0) + speed * 0.62 * DT * steps, L1 = 0.55 + 0.12 * this.w, L2 = L1 * 0.41, kn = 0.5 * RHO * 1.15 / m * 0.25, kt = 0.5 * RHO * 0.035 / m * 0.25, sd = this.seed * 31.7;
     for (let j = 0, k = 0; j < ny - 1; j++, k++) for (let i = 0; i < nx - 1; i++, k++) {
       const a = k, b = k + 1, c = k + nx, d = c + 1;
       const x = (X[a] + X[d]) * 0.5, y = (Y[a] + Y[d]) * 0.5, z = (Z[a] + Z[d]) * 0.5, s = x * dx + z * dz, q = (s - adv);
@@ -96,8 +96,8 @@ export class Sheet {
   }
 
   // one fixed step of 1/60 s
-  step(wind) {
-    this.t += DT; this.blow(wind);
+  step(wind) { this.asleep = false;
+    this.t += DT; this.odd = !this.odd; if (this.odd || wind?.speed > 9 || this.hang !== 'pole') this.blow(wind, this.odd && !(wind?.speed > 9) && this.hang === 'pole' ? 2 : 1);   // (in lighter wind the air's push is worked out every second step)
     const { n, nx, ny, X, Y, Z, PX, PY, PZ, VX, VY, VZ, AX, AY, AZ, C, W, LH, LV, LA, LB, TO, TL } = this, kS = this.kShear, kB = this.kBend, damp = 1 - 0.25 * H, fold = this.self && (this.count = (this.count || 0) + 1) % 3 === 0 && this.folded();
     for (let s = 0; s < SUB; s++) {
       for (let k = 0; k < n; k++) {
@@ -108,7 +108,7 @@ export class Sheet {
       // from the held edge outward: along the rows, then the columns, the diagonals, the bends, and back along the rows
       for (let r = 1; r < this.rounds; r++) { this.rows(r & 1 ? 1 : -1); this.links(0, n - nx, nx, LV, 0, 0); if (nx > 8) this.back(); }   // held on more than one side: the pull must reach across
       this.rows(1); this.links(0, n - nx, nx, LV, 0, 0); this.links(0, n - nx, nx + 1, LA, kS, 1); this.links(1, n - nx, nx - 1, LB, kS, 2);
-      this.links(0, n, 2, this.LH2, kB, 3); this.links(0, n - 2 * nx, 2 * nx, this.LV2, kB, 3); this.rows(-1); this.rows(1);
+      if (s) { this.links(0, n, 2, this.LH2, kB * 0.5, 3); this.links(0, n - 2 * nx, 2 * nx, this.LV2, kB * 0.5, 3); } this.rows(-1); this.rows(1);
       // folds keep their breadth: points four apart never meet
       if (nx > 8) for (let j = 0; j < ny; j++) for (let i = j & 1, k = j * nx + i; i < nx - 4; i += 2, k += 2) {
         const q = k + 4, L = LH[k] * 0.9, x = X[q] - X[k], y = Y[q] - Y[k], z = Z[q] - Z[k], l2 = x * x + y * y + z * z; if (l2 >= L * L) continue;
@@ -151,6 +151,8 @@ export class Sheet {
       X[k] += x * fa; Y[k] += y * fa; Z[k] += z * fa; X[q] -= x * fb; Y[q] -= y * fb; Z[q] -= z * fb;
     }
   }
+  // hangs quite still (then a caller may leave it be until the wind comes back)
+  resting() { if (++this.idle % 20) return this.asleep; const { VX, VY, VZ, n } = this; let m = 0; for (let k = 0; k < n; k++) m = Math.max(m, VX[k] * VX[k] + VY[k] * VY[k] + VZ[k] * VZ[k]); return (this.asleep = m < 0.0016); }
   // is it folded up? (its free end nearer to the held edge than 0.93 of its breadth somewhere)
   folded() { const { X, Y, Z, TO, TL, W, n } = this; for (let k = this.hang === 'pole' ? this.nx - 1 : n - this.nx, s = this.hang === 'pole' ? this.nx : 1; k < n; k += s) { const o = TO[k]; if (o < 0) return true; if (W[k]) { const x = X[k] - X[o], y = Y[k] - Y[o], z = Z[k] - Z[o], m = TL[k] * 0.93; if (x * x + y * y + z * z < m * m) return true; } } return false; }
   // folds never pass through each other: points of different parts of the sheet keep a small distance (every third step, only while the cloth is folded up)

@@ -23,5 +23,5 @@ export function yaHusaynTexture(kind) {
   for (const d of LETTERS) { const p = new Path2D(d); g.fill(p); g.stroke(p); } for (const [x, y, u, v] of DOTS) { g.beginPath(); g.ellipse(x, y, u, v, 0.15, 0, 7); g.fill(); g.stroke(); } g.restore();
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.userData.shared = true; return (made[kind] = t);
 }
-export function yaHusayn(kind) { return { map: yaHusaynTexture(kind), back: 'same', thru: kind === 'red' ? 0.42 : 0.1, hem: 0.03, hemEnd: 0.05, thread: kind === 'red' ? '#7c0c12' : '#08080a', stitch: 0.5, crease: 0.16, roughness: 0.58, sheen: kind === 'red' ? 0.7 : 0.9 }; }
+export function yaHusayn(kind) { return { map: yaHusaynTexture(kind), back: 'same', thru: kind === 'red' ? 0.42 : 0.1, hem: 0.03, hemEnd: 0.05, thread: kind === 'red' ? '#7c0c12' : '#08080a', stitch: 0.5, crease: 0.16, roughness: 0.58, sheen: kind === 'red' ? 1.1 : 1 }; }
 export function build(ctx) { return domeFlag(ctx, { design: 'karbala-red', w: 3.85, h: 3, mast: { h: 5 } }); }

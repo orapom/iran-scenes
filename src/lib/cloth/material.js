@@ -60,7 +60,7 @@ const FRAG_MAP = `
     if (uEdge.x > 0.0) { hem = 1.0 - smoothstep(uEdge.x - clPx, uEdge.x + clPx, dT); st = abs(dT - uEdge.x * 0.86); }
     if (uEdge.y > 0.0) { hem = max(hem, 1.0 - smoothstep(uEdge.y - clPx, uEdge.y + clPx, dF)); st = min(st, abs(dF - uEdge.y * 0.86)); }
     float run = dT < dF ? clM.x : clM.y, sew = (1.0 - smoothstep(0.0006, 0.0006 + clPx, st)) * step(0.35, fract(run / 0.0042)) * (1.0 - smoothstep(0.001, 0.004, clPx));
-    diffuseColor.rgb *= 1.0 - 0.07 * hem; diffuseColor.rgb = mix(diffuseColor.rgb, uThread, sew * 0.55 * uEdge.z); clThru *= 1.0 - 0.6 * hem;
+    diffuseColor.rgb *= 1.0 - 0.13 * hem; diffuseColor.rgb = mix(diffuseColor.rgb, uThread, sew * 0.55 * uEdge.z); clThru *= 1.0 - 0.6 * hem;
     // the band at the hoist, of canvas, with brass rings
     if (uHoist.x > 0.0) { float b = 1.0 - smoothstep(uHoist.x - clPx, uHoist.x + clPx, clM.x); diffuseColor.rgb = mix(diffuseColor.rgb, uHoistCol, b); clThru *= 1.0 - 0.9 * b;
       if (uHoist.y > 0.5) { float n = uHoist.y - 1.0, k = floor(clM.y / uSize.y * n + 0.5), y = mix(0.035, uSize.y - 0.035, k / max(n, 1.0)), r = length(clM - vec2(uHoist.x * 0.5, y)); 
@@ -130,11 +130,12 @@ export function clothMaterial(U, o, w, h, like = null) {   // like: the same clo
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, L);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_PARS}\nvarying vec2 vCloth;`).replace('#include <beginnormal_vertex>', `${BEGIN} vec3 objectNormal = clN; vCloth = uv;`).replace('#include <begin_vertex>', 'vec3 transformed = clP;')
-      // it does not shade itself where the light only comes through: its own shadow is looked for a hand's breadth nearer to the light
+      // it does not shade itself where the light only comes through: its own shadow is looked for further off than it is deep (uWave.y, metres),
+      // or a fold's shadow would begin along a hard line across the cloth; walls and trees still shade it
       .replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
         #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
           #pragma unroll_loop_start
-          for (int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++) { { mat4 M = directionalShadowMatrix[ i ]; float z = length(vec3(M[0][2], M[1][2], M[2][2])) * 0.3;
+          for (int i = 0; i < NUM_DIR_LIGHT_SHADOWS; i ++) { { mat4 M = directionalShadowMatrix[ i ]; float z = length(vec3(M[0][2], M[1][2], M[2][2])) * uWave.y;
             #ifdef USE_REVERSED_DEPTH_BUFFER
               z = -z;
             #endif

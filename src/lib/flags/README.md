@@ -71,10 +71,33 @@ Film strips (5 pictures a second) of three clips on Wikimedia Commons beside the
 Alike: one to one and a half waves along the cloth in a fresh wind, the free corners curling over, the upper edge sagging toward the free end in lighter wind.
 The wind in the clips is not known, so the speeds were matched by look only.
 
+Measured on the solver itself (23 Dec 2026), a flag of 2 x 1.14 m: waves run along it at 1.8, 3.5, 6 and 8.3 m/s in a wind of 3, 5, 8 and 14 m/s (0.6 to 0.75 of
+the wind); two to two and a half half-waves along the cloth; 0.7, 1, 1.3 and 1.9 beats a second; the free end's upper corner hangs 1.0, 0.65, 0.45 and 0.25 m below the
+hoist's; when a wind of 8 m/s stops, the free end is down in 1.2 s, and the cloth at rest after about 10 s.
+The same at 30, 60 and 120 frames a second, after a pause of a minute, and swung about in a hand: no jump, nothing thrown off.
+
+## Beside the scenes' own older flags
+A reviewer who did not build them, with photographs, at 2.6, 8 and 30 m and by night, not told which was which (23 Dec 2026): the flag of the dome at Karbala old 3, new 6; the
+flag of Iran before the shrine of Sayyid Ala al-Din Husayn old 4, new 7.5. Its worst faults were then mended: a hard-edged shadow of the cloth on itself, a hoist as straight as
+a ruler (it is now held at four points), hems too faint, too little light through. Still open: more small folds at the free end, stitches seen from 3 m, wear on the poles.
+
+## Speed
+M3 Pro, 2560 x 1600, while many other jobs ran (load over 40), so least values with the median in brackets; the GPU's by its own timer, the picture with the flags less without:
+
+| | CPU | GPU |
+|---|---|---|
+| 1 near | 0.1 ms (0.1) | 0.1 ms |
+| 10 near, 6 m/s | 0.3 ms (0.5) | 0.13 ms |
+| 10 near, just gone limp | 0.4 ms (0.7) | 0.15 ms |
+| 100 far, with their poles | under 0.05 ms | 0.24 ms |
+
+A flag that hangs quite still is not computed until the wind comes back; out of the picture none is.
+
 ## Test bench
 `node tools/flags-demo.mjs`, then `node tools/serve.mjs 8143 dist-flags`: http://localhost:8143/?view=one&design=iran&wind=5&d=8 (options: `flags/demo.js`).
 
 ## Changes
+- 2026-12-23: after a blind comparison: no hard shadow of a cloth on itself, the hoist held at points, clearer hems; a third less to compute.
 - 2026-12-23: standards and flags of five periods, printed mourning cloths; a limp flag comes to rest (it used to tremble at its pole), cheaper folds, lighter poles when there are more than 8.
 - 2026-12-23: hung from bars, stretched, strings of small flags, draped, over domes, carried; the flag of the dome at Karbala; quieter creases, `sheen`; designs in `designs.js`.
 - 2026-12-23: first version: cloth, poles and finials, the flag of Iran, plain colours. `weather.js` puts itself on `scene.userData.weather`.
