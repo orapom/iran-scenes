@@ -14,11 +14,11 @@ export const meta = {
   size: { w: 25.4, d: 0.4, h: 3.3 }, sources: ['places/bagh-e-nazar/NOTES.md#the-painted-wall-laid-flat-23-dec-2026-c-shapur-3-and--4'], budget: { tris: 60000 },
 };
 export function build(ctx) {
-  const S = shared(ctx), G = new Group(), B = new Mould(), F = new Mould(), K = new Mould(), r = rng(72), art = painting(S.phone ? 0.5 : 1), [p0, p1] = W.panel, X = -0.03;
+  const S = shared(ctx), G = new Group(), B = new Mould(), F = new Mould(), K = new Mould(), r = rng(72), art = painting(S.phone ? 0.5 : 1.3), [p0, p1] = W.panel, X = -0.03;
   // the wall, its coping a little uneven; it ends with the panel's frame, trees follow (shapur-1, -4)
   B.box(0, 0.24, -0.7, W.h, W.z0, W.step, '#2a78a8').box(0, 0.24, -0.7, W.high, W.step, W.z1, '#2a78a8'); for (let z = W.z0; z < W.z1; z += 0.9) { const h = z + 0.45 < W.step ? W.h : W.high; B.box(-0.035, 0.27, h, h + 0.035 + 0.02 * r(), z, Math.min(z + 0.89, W.z1), r() < 0.5 ? '#9fb0b4' : '#b9beb8'); }
   for (const { a, b, map } of art.parts) { const m = new Mould(), put = (s, e, h) => m.quad([X, 0, s], [X, 0, e], [X, h, e], [X, h, s], '#ffffff', [[(s - a) / (b - a), 0], [(e - a) / (b - a), 0], [(e - a) / (b - a), h / TOP], [(s - a) / (b - a), h / TOP]]); if (b <= W.step) put(a, b, W.h); else { put(a, W.step, W.h); put(W.step, b, W.high); }
-    const q = m.mesh(matt(S, 'mural', { grain: 0.08, size: 1.6, stain: 0.08 }, { map, bumpMap: map, bumpScale: 0.9, color: new Color(1.32, 1.3, 1.26) }), { cast: false, name: 'painting' }); G.add(q); }
+    const q = m.mesh(matt(S, 'mural', { grain: 0.08, size: 1.6, stain: 0.08 }, { map, bumpMap: map, bumpScale: 0.9, color: new Color(1.62, 1.6, 1.55) }), { cast: false, name: 'painting' }); G.add(q); }
   // the frame of rough render, thrown on by hand, its inner edge ragged; the black field, level with the wall's face
   const Z = [p0, p0 + 0.2, p1 - 0.13, p1], n = 34, low = 0.42, top = 2.8, rag = (i, k) => 0.007 * Math.sin(i * 1.7 + k) + 0.006 * Math.sin(i * 4.1 + k * 2) + 0.01 * (Math.sin(i * 91.7 + k * 13) * 0.5), D = -0.085, Q = (z0, y0, z1, y1, z2, y2, z3, y3, c) => K.quad([D, y0, z0], [D, y1, z1], [D, y2, z2], [D, y3, z3], c, [[z0, y0], [z1, y1], [z2, y2], [z3, y3]]), g = '#a5a08f';
   F.quad([-0.036, low, Z[1] - 0.06], [-0.036, low, Z[2] + 0.06], [-0.036, top + 0.06, Z[2] + 0.06], [-0.036, top + 0.06, Z[1] - 0.06], '#121a22');

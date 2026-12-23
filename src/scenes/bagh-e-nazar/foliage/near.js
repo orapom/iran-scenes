@@ -6,9 +6,9 @@ import { WIND, fragment, vertex } from './shade.js';
 
 const MAX = 620, m = new Matrix4(), p = new Vector3(), a = new Vector3(), z = new Vector3(), x = new Vector3(), im = new Matrix4(), s = new Sphere(), one = new Vector3();
 function material(S, looks) {
-  const { gloss = 0.05, through = 0.5, sway = 0.05, tint = [1, 1, 1], lod = 0 } = looks, mat = new MeshLambertMaterial({ side: DoubleSide, vertexColors: true });
+  const { gloss = 0.05, through = 0.5, sway = 0.05, tint = [1, 1, 1], thru = [1.42, 1.62, 0.74] } = looks, mat = new MeshLambertMaterial({ side: DoubleSide, vertexColors: true });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, S.U, { uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uTint: { value: new Vector3(...tint) } });
+    Object.assign(sh.uniforms, S.U, { uSway: { value: sway }, uGloss: { value: gloss }, uThrough: { value: through }, uTint: { value: new Vector3(...tint) }, uThruCol: { value: new Vector3(...thru) } });
     sh.vertexShader = vertex(sh.vertexShader, `attribute vec2 aShade; attribute vec4 iTone; uniform float uTime, uWind, uSway; varying vec3 vWp, vN; varying vec4 vLeaf;\n${WIND}`, `vec3 c0 = instanceMatrix[3].xyz; mat3 q3 = mat3(instanceMatrix); wP = (instanceMatrix * vec4(position, 1.0)).xyz + windAt(c0) + stir(c0, iTone.w) * position.y; wN = normalize(q3 * normal); vN = (viewMatrix * vec4(wN, 0.0)).xyz; vWp = wP; vLeaf = vec4(uv, aShade.x * iTone.w, aShade.y); { vec3 dd = cameraPosition - wP; if (dot(dd, dd) < 0.16) gone = true; }`).replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= iTone.rgb;');
     sh.fragmentShader = fragment(sh.fragmentShader, 'varying vec3 vN; varying vec4 vLeaf;', `{ float leaf = step(vLeaf.x, 1.5), ax = abs(vLeaf.x), fw = smoothstep(0.35, 0.05, fwidth(vLeaf.x)); vec3 c = diffuseColor.rgb * vColor.rgb; normalV = normalize(vN); float back = gl_FrontFacing ? 0.0 : 1.0; if (dot(normalV, normalize(vViewPosition)) < 0.0) { normalV = -normalV; back = 1.0; } else back = 0.0;
       float rib = leaf * smoothstep(0.1, 0.03, ax) * fw, sv = leaf * fw * smoothstep(0.72, 1.0, sin((vLeaf.y - ax * 0.35) * 44.0)) * (1.0 - ax); c *= 1.0 + 0.45 * rib + 0.14 * sv - 0.3 * leaf * ax * ax; c = mix(c, vec3(dot(c, vec3(0.4))) * vec3(1.05, 1.22, 0.72) * 1.25, back * 0.45 * step(0.9, vLeaf.w));

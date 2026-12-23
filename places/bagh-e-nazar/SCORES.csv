@@ -175,3 +175,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T09:06,pass 9,9,after,whole-today,today,6,7,92,claude-opus-5-6,rebuild,code,,foliage and painted wall look computer-made
 2026-12-23T09:06,pass 9,9,after,whole-1891,complete,6,6.5,75,claude-opus-5-6,rebuild,code,,tree forks and uniform bark
 2026-12-23T09:06,pass 9,9,after,whole,today,6,6.5,87,claude-opus-5-6,rebuild,code,82,painted wall stones and even foliage
+2026-12-23T10:36,458ed82,10,before,plaza-pool,today,6,6,95,claude-opus-5-6,,code,,pale milky puddle instead of the olive wet strip with dark joints; right cypress too short
+2026-12-23T10:36,458ed82,10,before,orange-avenue,today,6.5,6.5,90,claude-opus-5-6,,code,,mid-distance leaf cards read as lobed leaves; tops too yellow
+2026-12-23T10:36,458ed82,10,before,beds,today,6,6,90,claude-opus-5-6,,code,,flowers thin and low; kerb blocks too clean and regular
+2026-12-23T10:36,458ed82,10,before,lawn-trees,today,6,6.5,85,claude-opus-5-6,,code,,cypress trunks orange-brown and foliage khaki
+2026-12-23T10:36,458ed82,10,before,service-building,today,6,6.5,85,claude-opus-5-6,,code,,pavement joints nearly black far down the path; slabs bluish
+2026-12-23T10:36,458ed82,10,before,playground,today,6,4.5,80,claude-opus-5-6,,code,,two red and yellow circles and roof colours that the satellite picture does not show
+2026-12-23T10:36,458ed82,10,before,statue-pool,today,5.5,6,90,claude-opus-5-6,,code,,peeled spots two to three times too large on a body as smooth as putty
+2026-12-23T10:36,458ed82,10,before,painted-wall,today,5.5,5.5,90,claude-opus-5-6,,code,,stone bank is dark round pebbles; photo has pale fitted stones
+2026-12-23T10:36,458ed82,10,before,planters-kerbs,today,5,5.5,85,claude-opus-5-6,,code,,weeds are stiff upright shards 0.2 to 0.4 m high
+2026-12-23T10:36,458ed82,10,before,aerial,today,6,6.5,85,claude-opus-5-6,,code,,dry brown clearings in the west are green; invented circles on the playground
+2026-12-23T10:36,458ed82,10,before,avenue-1891,complete,5.5,6.5,85,claude-opus-5-6,,code,,trunks swollen like bottles with sack-like tops; no forked trees
+2026-12-23T10:36,458ed82,10,before,mansion-1891,complete,6,6.5,80,claude-opus-5-6,,code,,plaster in every window and door reveal is smeared into stripes
+2026-12-23T10:36,458ed82,10,before,whole-today,today,6,6,87,claude-opus-5-6,,code,,stone bank and statue paint and puddle and playground
+2026-12-23T10:36,458ed82,10,before,whole-1891,complete,5.5,6.5,82,claude-opus-5-6,,code,,bottle trunks and striped reveals
+2026-12-23T10:36,458ed82,10,before,whole,today,6,6,85,claude-opus-5-6,,code,,painted wall and statue and playground
+2026-12-23T10:36,pass 10,10,after,plaza-pool,today,6.5,6,95,claude-opus-5-6,rebuild,code,,paved walk north-east of the pool runs 2 m too far out; joints of the slabs faint
+2026-12-23T10:36,pass 10,10,after,orange-avenue,today,6,6,90,claude-opus-5-6,rebuild,code,,gaps and low single trees in the rows; sky opens too wide
+2026-12-23T10:36,pass 10,10,after,beds,today,6,6,90,claude-opus-5-6,rebuild,code,,flowers thin and low; kerb blocks too clean and regular
+2026-12-23T10:36,pass 10,10,after,lawn-trees,today,6,6,85,claude-opus-5-6,rebuild,code,,orange trees on one bare trunk where the photos show stems from the foot
+2026-12-23T10:36,pass 10,10,after,service-building,today,6,6,85,claude-opus-5-6,rebuild,code,,rust all over the lamp posts; pavement joints too faint
+2026-12-23T10:36,pass 10,10,after,playground,today,6,5.5,80,claude-opus-5-6,rebuild,code,,rubber field about 0.9 m too far north-east; yellow slide 1.7 m off
+2026-12-23T10:36,pass 10,10,after,statue-pool,today,6,6.5,90,claude-opus-5-6,rebuild,code,,water and statue too dark; rocks smooth black lumps
+2026-12-23T10:36,pass 10,10,after,painted-wall,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,,king is a caricature; stones a little too even in size
+2026-12-23T10:36,pass 10,10,after,planters-kerbs,today,5.5,6,85,claude-opus-5-6,rebuild,code,,weeds are flat triangles; soil too bare
+2026-12-23T10:36,pass 10,10,after,aerial,today,6,6.5,85,claude-opus-5-6,rebuild,code,,dry brown clearings in the west are green; walk at the pool 2 m too wide
+2026-12-23T10:36,pass 10,10,after,avenue-1891,complete,6,6,85,claude-opus-5-6,rebuild,code,,crowns do not meet over the path
+2026-12-23T10:36,pass 10,10,after,mansion-1891,complete,6.5,6.5,80,claude-opus-5-6,rebuild,code,,one palm before the front has a few broad leaves like a banana plant
+2026-12-23T10:36,pass 10,10,after,whole-today,today,6,6.5,87,claude-opus-5-6,rebuild,code,,foliage from 10 m on reads as computer-made
+2026-12-23T10:36,pass 10,10,after,whole-1891,complete,6,6,82,claude-opus-5-6,rebuild,code,,avenue open to the sky
+2026-12-23T10:36,pass 10,10,after,whole,today,6,6,85,claude-opus-5-6,rebuild,code,71,foliage from 10 m on reads as computer-made

@@ -5,7 +5,8 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { rng } from '../../../tex.js';
 import { cv, done } from '../tex.js';
-import { stones } from './stones.js';
+import { lay, stone } from './stones.js';
+import { house } from './house.js';
 import { king } from './king.js';
 
 export const meta = {
@@ -17,16 +18,23 @@ const HILL = [[-6.2, 1.76], [-5.75, 1.91], [-5.2, 1.99], [-4.77, 2.09], [-4.7, 2
 const BANK = [[-8.3, 0.96], [-7.6, 1.16], [-7, 1.42], [-6.4, 1.6], [-5.75, 1.64], [-5.18, 1.7], [-4.6, 1.77], [-4.2, 1.8], [-4.05, 1.93], [-3.75, 2.07], [-2.95, 2.14], [-2.6, 2.1], [-1.95, 1.73], [-1.7, 1.7], [-1.05, 1.6], [-0.75, 1.68], [-0.4, 1.61], [-0.05, 1.41], [0.36, 1.14], [1.0, 1.09], [1.3, 0.98]];
 export const lerpLine = (L, x) => { if (x <= L[0][0]) return L[0][1]; for (let i = 0; i + 1 < L.length; i++) if (x < L[i + 1][0]) { const t = (x - L[i][0]) / (L[i + 1][0] - L[i][0]); return L[i][1] + (L[i + 1][1] - L[i][1]) * t; } return L[L.length - 1][1]; };
 // the dark mouths and squared blocks among the stones: [middle, foot, half width, height, kind]
-const MOUTHS = [[0.6, 1.08, 0.23, 0.23, 'arch'], [-0.55, 1.18, 0.12, 0.14, 'arch'], [-3.9, 0.8, 0.3, 0.35, 'arch'], [-5.8, 0.82, 0.11, 0.15, 'arch'], [-1.88, 1.74, 0.14, 0.15, 'square']], HOUSE = [-5.02, 1.04, 0.2, 0.45];
-const mouth = (x, y, m = 0.02) => MOUTHS.some(([a, b, w, h]) => Math.abs(x - a) < w + m && y > b - m && y < b + h + m) || (Math.abs(x + 5.02) < 0.21 && y > 0.8 && y < 1.5);
+const MOUTHS = [[0.6, 1.08, 0.23, 0.23, 'arch'], [-0.55, 1.18, 0.12, 0.14, 'arch'], [-3.7, 0.76, 0.33, 0.39, 'slope'], [-5.8, 0.82, 0.11, 0.15, 'arch'], [-1.88, 1.74, 0.14, 0.15, 'square']];
+const mouth = (x, y, m = 0.02) => MOUTHS.some(([a, b, w, h]) => Math.abs(x - a) < w + m && y > b - m && y < b + h + m) || (Math.abs(x + 5.02) < 0.225 && y > 0.8 && y < 1.525);
+const low = (x) => (x < -7.4 ? 0.92 : x > -4.78 && x < -4.02 ? 0.655 : 0.8), PINK = [[176, 148, 140], [150, 122, 116]], PALE = [[214, 210, 194], [150, 142, 122]], DUN = [[164, 148, 132], [96, 80, 70]];
+// how long the stones are (shapur-4 and -3)
+const length = (x, y) => (x > -1.4 ? 0.092 + 0.02 * (y < 1.2) : x > -4.4 ? 0.098 + 0.016 * Math.sin(x * 3) : x > -5.6 ? 0.084 : x > -6.8 ? 0.076 : 0.062);
+function* bank(shared) {
+  if (shared.L) return shared.L; const L = yield* lay(rng(77), [-8.35, 1.35, 0.64, 2.2], (x, y) => y < lerpLine(BANK, x) - 0.03 && y > low(x) && !mouth(x, y), length, (x) => (x > -1.4 ? 1.5 : 1.22), (x, y) => (x > -1.1 && y < 1.08 + 0.05 * Math.sin(x * 4)) || (y < 0.82 && x < -4));
+  for (const p of L) if (p.y < 0.83 && p.x > -4.8 && p.x < -4) { p.hue = PINK; p.plain = true; } return shared.L = L;   // a strip of pinkish flat stones under the bank
+}
 // draws one half: `at` metres where the canvas begins
-function* half(g, W, H, at, seed) {
+function* half(g, W, H, at, seed, shared) {
   const r = rng(seed), X = (s) => (s - at) * K, Y = (y) => H - y * K, end = at + W / K, on = (a, b) => b > at - 0.3 && a < end + 0.3;
   const poly = (L, c) => { g.fillStyle = c; g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.closePath(); g.fill(); };
   const line = (L, c, w) => { g.strokeStyle = c; g.lineWidth = w * K; g.lineCap = g.lineJoin = 'round'; g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
   const dab = (x, y, w, h, a, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), Y(y), w * K, h * K, a, 0, 7); g.fill(); }, pick = (L) => L[Math.floor(r() * L.length)];
   // the blue, washed unevenly with a broad brush: level strokes, runs, thin places, a line where two days' work meet
-  g.fillStyle = '#156da9'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#156da9'; g.fillRect(-2, -2, W + 4, H + 4);
   for (let i = 0; i < 520; i++) { const x = r() * W, y = r() * H * 0.8, l = 60 + r() * 420; g.fillStyle = pick(['rgba(10,84,140,.10)', 'rgba(52,146,200,.09)', 'rgba(8,66,112,.10)', 'rgba(90,168,208,.06)']); g.fillRect(x - l / 2, y, l, 6 + r() * 26); }
   for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H * 0.25; const q = g.createLinearGradient(0, y, 0, y + 260); q.addColorStop(0, 'rgba(6,48,80,.20)'); q.addColorStop(1, 'rgba(6,48,80,0)'); g.fillStyle = q; g.fillRect(x, y, 3 + r() * 14, 260); }
   for (let i = 0; i < 60; i++) { g.fillStyle = r() < 0.5 ? 'rgba(20,28,34,.5)' : 'rgba(196,206,204,.4)'; g.fillRect(r() * W, r() * H * 0.6, 2 + r() * 7, 2 + r() * 4); } line([[-6, 2.52], [-5.2, 2.44], [-4.3, 2.5]], 'rgba(10,60,98,.5)', 0.012); yield;
@@ -64,23 +72,23 @@ function* half(g, W, H, at, seed) {
   // the banks of stones, black between them; mouths and blocks
   poly([[-9.3, 0.3], [-9.3, 0.95], [-8.3, 1.0], [-7.4, 1.05], [-1.2, 0.95], [1.0, 0.95], [1.3, 0.8], [5.3, 0.6], [5.3, 0.3]], '#131c0f');
   if (on(-8.4, 1.4)) {
-    const low = (x) => (x < -7.4 ? 0.92 : 0.8), a = Math.max(-8.35, at - 0.2), b = Math.min(1.35, end + 0.2), E = []; for (let x = a; x <= b; x += 0.05) E.push([x, lerpLine(BANK, x) - 0.02]); poly([...E, [b, low(b)], [a, low(a)]], '#0e0b08'); yield* stones(g, r, X, Y, K, [a, b, 0.76, 2.2], (x, y) => y < lerpLine(BANK, x) - 0.03 && y > low(x) && !mouth(x, y), (x, y) => (x > -4.4 ? 0.62 + 0.25 * (y - 1) : x > -5.6 ? 0.42 : x > -6.8 ? 0.22 : 0.02));   // shapur-4: 6 to 8 cm at the left end, 10 to 14 by the statue
-    const block = (x, y, w, h, c) => { poly([[x - w, y], [x + w, y + 0.008], [x + w - 0.012, y + h], [x - w + 0.01, y + h - 0.008]], '#0d0a08'); poly([[x - w + 0.012, y + 0.012], [x + w - 0.014, y + 0.02], [x + w - 0.026, y + h - 0.012], [x - w + 0.02, y + h - 0.02]], c); line([[x - w + 0.03, y + h - 0.03], [x + w - 0.04, y + h - 0.024]], 'rgba(255,248,228,.45)', 0.014); };
-    for (const [x, y, w, h, k] of MOUTHS) { g.fillStyle = '#12100e'; g.beginPath(); if (k === 'arch') { g.moveTo(X(x - w), Y(y)); g.bezierCurveTo(X(x - w * 1.05), Y(y + h * 0.8), X(x - w * 0.5), Y(y + h), X(x), Y(y + h)); g.bezierCurveTo(X(x + w * 0.6), Y(y + h), X(x + w * 1.05), Y(y + h * 0.7), X(x + w), Y(y)); } else { g.moveTo(X(x - w), Y(y)); g.lineTo(X(x - w + 0.02), Y(y + h * 0.9)); g.lineTo(X(x + w), Y(y + h)); g.lineTo(X(x + w), Y(y)); } g.fill(); }
-    for (const [x, y, w, h, c] of [[-0.42, 1.06, 0.13, 0.09, '#b09d84'], [-0.66, 1.05, 0.1, 0.085, '#c4b79c'], [-0.15, 0.94, 0.1, 0.09, '#a8a596'], [0.42, 0.82, 0.12, 0.11, '#b9ab92'], [0.64, 0.84, 0.1, 0.1, '#c6b8a0']]) block(x, y, w, h, c);
-    // the small house of stones: a rounded lintel, two jambs, a dark door, blocks below it
-    { const [x, y, w, h] = HOUSE, q = (a, b, s, t, c) => { dab(x + a, y + b, s, t, 0, '#17130f'); dab(x + a - 0.004, y + b + 0.005, s * 0.9, t * 0.88, 0, c); dab(x + a - s * 0.2, y + b + t * 0.3, s * 0.5, t * 0.45, 0, 'rgba(244,238,220,.4)'); }; poly([[x - w * 0.72, y - 0.02], [x + w * 0.72, y - 0.02], [x + w * 0.7, y + h * 0.82], [x - w * 0.7, y + h * 0.82]], '#0c0a08');
-      poly([[x - w * 1.0, y + h * 0.76], [x - w * 0.94, y + h * 0.93], [x - w * 0.5, y + h * 1.03], [x + w * 0.4, y + h * 1.04], [x + w * 0.96, y + h * 0.92], [x + w, y + h * 0.78], [x + w * 0.4, y + h * 0.74]], '#aba58f'); poly([[x - w * 0.88, y + h * 0.88], [x - w * 0.45, y + h * 1.01], [x + w * 0.38, y + h * 1.02], [x + w * 0.8, y + h * 0.92], [x, y + h * 0.9]], '#d6d0ba');
-      for (const e of [-1, 1]) { q(e * w * 0.84, h * 0.58, 0.036, 0.07, '#bdb399'); q(e * w * 0.86, h * 0.24, 0.036, 0.085, '#c9bfa2'); } for (const [a, b, s, t, c] of [[-0.14, -0.08, 0.06, 0.055, '#a5744f'], [0, -0.075, 0.062, 0.055, '#b98a6a'], [0.14, -0.08, 0.06, 0.058, '#b8a274'], [0.18, -0.24, 0.085, 0.07, '#b5a27a'], [-0.17, -0.22, 0.045, 0.055, '#8f8a78']]) q(a, b, s, t, c); }
+    const a = Math.max(-8.35, at - 0.2), b = Math.min(1.35, end + 0.2), E = []; for (let x = a; x <= b; x += 0.05) E.push([x, lerpLine(BANK, x) - 0.1]); poly([...E, [b, low(b)], [a, low(a)]], '#0e0b08');
+    // both halves draw the same stones: they are laid once
+    let n = 0; for (const p of yield* bank(shared)) { if (p.x < at - 0.2 || p.x > end + 0.2) continue; if (++n % 60 === 0) yield; stone(g, X, Y, K, p); }
+    for (const [x, y, w, h, k] of MOUTHS) { g.fillStyle = '#12100e'; g.beginPath(); if (k === 'arch') { g.moveTo(X(x - w), Y(y)); g.bezierCurveTo(X(x - w * 1.05), Y(y + h * 0.8), X(x - w * 0.5), Y(y + h), X(x), Y(y + h)); g.bezierCurveTo(X(x + w * 0.6), Y(y + h), X(x + w * 1.05), Y(y + h * 0.7), X(x + w), Y(y)); } else if (k === 'slope') { g.fillStyle = '#17232a'; g.moveTo(X(x - w), Y(y)); g.quadraticCurveTo(X(x - w * 0.98), Y(y + h * 0.82), X(x - w * 0.62), Y(y + h * 0.88)); g.lineTo(X(x + w), Y(y + h)); g.lineTo(X(x + w), Y(y)); } else { g.moveTo(X(x - w), Y(y)); g.lineTo(X(x - w + 0.02), Y(y + h * 0.9)); g.lineTo(X(x + w), Y(y + h)); g.lineTo(X(x + w), Y(y)); } g.fill(); }
+    // three long squared stones under the mouth right of the statue (shapur-3)
+    for (const [x, y, w, h, hue] of [[-0.62, 1.115, 0.095, 0.04, PALE], [-0.36, 1.095, 0.13, 0.05, DUN], [-0.4, 1.19, 0.11, 0.03, DUN]]) stone(g, X, Y, K, { x, y, d: w * 2, f: w / h, h: 0.4 + x * 0.3, t: 0.8, hue, round: 0.16, P: [[w, h], [w * 0.98, -h], [-w, -h * 0.94], [-w * 0.98, h * 0.96]] });
+    house(g, X, Y, K); yield;
   } yield;
   // the foot: dark green with stones at the left, brighter masses right of the statue
-  yield* shrubs(-9.4, -1.2, (x) => 0.82 + 0.05 * Math.sin(x * 3) - (x < -7.4 ? 0 : 0.03), 0.34, 1900, dark, 0.6); for (let i = 0; i < 34; i++) { const x = -8.8 + r() * 7.4, y = 0.45 + r() * 0.25, c = pick(['rgba(92,120,52,.7)', 'rgba(66,96,40,.75)', 'rgba(120,140,70,.55)']); if (on(x, x)) for (let k = 0; k < 11; k++) { const a = -1 + k * 0.2 + (r() - 0.5) * 0.2, l = 0.07 + 0.08 * r(); line([[x, y], [x + Math.sin(a) * l * 0.5, y + l * 0.6], [x + Math.sin(a) * l, y + Math.cos(a) * l]], c, 0.006); } } for (let i = 0; i < 26; i++) { const x = -8 + r() * 6.4, y = 0.46 + r() * 0.24, s = 0.03 + 0.07 * r() * r(); if (!on(x, x)) continue; dab(x, y, s * 1.35, s * 0.85, 0, '#17140f'); dab(x - 0.004, y + 0.005, s * 1.2, s * 0.72, 0, '#b9b2a2'); dab(x - s * 0.25, y + s * 0.25, s * 0.6, s * 0.3, 0, '#e2ddcd'); }
+  yield* shrubs(-9.4, -1.2, (x) => 0.82 + 0.05 * Math.sin(x * 3) - (x < -7.4 ? 0 : 0.03) - (x > -5.3 && x < -3.95 ? 0.14 : 0), 0.34, 1900, dark, 0.6); for (let i = 0; i < 34; i++) { const x = -8.8 + r() * 7.4, y = 0.45 + r() * 0.25, c = pick(['rgba(92,120,52,.7)', 'rgba(66,96,40,.75)', 'rgba(120,140,70,.55)']); if (on(x, x)) for (let k = 0; k < 11; k++) { const a = -1 + k * 0.2 + (r() - 0.5) * 0.2, l = 0.07 + 0.08 * r(); line([[x, y], [x + Math.sin(a) * l * 0.5, y + l * 0.6], [x + Math.sin(a) * l, y + Math.cos(a) * l]], c, 0.006); } } for (let i = 0; i < 26; i++) { const x = -8 + r() * 6.4, y = 0.46 + r() * 0.24, s = 0.03 + 0.07 * r() * r(); if (!on(x, x)) continue; dab(x, y, s * 1.35, s * 0.85, 0, '#17140f'); dab(x - 0.004, y + 0.005, s * 1.2, s * 0.72, 0, '#b9b2a2'); dab(x - s * 0.25, y + s * 0.25, s * 0.6, s * 0.3, 0, '#e2ddcd'); }
   yield* shrubs(-1.25, 5.2, (x) => (x < 0.8 ? 0.9 : x < 3 ? 0.86 : 0.84 - 0.05 * (x - 3)) + 0.04 * Math.sin(x * 2.7), 0.34, 2600, bright.slice(0, 5).map((c, i) => (i ? c : '#14230d')), 5);
   // the two columns: a rough block on a slender shaft with two holes, three broken steps
   for (const x of [1.64, 2.5]) if (on(x - 0.5, x + 0.5)) {
     for (const [w, a, b, c] of [[0.44, 0.53, 0.63, '#8c7f68'], [0.36, 0.63, 0.73, '#9d907a'], [0.27, 0.73, 0.86, '#a89a80']]) { poly([[x - w, a - 0.01], [x + w, a - 0.01], [x + w - 0.03, b], [x - w + 0.03, b + 0.01]], '#19140f'); const n = Math.round(w * 9); for (let i = 0; i < n; i++) { const p = x - w + 0.03 + (2 * w - 0.06) * i / n, q = (2 * w - 0.06) / n; poly([[p + 0.008, a + 0.008], [p + q - 0.006, a + 0.004], [p + q - 0.014, b - 0.012], [p + 0.014, b - 0.008]], r() < 0.5 ? c : '#776b57'); line([[p + 0.02, b - 0.02], [p + q - 0.03, b - 0.022]], 'rgba(226,214,186,.5)', 0.012); } }
-    const lean = x < 2 ? -0.035 : 0.02, y0 = 0.84, y1 = 2.28; g.save(); poly([[x - 0.115, y0], [x + 0.125, y0], [x + 0.1 + lean, y1], [x - 0.115 + lean, y1]], '#a2967e'); g.clip(); for (let i = 0; i < 520; i++) { const t = r(), u = r(), xx = x - 0.13 + 0.26 * u + lean * t, sh = Math.sin(Math.PI * Math.min(1, u * 1.25)); g.fillStyle = r() < 0.5 ? `rgba(226,218,196,${0.4 * sh * r()})` : `rgba(58,48,36,${0.5 * (1.1 - sh) * r()})`; g.fillRect(X(xx), Y(y0 + (y1 - y0) * t), 3 + r() * 6, 5 + r() * 26); } g.restore(); line([[x + 0.12, y0], [x + 0.098 + lean, y1]], '#3b3226', 0.016); line([[x - 0.114, y0], [x - 0.112 + lean, y1]], '#6d624f', 0.01);
-    for (const [a, b] of [[0.0, 2.13], [0.02, 1.36]]) { dab(x + a + lean * 0.8, b, 0.026, 0.038, 0, '#17120d'); dab(x + a + 0.012 + lean * 0.8, b - 0.03, 0.022, 0.012, 0, 'rgba(230,222,200,.5)'); } const c = x + lean; poly([[c - 0.19, 2.27], [c + 0.18, 2.26], [c + 0.2, 2.42], [c + 0.13, 2.47], [c + 0.02, 2.45], [c - 0.1, 2.48], [c - 0.18, 2.44]], '#b9ae96'); poly([[c - 0.19, 2.27], [c + 0.18, 2.26], [c + 0.18, 2.31], [c - 0.185, 2.32]], '#4c4233'); for (let i = 0; i < 60; i++) dab(c - 0.16 + r() * 0.32, 2.32 + r() * 0.12, 0.02 * r() + 0.006, 0.008, 0, r() < 0.5 ? 'rgba(236,230,212,.5)' : 'rgba(80,68,52,.4)');
+    const lean = x < 2 ? -0.035 : 0.02, y0 = 0.84, y1 = 2.28; g.save(); poly([[x - 0.115, y0], [x + 0.125, y0], [x + 0.1 + lean, y1], [x - 0.115 + lean, y1]], '#a99d84'); g.clip(); { const q = g.createLinearGradient(X(x - 0.12), 0, X(x + 0.13), 0); q.addColorStop(0, 'rgba(70,60,44,.5)'); q.addColorStop(0.16, 'rgba(230,222,200,.25)'); q.addColorStop(0.45, 'rgba(232,226,206,.6)'); q.addColorStop(0.7, 'rgba(120,104,78,.3)'); q.addColorStop(1, 'rgba(34,26,18,.85)'); g.fillStyle = q; g.fillRect(X(x - 0.2), Y(y1), 0.4 * K, (y1 - y0) * K); }
+    for (let i = 0; i < 900; i++) dab(x - 0.12 + 0.25 * r() + lean * 0.5, y0 + (y1 - y0) * r(), 0.004 + 0.012 * r(), 0.004 + 0.02 * r() * r(), r() * 3, r() < 0.5 ? `rgba(240,234,216,${0.35 * r()})` : `rgba(66,54,38,${0.32 * r()})`); g.restore(); line([[x + 0.12, y0], [x + 0.098 + lean, y1]], '#3b3226', 0.016); line([[x - 0.114, y0], [x - 0.112 + lean, y1]], '#6d624f', 0.01);
+    for (const [a, b] of [[0.0, 2.13], [0.02, 1.36]]) { dab(x + a + lean * 0.8, b, 0.026, 0.038, 0, '#17120d'); dab(x + a + 0.012 + lean * 0.8, b - 0.03, 0.022, 0.012, 0, 'rgba(230,222,200,.5)'); } const c = x + lean; poly([[c - 0.19, 2.27], [c + 0.18, 2.26], [c + 0.2, 2.42], [c + 0.13, 2.47], [c + 0.02, 2.45], [c - 0.1, 2.48], [c - 0.18, 2.44]], '#17130e'); stone(g, X, Y, K, { x: c, y: 2.37, d: 0.38, f: 1.8, h: 0.3 + x * 0.1, t: 0.9, hue: PALE, round: 0.3, P: [[0.19, 0.075], [0.2, -0.02], [0.17, -0.09], [-0.17, -0.09], [-0.19, 0], [-0.18, 0.08], [-0.08, 0.105], [0.03, 0.08], [0.12, 0.1]] }); for (let i = 0; i < 60; i++) dab(c - 0.16 + r() * 0.32, 2.32 + r() * 0.12, 0.02 * r() + 0.006, 0.008, 0, r() < 0.5 ? 'rgba(236,230,212,.3)' : 'rgba(80,68,52,.25)');
   } yield;
   if (on(-10.1, -8.6)) { king(g, r, (px, py) => [X(-10.6 + px / 480), Y(2.75 - py / 480)], K / 480); yield; }
   // weather over it all: runs from the coping, spots, dust at the foot
@@ -88,7 +96,7 @@ function* half(g, W, H, at, seed) {
 }
 // the two halves as textures; `steps` draws them a little at a time (call next() until done)
 export function painting(scale = 1) {
-  const mid = -5.45, H = Math.round(TOP * K), parts = [[S0, mid, 270], [mid, S1, 271]].map(([a, b, seed]) => { const [c, g] = cv(Math.round((b - a) * K * scale), Math.round(H * scale), '#156da9'); g.scale(scale, scale); return { a, b, g, map: done(c), run: half(g, (b - a) * K, H, a, seed) }; });
+  const shared = {}, mid = -5.45, H = Math.round(TOP * K), parts = [[S0, mid, 270], [mid, S1, 271]].map(([a, b, seed]) => { const [c, g] = cv(Math.round((b - a) * K * scale), Math.round(H * scale), '#156da9'); g.scale(scale, scale); return { a, b, g, map: done(c), run: half(g, (b - a) * K, H, a, seed, shared) }; });
   return { parts, *steps() { for (const p of parts) { for (const _ of p.run) yield; p.map.needsUpdate = true; yield; } } };
 }
 export function build() { const p = painting(); for (const _ of p.steps()); const m = new Mesh(new PlaneGeometry(p.parts[1].b - p.parts[1].a, TOP), new MeshBasicMaterial({ map: p.parts[1].map })); m.position.y = TOP / 2; return m; }

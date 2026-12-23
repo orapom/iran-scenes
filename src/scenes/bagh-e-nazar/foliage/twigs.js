@@ -20,7 +20,7 @@ export function orange(seed, rows = 5) {
   const r = rng(seed), B = new Blades(), L = 0.24 + r() * 0.08, at = axis(r, L), n = 15 + Math.floor(r() * 4), a0 = r() * 6.28; B.stem(line(at), 0.0034, 0.0014, [0.1, 0.14, 0.05]);
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1), a = a0 + i * GA + (r() - 0.5) * 0.5, e = 1.42 - 1.0 * t + (r() - 0.5) * 0.4, o = V3(Math.cos(a), 0, Math.sin(a)), p = at(0.08 + 0.92 * t), dir = o.clone().multiplyScalar(Math.sin(e)).addScaledVector(Y, Math.cos(e)); dir.z -= 0.35 + 0.3 * r(); dir.normalize();
-    const len = (0.074 + 0.03 * r()) * (t > 0.93 ? 0.7 : 1), up = V3(0, 0.75, 0.55).addScaledVector(o, -0.25).add(V3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7)), k = (0.62 + 0.72 * r()) * (0.8 + 0.35 * t), y = r() < 0.03 ? 1 : 0, col = y ? [0.3, 0.27, 0.05] : [0.093 * k * (0.8 + 0.4 * t), 0.14 * k, 0.062 * k], op = 0.34 + 0.66 * t;
+    const len = (0.074 + 0.03 * r()) * (t > 0.93 ? 0.7 : 1), up = V3(0, 0.75, 0.55).addScaledVector(o, -0.25).add(V3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.7)), k = (0.62 + 0.72 * r()) * (0.8 + 0.35 * t), y = r() < 0.03 ? 1 : 0, col = y ? [0.3, 0.27, 0.05] : [0.098 * k * (0.84 + 0.32 * t), 0.138 * k, 0.079 * k], op = 0.34 + 0.66 * t;
     B.leaf(p, dir, up, 0.02, 0.012, { rows: 2, fold: 0.2, curl: 0, col, open: op * 0.8, thin: 0.8, shape: (q) => (q <= 0 ? 0.12 : q >= 1 ? 0.1 : 1) });
     B.leaf(p.clone().addScaledVector(dir, 0.019), dir, up, len, len * (0.47 + 0.09 * r()), { rows, fold: 0.2 + 0.3 * r(), curl: 0.1 + 0.3 * r(), wave: 0.02, col, open: op, thin: 1, shape: elliptic, twist: (r() - 0.5) * 0.8 });
   }

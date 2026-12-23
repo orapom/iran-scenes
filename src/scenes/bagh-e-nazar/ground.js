@@ -3,7 +3,7 @@
 // and trodden earth inside, open country outside. One sheet, coloured in the shader from the plan map and the noise.
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { shared, dress } from './context.js';
-import { BARE, LAWN, LAWN_NOW, SUNK, distToLine, earthAt, inside, oldPath, outlineOf } from './layout.js';
+import { BARE, LAWN, LAWN_NOW, SHOULDER as SH, SUNK, distToLine, earthAt, inside, oldPath, outlineOf } from './layout.js';
 import { PLACE as BEASTS } from './beasts.js';
 
 export const meta = {
@@ -16,7 +16,9 @@ const wave = (x, z) => 0.028 * Math.sin(x * 0.31 + z * 0.17) + 0.022 * Math.sin(
 const near = (v, a, b, w) => Math.min(1, Math.max(0, Math.min(v - a, b - v) / w + 1)); let today = true;
 const wallBed = (x, z) => (z < -72 && z > -76.5 && x > 21 && x < 50 ? near(z, -74.6, -73.1, 1.2) * Math.max(near(x, 23, 32.5, 1.5), near(x, 41, 47.5, 1.5)) : 0);
 export const sunk = (x, z) => (x > SUNK.x0 - 2 && x < SUNK.x1 + 1.6 && z > SUNK.z0 - 3 && z < SUNK.z1 + 3 ? near(x, SUNK.x0, SUNK.x1, 1.5) * near(z, SUNK.z0, SUNK.z1, 2.5) : 0);
-export const heightAt = (x, z) => { if (today) return LAWN_NOW + wave(x, z) - 0.1 * wallBed(x, z) - 0.12 * sunk(x, z); const d = Math.hypot(x - BEASTS.x, z - BEASTS.z), k = Math.min(1, Math.max(0, (8 - d) / 3)); return LAWN + wave(x, z) * (1 - k) + 0.072 * k; };
+// beside the avenue's mouth, right of the opening view, the bed is filled up to the paving
+const level = (x, z) => (x < 0 && x > -11 && z < -7 && z > -17 ? near(x, SH.x0, SH.x1, 1.6) * near(z, SH.z0, SH.z1, 1.6) : 0);
+export const heightAt = (x, z) => { if (today) { const k = level(x, z); return (LAWN_NOW + wave(x, z) - 0.1 * wallBed(x, z) - 0.12 * sunk(x, z)) * (1 - k) - 0.04 * k; } const d = Math.hypot(x - BEASTS.x, z - BEASTS.z), k = Math.min(1, Math.max(0, (8 - d) / 3)); return LAWN + wave(x, z) * (1 - k) + 0.072 * k; };
 export function build(ctx) {
   const S = shared(ctx), old = S.era === 'complete'; today = !old; const G = new Group(), nx = 150, nz = 196, g = new PlaneGeometry(196, 244, nx, nz); g.rotateX(-Math.PI / 2); g.translate(8, 0, 27.5); const line = outlineOf(S.era), closed = [...line, line[0]];
   const p = g.attributes.position, k = new Float32Array(p.count * 3);

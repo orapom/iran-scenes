@@ -40,6 +40,8 @@ export function plaster(Sh) {
   const run = SPOUTS.map(([s, l]) => `run += ${(0.5 + l).toFixed(2)} * exp(-pow((vUv2.x - ${s.toFixed(2)} + 0.12 * sin(vUv2.y * 1.3)) / (0.2 + 0.05 * (${EAVE.toFixed(2)} - vUv2.y)), 2.0)) * smoothstep(1.0, ${EAVE.toFixed(2)}, vUv2.y);`).join(' ');
   return matt(Sh, 'mansion', { grain: 0.1, size: 4, map: `if (vUv2.y > -5.0 && vUv2.y < 12.0) {
     vec2 q = vUv2; vec4 a = texture2D(uNoise, q * 0.045), b = texture2D(uNoise, q * 0.21 + 0.3), c = texture2D(uNoise, q * 1.3), s = texture2D(uNoise, vec2(q.x * 0.7, q.y * 0.045));
+    // the cheeks of openings lie across the front: their own depth, not the front's length, or the texture is drawn out in streaks
+    { vec3 fn = normalize(cross(dFdx(vWp), dFdy(vWp))); float c0 = cos(0.14), s0 = sin(0.14); vec2 fr = vec2(fn.x * c0 - fn.z * s0, fn.x * s0 + fn.z * c0), at = vec2(vWp.x * c0 - vWp.z * s0, vWp.x * s0 + vWp.z * c0); if (abs(fr.y) < 0.7) { q = abs(fn.y) > 0.7 ? at : vec2(at.y, vWp.y); a = texture2D(uNoise, q * 0.045); b = texture2D(uNoise, q * 0.21 + 0.3); c = texture2D(uNoise, q * 1.3); s = texture2D(uNoise, vec2(q.x * 0.7, q.y * 0.045)); } }
     float run = 0.0; ${run}
     vec3 k = diffuseColor.rgb; k *= 0.9 + 0.22 * a.r + 0.16 * (b.g - 0.5) + 0.1 * (c.g - 0.5);
     k = mix(k, vec3(0.86, 0.83, 0.75), 0.35 * smoothstep(0.55, 0.62, b.r + (c.r - 0.5) * 0.2));                              // later coats, paler, in patches

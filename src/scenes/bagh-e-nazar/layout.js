@@ -49,8 +49,10 @@ export const BEDS = [
   { id: 'north', r0: 7.4, r1: 9.85, a0: -149, a1: -25, plant: 'lantana' },          // one unbroken arc in the aerial from u -6 to 8 (B); its far end from commons-30 (C)
   { id: 'near-south', r0: 9.4, r1: 14.5, a0: 103, a1: 160, plant: 'shrub' },
 ];
-// the pale walk outside the northern bed, straight along its outer edge (aerial)
+// the pale walk outside the northern bed, straight along its outer edge (aerial: seen to 10.5 m from the pool's middle on the north-east); the ground beside
+// the avenue's mouth lies level with it behind a kerb (SHOULDER, ground.js)
 export const WALK = [[-7.2, 8.8], [-12.7, 8.8], [-12.7, -7.6], [-9.5, -9.8], [-4.4, -10.8], [-5.2, -7.2], [-8.4, 0]];
+export const SHOULDER = { x0: -8.5, x1: -3.6, z0: -14.6, z1: -9, kerb: [[-4.57, -14.96], [-4.57, -10.84], [-9.56, -9.88]] };
 export const DISCS = [[-61, -48, 2.6], [-65, -71, 3.2], [-67, -7, 2.4]];
 // the service building in its four blocks (aerial view, with commons-04 and -05 solved for their camera: NOTES.md, "Service building"):
 // a north block, a joint, the long middle, a wing set back 4.5 m behind a yard with trees, a wash house that comes forward again
@@ -71,7 +73,7 @@ export const YARDS = [
 // ring beds round old trees (spring-00): middle, radii of the inner and the outer kerb; a tree stands in each
 export const PLANTERS = [{ x: -18.5, z: 11.3, r: 1.75, R: 3.6 }, { x: 29.1, z: -18.1, r: 1.6, R: 3.2 }, { x: -30.5, z: -25.4, r: 1.7, R: 3.4 }];
 // the rubber field and its broad pale rim, in a frame of their own turned 3.5 degrees (aerial): a across, b along (to the south-west)
-export const PLAY = { x: 20.4, z: 108.6, turn: 0.061, x0: -5.15, x1: 5.15, z0: -9.8, z1: 9.8, rim: [-8.3, 8.4, -12.9, 11] };
+export const PLAY = { x: 20.4, z: 108.6, turn: 0.061, x0: -5.15, x1: 5.15, z0: -9, z1: 9.8, rim: [-8.3, 8.4, -12.9, 11] };
 export const playAt = (a, b) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn); return [PLAY.x + a * c + b * s, PLAY.z - a * s + b * c]; };
 const inPlay = (x, z, m) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn), X = x - PLAY.x, Z = z - PLAY.z, a = X * c - Z * s, b = X * s + Z * c, r = PLAY.rim; return a > r[0] - m && a < r[1] + m && b > r[2] - m && b < r[3] + m; };
 export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };

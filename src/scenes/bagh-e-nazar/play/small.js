@@ -26,6 +26,6 @@ function springer(M, x, z, rot, line, col, eye) {
 }
 const HORSE = [[-0.32, 0.4], [-0.3, 0.66], [-0.4, 0.78], [-0.24, 0.72], [0.02, 0.68], [0.1, 0.9], [0.17, 1.04], [0.21, 0.99], [0.4, 0.86], [0.38, 0.79], [0.26, 0.8], [0.27, 0.62], [0.36, 0.42], [0.2, 0.38], [0, 0.46], [-0.16, 0.38]], DUCK = [[-0.3, 0.42], [-0.4, 0.68], [-0.2, 0.64], [0.02, 0.66], [0.09, 0.88], [0.2, 0.98], [0.32, 0.92], [0.44, 0.85], [0.31, 0.8], [0.32, 0.58], [0.2, 0.4]];
 export function build(ctx) {
-  const S = shared(ctx), G = new Group(), M = new Mould(); swings(M, 0.4, -2.2); seesaw(M, 3.4, 1.5, 1.45); springer(M, -2.3, 1.2, 0.5, HORSE, '#c2281f', [0.27, 0.91]); springer(M, -1.0, 2.5, 1.2, DUCK, '#d8b51f', [0.24, 0.91]);
+  const S = shared(ctx), G = new Group(), M = new Mould(); swings(M, 0.4, -2.2); seesaw(M, 3.4, 1.5, 1.45); springer(M, -3.4, 11.4, 0.5, HORSE, '#c2281f', [0.27, 0.91]); springer(M, -2.0, 12.6, 1.2, DUCK, '#d8b51f', [0.24, 0.91]);
   const m = M.mesh(matt(S, 'playsmall', { grain: 0.14, size: 0.5, stain: 0.12 }, { side: 2 }), { name: 'toys' }); G.add(m); G.userData.solids = [m]; return G;
 }

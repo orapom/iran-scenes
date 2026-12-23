@@ -10,15 +10,15 @@ export const vertex = (src, head, place) => src.replace('#include <common>', `#i
   .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = normalize((viewMatrix * vec4(wN, 0.0)).xyz);').replace('#include <begin_vertex>', 'vec3 transformed = wP;')
   .replace('#include <project_vertex>', 'vec4 mvPosition = viewMatrix * vec4(wP, 1.0); gl_Position = gone ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * mvPosition;').replace('#include <worldpos_vertex>', 'vec4 worldPosition = vec4(wP, 1.0);');
 // look: gloss, through (light from behind). `read` (GLSL) sets diffuseColor, normalV (view), gOpen (0..1), gThin (0..1), gSun (0..1: sun kept by the crown itself)
-export const fragment = (src, head, read) => src.replace('#include <common>', `#include <common>\n${HEAD}\nuniform float uGloss, uThrough; uniform vec3 uTint; float gOpen = 1.0, gThin = 1.0, gSun = 1.0; vec3 normalV = vec3(0.0, 0.0, 1.0);\n${head}`)
+export const fragment = (src, head, read) => src.replace('#include <common>', `#include <common>\n${HEAD}\nuniform float uGloss, uThrough; uniform vec3 uTint, uThruCol; float gOpen = 1.0, gThin = 1.0, gSun = 1.0; vec3 normalV = vec3(0.0, 0.0, 1.0);\n${head}`)
   .replace('#include <color_fragment>', `${read}\n// by moonlight alone the eye sees little colour\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.35, 0.5, 0.15))), uNight * uPale) * (1.0 + 1.6 * uNight * uPale);`)
   .replace('#include <shadowmap_pars_fragment>', TAP).replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalV; vec3 nonPerturbedNormal = normal;')
   .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition; struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
     void RE_Direct_Lambert(const in IncidentLight l, const in vec3 gp, const in vec3 gn, const in vec3 gv, const in vec3 cc, const in LambertMaterial m, inout ReflectedLight o) {
       float d = dot(gn, l.direction), k = gSun * smoothstep(0.05, 0.75, gOpen); vec3 h = normalize(l.direction + gv);
       float thru = uThrough * (1.0 - 0.55 * smoothstep(9.0, 38.0, length(vViewPosition))) * gThin * saturate(0.35 - d) * (0.35 + 0.65 * pow(saturate(dot(-gv, l.direction) * 0.5 + 0.5), 2.0));
-      o.directDiffuse += l.color * k * RECIPROCAL_PI * m.diffuseColor * (saturate(d * 0.95 + 0.05) + thru * mix(vec3(1.7, 1.85, 0.62), vec3(0.9, 1.0, 0.9), min(1.0, uNight * uPale * 2.0)));
-      o.directDiffuse += l.color * k * uGloss * gThin * pow(saturate(dot(gn, h)), 24.0) * saturate(d * 3.0) * exp(-length(vViewPosition) * 0.022);
+      o.directDiffuse += l.color * k * RECIPROCAL_PI * m.diffuseColor * (saturate(d * 0.95 + 0.05) + thru * mix(uThruCol, vec3(0.9, 1.0, 0.9), min(1.0, uNight * uPale * 2.0)));
+      o.directDiffuse += l.color * mix(vec3(1.0), min(vec3(1.6), m.diffuseColor * 6.5), 0.5) * k * uGloss * gThin * pow(saturate(dot(gn, h)), 16.0) * saturate(d * 3.0) * exp(-length(vViewPosition) * 0.014);
     }
     void RE_IndirectDiffuse_Lambert(const in vec3 i, const in vec3 gp, const in vec3 gn, const in vec3 gv, const in vec3 cc, const in LambertMaterial m, inout ReflectedLight o) { o.indirectDiffuse += i * BRDF_Lambert(m.diffuseColor) * (0.2 + 1.35 * gOpen) + i * RECIPROCAL_PI * uGloss * gThin * gOpen * (0.12 + 0.88 * pow(1.0 - saturate(dot(gn, gv)), 3.0)); }
     #define RE_Direct RE_Direct_Lambert

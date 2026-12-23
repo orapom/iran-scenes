@@ -110,3 +110,21 @@ DONE
 Spots for the scorer, new: jut:today:day:58,0,1,-1.5,0.03 (south-east yard and houses) corner2:today:day:50,0,108,-2.3,0 (bare south corner) ncorner:today:day:-77,0,-78,0.8,-0.1 (lawn to the wall). All old spots stay
 Trick: trees added or gone shift the numbers by which the grass under crowns is worn: mark new ones late (today-trees.js) and give crown() the number gone. A photo piece and a scene piece at 1 cm to the point, one over the other, judge sizes better than any count
 DONE
+09:07 round 10 started: read the task, methods, notes, review
+09:08 stones: original photos looked at (shapur-3 at 3024 px shows every stone); bank to blue wall in brightness 1.0-1.2 in the photo, 0.75 in the scene; now drawn anew as fitted cells
+09:14 painted wall done but for a last look: stones as fitted cells, long courses at the right foot, the small house and mouths read stone by stone, columns, king's body worn; next the foliage
+09:18 foliage: colours measured (photo blue/green 0.67-0.74 in the sun, scene 0.36-0.41): greyer leaves, more shine, less yellow; oranges in four forms, uneven heights, thin ones, single shoots; first pictures good
+09:21 opening view: right cypress up by 11 %, paving to the right edge, water in the joints, fan joints pale; the lamp at the right stands upright (only the lens leans it), moved out of the picture as no photo shows it; now water's tone, small things of point 7
+09:23 point 7: car out of the wall, ring-bed weeds, rust on the posts, playground turned by the aerial, reveals; statue's paint anew; trees of 1891: fork made plainer, crowns narrower over the walk near the eye
+09:26 statue, 1891 (forks, strip of sky), weeds seen, good; twig on the phone was the tip of the right cypress, its far pictures left a gap: mended; now times
+09:35 last trims (shine greener, path's cut edge anew, trunks less red); NOTES and README written; all spots being taken, machine very busy (load 40 to 67)
+09:48 all spots, plan over the aerial good; times turn about not dearer; now 1891, night, start-up, walks, change of state
+10:12 change of state, walks, phone, map, console good; start-up was 85 ms dearer (weeds, knobs, bark): made leaner, measured again
+10:19 round 10 done: points 1 to 7; least GPU ms before/now: set 4.76/4.90, night 5.17/5.18, 1891 5.04/5.19, 1891 night 5.36/5.66, gate 5.20/4.99, path 5.35/5.30, beds 5.54-5.93/5.49-5.73; start-up equal today, own work of 1891 0.03 s longer; frozen copy in pub10; servers stopped
+Spots for the scorer, new: bank:today:day:28,0.15,-74.9,3.0,-0.25,1 (cut edge, commons-21) mural2:today:day:86.5,2.0,-64.6,3.0,-0.12,1 (stones right of the statue, shapur-3). All old spots stay
+Trick: compare colours as ratios (blue/green, red/green), which a photo's exposure does not change. Under a load over 60 the flight of explore.goto is not over after 5 s: take the picture again before looking for a fault. Weeds, knobs, bark: look at the laps in start9.mjs after adding small things by the thousand
+DONE
+10:40 mending after the blind review started (p-r10-mend.txt): walk, orange rows, crowns of 1891, lamp posts, fan joints, rubber
+11:08 mended after the blind review: walk back to 10.5 m with a kerb and filled bed beside it, orange rows closed (4 to 6 m, 4 or 5 stems), shoots rooted in the crown, crowns of 1891 meeting with one gap, rust on one lamp post in five, fan joints half way, rubber's edge 0.8 m; least GPU ms live/now: set 4.95/4.74, night 5.02/5.17, avenue 4.96/4.88, 1891 4.92/4.97, 1891 night 6.01/5.50; frozen copy in pub10 again
+Trick: whatever is built of several twig cards (a shoot) needs one common turn value, else a level change leaves pieces of it in the air. Stretching a tree by more than a fifth shows in its fruit: scale the whole tree instead
+DONE

@@ -22,7 +22,7 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 | Path before the building; from the statue's pool on a paved court takes it to the side street | 71 (first read as 69); the court 72.5..80 | -30..73; 63..99 |
 | Paved openings to the street | 83..91.6; 85.4..91.6 | -17..-11; 58.6..65 |
 | Pads and a short path in the plots | 58.6..62.8; 34.4..39.6; 24..26.4 | 36.7..40.9; 37.4..42.3; 37..47 |
-| Playground: blue-green rubber 10.3 × 19.6 m, turned 3.5 degrees anticlockwise as seen on the picture; its broad pale rim | middle -108.6; rim 1.2 to 3.2 m beyond the rubber | middle 20.4 |
+| Playground: blue-green rubber 10.3 × 18.8 m (its north-east edge measured again: 0.8 m further south-west than first read), turned 3.5 degrees anticlockwise as seen on the picture; its broad pale rim | middle -108.6; rim 1.2 to 3.2 m beyond the rubber | middle 20.4 |
 | Bare ground, where the mansion stood | -129..-98 | 27..65 |
 | Pool with the statue, in the east corner: its pale rim's north corner is seen under the trees (B); the rest from the photos (C): see "The statue's pool, solved" | 61..72.6 | 73.2..98.9 |
 | Bare round spots (concrete discs, C) | 48, 71, 7 | -61, -65, -67 |
@@ -257,6 +257,34 @@ How the models in `foliage/twigs.js` are measured. C: read on the photos named; 
 ### Site map
 Scene (0, 0, 0) = 29.617256 N, 51.644833 E, 830 m; -z looks to bearing 52.
 
+
+## The painted stones, read stone by stone (23 Dec 2026; C, shapur-3 at 3024 px)
+Some 385 px to the metre at the small house (from its 0.46 m), about 490 at the right foot (nearer the camera). Flat, irregular stones fitted closely, many-sided with rounded corners, no two alike; joints thin and black. Length 6.5 to 10 cm by the small house, about 9 in the upper bank right of the statue, 13 to 15 in rough courses at its
+foot (there twice as long as high; elsewhere 1.2 to 1.5 times). Each pale to the upper left, a brown or green shade towards one side, dabs of white. **Share of dark:** 31 to 39 % of the bank is darker than 0.38 of its bright quarter: joints and shaded sides together, so the 85 % of stone the review asks for is more than the photo shows.
+**Colour:** mean of the bank (94, 94, 85) to (114, 114, 104) where the blue wall beside it is (21, 119, 164): in brightness 1.0 to 1.2 of the blue, 0.6 to 0.7 of the pale hill; first version 0.75 and 0.42. Commonest colours: (200, 197, 179), (191, 180, 151), (216, 214, 203), then greys, dun and ochre.
+| Thing | Metres (across from the wall's middle, up) |
+|---|---|
+| Small house | lintel one loaf-shaped stone 0.39 wide, 0.19 high, top at 1.51; two upright slabs 0.11 by 0.3 as jambs; black door; three squared blocks below it (cream, rust, cream), top at 0.96; a pillar of small blocks down to 0.45; a pale block at its right |
+| Dark opening right of it | from -4.03 rising to 1.15, its foot at 0.76, dark blue-grey; what the frame hides: D |
+| Strip of flat pinkish stones | -4.75 to -4.0, 0.66 to 0.82 |
+| Half-round mouth in the hill | 0.6, foot 1.08: stands above the stones |
+| Three long squared stones under the mouth at -0.55 | 0.19 to 0.26 long |
+
+## Colours of the oranges, measured (23 Dec 2026; C)
+| Piece | blue / green | red / green | 10th, 50th, 90th hundredth of brightness |
+|---|---|---|---|
+| commons-02, right crown, in the sun | 0.67 | 0.89 | 19, 81, 213 |
+| commons-02, left crown, in the shade | 0.70 | 0.63 | 6, 19, 61 |
+| commons-30, right crown | 0.73 | 0.93 | 4, 73, 246 |
+| commons-20 | 0.66 | 0.85 | 33, 99, 202 |
+| scene before, avenue and crossing | 0.36 to 0.41 | 0.67 to 0.81 | 16 to 19, 35 to 42, 78 to 113 |
+So real crowns are greyer and far richer in contrast: single leaves shine nearly white, the inside is nearly black. Now 0.52 in the sun, 0.41 to 0.43 in the shade. The scene's picture has another exposure: only the ratios are compared. Single upright shoots stand 0.4 to 1 m out of many crowns (commons-20, -02). How many trees are thin, and which: D.
+
+## Standing water on the plaza (C, commons-30, -28)
+It begins at the pool's right tip and runs to the right edge of the picture, about 2 to 3 m wide. At its sunny edge only the joints and the grooves of the moulded slabs are full: dark brown lines 2 to 4 cm wide round each slab and each sunk field; farther in the slabs drown under thin olive water with a few pale islands, which mirrors the trees and little sky.
+
+## Playground, colours from the air (B)
+Salmon-red at u -112, v 21; pinkish at -105.4, v 21; yellow in a bend at -103, v 19; a browner field at -113 to -108, v 22 to 25; no coloured rounds in the rubber. So two roofs 6.7 m apart, the yellow slide at the northern one. Built: slide's middle at u about -105.5 (2 m off).
 
 ## Service building (23 Dec 2026)
 **How the plan was found.** commons-04 and -05 are two zooms from nearly one spot on the path, looking south-east. The far end of the path gives each its horizon; the feet of four things
