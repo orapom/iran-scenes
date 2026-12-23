@@ -72,7 +72,7 @@ function painter(ctx, seed) {
     },
     // an edge band at a distance from the fin's base: a fin whose outer rim differs (dark, yellow, blue)
     finPoly(pts, color, alpha = 1) { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.beginPath(); pts.forEach(([u, y], i) => (i ? ctx.lineTo(U(u), FY(y)) : ctx.moveTo(U(u), FY(y)))); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; },
-    finRays(color = '#000', alpha = 0.18, n = 160) { ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = 1; for (let k = 0; k < n; k++) { const x = (k / n) * W; ctx.beginPath(); ctx.moveTo(x, F0); ctx.lineTo(x + 6, F0 + FH); ctx.stroke(); } ctx.globalAlpha = 1; },
+    finRays(color = '#000', alpha = 0.18, n = 128) { ctx.globalAlpha = Math.min(1, alpha * 2); ctx.strokeStyle = color; ctx.lineWidth = 1; for (let k = 0; k < n; k++) { const x = (k / n) * W; ctx.beginPath(); ctx.moveTo(x, F0); ctx.lineTo(x + 6, F0 + FH); ctx.stroke(); } ctx.globalAlpha = 1; },
     finSpots({ u = [0, 1], y = [-0.5, 0.5], r = 0.01, n = 100, color = '#000', alpha = 1 }) {
       ctx.globalAlpha = alpha; ctx.fillStyle = color;
       for (let k = 0; k < n; k++) { const uu = u[0] + rnd() * (u[1] - u[0]), yy = y[0] + rnd() * (y[1] - y[0]); ctx.beginPath(); ctx.arc(U(uu), FY(yy), Math.max(0.6, U(r)), 0, Math.PI * 2); ctx.fill(); }
@@ -96,6 +96,12 @@ export function skinTexture(name, S) {
   const P = painter(ctx, (name.length * 7919) % 1000 + 1);
   ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H);
   S.paint(P);
+  const m = S.mouthLine || (S.kind ? null : [0, S.body.mouthLine ?? 0.05, 0.53, 0.62]);
+  if (m) {   // the mouth: a dark line with a pale lip under it; and the gill cover's soft shade
+    const line = (dv, c, w, al) => { ctx.globalAlpha = al; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(P.U(m[0]), P.V(m[2] + dv)); ctx.quadraticCurveTo(P.U(m[0] + (m[1] - m[0]) * 0.6), P.V(m[2] + 0.02 + dv), P.U(m[1]), P.V(m[3] + dv)); ctx.stroke(); };
+    line(0.022, '#f3e6d4', 3, 0.35); line(0, '#120e0b', 2.4, 0.85); ctx.globalAlpha = 1;
+    const g = S.body.gill ?? 0.21; if (!S.kind) P.soft(5, () => { P.gill(g + 0.012, '#000', 0.4, [0.22, 0.95], 9); P.gill(g - 0.02, '#fff', 0.16, [0.25, 0.9], 8); });
+  }
   const t = new CanvasTexture(c);
   t.flipY = false; t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
   t.wrapS = t.wrapT = ClampToEdgeWrapping; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter;

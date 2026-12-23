@@ -39,8 +39,9 @@ export function outline(B) {
     const top = curve(B.top), bot = curve(B.bot), w = curve(B.w);
     return { top, bot, w, uP: B.uP, mid: (u) => (top(u) + bot(u)) / 2, depth: (u) => top(u) - bot(u) };
   }
-  const { hd, at = 0.38, sn = 0.4, pd = 0.08, uP = 0.82, ts = 0.5, mouth = 0.5, wr = 0.5, p1 = 1.8, p2 = 1.25, nose, wTail = 0.5, hump, sag = 0 } = B;
-  const rNose = nose ?? sn * hd * 0.55;
+  const { hd, at = 0.38, sn: sn0 = 0.4, pd = 0.08, uP = 0.82, ts = 0.5, mouth = 0.5, wr = 0.5, p1 = 1.8, p2 = 1.25, nose, wTail = 0.5, hump, sag = 0 } = B;
+  const sn = nose ? sn0 : sn0 * 0.74;   // (a painted snout was blunt as a sausage; only the parrotfish is)
+  const rNose = nose ?? sn * hd * 0.8;
   const depth = (u) => {
     let d;
     if (u < at) { const t = u / at; d = hd * (sn + (1 - sn) * (1 - Math.pow(1 - t, p1))); }
@@ -77,7 +78,7 @@ function loftBody(buf, o, { L, nS, nR, part = PART.body, zOff = 0, xs = 1, ex = 
   const sAt = (u) => s0 + (s1 - s0) * (u / o.uP);
   // stations: denser at the snout and tail
   const us = [];
-  for (let k = 1; k <= nS; k++) { const t = k / nS; us.push(u1 * (t - Math.sin(t * Math.PI * 2) * 0.08)); }
+  for (let k = 1; k <= nS; k++) { const t = k / nS; us.push(u1 * (nS > 30 ? Math.pow(t, 1.45) * 0.6 + t * 0.4 : t - Math.sin(t * Math.PI * 2) * 0.08)); }
   const tip = buf.v(0, o.mid(0) * L, z(0), 0, vMap(0.5), sAt(0), part, 0, 1, pivot);
   const rows = [];
   for (const u of us) {
@@ -140,7 +141,7 @@ function pairedFin(buf, o, f, { L, part, nA = 4 }) {
     const shape = f.shape === 'pointed' ? [[0, -0.5], [0.55, -0.35], [1, -0.05], [0.8, 0.2], [0.35, 0.45], [0, 0.5]]
       : f.shape === 'flipper' ? [[0, -0.5], [0.3, -0.55], [0.7, -0.4], [1, -0.1], [0.95, 0.12], [0.6, 0.28], [0.25, 0.42], [0, 0.5]]
         : [[0, -0.5], [0.5, -0.5], [0.85, -0.3], [1, 0], [0.85, 0.3], [0.5, 0.45], [0, 0.5]];
-    const P = shape.map(([a, b]) => new Vector2(a, b));
+    const P = (nA > 4 ? rounded(shape, 3) : shape).map(([a, b]) => new Vector2(a, b));
     if (ShapeUtils.isClockWise(P)) P.reverse();
     // fill with a grid of rows so flippers bend smoothly
     const b0 = buf.count;
@@ -185,7 +186,7 @@ function toGeometry(buf) {
 // ---- jellyfish: a bell of revolution, fringe tentacles at its rim, oral arms from its centre
 function jellyGeometry(S, lod) {
   const buf = new Buf(), D = S.L, R = D / 2, J = S.jelly;
-  const nA = lod === 'near' ? 28 : 12, nT = lod === 'near' ? 9 : 4;
+  const nA = lod !== 'far' ? 28 : 12, nT = lod !== 'far' ? 9 : 4;
   const H = R * J.h;   // bell height
   const prof = (t) => ({ r: R * Math.sin(t * Math.PI / 2) * (1 + J.flare * t * t), y: H * Math.cos(t * Math.PI / 2) - H * J.lip * t * t });
   const rows = [];
@@ -196,7 +197,7 @@ function jellyGeometry(S, lod) {
   }
   for (let k = 0; k < nT; k++) for (let j = 0; j < nA; j++) { const a = rows[k][j], b = rows[k][j + 1], c = rows[k + 1][j], d = rows[k + 1][j + 1]; buf.tri(a, d, b); buf.tri(a, c, d); }
   // fringe tentacles: short thin strips from the rim
-  const rim = prof(1), nF = lod === 'near' ? J.fringe : Math.min(8, J.fringe), segs = lod === 'near' ? 4 : 2;
+  const rim = prof(1), nF = lod !== 'far' ? J.fringe : Math.min(8, J.fringe), segs = lod !== 'far' ? 4 : 2;
   for (let j = 0; j < nF; j++) {
     const a = (j / nF) * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a), len = D * J.tent * (0.7 + 0.6 * ((j * 7919) % 13) / 13), wd = D * 0.0018;
     let prev = null;
@@ -208,7 +209,7 @@ function jellyGeometry(S, lod) {
     }
   }
   // oral arms: four frilled ribbons
-  const nO = J.arms, segO = lod === 'near' ? 8 : 3;
+  const nO = J.arms, segO = lod !== 'far' ? 8 : 3;
   for (let j = 0; j < nO; j++) {
     const a = (j / nO) * Math.PI * 2 + 0.4, cx = Math.cos(a), cz = Math.sin(a), len = D * J.armLen, wd = D * J.armW;
     let prev = null;
@@ -222,31 +223,73 @@ function jellyGeometry(S, lod) {
   const g = toGeometry(buf); g.userData.hb = H * 0.5; return g;
 }
 
-// ---- a species' geometry at a level of detail ('near' | 'far')
+// where the eye is painted ([u, v, r, colours]): found by letting the species' painter run with nothing to paint on
+export function eyeOf(S) {
+  if (S.eye) return S.eye;
+  let e = null; const none = () => {}, ctx = new Proxy({}, { get: () => none, set: () => true });
+  const P = new Proxy({}, { get: (_, k) => (k === 'eye' ? (u, v, r, o = {}) => { e ||= [u, v, r, o]; } : k === 'ctx' ? ctx : k === 'rnd' ? () => 0.5 : k === 'soft' ? (px, f) => f() : k === 'U' || k === 'V' || k === 'FY' ? (x) => x : none) });
+  try { S.paint(P); } catch { /* a painter that draws by hand: what was found before counts */ }
+  return e;
+}
+// the eyeball: a low dome on the skin. Its uv is (3 + x, 3 + y) on the disc, which tells the shader to colour it (material.js)
+function eyes(buf, o, [u, v, r], { L, nR, ex, zOff = 0, part = PART.body, pivot = [0, 0, 0] }) {
+  const at = (u1, v1, side) => {
+    const t = o.top(u1) * L, b = o.bot(u1) * L, w = o.w(u1) * L, th = v1 * Math.PI, st = Math.sin(th), ct = Math.cos(th);
+    return new Vector3(side * w * Math.pow(Math.abs(st), 2 / ex), (t + b) / 2 + (t - b) / 2 * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / ex), L * (0.5 - u1) + zOff);
+  };
+  const R = r * L * 1.25, du = r * 1.1, nr = 4;
+  for (const side of [1, -1]) {
+    const c = at(u, v, side), a = at(u - du, v, side).sub(at(u + du, v, side)).normalize(), b = at(u, v - 0.05, side).sub(at(u, v + 0.05, side)); b.addScaledVector(a, -b.dot(a)).normalize();
+    const n = a.clone().cross(b).multiplyScalar(-side); if (n.x * side < 0) n.negate();
+    const put = (k, j) => { const g = (j / nR) * Math.PI * 2, q = k / nr, x = Math.cos(g) * q, y = Math.sin(g) * q, h = R * (0.42 * Math.sqrt(Math.max(0, 1 - q * q)) - 0.06);
+      const P = c.clone().addScaledVector(a, x * R).addScaledVector(b, y * R).addScaledVector(n, h);
+      return buf.v(P.x, P.y, P.z, 3 + x, 3 + y, part === PART.body ? u : 0, part, 0, 1, pivot); };
+    const mid = put(0, 0), rows = []; for (let k = 1; k <= nr; k++) rows.push(Array.from({ length: nR }, (_, j) => put(k, j)));
+    const T = (i, j, k) => (side > 0 ? buf.tri(i, k, j) : buf.tri(i, j, k));
+    for (let j = 0; j < nR; j++) { const j2 = (j + 1) % nR; T(mid, rows[0][j], rows[0][j2]); for (let k = 0; k < nr - 1; k++) { T(rows[k][j], rows[k + 1][j], rows[k + 1][j2]); T(rows[k][j], rows[k + 1][j2], rows[k][j2]); } }
+  }
+}
+// a rounded outline through the points [from, to] of a polygon (its base stays straight)
+function rounded(P, n) {
+  const out = [P[0]], N = P.length;
+  for (let i = 0; i < N - 1; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(N - 1, i + 2)], l = Math.hypot(c[0] - b[0], c[1] - b[1]);
+    const la = Math.hypot(b[0] - a[0], b[1] - a[1]) || l, ld = Math.hypot(d[0] - c[0], d[1] - c[1]) || l, m = [0, 1].map((k) => [(c[k] - a[k]) / (la + l) * l, (d[k] - b[k]) / (l + ld) * l]);
+    for (let j = 1; j <= n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; out.push([0, 1].map((k) => (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m[k][0] + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * m[k][1])); }
+  }
+  return out;
+}
+
+// ---- a species' geometry at a level of detail ('close' | 'near' | 'far')
 export function fishGeometry(S, lod = 'near') {
   if (S.kind === 'jelly') return jellyGeometry(S, lod);
-  const buf = new Buf(), L = S.L, o = outline(S.body), near = lod === 'near';
-  const nS = near ? (S.kind === 'turtle' ? 20 : 24) : 9, nR = near ? 12 : 6;
+  const buf = new Buf(), L = S.L, o = outline(S.body), near = lod !== 'far', close = lod === 'close', soft = (P) => (near && S.kind !== 'turtle' ? rounded(P, close ? 6 : 3) : P);
+  const nS = close ? 40 : near ? (S.kind === 'turtle' ? 20 : 24) : 9, nR = close ? 24 : near ? 12 : 6;
   loftBody(buf, o, { L, nS, nR, ex: S.body.ex ?? 2.2, s0: 0, s1: o.uP });
+  if (close && S.kind !== 'turtle') { const e = eyeOf(S); if (e) eyes(buf, o, e, { L, nR: 16, ex: S.body.ex ?? 2.2 }); }
   const F = S.fins || {};
   const sub = near ? 0.05 : 0.2;
   for (const f of [].concat(F.dorsal || [], F.anal || [])) {
     const isD = (F.dorsal || []).includes(f), hs = f.hs || (isD ? [[0, 0], [0.12, 1], [0.6, 0.75], [1, 0.35], [1.04, 0]] : [[0, 0], [0.15, 1], [0.7, 0.6], [1, 0.3], [1.04, 0]]);
     const [a, b] = f.u, edge = (u) => (isD ? o.top(u) - 0.006 : o.bot(u) + 0.006), dir = isD ? 1 : -1;
-    const poly = [];
-    for (const [r] of hs) { const u = a + (b - a) * Math.min(1, r); poly.push([u, edge(u)]); }
-    for (let k = hs.length - 1; k >= 0; k--) { const [r, h] = hs[k]; const u = a + (b - a) * r + (f.rake ?? 0) * h * f.h; if (h > 0) poly.push([u, edge(a + (b - a) * Math.min(1, r)) + dir * h * f.h]); }
+    const poly = [], full = hs[hs.length - 1][0], hAt = curve(hs), ns = close ? (f.spines ? 70 : 28) : 12;
+    if (near) {   // the shape along the base as one easy line
+      const crest = []; for (let k = 0; k <= ns; k++) { const r = full * k / ns, h = hAt(r) * (f.spines && r < 0.55 ? 0.72 + 0.4 * (1 - ((r / 0.55 * f.spines) % 1)) : 1), ub = a + (b - a) * Math.min(1, r); poly.push([ub, edge(ub)]); crest.push([a + (b - a) * r + (f.rake ?? 0) * h * f.h, edge(ub) + dir * h * f.h]); }
+      for (let k = ns; k >= 0; k--) if (hAt(full * k / ns) > 0) poly.push(crest[k]);
+    } else for (const [r] of hs) { const u = a + (b - a) * Math.min(1, r); poly.push([u, edge(u)]); }
+    if (!near) for (let k = hs.length - 1; k >= 0; k--) { const [r, h] = hs[k]; const u = a + (b - a) * r + (f.rake ?? 0) * h * f.h; if (h > 0) poly.push([u, edge(a + (b - a) * Math.min(1, r)) + dir * h * f.h]); }
     flatFin(buf, dedupe(poly), { L, sub });
   }
-  if (F.caudal) flatFin(buf, caudalPoly(o, F.caudal), { L, part: PART.caudal, sub });
-  if (F.fluke) flatFin(buf, F.fluke.poly, { L, part: PART.caudal, h: true, yAt: o.mid(o.uP), sub });
-  if (F.extra) for (const p of F.extra) flatFin(buf, p, { L, sub });
-  if (F.pect) pairedFin(buf, o, F.pect, { L, part: S.kind === 'turtle' ? PART.flipperF : PART.pect });
-  if (F.pelv) pairedFin(buf, o, F.pelv, { L, part: S.kind === 'turtle' ? PART.flipperR : PART.pelv });
+  if (F.caudal) flatFin(buf, dedupe(soft(caudalPoly(o, F.caudal))), { L, part: PART.caudal, sub });
+  if (F.fluke) flatFin(buf, dedupe(soft(F.fluke.poly)), { L, part: PART.caudal, h: true, yAt: o.mid(o.uP), sub });
+  if (F.extra) for (const p of F.extra) flatFin(buf, dedupe(soft(p)), { L, sub });
+  if (F.pect) pairedFin(buf, o, F.pect, { L, nA: near ? 8 : 4, part: S.kind === 'turtle' ? PART.flipperF : PART.pect });
+  if (F.pelv) pairedFin(buf, o, F.pelv, { L, nA: near ? 8 : 4, part: S.kind === 'turtle' ? PART.flipperR : PART.pelv });
   if (F.barbels && near) barbels(buf, o, F.barbels, { L });
   if (S.head) {   // the turtle's head and neck: a small loft in front of the shell
     const h = outline(S.head);
     loftBody(buf, h, { L: S.head.L, nS: near ? 10 : 5, nR: near ? 10 : 6, part: PART.head, zOff: L * 0.5 + S.head.L * 0.5 - S.head.back * L, ex: 2, s0: 0, s1: 0, vMap: (v) => pairV(v), pivot: [0, 0, L * 0.5 - S.head.back * L] });
+    if (close && S.headEye) eyes(buf, h, S.headEye, { L: S.head.L, nR: 14, ex: 2, part: PART.head, zOff: L * 0.5 + S.head.L * 0.5 - S.head.back * L, pivot: [0, 0, L * 0.5 - S.head.back * L] });
   }
   const g = toGeometry(buf);
   g.userData.hb = (o.top(0.4) - o.bot(0.4)) * L / 2;

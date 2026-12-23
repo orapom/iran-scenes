@@ -1,0 +1,17 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T18:47,14dd514e,1,before,bannerfish,today,5,5.5,100,claude-opus-5-6,none,code,,polygon fins and a kinked streamer
+2026-12-23T18:47,14dd514e,1,before,carp,today,4.5,5,100,claude-opus-5-6,none,code,,snout cut off blunt and eye a slit
+2026-12-23T18:47,14dd514e,1,before,grouper,today,4,4.5,100,claude-opus-5-6,none,code,,snout sawn off flat
+2026-12-23T18:47,14dd514e,1,before,mullet,today,4.5,5,100,claude-opus-5-6,none,code,,snout a cylinder end
+2026-12-23T18:47,14dd514e,1,before,parrotfish,today,5,5,100,claude-opus-5-6,none,code,,polygon fins
+2026-12-23T18:47,14dd514e,1,before,snapper,today,4.5,4.5,100,claude-opus-5-6,none,code,,snout cut off flat
+2026-12-23T18:47,14dd514e,1,before,greenTurtle,today,5,5,100,claude-opus-5-6,none,code,,flipper a flat thin blade
+2026-12-23T18:47,14dd514e,1,before,bottlenoseDolphin,today,5,5,100,claude-opus-5-6,none,code,,no visible eye or mouth
+2026-12-23T18:52,this commit,1,after,bannerfish,today,5.5,5.5,100,claude-opus-5-6,refine,code,,eye mask a hard square
+2026-12-23T18:52,this commit,1,after,carp,today,5.5,5.5,100,claude-opus-5-6,refine,code,,scales stop at a straight line and no gill cover
+2026-12-23T18:52,this commit,1,after,grouper,today,5.5,5.5,100,claude-opus-5-6,refine,code,,no large mouth
+2026-12-23T18:52,this commit,1,after,mullet,today,6,6,100,claude-opus-5-6,refine,code,,no silver sheen
+2026-12-23T18:52,this commit,1,after,parrotfish,today,5.5,5.5,100,claude-opus-5-6,refine,code,,beak a pale block
+2026-12-23T18:52,this commit,1,after,snapper,today,5.5,5.5,100,claude-opus-5-6,refine,code,,stripes stop behind the head
+2026-12-23T18:52,this commit,1,after,greenTurtle,today,4.5,4.5,100,claude-opus-5-6,refine,code,,flipper a thin plank without scales
+2026-12-23T18:52,this commit,1,after,bottlenoseDolphin,today,5,4.5,100,claude-opus-5-6,refine,code,,beak a needle and no mouth line

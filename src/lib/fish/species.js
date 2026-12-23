@@ -48,7 +48,7 @@ export const SPECIES = {
   },
   butterflyfish: {
     en: 'Black-spotted butterflyfish', fa: 'پروانه‌ماهی خال‌سیاه', latin: 'Chaetodon nigropunctatus', L: 0.13, where: 'gulf-reef',
-    body: { hd: 0.6, at: 0.45, sn: 0.18, pd: 0.17, uP: 0.82, ts: 0.5, mouth: 0.48, wr: 0.2, p1: 1.4, p2: 0.9, nose: 0.03 },
+    body: { hd: 0.6, at: 0.45, sn: 0.144, pd: 0.17, uP: 0.82, ts: 0.5, mouth: 0.48, wr: 0.2, p1: 1.4, p2: 0.9, nose: 0.03 },
     fins: {
       dorsal: [{ u: [0.27, 0.8], h: 0.11, hs: [[0, 0], [0.1, 0.5], [0.5, 0.7], [0.85, 1.05], [0.98, 0.7], [1.01, 0]], rake: 0.3 }],
       anal: [{ u: [0.5, 0.8], h: 0.13, hs: [[0, 0], [0.15, 0.6], [0.75, 1.05], [0.97, 0.6], [1.01, 0]], rake: 0.3 }],
@@ -75,7 +75,7 @@ export const SPECIES = {
   },
   bannerfish: {
     en: 'Pennant coralfish', fa: 'پرچم‌ماهی', latin: 'Heniochus acuminatus', L: 0.2, where: 'gulf-reef',
-    body: { hd: 0.62, at: 0.42, sn: 0.16, pd: 0.15, uP: 0.82, ts: 0.55, mouth: 0.45, wr: 0.2, p1: 1.3, p2: 0.95, nose: 0.03 },
+    body: { hd: 0.62, at: 0.42, sn: 0.128, pd: 0.15, uP: 0.82, ts: 0.55, mouth: 0.45, wr: 0.2, p1: 1.3, p2: 0.95, nose: 0.03 },
     fins: {
       dorsal: [{ u: [0.22, 0.78], h: 0.1, hs: [[0, 0], [0.06, 0.6], [0.4, 0.6], [0.6, 0.9], [0.9, 0.8], [1.01, 0]], rake: 0.2 }],
       anal: [{ u: [0.5, 0.8], h: 0.15, hs: [[0, 0], [0.2, 0.6], [0.7, 1], [0.95, 0.6], [1.01, 0]], rake: 0.3 }],
@@ -104,9 +104,9 @@ export const SPECIES = {
   },
   grouper: {
     en: 'Orange-spotted grouper', fa: 'هامور', latin: 'Epinephelus coioides', L: 0.75, where: 'gulf-reef',
-    body: { hd: 0.27, at: 0.36, sn: 0.5, pd: 0.11, uP: 0.8, ts: 0.48, mouth: 0.4, wr: 0.62, p1: 2.0, nose: 0.05 },
+    body: { hd: 0.27, at: 0.36, sn: 0.3, mouthLine: 0.12, pd: 0.11, uP: 0.8, ts: 0.48, mouth: 0.4, wr: 0.62, p1: 2.0, nose: 0.05 },
     fins: {
-      dorsal: [{ u: [0.3, 0.74], h: 0.09, hs: [[0, 0], [0.06, 0.6], [0.2, 0.75], [0.48, 0.6], [0.55, 0.72], [0.8, 1], [0.95, 0.7], [1.01, 0]] }],
+      dorsal: [{ u: [0.3, 0.74], h: 0.09, spines: 11, hs: [[0, 0], [0.06, 0.6], [0.2, 0.75], [0.48, 0.6], [0.55, 0.72], [0.8, 1], [0.95, 0.7], [1.01, 0]] }],
       anal: [{ u: [0.62, 0.75], h: 0.1, hs: [[0, 0], [0.15, 0.7], [0.6, 1], [0.95, 0.7], [1.01, 0]] }],
       caudal: { type: 'round', h: 0.13 },
       pect: { u: 0.29, y: 0.38, len: 0.13, w: 0.1, out: 0.45, droop: 0.1 },
@@ -118,7 +118,7 @@ export const SPECIES = {
     paint(P) {   // tan-brown with many orange-brown spots and five faint darker oblique bars; pale belly
       P.body([[0, '#6e5f47'], [0.5, '#8d7a5c'], [0.85, '#b8a98a'], [1, '#d3c7ab']]);
       for (const [u0, u1] of [[0.2, 0.27], [0.33, 0.4], [0.46, 0.53], [0.59, 0.66], [0.72, 0.78]]) P.soft(6, () => P.bar(u0, u1, '#4c3f2c', 0.35, -0.04, [0, 0.8]));
-      P.spots({ u: [0.02, 0.8], v: [0.03, 0.9], r: 0.006, n: 900, color: '#a35a2e', alpha: 0.85 });
+      P.spots({ u: [0.02, 0.8], v: [0.03, 0.9], r: 0.0055, rv: 0.02, jitter: 0.25, n: 330, color: '#9c5630', alpha: 0.85 });
       P.eye(0.08, 0.3, 0.012, { iris: '#7a6440' });
       P.gill(0.25, '#3a2e20', 0.3);
       P.fins('#7b6a4f'); P.finSpots({ u: [0.3, 1], y: [-0.4, 0.4], r: 0.005, n: 700, color: '#9a5229', alpha: 0.8 }); P.finRays('#3e3424', 0.12);
@@ -128,7 +128,7 @@ export const SPECIES = {
   },
   snapper: {
     en: 'Blackspot snapper', fa: 'سرخو', latin: 'Lutjanus ehrenbergii', L: 0.3, where: 'gulf-reef',
-    body: { hd: 0.3, at: 0.38, sn: 0.38, pd: 0.1, uP: 0.8, ts: 0.6, mouth: 0.48, wr: 0.42, p1: 1.7, nose: 0.04 },
+    body: { hd: 0.3, at: 0.38, sn: 0.228, mouthLine: 0.075, pd: 0.1, uP: 0.8, ts: 0.6, mouth: 0.48, wr: 0.42, p1: 1.7, nose: 0.04 },
     fins: {
       dorsal: [{ u: [0.3, 0.72], h: 0.08, hs: [[0, 0], [0.08, 0.9], [0.3, 1], [0.55, 0.65], [0.6, 0.75], [0.9, 0.7], [1.01, 0]] }],
       anal: [{ u: [0.62, 0.74], h: 0.08, hs: [[0, 0], [0.2, 1], [0.8, 0.8], [1.01, 0]] }],
@@ -218,7 +218,7 @@ export const SPECIES = {
   },
   mullet: {
     en: 'Mullet', fa: 'کفال', latin: 'Planiliza / Chelon', L: 0.35, where: 'gulf-open, caspian, wetland',
-    body: { hd: 0.2, at: 0.33, sn: 0.55, pd: 0.08, uP: 0.82, ts: 0.45, mouth: 0.44, wr: 0.8, p1: 2.2, nose: 0.05, wTail: 0.45 },
+    body: { hd: 0.2, at: 0.33, sn: 0.33, pd: 0.08, uP: 0.82, ts: 0.45, mouth: 0.44, wr: 0.8, p1: 2.2, nose: 0.05, wTail: 0.45 },
     fins: {
       dorsal: [{ u: [0.38, 0.45], h: 0.075, hs: [[0, 0], [0.1, 1], [0.4, 0.8], [0.8, 0.45], [1.04, 0]] }, { u: [0.58, 0.66], h: 0.065, hs: [[0, 0], [0.12, 1], [0.8, 0.45], [1.04, 0]] }],
       anal: [{ u: [0.59, 0.68], h: 0.055, hs: [[0, 0], [0.15, 1], [0.8, 0.45], [1.04, 0]] }],
@@ -409,6 +409,7 @@ export const SPECIES = {
       pect: { u: 0.24, y: 0.25, len: 0.15, w: 0.06, out: 0.6, droop: 0.5, shape: 'pointed' },
     },
     swim: { style: 'dorso', env: [0.03, -0.2, 1.1], k: 4.0, amp: 0.06, speed: [0.5, 1.6, 6], agility: 1.5, pect: 0 },
+    eye: [0.13, 0.5, 0.0055, { iris: '#1c1a18' }], mouthLine: [0.012, 0.11, 0.5, 0.56],
     life: { mode: 'pod', depth: [0.6, 6], breathe: [25, 45] },
     roughness: 0.35,
     paint(P) {   // even grey, darker above; adults pale and pinkish on the beak, the hump and the dorsal fin, with fine speckles
@@ -436,6 +437,7 @@ export const SPECIES = {
       pect: { u: 0.22, y: 0.25, len: 0.16, w: 0.06, out: 0.6, droop: 0.5, shape: 'pointed' },
     },
     swim: { style: 'dorso', env: [0.03, -0.2, 1.1], k: 4.0, amp: 0.06, speed: [0.5, 2.0, 8], agility: 2, pect: 0 },
+    eye: [0.115, 0.5, 0.0055, { iris: '#1c1a18' }], mouthLine: [0.012, 0.1, 0.5, 0.56],
     life: { mode: 'pod', depth: [0.6, 8], breathe: [20, 40], leap: 0.004 },
     roughness: 0.3,
     paint(P) {   // a dark grey cape on the back, medium grey sides, a pale belly with small dark speckles (adults)
@@ -461,6 +463,7 @@ export const SPECIES = {
       pelv: { u: 0.8, y: 0.4, len: 0.24, w: 0.11, plane: 'h', sweep: -0.6, droop: 0.05, shape: 'round' },
     },
     swim: { style: 'turtle', env: [0, 0, 0], k: 0, amp: 0, speed: [0, 0.45, 1.8], agility: 1.2, pect: 0 },
+    headEye: [0.34, 0.36, 0.055, { iris: '#2a2018' }],
     life: { mode: 'single', depth: [1, 15], breathe: [60, 120] },
     roughness: 0.55,
     paint(P) {   // olive-brown shell of thirteen scutes, each with amber and dark streaks fanning from its back edge; a yellowish-white plastron

@@ -95,7 +95,7 @@ export function makeBirds(o = {}) {
   let mode = o.mode || 'flock';
   if (mode === 'wade') mode = 'ground';
   const groundY = o.ground || (() => 0);
-  const lodNear = o.lod?.near ?? 32, lodFixed = o.lod?.fixed, cull = o.lod?.cull ?? 3000;
+  const lodNear = o.lod?.near ?? 32, lodClose = o.lod?.close ?? 9, lodFixed = o.lod?.fixed, cull = o.lod?.cull ?? 3000;
   const still = !!o.still;
   const group = new Group(); group.name = 'birds';
 
@@ -133,7 +133,7 @@ export function makeBirds(o = {}) {
   }
   const maxHb = {};
   for (const k of kinds.values()) {
-    const lods = ['near', 'far'].map((lod) => {
+    const lods = ['close', 'near', 'far'].map((lod) => {
       const g = baseGeometry(k.name, lod);
       const anim = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4), pose = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4);
       anim.setUsage(DynamicDrawUsage); pose.setUsage(DynamicDrawUsage);
@@ -141,8 +141,8 @@ export function makeBirds(o = {}) {
       return { g, anim, pose, tris: g.userData.tris };
     });
     k.info = lods[0].g.userData; maxHb[k.name] = k.info.hb;
-    k.mat = birdMaterial(k.S, k.info, k.info.morphData);
-    for (const l of lods) { l.mesh = new InstancedMesh(l.g, k.mat, k.cap); l.mesh.frustumCulled = false; l.mesh.instanceMatrix.setUsage(DynamicDrawUsage); l.mesh.name = `birds:${k.name}`; group.add(l.mesh); }
+    k.mats = lods.map((l) => (l.mat = birdMaterial(k.S, k.info, l.g.userData.morphData)));   // (each mesh has its own vertices, so its own table of colour forms)
+    for (const l of lods) { l.mesh = new InstancedMesh(l.g, l.mat, k.cap); l.mesh.frustumCulled = false; l.mesh.instanceMatrix.setUsage(DynamicDrawUsage); l.mesh.name = `birds:${k.name}`; group.add(l.mesh); }
     k.lods = lods;
   }
   for (const b of birds) { b.hb = kinds.get(b.key).info.hb; b.span = b.S.size.span; b.L = b.S.size.L; }
@@ -627,7 +627,7 @@ export function makeBirds(o = {}) {
       if (!visible) continue;
       const d = camPos.distanceTo(b.p);
       if (d > cull * b.span) continue;
-      const k = kinds.get(b.key), l = k.lods[lodFixed === 'far' ? 1 : lodFixed === 'near' ? 0 : d < lodNear * Math.max(0.5, b.span) ? 0 : 1];
+      const k = kinds.get(b.key), l = k.lods[lodFixed ? (lodFixed === 'far' ? 2 : lodFixed === 'mid' ? 1 : 0) : d < lodClose * Math.max(0.4, b.span) ? 0 : d < lodNear * Math.max(0.5, b.span) ? 1 : 2];
       // orientation: heading with pitch (climb, flare, tip-up), then the bank about the body axis
       let hx = b.dir.x, hz = b.dir.z; const hl = Math.hypot(hx, hz) || 1; hx /= hl; hz /= hl;
       let pa = b.pitch;
@@ -680,11 +680,11 @@ export function makeBirds(o = {}) {
     },
     applyColors(col, night) {
       nightNow = night > 0.5; activeDay = !nightNow;
-      for (const k of kinds.values()) k.mat.userData.u.uGlow.value.setScalar((k.S.night ? 0.05 : 0.1) * night);
+      for (const k of kinds.values()) for (const m of k.mats) m.userData.u.uGlow.value.setScalar((k.S.night ? 0.05 : 0.1) * night);
     },
     stats() { return { birds: birds.filter((b) => !b.out && b.state !== 'hidden').length, draws: nDraw, tris: nTris }; },
     dispose() {
-      for (const k of kinds.values()) { for (const l of k.lods) { l.g.dispose(); l.mesh.dispose(); } k.mat.userData.u.uMorphs.value?.dispose(); k.mat.dispose(); }
+      for (const k of kinds.values()) { for (const l of k.lods) { l.g.dispose(); l.mesh.dispose(); } for (const m of k.mats) { m.userData.u.uMorphs.value?.dispose(); m.dispose(); } }
       if (shadows) { shadows.geometry.dispose(); shadows.material.map.dispose(); shadows.material.dispose(); }
       group.removeFromParent();
     },

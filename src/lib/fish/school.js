@@ -77,7 +77,7 @@ export function makeFish(o = {}) {
   const count = o.count ?? 20;
   const sizeMul = o.size ?? 1;
   const rate = o.rate ?? 1;   // scales how often they rise, leap and breathe
-  const lodNear = o.lod?.near ?? 35, simNear = o.lod?.sim ?? 40, lodFixed = o.lod?.fixed, cull = o.lod?.cull ?? 900;
+  const lodNear = o.lod?.near ?? 35, lodClose = o.lod?.close ?? 9, simNear = o.lod?.sim ?? 40, lodFixed = o.lod?.fixed, cull = o.lod?.cull ?? 900;
   const group = new Group(); group.name = 'fish';
 
   // shared water uniforms: the last makeFish with water wins (one water per scene)
@@ -99,7 +99,7 @@ export function makeFish(o = {}) {
   }
   for (const k of kinds.values()) {
     const tex = skinTexture(k.name, k.S);
-    k.lods = ['near', 'far'].map((lod) => {
+    k.lods = ['close', 'near', 'far'].map((lod) => {
       const g = baseGeometry(k.name, lod);
       const a1 = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4), a2 = new InstancedBufferAttribute(new Float32Array(k.cap * 4), 4);
       a1.setUsage(DynamicDrawUsage); a2.setUsage(DynamicDrawUsage);
@@ -461,7 +461,7 @@ export function makeFish(o = {}) {
       const d = camPos.distanceTo(b.p);
       b.far = d > simNear * b.L;
       if (d > cull * b.L) continue;
-      const k = kinds.get(b.name), l = k.lods[lodFixed === 'far' ? 1 : lodFixed === 'near' ? 0 : d < lodNear * b.L + 0.5 ? 0 : 1];
+      const k = kinds.get(b.name), l = k.lods[lodFixed ? (lodFixed === 'far' ? 2 : lodFixed === 'mid' ? 1 : 0) : d < lodClose * b.L ? 0 : d < lodNear * b.L + 0.5 ? 1 : 2];
       // basis: forward (heading with pitch), right and up turned by the roll; the body turns about its centre
       let fx = b.f.x, fy = b.f.y, fz = b.f.z;
       if (b.pitchX) { const hl = Math.hypot(fx, fz) || 1, c = Math.cos(b.pitchX), s = Math.sin(b.pitchX); fx = fx / hl * c; fz = fz / hl * c; fy = s; }

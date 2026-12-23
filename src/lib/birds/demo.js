@@ -34,7 +34,7 @@ const demo = {
 
     if (view === 'close' || view === 'lineup') {
       add(new Mesh(new SphereGeometry(400, 32, 16), new MeshStandardMaterial({ color: '#c8cdd1', side: 1, roughness: 1 })));
-      plane(60, mat('#9a9286', { map: tex('#9a9286', ['#7d766b', '#b3ab9e'], 6000, 8) }));
+      plane(60, mat('#ffffff', { map: tex('#9a9286', ['#7d766b', '#b3ab9e'], 6000, 8) }));
     }
     if (view === 'close') {
       const name = q.get('sp') || 'rockPigeon', S = SPECIES[name], pose = q.get('pose') || 'rest';
@@ -55,7 +55,7 @@ const demo = {
         if (pose === 'walk') { b.act = 'walk'; b.actT = 1e9; }
         if (pose === 'feed') { b.act = S.ground?.style === 'wade' ? 'feed' : 'peck'; b.actT = 1e9; }
         const H = Math.max(S.size.L * 0.8, birds.birds[0].hb * 1.6);
-        cam = { pos: new Vector3(0, H * 0.75, L * 1.6), look: new Vector3(0, H * 0.45, 0), fov: 35 };
+        const near = +(q.get('d') || 1.6); cam = { pos: new Vector3(0, H * 0.7, L * near), look: new Vector3(0, H * 0.55, 0), fov: 28 };
       }
     } else if (view === 'lineup') {
       const all = Object.keys(SPECIES), set = +(q.get('set') ?? 0), names = all.slice(set * 8, set * 8 + 8), pose = q.get('pose') || 'rest', g = new Group(); let x = 0; const parts = [];

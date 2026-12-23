@@ -8,7 +8,7 @@
 // their base; a turtle's front flippers fly (flap and sweep) and its rear ones steer; a jelly's bell contracts, its rim
 // tentacles and oral arms trail.
 import { MeshStandardMaterial, DoubleSide, Color, Vector3 } from 'three';
-import { PART } from './geometry.js';
+import { PART, eyeOf } from './geometry.js';
 
 // shared by every fish material: the water they are in (makeFish sets it; see school.js)
 export const WATER = {
@@ -24,7 +24,7 @@ export function fishMaterial(S, map, info) {
   const sw = S.swim;
   const u = {
     uL: { value: S.L }, uEnv: { value: new Vector3(...sw.env) }, uK: { value: sw.k },
-    uGlow: { value: 0 },
+    uGlow: { value: 0 }, uIris: { value: new Color(eyeOf(S)?.[3].iris || '#c8b070') },
     ...WATER,
   };
   m.userData.u = u;
@@ -96,7 +96,15 @@ void fishPose(inout vec3 p, inout vec3 n) {
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-varying vec3 vWPos; uniform float uWaterOn; uniform float uWaterY; uniform vec3 uWaterCol; uniform vec3 uExt; uniform float uGlow;`)
+varying vec3 vWPos; uniform float uWaterOn; uniform float uWaterY; uniform vec3 uWaterCol; uniform vec3 uExt; uniform float uGlow; uniform vec3 uIris;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+bool eyeball = vMapUv.x > 1.5;
+if (eyeball) {                                                 // iris, a dark pupil, a dark lid at the rim
+  float r = length(vMapUv - 3.0), aa = fwidth(r) + 0.02;
+  diffuseColor.rgb = mix(vec3(0.004), uIris * (0.75 + 0.35 * r), smoothstep(0.52 - aa, 0.52 + aa, r)) * (1.0 - 0.75 * smoothstep(0.82, 1.0, r));
+}`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (eyeball) roughnessFactor = 0.1;')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif (eyeball) metalnessFactor = 0.0;')
       .replace('#include <opaque_fragment>', `
 #ifdef FISH_JELLY
   { float fr = 1.0 - abs(dot(normalize(vViewPosition), normal)); diffuseColor.a *= mix(0.35, 1.25, fr * fr); outgoingLight += diffuseColor.rgb * (0.08 + uGlow); }
@@ -111,6 +119,6 @@ varying vec3 vWPos; uniform float uWaterOn; uniform float uWaterY; uniform vec3 
   }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fish-${style}`;
+  m.customProgramCacheKey = () => `fish2-${style}`;
   return m;
 }

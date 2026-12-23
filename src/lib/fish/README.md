@@ -42,7 +42,7 @@ scene.add(life.group);
 | `surface` | own | a `makeSurface({ y, shadows })` shared by several groups: one draw each for rings, spray and shadows |
 | `shadows` | `true` with a floor | |
 | `sparkle` | false | at night rings, spray and jellies glow faintly blue-green (the Gulf's sea sparkle) |
-| `lod` | `{ near: 35, sim: 40 }` | near detail within `near` body lengths; beyond `sim` they steer only every third step; `{ fixed: 'near' \| 'far' }`; `cull` (body lengths, 900) |
+| `lod` | `{ close: 9, near: 35, sim: 40 }` | full detail within `close` body lengths, near detail within `near` body lengths; beyond `sim` they steer only every third step; `{ fixed: 'near' \| 'far' }`; `cull` (body lengths, 900) |
 | `camera` | | a Vector3 or camera for the first frame's detail |
 | `still` | false | no motion (pass `ctx.STILL`) |
 | `hz` | 20 | simulation steps a second (drawing extrapolates to every frame) |
@@ -139,7 +139,13 @@ Habitats are in `HABITATS` (species.js).
 
 ## Test bench
 
-`node tools/fish-demo.mjs`, then `node tools/serve.mjs 8142 dist-fish` →
-`http://localhost:8142/?preset=gulf-reef` (also `gulf-open`, `caspian`, `river`, `wetland`; `&view=under`,
+`node tools/fish-demo.mjs`, then `node tools/serve.mjs 8133 dist-fish` →
+`http://localhost:8133/?preset=gulf-reef` (also `gulf-open`, `caspian`, `river`, `wetland`; `&view=under`,
 `&theme=night`, `&density=`, `&rate=`, `&cam=x,y,z,lx,ly,lz`, `&area={"x":[..],"z":[..]}`),
 `?view=close&sp=grouper&yaw=90` (`&top=1` from above), `?view=lineup&set=0|1|2`, `?view=perf&n=500` (`&sp=sardine`).
+
+## 23 Dec 2026: seen from near
+
+`tools/fish-demo.mjs` and `.html` are in the repo now. Within `lod.close` body lengths: modelled eyeballs (placed where the
+species paints its eye, or by `eye`), rounded fins, a grouper's spines (`spines`), snouts that taper, mouth lines and a shaded
+gill cover; dolphins and the turtle have eyes. The API is as it was. Scores: `SCORES.csv`; photos looked at: `SOURCES.md`.

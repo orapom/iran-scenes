@@ -49,6 +49,17 @@ export const PRESETS = {
     { species: 'greylagGoose', mode: 'flock', formation: 'v', count: n(11, d), groupSize: [7, 15], area: o.sky, interval: [40, 100] },
     { species: 'whiteStork', mode: 'soar', count: n(3, d), area: o.sky, perThermal: 3 },
   ],
+  garden: (o, d) => [
+    o.ground && { species: { laughingDove: 3, houseSparrow: 3, commonMyna: 1 }, mode: 'ground', count: n(12, d), area: o.ground.area, ground: o.ground.y },
+    o.perches && { species: { whiteEaredBulbul: 3, laughingDove: 2, houseSparrow: 2 }, mode: 'perch', count: n(8, d), perches: o.perches, ground: o.ground?.y },
+    { species: 'commonSwift', mode: 'single', count: n(5, d), area: o.sky, around: o.around },
+  ],
+  cliff: (o, d) => [   // bare rock and ruins in the Zagros
+    o.ground && { species: { rockNuthatch: 2, redTailedWheatear: 2 }, mode: 'ground', count: n(5, d), area: o.ground.area, ground: o.ground.y },
+    o.perches && { species: { redTailedWheatear: 1, rockNuthatch: 1, rockPigeon: 3 }, mode: 'perch', count: n(8, d), perches: o.perches, ground: o.ground?.y },
+    { species: 'rockPigeon', mode: 'flock', count: n(10, d), area: o.sky },
+    { species: 'commonSwift', mode: 'single', count: n(6, d), area: o.sky, around: o.around },
+  ],
   desert: (o, d) => [
     { species: 'brownNeckedRaven', mode: 'single', count: n(2, d), area: o.sky },
     o.ground && { species: 'crestedLark', mode: 'ground', count: n(5, d), area: o.ground.area, ground: o.ground.y },

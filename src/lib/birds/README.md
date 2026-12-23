@@ -1,6 +1,6 @@
 # Birds
 
-One procedural bird library for every scene: 23 species at their real sizes, shapes and colours, each with its own
+One procedural bird library for every scene: 27 species at their real sizes, shapes and colours, each with its own
 wingbeat and way of moving, in flocks or alone, flying, soaring, perched, walking and swimming. Lit like everything
 else, by day and by night; instanced, so a few hundred birds are cheap. Nothing is loaded from files.
 
@@ -43,7 +43,7 @@ scene.add(birds.group);
 | `wind` | `[0.4, 0.15]` | soar: thermals drift with it (m/s, x and z) |
 | `restless` | species | ground: scares a second (a few nearby birds fly up, circle, land again); perch: departures |
 | `seed` | 1 | the same seed gives the same birds |
-| `lod` | `{ near: 32 }` | near detail within `near × wingspan` metres; `{ fixed: 'near' \| 'far' }` forces one; `cull` (× wingspan, 3000) |
+| `lod` | `{ close: 9, near: 32 }` | full detail within `close × wingspan` metres, the same shape with fewer rings within `near`; `{ fixed: 'near' \| 'mid' \| 'far' }` forces one (near: the finest); `cull` (× wingspan, 3000) |
 | `camera` | | Vector3 or camera for the first level-of-detail choice |
 | `shadow` | ground mode | soft blob shadows under birds on (and just above) the ground |
 | `still` | false | no motion (pass `ctx.STILL`) |
@@ -64,6 +64,8 @@ birds of one kind of place (`presets.js`); `density` scales every count. Same re
 | `sea` | Caspian gulls gliding and floating, common terns hovering and diving, cormorants in low lines and on the water |
 | `mountain` | a golden eagle and a kettle of griffon vultures in thermals, a flock of red-billed choughs, swifts at the cliffs |
 | `wetland` | flamingos wading and feeding, flamingo lines and V's, grey herons, little and great egrets, mallards, greylag V's, white storks soaring |
+| `garden` | laughing doves, sparrows and mynas on the ground, white-eared bulbuls and doves perched, swifts |
+| `cliff` | rock nuthatches and red-tailed wheatears on rocks and ruins, rock pigeons, swifts (Bishapur, Shapur Cave, Tang-e Tikab) |
 | `desert` | a pair of brown-necked ravens, crested larks on the ground, a vulture high up; a barn owl at night |
 
 `sky.base` is the ground or water level under the sky box (low fliers: terns, cormorants, bats, the owl); it defaults
@@ -95,6 +97,10 @@ it in metres ahead: `flock: { yMin, yMax, ahead: [60, 140] }`. Views along -z ar
 | | name | where | how they move |
 |---|---|---|---|
 | `rockPigeon` | Rock pigeon · کبوتر چاهی | city, shrines | 6.5 Hz; circling flocks that glide on raised wings, walking with a head bob, pecking, flushing; five colour forms (blue-bar, checker, dark, pale, red) |
+| `laughingDove` | Laughing dove · قمری خانگی | courtyards, gardens of the south | 8 Hz; walks and pecks like a pigeon |
+| `whiteEaredBulbul` | White-eared bulbul · بلبل خرما | gardens, palms of the south-west | 11 Hz bounding flight; perches, hops |
+| `rockNuthatch` | Western rock nuthatch · کمرکلی کوچک | cliffs and ruins, Zagros | 14 Hz bounding flight; hops on rock |
+| `redTailedWheatear` | Red-tailed wheatear · چکچک دم‌سرخ | rocky slopes, ruins | 12 Hz; hops, stands upright |
 | `houseSparrow` | House sparrow · گنجشک خانگی | city, trees | 15 Hz bounding flight (wings shut between bursts); hops on two feet; male and female |
 | `commonMyna` | Common myna · مینای معمولی | city | 8 Hz; walks; white wing patches in flight, yellow bill, legs and eye skin |
 | `hoodedCrow` | Hooded crow · کلاغ ابلق | city, fields | 4 Hz, fingered wings; walks |
@@ -123,8 +129,8 @@ the owl and the bats come out only at night.
 
 ## How it works
 
-- **Shape** (`geometry.js`, from `species.js`): the trunk is an egg lofted along the body; the neck a tube along a
-  Bezier; the head an ellipsoid with eyes (iris and pupil), crest or ears; the bill a tapered loft (cone, dagger, hook,
+- **Shape** (`geometry.js`, `skin.js`, from `species.js` and `kinds/`): trunk, neck and head are one skin, lofted between the
+  outlines of the back and the belly; the head a true ellipsoid with eyes (iris and pupil), crest or ears; the bill a tapered loft (cone, dagger, hook,
   gull, decurved, flamingo-bent, duck, snout); the tail a fan (square, round, wedge, notched, forked, streamers); legs a
   thigh, a bare tarsus and four toes; wings a cambered strip per side with an arm and a hand (pointed, rounded, scythe,
   membrane with scalloped edge, or slotted with separate primary "fingers" whose tips curl up). Every vertex has two
@@ -141,7 +147,7 @@ the owl and the bats come out only at night.
   (legs down, braking beats). Wingbeat styles: continuous, bounding, flap-and-glide, soaring (a few beats now and then),
   fluttering. On the ground: walk, peck, hop, feed, freeze, stab, preen, swim, dabble, dive, spread wings, clatter.
 - **Cost**: one InstancedMesh per species and level of detail (colour forms share it: their colours sit in a float
-  texture read by `gl_VertexID`); ~1 800–2 050 triangles near, ~190–290 far. The simulation steps at 30 Hz and the
+  texture read by `gl_VertexID`); about 7 000 triangles close, 2 000 near, 250 far. The simulation steps at 30 Hz and the
   drawing extrapolates position and wingbeat to each frame; instance matrices are written directly. Measured on the test
   bench (`view=perf`, 300 birds of five species from 8 m to 200 m, Apple M3 Pro, 2560×1600, birds on and off alternately
   in one page): about **0.33 ms** a frame (best 0.24 ms), 7 draw calls; the shrine preset (108 birds) ~0.24 ms.
@@ -152,3 +158,15 @@ the owl and the bats come out only at night.
 `http://localhost:8132/?preset=shrine` (also `city`, `sea`, `mountain`, `wetland`, `desert`; `&theme=night`),
 `?view=close&sp=flamingo&pose=fly|glide|rest|walk|feed&yaw=100&morph=…`, `?view=lineup&set=0|1|2&pose=rest|fly`,
 `?view=perf&n=300`.
+
+## 23 Dec 2026: seen from near
+
+- `tools/birds-demo.mjs` and `.html` are in the repo now (above); `&d=1.2` sets how near `view=close` stands.
+- Trunk, neck and head are one skin (`skin.js`); folded wings lie as in life (inner feathers on top, the tips behind), so wing
+  bars and specula stand where photos show them; rows of feathers, shaft streaks (`streak`, `feather` of a species) and
+  feather edges are drawn in the shader; crests are tufts; bills have shapes `song` and `crow`; the owl has its face.
+- Mended: far birds with colour forms (pigeons, sparrows, mallards) took their colours from the near mesh's table.
+- New: laughing dove, white-eared bulbul, rock nuthatch, red-tailed wheatear, each in its own file in `kinds/` and alone in
+  `/parts/`; presets `garden` and `cliff`. The API is as it was.
+- Cost: 300 birds on the bench 0.04-0.07 ms of GPU time (before: 0.07-0.13; least of 60 frames, birds on and off in turn, busy machine).
+- Scores by an independent reviewer: `SCORES.csv`. Photos looked at: `SOURCES.md`.

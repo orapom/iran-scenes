@@ -5,7 +5,7 @@
 // as real wings flex); folded, it lies on the flank. Legs swing about the hip with a foot lift; the neck bends about its
 // base (feeding, pecking); the head bobs on each step (pigeons). The underside of wings and tail has its own colour,
 // chosen by the face that is seen; fine feather lines on the flight feathers fade out with distance.
-import { MeshStandardMaterial, DoubleSide, Vector3, Vector4, Color, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
+import { MeshStandardMaterial, DoubleSide, Vector2, Vector3, Vector4, Color, DataTexture, RGBAFormat, FloatType, NearestFilter } from 'three';
 
 export function birdMaterial(sp, info, morphs) {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: sp.roughness ?? 0.8, metalness: 0, side: DoubleSide });
@@ -20,6 +20,9 @@ export function birdMaterial(sp, info, morphs) {
     uPitch: { value: info.pitch || 0 },
     uGlow: { value: new Color(0, 0, 0) },
     uMorphs: { value: null },
+    uFeather: { value: sp.feather ?? 0.1 },   // how strongly the body feathers' edges show
+    uStreak: { value: new Vector2(...(sp.streak || [0, 0])) },   // dark streaks: strength, and 1 when the breast has them too
+    uHand: { value: sp.wing.wrist },
   };
   if (morphs) {
     const t = new DataTexture(morphs.data, morphs.w, morphs.h, RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.needsUpdate = true;
@@ -37,7 +40,7 @@ uniform vec3 uShoulder; uniform float uWristX; uniform vec3 uHip; uniform vec3 u
 uniform highp sampler2D uMorphs;
 #endif
 float dihedral; float morph;
-varying vec3 vCol2; varying vec3 vWing;
+varying vec3 vCol2; varying vec3 vWing; varying float vFold;
 vec2 rot2(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
 void flapWing(inout vec3 p, inout vec3 n, float sd) {
   p.x *= sd; n.x *= sd;
@@ -90,18 +93,38 @@ void birdPose(out vec3 P, out vec3 N) {
     }
   }
 }`)
-      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal; birdPose(birdP, objectNormal);\nvCol2 = aCol2; vWing = aWing;\n#ifdef BIRD_MORPHS\n{ int r = int(morph) * 2; vColor.rgb = texelFetch(uMorphs, ivec2(gl_VertexID, r), 0).rgb; vCol2 = texelFetch(uMorphs, ivec2(gl_VertexID, r + 1), 0).rgb; }\n#endif')
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal; birdPose(birdP, objectNormal);\nvCol2 = aCol2; vWing = aWing; vFold = aAnim.z;\n#ifdef BIRD_MORPHS\n{ int r = int(morph) * 2; vColor.rgb = texelFetch(uMorphs, ivec2(gl_VertexID, r), 0).rgb; vCol2 = texelFetch(uMorphs, ivec2(gl_VertexID, r + 1), 0).rgb; }\n#endif')
       .replace('#include <begin_vertex>', 'vec3 transformed = birdP;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCol2; varying vec3 vWing; uniform vec3 uGlow;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vCol2; varying vec3 vWing; varying float vFold; uniform vec3 uGlow; uniform float uFeather; uniform float uHand; uniform vec2 uStreak;
+// rows of rounded feathers, each over the next: x across, y toward the bill; -1 deep under its neighbour .. +1 the pale fringe
+float feathers(vec2 g) {
+  float row = floor(g.y), c = (fract(g.x + 0.5 * mod(row, 2.0)) - 0.5) * 2.0, e = fract(g.y) - 0.52 * c * c;
+  float aa = max(fwidth(g.x), fwidth(g.y));
+  float v = e < 0.0 ? -1.0 + smoothstep(-0.4, 0.0, e) * 0.35 : 0.75 * (1.0 - smoothstep(0.04, 0.3, e)) - 0.25 * smoothstep(0.3, 1.0, e);
+  return v * (1.0 - smoothstep(0.22, 0.6, aa));
+}
+float shafts(vec2 g) {   // a dark streak along each feather's middle
+  float row = floor(g.y), c = abs(fract(g.x + 0.5 * mod(row, 2.0)) - 0.5) * 2.0, aa = max(fwidth(g.x), fwidth(g.y));
+  return (1.0 - smoothstep(0.16, 0.5, c)) * smoothstep(0.05, 0.4, fract(g.y)) * (1.0 - smoothstep(0.3, 0.8, aa));
+}
+float edges(float x, float w) { float aa = fwidth(x), e = abs(fract(x) - 0.5) * 2.0; return smoothstep(1.0 - w - aa, 1.0, e) * (1.0 - smoothstep(0.25, 0.6, aa)); }`)
       .replace('#include <color_fragment>', `diffuseColor.rgb *= gl_FrontFacing ? vColor.rgb : vCol2;
-if (vWing.z > 0.5) {                                           // the flight feathers' edges
-  float x = vWing.x * 22.0, aa = fwidth(x), e = abs(fract(x) - 0.5) * 2.0;
-  float line = smoothstep(0.82 - aa, 1.0, e) * smoothstep(0.4, 0.75, vWing.y) * (1.0 - smoothstep(0.25, 0.6, aa));
-  diffuseColor.rgb *= 1.0 - 0.22 * line;
-}`)
+diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.82);   // plumage is duller than flat paint
+float kind = floor(vWing.z + 0.5);
+if (kind == 1.0) {                                             // wings: coverts in rows, then the flight feathers
+  float hand = smoothstep(uHand - 0.01, uHand + 0.01, vWing.x), quill = smoothstep(0.42, 0.5, vWing.y);
+  float open = edges(vWing.x * 22.0, 0.2), shut = edges(vWing.y * 6.0, 0.22);
+  float line = mix(open, shut, hand * smoothstep(0.5, 0.9, vFold)) * max(quill, hand * smoothstep(0.5, 0.9, vFold));
+  float cov = feathers(vec2(vWing.x * 20.0, -vWing.y * 11.0)) * (1.0 - quill) * (1.0 - hand * vFold);
+  diffuseColor.rgb *= (1.0 - 0.34 * line) * (1.0 + 0.16 * cov) * (1.0 - 0.6 * uStreak.x * shafts(vec2(vWing.x * 20.0, -vWing.y * 6.0)) * (1.0 - hand));
+} else if (kind == 2.0) diffuseColor.rgb *= (1.0 + uFeather * feathers(vec2(vWing.y, vWing.x))) * (1.0 - uStreak.x * (vWing.z > 2.15 ? 0.25 : 1.0) * shafts(vec2(vWing.y, vWing.x)) * mix(smoothstep(4.5, 6.0, vWing.y) * smoothstep(11.5, 10.0, vWing.y), smoothstep(1.2, 2.6, vWing.y) * smoothstep(14.8, 13.4, vWing.y), uStreak.y));
+else if (kind == 5.0) diffuseColor.rgb *= 1.0 - 0.3 * edges(vWing.x * 6.0, 0.16) * smoothstep(0.1, 0.4, vWing.y);
+else if (kind == 4.0) diffuseColor.rgb *= 1.0 - 0.16 * edges(vWing.x, 0.3);
+`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (vWing.z > 2.5 && vWing.z < 3.5) roughnessFactor = 0.08; else if (vWing.z > 3.5 && vWing.z < 4.5) roughnessFactor = 0.42;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * diffuseColor.rgb;');
   };
-  m.customProgramCacheKey = () => (morphs ? 'birds-m1' : 'birds-v1');
+  m.customProgramCacheKey = () => (morphs ? 'birds-m3' : 'birds-v3');
   return m;
 }
