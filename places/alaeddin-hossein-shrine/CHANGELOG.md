@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, third step: the shopping front across the street, the upper galleries, the gold doors' marble
+- **Reviewed by:** the builder; takes points 3 and 6 of `reviews/2026-12-23-scores-after-pass5.md` and points 1 and 2 of `reviews/2026-12-23-pass5-close-orchestrator.md` (the conifer and the portals by night). Its point 3, the sun drawn in the
+  frame while the light falls from behind the eye, is the shared sky's and stays open.
+- **Shopping front** facing the square: two storeys of cream brick, low wide arches with shutters, windows in three lights, garden strip with hedge, pines, lanterns and painted kerb (v-209IE-104..107); signs left out.
+- **Upper galleries:** fine star mosaic in place of the one coarse tile. **Gold doors:** rose-veined marble, turned columns, a band of blue and gold enamel, strips of ten-pointed stars beside them (bl11, v-xpq8k2c-177).
+- **People** in the east court, on the street's pavement and before the portals.
+- **Seen from straight above** over the satellite picture: PLAN.md.
+- **Left, worst first:** the north hall inside (no picture known); the mirror work still reads as gravel from near (point 5); the minarets' muqarnas (point 7); denser two-line script on the front (point 8); faces of the houses, the white house, the
+  long building and the old domed building (no photo); names and use of that building; the seminary's cells; the tower inside.
+
 ## 2026-12-23: pass 6, second step: the mirrored hall's south side, the reading room, the dome's base, the great iwan, the paving
 - **Reviewed by:** the builder beside the new references; it takes points 4, 6, 8, 9 and 10 of `reviews/2026-12-23-scores-after-pass5.md`.
 - **Mirrored hall:** its south side built after eight frames of 2018-2026: square mirrored piers on carved marble before a wall of brick and tile in two storeys, the middle bay in amber glass with the carved door to the zarih; the vaults now begin at the piers, so

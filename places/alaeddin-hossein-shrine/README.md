@@ -61,6 +61,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | the precinct's plan | `precinct-plan.js` | three satellite pictures under a metre grid |
 | east court, stone yard, long building | `east-court.js`, `east-yard.js`, `yard-kit.js`, `ground-sheets.js` | crooked outlines from above; look from night frames and drone frames |
 | streets, car parks, old domed building | `streets.js`, `car-parks.js` | kerbs and rows from above, v-209IE from the ground |
+| shopping front across the street | `arcade.js` | v-209IE-104..107 |
 | cars | `cars.js`, `traffic.js` | four kinds lofted in code, two grades, drawn by instances; a dozen drive |
 | north ground, west strip, lane | `back-grounds.js` | from above only |
 | trees outside the front court | `yard-trees.js` | the same grower as `palms.js` |
@@ -132,3 +133,6 @@ Sources and open questions: NOTES.md, "Dates" and "Written descriptions".
 
 ## Files here
 - `SOURCES.md`, `refs/` (git-ignored), `NOTES.md`, `PARTS.md`, `CHANGELOG.md`, `reviews/`, `briefs/`.
+
+**Pass 6**, 23 Dec 2026, 6:08-6:20, a busy machine (load 21-50), 2560x1600, 70 frames, chip's least milliseconds: opening view 5.1 by day, 5.6 by night (216 draw calls, 675,000 triangles; pass 5: 198 calls); east court 3.6, street 3.4, car park 3.7, mosque 3.8, mirrored hall 4.7,
+reading room 3.7, west of the square 3.5, over the roofs 5.3. The whole frame could not be measured calmly (7.7-13 ms in the new places, more in the opening view); page start 1.5-2.4 s under this load. To be measured again on a calm machine.

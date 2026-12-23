@@ -72,14 +72,13 @@ function half(M) {   // the right half, face at z = 0
 const edgeAt = (o, z) => { const q = new Bag(); edge(q, { mold: 'm' }, o); return q.m.get('m')[0].translate(0, 0, z); };
 
 // the marble doorway and the gold doors (ts03, bl11)
-function doorway(B, M, z) {
-  const o = { x: 0, w: 2.16, y0: 0.18, spring: 3.05, apex: 4.0 }, fr = { x: 0, w: 2.9, y0: 0.0, spring: 3.3, apex: 4.55 };
-  B.add(M.white, box(-1.75, 1.75, 0, 0.18, z, z + 0.5));
-  B.add(M.white, face([[-1.75, 0.18], [1.75, 0.18], [1.75, 5.0], [-1.75, 5.0]], [arch(o)]).translate(0, 0, z + 0.34)); B.add(M.white, reveal(arch(o), z + 0.34, z + 0.02, false));
-  for (const s of [-1, 1]) { B.add(M.white, box(s > 0 ? 1.75 : -1.77, s > 0 ? 1.77 : -1.75, 0.18, 5, z, z + 0.34)); B.add(M.white, new CylinderGeometry(0.06, 0.06, 2.9, 10).translate(s * 1.28, 1.65, z + 0.36)); B.add(M.white, new CylinderGeometry(0.11, 0.07, 0.24, 10).translate(s * 1.28, 3.2, z + 0.36)); }
-  B.add(M.white, box(-1.8, 1.8, 5.0, 5.12, z, z + 0.4)); void fr;
-  // tympanum, architrave, two leaves with raised medallions
-  B.add(M.doorTile, face(arch({ ...o, y0: 3.08 }), [], { u0: -1.08, v0: 3.0, su: 2.16, sv: 1.0 }).translate(0, 0, z + 0.06)); B.add(M.gold, box(-1.08, 1.08, 2.95, 3.1, z + 0.02, z + 0.12)); for (const s of [-1, 1]) B.add(M.gold, box(s > 0 ? 1.0 : -1.08, s > 0 ? 1.08 : -1.0, 0.18, 3.0, z + 0.02, z + 0.12));
+function doorway(B, M, z) {   // bl11, v-xpq8k2c-177: pale rose-veined marble, a rounded arch moulding on slim turned columns, a band of blue and gold enamel, the tympanum
+  const o = { x: 0, w: 2.16, y0: 0.18, spring: 3.05, apex: 4.0 }, r = { x: 0, w: 2.62, y0: 0.18, spring: 3.15, apex: 4.42 }, K = M.rose2;
+  B.add(K, box(-1.75, 1.75, 0, 0.18, z, z + 0.5)); B.add(K, face([[-1.75, 0.18], [1.75, 0.18], [1.75, 5.0], [-1.75, 5.0]], [arch(r)]).translate(0, 0, z + 0.36)); B.add(K, reveal(arch(r), z + 0.36, z + 0.2, false)); B.add(K, face(arch(r), [arch({ ...o, y0: 0.181 })]).translate(0, 0, z + 0.2)); B.add(M.enamel, moulding(arch({ ...o, w: 2.16 }), 0.14, 0.035).translate(0, 0, z + 0.2)); B.add(K, reveal(arch(o), z + 0.2, z + 0.02, false)); { const m = moulding(arch({ ...r, w: 2.62 }), 0.1, 0.07); B.add(K, m.translate(0, 0, z + 0.36)); }
+  for (const s of [-1, 1]) { B.add(K, box(s > 0 ? 1.75 : -1.77, s > 0 ? 1.77 : -1.75, 0.18, 5, z, z + 0.36)); const x = s * 1.31, q = new CylinderGeometry(0.062, 0.062, 2.0, 24, 40, true), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), y = p.getY(i), k = 1 + 0.16 * Math.cos(a * 4 + y * 11); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } q.computeVertexNormals(); B.add(K, q.translate(x, 2.05, z + 0.28)); for (const [a, b, y, h] of [[0.075, 0.1, 0.42, 0.48], [0.105, 0.07, 0.75, 0.12], [0.06, 0.1, 0.98, 0.14], [0.1, 0.065, 3.12, 0.16]]) B.add(K, new CylinderGeometry(a, b, h, 14).translate(x, y, z + 0.28)); }
+  B.add(K, box(-1.8, 1.8, 5.0, 5.12, z, z + 0.42));
+  // tympanum, architrave
+  B.add(M.doorTile, face(arch({ ...o, y0: 3.08 }), [], { u0: -1.08, v0: 3.0, su: 2.16, sv: 1.0 }).translate(0, 0, z + 0.06)); B.add(M.enamel, box(-1.08, 1.08, 2.95, 3.09, z + 0.02, z + 0.12)); for (const s of [-1, 1]) B.add(M.gold, box(s > 0 ? 1.0 : -1.08, s > 0 ? 1.08 : -1.0, 0.18, 3.0, z + 0.02, z + 0.12));
   // the leaves stand open inward (bl11), folded back beside the passage; the woven curtain hangs behind them (kilim.js)
   for (const s of [-1, 1]) { const g = face([[0, 0.05], [0.99, 0.05], [0.99, 2.92], [0, 2.92]], [], { v0: 0.05, su: 0.99, sv: 2.87 }); for (const f of [0, 1]) { const q = g.clone(); if (f) q.rotateY(Math.PI).translate(0.99, 0, -0.05); B.add(M.doorLeaf, q.rotateY(s * (Math.PI / 2 - 0.0)).translate(s * 1.06 + (s > 0 ? -0.05 : 0.05) * (f ? 0 : 1), 0, z + 0.02)); } B.add(M.gold, box(s * 1.035 - 0.03, s * 1.035 + 0.03, 0.05, 2.95, z - 0.98, z - 0.95)); }
 }
@@ -101,11 +100,11 @@ export function build(ctx) {
   for (const s of [-1, 1]) { const g = quads([[[s * (I.hw - 0.75), 0, back], [s * I.hw, 0, back + 0.75], [s * I.hw, I.spring, back + 0.75], [s * (I.hw - 0.75), I.spring, back], [-s * 0.707, 0, 0.707], [[0, 0], [1.06, 0], [1.06, I.spring], [0, I.spring]]]]); B.add(M.iwan, g); }
   // the vault in two stages (c2018, nd25): behind the front arch a kite-ribbed bay of turquoise tile, then a second arch on
   // star-tiled piers, and a lower half-dome of ribs over the back wall
-  { const z1 = F.z - 1.9, w2 = I.hw * 2 - 0.02, A2 = { x: 0, w: w2 - 0.62, y0: 0, spring: 7.0, apex: 9.1 }, big = arch({ x: 0, w: w2, y0: 0, spring: I.spring, apex: I.apex - 0.02 }, 14); B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 14)]).translate(0, 0, z1)); B.add(M.mold, edgeAt(A2, z1)); B.add(M.pStar, reveal(arch(A2, 14), z1, z1 - 0.4, false)); for (const s of [-1, 1]) B.add(M.plinth, box(s > 0 ? A2.w / 2 - 0.02 : -w2 / 2, s > 0 ? w2 / 2 : -A2.w / 2 + 0.02, 0, F.tile0, z1 - 0.42, z1 + 0.04));
+  { const z1 = F.z - 1.9, w2 = I.hw * 2 - 0.02, A2 = { x: 0, w: w2 - 0.62, y0: 0, spring: 7.0, apex: 9.1 }, big = arch({ x: 0, w: w2, y0: 0, spring: I.spring, apex: I.apex - 0.02 }, 14); B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 14)]).translate(0, 0, z1)); B.add(M.mold, edgeAt(A2, z1)); B.add(M.stripStar, reveal(arch(A2, 14), z1, z1 - 0.4, false)); for (const s of [-1, 1]) B.add(M.plinth, box(s > 0 ? A2.w / 2 - 0.02 : -w2 / 2, s > 0 ? w2 / 2 : -A2.w / 2 + 0.02, 0, F.tile0, z1 - 0.42, z1 + 0.04));
     const surf = (z0, zb, hw0, y0, ap, half) => (u, v) => { const q = v * Math.PI / 2 * (half ? 1 : 0), hw = hw0 * Math.cos(q * 0.96), top = ap - (half ? Math.pow(v, 2.4) * (ap - y0) * 0.55 : 0), x = (u * 2 - 1) * hw, yy = y0 + (top - y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 1.9)), 0.8); return [x, yy, z0 + (zb - z0) * (half ? Math.sin(q) : v)]; };
     B.add(M.hood, cells(surf(F.z - F.wall, z1, I.hw - 0.02, I.spring, I.apex - 0.03, false), 15, 4, 0.1, [0, 6.5, F.z - 1.2])); B.add(M.hood, cells(surf(z1 - 0.4, back + 0.05, A2.w / 2, A2.spring, A2.apex - 0.05, true), 15, 9, 0.13, [0, 6, F.z - 2], true)); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
-  for (const s of [-1, 1]) { B.add(M.pStar, box(s * 2.02 - 0.2, s * 2.02 + 0.2, 1.62, 5.2, back, back + 0.03)); B.add(M.mold, box(s * 2.02 - 0.27, s * 2.02 - 0.2, 1.62, 5.27, back, back + 0.06)); B.add(M.wood, box(s * 2.02 - 0.17, s * 2.02 + 0.17, 1.75, 2.35, back + 0.03, back + 0.07)); B.add(M.white, box(s * 2.02 - 0.12, s * 2.02 + 0.12, 1.81, 2.29, back + 0.07, back + 0.075)); }
+  for (const s of [-1, 1]) { B.add(M.stripStar, box(s * 2.02 - 0.2, s * 2.02 + 0.2, 1.62, 5.2, back, back + 0.03)); B.add(M.mold, box(s * 2.02 - 0.27, s * 2.02 - 0.2, 1.62, 5.27, back, back + 0.06)); B.add(M.wood, box(s * 2.02 - 0.17, s * 2.02 + 0.17, 1.75, 2.35, back + 0.03, back + 0.07)); B.add(M.white, box(s * 2.02 - 0.12, s * 2.02 + 0.12, 1.81, 2.29, back + 0.07, back + 0.075)); }
   doorway(B, M, back);
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1

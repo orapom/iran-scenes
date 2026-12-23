@@ -21,5 +21,5 @@ Frame: metres, origin under the dome, +x to the right of a visitor facing the fr
 
 Floors: ground; upper galleries (6.2 m); roof (12.1 m). No basement is known. Underground car park of the arcade to the west: outside the precinct, only its way in is on the map.
 
-Seen from straight above beside the satellite picture (pass 6): walls, street and roofs fall within about 0.5 m. Open differences over that: OpenStreetMap cuts the halls' north-east corner by a slant of 8 by 7 m, the pictures leave it unclear;
+Laid from straight above over the satellite picture in alternate squares (pass 6; looked at, not measured point by point): kerbs, the court's walls, the bed, the low walls, the blue roof, the rows of the car park and the mosque's domes run on from square to square within about 1 m. Open differences: OpenStreetMap cuts the halls' north-east corner by a slant of 8 by 7 m, the pictures leave it unclear;
 its west wall leans 0.9 degrees and its north wall 1.2 degrees, ours are straight; the seminary's outline stands 0.4 to 1 m inside the mapped one.

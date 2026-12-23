@@ -78,6 +78,7 @@ export const sitemap = {
     a('old-domes', 'بنای کهنهٔ گنبددار (تنها بیرون)', 'The old domed building (outside only)', 'building', 'g', false, RUIN.poly, { h: 4.2 }),
     a('blue-yard', 'حیاط سرپوشیدهٔ کنار خیابان', 'The covered yard by the street', 'court', 'g', true, YARD, { part: P + 'streets', nolabel: true, goto: go(55.6, 20, S, 0.02) }),
     a('pavement-east', 'پیاده‌روی خیابان شیخ روزبهان', 'The pavement of Sheikh Ruzbehan street', 'area', 'g', true, [[64.4, 0], [71, 0], [79.4, -45], [79, -110], [75, -110], [75.6, -45], [74.4, -41]], { part: P + 'streets', nolabel: true, goto: go(73, -24, -0.2, 0.03) }),
+    a('arcade', 'مجتمع خرید روبه‌روی میدان (تنها نما)', 'The shopping building facing the square (its front only)', 'building', 'g', false, [[-55.7, 48.6], [-58, 109.3], [-86, 108.6], [-81, 48.3]], { h: 9.4, part: P + 'arcade' }),
     a('parking-under', 'پارکینگ زیرزمینی بین‌الحرمین (ورودی)', 'The underground car park of the arcade (its way in)', 'gate', 'g', false, box(-111, -104, 30, 37)),
     a('entrance', 'ورودی صحن', 'The way into the court', 'gate', 'g', true, box(-12.4, -4.6, 33.2, 37.2), { h: 3.3, part: P + 'court', goto: go(-8.4, 43, 0, 0.12) }),
     a('gallery-e', 'غرفه‌های شرقی', 'The east galleries', 'hall', 'u', true, box(3.46, 10.04, 8.7, 12.2), { part: P + 'front', goto: { pos: [4.8, 6.2, 10.3], yaw: E, pitch: 0.02, level: 'u' } }),
