@@ -5,7 +5,7 @@ import { DoubleSide, Group, InstancedMesh, MeshLambertMaterial, Vector3 } from '
 import { bareAt, shared, dress } from './context.js';
 import { Crown } from './leaf.js';
 import { rng } from '../../tex.js';
-import { BARE, CROSS, dryAt, earthAt, hard, inBed, inside, oldPath, onStrip, outlineOf } from './layout.js';
+import { BARE, CROSS, dryAt, earthAt, hard, inBed, indoors, inside as within, oldPath, onStrip, outlineOf } from './layout.js';
 import { heightAt, sunk } from './ground.js';
 
 export const meta = {
@@ -16,7 +16,7 @@ const straw = [1.6, 1.02, 1.75];
 // a tuft: n blades out of a round e across, leaning outwards; the wider ones stand farther off
 function blades(r, n, e, len, wid, shape = 'blade') { const C = new Crown(shape), up = new Vector3(0, 1, 0.01); for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * e, q = r() * 6.283, l = 0.35 + r() * 0.9, k = 0.8 + r() * 0.4; C.leaf(new Vector3(Math.cos(a) * d, -0.02, Math.sin(a) * d), new Vector3(Math.cos(q) * l, 1.15, Math.sin(q) * l), up, len * (0.55 + r() * 0.7), wid, [(0.17 + r() * 0.07) * k, 0.31 * k, 0.07 * k], 0.86); } return C.geometry(); }
 export function build(ctx) {
-  const S = shared(ctx), old = S.era === 'complete', G = new Group(), OUTLINE = outlineOf(S.era), r = rng(5), up = new Vector3(0, 1, 0), RL = S.phone ? 8 : old ? 16 : 12;
+  const S = shared(ctx), old = S.era === 'complete', inside = (x, z, o) => within(x, z, o) && !(old && indoors(x, z)), G = new Group(), OUTLINE = outlineOf(S.era), r = rng(5), up = new Vector3(0, 1, 0), RL = S.phone ? 8 : old ? 16 : 12;
   const fall = new Crown('oval'); fall.leaf(new Vector3(-0.05, 0.012, 0), new Vector3(1, 0.12, 0), up, 0.1, 0.05, [1, 1, 1], 0.6);
   const M = (k, map = '') => dress(S, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }), { key: k + old, leaf: { gloss: 0.03, through: 0.55, under: 0 }, map }), shade = `diffuseColor.rgb *= (0.3 + 0.95 * vUv2.y)${old ? ' * mix(1.0, 0.27, uNight)' : ''};`;
   // the three rings: how many to a square metre, from and to what distance

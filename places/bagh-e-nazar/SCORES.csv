@@ -265,3 +265,40 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T14:31,pass 12,12,after,whole-today,today,6.5,7,85,claude-opus-5-6,rebuild,code,,foliage colour and density; painted wall
 2026-12-23T14:31,pass 12,12,after,whole-1891,complete,6.5,6.5,65,claude-opus-5-6,rebuild,code,,cobbled path and ditch; mansion has no inside
 2026-12-23T14:31,pass 12,12,after,whole,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,67,foliage colour and density
+2026-12-23T17:21,2896274f,13,before,plaza-pool,today,7,7,92,claude-opus-5-6,,code,,plaza slab joints too crisp and even; blue coping flakes in one repeated pattern
+2026-12-23T17:21,2896274f,13,before,orange-avenue,today,7,7,92,claude-opus-5-6,,code,,orange crowns too alike; paving clean beside commons-02
+2026-12-23T17:21,2896274f,13,before,beds,today,6.5,7,90,claude-opus-5-6,,code,,bed is one even hedge of small leaves; photo has loose tall stems
+2026-12-23T17:21,2896274f,13,before,planters-kerbs,today,7,6.5,90,claude-opus-5-6,,code,,rings perfectly round with paint flaked in vertical stripes
+2026-12-23T17:21,2896274f,13,before,lawn-trees,today,6.5,7,90,claude-opus-5-6,,code,,bark of the big stem reads as carved wavy bands
+2026-12-23T17:21,2896274f,13,before,service-building,today,6.5,7,88,claude-opus-5-6,,code,,wall plaster flat; steps saturated plain red
+2026-12-23T17:21,2896274f,13,before,playground,today,6.5,6,85,claude-opus-5-6,,code,,no ground photo; roofs and tubes clean plastic
+2026-12-23T17:21,2896274f,13,before,statue-pool,today,7,7.5,92,claude-opus-5-6,,code,,statue chest and arms softer and squatter than shapur-2
+2026-12-23T17:21,2896274f,13,before,painted-wall,today,7,7.5,92,claude-opus-5-6,,code,,pebbles evenly outlined; relief figures too clean and separate
+2026-12-23T17:21,2896274f,13,before,aerial,today,6.5,7,90,claude-opus-5-6,,code,,crowns stand apart where the picture shows a closed canopy
+2026-12-23T17:21,2896274f,13,before,avenue-1891,complete,7,6.5,85,claude-opus-5-6,,code,,far end is a brown wall with a grey slab; print has a framed bright door between pale panels
+2026-12-23T17:21,2896274f,13,before,mansion-1891,complete,5.5,5.5,45,claude-opus-5-6,,code,,black holes behind openings and two blank sides
+2026-12-23T17:21,2896274f,13,before,mansion-front,complete,5.5,6.5,80,claude-opus-5-6,,code,,blue-grey plaster with yellow-green reveals; openings warped
+2026-12-23T17:21,2896274f,13,before,mansion-sides-back,complete,4.5,4,30,claude-opus-5-6,,code,,blank walls without any opening
+2026-12-23T17:21,2896274f,13,before,entrance-house,complete,3,2,5,claude-opus-5-6,,code,,no house: only a mud wall and a grey slab
+2026-12-23T17:21,2896274f,13,before,whole-today,today,7,7,90,claude-opus-5-6,,code,,crowns and paving too even
+2026-12-23T17:21,2896274f,13,before,whole-1891,complete,5.5,5.5,50,claude-opus-5-6,,code,,mansion hollow and blank-sided; no entrance house
+2026-12-23T17:21,2896274f,13,before,whole,today,6.5,6.5,78,claude-opus-5-6,,code,,the state of 1891
+2026-12-23T17:21,pass 13,13,after,plaza-pool,today,7,7,92,claude-opus-5-6,rebuild,code,,plaza slab joints too crisp and even; blue coping flakes in one repeated pattern
+2026-12-23T17:21,pass 13,13,after,orange-avenue,today,7,7,92,claude-opus-5-6,rebuild,code,,orange crowns too alike; paving clean beside commons-02
+2026-12-23T17:21,pass 13,13,after,beds,today,6.5,7,90,claude-opus-5-6,rebuild,code,,bed is one even hedge of small leaves; photo has loose tall stems
+2026-12-23T17:21,pass 13,13,after,planters-kerbs,today,7,6.5,90,claude-opus-5-6,rebuild,code,,rings perfectly round with paint flaked in vertical stripes
+2026-12-23T17:21,pass 13,13,after,lawn-trees,today,6.5,7,90,claude-opus-5-6,rebuild,code,,bark of the big stem reads as carved wavy bands
+2026-12-23T17:21,pass 13,13,after,service-building,today,6.5,7,88,claude-opus-5-6,rebuild,code,,run-off streaks are hard dark lines
+2026-12-23T17:21,pass 13,13,after,playground,today,6.5,6,85,claude-opus-5-6,rebuild,code,,no ground photo; roofs and tubes clean plastic
+2026-12-23T17:21,pass 13,13,after,statue-pool,today,7,7.5,92,claude-opus-5-6,rebuild,code,,statue chest and arms softer and squatter than shapur-2
+2026-12-23T17:21,pass 13,13,after,painted-wall,today,7,7.5,92,claude-opus-5-6,rebuild,code,,pebbles evenly outlined; relief figures too clean and separate
+2026-12-23T17:21,pass 13,13,after,aerial,today,6.5,7,90,claude-opus-5-6,rebuild,code,,crowns stand apart where the picture shows a closed canopy
+2026-12-23T17:21,pass 13,13,after,avenue-1891,complete,7,6,85,claude-opus-5-6,rebuild,code,,far end is the beasts before a dark front; print has a framed bright door between pale panels
+2026-12-23T17:21,pass 13,13,after,mansion-1891,complete,6.5,6.5,75,claude-opus-5-6,rebuild,code,,great arch too deep and front too brown and stained
+2026-12-23T17:21,pass 13,13,after,mansion-front,complete,6.5,6.5,88,claude-opus-5-6,rebuild,code,,great arch a deep niche; rafter ends and hinge straps not in the print
+2026-12-23T17:21,pass 13,13,after,mansion-sides-back,complete,6.5,5.5,75,claude-opus-5-6,rebuild,code,,back a nearly bare sheet of stained plaster; all of it inference
+2026-12-23T17:21,pass 13,13,after,entrance-house,complete,6,5,65,claude-opus-5-6,rebuild,code,,old grey slab with a ghost door left standing beside it
+2026-12-23T17:21,pass 13,13,after,whole-today,today,7,7,90,claude-opus-5-6,rebuild,code,,crowns and paving too even
+2026-12-23T17:21,pass 13,13,after,whole-1891,complete,6.5,6,75,claude-opus-5-6,rebuild,code,,far palms are broad-leaved tufts; avenue end differs from the print
+2026-12-23T17:21,pass 13,13,after,whole,today,6.5,6.5,84,claude-opus-5-6,rebuild,code,150,the state of 1891
+2026-12-23T17:21,pass 13,13,after,inside,complete,6,6,65,claude-opus-5-6,rebuild,code,,surfaces and pots plain and faceted; coloured glass flat like printed paper; no glow or spill of light

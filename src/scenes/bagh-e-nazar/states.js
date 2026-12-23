@@ -20,8 +20,9 @@ import { build as poles } from './poles.js';
 import { build as mansion } from './mansion.js';
 import { build as beasts } from './beasts.js';
 import { build as oldGarden } from './old-garden.js';
+import { build as entrance } from './entrance-house.js';
 import { build as oldLand } from './old-land.js';
 
-const gather = (parts) => ({ parts, floors: parts.flatMap((p) => p.userData.floors || []), solids: parts.flatMap((p) => p.userData.solids || []), posts: parts.flatMap((p) => p.userData.posts || []) });
+const gather = (parts) => ({ parts, floors: parts.flatMap((p) => p.userData.floors || []), solids: parts.flatMap((p) => p.userData.solids || []), posts: parts.flatMap((p) => p.userData.posts || []), levels: parts.flatMap((p) => p.userData.levels || []) });
 export const today = (ctx) => { const t = gather([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town, flats, planter, cat, bank, fronts, neighbours, poles].map((b) => b(ctx))); t.benches = t.parts[4].userData.benches; return t; };
-export const complete = (ctx) => gather([oldGarden, mansion, beasts, oldLand].map((b) => b(ctx)));
+export const complete = (ctx) => gather([oldGarden, mansion, (c) => entrance(c, true), beasts, oldLand].map((b) => b(ctx)));

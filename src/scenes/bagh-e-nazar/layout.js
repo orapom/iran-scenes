@@ -10,7 +10,12 @@ export const SUNK = { x0: 23, x1: 38.4, z0: -69.5, z1: -63.5 };   // the bare be
 // NOTES.md, "The south-east side, measured"); in 1891 the wall is taken to have run straight (D)
 export const JUT = [[74.8, -1.8], [68.7, -1.8], [68.6, -8.2], [71.3, -8.2], [70.2, -24.3], [73.26, -24.3]];
 const WEST = [[-86, -91], [-78.6, 12.5], [-72.7, 12.5], [-68.4, 57.5], [-62.5, 131], [-72, 146], [77, 133], [83.5, 124]], EAST = [[71, -57], [101, -60], [97.5, -91]];
-export const OUTLINE = [...WEST, ...JUT, ...EAST], OUTLINE_1891 = [...WEST, ...EAST];
+export const OUTLINE = [...WEST, ...JUT, ...EAST];
+// the garden of 1891 by the aerial view of 1335 SH (1956): some 40 m wider on the north-west, no jut in the east corner (NOTES.md, "The garden in 1956"); its
+// south-west side is broken by the mansion, whose back lies outside the wall
+export const OUTLINE_1891 = [[-119, -91], [-108, 148], [-6.2, 143.8], [21.4, 140.8], [77, 133], [71, -57], [70, -91]], HOUSE_GAP = 2;   // between the third corner and the fourth the house closes the garden
+// how far one may walk then: out through the house's back door to an apron of open ground behind it
+export const BOUNDS_1891 = [[-118, -90], [-107, 147], [-7.4, 143], [-9.5, 160], [25.5, 156], [22.4, 139.8], [76, 132.2], [70, -57], [69, -90]];
 export const outlineOf = (era) => (era === 'complete' ? OUTLINE_1891 : OUTLINE);
 export const STREET_Z = -91;                     // the front on the street
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -89,11 +94,20 @@ export const SPOOL = { x0: -11.9, x1: -0.45, z0: -12.85, z1: 12.85, rim: 0.42, w
 export const STATUE = { x: -3.8, z: -1.3 };
 export const MURAL = { x: 0, z0: -16, z1: 9.35, h: 2.68, step: 4.04, high: 3.22, panel: [5.07, 9.35] };
 export const SPOOL_PLAN = [[SPOOL.x0, SPOOL.z0], [SPOOL.x1, SPOOL.z0], [SPOOL.x1, SPOOL.z1], [SPOOL.x0, SPOOL.z1]].map(([a, b]) => corner(a, b));
-// the mansion of 1891, on the bare ground, its front to the garden (north-east)
-export const MANSION = { x: 45, z: 114, w: 17.2, d: 11, h: 8.3, turn: 0.14 };
-export const HOUSE_PATH = [[4.6, 62], [30, 60], [44, 63], [45, 112]];
+// the mansion of 1891, across the south-west end of the main avenue, its front to the garden (north-east): the door's middle, by the aerial view of 1956 tied to
+// the pool and the avenue (NOTES.md, "The mansion's place"). Local frame: s to the right along the front, d backwards into the house
+export const MANSION = { x: 9.5, z: 139.5, w: 17.2, d: 8.6, h: 8.3, turn: 0.14 };
+export const house = (s, d) => { const c = Math.cos(MANSION.turn), k = Math.sin(MANSION.turn); return [MANSION.x - s * c + d * k, MANSION.z + s * k + d * c]; };
+export const HOUSE_PATH = [[6.3, 83], [8.5, 88.5], [9.5, 137.5]];
+// the orange avenue of 1891 ends where the grove before the house begins (print and aerial)
+export const AVENUE_1891 = [[0, -90], [0, 0], [3.3, 43], [6.3, 83]];
+// the house by the entrance: its town front's middle (NOTES.md: some 12 m north-west of the avenue, give or take ten; here 15, clear of the gate), its depth
+export const ENTRANCE = { x: -15, z: -92.2, d: 7.4 };
+// under the roofs of the two old houses, where nothing grows
+export const indoors = (x, z) => { const s = ENTRANCE.x - x, d = z - ENTRANCE.z; if (s > -11.9 && s < 17.8 && d < (Math.abs(s) < 5.7 ? 7.5 : 5.3)) return true; const c = Math.cos(MANSION.turn), k = Math.sin(MANSION.turn), X = x - MANSION.x, Z = z - MANSION.z, a = -X * c + Z * k, e = X * k + Z * c; return e > -0.06 && a > -8.7 && a < 8.7; };
+export const byEntrance = (x, z, m = 0) => x > ENTRANCE.x - 17.8 - m && x < ENTRANCE.x + 11.9 + m && z < ENTRANCE.z + ENTRANCE.d + m + (Math.abs(x - ENTRANCE.x) < 7 && m ? 4 : 0);
 // where the print of the mansion was taken from: the ridge and the front's width give about 49 m (NOTES.md)
-export const PRINT = [41.5, 65];
+export const PRINT = [6, 90.5];
 export const CAM = { x: 0, y: 1.55, z: -18.5 };
 
 export function distToLine(x, z, line) {
@@ -136,4 +150,6 @@ export function hard(x, z, m = 0) {
   return (x > 19 && x < 20.4 && z > -84.4 && z < -75.4) || inPlay(x, z, m) || inPool(x, z, m + 0.3);
 }
 // what is worn bare or trodden in 1891
-export const oldPath = (x, z) => Math.min(distToLine(x, z, [[0, -90], [0, 0], [3.3, 43], [10.5, 141]]) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);
+export const oldPath = (x, z) => Math.min(distToLine(x, z, AVENUE_1891) - 1.7, distToLine(x, z, CROSS_LINE) - 1.5, distToLine(x, z, HOUSE_PATH) - 0.9);
+// with the eye in a room its house is drawn before the trees, which then cost nothing where a wall hides them
+export function housefirst(G, camera) { const on = indoors(camera.position.x, camera.position.z); if (on === G.userData.first) return; G.userData.first = on; G.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.userData.order ??= o.renderOrder; o.renderOrder = on ? o.userData.order - 40 : o.userData.order; } }); }

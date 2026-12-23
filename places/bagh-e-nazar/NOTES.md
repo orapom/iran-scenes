@@ -85,6 +85,62 @@ paper p. 606). Seen in 2024: cypress, Aleppo-type pine, eucalyptus, mulberry-lik
 lantana and zinnia in the beds by the pool, roses, lawn grass, clipped round shrubs.
 Season: bitter orange flowers in March-April, its fruit colours from November and hangs through the winter.
 
+## What stands in which state, and why (23 Dec 2026)
+The second state is called "about 1891" after the two prints; the library's catalogue gives 1891 as the year of publication, not of the taking. **When the photographs were taken is not known: 1891 or some time before.** "Of the year" below means:
+from these two prints. Everything else is carried over from another year and says so.
+
+**In the state of about 1891**
+| Thing | Source | Date of the source | Of the year, or carried over |
+|---|---|---|---|
+| Mansion, front | kitlv-81838 | published 1891 | of the year |
+| Mansion, place | aerial view; two travellers; photograph from the telegraph house | 1956; 1816, 1865-68; published 1917 | carried back 65 years; the others agree |
+| Mansion, sides, back, depth | none | - | guess (D) |
+| Mansion, rooms and furnishing | related house of the town, late Qajar, as photographed today | recent | not this house (D) |
+| Right wing, front | kitlv-81838 | published 1891 | of the year; its inside unknown |
+| Left wing | kitlv-81838: only a dark coping line at 3.9 m beside the house | published 1891 | that something stood there: of the year; its shape: guess |
+| House by the entrance, town front, low wing, link wall, pavilion | photograph in *Scottish Geographical Magazine* 33 | published 1917 | carried back about 26 years; that a house stood there is told in 1808, 1816, 1850-51 and 1892 |
+| The same, upper room (matting, stucco, painted glass) | Morier | 1808 | carried forward 83 years; Binning calls the house decayed in 1850-51, so in 1891 it may have looked poorer |
+| The same, passage | Weeks: an archway under the house | 1892 | one year after |
+| The same, garden side, stair, sizes | gate house of another garden | today | guess (D) |
+| Gate at the avenue's end: posts, rope, benches, step, pots | kitlv-81839 | published 1891 | of the year; the research takes it for the archway of the entrance house itself. Here it stands on the avenue's axis, as in the print, and the house some 15 m beside it, as the photograph of 1917 and the aerial view seem to ask: **not settled** |
+| Garden wall | see the contradiction below | 1866, 1891, 1896, 1917 | that there was one: likely; that it was of earth, whole and 3 m high: guess (D) |
+| Garden's width, 40 m more in the north-west | aerial view | 1956 | carried back 65 years |
+| Platform and white stones | kitlv-81839 | published 1891 | of the year |
+| Furrow beside the cobbles (ditch) | kitlv-81839 | published 1891 | seen for some metres: of the year; along the whole avenue: guess (D) |
+| Cobbled path | kitlv-81839 | published 1891 | of the year at the crossing; elsewhere guess |
+| Path to the mansion | kitlv-81838 | published 1891 | of the year |
+| Oranges along the avenue | kitlv-81839 | published 1891 | of the year |
+| Date palms before the mansion | kitlv-81838 | published 1891 | sixteen of the year; all others: photograph of 1917 and guess |
+| Pomegranates before the mansion | kitlv-81838 | published 1891 | of the year; leafless in the print, so it was taken in winter |
+| Jar shard by the crossing | kitlv-81839 | published 1891 | of the year; the second shard near the opening view is added (D) |
+| Pack animals, chest, sacks | kitlv-81838 | published 1891 | of the year; not drawn beyond 72 m |
+| Man at the crossing | kitlv-81839 | published 1891 | of the year; the other people are invented |
+| Lanterns, oil lamps | none | - | invented |
+| Ground, road and worn ways on the town side | Weeks tells only of a road | 1892 | guess (D) |
+| Old town and palms far off | none | - | guess (D) |
+
+**In only one state, and why**
+| Thing | State | Reason |
+|---|---|---|
+| Mansion, its wings | 1891 | pulled down about 1981 (a local foundation) or in the 1360s SH (fa.wikipedia) |
+| House by the entrance, old gate | 1891 | gone in the aerial view of 1956 |
+| Platform, white stones, cobbles, furrow, jar | 1891 | not seen in any photograph of today |
+| Star pool | today | no source before 1956, when a clearing lies at its place; the prints do not show that spot |
+| Service building, statue and its pool, painted wall, playground, lamps, benches, slabs, kerbed beds | today | of the twentieth and twenty-first centuries; none in the prints or the view of 1956 |
+| Two old cypresses, pines, eucalyptus | today | the cypresses' age is not known. Cypresses are told in 1816 and 1850-51, but no print shows one, so none is set in 1891 |
+| Strip in the north-west | 1891 | cut off after 1956 |
+| Four-arched pavilion with a tank | neither | seen whole in 1850-51; a ruin with a broken fountain in 1866, "ruins of the tank" in 1876; the print has only the low platform. No picture of it is known. That the platform is its remains is our inference |
+| Cistern by the entrance | neither | built in 1310 AH (July 1892 to July 1893), after the prints; pulled down in 1354 SH (1975) |
+
+**The wall: a contradiction left open.** High walls in 1866; in kitlv-81839 a pale strip runs behind the trunks on both sides of the gate, most likely a wall, but its make cannot be read; a Persian visitor of 1314 AH (1896) writes that the garden has **no** wall; the photograph
+published in 1917 shows a low broken one beside the entrance house. All four cannot be true of one unchanged wall: it may have fallen and been mended, or the visitor may mean no wall worth the name. Built: a whole wall of earth. Our earlier line, that the print
+*shows an earthen wall*, said more than can be seen and is withdrawn.
+
+**Ground nobody has described:** the plots away from the two prints, the strip in the north-west, the unbuilt rooms, the side rooms of the entrance house, the ground behind the mansion. What is planted there is a guess; where nothing stands it means "not known", never "known to be empty".
+
+No flag is seen in any of the 55 photos of today; the tall pole by the plaza is a floodlight mast (commons-03, -52).
+The thin "poles" once seen on the plain through the mansion's back windows were the far form of the date palms, drawn with too few leaves; no telegraph line is built. One ran through Kazerun from the 1860s, but no source at hand tells where.
+
 ## The mansion (kushk), photographed for a print of 1891 (kitlv-81838)
 Identified as this garden by fa.wikipedia; the print itself says only "hotel at Kazerun" (so: very likely, not certain).
 Two storeys, pale plaster, flat mud roof with a shallow eave and stone or wooden rain spouts, a small wind-catcher or
@@ -92,12 +148,13 @@ roof hut on the left. Upper floor: a middle bay with three tall windows close to
 sunk blank panel over every window. Ground floor: a wide pointed blind arch with a door in it (door 2.1 m gives the
 scale: front about 18 m, height about 8.6 m; C), windows and open bays at the sides; a low wing to the right with an arch
 and small windows. Tall date palms (12-15 m) before it, leafless pomegranates, a path, mules at rest. A bare ridge behind.
-Place: the bare ground at the garden's south-west end, its front to the north-east (**C**). Reason: the ridge behind the house in the print, compared
+**Overturned on 23 Dec 2026 (see "The mansion's place"); kept to show how it was reasoned:** "Place: the bare ground at the garden's south-west end, its front to the north-east (C). Reason: the ridge behind the house in the print, compared
 with the skyline worked out from elevation data at the garden, fits a camera looking to bearing 228.5 with an average error of 4.4 px of 1280, better
 than any other bearing (north-east at best 10 px); lens, eye height and distance (about 49 m from the front) come out sensible. So the
 photographer looked south-west. The direction is about 95 % sure; the place along that line about 85 % (a house at the entrance seen from the street would
 show the same ridge, but the palms, pomegranates and path speak for the garden side). A recent notice, seen only as a search summary, also says the
-bare ground is what is left of it. It shows the print was taken in Kazerun, in or very near this garden; it cannot prove which garden. (reviews/2026-12-22-opus-review.md)
+bare ground is what is left of it. It shows the print was taken in Kazerun, in or very near this garden; it cannot prove which garden. (reviews/2026-12-22-opus-review.md)" What still holds of it: the bearing (228.5) and the distance of the camera (49 m). What does not:
+the place along that line. The aerial view of 1956 shows a closed grove where the bare ground is now, and a building across the end of the main avenue, some 35 m farther north-west.
 Pulled down in the 1360s (1980s) (fa.wikipedia).
 Inside: no source at all. Two buildings stood "on two sides of the garden" in 1314 AH (1896) (quoted in fa.wikipedia).
 
@@ -108,7 +165,7 @@ gives less (0.0149): it sags. Built turned by 0.14 rad. Metres from the door's m
 | Thing | Pixels (3840 wide) | Value | Grade |
 |---|---|---|---|
 | Front | x 938..2828 | -8.7..8.4, eave at 8.0 | C |
-| Great blind arch | half width 201, point at y 2192 | 3.64 m wide, point at 3.69 m, nearly upright to 1.2 m, in a flat frame up to a ledge at 3.9 | C |
+| Great blind arch | half width 201, point at y 2192 | 3.64 m wide, point at 3.69 m, nearly upright to 1.2 m, in a flat frame up to a ledge at 3.9; its field lies only 5 to 6 cm back (a thin line of shade, evenly lit) | C; depth D |
 | Door | 1862..1970 | 0.95 m wide, 0.3 to 2.2 m, open and dark, a pale frame, a sill | C |
 | Upper windows | (1053,1175) (1230,1348) (1495,1620) (1722,1832) (1871,1977) (2015,2123) (2220,2330) (2490,2608) | 0.95 to 1.1 m wide, 4.4 to 6.3 m high up; six closed by dark boarded shutters or blinds, the last two open with a leaf folded back; the second, seventh and eighth partly behind palms | C; hidden edges D |
 | Bays | from 0.15 m under the eave to the sills | shallow, a sunk blank panel over each window, 1 m high; the middle three stand over one common ledge | C; depths (6 and 14 cm) D |
@@ -119,7 +176,64 @@ gives less (0.0149): it sags. Built turned by 0.14 rad. Metres from the door's m
 | Hut on the roof | 1050..1205 | 1.4 m wide, a dark slatted opening | C |
 | Small holes in the wall | seven | 5 to 12 cm wide | C |
 | Low wing | beyond x 2828, top at 3.9 m | a narrow door, a slit over it, three small windows, whiter below 2.1 m | C |
-A ninth window, once drawn by symmetry, is dropped: between the eighth and the corner there is no room for it. Inside: no source; only a dark depth of 0.7 to 1.6 m lies behind the openings.
+A ninth window, once drawn by symmetry, is dropped: between the eighth and the corner there is no room for it. Inside: no source; what is built there follows a related house (below).
+
+## The mansion's place (23 Dec 2026)
+Source: an aerial photograph of 1335 SH (1956), an 800 px copy, with today's satellite picture (SOURCES.md). Both were laid over each other by eight points (street corners, the garden's corners, the pool, the avenue); the fit
+leaves 4 to 14 m at each. Seen in it: a pale building across the south-west end of the main avenue, front at u about -142, from v -9 to 16, at least 8 m deep (B-).
+- The fit was checked again while building: it puts the clearing of the star pool at v -5, though the pool is at 0, and the avenue's end at v 4, though today's line runs to 10. Tied to the pool and the avenue instead, the door's middle comes to
+  **x 9.5, z 139.5** (v 9.5, u -139.5), good to about 5 m along and across (C+). The front keeps its turn of 8 degrees.
+- It agrees with the print: after the pool the avenue bears 4.3 degrees off the garden's axis, the print's camera looks 4.1 degrees off it; and the avenue of 1956 changes from closed crowns to a pale open path at u about -93, just
+  where a camera 49 m before the door stands (x 6, z 90.5).
+- It agrees with a photograph published in 1917, taken from the telegraph house: behind the orange trees, among tall palms, a long roof with the same small hut; the angle between it and the entrance house fits this place.
+- The house at the "bottom of the garden", used by the telegraph staff in the 1860s, is told by two travellers (SOURCES.md).
+- So the bare ground of today (u -129..-98, v 27..65) is not the house's plot: in 1956 trees stood there.
+Depth 8.6 m: the least the aerial shows, and the depth of a house one room deep with walls of 0.9 m (D). Another 3 to 5 m cannot be ruled out.
+
+## The garden in 1956, taken for 1891
+| Thing | Place | Grade |
+|---|---|---|
+| North-west edge | v about -108 to -119, 40 m beyond today's wall | B- |
+| South-west side | meets the mansion's wings, u about -141 to -148 | C |
+| Planting of that strip | dark crowns in rows, a clearing at u -97..-59, v -71..-38 (not built) | B-; species D |
+| Orange avenue | closed crowns from the street to u about -90, then the open path to the house | B- |
+
+## The mansion's sides, back, wings and roof
+| Part | Built as | Grade |
+|---|---|---|
+| South-east side | bare plaster, two upper windows 0.7 x 1.5 m, sills at 4.6 m | D (a drawn reconstruction of 1399 SH gives two; the entrance house's side was bare in 1917) |
+| North-west side | bare plaster, one upper window, the wing against it | D |
+| Back | an open door on the axis, three small high windows, two spouts | D |
+| Wings | right 7.6 m long, 3.9 m high, front as in the print; left 3 m | right front C, all else D |
+| Eave | a pale board some 0.12 m thick, 0.42 m out; no poles show at the front (print), behind they do (D); the mud swells about 0.3 m over it and dips to the spouts | outline C, make D |
+| Hut | short wind catcher 1.4 m wide with thin slats | outline C, use D (such short ones are told for the town) |
+The reconstruction of 1399 SH is not followed where it differs from the print: it opens the middle arch and draws nine windows.
+
+## The mansion inside, after a related house
+**Not documented for this house.** No photograph, plan or description of its rooms was found. The rooms follow an old house of the same town with the same kind of front (photographs, SOURCES.md, "related house"): white gypsum, broad pointed ribs under the vaults, deep niches with pointed or
+round heads, a moulding over them, two-leaved doors of upright boards, half-round gypsum lattices over doors; and another old house of the town (walls near 1 m, ceilings of wood and matting, steep gypsum stairs). All D.
+| Room | Size | From where |
+|---|---|---|
+| Lower hall | 4.0 x 6.8 m, vault from 2.3 to 3.6 m, four ribs 0.35 m broad | ribs, niches and vault: relative; that it lies behind the door: guess |
+| Stairs | 1.5 m wide, fifteen risers of 0.25 m | room for them lies between the axis and the second stacked opening; guess |
+| Room of three windows | 4.0 x 6.8 m, 3.4 m high | the three middle windows are the print's; niches, lattice, ceiling of poles: relatives |
+| Porch behind the arched bay | 2.7 x 2.05 m | arch: print; benches and door: guess |
+The furnishings (mats, a village rug, bolsters, samovar, lamps, jars, a chest) are things of the time, none of them documented here. The rug's pattern is our own. Travellers write on such rooms that they were lent empty.
+The writing on walls that travellers mention is left out: its words are not known.
+
+## The house by the entrance
+A photograph published in 1917 (*Scottish Geographical Magazine* 33, p. 339, corrected on p. 423), about 200 px for the house. Scale: its eave taken as 8 m high (± 15 %). Read from its left edge, metres:
+| Part | Value | Grade |
+|---|---|---|
+| Block | 11.4 wide, two storeys, thin eave | C |
+| Sunk middle bay | 3.95 to 7.9, over the full height | C |
+| Upper windows | three, 0.6 to 0.75 wide, 3.9 to 5.3 high up, a blank panel over each | C |
+| Entrance | dark, 1 m wide, 2 m high, at 6.3 | C |
+| Raised piece of the roof | rounded, over the right third | outline C, what it is unknown |
+| Low wing at the left | 6.2 long, 4.0 high | C |
+| Link wall, pavilion at the right | 7.9 long, 3.9 high; 4.2 wide, 5.6 high, a framed field with a round dark hole | C |
+| Depth, sides, garden side | 7.4 m; the garden side after the gate house of another old garden of the town | D |
+Place: about 12 m north-west of the avenue, ± 10 m; built at x -15 so that its low wing clears the white doorway. **Upper room of 1808:** matted, stuccoed, with painted glass: that is all the visitor says. Built over the passage, 3.85 x 5.8 m, 3.4 m high; palm mats edge to edge, raised gypsum frames, niches and a moulding, small coloured panes in the round-headed window to the garden and in the heads of the three to the town. Size, stair (15 risers of 0.24 m), pattern and colours: D. (That the room lay over the entrance is a guess too.)
 
 ## The beasts of burden (23 Dec 2026; C, kitlv-81838)
 Three, at rest, seen from the side, hooves at y 2664: about 39 m from the camera, ten before the door. **Left** (px 1653..1844): looks to the left, its head behind branches, a wooden pack saddle on its pad, a pale cloth. **Middle** (1880..2160): to the
@@ -129,7 +243,7 @@ between them a dark chest with a pale clasp, things on its lid, and a pale sack 
 ## The orange avenue in 1891 (kitlv-81839)
 Trees with thick single or forked trunks, 6-8 m high, crowns meeting; rough grass; a worn path of small cobbles; at the
 crossing a low paved platform with squat tapering white stones about 0.5 m high at its corners; the avenue runs on to a
-white doorway at its end.
+white doorway at its end. Enlarged (23 Dec 2026): an open doorway, taken as 2.1 m high, so 1.2 m wide, between dark posts, bright ground behind it; a rope or chain sags across it 1.3 m up; on each side a shallow sunk field 1.15 m wide over a built bench 0.6 to 0.7 m high; a pale step before it all, 5.3 m long; a dark pot at each end (C). Built in `old-gate.js`; its town side is a guess (D).
 Read at 3840 px (23 Dec 2026): the trunks are straight and hardly wider at the foot, 0.3 to 0.4 m, with knobs where limbs were cut. The white stones are cut blocks with rounded edges, a little narrower at the top. The "lone cut stone" at the lower left is **a curved
 shell, hollow, pale: a piece of a great jar or a basin**. Fallen leaves lie over path and grass; low broad-leaved weeds stand in clumps. **Channel:** at the left edge of the cobbles runs a dark furrow a hand or two wide: no stones, no water. Built as a dry
 earth ditch; its run along the whole avenue is a guess (D); that the garden was watered by a qanat is told (1896), but not by which channels.
@@ -163,7 +277,7 @@ The white stones at the crossing in the 1891 print may be what was left of the f
 ## Founder and date
 Khajeh Ali-Qoli Khan Afshar, governor of Kazerun, 1150 AH (1737-38): fa.wikipedia, the 2018 report; the Farsnameh names the same
 man without a date. The word Nazar counts to 1150. The first idea is given to an earlier relative, Khajeh Hesam al-Din (fa.wikipedia only).
-A deed of 1207 AH (1792-93) endowed it (quoted in fa.wikipedia): an active man at both dates is unlikely; one may be wrong. National registration: nothing found.
+A deed of 1207 AH (1792-93) endowed it (quoted in fa.wikipedia). The first part of the journal paper has the founder still active about 1200 AH (1785-86), so both dates are possible. National registration: nothing found.
 
 ## Found while building (22 Dec 2026)
 | Fact | Value | Grade, source |

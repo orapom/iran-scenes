@@ -7,7 +7,7 @@ import { partHooks } from '../lib/part.js';
 import { makePeople } from '../lib/people.js';
 import { makeBirdPreset } from '../lib/birds.js';
 import { shared } from './bagh-e-nazar/context.js';
-import { CAM } from './bagh-e-nazar/layout.js';
+import { BOUNDS_1891, CAM } from './bagh-e-nazar/layout.js';
 import { Forest, season } from './bagh-e-nazar/forest.js';
 import { plant } from './bagh-e-nazar/planting.js';
 import { build as ground, heightAt } from './bagh-e-nazar/ground.js';
@@ -29,7 +29,7 @@ function build(ctx) {
   const hooks = parts.map(partHooks), works = st.parts.map((p) => p.userData.work).filter(Boolean);
 
   // the sun, aimed by the sky, its shadows drawn round the eye and only when it or the eye has moved
-  const R = S.phone ? 27 : 42, sun = new DirectionalLight(0xffffff, 4), at = new Vector3(0, 0, -6), dir = new Vector3(0.4, 0.8, 0.3), was = new Vector3(), c = sun.shadow.camera;
+  const R = S.phone ? 27 : 42, sun = new DirectionalLight(0xffffff, 4), at = new Vector3(0, 0, -6), dir = S.sun = new Vector3(0.4, 0.8, 0.3), was = new Vector3(), c = sun.shadow.camera;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; sun.castShadow = true; sun.shadow.mapSize.setScalar(S.phone ? 2048 : 4096); c.left = c.bottom = -R; c.right = c.top = R; c.near = 10; c.far = 260; c.updateProjectionMatrix(); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04; sun.target.position.copy(at); sun.position.copy(at).addScaledVector(dir, 130); scene.add(sun, sun.target); S.sunDir = dir;
   const shadow = (camera) => {
     dir.subVectors(sun.position, sun.target.position).normalize(); const e = camera.matrixWorld.elements, x = Math.round((camera.position.x - e[8] * 13) / 9) * 9, z = Math.round((camera.position.z - e[10] * 13) / 9) * 9;
@@ -43,8 +43,8 @@ function build(ctx) {
     sky: { heading: HEADING, light: sun, bortle: old ? 2 : 5, cloudFloor: 9 },
     flock: { yMin: 20, yMax: 40, zMin: 60, zMax: 120 },
     explore: {
-      bounds: outlineOf(S.era).map(([x, z]) => [x * 0.985, z * 0.99]), ground: [G.userData.floor, ...st.floors], solids: () => st.solids, posts: [...F.posts.filter(([x, z]) => Math.abs(x) < 110 && Math.abs(z - 27) < 125), ...st.posts],
-      eye: 1.6, step: 0.42, head: 1.9, radius: 0.3, cell: 0.15, fly: { maxY: 90, up: 16 },
+      bounds: old ? BOUNDS_1891 : outlineOf(S.era).map(([x, z]) => [x * 0.985, z * 0.99]), ground: [G.userData.floor, ...st.floors], solids: () => st.solids, posts: [...F.posts.filter(([x, z]) => Math.abs(x) < (old ? 122 : 110) && Math.abs(z - 27) < (old ? 135 : 125)), ...st.posts],
+      eye: 1.6, step: 0.42, head: 1.9, radius: 0.3, cell: 0.15, fly: { maxY: 90, up: 16 }, ...(st.levels.length ? { levelId: 'garden', levels: st.levels } : {}),
     },
     update(t, dt, camera) {
       // a tall screen steps back up the avenue, so that the oranges still frame the pool

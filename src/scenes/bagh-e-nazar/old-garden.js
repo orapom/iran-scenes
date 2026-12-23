@@ -1,14 +1,17 @@
 // The garden's own works in 1891 (kitlv-81839, -81838): trodden earth and river cobbles along the avenues, the low paved platform at their
-// crossing with squat tapering white stones at its corners, a narrow earth ditch along the walk, a broken piece of a great jar in the grass, the high earthen wall with a white doorway at each end
-// of the long avenue. The ditch: the print shows a dark furrow a hand or two wide between the cobbles and the trodden strip, no stones, no water; how far it runs is not known, here along
-// the whole avenue (D). Inferred (D): the wall's height, the doorway at the street end.
+// crossing with squat tapering white stones at its corners, a narrow earth ditch along the walk, a broken piece of a great jar in the grass, the high earthen wall (earth-wall.js) with the gate at the street
+// end of the long avenue (old-gate.js). The ditch: the print shows a dark furrow a hand or two wide between the cobbles and the trodden strip, no stones, no water; how far it runs is not known, here along
+// the whole avenue (D). Inferred (D): the wall's height.
 import { Group, MeshLambertMaterial } from 'three';
 import { rng } from '../../tex.js';
 import { shared, matt, dress } from './context.js';
 import { Mould, resample } from './geom.js';
+import { build as earthWall } from './earth-wall.js';
+import { build as gate } from './old-gate.js';
+import { build as townSide } from './town-side.js';
 import { cobble } from './tex.js';
 import { lanterns } from './lantern.js';
-import { CAM, CROSS, HOUSE_PATH, LAWN, MANSION, OUTLINE_1891 as OUTLINE, PATHS } from './layout.js';
+import { AVENUE_1891, CAM, CROSS, HOUSE_PATH, LAWN, MANSION, PATHS } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/old-garden', name: { fa: 'خیابان‌ها و دیوار باغ در ۱۲۷۰', en: 'Avenues and wall of 1891' }, kind: 'building-part', place: 'bagh-e-nazar', made: 'code',
@@ -19,7 +22,7 @@ export function build(ctx) {
   const S = shared(ctx), G = new Group(), C = new Mould(), A = new Mould(), M = new Mould(), r = rng(1891), y = LAWN + 0.075, [t, relief] = cobble();
   // the red of the vertex colour carries half the width (over 5); the shader frays the edge and lets the stones run out into the earth
   const run = (line, w, k) => C.strip(line, w + 1.1, y + k * 0.006, [w * 0.1, 1, 1], { seg: 0.5 });
-  run([[0, -89], [0, 0], [3.3, 43], [10.4, 141]], 2.5, 0); run(PATHS.find((p) => p.id === 'cross-avenue').line, 2.1, 1); run([...HOUSE_PATH, [45, 113.4]], 1.7, 2);
+  run([[0, -89], ...AVENUE_1891.slice(1), [6.9, 85]], 2.5, 0); run(PATHS.find((p) => p.id === 'cross-avenue').line, 2.1, 1); run([...HOUSE_PATH, [9.5, 138.9]], 1.7, 2);
   const cm = dress(S, new MeshLambertMaterial({ map: t, bumpMap: relief, bumpScale: 2.6, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { key: 'cobbles', map: '{ vec4 n = texture2D(uNoise, vWp.xz * 0.16), k = texture2D(uNoise, vWp.xz * 1.3); vec3 e = vec3(0.4, 0.33, 0.24) * (0.8 + 0.4 * k.r); diffuseColor.r /= max(vColor.r, 0.01); float side = vColor.r * 5.0 - abs(vUv2.x) + (n.g - 0.5) * 1.1 + (k.r - 0.5) * 0.5; if (side < 0.0) discard; diffuseColor.rgb = mix(diffuseColor.rgb * vec3(1.0, 0.95, 0.86), e, max(smoothstep(0.36, 0.6, n.r + (k.g - 0.5) * 0.4), smoothstep(0.32, 0.04, side))); float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(vWp.xz, uShadow.xy)); diffuseColor.rgb *= 1.0 - far * 0.5 * (1.0 - uNight); }' });
   cm.map.repeat.set(0.5, 0.5); relief.repeat.set(0.5, 0.5); G.add(C.mesh(cm, { cast: false, name: 'cobbles' }));
   // the platform and its stones
@@ -34,10 +37,7 @@ export function build(ctx) {
   const cut = ch.map((p, i) => { const k = 0.5 + 0.5 * Math.sin(i * 0.11) * Math.sin(i * 0.031 + 1), full = Math.min(1, Math.max(0.12, k * 1.9 - 0.1)), off = 0.05 * Math.sin(i * 0.33) + 0.03 * Math.sin(i * 0.84); return across.map((u, j) => { const lip = j === 2 || j === 5 ? 1 : j === 1 || j === 6 ? 0.62 : 0; return [p[0] + off + u * (0.75 + 0.5 * k) + nz(i, j) * (lip ? 0.05 : 0.018), LAWN + 0.084 + full * (lip * (0.062 + 0.05 * nz(i, j + 9)) + (j === 3 || j === 4 ? 0.004 : 0)) - (j % 7 ? 0 : 0.03), p[1] + nz(i, j + 20) * 0.05]; }); });
   for (let i = 0; i + 1 < cut.length; i++) for (let j = 0; j + 1 < across.length; j++) A.quad(cut[i][j], cut[i + 1][j], cut[i + 1][j + 1], cut[i][j + 1], tone[j]);
   for (let i = 0; i < 700; i++) { const p = ch[Math.floor(r() * ch.length)], s = 0.012 + 0.03 * r() * r(), u = (r() < 0.5 ? -1 : 1) * (0.08 + 0.3 * r() * r()); A.turned(p[0] + u, p[1] + r() * 0.2, r() * 3, s * 1.5, s, LAWN + 0.06, LAWN + 0.085 + s * 0.7, tone[Math.floor(r() * 2)]); }   // crumbs of earth
-  // the earthen wall, in lifts, its top rounded by rain; the doorways
-  const W = new Mould(), doors = [[0, -91], [10.7, 141]]; OUTLINE.forEach((a, i) => { const L = resample([a, OUTLINE[(i + 1) % OUTLINE.length]], 3); for (let k = 0; k + 1 < L.length; k++) { const [p, q] = [L[k], L[k + 1]], c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (doors.some((d) => Math.hypot(d[0] - c[0], d[1] - c[1]) < 2.4)) continue; const ro = Math.atan2(q[1] - p[1], q[0] - p[0]), h = 3.1 + 0.16 * Math.sin(k * 0.9 + i) + 0.1 * Math.sin(k * 2.3), col = ['#a98f69', '#b0966f', '#a38963', '#ac9270'][(k * 5 + i) % 4]; W.turned(c[0], c[1], ro, l + 0.03, 0.72, LAWN - 0.3, 1.1, col).turned(c[0], c[1], ro, l + 0.03, 0.62, 1.1, h - 0.18, col).turned(c[0], c[1], ro, l + 0.03, 0.42, h - 0.18, h, '#b89e78'); } });
-  for (const [dx, dz] of doors) { const s = dz < 0 ? 1 : -1, z0 = dz; W.box(dx - 2.6, dx - 0.85, -0.3, 4, z0 - 0.5, z0 + 0.5, '#d8cfb8').box(dx + 0.85, dx + 2.6, -0.3, 4, z0 - 0.5, z0 + 0.5, '#d8cfb8').box(dx - 0.86, dx + 0.86, 2.6, 4, z0 - 0.5, z0 + 0.5, '#d8cfb8', { bottom: true }).box(dx - 2.75, dx + 2.75, 4, 4.15, z0 - 0.62, z0 + 0.62, '#b9a27c', { bottom: true }).box(dx - 0.85, dx + 0.85, -0.2, 2.6, z0 - 0.06, z0 + 0.06, '#e3ddcb'); W.box(dx - 0.015, dx + 0.015, 0, 2.6, z0 + s * 0.06 - 0.01, z0 + s * 0.06 + 0.01, '#5b4a35'); }
-  const m = M.mesh(matt(S, 'oldstone', { grain: 0.35, size: 1.1, stain: 0.3 }), { name: 'platform' }), w = W.mesh(matt(S, 'earthwall', { grain: 0.4, size: 3.4, stain: 0.35 }), { name: 'earth-wall' });
+  const m = M.mesh(matt(S, 'oldstone', { grain: 0.35, size: 1.1, stain: 0.3 }), { name: 'platform' }), w = gate(ctx), e = earthWall(ctx);
   const am = matt(S, 'ditch', { grain: 0.7, size: 0.5 });
-  G.add(m, w, A.mesh(am, { cast: false, name: 'ditch' }), lanterns(ctx, [[CROSS.x + 1.5, 0.04, CROSS.z + 0.7], [MANSION.x + 1.75, 0, MANSION.z - 3.6]])); G.userData.floors = [G.children[0], m]; G.userData.solids = [w]; return G;
+  G.add(m, w, e, townSide(ctx), A.mesh(am, { cast: false, name: 'ditch' }), lanterns(ctx, [[CROSS.x + 1.5, 0.04, CROSS.z + 0.7], [MANSION.x + 1.75, 0, MANSION.z - 3.6]])); G.userData.floors = [G.children[0], m]; G.userData.solids = [...w.userData.solids, e]; return G;
 }
