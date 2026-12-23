@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, fifth step: 25 names on the piers drawn after the original
+- **Reviewed by:** a blind reading (`reviews/2026-12-23-pass12-read-back-names.md`), whose worst points are mended; the builder compared each with its photo.
+- **Names:** «الله», «محمد», «علی», «فاطمه», the Imams' names and the invocations now stand as the calligrapher stacked them, in fields of the size measured on the photo. Eleven that a cable, a stand or blur hides keep the shared hand; six stay unread and plain.
+- **What was done differently:** no points were noted by hand for 23 of them. The two photos of the front were matched whole (1933 points), every medallion fused from both, its ink thinned to its middle line, each line led straight on through the crossings, then our own nib laid over it. Three minutes for all; what needs the eye is the dots. The first automatic dots were wrong in 9 names.
+- **Left:** as in the entry above, without the names.
+
 ## 2026-12-23: pass 12, fourth step: the front's right panel (89:27 to 30) drawn after the original
 - **Reviewed by:** a blind reading (`reviews/2026-12-23-pass12-read-back-fajr.md`); laid over the photos by the builder, looked at day and night.
 - **Basmala and 89:27 to 30:** every stroke, dot and mark after c2018 and c2017-1; the same field, scrolls and cusps as on the left panel, for the photo shows a pair.
