@@ -22,7 +22,7 @@ const vn = (x, z, s) => { const i = Math.floor(x), j = Math.floor(z), u = x - i,
 export const fbm2 = (x, z, s = 1) => vn(x, z, s) * 0.5 + vn(x * 2.1, z * 2.1, s + 1) * 0.27 + vn(x * 4.3, z * 4.3, s + 2) * 0.15 + vn(x * 8.9, z * 8.9, s + 3) * 0.08;
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the levelled ground of the excavated palace, and of its gate
-const FLAT = [[-146, 57], [-59, 53], [-58, -53], [57, -53], [58, 45], [103, 45], [104, 141], [150, 130], [188, 117], [189, 162], [150, 158], [104, 170], [96, 200], [-120, 206], [-146, 170]];
+const FLAT = [[-141, 60], [-129, 55], [-129, 22], [-90, 18], [-53.5, 12], [-54, -53], [57, -53], [58, 45], [103, 45], [104, 141], [150, 130], [188, 117], [189, 162], [150, 158], [104, 170], [96, 200], [-120, 206], [-142, 170]];
 const PIT = [COURTS.west, COURTS.middle, [22, 74, 73, 128]];
 const castle = [-122, 338];
 // the great pit of the Royal City (its floor carries the houses, dig.js) and the narrower cuts north of it: a gentle bank on the north-west, a cliff on the south-east
@@ -42,7 +42,7 @@ function today(x, z) {
   if (out > 0) h += torn(x, z) * smooth(0, 7, out);
   for (const [a, b, c, e] of PIT) { const q = Math.min(x - a, c - x, z - b, e - z); if (q > -0.5) h -= 1.7 * smooth(0, 2.6, q); }
   if (x > 270 && x < 430 && z > 50 && z < 240) for (const [P, f] of DIGS) if (inside(P, x, z)) { const e = edgeDist(P, x, z), nw = (x - 283) * 0.69 + (z - 166) * 0.73 < 14, t = smooth(0, nw ? 5.5 : 2.6, e + (fbm2(x * 0.2, z * 0.2, 17) - 0.5) * 1.6); h += (Math.min(h, f < -10.5 ? pitFloor(x, z) : f + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5) - h) * t; }
-  if (out > 0 && ((z < -50 && x < 62) || (x < -54 && z < 58))) h -= 4.2 * smooth(0.3, 3.4, out) * (1 - smooth(14, 60, out));   // the excavated floor ends in a steep edge on the north and north-west
+  if (out > 0 && ((z < -50 && x < 62) || (x < -53 && z < 62))) h -= 4.2 * smooth(0.3, 3.4, out) * (1 - smooth(14, 60, out));   // the excavated floor ends in a steep edge on the north and north-west
   const cd = Math.hypot((x - castle[0]) / 58, (z - castle[1]) / 66); if (cd < 1.3) h += (9.2 - h) * (1 - smooth(0.78, 1.3, cd));   // the castle's levelled hilltop
   return h;
 }

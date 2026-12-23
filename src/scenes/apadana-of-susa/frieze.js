@@ -21,7 +21,7 @@ function make(Wm, Hm, W, H, paint, o = {}) {
   normals(W, H, F, M, 0.9); return { map: tex(out, W, H, true, 16), nmap: tex(M, W, H, false, 16) };
 }
 // how single bricks differ from the ground colour: turquoise, grey-green, blue, faded (refs c133, c134, c153)
-const NONE = [0, 0, 0], GLAZE = [[-24, 2, 6], [-13, 4, 2], [-6, 0, 12], [0, 0, 0], [12, 4, -4], [20, 5, -8], [-18, -14, 2], [22, 13, 8], [8, -8, -2]];
+const NONE = [0, 0, 0], GLAZE = [[-20, 0, 0], [-6, 4, -8], [-2, -6, 14], [4, 0, -4], [22, 4, -14], [38, 10, -20], [-14, -16, -4], [34, 18, 6], [30, -10, -26], [10, 8, -14]];
 const cl = (v) => Math.max(0, Math.min(255, v));
 function blur(Q, W, H, r, st) { const o = new Float32Array(Q.length), n = st === 1 ? W : H, m = st === 1 ? H : W; for (let l = 0; l < m; l++) { const b = st === 1 ? l * W : l; let s = 0; for (let k = -r; k <= r; k++) s += Q[b + ((k + n) % n) * st]; for (let k = 0; k < n; k++) { o[b + k * st] = s / (2 * r + 1); s += Q[b + ((k + r + 1) % n) * st] - Q[b + ((k - r + n) % n) * st]; } } return o; }
 const poly = (...P) => (g) => { g.beginPath(); P.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };

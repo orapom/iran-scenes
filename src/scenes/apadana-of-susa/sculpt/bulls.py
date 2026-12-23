@@ -10,7 +10,7 @@ def curls(u, v, s):
 def rosette(u, v, r):
     d = np.sqrt(u * u + v * v) / r; a = np.arctan2(v, u); pet = np.clip(1 - np.abs(d - .62) / .4, 0, 1) * (0.45 + 0.55 * np.abs(np.cos(a * 6)) ** .6)
     return np.where(d < 1.02, np.maximum(pet, np.clip(1 - d / .24, 0, 1) ** .5), 0)
-def bull(p):
+def bull(p, whole=True):
     x, y, z = p; z = np.abs(z); x = np.abs(x); q = (x, y, z)
     body = smin(box(q, (0, .50, 0), (1.30, .44, .50), .30), ellipsoid(q, (0, .52, 0), (1.5, .43, .56)), .1)                                   # the barrel, its flat saddle
     body = smin(body, ellipsoid(q, (1.10, .62, 0), (.46, .60, .56)), .16)               # the chest
@@ -24,13 +24,14 @@ def bull(p):
     head = smax(head, -box(q, (1.78, 1.02, 0), (.14, .008, .3), .004, ('z', .35)), .015)  # the mouth
     for k in range(3): head = head + .010 * np.exp(-((length((x - 1.55) / 1.1, y - 1.50) - .135 - .036 * k) / .010) ** 2) * step(.10, .16, z)
     d = smin(d, head, .06)
-    d = np.minimum(d, path(q, [((1.36, 1.76, .17), .085), ((1.39, 1.82, .30), .078), ((1.47, 1.90, .39), .064), ((1.58, 2.00, .42), .046), ((1.69, 2.11, .40), .024)], .05))   # horn
-    ear = ellipsoid(q, (1.20, 1.80, .42), (.075, .115, .20), (('x', -.55), ('y', .2))); ear = smax(ear, -ellipsoid(q, (1.26, 1.83, .45), (.05, .075, .15), ('x', -.55)), .03)
-    d = smin(d, ear, .03)
+    if whole:                                                                          # horns and ears
+        d = np.minimum(d, path(q, [((1.36, 1.76, .17), .085), ((1.39, 1.82, .30), .078), ((1.47, 1.90, .39), .064), ((1.58, 2.00, .42), .046), ((1.69, 2.11, .40), .024)], .05))   # horn
+        ear = ellipsoid(q, (1.20, 1.80, .42), (.075, .115, .20), (('x', -.55), ('y', .2))); ear = smax(ear, -ellipsoid(q, (1.26, 1.83, .45), (.05, .075, .15), ('x', -.55)), .03)
+        d = smin(d, ear, .03)
     # the forelegs folded under the chest: the forearm reaching forward, the cannon bone bent back beneath it, the hoof
-    leg = path(q, [((.98, .42, .44), .24), ((1.30, .34, .43), .19), ((1.66, .24, .40), .135)], .06)
-    leg = smin(leg, path(q, [((1.70, .20, .39), .125), ((1.30, .07, .41), .085), ((.98, .06, .42), .10)], .04), .03); leg = smin(leg, ellipsoid(q, (.86, .07, .42), (.15, .085, .10)), .02)
-    leg = leg - .012 * np.exp(-((y - .27 - .18 * (1.66 - x)) / .016) ** 2) * step(.44, .5, z) * step(1.05, 1.15, x)
+    leg = path(q, [((.98, .42, .44), .24), ((1.24, .33, .43), .19), ((1.50, .25, .41), .145)], .06)
+    leg = smin(leg, path(q, [((1.53, .20, .40), .130), ((1.26, .07, .41), .085), ((.98, .06, .42), .10)], .04), .03); leg = smin(leg, ellipsoid(q, (.86, .07, .42), (.15, .085, .10)), .02)
+    leg = leg - .012 * np.exp(-((y - .27 - .18 * (1.50 - x)) / .016) ** 2) * step(.44, .5, z) * step(1.05, 1.15, x)
     leg = smax(leg, -box(q, (.80, .07, .42), (.10, .2, .007), .004), .01)
     d = smin(d, leg, .045)
     d = d - .014 * np.exp(-((y - (.62 - .55 * (x - .5))) / .022) ** 2) * step(.42, .5, z) * step(.45, .6, x) * step(1.25, 1.05, x)   # the shoulder's edge
@@ -50,4 +51,4 @@ if __name__ == '__main__':
     q = lambda p: np.maximum(np.maximum(bull(p), -p[0]), -p[2])
     def snap(p): p = p.copy(); p[np.abs(p[:, 0]) < .005, 0] = 0; p[np.abs(p[:, 2]) < .005, 2] = 0; return p
     # an open quarter: mesh past the mirror planes and cut there, so no cap is left inside
-    make('bulls', bull, (-.006, -.02, -.006), (1.95, 2.2, .80), .012, (28000, 3800, 760), 'a quarter of the double bull capital', snap)
+    make('bulls', bull, (-.006, -.02, -.006), (1.95, 2.2, .80), .012, (28000, 4200, 1300), 'a quarter of the double bull capital', snap)

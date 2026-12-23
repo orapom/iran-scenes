@@ -9,7 +9,7 @@ import { standalone } from './env.js';
 export const meta = { id: 'apadana-of-susa/houses', name: { fa: 'خانه‌های خشتی', en: 'Mud-brick houses' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 17, d: 17, h: 7 }, sources: ['NOTES.md#city'], budget: { tris: 130000 } };
 /** one house into the builders { wall, wood }; x, z its middle, a its turn (its door looks along local +z), W x D its plot, H the main roof */
 export function house({ wall, wood, glow }, x, y, z, a, W, D, H, s) {
-  const c = Math.cos(a), n = Math.sin(a), at = (u, h, v) => [x + u * c + v * n, y + h, z - u * n + v * c], r = (k) => hash(s, k, 611), t = r(1), lime = r(21) > 0.8 ? 0.12 : 0, tone = [0.84 + t * 0.22 + lime, 0.84 + t * 0.21 + r(2) * 0.04 + lime * 1.2, 0.83 + t * 0.2 + r(2) * 0.06 + lime * 1.5];
+  const c = Math.cos(a), n = Math.sin(a), at = (u, h, v) => [x + u * c + v * n, y + h, z - u * n + v * c], r = (k) => hash(s, k, 611), t = r(1), lime = r(21) > 0.8 ? 0.12 : 0, tone = [0.80 + t * 0.34 + lime * 1.6, 0.81 + t * 0.32 + r(2) * 0.06 + lime * 2, 0.80 + t * 0.30 + r(2) * 0.12 + lime * 2.6];
   const Q = (g, p, q, m, w) => g.quad(at(...p), at(...q), at(...m), at(...w));
   const box = (g, u0, h0, v0, u1, h1, v1, top = true) => { Q(g, [u0, h0, v1], [u1, h0, v1], [u1, h1, v1], [u0, h1, v1]); Q(g, [u1, h0, v0], [u0, h0, v0], [u0, h1, v0], [u1, h1, v0]); Q(g, [u1, h0, v1], [u1, h0, v0], [u1, h1, v0], [u1, h1, v1]); Q(g, [u0, h0, v0], [u0, h0, v1], [u0, h1, v1], [u0, h1, v0]); if (top) Q(g, [u0, h1, v1], [u1, h1, v1], [u1, h1, v0], [u0, h1, v0]); };
   const tint = (q) => wall.tint(tone[0] * q, tone[1] * q, tone[2] * q);

@@ -2,6 +2,26 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 6, after the fifth independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-5.md`, section 0). Added: the Royal City's east gate, the keep at
+  its southern tip and the village to the north-east, at their places on the general plan (c108). Still missing: the Shavur palace, the
+  castle's and museum's insides, the rooms north-west of the residence, buildings on the Acropolis terrace, the road and lamp posts at the castle.
+- **Wrong and mended:** the excavated level north-west of the residence ended 30 to 40 m too far south, so about 85 x 35 m of level ground
+  was a hollow; its edge is traced again on the satellite view (z 12 to 22).
+- **Changed, today:** the double bull is sculpted broken as it lies there (muzzle gone, one face split off, cracks) instead of a whole
+  one pushed flat. The bell bases carry their three tiers of paired leaves and the palmettes. The scarp by the outer gate no
+  longer stands free. The pit's lip is smooth, the walls of the dug houses are paler, no weeds hang on steep banks.
+- **Changed, about 500 BC:** the same bell bases in the porticoes; capitals clearer from afar. The Royal City keeps to the mound's
+  outline, with a way from the outer gate to the east gate, walled gardens and open ground among the houses; one can walk to the east
+  gate. Glazed bricks differ more from one another.
+- **Not followed:** the reviewer took the stepped plinth of the bull for invented; c044 shows two steps in brick colour, so it stays.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 5: whole 5.5/6 today, 5.5/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the desktop, phone by day and night without page errors; walked from the outer gate to the east
+  gate (449 m) and over the new level into the residence. GPU at 2560x1600, set view by day, load about 15: today 6.8 ms at least, 11.1
+  median; complete 5.8 and 10.1. Start-up 1.2 to 1.4 s. The era-switch test still fails where the ground of the eras differs by up to 2.7 m.
+  Every built area of the map clicked, no errors.
+- **Left:** hall niches and hangings all alike; bare rooms and stores; one lion repeated; robes stiff; the pit walls without layers.
+
 ## 2026-12-23: pass 5, after the fourth independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-4.md`, section 0). Added: upright earth faces, people and lit
   doors in the Royal City. Still missing: the Shavur palace, the castle's and museum's insides, the rooms north-west of the residence,

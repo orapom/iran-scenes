@@ -36,7 +36,7 @@ function* build(ctx) {
   const hd = Math.atan2(CAM.look[0] - CAM.pos[0], -(CAM.look[2] - CAM.pos[2])) * 180 / Math.PI + NORTH;
   return {
     camera: { pos: cp, look: lk, fov: +(q.get('fov') || CAM.fov) }, sky: { heading: (hd + 360) % 360 }, flock: { yMin: 28, yMax: 70, zMin: -20, zMax: 220 }, update, applyColors,
-    explore: { bounds: era === 'complete' ? [[-240, -230], [330, -230], [330, 420], [-240, 420]] : [[-235, -215], [330, -215], [330, 420], [-40, 440], [-200, 440], [-235, 300]], ground: env.floors, solids: () => env.solids, posts: env.posts, cell: 0.25, step: 0.5, radius: 0.32, fly: { maxY: 120, up: 16 }, debug: DEBUG },
+    explore: { bounds: era === 'complete' ? [[-240, -230], [330, -230], [345, 40], [570, 290], [570, 450], [330, 450], [-240, 420]] : [[-235, -215], [330, -215], [330, 420], [-40, 440], [-200, 440], [-235, 300]], ground: env.floors, solids: () => env.solids, posts: env.posts, cell: 0.25, step: 0.5, radius: 0.32, fly: { maxY: 120, up: 16 }, debug: DEBUG },
   };
 }
 export default { id: 'apadana-of-susa', label: { province: 'خوزستان', city: 'شوش', place: 'کاخ آپادانای شوش' }, eras: ['today', 'complete'], shared: [], sky: { time: '09:10', exact: true }, build, sitemap: () => import('./apadana-of-susa/sitemap.js') };

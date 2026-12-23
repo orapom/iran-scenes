@@ -11,6 +11,6 @@ def make(name, f, lo, hi, h, counts, note, clean=None):
     for k in range(len(counts)):
         p, t = d[f'P{k}'], d[f'T{k}']
         if clean: p = clean(p)
-        n = sdf.normals(f, p); o = sdf.ao(f, p, n); s = float(np.abs(p).max()); print('  level', k, len(p), 'verts', len(t), 'tris')
+        n = sdf.normals(f, p, (.006, .02, .05)[min(k, 2)]); o = sdf.ao(f, p, n); o = o if k == 0 else (1 - (1 - o) * (.8, .55)[min(k, 2) - 1]); s = float(np.abs(p).max()); print('  level', k, len(p), 'verts', len(t), 'tris')
         L.append(f"{{ s: {s:.5f}, p: '{B64(np.round(p / s * 32767).astype('<i2'))}', n: '{B64(np.round(n * 127).astype('i1'))}', a: '{B64(np.round(o * 255).astype('u1'))}', i: '{B64(t.astype('<u2' if len(p) < 65536 else '<u4'))}' }}")
     out = f'{here}/{name}-mesh.js'; open(out, 'w').write(f"// {note}\n// made by {name}.py (sculpted from signed distances, no photo or scan); do not edit\nexport const LEVELS = [\n" + ',\n'.join(L) + '\n];\n'); print(out, os.path.getsize(out) // 1024, 'KB')

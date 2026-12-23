@@ -3,6 +3,7 @@
 import { NORTH, ORIGIN, TERRACE, COURTS } from './plan.js';
 import { BUILDINGS, RIVER, ROADS } from './osm-data.js';
 import { CITADEL } from './city.js';
+import { CITY, EAST_GATE as EG, KEEP } from './cityplan.js';
 import { heightAt } from './land.js';
 const era = () => (typeof document === 'undefined' ? 'complete' : document.body.dataset.era || new URLSearchParams(location.search).get('era') || 'today');
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], D = Math.PI / 180, mid = (P) => [0, 1].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length);
@@ -48,7 +49,9 @@ export const sitemap = {
     C('causeway', 'پل راه به شهر شاهی', 'Causeway to the Royal City', 'street', box(192, 135.2, 256, 144.8), 200, 140, -90, 1, 'terrace'),
     C('outer-gate', 'دروازهٔ بیرونی', 'Outer gate', 'gate', box(259.5, 159, 283.5, 186), 271.5, 152, 180, 9, 'gate'),
     A('complete', 'citadel', 'ارگ', 'Citadel', 'wall', CITADEL, air(-60, 330, 45, 60), 17, 'city'),
-    A('complete', 'royal-city', 'شهر شاهی', 'Royal City', 'area', box(300, -10, 590, 600), air(360, 180, 40, 60), 0, 'city'),
+    A('complete', 'royal-city', 'شهر شاهی', 'Royal City', 'area', CITY, air(360, 180, 40, 60), 0, 'city'),
+    A('complete', 'east-gate', 'دروازهٔ خاوری (شکل آن حدسی است)', 'East gate (its form is inferred)', 'gate', box(EG.x - 14, EG.z - 75, EG.x + 14, EG.z + 75), air(500, 412, 26, 60), 11, 'citygate'),
+    A('complete', 'keep', 'دژ جنوبی (شکل آن حدسی است)', 'Southern keep (its form is inferred)', 'tower', box(KEEP.x - 30, KEEP.z - 24, KEEP.x + 30, KEEP.z + 24), { pos: [540, 45, 500], yaw: 180 * D, pitch: -7 * D, fly: true }, 13, 'citygate'),
     A('complete', 'throne', 'جای تخت شاه', 'The throne', 'tower', box(-2.2, 15, 2.2, 19), foot(0, 9.5, 180, 2, 0), 4, 'furniture', { base: 20 }),
     A('complete', 'old-city', 'سکوی بلند شهر کهن', 'High terrace of the older city', 'terrace', box(-118, 530, -46, 594), air(-82, 562, 42, 60), 0, 'land'),
     // ---- today

@@ -76,6 +76,8 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 |---|---|---|
 | Citadel wall | 5-11 m thick, without towers; more than 10 m above the plain | WH file |
 | Its height, houses, hamlets | inferred; houses about 17 m a side round a court | README.md |
+| Outline of the mound, east gate, southern keep, village | read off the general plan at 2.45 m a pixel, about 10 m true: gate at (517, 412), keep at (540, 933), village at (671, -107) in the palace's frame | c108 |
+| Forms of the gate and the keep, the ways, gardens and open ground | inferred; the plan gives places only. That the wall runs on beside the gate is assumed. The village may be somewhat later than 500 BC | README.md |
 | Direction of the streets | 18 degrees off the palace's axes, as the long house in the excavation runs | satellite view; that streets ran so about 500 BC is assumed |
 
 <a id="castle"></a>
@@ -190,8 +192,10 @@ Checked on the satellite view, OpenStreetMap and the excavated plan, 23 Dec 2026
 | today | steep edge of the excavated platform, north and west | yes, height estimated |
 | today | remains north-west of the residence, wall at the south-west corner | yes, traced from the satellite view |
 | today | excavation pits and gullies of the Acropolis and the mounds' eroded sides | yes, traced; heights judged by eye |
+| today | excavated level north-west of the residence, up to z 12 to 22 | yes, since pass 6 |
 | today | Shavur palace across the river | no |
 | 500 BC | Apadana, residence, gate, causeway, outer gate, platform, citadel wall | yes |
+| 500 BC | east gate of the Royal City, keep on its southern tip, village to the north-east (c108) | yes, places from the plan, forms inferred |
 | 500 BC | rooms or courts north-west of the residence (traces only) | no |
 | 500 BC | high terrace and temples of the older city on the Acropolis | a worn mound without buildings; its place, size and state are inferred |
 | 500 BC | Royal City: plan of its houses at this date hardly known | inferred houses |

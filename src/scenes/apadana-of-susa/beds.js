@@ -33,7 +33,8 @@ export function brush() {
 export function build(env, free = () => false) {
   env = standalone(env, 'today'); const G = new Group(), L = []; G.name = 'beds';
   // far and near: wide low mats every 2.8 m; near the eye fine clumps between them
-  const ST = 2.8; for (let j = 0; j < 230; j++) for (let i = 0; i < 230; i++) { const k = j * 230 + i, x = -204 + (i + hash(k, 1, 91)) * ST, z = -204 + (j + hash(k, 2, 91)) * ST, d = bedAt(x, z); if (d < 0.22 + hash(k, 3, 91) * 0.5 || free(x, z)) continue; L.push([x, z, d, k]); }
+  const steep = (x, z) => Math.hypot(env.ground(x + 2, z) - env.ground(x - 2, z), env.ground(x, z + 2) - env.ground(x, z - 2)) > 2.2;   // no mats on banks and faces
+  const ST = 2.8; for (let j = 0; j < 230; j++) for (let i = 0; i < 230; i++) { const k = j * 230 + i, x = -204 + (i + hash(k, 1, 91)) * ST, z = -204 + (j + hash(k, 2, 91)) * ST, d = bedAt(x, z); if (d < 0.22 + hash(k, 3, 91) * 0.5 || free(x, z) || steep(x, z)) continue; L.push([x, z, d, k]); }
   const clump = (cards, rep) => { const p = [], uv = [], n = [], ix = []; for (const [a, r, h, o, c] of cards) { const s = Math.sin(a), q = Math.cos(a), k = p.length / 3; for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { p.push(q * u * r - s * (o + v * c), v * h - 0.05, s * u * r + q * (o + v * c)); n.push(-s * 0.25 + q * u * 0.2, 0.95, q * 0.25 + s * u * 0.2); uv.push((u + 1) / 2 * rep, v); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new BufferAttribute(new Float32Array(n), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.setIndex(ix); return g; };
   // far mats: eleven small tufts, each its own way round

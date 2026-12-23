@@ -25,4 +25,4 @@ def cap(p):
     return np.maximum(d, box(q, (0, 1.62, 0), (1.3, 1.62, 1.3)))
 def snap(p): p = p.copy(); p[np.abs(p[:, 0]) < .006, 0] = 0; p[np.abs(p[:, 2]) < .006, 2] = 0; return p
 if __name__ == '__main__':
-    make('capital', cap, (-.007, -.03, -.007), (1.1, 3.3, 1.1), .014, (15000, 2600, 500), 'a quarter of the capital below the bulls', snap)
+    make('capital', cap, (-.007, -.03, -.007), (1.1, 3.3, 1.1), .014, (15000, 2800, 900), 'a quarter of the capital below the bulls', snap)

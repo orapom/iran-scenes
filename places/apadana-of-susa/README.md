@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, fifth pass (both eras, walkable)
+- **State:** built, sixth pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -37,6 +37,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | niches, bands and hangings of the hall | `hallwall.js` | code, inferred |
 | carpets, couches, braziers | `furniture.js`, `lamps.js` | code |
 | citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan |
+| layout of the Royal City; its east gate and keep | `cityplan.js`, `citygate.js` | code; places from the general plan, forms inferred |
 | Royal City excavation, small remains | `dig.js`, `land.js` | traced from the satellite view |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
@@ -67,6 +68,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - the houses of the Royal City, the hamlets and planting; the height of the citadel's wall;
 - the people's dress is taken from the glazed guards; that courtiers wore the same cloth is assumed;
 - the niches, rosette bands and hangings in the hall, and the goods in the stores;
+- the forms of the Royal City's east gate and southern keep (only their places are on the plan), the ways, gardens and open ground;
 - the plans of the houses, each made up in the manner of mud-brick courtyard houses;
 - the door leaves and the painted bands round the rooms.
 
