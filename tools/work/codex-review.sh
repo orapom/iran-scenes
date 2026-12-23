@@ -12,7 +12,7 @@ cd $R; EX=$(node -e "import('./src/places.js').then(m=>console.log(process.argv.
 trap '[ "$SP" ] && kill $SP 2>/dev/null; rm -rf "$R/dist-codexrev-$$"' EXIT
 OUT=$D BUILD_EXTRA=${EX:-none} node tools/build.mjs | tail -1
 for id in "$@"; do [ -f $D/$id/index.html ] || { echo "$id: the build failed, no review"; exit 1; }; done
-node tools/serve.mjs $P $D > /dev/null & SP=$!; sleep 1
+node tools/serve.mjs $P $D > /dev/null & SP=$!; sleep 1; node tools/serve.mjs --check $P $D || exit 1
 kill -0 $SP 2>/dev/null || { echo "the server did not start (is port $P taken?)"; exit 1; }
 for id in "$@"; do
   S=$W/$id; imgs=(); bad=

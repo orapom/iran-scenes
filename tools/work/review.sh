@@ -13,7 +13,7 @@ done
 [ "$ISC_LIMITS_CMD" ] && eval "$ISC_LIMITS_CMD"
 [ ${#D} -eq 0 ] && exit
 OUT=dist-review BUILD_EXTRA=${(j:,:)D} node tools/build.mjs 2>&1 | tail -1
-node tools/serve.mjs $P dist-review > /dev/null & SP=$!; trap "kill $SP" EXIT; sleep 1
+node tools/serve.mjs $P dist-review > /dev/null & SP=$!; trap "kill $SP 2>/dev/null" EXIT; sleep 1; node tools/serve.mjs --check $P dist-review || exit 1
 for id in $D; do
   for th in day night; do for m in "" --mobile; do
     node tools/work/shot.mjs "http://localhost:$P/$id/?theme=$th" $W/review/$id-$th${m:+-m}.jpg $m --frames 30 </dev/null | cut -c1-110

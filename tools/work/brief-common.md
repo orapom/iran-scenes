@@ -52,6 +52,7 @@ NEVER put a photo, or a texture taken from one, in the scene code. Everything is
 ## Build and preview (your own build folder and port, so workers don't clash)
   OUT=dist-<id> node tools/build.mjs <id>          # rebuild after each change (~0.1 s)
   node tools/serve.mjs <port> dist-<id>             # run once in the background
+  node tools/serve.mjs --check <port> dist-<id>     # before every round of tests: is this port really my build?
 For a NEW place (not yet `built: true`), the build only makes pages for built places, so build with
   OUT=dist-<id> BUILD_EXTRA=<id> node tools/build.mjs <id>
 (the orchestrator has already added your loader to LOADERS in src/view.js).

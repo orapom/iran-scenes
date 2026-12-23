@@ -6,6 +6,8 @@ different reviewers and mostly for whole scenes: read them as a hint only.
 
 | Date | Way | Where | What it gave | When to use it |
 |---|---|---|---|---|
+| 23 Dec 2026 | A building's outline laid over several satellite pictures; tall shafts (foot and top both visible) give each picture's lean and offset | Shrine of Sayyid Ala al-Din Husayn | a cut corner of 10.6 m that six passes had missed | outlines of tall or crowded buildings |
+| 23 Dec 2026 | Mirror work: the sparks as points kept one or two pixels wide, in cells that double with distance | the same shrine's halls | nearer to the photos than finer facets, by its session's own look; not scored yet | mirrored rooms seen from several distances |
 | 23 Dec 2026 | Muqarnas as one flaring dish whose hollows and painted sheet come from the same outlines | Shrine of Sayyid Ala al-Din Husayn (`muqarnas.js`) | better than free-standing niches, which had failed twice; about 8 minutes once a close frame was at hand | half-domes and cornices of muqarnas |
 | 23 Dec 2026 | The scene from straight above, true to scale, trees hidden, beside the satellite picture: `node tools/plan-view.mjs <url> <id> <out.jpg> --hide tree --outline` (north up, metre grid, the site map's areas drawn over it) | Nazar Garden | a blind reviewer could measure in metres: a cross avenue up to 5.6 m off and a playground 4 degrees off, missed by all reviews from a slanting view | once per review of any scene with a plan; also shows a site map that misses its scene |
 | 23 Dec 2026 | A photo's time and lens from Commons (`imageinfo`, `iiprop=metadata`); with the sun or its shadows in the picture they give the compass bearing | Nazar Garden (statue's pool) | the pool had been a quarter turn wrong through six passes; pool 5/3.5 to 6/7, painted wall 4/3 to 5.5/6.5 | the direction of anything without a plan |
@@ -26,6 +28,8 @@ Five passes missed whole courts because the list of parts came from articles and
 - Never `pkill -f <words>` or `killall`: it also stops every other session's worker whose task text holds those words (23 Dec 2026: Nazar Garden's builder, twice). Stop only what you started, by its process id: `cmd & P=$!` ... `kill $P`. Start a worker with "Read <task file> and carry it out", not with the whole task in the command.
 - Before every publish compare the opening view, day and night, with the last published one: a new prop stood right under its eye and hid the foot of the
   picture for a quarter of an hour (Ala al-Din Husayn).
+- Ask before testing whether the port shows your own build: `node tools/serve.mjs --check <port> <folder>`. One session tested another session's older
+  build for two hours without a sign.
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
 - Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
   side no review view looked at.
