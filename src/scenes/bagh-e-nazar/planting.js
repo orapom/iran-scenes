@@ -15,7 +15,7 @@ import * as pomegranate from './pomegranate.js';
 import { TREES } from './plan-trees.js';
 import { todays } from './today-trees.js';
 import { palms } from './old-land.js';
-import { CROSS, HOUSE_PATH, avenueX, MANSION as M, OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
+import { CROSS, HOUSE_PATH, avenueX, MANSION as M, OUTLINE_1891 as OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
 
 // the sixteen palms of the print kitlv-81838: [px across the picture, metres from the camera (by the trunk's width), form, size] (NOTES.md)
 const PALMS = [[30, 29, 1, 1], [107, 34, 0, 1], [152, 38, 1, 1.02], [208, 12.7, 1, 1.05], [421, 27, 0, 1.04], [463, 46, 1, 1.03], [481, 34, 1, 1], [725, 41, 1, 1.05], [783, 32, 0, 1.03], [838, 31, 0, 1.08], [897, 21, 1, 1.02], [931, 42, 0, 1], [965, 19, 1, 1.05], [1050, 32, 2, 0.84], [1155, 11, 1, 1.08], [1207, 29, 1, 1]];
@@ -31,12 +31,15 @@ export function oldTrees() {
   // the grove before the mansion: the palms of the print, pomegranates between them
   for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind }); }
   for (let i = 0; i < 210; i++) { const x = M.x - 16.5 + r() * 33, z = M.z - 50 + r() * 47; if (distToLine(x, z, HOUSE_PATH) > 4 && !seen(x, z) && !(z < 71 && Math.abs(x - 43) < 8) && !p.concat(d).some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) p.push({ x, z, s: 0.85 + r() * 0.4 }); }
+  // the thicket near the camera: on both sides of the way some three bushes for every one before, within 25 m (kitlv-81838)
+  const r3 = rng(1308); for (let i = 0, n = 0; i < 1400 && n < 95; i++) { const a = r3() * 2.5 - 1.25, D = 4.5 + 20.5 * Math.sqrt(r3()), x = PRINT[0] + Math.sin(a) * D, z = PRINT[1] + Math.cos(a) * D; if (distToLine(x, z, HOUSE_PATH) < 2.6 || seen(x, z) || p.some((t) => Math.hypot(t.x - x, t.z - z) < 1.45) || d.some((t) => Math.hypot(t.x - x, t.z - z) < 1)) continue; p.push({ x, z, s: 0.62 + r3() * 0.42 }); n++; }
   // the two old oranges the photographer stood under: their leaves are the print's upper frame
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
   return { o, k, p, d };
 }
 export function plant(F, era) {
-  const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
+  const S = F.S,     // n: its number, by which the grass under it is worn or not (context.js); trees added or gone later do not shift the others' numbers
+    crown = (L, w, gone = 0) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1), n: t.late ? 0 : S.crownNo++ }); S.crownNo += gone; };
   if (era === 'complete') {
     const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.22, card: { ...orange.looks.card, name: 'old-orange', through: 0.4 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
@@ -50,5 +53,5 @@ export function plant(F, era) {
   F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); F.add({ kinds: pine.kinds(), looks: pine.looks }, T.p, 4);
   F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, T.e, 5); F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, T.b, 6); F.add({ kinds: palm.kinds(era), looks: palm.looks }, T.d, 7);
   F.add({ kinds: beds.kinds(), looks: beds.looks }, beds.places(), 8);
-  crown(T.o, 2.05); crown(T.k, 2); crown(T.c, 1.8); crown(T.p, 3); crown(T.e, 3.6); crown(T.b, 4.2);
+  crown(T.o, 2.05); crown(T.k, 2); crown(T.c, 1.8, 1); crown(T.p, 3); crown(T.e, 3.6); crown(T.b, 4.2);
 }

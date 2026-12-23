@@ -1,7 +1,7 @@
 // The site map of the garden (src/lib/sitemap/README.md): its outline and the streets from OpenStreetMap (ODbL), the rest from the
 // aerial view through layout.js. One map for both states: each thing carries the state it
 // belongs to (`era`), and the page shows those of the state it is in.
-import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, OUTLINE, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, PLANTERS, ROOM } from './layout.js';
+import { BARE, BEDS, BLOCKS, CROSS, DISCS, MANSION, MURAL, EARTH, JUT, OUTLINE, OUTLINE_1891, PATHS, PLAY, PLAZA, playAt, POOL_OUTER, SPOOL_PLAN, STATUE, corner, PRINT, YARDS, PLANTERS, ROOM } from './layout.js';
 import { COURTS, ROOFS, TANK } from './neighbours.js';
 import { PLACE as BEASTS } from './beasts.js';
 import { STREETS } from './streets.js';
@@ -14,7 +14,7 @@ const band = (line, w) => { const s = (k) => line.map((p, i) => { const a = line
 const A = (id, fa, en, kind, part, poly, pos, yaw, more = {}) => ({ id, name: { fa, en }, kind, floor: 'garden', built: true, ...(part ? { part: 'bagh-e-nazar/' + part } : {}), poly, goto: { pos: [pos[0], null, pos[1]], yaw, pitch: 0.05 }, ...more });
 const N = { 'avenue-street': ['خیابان نارنج، تا خیابان شهر', 'Orange avenue, to the street', [0, -78], Math.PI], 'avenue-far': ['خیابان نارنج، تا ته باغ', 'Orange avenue, to the far end', [1.4, 20], Math.PI], 'cross-avenue': ['خیابان میانی', 'Cross avenue', [-40, 50.1], -Math.PI / 2 - 0.16], 'building-path': ['راه جلوی ساختمان', 'Path before the building', [44, -71], -Math.PI / 2] };
 const old = { fill: '#b89a72' }, BOTH = new Set(['garden', 'avenue-street', 'avenue-far', 'cross-avenue']), OLD = new Set(['beasts', 'mansion', 'mansion-inside', 'print-spot', 'platform', 'entrance-house', 'four-arches']);
-const dated = (a) => (BOTH.has(a.id) || a.id.startsWith('wall-') ? a : { ...a, era: OLD.has(a.id) ? 'complete' : 'today' });
+const dated = (a) => (a.era || BOTH.has(a.id) || a.id.startsWith('wall-') ? a : { ...a, era: OLD.has(a.id) ? 'complete' : 'today' });
 
 // the pieces of paving apart from the paths
 const Y = { 'street-court-north': ['جلوخان سنگ‌فرش خیابان', 'Paved front by the street', 'court', 1], 'street-court-north-way': ['راه جلوخان', 'Way from the paved front', 'path'], 'street-court-south': ['ورودی دوم خیابان', 'Second opening to the street', 'court', 1], 'street-court-south-way': ['راه ورودی دوم', 'Way from the second opening', 'path'], 'pad-south-1': ['سکوی سنگ‌فرش', 'Paved pad', 'court'], 'pad-south-2': ['سکوی سنگ‌فرش', 'Paved pad', 'court'], 'path-south': ['راه کوتاه', 'Short path', 'path'], 'apron-north': ['پیش‌خوان سنگ‌فرش ساختمان', 'Paved apron of the building', 'court'], 'yard-wing': ['حیاط کوچک ساختمان', 'Small yard of the building', 'court'], 'yard-wash': ['حیاط آبخوری', 'Yard of the wash house', 'court'] };
@@ -24,7 +24,9 @@ export const sitemap = {
   meta: { id: 'bagh-e-nazar/sitemap', name: { fa: 'نقشهٔ باغ نظر کازرون', en: 'Site map of the Nazar Garden, Kazerun' }, kind: 'sitemap', place: 'bagh-e-nazar', made: 'code', sources: ['OpenStreetMap (ODbL): way 153587431 and the streets in streets.js', 'src/scenes/bagh-e-nazar/layout.js', 'places/bagh-e-nazar/NOTES.md'] },
   origin: { lat: 29.617256, lon: 51.644833, alt: 830 }, north: 52, miniSpan: 90, startFloor: 'garden', floors: [{ id: 'garden', name: { fa: 'باغ', en: 'Garden' }, z: 0 }],
   areas: [
-    A('garden', 'باغ نظر', 'Nazar Garden', 'garden', 'ground', OUTLINE, [-22, 6], 0.6, { label: [-38, -20], detail: { trees: 190, treeH: 6 } }),
+    A('garden', 'باغ نظر', 'Nazar Garden', 'garden', 'ground', OUTLINE, [-22, 6], 0.6, { label: [-38, -20], detail: { trees: 190, treeH: 6 }, era: 'today' }),
+    A('garden-1891', 'باغ نظر', 'Nazar Garden', 'garden', 'ground', OUTLINE_1891, [-22, 6], 0.6, { label: [-38, -20], detail: { trees: 190, treeH: 6 }, era: 'complete' }),
+    A('earth-yard', 'زمین خاکی کنار دیوار کوتاه', 'Bare yard by the low wall', 'area', 'ground', EARTH.yard, [62, 0], -Math.PI / 2, { nolabel: true }), A('earth-corner', 'گوشهٔ خاکی با درخت بزرگ', 'Bare corner with the big round tree', 'area', 'ground', EARTH.corner, [58, 114], Math.PI + 0.7, { nolabel: true }),
     A('plaza', 'میدان حوض', 'Pool round', 'court', 'paving', arc(PLAZA.r, 0, 360, 40).slice(0, -1), [0, -9.6], Math.PI, { nolabel: true }),
     A('star-pool', 'حوض ستاره‌ای', 'Star pool', 'water', 'star-pool', POOL_OUTER, [0, -8.4], Math.PI, { h: 0.45 }),
     ...PATHS.filter((p) => N[p.id]).map((p) => A(p.id, N[p.id][0], N[p.id][1], 'path', 'paving', band(p.line, p.w), N[p.id][2], N[p.id][3])),
@@ -62,7 +64,7 @@ export const sitemap = {
   ].map(dated),
   paths: [
     ...PATHS.filter((p) => !N[p.id]).map((p) => ({ id: p.id, name: { fa: 'راه باغ', en: 'Garden path' }, kind: 'path', floor: 'garden', line: p.line, width: p.w })),
-    ...OUTLINE.map((a, i) => ({ id: 'wall-' + (i + 1), name: a[0] === 101 ? { fa: 'لبهٔ کوتاه کنار خیابان حافظ', en: 'Low kerb wall to the side street' } : { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: 'garden', line: [a, OUTLINE[(i + 1) % OUTLINE.length]], h: a[0] === 101 ? 0.5 : 2.4 })),
+    ...OUTLINE.map((a, i) => ({ id: 'wall-' + (i + 1), name: a[0] === 101 ? { fa: 'لبهٔ کوتاه کنار خیابان حافظ', en: 'Low kerb wall to the side street' } : { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: 'garden', line: [a, OUTLINE[(i + 1) % OUTLINE.length]], h: a[0] === 101 ? 0.5 : 2.4, ...(JUT.includes(a) ? { era: 'today' } : {}) })), { id: 'wall-1891', name: { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: 'garden', line: [JUT[0], [71, -57]], h: 3.1, era: 'complete' },
     ...STREETS.map((s) => ({ id: 'osm-' + s.id, ...(s.fa ? { name: { fa: s.fa, en: s.en } } : {}), kind: 'street', floor: 'garden', line: s.line, width: s.w })),
   ].map(dated),
   labels: [], sources: ['OpenStreetMap contributors, ODbL 1.0 (outline, streets)', 'places/bagh-e-nazar/NOTES.md (plan from the aerial view)'],

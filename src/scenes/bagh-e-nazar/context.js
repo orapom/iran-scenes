@@ -5,6 +5,7 @@ import { CanvasTexture, Color, DataTexture, LinearFilter, MeshLambertMaterial, R
 import { noise2, fbm, rng } from '../../tex.js';
 import { TREES } from './plan-trees.js';
 import { turf } from './turf.js';
+import { PLANTERS } from './layout.js';
 
 export const MAP = { x0: -112, z0: -128, w: 256, h: 288 };       // the plan the light map covers, metres
 const made = new WeakMap();
@@ -12,7 +13,7 @@ export function shared(ctx) {
   const k = ctx.scene || ctx; if (made.has(k)) return made.get(k);
   const phone = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
   const S = {
-    phone, era: ctx.era || 'today', still: !!ctx.STILL, renderer: ctx.renderer, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
+    phone, era: ctx.era || 'today', still: !!ctx.STILL, renderer: ctx.renderer, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [], crownNo: 0,
     U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uTurf: { value: turf() }, uWind: { value: ctx.STILL ? 0 : 1 }, uPale: { value: ctx.era === 'complete' ? 0.7 : 0 } },
   };
   S.U.uNoise.value = noise(); S.plan = document.createElement('canvas'); S.plan.width = 512; S.plan.height = 576; S.planTex = new CanvasTexture(S.plan); S.planTex.flipY = false; S.planTex.minFilter = LinearFilter; S.planTex.generateMipmaps = false; S.U.uPlan.value = S.planTex;
@@ -32,7 +33,9 @@ function drawPlan(S) {
 function bareMap(S, g) {
   const W = S.plan.width, H = S.plan.height, k = W / MAP.w, B = S.bare = new Uint8ClampedArray(W * H), old = S.era === 'complete';
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = i / k + MAP.x0, z = j / k + MAP.z0, n = Math.sin(x * 0.21 + 1.7 * Math.sin(z * 0.13)) * Math.sin(z * 0.19 - 1.1 * Math.sin(x * 0.11 + 2)) + 0.5 * Math.sin(x * 0.63 + z * 0.41) * Math.sin(z * 0.57 - x * 0.29); B[j * W + i] = Math.max(0, n - (old ? 0.75 : 0.45)) * 190; }
-  S.crowns.forEach((c, q) => { const w = old ? 0.35 : [0.95, 0.3, 0.75, 0.15, 1, 0.5][(q * 7) % 6], R = c.r * (old ? 0.55 : 0.95), i0 = Math.max(0, Math.floor((c.x - R - MAP.x0) * k)), i1 = Math.min(W - 1, (c.x + R - MAP.x0) * k), j1 = Math.min(H - 1, (c.z + R - MAP.z0) * k); for (let j = Math.max(0, Math.floor((c.z - R - MAP.z0) * k)); j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(i / k + MAP.x0 - c.x, j / k + MAP.z0 - c.z) / R; if (d < 1) B[j * W + i] += 255 * w * (1 - d * d) * (1 - d * d); } });
+  S.crowns.forEach((c, q) => { const w = old ? 0.35 : [0.95, 0.3, 0.75, 0.15, 1, 0.5][((c.n ?? q) * 7) % 6], R = c.r * (old ? 0.55 : 0.95), i0 = Math.max(0, Math.floor((c.x - R - MAP.x0) * k)), i1 = Math.min(W - 1, (c.x + R - MAP.x0) * k), j1 = Math.min(H - 1, (c.z + R - MAP.z0) * k); for (let j = Math.max(0, Math.floor((c.z - R - MAP.z0) * k)); j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(i / k + MAP.x0 - c.x, j / k + MAP.z0 - c.z) / R; if (d < 1) B[j * W + i] += 255 * w * (1 - d * d) * (1 - d * d); } });
+  // dusty trodden ground all round the ring beds, where people sit (spring-00)
+  if (!old) for (const p of PLANTERS) { const R = p.R + 2.0; for (let j = Math.floor((p.z - R - MAP.z0) * k); j <= (p.z + R - MAP.z0) * k; j++) for (let i = Math.floor((p.x - R - MAP.x0) * k); i <= (p.x + R - MAP.x0) * k; i++) { const x = i / k + MAP.x0, z = j / k + MAP.z0, d = (R - Math.hypot(x - p.x, z - p.z) + 0.5 * Math.sin(x * 1.7) * Math.sin(z * 1.9)) / 1.7; if (d > 0) B[j * W + i] = Math.max(B[j * W + i], 235 * Math.min(1, d)); } }
   const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), im = q.createImageData(W, H); for (let i = 0; i < B.length; i++) { im.data[i * 4 + 2] = B[i]; im.data[i * 4 + 3] = 255; } q.putImageData(im, 0, 0); g.globalCompositeOperation = 'lighter'; g.drawImage(c, 0, 0);
 }
 export const bareAt = (S, x, z) => { const k = S.plan.width / MAP.w, i = Math.round((x - MAP.x0) * k), j = Math.round((z - MAP.z0) * k); return S.bare && i >= 0 && j >= 0 && i < S.plan.width && j < S.plan.height ? S.bare[j * S.plan.width + i] / 255 : 0; };

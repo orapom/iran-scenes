@@ -6,7 +6,12 @@ export const LAWN_NOW = -0.26;                   // today's lawns, behind their 
 export const SUNK = { x0: 23, x1: 38.4, z0: -69.5, z1: -63.5 };   // the bare bed on the right of the path before the building (commons-04, -05)
 // the wall line: OpenStreetMap's outline, but on the north-west the wall itself as the aerial shows it (its pale top and its shadow): two
 // lines, the northern one 6 m further out, joined by a step at z 12.5
-export const OUTLINE = [[-86, -91], [-78.6, 12.5], [-72.6, 12.5], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124], [71, -57], [101, -60], [97.5, -91]];
+// on the south-east two houses and a low-walled yard stand 4 to 6 m inside the straight line between z -1.8 and -24.3 (aerial: roof edges and shadows,
+// NOTES.md, "The south-east side, measured"); in 1891 the wall is taken to have run straight (D)
+export const JUT = [[74.8, -1.8], [68.7, -1.8], [68.6, -8.2], [71.3, -8.2], [70.2, -24.3], [73.26, -24.3]];
+const WEST = [[-86, -91], [-78.6, 12.5], [-72.6, 12.5], [-63.5, 131], [-72, 146], [77, 133], [83.5, 124]], EAST = [[71, -57], [101, -60], [97.5, -91]];
+export const OUTLINE = [...WEST, ...JUT, ...EAST], OUTLINE_1891 = [...WEST, ...EAST];
+export const outlineOf = (era) => (era === 'complete' ? OUTLINE_1891 : OUTLINE);
 export const STREET_Z = -91;                     // the front on the street
 const lerp = (a, b, t) => a + (b - a) * t;
 // centre line of the main avenue: straight to the pool, a slight turn after it
@@ -70,6 +75,9 @@ export const PLAY = { x: 20.4, z: 108.6, turn: 0.061, x0: -5.15, x1: 5.15, z0: -
 export const playAt = (a, b) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn); return [PLAY.x + a * c + b * s, PLAY.z - a * s + b * c]; };
 const inPlay = (x, z, m) => { const c = Math.cos(PLAY.turn), s = Math.sin(PLAY.turn), X = x - PLAY.x, Z = z - PLAY.z, a = X * c - Z * s, b = X * s + Z * c, r = PLAY.rim; return a > r[0] - m && a < r[1] + m && b > r[2] - m && b < r[3] + m; };
 export const BARE = { x0: 27, x1: 65, z0: 98, z1: 129 };
+// pale trodden earth of today beside it (aerial): the south corner round one big round tree; the yard before the low wall on the south-east, with the
+// worn way that leads to it
+export const EARTH = { corner: [[56, 108], [63, 112], [70, 115.6], [76, 116.6], [79.5, 119], [84, 124], [77, 134], [54, 136]], yard: [[75.6, 5], [70, 4.7], [67.2, 3.6], [66.4, -0.6], [62.6, -4.6], [63.4, -6.7], [66.4, -5.4], [68.8, -1.6], [75.6, -1.6]] };
 // the east corner, in a frame of its own (NOTES.md, "The statue's pool, solved"): the origin on the painted wall's face, x into the wall
 // (south-west, 2.7 degrees off the garden's axis), z along it to the right of one who looks at it (north-west)
 export const CORNER = { x: 86.6, z: -60.75, lean: 0.047 };
@@ -99,6 +107,11 @@ export function inside(x, z, poly) {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > z) !== (poly[j][1] > z) && x < (poly[j][0] - poly[i][0]) * (z - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c;
   return c;
+}
+// how bare the ground is there, 0..1, its edge a metre or two wide and uneven
+export function earthAt(x, z) {
+  let k = 0; if (!(x > 52 && z > 105) && !(x > 60 && z > -9 && z < 8)) return 0;
+  for (const P of [EARTH.corner, EARTH.yard]) { const d = distToLine(x, z, [...P, P[0]]) * (inside(x, z, P) ? 1 : -1) + 0.5 * Math.sin(x * 1.3 + z * 0.7) * Math.sin(z * 1.1 - x * 0.4); k = Math.max(k, Math.min(1, Math.max(0, 0.5 + d / 1.8))); } return k;
 }
 const box = (x, z, b, m = 0) => x > b.x0 - m && x < b.x1 + m && z > b.z0 - m && z < b.z1 + m;
 export const inBed = (x, z, m = 0) => { const r = Math.hypot(x, z), a = Math.atan2(x, z) * 57.2958; return BEDS.find((b) => r > b.r0 - m && r < b.r1 + m && a > b.a0 && a < b.a1); };

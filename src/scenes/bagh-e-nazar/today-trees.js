@@ -1,7 +1,7 @@
 // Changes to the list of today's trees (plan-trees.js) that came with the building, the openings and the true line of the north-west wall:
 // none stands on paving or in a house any more; those seen in commons-04 and -05 before the building; the strip along the north-west wall; the
 // setting of the statue's pool (shapur-1, -3, -4); the neighbours' and the street's trees within some 40 m (aerial view). Species outside the wall: D.
-import { BLOCKS, PATHS, YARDS, avenueX, corner, crossZ, distToLine, inPool, toCorner } from './layout.js';
+import { BLOCKS, EARTH, OUTLINE, PATHS, YARDS, avenueX, corner, crossZ, distToLine, inPool, inside, toCorner } from './layout.js';
 
 const path = PATHS.find((p) => p.id === 'building-path'), court = PATHS.find((p) => p.id === 'corner-path');
 // species, x, z, size, form (its place in the species' kinds)
@@ -21,6 +21,8 @@ const ADD = [
   ['e', -24.5, 53.8, 0.98, 1], ['c', -54, 57.2, 0.95, 2],
   // either side of the way on to the street, their crowns reaching over it (commons-04; places D)
   ['b', 63.6, -66.6, 0.95, 1], ['b', 70.2, -66.4, 0.9, 0], ['b', 65.8, -81.6, 0.9, 2], ['b', 73.5, -82.4, 0.95, 1], ['b', 82.5, -82.8, 0.9, 0],
+  // the south corner: one big round dark crown on bare earth, two small ones (aerial)
+  ['b', 66.3, 123.3, 1.3, 0, 1.15, true], ['k', 55, 123.7, 0.95, 1, 1, true], ['k', 71.3, 115.5, 1.05, 0, 1, true],
   // the neighbours' yards: north-west
   ['b', -80, 34.2, 1.45, 1], ['b', -74.5, 25.2, 0.7, 2], ['k', -72.8, 58, 1.3, 0], ['k', -71.6, 65, 1.4, 1], ['b', -72.5, 106.5, 1, 1], ['b', -75.5, 117, 1.15, 2], ['b', -78, 127, 0.95, 1], ['k', -69.4, 113.5, 1.3, 0], ['b', -69.5, 123.5, 1.1, 2],
   // south-east
@@ -42,9 +44,11 @@ export function todays(TREES) {
     T[k] = [];
     L.forEach((o, j) => {
       const t = beside(o); if (taken(t)) return;
+      // what stood where the houses jut in, on the bare yard or on the corner's earth is gone or steps aside
+      if (t.x > 52 && (inside(t.x, t.z, EARTH.yard) || (t.z > 116.5 && inside(t.x, t.z, EARTH.corner)))) return; if (t.x > 66.6 && t.z > -26 && t.z < 0) { if (!inside(t.x, t.z, OUTLINE)) return; t.x = 66.6 - (t.x - 66.6) * 0.3; }
       if (Object.values(BLOCKS).some((b) => within(t, b, 1.1)) || YARDS.some((b) => within(t, b, 0.7)) || inPool(t.x, t.z, 2) || distToLine(t.x, t.z < -71 && distToLine(t.x, t.z, path.line) < 2.75 ? -73.8 : t.z, court.line) < 3.5 || (t.x > 72 && t.z > -81.5 && t.z < -56) || toCorner(t.x, t.z)[0] > -3 && t.x > 71 && t.z < -57 || (t.x > 26 && t.x < 60 && t.z < -71.5 && t.z > -80)) return;
       const q = { ...t, kind: k === 'c' || k === 'd' ? undefined : j }; if (distToLine(t.x, t.z, path.line) < 2.75) q.z = -71 + (t.z < -71 ? -2.8 : 2.8); if (k === 'c') q.j = j; if (Math.hypot(q.x + 24.5, q.z - 53.8) < 3.4 || !back(k, q)) return; T[k].push(q);
     });
   }
-  for (const [k, x, z, s, kind, w] of ADD) T[k].push({ x, z, s, kind, w, own: true }); return T;
+  for (const [k, x, z, s, kind, w, late] of ADD) T[k].push({ x, z, s, kind, w, late, own: true }); return T;
 }

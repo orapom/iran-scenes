@@ -42,6 +42,24 @@ south-west: within the picture's own error, so the arc is drawn about the pool (
 **Streets:** the asphalt of Bagh-e Nazar street lies at u 92 to 100 from v 20 to 95 (B): OpenStreetMap's line comes 4 m too near at the east corner. North Hafez street beside the garden runs (113.8, -81.8), (118.6, -60), (125.6, -21) in the scene's x and z (B): OpenStreetMap has it 10 to 12 m farther in, across the garden's own corner. Both are
 moved in `streets.js`; the garden's edge was right, the street was wrong. Between the kerb and the asphalt lies a dusty pavement with trees.
 
+## The south-east side and the south corner, measured (23 Dec 2026, B: aerial at 30 px to the metre; u, v)
+| Thing | Seen | Built |
+|---|---|---|
+| Low wall | its shadow v 68.2 (0.6 m wide), u 1.8..8.2 | v 68.7, 1.3 m high (D: the garden wall's shadow is 1.1 m wide) |
+| Two houses behind it | pale roof edges: v 71.3 at u 8.2..15.5, v 70.3 to 70.6 at u 15.5..24.3; shadows 3 and 4.3 m wide | 4.4 and 5.3 m high (D): from the place of shapur-4 the painted wall hides what is under 5.7 m there, and none is seen |
+| Dark lane between houses | u 24.3..27, v 70..88 | left as open ground outside the wall |
+| Wall north and south of them | shadow v 75.3 at u -10..1; roofs and walls to v 73..75 at u 28..37 | the straight line as before, within a metre |
+| Pale bare yard | u -4.5..1.5, v 67.3..74.7; a worn way from it to (5.7, 63) | the same |
+| South corner | bare pale earth; one round dark crown 11 m wide at (-123.3, 66.3), a small one at (-123.7, 55), another at (-115.5, 71.3); wood begins at u -112 to -117 | the same; which species: D |
+In 1891 the wall is drawn straight there (D).
+
+## The bed north-west of the pool: its far end (23 Dec 2026)
+In the aerial it ends at u -5.8, v -8.4 to -7.8, but there a tree's crown begins that hides what follows. In commons-30 both beds behind the pool are seen to their ends: 196 and 180 px (of 1280) from the axis; with the lens from the raised basin's width (2.6 m = 162 px at 19 m: 1184 px) that is 25 to 27 degrees from the axis on both sides.
+So the far end stays at -25 degrees (C); the near one at -149 (B, C).
+
+## Pink slabs on the plaza (23 Dec 2026, commons-30, -28)
+About one sunlit slab in six is pinker than the rest, but hardly: (red - green) / brightness is 0.045 to 0.055 against 0.025 to 0.03. The share is kept, the colour paled to that.
+
 ## The ground today (23 Dec 2026)
 Lawns 0.26 m under the paths (C, commons-04, -20, -21: 0.2 to 0.4), long blades of some 10 to 20 cm lying over one another, bright green, worn to earth in rounds of 1 to 2 m under some of the trees (commons-20). Before the building the bed on the right of the path, from about x 23 to the crossing path at x 38.4, lies 0.36 m lower, bare soil and
 leaves, grass farther in; in it a big dark stem beside the lamp, 8.3 m from the camera, at about (33.7, -68), and a small orange at (31.2, -67.5) (C, from commons-05 with its solved camera; ± 0.7). Slab joints on the plaza: 6 mm, 10 to 20 % darker than the slab (commons-30).
@@ -202,9 +220,15 @@ Where along the avenue is not known (put at x -24.5, D).
 Metres to the right of the wall's middle, and up: top 2.68, from 4.1 on 3.2. King -10..-8.8; bridge -14..-10.2 with arches at -13.5, -12.75, -12, -11.3; colonnade -8.4; domed ruin -7; stones from -8.3 to 1.3, their top edge from 1.0 up to 2.1 at -3 and down again; small stone house -5.0;
 dark mouths -3.9, -1.9, -0.55, 0.6; one broad pale hill behind them, 2.45 high; boulders on its crest; columns 1.64 and 2.5, 2.47 high; second hill from 3.5; frame 5.07..9.35, black field 5.27..9.2, 0.45 to 2.8. Stones angular, mostly 8 to 18 cm. What lies left of -14 is outside the photos (D).
 
+**Stones, measured again (23 Dec 2026, shapur-4 at 3024 px):** rounded, not angular, lying flat: 5 to 8 cm long at the left end and in the middle, 8 to 10 by the small house, up to 13 beside the statue, joints of a few millimetres; the small house (0.46 m over its jambs) is about five stones wide. Counted as light spots at 1 cm to the point, a piece of the photo beside the same piece of the scene. Greys, creams, few of rust. A sandy rise lies between the pale
+hill and the bank from -6.7 to -4.5, with dark hollows in the slope above it; a small dark hole at -5.8; the mouth at -3.9 is round-topped. The king's crown: squared blocks with broken upper edges, a dark one on the left, a pale one on the right, a gap between.
+
 ## The relief on the black panel (C, shapur-4 laid flat)
 Traced again at 480 px to the metre (the original file has 3024 px): 38 % of the field is covered, the figures stand 1.5 to 1.9 m high. What was new: the groom wears a cloak and a belted, pleated tunic; the rider's far hand holds the reins, the near one lies at the belt; the kneeling one has sash ends and a sheath; the bearded one lays his bare arm on
 that one's shoulder; the third wears a peaked cap and a cloak gathered on the breast, a sword hanging straight. The depth, 5 to 8 cm, is the brief's; the photos only show that edges cast shadows.
+
+**Width (23 Dec 2026):** on the photo the group begins 11 % of the black field's width from its left edge and ends 5 % from its right, at the feet: 84 % (a review had judged about 90). As first traced it filled 79 %; stretched by a twentieth. Tones, 10th / 50th / 90th hundredth of the figures' brightness: photo 12 / 49 / 119, first version 1 / 83 / 126: so most of
+the stone is dark brown and only the backs of folds are pale. Depth 2 cm at the rims to 8 cm on bodies: D.
 
 ### Read earlier (shapur-1 enlarged ten times)
 Figures fill about 85 % of the black field's height. From the left: a man at the horse's flank in a knee-long tunic, his arm laid on it; a rider with a great ribbed globe on his crown, pleated ribbons
@@ -216,6 +240,9 @@ Faces, dress in small and what the tree hides at the right edge cannot be made o
 1009 px = 1 m, soles at y 3120, middle at x 1448. Globe 0.32 m across, its middle at 2.42 m, fluted only low down, an iron ring on top; crown band 2.19 to 2.26 m, 0.25 m wide, four stepped battlements leaning out, their tips 0.37 m apart, chipped; the head stands 3 cm to the onlooker's left; eyes at 2.147 m, 0.10 m apart,
 blank, heavy lidded; moustache drawn out; beard of small round curls in rows, a tuft down to 1.88 m. Hair: to each side three or four waved locks of several strands, to 0.33 and 0.345 m from the middle, each rolled up in a knob. Shoulders 0.78 m, elbows 0.83 m; waist 0.42 m at 1.41 m; strap from (-0.12, 1.84) to (0.08, 1.50); second belt with a knot at
 (0.13, 1.30), two ribbed tabs, two ribbed ends; tunic's hem at 1.01 m; legs 0.23 m each, nearly touching; sheath to 0.25 m. Depths are guesses from the shading (D). Paint: cream, peeled to dark grey on breast, strap and shoulders; the globe greyer.
+
+**Hair and paint, measured again (23 Dec 2026, shapur-2 at 3024 px):** the hair reaches from 0.327 m left to 0.345 m right of the middle (0.67 m), each side one mass of three locks that lie on one another; their ends at 2.07, 2.00, 1.94 m (left) and 2.10, 2.03, 1.96 m (right); the lowest rests on the shoulder, which is 1.92 to 1.93 m high there and 1.865 at x 0.385. Battlements lean out to
+0.185 m. Peeled spots (x, y in metres): (-0.31, 1.78), (-0.14, 1.77), (0.21, 1.83), (0.11, 1.80), (-0.01, 1.78), (0.01, 1.51), (0.03, 1.04), (-0.33, 1.37), and the lower half of the strap: some 5 % of breast and shoulders by eye, not 10 to 15; five smaller spots are added (D). Grey above 1.73 m, yellower from there to 1.55.
 
 ## Twigs
 How the models in `foliage/twigs.js` are measured. C: read on the photos named; D: common knowledge of the species, not measured here.
@@ -278,7 +305,8 @@ through the trunks: a yellow winding slide, blue posts, a slide of red and blue 
 | | long shed, and a lower part between it and the wall | x -90.2..-76.4, z 45.2..50.6; to x -71.4 |
 | | open-topped tank or roofless room with a broad pale rim, dark inside | x -83..-76.8, z 52.6..61.2 |
 | | a low bank or wall in a long bend; a low row of huts; a grove at the wall | (-96,88) to (-87,126); x -78..-75, z 83..104; z 104..130 |
-| South-east | yards and low houses back to back with the garden, walls and roofs as in `neighbours.js`; trees in three yards | x 73..100, z -57..118 |
+| South-east | two houses and a low-walled yard that stand inside the garden's straight line: see "The south-east side" | x 68.7..84.6, z -24.3..-1.9 |
+| | yards and low houses back to back with the garden, walls and roofs as in `neighbours.js`; trees in three yards | x 73..100, z -57..118 |
 | Street | seven trees on its far pavement; pale cars at (18,-98), (42,-94), (84,-94) | z -104..-107 |
 | South-west | houses beyond x 32 at the wall, else open ground | z over 134 |
 Not checked: beyond v = 100 and u = -140 the aerial picture at hand ends.

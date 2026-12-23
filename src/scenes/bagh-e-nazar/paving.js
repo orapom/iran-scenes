@@ -15,7 +15,7 @@ export function slabs(S, pat, { wet = false } = {}) {
   const t = slab(pat); t.repeat.setScalar(pat === 'fan' ? 1.25 : 2); const n = pat === 'fan' ? '2.5' : '2.0'; return dress(S, new MeshLambertMaterial({ map: t, bumpMap: t, bumpScale: pat === 'square' ? 0.6 : 1.1, polygonOffset: true, polygonOffsetFactor: pat === 'square' ? -2 : -1, polygonOffsetUnits: -1, vertexColors: true }), { key: 'slab-' + pat + wet, map: `
     { vec2 id = floor(vUv2 * ${n}); float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.5), h2 = fract(sin(dot(id, vec2(39.3, 11.1))) * 24634.6), blk = fract(sin(dot(floor(id / vec2(3.0, 2.0)), vec2(7.1, 157.3))) * 1753.1);
       float edge = step(vColor.r, abs(id.x + 0.5) * 0.2 / ${n}) * step(vColor.r, 0.98);
-      vec3 grey = mix(vec3(0.62, 0.59, 0.51), vec3(0.74, 0.70, 0.61), h), pink = mix(vec3(0.60, 0.445, 0.42), vec3(0.70, 0.55, 0.515), h2);
+      vec3 grey = mix(vec3(0.62, 0.59, 0.51), vec3(0.74, 0.70, 0.61), h), pink = ${pat === 'square' ? 'grey * mix(vec3(1.0, 0.92, 0.955), vec3(0.95, 0.85, 0.885), step(0.86, h2))' : 'mix(vec3(0.60, 0.445, 0.42), vec3(0.70, 0.55, 0.515), h2)'};   // on the plaza faded: about one slab in six, hardly pinker than the rest (measured on commons-30)
       float isPink = max(edge, ${pat === 'fan' ? 'step(0.95, blk) * step(0.4, h2)' : 'max(step(0.9, blk) * step(0.35, h2), step(0.88, h))'});
       vec4 n = texture2D(uNoise, vWp.xz * 0.13), n2 = texture2D(uNoise, vWp.xz * 1.1);
       vec3 col = mix(grey, pink, isPink) * (0.8 + 0.3 * n.r + 0.18 * n2.g); col = mix(col, vec3(0.36, 0.32, 0.255), smoothstep(0.55, 0.85, n.b + (n2.r - 0.5) * 0.5) * 0.5);

@@ -15,7 +15,7 @@ import { build as grass } from './bagh-e-nazar/grass.js';
 import { build as mountains } from './bagh-e-nazar/mountains.js';
 import { today, complete } from './bagh-e-nazar/states.js';
 import { people, birds } from './bagh-e-nazar/life.js';
-import { OUTLINE } from './bagh-e-nazar/layout.js';
+import { outlineOf } from './bagh-e-nazar/layout.js';
 
 const HEADING = 232;                                             // the set view looks south-west down the avenue
 
@@ -43,7 +43,7 @@ function build(ctx) {
     sky: { heading: HEADING, light: sun, bortle: old ? 2 : 5, cloudFloor: 9 },
     flock: { yMin: 20, yMax: 40, zMin: 60, zMax: 120 },
     explore: {
-      bounds: OUTLINE.map(([x, z]) => [x * 0.985, z * 0.99]), ground: [G.userData.floor, ...st.floors], solids: () => st.solids, posts: [...F.posts.filter(([x, z]) => Math.abs(x) < 110 && Math.abs(z - 27) < 125), ...st.posts],
+      bounds: outlineOf(S.era).map(([x, z]) => [x * 0.985, z * 0.99]), ground: [G.userData.floor, ...st.floors], solids: () => st.solids, posts: [...F.posts.filter(([x, z]) => Math.abs(x) < 110 && Math.abs(z - 27) < 125), ...st.posts],
       eye: 1.6, step: 0.42, head: 1.9, radius: 0.3, cell: 0.15, fly: { maxY: 90, up: 16 },
     },
     update(t, dt, camera) {

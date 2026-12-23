@@ -8,7 +8,7 @@ import { shared, matt, dress } from './context.js';
 import { Mould, resample } from './geom.js';
 import { cobble } from './tex.js';
 import { lanterns } from './lantern.js';
-import { CROSS, HOUSE_PATH, LAWN, MANSION, OUTLINE, PATHS } from './layout.js';
+import { CROSS, HOUSE_PATH, LAWN, MANSION, OUTLINE_1891 as OUTLINE, PATHS } from './layout.js';
 
 export const meta = {
   id: 'bagh-e-nazar/old-garden', name: { fa: 'خیابان‌ها و دیوار باغ در ۱۲۷۰', en: 'Avenues and wall of 1891' }, kind: 'building-part', place: 'bagh-e-nazar', made: 'code',

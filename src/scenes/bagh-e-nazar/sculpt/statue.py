@@ -21,12 +21,12 @@ def body(p):
     # the tunic's skirt to y 1.01, a sharp hem; shallow upright folds
     r = length(x - .008, z / .72); R = .232 + .036 * step(1.42, 1.05, y); a = np.arctan2(z / .72, x - .008); t = (r - R) * .78 + .0045 * S(a * 11 + 2 * S(y * 6)) * step(1.42, 1.1, y) + .0028 * S(a * 23 + y * 8); d = smin(d, smax(t, np.maximum(1.008 + .004 * S(a * 9) - y, y - 1.44), .008), .01)
     # trunk, breast, shoulders sloping from the neck
-    b = flat(p, (.01, 1.4, .0), (.0, 1.64, .008), .212, .235, .74); b = smin(b, ell(p, (.0, 1.67, .008), (.272, .19, .178)), .06)
-    for s in (-1, 1): b = smin(b, ell(p, (s * .122, 1.7, .092), (.125, .1, .072)), .05); b = smin(b, ell(p, (s * .272, 1.755, -.004), (.125, .108, .114)), .07); b = smin(b, cone(p, (s * .06, 1.875, -.02), (s * .25, 1.805, -.01), .06, .065), .05)
+    b = flat(p, (.01, 1.4, .0), (.0, 1.64, .008),   .212, .235, .68); b = smin(b, ell(p, (.0, 1.68, .002), (.272, .19, .150)), .06)
+    for s in (-1, 1): b = smin(b, ell(p, (s * .125, 1.71, .072), (.125, .095, .066)), .05); b = smin(b, ell(p, (s * .277, 1.79, -.004), (.122, .116, .112)), .07); b = smin(b, cone(p, (s * .06, 1.922, -.022), (s * .275, 1.856, -.01), .05, .062), .05)
     b = smin(b, cone(p, (-.02, 1.8, -.012), (-.028, 2.0, .0), .108, .09), .045); b = b + .005 * S(y * 41 + 2.1 * S(x * 12)) * step(1.62, 1.44, y) * step(1.36, 1.42, y) + .0045 * S(x * 38 + 1.5 * S(y * 13)) * step(1.5, 1.6, y) * step(1.76, 1.66, y); d = smin(d, b, .035)
     # the arms in sleeves with slanting creases; hands
     w = .0022 * S(y * 62 + x * 45 + 2 * S(x * 21)) + .0014 * S(y * 115 - x * 60)
-    L = smin(cone(p, (-.318, 1.755, -.005), (-.352, 1.5, -.03), .093, .079), cone(p, (-.352, 1.5, -.03), (-.262, 1.362, .098), .079, .058), .03) + w; Rr = smin(cone(p, (.322, 1.755, -.005), (.345, 1.53, .0), .095, .08), cone(p, (.345, 1.53, 0), (.318, 1.41, .135), .08, .06), .03) + w
+    L = smin(cone(p, (-.318, 1.775, -.005), (-.352, 1.5, -.03), .093, .079), cone(p, (-.352, 1.5, -.03), (-.262, 1.362, .098), .079, .058), .03) + w; Rr = smin(cone(p, (.322, 1.775, -.005), (.345, 1.53, .0), .095, .08), cone(p, (.345, 1.53, 0), (.318, 1.41, .135), .08, .06), .03) + w
     d = smin(smin(d, L, .035), Rr, .035)
     h = smin(ell(p, (-.232, 1.33, .15), (.056, .062, .036), ('z', .5)), cone(p, (-.262, 1.362, .11), (-.235, 1.335, .145), .046, .04), .02)
     for i in range(4): x0, y0 = -.225 + i * .003, 1.352 - i * .026; h = smin(h, path(p, [((x0, y0, .172), .0165), ((x0 + .05, y0 - .024, .188), .0155), ((x0 + .092 - i * .006, y0 - .056, .18), .0135)], .008), .006)
@@ -63,21 +63,24 @@ def head(p):
     bd = np.where(y > 2.085, bd + (y - 2.085) * .5, bd); tip = smin(cone(p, (0, 1.95, .108), (0, 1.905, .122), .034, .04), ell(p, (0, 1.892, .124), (.047, .02, .036)), .008) + .0024 * S(x * 330 + S(y * 60)); lob = np.abs(((x + .06) / .0165) % 1 - .5) * .0165; tip = smin(tip, length(lob, y - 1.886, np.maximum(np.abs(z - .124) - .03, 0) + np.maximum(np.abs(x) - .04, 0) * 3) - .0085, .003)
     h = smin(h, smin(bd, tip, .01), .006); h = smax(h, -ell(p, (0, 2.036, .148), (.034, .0035, .014)), .003); h = smin(h, ell(p, (0, 2.029, .126), (.026, .0088, .013)), .003); h = smin(h, ell(q, (.01, 2.043, .131), (.017, .0055, .01)), .002)
     m = path(q, [((.003, 2.066, .147), .0125), ((.034, 2.058, .138), .0115), ((.064, 2.05, .114), .0092), ((.092, 2.056, .082), .0045)], .006) - .0013 * S(A * 300 + y * 380); h = smin(h, m, .003)
-    # the hair: on each side three thick locks that spring from under the crown, wave down and out, each of three strands, each rolled up in a big knob
-    for sd, far in ((-1, .297), (1, .345)):
-        xs = x0 * sd; t = np.clip((xs - .085) / (far - .085), 0, 1); H = None
+    # the hair: on each side one compact mass of three thick locks that springs from the temple, falls and lies out over the shoulder, waved in step; every lock of
+    # four strands, its end rolled in. From 0.327 m left of the middle to 0.345 m right of it; the lowest lock rests on the shoulder (shapur-2)
+    for sd, far, ends in ((-1, .272, (2.066, 1.999, 1.934)), (1, .347, (2.100, 2.032, 1.964))):
+        xs = x0 * sd; t = np.clip((xs - .08) / (far - .08), 0, 1); H = None; over = np.maximum(.08 - xs, 0) + np.maximum(xs - far, 0)
+        mid_ = 2.09 + (ends[1] - 2.09) * t ** .55; H = np.maximum(length(over, z0 + .042) - .032, np.abs(y - mid_) - .083 + .012 * t)
         for i in range(3):
-            top = 2.176 - i * .042; end = (2.082 if sd < 0 else 2.104) - i * .071; ph = i * .8 + sd; yy = top + (end - top) * t ** (.62 + .12 * i) + (.0105 * S(xs * 55 + ph) + .005 * S(xs * 97 + 2.3 * ph)) * step(0, .25, t); zz = -.012 + .013 * (i % 2) + .008 * S(xs * 60 + ph) - .02 * t; ex = np.maximum(.085 - xs, 0) + np.maximum(xs - far + .02, 0)
-            k = length(ex, (y - yy) * .92, (z0 - zz) * .74) - .0415; k = k - (.0042 + .0012 * S(xs * 31 + ph)) * np.cos((y - yy) * 6.283 / .0275 + .5 * S(xs * 40)) * step(.046, .026, np.abs(y - yy)); kn = length(xs - far + .012, y - end, z0 - .0); sp = np.arctan2(y - end, xs - far + .012); kk = length(kn * 1.0, 0) - .041 - .004 * S(sp * 1 + kn * 0 + length(xs - far + .012, y - end) * 165); back = ell((xs, y, z0), (far - .02, end, -.055), (.042, .038, .045)); k = smin(smin(k, kk, .005), back, .012); H = k if H is None else smin(H, k, .004)
+            top = 2.168 - i * .056; ph = i * .45 + sd; wave = (.0085 * S(xs * 78 + ph) + .003 * S(xs * 141 + 2 * ph)) * step(.02, .35, t); yy = top + (ends[i] - top) * t ** (.5 + .1 * i) + wave; zz = .002 + .006 * (i % 2) - .014 * t + .004 * S(xs * 60 + ph)
+            dy = y - yy; k = length(over * 1.15, dy * .95, (z0 - zz) * .62) - .0345; k = k - (.0024 + .001 * S(xs * 37 + 2 * i)) * np.cos(dy * 6.283 / .0185 + 1.1 * S(xs * 43 + 1.7 * i)) * step(.036, .02, np.abs(dy)); k = k + .0035 * np.exp(-((xs - far + .036 - .012 * np.cos(dy * 60)) / .004) ** 2)      # the turn of the rolled end
+            kn = ell((xs, y, z0), (far - .021, ends[i] + wave * .5, .006), (.036, .0335, .05)) - .0028 * S(length(xs - far + .021, dy) * 330); k = smin(k, kn, .004); H = smin(H, k, .0025)
         h = smin(h, H, .008)
     # the crown: a double band, four stepped battlements leaning out, chipped, and the great globe, fluted low down, an iron ring on top
-    r = length(x, z); a = np.arctan2(x, z) + .1; Rb = .121 + np.maximum(y - 2.245, 0) * .4; h = smin(h, np.maximum(np.abs(r - .121) - .016, np.abs(y - 2.225) - .034), .006); h = smin(h, length((r - .137), np.abs(y - 2.208) - .0) - .006, .004); h = smin(h, length(r - .137, y - 2.25) - .005, .004)
-    k4 = a / (np.pi / 2); da = np.abs(k4 - np.round(k4)) * 2; arc = da * (np.pi / 4) * .15; chip = .006 * S(a * 37 + 1.3) + .004 * S(a * 91); tp = 2.268 + np.where(arc < .031, .108, np.where(arc < .062, .072, np.where(arc < .09, .036, .0))) + chip; cr = np.maximum(np.maximum(np.abs(r - Rb) - .0155, y - tp), 2.22 - y) * .75; h = smin(h, cr, .005)
+    r = length(x, z); a = np.arctan2(x, z) + .1; Rb = .123 + np.maximum(y - 2.245, 0) * .56; h = smin(h, np.maximum(np.abs(r - .121) - .016, np.abs(y - 2.225) - .034), .006); h = smin(h, length((r - .137), np.abs(y - 2.208) - .0) - .006, .004); h = smin(h, length(r - .137, y - 2.25) - .005, .004)
+    k4 = a / (np.pi / 2); da = np.abs(k4 - np.round(k4)) * 2; arc = da * (np.pi / 4) * .15; chip = .003 * S(a * 37 + 1.3) + .002 * S(a * 91); tp = 2.268 + np.where(arc < .031, .108, np.where(arc < .062, .072, np.where(arc < .09, .036, .0))) + chip; cr = np.maximum(np.maximum(np.abs(r - Rb) - .0155, y - tp), 2.22 - y) * .75; h = smin(h, cr, .005)
     h = smin(h, cone(p, (0, 2.2, 0), (.012, 2.35, 0), .121, .127), .004)   # the globe sits closed on the crown
-    gy = y - 2.42; gr = length(x0 - .022, gy * .985, z0) - .161; gl = gr + .0048 * np.abs(S(np.arctan2(x0 - .022, z0) * 11)) ** .7 * step(.13, -.05, gy) * step(.0, .06, length(x0 - .022, z0)); h = smin(h, gl, .008); h = np.minimum(h, length(length(x0 - .024, y - 2.588) - .024, z0) - .0058)
+    gy = y - 2.42; gr = length(x0 - .022, gy * .985, z0) - .161; gl = gr + .0085 * np.abs(S(np.arctan2(x0 - .022, z0) * 11)) ** .7 * step(.07, -.06, gy) * step(.0, .06, length(x0 - .022, z0)); h = smin(h, gl, .008); h = np.minimum(h, length(length(x0 - .024, y - 2.588) - .024, z0) - .0058)
     h = smin(h, cone(p, (0, 1.84, -.012), (0, 2.02, .0), .102, .092), .03); return np.maximum(h + trowel(x0, y, z0, .0012), 1.845 - y)
 if __name__ == '__main__':
-    parts = [sdf.mesh(body, np.array([-.5, -.05, -.3]), np.array([.5, 1.96, .36]), .0062), sdf.mesh(head, np.array([-.42, 1.83, -.24]), np.array([.42, 2.64, .24]), .0036)]; print([len(t) for _, t in parts])
+    parts = [sdf.mesh(body, np.array([-.5, -.05, -.3]), np.array([.5, 2.02, .36]), .0062), sdf.mesh(head, np.array([-.42, 1.83, -.24]), np.array([.42, 2.64, .24]), .0036)]; print([len(t) for _, t in parts])
     small = sys.argv[1:] == ['small']; LV = [[], []]
     for (P, T), F, n in zip(parts, (body, head), ((22000, 2600), (34000, 3800))):
         for k, (p, t) in enumerate(pack.thin(P, T, n)):

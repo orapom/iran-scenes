@@ -145,3 +145,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:20,pass 8,8,after,whole-today,today,6,6,80,claude-opus-5-6,rebuild,code,,statue corner and painted wall lag behind the garden
 2026-12-23T07:20,pass 8,8,after,whole-1891,complete,5.5,6,65,claude-opus-5-6,rebuild,code,,ground cover unlike both prints; no inside
 2026-12-23T07:20,pass 8,8,after,whole,today,6,6,75,claude-opus-5-6,rebuild,code,59,painted wall and statue; south-east boundary
+2026-12-23T09:06,43c316c,9,before,plaza-pool,today,6.5,6.5,95,claude-opus-5-6,,code,,pink slabs far too strong beside commons-30
+2026-12-23T09:06,43c316c,9,before,orange-avenue,today,6,6.5,95,claude-opus-5-6,,code,,orange stems too thick and few
+2026-12-23T09:06,43c316c,9,before,beds,today,6.5,7,95,claude-opus-5-6,,code,,plants even in height with little bare or dry growth
+2026-12-23T09:06,43c316c,9,before,lawn-trees,today,6.5,6.5,90,claude-opus-5-6,,code,,lamp posts clean and trees of one habit
+2026-12-23T09:06,43c316c,9,before,service-building,today,6.5,6.5,85,claude-opus-5-6,,code,,three-storey block closes the path where commons-04 is open and bright
+2026-12-23T09:06,43c316c,9,before,planters-kerbs,today,5.5,6,80,claude-opus-5-6,,code,,weeds are flat dark cut-outs and grass grows up to the kerb
+2026-12-23T09:06,43c316c,9,before,playground,today,6,5.5,85,claude-opus-5-6,,code,,yellow and red-pink pieces not where the aerial shows them
+2026-12-23T09:06,43c316c,9,before,statue-pool,today,6,6.5,95,claude-opus-5-6,,code,,hair in separate knobbed strands and paint loss in the wrong places
+2026-12-23T09:06,43c316c,9,before,painted-wall,today,5.5,6,95,claude-opus-5-6,,code,,stones angular and about twice too large
+2026-12-23T09:06,43c316c,9,before,aerial,today,6,6,90,claude-opus-5-6,,code,,south-east houses missing and lawn edge in steps of a metre
+2026-12-23T09:06,43c316c,9,before,avenue-1891,complete,5.5,6,90,claude-opus-5-6,,code,,ground a stiff straw-coloured meadow
+2026-12-23T09:06,43c316c,9,before,mansion-1891,complete,6,6.5,60,claude-opus-5-6,,code,,straw meadow and few pomegranates before the house
+2026-12-23T09:06,43c316c,9,before,whole-today,today,6,6.5,90,claude-opus-5-6,,code,,foliage and painted wall look computer-made
+2026-12-23T09:06,43c316c,9,before,whole-1891,complete,5.5,6,75,claude-opus-5-6,,code,,ground cover wrong for both prints
+2026-12-23T09:06,43c316c,9,before,whole,today,6,6,85,claude-opus-5-6,,code,,south-east side missing and ground of 1891 wrong
+2026-12-23T09:06,pass 9,9,after,plaza-pool,today,6.5,7,95,claude-opus-5-6,rebuild,code,,right cypress too short and standing water is a pale film
+2026-12-23T09:06,pass 9,9,after,orange-avenue,today,6.5,7,95,claude-opus-5-6,rebuild,code,,hedge-like even crowns and stems of one dark brown
+2026-12-23T09:06,pass 9,9,after,beds,today,6.5,7,95,claude-opus-5-6,rebuild,code,,plants even in height with little bare or dry growth
+2026-12-23T09:06,pass 9,9,after,lawn-trees,today,6.5,7,90,claude-opus-5-6,rebuild,code,,lamp posts clean and trees of one habit
+2026-12-23T09:06,pass 9,9,after,service-building,today,6.5,7,85,claude-opus-5-6,rebuild,code,,near trunks and red step look plastic
+2026-12-23T09:06,pass 9,9,after,planters-kerbs,today,6,6.5,80,claude-opus-5-6,rebuild,code,,weeds are flat dark cut-outs
+2026-12-23T09:06,pass 9,9,after,playground,today,6,5.5,85,claude-opus-5-6,rebuild,code,,yellow and red-pink pieces not where the aerial shows them
+2026-12-23T09:06,pass 9,9,after,statue-pool,today,6,7,95,claude-opus-5-6,rebuild,code,,paint loss about twice the photo and figure smooth as clay
+2026-12-23T09:06,pass 9,9,after,painted-wall,today,5.5,6.5,95,claude-opus-5-6,rebuild,code,,stones are dark round beads instead of fitted cobbles
+2026-12-23T09:06,pass 9,9,after,aerial,today,6,7,95,claude-opus-5-6,rebuild,code,,car stands through the north-west wall
+2026-12-23T09:06,pass 9,9,after,avenue-1891,complete,6,6.5,90,claude-opus-5-6,rebuild,code,,near trees fork at 2 m instead of about 1 m
+2026-12-23T09:06,pass 9,9,after,mansion-1891,complete,6,7,60,claude-opus-5-6,rebuild,code,,no inside and window reveals with streaked stretched texture
+2026-12-23T09:06,pass 9,9,after,whole-today,today,6,7,92,claude-opus-5-6,rebuild,code,,foliage and painted wall look computer-made
+2026-12-23T09:06,pass 9,9,after,whole-1891,complete,6,6.5,75,claude-opus-5-6,rebuild,code,,tree forks and uniform bark
+2026-12-23T09:06,pass 9,9,after,whole,today,6,6.5,87,claude-opus-5-6,rebuild,code,82,painted wall stones and even foliage

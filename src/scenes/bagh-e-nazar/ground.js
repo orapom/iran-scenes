@@ -3,7 +3,7 @@
 // and trodden earth inside, open country outside. One sheet, coloured in the shader from the plan map and the noise.
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { shared, dress } from './context.js';
-import { BARE, LAWN, LAWN_NOW, OUTLINE, SUNK, inside, oldPath } from './layout.js';
+import { BARE, LAWN, LAWN_NOW, SUNK, distToLine, earthAt, inside, oldPath, outlineOf } from './layout.js';
 import { PLACE as BEASTS } from './beasts.js';
 
 export const meta = {
@@ -18,22 +18,25 @@ const wallBed = (x, z) => (z < -72 && z > -76.5 && x > 21 && x < 50 ? near(z, -7
 export const sunk = (x, z) => (x > SUNK.x0 - 2 && x < SUNK.x1 + 1.6 && z > SUNK.z0 - 3 && z < SUNK.z1 + 3 ? near(x, SUNK.x0, SUNK.x1, 1.5) * near(z, SUNK.z0, SUNK.z1, 2.5) : 0);
 export const heightAt = (x, z) => { if (today) return LAWN_NOW + wave(x, z) - 0.1 * wallBed(x, z) - 0.12 * sunk(x, z); const d = Math.hypot(x - BEASTS.x, z - BEASTS.z), k = Math.min(1, Math.max(0, (8 - d) / 3)); return LAWN + wave(x, z) * (1 - k) + 0.072 * k; };
 export function build(ctx) {
-  const S = shared(ctx), old = S.era === 'complete'; today = !old; const G = new Group(), nx = 150, nz = 196, g = new PlaneGeometry(196, 244, nx, nz); g.rotateX(-Math.PI / 2); g.translate(8, 0, 27.5);
+  const S = shared(ctx), old = S.era === 'complete'; today = !old; const G = new Group(), nx = 150, nz = 196, g = new PlaneGeometry(196, 244, nx, nz); g.rotateX(-Math.PI / 2); g.translate(8, 0, 27.5); const line = outlineOf(S.era), closed = [...line, line[0]];
   const p = g.attributes.position, k = new Float32Array(p.count * 3);
+  const within = new Uint8Array(p.count), wide = nx + 1; for (let i = 0; i < p.count; i++) within[i] = inside(p.getX(i), p.getZ(i), line) ? 1 : 0;
+  const edge = (i) => { for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const q = i + a * wide + b; if (q >= 0 && q < p.count && within[q] !== within[i]) return true; } return false; };
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), inn = inside(x, z, OUTLINE); p.setY(i, inn ? heightAt(x, z) : LAWN - 0.02);
+    const x = p.getX(i), z = p.getZ(i), inn = !!within[i]; p.setY(i, inn ? heightAt(x, z) : LAWN - 0.02);
     const b = Math.min(x - BARE.x0, BARE.x1 - x, z - BARE.z0 + 2, BARE.z1 + 5 - z); k[i * 3] = old ? Math.min(1, Math.max(0, 0.75 - oldPath(x, z) * 0.5)) : Math.min(1, Math.max(0, b / 4 + 0.5)); if (!old && x > 19 && x < 57 && z < -72 && z > -77) k[i * 3] = 0.62; if (!old) k[i * 3] = Math.max(k[i * 3], 0.72 * sunk(x, z) * Math.min(1, Math.max(0, (-64.5 - z) / 2)));   // the bed before the building: earth and litter (commons-05)
-    k[i * 3 + 1] = inn ? 1 : 0; k[i * 3 + 2] = 0;
+    if (!old) k[i * 3] = Math.max(k[i * 3], earthAt(x, z)); k[i * 3 + 1] = edge(i) ? Math.min(1, Math.max(0, 0.5 + (inn ? 1 : -1) * distToLine(x, z, closed) / 3)) : inn ? 1 : 0; k[i * 3 + 2] = 0;   // the distance to the wall, so that its line does not go in steps
   }
   g.setAttribute('aKind', new Float32BufferAttribute(k, 3)); g.computeVertexNormals();
   const uv = 'varying vec3 vKind;', mat = dress(S, new MeshLambertMaterial(), { key: 'ground-' + S.era, vhead: 'attribute vec3 aKind; varying vec3 vKind;', vert: 'vKind = aKind;', head: uv, map: `
     { vec2 q = vWp.xz; vec4 a = texture2D(uNoise, q * 0.011), b = texture2D(uNoise, q * 0.09), c = texture2D(uNoise, q * 0.71 + b.rg * 0.1), d = texture2D(uNoise, q * 3.3); float shade = planAt(vWp).g;
       vec4 t1 = texture2D(uTurf, q * 0.72); float bl = t1.r * (0.72 + 0.56 * b.a), dry = smoothstep(${old ? '0.3, 0.62' : '0.44, 0.74'}, a.b * 0.55 + b.r * 0.3 + t1.g * 0.22);
-      vec3 grass = ${old ? 'mix(vec3(0.205, 0.225, 0.085), vec3(0.47, 0.385, 0.205), dry)' : 'mix(vec3(0.135, 0.222, 0.055), vec3(0.285, 0.31, 0.10), dry)'} * (0.05 + 2.1 * pow(bl, 1.25)) * (0.86 + 0.28 * c.g);
+      vec3 grass = ${old ? 'mix(vec3(0.165, 0.195, 0.085), vec3(0.345, 0.305, 0.18), dry)' : 'mix(vec3(0.135, 0.222, 0.055), vec3(0.285, 0.31, 0.10), dry)'} * (0.05 + 2.1 * pow(bl, 1.25)) * (0.86 + 0.28 * c.g);
       vec3 earth = mix(vec3(0.27, 0.205, 0.135), vec3(0.42, 0.335, 0.235), b.g * 0.5 + c.r * 0.5) * (0.82 + 0.36 * d.r);
       float lf = texture2D(uLeaves, q * 1.13 + 0.2).r; vec3 litter = mix(earth * 0.72, mix(vec3(0.30, 0.205, 0.105), vec3(0.42, 0.33, 0.18), b.a) * (0.45 + 0.95 * lf), smoothstep(0.42, 0.62, lf + (c.g - 0.5) * 0.7));
       float worn = smoothstep(0.34, 0.62, planAt(vWp).b + (c.b - 0.5) * 0.55 + (d.g - 0.5) * 0.3 - bl * 0.25);
-      vec3 col = mix(grass, mix(earth, litter, smoothstep(0.35, 0.7, shade + (c.r - 0.5) * 0.7)), worn * ${old ? '0.8' : '0.92'});
+      vec3 col = mix(grass, mix(earth, litter, smoothstep(0.35, 0.7, shade + (c.r - 0.5) * 0.7)), worn * ${old ? '0.9' : '0.92'});${old ? `
+      col = mix(col, mix(earth * 0.86, litter, 0.55), 0.72 * smoothstep(0.36, 0.60, b.b * 0.6 + c.r * 0.45));   // trodden earth and old leaves between the low growth (kitlv-81838, -81839)` : ''}
       col = mix(col, earth * vec3(1.15, 1.02, 0.9), smoothstep(0.35, 0.75, vKind.x + (c.r - 0.5) * 0.7));
       col = mix(vec3(0.46, 0.385, 0.29) * (0.8 + 0.4 * b.r), col, smoothstep(0.3, 0.7, vKind.y));
       float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(q, uShadow.xy)); col *= 1.0 - far * 0.8 * smoothstep(0.1, 0.8, shade + (c.a - 0.5) * 0.5) * (1.0 - uNight);
@@ -43,7 +46,7 @@ export function build(ctx) {
   const R = [0, 118, 200, 340, 700, 1600, 3600], N = 72, P = [], I = [];
   R.forEach((r, j) => { for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; P.push(12 + Math.sin(a) * r, LAWN - 0.06 - (r > 700 ? 8 : 0), 27 + Math.cos(a) * r); } if (j) for (let i = 0; i < N; i++) { const q = (j - 1) * (N + 1) + i; I.push(q, q + N + 1, q + N + 2, q, q + N + 2, q + 1); } });
   const o = new BufferGeometry(); o.setAttribute('position', new Float32BufferAttribute(P, 3)); o.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); o.setIndex(I); o.computeVertexNormals();
-  const out = new Mesh(o, dress(S, new MeshLambertMaterial(), { key: 'plain-' + S.era, lamp: 0.6, map: `if (vWp.x > -84.0 && vWp.x < 100.0 && vWp.z > -90.0 && vWp.z < 140.0) discard; /* the garden's own sheet lies here */ { vec4 a = texture2D(uNoise, vWp.xz * 0.0021), b = texture2D(uNoise, vWp.xz * 0.021), c = texture2D(uNoise, vWp.xz * 0.3);
+  const out = new Mesh(o, dress(S, new MeshLambertMaterial(), { key: 'plain-' + S.era, lamp: 0.6, map: `if (vWp.x > -89.6 && vWp.x < 105.6 && vWp.z > -94.0 && vWp.z < 149.0) discard; /* the garden's own sheet lies here */ { vec4 a = texture2D(uNoise, vWp.xz * 0.0021), b = texture2D(uNoise, vWp.xz * 0.021), c = texture2D(uNoise, vWp.xz * 0.3);
       vec3 dust = mix(vec3(0.43, 0.36, 0.27), vec3(0.54, 0.46, 0.355), b.r) * (0.88 + 0.24 * c.r); vec3 field = mix(vec3(0.17, 0.2, 0.07), vec3(0.36, 0.3, 0.15), a.g);
       diffuseColor.rgb = mix(dust, field * (0.8 + 0.4 * b.g), ${old ? 'smoothstep(0.36, 0.66, a.r + (b.b - 0.5) * 0.2)' : 'smoothstep(0.5, 0.6, a.r) * smoothstep(300.0, 700.0, length(vWp.xz))'}); }` })); out.name = 'plain'; out.receiveShadow = false; G.add(out);
   G.userData.floor = m; G.userData.plain = out; return G;

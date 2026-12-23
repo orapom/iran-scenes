@@ -1,4 +1,4 @@
-// The painted stone king at the left of the wall (shapur-4 laid flat at 480 px to the metre): seen to the hips, turned to the right, a broad crown of three
+// The painted stone king at the left of the wall (shapur-4 laid flat at 480 px to the metre): seen to the hips, turned to the right, a broad crown of squared
 // battlements, rows of curls behind the ear, a long lock before the breast, short beard, the right arm broken off above the elbow, the hand at the belt, a
 // pleated skirt. Modelled as one body: rounded forms (in that picture's pixels) run into each other, lit from the upper left, and the light laid down in five
 // tones with brushed edges, as the painter did; no outlines. P(px, py) takes the picture's pixels to the canvas.
@@ -15,7 +15,12 @@ const FORMS = [
   [440, 880, 405, 1015, 30, 36, 40, 0.7, 'dull', 'pleat'],
   [560, 260, 560, 350, 92, 100, 20, 0.6, 'hair', ''], [650, 260, 660, 390, 60, 40, 24, 0.6, 'hair', ''], [820, 410, 838, 500, 36, 44, 30, 0.8, 'hair', 'wave'],
   [745, 290, 752, 360, 80, 66, 58, 0.95, 'stone', ''], [752, 400, 758, 432, 56, 34, 60, 0.9, 'dull', 'curl'], [800, 285, 826, 322, 13, 14, 122, 0.9, 'stone', ''], [712, 345, 712, 345, 34, 34, 100, 0.6, 'stone', ''], [700, 262, 826, 262, 12, 9, 122, 0.8, 'stone', ''],
-  [500, 215, 850, 232, 22, 20, 104, 0.9, 'hair', ''], [560, 110, 540, 180, 46, 42, 74, 0.4, 'dull', 'chip'], [610, 95, 610, 185, 52, 58, 76, 0.4, 'dull', 'chip'], [665, 95, 665, 185, 42, 50, 72, 0.4, 'dull', 'chip'], [715, 135, 715, 190, 18, 24, 60, 0.5, 'hair', ''], [772, 105, 772, 180, 44, 48, 92, 0.45, 'stone', 'chip'], [822, 110, 830, 180, 42, 46, 90, 0.45, 'stone', 'chip'], [858, 165, 852, 200, 26, 24, 84, 0.5, 'stone', 'chip'],
+  [500, 215, 850, 232, 22, 20, 104, 0.9, 'hair', ''],
+];
+// the crown's battlements: squared blocks with a broken upper edge, their corners in the same pixels; how far each stands out, its colours (shapur-4)
+const BLOCKS = [
+  [[[486, 150], [520, 128], [528, 84], [572, 70], [604, 92], [640, 72], [688, 78], [694, 150], [704, 214], [520, 218], [500, 190]], 74, 'dull'], [[[690, 170], [716, 128], [742, 132], [742, 214], [694, 214]], 58, 'hair'],
+  [[[738, 128], [752, 72], [838, 70], [848, 84], [876, 118], [880, 166], [856, 186], [838, 224], [744, 216], [732, 170]], 92, 'stone'],
 ];
 for (const [x, y, s] of [[487, 275, 20], [545, 255, 21], [610, 258, 21], [525, 316, 24], [585, 338, 23], [622, 298, 18], [470, 322, 16], [575, 290, 14], [640, 340, 17], [500, 360, 17], [815, 420, 15], [850, 450, 17], [830, 490, 18], [866, 498, 13]]) FORMS.push([x, y, x, y, s, s, x > 800 ? 62 : 96, 0.9, 'hair', 'ring']);
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -33,12 +38,19 @@ export function king(g, r, P, k) {
       const o = j * W + i, z = Z[o]; if (z < 0) { Z[o] = h; T[o] = n; } else { const e = Math.max(0, 12 - Math.abs(h - z)) / 12; if (h > z) T[o] = n; Z[o] = Math.max(h, z) + e * e * 3; }
     }
   });
+  BLOCKS.forEach(([L, dz], n) => {
+    const xs = L.map((p) => p[0]), ys = L.map((p) => p[1]);
+    for (let j = (Math.min(...ys) - Y0) / st | 0; j <= (Math.max(...ys) - Y0) / st; j++) for (let i = (Math.min(...xs) - X0) / st | 0; i <= (Math.max(...xs) - X0) / st; i++) {
+      const x = X0 + i * st, y = Y0 + j * st; let d = 99, inn = false; for (let a = 0, b = L.length - 1; a < L.length; b = a++) { const [ax, ay] = L[a], [bx, by] = L[b], ux = bx - ax, uy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy))); d = Math.min(d, Math.hypot(x - ax - ux * t, y - ay - uy * t)); if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inn = !inn; }
+      if (!inn) continue; const o = j * W + i, h = dz + Math.min(d, 11) * 1.1 - (x - xs[0]) * 0.05 + 2.4 * Math.sin(x * 0.043 + 2 * Math.sin(y * 0.037)) * Math.sin(y * 0.05 + 1) + 0.9 * Math.sin(x * 0.11 + 3 * Math.sin(y * 0.06)) * Math.sin(y * 0.13 + x * 0.03); if (h > Z[o]) { Z[o] = h; T[o] = FORMS.length + n; }
+    }
+  });
   const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), im = q.createImageData(W, H), D = im.data, R = Object.fromEntries(Object.entries(RAMP).map(([n, v]) => [n, v.map(rgb)])), at = (i, j, z) => { const v = i < 0 || j < 0 || i >= W || j >= H ? -1 : Z[j * W + i]; return v < 0 ? z - 9 : v; };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const o = j * W + i, z = Z[o]; if (z < 0) continue; const gx = (at(i + 1, j, z) - at(i - 1, j, z)) / (2 * st), gy = (at(i, j + 1, z) - at(i, j - 1, z)) / (2 * st), l = 1 / Math.hypot(gx, gy, 1), x = X0 + i * st, y = Y0 + j * st;
     // what stands higher to the upper left throws its shade here
     let s = 0; for (const e of [5, 10, 18, 28]) { const v = at(i - e * 0.75 | 0, j - e * 0.62 | 0, -99); if (v > -99) s = Math.max(s, (v - z - e * st * 0.75) / 40); }
-    const brush = 0.05 * Math.sin(x * 0.19 + y * 0.31 + 3 * Math.sin(x * 0.043 - y * 0.061)) * Math.sin(y * 0.083 + x * 0.21) + 0.05 * (r() - 0.5), v = Math.max(0, (gx * 0.56 + gy * 0.6 + 0.58) * l) * 1.02 - Math.min(0.45, Math.max(0, s)) + 0.16 + brush, u = Math.min(3.999, Math.max(0, v * 4)), a = Math.floor(u), f = Math.min(1, Math.max(0, (u - a - 0.3) / 0.4)), K = R[FORMS[T[o]][8]];
+    const brush = 0.05 * Math.sin(x * 0.19 + y * 0.31 + 3 * Math.sin(x * 0.043 - y * 0.061)) * Math.sin(y * 0.083 + x * 0.21) + 0.05 * (r() - 0.5), v = Math.max(0, (gx * 0.56 + gy * 0.6 + 0.58) * l) * 1.02 - Math.min(0.45, Math.max(0, s)) + 0.16 + brush, u = Math.min(3.999, Math.max(0, v * 4)), a = Math.floor(u), f = Math.min(1, Math.max(0, (u - a - 0.3) / 0.4)), K = R[FORMS[T[o]]?.[8] || BLOCKS[T[o] - FORMS.length][2]];
     for (let n = 0; n < 3; n++) D[o * 4 + n] = K[a][n] + (K[a + 1][n] - K[a][n]) * f; D[o * 4 + 3] = 255;
   }
   q.putImageData(im, 0, 0); const [x0, y0] = P(X0, Y0), [x1, y1] = P(X0 + W * st, Y0 + H * st); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x0, y0, x1 - x0, y1 - y0); g.restore();

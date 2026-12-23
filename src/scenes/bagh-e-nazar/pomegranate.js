@@ -20,5 +20,5 @@ function tree(seed, lying) {
   return { lods, r: 2.4, y: 1.6, foot: 0.3 };
 }
 export const kinds = () => [tree(1001, 1), tree(1019, 2), tree(1031, 0)];
-export const looks = { leaf: { gloss: 0.05, through: 0.6, under: 0.1 }, bark: 'orange', sway: 0.12, flutter: 0.01, dist: [14, 34] };
+export const looks = { leaf: { gloss: 0.05, through: 0.6, under: 0.1 }, bark: 'orange', sway: 0.12, flutter: 0.01, dist: [9, 22] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }
