@@ -1,0 +1,31 @@
+// The square standard of the Achaemenids: a falcon with spread wings, a disc over its head and a ring in each claw, in a border of small triangles. After the
+// square plaque of blue frit found at Persepolis in 1948 (about 12 cm, National Museum of Iran, no. 2436), which is held to be a small copy of a standard.
+import { CanvasTexture, Group, SRGBColorSpace } from 'three';
+import { poles } from './pole.js';
+import { banner } from './banner.js';
+
+export const meta = {
+  id: 'shared/achaemenid-standard', name: { fa: 'درفش هخامنشی', en: 'Achaemenid standard' }, kind: 'prop', place: 'shared', made: 'code', size: { w: 0.8, d: 0.2, h: 3 }, budget: { tris: 12000, textures: 1 },
+  period: 'Achaemenid, 5th to 4th century BC', grade: 'the plaque: certain; that it copies a standard: probable; cloth, size (0.6 m) and pole: guess',
+  sources: ['the plaque: https://commons.wikimedia.org/wiki/Category:Plaque_of_Lapis-Lazuli_-_Persepolis_-_Achaemenid_-_National_Museum_of_Iran_-_Inv._number_2436', 'Encyclopaedia Iranica, Derafsh (as quoted by a search page; the article itself could not be opened)'],
+};
+// drawn after photographs of the plaque, its slant taken out; 1000 x 1000 units, y down
+const SHAPES = ['443 309 333 319 249 311 204 285 215 259 185 239 125 233 86 264 74 312 88 359 131 406 191 439 292 459 406 456', '566 304 673 307 771 324 813 306 797 267 828 245 883 254 915 284 926 331 904 383 854 421 781 449 681 462 587 451', '464 645 434 732 394 806 445 825 497 832 548 826 595 808 574 731 558 641', '412 475 362 543 304 619 264 659 224 691 258 703 295 675 322 647 328 698 377 694 415 658 439 622', '598 478 652 543 708 615 746 655 788 682 756 698 718 667 690 640 679 699 635 680 602 648 573 617', '450 296 430 376 423 481 434 583 467 645 512 659 552 645 579 576 584 469 568 295', '450 300 448 261 460 226 493 206 538 201 572 221 586 247 570 241 572 269 561 300'];
+const LINES = ['442 326 504 350 573 323', '433 358 505 381 578 354', '424 389 505 411 583 385', '425 419 505 442 583 416', '426 450 506 472 583 446', '427 480 506 502 584 477', '427 510 507 532 584 507', '428 540 507 562 582 536', '435 569 507 591 574 566', '447 598 508 620 565 595', '459 627 508 649 557 625', '429 350 332 354 234 337', '426 382 307 381 187 359', '423 412 288 409 152 384', '572 343 675 359 777 354', '580 375 702 383 824 371', '583 406 722 407 860 387', '204 285 144 237', '210 298 103 251', '214 311 80 286', '219 324 77 329', '227 341 100 376', '242 354 143 414', '813 306 861 247', '807 319 905 271', '802 332 925 310', '792 345 920 357', '783 358 885 400', '770 371 841 428', '401 404 377 456', '374 402 346 454', '346 400 315 451', '319 398 284 448', '291 396 253 445', '264 394 222 442', '609 402 634 459', '636 400 665 455', '663 397 696 452', '691 395 726 448', '718 393 757 445', '746 390 788 442', '422 752 496 769 581 751', '444 697 500 710 568 694', '487 657 472 732 457 827', '514 661 516 732 523 830', '536 653 555 731 569 818', '225 691 173 697 127 702 108 725', '225 691 146 717 117 756 111 780', '229 693 269 724 278 771 265 790', '770 688 823 694 868 697 889 721', '770 688 850 713 881 752 887 775', '767 690 728 722 720 769 734 788', '400 516 364 618', '412 553 379 642', '425 586 404 658', '363 578 340 650', '612 515 651 620', '602 552 634 640', '591 584 609 648', '652 576 676 652', '486 235 516 219 546 228', '490 239 516 248 538 234', '479 252 494 274 520 283'];
+const RINGS = [[192, 783, 244, 782, 195, 842], [807, 780, 859, 779, 805, 839], [502, 152, 554, 152, 503, 215]];   // centre, a point to the right, a point below
+let made = null;
+export function falconTexture() {
+  if (made) return made; const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), BLUE = '#2f7fa3', INK = '#12323f'; g.scale(n / 1000, n / 1000); g.fillStyle = BLUE; g.fillRect(0, 0, 1000, 1000);
+  const smooth = (s, close) => { const v = s.split(' ').map(Number), P = []; for (let i = 0; i < v.length; i += 2) P.push([v[i], v[i + 1]]); const m = P.length, at = (i) => (close ? P[(i + m) % m] : P[Math.max(0, Math.min(m - 1, i))]); g.beginPath(); g.moveTo(...P[0]); for (let i = 0; i < (close ? m : m - 1); i++) { const [a, b, d, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; g.bezierCurveTo(b[0] + (d[0] - a[0]) / 6, b[1] + (d[1] - a[1]) / 6, d[0] - (e[0] - b[0]) / 6, d[1] - (e[1] - b[1]) / 6, d[0], d[1]); } if (close) g.closePath(); };
+  g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 6; for (const s of SHAPES) { smooth(s, true); g.fillStyle = '#3a8fb2'; g.fill(); g.stroke(); } g.lineWidth = 4.5; for (const s of LINES) { smooth(s, false); g.stroke(); }
+  g.lineWidth = 9; for (const [x, y, x1, , , y2] of RINGS) { g.beginPath(); g.ellipse(x, y, x1 - x, y2 - y, 0, 0, 7); g.stroke(); }
+  // the border: small triangles, dark green and red in turn, between two fine lines; the points turn inward
+  const E = 58, N = 15; g.lineWidth = 3; g.strokeRect(E, E, 1000 - 2 * E, 1000 - 2 * E); for (let s = 0; s < 4; s++) { g.save(); g.translate(500, 500); g.rotate(s * Math.PI / 2); g.translate(-500, -500); for (let i = 0; i < N; i++) { const x = E + (1000 - 2 * E) * (i + 0.5) / N, h = (1000 - 2 * E) / N * 0.4; g.fillStyle = i % 2 ? '#7a2f22' : '#1d4a3c'; g.beginPath(); g.moveTo(x - h, 10); g.lineTo(x + h, 10); g.lineTo(x, E - 8); g.fill(); } g.restore(); }
+  made = new CanvasTexture(c); made.colorSpace = SRGBColorSpace; made.anisotropy = 8; made.userData.shared = true; return made;
+}
+// carried or set in the ground: a square cloth between two bars on a pole, at: the pole's foot
+export function achaemenidStandard(ctx, { size = 0.6, h = 2.9, at = [0, 0, 0], turn = 0, ...o } = {}) {
+  const G = new Group(), p = poles(ctx, { h, kind: 'wood', r: 0.018, finial: 'ball', finialSize: 0.03, rope: false }), b = banner(ctx, { design: { ratio: 1, look: () => ({ map: falconTexture(), back: 'same', thru: 0.2 }) }, w: size, at: [[0, h - 0.06, 0.03]], hang: 'frame', slack: 0.006, cloth: { mass: 0.3, bend: 0.4 }, rod: { r: 0.01, over: 0.03, color: '#6b4a2c', knob: true }, ...o });
+  G.add(p, b); G.position.set(...at); G.rotation.y = turn; G.userData.grips = [{ y: 1.1 }, { y: 1.5 }]; return G;
+}
+export function build(ctx) { return achaemenidStandard(ctx); }

@@ -6,6 +6,7 @@ import { DT, Sheet } from './solver.js';
 export const BANDS = [0.4, 2.6, 4.2, 6.5, 10, 16];   // m/s
 export const LONG = 96, FPS = 24;                    // 4 s
 const made = new Map();
+export const ACROSS = [0.34, 0, 0.94];   // what hangs by its upper edge is recorded in a wind that comes a little from the side
 
 export function loopsFor(spec) {
   const FRAMES = spec.frames || LONG, JOIN = FRAMES > 1 ? 20 : 0, key = JSON.stringify(spec); if (made.has(key)) return made.get(key);
@@ -14,7 +15,7 @@ export function loopsFor(spec) {
   const cpu = BANDS.map(() => null);
   const work = [];
   function* record(b) {
-    const s = new Sheet({ ...spec, seed: 3 + b * 5 }), per = 1 / FPS / DT, total = FRAMES + JOIN, rec = new Float32Array(total * n * 3), w = { speed: BANDS[b] };
+    const s = new Sheet({ ...spec, seed: 3 + b * 5 }), per = 1 / FPS / DT, total = FRAMES + JOIN, rec = new Float32Array(total * n * 3), w = { speed: BANDS[b], ...(spec.hang === 'pole' ? {} : { dir: ACROSS }) };
     for (let i = 0; i < (spec.over ? 300 : b ? 150 : 420); i++) { s.step(w); if (i % 8 === 7) yield; }   // it settles first; a limp cloth takes longer to fall
     let k = 0, at = 0;
     for (let f = 0; f < total; f++) { while (at < f * per - 1e-6) { s.step(w); at++; } for (let i = 0; i < n; i++) { rec[k++] = s.X[i]; rec[k++] = s.Y[i]; rec[k++] = s.Z[i]; } if (f % 3 === 2) yield; }

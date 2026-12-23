@@ -9,7 +9,7 @@
 // function of that; `calm`: 0..1 how sheltered it hangs (1: indoors, no wind at all); `still`: one natural pose (ctx.STILL does the same).
 import { Box3, BufferGeometry, Color, Float32BufferAttribute, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Quaternion, Sphere, Vector3, Vector4 } from 'three';
 import { DT, Sheet } from './cloth/solver.js';
-import { BANDS, FPS, bandOf, liveTexture, loopsFor } from './cloth/loops.js';
+import { ACROSS, BANDS, FPS, bandOf, liveTexture, loopsFor } from './cloth/loops.js';
 import { clothDepth, clothMaterial } from './cloth/material.js';
 
 const UP = new Vector3(0, 1, 0), V = new Vector3(), V2 = new Vector3(), Q = new Quaternion(), Q2 = new Quaternion(), ALONG = new Vector3(0, 0, 1), M = new Matrix4(), S = new Sphere(), smooth = (x) => x * x * (3 - 2 * x), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -115,6 +115,7 @@ export class Cloth {
   }
   windFor(s) {
     const w = s.w || (s.w = { speed: 0, dir: [1, 0, 0] }), L = this.local; w.speed = this.wind.speed * (1 + 0.34 * lull(this.t, s.seed * 9));
+    if (this.hang !== 'pole' && !this.moved) { const a = this.items[s.i].turn || 0, k = L.x * Math.sin(a) + L.z * Math.cos(a); w.speed *= 0.4 + 0.6 * Math.abs(k); s.side = s.side || 1; w.dir[0] = ACROSS[0]; w.dir[1] = 0; w.dir[2] = ACROSS[2] * (k < 0 && this.hang !== 'over' ? -1 : 1); return w; }   // as its loop
     const a = this.hang === 'pole' ? this.turn + s.own : this.items[s.i].turn || 0, c = Math.cos(a), n = Math.sin(a); w.dir[0] = c * L.x - n * L.z; w.dir[1] = L.y; w.dir[2] = n * L.x + c * L.z; const m = this.moved; if (m) { const x = w.dir[0] * w.speed - (c * m.x - n * m.z), y = w.dir[1] * w.speed - m.y, z = w.dir[2] * w.speed - (n * m.x + c * m.z), v = Math.hypot(x, y, z) || 1e-6; w.dir[0] = x / v; w.dir[1] = y / v; w.dir[2] = z / v; w.speed = v; const g = this.down; s.sheet.down = [c * g.x - n * g.z, g.y, n * g.x + c * g.z]; }
     return w;
   }

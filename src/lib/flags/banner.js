@@ -29,6 +29,6 @@ export function banner(ctx, { design = 'black', w = 1, h, at = [[0, 3, 0]], turn
 }
 export function build(ctx) {
   const G = new Group(), L = [banner(ctx, { design: 'green', w: 0.9, h: 3, at: [[-3.4, 4, 0]], wind: 1.2 }), banner(ctx, { design: 'black', w: 2.6, h: 1.1, at: [[-0.6, 3.6, 0]], hang: 'spread' }), banner(ctx, { design: 'red', w: 2.4, h: 2.6, at: [[2.9, 4, 0]], hang: 'frame' })];
-  for (const [x, h] of [[-3.4, 4], [-2.45, 3.75], [1.25, 3.75]]) { const p = new Mesh(new BoxGeometry(0.05, h, 0.05).translate(x, h / 2, -0.06), new MeshStandardMaterial({ color: '#8a8478' })); G.add(p); } L.forEach((q) => G.add(q));
+  for (const [x, h] of [[-3.95, 4.05], [-2.45, 3.75], [1.25, 3.75]]) { const p = new Mesh(new BoxGeometry(0.05, h, 0.05).translate(x, h / 2, -0.06), new MeshStandardMaterial({ color: '#8a8478' })); G.add(p); } L.forEach((q) => G.add(q));
   return G;   // (each child brings its own update: partHooks finds them)
 }

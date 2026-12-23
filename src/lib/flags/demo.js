@@ -6,7 +6,8 @@ import { AmbientLight, BackSide, Color, DirectionalLight, Group, HemisphereLight
 import { flagpole } from '../flags.js';
 import { partHooks } from '../part.js';
 import * as banner from './banner.js'; import * as bunting from './bunting.js'; import * as drape from './drape.js'; import * as dome from './dome.js'; import * as carried from './carried.js'; import * as karbala from './karbala.js'; import * as finials from './finials.js'; import * as pole from './pole.js'; import * as plain from './plain.js';
-const PARTS = { banner, bunting, drape, dome, carried, karbala, finials, pole, plain };
+import * as achaemenid from './achaemenid.js'; import * as sasanian from './sasanian.js'; import * as safavid from './safavid.js'; import * as afsharid from './afsharid.js'; import * as qajar from './qajar.js'; import * as mourning from './mourning.js';
+const PARTS = { banner, bunting, drape, dome, carried, karbala, finials, pole, plain, achaemenid, sasanian, safavid, afsharid, qajar, mourning };
 const KINDS = Object.fromEntries(Object.entries(PARTS).map(([k, m]) => [k, async (ctx) => { const G = await m.build(ctx), H = partHooks(G), O = new Group(); O.add(G); O.userData = { eye: m.meta.size.h * 0.55, update: H.update }; return O; }]));
 export const add = (o) => Object.assign(KINDS, o);
 export async function start() {

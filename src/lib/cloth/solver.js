@@ -34,7 +34,7 @@ export class Sheet {
   // taper: 0 a rectangle, 1 a triangle; mass kg/m2; air: the mass of air that moves with the cloth, kg/m2; bend, shear: 0..1 stiffness
   // foot: kg of a bar or fringe along the lower edge; pole: its radius (0: none); lie(p): moves a point out of what it lies on, true when it touches
   constructor({ w = 2, h = 1.2, nx = 24, ny = 14, hang = 'pole', clips = 0, taper = 0, mass = 0.13, air = 0.12, bend = 0.05, shear = 0.5, foot = 0, pole = 0.03, sag = 0, slack = 0.012, over = null, off = null, seed = 1, lie = null } = {}) {
-    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) }); if (over) this.lie = onBox(over); this.rounds = hang === 'frame' || hang === 'spread' ? 6 : over ? 3 : 1;
+    Object.assign(this, { w, h, nx, ny, hang, mass, air, foot, pole: hang === 'pole' ? pole : 0, lie, seed, wet: 0, inner: 0.05, self: true, down: [0, -1, 0], t: seed * 17.3, dx: w / (nx - 1), dy: h / (ny - 1) }); if (over) this.lie = onBox(over); this.rounds = hang === 'frame' || hang === 'spread' ? 6 : over ? 3 : 1;
     const n = this.n = nx * ny, F = (m = n) => new Float64Array(m);
     this.X = F(); this.Y = F(); this.Z = F(); this.PX = F(); this.OX = F(); this.OY = F(); this.OZ = F(); this.PY = F(); this.PZ = F(); this.VX = F(); this.VY = F(); this.VZ = F();
     this.AX = F(); this.AY = F(); this.AZ = F(); this.C = F(); this.W = F().fill(1);
@@ -98,7 +98,7 @@ export class Sheet {
   // one fixed step of 1/60 s
   step(wind) {
     this.t += DT; this.blow(wind);
-    const { n, nx, ny, X, Y, Z, PX, PY, PZ, VX, VY, VZ, AX, AY, AZ, C, W, LH, LV, LA, LB, TO, TL } = this, kS = this.kShear, kB = this.kBend, damp = 1 - 0.25 * H, fold = this.self && this.folded();
+    const { n, nx, ny, X, Y, Z, PX, PY, PZ, VX, VY, VZ, AX, AY, AZ, C, W, LH, LV, LA, LB, TO, TL } = this, kS = this.kShear, kB = this.kBend, damp = 1 - 0.25 * H, fold = this.self && (this.count = (this.count || 0) + 1) % 3 === 0 && this.folded();
     for (let s = 0; s < SUB; s++) {
       for (let k = 0; k < n; k++) {
         PX[k] = X[k]; PY[k] = Y[k]; PZ[k] = Z[k]; if (!W[k]) continue;
@@ -114,11 +114,20 @@ export class Sheet {
         const q = k + 4, L = LH[k] * 0.9, x = X[q] - X[k], y = Y[q] - Y[k], z = Z[q] - Z[k], l2 = x * x + y * y + z * z; if (l2 >= L * L) continue;
         const l = Math.sqrt(l2), f = (l - L) / (l * 3 + 1e-9), fa = f * W[k], fb = f * W[q]; X[k] += x * fa; Y[k] += y * fa; Z[k] += z * fa; X[q] -= x * fb; Y[q] -= y * fb; Z[q] -= z * fb;
       }
-      // the pole, with a wedge behind it: the cloth lies against it and folds to both sides, but can never close round its back, where it would have to cut through
-      if (this.pole) { const r = this.pole + 0.006, e = r + 0.03; for (let k = 0; k < n; k++) { const x = X[k]; if (x < e && W[k]) { const z = Z[k], m = r + (e - x) * 1.2, az = z < 0 ? -z : z; if (az < m) { const f = (m - az) * 0.41, sg = z < 0 ? -1 : 1; X[k] = x + f * 1.2; Z[k] = z + sg * f; } } } }
+      // the pole, with a wedge behind it: the cloth lies against it and folds to both sides, but can never close round its back,
+      // where it would have to cut through. It is moved along the wind only: a push sideways, now left, now right, would keep a limp flag shaking for ever
+      if (this.pole) { const r = this.pole + 0.006, e = r + 0.03; for (let k = 0; k < n; k++) { const x = X[k]; if (x < e && W[k]) { const z = Z[k], m = r + (e - x) * 1.2, az = z < 0 ? -z : z; if (az < m) { const f = (m - az) / 1.2; X[k] = x + f; PX[k] += f; PY[k] += (Y[k] - PY[k]) * 0.5; PZ[k] += (z - PZ[k]) * 0.5; } } } }
       if (this.lie) { const p = this._p || (this._p = [0, 0, 0]); for (let k = 0; k < n; k++) if (W[k]) { p[0] = X[k]; p[1] = Y[k]; p[2] = Z[k]; if (this.lie(p)) { X[k] = p[0]; Y[k] = p[1]; Z[k] = p[2]; PX[k] += (p[0] - PX[k]) * 0.6; PY[k] += (p[1] - PY[k]) * 0.6; PZ[k] += (p[2] - PZ[k]) * 0.6; } } }
       if (fold && s) this.aside();
       for (let k = 0; k < n; k++) if (W[k]) { VX[k] = (X[k] - PX[k]) * IH; VY[k] = (Y[k] - PY[k]) * IH; VZ[k] = (Z[k] - PZ[k]) * IH; }
+    }
+    this.rub();
+  }
+  // the threads rub on each other: neighbours' speeds draw together, so that ripples die away and a limp cloth comes to rest
+  rub() {
+    const { n, nx, VX, VY, VZ, W } = this, c = this.inner; for (const o of [1, nx]) for (let k = 0; k < n - o; k++) {
+      if (o === 1 && k % nx === nx - 1) continue; const q = k + o, x = (VX[q] - VX[k]) * c, y = (VY[q] - VY[k]) * c, z = (VZ[q] - VZ[k]) * c;
+      if (W[k]) { VX[k] += x; VY[k] += y; VZ[k] += z; } if (W[q]) { VX[q] -= x; VY[q] -= y; VZ[q] -= z; }
     }
   }
   // the threads along each row, outward from the hoist (dir 1) or back (-1)
@@ -144,7 +153,7 @@ export class Sheet {
   }
   // is it folded up? (its free end nearer to the held edge than 0.93 of its breadth somewhere)
   folded() { const { X, Y, Z, TO, TL, W, n } = this; for (let k = this.hang === 'pole' ? this.nx - 1 : n - this.nx, s = this.hang === 'pole' ? this.nx : 1; k < n; k += s) { const o = TO[k]; if (o < 0) return true; if (W[k]) { const x = X[k] - X[o], y = Y[k] - Y[o], z = Z[k] - Z[o], m = TL[k] * 0.93; if (x * x + y * y + z * z < m * m) return true; } } return false; }
-  // folds never pass through each other: points of different parts of the sheet keep a small distance (once a step, only while the cloth is folded up)
+  // folds never pass through each other: points of different parts of the sheet keep a small distance (every third step, only while the cloth is folded up)
   aside() {
     const { n, nx, X, Y, Z, PX, PY, PZ, W } = this, d = Math.max(this.dx, this.dy) * 0.66, d2 = d * d, inv = 0.5 / d, M = 1023;
     const head = this._h || (this._h = new Int16Array(M + 1)), next = this._n || (this._n = new Int16Array(n)); head.fill(-1);

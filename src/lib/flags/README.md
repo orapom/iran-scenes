@@ -38,6 +38,22 @@ A long banner free at its foot stands out at 45 degrees in a breeze of 4 m/s, as
 | `look` | `back: 'same'` (both faces read the right way round), `'through'` (printed on one face of thin cloth: it shows through, turned round and paler) or a texture; `thru` light through it, `weave`, `crease`, `hem`, `hemEnd`, `hoist`, `rings`, `fringe`, `fringeOn`, `fray`, `tail`, `fade`, `dust`, `thread`, `sheen` (0.4 dull, 2 satin) |
 | `cloth` | `mass` kg/m2 (0.13), `bend`, `shear`, `clips` (held by so many rings instead of a sleeve), `taper` (1: a triangle) |
 
+## Flags with their own file
+Import these from their file, so that only a scene that shows them loads them. Each file's `meta` names its period, sources and how sure each thing is.
+
+| File | What | For scenes of |
+|---|---|---|
+| `mourning.js` | `mourningBanner(ctx, { text: 'ajaraka' \| 'hajat', at })`: printed cloths of the plaza at Karbala, read off a photograph | today, in mourning days |
+| `achaemenid.js` | `achaemenidStandard`: the square falcon standard, after the plaque of Persepolis | 5th to 4th century BC |
+| `sasanian.js` | `sasanianStandard`: cross-bar, three globes, two tassels, off a relief at Naqsh-e Rostam | 3rd century |
+| `safavid.js` | `safavidPennant`: the red pennant edged in green, off a painting of 1586 | about 1578 |
+| `afsharid.js` | `naderStandard(ctx, { colours: 3 \| 4 })`: stripes without a device | 1736 to 1747 |
+| `qajar.js` | `qajarFoot` (red), `qajarHorse` (blue): Fath-Ali Shah, 1812-13; `qajarWhite`: Naser al-Din Shah, about 1878 to 1896 | those years only |
+
+**Lion and sun: only in a scene of its own time, never in one of today.** Not made, for want of evidence: Zand flags (the drawings that go round the web name no source of the
+time), early Safavid ones, the shape of Nader's standards, the banners in Fath-Ali Shah's own writing (the line under the lions cannot be read on the print). The square
+standards on Achaemenid seals and vases have quarters of two colours: known from a description only, not made. The green, white and red flag of 1907 with the lion is not made yet.
+
 ## How it works
 - **Near** (nearer than about 15 m, or 7 times its length): a sheet of 24 x 14 points, position-based (XPBD) in fixed steps of 1/60 s with two halves: the
   same at 30, 60 and 120 frames a second and after a pause. Stretch, shear, bend, weight; the wind pushes every small face by its angle; gusts travel along the
@@ -59,5 +75,6 @@ The wind in the clips is not known, so the speeds were matched by look only.
 `node tools/flags-demo.mjs`, then `node tools/serve.mjs 8143 dist-flags`: http://localhost:8143/?view=one&design=iran&wind=5&d=8 (options: `flags/demo.js`).
 
 ## Changes
+- 2026-12-23: standards and flags of five periods, printed mourning cloths; a limp flag comes to rest (it used to tremble at its pole), cheaper folds, lighter poles when there are more than 8.
 - 2026-12-23: hung from bars, stretched, strings of small flags, draped, over domes, carried; the flag of the dome at Karbala; quieter creases, `sheen`; designs in `designs.js`.
 - 2026-12-23: first version: cloth, poles and finials, the flag of Iran, plain colours. `weather.js` puts itself on `scene.userData.weather`.
