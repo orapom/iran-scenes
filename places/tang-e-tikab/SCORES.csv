@@ -103,3 +103,28 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T11:38,05a2976,5,after,north-park,today,5,6,75,claude-opus-5-6,new,code,,blank cream ways with saw-toothed kerbs
 2026-12-23T11:38,05a2976,5,after,promenade,today,5.5,6.5,85,claude-opus-5-6,new,code,,smooth clean tiles and an empty plain on the town's side
 2026-12-23T11:38,05a2976,5,after,whole,today,5.5,6,70,claude-opus-5-6,refine,code,108,opening view hides the plaza behind an empty tan lip
+2026-12-23T15:20,51b6480,6,after,opening-rock,today,6.5,7,95,claude-opus-5-6,rebuild,code,,slab smooth and pale with stamped herbs in place of flaked rock with soil in its hollows
+2026-12-23T15:20,51b6480,6,after,slot,today,5.5,5,60,claude-opus-5-6,none,,,wall at 3 m is a flat brown blur with a fine grid
+2026-12-23T15:20,51b6480,6,after,big-cave-outside,today,5.5,5.5,85,claude-opus-5-6,refine,code,,vertical seam and hanging tongue over the mouth
+2026-12-23T15:20,51b6480,6,after,big-cave-inside,today,5.5,5,60,claude-opus-5-6,none,,,walls one soft brown blur; about 25 of 96 m built
+2026-12-23T15:20,51b6480,6,after,twin-cave,today,6,6,85,claude-opus-5-6,none,,,mouths are thin brown slits; the photo has wide black ones
+2026-12-23T15:20,51b6480,6,after,waterfall,today,5.5,5.5,80,claude-opus-5-6,none,,,trees hide the fall; water is chalky strips
+2026-12-23T15:20,51b6480,6,after,pool-basin,today,5.5,5.5,85,claude-opus-5-6,none,,,geese pool: plain brown wall and loose slabs instead of tufa curtains and a parapet
+2026-12-23T15:20,51b6480,6,after,walk-and-bridge,today,5.5,6,80,claude-opus-5-6,none,,,smooth ramp between clean block walls; photo has broken stone steps
+2026-12-23T15:20,51b6480,6,after,plaza-terrace,today,6,6.5,85,claude-opus-5-6,refine,code,,paving clean and near-white; photo is grey and worn
+2026-12-23T15:20,51b6480,6,after,stairs,today,5.5,6,90,claude-opus-5-6,refine,code,,wide steps new and equal; planters nearly empty
+2026-12-23T15:20,51b6480,6,after,coffee-house,today,5.5,5,70,claude-opus-5-6,none,,,even pink-violet glow instead of deep blue with small red and yellow spots
+2026-12-23T15:20,51b6480,6,after,gate,today,6,6.5,90,claude-opus-5-6,none,,,plaque in type-like naskh on plain ground; original is carved nastaliq among leaves
+2026-12-23T15:20,51b6480,6,after,light-tunnel,today,6.5,7,90,claude-opus-5-6,none,,,night colour dim and grey; photos are flooded with it
+2026-12-23T15:20,51b6480,6,after,trees-and-grove,today,5.5,5.5,85,claude-opus-5-6,refine,code,,trunks are smooth jointed tubes with leaf cards close by
+2026-12-23T15:20,51b6480,6,after,people-and-birds,today,4.5,5,70,claude-opus-5-6,none,,,geese lie on the water in flying pose with wings like planks
+2026-12-23T15:20,51b6480,6,after,town-and-far-land,today,5.5,5.5,70,claude-opus-5-6,refine,code,,town of equal beige boxes with dot windows
+2026-12-23T15:20,51b6480,6,after,night-sky-and-lamps,today,6,6,80,claude-opus-5-6,refine,code,,even orange wash; photos have strong single colours and dark gaps
+2026-12-23T15:20,51b6480,6,after,car-park,today,5.5,6,85,claude-opus-5-6,none,,,low-detail cars and patchwork asphalt
+2026-12-23T15:20,51b6480,6,after,south-garden-and-square,today,5,5,75,claude-opus-5-6,none,,,blind plastered box and invented striped paving
+2026-12-23T15:20,51b6480,6,after,south-path,today,5.5,5,75,claude-opus-5-6,refine,code,,cliff foot soft and white; fades into the lawn
+2026-12-23T15:20,51b6480,6,after,playground,today,5,5,75,claude-opus-5-6,none,,,plain coloured shapes on blank mat and apron
+2026-12-23T15:20,51b6480,6,after,north-park,today,5.5,5.5,75,claude-opus-5-6,refine,code,,mountain behind is smooth cream; real slope is banded rock
+2026-12-23T15:20,51b6480,6,after,promenade,today,5.5,6,80,claude-opus-5-6,none,,,tiles smooth and clean; night light cold instead of warm yellow
+2026-12-23T15:20,51b6480,6,after,salman-park,today,5.5,5.5,75,claude-opus-5-6,new,code,,benches are thin ribbons in the wrong places; play group turned 11 degrees
+2026-12-23T15:20,51b6480,6,after,whole,today,6,6,75,claude-opus-5-6,refine,code,172,clean repeated materials and visible leaf cards near by
