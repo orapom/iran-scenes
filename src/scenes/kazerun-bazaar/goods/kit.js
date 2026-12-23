@@ -40,7 +40,7 @@ export function sack(B, x, y, z, s, col, fill) {
 // a hanging piece of clothing or cloth seen from both sides: width, length, how much it widens below; full before the shop, plainer behind
 export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = true, pat = 0, light, near = z > -0.5 } = {}) {
   const b = B.of(pat ? 'print' : 'cloth'), c = Math.cos(yaw), s = Math.sin(yaw), o = light || at(z), ph = x * 7 + y * 3 + z * 5, P = (k, h, f) => [x + k * c + f * s, y + h, z - k * s + f * c];
-  if (!sleeves) { b.sheet(near ? 12 : 6, near ? 6 : 3, (u, v) => { const f = 0.028 * Math.sin(u * 15 + ph) * (0.35 + v) + 0.012 * Math.sin(u * 34 + ph * 2 + v * 2); return { p: P((u - 0.5) * w * (0.86 + (flare - 0.86) * v), -v * len - 0.035 * Math.abs(Math.sin(u * 12.6 + ph)) * (1 - v), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true }); return; }
+  if (!sleeves) { b.sheet(near ? 12 : 6, near ? 6 : 3, (u, v) => { const f = 0.028 * Math.sin(u * 15 + ph) * (0.35 + v) + 0.012 * Math.sin(u * 34 + ph * 2 + v * 2); return { p: P((u - 0.5) * w * (0.86 + (flare - 0.86) * v), -v * len - 0.007 * Math.abs(Math.sin(u * 12.6 + ph)) * (1 - v), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true }); return; }
   // body: sloping shoulders, a neck cut out, drawn in at the waist, folds that deepen downwards
   const half = (v) => w * 0.5 * (v < 0.06 ? 0.8 + v * 1.2 : v < 0.45 ? 0.87 - 0.13 * (v - 0.06) / 0.39 : 0.74 + (flare * 0.92 - 0.74) * ((v - 0.45) / 0.55) ** 0.9);
   b.sheet(near ? 22 : 8, near ? 10 : 5, (u, v) => { const a = u * 2 - 1, m = Math.max(0, 1 - Math.abs(a) / 0.3), top = (1 - v) ** 6, f = (0.01 + 0.032 * v) * Math.sin(a * 8 + ph) * (1 - a ** 8) + 0.055 * Math.sqrt(1 - Math.min(1, a * a)) * Math.sin(Math.min(1, v * 2.4) * 1.57); return { p: P(a * half(v), -v * len - top * (0.075 * Math.abs(a) ** 1.4 + 0.085 * Math.sqrt(m)), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true });
@@ -78,6 +78,11 @@ export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05], kind = 0) 
 export function tray(B, x, y, z, w, d, h, wood, fill, heap = 0.08) {
   box(B, 'paint', x, y, z, w, h, d, wood); const b = B.of('grain'), o = at(z);
   b.sheet(8, 8, (u, v) => { const a = u * 2 - 1, c = v * 2 - 1; return { p: [x + a * w * 0.46, y + h + 0.004 + heap * (1 - a * a) * (1 - c * c) + heap * 0.1 * Math.sin(u * 31 + v * 23), z - c * d * 0.46], uv: [u * w, v * d], ...o }; }, { col: fill });
+}
+// a compartment filled as shopkeepers fill it: packets side by side with hardly a gap, small ones in two or three layers, up to the board above
+export function crammed(B, r, x, y, z, w, yaw, { room = 0.37, d = 0.2, kinds = [4, 12], face = 0.115 } = {}) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), k0 = kinds[0] + Math.floor(r() * kinds[1]), n = Math.max(2, Math.round(w / face)), one = r() < 0.6, h0 = 0.1 + r() * 0.17;
+  for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n - 0.5) * w, k = one ? k0 : kinds[0] + Math.floor(r() * kinds[1]), h = one ? h0 : 0.1 + r() * 0.17, m = Math.max(1, Math.floor((room - r() * 0.08) / h)), out = (r() - 0.5) * 0.03; for (let l = 0; l < m; l++) pack(B, x + u * c + out * s, y + l * h, z - u * s + out * c, w / n * 0.97, h * 0.985, d, k, { yaw: yaw + (r() - 0.5) * 0.05 }); }
 }
 // a shop scale: a steel pan on a low body, its small display on a post, no maker's name
 export function scale(B, x, y, z) {

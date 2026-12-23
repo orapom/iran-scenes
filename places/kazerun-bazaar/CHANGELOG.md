@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-seventh pass, shops packed full, the kiosk and the house by the fruit market
+- **Fixed:** the outer walls of Zeytoun, Berlian's north-eastern part and the free-standing block (pass 25) and of the house beside the fruit market (pass 24) had been built inside out, so that from outside one looked through them; they face outwards now, with their windows, doors and pipes.
+- **Changed:** grocer: shelves crammed with touching packets in layers up to the next board, bottles in rows, bags of rice stacked higher with brown sacks on top (`ava-1`); cloth seller: lengths hang over two rails with a folded edge instead of a saw-tooth one, bolts closer together; shop floors of worn slabs instead of the lane's small bars.
+  Fruit market: the kiosk's broken front, a narrow middle standing forward under a tall pale panel and a broad shutter in each wing falling back; the house's parapet of long dark brick panels between groups of short ribs instead of balusters (`com-sang-farsh-fruit-and-vegetable-market`).
+- **Reviewed by:** answers findings 3 (grocer and cloth) and 7 (house and kiosk) of the scoring of pass 24; checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU, best of two rounds in turns, load 12 to 26, new / live: opening view 5.6 / 5.8 ms, metal-roofed lane 5.6 / 5.4, grocer 3.8 / 3.9, fruit market 2.8 / 3.0: within the budget of 6 ms, and no slower than pass 26, whose own measurement had been taken on a busier machine.
+- **Left:** striped sacks and seated sellers before more shops, fuller shoe shelves; herbs as thin leaves and one wet floor in the market; cars, bazaar front and its crowd, metal-roofed lanes.
+
 ## 2026-12-23: twenty-sixth pass, the vaults' ribs, two floors, and the walls and wood of the 1920s
 - **Fixed:** the undersides of all vault ribs had faced the wrong way since the first version and were never drawn; one saw thin sharp edges only. Rib and pier are now one skin from crown to floor, 0.54 to 0.58 m broad with edges rounded by hand, no two quite alike (`vault.js`; `com-kazerun-bazaar-5`, `negah-6`).
 - **Changed:** the white vaults' floor: 300 mm tiles scored into small bars that run along the lane, with coarse dark chips (they lay across it before); the old vault's floor: grey-brown and dull-red tiles with pale lines round eight-sided fields (`negah-6`) instead of the square's scallops; cement round the drain covers; a little more light in the old vault.

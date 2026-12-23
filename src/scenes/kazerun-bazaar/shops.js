@@ -53,7 +53,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
     R.quad(P(-hr, s, 0.32), P(-hr, s, D), P(-hr, top, D), P(-hr, top, 0.32), o(1, 1.2)); R.quad(P(hr, s, D), P(hr, s, 0.32), P(hr, top, 0.32), P(hr, top, D), o(1, 1.2)); q(R, -hr, s, hr, top, D, o(1, 1.2));
     R.quad(P(-hr, top, D), P(hr, top, D), P(hr, top, 0.32), P(-hr, top, 0.32), o(1.1, 1)); if (top > T) { R.quad(P(hr, T, 0.32), P(-hr, T, 0.32), P(-hr, top, 0.32), P(hr, top, 0.32), o(1, 1)); }
     for (const e of [-1, 1]) { const a = [e < 0 ? -w : hr, e < 0 ? -hr : w]; R.quad(P(a[0], s, 0.32), P(a[1], s, 0.32), P(a[1], T, 0.32), P(a[0], T, 0.32), o(1, 1)); }
-    B.of(old ? 'earth' : 'terrazzo').quad(P(-hr, s, 0.32), P(hr, s, 0.32), P(hr, s, D), P(-hr, s, D), { ...o(1, 1), col: old ? [1, 1, 1] : [1.1, 1.08, 1.02] });
+    B.of(old ? 'earth' : 'paver').quad(P(-hr, s, 0.32), P(hr, s, 0.32), P(hr, s, D), P(-hr, s, D), { ...o(1, 1), col: old ? [1, 1, 1] : [1.3, 1.27, 1.2] });
     const g = B.of(old || dusk ? 'glow' : 'tube'); if (!old) for (const b of [1.2, 3]) if (b < D) g.bar(P(-0.6, top - 0.06, b), P(0.6, top - 0.06, b), 0.05, { col: [1, 1, 1] });
   }
   if (open && D > 2) { const z = d.out + 0.02, u = w * 1.5; B.of('spill').quad(P(-u, 0.016, -z), P(-u, 0.016, -z - 2.3), P(u, 0.016, -z - 2.3), P(u, 0.016, -z), { uv: [[0, 0], [0, 1], [1, 1], [1, 0]] }); }

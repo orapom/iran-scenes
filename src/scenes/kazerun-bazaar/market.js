@@ -9,6 +9,7 @@ import { COLS } from './car.js';
 import { park } from './fleet.js';
 import { rng } from '../../tex.js';
 import { inside, distTo } from './layout.js';
+import { front } from './north-kit.js';
 
 export const meta = {
   id: 'kazerun-bazaar/market', name: { fa: 'بازار میوه و تره‌بار سنگ‌فرش', en: 'Sang-farsh fruit and vegetable market' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
@@ -56,12 +57,16 @@ export function market(B, heaps = []) {
     const L = Math.hypot(c - a, d - b), W = B.of('limed'), n = Math.ceil(L / 4); for (let i = 0; i < n; i++) { const P = (t, y) => [a + (c - a) * t, y, b + (d - b) * t], q = [P(i / n, 0), P((i + 1) / n, 0), P((i + 1) / n, 3.4), P(i / n, 3.4)], uv = [[i * 4, 0], [i * 4 + 4, 0], [i * 4 + 4, 3.4], [i * 4, 3.4]], o = { col: [0.72, 0.68, 0.6], sky: 0.5, lamp: 0.4, uv }; W.quad(...q, o); W.quad(...[...q].reverse(), { ...o, uv: [...uv].reverse(), sky: 0.9 }); }
   }
   // the red board under the front gable, the shuttered kiosk behind it with its red stripes
-  const wq = (m, x0, y0, x1, y1, z, col, o = {}) => B.of(m).quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], { col, sky: 0.45, lamp: 0.55, uv: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ...o }), PIER = [0.6, 0.58, 0.55];
+  const PIER = [0.6, 0.58, 0.55];
   const KEYS = ['shutter', 'white', 'paint'], was = KEYS.map((k) => B.of(k).count);   // drawn straight, then turned along the slanting front
-  for (const [x0, x1, z] of [[-5.7, -4, -4.6], [-3.7, -1.9, -4], [-1.6, 0.3, -3.4], [0.6, 3.6, -4]]) {   // a shutter each between plain piers, the middle bay forward
-    wq('shutter', x0, 0.25, x1, 2.55, z, [0.8, 0.8, 0.8]); for (const y of [0.55, 0.72, 0.89]) wq('white', x0, y, x1, y + 0.08, z + 0.02, [0.55, 0.04, 0.05]);
-    for (const x of [x0 - 0.15, x1 + 0.15]) B.of('white').box(x, 0, z - 0.2, 0.3, 2.7, 0.5, { col: PIER, sky: 0.45, lamp: 0.5 }); B.of('white').box((x0 + x1) / 2, 0, z - 0.2, x1 - x0, 0.25, 0.5, { col: PIER, sky: 0.45, lamp: 0.5 });
-    p.box((x0 + x1) / 2, 2.56, z + 0.02, x1 - x0 + 0.6, 0.12, 0.3, { col: [0.45, 0.03, 0.05], sky: 0.5, lamp: 0.5 }); p.box((x0 + x1) / 2, 2.68, z + 0.03, x1 - x0 + 0.6, 0.12, 0.32, { col: [0.03, 0.05, 0.12], sky: 0.5, lamp: 0.5 }); B.of('white').box((x0 + x1) / 2, 2.8, z + 0.05, x1 - x0 + 0.6, 0.85, 0.5, { col: [0.62, 0.62, 0.6], sky: 0.5, lamp: 0.5 });
+  {   // a narrow middle that stands forward under a tall pale panel, a broad shutter in each wing, the wings falling back (com-sang-farsh-fruit-and-vegetable-market)
+    const l = { sky: 0.45, lamp: 0.52 }, RED = { col: [0.5, 0.04, 0.05], ...l }, bay = (a, b, S, top, y1, panel) => {
+      const f = front(B, a, b); let u = 0; for (const [s0, s1] of [...S, [f.L, f.L]]) { if (s0 > u) f.bx('white', (u + s0) / 2, 0, s0 - u, y1, -0.9, 0.06, { col: PIER, ...l }); u = s1; }
+      for (const [s0, s1, c] of S) { const m = (s0 + s1) / 2, wd = s1 - s0; f.q('shutter', s0, 0.12, s1, y1, 0, { col: c, ...l, uv: [[s0, 0.12], [s1, 0.12], [s1, y1], [s0, y1]] }); f.bx('white', m, 0, wd, 0.12, -0.5, 0.05, { col: PIER, ...l }); for (const y of [0.62, 0.79, 0.96]) f.bx('paint', m, y, wd, 0.08, 0.012, 0.03, RED); }
+      f.bx('white', f.L / 2, y1, f.L, 0.12, -0.9, 0.1, { col: [0.5, 0.49, 0.46], ...l }); f.bx('paint', f.L / 2, y1 + 0.12, f.L, 0.07, -0.3, 0.12, RED); f.bx('paint', f.L / 2, y1 + 0.19, f.L, 0.14, -0.3, 0.14, { col: [0.02, 0.035, 0.09], ...l });
+      f.bx('white', f.L / 2, y1 + 0.33, f.L, top - y1 - 0.33, -0.9, 0.1, { col: panel, ...l }); for (let u = 1.45; u < f.L - 0.3; u += 1.45) f.bx('paint', u, y1 + 0.34, 0.02, top - y1 - 0.36, 0.1, 0.106, { col: [0.3, 0.3, 0.3], ...l });
+    };
+    bay([-5.9, -4.5], [-2.85, -3.75], [[0.95, 2.95, [0.62, 0.68, 0.72]]], 3.55, 2.5, [0.6, 0.61, 0.6]); bay([-2.9, -3.2], [-0.9, -3.2], [[0.32, 1.68, [0.95, 0.95, 0.93]]], 3.75, 2.3, [0.76, 0.75, 0.7]); bay([-0.95, -3.75], [3.75, -4.75], [[0.2, 2.95, [0.62, 0.68, 0.72]]], 3.55, 2.5, [0.6, 0.61, 0.6]);
   }
   B.of('white').box(-0.9, 0, -6.3, 9.8, 3.4, 2.6, { col: PIER, sky: 0.4, lamp: 0.4 });   // the shop's body
   KEYS.forEach((k, j) => { const b = B.of(k); for (let i = was[j]; i < b.count; i++) { const [x, z] = FRONT(b.p[i * 3] + 3, b.p[i * 3 + 2]), nx = b.n[i * 3], nz = b.n[i * 3 + 2]; b.p[i * 3] = x; b.p[i * 3 + 2] = z; b.n[i * 3] = nx * FC + nz * FS; b.n[i * 3 + 2] = -nx * FS + nz * FC; } });
