@@ -16,16 +16,21 @@
 //   const m = mirrorMaterial(S, { glass: 0.06, strap: 0.62, frameCol: '#27408c' });   strapwork (Najaf's riwaqs, d02): hexagons, six-pointed
 //     stars and small triangles edged in thin painted lines, `strap` metres from star to star, the bands between them set with
 //     bright teeth of glass; `crisp` (0): 0-1, evens the glass within each figure and rounds the bands, so that the pattern reads; stars are cut as raised points, hexagons filled with small dim facets; `frameW`: the lines' width
-import { MeshStandardMaterial, Color } from 'three';
+//   const m = mirrorMaterial(S, { cut: 0.075 });   real cut glass (mirror-cut.js, which lists its options): every triangle a low pyramid of three plane
+//     mirrors, each with its own sharp scrap of the room, between dark cames; for walls and vaults one can stand close to
+import { MeshStandardMaterial, Color, Group, Mesh, PlaneGeometry, BoxGeometry } from 'three';
 import { shrineShared } from './context.js';
+import { cutMirror } from './mirror-cut.js';
 
 export const meta = {
   id: 'shared/mirror-mosaic', name: { fa: 'آینه‌کاری', en: 'Mirror mosaic' },
-  kind: 'material', place: 'shared', made: 'code',
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  kind: 'building-part', place: 'shared', made: 'code',
+  size: { w: 2.6, d: 0.08, h: 3 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#materials'],
 };
 
 export function mirrorMaterial(S, o = {}) {
+  if (o.cut) return cutMirror(S, o);
   const m = new MeshStandardMaterial({ color: new Color(o.tint ?? '#e4e9ef'), metalness: 1, roughness: o.rough ?? 0.08, envMap: o.outdoor ? S.env.night : S.env.room, envMapIntensity: o.env ?? 1.15 });
   m.userData.shrineEnv = !!o.outdoor; m.userData.envDay = o.env ?? 1.3; m.userData.envNight = o.envNight ?? 1.3;   // indoors it keeps the room's own light, day and night
   const F = (o.facet ?? 0.035).toFixed(4), C = (o.cell ?? 0.42).toFixed(3), line = (o.line ?? 0.022).toFixed(3);
@@ -117,4 +122,10 @@ export function mirrorMaterial(S, o = {}) {
   return m;
 }
 
-export function build(ctx) { return mirrorMaterial(shrineShared(ctx)); }
+// alone in the part viewer: a bay of a shrine's hall, 2.6 x 3 m, cut glass in a gilded moulding
+export function build(ctx) {
+  const S = shrineShared(ctx), G = new Group(), wall = new Mesh(new PlaneGeometry(2.4, 2.8), mirrorMaterial(S, { cut: 0.075 })), gold = new MeshStandardMaterial({ color: '#c99a4c', metalness: 1, roughness: 0.35, envMap: S.env.room });
+  wall.position.set(0, 1.5, 0); G.add(wall); const bar = (w, h, x, y) => { const b = new Mesh(new BoxGeometry(w, h, 0.08), gold); b.position.set(x, y, 0); b.castShadow = true; G.add(b); };
+  bar(2.6, 0.1, 0, 0.05); bar(2.6, 0.1, 0, 2.95); bar(0.1, 2.8, -1.25, 1.5); bar(0.1, 2.8, 1.25, 1.5); const back = new Mesh(new BoxGeometry(2.4, 2.8, 0.03), new MeshStandardMaterial({ color: '#cfc8ba' })); back.position.set(0, 1.5, -0.025); G.add(back);
+  G.userData.applyColors = (c, night) => S.setNight(night); return G;
+}
