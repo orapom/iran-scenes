@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7, repairs after the review
+- **Shards at the fork, gone** (`land.js`): they were squares of the coarse land along x 240, where the two baked rocks meet: 8 m triangles from the bed to the brow, on both sides of the line. Once the upstream rock has come, none is drawn there between z -108 and 108.
+  Checked: 147 456 points from above between x 226 and 262, z -128 and 128, none without ground.
+- **Parked cars on the ground** (`cars.js`, `west-plan.js`): set by the heights under their four wheels, 3 cm lower; a contact shade under body and tyres, laid on the asphalt; the body now casts from its upper side, as the floor pan lay within the shadow
+  map's bias. Five cars moved: two had stood behind others with their tails beyond the asphalt's edge, three reached over it.
+- **"Torn sheets" at the big cave's jamb: nothing changed.** The spot `opening-rock,floor-2m` (30,48.1,-49.5) lies inside the jamb, 0.28 m behind its surface, and `blockedAt` is true there: one sees the rock's back. From `jamb-4m`, which stands free, no loose sheet was found.
+  The next review should move that spot; the row is left as it was.
+- **Checked:** fork near, from upstream and from above, the hollow, cars by day and night, opening view day and night; console clean; check-places clean. **Left:** small thin rims of rock (a hand or two) high on the south wall by the seam; cars are still this scene's own simple ones.
+- **Reviewed by:** the builder only, on pictures before and after; no new scores.
+
 ## 2026-12-23: pass 7, second part: what was new made sound
 - **Times:** pass 7 ran from 15:23 to 18:32 (three builders one after the other); this part from 17:15. Scored by an independent worker (`reviews/2026-12-23-opus-scores-7.md`).
 - **Scores, before to after (realism/accuracy):** whole 6/6 to 6/6.5; new: hole 6/6.5, upstream valley 4.5/5 (flat pale shards at the fork); big cave outside 5.5/5.5 to 6/6, inside 5.5/5 to 5.5/6; opening rock 6.5/7 to 6/7. Mean change of the 8 older
