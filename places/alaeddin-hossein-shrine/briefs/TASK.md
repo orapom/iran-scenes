@@ -143,6 +143,19 @@ Write `places/alaeddin-hossein-shrine/about.js` (copy `places/_template/about.js
 - Everything true to NOTES.md as it stands on that day; nothing new claimed. SOURCES.md is shown whole now: every table with title, link and what it gave; no machine paths or working remarks in it.
 - Keep it up to date in every later pass, in the same commit. Check the built page in both languages, desktop and phone, links working. Publish.
 
+## EVERY SURFACE RIGHT (the owner, 23 Dec 2026, 23:03; the main theme from now on)
+The owner wants the textures of everything, walls, mirrors, carpets and all else, truly accurate, from the official site and everything else that can be found.
+1. A table "Surfaces" in NOTES.md, one row per surface, outside and inside: every wall and dado, dome outside and inside, drum, minarets, spandrels, iwans, muqarnas, mirror work of each hall, stucco,
+   ceilings, floors and paving, marble, carpets of each hall, doors, windows and coloured glass, zarih, lamps, curtains and cloth, signs. Columns: best photo (official site first: dig/site/FINDINGS.md) |
+   what it shows: motif, repeat in cm, colours as Lab, gloss, joints, wear | what we have now | how far off (0-3) | seen / inferred / seen nowhere.
+2. From the worst visible one down. Draw the actual motif at its actual repeat after the photo, not a similar one. Colours by numbers (tools/work/compare-colour.py, same light in both pictures, several photos);
+   size against something of known size (a tile, a door, a person).
+3. Done only when a reviewer who sees photo and ours side by side at the same size, near and from the usual distance, day and night, finds the same pattern, scale and colour. Keep the pairs' names in the table.
+   What no photo shows stays marked inferred and plain: no invented rich pattern.
+4. Shared tools: inscription() for writing, the shrine library (mirror work e6464c62, room light 889fe909). Carpets: the coordinator is making a shared tool now; until it is there do other surfaces.
+   A surface that cannot be done well with what there is: a SHARED line saying which and why, then go on elsewhere.
+Photos are for looking and measuring only: every pattern is redrawn in code, none is committed or used as a texture. Publish each surface as it passes.
+
 ## GATE FOR EVERY SACRED TEXT (23 Dec 2026, 22:23, from the coordinator of all scenes; binding)
 No traced band and no traced name goes live before BOTH hold:
 1. every stroke or group carries its letter's name, so that `tools/check-texts.mjs` proves words, letters and dots against the known text (match the traced pieces to the known text in order: that names most of them);

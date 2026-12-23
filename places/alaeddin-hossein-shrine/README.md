@@ -41,7 +41,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
 | cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
-| south hall | `south-hall.js`, `hall-south-wall.js` | one bay, rib, capital and fan, repeated |
+| south hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |

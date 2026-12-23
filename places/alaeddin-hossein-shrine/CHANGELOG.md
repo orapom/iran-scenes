@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 13, first step: writing from the first frame on; the great hall's mirror vaults as they are
+- **Reviewed by:** the scores after pass 12 (`reviews/2026-12-23-scores-after-pass12.md`), the orchestrator (blank bands); the session's own look beside dh-hall-up. New evidence: the shrine's own site.
+- **No blank strip any more:** until the sharp writing of the Verse of Light and the west minaret has come, the bands show a small far picture painted from the same drawings (`letters/band-first.js`), from the first frame on.
+- **Great mirrored hall, overhead, anew:** after a picture straight up. The middle aisle is broader (5.3 m) and laid with folded fans of glass round roundels, two fields with a black shaft; smooth domes at its sides, flowered ribs with gold threads, round grilles in the capitals. The amber bay has its deep pointed hood of fans; the south wall its true windows and two bands.
+- **How the glass works now** (`crisp-mirror.js`): each facet follows its own mirrored ray and gives back what stands there: carpet, doors, marble, lamps. No noise, no lights; the hall costs less than before.
+- **Mended:** the wall hid the doors to the porticos from the hall's side.
+- **Left:** ribs a little brown; the hall's bands are not legible; the door places against the piers (NOTES.md, the south hall).
+
 ## 2026-12-23: pass 12, closing: the frame at the ends of the line, lit writing by night, lamps in the mirrors
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass12-fifth-step-orchestrator.md`, `-sixth-step-`). No drawing was changed.
 - **Verse of Light:** the bare strip beside «قال» is gone: the frame closes on the line's ends; the writing is not stretched. **By night** the three panels and the west minaret's band are lit as from the eaves.

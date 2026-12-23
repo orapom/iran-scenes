@@ -16,13 +16,13 @@ const pat = (g, t, W, H, w) => { const p = g.createPattern(t, 'repeat'); p.setTr
 export const CARPET = [4.0, 2.75];
 export function carpet(k = 1, tomb = false) {   // tomb: the chamber's own set, rosier, a red heart in the dark medallion and a red border (pano2014)
   const W = Math.round(1536 * k), H = Math.round(W * CARPET[1] / CARPET[0]), P = tilePainter({ W, H, w: CARPET[0], h: CARPET[1], seed: 61 }), { g } = P, R = P.rect, [w, h] = CARPET;
-  arab(P, R(0, 0, w, h), { ...(tomb ? { ground: '#a08678', line: '#b9a493', line2: '#87685e', cols: ['#bfa892', '#8a5a52', '#b08a76'] } : { ground: '#85736a', line: '#988679', line2: '#75635b', cols: ['#a39283', '#746560', '#94806f'] }), rep: 0.42, weight: 0.7, grid: false });
+  arab(P, R(0, 0, w, h), { ...(tomb ? { ground: '#a08678', line: '#b9a493', line2: '#87685e', cols: ['#bfa892', '#8a5a52', '#b08a76'] } : { ground: '#a99a8c', line: '#c2b5a5', line2: '#8b776b', cols: ['#c4b7a6', '#8f6f62', '#b09c89'] }), rep: 0.42, weight: 0.7, grid: false });
   P.fill(R(0, 0, w, 0.05), '#2a2a33'); P.fill(R(0, 0, 0.05, h), '#2a2a33');
   const frame = (a, b, col, o) => { for (const r of [R(a, a, w - a + 0.05, b), R(a, h - b + 0.05, w - a + 0.05, h - a + 0.05), R(a, a, b, h - a), R(w - b + 0.05, a, w - a + 0.05, h - a)]) o ? arab(P, r, o) : P.fill(r, col); };
-  frame(0.09, 0.42, null, { ...(tomb ? { ground: '#94594f', line: '#c0a48e', cols: ['#b89478', '#c8b49c', '#5a5a70'] } : { ground: '#74645d', line: '#9c8a7b', cols: ['#94806f', '#a89887', '#625551'] }), rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
+  frame(0.09, 0.42, null, { ...(tomb ? { ground: '#94594f', line: '#c0a48e', cols: ['#b89478', '#c8b49c', '#5a5a70'] } : { ground: '#96756a', line: '#c0ab98', cols: ['#b89a86', '#c8bba9', '#5d565c'] }), rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
   const oval = (rx, ry, gr, ln, rep, e) => { const pts = Array.from({ length: 144 }, (_, i) => { const a = i / 144 * Math.PI * 2, q = 1 + 0.018 * Math.abs(Math.sin(a * 16)) + 0.1 * Math.pow(Math.abs(Math.cos(a)), 24); return [w / 2 + 0.025 + Math.cos(a) * rx * q, h / 2 + 0.025 + Math.sin(a) * ry * q]; }); arab(P, R(0, 0, w, h), { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], rep, weight: 0.7, pts, grid: false }); P.outline(pts, e, 0.02); };
   const med = (rx, ry, gr, ln, rep, e) => shamsa(P, w / 2 + 0.025, h / 2 + 0.025, rx, ry, { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], edge: e, n: 16, rep, w: 0.02 });
-  oval(1.36, 0.84, tomb ? '#b09a8a' : '#94837a', tomb ? '#c4b09c' : '#a89887', 0.3, tomb ? '#8a5a50' : '#75655c'); oval(1.2, 0.7, tomb ? '#544d4d' : '#6b6160', tomb ? '#7d7069' : '#8b7e76', 0.09, '#a39283'); tomb ? (med(0.5, 0.25, '#a8675a', '#d0b8a4', 0.2, '#d0bca8'), med(0.32, 0.15, '#b49c8a', '#8a4a44', 0.16, '#d0bca8')) : med(0.42, 0.2, '#85736a', '#a89887', 0.2, '#a39283'); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
+  oval(1.36, 0.84, tomb ? '#b09a8a' : '#b8ab9c', tomb ? '#c4b09c' : '#cbbfae', 0.3, tomb ? '#8a5a50' : '#75655c'); oval(1.2, 0.7, tomb ? '#544d4d' : '#4c474a', tomb ? '#7d7069' : '#8a827c', 0.09, '#a39283'); tomb ? (med(0.5, 0.25, '#a8675a', '#d0b8a4', 0.2, '#d0bca8'), med(0.32, 0.15, '#b49c8a', '#8a4a44', 0.16, '#d0bca8')) : (med(0.62, 0.34, '#b9a596', '#8f6d60', 0.2, '#cbbfae'), med(0.34, 0.18, '#c6baaa', '#9a7a6c', 0.16, '#a39283')); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
   for (const s of [-1, 1]) shamsa(P, w / 2 + 0.025 + s * 1.5, h / 2 + 0.025, 0.13, 0.17, { ground: '#85736a', edge: '#a39283', n: 4, rep: 0.1, w: 0.014 });
   weave(g, W, H); return tex(P.cv);
 }
@@ -71,6 +71,14 @@ export function bumps(t) {
 }
 // the underside of a hanging capital: a star lattice open to the dark above it (int2015-2)
 export function pierced(k = 1) { void k; const P = tilePainter({ W: 256, H: 256, w: 0.42, h: 0.42, seed: 72 }); girih(P, P.rect(0, 0, 0.42, 0.42), { ground: '#101214', line: '#c9c2ae', star: '#1a1d20', rep: 0.21, w: 0.022 }); return P.texture(true); }
+// the foot of a hanging capital in the great hall (dh-hall-up): a round grille of white tracery, twelve petals round a rosette, black behind, in a square of lilac glass with a gilt rim
+export function rosette(k = 1) {
+  const S = Math.round(512 * k), [c, g] = canvas(S, S), R = rng(77), X = (x, y) => [S / 2 + x * S / 2, S / 2 + y * S / 2], TAU = Math.PI * 2, line = (P, w, col) => { g.strokeStyle = col; g.lineWidth = w * S; g.beginPath(); P.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](...X(...q))); g.stroke(); }, circ = (x, y, r, w, col, fill) => { g.beginPath(); g.arc(...X(x, y), r * S / 2, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (w) { g.strokeStyle = col; g.lineWidth = w * S; g.stroke(); } };
+  g.fillStyle = '#8f88a6'; g.fillRect(0, 0, S, S); for (let i = 0; i < 900; i++) { const v = 90 + R() * 130; g.fillStyle = `rgb(${v | 0},${v * 0.93 | 0},${Math.min(255, v * 1.12) | 0})`; g.fillRect(R() * S, R() * S, S / 40, S / 40); }
+  g.strokeStyle = '#b08a3c'; g.lineWidth = S * 0.035; g.strokeRect(S * 0.03, S * 0.03, S * 0.94, S * 0.94); g.strokeStyle = '#ece8dc'; g.lineWidth = S * 0.012; g.strokeRect(S * 0.062, S * 0.062, S * 0.876, S * 0.876);
+  circ(0, 0, 0.8, 0.03, '#f1efe6', '#0b0c10'); const W = '#eeece4'; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, p = (r, t) => [Math.cos(a + t) * r, Math.sin(a + t) * r]; line([p(0.1, 0), p(0.3, 0)], 0.016, W); circ(...p(0.41, 0), 0.11, 0.014, W); line([p(0.52, 0), p(0.62, 0.1), p(0.78, 0)], 0.014, W); line([p(0.52, 0), p(0.62, -0.1), p(0.78, 0)], 0.014, W); line([p(0.62, 0.1), p(0.62, TAU / 12 - 0.1)], 0.014, W); }
+  circ(0, 0, 0.1, 0.014, W, '#d9d6cc'); circ(0, 0, 0.56, 0.012, '#c9a24a'); return tex(c, false);
+}
 // carved doors of the tomb (pano2014): a net of eight-pointed stars, amber inlay on dark wood; 0.37 x 0.37 m
 export function carved(k = 1) { void k; const P = tilePainter({ W: 256, H: 256, w: 0.37, h: 0.37, seed: 74 }); girih(P, P.rect(0, 0, 0.37, 0.37), { ground: '#4a2412', line: '#c98a3e', star: '#7a3d1c', rep: 0.0925, w: 0.007 }); return P.texture(true); }
 // the glass behind the zarih's grilles, with the soft light and shapes that lie in it (bl17 pale green, bl00 red); one pane

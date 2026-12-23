@@ -110,10 +110,15 @@ A bookcase with a framed prayer against the square's east side, a cupboard in th
 ## The south hall
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
-| 36 | Bay | 4.35 m between wall piers | C | int2015-2 |
+| 36 | Bays | middle aisle 5.3 m, the ten others 4.31 m (24.2 + 24.2 m in all): solved from the straight-up picture as a fisheye with 16 known points, three lens models, 5.3 to 5.55 m; int2015-2 alone gives 4.35 for the others | C | dh-hall-up, int2015-2 |
 | 37 | Dado; doors | 1.9 m; tip at about 4 m | C | int2015-2 |
 | 38a | Vaults | ribs about half as wide as a capital's head (0.68 m), three steps of bright glass on each edge; webs under a net of raised strips that ends at a smooth round cap | C | int2015-2 |
-| 38 | Capitals | hang free, foot about 5.8 m | C | int2015-2 |
+| 38 | Capitals | hang free, foot about 5.8 m; foot closed by a round grille of white tracery, twelve petals, in a square of lilac glass with a gilt rim | C | int2015-2, dh-hall-up |
+| 38b | Middle aisle | fields, its two long bands and its cross arches laid with folded fans of glass, about 0.36 m each, seven pleats, in rows round a roundel of 1.2 m; small dark blue stars in the joints; first and fourth field from the south with a black eight-sided shaft and a lamp box | B (kind), C (size); the fifth field is not on the picture: like the second | dh-hall-up |
+| 38c | Side bays | smooth dome nearly as wide as the bay, pendentives of rows under a net of thin raised lines; flat ribs of flowered glass with stepped pale edges and a gold thread | B | dh-hall-up |
+| 38d | Amber bay | deep pointed hood of amber fans over a cornice at about 5.3 m, small latticed window in its middle | B | dh-hall-up |
+| 38e | South wall, upper storey | one broad window with coloured fan between two narrow ones in each bay, amber panes; two ultramarine bands with white writing, not legible: left as scrolls | B | dh-hall-up |
+Open: the porticos' doors (x 11.15) come out just behind a pier of the new grid (x 11.27); one of the two is off by up to a metre, no picture settles which.
 Mirror work of the new halls: made after 1979, over years (article on the Safavid buildings of Shiraz, iranboom.ir 12328). The
 two mirrored entrance ways: 1338 solar (1959), same article.
 
@@ -317,6 +322,21 @@ Each at the photo's full size, laid flat by `src/scenes/alaeddin-hossein-shrine/
 **What the new pictures change:** of sura 99 the stretch from about «زلزالها» (verse 1) to «ومن يعمل» (verse 8) can now be seen, on two photos of the east minaret beside the one of the west; only the beginning and the end are still reckoned. The bands live today were placed before these were found.
 **Searches of 23 Dec 2026, 19:40** (Persian and English: inscriptions, tile and calligrapher, photo series, close-ups on photo sites, drone films, west face): general pages only, no new close-up. What helped was fetching the full size of photos we had as previews: c2018 and c2015-masjed are 6000 px wide, not 1920.
 Not found on any photo near enough: west face, west minaret's lower band, frieze under the dome, the great iwan's band.
+
+## Surfaces
+Pass 13's table (one row a surface; "far off": 0 same, 3 quite another thing, judged beside the photo by the session itself until a reviewer has seen the pair).
+| Surface | Best photo | What it shows | What we have | Far off | Known by |
+|---|---|---|---|---|---|
+| Great hall, middle vaults | dh-hall-up | folded glass fans 0.36 m in rows round a roundel, silver-blue with gold where lamps stand in them | the same, real folded facets, each showing the hall along its own ray (pass 13) | 1 | seen |
+| Great hall, side domes and pendentives | dh-hall-up, int2015-2 | fine smooth mosaic, broad bright and dark patches | smooth domes, pieces 2.6 cm (pass 13) | 1 | seen |
+| Great hall, ribs | dh-hall-up, int2015-2 | flowers in lilac-grey glass, stepped edges, gold thread | the same flowers, still darker and browner than the photo | 1-2 | seen |
+| Great hall, amber bay | dh-hall-up, v-msi8ag9-12 | amber fans in a pointed hood, cornice, framed panels | hood, cornice, frames (pass 13); fans larger than the original's | 1-2 | seen |
+| Great hall, carpets | dh-hall-two, int2015-2 | cream ground, dark oval with a net of light knots, large rose medallion | lighter, larger medallion (pass 13); own drawing waits for the shared carpet tool | 2 | seen |
+| Tomb, dome and squinches | dh-tomb-up, bl12 | small square panes, long raised lines crossing to a great star, green only by the lamp | green-grey, stamped stars in rows | 3 | seen |
+| Great iwan, back wall | dh-gold-door | rosettes of ten turquoise petals round a red eye, 0.31 m, white straps, yellow stars, border of small flowers 0.11 m, pale brick with turquoise joints | small rosettes on grey | 2-3 | seen |
+| Great iwan, door | dh-gold-door | veined white marble 2.52 x 3.67 m with a twisted roll, gilt relief, navy enamel | plain marble, open leaves | 2-3 | seen |
+| West face | dh-west-dusk | like the east in bays, with writing under the eave | mirrored, without writing | 2 | seen, words not legible |
+| Floor north of the zarih | dh-zarih-north | honey and green onyx slabs, dark green field before the zarih | plain pale slabs | 2 | seen |
 
 ## Flags and banners
 What the photos show, for the shared cloth and flags (`src/lib/cloth.js`, `src/lib/flags/`). Sizes C, from the minarets' distance (28.1 m) or the dome's breadth, drawn nearer for things in the court.

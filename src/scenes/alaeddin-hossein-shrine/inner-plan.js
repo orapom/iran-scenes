@@ -9,5 +9,6 @@ export const ROOMS = { x0: 2.6, x1: 8.9, near: 4.45, nz: -8.4, dado: 1.15, sprin
 export const ZARIH = { z: -5.45, w: 3.5, d: 2.7, base: 0.42 };
 // the tiled porticos along the east and west sides, from the front porch to the south hall
 export const ALLEY = { x0: 9.3, x1: 13.0, z0: 7.8, z1: -8.5, spring: 3.3, apex: 5.5, door: { x: 11.15, w: 1.9, spring: 2.5, apex: 3.6 } };
-// the south hall: 11 by 5 bays of mirror vaults that hang from the roof (no columns: the capitals end in the air)
-export const SOUTH = { bx: 4.4, bz: 4.7, nx: 11, nz: 5, x: 24.2, z0: -9.2, z1: -32.7, dado: 1.9, cap: [6.0, 7.0], spring: 7.0, apex: 9.35, top: 10.75 };
+// the south hall: 11 by 5 bays of mirror vaults that hang from the roof (no columns: the capitals end in the air). The middle aisle is broader: bx its bays, bs the ten others;
+// xs: the lines of capitals
+export const SOUTH = { bx: 5.3, bs: 4.31, xs: Array.from({ length: 12 }, (_, i) => (i < 6 ? -2.65 - (5 - i) * 4.31 : 2.65 + (i - 6) * 4.31)), bz: 4.7, nx: 11, nz: 5, x: 24.2, z0: -9.2, z1: -32.7, dado: 1.9, cap: [6.0, 7.0], spring: 7.0, apex: 9.35, top: 10.75 };

@@ -5,7 +5,6 @@
 import { CylinderGeometry, Group } from 'three';
 import { shared } from './context.js';
 import { inside } from './inside.js';
-import { SOUTH } from './inner-plan.js';
 import { NORTH_HALL } from './rooms-plan.js';
 import { Bag, box, face } from './kit.js';
 import { rect } from './inner-kit.js';
@@ -19,9 +18,9 @@ export const meta = {
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 49.4, d: 54.2, h: 10.9 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#assumed-without-a-picture'], budget: { tris: 34000 },
 };
-const Q = NORTH_HALL, X = [-1.5, -0.5, 0.5, 1.5].map((i) => i * SOUTH.bx * 2), Z = [1, 2, 3, 4, 5].map((i) => Q.z0 - i * 9.03);
+const Q = NORTH_HALL, X = [-1.5, -0.5, 0.5, 1.5].map((i) => i * 8.8), Z = [1, 2, 3, 4, 5].map((i) => Q.z0 - i * 9.03);
 // m: the hall's own plaster; R: its light; B: walls, F: floor
-export const GRID = [X[0], SOUTH.bx * 2, Z[0], 9.03, 0.34, X[0] - 2, X[3] + 2];
+export const GRID = [X[0], 8.8, Z[0], 9.03, 0.34, X[0] - 2, X[3] + 2];
 export function furnishNorth(B, F, R, M) {
   const col = R.mat(sheet('plaster'), { per: [2, 2], col: '#f4efe4' }), stone = R.mat(sheet('slabs'), { per: [1.2, 1.2], col: '#e0dccb' }), beam = R.mat(sheet('plaster'), { per: [2, 2], col: '#e6e1d6' }), rug = R.mat(M.carpet.map, { col: '#f6e6da' }), wood = R.mat(null, { col: '#8a5a3a' }), dark = R.mat(null, { col: '#4c3526' }), white = R.mat(null, { col: '#f1f0ea' }), chair = R.mat(null, { col: '#4d6c80' });
   // columns with a stone foot to 1.3 m, a plain splayed head; beams from line to line, thinner ones halfway

@@ -1,0 +1,82 @@
+// Mirror work that shows the room: every facet looks along its own reflected ray and gives back what stands there, at its true place: carpet, marble dado, tall
+// doors full of daylight, the silver vault, the lamps as hard sparks. Nothing is lit, nothing is noise: what flashes changes as one walks, facet by facet, and
+// broad smooth stretches of small mosaic go bright and dark as a whole (the picture of the south hall straight up, dh-hall-up; int2015-2; dh-tomb-up for the tomb).
+//   crisp(ctx, 'hall' | 'tomb', { map, tint, gain, piece, tilt, edge })      a Material
+//     faceted geometry (attribute `aF`: two random numbers and the distance to the facet's edges in metres): facetGeometry(); else `piece`: metres, the side of the small
+//     flat pieces a smooth surface is laid with (drawn along the uv, which must be metres times `per`), `tilt`: how far they lean; `map` multiplies (what the glass is cut into)
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MeshBasicMaterial } from 'three';
+import { shared } from './context.js';
+import { SOUTH, TOMB, ZARIH } from './inner-plan.js';
+
+const f = (v) => Number(v).toFixed(4), v3 = (c) => `vec3(${new Color(c).toArray().map(f).join(', ')})`;
+const HASH = `float h1(vec3 p) { return fract(sin(dot(p, vec3(12.989, 78.233, 37.719))) * 43758.5453); } vec3 h3(vec3 p) { return fract(sin(vec3(dot(p, vec3(12.99, 78.23, 3.71)), dot(p, vec3(39.35, 11.13, 7.13)), dot(p, vec3(73.1, 27.9, 1.93)))) * 43758.55); }`;
+// what a ray from p along r meets in the south hall (its true size; SOUTH), day d = 1, night 0. `k`: how blurred (0 sharp .. 1 the whole room run together)
+const HALL = `
+  vec3 roomAt(vec3 p, vec3 r, float d, float k) {
+    vec3 a = vec3(${f(-SOUTH.x)}, 0.0, ${f(SOUTH.z1)}), b = vec3(${f(SOUTH.x)}, 9.6, ${f(SOUTH.z0)}), q = clamp(p, a + 0.02, b - 0.02), t3 = (mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4) * sign(r + 1e-5); t3 = abs(t3); float t = min(t3.x, min(t3.y, t3.z)); vec3 h = q + r * t, c;
+    vec3 n = h3(floor(h * 2.2)); float day = d * 1.0;
+    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(4.0, 2.75)) - 0.5; float o = length(u * vec2(1.0, 1.15)); c = mix(vec3(0.17, 0.16, 0.165), vec3(0.5, 0.43, 0.38), smoothstep(0.24, 0.27, o)); c = mix(c, vec3(0.42, 0.31, 0.27), smoothstep(0.42, 0.45, max(abs(u.x), abs(u.y)))); c *= 0.62 + 0.5 * n.x; c += day * vec3(0.55, 0.6, 0.66) * (exp(-(h.z - ${f(SOUTH.z1)}) * 0.45) + exp(-(24.2 - abs(h.x)) * 0.5)); }
+    else if (h.y > 9.55) c = vec3(0.17, 0.175, 0.19) * (0.4 + 1.5 * n.y * n.x + 0.5 * n.z);
+    else { bool side = abs(h.x) > ${f(SOUTH.x - 0.05)}, south = !side && h.z > ${f(SOUTH.z0 - 0.1)}; float s = side ? h.z + 20.9 : h.x, w = side ? 4.6 : (abs(s) < 2.65 ? 5.3 : 4.31), e = side ? fract(s / w + 0.5) - 0.5 : (abs(s) < 2.65 ? s / 5.3 : fract((abs(s) - 2.65) / 4.31) - 0.5); e *= w;
+      c = h.y < 1.9 ? vec3(0.44, 0.46, 0.41) * (0.8 + 0.3 * n.x) : mix(vec3(0.24, 0.25, 0.27), vec3(0.5, 0.5, 0.52), n.y * n.y);
+      if (south) { c = h.y < 1.9 ? c : (h.y < 5.2 ? mix(vec3(0.2, 0.27, 0.42), vec3(0.5, 0.45, 0.3), step(1.55, abs(e))) : vec3(0.46, 0.42, 0.3)); if (abs(h.x) < 2.3) c = vec3(0.95, 0.56, 0.1) * (0.35 + 1.0 * n.x); }
+      else { float door = step(abs(e), 1.25) * step(0.75, h.y) * step(h.y, 3.9 - 1.1 * abs(e)); float bar = step(0.07, abs(fract(e * 1.55) - 0.5)); c = mix(c, mix(vec3(0.012, 0.018, 0.035), vec3(1.7, 1.95, 2.25), day) * mix(0.35, 1.0, bar), door); } }
+    // the lamps: a bulb under every capital, seen as a hard point; blurred ones only lift the tone
+    float y = 5.0 - p.y; if (y * r.y > 0.0) { vec3 g = p + r * (y / r.y); if (abs(g.x) < 24.0 && g.z < -10.0 && g.z > -32.5) { vec2 u = vec2(abs(g.x) < 2.65 ? abs(abs(g.x) - 2.65) : fract((abs(g.x) - 2.65) / 4.31 + 0.5) * 4.31 - 2.155, (fract((g.z + 10.9) / 4.36 + 0.5) - 0.5) * 4.36); float dl = length(u - vec2(0.3)) / (0.18 + 0.05 * length(g - p) * (1.0 + 6.0 * k)); c += vec3(1.0, 0.88, 0.68) * mix(5.5, 0.9, k) * exp(-dl * dl); } }
+    return c; }`;
+// the tomb chamber: green lamp over the zarih, the great chandelier under the dome, honey-green dado, brown and rose carpets
+const TOMB_ = `
+  vec3 roomAt(vec3 p, vec3 r, float d, float k) {
+    vec3 c, h; float t = 60.0; vec3 a = vec3(-4.6, 0.0, -7.0), b = vec3(4.6, 12.5, 5.2), q = clamp(p, a + 0.02, b - 0.02), t3 = abs((mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4)); t = min(t3.x, min(t3.y, t3.z)); h = q + r * t; vec3 n = h3(floor(h * 2.6));
+    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(4.0, 2.75) + vec2(0.5, 0.0)) - 0.5; float o = length(u * vec2(1.0, 1.15)); c = mix(vec3(0.12, 0.09, 0.08), vec3(0.46, 0.3, 0.22), smoothstep(0.24, 0.28, o)) * (0.7 + 0.5 * n.x); }
+    else if (h.y < 1.2) c = vec3(0.5, 0.53, 0.42) * (0.8 + 0.3 * n.x);
+    else c = mix(vec3(0.17, 0.18, 0.165), vec3(0.62, 0.62, 0.55), n.x * n.y) * (0.75 + 0.5 * n.z);
+    if (abs(h.x) < 1.9 && h.z < -6.6 && h.y > 0.4 && h.y < 3.3) c = vec3(0.72, 0.5, 0.2) * (0.5 + 0.9 * n.z);     // the zarih
+    if (h.x > 4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1); if (h.x < -4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1);
+    // the green lamp lights what is near it: seen in the glass as a green room there
+    float g = length((h - vec3(0.0, 5.0, -5.2)) * vec3(0.8, 0.7, 1.0)); c = mix(c, c * vec3(0.4, 1.5, 0.85) + vec3(0.0, 0.1, 0.045), exp(-g * g * 0.05));
+    for (int i = 0; i < 2; i++) { vec3 o = i == 0 ? vec3(0.0, 5.0, 0.0) : vec3(0.0, 4.5, -4.4); vec3 m = o - p; float l = length(m), cs = dot(m / l, r), ra = (i == 0 ? 1.05 : 0.4) / l; float an = sqrt(max(0.0, 2.0 - 2.0 * cs)) / ra; float br = exp(-an * an * mix(1.1, 0.35, k)); vec3 w = floor(r * 26.0 + p * 2.0); c += (i == 0 ? vec3(1.0, 0.86, 0.62) : vec3(0.3, 1.0, 0.55)) * br * mix(0.35 + 7.0 * pow(h1(w), 5.0), 0.9, k); }
+    return c; }`;
+let N = 0;
+export function crisp(ctx, room = 'hall', o = {}) {
+  const C = shared(ctx), S = C.S, m = new MeshBasicMaterial({ color: new Color(o.tint ?? '#f2f3f2'), side: DoubleSide }), id = ++N, faceted = !o.piece, per = o.per ?? [1, 1]; if (o.map) { m.map = o.map; m.map.repeat.set(1 / per[0], 1 / per[1]); }
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uNightK = C.U.uLamp; void S;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp, vWn; varying vec2 vPu; ${faceted ? 'attribute vec3 aF; attribute vec3 aE; varying vec3 vF, vE;' : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n vec4 cw = vec4(transformed, 1.0); vec3 cn = normal;\n #ifdef USE_INSTANCING\n cw = instanceMatrix * cw; cn = mat3(instanceMatrix) * cn;\n #endif\n vWp = (modelMatrix * cw).xyz; vWn = normalize(mat3(modelMatrix) * cn); vPu = uv; ${faceted ? `vF = aF; vE = aE;\n #ifdef USE_INSTANCING\n vF.xy = fract(aF.xy + instanceMatrix[3].xz * vec2(0.37, 0.53));\n #endif` : ''}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uNightK; varying vec3 vWp, vWn; varying vec2 vPu; ${faceted ? 'varying vec3 vF, vE;' : ''}\n${HASH}\n${room === 'tomb' ? TOMB_ : HALL}`)
+      .replace('#include <opaque_fragment>', `{ vec3 V = normalize(vWp - cameraPosition), n = normalize(vWn); if (dot(n, V) > 0.0) n = -n; float day = 1.0 - uNightK, dist = length(vWp - cameraPosition); vec3 col;
+        ${faceted ? `vec3 j = vec3(vF.x, vF.y, fract(vF.x * 7.3 + vF.y * 3.1)) - 0.5; vec3 fn = normalize(n + j * ${f(o.tilt ?? 0.12)}); vec3 r = reflect(V, fn); float gz = dot(-V, fn);
+          col = roomAt(vWp, r, day, 0.0) * (0.72 + 0.5 * vF.y); col += 0.05 * vec3(0.9, 0.96, 1.05);
+          float e = min(vE.x, min(vE.y, vE.z)), aw = max(fwidth(e), 1e-5), w = ${f(o.edge ?? 0.004)}, on = clamp(w / aw, 0.0, 1.0); float li = (1.0 - smoothstep(max(w, aw) * 0.6, max(w, aw) * 1.3, e)) * on; col = mix(col, vec3(0.62, 0.65, 0.68) * (0.55 + 0.45 * day), li * 0.6);`
+        : `float px = max(length(dFdx(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}))), length(dFdy(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)})))); vec2 pu = vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}); float lv = max(0.0, log2(px * 2.6 / ${f(o.piece)})), l0 = floor(lv), fr_ = lv - l0; col = vec3(0.0);
+          for (int i = 0; i < 2; i++) { float l = l0 + float(i), s = ${f(o.piece)} * exp2(l); vec2 g = pu / vec2(s, s * 1.7320508) ; vec2 g2 = g + 0.5, a = fract(g) - 0.5, b = fract(g2) - 0.5; bool A = dot(a * vec2(1.0, 1.732), a * vec2(1.0, 1.732)) < dot(b * vec2(1.0, 1.732), b * vec2(1.0, 1.732)); vec2 hid = A ? floor(g) : floor(g2) + 0.37; vec3 j = h3(vec3(hid, l * 3.0 + floor(vWn.x * 1.5 + 9.0))) ;
+            vec3 r = reflect(V, normalize(n + (j - 0.5) * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? 0.62)} : 1.0))); vec2 hq = A ? a : b; hq.y *= 1.7320508; hq = abs(hq); float he = 0.5 - max(hq.x, dot(hq, vec2(0.5, 0.8660254))), se = 1.0 - smoothstep(0.02, 0.02 + 1.6 * px / s, he); vec3 c_ = roomAt(vWp, r, day, min(0.35, l * 0.08)) * (0.75 + 0.5 * j.z); c_ *= 1.0 - 0.55 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }
+          col = mix(col, vec3(dot(col, vec3(0.3333))), 0.15);`}
+        outgoingLight = col * diffuseColor.rgb * ${f(o.gain ?? 1.4)}; }\n#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `alaeddin-crisp-${id}`; m.userData.n = 'crisp'; m.userData.faceted = faceted; return m;
+}
+// triangles [[a, b, c], ...] each a plane mirror; toward: a function of the middle giving the side that is seen
+export function facetGeometry(T, toward, seed = 7) {
+  const P = [], N0 = [], U = [], F = [], E = []; let s = seed; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (const [a, b0, c0, same] of T) { let b = b0, c = c0; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-9) continue; const w = toward(a, b, c); if (n[0] * w[0] + n[1] * w[1] + n[2] * w[2] < 0) { [b, c] = [c, b]; n = n.map((x) => -x); } n = n.map((x) => x / l);
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), r = same ?? [R(), R()], H = [l / d(b, c), l / d(a, c), l / d(a, b)]; [a, b, c].forEach((p, i) => { P.push(...p); N0.push(...n); U.push(r[0], r[1]); F.push(r[0], r[1], 0); E.push(i === 0 ? H[0] : 0, i === 1 ? H[1] : 0, i === 2 ? H[2] : 0); }); }
+  const g = new BufferGeometry(); for (const [k, A, n] of [['position', P, 3], ['normal', N0, 3], ['uv', U, 2], ['aF', F, 3], ['aE', E, 3]]) g.setAttribute(k, new Float32BufferAttribute(A, n)); return g;
+}
+// the same surface with f running evenly in metres (the mean over a), so that rows stand equally far apart
+export function even(at, nor, n = 60) {
+  const L = [0], A = [0.05, 0.21, 0.37, 0.55, 0.71, 0.9]; for (let i = 1; i <= n; i++) L.push(L[i - 1] + A.reduce((q, a) => q + Math.hypot(...at(a, i / n).map((v, j) => v - at(a, (i - 1) / n)[j])), 0) / A.length);
+  const g = (f) => { const t = Math.max(0, Math.min(1, f)) * L[n]; let i = 1; while (i < n && L[i] < t) i++; return (i - 1 + (t - L[i - 1]) / Math.max(1e-9, L[i] - L[i - 1])) / n; }; return { at: (a, f) => at(a, g(f)), nor: (a, f) => nor(a, g(f)), len: L[n] };
+}
+// a surface at(a, f) (a round it or along it, f up it; both 0..1) laid with fans of folded glass, row upon row as scales: each fan is six or more pleats that spread from a
+// low point to a round rim that stands proud of the next row's feet (dh-hall-up). rows: [[f0, f1, how many in the row], ...]
+export function fans(at, nor, rows, o = {}) {
+  const T = [], n = o.pleats ?? 7, deep = o.deep ?? 0.075, fold = o.fold ?? 0.035, off = (p, q, d) => p.map((v, i) => v + q[i] * d);
+  rows.forEach(([f0, f1, m, sh = 0], k) => { for (let i = 0; i < m; i++) { const ac = (i + 0.5 + (k % 2) / 2 + sh) / m, hw = 0.56 / m, foot = off(at(ac, f0), nor(ac, f0), -deep), rim = [];
+    for (let j = 0; j <= n; j++) { const q = -1 + 2 * j / n, a = ac + hw * Math.sin(q * Math.PI / 2 * 0.96) , ff = Math.min(1, f0 + (f1 - f0) * (0.42 + 0.78 * Math.cos(q * Math.PI / 2 * 0.96))); rim.push(off(at(a, ff), nor(a, ff), (j % 2 ? -fold : 0.012) - (1 - Math.cos(q * 1.3)) * 0.02)); }
+    for (let j = 0; j < n; j++) T.push([foot, rim[j], rim[j + 1]]);
+    // under the rim a narrow dark lip, so that each scale stands off the next
+    for (let j = 0; j < n; j++) { const a = ac + hw * Math.sin((-1 + 2 * (j + 0.5) / n) * 1.5), p = off(at(a, Math.min(1, f1)), nor(a, Math.min(1, f1)), -deep); T.push([rim[j], rim[j + 1], p]); } } });
+  return T;
+}
