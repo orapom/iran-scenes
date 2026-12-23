@@ -158,6 +158,14 @@ and left. Old buildings, courts, lanes and walls are seldom square, parallel, st
   open tasks, and the next review names it.
 - Every review lays the scene seen from straight above over the plan or satellite outline once.
 
+### Don't give up easily (owner, 23 Dec 2026, binding on every session)
+"maybe every session should always dont give up easily." Told to try once more, one session got into sources it had left before and read four inscriptions its notes called "not legible".
+- "Not found", "not legible", "no photo", "can't be built" are written only after at least three truly different tries (other words and languages, other years, other sites and film stills, a background of a picture of something else,
+  a larger original, two weak photos laid together, another tool), and the tries are listed beside the words.
+- Every pass opens with the oldest such notes: try each again in a new way before starting anything new. What stays open after that goes to the owner as one short question.
+- The same for the work itself: a part that stays weak after two rounds gets another method, not a third round of the same (docs/METHODS.md; ask the orchestrator for a shared one).
+- Persistence never means tricking a site that refuses programs, going round a login or a denied permission, or inventing what was not found.
+
 ### Never lose an important source (owner, 23 Dec 2026, binding on every session)
 "make sure we dont loose imporant sources like official data and official websites of scenes anymore. if some source, specially important source is not accessible, you should retry and if not successful, tell me to do it."
 - Every scene first looks for the place's official sources and names them in SOURCES.md under "Official sources": its own website, its keeper (heritage base, endowment, museum, city), the national register file, UNESCO file,
