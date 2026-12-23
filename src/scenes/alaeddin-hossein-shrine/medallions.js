@@ -2,6 +2,8 @@
 // thick white letters stacked on a small dark field with a stepped edge, green or navy, violet in the outer strips. The words are
 // those read on the photo (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family); nine that
 // are not legible stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
+import { tilePainter } from '../../lib/shrine/tiles.js';
+import { khatai } from './khatai.js';
 import { canvas, line, tex } from './sheets.js';
 import { Bag, face } from './kit.js';
 import { GLYPHS, TEXTS } from './letters/names.js';
@@ -33,7 +35,7 @@ export function medallionSheet(k = 1) {
   CELLS.forEach(({ n, low, col }, i) => { const cx = (i % NX + 0.5) * s, cy = (Math.floor(i / NX) + 0.5) * s, H = s * 0.47;
     // the dark field: a lozenge with a stepped, toothed edge
     g.fillStyle = col; g.beginPath(); for (let a = 0; a < 48; a++) { const t = a / 48 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), p = low ? 1.75 : 1.6, r = Math.pow(Math.pow(Math.abs(C), p) + Math.pow(Math.abs(S), p), -1 / p) * (a % 4 === 0 ? 1 : a % 2 ? 0.93 : 0.86); g.lineTo(cx + C * r * H, cy + S * r * H); } g.fill();
-    if (!n) { g.strokeStyle = g.fillStyle = '#dfe0d2'; g.lineWidth = s * 0.022; g.lineCap = 'round'; for (const p of [-1, 1]) for (const q of [-1, 1]) { g.beginPath(); for (let t = 0; t <= 40; t++) { const a = t / 40 * 7.4, r = s * 0.1 * (1 - t / 48); g[t ? 'lineTo' : 'moveTo'](cx + p * (s * 0.13 + Math.cos(a) * r - s * 0.02), cy + q * (s * 0.13 + Math.sin(a) * r)); } g.stroke(); } for (let a = 0; a < 6; a++) { g.save(); g.translate(cx, cy); g.rotate(a / 6 * Math.PI * 2); g.beginPath(); g.ellipse(0, -s * 0.05, s * 0.02, s * 0.04, 0, 0, 7); g.fill(); g.restore(); } return; }
+    if (!n) { const P = tilePainter({ W: s, H: s, w: 1, h: 1, seed: i }); khatai(P, P.rect(0, 0, 1, 1), { ground: col, stem: '#d9d8c8', leaves: ['#d9d8c8', '#9fb0a8'], flowers: [['#e6e2d0', col, '#c9a04a']], rad: [0.05, 0.13], f: 0.028, w: 0.016, gap: 0.12, seed: 30 + i, sym: 'xy', grid: false, pts: Array.from({ length: 60 }, (_, j) => { const t = j / 60 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), q = Math.pow(Math.pow(Math.abs(C), 1.7) + Math.pow(Math.abs(S), 1.7), -1 / 1.7) * 0.36; return [0.5 + C * q, 0.5 + S * q]; }) }); g.drawImage(P.cv, cx - s / 2, cy - s / 2); return; }   // not read: fine scrolls, each its own
     const L = TEXTS[n], two = L.length > 1; L.forEach((r, j) => { const w = s * (two ? (j ? 0.8 : 0.86) : 0.9), y = two ? cy + s * (j ? 0.0 : 0.3) : cy + s * 0.17; line(g, r, cx - w / 2, cx + w / 2, y, s * (two ? 0.42 : 0.6), ink, 1.2, 26, GLYPHS); }); });
   return tex(c, false);
 }

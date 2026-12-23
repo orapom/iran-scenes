@@ -2,7 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-23: pass 8 closed: the orchestrator's points on its first step
+## 2026-12-23: pass 8, last step: the orchestrator's points on its second step
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass8-second-step-orchestrator.md`), beside mh-04, bl09, bl20.
+- **1 Shade under the arches:** the court's paving throws light up into iwan, porch and arch undersides by day. **3 Dado** there in the new marble without drawn veins.
+- **2 Great iwan:** the vault's cells folded in flat faces, green and olive by turns; a second rib of brick before the back wall; a yellow panel under the side galleries' rails (bl09).
+- **4 Front:** duller glaze, so the sunlit piers keep their pattern. **6 Brick edges:** a thread of blue glaze in every joint.
+- **5 Names:** the nine unread ones carry fine scrolls, each its own. The lettering is still set type: interlaced thuluth needs each name drawn after the photo: open.
+- **Checked:** day, night, phone; hidden lists, jumps and flood fill run again.
+- **Left, worst first:** north hall, clock tower and seminary's cells inside (no picture known); water coolers (the owner's answer); interlaced thuluth on piers and bands; the dome's outline against a second photo; people near by (shared library); mosque's woodwork and columns; seminary's vault ribs and bushes; museum's exhibits; square's paving; west face without words; far city.
+
+## 2026-12-23: pass 8, third step: the orchestrator's points on its first step
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass8-first-step-orchestrator.md`), beside the photos named there.
 - **1 Sign box** (bl07): cusped navy medallion in a pale blue arabesque frame, the one legible line large, no strips; on the court's side a round medallion.
 - **2 Mirrored hall** (int2015-2): silver-grey instead of bronze, white edges and glints; capitals as a flared body of fine glass under two rows of hanging points. The library's `cut` mirror was not tried: the hall already takes 7.9 ms on the chip.

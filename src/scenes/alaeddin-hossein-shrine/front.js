@@ -64,10 +64,11 @@ function half(M) {   // the right half, face at z = 0
   const D = F.z - I.back, w = { x: D / 2, w: 2.0, y0: 0.02, spring: 3.0, apex: 4.3 }, u = { x: D / 2, w: 2.0, y0: 5.75, spring: 6.7, apex: 7.4 };
   const turn = at(I.hw, 0, 0, -Math.PI / 2);   // local x runs back into the iwan (-z), its +z looks to -x
   const back = (g) => { g.rotateY(-Math.PI / 2); g.translate(I.hw, 0, -D); return g; };
-  B.add(M.iwan, back(face([[0, 0], [D, 0], [D, I.spring], [0, I.spring]], [arch(w), arch(u)]))); for (const o of [w, u]) { B.add(M.mold, back(edgeAt(o, 0))); }
-  B.add(M.brick, back(reveal(arch(w), 0, -0.35, false))); const N = nicheGeometry({ w: u.w, spring: u.spring, apex: u.apex, y0: u.y0, d: 1.05 }); N.translate(u.x, 0, 0); B.add(M.iwan, back(N));
+  B.add(M.iwan, back(face([[0, 0], [D, 0], [D, I.spring], [0, I.spring]], [arch(w), arch(u)]))); for (const o of [w, u]) { B.add(M.pBrick, back(moulding(arch({ ...o, y0: Math.max(o.y0, t) }, 14), 0.13, 0.09))); }
+  B.add(M.pCourse, back(reveal(arch(w), 0, -0.35, false))); const N = nicheGeometry({ w: u.w, spring: u.spring, apex: u.apex, y0: u.y0, d: 1.05 }); N.translate(u.x, 0, 0); B.add(M.iwan, back(N));
+  B.add(M.iwanYellow, back(face([[u.x - 1.0, 5.05], [u.x - 1.0, 5.62], [u.x + 1.0, 5.62], [u.x + 1.0, 5.05]]).translate(0, 0, 0.02))); for (const y of [4.95, 5.62]) B.add(M.pBrick, back(box(u.x - 1.1, u.x + 1.1, y, y + 0.1, 0, 0.07)));   // a yellow panel under the rail (bl09)
   { const R = new Bag(); rail(R, M, u.x, u.w, u.y0, u.y0 + 0.85, -0.08); for (const [m, L] of R.m) for (const g of L) B.add(m, back(g)); }
-  B.add(M.plinth, back(box(0, D / 2 - 1.02, 0, t, 0, 0.05))); B.add(M.plinth, back(box(D / 2 + 1.02, D, 0, t, 0, 0.05)));
+  B.add(M.pStone, back(box(0, D / 2 - 1.02, 0, t, 0, 0.05))); B.add(M.pStone, back(box(D / 2 + 1.02, D, 0, t, 0, 0.05)));
   // the reveal of the iwan's own arch
   edge(B, M, { x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex });
   void turn; return B;
@@ -101,9 +102,9 @@ export function build(ctx) {
   // the back wall is flat and goes up to its own pointed arch, a rib of brick with a strip of stars inside it standing before it; over the marble a broad low window in pierced tile (mh-04, bl09)
   const back = I.back + 0.02, win = { x: 0, w: 2.1, y0: 5.15, spring: 6.25, apex: 7.35 }, A2 = { x: 0, w: I.hw * 2 - 0.62, y0: 0, spring: I.spring - 0.15, apex: I.apex - 0.5 }, zr = back + 0.42, big = arch({ x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex }, 16);
   B.add(M.iwan, face([[-I.hw, 0], [-1.08, 0], [-1.08, 3.05], [1.08, 3.05], [1.08, 0], [I.hw, 0], ...big.slice(1, -1).reverse()], [arch(win)]).translate(0, 0, back)); B.add(M.lattice, face(arch(win), [], { su: 0.9, sv: 0.9 }).translate(0, 0, back - 0.12)); B.add(M.mold, edgeAt(win, back)); B.add(M.brick, reveal(arch(win), back, back - 0.14));
-  { B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 16)]).translate(0, 0, zr)); B.add(M.mold, edgeAt(A2, zr)); B.add(M.stripStar, reveal(arch(A2, 16), zr, back, false)); for (const s of [-1, 1]) B.add(M.plinth, box(s > 0 ? A2.w / 2 - 0.02 : -I.hw, s > 0 ? I.hw : -A2.w / 2 + 0.02, 0, F.tile0, back, zr + 0.04));
+  { B.add(M.iwan, face(big, [arch({ ...A2, y0: 0.001 }, 16)]).translate(0, 0, zr)); B.add(M.pBrick, moulding(arch({ ...A2, y0: F.tile0 }, 16), 0.13, 0.1).translate(0, 0, zr)); { const A3 = { ...A2, w: A2.w - 0.36, apex: A2.apex - 0.24 }, zm = (zr + back) / 2; B.add(M.iwan, reveal(arch(A2, 16), zr, zm, false)); B.add(M.iwan, face(arch(A2, 16), [arch({ ...A3, y0: 0.002 }, 16)]).translate(0, 0, zm)); B.add(M.pBrick, moulding(arch({ ...A3, y0: F.tile0 }, 16), 0.12, 0.07).translate(0, 0, zm)); B.add(M.iwan, reveal(arch(A3, 16), zm, back, false)); } for (const s of [-1, 1]) B.add(M.pStone, box(s > 0 ? A2.w / 2 - 0.02 : -I.hw, s > 0 ? I.hw : -A2.w / 2 + 0.02, 0, F.tile0, back, zr + 0.04));
     // the vault, from the front arch back to that rib: rows of shallow green cells
-    const y0 = I.spring, surf = (u, v) => { const k = u * 2 - 1; return [k * (I.hw - 0.02), y0 + (I.apex - 0.03 - y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), 1.9)), 0.8), F.z - F.wall + (zr - F.z + F.wall) * v]; }; B.add(M.hood, cells(surf, 14, 11, 0.17, [0, 6.5, (F.z + back) / 2])); }
+    const y0 = I.spring, surf = (u, v) => { const k = u * 2 - 1; return [k * (I.hw - 0.02), y0 + (I.apex - 0.03 - y0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(k), 1.9)), 0.8), F.z - F.wall + (zr - F.z + F.wall) * v]; }; B.add(M.hood, cells(surf, 13, 11, 0.2, [0, 6.5, (F.z + back) / 2])); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
   for (const s of [-1, 1]) { B.add(M.stripStar, box(s * 2.02 - 0.2, s * 2.02 + 0.2, 1.62, 5.2, back, back + 0.03)); B.add(M.mold, box(s * 2.02 - 0.27, s * 2.02 - 0.2, 1.62, 5.27, back, back + 0.06)); B.add(M.wood, box(s * 2.02 - 0.17, s * 2.02 + 0.17, 1.75, 2.35, back + 0.03, back + 0.07)); B.add(M.white, box(s * 2.02 - 0.12, s * 2.02 + 0.12, 1.81, 2.29, back + 0.07, back + 0.075)); }
   // the stepped frame of brick round the marble (mh-04)

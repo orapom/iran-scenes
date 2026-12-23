@@ -196,3 +196,6 @@ P7 complete
 11:23 P8 not closed yet: the orchestrator's review of the first step found on disk, acting on it
 11:32 ORCHESTRATOR: bb1e874 seen live, the iwan and porch are right now. Points in reviews/2026-12-23-pass8-second-step-orchestrator.md; first the light in the shade.
 11:35 P8 the orchestrator's seven points acted on (3 answered: the amber bay is on six film frames; 7 in part)
+11:52 P8 third step PUBLISHED 3b2a601 and seen live, no errors; reading the orchestrator's second review
+11:54 ORCHESTRATOR: 3b2a601 seen live, very good. For pass 9: reviews/2026-12-23-pass8-close-orchestrator.md beside the new scores.
+11:54 P8 the orchestrator's second review acted on: light under the arches, folded vault cells in two greens, second rib, plain marble, duller glaze, scrolls for unread names, blue joints; lettering stays set type
