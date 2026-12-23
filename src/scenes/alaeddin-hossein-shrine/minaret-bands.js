@@ -23,7 +23,7 @@ const scrolls = (g, W, h, ground, line2, cols, rep) => { const P = tilePainter({
 // one sixth of the crest: a palmette in a stepped double frame, on either side a field with a scroll over a solid foot, and a narrow one between (c2015-minaret;
 // an ornament with the look of knotted Kufic: no letters are read in it). u: degrees from the palmette's middle, v: share of the band's height from its top
 function crest(g, X, Y, d) {
-  const gold = '#a8802e', t = Y(0.012) - Y(0); g.strokeStyle = g.fillStyle = gold; g.lineCap = 'butt'; g.lineJoin = 'miter';
+  const gold = '#bb8a30', t = Y(0.012) - Y(0); g.strokeStyle = g.fillStyle = gold; g.lineCap = 'butt'; g.lineJoin = 'miter';
   for (const s of [1, -1]) {
     const x = (u) => X(d + s * u), path = (P, w = 1, shut = false) => { g.lineWidth = t * w; g.beginPath(); P.forEach((q, i) => (i === 0 ? g.moveTo(x(q[0]), Y(q[1])) : q.length === 2 ? g.lineTo(x(q[0]), Y(q[1])) : g.bezierCurveTo(x(q[0]), Y(q[1]), x(q[2]), Y(q[3]), x(q[4]), Y(q[5])))); shut ? g.fill() : g.stroke(); };
     path([[0, 0.205], [30, 0.205]]); path([[0, 0.175], [10.2, 0.175], [10.2, 0.188]]); path([[13.4, 0.03], [13.4, 0.205]]); path([[14.9, 0.205], [14.9, 0.03]]); path([[11.9, 0.175], [11.9, 0.115], [10.7, 0.1]]);   // the steps
@@ -35,11 +35,13 @@ function crest(g, X, Y, d) {
   }
 }
 export function zalzalaSheet(k = 1) {
-  const W = Math.round(4096 * k), h = Math.round(516 * k), [c, g] = canvas(W, h), ink = '#ece2c6', ground = '#221f50', a = h * 0.0165, x = (d) => (d + 180) / 360 * W, y = (v) => a + v * (h - 2 * a);
+  const W = Math.round(4096 * k), h = Math.round(516 * k), [c, g] = canvas(W, h), ink = '#ece2c6', ground = '#1e1744', a = h * 0.0165, x = (d) => (d + 180) / 360 * W, y = (v) => a + v * (h - 2 * a);
   g.fillStyle = ground; g.fillRect(0, 0, W, h); { const x1 = (Z.to + 360 - Z.from) / 360 * W, P = tilePainter({ W: Math.round(x1), H: h, w: x1 / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, x1 / h, 1), { ground, line: '#3a3a7a', cols: ['#3f4a8c', '#7a642e', '#3f4a8c'], rep: 0.5, weight: 0.8, grid: false }); for (const e of [0, -W]) g.drawImage(P.cv, x(Z.from) + e, 0); }   // scrolls only behind, where the writing is on no photo
   for (let i = -4; i <= 3; i++) crest(g, x, y, -3 + i * 60);
-  const w = (Z.from - Z.to) / 360 * W; draw(g, LETTERS, 'zalzala', x(Z.to), a, w, h - 2 * a, { ink, edge: [ground, 0.006], signs: ink }); g.fillStyle = ink; for (const q of [0, h - a]) g.fillRect(0, q, W, a); return wrapped(c);
+  const w = (Z.from - Z.to) / 360 * W; draw(g, LETTERS, 'zalzala', x(Z.to), a, w, h - 2 * a, { ink, edge: [ground, 0.006], signs: ink }); g.fillStyle = ink; for (const q of [0, h - a]) g.fillRect(0, q, W, a); joints(g, W, h, 40, 4); return wrapped(c);
 }
+// the hair joints of the tiles the band is laid in, about 0.2 m each way, and their slight difference in tone (c2015-minaret, enlarged)
+function joints(g, W, h, n, m) { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = ((i * 7 + j * 5) % 11) / 11 - 0.5; g.fillStyle = v < 0 ? `rgba(8,6,20,${-v * 0.16})` : `rgba(255,248,230,${v * 0.05})`; g.fillRect(i * W / n, j * h / m, W / n, h / m); } g.fillStyle = 'rgba(12,8,24,0.4)'; for (let i = 0; i < n; i++) g.fillRect(i * W / n, 0, 1.6, h); for (let j = 1; j < m; j++) g.fillRect(0, j * h / m, W, 1.4); }
 const wrapped = (c) => { const t = tex(c, true); t.offset.x = 0.5; return t; };   // the sheet's middle is the way the camera looked
 // the turquoise strip over and under it: a winding vine with white buds, navy round them, and small yellow flowers by turns (c2015-minaret); thirteen repeats
 export function vineSheet(k = 1) {
@@ -55,7 +57,7 @@ export function qadrSheet(k = 1) {
   const W = Math.round(4096 * k), h = Math.round(382 * k), [c, g] = canvas(W, h), ink = '#ebe8dd', ground = '#1a1a3c', a = h * 0.032, x = (d) => (d + 180) / 360 * W;
   g.fillStyle = ground; g.fillRect(0, 0, W, h); { const x1 = (Q.to + 360 - Q.from) / 360 * W, P = tilePainter({ W: Math.round(x1), H: h, w: x1 / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, x1 / h, 1), { ground, line: '#39436f', cols: ['#4a5a8c', '#39436f', '#4a5a8c'], rep: 0.4, weight: 0.8, grid: false }); for (const e of [0, -W]) g.drawImage(P.cv, x(Q.from) + e, 0); }
   g.fillStyle = ink; for (const q of [0, a + 0.49 * (h - 2 * a) - a * 0.5, h - a]) g.fillRect(0, q, W, a);   // the white line between the levels runs through the uprights, as on bl18
-  const w = (Q.from - Q.to) / 360 * W; draw(g, LETTERS, 'qadr', x(Q.to), a, w, h - 2 * a, { ink, signs: ink }); const t = wrapped(c); t.offset.x -= Q.turn / 360; return t;
+  const w = (Q.from - Q.to) / 360 * W; draw(g, LETTERS, 'qadr', x(Q.to), a, w, h - 2 * a, { ink, signs: ink }); joints(g, W, h, 40, 3); const t = wrapped(c); t.offset.x -= Q.turn / 360; return t;
 }
 // the narrow strip over the lower band: small white flowers on navy between white lines (bl18), two to a sheet, 28 sheets round
 export function budSheet(k = 1) {

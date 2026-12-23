@@ -292,3 +292,6 @@ P10 complete
 21:10 SHARED: src/lib/shrine/mirror.js: the wish of the METHOD line above as an option (contrast of the map against the pane's own tone) would help every mirrored shrine; here it is done in inside.js, FACE()
 21:10 SHARED: scenes with rooms lit in the shader: use the point's own normal with a wrapped, one-sided term instead of abs(dot): columns gain a lit and a dim side (room-kit.js here)
 21:10 P11 work-p11.csv: minutes are split by estimate from this log's times
+21:12 ORCHESTRATOR: 9a72a803 seen live, good step. Points: reviews/2026-12-23-pass11-second-step-orchestrator.md (first: south hall's mirror work nearly black). Mend 1, then close pass 11; the drawn lettering opens pass 12.
+21:14 P11 PUBLISHED 9a72a803 and seen live by day and night, iwan, west portico, tomb, shops, about page: no errors. Next: grounds of the minarets' and the east face's bands
+21:15 P11 grounds of the minarets', the east face's and the halls' bands after the flat photos, no letter touched; looked at by day and night; publishing
