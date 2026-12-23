@@ -84,6 +84,12 @@ scene.add(flock.group);
 
 (The engine's flock also veers away from the pointer; that is not in the library.)
 
+23 Dec 2026, `band.js`: the band (`flock: { yMin, yMax, zMin, zMax }`) was laid out for a camera that looks along -z; in a view
+that looks more than 45 degrees another way the birds were behind the camera or beside it and never seen. There the band now
+lies across the view, as far ahead as zMin and zMax are from the camera, and low enough to be in the picture. A scene may say
+it in metres ahead: `flock: { yMin, yMax, ahead: [60, 140] }`. Views along -z are as they were. The engine does this itself;
+`skyFlock` does with `look`. Check: `node tools/check-flock.mjs <base url> <ids>`.
+
 ## Species
 
 | | name | where | how they move |

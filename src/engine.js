@@ -17,6 +17,7 @@ import {
 import { sharedState } from './shared-state.js';
 import { rng, noise2, fbm, moonLater, moonMap, cloudLater, cloudMap, glowTexture } from './tex.js';
 import { birdMesh } from './bird.js';
+import { bandAhead } from './lib/birds/band.js';
 import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 import { warmUp } from './warm.js';
@@ -124,13 +125,13 @@ function* mountSteps(host, sceneDef, opts = {}) {
   } finally { if (!made) { own.release(); renderer.dispose(); renderer.forceContextLoss(); cv.remove(); } }
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
   const camBase = place.camera.pos, lookBase = place.camera.look; camera.fov = place.camera.fov || 42;
-  const band = Object.assign({ yMin: 15, yMax: 32, zMin: -80, zMax: -25 }, place.flock);
+  const cross = bandAhead(camBase, lookBase, camera.fov, place.flock), band = cross.band;   // across the view, whichever way it looks
 
   // ------------------------------------------------------------------ the flock
   let W = host.clientWidth || innerWidth, H = host.clientHeight || innerHeight;
   const N = STILL ? 18 : Math.round(MathUtils.clamp(W * H / 50000, 14, 34));
   const flock = birdMesh(N, col.bird);
-  scene.add(flock);
+  flock.position.set(cross.x, 0, cross.z); flock.rotation.y = cross.turn; scene.add(flock);
   const rnd = rng(Date.now() & 0xffff);
   const R = (a, b) => a + rnd() * (b - a);
   const birds = Array.from({ length: N }, () => ({
@@ -140,7 +141,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   // Birds are occasional: the flock crosses the view now and then (every 25-70 s), then the sky is empty again.
   let pass = R(3, 9);
   const flapAttr = flock.geometry.attributes.aFlap;
-  const halfW = (z) => Math.tan(MathUtils.degToRad(camera.fov / 2)) * (camBase.z - z) * camera.aspect;
+  const halfW = (z) => Math.tan(MathUtils.degToRad(camera.fov / 2)) * (cross.camZ - z) * camera.aspect;
 
   const ray = new Raycaster(), ndc = new Vector2(9, 9), ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
   const onMove = (e) => { const b = cv.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ptr.tx = MathUtils.clamp(ndc.x, -1, 1); ptr.ty = MathUtils.clamp(ndc.y, -1, 1); ptr.on = true; };
@@ -201,7 +202,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
 
   const tmp = new Vector3(), coh = new Vector3(), ali = new Vector3(), sep = new Vector3(), toRay = new Vector3();
   function stepFlock(dt) {
-    if (ptr.on) ray.setFromCamera(ndc, camera);
+    if (ptr.on) { ray.setFromCamera(ndc, camera); if (cross.turn) { flock.updateMatrixWorld(); ray.ray.applyMatrix4(m4.copy(flock.matrixWorld).invert()); } }
     if (!STILL && (pass -= dt) <= 0) {
       pass = R(25, 70); const y0 = R(band.yMin + 2, band.yMax - 3), z0 = R(band.zMin + 6, band.zMax - 4);
       for (const b of birds) if (b.out) {

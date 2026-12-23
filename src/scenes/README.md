@@ -71,7 +71,8 @@ export default {
 - `camera: { pos: Vector3, look: Vector3, fov }`: the one fixed view. The pointer moves it a little.
 - Land beyond 1.2 km is cut off without a warning: the camera sees from 0.1 to 1200 m. In build() set your own, e.g. `ctx.camera.near = 0.3;
   ctx.camera.far = 9000; ctx.camera.updateProjectionMatrix();` (a very small near with a very large far makes distant surfaces flicker).
-- `flock: { yMin, yMax, zMin, zMax }`: the box of sky the birds fly in (they cross along x).
+- `flock: { yMin, yMax, zMin, zMax }`: the box of sky the birds fly in (they cross along x; in a view that looks more than
+  45 degrees off -z they cross the view instead, or say how far ahead: `ahead: [60, 140]`, see src/lib/birds/README.md).
 - `update(t, dt, camera)`: every frame (wind, water, flicker).
 - `applyColors(col, night)`: every frame; `night` goes 0 (day) to 1 (night).
 - On the scene pages the sky is real and the time is the visitor's (src/lib/sky/README.md): `night` then follows the
