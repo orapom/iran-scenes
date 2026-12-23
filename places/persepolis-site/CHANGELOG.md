@@ -5,6 +5,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: scored a third time, after the harem, the ground and the colour (no code)
+- **Reviewed by:** an independent reviewer (claude-opus-5-6) who built none of it, on 2158c8d1 (the scene of 368aa3bb): `reviews/2026-12-23-opus-3.md`, 61 rows in `SCORES.csv`. Whole site today 6 / 7 (was 5.5 / 6.5), complete 5.5 / 6 (was 5 / 5.5). Mean change over all rows: realism +0.38, accuracy +0.18; half a point is within the spread between two reviewers.
+- **Sure gains:** the tombs' fronts today (7 / 7), the land today, the Apadana's painted stairs. **Worse:** the light inside the Hundred Columns as built (6 to 5.5): darker, flutes lost, hard pale patches. **New faults:** boulders floating on the skyline and through the mountain wall, as built.
+- **Next:** the ten worst at the end of the review, first the northern fortifications inside, the empty new quarters, the floating boulders, the paint at arm's length, the light in the halls, the tomb chambers.
+
 ## 2026-12-23: the palaces as built in colour, furnished and peopled
 - **Evidence first:** NOTES.md, "Paint, furniture and people": about forty claims, each attested, parallel or judged, with its page.
 - **Paint:** the reliefs of the Apadana, Tachara, Hadish, Tripylon and Hundred Columns in mineral colours on blue grounds, matt; the once nearly black stairs of the Tachara, Hadish and Tripylon read by day. The Hundred Columns' bulls blue; capitals, the Tachara's shafts, beams and wall bands; the Treasury's three column patterns at their measured sizes, none repeating from column to column.

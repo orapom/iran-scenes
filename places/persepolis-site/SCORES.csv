@@ -99,3 +99,64 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:11,e10d664,score2,after,garden-and-tent-city,today,4.5,5.5,75,claude-opus-5-6,none,code,0,tree trunks stand in the garden pool; water a flat teal slab
 2026-12-23T10:11,e10d664,score2,after,whole,today,5.5,6.5,88,claude-opus-5-6,none,code,0,ground and mountain: soft noise in the wrong yellow-beige under good ruins
 2026-12-23T10:11,e10d664,score2,after,whole,complete,5,5.5,78,claude-opus-5-6,none,code,0,an unpainted unpeopled model: blank plaster and empty rooms on a bare plain
+2026-12-23T15:44,2158c8d1,score3,after,west-front,today,6,6.5,95,claude-opus-5-6,none,code,0,wall blocks are near-equal courses with stick-on square holes; no giant irregular blocks or bedrock foot (cm-entrance02)
+2026-12-23T15:44,2158c8d1,score3,after,west-front,complete,6,6,90,claude-opus-5-6,none,code,0,one pale noise over every block and an empty plain at the foot
+2026-12-23T15:44,2158c8d1,score3,after,grand-stair,today,6,7,95,claude-opus-5-6,none,code,0,wall beside the flight is smooth blurred stone; photo cm-dblstair has deep joints and broken edges
+2026-12-23T15:44,2158c8d1,score3,after,grand-stair,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,broken parapet blocks and rough lumps left on the middle landing of the finished stair
+2026-12-23T15:44,2158c8d1,score3,after,gate,today,6.5,7,95,claude-opus-5-6,none,code,0,bodies of the bulls are smooth and clean where cm-nw-colossus shows cracks and lost faces
+2026-12-23T15:44,2158c8d1,score3,after,gate,complete,6,6,85,claude-opus-5-6,none,code,0,bulls and man-bulls are bare grey beside painted reliefs everywhere else
+2026-12-23T15:44,2158c8d1,score3,after,gate-in,complete,5,5.5,80,claude-opus-5-6,none,code,0,ragged grey edge along the foot of the red walls; dark and empty
+2026-12-23T15:44,2158c8d1,score3,after,apadana-stairs,today,6.5,7,95,claude-opus-5-6,none,code,0,every figure whole and evenly lit; no losses or weathering of cm-04 and lv-central_frieze01
+2026-12-23T15:44,2158c8d1,score3,after,apadana-stairs,complete,6,7,95,claude-opus-5-6,none,code,0,at 1.5 m paint edges are stepped pixels and half a figure is blurred at a tile seam
+2026-12-23T15:44,2158c8d1,score3,after,apadana-hall,today,6,6.5,90,claude-opus-5-6,none,code,0,cloudy brown blotches on the shafts; fallen drums are smooth cylinders and boxes (cm-10 cm-21)
+2026-12-23T15:44,2158c8d1,score3,after,apadana-hall,complete,6,6,90,claude-opus-5-6,none,code,0,plain towers and bare plaster; the writing and glazed friezes are only a thin band
+2026-12-23T15:44,2158c8d1,score3,after,apadana-hall-in,complete,5.5,6,85,claude-opus-5-6,none,code,0,flat dark light with no source; furniture lost in the size of the hall
+2026-12-23T15:44,2158c8d1,score3,after,tachara,today,6.5,7,95,claude-opus-5-6,none,code,0,one even beige for all stone; the dark polished grey and orange of cm/16 missing
+2026-12-23T15:44,2158c8d1,score3,after,tachara,complete,6,6.5,95,claude-opus-5-6,none,code,0,bright even paint and sharp grey battlements read as a model
+2026-12-23T15:44,2158c8d1,score3,after,tachara-in,today,6.5,7,90,claude-opus-5-6,none,code,0,king on the jamb is crisp and whole where the photograph is worn; gravel floor
+2026-12-23T15:44,2158c8d1,score3,after,tachara-in,complete,6,6,90,claude-opus-5-6,none,code,0,near-black frames in flat light; people are smooth dolls
+2026-12-23T15:44,2158c8d1,score3,after,hadish,today,6.5,7,95,claude-opus-5-6,none,code,0,frames too whole and straight-edged beside cm/18 and cm/05
+2026-12-23T15:44,2158c8d1,score3,after,hadish,complete,6,6,90,claude-opus-5-6,none,code,0,west and east stairs good but the walls above are blank
+2026-12-23T15:44,2158c8d1,score3,after,hadish-in,complete,5.5,5.5,85,claude-opus-5-6,none,code,0,flat light without a source; same carpets and hangings repeated; dolls as people
+2026-12-23T15:44,2158c8d1,score3,after,tripylon,today,6.5,7,95,claude-opus-5-6,none,code,0,relief cut deep and even with bright outlines; shelter roof flat brown
+2026-12-23T15:44,2158c8d1,score3,after,tripylon,complete,6,6.5,95,claude-opus-5-6,none,code,0,paint evenly fresh over every figure; guards plain
+2026-12-23T15:44,2158c8d1,score3,after,tripylon-in,complete,6,6,90,claude-opus-5-6,none,code,0,hangings are flat rectangles without folds
+2026-12-23T15:44,2158c8d1,score3,after,hundred-columns,today,6,6.5,95,claude-opus-5-6,none,code,0,stone one beige; losses and dark weathering of the frames missing (cm/17 cm/45)
+2026-12-23T15:44,2158c8d1,score3,after,hundred-columns,complete,6,6.5,90,claude-opus-5-6,none,code,0,guardian bull is one flat blue colour with no worn paint or stone
+2026-12-23T15:44,2158c8d1,score3,after,hundred-columns-in,complete,5.5,6,85,claude-opus-5-6,none,code,0,columns half without flutes and with hard light patches from the shadow map
+2026-12-23T15:44,2158c8d1,score3,after,treasury,today,6.5,7,95,claude-opus-5-6,none,code,0,mud walls too even; relief cover good
+2026-12-23T15:44,2158c8d1,score3,after,treasury,complete,5.5,6,85,claude-opus-5-6,none,code,0,plain walls outside; court portico good
+2026-12-23T15:44,2158c8d1,score3,after,treasury-in,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,goods are untextured blocks on shelves and the light is flat
+2026-12-23T15:44,2158c8d1,score3,after,harem,today,6.5,6.5,90,claude-opus-5-6,none,code,0,rock face behind the rooms is a smooth stretched cloth; bases missing in the rooms
+2026-12-23T15:44,2158c8d1,score3,after,harem,complete,5,5.5,75,claude-opus-5-6,none,code,0,outside is ochre boxes with flat roofs unlike the neighbours' white
+2026-12-23T15:44,2158c8d1,score3,after,harem-in,today,5.5,6.5,70,claude-opus-5-6,none,code,0,museum hall has few cases and flat light; side rooms 1 and 9 are blank boxes
+2026-12-23T15:44,2158c8d1,score3,after,harem-in,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,every room has the same carpet stool and censer; door reliefs unpainted
+2026-12-23T15:44,2158c8d1,score3,after,tombs-front,today,7,7,95,claude-opus-5-6,none,code,0,southern relief whole where cm/59 and cm/73 have a great break through throne and platform
+2026-12-23T15:44,2158c8d1,score3,after,tombs-front,complete,5.5,6,90,claude-opus-5-6,none,code,0,cream rock like plaster; two dull colours over the figures
+2026-12-23T15:44,2158c8d1,score3,after,tombs-chambers,today,5.5,6,85,claude-opus-5-6,none,code,0,iron gate stands loose and cuts through the coffin block
+2026-12-23T15:44,2158c8d1,score3,after,tombs-chambers,complete,5,5.5,80,claude-opus-5-6,none,code,0,a stone slab hangs as a floating triangle over the coffin
+2026-12-23T15:44,2158c8d1,score3,after,unfinished-tomb,today,5.5,6,85,claude-opus-5-6,none,code,0,blocks are rounded cubes with stretched streaks; relief too clear
+2026-12-23T15:44,2158c8d1,score3,after,unfinished-tomb,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,same as today; no workmen tools or fresh stone
+2026-12-23T15:44,2158c8d1,score3,after,plaza-and-land,today,6,6.5,85,claude-opus-5-6,none,code,0,gravel ends in a hard straight cut across the bare earth
+2026-12-23T15:44,2158c8d1,score3,after,plaza-and-land,complete,5,5,60,claude-opus-5-6,none,code,0,empty brown plain to the horizon; no town gardens or roads
+2026-12-23T15:44,2158c8d1,score3,after,garrison,today,6,6.5,90,claude-opus-5-6,none,code,0,walls with sharp lower edges and few tops worn; ground one brown
+2026-12-23T15:44,2158c8d1,score3,after,garrison,complete,5,5.5,80,claude-opus-5-6,none,code,0,blank walls and one white roof
+2026-12-23T15:44,2158c8d1,score3,after,garrison-in,complete,4.5,5,55,claude-opus-5-6,none,code,0,bare rooms and corridors; nothing in them
+2026-12-23T15:44,2158c8d1,score3,after,hall-32-columns,today,6,6.5,90,claude-opus-5-6,none,code,0,bases are smooth discs on plain earth
+2026-12-23T15:44,2158c8d1,score3,after,hall-32-columns,complete,5,5.5,80,claude-opus-5-6,none,code,0,plain wooden posts with one grain
+2026-12-23T15:44,2158c8d1,score3,after,hall-32-columns-in,complete,5,5.5,65,claude-opus-5-6,none,code,0,empty hall; no beds arms jars or people
+2026-12-23T15:44,2158c8d1,score3,after,north-fortifications,today,5,5.5,80,claude-opus-5-6,none,code,0,rooms hardly to be read; mounds are smooth sheets against sat-n
+2026-12-23T15:44,2158c8d1,score3,after,north-fortifications,complete,4.5,5,70,claude-opus-5-6,none,code,0,boulders stand through the wall at the mountain's foot
+2026-12-23T15:44,2158c8d1,score3,after,north-fortifications-in,complete,3.5,4.5,50,claude-opus-5-6,none,code,0,open ground breaks into the roofed rooms with a cut edge
+2026-12-23T15:44,2158c8d1,score3,after,east-fortifications,today,5.5,6,75,claude-opus-5-6,none,code,0,wall is a clean orange sheet with ruled streaks
+2026-12-23T15:44,2158c8d1,score3,after,east-fortifications,complete,5,5,65,claude-opus-5-6,none,code,0,blank white boxes; dark faceted slope between towers
+2026-12-23T15:44,2158c8d1,score3,after,courts,today,6.5,6.5,90,claude-opus-5-6,none,code,0,gravel even and grey-brown; photo hundred cm/39 lighter with fallen pieces
+2026-12-23T15:44,2158c8d1,score3,after,courts,complete,5.5,6,85,claude-opus-5-6,none,code,0,wide bare floor without paving joints wear or many people
+2026-12-23T15:44,2158c8d1,score3,after,apadana-towers-and-stores,today,6,6.5,90,claude-opus-5-6,none,code,0,wall tops share one noise and edges are knife sharp
+2026-12-23T15:44,2158c8d1,score3,after,apadana-towers-and-stores,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,great blank faces; band of glazed brick a thin strip
+2026-12-23T15:44,2158c8d1,score3,after,apadana-towers-and-stores-in,complete,4,5,55,claude-opus-5-6,none,code,0,dark empty passages; no stores stairs or goods
+2026-12-23T15:44,2158c8d1,score3,after,southern-houses,today,5.5,6,80,claude-opus-5-6,none,code,0,lie on a bare plain; no scrub or tracks as in sat-south-ruins
+2026-12-23T15:44,2158c8d1,score3,after,southern-houses,complete,5,5,70,claude-opus-5-6,none,code,0,white boxes alone on brown ground; ends of the outer walls cut off
+2026-12-23T15:44,2158c8d1,score3,after,garden-and-tent-city,today,4.5,5.5,75,claude-opus-5-6,none,code,0,garden walls and paving are plain untextured boxes; pool a grey-blue slab
+2026-12-23T15:44,2158c8d1,score3,after,whole,today,6,7,90,claude-opus-5-6,none,code,0,ground reads as grey and brown patches from the air; stone all one beige
+2026-12-23T15:44,2158c8d1,score3,after,whole,complete,5.5,6,75,claude-opus-5-6,none,code,0,white model on an empty plain
