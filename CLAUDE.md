@@ -170,6 +170,8 @@ the same script and shape of the letters, the same layout (levels, line breaks, 
 - Inscriptions of shrines, mosques and other endowed (waqf) places are drawn exactly after the original, old or recent: they are endowed and free for everyone to photograph, use and copy
   (owner's decision, 23 Dec 2026). NOTES.md gives the age where it is known; a maker's signature is not copied. Elsewhere, a living or recent calligrapher's work keeps its text, script,
   layout, size and colour, with strokes of our own. No photo and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
+- Every inscription of every scene, religious or not, goes up through the one shared call `inscription()` of `src/lib/script/` (owner, 23 Dec 2026: "use it as a shared thing"): sharp near
+  by, calm from afar, fetched only when one comes near; looks tile, painted, carved, raised. No scene draws bands of its own any more.
 - Shared means: `src/lib/script/` (from 23 Dec 2026: its README goes step by step) and `node tools/check-texts.mjs [scene]`. Reviews score `texts` as a part.
 
 ### The flag of Iran, official and exact (owner, 23 Dec 2026)
