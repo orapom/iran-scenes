@@ -1,0 +1,63 @@
+// A car's body from its measures (one file per body gives them): the lower shell as rings round the plan, the glass house on it, then everything
+// cut into the skin, the inside, wheels. `q` is the grade: 2 near (glass to see through, seats, walls round every part), 1 middle, 0 far.
+import { Model, MAT, clamp, curve, disc, grow, mix, rect, round } from './model.js';
+
+const TAU = Math.PI * 2, sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+// stations on half a plan, from the nose (0) to the tail (pi), closer at the corners
+const stations = (n, k = 0.13) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI; return i === 0 ? 0 : i === n ? Math.PI : t - k * Math.sin(4 * t); });
+
+// S: { z: [tail, nose], w: half width, bot, top: [[z, y]...] the shoulder line, r: rounding of the shoulder, sq: [front, rear] squareness of the plan,
+//      side: [[y, inset]...], front / rear: [[y, setback]...], taper: [front, rear] narrowing of the ends, crown: how much bonnet and boot rise to the middle }
+export function shell(m, S, mat = MAT.paint) {
+  const [zr, zf] = S.z, zm = S.mid ?? (zr + zf) / 2, T = stations(m.q > 1 ? 44 : m.q ? 22 : 12), top = curve(S.top), side = curve(S.side), fr = curve(S.front), re = curve(S.rear), R = S.r ?? 0.05, ta = S.taper || [0.05, 0.05];
+  const D = m.q > 1 ? [1, 0.72, 0.45, 0.24, 0.09, 0] : m.q ? [1, 0.4, 0.06, 0] : [1, 0], Y = m.q > 1 ? [0, 0.1, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.92, 1] : m.q ? [0, 0.2, 0.4, 0.65, 1] : [0, 0.45, 1];
+  const G = T.map((t) => { const c = Math.cos(t), s = Math.sin(t), q = c > 0 ? S.sq[0] : S.sq[1], C = sp(c, 2 / q), X = sp(s, 2 / q), zAt = (y, ins) => (C > 0 ? zm + C * (zf - zm - fr(y) - ins) : zm + C * (zm - zr - re(y) - ins)), end = Math.pow(Math.abs(C), 3), tp = 1 - (C > 0 ? ta[0] : ta[1]) * end, z0 = zAt(0.6, 0), yt = top(z0), P = (y, ins) => [X * Math.max(0, S.w - side(y) - ins) * tp, y, zAt(y, ins)];
+    const L = Y.map((v) => { const y = S.bot + (yt - R - S.bot) * v; return P(y, 0); }); for (const d of D.slice(1)) L.push(P(yt - R * d, R * (1 - Math.sqrt(Math.max(0, 1 - (1 - d) ** 2))))); return L; });
+  m.grid(G, mat, [0, 0.45, zm]);
+  const k = m.q > 1 ? 7 : m.q ? 4 : 2, cr = S.crown ?? 0.02, e = G[0].length - 1;
+  m.grid(G.map((g) => { const p = g[e]; return Array.from({ length: k + 1 }, (_, j) => { const u = 1 - j / k; return [p[0] * u, p[1] + cr * (1 - u * u) * clamp(p[0] / S.w * 1.4), p[2]]; }); }), mat, [0, -9, zm]);
+  m.grid(G.map((g) => [g[0], [0, g[0][1], g[0][2]]]), MAT.dark, [0, 9, zm], { tag: 0 }); return m;
+}
+// H: { y: [base, roof edge], f: [z at base, z at roof], r: [...], x: [half width at base, at roof], sq: [front, rear], r: rounding of the roof's edge, crown, bow: how the screens bulge }
+export function house(m, H, mat = MAT.paint) {
+  const T = stations(m.q > 1 ? 40 : m.q ? 20 : 12, 0.15), R = H.r ?? 0.05, K = m.q > 1 ? [0, 0.17, 0.33, 0.5, 0.67, 0.84, 1] : m.q ? [0, 0.35, 0.7, 1] : [0, 1], D = m.q > 1 ? [0.7, 0.42, 0.2, 0.05, 0] : m.q ? [0.4, 0] : [0], y1 = H.y[1], b = H.bow || [0.03, 0.03];
+  const at = (t, v, ins, y) => { const c = Math.cos(t), s = Math.sin(t), q = c > 0 ? H.sq[0] : H.sq[1], C = sp(c, 2 / q), X = sp(s, 2 / q), f = mix(H.f[0], H.f[1], v) + b[0] * Math.sin(Math.PI * v) * 0.5, r = mix(H.b[0], H.b[1], Math.pow(v, H.bp || 1)) - b[1] * Math.sin(Math.PI * v) * 0.5, zm = (f + r) / 2, x = mix(H.x[0], H.x[1], Math.pow(v, 1.15)); return [X * (x - ins), y, C > 0 ? zm + C * (f - zm - ins) + b[0] * (1 - X * X) * C : zm + C * (zm - r - ins) + b[1] * (1 - X * X) * C]; };
+  const G = T.map((t) => { const L = K.map((v) => at(t, v, 0, mix(H.y[0], y1 - R, v))); for (const d of D) L.push(at(t, 1, R * (1 - Math.sqrt(Math.max(0, 1 - (1 - d) ** 2))) * 1.0, y1 - R * d)); return L; });
+  m.grid(G, mat, [0, H.y[0], (H.f[0] + H.b[0]) / 2]); const k = m.q > 1 ? 6 : m.q ? 3 : 1, cr = H.crown ?? 0.03, e = G[0].length - 1, z0 = G[0][e][2], z1 = G[G.length - 1][e][2];
+  m.grid(G.map((g) => { const p = g[e], u = (p[2] - z1) / (z0 - z1), h = cr * Math.pow(clamp(4 * u * (1 - u)), 0.6); return Array.from({ length: k + 1 }, (_, j) => { const x = 1 - j / k; return [p[0] * x, p[1] + h * (1 - x * x), p[2]]; }); }), mat, [0, -9, 0]); return m;
+}
+// a wheel turning in the shader: r outer radius, w tyre width, rim: its share of r, x the outer face, style 'cap' (pressed cover), 'alloy', 'steel'
+export function wheel(m, x, z, { r = 0.29, w = 0.17, rim = 0.62, style = 'cap' } = {}, s = 1) {
+  const W = [z, r, x - s * w / 2], n = m.q > 1 ? 30 : m.q ? 16 : 10, o = new Model(m.q), R = r * rim, F = style === 'cap' ? MAT.cap : style === 'steel' ? MAT.steel : MAT.rim, k = (S) => S.map(([a, b]) => [a, -b]);
+  if (m.q > 1) { o.lathe(0, r, z, k([[0.0001, 0.012], [R * 0.2, 0.013], [R * 0.24, 0.022], [R * 0.6, 0.03], [R * 0.9, 0.016], [R * 0.98, 0.006], [R, 0.004]]), F, n, W); o.lathe(0, r, z, k([[R, 0.012], [R * 1.05, -0.004], [r * 0.86, -0.008], [r * 0.95, 0.002], [r * 0.985, 0.014], [r, 0.03], [r, w - 0.03], [r * 0.95, w], [R, w]]), MAT.tyre, n, W); }
+  else if (m.q) { o.lathe(0, r, z, k([[0.0001, 0.014], [R, 0.008]]), F, n, W); o.lathe(0, r, z, k([[R, 0.008], [r * 0.95, 0], [r, 0.03], [r, w]]), MAT.tyre, n, W); }
+  else { o.lathe(0, r, z, k([[0.0001, 0.01], [R, 0.01]]), F, n, W); o.lathe(0, r, z, k([[R, 0.01], [r, 0.02], [r, w]]), MAT.tyre, n, W); }
+  o.move((q) => (s > 0 ? [x + q[0], q[1], q[2], q[3], q[4], q[5]] : [x - q[0], q[1], q[2], -q[3], q[4], q[5]])); if (s < 0) for (const t of o.T) t.v.reverse(); return m.add(o);
+}
+// a hole for the wheel, its dark inside and the pressed edge round it
+export function arch(m, z, r, { y = null, lip = 0.018, out = 0.008, w = 0.3, mat = MAT.paint, flat = 0 } = {}) {
+  const c = y ?? r * 0.92, n = m.q > 1 ? 26 : m.q ? 14 : 8, P = disc(z, c, r, n, 0, Math.PI).concat([[z - r, 0], [z + r, 0]]), E = Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * i / n; return [z + Math.cos(a) * r, c + Math.sin(a) * r]; });
+  const X = E.map(([a, b]) => m.depth('side', a, b, null)), ok = X.filter((v) => v !== null), mx = ok.reduce((a, b) => Math.max(a, b), 0) || 0.7, xs = X.map((v) => v ?? mx);
+  if (lip && m.q) { const q = m.q > 1 ? 4 : 2, G = E.map(([a, b], i) => Array.from({ length: q + 1 }, (_, j) => { const u = j / q, k = 1 + lip / r * u; return [xs[i] + out * Math.sin(Math.PI * (0.35 + 0.65 * u)), c + (b - c) * k, z + (a - z) * k]; })); m.cut('side', disc(z, c, r + lip * 0.9, n, 0, Math.PI).concat([[z - r, 0], [z + r, 0]]), null, { face: 0.12 }); m.grid(G, mat, [0, c, z], { tag: 0 }); }
+  else m.cut('side', P, null, { face: 0.12 });
+  if (flat < 1) m.grid(E.map(([a, b], i) => [[xs[i] + 0.004, b, a], [mx - w, b, a]]), MAT.dark, [mx, c, z], { tag: 0 });
+  if (flat < 1) m.grid([E.map(([a, b]) => [mx - w, b, a]), E.map(([a]) => [mx - w, 0.2, a])], MAT.dark, [0, c, z], { tag: 0 }); return m;   // the well's inner wall: no looking through under the car's skin
+}
+// a window: black rubber, then the pane, sunk a little
+export function pane(m, view, P, o = {}) { const r = o.rubber ?? 0.014; if (r && m.q) m.cut(view, grow(P, r), MAT.rubber, { face: 0.25, ...o }); return m.cut(view, P, MAT.glass, { face: 0.25, inset: m.q > 1 ? 0.005 : 0, wall: MAT.rubber, ...o }); }
+export function plate(m, view, y, { x = 0, w = 0.26, h = 0.056 } = {}) { const s = view === 'front' ? 1 : -1, z = m.depth(view, x || 0.01, y, 0) + s * 0.012; m.quad([[-w + x, y - h, z], [w + x, y - h, z], [w + x, y + h, z], [-w + x, y + h, z]], MAT.plate, [0, 0, s]); if (m.q > 1) m.box([x, y, z - s * 0.008], [w * 2 + 0.02, h * 2 + 0.02, 0.012], MAT.black); return m; }
+// a door mirror on an arm: at (z, y) on the body's side
+export function doorMirror(m, x, y, z, mat = MAT.black, { w = 0.17, h = 0.115, d = 0.07 } = {}) { if (!m.q) return m; const o = new Model(m.q), n = m.q > 1 ? 14 : 8, L = m.q > 1 ? [[-0.5, 0.96], [-0.3, 1], [0.1, 0.94], [0.35, 0.7], [0.5, 0.3]] : [[-0.5, 1], [0.5, 0.6]]; const sq = (a) => [sp(Math.cos(a), 0.55), sp(Math.sin(a), 0.55)];
+  o.grid(L.map(([u, k]) => Array.from({ length: n + 1 }, (_, i) => { const [a, b] = sq(i / n * TAU); return [x + 0.05 + w / 2 + a * w / 2 * k, y + b * h / 2 * k, z + u * d]; })), mat, [x + 0.05 + w / 2, y, z], { tag: 0 }); const F = Array.from({ length: n }, (_, i) => { const [a, b] = sq(i / n * TAU); return [x + 0.05 + w / 2 + a * w * 0.46, y + b * h * 0.46, z - d * 0.5 + 0.001, 0, 0, -1]; }); for (let i = 1; i < n - 1; i++) o.tri(F[0], F[i + 1], F[i], MAT.chrome); o.box([x + 0.02, y - h * 0.28, z + 0.005], [0.12, 0.03, 0.05], MAT.black); return m.add(o); }
+export function handle(m, z, y, mat = MAT.black, { l = 0.15, h = 0.032, cup = true } = {}) { if (!m.q) return m; if (cup && m.q > 1) m.cut('side', rect(z - l / 2 - 0.008, y - h * 0.9, z + l / 2 + 0.008, y + h * 0.7, 0.012, 2), MAT.gap, { inset: 0.012, on: [MAT.paint] }); const x = m.depth('side', z - l * 0.6, y - h * 1.5, 0.75); m.box([x + 0.002, y + h * 0.1, z], [0.03, h * 0.75, l], mat); return m; }
+export const mudflap = (m, x, z, r) => (m.q > 1 ? m.box([x - 0.08, r * 0.62, z], [0.17, 0.2, 0.008], MAT.rubber) : m);
+// seats, dash, steering wheel, floor; seen through the panes from near. rows: z of each seat row's hip point
+export function inside(m, { w = 0.62, floor = 0.3, seat = 0.52, back = 0.95, rows = [-0.02, -0.82], dash = [0.62, 0.86], wheel: sw = null, mat = MAT.inside, bench = [1] } = {}) {
+  if (m.q < 2) return m; const [r0] = rows; m.box([0, floor, (dash[0] + rows[rows.length - 1]) / 2 - 0.1], [w * 2.1, 0.02, dash[0] - rows[rows.length - 1] + 0.7], MAT.insideDark);
+  const chair = (x, z, ww) => { m.box([x, seat - 0.06, z + 0.02], [ww, 0.16, 0.5], mat, { tilt: -0.1, top: 0.94 }); m.box([x, (seat + back) / 2 + 0.02, z - 0.26], [ww, back - seat + 0.08, 0.13], mat, { tilt: -0.3, top: 0.86 }); };
+  rows.forEach((z, i) => { if (bench.includes(i)) { chair(0, z, w * 1.85); for (const s of [-1, 1]) m.box([s * w * 0.52, back + 0.1, z - 0.4], [0.24, 0.12, 0.08], mat, { tilt: -0.25, top: 0.85 }); } else for (const s of [-1, 1]) { chair(s * w * 0.54, z, 0.48); m.box([s * w * 0.54, back + 0.13, z - 0.39], [0.26, 0.17, 0.09], mat, { tilt: -0.25, top: 0.8 }); } });
+  m.box([0, dash[1] - 0.13, dash[0] + 0.12], [w * 2, 0.24, 0.34], MAT.insideDark, { topd: 0.8 }); m.box([w * 0.54, dash[1] - 0.01, dash[0] + 0.08], [0.34, 0.07, 0.16], MAT.insideDark, { top: 0.8 });
+  const c = sw || [w * 0.54, dash[1] - 0.03, dash[0] - 0.13], t = 0.45, P = Array.from({ length: 21 }, (_, i) => { const a = i / 20 * TAU; return [c[0] + Math.cos(a) * 0.185, c[1] + Math.sin(a) * 0.185 * Math.cos(t), c[2] + Math.sin(a) * 0.185 * Math.sin(t)]; }); m.tube(P, 0.013, MAT.rubber, 6, false); m.box(c, [0.34, 0.05, 0.03], MAT.rubber, { tilt: t }); m.box([0, 1.0 + (back - 0.95), rows[0] + 0.62], [0.2, 0.055, 0.02], MAT.rubber); void r0; return m;
+}
+export function wipers(m, L) { if (m.q > 1) for (const [x0, y0, x1, y1] of L) { const p = [x0, y0, m.depth('front', Math.abs(x0), y0, 0) + 0.012], q = [x1, y1, m.depth('front', Math.abs(x1), y1, 0) + 0.014]; const g = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, m.depth('front', Math.abs((x0 + x1) / 2), (y0 + y1) / 2, 0) + 0.016]; m.tube([p, g, q], 0.007, MAT.rubber, 4); } return m; }
+export const parts = { Model, MAT, rect, round, disc, grow };
