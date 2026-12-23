@@ -206,6 +206,22 @@ export function lap(F, { slot, to, ease, legs = null, legEase = 0.03 }) {   // l
   if (!Q.lean) { const e = rings[n]; loft(g, [e, { ...e, c: e.c.clone().addScaledVector(e.t, -0.006), k: 0.94 }], Q.close ? 36 : 24, { ...o, ao: 0.5 }); }
 }
 
+// a short wrap (a kilt) on someone who sits, squats or kneels: it goes with each thigh to the knee, and hangs between the two
+export function wrapLap(F, { slot, hemSlot, ease, legRings, torRings, sec }) {
+  const { g, b, sk, Q, seed } = F, T = b.thigh * 1.06, N = Q.close ? 26 : Q.fingers ? 18 : Q.tiny ? 5 : 8, n = Q.close ? 14 : Q.fingers ? 9 : Q.tiny ? 1 : 3, J = Q.close ? 14 : Q.fingers ? 8 : 2, floor = 0.012;
+  const down = (P) => { if (P.y < floor && sk.pose !== 'sitLedge') P.y = floor + (floor - P.y) * 0.04; return P; }, feat = (i) => [Math.sin(i.th) * 0.12, 2 + (i.ring.s ?? 0), Math.cos(i.th) * 0.12];
+  loft(g, torRings(-0.16, 0.2, Q.tiny ? 2 : 6, (t) => sec(t, () => ease + 0.006)), Q.torN, { slot, closeStart: true, feat, deform: down });
+  const out = (s, th) => ease + 0.012 + 0.012 * sm(0.1, T, s) + (Q.ear ? 0.004 * Math.sin(th * 4 + s * 22 + seed) : 0), legs = {};
+  for (const s of [1, -1]) {
+    const R = legs[s] = legRings(s, out, 0.0, T), e = R[R.length - 1]; loft(g, R, N, { slot: (i) => ((i.ring.s ?? 0) > T - 0.05 ? hemSlot : slot), capStart: 0.05, feat, deform: down });
+    if (!Q.lean) loft(g, [e, { ...e, c: e.c.clone().addScaledVector(e.t, -0.03), k: 0.9 }], N, { slot: hemSlot, ao: 0.45, feat, deform: down });
+  }
+  // from the top of one thigh to the other's, slack in the middle
+  const top = (s, q) => { const R = legs[s], x = q * (R.length - 1), A = R[Math.floor(x)], B = R[Math.min(R.length - 1, Math.floor(x) + 1)], c = A.c.clone().lerp(B.c, x - Math.floor(x)), t = A.t, up = V(-s * 0.55, 1, -0.15).addScaledVector(t, -t.dot(V(-s * 0.55, 1, -0.15))).normalize(), u = V().crossVectors(t, A.v).normalize(), v = V().crossVectors(u, t); return c.addScaledVector(up, A.r(Math.atan2(up.dot(u), up.dot(v))) - 0.004); };
+  const cols = []; for (let i = 0; i <= n; i++) { const q = lerp(0.12, 1, i / n); cols.push([top(1, q), top(-1, q)]); }
+  sheet(g, n + 1, J, (i, j) => { const [A, B] = cols[i], u = j / J, gap = A.distanceTo(B), p = A.clone().lerp(B, u), sag = Math.sin(Math.PI * u); p.y -= sag * (0.30 * gap + 0.008 * Math.sin(u * 17 + i)); p.z -= 0.06 * gap * sag; return { p: down(p), uv: [u * 2, i / n * 0.4, 0.12], ao: 1 - 0.3 * sag * Math.min(1, gap * 3) }; }, { slot: (o) => (o.uv[1] > 0.36 ? hemSlot : slot), sw: () => [0, 0, 0, 0], hem: 0.006, lean: Q.lean });
+}
+
 // a shirt's collar: a stand round the neck, folded over, its two points in front; `big`: a jacket's or coat's, lying lower and running into the lapels
 export function collar(F, { slot, big = false, inner = false }) {   // inner: under a jacket
   const { g, b, sk, headSwY, field, Q } = F, nr = b.neckR, J = Q.close ? 48 : 24, k = b.H / 1.75, a0 = big ? 0.62 : 0.2;

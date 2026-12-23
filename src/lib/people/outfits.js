@@ -18,6 +18,7 @@ export const OUTFITS = {
   kameez: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['kameez', 'trousers', 'cap'] },              // knee-long loose shirt over loose trousers, skullcap
   // ancient dress, by name only (Elamite, about 1250 BC): see the README's changes
   gown: { bodies: { woman: 0.8, oldwoman: 0.2 }, parts: ['gown', 'sash', 'coiffure', 'sandals'] },              // close gown, half sleeves, flared skirt with a fringed hem
+  gownKnee: { bodies: { woman: 0.8, oldwoman: 0.2 }, parts: ['gown', 'knee', 'sash', 'coiffure', 'sandals'] },   // the same to just below the knee
   gownMan: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['gown', 'sash', 'fillet', 'beard', 'sandals'] },        // the long robe with a fringed hem, belt, band round the hair
   kilt: { bodies: { man: 1 }, parts: ['kilt', 'sash', 'sandals'] },                                             // a workman's knee-long wrap
   kiltBoy: { bodies: { boy: 1 }, parts: ['kilt', 'sandals'] },

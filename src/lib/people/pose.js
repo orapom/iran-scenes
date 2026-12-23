@@ -151,6 +151,10 @@ addPoses(POSES, { standLegs, hangArm, standY });
 // (lap: with cloth over the knees the hands lie on it, a little higher and further back)
 const onKnee = (b, sk, s, up = 0.06, lap = false) => ({ wrist: sk.knee[s].clone().add(V(-s * (lap ? 0.045 : 0.02), up + (lap ? 0.045 : 0), lap ? -0.005 : 0.04)), pole: V(s * 0.4, 0, -1), dir: lap ? nrm(-s * 0.25, -0.42, 0.85) : nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
 
+// where the hands of someone at work (squatHammer ... kneelQuern) meet, in the figure's own frame at scale 1; and how far a hand is from its place at a moment (s: 1 left, -1 right), for tools that go with it
+export function workPoint(b, pose) { const sk = skeleton(b, pose), k = (b.thigh + b.shin) / 0.88; return new Vector3(0, 0.1, sk.sh[1].z + (POSES[pose].work.base === 'squat' ? 0.3 : 0.27) * k); }
+export function workMove(pose, s, t, phase = 0) { const W = POSES[pose].work, d = W.amp[s] * Math.sin(phase + t * W.rate); return W.up ? new Vector3(0, d, 0) : new Vector3(0, 0, d); }
+
 // ---------------------------------------------------------------- the skeleton
 export function skeleton(b, poseName, opt = {}) {
   const P = POSES[poseName] || POSES.stand;

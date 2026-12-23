@@ -128,6 +128,13 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   belted tunic, wide trousers gathered at the ankle; women's long tunic at Bishapur, tunic and veil for noblewomen and court musicians), read in summary only: the
   article itself would not open for us. The dyes (madder, indigo, weld, undyed wool), the soldier's dress and the children's are our own guess, to be checked.
 
+## At work on the ground, and altering a garment
+- Poses `squatHammer`, `squatDrill`, `squatQuern`, `kneelHammer`, `kneelDrill`, `kneelQuern`: both hands meet at one point before the body, 0.1 m up, and move a little (the right hand strikes, a stick rolls between the palms, both push the upper stone to and fro), at every level but the
+  farthest, never with `still`. `workPoint(BODIES[body], pose)` from `pose.js` says where the point is (the figure's own frame, scale 1), `workMove(pose, side, t, phase)` how far a hand (1 left, -1 right) is from its place at the crowd's time `t` (`phase`: the person's record), for a tool that goes along.
+- `gownKnee`: the ancient gown to just below the knee. A kilt, and this gown, go with each thigh on whoever sits, squats or kneels, and hang between the knees.
+- `OUTFITS[name].shape = (geometry, { body, outfit, pose, lod, seed }) => {}` alters what an outfit's figures are made of, once for every geometry, at every level (`lod` is `close`, `near`, `mid`, `far`, `tiny` or `dot`) and before anybody sees it: move points, or drop triangles from the
+  index. Set it before the crowd is made. `geometry.userData.layers` lists [first point, garment]; call `computeVertexNormals()` after large changes.
+
 ## Achaemenid dress
 About 500 to 330 BC (`achaemenid.js`; outfits by name, or the palette `achaemenid`: courtiers and attendants, no guards):
 
@@ -209,4 +216,5 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - 2026-12-23 (eleventh): option `indoors` (and `setIndoors(sun, sky)`), after the Persepolis palaces' own patch, which also dimmed the lamps. Off by default: the shader of everyone else is the same. Bench: `&roof=1`, `&roof=half`.
 - 2026-12-23 (twelfth): Sasanian men (`sasMan`, `sasServant`, `sasNoble`, `sasSoldier`, `sasBoy`): the loose trousers no longer come through the skirt of the tunic when they stand (up to 70 cm² near, 640 from afar; now none), and less when they walk: slimmer where the tunic covers them, and
   the skirt allows for its own corners where it has few. `tools/check-layers.mjs` now also looks for trousers through a skirt on whoever stands or walks, and moves a walker's cloth as the shader does (it left out the clearance round the knee). Other outfits are the same to the point.
-- 2026-12-23 (thirteenth): the dress and arms of the Achaemenid court (above): nine outfits, poses `lance`, `shieldLance`, `staff`, palette `achaemenid`, hands that close round a shaft. By name only; all 3,360 older figures compared are the same to the point.
+- 2026-12-23 (thirteenth): the dress and arms of the Achaemenid court (above): nine outfits, poses `lance`, `shieldLance`, `staff`, palette `achaemenid`, hands that close round a shaft. By name only; older figures are the same to the point, but for thinner legs under the tunic of the five `sas...` men at the farthest level (trousers showed through).
+- 2026-12-23 (fourteenth): a kilt no longer lies across spread knees as one roll, and whoever sits or squats in one has shins; outfit `gownKnee`, six poses at work with moving hands, the hook `shape` (all above). Shahr-e Sukhteh and Chogha Zanbil have such men; Shahr-e Sukhteh's own cut of the wrap is no longer needed and is gone.

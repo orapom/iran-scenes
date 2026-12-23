@@ -75,6 +75,7 @@ if (aSlot.x > 10.5) { transformed += normalize(mix(normal, vec3(0.0, 0.0, 1.0), 
   if (dot(aFeat, aFeat) > 1e-6) { vec3 m = pMood(aFeat, iP1); transformed += m; } }
 transformed = pMove(transformed, aSwing, iP0.w);
 if (iP0.z > 0.0) transformed.y += pBobAt(pPh, iP0.z, iP0.w);
+if (aSwing.y > 7.7 && aSwing.y < 8.3) { float q = aSwing.x * sin(iP0.x + uTime * aSwing.w); if (aSwing.z > 0.5) transformed.y += q; else transformed.z += q; }   // hands at work
 vObj = position; vFeat = aFeat; vP1 = iP1;
 {
   float slot = aSlot.x, ink = iC1.w;
@@ -347,7 +348,7 @@ export function peopleMaterial(far = false, shared = null, { folds = false, roof
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
     if (roof) sh.fragmentShader = roofed(sh.fragmentShader).replace('uniform vec3 uFill;', 'uniform vec3 uFill; varying vec2 vRoof;\nvec3 inHall(vec3 c) { return mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.05, 1.0, 0.92), clamp((1.0 - vRoof.y) * 4.0, 0.0, 1.0)); }   // (light that came in off walls and floor, no longer the blue of the sky)\n');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v11' : 'people-v11') + (folds ? 'f' : '') + (roof ? 'r' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v12' : 'people-v12') + (folds ? 'f' : '') + (roof ? 'r' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }

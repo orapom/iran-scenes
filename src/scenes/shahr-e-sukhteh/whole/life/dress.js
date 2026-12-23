@@ -23,11 +23,10 @@ export const DRESS = { skin: SKIN, skinTone: 'softened', hair: ['#15110e', '#1c1
   colors: { gown: cloth([...WOOL, ...RED]), gownMan: cloth(WOOL), kilt: cloth(WOOL), shsWrap: cloth(WOOL), shsLoin: cloth(WOOL), shsCloak: cloth(WOOL), shsDress: cloth([...WOOL, ...RED]), shsDrape: cloth([...WOOL, ...RED]), kiltBoy: cloth(WOOL), gownGirl: cloth([...WOOL, ...RED]) } };
 // one colour for the cloth, the belt of a dress and the hem of a person; one in four has a fringe of another wool
 let n = 0; export const robe = (of) => { const L = DRESS.colors[of].top, k = (n = (n * 7 + 3) % 101), c = L[k % L.length], fringe = k % 4 === 1 || of === 'shsDrape' ? WOOL[(k * 3 + 4) % WOOL.length] : c; return { top: c, bottom: c, acc: fringe }; };
-// The library's pieces altered to our cut, in place, once for each shape (also those the crowd makes later: see index.js): the gown of the bronze woman's dress ends below the knee,
-// the wrap of a squatting man is left out where it would lie across his spread knees as one roll (his short under-wrap covers him). key: body|outfit|pose|variant or lod|...
+// The library's pieces altered to our cut, in place, once for each shape (also those the crowd makes later: see index.js): the gown of the bronze woman's dress ends below the knee
+// (the wrap of a squatting man goes with his knees by itself since the library cuts it so). key: body|outfit|pose|variant or lod|...
 export function tailor(g, key) {
-  if (g.userData.cut || !/\|shs(Dress|Drape|Loin)\|/.test(key)) return; g.userData.cut = true; if (/\|dot(\||$)/.test(key)) return; const [body, outfit] = key.split('|'), S = g.attributes.aSlot.array, P = g.attributes.position;
-  if (outfit === 'shsLoin') { if (!g.userData.seated && !/Pick/.test(key)) return; const I = g.index.array, K = []; for (let i = 0; i < I.length; i += 3) if (!(S[I[i] * 2] === SLOT.TOP && S[I[i + 1] * 2] === SLOT.TOP && S[I[i + 2] * 2] === SLOT.TOP)) K.push(I[i], I[i + 1], I[i + 2]); g.setIndex(K); return; }
+  if (g.userData.cut || !/\|shs(Dress|Drape)\|/.test(key)) return; g.userData.cut = true; if (/\|dot(\||$)/.test(key)) return; const [body, outfit] = key.split('|'), S = g.attributes.aSlot.array, P = g.attributes.position;
   if (/Pick|Sit|sit|kneel/.test(key)) return; const b = BODIES[body], hip = b.ankleH + 0.985 * (b.thigh + b.shin) - 0.06, hem = b.ankleH + b.shin * 0.86; for (let i = 0; i < P.count; i++) { const s = S[i * 2], y = P.getY(i); if ((s === SLOT.TOP || s === SLOT.ACC) && y < hip) P.setY(i, hip - (hip - y) * (hip - hem) / (hip - 0.03)); } P.needsUpdate = true;
 }
 export function build() { const g = new Group(), m = new MeshLambertMaterial({ color: '#c8b694' }); [['woman', 'shsDress'], ['woman', 'shsDrape'], ['man', 'shsWrap'], ['man', 'shsCloak']].forEach(([b, o], i) => { const s = geometryFor(b, o, 'stand', 'near', 0); tailor(s, `${b}|${o}|stand|near`); const q = new Mesh(s, m); q.position.x = i * 0.9; g.add(q); }); return g; }

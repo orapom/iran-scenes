@@ -325,7 +325,7 @@ export function makePeople(opts = {}) {
   const avoid = makeAvoid({ group, recs, area, ground: o.ground, clear, off: !!o.orbit || o.avoid === false }); let settled = false;
   let tNow = 0;
   function update(t, dt = 1 / 60, camera) {
-    tNow = t; mat.userData.uniforms.uTime.value = t;
+    tNow = t; if (!o.still) mat.userData.uniforms.uTime.value = t;
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
     if (o.still) return;
     const known = avoid.on(t);

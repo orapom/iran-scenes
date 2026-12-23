@@ -11,7 +11,7 @@ import { buildHead, ear, faceOf, neckOut, skinAt } from './head.js';
 import { woolHat, kolah, bushyHair, veil, streamers } from './headgear.js';
 import { robeFolds, wideSleeves, flutedHat, twistedBand, feltCap, squareBeard, lance, staff, quiver, bowCase, shield } from './achaemenid.js';
 import { shoulderNet, shoulderZone, sink } from './shoulder.js';
-import { trunkField, scarf, chador as chadorCloth, lap, collar, cloak, tent, FRONT } from './cloth.js';
+import { trunkField, scarf, chador as chadorCloth, lap, wrapLap, collar, cloak, tent, FRONT } from './cloth.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
@@ -47,7 +47,7 @@ const wav = (a, b, s) => Math.sin(a * 1.0 + s) * 0.6 + Math.sin(a * 2.3 - b * 1.
 function dotFigure(spec, b, of) {
   const P = new Set(of.parts), pose = spec.pose || 'stand', ch = P.has('chador') || P.has('chadorPattern'), sk = skeleton(b, pose, { hold: !!of.hold && pose === 'stand' }), g = new Geo(), low = sk.seated || pose === 'ruku';
   const hipY = (sk.hip[1].y + sk.hip[-1].y) / 2, kneeY = (sk.knee[1].y + sk.knee[-1].y) / 2, shY = (sk.sh[1].y + sk.sh[-1].y) / 2, elbY = (sk.elbow[1].y + sk.elbow[-1].y) / 2;
-  const main = P.has('chadorPattern') ? SLOT.PATTERN : P.has('jacket') || P.has('coat') || P.has('aba') ? SLOT.ACC : SLOT.TOP, len = ch || P.has('robe') || P.has('gown') || P.has('longTunic') || P.has('courtRobe') ? 0.94 : P.has('izar') ? 0.84 : P.has('manteau') || P.has('tunic') || P.has('kameez') || P.has('kilt') || P.has('coat') ? 0.54 : 0;
+  const main = P.has('chadorPattern') ? SLOT.PATTERN : P.has('jacket') || P.has('coat') || P.has('aba') ? SLOT.ACC : SLOT.TOP, len = ch || P.has('robe') || (P.has('gown') && !P.has('knee')) || P.has('longTunic') || P.has('courtRobe') ? 0.94 : P.has('izar') ? 0.84 : P.has('manteau') || P.has('tunic') || P.has('kameez') || P.has('kilt') || P.has('coat') || P.has('knee') ? 0.54 : 0;
   const cs = (P2) => [Math.max(-1, Math.min(1, P2.x / 0.09)), SW.CLOTH, hipY, Math.min(1, Math.max(0, (hipY - P2.y) / hipY)) * 0.9], ring = (c, w, f, k, t = Y) => ({ c, t, v: Z, r: ell(w, f, k) });
   const sh = sk.spine(0.84), hip = sk.spine(0), up = (q) => Y.clone().applyQuaternion(q), R = [], sw = b.shoulder + (ch ? 0.1 : 0.035);
   if (!low && len) { const y = Math.max(0.04, hipY * (1 - len)); R.push(ring(V(0, y, 0), ch ? 0.25 : 0.2, ch ? 0.2 : 0.17, ch ? 0.21 : 0.17)); if (ch) R.push(ring(V(0, hipY * 1.12, 0.02), 0.265, 0.2, 0.16)); else R.push(ring(hip.c, 0.19, 0.14, 0.15)); }
@@ -59,7 +59,7 @@ function dotFigure(spec, b, of) {
   loft(g, [[-0.95, 0.5], [-0.1, 1], [0.5, 0.95], [0.97, 0.4]].map(([y, w]) => ({ c: at(y * H.hh), t: up(q), v: Z.clone().applyQuaternion(q), r: ell(H.hw * w + e, H.hd * w * 0.95, H.hd * w + e) })), 6, { slot: (i) => (i.k >= 2 || Math.cos(i.th) < 0.3 ? cover : SLOT.SKIN), closeEnd: true });
   for (const s of [1, -1]) {
     if (!ch) { const sl = P.has('tshirt') || P.has('rida') ? SLOT.SKIN : main, A = [[sk.sh[s], 0.055, SW.ARM], [sk.elbow[s], 0.045, SW.ARM], [sk.wrist[s], 0.036, SW.FORE], [sk.wrist[s].clone().addScaledVector(sk.hand[s].dir, 0.14), 0.02, SW.FORE]]; loft(g, A.map(([c, r], i) => ({ c, t: (A[i + 1] || A[i])[0].clone().sub((A[i + 1] ? A[i] : A[i - 1])[0]).normalize(), v: Z, r: () => r })), 3, { slot: (i) => (i.k > 2 ? SLOT.SKIN : i.k > 1 ? sl : main), sw: (i) => (sk.hand[s].still ? ZERO : [s, A[Math.min(3, Math.max(0, i.k))][2], shY, elbY]) }); }
-    const sl = P.has('shorts') || P.has('kilt') || P.has('izar') || P.has('bare') ? SLOT.SKIN : SLOT.BOTTOM, L = len < 0.9 && !low ? [[sk.hip[s], P.has('tunic') ? 0.05 : 0.085, SW.THIGH], [sk.knee[s], P.has('tunic') ? 0.05 : 0.06, SW.THIGH], [sk.ankle[s], 0.045, SW.SHIN]] : low ? [[sk.knee[s], 0.07, 0], [sk.ankle[s], 0.045, 0]] : [];
+    const sl = P.has('shorts') || P.has('kilt') || P.has('izar') || P.has('bare') || P.has('knee') ? SLOT.SKIN : SLOT.BOTTOM, L = len < 0.9 && !low ? [[sk.hip[s], P.has('tunic') ? 0.05 : 0.085, SW.THIGH], [sk.knee[s], P.has('tunic') ? 0.05 : 0.06, SW.THIGH], [sk.ankle[s], 0.045, SW.SHIN]] : low ? [[sk.knee[s], 0.07, 0], [sk.ankle[s], 0.045, 0]] : [];
     if (L.length) loft(g, L.map(([c, r], i) => ({ c, t: (L[i + 1] || L[i])[0].clone().sub((L[i + 1] ? L[i] : L[i - 1])[0]).normalize(), v: Z, r: () => r })), 4, { slot: sl, sw: (i) => (low ? ZERO : [s, L[Math.min(L.length - 1, Math.max(0, i.k))][2], hipY, kneeY]) });
     const f = sk.ankle[s], d = sk.foot[s].dir, a = g.v(f.clone().addScaledVector(d, 0.19).add(V(0, -0.055, 0)), SLOT.SHOE, 1, undefined, low ? ZERO : [s, SW.FOOT, hipY, kneeY]), z = (x, y, k) => g.v(f.clone().addScaledVector(d, k).add(V(x, y, 0)), SLOT.SHOE, 1, undefined, low ? ZERO : [s, SW.FOOT, hipY, kneeY]), p = z(-0.04, -0.06, -0.05), u = z(0.04, -0.06, -0.05), t = z(0, 0.03, -0.03);
     g.t(p, u, a); g.t(a, u, t); g.t(a, t, p); g.t(p, t, u);
@@ -68,7 +68,9 @@ function dotFigure(spec, b, of) {
   const geo = g.build(); geo.userData = { legLen: hipY, height: sk.head.y + b.head.hh, seated: sk.seated, walk: sk.walk }; return geo;
 }
 
-export function personGeometry(spec) {
+// the figure, and what its outfit alters in it: OUTFITS[...].shape(geometry, { body, outfit, pose, lod, seed }) is called once for every geometry made, at every level
+export function personGeometry(spec) { const g = figure(spec); OUTFITS[spec.outfit]?.shape?.(g, spec); return g; }
+function figure(spec) {
   const b = BODIES[spec.body] || BODIES.man, of = OUTFITS[spec.outfit] || OUTFITS.shirt, Q = LOD[spec.lod || 'near'];
   const parts = new Set(of.parts);
   if (spec.lod === 'dot') return dotFigure(spec, b, of);
@@ -148,7 +150,7 @@ export function personGeometry(spec) {
   }
 
   // under a cloak an arm that hangs is not seen at all; nobody works at the ground in a cloak: there it is left off
-  const atGround = /Pick$|^squatRim$/.test(sk.pose), aba = parts.has('aba') && !atGround, cloaked = (s) => aba && !sk.seated && upright && !sk.hand[s].still && !sk.hand[s].phone;
+  const atGround = /Pick$|^squatRim$/.test(sk.pose) || !!sk.P.work, aba = parts.has('aba') && !atGround, cloaked = (s) => aba && !sk.seated && upright && !sk.hand[s].still && !sk.hand[s].phone;
   // ------------------------------------------------------------ hands and feet
   g.mark('hand');
   const handsShown = new Set();
@@ -288,7 +290,9 @@ export function personGeometry(spec) {
   // ancient dress (from Elamite statues and reliefs): a close gown with half sleeves and a long skirt with a fringed hem; a kilt
   if (parts.has('gown')) {
     shirtLike({ t0: hemT, ease: 0.013, slot: SLOT.TOP, sleeves: 'short', sleeveEase: 0.007, collarH: 0.004 });
-    skirt({ slot: SLOT.TOP, to: b.sex === 'f' ? 0.985 : 0.93, ease: 0.018, legEase: b.sex === 'f' ? 0.055 : 0.03, loose: b.sex === 'f' ? 0.85 : 0.6, hem: 0.1 });
+    if (parts.has('knee') && sk.seated && sk.P.low !== false) { g.mark('skirt'); wrapLap(F, { slot: SLOT.TOP, hemSlot: SLOT.ACC, ease: parts.has('shorts') ? 0.03 : 0.014, legRings, torRings, sec: garmentSec }); }
+    else skirt({ slot: SLOT.TOP, to: parts.has('knee') ? 0.57 : b.sex === 'f' ? 0.985 : 0.93, ease: 0.018, legEase: b.sex === 'f' ? 0.055 : 0.03, loose: parts.has('knee') ? 0.55 : b.sex === 'f' ? 0.85 : 0.6, hem: parts.has('knee') ? 0.05 : 0.1 });
+    if (parts.has('knee')) { g.mark('skin'); for (const s of [1, -1]) LF(g, legRings(s, () => 0, b.thigh * (sk.seated ? 0.95 : 0.8), 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) }); }
   }
   // the court of the Achaemenids (achaemenid.js, README): the Persian robe, bloused over its belt, with wide sleeves
   if (parts.has('courtRobe')) {
@@ -301,9 +305,10 @@ export function personGeometry(spec) {
     LF(g, torRings(0.02, 1, Q.torS, (t) => torsoSec(b, t)), Q.torN, { slot: SLOT.SKIN });
     for (const s of [1, -1]) {
       LF(g, toHand(s, armRings(s, (sv) => 0.012 * bump(sv, 0.03, 0.07), 0, 99)), Q.limbN, { slot: SLOT.SKIN, sw: armSw(s), capStart: 0.045 });
-      if (!sk.seated) LF(g, legRings(s, () => 0, b.thigh * 0.75, 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });
+      LF(g, legRings(s, () => 0, b.thigh * (sk.seated ? 0.9 : 0.75), 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });
     }
-    skirt({ slot: SLOT.TOP, to: 0.56, ease: 0.02, legEase: 0.035, loose: 0.5, hem: 0.06 });
+    if (sk.seated && sk.P.low !== false) { g.mark('skirt'); wrapLap(F, { slot: SLOT.TOP, hemSlot: SLOT.ACC, ease: parts.has('shorts') ? 0.03 : 0.012, legRings, torRings, sec: garmentSec }); }
+    else skirt({ slot: SLOT.TOP, to: 0.56, ease: 0.02, legEase: 0.035, loose: 0.5, hem: 0.06 });
   }
   g.mark('sash'); if (parts.has('sash')) LF(g, torRings(0.07, 0.21, 3, (t) => garmentSec(t, () => 0.03)), Q.torN, { slot: SLOT.ACC2, closeStart: true, closeEnd: true });
   g.mark('headgear'); if (parts.has('fillet')) {   // a band round the hair
@@ -420,6 +425,12 @@ export function personGeometry(spec) {
     g.mark('cloak'); chadorCloth(F, { grip: held ? sk.hand[held] : null, slot: parts.has('chadorPattern') ? SLOT.PATTERN : SLOT.TOP, pts, drape: drapeK, hold: held ? sk.wrist[held].clone().addScaledVector(sk.hand[held].dir, b.hand.len * 0.5) : null, bot: sk.pose === 'sitLedge' ? lowest + 0.1 : sk.seated ? 0.012 : 0.07 });
   }
   if (chador && !upright) g.mark('cloak'), tent(F, { slot: parts.has('chadorPattern') ? SLOT.PATTERN : SLOT.TOP, pts: bodyPts({ ease: 0.012, legEase: 0.02, hands: sk.pose !== 'sujud' }), bot: sk.seated ? 0.012 : 0.2 });   // bowing or prostrate
+  if (sk.P.work) {   // hands at work: the arm goes along, less and less toward the shoulder
+    const W = sk.P.work, L = b.upper + b.fore, ON = { hand: 0.13, sleeve: 0.12, wing: 0.4, skin: 0.062 }, p = V(), q = V();
+    for (let i = 0; i < g.L.length; i++) { const lim = ON[g.L[i][1]]; if (lim) for (let j = g.L[i][0], e = g.L[i + 1]?.[0] ?? g.n; j < e; j++) { p.set(g.P[j * 3], g.P[j * 3 + 1], g.P[j * 3 + 2]); let best = 9, at = 0, side = 1;
+      for (const s of [1, -1]) for (const [A, B, a0, l] of [[sk.sh[s], sk.elbow[s], 0, b.upper], [sk.elbow[s], sk.wrist[s], b.upper, b.fore], [sk.wrist[s], sk.wrist[s].clone().addScaledVector(sk.hand[s].dir, b.hand.len * 0.6), L, 0]]) { q.copy(B).sub(A); const k = Math.min(1, Math.max(0, p.clone().sub(A).dot(q) / q.lengthSq())), d = p.distanceTo(q.multiplyScalar(k).add(A)); if (d < best) { best = d; at = a0 + k * l; side = s; } }
+      const w = best < lim ? W.amp[side] * sm(0.06, L, at) : 0; if (w) { g.S[j * 4] = w; g.S[j * 4 + 1] = SW.WORK; g.S[j * 4 + 2] = W.up; g.S[j * 4 + 3] = W.rate; } } }
+  }
   if (mirror) g.mirror();
   const geo = g.build();
   geo.userData = { legLen: hipY, height: sk.head.y + b.head.hh, seated: sk.seated, walk: sk.walk, layers: g.L };

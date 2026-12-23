@@ -9,22 +9,23 @@ const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), N = (x, y, z) => V(x, y
 export function addPoses(POSES, { standLegs, hangArm, standY }) {
   const reach = (b, s, x, z, y = 0.15) => ({ wrist: V(x, y, z), pole: V(s, 0.35, -0.5), dir: N(-s * 0.25, -0.75, 0.6), n: N(-s * 0.7, -0.2, -0.6), curl: 1.0, pinch: true, still: true });
   const hold = (b, sk, s) => ({ wrist: V(s * 0.15 * K(b), 0.33 * K(b), sk.sh[s].z + 0.27 * K(b)), pole: V(s, 0.15, -0.5), dir: N(-s * 0.5, -0.3, 0.7), n: N(-s * 0.4, 0.75, -0.3), curl: 0.95, still: true });
-  const squat = (rim) => ({
+  const squat = (rim, own) => ({
     seated: true,
     torso: (b) => ({ y: 0.245 * K(b), off: [0, 0, -0.17 * K(b)], pelvis: [0.42, 0, 0], spine: [0.36, 0.14], neck: 0, head: [0.02, rim ? -0.12 : -0.1, 0] }),
     limbs: (b, sk) => {
       const legs = {}, k = K(b); for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.135 * k, b.ankleH, (s > 0 ? 0.11 : 0.15) * k), pole: N(s * 0.42, 0.55, 1), dir: N(s * 0.3, 0, 1), up: V(0, 1, 0) };
-      return { legs, arms: (q) => ({ [-1]: reach(b, -1, -0.06, q.sh[-1].z + 0.27 * k), 1: rim ? { wrist: V(0.4 * k, 0.335, q.sh[1].z + 0.12), pole: V(1, 0.75, -0.8), dir: N(0.25, -0.35, 0.8), n: N(0, -1, -0.2), curl: 0.6, still: true } : hold(b, q, 1) }) };
+      return { legs, arms: own ? (q) => own(b, q) : (q) => ({ [-1]: reach(b, -1, -0.06, q.sh[-1].z + 0.27 * k), 1: rim ? { wrist: V(0.4 * k, 0.335, q.sh[1].z + 0.12), pole: V(1, 0.75, -0.8), dir: N(0.25, -0.35, 0.8), n: N(0, -1, -0.2), curl: 0.6, still: true } : hold(b, q, 1) }) };
     },
+  });
+  const kneel = (own) => ({
+    seated: true, torso: (b) => ({ y: 0.27 * K(b), off: [0, 0, -0.17 * K(b)], pelvis: [0.55, 0, 0], spine: [0.34, 0.14], neck: 0, head: [0, -0.08, 0] }),
+    limbs: (b) => { const legs = {}, k = K(b); for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.1 * k, b.ankleH * 1.05, -0.24 * k), pole: N(s * 0.3, -1, 1), dir: N(s * 0.05, -0.8, -0.6), up: N(0, 0.6, -0.8) }; return { legs, arms: own ? (q) => own(b, q) : (q) => ({ [-1]: reach(b, -1, -0.07, q.sh[-1].z + 0.25 * k, 0.14), 1: { wrist: V(0.13, 0.24, q.sh[1].z + 0.2 * k), pole: V(1, 0, -0.6), dir: N(-0.55, -0.25, 0.75), n: N(-0.4, 0.75, -0.3), curl: 0.95, still: true } }) }; },
   });
   const up = (torso, arms, legs) => ({ torso: () => ({ head: [0.06, 0, 0], ...torso }), limbs: (b, sk) => ({ legs: legs ? legs(b, sk) : standLegs(b, sk), arms: arms(b, sk) }) });
   const folded = (b, sk, s) => ({ wrist: sk.spine(0.56).c.clone().add(V(-s * 0.075, s > 0 ? 0.012 : -0.028, (s > 0 ? 0.205 : 0.175) * h(b))), pole: V(s, -0.55, 0.1), dir: N(-s, s > 0 ? -0.1 : 0.15, s > 0 ? -0.12 : -0.3), n: V(0, 0, -1), curl: 0.35, still: true });
   Object.assign(POSES, {
     squatPick: squat(false), squatRim: squat(true),
-    kneelPick: {
-      seated: true, torso: (b) => ({ y: 0.27 * K(b), off: [0, 0, -0.17 * K(b)], pelvis: [0.55, 0, 0], spine: [0.34, 0.14], neck: 0, head: [0, -0.08, 0] }),
-      limbs: (b) => { const legs = {}, k = K(b); for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.1 * k, b.ankleH * 1.05, -0.24 * k), pole: N(s * 0.3, -1, 1), dir: N(s * 0.05, -0.8, -0.6), up: N(0, 0.6, -0.8) }; return { legs, arms: (q) => ({ [-1]: reach(b, -1, -0.07, q.sh[-1].z + 0.25 * k, 0.14), 1: { wrist: V(0.13, 0.24, q.sh[1].z + 0.2 * k), pole: V(1, 0, -0.6), dir: N(-0.55, -0.25, 0.75), n: N(-0.4, 0.75, -0.3), curl: 0.95, still: true } }) }; },
-    },
+    kneelPick: kneel(),
     bendPick: {
       seated: true, low: false, torso: (b) => ({ y: 0.76 * K(b), off: [0, 0, -0.2 * K(b)], pelvis: [1.12, 0, 0], spine: [0.42, 0.2], neck: -0.1, head: [0.05, -0.1, 0] }),
       limbs: (b) => { const legs = {}, k = K(b); for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.15 * k, b.ankleH, (s > 0 ? 0.09 : -0.07) * k), pole: N(s * 0.25, 0, 1), dir: N(s * 0.25, 0, 1), up: V(0, 1, 0) }; return { legs, arms: (q) => ({ [-1]: reach(b, -1, -0.1, q.sh[-1].z + 0.12, 0.19), 1: { wrist: q.knee[1].clone().add(V(0, 0.09, 0.05)), pole: V(1, 0.2, -0.5), dir: N(-0.15, -0.75, 0.6), n: N(0, -0.4, -1), curl: 0.55, still: true } }) }; },
@@ -41,5 +42,19 @@ export function addPoses(POSES, { standLegs, hangArm, standY }) {
     leanWall: { torso: (b) => ({ y: standY(b, 0.965), off: [0, 0, -0.1], pelvis: [-0.13, 0, 0], spine: [0.05, 0.06], head: [0.12, 0.2, 0] }), limbs: (b, sk) => { const l = standLegs(b, sk, 1.1, 0.15); l[1].ankle.z = 0.12; l[-1].ankle.set(-b.hipHalf, b.ankleH + 0.3 * h(b), -0.17); l[-1].dir = N(-0.05, -1, 0.2); l[-1].up = N(0, 0.2, 1); return { legs: l, arms: { 1: hangArm(b, sk, 1, 0.05), [-1]: folded(b, sk, -1) } }; } },
   });
   POSES.staff = { ...POSES.lead, limbs: (b, sk) => { const l = POSES.lead.limbs(b, sk); l.arms[1].fist = true; return l; }, shaft: [0.208, 0.515] };   // a staff in the left hand (an usher)
+  // at work on the ground, squatting or kneeling, both hands at one point before the body, 0.1 m up: `workPoint(body, pose)` (pose.js) says where. The hands move a little:
+  // hammer (the left hand holds the piece, the right strikes), drill (a stick rolled between both hands, or a bow), quern (both hands push the upper stone to and fro)
+  const fist = (s, x, y, z, more) => ({ wrist: V(x, y, z), pole: V(s, 0.2, -0.6), curl: 1.2, fist: true, still: true, ...more });
+  const WORKS = {
+    Hammer: { rate: 6, up: 1, amp: { [-1]: 0.06, 1: 0 }, hands: (b, q, z, y) => ({ [-1]: fist(-1, -0.085, y + 0.19, z - 0.05, { dir: N(0.45, -0.45, 0.8), n: N(0.7, 0.6, 0) }), 1: fist(1, 0.085, y + 0.045, z - 0.06, { dir: N(-0.65, -0.35, 0.6), n: N(-0.4, -0.8, 0), fist: false, pinch: true }) }) },
+    Drill: { rate: 7.5, up: 0, amp: { [-1]: 0.028, 1: -0.028 }, hands: (b, q, z, y) => Object.fromEntries([1, -1].map((s) => [s, { wrist: V(s * 0.035, y + 0.2, z - 0.085), pole: V(s, 0.1, -0.4), dir: N(-s * 0.05, -0.05, 1), n: V(-s, 0, 0), curl: 0.12, still: true }])) },
+    Quern: { rate: 2.4, up: 0, amp: { [-1]: 0.075, 1: 0.075 }, hands: (b, q, z, y) => Object.fromEntries([1, -1].map((s) => [s, { wrist: V(s * 0.075, y + 0.085, z - 0.07), pole: V(s, 0.35, -0.4), dir: N(-s * 0.12, -0.35, 1), n: N(0, -1, -0.35), curl: 0.6, still: true }])) },
+  };
+  const Y0 = 0.1;
+  for (const [k, W] of Object.entries(WORKS)) {
+    const own = (dz) => (b, q) => W.hands(b, q, q.sh[1].z + dz * K(b), Y0), work = (base) => ({ rate: W.rate, up: W.up, amp: W.amp, base });
+    POSES[`squat${k}`] = { ...squat(false, own(0.3)), work: work('squat') };
+    POSES[`kneel${k}`] = { ...kneel(own(0.27)), work: work('kneel') };
+  }
   for (const k of ['carryTray', 'lead', 'holdBag', 'staff', 'lance', 'shieldLance']) POSES[`walk${k[0].toUpperCase()}${k.slice(1)}`] = { ...POSES[k], walk: true };
 }

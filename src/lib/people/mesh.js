@@ -9,8 +9,9 @@ import { Vector3, BufferGeometry, Float32BufferAttribute, CatmullRomCurve3 } fro
 // colour slots; the shader picks each vertex's colour from the person's own set
 export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11, LEATHER: 6.6, WOOD: 6.8, BRONZE: 7.3 };   // (the last three: arms and staffs, one colour for all)
 // walking: aSwing.y kinds
+// (WORK: a hand at work: how far it goes, kind, 1 up and down or 0 to and fro, rad/s)
 // (HEAD: 10 + how much the point goes with the head when it turns, 0..1; the library itself leaves heads still)
-export const SW = { NONE: 0, THIGH: 1, SHIN: 2, ARM: 3, FORE: 4, CLOTH: 5, FOOT: 7, HEAD: 10 };
+export const SW = { NONE: 0, THIGH: 1, SHIN: 2, ARM: 3, FORE: 4, CLOTH: 5, FOOT: 7, WORK: 8, HEAD: 10 };
 
 const ZF = [0, 0, 0], ZS = [0, 0, 0, 0], TAU = Math.PI * 2;
 export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
