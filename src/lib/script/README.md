@@ -8,6 +8,7 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 | Thuluth, one line; two or three levels | ready | `thuluth.js`, `bake/hand.py`, `stack.py` | Layla Thuluth 2.0 (OFL), strokes broadened, tall strokes drawn up |
 | Thuluth, every piece where the original has it (layout table), interlaced rows, the last yeh turned back into a long line | ready | `laid.js`, `bake/table.py` | the same |
 | Thuluth as dense as the old tile bands (`dense`) | ready | `dense.js`, `bake/table.py`, `near.py`, `share.py` | the same |
+| **Thuluth drawn after the original**, stroke by stroke: no font | ready | `drawn.js`, `drawn/*.draw`, `bake/draw.py`, `trace.py` | the original itself, read off the photo; our own nib |
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
 | Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
@@ -80,6 +81,28 @@ No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row ra
 
 Never: reversed (check the uv and the side the plane is seen from), cut off by an arch or a corner, upside down, on a floor, or in a mirrored copy of a sheet.
 
+## Drawn after the original (first choice wherever a photo shows the letters)
+Letters of a font set at the original's places have the right words and the wrong writing: small, stiff, far apart. Where a photo shows a band (about 120 real pixels of height are enough), draw it.
+A drawing is a text file (`drawn/nur.draw`), one stroke a line: `letter | x,y[,breadth] x,y ... [/ next part] | options`, under the word it belongs to (`= 24:35 عَلِيمٌ`), in thousandths of the band's height.
+The stroke bears its letter's name, so `check-texts.mjs` can prove that the strokes spell the words and the words stand in the verse. The photo guides and measures; what ships are our curves under our nib.
+Living calligraphers' work is not drawn after, as before (CLAUDE.md).
+1. **Flat.** Lay the best photo flat so that one pixel is one unit: follow the two frame lines along the whole band (a line fitted through them, not four corners), 1000 pixels between them, 60 above and
+   below. A shaft is unrolled first. Lay a second photo from another day over the first: one shows the pen, the other the marks (ring or comma?) and the ground.
+2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
+   pixels under `@ 1300`; breadths only where it runs thin (tails, tooth tops, hairlines). Every sign, comma, ring and v too. `trace.py raw notes.txt a.draw` turns them into units.
+   Options: `head` (alif's head with its barb), `lam`, `leaf` / `tip` (the pointed head of a tooth, with / without barb), `area`, `whole`, `fix`, `pen=gold`. A further stroke of the same letter: `ك~(arm)`.
+   A word cut by the picture: `…` before it.
+3. **Fit.** `draw.py fit a.draw ink.npy b.draw --m 60 [--level .53]`: each line moves to the middle of the ink (16 units at most) and takes its breadth, thick and thin; it stays a calm curve. A higher level, a slimmer pen.
+4. **Measure.** `draw.py check b.draw ink.npy overlay.png --m 60 --box 1300 6090`: share of the photo's ink within 3 % of the height of ours, and the reverse. Ours: 0.99 / 1.00 on both bands, 0.97 / 0.99 within
+   0.5 %. It proves the places, not the beauty: a band with 0.99 still got 6 of 10 from a blind judge for lumpy edges and blunt tails. Look at it enlarged (`trace.py grid ... --over b.draw`).
+5. **The ground.** Subtract the letters, keep what both photos show, draw stems, leaves and buds the same way (`pen=teal`), fit them to that map, look for what is still missing and draw that. Loose leaves are seen at once: stems run on behind the letters.
+6. **Check, judge, read.** `node tools/check-texts.mjs`; a fresh worker scores photo beside ours, same size and light (8 or more); another one, not told the text, reads it. Judges differ by a point or more on the same picture: take two.
+   Last scores here: Verse of Light 7 and 8, minaret 7.5 and 8; still blamed: the ground (5 of 10), the gold crest, dots like cut diamonds, small marks too much alike. What they miss is looked up on the photo: the original
+   leaves out many signs, and it stays as it is.
+7. **Bake.** `draw.py bake lines.js nur=b.draw+vine.draw:1310:6110:3.264:0.68` (from x to x, metres broad and high); strokes with `pen=teal` become the text `nur-teal`. Draw it: `bandSheet(T, 'nur', { pad: 0, under: [['nur-teal', '#4f8a86']], ... })`.
+Time, measured on 23 Dec 2026: about 4 minutes a metre for reading off and fitting, 7 with ground, mending and blind tests. A letter met before in the same hand may be copied and bent to its new place.
+**Whole bands are still to be drawn:** the library holds two stretches (24:35, 3.3 m; 99:2-6, 90 degrees of the west minaret).
+
 ## Fidelity
 Old works (the calligrapher dead for more than 70 years) are drawn after the original itself; a living or recent one's text, layout, size and colour are
 kept and the strokes are ours. No photo and no texture from one is shipped. The fonts are not shipped either, only the outlines a text uses.
@@ -100,6 +123,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-23, fourth version: letters drawn after the original (`draw.py`, `trace.py`, `drawn.js`), `under` in `bandSheet` (drawings behind the letters), `check-texts.mjs` reads drawings too. Older texts and calls unchanged.
 - 2026-12-23, third version: `dense`, `cross`, `near`, `kaf`, `big`, `flat`, `full`, `stay`; `share.py`; `<text>+signs.png`; scaled gap signs no longer fail when a layout comes from the cache.
   Texts without a new option keep their outlines, but for forms that were **wrong**: the dot of za no longer rises with its stem; lam-alef's arms and the head of alif wasla are drawn out without a
   step; **lam and alif are joined (لا) also when the lam bears a sign** (the font then set them side by side, as in every signed الْأَرْض): bake such a text again and look at it.

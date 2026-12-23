@@ -8,6 +8,7 @@
 //   WORDS    most of it is Quran, but a word is missing, added, or has a letter that neither spelling of the Quran text has: look (a word of one's own between two verses also shows here)
 //   other    no verse (hadith, ziyarat, names, poems): needs a named edition in the place's NOTES.md; this tool cannot prove it
 // Baked texts (src/lib/script) are also compared with the `say` they were made from: each [sura, aya, words] must stand in that verse.
+// Drawings (*.draw, letters drawn stroke by stroke): the strokes' names must spell the word, the words must stand in the verse named.
 // Exit code 1 when SIGNS, WORDS or a wrong verse number is found. A clean run does not replace the reading back of the drawn letters.
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -116,6 +117,17 @@ for (const f of walk(join(R, 'src')).filter((p) => /texts\.mjs$/.test(p))) {
     if (L && L[k]?.t !== said) wrong.push(`${relative(R, f)} ${k}: baked from other words, run bake.py again`);
   }
 }
+// letters drawn stroke by stroke (*.draw, bake/draw.py): the letters named on a word's strokes must spell that word, and the words must stand side by side in the verse named, forwards
+// or (a drawing listed from left to right) backwards. "…" before a word: the picture cuts it, some letters may be missing. "~": a further stroke of the same letter. "(...)" is a note.
+export function drawnFaults(text) {
+  const w = [], out = []; for (const l of text.split('\n')) { if (l[0] === '=') { const [ref, ...r] = l.slice(1).trim().split(' '); w.push({ ref, word: r.join(' '), has: '' }); } else if (l.includes('|') && l[0] !== '#' && w.length) { const n = l.split('|')[0].trim().replace(/\(.*/, ''); if (/^[\u0600-\u06ff]+$/.test(n)) w.at(-1).has += n; } }
+  const sort = (t) => [...skel(t)].sort().join('');
+  for (const { ref, word, has } of w) { if (!/\p{Script=Arabic}/u.test(word)) continue; const cut = word[0] === '…', a = sort(word.replace('…', '')), b = sort(has); if (cut ? [...b].some((c) => b.split(c).length > a.split(c).length) : a !== b) out.push(`${ref} ${word}: its strokes are named ${has}`); }
+  for (const v of new Set(w.map((x) => x.ref).filter((r) => /^\d+:\d+$/.test(r)))) { const L = w.filter((x) => x.ref === v).map((x) => x.word.replace('…', '')), V = VERSE[v]?.split(' ').filter((x) => skel(x)) ?? [], q = W.filter((x) => x.v === v), at = (M) => q.some((_, i) => M.every((m, j) => q[i + j] && spelt(m, q[i + j]) < 2)); if (!V.length || !(at(L) || at([...L].reverse()))) out.push(`${v} does not hold, side by side: ${L.join(' ')}`); }
+  return out;
+}
+const drawings = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'refs' ? [] : drawings(p)) : f.endsWith('.draw') ? [p] : []; }) : []);
+for (const f of [...drawings(join(R, 'src/scenes')), ...drawings(join(R, 'src/lib'))]) for (const x of drawnFaults(readFileSync(f, 'utf8'))) wrong.push(`${relative(R, f)} ${x}`);
 if (selftest) {   // the check must catch these
   const T = [['ok', 'قُلْ هُوَ اللَّهُ أَحَدٌ'], ['SIGNS', 'قُلْ هُوَ اللَّهِ أَحَدٌ'], ['WORDS', 'إن الله وملائكته يصلون على يا أيها الذين آمنوا صلوا عليه وسلموا تسليما'], ['WORDS', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة كأنها كوكب دري'], ['letters', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري'], ['WORDS', 'وما أدراك ما ليلة القدر ليلة القدر خير من ألف عام'], ['other', 'السلام عليك يا أبا عبد الله'],
     // the Quran's own spellings are no fault ...
@@ -123,6 +135,8 @@ if (selftest) {   // the check must catch these
     // ... but another letter or sign in them is
     ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَيةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَانِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِيهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمَوَاتُ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمُوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ']];
   { let n = 0; for (const [at, v] of Object.entries(VERSE)) { if (/:1$/.test(at) && at !== '1:1') continue; const j = judge(v); if (j.k === 'WORDS' || j.k === 'SIGNS') { if (!n++) console.log('FAIL', j.k, j.refs.join(), v.slice(0, 90), j.note); bad++; } } console.log(n ? `FAIL ${n} verses of the Quran text itself` : 'pass every verse of the Quran text itself (but the first ones, which carry the basmala)'); }
+  const dr = (t) => drawnFaults(t).length, D1 = '= 99:4 يَوْمَئِذٍ\nي | 1,1\nو | 1,1\nم | 1,1\nئ | 1,1\nذ | 1,1\ndot | 1,1\n= 99:4 تُحَدِّثُ\nت | 1,1\nحد(low) | 1,1\nد~ | 1,1\nث | 1,1\n';
+  for (const [k, t] of [[0, D1], [1, D1.replace('ث | 1,1', 'ب | 1,1')], [1, D1.replaceAll('99:4', '99:5')], [1, D1.replace('و | 1,1\n', '')], [0, D1.replace('تُحَدِّثُ', '…تُحَدِّثُ').replace('ت | 1,1\n', '')]]) { const n = dr(t); console.log(n === k ? 'pass' : 'FAIL', 'drawing', n); if (n !== k) bad++; }
   for (const [k, t] of T) { const j = judge(t); console.log(j.k === k ? 'pass' : 'FAIL', k, j.k, t, j.note || ''); if (j.k !== k) bad++; }
 }
 const seen = { ok: 0, letters: 0, SIGNS: 0, WORDS: 0, other: 0 };
