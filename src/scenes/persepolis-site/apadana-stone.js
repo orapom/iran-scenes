@@ -197,8 +197,8 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif
       gFw = fw;
       float bid = h2(floor(vWp.xz * 0.37 + vWp.y * 0.11) + aSeed);
-      #if defined(FRESH) && (defined(CYL) || defined(LAT))
-        bid = 0.5;   // whole shafts and beasts: one stone (the grid of tones cut them in slanting patches)
+      #if defined(FRESH) && (defined(CYL) || defined(LAT) || defined(PAINT))
+        bid = 0.5;   // whole shafts, beasts and painted faces: one stone (the grid of tones cut them in slanting patches, through the figures)
       #endif
       vec2 bo = vec2(bid * 7.31, fract(bid * 13.7) * 5.17);
       const mat2 RA = mat2(0.866, 0.5, -0.5, 0.866), RB = mat2(0.6, -0.8, 0.8, 0.6);

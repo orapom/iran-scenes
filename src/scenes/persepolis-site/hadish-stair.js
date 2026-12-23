@@ -28,7 +28,7 @@ export function hadishStair(era = 'today') {
   b.grid((s, t) => { const x = 8.4 * s, y0 = yF - 0.1; return [x, y0 + Math.max(0, top(x) - y0) * t, -WS.par]; }, n, 1, [0, 0, -1], 0.45, C ? 0 : 0.5);
   for (const [x, o] of [[0, -1], [8.4, 1]]) b.q([x, yC - 0.3, e], [x, top(x), e], [x, top(x), -WS.par], [x, yC - 0.3, -WS.par], [o, 0, 0], 0.45, 0.4);
   b.box(0, 8.4, yC - 0.3, yC + 0.03, e, e + 0.05, { id: 0.5, skip: '-y -d' });
-  rh.at(F).add('westF', { O: [0, yC + 0.01, e], T: [1, 0, 0], N: [0, 0, 1], step: 0.05, id: 0.45, hi: (x) => Math.min(3.18, top(x) - yC - 0.03) });
+  rh.at(F).add('westF', { O: [0, yC + 0.01, C ? e + 0.004 : e], T: [1, 0, 0], N: [0, 0, 1], step: 0.05, id: 0.45  /* painted, it must not lie in the plain stone's plane: the two showed through each other as pale scratches */, hi: (x) => Math.min(3.18, top(x) - yC - 0.03) });
   if (C) for (let i = 0; i < 16; i++) merlonT(b.at(F), (i + 0.5) * 8.4 / 16, yC + 3.2, -0.13, { th: 0.22, scale: 1.1, id: i * 0.07 });
   // guards on the parapets' newels, at the stairs' feet (the flights' own first stones): the steps' first tread, worn slabs before them
   b.at(id); for (const [v, k] of [[WS.n - 0.7, 1], [WS.s + 0.1, 1]]) b.box(U - 0.05, WS.u, yC - 0.2, yC + 0.035, v, v + 0.6 * k, { id: 0.6, fin: 0.7, skip: '-y' });

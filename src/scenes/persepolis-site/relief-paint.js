@@ -5,7 +5,7 @@
 // Tachara's stair fronts Egyptian blue, the king's robe red with a blue hem, his shoes and beard blue, his attendants' shoes red (attested); the guards'
 // robes yellow and white with bands of triangles (after Susa's glazed bricks); the rest a guess, kept paler.
 // Mineral colours in a thin coat: matt, uneven, the stone's grain under them. The ruin of today never sees this file's texture.
-import { DataTexture, RGBAFormat, UnsignedByteType, SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, RepeatWrapping } from 'three';
+import { DataTexture, RGBAFormat, RGFormat, NearestFilter, UnsignedByteType, SRGBColorSpace, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, RepeatWrapping } from 'three';
 
 // sRGB; the names are the pigments found on the site or their nearest
 export const PIG = {
@@ -18,14 +18,18 @@ const TUNICS = [['red', 'white', 'red', 'yellow', 'blue'], ['yellow', 'red', 'ye
 const HORSES = ['white', 'brown', 'dark', 'cream', 'ochre'];
 const mod = (a, n) => ((a % n) + n) % n;
 
-// ------------------------------------------------------------------ a figure laid flat: an ink number for every cell, 128 added on the rim round it
-const INKS = ['', 'robe', 'border', 'fan', 'sleeve', 'skin', 'beard', 'hair', 'hat', 'crown', 'shoe', 'legs', 'tunic', 'belt', 'leather', 'wood', 'metal', 'coat', 'cloth', 'held', 'shield', 'beast', 'mane', 'horn', 'feather', 'leaf', 'eye', 'band', 'ring', 'ox', 'oxmane'];
+// ------------------------------------------------------------------ a figure laid flat: an ink number for every cell (cells three times finer than the atlas')
+const INKS = ['', 'robe', 'border', 'fan', 'sleeve', 'skin', 'beard', 'hair', 'hat', 'crown', 'shoe', 'legs', 'tunic', 'belt', 'leather', 'wood', 'metal', 'coat', 'cloth', 'held', 'shield', 'beast', 'mane', 'horn', 'feather', 'leaf', 'eye', 'band', 'ring', 'ox', 'oxmane', 'white', 'iris'];
 const NO = Object.fromEntries(INKS.map((n, i) => [n, i]));
-// the profile head's fields, in its own millimetres (y down), from apadana-head.js
+// the profile head's fields, in its own millimetres (y down): the very curves the head is carved by (apadana-head.js), so that paint and carving meet
+const run = (...P) => { let [x, y] = P[0]; const o = [[x, y]]; for (const [a, b, c, d] of P.slice(1)) { if (c === undefined) o.push([a, b]); else for (let i = 1; i <= 8; i++) { const t = i / 8, s = 1 - t; o.push([x * s * s + 2 * a * s * t + c * t * t, y * s * s + 2 * b * s * t + d * t * t]); } [x, y] = o[o.length - 1]; } return o; };
+const lids = (g) => { const U = [], L = []; for (let i = 0; i <= 14; i++) { const u = i / 14, x = 150 + 33 * u, arch = 4 * u * (1 - u), m = 140 - 2.5 * u; U.push([x + (u - 0.5) * g, m - 4.8 * arch - g]); L.unshift([x + (u - 0.5) * g, m + 6.8 * arch + g * 0.45]); } return [...U, ...L]; }, disc = (x, y, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos(i * Math.PI / 8), y + r * Math.sin(i * Math.PI / 8)]);
 const HEAD = {
-  hair: [[44, 100], [188, 92], [180, 34], [128, 2], [70, 8], [36, 50]], face: [[91, 111], [186, 86], [193, 121], [193, 142], [203, 168], [194, 175], [195, 188], [194, 201], [156, 213], [95, 170]],
-  beard: [[108, 163], [122, 138], [141, 168], [174, 175], [189, 188], [193, 196], [197, 236], [150, 226], [118, 208], [107, 180]], lip: [[180, 182], [195, 180], [195, 189], [182, 188]], locks: [[23, 145], [49, 129], [86, 122], [146, 105], [127, 132], [118, 155], [94, 190], [67, 202], [26, 190]],
-  brow: [[150, 122], [178, 119], [191, 124], [190, 129], [176, 126], [152, 128]], eye: [[156, 138], [170, 131], [184, 138], [170, 144]], fluted: [[46, 100], [190, 88], [199, -14], [32, -14]], cap: [[28, 150], [40, 60], [80, 6], [140, 0], [186, 40], [192, 90], [120, 104], [60, 126], [50, 170]], band: [[44, 104], [188, 92], [187, 78], [44, 88]],
+  skull: [[46, 116], [44, 70], [80, 54], [120, 54], [178, 60], [192, 90], [190, 108], [120, 122]], fringe: run([45, 104], [187, 83], [195, 103], [171, 111, 143, 120], [36, 151]), locks: run([21, 145], [49, 127, 86, 121], [146, 105], [135, 127, 120, 151], [91, 203, 67, 205], [23, 207, 21, 145]),
+  face: run([91, 111], [186, 86], [196, 99, 196, 121], [198, 126, 196, 132], [195, 136, 196, 142], [205, 166], [207, 171, 203, 174], [197, 173, 196, 175], [195, 178, 198, 181], [200, 183, 197, 184.3], [199, 188, 196, 190], [195, 193, 197, 201], [156, 213], [95, 170]),
+  beard: run([108, 163], [122, 138], [141, 167, 174, 175], [189, 188], [196, 196], [200, 239], [169, 236, 142, 225], [105, 211, 105, 180]), lash: run([186, 169], [181, 173, 181, 178], [180, 185, 175, 183], [170, 181, 173, 176], [176, 170, 186, 169]),
+  lip: run([183, 183.2], [188, 179.4, 197, 181], [198, 184], [196, 188.6, 191, 188.6], [184, 187, 183, 183.2]), brow: [...run([139, 134.6], [158, 121.4, 178, 121.8], [187, 121.4, 194, 129]), ...run([194, 131], [187, 125, 178, 125.4], [158, 125, 139, 134.6])], lid: lids(2.1), white: lids(-0.2), iris: disc(169.5, 139.6, 4.9), pupil: disc(170, 139.6, 2.3),
+  fluted: [[42, 112], [120, 102], [190, 90], [212, -24], [10, -24]], cap: run([36, 114], [38, 58, 80, 34], [120, 16, 164, 31], [202, 52, 198, 88], [194, 97], [120, 105, 36, 114]), band: [[42, 113], [118, 104], [191, 90], [190, 80], [118, 95], [42, 104]],
 };
 function layFlat(sol, st) {
   const [x0, y0, x1, y1] = sol.box, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st), A = new Uint8Array(nx * ny);
@@ -42,10 +46,9 @@ function layFlat(sol, st) {
   const solids = (L) => { for (const p of L || []) { const k = p.ink ? NO[p.ink] : sol.inkAt ? NO[sol.inkAt(p)] : NO[base]; if (p.t === 'poly') poly(p.poly, k); else if (p.t === 'cap') cap(p.a, p.b, p.ra, p.rb, k); else if (p.t === 'ell') poly(Array.from({ length: 20 }, (_, i) => [p.c[0] + Math.cos(i * 0.31416) * p.r[0], p.c[1] + Math.sin(i * 0.31416) * p.r[1]]), k); } };
   ops(sol.R?.ops); solids((sol.L || []).filter((p) => p.t !== 'hf'));
   for (const h of (sol.L || []).filter((p) => p.t === 'hf')) { const at = (n) => HEAD[n].map(([x, y]) => [h.ox + x * h.s, h.oy - y * h.s]), c = h.v?.crown, go = (n, k) => poly(at(n), NO[k]);
-    if (h.v?.hair !== false) go('hair', 'hair'); go('face', 'skin'); if (h.v?.beard !== false) go('beard', 'beard'); go('lip', 'band'); if (h.v?.hair !== false) go('locks', 'hair'); go('brow', 'eye'); go('eye', 'eye'); if (c === 'fluted') go('fluted', 'hat'); else if (c === 'cap') go('cap', 'hat'); else if (c === 'band') go('band', 'metal'); }
+    const hair = h.v?.hair !== false; if (hair && c !== 'fluted' && c !== 'cap') go('skull', 'hair'); go('face', 'skin'); if (h.v?.beard !== false) { go('beard', 'beard'); go('lash', 'beard'); } go('lip', 'band'); if (hair) { go('fringe', 'hair'); go('locks', 'hair'); }
+    go('brow', 'eye'); go('lid', 'eye'); go('white', 'white'); go('iris', 'iris'); go('pupil', 'eye'); if (c === 'fluted') go('fluted', 'hat'); else if (c === 'cap') go('cap', 'hat'); else if (c === 'band') go('band', 'metal'); }
   ops(sol.R?.over);
-  // the rim: two cells beyond, in the colour next to them, so the blended edge keeps the figure's own
-  for (let n = 0; n < 2; n++) { const B = A.slice(); for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const q = j * nx + i; if (!B[q]) { const v = B[q - 1] || B[q + 1] || B[q - nx] || B[q + nx]; if (v) A[q] = v | 128; } } }
   return { A, nx, ny, x0, y0 };
 }
 
@@ -74,44 +77,53 @@ function tint(ink, who, n, x, y, big, hat) {
     case 'mane': return who === 'bull' ? 'blue' : who === 'ram' ? 'white' : who === 'camel' ? 'brown' : who === 'griffin' ? 'green' : 'ochre';
     case 'ox': return 'white'; case 'oxmane': return 'blue'; case 'horn': return 'grey';
     case 'feather': { const Y = who === 'lion' ? y + 0.28 : y < 0.15 ? y * 1.1 + 0.65 : y, row = Y > 0.7 ? 0 : Y > 0.6 ? 1 : 2, f = mod(Math.abs(x), 0.05) / 0.05; return f < 0.14 ? 'white' : f > 0.36 && f < 0.7 && mod(y, 0.1) < 0.045 ? ['deep', 'deep', 'red'][row] : ['blue', 'red', 'green'][row]; }
-    case 'leaf': return mod(y + Math.abs(x) * -0.45, 0.034) < 0.013 ? 'moss' : 'green'; case 'eye': return 'dark'; case 'band': return 'red'; case 'ring': return 'yellow';
+    case 'leaf': return mod(y + Math.abs(x) * -0.45, 0.034) < 0.013 ? 'moss' : 'green'; case 'eye': return 'dark'; case 'white': return 'white'; case 'iris': return 'brown'; case 'band': return 'red'; case 'ring': return 'yellow';
   }
   return 'cream';
 }
-const strong = { robe: 1, sleeve: 1, border: 1, fan: 0.95, hair: 0.95, beard: 1, hat: 0.9, shoe: 1, skin: 0.8, feather: 0.95 };
+// inks whose colour changes from place to place within the part
+const FIGURED = new Set(['robe', 'sleeve', 'border', 'tunic', 'leather', 'cloth', 'shield', 'feather', 'leaf'].map((k) => NO[k]));
 
-// ------------------------------------------------------------------ the atlas: MX x MY metres, y from the top as the height atlases have it
-const blank = (() => { const t = new DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })();
+// ------------------------------------------------------------------ the atlas: MX x MY metres, y from the top as the height atlases have it.
+// Close by, a cell holds not a colour but the two pigments that share it and how much is the first one's (16 bits: 5 + 5 + 6); the shader finds the line between two pigments inside the cell, so an edge stays
+// a clean line at arm's length. Farther off a plain picture of half the fineness, with its smaller copies.
+const NAMES = [...Object.keys(PIG), 'cream5', 'red7'], IDX = Object.fromEntries(NAMES.map((n, i) => [n, i])), NONE = 31, PAL = (() => { const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, A = new Float32Array(128); NAMES.forEach((n, i) => { const c = PIG[n.replace(/\d/, '')]; for (let q = 0; q < 3; q++) A[i * 4 + q] = lin(c[q]); A[i * 4 + 3] = n === 'cream5' ? 0.5 : n === 'red7' ? 0.7 : n === 'skin' ? 0.8 : 0.9; }); return A; })();
+const blank = (() => { const t = new DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })(), blank2 = (() => { const t = new DataTexture(new Uint8Array([255, 3]), 1, 1, RGFormat); t.needsUpdate = true; return t; })();
 const small = () => typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600;
+// the cell of up to nine pigments (indices, n of them): the two commonest
+const CNT = new Uint8Array(32), SUB = new Uint8Array(9);
+const pack = (n) => { if (!n) return 0xffff; let a = SUB[0], b = NONE; for (let i = 0; i < n; i++) CNT[SUB[i]]++; for (let i = 0; i < n; i++) if (CNT[SUB[i]] > CNT[a]) a = SUB[i]; for (let i = 0; i < n; i++) if (SUB[i] !== a && (b === NONE || CNT[SUB[i]] > CNT[b])) b = SUB[i]; const w = b === NONE ? 63 : Math.round(63 * CNT[a] / (CNT[a] + CNT[b])); for (let i = 0; i < n; i++) CNT[SUB[i]] = 0; return a | b << 5 | w << 10; };
 export class Paint {
   // ground: [pigment, how much of it covers the stone] where nothing else is said
-  constructor(MX, MY, { ground = ['blue', 0.9], wrap = false } = {}) { Object.assign(this, { MX, MY, wrap, base: ground, on: false }); this.u = { pTex: { value: blank }, pGnd: { value: blank } }; this.flat = new Map(); }
+  constructor(MX, MY, { ground = ['blue', 0.9], wrap = false } = {}) { Object.assign(this, { MX, MY, wrap, base: ground, on: false }); this.u = { pTex: { value: blank }, pGnd: { value: blank }, pInk: { value: blank2 }, pPal: { value: PAL } }; this.flat = new Map(); }
   begin() {
-    if (this.on) return this; this.on = true; const P = this.P = small() ? 80 : 144, W = this.W = Math.round(this.MX * P), H = this.H = Math.round(this.MY * P); this.D = new Uint8Array(W * H * 4); const c = PIG.pale; for (let i = 0; i < this.D.length; i += 4) { this.D[i] = c[0]; this.D[i + 1] = c[1]; this.D[i + 2] = c[2]; }
+    if (this.on) return this; this.on = true; const P = this.P = small() ? 120 : 256; this.W = Math.round(this.MX * P); this.H = Math.round(this.MY * P); this.D = new Uint16Array(this.W * this.H).fill(0xffff);
     this.gw = this.MX * 32 | 0; this.gh = Math.round(this.MY * 32); this.G = new Uint8Array(this.gw * this.gh * 4); this.ground(0, this.MX, 0, this.MY, ...this.base); return this;
   }
   // the colour of the ground between the figures, over a rectangle
   ground(x0, x1, y0, y1, pig, k) { const c = PIG[pig], q = 32; for (let j = Math.max(0, Math.round(y0 * q)); j < Math.min(this.gh, Math.round(y1 * q)); j++) for (let i = Math.max(0, Math.round(x0 * q)); i < Math.min(this.gw, Math.round(x1 * q)); i++) { const o = ((this.gh - 1 - j) * this.gw + i) * 4; this.G[o] = c[0]; this.G[o + 1] = c[1]; this.G[o + 2] = c[2]; this.G[o + 3] = k * 255; } return this; }
-  put(i, j, pig, k) { if (j < 0 || j >= this.H) return; if (this.wrap) i = mod(i, this.W); else if (i < 0 || i >= this.W) return; const o = ((this.H - 1 - j) * this.W + i) * 4, c = PIG[pig], D = this.D; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = k * 255; }
+  at(i, j) { if (j < 0 || j >= this.H) return -1; if (this.wrap) i = mod(i, this.W); else if (i < 0 || i >= this.W) return -1; return (this.H - 1 - j) * this.W + i; }
   // what stands proud over a rectangle: f(x, y) -> pigment or [pigment, k] or null
-  area(x0, x1, y0, y1, f) { const P = this.P; for (let j = Math.round(y0 * P); j < y1 * P; j++) for (let i = Math.round(x0 * P); i < x1 * P; i++) { const v = f((i + 0.5) / P, (j + 0.5) / P); if (v) Array.isArray(v) ? this.put(i, j, v[0], v[1]) : this.put(i, j, v, 0.92); } return this; }
+  area(x0, x1, y0, y1, f) { const P = this.P; for (let j = Math.round(y0 * P); j < y1 * P; j++) for (let i = Math.round(x0 * P); i < x1 * P; i++) { let n = 0; for (let q = 0; q < 4; q++) { let v = f((i + 0.25 + 0.5 * (q & 1)) / P, (j + 0.25 + 0.5 * (q >> 1)) / P); if (!v) continue; if (Array.isArray(v)) v = v[1] < 0.6 ? 'cream5' : v[1] < 0.8 ? 'red7' : v[0]; SUB[n++] = IDX[v]; } if (!n) continue; const o = this.at(i, j); if (o >= 0) this.D[o] = pack(n); } return this; }
   // a band of rosettes, n of them between two fillets, along x or (up) along y: white petals round a yellow heart on blue, the fillets red (after the Treasury's painted frames)
   band(x0, x1, y0, y1, n, up = false) { const L = up ? y1 - y0 : x1 - x0, h = up ? x1 - x0 : y1 - y0, p = L / n; this.ground(x0, x1, y0, y1, 'blue', 0.92); return this.area(x0, x1, y0, y1, (u, v) => { const a = up ? v - y0 : u - x0, c = Math.abs((up ? u - x0 : v - y0) - h / 2); if (c > h / 2 - h * 0.1) return 'red'; return Math.hypot(mod(a, p) - p / 2, c) < h * 0.115 ? 'yellow' : 'white'; }); }
   // palms side by side: trunks in scales of three colours, green heads with a red heart; n of them over x0..x1, the head hh high
   palms(x0, x1, y0, y1, n, hh) { const p = (x1 - x0) / n; return this.area(x0, x1, y0, y1, (u, v) => { const y = y1 - v, d = Math.hypot(mod(u - x0, p) - p / 2, y - (y1 - y0 - hh)); if (y > y1 - y0 - hh - p * 0.1) return d < p * 0.2 ? 'red' : 'green'; return ['yellow', 'red', 'yellow', 'blue'][mod(Math.floor(y / (p * 0.55)), 4)]; }); }
   // a figure: sol its parts, at { x, foot, d (the way it faces), s, n (its number), who } kept inside clip [x0, x1, y0, y1]
   fig(key, sol, { x, foot, d, s, n = 0, who = 'man', hat = null }, clip) {
-    const P = this.P, k = key + ':' + s; let F = this.flat.get(k); if (!F) { F = layFlat(sol, 1 / (P * s)); this.flat.set(k, F); }
-    const st = 1 / (P * s), ox = x * P + d * F.x0 * s * P, oy = foot * P - F.y0 * s * P, big = s > 1.5 || key === 'throned', a = clip.map((v) => v * P), who2 = who;
-    for (let j = 0; j < F.ny; j++) { const Y = Math.floor(oy - j - 0.5); if (Y < a[2] || Y >= a[3]) continue;
-      for (let i = 0; i < F.nx; i++) { const q = F.A[j * F.nx + i]; if (!q) continue; const X = Math.floor(ox + d * (i + 0.5)); if (X < a[0] || X >= a[1]) continue; const id = q & 127;
-        if (q & 128) { if (Y < 0 || Y >= this.H || this.D[((this.H - 1 - Y) * this.W + mod(X, this.W)) * 4 + 3]) continue; }
-        this.put(X, Y, tint(id, who2, n, F.x0 + (i + 0.5) * st, F.y0 + (j + 0.5) * st, big, hat), (strong[INKS[id]] || 0.85) * 0.94); } }
+    const P = this.P, st = 1 / (P * s), k = key + ':' + s; let F = this.flat.get(k); if (!F) { F = layFlat(sol, st / 3); this.flat.set(k, F); }
+    const nx = Math.floor(F.nx / 3), ny = Math.floor(F.ny / 3), V = new Uint16Array(nx * ny).fill(0xffff), ox = x * P + d * F.x0 * s * P, oy = foot * P - F.y0 * s * P, big = s > 1.5 || key === 'throned', a = clip.map((v) => v * P), A = F.A, one = new Int8Array(64).fill(-1), t = (id, i, j) => { if (!FIGURED.has(id)) { if (one[id] < 0) one[id] = IDX[tint(id, who, n, 0, 0.5, big, hat)]; return one[id]; } return IDX[tint(id, who, n, F.x0 + (i + 0.5) * st / 3, F.y0 + (j + 0.5) * st / 3, big, hat)]; };
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let m = 0; for (let q = 0; q < 3; q++) { const o = (j * 3 + q) * F.nx + i * 3; for (let p = 0; p < 3; p++) { const id = A[o + p]; if (id) SUB[m++] = t(id, i * 3 + p, j * 3 + q); } } if (m) V[j * nx + i] = pack(m); }
+    // the rim: two cells beyond, in the colour next to them, so the blended edge keeps the figure's own
+    let E = V; for (let r = 0; r < 2; r++) { const B = E; E = B.slice(); for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const q = j * nx + i; if (B[q] === 0xffff) { for (const e of [1, -1, nx, -nx]) if (B[q + e] !== 0xffff) { E[q] = B[q + e]; break; } } } }
+    for (let j = 0; j < ny; j++) { const Y = Math.floor(oy - j - 0.5); if (Y < a[2] || Y >= a[3]) continue; for (let i = 0; i < nx; i++) { const q = j * nx + i, v = E[q]; if (v === 0xffff) continue; const X = Math.floor(ox + d * (i + 0.5)); if (X < a[0] || X >= a[1]) continue; const o = this.at(X, Y); if (o < 0 || (V[q] === 0xffff && this.D[o] !== 0xffff)) continue; this.D[o] = v; } }
     return this;
   }
   done() {
-    const mk = (D, w, h, mip) => { const t = new DataTexture(D, w, h, RGBAFormat, UnsignedByteType); t.colorSpace = SRGBColorSpace; t.wrapS = this.wrap ? RepeatWrapping : ClampToEdgeWrapping; t.wrapT = ClampToEdgeWrapping; t.magFilter = LinearFilter; t.minFilter = mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = mip; t.anisotropy = mip ? 8 : 1; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
-    this.u.pTex.value = mk(this.D, this.W, this.H, true); this.u.pGnd.value = mk(this.G, this.gw, this.gh, false); this.D = this.G = null; this.flat.clear(); return this;
+    const { D, W, H } = this, w = W >> 1, h = H >> 1, C = new Uint8Array(w * h * 4), pale = PIG.pale, rgb = NAMES.map((n) => PIG[n.replace(/\d/, '')]);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let r = 0, g = 0, b = 0, a = 0, z = 0; for (let q = 0; q < 4; q++) { const v = D[(j * 2 + (q >> 1)) * W + i * 2 + (q & 1)]; if (v === 0xffff) continue; const A = v & 31, B = v >> 5 & 31, k = (v >> 10) / 63; for (const [e, f] of B === NONE ? [[A, 1]] : [[A, k], [B, 1 - k]]) { const c = rgb[e]; r += c[0] * f; g += c[1] * f; b += c[2] * f; a += PAL[e * 4 + 3] * f; z += f; } } const o = (j * w + i) * 4; if (z) { C[o] = r / z; C[o + 1] = g / z; C[o + 2] = b / z; C[o + 3] = a / 4 * 255; } else { C[o] = pale[0]; C[o + 1] = pale[1]; C[o + 2] = pale[2]; } }
+    const mk = (D, w, h, o = {}) => { const t = new DataTexture(D, w, h, o.f ?? RGBAFormat, UnsignedByteType); if (!o.f) t.colorSpace = SRGBColorSpace; t.wrapS = this.wrap ? RepeatWrapping : ClampToEdgeWrapping; t.wrapT = ClampToEdgeWrapping; t.magFilter = o.f ? NearestFilter : LinearFilter; t.minFilter = o.f ? NearestFilter : o.mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = !!o.mip; t.anisotropy = o.mip ? 8 : 1; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
+    this.u.pTex.value = mk(C, w, h, { mip: true }); this.u.pInk.value = mk(new Uint8Array(D.buffer), W, H, { f: RGFormat }); this.u.pGnd.value = mk(this.G, this.gw, this.gh); this.D = this.G = null; this.flat.clear(); return this;
   }
 }
 // who a figure is, from its name in the atlases or its person's description
@@ -138,14 +150,27 @@ export async function paintStamps(P, STAMPS, solids, PANEL) {
 // ------------------------------------------------------------------ in the shaders: uniforms pTex, pGnd (from Paint.u); reliefPaint() gives the coat's colour and how much of it covers
 // uv the atlas place, h the carving's height there (m), g a grain 0..1 of the stone, fw metres a pixel, up 1 where the mesh itself is the figure
 export const PAINT_GLSL = /* glsl */`
-  uniform sampler2D pTex; uniform sampler2D pGnd;
+  uniform sampler2D pTex; uniform sampler2D pGnd; uniform highp sampler2D pInk; uniform vec4 pPal[32];
+  float pVn(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)), dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)), dot(i + 1.0, vec2(127.1, 311.7)))) * 4375.8545); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+  // the pigment at a place close by: of the four cells round it the two commonest pigments, the line between them drawn where their shares are even; px: a pixel in cells
+  vec4 inkAt(vec2 uv, float px) {
+    ivec2 S = textureSize(pInk, 0); vec2 q = uv * vec2(S) - 0.5, f = fract(q); ivec2 c = ivec2(floor(q)); int I[8]; float W[8];
+    for (int k = 0; k < 4; k++) { ivec2 o = ivec2(k & 1, k >> 1), t = c + o; t.x = (t.x + S.x) % S.x; t.y = clamp(t.y, 0, S.y - 1); ivec2 v = ivec2(texelFetch(pInk, t, 0).rg * 255.0 + 0.5); int a = v.x & 31, b = (v.x >> 5) | ((v.y & 3) << 3); float w = float(v.y >> 2) / 63.0, g = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y); I[k * 2] = a; W[k * 2] = a == 31 ? 0.0 : g * (b == 31 ? 1.0 : w); I[k * 2 + 1] = b; W[k * 2 + 1] = b == 31 || a == 31 ? 0.0 : g * (1.0 - w); }
+    float x = 0.0, y = 0.0, all = 0.0; int ix = 31, iy = 31;
+    for (int i = 0; i < 8; i++) { if (W[i] <= 0.0) continue; all += W[i]; float s = 0.0; bool seen = false; for (int j = 0; j < 8; j++) if (I[j] == I[i]) { if (j < i && W[j] > 0.0) seen = true; s += W[j]; } if (seen) continue; if (s > x) { y = x; iy = ix; x = s; ix = I[i]; } else if (s > y) { y = s; iy = I[i]; } }
+    if (ix == 31) return vec4(0.0); vec4 A = pPal[ix]; if (iy != 31) A = mix(pPal[iy], A, clamp(0.5 + 0.5 * (x - y) / max((x + y) * clamp(px * 0.9, 0.16, 1.0), 1e-3), 0.0, 1.0)); return vec4(A.rgb, A.a * smoothstep(0.05, 0.4, all));
+  }
   vec4 reliefPaint(vec2 uv, float h, float g, float fw, float up) {
-    vec4 f = texture2D(pTex, uv), b = texture2D(pGnd, uv); float on = max(up, smoothstep(0.0012, 0.0034, h) * max(smoothstep(0.1, 0.5, f.a), smoothstep(0.006, 0.009, h)));
+    vec4 f = texture2D(pTex, uv), b = texture2D(pGnd, uv); vec2 m = uv * vec2(textureSize(pInk, 0)) / ${'${Q}'}; float near = 1.0 - smoothstep(0.0035, 0.0075, fw);
+    if (near > 0.0) { vec4 e = inkAt(uv, fw * ${'${Q}'}); f = mix(f, e, near * step(0.01, e.a)); }
+    float on = max(up, smoothstep(0.0012, 0.0034, h) * max(smoothstep(0.1, 0.5, f.a), smoothstep(0.006, 0.009, h)));
     vec4 p = mix(b, f, on);
-    // a hand-laid coat: thicker here, thinner there, the grain of the stone through it, a little rubbed on the ridges
-    float q = clamp(g, 0.0, 1.0); p.rgb *= 0.74 + 0.5 * q; p.rgb = mix(p.rgb, vec3(0.42, 0.4, 0.36), 0.16 * smoothstep(0.55, 0.85, q)); p.a *= 0.82 + 0.18 * smoothstep(0.15, 0.5, q); p.rgb = mix(p.rgb, vec3(dot(p.rgb, vec3(0.33))) * vec3(1.06, 1.0, 0.92), 0.12);
+    // a hand-laid coat, thin: thicker here, thinner there, the grain of the stone through it; rubbed off in places, most where a figure stands proudest
+    float q = clamp(g, 0.0, 1.0), w; { mat2 R1 = mat2(0.8, 0.6, -0.6, 0.8), R2 = mat2(0.39, 0.92, -0.92, 0.39); vec2 e = m + 0.13 * vec2(pVn(R2 * m * 5.3), pVn(R1 * m * 5.9 + 19.0)) + 0.02 * vec2(pVn(R1 * m * 31.0), pVn(R2 * m * 29.0 + 5.0));
+      w = 0.42 * pVn(R1 * e * 2.9) + 0.33 * pVn(R2 * e * 8.3 + 3.1) + 0.25 * mix(0.5, 0.55 * pVn(R1 * e * 33.0 + 7.7) + 0.45 * pVn(R2 * e * 88.0), 1.0 - smoothstep(0.003, 0.015, fw)); }
+    p.rgb *= 0.8 + 0.4 * q; p.a *= 0.74 + 0.2 * smoothstep(0.25, 0.65, w) + 0.06 * q; p.a *= 1.0 - 0.5 * smoothstep(0.64, 0.74, w + 0.12 * (q - 0.5) + 2.0 * min(h, 0.03) - 0.02); p.rgb = mix(p.rgb, vec3(dot(p.rgb, vec3(0.33))) * vec3(1.06, 1.0, 0.92), 0.14);
     return p;
-  }`;
+  }`.replaceAll('${Q}', () => (small() ? '120.0' : '256.0'));
 export const meta = {
   id: 'persepolis-site/relief-paint', name: { fa: 'رنگ نقش‌برجسته‌ها', en: 'The paint of the reliefs' }, kind: 'material', place: 'persepolis-site', made: 'code',
   sources: ['places/persepolis-site/NOTES.md#paint-furniture-and-people'],
