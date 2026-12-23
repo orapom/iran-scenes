@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-fifth pass, the throng and the roof boards at the gate
+- **Changed (today):** about 44 knots of one to three people stand before the main gate, close to its mouth (they were 26, spread wider), with fewer black chadors and more coloured scarves among them (`negah-2`); a way about a metre wide stays open through them.
+- **Changed (today):** `posters.js` draws twelve different wordless roof boards (there were six): faded, creased, streaked with rust, some with the sheet torn off the tin behind (`com-shohada-square-of-kazerun-1, -2`). Pictures of persons in the photos are left out. The boards are of more uneven heights.
+- **Changed (today):** more streaks of rust and rain under the blue mouldings; no two panes of the upper windows of one blue, here and there one is gone (`negah-2`).
+- **Changed (both eras):** people are drawn in full detail within 5 m (it was 7 m), for the frame time.
+- **Reviewed by:** answers finding 7 of the scoring of pass 41, with fewer people than it asks for (three to four times), because of the frame time; checked by the builder, day, night, phone and 1920s, no page errors. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds side by side, this pass / pass 44: opening view 5.8 / 5.9 ms, square towards the gate 5.9 / 5.3, before the bus shelter 6.2 / 8.0, among the people in the gate's mouth 15.8 / 11.7. The last is far over the 6 ms budget, before this pass as well: people who fill the picture are costly to shade.
+- **Left:** goods on the ground before the gate; one plaster everywhere; hood and lattices of the Shohada mosque; cars' bodies and the empty roadway.
+
 ## 2026-12-23: forty-fourth pass, the shrine of Yahya, known as Abolfath
 - **Added (today):** `abolfath.js`: the shrine between the Abafath lane and the lane to the Hosseiniyeh square, outside and inside, with its yard and the cars before it; on the map, where it was grey until now. Place, outline, yard and the raised cupola are from the satellite image and two map services; both fronts, all heights and the whole inside (the tomb behind a lattice under four arches, carpets, mihrab) are INFERRED. No photo was found, no lettering is drawn.
 - **Changed:** NOTES and README said that nothing showed how it stands; the satellite image shows a block, a yard and one small raised oval with a shadow, taken here for the dome.

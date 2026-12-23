@@ -58,10 +58,10 @@ export function folk(ctx, shops, old, camera) {
     add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
   }
   if (!old) for (const [x, z, a, b, hw, id] of mouths) {   // the throng before the gates, thickest at the main one: women in twos and threes, sellers and boys among them, half of them going in or coming out (negah-2)
-    for (let i = 0, n = id === 'main-1' ? 26 : 8; i < n; i++) {
-      const far = 0.6 + 6.2 * r() ** 0.8, u = (r() - 0.5) * 2 * (hw + far * 0.55), go = r(), face = go < 0.42 ? Math.atan2(-a, -b) : go < 0.7 ? Math.atan2(a, b) : r() * 6.28, m = r() < 0.55 ? 2 : r() < 0.5 ? 3 : 1;
-      for (let j = 0; j < m; j++) { const e = u + (j - (m - 1) / 2) * 0.62, d = far + r() * 0.3, p = [x + b * e + a * d, z - a * e + b * d]; if (streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.55)) continue;
-        still.push({ x: p[0], y: 0.12, z: p[1], rot: face + (m > 1 && go > 0.7 ? (j - (m - 1) / 2) * -1.1 : 0) + (r() - 0.5) * 0.4, pose: m > 1 && go > 0.7 ? 'talk' : r() < 0.05 ? 'phone' : 'stand', outfit: r() < 0.6 ? 'chador' : pickMix(r, mix) }); }
+    for (let i = 0, n = id === 'main-1' ? 44 : 12; i < n; i++) {
+      const far = 0.6 + 5.6 * r() ** 0.8, u = (r() - 0.5) * 2 * (hw + far * 0.55), go = r(), face = go < 0.42 ? Math.atan2(-a, -b) : go < 0.7 ? Math.atan2(a, b) : r() * 6.28, m = r() < 0.55 ? 2 : r() < 0.5 ? 3 : 1;
+      for (let j = 0; j < m; j++) { const e = u + (j - (m - 1) / 2) * 0.62, d = far + r() * 0.3, p = [x + b * e + a * d, z - a * e + b * d]; if (Math.abs(e - 0.4) < 0.55 || streetPosts.some((t) => Math.hypot(t[0] - p[0], t[1] - p[1]) < (t[2] || 0.3) + 0.35) || still.some((t) => Math.hypot(t.x - p[0], t.z - p[1]) < 0.5)) continue;
+        still.push({ x: p[0], y: 0.12, z: p[1], rot: face + (m > 1 && go > 0.7 ? (j - (m - 1) / 2) * -1.1 : 0) + (r() - 0.5) * 0.4, pose: m > 1 && go > 0.7 ? 'talk' : r() < 0.05 ? 'phone' : 'stand', outfit: r() < 0.48 ? 'chador' : r() < 0.3 ? 'manteau' : pickMix(r, mix) }); }
     }
   }
   if (!old) for (const [x, z, a, b, w] of pavement) for (let i = 0, n = 1 + Math.floor(r() * 2.6); i < n; i++) {   // the crowd before the front, mostly women in black chadors (negah-2)
@@ -76,7 +76,7 @@ export function folk(ctx, shops, old, camera) {
   if (!old) { still.push(...berlianFolk()); for (const q of berlianWays()) for (let i = 0; i < 5; i++) { const s = 1.5 + i * (q.len - 3) / 5 + r(), dir = i % 2 ? 1 : -1, t = dir * 0.45, p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0.02, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); } }   // in the halls of Berlian
   if (old) still.push(...bathers(), ...travellers(), ...clerks());
   if (!old) still.forEach((p, i) => { if (p.pose === 'stand' && !p.body && p.outfit !== 'chador' && p.outfit !== 'boy' && i % 5 < 2) p.pose = 'holdBag'; });
-  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: ctx.quality === 'low' ? 5 : 7, far: 17 } };
+  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, keepClear: camera ? { x: camera.x, z: camera.z, r: 1.6 } : undefined, lod: { near: 5, far: 17 } };
   let tick = 0;
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {

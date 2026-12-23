@@ -5,7 +5,7 @@ import { Group } from 'three';
 import { Bufs, hex } from './geo.js';
 import { mats } from './mats.js';
 import { LANES, PLACES, distTo } from './layout.js';
-import { cell } from './posters.js';
+import { cell, KINDS } from './posters.js';
 import { stall } from './street-stall.js';
 import { streetPosts } from './square-street.js';
 
@@ -26,10 +26,12 @@ export function upper(B, f, seed) {
   for (let i = 0; i <= 3; i++) K.bar(P(-hw + i * f.w / 3, 5.15, z + 0.08), P(-hw + i * f.w / 3, 6.0, z + 0.08), 0.06, { col: EDGE, lamp: 0.3 });
   H.quad(P(-hw, 4.24, 0), P(hw, 4.24, 0), P(hw, 4.24, z), P(-hw, 4.24, z), { ...w, sky: 0.5 }); H.quad(P(-hw, TOP, z), P(hw, TOP, z), P(hw, TOP, 4.4), P(-hw, TOP, 4.4), w); H.quad(P(hw, 4, 4.4), P(-hw, 4, 4.4), P(-hw, TOP, 4.4), P(hw, TOP, 4.4), w);
   for (const e of [-1, 1]) { const q = [P(e * hw, 4, z), P(e * hw, 4, 4.4), P(e * hw, TOP, 4.4), P(e * hw, TOP, z)]; if (e < 0) q.reverse(); H.quad(...q, w); }
+  // no two panes of one blue, one here and there gone (negah-2)
+  for (let i = 0; i < 3; i++) { const h = Math.abs(Math.sin(seed * 7.7 + i * 31.3) * 219.3) % 1, a = -hw + i * f.w / 3, b = a + f.w / 3; K.quad(P(a, 5.15, z + 0.095), P(b, 5.15, z + 0.095), P(b, 6, z + 0.095), P(a, 6, z + 0.095), { col: h < 0.035 ? [0.06, 0.045, 0.035] : GLASS.map((v) => v * (0.65 + 0.8 * h)), lamp: 0.15 }); }
   awning(B, P, hw, seed);
   // stains of rust and rain below the mouldings and the boards' feet
-  for (let i = 0; i < 7; i++) { const a = Math.abs(Math.sin(seed * 12.9 + i * 78.2) * 437.5) % 1, u = -hw + a * f.w, y1 = i % 2 ? TOP - 0.14 : 5.0, l = 0.25 + 0.55 * ((a * 7.3) % 1), t = 0.03 + 0.07 * ((a * 3.7) % 1); H.quad(P(u - t * 0.4, y1 - l, z - 0.004), P(u + t * 0.4, y1 - l, z - 0.004), P(u + t, y1, z - 0.004), P(u - t, y1, z - 0.004), { col: CREAM.map((v, j) => v * [0.72, 0.62, 0.52][j]), lamp: 0.35 }); }
-  if (seed % 8) { const c = P(0, 0, 0.5), h = 2.5 + (seed % 3) * 0.35, y = TOP + 0.3 + (seed % 2) * 0.12, u = f.w * 0.5, k = (seed * 5) % 6, tw = ((seed * 7) % 5 - 2) * 0.03; K.box(c[0], y, c[2], f.w * 0.99, h, 0.12, { yaw: Math.atan2(f.out[0], f.out[1]) + tw, col: [0.24, 0.25, 0.25], lamp: 0.2, skip: '' }); const dq = -Math.sin(tw) * u; B.of('poster').quad(P(-u, y + 0.05, 0.42 + dq), P(u, y + 0.05, 0.42 - dq), P(u, y + h - 0.05, 0.42 - dq), P(-u, y + h - 0.05, 0.42 + dq), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); for (const u of [-0.4, 0.4]) K.bar(P(u * f.w, TOP, 0.62), P(u * f.w, TOP + h, 0.62), 0.07, { col: [0.2, 0.2, 0.2] }); }
+  for (let i = 0; i < 18; i++) { const a = Math.abs(Math.sin(seed * 12.9 + i * 78.2) * 437.5) % 1, u = -hw + a * f.w, y1 = i % 2 ? TOP - 0.14 : 5.0, l = 0.25 + 0.55 * ((a * 7.3) % 1), t = 0.03 + 0.07 * ((a * 3.7) % 1); H.quad(P(u - t * 0.4, y1 - l, z - 0.004), P(u + t * 0.4, y1 - l, z - 0.004), P(u + t, y1, z - 0.004), P(u - t, y1, z - 0.004), { col: CREAM.map((v, j) => v * (i % 3 ? [0.8, 0.74, 0.66] : [0.68, 0.46, 0.3])[j]), lamp: 0.35 }); }
+  if (seed % 8) { const c = P(0, 0, 0.5), h = 2.2 + ((seed * 11) % 7) * 0.2, y = TOP + 0.3 + (seed % 2) * 0.12, u = f.w * 0.5, k = (seed * 5) % KINDS, tw = ((seed * 7) % 5 - 2) * 0.03; K.box(c[0], y, c[2], f.w * 0.99, h, 0.12, { yaw: Math.atan2(f.out[0], f.out[1]) + tw, col: [0.24, 0.25, 0.25], lamp: 0.2, skip: '' }); const dq = -Math.sin(tw) * u; B.of('poster').quad(P(-u, y + 0.05, 0.42 + dq), P(u, y + 0.05, 0.42 - dq), P(u, y + h - 0.05, 0.42 - dq), P(-u, y + h - 0.05, 0.42 + dq), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); for (const u of [-0.4, 0.4]) K.bar(P(u * f.w, TOP, 0.62), P(u * f.w, TOP + h, 0.62), 0.07, { col: [0.2, 0.2, 0.2] }); }
 }
 // the peaked blue moulding over a shop and the rust-red cloth that hangs out from under it (negah-2)
 function awning(B, P, hw, seed) {
@@ -66,7 +68,7 @@ export function gates(B) {
     { const S = { col: [0.2, 0.13, 0.09], lamp: 0.25 }, K = B.of('paint');   // the unfinished steel frame over the gate, and its blue moulding
       for (const y of [GT + 0.15, GT + 1.5, GT + 2.7]) for (const q of [0.3, 3.2]) K.bar(P(-hw, y, q), P(hw, y, q), 0.16, S); for (let i = 0; i <= 3; i++) { const u = -hw + i * 2 * hw / 3; for (const q of [0.3, 3.2]) K.bar(P(u, GT, q), P(u, GT + 2.8, q), 0.14, S); K.bar(P(u, GT + 2.7, 0.3), P(u, GT + 2.7, 3.2), 0.12, S); K.bar(P(u, GT + 1.5, 0.3), P(u, GT + 1.5, 3.2), 0.12, S); } K.bar(P(-hw, GT - 0.3, -0.05), P(hw, GT - 0.3, -0.05), 0.12, { col: BLUE, lamp: 0.35 });
       // the picture board that hides the upper frame, a dark gap under it (com-shohada-square-of-kazerun-1); its lettering is left out
-      const y0 = GT + 0.95, y1 = GT + 3.5, k = 2 + (Math.round(Math.abs(p[0])) % 3), bw = hw + 0.25, F = (u, y, q) => P(u, y, q - 0.25); B.of('poster').quad(F(-bw, y0, 0), F(bw, y0, 0), F(bw, y1, 0), F(-bw, y1, 0), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); K.quad(F(bw, y0, 0.12), F(-bw, y0, 0.12), F(-bw, y1, 0.12), F(bw, y1, 0.12), { col: [0.2, 0.2, 0.2], lamp: 0.2 }); for (const [a, b] of [[[-bw, y0], [bw, y0]], [[-bw, y1], [bw, y1]], [[-bw, y0], [-bw, y1]], [[bw, y0], [bw, y1]]]) K.bar(F(a[0], a[1], 0.06), F(b[0], b[1], 0.06), 0.12, { col: [0.24, 0.25, 0.25], lamp: 0.2 }); }
+      const y0 = GT + 0.95, y1 = GT + 3.5, k = [1, 3, 6][Math.round(Math.abs(p[0])) % 3], bw = hw + 0.25, F = (u, y, q) => P(u, y, q - 0.25); B.of('poster').quad(F(-bw, y0, 0), F(bw, y0, 0), F(bw, y1, 0), F(-bw, y1, 0), { uv: [cell(k, 0, 0), cell(k, 1, 0), cell(k, 1, 1), cell(k, 0, 1)], lamp: 0.55 }); K.quad(F(bw, y0, 0.12), F(-bw, y0, 0.12), F(-bw, y1, 0.12), F(bw, y1, 0.12), { col: [0.2, 0.2, 0.2], lamp: 0.2 }); for (const [a, b] of [[[-bw, y0], [bw, y0]], [[-bw, y1], [bw, y1]], [[-bw, y0], [-bw, y1]], [[bw, y0], [bw, y1]]]) K.bar(F(a[0], a[1], 0.06), F(b[0], b[1], 0.06), 0.12, { col: [0.24, 0.25, 0.25], lamp: 0.2 }); }
     for (const [u, q] of [[-hw - 1.9, 3], [hw + 1.9, 3.2], [-hw - 5.4, 3.4]]) { const a = P(u, 0, -q); if (a[0] < ring[0][0] - 400 || streetPosts.some((t) => Math.hypot(t[0] - a[0], t[1] - a[2]) < 1.7)) continue; stall(B, a[0], a[2], Math.atan2(O[0], O[1]) + Math.PI, Math.round(Math.abs(a[0] + a[2] * 3))); streetPosts.push([a[0], a[2], 1.3]); stalls.push([a[0], a[2], Math.atan2(O[0], O[1]) + Math.PI]); }
     H.quad(P(-hw, GT), P(hw, GT), P(hw, GT, 0.6), P(-hw, GT, 0.6), w);
     // the wall between the gate and the nearest shop on either side: the front turns a corner here, the blue glass going round with it (negah-2)
