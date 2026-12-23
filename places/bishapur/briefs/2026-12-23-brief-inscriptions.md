@@ -1,0 +1,11 @@
+# Brief: inscriptions (Bishapur and Shapur Cave)
+The owner, 23 Dec 2026: inscriptions are no longer set from a font. Each letter is drawn stroke by stroke after a photo laid flat, measured over it, scored beside it and read blind.
+Read first, on origin/main: src/lib/script/README.md, "Drawn after the original" (since c7e7ec74), and take the tool from there. If it cannot do a script (Parthian, Middle Persian, Greek), say what is missing under SHARED: in PROGRESS.log.
+1. Make a table in NOTES.md, "Inscriptions": every text known at the columns, the six reliefs, the palace, the statue and the cave; its script, the published reading with its source, the sharpest photo, how high a letter is in it in pixels, and whether the letters can be drawn from it. Relief V's text by a later king and the west-wall panels of 1336 in the cave belong in it. Search for sharper photos and published drawings first.
+2. Draw only what a photo shows letter by letter, the best one first: probably the text on the column's shaft, then the cave's panels. Published drawings: for reading and checking, not to be copied.
+3. Letters lost today stay lost in the state of today. In 270 a lost letter is shown only where the published reading gives it, and its form is noted as made after the other letters of the same text. A text cut later than 270 is not there in 270.
+4. What no photo shows stays plain stone, and is named in both about.js files as missing. Nothing guessed, no letter-like scratches.
+5. Printed modern signs (the board at the madrasa) are type in reality: leave them.
+Score letters beside the photo before and after, and have them read blind by a reader who is not told the text. Name in NOTES.md what the reader could not read.
+
+The shared tool to show them: `inscription()` (origin/main since 6b97e168; src/lib/script/README.md, "Light: one call for every band"), look `carved` for cut stone. Use it for every text here; build no drawing code of your own. The strokes are still drawn after the unrolled photo. Parthian and Middle Persian were never tried with it: the column is the first. If a rounded, worn cut or anything else is missing, write under SHARED: what is needed (depth, breadth, profile of the cut, with the photo).

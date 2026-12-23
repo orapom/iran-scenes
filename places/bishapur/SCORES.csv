@@ -164,3 +164,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T22:05,3c94e9f0+2,valley-1,after,valley,complete,4.5,4.5,65,claude-opus-5-6,rebuild: true layout read off the satellite picture by script,code,58,hard-edged ochre ground patch at the cave
 2026-12-23T22:05,3c94e9f0+2,valley-1,after,whole,today,6,5.5,85,claude-opus-5-6,none,,,gorge mountains look modelled and lack the folded dark strata
 2026-12-23T22:05,3c94e9f0+2,valley-1,after,whole,complete,5,5,75,claude-opus-5-6,none,,,town of plain plaster boxes with stiff figures
+2026-12-23T23:08,c6f04270,inscriptions-1,before,inscriptions,today,5,2,0,claude-opus-5-6,none,,,column text missing entirely
+2026-12-23T23:08,c6f04270,inscriptions-1,before,inscriptions,complete,4,2,0,claude-opus-5-6,none,,,column text missing entirely
+2026-12-23T23:08,c6f04270,inscriptions-1,before,cave-inscriptions,today,3.5,3,40,claude-opus-5-6,none,,,false scribble instead of Persian text
+2026-12-23T23:08,c6f04270,inscriptions-1,before,whole,today,5.5,5.5,75,claude-opus-5-6,none,,,column bases and shafts wrong
+2026-12-23T23:08,c6f04270,inscriptions-1,before,whole,complete,5,5,70,claude-opus-5-6,none,,,plain model-like town and figures
+2026-12-23T23:12,c6f04270+,inscriptions-1,after,inscriptions,today,6,6,80,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,40,shaft lumpy and bark-like instead of a smooth pitted cylinder
+2026-12-23T23:12,c6f04270+,inscriptions-1,after,inscriptions,complete,5,5,75,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,40,text has the gaps of the ruin on a new plastic shaft
+2026-12-23T23:12,c6f04270+,inscriptions-1,after,cave-inscriptions,today,4,3.5,30,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,40,panel texts missing
+2026-12-23T23:12,c6f04270+,inscriptions-1,after,whole,today,5.5,6,80,claude-opus-5-6,none,,,front faces brightly lit against the sun
+2026-12-23T23:12,c6f04270+,inscriptions-1,after,whole,complete,5,5,70,claude-opus-5-6,none,,,plain white box houses with blank niches
+2026-12-23T23:15,c6f04270+2,inscriptions-1,after,inscriptions,today,6,6,75,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,45,text broken into sparse dashes with gaps
+2026-12-23T23:15,c6f04270+2,inscriptions-1,after,inscriptions,complete,5,5,65,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,45,text of 270 copies the damage of today
+2026-12-23T23:15,c6f04270+2,inscriptions-1,after,cave-inscriptions,today,4,3.5,30,claude-opus-5-6,strokes noted by eye over the unrolled photo and fitted to its cuts by script,code,45,panels almost without text
+2026-12-23T23:15,c6f04270+2,inscriptions-1,after,whole,today,5.5,6,80,claude-opus-5-6,none,,,gorge plants and ground look computer-made
+2026-12-23T23:15,c6f04270+2,inscriptions-1,after,whole,complete,5,5,70,claude-opus-5-6,none,,,plain box houses and stiff figures

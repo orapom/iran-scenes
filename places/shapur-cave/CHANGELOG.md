@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-23: The panels of the west wall (Bishapur's part "inscriptions", pass 1)
+- The made-up strokes on the three panels are gone: nothing on them looks like letters that is not.
+- The second panel (`panels.js`, `panel-title.js`) has its true proportions, its ruling, water stains and its title «ترجمه کتیبه پهلوی شاپور اول در نقش رجب», drawn by hand after the photo. Its twelve lines are readable on the photo but not drawn yet.
+- The army's panel names officers: frame, rules, date box and crown only. The third slab is plain.
+- Sources, reading and checks: `places/bishapur/NOTES.md`, "Inscriptions"; review and scores with Bishapur's (`cave-inscriptions` 3.5/3 to 4/3.5).
+
 ## 2026-12-23: One world with Shapur Cave (join, pass 1)
 Bishapur, Tang-e Chogan and Shapur Cave were two scenes. They are now one world with two addresses: /bishapur/ opens on the columns, /shapur-cave/ before the statue.
 - **On foot:** from the columns through the gorge, up the valley road, over the bridge, by the village and the footpath to the foot of the stair, up the 230 steps, past the statue into the dome hall and to the cisterns, and back, without changing page, today and in 270.

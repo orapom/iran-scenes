@@ -49,6 +49,7 @@ was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do n
 | textures | `src/scenes/bishapur/tex.js`, `city-tex.js` | limestone, ground, noise and leaf textures, and the rubble-masonry texture, all drawn in code |
 | stone material | `src/scenes/bishapur/mats.js` | triplanar stone material with a warm ground-bounce term |
 | votive columns | `src/scenes/bishapur/columns.js` | platform, stepped bases of separate weathered blocks, six displaced lathe drums per shaft, broken chunks, grass at the foot |
+| the writing on the NE column and on relief V | `src/scenes/bishapur/letters/` (`strokes.js` cuts strokes into any stone; `shapur-text.js`, `narseh-text.js`: place and stone; `column-strokes.js`, `narseh-strokes.js`: the strokes) | Apasay's text of AD 266 in Middle Persian and Parthian, Narseh's text; drawn after photos, no font |
 | the king's statue (complete, conjectural) | `src/scenes/bishapur/statue.js`, made by `sculta/gen-statue.mjs` | Shapur I on the central pedestal, after his cave statue; nothing of the original was found |
 | platform stone | `src/scenes/bishapur/ashlar-material.js` | crust, pits and streaks of the steps' blocks, drawn per pixel |
 | carved stone | `src/scenes/bishapur/sculta/` (`gen-cols.mjs`, `cols.sculta`, `gen-whole.mjs`, `whole.sculta` and `whole-mesh.js` (capital and base undamaged), `gen-temple.mjs`, `temple.sculta`, `convert.mjs`, `load.js`, `mesh.js`, `temple-mesh.js`) | capitals, attic bases, the temple's door frames and bull capital modelled with a headless CSG modeller, baked AO, packed into JS modules |
@@ -87,6 +88,7 @@ whole on open ground beside the crossing of the two main streets. **The half-rui
   its bands regular in places; gullies evenly spaced; the middle field a flat olive-khaki plane.
 - Columns: the S capital's broken top too flat and tall close up; step and platform faces softly mottled instead of
   sharp spalls; the lower step read 2.75 × 0.55 m in the last pass against 2.6 × 0.5 m in the code.
+- Inscriptions (pass 1): letters not yet compared with a scholarly edition; line 14, the Parthian lines 9-12 and Narseh's first line missing, many lower Parthian letters in pieces; in 270 the lost letters are missing too; the twelve lines of the cave's second panel not drawn.
 - Relief II (pass 1): bodies still rounder and faces plainer than in b083; the riders of the lower left and the men of the upper right are guessed where water or shade hides them; depths judged by shadows; the brow over it smoother than the pitted rock of f159.
 - Relief III (pass 1): the figures rounder and more toy-like than in w03 and t07, the riders too much alike, above all in 270; the rock round it soft and flaky where b130 shows hard limestone with a sharp edge and a deep straight side wall on the right; cracks and holes too even and dark (w04, b120); in 270 today's ragged shelf still hides the lowest feet. The winged child and the upper halves of row 5 are guessed.
 - Switching today / complete while in the gorge: for some seconds, until its near model has loaded, one sees the coarse far land from below.

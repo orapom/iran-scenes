@@ -51,7 +51,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | Column centres | 3.2 m apart on a SW-NE line; lower steps 0.6 m apart, upper 1.25 m | b106, b041 |
 | Total height | ~8.6 m (sum of the above); one article gives ~9 m; Wikipedia's "37 m" is a typo | https://www.kavehfarrokh.com/arthurian-legends-and-iran-europe-links/the-ancient-sassanian-city-of-bishapur |
 | Date | AD 266, from the inscription (year 24 of Shapur I) | https://irangazetteer.humspace.ucla.edu/catalogue/bishapur-%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1/ |
-| Inscription | Parthian and Middle Persian; text not reproduced in the scene (no band carved) | https://en.wikipedia.org/wiki/Bishapur |
+| Inscription | Middle Persian over Parthian, on the NE shaft: see "Inscriptions" below | https://en.wikipedia.org/wiki/Bishapur |
 | Mean colours in b010 (sRGB) | shafts lit 177,142,102, shade 107,89,68; column base 109,94,74 | measured on b010 (columns pass 3) |
 
 ## City ruins
@@ -368,3 +368,30 @@ The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Res
 | Its piers | round, of small squared stones in courses, on square bases of rougher stone; stand 1-1.5 m; one wall end ~5 m | photos i02, i05, C |
 | Plan of the town of 1936 on the scene | x = 1.2171 p + 1.0197 q - 1406.1, z = -0.9837 p + 1.3378 q + 113.8, for p, q in points of the picture i01 scaled to 1700 wide; good to 5-25 m, but ~35 m too far SE near the columns (there take off 17 in x and 34 in z) | eight points, B |
 | Walls against the columns' shafts | houses of river stones built right up to them, cleared away 1935-41; dated there to the 13th-14th c. | first excavator's vol. I p. 35, pl. XL (i09), A |
+
+## Inscriptions
+(23 Dec 2026, inscriptions pass 1.) No letter in the scene comes from a font and none is guessed. What no photo shows stays plain stone, in both states.
+
+| Text | Script | Reading and its source | Sharpest photo, height of a letter | Drawn? |
+|---|---|---|---|---|
+| NE votive column, upper: Apasay the scribe, AD 266 | Middle Persian (inscriptional), 16 lines | c54, line by line in Persian (below) | c51, some 35 px | lines 1-13, 15, 16 as far as the photo shows them; of line 14 a few strokes |
+| The same, lower | Parthian, 12 lines counted by the literature | the same text; no separate reading found | c51, some 35 px | lines 1-8 as far as visible; 9 and below are broken or under modern mortar |
+| SW votive column | none seen | - | b070, c60, c62 | - |
+| Reliefs I, II, III, IV, VI | none known to the sources read; none seen on the photos | - | - | - |
+| Relief V, behind the king: Narseh in place of Bahram I (after 293) | Middle Persian, 11 lines | name, titles and descent of Narseh; no letter-by-letter reading found | c55, some 25 px | lines 2-11 in part; line 1 lies in shadow on c55 |
+| Palace, temple | none found | - | - | - |
+| The colossal statue | none found | - | - | - |
+| Cave, west wall, panel 1 (1958) | Persian, nastaliq | read on c56: the raising of the statue; names officers | c56, 50 px and more | no: names of people of the last century are left out; frame, rules, date box and crown only |
+| Cave, panel 2 (1958) | Persian, nastaliq | title: «ترجمه کتیبه پهلوی شاپور اول در نقش رجب»; then 12 ruled lines on Shapur I, ending «بهمن ماه ۱۳۳۶» | c57, title 200 px, lines 60 px | the title; the 12 lines not yet |
+| Cave, writing right of panel 2 | Persian | a corner on c57 only | - | no: the third slab is plain |
+| Board at the madrasa | print | - | f033 | type in reality, left |
+
+**Reading of the 16 lines (c54, our English after its Persian):** 1 month Farvardin, year 58 of the fire of / 2 Ardashir, year 40 of the fire of Shapur, / 3 year 24 of the king of fires: this image / 4 of the Mazda-worshipping lord Shapur, king / 5 of kings of Iran and non-Iran, whose seed is from / 6 the gods, son of the Mazda-worshipping lord Ardashir, / 7 king of kings of Iran, whose seed is from / 8 the gods, grandson of the lord Papak the king; and it was made / 9 by Apasay the scribe, from Harran / 10 the city, from his own means; and he / 11 to the Mazda-worshipping lord Shapur, / 12 king of kings of Iran and non-Iran, / 13 whose seed is from the gods, gave this image. / 14 And when the king of kings saw this image, he / 15 gave Apasay the scribe gold / 16 and silver, slaves and maids, garden and goods.
+
+**How it was drawn.** The shaft on c51 was unrolled: camera solved from the shaft's two outlines (focal length from the file, taper of 0.35 to 0.30 m), the rows then levelled on the left by the worn row of line 14. 768 strokes were noted by eye on enlarged pictures and each moved by at most 12 px onto the middle of its cut; ends that nearly touch were joined, and a cross-stroke was added in 38 places only where the photo shows a cut there. 87-95 % of our strokes lie within 2 mm of a dark cut of the photo; we have 82-97 % of its clear dark lines (cracks and pits count against us).
+**Checks.** The numerals agree with the published date: 20 + 20 + 10 + 8 in line 1, 20 + 4 in line 3. Three blind readers (not told the text, though they saw the place's name): the first, given a rougher version, read nothing of the column; of the second version one took line 1 for "month ... year 20 20 10 + units" and line 3 for "year + 4 strokes", all else unread; the third, given the photo itself, read no word at all. So such a reader cannot prove these letters: **a letter-by-letter comparison with the edition of 1936 or 1978 is still owed.** Of the cave's title the first reader read «تر... کتیبه ... شاپور اول در ...».
+**Place and size.** On c62 (nearly level) the shaft's foot, the text and the capital give: line 1 at 0.68 of the shaft's height (4.25 m over its foot in the scene), the mortar's upper edge at 0.47, the square socket at 0.87, a lower hole at 0.36; the text's middle looks to the SE, some 4 degrees right of the socket (c51, c53). The text is 0.73 m broad along the round and about 1.4 m high, a line every 5.5-6 cm, letters 2-2.5 cm (C). The unrolled photo alone gives 18 % less height; the level photo is followed.
+**The stone round it.** Socket, crack, mortar and the worn row at line 14 are now where c51 and c53 show them; the shaft's drum joints were moved to fit (3.46 and 2.76 m).
+**In 270** the same strokes stand sharp and whole, without crack and mortar. Lost letters are not filled in: the reading gives their sense, not their spelling. Narseh's text is later than 270 and not there.
+**Narseh's text** stands at the panel's right edge, some 0.96 m broad and 1.2 m high (c63, c55; C). The relief's figures are not carved yet, so it stands on the bare panel.
+**Cave.** Panel 2 measures 0.78 as broad as high (four corners and the lens of c57), 1.30 x 1.67 m if the breadth of 1.3 m holds (D). The title's strokes are ours, drawn by hand over the photo laid flat, as its writer was at work in the last century; what black water stains hide (head of «شاپور», end of «پهلوی») is not drawn. The panel calls its source the Pahlavi inscription of Naqsh-e Rajab.

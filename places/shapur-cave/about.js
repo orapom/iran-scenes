@@ -25,6 +25,7 @@ export const about = {
   ],
   missing: [
     { fa: 'راهروی شمالی، تالار چکنده‌ها و حوضچه‌های ژرف‌تر غار هنوز ساخته نشده‌اند و روی نقشهٔ صحنه خاکستری‌اند.', en: 'The north passage, the stalactite hall and the pools deeper in are not built yet; they are grey on the scene\'s map.' },
+    { fa: 'لوح‌های دیوار باختری (۱۳۳۶) هنوز کامل نیستند. از لوح دوم تنها سرنوشته، «ترجمه کتیبه پهلوی شاپور اول در نقش رجب»، از روی عکس کشیده شده و دوازده سطر زیر آن خالی است. لوح ارتش نام افسران را دارد و نوشته‌اش نشان داده نمی‌شود.', en: 'The panels of 1958 on the west wall are not complete. Of the second only the title is drawn after a photo ("Translation of the Pahlavi inscription of Shapur I at Naqsh-e Rajab"); the twelve lines under it are blank. The army\'s panel names officers, so its text is not shown.' },
     { fa: 'سنگ دیواره‌ها هنوز نرم‌تر و یکنواخت‌تر از سنگ واقعی است و لایه‌ها و رد چکیدن آب را خوب نشان نمی‌دهد.', en: 'The rock of the walls is still softer and more even than the real one, without its clear beds and drip marks.' },
     { fa: 'زمان و علت افتادن تندیس دانسته نیست.', en: 'When and why the statue fell is not known.' },
   ],

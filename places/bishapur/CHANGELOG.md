@@ -4,6 +4,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: The writing on the column, on relief V and in the cave (inscriptions, pass 1)
+- **Before:** the shafts were bare, relief V had no text, and the cave's three panels bore made-up strokes that spelt nothing.
+- **Column:** Apasay's inscription of AD 266 stands on the north-east shaft, on the side towards the statue's place: Middle Persian (lines 1-13, 15, 16 and a few strokes of 14) and Parthian under it (lines 1-8). 768 strokes noted by eye over an unrolled photo, moved onto the middle of the cuts, cut into the shaft's own stone. No font.
+- **The shaft round it:** square socket, long crack, grey mortar with its tongue, lower hole and drum joints are where the photos show them; the shaft is straighter and calmer. A pale cone inside every open-jointed shaft, seen through the holes, is gone (a joint's middle point stood at the wrong height).
+- **Relief V:** Narseh's text, lines 2-11 as far as the one sharp photo shows them, today only. The relief itself is still a blank panel.
+- **Cave:** the false strokes are gone. The second panel has its title, drawn by hand after the photo, its ruling, true proportions and water stains; its twelve lines are blank for now. The army's panel names officers and stays without text. Panel two no longer sinks into the wall.
+- **270:** the same letters, sharp, without crack and mortar. Letters lost today are not filled in: the published reading at hand gives their sense, not their spelling.
+- **New files:** `letters/strokes.js` (cuts strokes into any stone of the scene), `shapur-text.js`, `narseh-text.js`, `column-strokes.js`, `narseh-strokes.js`; in the cave `panel-title.js`. 14 photos added to SOURCES.md; the table of all texts and how they were checked is in NOTES.md, "Inscriptions".
+- **Checks:** 87-95 % of our strokes lie within 2 mm of a dark cut of the photo; the numerals 58 and 24 agree with the published date. Blind readers could not read the column's letters, from our drawing or from the photo itself, so a letter-by-letter comparison with a scholarly edition is still owed.
+- **Reviewed by:** an independent Opus reviewer, before `reviews/2026-12-23-2308-opus-before.md`, after `...-2312-opus-after.md` and `...-2315-opus-after.md`. Realism / accuracy: inscriptions today 5/2 to 6/6, 270 4/2 to 5/5; cave inscriptions 3.5/3 to 4/3.5; whole today 5.5/5.5 to 5.5/6, 270 5/5 unchanged. The second round (calmer shaft, crack, tongue, stains) gave no higher score. After it the cuts were made a little broader and the mortar less blue at night: not reviewed again.
+- **Frame time** (GPU, 2560x1600, least of 40, busy computer, new / old): at the column 5.3-5.5 / 5.1-6.1 ms, opening view 15.0-19.3 / 15.3-21.0 ms, gorge 12.4-12.9 / 12.3-17.0 ms: no clear difference; the opening view is far over the 6 ms target as before. Start-up 5.4-6.7 / 4.1-5.6 s.
+- **Left, worst first:** the twelve lines of the cave's second panel; the panels still sit on the rock instead of in a cut recess; many letters of the lower Parthian lines are in pieces, and line 14, Parthian 9-12 and Narseh's line 1 are missing.
+
 ## 2026-12-23: The valley up to Shapur Cave at its true layout (valley, pass 1)
 - **Before:** orchards, fields and houses were strewn by rule, the villages were blank boxes, the trees lumps on sticks, the mountain a smooth slope.
 - **Layout:** read off the satellite picture by script and by hand: orchards, fields and lanes, five villages, 13 619 single trees on the slopes, the river's gravel bed, the foot and edge of the cliffs (NOTES.md, "The valley floor", with what is measured and what is assumed).

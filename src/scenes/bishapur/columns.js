@@ -16,6 +16,7 @@ import { kingStatue } from './statue.js';
 import { loadStatue } from './sculta/load.js';
 import { groundY } from './site.js';
 import { AXIS } from './rooms/plan.js';
+import { stone as writtenShaft, FACE, TOP } from './letters/shapur-text.js';
 
 // opened in the complete state: its capitals are fetched along with the rest, so they are usually there for the first frame
 if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) { loadWhole().catch(() => {}); loadStatue().catch(() => {}); }
@@ -102,8 +103,9 @@ function laid(list, w, d, h, y0, cx, cz, seed, o = {}) {
 // shifted a little sideways; the stone pitted, with eroded pockets, vertical runnels and chipped drum edges
 // losses: the stone broken out of this column, [angle, height, half width (rad), half height, depth]; bands: the pale
 // mortar of the modern repairs, [height, half height] (b023, b041, f047, f050; heights read against the shaft)
-function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
-  const r = rng(seed), geos = []; let y0 = 0, shx = 0, shz = 0;
+// text: the stretch that bears the inscription, [angle, half width (rad), from, to]: dressed even and still sound (c51, c53); sockets: square holes cut for something once fixed there, [angle, height, half size, depth] (c53, c62)
+function shaft(drums, seed, kink, open, losses = [], bands = [], text = null, sockets = []) {
+  const r = rng(seed), geos = [], calm = text ? 0.45 : 1; let y0 = 0, shx = 0, shz = 0;   // (the inscribed shaft is the sounder of the two: straight, with sharp small pits, c53, c62)
   const Rat = (y) => { const t = y / H.shaft; return 0.35 - 0.05 * t + 0.006 * Math.sin(Math.PI * t) + 0.03 * Math.exp(-y / 0.05); };
   drums.forEach((L, di) => {
     const pts = [], top = di === drums.length - 1, ny = Math.max(6, Math.round(L / 0.025));
@@ -116,13 +118,13 @@ function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
     // joints a chamfered cap, which reads as the dark broken line of a joint
     if (di > 0 && open.includes(di - 1)) { pts[0] = new Vector2(pts[0].x - 0.015, 0.012); pts.unshift(new Vector2(0.001, 0), new Vector2(pts[0].x - 0.01, 0)); }
     if (open.includes(di)) { pts[pts.length - 1] = new Vector2(pts[pts.length - 1].x - 0.015, L - 0.012); pts.push(new Vector2(pts[pts.length - 1].x - 0.01, L), new Vector2(0.001, L)); }
-    const g = new LatheGeometry(pts, 56), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+    const g = new LatheGeometry(pts, text ? 88 : 56), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
     // the drums sit true on the shut joints (one continuous surface, the same noise across the joint, so no band shows
     // there); a drum over an open joint shifts by a cm or two, the kink drum by 3 cm, and the drums above follow it
     if (di > 0 && open.includes(di - 1)) { shx += (di === kink ? 0.03 : (r() - 0.5) * 0.02) * W; shz += (r() - 0.5) * 0.02 * W; }
     const off = seed * 11.3, sx = shx, sz = shz;
     for (let i = 0; i < n; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), R = Math.hypot(x, z); if (R < 0.01) { col.set([0.7, 0.68, 0.64], i * 3); continue; }
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), R = Math.hypot(x, z); if (R < 0.01) { p.setY(i, y + y0); col.set([0.7, 0.68, 0.64], i * 3); continue; }   // (a joint's middle; left at its own drum's height until 23 Dec 2026, it made a pale cone inside the shaft)
       const Y = y0 + y, ux = x / R, uz = z / R;
       // erosion: broad pockets, finer pits, vertical runnels (stretched noise), chips round the drum's ends
       const pocket = Math.max(0, fbm3(ux * 1.8 + off, Y * 1.6, uz * 1.8, 3) - 0.44) * 0.16;
@@ -131,11 +133,12 @@ function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
       const eLo = di > 0 && open.includes(di - 1) ? y : 9, eHi = open.includes(di) ? L - y : 9, e = Math.min(eLo, eHi), chipZone = Math.max(0, 1 - e / 0.07);
       const chip = chipZone * chipZone * Math.max(0, fbm3(ux * 4 + off, Y * 3, uz * 4, 2) - 0.42) * 0.12;
       const scar = Math.pow(Math.max(0, vnoise(ux * 5 + off * 0.3, Y * 0.5, uz * 5) - 0.68), 1.2) * 0.12;
-      // a deep weathered hole (b070: a dark cavity high on the N shaft) and thin cracks (b041, b127)
-      const hole = hc ? Math.max(0, 1 - Math.hypot(Math.atan2(uz, ux) - hc[0], (Y - hc[1]) * 3.2) / 0.32) : 0;
+      // thin cracks (b041, b127)
       const crk = Math.max(0, 1 - Math.abs(vnoise(ux * 3 + off, Y * 0.7 + ux * 0.8, uz * 3) - 0.5) / 0.018) * (vnoise(ux * 2 - off, Y * 0.3, uz * 2) > 0.5 ? 1 : 0);
-      const d = W * Math.min(0.09, pocket * 0.8 + pit * 0.8 + runnel + chip + scar + 0.08 * hole * hole + 0.006 * crk);
-      let lost = 0; for (const [a, h, wa, wh, dp] of losses) { let da = Math.atan2(uz, ux) - a; da -= Math.round(da / 6.283) * 6.283; const q = Math.hypot(da / wa, (Y - h) / wh) + (fbm3(ux * 4 + off, Y * 4, uz * 4, 3) - 0.5) * 0.9; if (q < 1) lost = Math.max(lost, dp * Math.min(1, (1 - q) * 7) * (0.75 + 0.5 * vnoise(ux * 7, Y * 9, uz * 7))); }
+      let sound = 0; if (text) { let da = Math.atan2(uz, ux) - text[0]; da -= Math.round(da / 6.283) * 6.283; const e = (v, a, b) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }; sound = e(text[1] - Math.abs(da), -0.35, 0) * e(Y, text[2] - 0.2, text[2]) * e(text[3] + 0.2 - Y, 0, 0.2); }
+      const d = W * (1 - 0.94 * sound) * calm * Math.min(0.09, pocket * 0.8 + pit * 0.8 + runnel + chip + scar + 0.006 * crk);
+      let lost = 0, hol = 0; for (const [a, h, wa, wh, dp] of losses) { let da = Math.atan2(uz, ux) - a; da -= Math.round(da / 6.283) * 6.283; const q = Math.hypot(da / wa, (Y - h) / wh) + (fbm3(ux * 4 + off, Y * 4, uz * 4, 3) - 0.5) * 0.9; if (q < 1) lost = Math.max(lost, dp * Math.min(1, (1 - q) * 7) * (0.75 + 0.5 * vnoise(ux * 7, Y * 9, uz * 7))); }
+      for (const [a, h, hs, dp] of sockets) { let da = Math.atan2(uz, ux) - a; da -= Math.round(da / 6.283) * 6.283; const q = Math.max(Math.abs(da * R), Math.abs(Y - h)) - hs - (vnoise(ux * 9, Y * 12, uz * 9) - 0.5) * 0.03; if (q < 0.012) { const t = Math.min(1, (0.012 - q) / 0.024); lost = Math.max(lost, dp * t); hol = Math.max(hol, t); } }
       let mend = 0; for (const [h, wh] of bands) mend = Math.max(mend, 1 - Math.min(1, Math.max(0, Math.abs(Y - h + (vnoise(ux * 3 + h, 2, uz * 3) - 0.5) * 0.08) - wh) / 0.015));
       const nr = Math.max(0.05, R - d * (1 - mend) - lost);
       p.setXYZ(i, ux * nr + sx, y + y0, uz * nr + sz);
@@ -144,14 +147,14 @@ function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
       const stain = W * Math.max(0, vnoise(ux * 3 + off, Y * 0.35, uz * 3) - 0.6) * 2.5;
       const low = W * Math.max(0, 1 - Y / 1.2);
       const pale = W * Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
-      const streak = W * Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
+      const streak = W * Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6 * calm;           // dark vertical streaks (rain runs)
       let k = (1.12 + 0.12 * pale) * (1 - 0.18 * streak) * (1 - 0.45 * crk * W) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
       const pore = W * Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9 * W;   // dark pores and holes
       k *= 1 - Math.min(0.4, pore); if (W < 1 && (di > 0 && y < 0.004 || !top && y > L - 0.004)) k *= 0.8;   // (whole: the drums' fine joints)
       // big zones: ochre-orange (iron-stained, the sunlit faces of b041, b070) and cool grey (lichen crust) along the shaft
       const ochre = W * Math.max(0, fbm3(ux * 1.1 + off, Y * 0.32, uz * 1.1 + off, 3) - 0.45) * 2.4, greyZ = W * Math.max(0, fbm3(ux * 1.3 - off, Y * 0.4 + 7, uz * 1.3, 3) - 0.55) * 2.6;
       const R0 = k * (1 - crust * 0.2 + stain * 0.08 + ochre * 0.08 - greyZ * 0.16), G0 = k * (1 - crust * 0.13 - stain * 0.04 - ochre * 0.03 - greyZ * 0.1), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02 - ochre * 0.1 - greyZ * 0.01);
-      const f = lost > 0.012 ? 0.86 - 0.3 * Math.min(1, lost / 0.12) : 1, g3 = 1.0 + 0.1 * vnoise(ux * 9, Y * 9, uz * 9);
+      const f = lost > 0.012 ? (0.86 - 0.3 * Math.min(1, lost / 0.12)) * (1 - 0.45 * hol) : 1, g3 = 1.0 + 0.1 * vnoise(ux * 9, Y * 9, uz * 9);
       col[i * 3] = (R0 * (1 - mend) + g3 * 0.98 * mend) * f; col[i * 3 + 1] = (G0 * (1 - mend) + g3 * mend) * f; col[i * 3 + 2] = (B0 * (1 - mend) + g3 * 1.06 * mend) * f;
     }
     g.setAttribute('color', new BufferAttribute(col, 3));
@@ -227,14 +230,16 @@ export function columns(mat, matBlocks, era = 'today') {
   const bg = mergeGeometries(blocks);
   const B = new Mesh(bg, matBlocks); B.rotation.y = PAIR.axis; G.add(B);
 
+  const WR = writtenShaft(mat, era, () => G.userData.onready?.());   // the NE shaft bears the inscription
   const caps = [], y1 = H.plat + H.step1 + H.step2;
   for (const k of [-1, 1]) {   // -1: SW, 1: NE
     const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
     const base = new Mesh(complete ? new BufferGeometry() : scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
-    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, complete ? [] : k > 0 ? [1, 2] : [1, 3, 4], !complete && k > 0 ? [2.4, 4.6] : null,
-      complete ? [] : k > 0 ? [[-0.9, 3.7, 0.4, 0.2, 0.07], [-2.5, 5.35, 0.2, 0.12, 0.09], [2.5, 1.5, 0.35, 0.18, 0.05]]
+    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.44, 0.695, 1.095, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? -1 : 2, complete || k > 0 ? [] : [1, 3, 4],
+      complete ? [] : k > 0 ? [[-0.9, 3.7, 0.4, 0.2, 0.07], [-2.5, 5.35, 0.2, 0.12, 0.09], [1.75, 1.6, 0.6, 0.42, 0.035], [1.0, 1.35, 0.35, 0.16, 0.05]]
         : [[2.45, 4.15, 0.42, 0.24, 0.12], [-2.7, 3.35, 0.4, 0.17, 0.1], [2.2, 2.3, 0.4, 0.2, 0.06], [-2.3, 5.75, 0.17, 0.11, 0.1], [2.6, 5.4, 0.3, 0.15, 0.06]],
-      complete ? [] : k > 0 ? [[2.5, 0.05]] : [[3.02, 0.06], [4.7, 0.03]]), mat);
+      complete ? [] : k > 0 ? [[2.8, 0.09]] : [[3.02, 0.06], [4.7, 0.03]], k > 0 ? [FACE, 1.2, TOP - 1.42, TOP + 0.35] : null,
+      complete ? [] : k > 0 ? [[1.57, 5.4, 0.08, 0.15], [1.5, 2.26, 0.085, 0.13]] : [[1.62, 5.45, 0.075, 0.12]]), k > 0 ? WR.material : mat);
     sh.position.y = H.base;
     const cap = new Mesh(complete ? new BufferGeometry() : k > 0 ? scultaGeometry('capN', { aoMin: 0.1, aoPow: 1.7, tint: [0.95, 0.92, 0.86] }) : broken(scultaGeometry('capS', { aoMin: 0.2, aoPow: 1.4, tint: [0.95, 0.92, 0.86] }), 2.2 + PAIR.axis - 0.1), mat);
     cap.position.set(sh.geometry.userData.top[0], H.base + H.shaft - 0.01, sh.geometry.userData.top[1]); cap.rotation.y = k > 0 ? 0.12 : 2.2;

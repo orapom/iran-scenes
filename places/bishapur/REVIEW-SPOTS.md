@@ -107,6 +107,13 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | valley-4-foot-270 | valley | complete | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below, view-out-plain, stairs-up (cave) |
 | valley-5-out-270 | valley | complete | day | /shapur-cave/ with cv=14.8,0.2,6.4,2.75,-0.26,60 | | | | | mountain-from-below, view-out-plain, stairs-up (cave) |
 | valley-3-village-night | valley | today | night | 4694, -2150 | 1.65 | 352 | 4 | 55 |  |
+| ins-1-text-day | inscriptions | today | day | 3.22, 1.48 | abs 2.97 | 321.6 | 37 | 28 | c51, c52 |
+| ins-2-visitor-day | inscriptions | today | day | 4.11, 2.61 | 1.65 | 321.6 | 33 | 45 | c53, c51 |
+| ins-1-text-night | inscriptions | today | night | 3.22, 1.48 | abs 2.97 | 321.6 | 37 | 28 | |
+| ins-1-text-270 | inscriptions | complete | day | 3.22, 1.48 | abs 2.97 | 321.6 | 37 | 28 | c51 |
+| ins-2-visitor-270 | inscriptions | complete | day | 4.11, 2.61 | 1.65 | 321.6 | 33 | 45 | c53 |
+| cins-1-army-day | cave-inscriptions | today | day | /shapur-cave/ with cv=-9.6,-1.9,-25.6,1.5708,0.32,48 | | | | | c56 |
+| cins-2-shapur-day | cave-inscriptions | today | day | /shapur-cave/ with cv=-10.0,-2.0,-35.3,1.5708,0.05,44 | | | | | c57 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

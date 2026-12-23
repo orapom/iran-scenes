@@ -112,7 +112,7 @@ the way north are ours. The floor before 1958 is not recorded either: `complete`
 
 ## inscriptions
 Panels on the west wall: a crown in relief, the army's account of 1336, a Persian rendering of Shapur's inscription, one short panel.
-The army panel names officers, so the scene carves the panels as unreadable rows of script and keeps no text.
+The army panel names officers, so its lines stay blank between their rules. Until 23 Dec 2026 the panels bore rows of made-up strokes; they are gone. The second panel's title is drawn after the photo, its twelve lines not yet: `places/bishapur/NOTES.md`, "Inscriptions".
 Places: the framed panel with the crown stands 6 m before the statue on the west wall, 1.3 x 2.1 m (mouth-2016-a, camera solved, C). Where the second and the short third are is not
 known to us; they are set further in (D).
 
