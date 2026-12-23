@@ -3,7 +3,9 @@
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
 ## 2026-12-23: pass 7, second part: what was new made sound
-- **Times:** pass 7 ran from 15:23 to 18:32 (three builders one after the other); this part from 17:15. Not scored yet: no independent review of pass 7 has been made.
+- **Times:** pass 7 ran from 15:23 to 18:32 (three builders one after the other); this part from 17:15. Scored by an independent worker (`reviews/2026-12-23-opus-scores-7.md`).
+- **Scores, before to after (realism/accuracy):** whole 6/6 to 6/6.5; new: hole 6/6.5, upstream valley 4.5/5 (flat pale shards at the fork); big cave outside 5.5/5.5 to 6/6, inside 5.5/5 to 5.5/6; opening rock 6.5/7 to 6/7. Mean change of the 8 older
+  parts worked on +0.06/+0.44, of the 16 not touched -0.03/+0.25 (the scorers' own spread).
 - **Found and mended:** the visitor's lamp deep in the big cave never gave light (it was added before the shelter was multiplied in); patches that came back in rows on the slopes upstream; the hall by Abshar Street had a mint-green
   roof; the map's jump to the geese stood behind the terrace wall.
 - **Speed:** the hole, the lamp and the upstream slopes are now compiled only into the rock that lies there: 0.2 ms less by day, 0.1 by night, the pictures unchanged. The opening view is still **slower than before pass 7**: day 7.3 ms against 6.6, night 8.1

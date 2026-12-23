@@ -128,3 +128,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T15:20,51b6480,6,after,promenade,today,5.5,6,80,claude-opus-5-6,none,,,tiles smooth and clean; night light cold instead of warm yellow
 2026-12-23T15:20,51b6480,6,after,salman-park,today,5.5,5.5,75,claude-opus-5-6,new,code,,benches are thin ribbons in the wrong places; play group turned 11 degrees
 2026-12-23T15:20,51b6480,6,after,whole,today,6,6,75,claude-opus-5-6,refine,code,172,clean repeated materials and visible leaf cards near by
+2026-12-23T18:49,0b2fe12,7,after,opening-rock,today,6,7,95,claude-opus-5-6,refine,code,,foreground slab smooth and smeared instead of pitted
+2026-12-23T18:49,0b2fe12,7,after,slot,today,6,5,85,claude-opus-5-6,refine,code,,walls plain without water streaks; bed like smooth dunes
+2026-12-23T18:49,0b2fe12,7,after,big-cave-outside,today,6,6,90,claude-opus-5-6,refine,code,,row of dark holes over the hood that no photo shows
+2026-12-23T18:49,0b2fe12,7,after,big-cave-inside,today,5.5,6,70,claude-opus-5-6,refine,code,,rock clay-like and evenly lit where the photo is black
+2026-12-23T18:49,0b2fe12,7,after,twin-cave,today,5.5,6.5,85,claude-opus-5-6,refine,code,,hard polygon-shaped sun patches on the rock at 5 m
+2026-12-23T18:49,0b2fe12,7,after,waterfall,today,5.5,5.5,75,claude-opus-5-6,none,,,trees hide the fall and the animal ledge; little black tufa
+2026-12-23T18:49,0b2fe12,7,after,pool-basin,today,5.5,6,85,claude-opus-5-6,none,,,geese-pool rock lacks the striped flowstone curtain
+2026-12-23T18:49,0b2fe12,7,after,walk-and-bridge,today,5.5,6.5,90,claude-opus-5-6,none,,,no wear or weeds or broken edges on walk and walls
+2026-12-23T18:49,0b2fe12,7,after,plaza-terrace,today,6,6.5,90,claude-opus-5-6,none,,,paving too white and clean; bare concrete a blank sheet
+2026-12-23T18:49,0b2fe12,7,after,stairs,today,5.5,6.5,90,claude-opus-5-6,none,,,wide steps clean like tiles with few planters
+2026-12-23T18:49,0b2fe12,7,after,coffee-house,today,5.5,6,75,claude-opus-5-6,none,,,night hall pink and violet instead of deep blue
+2026-12-23T18:49,0b2fe12,7,after,gate,today,6,6,90,claude-opus-5-6,none,,,plaque lettering a computer font not the carved nastaliq
+2026-12-23T18:49,0b2fe12,7,after,light-tunnel,today,6.5,7,95,claude-opus-5-6,none,,,night a flat even tint; bulbs without glow
+2026-12-23T18:49,0b2fe12,7,after,trees-and-grove,today,5.5,6,85,claude-opus-5-6,none,,,trunks smooth tubes with hard joints near by
+2026-12-23T18:49,0b2fe12,7,after,people-and-birds,today,5,5.5,70,claude-opus-5-6,refine,code,,figures stiff like dolls with smooth cloth
+2026-12-23T18:49,0b2fe12,7,after,town-and-far-land,today,5.5,6,75,claude-opus-5-6,refine,code,,houses are repeated boxes with dot windows
+2026-12-23T18:49,0b2fe12,7,after,night-sky-and-lamps,today,6,6,85,claude-opus-5-6,none,,,lamps give flat even washes without glare or contrast
+2026-12-23T18:49,0b2fe12,7,after,car-park,today,5,6,85,claude-opus-5-6,none,,,parked cars hover above the asphalt
+2026-12-23T18:49,0b2fe12,7,after,south-garden-and-square,today,5,5.5,80,claude-opus-5-6,none,,,small house a bare box without door on this side
+2026-12-23T18:49,0b2fe12,7,after,south-path,today,5.5,5.5,80,claude-opus-5-6,none,,,paving one drawn cell pattern with flat pale joints
+2026-12-23T18:49,0b2fe12,7,after,playground,today,5.5,5,85,claude-opus-5-6,none,,,equipment plain coloured plastic; shapes are inference
+2026-12-23T18:49,0b2fe12,7,after,north-park,today,5,5.5,80,claude-opus-5-6,none,,,ways broad blank sheets; pines like flat paper cuts
+2026-12-23T18:49,0b2fe12,7,after,promenade,today,5.5,6.5,85,claude-opus-5-6,none,,,tiles too smooth and brown ones too red
+2026-12-23T18:49,0b2fe12,7,after,salman-park,today,5.5,6,80,claude-opus-5-6,refine,code,,mountain behind smooth cream instead of jointed rock
+2026-12-23T18:49,0b2fe12,7,after,halal-haram-hole,today,6,6.5,90,claude-opus-5-6,new,code,,lens a smooth oval; groove and pits look stamped
+2026-12-23T18:49,0b2fe12,7,after,upstream-valley,today,4.5,5,70,claude-opus-5-6,new,code,,huge flat pale shards stand in the gorge at the fork
+2026-12-23T18:49,0b2fe12,7,after,whole,today,6,6.5,80,claude-opus-5-6,refine,code,189,smooth pale rock near by and outside the gorge
