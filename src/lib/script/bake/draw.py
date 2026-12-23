@@ -6,13 +6,13 @@ x runs along the band, y from its upper edge (0) to its lower (1000), so one uni
 the text stays checkable. The points lie on the middle of the pen's way; `/` lifts the pen or turns a corner. Options: head (alif's head with its barb), lam (a plain slanting head),
 leaf (the pointed head of a short stroke), tip (the same without its barb),
 whole (a sign fitted as one thing), fix (leave it where it was drawn),
-area (the points are the corners of a filled shape), pen=ivory|gold.
+area (the points are the corners of a filled shape), pen=ivory|gold, melt (an ornament: its strokes run into each other with round corners and ends).
   draw.py fit   in.draw ink.npy out.draw [--level .5]  each middle line is moved to the middle of the photo's ink and its breadth measured (a guide: letters stay curves of ours)
   draw.py bake  lines.js id=a.draw+b.draw:x0:x1:w:h ...  our own broad nib is laid over the curves: outlines in the library's format ({ FORMS, LINES }, ink.js draws them), x0..x1 of the drawing
                                                        on w x h metres; strokes with pen=gold become the text <id>-gold, and so on (bandSheet's `under`)
   draw.py check out.draw ink.npy sheet.png --box x0 x1 share of ink within 3 % of the height, both ways, and the two laid over each other
 """
-import re, sys
+import math, re, sys
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, map_coordinates
@@ -21,9 +21,10 @@ from shapely.ops import unary_union
 
 NIB = np.radians(57)                         # the nib's edge leans like "\" (57 degrees under the level line)
 LEVEL = .47                                  # where the edge of the photo's ink is taken, between ground (0) and letter (1)
-SMALL = ('fatha', 'kasra', 'damma', 'tanwin', 'shadda', 'sukun', 'hamza', 'hook', 'hah', 'alef-small', 'v', 'madda', 'dagger', 'drop', 'ring', 'seen-small', 'sad-small', 'ayn-small', 'meem-small', 'heh-small')
+SMALL = ('fatha', 'kasra', 'damma', 'tanwin', 'shadda', 'sukun', 'hamza', 'hook', 'hah', 'alef-small', 'v', 'madda', 'dagger', 'drop', 'ring', 'seen-small', 'sad-small', 'ayn-small', 'meem-small', 'heh-small', 'kaf-small', 'ra-small')
 base_of = lambda s: 12 if 'pen=gold' in s['opt'] else 9 if s['name'] == 'stem' else 17 if s['name'] == 'leaf' else 18 if small(s['name']) else 30      # the pen where nothing else is said
 ROUND = ('drop', 'ring', 'v', 'hook', 'hah-v', 'damma', 'bud')      # small marks whose ends are round
+GROUND = ('stem', 'leaf', 'bud')            # what lies behind the letters: there each stroke stands alone
 ISDOT = lambda n: n.split('(')[0] in ('dot', 'dots')
 small = lambda n: n.startswith(SMALL)
 
@@ -149,14 +150,23 @@ def head(P, kind):                           # the head of an upright: the pen s
 def leaf(P, barb=True):                      # the head of a short stroke: a point that swells on the left and has its barb on the right
     Q = curve(P, 2.0); N = normals(Q); at = lambda d, e: tuple(Q[min(int(d / 2), len(Q) - 1), :2] + N[min(int(d / 2), len(Q) - 1)] * e); h = Q[min(23, len(Q) - 1), 2] / 2
     return Polygon([at(0, 1.5), at(10, h * .62), at(28, h + 2.5), at(48, h), at(48, -h), at(40, -h + .5), at(35, -h - (2.5 if barb else 0)), at(12, -h * .55), at(0, -2.5)]).buffer(0).buffer(1.2, 4)
-def dot(x, y, r=21): a = np.array; q = [a((-.05, -1.04)), a((1.02, -.13)), a((.16, 1.04)), a((-1.02, .16))]; return Polygon([(x + v[0] * (r - 2), y + v[1] * (r - 2)) for v in q]).buffer(2, 6)
+def luck(x, y, n):                           # n numbers from -1 to 1 that belong to this place: no two dots or marks are quite alike, and every bake gives the same
+    return [2 * ((math.sin(round(x / 24) * 12.9898 + round(y / 24) * 78.233 + i * 37.719) * 43758.5453) % 1) - 1 for i in range(n)]
+def dot(x, y, r=21):                         # a square set on its point by a broad pen and cut out of tile: rounded corners, sides a little full, never twice the same
+    t = luck(x, y, 7); r *= 1 + .05 * t[0]; c, n = math.cos(.09 * t[1]), math.sin(.09 * t[1]); q = [(-.05 + .07 * t[2], -1.02), (.99, -.12 + .08 * t[3]), (.14 + .07 * t[4], 1.02), (-.99, .15 + .08 * t[5])]; P = []
+    for (a, b), (e, f) in zip(q, q[1:] + q[:1]): P += [(a, b), ((a + e) / 2 * (1.09 + .03 * t[6]), (b + f) / 2 * 1.09)]
+    return Polygon([(x + (a * c - b * n) * (r - 4.5), y + (a * n + b * c) * (r - 4.5)) for a, b in P]).buffer(4.5, 8)
+def alive(g, s):                             # a small mark leans, stretches and swells a little of its own, as cut by hand
+    from shapely import affinity
+    if g.is_empty: return g
+    o = g.centroid; t = luck(o.x, o.y, 4); return affinity.rotate(affinity.scale(g, 1 + .07 * t[0], 1 + .07 * t[1], origin=o), 7 * t[2], origin=o).buffer(.9 * t[3], 6)
 def shape(s):
     if ISDOT(s['name']): return unary_union([dot(*q[:3]) if len(q) > 2 else dot(*q[:2]) for p in s['parts'] for q in p])
     if 'area' in s['opt']: return unary_union([Polygon([q[:2] for q in p]).buffer(-1).buffer(2, 6) for p in s['parts']])
     base = base_of(s); out = []; ALL = [[[*q[:2], q[2] if len(q) > 2 else base] for q in p] for p in s['parts']]
-    near = [] if small(s['name']) else [[[*q[:2], q[2] if len(q) > 2 else base_of(o)] for q in p] for o in s.get('word', []) if o is not s and not small(o['name']) and not ISDOT(o['name']) and 'area' not in o['opt'] for p in o['parts']]
+    near = [] if small(s['name']) or s['name'] in GROUND else [[[*q[:2], q[2] if len(q) > 2 else base_of(o)] for q in p] for o in s.get('word', []) if o is not s and not small(o['name']) and not ISDOT(o['name']) and 'area' not in o['opt'] for p in o['parts']]
     for k, P in enumerate(ALL):
-        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (True, True) if 'pen=gold' in s['opt'] else free; kind = 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
+        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (False, False) if 'melt' in s['opt'] else (True, True) if 'pen=gold' in s['opt'] else free; kind = 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
         if k == 0 and kind and P[0][1] < P[-1][1]:
             Q = curve(P, 4.0)
             if kind in ('leaf', 'tip'): out += [sweep(Q[min(9, len(Q) // 3):], 2.0, (False, free[1])), leaf(P, kind == 'leaf')]; continue
@@ -181,6 +191,12 @@ def tucked(P, others, headed):               # where a stroke begins or ends ins
             free[m] = False; corner = min(min(np.hypot(*(c[0, :2] - Q[end, :2])), np.hypot(*(c[-1, :2] - Q[end, :2]))) for c in C) <= 14; k = min(5, n / 3); free[m] = None if corner else False
             if not corner: Q[:, 2] *= 1 - .25 * np.clip(1 - np.abs(np.arange(n) - end) / k, 0, 1)      # (end on end: a corner, kept full)
     return Q.tolist(), free
+def pieces(W):                               # what is laid down for a word: pen, outline. `melt`: strokes of an ornament that run into each other, their corners filled and rounded
+    pen = lambda s: next((o[4:] for o in s['opt'] if o.startswith('pen=')), 'ivory'); melt = {}
+    for s in W['strokes']:
+        if 'melt' in s['opt']: melt.setdefault(pen(s), []).append(shape(s)); continue
+        g = shape(s); yield pen(s), alive(g, s) if s['name'].split('-')[0] in ('drop', 'ring', 'v', 'hook', 'bud') else g
+    for p, g in melt.items(): yield from ((p, q) for q in (lambda u: getattr(u, 'geoms', [u]))(unary_union(g).buffer(3, 8).buffer(-5.5, 8).buffer(2.5, 8)))
 def rings(g): return [[list(p.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in p.interiors if Polygon(r).area > 12] for p in getattr(g, 'geoms', [g]) if not p.is_empty and p.area > 12]
 
 def bake(out, jobs):                         # jobs: name, [drawings], x0, x1, metres broad, metres high; every pen of a drawing is a text of its own: <name>, <name>-<pen>
@@ -190,13 +206,13 @@ def bake(out, jobs):                         # jobs: name, [drawings], x0, x1, m
         words = [W for f in files for W in read(f)]; pens = ['ivory'] + sorted({o[4:] for W in words for s in W['strokes'] for o in s['opt'] if o.startswith('pen=')} - {'ivory'}); y1 = 1000
         g = {q: [] for q in pens}; k = [w / (b - a) * 1e6, h / y1 * 1e6]
         for W in words:
-            for s in W['strokes']:
-                G = shape(s)
+            for q, G in pieces(W):
+                if G.is_empty: continue
                 if G.bounds[0] < a or G.bounds[2] > b: G = G.intersection(box(a, -60, b, 1060))      # a stretch of a band ends at its frame
                 if G.is_empty: continue
-                G = G.simplify(.45)
+                G = G.simplify(.45 if q in ('ivory', 'gold') else 1)
                 if G.bounds[2] < a or G.bounds[0] > b: continue
-                q = next((o[4:] for o in s['opt'] if o.startswith('pen=')), 'ivory'); ox, oy = round(G.bounds[0]), round(G.bounds[1]); t = lambda v: f'{v:.1f}'.rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < .05 else f'{v:.1f}'.rstrip('0').rstrip('.')
+                ox, oy = round(G.bounds[0]), round(G.bounds[1]); t = (lambda v: f'{v:.1f}'.rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < .05 else f'{v:.1f}'.rstrip('0').rstrip('.')) if q in ('ivory', 'gold') else lambda v: str(int(round(v)))      # the ground, half hidden and pale, in whole units
                 f = ';'.join('/'.join(' '.join(f'{t(x - ox)} {t(oy - y)}' for x, y in r) for r in p) for p in rings(G))
                 if f not in seen: seen[f] = len(FORMS); FORMS.append(f)
                 g[q] += [seen[f], ox - a, y1 - oy]
@@ -209,10 +225,9 @@ def raster(words, x0, x1, k=1, pen='ivory', m=0):
     from PIL import Image, ImageDraw
     im = Image.new('L', (int((x1 - x0) * k * 3), int((1000 + 2 * m) * k * 3))); D = ImageDraw.Draw(im)
     for W in words:
-        for s in W['strokes']:
-            if next((o[4:] for o in s['opt'] if o.startswith('pen=')), 'ivory') != pen: continue
-            one = Image.new('L', im.size) if False else None
-            for p in rings(shape(s)):
+        for q, G in pieces(W):
+            if q != pen: continue
+            for p in rings(G):
                 P = [[((x - x0) * k * 3, (y + m) * k * 3) for x, y in r] for r in p]
                 if len(P) == 1: D.polygon(P[0], fill=255)
                 else:

@@ -8,7 +8,7 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 | Thuluth, one line; two or three levels | ready | `thuluth.js`, `bake/hand.py`, `stack.py` | Layla Thuluth 2.0 (OFL), strokes broadened, tall strokes drawn up |
 | Thuluth, every piece where the original has it (layout table), interlaced rows, the last yeh turned back into a long line | ready | `laid.js`, `bake/table.py` | the same |
 | Thuluth as dense as the old tile bands (`dense`) | ready | `dense.js`, `bake/table.py`, `near.py`, `share.py` | the same |
-| **Thuluth drawn after the original**, stroke by stroke: no font | ready | `drawn.js`, `drawn/*.draw`, `bake/draw.py`, `trace.py` | the original itself, read off the photo; our own nib |
+| **Thuluth drawn after the original**, stroke by stroke: no font | ready | `drawn.js`, `drawn/*.draw`, `bake/draw.py`, `trace.py`, `ground.py`, `take.py` | the original itself, read off the photo; our own nib |
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
 | Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
@@ -138,12 +138,36 @@ recent writer's work gets strokes of our own. Note the age and its source in NOT
 3. **Fit.** `draw.py fit a.draw ink.npy b.draw --m 60 [--level .53]`: each line moves to the middle of the ink (16 units at most) and takes its breadth, thick and thin; it stays a calm curve. A higher level, a slimmer pen.
 4. **Measure.** `draw.py check b.draw ink.npy overlay.png --m 60 --box 1300 6090`: share of the photo's ink within 3 % of the height of ours, and the reverse. Ours: 0.99 / 1.00 on both bands, 0.97 / 0.99 within
    0.5 %. It proves the places, not the beauty: a band with 0.99 still got 6 of 10 from a blind judge for lumpy edges and blunt tails. Look at it enlarged (`trace.py grid ... --over b.draw`).
-5. **The ground.** Subtract the letters, keep what both photos show, draw stems, leaves and buds the same way (`pen=teal`), fit them to that map, look for what is still missing and draw that. Loose leaves are seen at once: stems run on behind the letters.
+5. **The ground.** Loose leaves are seen at once; what the photo shows is a dense, fine web that half sinks into the ground. Make a map of it: letters taken out, each photo evened out and laid over the
+   letters (two photos of different days agree at 0.71 on it, so it is no noise), 1000 rows, a column a unit, 0..1, as .npy. `ground.py grow map.npy letters.draw vine.draw x0 x1 --count 27` lays our own
+   stems and leaves where the map has most of them and ties them into one plant behind the letters: 14 m in 2 minutes. It writes three pens, `blue` (stems, faint leaves), `teal`, `pale`. A short piece can
+   still be noted by hand and joined with `ground.py notes.draw vine.draw`.
 6. **Check, judge, read.** `node tools/check-texts.mjs`; a fresh worker scores photo beside ours, same size and light (8 or more); another one, not told the text, reads it. Judges differ by a point or more on the same picture: take two.
-   Last scores here: Verse of Light 7 and 8, minaret 7.5 and 8; still blamed: the ground (5 of 10), the gold crest, dots like cut diamonds, small marks too much alike. What they miss is looked up on the photo: the original
-   leaves out many signs, and it stays as it is.
-7. **Bake.** `draw.py bake lines.js nur=b.draw+vine.draw:1310:6110:3.264:0.68` (from x to x, metres broad and high); strokes with `pen=teal` become the text `nur-teal`. Draw it: `bandSheet(T, 'nur', { pad: 0, under: [['nur-teal', '#4f8a86']], ... })`.
+   Last scores here (two judges, 23 Dec 2026): Verse of Light whole 7.5 and 8 (6 the day before the ground was grown), layout 9.5, letters 8.5, ground 5 and 6; west minaret 7 and 7.5; east minaret 6 and 6.5 with
+   a wrong crest, since redrawn after its own photo. Still blamed: leaves too crisp and even, contours a little angular where the photo is weak (east), dots like cut diamonds. What a judge or reader misses is looked up
+   on the photo: the original leaves out many signs and some dots (the ya of شرقية), and it stays as it is.
+7. **Bake.** `draw.py bake lines.js nur=b.draw+vine.draw:1310:6110:3.264:0.68` (from x to x, metres broad and high); strokes with `pen=teal` become the text `nur-teal`. Draw it: `bandSheet(T, 'nur', { pad: 0, under: [['nur-blue', '#2b4059'], ['nur-teal', '#416377'], ['nur-pale', '#668d99']], ... })`.
 Time, measured on 23 Dec 2026: about 4 minutes a metre for reading off and fitting, 7 with ground, mending and blind tests. A letter met before in the same hand may be copied and bent to its new place.
+8. **What no photo shows** is taken from letters drawn before in the same hand (`bake/take.py`, below), never from a font, and named in NOTES.md with its place.
+
+### Bands drawn, ready for a scene
+```js
+const nur = inscription(ctx, { ...NUR, from: () => import('../../lib/script/drawn/nur-whole.js'), width: 13.874, height: 0.68 });                                     // NUR, ZALZALA: colours, from drawn.js
+const west = inscription(ctx, { ...ZALZALA, from: () => import('../../lib/script/drawn/zalzala-west.js'), width: 7.9, height: 0.95, radius: 7.9 / 2 / Math.PI });       // round the shaft
+```
+| Band | File (`drawn/`) | Text, pens under it | Metres | After the photo | Our own arrangement |
+|---|---|---|---|---|---|
+| Verse of Light, front, Shiraz (with «قال الله تبارك وتعالى» before and «صدق الله العلي العظيم» after it) | `nur-whole.js` | `nur`: blue, teal, pale | 13.874 x 0.68 | every letter and sign; 99 % within 3 % of the height, both ways | the leaves' exact shapes; the signature is left out |
+| Sura 99, west minaret | `zalzala-west.js` | `zalzala`: gold | 7.9 x 0.95, the whole round | x 0.338 to 0.716 of the round from the left («ليروا» to «أخرجت», 99:6 back to 99:2) | the rest; the gold crest beyond its first quarter |
+| Sura 99, east minaret | `zalzala-east.js` | the same | the same | 0.183 to 0.462 («خيرا» to «يومئذ», 99:7 back to 99:6) and 0.558 to 0.859 («أخبارها» to «زلزالها», 99:4 back to 99:1; this photo is smeared: middle lines from it, breadths by the pen's rule) | the rest |
+
+A round's left end is its right end: it closes. Which way each minaret looks: the middle of the west drawing's photo (0.53) faces the camera of c2015-minaret, of the east one (0.32) that of c2015-masjed.
+
+### The store
+`python3 src/lib/script/bake/take.py list` prints every letter drawn so far, how often in which band, and where; `take.py show ح out.png` puts all drawings of one letter side by side. `take.put()` takes a letter or
+a word to a new place, moves, stretches and bends it a little, so that no two are the same (its head explains it). Now in it, all thuluth jali on tile, Shiraz, age not known:
+`nur` (two and three levels, 0.68 m, slim even pen) 56 words, 29 letters of the alphabet in their joined forms; `zalzala-west` and `zalzala-east` (two levels, 0.95 m, a broader pen, uprights to the edge) 40 words each.
+A new hand or period: draw a band of it, put its `.draw` beside these with place and age in its first line, add a row here.
 
 ## Fidelity
 Endowed places: see above. Elsewhere: old works (the calligrapher dead for more than 70 years) are drawn after the original itself; a living or recent one's text, layout, size and colour are
@@ -165,6 +189,8 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-23, sixth version: the whole Verse of Light and both minarets' sura 99; ground grown after the photos in three blues (`ground.py grow`; the pens `nur-teal` and `nur-rust` of the stretch became `nur-blue`, `-teal`,
+  `-pale`); dots cut like tile and small marks each a little different; the store (`take.py`). `zalzala.draw` is now `zalzala-west.draw`.
 - 2026-12-23, fifth version: `inscription()`, `bake/pack.py`, `light/`: letters as corners and curves, drawn from distance fields; carved and raised looks. `drawn.js` uses it. Every older call works as before.
 - 2026-12-23, fourth version: letters drawn after the original (`draw.py`, `trace.py`, `drawn.js`), `under` in `bandSheet` (drawings behind the letters), `check-texts.mjs` reads drawings too. Older texts and calls unchanged.
 - 2026-12-23, third version: `dense`, `cross`, `near`, `kaf`, `big`, `flat`, `full`, `stay`; `share.py`; `<text>+signs.png`; scaled gap signs no longer fail when a layout comes from the cache.
