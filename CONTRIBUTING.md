@@ -5,8 +5,8 @@ everything else about a place in `places/<id>/` (see [places/README.md](places/R
 (CC0): by contributing you agree to release your contribution under the same terms.
 
 ## Hard rules
-- **No names of people or companies** anywhere: code, comments, commit messages, README and `places/` files. Photo
-  authors appear only in the licence column of `SOURCES.md`. No e-mails, no machine paths.
+- **No company names, logos, e-mails or machine paths** (names of people are fine since 23 Dec 2026, in real texts of a place, in descriptions and in sources): code, comments, commit messages, README and `places/` files.
+  Photo authors go into the licence column of `SOURCES.md`.
 - **Never commit photos** or textures taken from them. Reference photos are for looking only; they live in
   `places/<id>/refs/`, which git ignores. Everything in a scene is modelled or generated in code.
 - **Replicate reality**: the real shapes, proportions, layout, colours and textures of the place, as a photo from that
@@ -80,7 +80,7 @@ entry names the review file.
 - One place per pull request where possible; title `<id>: what changed`.
 - Fill in the checklist in the template. Attach day and night frames, desktop and phone (screenshots of the scene, not
   reference photos).
-- Commit messages say what changed in the scene, with no names.
+- Commit messages say what changed in the scene.
 - The site is published from `main` by `.github/workflows/pages.yml` about a minute after a merge.
 
 ## Work tools

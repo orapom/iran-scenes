@@ -37,7 +37,7 @@ NEVER put a photo, or a texture taken from one, in the scene code. Everything is
   src/engine.js, src/sky.js, src/tex.js, src/bird.js, src/view.js, src/places.js, src/lib/, tools/, site/, README.md or
   another scene's files (exception stated in your task, if any). If a shared helper in src/lib/ needs to improve, say so
   in your log; do not copy it into your folder.
-- No personal names, company names, e-mails or logos anywhere (code, comments, logs, places/ files); photo authors only
+- No company names, e-mails, logos or machine paths anywhere; names of people are fine since 23 Dec 2026 (real texts of the place as they are) (code, comments, logs, places/ files); photo authors
   in the licence column of SOURCES.md.
 - Do NOT git commit or push. The orchestrator commits.
 - The sun (day) / moon (night) stay high in the sky as real bodies behind mountains: set `sky: { ndc: [x, y] }`

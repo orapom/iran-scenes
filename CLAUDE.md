@@ -7,7 +7,8 @@ shared flock and moon. The map page links them. Public domain, published on GitH
 `.github/workflows/pages.yml`.
 
 ## Rules
-- No names of people or companies anywhere (code, comments, commits, README). Commit as the repo's anonymous identity
+- Names of people may be used (owner, 23 Dec 2026: "the no person name rule is not needed, drop it fully"): real texts of a place are shown as they are, and scholars, excavators, architects,
+  calligraphers and historical people are named in texts and sources. Still never: names of companies and logos, e-mails, machine paths, and the owner's own name or address. Commit as the repo's anonymous identity
   (`git config user.name` / `user.email` are set in this clone; never change them).
 - Never ship photos or copyrighted textures. Reference photos are for looking only: search broadly (image search, Flickr,
   travel sites, Street View, drone videos, Wikipedia); the Commons category in `places.js` → `ref` is just one source.

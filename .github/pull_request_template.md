@@ -10,7 +10,7 @@ Day and night, desktop (1280×800) and phone (375×812). Screenshots of the scen
 
 ### Checklist
 - [ ] Only `src/scenes/<id>.js`, `src/scenes/<id>/` and `places/<id>/` changed (or the other files are named above with the reason)
-- [ ] No names of people or companies, no e-mails, no machine paths in code, comments, commits or `places/` files
+- [ ] No company names, no e-mails, no machine paths in code, comments, commits or `places/` files
 - [ ] No photos or textures from photos committed; new reference images are listed in `places/<id>/SOURCES.md` (URLs recorded when saved)
 - [ ] New measured facts and inscriptions are in `places/<id>/NOTES.md` with their sources; no invented text
 - [ ] Checked by day and by night (and each era, if any), on desktop and on phone, also at device pixel ratio 1

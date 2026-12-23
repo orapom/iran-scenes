@@ -42,8 +42,8 @@ would show them. Detail and realism are the point. Look at the reference photos 
 
 **Hard rules** (all binding; see CLAUDE.md and [CONTRIBUTING.md](../CONTRIBUTING.md)):
 
-- **No names of people or companies** anywhere: code, comments, commit messages, READMEs, `places/` files, logs. No
-  e-mails, no machine paths. Photo authors appear only in the licence column of `SOURCES.md`. Commit only as the
+- **No company names, logos, e-mails or machine paths** (names of people are fine since 23 Dec 2026: show the real texts of a place as they are, name scholars, builders and historical people): code, comments, commit messages, READMEs, `places/` files, logs. Photo
+  authors go into the licence column of `SOURCES.md`. Commit only as the
   repo's anonymous identity (`git config user.name` / `user.email` are set in the clone; never change them). Commits
   carry no co-author trailer.
 - **No photos in the repo, ever.** Reference photos are for looking only. They live in `places/<id>/refs/`, which git
@@ -724,7 +724,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] Day and night, desktop and phone, DPR 1: `shot.mjs` frames looked at.
 - [ ] Console clean; frame under ~6 ms (M3 Pro 2560×1600) in the set view and reachable views; start-up under 1.5 s.
 - [ ] At least as good as what is live.
-- [ ] No names of people or companies, no e-mails, no machine paths, no photos or photo-derived textures.
+- [ ] No company names, no e-mails, no machine paths, no photos or photo-derived textures.
 - [ ] Persian and English names; Bu Musa and the Caspian named right; inscriptions only with sources.
 - [ ] Any shared library it needs is published or named on the publish line.
 - [ ] `node tools/check-places.mjs <id>` passes; the CHANGELOG entry goes in the same commit.

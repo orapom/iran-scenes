@@ -69,7 +69,7 @@ For each batch:
    another pass until it really looks like the place (shapes, colours, placement, textures). Then add them to LOADERS
    in src/view.js, set `built: true` in src/places.js, update the README table, run `npm run build`, check the map
    and every new page in the browser (day, night, desktop, phone, no console errors).
-4. Commit (the clone's anonymous identity, no names of people or companies) and push to main; check the live page at
+4. Commit (the clone's anonymous identity, no company names) and push to main; check the live page at
    https://orapom.github.io/iran-scenes/<id>/ loads after the Pages workflow finishes.
 Then start the next batch. Keep going until every province is built or you run out of usage; commit after each
 batch so nothing is lost.

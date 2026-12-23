@@ -1,6 +1,6 @@
 # «نام فارسی» — English name
 
-<!-- Copy this folder to places/<id>/ and fill every section. Names of people and companies never appear here. -->
+<!-- Copy this folder to places/<id>/ and fill every section. Names of people are fine; company names, e-mails and machine paths never appear here. -->
 
 - **Persian / English:** «…» / …  (as in `src/places.js`)
 - **Province / country:** …
