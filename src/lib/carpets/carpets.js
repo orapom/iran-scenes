@@ -1,0 +1,54 @@
+// ONE CALL for carpets on a floor (README.md):
+//   const halls = carpets(ctx, { design: 'fish-hall', rows: { x0: -9, x1: 9, z0: -30, z1: -8 } });   scene.add(halls);             // wall to wall, edge to edge
+//   const rug = carpets(ctx, { design: 'qashqai', at: [[2.1, 0.0, -4.5, 12]] });                      // x, floor's height, z, degrees; several places are one draw call
+import { BufferAttribute, BufferGeometry, Color, DataTexture, Group, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RGBAFormat, SRGBColorSpace, UnsignedByteType, DoubleSide } from 'three';
+import { carpetSurface } from './surface.js';
+import { later } from '../ready.js';
+// how each is made. edge: the bound sides (metres broad, colours); fringe: ends of the warp (metres long); thick; abrash: how unevenly the wool was dyed; mean: its colour until it is drawn
+export const DESIGNS = {
+  'fish-hall': { from: () => import('./designs/fish-hall.js'), size: [2.5, 3.5], knots: [2100, 2800], quarter: true, thick: 0.011, edge: [0.058, '#26272b', '#33363d'], tape: true, abrash: 0.03, lay: 0.6, relief: 0.8, mean: '#a48d6c', wave: 0.9 },
+  'mahi-tabriz': { from: () => import('./designs/mahi-tabriz.js'), size: [1.45, 2.05], knots: [1036, 1464], quarter: true, thick: 0.009, edge: [0.009, '#5e1a20', '#6d2026'], fringe: [0.055, '#d8cdb0'], abrash: 0.18, lay: 1, relief: 0.9, mean: '#6b5a47', wave: 0.8 },
+  qashqai: { from: () => import('./designs/qashqai.js'), size: [1.55, 2.57], knots: [480, 800], quarter: false, thick: 0.013, edge: [0.013, '#3a1519', '#8a2b30'], fringe: [0.075, '#c2b299', '#7a6456'], abrash: 0.75, lay: 1.15, relief: 1.1, mean: '#5e2228', wave: 1.7 },
+};
+const CHARTS = new Map();   // one texture a design and size, for all scenes' carpets of that kind
+function chart(id, D, q, ctx) {
+  const k = `${id}@${q}`; if (CHARTS.has(k)) return CHARTS.get(k);
+  const t = new DataTexture(new Uint8Array([...new Color(D.mean).convertLinearToSRGB().toArray().map((v) => v * 255), 255]), 1, 1, RGBAFormat, UnsignedByteType); t.colorSpace = SRGBColorSpace; t.needsUpdate = true;
+  const E = { map: { value: t }, users: [], ready: null }; CHARTS.set(k, E);
+  E.ready = later((async () => { const M = await D.from(), it = M.steps(q); let r, t0 = performance.now(), big = 0; do { const a = performance.now(); r = it.next(); big = Math.max(big, performance.now() - a); if (performance.now() - t0 > 5) { await new Promise((f) => setTimeout(f, 0)); t0 = performance.now(); } } while (!r.done);
+    const c = r.value; await new Promise((f) => setTimeout(f, 0)); const n = new DataTexture(c.rgba(), c.w, c.h, RGBAFormat, UnsignedByteType); n.colorSpace = SRGBColorSpace; n.minFilter = LinearMipmapLinearFilter; n.magFilter = LinearFilter; n.generateMipmaps = true; n.anisotropy = Math.min(8, ctx.renderer?.capabilities.getMaxAnisotropy?.() ?? 1); n.needsUpdate = true;
+    E.map.value = n; for (const f of E.users) f(n); t.dispose(); E.longest = big; return E; })(), 'carpets'); return E;
+}
+// the body: its top slightly wavy, its rim rounded down to the floor
+function body([W, L], D, seed) {
+  const b = D.edge[0], T = D.thick, nx = Math.max(6, Math.round(W * 5)), nz = Math.max(8, Math.round(L * 5)), xs = [], zs = [], P = [], N = [], U = [], H = [], I = []; const line = (A, S, n) => { A.push([-b, 0, 1], [-b, T * 0.55, 0.35], [-b + Math.min(b, 0.006), T, 0]); for (let i = 0; i <= n; i++) A.push([i / n * S, T, 0]); A.push([S + b - Math.min(b, 0.006), T, 0], [S + b, T * 0.55, 0.35], [S + b, 0, 1]); }; line(xs, W, nx); line(zs, L, nz);
+  const wave = (x, z) => D.wave * 0.0016 * (Math.sin(x * 3.1 + seed + Math.sin(z * 2.3)) + Math.sin(z * 4.3 + seed * 1.7 + x)), bow = (s, S) => D.wave * 0.004 * (Math.sin(s / S * 7 + seed) + 0.8 * Math.sin(s * 5.3 + seed * 2.1));
+  for (const [z, hz, dz] of zs) for (const [x, hx, dx] of xs) { const h = Math.min(hx, hz), d = Math.max(dx, dz), ex = Math.abs(x / W - 0.5) * 2, ez = Math.abs(z / L - 0.5) * 2; P.push(x - W / 2 + bow(z, L) * ex ** 6, h > 0 ? h + Math.max(0, wave(x, z) + 0.0016) * (h / T) : 0, z - L / 2 + bow(x, W) * ez ** 6); const o = d > 0.3 ? 1.2 : 0; N.push(...((v) => { const l = Math.hypot(...v); return v.map((q) => q / l); })([x < 0 ? -o * (dx > 0.3) : x > W ? o * (dx > 0.3) : 0, 1, z < 0 ? -o * (dz > 0.3) : z > L ? o * (dz > 0.3) : 0])); U.push(x, z); H.push(d, 0); }
+  const n = xs.length; for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  return geo(P, N, U, H, I);
+}
+const geo = (P, N, U, H, I) => { const g = new BufferGeometry(); for (const [k, v, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['cpEdge', H, 2]]) g.setAttribute(k, new BufferAttribute(new Float32Array(v), s)); g.setIndex(I); return g; };
+// the warp's ends: a strip of threads, in small knotted bunches, each lying its own way
+function fringe([W, L], D) {
+  const P = [], N = [], U = [], H = [], I = [], l = D.fringe[0]; for (const s of [-1, 1]) { const n = 24, o = P.length / 3; for (let i = 0; i <= n; i++) for (const [d, y] of [[-0.004, D.thick * 0.5], [l * 0.25, 0.004], [l, 0.002]]) { P.push((i / n - 0.5) * W, y, s * (L / 2 + D.edge[0] * 0.6 + d)); N.push(0, 1, 0); U.push(i / n * W + (s > 0 ? 5 : 0), Math.max(0, d) / l); H.push(0, 0); } for (let i = 0; i < n; i++) for (const r of [0, 1]) { const a = o + i * 3 + r; s > 0 ? I.push(a, a + 1, a + 3, a + 3, a + 1, a + 4) : I.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } } return geo(P, N, U, H, I);
+}
+const FRINGE = `{ float al = vFr.x, d = vFr.y, F = length(vec2(dFdx(al), dFdy(al))), a = 0.0; vec3 c = vec3(0.0); float far = smoothstep(0.0026, 0.0075, F), far2 = smoothstep(0.0005, 0.0018, F);
+  for (int k = 0; k < 4; k++) { float K = float(k), b = floor((al + K * 0.0031) / 0.0093), h = frH(b + K * 17.0), x = fract((al + K * 0.0031) / 0.0093) - 0.5 + (h - 0.5) * 2.6 * d * d + 0.5 * sin(d * (5.0 + 5.0 * h) + h * 40.0) * d, w = mix(0.30, 0.56, d) * (0.75 + 0.6 * h), end = 0.62 + 0.38 * frH(b * 1.7 + K); float th = 0.55 + 0.45 * sin(x * 60.0 + d * 22.0 + h * 9.0), q = (1.0 - smoothstep(w - max(0.1, F / 0.0093), w + 0.02, abs(x))) * (1.0 - smoothstep(end - 0.12, end, d)) * mix(1.0, smoothstep(0.15, 0.6, th), d * (1.0 - far2) * 0.8); c = mix(c, mix(frA, frB, step(0.70, frH(b * 3.1 + K))) * mix(0.62 + 0.5 * th, 0.86, far2) * (0.66 + 0.46 * h) * (0.8 + 0.25 * d), q); a = max(a, q); }
+  float n1 = frH(floor(al / 0.019)), n2 = frH(floor(al / 0.019) + 1.0), n = mix(n1, n2, smoothstep(0.0, 1.0, fract(al / 0.019))), m = (0.5 + 0.42 * n) * (1.0 - smoothstep(0.45 + 0.35 * n, 0.72 + 0.35 * n, d)); c = mix(c / max(a, 0.2), mix(frA, frB, 0.12 + 0.4 * (1.0 - n)), far); a = mix(a, m, far); if (a < 0.02) discard; diffuseColor = vec4(c, a); }`;
+function fringeMaterial(D, Kind) {
+  const m = new Kind({ transparent: true, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), a = new Color(D.fringe[1]), b = new Color(D.fringe[2] ?? D.fringe[1]);
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, { frA: { value: a }, frB: { value: b } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vFr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFr = uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFr; uniform vec3 frA, frB; float frH(float n) { return fract(sin(n * 12.9898) * 43758.5453); }').replace('#include <map_fragment>', FRINGE); }; m.customProgramCacheKey = () => 'carpet-fringe'; return m;
+}
+export function carpets(ctx, o) {
+  const D = { ...DESIGNS[o.design], ...(o.look ?? {}) }, G = new Group(), at = []; if (!D.from) throw new Error('carpets: no design ' + o.design); G.name = `carpets ${o.design}`; const [W, L] = D.size, fw = W + 2 * D.edge[0], fl = L + 2 * D.edge[0];
+  for (const [x, y, z, a = 0] of o.at ?? []) at.push([x, y, z, a, 1, 1]);
+  if (o.rows) { const R = o.rows, gap = R.gap ?? 0.006, turn = R.turn ?? 0, X = R.x1 - R.x0, Z = R.z1 - R.z0, [cw, cl] = turn % 180 ? [fl, fw] : [fw, fl], nx = R.nx ?? Math.max(1, Math.round((X + gap) / (cw + gap))), nz = R.nz ?? Math.max(1, Math.round((Z + gap) / (cl + gap))), px = X / nx, pz = Z / nz, fit = R.fit ?? true;   // as many as fit; `fit` stretches each by a few hundredths, so that the floor is covered
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { if (R.skip?.(i, j)) continue; const r = Math.sin(i * 12.7 + j * 78.2) * 43758.5, q = r - Math.floor(r); at.push([R.x0 + (i + 0.5) * px + (q - 0.5) * 0.004, (R.y ?? 0), R.z0 + (j + 0.5) * pz + (q * 7 % 1 - 0.5) * 0.004, turn + (q - 0.5) * 0.12, fit ? (px - gap) / cw : 1, fit ? (pz - gap) / cl : 1]); } }
+  const light = (o.phone ?? (ctx.MOBILE || (typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 500))) && !o.fine ? (D.quarter ? 0.5 : 1) : 1, E = chart(o.design, D, light, ctx), Kind = o.unlit ? MeshBasicMaterial : MeshStandardMaterial, dress = o.dress ?? ((m) => m), mat = o.material ?? new Kind(o.unlit ? {} : { roughness: 0.97, metalness: 0 });
+  carpetSurface(mat, { map: E.map.value, knots: D.knots, size: D.size, quarter: D.quarter, edge: D.edge[1], edge2: D.edge[2], abrash: D.abrash, lay: D.lay, relief: D.relief, wear: o.wear ?? 0.45, paths: o.paths, gleam: o.gleam, tape: D.tape ? D.edge[0] : 0 }); mat.userData.carpet.cpMap = E.map; dress(mat);
+  const M = new Matrix4(), S = new Matrix4(), put = (mesh, list) => { list.forEach(([x, y, z, a, sx, sz], i) => { const swap = Math.abs(a % 180) > 45 && Math.abs(a % 180) < 135; mesh.setMatrixAt(i, M.makeRotationY(a * Math.PI / 180).multiply(S.makeScale(swap ? sz : sx, 1, swap ? sx : sz)).setPosition(x, y, z)); }); mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); mesh.receiveShadow = true; mesh.castShadow = o.castShadow ?? false; G.add(mesh); };
+  const b = new InstancedMesh(body(D.size, D, at.length * 1.3), mat, at.length); b.name = 'carpet'; put(b, at);
+  if (o.rows && o.bed !== false) { const R = o.rows, g = new PlaneGeometry(R.x1 - R.x0 - 0.04, R.z1 - R.z0 - 0.04); g.rotateX(-Math.PI / 2); const m = new Mesh(g, dress(new Kind({ color: D.edge[1] }))); m.position.set((R.x0 + R.x1) / 2, (R.y ?? 0) + 0.003, (R.z0 + R.z1) / 2); m.receiveShadow = true; m.name = 'bed'; G.add(m); }   // the dark of the joints: else the floor shines through them as a dotted line from afar
+  if (D.fringe) { const f = new InstancedMesh(fringe(D.size, D), dress(fringeMaterial(D, Kind)), at.length); f.name = 'fringe'; f.userData.noCollide = true; put(f, at); f.renderOrder = 1; }
+  G.userData.ready = E.ready; G.userData.count = at.length; G.userData.size = [fw, fl, D.thick]; G.userData.dispose = () => G.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); }); return G;
+}
