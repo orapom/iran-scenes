@@ -19,7 +19,9 @@ export const TRENCH = [[1168, 731], [1150, 734], [1130, 736], [1114, 748], [1098
 export const FLOOR = UPPER.P;
 const BB = [Math.min(...FLOOR.map((p) => p[0])) - 5, Math.max(...FLOOR.map((p) => p[0])) + 5, Math.min(...FLOOR.map((p) => p[1])) - 5, Math.max(...FLOOR.map((p) => p[1])) + 5];
 
-const step = ({ P, steep }, x, z, w0, w1) => { if (!inside(P, x, z)) return 0; const e = nearest(P, x, z, true); if (e.t < steep) return smooth(0, w0, e.d); return smooth(0, w1, e.d); };
+// the rain has cut short side gullies into the banks: earth spurs stand out between them, uneven in width and length (on the aerial view; each one's place is invented)
+const spur = (t) => { const p = t / 15 + 0.55 * Math.sin(t * 0.071) + 0.3 * Math.sin(t * 0.19 + 2), v = Math.abs((p % 1 + 1) % 1 - 0.5) * 2; return (1 - (1 - v) ** 1.6) * (0.55 + 0.45 * Math.sin(Math.floor(p) * 2.4)); };
+const step = ({ P, steep }, x, z, w0, w1) => { if (!inside(P, x, z)) return 0; const e = nearest(P, x, z, true); if (e.t < steep) return smooth(0, w0, e.d - 8 * spur(e.t) * smooth(0, 12, e.t) * smooth(0, 12, steep - e.t)); return smooth(0, w1, e.d); };
 export function basin(x, z) {
   if (x < BB[0] || x > BB[1] || z < BB[2] || z > BB[3]) return 0;
   const u = step(UPPER, x, z, 7, 60); if (!u) return 0;

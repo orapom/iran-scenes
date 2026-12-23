@@ -152,8 +152,8 @@ some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at
 ## Remains
 <a id="remains"></a>
 Drawn on the excavation plan round the ziggurat, ±0.5 m, use not given: in the north-west court a strip 2 to 4 m wide along the temples' fronts, broken at the round altar, taken here for a raised brick walk
-(**inferred**); outside the ring wall on the south-west ten blocks of 1.3 to 2.8 × 1.3 to 4.4 m between thin lines (taken for the edges of low terraces) and a small house, a back wall of 16.6 m with three cross
-walls, turned by about 7°. No heights are given: piers 1.1 m, house 2.5 m, its front wall and two doors are **inferred**.
+(**inferred**), with a second, thin line beside it between z -35 and -12; outside the ring wall on the south-west twelve blocks of 1.3 to 2.8 × 1.3 to 4.4 m between thin lines (taken for the edges of low terraces) and a small house, a back wall of 16.6 m with three cross
+walls, turned by about 7°. A thin line at z 94.5, x 2 to 34 is left out: it may be a contour. No heights are given: piers 1.1 m, house 2.5 m, its front wall and two doors are **inferred**.
 
 ## Gully
 <a id="gully"></a>

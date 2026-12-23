@@ -56,6 +56,7 @@ export class Mason {
     const along = (o.along ?? (x1 - x0 > z1 - z0 ? 'x' : 'z')) === 'x', a = along ? x0 : z0, b = along ? x1 : z1, R = this.R, amp = o.amp ?? 0.25;
     const L = []; let s = a;
     while (s < b - 1e-3) { const w = Math.min(b - s, (o.piece ?? 1.1) * (0.5 + R())), e = b - s - w < 0.3 ? b : s + w; L.push([s, e, Math.max(y0 + 0.06, q((typeof top === 'function' ? top((s + e) / 2) : top) - amp * R() * R()))]); s = e; }
+    if (o.fray) { const S = (g, i) => { const [s0, s1, h] = L[i]; if (s1 - s0 < 0.7) return; const n = Math.min(3, Math.floor((s1 - s0) / 0.36)), c = []; let k = 1 + Math.floor(R() * 2.3); for (let j = 0; j < n; j++) { c.push([0.24 + R() * 0.2, Math.max(y0 + 0.06, h - k * COURSE)]); k -= R() < 0.7 ? 1 : 0; if (k < 1) break; } let u = g < 0 ? s0 : s1; const add = []; for (const [w, y] of c) { const v = u - g * w; if (g < 0 ? v > s1 - 0.2 : v < s0 + 0.2) break; add.push(g < 0 ? [u, v, y] : [v, u, y]); u = v; } if (g < 0) L.splice(i, 1, ...add, [u, s1, h]); else L.splice(i, 1, [s0, u, h], ...add.reverse()); }; S(1, L.length - 1); S(-1, 0); if (L.length > 6 && R() < 0.8) S(R() < 0.5 ? -1 : 1, 2 + Math.floor(R() * (L.length - 4))); }   // (`fray`: the ends have lost some courses, brick by brick: w39)
     L.forEach(([s0, s1, h], i) => {
       const lo = L[i - 1]?.[2] ?? -1e9, hi = L[i + 1]?.[2] ?? -1e9, ends = o.faces ?? 'EWSN', side = along ? ['W', 'E'] : ['N', 'S'];
       let F = 't'; for (const c of 'EWSN') if (ends.includes(c) && !side.includes(c)) F += c;

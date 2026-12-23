@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 20: a ground that holds at eye level, broken brick tops, age on the city's walls, spurs in the royal hollow
+- Both: the ground near the eye has single stones and crumbs of brick with their own light and shade, finer soil, and no dark streaks any more (r50, w36).
+- `today`: the ends of the ziggurat's brick bands and of the gate towers have lost courses, step by step (w39); washed clay leans against the plastered block at the head of the stair, and the crest falls in steps (r27).
+- `complete`: plastered walls show hand-laid lifts, rain streaks, hair cracks and a few fallen patches low down; stronger streaks on the ziggurat (inferred). No grass on floors in use.
+- Both: the bank of the royal hollow is cut by short side gullies with spurs between them (places invented).
+- Both: the second line and the northern 17 m of the walk in the north-west court, two more blocks, 6 m of terrace; the long walk moved 0.7 m north-west, the small house's cross walls 1 m shorter: all as the review measured on the plan.
+- Reviewed by: independent Opus review of pass 19 (`reviews/2026-12-23-opus-after-pass19.md`): findings 1, 2, 3, 5 and 7 done, 4 and 6 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU at 2560×1600 with other browsers running: least 7.3 ms in both eras, medians 13 to 15; above the 6 ms aimed at, to be measured again on a quiet machine.
+- Left: finding 8 (ruined temples like stacked blocks); the floor of the royal hollow; the temenos sides 1 to 2.5 m off the plan; repairs and variation on the complete ziggurat; the thick block on the temenos' south-east wall.
+
 ## 2026-12-23: pass 19: the head of the south-west stair, small remains round the ziggurat, feet of the complete walls
 - `today`: over the head of the south-west stair stands the smooth plastered block, highest of all, with the stepped brick block on its left, as in w39 and r27; the skyline from the south now agrees with r27.
 - Both: the strip in the north-west court (as a brick walk), ten piers, low terrace edges and a small house outside the ring wall on the south-west, after the plan; on the site map. Their use is inferred.

@@ -11,16 +11,16 @@ export const meta = {
   id: 'chogha-zanbil/remains', name: { fa: 'بازمانده‌های کوچک گرد زیگورات', en: 'Small remains round the ziggurat' }, kind: 'building-part', place: 'chogha-zanbil', made: 'code',
   size: { w: 100, d: 120, h: 2.6 }, sources: ['NOTES.md#remains'], budget: { tris: 9000 },
 };
-export const WALK = [[-61.9, -20, -60.4, -8], [-63.5, -8, -59.5, -2.2], [-63.4, 9.2, -59.5, 62]];   // (it stops at the round altar)
-export const PIERS = [[-36, 87, 2.8, 3], [-27.5, 83.8, 2.6, 1.3], [-26.3, 91.6, 2, 2], [-17.4, 87.4, 1.7, 3.6], [-11.2, 86, 1.4, 4], [-7.4, 89.4, 2.6, 4.4], [2.3, 87.8, 1.3, 3], [6.5, 84.8, 1.7, 1.7], [15.5, 87.9, 1.4, 2.2], [33.8, 81.6, 2.6, 2.4]];
-export const TERRACES = [[-61, 82.4, -34, 82.9], [-34, 88.7, -8, 89], [-24, 83.2, 30, 84.6]];
-export const HOUSE = { at: [-45, 94.6], deg: -7, back: [-8.6, -0.8, 8, 0.7], teeth: [-7.6, -1.6, 7.1], w: 2, d: 4.2 };
+export const WALK = [[-61.9, -37, -60.4, -8], [-59, -35, -57.7, -12], [-63.5, -8, -59.5, -2.2], [-64, 9.2, -60.3, 62]];   // (it stops at the round altar)
+export const PIERS = [[-36, 87, 2.8, 3], [-27.5, 83.8, 2.6, 1.3], [-26.3, 91.6, 2, 2], [-17.4, 87.4, 1.7, 3.6], [-11.2, 86, 1.4, 4], [-7.4, 89.4, 2.6, 4.4], [2.3, 87.8, 1.3, 3], [6.5, 84.8, 1.7, 1.7], [15.5, 87.9, 1.4, 2.2], [33.8, 81.6, 2.6, 2.4], [0.2, 84.6, 1.5, 1.5], [-37.6, 101.4, 3, 2.5]];
+export const TERRACES = [[-67, 82.4, -34, 82.9], [-34, 88.7, -8, 89], [-24, 83.2, 30, 84.6]];
+export const HOUSE = { at: [-45, 94.6], deg: -7, back: [-8.6, -0.8, 8, 0.7], teeth: [-7.6, -1.6, 7.1], w: 2, d: 3.2 };
 
 export function makeRemains(m, L, now) {
   for (const [x0, z0, x1, z1] of WALK) for (let z = z0; z < z1 - 0.1; z += (z1 - z0) / Math.round((z1 - z0) / 6)) {
     const e = Math.min(z1, z + (z1 - z0) / Math.round((z1 - z0) / 6)), h = now ? 0.10 + 0.05 * Math.sin(z * 1.7) : 0.16;
     m.box(x0 + 0.3, x1 - 0.3, -0.2, h, z, e, { faces: 't', mat: M.brick }); for (const x of [x0, x1 - 0.3]) m.box(x, x + 0.3, -0.2, h + (now ? 0.03 : 0.06), z, e, { faces: 'EWt', mat: M.brick }); }
-  m.box(-62, -59.5, -0.2, 0.14, 61.9, 62, { mat: M.brick });
+  m.box(-64, -60.3, -0.2, 0.14, 61.9, 62, { mat: M.brick });
   const f = (x, z) => L.level(x, z);
   for (const [x0, z0, x1, z1] of TERRACES) { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 6), deg = Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t, y = f(x, z), h = l / n / 2; m.at(x, z, deg); if (now) worn(m, [-h, -0.3, h, 0.3], { foot: y, base: y - 0.6, h: y + 0.28, step: 1.4 }); else m.box(-h, h, y - 0.6, y + 0.45, -0.3, 0.3, { mat: M.brick, foot: y }); m.back(); } }
   for (const [x, z, w, d] of PIERS) { const y = f(x, z); m.at(x, z, (x * 7) % 5); if (now) worn(m, [-w / 2, -d / 2, w / 2, d / 2], { cells: 1.3, foot: y, base: y - 0.6, h: y + 0.75, step: 0.6 }); else { m.box(-w / 2, w / 2, y - 0.6, y + 1.1, -d / 2, d / 2, { mat: M.plaster, foot: y }); m.box(-w / 2 - 0.07, w / 2 + 0.07, y + 1.1, y + 1.22, -d / 2 - 0.07, d / 2 + 0.07, { mat: M.brick, foot: y }); } m.back(); }

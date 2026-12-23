@@ -21,7 +21,7 @@ function facing(m, d, y0, top, s0, s1, o = {}) {
   const half = o.half ?? d, pr = o.proud ?? 0.42, t = o.t ?? 1.6, T = typeof top === 'function' ? top : () => top; let s = s1;
   while (s > s0 + 0.02) {
     const k = Math.floor((half - s + 1e-4) / (BAY / 2)), e = Math.max(s0, half - (k + 1) * BAY / 2), out = k % 2 === 0 ? pr : 0;
-    m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.12, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat }); s = e;
+    m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.12, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat, fray: e <= s0 + 0.02 || s >= s1 - 0.02 || m.R() < 0.3 }); s = e;
   }
 }
 const step = (...P) => (s) => { for (const [a, h] of P) if (s >= a) return h; return P[P.length - 1][1]; };   // tops from the largest s down
@@ -56,7 +56,7 @@ function gate(m, side) {
   const H = S1.tower, d = S1.half, sw = side === 'SW';
   // the towers, each of three set-backs, and the deep doorway between them, open to the sky
   for (const g of [-1, 1]) {
-    const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9 });
+    const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9, fray: true });
     B(1.1, 1.9, 41.6, d - 0.4, H - 0.3); B(1.9, 3.1, 44, d + 0.7, H); B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
     // flanking blocks of the outer steps, and the low benches beside them
     m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 2.33, { lamp: 0.5 }); m.box(Math.min(g * 3.15, g * 4.5), Math.max(g * 3.15, g * 4.5), 0, 0.98, PLINTH.half + 2.33, PLINTH.half + 3.45, { lamp: 0.5 });
@@ -71,7 +71,7 @@ function gate(m, side) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
     m.box(-2.5, 2.5, 16.6, 20.4, 26.3, 27.5, { faces: 'EWSt', ao: 0.85 }); m.box(-2, 1.75, 20.4, 23.4, 22.5, 27.4, { mat: M.plaster }); m.box(1.75, 5.7, 16.5, 23.65, 22.5, 27.62, { mat: M.plaster });   // the slot is closed behind the stair by brick; over it a smooth block of mud plaster in two faces stands against the sky (photos w39, r27)
-    m.rag(-7.3, -1.85, 14.5, 22.6, 26.5, 29.1, { along: 'x', piece: 1.6, amp: 0.2 }); m.rag(-9.4, -7.3, 14.5, 21.6, 26.5, 29.1, { along: 'x', piece: 0.7, amp: 0.5 });
+    m.rag(-7.3, -1.85, 14.5, 22.6, 26.5, 29.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 21.6, 26.5, 29.1, { along: 'x', piece: 0.7, amp: 0.5 });
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
   }
 }

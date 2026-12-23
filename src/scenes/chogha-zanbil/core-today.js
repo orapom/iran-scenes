@@ -45,7 +45,7 @@ export const CUTS = [
 // NOTES.md#today. [x, z, height, reach]
 const FORM = [[-4, 15, 24.0, 5], [3, 11, 21.6, 5], [-9, 6, 22.0, 5], [-15, -4, 24.7, 4.5], [-11, -11, 24.8, 5], [-3, -17, 24.7, 5], [6, -20, 23.7, 5], [15, -21, 22.2, 5], [23, -22, 19.9, 5], [27, -26, 17.2, 4], [0, -3, 19.4, 6], [9, -4, 18.8, 7], [17, -6, 19.0, 6], [16, 10, 18.4, 7], [25, 3, 17.0, 6], [22, 20, 16.4, 6], [-21, -2, 22.2, 4], [-25.5, -4, 20.8, 4], [-25.5, 9, 19.8, 5], [-25.5, -16, 19.2, 5], [-20, 14, 20.2, 5], [-25, 25, 17.0, 5], [-25, -25, 16.8, 5], [8, -29, 17.6, 4], [-8, -28, 17.8, 4.5], [22, -28, 16.8, 4], [4, 30, 16.0, 6], [33, -33, 14.4, 5], [33, 0, 14.6, 5], [33, 30, 14.4, 5], [0, -33.5, 14.6, 3], [-33, -33, 14, 5], [-33, 33, 14, 5]];
 const PEAKS = [[-15, -4], [-4, 15]];
-const CREST = [[-15, -4, 24.8], [-11, -11, 24.9], [-3, -17, 24.6], [6, -20, 23.9], [15, -21, 22.6], [23, -22, 20.6]];
+const CREST = [[-15, -4, 24.9], [-11, -11, 25.7], [-6, -15, 24.7], [3, -19, 24.5], [8, -20.5, 23.3], [15, -21, 22.9], [19, -21.5, 21.3], [23, -22, 20.4]];
 function mound(x, z) {
   let back = 0;
   let a0 = 0, b0 = 1e-9; for (const [px, pz, y, r] of FORM) { const d2 = ((x - px) ** 2 + (z - pz) ** 2) / (r * r), w = 1 / (d2 * d2 + 0.12); a0 += w * y; b0 += w; } let h = a0 / b0;
@@ -76,6 +76,7 @@ export function height(x, z) {
   if (d < 34) { const o = Math.max(smooth(23, 25, z) * smooth(14, 9, x), smooth(-25.5, -27, x), smooth(32.5, 34, d)); h = mix(mound(x, z), h, o); }
   // the stump of the upper temple: a steep block of mud wall standing over everything
   const jag = fbm2(n2, x * 0.22, z * 0.22, 2) * 0.35, slump = 24.2 - 2.9 * smooth(-1.2, 6.5, x) - 0.6 * smooth(12, 9, z) + fbm2(n1, x * 0.2, z * 0.2, 2) * 0.35; if (x > -1.5 && x < 9 && z > 7 && z < 21) h = Math.max(h, mix(h, slump, smooth(7, 11, z) * smooth(20.5, 15, z) * smooth(9, 5, x)));   // (its far shoulder has melted into the mound)
+  if (x > 3 && x < 17 && z > 16 && z < 30) h = Math.max(h, 22.9 - 0.62 * Math.max(0, x - 5.4) - 0.34 * Math.abs(z - 22.5) + jag * 1.6 + fbm2(n1, x * 0.6, z * 0.6, 2) * 0.4);   // washed clay leans against the plastered block (r27)
   const T = smooth(-9.4 + jag, -8.3 + jag, x) * smooth(1.2 + jag, -0.6 + jag, x) * smooth(9 + jag, 12, z) * smooth(22.3 + jag * 0.4, 21.7 + jag * 0.4, z);
   if (T > 0) h = Math.max(h, mix(h, 24.35 + fbm2(n1, x * 0.4, z * 0.4, 2) * 0.25, T));
   for (const c of CUTS) for (const k of c.side ? [c.side] : ['SW', 'SE', 'NE', 'NW']) {

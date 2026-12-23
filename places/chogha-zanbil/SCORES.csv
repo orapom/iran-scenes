@@ -295,3 +295,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T07:47,d121f30,17,after,tombs,complete,5.5,6,75,claude-opus-5-6,none,code,0,vault bricks flat and clean
 2026-12-23T07:47,d121f30,17,after,guardians,complete,6,5.5,90,claude-opus-5-6,none,code,0,griffin soft and toy-like
 2026-12-23T07:47,d121f30,17,after,people and camp,complete,5,5,80,claude-opus-5-6,none,code,0,mask faces and shell clothes
+2026-12-23T08:54,7048516,19,after,whole,today,6.5,7,85,claude-opus-5-6,none,code,0,ground breaks into streaks at eye level
+2026-12-23T08:54,7048516,19,after,ziggurat,today,6.5,7,95,claude-opus-5-6,none,code,0,brick tops too straight and mound crest too level
+2026-12-23T08:54,7048516,19,after,gates and stairs,today,7,7,95,claude-opus-5-6,none,code,0,tops of the towers too clean
+2026-12-23T08:54,7048516,19,after,ring wall and courts,today,6.5,6.5,85,claude-opus-5-6,none,code,0,second line and north end of the north-west court walk missing
+2026-12-23T08:54,7048516,19,after,temples,today,6,6.5,90,claude-opus-5-6,none,code,0,walls look like stacked blocks
+2026-12-23T08:54,7048516,19,after,temenos wall,today,6,6.5,80,claude-opus-5-6,none,code,0,sides 1 to 2.5 m off the plan
+2026-12-23T08:54,7048516,19,after,outer wall and royal quarter,today,5.5,6.5,80,claude-opus-5-6,none,code,0,hollow is a smooth tub
+2026-12-23T08:54,7048516,19,after,ground and plants,today,5,6,75,claude-opus-5-6,none,code,0,near ground speckled and streaked
+2026-12-23T08:54,7048516,19,after,night light,today,6,5.5,80,claude-opus-5-6,none,code,0,light not proven by any night photo
+2026-12-23T08:54,7048516,19,after,whole,complete,6,7,85,claude-opus-5-6,none,code,0,great walls clean and even
+2026-12-23T08:54,7048516,19,after,ziggurat,complete,6,7,95,claude-opus-5-6,none,code,0,one flat tone per stage from afar
+2026-12-23T08:54,7048516,19,after,gates and stairs,complete,6.5,6.5,95,claude-opus-5-6,none,code,0,glaze and steps without wear
+2026-12-23T08:54,7048516,19,after,ring wall and courts,complete,6,6.5,85,claude-opus-5-6,none,code,0,paving too even
+2026-12-23T08:54,7048516,19,after,temples,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,bare courts and grass on kept paving
+2026-12-23T08:54,7048516,19,after,temenos wall,complete,6,6.5,85,claude-opus-5-6,none,code,0,sides 1 to 2.5 m off the plan
+2026-12-23T08:54,7048516,19,after,outer wall and royal quarter,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,bare roofs and courts
+2026-12-23T08:54,7048516,19,after,ground and plants,complete,5,5.5,75,claude-opus-5-6,none,code,0,near ground speckled and streaked
+2026-12-23T08:54,7048516,19,after,night light,complete,6,6,90,claude-opus-5-6,none,code,0,light too even over the walls
+2026-12-23T08:54,7048516,19,after,interiors,complete,6,6,85,claude-opus-5-6,none,code,0,few goods and weak contact shadows
+2026-12-23T08:54,7048516,19,after,tombs,complete,6,6.5,90,claude-opus-5-6,none,code,0,vault bricks large and regular
+2026-12-23T08:54,7048516,19,after,guardians,complete,6.5,6.5,95,claude-opus-5-6,none,code,0,glaze too uniform
+2026-12-23T08:54,7048516,19,after,people and camp,complete,6,6,85,claude-opus-5-6,none,code,0,cloth and tents stiff
