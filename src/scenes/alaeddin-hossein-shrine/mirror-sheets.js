@@ -66,9 +66,9 @@ export function kiteSheet(k = 1) {
 // The south hall's vaults, read off int2015-2 enlarged. The broad ribs, u over their 0.68 m, v 0.68 m a repeat: small six-petalled flowers with dark hearts set close in
 // hexagons of taupe glass, a border of teeth and two pale lines on both sides
 export function ribSheet(k = 1) {
-  const S = Math.round(768 * k), [c, g] = canvas(S, S), R = rng(61), nx = 8, ny = 9, qx = S * 0.8 / nx, qy = S / ny, x0 = S * 0.1; g.fillStyle = '#6f675f'; g.fillRect(0, 0, S, S);
+  const S = Math.round(768 * k), [c, g] = canvas(S, S), R = rng(61), nx = 8, ny = 9, qx = S * 0.8 / nx, qy = S / ny, x0 = S * 0.1; g.fillStyle = '#6c6a67'; g.fillRect(0, 0, S, S);
   for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) { const jj = ((j % ny) + ny) % ny, cx = x0 + (i + 0.5 + (jj % 2) / 2) * qx, cy = (j + 0.5) * qy, r = qx * 0.58, T = rng(jj * 31 + i * 7 + 400), p = (a, q) => [cx + Math.sin(a) * q, cy + Math.cos(a) * q];
-    for (let e = 0; e < 6; e++) { const a = e * Math.PI / 3; poly(g, [p(a, r), p(a + 0.35, r * 0.52), p(a, r * 0.24), p(a - 0.35, r * 0.52)], grey(120 + T() * 110, [1, 0.97, 0.92]), '#2a2624', 1.4 * k); poly(g, [p(a + 0.12, r * 0.98), p(a + Math.PI / 3 - 0.12, r * 0.98), p(a + Math.PI / 6, r * 0.6)], grey(70 + T() * 90, [1, 0.95, 0.88]), '#2a2624', 1.2 * k); }
+    for (let e = 0; e < 6; e++) { const a = e * Math.PI / 3; poly(g, [p(a, r), p(a + 0.35, r * 0.52), p(a, r * 0.24), p(a - 0.35, r * 0.52)], grey(120 + T() * 110, [1, 0.99, 0.97]), '#2a2624', 1.4 * k); poly(g, [p(a + 0.12, r * 0.98), p(a + Math.PI / 3 - 0.12, r * 0.98), p(a + Math.PI / 6, r * 0.6)], grey(70 + T() * 90, [1, 0.98, 0.95]), '#2a2624', 1.2 * k); }
     poly(g, Array.from({ length: 6 }, (_, e) => p(e * Math.PI / 3 + 0.52, r * 0.22)), jj % 3 ? '#1b1a1c' : '#3f4f86', '#c9c2b4', 1.4 * k); }
   for (const s of [0, 1]) { const X = (x) => (s ? S - x * S : x * S); g.fillStyle = '#4a443e'; g.fillRect(Math.min(X(0), X(0.1)), 0, S * 0.1, S); for (const [a, b, col] of [[0, 0.018, '#d9d6cc'], [0.03, 0.036, '#b59a5c'], [0.088, 0.1, '#e4e2da']]) { g.fillStyle = col; g.fillRect(Math.min(X(a), X(b)), 0, (b - a) * S, S); } for (let i = 0; i < 24; i++) poly(g, [[X(0.038), (i + 0.1) * S / 24], [X(0.086), (i + 0.5) * S / 24], [X(0.038), (i + 0.9) * S / 24]], grey(190 + R() * 60), null); }
   return tex(c);
@@ -81,4 +81,4 @@ export function rowsSheet(k = 1) {
 // the pale raised strips and stepped edges: silvered glass with a fine line along its middle; 0.05 x 0.3 m
 export function cameSheet(k = 1) { const [c, g] = canvas(64, 256), R = rng(71); for (let i = 0; i < 16; i++) { g.fillStyle = grey(196 + R() * 58, [1, 0.99, 0.95]); g.fillRect(0, i * 16, 64, 16); g.fillStyle = 'rgba(50,50,50,0.5)'; g.fillRect(0, i * 16, 64, 1); } g.fillStyle = 'rgba(40,38,34,0.7)'; g.fillRect(0, 0, 4, 256); g.fillRect(60, 0, 4, 256); return tex(c); }
 // the cut faces of the hanging capitals: sixty-four plain tones from near black to white, one to a face
-export function facetSheet() { const [c, g] = canvas(128, 128), R = rng(73); for (let i = 0; i < 64; i++) { const v = Math.pow(R(), 1.25); g.fillStyle = grey(48 + v * 207, [1, 0.985, 0.95]); g.fillRect((i % 8) * 16, (i >> 3) * 16, 16, 16); } return tex(c); }
+export function facetSheet() { const [c, g] = canvas(128, 128), R = rng(73); for (let i = 0; i < 64; i++) { const v = Math.pow(R(), 1.25); g.fillStyle = grey(78 + v * 177, [1, 0.985, 0.95]); g.fillRect((i % 8) * 16, (i >> 3) * 16, 16, 16); } return tex(c); }

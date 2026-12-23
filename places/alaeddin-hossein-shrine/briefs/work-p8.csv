@@ -1,11 +1,12 @@
 part,method,tool,minutes
 side-porticos,rebuild,code,14
 porch-galleries,rebuild,code,12
-south-hall,rebuild,code,14
-tomb-chamber,refine,code,6
+south-hall,rebuild,code,20
+tomb-chamber,refine,code,10
 dome,refine,code,4
 minarets,refine,code,4
 observatory-roofs,refine,code,4
 great-iwan,rebuild,code,7
 front,refine,code,6
 zarih,light,code,1
+clock-tower,refine,code,3

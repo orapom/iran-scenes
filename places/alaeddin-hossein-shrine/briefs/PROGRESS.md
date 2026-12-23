@@ -189,3 +189,10 @@ P7 complete
 11:18 P8 SHARED: src/scenes/alaeddin-hossein-shrine/khatai.js (fine scrolls, lotus palmettes, bead borders) could move to src/lib/shrine beside ornament.js, for the other shrines and mosques
 11:18 P8 SHARED: src/lib/shrine/mirror.js README line wished: with glass set, low under about 0.8 makes grains of 4 px at every distance, which reviews call random noise
 11:18 P8 work-p8.csv: minutes are split by estimate from this log's times
+11:19 P8 second step PUBLISHED bb1e874
+11:23 P8 live bb1e874 seen: opening view day and night, great iwan day and night, west portico, mirrored hall; no errors
+11:23 P8 cleaned: servers 8233 and 8239 stopped, test build, unpacked old version and test pictures deleted; six live pictures, scripts, refs, scores and reviews kept
+11:23 P8 open for the next pass: north hall, tower and cells inside (no picture), water coolers (the owner's answer), interlaced script on the bands, iwan's cells bolder (bl20), mosque's woodwork and columns, seminary's vault ribs, museum, square's paving, far city; every view measured on a calm machine
+11:23 P8 not closed yet: the orchestrator's review of the first step found on disk, acting on it
+11:32 ORCHESTRATOR: bb1e874 seen live, the iwan and porch are right now. Points in reviews/2026-12-23-pass8-second-step-orchestrator.md; first the light in the shade.
+11:35 P8 the orchestrator's seven points acted on (3 answered: the amber bay is on six film frames; 7 in part)

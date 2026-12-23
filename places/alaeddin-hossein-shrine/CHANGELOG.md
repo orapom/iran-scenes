@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8 closed: the orchestrator's points on its first step
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass8-first-step-orchestrator.md`), beside the photos named there.
+- **1 Sign box** (bl07): cusped navy medallion in a pale blue arabesque frame, the one legible line large, no strips; on the court's side a round medallion.
+- **2 Mirrored hall** (int2015-2): silver-grey instead of bronze, white edges and glints; capitals as a flared body of fine glass under two rows of hanging points. The library's `cut` mirror was not tried: the hall already takes 7.9 ms on the chip.
+- **3 Brick side with the amber bay:** it is real: v-3m9J8-53, -63, v-574Ih-63, -126, -153 and v-msi8ag9-12 (NOTES.md, 90). Kept.
+- **4 Tomb from below:** high walls seen along their face and ledges no longer give back a white sheet; more sparks in the vaults.
+- **5 Porch:** light thrown in by day, pale marble. **6 Porticos:** smaller, softer medallion, duller teal, marble without drawn veins.
+- **7 Dome:** joints and ivory softer, mustard more olive. Its outline is unchanged: it was measured on court2007 through a solved camera (NOTES.md); to be checked on a second photo.
+- **Checked:** day, night, phone; hidden lists, jumps and flood fill run again.
+- **Left:** as in the entry below, and the dome's outline.
+
 ## 2026-12-23: pass 8, second step: the great iwan, the porch's vaults, the front's strips
 - **Reviewed by:** the builder beside mh-04, bl09, bl20, mhr-48; takes point 4 of the scores after pass 7 and part of point 7.
 - **Great iwan, a wrong shape mended:** it ended in a low half-dome on a second arch; the photos show one deep pointed vault of green cells running back to a flat wall that goes up to its own arch, a brick rib with a strip of stars before it, and a broad window in pierced tile over the marble. Built so; walls in small rosettes on warm grey.
