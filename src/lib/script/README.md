@@ -16,6 +16,48 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 
 No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row rather than calling a naskh muhaqqaq.
 
+## Light: one call for every band (use this for everything new)
+```js
+import { inscription } from '../../lib/script/inscription.js';
+const band = inscription(ctx, { from: () => import('./letters/front.js'), id: 'nur', width: 14, height: 0.68, look: 'tile',   // the written field in metres; the frame comes on top of it
+  ink: '#e9e3d3', ground: '#1d1838', edge: ['#120e22', 0.0015], under: { teal: '#4f8a86' }, frame: [[0.05, '#2f6f74'], [0.016, '#d8cba0']], near: 45 });
+band.position.set(0, 9.4, 3.02); scene.add(band);                      // it faces +z, its middle at 0, 0. Nothing to update: it sees the camera itself
+```
+| `look` | What | Its own options |
+|---|---|---|
+| `tile` | glazed tile with joints, tilt, shine, the glaze proud at the letters' edge | `tile` 0.2 (metres; 0: none), `rough`, `env`, `glaze: {...}` (../shrine/glaze.js) |
+| `painted` | matt colour on plaster, wood, cloth, paper; gilt or brass letters: `ink: { color: '#c8983a', metal: 1, rough: 0.3 }` | `material` (what it is painted on), `rough` |
+| `carved` | cut in with a V-shaped chisel; the cut shades itself and shifts as one walks by | `depth` 0.006, `bevel`, `material` or `ground`, `ink` (colour laid in the cut), `shade`, `grain` |
+| `raised` | standing out of stucco or stone, with the shadow the sun throws | the same, `depth` 0.012 |
+
+For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
+the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
+
+**Its file** is made once by `bake/pack.py`, one a place or one a wall:
+```sh
+python3 src/lib/script/bake/pack.py draw  src/scenes/<id>/letters/front.js nur=nur.draw+vine.draw:1310:6110:3.264:0.68     # drawings: from x to x, metres broad and high
+python3 src/lib/script/bake/pack.py lines src/scenes/<id>/letters/lines.js src/scenes/<id>/letters/front.js                 # texts baked before (any hand of the table above)
+```
+It melts the strokes, finds the true corners and lays calm curves between them, never more than about a thousandth of the height beside the drawing, and reads its own file back. Keep `lines.js` / `*.draw` in the repo: `check-texts.mjs` reads
+the words there. Scenes import only the packed file. Old calls stay as they are; `lines(pack)` of `light/paint.js` gives a packed file to `draw`, `bandSheet` and `letters`.
+
+**How it draws** (`light/`): a worker opens the file (`core.js`) and makes distance fields, squares of 256 texels, only where the eye is near (750 texels a metre within about 4 m, 1500 within 2 m), into one shared stack of fixed size (`store.js`);
+farther off each band has one calm picture, as large as it is seen. One draw call a band (`look.js`).
+
+| Measured 23 Dec 2026, M3 Pro, 2560x1600 | before (`bandSheet`, 1100 px a metre) | light |
+|---|---|---|
+| script, zipped, a metre (two or three layers) | 14 KB | 4.0 KB, and not in the first load |
+| graphics memory, a band of 3.3 m | 15 MB | 0.4 MB and a share of the stack |
+| 300 m in 92 bands | 1350 MB (reckoned) | 57 MB, stack included |
+| GPU time, two bands at 3 m | +0.1 ms | +0.2 ms |
+| GPU time, bands filling the whole picture | +0.3 to 0.5 ms (6 bands) | +0.4 to 0.9 ms (92 bands) |
+| longest work in one frame as a band appears | one of 190 to 220 ms (first shader included) | under 5 ms on the page's thread |
+| blind score, two judges, half a metre | 6.0 to 6.4 | 8.8 to 9.1 |
+| 3 m | 7.7 to 8.0 | 8.0 to 8.3 |
+| 15 m | 6.9 to 7.9 | 7.3 to 8.4 |
+
+The new one won all 14 pairs with both judges (15 m after one mending). The aim of 3 KB a metre is met by bands of one or two layers; a dense vine ground costs 4.6: quality came first.
+
 ## How a scene does it, step by step
 1. **Read the photo.** Find the sharpest photo of the band (Commons keeps the full size behind the 1920 px one). Read every word on it, then find the
    verse or the named edition. What you cannot read is not written: it stays a plain band.
@@ -123,6 +165,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-23, fifth version: `inscription()`, `bake/pack.py`, `light/`: letters as corners and curves, drawn from distance fields; carved and raised looks. `drawn.js` uses it. Every older call works as before.
 - 2026-12-23, fourth version: letters drawn after the original (`draw.py`, `trace.py`, `drawn.js`), `under` in `bandSheet` (drawings behind the letters), `check-texts.mjs` reads drawings too. Older texts and calls unchanged.
 - 2026-12-23, third version: `dense`, `cross`, `near`, `kaf`, `big`, `flat`, `full`, `stay`; `share.py`; `<text>+signs.png`; scaled gap signs no longer fail when a layout comes from the cache.
   Texts without a new option keep their outlines, but for forms that were **wrong**: the dot of za no longer rises with its stem; lam-alef's arms and the head of alif wasla are drawn out without a
