@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 34: the south-east gate and its buttresses in their measured place; brick that reads as brick from afar; a calmer mound
+- `today`: the south-east gate measured again on r27: two flat towers only 0.4 m before the wall, a 4.2 m doorway a metre off the side's middle, the slope beside it in the wall's own plane; the buttresses of that side moved by 2.4 m to the photo's rhythm (NOTES.md). The stump of the upper temple is 3 m narrower and breaks down in steps on its right.
+- `today`: single bricks and courses stay visible as far as the classic viewpoint, the big dark stains are weaker (r27, r41).
+- `today`: the mound has long smooth slopes with fewer, deeper runnels; its crust is broken only in some bands, and the loose blocks lie deeper (w36, r27). The heap on the south-east terrace is lumpy, not domed.
+- `today`: in the temples' court the fallen brick is tilted, worn and half buried; the floor has soft stains without streaks and smaller islands of slabs (r39).
+- `complete`: at night the upper stages are nearly dark, lit by a little sky light, as their small fires cannot be seen from below.
+- Reviewed by: independent Opus review of pass 33 (`reviews/2026-12-23-opus-after-pass33.md`): 3 done but for the heaps; 1, 2, 4, 5 and 7 in part; 6 and 8 not begun.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 2 (as before); day, night, phone and the site map, no console errors. GPU at 2560x1600 beside the live version on a loaded machine (load about 40): `today` least 8.8 ms against 8.7 live, `complete` 7.8 against 8.1: no slower; above the 6 ms aimed at.
+- Left: the complete era's south-east gate still in the middle of its side; mud banks left of the south-west stair and the plaster over it (4); the brick tables of r39 (the scene has three small ones; their size and place must be read off again) and the temples' wall height (5); grass, flowers, gravel (6); cloth, rooms, glaze, the stair behind the arch (8); three curved lines in the north-east court of the plan, to be checked; ruins and roads listed in the README.
+
 ## 2026-12-23: pass 33: ravines side by side down to the river; fallen brick and the tall jar in the court; broken crusts on the mound
 - Both: the badlands are long, sharp ravines side by side with short gullies, from the plateau's edge to the river (aerial view, w36), not round hills, and go on outside the outer wall along the royal quarter, where the ground breaks off steeply (NOTES.md).
 - `today`: in the temples' court the heap of broken courses at the wall's foot and the tall tapering stone jar of r39, and spilled brick at the feet of other walls (`court-rubble.js`; the last inferred). The courts' floor is stained, trodden earth with fewer, clearer islands of slabs.

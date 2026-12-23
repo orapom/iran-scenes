@@ -4,7 +4,7 @@
 import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, BAY, S1, LEAN, lean } from './ziggurat-measures.js';
-import { height, coreMesh } from './core-today.js';
+import { height, SE_OFF, coreMesh } from './core-today.js';
 import { torn } from './torn.js';
 import { grille } from './visitors.js';
 import { bricks, slabs } from './loose-bricks.js';
@@ -36,7 +36,7 @@ const FACES = {
     [25.4, 17.2, step([4.8, 19.4], [-6, 20.9], [-99, 19]), -6, 10, { proud: 0.05, amp: 0.3 }], [30.6, 14.4, step([-10.2, 19.2], [-12.7, 17.9], [-15, 16.6], [-99, 15.6]), -20, -6.4, { proud: 0.02, t: 4.4, amp: 0.3 }], [32, 16.6, 18.5, -9.8, -1.4, { proud: 0.05, amp: 0.4 }], [32, 16.6, 18.5, 1.4, 6, { proud: 0.05, amp: 0.4 }],
   ],
   SE: [
-    [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 7.8, 49.9], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -7.6],
+    [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 12.4, 49.9, { half: 52.3 }], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -8.3, { half: 52.3 }],
     [40.3, 7.0, step([-14, 11.9], [-99, 11.3]), -40.7, -0.4, { proud: 0.08 }], [40.3, 7.0, 11.8, -0.4, 40.7, { proud: 0.08 }], [42.6, 8.0, 12.6, -13.4, -6.8, { proud: 0.02, t: 3 }], [42.9, 8.0, 12.5, -5.6, 0.4, { proud: 0.02, t: 3 }],
     [34.8, 10.2, step([24, 14.1], [17.2, 14.6], [-99, 15.0]), -35.2, 35.2],
     [30.5, 14.2, 17.0, 8.2, 10.4, { proud: 0.02 }],
@@ -62,11 +62,11 @@ function gate(m, side) {
   for (const g of [-1, 1]) {
     const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9, fray: true });
     if (side === 'SE') {   // the narrow one: a pier 2.9 m wide on each side of the doorway, one deep jamb (r27)
-      // (solved through the camera of r27: two flat towers, 9 m high, their fronts 52 m out; between them the doorway, 3.4 m wide in front, whose far jamb is the pale panel in that
+      // (solved through the camera of r27: two flat towers, 9 m high, standing only 0.4 m before the buttresses; between them the doorway, 4.2 m wide in front, whose far jamb is the pale panel in that
       // photo; on the left the wall comes up to the tower in a slope, on the right it stays level with it and goes down in two steps)
-      B(1.1, 1.75, 43.4, d + 0.1, H - 0.3); B(1.75, 2.45, 43.4, d + 2.3, H); m.box(Math.min(g * 2.45, g * 5.6), Math.max(g * 2.45, g * 5.6), 1.3, H + 0.1, 46.4, d + 2.55, { faces: 'SEWNt', lamp: 0.9 });
-      if (g > 0) { B(5.6, 7.2, 46.4, d + 2.5, H - 0.7); B(7.2, 9.7, 46.4, d + 2.5, 6.4); }
-      else { m.box(-7.9, -5.6, 1.3, 7.8, 46.4, d + 2.3, { faces: 'SEWNt', lamp: 0.9 }); for (let i = 0; i < 14; i++) m.box(-8.02 - i * 0.12, -7.9 - i * 0.12, 1.3, 7.7 - i * 0.105, 46.4, d + 2.3, { faces: 'SEWt', solid: false }); }
+      B(1.1, 1.6, 43.4, d - 2.0, H - 0.3); m.box(Math.min(g * 2.1, g * 1.6), Math.max(g * 2.1, g * 1.6), 1.3, H, 43.4, d - 1.7, { faces: 'SEWNt', lamp: 0.9 }); m.box(Math.min(g * 2.1, g * 5.9), Math.max(g * 2.1, g * 5.9), 1.3, H + 0.1, 46.4, d + 0.85, { faces: 'SEWNt', lamp: 0.9 });
+      if (g > 0) { m.box(5.9, 9, 1.3, 7.5, 46.4, d + 0.42, { faces: 'SEWNt', lamp: 0.9 }); m.box(9, 11.4, 1.3, 6.5, 46.4, d + 0.42, { faces: 'SEWNt', lamp: 0.9 }); }
+      else { m.box(-7.7, -5.9, 1.3, 7.8, 46.4, d + 0.03, { faces: 'SEWNt', lamp: 0.9 }); for (let i = 0; i < 14; i++) m.box(-7.815 - i * 0.115, -7.7 - i * 0.115, 1.3, 7.7 - i * 0.105, 46.4, d + 0.03, { faces: 'SEWt', solid: false }); }
     } else { B(1.1, 1.9, 41.6, d - 0.4, H - 1.9); B(1.9, 3.1, 44, d + 0.7, H - 1.4);   // (the inner jambs stop well below the towers: w39)
     B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2); }
     // flanking blocks of the outer steps, and the low benches beside them
@@ -82,7 +82,7 @@ function gate(m, side) {
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22, 0, { ao: 0.76 }); m.box(-1.6, 1.6, 10.6, 11.35, 34.1, 36.5, { faces: 't', ao: 0.8 }); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
-    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.rag(-4.7, -3.4, 19.6, 24.0, 22, 26.2, { along: 'x', piece: 0.9, amp: 0.25, mat: M.brick }); m.rag(-3.4, 3.2, 20.4, 24.5, 22, 26.42, { along: 'x', piece: 0.8, amp: 0.25, mat: M.brick }); m.rag(3.2, 4.0, 19.4, 24.2, 22, 26.2, { along: 'x', piece: 0.8, amp: 0.3, mat: M.brick }); for (let i = 0; i < 7; i++) m.box(-4.7 - (i + 1) * 0.31, -4.7 - i * 0.31, 19, 24.0 - (i + 1) * 0.4, 22, 26.1, { mat: M.brick, solid: false });   // the slot is closed behind the stair by brick; over it the stump of the upper temple, a brown block with two upright edges and a slope on its left, stands against the sky (photos w39, r27)
+    m.box(-2.5, 2.5, 16.6, 20.4, 25.4, 26.9, { faces: 'EWSt', ao: 0.85 }); m.box(-1.6, 1.6, 16.6, 17.4, 26.8, 27.7, { faces: 't', ao: 0.7 }); m.rag(-4.7, -3.4, 19.6, 24.0, 22, 26.2, { along: 'x', piece: 0.9, amp: 0.25, mat: M.brick }); m.rag(-3.4, 0.3, 20.4, 24.5, 22, 26.42, { along: 'x', piece: 0.8, amp: 0.25, mat: M.brick }); for (const [a, b, y] of [[0.3, 0.9, 23.6], [0.9, 1.7, 22.7], [1.7, 2.6, 21.8], [2.6, 4.0, 20.9]]) m.rag(a, b, 19.4, y, 22, 26.2, { along: 'x', piece: 0.4, amp: 0.3, mat: M.brick }); for (let i = 0; i < 7; i++) m.box(-4.7 - (i + 1) * 0.31, -4.7 - i * 0.31, 19, 24.0 - (i + 1) * 0.4, 22, 26.1, { mat: M.brick, solid: false });   // the slot is closed behind the stair by brick; over it the stump of the upper temple, a brown block with two upright edges and a slope on its left, stands against the sky (photos w39, r27)
     // (the block of brick to the left stands forward and lower than the mud behind it, though from the foot of the stair both look equally high: where the sight lines of r27 and w39 cross)
     m.rag(-7.3, -1.85, 14.5, 20.8, 26, 32.1, { along: 'x', piece: 1.6, amp: 0.2, fray: true }); m.rag(-9.4, -7.3, 14.5, 19.6, 26, 32.1, { along: 'x', piece: 0.7, amp: 0.5 });
     for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
@@ -117,14 +117,14 @@ export function makeToday(ground, material) {
     m.at(0, 0, deg);
     // the plinth's ring, worn at the edge
     // and cut through, a brick wide, where the first stage's rain gutters drain (photo w27)
-    const D = 0.19, cuts = [-P.half, -38.1, -23, -4.4, 4.4, 23, 38.1, P.half - 0.001];
+    const D = 0.19, go = k === 'SE' ? SE_OFF : 0, cuts = [-P.half, -38.1, -23, go - 4.4, go + 4.4, 23, 38.1, P.half - 0.001];
     for (let i = 0; i + 1 < cuts.length; i++) { if (i === 3) continue; const a = cuts[i] + (i === 1 || i === 2 || i === 5 || i === 6 ? D : 0), b = cuts[i + 1] - (i === 0 || i === 1 || i === 4 || i === 5 ? D : 0); m.rag(a, b, 0, P.top, P.half - 1.2, P.half, { along: 'x', piece: 1.8, amp: 0.22, faces: 'EWSN', lamp: 0 }); }
     for (const c of [-38.1, -23, 23, 38.1]) for (let i = 0; i < 4; i++) m.box(c - D, c + D, 0, 0.26 + i * 0.3, P.half - 0.42 - i * 0.24, P.half - 0.1 - i * 0.24, { faces: 'St', ao: 0.62 - i * 0.07, solid: false });
-    m.box(-4.4, 4.4, 0, P.top, P.half - 1.2, P.half + 0.6, { faces: 'SEWt' });
+    m.box(go - 4.4, go + 4.4, 0, P.top, P.half - 1.2, P.half + 0.6, { faces: 'SEWt' });
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, 48, P.half - 1.2, { faces: 't', mat: M.pave });
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, P.half - 1.6, P.half - 1.2, { faces: 'S', mat: M.brick, solid: false });   // (its edge, seen where the outer courses are gone)
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
-    gate(m, k);
+    m.at(k === 'SE' ? SE_OFF : 0, 0); gate(m, k); m.back();
     for (const [q, d, s, y] of HOLES) if (q === k) { const f = d + (Math.floor((Math.min(d, 42) - s) / (BAY / 2)) % 2 ? 0 : d > 40 ? 0.1 : 0.42) + 0.025; m.box(s - 0.13, s + 0.13, y, y + 0.26, f - 0.2, f, { mat: M.bitumen, faces: 'S', ao: 0.5, solid: false }); }
     if (k === 'SW') { torn(m, { d0: 44.0, y0: 6.2, d1: 43.0, y1: 9.9, s0: 6.8, s1: 33.4, rough: 0.55, ledge: 0.5, mud: 0.2 }); torn(m, { d0: 39.4, y0: 10.8, d1: 38.6, y1: 12.7, s0: 9, s1: 31, rough: 0.5, ledge: 0.45, mud: 0.2 }); }
     if (k === 'SE') torn(m, { d0: 27.15, y0: 14.8, d1: 26.6, y1: 19.4, s0: -20, s1: 33, rough: 0.3, ledge: 0.3, mud: -0.05, plain: true, back: 1.5, top: (s) => { let i = 1; while (i < CREST_SE.length - 1 && CREST_SE[i][0] < s) i++; const [a, u] = CREST_SE[i - 1], [b, v] = CREST_SE[i]; return u + (v - u) * Math.max(0, Math.min(1, (s - a) / (b - a))); } });   // one long face of the core's courses under the crest, bitten twice (r25, r26, r27; read off r27)

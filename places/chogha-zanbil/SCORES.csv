@@ -603,3 +603,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T14:48,830cba14,32,after,tombs,complete,5.5,5.5,60,claude-opus-5-6,none,code,0,vault brick reads as a printed grid
 2026-12-23T14:48,830cba14,32,after,guardians,complete,5.5,6,80,claude-opus-5-6,none,code,0,glaze even and unworn
 2026-12-23T14:48,830cba14,32,after,people and camp,complete,5.5,5,70,claude-opus-5-6,none,code,0,faces and poses too alike
+2026-12-23T15:31,4e0a7a2d,33,after,whole,today,6.5,7,85,claude-opus-5-6,none,code,0,brick loses its courses at a distance
+2026-12-23T15:31,4e0a7a2d,33,after,ziggurat,today,6.5,7,95,claude-opus-5-6,none,code,0,mound knobbly like foam and crest about 1 m low
+2026-12-23T15:31,4e0a7a2d,33,after,gates and stairs,today,6.5,6.5,95,claude-opus-5-6,none,code,0,south-east gate too broad and 2 to 3 m off r27
+2026-12-23T15:31,4e0a7a2d,33,after,ring wall and courts,today,6,6.5,85,claude-opus-5-6,none,code,0,neat slab grid and brush-like streaks on the court floor
+2026-12-23T15:31,4e0a7a2d,33,after,temples,today,6,6.5,85,claude-opus-5-6,none,code,0,brick tables of r39 missing and walls too low
+2026-12-23T15:31,4e0a7a2d,33,after,temenos wall,today,6,7,85,claude-opus-5-6,none,code,0,soft even roll instead of broken wall
+2026-12-23T15:31,4e0a7a2d,33,after,outer wall and royal quarter,today,5.5,6.5,80,claude-opus-5-6,none,code,0,uniform brown wall tops without rubble
+2026-12-23T15:31,4e0a7a2d,33,after,ground and plants,today,5.5,6,75,claude-opus-5-6,none,code,0,green stain in patches instead of grass and flowers
+2026-12-23T15:31,4e0a7a2d,33,after,night light,today,6,5.5,85,claude-opus-5-6,none,code,0,no night photo to set the lamps by
+2026-12-23T15:31,4e0a7a2d,33,after,whole,complete,6,6.5,85,claude-opus-5-6,none,code,0,everything equally clean and one tone
+2026-12-23T15:31,4e0a7a2d,33,after,ziggurat,complete,6,6.5,95,claude-opus-5-6,none,code,0,flat blotchy faces without courses from the camp
+2026-12-23T15:31,4e0a7a2d,33,after,gates and stairs,complete,6,6.5,90,claude-opus-5-6,none,code,0,flight inside the arch cannot be made out
+2026-12-23T15:31,4e0a7a2d,33,after,ring wall and courts,complete,6,6.5,90,claude-opus-5-6,none,code,0,paving one regular grid without wear
+2026-12-23T15:31,4e0a7a2d,33,after,temples,complete,5.5,6,85,claude-opus-5-6,none,code,0,rooms nearly bare
+2026-12-23T15:31,4e0a7a2d,33,after,temenos wall,complete,6,6.5,90,claude-opus-5-6,none,code,0,too regular and unworn
+2026-12-23T15:31,4e0a7a2d,33,after,outer wall and royal quarter,complete,5.5,6,80,claude-opus-5-6,none,code,0,palaces stand empty on bare ground
+2026-12-23T15:31,4e0a7a2d,33,after,ground and plants,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,ground hardly trodden and few thin palms
+2026-12-23T15:31,4e0a7a2d,33,after,night light,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,stages glow without a visible flame
+2026-12-23T15:31,4e0a7a2d,33,after,interiors,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,few goods and evenly tinted walls
+2026-12-23T15:31,4e0a7a2d,33,after,tombs,complete,5.5,6,75,claude-opus-5-6,none,code,0,lit without a lamp and vault too smooth
+2026-12-23T15:31,4e0a7a2d,33,after,guardians,complete,6.5,6.5,90,claude-opus-5-6,none,code,0,glaze reads as painted plaster
+2026-12-23T15:31,4e0a7a2d,33,after,people and camp,complete,5.5,5,80,claude-opus-5-6,none,code,0,tube-like robes and painted beards

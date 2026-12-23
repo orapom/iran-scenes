@@ -23,7 +23,7 @@ export function makeCourts(c) {
   m.quiet = true; for (let x = -104; x < 88; x += 4) for (let z = -88; z < 88; z += 4) { if (Math.abs(x + 2) < 49 && Math.abs(z + 2) < 49) continue; if ([[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]].some(([a, b]) => inside(HOLLOW, x + a, z + b))) m.box(x, x + 4, -0.3, 0, z, z + 4, { faces: 't', mat: M.pave }); } m.quiet = false;
   m.mat = M.brick;
   ALTARS.forEach(([x, z], i) => altar(m, x, z, now, now && i === 2));
-  m.at(0, -LEAN * 62);   // (on the axis of its gate, which the leaning of the ziggurat moves)
+  m.at(0, -LEAN * 62 - (now ? 1 : 0));   // (on the axis of its gate, which the leaning of the ziggurat moves)
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
   for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(63.2 + i * 1.95, 64.5 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: M.brick });
   m.turned(69.7, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 69.7, 0, now ? 0.62 : 0.9, now);

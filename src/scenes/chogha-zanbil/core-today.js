@@ -34,6 +34,7 @@ const cache = new Map();
 const prof = (side, s) => { const k = side + Math.round(s * 4); let p = cache.get(k); if (!p) cache.set(k, p = profile(side, Math.round(s * 4) / 4)); return p; };
 
 // stairs and doorways cut into the core, in each side's frame: [side or null, d0, d1, half width, y at d1 (outer), y at d0]
+export const SE_OFF = 1.0;   // the south-east gate stands a metre north-east of its side's middle (r27; the excavation plan agrees: NOTES.md#today)
 export const CUTS = [
   { d0: 41.6, d1: 50.2, w: 1.75, y1: 1.15, y0: 5.9 },
   { side: 'SW', d0: 36.2, d1: 41.6, w: 1.75, y1: 5.9, y0: 11.2 },
@@ -60,22 +61,24 @@ function whole(x, z) {
   // the crest: one broad back from the second top to the east corner, sinking steadily (r27, r28)
   { let b = 1e9, y = 0; for (let i = 0; i + 1 < CREST.length; i++) { const [ax, az, ah] = CREST[i], [bx, bz, bh] = CREST[i + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), d = Math.hypot(x - ax - dx * t, z - az - dz * t); if (d < b) { b = d; y = ah + (bh - ah) * t; } } const k = smooth(9, 2, b); h = mix(h, y - 0.012 * b * b, k); back = smooth(8, 3, b); }
   const [d1, d2] = PEAKS.map(([px, pz]) => Math.hypot(x - px, z - pz)), [cx, cz] = PEAKS[d1 < d2 ? 0 : 1], near = Math.min(d1, d2), v = Math.min(1, Math.max(0, (25 - h) / 10));
-  const a = Math.atan2(z - cz, x - cx) * 3.2 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;   // rain runs off each of the two tops on all sides
+  const a = Math.atan2(z - cz, x - cx) * 1.9 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;   // rain runs off each of the two tops on all sides
   const g = ridged(n4, a, near * 0.05, 2), g2 = ridged(n3, a * 3.1 + 5, near * 0.08, 2), s = smooth(1.5, 7, near) * smooth(1, 0.7, v) * smooth(0, 4, Math.abs(d1 - d2));
-  h += fbm2(n2, x * 0.07, z * 0.07, 2) * 0.45 - s * (g * g * 0.62 + g ** 7 * 0.25 + g2 ** 3 * 0.26) + s * 0.3 + back * s * (g * g * 0.36 + g ** 7 * 0.42) + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.05 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.02;
-  h += (0.35 + 0.65 * v) * (1 - 0.6 * back) * 0.07 * (0.30 * (Math.abs(n3(x * 0.42 + 3, z * 0.42)) - 0.4) + 0.17 * (Math.abs(n2(x * 1.05, z * 1.05 + 8)) - 0.4));   // clods and sharp small runnels, no smooth dune (w36)
+  h += fbm2(n2, x * 0.07, z * 0.07, 2) * 0.45 - s * (g * g * 0.62 + g ** 7 * 0.75 + g2 ** 3 * 0.10) + s * 0.3 + back * s * (g * g * 0.36 + g ** 7 * 0.42) + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.05 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.02;
+  h += (0.35 + 0.65 * v) * (1 - 0.6 * back) * 0.03 * (0.30 * (Math.abs(n3(x * 0.42 + 3, z * 0.42)) - 0.4) + 0.17 * (Math.abs(n2(x * 1.05, z * 1.05 + 8)) - 0.4));   // clods and sharp small runnels, no smooth dune (w36)
   return h;
 }
+// the crust lies whole on most of the slopes; it is broken only in some bands (1 there, near 0 elsewhere: w36, r42)
+const BR = (x, z) => 0.10 + 0.90 * smooth(0.12, 0.42, n1(x * 0.055 + 11, z * 0.055) + 0.35 * n3(x * 0.17, z * 0.17));
 let rained; const mound = (x, z) => {
   let h = (rained ??= eroded(whole, { drops: 42000 }))(x, z);
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
   const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.66, 0.96, fr) - fr) * S, v = Math.min(1, Math.max(0, (25 - h) / 10)), back = smooth(23.5, 25.5, h), rough = smooth(-0.12, 0.12, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
-  h += rough * (1 - 0.35 * back) * mix(0.7, 0.08, smooth(-12, 2, x * 0.75 + z * 0.65)) * (led * 1.0 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.08);
+  h += rough * (1 - 0.35 * back) * mix(0.7, 0.08, smooth(-12, 2, x * 0.75 + z * 0.65)) * BR(x, z) * (led * 1.0 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.08);
   // steep-sided runnels straight down the slope, a step apart, each breaking off in a small lip above (r42)
   { const [p, q] = Math.hypot(x + 15, z + 4) < Math.hypot(x + 4, z - 15) ? [-15, -4] : [-4, 15], r = Math.hypot(x - p, z - q), t = Math.atan2(z - q, x - p) * Math.max(6, Math.round(r / 6) * 6), k = smooth(0.26, 0.55, v) * smooth(4, 9, r), c = 1 - Math.abs(n4(t * 1.15 + 0.5 * n1(x * 0.3, z * 0.3), r * 0.09)), lip = r * 0.42 + 1.4 * n2(t * 0.8, r * 0.05), f = lip - Math.floor(lip);
-    h -= k * mix(1, 0.3, smooth(-6, 6, x + z * 0.4)) * (0.34 * smooth(0.62, 0.97, c) + 0.26 * (smooth(0.0, 0.14, f) - f) * smooth(-0.1, 0.35, n3(x * 0.2, z * 0.2))); }
+    h -= k * BR(x, z) * mix(1, 0.3, smooth(-6, 6, x + z * 0.4)) * (0.34 * smooth(0.62, 0.97, c) + 0.26 * (smooth(0.0, 0.14, f) - f) * smooth(-0.1, 0.35, n3(x * 0.2, z * 0.2))); }
   // the crust breaks away in plates: small sharp scarps that run across the slope, the broken soil under them (r42, w36)
-  { const q = n1(x * 0.16 + 3, z * 0.16) + 0.55 * n2(x * 0.5, z * 0.5) + 0.3 * n3(x * 1.3, z * 1.3), k = smooth(0.0, 0.18, v) * mix(1, 0.22, smooth(-8, 3, x + z * 0.4)); h -= k * (0.55 * smooth(0.1, 0.15, q) + 0.45 * smooth(0.55, 0.6, q) - 0.14 * smooth(-0.15, 0.1, q) * (1 - smooth(0.1, 0.15, q)) - 0.16 * smooth(0.3, 0.55, q) * (1 - smooth(0.55, 0.6, q))); }
+  { const q = n1(x * 0.16 + 3, z * 0.16) + 0.55 * n2(x * 0.5, z * 0.5) + 0.3 * n3(x * 1.3, z * 1.3), k = smooth(0.0, 0.18, v) * mix(1, 0.10, smooth(-8, 3, x + z * 0.4)) * BR(x, z); h -= k * (0.55 * smooth(0.1, 0.15, q) + 0.45 * smooth(0.55, 0.6, q) - 0.14 * smooth(-0.15, 0.1, q) * (1 - smooth(0.1, 0.15, q)) - 0.16 * smooth(0.3, 0.55, q) * (1 - smooth(0.55, 0.6, q))); }
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(23, 19, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.9 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
@@ -89,7 +92,7 @@ const lump = ([a, b, l, w, h], s, d) => { const q = Math.min(1, ((s - a) / l) **
 export const inDome = (x, z) => x > 39 && x < 47 && lump(DOME, -z + 0.8 * n1(x * 0.6, z * 0.6), x + 0.4 * n2(x * 0.7, z * 0.7)) > 0.55;
 function terraceSE(x, z) {
   if (x < 40.4 || x > 48.6 || Math.abs(z) > 40) return 0; const s = -z + 0.7 * n1(x * 0.3, z * 0.3), d = x + 0.5 * n2(x * 0.4, z * 0.4); let h = 0; for (const H of HUMPS) h = Math.max(h, lump(H, s, d));
-  const t = lump(DOME, s, d); if (t > 0.2) h = Math.max(h, t + 0.16 * n3(x * 0.7, z * 0.7) + 0.3 * (Math.round((t + 0.25 * n1(z * 0.25, 4)) / 0.34) * 0.34 - t) + 0.09 * n1(x * 2.1, z * 2.1));
+  const t = lump(DOME, s, d); if (t > 0.2) h = Math.max(h, t + 0.26 * n3(x * 0.55, z * 0.55) + 0.22 * Math.abs(n2(x * 1.1, z * 1.1)) + 0.16 * n1(x * 2.1, z * 2.1));
   return h - 0.3 * Math.max(0, n2(z * 0.42, 7)) ** 2 * smooth(48, 45, x);
 }
 export function height(x, z) {
@@ -109,7 +112,7 @@ export function height(x, z) {
   if (T > 0) h = Math.max(h, mix(h, 24.35 + fbm2(n1, x * 0.4, z * 0.4, 2) * 0.25, T));
   if (d < 34 || (z > 34 && x < -8 && d < 47)) h = under(x, z, h);
   for (const c of CUTS) for (const k of c.side ? [c.side] : ['SW', 'SE', 'NE', 'NW']) {
-    const s = k === 'SW' ? x : k === 'SE' ? -z : k === 'NE' ? -x : z, dd = k === 'SW' ? z : k === 'SE' ? x : k === 'NE' ? -z : -x;
+    const s = k === 'SW' ? x : k === 'SE' ? -z - SE_OFF : k === 'NE' ? -x : z, dd = k === 'SW' ? z : k === 'SE' ? x : k === 'NE' ? -z : -x;
     if (dd > c.d0 && dd < c.d1 && Math.abs(s) < c.w) h = Math.min(h, c.y0 + (c.y1 - c.y0) * (dd - c.d0) / (c.d1 - c.d0) - 0.6);
   }
   return h;
