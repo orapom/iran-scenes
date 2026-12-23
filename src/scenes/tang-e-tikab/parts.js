@@ -1,6 +1,6 @@
 // The parts of the gorge in the order they are built, and the ground a visitor walks on: the rock and the floor from field.js, and on
 // it the paved levels, the stepped walk, the bridge, the stair and the coffee house.
-import { groundY, onLine, inPoly, twinCave, twinUV, rockAt, caveAt } from './field.js';
+import { groundY, onLine, inPoly, twinCave, twinUV, rockAt, westTop } from './field.js';
 import { PLAZA, plazaY, ROAD, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y, COURT, courtY, POOL, BASIN, WALK, BRIDGE, STAIR, STAIR_W, CAFE_Y, CABIN_GREEN, CABIN_RED, GATE, KIOSK, MAST, POLE, OVEN, onSteps, stepsY } from './site.js';
 import { walkY } from './walk.js';
 import { stairY } from './stair.js';
@@ -31,7 +31,18 @@ import { build as fallWater } from './fall-water.js';
 import { build as statues } from './statues.js';
 import { build as gate } from './gate.js';
 import { build as tunnel } from './light-tunnel.js';
-import { build as forecourt } from './forecourt.js';
+import { build as forecourt, STUMP, GATE_WALLS } from './forecourt.js';
+import { build as carPark, WEST_WALLS } from './car-park.js';
+import { build as cars } from './cars.js';
+import { build as streetLamps, DOUBLE, POLES, FLOOD } from './street-lamps.js';
+import { build as southGarden } from './south-garden.js';
+import { build as southSquare, SQUARE_WALLS } from './south-square.js';
+import { build as southPath } from './south-path.js';
+import { build as playground, PLAY } from './playground.js';
+import { build as clearings } from './clearings.js';
+import { build as furniture, BENCHES as SEATS, BINS, LANTERNS2 } from './furniture.js';
+import { CARS, HOUSE, ROUND } from './west-plan.js';
+import { Group } from 'three';
 import { build as kiosk } from './kiosk.js';
 import { build as twin } from './twin-cave.js';
 import { build as boulders } from './boulders.js';
@@ -44,8 +55,10 @@ import { build as herbs } from './herbs.js';
 import { build as life } from './life.js';
 import { build as night } from './night.js';
 
+// a part that is made when the visitor first comes within d metres of (x, z), and drawn only then; from the opening view it costs nothing
+const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; }; return g; };
 export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
-  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['night', night], ['life', life]];
+  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 190)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['night', night], ['life', life]];
 
 const o = {}, local = (b, x, z, t) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(t), s = Math.sin(t); return [dx * c - dz * s, dx * s + dz * c]; };
 function stairAt(x, z) { onLine(STAIR, x, z, o); if (Math.abs(o.d) > STAIR_W / 2 + 0.1) return null; let s = 0; const i = Math.floor(Math.min(o.s, STAIR.length - 1.0001)); for (let k = 0; k < i; k++) s += Math.hypot(STAIR[k + 1][0] - STAIR[k][0], STAIR[k + 1][1] - STAIR[k][1]); s += (o.s - i) * Math.hypot(STAIR[i + 1][0] - STAIR[i][0], STAIR[i + 1][1] - STAIR[i][1]); return stairY(s); }
@@ -55,17 +68,26 @@ export function groundAt(x, z) {
   const T = inTunnel(x, z); if (T !== null) return T;
   if (x > 26 && x < 75 && z > -19 && z < 45) { const e = onSteps(x, z); if (e) return stepsY(e[0]); const [a, q] = twinUV(x, z); if (q > -4.6 && Math.abs(a) < 8 && q < 3) return CAFE_Y + 0.03; if (a > -8 && a < -2.2 && q <= -4.6 && q > -6.1) return q > -5.4 ? CAFE_Y + 0.03 : CAFE_Y - 0.24; if (twinCave(x, CAFE_Y + 1.2, z) > 0) return CAFE_Y + 0.03; if (inPoly(PLAZA, x, z)) return plazaY(x, z); if (inPoly(LAWN, x, z)) return LAWN_Y; if (inPoly(TERRACE, x, z)) return TERRACE_Y; if (inPoly(RED_PAD, x, z)) return Math.max(RED_Y, groundY(x, z)); }
   onLine(ROAD, x, z, o); if (Math.abs(o.d) < 2.7) return o.y;
+  if (x < -4 && (x < -122 || z > 32)) { const w = westTop(x, z); if (w !== undefined) return w; }
   if (Math.hypot(x - POOL.x, z - POOL.z) < POOL.ring) return POOL.y; if (inPoly(COURT, x, z)) return courtY(x, z);
   return groundY(x, z);
 }
-const inBox = (b, x, z, m = 0) => { const q = local(b, x, z, b.turn); return Math.abs(q[0]) < b.w / 2 + m && Math.abs(q[1]) < b.d / 2 + m; };
+const inBox = (b, x, z, m = 0, t = b.turn) => { const q = local(b, x, z, t); return Math.abs(q[0]) < b.w / 2 + m && Math.abs(q[1]) < b.d / 2 + m; };
+const outside = (w, x, z) => { const b = w.box ||= [0, 1].flatMap((n) => [Math.min(...w.pts.map((p) => p[n])) - 1, Math.max(...w.pts.map((p) => p[n])) + 1]); return x < b[0] || x > b[1] || z < b[2] || z > b[3]; };
 export function blockedAt(x, z, h) {
   if (inBox(CABIN_GREEN, x, z, 0.15) || inBox(CABIN_RED, x, z, 0.3)) return true;
   if (Math.hypot(x - MAST.x, z - MAST.z) < 0.8 || Math.hypot(x - POLE.x, z - POLE.z) < 0.25 || Math.hypot(x - OVEN.x, z - OVEN.z) < 1 || Math.hypot(x - KIOSK.x, z - KIOSK.z) < 2.2) return true;
   if (Math.hypot(x - POOL.x, z - POOL.z) < POOL.r + 0.5 || (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.25) || inPoly(CPOOL.area, x, z)) return true;
   for (const q of PLANTERS) if (Math.hypot(x - q[0], z - q[1]) < 0.66) return true;
   const g = local(GATE, x, z, GATE_TURN); if (Math.abs(g[1]) < 0.7 && Math.abs(g[0]) < 4.1) { const a = Math.abs(g[0]); if (a < 0.5 || a > 2.95 || g[0] < -0.4) return true; }
-  for (const w of WALLS) { if (onSteps(x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 && w.top(o.px, o.pz, o.y) > h + 0.45) return true; }
+  for (const w of WALLS) { if (outside(w, x, z) || onSteps(x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 && w.top(o.px, o.pz, o.y) > h + 0.45) return true; }
+  if (x < 0) {
+    for (const L of [WEST_WALLS, SQUARE_WALLS, GATE_WALLS]) for (const w of L) { if (outside(w, x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 + 0.02 && w.top(o.px, o.pz) > h + 0.3) return true; }
+    if (Math.hypot(x - ROUND.x, z - ROUND.z) < ROUND.r || Math.hypot(x - STUMP[0], z - STUMP[1]) < 0.35 || Math.hypot(x - FLOOD[0], z - FLOOD[1]) < 0.25 || inBox(HOUSE, x, z, 0.15)) return true;
+    for (const c of CARS) if (Math.abs(x - c[0]) < 3 && Math.abs(z - c[1]) < 3 && inBox({ x: c[0], z: c[1], w: 1.7, d: 4.3 }, x, z, 0, c[2])) return true;
+    for (const [L, r] of [[DOUBLE, 0.2], [POLES, 0.3], [SEATS, 0.6], [BINS, 0.24], [LANTERNS2, 0.12]]) for (const q of L) if (Math.hypot(x - q[0], z - q[1]) < r) return true;
+    if (Math.hypot(x - PLAY.tower[0], z - PLAY.tower[1]) < 0.8) return true;
+  }
   if (z > 20 && x > 40 && x < 70) { const [a, q] = twinUV(x, z); for (const t of TABLES) if (Math.hypot(a - t[0], q - t[1]) < 0.62) return true; for (const t of BENCHES) if (Math.hypot(a - t[0], q - t[1]) < 0.85) return true; }
   if (x > 82 && z < -10) for (const q of STONES()) if (q[3] > 0.42 && Math.hypot(x - q[0], z - q[2]) < q[3] * 0.85) return true;
   // on the paved levels nothing of the rock is in the way but its real walls

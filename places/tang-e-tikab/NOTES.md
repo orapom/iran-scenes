@@ -22,20 +22,35 @@ All plan positions below were read from a satellite picture with a 10 m grid lai
 | Brown roof with a canopy (not the red cabin, see below) | centre (33,3), about 10 x 7 | the same |
 | Twin-mouthed cave (the café) | foot of the south wall, about (52..62, 16..20) | cameras below; same photo |
 | Big cave, mouth | from (12.5,−31) to (34,−52), opening south-east | cameras below; tikab-cave-of-kazerun-2.jpg |
-| Metal stair to the big cave | from (62,−24) up to (33,−42), one bend at (57,−30) | satellite; tikab-cave-of-kazerun-2.jpg |
-| Stepped stone walk with a channel down its middle | (18,0) → (0,18) → (−18,32), bridge across it at about (−11,24) → (−25,38) → (−40,68) → (−115,102) | satellite; tange-tikab-of-kazerun.jpg |
+| Metal stair to the big cave | foot (62.5,−21), bends (58.5,−27.4) and (51.9,−34.0), head (36.0,−41.9); see "Outlines measured again" | satellite; tikab-cave-of-kazerun-2.jpg |
+| Stepped stone walk with a channel down its middle | (18,0) → (−1.2,17.3) → (−17.5,31.2), bridge across it at (−12.2,26.1) → (−24.3,37) → (−28,47) → (−36.5,62.5) → (−50,70) → (−75,81.3) → (−113.5,99.6) | satellite; tange-tikab-of-kazerun.jpg |
 | High mast, turquoise | (−23,43) | satellite; two photos |
-| Round pool | centre (−51,36), water radius 8.5, paved ring to radius 18 | satellite; tangetikabkazerun12.jpg |
+| Round pool | centre (−52.2,35.8), water radius 8.5, paved ring to radius 18; two low tiled walls across it, parallel, 27° off east, 2.95 m north and 3.25 m south of the middle | satellite; tangetikabkazerun12.jpg |
 | Channel from the waterfall's basin to the pool | (−46,4) → (−47,28), curved basin round (−47,2) radius 8 | satellite |
 | Waterfall | in the notch (−48,−20)..(−47,−37) of the north slope, trees all round | satellite; tangetikabkazerun1.jpg |
 | Paved court between basin and pool | (−45,6) (−33,6) (−25,18) (−38,34) (−46,30) | satellite |
-| Gate, then an arched tunnel of lights | gate about (−155,88), axis runs to (−70,47) | satellite; tange-tikab-of-kazerun-4.jpg |
-| Kiosk with a red pyramid roof | (−150,76) | the same |
+| Gate, then an arched tunnel of lights | gate (−152.3,88.2), axis from (−147,85.4) to (−72,46), 27.7° north of east | satellite; tange-tikab-of-kazerun-4.jpg |
+| Kiosk with a red pyramid roof | (−150.6,76.2) | the same |
 | Grove | everything between z −20 (west of x −30), the cliff foot in the south and the boulevard at x −170 | satellite |
 | Upstream | the gorge narrows to a slot 5-15 m wide: (75,−15) → (100,−35) → (125,−58) → (150,−85 side bay) and → (180,−73) → (220,−75) | satellite |
 | South wall | foot (0,45) → (45,20) → (70,−8) → (100,−35); rim (20,110) → (60,75) → (130,47) → (180,15) → (220,0) | satellite, shadow edges |
 | North wall | foot (−70,0) → (15,−3) → (33,−12) → (65,−20) → (95,−38) → (130,−62); rises to the north-east as one big dip slope | satellite |
 | Walled ruin on the hill | about (350,130), 90 x 60, not identified (see research.md) | satellite |
+
+### Outlines measured again (23 Dec 2026)
+Each read anew on the satellite picture with a 5 m grid (`World Imagery`, zoom 18, 0.52 m a pixel; the next zoom has no picture here).
+
+| Thing | Was | Now | Which source won and why |
+|---|---|---|---|
+| Light tunnel | 25.7° off east | 27.7° | satellite: the light strip runs through (−135,79.4), (−120,71.4), (−100,60.8), (−88,54.4). OpenStreetMap's footpath gives 29.0°, but passes 2 m south of the strip at the gate; the picture is the finer source |
+| Walk south of the bridge | 4-5 m too far west at z 50 | on the picture's two edges | satellite; no photo contradicts it |
+| Bridge | turned 0.68, at (−9.5,25.6) | turned 0.85, at (−12.2,26.1) | satellite; by calculation it also takes the bridge about 40 px nearer to where tange-tikab-of-kazerun.jpg has it |
+| Kiosk; round pool | 2.2 m north; 1.2 m east | on the picture | satellite |
+| Statues on the pool's rocks | pelicans and cranes changed about | cranes east, pelicans south-west, flamingos by the channel | the three pale dots of the satellite and tangetikabkazerun12.jpg agree |
+| Metal stair | head (37.5,−44.2), upper flight 40° off east | head (36.0,−41.9), upper flight 26.4° | **between the two.** The picture alone puts the head at (32.5,−42.1), the flight at 25.5°. But tall things lean north-west in it: the 27 m mast is a streak 5-6 m long, so the head, 12-13 m above the plaza, is drawn some 2-3 m too far to the north-west. The ray through the head in tikab-cave-of-kazerun-2.jpg passes x 35.3 at z −42, and tange-tikab-of-kazerun-1.jpg, 102° wide, shows no stair at all. (36.0,−41.9) satisfies the two photos and is 3.5 m from the uncorrected picture, about 2 m from the corrected one |
+
+The opening eye moved 1.4 m with this, from (31,−51.5) to (29.9,−50.7), and turns 1.5° further right, so that the stair stays out of the picture as in
+the photo. The solved position (32.6,−52.8) cannot be exact: from there the stair's head would stand in the middle of the photo.
 
 ## Photos solved
 Focal lengths are in the photos' own data (35 mm equivalents). In pixels at the saved size: 14 mm = 518, 24 mm = 887
@@ -66,9 +81,12 @@ horizon). The joint solution replaces the first one.
 | Plain beside the park | 912-918 m a.s.l. | A (SRTM) |
 | Slope above the gorge at (100,150) / (200,50) / (300,0) | 995 / 1041 / 1046 m | A (SRTM; 30 m samples, so walls are blurred) |
 
+The gate's photos were read more simply, by the gate's width (7.8 m) and place in the picture: tange-tikab-of-kazerun-5.jpg from about (−177,101),
+looking 55.5°, 11° up; -7.jpg from about (−187,107), 61°, 20° up (it may stand 8 m further back, on the far pavement).
+
 ## Scene against the photos
 The scene's own points put through the solved cameras (22 Dec 2026). At 77 mm a miss of 40 px is about 1 m on the ground. The bridge
-is 5 m from where one photo puts it; the satellite picture's place was kept.
+was 5 m from where one photo puts it; it and the stair have moved since ("Outlines measured again"), and those two rows were not measured anew.
 
 | Item | Photo | seen (px) | ours (px) | off |
 |---|---|---|---|---|
@@ -129,6 +147,7 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 |---|---|---|
 | Two leaning slits, a pillar between | about 12 m and 14 m high; 3-4 m and 4-5 m wide | mount-tange-tikab-of-kazerun-6.jpg |
 | Inside | cement floor with a band of river stones, wooden tables and chairs, carpeted benches, a second lit niche to the left | tangetikabkazerun2.jpg, -3.jpg, mount-tange-tikab-of-kazerun.jpg |
+| Floor before the mouths | stands on a wall of squared stone down to the terrace (D: no photo shows its foot) | |
 | Hall behind | about 21 x 15 m, 8 m high: inference | |
 
 ## Built things
@@ -146,6 +165,34 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 | Paving by the pool | fish-scale flags about 0.9 m wide with grass between | the same, taleghani-park-of-kazerun-8.jpg |
 | Waterfall | about 18 m from the lip to the basin over black tufa, a hollow behind the lower fall, statues of a wild goat and wild sheep on the ledge to its left | tangetikabkazerun1.jpg, -14.jpg, -16.jpg |
 | Geese pool | under a low overhang behind a wall of squared stone; its place is not given: we put it at the low cave east of the plaza | nc-pool-rock-curtain.webp, nc-pool-cave-tall.webp |
+
+## West and south
+Read off the satellite picture with a 5 m grid (B, about ±1 m; under trees ±2-3 m); the numbers are in `src/scenes/tang-e-tikab/west-plan.js`. Heights: the
+elevation tiles (30 m samples, noisy by 2-3 m here) smoothed to an even fall of about 5 % from the car park's north end to the gate, then nearly level (D).
+
+| Thing | Value | Source |
+|---|---|---|
+| Asphalt | car park 140 m long, 25-37 m wide, narrowing to the boulevard, 17 m wide; it bends by about 100° at (−140,165) | satellite |
+| Islands | one long and thin in the car park, one by the lay-by, green wedges on both sides of the drive to the gate | satellite; tange-tikab-of-kazerun-5.jpg, -7.jpg |
+| South corner of the drive | (−172.2,100.5); the satellite's edge is under trees, the photo gave it | tange-tikab-of-kazerun-5.jpg |
+| Kerbs | painted turquoise and white in turn, about 1 m each | the same, -4.jpg, -6.jpg |
+| Low pale wall behind the parked cars; dense green behind it | about 0.5 m | taleghani-park-of-kazerun.jpg |
+| Median of the leg to the south-west | wall of irregular pale stones with thick dark joints, about 0.6 m, hedge, black posts with two bowed arms and yellow bands | abshar-street-of-kazerun-1.jpg, -2.jpg |
+| Poles | ribbed concrete, cross-arms, three wires, a transformer on one | taleghani-park-of-kazerun.jpg, abshar-boulevard-of-kazerun-2.jpg |
+| Orange trees on the town's side | one by one, about 4.5 m apart | satellite; abshar-boulevard-of-kazerun-1.jpg |
+| Mast with floodlights by the drive | about 12 m | tange-tikab-of-kazerun-2.jpg, -6.jpg |
+| Dead tree | sawn limbs, about 5 m, north of the drive | tange-tikab-of-kazerun-5.jpg |
+| South lawn's building | 6.2 x 5.6 m at (−110.6,126.8), turned 41°, pale flat roof | satellite |
+| Square | about 60 x 60 m, crooked; white disc of radius 5.3 with a grey middle at (−118.4,161) | satellite |
+| Path under the south wall | 3-5 m wide, five paved platforms beside it | satellite |
+| Playground | mat 10 x 14 m, turned 35-40°, red things in its middle, pale apron | satellite |
+| Clearings | paving at (−166,33); trodden round, radius about 10, at (−144.6,18.6) | satellite |
+| Benches, bins, lanterns | blue-grey tubes with a loop at each end; yellow bin under a bent grey hood; black posts | taleghani-park-of-kazerun-2.jpg, -3.jpg, -4.jpg, tangetikabkazerun12.jpg |
+
+**Inference** (seen from above only, or not at all): the kinds of the playground's equipment; walls, door and windows of the small building (its inside is not
+built); that the white disc is a basin with water and a rim of 0.5 m; the square's step, beds, grey floor and low walls as to height and material; the paving of
+path, platforms and clearing; the end of the promenade; the exact places of lamps, poles, benches, bins and cars; the houses behind the yard wall.
+The night fountain with blue and red jets (tange-tikab-in-kazerun.jpg) is still not placed: its wall is higher and browner than anything we can tie to this square.
 
 ## Gate and tunnel
 | Fact | Value | Source |

@@ -54,9 +54,9 @@ export function build(ctx) {
   hoofed(k, S.goat[0], Y(S.goat), S.goat[1], -1.25, { s: 1.0, neck: 1.22, coat: '#8f7657', leg: '#6b5138', dark: '#3a2a1e', horn: '#4c4034', kind: 'goat', beard: true });
   hoofed(k, S.ram[0], Y(S.ram), S.ram[1], 2.6, { s: 0.92, neck: 1.12, coat: '#7d5b3f', leg: '#d9ccb4', dark: '#4a3222', horn: '#6b5a45', kind: 'sheep' }); hoofed(k, S.ewe[0], Y(S.ewe), S.ewe[1], 2.1, { s: 0.85, neck: 1.12, coat: '#8d6d50', leg: '#d9ccb4', dark: '#5a4030', horn: '#6b5a45', kind: 'ewe' });
   hoofed(k, S.deer[0], Y(S.deer) + 0.12, S.deer[1], 1.9, { s: 1.0, neck: 1.28, coat: '#7a5638', leg: '#6b4c34', dark: '#33241a', horn: '#7a6650', kind: 'deer', step: 0.03 });
-  const p = (a, d) => [POOL.x + Math.cos(a) * d, POOL.z + Math.sin(a) * d]; { const [x, z] = p(5.9, 5.2); pelican(k, x, POOL.y + 0.52, z, 0.6); pelican(k, x + 1.0, POOL.y + 0.45, z + 0.7, -0.5, 0.95); }
-  { const [x, z] = p(2.6, 5.6), c = { kind: 'crane', h: 1.5, body: '#8f938f', neck: '#7d827f', wing: '#5d6362', bill: '#4f4a40', leg: '#3b3a36' }; wader(k, x, POOL.y + 0.42, z, 2.2, c); wader(k, x + 0.55, POOL.y + 0.40, z - 0.4, 2.0, { ...c, h: 1.42 }); }
-  { const [x, z] = p(-0.95, 5.9), c = { kind: 'flamingo', h: 1.42, body: '#f3e6e2', neck: '#f1dfda', wing: '#df8f8a', bill: '#e2a49a', leg: '#d98a86' }; wader(k, x, POOL.y + 0.36, z, 1.4, c); wader(k, x + 0.5, POOL.y + 0.34, z + 0.35, 2.7, { ...c, h: 1.36 }); }
-  { const [x, z] = p(-1.42, 7.3); crocodile(k, x - 0.5, POOL.y + 0.12, z, 0.25); }
+  const p = (a, d) => [POOL.x + Math.cos(a) * d, POOL.z + Math.sin(a) * d]; { const [x, z] = p(2.6, 6.4); pelican(k, x, POOL.y + 0.52, z, 0.6); pelican(k, x + 1.0, POOL.y + 0.45, z + 0.7, -0.5, 0.95); }
+  { const [x, z] = p(0.49, 5.3), c = { kind: 'crane', h: 1.5, body: '#8f938f', neck: '#7d827f', wing: '#5d6362', bill: '#4f4a40', leg: '#3b3a36' }; wader(k, x, POOL.y + 0.42, z, 2.2, c); wader(k, x + 0.55, POOL.y + 0.40, z - 0.4, 2.0, { ...c, h: 1.42 }); }
+  { const [x, z] = p(-1.43, 6.5), c = { kind: 'flamingo', h: 1.42, body: '#f3e6e2', neck: '#f1dfda', wing: '#df8f8a', bill: '#e2a49a', leg: '#d98a86' }; wader(k, x, POOL.y + 0.36, z, 1.4, c); wader(k, x + 0.5, POOL.y + 0.34, z + 0.35, 2.7, { ...c, h: 1.36 }); }
+  { const [x, z] = p(-1.12, 7.0); crocodile(k, x - 0.5, POOL.y + 0.12, z, 0.25); }
   const g = new Group(); g.add(k.mesh(plain(ctx), 'statues')); return g;
 }

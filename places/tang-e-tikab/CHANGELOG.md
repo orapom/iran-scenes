@@ -2,6 +2,31 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 3, true outlines, and the places before and beside the gate
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-2.md` opened this pass; the closing scores are the orchestrator's to add.
+- **Outlines mended** (NOTES.md, "Outlines measured again"): tunnel of lights turned 2° and moved at the gate, stepped walk south of the bridge 4-5 m east, bridge
+  turned 10°, kiosk, round pool, the statues on its rocks; the metal stair's head 2.7 m and its upper flight 13°, weighed between the leaning
+  satellite picture and two photos. The rock was baked again under the stair. The two tiled walls across the pool. The coffee house's floor stands
+  on a stone wall instead of in the air; two lamp posts that hung in the wide steps' opening stand on the terrace.
+- **New:** car park and end of the boulevard, drive and forecourt, islands with painted kerbs, walled median, orange trees, poles with wires, double-armed
+  lamps, high mast, fifteen parked cars; south lawn and its building; the square with the round basin; the path with five platforms up to the bridge;
+  the playground; two clearings; benches, yellow bins, lanterns; over 400 more trees and bushes. All to their crooked outlines, day and night.
+- **Also:** 39 invented town houses that stood on the car park and the boulevard are gone; bare earth beyond the yard wall; the scrub on the far slopes no longer
+  stands in rows; paler, more even brick and a taller finial on the gate.
+- **Done differently:** every outline drawn as a line over the satellite picture first, and at the end a frame from 2 km up laid over it: errors show
+  at once. The two gate photos' cameras read from the gate's width, then compared side by side three times.
+- **Checked:** ray test (55 152 points over the larger bounds, none without a surface; caves as in pass 2); thirteen walks with real keys, among them car park to gate, gate into the tunnel,
+  gate to playground, square along the south path (in four pieces) to the paving below the bridge, metal stair to the big cave, terrace to twin cave, up the wide steps, up the
+  stepped walk under the bridge. Three more along the south path failed: one
+  found benches standing in the way (moved since), and in two long ones the tool's own shortest way ran over the rock's foot beside the path. Day, night, desktop,
+  phone; console clean; site map check and check-places clean. Opening view against the version before, in turn: 5.95 to 5.86 ms by day, 6.93 to 7.14 by night: no difference
+  that can be told from noise.
+- **The opening view:** the eye moved 1.4 m and turned 1.5°, because at its true place the stair would stand in it, which the photo contradicts. The big fallen block looks larger than before.
+- **Left:** promenade and north-west half of the park, upstream valley, Salman Park; the small building's inside; slot width, cave mouth, coffee-house room, people (next
+  pass); grass is still single tufts; asphalt has few of the photo's cracks; crowns thinner than in the photos; the cars are plain near by; the paving is too clean.
+- **Seen by the orchestrator before publishing, for the next pass:** some bushes along the car park grow out of the asphalt before the low wall; from the air the land outside
+  the detailed block shows a repeated blotch pattern with a hard straight seam; grass is still single tufts.
+
 ## 2026-12-23: pass 2, the rock from near, the slot, the inside of the big cave, the stairs
 - **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores.md` opened this pass; another independent scorer closed it (`reviews/2026-12-23-opus-scores-2.md`).
 - **Scores, before to after (realism/accuracy):** slot 4/4 to 5/4, stairs 4.5/4.5 to 5.5/5, big cave inside 4.5/4.5 to 5/5, whole 5.5/5.5 unchanged. Parts this pass did not

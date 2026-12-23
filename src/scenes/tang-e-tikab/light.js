@@ -2,6 +2,7 @@
 // switched on and off), the wind, and the detail texture drawn once on the graphics card.
 import { Color, Vector2, Vector3, Vector4, Frustum, Matrix4, Sphere } from 'three';
 import { rockTexture } from './rock-texture.js';
+import { TUNNEL } from './site.js';
 
 export const LAMPS = 16;
 export const U = {
@@ -12,18 +13,20 @@ export const U = {
   uLampC: { value: Array.from({ length: LAMPS }, () => new Vector3()) },                  // colour x strength
   uLampD: { value: Array.from({ length: LAMPS }, () => new Vector4(0, -1, 0, -2)) },      // where it points, cosine of its edge (-2: all round)
 };
-// lamps: [{ at: [x, y, z], reach, color, power, to: [x, y, z], cone: degrees }]
+// lamps: [{ at: [x, y, z], reach, color, power, to: [x, y, z], cone: degrees, seen: how many times its reach away it is still lit }]
 export function setLamps(list) {
-  const c = new Color(), at = new Vector3(); if (list.length > LAMPS) throw new Error('too many lamps');
+  const c = new Color(), at = new Vector3();   // there may be more than the shader lights at once: lampsInView() picks
   ALL = list.map((l) => { c.set(l.color); at.set(...l.at); const D = new Vector4(0, -1, 0, -2); if (l.to) { const d = new Vector3(...l.to).sub(at).normalize(); D.set(d.x, d.y, d.z, Math.cos(l.cone * Math.PI / 180)); } return { ...l, P: new Vector4(...l.at, l.reach), C: new Vector3(c.r, c.g, c.b).multiplyScalar(l.power), D }; });
-  ALL.forEach((l, i) => { U.uLampP.value[i].copy(l.P); U.uLampC.value[i].copy(l.C); U.uLampD.value[i].copy(l.D); }); U.uLampN.value = ALL.length;
+  ALL.slice(0, LAMPS).forEach((l, i) => { U.uLampP.value[i].copy(l.P); U.uLampC.value[i].copy(l.C); U.uLampD.value[i].copy(l.D); }); U.uLampN.value = Math.min(LAMPS, ALL.length);
 }
 // only the lamps whose light can fall on something in view, the nearest first; called every frame by night
 let ALL = [];
 const fr = new Frustum(), pm = new Matrix4(), ball = new Sphere();
 export function lampsInView(camera) {
   fr.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); let n = 0;
-  for (const l of ALL) { ball.center.set(...l.at); ball.radius = l.reach * 0.92; if (!fr.intersectsSphere(ball) || (l.reach < 50 && ball.distanceToPoint(camera.position) > l.reach * 5)) continue; U.uLampP.value[n].copy(l.P); U.uLampC.value[n].copy(l.C); U.uLampD.value[n].copy(l.D); n++; }
+  const S = []; for (const l of ALL) { ball.center.set(...l.at); ball.radius = l.reach * 0.92; if (!fr.intersectsSphere(ball) || (l.reach < 50 && ball.distanceToPoint(camera.position) > l.reach * (l.seen ?? 5))) continue; l.far = ball.distanceToPoint(camera.position) / l.reach; S.push(l); }
+  if (S.length > LAMPS) { S.sort((a, b) => a.far - b.far); S.length = LAMPS; }
+  for (const l of S) { U.uLampP.value[n].copy(l.P); U.uLampC.value[n].copy(l.C); U.uLampD.value[n].copy(l.D); n++; }
   U.uLampN.value = n;
 }
 const done = new WeakSet();
@@ -32,6 +35,7 @@ export function shared(ctx) {
   return U;
 }
 
+const TD = (() => { const { a, b } = TUNNEL, l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [((b[0] - a[0]) / l).toFixed(4), ((b[1] - a[1]) / l).toFixed(4)]; })(), TA = TUNNEL.a.map((v) => v.toFixed(1)).join(', ');
 export const LAMP_GLSL = /* glsl */`
 uniform float uNight, uLampOn, uTime; uniform vec4 uLampP[${LAMPS}]; uniform vec3 uLampC[${LAMPS}]; uniform vec4 uLampD[${LAMPS}]; uniform vec3 uGlow; uniform int uLampN;
 vec3 lampLight(vec3 p, vec3 n) {
@@ -44,8 +48,8 @@ vec3 lampLight(vec3 p, vec3 n) {
   return s;
 }
 vec3 glowLight(vec3 p, vec3 n) {
-  // the tunnel of lights: a strip of its own colour, from (-147, 84) to (-71, 47.5)
-  vec2 q = p.xz - vec2(-147.0, 84.0); float a = dot(q, vec2(0.9014, -0.4329)), l = dot(q, vec2(0.4329, 0.9014)); return a > -12.0 && a < 96.0 ? uGlow * exp(-l * l / 14.0) * smoothstep(-12.0, 1.0, a) * smoothstep(96.0, 82.0, a) * (0.45 + 0.55 * abs(n.y)) : vec3(0.0);
+  // the tunnel of lights: a strip of its own colour, TUNNEL of site.js
+  vec2 q = p.xz - vec2(${TA}); float a = dot(q, vec2(${TD[0]}, ${TD[1]})), l = dot(q, vec2(${-TD[1]}, ${TD[0]})); return a > -12.0 && a < 96.0 ? uGlow * exp(-l * l / 14.0) * smoothstep(-12.0, 1.0, a) * smoothstep(96.0, 82.0, a) * (0.45 + 0.55 * abs(n.y)) : vec3(0.0);
 }`;
 // The same worked out at the corners of the triangles, for things of small triangles (rock, ground, leaves): how much light comes in, and
 // from where on the whole; the grain of the surface still turns it at every pixel.

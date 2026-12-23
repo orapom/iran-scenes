@@ -3,6 +3,7 @@
 import { STEPS, PLAZA, LAWN, TERRACE, RED_PAD, COURT, ROAD, WALK, WALK_W, STAIR, STAIR_W, POOL, BASIN, CHANNEL, CABIN_GREEN, CABIN_RED, GATE, TUNNEL, KIOSK, MAST, BRIDGE, MOUTH, HALL, SIDE, TWIN, EYE, GRAVEL, plazaY, LAWN_Y, TERRACE_Y, RED_Y, CAFE_Y } from './site.js';
 import { offset } from './kit.js';
 import { baseHeight } from './field.js';
+import { ASPHALT, MEDIAN, ISLAND, APRON, MAT, CLEARING, RING, SOUTH_PATH, PLATFORMS, FORK, GARDEN, HOUSE, SQUARE, ROUND, FORECOURT } from './west-plan.js';
 import { CPOOL } from './cave-pool.js';
 import { STREETS } from './town-data.js';
 
@@ -16,16 +17,16 @@ const go = (x, z, bearing, pitch = 2) => ({ pos: [x, null, z], yaw: yaw(bearing)
 const A = [], add = (id, fa, en, kind, poly, goto, more = {}) => A.push({ id, name: { fa, en }, kind, floor: 'g', poly, built: !!goto, ...(goto ? { goto } : {}), ...more }), part = (p) => ({ part: 'tang-e-tikab/' + p });
 
 add('grove', 'باغ درختان', 'Grove', 'garden', [[-158, 78], [-150, 100], [-114, 110], [-62, 92], [-32, 68], [-2, 44], [18, 32], [14, 6], [-8, 2], [-34, 2], [-64, 0], [-80, 2], [-112, -6], [-158, -10]], go(-88, 40, 70), { ...part('tree-pepper'), h: 0.1, detail: { trees: 120, treeH: 6 } });
-add('gate', 'سردر پارک', 'Park gate', 'gate', box({ ...GATE, turn: -1.12 }, 7.8, 1.6), go(-163, 92, 64, 6), { ...part('gate'), h: 5, base: 14 });
-add('forecourt', 'جلوخان سردر', 'Forecourt of the gate', 'area', [[-154, 92], [-152, 81.5], [-176, 88], [-184, 80], [-190, 104], [-176, 102]], go(-168, 95, 64, 4), { ...part('forecourt'), base: 13.7 });
-add('light-tunnel', 'تونل نور', 'Tunnel of lights', 'path', band([TUNNEL.a, TUNNEL.b], TUNNEL.w), go(-140, 80.6, 64), part('light-tunnel'));
-add('kiosk', 'کیوسک', 'Kiosk', 'building', box({ x: KIOSK.x, z: KIOSK.z, turn: 0.45 }, 4.2, 4.2), go(-152, 81, 20), { ...part('kiosk'), h: 2.7, roof: 'hip', fill: '#b0432f' });
+add('gate', 'سردر پارک', 'Park gate', 'gate', box(GATE, 7.8, 1.6), go(-163, 92, 64, 6), { ...part('gate'), h: 5, base: 14 });
+add('forecourt', 'جلوخان سردر', 'Forecourt of the gate', 'area', FORECOURT, go(-159, 91, 64, 6), { ...part('forecourt'), base: 13.7 });
+add('light-tunnel', 'تونل نور', 'Tunnel of lights', 'path', band([TUNNEL.a, TUNNEL.b], TUNNEL.w), go(-140, 81.7, 62), part('light-tunnel'));
+add('kiosk', 'کیوسک', 'Kiosk', 'building', box({ x: KIOSK.x, z: KIOSK.z, turn: 0.45 }, 4.2, 4.2), go(-153, 81.6, 20), { ...part('kiosk'), h: 2.7, roof: 'hip', fill: '#8f4231' });
 add('pool-ring', 'میدانچهٔ حوض', 'Paved ring of the pool', 'court', circle(POOL, POOL.ring), go(-38, 42, 300, -4), part('plaza'));
 add('pool', 'حوض گرد', 'Round pool', 'water', circle(POOL, POOL.r), go(-41.2, 38, 290, -8), part('pool'));
 add('fall-court', 'حیاط سنگ‌فرش آبشار', 'Paved court before the waterfall', 'court', COURT, go(-38, 20, 340, 10), part('plaza'));
 add('basin', 'حوضچهٔ پای آبشار', 'Basin under the waterfall', 'water', circle(BASIN, BASIN.r), go(-44.4, 9, 350, 16), part('pool'));
 add('waterfall', 'آبشار', 'Waterfall', 'water', [[-50, -10], [-45, -10], [-45, -22], [-50, -22]], go(-42, 10.6, 340, 22), { ...part('fall-water'), h: 0.4 });
-add('walk', 'راه پلکانی', 'Stepped walk with its channel', 'path', band(WALK, WALK_W), go(-72, 78.6, 60, 4), part('walk'));
+add('walk', 'راه پلکانی', 'Stepped walk with its channel', 'path', band(WALK, WALK_W), go(-73, 77.8, 60, 4), part('walk'));
 add('bridge', 'پل پیاده', 'Footbridge', 'path', box(BRIDGE, BRIDGE.w, BRIDGE.l), { ...go(BRIDGE.x, BRIDGE.z, 60, 0), level: 'bridge' }, { ...part('bridge'), h: 0.4 });
 add('mast', 'دکل نور', 'Light mast', 'tower', circle(MAST, 0.9, 8), go(-19.4, 39, 210, 30), { ...part('mast'), h: 27 });
 add('plaza', 'میدانگاه بالا', 'Upper plaza', 'court', PLAZA, go(52, -7, 200, 6), part('plaza'));
@@ -49,14 +50,24 @@ add('upstream', 'درهٔ بالادست', 'Upstream valley', 'area', [[222, -69
 add('side-ravine', 'آبراههٔ جنوبی بالادست', 'Southern side ravine', 'area', [[236, -72], [258, -64], [286, -26], [292, 0], [310, 20], [372, 24], [430, 44], [430, 52], [368, 32], [304, 30], [280, 4], [270, -28], [244, -58]], null);
 add('ruin', 'محوطهٔ ویران (احتمالاً قلعه دختر)', 'Ruined enclosure (possibly Qal‘eh Dokhtar)', 'area', [[335, 92], [356, 72], [408, 84], [450, 84], [450, 100], [440, 126], [408, 154], [390, 160], [378, 154]], null);
 add('salman-park', 'پارک سلمان', 'Salman Park', 'park', [[-111, 171], [42, 405], [-106, 522], [-230, 419], [-162, 351], [-232, 286]], null);
-add('car-park', 'پارکینگ پارک طالقانی', 'Car park of Taleghani Park', 'court', [[-252, -30], [-240, -34], [-204, 4], [-186, 38], [-164, 82], [-180, 90], [-212, 46], [-196, 28]], null);
-add('boulevard-end', 'پایان بولوار آبشار', 'End of Abshar Boulevard', 'path', [[-232, 42], [-222, 40], [-180, 90], [-130, 160], [-138, 176], [-150, 164]], null);
+const W = (a) => a.map((p) => [p[0], p[1]]);
+add('car-park', 'پارکینگ پارک طالقانی', 'Car park of Taleghani Park', 'court', W([...ASPHALT.slice(0, 17), [-182, 103], ...ASPHALT.slice(-12)]), go(-193, 52, 60, 6), part('car-park'));
+add('boulevard-end', 'پایان بولوار آبشار', 'End of Abshar Boulevard', 'path', W([[-182, 103], ...ASPHALT.slice(24, 48)]), go(-181.4, 108.4, 58, 6), part('street-lamps'));
+add('gate-drive', 'راه سردر', 'Drive to the gate', 'path', W(ASPHALT.slice(16, 25)), go(-168.6, 98.8, 58, 6), part('car-park'));
+add('median', 'باغچهٔ میان بولوار', 'Planted median of the boulevard', 'garden', MEDIAN, go(-150.6, 170, 220, 2), part('car-park'));
+add('island', 'باغچهٔ میان پارکینگ', 'Planted island of the car park', 'garden', ISLAND, go(-187, 72, 300, 2), part('car-park'));
 add('promenade', 'پیاده‌راه بولوار آبشار', 'Promenade of Abshar Boulevard', 'path', [[-544, -346], [-528, -352], [-330, -132], [-222, 32], [-240, 44], [-346, -122]], null);
-add('playground', 'زمین بازی', 'Playground', 'court', [[-192, 1], [-180, -5], [-170, 6], [-172, 22], [-184, 20]], null);
-add('grove-clearing', 'گردی میان باغ', 'Round clearing in the grove', 'garden', [[-152, 6], [-140, 4], [-132, 14], [-134, 26], [-146, 30], [-155, 20]], null);
-add('south-path', 'راه و سکوهای پای دیوار جنوبی', 'Path and platforms under the south wall', 'path', [[-6, 41], [-2, 46], [-22, 61], [-36, 72], [-54, 90], [-72, 106], [-112, 138], [-116, 132], [-74, 98], [-52, 80], [-34, 62], [-22, 54]], null);
-add('south-garden', 'چمن و بنای کوچک جنوب سردر', 'South lawn with a small building', 'garden', [[-128, 110], [-112, 104], [-96, 112], [-104, 134], [-128, 136]], null);
-add('south-square', 'میدانچهٔ حوض گرد (ورودی جنوبی)', 'Square with a round basin (south entrance)', 'court', [[-130, 146], [-108, 146], [-96, 158], [-62, 196], [-82, 212], [-130, 178]], null);
+add('playground', 'زمین بازی', 'Playground', 'court', APRON, go(-174.6, 13, 300, -2), part('playground'));
+add('playground-mat', 'کف‌پوش زمین بازی', 'Mat of the playground', 'court', MAT, go(-186.6, 8, 60, 0), part('playground'));
+add('paved-clearing', 'گشادگی سنگ‌فرش', 'Paved clearing', 'court', CLEARING, go(-167, 34, 60, 2), part('clearings'));
+add('grove-clearing', 'گردی میان باغ', 'Round clearing in the grove', 'garden', circle(RING, 11), go(-134.6, 21, 290, 4), part('clearings'));
+add('south-path', 'راه و سکوهای پای دیوار جنوبی', 'Path and platforms under the south wall', 'path', band(SOUTH_PATH, 3.6), go(-61.8, 91.8, 60, 4), part('south-path'));
+PLATFORMS.forEach((P, i) => add('platform-' + (i + 1), 'سکوی سنگ‌فرش ' + '۱۲۳۴۵'[i], 'Paved platform ' + (i + 1), 'terrace', P, go(...P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]).map(r2), 60, 4), part('south-path')));
+add('south-paving', 'سنگ‌فرش دوشاخه', 'Forked paving south of the gate', 'court', FORK, go(-128.4, 124, 200, 2), part('south-garden'));
+add('south-garden', 'چمن جنوب سردر', 'South lawn', 'garden', GARDEN, go(-117, 119, 130, 2), part('south-garden'));
+add('south-house', 'بنای کوچک چمن جنوبی (درون آن ساخته نشده)', 'Small building on the south lawn (inside not built)', 'building', box(HOUSE, HOUSE.w, HOUSE.d), go(-116.6, 131.6, 50, 4), { ...part('south-garden'), h: 3.2 });
+add('south-square', 'میدانچهٔ حوض گرد (ورودی جنوبی)', 'Square with a round basin (south entrance)', 'court', SQUARE, go(-109, 157.4, 240, 0), part('south-square'));
+add('round-basin', 'حوض گرد میدانچه', 'Round basin of the square', 'water', circle(ROUND, ROUND.r), go(-111.6, 161.6, 270, -6), part('south-square'));
 add('west-park-south', 'پارک طالقانی، باریکهٔ پای کوه', 'Taleghani Park, strip below the hill', 'park', [[-210, -31], [-314, -182], [-340, -170], [-300, -104], [-246, -40], [-204, 4]], null);
 add('west-park-north', 'پارک طالقانی، چمن‌ها و راه‌های شمال غرب', 'Taleghani Park, north-west lawns and paths', 'park', [[-314, -182], [-430, -350], [-471, -411], [-536, -366], [-360, -180]], null);
 
@@ -64,7 +75,7 @@ const near = STREETS.filter((s) => { for (let i = 1; i < s.length; i += 2) if (M
 export const sitemap = {
   meta: { id: 'tang-e-tikab/sitemap', name: { fa: 'نقشهٔ تنگ تیکاب', en: 'Map of Tang-e Tikab' }, kind: 'sitemap', place: 'tang-e-tikab', made: 'code', sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/SOURCES.md'] },
   origin: { lat: 29.6353, lon: 51.6770, alt: 900 }, north: 0, floors: [{ id: 'g', name: { fa: 'زمین', en: 'Ground' }, z: 0 }], startFloor: 'g', miniSpan: 150, view: { az: 60, tilt: 55 },
-  relief: { box: [-190, -150, 250, 150], fn: baseHeight }, areas: A,
+  relief: { box: [-262, -150, 250, 230], fn: baseHeight }, areas: A,
   paths: [{ id: 'channel', name: { fa: 'جوی آبشار', en: 'Channel from the waterfall' }, kind: 'water', floor: 'g', line: CHANNEL.map((p) => [p[0], p[1]]), width: 1.5 }, ...near.map((s, i) => ({ id: 'street-' + i, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'g', width: s[0], line: Array.from({ length: (s.length - 1) / 2 }, (_, k) => [s[1 + k * 2], s[2 + k * 2]]) }))],
   sources: ['OpenStreetMap contributors, ODbL 1.0 (streets)', 'Satellite picture with a 10 m grid (plan)', 'Photos solved in NOTES.md (heights)', 'Terrarium elevation tiles, SRTM (relief)'],
 };

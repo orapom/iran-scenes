@@ -3,7 +3,10 @@
 import { Object3D, Mesh, DoubleSide, Points, BufferGeometry, Float32BufferAttribute, ShaderMaterial, AdditiveBlending, Vector3 } from 'three';
 import { setLamps, lampsInView, U } from './light.js';
 import { MAST, POLE, LAWN_Y, TWIN, CAFE_Y, POOL } from './site.js';
-import { groundY } from './field.js';
+import { groundY, floorY } from './field.js';
+import { DOUBLE, FLOOD } from './street-lamps.js';
+import { LANTERNS2 } from './furniture.js';
+import { groundAt } from './parts.js';
 import { GLOW } from './light-tunnel.js';
 import { LANTERNS, POSTS } from './lamps.js';
 const C = (a, q, h) => [TWIN.c[0] + a * TWIN.u[0] + q * TWIN.n[0], CAFE_Y + h, TWIN.c[2] + a * TWIN.u[1] + q * TWIN.n[1]];
@@ -18,12 +21,17 @@ export function build(ctx) {
     { at: [69.4, 35.6, 3.6], reach: 17, color: '#3a3cff', power: 8, to: [75, 42, -1], cone: 70 }, { at: [42, 39, 11.5], reach: 18, color: '#ff8a40', power: 2.6 },
     { at: [58, 42, -8], reach: 80, color: '#dfe8ff', power: 42, to: [30, 48, -46], cone: 40 }, { at: [POOL.x + 13, POOL.y + 3.4, POOL.z - 5], reach: 26, color: '#eaf2ff', power: 3 },
     { at: [-37, 30.4, 16], reach: 34, color: '#ffbe62', power: 6.5 }, { at: BEAM[0], reach: 40, color: '#2f86ff', power: 16, to: BEAM[1], cone: 13 },   // the court's warm lamp; the blue beam across to the fall (taleghani-park-of-kazerun-7.jpg)
+    // car park and boulevard: the high mast's floodlights, the double-armed lamps; the square, the garden, the south path, the playground
+    { at: [FLOOD[0], 26, FLOOD[1]], reach: 48, color: '#e6eeff', power: 17, seen: 3 }, ...DOUBLE.filter((_, i) => i !== 1 && i !== 3).map(([x, z]) => ({ at: [x, floorY(x, z) + 8.6, z], reach: 27, color: '#ffdca6', power: 6.5, seen: 4 })),
+    ...[[-119.6, 116], [-108.6, 152], [-89, 171.6], [-88.4, 114.8], [-50.4, 87.2], [-172.6, 22.6, 27], [-187.6, 18.8, 26], [-123.4, 178, 26], [-73.4, 183.4, 24], [-150.4, 96.6], [-28.4, 67.4]].map(([x, z, reach = 19]) => ({ at: [x, groundAt(x, z) + 2.7, z], reach, color: '#ffe0ae', power: reach > 20 ? 7 : 4.6, seen: 4 })),
+    { at: [-133, groundAt(-133, 30) + 2.7, 30], reach: 20, color: '#8dff9a', power: 4 },   // the green light on the lawn (taleghani-park-of-kazerun-1.jpg); its place is not known
   ];
   setLamps(list);
   // the lamps seen themselves: soft points of light
   const p = [], c = [], s = [], add = (q, k, z) => { p.push(...q); c.push(...k); s.push(z); }; add([MAST.x, my, MAST.z], [0.9, 0.95, 1], 9); add([POLE.x, LAWN_Y + POLE.h, POLE.z], [1, 0.95, 0.85], 6);
   for (const [x, z, y] of LANTERNS) { const cs = Math.cos(x * 1.7), sn = Math.sin(x * 1.7); add([x - 0.72 * cs, y + 1.86, z + 0.72 * sn], [1, 0.25, 0.12], 1.7); add([x + 0.72 * cs, y + 1.86, z - 0.72 * sn], [1, 0.74, 0.25], 1.7); }
   for (const [x, z] of POSTS) add([x + 0.7 * Math.cos(x), groundY(x, z) + 3, z - 0.7 * Math.sin(x)], [0.95, 0.97, 1], 2.4);
+  for (const [x, z] of LANTERNS2) add([x, groundAt(x, z) + 2.6, z], [1, 0.88, 0.66], 1.7); for (const [x, z, t] of DOUBLE) for (const e of [-1, 1]) add([x + e * 2.14 * Math.cos(t), floorY(x, z) + 9, z - e * 2.14 * Math.sin(t)], [1, 0.86, 0.62], 3.4); add([FLOOD[0], 26.2, FLOOD[1]], [0.9, 0.95, 1], 8);
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('aC', new Float32BufferAttribute(c, 3)); g.setAttribute('aS', new Float32BufferAttribute(s, 1));
   const m = new ShaderMaterial({ uniforms: { uOn: U.uLampOn, uPx: { value: ctx.renderer?.getPixelRatio() || 1 } }, vertexShader: 'attribute vec3 aC; attribute float aS; varying vec3 vC; uniform float uPx, uOn; void main(){ vC = aC * uOn; vec4 v = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * v; gl_Position.z -= 0.0006 * gl_Position.w; gl_PointSize = clamp(aS * 620.0 / -v.z, 2.0, 90.0) * uPx; }', fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = exp(-d * d * 28.0) * 1.6 + exp(-d * d * 5.0) * 0.16; gl_FragColor = vec4(vC * a * (1.0 - smoothstep(0.8, 1.0, d)), 1.0); }', transparent: true, depthWrite: false, blending: AdditiveBlending });
   const o = new Object3D(), pts = new Points(g, m); pts.frustumCulled = false; pts.renderOrder = 3; o.add(pts); const v = new Vector3();

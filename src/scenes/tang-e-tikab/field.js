@@ -5,6 +5,7 @@
 // and "is this rock".
 import { DEM } from './dem.js';
 import { HOLES } from './holes.js';
+import * as W from './west-plan.js';
 import { vn3, fbm3, worley, h01, smooth, lerp } from './noise.js';
 import { STAIR, STAIR_W, STEPS, FLOOR, S_LINES, N_LINES, MOUTH, HALL, SIDE, TWIN, CAFE_Y, PLAZA, plazaY, ROAD, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y, WALK, WALK_W, POOL, BASIN, CHANNEL, COURT, courtY, GRAVEL, POCKETS, CRACK, TUNNEL, onSteps, stepsY } from './site.js';
 
@@ -34,6 +35,7 @@ export function floorY(x, z) { let w = 0, s = 0; for (const p of FLOOR) { const 
 // paved and planted levels: the ground just under what is laid on it (undefined: open ground)
 const o1 = {}, o2 = {};
 export function padY(x, z) {
+  if (x < -4 && (x < -122 || z > 32)) { const w = westPad(x, z); if (w !== undefined) return w; }
   if (x > 32 && x < 52 && z > 1 && z < 20) { const { a, b, w } = STEPS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / l, d = ((z - a[1]) * (b[0] - a[0]) - (x - a[0]) * (b[1] - a[1])) / l; if (s > -0.3 && s < l + 1.2 && Math.abs(d) < w / 2 + 1.7) return Math.min(stepsY(s / l) - 0.6, 32.5); }   // lower than the wide steps, a cell wider than they are: the ground's own mesh is coarse
   if (x > 20 && x < 64 && z < -3 && z > -23) { const v = onLine(GRAVEL, x, z, o1); if (Math.abs(v.d) < 1.35 && polyDist(PLAZA, x, z) > 0.2) return v.y; }
   if (polyDist(PLAZA, x, z) < 0.9) return plazaY(x, z) - 0.15;
@@ -45,8 +47,29 @@ export function padY(x, z) {
   if (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.1) return BASIN.y - 1; if (polyDist(COURT, x, z) < 1.2) return courtY(x, z) - 0.12;
 }
 
+// ---- west and south of the gate (west-plan.js): the tops of what is laid there (undefined: open ground), and the ground a little under it
+const box = (P) => P.reduce((b, p) => [Math.min(b[0], p[0]), Math.min(b[1], p[1]), Math.max(b[2], p[0]), Math.max(b[3], p[1])], [1e9, 1e9, -1e9, -1e9]), BOX = new Map(), o3 = {};
+export function near2(P, x, z, m) { let b = BOX.get(P); if (!b) BOX.set(P, b = box(P)); return x > b[0] - m && x < b[2] + m && z > b[1] - m && z < b[3] + m && polyDist(P, x, z) < m; }
+const stepSide = (x, z) => onLine(W.STEP_LINE, x, z, o3).d;   // > 0 on the higher side of the step across the square
+export const squareY = (x, z) => 13.02 + 0.02 * (x + 126) + (stepSide(x, z) < 0 ? 0.16 : 0);
+export function westTop(x, z, m = 0) {
+  if (x < -120) {
+    for (const I of [W.ISLAND, W.ISLAND_BUS, W.MEDIAN]) if (near2(I, x, z, m)) return floorY(x, z) + (I === W.MEDIAN ? 0.5 : 0.17);
+    for (const I of [W.WEDGE_N, W.WEDGE_S]) if (m === 0 && near2(I, x, z, 0)) return floorY(x, z) + 0.13;
+    if (near2(W.ASPHALT, x, z, m)) return floorY(x, z); if (near2(W.FORECOURT, x, z, m) || near2(W.CLEARING, x, z, m) || near2(W.SOIL, x, z, m)) return floorY(x, z) + 0.05;
+    if (near2(W.MAT, x, z, m) || near2(W.APRON, x, z, m)) return W.PLAY_Y; if (near2(W.PROMENADE_END, x, z, m)) return floorY(x, z) + 0.17;
+    if (Math.abs(onLine(W.WALK_W_EDGE, x, z, o3).d + 2) < 2 + m) return floorY(x, z) + 0.14; const v = onLine(W.VERGE_E, x, z, o3); if (v.d < 0 && v.d > -1.5 - m && v.s > 0 && v.s < W.VERGE_E.length - 1.001) return floorY(x, z) + 0.06;
+  }
+  if (z > 100 && near2(W.FORK, x, z, m)) return floorY(x, z) + 0.04;
+  if (z > 140 && near2(W.SQUARE, x, z, m)) return squareY(x, z);
+  for (const P of W.PLATFORMS) if (near2(P, x, z, m)) return pathY(x, z);
+  const s = onLine(W.SOUTH_PATH, x, z, o3), i = Math.min(W.SOUTH_PATH.length - 2, s.s | 0), w = lerp(W.SOUTH_PATH[i][3], W.SOUTH_PATH[i + 1][3], s.s - i); if (Math.abs(s.d) < w / 2 + m) return s.y;
+}
+export const pathY = (x, z) => onLine(W.SOUTH_PATH, x, z, o3).y;
+const westPad = (x, z) => { const y = westTop(x, z, 1.3); if (y === undefined) return; return (near2(W.ASPHALT, x, z, 1.3) ? Math.min(y, floorY(x, z)) : y) - 0.28; };
+
 // the open ground, laid back beside the sunken pool ring and court
-function eased(x, z) { let y = floorY(x, z); if (x < -60 && z > 30) { const { a, b, w, y0, y1 } = TUNNEL, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, s = (x - a[0]) * ux + (z - a[1]) * uz, d = Math.abs(-(x - a[0]) * uz + (z - a[1]) * ux); y = lerp(y, y0 + (y1 - y0) * s / l - (d < w / 2 + 0.3 ? 0.25 : 0.03), smooth(w / 2 + 6, w / 2 + 1.2, d) * smooth(-13, -8, s) * smooth(l + 9, l + 5, s)); }   // the grove meets the tunnel's paving level
+function eased(x, z) { let y = floorY(x, z); if (x < -60 && z > 30) { const { a, b, w, y0, y1 } = TUNNEL, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, s = (x - a[0]) * ux + (z - a[1]) * uz, d = Math.abs(-(x - a[0]) * uz + (z - a[1]) * ux); y = lerp(y, y0 + (y1 - y0) * s / l - (d < w / 2 + 1.0 ? 0.25 : 0.03), smooth(w / 2 + 6, w / 2 + 1.2, d) * smooth(-13, -8, s) * smooth(l + 9, l + 5, s)); }   // the grove meets the tunnel's paving level
   if (x < -8 && x > -90) { y = Math.min(y, POOL.y + 0.1 + 0.55 * Math.max(0, Math.hypot(x - POOL.x, z - POOL.z) - POOL.ring - 1.2)); y = Math.min(y, courtY(x, z) + 0.1 + 0.55 * Math.max(0, polyDist(COURT, x, z) - 1.2)); y = Math.min(y, BASIN.y - 0.05 + 0.5 * Math.max(0, Math.hypot(x - BASIN.x, z - BASIN.z) - BASIN.r - 1.6)); } return y; }
 
 // the dry stream's bed in the narrow slot: a channel that swings from wall to wall between banks of gravel and silt, stones heaped at the walls' feet.
@@ -83,7 +106,7 @@ const C = { H: 0, k: 1, rock: 0, rough: 1, tufa: 0, dS: 0, dN: 0, slot: 0, fl: 0
 function height(x, z, c) {
   const S = wall(S_LINES, 1, oS, x, z), N = wall(N_LINES, -1, oN, x, z);
   let h; if (S !== null && N !== null) h = oS[0].d > oN[0].d ? S : N; else if (S !== null) h = S; else if (N !== null) h = N; else h = padY(x, z) ?? (x > 82 && z < -14 ? bedY(x, z, -oS[0].d, -oN[0].d) : eased(x, z));
-  const far = Math.max(smooth(-172, -188, x), smooth(240, 275, x), smooth(120, 190, z));
+  const far = Math.max(smooth(-262, -290, x), smooth(240, 275, x), lerp(smooth(222, 250, z), smooth(120, 190, z), smooth(-60, -20, x)));
   if (far > 0) h = lerp(h, dem(x, z), far);
   let lip = 0;   // the lip before the big cave runs level into its floor
   if (x > 8 && x < 42 && z > -58 && z < -24) { const [u, q] = mouthUV(x, z); lip = smooth(-8, -2.5, q) * smooth(3.5, 1.5, q) * smooth(-15, -11, u) * smooth(20, 15, u); if (lip > 0) h = lerp(h, 46.4 + 0.045 * Math.max(0, u) - 0.2 * Math.max(0, -q - 0.8), lip); }
@@ -93,7 +116,7 @@ function height(x, z, c) {
     const apron = smooth(-6, 6, x) * smooth(66, 56, x) * (oN[0].d > 0 ? 1 : 0) * smooth(6, 2.5, oN[2].d); c.rough = 1 - 0.68 * apron - 0.28 * smooth(-14, 2, x) * smooth(74, 58, x) * smooth(-1, 1, oN[2].d) * smooth(6, -4, oN[4].d);
     c.tufa = S !== null ? smooth(30, 38, x) * smooth(84, 70, x) * smooth(0.5, -2.5, oS[1].d) + 0.45 * smooth(-10, 20, x) * smooth(40, 30, x) * smooth(0.5, -2, oS[1].d) : 0;
     if (N !== null) c.tufa = Math.max(c.tufa, 1.25 * smooth(-64, -56, x) * smooth(-34, -40, x) * smooth(3, 0, oN[1].d), 0.5 * smooth(-95, -80, x) * smooth(-18, -28, x) * smooth(1, -2, oN[1].d));
-    if (far > 0.5) c.rock = Math.max(c.rock, smooth(16, 26, h));
+    if (far > 0.5) c.rock = Math.max(c.rock, x < -200 ? smooth(27, 40, h) : smooth(16, 26, h));
     if (c.slot && c.rock > 0.005 && c.rock < 0.5) h -= c.slot * 0.4 * (1 - c.rock * 2);   // the rock's foot runs under the gravel, not over it
     c.rough = lerp(c.rough, 0.3, lip);
     // the rock is cut back under the metal stair, which stands on posts over it
@@ -239,4 +262,4 @@ function groundRaw(x, z) {
 function node(i, j) { const k = i * 65536 + j; let v = memo.get(k); if (v === undefined) { if (memo.size > 400000) memo.clear(); v = groundRaw(i * G, j * G); memo.set(k, v); } return v; }
 export function groundY(x, z) { const u = x / G, v = z / G, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return lerp(lerp(node(i, j), node(i + 1, j), a), lerp(node(i, j + 1), node(i + 1, j + 1), a), b); }
 // rock in the way of a body standing at height h
-export function rockAt(x, z, h) { for (const b of BOULDERS) if (Math.hypot(x - b[0], z - b[1]) < (b[3] + b[5]) * 0.5) return true; column(x, z, col); return density(col, x, h + 0.95, z) > 0 || density(col, x, h + 1.6, z) > 0; }
+export function rockAt(x, z, h) { for (const b of BOULDERS) if (Math.hypot(x - b[0], z - b[1]) < (b[3] + b[5]) * 0.5) return true; if (x < -62 && surface(x, z, col).rock <= 0) return false; column(x, z, col); return density(col, x, h + 0.95, z) > 0 || density(col, x, h + 1.6, z) > 0; }

@@ -7,7 +7,7 @@ export const meta = {
   id: 'tang-e-tikab/lamps', name: { fa: 'چراغ‌های پارک', en: 'Park lamps' }, kind: 'prop', place: 'tang-e-tikab', made: 'code',
   size: { w: 156.2, d: 89, h: 23.1 }, sources: ['places/tang-e-tikab/NOTES.md#built-things'], budget: { tris: 16000 },
 };
-export const LANTERNS = [[47.2, 10.9, TERRACE_Y], [44.2, 13.8, RED_Y], [35.4, 14.8, RED_Y], [40.8, 12.4, RED_Y], [59.6, 11.2, TERRACE_Y], [63.2, 6.6, TERRACE_Y]];
+export const LANTERNS = [[47.2, 10.9, TERRACE_Y], [43.2, 15.6, RED_Y], [35.4, 14.8, RED_Y], [40.0, 13.2, RED_Y], [59.6, 11.2, TERRACE_Y], [63.2, 6.6, TERRACE_Y]];
 const side = offset(WALK, WALK_W / 2 + 1.1), side2 = offset(WALK, -WALK_W / 2 - 1.1), L1 = lengthOf(side);
 export const POSTS = [0.08, 0.2, 0.32, 0.46, 0.6, 0.74, 0.88].map((t, i) => along(i % 2 ? side : side2, L1 * t)).map((q) => [q[0], q[1]]).concat([[-33, 8], [-34, 31], [-66, 24], [-40, 47], [-62, 52]]);
 export function build(ctx) {

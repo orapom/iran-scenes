@@ -71,3 +71,13 @@ FOR THE COORDINATOR: every chunk is fetched twice at start (performance entries:
 FOR THE COORDINATOR: publish needs no shared files; new part files: rock-near, slot-floor, bed-material, gravel-path, shrub-oleander. Not committed, not pushed.
 04:51 old frames, builds and the server removed; kept: ../shots/score-2026-12-23 (before) and ../shots/after.jpg
 PASS 2 DONE
+05:15 pass 3 started (briefs/2026-12-23-pass3.md): read brief, guide, notes, code, satellite pictures
+05:49 part A checked by eye day and night: outlines of tunnel, walk, stair, kiosk, pool, coffee-house floor; and the missing parts built
+06:42 lines of this pass written together at its end, from the clock of the pictures and logs: 05:15 measured on the satellite with a 5 m grid; 05:23 first bake; 05:33 first build with everything;
+  05:36, 05:43, 05:48 and 05:52 gate view beside photos 5 and 7; 05:40 frame from 2 km up over the satellite; 05:54 ray test; 05:56-06:25 walks and frame times in turn with the old version
+PART A READY (it was finished together with the missing parts, not before them: one bake served both)
+STAIR: the satellite alone would put its head 3.5 m further west; it leans, and two photos say otherwise: NOTES.md "Outlines measured again". The opening eye moved 1.4 m so that the stair stays out of the picture.
+OVER THE GOAL: opening view by night 6.9 ms (7.1 before); before the gate 6.25 ms by day, 7.5 by night
+FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files. tools/walk-explore.mjs takes the first of many equally short ways and may lead over a slope beside a clear path: long walks need points in between.
+06:42 no commit, no push; server stopped; own frames and the old build removed, kept: ../shots/pass3
+PASS 3 DONE

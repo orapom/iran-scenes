@@ -1,0 +1,22 @@
+// The park's furniture as the photos show it: blue-grey tube benches with a loop at each end, yellow bins hung under a bent grey hood, black
+// lantern posts on the lawns (taleghani-park-of-kazerun-2.jpg, -3.jpg, -4.jpg, tangetikabkazerun12.jpg, tange-tikab-of-kazerun-4.jpg).
+// The kinds are the photos'; only those by the round pool stand where a photo shows them, the rest of the places are inference.
+import { Group, InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
+import { Kit, plain } from './kit.js';
+import { groundAt } from './parts.js';
+export const meta = {
+  id: 'tang-e-tikab/furniture', name: { fa: 'نیمکت‌ها، سطل‌ها و فانوس‌های پارک', en: 'Benches, bins and lanterns' }, kind: 'prop', place: 'tang-e-tikab', made: 'code',
+  size: { w: 1.7, d: 0.7, h: 3 }, sources: ['places/tang-e-tikab/NOTES.md#west-and-south'], budget: { tris: 60000 },
+};
+// x, z, turn (the way one looks when sitting: 0 is south)
+export const BENCHES = [[-65.6, 46.6, 2.2], [-61.8, 50.6, 2.6], [-36.6, 40.6, -1.9], [-68.6, 31, 1.5], [-118.4, 121.6, 1.2], [-105.6, 111, 2.6], [-96, 104.4, 2.6], [-121.6, 151.4, 0.3], [-112.6, 153, -0.2], [-98.4, 164, -0.8], [-86, 173.6, -0.6], [-75.4, 179.4, -0.9], [-111.4, 176, 2.2], [-174.2, 15.4, -2.2], [-180, 17, -2.8], [-168.6, 31.6, 0.8], [-159.4, 85, 1.1], [-127, 119, -1.4], [-51.7, 85.9, -2.44], [-28.2, 66.4, -2.44], [-19.9, 57.6, -2.44], [-203.6, 6, 0.7]];
+export const BINS = [[-36.8, 38.2], [-63.8, 48.8], [-69, 28.6], [-116.8, 123.4], [-119.4, 150.6], [-97, 165.6], [-74.2, 181.2], [-173, 17.6], [-160.6, 83.4], [-127.4, 116.6], [-53.2, 87.4], [-21.6, 58.2], [-126, 75.4], [-98, 60.6]];
+export const LANTERNS2 = [[-160.6, 82.6], [-150.4, 96.6], [-139, 88.6], [-124.6, 81.6], [-108, 73.2], [-92, 64.4], [-134, 72.2], [-117, 63.2], [-101, 54.6], [-66.8, 50.2], [-72.4, 33], [-119.6, 116], [-106.6, 107.6], [-96.8, 114], [-114.6, 143], [-108.6, 152], [-89, 171.6], [-73.4, 183.4], [-123.4, 178], [-88.4, 114.8], [-70.6, 104], [-50.4, 87.2], [-28.4, 67.4], [-10, 49], [-172.6, 22.6], [-187.6, 18.8], [-164, 35], [-133, 30], [-192.6, 27.6]];
+const parts = { bench() { const k = new Kit(); k.of(0).color('#5f7387'); for (const e of [-0.8, 0.8]) { k.tube([[e, 0, 0.26, 0.026], [e, 0.42, 0.24, 0.026], [e, 0.66, 0.2, 0.026], [e, 0.72, 0.1, 0.026], [e, 0.76, -0.24, 0.026], [e, 0.82, -0.34, 0.026], [e, 0.4, -0.22, 0.026], [e, 0, -0.3, 0.026]], 8); k.tube([[e, 0.42, 0.24, 0.022], [e, 0.4, -0.22, 0.022]], 7); } for (let i = 0; i < 6; i++) k.box(0, 0.435, 0.22 - i * 0.085, 1.6, 0.022, 0.05); for (let i = 0; i < 3; i++) k.box(0, 0.54 + i * 0.105, -0.262 - i * 0.032, 1.6, 0.05, 0.02); return k; },
+  bin() { const k = new Kit(); k.of(0).color('#4b5057'); for (const e of [-0.2, 0.2]) k.tube([[e, 0, 0, 0.018], [e, 0.98, 0, 0.018]], 6); for (let i = 0; i < 6; i++) { const a = -1.2 + i * 0.4, b = a + 0.4, y = (t) => 0.98 + 0.1 * Math.cos(t), z = (t) => 0.27 * Math.sin(t) / 0.93; k.quad([-0.24, y(a), z(a)], [0.24, y(a), z(a)], [0.24, y(b), z(b)], [-0.24, y(b), z(b)]); k.quad([-0.24, y(b), z(b)], [0.24, y(b), z(b)], [0.24, y(a), z(a)], [-0.24, y(a), z(a)]); } k.color('#d9a81c').tube([[0, 0.24, 0, 0.15], [0, 0.26, 0, 0.17], [0, 0.72, 0, 0.19], [0, 0.74, 0, 0.2]], 16); k.color('#1b1a18').tube([[0, 0.735, 0, 0.175], [0, 0.745, 0, 0.175]], 16); return k; },
+  lantern() { const k = new Kit(); k.of(0).color('#15171a').tube([[0, 0, 0, 0.1], [0, 0.4, 0, 0.085], [0, 0.46, 0, 0.045], [0, 2.3, 0, 0.036], [0, 2.36, 0, 0.07], [0, 2.42, 0, 0.09]], 10); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, c = Math.cos(a), s = Math.sin(a); k.tube([[c * 0.09, 2.42, s * 0.09, 0.009], [c * 0.15, 2.76, s * 0.15, 0.009]], 4); } k.tube([[0, 2.76, 0, 0.185], [0, 2.8, 0, 0.17], [0, 2.92, 0, 0.05], [0, 3.0, 0, 0.012]], 10); k.of(9).color('#fff3da').tube([[0, 2.44, 0, 0.075], [0, 2.74, 0, 0.12]], 10); return k; } };
+export function build(ctx) {
+  const g = new Group(), M = new Matrix4(), Q = new Quaternion(), U = new Vector3(0, 1, 0), P = new Vector3(), S = new Vector3(1, 1, 1);
+  for (const [n, L] of [['bench', BENCHES], ['bin', BINS], ['lantern', LANTERNS2]]) { const list = ctx.standalone ? [[{ bench: 0, bin: 1.4, lantern: -1.4 }[n], 0, 0]] : L, m = new InstancedMesh(parts[n]().mesh(null).geometry, plain(ctx), list.length); list.forEach(([x, z, t], i) => m.setMatrixAt(i, M.compose(P.set(x, ctx.standalone ? 0 : groundAt(x, z), z), Q.setFromAxisAngle(U, t ?? x), S))); m.castShadow = m.receiveShadow = true; m.name = n; g.add(m); }
+  return g;
+}

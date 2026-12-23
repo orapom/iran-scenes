@@ -7,7 +7,7 @@ export const meta = {
   id: 'tang-e-tikab/stone-material', name: { fa: 'سنگ‌چین و سنگ‌فرش پارک', en: 'Park masonry and paving' }, kind: 'material', place: 'tang-e-tikab', made: 'code',
   sources: ['places/tang-e-tikab/NOTES.md#built-things'],
 };
-// kinds (aKind): 0 squared stone wall, 1 slabs with cobble bands, 2 fish-scale flags, 3 hexagon flags, 4 broken slabs, 5 concrete, 6 yellow brick, 7 cobbles
+// kinds (aKind): 0 squared stone wall, 1 slabs with cobble bands, 2 fish-scale flags, 3 hexagon flags, 4 broken slabs, 5 concrete, 6 yellow brick, 7 cobbles, 8 crazy stone wall with dark joints
 const PATTERN = /* glsl */`
 uniform sampler2D uTile; varying vec2 vU; varying float vK; varying vec3 vC; vec2 gS; vec4 gG;
 float h1(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -30,11 +30,12 @@ export function build(ctx) {
       else if (K < 3.5) { s = hexa(w, 0.62); c = mix(vec3(0.58, 0.53, 0.44), vec3(0.72, 0.67, 0.57), s.y); jw = 0.03; grass = 1.0; bump = 0.0; }
       else if (K < 4.5) { s = cells(w, 0.62); c = mix(vec3(0.36, 0.36, 0.35), vec3(0.54, 0.53, 0.50), s.y); j = vec3(0.70, 0.68, 0.63); jw = 0.03; bump = 0.0; }
       else if (K < 5.5) { c = mix(vec3(0.55, 0.515, 0.44), vec3(0.72, 0.685, 0.60), smoothstep(0.25, 0.7, g2.a * 0.7 + gG.a * 0.35)); vec3 ck = vec3(cells(w + (g2.rg - 0.5) * 1.4, 2.3), 0.0); c *= mix(0.82, 1.0, smoothstep(0.0, 0.022, ck.x)); s = vec2(1.0, 0.5); gS = vec2(0.0); bump = 0.0; }
-      else if (K < 6.5) { s = course(vU, 0.075, 0.235); c = mix(vec3(0.66, 0.47, 0.18), vec3(0.80, 0.62, 0.29), s.y); j = vec3(0.62, 0.54, 0.38); jw = 0.006; bump = 0.4; }
+      else if (K < 6.5) { s = course(vU, 0.075, 0.235); c = mix(vec3(0.72, 0.55, 0.25), vec3(0.82, 0.66, 0.34), s.y); j = vec3(0.50, 0.40, 0.24); jw = 0.008; bump = 0.4; }
+      else if (K > 7.5) { s = cells(w, 0.36); c = mix(vec3(0.56, 0.51, 0.40), vec3(0.76, 0.71, 0.59), s.y); j = vec3(0.09, 0.085, 0.08); jw = 0.026; bump = 0.7; }
       else { s = cells(w, 0.15); c = mix(vec3(0.34, 0.31, 0.26), vec3(0.62, 0.57, 0.49), s.y); j = vec3(0.45, 0.42, 0.36); jw = 0.014; }
       float fade = smoothstep(0.34, 0.1, px), e = smoothstep(jw - px * 0.7, jw + px * 0.7 + 0.004, s.x);
       j = mix(j, mix(vec3(0.20, 0.25, 0.08), vec3(0.24, 0.18, 0.10), g2.a), grass);
-      float calm = K > 0.5 && K < 5.5 ? fade * 0.55 : 1.0; c *= mix(0.94, mix(0.66, 1.16, gG.b), calm); gG.rg = 0.5 + (gG.rg - 0.5) * calm; c = mix(c, c * vec3(0.72, 0.66, 0.58), smoothstep(0.5, 0.75, g2.a) * 0.6);
+      float calm = K > 0.5 && K < 5.5 ? fade * 0.55 : K > 5.5 && K < 6.5 ? 0.3 : 1.0; c *= mix(0.94, mix(0.66, 1.16, gG.b), calm); gG.rg = 0.5 + (gG.rg - 0.5) * calm; c = mix(c, c * vec3(0.72, 0.66, 0.58), smoothstep(0.5, 0.75, g2.a) * 0.6);
       diffuseColor.rgb = mix(j, c, mix(0.86, e, fade)) * vC * (0.84 + 0.3 * texture2D(uTile, vWP.xz * 0.031 + vWP.y * 0.05).a);
       gS = bump * fade * e * gS * smoothstep(0.09, 0.0, s.x - jw) * 3.0;
     }`,

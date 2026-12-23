@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** second pass (23 December 2026): the rock from near, the slot, the inside of the big cave, the stairs
+- **State:** third pass (23 December 2026): outlines corrected after the satellite picture; the car park, boulevard end, south lawn, square, south path and playground
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -20,7 +20,7 @@ the Neolithic; the twin-mouthed one opposite has been used as a coffee house.
 We stand at the lip of the big cave at eye height, as in `tange-tikab-of-kazerun-1.jpg` (22 March 2024): the worn slab with its
 fallen blocks in front, the plaza, the two log cabins under the twin cave, the long south wall slanting down to the plain, the
 turquoise mast, the town and the blue ridge 11 km off, the cave's west jamb on the right. The photo is 102° wide; ours is 56° high
-(80° wide on a 16:10 screen), turned 8° further right to keep the jamb. A phone looks 17° further left, so the twin cave and the
+(80° wide on a 16:10 screen), turned 10° further right to keep the jamb, and stands 1.4 m nearer the lip since pass 3, so that the metal stair stays out of it as in the photo. A phone looks 17° further left, so the twin cave and the
 plaza stay in. The camera comes from six photos solved together (NOTES.md, "Photos solved").
 
 ## How it is built
@@ -42,6 +42,12 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | pool, basin, channel; waterfall; geese pool | `pool.js`; `fall-water.js`; `cave-pool.js` | |
 | statues | `statues.js` | wild goat, two wild sheep, deer, pelicans, flamingos, cranes, crocodile |
 | gate, tunnel of lights, kiosk | `gate.js`, `light-tunnel.js`, `kiosk.js` | |
+| **before and beside the gate**: plan in numbers | `west-plan.js` (heights in `field.js`) | outlines from the satellite picture, crooked as they are |
+| car park, boulevard, islands, kerbs, low walls | `car-park.js`, `asphalt-material.js`, `drape.js` | areas cut along a grid and laid over the ground |
+| lamps, poles, wires, high mast; parked cars | `street-lamps.js`; `cars.js` | three kinds of car, no badges |
+| south lawn with its building; square; path and platforms | `south-garden.js`; `south-square.js`; `south-path.js` | |
+| playground; clearings in the grove | `playground.js`; `clearings.js` | |
+| benches, bins, lanterns; trees there | `furniture.js`; `west-trees.js` | |
 | coffee house in the twin cave | `twin-cave.js` | |
 | trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, three levels of detail |
 | grass and herbs of the ledges | `herbs.js`, `grass.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
@@ -49,7 +55,8 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
 | site map | `sitemap.js` | |
 
-`grove.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps).
+`grove.js`, `west-trees.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js` and `drape.js` are numbers and a tool.
+Path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; from the caves the wood by the car park is not drawn.
 
 To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node bake/holes.mjs`, then
 `MESHOPT=<folder with node_modules/meshoptimizer> node bake/bake-rock.mjs` (one to two minutes). `bake/make-dem.py` and
@@ -59,13 +66,14 @@ To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node ba
 Season: late March after rain, 2024 or later (the animal statues date from 2022). By day a broken grey-white sky; daylight enters the caves through their mouths (worked out in the rock's shader), and
 they look black from outside and open up to the eye inside. By night the lamps of
 the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
-violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly.
+violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly. Before the gate the high mast's
+white floodlights and the double-armed lamps, lanterns on lawns, square and paths. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
 
 ## Eras
 `today` only.
 
 ## Known gaps
-Seen in photos, but simplified or missing: the railings beside the walk, benches, bins, cars, the café chairs of 2025, flowers in the
+Seen in photos, but simplified or missing: the railings beside the walk, the café chairs of 2025, flowers in the
 round planters, the small caves high in the north wall, writing on walls. The leaves are cards, too even close by.
 
 Inferred:
@@ -75,18 +83,19 @@ Inferred:
 - the place of the geese pool;
 - everything on the ground in the narrow slot (its bed, stones, plants and polished walls: it is known only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
   ("Upstream valley" on the map);
+- before and beside the gate: what NOTES.md, "West and south", lists as inference (kinds of play equipment, the small building's walls, the basin's section, paving kinds, exact places of lamps, benches and cars);
 - the crocodile among the pool's statues: read from its shape in one photo;
 - the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
 
 Guessed: the kinds of the weeping tree (probably pepper tree), the grey-leaved and the yellow tree; the shape of the houses in the town.
-Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
+Not built yet, grey on the map: the promenade and the park's north-west half, the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
 Left out: the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 headless on an Apple laptop shared with other builds (load average 15-20), 2560×1600, the graphics card's own time, the version
-before this pass and this one in turn, 40 rounds by day and 20 by night of 25 frames each, least value: opening view by day **5.9 ms** (before: 6.05), by night
-**7.0 ms** (before: 7.2). By night the 6 ms goal is not met. Near the rock 10 000-190 000 triangles are added by `rock-near.js`:
-inside the big cave, looking out, 6.6 ms (before: 6.0), in the middle of the slot 5.6 ms (before: 3.8), both by day. So the inside of the cave is over 6 ms too. The page is about 2.5 MB packed; its rock alone 1.85 MB.
+Measured 23 Dec 2026 headless on an Apple laptop shared with other builds (load average 13-35), 2560×1600, the graphics card's own time, the version
+before this pass and this one in turn, 9 rounds of 25 frames each, least value: opening view by day **5.95 ms** (before: 5.86), by night
+**6.93 ms** (before: 7.14). By night the 6 ms goal is not met. On the drive before the gate, looking at it: 6.25 ms by day (5.4 before, when there was no car park), 7.5 ms by
+night: over the goal too. Inside the big cave, looking out, 6.6 ms, in the middle of the slot 5.6 ms (both by day, pass 2, not measured again).
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").
