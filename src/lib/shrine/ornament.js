@@ -7,15 +7,18 @@
 //   band(P, rect, { ground, line, guard, rep });       two-line scroll band where an unconfirmed inscription runs
 //   shamsa(P, cx, cy, rx, ry, { ground, line, edge }); vase(P, rect, {...}); brickEdge(P, pts, width, cols)
 // Metres throughout, as in tilePainter. Patterns are cached per painter.
-import { MeshStandardMaterial } from 'three';
 import { rng } from '../../tex.js';
 import { TILE, tilePainter, tileMaterial } from './tiles.js';
 import { shrineShared } from './context.js';
+import { haftRang, haftRangUnit, frame, toranj, PAL } from './haft-rang.js';
+import { tilePanel } from './tile-wall.js';
 
 export const meta = {
   id: 'shared/tile-ornament', name: { fa: 'نقش اسلیمی کاشی', en: 'Fine arabesque tile ornament' },
-  kind: 'material', place: 'shared', made: 'code',
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  kind: 'building-part', place: 'shared', made: 'code',
+  size: { w: 3.04, d: 0.05, h: 2.2 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  budget: { tris: 100, textures: 1 },
 };
 
 const spiral = (g, cx, cy, r, turns, a0, dir) => { g.beginPath(); for (let t = 0; t <= 1.0001; t += 0.02) { const a = a0 + dir * t * turns * Math.PI * 2, q = r * (1 - t * 0.84); g.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } g.stroke(); };
@@ -42,10 +45,13 @@ export function islimi(px, o = {}) {
 const PAT = new WeakMap();
 function pattern(P, o) {
   let m = PAT.get(P); if (!m) PAT.set(P, m = new Map());
-  const rep = o.rep ?? 0.45, sx = P.X(1) - P.X(0), key = JSON.stringify([o.ground, o.line, o.line2, o.cols, o.weight, rep, o.heart]);
-  if (!m.has(key)) { const px = Math.min(512, Math.max(24, rep * sx)), t = islimi(px, o), p = P.g.createPattern(t, 'repeat'); m.set(key, { p, k: rep * sx / t.width }); }
+  const rep = o.rep ?? 0.45, sx = P.X(1) - P.X(0), key = JSON.stringify([o.ground, o.line, o.line2, o.cols, o.weight, rep, o.heart, ...(o.real ? [o.real, o.seed, o.islimi] : [])]);
+  if (!m.has(key)) { const px = Math.min(o.real ? 1024 : 512, Math.max(24, rep * sx)), t = o.real ? haftRangUnit(px, rep, { ...o, pal: realPal(o) }) : islimi(px, o), p = P.g.createPattern(t, 'repeat'); m.set(key, { p, k: rep * sx / t.width }); }
   return m.get(key);
 }
+// the colours of an `arab` call as a palette of haft-rang.js
+const realPal = (o) => (o.pal ? (typeof o.pal === 'string' ? PAL[o.pal] : o.pal) : { ground: o.ground ?? TILE.cobalt, isl: o.line ?? TILE.white, stem: o.line2 ?? o.cols?.[2] ?? TILE.turq, rim: o.cols?.[0] ?? TILE.white, petal2: o.cols?.[1] ?? TILE.yellow, leaf: o.line2 ?? o.cols?.[2] ?? TILE.turq, petal: o.heart ?? TILE.red, islIn: o.cols?.[2] ?? TILE.green, islIn2: o.heart ?? TILE.red });
+// `real: true` (same call otherwise): khatai under islimi, drawn by haft-rang.js as one seamless unit; give it a larger `rep` (0.7-1.2 m: four scrolls)
 // a field of arabesque over a rectangle (or the outline o.pts), centred so that it is symmetric about the field's middle
 export function arab(P, r, o = {}) {
   const { g, X, Y } = P, q = pattern(P, o), cx = o.cx ?? (r.x0 + r.x1) / 2, cy = o.cy ?? (r.y0 + r.y1) / 2;
@@ -102,7 +108,11 @@ export function girih(P, r, o = {}) {
   g.restore();
 }
 
+// alone in the part viewer: fields and borders of the four grounds side by side, as on the piers of a courtyard
 export function build(ctx) {
-  const P = tilePainter({ W: 1024, H: 1024, w: 2, h: 2 }); arab(P, P.rect(0, 0, 2, 2), { ground: '#c39a3e', line: '#1f2b52', rep: 0.45 }); band(P, P.rect(0, 1.5, 2, 1.95)); shamsa(P, 0.5, 0.9, 0.25, 0.35); vase(P, 1.4, 0.3, 1.1);
-  void MeshStandardMaterial; return tileMaterial(shrineShared(ctx), P.texture(), P.normalTexture());
+  const w = 3, h = 2.2, P = tilePainter({ W: Math.round(w * 680), H: Math.round(h * 680), w, h }); P.fill(P.rect(0, 0, w, h), '#b08a5c');
+  const pane = (x0, x1, pal, edge, seed, ground) => { const q = frame(P, P.rect(x0, 0.04, x1, 1.62), [[0.012, 'line', ['#14131c']], [0.09, 'run', edge], [0.01, 'line', ['#e9e4d6']], [0.01, 'line', ['#14131c']]]); ground === 'unit' ? arab(P, q, { real: true, pal, rep: q.x1 - q.x0, grid: false }) : haftRang(P, q, { pal, sym: 'xy', pitch: ground ?? 0.33, seed }); };
+  pane(0.04, 0.72, 'turquoise', 'navy', 3); pane(0.76, 1.44, 'cobalt', 'white', 5); pane(1.48, 2.16, 'white', 'cobalt', 9, 0.4); pane(2.2, 2.96, 'ochre', 'turquoise', 12, 'unit');
+  { const q = frame(P, P.rect(0.04, 1.66, 2.96, 2.16), [[0.012, 'line', ['#14131c']], [0.03, 'rope', ['#1f98a4', '#e9e4d6']], [0.012, 'line', ['#14131c']]]); haftRang(P, q, { pal: 'navy', sym: 'xy', pitch: 0.4, seed: 21, avoid: [shamsaPts(1.5, 1.91, 0.2, 0.2, 8, 0.05)] }); toranj(P, 1.5, 1.91, 0.18, { n: 8, pal: 'turquoise', pendants: false }); }
+  return tilePanel(P, tileMaterial(shrineShared(ctx), P.texture(), null, { rough: 0.13, env: 1, glaze: { w, h, tile: 0.2 } }));
 }

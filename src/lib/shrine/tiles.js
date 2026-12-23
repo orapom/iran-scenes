@@ -11,11 +11,14 @@
 import { CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, RepeatWrapping, MeshStandardMaterial } from 'three';
 import { rng } from '../../tex.js';
 import { shrineShared } from './context.js';
+import { glaze } from './glaze.js';
 
 export const meta = {
   id: 'shared/tile-panel', name: { fa: 'کاشی هفت‌رنگ', en: 'Haft-rang tile panel' },
-  kind: 'material', place: 'shared', made: 'code',
-  sources: ['src/lib/shrine/README.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  kind: 'building-part', place: 'shared', made: 'code',
+  size: { w: 2.44, d: 0.05, h: 3.4 },
+  sources: ['src/lib/shrine/SOURCES.md', 'places/imam-ali-shrine/NOTES.md#materials'],
+  budget: { tris: 100, textures: 1 },
 };
 
 // colours measured from photos of the shrine courtyards by day (sRGB); `night` versions come from the lights
@@ -167,18 +170,14 @@ export function tilePainter(o) {
 }
 
 // a glazed tile material for a painted sheet: glossy, a faint mirror of the environment, a little night fill
+// `glaze`: { w, h, tile } draws each tile's own tilt, tone, joints and chips in the shader (glaze.js; needs no normal map; leave P.tileGrid out)
 export function tileMaterial(S, map, normalMap, o = {}) {
   const m = new MeshStandardMaterial({ map, normalMap, roughness: o.rough ?? 0.32, metalness: 0, envMap: S.env.day, envMapIntensity: o.env ?? 0.55 });
   m.userData.shrineEnv = true; m.userData.envDay = o.env ?? 0.55; m.userData.envNight = o.envNight ?? 0.5;
   if (normalMap) m.normalScale.set(0.6, 0.6);
+  if (o.glaze) glaze(m, S, o.glaze);
   return m;
 }
 
-// alone in the part viewer: a 2 x 2 m arabesque field with a rope border
-export function build(ctx) {
-  const S = shrineShared(ctx);
-  const P = tilePainter({ W: 1024, H: 1024, w: 2, h: 2 });
-  P.field(P.rect(0, 0, 2, 2)); P.border(P.rect(0, 0, 2, 0.08)); P.border(P.rect(0, 1.92, 2, 2)); P.border(P.rect(0, 0, 0.08, 2)); P.border(P.rect(1.92, 0, 2, 2));
-  return tileMaterial(S, P.texture(), P.normalTexture());
-}
-
+// alone in the part viewer: the wall panel of haft-rang.js, scrolls and flowers drawn as on the real thing (loaded when asked for: it draws with this painter)
+export async function build(ctx) { return (await import('./haft-rang.js')).panel(ctx); }
