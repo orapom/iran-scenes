@@ -51,4 +51,5 @@ too plain, jars all alike. The hanging cloth does not swing with the step; the e
 - 23 Dec 2026: first version.
 - 23 Dec 2026, round 2: `head` (high, level, low; by chance when left out). Coats are palettes of their own (`dye()` in `equine.js`), chosen per animal in the vertices:
   as a tint over the whole animal the mule's `grey` turned hooves and muzzle blue. New load `blankets`; `sacks` are now bulging striped bags instead of clean white bolsters, the
-  pack saddle is worn brown sacking over a striped blanket, bales are darker, every animal's load a little differently faded. Looks change in scenes with these loads, calls do not.
+  pack saddle is worn brown sacking over a striped blanket, bales are darker, every animal's load a little differently faded. Hooves are horn without hair. Looks change in scenes with these loads, calls do not.
+  Blind scores (14 pictures, realism / accuracy): 4.4 / 3.6 before, 4.9 / 5.3 after; the closed saddle pad and the horn hooves came after that score.

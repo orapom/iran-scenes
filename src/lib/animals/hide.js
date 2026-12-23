@@ -92,7 +92,8 @@ ${load ? `
   else if (vKind > 2.5) diffuseColor.rgb *= 0.86 + 0.28 * mix(gN3(p * vec3(0.12, 0.5, 0.12)), 0.5, smoothstep(2.0, 9.0, px));
   diffuseColor.rgb *= 0.88 + 0.24 * gN3(vRaw * 11.0); }` : `
 { float px = length(fwidth(vRaw)); vec3 p = vRaw;
-  float leg = smoothstep(${f(F0(R))}, ${f(F0(R) * 0.8)}, p.y), hair = mix(gN3(p * vec3(420.0, 300.0, 55.0)), gN3(p * vec3(420.0, 50.0, 420.0)), leg), clump = gN3(p * vec3(60.0, 34.0, 17.0)), patchy = gN3(p * vec3(7.0, 6.0, 4.0));
+  float leg = smoothstep(${f(F0(R))}, ${f(F0(R) * 0.8)}, p.y), hair = mix(gN3(p * vec3(420.0, 300.0, 55.0)), gN3(p * vec3(420.0, 50.0, 420.0)), leg), clump = gN3(p * vec3(60.0, 34.0, 17.0)), patchy = gN3(p * vec3(7.0, 6.0, 4.0)), coat = smoothstep(0.06, 0.075, p.y);
+  hair = mix(gN3(p * vec3(20.0, 330.0, 20.0)) * 0.5 + 0.25, hair, coat); clump = mix(0.5, clump, coat);   // the hoof: horn with faint growth rings, no hair
   diffuseColor.rgb *= 1.0 + 0.34 * (hair - 0.5) * (1.0 - smoothstep(0.0025, 0.008, px)) + 0.26 * (clump - 0.5) * (1.0 - smoothstep(0.01, 0.04, px)) + 0.2 * (patchy - 0.5);
   vec3 ed = vec3(abs(p.x), p.yz) - uEye; ed.y *= 1.3 - 6.0 * ed.z; float e = length(ed), r = ${f(R.eye.r)};
   float over = smoothstep(-0.2, 0.7, ed.y / r); diffuseColor.rgb *= 1.0 - 0.55 * over * smoothstep(r * 2.3, r * 1.5, e) * smoothstep(r * 1.15, r * 1.5, e) - 0.3 * smoothstep(r * 2.4, r * 1.2, e);   // the socket's shade, the fold over the upper lid

@@ -27,3 +27,31 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T19:12,c5a9f22a,1,after,saddle,today,5,5.5,100,claude-opus-5-6,new,code,,clean half-cylinder and a rigid crupper
 2026-12-23T19:12,c5a9f22a,1,after,donkey-walking,today,5,5.5,100,claude-opus-5-6,new,code,,skin pinched at the stifle
 2026-12-23T19:12,c5a9f22a,1,after,camel-walking,today,5,5,100,claude-opus-5-6,new,code,,feet stiff slippers
+2026-12-23T21:06,c5a9f22a,2,before,grey-mule,today,5,4,100,claude-opus-5-6,none,code,,coat is brown not grey
+2026-12-23T21:06,c5a9f22a,2,before,grey-hooves,today,4,4,100,claude-opus-5-6,none,code,,blue hooves blurred into the hair
+2026-12-23T21:06,c5a9f22a,2,before,grey-donkey,today,5,6,100,claude-opus-5-6,none,code,,swollen rump on thin angular hind legs
+2026-12-23T21:06,c5a9f22a,2,before,head-lowered,today,5,2.5,100,claude-opus-5-6,none,code,,head is up not lowered
+2026-12-23T21:06,c5a9f22a,2,before,head-lowered-near,today,4.5,2,100,claude-opus-5-6,none,code,,head is up not lowered
+2026-12-23T21:06,c5a9f22a,2,before,sacks-bags,today,4,3,100,claude-opus-5-6,none,code,,capsule sacks with two red bands
+2026-12-23T21:06,c5a9f22a,2,before,sacks-bags-near,today,3.5,3,100,claude-opus-5-6,none,code,,ropes end in the air
+2026-12-23T21:06,c5a9f22a,2,before,blankets-heap,today,4,2,100,claude-opus-5-6,none,code,,tied bale instead of blanket heap
+2026-12-23T21:06,c5a9f22a,2,before,blankets-heap-near,today,3.5,2,100,claude-opus-5-6,none,code,,hollow broken saddle posts
+2026-12-23T21:06,c5a9f22a,2,before,saddle,today,4,4.5,100,claude-opus-5-6,none,code,,blurred red bands on thin shell
+2026-12-23T21:06,c5a9f22a,2,before,group,today,4.5,4.5,100,claude-opus-5-6,none,code,,all heads up with capsule sacks
+2026-12-23T21:06,c5a9f22a,2,before,camel-sacks,today,4,4.5,100,claude-opus-5-6,none,code,,capsule sacks and loose rope bits
+2026-12-23T21:06,c5a9f22a,2,before,nazar-garden-1891-day,today,5,4,100,claude-opus-5-6,none,code,,white capsule sacks and stiff raised heads
+2026-12-23T21:06,c5a9f22a,2,before,nazar-garden-1891-night,today,5,4,100,claude-opus-5-6,none,code,,white capsule sacks stand out
+2026-12-23T21:09,175decaf,2,after,grey-mule,today,5,5.5,100,claude-opus-5-6,refine,code,,swollen muzzle with crooked slit mouth
+2026-12-23T21:09,175decaf,2,after,grey-hooves,today,4.5,4.5,100,claude-opus-5-6,refine,code,,no hoof wall or coronet
+2026-12-23T21:09,175decaf,2,after,grey-donkey,today,5,5.5,100,claude-opus-5-6,refine,code,,small head with bulb muzzle and spike ears
+2026-12-23T21:09,175decaf,2,after,head-lowered,today,5,5,100,claude-opus-5-6,refine,code,,head only half lowered on a hooked neck
+2026-12-23T21:09,175decaf,2,after,head-lowered-near,today,4.5,5,100,claude-opus-5-6,refine,code,,ears are thin solid spikes
+2026-12-23T21:09,175decaf,2,after,sacks-bags,today,5.5,6,100,claude-opus-5-6,rebuild,code,,bag is an inflated ball with no sag
+2026-12-23T21:09,175decaf,2,after,sacks-bags-near,today,5,5.5,100,claude-opus-5-6,rebuild,code,,top cloth is an open paper-thin arch
+2026-12-23T21:09,175decaf,2,after,blankets-heap,today,5,5.5,100,claude-opus-5-6,new,code,,heap is a smooth tall cone not slumped blankets
+2026-12-23T21:09,175decaf,2,after,blankets-heap-near,today,4.5,5,100,claude-opus-5-6,new,code,,rope ends cut off in mid-cloth
+2026-12-23T21:09,175decaf,2,after,saddle,today,4,4.5,100,claude-opus-5-6,refine,code,,saddle pad split open along the top
+2026-12-23T21:09,175decaf,2,after,group,today,5,5.5,100,claude-opus-5-6,refine,code,,one body and stance repeated
+2026-12-23T21:09,175decaf,2,after,camel-sacks,today,5,5,100,claude-opus-5-6,refine,code,,slab feet and bare plastic coat
+2026-12-23T21:09,175decaf,2,after,nazar-garden-1891-day,today,5.5,5.5,100,claude-opus-5-6,refine,code,,stiff side-on row with heads too high
+2026-12-23T21:09,175decaf,2,after,nazar-garden-1891-night,today,5.5,5.5,100,claude-opus-5-6,refine,code,,middle mule nearly a black cut-out

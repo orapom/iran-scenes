@@ -20,7 +20,7 @@ export function equinePaint(C, { leg = 1, neck = 1, ear = 1 } = {}) {
     if (z < 0.4 && z > -0.57 && x < 0.024 && y > 0.9) c = mix(c, C.dark, 0.85 * C.stripe); if (Math.abs(z - 0.29) < 0.02 && y > 0.74 && x > 0.02) c = mix(c, C.dark, 0.8 * C.stripe * sm(0.74, 0.84, y));
     const E = 1.33 + (y - 1.33) / (y > 1.33 ? ear : 1); if (y > 1.34 && z < 0.8) { if (E > 1.55) c = mix(c, C.dark, 0.8); else if (z > 0.7) c = mix(c, C.pale, 0.35); }
     if (z < -0.585 && y < 0.66 && x < 0.06) c = C.mane; if (C.fullTail && z < -0.58 && x < 0.075 && y < 0.9) c = C.mane;
-    if (y < 0.052) c = mix(C.hoof || [0.085, 0.075, 0.065], c, sm(0.045, 0.052, y));
+    if (y < 0.076) c = mix(C.hoof || [0.085, 0.075, 0.065], mix(c, C.dark, 0.3), sm(0.062, 0.076, y));   // the horn, and the darker hair of the coronet above it
     return c;
   };
 }
