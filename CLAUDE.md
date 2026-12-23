@@ -167,7 +167,7 @@ the same script and shape of the letters, the same layout (levels, line breaks, 
   What cannot be read on any photo stays a plain band until a better photo is found: search for one (videos, close photos, books), never guess.
 - Old works are drawn after the original itself; for a living or recent calligrapher's work the text, script, layout, size and colour are the same and the strokes our own. No photo
   and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
-- Shared means: `src/lib/script/` (in work from 23 Dec 2026); until it is out, the best example is the kiswa (`places/masjid-al-haram/notes/kiswa2.md`). Reviews score `texts` as a part.
+- Shared means: `src/lib/script/` (from 23 Dec 2026: its README goes step by step) and `node tools/check-texts.mjs [scene]`. Reviews score `texts` as a part.
 
 ### The flag of Iran, official and exact (owner, 23 Dec 2026)
 Wherever today's Iran flag stands or is painted, it is the exact official flag of the Islamic Republic of Iran, from `src/lib/flag.js` (`iranFlag()`, `iranFlagTexture()`,

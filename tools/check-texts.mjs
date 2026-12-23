@@ -1,0 +1,126 @@
+// check-texts.mjs: every religious text drawn in every scene, checked by machine against the Quran text.
+//   sh src/lib/script/bake/fonts.sh .work/script-fonts                            once: fetches the Tanzil text (tanzil.net, CC BY 3.0) too
+//   node tools/check-texts.mjs [scene ...] [--quran .work/script-fonts] [--list LIST.md] [--all] [--selftest]
+// It reads the strings in src/scenes and src/lib (comments left out), finds the runs of words that stand in the Quran, and says
+//   ok       the whole text, with every sign it bears, as in the Tanzil text ("Simple" or "Uthmani")
+//   letters  the words are right, but it is written without signs, or with only some of them
+//   SIGNS    a sign it bears is not the one in the Quran text: look at the place named
+//   WORDS    most of it is Quran, but a word is missing, added or other: look (a word of one's own between two verses also shows here)
+//   other    no verse (hadith, ziyarat, names, poems): needs a named edition in the place's NOTES.md; this tool cannot prove it
+// Baked texts (src/lib/script) are also compared with the `say` they were made from: each [sura, aya, words] must stand in that verse.
+// Exit code 1 when SIGNS, WORDS or a wrong verse number is found. A clean run does not replace the reading back of the drawn letters.
+import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const R = new URL('..', import.meta.url).pathname, av = process.argv.slice(2), opt = (k) => { const i = av.indexOf(k); return i < 0 ? null : av.splice(i, 2)[1]; }, flag = (k) => { const i = av.indexOf(k); return i >= 0 && !!av.splice(i, 1); };
+const Q = [opt('--quran'), join(R, '.work/script-fonts'), join(R, '../../script-fonts')].find((d) => d && existsSync(join(d, 'quran-simple.txt'))), listTo = opt('--list'), showAll = flag('--all'), selftest = flag('--selftest'), only = av;
+if (!Q) { console.error('no Quran text: run  sh src/lib/script/bake/fonts.sh .work/script-fonts'); process.exit(2); }
+
+const SIGN = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, letters = (t) => t.replace(SIGN, '').replace(/[\u0640\u200c-\u200f]/g, '');
+const skel = (t) => letters(t).replace(/[أإآٱ]/g, 'ا').replace(/[ىیئ]/g, 'ي').replace(/ک/g, 'ك').replace(/ؤ/g, 'و').replace(/[ةۀە]/g, 'ه').replace(/ء/g, '');
+const loose = (t) => skel(t).replace(/ا/g, '').replace(/(?<=.)[وي](?=.)/g, '');   // السموت / السماوات, الصلوة / الصلاة
+const W = [], IDX = new Map(), VERSE = {};   // all words in order: { s, k, u, v }
+{
+  const rd = (f) => readFileSync(join(Q, f), 'utf8').split('\n').map((l) => /^(\d+)\|(\d+)\|(.*)$/.exec(l.trim())).filter(Boolean); const S = rd('quran-simple.txt'), U = rd('quran-uthmani.txt'); if (S.length !== 6236 || U.length !== 6236) { console.error('not the whole Quran text'); process.exit(2); }
+  const B = S[0][3].split(' ').length;
+  S.forEach((m, i) => { let a = m[3].split(' ').filter((w) => skel(w)), b = U[i][3].split(' ').filter((w) => skel(w)); if (m[2] === '1' && m[1] !== '1' && m[1] !== '9') { a = a.slice(B); b = b.slice(B); } VERSE[`${m[1]}:${m[2]}`] = m[3];
+    a.forEach((s, j) => W.push({ s, u: a.length === b.length ? b[j] : null, k: loose(s), z: skel(s), v: `${m[1]}:${m[2]}` })); });
+  W.forEach((w, i) => { const a = IDX.get(w.k); if (a) a.push(i); else IDX.set(w.k, [i]); });
+}
+const signs = (w) => { const o = []; for (const c of w.normalize('NFC').replace(/[آ]/g, 'آ')) if (c.match(SIGN)) { if (o.length) o[o.length - 1] += c; } else o.push(''); return o; };
+const NORMAL = { '\u06e1': '\u0652', '\u0657': '\u064f', '\u0656': '\u0650', '\u08f0': '\u064b', '\u08f1': '\u064c', '\u08f2': '\u064d' }, VOW = /[\u064b-\u0652]/g, vow = (x) => [...x].map((c) => NORMAL[c] || c).filter((c) => c.match(VOW)).sort().join('');
+// how a word's signs agree with the Quran's: 0 the same, 1 some left out, 2 another sign
+function agree(w, q) {
+  if (!q) return 2; if (w === q) return 0; if (letters(w).length !== letters(q).length) { return signs(w).some((x) => vow(x)) ? 2 : 1; }
+  const a = signs(w), b = signs(q); let r = 0; for (let i = 0; i < a.length; i++) { const x = vow(a[i]), y = vow(b[i]); if (x === y) continue; if ([...x].every((c) => y.includes(c)) || (x === '\u0652' && !y)) r = Math.max(r, 1); else return 2;   // (a sukun written out where the Quran text leaves it off is a way of writing, not another reading)
+    } return r;
+}
+// the runs of a text's words that stand in the Quran, the longest first from the left
+export function runs(text) {
+  const w = text.split(/[\s‧۝،؛:.()«»*|\d٠-٩۰-۹]+/).filter((x) => skel(x)), out = []; let i = 0;
+  const K = w.map(loose), Z = w.map(skel);
+  while (i < w.length) {
+    let best = null; for (const p of IDX.get(K[i]) || []) { let n = 0; while (i + n < w.length && W[p + n]?.k === K[i + n]) n++; let z = 0; for (let j = 0; j < n; j++) z += W[p + j].z === Z[i + j]; if (!best || n > best.n || (n === best.n && z > best.z)) best = { p, n, z, i }; }
+    if (best && (best.n >= 3 || best.n === w.length || (best.n === 2 && (i === 0 || W[best.p - 1]?.v !== W[best.p].v) && W[best.p + 2]?.v !== W[best.p].v))) { out.push(best); i += best.n; } else { out.push({ i, n: 1, p: -1 }); i++; }
+  }
+  return { w, out };
+}
+const SAID = ['صدق الله العلي العظيم وصدق رسوله النبي الكريم وصدق علي بن ابي طالب', 'قال الله سبحانه وتعالي', 'صدق الله العلي العظيم', 'صدق الله العظيم', 'قال الله تعالي', 'قال الله تبارك وتعالي', 'قال الله تبارك و تعالي', 'بسمه تعالي'].map((s) => s.split(' ').map(loose).join(' '));
+// phrases that share words with a verse and are none
+const KNOWN = new Set(['الله اكبر', 'لا اله الا الله الملك الحق المبين', 'لا اله الا الله محمد رسول الله', 'محمد رسول الله', 'سبحان الله'].map((s) => s.split(' ').map(loose).join(' ')));
+export function judge(text) {
+  const { w, out } = runs(text), n = w.length, inQ = out.filter((r) => r.p >= 0), cover = inQ.reduce((a, r) => a + r.n, 0), refs = inQ.map((r) => { const a = W[r.p].v, b = W[r.p + r.n - 1].v; return a === b ? a : `${a}-${b.split(':')[0] === a.split(':')[0] ? b.split(':')[1] : b}`; });
+  let rest = ''; { const L = out.map((r) => (r.p >= 0 ? '|' : loose(w[r.i]))).join(' '); rest = SAID.reduce((s, q) => s.replace(q, '|'), L).replace(/[| ]+/g, ' ').trim(); }
+  if (KNOWN.has(w.map(loose).join(' ')) || !cover || cover < Math.max(2, n * 0.55)) return { k: 'other', refs, n };
+  if (rest) return { k: 'WORDS', refs, n, note: out.filter((r) => r.p < 0).map((r) => w[r.i]).join(' ') };
+  // two runs side by side must each be whole at the seam: else words were left out, or two verses run into each other
+  for (let i = 1; i < inQ.length; i++) { const a = inQ[i - 1], b = inQ[i], end = W[a.p + a.n]?.v !== W[a.p + a.n - 1].v, start = W[b.p - 1]?.v !== W[b.p].v; if (a.i + a.n === b.i && !end && !start) return { k: 'WORDS', refs, n, note: `words left out between «${w[b.i - 1]}» and «${w[b.i]}»` }; }
+  let worst = 0; const bad = [];
+  for (const r of inQ) for (let j = 0; j < r.n; j++) { const q = W[r.p + j], a = Math.min(agree(w[r.i + j], q.s), agree(w[r.i + j], q.u)); if (a > worst) worst = a; if (a === 2) bad.push(`${w[r.i + j]} (${q.v}: ${q.s})`); }
+  const signed = (text.match(VOW) || []).length > letters(text).replace(/\s/g, '').length * 0.25;
+  return { k: worst === 2 ? 'SIGNS' : worst === 1 || !signed ? 'letters' : 'ok', refs, n, note: bad.join(', ') };
+}
+
+const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (/^(refs|node_modules)$/.test(f) ? [] : walk(p)) : /\.(m?js|py)$/.test(f) ? [p] : []; }) : []);
+// strings of a source, its comments left out
+function strings(src, py) {
+  const out = []; let i = 0, line = 1; const n = src.length;
+  while (i < n) {
+    const c = src[i]; if (c === '\n') line++;
+    if (py ? c === '#' : c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2), z = e < 0 ? n : e + 2; line += src.slice(i, z).split('\n').length - 1; i = z; continue; }
+    if (c === "'" || c === '"' || c === '`') { let j = i + 1, s = ''; while (j < n && src[j] !== c && (c === '`' || src[j] !== '\n')) { if (src[j] === '\\') { s += src[j + 1] === 'n' ? ' ' : src[j + 1] ?? ''; j += 2; } else s += src[j++]; } if (/[\u0621-\u06cc]/.test(s)) out.push([line, s]); line += src.slice(i, j).split('\n').length - 1; i = j + 1; continue; }
+    i++;
+  }
+  return out;
+}
+const HOLY = /الله|اللّه|السلام علي|السّلام علي|الرحمن|رسول|يا علي|یا علی|یا حسین|يا حسين|محمد|القرآن|الزهراء|المهدی|امیرالمؤمنین/;
+const LABEL = /sitemap|context|parts?\.js$|plan|meta/i;
+const scene = (f) => { const p = relative(join(R, 'src'), f).split('/'); return p[0] === 'scenes' ? p[1].replace(/\.m?js$/, '') : `lib/${p[1]}`; };
+const S = {}; let bad = 0;
+for (const f of [...walk(join(R, 'src/scenes')), ...walk(join(R, 'src/lib'))]) {
+  const id = scene(f); if (only.length && !only.includes(id)) continue; const src = readFileSync(f, 'utf8'); if (!/[\u0621-\u06cc]/.test(src)) continue;
+  for (const [line, s] of strings(src, f.endsWith('.py'))) {
+    const t = s.replace(/\s+/g, ' ').trim(), j = judge(t), lines = src.split('\n')[line - 1] || '', label = /\bfa:|name:|about:|title|label|aria/.test(lines) && !/\bt:|"t":|text/i.test(lines);
+    const holy = (j.k !== 'other' && j.n >= 3) || (HOLY.test(letters(t)) && !label && !LABEL.test(f)); if (!holy || (label && j.k !== 'ok')) continue;
+    const L = S[id] ||= new Map(), was = L.get(t); if (was) { was.at.add(relative(R, f)); continue; }
+    L.set(t, { ...j, at: new Set([`${relative(R, f)}:${line}`]) });
+  }
+}
+// baked texts against the verses they name
+const wrong = [];
+for (const f of walk(join(R, 'src')).filter((p) => /texts\.mjs$/.test(p))) {
+  if (only.length && !only.includes(scene(f))) continue; let M; try { M = await import(pathToFileURL(f)); } catch (e) { console.error(`cannot read ${relative(R, f)}: ${e.message}`); bad++; continue; }
+  if (!M.TEXTS) continue; const lf = Object.values(M.TEXTS).length && [join(f, '../lines.js'), join(f, '../letters.js')].find(existsSync), L = lf ? (await import(pathToFileURL(lf))).LINES : null;
+  for (const [k, t] of Object.entries(M.TEXTS)) {
+    if (!t.say) continue; const said = t.say.map((p) => p.at(-1)).join(' ');
+    for (const p of t.say) if (p[0] !== 'said' && !t.spelling) { const v = VERSE[`${p[0]}:${p[1]}`]?.normalize('NFC'); if (!v || !` ${v} `.includes(` ${p.at(-1).normalize('NFC')} `)) wrong.push(`${relative(R, f)} ${k}: ${p[0]}:${p[1]} does not hold «${p.at(-1)}»`); }
+    for (const p of t.say) if (p[0] !== 'said' && t.spelling) { const j = judge(p.at(-1)); if (!j.refs.some((r) => r.split(/[-]/)[0] === `${p[0]}:${p[1]}`) || j.k === 'WORDS' || j.k === 'other') wrong.push(`${relative(R, f)} ${k}: ${p[0]}:${p[1]} is not «${p.at(-1)}», even in another spelling`); }
+    if (L && L[k]?.t !== said) wrong.push(`${relative(R, f)} ${k}: baked from other words, run bake.py again`);
+  }
+}
+if (selftest) {   // the check must catch these
+  const T = [['ok', 'قُلْ هُوَ اللَّهُ أَحَدٌ'], ['SIGNS', 'قُلْ هُوَ اللَّهِ أَحَدٌ'], ['WORDS', 'إن الله وملائكته يصلون على يا أيها الذين آمنوا صلوا عليه وسلموا تسليما'], ['WORDS', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة كأنها كوكب دري'], ['letters', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري'], ['WORDS', 'وما أدراك ما ليلة القدر ليلة القدر خير من ألف عام'], ['other', 'السلام عليك يا أبا عبد الله']];
+  for (const [k, t] of T) { const j = judge(t); console.log(j.k === k ? 'pass' : 'FAIL', k, j.k, t, j.note || ''); if (j.k !== k) bad++; }
+}
+const seen = { ok: 0, letters: 0, SIGNS: 0, WORDS: 0, other: 0 };
+for (const [id, L] of Object.entries(S).sort()) for (const [t, j] of L) { seen[j.k]++; if (j.k === 'SIGNS' || j.k === 'WORDS') { bad++; console.log(`${j.k}  ${id}  ${j.refs.join(', ')}  ${[...j.at][0]}\n    ${t.slice(0, 160)}\n    look at: ${j.note}`); } else if (showAll) console.log(`${j.k}  ${id}  ${j.refs.join(', ')}  ${t.slice(0, 110)}`); }
+for (const w of wrong) console.log('WRONG VERSE ', w); bad += wrong.length;
+console.log(`${Object.keys(S).length} scenes and libraries; ${seen.ok} right with their signs, ${seen.letters} right without (all) signs, ${seen.SIGNS} with another sign, ${seen.WORDS} with other words, ${seen.other} that are no verse (need a named edition)`);
+
+if (listTo) {
+  const HANDS = [[/lib\/script|bake\.py/, 'the shared hands (src/lib/script)'], [/shrine\/naskh|naskh\.js/, 'Amiri Bold, a naskh'], [/fillText|FontFace/, 'a font on a canvas'], [/letters\/|paths\.js/, 'baked outlines of the scene\'s own']];
+  let md = `# Religious texts, scene by scene\nMade by \`node tools/check-texts.mjs --list\`. State: ok = Quran, right with its signs; letters = right words, no or few signs; SIGNS / WORDS = to look at; other = no verse, needs a named edition.\n"Drawn with" is read off the scene's code; the real hand and layout are what its NOTES.md says.\n`;
+  const ids = [...new Set([...Object.keys(S), ...readdirSync(join(R, 'places')).filter((d) => d !== '_template')])].sort();
+  for (const id of ids) {
+    const L = S[id], np = join(R, 'places', id, 'NOTES.md'), notes = existsSync(np) ? [np, ...(existsSync(join(R, 'places', id, 'notes')) ? readdirSync(join(R, 'places', id, 'notes')).filter((f) => f.endsWith('.md')).map((f) => join(R, 'places', id, 'notes', f)) : [])] : [];
+    const N = notes.flatMap((f) => readFileSync(f, 'utf8').split('\n').map((l, i) => [l, `${relative(R, f)}:${i + 1}`])), plain = N.filter(([l]) => /(inscri|text|writing|band|letters|panel|kufic|thuluth|verse)/i.test(l) && /(plain (band|ornament|strokes|scroll)|not legible|not read|illegible|unread|left plain|left as ornament|stays? (plain|ornament)|no published text)/i.test(l)), real = N.filter(([l]) => /thuluth|kufic|nasta.?l|naskh|muhaqqaq|banna/i.test(l));
+    if (!L && !plain.length && !real.length) continue; md += `\n## ${id}\n`;
+    if (L) { const files = new Set([...L.values()].flatMap((j) => [...j.at].map((a) => a.split(':')[0]))), src = [...files].map((f) => readFileSync(join(R, f), 'utf8')).join('\n') + walk(join(R, 'src/scenes', id)).map((f) => readFileSync(f, 'utf8')).filter((s) => /script|letters|fillText/.test(s)).join('\n'); md += `Drawn with: ${HANDS.filter(([r]) => r.test(src)).map((h) => h[1]).join('; ') || 'not seen in the code'}\n\n| Text | Verse | State | Where |\n|---|---|---|---|\n`; for (const [t, j] of L) md += `| ${t.length > 150 ? `${t.slice(0, 147)}...` : t} | ${j.refs.join(', ')} | ${j.k}${j.note ? `: ${j.note.slice(0, 120)}` : ''} | ${[...j.at][0]} |\n`.replace(/\n(?=.)/g, ' '); }
+    const cutTo = (l) => l.replace(/^\s*[|\-*]\s*/, '').slice(0, 260).replace(/\s+\S*$/, '');
+    if (real.length) md += `\nThe real hand, as the notes have it:\n${real.slice(0, 14).map(([l, at]) => `- ${cutTo(l)} (${at})`).join('\n')}\n`;
+    if (plain.length) md += `\nStill a plain band or ornament:\n${plain.map(([l, at]) => `- ${cutTo(l)} (${at})`).join('\n')}\n`;
+  }
+  writeFileSync(listTo, md); console.log('written:', listTo);
+}
+process.exit(bad ? 1 : 0);

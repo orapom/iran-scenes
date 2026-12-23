@@ -191,7 +191,7 @@ day and at night, close-ups of every material, interiors, aerial views.
 - **Quran inscriptions**: the Tanzil text (tanzil.net, "Simple", CC BY 3.0, name it). Check each string against its verse as
   `src/scenes/masjid-al-haram/kaaba-inside/writing/check.mjs` does, and read every line back once it is drawn: some
   Thuluth fonts split words or drop letters unless the vowel signs are there.
-- **Religious texts exactly as the originals** (words, script, layout, size, colour): the rule and its table are in CLAUDE.md, "Religious texts exactly as the originals".
+- **Religious texts exactly as the originals** (words, script, layout, size, colour): the rule and its table are in CLAUDE.md, "Religious texts exactly as the originals". The means: `src/lib/script/` (its README goes step by step) and `tools/check-texts.mjs`.
 
 ### 3.3 Measuring from photos
 - Prefer published measured values (grade A), then values measured from a scaled plan or satellite image (B), then

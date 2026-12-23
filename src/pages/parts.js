@@ -230,4 +230,4 @@ const first = q.get('part');
 if (first) show(first);
 else if (innerWidth <= 760) document.body.classList.add('open');
 
-if (q.get('debug') === '1') window.__parts = { PARTS, show, get view() { return view; }, renderer, frame: () => { if (!view || view.broken) return -1; const t = performance.now(); try { renderer.render(view.scene, camera); } catch (e) { view.broken = true; info({ error: e }); return -1; } renderer.getContext().finish(); return performance.now() - t; } };
+if (q.get('debug') === '1') window.__parts = { PARTS, show, camera, controls, get view() { return view; }, renderer, frame: () => { if (!view || view.broken) return -1; const t = performance.now(); try { renderer.render(view.scene, camera); } catch (e) { view.broken = true; info({ error: e }); return -1; } renderer.getContext().finish(); return performance.now() - t; } };
