@@ -2,7 +2,7 @@
 // on its banks (photo w36: from the mound it is a pale band behind the badlands). Its outline is the mapped one (OpenStreetMap,
 // way 403231758), its level a plane laid through the elevation data along it (NOTES.md#river). In the old city's time the bed
 // lay elsewhere in the valley; where is not known, so today's is drawn in both eras.
-import { Group, Mesh, Shape, ShapeGeometry, MeshStandardMaterial, InstancedMesh, IcosahedronGeometry, Object3D, Color, Float32BufferAttribute } from 'three';
+import { Group, Mesh, Shape, ShapeGeometry, MeshStandardMaterial, InstancedMesh, LOD, IcosahedronGeometry, Object3D, Color, Float32BufferAttribute } from 'three';
 import { inside, nearest } from './plan.js';
 import { smooth } from './noise.js';
 import { HEAD, addUniforms, hazeFrag, U } from './shade.js';
@@ -50,9 +50,16 @@ export function makeRiver(c) {
   const m = new MeshStandardMaterial({ color: 0x5e7069, roughness: 0.28, metalness: 0 }); m.onBeforeCompile = (sh) => { addUniforms(sh); sh.fragmentShader = hazeFrag(sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`)); }; m.customProgramCacheKey = () => 'cz-river';
   const w = new Mesh(g, m); w.name = 'water'; G.add(w);
   // the trees of the banks, as rounded crowns: seen from a kilometre and more
-  const R = rng(1935), at = []; for (let n = 0; at.length < 5200 && n < 60000; n++) { const i = Math.floor(R() * RIVER.length), [a, b] = [RIVER[i], RIVER[(i + 1) % RIVER.length]], t = R(), d = 10 + R() * R() * (R() < 0.72 ? 190 : 700), u = R() * 6.28, x = a[0] + (b[0] - a[0]) * t + Math.cos(u) * d, z = a[1] + (b[1] - a[1]) * t + Math.sin(u) * d; if (Math.abs(x) > 3500 || z < -3500 || z > -640 || inside(RIVER, x, z)) continue; if (Math.sin(x * 0.011) + Math.sin(z * 0.013 + x * 0.004) < R() * 1.6 - 0.9) continue; at.push([x, z]); }
+  // the trees of the banks, as rounded crowns: a closed belt along the water, thinning out behind (photo w36); in squares of 500 m, coarser from afar
+  const R = rng(1935), at = []; for (let n = 0; at.length < 9500 && n < 90000; n++) { const i = Math.floor(R() * RIVER.length), [a, b] = [RIVER[i], RIVER[(i + 1) % RIVER.length]], t = R(), belt = R() < 0.8, d = belt ? 6 + R() * 85 : 60 + R() * R() * 620, u = R() * 6.28, x = a[0] + (b[0] - a[0]) * t + Math.cos(u) * d, z = a[1] + (b[1] - a[1]) * t + Math.sin(u) * d; if (Math.abs(x) > 3500 || z < -3500 || z > -640 || inside(RIVER, x, z)) continue; if (Math.sin(x * 0.011) + Math.sin(z * 0.013 + x * 0.004) < (belt ? R() * 1.2 - 1.5 : R() * 1.6 - 0.9)) continue; at.push([x, z]); }
   const tm = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }); tm.onBeforeCompile = m.onBeforeCompile; tm.customProgramCacheKey = () => 'cz-riverwood';
-  const crown = new IcosahedronGeometry(1, 1); { const p = crown.attributes.position, cl = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + 0.3 * Math.sin(x * 5.3 + y * 3.1) * Math.sin(z * 4.7 + y * 2.3 + 1) + 0.12 * Math.sin(x * 11 + z * 9), s = 0.42 + 0.58 * Math.max(0, Math.min(1, (y + 0.75) / 1.5)); p.setXYZ(i, x * f, y * f, z * f); cl.push(s, s, s * 0.94); } crown.setAttribute('color', new Float32BufferAttribute(cl, 3)); crown.computeVertexNormals(); }   // (lumpy, dark below: crowns that run together into belts)
-  const T = new InstancedMesh(crown, tm, at.length), o = new Object3D(), k = new Color(); at.forEach(([x, z], i) => { const s2 = 3 + R() * R() * 6.5; o.position.set(x, L.land(x, z, false) + s2 * 0.45, z); o.scale.set(s2 * (1.1 + R() * 1.1), s2 * (0.6 + R() * 0.6), s2 * (1.1 + R() * 1.1)); o.rotation.y = R() * 6.28; o.updateMatrix(); T.setMatrixAt(i, o.matrix); T.setColorAt(i, k.setRGB(0.055 + R() * 0.05, 0.085 + R() * 0.05, 0.035 + R() * 0.02)); }); T.name = 'river-trees'; G.add(T); return G;
+  const crowns = [1, 0].map((n) => { const crown = new IcosahedronGeometry(1, n); const p = crown.attributes.position, cl = []; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + 0.3 * Math.sin(x * 5.3 + y * 3.1) * Math.sin(z * 4.7 + y * 2.3 + 1) + 0.12 * Math.sin(x * 11 + z * 9), s = 0.42 + 0.58 * Math.max(0, Math.min(1, (y + 0.75) / 1.5)); p.setXYZ(i, x * f, y * f, z * f); cl.push(s, s, s * 0.94); } crown.setAttribute('color', new Float32BufferAttribute(cl, 3)); crown.computeVertexNormals();  return crown; });
+  const o = new Object3D(), k = new Color(), cells = new Map(); for (const p of at) { const q = Math.floor(p[0] / 500) + ',' + Math.floor(p[1] / 500); cells.get(q)?.push(p) ?? cells.set(q, [p]); }
+  for (const l of cells.values()) {
+    const cx = l.reduce((s, p) => s + p[0], 0) / l.length, cz = l.reduce((s, p) => s + p[1], 0) / l.length, cy = L.land(cx, cz, false), D = new LOD(), [A, B] = crowns.map((g) => new InstancedMesh(g, tm, l.length)); D.position.set(cx, cy, cz);
+    l.forEach(([x, z], i) => { const s2 = 3 + R() * R() * 6.5; o.position.set(x - cx, L.land(x, z, false) - cy + s2 * 0.45, z - cz); o.scale.set(s2 * (1.1 + R() * 1.1), s2 * (0.6 + R() * 0.6), s2 * (1.1 + R() * 1.1)); o.rotation.y = R() * 6.28; o.updateMatrix(); k.setRGB(0.055 + R() * 0.05, 0.085 + R() * 0.05, 0.035 + R() * 0.02); for (const m of [A, B]) { m.setMatrixAt(i, o.matrix); m.setColorAt(i, k); } });
+    A.name = B.name = 'river-trees'; D.addLevel(A, 0); D.addLevel(B, 750); G.add(D);
+  }
+  return G;
 }
 export function build() { return makeRiver({ L: { land: (x, z) => waterY(x, z) + 1 } }); }

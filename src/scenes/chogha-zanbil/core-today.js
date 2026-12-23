@@ -50,9 +50,9 @@ function mound(x, z) {
   const [d1, d2] = PEAKS.map(([px, pz]) => Math.hypot(x - px, z - pz)), [cx, cz] = PEAKS[d1 < d2 ? 0 : 1], near = Math.min(d1, d2), v = Math.min(1, Math.max(0, (25 - h) / 10));
   const a = Math.atan2(z - cz, x - cx) * 5.5 + fbm2(n1, x * 0.05, z * 0.05, 2) * 1.1;   // rain runs off each of the two tops on all sides
   const g = ridged(n4, a, near * 0.05, 2), g2 = ridged(n3, a * 3.1 + 5, near * 0.08, 2), s = smooth(1.5, 7, near) * smooth(1, 0.7, v) * smooth(0, 4, Math.abs(d1 - d2));
-  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.4 - s * (g * g * 0.75 + g ** 7 * 1.2 + g2 ** 5 * 0.2) + s * 0.3 + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.14 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.05;
+  h += fbm2(n2, x * 0.07, z * 0.07, 2) * 0.3 - s * (g * g * 0.5 + g ** 7 * 1.0 + g2 ** 5 * 0.12) + s * 0.3 + fbm2(n1, x * 0.24, z * 0.24, 2) * 0.14 + fbm2(n1, x * 0.9, z * 0.9, 2) * 0.05;
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
-  const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(0.14, 0.34, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
+  const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(-0.12, 0.12, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
   h += rough * (led * 1.15 - 0.22 * smooth(0.6, 0.9, n4(x * 0.5, z * 0.5)) + n1(x * 1.3, z * 1.3) * 0.17);
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(6, -2, z) * smooth(-33, -30, z);

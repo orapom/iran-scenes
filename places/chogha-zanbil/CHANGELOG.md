@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 16: a new city of new brick, a crisp basin, palms with leaflets, a closed river wood
+- `complete`: its own brick sheet: whole square bricks of 38 cm, tight joints, hardly a corner gone; every eleventh course, the inscribed one, a shade paler. The glazed temple has it too.
+  Date palms with narrow leaflets and ringed trunks. The hearths light the huts and the ground round them at night.
+- `today`: the mound shows more ledges of its brick courses, cracks and coursed faces and fewer humps (w36). The dark slit behind the plinth's worn edge is closed (w27).
+- Both: the royal quarter's basin is drawn on a mesh of 2.7 m, so that its bank and second floor are sharp; the trees along the Dez are a closed belt (w36), in squares that are coarser from afar.
+- Reviewed by: independent Opus review of pass 15, `2026-12-23-opus-after-pass15.md` (whole, realism/accuracy: `today` 6.5/7, `complete` 6/6.5). This pass answers finding 3, most of 2, and parts of 1, 5, 7 and 8; itself not reviewed yet.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors.
+- Frame time at 2560×1600 in the set view, by the GPU's own clock (least / median of 40, load 14 to 19): `today` 6.4 / 8.3 ms, `complete` 6.2 / 7.2 ms; before (quietest moments, load about 20)
+  7.1 and 6.5 ms. The 9 to 10 ms noted in pass 13 was mostly the machine's load. Still slightly above 6 ms. Triangles, `today`: 1.84 → 1.52 million.
+- Left: 1 (the crest line from r27 and r28), 4 (row of open rooms behind the south-west ring wall), 6 (griffin's paws, chest and wings, bull's head), standing grass, 8 (today's floodlights as pools);
+  two small buildings in the city's north corner, the separate pieces of the outer wall in the south-west and the gully there; the basin's forked trench.
+
 ## 2026-12-23: pass 15: the washed-out basin of the royal quarter, brick before the gates, a deeper notch in the mound
 - Both: between the palaces and the temple of Nusku the ground falls into the hollow the plan shows (`basin.js`); the rest of the city's ground is even now (it had hills made by noise).
 - `today`: before the gates and on the plinth most of the square bricks are still there, without the bright orange ones, the earth between them smoother (w37). The notch between the

@@ -91,6 +91,8 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
 - The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
+- Also not built and not on the map: two small buildings in the north corner between the temenos and the outer wall (about x -360, z -140 and x -340, z -200), the separate thick pieces of the
+  outer wall in the south-west and the gully that crosses it there. The temenos' north-west side stands about 2 m outside the plan between z -60 and -10.
 - Not built and not on the map: the modern road between the holy quarter and the palaces, the fields, orchard rows and fenced compound south and west; small marks at about
   x 79, z 45 to 60, at x -215 to -178, z 68 to 76 and at x -153, z 130 to 142 (use unknown). The temenos' south corner (x 185 to 205, z 110 to 170) is not on the plan: its bend is **inferred**.
 - The ziggurat's outline lies 1.5 to 2 m north-east of the plan's square, within the plan's fit; still to be checked.

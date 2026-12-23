@@ -22,6 +22,8 @@ function dem(x, z) {
 }
 const a1 = simplex2(919), a2 = simplex2(920), a3 = simplex2(921);
 
+// the basin of the royal quarter is drawn finer than the 8 m squares round it, which sink away under it
+const FINE = [528, 760, -352, -16];
 export function makeLand(era) {
   const today = era !== 'complete';
   const raw = (x, z) => {
@@ -52,7 +54,7 @@ export function makeLand(era) {
   const bank = (x, z, d) => { const k = Math.max(0.5, 2.5 + 1.3 * fbm2(a2, x * 0.02, z * 0.02 + 5, 3)); return Math.exp(-((d / 5.2) ** 2)) * k * (1 + 0.16 * a1(x * 0.35, z * 0.35)) + 0.5 * Math.exp(-((d / 11) ** 2)); };
   // the ground as it is drawn: beyond the fine quarters it is a mesh of 8 m squares, and what stands there must stand on that mesh
   const pts = new Map(), pt = (i, j) => { const k = i * 4096 + j; let y = pts.get(k); if (y === undefined) pts.set(k, y = land(i * 8, j * 8)); return y; };
-  const drawn = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); if (c < 240 || c > 904) return land(x, z); const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j; return u + v < 1 ? pt(i, j) * (1 - u - v) + pt(i + 1, j) * u + pt(i, j + 1) * v : pt(i + 1, j + 1) * (u + v - 1) + pt(i + 1, j) * (1 - v) + pt(i, j + 1) * (1 - u); };
+  const drawn = (x, z) => { const c = Math.max(Math.abs(x), Math.abs(z)); if (c < 240 || c > 904 || (x > FINE[0] && x < FINE[1] && z > FINE[2] && z < FINE[3])) return land(x, z); const i = Math.floor(x / 8), j = Math.floor(z / 8), u = x / 8 - i, v = z / 8 - j; return u + v < 1 ? pt(i, j) * (1 - u - v) + pt(i + 1, j) * u + pt(i, j + 1) * v : pt(i + 1, j + 1) * (u + v - 1) + pt(i + 1, j) * (1 - v) + pt(i, j + 1) * (1 - u); };
   const height = (x, z) => { if (inHollow(x, z)) return 0; let h = drawn(x, z); if (today && Math.max(Math.abs(x), Math.abs(z)) > 200) { const o = nearest(OUTER, x, z, true); if (o.d < 18) h += bank(x, z, o.d); } return h; };
   return { era, land, raw, height, level: (x, z) => land(x, z, false) };
 }
@@ -67,6 +69,7 @@ function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
     if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -8; }
     if (edge && z > 72 && z < 77.2 && ((x > -15 && x < -3.6) || (x > 2.4 && x < 12.8))) y = -8;   // (under the two rooms in the ring wall and the masonry round them)
     y ??= L.land(x, z, st < 12);
+    if (st === 8 && x > FINE[0] && x < FINE[1] && z > FINE[2] && z < FINE[3]) y -= 5;
     if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
     P[q] = x; P[q + 1] = y; P[q + 2] = z;
   }
@@ -103,6 +106,7 @@ export function* landMeshes(L, mat) {
   // (the near ground in four quarters, so that those behind the eye are not drawn)
   for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
   add(patch(L, -912, 912, -912, 912, 8, [-232, 232, -232, 232], 0)); yield;
+  add(patch(L, ...FINE, 8 / 3, null, 0)); yield;
   add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
   if (L.era !== 'complete') { yield; bankMeshes(L).forEach(add); }
   // from there on the land lies flat to the edge of sight

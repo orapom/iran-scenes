@@ -108,6 +108,7 @@ export function makeToday(ground, material) {
     for (const c of [-38.1, -23, 23, 38.1]) for (let i = 0; i < 4; i++) m.box(c - D, c + D, 0, 0.26 + i * 0.3, P.half - 0.42 - i * 0.24, P.half - 0.1 - i * 0.24, { faces: 'St', ao: 0.62 - i * 0.07, solid: false });
     m.box(-4.4, 4.4, 0, P.top, P.half - 1.2, P.half + 0.6, { faces: 'SEWt' });
     m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, 48, P.half - 1.2, { faces: 't', mat: M.pave });
+    m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, P.half - 1.6, P.half - 1.2, { faces: 'S', mat: M.brick, solid: false });   // (its edge, seen where the outer courses are gone)
     for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
     gate(m, k);
     if (k === 'SW') { torn(m, { d0: 44.3, y0: 6.2, d1: 42.6, y1: 9.9, s0: 6.8, s1: 33.4 }); torn(m, { d0: 39.6, y0: 10.8, d1: 38.4, y1: 12.7, s0: 9, s1: 31 }); }

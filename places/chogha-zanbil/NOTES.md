@@ -144,7 +144,7 @@ single hills' places are not surveyed.
 Plan and contours laid over the aerial view: between Palace I, the temple of Nusku and Palace III lies a pale washed-out hollow with a crisp bank on its west and north-west, a
 trench along the bank's foot, a second, lower floor in the south, and an outlet through the outer wall's line at about x 755, z -20. Pixels were turned into metres with the ziggurat
 and Palace I as fixed points (1.09 m a pixel; Palace III then falls within 15 m of its place, so the edge is good to about that). The depth is **inferred**: the elevation data lie
-some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at the bank and 2.2 m at the second step, 0.7 of it in `complete`. Its age is not known.
+some 4 to 8 m lower in the hollow than at Palace I; the scene cuts 4.4 m more at the bank (drawn on a mesh of 2.7 m) and 2.2 m at the second step, 0.7 of it in `complete`. Its age is not known.
 
 ## River
 <a id="river"></a>

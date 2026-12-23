@@ -46,8 +46,8 @@ export function makeFires(c) {
   for (const [k, i, s] of [['SW', 1, 0], ['SE', 2, -3], ['NE', 3, -6], ['NW', 4, 0]]) { const f = sideFrame(SIDES[k]), S = STAGES[i]; for (const g of [-2.6, 2.6]) { const [x, z] = place(f, s + g, S.half + 1.75); bowl(x, z, 0.8, S.y0); } }
   // and a row of small ones along the foot of every stage, whose light is what washes its walls (inferred)
   for (const [k, deg] of Object.entries(SIDES)) { const f = sideFrame(deg); STAGES.slice(1).forEach((S, i) => { for (let s = -Math.floor((S.half - 1.5) / 7.6) * 7.6; s < S.half; s += 7.6) { if (CLIMB.some((c) => c.side === k && c.i === i + 1 && s > c.s - 3 && s < c.s + 3) || Math.abs(s) < 3.4) continue; const [x, z] = place(f, s, S.half + 1.6); bowl(x, z, 0.62, S.y0); W.pop(); } }); }
-  for (const [x, y, z] of c.hearths || []) { F.push([x, y + 0.08, z, 0.42]); W.push([x, y + 0.03, z, 6]); }   // the camp's hearths
-  for (const [x, y, z] of c.lamps || []) F.push([x, y - 0.01, z, 0.26]);   // the lamps in the rooms (lamps.js)
+  for (const [x, y, z] of c.hearths || []) { F.push([x, y + 0.08, z, 0.42]); W.push([x, y + 0.03, z, 13]); (c.lamps ||= []).push([x, y + 0.75, z, 9]); }   // the camp's hearths
+  for (const [x, y, z, r] of c.lamps || []) if (r < 9) F.push([x, y - 0.01, z, 0.26]);   // the lamps in the rooms (lamps.js)
   G.add(m.mesh(brick, 'fire-bowls'), sprites(W, true), sprites(F, false)); return G;
 }
 export function build() { return makeFires(solo('complete')); }

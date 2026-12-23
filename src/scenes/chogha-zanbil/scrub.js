@@ -44,12 +44,16 @@ function tuft(seed, n, h, col, spread = 0.16) {
 }
 // a date palm: a ringed trunk and arching fronds of narrow leaflets
 export function palm(seed) {
-  const R = rng(seed), L = new Leaves(), H = 6.5 + R() * 2, S = 9;
-  for (let j = 0; j < 14; j++) for (let i = 0; i < S; i++) { const r = (y) => 0.2 + 0.05 * ((y * 2) % 1) - 0.004 * y, y0 = H * j / 14, y1 = H * (j + 1) / 14, a = i / S * 6.28, b = (i + 1) / S * 6.28, P = (t, y, q) => [Math.cos(t) * r(q), y, Math.sin(t) * r(q)], n = [Math.cos(a), 0.1, Math.sin(a)], c = [0.27, 0.2, 0.14].map((v) => v * (0.75 + 0.3 * R())); L.tri(P(a, y0, j * 0.5), P(a, y1, j * 0.5 + 0.45), P(b, y1, j * 0.5 + 0.45), n, c); L.tri(P(a, y0, j * 0.5), P(b, y1, j * 0.5 + 0.45), P(b, y0, j * 0.5), n, c); }
-  for (let f = 0; f < 34; f++) {
-    const a = f * 2.4, el = 1.25 - f / 34 * 1.75, len = 2.7 + R() * 0.6, ca = Math.cos(a), sa = Math.sin(a), N = 15; let x = 0, y = H, e = el, px = 0, py = H;
-    for (let i = 0; i < N; i++) { const s = len / N; x += Math.cos(e) * s; y += Math.sin(e) * s; e -= 0.085 + 0.02 * i / N; const q = i / N, w = 0.42 * Math.sin(Math.PI * (0.16 + 0.8 * q)), c = [0.15, 0.2, 0.085].map((v) => v * (0.75 + 0.5 * R()) * (f > 26 ? 1.25 : 1)); if (f > 30) { c[0] = 0.34; c[1] = 0.27; c[2] = 0.16; }
-      for (const g of [-1, 1]) L.tri([ca * px, py, sa * px], [ca * x, y, sa * x], [ca * (x + 0.16) - sa * g * w, y - w * 0.45, sa * (x + 0.16) + ca * g * w], [ca * 0.2, 0.9, sa * 0.2], c); px = x; py = y; }
+  const R = rng(seed), L = new Leaves(), H = 6.5 + R() * 2, S = 8, K = 26, rad = (j, v) => 0.21 + 0.035 * v + 0.07 * Math.exp(-j * 0.5) - 0.0022 * j;   // (the stubs of cut fronds: short rings that widen upwards)
+  for (let j = 0; j < K; j++) for (let i = 0; i < S; i++) { const y0 = H * j / K, y1 = H * (j + 1) / K, o = (j % 2) * 0.39, a = i / S * 6.28 + o, b = (i + 1) / S * 6.28 + o, P = (t, y, v) => [Math.cos(t) * rad(j, v), y, Math.sin(t) * rad(j, v)], n = [Math.cos((a + b) / 2), 0.1, Math.sin((a + b) / 2)], c = [0.25, 0.19, 0.135].map((v) => v * (0.7 + 0.35 * R())); L.tri(P(a, y0, 0), P(a, y1, 1), P(b, y1, 1), n, c); L.tri(P(a, y0, 0), P(b, y1, 1), P(b, y0, 0), n, c); }
+  for (let f = 0; f < 42; f++) {
+    // a frond: a bending rib with narrow leaflets on both sides, folded upwards into a trough near the trunk and hanging towards the tip
+    const a = f * 2.4 + R() * 0.3, el = 1.25 - f / 42 * 1.8, len = 2.8 + R() * 0.7, ca = Math.cos(a), sa = Math.sin(a), N = 24, dead = f > 38; let x = 0, y = H, e = el, px = 0, py = H;
+    const base = (dead ? [0.33, 0.265, 0.16] : [0.135, 0.185, 0.08]).map((v) => v * (f > 33 && !dead ? 1.2 : 1));
+    for (let i = 0; i < N; i++) { const s = len / N, q = i / N; x += Math.cos(e) * s; y += Math.sin(e) * s; e -= 0.054 + 0.014 * q;
+      if (i % 3 === 2) { const w = 0.028 * (1 - q); L.tri([ca * px - sa * w, py, sa * px + ca * w], [ca * px + sa * w, py, sa * px - ca * w], [ca * x, y + 0.01, sa * x], [0, 1, 0], [0.24, 0.24, 0.11]); px = x; py = y; }
+      if (i < 3) continue; const w = 0.5 * Math.sin(Math.PI * (0.18 + 0.72 * q)) * (0.85 + 0.3 * R()), fold = 0.25 - 0.75 * q;
+      for (const g of [-1, 1]) { const c = base.map((v) => v * (0.7 + 0.6 * R())), fw = 0.55 * w + 0.05, d = 0.036; L.tri([ca * (x - d), y, sa * (x - d)], [ca * (x + d), y + 0.008, sa * (x + d)], [ca * (x + fw * Math.cos(e)) - sa * g * w * 0.8, y + w * fold + fw * Math.sin(e) * 0.6, sa * (x + fw * Math.cos(e)) + ca * g * w * 0.8], [ca * 0.2, 0.9, sa * 0.2], c); } }
   }
   return L.geo();
 }

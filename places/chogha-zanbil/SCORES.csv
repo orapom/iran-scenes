@@ -251,3 +251,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T06:41,7983c55,14,after,tombs,complete,6.5,6,80,claude-opus-5-6,none,code,0,plain platform; places under the halls approximate
 2026-12-23T06:41,7983c55,14,after,guardians,complete,6,6.5,90,claude-opus-5-6,none,code,0,plastic glaze; griffin mostly inferred
 2026-12-23T06:41,7983c55,14,after,people and camp,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,smooth mats and flat tent cloth; no tracks or litter
+2026-12-23T07:25,da3e40a,15,after,whole,today,6.5,7,85,claude-opus-5-6,none,code,0,mound surface and outline too lumpy and smooth
+2026-12-23T07:25,da3e40a,15,after,ziggurat,today,6.5,7,95,claude-opus-5-6,none,code,0,mound looks like dunes not crusted mud brick
+2026-12-23T07:25,da3e40a,15,after,gates and stairs,today,6.5,7,95,claude-opus-5-6,none,code,0,edges of towers and treads too clean
+2026-12-23T07:25,da3e40a,15,after,ring wall and courts,today,6.5,6.5,85,claude-opus-5-6,none,code,0,row of open rooms in the south-west wall missing
+2026-12-23T07:25,da3e40a,15,after,temples,today,6,6.5,90,claude-opus-5-6,none,code,0,wall stumps look like draped mounds
+2026-12-23T07:25,da3e40a,15,after,temenos wall,today,6,6.5,85,claude-opus-5-6,none,code,0,two sides 2 to 3.5 m off the plan
+2026-12-23T07:25,da3e40a,15,after,outer wall and royal quarter,today,5.5,6,75,claude-opus-5-6,none,code,0,washed-out hollow is one smooth saucer
+2026-12-23T07:25,da3e40a,15,after,ground and plants,today,5.5,6,75,claude-opus-5-6,none,code,0,grass is a flat stain
+2026-12-23T07:25,da3e40a,15,after,night light,today,6.5,6.5,90,claude-opus-5-6,none,code,0,floodlight too even without pools
+2026-12-23T07:25,da3e40a,15,after,whole,complete,6,6.5,85,claude-opus-5-6,none,code,0,new buildings have the ruin's worn brick
+2026-12-23T07:25,da3e40a,15,after,ziggurat,complete,6,6.5,95,claude-opus-5-6,none,code,0,worn brick on a new facing and no readable 11th course
+2026-12-23T07:25,da3e40a,15,after,gates and stairs,complete,6,6.5,95,claude-opus-5-6,none,code,0,worn soft brick on towers and cheeks
+2026-12-23T07:25,da3e40a,15,after,ring wall and courts,complete,6,6.5,85,claude-opus-5-6,none,code,0,angular crenels and sharp plaster edges
+2026-12-23T07:25,da3e40a,15,after,temples,complete,5.5,6,85,claude-opus-5-6,none,code,0,large blank court walls
+2026-12-23T07:25,da3e40a,15,after,temenos wall,complete,6,6.5,90,claude-opus-5-6,none,code,0,two sides 2 to 3.5 m off the plan
+2026-12-23T07:25,da3e40a,15,after,outer wall and royal quarter,complete,5.5,6,80,claude-opus-5-6,none,code,0,palaces are plain flat-roofed boxes
+2026-12-23T07:25,da3e40a,15,after,ground and plants,complete,5,5.5,70,claude-opus-5-6,none,code,0,saw-toothed palm fronds and hard paving edges
+2026-12-23T07:25,da3e40a,15,after,night light,complete,6.5,6,85,claude-opus-5-6,none,code,0,camp dark although hearths burn
+2026-12-23T07:25,da3e40a,15,after,interiors,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,rooms bare and stores nearly empty
+2026-12-23T07:25,da3e40a,15,after,tombs,complete,6,6,80,claude-opus-5-6,none,code,0,vault brick is a wrapped texture without wear
+2026-12-23T07:25,da3e40a,15,after,guardians,complete,6,5.5,90,claude-opus-5-6,none,code,0,griffin has human-like feet
+2026-12-23T07:25,da3e40a,15,after,people and camp,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,huts clean and all alike

@@ -20,7 +20,7 @@ export function lamp(m, x, z, deg, y = 1.75, reach = 7) {
 let n = 0;
 export function aimLamps(list, cam) {
   if (!list?.length || n++ % 6) return;
-  const near = list.map((l) => [(l[0] - cam.x) ** 2 + (l[2] - cam.z) ** 2 + 4 * (l[1] - cam.y) ** 2, l]).filter((e) => e[0] < 1600).sort((a, b) => a[0] - b[0]);
+  const near = list.map((l) => [(l[0] - cam.x) ** 2 + (l[2] - cam.z) ** 2 + 4 * (l[1] - cam.y) ** 2, l]).filter((e) => e[0] < 6400).sort((a, b) => a[0] - b[0]);
   U.uLamp.value.forEach((v, i) => (near[i] ? v.set(...near[i][1]) : v.set(0, -999, 0, 1)));
 }
 export function build() { const m = new Mason({}); m.box(-1, 1, 0, 2.6, -0.4, 0, { mat: M.gypsum, ao: 0.5 }); lamp(m, 0, 0, 0); return m.mesh(masonry({ age: 0 })); }
