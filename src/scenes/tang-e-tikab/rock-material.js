@@ -54,8 +54,12 @@ export const HILL_GLSL = /* glsl */`
 vec3 hillside(vec3 p, vec3 n, out vec2 rough) {
   float q1 = texture2D(uTile, mat2(0.86, 0.51, -0.51, 0.86) * p.xz * 0.0063 + 0.17).a, q2 = texture2D(uTile, mat2(0.6, 0.8, -0.8, 0.6) * p.xz * 0.029 + 0.3 * q1).a; vec4 t3 = texture2D(uTile, mat2(0.95, -0.31, 0.31, 0.95) * p.xz * 0.103 + 0.22 * q2), t4 = texture2D(uTile, mat2(0.45, -0.89, 0.89, 0.45) * p.xz * 0.043 + 0.2 * q1), bd = texture2D(uBeds, vec2(dot(p.xz, vec2(0.7071)) / 31.0 + 0.2 * q1, (dot(p, vec3(-0.242, 0.94, 0.242)) + 3.0 * (q2 - 0.5)) / 13.0));
   float cutb = smoothstep(0.03, 0.25, 1.0 - abs(dot(n, vec3(-0.242, 0.94, 0.242)))), up = smoothstep(0.5, 0.8, n.y), lump = t3.b * 0.5 + t4.b * 0.5; rough = vec2(t3.b - 0.5, t4.b - 0.5);
-  vec3 c = mix(vec3(0.53, 0.455, 0.34), vec3(0.70, 0.645, 0.53), smoothstep(0.35, 0.65, q2 * 0.5 + t3.a * 0.5)); c = mix(c, vec3(0.41, 0.39, 0.33), 0.6 * smoothstep(0.5, 0.62, q1 * 0.3 + t4.a * 0.45 + t3.a * 0.25));
-  c *= mix(0.36, 1.1, smoothstep(0.30, 0.52, lump)) * mix(1.0, mix(0.4, 1.15, smoothstep(0.1, 0.5, bd.b)), cutb);
+  vec3 c = mix(vec3(0.43, 0.365, 0.275), vec3(0.62, 0.56, 0.45), smoothstep(0.35, 0.65, q2 * 0.5 + t3.a * 0.5)); c = mix(c, vec3(0.41, 0.39, 0.33), 0.6 * smoothstep(0.5, 0.62, q1 * 0.3 + t4.a * 0.45 + t3.a * 0.25));
+  c *= mix(0.66, 1.08, smoothstep(0.30, 0.52, lump)) * mix(1.0, mix(0.4, 1.15, smoothstep(0.1, 0.5, bd.b)), cutb);
+  // the bones of the mountain, off the satellite picture: dark cliff bands that cross the slope north-eastward every sixty metres or so, lesser ledges between them, and close joints
+  // straight across from band to band
+  float s1 = dot(p.xz, vec2(0.63, 0.78)) + 52.0 * (q1 - 0.5) + 13.0 * (q2 - 0.5) + 3.0 * (t3.a - 0.5), al = dot(p.xz, vec2(0.78, -0.63)) + 9.0 * (q2 - 0.5), b1 = abs(fract(s1 / 61.0) - 0.5) * 122.0, b2 = abs(fract(s1 / 17.0 + 0.3) - 0.5) * 34.0; float jt = texture2D(uTile, vec2(al * 0.074, s1 * 0.0085) + 0.1 * q1).a, js = smoothstep(0.42, 0.60, q2 * 0.5 + t4.a * 0.5);
+  c *= 1.0 - 0.72 * smoothstep(3.4, 0.6, b1) * smoothstep(0.36, 0.52, q2 * 0.6 + q1 * 0.4) - 0.42 * smoothstep(1.7, 0.4, b2) * smoothstep(0.44, 0.58, t4.a * 0.6 + q2 * 0.4); c *= mix(1.0, mix(0.50, 1.10, smoothstep(0.36, 0.50, jt)), 0.45 + 0.55 * js); c = mix(c, c * vec3(1.05, 0.90, 0.74), 0.7 * smoothstep(0.50, 0.66, q1 * 0.5 + t4.a * 0.5)); rough.x += 0.35 * (jt - 0.5);
   // slopes that look north keep their damp: lichen and scrub make them darker and browner, as the satellite picture shows
   float nor = smoothstep(-0.08, -0.5, n.z); c *= mix(vec3(1.0), vec3(0.60, 0.575, 0.53), 0.85 * nor * smoothstep(0.3, 0.6, q2 * 0.5 + t4.a * 0.5 + 0.12));
   return mix(c, mix(vec3(0.135, 0.155, 0.055), vec3(0.255, 0.265, 0.115), t3.a), (0.40 + 0.18 * nor) * up * smoothstep(0.605, 0.66, q1 * 0.08 + q2 * 0.14 + t4.a * 0.18 + t3.a * 0.34 + (1.0 - lump) * 0.26));
@@ -73,8 +77,9 @@ const POCKET_GLSL = `float pocket(vec2 p) { float m = 0.0; vec2 d; ${POCKETS.map
 // Three things belong to one place each: the hole's look, the lamp deep in the big cave, the slopes upstream. Written into the shader of all the rock they cost every
 // point half a millisecond a frame, so a piece of rock gets them only if it lies there: 'all', 'cave' (the lamp alone) or 'open' (none), by its box in plan.
 const HC = holeXZ(-16.4, 5.2);
-export function modeAt(x0, z0, x1, z1) {
-  if (x1 > 231 || Math.hypot(Math.max(x0 - HC[0], 0, HC[0] - x1), Math.max(z0 - HC[1], 0, HC[1] - z1)) < 5.2) return 'all';
+export const byHole = (x, z) => Math.hypot(x - HC[0], z - HC[1]) < 5.0;
+export function modeAt(x0, z0, x1, z1, rest = false) {   // rest: of what lies further from the hole than its look reaches
+  if (x1 > 231 || !rest && Math.hypot(Math.max(x0 - HC[0], 0, HC[0] - x1), Math.max(z0 - HC[1], 0, HC[1] - z1)) < 5.2) return 'all';
   return x0 < 48 && z0 < -20 && x1 > -60 && (x0 - 23.8) * -0.8 + (z0 + 35.4) * -0.6 > 2.5 ? 'cave' : 'open';   // measured at the corner that lies furthest into the hill
 }
 const without = (s, mode) => { if (mode !== 'all') s = s.replace('if (dist < 60.0 && dH < 4.6)', 'if (false)').replace('if (vWP.x > 232.0 && n.y > 0.45)', 'if (false)'); return mode === 'open' ? s.replace('if (gCave > 3.0 && vWP.z < -20.0)', 'if (false)') : s; };
@@ -85,13 +90,14 @@ export function build(ctx, near = false, mode = 'all') {
   const m = new MeshLambertMaterial({ color: 0xffffff });
   return patch(m, {
     key: (near ? 'rock-near-' : 'rock-') + mode, fine: true,
-    vHead: `attribute vec2 aSky; attribute float aUp; varying vec3 vA; varying vec3 vN; ${near ? 'attribute vec3 aRelief, aFine; attribute float aHollow; uniform vec2 uNear;' : ''}`,
-    vert: near ? 'float nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;\n#ifdef USE_INSTANCING\n vN = normalize(mat3(instanceMatrix) * normal);\n#endif',
+    vHead: `attribute vec2 aSky; attribute float aUp; varying vec3 vA; varying vec3 vN; ${near ? 'attribute vec3 aRelief, aFine; attribute float aHollow; uniform vec2 uNear; float nf = 0.0;' : ''}`,
+    vert: near ? 'nf = smoothstep(uNear.y, uNear.x, distance((modelMatrix * vec4(position, 1.0)).xyz, cameraPosition)); transformed += aRelief * nf; vA = vec3(aSky * vec2(1.0, mix(1.0, aHollow, nf)), aUp); vN = normalize(mix(normal, aFine, nf));' : 'vA = vec3(aSky, aUp); vN = normal;\n#ifdef USE_INSTANCING\n vN = normalize(mat3(instanceMatrix) * normal);\n#endif',
     head: `uniform vec3 uSunCol, uSunDir; varying vec3 vA; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} ${POCKET_GLSL} ${HOLE_GLSL} ${CRUST_GLSL} float gWorn = 0.0, gHole = 0.0, gLens = 9.0, gGlow = 0.0; vec3 gCrust = vec3(0.0); vec4 gF, gG, gD, gN; vec3 gBed, gFace; float gCave = -9.0, gGreen, gDirt, gJamb, gLean, gLow = 0.0;
 ${MOUTH_GLSL}`,
     color: without(/* glsl */`{
-      vec3 n = normalize(vN); gFace = normalize(cross(dFdx(vWP), dFdy(vWP))); gFace *= sign(dot(gFace, n)); float dH = distance(vWP, ${v3(-16.4, 44.4, 5.2)}), reg = smoothstep(4.6, 3.0, dH); vec3 w = n + 0.8 * (1.0 - reg) * gFace; w = normalize(w); w *= w; w *= w; w *= w; w /= w.x + w.y + w.z; float af, ag, ad, dist = length(vViewPosition), sky = vA.x, cav = vA.y, up = vA.z;
-      gF = tri(vWP, w, 0.21, af); if (dist < 46.0) gG = tri(vWP.yzx + 3.1, w.yzx, 0.97, ag), gG.xyz = gG.zxy; else { gG = vec4(0.0, 0.0, 0.0, 0.5); ag = af; } gN = vec4(0.0, 0.0, 0.0, 0.6); if (dist < 14.0 && uNight < 0.95 && (n.y < 0.6 || vWP.y > 46.0)) { gN = mix(gN, tri1(vWP + 1.7, w, 4.3), smoothstep(14.0, 5.0, dist)); } gD = tri(vWP, w, 0.037, ad); float big = texture2D(uTile, vWP.xz * 0.0071 + vWP.y * 0.004).a;
+      vec3 n = normalize(vN); gFace = normalize(cross(dFdx(vWP), dFdy(vWP))); gFace *= sign(dot(gFace, n)); float dH = distance(vWP, ${v3(-16.4, 44.4, 5.2)}), reg = smoothstep(4.6, 3.0, dH); vec3 w = n + 0.8 * (1.0 - reg) * gFace; w = normalize(w); w *= w; w *= w; w *= w; w /= w.x + w.y + w.z; vec3 wl = n * n; wl *= wl; wl *= wl; wl /= wl.x + wl.y + wl.z;   // the wide patches lie by the smooth normal: laid by each triangle's own face they broke off at its edges (the twin cave from 5 m)
+      float af, ag, ad, dist = length(vViewPosition), sky = vA.x, cav = vA.y, up = vA.z;
+      gF = tri(vWP, wl, 0.21, af); if (dist < 46.0) gG = tri(vWP.yzx + 3.1, w.yzx, 0.97, ag), gG.xyz = gG.zxy; else { gG = vec4(0.0, 0.0, 0.0, 0.5); ag = af; } gN = vec4(0.0, 0.0, 0.0, 0.6); if (dist < 14.0 && uNight < 0.95 && (n.y < 0.6 || vWP.y > 46.0)) { gN = mix(gN, tri1(vWP + 1.7, w, 4.3), smoothstep(14.0, 5.0, dist)); } gD = tri(vWP, wl, 0.037, ad); float big = texture2D(uTile, vWP.xz * 0.0071 + vWP.y * 0.004).a;
       if (vWP.x > 232.0 && n.y > 0.45) { vec4 u1 = texture2D(uTile, mat2(0.6, 0.8, -0.8, 0.6) * vWP.xz * 0.087 + 0.2 * big), u2 = texture2D(uTile, mat2(0.83, -0.56, 0.56, 0.83) * vWP.xz * 0.37 + 0.3 * big); af = mix(af, u1.a, 0.72); gF.w = mix(gF.w, u1.b, 0.72); ag = mix(ag, u2.a, 0.65); gG.w = mix(gG.w, u2.b, 0.65); ad = mix(ad, big, 0.5); }   // wide smooth slopes: a second picture at another turn and size, so that no patch comes back in rows
       // the beds: courses of blocks along the strike, dipping to the south-west; only on faces that cut across them
       vec3 bn = vec3(-0.242, 0.94, 0.242); float cut = 1.0 - abs(dot(n, bn)), bc = dot(vWP, bn) + 1.1 * (ad - 0.5), bw = step(0.5, abs(n.x + n.z) * 0.707 / (abs(n.x + n.z) * 0.707 + abs(n.x - n.z) * 0.66 + 0.01));
@@ -106,8 +112,8 @@ ${MOUTH_GLSL}`,
       float sh = smoothstep(0.10, 0.6, up + 0.3 * (ad - 0.5)) * smoothstep(0.85, 0.4, sky); c = mix(c, mix(ochre, cream * 0.9, smoothstep(0.35, 0.7, af)), 0.85 * sh);
       c = mix(c, mix(ochre * 1.2, cream, 0.45), 0.6 * smoothstep(0.48, 0.68, big) * (1.0 - top) * smoothstep(0.35, 0.6, af));
       // water streaks down steep faces: black where it seeps, white lime beside it
-      float steep = smoothstep(0.45, 0.1, abs(n.y)) * smoothstep(5.0, 16.0, dist), sw = step(0.5, w.x / (w.x + w.z + 0.001)); vec2 sc = sw > 0.5 ? vWP.zy : vWP.xy;
-      float st = 0.5, s2 = 0.5; if (steep + foot > 0.0 || abs(vWP.x + 47.5) < 14.0) { st = texture2D(uTile, sc * vec2(0.105, 0.012)).a; s2 = texture2D(uTile, sc * vec2(0.31, 0.02) + 0.2).a; } float seep = steep * max(0.15 + 0.85 * smoothstep(0.1, 0.45, up), 0.85 * foot) * smoothstep(0.54, 0.68, st) * smoothstep(0.3, 0.55, s2 + 0.15 * up);
+      float steep = smoothstep(0.45, 0.1, abs(n.y)) * smoothstep(5.0, 16.0, dist), sw = smoothstep(0.32, 0.68, n.x * n.x / (n.x * n.x + n.z * n.z + 0.0001));   // by the smooth normal and in a slow passage: chosen triangle by triangle the dark runs broke off at straight edges (the twin cave from 5 m)
+      float st = 0.5, s2 = 0.5; if (steep + foot > 0.0 || abs(vWP.x + 47.5) < 14.0) { vec2 q1 = vec2(0.0), q2 = vec2(0.0); if (sw < 1.0) q1 = vec2(texture2D(uTile, vWP.xy * vec2(0.105, 0.012)).a, texture2D(uTile, vWP.xy * vec2(0.31, 0.02) + 0.2).a); if (sw > 0.0) q2 = vec2(texture2D(uTile, vWP.zy * vec2(0.105, 0.012)).a, texture2D(uTile, vWP.zy * vec2(0.31, 0.02) + 0.2).a); q1 = mix(q1, q2, sw); st = q1.x; s2 = q1.y; } float seep = steep * max(0.15 + 0.85 * smoothstep(0.1, 0.45, up), 0.85 * foot) * smoothstep(0.54, 0.68, st) * smoothstep(0.3, 0.55, s2 + 0.15 * up);
       c = mix(c, vec3(0.07, 0.063, 0.055), seep * 0.8); c = mix(c, vec3(0.66, 0.625, 0.54), steep * smoothstep(0.60, 0.72, s2) * (1.0 - seep) * 0.4 * smoothstep(0.2, 0.5, sky));
       // the tufa under the waterfall: wet and black where the water runs over it, ochre pillars left dry between
       float fk = smoothstep(10.0, 5.0, abs(vWP.x + 47.5 + 6.0 * (ad - 0.5))) * smoothstep(-8.0, -10.0, vWP.z) * smoothstep(-34.0, -27.0, vWP.z) * smoothstep(47.5, 44.0, vWP.y + 3.0 * (af - 0.5)), wet = 0.0;
@@ -142,7 +148,8 @@ ${MOUTH_GLSL}`,
       // herbs and moss: on ledges, in hollows, where the sky is open
       float pat = big * 0.4 + texture2D(uTile, vec2(vWP.x * 0.8 - vWP.z * 0.6, vWP.x * 0.6 + vWP.z * 0.8) * 0.047 + vWP.y * 0.021).a * 0.42 + ag * 0.2;
       gGreen = smoothstep(mix(0.55, 0.42, far), mix(0.82, 0.72, far), n.y) * smoothstep(mix(0.54, 0.47, far), mix(0.66, 0.58, far), pat + 0.26 * (1.0 - cav) + 0.10 * (0.5 - h)) * smoothstep(0.25, 0.5, sky) * (1.0 - smoothstep(0.1, 0.3, up)) * smoothstep(0.75, 0.42, h - 0.5 * (pat - 0.5)) * mix(0.35, 1.0, smoothstep(12.0, 40.0, dist)) * (1.0 - fk);
-      if (vWP.x > 232.0) { float upk = smoothstep(232.0, 250.0, vWP.x), nor = smoothstep(0.0, -0.45, n.z); gGreen *= 1.0 - 0.5 * upk; c *= mix(vec3(1.0), vec3(0.70, 0.675, 0.63), upk * nor * smoothstep(0.35, 0.6, ad * 0.6 + big * 0.4)); }   // upstream: drier, its north-facing slopes dark with lichen
+      if (vWP.x > 232.0) { float upk = smoothstep(232.0, 250.0, vWP.x), nor = smoothstep(0.0, -0.45, n.z); gGreen *= 1.0 - 0.5 * upk; c *= mix(vec3(1.0), vec3(0.70, 0.675, 0.63), upk * nor * smoothstep(0.35, 0.6, ad * 0.6 + big * 0.4)); 
+        float soil = smoothstep(326.0, 345.0, vWP.x) * smoothstep(52.0, 72.0, vWP.z) * smoothstep(0.50, 0.75, n.y) * smoothstep(0.26, 0.50, ad * 0.4 + af * 0.35 + big * 0.25 + 0.08) * smoothstep(0.80, 0.87, sky); c = mix(c, mix(vec3(0.235, 0.165, 0.105), vec3(0.45, 0.345, 0.235), ag * 0.6 + gN.w * 0.4), 0.85 * soil); }   // brown soil between the joints round the ruin (satellite picture)   // upstream: drier, its north-facing slopes dark with lichen
       vec3 g = mix(vec3(0.13, 0.165, 0.045), vec3(0.29, 0.33, 0.105), ag); g = mix(g, vec3(0.29, 0.22, 0.14), smoothstep(0.6, 0.8, af) * 0.6); c = mix(c, g, clamp(gGreen, 0.0, 1.0) * 0.9);
       c *= mix(1.0, 1.16, far * top);
       if (cameraPosition.y > 52.0) { float rim = vWP.x > 240.0 ? min(462.0 - vWP.x, min(vWP.z + 158.0, 158.0 - vWP.z)) : min(vWP.x + 126.0, min(vWP.z + 110.0, 111.0 - vWP.z)); if (rim < 46.0) { vec2 rg; c = mix(c, hillside(vWP, n, rg), smoothstep(40.0, 6.0, rim + 46.0 * (big - 0.5)) * smoothstep(52.0, 66.0, cameraPosition.y)); } }   // seen from the air the rim of the baked block takes on the look of the land beyond
@@ -150,8 +157,8 @@ ${MOUTH_GLSL}`,
       if (dist < 60.0 && dH < 4.6) { float hd = holeD(vWP), uu = dot(vWP.xz - vec2(${MOUTH.c[0]}, ${MOUTH.c[2]}), vec2(${MOUTH.u[0]}, ${MOUTH.u[1]})), ins = smoothstep(-16.3, -15.7, uu), n1 = smoothstep(0.32, 0.68, af * 0.55 + ag * 0.45); gHole = reg; gLens = hd;
         // the crust: one height, read four times in space
         vec3 AU = vec3(${MOUTH.u[0]}, 0.0, ${MOUTH.u[1]}), AQ = vec3(${MOUTH.n[0]}, 0.0, ${MOUTH.n[1]}); float qq = dot(vWP.xz - vec2(${MOUTH.c[0]}, ${MOUTH.c[2]}), AQ.xz), side = qq - 5.4, hy = vWP.y - 44.5, b1 = f3(vWP * 2.3 + 4.0), b2 = f3(vWP * 7.3 + 8.0), b3 = f3(vWP * 24.0 + 2.0), bm = b1 * 0.45 + b2 * 0.33 + b3 * 0.22;
-        float rubd = smoothstep(1.15, 0.35, length(vec2(side - 0.05, (hy + 0.42) * 1.15)) + 0.6 * (b1 - 0.5)) * ins, fine = smoothstep(6.5, 2.5, dist), ce = max(0.0025, 0.0011 * dist); vec3 h0 = crust(vWP, rubd, fine);
-        gCrust = reg * smoothstep(16.0, 7.0, dist) * (vec3(crust(vWP + vec3(ce, 0.0, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, ce, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, 0.0, ce), rubd, fine).x) - h0.x) / ce;
+        float rubd = smoothstep(1.15, 0.35, length(vec2(side - 0.05, (hy + 0.42) * 1.15)) + 0.6 * (b1 - 0.5)) * ins, fine = smoothstep(6.5, 2.5, dist), ce = max(0.0025, 0.0011 * dist); vec3 h0 = vec3(0.0, 0.72, 0.5); if (dist < 16.0) h0 = crust(vWP, rubd, fine);
+        if (dist < 16.0) gCrust = reg * smoothstep(16.0, 7.0, dist) * (vec3(crust(vWP + vec3(ce, 0.0, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, ce, 0.0), rubd, fine).x, crust(vWP + vec3(0.0, 0.0, ce), rubd, fine).x) - h0.x) / ce;
         float hi = h0.y * mix(0.94, 1.08, h0.z);
         // outside (hh-b, hh-c): tan and brown, flaked, grey-white where the rain reaches it, dark stains, green streaks of moss from above
         float out1 = (1.0 - ins) * smoothstep(3.6, 2.0, distance(vWP, ${v3(-18.6, 44.7, 4.4)})), lowr = smoothstep(0.2, -0.7, hy + 0.5 * (b1 - 0.5));

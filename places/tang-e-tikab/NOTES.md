@@ -229,19 +229,19 @@ The slanting rib between the halls was moved 1.5-2 m west and shortened (its bac
 of the picture, as the photo does; the scorer's spot `opening-rock,photo-14mm` is the solved position and shows it.
 
 ## Halal-Haram Hole
-Built in pass 7 (`hole-field.js`, `halal-haram-hole.js`). u = metres along the mouth, q = metres inward, as in "Big cave"; y = height.
+Built in pass 7, reshaped in pass 8 (`hole-field.js`, `halal-haram-hole.js`). u = metres along the mouth, q = metres inward, as in "Big cave"; y = height.
 
 | Fact | Value | Source |
 |---|---|---|
 | Lens seen from inside | slanting down to the right, about 240 x 120 of 1280 pixels: twice as wide as high; upper edge thin, sharp, in dark layers, lower edge brown and rubbed smooth | cave.jpg |
-| Its size | about 0.75 x 0.41 m built: beside a standing person it is a little more than a head and shoulders wide, and a grown person just gets through | hh-a, hh-d, hh-g, hh-j |
+| Its size | about 0.78 x 0.38 m built: beside a standing person it is a little more than a head and shoulders wide, and a grown person just gets through | hh-a, hh-d, hh-g, hh-j |
 | Height over the cave's floor | about 1.5 m: beside head and shoulder of a person standing there | hh-a, hh-j |
 | Groove | from the lens up to the left, about as long as the lens is wide, deepest and nearly black at its upper end | cave.jpg |
-| Slots and pits | twenty, laid out from their pixels in cave.jpg at 3 mm a pixel (scale from the lens) | cave.jpg |
-| Hollow outside | in the back of a pale, pitted recess, under a slanting lip, about 1.8 m wide and 0.6-0.8 m high (built 2.1 x 1.0 at the very edge, 1.4 x 0.8 half a metre in), knee to waist high; green moss above | hh-b, hh-c, hh-d |
-| The way through | 4 m; one goes in feet first and must turn head and shoulders: the passage bends (here by about 20 degrees) and its slant changes. How it runs between the two ends no picture shows (D) | hh-c to hh-h |
-| Seen through it | trees, a grey wall of the valley, no sky to speak of; in the scene the grove, the far slope, the light mast | cave.jpg |
-| Place | the west jamb of the big mouth: inner end u -15, q 5.4; outer end u -18.7, q 4.4 | **our reading (D), strong but not proven:** a shallow tan recess stands there in tikab-cave-of-kazerun-2.jpg, -1.jpg and nc-big-cave-people-stair.jpg; the visitor says it is inside the cave; the green valley must show through it |
+| Slots and pits | thirty, laid out from their pixels in cave.jpg at 3 mm a pixel (scale from the lens) | cave.jpg |
+| Hollow outside | in the back of a pale, pitted recess, under a slanting lip, about 1.8 m wide and 0.6-0.8 m high (built 1.7 x 0.9, highest on the left, the lip slanting down to the right), knee to waist high; green moss above | hh-b, hh-c, hh-d |
+| The way through | 4 m; one goes in feet first and must turn head and shoulders: the passage bends (here by about 15 degrees) and its slant changes. How it runs between the two ends no picture shows (D) | hh-c to hh-h |
+| Seen through it | trees, a grey wall of the valley, no sky to speak of; in the scene the grove and the far slope; from the map's jump and cave.jpg's side neither mast nor town | cave.jpg |
+| Place | the west jamb of the big mouth: inner end u -15, q 5.4; outer end u -18.7, q 3.9 | **our reading (D), strong but not proven:** a shallow tan recess stands there in tikab-cave-of-kazerun-2.jpg, -1.jpg and nc-big-cave-people-stair.jpg; the visitor says it is inside the cave; the green valley must show through it |
 
 The jamb is about 2.5 m thick there, so hollow, bend and lens fit without forcing. Writing sprayed on the rock (hh-b to hh-d) is left out. For a walker the ground in the passage lies 1.6 m under its middle, so that the eye passes
 through it: a stooping or creeping eye does not exist in explore mode.

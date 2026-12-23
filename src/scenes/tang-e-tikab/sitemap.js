@@ -22,6 +22,10 @@ const twin = (a, q) => [r2(TWIN.c[0] + a * TWIN.u[0] + q * TWIN.n[0]), r2(TWIN.c
 const go = (x, z, bearing, pitch = 2) => ({ pos: [x, null, z], yaw: yaw(bearing), pitch: r2(pitch * D) });
 const A = [], add = (id, fa, en, kind, poly, goto, more = {}) => A.push({ id, name: { fa, en }, kind, floor: 'g', poly, built: !!goto, ...(goto ? { goto } : {}), ...more }), part = (p) => ({ part: 'tang-e-tikab/' + p });
 
+// west of the promenade, off the satellite picture and the mapped streets: there, not built yet
+add('west-garden', 'باغ کوچک غرب پیاده‌راه با چهار راه', 'Small park with four ways west of the promenade', 'garden', [[-460, -58], [-384, -118], [-352, -92], [-338, -72], [-352, -38], [-372, -32], [-398, -42]], null);
+add('west-garden-round', 'میدان گرد میان باغ کوچک', 'Round middle of the small park', 'court', circle({ x: -383, z: -71 }, 6), null);
+add('west-houses', 'خانه‌های میان باغ کوچک و شهر', 'Houses between the small park and the town', 'building', [[-405, -22], [-385, -28], [-362, -22], [-345, -34], [-297, 18], [-303, 40], [-318, 52]], null, { h: 0.3 });
 add('grove', 'باغ درختان', 'Grove', 'garden', [[-158, 78], [-150, 100], [-114, 110], [-62, 92], [-32, 68], [-2, 44], [18, 32], [14, 6], [-8, 2], [-34, 2], [-64, 0], [-80, 2], [-112, -6], [-158, -10]], go(-88, 40, 70), { ...part('tree-pepper'), h: 0.1, detail: { trees: 120, treeH: 6 } });
 add('gate', 'سردر پارک', 'Park gate', 'gate', box(GATE, 7.8, 1.6), go(-163, 92, 64, 6), { ...part('gate'), h: 5, base: 14 });
 add('forecourt', 'جلوخان سردر', 'Forecourt of the gate', 'area', FORECOURT, go(-159, 91, 64, 6), { ...part('forecourt'), base: 13.7 });

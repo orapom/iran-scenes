@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** seventh pass (23 December 2026): the Halal-Haram Hole to walk through, the valley upstream with the ruined enclosure, the opening view nearer to its photo
+- **State:** eighth pass (23 December 2026): the hole true to its photo, shared cars, the mountains' cliff bands; before it, in the seventh: the Halal-Haram Hole to walk through, the valley upstream with the ruined enclosure, the opening view nearer to its photo
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -32,7 +32,7 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
 | rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 370 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
 | the rock within 6.4 m of the visitor | `rock-near.js` | made in the page, nothing downloaded: the baked triangles near the visitor are divided to about 14 cm, rounded, and broken up by a relief of flakes, scoops and pits that fades out with the distance; also at the opening viewpoint since pass 6 |
-| Halal-Haram Hole through the west jamb | `hole-field.js`, `halal-haram-hole.js`, `hole-data.js` (made by `bake/bake-rock.mjs hole`) | its own mesh at 3.6 cm, about 34 000 triangles; the main rock leaves its place open, so after changing its shape both bakes are needed |
+| Halal-Haram Hole through the west jamb | `hole-field.js`, `halal-haram-hole.js`, `hole-data.js` (made by `bake/bake-rock.mjs hole`), `hole-far.js` (then by `bake/hole-far.mjs`), its crust in `rock-material.js` | its own mesh at 2.7 cm, about 74 000 triangles, 6 000 beyond 12 m; the main rock leaves its place open, so after changing its shape both bakes are needed |
 | **valley upstream**: lines and heights; its rock | `up-field.js`; `rock-up-data.js` (made by `bake/bake-rock.mjs up`) | fetched only when somebody walks up the slot or flies high; until then the coarse land stands there |
 | beds, stones, track; scrub; ruined enclosure; hollow above the slot | `up-bed.js`; `up-scrub.js`; `ruin.js`; `slot-bay.js` | |
 | bed of the slot, broken blocks; gravel path | `slot-floor.js`, `fallen-block.js`, `bed-material.js`, `shrub-oleander.js`; `gravel-path.js` | made when the visitor comes near; a coarse sheet stands for it until then |
@@ -48,7 +48,7 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | **before and beside the gate**: plan in numbers | `west-plan.js` (heights in `field.js`) | outlines from the satellite picture, crooked as they are |
 | car park, boulevard, islands, kerbs, low walls | `car-park.js`, `asphalt-material.js`, `drape.js` | areas cut along a grid and laid over the ground |
 | Abshar Street beside Salman Park; hall with a turquoise roof; house in the yard | `abshar-street.js`; `street-hall.js`; `yard-house.js` | outsides only |
-| lamps, poles, wires, high mast; parked cars | `street-lamps.js`; `cars.js` | three kinds of car, no badges |
+| lamps, poles, wires, high mast; parked cars | `street-lamps.js`; `parked.js` (shared library `src/lib/cars.js`) | fifteen cars at the places of the photos and the satellite; which kind stands where is chance |
 | south lawn with its building; square; path and platforms | `south-garden.js`; `south-square.js`; `south-path.js` | |
 | **north-west half and promenade**: plan in numbers, crowns, heights and what is laid on them | `north-plan.js`, `north-crowns.js`, `north-field.js` | outlines and every crown from the satellite picture; the ground's own finer sheet (2 m) is made in `land.js` when one comes near |
 | ways, earth track; lawns; picnic platforms; storm ditch | `north-ways.js`; `north-lawns.js`; `picnic-pads.js`; `storm-ditch.js` | |
@@ -113,6 +113,9 @@ Not built: the garden west of the promenade, the houses between park and town, t
 Left out: the night fountain with blue and red jets, which fits neither the square nor Salman Park (NOTES.md); the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
+**Pass 8:** timed in turn with the published version of pass 7 on a very busy machine (load 20): day, least value 7.98 ms against 7.30, 5 % value 9.28 against 9.25; night (before the last saving) 8.62 against 8.12. So no gain can be shown, although 16 % fewer
+triangles are drawn (`sectors.js`: far ridges, town and hills in pieces; `hole-far.js`; the hole's look only on the triangles beside it). The goal of 6 ms is not reached; to be measured again on a quiet machine. The figures below are older.
+
 Pass 7 (23 Dec 2026), measured the same way, computer very busy (load 45-60), the version before the pass and this one in turn, least value: opening view by day **7.3 ms** (before: 6.6), by night **8.1 ms** (7.4).
 **Slower again, and over the 6 ms goal.** The hole's look, the lamp deep in the cave and the upstream slopes are compiled only into the rock that lies there (`modeAt` in `rock-material.js`), which won back 0.2 by day and 0.1 by night;
 where the rest goes was not found. Fewer texture reads at a distance, no fine grain or a higher limit for the three-way projection saved nothing that could be measured.

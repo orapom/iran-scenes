@@ -2,9 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 8, second part: crust, cars, mountains, ruin
+- **The hole's crust** (`rock-material.js`, `crust()`): the noise had been laid on the wall from one side and drew out to hair wherever the rock turns away; it is now read in space, in no direction. By night a dark veil dims the lamp-lit slope in the opening.
+- **Parked cars** come from the shared library (`parked.js`); this scene's own `cars.js` is deleted. Same places; wheels and shadows on the ground, day and night looked at.
+- **Mountains outside the gorge** (`hillside()`): grey-brown, with dark cliff bands across the slope and joints between them, after the satellite picture and salman-park-of-kazerun-14.jpg; the lens-shaped spots are gone.
+- **The ruin** (`ruin.js`): more, angular stones that sit in the bank without gaps; brown soil on its hill. Still a low bank with stones, not a close-packed dry wall.
+- **On the map in grey:** the small park with its round middle and the houses west of the promenade.
+- **Not solved: the straight-edged light and dark triangles on the twin cave from 5 m.** Not the cause: the coarse rock's shadow (they stay with shadows and sun off), a second surface, the near mesh. Two causes of such edges in the rock's colours were mended
+  (dark runs and wide patches now follow the smooth normal), which did not remove these.
+- **Speed:** the hole's look is drawn only on the triangles beside it. No gain can be shown on a busy machine (README.md, "Frame time"); goal of 6 ms not reached.
+- **Times:** 19:34 to 20:38. **Reviewed by:** the builder on pictures and the orchestrator (the crust); no scores yet. **Left:** the triangles above, frame time on a quiet machine, small pale flakes where the hole's mesh meets the main rock.
+
 ## 2026-12-23: pass 8, first part: the Halal-Haram Hole after its photo and clip
 - The opening seen from inside is a flat, pointed eye with a thin layered upper lip and glaring daylight; through it one sees trees and rock, no longer the mast and the town. The groove above is a ragged, sooty hollow that runs into its corner; the wall
-  round it has a scaly, rubbed brown crust and slanting slots in groups; outside a broken dark hollow under a slanting lip in flaked rock, moss above. Still passable both ways (walked with real keys).
+  round it has a crust of broken scales, pits and rubbed tops in brown and rust (its first version looked combed like hair and was not published) and slanting slots in groups; by night the opening only glimmers; outside a broken dark hollow under a slanting lip in flaked rock, moss above. Still passable both ways (walked with real keys).
 - The row of black openings above the big cave's hood is gone: the photos show unbroken rock there.
 - The opening view draws 829 000 triangles instead of 988 000: far ridges, town and hills are cut into pieces and only those in the picture are drawn (`sectors.js`); the hole has a light mesh beyond 12 m. It looks the same.
 - **Left:** the place of the hole is still a reading of photos; frame time not measured again yet.

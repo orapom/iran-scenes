@@ -37,7 +37,7 @@ import { build as carPark, WEST_WALLS } from './car-park.js';
 import { build as abshar } from './abshar-street.js';
 import { build as yardHouse, BLOCKS as YARD_BLOCKS } from './yard-house.js';
 import { build as streetHall, HALL_P, LOW_P } from './street-hall.js';
-import { build as cars } from './cars.js';
+import { build as cars } from './parked.js';
 import { build as streetLamps, DOUBLE, POLES, FLOOD } from './street-lamps.js';
 import { build as southGarden } from './south-garden.js';
 import { build as southSquare, SQUARE_WALLS } from './south-square.js';
