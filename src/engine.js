@@ -406,6 +406,8 @@ function* mountSteps(host, sceneDef, opts = {}) {
       if (!was) return;
       host.append(cv); last = 0; kick(); requestAnimationFrame(() => requestAnimationFrame(() => { cv.style.transition = 'opacity .9s ease'; cv.style.opacity = '1'; }));
     },
+    // asleep and waiting for a place still being fetched (src/explore.js, prepare): the scene's update() as if the eye were there, nothing drawn
+    tick(p) { if (dead || !asleep) return; own.claim(); camera.position.copy(p); camera.updateMatrixWorld(); place.update(t, 0, camera); },
     setPace(ms) { pace = ms || 0; kick(); },   // draw at most every `ms` milliseconds (0: every frame), e.g. behind the full site map
     setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
     zoomNow: () => ({ ...zm }),   // to hand to another view of the same size: view.takeZoom(other.zoomNow())

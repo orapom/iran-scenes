@@ -67,7 +67,7 @@ export async function show(el, id, opts) {
   // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
   const hook = {}, v = await make(withExplore(mod.default, hook)); if (!v) return null;
   v.explore = hook.ctl || null;
-  if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.destroy = () => { v.explore.dispose(); d(); }; }
+  if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.explore.tick = (p) => v.tick(p); v.destroy = () => { v.explore.dispose(); d(); }; }
   return v;
 }
 

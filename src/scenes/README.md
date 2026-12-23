@@ -172,6 +172,14 @@ return { camera, flock, update, applyColors,
   grid are read again in slices; the old ones serve until then; a visitor whom the new ground closes in is set beside it. Neighbouring
   floors must overlap by a body's width (0.8 m), as a stair does. Only a change of ground or bounds needs it: new solids are found by
   themselves. Make these objects anew in every `build` (two eras can be alive at once).
+- **A jump to a place still being fetched** (23 Dec 2026, `src/explore-wait.js`): give `explore` a hook `arriving: (pos, level) => promise` (pos
+  `[x, y or null, z]`, level a floor's id or null) or `{ ready: promise, fa, en }` with words of your own; return nothing for a place that is there. It is
+  asked by `goto()` (so by the site map's click), by stepping in (`start()`, `?explore=1`) and by a change of era. A jump then waits: after a
+  quarter of a second the picture is veiled behind a line that says so; when the promise is kept, the floor `ready` and its grid and the shaders are made,
+  one is there. Esc, the button or another jump give it up; after `arriveMax` seconds (20) one goes there with what there is; a promise that fails (or
+  gives `false`) leaves one where one was and says so. Stepping in and a change of era go on showing the old picture meanwhile; the
+  new era's `update()` is then called with the camera at the visitor's place, so what you build as one comes near gets built. Fetch in the hook itself
+  or in `update()`. `view.explore.waiting` is true during a jump's wait. Check for both: `node tools/check-explore-late.mjs`.
 - **The camera in `update(t, dt, camera)`** (22 Dec 2026): while exploring it stands where the visitor is (as last drawn)
   and looks where they look, so level of detail, `near()`, shadows that follow and the like just work; before, it was
   always at the set view. In the set view and on the flight back to it, it is the set view's camera, as ever. A phone's

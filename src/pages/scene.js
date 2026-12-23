@@ -122,7 +122,7 @@ async function change() {
   if (!v) { if (kept) { drop(kept); kept = null; } v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug, soon: { off } }); if (!v) { if (!off()) sw.classList.remove('era-busy'); return; } live.add(v); }
   else if (ownSky) v.setTheme(theme);   // (else it follows the shared clock)
   const old = view, x = old.explore, mine = () => (x?.state === 'on' ? x.at() : null);
-  const go = v.explore && mine() ? await v.explore.prepare(() => mine()?.p || v.explore.camera.position, off) : v.warm ? (await Promise.race([v.warm.ahead(v.scene, true), new Promise((r) => setTimeout(r, 6000))]), !off()) : !off();
+  const go = v.explore && mine() ? await v.explore.prepare(() => mine()?.p || v.explore.camera.position, off, () => mine()?.level) : v.warm ? (await Promise.race([v.warm.ahead(v.scene, true), new Promise((r) => setTimeout(r, 6000))]), !off()) : !off();
   if (!go || off()) { if (v !== kept && v !== view) drop(v); return; }
   // the visitor stays where they are: walking or flying at the same spot, looking the same way
   const at = mine(), hold = x?.hold;

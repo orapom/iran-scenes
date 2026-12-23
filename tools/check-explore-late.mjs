@@ -1,5 +1,5 @@
-// Checks explore mode in a world that is not there all at once (src/explore.js: `ready`, `stale()`) on a made-up one: a floor that
-// comes late and a floor that changes.   node tools/check-explore-late.mjs
+// Checks explore mode in a world that is not there all at once (src/explore.js: `ready`, `stale()`, `arriving`) on a made-up one: a floor that
+// comes late, a floor that changes, a jump to a place still being fetched, given up, failed, too slow.   node tools/check-explore-late.mjs [picture.jpg]
 import { build } from 'esbuild'; import { chromium } from 'playwright';
 const code = `
 import { Scene, PerspectiveCamera, WebGLRenderer, Mesh, PlaneGeometry, BoxGeometry, SphereGeometry, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
@@ -10,17 +10,17 @@ const plane = (x0, x1, y, z = 20) => { const m = new Mesh(new PlaneGeometry(x1 -
 const box = (x, y, z, w, h, d) => { const m = new Mesh(new BoxGeometry(w, h, d), mat); m.position.set(x, y, z); scene.add(m); return m; };
 const rect = (a, b, z = 20) => [[a, -z], [b, -z], [b, z], [a, z]];
 const heavy = () => { const m = new InstancedMesh(new SphereGeometry(0.3, 48, 32), mat, 400), M = new Matrix4(); for (let i = 0; i < 400; i++) m.setMatrixAt(i, M.makeTranslation(30 + (i % 20) * 1.5, 1, i < 200 ? -8 - (i / 20 | 0) : 2 + (i / 20 | 0) * .8)); scene.add(m); return m; };
-const east = { id: 'east', bounds: rect(18, 60), ground: [], ready: false }, roof = { id: 'roof', bounds: rect(-20, -10), ground: [plane(-20, -10, 5)] };
-const cfg = { bounds: rect(-10, 20), ground: [plane(-10, 20, 0)], solids: [box(5, 1, 6, 2, 2, 2)], levels: [east, roof], fly: { maxY: 60 } };
+let hook = null; const east = { id: 'east', bounds: rect(18, 60), ground: [], ready: false }, roof = { id: 'roof', bounds: rect(-20, -10), ground: [plane(-20, -10, 5)] };
+const cfg = { bounds: rect(-10, 20), ground: [plane(-10, 20, 0)], solids: [box(5, 1, 6, 2, 2, 2)], levels: [east, roof], fly: { maxY: 60 }, arriveMax: 2, arriving: (p, l) => hook?.(p, l) };
 const x = explorer({ scene, camera, renderer }, cfg); let last = 0, worst = 0;
 (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); if (last) worst = Math.max(worst, now - last); last = now; x.update(now / 1000, dt, camera); renderer.render(scene, camera); })(performance.now());
-Object.assign(window, { x, cfg, east, roof, plane, box, heavy, worst: () => { const w = worst; worst = 0; return Math.round(w); }, sleep: (s) => new Promise((r) => setTimeout(r, s * 1000)) });`;
+Object.assign(window, { x, cfg, east, roof, plane, box, heavy, setHook: (f) => { hook = f; }, worst: () => { const w = worst; worst = 0; return Math.round(w); }, sleep: (s) => new Promise((r) => setTimeout(r, s * 1000)) });`;
 const out = await build({ stdin: { contents: code, resolveDir: process.cwd() }, bundle: true, format: 'iife', write: false, logLevel: 'error' });
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 800, height: 500 } }), err = [];
 p.on('pageerror', (e) => err.push(String(e))); p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
 await p.setContent('<body style="margin:0;position:relative;height:500px"></body>'); await p.addScriptTag({ content: out.outputFiles[0].text });
 let bad = 0; const ok = (name, v, more = '') => { if (!v) bad++; console.log(v ? 'ok  ' : 'BAD ', name, more); }, run = (f, a) => p.evaluate(f, a), info = () => run(() => x.info()), pos = async () => (await info()).pos;
-const walk = async (yaw, s) => { await run((y) => x.look(y, 0), yaw); await p.keyboard.down('KeyW'); await run((s) => sleep(s), s); await p.keyboard.up('KeyW'); await run(() => sleep(0.4)); };
+const walk = async (yaw, s) => { await run((y) => x.look(y, 0), yaw); await p.keyboard.down('KeyW'); await run((s) => sleep(s), s); await p.keyboard.up('KeyW'); await run(() => sleep(0.4)); }, veil = () => run(() => { const v = document.querySelector('.xp-veil'); return v ? +getComputedStyle(v).opacity : 0; });
 const E = -Math.PI / 2;
 await run(async () => { await x.start(); await sleep(0.3); });
 ok('starts on the first floor', (await info()).level === 'g'); ok('one does not stand on a floor that is not there', await run(() => !x.place(30, 0, 'east') && x.probe(30, 0, 0) === null));
@@ -33,8 +33,21 @@ await walk(E, 3); { const i = await info(); ok('and is walked onto', i.level ===
   ok('the old ground serves meanwhile', await run(() => Math.abs(x.heightAt(...(({ pos: [a, , b] }) => [a, b])(x.info())) - 0.2) < 0.01)); await run(() => sleep(3.5)); const i = await info(), w = await run(() => worst());
   ok('stale(): on the new ground, out of the new wall', Math.abs(i.pos[1] - 3.3) < 0.05 && Math.hypot(i.pos[0] - X, i.pos[2] - Z) > 0.8 && i.level === 'east' && await run(() => { const [a, , b] = x.info().pos; return x.freeAt(a, b); }), `${i.pos}, longest frame ${w} ms`);
 }
-await run(async () => { x.goto([0, null, 0], 0, 0); await sleep(3); }); ok('a plain jump', Math.hypot(...(await pos()).filter((_, k) => k !== 1)) < 0.1);
+await run(async () => { x.goto([0, null, 0], 0, 0); await sleep(3); }); ok('a plain jump', Math.hypot(...(await pos()).filter((_, k) => k !== 1)) < 0.1 && await veil() === 0);
 await run(async () => { east.ready = false; await sleep(0.3); }); ok('a floor may go again', await run(() => x.probe(40, 0, 1.7) === null));
 await run(async () => { x.goto([30, null, 0], 0, 0, { level: 'east' }); await sleep(3); }); ok('a jump there without a hook ends on ground that is there', (await pos())[0] <= 20);
 await run(async () => { x.goto([0, null, 0], 0, 0); await sleep(3); });
+// a jump to a place that is fetched meanwhile
+await run(() => { window.seen = null; setHook((p, l) => { seen = [p, l]; return sleep(1.2).then(() => { east.ready = true; }); }); x.goto([40, null, 0], 1, 0, { level: 'east' }); });
+await run(() => sleep(0.9)); ok('a jump to a place on its way: veiled, one waits where one was', await veil() > 0.9 && (await pos())[0] < 1 && await run(() => x.waiting && seen[1] === 'east' && seen[0][0] === 40)); if (process.argv[2]) await p.screenshot({ path: process.argv[2] });
+await run(() => sleep(2.5)); { const i = await info(); ok('then one is there and the veil is gone', Math.abs(i.pos[0] - 40) < 1 && i.level === 'east' && Math.abs(i.pos[1] - 3.3) < 0.05 && await veil() === 0 && !await run(() => x.waiting), i.pos); }
+const back = () => run(async () => { setHook(null); x.goto([0, null, 0], 0, 0); await sleep(2.8); });
+await back(); await run(async () => { setHook(() => sleep(0.05)); x.goto([40, null, 0], 0, 0, 'east'); window.dark = 0; for (let i = 0; i < 12; i++) { await sleep(0.05); if (document.querySelector('.xp-veil')) dark++; } await sleep(2.5); }); ok('what comes at once shows no veil', await run(() => dark === 0) && (await pos())[0] > 39);
+await back(); await run(async () => { setHook(() => new Promise(() => {})); x.goto([40, null, 0], 0, 0, 'east'); await sleep(0.8); }); await p.keyboard.press('Escape'); await run(() => sleep(1)); ok('Esc gives it up, still exploring', (await pos())[0] < 1 && await veil() === 0 && (await info()).state === 'on');
+await run(async () => { x.goto([40, null, 0], 0, 0, 'east'); await sleep(0.8); }); await p.click('.xp-veil button'); await run(() => sleep(2.5)); ok('so does the button', (await pos())[0] < 1 && await veil() === 0);
+await run(async () => { x.goto([40, null, 0], 0, 0, 'east'); await sleep(0.8); setHook(null); x.goto([-5, null, 0], 0, 0); await sleep(2.6); }); ok('another jump takes its place', Math.abs((await pos())[0] + 5) < 0.1 && await veil() === 0);
+await run(async () => { setHook(() => new Promise(() => {})); x.goto([40, null, 0], 0, 0, 'east'); await sleep(3.6); }); ok('too slow (arriveMax): one goes there with what there is', (await pos())[0] > 39 && await veil() === 0);
+await back(); await run(async () => { setHook(() => Promise.reject(new Error('no net'))); x.goto([40, null, 0], 0, 0, 'east'); await sleep(0.7); }); ok('it fails: said so', await veil() > 0.5 && (await pos())[0] < 1); await run(() => sleep(3)); ok('and one stays', await veil() === 0 && (await pos())[0] < 1);
+await run(async () => { setHook(() => new Promise(() => {})); x.goto([40, null, 0], 0, 0, 'east'); await sleep(0.8); x.exit(); await sleep(3); }); ok('leaving ends the wait', await veil() === 0 && (await info()).state === 'off');
+await run(async () => { let n = 0; setHook(() => { n++; return sleep(0.8); }); const t = performance.now(); await x.start(); window.took = performance.now() - t; window.n = n; }); ok('stepping in waits for its place too', await run(() => n === 1 && took > 750 && x.state === 'on'));
 ok('no errors', !err.length, err.join('\n')); await b.close(); console.log(bad ? `${bad} failed` : 'all well'); process.exit(bad ? 1 : 0);

@@ -28,12 +28,14 @@
 // A land too wide for a grid (`terrain`, a whole island) gives its ground as a function instead: `terrain: { height(x, z),
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A world too large to be there all at once: a floor may arrive late (`ready: false` on it, until it is there) or change (`stale()`: its
-// ground, solids, box and grid are read again, in slices, the old ones serving meanwhile).
+// ground, solids, box and grid are read again, in slices, the old ones serving meanwhile), and `arriving(pos, level)` may give a
+// promise for a place one jumps to that is still being fetched: explore-wait.js.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking. Flying goes through everything (owner,
 // 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
+import { asked, watch, waiter } from './explore-wait.js';
 import { skyline, nearAt, shadersOf, heights, heightOf } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
@@ -261,7 +263,10 @@ export function explorer(ctx, cfg) {
   let starting = null;
   const frame = () => new Promise((r) => requestAnimationFrame(r));
   // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
-  async function prepare(at, off) {
+  // (`arriving`: a place still being fetched is waited for, as long as `arriveMax` says; asleep, the scene's update() is run for the place meanwhile)
+  async function prepare(at, off, level) {
+    const spot = at(), ask = asked(cfg, [spot.x, spot.y, spot.z], typeof level === 'function' ? level() : level);
+    if (ask) { const s = watch(ask.ready), t = performance.now(); while (!s.done && performance.now() - t < MOST * 1000) { await frame(); if (off()) return false; api.tick?.(at()); } }
     const t0 = performance.now(), L = first();
     if (!L.G || L.job || old(L) || signature(L) !== L.G.sig) while (!work(L, 10)) { await frame(); if (off()) return false; }
     for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, 10)) { await frame(); if (off()) return false; }
@@ -276,7 +281,7 @@ export function explorer(ctx, cfg) {
     const me = starting = { off: false };
     me.p = (async () => {
       changed(); await frame(); await frame();   // (the button shows it first)
-      if (!await prepare(() => camera.position, () => me.off)) return false;
+      if (!await prepare(() => camera.position, () => me.off, cfg.startLevel)) return false;
       starting = null; enter(true); return true;
     })().catch((e) => { console.warn('explore:', e); if (!me.off) { starting = null; enter(); } return true; });
     return me.p;
@@ -414,7 +419,7 @@ export function explorer(ctx, cfg) {
 
   const api = {
     get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
-    levels: LV,   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale()
+    levels: LV, get waiting() { return wait.on; },   // the floors, the first one first: levels.find((l) => l.id === 'roof').stale(); waiting: on the way to a place not there yet
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
@@ -492,7 +497,17 @@ export function explorer(ctx, cfg) {
     if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
-    return jump(p, y, pt, o);
+    const L = LV.find((l) => l.id === o.level), ask = asked(cfg, [p[0], p[1] ?? null, p[2]], o.level);
+    if (!ask && !(L && isReady(L) && !there(L))) { wait.stop(); return jump(p, y, pt, o); }
+    // still being fetched or built: the picture is veiled until it is there (explore-wait.js)
+    keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
+    wait.hold(ask, function* (over) {
+      while (L && !isReady(L) && !over()) yield;
+      if (L && isReady(L)) while ((!L.G || old(L)) && !work(L, 10)) yield;
+      for (let l; !over() && (l = unmade(p[0], p[2], p[1] ?? Infinity, () => true));) while (!work(l, 10)) yield;
+      if (ctx.warm && !over()) { let ok = false; const t0 = performance.now(); ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 4000) yield; }
+    }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
+    return true;
   }
   function jump(p, y, pt, o) {
     let [x, yy, z] = p;
@@ -505,7 +520,7 @@ export function explorer(ctx, cfg) {
     let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
     const d = pos.distanceTo(to);
     glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly,
-      dur: ctx.STILL ? 0.01 : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL ? 0 : Math.min(30, d * 0.25) };
+      dur: ctx.STILL || o.cut ? 0.01 : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL || o.cut ? 0 : Math.min(30, d * 0.25) };
     if (wantFly) seeAround();
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     return true;
@@ -528,13 +543,15 @@ export function explorer(ctx, cfg) {
   }
   function exit() {
     if (state !== 'on') return;
-    glide = null; noEdge();
+    glide = null; noEdge(); wait.stop();
     state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
     pad.hidden = true; hint.classList.remove('xp-show');
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
     leave = { t: 0, p: pos.clone(), q: new Quaternion().setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fov: fovNow, d: 0 };
     changed();
   }
+
+  const MOST = cfg.arriveMax ?? 20, wait = waiter(host, frame, MOST);   // seconds
 
   // ------------------------------------------------------------------ input: an overlay over the canvas
   addStyle();
@@ -606,13 +623,14 @@ export function explorer(ctx, cfg) {
     e.preventDefault();
     if (e.type === 'keyup') { keys.delete(e.code); return; }
     if (!e.repeat) {
-      if (e.code === 'Escape') { exit(); return; }
+      if (e.code === 'Escape') { if (!wait.stop()) exit(); return; }
+      if (wait.on) return;
       if (e.code === 'KeyC' && !fly && below) { goDown(); return; }
       if (e.code === 'KeyF') { api.setFly(!fly); return; }
       if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') push += 2;
       if (e.key === '-' || e.code === 'NumpadSubtract') push -= 2;
     }
-    keys.add(e.code); hideHintSoon();
+    if (!wait.on) keys.add(e.code); hideHintSoon();
   }
   const onBlur = () => keys.clear();
 
@@ -668,7 +686,7 @@ export function explorer(ctx, cfg) {
     if (state === 'leaving') return flyBack(dt, cam);
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
-    for (const l of LV) isReady(l); if (remade) { settle(); if (glide) return glideStep(dt, cam); }
+    for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
     const busy = LV.find((l) => l.job) || LV.find(old); if (busy) { if (work(busy, 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
     else if ((checkT += dt) > (LV.some((l) => l.late && !l.G) ? 0.3 : 2)) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (MANY) { const l = unmade(pos.x, pos.z, pos.y + 6, () => true, 12); if (l) work(l, 4); } }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
@@ -679,7 +697,8 @@ export function explorer(ctx, cfg) {
     if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
     if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
-    if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
+    if (wait.on) { f = s = u = push = 0; }
+    else if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
     const speed = (fly ? cfg.fly?.speed ?? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
@@ -742,7 +761,7 @@ export function explorer(ctx, cfg) {
     stopStart(); if (state === 'off') return; exit(); state = 'off'; leave = null; setFov = -1; pad.hidden = true;
     camera.fov = baseFov; lens(camera, 0); camera.updateProjectionMatrix();
   }
-  function dispose() { stopStart(); exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
+  function dispose() { wait.gone(); stopStart(); exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
 
   const onResize = () => { if (state === 'on' && !stick.on) restStick(); };
   addEventListener('resize', onResize);
@@ -771,6 +790,10 @@ function addStyle() {
 .xp-hint.xp-show{opacity:1;transition:opacity .35s ease}
 .xp-edge{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);border:0;cursor:pointer;padding:8px 18px;border-radius:999px;background:rgba(12,16,22,.6);color:#f3f1ea;
   font:500 14px/1.5 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.xp-veil{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0d0f12;color:#ece6d8;opacity:0;transition:opacity .45s ease;
+  font:500 18px/1.6 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;padding:0 16px}
+.xp-veil>small{opacity:.75;font-size:14px}.xp-veil button{margin-top:14px;padding:8px 20px;border:1px solid rgba(236,230,216,.35);border-radius:999px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.xp-veil button small{opacity:.75;font-size:12px}
 .xp-edge small{display:block;font-size:11px;opacity:.8}.xp-edge[hidden]{display:none}
 @media (max-width:600px){.xp-edge{bottom:150px}}
 @media (max-width:600px){.xp-hint{font-size:13px;padding:10px 14px;bottom:96px}}
