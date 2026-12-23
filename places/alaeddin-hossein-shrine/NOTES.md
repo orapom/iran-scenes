@@ -451,3 +451,6 @@ small rosettes with plum eyes on warm grey-green, about 0.3 m apart up the wall 
 ## Site map
 The scene's outline is OpenStreetMap's, moved so that the dome is the origin (0.95 m, 2.7 m from the picture's centre)
 and turned 27.4 degrees; both corners of the front fall within 0.3 m of the mapped ones.
+
+## People at prayer
+Every worshipper has a clay tablet (mohr) where the forehead comes down (the owner, 24 Dec 2026: it is Shia prayer). Seen in the great hall itself, Eid prayer (dh-hall-prayer, lower right corner): round, buff, about 65 mm across and 20 mm thick (beside phones of about 150 mm, C), one or two before each man, on a green cloth runner about 0.35 m wide laid along the whole row, about 0.75 m before the toes; at the row's other end the runner is made of several pieces. Bags with shoes and wrapped breads lie beside them (not built). By the wall and in the small rooms the tablet lies on the carpet (assumed).

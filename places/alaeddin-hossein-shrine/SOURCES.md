@@ -246,6 +246,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | dh-tent-8.jpg | https://alaeddinhosein.ir/%d9%85%d8%b1%d8%a7%d8%b3%d9%85-%d9%81%d8%a7%d8%b7%d9%85%db%8c%d9%87-%d8%af%d9%88%d9%85/ | https://alaeddinhosein.ir/wp-content/uploads/2025/11/photo_2025-11-27_10-45-46.jpg | the shrine's own site, look only | the yard by night, fence of hollow blocks | 2026-12-23 |
 | dh-tent-9.jpg | https://alaeddinhosein.ir/%d8%a7%d9%81%d8%aa%d8%aa%d8%a7%d8%ad-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%db%8c%d8%a7%d8%b3-%d9%86%d8%a8%d9%88%db%8c/ | https://alaeddinhosein.ir/wp-content/uploads/2025/11/photo_2025-11-17_13-17-38.jpg | the shrine's own site, look only | cloth arch with red strips | 2026-12-23 |
 | dh-mud-house.jpg | https://alaeddinhosein.ir/%d8%a7%d9%81%d8%aa%d8%aa%d8%a7%d8%ad-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%db%8c%d8%a7%d8%b3-%d9%86%d8%a8%d9%88%db%8c/ | https://alaeddinhosein.ir/wp-content/uploads/2025/11/photo_2025-11-17_13-17-57.jpg | the shrine's own site, look only | front of the mud house, straight on, verse | 2026-12-23 |
+| dh-hall-prayer.jpg | https://www.mehrnews.com/photo/6422017 | https://media.mehrnews.com/d/2025/03/31/4/5444377.jpg | news agency, look only | Eid prayer in the hanging-vault hall: clay tablets on the green runner before the row, socks, carpets | 2026-12-23 |
 
 ## Other sources
 | Source | URL | What it gave |

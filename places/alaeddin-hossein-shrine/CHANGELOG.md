@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 13, small step: clay tablets before everybody at prayer
+- **Asked for by the owner:** it is Shia prayer, so everyone praying has a clay tablet (mohr) before them. After dh-hall-prayer (Eid prayer in this very hall): round buff tablets on a long green runner before each row; before those who pray alone the tablet lies on the carpet, under the forehead of those who kneel.
+- **Socks, not shoes, on the carpets** (colours only; the shape is still the library's shoe). The women's row, which ran into the screens, now stands wholly behind them.
+- **Reviewed by:** the session's own look beside dh-hall-prayer, day, night and phone.
+- **Left:** in the shared library the forehead stays 6 cm above the ground in prostration (reported); hands raised in qunut, wrapped bread and bags of shoes beside the runner; green runner without folds.
+
 ## 2026-12-23: pass 13, fourth step: the Fatimiyya tent after its own pictures
 - **Reviewed by:** the session's own look beside dh-tent-1 to -9 and dh-mud-house; a blind reading of the verse without a fault.
 - **Checked by the orchestrator, 24 Dec, 00:30:** beside os1909, os1912, os1915, os1919 and os1935, day and night, console clean; walking test over all floors reaches every named place; chip 5.8 to 7.7 ms least in and by the tent (load 13 to 22). Left against the photos: the white and black printed banners along the net, shields without words, orange trees with too little fruit, ground too smooth, the mounds too flat, pennants too few and too large, a large blank teal screen by the way in.
