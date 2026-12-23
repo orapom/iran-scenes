@@ -34,13 +34,13 @@ not from what is built. Every row goes into `sitemap.js`; `built: true` only whe
 | asphalt visitor road through the site, footpaths, signs | - | seen, OSM | task 1; boards without text |
 | visitor building with court, sunshades, car park, kiosks | 30.59413, 61.33365 | seen, OSM | 1c, outside only; kiosks and the small house on its south not built |
 | building in a walled plot by the road | 30.58942, 61.33183 | seen, use unknown | 1c, outside only |
-| museum complex: long building, octagonal hall, round court, huts, wall, garden, car park with roofs | 30.58794, 61.33475 | seen, OSM | 1c, outside only; the ground behind it not built |
+| museum complex: long building, octagonal hall, round court, huts, wall, garden, car park with roofs | 30.58794, 61.33475 | seen, OSM | 1c, outside; task 3: the octagonal hall inside, with eleven finds (its arrangement ours); the long building's inside and the ground behind it not built |
 | metal shelters over digs (five in the nomination file; check which stand now) | - | report | one in 1c, place judged (C); the others: place not known |
 | highway, power line, tree rows, stream beds, eastern cliff edge, tracks | - | seen, OSM | part, task 1 |
 | fence with five wires, grave lids, sherd cover | - | photos | task 1 |
 
 ## About 2500 BC (`complete`)
-State after task 2, stages 1-3, and the mending of 2b (not yet reviewed by an independent worker). Known and inferred: README.md. Every row is on the map of that era.
+State after task 3 (life, crafts, finds, night) (not yet reviewed by an independent worker). Known and inferred: README.md. Every row is on the map of that era.
 | Part | State |
 |---|---|
 | Lake inside the city, reeds, shore, landing | built; outline inferred |
@@ -49,12 +49,12 @@ State after task 2, stages 1-3, and the mending of 2b (not yet reviewed by an in
 | Central Quarters compound: double wall, two room blocks, open court | built; place good to 18-33 m |
 | Eastern Residential Area: Foundations, Pit, Stairs, XH-XC, north rooms, each inside | built; the two lanes meeting at a right angle still to check on the plan of phase 7 |
 | Building 20, Burnt Building, corridor of Workshop 26, Workshop 28 | built, named as later on the map (Workshop 28: its date not checked) |
-| City blocks, lanes, courts, ovens, stores | built, inferred; animal pens and waste heaps no |
-| Craftsmen's quarter in the north-west, southern craft area: stone, beads, flint, copper, pottery; kilns and furnaces | houses only; yards, tools, kilns no |
+| City blocks, lanes, courts, ovens, stores | built, inferred; animals in courts; pens and waste heaps no |
+| Craftsmen's quarter in the north-west, southern craft area: stone, beads, flint, copper, pottery; kilns and furnaces | task 3: yards of alabaster, beads, reed, wood in the north-west, weavers and the potter's kiln beside Building 1; spots inferred; flint, copper, shell no |
 | Drains or water channels | no; no plan found |
-| Cemetery: open ground, low heaps, three open pits | built; the ten kinds of grave, a burial, graves 731 and 6705 no |
+| Cemetery: open ground, low heaps, three open pits | built; task 3: the ten kinds of grave open, a burial being made ready, goods like those of grave 731; the true places of 731 and 6705 not known |
 | River arm, great lake far off, marsh, fields, poplar, tamarisk, date palm | built; places inferred |
-| People, cattle, goats, sheep, donkeys, dogs, birds, fish, reed boats | no: next task |
-| Finds: goblet, eye, board with pieces and dice, painted pottery, combs, seals, figurines, beads, textiles, alabaster, tokens | no: next task (house jars, baskets and mats stand) |
-| Hearth fires, lamps, smoke | no: next task |
+| People, cattle, goats, sheep, dogs, birds, reed boats | task 3; donkeys not sourced, so none; fish no |
+| Finds: goblet, eye, board with pieces and dice, painted pottery, combs, seals, figurines, beads, textiles, alabaster, tokens | task 3: goblet, eye, game, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster in the museum of `today`; goblet, game and mortar also by the graves; textiles no |
+| Hearth fires, lamps, smoke | task 3 |
 | City wall, gate | none reported: not built |

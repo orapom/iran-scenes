@@ -15,7 +15,7 @@ import { LIGHT } from './shahr-e-sukhteh/land/light.js';
 import { plants, WIND } from './shahr-e-sukhteh/land/plants.js';
 import { sherds } from './shahr-e-sukhteh/land/sherds.js';
 import { modern } from './shahr-e-sukhteh/today/index.js';
-import { plan, city } from './shahr-e-sukhteh/whole/index.js';
+import { plan, city, FIRE } from './shahr-e-sukhteh/whole/index.js';
 import { SKY } from './shahr-e-sukhteh/whole/water.js';
 
 function* build(ctx) {
@@ -31,13 +31,14 @@ function* build(ctx) {
   scene.add(land.group); land.group.updateMatrixWorld();
   for (let i = 0; i < 60; i++) { land.update(eye, 45); if (!land.group.userData.busy) break; yield; } lap('land');
   if (!whole) { scene.add(stairs(plans, mat, 1), hearths(plans, G, mat)); yield; scene.add(plants(G)); yield; } const SH = sherds(G, { count: phone ? 1200 : 2800 }); scene.add(SH.group); SH.follow(eye); yield;
-  const NOW = whole ? yield* city(OLD, mat, eye, { phone, warm: ctx.warm }) : yield* modern(G, mat); scene.add(NOW.group); lap('today'); yield;
+  const NOW = whole ? yield* city(OLD, mat, eye, { phone, warm: ctx.warm, still: ctx.STILL }) : yield* modern(G, mat); scene.add(NOW.group); lap('today'); yield;
 
   // the sun, by night the moon: shadows round the visitor, drawn again only when they have moved or the light has turned
-  const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), dirL = new Vector3(); let R = 0, stale = true;
+  const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), dirL = new Vector3(), STARS = new Vector3(-0.62, 0.66, 0.43).normalize(); let dark = 0;   // (STARS: in the old city a night without a moon is lit softly from the south-west, so that walls keep their shape: ours)
+  let R = 0, stale = true;
   sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.bias = whole ? -0.00006 : -0.0003; sun.shadow.normalBias = 0.04; sun.target.position.set(1e6, 0, 0); scene.add(sun, sun.target); sun.position.set(1e6, 900, 300);
   function aim(cam) {
-    const up = Math.max(0, cam.position.y - G.height(cam.position.x, cam.position.z)), r = up > 45 ? 190 : up > 12 ? 90 : 42, k = r * 0.3; dirL.copy(sun.position).sub(sun.target.position).normalize(); cam.getWorldDirection(dir);
+    const up = Math.max(0, cam.position.y - G.height(cam.position.x, cam.position.z)), r = up > 45 ? 190 : up > 12 ? 90 : 42, k = r * 0.3; dirL.copy(sun.position).sub(sun.target.position).normalize(); if (dark > 0) dirL.copy(STARS); cam.getWorldDirection(dir);
     const x = Math.round((cam.position.x + dir.x * r * 0.55) / k) * k, z = Math.round((cam.position.z + dir.z * r * 0.55) / k) * k, moved = r !== R || x !== sun.target.position.x || z !== sun.target.position.z;
     if (moved) { const s = sun.shadow.camera; R = r; s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 1200; s.updateProjectionMatrix(); sun.target.position.set(x, G.height(x, z), z); }
     sun.position.copy(sun.target.position).addScaledVector(dirL, 600); if (moved || stale || dirL.distanceToSquared(last) > 4e-6) { last.copy(dirL); stale = false; sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
@@ -49,7 +50,7 @@ function* build(ctx) {
     camera: { pos: eye, look, fov: VIEW.fov },
     sky: { exact: true, heading, light: sun, lim: 6.4, clouds: 'sea-haze' },
     flock: { yMin: 40, yMax: 90, zMin: VIEW.z - 260, zMax: VIEW.z - 120 },
-    explore: { bounds: [[-950, -1050], [1150, -1050], [1150, 1250], [-950, 1250]], terrain: whole ? NOW.walk.ground : { height: NOW.height }, ...(whole ? { levels: [{ id: 'roof', terrain: NOW.walk.roof }] } : {}), eye: 1.62, step: 0.9, radius: 0.25, fly: { maxY: 420, up: 16, speed: 16 }, debug },
+    explore: { bounds: [[-950, -1050], [1150, -1050], [1150, 1250], [-950, 1250]], terrain: whole ? NOW.walk.ground : { height: NOW.height, blocked: NOW.blocked }, ...(whole ? { levels: [{ id: 'roof', terrain: NOW.walk.roof }] } : {}), eye: 1.62, step: 0.9, radius: 0.25, fly: { maxY: 420, up: 16, speed: 16 }, debug },
     update(t, dt, cam) {
       if (!ctx.STILL) WIND.value = t; if (land.update(cam.position, 5)) stale = true; SH.follow(cam.position); aim(cam); if (NOW.update?.(t, dt, cam) === true) stale = true;
     },
@@ -57,11 +58,17 @@ function* build(ctx) {
       scene.fog.color.copy(col.sky3).lerp(K.haze, 0.35 * (1 - night)); scene.fog.density = MathUtils.lerp(0.00021, 0.00012, night);
       sun.color.copy(K.sun).lerp(K.moon, night); sun.intensity = MathUtils.lerp(2.75, 3.2, night); lights.back.intensity = lights.key.intensity = 0;
       lights.hemi.color.copy(K.sky).lerp(K.skyN, night); lights.hemi.groundColor.copy(K.ground).lerp(K.groundN, night); lights.hemi.intensity = MathUtils.lerp(1.95, 2.6, night);
-      LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night); NOW.applyColors(col, night, sky, sun);
+      LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night);
+      if (whole) {   // a night with a clear direction: one side in the moon, the other in the dark, where fires show
+        const up = sky ? sky.moonAlt > 2 : true, m = up ? 0.55 + 0.45 * Math.min(1, (sky?.moonlight ?? 1) * 2) : 0.4; dark = night > 0.5 && !up ? 1 : 0;
+        sun.intensity = MathUtils.lerp(2.75, 3.3 * m, night); lights.hemi.intensity = MathUtils.lerp(1.95, 0.95, night); LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night).multiplyScalar(1 - 0.6 * night);
+      }
+      NOW.applyColors(col, night, sky, sun);
     },
   };
 }
 
 export default { id: 'shahr-e-sukhteh', eras: ['today', 'complete'], label: { province: 'سیستان و بلوچستان', city: 'زابل', place: 'شهر سوخته' }, build,
-  sky: { date: '2026-06-10', time: '09:00' },
-  shared: [LIGHT, { WIND }, SKY], sitemap: (era) => (era === 'complete' ? import('./shahr-e-sukhteh/sitemap-complete.js') : import('./shahr-e-sukhteh/sitemap.js')) };
+  // (the moon of 10 June is not up in the evening: a visit that begins in the old city has the one of 23 June, high in the south-west; the sun differs by less than half a degree)
+  sky: { get date() { return typeof location !== 'undefined' && /[?&]era=complete/.test(location.search) ? '2026-06-23' : '2026-06-10'; }, time: '09:00' },
+  shared: [LIGHT, { WIND }, SKY, FIRE], sitemap: (era) => (era === 'complete' ? import('./shahr-e-sukhteh/sitemap-complete.js') : import('./shahr-e-sukhteh/sitemap.js')) };

@@ -4,7 +4,7 @@
 - **Province / country:** Sistan and Baluchestan, Iran
 - **Scene:** `src/scenes/shahr-e-sukhteh.js`, parts in `src/scenes/shahr-e-sukhteh/`, plan in `PLAN.md` there
 - **Live:** https://orapom.github.io/iran-scenes/shahr-e-sukhteh/ (once published)
-- **State:** `today` stands, outside and in the open digs; `complete`, the city about 2500 BC, stands whole and can be walked, inside and out; people, animals, the finds, night light and craft work come next
+- **State:** `today` stands, outside and in the open digs; `complete`, the city about 2500 BC, stands whole and lived in: people, animals, crafts, fires and lamps, a burial; the finds stand in the museum of `today`
 
 ## What it is
 The mound of a Bronze Age city of about 3550-2300 BC (last traces to 2000), on the old delta of the Helmand in Sistan: 2.2 km long, some 151 ha of remains, of which about 80 were lived
@@ -45,10 +45,22 @@ It is frontal, and the same spot looks up the stair of the city's largest buildi
 | Near and far | `whole/near.js`, `whole/shells.js`, `whole/town.js` | full buildings within some 38 m, made a few ms a frame; merged shells beyond |
 | Land, water, plants | `whole/land.js`, `whole/ground.js`, `whole/water.js`, `whole/greens.js` | relief of today with its gullies closed; lake, pond, river arm, marsh; reed, tamarisk, poplar, date palm, corn |
 | Walking | `whole/walk.js`; check `gen/check-rooms.mjs` | a small chart of each building, made when first needed; second floor `roof`. The check walks into every room without a browser |
-| Square before Building 1 | `whole/square.js` | bricks and corn drying, jars |
+| Square before Building 1 | `whole/square.js` | bricks and corn drying, jars, mould and mud pit, the evening's fire place |
+| Light in the rooms | `whole/light-in.js` | daylight by the doorways, firelight by hearth, oven and lamp, worked out at the corners of walls, floors and things while a building is made: no light is computed while one walks |
+| Fires | `whole/fire.js`, `whole/fire-light.js`, `whole/things/lamp.js` | flames, smoke, light before the doors; four fires or lit doorways near the visitor per pixel; doorways of far houses glow by night |
+| People | `whole/life/index.js`, `cast.js` (square, streets, shore, fields), `home.js` (courts, rooms, roofs), `dress.js`, `loads.js`, `path.js` | the shared people library, ancient dress by name; some 2,600 by day, 1,700 in the evening, 30 on the move |
+| Animals | `whole/life/cattle.js`, `goat.js`, `sheep.js`, `dog.js`, with `beast.js`, `hide.js`, `herds.js` | some 790, three levels of detail; birds from the shared library |
+| Crafts | `whole/craft/`: `kiln.js`, `weaving.js`, `stone-yard.js`, `bead-yard.js`, `reed-yard.js`, `wood-yard.js` | yards with tools, work in its stages, workers |
+| Reed boat | `whole/things/tutan.js` | bundles of reed |
+| Cemetery | `whole/cemetery/`: `places.js`, `pits.js`, `burial.js` | the ten kinds of grave after report 2 fig. 6 |
+
+**The finds** (`finds/`, one file each, true size, own pictures by brush in code): goat goblet, artificial eye, game of twenty with pieces and dice, polychrome jar, painted bowls, beads, comb, seals, figurines, tokens, alabaster vessels.
+In `today` they stand in the octagonal hall of the museum (`today/museum-room.js`), made only when a visitor comes within 60 m. **The room, its cases and what stands where are ours**: no picture of the museum's inside was found, and several originals are kept elsewhere.
 
 ## Day and night
-No lamps stand on the mound in our sources: by night only the moon, the stars and the lit windows of the museum.
+`today`: no lamps stand on the mound in our sources: by night only the moon, the stars and the lit windows of the museum.
+`complete`: hearths, ovens and stone lamps burn in the houses, a fire in the square, door light in the lanes. A page opened in this era has the date of 23 June, whose moon stands in the south-west in the evening (that of 10 June is not up);
+a visitor who comes over from `today` keeps the date, and a night without a moon is then lit softly from the south-west (ours).
 
 The page opens on 10 June at 09:00, when the sun, high in the east and outside the frame, models the walls as in the photo; the time bar gives every other hour and date.
 
@@ -74,24 +86,35 @@ The page opens on 10 June at 09:00, when the sun, high in the east and outside t
 | River | a branch of the Helmand delta by the city | which old channel, its width |
 | Fields and trees | emmer and bread wheat, tamarisk, poplar, date palm, reed | all places and numbers; pulses, vine and melon as the green strips |
 | Cemetery | south-west, no monuments known | low heaps and three open pits, their places |
+| Dress | a bronze woman in a plain long close dress to below the knee, hair in a chignon with a ribbon, a vessel on her head; cloth of wool and plant fibre | men's short wrap and long shirt; children's dress; colours; women's dress reaches the ankle in ours; bare feet |
+| What people do | corn, wool, bread, brick making, herds, fishing, crafts | who does what where; how many are about |
+| Animals | humped cattle, sheep, goats, dogs; ducks, geese, cormorants | their numbers, places and coats; herons and egrets. No donkeys: only wild ass is known. The few camel bones are not shown |
+| Crafts | potters west of Building 1, weavers on its east, craftsmen in the north-west; alabaster in four steps; tools of the bead cutters | exact spots; form of kiln, ground loom, bow drill, awnings |
+| Fires and lamps | hearths, ovens; alabaster lamps, known from graves | which burn; lamps on ledges in the rooms |
+| Graves | ten kinds, their sections; bodies wrapped, on mats, with vessels | that ten lie open side by side; places; the people at the burial and what they do |
+| **Finds shown in this era** | goblet and game of grave 731: 2600-2400 BC, so within the date or up to a century after it | they lie ready beside a shaft of the same kind of grave; its true place is not known. The artificial eye (about 2800 BC) is older and is shown in `today` only |
 | City wall, gate | none reported in what we read: none built | - |
 | Drains | the nomination file speaks of a water and sewage system without a plan | not built |
 
 ## Known gaps
 In `complete`:
-- No people, animals, smoke, craft work or finds yet, no lamps or hearth fires at night: the next task. The kiln west of Building 1, the ten kinds of grave and the craftsmen's yards are on the map as not built.
+- People stand, sit or work without moving their hands; only those on the way move. They pass through each other and through a visitor.
+- The women's dress is too long against the one figure we have; everybody has the library's hair and faces.
+- Craft yards of flint, copper and shell, and the ovens' bread, are missing. The kiln's inside cannot be seen.
+- Chambers of the catacombs are dark mouths, not hollow; graves 731 and 6705 are not at a known place.
+- Firelight does not pass from one room to the next, and people indoors are lit through a wall by the two nearest fires.
+- By night no one walks about.
 - Short flights of steps inside Building 1 and the House of the Stairs that lead to no known floor are left out; its other stairs reach the roof.
 - Floors of the known buildings are level; the real ones lay at several heights.
 - Doorways closed where they joined two floor heights in Building 1 stand for the sealed doors found there, not for particular ones.
 - Where the excavation left a room open to a court or to the outside, a wall with a doorway of ours closes it (`made` in `plan/whole.js`); it is not told apart on the map.
 - The breast wall of Building 1's court has an opening 4.1 m wide before the great stair, and the stair's right cheek steps down in two heights: ours.
-- Roofs of the known buildings are bare; things lie only on those of the inferred houses. A room's floor is evenly lit, only its walls grow lighter toward the door.
-- The set view is bare without people.
+- Roofs of the known buildings are bare; things lie only on those of the inferred houses.
 - The South rows of Building 1 (on the aerial picture, not on the plan) are left out: their phase is not known to us.
 
 In `today`:
 - No independent review yet: SCORES.csv has no rows.
-- Not built, and marked so on the site map: Central Quarters (placed from the squares map, good to some 20-30 m; nothing of it shows on the ground), Workshop 29, the inside of the museum, the small house south of the visitor building, the ground behind the museum. Place not known: Workshops 4, 5, 10, 18, 19, 35, rooms 27, 28, 88, 88a, test trenches 22-25, 27, 36, the other shelters. These last are drawn as a column off the west edge of the site, named as unplaced.
+- Not built, and marked so on the site map: Central Quarters (placed from the squares map, good to some 20-30 m; nothing of it shows on the ground), Workshop 29, the inside of the museum's long building, the small house south of the visitor building, the ground behind the museum. Place not known: Workshops 4, 5, 10, 18, 19, 35, rooms 27, 28, 88, 88a, test trenches 22-25, 27, 36, the other shelters. These last are drawn as a column off the west edge of the site, named as unplaced.
 - Heights, windows and doors of all modern buildings are ours: no photo of their outsides was found.
 - North rooms of the residential area: no plan found, laid out by us on the satellite image (grade D). Which ruin is the House of the Pit, the Stairs, XH-XC is judged by shape; the shelter's place is judged too.
 - Building 1 north of the platform and all other digs: wall heights by eye from photos, not solved.
@@ -109,6 +132,10 @@ Start-up in the scene 1.5-2.4 s with that load; 1.5 s in the best run, right at 
 `complete`, the same day after the mending, load 13-27, least GPU of 24 frames over several runs: set view by day 5.2-6.3 ms, by night 5.3-6.4, before the great stair 4.2-6.3, in rooms 3.7-5.9, in a courtyard 4.5-5.6, lane of Area 26 4.2-8.0, by the lake 6.1-7.8,
 45 m up 5.8-7.6, over the compound 6.9-8.5, over Building 33 6.0-11.1; medians 1-6 ms more. The set view lies at the budget of 6 ms; from the air it is over it on a loaded machine. Not proven until measured on a quiet one. 1.0-2.0 million triangles.
 Start-up in the scene 0.87-1.2 s (page 1.1-2.9 s). Buildings that come near take under 6 ms of any frame (`near.js`), plants up to 28 ms once.
+
+`complete` with its life, the same day, load 9-24 (three to ten other sessions drawing): least GPU of 24 frames, over several runs: set view by day 6.4-9.0 ms, by night 6.9 (9.1-10.9 before the shader of the fires was shortened); in rooms 5.5-6.4; streets and yards 5.2-9.9; by the lake 6.6-11.8; 45 m up 7.1-11.6; close to the eight people of
+the burial 10.5-17. In the same hours `today`'s set view, which has not changed, took 4.8-5.5 ms, and measured in turns people cost 1-2 ms, the ground 3-4 ms, animals, birds, smoke and plants nothing that shows. **So `complete` is over the budget of 6 ms**, by some 1-3 ms in the set view and more close to people: the next pass must look at the ground's shader
+and the near figures. Making the life takes 45 steps after the first picture, the longest 34-41 ms; the page's longest stop with `era=complete` was 133 ms, on opening. 1.1-2.1 million triangles.
 
 ## History of the place
 Founded about 3550 BC; largest about 2600-2450; shrunk to a few hectares after 2400; left by about 2000. Named for the layers of ash in it. Noted by travellers in the 19th century,

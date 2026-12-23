@@ -5,7 +5,8 @@ import { graveLids } from './grave-lids.js';
 import { fence } from './fence.js';
 import { walkway, deckAt, LINE } from './walkway.js';
 import { build as sign } from './sign.js';
-import { museum } from './museum.js';
+import { museum, MUSEUM, hallFloor, hallWall, inHall } from './museum.js';
+import { museumRoom, CASES } from './museum-room.js';
 import { visitorBuilding } from './visitor-building.js';
 import { walledHouse } from './walled-house.js';
 import { shelter } from './shelter.js';
@@ -24,9 +25,13 @@ export function* modern(G, mat) {
   const SH = shelter(mat); SH.position.set(707.4, Math.max(H(702.5, -193), H(713, -193), H(707.4, -189.6)) - 0.5, -193.2); SH.rotation.y = 0.12; A.add(SH);
   const M = [visitorBuilding(H)]; A.add(M[0]); yield; M.push(walledHouse(H)); A.add(M[1]); yield; M.push(museum(H)); A.add(M[2]); yield; A.add(powerLine(H));
   // walking: the walkway's deck is over the ground
-  const Y = deckAt(H), height = (x, z) => {
-    const y = H(x, z); if (x < 560 || x > 597 || z < 36 || z > 84) return y;
+  const floor = hallFloor(H), Y = deckAt(H), height = (x, z) => {
+    const y = H(x, z); if (x > 800 && z > 770 && x < 832 && z < 804 && inHall(x, z)) return floor; if (x < 560 || x > 597 || z < 36 || z > 84) return y;
     for (let i = 1; i < LINE.length; i++) { const a = LINE[i - 1], b = LINE[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < 0.86) return Math.max(y, Math.max(Y[i - 1] + (Y[i] - Y[i - 1]) * t, H(a[0] + dx * t, a[1] + dz * t) + 0.12) + 0.02); }
     return y; };
-  return { group: A, height, applyColors: (c, n) => { for (const m of M) m.userData.applyColors(c, n); } };
+  // the room of the finds is made when someone comes within 60 m of the hall, a case at a time; until then it costs nothing
+  const [hx, hz] = MUSEUM.hall; let room = null, job = null, tone = [null, 0];
+  return { group: A, height, blocked: (x, z) => (x > 798 && z > 770 && x < 834 && z < 806 ? hallWall(x, z) || CASES.some((c) => Math.hypot(c.x - x, c.z - z) < c.w * 0.55) : false),
+    update(t, dt, cam) { if (room || Math.hypot(cam.position.x - hx, cam.position.z - hz) > 60) return false; job ||= museumRoom(floor); const s = job.next(); if (!s.done) return false; room = s.value; room.userData.applyColors(...tone); A.add(room); return true; },
+    applyColors: (c, n) => { tone = [c, n]; for (const m of M) m.userData.applyColors(c, n); room?.userData.applyColors(c, n); } };
 }

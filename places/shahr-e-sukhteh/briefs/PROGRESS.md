@@ -80,3 +80,26 @@
 - New files: gen/net.py, whole/spot.js, whole/things/roof-things.js. Changed shared files: none in this task (src/places.js and src/view.js as before). Nothing committed or published.
 - Fresh pictures: ../shots/complete-*.jpg (new: complete-houseroom.jpg); those of before in ../shots-before/.
 - 08:13 DONE
+
+# Task 3: life, crafts, finds, night
+
+- 08:30 Started. Read the brief, rules, reports' text and plates on dress, graves, crafts, animals, finds.
+- Decision: the light of rooms is baked at the corners while a building is made (whole/light-in.js), day and fire apart. Why: thousands of rooms with fires, no cost while walking. Only two point lights exist, for people and animals.
+- Decision: a page opened in `complete` has the date 23 June: on 10 June the moon is not up at 22:00, which is why the night was flat. Coming from `today` the date stays; a night without moon is lit softly from the south-west (ours).
+- Decision: no donkeys (only wild ass is known), no camels (a few bones only), no horses. Women's dress after the bronze woman (nomination file p. 106), men's inferred.
+- Decision: the ten kinds of grave lie open side by side so that they can be seen; the README says that this is ours. The dead are wrapped, no bones shown.
+- Decision: goblet and game (2600-2400 BC) lie by a shaft grave in `complete`; the eye (about 2800 BC) only in the museum.
+- Decision: the octagonal hall of the museum got a real doorway and hollow walls; its room is made only within 60 m. `today` set view: same 1,218,362 triangles / 188 calls.
+- STAGE 1 READY: set view by night (?era=complete&theme=night), room with hearth (151.7, -346.7), room with lamp (135.1, -440.6), the town by night from (255, -400) 45 m up.
+- STAGE 2 READY: set view, street (268, -400), lake landing (72, -480), cattle (58, -436, looking south-west), roofs from (304, -416) 7 m up.
+- STAGE 3 READY: kiln (193.9, -459.9), weavers (279.6, -462.4), alabaster (-127.5, -781), beads (-88.5, -780.6), reed (-65.5, -778.9), wood (-104, -780).
+- STAGE 4 READY (`today`): museum hall (808.6, 782.4), each case is on the map; close pictures ../shots/find-*.jpg.
+- STAGE 5 READY: cemetery (-1, -9), burial (-12.9, -28.6), every grave on the map.
+- Checks: check-rooms 213 buildings, 1,512 rooms, 0 not reached; people and animals placed: none in a wall or doorway (4,500 tested by a script), walkers' ways clear; check-walk both eras, 203 and 277 jumps, all with a floor; check-places 0 failures; check-freeze today longest 191 ms (first night), with era=complete 133 ms; no console errors in any run, day and night, desktop and phone.
+- check-era-switch on the last build: 6 of 6 ok, no errors, longest stop 146 ms (299 before the figures were shaped a few at a time).
+- **Budget not met:** set view by day 6.4-9.0 ms least, by night 6.9, on a loaded machine (`today` in the same hours 4.8-5.5). The view from the air came to 7.1-11.6: not brought down as asked; full houses now end at 170 m there, far animals are a few faces. What costs is the ground's shader (3-4 ms) and near people (1-2 ms). README, "Frame time".
+- Weakest now: hands do not work, people only pose; women's dress too long; people close by are costly; rooms by day still brownish; the lip of round pits is a little ragged.
+- Wishes for the shared library (src/lib/people): a `gown` that ends below the knee (option for its length); no fringe by option; a plain chignon with a ribbon; poses `grind` (both hands on a stone, to and fro), `spin`, `pour`, `weave`, `drill`; small idle motion of arms; two levels between near (9,000 triangles) and far (800); one crowd whose casts can be shown and hidden (day, evening) without two batches.
+- No shared files changed in this task. Nothing committed or published. My test pictures, run scripts and logs are deleted, my server on 8430 is stopped; kept beside the worktree: perf.mjs, ab.mjs (cost of single things), syn.mjs (nobody in a wall), bench/ (finds and animals alone).
+- Fresh pictures: ../shots/complete-*.jpg, life-*.jpg, life-night-*.jpg, find-*.jpg.
+- DONE

@@ -2,11 +2,12 @@
 // when they are far; the far shell of a building stands in until its full one is ready.
 import { Group, Mesh } from 'three';
 import { raise, roofOf } from './raise.js';
+import { homeFolk } from './life/home.js';
 export function makeNear(town, shells, mats) {
   const group = new Group(), live = new Set(); group.name = 'town-near'; let job = null; const keep = [];
   const mesh = (B, mat, T, cast) => { const m = new Mesh(B.geometry(), mat); m.castShadow = cast; m.receiveShadow = true; if (!T.known) { m.position.set(T.ox, 0, T.oz); m.rotation.y = T.turn; } m.updateMatrix(); m.matrixAutoUpdate = false; return m; };
   function* build(T) {
-    const g = new Group(), o = yield* raise(T.B, T.base, { seed: T.seed }); T.solids = o.solids; T.glow = o.glow; T.chart = null;
+    homeFolk(T); const g = new Group(), o = yield* raise(T.B, T.base, { seed: T.seed }); T.solids = o.solids; T.glow = o.glow; T.chart = null;
     const parts = [o]; if (T.up) parts.push(yield* raise(T.up, roofOf(T.B, T.base) - 0.02, { seed: T.seed + 1 }));
     for (const p of parts) { g.add(mesh(p.mud, mats.mud, T, true)); yield; if (p.stuff.n) g.add(mesh(p.stuff, mats.stuff, T, true)); if (p.reed.n) g.add(mesh(p.reed, mats.reed, T, false)); if (p.stuff.shade.n) { const m = mesh(p.stuff.shade, mats.shade, T, false); m.receiveShadow = false; g.add(m); } yield; }
     g.name = T.id; group.add(g); T.near = g; live.add(T); shells.hide(T, true);

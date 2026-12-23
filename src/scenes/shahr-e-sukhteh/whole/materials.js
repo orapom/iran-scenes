@@ -3,6 +3,7 @@
 import { CanvasTexture, DoubleSide, MeshBasicMaterial, MeshLambertMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 import { rng } from '../../../tex.js';
 import { bounced } from '../land/light.js';
+import { fired } from './fire-light.js';
 export const meta = { id: 'shahr-e-sukhteh/reed-mat', name: { fa: 'حصیر، چوب و سفال', en: 'Reed mat, wood and clay' }, kind: 'material', place: 'shahr-e-sukhteh', made: 'code', sources: ['places/shahr-e-sukhteh/NOTES.md#from-the-excavation-reports-read-23-dec-2026'] };
 const canvas = (W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')]; };
 function atlas() {
@@ -22,5 +23,5 @@ function weave() {   // twill of split reed, 1.25 m square
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = (i + j) % 4 < 2, l = 0.78 + r() * 0.3, C = `rgb(${204 * l | 0},${190 * l | 0},${158 * l | 0})`; g.fillStyle = C; if (a) g.fillRect(i * q - 1, j * q + 1.2, q + 2, q - 2.4); else g.fillRect(i * q + 1.2, j * q - 1, q - 2.4, q + 2); g.fillStyle = 'rgba(70,50,24,0.28)'; if (a) { g.fillRect(i * q, j * q + q * 0.5, q, 1.2); } else g.fillRect(i * q + q * 0.5, j * q, 1.2, q); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
 }
-export function makeMaterials(mud) { return { mud, stuff: bounced(new MeshLambertMaterial({ map: atlas(), vertexColors: true })), reed: bounced(new MeshLambertMaterial({ map: weave(), vertexColors: true, side: DoubleSide })), shade: new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) }; }
+export function makeMaterials(mud) { return { mud, stuff: fired(bounced(new MeshLambertMaterial({ map: atlas(), vertexColors: true }))), reed: fired(bounced(new MeshLambertMaterial({ map: weave(), vertexColors: true, side: DoubleSide }))), shade: new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) }; }
 export function build() { return makeMaterials(null).reed; }

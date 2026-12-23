@@ -126,4 +126,9 @@ back to back, lanes of 1.5-2.3 m, streets of 2.6-4.2 m; plots 9-17 m a side (the
 | marsh on the west | pale flood silt on the satellite image; reed and tamarisk in the charcoal and reed studies | where the pools lie |
 | great lake 14-36 km west | Hamun, west of the city (reports 2 and 3) | its shore then |
 
+**Life, crafts, graves** (all places ours, grade D; what is known: NOTES.md): the cast of the open is a list in whole/life/cast.js; those at home are worked out from each plan (whole/life/home.js), 0.85 m from walls, clear of doorways, stairs, hearths and the spot of the map's jump.
+Yards: kiln (197.6, -461.4), some 45 m west of Building 1's middle; weavers (281.6, -467.5); alabaster (-128.5, -785.2), beads (-88, -776.9), reed (-66, -783.4), wood (-104.5, -776.6), along the north-western street. Ten graves: two rows, x -22 to 4, z -29 and -18.5 (whole/cemetery/places.js).
+
+**Light:** whole/light-in.js bakes daylight (from each doorway's opening, as an area light) and firelight into the corners of rooms; whole/fire-light.js adds four fires or lit doorways in the open; two point lights serve people and animals only.
+
 Fields on both banks (emmer and bread wheat are known; pulses, vine, melon: strips ours), reeds, tamarisk, poplars, a few date palms: species known, places ours.

@@ -7,6 +7,8 @@ import { spot } from './whole/spot.js';
 import { then, LAKE, POND, RIVER } from './whole/land.js';
 import { NEAR } from './relief.js';
 import { FINDS_LATER } from './whole/later.js';
+import { YARDS } from './whole/craft/index.js';
+import { TEN } from './whole/cemetery/places.js';
 const f1 = (v) => +v.toFixed(1), mid = (r) => { let x = 0, z = 0; for (const p of r) { x += p[0]; z += p[1]; } return [f1(x / r.length), f1(z / r.length)]; };
 const areas = [], add = (id, fa, en, kind, poly, o = {}) => areas.push({ id, name: { fa, en }, kind, poly, floor: 'g', built: true, h: 0.3, roof: 'none', ...o }), go = (x, z, yaw = 0, up = 0, inside = 0) => ({ pos: [f1(x), up ? f1(then(x, z, 20) + up) : null, f1(z)], yaw, pitch: up ? -0.4 : inside ? -0.24 : -0.05, ...(up ? { fly: true } : {}) });
 const KIND = { court: ['حیاط', 'Court'], room: ['اتاق', 'Room'] };
@@ -24,7 +26,11 @@ Q.forEach(([fa, en, x, z], i) => { const t = houses.filter((h) => h.W > 11 && h.
 const step = 3; houses.forEach((t, i) => { if (i % step) return; const w = (u, v) => [t.ox + u * t.c + v * t.s, t.oz - u * t.s + v * t.c].map(f1); areas.push({ id: `h${i}`, name: { fa: 'خانه (برآوردی)', en: 'House (inferred)' }, kind: 'building', floor: 'g', built: true, nolabel: true, h: 2.8, roof: 'none', poly: [w(0, 0), w(t.W, 0), w(t.W, t.D), w(0, t.D)] }); });
 add('lake', 'دریاچهٔ درون شهر (کرانه برآوردی)', 'The lake in the city (outline inferred)', 'water', LAKE.ring, { goto: go(66, -462, 1.3) }); add('pond', 'آبگیر گودی دوم (برآوردی)', 'Pond in the second hollow (inferred)', 'water', POND.ring, { goto: go(316, -90, 1.4) });
 add('landing', 'کنار آب', 'Landing by the lake (inferred)', 'area', WAYS.squares[1], { goto: go(80, -456, 1.4) }); add('square', 'میدان پیش ساختمان ۱ (برآوردی)', 'Square before Building 1 (inferred)', 'area', WAYS.squares[0], { goto: go(261.9, -449.9, 0.13) });
-add('cemetery', 'گورستان', 'Cemetery', 'area', [[-122, -172], [80, -178], [116, -60], [116, 130], [-60, 134], [-122, 60]], { goto: go(22, -12, 0.6) });
+add('cemetery', 'گورستان', 'Cemetery', 'area', [[-122, -172], [80, -178], [116, -60], [116, 130], [-60, 134], [-122, 60]], { goto: go(-1, -9, 0.6) });
+// the crafts and the ten kinds of grave: what they are is known, the exact spots are ours
+for (const [id, , x, z, t, fa, en, [u0, u1, v0, v1], st] of YARDS) { const c = Math.cos(t), s = Math.sin(t), w = (u, v) => [f1(x + u * c + v * s), f1(z - u * s + v * c)], p = w((u0 + u1) / 2, v1 + 1.6); add(`craft-${id}`, `${fa} (جای آن برآوردی)`, `${en} (spot inferred)`, 'area', [w(u0, v0), w(u1, v0), w(u1, v1), w(u0, v1)], { h: 0.3, goto: st ? go(...st) : go(...p, +(t).toFixed(2), 0) }); }
+for (const g of TEN) add(`grave-${g.n}`, `گور گونهٔ ${'۰۱۲۳۴۵۶۷۸۹'[g.n] || '۱۰'}: ${g.fa}`, `Grave, kind ${g.n}: ${g.en}`, 'area', [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [f1(g.x + a * g.a), f1(g.z + b * g.b)]), { nolabel: true, goto: { pos: [f1(g.x + 0.2), null, f1(g.z + g.b + 1.45)], yaw: 0.1, pitch: -0.75 } });
+add('burial', 'آماده کردن یک خاک‌سپاری', 'A burial being made ready', 'area', [[-18, -31.5], [-13, -31.5], [-13, -26], [-18, -26]], { nolabel: true, goto: { pos: [-12.6, null, -25.2], yaw: 0.65, pitch: -0.2 } });
 for (const [id, fa, en, poly] of FINDS_LATER) add(id, fa, en, 'area', poly, { built: false });
 export const sitemap = {
   meta: { id: 'shahr-e-sukhteh/sitemap-complete', name: { fa: 'نقشهٔ شهر سوخته، حدود ۲۵۰۰ پ.م', en: 'Map of Shahr-e Sukhteh, about 2500 BC' }, kind: 'sitemap', place: 'shahr-e-sukhteh', made: 'code', sources: ['src/scenes/shahr-e-sukhteh/PLAN.md'] },

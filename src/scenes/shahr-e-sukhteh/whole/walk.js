@@ -4,6 +4,8 @@ import { rise, headOf } from './raise.js';
 import { Z } from './heights.js';
 import { inPoly } from './mesh.js';
 import { LAKE, RIVER, shore } from './land.js';
+import { YARDS } from './craft/index.js';
+const [, , KX, KZ] = YARDS.find((y) => y[0] === 'kiln');
 const C = 0.1;
 function chart(T, B, solids) {
   const E = B.env.flat(), x0 = Math.min(...E.map((p) => p[0])) - 0.3, z0 = Math.min(...E.map((p) => p[1])) - 0.3, W = Math.ceil((Math.max(...E.map((p) => p[0])) + 0.3 - x0) / C), H = Math.ceil((Math.max(...E.map((p) => p[1])) + 0.3 - z0) / C), a = new Int16Array(W * H), up = new Int16Array(W * H).fill(-32768);   // a: 0 wall or outside, else cm over the base + 10000
@@ -24,7 +26,7 @@ export function makeWalk(town, G) {
   const get = (T) => T.chart ||= chart(T, T.B, T.solids), read = (T, k, x, z) => { const q = get(T), [u, v] = town.local(T, x, z), i = Math.floor((u - q.x0) / C), j = Math.floor((v - q.z0) / C); return i < 0 || j < 0 || i >= q.W || j >= q.H ? (k === 'a' ? -1 : -32768) : q[k][j * q.W + i]; };
   let last = null; const over = (x, z) => { if (last && town.inside(last, x, z) > 0) return last; return (last = town.over(x, z)); };
   return {
-    ground: { height(x, z) { const T = over(x, z); if (T) { const v = read(T, 'a', x, z); if (v > 0) return T.base + (v - 10000) / 100 + 0.01; } return T ? T.base : G.height(x, z); }, blocked(x, z, h) { const T = over(x, z); return T ? read(T, 'a', x, z) === 0 : h < RIVER.y - 0.5 || (h < LAKE.y - 0.5 && shore(LAKE, x, z) > 0); } },
+    ground: { height(x, z) { const T = over(x, z); if (T) { const v = read(T, 'a', x, z); if (v > 0) return T.base + (v - 10000) / 100 + 0.01; } return T ? T.base : G.height(x, z); }, blocked(x, z, h) { const T = over(x, z); return T ? read(T, 'a', x, z) === 0 : Math.hypot(x - KX, z - KZ) < 1.25 || h < RIVER.y - 0.5 || (h < LAKE.y - 0.5 && shore(LAKE, x, z) > 0); } },
     roof: { height(x, z) { const T = town.over(x, z); if (!T) return NaN; const v = read(T, 'up', x, z); return v < -30000 ? NaN : T.base + (v - 10000) / 100; }, blocked: (x, z) => { const T = town.over(x, z); if (!T || !T.up || Array.isArray(T.up)) return false; const [u, v] = town.local(T, x, z), q = T.B.up?.q; return !!q && u > q[0] && u < q[2] && v > q[1] && v < q[3] && !inPoly(T.up.rooms[0].p, u, v) && !T.up.doors.some((d) => Math.abs(u - d.c[0]) < d.w / 2 && Math.abs(v - d.c[1]) < d.t); } },
     forget: (T) => { T.chart = null; },
   };

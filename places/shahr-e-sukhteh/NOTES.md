@@ -38,6 +38,7 @@ only from Period IV stand in it at their true places, although they were built o
 | Order | houses and blocks parted by streets and lanes; every house had one entrance to the lane, hearths, small grain bins, querns | paper S p. 40-41 |
 
 ## Graves
+Drawings of all ten: V2 p. 77 fig. 6, U pp. 61-67. Bodies lie on the side with drawn-up legs, wrapped in cloth or clothed, on a mat, a quilt over them; 20-120 things in the richest (U pp. 62-69). Pits of 85 x 75 to 163 x 116 cm, 0.6-2 m deep (V3 pp. 32-60).
 Ten types: simple pit; pit parted by a brick wall; pseudo-catacomb; catacomb; brick rectangle; brick square; two-walled; round; round with
 a blocked door; pithos (paper S fig. 9). Pits with a brick wall about 1 m wide and 20-40 vessels: paper C fig. 10.
 
@@ -73,6 +74,57 @@ U = nomination file 1456; V2, V3 = excavation reports 2 and 3; CQ = Central Quar
 | Compound, drawing | outer wall some 66 x 92 m, inner wall 3.7-5 m within it, court 50 x 80 m; room blocks in the north-west and south-east | CQ fig. 2, measured (B) |
 | Woods | poplar, tamarisk, ash, elm, pistachio, vine; common reed by the lake | V3 pp. 554-561 |
 | Floors and walls | inner plaster runs in a curve into the floor; sherds packed at the wall foot against damp; bricks light grey with straw; no fired brick | U pp. 32-34 |
+
+## Light and fire
+| Fact | Value | Source |
+|---|---|---|
+| Hearths, ovens | hearths in most houses, one or two ovens in a room; wall hearths | U pp. 31-45 |
+| Lamps | alabaster and calcite lamps in catacomb graves (402, others) | V2, table 1 of the chapter on catacomb graves, and p. 99 |
+| Burners | clay stand, bronze plate, small clay firebox, with thin burnt sticks and ash; 16 found in graves, one kind also in houses | V2 pp. 24-26 |
+| Which fires burn at which hour, lamps on ledges by the wall | ours (D) | - |
+
+## Dress
+| Fact | Value | Source |
+|---|---|---|
+| A woman | bronze figure, 15.2 cm, from the surface (Periods II-IV): a simple, long, close-fitting dress to just below the knees, hair gathered behind in a chignon, a ribbon where it is parted, a large vessel on the head held with the left hand | U p. 106 |
+| Cloth | in graves as garments, as shrouds (most often), as quilts; wool and plant fibre | U p. 67, building 1 paper pp. 38-40 |
+| Beads | necklaces of 12 to some 200 beads, many in graves of men; some sewn on clothes | U pp. 68, 110-114 |
+| Men | no figure shows clothing: a short wrap, a plain long shirt are **inferred** | - |
+| Our women's dress reaches the ankle, not the knee | the shared people library has no shorter one yet (wish in PROGRESS.md) | - |
+
+## Animals
+| Fact | Value | Source |
+|---|---|---|
+| Cattle | humped (Bos taurus indicus); 80 % of the animal figurines; the Sistani breed still lives there; 16.4 % of the bones of Building 1, most of the meat | U pp. 106-108, 129; V2, chapter on the fauna, table 1 |
+| Sheep and goat | together 82 % of the domestic animals' bones, sheep a little more than goats | V2, same chapter |
+| Dog | a few bones; three skeletons in grave 1003; figurines | U p. 68; V2 |
+| Donkey | only wild ass among the figurines: **none shown**. Camel: a few bones, shown nowhere | U pp. 107, 128 |
+| Birds | 41 kinds among the bones: coots and ducks most, geese, choughs, cranes, cormorants, swans, pelicans | U p. 129 |
+| Fishing | hooks, nets; fish of 11-30 cm; the reed boat of the region, tutan, is set beside the reed finds | U pp. 128-130; V3 p. 557 |
+
+## Crafts
+| Craft | What is known | Source |
+|---|---|---|
+| Pottery | a pottery workshop on the west side of Building 1, a textile workshop on its east | building 1 paper p. 47 |
+| Alabaster | four steps: rough shape with hammer and chisel; hollowing with a wide turning drill; rubbing; polish | U pp. 87-88 |
+| Beads | lapis, turquoise, agate, carnelian; in grave 2701 five jasper drill heads, two flint blades, stone chips | U p. 110 |
+| Wood, reed | combs, unfinished pieces, a ruler, hooks (Building 1); mats, baskets, rope in graves and Workshop 1 | building 1 paper p. 40; V3 pp. 554-570 |
+| Forms of kiln, loom, bow drill; the exact spots | ours (D) | - |
+
+## The finds as built
+| Find | Facts used | Source | Ours |
+|---|---|---|---|
+| Goblet, grave 731 | five pictures in one frieze: looks at the plant; near it, forelegs raised; leaps; eats; comes down. Buff, dark brown paint | U p. 138; V2 fig. 40a; c-072 | height 10 cm (no size read in a report); the brushwork |
+| Artificial eye, grave 6705 | bitumen and fat, gold wire, pupil with parallel lines and rhombuses, a hole on either side; left eye of a woman of 28-30; about 2800 BC | V3 pp. 39-40, fig. 16 | the exact pattern |
+| Game, grave 731 | board 33.4 x 12.7 x 0.6 cm, a snake biting its tail, 20 fields (6, 2, 12); dice 1.1-1.2 cm thick, 3.5-4.4 cm long; one: rhombus, two: triangles, three, four | U pp. 139-140, V2 fig. 16 | the list there gives some 25-30 pieces, the study of 2024 says 27: we show 10 triangles, 9 stepped triangles, 4 stepped crosses, 2 small stepped ones, 2 stone cones |
+| Polychrome jar, grave 712 | shape and pattern | V2 fig. 16 no. 3 | size, about 20 cm |
+| Painted bowls, grave 9034 | shape, three signs inside, rim band | V2 figs 32, 57 | diameter 16 cm |
+| Beads | kinds, stones | U pp. 110-114 | the order on the string |
+| Comb | crescent back with one horn, stepped inlay | V3 fig. 18 no. 1 | - |
+| Seals | chlorite disc with maze and cross; bronze cells; bone square; 2-7 cm | U pp. 93-96 | the maze is simplified |
+| Figurines | humped bull, standing man, seated woman (4-10 cm), bronze woman 15.2 cm | U pp. 101-108 | - |
+| Tokens | cones, balls, discs, cylinders of clay | V2, PDF pages 146-157; V3, PDF pages 129-135 | sizes |
+| Alabaster | conical bowl, cylindrical mortar, short-stemmed cup | U pp. 87-89 | - |
 
 ## Heights of the ruins today
 | Fact | Value | Source |

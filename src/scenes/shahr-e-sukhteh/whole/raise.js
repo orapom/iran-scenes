@@ -5,6 +5,7 @@
 import { Mud, Stuff, hash, inPoly, lin, rnd, toneOf } from './mesh.js';
 import { Z } from './heights.js';
 import { furnish } from './furnish.js';
+import { roomLights } from './light-in.js';
 const signed = (r) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a; };
 const WOOD = lin([186, 156, 118]), POLE = lin([200, 172, 132]), OLD = lin([160, 130, 96]);
 export const levels = (B, base) => B.y.map((y) => base + y);
@@ -22,9 +23,11 @@ const roomAt = (B, x, z) => B.rooms.findIndex((r) => inPoly(r.p, x, z));
 export function* raise(B, base, { seed = 1, plain = false } = {}) {
   const M = new Mud(), S = new Stuff(), R = new Stuff(), Y = levels(B, base), r = rnd(seed * 7 + 3), tone = toneOf(seed), ceil = (l) => Y[l] + B.H, top = (l) => ceil(l) + Z.roof + Z.parapet, solids = [], glow = []; M.tone = tone;
   const low = (i) => base + B.low[i - 1], F = B.faces.map(([x0, z0, x1, z1, k, lo, li, lw]) => ({ x0, z0, x1, z1, k, gy: k === 1 ? Y[lo] : null, y0: k === 3 ? (lw ? low(lw) : ceil(lo)) : k === 4 ? Y[lo] - 0.1 : k ? Math.min(Y[lo], Y[li]) - Z.foot : Y[lo] - 0.05, y1: k === 4 ? Y[li] + 0.02 : k === 0 ? ceil(lo) + 0.02 : k === 3 && lo < 0 ? low(-lo) : k === 1 && lw ? low(lw) : top(li) })), edge = edges(F);
-  // daylight that comes in by the doorways: walls are lighter near an opening to court or lane, darker toward the ceiling
-  const eyes = B.doors.flatMap((d) => mouths(B, d).filter((m) => m[4]).map((m) => [(m[0] + m[2]) / 2, (m[1] + m[3]) / 2])), lit = (x, y, z) => { let e = 9; for (const [a, b] of eyes) e = Math.min(e, Math.hypot(a - x, b - z)); return 0.95 + 0.29 * Math.exp(-e / 2.2); };
-  for (const f of F) if (f.k === 0) M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { ao: 0.43, foot: 0.72, top: 0.3, round: false, lit }); else if (f.k === 4) M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { fine: false }); else M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { ao: 0.96, foot: f.k === 3 ? 0.96 : 0.9, gy: f.gy, ...edge(f) });
+  // what stands in the rooms comes first: its fires light the walls (light-in.js: daylight from the doorways, firelight from hearths and lamps)
+  const room = roomLights(B, Y, mouths, headOf, glow), use = (i) => { M.room = S.room = R.room = i === null ? null : room(i); }, off = () => use(null);
+  if (!plain) { yield* furnish(B, { M, S, R, Y, seed, solids, glow, use }); off(); yield; }
+  let nf = 0; for (const f of F) { const l = Math.hypot(f.x1 - f.x0, f.z1 - f.z0) || 1; const i = f.k > 1 ? -1 : roomAt(B, (f.x0 + f.x1) / 2 + (f.z1 - f.z0) / l * 0.2, (f.z0 + f.z1) / 2 - (f.x1 - f.x0) / l * 0.2); use(i >= 0 && (f.k === 0 || B.rooms[i].open) ? i : null); if (f.k === 0) M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { ao: 1, foot: 0.85, top: 0.85, round: false, rows: f.y1 - f.y0 > 2.1 }); else if (f.k === 4) M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { fine: false }); else M.wall(f.x0, f.z0, f.x1, f.z1, f.y0, f.y1, { ao: 0.96, foot: f.k === 3 ? 0.96 : 0.9, gy: f.gy, ...edge(f) }); if (++nf % 60 === 0) { off(); yield; } }
+  off();
   yield;
   for (const f of B.roofs) {
     const y = ceil(f.l) + Z.roof, t = top(f.l); for (const g of f.inner) { M.flat(g, y, { ao: 0.97, raw: Math.min(1, tone + 0.12) }); for (const ring of g) { const p = signed(ring) > 0, out = ring !== g[0]; for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length]; if (p === out) M.wall(a[0], a[1], b[0], b[1], y - 0.02, t, { fine: false, ao: 0.93 }); else M.wall(b[0], b[1], a[0], a[1], y - 0.02, t, { fine: false, ao: 0.93 }); } } }
@@ -41,8 +44,8 @@ export function* raise(B, base, { seed = 1, plain = false } = {}) {
     if (d.w > 2.2) continue;                                              // an open gateway
     // the head: a mud vault over an inner doorway, flat on wooden beams over the main entrance (nomination file p. 39: heights.js). The wall over it stands on the same corners as the wall beside it
     const mo = mouths(B, d), N = isArch(d) ? 12 : 1, T = Array.from({ length: N + 1 }, (_, i) => 0.5 - 0.5 * Math.cos(Math.PI * i / N)), L = T.map((t) => y + headAt(d, t));
-    const rows = mo.map(([ax, az, bx, bz, open]) => { const q = roomAt(B, (ax + bx) / 2 + (bz - az) * 0.2, (az + bz) / 2 - (bx - ax) * 0.2), y1 = open ? top(lv) : Y[B.rooms[q]?.l ?? lv] + B.H + 0.02, l = Math.hypot(bx - ax, bz - az) || 1, n = [(bz - az) / l, (ax - bx) / l], ao = open ? 0.95 : 0.43 * lit((ax + bx) / 2, 0, (az + bz) / 2), o = M.n, K = open ? 3 : 2;
-      for (let i = 0; i <= N; i++) { const x = ax + (bx - ax) * T[i], z = az + (bz - az) * T[i]; M.v(x, L[i], z, n[0], 0, n[1], ao); if (open) M.v(x, y1 - 0.05, z, n[0], 0, n[1], ao); M.v(x - (open ? n[0] * 0.03 : 0), y1 - (open ? 0.004 : 0), z - (open ? n[1] * 0.03 : 0), n[0], open ? 0.7 : 0, n[1], open ? ao : 0.3); }
+    const rows = mo.map(([ax, az, bx, bz, open]) => { const q = roomAt(B, (ax + bx) / 2 + (bz - az) * 0.2, (az + bz) / 2 - (bx - ax) * 0.2), y1 = open ? top(lv) : Y[B.rooms[q]?.l ?? lv] + B.H + 0.02, l = Math.hypot(bx - ax, bz - az) || 1, n = [(bz - az) / l, (ax - bx) / l], ao = open ? 0.95 : room(q)?.day?.((ax + bx) / 2, y + 2.1, (az + bz) / 2, ...[n[0], 0, n[1]]) ?? 0.4, o = M.n, K = open ? 3 : 2;
+      for (let i = 0; i <= N; i++) { const x = ax + (bx - ax) * T[i], z = az + (bz - az) * T[i]; M.v(x, L[i], z, n[0], 0, n[1], ao); if (open) M.v(x, y1 - 0.05, z, n[0], 0, n[1], ao); M.v(x - (open ? n[0] * 0.03 : 0), y1 - (open ? 0.004 : 0), z - (open ? n[1] * 0.03 : 0), n[0], open ? 0.7 : 0, n[1], open ? ao : ao * 0.85); }
       for (let i = 0; i < N; i++) for (let j = 0; j < K - 1; j++) { const k = o + i * K + j; M.I.push(k, k + 1, k + K, k + 1, k + K + 1, k + K); } return [ax, az, bx, bz]; });
     if (rows.length === 2) { const [a, b] = rows, o = M.n; for (let i = 0; i <= N; i++) { const t = T[i], w = Math.PI * (1 - t), l = Math.hypot(a[2] - a[0], a[3] - a[1]) || 1, e = N > 1 ? -Math.cos(w) : 0, m = [(a[2] - a[0]) / l * e, N > 1 ? -Math.sin(w) : -1, (a[3] - a[1]) / l * e]; M.v(a[0] + (a[2] - a[0]) * t, L[i], a[1] + (a[3] - a[1]) * t, ...m, side[1].open || side[-1].open ? 0.5 : 0.36); M.v(b[2] + (b[0] - b[2]) * t, L[i], b[3] + (b[1] - b[3]) * t, ...m, 0.36); } for (let i = 0; i < N; i++) { const k = o + i * 2; M.I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
     for (const [ax, az, bx, bz, open] of d.x || []) M.wall(ax, az, bx, bz, Math.hypot(bx - ax, bz - az) < 0.2 ? y - 0.05 : y + headOf(d) - 0.4, open ? top(lv) : ceil(lv) + 0.02, { ao: open ? 0.95 : 0.4, fine: false });
@@ -60,24 +63,24 @@ export function* raise(B, base, { seed = 1, plain = false } = {}) {
   // floors, and over the roofed rooms mats on poles; a pole runs through the wall and shows its end outside
   const rings = B.roofs.flatMap((f) => f.whole.flat());
   for (const [n, q] of B.rooms.entries()) {
-    const y = Y[q.l], P = q.p; M.flat(q.holes ? [P, ...q.holes] : [P], y + 0.006 + (n % 3) * 0.001, { coat: q.open ? 0 : 0.62 + 0.3 * hash(n, seed), raw: q.open ? 0.95 : 0.45, ao: q.open ? 0.9 : 0.42 }); if (q.open) continue;
-    const yc = y + B.H, [bx, bz, la, sb, an] = q.box, c = Math.cos(an), s = Math.sin(an); R.mat([P], yc, false, 0.3, [196, 172, 126], an);
+    const y = Y[q.l], P = q.p; use(n); const rs = q.holes ? [P, ...q.holes] : [P], fy = y + 0.006 + (n % 3) * 0.001; if (q.open && !glow.some((g) => g.room === n)) M.flat(rs, fy, { coat: 0, raw: 0.95, ao: 0.9 }); else M.field(rs, fy, q.open ? 0.9 : 0.6, { coat: q.open ? 0 : 0.62 + 0.3 * hash(n, seed), raw: q.open ? 0.95 : 0.45, ao: q.open ? 0.9 : 1 }); if (q.open) { off(); continue; }
+    const yc = y + B.H, [bx, bz, la, sb, an] = q.box, c = Math.cos(an), s = Math.sin(an); R.weave([P], yc, false, 0.9, 0.8, [196, 172, 126], an);
     const K = Math.max(1, Math.round(la / Z.poleGap)); for (let i = 0; i < K; i++) {
       const t = ((i + 0.5) / K - 0.5) * la + (hash(i, n) - 0.5) * 0.08, ox = bx + c * t, oz = bz + s * t, X = cross(P, ox, oz, -s, c), W = []; for (const g of rings) W.push(...cross(g, ox, oz, -s, c));
       for (let k = 0; k + 1 < X.length; k += 2) { let a = X[k] - 0.12, b = X[k + 1] + 0.12, ca = 0; for (const w of W) { if (w < X[k] && X[k] - w < 0.95 && (i & 1 || la < 2.4)) { a = w - 0.12 - hash(i, seed) * 0.12; ca |= 1; } if (w > X[k + 1] && w - X[k + 1] < 0.95 && !(i & 1)) { b = w + 0.12 + hash(seed, i) * 0.12; ca |= 2; } } const e = Z.pole * (0.85 + 0.35 * hash(i * 3, n)), yy = yc - e * 0.7; seg(S, [ox - s * a, yy, oz + c * a], [ox - s * b, yy, oz + c * b], [X[k], X[k + 1]], a, b, e, ca, plain);
         for (const [on, t, g] of [[ca & 1, a, 1], [ca & 2, b, -1]]) if (on && hash(ox + t, oz) < 0.4) { const w = t + g * (0.12 + hash(g > 0 ? i : seed, g > 0 ? seed : i) * 0.12), px = ox - s * w, pz = oz + c * w; stain(M, px, pz, -s * -g, c * -g, yy - 0.02, 0.5 + 0.7 * hash(oz, ox)); } } }
-    if ((n & 3) === 3) yield;
+    off(); if ((n & 3) === 3) yield;
   }
   yield;
   for (const s of B.stairs) if (s.roof || s.y0 !== undefined) stair(M, B, s, base, solids);
-  if (!plain) yield* furnish(B, { M, S, R, Y, seed, solids, glow });
   return { mud: M, stuff: S, reed: R, solids, glow };
 }
 // rain has run down the plaster under some of the pole ends
 function stain(M, x, z, nx, nz, y, L) { const o = M.n, W = [-0.09, -0.03, 0.035, 0.1], H = [0.03, 0, -L * 0.45, -L], D = [[0.95, 0.72, 0.7, 0.95], [0.95, 0.62, 0.64, 0.95], [0.95, 0.78, 0.8, 0.95], [0.95, 0.94, 0.95, 0.95]]; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const w = W[i] * (1 - j * 0.14); M.v(x + nx * 0.016 - nz * w, y + H[j], z + nz * 0.016 + nx * w, nx, 0, nz, D[j][i]); } for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) { const q = o + j * 4 + i; M.I.push(q, q + 4, q + 1, q + 1, q + 4, q + 5); } }
-function seg(S, a, b, [i0, i1], ta, tb, r, cap, plain) {   // inside a room in its half light, outside in the sun
-  const m = (t) => { const k = (t - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * k, a[1], a[2] + (b[2] - a[2]) * k]; }, sides = plain ? 4 : 6; S.pole(m(Math.max(ta, i0 - 0.05)), m(Math.min(tb, i1 + 0.05)), r, POLE, 0.42, { sides });
-  if (cap & 1) S.pole(a, m(i0 - 0.05), r, POLE, 0.95, { sides, cap: 1 }); if (cap & 2) S.pole(m(i1 + 0.05), b, r, POLE, 0.95, { sides, cap: 2 });
+function seg(S, a, b, [i0, i1], ta, tb, r, cap, plain) { const R0 = S.room;   // inside a room in its half light, outside in the sun
+  const m = (t) => { const k = (t - ta) / (tb - ta); return [a[0] + (b[0] - a[0]) * k, a[1], a[2] + (b[2] - a[2]) * k]; }, sides = plain ? 4 : 6; S.pole(m(Math.max(ta, i0 - 0.05)), m(Math.min(tb, i1 + 0.05)), r, POLE, 1, { sides });
+  S.room = null;
+  if (cap & 1) S.pole(a, m(i0 - 0.05), r, POLE, 0.95, { sides, cap: 1 }); if (cap & 2) S.pole(m(i1 + 0.05), b, r, POLE, 0.95, { sides, cap: 2 }); S.room = R0;
 }
 // where the line o + t d cuts a ring: sorted t
 function cross(g, ox, oz, dx, dz) { const T = []; for (let a = 0, b = g.length - 1; a < g.length; b = a++) { const px = g[b][0] - ox, pz = g[b][1] - oz, qx = g[a][0] - ox, qz = g[a][1] - oz, s0 = px * -dz + pz * dx, s1 = qx * -dz + qz * dx; if (s0 > 0 !== s1 > 0) { const k = s0 / (s0 - s1); T.push((px + (qx - px) * k) * dx + (pz + (qz - pz) * k) * dz); } } return T.sort((a, b) => a - b); }

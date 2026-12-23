@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: life, crafts, finds, graves and night in the city of 2500 BC
+- **Night and light inside:** moonlight from one side with real shadows; fires in hearths and ovens, stone lamps in rooms, a fire in the square with people round it, light before doors, lit doorways over the whole town from the air, smoke by day. By day light falls into a room from its doorway
+  and fades into its depth. The light of rooms is worked out while a building is made, not while one walks.
+- **People:** the opening view is a square at work: bricks moulded, mud mixed, bricks stacked, corn spread and winnowed, wool spun, water and baskets carried, a man on the stair, talk by the gate. Then streets, courts, rooms, roofs, the lake's landing, the fields: some 2,600 by day, 1,700 in the evening, 30 walking.
+  Dress after the site's bronze woman and its cloth; men's inferred.
+- **Animals:** humped cattle, goats, sheep, dogs (own shapes, in code); ducks, geese, cormorants, herons from the shared birds. No donkeys: not sourced.
+- **Crafts:** potter's kiln and wheel, weavers, alabaster cutters, bead makers, mat and basket makers, comb maker. **Cemetery:** the ten kinds of grave, one burial being made ready.
+- **Finds:** eleven, one file each, true size; in `today` in the octagonal hall of the museum, whose doorway is open now. That is the only change in `today`: its set view has the same triangles and calls as before (1,218,362 / 188).
+- **Changed:** nearer switch between full and plain houses, cheaper ground shader from some way off; `sky.date` is 23 June when a page opens in `complete` (10 June has no moon in the evening).
+- **Done differently:** light baked at the corners of the generated houses instead of real lights: a town full of fires costs two point lights (for people) and one shader loop.
+- **Reviewed by:** the builder's own pictures by day and night. An independent review is due; SCORES.csv has no rows of this pass.
+- **Owner session's check before publishing:** men who squat or bend wear the long shirt for now, as the people library draws no shins below a kilt in those poses (patch sent). Both eras, day and night, desktop and phone, without console errors; 203 + 277 jumps of the map have a floor. Against the version live before, on a loaded machine: set view by day 6.7 ms least (5.4 before), by night 5.5-5.9 (5.2-5.8): by day over the budget, to be brought down next.
+- **Left:** README.md, "Known gaps". Frame time: README.md, "Frame time".
+
 ## 2026-12-23: the city of 2500 BC mended before it goes live
 - **Cause of the fins, slits and hanging beams:** walls, roofs and doorway heads were each traced and straightened by themselves, and the line between two floor heights cut lengthwise through walls. Now every spot of a plan has one label and all
   faces are made from one shared net of lines (`gen/net.py`); a wall between two floor heights is high through its whole thickness; a roof ends on a wall everywhere. Done for all thirteen excavated buildings, none by hand.
