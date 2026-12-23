@@ -13,21 +13,23 @@ def statue(p, head=True):
     ax = np.maximum(np.abs(x) - .06, 0); swag = (y - 1.9 * ax - 1.2 * ax ** 2) / .155; saw = swag - np.floor(swag); soft = np.clip(ax / .05, 0, 1)      # few broad folds, hanging in curves from the hips to the pleats, each lapping over the next
     skirt = skirt - .026 * fold * soft * np.sin(np.pi * saw ** 1.5)  * step(.30, .22, np.abs(x) - .02 * 0)
     skirt = skirt - .010 * fold * (np.abs(x) < .06) * np.cos(x * 2 * np.pi / .034)
-    torso = path(q, [((0, 1.50, 0), .245), ((0, 1.78, .02), .27), ((0, 2.02, .0), .25)], .12); torso = smin(ellipsoid(q, (0, 1.80, 0), (.35, .46, .235)), ellipsoid(q, (0, 2.06, -.01), (.41, .15, .19)), .15)
+    torso = path(q, [((0, 1.50, 0), .245), ((0, 1.78, .02), .27), ((0, 2.02, .0), .25)], .12); torso = smin(ellipsoid(q, (0, 1.80, 0), (.35, .46, .235)), ellipsoid(q, (0, 2.05, -.01), (.37, .125, .17)), .13)
     ch = step(1.52, 1.62, y) * step(2.12, 2.0, y) * step(-.02, .10, z); u = (y - 1.15 * np.abs(x) - .4 * x ** 2) / .125; u = u - np.floor(u); torso = torso - .018 * ch * np.sin(np.pi * u ** 1.5) * step(.02, .08, np.abs(x))   # the shirt's folds, falling from the shoulders
     d = smin(skirt, torso, .06); d = np.minimum(d, np.maximum(length(x / 1.12, z) - .292, np.abs(y - 1.50) - .045))      # the belt
     d = np.minimum(d, box(q, (.0, 1.42, .292), (.035, .14, .018), .01, ('z', .12)))                                       # the dagger
-    rs = path(q, [((-.40, 2.02, 0), .125), ((-.47, 1.62, .0), .115), ((-.46, 1.27, .06), .078)], .05)
-    sl = ellipsoid(q, (-.44, 1.62, -.03), (.135, .36, .20)); rs = smin(rs, sl, .06)
-    ls = path(q, [((.40, 2.02, 0), .125), ((.45, 1.70, .06), .115), ((.30, 1.68, .24), .085), ((.02, 1.76, .31), .062)], .05); ls = smin(ls, ellipsoid(q, (.42, 1.62, .04), (.12, .30, .19)), .06)
+    # wide sleeves: they hang from the shoulder as folded cloth and open at the wrist; the arm shows below
+    def sleeve(a0, a1, w0, w1): return path(q, [(a0, w0), (tuple((np.array(a0) + a1) / 2), (w0 + w1) / 2 + .012), (a1, w1)], .05)
+    rs = smin(sleeve((-.345, 2.02, -.01), (-.405, 1.52, .0), .098, .118), path(q, [((-.405, 1.56, .01), .062), ((-.41, 1.27, .05), .05)], .03), .015)
+    ls = smin(sleeve((.345, 2.02, -.01), (.40, 1.66, .06), .098, .112), path(q, [((.40, 1.66, .08), .095), ((.24, 1.69, .235), .085)], .05), .05)
+    ls = np.minimum(ls, path(q, [((.26, 1.69, .23), .056), ((.02, 1.75, .30), .046)], .03))
     pl = .011 * np.cos((np.abs(x) * .8 + z * .75 + .12 * (y - 1.6)) * 2 * np.pi / .105) * step(2.02, 1.75, y); d = smin(d, np.minimum(rs, ls) + pl * step(.33, .4, np.abs(x)), .03)
-    d = np.minimum(d, box(q, (-.03, 1.76, .335), (.065, .055, .045), .03)); d = np.minimum(d, box(q, (-.46, 1.17, .08), (.045, .08, .065), .035))
+    d = np.minimum(d, box(q, (-.03, 1.76, .335), (.065, .055, .045), .03)); d = np.minimum(d, box(q, (-.41, 1.19, .07), (.042, .07, .058), .035))
     for sx, fz in ((-1, .02), (1, .24)):          # the legs under the hem, laced shoes
         d = smin(d, path(q, [((sx * .13, .40, fz - .05), .11), ((sx * .13, .10, fz - .04), .085)], .02), .03); d = smin(d, ellipsoid(q, (sx * .13, .05, fz + .10), (.085, .085, .21)), .03)
     d = np.minimum(d, box(q, (0, 1.12, -.33), (.17, 1.12, .12), .01))                                                    # the back pillar
     if head:
         h = smin(ellipsoid(q, (0, 2.46, .03), (.135, .185, .16)), cone(q, (0, 2.10, -.01), (0, 2.34, 0), .125, .105), .06)
-        h = smin(h, ellipsoid(q, (0, 2.44, .185), (.024, .055, .035)), .02); h = smax(h, -ellipsoid(q, (np.where(x > 0, .058, -.058), 2.495, .185), (.036, .020, .03)), .015)
+        h = smin(h, ellipsoid(q, (0, 2.44, .185), (.022, .060, .045)), .012); h = smin(h, box(q, (0, 2.53, .165), (.095, .010, .022), .010), .012); h = np.minimum(h, path(q, [((-.040, 2.352, .185), .011), ((.040, 2.352, .185), .011)], .01)); h = smax(h, -ellipsoid(q, (np.where(x > 0, .058, -.058), 2.495, .185), (.036, .020, .03)), .015)
         h = np.minimum(h, ellipsoid(q, (np.where(x > 0, .058, -.058), 2.493, .150), (.028, .014, .026)))
         beard = box(q, (0, 2.24, .115), (.095, .17, .065), .05) - .007 * np.cos(x * 2 * np.pi / .032) * np.cos((y + .008 * np.sin(x * 90)) * 2 * np.pi / .036); h = smin(h, beard, .03)
         hair = smax(ellipsoid(q, (0, 2.42, -.10), (.185, .16, .14)), -(z + .04) * 0 - (2.27 - y) * 0 + (z - .06), .02) - .008 * np.cos(x * 2 * np.pi / .04) * np.cos(y * 2 * np.pi / .04); h = np.minimum(h, hair)

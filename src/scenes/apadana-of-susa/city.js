@@ -1,6 +1,6 @@
 // The city round the palace about 500 BC, all inferred but for its places: the walled citadel on the Acropolis, the houses and
 // great courts of the Royal City to the east, hamlets and palm groves on the plain (NOTES.md#city).
-import { Mesh, Group, InstancedMesh, Matrix4 } from 'three';
+import { Mesh, Group, InstancedMesh, Matrix4, MeshBasicMaterial } from 'three';
 import { Geo } from './geo.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
@@ -23,8 +23,9 @@ export function build(env) {
   for (let k = 0; k < 420; k++) { const r = (q) => hash(k, q, 340), a = r(1) * 6.28, q = Math.sqrt(r(2)) * 0.82, x = cx + Math.cos(a) * 105 * q, z = cz + Math.sin(a) * 165 * q; if (L.some((p) => Math.hypot(p[0] - x, p[1] - z) < 19.5) || (Math.abs(x + 82) < 58 && Math.abs(z - 562) < 54)) continue; put(x, z, Math.floor(r(3) * 4) * Math.PI / 2, 13 + r(4) * 5, 13 + r(5) * 5, 3.4 + r(6) * 2.2, r(7)); }
   for (const [hx, hz, q] of [[-330, -40, 26], [-520, 260, 30], [-120, -330, 24], [160, -380, 18], [760, -120, 20], [-600, 640, 28], [-340, 820, 22]]) for (let k = 0; k < q; k++) { const r = (o) => hash(k, o, hx + 900), a = k * 2.4, d = 9 * Math.sqrt(k + 0.5) * 1.35, x = hx + Math.cos(a) * d, z = hz + Math.sin(a) * d; put(x, z, r(1) * 0.5, 9 + r(2) * 4, 9 + r(3) * 4, 2.8 + r(4), r(5)); }
   // the houses (houses.js), gathered in blocks of 170 m so that those behind the eye are not drawn
-  const TL = new Map(), hm = mud(u), wd = surf(u, { tex: 'wood', tile: [1.2, 0.6] }); L.forEach(([x, z, a, W, D, H], k) => { const q = Math.floor(x / 170) + ',' + Math.floor(z / 170); let t = TL.get(q); if (!t) TL.set(q, t = { wall: new Geo(), wood: new Geo() }); house(t, x, y(x, z) - 0.15, z, a, W, D, H, k + 1); });
-  for (const t of TL.values()) for (const [q, o, s] of [[t.wall, hm, true], [t.wood, wd, false]]) { const e = new Mesh(q.build(), o); e.castShadow = s; e.receiveShadow = true; e.name = 'houses'; if (!s) e.userData.noCollide = true; G.add(e); }
+  const TL = new Map(), hm = mud(u), wd = surf(u, { tex: 'wood', tile: [1.2, 0.6] }); L.forEach(([x, z, a, W, D, H], k) => { const q = Math.floor(x / 170) + ',' + Math.floor(z / 170); let t = TL.get(q); if (!t) TL.set(q, t = { wall: new Geo(), wood: new Geo(), glow: new Geo() }); house(t, x, y(x, z) - 0.15, z, a, W, D, H, k + 1); });
+  const gm = new MeshBasicMaterial({ vertexColors: true }); env.night.push((l) => gm.color.setScalar(0.03 + 0.95 * l));   // lamplight in open doors
+  for (const t of TL.values()) for (const [q, o, s] of [[t.wall, hm, true], [t.wood, wd, false], [t.glow, gm, false]]) { if (!q.p.length) continue; const e = new Mesh(q.build(), o); e.castShadow = s; e.receiveShadow = true; e.name = 'houses'; if (!s) e.userData.noCollide = true; G.add(e); }
   return G;
 }
 /** palms, tamarisks and garden trees: groves along the river and on the plain, a planted court, the terrace's own gardens */

@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5, after the fourth independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-4.md`, section 0). Added: upright earth faces, people and lit
+  doors in the Royal City. Still missing: the Shavur palace, the castle's and museum's insides, the rooms north-west of the residence,
+  the older city's temples, the carving on the statue's base, benches and lamp posts.
+- **Changed, today:** the castle's outline traced again over the satellite view. The square tower had been about 18 m wide and is
+  7.4 m, so the north wall was far too short; the long southern hall stood about 7 degrees off. New: the tall curved retaining wall,
+  paler brick, more and greyer trees. The scarps have upright, layered faces with fallen earth below, and a worn way
+  down. From the air the beds of weeds fade into stains on the ground. Closed growth between the shrubs.
+- **Changed, about 500 BC:** the statue's sleeves, arms, face and crown; 36 people in the nearer lanes, in court dress for want of a better source; lamplight in some open doors.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 4: whole 5.5/6.5 today, 5.5/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night, desktop and phone, no page errors; every built area of the map clicked; walked into the pit
+  and up and down the way through the scarp. GPU at 2560x1600, set view by day, load about 10: today 6.4 ms at least, 6.9 median; complete
+  5.6 and 10.3. Start-up 1.1 to 1.4 s then. The era-switch test still fails at two spots, where the ground differs by 1.8 and 2.7 m.
+- **Left:** frame time; the hall's niches and hangings all alike; bare rooms; one lion repeated; robes stiff; the city uniform.
+
 ## 2026-12-23: pass 4, after the third independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-3.md`, section 0). Added: the castle's small round western
   tower, beds of thistle and dry stalks, the merlons of the south-east tower, goods in the stores. Still missing: benches, lamp

@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, fourth pass (both eras, walkable)
+- **State:** built, fifth pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -74,7 +74,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.
 - The older city is only a worn mound for the high terrace of the Acropolis (its place, size and state inferred); its temples and
   the Elamite quarters are not built.
-- On foot the scarp south of the palace is too steep to climb straight down; go round its ends or fly.
+- On foot the scarp south of the palace is climbed by the worn way near its eastern end (its place is inferred).
 - The towers' stairs and upper floors, the museum's and castle's interiors and the Shavur palace are not built.
 - Missing parts are grey on the map and listed in NOTES.md, "What is really there"; the depth of the Royal City's pits is
   estimated from shadows.

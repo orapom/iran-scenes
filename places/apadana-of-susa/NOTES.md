@@ -85,6 +85,10 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 |---|---|---|
 | Footprint | way 378357151 | OpenStreetMap |
 | Heights | estimated from photos | SOURCES.md |
+| Square tower | 7.4 x 10 m on the ground, front turned 22 degrees | satellite view; agrees with the proportions in c085 and c117 |
+| Wall between square and round tower | about 20 m, front to front | satellite view; c085 |
+| Southern hall | 46 x 6 m, turned 16 degrees | satellite view |
+| Retaining wall | tall, with a curved corner below the square tower | c117; its line on the ground is inferred |
 | Small round western tower | place and size read by eye | satellite view and photos |
 
 <a id="town"></a>

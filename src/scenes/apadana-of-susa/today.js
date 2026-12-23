@@ -16,7 +16,7 @@ export const meta = { id: 'apadana-of-susa/today', name: { fa: 'محوطهٔ ا�
 function plants() {
   const L = [], r = (k, m) => hash(k, m, 201), put = (kind, x, z, s) => L.push({ kind, x, z, s });
   // round the castle's hill: eucalyptus and tamarisk (refs c038, c055, c065)
-  for (let k = 0; k < 46; k++) { const a = r(k, 1) * 6.28, d = 1.0 + r(k, 2) * 0.32, x = -122 + Math.cos(a) * 52 * d, z = 335 + Math.sin(a) * 60 * d; if (x > -112 && z > 385) continue; put(r(k, 3) < 0.5 ? 'eucalyptus' : r(k, 3) < 0.85 ? 'tamarisk' : 'konar', x, z, 0.7 + r(k, 4) * 0.5); }
+  for (let k = 0; k < 74; k++) { const a = r(k, 1) * 6.28, d = 1.0 + r(k, 2) * 0.32, x = -122 + Math.cos(a) * 52 * d, z = 335 + Math.sin(a) * 60 * d; if (x > -112 && z > 385) continue; put(r(k, 3) < 0.48 ? 'eucalyptus' : r(k, 3) < 0.94 ? 'tamarisk' : 'konar', x, z, 0.7 + r(k, 4) * 0.5); }
   // the museum's garden and the road under the mound, the belt to the west
   for (let k = 0; k < 34; k++) { const x = -300 + r(k, 5) * 120, z = 170 + r(k, 6) * 120; if (Math.hypot(x + 183, z - 255) < 30) continue; put(['eucalyptus', 'cypress', 'konar', 'palm'][k % 4], x, z, 0.7 + r(k, 8) * 0.5); } for (let k = 0; k < 30; k++) put(k % 3 ? 'eucalyptus' : 'cypress', -222 + r(k, 9) * 14, -140 + k * 9.6, 0.75 + r(k, 10) * 0.5);
   for (let k = 0; k < 26; k++) put('eucalyptus', -190 + k * 10.5 + r(k, 11) * 5, -196 - r(k, 12) * 16, 0.7 + r(k, 13) * 0.45);

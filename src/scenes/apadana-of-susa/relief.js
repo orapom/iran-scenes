@@ -12,9 +12,9 @@ const HEAPS = [
   [[[222, 34], [247, 28], [272, 41], [297, 59], [314, 72]], 3.6, 8], [[[128, 176], [146, 168], [160, 172], [150, 186]], 2.2, 6], [[[244, 40], [244, 100], [247, 150]], 1.0, 3], [[[292, 78], [296, 104], [294, 124]], 1.1, 3.5],
   [[[404, 78], [430, 84], [452, 76]], 2.6, 7], [[[410, 108], [436, 112], [456, 100]], 2.2, 6], [[[136, 366], [134, 348], [156, 334], [174, 333], [177, 350], [170, 366]], 2.4, 5], [[[84, 372], [104, 392], [100, 416]], 2.2, 6], [[[186, 392], [204, 402], [226, 398]], 1.8, 5],
 ];
-// scarps: [line, drop, on which side the ground is low (+1 right of the way the line runs, x east z south), reach of the drop]
+// scarps, the last number where a worn way leads down (metres along; its place is inferred): [line, drop, on which side the ground is low (+1 right of the way the line runs, x east z south), reach of the drop]
 const SCARPS = [
-  [[[-96, 222], [-40, 219], [20, 214], [62, 215], [102, 214], [142, 208]], 4.2, 1, 34], [[[252, 187], [274, 187], [288, 182]], 3.0, 1, 16], [[[314, 70], [297, 57], [272, 39], [247, 26], [222, 31]], 2.6, 1, 22], [[[104, 172], [124, 160], [152, 158]], 2.0, 1, 18],
+  [[[-96, 222], [-40, 219], [20, 214], [62, 215], [102, 214], [142, 208]], 4.2, 1, 34, 186], [[[252, 187], [274, 187], [288, 182]], 3.0, 1, 16], [[[314, 70], [297, 57], [272, 39], [247, 26], [222, 31]], 2.6, 1, 22], [[[104, 172], [124, 160], [152, 158]], 2.0, 1, 18],
 ];
 // trenches and test pits: [outline, depth]
 const PITS = [
@@ -32,11 +32,13 @@ function near(L, x, z) { let d = 1e9, s = 0, t0 = 0, at = 0, end = 0; for (let k
 export function torn(x, z) {
   if (x < -205 || x > 480 || z < -165 || z > 450) return 0; let h = 0;
   for (const r of HEAPS) { if (!within(r.b, x, z)) continue; const [L, H, w] = r, [d, , at] = near(L, x, z), q = d / (w * (0.75 + 0.6 * vn(at * 0.09, 3, 71))); h += H * (0.62 + 0.6 * vn(at * 0.13, 1, 72)) * Math.exp(-q * q * 1.3) * (0.85 + 0.35 * vn(x * 0.35, z * 0.35, 73)); }
-  for (const r of SCARPS) { if (!within(r.b, x, z)) continue; const [d, s, at, len, end] = near(r[0], x, z); if (end) continue; const e = s * r[2] * d + (vn(at * 0.17, 2, 74) - 0.5) * 6 + (vn(at * 0.45, 5, 75) - 0.5) * 2.4; h -= r[1] * smooth(-0.6, 3.2, e) * (1 - smooth(r[3] * 0.3, r[3], e)) * smooth(0, 12, at) * smooth(0, 12, len - at); }
+  for (const r of SCARPS) { if (!within(r.b, x, z)) continue; const [d, s, at, len, end] = near(r[0], x, z); if (end) continue; const e = s * r[2] * d + (vn(at * 0.17, 2, 74) - 0.5) * 6 + (vn(at * 0.45, 5, 75) - 0.5) * 2.4; const way = r[4] ? 1 - smooth(5, 11, Math.abs(at - r[4])) : 0, dr = smooth(-0.6, 3.2, e); h -= r[1] * (dr + (smooth(-22, 15, e) - dr) * way) * (1 - smooth(r[3] * 0.3, r[3], e)) * smooth(0, 12, at) * smooth(0, 12, len - at); }
   for (const r of PITS) { if (!within(r.b, x, z)) continue; const a = x + (vn(x * 0.2, z * 0.2, 76) - 0.5) * 2.4, c = z + (vn(x * 0.2 + 9, z * 0.2, 77) - 0.5) * 2.4, e = edgeDist(r[0], a, c); h += inside(r[0], a, c) ? -r[1] * smooth(0, Math.min(3, r[1] * 0.8), e) : 0.45 * Math.exp(-((e - 1.6) ** 2)); }
   for (const r of FURROWS) { if (!within(r.b, x, z) || !inside(r[0], x, z)) continue; const [, [dx, dz], p, D] = r, u = x * dx + z * dz, v = (-x * dz + z * dx) / p + (vn(u * 0.05, 4, 78) - 0.5) * 1.6, a = Math.abs(vn(v * 1.0, u * 0.02, 79) - 0.5) * 2, c = Math.abs(vn(v * 2.3, u * 0.05, 80) - 0.5) * 2; h -= D * ((1 - a) ** 1.8 * 0.75 + (1 - c) ** 2.2 * 0.3 - 0.3) * smooth(0, 9, edgeDist(r[0], x, z)); }
   return h;
 }
+/** the edges of the scarps as they are torn, a point about every 1.2 m, and on which side the ground is low: for the upright faces (dig.js) */
+export const scarpEdges = () => SCARPS.flatMap((r) => (r[4] ? [[-1e9, r[4] - 7], [r[4] + 7, 1e9]] : [[-1e9, 1e9]]).map(([lo, hi]) => { const L = r[0], P = []; let t0 = 0; const len = L.reduce((s, p, k) => s + (k ? Math.hypot(p[0] - L[k - 1][0], p[1] - L[k - 1][1]) : 0), 0); for (let k = 0; k + 1 < L.length; k++) { const ux = L[k + 1][0] - L[k][0], uz = L[k + 1][1] - L[k][1], l = Math.hypot(ux, uz); for (let t = 0; t < l; t += 1.2) { const at = t0 + t; if (at < 7 || at > len - 7 || at < lo || at > hi) continue; const o = -r[2] * ((vn(at * 0.17, 2, 74) - 0.5) * 6 + (vn(at * 0.45, 5, 75) - 0.5) * 2.4); P.push([L[k][0] + (ux * t - uz * o) / l, L[k][1] + (uz * t + ux * o) / l]); } t0 += l; } return { line: P, low: (x, z) => near(L, x, z)[1] * r[2] > 0, side: r[2] }; }));
 // the colours: [outline, red, green, blue, greenness added]
 const TINT = [
   [[[24, 73], [72, 73], [72, 128], [24, 128]], 1.10, 0.90, 0.70, -0.3], [[[-140, 176], [-20, 184], [120, 172], [118, 210], [-90, 218]], 1.06, 0.94, 0.78, -0.1], [[[-196, 46], [-150, 40], [-146, 168], [-184, 168]], 1.08, 0.90, 0.72, -0.12], [[[-126, 24], [-76, 26], [-74, 50], [-124, 52]], 1.05, 0.89, 0.74, 0],

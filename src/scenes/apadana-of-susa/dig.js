@@ -4,6 +4,7 @@ import { Mesh, Group } from 'three';
 import { Geo } from './geo.js';
 import { fbm2, pitFloor, PIT_EDGE, CUT_EDGES } from './land.js';
 import { inside } from './plan.js';
+import { scarpEdges } from './relief.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
@@ -28,12 +29,14 @@ HZ.forEach(([z, a, b], k) => near.push([[a, z], [b, z], 0.6, 0.55 + 0.35 * hash(
 /** the walls as [[x, z], [x, z], thickness, height] */
 export const LINES = [...S, ...near];
 /** an upright earth face along a line of the pit's edge: from the ground above, over a ragged lip, down past the floor */
-function cliff(g, line, poly, y, floor, s0) {
+function cliff(g, line, poly, y, floor, s0, out = 2.4, side = 0) {
   const P = []; for (let k = 0; k + 1 < line.length; k++) { const [a, b] = [line[k], line[k + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / 1.1)); for (let i = 0; i < n; i++) P.push([a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]); } P.push(line[line.length - 1]);
-  const N = P.map((p, k) => { const a = P[Math.max(0, k - 2)], b = P[Math.min(P.length - 1, k + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (!inside(poly, p[0] + nx * 1.5, p[1] + nz * 1.5)) { nx = -nx; nz = -nz; } return [nx, nz]; }), H = 9;
-  const V = P.map(([x, z], k) => { const [nx, nz] = N[k], top = y(x - nx * 0.9, z - nz * 0.9), f = floor(x + nx * 4, z + nz * 4) - 0.5, col = [[x - nx * 1.4, y(x - nx * 1.4, z - nz * 1.4) - 0.25, z - nz * 1.4]], u = k * 1.1, gul = (fbm2(u * 0.16, s0, 31) - 0.5) * 2.6 + (fbm2(u * 0.33, s0, 32) - 0.5) * 0.9, end = Math.min(1, Math.min(k, P.length - 1 - k) / 3); for (let j = 0; j <= H; j++) { const t = j / H, o = 2.4 + gul * (0.5 + 0.5 * t) + t * 0.9 + (t > 0.82 ? (t - 0.82) * 7 : 0) + (fbm2(u * 0.42, j * 0.7 + s0, 33) - 0.5) * 0.7; col.push([x + nx * o * end, (top + 0.05) * (1 - t) + f * t, z + nz * o * end]); } return col; });
-  for (let k = 0; k + 1 < V.length; k++) for (let j = 0; j <= H; j++) { const c = j ? 0.80 + 0.30 * hash(Math.floor(j + fbm2(k * 0.06, 1, 34) * 3), s0, 35) : 1.12; g.tint(c, c * 0.97, c * 0.93); const A = V[k][j], B = V[k + 1][j], D = V[k][j + 1], u = [0, 1, 2].map((i) => B[i] - A[i]), v = [0, 1, 2].map((i) => D[i] - A[i]), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], out = m[0] * N[k][0] + m[2] * N[k][1] + (j ? 0 : 1) * m[1]; out > 0 ? g.quad(A, B, V[k + 1][j + 1], D) : g.quad(A, D, V[k + 1][j + 1], B); }
+  const N = P.map((p, k) => { const a = P[Math.max(0, k - 2)], b = P[Math.min(P.length - 1, k + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l; if (side) { nx *= side; nz *= side; } else if (!inside(poly, p[0] + nx * 1.5, p[1] + nz * 1.5)) { nx = -nx; nz = -nz; } return [nx, nz]; }), H = 9;
+  const V = P.map(([x, z], k) => { const [nx, nz] = N[k], top = y(x - nx * 0.9, z - nz * 0.9), f = floor(x + nx * 4, z + nz * 4) - 0.5, col = [[x - nx * 1.4, y(x - nx * 1.4, z - nz * 1.4) - 0.25, z - nz * 1.4]], u = k * 1.1, gul = (fbm2(u * 0.16, s0, 31) - 0.5) * 2.6 + (fbm2(u * 0.33, s0, 32) - 0.5) * 0.9, end = Math.min(1, Math.min(k, P.length - 1 - k) / 3); for (let j = 0; j <= H; j++) { const t = j / H, o = out + gul * (0.5 + 0.5 * t) + t * 0.9 + (t > 0.82 ? (t - 0.82) * 7 : 0) + (fbm2(u * 0.42, j * 0.7 + s0, 33) - 0.5) * 0.7; col.push([x + nx * o * end, (top + 0.05) * (1 - t) + f * t, z + nz * o * end]); } return col; });
+  for (let k = 0; k + 1 < V.length; k++) for (let j = 0; j <= H; j++) { const c = j ? 0.86 + 0.20 * hash(j, s0, 35) + 0.22 * (fbm2(k * 0.12, j * 0.5, 34) - 0.5) : 1.12, r = side ? 0.93 : 1; g.tint(c * r, c * 0.97, c * (side ? 0.98 : 0.93)); const A = V[k][j], B = V[k + 1][j], D = V[k][j + 1], u = [0, 1, 2].map((i) => B[i] - A[i]), v = [0, 1, 2].map((i) => D[i] - A[i]), m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], out = m[0] * N[k][0] + m[2] * N[k][1] + (j ? 0 : 1) * m[1]; out > 0 ? g.quad(A, B, V[k + 1][j + 1], D) : g.quad(A, D, V[k + 1][j + 1], B); }
 }
+/** one normal for all corners at a spot: earth is rounded by rain, not cut in facets */
+function soft(g) { const p = g.attributes.position, n = g.attributes.normal, m = new Map(), id = (k) => Math.round(p.getX(k) * 50) + ',' + Math.round(p.getY(k) * 50) + ',' + Math.round(p.getZ(k) * 50); for (let k = 0; k < p.count; k++) { const s = m.get(id(k)) || [0, 0, 0]; s[0] += n.getX(k); s[1] += n.getY(k); s[2] += n.getZ(k); m.set(id(k), s); } for (let k = 0; k < p.count; k++) { const s = m.get(id(k)), l = Math.hypot(...s) || 1; n.setXYZ(k, s[0] / l, s[1] / l, s[2] / l); } return g; }
 export function build(env) {
   env = standalone(env, 'today'); const g = new Geo(), G = new Group(), y = env.ground; G.name = 'dig';
   LINES.forEach(([a, b, w, h], s) => {
@@ -43,6 +46,6 @@ export function build(env) {
     for (const [r, f] of [[R[0], 1], [R[n], 0]]) { const q = [r[0], r[1], r[6], r[7]], t = [r[1], r[2], r[5], r[6]], w = [r[2], r[3], r[4], r[5]]; for (const c of [q, t, w]) f ? g.quad(c[3], c[2], c[1], c[0]) : g.quad(...c); }
   });
   const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.45, far: true, bump: 1.1, color: 0xf4ece2, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
-  const c = new Geo(), E = PIT_EDGE; cliff(c, [...E.slice(3), E[12]], E, y, pitFloor, 1); CUT_EDGES.forEach((e, k) => cliff(c, k ? [e[1], e[2], e[3], e[0]] : [e[3], e[0], e[1], e[2]], e, y, () => (k ? -3 : -9.5), 5 + k));
-  const f = new Mesh(c.build(), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xf2e6d2, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;
+  const c = new Geo(), E = PIT_EDGE; cliff(c, [...E.slice(3), E[12]], E, y, pitFloor, 1); CUT_EDGES.forEach((e, k) => cliff(c, k ? [e[1], e[2], e[3], e[0]] : [e[3], e[0], e[1], e[2]], e, y, () => (k ? -3 : -9.5), 5 + k)); scarpEdges().forEach((e, k) => cliff(c, e.line, null, y, y, 11 + k, 1.6, e.side));
+  const f = new Mesh(soft(c.build()), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xf2e6d2, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;
 }

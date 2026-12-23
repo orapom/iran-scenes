@@ -4,6 +4,7 @@ import { InstancedMesh, Matrix4, BufferGeometry, BufferAttribute, MeshStandardMa
 import { COURTS } from './plan.js';
 import { hash } from './tex.js';
 import { standalone } from './env.js';
+import { scrubAt } from './scrub.js';
 export const meta = { id: 'apadana-of-susa/beds', name: { fa: 'علف‌زار تپه', en: 'Beds of thistle and dry stalks' }, kind: 'plant', place: 'apadana-of-susa', made: 'code', size: { w: 480, d: 600, h: 0.9 }, sources: ['NOTES.md#plants'], budget: { tris: 260000 } };
 const vn = (x, z, s) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j, s) * (1 - a) + hash(i + 1, j, s) * a) * (1 - b) + (hash(i, j + 1, s) * (1 - a) + hash(i + 1, j + 1, s) * a) * b; };
 const step = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -14,10 +15,11 @@ export function bedAt(x, z) {
   if (x > 258 && x < 292 && z > 150 && z < 192) return 0;   // the trodden earth round the outer gate
   if (Math.abs(x) < 29 && Math.abs(z) < 29) lim = 0.47; else if (x > -105 && x < 104 && z > -55 && z < 205) lim = 0.545; if (z > 45 && z < 66 && x > 18) lim = 0.7;
   for (const [a, b, c, e] of [COURTS.west, COURTS.middle]) if (x > a && x < c && z > b && z < e) lim = 0.30; const [a, b, c, e] = COURTS.east; if (x > a && x < c && z > b && z < e) lim = 0.63;
+  lim -= 0.17 * scrubAt(x, z);   // closed growth between the shrubs of the thickets
   return step(lim - 0.03, lim + 0.08, n);
 }
 /** lit from above on both sides: the cards of a plant are not a wall with a dark back */
-export function evenly(m) { m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; m.customProgramCacheKey = () => 'susa-even'; return m; }
+export function evenly(m, lay = false) { m.onBeforeCompile = (s) => { if (lay) s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = vec3(position);\n#ifdef USE_INSTANCING\nvec3 ic = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz; float up = cameraPosition.y - ic.y; transformed *= 1. - smoothstep(.24, .5, up / max(1., distance(cameraPosition, ic)) + .14 * (fract(ic.x * 7.31) - .5)) * smoothstep(8., 16., up);   // seen steeply from the air the cards vanish; the stain on the ground stays\n#endif`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); }; m.customProgramCacheKey = () => 'susa-even' + lay; return m; }
 let T = null;
 /** a sprawling clump seen from the side: thin stems, small leaves, dry heads, a few white umbels */
 export function brush() {
@@ -39,7 +41,7 @@ export function build(env, free = () => false) {
   const fine = clump([[0.2, 1, 1, 0.3, 0.3], [1.3, 1, 0.9, -0.2, -0.3], [2.4, 1, 0.95, 0.12, 0.3], [3.5, 0.9, 0.8, 0.5, 0.4]], 1);
   // in blocks of 80 m, so that those behind the eye are not drawn
   const cells = new Map(); for (const t of L) { const k = Math.floor(t[0] / 80) + ',' + Math.floor(t[1] / 80); (cells.get(k) || cells.set(k, []).get(k)).push(t); }
-  const mat = evenly(new MeshStandardMaterial({ map: brush(), alphaTest: 0.32, side: DoubleSide, roughness: 0.95 })), M = new Matrix4(), Q = new Quaternion(), P = new Vector3(), S = new Vector3(), up = new Vector3(0, 1, 0), C = new Color();
+  const mat = evenly(new MeshStandardMaterial({ map: brush(), alphaTest: 0.32, side: DoubleSide, roughness: 0.95 }), true), M = new Matrix4(), Q = new Quaternion(), P = new Vector3(), S = new Vector3(), up = new Vector3(0, 1, 0), C = new Color();
   for (const list of cells.values()) { const m = new InstancedMesh(g, mat, list.length); list.forEach(([x, z, d, k], i) => { const q = (o) => hash(k, o, 92), w = 1.35 + q(1) * 0.7, h = (0.32 + 0.34 * q(2) * (0.4 + 0.6 * d)) * (q(3) > 0.9 ? 1.5 : 1), t = vn(x * 0.09, z * 0.09, 93) * 0.7 + q(4) * 0.3; M.compose(P.set(x, env.ground(x, z), z), Q.setFromAxisAngle(up, q(5) * 6.28), S.set(w, h, w)); m.setMatrixAt(i, M); m.setColorAt(i, tone(C, t, q(6))); }); m.computeBoundingSphere(); m.receiveShadow = true; m.userData.noCollide = true; m.name = 'beds'; G.add(m); }
   const CAP = 2600, S2 = 1.05, R = 34, near = new InstancedMesh(fine, mat, CAP), memo = new Map(); near.count = 0; near.frustumCulled = false; near.receiveShadow = true; near.userData.noCollide = true; near.name = 'beds-near'; near.setColorAt(0, C.setRGB(1, 1, 1)); G.add(near); let key = '';
   G.userData.update = (cam) => { const cx = cam.position.x, cz = cam.position.z, id = Math.round(cx / 4) + ',' + Math.round(cz / 4); if (id === key) return; key = id; const i0 = Math.floor(cx / S2), j0 = Math.floor(cz / S2), r = Math.ceil(R / S2); let n = 0;
