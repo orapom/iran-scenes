@@ -542,6 +542,11 @@ the owner, not for the budget), `--frames N`, `--zoom N`, `--shoot` (a shooting 
 - The console is clean; the frame time and start-up are in budget.
 - Your frame beside the best reference photo from the same viewpoint (chapter 12).
 - `node tools/check-places.mjs <id>`.
+- **What is missing**: `node tools/check-missing.mjs <id>` lists what OpenStreetMap knows in and round the place and the site map lacks (a hint: satellite
+  pictures, plans and photos come first). Parts of which only the outside or the floor stands get `built: 'shell'` in `sitemap.js`.
+- **The visitors**: `node tools/check-crowd.mjs <base url> <id>` walks every crowd for an hour without drawing and names whoever enters a wall, a grave or a
+  counter, or leaves the ground. Walkers of an `area` avoid what explore mode calls solid by themselves; people at `points` are the scene's own care.
+- **Clothes or poses changed** in `src/lib/people`: `node tools/check-layers.mjs <outfit> all` (no browser): does the garment underneath come through?
 
 **In a browser pane** (an interactive session): screenshots do not capture WebGL. Paste the `snap()` helper from
 CLAUDE.md into the console, `await snap()`, then take the screenshot.
