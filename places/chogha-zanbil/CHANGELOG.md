@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10: rounded mud walls, open ground without streaks, the keepers' posts, lines and grilles
+- `today`: free corners of the earth stumps are rounded, the coat has fallen in hollows on the temenos (r28, r39), tops wash less into dunes; posts with slack lines round the
+  altars and along the path, iron grilles at two stair doors (`visitors.js`; their side is not certain).
+- Both: the ground no longer looks stretched at low angles (the streaked noise is out of it); the Dez's trees are lumpy crowns of many sizes that run together into belts (w36).
+- Reviewed by: the same review as pass 9 (`2026-12-23-opus-after-pass8.md`), findings 5 and 8 and the missing ropes and grille. A new independent review follows this pass.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors.
+- Left: the curved line outside the north-western temples, the long structure of the north-west court, the temenos' second line; the north-west part of the temenos' north-east side
+  2-4 m inside the plan's band; rooms and storerooms still thinly furnished; frame time of `today` on a quiet machine.
+
 ## 2026-12-23: pass 9: the south-east court's slanting wall, a modelled bull, ravines on the mound, a camp lived in
 - Both: the straight wall that cuts the south-east court, with its stub and piers, from the excavation plan; the fourteen platforms moved outside it. The gates' steps have eleven
   risers, the lowest three wider between low outer piers (w39).

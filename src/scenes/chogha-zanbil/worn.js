@@ -11,9 +11,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the stations along a side: close together at the shoulders, a step or so apart between them
 function cuts(a, b, step) {
-  const L = b - a, e = Math.min(0.42, L * 0.3), l = [a, a + e * 0.3, a + e], n = Math.max(1, Math.round((L - 2 * e) / step));
+  const L = b - a, e = Math.min(0.42, L * 0.3), l = [a, a + e * 0.3, a + e * 0.62, a + e], n = Math.max(1, Math.round((L - 2 * e) / step));
   for (let i = 1; i < n; i++) l.push(a + e + (L - 2 * e) * i / n);
-  l.push(b - e, b - e * 0.3, b); return l;
+  l.push(b - e, b - e * 0.62, b - e * 0.3, b); return l;
 }
 
 export function worn(m, [x0, z0, x1, z1], o) {
@@ -24,18 +24,22 @@ export function worn(m, [x0, z0, x1, z1], o) {
   const top = (x, z) => {
     const [wx, wz] = m.world(x, z), // (the stumps carry a coat of mud and straw laid by the conservators: level lengths that step up and down, photo r28; here and there it has broken and the core is washed into humps, r39)
       v = 2.2 + 2.0 * n2(wx * 0.05 + 3, wz * 0.05) + 0.9 * n1(wx * 0.13, wz * 0.13), st = Math.floor(v) + ease(0.93, 1, v - Math.floor(v)), gone = ease(0.22, 0.5, n1(wx * 0.055 + 31, wz * 0.055)),
-      k = 0.52 + 0.2 * st + gone * (0.42 * fbm2(n1, wx * 0.3, wz * 0.3, 2) + 0.16 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
+      k = 0.52 + 0.2 * st + gone * (0.3 * fbm2(n1, wx * 0.24, wz * 0.24, 2) + 0.12 * n2(wx * 0.8, wz * 0.8) - 0.12), full = Math.max(0.1, (h - foot) * clamp(k, 0.16, 1.4));
     return foot + full - Math.min(0.07 + 0.3 * gone, full * 0.5) * (1 - whole(x, z)) + (0.012 + 0.05 * gone) * n1(wx * 1.9, wz * 1.9);
   };
   const X = cuts(x0, x1, step), Z = cuts(z0, z1, step), Y = X.map((x) => Z.map((z) => top(x, z)));
+  // free corners are rounded: the square of the last forearm's length before a corner is drawn onto a quarter of a circle
+  const RC = Math.min(0.42, (x1 - x0) * 0.3, (z1 - z0) * 0.3), has = (l, s) => !l || l.some(([a, b]) => s >= a - 0.01 && s <= b + 0.01), E = 0.06,
+    free = [[x0, z0, -1, -1, o.W, o.N], [x1, z0, 1, -1, o.E, o.N], [x0, z1, -1, 1, o.W, o.S], [x1, z1, 1, 1, o.E, o.S]].filter(([x, z, gx, gz, p, q]) => has(p, z) && has(q, x) && !inside(x + gx * E, z - gz * E) && !inside(x - gx * E, z + gz * E) && !inside(x + gx * E, z + gz * E));
+  const soft = (x, z) => { for (const [cx, cz, gx, gz] of free) { const u = (x - cx) * gx + RC, v = (z - cz) * gz + RC; if (u > 0 && v > 0 && u < RC + 1e-6 && v < RC + 1e-6) { const k = Math.max(u, v) / Math.hypot(u, v); return [cx + gx * (u * k - RC), cz + gz * (v * k - RC)]; } } return [x, z]; };
   const nrm = (i, j) => { const a = Math.max(0, i - 1), b = Math.min(X.length - 1, i + 1), c = Math.max(0, j - 1), d = Math.min(Z.length - 1, j + 1), nx = (Y[a][j] - Y[b][j]) / (X[b] - X[a]), nz = (Y[i][c] - Y[i][d]) / (Z[d] - Z[c]), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };
   const was = m.quiet; m.quiet = true;
   for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Z.length; j++) {
     const q = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]];
-    m.quad(q.map(([a, b]) => [X[a], Y[a][b], Z[b]]), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
+    m.quad(q.map(([a, b]) => { const p = soft(X[a], Z[b]); return [p[0], Y[a][b], p[1]]; }), q.map(([a, b]) => nrm(a, b)), q.map(([a, b]) => [X[a], Z[b]]), { mat: MUD, ao: 1 });
   }
   // (pieces meet at stations of their own: an apron hangs from every edge of the top so that no sky shows through the seam)
-  const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => [X[i], Y[i][j] - d, Z[j]], q = [p(a, 0), p(b, 0), p(b, 0.5), p(a, 0.5)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0], v[2]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
+  const hem = (l) => { for (let k = 0; k + 1 < l.length; k++) { const [a, b] = [l[k], l[k + 1]], p = ([i, j], d) => { const s = soft(X[i], Z[j]); return [s[0], Y[i][j] - d, s[1]]; }, q = [p(a, 0), p(b, 0), p(b, 0.5), p(a, 0.5)], n = [nrm(...a), nrm(...b), nrm(...b), nrm(...a)], t = q.map((v) => [v[0], v[2]]); m.quad(q, n, t, { mat: MUD, ao: 1 }); m.quad([...q].reverse(), [...n].reverse(), [...t].reverse(), { mat: MUD, ao: 1 }); } };
   const ii = X.map((_, i) => i), jj = Z.map((_, j) => j); hem(ii.map((i) => [i, 0])); hem(ii.map((i) => [i, Z.length - 1])); hem(jj.map((j) => [0, j])); hem(jj.map((j) => [X.length - 1, j]));
   // the sides: s along, `at` its line, g outwards; mitred where the wall turns a corner outwards
   const side = (ax, S, at, g, runs) => {
@@ -43,12 +47,15 @@ export function worn(m, [x0, z0, x1, z1], o) {
     for (const [a, b] of runs ?? [[S[0], S[S.length - 1]]]) {
       const l = [a, ...S.filter((s) => s > a + 0.01 && s < b - 0.01), b], ca = open(a, -1) ? -1 : 0, cb = open(b, 1) ? 1 : 0;
       const col = l.map((s, i) => {
-        const y = top(...P(s, at)), [wx, wz] = m.world(...P(s, at)), k = 0.65 + 0.5 * n2(wx * 0.4, wz * 0.4), c = i === 0 ? ca : i === l.length - 1 ? cb : 0, H = y - foot;
-        const v = (out, yy) => { const p = P(s + c * out, at + g * out); return [p[0], yy, p[1]]; };
-        return { s, y, v: [v(0, y), v(0.015 + 0.03 * k, y - H * 0.3), v(0.03 + 0.05 * k, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
+        const y = top(...P(s, at)), [wx, wz] = m.world(...P(s, at)), k = 0.65 + 0.5 * n2(wx * 0.4, wz * 0.4), c = i === 0 ? ca : i === l.length - 1 ? cb : 0, H = y - foot, B = P(s, at), Q = soft(...B), moved = Math.hypot(Q[0] - B[0], Q[1] - B[1]) > 1e-6 || c;
+        // outwards: square to the wall, at a rounded corner from the middle of its bend; where the coat has fallen the core is hollowed out (photo r28)
+        let D = ax ? [c, g] : [g, c]; if (moved) for (const [cx, cz, gx, gz] of free) { const u = (B[0] - cx) * gx + RC, w = (B[1] - cz) * gz + RC; if (u > 0 && w > 0) { const l = Math.hypot(u, w); D = [gx * u / l, gz * w / l]; } }
+        const bite = o.bite ? o.bite * ease(0.25, 0.6, n1(wx * 0.23 + 9, wz * 0.23)) * (0.6 + 0.4 * n2(wx * 0.9, wz * 0.9)) : 0;
+        const v = (out, yy) => [Q[0] + D[0] * out, yy, Q[1] + D[1] * out];
+        return { s, y, D, r: moved, v: [v(-bite * 0.25, y), v(0.015 + 0.03 * k - bite, y - H * 0.3), v(0.03 + 0.05 * k - bite * 0.7, foot + Math.min(0.16, H * 0.3)), v(0.13 + 0.2 * k, foot + 0.03), v(0.4 + 0.3 * k, base)] };
       });
       for (let i = 0; i + 1 < l.length; i++) for (let r = 0; r < 4; r++) {
-        const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k) => { const u = up[k], f = Math.sqrt(1 - u * u) * g; return ax ? [0, u, f] : [f, u, 0]; }, n0 = n(r), n1_ = n(Math.min(3, r + 1)), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n1_, n1_, n0, n0], t = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]].map((w) => [ax ? w[0] : w[2], w[1]]);
+        const A = col[i], B = col[i + 1], up = [0.5, 0.2, 0.55, 0.85], n = (k, C) => { const u = up[k], f = Math.sqrt(1 - u * u), [dx, dz] = C.r ? C.D : ax ? [0, g] : [g, 0], l = Math.hypot(dx, dz) || 1; return [dx / l * f, u, dz / l * f]; }, r1 = Math.min(3, r + 1), p = [A.v[r + 1], B.v[r + 1], B.v[r], A.v[r]], nn = [n(r1, A), n(r1, B), n(r, B), n(r, A)], t = [[A.s, A.v[r + 1][1]], [B.s, B.v[r + 1][1]], [B.s, B.v[r][1]], [A.s, A.v[r][1]]];
         const flip = ax ? g < 0 : g > 0, o2 = { mat: r < 2 ? o.mat ?? M.plaster : MUD, foot, ao: r === 2 ? 0.85 : 1 };
         if (flip) m.quad([p[1], p[0], p[3], p[2]], [nn[1], nn[0], nn[3], nn[2]], [t[1], t[0], t[3], t[2]], o2); else m.quad(p, nn, t, o2);
       }

@@ -6,6 +6,7 @@ import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, BAY, S1, LEAN, lean } from './ziggurat-measures.js';
 import { height, coreMesh } from './core-today.js';
 import { torn } from './torn.js';
+import { grille } from './visitors.js';
 import { bricks, slabs } from './loose-bricks.js';
 import { masonry } from './masonry-material.js';
 import { FLAT, Footing, leaning } from './footing.js';
@@ -65,7 +66,7 @@ function gate(m, side) {
   m.back();
   // outer steps up to the plinth, then the stair through the doorway up to the terrace
   flight(m, PLINTH.half + 3.2, PLINTH.half + 2.33, 0, 0.355, 3.15, 3); flight(m, PLINTH.half + 2.33, PLINTH.half - 0.02, 0.355, 1.3, 2.3, 8);   // eleven risers, the lowest three wider (photo w39)
-  flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22);
+  flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22); if (side === 'NW' || side === 'NE') grille(m, d - 0.02, 1.3);   // (photo r08; which side it shows is not certain)
   if (sw) {
     arch(m, 43.3, 44.1, 6.5, 0.86);
     flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);

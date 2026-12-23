@@ -84,7 +84,9 @@ Before the south-east gate two rows of seven brick platforms 25 cm high with a j
 offering tables; a well; a big jar by the Royal Gate. North-west: three or four offering tables of glazed brick. South-west:
 four water jars; rooms with benches in the ring wall. A straight wall 1.9 m thick cuts the south-east court from (56.7, -29) to (66.9, 27), with a stub
 (60.4, 28 to 33), a slanting piece and two piers north of it: read off the excavation plan (±0.5 m); 1.15 m high is **inferred**. The two rows of platforms are placed
-outside it, where seven have room: **inferred**, their place on the plan is not drawn. Steps before the gates: eleven risers, the lowest three wider (w39). Round brick altars on the axes of the south-west, north-west and
+outside it, where seven have room: **inferred**, their place on the plan is not drawn. For the visitors: thin iron posts with a slack line round the altars (w32, r01) and
+on both sides of the path (r28); an iron grille in a gate's stair door (r08, r18): the side these photos show is **not certain**, drawn on the north-west and north-east, standing open.
+Steps before the gates: eleven risers, the lowest three wider (w39). Round brick altars on the axes of the south-west, north-west and
 north-east gates: two round steps (r 3.5 × 0.2, r 3.2 to 0.72), a drum r 2.45, 2 m high, with an arched niche 1.1 × 1.6 m (proportions from w32, no
 scale in it: ±15 %). That the niche looks away from the ziggurat is seen on one altar and taken for all. Finished top inferred.
 

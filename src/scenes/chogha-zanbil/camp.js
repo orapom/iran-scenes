@@ -5,6 +5,10 @@ import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { jar } from './vessels.js';
 import { solo } from './solo.js';
+import { roped } from './visitors.js';
+import { ALTARS } from './courts.js';
+import { TRACK } from './plan.js';
+import { rng } from '../../tex.js';
 
 export const meta = {
   id: 'chogha-zanbil/camp', name: { fa: 'چادرها و کلبه‌های نیین', en: 'Tents and reed huts' }, kind: 'prop', place: 'chogha-zanbil', made: 'code',
@@ -29,6 +33,11 @@ export function makeCamp(c) {
   const { L, era, feet, brick, R } = c, m = new Mason(feet, 60), G = new Group(); G.name = 'camp';
   if (era === 'today') {
     for (const [x, z, r] of [[6.5, 57.6, 0], [55.5, 6.8, -90], [-56.8, 6.5, 90], [-11.5, 66.5, 0], [92, 56, -40], [131, -150, 10], [-84, 98, 0], [118, 104, -50], [452, -205, 0], [600, -14, 0]]) { m.dy = L.height(x, z); m.at(x, z, r); m.box(-0.035, 0.035, -0.2, 0.95, -0.035, 0.035, { mat: M.wood, faces: 'EWSN' }); m.box(-0.4, 0.4, 0.9, 1.35, -0.02, 0.02, { mat: M.plaster }); m.back(); }
+    const R2 = rng(808);
+    // round the altars, open towards the ziggurat; along both sides of the path through the temenos and down to the gate
+    for (const [x, z] of ALTARS) { const l = Math.hypot(x, z), a0 = Math.atan2(z, x), n = 7; roped(m, Array.from({ length: n }, (_, i) => { const a = a0 - 2.3 + 4.6 * i / (n - 1); return [x + Math.cos(a) * 5.1, z + Math.sin(a) * 5.1]; }), () => 0, R2); }
+    { const step = 5, S = []; for (let i = 0; i + 1 < TRACK.length; i++) { const [a, b] = [TRACK[i], TRACK[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.round(l / step); for (let j = 0; j < k; j++) S.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]); }
+      for (const g of [-1, 1]) { let run = []; const out = () => { if (run.length > 1) roped(m, run, L.height, R2, [0.36, 0.78]); run = []; }; for (const [x, z, nx, nz] of S) { const px = x + nx * g * 2.9, pz = z + nz * g * 2.9; if (Math.hypot(px - 150, pz - 10) < 46 || Math.hypot(px - 250, pz + 90) < 40) run.push([px, pz]); else out(); } out(); } }
     const posts = [[62.4, -5], [66, -5], [69.6, -5], [73.2, -5], [76.8, -5]]; for (const g of [-1, 1]) posts.forEach(([x, z], i) => { m.dy = 0; m.box(x - 0.03, x + 0.03, 0, 0.8, g * z - 0.03, g * z + 0.03, { mat: M.wood, solid: false }); if (i) for (let k = 0; k < 6; k++) { const a = k / 6, b = (k + 1) / 6, s = (t) => 0.74 - 0.5 * t * (1 - t), x0 = posts[i - 1][0]; m.quad([[x0 + (x - x0) * a, s(a) - 0.012, g * z], [x0 + (x - x0) * b, s(b) - 0.012, g * z], [x0 + (x - x0) * b, s(b) + 0.012, g * z], [x0 + (x - x0) * a, s(a) + 0.012, g * z]], [0, 0.7, 0.7], [[0, 0], [1, 0], [1, 0.1], [0, 0.1]], { mat: M.reed }); } });
   } else {
     const put = []; for (let i = 0; i < 26; i++) { const x = 34 + (i % 7) * 13 + R() * 6 + (i % 2) * 5, z = 112 + Math.floor(i / 7) * 15 + R() * 5; if ((x > 128 && z > 108 && Math.abs(x - z) < 34) || x > 146 || put.some(([a, b]) => Math.hypot(a - x, b - z) < 9.5)) continue; put.push([x, z]); m.dy = L.height(x, z); m.at(x, z, R() * 40 - 20 + (i % 3) * 90); if (i % 3) hut(m, L, 1.5 + R() * 0.4, 4.4 + R() * 2); else tent(m, 5 + R() * 2, 3.6, 2.2); if (i % 3 === 0) m.at(0, 2.3, 90); goods(m, R); if (i % 3 === 0) m.back(); if (i % 2) { const h = i % 3 ? [-2.9, 0.4] : [0.4, 4.4], [hx, hz] = m.world(...h); hearth(m, ...h, R); (c.hearths ||= []).push([hx, m.dy, hz]); } m.back(); }

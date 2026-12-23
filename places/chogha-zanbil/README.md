@@ -61,7 +61,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 | scene, camera, light, floors to walk on | `chogha-zanbil.js` |
 | the plan: walls, gates, ways, places of buildings | `plan.js` |
 | ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `loose-bricks.js` |
-| ziggurat complete, guardians | `ziggurat-complete.js`, `guardians.js` (bodies modelled as one skin by `skin.js`) |
+| ziggurat complete, guardians | `ziggurat-complete.js`, `visitors.js` (posts, lines, grilles today), `guardians.js` (bodies modelled as one skin by `skin.js`) |
 | shared measures of both | `ziggurat-measures.js` |
 | the rooms inside the first stage; stores and shrines in them; furnishings of temples and palaces | `stage-rooms.js`, `stores.js`, `furnish.js` |
 | the Dez river and its woods | `river.js` |
@@ -99,7 +99,7 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 
 ## Frame time
 Headless on the shared, loaded machine (23 Dec 2026, three browsers open): 4-10 ms at 1280×800, 12-14 ms at 2560×1600, which is over the
-6 ms budget (GPU time alone after pass 4: median 5.4 ms in both eras; pass 5 could only be measured under heavy load, 13 ms, so it is still open); 28-44 draw calls, 1.2-1.6 million triangles; start-up 0.8-1.0 s of building.
+6 ms budget (GPU time alone after pass 9, the machine busy: `complete` least 5.4, median 6.0 ms; `today` least 6.6, median 12 ms, taken under the heavier load and to be measured again); 28-44 draw calls, 1.5-1.9 million triangles; start-up 0.8-1.0 s of building.
 
 ## History of the place
 Chogha Zanbil was founded about 1250 BC (the conventional date; the king's reign may fall in the 14th or 13th century
