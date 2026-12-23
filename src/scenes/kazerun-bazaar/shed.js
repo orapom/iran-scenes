@@ -12,16 +12,17 @@ export const meta = {
   size: { w: 6, d: 40, h: 6.8 }, sources: ['places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 16000 },
 };
 export const WALL = { shed: 4.5, boards: 4.1, mats: 3.5, flat: 3.9 };
-const RUST = [0.13, 0.075, 0.05], STEEL = [0.16, 0.17, 0.17], POLE = [0.62, 0.55, 0.45];
+const RUST = [0.2, 0.105, 0.065], STEEL = [0.16, 0.17, 0.17], POLE = [0.62, 0.55, 0.45];
 
 export function shedLane(B, lane, { r = rng(3) } = {}) {
   const q = lane.path, L = q.len, hw = lane.w / 2 + 0.55, E = 5.05, RY = 5.05 + 0.3 * lane.w, n = Math.round(L / 3.1), p = L / n;
   const P = (s, t, y) => { const a = q.at(s, t); return [a[0], y, a[1]]; }, roof = B.of('sheet'), w = B.of('paint'), g = B.of('glow');
   for (let i = 0; i < n; i++) for (const side of [-1, 1]) {   // the sheets, dark with rust and soot; they do not quite meet, and a clear one lies among them now and then
-    const a = i * p, b = a + p - (r() < 0.3 ? 0.03 + r() * 0.04 : 0), c = 0.34 + 0.14 * r(), clear = r() < 0.05, col = clear ? [1.2, 1.25, 1.2] : [c * 1.05, c * 0.98, c * 0.92], o = { col, sky: clear ? 0.7 : 0.3, lamp: 0.2, uv: [[a, 0], [b, 0], [b, hw], [a, hw]] }, lift = r() < 0.2 ? 0.05 : 0;
+    const a = i * p, b = a + p - (r() < 0.45 ? 0.025 + r() ** 2 * 0.09 : 0), c = 0.2 + 0.12 * r(), brown = r() < 0.16, clear = r() < 0.05, col = clear ? [1.2, 1.25, 1.2] : brown ? [c * 1.15, c * 0.95, c * 0.86] : [c * 0.92, c * 0.96, c * 1.14], o = { col, sky: clear ? 0.7 : 0.3, lamp: 0.13, uv: [[a, 0], [b, 0], [b, hw], [a, hw]] }, lift = r() < 0.2 ? 0.05 : 0;
     const k = [P(a, side * (hw + 0.25), E - 0.05), P(b, side * (hw + 0.25), E - 0.05), P(b, lift * side, RY - lift * 0.3), P(a, lift * side, RY - lift * 0.3)]; if (side < 0) k.reverse(), o.uv.reverse(); roof.quad(...k, o);
-    if (!clear) { const f = 0.88 + 0.24 * ((c - 0.34) / 0.14), T = lane.tan ? [0.66, 0.53, 0.38] : [0.6, 0.6, 0.51]; B.of('metal').quad(...k.map(([x, y, z]) => [x, y + 0.035, z]), { col: T.map((v) => v * f), sky: 1, lamp: 0, uv: o.uv }); }   // seen from above the sheets are pale, faded by the sun (satellite image)
+    if (!clear) { const f = 0.88 + 0.24 * ((c - 0.2) / 0.12), T = lane.tan ? [0.66, 0.53, 0.38] : [0.6, 0.6, 0.51]; B.of('metal').quad(...k.map(([x, y, z]) => [x, y + 0.035, z]), { col: T.map((v) => v * f), sky: 1, lamp: 0, uv: o.uv }); }   // seen from above the sheets are pale, faded by the sun (satellite image)
   }
+  for (let i = 0; i < n * 2.2; i++) { const s = r() * (L - 0.4), e = r() < 0.5 ? -1 : 1, v = 0.12 + r() * 0.8, t = e * hw * (1 - v), y = E + (RY - E) * v - 0.012, l = 0.05 + r() ** 2 * 0.5, a = 0.012 + r() * 0.03, k = [P(s, t - a, y - a * 0.6 * e * -1), P(s + l, t - a, y - a * 0.6 * e * -1), P(s + l, t + a, y + a * 0.6 * e * -1), P(s, t + a, y + a * 0.6 * e * -1)]; B.of('eye').quad(...k, {}); }   // nail holes and slits where a sheet has lifted, bright by day
   for (let i = 0; i <= n; i++) {
     const s = Math.min(L - 0.05, Math.max(0.05, i * p)), c = i % 5 === 3 ? STEEL : RUST, o = { col: c, sky: 0.45, lamp: 0.3 }, h = RY - E, b = (t0, y0, t1, y1, k = 0.05) => w.bar(P(s, t0, y0), P(s, t1, y1), k, o), jog = (r() - 0.5) * 0.05;
     b(-hw, E, hw, E + jog, 0.06); b(-hw, E, 0, RY - 0.05, 0.07); b(hw, E, 0, RY - 0.05, 0.07); b(0, E, 0, RY - 0.05);

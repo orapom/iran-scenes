@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-ninth pass, the metal-roofed lanes worn and sooty
+- **Changed:** walls of the metal-roofed lanes: soot below the roof, streaks, plaster fallen in patches to the mud coat, grease at the height of hands and wet dirt at the foot (`negah-4`, `ava-1`); roof sheets nearly black with a few rusty ones, more gaps between them, nail holes and slits that let the sky through by day; the timberwork a lighter rust-brown than the sheets; coolers faded, partly rusted and none quite straight; name boards of very different sizes; more old wooden posts before the shops.
+- **Reviewed by:** answers finding 8 of the scoring of pass 24; checked by the builder against the photos. Codex: unavailable.
+- **Frame time:** GPU, best of two rounds in turns, load 15 to 22, new / live: opening view 5.8 / 6.0 ms, metal-roofed lanes 6.1 / 6.1 and 5.5 / 6.2, grocer 3.8 / 3.8.
+- **Left:** the writing sprayed on walls and shutters in `negah-4` is left out (telephone numbers); goods hung out over the lane; spots of sun on the floor under the slits.
+
 ## 2026-12-23: twenty-eighth pass, the gate on Shohada Square, its crowd, cars and bus
 - **Changed:** the bazaar's front turns a corner on both sides of each gate, the strip of blue glass going round with it, where gaps and bare house walls had been; awnings of one faded cloth instead of a chequer; under them bare bulbs, baskets, strings of garlic and plastic things on a wire; some 60 more people in twos and threes before the main gate and a few before the other gates; the tree that stood right before the main gate moved along the pavement (`negah-2` shows none there).
   Cars: glass that mirrors sky and walls instead of black panels, bumpers moulded round the corners to the wheels, a soft squarish shadow under the car; their sun shadow was hollow and is whole now. Bus: rounded body, window panes with frames, two glazed folding doors, mirrors, wheel arches (`com-shohada-square-of-kazerun-1`, `-2`).
