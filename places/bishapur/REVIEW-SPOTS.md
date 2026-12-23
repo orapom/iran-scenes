@@ -1,0 +1,32 @@
+# Fixed review spots
+The frames every review of Bishapur is made from: the same camera spots and the same photos each time, never changed once scored. New parts get new rows.
+Set 23 Dec 2026. x east, z south, metres in the scene's frame; y: eye height over the ground there (1.65 m if not given) or, with "abs", the scene's own height;
+yaw: degrees clockwise from north; fov: vertical, degrees. "Opening view" is the scene's own camera. Frames 1280x800, dpr 1.25, `?theme=day|night&era=today|complete`,
+default sky and time. Photos: file names of SOURCES.md. Each frame is taken once everything near has loaded.
+
+| Spot | Part | Era | Light | x, z | y | yaw | pitch | fov | Photos |
+|---|---|---|---|---|---|---|---|---|---|
+| gorge-1-path-day | tang-e-chogan | today | day | 928, -443 | 1.65 | 108 | 9 | 48 | b101, f158 |
+| gorge-2-vi-day | tang-e-chogan | today | day | 1052, -392 | 1.65 | 28 | 16 | 52 | f151, f153 |
+| gorge-3-over-river-day | tang-e-chogan | today | day | 1005, -268 | 3 | 10 | 16 | 56 | b097, f148, f308 |
+| gorge-4-bridge-day | tang-e-chogan | today | day | 640, -446 | 6 | 84 | 5 | 50 | f138, f156 |
+| gorge-5-path-night | tang-e-chogan | today | night | 928, -443 | 1.65 | 108 | 9 | 48 |  |
+| gorge-1-path-270 | tang-e-chogan | complete | day | 928, -443 | 1.65 | 108 | 9 | 48 | b101 |
+| gorge-3-over-river-270 | tang-e-chogan | complete | day | 1005, -268 | 3 | 10 | 16 | 56 | b097, f148 |
+| whole-1-day | whole | today | day | opening view | | | |  | b010, b023 |
+| whole-2-night | whole | today | night | opening view | | | |  |  |
+| whole-3-gorge-day | whole | today | day | 640, -446 | 6 | 84 | 5 | 50 | f138, f156 |
+| whole-1-270 | whole | complete | day | opening view | | | |  | b010, b003 |
+| whole-2-270-night | whole | complete | night | opening view | | | |  |  |
+| columns-1-day | columns | today | day | -7.5, 1.2 | 1.65 | 82 | 8 | 60 | b106, b023 |
+| columns-2-close-day | columns | today | day | -2.5, 3.6 | 1.65 | 35 | 8 | 60 | b041, b132 |
+| city-1-day | city | today | day | -16, -9 | 1.65 | 115 | 0 | 55 | b049, b023 |
+| city-2-rampart-day | city | today | day | 560, -335 | 1.65 | 170 | -2 | 55 | b021, b069 |
+| temple-1-court-day | anahita-temple | today | day | 481.0, -195.8 | abs 0.8 | 255 | 8 | 65 | b042, b088 |
+| temple-2-outside-day | anahita-temple | today | day | 448, -222 | 4 | 137 | 2 | 55 | b009, b044 |
+| palace-1-hall-day | palace | today | day | 514.7, -164.0 | 1.65 | 55 | 6 | 62 | b014, f222 |
+| palace-2-above-day | palace | today | day | 486.3, -108.7 | abs 46 | 65 | -28 | 50 | b105, b111 |
+| landscape-1-day | landscape | today | day | 300, -60 | 1.65 | 75 | 4 | 50 | b015, b031 |
+| landscape-2-day | landscape | today | day | -40, 60 | 1.65 | 85 | 3 | 50 | b053, b085 |
+| citywhole-1-270 | complete-columns-city | complete | day | -16, -9 | 1.65 | 115 | 2 | 60 | b003, b040 |
+| citywhole-2-270 | complete-columns-city | complete | day | -9, 3 | 1.65 | 80 | 10 | 58 | b003, b106 |

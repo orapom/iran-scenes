@@ -4,6 +4,22 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Tang-e Chogan, pass 4
+The N mountain's rock, the trees and the river bed made anew. **No figure is carved yet:** the reliefs have their own parts after this one.
+- **N mountain** (new `gorge/face-map.js`; `dome.js`, `cliff.js`, `cliff-material.js`, `plan.js`): wall and face now share one relief 800 x 160 m at 0.2 m, drawn by the graphics card and read back: slanting beds broken into blocks, ledges,
+  long clefts and hollows where b097 has them. Before: even vertical ribs, a bench with a seam over the wall. The stone's close relief no longer shows in square pixels.
+- **Trees and shrubs** (new `gorge/sprig-tex.js`, `gorge/impostor.js`; `willow.js`, `broadleaf.js`, `plants.js`): twigs with leaves near true size close by; from afar each tree is a picture of its own near model on a card. Before: large
+  diamonds near by, balls on sticks far off. New: a belt of shrubs along the river (b097, f308), knee-high growth on the gravel. The broad place before III is clear, so the S wall shows as in b101. A willow that stood on the weir has moved.
+- **Gravel** (new `gorge/gravel-tex.js`; `landscape.js`, `look.js`): pale stones of many sizes on the river bed, finer gravel on the path.
+- **Complete state (270):** the same rock, plants and gravel, without orchard, wall and signs, as before.
+- Tested: 10 of 10 map jumps of the gorge in both states, all 52 today; today / complete switch 6 of 6; path, causeway and steps free to walk in both (today the N path ends at the fence past VI); console clean; phone and desktop looked at.
+- **Reviewed by:** independent Opus reviews: `reviews/2026-12-23-0139-opus-before.md`, `reviews/2026-12-23-0255-opus-after.md` (after the first round), `reviews/2026-12-23-0311-opus-after.md` (after the second). Realism/accuracy:
+  tang-e-chogan today 4.5/4.5, then 5/5, then 5/5; complete 4.5/4.5, 5/5, 5/5; whole today 5/5.5, 5.5/5.5, 5.5/6; whole complete 5/5, 5/5, 5/5. The other parts got their first scores (`SCORES.csv`); the fixed camera spots are in `REVIEW-SPOTS.md`.
+- **Done differently:** after a first review of the new state its findings were worked on once more and reviewed again. The second round fixed what it named (funnel-shaped holes, white leaves, large pebbles on the path), but the score did not move: the blank panels weigh most.
+- **Left, worst first:** the carving; the rock soft from 2-5 m, without b101's black stains and hard edges; a smooth apron under the reliefs instead of the level ledge of f151 and f153; the S wall evenly folded, its W flank smooth; bushes single and
+  too green (f138); the valley beyond x 1420.
+- **Frame time:** over the budget as before, no slower that can be measured (numbers in the README). Arriving in the gorge its building takes about 0.7 s longer (5.7 s against 4.9 s, in slices while one walks).
+
 ## 2026-12-23: Tang-e Chogan, pass 3
 The rock and the scree of the gorge, and a switch between the two states that no longer stops the view. **No figure is carved yet.**
 - **A fault found:** most of the S mountain's wall was hidden. The coarse land kept below the finer one was raw elevation data there, and stood up through the wall as smooth humps. It lies lower now (`landscape.js`),

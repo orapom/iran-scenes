@@ -21,7 +21,7 @@ export function gorge(ctx, { scene, renderer, city, onshow }) {
   const height = (x, z) => { const h = deck(x, z, groundY(x, z), whole); return inPoly(city, x, z) && Math.abs(nearest(edge, x, z).d) > 8 ? h - 0.02 : h + 0.02; };
   const val = (P, q) => mix(P[q.k][2], P[q.k + 1][2], q.t);
   const blocked = (x, z, h) => {
-    const n = rockN(x, z), s = rockS(x, z), dS = s.d; if (n.d > -5.4) { const w = val(FOOT_N, n), out = Math.abs(x - 1063) < 9 ? 5.2 : Math.abs(x - 1041) < 7 ? 2.6 : 2.1; if (w > 2.5 && n.d > -out) return true; if (n.d > 0 && Math.abs(groundY(x + 0.5, z) - h) + Math.abs(groundY(x, z + 0.5) - h) > 0.75) return true; }
+    const n = rockN(x, z), s = rockS(x, z), dS = s.d; if (n.d > -5.4) { const w = val(FOOT_N, n), out = Math.abs(x - 1063) < 9 ? 5.2 : Math.abs(x - 1041) < 7 ? 2.7 : 2.4; if (w > 2.5 && n.d > -out) return true; if (n.d > 0 && Math.abs(groundY(x + 0.5, z) - h) + Math.abs(groundY(x, z + 0.5) - h) > 0.75) return true; }
     if (dS > -2) { const w = val(FOOT_S, s); if (w > 2.5 && dS > -1.7 && dS < 6) return true; if (dS > 0 && Math.abs(groundY(x + 0.5, z) - h) + Math.abs(groundY(x, z + 0.5) - h) > 0.75) return true; }
     if (Math.abs(nearest(THREAD, x, z).d) < 3.6 && h < groundY(x, z) + 0.3) return true; if (n.d < 0 && Math.abs(nearest(STREAM, x, z).d) < 1.2 && h < groundY(x, z) + 0.3) return true;   // too deep to wade
     if (posts.length) for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const p of cells.get((Math.floor(x / 4) + i) + ',' + (Math.floor(z / 4) + j)) || []) if (Math.hypot(p[0] - x, p[1] - z) < p[2]) return true;

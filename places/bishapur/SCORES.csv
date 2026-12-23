@@ -1,0 +1,19 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,tang-e-chogan,today,4.5,4.5,55,claude-opus-5-6,none,,,rock reliefs are blank panels without figures
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,tang-e-chogan,complete,4.5,4.5,55,claude-opus-5-6,none,,,cliff ribbed and stretched instead of slanting broken beds
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,whole,today,5,5.5,65,claude-opus-5-6,none,,,soft clay-like mountains without strata
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,whole,complete,5,5,65,claude-opus-5-6,none,,,plain plaster boxes and doll-like people
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,columns,today,5.5,5.5,90,claude-opus-5-6,none,,,oversized square plinth and lumpy clay-like shaft
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,city,today,4.5,4.5,50,claude-opus-5-6,none,,,rampart is a wavy sheet of one tiled block pattern
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,anahita-temple,today,5,5,75,claude-opus-5-6,none,,,blocks too long and cushioned with brown holes outside
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,palace,today,5,5.5,70,claude-opus-5-6,none,,,soft evenly scattered stones and flat-topped walls
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,landscape,today,4,4.5,60,claude-opus-5-6,none,,,blob trees on a blurred flickering ground
+2026-12-23T01:39,b81942b,tang-e-chogan-4,before,complete-columns-city,complete,5,5.5,75,claude-opus-5-6,none,,,clean featureless plaster and stone
+2026-12-23T02:55,b81942b+,tang-e-chogan-4,after,tang-e-chogan,today,5,5,65,claude-opus-5-6,rebuild,code,71,relief panel without any carved figures
+2026-12-23T02:55,b81942b+,tang-e-chogan-4,after,tang-e-chogan,complete,5,5,60,claude-opus-5-6,rebuild,code,71,cliff with funnel-shaped holes and stretched rock
+2026-12-23T02:55,b81942b+,tang-e-chogan-4,after,whole,today,5.5,5.5,75,claude-opus-5-6,none,,,mountains smooth and without real strata
+2026-12-23T02:55,b81942b+,tang-e-chogan-4,after,whole,complete,5,5,70,claude-opus-5-6,none,,,spotless generic houses and doll-like people
+2026-12-23T03:11,b81942b+2,tang-e-chogan-4,after,tang-e-chogan,today,5,5,70,claude-opus-5-6,rebuild,code,88,relief panels are blank without figures
+2026-12-23T03:11,b81942b+2,tang-e-chogan-4,after,tang-e-chogan,complete,5,5,70,claude-opus-5-6,rebuild,code,88,cliff looks melted and smeared from the path
+2026-12-23T03:11,b81942b+2,tang-e-chogan-4,after,whole,today,5.5,6,80,claude-opus-5-6,none,,,ruin walls too regular and mountains like clay
+2026-12-23T03:11,b81942b+2,tang-e-chogan-4,after,whole,complete,5,5,75,claude-opus-5-6,none,,,low-detail figures and generic plaster houses

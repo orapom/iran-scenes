@@ -204,6 +204,10 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
   the wall's share of the height is nearer f138's (D). Blocks and bushes: how many and where, D.
 - **N mountain over the reliefs:** ~105 m to the brow over VI, against a panel's width in f148 (C); the elevation data gives 60-100 m there. Beds rise to the east at ~18 degrees in the scene (C, between f308 and b097); beds ~6 m thick (D);
   eight clefts between x + z = 583 and 806, their places after b097 (D).
+- **N mountain, clefts and hollows (pass 4):** measured along the face from relief VI's middle on b097, taking the panel's 11 m as the scale (C; foreshortening to the E only guessed: D): clefts at about +15, +57, +77, +103 and +138 m, 50-68 m high in the scene;
+  hollows under ledges W of VI at about -24, -29, -51 and -81 m, 17-33 m over the foot. Beds in the scene rise at 19 degrees. The face climbs straight on from the wall's top, its brow 68 m behind the foot (D; f148 and b097 show no bench).
+- **Plants (pass 4):** a belt of grey-green shrubs between the gravel and the path, higher than a visitor (C, b097, f308, f148); knee-high growth over the gravel (C, f138, f156). How many and where: D. The species are read off the photos only.
+- **Gravel (pass 4):** river stones of 2-35 cm, the path's gravel finer (C, f156, b101).
 - **Farther east:** orchard, river and road to x 1420 from the satellite picture (B).
 - **From the shapur-cave session, not checked here:** cave mouth 29.80784 N, 51.61180 E, scene x 3960, z -3280, ~1320 m above sea level.
 

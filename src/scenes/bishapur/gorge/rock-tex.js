@@ -1,7 +1,7 @@
 // The gorge limestone's close detail (b101, f151, f162), drawn in code: broken facets with cracks between them at two sizes, solution holes,
 // grit. One tileable picture for the shader of cliff-material.js, laid on from three sides at two scales:
-// R height (0..1), G how near a crack (1 in it), B holes (1 in the hole) (A unused).
-import { CanvasTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, MeshStandardMaterial } from 'three';
+// R height (0..1), G dark: cracks and holes; B, A the height's slope across and up (0.5 level; 1: 40 heights a tile).
+import { DataTexture, RGBAFormat, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, MeshStandardMaterial } from 'three';
 import { noise2, fbm, rng } from '../../../tex.js';
 
 export const meta = {
@@ -33,11 +33,10 @@ export function* steps(S = 1024) {
     const cx = r(), cy = r(); if (fbm(n1, cx * 8, cy * 8, 2) < 0.46) continue; const R = 2 + Math.pow(r(), 3) * 17, X = cx * S, Y = cy * S;
     for (let j = -Math.ceil(R); j <= R; j++) for (let i = -Math.ceil(R * 1.5); i <= R * 1.5; i++) { const d = Math.hypot(i / 1.45, j) / R; if (d > 1) continue; const q = ((Math.floor(Y + j) + S) % S) * S + (Math.floor(X + i) + S) % S; O[q] = Math.max(O[q], Math.min(1, (1 - d) * 2.4)); }
   }
-  yield; for (let i = 0; i < S * S; i++) { px[i * 4] = (H[i] - O[i] * 0.25 - K[i] * 0.12) * 255; px[i * 4 + 1] = K[i] * 255; px[i * 4 + 2] = O[i] * 255; px[i * 4 + 3] = 255; }
-  // (alpha stays full: a canvas would lose colours under a low one; the grit is in the height)
-  const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(px, S, S), 0, 0);
-  const T = new CanvasTexture(c); T.wrapS = T.wrapT = RepeatWrapping; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.anisotropy = 8; return T;
+  yield; const Z = H.map((h, i) => h - O[i] * 0.25 - K[i] * 0.12), at = (x, y) => Z[((y + S) % S) * S + (x + S) % S];
+  yield; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if (!x && !(y % 64)) yield; const i = y * S + x, g = (v) => Math.max(0, Math.min(255, 127.5 + v * S / 2 * 127.5 / 40)); px[i * 4] = Z[i] * 255; px[i * 4 + 1] = Math.max(K[i], O[i] * 0.55) * 255; px[i * 4 + 2] = g(at(x + 1, y) - at(x - 1, y)); px[i * 4 + 3] = g(at(x, y + 1) - at(x, y - 1)); }
+  const T = new DataTexture(new Uint8Array(px.buffer), S, S, RGBAFormat); T.wrapS = T.wrapT = RepeatWrapping; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T;
 }
 let one = null;
 export function rockTex(S) { if (one) return one; const g = steps(S); for (;;) { const q = g.next(); if (q.done) return (one = q.value); } }   // all at once (the part viewer)
-export function build() { return new MeshStandardMaterial({ color: 0xb59f80, bumpMap: rockTex(512), bumpScale: 6, roughness: 0.95 }); }
+export function build() { return new MeshStandardMaterial({ color: 0xffffff, map: rockTex(512), roughness: 0.95 }); }

@@ -84,9 +84,10 @@ export const screeAt = (x, z) => { const q = near(SCARP, x, z); return [q.k + q.
 export const offScarp = (x, z) => (x < 1040 || x > 1960 || z < -320 || z > 330 ? 1 : mix(1, sm(14, 70, Math.abs(near(SCARP, x, z).d)), scarpWeight(x)));
 // the N mountain's face over the wall: steep beds to a brow some 85 m behind the foot, the brow rising to the E (b097, f148: ~105 m over VI
 // against the panel's width; the elevation data has it lower still), then a gentler slope up into the mountain
+export const FACE_D = 68;   // how far behind the foot the brow lies
 export function domeY(x, z, d, foot, fbm) {
-  const Hb = Math.min(132, Math.max(38, 62 + (x - 960) * 0.28)) + Math.max(0, -600 - z) * 0.38, k = 1 - sat(d / 85);
-  return foot + Hb * (1 - Math.pow(k, 2.05)) + Math.max(0, d - 80) * 0.42 + (fbm(x * 0.018, z * 0.018, 3) - 0.45) * 16 * sm(20, 80, d) + 160 * sm(-740, -900, z) + 160 * sm(1290, 1480, x);
+  const Hb = Math.min(132, Math.max(38, 62 + (x - 960) * 0.28)) + Math.max(0, -600 - z) * 0.38, k = 1 - sat(d / FACE_D);
+  return foot + Hb * (1 - Math.pow(k, 1.75)) + Math.max(0, d - FACE_D * 0.94) * 0.42 + (fbm(x * 0.018, z * 0.018, 3) - 0.45) * 16 * sm(20, 80, d) + 160 * sm(-740, -900, z) + 160 * sm(1290, 1480, x);
 }
 
 // ------------------------------------------------------------------ the land
@@ -109,7 +110,7 @@ export function gorgeY(x, z, rock, fbm) {
   // the bank, the gravel with its bars, the channel in it
   const k = sm(W + 7, W - 1, a); if (k > 0) y = mix(y, bd + 0.25 + 0.5 * fbm(x * 0.045 + 3, z * 0.07, 2) + (a / (W + 1)) * 0.35 - 0.95 * sm(8.5, 3.4, a), k);
   const st = near(STREAM, x, z), e = Math.abs(st.d); if (e < 6 && dN < 0) y = Math.min(y, mix(fl - 1.35, y, sm(1.6, 6, e)));
-  if (dN > 0) { const w = val(FOOT_N, n, 2), top = fl + w; y = fl + w * sm(-0.6, 3.6, dN) + (Math.max(rock, top + (dN - 3) * 0.5) - top) * sm(2, 40, dN); if (dN > 3) y = Math.min(y, domeY(x, z, dN, top, fbm)); }
+  if (dN > 0) { const w = val(FOOT_N, n, 2), top = fl + w; y = fl + w * sm(-0.6, 3.6, dN) + (Math.max(rock, top + (dN - 3) * 0.5) - top) * sm(2, 40, dN); if (dN > 3) { const D = domeY(x, z, dN - 3, top, fbm); y = mix(Math.min(y, D), D, sm(5, 9, w) * sm(120, 85, dN) * sm(3, 4.5, dN)); } }
   else if (dS > 0) { const w = val(FOOT_S, s, 2), top = y + w; y = y + w * sm(-0.6, 3.6, dS) + (Math.max(rock, top) - top) * sm(1, 44, dS); }
   return y;
 }

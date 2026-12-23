@@ -25,6 +25,7 @@ import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 
 export const LEAFLIT = { value: new Color(0, 0, 0) };   // the light inside the crowns: through the leaves and off the ground, set by day and night
+export const GRAVEL = { value: null };   // the river gravel's picture, set when the gorge is built
 export const WIND = { value: 0 };   // seconds; the scene's update() sets it
 
 const sat = (v) => Math.min(1, Math.max(0, v));
@@ -151,7 +152,7 @@ function terrainMaterial(groundTex, noise) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
+    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -159,11 +160,11 @@ function terrainMaterial(groundTex, noise) {
         vCol = aCol; vRock = aRock; vBed = aBed; vW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNW = normalize(mat3(modelMatrix) * objectNormal);
         vDist = -mvPosition.z;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D uGround; uniform sampler2D uNoise;
+        uniform sampler2D uGround; uniform sampler2D uNoise; uniform sampler2D uGravel;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
+        float tH; vec2 gSl;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -171,18 +172,19 @@ function terrainMaterial(groundTex, noise) {
         float b = vBed, aa = clamp(fwidth(b) * 2.5, 0.0, 1.0), aa2 = clamp((fwidth(b * 9.0) - 0.12) * 1.6, 0.0, 1.0);
         vec2 cc = vW.xz / 6.5; float pxs = fwidth(cc.x) + 0.0001;
         vec2 gc = vW.xz / 2.6; float gpx = fwidth(gc.x) + 0.0001;
-        float fade = smoothstep(260.0, 30.0, vDist), cc_px = length(fwidth(vW.xz));
-        vec3 ground = vCol, rc = vec3(0.0); tH = 0.0;
+        float fade = smoothstep(260.0, 30.0, vDist); vec2 gdx = dFdx(vW.xz), gdy = dFdy(vW.xz);
+        vec3 ground = vCol, rc = vec3(0.0); tH = 0.0; gSl = vec2(0.0);
         if (rock < 0.99) {
           // ---- the ground: the detail texture at two scales, fading with distance
           vec3 gA = texture2D(uGround, vW.xz * 0.125).rgb, gB = texture2D(uGround, vW.xz * 0.029 + vec2(0.31, 0.57)).rgb;
-          float inG = smoothstep(662.0, 700.0, vW.x) * smoothstep(-90.0, -140.0, vW.z) * smoothstep(1600.0, 1500.0, vW.x) * smoothstep(-640.0, -600.0, vW.z);   // 1 in Tang-e Chogan: its colours come ready, gravel without grass in it
+          float inG = max(smoothstep(662.0, 700.0, vW.x), smoothstep(596.0, 616.0, vW.x) * smoothstep(-372.0, -392.0, vW.z)) * smoothstep(-90.0, -140.0, vW.z) * smoothstep(1600.0, 1500.0, vW.x) * smoothstep(-640.0, -600.0, vW.z);   // 1 in Tang-e Chogan: its colours come ready, gravel without grass in it
           vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28; gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.8 * inG);${STATE.complete ? ' gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.9);' : ''}   // (complete: trodden earth, no green in it)
           ground = vCol * mix(vec3(0.9), gd, 0.25 + 0.6 * fade);
-          if (inG > 0.0 && vDist < 70.0) { // the gorge's river gravel: round pale stones of 5-20 cm, two sizes, each with its own tone and its own shadow; gone once finer than a pixel
-            float gm = inG * smoothstep(0.32, 0.5, dot(vCol, vec3(0.34))); if (gm > 0.0) for (int k = 0; k < 2; k++) { float cs = k == 0 ? 0.3 : 0.115; vec2 q = (k == 0 ? mat2(0.83, 0.56, -0.56, 0.83) * vW.xz : mat2(0.39, 0.92, -0.92, 0.39) * vW.xz + 0.37) / cs, i = floor(q); float h = hash2(i + float(k) * 9.1), h2 = hash1(h * 57.3), R = 0.15 + 0.2 * h2 * h2 + 0.05 * float(k), w = 1.0 - smoothstep(0.12, 0.4, cc_px / cs); if (h > (k == 0 ? 0.4 : 0.85) || w <= 0.0) continue;
-              vec2 d = fract(q) - mix(vec2(R * 1.05), vec2(1.0 - R * 1.05), vec2(hash1(h * 23.9), hash1(h * 91.7))); float an = h * 40.0; d = mat2(cos(an), sin(an), -sin(an), cos(an)) * d; d.y *= 1.0 + 0.5 * h2; float r = length(d) / R, in1 = 1.0 - smoothstep(0.86, 1.0, r);
-              ground *= 1.0 - 0.4 * gm * w * (1.0 - in1) * (1.0 - smoothstep(1.0, 1.35, r)); ground = mix(ground, vCol * mix(vec3(0.62, 0.6, 0.58), vec3(1.22, 1.2, 1.16), hash1(h * 13.7)), in1 * gm * w * 0.85); tH += gm * w * in1 * sqrt(max(0.0, 1.0 - r * r)) * cs * R * 0.7; } }
+          vec4 gn0 = texture2D(uNoise, vW.xz * 0.045 + 0.4);
+          if (inG > 0.0) { // the gorge's river gravel and gravelled path, stone by stone (gorge/gravel-tex.js), at two sizes, so that no tile shows; its mean tone holds far off
+            float gl = dot(vCol, vec3(0.34)), gm = inG * smoothstep(0.27, 0.42, gl), bed = smoothstep(0.6, 0.72, gl); if (gm > 0.0) { mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); float z1 = 1.0 / mix(1.5, 4.2, step(0.5, bed)), z2 = 1.0 / 12.0;   // (the path: finer)
+              vec4 s1 = textureGrad(uGravel, vW.xz * z1, gdx * z1, gdy * z1), s2 = textureGrad(uGravel, R1 * vW.xz * z2, R1 * gdx * z2, R1 * gdy * z2); float big = smoothstep(0.36, 0.66, gB.g * 0.6 + gn0.r * 0.5) * bed; vec4 st = mix(s1, s2, big);
+              ground = mix(ground, vCol * mix(0.6 + 0.76 * st.r, 0.42 + 1.12 * st.r, bed) * mix(vec3(0.95, 0.98, 1.04), vec3(1.07, 1.0, 0.9), st.g), gm); gSl = gm * smoothstep(90.0, 10.0, vDist) * mix(s1.ba - 0.5, (s2.ba - 0.5) * R1, big) * 1.5; } }
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
@@ -321,11 +323,11 @@ ${STATE.complete ? `
           float dhx = dFdx(tH), dhy = dFdy(tH);
           vec3 r1 = cross(dpy, nW0), r2 = cross(nW0, dpx); float det = dot(dpx, r1);
           vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
-          vec3 nb = normalize(abs(det) * nW0 - grad * 0.9);
+          vec3 nb = normalize(normalize(abs(det) * nW0 - grad * 0.9) - vec3(gSl.x, 0.0, gSl.y));
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-19' + (STATE.complete ? 'c8' : '');
+  mat.customProgramCacheKey = () => 'bsp-terrain-20' + (STATE.complete ? 'c8' : '');
   return mat;
 }
 
