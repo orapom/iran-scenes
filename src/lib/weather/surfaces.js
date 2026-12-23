@@ -1,6 +1,6 @@
 // Weather on every surface of every scene, without editing a scene: one shared shader chunk added to each lit
 // material (MeshStandard / MeshPhysical in full; Lambert gets the colour terms) through onBeforeCompile, the scene's own
-// onBeforeCompile still running first. Materials are patched only once the weather first turns non-clear, so a clear
+// onBeforeCompile still running first. Materials are patched only once the weather first turns non-clear (their shaders made ahead: ahead.js), so a clear
 // day costs nothing. The terms:
 //  - wetness: darker colour (porous, rough materials darken most), lower roughness, puddles on flat open ground (mirror
 //    of the sky with a Fresnel edge, rain rings while it rains), runs and streaks down walls, dry under roofs;
@@ -17,6 +17,7 @@
 import { Vector4, Vector3, Matrix4, Color } from 'three';
 import { noiseTex } from '../sky/clouds.js';
 import { HMAP_GLSL } from './shelter.js';
+import { kind } from '../../warm.js';
 
 const SWAY_RE = /leaf|leaves|foliage|tree|grass|plant|reed|bush|shrub|palm|flower|canopy|crop|wheat|saffron|frond|vine|ivy|herb|weed|branch|twig|cypress|poplar|willow|pine|plane-tree|chenar|tamarisk|blade|meadow|rush/i;
 
@@ -361,17 +362,16 @@ export function makeSurfaces(shelterU) {
   const inst = (o) => o.isInstancedMesh && o.count > 1;
   // cut-out leaf cards (two-sided, alpha-tested) and two-sided small instances (grass, flowers) are plants, named or not
   const leafy = (o, m) => m.side === 2 && m.alphaTest > 0 && (inst(o) || SWAY_RE.test(m.name || '') || SWAY_RE.test(o.name || ''));
-  function patch(o, m, skip) {
-    if (seen.has(m)) return; seen.add(m);
+  // what the weather adds to material m, as object o draws it: null (nothing), or { edit(shader), tag for the program's key }
+  function specOf(o, m, skip) {
     const glow = (o.isPoints || o.isSprite) && !m.isRawShaderMaterial && m.glslVersion == null, full = !glow && lit(m), flat = !glow && !full && fogOnly(m), sea = !glow && !full && !flat && own(m);
-    if (!full && !flat && !sea && !glow) return;
+    if (!full && !flat && !sea && !glow) return null;
     const leaf = !skip && leafy(o, m), small = !skip && !leaf && smallOf(o), blade = small && m.side === 2;
     const sway = !skip && full && (o.userData?.sway ?? m.userData?.sway) !== false && (swayOf(o, m) || leaf || blade);
     const defs = [o.isPoints && 'WX_POINT', skip && 'WX_SKIP', small && 'WX_SMALL', blade && 'WX_BLADE', leaf && 'WX_LEAF', o.isInstancedMesh && 'WX_INST', m.blending === 2 && 'WX_ADD', m.blending === 5 && m.blendSrc === 201 && 'WX_PRE'].filter(Boolean);
     const vdefs = [sway && 'WX_SWAY', blade && 'WX_BLADE', small && `WX_BURY ${blade ? '0.97' : '0.3'}`].filter(Boolean);
-    const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
-    m.onBeforeCompile = function (sh, r) {
-      prev.call(this, sh, r);
+    const tag = `|wx${full ? '' : glow ? '-p' : sea ? '-o' : '-f'}|${defs}|${vdefs}`;
+    return { tag, edit(sh) {
       let f = sh.fragmentShader, v = sh.vertexShader;
       const def = (l) => l.map((d) => `#define ${d}\n`).join('');
       if (full) {
@@ -402,22 +402,35 @@ export function makeSurfaces(shelterU) {
       f = def(defs) + (f.includes('#include <common>') ? f.replace('#include <common>', '#include <common>\n' + pars) : pars + f);
       Object.assign(sh.uniforms, U);
       sh.fragmentShader = f; sh.vertexShader = v;
-    };
-    m.customProgramCacheKey = () => `${key}|wx${full ? '' : glow ? '-p' : sea ? '-o' : '-f'}|${defs}|${vdefs}`;
-    m.needsUpdate = true; count++;
+    } };
   }
+  // the additions put on `to`: the material m itself, or a stand-in for it (ahead.js; `live`: the uniforms m is drawn with now)
+  function put(to, m, spec, live) {
+    const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+    to.onBeforeCompile = function (sh, r) { const u = live?.(); if (u) sh.uniforms = u; prev.call(this, sh, r); spec.edit(sh); };
+    to.customProgramCacheKey = () => key + spec.tag;
+  }
+  function patch(m, spec) { put(m, m, spec); m.needsUpdate = true; count++; }
   // people, animals, birds and fish never turn white: by the shared libraries' group names, or `userData.noSnow = true`
   const ALIVE = /people|person|visitor|pilgrim|crowd|worshipp|bird|pigeon|flock|fish|sheep|goat|horse|camel|cattle|\bcows?\b|\bdogs?\b/i;
-  function walk(o, skip, noOwn) {
+  function walk(o, skip, noOwn, found, shown = true) {   // shown: nothing over it is hidden
+    shown = shown && o.visible;
     if (o.userData?.noShelter) return;   // the weather's own things
     skip = skip || o.userData?.noSnow === true || ALIVE.test(o.name || '');
-    if (o.material && (o.isMesh || ((o.isPoints || o.isSprite) && !noOwn)) && o.renderOrder > -5) for (const m of [].concat(o.material)) if (m && !(noOwn && own(m))) patch(o, m, skip || m.userData?.noSnow === true || !!m.userData?.uniforms?.uFill);
-    for (const c of o.children) walk(c, skip, noOwn);
+    if (o.material && (o.isMesh || ((o.isPoints || o.isSprite) && !noOwn)) && o.renderOrder > -5) for (const m of [].concat(o.material)) {
+      if (!m) continue; const j = found.get(m); if (!j && (seen.has(m) || (noOwn && own(m)))) continue;
+      if (j) { if (!j.spec) continue; const k = kind(o), at = j.kinds.get(k); if (!at) { j.kinds.set(k, { n: j.on.length, shown }); j.on.push(o); } else if (shown && !at.shown) { j.on[at.n] = o; at.shown = true; } continue; }   // (rather one that is shown)
+      seen.add(m); found.set(m, { m, on: [o], kinds: new Map([[kind(o), { n: 0, shown }]]), spec: specOf(o, m, skip || m.userData?.noSnow === true || !!m.userData?.uniforms?.uFill) });
+    }
+    for (const c of o.children) walk(c, skip, noOwn, found, shown);
   }
   return {
     U,
     get count() { return count; },
+    put, patch,
+    // the materials under `root` that the weather is to change and has not: [{ m, spec, on: objects, one for each way it is drawn }]
     // noOwn: leave the scene's own water shaders alone (a view from under the water)
-    scan(root, noOwn) { walk(root, false, noOwn); },
+    find(root, noOwn) { const found = new Map(); walk(root, false, noOwn, found); return [...found.values()].filter((j) => j.spec); },
+    scan(root, noOwn) { for (const j of this.find(root, noOwn)) patch(j.m, j.spec); },   // and changed at once: their shaders are made in the next drawing
   };
 }

@@ -87,7 +87,7 @@ export function makeShelter(renderer, { size = 512, span = 420 } = {}) {
     at.set(cx, cz); done = true;
   }
   return {
-    U, rt,
+    U, rt, mat,
     // the map's centre follows the point the view looks at (a fixed view: once); re-render when that has moved a quarter
     update(scene, center, force) {
       // the first draws may come out empty while the GPU still compiles the height shader: draw a few frames over

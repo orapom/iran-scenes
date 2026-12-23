@@ -95,7 +95,7 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
     wxb.classList.toggle('on', s.clouds !== 'fair' || w.name !== 'fair' || Object.keys(w.over).length > 0);
     wxb.title = `Weather / هوا: ${WX_PRESETS[w.name]?.[1] || w.name}${w.real ? ` (${WX_PRESETS[w.real.name]?.[1] || w.real.name})` : ''}`;
   }
-  clock.on((s, why) => { paint(s); onChange?.(s, why); });
+  clock.on((s, why) => { wxb.classList.toggle('wait', !!s.waiting); wxb.setAttribute('aria-busy', !!s.waiting); if (why === 'weather-wait') return; paint(s); onChange?.(s, why); });
   paint(clock.get());
 
   range.addEventListener('pointerdown', () => { dragging = true; if (clock._st.playing) clock.pause(); });

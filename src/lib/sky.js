@@ -45,7 +45,9 @@ export function forPlace(place, opts = {}) {
   const emit = (why) => { for (const f of subs) f(api.get(), why); for (const d of drivers) d.kick(); };
   const api = {
     place, lat, lon, country,
-    get() { const b = api.at(); return { date: st.date, minutes: st.minutes, time: fmtTime(st.minutes), playing: st.playing, speed: st.speed, clouds: st.clouds, exact: st.exact, sunAlt: b.sun.alt, moon: b.moon, night: nightOf(b.sun.alt), phase: phaseName(b.moon.phase), weather: api.weather() }; },
+    // waiting: a weather was chosen that is still being made ready (weather.js); 'weather-wait' says when that begins and ends
+    tell(why) { const g = api.get(); for (const f of subs) f(g, why); },
+    get() { const b = api.at(); return { waiting: !!st.waits?.size, date: st.date, minutes: st.minutes, time: fmtTime(st.minutes), playing: st.playing, speed: st.speed, clouds: st.clouds, exact: st.exact, sunAlt: b.sun.alt, moon: b.moon, night: nightOf(b.sun.alt), phase: phaseName(b.moon.phase), weather: api.weather() }; },
     // the weather now: { name, over, levels, base, sky, real } (real: what "real for the date" drew)
     weather() { return { over: { ...st.weather.over }, ...resolveWeather(place, st.date, st.weather, presetOf(place)) }; },
     utc() { return localToUtc(st.date, st.minutes, country); },
@@ -241,7 +243,7 @@ function makeDriver(clock, st, P) {
   Object.defineProperty(state, 'parts', { value: { stars, clouds: cl, air, sky: sMat, darkness: dk, weather: W }, enumerable: false });   // for checking by eye (?debug=1)
   const drv = {
     state, clock, heading: () => heading,
-    prepare: (o) => scan(o),   // the light of the hour in the materials of a part that has just come (before its shaders are made)
+    prepare: (o) => { scan(o); W.prepare(o); },   // the light of the hour in the materials of a part that has just come (before its shaders are made)
     kick() { P.kick(); },
     // instead of the engine's day/night ease: the palette and `night` from the clock
     colors(dt) {

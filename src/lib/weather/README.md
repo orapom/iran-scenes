@@ -137,3 +137,16 @@ Changes below.
   (all frame times there about 1.3-1.7 times their usual): +1 to +3 ms on most scenes, +3.4 on Damavand (14.2 → 17.6)
   and +3.1 on Masuleh (10.7 → 13.8); to be measured again on an idle machine (aim: about 2 ms).
 - 22 Dec 2026: first version (presets, climate, particles, shelter map, surfaces, air, lightning, picker and address).
+
+## No stop when the weather changes (23 Dec 2026)
+
+The first weather that is not clear needs another shader for every lit material. They used to be made all in one drawing: 5 to 28 s
+of a still page. Now (`ahead.js`) the scene goes on in the weather it had while they are made beside it, on stand-ins for the
+materials; then the materials are changed one or two in a frame, each drawn once into a pixel that is cleared again; then the
+weather comes in. Meanwhile the clock says `get().waiting` (event `weather-wait`) and a ring goes round the weather button.
+- Changing one's mind while it waits just changes what comes in; back to fair, nothing comes in and the shaders are kept.
+- A page that opens in a weather has it from its first picture, and so has reduced motion: there everything is made at once.
+- Parts a scene adds later get their weather the same way a moment after they appear; with `ctx.warm(part)` before they are shown.
+- A scene's `onBeforeCompile` may run once more than before, for the stand-in; it is handed the uniforms in use, so references kept
+  to `shader.uniforms` stay right. Do not count its calls, and keep `customProgramCacheKey` the same as long as the code is.
+- Check: `node tools/check-weather-stop.mjs <base url> <ids> [--walk] [--mobile] [--time 22:00] [--era complete]`.

@@ -149,7 +149,8 @@ function splashMaterial(U) {
   });
 }
 
-export function makePrecip(scene, shelterU, { phone = false } = {}) {
+// later: made only with build()
+export function makePrecip(scene, shelterU, { phone = false, later = false } = {}) {
   const half = phone ? 0.5 : 1;
   const cam = new Vector3(), res = new Vector2(1, 1);
   const mk = (n, box, kind, look, color, alpha, seedBase, splash) => {
@@ -159,17 +160,22 @@ export function makePrecip(scene, shelterU, { phone = false } = {}) {
     return { m, g, U, n };
   };
   // [count, [box m, fall height m, speed m/s], kind, [blur s, size m, min px, viewport px], colour, alpha]
-  const sys = {
-    rainNear: mk(Math.round(11000 * half), [22, 12, 8.5], 0, [0.045, 0.006, 1.1, 0], '#c4ccd6', 0.42, 11),
-    rainFar: mk(Math.round(12000 * half), [70, 30, 9], 0, [0.06, 0.02, 1.0, 9], '#b9c2cc', 0.28, 23),
-    splash: mk(Math.round(7000 * half), [22, 12, 8.5], 0, [0, 0, 0, 0], '#d6dde4', 0.5, 11, true),
-    snowNear: mk(Math.round(12000 * half), [30, 14, 1.1], 1, [0, 0.012, 1.4, 0], '#f4f6f8', 0.9, 37),
-    snowFar: mk(Math.round(16000 * half), [100, 36, 1.2], 1, [0, 0.03, 1.2, 14], '#eef1f4', 0.7, 41),
-    hail: mk(Math.round(4000 * half), [22, 16, 16], 2, [0.008, 0.0045, 1.3, 0], '#e8eef2', 0.8, 53),
-  };
-  const all = Object.values(sys);
+  const sys = {}, all = [];
+  function build() {
+    if (all.length) return;
+    Object.assign(sys, {
+      rainNear: mk(Math.round(11000 * half), [22, 12, 8.5], 0, [0.045, 0.006, 1.1, 0], '#c4ccd6', 0.42, 11),
+      rainFar: mk(Math.round(12000 * half), [70, 30, 9], 0, [0.06, 0.02, 1.0, 9], '#b9c2cc', 0.28, 23),
+      splash: mk(Math.round(7000 * half), [22, 12, 8.5], 0, [0, 0, 0, 0], '#d6dde4', 0.5, 11, true),
+      snowNear: mk(Math.round(12000 * half), [30, 14, 1.1], 1, [0, 0.012, 1.4, 0], '#f4f6f8', 0.9, 37),
+      snowFar: mk(Math.round(16000 * half), [100, 36, 1.2], 1, [0, 0.03, 1.2, 14], '#eef1f4', 0.7, 41),
+      hail: mk(Math.round(4000 * half), [22, 16, 16], 2, [0.008, 0.0045, 1.3, 0], '#e8eef2', 0.8, 53),
+    });
+    all.push(...Object.values(sys));
+  }
+  if (!later) build();
   return {
-    sys,
+    sys, build,
     // lv: the weather's levels; wind: velocity x, z in m/s; light: the scene's light level (rain is lit by the sky)
     update(camera, w, h, lv, wind, t, light) {
       cam.copy(camera.position); res.set(w, h);
