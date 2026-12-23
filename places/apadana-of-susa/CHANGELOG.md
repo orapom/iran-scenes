@@ -2,6 +2,26 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 10, after the ninth independent review
+- **What was missing:** `reviews/2026-12-23-opus-9.md`, section 0. Added: the closed thicket north and east of the hall, the carved figures on the
+  statue's base. Still missing: the pale half-round apron south of the hall, brick paving before the courts (c015), and all that pass 9 lists.
+- **Wrong and mended, about 500 BC:** the plain east of the platform had a dead-straight step 4 m high (x = 188), seen from the air as a dark
+  band: now a slope. The glazed band at the head of the corner towers was cut up by the pilasters: they now end under it and it runs round
+  the towers, on the wall and not in front of it.
+- **Changed, about 500 BC:** the statue has a wide right sleeve, a fuller hand and a longer beard, and stands on a carved base. Lanes of the
+  Royal City are trodden brown earth; courts have ovens, brushwood and jars. Paving joints are less dark, walls dirtier at the foot.
+- **Changed, today:** the Royal City excavation has a bare pale floor, more plaster and less clean brick on its walls. The bull capital is
+  cream-white. The castle has shadowed string courses, smaller and fewer scaffold holes, lighter windows and more open trees. Column bases
+  break less sharply. Grass on the slopes is browner.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 9: whole 6/6.5 today, 5.5/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the phone and the desktop, no page errors; every built area of the map clicked, errors 0; no freeze;
+  walked out by the broad passage (53 m), past the statue (6 m) and today down into the east court (43 m). GPU at 2560x1600, set view by day, busy
+  machine, least of each run: today 8.0 to 9.0 ms (live version 8.0 to 8.2), complete 6.2 to 6.3 (live 6.5 to 7.4): still above the 6 ms aim.
+  Start-up 1.6 to 1.9 s, over the 1.5 s aim. The era-switch test still fails at two spots where the grounds differ (1.8 and 2.7 m). The far shrubs were
+  thinned after the walks and phone pictures; the desktop views were looked at again.
+- **Left:** the hall's even light and orange wood; people stiff and few; residence rooms plain; friezes flat; fields blurred at their edges;
+  smooth slopes without gullies; the broken bases still too slab-like; standing column too clean; the night today without a source of light.
+
 ## 2026-12-23: pass 9, after the eighth independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-8.md`, section 0). Added: the depth of the dug-out courts and the two hollows,
   their tall growth, tilled land between the platform and the towns. Still missing: the Shavur palace, the castle's and museum's insides, the

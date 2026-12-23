@@ -17,7 +17,7 @@ export const THICKETS = [
 export function scrubAt(x, z) { if (x < -200 || x > 300 || z < -200 || z > 430) return 0; let d = 0; for (const [P, q] of THICKETS) if (q > d && inside(P, x, z)) d = q; return d; }
 /** the shrubs as a list for the grove */
 export function shrubs() {
-  const L = []; for (let k = 0; k < 16000 && L.length < 3600; k++) { const x = -200 + hash(k, 1, 77) * 500, z = -200 + hash(k, 2, 77) * 630, d = scrubAt(x, z); if (hash(k, 3, 77) < d * (0.35 + 0.9 * hash(Math.floor(x / 9), Math.floor(z / 9), 78))) L.push({ kind: 'scrub', x, z, s: (0.55 + hash(k, 4, 77) ** 1.6 * 1.05) * (Math.hypot(x - 99, z + 61) < 46 ? 0.62 : 1) }); } return L;
+  const L = []; for (let k = 0; k < 18500 && L.length < 4200; k++) { const x = -200 + hash(k, 1, 77) * 500, z = -200 + hash(k, 2, 77) * 630, d = scrubAt(x, z); if (hash(k, 3, 77) < d * (0.62 + 0.7 * hash(Math.floor(x / 9), Math.floor(z / 9), 78))) L.push({ kind: 'scrub', x, z, s: (0.42 + hash(k, 4, 77) ** 1.8 * 1.15) * (Math.hypot(x - 99, z + 61) < 46 ? 0.62 : 1) }); } return L;
 }
 let T = null;
 function blades() { if (T) return T; const N = 128, D = new Uint8Array(N * N * 4); for (let k = 0; k < N * N; k++) { D[k * 4] = 140; D[k * 4 + 1] = 140; D[k * 4 + 2] = 100; }

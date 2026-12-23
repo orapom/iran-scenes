@@ -20,13 +20,13 @@ export const TEX = {
       return [r0 + (q + (sh ? 28 : 4) - r0) * g, g0 + (q - (sh ? 26 : 4) - g0) * g, b0 + (q - (sh ? 52 : 16) - b0) * g, a[k] * 10 + b[k] * 2 + h * 2.4, 0.97]; }, 0.9); }),
   // low winter green: grass and weeds between bare patches, seen from a little way off
   weed: () => once('weed', () => { const N = 512, a = noise(N, 9, 5, 31), b = noise(N, 128, 2, 32), s = straws(N, 9000, 33, 9);
-    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 70 + (b[k] - 0.5) * 60 + s[k] * 46; return [146 + t * 1.1, 140 + t, 96 + t * 0.7, a[k] * 6 + b[k] * 5 + s[k] * 3, 0.95]; }, 1.0); }),
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 70 + (b[k] - 0.5) * 60 + s[k] * 46; return [150 + t * 1.25, 138 + t * 1.1, 102 + t * 0.85, a[k] * 6 + b[k] * 5 + s[k] * 3, 0.95]; }, 1.0); }),
   // baked brick in courses, 33 x 8 cm, laid by the mission in the castle and by Darius's builders in faces
   brick: () => once('brick', () => bricks(1024, 512, 8, 16, 41, [206, 180, 156], 24)),
   // square baked paving bricks, 36 cm
   paving: () => once('paving', () => { const N = 1024, n = 8, a = noise(N, 8, 5, 51), b = noise(N, 128, 2, 52), S = N / n;
     return maps(N, N, (k, x, y) => { const i = Math.floor(x / S), j = Math.floor(y / S), u = x % S, v = y % S, e = Math.min(u, v, S - 1 - u, S - 1 - v), w = 1.5 + a[k] * 3, m = Math.min(1, Math.max(0, (e - w) / 3)), q = (hash(i, j, 5) - 0.5) * 15, t = (a[k] - 0.5) * 46 + (b[k] - 0.5) * 22 + q;
-      return [(192 + t) * m + 138 * (1 - m), (158 + t * 0.95) * m + 118 * (1 - m), (120 + t * 0.85) * m + 94 * (1 - m), m * 4 + a[k] * 5 + hash(i, j, 9) * 1.2 + b[k], 0.9 - m * 0.12]; }, 0.8); }),
+      return [(192 + t) * m + 160 * (1 - m), (158 + t * 0.95) * m + 134 * (1 - m), (120 + t * 0.85) * m + 104 * (1 - m), m * 4 + a[k] * 5 + hash(i, j, 9) * 1.2 + b[k], 0.9 - m * 0.12]; }, 0.8); }),
   // the grey-white limestone of the columns: warm crust, dark veins, tooled face (refs c038, c044, c131)
   limestone: () => once('limestone', () => { const N = 512, a = noise(N, 5, 6, 61), b = noise(N, 100, 3, 62), c = noise(N, 7, 5, 63), p = dots(N, 500, 1, 4, 64);
     return maps(N, N, (k) => { const v = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (a[k] > 0.60 ? 0.6 : 0.03), t = (a[k] - 0.5) * 52 + (b[k] - 0.5) * 18 - v * 22 - p.H[k] * 12; return [208 + t, 200 + t, 182 + t * 0.97, a[k] * 5 + b[k] * 2 - v * 2.4 - p.H[k] * 2, 0.82]; }, 0.7); }),
@@ -81,7 +81,7 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
   #endif
   #ifdef FACE
   // brickwork where the mud plaster has fallen off the faces; plaster on top and in patches
-  if (abs(N.y) < .45) { vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float m = smoothstep(.30, .42, texture2D(uC, u * .047 + .13).r * .8 + texture2D(uN, u * .21).a * .3 - .32); c = mix(c, c2, m); n = mix(n, n2, m); }
+  if (abs(N.y) < .45) { vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float m = smoothstep(.30, .42, texture2D(uC, u * .047 + .13).r * .8 + texture2D(uN, u * .21).a * .3 - FACE); c = mix(c, c2, m); n = mix(n, n2, m); }
   #elif defined(TWO)
   vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); c2 = mix(c2, texture2D(uC2, p * .21 + .4), smoothstep(10., 60., length(vWp - cameraPosition)) * .7); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * .35 + (mid - .86) * 1.2); c = mix(c, c2, m); n = mix(n, n2, m);
   #endif
@@ -90,7 +90,7 @@ void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
 /** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
 export function surf(u, o) {
   const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
-  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: 1 } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}) };
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}), ...(o.face ? { FACE: o.face === true ? '.32' : o.face.toFixed(2) } : {}), ...(o.flute ? { FLUTE: 1 } : {}), ...(o.streak ? { STREAK: 1 } : {}), ...(o.tex === 'brick' || o.tex === 'paving' ? { COURSED: 1 } : {}), ...(o.putlog ? { PUTLOG: 1 } : {}) };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (o.flute ? 'varying vec3 vLp; varying vec3 vAx;\n' : '') + (T2 && !o.face ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -123,7 +123,7 @@ export function surf(u, o) {
       vec2 sq = a.y > .6 ? vWp.xz * .043 : vec2(vWp.x + vWp.z, vWp.y * 1.7) * .043; float st = texture2D(uN, sq).a * .5 + texture2D(uC, sq * .37 + .2).g * .9 - .75;
       diffuseColor.rgb *= gC.rgb * (1. + st * uStain * 2.); gAO = gN.a;
       #ifdef STREAK
-      if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.05, .08, .12) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
+      if (a.y < .5) { float hz = vWp.x * a.z + vWp.z * a.x; float r1 = texture2D(uC, vec2(hz * .11, vWp.y * .006)).g + texture2D(uC, vec2(hz * .037 + .3, vWp.y * .011)).r * .7; float foot = 1. - smoothstep(.9, 3.2, vWp.y + r1 * .8); diffuseColor.rgb *= 1. - .34 * smoothstep(1.42, 1.62, r1) - vec3(.09, .13, .18) * foot; float lift = abs(fract(vWp.y / 1.32 + .5) - .5); diffuseColor.rgb *= 1. - .05 * (1. - smoothstep(.0, .035, lift)); }
       #endif
       #ifdef PUTLOG
       if (a.y < .5) { float hz = a.x > a.z ? vWp.z : vWp.x; float pt = texture2D(uC, vec2(hz * .021, vWp.y * .034) + .31, 3.).g, pq = texture2D(uN, vec2(hz * .06, vWp.y * .11), 2.).a; diffuseColor.rgb *= mix(vec3(.90, .87, .85), vec3(1.10, 1.08, 1.04), smoothstep(.54, .68, pt * .8 + (pq - .85) * .9 + .06)); }

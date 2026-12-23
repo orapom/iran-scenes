@@ -31,6 +31,7 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | columns, bull capitals, statue | `column.js`, `sculpt.js`, `sculpt/` | sculpted as distance fields by `sculpt/*.py` |
 | walls, roofs, floors, friezes | `palace.js`, `indoor.js` | from the plan; daylight and lamplight walked through the doors |
 | platform and causeway | `terrace.js` | from the outline in `plan.js` |
+| carved base of the statue | `statuebase.js` | kneeling peoples on town ovals, the Nile gods binding the plants; simplified |
 | gate and statue | `gate.js` | hall 21 × 21 m, four columns, niches |
 | throne and canopy | `throne.js` | after the audience reliefs of Persepolis |
 | goods of the stores | `stores.js` | code, inferred |
@@ -69,7 +70,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - the platform's exact outline, its buttresses and parapet, and the look of the causeway;
 - where each frieze hung (only the lions were found at the foot of a wall, on the north side of the east court);
 - the second statue of Darius, and the head and crown of both (the one found has no head);
-- the statue's inscriptions exist, but are left out: its base and robe are plain here;
+- the statue's inscriptions exist, but are left out: robe, ovals and labels are blank here, and the peoples on the base are simplified,
+  without their own dress;
 - where the throne stood, all furniture, carpets, hangings and braziers (shapes after reliefs and finds);
 - daylight in the great hall, which is a little stronger than the doors alone would give;
 - the houses of the Royal City, the hamlets and planting; the height of the citadel's wall;
@@ -78,7 +80,7 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 - the forms of the Royal City's east gate and southern keep (only their places are on the plan), the ways, gardens and open ground;
 - the plans of the houses, each made up in the manner of mud-brick courtyard houses;
 - the door leaves, the painted bands and panels, the niches and vessels of the rooms;
-- the things in the city's lanes, the plain wool dress of its people, and who stood where.
+- the things in the city's lanes and courts (ovens, brushwood, jars), the plain wool dress of its people, and who stood where.
 
 ## Known gaps
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.

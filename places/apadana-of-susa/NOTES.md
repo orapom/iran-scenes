@@ -49,6 +49,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 |---|---|---|
 | Gate | 28 × 40 m; hall 21 × 21 m, four columns 12-13 m | WH file |
 | Statue | body 2.36 m, headless, on a base 0.51 m high; inner face, south of the passage | WH file |
+| <a id="statue-base"></a>Statue's base | twelve subject peoples along each long side, 24 in all; on front and back two Nile gods binding the lotus and papyrus of the two Egypts | livius.org, Wikipedia (SOURCES.md); posture, ovals and sizes from general knowledge of such bases, not measured |
 | Outer gate | 24 × 24 m, two porticoes with two columns each | WH file |
 
 <a id="terrace"></a>

@@ -119,3 +119,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T10:35,0b430f1,8,after,platform-and-city,complete,5.5,5.5,65,claude-opus-5-6,new,code,0,one-coloured clean houses and empty blurred ground round the platform
 2026-12-23T10:35,0b430f1,8,after,furniture,complete,6,6,70,claude-opus-5-6,new,code,0,flat mustard gilding and nothing round the throne
 2026-12-23T10:35,0b430f1,8,after,people,complete,6,6.5,70,claude-opus-5-6,new,code,0,stiff bell robes and one pose
+2026-12-23T11:50,6da84d1,9,after,whole,today,6,6.5,85,claude-opus-5-6,new,code,0,single round bushes on bare sand where a closed thicket grows
+2026-12-23T11:50,6da84d1,9,after,remains,today,6,6.5,85,claude-opus-5-6,new,code,0,broken bases are flat slabs with sharp wedges; courts too shallow
+2026-12-23T11:50,6da84d1,9,after,bull-capital,today,5.5,6,90,claude-opus-5-6,new,code,0,surviving head reads as a blunt block; stone too brown
+2026-12-23T11:50,6da84d1,9,after,castle,today,6,6.5,70,claude-opus-5-6,new,code,0,large black window slots and holes; brick courses hardly show
+2026-12-23T11:50,6da84d1,9,after,land-and-town,today,5.5,6,75,claude-opus-5-6,new,code,0,grass is a smooth green carpet; slopes lack gullies
+2026-12-23T11:50,6da84d1,9,after,royal-city-dig,today,5,5.5,70,claude-opus-5-6,new,code,0,green clumps in a visible grid on a floor that is bare in reality
+2026-12-23T11:50,6da84d1,9,after,whole,complete,5.5,6,80,claude-opus-5-6,new,code,0,large blank walls and one ruled paving grid
+2026-12-23T11:50,6da84d1,9,after,apadana-outside,complete,6,6,95,claude-opus-5-6,new,code,0,blank tower and back wall without coursing or wear
+2026-12-23T11:50,6da84d1,9,after,apadana-hall,complete,6,6.5,90,claude-opus-5-6,new,code,0,capitals soft and grainy; orange wood and even light
+2026-12-23T11:50,6da84d1,9,after,residence,complete,5.5,6,85,claude-opus-5-6,new,code,0,bare rooms with flat walls and a plastic red floor
+2026-12-23T11:50,6da84d1,9,after,friezes,complete,5.5,6.5,85,claude-opus-5-6,new,code,0,read as printed strips without relief or glaze
+2026-12-23T11:50,6da84d1,9,after,gate-and-statue,complete,5,5.5,80,claude-opus-5-6,new,code,0,crude face and stump hand; plain box base
+2026-12-23T11:50,6da84d1,9,after,platform-and-city,complete,5,5.5,65,claude-opus-5-6,new,code,0,blurred fields and clean box houses of one colour
+2026-12-23T11:50,6da84d1,9,after,furniture,complete,5.5,6,75,claude-opus-5-6,new,code,0,flat even colour without gold shine or cloth weight
+2026-12-23T11:50,6da84d1,9,after,people,complete,5.5,6,65,claude-opus-5-6,new,code,0,stiff single standing figures in much the same pose

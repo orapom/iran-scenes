@@ -15,7 +15,8 @@ export function bedAt(x, z) {
   if (x > 258 && x < 292 && z > 150 && z < 192) return 0;   // the trodden earth round the outer gate
   if (Math.abs(x) < 29 && Math.abs(z) < 29) lim = 0.47; else if (x > -105 && x < 104 && z > -55 && z < 205) lim = 0.545; if (z > 45 && z < 66 && x > 18) lim = 0.7;
   for (const [a, b, c, e] of [COURTS.west, COURTS.middle]) if (x > a && x < c && z > b && z < e) lim = 0.30; const [a, b, c, e] = COURTS.east; if (x > a && x < c && z > b && z < e) lim = 0.63;
-  lim -= 0.17 * scrubAt(x, z);   // closed growth between the shrubs of the thickets
+  if (x > 280 && x < 414 && z > 107 && z < 231) lim = 0.68;   // a few weeds on the bare floor of the Royal City excavation
+  lim -= 0.20 * scrubAt(x, z);   // closed growth between the shrubs of the thickets
   return step(lim - 0.03, lim + 0.08, n);
 }
 /** lit from above on both sides: the cards of a plant are not a wall with a dark back */
@@ -26,7 +27,7 @@ export function brush() {
   if (T) return T; const N = 256, D = new Uint8Array(N * N * 4); for (let k = 0; k < N * N; k++) { D[k * 4] = 140; D[k * 4 + 1] = 136; D[k * 4 + 2] = 108; }
   const dot = (x, y, r, c, v) => { for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) { if (i < 0 || j < 0 || i >= N || j >= N || (i - x) ** 2 + (j - y) ** 2 > r * r) continue; const k = (j * N + i) * 4; D[k] = Math.min(255, c[0] * v); D[k + 1] = Math.min(255, c[1] * v); D[k + 2] = Math.min(255, c[2] * v); D[k + 3] = 255; } };
   const GREEN = [122, 134, 94], GREY = [160, 162, 142], DRY = [186, 164, 134], STEM = [158, 142, 118], WHITE = [226, 224, 208];
-  for (let b = 0; b < 84; b++) { const r = (m) => hash(b, m, 81), x0 = 24 + r(1) * 208, lean = (x0 - 128) / 128 * 40 * r(2) + (r(3) - 0.5) * 46, h = (70 + r(4) * 170) * (1 - 0.45 * ((x0 - 128) / 118) ** 2), dry = r(5) < 0.38, leaf = dry ? DRY : r(6) < 0.35 ? GREY : GREEN; for (let y = 0; y < h; y += 1) { const t = y / h, x = x0 + lean * t * t + Math.sin(y * 0.06 + b) * 2, v = 0.55 + 0.5 * t; dot(x, y, 1.0, STEM, v); if (y > 6 && hash(b, y | 0, 82) < (dry ? 0.15 : 0.28)) { const s = hash(b, y | 0, 83) - 0.5; dot(x + s * 18, y + 2 + Math.abs(s) * 8, 1.6 + 2.4 * hash(b, y | 0, 84), leaf, v * (0.8 + 0.4 * hash(b, y | 0, 85))); } } const tx = x0 + lean, um = r(7); if (um < 0.12) for (let k = 0; k < 14; k++) dot(tx + (hash(b, k, 86) - 0.5) * 22, h + (hash(b, k, 87) - 0.5) * 6, 2, WHITE, 1); else if (dry) for (let k = 0; k < 5; k++) dot(tx + (hash(b, k, 88) - 0.5) * 9, h - k * 5, 3, DRY, 0.8); }
+  for (let b = 0; b < 84; b++) { const r = (m) => hash(b, m, 81), x0 = 24 + r(1) * 208, lean = (x0 - 128) / 128 * 40 * r(2) + (r(3) - 0.5) * 46, h = (70 + r(4) * 170) * (1 - 0.45 * ((x0 - 128) / 118) ** 2), dry = r(5) < 0.38, leaf = dry ? DRY : r(6) < 0.35 ? GREY : GREEN; for (let y = 0; y < h; y += 1) { const t = y / h, x = x0 + lean * t * t + Math.sin(y * 0.06 + b) * 2, v = 0.55 + 0.5 * t; dot(x, y, 1.0, STEM, v); if (y > 8 + r(9) * 46 && hash(b, y | 0, 82) < (dry ? 0.15 : 0.28)) { const s = hash(b, y | 0, 83) - 0.5; dot(x + s * 18, y + 2 + Math.abs(s) * 8, 1.6 + 2.4 * hash(b, y | 0, 84), leaf, v * (0.8 + 0.4 * hash(b, y | 0, 85))); } } const tx = x0 + lean, um = r(7); if (um < 0.12) for (let k = 0; k < 14; k++) dot(tx + (hash(b, k, 86) - 0.5) * 22, h + (hash(b, k, 87) - 0.5) * 6, 2, WHITE, 1); else if (dry) for (let k = 0; k < 5; k++) dot(tx + (hash(b, k, 88) - 0.5) * 9, h - k * 5, 3, DRY, 0.8); }
   T = new DataTexture(D, N, N); T.colorSpace = SRGBColorSpace; T.generateMipmaps = true; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.anisotropy = 4; T.wrapS = RepeatWrapping; T.needsUpdate = true; return T;
 }
 /** free(x, z): true where nothing may grow (tracks) */

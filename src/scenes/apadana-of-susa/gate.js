@@ -8,6 +8,7 @@ import { darius, join, part } from './sculpt.js';
 import { squareBase } from './column.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
+import { build as statueBase } from './statuebase.js';
 export const meta = { id: 'apadana-of-susa/gate', name: { fa: 'دروازهٔ داریوش و پیکرهٔ او', en: 'Gate of Darius and his statue' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 28, d: 40, h: 16 }, sources: ['NOTES.md#gate'], budget: { tris: 90000 } };
 const flute = (a) => 1 - 0.045 * (1 - Math.abs(Math.cos(a * 18)) ** 0.7);
 function post(H, r) { const g = new Geo(); g.tint(1, 1, 1); g.taper(-1.15, 0, -1.15, 1.15, 0.35, 1.15, 0.02); g.lathe(0, 0, [[0.95 * r / 0.6, 0.35], [1.0 * r / 0.6, 0.5], [0.95 * r / 0.6, 0.66], [r, 0.74]], 32); const pr = []; for (let k = 0; k <= 6; k++) pr.push([r * (1 - 0.1 * k / 6), 0.72 + (H - 2.32) * k / 6]); g.lathe(0, 0, pr, 108, flute); const y = H - 1.62; g.lathe(0, 0, [[r * 0.9, y], [r * 1.05, y + 0.1], [r * 0.95, y + 0.2], [r * 1.25, y + 0.62], [r * 1.3, y + 0.7]], 32); g.box(-r * 1.9, y + 0.7, -0.42, r * 1.9, y + 1.15, 0.42, ''); g.box(-r * 2.5, y + 1.15, -0.42, r * 2.5, y + 1.64, 0.42, ''); return g; }
@@ -20,8 +21,8 @@ export function build(env) {
   // tall niches in the gate hall's walls, framed by a double step
   n.tint(1, 1, 1); for (const s of [-1, 1]) for (const a of [-8, -4.6, 4.6, 8]) { const z = GATE.z + s * 10.6; for (const [q, d] of [[1.0, 0.10], [0.72, 0.05]]) { const z0 = s > 0 ? z - d : z, z1 = s > 0 ? z : z + d; n.box(GATE.x + a - q - 0.16, 1.1, z0, GATE.x + a - q, 7.6, z1, ''); n.box(GATE.x + a + q, 1.1, z0, GATE.x + a + q + 0.16, 7.6, z1, ''); n.box(GATE.x + a - q - 0.16, 7.6, z0, GATE.x + a + q + 0.16, 7.8, z1, ''); } }
   const mw = new Mesh(w.build(), surf(env.u, { tex: 'wood', tile: [1.6, 0.8], color: 0xffe2c4 })), mn = new Mesh(n.build(), surf(env.u, { tex: 'plaster', tile: [2, 2], color: 0xf4e8d2 })); mw.castShadow = true; for (const m of [mw, mn]) { m.receiveShadow = true; m.userData.noCollide = true; G.add(m); }
-  // the statues: on the palace side of the passage, facing the palace; grey-green stone, on inscribed bases (left plain here)
-  const g = join([darius(0)]), sm = surf(env.u, { tex: 'limestone', tile: [1.2, 1.2], tri: true, ao: true, color: 0xa3a79c, stain: 0.1, rough: 0.7, bump: 0.35 }), b = new Geo(); b.tint(1, 1, 1);
-  for (const s of [-1, 1]) { const x = 156.6, z = GATE.z + s * 4.4, m = new Mesh(g, sm); m.position.set(x, 0.53, z); m.rotation.y = -Math.PI / 2; m.castShadow = m.receiveShadow = true; m.name = 'darius'; G.add(m); b.taper(x - 0.92, 0, z - 0.55, x + 0.55, 0.53, z + 0.55, 0.0); }
-  const bm = new Mesh(b.build(), surf(env.u, { tex: 'limestone', tile: [1.2, 1.2], tri: true, color: 0xa3a79c, rough: 0.7 })); bm.castShadow = bm.receiveShadow = true; G.add(bm); return G;
+  // the statues: on the palace side of the passage, facing the palace; grey-green stone, on carved bases (statuebase.js)
+  const g = join([darius(0)]), sm = surf(env.u, { tex: 'limestone', tile: [1.2, 1.2], tri: true, ao: true, color: 0xa3a79c, stain: 0.1, rough: 0.7, bump: 0.35 });
+  for (const s of [-1, 1]) { const x = 156.6, z = GATE.z + s * 4.4, m = new Mesh(g, sm); m.position.set(x, 0.53, z); m.rotation.y = -Math.PI / 2; m.castShadow = m.receiveShadow = true; m.name = 'darius'; G.add(m); const q = statueBase(env); q.position.set(x - 0.185, 0, z); G.add(q); }
+  return G;
 }

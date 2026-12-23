@@ -171,6 +171,8 @@ image URL column. Elevation data, plans and published reconstructions are listed
 |---|---|---|
 | World Heritage nomination file 1455 | https://whc.unesco.org/uploads/nominations/1455.pdf | plans, sizes, materials, state of the remains (pp. 37-54, 90, 143, 155-162, 309, 546) |
 | Livius: palace, apadana, great gate | https://www.livius.org/articles/place/susa/ | photos and descriptions of the parts |
+| livius.org, Susa, Statue of Darius | https://www.livius.org/articles/place/susa/susa-photos/susa-statue-of-darius/ | the figures on the statue's base (used through a search summary, 23 Dec 2026) |
+| Wikipedia, Egyptian statue of Darius I | https://en.wikipedia.org/wiki/Egyptian_statue_of_Darius_I | the same |
 | achaemenica.org, Susa | https://achaemenica.org/articles/susa | overview of the palace and gate |
 | Wikipedia, Palace of Darius in Susa | https://en.wikipedia.org/wiki/Palace_of_Darius_in_Susa | overview |
 | OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/378357186 | footprints, roads, river |
