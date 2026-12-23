@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirty-ninth pass, shops of three layouts, layered plaster, light in the 1920s bath
+- **Added (era 1920s):** `beams.js`: shafts of daylight under the glass eyes of the bath's domes and thin steam in its hot hall; its vaults are brighter round each eye and dim in the corners. The inside of the bath is INFERRED as before.
+- **Changed:** each trade's goods come in three layouts instead of two, one of them the other way round; people in the lanes are spread evenly and keep about 0.9 m apart; on the walls of the metal-roofed lanes lost lime lies in clusters with a shaded upper and a lit lower lip, and patches of newer gypsum, in place of like brown blots (`ava-6`, `negah-4`, by eye).
+- **Reviewed by:** answers findings 1 (spacing), 2 (in part), 4 (in part) and 10 (bath) of the scoring of pass 37 (`reviews/2026-12-23-opus-scores-pass-37.md`); checked by the builder. The faults of the figures themselves (hair, sleeves, wrists, faces) are in the shared library and were reported to the coordinator. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a busy machine, best of three rounds, this pass / pass 38: opening view 5.6 / 5.6 ms, cross lane 6.1 / 6.7, long petal-floored lane 6.8 / 6.9, shoe lane 5.4 / 5.5, bath 3.1 / 2.8; up to 40 more draw calls in the lanes. Two lanes are still over the 6 ms budget. Walking test: 376 of 657 shops can be entered (was 380).
+- **Left:** the monument is too small (two photos give about 19 to 20 m, it stands 14 m high); riders and moving traffic; bottles and tins as full as in `ava-1`; empty rooms of Berlian and the seminary; the plaster of the vaulted lanes and the square.
+
 ## 2026-12-23: thirty-eighth pass, the vaulted crossing
 - **Added:** `crossing.js`: the vaulted crossing of `negah-5` and `negah-6`, which was missing altogether: five-sided room under one folded web with two light openings, the cross wall with torn paper and a stone step, a narrow and a broad blind arch, the next lane leaving at an angle; on the site map. Its place in the bazaar is INFERRED (NOTES.md#crossing): the bend of the Shah Hamzeh lane, which was bent a little more to fit.
 - **Changed:** the mouldings above and below the glass strip of the bazaar's front are blue and double (`negah-2`), not grey; the net in the Shohada mosque's windows is thinner.

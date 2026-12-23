@@ -77,7 +77,7 @@ export class Bufs {
   meshes(M, group, { shadow = true, tile = 0 } = {}) {   // tile: big buffers are cut into squares of so many metres, so that what is out of sight is not drawn
     for (const [k, b] of Object.entries(this.b)) {
       if (!b.count) continue; if (M[k].userData.hole) b.hole = true;
-      for (const geo of tile && b.i.length > 24000 ? tiles(b, tile) : [b.geometry()]) { const m = new Mesh(geo, M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (k === 'shade' || k === 'slab' || k === 'wet') m.userData.noCollide = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m); }
+      for (const geo of tile && b.i.length > 24000 ? tiles(b, tile) : [b.geometry()]) { const m = new Mesh(geo, M[k]); m.name = k; m.castShadow = shadow && !M[k].userData.noShadow; m.receiveShadow = true; if (k === 'shade' || k === 'slab' || k === 'wet' || k === 'beam' || k === 'steam') m.userData.noCollide = true; if (M[k].userData.depth) m.customDepthMaterial = M[k].userData.depth; group.add(m); }
     }
     return group;
   }

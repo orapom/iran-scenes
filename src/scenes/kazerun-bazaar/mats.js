@@ -113,6 +113,7 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
   T.wet = plain((u, v) => { const x = u - 0.5, y = v - 0.5, a = Math.atan2(y, x), q = Math.hypot(x, y) * 2 / (0.72 + 0.14 * Math.sin(a * 2 + 1) + 0.09 * Math.sin(a * 5) + 0.05 * Math.sin(a * 11 + 2)); return smooth(1, 0.72, q); });   // a puddle's outline
   T.slab = plain((u, v) => { const e = (t, w) => smooth(0, w, Math.min(t, 1 - t)); return 1 - 0.8 * e(u, 0.27) * e(v, 0.14); });   // the dark under a car: even below it, soft at the edge
   yield; T.spot = plain((u, v) => { const q = Math.hypot(u - 0.5, v - 0.5) * 2; return 1 - 0.62 * smooth(1, 0.45, q); });
+  T.puff = plain((u, v) => { const q = Math.hypot(u - 0.5, v - 0.5) * 2; return smooth(1, 0.1, q) * (0.55 + 0.45 * at(F8, u, v)); });
   yield; T.fall = plain((u, v) => smooth(0, 0.3, u) * smooth(1, 0.7, u) * smooth(1, 0, v) * smooth(0, 0.04, v));
   return SHEETS = T;
 }
@@ -128,8 +129,11 @@ const EXTRA = {
     diffuseColor.rgb *= 1.0 - 0.26 * w1.r * smoothstep(0.57, 0.68, w2.g);
     float foot = smoothstep(1.15, 0.05, vWy + (w1.g - 0.5) * 1.5) , damp = smoothstep(0.32, 0.0, vWy + (w1.b - 0.5) * 0.4); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), foot * 0.75) * (1.0 - 0.35 * damp); }`,
   soot: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.17 + 0.7).rgb, w4 = texture2D(tWear, vMapUv * vec2(1.7, 0.13)).rgb;
-    float flake = smoothstep(0.605, 0.625, w2.g + (w1.g - 0.5) * 0.2), rim = flake * (1.0 - smoothstep(0.625, 0.66, w2.g + (w1.g - 0.5) * 0.2));   // the lime gone, the mud plaster showing
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.47, 0.4, 0.325) * (0.72 + 0.55 * w1.g), flake * 0.75) * (1.0 - 0.25 * rim);
+    // the lime gone, the mud plaster showing: in clusters, not everywhere; its upper lip throws a shadow, the lower one catches light, a thin skin of old lime round it; elsewhere patches of newer gypsum
+    vec3 wf = texture2D(tWear, vMapUv * 6.7).rgb; float bare = 0.605 + 0.075 * smoothstep(0.62, 0.42, w3.g), jag = (w1.g - 0.5) * 0.2 + (wf.g - 0.5) * 0.045, d0 = w2.g + jag, d1 = texture2D(tWear, (vMapUv + vec2(0.0, 0.007)) * 0.31 + 0.2).g + jag;
+    float flake = smoothstep(bare, bare + 0.008, d0), skin = smoothstep(bare - 0.022, bare - 0.016, d0) * (1.0 - flake), lip = clamp((d0 - d1) * 90.0, -1.0, 1.0) * flake * (1.0 - smoothstep(bare + 0.008, bare + 0.03, d0)), mend = smoothstep(0.6, 0.612, w2.b + (w1.b - 0.5) * 0.1) * (1.0 - flake);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.9, 0.87, 0.82), skin); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.585, 0.55) * (0.94 + 0.1 * wf.b), mend * 0.45);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.45, 0.385, 0.31) * (0.62 + 0.45 * w1.g + 0.4 * (wf.g - 0.3)), flake * 0.82) * (1.0 - 0.38 * max(lip, 0.0) + 0.22 * max(-lip, 0.0)) * (0.985 + 0.05 * (wf.b - 0.5));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.45, 0.43) * (0.8 + 0.4 * w1.g), smoothstep(0.66, 0.68, w3.g) * 0.55);
     float hand = smoothstep(0.5, 0.95, vWy) * smoothstep(1.95, 1.35, vWy + (w1.b - 0.5) * 0.5), foot = smoothstep(1.2, 0.05, vWy + (w1.g - 0.5) * 1.5), high = smoothstep(2.6, 4.4, vWy + (w3.b - 0.5) * 2.2);
     diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.53, 0.45), min(1.0, foot * 0.8 + hand * (0.3 + 0.45 * w1.b))) * mix(vec3(1.0), vec3(0.68, 0.64, 0.6), high * 0.8);   // greasy at the height of hands, wet dirt at the foot, soot below the roof
@@ -191,6 +195,7 @@ export function* matsBySteps(ctx) {
     wet: patch(new MeshStandardMaterial({ alphaMap: T.wet, vertexColors: true, transparent: true, opacity: 0.74, depthWrite: false, roughness: 0.09, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })),   // water on a floor: darkens it, shines at a low angle
     slab: new MeshBasicMaterial({ map: T.slab, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     shade: new MeshBasicMaterial({ map: T.spot, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // the soft dark under things that stand on the ground
+    beam: new MeshBasicMaterial({ map: T.fall, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, fog: false }), steam: new MeshBasicMaterial({ map: T.puff, vertexColors: true, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide, fog: false }),   // light in dust and steam (beams.js)
     spill: new MeshBasicMaterial({ map: T.fall, color: '#000', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),   // shop light on the paving at night
     leaf: lam(null, { side: DoubleSide }), spray: lam(T.spray, { side: DoubleSide, alphaTest: 0.4 }), body: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.12, shadowSide: DoubleSide })), glass: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 1 })),   // spray: twigs of leaves; body: car paint
     glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
@@ -201,7 +206,7 @@ export function* matsBySteps(ctx) {
   }
   M.sill = M.stone; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
-  for (const k of ['glass', 'glow', 'tube', 'terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'slab', 'wet', 'spill']) M[k].userData.noShadow = true;
+  for (const k of ['glass', 'glow', 'tube', 'terrazzo', 'petal', 'scallop', 'octa', 'pave', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'slab', 'wet', 'spill', 'beam', 'steam']) M[k].userData.noShadow = true;
   const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; M.glass.envMap = env; M.wet.envMap = env; M.body.envMap = env; M.body.envMapIntensity = 0.5; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }

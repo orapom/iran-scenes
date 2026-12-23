@@ -41,7 +41,7 @@ export function folk(ctx, shops, old, camera) {
   const seats = [], r = rng(old ? 31 : 30), mix = old ? OLD : TODAY, walk = [], still = [], W = [], yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   for (const l of LANES) {
     const q = l.path, n = Math.round(q.len / 4.6);
-    for (let i = 0; i < n; i++) { const s = 1 + r() * (q.len - 2), dir = r() < 0.5 ? 1 : -1, t = dir * (0.3 + r() * (l.w / 2 - 1.15)), p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); }
+    for (let i = 0; i < n; i++) { const s = 1 + (i + 0.1 + r() * 0.8) / n * (q.len - 2), dir = r() < 0.5 ? 1 : -1, t = dir * (0.3 + r() * (l.w / 2 - 1.15)), p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); }
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
@@ -82,7 +82,7 @@ export function folk(ctx, shops, old, camera) {
     update(t, dt, cam) {
       const people = A.people; tick++; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
         const p = people[i], w = W[i]; if (!w) continue;
-        if (i % 8 === tick % 8) { w.px = w.pz = 0; for (const L of [people, B.people]) for (const o2 of L) { const ax = p.x - o2.x, az = p.z - o2.z, a = ax * ax + az * az; if (o2 !== p && a < 0.5 && a > 1e-6) { const l = Math.sqrt(a); w.px += ax / l * (0.75 - l); w.pz += az / l * (0.75 - l); } } }   // nobody walks through another
+        if (i % 8 === tick % 8) { w.px = w.pz = 0; for (const L of [people, B.people]) for (const o2 of L) { const ax = p.x - o2.x, az = p.z - o2.z, a = ax * ax + az * az; if (o2 !== p && a < 0.85 && a > 1e-6) { const l = Math.sqrt(a); w.px += ax / l * (0.93 - l); w.pz += az / l * (0.93 - l); } } }   // nobody walks through another
         if (w.px || w.pz) { const e = Math.min(1, dt * 2.2); p.x += w.px * e; p.z += w.pz * e; } const ex = p.x - cam.x, ez = p.z - cam.z, near = Math.hypot(ex, ez); if (near < 1.1 && cam.y < 3) { const k = (1.1 - near) * Math.min(1, dt * 4) / Math.max(0.05, near); p.x += ex * k; p.z += ez * k; } const g = w.q.project(p.x, p.z);
         if (g.s > w.q.len - 1.2) w.dir = -1; else if (g.s < 1.2) w.dir = 1;
         const d = w.q.dir(g.s), t0 = Math.abs(w.t) * w.dir, off = Math.max(-0.5, Math.min(0.5, (t0 - g.t) * 0.5)), dx = d[0] * w.dir - d[1] * off, dz = d[1] * w.dir + d[0] * off, want = Math.atan2(dx, dz); let e = want - p.rot; e = Math.atan2(Math.sin(e), Math.cos(e)); p.rot += Math.max(-1.6 * dt, Math.min(1.6 * dt, e));
