@@ -2,7 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-23: pass 10, sixth and last step: names of the piers, denser bands, shared flags, cars and motorcycles
+## 2026-12-23: pass 10, closing: the porch's wall, closer names, brushed steel
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-fifth-step-orchestrator.md`, points 1 and 2, and its word on the coolers' steel).
+- **1 Dark blotches behind the porch's arches:** two causes: thin brass (chains, lamp frames) cast smeared shadows there, and the wall's tiles differed too much in tone. Both mended.
+- **2 Names falling apart:** the pieces of a word stand close, the next over the tail of the one before. Looked at by the builder, not read back again.
+- **Coolers:** brushed steel that mirrors sky and ground; a finer grain.
+- **Left:** points 3 (the middle band looser than c2017-1 between «نار نور» and «لنوره», the fence of uprights) and 4 (lamps before the band: so on bl08, their height to be measured); otherwise as in the entry below.
+
+## 2026-12-23: pass 10, sixth step: names of the piers, denser bands, shared flags, cars and motorcycles
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass10-fourth-step-orchestrator.md`, points 1 to 3) and a fourth blind reading of the letters (`reviews/2026-12-23-pass10-read-back.md`).
 - **Names on the front's piers:** in real thuluth, stacked in the medallions as on the photo. Three more read on c2017-1 enlarged: «یا احکم الحاکمین», «یا اعدل العادلین», «یا اسمع السامعین»; now 36 of 42.
 - **Bands denser:** heavier strokes, words nearer to one another, more uprights drawn on to the edge, small quiet filling marks. The right panel of the front follows the piece by piece reading in the library (`src/lib/script/laid.js`): two rows laced through each other, the last yeh turned back into the long line. For the other bands our own table with crossing uprights is kept: there the library's `through` runs across dots, and it leaves out more signs.

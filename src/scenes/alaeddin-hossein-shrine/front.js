@@ -125,7 +125,7 @@ export function build(ctx) {
   led([[-13.0, 1.7], [-13.0, 11.6], [13.0, 11.6], [13.0, 1.7]], F.z + 0.1);
   // the floor of the porch and the iwan
   const floor = new Bag('front-floor'); floor.add(M.paving, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.paving, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
-  const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names].includes(m)), fl); G.userData.floors = [fl]; void U;
+  const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), fl); G.userData.floors = [fl]; void U;
   { const W = new Bag('gallery-floor'), ups = F.bays.map((x) => ({ x, w: F.bw, ...F.up })); for (const s of [-1, 1]) galleryFloor(W, M.plinth, ups, F.wall, s, F.z, STAIR.z1); const g = W.group(false); G.add(g); G.userData.upper = [g]; }
   G.userData.applyColors = () => shared(ctx).setLamps(U.uLamp.value);
   return G;

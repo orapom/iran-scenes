@@ -15,9 +15,9 @@ export const meta = {
 export const SIZE = 1.2, COOLERS = [[45.6, -7.25], [45.6, -4.55]];   // the middles: x, z
 // brushed steel, 0.45 m a repeat: fine upright strokes, a soft lighter cloud
 export function brushedSheet() {
-  const [c, g] = canvas(256, 256), R = rng(77); g.fillStyle = '#a3a9ac'; g.fillRect(0, 0, 256, 256);
-  for (let x = 0; x < 256; x++) { g.fillStyle = `rgba(${R() < 0.5 ? '235,240,242' : '96,104,110'},${R() * 0.1})`; g.fillRect(x, 0, 1, 256); }
-  for (let i = 0; i < 700; i++) { const x = R() * 256, y = R() * 256, h = 40 + R() * 180; g.fillStyle = `rgba(${R() < 0.5 ? '245,248,250' : '90,98,104'},${0.02 + R() * 0.03})`; for (const e of [0, -256]) g.fillRect(x, y + e, 0.7, h); }
+  const [c, g] = canvas(256, 256), R = rng(77); g.fillStyle = '#b4babd'; g.fillRect(0, 0, 256, 256);
+  for (let x = 0; x < 256; x++) { g.fillStyle = `rgba(${R() < 0.5 ? '235,240,242' : '96,104,110'},${R() * 0.045})`; g.fillRect(x, 0, 1, 256); }
+  for (let i = 0; i < 700; i++) { const x = R() * 256, y = R() * 256, h = 40 + R() * 180; g.fillStyle = `rgba(${R() < 0.5 ? '245,248,250' : '90,98,104'},${0.01 + R() * 0.012})`; for (const e of [0, -256]) g.fillRect(x, y + e, 0.7, h); }
   return tex(c);
 }
 const H = SIZE / 2, TRAY = 0.82, HEAD = 1.52, TOP = 2.5;

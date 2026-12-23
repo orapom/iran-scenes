@@ -161,15 +161,19 @@ N = {}
 for k, say in NAMES.items():
     one = ' ' not in say; low = k in LOW; N[k] = dict(hand='thuluth', w=0.39 if low else 0.35, h=(0.17 if one else 0.225) if low else 0.45, levels=1 if one else 2 if low else 3, bold=84, say=[['said', say]])
     if one: N[k]['sx'] = [0.6, 1.5]
+def close(ps, by=dict.fromkeys('ورزدذ', 190) | {'ا': 50}):   # the pieces of a word nearer to one another than type sets them, the next over the tail of the one before, as on the tile
+    out, sh = [], 0
+    for q in ps: out.append([q[0], q[1] + sh, q[2] + sh]); sh += by.get(bare(q[0])[-1], 0)
+    return out
 for k, t in N.items():          # the tall ones: «يا» and its word below, the word they lead to above, as the photo stacks them
     ws = NAMES[k].split(' ')
     if k in LOW and k != 'kazim' or k == 'hujja': continue
-    rows = [ws[:3], ws[3:]] if k == 'hadi' else [ws[:2], ws[2:]]; W, H = 400, 400 * t['h'] / t['w']; ps = {w: pieces_of(w) for w in ws}; size = lambda w: (min(q[1] for q in ps[w]), max(q[2] for q in ps[w])); gap = 90
+    rows = [ws[:3], ws[3:]] if k == 'hadi' else [ws[:2], ws[2:]]; W, H = 400, 400 * t['h'] / t['w']; ps = {w: close(pieces_of(w)) for w in ws}; size = lambda w: (min(q[1] for q in ps[w]), max(q[2] for q in ps[w])); gap = 90
     need = max(sum(size(w)[1] - size(w)[0] for w in r) + gap * (len(r) - 1) for r in rows); em = min(W * .97 / need * 1000 * 1.18, 150); lay = []
     for r, y in zip(rows, (.74, .3) if k == 'kazim' else (.8, .44)):
         L = sum(size(w)[1] - size(w)[0] for w in r) + gap * (len(r) - 1); f = min(em / 1000, W * .97 / L); x = (W + L * f) / 2
         for w in r: lo, hi = size(w); x -= (hi - lo) * f; lay.append([[q[0], round(x + (q[1] - lo) * f, 1), round(x + (q[2] - lo) * f, 1), round(H * y, 1), {'up': round(H * (.03 if y < .5 else .05), 1)}] for q in ps[w]]); x -= gap * f
-    t.update(photo=[W, round(H, 1)], em=round(em, 1), lay=lay, bold=84, opt={'gap': 3, 'cross': 30}, by=0)
+    t.update(photo=[W, round(H, 1)], em=round(em, 1), lay=lay, bold=84, opt={'gap': 3, 'cross': 30, 'reach': [9, 6]}, by=0)
 import hashlib
 BY = hashlib.md5(open(f'{D}/bake-bands.py', 'rb').read()).hexdigest()[:8]      # so that the bake's store knows when bake-bands.py has changed
 for t in [*N.values(), *T.values()]:

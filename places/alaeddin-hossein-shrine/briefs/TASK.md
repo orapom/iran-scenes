@@ -47,6 +47,18 @@ carpets, gravestones and any historic remains. What stands only at certain times
 - Nothing invented: a thing without a photo gets its known outline only and is listed in "Known gaps". Every new area: site map, explore, jumps, night, phone.
 - Check the parts already built against the new evidence as well, and correct proportions and details that prove wrong.
 
+## THE TEXTS ARE NOT GOOD YET (owner, 23 Dec 2026, 19:30; overrides the way of working in the next section and all earlier praise of the bands)
+«متن های امامزاده اصلا خوب و شبیه اصلش نیست». The words are right; the writing is a font's letters set at the original's places: small, stiff, far apart, hardly laced, uprights thin and few. Density will not cure it.
+The shared library is making a new way (letters drawn stroke by stroke after the flat photo with our own broad nib, measured over it, scored blind for "the same inscription?"), beginning with the minaret's upper band and the Verse of Light.
+Until its hash stands in PROGRESS.md:
+1. Bake NO more bands or names with the layout table, and spend no more time on their gaps or density. What is live stays for now.
+2. **List of the best photos**, first thing: for every text the sharpest photos and film stills there are (original size, not previews), each laid flat with its scale (pixels per metre, usable stretch from-to, which words, glare or slant), as a table
+   "Best photos of the texts" in NOTES.md, sources in SOURCES.md, the flat pictures in refs/flat/ (never committed). Search once more for close-ups: Commons originals, photo sites, map reviews, news agencies, films at full size, tile
+   workshops, calligraphers' pages. Then write "TEXT PHOTOS READY" in PROGRESS.md.
+3. **The ground** of each band meanwhile, beside the photo at the same size: gold angular crest, scrolls and leaves (thickness, how dense, colours), borders, tile joints, glaze, true field height.
+4. Judge a text only beside the photo at the same size. Never report texts as done; PROGRESS, CHANGELOG and about.js say "words read and checked, the hand not yet the original's".
+The other parts of the pass go on as planned.
+
 ## RELIGIOUS TEXTS EXACTLY AS THE ORIGINALS (owner, 23 Dec 2026, 14:15; CLAUDE.md on origin/main, section of the same name; read it first)
 The owner: «در صحنه هایی که متون دینی هست میخوام تا جای ممکن دقیقا مثل اصلش با همون شکل و فونت و اندازه و رنگ و متن باشه. خیلی دقیق».
 From the next step on, before polishing anything else:
