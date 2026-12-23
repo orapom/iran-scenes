@@ -157,6 +157,18 @@ and left. Old buildings, courts, lanes and walls are seldom square, parallel, st
   open tasks, and the next review names it.
 - Every review lays the scene seen from straight above over the plan or satellite outline once.
 
+### Religious texts exactly as the originals (owner, 23 Dec 2026)
+In every scene with religious texts (Quran, hadith, names, ziyarat, prayers) they are, as far as possible, exactly those of the original: the same words with the same signs,
+the same script and shape of the letters, the same layout (levels, line breaks, which word stands where), size and place, colours and ground.
+- For every text of the real place, on every wall, dome, door, grave and cloth: a row in NOTES.md with the words, script, layout, height and length in metres, colours, material,
+  the photo it was read on, the edition it was checked against, and what is still ours. A naskh or a computer font where the real one is thuluth, nastaliq or Kufic is a
+  fault to mend, not a gap to note.
+- No mistakes in a sacred text: the words from a named edition (Quran: Tanzil), checked by machine, and each drawn line read back letter by letter by somebody who was not told it.
+  What cannot be read on any photo stays a plain band until a better photo is found: search for one (videos, close photos, books), never guess.
+- Old works are drawn after the original itself; for a living or recent calligrapher's work the text, script, layout, size and colour are the same and the strokes our own. No photo
+  and no texture from one is shipped. Never reversed, cut off or on ground that is walked on.
+- Shared means: `src/lib/script/` (in work from 23 Dec 2026); until it is out, the best example is the kiswa (`places/masjid-al-haram/notes/kiswa2.md`). Reviews score `texts` as a part.
+
 ### Go easy on the machine (owner, 23 Dec 2026)
 About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fine, blocking the others is not.
 - Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
