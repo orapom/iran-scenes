@@ -166,6 +166,17 @@ Known from above only (satellite picture: the two foot lines, 5-15 m apart; it r
 | Small window | through the west wall (place is our reading of cave.jpg) | cave.jpg |
 | Fallen blocks | a row along the lip, up to 3 m long | nc-big-cave-people-stair.jpg, cave-from-inside.jpg |
 
+### The face over the big mouth (pass 5, 23 Dec 2026)
+Our face stood back from the lip in a V with its point near (35,−57), open to the sky; the satellite picture shows an unbroken slope and no lip. Both hold if the face stands
+out over the lip as a roof, as tikab-cave-of-kazerun-2.jpg shows the hood: its upper edge now runs (12.5,−31) (21,−36) (29,−41) (37,−44) (44,−44), just behind the stair's head,
+which the picture shows in the open. The hollow under it is cut so that the solved camera of tange-tikab-of-kazerun-1.jpg still looks out freely but for a narrow strip at its left edge.
+How far the roof stands out (up to about 8 m) is read from these two limits only (D).
+The slanting rib between the halls was moved 1.5-2 m west and shortened (its back edge from about 21 to 16 m inside), so that the main mouth shows as one eye from inside.
+
+**The stair in tange-tikab-of-kazerun-1.jpg.** The photo shows none. The stair was being put up in April 2017 (research.md), the photo is of March 2024, and by plan and two other photos its head lies
+11 m from the solved camera, inside the picture. So it does belong at its place, and the camera as solved cannot be exact; we could not find a place that satisfies both. The opening view keeps the stair out
+of the picture, as the photo does; the scorer's spot `opening-rock,photo-14mm` is the solved position and shows it.
+
 ## Twin cave
 | Fact | Value | Source |
 |---|---|---|
@@ -211,14 +222,41 @@ elevation tiles (30 m samples, noisy by 2-3 m here) smoothed to an even fall of 
 | South lawn's building | 6.2 x 5.6 m at (−110.6,126.8), turned 41°, pale flat roof | satellite |
 | Square | about 60 x 60 m, crooked; white disc of radius 5.3 with a grey middle at (−118.4,161) | satellite |
 | Path under the south wall | 3-5 m wide, five paved platforms beside it | satellite |
-| Playground | mat 10 x 14 m, turned 35-40°, red things in its middle, pale apron | satellite |
+| Playground | mat 10 x 14 m, turned 35-40°; in its middle one group about 6 x 7 m: four pale pink-white spots (roofs), violet-blue in the west, red round the east, two pale lines to the south-east and north-west (slide and ramp); nothing else on the mat; pale apron | satellite |
 | Clearings | paving at (−166,33); trodden round, radius about 10, at (−144.6,18.6) | satellite |
 | Benches, bins, lanterns | blue-grey tubes with a loop at each end; yellow bin under a bent grey hood; black posts | taleghani-park-of-kazerun-2.jpg, -3.jpg, -4.jpg, tangetikabkazerun12.jpg |
 
-**Inference** (seen from above only, or not at all): the kinds of the playground's equipment; walls, door and windows of the small building (its inside is not
+**Inference** (seen from above only, or not at all): the exact shapes of the playground's equipment; walls, door and windows of the small building (its inside is not
 built); that the white disc is a basin with water and a rim of 0.5 m; the square's step, beds, grey floor and low walls as to height and material; the paving of
-path, platforms and clearing; the end of the promenade; the exact places of lamps, poles, benches, bins and cars; the houses behind the yard wall.
+path, platforms and clearing; the exact places of lamps, poles, benches, bins and cars; the houses behind the yard wall.
 The night fountain with blue and red jets (tange-tikab-in-kazerun.jpg) is still not placed: its wall is higher and browner than anything we can tie to this square.
+
+## North-west half and promenade
+Read off the satellite picture on 23 Dec 2026 (pass 5), 10 m grid, 0.52 m a pixel: B, about ±1 m, under trees ±2-3 m. The outlines are in
+`src/scenes/tang-e-tikab/north-plan.js`; drawn over the picture they lie on its edges. The 526 crowns and the 188 plants of the promenade
+(`north-crowns.js`) were found by their darkness against the ground round them, not by hand. No photograph from the ground of the lawns, ways or the strip was found (four web
+searches in Persian and English, the photo archive's search); of the promenade there are two, both by night.
+
+| Thing | Value | Source |
+|---|---|---|
+| Promenade | from (−221,33) to (−518,−337), 474 m along its edge, 17-20 m wide to the bed on the town's side, widest about (−440,−250) | satellite |
+| Its rows | plants along the lamps' side every 14 m or so; a middle row about 12 m from the park's edge, a large plant and a small one in turn; shrubs every 3 m in the bed on the town's side, 17-21 m from the edge; behind it a dark line (drain or wall), then the lane | satellite |
+| Its make | towards the park a raised strip with the lamps, a kerb about 0.3 m high, dark gutter slabs, a walk of pebbly tiles with smooth brown ones among them, a grooved strip along it, low stone kerbs with shrubs and benches on the other side, a darker second way beyond | taleghani-park-of-kazerun-6.jpg, walkingpathwayoftaleghanipark.jpg |
+| Lamps | black posts with a white lantern; their heights in the picture shrink as at distances of 1 : 1.68 : 2.2 : 2.76, so they stand 6.5-7 m apart if they are 4.2 m high (C) | taleghani-park-of-kazerun-6.jpg |
+| Its use | «مسیر پیاده‌روی سلامت» (health walk), and a cycle track in the park | Persian Wikipedia «تنگ تیکاب» |
+| Turning place | asphalt about 40 m wide, a planted round of radius 3.3 at (−535,−355), a long narrow island leading to it | satellite |
+| Long way at the mountain's foot | from (−481,−430) to (−262,−33); 14-20 m wide in the north, 8-10 m by the lawns, 5-6 m from (−360,−185), 8 m as the lane of the narrow strip | satellite |
+| Wide way from the turning place | 13-16 m, parts at about (−445,−328) | satellite |
+| Second way; small way; links | 4-5 m; 3.5 m; 2.5-4 m | satellite |
+| Storm ditch | a pale line and a dark bed beside the long way, 1.7 m wide in the north, 3 m in the strip, ending at about (−274,−65) | satellite; that it is a ditch and not a bank is our reading of its light and shade |
+| Platforms | squares of 2.3-3.2 m, turned about 49° from north, 29 found; without shadow, so low and unroofed; six round slabs of radius 1-1.9 in a ring round (−415,−245) | satellite |
+| Trees on the lawns | pointed, ragged shadows: pines; round dark crowns by the ditch: evergreen broad-leaved trees | satellite; kinds inferred |
+| Heights | even fall along the promenade from y 41 to 19 (4.6 %), a rise of 3 % towards the mountain, fitted to the elevation tiles; behind the slope's foot the tiles | A, smoothed |
+
+**Inference:** concrete as the ways' surface; depth (0.95 m), walls and bed of the ditch; the platforms' height and tiles; benches in the gaps of the middle beds, the promenade's
+drain, the lanterns on the lawns; the turning place's kerbs; walls, doors and windows of the small white building and of the works beyond the lane (only roofs are seen); every
+house in the quarters south-west of it; blocks at the mountain's foot; the kinds of all trees.
+Seen but not built: a small red roof at (−526,−384), a grey roof in the rocks at (−409,−358), a ring of paving in the strip at about (−213,−30).
 
 ## The wood
 Closed roofs of leaves on the satellite picture (10 m grid, ±2 m; crowns hide their trunks), outlines in `src/scenes/tang-e-tikab/canopy.js`.

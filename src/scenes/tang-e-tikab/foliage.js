@@ -1,16 +1,16 @@
-// Leaves for every plant here, drawn once on a canvas (no photographs): twelve sprays in one picture, and the material that sways them,
+// Leaves for every plant here, drawn once on a canvas (no photographs): thirteen sprays in one picture, and the material that sways them,
 // lets the sun through and lights them by the park's lamps.
 import { CanvasTexture, SRGBColorSpace, MeshLambertMaterial, DoubleSide, LinearMipmapLinearFilter } from 'three';
 import { patch, shared, U } from './light.js';
 export const meta = {
   id: 'tang-e-tikab/foliage', name: { fa: 'برگ درختان و گیاهان', en: 'Foliage of the park' }, kind: 'material', place: 'tang-e-tikab', made: 'code', sources: ['places/tang-e-tikab/research.md#trees-in-the-photos'],
 };
-// cells of the picture, 4 across by 3 down: [column, row]
-export const CELL = { pepper: [0, 0], euca: [1, 0], citrus: [2, 0], fine: [3, 0], grass: [0, 1], turf: [1, 1], twigs: [2, 1], cypress: [3, 1], frond: [0, 2], weed: [1, 2], sprig: [2, 2], bent: [3, 2] };
-export const uvOf = (cell, u, v) => { const [c, r] = CELL[cell]; return [(c + 0.02 + u * 0.96) / 4, 1 - (r + 1 - (0.02 + v * 0.96)) / 3]; };
+// cells of the picture, 4 across by 4 down: [column, row]
+export const CELL = { pepper: [0, 0], euca: [1, 0], citrus: [2, 0], fine: [3, 0], grass: [0, 1], turf: [1, 1], twigs: [2, 1], cypress: [3, 1], frond: [0, 2], weed: [1, 2], sprig: [2, 2], bent: [3, 2], needles: [0, 3] };
+export const uvOf = (cell, u, v) => { const [c, r] = CELL[cell]; return [(c + 0.02 + u * 0.96) / 4, 1 - (r + 1 - (0.02 + v * 0.96)) / 4]; };
 let tex = null;
 function picture(rng) {
-  const S = 512, c = document.createElement('canvas'); c.width = S * 4; c.height = S * 3; const g = c.getContext('2d'), r = rng(515); g.lineCap = 'round';
+  const S = 512, c = document.createElement('canvas'); c.width = S * 4; c.height = S * 4; const g = c.getContext('2d'), r = rng(515); g.lineCap = 'round';
   const leaf = (x, y, a, l, w, light, hue = 0) => { g.save(); g.translate(x, y); g.rotate(a); const L = Math.round(light); g.fillStyle = `rgb(${L + hue},${L + 4},${Math.round(L * 0.86)})`; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.35, -w, l, 0); g.quadraticCurveTo(l * 0.35, w, 0, 0); g.fill(); g.strokeStyle = `rgba(255,255,240,.16)`; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(l * 0.9, 0); g.stroke(); g.restore(); };
   const stem = (P, w, k) => { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
   const at = (name, f) => { const [a, b] = CELL[name]; g.save(); g.beginPath(); g.rect(a * S, b * S, S, S); g.clip(); g.translate(a * S, b * S); f(); g.restore(); };
@@ -31,6 +31,8 @@ function picture(rng) {
   at('sprig', () => { for (let s = 0; s < 13; s++) { let a = -Math.PI / 2 + (s - 6) * 0.2 + (r() - 0.5) * 0.3, x = 256 + (s - 6) * 8, y = 505; const P = [[x, y]], n = 8 + Math.floor(r() * 8); for (let i = 0; i < n; i++) { x += Math.cos(a) * 26; y += Math.sin(a) * 26; a += (r() - 0.5) * 0.35; if (x < 30 || x > 482 || y < 34) break; P.push([x, y]); if (i > 1) for (let q = 0; q < 5; q++) leaf(x + (r() - 0.5) * 14, y + (r() - 0.5) * 14, a + (r() - 0.5) * 2.6, 20 + r() * 13, 6, 110 + r() * 120); } stem(P, 2.4, 'rgb(130,112,88)'); } });
   // a loose tussock: long thin blades bending outward, some dry
   at('bent', () => { for (let i = 0; i < 150; i++) { const k = (r() + r() - 1) * 1.05, x = 256 + k * 34 + (r() - 0.5) * 26, h = (230 + r() * 240) * (1 - 0.6 * Math.abs(k) ** 1.4), tx = Math.max(12, Math.min(500, x + k * 255 * (0.6 + r() * 0.4))), ty = 508 - h, w = 1.2 + r() * 1.3, L = 100 + r() * 130, dry = r() < 0.4 ? 26 : 0; g.fillStyle = `rgb(${L + 8 + dry},${L + 6 + dry * 0.7 | 0},${L * 0.78 | 0})`; g.beginPath(); g.moveTo(x - w, 510); g.quadraticCurveTo(x + k * 40 - w, 508 - h * 1.05, tx, ty); g.quadraticCurveTo(x + k * 40 + w, 508 - h * 1.05, x + w, 510); g.fill(); } });
+  // tufts of long needles along forking twigs
+  at('needles', () => { for (let s = 0; s < 9; s++) { let a = -Math.PI / 2 + (s - 4) * 0.33 + (r() - 0.5) * 0.2, x = 256 + (s - 4) * 6, y = 500; const P = [[x, y]], n = 9 + Math.floor(r() * 5); for (let i = 0; i < n; i++) { x += Math.cos(a) * 27; y += Math.sin(a) * 27; a += (r() - 0.5) * 0.3 - Math.cos(a) * 0.03; if (x < 60 || x > 452 || y < 60) break; P.push([x, y]); if (i > 1) for (let q = 0; q < 15; q++) { const b = a + (r() - 0.5) * 2.1, L = 34 + r() * 26, t = 85 + r() * 140; stem([[x, y], [x + Math.cos(b) * L, y + Math.sin(b) * L]], 2.1, `rgb(${t},${t + 5},${t * 0.86 | 0})`); } } stem(P, 3, 'rgb(118,96,72)'); } });
   // bleed the leaf colour under the clear parts, so distant sizes keep no dark rims
   const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 8) { d[i] = 165; d[i + 1] = 168; d[i + 2] = 140; d[i + 3] = 0; } else if (d[i + 3] < 255) { const k = d[i + 3] / 255; d[i] = d[i] * k + 165 * (1 - k); d[i + 1] = d[i + 1] * k + 168 * (1 - k); d[i + 2] = d[i + 2] * k + 140 * (1 - k); }
   const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height; c2.getContext('2d').putImageData(im, 0, 0);

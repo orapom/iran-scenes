@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5, the north-west half of the park and the promenade
+- **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-4.md` opened this pass; not reviewed yet since.
+- **New, all to its crooked outline on the satellite picture:** the promenade of Abshar Boulevard (474 m: raised strip with 67 lamps, gutter, tiled walk with its grooved strip, middle beds, second way, bed and drain),
+  after the two night photographs; the turning place at its north-west end; the lane and the small white building on the town's side. In the park the long way at the mountain's foot, the wide way,
+  the second one, the links, nine lawns, 29 picnic platforms and a ring of round slabs, the storm ditch, the narrow strip with its track, 526 trees each where its crown is seen, a new kind (pine), blocks
+  and scrub at the slope's foot. Behind the lane the works' halls and, in the quarters south-west, houses along the mapped streets (until now bare ground).
+- **Walkable** from the gate's car park to the north-west end and back; bounds and site map widened.
+- **Playground:** the invented swings, seesaw and arch are gone: the satellite shows one group in the middle of the mat, so there stands one group of towers with pale roofs, bridge and slides. Shade trees crown by crown; three lamps.
+- **Big cave:** the face no longer stands back in a V: it goes out over the lip as a roof, so that the slope is unbroken from above. The opening is higher, the rib between the halls set back; from inside the main mouth is one eye.
+  A cement step at the stair's head (inference). The stair does belong in the view of photo 1; why the photo lacks it stays open (NOTES.md).
+- **Small ones:** grass gives way to gravel towards the slot instead of ending in a line; cars stand on their wheels on the sloping asphalt; the geese are white; lanterns light crowns and grass in the grove by night; kerbs keep
+  their corners; the town's plain is no longer drawn as rock; two slits of sky between the sheets of land closed.
+- **Done differently:** the trees were not placed by chance within outlines but found one by one in the picture by a script (dark against their surroundings): 526 crowns in a minute, and the frame from above lies on the picture.
+- **Checked:** ray test (105 891 points over the bounds, none without a surface); ten walks with real keys, among them 985 m in one go: car park, promenade, turning place, wide and long way, lane, car park; metal stair to the inner hall, lip
+  to west hall. Not walked again: coffee house, slot, south path. Frames from 2 km up over the satellite picture; day, night, desktop, phone; no console errors; site map check and check-places clean.
+- **Speed:** opening view not slower (day 5.79 ms, before 5.93; night 6.72, before 6.83); first download 2.52 MB compressed, before 2.47. Among the pines 7.3 ms: over the goal.
+- **Left:** Salman Park, upstream valley, ruin; no ground photo of the north-west half exists for us, so its surfaces are inference; the mountain's slope there is plain close by, and its green patches are soft blots; mown turf shows gaps with straight
+  edges near by; pine crowns are thin from below; the hood of the big cave is still redder and smoother than in the photo, and from inside the rib still takes the right third of the scorer's view; café terrace; the geese swim with stiff outstretched necks (library).
+
 ## 2026-12-23: pass 4, the weakest built parts: cave mouth, coffee house, slot, wood, lawns
 - **Reviewed by:** the scores of `reviews/2026-12-23-opus-scores-3.md` opened this pass; an independent scorer closed it (`reviews/2026-12-23-opus-scores-4.md`).
 - **Scores, before to after:** whole 5.5/5.5 to 6/6. Coffee house 5/5 to 6/6, big cave outside 5.5/5 to 6/5.5, slot 5.5/4.5 to 6/5. Mean change of the ten parts this pass worked on:

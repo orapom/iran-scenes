@@ -95,3 +95,21 @@ FOR THE COORDINATOR: no shared file changed; publish needs only this scene's fil
   cannot be reached: a limit on the places tried, and saying so, would help.
 08:49 no commit, no push; server stopped; old builds and frames removed, kept: ../shots/pass4
 PASS 4 DONE
+09:16 pass 5 started (briefs/2026-12-23-pass5.md): read brief, review 4, notes, code
+09:27 measured on the satellite (outlines, 526 crowns, 188 plants of the promenade), no ground photo of the north-west half found (4 web searches and the photo archive); first build of A and B
+09:40 part D: the face before the big cave stands out as a roof over the lip, rib between the halls set back; first bake (499 s on a busy machine); test browsers all taken by others until now
+09:53 second and third bake; playground after the satellite, white geese, works beyond the lane, blocks at the foot, lamps
+10:32 part A and B standing and walked (985 m in one go from the car park to the north-west end and back); fifth bake: floor under the roof's edge, the stair's head; opening view old/new in turn: day 6.00/5.99 ms, night 6.74/6.73
+PART A READY
+PART B READY
+PART C READY (one play structure after the picture, invented swings and seesaw gone; shade trees; three lamps)
+PART D READY (face over the big mouth, eye from inside, grass towards the slot, cars, geese, grove by night; the stair belongs where it is, photo 1 stays unexplained: NOTES.md)
+  the marks A to D were written later than the work: one bake and one build served several parts; seven bakes in all
+RAY TEST 105 891 points, none without a surface; caves: 1 point without a floor (-33.5, -109), as before
+WALKED with real keys: ten ways, all arrived; first tries stopped at a lantern standing in the way, at bounds too tight by the lane and below the stair's head: mended
+11:03 opening view old and new in turn, least: day 5.93 old, 5.79 new; night 6.83 old, 6.72 new; among the pines 7.3 (over 6 ms)
+FOR THE COORDINATOR: no shared file changed; publish needs only this scene's files (new: north-plan, north-crowns, north-field, north-ways, north-lawns, picnic-pads, storm-ditch, promenade, prom-lamps, turning-place, works, tree-pine, north-trees, foot-rocks).
+  The bird library lacks a white farmyard goose, and its swimming goose holds its neck stiffly forward; here the grey one is bleached in the scene.
+  Finding crowns by script in the satellite picture (dark against a blurred copy, greedy circles) took a minute for 526 trees and lies on the picture: worth docs/METHODS.md.
+11:03 no commit, no push; server stopped; own frames, the old build and the copy of the old version removed, kept: ../shots/pass5
+PASS 5 DONE

@@ -5,14 +5,14 @@ import { uvOf } from './foliage.js';
 import { rng } from '../../tex.js';
 
 const norm = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }, add = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-// s: { h, r0, lean, stems, trunk (share of the height before the fork), limbs, spread (radians from upright), droop, levels, cell, card: [w, h], cards, hang, colors, crown: [rx, ry], bark }
+// s: { h, r0, lean, stems, trunk (share of the height before the fork), limbs, spread (radians from upright), droop, levels, cone (how much shorter the limbs are at the top), cell, card: [w, h], cards, hang, colors, crown: [rx, ry], bark }
 export function grow(s, seed) {
   const r = rng(seed), limbs = [], ends = [], R = (a, b) => a + r() * (b - a);
   const limb = (p, d, len, r0, lev) => {
     const n = lev === 0 ? 7 : lev === 1 ? 5 : 3, P = [[...p, r0]]; let q = p, v = d;
     for (let i = 1; i <= n; i++) { v = norm([v[0] + R(-1, 1) * s.gnarl, v[1] + R(-0.5, 0.5) * s.gnarl + (lev ? (0.14 - s.droop * (lev / s.levels) * i / n) : 0.05), v[2] + R(-1, 1) * s.gnarl]); q = add(q, v, len / n); const k = r0 * (1 - 0.62 * i / n); P.push([...q, k]); if (lev >= s.levels - 1) ends.push([q, v, lev, i / n]); }
     limbs.push([P, lev]); if (lev >= s.levels) return;
-    const m = lev === 0 ? s.limbs : 3 + Math.floor(r() * 2), a0 = r() * 6.28; for (let i = 0; i < m; i++) { const t = lev === 0 ? R(s.trunk, 1) : R(0.35, 1), j = Math.min(n - 1, Math.floor(t * n)), A = P[j], B = P[j + 1], f = t * n - j, o = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f], g = a0 + i * 2.4 + R(-0.4, 0.4), sp = s.spread * R(0.65, 1.25); const e = norm([v[0] * Math.cos(sp) * 0.6 + Math.cos(g) * Math.sin(sp), Math.cos(sp) + 0.1, v[2] * Math.cos(sp) * 0.6 + Math.sin(g) * Math.sin(sp)]); limb(o, e, len * (lev === 0 ? s.limbLen : 0.56) * R(0.75, 1.2), A[3] * 0.62, lev + 1); }
+    const m = lev === 0 ? s.limbs : 3 + Math.floor(r() * 2), a0 = r() * 6.28; for (let i = 0; i < m; i++) { const t = lev === 0 ? R(s.trunk, 1) : R(0.35, 1), j = Math.min(n - 1, Math.floor(t * n)), A = P[j], B = P[j + 1], f = t * n - j, o = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f], g = a0 + i * 2.4 + R(-0.4, 0.4), sp = s.spread * R(0.65, 1.25); const e = norm([v[0] * Math.cos(sp) * 0.6 + Math.cos(g) * Math.sin(sp), Math.cos(sp) + 0.1, v[2] * Math.cos(sp) * 0.6 + Math.sin(g) * Math.sin(sp)]); limb(o, e, len * (lev === 0 ? s.limbLen * (s.cone ? 1.25 - s.cone * t : 1) : 0.56) * R(0.75, 1.2), A[3] * 0.62, lev + 1); }
   };
   const S = s.stems || 1; for (let i = 0; i < S; i++) { const a = r() * 6.28, l = s.lean * R(0.5, 1.2) + (S > 1 ? 0.28 : 0); limb([Math.cos(a) * 0.12 * (S - 1), -0.25, Math.sin(a) * 0.12 * (S - 1)], norm([Math.cos(a) * l, 1, Math.sin(a) * l]), s.h * s.trunkLen, s.r0 / Math.sqrt(S), 0); }
   let c = [0, 0, 0]; for (const e of ends) c = add(c, e[0], 1 / ends.length); return { limbs, ends, c, r };

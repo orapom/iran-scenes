@@ -7,6 +7,7 @@ import { DEM } from './dem.js';
 import { HOLES } from './holes.js';
 import * as W from './west-plan.js';
 import { vn3, fbm3, worley, h01, smooth, lerp } from './noise.js';
+import { northW, northH, northTop } from './north-field.js';
 import { STAIR, STAIR_W, STEPS, FLOOR, S_LINES, N_LINES, MOUTH, HALL, SIDE, TWIN, CAFE_Y, PLAZA, plazaY, ROAD, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y, WALK, WALK_W, POOL, BASIN, CHANNEL, COURT, courtY, GRAVEL, POCKETS, CRACK, TUNNEL, onSteps, stepsY } from './site.js';
 
 // ---- the elevation model, bicubic (Catmull-Rom)
@@ -57,7 +58,7 @@ export function westTop(x, z, m = 0) {
     for (const I of [W.ISLAND, W.ISLAND_BUS, W.MEDIAN]) if (near2(I, x, z, m)) return floorY(x, z) + (I === W.MEDIAN ? 0.5 : 0.17);
     for (const I of [W.WEDGE_N, W.WEDGE_S]) if (m === 0 && near2(I, x, z, 0)) return floorY(x, z) + 0.13;
     if (near2(W.ASPHALT, x, z, m)) return floorY(x, z); if (near2(W.FORECOURT, x, z, m) || near2(W.CLEARING, x, z, m) || near2(W.SOIL, x, z, m)) return floorY(x, z) + 0.05;
-    if (near2(W.MAT, x, z, m) || near2(W.APRON, x, z, m)) return W.PLAY_Y; if (near2(W.PROMENADE_END, x, z, m)) return floorY(x, z) + 0.17;
+    if (near2(W.MAT, x, z, m) || near2(W.APRON, x, z, m)) return W.PLAY_Y; 
     if (Math.abs(onLine(W.WALK_W_EDGE, x, z, o3).d + 2) < 2 + m) return floorY(x, z) + 0.14; const v = onLine(W.VERGE_E, x, z, o3); if (v.d < 0 && v.d > -1.5 - m && v.s > 0 && v.s < W.VERGE_E.length - 1.001) return floorY(x, z) + 0.06;
   }
   if (z > 100 && near2(W.FORK, x, z, m)) return floorY(x, z) + 0.04;
@@ -102,14 +103,16 @@ function wall(lines, sign, o, x, z) {
   if (i === top) return dem(x, z) + (o[i].y - dem(o[i].px, o[i].pz)) * Math.exp(-o[i].d / 45);
   const t = o[i].d / (o[i].d - o[i + 1].d + 1e-6); return lerp(hi(i), hi(i + 1), t);
 }
+const cN = { rock: 0 };
 const C = { H: 0, k: 1, rock: 0, rough: 1, tufa: 0, dS: 0, dN: 0, slot: 0, fl: 0 };
 function height(x, z, c) {
   const S = wall(S_LINES, 1, oS, x, z), N = wall(N_LINES, -1, oN, x, z);
-  let h; if (S !== null && N !== null) h = oS[0].d > oN[0].d ? S : N; else if (S !== null) h = S; else if (N !== null) h = N; else h = padY(x, z) ?? (x > 82 && z < -14 ? bedY(x, z, -oS[0].d, -oN[0].d) : eased(x, z));
+  let h, pd; if (S !== null && N !== null) h = oS[0].d > oN[0].d ? S : N; else if (S !== null) h = S; else if (N !== null) h = N; else h = (pd = padY(x, z)) ?? (x > 82 && z < -14 ? bedY(x, z, -oS[0].d, -oN[0].d) : eased(x, z));
   const far = Math.max(smooth(-262, -290, x), smooth(240, 275, x), lerp(smooth(222, 250, z), smooth(120, 190, z), smooth(-60, -20, x)));
   if (far > 0) h = lerp(h, dem(x, z), far);
+  const nw = x < -200 ? northW(x, z) : 0; if (nw > 0) { h = lerp(h, northH(x, z, c && cN), nw); if (pd !== undefined) h = Math.min(h, pd); }
   let lip = 0;   // the lip before the big cave runs level into its floor
-  if (x > 8 && x < 42 && z > -58 && z < -24) { const [u, q] = mouthUV(x, z); lip = smooth(-8, -2.5, q) * smooth(3.5, 1.5, q) * smooth(-15, -11, u) * smooth(20, 15, u); if (lip > 0) h = lerp(h, 46.4 + 0.045 * Math.max(0, u) - 0.2 * Math.max(0, -q - 0.8), lip); }
+  if (x > 8 && x < 42 && z > -58 && z < -24) { const [u, q] = mouthUV(x, z); lip = smooth(-8, -2.5, q) * smooth(3.5, 1.5, q) * smooth(-15, -11, u) * smooth(20, 15, u) * smooth(0.5, -0.5, oN[2].d); if (lip > 0) h = lerp(h, 46.4 + 0.045 * Math.max(0, u) - 0.2 * Math.max(0, -q - 0.8), lip); }
   if (c) {
     c.dS = oS[0].d; c.dN = oN[0].d; c.slot = x > 78 && z < -8 && z > -112 ? smooth(80, 92, x) * smooth(240, 232, x) : 0; if (c.slot) { const o = oS[0].d > oN[0].d ? oS[0] : oN[0]; c.fl = floorY(o.px, o.pz); } c.rock = Math.max(smooth(-0.3, 1.2, c.dS), smooth(-0.2, 1.5, c.dN));
     // the bare apron under the big cave is a worn slab; the cliffs are broken
@@ -117,11 +120,12 @@ function height(x, z, c) {
     c.tufa = S !== null ? smooth(30, 38, x) * smooth(84, 70, x) * smooth(0.5, -2.5, oS[1].d) + 0.45 * smooth(-10, 20, x) * smooth(40, 30, x) * smooth(0.5, -2, oS[1].d) : 0;
     if (N !== null) c.tufa = Math.max(c.tufa, 1.25 * smooth(-64, -56, x) * smooth(-34, -40, x) * smooth(3, 0, oN[1].d), 0.5 * smooth(-95, -80, x) * smooth(-18, -28, x) * smooth(1, -2, oN[1].d));
     if (far > 0.5) c.rock = Math.max(c.rock, x < -200 ? smooth(27, 40, h) : smooth(16, 26, h));
+    if (nw > 0) c.rock = lerp(c.rock, cN.rock, nw);
     if (c.slot && c.rock > 0.005 && c.rock < 0.5) h -= c.slot * 0.4 * (1 - c.rock * 2);   // the rock's foot runs under the gravel, not over it
     c.rough = lerp(c.rough, 0.3, lip);
     // the rock is cut back under the metal stair, which stands on posts over it
-    if (x > 34 && x < 66 && z < -18 && z > -48) { const s = onLine(STAIR, x, z, o2), e = Math.abs(s.d) - STAIR_W / 2; if (e < 2) { const k = smooth(2, 0.3, e); c.rough = lerp(c.rough, 0.2, k); if (s.s > 0.02) h = Math.min(h, s.y - 0.75 + 1.3 * Math.max(0, e - 0.25)); } }
-    if (c.rock > 0.3) { const w = smooth(0.3, 1, c.rock), g = smooth(0.35, 0.7, c.rough); h += w * (g > 0 ? g * 0.8 * (1 - 0.75 * c.slot) * ledge(x, h, z, 1.75, 5) : 0) + w * (1 - g) * lerp(0.7, 0.42, lip) * ledge(x, h, z, 0.4, 2.2) - pocketDeep(x, z); }
+    if (x > 34 && x < 66 && z < -18 && z > -48) { const s = onLine(STAIR, x, z, o2), e = Math.abs(s.d) - STAIR_W / 2; if (e < 2) { const k = smooth(2, 0.3, e); c.rough = lerp(c.rough, 0.2, k); if (s.s > 0.02) h = Math.min(h, s.y - lerp(0.75, 0.28, smooth(2.84, 2.98, s.s)) + 1.3 * Math.max(0, e - 0.25)); } }
+    if (c.rock > 0.3 && x > -200) { const w = smooth(0.3, 1, c.rock), g = smooth(0.35, 0.7, c.rough); h += w * (g > 0 ? g * 0.8 * (1 - 0.75 * c.slot) * ledge(x, h, z, 1.75, 5) : 0) + w * (1 - g) * lerp(0.7, 0.42, lip) * ledge(x, h, z, 0.4, 2.2) - pocketDeep(x, z); }
   }
   return h;
 }
@@ -137,7 +141,7 @@ export function column(x, z, c = { ...C }) {
 export const mouthUV = (x, z) => { const dx = x - MOUTH.c[0], dz = z - MOUTH.c[2]; return [dx * MOUTH.u[0] + dz * MOUTH.u[1], dx * MOUTH.n[0] + dz * MOUTH.n[1]]; };
 // the dark ridge across the floor behind the light, with a way through it (nc-big-cave-inside-wide.webp), and the rough broken floor round it
 const ridge = (u, q, x, z) => { if (q < 7 || q > 34) return 0; const m = q - 17 - 0.9 * vn3(u * 0.3, 5, 1) - 0.05 * u, gap = smooth(0.7, 2.2, Math.abs(u + 1.4)), k = Math.exp(-(m * m) / (m < 0 ? 1.3 : 3.2)); return gap * k * (0.62 + 0.22 * vn3(x * 0.6, 9, z * 0.6)) + smooth(8, 14, q) * smooth(34, 26, q) * (0.35 + 0.65 * gap) * (0.16 * ledge(x, 46.8, z, 0.22, 1.1) + 0.08 * vn3(x * 1.9, 11, z * 1.9)); };
-export function caveFloor(u, q, x, z) { return 46.25 + 0.6 * smooth(0, 7, q) + 0.045 * Math.max(0, u) * smooth(6, 0, q) + 1.5 * smooth(0.4, -1.2, q) + 0.35 * smooth(6, 12, q) + 0.035 * Math.max(0, q - 14) + 0.35 * vn3(x * 0.35, 3, z * 0.35) * smooth(2, 9, q) + ridge(u, q, x, z) + 0.05 * vn3(x * 1.3, 5, z * 1.3) + (q < 9 ? 0.42 * smooth(9, 5, q) * ledge(x, 46.8, z, 0.3, 1.7) - pocketDeep(x, z) : 0); }
+export function caveFloor(u, q, x, z) { return 46.25 + 0.6 * smooth(0, 7, q) + 0.045 * Math.max(0, u) * smooth(6, 0, q) + 0.15 * smooth(0, -1, q) - 0.2 * Math.max(0, -q - 0.8) + 0.35 * smooth(6, 12, q) + 0.035 * Math.max(0, q - 14) + 0.35 * vn3(x * 0.35, 3, z * 0.35) * smooth(2, 9, q) + ridge(u, q, x, z) + 0.05 * vn3(x * 1.3, 5, z * 1.3) + (q < 9 ? 0.42 * smooth(9, 5, q) * ledge(x, 46.8, z, 0.3, 1.7) - pocketDeep(x, z) : 0); }
 function tube(T, u, q, y) {
   let i = 0; while (i < T.length - 2 && q > T[i + 1][1]) i++;
   const a = T[i], b = T[i + 1], t = Math.min(1, Math.max(0, (q - a[1]) / (b[1] - a[1]))), s = t * t * (3 - 2 * t), hw = lerp(a[3], b[3], s), hh = lerp(a[4], b[4], s), du = (u - lerp(a[0], b[0], s)) / hw, dy = (y - lerp(a[2], b[2], s)) / hh, r = Math.sqrt(du * du + dy * dy);
@@ -146,26 +150,28 @@ function tube(T, u, q, y) {
 // The mouth, read off tikab-cave-of-kazerun-2.jpg through its solved camera (NOTES.md "Big cave"): one leaning eye under a deep hood. EYE_TOP: the eye's
 // upper edge [u, y], low in the west, sagging in the middle where flowstone hangs, highest at its east corner; BROW: the hood's outer edge.
 // The eye does not lie in the plane of the face: it stands nine to ten metres back in the west and six in the east.
-const EYE_TOP = [[-15, 48.4], [-13.4, 51], [-11.6, 53.2], [-6, 55.1], [-1, 54.8], [4, 53.8], [6.8, 53.4], [11.4, 56.2], [16, 58.9], [19.6, 59.8], [23, 59.8]], BROW = [[-17.5, 50], [-15.6, 52.6], [-8.7, 57.6], [-2, 61.6], [6, 64.2], [12, 65.2], [16, 63], [19, 58.6]];
+const EYE_TOP = [[-15, 48.6], [-13.4, 51.6], [-11.6, 54], [-6, 56.2], [-1, 56.2], [4, 55.6], [6.8, 55.6], [11.4, 57.6], [16, 59.4], [19.6, 59.8], [23, 59.8]], BROW = [[-17.5, 50], [-15.6, 52.6], [-8.7, 57.6], [-2, 61.6], [6, 64.2], [12, 65.2], [16, 63], [19, 58.6]];
 const poly1 = (L, u) => { if (u <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (u <= L[i][0]) { const a = L[i - 1], b = L[i]; return lerp(a[1], b[1], smooth(a[0], b[0], u) * 0.4 + 0.6 * (u - a[0]) / (b[0] - a[0])); } return L[L.length - 1][1]; };
+// how far the roof stands out before the plane of the mouth (0 at the west jamb): the slope goes on over it
+export const roofOut = (u) => 7.8 * smooth(-15.5, 13, u);
 export const eyeDepth = (u) => lerp(9.6, 6, smooth(-9, 9, u));
 const smin = (a, b, k) => { const h = Math.max(0, k - Math.abs(a - b)) / k; return Math.min(a, b) - h * h * k * 0.25; };
 function underHood(u, q, y) {   // the hollow between the hood's edge and the eye
-  const e = eyeDepth(u), t = Math.min(1, Math.max(0, (q - 1.6) / (e - 1.6))), s = t ** 0.72, drips = Math.max(0, vn3(u * 0.8, 3, q * 0.6)) * 0.9 + 0.5 * Math.max(0, vn3(u * 2.1, 5, q * 1.7)), roof = (q < 1.6 ? poly1(BROW, u) + (1.6 - q) * 1.6 : lerp(poly1(BROW, u), poly1(EYE_TOP, u), s)) - drips * smooth(0.25, 0.8, t);
-  const R = 14 + 0.48 * Math.max(0, y - 49) - 0.55 * Math.max(0, y - 59.4) + 1.2 * (1 - t) - 1.2 * smooth(0, -8, q), L = -14.4 - 1.5 * smooth(9, 0, q) + 0.12 * Math.max(0, y - 48);
-  return smin(smin((roof - y) * 0.82, (R - u) * 0.86, 1.2), smin((u - L) * 0.95, (e + 2.2 - q) * 0.9, 0.6), 0.9);
+  const e = eyeDepth(u), q0 = 1.6 - roofOut(u), t = Math.min(1, Math.max(0, (q - q0) / (e - q0))), s = t ** 0.72, drips = Math.max(0, vn3(u * 0.8, 3, q * 0.6)) * 0.9 + 0.5 * Math.max(0, vn3(u * 2.1, 5, q * 1.7)), roof = (q < q0 ? poly1(BROW, u) + (q0 - q) * 1.6 : lerp(poly1(BROW, u), poly1(EYE_TOP, u), s)) - drips * smooth(0.25, 0.8, t);
+  const R = lerp(16.9, 14 + 0.48 * Math.max(0, y - 49) - 0.55 * Math.max(0, y - 59.4) + 1.2 * (1 - t), smooth(2.4, 6, q)), L = -14.4 - 1.5 * smooth(9, 0, q) + 0.12 * Math.max(0, y - 48);
+  return smin(smin((roof - y) * 0.82, (R - u) * 0.86, 1.8), smin((u - L) * 0.95, (e + 2.2 - q) * 0.9, 0.6), 0.9);
 }
 // the buttress between the two halls: a slanting blade of rock, its worn edge a few metres behind the eye, thickest in its middle
 function buttress(u, q, y) {
-  if (q < 6 || q > 23) return -9; const c = -2 - 0.66 * (y - 47) + 0.7 * vn3(y * 0.3, 2, q * 0.25), w = 0.7 + 1.2 * smooth(8.6, 14, q) - 2.4 * smooth(15, 21, q) + 0.42 * Math.max(0, 51 - y) * smooth(22, 17, q);
+  if (q < 6 || q > 17.5) return -9; const c = -6 - 0.6 * (y - 47) + 0.7 * vn3(y * 0.3, 2, q * 0.25), w = 0.7 + 0.8 * smooth(8.6, 12, q) - 2.6 * smooth(12.4, 16.4, q) + 0.15 * Math.max(0, 51 - y) * smooth(16.4, 12.4, q);
   return w - Math.hypot((u - c) * 0.83, Math.max(0, 10.6 - q));
 }
 export function bigCave(x, y, z) {
-  const [u, q] = mouthUV(x, z); if (u < -24 || u > 22 || q < -9 || q > 95 || y < 45 || y > 78) return -9;
+  const [u, q] = mouthUV(x, z); if (u < -24 || u > 22 || q < -14 || q > 95 || y < 45 || y > 78) return -9;
   let a = Math.max(tube(HALL, u, q, y - 0.16 * (u + 2) * smooth(16, 0, q)), tube(SIDE, u, q, y));
   a = Math.max(a, (1 - Math.hypot((u - 10.5) / 9, (y - 53.6 - 0.12 * (u - 10)) / 6, (q - 10) / 8.5)) * 6);   // the high east corner runs back into the dark
   a = Math.max(Math.min(a, (q - eyeDepth(u)) * 0.95), underHood(u, q, y)); a = smin(a, -buttress(u, q, y), 0.8);
-  if (y > 66) a = Math.max(a, (1 - Math.hypot((u - 9 - 0.6 * (y - 70)) / 5.5, (y - 70 - 0.35 * (u - 9)) / 1.3, (q - 1.5) / 2.6)) * 1.3);   // a second shallow undercut high in the face
+  if (y > 66) a = Math.max(a, (1 - Math.hypot((u - 9 - 0.6 * (y - 70)) / 5.5, (y - 70 - 0.35 * (u - 9)) / 1.3, (q - 1.5 + roofOut(u)) / 2.6)) * 0.45);   // a second shallow undercut high in the face
   if (a > -3 && a < 4) {   // worn walls: swells, slanting scoops that meet in blunt ridges, small scoops in them; by the mouth's west jamb upright ribs and folds
     const J = smooth(-8, -12, u) * smooth(11, 6, q), sl = y + 0.45 * u, w1 = 0.35 * vn3(x * 0.5, y * 0.5, z * 0.5);
     a += lerp(0.6, 0.8, smooth(3, -2, q)) * vn3(x * 0.2, y * 0.24, z * 0.2) + 0.16 * vn3(x * 0.8, y * 0.9, z * 0.8);
@@ -259,16 +265,22 @@ export function density(c, x, y, z) {
   }
   if (c.rock < 1) d += (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4);
   const a = Math.max(bigCave(x, y, z), twinCave(x, y, z), named(x, y, z)); if (a > -8) d = Math.min(d, -a);
-  if (x > 3 && x < 19 && z > -43 && z < -24 && y > 46 && y < 60) { const e = (x - CRACK.p[0]) * CRACK.n[0] + (y - CRACK.p[1]) * CRACK.n[1] + (z - CRACK.p[2]) * CRACK.n[2] + 0.16 * vn3(x * 0.9, y * 0.9, z * 0.9); d -= 1.5 * smooth(59.5, 57, y) * Math.exp(-(e * e) / 0.045); }   // the long crack up the west jamb
+  if (x > 3 && x < 19 && z > -43 && z < -24 && y > 46 && y < 60) { const e = (x - CRACK.p[0]) * CRACK.n[0] + (y - CRACK.p[1]) * CRACK.n[1] + (z - CRACK.p[2]) * CRACK.n[2] + 0.16 * vn3(x * 0.9, y * 0.9, z * 0.9); d -= 1.5 * smooth(57.5, 54, y) * Math.exp(-(e * e) / 0.045); }   // the long crack up the west jamb
+  // under the edge of the roof over the lip the floor is whole: the steep face above must not hollow it
+  if (x > 8 && x < 48 && z < -26 && z > -58 && y > 42 && y < 48.5) { const [u, q] = mouthUV(x, z); if (q > -12.5 && q < 3 && u > -15 && u < 17.6) { const f = caveFloor(u, q, x, z) - 0.06; if (c.H > f - 0.5) d = Math.max(d, Math.min(2, (f - y) * 0.9)); } }
   return Math.max(d, blocks(x, y, z));
 }
 
 // ---- for the page: the ground under a walker, memoised on a grid and read between its points
 const G = 0.25, memo = new Map(), col = { ...C };
-const inBig = (x, z) => { const [u, q] = mouthUV(x, z); return q > -4 && bigCave(x, caveFloor(u, q, x, z) + 1.2, z) > 0 ? caveFloor(u, q, x, z) : null; };
+const inBig = (x, z) => { const [u, q] = mouthUV(x, z); return q > -13.5 && bigCave(x, caveFloor(u, q, x, z) + 1.2, z) > 0 ? caveFloor(u, q, x, z) : null; };
 const inTwin = (x, z) => (twinCave(x, CAFE_Y + 1.2, z) > 0 ? CAFE_Y : null);
 export const caveAt = (x, z) => inBig(x, z) ?? inTwin(x, z);
+// the sheet of land north-west of the car park as it is drawn (land.js): the slope with its swells, no caves and no overhangs
+export const sheetY = (x, z) => { surface(x, z, col); return col.H + col.rock * (swell(x, z) + 0.8 * smooth(0.3, 1, col.rock) * ledge(x, col.H, z, 2.4, 8)); };
+export const swell = (x, z) => vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 1.6 + vn3(x * 0.31, 2, z * 0.31) * 0.7;
 function groundRaw(x, z) {
+  if (x < -214 && z < 60) return northTop(x, z) ?? sheetY(x, z);
   const cv = caveAt(x, z); column(x, z, col);
   let y = cv !== null ? cv + 1 : col.H + (col.rock > 0 ? 2.4 / Math.max(0.35, col.k) : 0.4), st = 0.3; const stop = col.H - 9;
   if (cv === null && col.rock <= 0) { let nb = false; for (const b of BLOCKS) if (Math.hypot(x - b[0], z - b[1]) < b[3] + b[5]) { nb = true; y = Math.max(y, b[2] + b[4] + 1.5); } if (!nb) return col.H; }
@@ -278,4 +290,4 @@ function groundRaw(x, z) {
 function node(i, j) { const k = i * 65536 + j; let v = memo.get(k); if (v === undefined) { if (memo.size > 400000) memo.clear(); v = groundRaw(i * G, j * G); memo.set(k, v); } return v; }
 export function groundY(x, z) { const u = x / G, v = z / G, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return lerp(lerp(node(i, j), node(i + 1, j), a), lerp(node(i, j + 1), node(i + 1, j + 1), a), b); }
 // rock in the way of a body standing at height h
-export function rockAt(x, z, h) { for (const b of BOULDERS) if (Math.hypot(x - b[0], z - b[1]) < (b[3] + b[5]) * 0.5) return true; if (x < -62 && surface(x, z, col).rock <= 0) return false; column(x, z, col); return density(col, x, h + 0.95, z) > 0 || density(col, x, h + 1.6, z) > 0; }
+export function rockAt(x, z, h) { for (const b of BOULDERS) if (Math.hypot(x - b[0], z - b[1]) < (b[3] + b[5]) * 0.5) return true; if (x < -214 && z < 60) return false; if (x < -62 && surface(x, z, col).rock <= 0) return false; column(x, z, col); return density(col, x, h + 0.95, z) > 0 || density(col, x, h + 1.6, z) > 0; }

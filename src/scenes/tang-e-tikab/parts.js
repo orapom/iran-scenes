@@ -3,7 +3,7 @@
 import { groundY, onLine, inPoly, twinCave, twinUV, rockAt, westTop } from './field.js';
 import { PLAZA, plazaY, ROAD, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y, COURT, courtY, POOL, BASIN, WALK, BRIDGE, STAIR, STAIR_W, CAFE_Y, CABIN_GREEN, CABIN_RED, GATE, KIOSK, MAST, POLE, OVEN, onSteps, stepsY } from './site.js';
 import { walkY } from './walk.js';
-import { stairY } from './stair.js';
+import { stairY, onHead, HEAD } from './stair.js';
 import { inTunnel } from './light-tunnel.js';
 import { GATE_TURN } from './gate.js';
 import { WALLS } from './walls.js';
@@ -41,6 +41,18 @@ import { build as southSquare, SQUARE_WALLS } from './south-square.js';
 import { build as southPath } from './south-path.js';
 import { build as playground, PLAY } from './playground.js';
 import { build as clearings } from './clearings.js';
+import { build as northWays } from './north-ways.js';
+import { build as northLawns } from './north-lawns.js';
+import { build as picnicPads } from './picnic-pads.js';
+import { build as stormDitch } from './storm-ditch.js';
+import { build as promenade } from './promenade.js';
+import { build as promLamps, PROM_LAMPS, PROM_SEATS, WAY_LANTERNS } from './prom-lamps.js';
+import { build as turningPlace } from './turning-place.js';
+import { build as works } from './works.js';
+import { build as footRocks } from './foot-rocks.js';
+import { build as northTrees } from './north-trees.js';
+import { northTop } from './north-field.js';
+import { HUT } from './north-plan.js';
 import { build as furniture, BENCHES as SEATS, BINS, LANTERNS2 } from './furniture.js';
 import { CARS, HOUSE, ROUND } from './west-plan.js';
 import { Group } from 'three';
@@ -58,19 +70,23 @@ import { build as life } from './life.js';
 import { build as night } from './night.js';
 
 // a part that is made when the visitor first comes within d metres of (x, z), and drawn only then; from the opening view it costs nothing
-const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; }; return g; };
+const when = (make, x, z, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const on = Math.hypot(cam.position.x - x, cam.position.z - z) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
+// the north-west half: d metres from its middle line, which runs from the car park to the turning place
+const north = (make, d) => (ctx) => { const g = new Group(); let o = null; g.userData.update = (t, dt, cam) => { const { x, z } = cam.position, u = Math.min(1, Math.max(0, ((x + 250) * -270 + (z + 20) * -340) / 188500)), on = Math.hypot(x + 250 + 270 * u, z + 20 + 340 * u) < d; if (on && !o) { o = make(ctx); g.add(o); } g.visible = on; if (on) o.userData.update?.(t, dt, cam); }; return g; };
 export const PARTS = [['far', far], ['town', town], ['land', land], ['rock', rock], ['plaza', plaza], ['walls', walls], ['walk', walk], ['bridge', bridge], ['stair', stair], ['steps', steps], ['cabin-green', cabinGreen], ['cabin-red', cabinRed], ['oven', oven], ['mast', mast], ['lamps', lamps],
-  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 190)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
+  ['discs', discs], ['pool', pool], ['cave-pool', cavePool], ['fall', fallWater], ['statues', statues], ['gate', gate], ['tunnel', tunnel], ['forecourt', forecourt], ['car-park', when(carPark, -185, 70, 240)], ['south-square', when(southSquare, -100, 170, 190)], ['south-garden', when(southGarden, -115, 125, 180)], ['south-path', when(southPath, -50, 90, 150)], ['clearings', when(clearings, -155, 25, 110)], ['playground', when(playground, -182, 8, 130)], ['cars', when(cars, -170, 80, 190)], ['street-lamps', when(streetLamps, -180, 90, 220)], ['furniture', when(furniture, -110, 90, 150)], ['north-ways', north(northWays, 210)], ['north-lawns', north(northLawns, 210)], ['promenade', north(promenade, 210)], ['storm-ditch', north(stormDitch, 170)], ['picnic-pads', north(picnicPads, 170)], ['turning-place', north(turningPlace, 210)], ['prom-lamps', north(promLamps, 170)], ['north-trees', north(northTrees, 200)], ['works', north(works, 260)], ['foot-rocks', north(footRocks, 170)], ['kiosk', kiosk], ['cafe', twin], ['boulders', boulders], ['rocks', rocks], ['slot-floor', slotFloor], ['gravel-path', gravelPath], ['grove', grove], ['herbs', herbs], ['grass', grass], ['lawn-near', lawnNear], ['night', night], ['life', life]];
 
 const o = {}, local = (b, x, z, t) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(t), s = Math.sin(t); return [dx * c - dz * s, dx * s + dz * c]; };
 function stairAt(x, z) { onLine(STAIR, x, z, o); if (Math.abs(o.d) > STAIR_W / 2 + 0.1) return null; let s = 0; const i = Math.floor(Math.min(o.s, STAIR.length - 1.0001)); for (let k = 0; k < i; k++) s += Math.hypot(STAIR[k + 1][0] - STAIR[k][0], STAIR[k + 1][1] - STAIR[k][1]); s += (o.s - i) * Math.hypot(STAIR[i + 1][0] - STAIR[i][0], STAIR[i + 1][1] - STAIR[i][1]); return stairY(s); }
 export function groundAt(x, z) {
   const st = stairAt(x, z); if (st !== null) return Math.max(st, Math.min(st + 0.3, groundY(x, z)));
+  if (x < 37 && x > 33.5 && z < -40 && z > -45 && onHead(x, z)) return Math.max(HEAD.y, groundY(x, z));
   onLine(WALK, x, z, o); const w = walkY(x, z, o); if (w !== null) return w;
   const T = inTunnel(x, z); if (T !== null) return T;
   if (x > 26 && x < 75 && z > -19 && z < 45) { const e = onSteps(x, z); if (e) return stepsY(e[0]); const [a, q] = twinUV(x, z); if (q > -4 && Math.abs(a) < 8 && q < 3) return CAFE_Y + 0.03; const fs = q > -6 && q < -3 ? frontStep(a, q) : null; if (fs !== null) return fs; if (a > -8 && a < -2.2 && q <= -4 && q > -5.5) return q > -4.8 ? CAFE_Y + 0.03 : CAFE_Y - 0.24; if (twinCave(x, CAFE_Y + 1.2, z) > 0) return CAFE_Y + 0.03; if (inPoly(PLAZA, x, z)) return plazaY(x, z); if (inPoly(LAWN, x, z)) return LAWN_Y; if (inPoly(TERRACE, x, z)) return TERRACE_Y; if (inPoly(RED_PAD, x, z)) return Math.max(RED_Y, groundY(x, z)); }
   onLine(ROAD, x, z, o); if (Math.abs(o.d) < 2.7) return o.y;
   if (x < -4 && (x < -122 || z > 32)) { const w = westTop(x, z); if (w !== undefined) return w; }
+  if (x < -214) { const w = northTop(x, z); if (w !== undefined) return w; }
   if (Math.hypot(x - POOL.x, z - POOL.z) < POOL.ring) return POOL.y; if (inPoly(COURT, x, z)) return courtY(x, z);
   return groundY(x, z);
 }
@@ -85,10 +101,10 @@ export function blockedAt(x, z, h) {
   for (const w of WALLS) { if (outside(w, x, z) || onSteps(x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 && w.top(o.px, o.pz, o.y) > h + 0.45) return true; }
   if (x < 0) {
     for (const L of [WEST_WALLS, SQUARE_WALLS, GATE_WALLS]) for (const w of L) { if (outside(w, x, z)) continue; onLine(w.pts, x, z, o); if (Math.abs(o.d) < w.t / 2 + 0.02 && w.top(o.px, o.pz) > h + 0.3) return true; }
-    if (Math.hypot(x - ROUND.x, z - ROUND.z) < ROUND.r || Math.hypot(x - STUMP[0], z - STUMP[1]) < 0.35 || Math.hypot(x - FLOOD[0], z - FLOOD[1]) < 0.25 || inBox(HOUSE, x, z, 0.15)) return true;
+    if (Math.hypot(x - ROUND.x, z - ROUND.z) < ROUND.r || Math.hypot(x - STUMP[0], z - STUMP[1]) < 0.35 || Math.hypot(x - FLOOD[0], z - FLOOD[1]) < 0.25 || inBox(HOUSE, x, z, 0.15) || inBox(HUT, x, z, 0.15)) return true;
     for (const c of CARS) if (Math.abs(x - c[0]) < 3 && Math.abs(z - c[1]) < 3 && inBox({ x: c[0], z: c[1], w: 1.7, d: 4.3 }, x, z, 0, c[2])) return true;
-    for (const [L, r] of [[DOUBLE, 0.2], [POLES, 0.3], [SEATS, 0.6], [BINS, 0.24], [LANTERNS2, 0.12]]) for (const q of L) if (Math.hypot(x - q[0], z - q[1]) < r) return true;
-    if (Math.hypot(x - PLAY.tower[0], z - PLAY.tower[1]) < 0.8) return true;
+    for (const [L, r] of [[DOUBLE, 0.2], [POLES, 0.3], [SEATS, 0.6], [PROM_LAMPS, 0.16], [PROM_SEATS, 0.6], [WAY_LANTERNS, 0.12], [BINS, 0.24], [LANTERNS2, 0.12]]) for (const q of L) if (Math.hypot(x - q[0], z - q[1]) < r) return true;
+    if (Math.hypot(x - PLAY.tower[0], z - PLAY.tower[1]) < PLAY.r) return true;
   }
   if (z > 20 && x > 40 && x < 70) { const [a, q] = twinUV(x, z); for (const t of TABLES) if (Math.hypot(a - t[0], q - t[1]) < 0.62) return true; for (const t of BENCHES) if (Math.hypot(a - t[0], q - t[1]) < 0.85) return true; }
   if (x > 82 && z < -10) for (const q of STONES()) if (q[3] > 0.42 && Math.hypot(x - q[0], z - q[2]) < q[3] * 0.85) return true;

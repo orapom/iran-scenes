@@ -2,10 +2,12 @@
 // site.js, so the map moves with the scene. Streets: OpenStreetMap. Update the `built` flags every pass.
 import { STEPS, PLAZA, LAWN, TERRACE, RED_PAD, COURT, ROAD, WALK, WALK_W, STAIR, STAIR_W, POOL, BASIN, CHANNEL, CABIN_GREEN, CABIN_RED, GATE, TUNNEL, KIOSK, MAST, BRIDGE, MOUTH, HALL, SIDE, TWIN, EYE, GRAVEL, plazaY, LAWN_Y, TERRACE_Y, RED_Y, CAFE_Y } from './site.js';
 import { offset } from './kit.js';
-import { baseHeight } from './field.js';
+import { baseHeight, polyDist } from './field.js';
 import { ASPHALT, MEDIAN, ISLAND, APRON, MAT, CLEARING, RING, SOUTH_PATH, PLATFORMS, FORK, GARDEN, HOUSE, SQUARE, ROUND, FORECOURT } from './west-plan.js';
 import { CPOOL } from './cave-pool.js';
 import { STREETS } from './town-data.js';
+import * as N from './north-plan.js';
+import { LONGWAY } from './north-field.js';
 
 const D = Math.PI / 180, r2 = (v) => +v.toFixed(2), yaw = (bearing) => r2(-bearing * D);
 const circle = (c, r, n = 28) => Array.from({ length: n }, (_, k) => [r2(c.x + r * Math.cos(k / n * 6.2832)), r2(c.z + r * Math.sin(k / n * 6.2832))]);
@@ -52,12 +54,17 @@ add('side-ravine', 'آبراههٔ جنوبی بالادست', 'Southern side ra
 add('ruin', 'محوطهٔ ویران (احتمالاً قلعه دختر)', 'Ruined enclosure (possibly Qal‘eh Dokhtar)', 'area', [[335, 92], [356, 72], [408, 84], [450, 84], [450, 100], [440, 126], [408, 154], [390, 160], [378, 154]], null);
 add('salman-park', 'پارک سلمان', 'Salman Park', 'park', [[-111, 171], [42, 405], [-106, 522], [-230, 419], [-162, 351], [-232, 286]], null);
 const W = (a) => a.map((p) => [p[0], p[1]]);
-add('car-park', 'پارکینگ پارک طالقانی', 'Car park of Taleghani Park', 'court', W([...ASPHALT.slice(0, 17), [-182, 103], ...ASPHALT.slice(-12)]), go(-193, 52, 60, 6), part('car-park'));
+// a point well inside a crooked outline
+const inside = (P) => { let b = null, m = 1; for (let i = 0; i < P.length; i++) for (let j = i + 2; j < P.length; j++) { const x = (P[i][0] + P[j][0]) / 2, z = (P[i][1] + P[j][1]) / 2, d = polyDist(P, x, z); if (d < m) { m = d; b = [r2(x), r2(z)]; } } return b; };
+add('car-park', 'پارکینگ پارک طالقانی', 'Car park of Taleghani Park', 'court', W([...ASPHALT.slice(0, 17), [-182, 103], ...ASPHALT.slice(-14)]), go(-193, 52, 60, 6), part('car-park'));
 add('boulevard-end', 'پایان بولوار آبشار', 'End of Abshar Boulevard', 'path', W([[-182, 103], ...ASPHALT.slice(24, 48)]), go(-181.4, 108.4, 58, 6), part('street-lamps'));
 add('gate-drive', 'راه سردر', 'Drive to the gate', 'path', W(ASPHALT.slice(16, 25)), go(-168.6, 98.8, 58, 6), part('car-park'));
 add('median', 'باغچهٔ میان بولوار', 'Planted median of the boulevard', 'garden', MEDIAN, go(-150.6, 170, 220, 2), part('car-park'));
 add('island', 'باغچهٔ میان پارکینگ', 'Planted island of the car park', 'garden', ISLAND, go(-187, 72, 300, 2), part('car-park'));
-add('promenade', 'پیاده‌راه بولوار آبشار', 'Promenade of Abshar Boulevard', 'path', [[-544, -346], [-528, -352], [-330, -132], [-222, 32], [-240, 44], [-346, -122]], null);
+add('promenade', 'پیاده‌راه بولوار آبشار', 'Promenade of Abshar Boulevard', 'path', W([...N.PROM_NE, ...offset(N.PROM_NE, 21).reverse()]), go(-242, 13.6, 320, -2), part('promenade'));
+add('prom-lane', 'کوچهٔ کنار پیاده‌راه', 'Lane beside the promenade', 'path', band(N.LANE, N.LANE_W), go(-352.6, -112.2, 318, 0), part('turning-place'));
+add('turning-place', 'دورگردان بولوار', 'Turning place of the boulevard', 'court', W(N.TURNING), go(-520, -352, 290, 0), part('turning-place'));
+add('lane-hut', 'بنای کوچک کنار پیاده‌راه (درون آن ساخته نشده)', 'Small building beside the promenade (inside not built)', 'building', box(N.HUT, N.HUT.w, N.HUT.d), go(-392.6, -178.4, 205, 2), { ...part('turning-place'), h: 3.3 });
 add('playground', 'زمین بازی', 'Playground', 'court', APRON, go(-174.6, 13, 300, -2), part('playground'));
 add('playground-mat', 'کف‌پوش زمین بازی', 'Mat of the playground', 'court', MAT, go(-186.6, 8, 60, 0), part('playground'));
 add('paved-clearing', 'گشادگی سنگ‌فرش', 'Paved clearing', 'court', CLEARING, go(-167, 34, 60, 2), part('clearings'));
@@ -69,14 +76,19 @@ add('south-garden', 'چمن جنوب سردر', 'South lawn', 'garden', GARDEN, 
 add('south-house', 'بنای کوچک چمن جنوبی (درون آن ساخته نشده)', 'Small building on the south lawn (inside not built)', 'building', box(HOUSE, HOUSE.w, HOUSE.d), go(-116.6, 131.6, 50, 4), { ...part('south-garden'), h: 3.2 });
 add('south-square', 'میدانچهٔ حوض گرد (ورودی جنوبی)', 'Square with a round basin (south entrance)', 'court', SQUARE, go(-109, 157.4, 240, 0), part('south-square'));
 add('round-basin', 'حوض گرد میدانچه', 'Round basin of the square', 'water', circle(ROUND, ROUND.r), go(-111.6, 161.6, 270, -6), part('south-square'));
-add('west-park-south', 'پارک طالقانی، باریکهٔ پای کوه', 'Taleghani Park, strip below the hill', 'park', [[-210, -31], [-314, -182], [-340, -170], [-300, -104], [-246, -40], [-204, 4]], null);
-add('west-park-north', 'پارک طالقانی، چمن‌ها و راه‌های شمال غرب', 'Taleghani Park, north-west lawns and paths', 'park', [[-314, -182], [-430, -350], [-471, -411], [-536, -366], [-360, -180]], null);
+add('west-park-south', 'پارک طالقانی، باریکهٔ پای کوه', 'Taleghani Park, strip below the hill', 'park', [...N.DITCH.slice(17).map((p) => [p[0] + 2, p[1] - 1]), [-262, -40], [-226, -20], [-212, -46], [-238, -84], [-279, -146], [-314, -186], [-343, -236]], go(-284.2, -107.2, 330, 2), part('north-ways'));
+add('west-park-north', 'پارک طالقانی، چمن‌ها و راه‌های شمال غرب', 'Taleghani Park, north-west lawns and paths', 'park', [[-314, -130], [-358, -170], [-363, -222], [-380, -262], [-432, -350], [-471, -418], [-490, -412], [-524, -372], [-516, -340], [-440, -254], [-351, -149]], go(-452, -326, 130, 0), part('north-lawns'));
+add('long-way', 'راه پای کوه', 'Long way at the mountain’s foot', 'path', W(LONGWAY), go(-430, -340, 140, 0), part('north-ways'));
+add('storm-ditch', 'آبراههٔ سیلاب', 'Storm ditch', 'water', band(N.DITCH, 2.2), go(-302.6, -122, 40, -10), part('storm-ditch'));
+N.LAWNS.forEach((P, i) => add('north-lawn-' + (i + 1), 'چمن شمال غربی ' + '۱۲۳۴۵۶۷۸۹'[i], 'North-west lawn ' + (i + 1), 'garden', P, go(...inside(P), 140, 0), part('north-lawns')));
+add('round-slabs', 'سکوهای گرد روی چمن', 'Ring of round slabs', 'terrace', circle({ x: -415.2, z: -245 }, 5.6), go(-406.6, -252, 310, -6), part('picnic-pads'));
+add('hill-track', 'راه خاکی پای کوه', 'Earth track above the ditch', 'path', band(N.TRACK, 2.8), go(-315.3, -155.8, 300, 0), part('north-ways'));
 
 const near = STREETS.filter((s) => { for (let i = 1; i < s.length; i += 2) if (Math.hypot(s[i], s[i + 1]) < 620) return true; return false; });
 export const sitemap = {
   meta: { id: 'tang-e-tikab/sitemap', name: { fa: 'نقشهٔ تنگ تیکاب', en: 'Map of Tang-e Tikab' }, kind: 'sitemap', place: 'tang-e-tikab', made: 'code', sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/SOURCES.md'] },
   origin: { lat: 29.6353, lon: 51.6770, alt: 900 }, north: 0, floors: [{ id: 'g', name: { fa: 'زمین', en: 'Ground' }, z: 0 }], startFloor: 'g', miniSpan: 150, view: { az: 60, tilt: 55 },
-  relief: { box: [-262, -150, 250, 230], fn: baseHeight }, areas: A,
+  relief: { box: [-600, -450, 250, 230], fn: baseHeight }, areas: A,
   paths: [{ id: 'channel', name: { fa: 'جوی آبشار', en: 'Channel from the waterfall' }, kind: 'water', floor: 'g', line: CHANNEL.map((p) => [p[0], p[1]]), width: 1.5 }, ...near.map((s, i) => ({ id: 'street-' + i, name: { fa: 'خیابان', en: 'Street' }, kind: 'street', floor: 'g', width: s[0], line: Array.from({ length: (s.length - 1) / 2 }, (_, k) => [s[1 + k * 2], s[2 + k * 2]]) }))],
   sources: ['OpenStreetMap contributors, ODbL 1.0 (streets)', 'Satellite picture with a 10 m grid (plan)', 'Photos solved in NOTES.md (heights)', 'Terrarium elevation tiles, SRTM (relief)'],
 };

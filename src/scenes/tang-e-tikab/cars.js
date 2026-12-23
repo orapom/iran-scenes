@@ -36,6 +36,7 @@ function trim(K) { // tyres, wheels, bumpers, lamps, plates without numbers, mir
   k.of(0).color('#26282a').box(0, 0.42, a[0] - 0.02, a[3] * 1.96, 0.13, 0.1); k.box(0, 0.46, b[0] + 0.02, b[3] * 1.96, 0.14, 0.1); k.box(0, 0.62, a[0] - 0.005, 0.62, 0.1, 0.05); for (const e of [-1, 1]) { k.color('#dfe4e6').box(e * (a[3] - 0.14), 0.63, a[0] + 0.02, 0.3, 0.13, 0.09); k.color('#7d1512').box(e * (b[3] - 0.13), 0.74, b[0] - 0.02, 0.24, 0.2, 0.08); k.color('#c9781c').box(e * (b[3] - 0.13), 0.66, b[0] - 0.015, 0.24, 0.05, 0.08); k.color('#17181a').box(e * (S[3][3] + 0.08), 1.0, S[4][0] - 0.2, 0.16, 0.11, 0.07); }
   k.color('#e6e6e0').box(0, 0.44, a[0] - 0.075, 0.5, 0.1, 0.01); k.box(0, 0.62, b[0] + 0.012, 0.5, 0.1, 0.03); return k.mesh(null).geometry;
 }
+const q2 = new Quaternion(), X1 = new Vector3(1, 0, 0), Z1 = new Vector3(0, 0, 1);
 const TONE = ['#e6e7e4', '#aab0b3', '#2f4f5b', '#b9b2a2', '#17191c', '#6d2020'];
 export function build(ctx) {
   const g = new Group(), paint = patch(new MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), {
@@ -44,6 +45,6 @@ export function build(ctx) {
     // the sky and the bright ground mirrored in paint and glass
     light: '{ vec3 V = normalize(vWP - cameraPosition), R = reflect(V, wn); float f = 0.045 + 0.955 * pow(1.0 - max(dot(-V, wn), 0.0), 5.0); vec3 sky = mix(vec3(0.30, 0.27, 0.22), vec3(0.72, 0.80, 0.90), smoothstep(-0.08, 0.22, R.y)) * mix(1.0, 0.03, uNight); reflectedLight.indirectDiffuse += sky * f * (vK > 1.5 ? 1.0 : 0.6) * step(0.5, vK); }',
   }), M = new Matrix4(), Q = new Quaternion(), U = new Vector3(0, 1, 0), P = new Vector3(), S1 = new Vector3(1, 1, 1), c = new Color();
-  KIND.forEach((K, n) => { const L = ctx.standalone ? (n ? [] : [[0, 0, 0, 0, 0]]) : CARS.filter((q) => q[3] === n); if (!L.length) return; const A = new InstancedMesh(body(K), paint, L.length), B = new InstancedMesh(trim(K), plain(ctx), L.length); L.forEach(([x, z, t, , o], i) => { M.compose(P.set(x, floorY(x, z) + 0.01, z), Q.setFromAxisAngle(U, t), S1); A.setMatrixAt(i, M); B.setMatrixAt(i, M); A.setColorAt(i, c.set(TONE[o])); }); for (const m of [A, B]) { m.castShadow = m.receiveShadow = true; g.add(m); } });
+  KIND.forEach((K, n) => { const L = ctx.standalone ? (n ? [] : [[0, 0, 0, 0, 0]]) : CARS.filter((q) => q[3] === n); if (!L.length) return; const A = new InstancedMesh(body(K), paint, L.length), B = new InstancedMesh(trim(K), plain(ctx), L.length); L.forEach(([x, z, t, , o], i) => { const e = 1.25, sx = Math.sin(t), cz = Math.cos(t), lift = ctx.standalone ? () => 0 : floorY, along = (lift(x + sx * e, z + cz * e) - lift(x - sx * e, z - cz * e)) / (2 * e), side = (lift(x + cz * 0.7, z - sx * 0.7) - lift(x - cz * 0.7, z + sx * 0.7)) / 1.4; Q.setFromAxisAngle(U, t).multiply(q2.setFromAxisAngle(X1, -Math.atan(along))).multiply(q2.setFromAxisAngle(Z1, Math.atan(side))); M.compose(P.set(x, (lift(x + sx * e, z + cz * e) + lift(x - sx * e, z - cz * e)) / 2 + 0.025, z), Q, S1); A.setMatrixAt(i, M); B.setMatrixAt(i, M); A.setColorAt(i, c.set(TONE[o])); }); for (const m of [A, B]) { m.castShadow = m.receiveShadow = true; g.add(m); } });
   return g;
 }

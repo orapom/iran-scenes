@@ -1,7 +1,8 @@
 // The ground that is not rock: the valley floor under the grove and the lawns (from field.js), and round the baked gorge
 // the mountain from the elevation model.
 import { Group, Mesh, BufferGeometry, BufferAttribute, MeshLambertMaterial } from 'three';
-import { baseHeight, surface, dem, floorY, onLine, polyDist } from './field.js';
+import { baseHeight, surface, dem, floorY, onLine, polyDist, swell, ledge } from './field.js';
+import { northW, inZone, sunk, acrossN } from './north-field.js';
 import { GRAVEL, PLAZA } from './site.js';
 import { YARD_WALL, SQUARE, GARDEN } from './west-plan.js';
 import { patch, shared } from './light.js';
@@ -21,10 +22,11 @@ function sheet(x0, z0, nx, nz, s, height, keep) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(P, 3)); g.setAttribute('aRock', new BufferAttribute(R, 1)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 
-export function groundMaterial(ctx) {
+// earth: the red-brown bare earth of the slope's foot in the north-west, where nothing is green unless a lawn is laid on it
+export function groundMaterial(ctx, earth = false) {
   shared(ctx);
   return patch(new MeshLambertMaterial({ color: 0xffffff }), {
-    key: 'land', fine: true, vHead: 'attribute float aRock; varying float vR; varying vec3 vN;', vert: 'vR = aRock; vN = normal;',
+    key: earth ? 'earth' : 'land', fine: true, vHead: 'attribute float aRock; varying float vR; varying vec3 vN;', vert: 'vR = aRock; vN = normal;',
     head: `varying float vR; varying vec3 vN; ${TRI_GLSL} ${HILL_GLSL} vec4 gD1, gD2; float gR; vec2 gRough = vec2(0.0);`,
     color: /* glsl */`{
       vec3 n = normalize(vN), w = n * n; w *= w; w /= w.x + w.y + w.z; float a1, a2, dist = length(vViewPosition);
@@ -34,6 +36,7 @@ export function groundMaterial(ctx) {
       vec3 grass = mix(vec3(0.085, 0.115, 0.035), vec3(0.19, 0.235, 0.075), a2 * 0.6 + p2 * 0.4), soil = mix(vec3(0.27, 0.205, 0.135), vec3(0.40, 0.32, 0.225), a1);
       vec3 c = mix(grass, soil, smoothstep(0.55, 0.70, p1 * 0.5 + p2 * 0.35 + a1 * 0.2) * (0.7 - 0.62 * lush)); c = mix(c, mix(vec3(0.42, 0.335, 0.225), vec3(0.58, 0.485, 0.35), a1 * 0.5 + p2 * 0.5), smoothstep(0.0, 0.5, dry - 0.35 * smoothstep(0.55, 0.7, p1 * 0.6 + a2 * 0.4))); c *= mix(0.86, 1.08, gD2.w);
       if (dist < 34.0) { float gb = texture2D(uTile, vWP.xz * 2.3).b; c *= mix(1.0, 0.52 + 0.96 * gb, smoothstep(34.0, 9.0, dist)); }
+      ${earth ? 'vec3 c0 = c; c = mix(vec3(0.44, 0.305, 0.185), vec3(0.62, 0.47, 0.31), clamp(a1 * 0.45 + p2 * 0.75 - 0.1, 0.0, 1.0)); c = mix(c, vec3(0.50, 0.285, 0.15), smoothstep(0.52, 0.66, p1) * 0.7); c = mix(c, vec3(0.30, 0.29, 0.13), smoothstep(0.62, 0.74, p2 * 0.6 + a2 * 0.4) * 0.6); c *= mix(0.8, 1.1, gD2.w); if (dist < 34.0) c *= mix(1.0, 0.6 + 0.8 * texture2D(uTile, vWP.xz * 2.3).b, smoothstep(34.0, 9.0, dist)); c = mix(c0, c, smoothstep(4.0, 26.0, 0.751 * (vWP.x + 228.0) - 0.66 * (vWP.z - 26.0) + 9.0 * p1) * smoothstep(-208.0, -219.0, vWP.x));' : ''}
       vec3 rock = c;
       if (gR > 0.02) rock = hillside(vWP, n, gRough);
       diffuseColor.rgb = mix(c, rock, gR);
@@ -45,16 +48,36 @@ export function groundMaterial(ctx) {
 
 export function build(ctx) {
   const g = new Group(), mat = groundMaterial(ctx), c = {};
+  const north = (x, z) => { surface(x, z, c); const r = c.rock; return [c.H + r * (swell(x, z) + 0.8 * smooth(0.3, 1, r) * ledge(x, c.H, z, 2.4, 8)) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4) - sunk(x, z), r > 0.01 ? r : -1]; };
   const inB = (x, z, m) => x > BAKE.x0 + m && x < BAKE.x1 - m && z > BAKE.z0 + m && z < BAKE.z1 - m;
-  const hill = (x, z) => { const near = x > -260 && x < 300 && z > -160 && z < 200, y = near ? baseHeight(x, z) : dem(x, z), r = smooth(17, 30, y); return [y + r * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 2.2 + (h01(Math.round(x), 3, Math.round(z)) - 0.5) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
-  const Y = (x, z) => { if (x < BAKE.x0 + 4) { const h = hill(x, z), b = surface(x, z, c).H, w = smooth(BAKE.x0 + 1, BAKE.x0 - 12, x); return [Math.min(b, c.rock > 0.01 ? 1e9 : b) + w * (h[0] - baseHeight(x, z)) - smooth(BAKE.x0 - 1, BAKE.x0 + 4, x) * 1.2 * c.rock, c.rock]; } surface(x, z, c); return [Math.min(c.H, floorY(x, z) + (c.rock > 0.01 ? 0.1 : 20)) + (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4) + 0.3 * smooth(0, 0.4, c.rock) - (c.dS > 1.6 || c.dN > 1.6 ? 0.9 : 0), Math.max(c.rock, x > 20 && x < 66 && z < 0 && z > -26 && polyDist(PLAZA, x, z) > 1.6 ? 0.62 * smooth(4.5, 2, Math.abs(onLine(GRAVEL, x, z, gv).d)) : 0)]; }, gv = {};
+  const hill = (x, z) => { if (x < -200 && northW(x, z) > 0.5) return north(x, z); const near = x > -260 && x < 300 && z > -160 && z < 200, y = near ? baseHeight(x, z) : dem(x, z); let r = smooth(17, 30, y); if (x < -200 && acrossN(x, z) < 70) r = -0.8; return [y + Math.max(0, r) * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 2.2 + (h01(Math.round(x), 3, Math.round(z)) - 0.5) * 1.6) - (inB(x, z, 0) ? 7 : 0), r]; };
+  const Y = (x, z) => { if (x < BAKE.x0 + 4) { const h = hill(x, z), b = surface(x, z, c).H, w = smooth(BAKE.x0 + 1, BAKE.x0 - 12, x); return [Math.min(b, c.rock > 0.01 ? 1e9 : b) + w * (h[0] - baseHeight(x, z)) - smooth(BAKE.x0 - 1, BAKE.x0 + 4, x) * 1.2 * c.rock, c.rock]; } surface(x, z, c); return [Math.min(c.H, floorY(x, z) + (c.rock > 0.01 ? 0.1 : 20)) + (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4) + 0.3 * smooth(0, 0.4, c.rock) - (c.dS > 1.6 || c.dN > 1.6 ? 0.9 : 0), Math.max(c.rock, x > 66 && z < -9 && polyDist(PLAZA, x, z) > 0.8 ? 0.7 * smooth(69.5, 76.5, x + 1.8 * vn3(x * 0.5, 7, z * 0.5)) : 0, x > 20 && x < 66 && z < 0 && z > -26 && polyDist(PLAZA, x, z) > 1.6 ? 0.62 * smooth(4.5, 2, Math.abs(onLine(GRAVEL, x, z, gv).d)) : 0)]; }, gv = {};
   const floor = sheet(-129, -30, 211, 143, 1, Y, (x, z, r) => r[1] < 0.9999 || (c.dS > 0 && c.dS < 4) || (c.dN > 0 && c.dN < 4) || x < BAKE.x0 + 4);
   // west and south of the baked rock: car park, boulevard, square, and the hills' feet behind them; at its rim it meets the coarse sheet
   // bare earth beyond the yard wall and round the square; green under the trees
-  const wl = {}, bare = (x, z) => (polyDist(GARDEN, x, z) < 0 ? 2 : z > 40 && x < -150 ? smooth(-7, -3, -onLine(YARD_WALL, x, z, wl).d) : z > 176 ? smooth(0, 6, z - 176) * smooth(0.5, 3, polyDist(SQUARE, x, z)) : x < -205 ? smooth(-205, -222, x) * 0.8 : 0) - 0.001;
-  const W = (x, z) => { surface(x, z, c); const r = c.rock, h = c.H, e = Math.max(smooth(-254, -264, x), smooth(-50, -60, z), smooth(212, 220, z), smooth(-24, -16, x)); let y = h + r * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 1.6 + vn3(x * 0.31, 2, z * 0.31) * 0.7) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4); if (e > 0) { const q = hill(x, z); y += (q[0] - y) * e; } if (inB(x, z, 0)) y -= 1.2 + 2 * r; return [y, r > 0 ? r : -bare(x, z) * (1 - e) - 0.001 * e]; };
+  const wl = {}, bare = (x, z) => (polyDist(GARDEN, x, z) < 0 ? 2 : z > 40 && x < -150 ? smooth(-7, -3, -onLine(YARD_WALL, x, z, wl).d) : z > 176 ? smooth(0, 6, z - 176) * smooth(0.5, 3, polyDist(SQUARE, x, z)) : x < -205 ? smooth(-205, -216, x) * 0.95 : 0) - 0.001;
+  // along its rim a corner between two of the coarse land's corners lies on the straight line between them: no slit of sky between the two sheets
+  const rim = (x, z) => { const px = ((x + 640) % 8 + 8) % 8, pz = ((z + 700) % 8 + 8) % 8; if ((z === -60 && !inZone(x - px + 4, -64)) || z === 220) { if (!px) return hill(x, z); const a = hill(x - px, z), b = hill(x - px + 8, z), t = px / 8; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } if (x === -16 && z > 108) { if (!pz) return hill(x, z); const a = hill(x, z - pz), b = hill(x, z - pz + 8), t = pz / 8; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } return z === -60 ? hill(x, z) : null; };
+  const W = (x, z) => { const E = rim(x, z); if (E) return E; surface(x, z, c); const r = c.rock, h = c.H, e = Math.max(smooth(-254, -264, x), smooth(-50, -60, z), smooth(212, 220, z), smooth(-24, -16, x)); let y = h + r * (vn3(x * 0.03, 1, z * 0.03) * 3 + vn3(x * 0.09, 4, z * 0.09) * 1.6 + vn3(x * 0.31, 2, z * 0.31) * 0.7) + (1 - r) * 0.05 * vn3(x * 0.4, 2, z * 0.4); if (e > 0) { const q = hill(x, z); y += (q[0] - y) * e; } if (inB(x, z, 0)) y -= 1.2 + 2 * r; if (x < -212) y -= sunk(x, z); return [y, r > 0 ? r : -bare(x, z) * (x < -214 ? 1 : 1 - e) - 0.001 * e]; };
   const west = sheet(-264, -60, 70, 141, 2, W, () => true), south = sheet(-128, 110, 57, 56, 2, W, () => true);
+  // the park's north-west half is drawn from its own finer sheet when one comes near; until then these squares belong to the coarse land
   const outer = sheet(-640, -700, 186, 156, 8, hill, (x, z) => !inB(x, z, 6) && !(x >= -264 && x <= -120 && z >= -60 && z <= 220) && !(x >= -128 && x <= -16 && z >= 108 && z <= 220));
   for (const q of [floor, outer, west, south]) { const m = new Mesh(q, mat); m.receiveShadow = true; m.renderOrder = 0.5; g.add(m); }
-  g.children[0].name = 'floor'; return g;
+  // behind the corner where three sheets and the baked rock meet: a lower layer, so that no sky shows through the joint
+  { const under = new Mesh(sheet(-152, -84, 6, 9, 8, (x, z) => { const q = hill(Math.min(x, -128.01), z); return [q[0] - (x > -128 ? 0.5 : 1.1), q[1]]; }, () => true), mat); under.name = 'joint'; under.renderOrder = 0.5; g.add(under); }
+  g.children[0].name = 'floor';
+  const I = outer.index.array, P = outer.attributes.position.array, A = [], B = []; for (let i = 0; i < I.length; i += 6) { let mx = 0, mz = 0; for (let k = 0; k < 6; k++) { mx += P[I[i + k] * 3] / 6; mz += P[I[i + k] * 3 + 2] / 6; } const L = inZone(mx, mz) ? B : A; for (let k = 0; k < 6; k++) L.push(I[i + k]); }
+  outer.setIndex(A); const cg = new BufferGeometry(); for (const k in outer.attributes) cg.setAttribute(k, outer.attributes[k]); cg.setIndex(B); const coarse = new Mesh(cg, mat); coarse.receiveShadow = true; coarse.renderOrder = 0.5; coarse.name = 'north-coarse'; g.add(coarse);
+  let fine = null; g.userData.update = (t, dt, cam) => { const p = cam?.position; if (fine || !p || p.x > -60 || Math.hypot(Math.max(0, p.x + 262), p.z + 60) > 230 && p.x > -262) return; fine = new Mesh(finer(north, hill), groundMaterial(ctx, true)); fine.receiveShadow = true; fine.renderOrder = 0.5; fine.name = 'north-fine'; g.add(fine); coarse.visible = false; g.children[2].material = fine.material; }; g.userData.makeNorth = () => g.userData.update(0, 0, { position: { x: -300, z: -100 } });
+  return g;
+}
+// the 8 m squares of the zone cut into 2 m ones; along the zone's rim the corners lie on the coarse land's edges, so that nothing gapes
+function finer(north, hill) {
+  const P = [], R = [], I = [], id = new Map(), H = new Map(), S = 8, at = (x, z) => { const k = x + ',' + z; let v = H.get(k); if (!v) H.set(k, v = hill(x, z)); return v; };
+  const west = (x, z) => x >= -264 && z >= -60, z8 = (x, z) => inZone(x, z), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const height = (x, z) => { const fx = ((x + 640) % S + S) % S, fz = ((z + 700) % S + S) % S, out = (a, b) => !z8(a, b) && !west(a, b); if (fx && fz) return north(x, z); if (west(x - 1, z + 1) || west(x + 1, z + 1)) return hill(x, z);
+    if (!fx) { const z0 = z - fz, m = z0 + 4; if (fz ? out(x - 4, m) || out(x + 4, m) : [-4, 4].some((a) => [-4, 4].some((b) => out(x + a, z + b)))) return fz ? mix(at(x, z0), at(x, z0 + S), fz / S) : at(x, z); } if (!fz && fx) { const x0 = x - fx, m = x0 + 4; if (out(m, z - 4) || out(m, z + 4)) return mix(at(x0, z), at(x0 + S, z), fx / S); } return north(x, z); };
+  const v = (x, z) => { const k = x * 4096 + z; let i = id.get(k); if (i === undefined) { const h = height(x, z); i = P.length / 3; P.push(x, h[0], z); R.push(h[1]); id.set(k, i); } return i; };
+  for (let x = -640; x < -200; x += S) for (let z = -700; z < 140; z += S) { if (!z8(x + 4, z + 4)) continue; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const X = x + i * 2, Z = z + j * 2, a = v(X, Z), b = v(X + 2, Z), d = v(X, Z + 2), e = v(X + 2, Z + 2); if ((i + j) & 1) I.push(a, d, b, b, d, e); else I.push(a, d, e, a, e, b); } }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(P), 3)); g.setAttribute('aRock', new BufferAttribute(new Float32Array(R), 1)); g.setIndex(I); g.computeVertexNormals(); return g;
 }

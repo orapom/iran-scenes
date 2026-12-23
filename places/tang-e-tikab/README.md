@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Kazerun
 - **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
 - **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
-- **State:** fourth pass (23 December 2026): the big cave's mouth, the coffee-house room, the slot's width, the closed wood, mown turf, the green cabin and the lawn in their true places
+- **State:** fifth pass (23 December 2026): the park's north-west half and the promenade of Abshar Boulevard, the playground after the satellite picture, the rock face over the big cave
 
 ## What it is
 A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
@@ -46,6 +46,11 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | car park, boulevard, islands, kerbs, low walls | `car-park.js`, `asphalt-material.js`, `drape.js` | areas cut along a grid and laid over the ground |
 | lamps, poles, wires, high mast; parked cars | `street-lamps.js`; `cars.js` | three kinds of car, no badges |
 | south lawn with its building; square; path and platforms | `south-garden.js`; `south-square.js`; `south-path.js` | |
+| **north-west half and promenade**: plan in numbers, crowns, heights and what is laid on them | `north-plan.js`, `north-crowns.js`, `north-field.js` | outlines and every crown from the satellite picture; the ground's own finer sheet (2 m) is made in `land.js` when one comes near |
+| ways, earth track; lawns; picnic platforms; storm ditch | `north-ways.js`; `north-lawns.js`; `picnic-pads.js`; `storm-ditch.js` | |
+| promenade; its lamps and benches | `promenade.js`; `prom-lamps.js` | laid along its crooked edge, texture by its own measure |
+| turning place, lane, small white building; works beyond the lane | `turning-place.js`; `works.js` | |
+| pines and the other trees there; blocks at the mountain's foot | `tree-pine.js`, `north-trees.js`; `foot-rocks.js` | |
 | playground; clearings in the grove | `playground.js`; `clearings.js` | |
 | benches, bins, lanterns; trees there | `furniture.js`; `west-trees.js` | |
 | coffee house in the twin cave: floor; tables, day-beds, pictures; planted kerb; channel and stone bowl in front | `twin-cave.js`; `cafe-furniture.js`; `cafe-planter.js`; `cafe-front.js` | made when the visitor comes within 66 m |
@@ -57,8 +62,8 @@ All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order t
 | lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
 | site map | `sitemap.js` | |
 
-`grove.js`, `west-trees.js`, `canopy.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js` and `drape.js` are numbers and a tool.
-Path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; at the opening viewpoint itself, and only there, the trees that the near wood and the west jamb hide are not drawn.
+`grove.js`, `west-trees.js`, `north-trees.js`, `canopy.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps); `west-plan.js`, `north-plan.js`, `north-crowns.js`, `north-field.js` and `drape.js` are numbers and tools.
+Everything of the north-west half, path, clearings, playground, cars, street lamps and furniture are made when the visitor first comes near, and cost nothing in the opening view; at the opening viewpoint itself, and only there, the trees that the near wood and the west jamb hide are not drawn.
 
 To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node bake/holes.mjs`, then
 `MESHOPT=<folder with node_modules/meshoptimizer> node bake/bake-rock.mjs` (one to two minutes). `bake/make-dem.py` and
@@ -69,7 +74,7 @@ Season: late March after rain, 2024 or later (the animal statues date from 2022)
 they look black from outside and open up to the eye inside. By night the lamps of
 the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
 violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly. Before the gate the high mast's
-white floodlights and the double-armed lamps, lanterns on lawns, square and paths. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
+white floodlights and the double-armed lamps, lanterns on lawns, square and paths; along the promenade 67 white lamps, one in five yellow. There are more lamps than the sixteen the shader lights at once: the nearest in view are taken.
 
 ## Eras
 `today` only.
@@ -80,6 +85,8 @@ round planters, the small caves high in the north wall, writing on walls. The le
 
 Inferred:
 - the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the small window opens;
+- how far the rock over the big mouth stands out as a roof (NOTES.md, "The face over the big mouth");
+- in the north-west half all that NOTES.md, "North-west half and promenade", lists as inference: surfaces, the ditch's section, platforms, kinds of trees, walls of the buildings;
 - the coffee-house room as a whole: the photos show one side of it from one spot; how far the channel before it runs; the six steps down to the terrace behind the cabin;
 - the hollow above the slot (seen from above only): how high its floor lies; the slot between x 135 and 165, where lit rock breaks the dark band on the satellite picture;
 - which tree stands where in the closed wood;
@@ -92,14 +99,14 @@ Inferred:
 - the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
 
 Guessed: the kinds of the weeping tree (probably pepper tree), the grey-leaved and the yellow tree; the shape of the houses in the town.
-Not built yet, grey on the map: the promenade and the park's north-west half, the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
+Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
 Left out: the brown roof at (33, 3) that only the satellite picture shows.
 
 ## Frame time
-Measured 23 Dec 2026 (pass 4) headless on an Apple laptop shared with other builds (load average 8-27), 2560×1600, the graphics card's own time, the version
-before this pass and this one in turn, 7 rounds of 22 frames each, least value: opening view by day **5.98 ms** (before: 6.04), by night **6.71 ms** (before: 6.98).
-By night the 6 ms goal is not met. Inside the grove west of the waterfall 8.2 ms by day (before: 7.6), most of it leaves: over the goal too. Not measured again since pass 3 or 2: the drive before
-the gate 6.25 ms by day, 7.5 by night; inside the big cave 6.6 ms, in the slot 5.6 ms, by day.
+Measured 23 Dec 2026 (pass 5) headless on an Apple laptop shared with other builds (load average about 25), 2560×1600, the graphics card's own time, the version before this pass and this one
+in turn, least value: opening view by day **5.79 ms** (before: 5.93), by night **6.72 ms** (6.83): not slower. By night the 6 ms goal is not met. Before the gate 6.51 ms by day (6.23), inside the grove
+west of the waterfall 8.72 (9.37). New places: promenade 4.24 ms by day, 6.94 by night; among the pines of the lawns 7.26 by day: over the goal, most of it leaves. First download 2.52 MB
+compressed (2.47 before). Not measured again since pass 2: inside the big cave 6.6 ms, in the slot 5.6 ms, by day.
 
 ## History of the place
 - Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").

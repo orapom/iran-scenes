@@ -3,6 +3,8 @@
 import { Group, InstancedMesh, BoxGeometry, IcosahedronGeometry, MeshLambertMaterial, Matrix4, Quaternion, Vector3, Color, Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { HOUSES as ALL, STREETS } from './town-data.js';
 import { dem, baseHeight } from './field.js';
+import { inZone, acrossN } from './north-field.js';
+import { WORKS } from './works.js';
 import { FAR } from './far-dem.js';
 import { patch, shared } from './light.js';
 import { Kit, plain } from './kit.js';
@@ -14,10 +16,13 @@ let F = null; const farY = (x, z) => { F ||= atob(FAR.b64); const r = Math.hypot
 export const townY = (x, z) => (x > -600 && x < 800 && z > -660 && z < 500 ? dem(x, z) : farY(x, z));
 // where car park, boulevard and square are built for themselves (car-park.js): no invented house and no second road
 
-const own = (x, z) => x > -262 && x < -40 && z > -60 && z < 231;
+const own = (x, z) => inZone(x, z) || inZone(x + 9, z - 7) || x > -262 && x < -40 && z > -60 && z < 231;
 const real = [[-177, 158, 21, 12, -40, 1], [-186, 171, 14, 16, -40, 1]];   // the yard with its long low building behind the wall, from the satellite picture
 export function build(ctx) {
   const HOUSES = ALL.filter((h) => !own(h[0], h[1]) && !(h[0] > -200 && h[0] < -120 && h[1] > 200 && h[1] < 260)).concat(real);
+  // the quarters south-west of the promenade: low houses close on both sides of the mapped streets, as the satellite picture shows them thick there; which house is which is inference
+  { const q = ctx.rng(88), at = HOUSES.map((h) => [h[0], h[1], Math.max(h[2], h[3]) * 0.6]), free = (x, z, m) => !at.some((h) => Math.hypot(h[0] - x, h[1] - z) < h[2] + m); for (const h of WORKS) for (const e of [-0.35, 0, 0.35]) at.push([h[0] + Math.sin(-0.72) * h[3] * e, h[1] + Math.cos(-0.72) * h[3] * e, h[2] * 0.6]);
+    for (const s of STREETS) for (let i = 3; i < s.length - 1; i += 2) { const dx = s[i] - s[i - 2], dz = s[i + 1] - s[i - 1], l = Math.hypot(dx, dz) || 1; for (let c = 6; c < l - 4; c += 12) for (const e of [-1, 1]) { const o = s[0] / 2 + 8.5, x = s[i - 2] + dx / l * c - dz / l * o * e, z = s[i - 1] + dz / l * c + dx / l * o * e; if (x < -760 || x > -262 || z < -260 || z > 330 || own(x, z) || acrossN(x, z) > -44 || !free(x, z, 5.5)) continue; const w = 9 + q() * 3; HOUSES.push([x, z, w, 9 + q() * 4, -Math.atan2(dz, dx) * 180 / Math.PI, q() < 0.6 ? 1 : 2]); at.push([x, z, 6]); } } }
   shared(ctx); const g = new Group(), r = ctx.rng(4), M = new Matrix4(), Q = new Quaternion(), Y = new Vector3(0, 1, 0), P = new Vector3(), S = new Vector3(), C = new Color(), tone = ['#e3dac8', '#ece5d8', '#d9ccb4', '#e6ddcd', '#f1ede4', '#d2c2a6', '#dfd5c2'];
   const mat = patch(new MeshLambertMaterial({ color: 0xffffff }), { key: 'town', vHead: 'varying vec3 vL; varying vec3 vN; varying float vId; varying vec3 vSz;', vert: 'vL = position; vN = normal; vId = fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.093); vSz = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));', head: 'varying vec3 vL; varying vec3 vN; varying float vId; varying vec3 vSz; float gW, gL;',
     color: '{ gW = 0.0; if (abs(vN.y) < 0.5) { vec2 q = vec2((abs(vN.x) > 0.5 ? vL.z * vSz.z : vL.x * vSz.x), (vL.y + 0.5) * vSz.y); vec2 c = floor(q / vec2(2.9, 3.1)), f = fract(q / vec2(2.9, 3.1)); float id = fract(sin(dot(c, vec2(12.98, 78.23)) + vId * 91.7) * 43758.5); gW = step(0.25, f.x) * step(f.x, 0.72) * step(0.3, f.y) * step(f.y, 0.78) * step(0.3, id); gL = step(0.72, id); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.08, 0.09), gW * 0.85); } else diffuseColor.rgb *= 0.86; }',

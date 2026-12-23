@@ -16,9 +16,10 @@ import * as euca from './tree-eucalyptus.js';
 import * as yellow from './tree-yellow.js';
 import * as citrus from './tree-citrus.js';
 import * as cypress from './tree-cypress.js';
+import * as pine from './tree-pine.js';
 import * as bare from './tree-bare.js';
 import * as almond from './shrub-almond.js';
-const KIND = { pepper, grey, euca, yellow, citrus, cypress, bare, almond };
+const KIND = { pepper, grey, euca, yellow, citrus, cypress, pine, bare, almond };
 // [kind, x, z, scale]: read from the solved photos (tange-tikab-of-kazerun-1, mount-tange-tikab-of-kazerun-3, -6) and the satellite picture
 export const SEEN = [
   ['pepper', 40.6, -7, 0.95], ['pepper', 58.4, -14.8, 0.8], ['pepper', 63, -4.4, 0.6], ['pepper', 43.6, 3.7, 0.7], ['pepper', 48.8, 13.4, 1.1], ['pepper', 56.2, 14.4, 0.8], ['pepper', 34.6, 9.4, 0.62], ['pepper', 44.4, 7.8, 0.6], ['grey', 48.8, 9.0, 0.75], ['yellow', 31.2, 15.2, 1], ['bare', 60.8, 12.4, 0.8], ['pepper', 63.6, 3.2, 0.45], ['pepper', 59.8, 4.6, 0.4],
@@ -50,13 +51,15 @@ export function places(rng) {
   const planted = [ISLAND, ISLAND_BUS, MEDIAN, WEDGE_N, WEDGE_S], O = L.filter((t) => caveAt(t.x, t.z) === null && !(t.x < -120 && polyDist(ASPHALT, t.x, t.z) < 0.7 && !planted.some((P) => polyDist(P, t.x, t.z) < -0.25)));   // no tree or bush in the asphalt
   for (const t of O) t.y = (inPoly(LAWN, t.x, t.z) ? LAWN_Y : inPoly(TERRACE, t.x, t.z) ? TERRACE_Y : inPoly(RED_PAD, t.x, t.z) ? RED_Y : 0.12 + (t.x < -4 && westTop(t.x, t.z) !== undefined ? westTop(t.x, t.z) : groundY(t.x, t.z))) - 0.12 - (t.sink || 0); return O;   // on the terraces the ground's own mesh lies lower beside the wide steps
 }
-export function build(ctx) {
-  const g = new Group(), T = places(ctx.rng), leaf = foliage(ctx), wood = bark(ctx), sets = [], c = new Color(), M = new Matrix4(), Q = new Quaternion(), E = new Euler(), P = new Vector3(), S = new Vector3();
+export const build = (ctx) => plant(ctx, places(ctx.rng));
+// draws a list of trees { k, x, y, z, s, a }; far: how many metres off they are still drawn
+export function plant(ctx, T, far = 1e9) {
+  const g = new Group(), leaf = foliage(ctx), wood = bark(ctx), sets = [], c = new Color(), M = new Matrix4(), Q = new Quaternion(), E = new Euler(), P = new Vector3(), S = new Vector3();
   const r = ctx.rng(8); for (const t of T) { const n = KIND[t.k].SEEDS.length; t.v = Math.floor(r() * n); t.tone = 0.84 + r() * 0.34; t.warm = (r() - 0.5) * 0.14; t.sy = 0.92 + r() * 0.18; }
   for (const k in KIND) KIND[k].SEEDS.forEach((seed, v) => { const list = T.filter((t) => t.k === k && t.v === v); if (!list.length) return; const L = levels(k, KIND[k].SPEC, seed); for (let l = 0; l < 4; l++) { const s = { list, l, a: null, b: null }; s.make = () => { const G = L[l], a = new InstancedMesh(G.wood, wood, list.length), b = new InstancedMesh(G.leaves, leaf, list.length); for (const m of [a, b]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; g.add(m); } a.castShadow = l < 2; b.setColorAt(0, c.setScalar(1)); s.a = a; s.b = b; }; sets.push(s); } });
   const at = new Vector3(1e9, 0, 0); const D = [11, 34, 84];
   function choose(cam) {
-    if (at.distanceTo(cam) < 3) return; at.copy(cam); const home = Math.hypot(cam.x - EYE.x, cam.y - EYE.y, cam.z - EYE.z) < 6; for (const t of T) { const d = Math.hypot(t.x - cam.x, t.y - cam.y, t.z - cam.z) / Math.sqrt(t.s); t.l = home && (t.x < -64 || (t.x < -26 && t.z < 2)) ? 9 : d < D[0] ? 0 : d < D[1] ? 1 : d < (home ? 74 : D[2]) ? 2 : 3; }   // from the opening view the grove's near edge hides the wood beyond the round pool, and the west jamb the waterfall's: there, and only there, it is not drawn (9)
+    if (at.distanceTo(cam) < 3) return; at.copy(cam); const home = Math.hypot(cam.x - EYE.x, cam.y - EYE.y, cam.z - EYE.z) < 6; for (const t of T) { const d = Math.hypot(t.x - cam.x, t.y - cam.y, t.z - cam.z) / Math.sqrt(t.s); t.l = d * Math.sqrt(t.s) > far ? 9 : home && (t.x < -64 || (t.x < -26 && t.z < 2)) ? 9 : d < D[0] ? 0 : d < D[1] ? 1 : d < (home ? 74 : D[2]) ? 2 : 3; }   // from the opening view the grove's near edge hides the wood beyond the round pool, and the west jamb the waterfall's: there, and only there, it is not drawn (9)
     const among = cam.x < 8 && cam.y < 34 ? -0.2 : 0;   // among the trees they are drawn before the rock, whose costly surface is then skipped behind them; from the lip it is cheaper the other way
     for (const s of sets) { let n = 0; if (!s.a) { if (!s.list.some((t) => t.l === s.l)) continue; s.make(); } s.a.renderOrder = s.b.renderOrder = among; for (const t of s.list) if (t.l === s.l) { E.set(0, t.a, 0); M.compose(P.set(t.x, t.y, t.z), Q.setFromEuler(E), S.set(t.s, t.s * t.sy, t.s)); s.a.setMatrixAt(n, M); s.b.setMatrixAt(n, M); s.b.setColorAt(n, c.setRGB(t.tone * (1 + t.warm), t.tone, t.tone * (1 - t.warm))); n++; } for (const m of [s.a, s.b]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
   }

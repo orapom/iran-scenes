@@ -1,7 +1,6 @@
 // A paved or planted area laid over uneven ground: the plan polygon (crooked as it is) cut along a grid and every corner set at the
 // height asked for; and the kerbs painted turquoise and white in turn along its edge.
 import { ShapeUtils, Vector2 } from 'three';
-import { along, lengthOf } from './kit.js';
 const clip = (P, f) => { const o = []; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length], u = f(p), v = f(q); if (u >= 0) o.push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v); o.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return o; };
 export function drape(k, poly, Y, cell = 3, skirt = 0) {
   const X = poly.map((p) => p[0]), Z = poly.map((p) => p[1]), x0 = Math.floor(Math.min(...X) / cell), x1 = Math.max(...X) / cell, z0 = Math.floor(Math.min(...Z) / cell), z1 = Math.max(...Z) / cell, n = [0, 1, 0];
@@ -17,6 +16,10 @@ export function drape(k, poly, Y, cell = 3, skirt = 0) {
 }
 // line: open or closed (first point repeated); Y: height of the road beside it. plain: bare concrete instead of paint
 export function kerb(k, line, Y, { plain = false, w = 0.24, h = 0.2, step = 1.05, seed = 0 } = {}) {
-  const T = lengthOf(line), N = Math.max(1, Math.round(T / step)); for (let i = 0; i < N; i++) { const a = along(line, T * i / N), b = along(line, T * (i + 1) / N - 1e-6), L = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, v = Math.sin(i * 12.9 + seed) * 0.5 + 0.5; k.of(2).color(plain ? (v > 0.5 ? '#b9b3a4' : '#aaa496') : i % 2 ? (v > 0.8 ? '#6fa9a2' : '#3f9a95') : (v > 0.8 ? '#c4c0b2' : '#dedcd2')); k.box(x, Y(x, z) + h / 2 - 0.12, z, L * 0.985, h + 0.24, w, Math.atan2(-(b[1] - a[1]), b[0] - a[0])); }
+  let i = 0;
+  for (let n = 1; n < line.length; n++) {   // piece by piece, so that the corners stay sharp
+    const p = line[n - 1], q = line[n], T = Math.hypot(q[0] - p[0], q[1] - p[1]); if (T < 0.05) continue; const N = Math.max(1, Math.round(T / step));
+    for (let m = 0; m < N; m++, i++) { const a = [p[0] + (q[0] - p[0]) * m / N, p[1] + (q[1] - p[1]) * m / N], b = [p[0] + (q[0] - p[0]) * (m + 1) / N, p[1] + (q[1] - p[1]) * (m + 1) / N], L = T / N, x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, v = Math.sin(i * 12.9 + seed) * 0.5 + 0.5; k.of(2).color(plain ? (v > 0.5 ? '#b9b3a4' : '#aaa496') : i % 2 ? (v > 0.8 ? '#6fa9a2' : '#3f9a95') : (v > 0.8 ? '#c4c0b2' : '#dedcd2')); k.box(x, Y(x, z) + h / 2 - 0.12, z, L * 0.985, h + 0.24, w, Math.atan2(-(b[1] - a[1]), b[0] - a[0])); }
+  }
 }
 export const closed = (P) => [...P, P[0]];

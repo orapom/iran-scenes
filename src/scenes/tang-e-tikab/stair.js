@@ -10,6 +10,8 @@ export const meta = {
   size: { w: 27, d: 25, h: 14 }, sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/NOTES.md#built-things'], budget: { tris: 14000 },
 };
 const L = lengthOf(STAIR), LAND = 1.5;
+export const HEAD = { x: 35.2, z: -42.35, w: 1.5, d: 1.9, turn: -0.46, y: 45.72 };
+export const onHead = (x, z) => { const c = Math.cos(HEAD.turn), s = Math.sin(HEAD.turn), a = (x - HEAD.x) * c - (z - HEAD.z) * s, b = (x - HEAD.x) * s + (z - HEAD.z) * c; return Math.abs(a) < HEAD.w / 2 && Math.abs(b) < HEAD.d / 2; };
 // each flight climbs between two short landings
 export function stairY(s) { let a = 0; for (let i = 1; i < STAIR.length; i++) { const l = Math.hypot(STAIR[i][0] - STAIR[i - 1][0], STAIR[i][1] - STAIR[i - 1][1]); if (s <= a + l || i === STAIR.length - 1) { const t = Math.min(1, Math.max(0, (s - a - LAND / 2) / (l - LAND))), h = STAIR[i][2] - STAIR[i - 1][2], n = Math.round(h / 0.19); return STAIR[i - 1][2] + h * Math.min(1, Math.ceil(t * n) / n); } a += l; } }
 export function build(ctx) {
@@ -30,5 +32,7 @@ export function build(ctx) {
   }
   // its foot: one concrete block let into the gravel, a low step high; the stringers and the first tread stand on it
   const c = new Kit(), t0 = Math.atan2(STAIR[1][0] - STAIR[0][0], STAIR[1][1] - STAIR[0][1]), f = STAIR[0]; c.of(5).color('#d9d3c6'); c.at(f[0], 0, f[1], t0); c.box(0, 33.5, -0.25, 2.3, 1.06, 2.1); 
+  // its head: a cement step let into the rock of the lip, for the last height (inference)
+  c.at(HEAD.x, 0, HEAD.z, HEAD.turn); c.box(0, HEAD.y - 0.45, 0, HEAD.w, 0.9, HEAD.d);
   const g = new Group(); g.add(k.mesh(plain(ctx), 'stair'), c.mesh(stone(ctx), 'stair-foot')); return g;
 }
