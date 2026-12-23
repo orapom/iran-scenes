@@ -45,6 +45,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | Shohada mosque of the bazaar, its tiles | `mosque.js`, `mosque-tiles.js` | today only, after `com-shohada-bazaar-mosque-of-kazerun-1..3`; court and rear partly inferred |
 | Sang-farsh fruit and vegetable market | `market.js` | today only, after `com-sang-farsh-fruit-and-vegetable-market`, `com-view-of-kazerun-18`; stalls inferred |
 | shrine of Sayyed Mir Abdollah | `mir-abdollah.js` | today only, outside only, after `com-view-of-kazerun-18` |
+| Shrine of Yahya, known as Abolfath, with its yard | `abolfath.js` | today only; place, outline and cupola from the satellite image, the rest inferred |
 | Bazaar Mosque, outside and inside | `bazaar-mosque.js` | today only; place, outline and dome from the satellite image, the rest inferred |
 | hosseiniyeh with its yard | `hosseiniyeh.js` | today only; outline from the satellite image, the rest inferred |
 | hosseiniyeh square | `hosseiniyeh-square.js` | today only; outline, trees and cars after the satellite image |
@@ -99,8 +100,9 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 ## Known gaps
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
 - The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square, the Shah Hamzeh lane and the vaulted crossing on it: places inferred.
-- Of the shop fronts, 376 of 657 can be entered today and 358 of 587 in the 1920s; the others are shuttered or their goods leave no way in.
-- Not built yet: the Abafath shrine and the Shah Hamzeh shrine (greyed on the map): no photo or description of either was found, and the place of the second is unproven.
+- Of the shop fronts, 376 of 657 can be entered today and 357 of 587 in the 1920s; the others are shuttered or their goods leave no way in.
+- Not built yet: the Shah Hamzeh shrine (greyed on the map): no photo or description was found, and its place is unproven.
+- The Abolfath (Abafath) shrine: place, outline, yard and the raised cupola from the satellite image; its fronts, heights and whole inside are inferred, no photo was found.
 - The seminary: no photo of its walls was found, so arcades, windows and heights are inferred. The hall under its dome is built inside, by inference; the students' rooms are not.
 - The garden of Shohada Square: outline, walks and plots from the satellite image; benches, trees, shelters, poles and bus are placed after the photos, not surveyed; the trees' species is not known.
 - The shrine of Sayyed Mir Abdollah: its inside, and the foot of its front, were not seen; only the outside is built.
@@ -110,7 +112,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - The Haj Taj mosque's front is inferred and its inside is not built.
 - The hosseiniyeh: outline and yard from the satellite image; front, heights and whole inside are inferred.
 - The Bazaar Mosque: place, outline and dome from the satellite image; its front, heights and whole inside are inferred. The large hall beside it is built from outside only, its use unknown.
-- Nothing on the map is greyed any more; the Abafath and Shah Hamzeh shrines are not on it, because nothing shows where or how they stand (NOTES.md). Zeytoun, the north-eastern part of Berlian and the free-standing block are INFERRED but for their outlines.
+- Zeytoun, the north-eastern part of Berlian and the free-standing block are INFERRED but for their outlines.
 - The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; the rough timber roof of `negah-4` stands over the lane by the Abafath shrine, though the photo does not say which lane it shows.
 - Shop signs and the monument's ribbon are blank and the roof boards carry wordless pictures: the real ones carry names of people and firms. Which stall stands where before the gates is invented.

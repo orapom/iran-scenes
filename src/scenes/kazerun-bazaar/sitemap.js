@@ -7,6 +7,7 @@ import { MARKET, FOOT } from './market.js';
 import { SHRINE } from './mir-abdollah.js';
 import { SEMINARY } from './seminary.js';
 import { BM, toWorld } from './bazaar-mosque.js';
+import { AF, AF_HOUSE, AF_YARD, afWorld } from './abolfath.js';
 import { HO, toWorld as inHo } from './hosseiniyeh.js';
 import { LANES, ALLEYS, STREETS, PLACES, SQ, sq, ROUND, beWorld, MALLS, XR } from './layout.js';
 
@@ -53,7 +54,8 @@ export const sitemap = {
     { id: 'west-corner', name: { fa: 'گوشهٔ غربی میدان شهدا (طبقه‌های بالا، فقط بیرون)', en: 'West corner of Shohada Square (upper floors, outside only)' }, kind: 'building', floor: 'g', poly: [[-200.7, -116.5], [-200.3, -122], [-191.4, -132.4], [-187, -137.3], [-194.5, -143.9], [-204.6, -133], [-211.5, -125], [-211.7, -117.3]], built: true, h: 13.6, part: 'kazerun-bazaar/west-corner', goto: { pos: [-181, 0, -122], yaw: yawAt([-181, -122], [-195, -129]), pitch: 0.2 } },
     { id: 'berlian', name: { fa: 'مجتمع تجاری برلیان، دو تالار نورگیردار (درون آن حدسی است)', en: 'Berlian shopping complex, the two skylit halls (inside inferred)' }, kind: 'building', floor: 'g', poly: [beWorld(-12.5, -15.8), beWorld(12.5, -15.8), beWorld(12.5, 15.8), beWorld(-12.5, 15.8)], built: true, h: 8.6, part: 'kazerun-bazaar/berlian', goto: { pos: [beWorld(-10, -6.4)[0], 0, beWorld(-10, -6.4)[1]], yaw: yawAt(beWorld(-10, -6.4), beWorld(10, -5)), pitch: 0.12 } },
     ...SHELL.map(([id, fa, en, g]) => { const m = MALLS.find((q) => q.id === id); return { id, name: { fa, en }, kind: 'building', floor: 'g', poly: m.poly, built: true, h: m.h, part: 'kazerun-bazaar/mall', goto: g }; }),
-    { id: 'abafath-shrine', name: { fa: 'امامزاده اباالفتح (یحیی)', en: 'Abafath shrine (Yahya)' }, kind: 'building', floor: 'g', poly: P([[70, 0], [96, 0], [96, -24], [72, -30]]), built: false, h: 7 },
+    { id: 'abafath-shrine', name: { fa: 'امامزاده یحیی مشهور به ابوالفتح (نما و درون حدسی)', en: 'Shrine of Yahya, known as Abolfath (elevations and inside inferred)' }, kind: 'building', floor: 'g', poly: AF_HOUSE, built: true, h: 4.9, roof: 'dome', part: 'kazerun-bazaar/abolfath', goto: { pos: [afWorld(4.2, 6.5)[0], 0, afWorld(4.2, 6.5)[1]], yaw: AF.yaw + 0.55, pitch: 0.06 } },
+    { id: 'abafath-yard', name: { fa: 'حیاط امامزاده ابوالفتح (جز طرح، حدسی)', en: 'Yard of the Abolfath shrine (all but the outline inferred)' }, kind: 'court', floor: 'g', poly: AF_YARD, built: true, part: 'kazerun-bazaar/abolfath', goto: { pos: [afWorld(-19, 7)[0], 0, afWorld(-19, 7)[1]], yaw: AF.yaw - 1.2, pitch: 0.1 } },
     { id: 'shohada-hall', name: { fa: 'شبستان مسجد شهدا (حدسی)', en: 'Prayer hall of the Shohada mosque (inferred)' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, -20.4, -MOSQUE.d), built: true, h: 6.1, part: 'kazerun-bazaar/mosque-hall', goto: { pos: [MOSQUE.x - 22.4 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z - 22.4 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.03 } },
     { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, 0, -20.4), built: true, h: 10.2, part: 'kazerun-bazaar/shohada-mosque', goto: { pos: [MOSQUE.x + 13 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z + 13 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.24 } },
     { id: 'shah-hamzeh', name: { fa: 'امامزاده شاه‌حمزه (جای آن حدسی است)', en: 'Shah Hamzeh shrine (its place is inferred)' }, kind: 'building', floor: 'g', poly: P([[172, -4], [196, 14], [210, -8], [186, -24]]), built: false, h: 9 },

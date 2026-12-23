@@ -68,6 +68,7 @@ town's bazaar. Nothing here is modelled from it.
 | Travel site's page on the bazaar | https://www.kojaro.com/attraction/9264-بازار-کازرون/ | entrances, the street that cut the bazaar, trades |
 | News report, 20 Jul 2017 | https://www.jamaran.news/ (item 705216) | Shah Hamzeh lane: worn metal roof replaced with timber beams and boards |
 | Travel site's news, 27 Dec 2022 | https://www.kojaro.com/news/194588-restoration-shah-hamze-kazeroon-completed/ | repair of the Shah Hamzeh lane: paving, brick dados, whitewash |
+| Balad, a map service (23 Dec 2026) | https://balad.ir/p/4M5Dpz2kAkAKGD | place and full name of the shrine of Yahya, known as Abolfath; its picture shows a plain, not the shrine |
 | List of the town's mosques | https://www.masjedsalam.com/KazerunMosques.html | names the Bazaar Mosque, the Haj Taj mosque and the mosque and shrine of Yahya (Abolfath), all in Hazrati Street, Kuy-e Bazar |
 | Persian Wikipedia, «بازار کازرون» | https://fa.wikipedia.org/wiki/بازار_کازرون | names and register numbers |
 

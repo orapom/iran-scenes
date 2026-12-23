@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: forty-fourth pass, the shrine of Yahya, known as Abolfath
+- **Added (today):** `abolfath.js`: the shrine between the Abafath lane and the lane to the Hosseiniyeh square, outside and inside, with its yard and the cars before it; on the map, where it was grey until now. Place, outline, yard and the raised cupola are from the satellite image and two map services; both fronts, all heights and the whole inside (the tomb behind a lattice under four arches, carpets, mihrab) are INFERRED. No photo was found, no lettering is drawn.
+- **Changed:** NOTES and README said that nothing showed how it stands; the satellite image shows a block, a yard and one small raised oval with a shadow, taken here for the dome.
+- **Reviewed by:** the builder, against the satellite image; day, night, phone and 1920s, no page errors. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a very busy machine, best of three rounds: before the shrine 6.1 ms, inside 5.6, opening view 6.9 (5.4 when pass 43 was measured, with 0.3 % fewer triangles; not measured side by side). Walking test: hall and yard are reached, 376 of 657 shops, as before.
+- **Left:** the Shah Hamzeh shrine; how the Abolfath shrine stood in the 1920s is not known, so it is not shown there.
+
 ## 2026-12-23: forty-third pass, goods in heaps instead of rows
 - **Added (today):** `goods/clutter.js`: cartons, open boxes, plastic carriers, sacks and bins of jumbled shoes on the floor of the shops of pots, cloth, clothes, shoes, spices and groceries. What lies where is INFERRED, by eye after `ava-1`.
 - **Changed:** shelves stand at other heights and leave other gaps in each of the three layouts; rice bags are thrown on one another, jars come in several sizes with lids of several colours, shoeboxes stand among the shoes, pots are nested and of more than one colour.

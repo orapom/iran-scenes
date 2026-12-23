@@ -188,13 +188,18 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 ## Abuzar car park
 - Name and outline from OpenStreetMap (way «پارکینگ ابوذر»), moved a few metres to the satellite image; some 150 cars stand there in slanting double rows, which are traced to about 2 m. Booth, barrier, painted lines and masts are INFERRED.
 
+## Abolfath
+The shrine of Yahya, known as Abolfath (Abafath), and its yard.
+- Place: OpenStreetMap (78, -14) and a map service (90, -20), «امامزاده یحیی مشهور به ابوالفتح», in the bazaar; the lines of OpenStreetMap lie about 10 m west of the imagery here, so the two agree. The one picture the map service shows for it is of a mountain plain, not of the shrine.
+- Satellite image: at (86, -17) a flat-roofed block of 21.7 x 21.4 m, turned 42.5 degrees from east, with one small raised light oval about 5 m long that casts a shadow; on its south-western side a bright paved yard of 12 x 14 m; cars along the lane before both. Its long axis lies along the qibla.
+- INFERRED: that the raised oval is a small dome over the tomb, all heights, both fronts and doors, the yard's walls, gate, bench and taps, and the whole inside (four arches under the dome, the lattice round the tomb, carpets, mihrab). It is not shown in the 1920s: how it stood then is not known.
+
 ## What the place has and the scene has not (checked 2026-12-23)
 Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. Zeytoun, the rest of Berlian and the free-standing block were added in the twenty-fifth pass (above).
-- Abafath and Shah Hamzeh shrines, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
+- The Shah Hamzeh shrine, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
 - Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.
 
 ## Shrines not built
-- Abafath: a place on a map service and in OpenStreetMap, (78, -14); the satellite image shows flat roofs there and no dome. Nothing else was found.
 - Shah Hamzeh: said to be in the bazaar; an 1850s traveller saw domes like pineapples in stucco. The image shows no dome at the inferred place.
 
 ## The front on Shohada Square and the monument
