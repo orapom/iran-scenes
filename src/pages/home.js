@@ -127,7 +127,10 @@ const SEAS = [   // where a name may stand, the best spot first
   { fa: 'دریای مدیترانه', en: 'Mediterranean Sea', at: [[30.2, 33.6], [26, 33.8]], s: 1 }, { fa: 'دریای سیاه', en: 'Black Sea', at: [[34.5, 43.3], [37, 43.2]], s: 1 }, { fa: 'دریای عرب', en: 'Arabian Sea', at: [[64.5, 19.5], [62.5, 16.5], [65, 23.4]], s: 1.15 },
 ];
 const toXY = ([lon, lat]) => { const [a, b] = unproject(0, 0), [c, d] = unproject(1, 1); return [(lon - a) / (c - a), (lat - b) / (d - b)]; };
-for (const s of SEAS) s.at = s.at.map(toXY);
+// more spots, tried after a sea's own: the Persian Gulf and the Sea of Oman are always named
+const MORE = { 'Persian Gulf': [[51, 27.6], [50.6, 28.2], [51.6, 27], [52.2, 26.6], [51.2, 27.2], [52.8, 26.2], [50.2, 28.7], [53.4, 25.8], [51.9, 26.2], [54, 25.5], [49.8, 29]], 'Sea of Oman': [[59, 24.9], [58.4, 25], [60, 24.7], [61, 24.6], [59.6, 24.2], [60.6, 24], [62, 24.5], [61.6, 23.6]] };
+for (const s of SEAS) { s.must = !!MORE[s.en]; s.at = [...s.at, ...(MORE[s.en] || [])].map(toXY); }
+const NEAR = { AFG: [[63.4, 32.6], [62.8, 33.6], [63.6, 31.4], [64.4, 30.6]].map(toXY) };   // where a country's name goes when the title covers its middle
 const FONT = 'Markazi, "Geeza Pro", Tahoma, serif', widths = new Map();
 let lettersReady = false;
 function width(t, w, size) { const k = w + t; let v = widths.get(k); if (v == null) { ctx.font = `${w} 40px ${FONT}`; v = ctx.measureText(t).width / 40; if (lettersReady) widths.set(k, v); } return v * size; }
@@ -138,21 +141,22 @@ const two = (s) => { let i = s.indexOf(' و '); if (i < 0) i = s.lastIndexOf(' '
 // is a point of the map in Iran?
 const probe = document.createElement('canvas').getContext('2d'), inIran = (x, y) => probe.isPointInPath(IRAN, x, y);
 function names(now) {
-  const C = INK[theme], dt = Math.min(60, now - lastT || 16), taken = blocks.slice(), show = []; fading = false;
-  for (const p of places) { if (!p.on) continue; const x = sx(p.x), y = sy(p.y); taken.push([x - 9, y - 9, x + 9, y + 9]); const n = Math.ceil(Math.hypot(p.r[0] - x, p.r[1] - y) / 14); for (let i = 1; i < n; i++) { const a = x + ((p.r[0] - x) * i) / n, b = y + ((p.r[1] - y) * i) / n; taken.push([a - 7, b - 8, a + 7, b + 8]); } }
-  const free = (b) => b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < HH - 4 && !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const C = INK[theme], dt = Math.min(60, now - lastT || 16), taken = blocks.slice(), ties = new Set(), show = []; fading = false;
+  for (const p of places) { if (!p.on) continue; const x = sx(p.x), y = sy(p.y); taken.push([x - 9, y - 9, x + 9, y + 9]); const n = Math.ceil(Math.hypot(p.r[0] - x, p.r[1] - y) / 14); for (let i = 1; i < n; i++) { const a = x + ((p.r[0] - x) * i) / n, b = y + ((p.r[1] - y) * i) / n; const t = [a - 7, b - 8, a + 7, b + 8]; ties.add(t); taken.push(t); } }
+  const free = (b, over) => b[0] > 4 && b[1] > 4 && b[2] < W - 4 && b[3] < HH - 4 && !taken.some((o) => !(over && ties.has(o)) && b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
   // lines: [text, size, weight, dy]; tried at each spot
-  const put = (key, spots, lines, st, own) => {
+  const put = (key, spots, lines, st, own, over) => {   // over: may stand on the lines that tie the places to their points
     const w = Math.max(...lines.map((l) => width(l[0], l[2], l[1]))) / 2 + 3, h0 = lines[0][1] * 0.62, h1 = lines[lines.length - 1][3] + lines[lines.length - 1][1] * 0.36;
     // (a province's name goes first where it does not stick out of the country)
     for (const strict of own ? [true, false] : [false]) for (const [x, y] of spots) {
-      const b = [x - w, y - h0, x + w, y + h1]; if (!free(b) || (own && !probe.isPointInPath(shapeOf(own).path, ux(x), uy((b[1] + b[3]) / 2)))) continue;
+      const b = [x - w, y - h0, x + w, y + h1]; if (!free(b, over) || (own && !probe.isPointInPath(shapeOf(own).path, ux(x), uy((b[1] + b[3]) / 2)))) continue;
       if (strict && !(inIran(ux(b[0]), uy(y)) && inIran(ux(b[2]), uy(y)))) continue;
       if (st === 'land' && [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]], [x, b[1]], [x, b[3]]].some(([p, q]) => inIran(ux(p), uy(q)))) continue; taken.push(b); show.push({ key, x, y, lines, st }); return true; }
     return false;
   };
   const z = V.k / H.k, big = Math.min(1.35, Math.max(1, W / 1440));
-  for (const s of SEAS) { const f = (narrow ? 17 : 21) * s.s * big * Math.min(1.3, Math.max(0.9, z ** 0.25)); put('s' + s.en, s.at.map(([x, y]) => [sx(x), sy(y)]), [[s.fa, f, 500, 0], [s.en, f * 0.78, 400, f * 0.72]], 'sea'); }
+  for (const s of SEAS) { const f = (narrow ? 17 : 21) * s.s * big * Math.min(1.3, Math.max(0.9, z ** 0.25)); const at = s.at.map(([x, y]) => [sx(x), sy(y)]), key = 's' + s.en;
+    if (!put(key, at, [[s.fa, f, 500, 0], [s.en, f * 0.78, 400, f * 0.72]], 'sea') && s.must) for (const [q, over] of [[1], [0.88], [1, true], [0.88, true]]) if (put(key, at, [[s.fa, f * q, 500, 0]], 'sea', null, over)) break; }
   // Iran's provinces: first those the places stand in, then the larger ones, each only where it has room
   const mine = units.slice(0, M.names.length).sort((a, b) => holds(b) - holds(a) || b.n[4] - a.n[4]);
   for (const u of mine) {
@@ -169,7 +173,7 @@ function names(now) {
     if (c.id === 'IRN' || !c.fa) continue; const s = Math.sqrt(c.a) * V.k; if (s < 30) continue;
     const f = Math.min(30, Math.max(17.5, 15 + s * 0.018)) * big, x = sx(c.l[0] / Q), y = sy(c.l[1] / Q); if (width(c.fa, 500, f) > s * 1.5) continue;
     const L = c.fa.length > 16 ? two(c.fa) : [c.fa];
-    put('c' + c.id, [[x, y], [x, y - f], [x, y + f], [x - f * 1.6, y], [x + f * 1.6, y], [x, y + 2 * f]], [...L.map((t, i) => [t, f, 500, i * f * 0.84]), [c.en, f * 0.8, 400, (L.length - 1) * f * 0.84 + f * 0.8]], 'land');
+    put('c' + c.id, [[x, y], [x, y - f], [x, y + f], [x - f * 1.6, y], [x + f * 1.6, y], [x, y + 2 * f], ...(NEAR[c.id] || []).map(([p, q]) => [sx(p), sy(q)])], [...L.map((t, i) => [t, f, 500, i * f * 0.84]), [c.en, f * 0.8, 400, (L.length - 1) * f * 0.84 + f * 0.8]], 'land');
   }
   if (V.k > 1.5) {
     moreNames();
