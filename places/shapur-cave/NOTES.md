@@ -1,0 +1,126 @@
+# Notes: Shapur cave
+
+Grades: A published measurement; B scaled map, satellite image or elevation data; C from photos; D estimate, to check.
+
+## frame
+Metres, y 0 = the first terrace, 1320 m above sea level (B: elevation data beside the mouth gives 1317-1330 m). Since 23 Dec 2026 the axes are the statue's own:
++x to his left, +z the way he looks (bearing about 200), origin 32 m before him; see PLAN.md and `plan.js` for the turn to true north.
+The coordinates that circulate are wrong by up to ~480 m (29.80333/51.61139) or point at Bishapur; the mouth is visible
+on the satellite image as a dark slit ~37 m long, facing south, ~20 m north of the map node 4100344940.
+
+## statue
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Height as it stands | about 6.7 m (Texier 6.07 m as cited by Rawlinson p. 605; Flandin guessed 7-8 m; Curzon "over twenty feet") | A | Persian Wikipedia after Garosi; Rawlinson |
+| Face from crown edge to chin | 3 ft 0 in = 0.91 m (Flandin: head 1 m) | A | Johnson p. 43; Flandin p. 277 |
+| Crown height | 1 ft = 0.30 m measured lying, partly buried; photos show about 0.45-0.5 m to the broken front merlon | A/C | Johnson p. 43; statue-with-man |
+| Face breadth, over the curve | 2 ft 8 in = 0.81 m | A | Johnson, second scan |
+| Chin to navel on the belt | 5 ft 6 in = 1.68 m in one scan (the other scan reads 5 ft 0 in); photo gives 1.67 m | A/C | Johnson p. 43; statue-with-man |
+| Pit of the stomach to outer shoulder | 3 ft 4 in = 1.02 m | A | Johnson, second scan |
+| Shoulders across | more than 2 m (Flandin); 8 ft 2 in = 2.49 m (Curzon quoting Flandin); photo 2.39 m over the broken arms | A/C | Flandin p. 277 |
+| Crown edge to end of the broken leg | about 16 ft = 4.9 m | A | Johnson p. 43 |
+| Feet, still on the pedestal | length 1.10 m (Johnson), 0.99 m (Curzon), 1 m (Flandin); breadth 0.36 m; height 0.25 m | A | as named |
+| Between the feet | toes 3 ft 11 in = 1.2 m apart, heels about 0.46 m (doubtful scan) | A? | Johnson p. 43 |
+| Armpit to thumb of the right hand | 3 ft = 0.91 m | A | Johnson, second scan |
+| Depth at the fork of the legs | 4 ft 3 in = 1.3 m | A | Johnson p. 43 |
+| Pedestal (the cave's own rock) | 1.2-1.5 m high, 3 m wide, 5-6 m long | A | Johnson p. 43, Curzon |
+| Korymbos, lost, of metal | 1.5 m high, 1 m wide; a borehole in a squared flat on the crown | A | Wikipedia after Garosi |
+| Colour | traces of a soft red paint reported | - | Persian Wikipedia after Garosi |
+
+Form (C, photos st-2016, st-hk1..9, statue-back, statue-with-man, pano-360): mural crown flaring outward, four stepped
+merlons, the front one broken, a broad smooth diadem band; big open eyes, joined thin arched brows, nose broken, thin twisted
+moustache, beard mostly battered; on each side of the head four thick wavy tresses ending in balls (its left intact, its right
+with broken tips); at the back two broad ribbons down to the waist with ~20 horizontal ridges; bead necklace; thin tight coat with
+flame-like folds; belt at the waist, second loose slanting belt, ribbed ribbon ends in front, sword hilt remains on its left;
+right hand on the hip with the forearm stump, both upper arms broken; two faceted grey concrete legs (1958) patched with white
+plaster; the original feet stand beside and in front of them. Broken limbs with deep pleats lie around on low plinths,
+inside a ring of pale blue-grey posts with chains.
+
+## fall and re-erection
+- Fall: date unknown. *Our inference from the sources*: standing in the 14th century by a report the encyclopaedia cites, lying by 1811.
+  Causes named: earthquake (most modern writers, and local tradition in Curzon), deliberate destruction (Flandin, Curzon),
+  water (Flandin asks). The often repeated "1400 years on the ground" has no evidence behind it.
+- Seen lying: 1811 (an officer, Morier 1818 p. 68), 1817 (Johnson), c. 1840 (Flandin, de Bode), 1880s (Curzon).
+- Re-erected by the army, six months' work, upright at 17:00 on 26 Bahman 1336 = 15 February 1958 (the cave's own panel).
+  The usual "1957" is the solar year 1336 converted carelessly. The panel also names 230 cut steps, the iron rail and the terraces.
+- Did it touch the roof? Flandin (p. 277) and de Bode (p. 214) saw a chiselled stump on the vault over the pedestal and took the statue
+  for part of a full column; Garosi, as cited, has a borehole for a metal korymbos on the crown. Both may be true of different
+  stages. Open question: `complete` shows the metal korymbos and keeps the stump on the vault.
+
+## cave
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Mouth width | 51 paces = 139 ft = 42 m (Johnson); 140 ft (Curzon); ~37 m (satellite); 30 m (Persian pages) → 38 m | A/B | as named |
+| Mouth height (see also "survey") | 50 ft = 15 m | A | Johnson p. 43, Curzon |
+| Facing | south; the cave runs north | B | satellite, Johnson's compass |
+| Terraces of 1958 | from the mouth down: 10, 8 and 7 steps to the statue's terrace (the fourth), then 12 steps down to the floor | A | Hamshahri |
+| Drop from mouth to the statue's terrace | 3.4 m (25 steps of 13.6 cm: agrees) | A | Kojaro |
+| Mouth to statue | 29.84 m (Hamshahri), about 35 m (Wikipedia) → 32 m | A | as named |
+| Great dome hall | begins ~46 m in, ~36 m across, ~30 m high, floor black mud, ~12 m below | A | Johnson pp. 43-44; Curzon |
+| Two cisterns, joined by a channel, larger with two steps, smaller with one | 81.4 m from the mouth; about 4 x 3 m and 2 x 1.5 m (sources differ), ~1 m deep; daylight ends here | A/D | Hamshahri, Kojaro |
+| Dry stone tank at the north passage | 20 x 10 ft, 6 ft deep = 6.1 x 3 x 1.8 m, 15 ft up from the hall's north-east side | A | Johnson p. 44 |
+| Horseshoe pool further in | more than 20 m round | A | Hamshahri |
+| Pit beyond the cisterns | ~100 m across, ~30 m deep, a flat, partly made place at its far left end, roof ~40 m | A? | Kojaro |
+| Stalactite hall | ~30 m east of the north passage; columns 0.15 to 9 m thick | A | Johnson p. 44 |
+| Length | ~450 m to the end; 736 m of passages on a plan | A? | Kojaro; Hamshahri |
+
+No survey plan was found. Plan shapes inside are therefore graded D and drawn from Johnson's bearings and paces.
+
+## survey
+How the front hall was measured (23 Dec 2026). Twelve photos (mouth-looking-in, statue-pan40, statue-2005, st-hadi2, st-hadi6, st-hadi7, st-hk1, st-hk8, st-hk9,
+mouth-2016-a, cave-pan-gh, old-vault-1970s) were matched with each other and their cameras solved together, the size taken from the statue's own marks
+(`blender/photo-cams.json`): some 6 800 points of vault and walls, median error 0.24 px. 6 564 are kept as positions in `gen/survey.csv`; no picture is. They cover x -14..13,
+z -57..-19 (graded C, about 0.1-0.2 m). The mouth and the vault outside that come from pano-360 and night-startrail, which agree with each other
+only to some metres: grade D, to check.
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Which way the statue looks | bearing about 200 (star trails in night-startrail are level some 15-30 degrees to his left; the mouth's line on the satellite picture runs E-W) | C, +-10 deg | measured from photo night-startrail; satellite |
+| West wall | nearly straight and upright, 13.7 m to his right, seen unbroken to 25 m behind him | C | survey |
+| Vault over him | 7.5-8 m over his feet, rising to 11 m ten metres before him; a hanging edge 4.4-5.5 m high 8 m behind him | C | survey |
+| East side | no wall but the vault coming down: 4.5 m high at x 7.5, foot at x 13-14 | C | survey |
+| Mouth | x -10.6..27.6 = 38 m, top about 11.5 m over the terrace (published 15 m may count from the slope) | C/D | pano-360, night-startrail |
+
+## terraces
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Rims before the statue's feet | 9.8 m (third terrace), 20.1 m (second), about 29 m (first): straight and parallel | C | mouth-looking-in, statue-pan40, statue-2005 agree to 0.1 m |
+| Heights over the statue's feet | gravel -0.35, third +1.25, second +2.65, first +3.9 | C | the same and pano-360 |
+| Drop from the first terrace to the fourth | 4.25 m. Published: 3.4 m, 25 steps. 25 steps of 17 cm agree with the photos, 13.6 cm do not | C against A | open; the photos are followed |
+| Flights | T1-T2 before x 1.3..5.1 under a raised landing; T2-T3 x -1.4..2; T3-T4 one at each end, by the walls | C | pano-360, statue-2018, mouth-2016-a |
+| Which flight has 10, 8, 7 steps | as published, from the mouth down; the panorama shows 7-9 in the lowest flight | C | pano-360 |
+| Flag mast (lattice, small flag), keeper's cabin | in the mouth's east half; in the west corner | C | pano-360, statue-2018 |
+| Floodlights | one on the rock before the statue, one behind it, yellow-green | C | pano-360, night-startrail |
+
+## ring
+25 posts about 1.15 m high in concrete blocks, a chain between them: x -5.8..5, 4.6 m before to 5.4 m behind the statue. Those before and beside him are read from
+cave-pan-gh (C), the back row is evened out.
+
+## climb
+The path (way 408009928) is 2.4 km from the village at ~903 m; the stair (way 408009929) rises from ~1287 m: 230 steps
+of about 14-15 cm = 33 m, which agrees with the mouth at ~1320 m. The "800 m above the ground" of Persian pages is wrong: 417 m.
+
+## outside
+- The ground from the stair's head (OSM's line ends there) to the terrace is drawn in no source: a low flight of 17 steps, ours. The stair's foot is at y -34.5 here, OSM's line and 230 steps of 14 cm.
+- Cliff: the 30 m elevation data flattens it. Over the mouth it is modelled from mountain-from-below and the satellite picture (some 60 m, steep, bedded). The band goes on W and E for
+  about a kilometre each way (satellite) and is still flat in the scene.
+- Fields and villages stand where OSM and view-out-plain show them; the single plots and houses are laid out by rule.
+
+## inner halls
+Known in words only: sizes, distances and bearings under "cave". The dome hall's form, the place of the flowstone (its photos do not say where they were taken) and the bays of the cisterns and
+the way north are ours. The floor before 1958 is not recorded either: `complete` shows an even slope.
+
+## inscriptions
+Panels on the west wall: a crown in relief, the army's account of 1336, a Persian rendering of Shapur's inscription, one short panel.
+The army panel names officers, so the scene carves the panels as unreadable rows of script and keeps no text.
+Places: the framed panel with the crown stands 6 m before the statue on the west wall, 1.3 x 2.1 m (mouth-2016-a, camera solved, C). Where the second and the short third are is not
+known to us; they are set further in (D).
+
+## living-things
+Wild pigeons (de Bode p. 216), scattered shrubs and pistachio-like trees on the slope (satellite; species to be confirmed), a fig-like green
+tuft on the smoothed panel (mouth-2016-a).
+
+## boundary with the Bishapur scene (agreed 22 Dec 2026)
+Bishapur has the city, the river up to the gorge (its line ends at x 1900, z -470 in its own frame, origin 29.778252 N, 51.570787 E, 807 m)
+and the rock reliefs (not built there yet). This scene has the cave, the climb, its slope and the river upstream of that.
+Each draws the other's part only as low-detail background. The 30 m elevation data flattens the cliffs: raise the cliff from photos.

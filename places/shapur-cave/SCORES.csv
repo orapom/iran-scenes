@@ -1,0 +1,44 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T01:57,34cda15,1,after,statue,today,5.5,6,90,claude-opus-5-6,new,blender,,stone smooth and soft like clay with no grain or crisp breaks
+2026-12-23T01:57,34cda15,1,after,statue-head,today,5,5.5,90,claude-opus-5-6,new,blender,,face not a likeness: ball eyes and crumpled mouth and beard
+2026-12-23T01:57,34cda15,1,after,statue-complete,complete,5,5.5,85,claude-opus-5-6,new,blender+code,,bell-shaped trousers with a repeated V pattern no source shows
+2026-12-23T01:57,34cda15,1,after,fragments,today,4.5,4.5,75,claude-opus-5-6,new,blender+code,,big limb is a stack of rings instead of slanting folds on one side
+2026-12-23T05:51,c578197+1,1,after,whole,today,5,5.5,80,claude-opus-5-6,new,code+blender,,smeared fur-like rock texture
+2026-12-23T05:51,c578197+1,1,after,mouth,today,4.5,5.5,85,claude-opus-5-6,new,code,,cave rim is a smooth regular arch
+2026-12-23T05:51,c578197+1,1,after,shell,today,4.5,5,70,claude-opus-5-6,new,code+blender,,smeared rock without beds ledges or niches
+2026-12-23T05:51,c578197+1,1,after,terraces,today,4,5,85,claude-opus-5-6,new,code,,cartoon cell pattern on the terrace walls
+2026-12-23T05:51,c578197+1,1,after,statue-in-place,today,5.5,6,85,claude-opus-5-6,new,code+blender,,legs far too dark and plinth rock missing
+2026-12-23T05:51,c578197+1,1,after,hall,today,3,3,30,claude-opus-5-6,new,code+blender,,no columns or stalactites and paper-cone flowstone
+2026-12-23T05:51,c578197+1,1,after,cisterns,today,3.5,3,50,claude-opus-5-6,new,code,,plain boxes with flat black water
+2026-12-23T05:51,c578197+1,1,after,climb-and-land,today,4.5,4.5,65,claude-opus-5-6,new,code,,mountain is soft dunes instead of bedded cliffs
+2026-12-23T05:51,c578197+1,1,after,whole,complete,5,5,75,claude-opus-5-6,new,code+blender,,smeared rock and plaster-like statue
+2026-12-23T05:51,c578197+1,1,after,mouth,complete,4.5,5,75,claude-opus-5-6,new,code,,empty dune floor under a smooth arch
+2026-12-23T05:51,c578197+1,1,after,shell,complete,4.5,5,70,claude-opus-5-6,new,code+blender,,smeared rock without beds ledges or niches
+2026-12-23T05:51,c578197+1,1,after,statue-in-place,complete,5,5.5,85,claude-opus-5-6,new,code+blender,,flat golden ball and no rock link to the roof
+2026-12-23T05:51,c578197+1,1,after,hall,complete,3,3,30,claude-opus-5-6,new,code+blender,,no columns or stalactites and paper-cone flowstone
+2026-12-23T06:15,c578197+2,1,after,whole,today,4.5,5.5,85,claude-opus-5-6,new,code+blender,,cave rock is smeared speckled noise without strata or ledges
+2026-12-23T06:15,c578197+2,1,after,mouth,today,4.5,5,80,claude-opus-5-6,new,code,,smooth round arch instead of the low ragged lopsided opening
+2026-12-23T06:15,c578197+2,1,after,shell,today,4,4.5,65,claude-opus-5-6,new,code+blender,,stretched noise texture without cut wall panels or niches or strata
+2026-12-23T06:15,c578197+2,1,after,terraces,today,4.5,5.5,80,claude-opus-5-6,new,code,,round pebble wallpaper instead of mortared rubble walls
+2026-12-23T06:15,c578197+2,1,after,statue-in-place,today,5,5.5,85,claude-opus-5-6,new,code+blender,,side curls are stuck-on balls and the stone looks like plastic
+2026-12-23T06:15,c578197+2,1,after,hall,today,3.5,3.5,40,claude-opus-5-6,new,code+blender,,smooth lathe-turned cones under a floating mushroom canopy
+2026-12-23T06:15,c578197+2,1,after,cisterns,today,4,3.5,50,claude-opus-5-6,new,code,,clean box basins with flat black water
+2026-12-23T06:15,c578197+2,1,after,climb-and-land,today,4.5,5,65,claude-opus-5-6,new,code,,bare smooth dunes instead of cliffs and scree and wooded slopes
+2026-12-23T06:15,c578197+2,1,after,whole,complete,4.5,5,75,claude-opus-5-6,new,code+blender,,same smeared noise rock around a clean plaster-like figure
+2026-12-23T06:15,c578197+2,1,after,mouth,complete,4.5,4.5,70,claude-opus-5-6,new,code,,smooth round arch over an empty dune-like floor
+2026-12-23T06:15,c578197+2,1,after,shell,complete,4,4,60,claude-opus-5-6,new,code+blender,,stretched noise texture without strata or dressed wall
+2026-12-23T06:15,c578197+2,1,after,statue-in-place,complete,4.5,5,80,claude-opus-5-6,new,code+blender,,plastic figure on a box plinth not carved from the cave rock
+2026-12-23T06:15,c578197+2,1,after,hall,complete,3.5,3.5,40,claude-opus-5-6,new,code+blender,,smooth lathe-turned cones under a floating mushroom canopy
+2026-12-23T06:23,c578197+3,1,after,whole,today,5,5.5,85,claude-opus-5-6,new,code+blender,,rock is smeared noise without strata or drip bands
+2026-12-23T06:23,c578197+3,1,after,mouth,today,5,5,80,claude-opus-5-6,new,code,,regular round arch instead of the low skewed opening
+2026-12-23T06:23,c578197+3,1,after,shell,today,4.5,4.5,65,claude-opus-5-6,new,code+blender,,smeared texture on soft shapes and dressed wall panels missing
+2026-12-23T06:23,c578197+3,1,after,terraces,today,4.5,5.5,80,claude-opus-5-6,new,code,,cartoon cobble pattern on flat walls
+2026-12-23T06:23,c578197+3,1,after,statue-in-place,today,5.5,6,85,claude-opus-5-6,new,code+blender,,smooth clay-like stone with near-black legs
+2026-12-23T06:23,c578197+3,1,after,hall,today,3.5,3.5,40,claude-opus-5-6,new,code+blender,,lathe-turned cones and floating canopy instead of flowstone
+2026-12-23T06:23,c578197+3,1,after,cisterns,today,4,3.5,60,claude-opus-5-6,new,code,,plain box basins with flat black fill
+2026-12-23T06:23,c578197+3,1,after,climb-and-land,today,4.5,4.5,65,claude-opus-5-6,new,code,,cave mouth is a flat grey disc from below
+2026-12-23T06:23,c578197+3,1,after,whole,complete,5,5,75,claude-opus-5-6,new,code+blender,,smeared rock and a flat orange crown globe
+2026-12-23T06:23,c578197+3,1,after,mouth,complete,5,4.5,75,claude-opus-5-6,new,code,,regular round arch over an empty dune-like floor
+2026-12-23T06:23,c578197+3,1,after,shell,complete,4.5,4.5,65,claude-opus-5-6,new,code+blender,,smeared rock without strata or side recesses
+2026-12-23T06:23,c578197+3,1,after,statue-in-place,complete,5.5,5.5,85,claude-opus-5-6,new,code+blender,,plaster-smooth figure with flat orange crown globe
+2026-12-23T06:23,c578197+3,1,after,hall,complete,3.5,3.5,40,claude-opus-5-6,new,code+blender,,same lathe-turned cones and blurred colour blobs
