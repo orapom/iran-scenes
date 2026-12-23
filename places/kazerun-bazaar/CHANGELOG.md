@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: fortieth pass, the monument at its size, traffic round Shohada Square
+- **Added (today):** `traffic.js`: eleven saloons and taxis that drive on the right, round the garden anticlockwise and between South and North Shohada Street, and `rider.js`: five men on motorcycles, in a riding pose made for them. They wait for one another and for the visitor. Number, speeds and exact lines are INFERRED.
+- **Changed:** the monument is about 19.5 m high above its steps and 9 to 10 m across (it was 14 and 7 m), its steps 12.2 m: an estimate from two photos, see NOTES. The nine cars that stood in the roadway round the island and the standing row in the driving lanes at the start of North Shohada Street are gone.
+- **Reviewed by:** answers part of the findings of pass 37 on the monument, riders and moving traffic; checked by the builder. Twenty minutes of traffic simulated: no jam, two brushes of under half a second. Codex: unavailable.
+- **Frame time:** GPU at 2560x1600 on a busy machine, best of three rounds, this pass / pass 39: opening view 6.3 / 6.3 ms, square towards the bazaar 5.2 / 5.0, towards the monument 3.5 / 3.3, towards the market 3.4 / 3.4. Walking test unchanged (376 of 657 shops).
+- **Left:** wheels do not turn and driving cars cast no sun shadow, only a soft dark below them; the ribbon of the monument should lie flush at the left shoulder; empty rooms of Berlian and the seminary; cars' bodies.
+
 ## 2026-12-23: thirty-ninth pass, shops of three layouts, layered plaster, light in the 1920s bath
 - **Added (era 1920s):** `beams.js`: shafts of daylight under the glass eyes of the bath's domes and thin steam in its hot hall; its vaults are brighter round each eye and dim in the corners. The inside of the bath is INFERRED as before.
 - **Changed:** each trade's goods come in three layouts instead of two, one of them the other way round; people in the lanes are spread evenly and keep about 0.9 m apart; on the walls of the metal-roofed lanes lost lime lies in clusters with a shaded upper and a lit lower lip, and patches of newer gypsum, in place of like brown blots (`ava-6`, `negah-4`, by eye).

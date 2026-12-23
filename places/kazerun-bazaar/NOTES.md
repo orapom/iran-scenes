@@ -202,6 +202,12 @@ Satellite image and OpenStreetMap laid under the site map; coordinates east, nor
   big faded picture boards on the roof, an ogee gate under an unfinished steel frame. Before the gates tables of herbs and fruit under parasols, a dense crowd, mostly women in black chadors; a queue of yellow taxis and white saloons at the kerb.
 - Monument (`com-shohada-square-of-kazerun-10`): three cream slabs seen round an open steel shaft, unequal in height, widening to a slanted shoulder, a half-round opening beside the inner edge; a ribbon about 1 m broad winds about two and a half
   times round them and ends in a flame above their tops. All sizes by eye against the lamp mast and the trees; a slab hidden behind the shaft cannot be ruled out.
+- Size of the monument, **corrected in the fortieth pass** (estimate, no measured drawing found): about 19.5 m high above its steps and 9 to 10 m across, where it had been 14 and 7 m. From two photos: on `com-view-of-kazerun-19`
+  it shows about twice as broad as the minaret before it, though it stands farther off; on `com-shohada-square-of-kazerun-10` it is as high as the floodlight mast looks (mast taken as 19 m). The round steps are about 1.3 times as broad as the monument: 12.2 m.
+
+## Traffic
+Cars, yellow taxis and motorcycles fill the roadway in `com-shohada-square-of-kazerun-1, -2` and `com-north-shohada-street-of-kazerun-1`. Cars keep to the right in Iran, so the garden is passed anticlockwise. Three ways are drawn between the kerbs of
+the satellite plan: round the island, and from South into North Shohada Street and back. Their number (11 cars, 5 riders), speeds (5 to 8 m/s) and exact lines are INFERRED.
 
 ## The board under the white vault
 - `com-kazerunhistoricalbazaar` (16 Jun 2024) shows, under the crown of a white vaulted lane, a yellow board in a black frame reading «بازار مصلائی» in dark red and «خوش‌آمدید» in black (read off the photo). The lane is laid with

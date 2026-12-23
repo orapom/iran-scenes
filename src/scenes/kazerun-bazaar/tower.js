@@ -7,14 +7,15 @@ import { mats } from './mats.js';
 
 export const meta = {
   id: 'kazerun-bazaar/shohada-tower', name: { fa: 'یادمان میدان شهدا', en: 'Monument of Shohada Square' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
-  size: { w: 5.6, d: 5.6, h: 14 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 6000 },
+  size: { w: 9.6, d: 9.6, h: 20 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 6000 },
 };
 const CREAM = [1.02, 0.98, 0.86], BLUE = [0.05, 0.24, 0.42];
 
 // angles as the photo sees them (0 right, -90 towards the viewer), turned to the view from the east pavement
 const world = (t) => -0.25 - t * Math.PI / 180;
+export const SIZE = 1.38;
 export function tower(B, x, z, y0) {
-  const W = B.of('white'), k = B.of('paint'), th = 0.4;
+  const W = B.of('white'), k = B.of('paint'), th = 0.4, w0 = W.p.length, k0 = k.p.length;
   // three slabs, each: outline out from the shaft (r) and up (h), a half-round opening beside its inner edge
   for (const [deg, top, wide] of [[168, 11.2, 1], [-68, 10.5, 0.92], [42, 12.4, 1]]) {
     const e0 = 0.36, S = top / 11.2, out = [[e0, 0], [1.6, 0], [1.62, 3.2], [1.8, 4.6], [2.2, 5.9], [2.75, 7.2], [3.25, 8.2], [1.62, 11.2], [e0, 11.2]].map(([r, h]) => [e0 + (r - e0) * wide, h * S]);
@@ -38,5 +39,7 @@ export function tower(B, x, z, y0) {
   for (const [d, flip] of [[0.07, false], [-0.07, true]]) W.sheet(1, N, (u, v) => ({ p: at(v, u, d), uv: [v * 32, u], lamp: 0.55 }), { col: CREAM, flip: !flip });
   for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N; for (const u of [0, 1]) { W.quad(at(a, u, -0.07), at(b, u, -0.07), at(b, u, 0.07), at(a, u, 0.07), { col: CREAM, lamp: 0.5 }); W.quad(at(a, u, 0.07), at(b, u, 0.07), at(b, u, -0.07), at(a, u, -0.07), { col: CREAM, lamp: 0.5 }); } for (const u of [0.07, 0.93]) k.bar(at(a, u, 0.075), at(b, u, 0.075), 0.05, { col: BLUE, lamp: 0.3 }); }
   for (let i = 0; i < 9; i++) { const v = 0.12 + i * 0.09, p = at(v, 0.5, 0), a = world(key(v)[0]); k.bar([x + Math.cos(a) * 0.4, p[1], z + Math.sin(a) * 0.4], p, 0.06, g); }   // steel arms that hold it to the shaft
+  // drawn above about 14 m high, then brought to its size: against its own steps, the lamp mast and the minaret in two photos (NOTES, The front on Shohada Square)
+  for (const [q, i0] of [[W.p, w0], [k.p, k0]]) for (let i = i0; i < q.length; i += 3) { q[i] = x + (q[i] - x) * SIZE; q[i + 1] = y0 + (q[i + 1] - y0) * SIZE; q[i + 2] = z + (q[i + 2] - z) * SIZE; }
 }
 export function build(ctx) { const B = new Bufs(); tower(B, 0, 0, 0); return B.meshes(mats(ctx), new Group()); }

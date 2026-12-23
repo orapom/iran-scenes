@@ -62,8 +62,8 @@ function lines(B) {   // concrete and lattice poles on the west kerb, their sagg
 }
 function traffic(B) {   // both ways, nose to tail near the square, thinner further on; and kerbside cars
   const r = rng(47), p = NS.path; northPosts.length = 0;
-  for (const e of [-1, 1]) for (const [t, step, u0] of [[3.4, 6.2, 30], [6.6, 5.6, 40]]) for (let u = u0 + r() * 3; u < p.len - 8; u += step + r() * (t < 5 ? 2 + u * 0.05 : 1.6)) { const c = p.at(u, e * t), d = p.dir(u); if (!clear(c[0], c[1], 3) || r() < (t < 5 ? 0.05 : 0.2)) continue; park(c[0], c[1], Math.atan2(d[0] * e, d[1] * e) + (r() - 0.5) * 0.05, COLS[[0, 2, 0, 6, 3, 5, 0, 2, 1, 7][Math.floor(r() * 10)]], -0.05); }
-  for (const [u, t] of [[46, 5], [58, -1.4], [74, -5.1], [81, 5.1], [97, 1.2]]) { const c = p.at(u, t), d = p.dir(u), s = Math.sign(t); moto(B, c[0], c[1], Math.atan2(d[0] * s, d[1] * s), { col: u % 2 ? [0.3, 0.02, 0.02] : [0.02, 0.02, 0.025] }); northPosts.push([c[0], c[1], 0.5]); }
+  for (const e of [-1, 1]) for (const [t, step, u0] of [[3.4, 6.2, 205], [6.6, 5.6, 40]]) for (let u = u0 + r() * 3; u < p.len - 8; u += step + r() * (t < 5 ? 2 + u * 0.05 : 1.6)) { const c = p.at(u, e * t), d = p.dir(u); if (!clear(c[0], c[1], 3) || r() < (t < 5 ? 0.05 : 0.2)) continue; park(c[0], c[1], Math.atan2(d[0] * e, d[1] * e) + (r() - 0.5) * 0.05, COLS[[0, 2, 0, 6, 3, 5, 0, 2, 1, 7][Math.floor(r() * 10)]], -0.05); }
+  for (const [u, t] of [[46, 5.3], [74, -5.3], [81, 5.3]]) { const c = p.at(u, t), d = p.dir(u), s = Math.sign(t); moto(B, c[0], c[1], Math.atan2(d[0] * s, d[1] * s), { col: u % 2 ? [0.3, 0.02, 0.02] : [0.02, 0.02, 0.025] }); northPosts.push([c[0], c[1], 0.5]); }
 }
 export function northStreet(B) { cornerBuilding(B); glassBlock(B); behind(B); isles(B); posts(B); snacks(B); lines(B); traffic(B); }
 export function northStreetAt(M) { const B = new Bufs(), g = new Group(); g.name = 'north street'; northStreet(B); return B.meshes(M, g, { tile: 60 }); }

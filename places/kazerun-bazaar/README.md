@@ -49,6 +49,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | hosseiniyeh square | `hosseiniyeh-square.js` | today only; outline, trees and cars after the satellite image |
 | Abuzar car park | `car-park.js` | today only; rows traced on the satellite image |
 | parked cars | `fleet.js`, `car.js` | today only; three bodies (square saloon, short one, longer rounder one), instances in three grades of detail |
+| traffic of the square, motorcycle riders | `traffic.js`, `rider.js` | today only; three ways round and through the square, inferred in number and speed; they stop for one another and for the visitor |
 | prayer carpets, pulpit, fans, shelves | `prayer-kit.js` | shared by the two halls |
 | large hall beside the Bazaar Mosque | `bazaar-hall.js` | today only, outside only, elevations inferred |
 | seminary | `seminary.js` | today only; plan, court, pool and dome from the satellite image, elevations inferred |

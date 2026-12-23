@@ -30,13 +30,13 @@ export function garden(B) {
     }
     ring('lawn', south ? R - 1.05 : R, 0.96, 11, 1.02, { col: LAWN, lamp: 0.3 }); ring('lawn', 11, 1.02, 3.6, 1.1, { col: LAWN, lamp: 0.4 });
   }
-  w.lathe(X, 1.0, Z, [[3.9, 0], [3.9, 0.4], [3.3, 0.4], [3.3, 0.78], [0.01, 0.78]], 48, STONE); tower(B, X, Z, 1.78);
+  w.lathe(X, 1.0, Z, [[6.1, 0], [6.1, 0.4], [5.3, 0.4], [5.3, 0.78], [0.01, 0.78]], 64, STONE); tower(B, X, Z, 1.78);
   for (const deg of [138, 107, 80, 45, 14]) {   // stone walks from the steps out towards the wall
     const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], s = [-d[1], d[0]], at = (r, t, y) => [X + d[0] * r + s[0] * t, y, Z + d[1] * r + s[1] * t], y0 = 1.4, y1 = 1.07;
-    w.quad(at(3.85, -0.4, y0), at(13.4, -0.4, y1), at(13.4, 0.4, y1), at(3.85, 0.4, y0), WALK); w.quad(at(3.85, 0.4, 1), at(3.85, 0.4, y0), at(13.4, 0.4, y1), at(13.4, 0.4, 0.95), WALK); w.quad(at(13.4, -0.4, 0.95), at(13.4, -0.4, y1), at(3.85, -0.4, y0), at(3.85, -0.4, 1), WALK); w.quad(at(13.4, 0.4, 0.95), at(13.4, 0.4, y1), at(13.4, -0.4, y1), at(13.4, -0.4, 0.95), WALK);
+    w.quad(at(6.05, -0.4, y0), at(13.4, -0.4, y1), at(13.4, 0.4, y1), at(6.05, 0.4, y0), WALK); w.quad(at(6.05, 0.4, 1), at(6.05, 0.4, y0), at(13.4, 0.4, y1), at(13.4, 0.4, 0.95), WALK); w.quad(at(13.4, -0.4, 0.95), at(13.4, -0.4, y1), at(6.05, -0.4, y0), at(6.05, -0.4, 1), WALK); w.quad(at(13.4, 0.4, 0.95), at(13.4, 0.4, y1), at(13.4, -0.4, y1), at(13.4, -0.4, 0.95), WALK);
   }
   for (let i = 0; i < 40; i++) {   // strings of small lamps from the monument's head to the lawn's edge
-    const a = 0.1 + i / 40 * 6.2832, e = [X + Math.cos(a) * 14.6, 1.15, Z + Math.sin(a) * 14.6], h = [X + Math.cos(a) * 0.5, 13.6, Z + Math.sin(a) * 0.5], n = 13, q = (t) => [h[0] + (e[0] - h[0]) * t, h[1] + (e[1] - h[1]) * t - 1.1 * Math.sin(t * Math.PI), h[2] + (e[2] - h[2]) * t];
+    const a = 0.1 + i / 40 * 6.2832, e = [X + Math.cos(a) * 14.6, 1.15, Z + Math.sin(a) * 14.6], h = [X + Math.cos(a) * 0.6, 18.2, Z + Math.sin(a) * 0.6], n = 13, q = (t) => [h[0] + (e[0] - h[0]) * t, h[1] + (e[1] - h[1]) * t - 1.1 * Math.sin(t * Math.PI), h[2] + (e[2] - h[2]) * t];
     for (let j = 0; j < n; j++) { const p = q(j / n); k.bar(p, q((j + 1) / n), 0.006, { col: [0.3, 0.3, 0.3] }); if (j) B.of('glow').box(p[0], p[1] - 0.05, p[2], 0.04, 0.055, 0.04, { col: [1.9, 1.85, 1.7], skip: '' }); }
   }
   // the garden: rings between the round and its outline

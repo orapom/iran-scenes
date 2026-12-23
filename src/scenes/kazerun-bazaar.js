@@ -34,6 +34,7 @@ import { berlianAt } from './kazerun-bazaar/berlian.js';
 import { westCornerAt } from './kazerun-bazaar/west-corner.js';
 import { carParkAt } from './kazerun-bazaar/car-park.js';
 import { fleet, clearCars, carPosts } from './kazerun-bazaar/fleet.js';
+import { traffic } from './kazerun-bazaar/traffic.js';
 import { seminaryAt } from './kazerun-bazaar/seminary.js';
 import { packAnimals, animalPosts } from './kazerun-bazaar/pack-animals.js';
 import { uMove } from './bishapur/city/animal.js';
@@ -70,7 +71,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
   const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = folk(ctx, open, old, VIEW.pos);
-  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) root.add(...New, cars); scene.add(root, ...people.groups);
+  let TR = null; root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) { root.add(...New, cars); TR = traffic(M, { still: ctx.STILL }); TR.userData.update(0, VIEW.pos); root.add(TR); } scene.add(root, ...people.groups);
 
   lap('people'); yield;
   // the sun, its shadows drawn round the visitor and only when they have moved
@@ -91,7 +92,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       ...(O ? { levels: [{ id: 'telegraph-up', ground: () => [...O.userData.up.floor.children, ...O.userData.up.stair.children], solids: () => [O.userData.up.walls], posts: [], bounds: outline(0.5), cell: 0.12 }] } : {}),
     },
     update(t, dt, camera) {
-      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p); New[3]?.userData.place(p); New[4]?.userData.place(p); cars?.userData.place(p);
+      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p); New[3]?.userData.place(p); New[4]?.userData.place(p); cars?.userData.place(p); TR?.userData.update(dt, p);
       camera.getWorldDirection(look); const steep = Math.abs(look.y) > 0.75; if (seen.distanceToSquared(p) > 64 || look.dot(looked) < 0.985) { seen.copy(p); looked.copy(look); T.userData.place(p, steep ? null : look); }
       if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
     },
@@ -104,7 +105,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); M.eye.color.set('#1a2230').lerp(C.eye, day); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; M.glass.envMapIntensity = 0.06 + 1.1 * day; M.wet.envMapIntensity = 0.08 + 1.3 * day; M.body.envMapIntensity = 0.02 + 0.45 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
       LIGHT.uShop.value = (old ? 0.12 : 0.7) * (1 - lamps); if (!old) LIGHT.uShopCol.value.copy(C.tube); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.beam.opacity = 0.05 + 0.95 * day; M.steam.opacity = 0.25 + 0.75 * day; M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.35 * day); scene.fog.density = MathUtils.lerp(0.00009, 0.000075, day);
-      people.applyColors(col, night, lamps); void SQ;
+      people.applyColors(col, night, lamps); TR?.userData.light(col, night, lamps); void SQ;
     },
   };
 }
