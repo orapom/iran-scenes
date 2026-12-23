@@ -295,3 +295,9 @@ P10 complete
 21:12 ORCHESTRATOR: 9a72a803 seen live, good step. Points: reviews/2026-12-23-pass11-second-step-orchestrator.md (first: south hall's mirror work nearly black). Mend 1, then close pass 11; the drawn lettering opens pass 12.
 21:14 P11 PUBLISHED 9a72a803 and seen live by day and night, iwan, west portico, tomb, shops, about page: no errors. Next: grounds of the minarets' and the east face's bands
 21:15 P11 grounds of the minarets', the east face's and the halls' bands after the flat photos, no letter touched; looked at by day and night; publishing
+21:17 ORCHESTRATOR: be33ac40 seen live: grounds right. Points for the drawing: reviews/2026-12-23-pass11-third-step-orchestrator.md. Still first: the south hall's dark mirror work, then close pass 11.
+21:18 P11 PUBLISHED be33ac40 and opened live, day, night, iwan, portico, tomb, shops: no errors
+21:18 P11 cleaned: server on 8233 stopped, test build, downloads and test pictures deleted; refs, scripts, scores, reviews and live10-, live11-*.jpg kept
+21:18 P11 not done: hidden lists and flood fill were not run again after the bands' colours (no shape changed); the inside was looked at from the spots named, not room by room; frame times under load 9-13 only
+21:18 P11 open for the next pass: all lettering with the shared method (its hash); the arms' vaults with raised star ribs (bl12), red-glass chandeliers (ls28); street south of the roundabout, row west of the shopping building; library's iron door, museum's pieces; paving of square and east court; the far city from the air; west face's words (no photo)
+P11 complete
