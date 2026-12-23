@@ -235,3 +235,33 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T12:34,pass 11,11,after,whole-today,today,5,6,82,claude-opus-5-6,rebuild,code,,foliage and kerbs still read as computer-made at once
 2026-12-23T12:34,pass 11,11,after,whole-1891,complete,5,6,70,claude-opus-5-6,rebuild,code,,mansion has no inside; bark and cobbles drawn
 2026-12-23T12:34,pass 11,11,after,whole,today,5,6,78,claude-opus-5-6,rebuild,code,54,foliage bark and kerbs computer-made from near
+2026-12-23T14:31,4d0eaea5,12,before,plaza-pool,today,6.5,7,90,claude-opus-5-6,,code,,rim one smooth clean blue band; bare inner arms look like cut boards
+2026-12-23T14:31,4d0eaea5,12,before,orange-avenue,today,6.5,7,90,claude-opus-5-6,,code,,crowns too blue-grey and too far apart; trunks plain dark brown
+2026-12-23T14:31,4d0eaea5,12,before,beds,today,6.5,6.5,85,claude-opus-5-6,,code,,clean straight kerb blocks; hardly any roses
+2026-12-23T14:31,4d0eaea5,12,before,lawn-trees,today,6,6.5,80,claude-opus-5-6,,code,,big trunks smooth like plastic; bare earth in neat discs
+2026-12-23T14:31,4d0eaea5,12,before,service-building,today,6,6.5,80,claude-opus-5-6,,code,,sawn-off limbs and smooth trunks in front of the windows
+2026-12-23T14:31,4d0eaea5,12,before,playground,today,6,6,75,claude-opus-5-6,,code,,make of the set guessed; plain clean surfaces
+2026-12-23T14:31,4d0eaea5,12,before,statue-pool,today,6.5,7,85,claude-opus-5-6,,code,,figure too broad and padded; cypresses behind the wall bushy not slender
+2026-12-23T14:31,4d0eaea5,12,before,painted-wall,today,5,5.5,85,claude-opus-5-6,,code,,king is a swollen relief with a dark halo; nose and beard wrong
+2026-12-23T14:31,4d0eaea5,12,before,planters-kerbs,today,6,6.5,80,claude-opus-5-6,,code,,sharp machine-cut kerbs; places of the rings guessed
+2026-12-23T14:31,4d0eaea5,12,before,aerial,today,6,7,85,claude-opus-5-6,,code,,star pool 1 m or more longer per tip than its dark water in the aerial; yards behind the south-east wall simplified
+2026-12-23T14:31,4d0eaea5,12,before,avenue-1891,complete,6,6,75,claude-opus-5-6,,code,,round coins as cobbles; ditch a flat broken brown band; jar piece not visible
+2026-12-23T14:31,4d0eaea5,12,before,mansion-1891,complete,6.5,6.5,60,claude-opus-5-6,,code,,path of loose coins; ridge too low and even; inside does not exist
+2026-12-23T14:31,4d0eaea5,12,before,whole-today,today,6,6.5,85,claude-opus-5-6,,code,,smooth trunks and kerbs; painted king
+2026-12-23T14:31,4d0eaea5,12,before,whole-1891,complete,6,6,65,claude-opus-5-6,,code,,coin cobbles; plain trunks; mansion has no inside
+2026-12-23T14:31,4d0eaea5,12,before,whole,today,6,6.5,80,claude-opus-5-6,,code,,smooth trunks and kerbs; painted king
+2026-12-23T14:31,pass 12,12,after,plaza-pool,today,7,7.5,90,claude-opus-5-6,rebuild,code,,water basin dark and flat; crowns blue-green instead of yellow-green
+2026-12-23T14:31,pass 12,12,after,orange-avenue,today,6.5,7,90,claude-opus-5-6,rebuild,code,,crowns too blue-grey and too far apart; sky gap twice the photo's
+2026-12-23T14:31,pass 12,12,after,beds,today,7,7,85,claude-opus-5-6,rebuild,code,,shrubs one even height; hardly any roses
+2026-12-23T14:31,pass 12,12,after,lawn-trees,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,,bark of the broadleaves drawn in wavy ribbons; bare earth in neat discs
+2026-12-23T14:31,pass 12,12,after,service-building,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,,water runs brown and soft where the photo has thin black ones
+2026-12-23T14:31,pass 12,12,after,playground,today,6,5.5,75,claude-opus-5-6,rebuild,code,,slide faded to cream where commons-37 shows strong yellow; make of the set guessed
+2026-12-23T14:31,pass 12,12,after,statue-pool,today,6.5,7,85,claude-opus-5-6,rebuild,code,,figure too broad and padded; cypresses behind the wall bushy not slender
+2026-12-23T14:31,pass 12,12,after,painted-wall,today,6,6.5,85,claude-opus-5-6,rebuild,code,,crest boulders are sharp shards; blue 25 % too dark
+2026-12-23T14:31,pass 12,12,after,planters-kerbs,today,7,6.5,80,claude-opus-5-6,rebuild,code,,outer ring too strong a blue; places of the rings guessed
+2026-12-23T14:31,pass 12,12,after,aerial,today,6,7,85,claude-opus-5-6,rebuild,code,,star pool 1 m or more longer per tip than its dark water in the aerial; yards behind the south-east wall simplified
+2026-12-23T14:31,pass 12,12,after,avenue-1891,complete,6.5,6.5,80,claude-opus-5-6,rebuild,code,,cobbles melt into a flat skin; ditch a folded trough far wider than the furrow
+2026-12-23T14:31,pass 12,12,after,mansion-1891,complete,6.5,6.5,60,claude-opus-5-6,rebuild,code,,path a melted skin; ridge too low and even; inside does not exist
+2026-12-23T14:31,pass 12,12,after,whole-today,today,6.5,7,85,claude-opus-5-6,rebuild,code,,foliage colour and density; painted wall
+2026-12-23T14:31,pass 12,12,after,whole-1891,complete,6.5,6.5,65,claude-opus-5-6,rebuild,code,,cobbled path and ditch; mansion has no inside
+2026-12-23T14:31,pass 12,12,after,whole,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,67,foliage colour and density

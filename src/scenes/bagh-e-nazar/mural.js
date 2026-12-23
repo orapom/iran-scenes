@@ -16,7 +16,7 @@ export const meta = {
 export function build(ctx) {
   const S = shared(ctx), G = new Group(), B = new Mould(), F = new Mould(), K = new Mould(), r = rng(72), art = painting(S.phone ? 0.5 : 1.3), [p0, p1] = W.panel, X = -0.03;
   // the wall, its coping a little uneven; it ends with the panel's frame, trees follow (shapur-1, -4)
-  B.box(0, 0.24, -0.7, W.h, W.z0, W.step, '#2a78a8').box(0, 0.24, -0.7, W.high, W.step, W.z1, '#2a78a8'); for (let z = W.z0; z < W.z1; z += 0.9) { const h = z + 0.45 < W.step ? W.h : W.high; B.box(-0.035, 0.27, h, h + 0.035 + 0.02 * r(), z, Math.min(z + 0.89, W.z1), r() < 0.5 ? '#9fb0b4' : '#b9beb8'); }
+  B.box(0, 0.24, -0.7, W.h, W.z0, W.step, '#3b84b0').box(0, 0.24, -0.7, W.high, W.step, W.z1, '#3b84b0'); for (let z = W.z0; z < W.z1; z += 0.9) { const h = z + 0.45 < W.step ? W.h : W.high; B.box(-0.035, 0.27, h, h + 0.035 + 0.02 * r(), z, Math.min(z + 0.89, W.z1), r() < 0.5 ? '#9fb0b4' : '#b9beb8'); }
   for (const { a, b, map } of art.parts) { const m = new Mould(), put = (s, e, h) => m.quad([X, 0, s], [X, 0, e], [X, h, e], [X, h, s], '#ffffff', [[(s - a) / (b - a), 0], [(e - a) / (b - a), 0], [(e - a) / (b - a), h / TOP], [(s - a) / (b - a), h / TOP]]); if (b <= W.step) put(a, b, W.h); else { put(a, W.step, W.h); put(W.step, b, W.high); }
     const q = m.mesh(matt(S, 'mural', { grain: 0.08, size: 1.6, stain: 0.08 }, { map, bumpMap: map, bumpScale: 0.9, color: new Color(1.62, 1.6, 1.55) }), { cast: false, name: 'painting' }); G.add(q); }
   // the frame of rough render, thrown on by hand, its inner edge ragged; the black field, level with the wall's face

@@ -4,6 +4,7 @@ import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Group, MeshBa
 import { rng, glowTexture } from '../../tex.js';
 import { shared, matt } from './context.js';
 import { Mould } from './geom.js';
+import { CROSS, crossZ } from './layout.js';
 import { PATHS, resampleLine } from './lamps-plan.js';
 
 export const meta = {
@@ -11,9 +12,11 @@ export const meta = {
   size: { w: 0.4, d: 0.4, h: 3.5 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 30000 },
 };
 export const MAST = { x: 12.6, z: 5.6, h: 14 };
+// the lamp with two arms at the crossing of the avenues (commons-23: about 3.7 m high, 1.7 m across; which corner it stands at is a guess, D)
+const ARMS = [CROSS.x + 3.2, crossZ(CROSS.x + 3.2) + 2.75];
 // where they stand: [x, z, kind, lit]
 export function plan() {
-  const r = rng(88), L = [[33.2, -68.55, 'globe', 1], [6.7, 7.9, 'lantern', 1], [-6.8, 7.9, 'lantern', 1], [3.05, 11.4, 'globe', 1], [-3.2, 12.2, 'globe', 0], [8.3, -8.2, 'lantern', 1], [-9.4, -11.6, 'lantern', 1]];
+  const r = rng(88), L = [[33.2, -68.55, 'globe', 1], [...ARMS, 'arms', 1], [6.7, 7.9, 'lantern', 1], [-6.8, 7.9, 'lantern', 1], [3.05, 11.4, 'globe', 1], [-3.2, 12.2, 'globe', 0], [8.3, -8.2, 'lantern', 1], [-9.4, -11.6, 'lantern', 1]];
   for (const p of PATHS) if (p.id !== 'avenue-mouth') { let s = 1; for (const [x, z, nx, nz] of resampleLine(p.line, p.id.includes('avenue') ? 15 : 17)) { s = -s; if (Math.hypot(x, z) < 15) continue; const o = p.w / 2 + 0.42; L.push([x + nx * o * s, z + nz * o * s, p.pat === 'strap' && r() < 0.45 ? 'lantern' : 'globe', r() < 0.82 ? 1 : 0]); } }
   // where two paths meet, one lamp serves both
   return L.filter(([x, z], i) => !L.some(([a, b], j) => j < i && Math.hypot(a - x, b - z) < 2.6));
@@ -23,6 +26,10 @@ export function build(ctx) {
   L.forEach(([x, z, k, on], i) => { const rust = i % 5 === 4, M = rust ? rusty : clean;   // about one post in five rusts (commons-20), the others are clean (commons-03, -04)
     const w = r(), white = w < 0.6 ? '#cfcdc4' : '#a9b0a6'; posts.push([x, z, 0.1]); M.box(x - 0.16, x + 0.16, -0.5, 0.06, z - 0.16, z + 0.16, '#8d8a80');
     if (k === 'globe') { const h = 2.75 + r() * 0.3; M.lathe(x, z, [[0.05, 0.04], [0.05, 0.9], [0.036, 0.94], [0.034, h - 0.1], [0.09, h - 0.06], [0.1, h]], white, 9); r(); r(); glass.lathe(x, z, [[0.09, h - 0.01], [0.17, h + 0.06], [0.205, h + 0.18], [0.17, h + 0.31], [0.09, h + 0.37], [0.001, h + 0.39]], on ? '#f2efe2' : pane, 14); P.push([x, h + 0.18, z, on, 1]); S.lamps.push({ x, z, r: 9.5, k: on * 0.85 }); }
+    else if (k === 'arms') {   // a plain grey pole, near its top two short arms that rise a little outwards, on each a flat oval head, glass below
+      const h = 3.75, g = '#a9afa9'; M.lathe(x, z, [[0.055, 0.04], [0.048, h - 0.03], [0.03, h], [0.001, h + 0.004]], g, 10);
+      for (const e of [-1, 1]) { M.tube([[x, h - 0.32, z, 0.02], [x, h - 0.24, z + e * 0.2, 0.02], [x, h - 0.14, z + e * 0.42, 0.019], [x, h - 0.12, z + e * 0.56, 0.018]], 7, g); const O = (a, b, y) => Array.from({ length: 14 }, (_, i) => { const t = i / 14 * 6.283; return [x + Math.sin(t) * b, y, z + e * 0.72 - Math.cos(t) * a]; }), R = [O(0.2, 0.085, h - 0.16), O(0.21, 0.092, h - 0.135), O(0.17, 0.07, h - 0.075), O(0.05, 0.02, h - 0.055)]; for (let j = 0; j < 3; j++) for (let i = 0; i < 14; i++) { const n = (i + 1) % 14; M.quad(R[j][n], R[j][i], R[j + 1][i], R[j + 1][n], '#b5bab4'); } glass.poly(O(0.19, 0.078, 0).map((p) => [p[0], p[2]]), h - 0.163, on ? '#efe6cf' : pane); glass.lathe(x, z + e * 0.72, [[0.001, h - 0.2], [0.05, h - 0.192], [0.075, h - 0.165]], on ? '#efe6cf' : pane, 10); P.push([x, h - 0.2, z + e * 0.72, on, 1]); }
+      S.lamps.push({ x, z, r: 11, k: on }); }
     else { const h = 3.05; M.lathe(x, z, [[0.055, 0.04], [0.05, 1.2], [0.04, 1.24], [0.04, h], [0.075, h + 0.03], [0.05, h + 0.12], [0.1, h + 0.16]], '#a5aca9', 9).lathe(x, z, [[0.31, h + 0.56], [0.33, h + 0.6], [0.2, h + 0.7], [0.05, h + 0.75], [0.001, h + 0.8]], '#53585a', 4).lathe(x, z, [[0.1, h + 0.13], [0.13, h + 0.17], [0.1, h + 0.19]], '#53585a', 4); glass.lathe(x, z, [[0.1, h + 0.17], [0.29, h + 0.56]], on ? '#efe6cf' : pane, 4); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; M.tube([[x + Math.sin(a) * 0.11, h + 0.17, z + Math.cos(a) * 0.11, 0.012], [x + Math.sin(a) * 0.3, h + 0.57, z + Math.cos(a) * 0.3, 0.012]], 4, '#53585a'); } P.push([x, h + 0.4, z, on, 1.1]); S.lamps.push({ x, z, r: 10.5, k: on * 0.95 }); }
   });
   // the mast: octagonal grey concrete, a ring of floodlights

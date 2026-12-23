@@ -6,6 +6,8 @@ import { rng } from '../../tex.js';
 import { Forest } from './forest.js';
 import { shared, matt } from './context.js';
 import { Mould, arc } from './geom.js';
+import { joint, kerbPaint, stone } from './kerbstone.js';
+import { tuft, weedStuff } from './weeds.js';
 import { Crown, puffs, around } from './leaf.js';
 import { BEDS } from './layout.js';
 import { kind as rose } from './rose.js';
@@ -31,14 +33,15 @@ function bush(seed, { w, h, count, len, wid, hue, flowers = [], heads = 0, round
   return { leaf: C.geometry(), fill: C.inner?.geometry() };
 }
 export function build(ctx) {
-  const S = shared(ctx), G = new Group(), r = rng(303), K = new Mould(), earth = new Mould(), paint = ['#c4c4b6', '#bdbfb4', '#97a860', '#c6c5b8', '#86a3ae'];
+  const S = shared(ctx), G = new Group(), r = rng(303), K = new Mould(), W = new Mould(), earth = new Mould(), paint = ['#c4c4b6', '#bdbfb4', '#97a860', '#c6c5b8', '#86a3ae'];
   for (const b of BEDS) {
     const n = Math.round((b.a1 - b.a0) / 4.5), ring = [...arc(b.r0, b.a0, b.a1, n), ...arc(b.r1, b.a1, b.a0, n)]; earth.poly(ring, 0.13, '#5a4631');
-    // the kerb, block by block, a little out of line
-    for (const [R, s] of [[b.r0, 1], [b.r1, -1]]) for (let i = 0; i < n; i++) { const a = (b.a0 + (b.a1 - b.a0) * (i + 0.5) / n) / 57.2958, L = R * (b.a1 - b.a0) / 57.2958 / n; K.turned(Math.sin(a) * (R + (r() - 0.5) * 0.02), Math.cos(a) * (R + (r() - 0.5) * 0.02), -a, L * 0.985, 0.2, -0.1, (b.plant === 'shrub' ? 0.27 : 0.22) + r() * 0.02, paint[(i * 2 + (s > 0 ? 0 : 1)) % 5]); }
-    for (const a0 of [b.a0, b.a1]) for (let R = b.r0 + 0.35; R < b.r1; R += 0.7) { const a = a0 / 57.2958; K.turned(Math.sin(a) * R, Math.cos(a) * R, -a + Math.PI / 2, 0.68, 0.2, -0.1, b.plant === 'shrub' ? 0.27 : 0.22, paint[Math.round(R * 3) % 5]); }
+    // the kerb, length by length, a little out of line; here and there a tuft in a joint or at its foot
+    const tall = b.plant === 'shrub' ? 0.28 : 0.23, weed = (x, z, q) => { if (r() < 0.55) tuft(W, x + (r() - 0.5) * 0.06, r() < 0.35 ? tall - 0.05 : 0.02, z + (r() - 0.5) * 0.06, q * (0.05 + 0.09 * r()), r); };
+    for (const [R, s] of [[b.r0, 1], [b.r1, -1]]) for (let i = 0; i < n; i++) { const e = (t) => { const a = (b.a0 + (b.a1 - b.a0) * (i + t) / n) / 57.2958; return [Math.sin(a) * R, Math.cos(a) * R]; }, f = (t) => (s > 0 ? e(1 - t) : e(t)), L = R * (b.a1 - b.a0) / 57.2958 / n; stone(K, f, L, { w: 0.2, y1: tall + r() * 0.02, col: paint[(i * 2 + (s > 0 ? 0 : 1)) % 5], r }); const p = e(0), q = e(0.06), o = R + (r() < 0.5 ? 0.11 : -0.11) ; joint(K, p, [q[0] - p[0], q[1] - p[1]], 0.2, -0.1, tall); weed(p[0] / R * o, p[1] / R * o, 1); }
+    for (const [a0, s] of [[b.a0, 1], [b.a1, -1]]) for (let R = b.r0 + 0.08; R < b.r1 - 0.1; R += 0.7) { const a = a0 / 57.2958, e = (t) => [Math.sin(a) * (R + 0.7 * t), Math.cos(a) * (R + 0.7 * t)]; stone(K, (t) => (s > 0 ? e(t) : e(1 - t)), 0.7, { w: 0.2, y1: tall + r() * 0.02, col: paint[Math.round(R * 3) % 5], r }); const p = e(0), d = 0.11 * (r() < 0.5 ? 1 : -1); joint(K, p, [Math.sin(a), Math.cos(a)], 0.2, -0.1, tall); weed(p[0] + Math.cos(a) * d, p[1] - Math.sin(a) * d, 1); }
   }
-  G.add(K.mesh(matt(S, 'bedkerb', { grain: 0.5, size: 0.6, stain: 0.2 }), { name: 'bed-kerbs' }), earth.mesh(matt(S, 'bedearth', { grain: 0.5, size: 0.7 }), { cast: false, name: 'bed-earth' }));
+  G.add(K.mesh(kerbPaint(S, 'bed', 0.55), { name: 'bed-kerbs' }), earth.mesh(matt(S, 'bedearth', { grain: 0.5, size: 0.7 }), { cast: false, name: 'bed-earth' }), W.mesh(weedStuff(S), { cast: false, name: 'joint-weeds' }));
   if (!ctx.slow) { const f = new Forest(S), k = kinds(); f.add({ kinds: k, looks }, places().map((p) => ({ ...p, y: 0.1 })), 9); for (const t of f.sets) for (const L of t.lods) for (const im of L) if (L === t.lods[0]) { im.count = t.mine.length; t.mine.forEach((q, n) => { q.m.toArray(im.instanceMatrix.array, n * 16); im.instanceColor.array.set(q.c, n * 3); }); } G.add(f.group); }
   G.userData.solids = G.children.slice(0, 2); return G;
 }

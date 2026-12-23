@@ -32,7 +32,7 @@ export function build(ctx) {
   B.quad([x1, -0.7, z1], [x1, -0.7, z0], [x1, h, z0], [x1, h, z1], yel).quad([x1, -0.7, z0], [x0, -0.7, z0], [x0, h, z0], [x1, h, z0], yel);
   for (const z of [-76.6, -78.8, -81]) T.box(x1 + 0.001, x1 + 0.05, 2.7, 3.2, z - 0.4, z + 0.4, '#4a5557').box(x1, x1 + 0.09, 2.62, 2.7, z - 0.46, z + 0.46, '#c9c2b0', { bottom: true });
   // the roof's edge: a pale lip, brick above it
-  B.box(x0 - 0.35, x1 + 1.25, h + 0.08, h + 0.62, z0 - 0.2, z1 + 0.22, yel, { top: false }); C.box(x0 - 0.42, x1 + 1.32, h - 0.02, h + 0.09, z0 - 0.27, z1 + 0.29, '#e0cc98').quad([x0 - 0.42, h - 0.02, z0 - 0.27], [x1 + 1.32, h - 0.02, z0 - 0.27], [x1 + 1.32, h - 0.02, z1 + 0.29], [x0 - 0.42, h - 0.02, z1 + 0.29], '#cdc9d8').box(x0 - 0.39, x1 + 1.29, h + 0.62, h + 0.68, z0 - 0.24, z1 + 0.26, '#d5c39a', { bottom: true });
+  B.box(x0 - 0.35, x1 + 0.63, h + 0.08, h + 0.62, z0 - 0.2, z1 + 0.22, yel, { top: false }); C.box(x0 - 0.42, x1 + 0.7, h - 0.02, h + 0.09, z0 - 0.27, z1 + 0.29, '#e0cc98').quad([x0 - 0.42, h - 0.02, z0 - 0.27], [x1 + 0.7, h - 0.02, z0 - 0.27], [x1 + 0.7, h - 0.02, z1 + 0.29], [x0 - 0.42, h - 0.02, z1 + 0.29], '#cdc9d8').box(x0 - 0.39, x1 + 0.67, h + 0.62, h + 0.68, z0 - 0.24, z1 + 0.26, '#d5c39a', { bottom: true });
   const bm = B.mesh(M.brick, { name: 'brick' }), cm = C.mesh(M.stone, { name: 'stone' }), tm = T.mesh(M.trim, { name: 'taps' }), ym = Y.mesh(M.trim, { name: 'steps' }); G.add(bm, cm, tm, ym); S.lamps.push({ x: x0 - 1.6, z: -74.4, r: 6, k: 0.6 });
   G.userData.floors = [ym]; G.userData.solids = [bm, cm, tm]; return G;
 }

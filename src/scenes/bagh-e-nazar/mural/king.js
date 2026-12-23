@@ -1,68 +1,72 @@
-// The painted stone king at the left of the wall (shapur-4 laid flat at 480 px to the metre): seen to the hips, turned to the right, a broad crown of squared
-// battlements, rows of curls behind the ear, a long lock before the breast, short beard, the right arm broken off above the elbow, the hand at the belt, a
-// pleated skirt. Modelled as one body: rounded forms (in that picture's pixels) run into each other, lit from the upper left, and the light laid down in five
-// tones with brushed edges, as the painter did; no outlines. P(px, py) takes the picture's pixels to the canvas.
+// The painted stone king at the left of the wall (shapur-4 at 3024 px, enlarged; coordinates are that enlargement's pixels): seen to the hips, turned a little to
+// the right, a crown of two broken blocks, the left one dark, over a black band; dark hair with rows of drawn curls, a lock of the same before the breast; the right arm
+// broken off above the elbow, its end black; an open coat, the hand and a gathered cloth at the hip, a pleated skirt. Laid down as the painter did: a flat tone
+// for each piece, over it strokes in four or five tones that follow the folds, dark lines where one piece lies on another. P(px, py) takes the
+// picture's pixels (480 to the metre) to the canvas.
+import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
+import { rng } from '../../../tex.js';
+
 export const meta = {
   id: 'bagh-e-nazar/painted-king', name: { fa: 'شاه سنگی نقاشی‌شده', en: 'Painted stone king' }, kind: 'relief', place: 'bagh-e-nazar', made: 'code',
   size: { w: 1.3, d: 0.01, h: 2.2 }, sources: ['places/bagh-e-nazar/NOTES.md#the-painted-wall-laid-flat-23-dec-2026-c-shapur-3-and--4'], budget: { tris: 2 },
 };
-const RAMP = { stone: ['#2b2116', '#5e4b30', '#917749', '#bfa570', '#e2d2a4'], hair: ['#0c0a08', '#1d1711', '#3b3125', '#6d6250', '#b9ae94'], dull: ['#1c150d', '#40321f', '#66522f', '#8b7146', '#b39a68'] };
-// x, y, radius at both ends; how far it stands out; how round (0 flat to 1); its colours
-const FORMS = [
-  [640, 930, 655, 1130, 134, 172, 0, 0.55, 'stone', 'pleat'], [628, 760, 636, 880, 104, 132, 6, 0.6, 'stone', 'fold'], [655, 520, 632, 740, 116, 106, 18, 0.7, 'stone', 'fold'], [735, 540, 752, 670, 84, 62, 32, 0.6, 'stone', 'fold'], [690, 440, 762, 560, 46, 40, 40, 0.7, 'stone', ''],
-  [695, 380, 680, 450, 62, 70, 10, 0.8, 'stone', ''], [545, 418, 428, 500, 66, 72, 52, 0.7, 'stone', 'fold'], [392, 540, 376, 566, 44, 30, 30, 0.4, 'hair', ''],
-  [400, 745, 470, 800, 34, 46, 70, 0.9, 'stone', ''], [480, 800, 590, 870, 52, 48, 78, 0.9, 'stone', ''], [560, 835, 655, 905, 20, 13, 104, 1, 'stone', ''], [548, 862, 640, 930, 20, 13, 106, 1, 'stone', ''], [532, 886, 612, 944, 19, 12, 104, 1, 'stone', ''],
-  [470, 900, 452, 1010, 24, 34, 26, 0.6, 'dull', 'fold'],
-  [560, 260, 560, 350, 92, 100, 20, 0.6, 'hair', ''], [650, 260, 660, 390, 60, 40, 24, 0.6, 'hair', ''], [820, 410, 838, 500, 36, 44, 30, 0.8, 'hair', 'wave'],
-  [748, 282, 768, 372, 68, 46, 56, 0.8, 'stone', ''], [770, 392, 782, 440, 44, 22, 58, 0.8, 'dull', 'curl'], [806, 282, 820, 322, 8, 11, 100, 0.8, 'stone', ''], [704, 340, 706, 356, 15, 12, 78, 0.5, 'stone', ''], [715, 264, 818, 264, 9, 7, 96, 0.6, 'stone', ''],
-  [520, 214, 834, 228, 11, 10, 72, 0.4, 'hair', ''],
+const STONE = ['#4f4026', '#8a7346', '#b59d66', '#d0bb80', '#e8d9a6'], DULL = ['#231b10', '#4b3c24', '#77643e', '#9a8658', '#b7a474'], DARK = ['#0d0b08', '#1d1710', '#3a2d1a', '#5b482a', '#7a6440'], GREY = ['#15130e', '#38341f', '#6d6945', '#97936a', '#bdb98f'];
+// outline; tones; which way the strokes run (degrees, 90 is down); where the light lies on it (x, y); how strongly; strokes
+const PARTS = [
+  { at: [[415, 925], [480, 972], [545, 1030], [560, 1130], [430, 1130], [420, 1000]], c: DARK, a: 88, l: [0.3, -0.5], n: 60 },
+  { at: [[375, 838], [400, 868], [415, 930], [388, 990], [352, 992], [338, 962], [358, 890]], c: GREY, a: 108, l: [-0.7, 0.2], n: 90 },
+  { at: [[520, 898], [600, 868], [688, 866], [700, 940], [712, 1030], [720, 1130], [560, 1130], [545, 1030], [482, 975], [415, 920], [430, 888]], c: STONE, a: 82, l: [0.15, -0.35], n: 260 },
+  { at: [[540, 425], [585, 445], [630, 530], [665, 635], [670, 680], [710, 740], [700, 820], [688, 865], [640, 845], [560, 790], [500, 762], [440, 740], [405, 690], [420, 600], [440, 545], [520, 490]], c: STONE, a: 80, l: [0.55, -0.3], n: 520 },
+  { at: [[408, 690], [420, 600], [440, 545], [492, 512], [482, 600], [468, 690], [470, 752], [440, 740]], c: DARK, a: 92, l: [0.7, 0], n: 110 },
+  { at: [[715, 550], [745, 610], [758, 650], [745, 710], [710, 742], [675, 680], [668, 635], [690, 590]], c: STONE, a: 62, l: [0.1, -0.7], n: 130 },
+  { at: [[590, 420], [612, 410], [660, 470], [690, 520], [716, 550], [682, 610], [668, 635], [640, 560], [602, 480], [580, 445]], c: STONE, a: 58, l: [0.4, -0.6], n: 130 },
+  { at: [[430, 752], [520, 774], [600, 810], [640, 850], [600, 882], [520, 900], [450, 850], [425, 812]], c: STONE, a: 34, l: [0, -0.8], n: 150 },
+  { at: [[375, 690], [400, 700], [446, 755], [432, 800], [440, 826], [410, 834], [370, 800], [348, 765], [365, 735]], c: STONE, a: 118, l: [-0.4, -0.5], n: 110 },
+  { at: [[470, 300], [520, 268], [612, 268], [628, 330], [612, 400], [592, 440], [545, 440], [500, 400], [440, 376], [430, 342]], c: ['#080706', '#0f0d0a', '#16130e', '#1d1912', '#262118'], a: 70, l: [0, 0], n: 60 },
+  { at: [[300, 508], [330, 503], [346, 550], [372, 580], [342, 622], [325, 590], [298, 545]], c: ['#0a0908', '#14120e', '#1c1914', '#3d3a30', '#75715f'], a: 60, l: [-0.8, -0.5], n: 26 },
+  { at: [[430, 380], [470, 375], [515, 410], [536, 440], [520, 490], [440, 560], [380, 596], [350, 560], [330, 510], [340, 480], [380, 420]], c: STONE, a: 128, l: [-0.35, -0.75], n: 260 },
+  { at: [[720, 400], [745, 395], [770, 430], [782, 470], [766, 505], [770, 532], [720, 542], [690, 512], [675, 480], [700, 455]], c: ['#0b0a08', '#14110d', '#211c14', '#342d20', '#4b4230'], a: 70, l: [0, 0], n: 40 },
+  { at: [[630, 285], [690, 275], [735, 275], [752, 300], [741, 330], [739, 355], [726, 385], [716, 400], [712, 430], [690, 460], [668, 476], [640, 455], [612, 415], [608, 370], [620, 320]], c: STONE, a: 76, l: [0.75, -0.55], n: 210, fine: 0.6 },
+  { at: [[612, 392], [650, 400], [672, 390], [712, 402], [712, 430], [690, 460], [668, 476], [640, 455]], c: DULL, a: 74, l: [0.6, -0.2], n: 130, fine: 0.5 },
+  { at: [[470, 186], [500, 175], [515, 150], [555, 126], [600, 114], [640, 118], [655, 160], [665, 195], [682, 212], [600, 242], [490, 252], [464, 215]], c: DARK, a: 40, l: [0.35, 0.2], n: 170 },
+  { at: [[690, 118], [760, 112], [785, 150], [804, 195], [780, 250], [745, 256], [690, 232], [672, 215], [680, 160]], c: STONE, a: 74, l: [0.35, -0.5], n: 170 },
+  { at: [[488, 246], [600, 233], [700, 232], [772, 250], [766, 282], [690, 268], [600, 276], [500, 280]], c: ['#070605', '#0b0a08', '#100e0b', '#16130f', '#1d1913'], a: 6, l: [0, 0], n: 20 },
 ];
-// the crown's battlements: squared blocks with a broken upper edge, their corners in the same pixels; how far each stands out, its colours (shapur-4)
-const BLOCKS = [
-  [[[500, 160], [516, 122], [536, 92], [576, 74], [612, 86], [646, 74], [676, 92], [692, 146], [700, 216], [522, 218], [508, 194]], 66, 'hair'], [[[664, 160], [690, 122], [742, 118], [756, 214], [670, 216]], 44, 'hair'],
-  [[[716, 132], [728, 92], [752, 74], [800, 66], [832, 78], [852, 108], [858, 160], [846, 196], [836, 226], [736, 218], [718, 176]], 78, 'stone'],
+// [points], colour, width: the edges and folds drawn over the pieces
+const D = 'rgba(28,20,10,.66)', B = 'rgba(52,39,20,.5)', L = 'rgba(222,208,160,.34)';
+const LINES = [
+  [[[582, 445], [630, 530], [664, 632], [672, 682], [710, 742]], D, 6], [[[716, 552], [688, 592], [668, 634]], D, 5], [[[590, 462], [636, 545], [660, 610]], L, 5], [[[500, 762], [560, 790], [640, 846], [688, 866]], D, 7], [[[710, 742], [702, 820], [690, 864]], D, 5],
+  [[[536, 442], [522, 490], [440, 560]], D, 7], [[[430, 752], [470, 800], [530, 850], [600, 882]], B, 6], [[[440, 760], [510, 800], [580, 830], [636, 852]], B, 5], [[[438, 800], [480, 850], [520, 896]], D, 7], [[[452, 772], [520, 812], [600, 858]], L, 4], [[[446, 790], [500, 840], [560, 876]], L, 4],
+  [[[430, 888], [482, 972], [545, 1028]], D, 7], [[[385, 705], [380, 760], [402, 812]], B, 5], [[[402, 715], [412, 762], [426, 808]], B, 5], [[[370, 740], [380, 780], [400, 822]], L, 4], [[[372, 860], [362, 920], [356, 980]], B, 5], [[[390, 880], [390, 930], [376, 984]], B, 5],
+  // face: brow running into the nose, eyes, nostril, mouth, cheek, jaw
+  [[[656, 300], [676, 289], [700, 292], [714, 306], [708, 330], [698, 352], [702, 364], [714, 362]], D, 4.5], [[[726, 300], [740, 298], [748, 304]], D, 4], [[[672, 378], [690, 374], [712, 379]], D, 5], [[[680, 389], [698, 391]], B, 4], [[[640, 326], [650, 345], [664, 362]], B, 5], [[[614, 380], [634, 440], [668, 474]], 'rgba(20,15,8,.7)', 7], [[[716, 316], [710, 336], [704, 350]], L, 4], [[[668, 366], [684, 366]], L, 3],
+  // the crown's broken upper edges catch the light; the crack between its blocks
+  [[[556, 124], [570, 134], [580, 142]], 'rgba(236,232,212,.9)', 7], [[[600, 118], [622, 113], [642, 118], [648, 136]], 'rgba(236,232,212,.8)', 6], [[[690, 116], [730, 110], [760, 112]], 'rgba(240,232,196,.8)', 5], [[[655, 160], [664, 196], [682, 212]], '#0b0906', 9], [[[760, 114], [786, 150], [804, 195], [782, 248]], B, 6], [[[590, 239], [612, 234], [628, 233]], 'rgba(206,202,184,.75)', 4],
 ];
-for (const [x, y, s] of [[487, 275, 20], [545, 255, 21], [610, 258, 21], [525, 316, 24], [585, 338, 23], [622, 298, 18], [470, 322, 16], [575, 290, 14], [640, 340, 17], [500, 360, 17], [815, 420, 15], [850, 450, 17], [830, 490, 18], [866, 498, 13]]) FORMS.push([x, y, x, y, s, s, x > 800 ? 62 : 96, 0.55, 'hair', 'ring']);
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-export function king(g, r, P, k) {
-  const soft = (L) => { const n = L.length, m = (i) => P((L[i % n][0] + L[(i + 1) % n][0]) / 2, (L[i % n][1] + L[(i + 1) % n][1]) / 2); g.beginPath(); g.moveTo(...m(0)); for (let i = 1; i <= n; i++) g.quadraticCurveTo(...P(...L[i % n]), ...m(i)); g.closePath(); };
-  // the painter set him off with a soft darkness behind
-  for (const a of [30, 18, 8, 0]) { g.save(); const c = [620, 600]; soft([[455, 120], [560, 40], [870, 40], [890, 160], [850, 260], [895, 440], [860, 560], [880, 680], [830, 780], [860, 1100], [370, 1100], [360, 960], [420, 860], [370, 780], [430, 690], [270, 520], [390, 360], [440, 300]].map(([x, y]) => [x + Math.sign(x - c[0]) * a, y + Math.sign(y - c[1]) * a])); g.fillStyle = 'rgba(12,14,12,.24)'; g.fill(); g.restore(); }
-  const st = 2, W = 330, H = 555, X0 = 255, Y0 = 0, Z = new Float32Array(W * H).fill(-1), T = new Uint8Array(W * H);
-  // the height of the figure at every point: the forms run into each other over some 12 px
-  FORMS.forEach(([ax, ay, bx, by, ra, rb, dz, round, , mark], n) => {
-    const m = Math.max(ra, rb) + 2, dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy || 1;
-    for (let j = Math.max(0, Math.floor((Math.min(ay, by) - m - Y0) / st)); j <= Math.min(H - 1, (Math.max(ay, by) + m - Y0) / st); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - m - X0) / st)); i <= Math.min(W - 1, (Math.max(ax, bx) + m - X0) / st); i++) {
-      const x = X0 + i * st, y = Y0 + j * st, t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l)), R = ra + (rb - ra) * t, d = Math.hypot(x - ax - dx * t, y - ay - dy * t) + 2.5 * Math.sin(x * 0.05 + y * 0.03) * Math.sin(y * 0.06), q = d / R; if (q >= 1) continue;
-      let h = dz + Math.sqrt(1 - q * q) * R * round; if (mark === 'fold') h += 4.5 * Math.sin((x * 0.75 - y * 0.2) * 0.075 + 2 * Math.sin(y * 0.012)) + 1.2 * Math.sin((x - y * 0.3) * 0.14); if (mark === 'pleat') { const f = (x - 640) * (1 - (y - 900) * 0.0011), hem = 1000 + 34 * Math.sin(x * 0.021 + 1) - (x - 640) * 0.22; h += 3.4 * Math.sin(f * 0.13 + 1.6 * Math.sin(f * 0.031 + y * 0.004)) + 1.3 * Math.sin(f * 0.31) + (y < hem ? 9 : 0); } if (mark === 'wave') h += 5 * Math.sin(x * 0.2 + 4 * Math.sin(y * 0.05)); if (mark === 'curl') h += 3.5 * Math.sin(x * 0.42) * Math.sin(y * 0.4); if (mark === 'chip') h += 1.6 * Math.sin(x * 0.05 + 2 * Math.sin(y * 0.03)) * Math.sin(y * 0.06); if (mark === 'ring') h = dz - 34 + Math.sqrt(1 - q * q) * R * 0.75 + 3.2 * Math.sin(Math.atan2(y - ay, x - ax) + q * 7);
-      const o = j * W + i, z = Z[o]; if (z < 0) { Z[o] = h; T[o] = n; } else { const e = Math.max(0, 12 - Math.abs(h - z)) / 12; if (h > z) T[o] = n; Z[o] = Math.max(h, z) + e * e * 3; }
+// skirt and body folds: many long strokes from top to foot
+for (let i = 0; i < 15; i++) { const n = (s) => { const q = Math.sin(i * 12.99 + s * 78.2) * 43758.5; return q - Math.floor(q) - 0.5; }, x = 440 + i * 18 + n(1) * 13, t = Math.max(882, 905 - i * 2 + (i < 5 ? 12 * (i - 1) : 30)) + n(2) * 36, e = 1128 - (n(3) > 0.15 ? 90 * n(4) + 50 : 0), y = (s) => t + (e - t) * s; LINES.push([[[x, t], [x + 5 + 12 * n(5), y(0.33)], [x + 12 + 12 * n(6), y(0.66)], [x + 20 + 14 * n(7), e]], i % 3 ? B : D, 5 + 9 * (n(8) + 0.5)]); if (n(9) > -0.1) LINES.push([[[x + 11, y(0.1)], [x + 17 + 8 * n(5), y(0.4)], [x + 27 + 10 * n(7), y(0.8)]], L, 4 + 5 * (n(10) + 0.5)]); }
+for (let i = 0; i < 6; i++) LINES.push([[[486 + i * 27, 530 + 14 * Math.sin(i * 2)], [494 + i * 25, 640], [512 + i * 27, 742 + i * 13]], i % 2 ? 'rgba(74,58,32,.38)' : 'rgba(96,78,46,.3)', 9]);
+const CURLS = [[478, 312, 17], [530, 292, 19], [582, 296, 18], [503, 348, 20], [551, 366, 18], [455, 356, 12], [577, 332, 14], [527, 322, 11], [598, 366, 9], [722, 430, 11], [752, 448, 12], [728, 470, 12], [757, 486, 11], [712, 500, 12], [744, 514, 11]];
+export function king(g, r, P0, k) {
+  const P = (x, y) => P0(1.02 * x + 55.4, 0.98 * y - 15.8), trace = (A) => { const n = A.length, m = (i) => P((A[i % n][0] * 0.5 + A[(i + 1) % n][0] * 0.5), (A[i % n][1] + A[(i + 1) % n][1]) / 2); g.beginPath(); g.moveTo(...m(0)); for (let i = 1; i <= n; i++) { const a = A[i % n], q = 0.45, u = A[(i + n - 1) % n], v = A[(i + 1) % n]; g.lineTo(...P(a[0] + (u[0] - a[0]) * q * 0.4, a[1] + (u[1] - a[1]) * q * 0.4)); g.quadraticCurveTo(...P(...a), ...P(a[0] + (v[0] - a[0]) * q * 0.4, a[1] + (v[1] - a[1]) * q * 0.4)); } g.closePath(); };
+  const wobble = (A, w, col) => { g.strokeStyle = col; g.lineCap = g.lineJoin = 'round'; for (let pass = 0; pass < 2; pass++) { g.lineWidth = w * k * (pass ? 0.55 : 1); g.beginPath(); g.moveTo(...P(A[0][0] + (r() - 0.5) * 2, A[0][1])); if (A.length < 3) g.lineTo(...P(...A[1])); else { for (let i = 1; i < A.length - 1; i++) { const e = i === A.length - 2 ? A[i + 1] : [(A[i][0] + A[i + 1][0]) / 2, (A[i][1] + A[i + 1][1]) / 2]; g.quadraticCurveTo(...P(A[i][0] + (r() - 0.5) * 3, A[i][1] + (r() - 0.5) * 3), ...P(...e)); } } g.stroke(); } };
+  // the dark edge that sets him off from sky and shrubs: narrow and firm, brushed, not a glow
+  g.lineJoin = 'round'; for (const p of PARTS) { trace(p.at); g.strokeStyle = 'rgba(8,16,20,.55)'; g.lineWidth = 24 * k; g.stroke(); trace(p.at); g.strokeStyle = '#0b1114'; g.lineWidth = 9 * k; g.stroke(); }
+  for (const p of PARTS) {
+    const xs = p.at.map((q) => q[0]), ys = p.at.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), f = p.fine || 1; g.save(); trace(p.at); g.fillStyle = p.c[2]; g.fill(); g.clip();
+    for (let i = 0; i < p.n * 1.5; i++) {
+      const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0), u = (x - x0) / (x1 - x0) * 2 - 1, v = (y - y0) / (y1 - y0) * 2 - 1, patch = 0.42 * Math.sin(x * 0.047 + 2.1 * Math.sin(y * 0.021)) * Math.sin(y * 0.034 + 1.3 * Math.sin(x * 0.03)), t = 2.05 + 1.15 * (u * p.l[0] + v * p.l[1]) + 2.1 * patch + (r() - 0.5) * 1.2, c = p.c[Math.max(0, Math.min(4, Math.round(t)))], a = (p.a + (r() - 0.5) * 26 + 10 * Math.sin(y * 0.02)) / 57.3, l = (20 + 46 * r()) * f, w = (5 + 9 * r()) * f;
+      g.strokeStyle = c; g.globalAlpha = 0.34 + 0.4 * r(); g.lineCap = 'round'; g.lineWidth = w * k; const e = [x + Math.cos(a) * l, y + Math.sin(a) * l], m = [(x + e[0]) / 2 + (r() - 0.5) * 9, (y + e[1]) / 2 + (r() - 0.5) * 9]; g.beginPath(); g.moveTo(...P(x, y)); g.quadraticCurveTo(...P(...m), ...P(...e)); g.stroke();
     }
-  });
-  BLOCKS.forEach(([L, dz], n) => {
-    const xs = L.map((p) => p[0]), ys = L.map((p) => p[1]);
-    for (let j = (Math.min(...ys) - Y0) / st | 0; j <= (Math.max(...ys) - Y0) / st; j++) for (let i = (Math.min(...xs) - X0) / st | 0; i <= (Math.max(...xs) - X0) / st; i++) {
-      const x = X0 + i * st, y = Y0 + j * st; let d = 99, inn = false; for (let a = 0, b = L.length - 1; a < L.length; b = a++) { const [ax, ay] = L[a], [bx, by] = L[b], ux = bx - ax, uy = by - ay, t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy))); d = Math.min(d, Math.hypot(x - ax - ux * t, y - ay - uy * t)); if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inn = !inn; }
-      if (!inn) continue; const o = j * W + i, h = dz + Math.min(d, 11) * 1.1 - (x - xs[0]) * 0.05 + 2.4 * Math.sin(x * 0.043 + 2 * Math.sin(y * 0.037)) * Math.sin(y * 0.05 + 1) + 0.9 * Math.sin(x * 0.11 + 3 * Math.sin(y * 0.06)) * Math.sin(y * 0.13 + x * 0.03); if (h > Z[o]) { Z[o] = h; T[o] = FORMS.length + n; }
-    }
-  });
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'), im = q.createImageData(W, H), D = im.data, R = Object.fromEntries(Object.entries(RAMP).map(([n, v]) => [n, v.map(rgb)])), at = (i, j, z) => { const v = i < 0 || j < 0 || i >= W || j >= H ? -1 : Z[j * W + i]; return v < 0 ? z - 9 : v; };
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const o = j * W + i, z = Z[o]; if (z < 0) continue; const gx = (at(i + 1, j, z) - at(i - 1, j, z)) / (2 * st), gy = (at(i, j + 1, z) - at(i, j - 1, z)) / (2 * st), l = 1 / Math.hypot(gx, gy, 1), x = X0 + i * st, y = Y0 + j * st;
-    // what stands higher to the upper left throws its shade here
-    let s = 0; for (const e of [5, 10, 18, 28]) { const v = at(i - e * 0.75 | 0, j - e * 0.62 | 0, -99); if (v > -99) s = Math.max(s, (v - z - e * st * 0.75) / 40); }
-    // weathered stone: dark runs down the body, scraped pale places, small pits
-    const run = T[o] < 16 ? 0.5 + 0.5 * Math.sin(x * 0.043 + 2.6 * Math.sin(y * 0.011 + x * 0.02) + 1.3 * Math.sin(y * 0.027)) * Math.sin(x * 0.12 + 2.4 * Math.sin(y * 0.021 + 1)) : 0.4, wear = T[o] < 16 ? -0.34 * Math.max(0, run - 0.58) / 0.42 + 0.1 * Math.max(0, Math.sin(x * 0.06 + y * 0.045 + 2 * Math.sin(y * 0.03))) * Math.max(0, Math.sin(y * 0.071 - x * 0.03)) - (r() < 0.012 ? 0.2 : 0) + 0.09 * (r() - 0.5) : 0;
-    const brush = wear + 0.05 * Math.sin(x * 0.19 + y * 0.31 + 3 * Math.sin(x * 0.043 - y * 0.061)) * Math.sin(y * 0.083 + x * 0.21) + 0.05 * (r() - 0.5), v = Math.max(0, (gx * 0.56 + gy * 0.6 + 0.58) * l) * 1.02 - Math.min(0.45, Math.max(0, s)) + 0.16 + brush, u = Math.min(3.999, Math.max(0, v * 4)), a = Math.floor(u), f = Math.min(1, Math.max(0, (u - a - 0.3) / 0.4)), K = R[FORMS[T[o]]?.[8] || BLOCKS[T[o] - FORMS.length][2]];
-    for (let n = 0; n < 3; n++) D[o * 4 + n] = K[a][n] + (K[a + 1][n] - K[a][n]) * f; D[o * 4 + 3] = 255;
+    // each piece is round: its rim goes dark by broad soft strokes, the side to the light is dragged over with the palest tone
+    for (const [w, a] of [[64, 0.16], [40, 0.2], [20, 0.26]]) { g.globalAlpha = a; g.lineJoin = 'round'; trace(p.at); g.strokeStyle = p.c[0]; g.lineWidth = w * k * f; g.stroke(); }
+    { const cx = (x0 + x1) / 2 + p.l[0] * (x1 - x0) * 0.24, cy = (y0 + y1) / 2 + p.l[1] * (y1 - y0) * 0.24; for (let i = 0; i < p.n * 0.5; i++) { const q = Math.sqrt(-Math.log(1 - r() * 0.98)) * 0.3, t = r() * 6.283, x = cx + Math.cos(t) * q * (x1 - x0) * 0.6, y = cy + Math.sin(t) * q * (y1 - y0) * 0.8, a = (p.a + (r() - 0.5) * 30) / 57.3, l = (14 + 34 * r()) * f; g.globalAlpha = 0.16 + 0.34 * r(); g.strokeStyle = p.c[r() < 0.6 ? 4 : 3]; g.lineWidth = (2.5 + 6 * r()) * k * f; g.beginPath(); g.moveTo(...P(x, y)); g.lineTo(...P(x + Math.cos(a) * l, y + Math.sin(a) * l)); g.stroke(); } }
+    // the edge turned from the light, and a little dry paint dragged over the weave of the render
+    g.globalAlpha = 0.45; trace(p.at); g.strokeStyle = p.c[0]; g.lineWidth = 9 * k * f; g.stroke(); for (let i = 0; i < p.n; i++) { g.globalAlpha = 0.25 * r(); g.fillStyle = r() < 0.5 ? p.c[4] : p.c[0]; const [X, Y] = P(x0 + r() * (x1 - x0), y0 + r() * (y1 - y0)); g.fillRect(X, Y, (3 + 6 * r()) * k, 2.5 * k); } g.restore();
   }
-  q.putImageData(im, 0, 0); const [x0, y0] = P(X0, Y0), [x1, y1] = P(X0 + W * st, Y0 + H * st); g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, x0, y0, x1 - x0, y1 - y0); g.restore();
-  // brow, eyes, moustache, mouth: a few soft strokes over the modelled face
-  const line = (L, col, w) => { g.strokeStyle = col; g.lineWidth = w * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...P(...L[0])); for (let i = 1; i < L.length - 1; i++) g.quadraticCurveTo(...P(...L[i]), ...P((L[i][0] + L[i + 1][0]) / 2, (L[i][1] + L[i + 1][1]) / 2)); g.lineTo(...P(...L[L.length - 1])); g.stroke(); };
-  for (const [x, y, w] of [[752, 288, 13], [802, 290, 7]]) { g.fillStyle = 'rgba(66,50,30,.55)'; g.beginPath(); g.ellipse(...P(x, y), w * 1.25 * k, 11 * k, 0.05, 0, 7); g.fill(); g.fillStyle = '#c9b98c'; g.beginPath(); g.ellipse(...P(x, y + 1), w * k, 6.5 * k, 0.05, 0, 7); g.fill(); g.fillStyle = '#2a1f14'; g.beginPath(); g.arc(...P(x + 3, y), 5 * k, 0, 7); g.fill(); }
-  // the coat's edges crossing the breast, its hem over the skirt, the shade under the crown and beside the arm
-  line([[640, 420], [700, 500], [775, 590], [800, 660]], 'rgba(52,38,22,.55)', 7); line([[668, 415], [735, 490], [800, 560]], 'rgba(238,224,184,.35)', 6); line([[584, 772], [680, 846], [796, 905]], 'rgba(34,25,14,.75)', 11); line([[538, 520], [528, 640], [546, 790]], 'rgba(28,20,12,.5)', 22); line([[690, 238], [760, 246], [830, 243]], 'rgba(20,14,9,.7)', 13);
-  line([[728, 273], [752, 264], [776, 274]], 'rgba(58,42,25,.8)', 6); line([[794, 273], [806, 269], [814, 276]], 'rgba(58,42,25,.8)', 5); line([[738, 352], [770, 343], [786, 350], [800, 345], [810, 354]], 'rgba(70,53,32,.7)', 7); line([[766, 366], [794, 367]], 'rgba(96,60,44,.7)', 4);
+  g.globalAlpha = 1; for (const [x, y, a, b] of [[681, 309, 19, 11], [739, 313, 9, 9]]) { g.fillStyle = 'rgba(60,46,24,.85)'; g.beginPath(); g.ellipse(...P(x, y), a * k, b * k, 0.08, 0, 7); g.fill(); g.fillStyle = 'rgba(178,158,104,.9)'; g.beginPath(); g.ellipse(...P(x + 1, y + 1), a * 0.62 * k, b * 0.42 * k, 0.08, 0, 7); g.fill(); g.fillStyle = '#1a130a'; g.beginPath(); g.ellipse(...P(x + 2, y), 4.6 * k, 4.4 * k, 0, 0, 7); g.fill(); }
+  for (const [A, c, w] of LINES) wobble(A, w, c);
+  // the curls: each a spiral in one turn and a half of the brush
+  CURLS.forEach(([x, y, s], n) => { const a0 = n * 2.1, d = n % 2 ? 1 : -1; for (const [c, w, o] of [['#0b0a08', 9, 0], [n % 3 ? '#a9a68a' : '#c3c0a4', 4.6, 0]]) { g.strokeStyle = c; g.lineWidth = w * k; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 26; i++) { const t = i / 26, a = a0 + d * t * 9.2, q = s * (1 - 0.86 * t) + o; g[i ? 'lineTo' : 'moveTo'](...P(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.95)); } g.stroke(); } });
 }
-import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { rng } from '../../../tex.js';
-export function build() { const c = document.createElement('canvas'); c.width = 620; c.height = 1120; const g = c.getContext('2d'); g.fillStyle = '#156da9'; g.fillRect(0, 0, 620, 1120); king(g, rng(3), (x, y) => [x - 270, y], 1); return new Mesh(new PlaneGeometry(1.29, 2.33), new MeshBasicMaterial({ map: new CanvasTexture(c) })); }
+export function build() { const c = document.createElement('canvas'); c.width = 620; c.height = 1120; const g = c.getContext('2d'); g.fillStyle = '#4487b4'; g.fillRect(0, 0, 620, 1120); king(g, rng(3), (x, y) => [x - 300, y], 1); return new Mesh(new PlaneGeometry(1.29, 2.33), new MeshBasicMaterial({ map: new CanvasTexture(c) })); }

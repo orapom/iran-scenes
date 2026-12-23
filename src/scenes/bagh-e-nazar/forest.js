@@ -3,20 +3,23 @@
 // jumps; beside the eye real twigs take the pictures' place (foliage/near.js). Their shadows come from a second set, filled from the trees near the eye
 // whether seen or not, and drawn only into the shadow map. 850 trees cost some forty draw calls.
 import { BufferGeometry, Color, Frustum, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshLambertMaterial, Object3D, Quaternion, Sphere, Vector3, DoubleSide } from 'three';
-import { bark } from './tex.js';
+import { palmBark } from './tex.js';
+import { barkOf } from './barks.js';
 import { dress, matt } from './context.js';
 import { rng } from '../../tex.js';
 import { cardMaterials } from './foliage/card.js';
 import { Near } from './foliage/near.js';
 
-const barks = new Map(), barkOf = (k) => { if (!barks.has(k)) barks.set(k, bark(k)); return barks.get(k); };
+let fibres = null;
+// the foot of a trunk stands in its own shade and has earth splashed on it; higher up blots of grey and brown, so that no two trunks look alike
+const FOOT = '{ float n = texture2D(uNoise, vWp.xz * 0.9 + vWp.y * vec2(0.31, 0.17)).r, n2 = texture2D(uNoise, vWp.xz * 0.21).g; diffuseColor.rgb *= (0.74 + 0.52 * n) * (0.9 + 0.2 * n2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.155, 0.11), 0.6 * smoothstep(0.18, -0.2, vWp.y + (n - 0.5) * 0.5)); }';
 export function materials(S, k) {
   const { leaf, bark: b, sway = 0.05, flutter = 0.008 } = k, key = `${b}-${leaf.gloss}-${leaf.through}-${leaf.under}-${sway}-${leaf.cut}-${leaf.near}`; S.treeMats ||= new Map(); if (S.treeMats.has(key)) return S.treeMats.get(key);
-  const M = {
+  const B = b === 'palm' || !S.renderer ? { colour: (fibres ||= palmBark()) } : barkOf(S.renderer, b), M = {
     leaf: dress(S, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }), { key: 'leaf-' + key, leaf: { ...leaf, cut: 0 }, sway, flutter, lamp: 0.9 }),
     fill: dress(S, new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }), { key: 'fill-' + key + (leaf.cut ?? 0.5), leaf: { ...leaf, cut: leaf.cut ?? 0.5 }, sway, flutter: 0, lamp: 0.9 }),
-    woodFar: dress(S, new MeshLambertMaterial({ map: barkOf(b), vertexColors: true }), { key: 'wood-far-' + key, sway, map: 'diffuseColor.rgb *= 0.55 + 0.45 * smoothstep(-0.2, 1.2, vWp.y);' }),
-    wood: dress(S, new MeshLambertMaterial({ map: barkOf(b), bumpMap: barkOf(b), bumpScale: b === 'palm' ? 1 : 3.2, vertexColors: true }), { key: 'wood-' + key, sway, map: 'diffuseColor.rgb *= 0.55 + 0.45 * smoothstep(-0.2, 1.2, vWp.y);' }),
+    woodFar: dress(S, new MeshLambertMaterial({ map: B.colour, vertexColors: true }), { key: 'wood-far-' + key, sway, map: FOOT }),
+    wood: dress(S, new MeshLambertMaterial({ map: B.colour, vertexColors: true, ...(b === 'palm' ? { bumpMap: B.colour, bumpScale: 1 } : { normalMap: B.relief }) }), { key: 'wood-' + key, sway, map: FOOT }),
     fruit: matt(S, 'fruit-' + key, { grain: 0.14, size: 0.05, sway, map: 'diffuseColor.rgb *= (0.5 + 0.5 * smoothstep(-0.8, 0.6, vNormal.y)) * (0.72 + 0.28 * abs(vNormal.z)) * (1.0 + 2.2 * uNight * uPale); if (uFruit < 1.0) diffuseColor.rgb = mix(vec3(0.09, 0.16, 0.03), diffuseColor.rgb, uFruit);', head: 'uniform float uFruit;', uniforms: { uFruit: S.fruit ||= { value: 1 } } }),
     bloom: matt(S, 'bloom-' + key, { grain: 0, sway, lamp: 1 }, { side: DoubleSide }),
   };

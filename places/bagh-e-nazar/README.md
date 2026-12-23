@@ -29,7 +29,7 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 |---|---|---|
 | plan | `layout.js`, `plan-trees.js`, `today-trees.js`, `streets.js` | paths, pools, buildings; some 900 trees read from the crowns in the aerial, those by the building and the statue's pool from photos; the pool's corner has a frame of its own (`CORNER`); OpenStreetMap streets |
 | trees | `orange.js`, `bakraei.js`, `cypress.js`, `pine.js`, `eucalyptus.js`, `broadleaf.js`, `palm.js`, `bough.js`, `pomegranate.js` | each species' own shape: where its boughs stand, how its twigs point, its stems, its tones; 2-5 forms a species (oranges: usual, taller, lower, and a dense dark one at the left of the opening view, and a thin one that stands only away from the avenues; long single shoots), 4 levels of detail; drawn by `forest.js` (nearest first; from the ground a tree wholly behind five nearer crowns is left out; where two levels meet each gives a share of its twigs), placed by `planting.js`; plot crowns widened until they nearly touch, as in the aerial |
-| leaves and wood of the trees | `foliage/` | `twigs.js`, `blade.js`: sixteen twigs and small boughs modelled leaf by leaf; `atlas.js`: these drawn by the graphics card at the opening, from the side and from the tip, into two pictures of 2048 x 1024 (colour and outline; facing, openness, light let through), no photo; `card.js`: twigs as cards that turn about their axis to the eye and give way to an end-on card, soft-edged by coverage; `crown.js`: twigs set over the boughs' masses, sky between them; `near.js`: within about 3.5 m the real twigs in the cards' place; `limbs.js`: branches grown from the stems to the boughs, with relief near by; `shade.js`: sun, light from behind, sky's shine, moon, lamps, wind |
+| leaves and wood of the trees | `foliage/` | `twigs.js`, `blade.js`: sixteen twigs and small boughs modelled leaf by leaf; `atlas.js`: these drawn by the graphics card at the opening, from the side and from the tip, into two pictures of 2048 x 1024 (colour and outline; facing, openness, light let through), no photo; `card.js`: twigs as cards that turn about their axis to the eye and give way to an end-on card, soft-edged by coverage; `crown.js`: twigs set over the boughs' masses, sky between them; `near.js`: within about 3.5 m the real twigs in the cards' place; `limbs.js`: branches grown from the stems to the boughs, with relief near by; barks in `barks.js`: drawn by the graphics card at the opening, colour and relief for each kind (pine plates, lengthwise cracks, smooth lichened orange stems, old orange, cypress, eucalyptus); `shade.js`: sun, light from behind, sky's shine, moon, lamps, wind |
 | season | `forest.js` | from the sky's date: orange fruit November to mid-March, green August to October, blossom from 18 March to the end of April |
 | ground, grass, litter | `ground.js`, `turf.js`, `grass.js`, `contact.js` | orange-brown earth and dry grass in the west and a pale strip inside the north-west wall (`DRY`, `STRIP` in `layout.js`); bare earth in the south corner, in the yard on the south-east and round the ring beds; in 1891 short thin grass, clumps of broad-leaved weeds, trodden earth and leaves; a sward drawn once blade by blade, worn earth under some trees from a map (`context.js`, `bareMap`) that the blades follow too; long blades in three rings (to 8, 17 and 26 m, only on the side you look to), fallen leaves; today's lawns 0.26 m, the beds before the building 0.36 m under the paths; soft contact shade under the animals of 1891 |
 | paving | `paving.js` | three slab patterns: fans of 0.4 m slabs, a quarter circle on each, pink edge rows; strapwork and moulded squares of 0.5 m; wet and green patches and dirty joints by the pool; standing water first in joints and grooves |
@@ -38,9 +38,10 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 | painted wall | `mural.js`, `mural/paint.js`, `mural/stones.js`, `mural/house.js`, `mural/king.js` | the wall laid flat with the solved camera of shapur-4, its picture drawn anew at 290 px to the metre in the first seconds after the opening; the bank of fitted flat stones, each the ground nearest its seed; frame of rough render |
 | relief on the black panel | `relief.js`, `sculpt/relief.py` | outlines traced from the flat picture, rounded bodies and drawn folds 2-8 cm deep on a height field, turned into a mesh, two levels, with its own light and shade computed as a picture that also stains the stone |
 | loading of the sculpted meshes | `sculpted.js`, `sculpt/pack.py`, `sculpt/look.py` | int16 positions in a module, fetched on their own; `look.py` draws a quick picture of one |
-| beds, lamps, benches, bins | `beds.js`, `flowers.js`, `rose.js`, `lamps.js`, `lamps-plan.js`, `furniture.js` | thickets of lantana and zinnias on stems of uneven height, planted to the kerb (four levels of detail), roses on tall canes and dark shrubs; globes, lanterns, the mast |
+| beds, lamps, benches, bins | `beds.js`, `flowers.js`, `rose.js`, `lamps.js`, `lamps-plan.js`, `furniture.js` | thickets of lantana and zinnias on stems of uneven height, planted to the kerb (four levels of detail), roses on tall canes and dark shrubs; globes, lanterns, the lamp with two arms at the crossing, the mast |
 | service building | `building.js`, `service/`: `blocks.js`, `walling.js` (walls with openings, barred windows), `wash.js`, `entry.js`, `room.js`, `fittings.js`, `materials.js` | its four blocks on the plan solved from two photos and the aerial (NOTES.md, "Service building"); one door leads into a room, **which is a guess** |
 | openings to the street, path's edge | `street-fronts.js`, `bank.js`, `cat.js` | kerbs and posts; the cut bank with its litter; a cat, one smooth body made when someone comes near |
+| kerbs, coping | `kerbstone.js`, `weeds.js` | blocks with rounded, chipped arrises, open joints with earth and tufts, not quite in line, paint gone in flakes down to older coats and concrete; used by the pool, the beds and the tree beds |
 | tree beds | `planter.js` | ring kerbs round three old trees, weeds, seats, two families' rugs |
 | playground | `playground.js`, `play/tower.js`, `play/small.js` | rubber tiles; two towers with slides and a bridge, placed and coloured by the aerial; swings, seesaw, spring animals |
 | walls, what lies behind them | `walls.js`, `neighbours.js` | yards, huts, shed, tank, houses (two of them inside the garden's straight line on the south-east), cars, wheel marks within 40 m, piece by piece from the aerial |
@@ -87,6 +88,36 @@ mansion is unknown, so only a shallow dark depth lies behind its openings, and n
 - No night photo; no measured plan.
 
 ## Frame time
+**After the last mending (slide, spouts), before publishing (23 December 2026), 2560×1600, GPU ms, least of the frames, turn about with the live version (live → now).** Other programs were using the graphics card; each view was run two to three times, the quietest run of each side is given. Two runs of the same side agree within 0.5 only for opening view, avenue, beds (now), statue and 1891; the others are the least seen.
+
+| View | live → now |
+|---|---|
+| opening view, day | 5.16 → 5.20 |
+| avenue, day | 5.29 → 5.28 |
+| beds, day | 5.93 → 6.70 (in one and the same run 6.87 → 6.70) |
+| statue, day | 4.13 → 4.51 |
+| path before the building, day | 5.74 → 5.63 |
+| 1891, day | 5.22 → 5.37 |
+| print's view, day | 4.67 → 4.90 |
+| opening view, night | 6.22 → 5.38 |
+| 1891, night | 5.20 → 5.23 |
+
+**Round of bark, kerbs and king (23 December 2026), 2560×1600, GPU ms, the least of the frames, turn about with the version before (before → now).** Several other programs were using the graphics card, so single runs differ by a factor of two and the pairs prove no small difference; each run is given.
+
+| View | Before → now, each run | Triangles before → now |
+|---|---|---|
+| Set view, day | 6.83 → 12.57, 9.97 → 5.36 | 1.19 → 1.28 M |
+| Set view, night | 11.12 → 8.65, 20.08 → 8.78, 5.29 → 7.38 | 1.17 → 1.27 M |
+| Set view, 1891, day | 6.22 → 6.60, 10.59 → 9.39, 6.31 → 6.16 | 0.95 → 0.95 M |
+| Set view, 1891, night | 6.34 → 6.87, 10.88 → 7.50, 6.20 → 8.42 | 0.94 → 0.95 M |
+| Where the print was taken, 1891 | 6.41 → 6.10, 9.80 → 7.88 | 1.17 → 1.14 M |
+| Inside the street gate | 14.15 → 8.34, 14.02 → 8.27, 24.62 → 13.79 | 1.06 → 1.10 M |
+| Statue's pool | 8.30 → 15.32, 6.44 → 7.36, 6.25 → 11.47 | 0.79 → 0.82 M |
+| North-western path | 6.59 → 15.28, 6.87 → 6.25, 11.40 → 2.90 | 0.90 → 0.96 M |
+
+Opening the page (least of seven, before → now): today 1.97 → 2.11 s, 1891 0.99 → 0.98 s; the scene's own work 1.17 → 1.28 s and 0.62 → 0.64 s, on the same busy machine. To be measured again when it is quiet.
+
+**The round before, on a less busy machine:**
 2560×1600, 23 December 2026, GPU ms, the least of some hundred frames, measured turn about with the version before this round (before → now). The machine was busy: each pair is good to about half a millisecond. After the last mending, against the live version (live → now): opening view 4.88 → 4.97, avenue 4.76 → 5.02, statue 3.47 → 3.86, 1891 5.65 → 5.74.
 
 | View | Before | Now |

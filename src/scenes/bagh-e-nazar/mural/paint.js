@@ -22,7 +22,8 @@ const MOUTHS = [[0.6, 1.08, 0.23, 0.23, 'arch'], [-0.55, 1.18, 0.12, 0.14, 'arch
 const mouth = (x, y, m = 0.02) => MOUTHS.some(([a, b, w, h]) => Math.abs(x - a) < w + m && y > b - m && y < b + h + m) || (Math.abs(x + 5.02) < 0.225 && y > 0.8 && y < 1.525);
 const low = (x) => (x < -7.4 ? 0.92 : x > -4.78 && x < -4.02 ? 0.655 : 0.8), PINK = [[176, 148, 140], [150, 122, 116]], PALE = [[214, 210, 194], [150, 142, 122]], DUN = [[164, 148, 132], [96, 80, 70]];
 // how long the stones are (shapur-4 and -3)
-const length = (x, y) => (x > -1.4 ? 0.092 + 0.02 * (y < 1.2) : x > -4.4 ? 0.098 + 0.016 * Math.sin(x * 3) : x > -5.6 ? 0.084 : x > -6.8 ? 0.076 : 0.062);
+// and uneven: every so often a stone a third larger or smaller than its neighbours
+const length = (x, y) => (1 + 0.3 * Math.sin(x * 41 + 9 * Math.sin(y * 27)) * Math.sin(y * 47 - 7 * Math.sin(x * 19))) * (x > -1.4 ? 0.092 + 0.02 * (y < 1.2) : x > -4.4 ? 0.098 + 0.016 * Math.sin(x * 3) : x > -5.6 ? 0.084 : x > -6.8 ? 0.076 : 0.062);
 function* bank(shared) {
   if (shared.L) return shared.L; const L = yield* lay(rng(77), [-8.35, 1.35, 0.64, 2.2], (x, y) => y < lerpLine(BANK, x) - 0.03 && y > low(x) && !mouth(x, y), length, (x) => (x > -1.4 ? 1.5 : 1.22), (x, y) => (x > -1.1 && y < 1.08 + 0.05 * Math.sin(x * 4)) || (y < 0.82 && x < -4));
   for (const p of L) if (p.y < 0.83 && p.x > -4.8 && p.x < -4) { p.hue = PINK; p.plain = true; } return shared.L = L;   // a strip of pinkish flat stones under the bank
@@ -34,8 +35,8 @@ function* half(g, W, H, at, seed, shared) {
   const line = (L, c, w) => { g.strokeStyle = c; g.lineWidth = w * K; g.lineCap = g.lineJoin = 'round'; g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); };
   const dab = (x, y, w, h, a, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(X(x), Y(y), w * K, h * K, a, 0, 7); g.fill(); }, pick = (L) => L[Math.floor(r() * L.length)];
   // the blue, washed unevenly with a broad brush: level strokes, runs, thin places, a line where two days' work meet
-  g.fillStyle = '#156da9'; g.fillRect(-2, -2, W + 4, H + 4);
-  for (let i = 0; i < 520; i++) { const x = r() * W, y = r() * H * 0.8, l = 60 + r() * 420; g.fillStyle = pick(['rgba(10,84,140,.10)', 'rgba(52,146,200,.09)', 'rgba(8,66,112,.10)', 'rgba(90,168,208,.06)']); g.fillRect(x - l / 2, y, l, 6 + r() * 26); }
+  g.fillStyle = '#4487b4'; g.fillRect(-2, -2, W + 4, H + 4);
+  for (let i = 0; i < 520; i++) { const x = r() * W, y = r() * H * 0.8, l = 60 + r() * 420; g.fillStyle = pick(['rgba(24,98,150,.10)', 'rgba(84,156,198,.10)', 'rgba(22,84,130,.09)', 'rgba(124,178,206,.08)']); g.fillRect(x - l / 2, y, l, 6 + r() * 26); }
   for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H * 0.25; const q = g.createLinearGradient(0, y, 0, y + 260); q.addColorStop(0, 'rgba(6,48,80,.20)'); q.addColorStop(1, 'rgba(6,48,80,0)'); g.fillStyle = q; g.fillRect(x, y, 3 + r() * 14, 260); }
   for (let i = 0; i < 60; i++) { g.fillStyle = r() < 0.5 ? 'rgba(20,28,34,.5)' : 'rgba(196,206,204,.4)'; g.fillRect(r() * W, r() * H * 0.6, 2 + r() * 7, 2 + r() * 4); } line([[-6, 2.52], [-5.2, 2.44], [-4.3, 2.5]], 'rgba(10,60,98,.5)', 0.012); yield;
   // a hill: its body, short strokes that follow its fall, lighter towards its edge
@@ -45,7 +46,11 @@ function* half(g, W, H, at, seed, shared) {
   const ochre = ['#d9b777', '#a67b42', '#8a6233', '#c49c5c', '#6f4d28'], pale = ['#dfe8e2', '#8fb3b2', '#b9cdc8', '#6d9496', '#c9d5cd', '#a3b9ae', '#e6e4d2'];
   yield* hill([[-16.2, 1.7], [-15.4, 2.02], [-14.8, 1.88], [-13.73, 2.0], [-12.83, 2.23], [-12.5, 2.3], [-12, 2.13], [-11.47, 1.97], [-11.07, 2.07], [-10.73, 1.9], [-10.33, 2.0], [-9.93, 1.9], [-9.3, 1.62], [-8.9, 1.6], [-8.25, 1.82], [-7.6, 2.0], [-7.2, 2.0], [-6.7, 1.9], [-6.2, 1.72], [-5.6, 1.72], [-5.1, 1.66]], 1.1, '#a98250', ochre, 520, (x) => 0.9 + 0.5 * Math.sin(x * 5));
   // boulders on the crest, behind the statue; the hill covers their feet
-  if (on(-3.1, -1.6)) for (const [x, y, a, b, w] of [[-2.94, 2.33, 0.1, 0.16, 0.2], [-2.0, 2.36, 0.11, 0.2, -0.2], [-1.83, 2.29, 0.06, 0.14, 0], [-1.72, 2.28, 0.05, 0.13, 0.1]]) { dab(x, y, a, b, w, '#3b362f'); dab(x - 0.012, y + 0.012, a * 0.86, b * 0.88, w, '#a39c8b'); dab(x - 0.03, y + 0.05, a * 0.4, b * 0.5, w, '#cfc8b4'); }
+  if (on(-3.1, -1.6)) for (const [x, y, w, h, q] of [[-2.94, 2.33, 0.12, 0.17, 1], [-2.0, 2.37, 0.13, 0.21, 2], [-1.82, 2.3, 0.07, 0.14, 3], [-1.71, 2.28, 0.06, 0.13, 4]]) {
+    // broken blocks: a crooked outline of eight corners, its faces in four tones that meet in edges, strokes over them
+    const R = Array.from({ length: 8 }, (_, i) => { const a = i * 0.785 + 0.35 * Math.sin(i * 5.1 + q * 2), m = 0.82 + 0.24 * Math.sin(i * 3.7 + q * 1.9); return [x + Math.cos(a) * w * m, y + Math.sin(a) * h * m]; }), M = [x - w * 0.2 + 0.02 * Math.sin(q), y + h * 0.25], N = [x + w * 0.3, y - h * 0.2]; poly(R.map(([a, b]) => [x + (a - x) * 1.1, y + (b - y) * 1.07]), '#2b2823');
+    const F = [[R[0], R[1], M, N, '#8d8674'], [R[1], R[2], R[3], M, '#d3cbb5'], [R[3], R[4], M, M, '#bdb49d'], [R[4], R[5], N, M, '#a0977f'], [R[5], R[6], N, N, '#6f6757'], [R[6], R[7], R[0], N, '#564f42']]; for (const [a, b, c, d, t] of F) poly([a, b, c, d], t); for (const [a, b, c, d, t] of F) for (let i = 0; i < 9; i++) { const u = r(), v = r(), px = (a[0] * (1 - u) + b[0] * u) * v + (c[0] * u + d[0] * (1 - u)) * (1 - v), py = (a[1] * (1 - u) + b[1] * u) * v + (c[1] * u + d[1] * (1 - u)) * (1 - v); line([[px, py], [px + (M[0] - px) * 0.25, py + (M[1] - py) * 0.25]], pick(['rgba(238,232,212,.35)', 'rgba(60,54,44,.35)', t]), 0.008); } line([R[1], M, N], 'rgba(240,235,216,.5)', 0.006); line([R[4], M], 'rgba(50,45,36,.6)', 0.006); line([N, R[6]], 'rgba(30,27,22,.6)', 0.007);
+  }
   yield* hill(HILL, 0.95, '#a9c1bd', pale, 900, (x) => 0.3 * Math.sin(x * 3)); yield* hill([[3.2, 0.95], [3.53, 1.02], [3.85, 1.22], [4.2, 1.45], [4.7, 1.63], [5.3, 1.7]], 0.9, '#b3c2be', pale, 900, () => 0.5); yield;
   // plains: pale earth on the left, the yellow-green one at the right
   poly([[-16.2, 1.52], [-13, 1.5], [-10.6, 1.56], [-9.6, 1.62], [-9, 1.4], [-9.2, 0.9], [-16.2, 0.9]], '#b59b72'); for (let i = 0; i < 260; i++) { const x = -16 + r() * 7, y = 1.05 + r() * 0.48; if (on(x, x)) line([[x, y], [x + 0.1 + r() * 0.3, y + (r() - 0.5) * 0.05]], pick(['rgba(222,204,164,.4)', 'rgba(112,84,52,.35)', 'rgba(158,128,86,.4)']), 0.012); }
@@ -96,7 +101,7 @@ function* half(g, W, H, at, seed, shared) {
 }
 // the two halves as textures; `steps` draws them a little at a time (call next() until done)
 export function painting(scale = 1) {
-  const shared = {}, mid = -5.45, H = Math.round(TOP * K), parts = [[S0, mid, 270], [mid, S1, 271]].map(([a, b, seed]) => { const [c, g] = cv(Math.round((b - a) * K * scale), Math.round(H * scale), '#156da9'); g.scale(scale, scale); return { a, b, g, map: done(c), run: half(g, (b - a) * K, H, a, seed, shared) }; });
+  const shared = {}, mid = -5.45, H = Math.round(TOP * K), parts = [[S0, mid, 270], [mid, S1, 271]].map(([a, b, seed]) => { const [c, g] = cv(Math.round((b - a) * K * scale), Math.round(H * scale), '#2f79ae'); g.scale(scale, scale); return { a, b, g, map: done(c), run: half(g, (b - a) * K, H, a, seed, shared) }; });
   return { parts, *steps() { for (const p of parts) { for (const _ of p.run) yield; p.map.needsUpdate = true; yield; } } };
 }
 export function build() { const p = painting(); for (const _ of p.steps()); const m = new Mesh(new PlaneGeometry(p.parts[1].b - p.parts[1].a, TOP), new MeshBasicMaterial({ map: p.parts[1].map })); m.position.y = TOP / 2; return m; }

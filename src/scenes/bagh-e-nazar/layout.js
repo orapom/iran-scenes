@@ -30,7 +30,7 @@ export const PATHS = [
   { id: 'building-path', line: [[-62, -71], [72.6, -71]], w: 4, pat: 'fan' },
   { id: 'corner-path', line: [[63, -75.6], [99.4, -77.2]], w: 6.4, pat: 'square' },
   { id: 'south-path', line: [[40, -71], [40, 35.4]], w: 3.2, pat: 'fan' },
-  { id: 'north-path', line: [[-60, -71], [-58, 53]], w: 3.2, pat: 'fan' },
+  { id: 'north-path', line: [[-60, -71], [-58, 53]], w: 3.6, pat: 'fan' },
   { id: 'pool-walk-south', line: [[10, 0], [40, -1]], w: 3.2, pat: 'fan' },
   { id: 'pool-walk-north', line: [[-12, 0], [-59, -1]], w: 3.2, pat: 'fan' },
   { id: 'play-path', line: [[6, 92], [16.6, 95.8]], w: 4.6, pat: 'square' },

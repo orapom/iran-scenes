@@ -18,9 +18,11 @@ export function grow(stems, ends, r, { gnarl = 0.12, tip = 0.006, power = 2.35, 
     const l = best.p.distanceTo(e), steps = Math.max(2, Math.min(7, Math.round(l / 0.28))), a = best.p.clone().addScaledVector(best.dir, l * 0.42), b = e.clone().addScaledVector(d.subVectors(e, best.p).normalize(), -l * 0.3).add(new Vector3(0, -l * 0.06, 0)); let prev = best, last = best.p;
     for (let i = 1; i <= steps; i++) { const t = i / steps, u = 1 - t, p = new Vector3().addScaledVector(best.p, u * u * u).addScaledVector(a, 3 * u * u * t).addScaledVector(b, 3 * u * t * t).addScaledVector(e, t * t * t); if (i < steps) p.add(new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(gnarl * Math.min(0.6, l) * 0.8)); prev = push(p, prev, p.clone().sub(last).normalize()); last = p; }
   }
+  // a stem that carries nothing on beyond its last branch ends there: no thick stub
+  for (let i = N.length - 1; i >= 0; i--) { const n = N[i]; if (n.stem && n.parent && !n.kids.length) { n.parent.kids.splice(n.parent.kids.indexOf(n), 1); N.splice(i, 1); } }
   for (let i = N.length - 1; i >= 0; i--) { const n = N[i]; if (!n.kids.length) n.r = tip; else n.r = Math.pow(n.kids.reduce((s, k) => s + Math.pow(k.r, power), 0), 1 / power) + 0.0004; }
   // the stems keep their measured thickness, and what they carry follows it
-  const top = Math.max(...N.filter((n) => n.stem && n.open).map((n) => n.r)), want = stems[0].r[stems[0].r.length - 1], k = want / top; for (const n of N) n.r = n.stem ? Math.max(n.min, 0) : Math.max(tip * 0.7, n.r * Math.min(k, 2.3)); return N;
+  const top = Math.max(1e-3, ...N.filter((n) => n.stem && n.open).map((n) => n.r)), want = stems[0].r[stems[0].r.length - 1], k = want / top; for (const n of N) n.r = n.stem ? Math.max(n.min, 0) : Math.max(tip * 0.7, n.r * Math.min(k, 2.3)); return N;
 }
 // chains of nodes along the thickest child, as tubes. least: branches thinner than this are left out; relief: 0..1; tint(p, r): shade of the wood
 export function wood(N, { sides = 8, least = 0, relief = 1, skip = 1, ribs = 3, tint = null, seed = 1, flare = 1, knobs = 0 } = {}) {
@@ -36,7 +38,7 @@ const smooth = (L, k) => { if (k < 2) return L; const o = [], v = L.map((n) => n
 // knobs: where limbs were cut, bosses stand out of an old trunk, so many to the metre
 function tube(W, L, sides, relief, ribs, tint, seed, flare, knobs) {
   const at = (i, k) => { const q = Math.sin(seed * 12.9 + W.p.length * 0.37 + i * 78.2 + k * 37.7) * 43758.5; return q - Math.floor(q); }, long = L.reduce((s, n, i) => s + (i ? n.p.distanceTo(L[i - 1].p) : 0), 0), K = Array.from({ length: Math.round(knobs * long) }, (_, i) => [at(i, 0) * 6.283, at(i, 1) * long, 0.035 + 0.045 * at(i, 2), 0.16 + 0.22 * at(i, 3)]);
-  const b = W.p.length / 3, turns = Math.max(1, Math.round(L[0].r * 7)); let l = 0; X.set(1, 0, 0);
+  const b = W.p.length / 3, turns = Math.max(1, Math.round(L[Math.min(1, L.length - 1)].r * 12.6)); let l = 0; X.set(1, 0, 0);
   L.forEach((n, j) => {
     T.subVectors(L[Math.min(L.length - 1, j + 1)].p, L[Math.max(0, j - 1)].p).normalize(); X.addScaledVector(T, -X.dot(T)); if (X.lengthSq() < 1e-4) X.set(0, 0, 1).addScaledVector(T, -T.z); X.normalize(); Z.crossVectors(X, T); if (j) l += n.p.distanceTo(L[j - 1].p);
     const near = K.filter((k) => Math.abs(l - k[1]) < k[2] * 2.5), big = relief * Math.min(1, n.r / 0.05), foot = Math.exp(-Math.max(0, n.p.y + 0.1) / 0.16) * (n.r > 0.035 ? flare : 0), R = (a) => n.r * (1 + big * (0.1 * Math.sin(a * ribs + l * 2.1 + seed) + 0.07 * Math.sin(a * (ribs + 2) - l * 3.7 + seed * 2) + 0.05 * Math.sin(a + l * 9 + seed)) + foot * (0.35 + 0.28 * Math.sin(a * (ribs + 1) + seed)) + near.reduce((s, [b, y, w, h]) => { const e = Math.atan2(Math.sin(a - b), Math.cos(a - b)) * n.r, q = (e * e + (l - y) ** 2) / (w * w); return q < 6 ? s + h * Math.exp(-q) : s; }, 0));

@@ -141,3 +141,17 @@ DONE
 12:51 mended after the blind review: near leaves, statue's water and rocks, left orange of the opening view, stems' foot, ring beds, shrubs of 1891; least GPU ms live/now: set 4.88/4.97, avenue 4.76/5.02, statue 3.47/3.86, 1891 5.65/5.74; change of state, phone, console good; copied to pub11 again
 Trick: the opening camera looks towards +z, so the left of the picture is +x: check the side before changing one tree
 DONE
+
+13:05 round 12 started: read the task, methods, notes, review, log
+13:18 barks drawn anew on the graphics card (barks.js: colour and relief, 1 mm to the point), limbs kept out of the building wall, kerbs in rounded chipped lengths with peeled paint (kerbstone.js), weeds (weeds.js), coping of the pool in several blues on one side, bare on the other as in commons-30; next the canopy
+13:19 photo data from Commons: commons-18, -19, -42 to -45 taken 14:48:20-30 from one place, between the cross avenue (14:46) and the lawn of commons-20 (14:51): the north-western path; planted after them (leaning locust, pines, palm); strips of bare soil along the rows; king painted anew, boulders, blue, stones: to be seen; next 1891
+13:24 king with rounded pieces and softer folds, paler blue; cobbles with own outlines and relief, ditch between crumbled banks, second piece of the jar, finer grey pomegranates, single shoots bent; part 7 written; to be seen
+13:30 notes written; cobbles once more (sunk, frayed edge), jar turned
+13:32 README, CHANGELOG drafted; last looks at lamp, wall step, nights; then times
+13:36 all spots seen, day and night, both states; lamp turned, king lighter; next times, phone, plan, change of state
+13:46 last pictures good; times disturbed by other sessions, to be repeated
+14:14 times taken three times over, still disturbed (README); texts done; copied to pub12
+15:07 round 13 started (step 0 first): read the task, methods, notes, review, mansion report
+15:12 place checked against both aerials: avenue's middle in the 1956 view reads 5 m too far north-west in the report's fit (star pool square at v -5, avenue's end at v 4 where today's line gives 10); tied to pool and avenue the door lies at x 9.5, z 139.5; the 1956 avenue changes from closed dark crowns to a pale path at u -93, just where the print's camera then stands (z 90.5) under its oranges. House, grove, path, beasts move together by (-35.5, +25.5)
+15:17 step 0: slide and runs mended and seen, times being taken; snapshot of the step in ../step0; round 13: layout moved, wall builder written (mansion/wall.js), next plan, front, roof, inside
+- 15:30 R13: new mansion (front, sides, back, wings, roof), rooms, entrance house and map written; first pictures good; timings of step 0 being repeated.

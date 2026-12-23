@@ -359,3 +359,31 @@ Statue's pool, brightness against the blue wall: water in shapur-1 2.2 to 2.5, s
 ## Poles and wires of the side street (23 Dec 2026, C)
 From bearings in shapur-1, along the near pavement: (110.5, -67) 11.5 m with a lamp's arm, (110.6, -62) and (111.5, -51.3) 9 m, wires sagging between, thick cables lower down. Distances good to 3 m; the farther poles each way are guesses (D).
 Buff block (shapur-3, 63 px to the metre), from its left end: a metal duct at 15.1 to 16.05 m, from 0.6 above the parapet to 2.1 below; loose cables from 16.45, 16.65 and 16.9, 5.4 to 8 m long; a pale one slanting from 16.9 to 16.1; a small aerial; its right side clad in pale ribbed sheet.
+
+## Bark (23 Dec 2026, C)
+Read from commons-02, -20, -45 and kitlv-81839: cracks run up the stem, 1 to 2 cm apart on broadleaved trees, wavering, broken off after 10 to 30 cm; pines have plates of 3 to 8 cm between dark furrows; oranges are nearly smooth, dark grey-brown, with pale lichen; the old oranges of 1891 the same but cracked lengthwise and scarred. Drawn in `barks.js`, one tile 0.5 m round the stem by 1 m up, with its own relief. Exact widths are read by eye against the stem's thickness (± a third).
+
+## Kerbs and coping (23 Dec 2026, C)
+| What | Value | From |
+|---|---|---|
+| Pool coping, sunlit, south-east side | 98 170 206 | commons-30 |
+| The same, north-west side: hardly any paint left | 231 229 213 | commons-30 |
+| Tip of the star | 139 184 204 | commons-30 |
+| Front tiles; paving beside them in the sun | 228 231 227; 231 223 207 | commons-30 |
+| Inner walls of the pool | bare concrete | commons-30 |
+| Ends of the plaza's beds | big lumpy blocks, older white, green and blue coats | commons-28 |
+| Tree beds | yellow inner ring, blue outer; a joint about 3 cm open; leafy clumps along both kerbs | spring-00 |
+Built with arrises rounded 2 to 3 cm, joints of 1 to 2 cm with earth and weeds, blocks up to 1 cm out of line, paint gone on some 15 to 25 % (set by eye).
+
+## Where the closed crowns are (23 Dec 2026)
+The Commons photos carry no position, but their times: 14:46 for commons-02, -16, -40, -41 (avenue and cross avenue); 14:48:20 to :30 for commons-18, -19, -42 to -45; 14:50:47 to 14:51:11 for commons-46 to -51 and -20. The group of 14:48 therefore lies on the walk between the cross avenue's north-western end and the lawn of commons-20: the north-western path (`north-path`), seen towards the street from about (-58.5, 25), the walk with the bench on the right being `pool-walk-north` (C for the group, B/C for the path).
+Solved for a lens of 14 mm (f 690 px at 1280 px, eye 1.05 m): path nine slabs of 0.4 m, so 3.6 m wide (3.2 before); slim trunk 7.2 m ahead, 2.25 m left; the leaning tree 11 m ahead, 3.9 m right, forking high, one limb over the path, pods on the ground under it; a dark broad tree 6.6 m ahead, 6 m right; a lantern 14.5 m ahead, 2.7 m right; pines on the left beyond the side walk. The main avenue (commons-02, -28) and the cross avenue (commons-41) show an open strip of sky and stay so. Where ammi-31 was taken is not known; it shows a leaning tree of the same kind.
+
+## The painted king, read again (23 Dec 2026; C, shapur-4 at 3024 px)
+Outline and pieces read off the enlarged photo: 0.54 as wide as high. Dark left and pale right part of the crown, a black band under them, some fifteen pale curls, bare shoulder, coat open to the belt, sash to the left, pleated skirt. Three to four tones in every piece, darkest at its rim; round the whole a narrow dark brush line, not a glow.
+
+## The lamp with two arms (23 Dec 2026; C, commons-23)
+From a low eye (about 0.55 m, by the bench of 0.45 m): a grey pole of about 3.7 m, near its top two short arms, flat oval heads, 1.7 m across them. The brief places it at the crossing of the avenues; the corner is a guess (D).
+
+## The avenue of 1891, close to (23 Dec 2026; C, kitlv-81839)
+Cobbles worn flat, of uneven outline, 8 to 20 cm, about half of each sunk in pale earth, whole patches covered; the edge runs out into the earth. The furrow is 5 to 9 cm deep between crumbled banks (its depth D). A pale curved piece of a great jar lies some 12 m before the photographer, 5 m to the left. The photographer stood just before the crossing; a second piece near the scene's own viewpoint is added after it (D). The pomegranates of kitlv-81838 are grey and finely branched and reach the sills of the upper windows: at 25 to 40 m that is 3.5 to 4.3 m.
