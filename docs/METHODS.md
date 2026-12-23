@@ -87,6 +87,9 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 ## Small lessons from the scenes
 - **Cloudy dark blotches on a tiled wall by day** (23 Dec 2026, Alaeddin Hossein shrine): thin brass, such as lamp chains, merged into one mesh smears in the
   shadow map. Leave that mesh out of the shadow pass (`castShadow = false`); nobody misses the shadow of a chain.
+- **Try a dead source again, and look for the place's own website first** (Alaeddin Hossein shrine): it was noted once as "does not answer"; a day later it answered, with 2343 pictures.
+  Many such sites run on WordPress: `/wp-json/wp/v2/media?per_page=100&page=1` lists every picture, `/posts` every text. Go slowly, previews first; a file name without `-scaled` is often the
+  original size.
 - **Two weak photos make one good one** (Alaeddin Hossein shrine): lay both flat, bring one over the other by small shifts (matching a patch every 0.5 m, a smooth field through the shifts) and
   average them: noise and glare differ, the letters agree. A band at 130 pixels a metre became legible in 10 minutes. For reading and drawing only; never shipped.
 - **Brighten a photo's dark recess two- to threefold before judging it** (Alaeddin Hossein shrine): an iwan's tiers, a gallery's tile and a porch bracket were legible in photos held since
