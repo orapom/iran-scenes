@@ -14,7 +14,7 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [1152, 418];   // half bricks round, courses up the curve
-const T = [94, 148, 134], O = [204, 155, 66], W = [228, 220, 194], N = [70, 63, 88], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
+const T = [74, 152, 148], O = [208, 162, 84], W = [240, 236, 220], N = [62, 62, 98], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 

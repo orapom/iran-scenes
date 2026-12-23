@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 12, eighth step: the greeting on the roof after the original, a dome that keeps its colours from afar
+- **Reviewed by:** a blind reading of the greeting (all ten words, no wrong one; the closed ring it found under the kaf is so on the photo), the orchestrator (second step, points 1 to 3); all standing checks run anew: hidden lists, culling 16 px at worst, 77 of 77 jumps, flood fill clean.
+- **Greeting:** the red letters followed round their edges on c2015-minaret at full size; no font any more.
+- **Dome and shafts from afar:** a picture seen small mixes its colours to one grey. Now the parts are drawn asunder again there, so white, turquoise and ochre stay apart, as on bl07; the glazes a little whiter and bluer.
+- **Paving** with darker joints; **clock tower** with stronger streaks of rain.
+- **Measured** at load 6 (chip least, ms): opening view 5.5 by day and 5.9 by night, square 7.0, iwan 7.4, front from near 6.2, mirrored hall 7.0, tomb 6.1, east court 5.3, phone 4.3.
+- **Left:** square, iwan and mirrored hall stand 1 to 1.4 ms over the aim of 6; the greeting's letters are flat.
+
 ## 2026-12-23: pass 12, seventh step: nine names proven, mirrors that mirror, the zarih's metal
 - **Reviewed by:** the orchestrator (gate for sacred texts; zarih beside bl12), a second blind reading of the final drawings (`reviews/2026-12-23-pass12-read-back-names.md`), the scores after pass 11 (points 1 and 7).
 - **Names:** «الله», «محمد», «فاطمه», «محمد بن علی» twice, «علی بن الحسین», «علی بن موسی», «یا منور القلوب» and «یا ستار», drawn anew letter by letter, spelt by the machine, read back without a fault. The rest keeps the shared hand.

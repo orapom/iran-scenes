@@ -21,7 +21,7 @@ export function pavingSheet(px = 1024, metres = 9) {
   for (let j = 0; j < px; j++) { const my = (j + 0.5) / px * metres; while (r < rows.length - 1 && my >= rows[r].y + rows[r].h) r++; const W = rows[r], ly = my - W.y; let c = 0; for (let i = 0; i < px; i++) {
     const mx = ((i + 0.5) / px * metres + W.off) % metres; if (mx < W.L[c].x || mx >= W.L[c].x + W.L[c].w) c = W.L.findIndex((q) => mx >= q.x && mx < q.x + q.w); const q = W.L[c], lx = mx - q.x, jd = Math.min(lx, q.w - lx, ly, W.h - ly), u = i / px, v = j / px;
     const cl = fbm(nA, u * 24 + q.s, v * 24, 2), fi = nB(u * 96, v * 96), wear = fbm(nA, u * 5, v * 5, 2), a = Math.abs(Math.sin((mx * Math.cos(q.a) + my * Math.sin(q.a)) * 5 + q.s + cl * 5)), vein = a < 0.08 ? 1 - a / 0.08 : 0, pit = Math.max(0, nB(u * 192 + 7, v * 192 + 3) - 0.68);
-    const L = q.v * (0.965 + (cl - 0.5) * 0.2 - vein * 0.016 + (fi - 0.5) * 0.045 - pit * 0.2 - Math.max(0, wear - 0.5) * 0.55), m = Math.min(1, Math.max(0, jd * 100 / 0.9)), e = 0.72 + 0.28 * m, k = (j * px + i) * 4;
+    const L = q.v * (0.965 + (cl - 0.5) * 0.2 - vein * 0.016 + (fi - 0.5) * 0.045 - pit * 0.2 - Math.max(0, wear - 0.5) * 0.55), m = Math.min(1, Math.max(0, jd * 100 / 1.15)), e = 0.55 + 0.45 * m, k = (j * px + i) * 4;
     for (let z = 0; z < 3; z++) d[k + z] = Math.min(255, q.t[z] * L * e); d[k + 3] = Math.min(1, 0.1 + q.g * q.g * 0.34 + (1 - m) * 0.4 + wear * 0.26) * 255;   // some slabs are worn to a polish, their neighbours are not (mh-16)
     H[j * px + i] = m * 0.32 + (fi - 0.5) * 0.05 - pit * 0.2; } }
   return { map: dataTex(d, px, px, true), normalMap: dataTex(normalBytes(H, px, px, 1.0), px), metres };
