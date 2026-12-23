@@ -21,7 +21,7 @@ export function shrubs() {
 }
 let T = null;
 function blades() { if (T) return T; const N = 128, D = new Uint8Array(N * N * 4); for (let k = 0; k < N * N; k++) { D[k * 4] = 140; D[k * 4 + 1] = 140; D[k * 4 + 2] = 100; }
-  for (let b = 0; b < 46; b++) { const x0 = 40 + hash(b, 1, 6) * 48, x1 = 6 + hash(b, 2, 6) * 116, h = 50 + hash(b, 3, 6) * 74, w = 1.6 + hash(b, 4, 6) * 1.8, v = 140 + hash(b, 5, 6) * 100, dry = hash(b, 6, 6) < 0.3; for (let y = 0; y < h; y++) { const t = y / h, c = x0 + (x1 - x0) * t ** 1.7, r = w * (1 - t) + 0.5; for (let x = Math.ceil(c - r); x <= c + r; x++) if (x >= 0 && x < N) { const k = (y * N + x) * 4, q = 0.6 + 0.4 * t; D[k] = v * q * (dry ? 1.05 : 0.72); D[k + 1] = v * q * (dry ? 0.92 : 0.92); D[k + 2] = v * q * (dry ? 0.6 : 0.42); D[k + 3] = 255; } } }
+  for (let b = 0; b < 70; b++) { const x0 = 40 + hash(b, 1, 6) * 48, x1 = 6 + hash(b, 2, 6) * 116, h = 50 + hash(b, 3, 6) * 74, w = 0.9 + hash(b, 4, 6) * 1.1, v = 140 + hash(b, 5, 6) * 100, dry = hash(b, 6, 6) < 0.3; for (let y = 0; y < h; y++) { const t = y / h, c = x0 + (x1 - x0) * t ** 1.7, r = w * (1 - t) + 0.5; for (let x = Math.ceil(c - r); x <= c + r; x++) if (x >= 0 && x < N) { const k = (y * N + x) * 4, q = 0.6 + 0.4 * t; D[k] = v * q * (dry ? 1.02 : 0.74); D[k + 1] = v * q * (dry ? 0.90 : 0.78); D[k + 2] = v * q * (dry ? 0.66 : 0.52); D[k + 3] = 255; } } }
   T = new DataTexture(D, N, N); T.colorSpace = SRGBColorSpace; T.generateMipmaps = true; T.minFilter = LinearMipmapLinearFilter; T.magFilter = LinearFilter; T.needsUpdate = true; return T; }
 /** how likely a weed is at a spot */
 function weedAt(x, z) {
@@ -34,6 +34,7 @@ export function build(env, feet = []) {
   env = standalone(env, 'today'); const G = new Group(), CAP = 4200, R = 35, cell = 12, grid = new Map(); G.name = 'weeds';
   const put = (x, z, s) => { const k = Math.floor(x / cell) + ',' + Math.floor(z / cell); let q = grid.get(k); if (!q) grid.set(k, q = []); q.push([x, z, s]); };
   for (let k = 0; k < 80000; k++) { const x = -150 + hash(k, 1, 55) * 350, z = -62 + hash(k, 2, 55) * 275; if (hash(Math.floor(x / 5), Math.floor(z / 5), 57) * 0.55 + hash(Math.floor(x / 1.7), Math.floor(z / 1.7), 56) * 0.45 + hash(k, 3, 55) * 0.3 < weedAt(x, z) * 1.1) put(x, z, 0.10 + hash(k, 4, 55) ** 2.5 * 0.34); }
+  for (let k = 0; k < 26000; k++) { const x = 200 + hash(k, 1, 65) * 225, z = 60 + hash(k, 2, 65) * 185; if (hash(Math.floor(x / 5), Math.floor(z / 5), 57) * 0.6 + hash(k, 3, 65) * 0.4 < 0.4) put(x, z, 0.09 + hash(k, 4, 65) ** 2.5 * 0.28); }
   feet.forEach(([a, b, c, e], w) => { const P = 2 * (c - a + e - b), n = Math.round(P * 0.9); for (let k = 0; k < n; k++) { let t = hash(k, w, 58) * P; const o = 0.05 + hash(k, w, 59) * 0.35; let x, z; if (t < c - a) { x = a + t; z = b - o; } else if ((t -= c - a) < e - b) { x = c + o; z = b + t; } else if ((t -= e - b) < c - a) { x = a + t; z = e + o; } else { x = a - o; z = b + t - (c - a); } put(x, z, 0.14 + hash(k, w, 60) ** 2 * 0.4); } });
   // two plants: a tuft of dry grass and thistle on crossed cards, and the mallow that lies in round-leaved mats (refs c010, c025)
   const tuft = [], mat = []; for (let q = 0; q < 3; q++) { const a = q * 1.047, c = Math.cos(a) * 0.6, s = Math.sin(a) * 0.6; tuft.push([-c, -0.04, -s, c, -0.04, s, c, 1, s, -c, 1, -s]); }

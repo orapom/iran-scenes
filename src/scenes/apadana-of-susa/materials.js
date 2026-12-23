@@ -25,11 +25,11 @@ export const TEX = {
   brick: () => once('brick', () => bricks(1024, 512, 8, 16, 41, [206, 180, 156], 24)),
   // square baked paving bricks, 36 cm
   paving: () => once('paving', () => { const N = 1024, n = 8, a = noise(N, 8, 5, 51), b = noise(N, 128, 2, 52), S = N / n;
-    return maps(N, N, (k, x, y) => { const i = Math.floor(x / S), j = Math.floor(y / S), u = x % S, v = y % S, e = Math.min(u, v, S - 1 - u, S - 1 - v), w = 1.5 + a[k] * 3, m = Math.min(1, Math.max(0, (e - w) / 3)), q = (hash(i, j, 5) - 0.5) * 34, t = (a[k] - 0.5) * 46 + (b[k] - 0.5) * 22 + q;
+    return maps(N, N, (k, x, y) => { const i = Math.floor(x / S), j = Math.floor(y / S), u = x % S, v = y % S, e = Math.min(u, v, S - 1 - u, S - 1 - v), w = 1.5 + a[k] * 3, m = Math.min(1, Math.max(0, (e - w) / 3)), q = (hash(i, j, 5) - 0.5) * 15, t = (a[k] - 0.5) * 46 + (b[k] - 0.5) * 22 + q;
       return [(192 + t) * m + 138 * (1 - m), (158 + t * 0.95) * m + 118 * (1 - m), (120 + t * 0.85) * m + 94 * (1 - m), m * 4 + a[k] * 5 + hash(i, j, 9) * 1.2 + b[k], 0.9 - m * 0.12]; }, 0.8); }),
   // the grey-white limestone of the columns: warm crust, dark veins, tooled face (refs c038, c044, c131)
   limestone: () => once('limestone', () => { const N = 512, a = noise(N, 5, 6, 61), b = noise(N, 100, 3, 62), c = noise(N, 7, 5, 63), p = dots(N, 500, 1, 4, 64);
-    return maps(N, N, (k) => { const v = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (a[k] > 0.56 ? 0.7 : 0.08), t = (a[k] - 0.5) * 52 + (b[k] - 0.5) * 18 - v * 46 - p.H[k] * 12; return [208 + t, 200 + t, 182 + t * 0.97, a[k] * 5 + b[k] * 2 - v * 2.4 - p.H[k] * 2, 0.82]; }, 0.7); }),
+    return maps(N, N, (k) => { const v = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (a[k] > 0.60 ? 0.6 : 0.03), t = (a[k] - 0.5) * 52 + (b[k] - 0.5) * 18 - v * 22 - p.H[k] * 12; return [208 + t, 200 + t, 182 + t * 0.97, a[k] * 5 + b[k] * 2 - v * 2.4 - p.H[k] * 2, 0.82]; }, 0.7); }),
   // fine plaster, whitewashed or polished: nearly plain
   plaster: () => once('plaster', () => { const N = 512, a = noise(N, 4, 6, 71), b = noise(N, 80, 3, 72);
     return maps(N, N, (k) => { const t = (a[k] - 0.5) * 34 + (b[k] - 0.5) * 12; return [226 + t, 220 + t, 206 + t, a[k] * 7 + b[k] * 1.5, 0.86]; }, 0.6); }),

@@ -38,6 +38,7 @@ Each fact with its source ("WH file": the World Heritage nomination file, SOURCE
 | Fact | Value | Source |
 |---|---|---|
 | Size | 246 × 155 m, 110 rooms | WH file |
+| Bell bases of the porticoes | long hanging leaves with a rounded rim, a pointed dart in the upper end of each, a row of small tongues above, a plain foot; wide hollow flutes with sharp edges on the shaft; losses filled with grey-brown mortar | c121 |
 | Floors | red polished plaster; courts paved with brick 36 × 36 × 8 and 50 × 50 × 10 cm | WH file |
 | Wall bricks | 33 × 33 × 11 cm | WH file |
 

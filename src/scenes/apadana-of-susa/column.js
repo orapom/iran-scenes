@@ -9,7 +9,7 @@ export const meta = { id: 'apadana-of-susa/column', name: { fa: 'ستون آپا
 export const TOP = 20.58, CAP_Y = TOP - 2.1 - CAP_H;
 const flute = (n, d) => (a) => 1 - d * (1 - Math.abs(Math.cos(a * n / 2)) ** 0.7);
 export function squareBase(g) { g.taper(-1.5, 0, -1.5, 1.5, 0.42, 1.5, 0.02); g.taper(-1.2, 0.42, -1.2, 1.2, 0.95, 1.2, 0.02); g.lathe(0, 0, [[0.98, 0.95], [1.05, 1.02], [1.07, 1.12], [1.02, 1.23], [0.9, 1.3], [0.84, 1.34], [0.80, 1.4]], 36); }
-/** the drooping lotus bell with its three tiers of leaves and palmettes (sculpt/bell.py), a torus and the first ring of the shaft; lod 0 to 2 */
+/** the drooping lotus bell with its hanging leaves and the row of tongues (sculpt/bell.py), a torus and the first ring of the shaft; lod 0 to 2 */
 export function bellBase(g, lod = 0, top = true) {
   g.taper(-1.45, 0, -1.45, 1.45, 0.24, 1.45, 0.02);
   if (lod > 1) { const t = g.t; g.tint(t[0] * 0.90, t[1] * 0.90, t[2] * 0.89); g.lathe(0, 0, [[1.18, 0.24], [1.22, 0.34], [1.19, 0.6], [1.12, 0.95]], 24); g.tint(...t); g.lathe(0, 0, [[1.12, 0.95], [1.05, 1.2], [0.98, 1.42]], 24); } else bellInto(g, lod);

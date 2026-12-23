@@ -4,7 +4,7 @@
 - **Province / country:** Khuzestan, Iran
 - **Scene:** `src/scenes/apadana-of-susa.js`, parts in `src/scenes/apadana-of-susa/`
 - **Live:** https://orapom.github.io/iran-scenes/apadana-of-susa/
-- **State:** built, eighth pass (both eras, walkable)
+- **State:** built, ninth pass (both eras, walkable)
 
 ## What it is
 Susa was lived in from about 4200 BC and was a capital of Elam; Darius I made it a royal seat of the Persian empire and
@@ -44,7 +44,8 @@ the portico, the corner tower and the way to the residence. The scene opens at 0
 | carpets, couches, braziers | `furniture.js`, `lamps.js` | code |
 | citadel, Royal City, hamlets, palms | `city.js`, `houses.js`, `trees.js` | code; each house its own plan |
 | layout of the Royal City; its east gate and keep | `cityplan.js`, `citygate.js` | code; places from the general plan, forms inferred |
-| Royal City excavation, small remains | `dig.js`, `land.js` | traced from the satellite view |
+| Royal City excavation, small remains | `dig.js`, `digwalls.js`, `land.js` | plan traced from the satellite view; heights and rubble inferred |
+| tall growth in the sunk courts | `thistles.js` | code, refs c014, c052; which plant stands where is inferred |
 | today's stumps, bases, shelters, boardwalk | `stumps.js`, `remains.js`, `stone.js` | code, from photos |
 | castle, museum, shrine of Daniel, town | `castle.js`, `town.js` | footprints from OpenStreetMap |
 | scarps, heaps, furrows, earth colours | `relief.js` | traced from the satellite view; heights judged from shadows |
@@ -81,6 +82,8 @@ paving; the glazed bricks; the statue's body and base. **Not proven, and inferre
 
 ## Known gaps
 - No royal inscription is shown yet; none will be until its published text is in NOTES.md.
+- The plots and paths between the platform and the towns, the roofs' mats and bundles (500 BC), and the depth of the sunk courts
+  today (1.7 to 2.5 m, hollows to about 4.5 m, judged from c014, c052 and the satellite view) are inferred.
 - The older city is only a worn mound for the high terrace of the Acropolis (its place, size and state inferred); its temples and
   the Elamite quarters are not built.
 - On foot the scarp south of the palace is climbed by the worn way near its eastern end (its place is inferred).

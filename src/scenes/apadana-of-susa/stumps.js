@@ -3,16 +3,16 @@ import { Mesh, Group } from 'three';
 import { Geo } from './geo.js';
 import { WALLS } from './plan.js';
 import { hash } from './tex.js';
-import { fbm2 } from './land.js';
+import { fbm2, above } from './land.js';
 import { surf } from './materials.js';
 import { standalone } from './env.js';
 export const meta = { id: 'apadana-of-susa/wall-stumps', name: { fa: 'پی دیوارهای کاخ', en: 'Wall stumps of the palace' }, kind: 'building-part', place: 'apadana-of-susa', made: 'code', size: { w: 243, d: 224, h: 1.3 }, sources: ['NOTES.md#residence'], budget: { tris: 60000 } };
 // how high each group stands now, metres: [lowest, highest]
 const HI = { hall: [0.45, 0.75], tower: [0.05, 0.16], south: [0.10, 0.3], link: [0.12, 0.4], res: [0.75, 1.15], king: [0.7, 1.1], east: [0.6, 1.0], store: [0.6, 0.95], ec: [0.8, 1.35], sh: [0.7, 1.2], gate: [0.8, 1.5], prop: [0.5, 0.9] };
 /** a stump: plastered faces a little battered, a rounded shoulder, a top that rises and sags */
-export function stump(g, w, y0, h, seed) {
+export function stump(g, w, y0, h, seed, yt = y0) {
   const nx = Math.max(1, Math.round((w.x1 - w.x0) / 1.6)), nz = Math.max(1, Math.round((w.z1 - w.z0) / 1.6)), b = 0.07, r = 0.09, b0 = g.p.length / 3;
-  const top = (x, z) => y0(x, z) + h * (0.86 + 0.3 * fbm2(x * 0.16, z * 0.16, 61)) + 0.05 * (fbm2(x * 0.9, z * 0.9, 62) - 0.5);
+  const top = (x, z) => yt(x, z) + h * (0.86 + 0.3 * fbm2(x * 0.16, z * 0.16, 61)) + 0.05 * (fbm2(x * 0.9, z * 0.9, 62) - 0.5);
   const X = Array.from({ length: nx + 1 }, (_, i) => w.x0 + (w.x1 - w.x0) * i / nx), Z = Array.from({ length: nz + 1 }, (_, i) => w.z0 + (w.z1 - w.z0) * i / nz), k = 0.94 + 0.12 * hash(seed, 1, 3); g.tint(k, k * 0.99, k * 0.97);
   // rings round the outline: foot, under the shoulder, over the shoulder
   const ring = []; for (let i = 0; i < nx; i++) ring.push([X[i], w.z0, 0, -1, i === 0 ? -1 : 0]); for (let j = 0; j < nz; j++) ring.push([w.x1, Z[j], 1, 0, 0, j === 0 ? -1 : 0]); for (let i = nx; i > 0; i--) ring.push([X[i], w.z1, 0, 1, i === nx ? 1 : 0]); for (let j = nz; j > 0; j--) ring.push([w.x0, Z[j], -1, 0, 0, j === nz ? 1 : 0]);
@@ -36,7 +36,7 @@ export const FEET = [...WALLS.filter((w) => !w.door && !HID[w.g]).map((w) => [w.
 export function build(env) {
   env = standalone(env, 'today');
   const G = new Group(), mat = surf(env.u, { tex: 'kahgel', tile: [1.7, 1.7], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.3, far: true, bump: 1.1 }), sets = {}; G.name = 'stumps';
-  WALLS.forEach((w, k) => { if (w.door || HID[w.g]) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k); });
+  WALLS.forEach((w, k) => { if (w.door || HID[w.g]) return; const [a, b] = HI[w.g], g = sets[w.g] || (sets[w.g] = new Geo()); stump(g, w, env.ground, a + (b - a) * hash(k, 7, 5), k, above); });
   SEEN.forEach(([x0, z0, x1, z1, h], k) => stump(sets.hall || (sets.hall = new Geo()), { x0, x1, z0, z1 }, env.ground, h * (0.85 + 0.3 * hash(k, 3, 5)), k + 900));
   // plastered steps up to the residence's north-western corner (ref c062; the corner is judged from the photo)
   for (let k = 0; k < 5; k++) stump(sets.res, { x0: -108.4 + k * 0.46, x1: -105.4, z0: 82.2, z1: 84.6 }, env.ground, 0.2 * (k + 1), 950 + k);

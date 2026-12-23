@@ -104,3 +104,18 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T09:24,6f85592,7,after,platform-and-city,complete,5,5.5,65,claude-opus-5-6,new,code,0,houses on foot are blank brown blocks with a bright line at their feet
 2026-12-23T09:24,6f85592,7,after,furniture,complete,5,5.5,65,claude-opus-5-6,new,code,0,blocky cut-out lions on a stiff box of a canopy
 2026-12-23T09:24,6f85592,7,after,people,complete,5.5,6.5,50,claude-opus-5-6,new,code,0,pale shards between sleeve and body and everyone standing still alone
+2026-12-23T10:35,0b430f1,8,after,whole,today,6,6.5,85,claude-opus-5-6,new,code,0,courts too shallow and ground too smooth
+2026-12-23T10:35,0b430f1,8,after,remains,today,6,6.5,85,claude-opus-5-6,new,code,0,excavated courts shallow and nearly empty instead of deep and overgrown
+2026-12-23T10:35,0b430f1,8,after,bull-capital,today,6.5,6.5,90,claude-opus-5-6,new,code,0,tall end a thin crescent without the broken jaw
+2026-12-23T10:35,0b430f1,8,after,castle,today,6,6.5,75,claude-opus-5-6,new,code,0,lumpy trees hide it and the brick courses do not read
+2026-12-23T10:35,0b430f1,8,after,land-and-town,today,5.5,6,80,claude-opus-5-6,new,code,0,town of plain orange and white cubes
+2026-12-23T10:35,0b430f1,8,after,royal-city-dig,today,5,6,75,claude-opus-5-6,new,code,0,wall stumps end in sharp wedges on smooth ground
+2026-12-23T10:35,0b430f1,8,after,whole,complete,6,6,75,claude-opus-5-6,new,code,0,clean surfaces and even light and empty floors
+2026-12-23T10:35,0b430f1,8,after,apadana-outside,complete,6,6.5,90,claude-opus-5-6,new,code,0,smooth clean walls without wear
+2026-12-23T10:35,0b430f1,8,after,apadana-hall,complete,6,6,85,claude-opus-5-6,new,code,0,bull capitals are soft lumps without carved detail
+2026-12-23T10:35,0b430f1,8,after,residence,complete,5.5,5.5,75,claude-opus-5-6,new,code,0,east court opening without lintel and friezes floating across it
+2026-12-23T10:35,0b430f1,8,after,friezes,complete,6,6,80,claude-opus-5-6,new,code,0,bands float across the open gap in the east court
+2026-12-23T10:35,0b430f1,8,after,gate-and-statue,complete,5.5,5.5,80,claude-opus-5-6,new,code,0,statue robe like corrugated board and mask-like face
+2026-12-23T10:35,0b430f1,8,after,platform-and-city,complete,5.5,5.5,65,claude-opus-5-6,new,code,0,one-coloured clean houses and empty blurred ground round the platform
+2026-12-23T10:35,0b430f1,8,after,furniture,complete,6,6,70,claude-opus-5-6,new,code,0,flat mustard gilding and nothing round the throne
+2026-12-23T10:35,0b430f1,8,after,people,complete,6,6.5,70,claude-opus-5-6,new,code,0,stiff bell robes and one pose

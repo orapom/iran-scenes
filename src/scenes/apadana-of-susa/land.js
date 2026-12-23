@@ -3,7 +3,7 @@
 import { Group, Mesh, BufferGeometry, BufferAttribute, MeshStandardMaterial, Color } from 'three';
 import { DEM } from './land-data.js';
 import { ROADS, RIVER } from './osm-data.js';
-import { TERRACE, COURTS, inside, edgeDist } from './plan.js';
+import { TERRACE, COURTS, WALLS, inside, edgeDist } from './plan.js';
 import { hash } from './tex.js';
 import { scrubAt } from './scrub.js';
 import { surf } from './materials.js';
@@ -23,7 +23,20 @@ export const fbm2 = (x, z, s = 1) => vn(x, z, s) * 0.5 + vn(x * 2.1, z * 2.1, s 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 // the levelled ground of the excavated palace, and of its gate
 const FLAT = [[-141, 60], [-129, 55], [-129, 22], [-90, 18], [-53.5, 12], [-54, -53], [57, -53], [58, 45], [103, 45], [104, 141], [150, 130], [188, 117], [189, 162], [150, 158], [104, 170], [96, 200], [-120, 206], [-142, 170]];
-const PIT = [COURTS.west, COURTS.middle, [22, 74, 73, 128]];
+const PIT = [COURTS.west, COURTS.middle, COURTS.east], DEEP = [2.5, 2.2, 1.7];
+// deeper hollows the excavators left, dark on the satellite view: [x, z, half width, half depth, how much deeper]
+const HOLLOWS = [[-72.5, 103.5, 8.5, 9.5, 1.9], [50, 121.5, 11.5, 5, 2.1]];
+// earth has slid down where the old doorways open on the courts: the way in
+const SLIDES = []; for (const w of WALLS) if (w.door) PIT.forEach(([a, b, c, e], k) => { const x = (w.x0 + w.x1) / 2, z = (w.z0 + w.z1) / 2; if (x > a - 4 && x < c + 4 && z > b - 5 && z < e + 5) SLIDES.push([Math.max(a, Math.min(c, x)), Math.max(b, Math.min(e, z)), k, 4.6 + 2 * hash(Math.round(x), Math.round(z), 27)]); });
+/** how far the ground of the dug-out courts lies under the floor of the rooms; the drop is inside the walls round them */
+export function pitAt(x, z) {
+  let h = 0; if (x < -92 || x > 80 || z < 66 || z > 139) return 0;
+  PIT.forEach(([a, b, c, e], k) => { const q = Math.min(x - a, c - x, z - b, e - z); if (q < -2) return; let t = smooth(-1.95, -1.05, q); for (const [sx, sz, i, r] of SLIDES) if (i === k) { const d = Math.hypot(x - sx, z - sz); if (d < r) t *= smooth(0.4, r, d + (fbm2(x * 0.5, z * 0.5, 28) - 0.5) * 1.2); } h += DEEP[k] * t; });
+  for (const [u, v, a, b, d] of HOLLOWS) { const q = Math.hypot((x - u) / a, (z - v) / b) + (fbm2(x * 0.25, z * 0.25, 29) - 0.5) * 0.5; if (q < 1.1) h += d * (1 - smooth(0.62, 1.05, q)); }
+  return h;
+}
+/** today's ground as it would be without the pits: the level the walls' tops go by */
+export const above = (x, z) => FT(x, z) + pitAt(x, z);
 const castle = [-122, 338];
 // the great pit of the Royal City (its floor carries the houses, dig.js) and the narrower cuts north of it: a gentle bank on the north-west, a cliff on the south-east
 const DIGS = [[[[283, 166], [343, 109], [368, 116], [386, 120], [384, 139], [412, 152], [398, 170], [380, 154], [338, 190], [303, 229], [290, 229], [296, 200], [287, 184]], -11], [[[366, 60], [383, 60], [383, 112], [367, 116]], -9.5], [[[408, 118], [417, 118], [413, 150], [406, 148]], -3]];
@@ -40,7 +53,7 @@ function today(x, z) {
   let h = d + (fbm2(x * 0.045, z * 0.045, 9) - 0.5) * (1.1 + 2.6 * slope) * rim - (1 - g) ** 2.2 * 3.4 * slope * rim;
   h = h * smooth(0, 16, out) + (fbm2(x * 0.09, z * 0.09, 3) - 0.5) * 0.24 * (1 - smooth(0, 16, out));
   if (out > 0) h += torn(x, z) * smooth(0, 7, out);
-  for (const [a, b, c, e] of PIT) { const q = Math.min(x - a, c - x, z - b, e - z); if (q > -0.5) h -= 1.7 * smooth(0, 2.6, q); }
+  h -= pitAt(x, z);
   if (x > 270 && x < 430 && z > 50 && z < 240) for (const [P, f] of DIGS) if (inside(P, x, z)) { const e = edgeDist(P, x, z), nw = (x - 283) * 0.69 + (z - 166) * 0.73 < 14, t = smooth(0, nw ? 5.5 : 2.6, e + (fbm2(x * 0.2, z * 0.2, 17) - 0.5) * 1.6); h += (Math.min(h, f < -10.5 ? pitFloor(x, z) : f + (fbm2(x * 0.08, z * 0.08, 18) - 0.5) * 0.5) - h) * t; }
   if (out > 0 && ((z < -50 && x < 62) || (x < -53 && z < 62))) h -= 4.2 * smooth(0.3, 3.4, out) * (1 - smooth(14, 60, out));   // the excavated floor ends in a steep edge on the north and north-west
   const cd = Math.hypot((x - castle[0]) / 58, (z - castle[1]) / 66); if (cd < 1.3) h += (9.2 - h) * (1 - smooth(0.78, 1.3, cd));   // the castle's levelled hilltop
@@ -82,10 +95,13 @@ function green(x, z, h, era) {
 export const FOOTWAYS = [[3, -99, 77, -114, 79, -127, 93, -136, 103, -136.5, 122], [3, -98, 175, -113, 181, -119, 192, -121, 202, -127, 214, -134, 224]];
 let TR = null; export function trackDist(x, z) { if (x < -190 || x > 300 || z < 70 || z > 440) return 99; if (!TR) { TR = []; for (const [, ...l] of [...FOOTWAYS, ...ROADS.filter(([, ...l]) => onMound(l))]) for (let k = 0; k + 3 < l.length; k += 2) TR.push(l.slice(k, k + 4)); } let d = 99; for (const [ax, az, bx, bz] of TR) { const ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * t, z - az - uz * t)); } return d; }
 const ET = [1, 1, 1, 0];
+// about 500 BC the land between the platform and the towns was tilled: plots of 58 x 34 m with a path every third one (inferred)
+const field0 = (x, z) => x > 200 || (inside(TERRACE, x, z) || edgeDist(TERRACE, x, z) < 34) || Math.hypot((x + 95) / 135, (z - 505) / 205) < 1.12 || x > 620 || z < -300;
+const plot = (x, z) => { const u = (x * 0.97 + z * 0.24) + 6 * (vn(x * 0.01, z * 0.01, 91) - 0.5), v = (z * 0.97 - x * 0.24) + 6 * (vn(x * 0.01, z * 0.01, 92) - 0.5), i = Math.floor(u / 58), j = Math.floor((v + (i % 2) * 11) / 34), a = u - i * 58; return [i, j, i % 3 === 0 && a < 4 ? 0 : 1]; };
 export function* build(env) {
   const era = env.era, f = heightAt(era), G = new Group(); G.name = 'land';
   const X = axis(-160, era === 'complete' ? 300 : 420, 2.5, -5200, 5200), Z = axis(-150, 420, 2.5, -5200, 5200), nx = X.length, nz = Z.length, P = new Float32Array(nx * nz * 3), N = new Float32Array(nx * nz * 3), C = new Float32Array(nx * nz * 3).fill(1), M = new Float32Array(nx * nz * 4);
-  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; if (era !== 'complete') { const tr = 1 - smooth(1.2, 3.6, trackDist(x, z)); M[k * 4] *= 1 - tr; const q = 1 - 0.30 * scrubAt(x, z) * (1 - tr) + 0.14 * tr, e = earthTint(x, z, ET); C[k * 3] = q * e[0]; C[k * 3 + 1] = q * 0.99 * e[1]; C[k * 3 + 2] = q * 0.95 * e[2]; M[k * 4] = Math.max(0, Math.min(1, M[k * 4] + e[3] * (1 - tr))); } if (era !== 'complete') { const b = bedAt(x, z) * (1 - smooth(1.2, 3.6, 3.6 - Math.min(3.6, trackDist(x, z)))) ; C[k * 3] *= 1 - 0.30 * b; C[k * 3 + 1] *= 1 - 0.20 * b; C[k * 3 + 2] *= 1 - 0.32 * b; } const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
+  for (let j = 0, k = 0; j < nz; j++) { for (let i = 0; i < nx; i++, k++) { const x = X[i], z = Z[j], far = Math.max(Math.abs(x) - 1100, Math.abs(z) - 1100, 0), h = f(x, z) * 1 + (far > 0 ? -Math.min(1, far / 900) * (f(x, z) + 15) : 0); P[k * 3] = x; P[k * 3 + 1] = h; P[k * 3 + 2] = z; const g = green(x, z, h, era); M[k * 4] = g; if (era !== 'complete') { const tr = 1 - smooth(1.2, 3.6, trackDist(x, z)); M[k * 4] *= 1 - tr; const q = 1 - 0.30 * scrubAt(x, z) * (1 - tr) + 0.14 * tr, e = earthTint(x, z, ET); C[k * 3] = q * e[0]; C[k * 3 + 1] = q * 0.99 * e[1]; C[k * 3 + 2] = q * 0.95 * e[2]; M[k * 4] = Math.max(0, Math.min(1, M[k * 4] + e[3] * (1 - tr))); } if (era !== 'complete') { const b = bedAt(x, z) * (1 - smooth(1.2, 3.6, 3.6 - Math.min(3.6, trackDist(x, z)))) ; C[k * 3] *= 1 - 0.30 * b; C[k * 3 + 1] *= 1 - 0.20 * b; C[k * 3 + 2] *= 1 - 0.32 * b; } if (era === 'complete' && !(field0(x, z))) { const [gu, gv, w] = plot(x, z), q = hash(gu, gv, 3), v = hash(gu, gv, 4); if (w > 0) { if (v < 0.42) { C[k * 3] = 0.80 + q * 0.2; C[k * 3 + 1] = 0.88 + q * 0.14; C[k * 3 + 2] = 0.72 + q * 0.2; M[k * 4] = 0.55 + 0.45 * v; } else { const t = 0.74 + 0.3 * q; C[k * 3] = t; C[k * 3 + 1] = t * 0.96; C[k * 3 + 2] = t * 0.88; M[k * 4] = 0.12 * v; } } else { M[k * 4] = 0.05; C[k * 3] = C[k * 3 + 1] = 1.12; C[k * 3 + 2] = 1.06; } } const field = far > 0 || (x > 620 || z < -300) ? 1 : 0; if (field) { const q = hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 3); C[k * 3] = 0.8 + q * 0.3; C[k * 3 + 1] = 0.86 + q * 0.22; C[k * 3 + 2] = 0.74 + q * 0.24; M[k * 4] = 0.3 + 0.6 * hash(Math.floor((x + z * 0.3) / 210), Math.floor((z - x * 0.3) / 160), 4); } } if (j % 40 === 39) yield; }
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const l = Math.max(0, i - 1), r = Math.min(nx - 1, i + 1), u = Math.max(0, j - 1), d = Math.min(nz - 1, j + 1), ax = (P[(j * nx + r) * 3 + 1] - P[(j * nx + l) * 3 + 1]) / (X[r] - X[l]), az = (P[(d * nx + i) * 3 + 1] - P[(u * nx + i) * 3 + 1]) / (Z[d] - Z[u]), m = 1 / Math.hypot(ax, 1, az); N[k * 3] = -ax * m; N[k * 3 + 1] = m; N[k * 3 + 2] = -az * m; const st = Math.hypot(ax, az); if (st > 0.35) M[k * 4] *= Math.max(0, 1 - (st - 0.35) * 2.4); }
   // hollows darker, crests paler: the furrows read from afar as they do in the photographs
   if (era !== 'complete') for (let j = 2; j < nz - 2; j++) for (let i = 2; i < nx - 2; i++) { if (X[i] < -210 || X[i] > 480 || Z[j] < -170 || Z[j] > 450) continue; const k = j * nx + i, l = (P[(k - 2) * 3 + 1] + P[(k + 2) * 3 + 1] + P[(k - 2 * nx) * 3 + 1] + P[(k + 2 * nx) * 3 + 1]) / 4 - P[k * 3 + 1], q = 1 - Math.max(-0.16, Math.min(0.34, l * 0.3)); C[k * 3] *= q; C[k * 3 + 1] *= q; C[k * 3 + 2] *= q; }

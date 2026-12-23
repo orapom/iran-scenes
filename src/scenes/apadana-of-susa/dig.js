@@ -4,6 +4,7 @@ import { Mesh, Group } from 'three';
 import { Geo } from './geo.js';
 import { fbm2, heightAt, pitFloor, PIT_EDGE, CUT_EDGES } from './land.js';
 import { inside } from './plan.js';
+import { wallLine, rubble } from './digwalls.js';
 import { scarpEdges } from './relief.js';
 import { hash } from './tex.js';
 import { surf } from './materials.js';
@@ -40,12 +41,8 @@ function cliff(g, line, poly, y, floor, s0, out = 2.4, side = 0) {
 function soft(g) { const p = g.attributes.position, n = g.attributes.normal, m = new Map(), id = (k) => Math.round(p.getX(k) * 50) + ',' + Math.round(p.getY(k) * 50) + ',' + Math.round(p.getZ(k) * 50); for (let k = 0; k < p.count; k++) { const s = m.get(id(k)) || [0, 0, 0]; s[0] += n.getX(k); s[1] += n.getY(k); s[2] += n.getZ(k); m.set(id(k), s); } for (let k = 0; k < p.count; k++) { const s = m.get(id(k)), l = Math.hypot(...s) || 1; n.setXYZ(k, s[0] / l, s[1] / l, s[2] / l); } return g; }
 export function build(env) {
   env = standalone(env, 'today'); const g = new Geo(), G = new Group(), y = env.ground; G.name = 'dig';
-  LINES.forEach(([a, b, w, h], s) => {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, n = Math.max(1, Math.round(L / 1.3)), k = 0.92 + hash(s, 4, 8) * 0.14; const pl = s < S.length ? 1.06 : 1.14; g.tint(k * pl, k * pl * 1.0, k * pl * 1.0);
-    const R = Array.from({ length: n + 1 }, (_, i) => { const t = -w / 2 + (L + w) * i / n, x = a[0] + ux * t, z = a[1] + uz * t, f = Math.min(y(x, z), s < S.length ? pitFloor(x, z) + 0.25 : 1e9), o = w / 2 * (0.9 + 0.25 * fbm2(x * 0.7, z * 0.7, 12)), q = f + h * (0.15 + 1.6 * fbm2(x * 0.3, z * 0.3, 13)) * (i === 0 || i === n ? 0.35 : 1) * (hash(i, s, 16) < 0.12 ? 0.45 : 1), sl = 0.25 + 0.75 * fbm2(x * 0.45 + 9, z * 0.45, 14), sr = 0.25 + 0.75 * fbm2(x * 0.45, z * 0.45 + 9, 15), P = (d, yy) => [x - uz * d, yy, z + ux * d]; return [P(-o - sl, f - 0.3), P(-o - sl * 0.25, f + (q - f) * 0.30 * sl), P(-o * 0.97, q - 0.10), P(-o * 0.7, q), P(o * 0.7, q), P(o * 0.97, q - 0.10), P(o + sr * 0.25, f + (q - f) * 0.30 * sr), P(o + sr, f - 0.3)]; });
-    for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) g.quad(R[i][j], R[i][j + 1], R[i + 1][j + 1], R[i + 1][j]);
-    for (const [r, f] of [[R[0], 1], [R[n], 0]]) { const q = [r[0], r[1], r[6], r[7]], t = [r[1], r[2], r[5], r[6]], w = [r[2], r[3], r[4], r[5]]; for (const c of [q, t, w]) f ? g.quad(c[3], c[2], c[1], c[0]) : g.quad(...c); }
-  });
+  const lo = (s) => (s < S.length ? (x, z) => Math.min(y(x, z), pitFloor(x, z) + 0.25) : y);
+  LINES.forEach(([a, b, w, h], s) => wallLine(g, a, b, w, h, lo(s), s)); G.add(rubble(env, LINES, y));
   const m = new Mesh(g.build(), surf(env.u, { tex: 'kahgel', tile: [1.6, 1.6], tex2: 'brick', tile2: [2.7, 1.36], face: true, stain: 0.45, far: true, bump: 1.1, color: 0xf4ece2, side: 2 })); m.castShadow = m.receiveShadow = true; m.name = 'royal-city-houses'; G.add(m);
   const c = new Geo(), E = PIT_EDGE, y1 = heightAt('today'); cliff(c, [...E.slice(3), E[12]], E, y1, pitFloor, 1); CUT_EDGES.forEach((e, k) => cliff(c, k ? [e[1], e[2], e[3], e[0]] : [e[3], e[0], e[1], e[2]], e, y1, () => (k ? -3 : -9.5), 5 + k)); scarpEdges().forEach((e, k) => cliff(c, e.line, null, y1, y1, 11 + k, 0.5, e.side));
   const f = new Mesh(soft(c.build()), surf(env.u, { tex: 'earth', tile: [3.4, 2.2], stain: 0.4, far: true, bump: 1.4, color: 0xeee6da, side: 2 })); f.castShadow = f.receiveShadow = true; f.name = 'pit-faces'; G.add(f); return G;

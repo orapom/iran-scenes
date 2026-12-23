@@ -2,6 +2,31 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 9, after the eighth independent review
+- **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-8.md`, section 0). Added: the depth of the dug-out courts and the two hollows,
+  their tall growth, tilled land between the platform and the towns. Still missing: the Shavur palace, the castle's and museum's insides, the
+  brick hut of c106 (place not found), the rooms north-west of the residence, the buildings on the Acropolis terrace and the Elamite quarters,
+  the towers' stairs, the works yard of c086 (bricks laid to dry, trestles), sharp ridges east of the palace.
+- **Wrong and mended, about 500 BC:** the broad passage out of the east court had no lintel, wall or door above it and two glazed bands hung in
+  the air across it: the gap was 5 m and only gaps under 4.6 m became doorways. All three walls now have a door there.
+- **Changed, about 500 BC:** the capitals' volutes have spiral ends with rosettes and reeded rolls, the palm bell deep leaves; the bulls' ornament
+  is cut deeper and the capitals next to the nearest one are finer. The bell bases follow c121. The statue's robe has shallow, closer folds, the
+  face lids, brows, cheeks and a moustache. Deeper pilasters on the towers, a stone kerb round the paving, calmer paving and glazes, no more black
+  veins in the limestone. The platform's wall matches the palace. Houses in four hues, patched, with mats, reed and jars on some roofs.
+- **Changed, today:** the walls of the excavations are stretches with flat worn tops, upright faces and blunt ends, with rubble at their feet.
+  The courts drop inside their walls, so the brick stands sheer; earth has slid down in the doorways. Column bases break in sharp faces. The
+  standing column has c121's leaves, flutes and mortar patches. Boards of the walk lie the right way. The town's houses have parapets, tanks, more
+  windows and greyer colours. Weeds are thinner and less green.
+- **Reviewed by:** claude-opus-5-6, independent, on pass 8: whole 6/6.5 today, 6/6 complete. This pass is not scored yet.
+- **Checked:** both eras by day and night on the phone and the desktop, no page errors; every built area of the map clicked, errors 0; no freeze;
+  walked out by the broad passage (53 m) and from the west court into the king's halls (27 m), and today down into the west court (18 m) and the
+  east one (43 m). GPU at 2560x1600, set view by day, busy machine: today 7.7 to 9.3 ms at least (median 8.1 to 13.2; the live version 7.0 to 7.2 and 8.7
+  to 14.8), complete 6.1 to 7.4 (7.7 to 7.9; live 5.8 to 6.0 and 6.1 to 7.6): somewhat heavier than pass 8 and above the 6 ms aim. Start-up 1.4 to 1.8 s.
+  The era-switch test still fails at two spots where the grounds differ (1.8 and 2.7 m). The column bases were thinned after these runs and looked at again.
+- **Left:** hall light even; people stiff and few in the court; the statue's face still plain; pit banks smooth; castle trees dense and brick
+  courses faint; griffins and lions flat; the night today without a source of light;
+  on the phone the castle is still cut at the left edge.
+
 ## 2026-12-23: pass 8, after the seventh independent review
 - **What was missing:** the reviewer's list (`reviews/2026-12-23-opus-7.md`, section 0). Added: the gravel ways past the residence and out by
   the south wall's gap (satellite view), the plastered steps (c062), life in the city's lanes. Still missing: the Shavur palace, the castle's and
