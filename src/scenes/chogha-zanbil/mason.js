@@ -9,7 +9,7 @@ import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh } f
 import { FLAT, frame, place } from './footing.js';
 import { rng } from '../../tex.js';
 
-export const M = { brick: 0, plaster: 1, raw: 2, pave: 3, blue: 4, green: 5, gypsum: 6, wood: 7, bitumen: 8, gold: 9, torn: 10, reed: 11, plaque: 12, stone: 13, glazeG: 15, glazeB: 16 };
+export const M = { brick: 0, plaster: 1, raw: 2, pave: 3, blue: 4, green: 5, gypsum: 6, wood: 7, bitumen: 8, gold: 9, torn: 10, reed: 11, plaque: 12, stone: 13, glazeG: 15, glazeB: 16, clay: 17, cloth: 18 };
 export const COURSE = 0.105;
 const q = (y) => Math.round(y / COURSE) * COURSE;
 

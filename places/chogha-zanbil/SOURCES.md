@@ -74,7 +74,6 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | web/w10.jpg | unknown | https://media.mehrnews.com/d/2020/11/05/4/3594820.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/w11.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106247.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/w12.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106249.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
-| web/w18.jpg | unknown | https://media.mehrnews.com/d/2026/12/15/2/6301582.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/w19.jpg | unknown | https://cdn.asriran.com/files/fa/news/1404/2/4/2147160_400.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/w21.jpg | unknown | https://www.asriran.com/media/9980c7fdZTp3ZWJwfGY6L2ZpbGVzL2ZhL25ld3MvMTQwNC8yLzQvMjE0NzEyOV8yNzUuanBnfGZ1aToyMDQyODk1fGw6ZmF8djoxfHc6MzAw.webp | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/w22.jpg | unknown | https://www.livius.org/storage/21000/conversions/thumbnail_choga_zanbil_arch-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |

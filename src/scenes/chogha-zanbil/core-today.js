@@ -4,7 +4,6 @@
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh } from 'three';
 import { simplex2, fbm2, ridged, smooth } from './noise.js';
 import { S1, SIDES } from './ziggurat-measures.js';
-import { frame } from './footing.js';
 import { masonry } from './masonry-material.js';
 
 export const meta = {
@@ -49,10 +48,10 @@ function mound(x, z) {
   let h = 14.7 + (c - 14.7) * (1 - v ** 1.45);
   // shallow rain gullies running down from the crest, finer ones between them
   const g = ridged(n4, a, v * 1.3, 2), g2 = ridged(n3, a * 3.1 + 5, v * 2.2, 2), s = smooth(0.03, 0.3, v) * smooth(1, 0.7, v);
-  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 1.35 + g2 * g2 * 0.28) + s * 0.4 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
+  h += fbm2(n2, x * 0.09, z * 0.09, 2) * 0.55 - s * (g * g * 0.95 + g2 * g2 * 0.1) + s * 0.3 + fbm2(n1, x * 0.5, z * 0.5, 3) * 0.16;
   // where the rain has cut into it the courses of mud brick stand out as broken ledges, with holes under them (photos w36, r42)
-  const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 0.62, fr = bed / S - Math.floor(bed / S), led = (smooth(0.55, 0.92, fr) - fr) * S, rough = smooth(0.12, 0.42, fbm2(n2, x * 0.085 + 7, z * 0.085, 3)) * smooth(0.06, 0.2, v);
-  h += rough * (led * 0.9 - 0.5 * smooth(0.5, 0.8, n4(x * 0.42, z * 0.42)) + n1(x * 1.3, z * 1.3) * 0.13);
+  const bed = h + n3(x * 0.16, z * 0.16) * 0.7, S = 1.25, fr = bed / S - Math.floor(bed / S), led = (smooth(0.72, 0.96, fr) - fr) * S, rough = smooth(0.14, 0.34, fbm2(n2, x * 0.06 + 7, z * 0.06, 3) + 0.25 * n1(x * 0.3, z * 0.3)) * smooth(0.06, 0.2, v);
+  h += rough * (led * 0.9 - 0.55 * smooth(0.62, 0.85, n4(x * 0.36, z * 0.36)) + n1(x * 1.3, z * 1.3) * 0.17);
   // the scarp: a face of core brick 3 m high, bitten into, with lumps at its foot
   const lip = 26.4 + n2(z * 0.13, 1) * 0.9 + n3(z * 0.45, 2) * 0.45, on = smooth(20.5, 18, z) * smooth(-33, -30, z);
   if (on > 0 && x > lip - 1) { const foot = 14.3 + Math.max(0, n4(x * 0.3, z * 0.3)) * 0.6; h = mix(h, Math.min(h, mix(h + 0.15, foot, smooth(lip - 0.15, lip + 0.3, x))), on); }
@@ -93,6 +92,5 @@ export function coreMesh(material, step = 0.38) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setAttribute('aM', new Float32BufferAttribute(A, 4)); g.setIndex(new Uint32BufferAttribute(ix, 1));
   const m = new Mesh(g, material); m.name = 'core-today'; m.castShadow = m.receiveShadow = true; return m;
 }
-export const sideFrame = (k) => frame(0, 0, SIDES[k]);
 export function build() { return coreMesh(masonry({ age: 1 })); }
 export { S1 };

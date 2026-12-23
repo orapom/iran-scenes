@@ -3,13 +3,14 @@ import { OUTWORKS, RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTE
 import { place, frame } from './footing.js';
 import { TEMPLES } from './temples.js';
 import { PALACES, TOMBS } from './palaces.js';
-import { STAGES, PLINTH, SIDES } from './ziggurat-measures.js';
+import { STAGES, PLINTH, SIDES, sideFrame } from './ziggurat-measures.js';
 import { ALTARS } from './courts.js';
 import { CLIMB } from './ziggurat-complete.js';
 import { ROOMS, CLOSED, D0, D1 } from './stage-rooms.js';
 
 const sq = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]], nm = (fa, en) => ({ fa, en });
 const siteF = (k) => frame(SITES[k].at[0], SITES[k].at[1], SITES[k].rot), rect = (f, [a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]].map(([x, z]) => place(f, x, z));
+const zsq = (h) => rect(sideFrame(), [-h, -h, h, h]);   // (the ziggurat's stages: not quite square)
 const mid = (P) => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
 // the way to look from p towards q, as a yaw (0 along -z, + to the left)
 const look = (p, q) => Math.atan2(-(q[0] - p[0]), -(q[1] - p[1]));
@@ -18,15 +19,15 @@ const A = [];
 const add = (id, name, kind, poly, o = {}) => A.push({ id, name, kind, floor: 'g', poly, built: true, ...o });
 
 add('courts', nm('حیاط‌های گرد زیگورات', 'Courts round the ziggurat'), 'court', HOLLOW, { goto: foot([40, 63], [20, 40]), h: 0.1, base: -PLAIN * 0, label: [30, 64] });
-add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', sq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: sq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: sq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
-for (const [k, deg] of Object.entries(SIDES)) { const f = frame(0, 0, deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 0, 61), [0, 0]), h: 10 }); }
-STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', sq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 6, (STAGES[i].half + s.half) / 2], [40, (STAGES[i].half + s.half) / 2], `t${i + 1}`), era: 'complete' }));
-add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', sq(STAGES[4].half), { floor: 't4', h: 8, era: 'complete', goto: foot([-13, 0], [0, 0], 't4') });
-for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(frame(0, 0, SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, era: 'complete', goto: foot(place(frame(0, 0, SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
+add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', zsq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: zsq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: zsq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
+for (const [k, deg] of Object.entries(SIDES)) { const f = sideFrame(deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 0, 61), [0, 0]), h: 10 }); }
+STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', zsq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 6, (STAGES[i].half + s.half) / 2], [40, (STAGES[i].half + s.half) / 2], `t${i + 1}`), era: 'complete' }));
+add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', zsq(STAGES[4].half), { floor: 't4', h: 8, era: 'complete', goto: foot([-13, 0], [0, 0], 't4') });
+for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(sideFrame(SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, era: 'complete', goto: foot(place(sideFrame(SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
 // the rooms inside the first stage: the outer row (built), the inner row walled up in antiquity (known from the plan only)
 const ROOM = { store: ['انبار درون پایه', 'Storeroom in the first stage'], A: ['نیایشگاه الف اینشوشیناک', 'Temple A of Inshushinak'], vestibule: ['پیش‌درگاه نیایشگاه ب', 'Vestibule of temple B'], fore: ['پیش‌اتاق نیایشگاه ب', 'Fore-room of temple B'], B: ['نیایشگاه ب اینشوشیناک', 'Temple B of Inshushinak'], niche: ['پستوی نیایشگاه ب', 'Inner room of temple B'] };
 const SPOT = {"SE0":[0.5,43],"SE1":[0.5,43.4],"SE2":[0.5,43],"SE3":[0.5,43.4],"SE4":[0.5,43],"SE5":[0.5,43],"SE6":[0.5,43],"SE7":[0.5,43],"SE8":[0.5,43],"SE9":[0.5,43],"NW0":[0.6,43.4],"NW1":[0.5,43.4],"NW2":[0.5,43.4],"NW3":[0.5,43],"NW4":[0.5,43.4],"NW5":[0.3,43.4],"NW6":[0.5,43],"SW0":[0.5,43],"SW1":[0.5,43.4],"SW2":[0.5,43.4],"SW3":[0.5,43],"SW4":[0.5,43],"NE0":[0.5,43.4],"NE1":[0.5,43.4],"NE2":[0.5,43.4],"NE3":[0.5,43.4],"NE4":[0.4,43],"NE5":[0.5,43.4]};   // where one can stand between the goods: [part of the length, distance from the centre]
-for (const k of Object.keys(ROOMS)) { const f = frame(0, 0, SIDES[k]); ROOMS[k].forEach(([a, b, kind], i) => add(`room-${k.toLowerCase()}-${i}`, nm(...ROOM[kind]), 'room', rect(f, [a, D0, b, D1]), { h: 4, base: 1.3, era: 'complete', nolabel: kind !== 'A' && kind !== 'B', goto: foot(place(f, a + (b - a) * (SPOT[`${k}${i}`]?.[0] ?? 0.3), SPOT[`${k}${i}`]?.[1] ?? 43.6), place(f, (SPOT[`${k}${i}`]?.[0] ?? 0.3) > 0.5 ? a : b, 43)) }));
+for (const k of Object.keys(ROOMS)) { const f = sideFrame(SIDES[k]); ROOMS[k].forEach(([a, b, kind], i) => add(`room-${k.toLowerCase()}-${i}`, nm(...ROOM[kind]), 'room', rect(f, [a, D0, b, D1]), { h: 4, base: 1.3, era: 'complete', nolabel: kind !== 'A' && kind !== 'B', goto: foot(place(f, a + (b - a) * (SPOT[`${k}${i}`]?.[0] ?? 0.3), SPOT[`${k}${i}`]?.[1] ?? 43.6), place(f, (SPOT[`${k}${i}`]?.[0] ?? 0.3) > 0.5 ? a : b, 43)) }));
   (CLOSED[k] || []).forEach(([a, b], i) => add(`closed-${k.toLowerCase()}-${i}`, nm('اتاق تیغه‌شدهٔ ردیف درونی', 'Inner room, walled up in antiquity'), 'room', rect(f, [a, 36.4, b, 39.6]), { built: false, nolabel: true })); }
 ALTARS.forEach(([x, z], i) => add(`altar-${i}`, nm('محراب گرد', 'Round altar'), 'area', Array.from({ length: 12 }, (_, k) => [x + 3.2 * Math.cos(k / 2 * 1.0472), z + 3.2 * Math.sin(k / 2 * 1.0472)]), { h: 2, goto: foot([x + 5.5, z], [x, z]), nolabel: true }));
 add('platforms', nm('چهارده سکوی قربانی', 'The fourteen platforms'), 'area', [[57, -4.6], [71.4, -4.6], [71.4, 4.6], [57, 4.6]], { h: 0.3, goto: foot([73.5, 0], [60, 0]) });
@@ -61,6 +62,9 @@ todo('ne-lines', 'خط‌های دیوار در شمال‌خاوری (شاید 
 todo('ziggurat-ne-block', 'تودهٔ بیرون‌زدهٔ پای نمای شمال‌خاوری', 'Projecting block at the foot of the north-east face', 'area', box(-16.8, -54.4, -4.4, -52.6));
 todo('palace1-wall', 'دیوار ستبر شمال کاخ گورها', 'Thick wall north of the palace of the tombs', 'area', box(440, -320, 454, -305));
 todo('palace3-wall', 'خط شکستهٔ دیوار کنار کاخ سوم', 'Broken line of wall by the third palace', 'area', box(578, -488, 618, -480));
+todo('royal-gate-blocks', 'سه تودهٔ کوچک بیرون دروازهٔ شاهی', 'Three small blocks outside the Royal Gate', 'area', box(91, -9, 99, 11));
+todo('south-walls', 'دو دیوار هم‌سو در جنوب (شاید ترانشه)', 'Two parallel walls in the south (perhaps trenches)', 'area', box(107, 151, 121, 158));
+todo('p2-block', 'تودهٔ ساختمانی کنار کاخ دوم', 'Block by the second palace', 'area', box(482, -461, 492, -451));
 todo('car-park', 'پارکینگ', 'Car park', 'area', [[264, -199], [316, -143], [327, -116], [288, -94]], 'today');
 todo('ticket-office', 'گیشهٔ بلیت', 'Ticket office', 'building', box(274, -90, 282, -82), 'today');
 todo('guard-compound', 'ساختمان‌های نگهبانی و پایگاه', 'Guards’ and site offices', 'building', box(212, 85, 255, 120), 'today');

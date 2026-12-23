@@ -45,7 +45,7 @@ temple door set with glass rods is in a museum. **Inferred:** which rooms had st
 Measured on the map (OSM) and on the site plan, to see what is not square:
 | Thing | Sides (m) and turns | In the scene |
 |---|---|---|
-| Ziggurat | 95.9 / 96.7 / 96.0 / 97.1; corners within 1.3° of square (map outline of the standing wall) | square |
+| Ziggurat | 95.9 / 96.7 / 96.0 / 97.1; opposite sides alike, neighbours at 91.4° (map outline of the standing wall). On the site plan the north-east and south-west faces run 1.6° and 1.2° off, the rooms behind them 1.9° and 1.4°, the other two 0 to 0.9° | leaned by 1.4° as a whole, inside and out, both eras (pass 7) |
 | Palace I | 54.8 / 66.7 / 55.2 / 67.6 (map outline, with banks); walls on the plan 55 × 66 | traced from the plan (#palaces) |
 | Palace III | 89.1 × 43.3, turned 24° on the map; walls on the plan 89 × 42.5, turned 21° | plan |
 | Palace II | wings at 71°, −24°, 63.5°, −110.8° on the map; on the site plan within about 2° of one direction | traced from the site plan at −24° (#palaces) |

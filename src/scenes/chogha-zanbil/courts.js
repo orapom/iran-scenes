@@ -5,6 +5,7 @@ import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { HOLLOW, SITES, inside } from './plan.js';
 import { FLAT } from './footing.js';
+import { LEAN } from './ziggurat-measures.js';
 import { jar, JAR } from './vessels.js';
 import { solo } from './solo.js';
 
@@ -20,15 +21,17 @@ export function makeCourts(c) {
   m.quiet = true; for (let x = -104; x < 88; x += 4) for (let z = -88; z < 88; z += 4) { if (Math.abs(x + 2) < 49 && Math.abs(z + 2) < 49) continue; if ([[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]].some(([a, b]) => inside(HOLLOW, x + a, z + b))) m.box(x, x + 4, -0.3, 0, z, z + 4, { faces: 't', mat: M.pave }); } m.quiet = false;
   m.mat = M.brick;
   for (const [x, z] of ALTARS) altar(m, x, z, now);
+  m.at(0, -LEAN * 62);   // (on the axis of its gate, which the leaning of the ziggurat moves)
   // the south-east court: fourteen platforms 25 cm high, seven a side of the way from the gate; the jar; two daises
   for (let i = 0; i < 7; i++) for (const g of [-1, 1]) m.box(57.6 + i * 1.95, 58.9 + i * 1.95, 0, 0.25, g * 3.6 - 0.65, g * 3.6 + 0.65, { mat: now ? M.brick : M.gypsum });
   m.turned(64.1, 0, [[0.75, 0], [0.75, 0.12], [0.55, 0.12], [0, 0.1]], { hard: true }); jar(m, 64.1, 0, now ? 0.62 : 0.9, now);
   for (const z of [10.5, 16]) { m.box(56.5, 60.5, 0, 0.3, z - 1.7, z + 1.7, {}); m.box(57, 59.4, 0.3, 0.55, z - 1.2, z + 1.2, { mat: now ? M.brick : M.gypsum }); }
   for (const z of [-12, -15.5, -19]) m.box(57.2, 58.8, 0, now ? 0.6 : 0.95, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: M.brick });
+  m.back();
   jar(m, 79.5, 29.5, now ? 0.7 : 1, now);
   m.turned(70.5, 8.5, [[0.85, 0], [0.85, 0.35], [0.55, 0.35], [0.55, 0.02], [0, 0.02]], {});   // the well's kerb
   // the north-west court: tables of glazed brick; the south-west: four water jars
-  for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum });
+  m.at(0, LEAN * 60); for (const z of [-3.4, 0, 3.4]) m.box(-60.6, -59.2, 0, now ? 0.55 : 0.9, z - 0.8, z + 0.8, { mat: now ? M.brick : M.plaque, top: now ? M.brick : M.gypsum }); m.back();
   for (const x of [-22, -19.4, 24, 26.6]) jar(m, x, 67.4, now ? 0.66 : 1, now);
   if (now) { m.box(-3, 3, 0, 0.22, 60, 61.2); m.rag(26, 34, 0, 0.35, 58, 60, { amp: 0.3 }); }
   G.add(m.mesh(brick, 'courts'));

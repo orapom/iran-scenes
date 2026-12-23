@@ -9,7 +9,7 @@ import { Mason, M } from './mason.js';
 import { SIDES, PLINTH, STAGES } from './ziggurat-measures.js';
 import { masonry } from './masonry-material.js';
 import { lamp } from './lamps.js';
-import { goods, shrine, leaf } from './stores.js';
+import { goods, across, shrine, leaf } from './stores.js';
 
 export const meta = {
   id: 'chogha-zanbil/stage-rooms', name: { fa: 'اتاق‌های درون پایهٔ زیگورات', en: 'The rooms inside the first stage' }, kind: 'building-part', place: 'chogha-zanbil', made: 'code',
@@ -73,7 +73,7 @@ function room(m, k, i) {
     m.on('t1', () => { m.box(p - 0.25, r + 0.25, Y1, Y1 + 0.55, z1, z1 + 0.28, {}); m.box(p - 0.25, r + 0.25, Y1, Y1 + 0.55, D0 - 0.28, D0, {}); if (o.flip) m.box(r, r + 0.28, Y1, Y1 + 0.55, D0, z1, {}); else m.box(p - 0.28, p, Y1, Y1 + 0.55, D0, z1, {}); });
   } else ceiling(m, [[a, D0, b, D1]]);
   { const n = b - a > 8 ? 2 : 1; m.dy = Y0; for (let i = 0; i < n; i++) lamp(m, a + (b - a) * (n === 1 ? (kind === 'vestibule' ? 0.12 : 0.5) : 0.25 + 0.5 * i), D1, 180, 2.1, 6); m.dy = 0; }
-  m.quiet = false; m.on('g', () => { if (kind === S) goods(m, [i && L[i - 1][3]?.to ? a + 1.3 : a, o.to ? b - 1.3 : b, D1], Y0, i + k.charCodeAt(0) + k.charCodeAt(1) * 3, o.stair); else shrine(m, kind, [a, D0, b, D1], Y0); }); m.quiet = q;
+  m.quiet = false; m.on('g', () => { if (kind === S) { goods(m, [i && L[i - 1][3]?.to ? a + 1.3 : a, o.to ? b - 1.3 : b, D1], Y0, i + k.charCodeAt(0) + k.charCodeAt(1) * 3, o.stair); const c0 = o.stair && o.flip ? a + RUN + 0.9 : a + 0.3, c1 = o.stair && !o.flip ? b - RUN - 1.2 : b - 0.3; across(m, [c0, c1, D0], Y0, i * 2 + k.charCodeAt(1)); } else shrine(m, kind, [a, D0, b, D1], Y0); }); m.quiet = q;
 }
 
 // the first temple's own fore-room, between its cella and the court it once opened on: its door to the court is bricked up

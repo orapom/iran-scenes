@@ -29,6 +29,18 @@ export function blockPlan(P) {
   return { walls, rooms, doors, outer: P.outer, solid: (x, z) => kind(cell(X, x), cell(Z, z)) === 1 };
 }
 
+// the outer edges of the tops of a plan's walls, joined where they run on: [side, from, to, where, thickness]
+function edges(B, inner, h) {
+  const G = new Map(), put = (sd, at, a, b, t, door) => { const k = sd + at.toFixed(3); if (!G.has(k)) G.set(k, { sd, at, l: [] }); G.get(k).l.push([a, b, t, door]); };
+  for (const w of B.walls) { const [x0, z0, x1, z1] = w.b, ok = (t) => t === 0 || (t === 2 && inner); for (const [sd, l, at, t] of [['N', w.N, z0, z1 - z0], ['S', w.S, z1, z1 - z0], ['W', w.W, x0, x1 - x0], ['E', w.E, x1, x1 - x0]]) for (const [a, b, k] of l) if (ok(k)) put(sd, at, a, b, t); }
+  for (const [x0, z0, x1, z1, dh = 2.3] of B.doors) { if (dh >= h) continue; for (const [sd, at] of [['N', z0], ['S', z1]]) if (G.has(sd + at.toFixed(3))) put(sd, at, x0, x1, z1 - z0, true); for (const [sd, at] of [['W', x0], ['E', x1]]) if (G.has(sd + at.toFixed(3))) put(sd, at, z0, z1, x1 - x0, true); }
+  const out = [];
+  for (const { sd, at, l } of G.values()) {
+    l.sort((p, q) => p[0] - q[0]); let c = null;
+    for (const [a, b, t, d] of l) if (c && a - c[2] < 0.03) { c[2] = Math.max(c[2], b); c[4] = Math.min(c[4], t); c[5] ||= d; } else out.push(c = [sd, a, b, at, t, d]);
+  }
+  return out.filter((e) => e[2] - e[1] > 0.6);
+}
 const SHADE = [1, 1, 0.9, 0.34, 0.55];
 // o: { era, h (wall height whole), low (height today), mat, floor, lamp, base (foot under the ground), roof }
 export function raise(m, P, o = {}) {
@@ -52,12 +64,14 @@ export function raise(m, P, o = {}) {
           if (sd === 'N') m.box(u, v, base, H, z0 - d, z0, { faces: 'NEWt', ...e }); else if (sd === 'S') m.box(u, v, base, H, z1, z1 + d, { faces: 'SEWt', ...e }); else if (sd === 'W') m.box(x0 - d, x0, base, H, u, v, { faces: 'WNSt', ...e }); else m.box(x1, x1 + d, base, H, u, v, { faces: 'ENSt', ...e }); }
       }
       m.quiet = q;
-      // crenels where a wall looks out on the open
-      if (o.cren !== false) for (const [sd, l] of [['N', w.N], ['S', w.S], ['W', w.W], ['E', w.E]]) for (const [a, b, t] of l) {
-        if ((t !== 0 && !(t === 2 && o.crenIn)) || b - a < 1.6) continue;
-        if (sd === 'N') m.crenels(a, b, h, z0, z1, { edges: 'N', pitch: o.pitch ?? 1.25, solid: false }); else if (sd === 'S') m.crenels(a, b, h, z0, z1, { edges: 'S', pitch: o.pitch ?? 1.25 });
-        else { m.at(sd === 'E' ? x1 : x0, a, 90); m.crenels(0, b - a, h, sd === 'E' ? 0 : -(x1 - x0), sd === 'E' ? x1 - x0 : 0, { edges: sd === 'E' ? 'N' : 'S', pitch: o.pitch ?? 1.25 }); m.back(); }
-      }
+    }
+    // crenels along every edge that looks out on the open, unbroken over the joints between the pieces of wall and over the doorways
+    if (o.cren !== false) for (const [sd, a, b, at, t, door] of edges(B, o.crenIn, h)) {
+      // spouts of fired clay under the crenels that carry the roof's rain clear of the wall (inferred)
+      if (o.bays) { const n = Math.floor((b - a) / 8.5), q = m.quiet; m.quiet = true; for (let i = 0; i < n; i++) { const c = a + (i + 0.5) * (b - a) / n, u = sd === 'N' || sd === 'W' ? -1 : 1, s0 = at + u * 0.0, s1 = at + u * 0.75, lo = Math.min(s0, s1), hi = Math.max(s0, s1); if (sd === 'N' || sd === 'S') m.box(c - 0.09, c + 0.09, h - 0.3, h - 0.16, lo, hi, { mat: M.clay, faces: 'EWSNtu' }); else m.box(lo, hi, h - 0.3, h - 0.16, c - 0.09, c + 0.09, { mat: M.clay, faces: 'EWSNtu' }); } m.quiet = q; }
+      const p = { edges: 'N', pitch: o.pitch ?? 1.25, solid: !door }, k = Math.min(t, 1.2);
+      if (sd === 'N') m.crenels(a, b, h, at, at + k, p); else if (sd === 'S') m.crenels(a, b, h, at - k, at, { ...p, edges: 'S' });
+      else { m.at(at, a, 90); m.crenels(0, b - a, h, sd === 'E' ? 0 : -k, sd === 'E' ? k : 0, { ...p, edges: sd === 'E' ? 'N' : 'S' }); m.back(); }
     }
     for (const [x0, z0, x1, z1, dh = 2.3, arch] of B.doors) {
       const along = B.solid((x0 + x1) / 2 - (x1 - x0) / 2 - 0.05, (z0 + z1) / 2) && B.solid(x1 + 0.05, (z0 + z1) / 2);   // the lintel spans from wall to wall

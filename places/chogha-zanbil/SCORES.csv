@@ -119,3 +119,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T04:35,4b1a1c8,5,after,tombs,complete,5.5,6.5,75,claude-opus-5-6,none,code,0,uniform brick and one plain slab
 2026-12-23T04:35,4b1a1c8,5,after,guardians,complete,5.5,6,70,claude-opus-5-6,none,code,0,tube legs and no glaze wear
 2026-12-23T04:35,4b1a1c8,5,after,people and camp,complete,4.5,4.5,60,claude-opus-5-6,none,code,0,one robe for all and no women
+2026-12-23T04:58,6c8a033,6,after,whole,today,6,6.5,85,claude-opus-5-6,none,code,0,court floor and ground look computer-made
+2026-12-23T04:58,6c8a033,6,after,ziggurat,today,6.5,6.5,95,claude-opus-5-6,none,code,0,built square though plan and map show skewed sides
+2026-12-23T04:58,6c8a033,6,after,gates and stairs,today,6,6.5,90,claude-opus-5-6,none,code,0,steps and bricks sharp and even; not worn
+2026-12-23T04:58,6c8a033,6,after,ring wall and courts,today,5,5.5,75,claude-opus-5-6,none,code,0,zigzag brick courses on the round altar
+2026-12-23T04:58,6c8a033,6,after,temples,today,5,6,85,claude-opus-5-6,none,code,0,ruined walls look like poured sand
+2026-12-23T04:58,6c8a033,6,after,temenos wall,today,5,6,85,claude-opus-5-6,none,code,0,one smooth rippled bank without brick
+2026-12-23T04:58,6c8a033,6,after,outer wall and royal quarter,today,5,6,80,claude-opus-5-6,none,code,0,flat-topped slabs of one height
+2026-12-23T04:58,6c8a033,6,after,ground and plants,today,5,5.5,85,claude-opus-5-6,none,code,0,blotchy yellow and green carpet
+2026-12-23T04:58,6c8a033,6,after,night light,today,6,6,90,claude-opus-5-6,none,code,0,light too even on the brick faces
+2026-12-23T04:58,6c8a033,6,after,whole,complete,5.5,6,80,claude-opus-5-6,none,code,0,bare smooth city without traces of use
+2026-12-23T04:58,6c8a033,6,after,ziggurat,complete,5.5,6,90,claude-opus-5-6,none,code,0,large even faces and a true square plan
+2026-12-23T04:58,6c8a033,6,after,gates and stairs,complete,6,6,90,claude-opus-5-6,none,code,0,uniform brick without wear
+2026-12-23T04:58,6c8a033,6,after,ring wall and courts,complete,5.5,6,75,claude-opus-5-6,none,code,0,long structure of the north-west court missing
+2026-12-23T04:58,6c8a033,6,after,temples,complete,5.5,6,85,claude-opus-5-6,none,code,0,blank plaster walls all alike
+2026-12-23T04:58,6c8a033,6,after,temenos wall,complete,5.5,6,85,claude-opus-5-6,none,code,0,one brown plaster without foot wear
+2026-12-23T04:58,6c8a033,6,after,outer wall and royal quarter,complete,5,6,80,claude-opus-5-6,none,code,0,blank blocks on empty ground
+2026-12-23T04:58,6c8a033,6,after,ground and plants,complete,5,5,80,claude-opus-5-6,none,code,0,same blotchy ground; few trodden ways
+2026-12-23T04:58,6c8a033,6,after,night light,complete,5.5,5,85,claude-opus-5-6,none,code,0,upper stages look floodlit
+2026-12-23T04:58,6c8a033,6,after,interiors,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,plain walls and sparse contents
+2026-12-23T04:58,6c8a033,6,after,tombs,complete,6,6,80,claude-opus-5-6,none,code,0,even brick; only one tomb shown
+2026-12-23T04:58,6c8a033,6,after,guardians,complete,5,5,60,claude-opus-5-6,none,code,0,bull with post-like legs
+2026-12-23T04:58,6c8a033,6,after,people and camp,complete,5.5,5,75,claude-opus-5-6,none,code,0,smooth doll-like figures; camp seen only from afar

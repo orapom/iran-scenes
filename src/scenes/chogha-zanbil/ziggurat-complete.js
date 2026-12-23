@@ -6,10 +6,10 @@
 import { Group } from 'three';
 import { Mason, M } from './mason.js';
 import { raise } from './blocks.js';
-import { SIDES, PLINTH, BAY, STAGES } from './ziggurat-measures.js';
+import { SIDES, PLINTH, BAY, STAGES, LEAN, lean } from './ziggurat-measures.js';
 import { flight } from './ziggurat-today.js';
 import { masonry } from './masonry-material.js';
-import { Footing } from './footing.js';
+import { Footing, leaning } from './footing.js';
 import { makeStageRooms, hollows, mouths, B_DOOR } from './stage-rooms.js';
 
 export const meta = {
@@ -78,7 +78,7 @@ function climb(m, c) {
 }
 
 export function makeComplete(c) {
-  const { feet, brick } = c, m = new Mason(feet, 1250), G = new Group(), P = PLINTH; G.name = 'ziggurat-complete';
+  const { brick } = c, feet = leaning(c.feet, LEAN), had = c.lamps?.length || 0, m = new Mason(feet, 1250), G = new Group(), P = PLINTH; G.name = 'ziggurat-complete';
   const S1 = STAGES[0].half, gates = Object.fromEntries(Object.keys(SIDES).map((k) => [k, []])), W = Object.fromEntries(CLIMB.map((k) => [k.side, k]));
   for (const [k, deg] of Object.entries(SIDES)) {
     m.at(0, 0, deg);
@@ -108,6 +108,6 @@ export function makeComplete(c) {
     m.quiet = q; m.box(-1.3, 1.3, 0, 0.7, -6.7, -5.5, { mat: M.gypsum }); m.box(-1.0, 1.0, 0.7, 0.9, -6.7, -5.7, { mat: M.gold }); m.turned(0, -6.2, [[0.3, 0.9], [0.36, 1.1], [0.26, 1.6], [0.24, 1.9], [0.3, 2.15], [0.1, 2.28], [0.14, 2.42], [0.1, 2.6], [0, 2.66]], { mat: M.gold, seg: 18 });
     for (const s of [-3.4, 3.4]) m.box(s - 0.5, s + 0.5, 0, 0.75, 4.9, 5.7, { mat: M.plaque });
   }); m.back(); m.dy = 0;
-  G.add(m.mesh(brick, 'ziggurat-complete'), makeStageRooms(c)); return G;
+  G.add(m.mesh(brick, 'ziggurat-complete'), makeStageRooms({ ...c, feet })); return lean(G, c.lamps, had);
 }
 export function build() { const f = () => new Footing(); return makeComplete({ feet: { g: f(), t1: f(), t2: f(), t3: f(), t4: f() }, brick: masonry({ age: 0 }) }); }

@@ -92,7 +92,9 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
 - Three doorways of today's ruins cannot be stepped through.
 - Dress follows the queen's statue (NOTES.md#dress); the townspeople's is inferred. Where each lamp stood indoors is inferred.
 - Also greyed on the map: small remains by the northern temples, wall lines in the north-east, a block at the foot of the ziggurat's north-east face, two pieces of wall by
-  Palaces I and III. What they are is not known.
+  Palaces I and III, three blocks outside the Royal Gate, two parallel walls in the south, a block by Palace II. What they are is not known; faint lines on the plan south of
+  the temenos' south-west wall and at 533, -365 and 606 to 628, -335 are not on the map.
+- The plaster's patches, damp feet and streaks, the clay spouts, the buttresses of the temples, the goods' order in the stores and the cloth over the gods' images are inferred.
 - By the project's rule the sun stays in the frame, though the opening view looks north.
 
 ## Frame time

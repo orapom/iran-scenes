@@ -3,12 +3,12 @@
 // classic photograph from the south corner (r51), whose camera was solved from the 7.6 m rhythm of the buttresses.
 import { Group } from 'three';
 import { Mason, M } from './mason.js';
-import { SIDES, PLINTH, BAY, S1 } from './ziggurat-measures.js';
+import { SIDES, PLINTH, BAY, S1, LEAN, lean } from './ziggurat-measures.js';
 import { height, coreMesh } from './core-today.js';
 import { torn } from './torn.js';
 import { bricks } from './loose-bricks.js';
 import { masonry } from './masonry-material.js';
-import { FLAT, Footing } from './footing.js';
+import { FLAT, Footing, leaning } from './footing.js';
 
 export const meta = {
   id: 'chogha-zanbil/ziggurat-today', name: { fa: 'زیگورات امروز', en: 'The ziggurat today' }, kind: 'building', place: 'chogha-zanbil', made: 'code',
@@ -93,7 +93,8 @@ export function flight(m, d0, d1, y0, y1, w, n, s0 = 0, o = {}) {
   m.at(s0, d0, -90); m.steps(0, d0 - d1, y0, y1, -w, w, { n, base: undefined, ...o }); m.back();
 }
 
-export function makeToday(feet, material) {
+export function makeToday(ground, material) {
+  const feet = leaning(ground, LEAN);
   const m = new Mason(feet, 1250), G = new Group(); G.name = 'ziggurat-today';
   const P = PLINTH;
   for (const [k, deg] of Object.entries(SIDES)) {
@@ -118,6 +119,6 @@ export function makeToday(feet, material) {
   G.add(m.mesh(material, 'ziggurat-today-walls'), coreMesh(material));
   if (feet.g) feet.g.fn(FLAT, -49.2, 49.2, -49.2, 49.2, height);
   G.add(bricks(material)); G.userData.rough = true;
-  return G;
+  return lean(G);
 }
 export function build() { return makeToday({ g: new Footing() }, masonry({ age: 1 })); }

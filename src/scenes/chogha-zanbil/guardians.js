@@ -2,7 +2,8 @@
 // griffins (winged, beaked) at others (NOTES.md#guardians); their setting in pairs before all four gates is inferred. About
 // 1.3 m high; the bull's hump, dewlap and short thick legs are the found one's; its inscription along the back is not drawn.
 import { Mason, M } from './mason.js';
-import { SIDES, PLINTH } from './ziggurat-measures.js';
+import { SIDES, PLINTH, LEAN, lean } from './ziggurat-measures.js';
+import { leaning } from './footing.js';
 import { masonry } from './masonry-material.js';
 
 export const meta = {
@@ -35,8 +36,8 @@ export function griffin(m) {
   tube(m, [[-0.58, 0.72, 0, 0.025, 0.025], [-0.74, 0.76, 0, 0.022, 0.022], [-0.82, 0.92, 0, 0.02, 0.02], [-0.76, 1.05, 0, 0.004, 0.004]], 7, o); m.box(-0.8, 0.8, -0.24, 0, -0.3, 0.3, { mat: M.brick, solid: false });
 }
 export function makeGuardians(c) {
-  const m = new Mason(c.feet, 9);
+  const m = new Mason(leaning(c.feet, LEAN), 9);
   for (const [k, deg] of Object.entries(SIDES)) for (const g of [-1, 1]) { m.at(0, 0, deg); m.at(g * 3.35, PLINTH.half + 1.6, 90); m.dy = 1.9 + 0.24; (k === 'NE' || k === 'SW' ? bull : griffin)(m); m.back(); m.back(); }
-  m.dy = 0; return m.mesh(c.brick, 'guardians');
+  m.dy = 0; return lean(m.mesh(c.brick, 'guardians'));
 }
 export function build() { const m = new Mason({}); m.dy = 0.24; bull(m); m.at(0, 1.6); griffin(m); return m.mesh(masonry({ age: 0 })); }

@@ -35,7 +35,7 @@ function awning(m, l, R) {
 }
 const THINGS = {
   bench(m, l) { m.box(0.05, l - 0.05, 0, 0.42, -0.5, 0, { mat: M.gypsum, ao: 0.55 }); const q = m.quiet; m.quiet = true; m.box(0.2, Math.min(l - 0.2, 2.6), 0.42, 0.45, -0.47, -0.03, { mat: M.reed, faces: 'EWSNt', ao: 0.55 }); m.quiet = q; },
-  jars(m, l, R) { const y = m.dy; m.dy = y - 0.12; for (let x = 0.42; x < Math.min(l - 0.3, 4.2); x += 0.85) jar(m, x, -0.42, 0.6 + R() * 0.12); m.dy = y; },
+  jars(m, l, R, ao = 0.55) { const y = m.dy; m.dy = y - 0.12; for (let x = 0.42; x < Math.min(l - 0.3, 4.2); x += 0.85) jar(m, x, -0.42, 0.6 + R() * 0.12, false, ao); m.dy = y; },
   oven(m, l) { for (let x = 0.7; x < Math.min(l, 2.4); x += 1.3) m.turned(x, -0.65, OVEN, { mat: M.plaster, seg: 20, ao: 0.6 }); },
   table(m, l) { const c = l / 2; m.box(c - 0.5, c + 0.5, 0, 0.62, -0.62, -0.05, { mat: M.brick, ao: 0.6 }); for (const s of [-0.25, 0.22]) m.turned(c + s, -0.33, [[0.07, 0.62], [0.17, 0.72], [0.14, 0.72], [0, 0.66]], { mat: s < 0 ? M.glazeB : M.plaster, seg: 14, solid: false }); },
 };
@@ -48,7 +48,7 @@ export function furnishRooms(m, plan, { kind = 'palace', avoid = [], seed = 1 } 
     const n = L > 14 ? 3 : L > 7 ? 2 : 1, f = free(r, plan.doors, []).filter((s) => s.l > 0.6); for (let i = 0; i < n && f.length; i++) { const s = f[i % Math.min(2, f.length)], u = n === 1 ? 0.5 : (i + 0.6) / (n + 0.2); onWall(m, r, s, (l) => lamp(m, l * u, 0, 180, 1.8, Math.min(8, 4 + w))); }
   }
   plan.rooms.forEach((o, i) => {
-    const r = Array.isArray(o) ? o : o.r, [x0, z0, x1, z1] = r, w = Math.min(x1 - x0, z1 - z0), L = Math.max(x1 - x0, z1 - z0); if (o.open && o.name && kind === 'palace' && w > 8) { const f = free(r, plan.doors, avoid), s = f[0]; if (s) onWall(m, r, s, (l) => awning(m, Math.min(l - 0.4, 13), R)); f.slice(1, 4).forEach((t, k) => onWall(m, r, t, (l) => THINGS[['jars', 'oven', 'bench'][k]](m, Math.min(l, 6), R))); return; }
+    const r = Array.isArray(o) ? o : o.r, [x0, z0, x1, z1] = r, w = Math.min(x1 - x0, z1 - z0), L = Math.max(x1 - x0, z1 - z0); if (o.open && o.name && kind === 'palace' && w > 8) { const f = free(r, plan.doors, avoid), s = f[0]; if (s) onWall(m, r, s, (l) => awning(m, Math.min(l - 0.4, 13), R)); f.slice(1, 4).forEach((t, k) => onWall(m, r, t, (l) => THINGS[['jars', 'oven', 'bench'][k]](m, Math.min(l, 6), R, 1))); return; }
     if (o.open || w < 1.7 || (kind === 'temple' && o.name && !/store|انبار/i.test(o.name.en + o.name.fa)) || /passage/i.test(o.name?.en || '')) return;
     const f = free(r, plan.doors, avoid), use = (k, s) => s && onWall(m, r, s, (l) => THINGS[k](m, l, R)), hall = o.name || (w > 2.4 && L > 9); if (!f.length) return;
     if (hall) {

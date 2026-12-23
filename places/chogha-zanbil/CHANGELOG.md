@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 7: the ziggurat's true angle, a trodden court, full storerooms, a city in use
+- Both: the ziggurat is no longer square: map and excavation plan agree on about 1.4° (NOTES.md#angles). Stages, rooms, stairs, footings, guardians, fires, lamps and the site map lean
+  together (`leaning()` in `footing.js`, `lean()` in `ziggurat-measures.js`).
+- `today`: the court is trodden earth with patches of cracked slabs (r31, w32), no longer one tiled sheet; bricks differ more, with deep joints (r31, r42); the round altar's courses are level again; the
+  mound has broad washed backs instead of ripples (w36); clay is the plain's base colour; rounded stones.
+- `complete`: storerooms filled on both sides (baskets, small pots, jars of fired clay); the gods' images veiled in dyed wool; bowls, mats and blue bands in the cellas; crenels unbroken over the
+  joints of the walls; plaster of different ages, patched, damp at the foot; spouts; buttresses on the temples. All inferred, see README.
+- Both: a tower that blocked the Royal Passage is gone.
+- Reviewed by: independent Opus review of pass 6, `2026-12-23-opus-after-pass6.md` (whole, realism/accuracy: `today` 6/6.5, `complete` 5.5/6); this pass answers its findings 1, 2, 3, 6 and parts of 4, 5 and 7.
+- Checked: walk test, 217 doorways: `complete` none blocked, `today` 3; day, night, phone, both eras, no console errors.
+- Left: the bull and griffin (8), steps worn as geometry (4), ruined walls of the outer buildings (5), the long structure of the north-west court, ways to the palaces' doors.
+
 ## 2026-12-23: pass 6: lamplit rooms, a peopled city, the temenos gates, a drier plain
 - `complete`: women, children and workmen beside the men, in dress after the queen's statue (NOTES.md#dress; new outfits in the shared people library), in
   groups that face each other, none in front of the gate's stair. Every room has oil lamps whose light falls off; gypsum walls with grime and trowel marks.

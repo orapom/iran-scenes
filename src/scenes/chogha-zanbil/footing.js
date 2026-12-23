@@ -11,7 +11,10 @@ export const frame = (x, z, deg = 0, f = FLAT) => {
   const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
   return { x: f.x + f.c * x - f.s * z, z: f.z + f.s * x + f.c * z, c: f.c * c - f.s * s, s: f.s * c + f.c * s };
 };
-export const place = (f, x, z) => [f.x + f.c * x - f.s * z, f.z + f.s * x + f.c * z];
+// (a frame with `k` leans: everything placed by it is pushed along -z by k for every metre of x: the ziggurat is not square, NOTES.md#angles)
+export const place = (f, x, z) => { const X = f.x + f.c * x - f.s * z; return [X, f.z + f.s * x + f.c * z - (f.k || 0) * X]; };
+// the footings as a leaning building sees them: it is built as if square, its boxes lean
+export const leaning = (feet, k) => Object.fromEntries(Object.entries(feet).map(([n, g]) => { const F = (f) => ({ ...f, k }); return [n, { box: (f, ...a) => g.box(F(f), ...a), fn: (f, ...a) => g.fn(F(f), ...a), over: (f, ...a) => g.over(F(f), ...a), hole: (f, ...a) => g.hole(F(f), ...a), height: (x, z) => g.height(x, z - k * x), blocked: (x, z, h) => g.blocked(x, z - k * x, h) }]; }));
 
 export class Footing {
   constructor(base = () => NaN) { this.base = base; this.map = new Map(); this.n = 0; }
@@ -32,7 +35,7 @@ export class Footing {
     let h = -1e9, hole = false;
     for (const p of l) {
       if (p.k === 2) continue;
-      const f = p.f, dx = x - f.x, dz = z - f.z, lx = f.c * dx + f.s * dz, lz = f.c * dz - f.s * dx;
+      const f = p.f, dx = x - f.x, dz = z + (f.k || 0) * x - f.z, lx = f.c * dx + f.s * dz, lz = f.c * dz - f.s * dx;
       if (lx < p.x0 || lx > p.x1 || lz < p.z0 || lz > p.z1) continue;
       if (p.k === 3) hole = true; else { const y = p.k ? p.fn(lx, lz) : p.y; if (y > h) h = y; }
     }
@@ -43,7 +46,7 @@ export class Footing {
     const l = this.map.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (!l) return false;
     for (const p of l) {
       if (p.k !== 2 || p.y0 > h + HEAD || p.y1 < h + STEP) continue;
-      const f = p.f, dx = x - f.x, dz = z - f.z, lx = f.c * dx + f.s * dz, lz = f.c * dz - f.s * dx;
+      const f = p.f, dx = x - f.x, dz = z + (f.k || 0) * x - f.z, lx = f.c * dx + f.s * dz, lz = f.c * dz - f.s * dx;
       if (lx >= p.x0 && lx <= p.x1 && lz >= p.z0 && lz <= p.z1) return true;
     }
     return false;
