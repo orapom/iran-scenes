@@ -93,11 +93,11 @@ class Land {
   // a patch: f(a, b) -> terrace x, z over a grid; normals from the height itself, so patches meet without a seam
   patch(f, na, nb, dy = null) {
     const b0 = this.p.length / 3, e = 0.45; for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) { const [x, z] = f(i / na, j / nb), y = groundAt(x, z, this.C) + (dy ? dy(i / na, j / nb, x, z) : 0), nx = groundAt(x - e, z, this.C) - groundAt(x + e, z, this.C), nz = groundAt(x, z - e, this.C) - groundAt(x, z + e, this.C), l = Math.hypot(nx, 2 * e, nz);
-      this.p.push(x, y, z); this.n.push(nx / l, 2 * e / l, nz / l); const m = 0.86 + 0.22 * vn(x * 0.06, z * 0.06, 9), w = vn(x * 0.03, z * 0.03, 5); this.c.push(0.335 * m + 0.02 * w, 0.272 * m, 0.2 * m); this.a.push(this.C ? 0 : 1 - ss(onPath(x, z), 0.7, 1.5), Math.max(bare(x, z) * ss(y, -9, 1), 0.85 * spurAt(x, z) * ss(vn(x * 0.21, z * 0.21, 3.3), 0.25, 0.5))); }
+      this.p.push(x, y, z); this.n.push(nx / l, 2 * e / l, nz / l); const m = 0.86 + 0.22 * vn(x * 0.06, z * 0.06, 9), w = vn(x * 0.03, z * 0.03, 5); this.c.push(0.335 * m + 0.02 * w, 0.272 * m, 0.2 * m); this.a.push(this.C ? 0 : 1 - ss(onPath(x, z), 0.7, 1.5), Math.max(bare(x, z) * ss(y, -9, 1), 0.85 * spurAt(x, z) * ss(vn(x * 0.21, z * 0.21, 3.3), 0.25, 0.5)), ss(share(x, z), 0.05, 0.75)); }
     const p = (k) => [this.p[k * 3], this.p[k * 3 + 2]]; const A = p(b0), B = p(b0 + na), D = p(b0 + (na + 1) * nb), up = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) < 0;
     for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) { const a = b0 + j * (na + 1) + i, b = a + 1, c = a + na + 1, d = c + 1; if (up) this.i.push(a, b, d, a, d, c); else this.i.push(a, d, b, a, c, d); }
   }
-  build() { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new Float32BufferAttribute(this.c, 3)); g.setAttribute('aP', new Float32BufferAttribute(this.a, 2)); g.setIndex(this.i); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+  build() { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new Float32BufferAttribute(this.c, 3)); g.setAttribute('aP', new Float32BufferAttribute(this.a, 3)); g.setIndex(this.i); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 }
 // under the eastern fortification's own ground (east-fort-ground.js): well below its flat tops, and below the houses' floor where the curtains stand back
 const under = (x, z, C) => { const g = groundAt(x, z, C), f = Math.max(faceAt(z, C), faceAt(z - 2.8, C), faceAt(z + 2.8, C)); return z > 205 && z < 318 && x < f + 1.9 ? -3.4 - g : Math.min(0, topY(x, z, g) - g - 0.9 * (1 - ss(x, 283, 287))); };
@@ -125,8 +125,8 @@ export function tombLand(era = 'today') {
 // the site's soil and rock (ground.js) with what one sees standing on it: blocks parted by dark cracks, lichen, straw-yellow grass in the earth between, the ways pale and trodden
 function landMaterial(C) {
   const m = groundMaterial('soil', C), prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.side = 0;
-  m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aP; varying vec2 vP2;').replace('#include <project_vertex>', 'vP2 = aP;\n#include <project_vertex>');
-    const a = sh.fragmentShader.replace('void main() {', `varying vec2 vP2;
+  m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aP; varying vec3 vP2;').replace('#include <project_vertex>', 'vP2 = aP;\n#include <project_vertex>');
+    const a = sh.fragmentShader.replace('void main() {', `varying vec3 vP2;
       // the distance to the nearest joint of a pattern of blocks (cells of about 1), and the block's own number
       vec2 blocks(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(h2(i + g), h2(i + g + 7.7)); float d = length(g + o * 0.9 - f); if (d < a) { b = a; a = d; id = h2(i + g + 3.3); } else if (d < b) b = d; } return vec2(b - a, id); }
       void main() {`)
@@ -145,9 +145,9 @@ function landMaterial(C) {
           tilt = (vec2(fract(b1.y * 57.3), fract(b1.y * 91.7)) - 0.5) * 0.75 * f1 + (vec2(fract(b2.y * 37.3), fract(b2.y * 71.7)) - 0.5) * 0.4 * f2; tilt *= rockP; }
         st = mix(st, st * 0.55, 0.6 * smoothstep(0.62, 0.8, n2.b * 0.5 + n3.g * 0.5) * nearK);
         // earth: reddish buff, small stones, straw-coloured grass
-        vec3 so = mix(vec3(0.42, 0.315, 0.215), vec3(0.47, 0.385, 0.285), n1.g) * (0.84 + 0.32 * n2.r); so = mix(so, vec3(0.5, 0.41, 0.225) * (1.0 + (n3.b - 0.5) * 0.5 * nearK), 0.65 * smoothstep(0.45, 0.62, w5.a * 0.5 + n1.a * 0.3 + n2.b * 0.2)); so = mix(so, st, 0.75 * smoothstep(0.66, 0.72, n3.a) * nearK);
-        vec3 path = vec3(0.6, 0.52, 0.41) * (0.88 + 0.24 * n2.r) * (1.0 + 0.12 * (n3.g - 0.5) * nearK);
-        vec3 gc = mix(mix(so, st, rockP), path, vP2.x * 0.85); col = mix(gc, col, smoothstep(60.0, 400.0, dist) * 0.45);
+        vec2 b9; float g9; vec3 so = ggEarth(tp, fw, 0.25 + 0.45 * lw.g, 0.62, 0.15, b9, g9); gBump = b9 * (1.0 - rockP); so = mix(so, st, 0.75 * smoothstep(0.66, 0.72, n3.a) * nearK);
+        vec3 path = vec3(0.56, 0.475, 0.375) * (0.9 + 0.2 * n2.r) * mix(1.0, g9, 0.6);
+        vec3 gc = mix(mix(so, st, rockP), path, vP2.x * 0.85); col = mix(gc, col, max(smoothstep(60.0, 400.0, dist) * 0.3, 1.0 - vP2.z));
         rockK *= 1.0 - 0.8 * (1.0 - smoothstep(20.0, 160.0, dist)); rockNw = normalize(mix(Ng + vec3(n2.r - 0.5, 0.0, n2.b - 0.5) * 0.35 * nearK + vec3(tilt.x, 0.0, tilt.y), rockNw, rockK)); rockK = max(rockK, 0.95 * (1.0 - smoothstep(0.1, 0.6, fw))); }
       diffuseColor.rgb = col;`); if (!a.includes('vec2 blocks')) throw new Error('tomb-land: the ground shader has changed its shape'); sh.fragmentShader = a; };
   m.customProgramCacheKey = () => ck.call(m) + '-tombland'; return m;
@@ -158,7 +158,7 @@ function boulders(L, C) {
     const s = (0.45 + 1.5 * r() ** 2.4) * (id === 'U' ? 0.6 : 1), a = r() * 6.3; let hole = false; for (const i of ['N', 'S']) { const [u, w] = toTomb(i, x, z); if (w > -2.4 && w < COLLAR[i].end + 3) { const c = cut(i, Math.max(w, 2.4)); if (u > c[0] - 1.6 * s - 0.6 && u < c[1] + 1.6 * s + 0.6) hole = true; } } if (hole) continue; n++;
     const y0 = groundAt(x, z, C), hx = s * (0.8 + 0.6 * r()), hz = s * (0.6 + 0.4 * r()), hy = s * (0.35 + 0.35 * r()), ca = Math.cos(a), sa = Math.sin(a), tl = (r() - 0.5) * 0.5, b0 = L.p.length / 3, N = 8, rows = [[-1, 0.92], [0.35, 1.0], [0.85, 0.82], [1, 0.42]], P = [];
     for (const [h, f] of rows) for (let i = 0; i <= N; i++) { const t = i % N / N * Math.PI * 2, sq = 1 / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))) ** 0.75, j = 0.82 + 0.36 * vn(i % N * 1.7 + n, h * 2, 3), X = Math.cos(t) * hx * sq * f * j, Z = Math.sin(t) * hz * sq * f * j, Y = h * hy + X * tl + 0.12 * s * (vn(i % N * 2.3, h * 3 + n, 1) - 0.5); P.push([x + X * ca + Z * sa, y0 + Y - 0.12 * s, z - X * sa + Z * ca]); }
-    P.push([x, y0 + hy * 1.02 - 0.12 * s, z]); const add = (A, B, D) => { const e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...m) || 1, i0 = L.p.length / 3, up = m[1] >= -1e-6 || true; void up; for (const V of [A, B, D]) { L.p.push(...V); L.n.push(m[0] / l, m[1] / l, m[2] / l); const t = 0.9 + 0.2 * vn(V[0], V[1], V[2]); L.c.push(0.335 * t, 0.272 * t, 0.2 * t); L.a.push(0, 1); } L.i.push(i0, i0 + 1, i0 + 2); };
+    P.push([x, y0 + hy * 1.02 - 0.12 * s, z]); const add = (A, B, D) => { const e = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], f = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...m) || 1, i0 = L.p.length / 3, up = m[1] >= -1e-6 || true; void up; for (const V of [A, B, D]) { L.p.push(...V); L.n.push(m[0] / l, m[1] / l, m[2] / l); const t = 0.9 + 0.2 * vn(V[0], V[1], V[2]); L.c.push(0.335 * t, 0.272 * t, 0.2 * t); L.a.push(0, 1, 1); } L.i.push(i0, i0 + 1, i0 + 2); };
     for (let q9 = 0; q9 < rows.length - 1; q9++) for (let i = 0; i < N; i++) { const A = P[q9 * (N + 1) + i], B = P[q9 * (N + 1) + i + 1], D = P[(q9 + 1) * (N + 1) + i], E = P[(q9 + 1) * (N + 1) + i + 1]; add(A, D, B); add(B, D, E); } for (let i = 0; i < N; i++) add(P[3 * (N + 1) + i], P[P.length - 1], P[3 * (N + 1) + i + 1]); void b0; }
 }
 // low thorn cushions and dry tufts in the cracks and on the scree (photographs of the slope)

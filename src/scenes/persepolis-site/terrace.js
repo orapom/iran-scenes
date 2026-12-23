@@ -6,7 +6,7 @@
 // the unlevelled earth and rock of the NW quarter). Terrace frame, returned in the site frame.
 import { Mesh, Group, MathUtils } from 'three';
 import { parapetRun } from './complete-parapet.js';
-import { GB } from './geo.js';
+import { GB, withTop } from './geo.js';
 import { OUTLINE, topH, inside, edgeDist, terraceGroup, ST } from './frame.js';
 import { litMaterial } from './stone.js';
 import { rng } from '../../tex.js';
@@ -74,7 +74,7 @@ export function terrace(M, groundMat, complete = false) {
       prev = { dy, sb }; d0 = d1;
     }
   }
-  site.add(shadowy(new Mesh(gw.build(), M.wall)), shadowy(new Mesh(gt.build(), M.top)));
+  site.add(shadowy(new Mesh(withTop(gw.build()), M.wall)), shadowy(new Mesh(gt.build(), M.top)));
   if (!complete) {
     const cl = new Mesh(gc.build(), litMaterial({ color: 0x3a342c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     cl.receiveShadow = true; site.add(cl);
@@ -103,7 +103,7 @@ export function terrace(M, groundMat, complete = false) {
 // the unlevelled earth and rock of the NW quarter (never excavated): low mounds behind the wall
 export function earth(x, z) {
   const m = MathUtils.smoothstep(-z, 50, 95) * MathUtils.smoothstep(x, 8, 30);
-  return m * (x > 128 ? 0.05 : 0.22) * (1.2 + 1.1 * Math.sin(x * 0.17 + 1.3) * Math.sin(z * 0.19 + 0.4) + 0.5 * Math.sin(x * 0.43 + z * 0.39));
+  return m * (x > 128 ? 0.012 : 0.22) * (1.2 + 1.1 * Math.sin(x * 0.17 + 1.3) * Math.sin(z * 0.19 + 0.4) + 0.5 * Math.sin(x * 0.43 + z * 0.39));
 }
 
 function norm(x, z) { const l = Math.hypot(x, z) || 1; return [x / l, z / l]; }

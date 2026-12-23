@@ -36,7 +36,7 @@ export const put = (g, L, b, m, name, o = {}) => { if (!b.tris) return null; con
 // the ground inside today's footings and before them: reddish trodden earth with dry straw-coloured grass (the satellite, photographs): grass 0..1, red 0..1
 export function dryEarth(L, { grass = 0.5, red = 0.6, gravel = 0 } = {}) {
   const m = L.adopt(taGround('floor')), prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.polygonOffset = false; const f = (x) => Number(x).toFixed(3);
-  m.onBeforeCompile = (sh, r) => { prev(sh, r); const a = sh.fragmentShader, b = a.replace(' * 0.7, bl = ', ' * 0.12, bl = ').replace('diffuseColor.rgb *= c;', `c = mix(c, vec3(0.45, 0.335, 0.255) * (0.86 + 0.26 * a.r + 0.16 * (d.g - 0.5)), ${f(red)} * (0.75 + 0.25 * smoothstep(0.35, 0.65, b.b))); c = mix(c, vec3(0.61, 0.52, 0.32) * (0.72 + 0.5 * d.r + 0.25 * (m2.b - 0.5)), ${f(grass)} * smoothstep(0.42, 0.68, a.g * 0.55 + b.r * 0.45)); c = mix(c, vec3(0.63, 0.61, 0.565) * (0.9 + 0.2 * d.g), ${f(gravel)}); diffuseColor.rgb *= c;`);
+  m.onBeforeCompile = (sh, r) => { prev(sh, r); const a = sh.fragmentShader, b = a.replace(' * 0.7, bl = ', ' * 0.12, bl = ').replace('diffuseColor.rgb *= c;', `{ vec2 b9; float g9; c = mix(c, ggEarth(p + 31.7, fw, ${f(red)}, ${f(grass)}, 0.2, b9, g9), 1.0); bump = b9; } ${gravel ? `c = mix(c, grav, ${f(gravel)}); bump = mix(bump, bG, ${f(gravel)});` : ''} diffuseColor.rgb *= c;`);
     if (a === b) throw new Error('mudworks: the shared ground has changed its shape'); sh.fragmentShader = b; };
   m.customProgramCacheKey = () => ck.call(m) + `-dry${f(grass)}${f(red)}${f(gravel)}`; return m;
 }

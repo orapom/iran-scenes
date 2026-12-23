@@ -29,15 +29,15 @@ const BANK = 270.5;
 const CUT = [[138.05, 199.3, 229.5], [132.95, 229.5, 256.0], [125.7, 256.0, 297.2], [129.5, 297.2, 363]];
 const west = (z) => (CUT.find(([, a, b]) => z >= a && z < b) || CUT[CUT.length - 1])[0];
 // the street's and the open ground's level at (x, z)
-export function baseY(x, z) {
-  let y = floorY(x, z) - 0.03; if (x > 171.1 || z < 199.4) y = MathUtils.lerp(hundredH(x, 199.0) + 0.02, y, ss(z, 199.8, 204.6)); if (x > 257.5) y = MathUtils.lerp(y, topH(x, z) + 0.03, Math.min(1, (x - 257.5) / (BANK - 257.5))); if (z > 205.6 && x > 258.4) y = houseY(x, z, topH(x, z) + 0.03); return y;
+export function baseY(x, z, C = false) {
+  let y = floorY(x, z) - 0.03; if (x > 171.1 || z < 199.4) y = MathUtils.lerp(hundredH(x, 199.0) + 0.02, y, ss(z, 199.8, 204.6)); if (x > 257.5) y = MathUtils.lerp(y, topH(x, z) + 0.03, Math.min(1, (x - 257.5) / (BANK - 257.5))); if (z > 205.6 && x > 258.4) y = houseY(x, z, topH(x, z) + 0.03, C); return y;
 }
 const upper = (x, z, C) => (z < 231 && x > 100 ? Math.max(tripylonH(Math.min(x - TP.cx, 20.4), Math.min(z - TP.cz, 33.4), C), -2.4) : topH(x, z)) + 0.04;   // the ground held up in the west
-export function sinkTreasury(front, others) {
+export function sinkTreasury(front, others, C = false) {
   const low = (x, z) => z > 199.5 && x > west(z) && x < (z > 206 && z < 318 ? 276.6 : BANK) && z < Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) + 3;
   front?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.userData.sunkR) return; o.userData.sunkR = true; let n = 0;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (y < -19 || !(low(x, z) || (z < 297.2 && low(x + 6.5, z)))) continue; const wall = z > Math.max(southEdge(x - 0.3), southEdge(x + 0.3)) - 4.5;
-      if (wall) { const kh = ss(z, 294.2, 294.8) * (1 - ss(x, 126, 142)), done = kh * (topH(x, z) - yS + 0.35); p.setY(i, y - Math.max(0, (topH(x, z) - baseY(x, z) + 0.3) - done) * (1 - ss(x, 264, BANK))); } else p.setY(i, Math.min(y, Math.min(baseY(x, z), baseY(x - 1.5, z), baseY(x, z - 1.5)) - 0.35)); n++; }
+      if (wall) { const kh = ss(z, 294.2, 294.8) * (1 - ss(x, 126, 142)), done = kh * (topH(x, z) - yS + 0.35); p.setY(i, y - Math.max(0, (topH(x, z) - baseY(x, z) + 0.3) - done) * (1 - ss(x, 264, BANK))); } else p.setY(i, Math.min(y, Math.min(baseY(x, z, C), baseY(x - 1.5, z, C), baseY(x, z - 1.5, C)) - 0.35)); n++; }
     if (n) { p.needsUpdate = true; if (o.geometry.attributes.color) o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
   const v = new Vector3(); for (const q of others) q?.traverse((o) => { const g = o.geometry?.attributes?.position, k = /^hundred-(floor-earth|street)$/.test(o.name) ? 1 : /^tripylon-court/.test(o.name) ? 2 : o.name === 'hadish-south-stone' ? 3 : 0; if (!g || !k || o.userData.sunkR) return; o.userData.sunkR = true; o.updateWorldMatrix(true, false); let n = 0;
     for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); toTerrace(v.x, v.y, v.z, v); if (v.z < (k === 1 ? 199.9 : 199.3) || !low(v.x + (k === 2 ? 0.75 : k === 3 ? -1.5 : 0), v.z) || v.x < 131.2) continue; const t = baseY(v.x, v.z) - 0.45; if (v.y > t) { g.setY(i, g.getY(i) - (v.y - t)); n++; } }

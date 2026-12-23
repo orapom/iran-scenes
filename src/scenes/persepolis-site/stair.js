@@ -8,7 +8,7 @@
 // Near: every step; far (LOD): each flight as one ramp. Terrace frame, returned in the site frame.
 import { Mesh, InstancedMesh, LOD, Group, Object3D, BoxGeometry, CanvasTexture, SRGBColorSpace, RepeatWrapping, CylinderGeometry, Vector3 } from 'three';
 import { parapetRun } from './complete-parapet.js';
-import { GB, merlon } from './geo.js';
+import { GB, merlon, withTop } from './geo.js';
 import { ST, terraceGroup } from './frame.js';
 import { litMaterial } from './stone.js';
 import { rng } from '../../tex.js';
@@ -175,7 +175,7 @@ export function greatStairway(M, complete = false) {
     }
   }
   // the top of the inner wall at each end of the top landing, under the steps' first nosing
-  const wall = shadowy(new Mesh(gw.build(), M.wall)), tops = shadowy(new Mesh(gt.build(), M.top)), mer = shadowy(new Mesh(gm.build(), M.wall));
+  const wall = shadowy(new Mesh(withTop(gw.build()), M.wall)), tops = shadowy(new Mesh(gt.build(), M.top)), mer = shadowy(new Mesh(gm.build(), M.wall));
   site.add(wall, tops); near.add(mer);
 
   if (complete) {

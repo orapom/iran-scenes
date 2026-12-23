@@ -69,7 +69,7 @@ export function apadanaGround(era = 'today') {
 
   // ---------------------------------------------------------------- sign boards (two posts, a brown panel)
   {
-    const spots = [[E + APA.run + 4.5, -8, 1], [E + APA.run + 4.5, 8, 1], [6, -E - APA.run - 4, 0], [E - 6, 3.2, 2]];
+    const spots = [[E + APA.run + 4.5, -(APA.front / 2 + 3), 1], [E + APA.run + 4.5, APA.front / 2 + 3, 1], [-(APA.front / 2 + 3), -E - APA.run - 4, 0], [E - 6, 3.2, 2]]   /* the boards stand at the stairways' ends, clear of the carving */;
     const panel = new MeshStandardMaterial({ color: 0x5a3d26, roughness: 0.7 });
     for (const [u, v, face] of spots) {
       const [tx, tz] = at(u, v), y = face === 2 ? floorY(u) : courtY(u, v), g = new Object3D();

@@ -8,6 +8,7 @@ export function freshMats() {
     const m = stoneMaterial(mode, { repair: 0, seed });
     // Keep the masonry joint layout, grain and niche shading from stone.js. Its
     // modern repairs include hard-coded patches independent of the repair rate.
+    m.defines.FRESH = 1;
     const compile = m.onBeforeCompile;
     m.onBeforeCompile = (sh) => {
       compile(sh);
@@ -18,7 +19,6 @@ export function freshMats() {
         .replace(/float crust = .*?;/, 'float crust = 0.0;')
         .replace(/float flake = .*?;/, 'float flake = 0.0;')
         .replace(/float run = .*?;/, 'float run = 0.0;')
-        .replace(/float lz = .*?;/, 'float lz = 0.0;')
         .replace(/float pit = .*?;/, 'float pit = 0.0;');
       // pass 2: the torches, the moon's cool cast, the sky's and the plain's fill on faces turned from the sun
       Object.assign(sh.uniforms, torchU);

@@ -27,7 +27,7 @@ function stamps(id) {
   const T = [], at = (p, f, x, y, d, s, g = 1, c = 0) => T.push({ f, x: (p === 'top' ? X0 : PANEL[p][0]) + x, foot: PANEL[p][1] - y, d, s, p, g, c });
   const U = id === 'U', ks = 2.72 / 0.98;
   at('top', 'king', -1.3, 4.5, 1, ks, 2.0, 1); at('top', 'symbol', 0.92, 6.38, 1, 1.0, 2.6); if (U) { at('top', 'spearBearer', -5.13, TIER[2] + 0.02, 1, 1.7, 1.8); return T; }
-  for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) at('top', '#' + (r * 14 + i), bearerX(i), r ? 0.012 : REG.rail2[1] + 0.008, 1, BS * (r ? 1 : 0.985), 1.75, (i + r) % 3 - 1);
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 14; i++) at('top', '#' + (r * 14 + i), bearerX(i), r ? 0.012 : REG.rail2[1] + 0.008, 1, BS * (r ? 1 : 0.985), 2.3, (i + r) % 3 - 1);
   at('top', '#28', -4.66, 0.012, 1, 1.38 / 0.92, 1.6, -1); at('top', '#29', 4.66, 0.012, -1, 1.38 / 0.92, 1.6, 1);
   at('top', 'spearBearer', -5.13, TIER[2] + 0.02, 1, 1.7, 1.8, 1); at('top', 'axeBearer', -5.12, TIER[1] + 0.02, 1, 1.72, 1.8, -1); at('top', 'guard', -5.13, 0.02, 1, 1.7, 1.8, 1);
   for (let t = 0; t < 3; t++) at('top', 'mourner', 5.11, TIER[t] + 0.02, -1, 1.74, 1.8, t % 2 ? -1 : 1);
@@ -98,7 +98,7 @@ function* drawn(F, Q, id) {
 // ------------------------------------------------------------------ what time and people took (today)
 // rain and frost over all of it: everything that stands up is lower than it was cut, by patches, its edges rounded, its skin pitted; nothing is added
 function* weather(F, id) {
-  const k0 = id === 'U' ? 0.8 : 0.66;
+  const k0 = id === 'U' ? 0.8 : 0.74;
   for (let it = 0; it < 2; it++) { for (let y = 3; y < H - 3; y++) { const b = y * W; for (let x = 3; x < W - 3; x++) { const q = b + x, f = F[q]; if (f < 0.002) continue; const m = (F[q - 3] + F[q + 3] + F[q - 3 * W] + F[q + 3 * W]) / 4; if (m < f) F[q] = f + (m - f) * 0.6; } if (y % 200 === 0) yield 0; } }
   for (let y = 0; y < H; y++) { const v = y / PPM; for (let x = 0; x < W; x++) { const q = y * W + x, f = F[q]; if (f < 0.002) continue; const u = x / PPM; F[q] = f * (k0 + 0.42 * (vn(u * 1.7, v * 1.3, 2.7) - 0.5) - 0.3 * Math.max(0, vn(u * 24, v * 24, 6.1) - 0.62)); } if (y % 100 === 0) yield 0; }
 }

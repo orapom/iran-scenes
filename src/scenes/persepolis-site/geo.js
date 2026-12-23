@@ -74,3 +74,9 @@ export function merlon(gb, x, y, z, w = 0.62, h = 0.86, d = 0.42, tiers = 4) {
     gb.box(x - d / 2, x + d / 2, y0, y1, z - ww, z + ww, 'ny'); y0 = y1;
   }
 }
+
+// the height of the top edge over every point of a wall's faces (stone.js, the rain's runs): each triangle's highest corner
+export function withTop(geo, d = 0) {
+  const p = geo.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < p.count; i += 3) { const y = Math.max(p.getY(i), p.getY(i + 1), p.getY(i + 2)) + d; a[i] = a[i + 1] = a[i + 2] = y; }
+  geo.setAttribute('aTop', new Float32BufferAttribute(a, 1)); return geo;
+}

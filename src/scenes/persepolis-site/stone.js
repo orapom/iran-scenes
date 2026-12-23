@@ -107,47 +107,31 @@ const COMMON = `
   #ifdef STEP_ATTR
     varying vec2 vStep;
   #endif
+  #ifdef MODE_WALL
+    varying float vTopY;
+  #endif
   float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
   float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // a hash that stays good far from the origin
+  float vnz(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x), mix(h2(i + vec2(0.0, 1.0)), h2(i + 1.0), f.x), f.y); }
   // noise lookups with an explicit mip level from the face's own footprint (gFw, metres per pixel, taken before the
   // masonry loop): implicit derivatives are not reliable after it, which showed as square patches of speckle
   float gFw;
   vec4 NZ(vec2 p, float s) { return textureLod(nTex, p, log2(max(gFw * s * 256.0, 1e-3))); }
 
-  // The fitted masonry as a power diagram: block centres in rough courses (course pitch RH, each course its own
-  // block pitch), each centre with a weight, so the blocks come out as straight-sided polygons of very different
-  // sizes: long low blocks, near-square ones, a few big ones reaching into the courses above or below, the beds only
-  // roughly level and the heads leaning (as the photos of the terrace front show). The metric is stretched upward
-  // (RS) so the beds stay near level. Returns (distance to the nearest joint in metres, direction toward that joint
-  // in (u, v)), the block's own random number in bid and its course in kk.
-  const float RS = 5.0;
+  // The fitted masonry (lv-persepolis-terrace-western-wall, -stones): level courses, each of its own height (0.6 to 1.5 m), upright joints, blocks 1.1 to 3.4 m long; here and there a bed steps up or down
+  // where one block was cut to fit its neighbour. Returns (distance to the nearest joint in metres, direction toward it in (u, v)), the block's own random number in bid and its course in kk.
+  float bedAt(float k, float col, float RH) { float n = h2(vec2(col * 1.37 + 3.1, k * 0.91 + wallSeed)); return (k + 0.46 * (h1(k * 1.31 + wallSeed + 7.7) - 0.5) + (n > 0.87 ? 0.15 : n < 0.1 ? -0.13 : 0.0) + 0.012 * (n - 0.5)) * RH; }
   vec3 masonry(float u, float v, float RH, out float bid, out float kk) {
-    vec2 q = vec2(u, v * RS);
-    float k0 = floor(v / RH), bestP = 1e9;
-    vec2 ca = vec2(0.0);
-    vec2 cs[12]; float ws[12];
-    for (int dk = 0; dk < 3; dk++) {
-      float k = k0 + float(dk - 1);
-      float L = RH * (1.1 + 1.9 * h1(k * 1.7 + wallSeed)), off = h1(k * 0.61 + 5.7 + wallSeed) * 13.0;
-      float j0 = floor(u / L - off);
-      for (int dj = 0; dj < 4; dj++) {
-        float j = j0 + float(dj - 1);
-        float ra = h2(vec2(j, k) + wallSeed), rb = h2(vec2(k + 0.37, j) - wallSeed), rc = h2(vec2(j * 0.37 + 2.1, k * 1.91) + wallSeed);
-        vec2 c = vec2((j + off + 0.5 + (ra - 0.5) * 0.4) * L, (k + 0.5 + (rb - 0.5) * 0.025) * RH * RS);
-        float w = (rc * 0.5 - 0.15) * RH * RH * RS * 0.4;   // a narrow spread of weights: near-rectangular blocks, no slivers
-        int i = dk * 4 + dj; cs[i] = c; ws[i] = w;
-        float P = dot(q - c, q - c) - w;
-        if (P < bestP) { bestP = P; ca = c; bid = h2(vec2(j * 1.31 + 0.7, k * 0.77 + wallSeed)); kk = k; }
-      }
-    }
-    float dmin = 1e9; vec2 dir = vec2(0.0, 1.0);
-    for (int i = 0; i < 12; i++) {
-      vec2 g = cs[i] - ca; if (dot(g, g) < 1e-6) continue;
-      float D = 0.5 * ((dot(q - cs[i], q - cs[i]) - ws[i]) - bestP);
-      vec2 gr = vec2(g.x, g.y * RS); float gl = length(gr), d = D / gl;
-      if (d < dmin) { dmin = d; dir = gr / gl; }
-    }
-    return vec3(max(dmin, 0.0), dir);
+    float W = 4.3, cu = u / W, col = floor(cu), side = cu - col < 0.5 ? -1.0 : 1.0, nb = col + side, dc = (side < 0.0 ? cu - col : 1.0 - cu + col) * W;
+    float k = floor(v / RH), b0 = bedAt(k, col, RH), b1 = bedAt(k + 1.0, col, RH);
+    if (v < b0) { k -= 1.0; b1 = b0; b0 = bedAt(k, col, RH); } else if (v >= b1) { k += 1.0; b0 = b1; b1 = bedAt(k + 1.0, col, RH); }
+    kk = k; float L = RH * (1.25 + 1.55 * h1(k * 1.7 + wallSeed)), hv = v - b0, x = u / L + h1(k * 0.61 + 5.7 + wallSeed) * 13.0, j = floor(x);
+    #define HEAD(q) ((q) + (h2(vec2((q), k + wallSeed)) - 0.5) * 0.52 + (h2(vec2(k, (q) + 9.3)) - 0.5) * 0.05 * hv / L)
+    float c0 = HEAD(j), c1 = HEAD(j + 1.0); if (x < c0) { j -= 1.0; c1 = c0; c0 = HEAD(j); } else if (x >= c1) { j += 1.0; c0 = c1; c1 = HEAD(j + 1.0); }
+    bid = h2(vec2(j * 1.31 + 0.7, k * 0.77 + wallSeed));
+    float du = min(x - c0, c1 - x) * L, dv = min(hv, b1 - v); vec3 r = du < dv ? vec3(du, x - c0 < c1 - x ? -1.0 : 1.0, 0.0) : vec3(dv, 0.0, hv < b1 - v ? -1.0 : 1.0);
+    if (dc < r.x && (v < bedAt(k, nb, RH) || v > bedAt(k + 1.0, nb, RH))) r = vec3(dc, side, 0.0);
+    return r;
   }
   // the stair's nosing lines (terrace frame, |tz|), for the shade low in the niche
   float yLowG(float az) { return az <= ${SR.zBot.toFixed(3)} ? ${SR.yBottom.toFixed(4)} : az >= ${SR.zLand.toFixed(3)} ? ${SR.yMid.toFixed(4)} : ${SR.yBottom.toFixed(4)} + ${SR.rise.toFixed(5)} * min(63.0, 1.0 + (az - ${SR.zBot.toFixed(3)}) / ${SR.tread.toFixed(3)}); }
@@ -175,11 +159,17 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       varying vec3 vWp; varying vec3 vWn;
       #ifdef STEP_ATTR
         attribute vec2 aStep; varying vec2 vStep;
+      #endif
+      #ifdef MODE_WALL
+        attribute float aTop; varying float vTopY;
       #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);
       #ifdef STEP_ATTR
         vStep = aStep;
+      #endif
+      #ifdef MODE_WALL
+        vTopY = aTop;
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + LAMP_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -227,25 +217,28 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       const mat2 RA = mat2(0.866, 0.5, -0.5, 0.866), RB = mat2(0.6, -0.8, 0.8, 0.6);   // the noise turned off the face's axes
       vec4 n1 = mix(NZ(RA * gp * 0.017 + wallSeed * 0.13, 0.017), NZ(RB * gp * 0.023 + 0.4, 0.023), 0.5) * 1.6 - 0.3, n2 = NZ(RB * gp * 0.11 + 0.31 + bo * 0.05, 0.11), n3 = NZ(RA * gp * 0.53 + 0.77 + bo, 0.53), n4 = mix(NZ(gp * vec2(0.13, 0.026) + 0.5, 0.13), NZ(gp * vec2(0.13, 0.026) + vec2(0.5 + 0.5 / 256.0, 0.5 + 1.3 / 256.0), 0.13), 0.5);   // run-off streaks: long and narrow, two taps so they stay soft
       vec4 n5 = NZ(RB * gp * 1.9 + bo * 0.3, 1.9), n6 = NZ(RA * gp * 0.45 + bo * 0.2, 0.45);
-      // honey-grey limestone: each block its own tone and its own lean toward grey or honey
-      float tone = 0.9 + 0.16 * fract(bid * 37.1) + (n2.r - 0.5) * 0.16 + (n3.g - 0.5) * 0.12 + (n5.r - 0.5) * 0.12 * (1.0 - smoothstep(0.004, 0.02, fw));
-      float hue = clamp(fract(bid * 71.3) * 0.8 + (n1.g - 0.5) * 0.9, 0.0, 1.0);
-      vec3 c = mix(vec3(0.36, 0.35, 0.335), vec3(0.41, 0.36, 0.285), hue) * tone;
-      // the weathered patina: dark grey crust in broad clouds, heavier toward the top of each block and down the
-      // run-off lines; where it has flaked the fresher honey stone shows
-      float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
-      float crust = smoothstep(0.42, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + (fract(bid * 5.3) - 0.5) * 0.2);
-      c = mix(c, vec3(0.22, 0.215, 0.205) * (0.85 + 0.3 * n3.b), crust * 0.46);
-      float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
-      c = mix(c, vec3(0.56, 0.47, 0.34) * (0.9 + 0.2 * n5.g), flake * 0.55);
       ${mode === 'wall' ? `
-      // seep stains below the joints and dark run-off from the top; lichen in small colonies (black-grey, a little
-      // orange); soil splash and damp at the foot
-      c *= 1.0 - 0.28 * run * smoothstep(0.2, 0.9, n1.a);
-      float lz = smoothstep(0.62, 0.8, n1.r * 0.6 + n2.b * 0.4);
-      float lich = lz * smoothstep(0.66, 0.74, n6.b) * (1.0 - smoothstep(0.006, 0.03, fw));
-      c = mix(c, vec3(0.1, 0.1, 0.095), lich * 0.6);
-      c = mix(c, vec3(0.5, 0.33, 0.14), lz * smoothstep(0.76, 0.82, n6.a) * 0.4 * (1.0 - smoothstep(0.006, 0.03, fw)));
+      // the wall's limestone: dark brown-grey, every block its own tone and its own lean toward grey or brown, a little lighter where the skin came off in shallow scales; nothing runs over the joints but water
+      float tone = 0.82 + 0.3 * fract(bid * 37.1) + (n3.g - 0.5) * 0.2 + (n6.r - 0.5) * 0.16 + (n5.r - 0.5) * 0.24 * (1.0 - smoothstep(0.004, 0.03, fw)) + (n1.g - 0.5) * 0.14;
+      float hue = clamp(fract(bid * 71.3) * 1.1 - 0.05 + (n3.a - 0.5) * 0.3, 0.0, 1.0);
+      #ifdef FRESH
+        vec3 c = mix(vec3(0.31, 0.3, 0.285), vec3(0.335, 0.31, 0.27), hue) * (0.72 + 0.28 * tone);
+      #else
+        vec3 c = mix(vec3(0.21, 0.194, 0.175), vec3(0.238, 0.19, 0.143), hue) * tone; if (fract(bid * 13.3) > 0.88) c = mix(c, vec3(0.3, 0.255, 0.205), 0.7);
+      #endif
+      float crust = smoothstep(0.55, 0.8, n3.b * 0.6 + n6.a * 0.4) * step(0.45, fract(bid * 5.3)); c = mix(c, vec3(0.115, 0.105, 0.095) * (0.85 + 0.3 * n5.b), crust * 0.4);
+      float flake = smoothstep(0.62, 0.7, n6.g * 0.65 + n3.r * 0.35) * step(fract(bid * 91.7), 0.4); c = mix(c, vec3(0.31, 0.245, 0.18) * (0.9 + 0.2 * n5.g), flake * 0.5);
+      // rain from the top edge: long narrow runs, rust where iron clamps and earth bled, black where water stays; each its own width and length, broken a little at every bed
+      float fall = max(vTopY - vWp.y, 0.0), ru = fu + 0.05 * sin(vWp.y * 1.9 + fu) + (n3.g - 0.5) * 0.06, below = step(0.02, fall);
+      float run = isFlat || fall > 14.5 ? 0.0 : below * (0.25 + 0.75 * smoothstep(0.42, 0.62, NZ(vec2(ru * 0.029 + 0.7, 0.13), 0.029).b)) * mix(1.0, 0.45, step(abs(tp.y), 37.0)) * (1.0 - smoothstep(0.35, 1.0, fall / (1.2 + 13.0 * NZ(vec2(ru * 0.071, 0.31), 0.071).g * NZ(vec2(ru * 0.37, 0.77), 0.37).r)));
+      if (run > 0.01) { float r1 = NZ(vec2(ru * 0.19 + 0.13, vWp.y * 0.006), 0.19).r * 0.55 + NZ(vec2(ru * 0.83, vWp.y * 0.013 + 0.4), 0.83).g * 0.45, r2 = NZ(vec2(ru * 0.23 + 0.61, vWp.y * 0.005 + 0.7), 0.23).b * 0.55 + NZ(vec2(ru * 1.07 + 0.2, vWp.y * 0.017), 1.07).a * 0.45;
+      c = mix(c, vec3(0.235, 0.152, 0.098) * (0.8 + 0.4 * n5.g) * (0.8 + 0.4 * tone), run * smoothstep(0.52, 0.72, r1) * 0.56); c = mix(c, vec3(0.055, 0.05, 0.046), run * smoothstep(0.54, 0.72, r2) * 0.56); }
+      c *= 1.0 - 0.3 * run * (1.0 - smoothstep(0.0, 0.9, fall));
+      // small square holes in rows under some beds, where clamps were dug out
+      float hole = 0.0; if (HOLES && fw < 0.12 && !isFlat) { float hx = fu / 1.27, hi = floor(hx), hp = h2(vec2(hi, kk * 1.7)), rowK = step(0.72, h2(vec2(floor(fu / 17.0), kk + 2.2))) * step(0.48, hp); vec2 hd = abs(vec2((fract(hx) - 0.2 - 0.6 * h2(vec2(hi + 0.3, kk))) * 1.27, fv - bedAt(kk + 1.0, floor(fu / 4.3), courseH) + 0.17 + 0.08 * hp)); float hs = 0.035 + 0.045 * h2(vec2(kk, hi + 4.4)); hole = rowK * (1.0 - smoothstep(hs - fw * 0.5, hs + fw * 0.5, max(hd.x, hd.y * 0.8))); }
+      c *= 1.0 - 0.8 * hole;
+      // the skin itself: rain-pitted, rough as a rasp
+      if (fw < 0.03) { vec2 g7 = RA * gp + bo; float a7 = vnz(g7 * 31.0), b7 = vnz(g7 * 83.0 + 7.1), c7 = vnz(g7 * 11.0 + 3.3), n7 = 1.0 - smoothstep(0.006, 0.028, fw), f7 = 1.0 - smoothstep(0.003, 0.012, fw); c *= 1.0 + (c7 - 0.5) * 0.24 * n7 + (a7 - 0.5) * 0.34 * n7 + (b7 - 0.5) * 0.4 * f7 - 0.42 * smoothstep(0.7, 0.88, a7 * 0.6 + c7 * 0.4) * n7; }
       // in the stair's niche: the walls behind the flights shaded low down (the trench between parapet and wall), the
       // outer parapet of restored, paler blocks
       if (!isFlat && abs(tp.y) < 36.8) {
@@ -259,17 +252,26 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
         if (ntx < -0.9 && tp.x > -0.3) c *= vec3(0.74, 0.73, 0.75) * mix(0.9, 1.0, smoothstep(-8.0, -1.0, vWp.y));
       }
       float foot = smoothstep(1.4, 0.0, vWp.y - footY);
-      c = mix(c, c * vec3(0.86, 0.78, 0.68), foot * 0.6);` : ''}
+      c = mix(c, c * vec3(0.92, 0.84, 0.74), foot * 0.6);` : `
+      // the flat stones and the steps: grey-brown limestone, each its own tone and lean
+      float tone = 0.9 + 0.16 * fract(bid * 37.1) + (n2.r - 0.5) * 0.16 + (n3.g - 0.5) * 0.12 + (n5.r - 0.5) * 0.12 * (1.0 - smoothstep(0.004, 0.02, fw));
+      float hue = clamp(fract(bid * 71.3) * 0.8 + (n1.g - 0.5) * 0.9, 0.0, 1.0);
+      vec3 c = mix(vec3(0.3, 0.285, 0.265), vec3(0.335, 0.285, 0.225), hue) * tone;
+      float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
+      float crust = smoothstep(0.42, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + (fract(bid * 5.3) - 0.5) * 0.2);
+      c = mix(c, vec3(0.19, 0.18, 0.165) * (0.85 + 0.3 * n3.b), crust * 0.46);
+      float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
+      c = mix(c, vec3(0.43, 0.36, 0.27) * (0.9 + 0.2 * n5.g), flake * 0.55);`}
       ${mode === 'step' ? `
       // the walking line of each flight: dark and dusty from the feet, the stone polished; the ends keep the crust
       float walk = smoothstep(0.5, 2.4, vStep.y) * smoothstep(0.5, 2.4, flightW - vStep.y);
       c = mix(c, vec3(0.3, 0.28, 0.25) * (0.9 + 0.2 * n3.r), walk * 0.42);
       c = mix(c, vec3(0.52, 0.47, 0.4), (1.0 - walk) * smoothstep(0.55, 0.8, n2.r) * 0.35);   // pale dust at the ends` : ''}
-      ${mode === 'top' ? `c = mix(c, vec3(0.5, 0.46, 0.4) * (0.9 + 0.2 * bid), 0.3);` : ''}
-      if (rep) c = mix(c, vec3(0.47, 0.44, 0.39) * (0.9 + 0.16 * n3.r + (n2.g - 0.5) * 0.14 + (n5.g - 0.5) * 0.1) * (1.0 - 0.22 * run), 0.4);   // a restored block: cut new, paler and cleaner, the same stone's grain and a little run-off
+      ${mode === 'top' ? `c = mix(c, vec3(0.42, 0.375, 0.315) * (0.9 + 0.2 * bid), 0.3);` : ''}
+      if (rep) c = mix(c, vec3(0.37, 0.335, 0.285) * (0.9 + 0.16 * n3.r + (n2.g - 0.5) * 0.14 + (n5.g - 0.5) * 0.1) * (1.0 - 0.22 * run), 0.4);   // a restored block: cut new, paler and cleaner, the same stone's grain and a little run-off
       // joints: fitted hair-thin with no mortar; what shows is the broken arris, chipped back unevenly, the fresh
       // break a little paler, and a fine shadow line only close up
-      float chip = (rep ? 0.008 : 0.015 + 0.07 * smoothstep(0.35, 0.85, n3.b * 0.6 + n5.r * 0.4)) ${mode === 'step' ? '* 0.6' : ''};
+      float chip = (rep ? 0.008 : 0.008 + ${mode === 'wall' ? '0.045' : '0.07'} * smoothstep(0.35, 0.85, n3.b * 0.6 + n5.r * 0.4)) ${mode === 'step' ? '* 0.6' : ''};
       float edge = 1.0 - smoothstep(0.0, chip + fw * 0.7, jd);
       c = mix(c, c * vec3(1.05, 1.03, 0.99), edge * 0.2);
       float line = (1.0 - smoothstep(0.002, 0.002 + fw, jd)) * (1.0 - smoothstep(0.002, 0.008, fw));
@@ -299,7 +301,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float footY; uniform float flightW; uniform float courseH;`);
+      uniform float footY; uniform float flightW; uniform float courseH;\n#ifdef FRESH\n#define HOLES false\n#else\n#define HOLES true\n#endif`);
     sh.uniforms.footY = { value: opts.footY ?? -11.8 }; sh.uniforms.flightW = { value: 6.9 }; sh.uniforms.courseH = { value: opts.courseH ?? 1.2 };
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };

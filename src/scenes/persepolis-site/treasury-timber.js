@@ -7,7 +7,7 @@ export const CAP = { h: 0.68, saddle: 0.34 };        // a bracket's height to th
 // a shaft from y0 to y1 (its bracket's foot), r at the foot
 export function shaft(b, x, y0, y1, z, r = 0.285, n = 16, id = 0.5) {
   const R = (t) => r * (1 - 0.12 * t), P = (i, t) => { const a = (i + 0.5) / n * Math.PI * 2; return [x + Math.cos(a) * R(t), y0 + (y1 - y0) * t, z + Math.sin(a) * R(t)]; };
-  for (let i = 0; i < n; i++) { const m = (i + 1) / n * Math.PI * 2; b.q(P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1), [Math.cos(m), 0, Math.sin(m)], id, 0); }
+  for (let i = 0; i < n; i++) { const m = (i + 1) / n * Math.PI * 2; b.q(P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1), [Math.cos(m), 0, Math.sin(m)], id, 9); }   // 9: the grain runs upright (gate-ground.js)
 }
 // the bracket on it, its fans along 'u' (x) or 'v' (z); far: plain blocks
 export function bracket(b, x, y, z, ax = 'u', { far = false, k = 1, id = 0.4 } = {}) {

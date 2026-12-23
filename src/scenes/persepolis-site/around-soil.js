@@ -15,11 +15,11 @@ export function aroundSoil(m, slope = false) {
       void main() {`).replace('diffuseColor.rgb = col;', `
       if (dist < 1500.0${slope ? ' && tp.y > 340.0 && tp.y < 480.0 && tp.x < 260.0' : ' && (tp.x < -108.0 || tp.y > 248.0)'}) { float rd = 99.0, rk = 0.0, nk = 1.0 - smoothstep(0.004, 0.03, fw), mk = 1.0 - smoothstep(0.05, 0.4, fw); ${G.join('\n        ')}
         vec2 rp = tp * mat2(0.8, 0.6, -0.6, 0.8); vec4 n1 = texture2D(nTex, rp * 0.031 + 0.2), n3 = texture2D(nTex, rp * 0.31 + 0.7), n4 = texture2D(nTex, tp * 1.9 + 0.4), n5 = texture2D(nTex, rp * 7.0);
-        float tc = length(tp - vec2(${f(TC[0])}, ${f(TC[1])})), inC = 1.0 - smoothstep(158.0, 166.0, tc + (n3.g - 0.5) * 6.0); vec3 red = mix(vec3(0.46, 0.335, 0.24), vec3(0.55, 0.43, 0.27), smoothstep(0.4, 0.65, n1.r * 0.5 + n3.g * 0.5)) * (1.0 + (n4.a - 0.5) * 0.3 * mk + (n5.r - 0.5) * 0.4 * nk); col = mix(col, red, inC * 0.85);
-        float circ = 1.0 - smoothstep(27.0, 28.5, tc); col = mix(col, vec3(0.52, 0.5, 0.465) * (0.9 + 0.2 * n3.r), circ);
+        float tc = length(tp - vec2(${f(TC[0])}, ${f(TC[1])})), inC = 1.0 - smoothstep(158.0, 166.0, tc + (n3.g - 0.5) * 6.0); vec2 b9; float g9; vec3 red = ggEarth(tp, fw, 0.8, 0.45, 0.2, b9, g9); col = mix(col, red, inC * 0.85);
+        float circ = 1.0 - smoothstep(27.0, 28.5, tc); vec2 b8; float g8; vec3 gv8 = ggGravel(tp, fw, b8, g8); col = mix(col, gv8, circ); gBump = mix(gBump, b8, circ);
         float yd = smoothstep(-248.0, -243.0, tp.x) * smoothstep(-163.0, -168.0, tp.x) * smoothstep(-184.0, -180.0, tp.y) * smoothstep(-10.0, -14.0, tp.y); col = mix(col, mix(vec3(0.4, 0.36, 0.25), vec3(0.32, 0.36, 0.2), smoothstep(0.45, 0.6, n1.g * 0.6 + n3.b * 0.4)) * (1.0 + (n4.r - 0.5) * 0.3 * mk), yd * 0.8);
         float on = 1.0 - smoothstep(-0.5, 0.9, rd + (n3.g - 0.5) * (rk == 1.0 ? 0.6 : 2.6));
-        vec3 rc = rk == 1.0 ? mix(vec3(0.44, 0.43, 0.41), vec3(0.5, 0.47, 0.42), n1.b) * (1.0 + (n4.g - 0.5) * 0.25 * mk) : rk == 2.0 ? vec3(0.66, 0.57, 0.455) : mix(vec3(0.6, 0.575, 0.53), vec3(0.54, 0.52, 0.485), n1.b); rc *= 1.0 + (n5.g - 0.5) * 0.4 * nk + (n4.r - 0.5) * 0.12 * mk;
+        vec3 rc = rk == 1.0 ? mix(vec3(0.44, 0.43, 0.41), vec3(0.5, 0.47, 0.42), n1.b) * (1.0 + (n4.g - 0.5) * 0.25 * mk) : rk == 2.0 ? vec3(0.53, 0.435, 0.335) : gv8; if (rk > 0.5) rc *= mix(1.0, g8, rk == 1.0 ? 0.35 : 0.6) * (1.0 + (n4.r - 0.5) * 0.12 * mk); else gBump = mix(gBump, b8, on);
         col = mix(col, rc, on * (rk == 2.0 ? 0.8 : 0.93)); }
       diffuseColor.rgb = col;`); if (!a.includes('segA(tp')) throw new Error('around-soil: the ground shader has changed its shape'); sh.fragmentShader = a; };
   m.customProgramCacheKey = () => ck.call(m) + '-around' + slope; return m;

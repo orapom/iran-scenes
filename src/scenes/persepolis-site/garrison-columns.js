@@ -20,7 +20,7 @@ export function garrisonColumns(era = 'today') {
   const C = era === 'complete', site = terraceGroup('garrison-columns'), st = new SB(), wood = new SB(), r = rnd(6.1), S = [];
   if (!C) { H32.cols.forEach(([x, z], i) => { if (i === 13) return; const y = groundH(x, z) + 0.01 - 0.05 * r(); cushion(st, x, y, z, { id: r(), worn: 1, seed: i * 1.7, r: 0.4 + 0.03 * r() }); S.push([x, y, z, 0.22]); }); }
   else for (const [L, beam] of [[H32.cols, GH.beam + 0.6], [H32.pcols, GH.porchBeam]]) L.forEach(([x, z]) => { cushion(st, x, yG, z, { id: r() }); shaft(wood, x, yG + 0.2, beam - CAP.h, z, 0.26, 14, r()); bracket(wood, x, beam - CAP.h, z, 'v', { id: r(), far: true }); S.push([x, yG, z, beam]); });
-  put(site, EAST, st, EAST.stone({ fresh: C, seed: 2.9, tint: [1.1, 1.05, 0.98] }), 'garrison-bases', { noCollide: true }); put(site, EAST, wood, EAST.ground('beam', { color: 0xd8cfc6 }), 'garrison-shafts', { noCollide: true });
+  put(site, EAST, st, EAST.stone({ fresh: C, seed: 2.9, tint: [1.1, 1.05, 0.98] }), 'garrison-bases', { noCollide: true }); put(site, EAST, wood, EAST.ground('beam', { color: 0xd8cfc6, upright: true }), 'garrison-shafts', { noCollide: true });
   const m = new Mesh(mergeGeometries(S.map(([x, y, z, h]) => new CylinderGeometry(0.36, 0.36, h, 8).translate(x, y + h / 2, z))), new MeshBasicMaterial({ visible: false })); m.name = 'garrison-columns-solid'; site.add(m);
   site.userData.tris = st.tris + wood.tris; return site;
 }

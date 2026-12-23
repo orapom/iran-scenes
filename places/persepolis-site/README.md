@@ -41,9 +41,11 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 |---|---|---|
 | frame, outline, stair constants | `src/scenes/persepolis-site/frame.js` | site and terrace frames, `toSite()` / `toTerrace()`, terrace outline, `topH` heights |
 | parts registry | `src/scenes/persepolis-site/parts.js`, `apadana.js` | each part with its measured bounds, needs, sources and frame cost |
-| stone | `stone.js`, `geo.js` | procedural masonry as a power diagram (polygonal blocks in rough courses, a pattern per wall plane), patina, lichen, broken arrises; night floodlight wash baked once into three textures |
+| stone | `stone.js`, `geo.js` | procedural masonry (level courses of uneven height, upright joints, stepped beds, a pattern per wall plane), each block its own tone, runs of rust and black from the top edge, small holes; night floodlight wash baked once into three textures |
 | Great Stairway | `stair.js`, `complete-parapet.js` | 2 × (63 + 48) steps, landings, parapets as their own course, merlons; near steps and far ramps; today's timber covers |
 | terrace front | `terrace.js` | the retaining wall round the whole outline, broken top courses, clamp sockets |
+| ground everywhere | `ground-grain.js`, `loose-ground.js`, `terrace-soil.js` | the one gravel and the one earth all open floors use; loose stones and tufts round the visitor |
+| ledges and boulders | `mountain-rocks.js` | the broken limestone of the slope seen from the terrace |
 | ground and mountain | `ground.js`, `dem.js` | plain, fields, road, paved plaza and walk, gravel forecourt; Kuh-e Rahmat from SRTM elevation data with a rock shader |
 | trees, furniture, town, people | `trees.js`, `trees3d.js`, `furniture.js`, `town.js`, `people.js` | pines and cypresses, shelter and signs, Marvdasht in the haze, instanced visitors (today only) |
 | lamps | `parts.js`, `complete-light.js` | floodlights and 17 masts today; torches and braziers in the complete state |
@@ -96,9 +98,8 @@ Apadana's night has no night photo to check against.
 - Apadana's reliefs: the delegations' dress and gifts are of the right kind, not each checked against its plate; guards with four poses, faces
   nine; the end panels' inscriptions left out until their text is confirmed; the stairs' night has no photograph; no paint as built. Capitals' volutes read as round bosses.
 - Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
-- Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show;
-  too much block contrast on the wall; no rubble on the plaza; stars where the night photo's sky is black.
-- Not built yet: the north and east fortifications, the garrison quarters, the rock-cut cistern, the ruins south of the terrace.
+- Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show; no rubble on the plaza; stars where the night photo's sky is black.
+- The ground: no puddles, ruts or footprints; the slope right under the tomb platform is smoother than in the photographs; high up the mountain is still a painted skin.
 - Tombs: the carved panels are more even in colour and less worn than in the photos; a fine ripple on the quarry blocks' faces.
 
 ## Frame time

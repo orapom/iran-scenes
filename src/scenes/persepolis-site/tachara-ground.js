@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TA, tacharaGroup, yC, yF } from './tachara-plan.js';
 import { SB, vn } from './tachara-geo.js';
 import { noiseTex } from './stone.js';
+import { GRAIN_GLSL, grainU } from './ground-grain.js';
 import { toSite } from './frame.js';
 import { taLight, taU, casts, shadowHook, NL } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
@@ -16,11 +17,12 @@ import { fires as flames } from './fire.js';
 export function taGround(mode) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: mode !== 'floor', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.nTex = { value: noiseTex() };
+    sh.uniforms.nTex = { value: noiseTex() }; if (mode !== 'paved') Object.assign(sh.uniforms, grainU());
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn; varying vec2 vQ;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); vQ = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D nTex; varying vec3 vWp; varying vec3 vWn; varying vec2 vQ; float gh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`)
+      uniform sampler2D nTex; varying vec3 vWp; varying vec3 vWn; varying vec2 vQ; float gh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      ${mode === 'paved' ? '' : GRAIN_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float fw = max(length(fwidth(vQ)), 1e-4), nk = 1.0 - smoothstep(0.003, 0.012, fw); vec2 p = vQ; vec2 bump = vec2(0.0);
       vec4 a = texture2D(nTex, p * 0.031), b = texture2D(nTex, p.yx * 0.13 + 0.3), d = texture2D(nTex, p * 0.67 + 0.6);
@@ -29,20 +31,16 @@ export function taGround(mode) {
       vec3 c = vec3(0.45, 0.43, 0.39) * (0.86 + 0.2 * gh(c0) + 0.12 * (d.r - 0.5)); c *= 1.0 - 0.35 * (1.0 - smoothstep(0.004, 0.01 + fw, jd)) * (1.0 - smoothstep(0.02, 0.1, fw));` : `
       const mat2 RT = mat2(0.8, 0.6, -0.6, 0.8); vec2 pr = RT * p; vec4 m1 = texture2D(nTex, pr * 0.41 + 0.17), m2 = texture2D(nTex, p * 1.63 + 0.7), m3 = texture2D(nTex, pr * 5.7);
       float mid = 1.0 - smoothstep(0.05, 0.3, fw), south = ${mode === 'floor' ? '0.4' : 'smoothstep(15.0, 20.0, p.y)'};
-      vec3 grav = vec3(0.67, 0.645, 0.585) * (0.92 + 0.12 * a.r + 0.1 * (d.g - 0.5)), soil = vec3(0.47, 0.395, 0.30) * (0.88 + 0.24 * b.r);
-      float sk = smoothstep(0.45, 0.7, b.g * 0.35 + a.b * 0.3 + m1.b * 0.35 + (1.0 - south) * 0.13 - south * 0.17);
-      vec3 c = mix(grav, soil, sk * 0.85);
-      // the pebbles: one in each cell, well off its middle, its own size and tone; farther off only their speckle
-      vec2 q = pr * 43.0, cl = floor(q), be = vec2(0.0); float bd = 9.0, hh = 0.5;
-      if (nk > 0.01) for (int k = 0; k < 9; k++) { vec2 o = vec2(float(k % 3) - 1.0, float(k / 3) - 1.0), cc = cl + o; vec2 v = q - cc - vec2(gh(cc), gh(cc + 17.3)); float sz = 0.32 + 0.45 * gh(cc + 5.9), l = length(v * vec2(1.0, 0.8 + 0.5 * gh(cc + 9.1))) / sz; if (l < bd) { bd = l; hh = gh(cc + 7.7); be = v; } }
-      float st = smoothstep(1.0, 0.75, bd); c = mix(c, mix(c, vec3(0.62, 0.6, 0.55), 0.4) * (0.62 + 0.62 * hh), st * nk); c *= 1.0 - 0.38 * (1.0 - st) * nk; bump = be * st * 0.8 * nk;
-      c *= 1.0 + ((m1.a - 0.5) * 0.3 * mid + (m2.b - 0.5) * 0.45 * (1.0 - smoothstep(0.012, 0.05, fw)) + (m3.r - 0.5) * 0.5 * (1.0 - smoothstep(0.004, 0.018, fw))) * (1.0 - 0.6 * nk);
+      // gravel and earth from the one source of all the place's floors (ground-grain.js); gn: the grain alone, for those who lay another colour over it
+      ggSet(p); vec2 bG, bE; float gG, gE; vec3 grav = ggGravel(p, fw, bG, gG), soil = vec3(0.4); bE = vec2(0.0); gE = 1.0;
+      float sk = smoothstep(0.45, 0.7, b.g * 0.35 + a.b * 0.3 + m1.b * 0.35 + (1.0 - south) * 0.13 - south * 0.17); if (sk > 0.01) soil = ggEarth(p, fw, 0.45, 0.3, 0.25, bE, gE); float gn = mix(gG, gE, sk);
+      vec3 c = mix(grav, soil, sk * 0.85); bump = mix(bG, bE, sk);
       // dry grass and green tufts, thicker by the stones and away from the paths
       float gr = smoothstep(0.5, 0.66, a.g * 0.4 + m1.r * 0.35 + b.a * 0.25 - south * 0.08) * ${mode === 'floor' ? '0.7' : '(1.0 - south * 0.97)'}, bl = mix(0.5, m2.r * 0.5 + m3.g * 0.5, 1.0 - smoothstep(0.015, 0.05, fw)) * 0.7 + m1.r * 0.3;
-      c = mix(c, mix(vec3(0.34, 0.345, 0.19), vec3(0.50, 0.45, 0.30), smoothstep(0.3, 0.7, m1.g * 0.6 + d.b * 0.4)) * (0.4 + 1.1 * bl), smoothstep(0.22, 0.62, bl * 0.75 + gr * 0.3 - 0.15 + (d.g - 0.5) * 0.5) * gr * 0.72);`}
+      c = mix(c, mix(vec3(0.34, 0.345, 0.19), vec3(0.50, 0.45, 0.30), smoothstep(0.3, 0.7, m1.g * 0.6 + d.b * 0.4)) * (0.4 + 1.1 * bl) * mix(1.0, gn, 0.6), smoothstep(0.22, 0.62, bl * 0.75 + gr * 0.3 - 0.15 + (d.g - 0.5) * 0.5) * gr * 0.72);`}
       diffuseColor.rgb *= c;
       ${mode === 'floor' ? '' : `{ vec2 lo = vec2(-30.0, -29.0), hi = vec2(27.0, 47.0); float ed = min(min(p.x - lo.x, hi.x - p.x), min(p.y - lo.y, hi.y - p.y)); diffuseColor.a = smoothstep(0.0, 7.0, ed + (b.r - 0.5) * 6.0 + (d.r - 0.5) * 2.0); if (diffuseColor.a < 0.01) discard; }`}`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize((viewMatrix * vec4(normalize(vWn + vec3(bump.x, 0.0, bump.y) + vec3(d.r - 0.5, 0.0, d.g - 0.5) * 0.12), 0.0)).xyz);');
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize((viewMatrix * vec4(normalize(vWn + vec3(0.93358, 0.0, -0.35837) * bump.x + vec3(0.35837, 0.0, 0.93358) * bump.y + vec3(d.r - 0.5, 0.0, d.g - 0.5) * 0.12), 0.0)).xyz);');
   };
   m.customProgramCacheKey = () => 'ta-ground-' + mode;
   return taLight(m, { roof: false });

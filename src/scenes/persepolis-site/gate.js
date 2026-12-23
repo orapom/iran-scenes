@@ -18,6 +18,7 @@
 //  - the gravel floor and forecourt, the start of the avenue east between its low niched walls;
 //  - today's timber boardwalk through both doorways and south toward the Apadana, the glass screens on steel posts
 //    round the colossi's plinths, floodlights in the ground (the gate is floodlit at night).
+import { terraceSoil } from './terrace-soil.js';
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, LOD, PlaneGeometry, CylinderGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Vector3, MathUtils } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terraceGroup, toSite } from './frame.js';
@@ -276,7 +277,7 @@ export function gate(M, complete = false) {
         y *= Math.min(1, Math.max(0, (Math.abs(z) - 1.6) / 1.2));
         P.setY(i, complete ? 0.03 : 0.03 + y); }   // as built: the courtyard levelled
       q.computeVertexNormals(); }
-    const m = new Mesh(mergeGeometries([g, a]), mGravel); m.receiveShadow = true; site.add(m); }
+    const m = new Mesh(mergeGeometries([g, a]), complete ? terraceSoil(true) : mGravel); m.receiveShadow = true; site.add(m); }
   if (!complete) { // the footings of the lost walls: restored low, 1.0-1.2 m, niched on the outside
     const mb = new BB();
     // a stretch of footing eroded by the rain: in short lengths of uneven height, the top rounded back in two

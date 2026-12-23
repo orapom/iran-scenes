@@ -6,10 +6,11 @@
 import { completeLight, torchU } from './complete-light.js';
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, InstancedMesh, Object3D, IcosahedronGeometry, MathUtils, Color } from 'three';
 import { GB } from './geo.js';
-import { ST, terraceGroup, inside, edgeDist, toTerrace } from './frame.js';
+import { ST, terraceGroup, inside, edgeDist, toTerrace, topH } from './frame.js';
 import { aroundSoil } from './around-soil.js';
 import { noiseTex, lampU, LAMP_GLSL } from './stone.js';
 import { rng } from '../../tex.js';
+import { GRAIN_GLSL, grainU } from './ground-grain.js';
 import { DEM } from './dem.js';
 
 const SS = MathUtils.smoothstep;
@@ -91,13 +92,14 @@ export function landH(x, z, complete = false) {
 export function groundMaterial(mode, complete = false) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: mode !== 'pave' });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, lampU, { nTex: { value: noiseTex() } });
+    Object.assign(sh.uniforms, lampU, { nTex: { value: noiseTex() } }, mode === 'pave' ? {} : grainU());
     if (complete) { sh.uniforms.lampK = { value: 0 }; Object.assign(sh.uniforms, torchU); }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; uniform sampler2D nTex;
       ${LAMP_GLSL}
+      ${mode === 'pave' ? '' : GRAIN_GLSL}
       float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // a hash that stays good far from the origin
       // value noise and fbm from that hash: no texture, so nothing repeats
       float vnh(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -169,21 +171,12 @@ export function groundMaterial(mode, complete = false) {
       { float ch = h2(sid + 8.8); float cd = length(lp - vec2(0.0, (h2(sid + 9.9) - 0.5) * SL * 0.6));
         col = mix(col, vec3(0.2, 0.2, 0.19), step(0.975, ch) * (1.0 - smoothstep(0.1, 0.1 + fw, cd)) * 0.85); }
       diffuseColor.rgb = col;` : `
-      // loam with small stones, dry grass in tufts; on steep ground the bare rock in its beds
-      vec3 Ng = normalize(vWn); float slope = 1.0 - Ng.y;
-      float k = (0.86 + 0.28 * a.r) * (0.9 + 0.2 * b.g) * (0.94 + 0.12 * c.b);
-      vec3 col = diffuseColor.rgb * k;
-      vec4 e2 = texture2D(nTex, tp * 0.027 + 0.71);
-      col *= 0.82 + 0.36 * smoothstep(0.25, 0.75, e2.g);
-      col = mix(col, col * vec3(1.1, 1.08, 1.05), smoothstep(0.6, 0.8, e2.b) * 0.6);
-      float grass = smoothstep(0.55, 0.78, b.a * 0.6 + c.r * 0.4) * (1.0 - smoothstep(0.25, 0.5, slope));
-      col = mix(col, vec3(0.3, 0.31, 0.2) * (0.85 + 0.3 * c.g), grass * 0.55);
-      // pebbles: one in some cells of a 12 cm grid, each its own size and tone (no repeat)
-      float near = 1.0 - smoothstep(0.006, 0.03, fw);
-      if (near > 0.0) { vec2 pq = tp * 14.0 + vec2(a.r, b.r) * 3.0, pc = floor(pq); float pr = h2(pc); vec2 po = vec2(h2(pc + 3.1), h2(pc + 7.7)) * 0.6 + 0.2;
-        float pd = length(fract(pq) - po), rad = 0.12 + 0.22 * h2(pc + 1.9);
-        float peb = step(0.72, pr) * smoothstep(rad, rad * 0.5, pd) * near;
-        col = mix(col, col * (0.82 + 0.36 * h2(pc + 4.4)), peb * 0.8); }
+      // red-brown soil with its small stones and dry grass (ground-grain.js); on steep ground the bare rock in its beds
+      vec3 Ng = normalize(vWn); float slope = 1.0 - Ng.y, gn = 1.0; vec2 gBump = vec2(0.0); ggSet(tp); vec4 lw = texture2D(nTex, GGA * tp * 0.0047 + 0.2);
+      float k = (0.92 + 0.16 * lw.r);
+      // (under full gravel the earth is not worked out at all)
+      float gvE = ${complete ? '0.0' : '1.0 - smoothstep(-0.5, 2.5, min(max(max(-140.0 - tp.x, tp.x + 46.0), max(-220.0 - tp.y, tp.y - 260.0)), max(max(-47.0 - tp.x, tp.x + 2.0), max(-70.0 - tp.y, tp.y - 62.0))) + (b.g - 0.5) * 5.0 + (c.r - 0.5) * 1.5)'};
+      vec3 col = gvE > 0.995 ? vec3(0.4) : ggEarth(tp, fw, 0.25 + 0.4 * lw.g, ${complete ? '0.6' : '0.3 + 0.45 * lw.b'}, ${complete ? '0.5' : '0.3'}, gBump, gn) * k;
       float rock = max(smoothstep(0.1, 0.32, slope + (a.g - 0.5) * 0.3), smoothstep(${(ST.yPlain + 12).toFixed(1)}, ${(ST.yPlain + 50).toFixed(1)}, vWp.y + (a.g - 0.5) * 20.0));
       vec3 rockNw = Ng; float rockK = 0.0;
       if (rock > 0.01) {
@@ -273,72 +266,20 @@ export function groundMaterial(mode, complete = false) {
         float gv = (1.0 - smoothstep(-0.5, 2.5, min(dB, dF) + (b.g - 0.5) * 5.0 + (c.r - 0.5) * 1.5)) * (1.0 - rock);
         gravK = gv;
         if (gv > 0.0) {
-          vec3 gc = vec3(0.66, 0.645, 0.615) * (0.9 + 0.16 * b.g) * (0.95 + 0.1 * c.b);
-          // (pass 5, cm-entrance02, lv-1) patches: coarse grey gravel raked into darker swathes, pale dusty fines between
-          float coarse = smoothstep(0.42, 0.68, texture2D(nTex, tp * vec2(0.05, 0.11) + 0.37).g * 0.7 + c.a * 0.3);
-          gc *= 1.0 - 0.2 * coarse;
-          float dust = smoothstep(0.5, 0.78, a.g * 0.6 + c.a * 0.4); gc = mix(gc, vec3(0.53, 0.49, 0.43), dust * 0.4);
-          // trodden ways across it: compacted, a little darker and smoother, with footprints
+          vec2 gb; float gg; vec3 gc = ggGravel(tp, fw, gb, gg);
+          // trodden ways across it: compacted, a little darker and smoother
           float pA = abs(tp.y + 9.0 + 2.0 * sin(tp.x * 0.07)), pB = abs(dot(tp - vec2(-46.0, -14.0), normalize(vec2(-0.25, 0.97))));
           float onP = max(1.0 - smoothstep(0.5, 1.4, pA), (1.0 - smoothstep(0.4, 1.1, pB)) * step(-110.0, tp.x)) * step(tp.x, -46.0);
-          gc *= 1.0 - 0.07 * onP;
-          // the mottle of the stones where each is about a pixel
-          { float m1 = texture2D(nTex, tp * 5.0 + 0.3).g, m2 = texture2D(nTex, tp * 13.0 + 0.7).b;
-            float m3 = texture2D(nTex, tp * 1.7 + 0.5).a, m4 = texture2D(nTex, tp * 34.0 + 0.1).r;
-            gc *= 1.0 + (m1 - 0.5) * 0.3 + (m2 - 0.5) * 0.34 + (m3 - 0.5) * 0.14 + (m4 - 0.5) * 0.3 * (1.0 - smoothstep(0.004, 0.02, fw)); }
-          // close up: the stones themselves, 1-4 cm, packed, rounded, white, grey, buff and a few dark ones, each shaded
-          // as a small dome (lit from the sun's side, the far rim dark) with dark grit between them
-          // (pass 5) seen from eye height the gravel is met at a grazing angle: judged by the pixel's narrow footprint
-          // (fmin, across the view) the stones are many pixels wide out to 30 m, and since they stand up from the bed
-          // each one shows its height, so it is drawn stretched toward the camera (el) with its lit top and its
-          // shaded front, and the stone from the cell behind may rise into this pixel too
-          float fmin = max(min(length(dFdx(vWp)), length(dFdy(vWp))), 1e-5);
-          float nearG = 1.0 - smoothstep(0.006, 0.02, fmin);
-          if (nearG > 0.0) {
-            vec2 cam2 = vec2(cameraPosition.x * CT - cameraPosition.z * ST, cameraPosition.x * ST + cameraPosition.z * CT);
-            vec2 vd = normalize(tp - cam2 + 1e-4), pv = vec2(-vd.y, vd.x);
-            float sinG = clamp((cameraPosition.y - vWp.y) / max(dist, 1e-3), 0.02, 1.0), el = clamp(0.5 / sinG, 1.0, 2.6);
-            vec2 nb = abs(vd.x) > abs(vd.y) ? vec2(sign(vd.x), 0.0) : vec2(0.0, sign(vd.y));
-            float crev = 0.0;
-            for (int k = 0; k < 3; k++) {
-              float sc = k == 0 ? 14.0 : k == 1 ? 26.0 : 52.0; vec2 pq = tp * sc + float(k) * 13.7, base = floor(pq);
-              float aa = fmin * sc, wk = 1.0 - smoothstep(0.12, 0.4, aa);
-              if (wk <= 0.0) continue;
-              for (int n = 0; n < 2; n++) {
-                vec2 pc = base + (n == 1 ? nb : vec2(0.0));
-                float on = step(k == 0 ? 0.84 - 0.1 * coarse : 0.2 + 0.45 * onP - 0.15 * coarse, h2(pc + float(k) * 3.3));
-                if (on == 0.0) continue;
-                vec2 po = (vec2(h2(pc + 3.1), h2(pc + 7.7)) - 0.5) * 0.3;
-                vec2 dv = (pq - pc - 0.5 - po);
-                float rad = (k == 0 ? 0.32 : 0.3) + 0.17 * h2(pc + 1.9);
-                float al = -dot(dv, vd), bl = dot(dv, pv) * (0.8 + 0.4 * h2(pc + 6.6));   // al > 0: toward the camera
-                float a2 = al > 0.0 ? al / el : al, pd = length(vec2(bl, a2));
-                float st = on * wk * (1.0 - smoothstep(rad - aa, rad + aa, pd));
-                if (st <= 0.0) continue;
-                float hh = h2(pc + 4.4); vec3 s3 = hh < 0.5 ? vec3(0.76, 0.75, 0.72) : hh < 0.75 ? vec3(0.52, 0.52, 0.5) : hh < 0.94 ? vec3(0.68, 0.6, 0.48) : vec3(0.28, 0.27, 0.26);
-                float face = smoothstep(0.1, 0.9, a2 / rad);                           // the front of the stone, toward the camera
-                float lit = (1.08 - 0.1 * (bl / rad)) * mix(1.0, 0.72, face) * (1.0 - 0.15 * smoothstep(0.6, 1.0, pd / rad));
-                gc = mix(gc, s3 * (0.88 + 0.24 * h2(pc + 2.2)) * lit, st * 0.9 * nearG);
-                crev = max(crev, on * wk * (smoothstep(rad * 0.85, rad, pd) - smoothstep(rad, rad * 1.3 + aa, pd)) * step(al, 0.0));
-              }
-            }
-            gc *= 1.0 - 0.35 * crev * nearG * (1.0 - onP * 0.5);
-            // footprints on the trodden way along the walk: pressed ovals in two lines, a pace apart
-            float fp = 0.0;
-            for (int s2 = 0; s2 < 2; s2++) { float sd = s2 == 0 ? -0.13 : 0.13; float u = tp.x / 0.72 + float(s2) * 0.5, ui = floor(u);
-              vec2 cpos = vec2((ui + 0.5 - float(s2) * 0.5) * 0.72, -9.0 - 2.0 * sin(tp.x * 0.07) + sd + (h2(vec2(ui, float(s2))) - 0.5) * 0.5);
-              vec2 dd = (tp - cpos) / vec2(0.14, 0.055); fp = max(fp, (1.0 - smoothstep(0.7, 1.0, length(dd))) * step(0.35, h2(vec2(ui * 1.3, float(s2) + 4.0)))); }
-            gc = mix(gc, gc * 0.86 + vec3(0.03, 0.025, 0.02), fp * nearG * (1.0 - smoothstep(0.6, 1.4, pA)));
-          }
+          gc *= 1.0 - 0.08 * onP; gb *= 1.0 - 0.4 * onP;
           // pale concrete edging strips laid in the gravel (the faint lines across the foreground of lv-1)
           float strip = max(1.0 - smoothstep(0.07, 0.07 + fw, abs(tp.x + 58.0)), 1.0 - smoothstep(0.07, 0.07 + fw, abs(tp.x + 84.0))) * step(-60.0, tp.y) * step(tp.y, 70.0);
           gc = mix(gc, vec3(0.6, 0.59, 0.56) * (0.9 + 0.2 * c.g), strip * 0.8 * (1.0 - step(-7.5, tp.y) * step(tp.y, 13.5)));
-          col = mix(col, gc, gv);
+          col = mix(col, gc, gv); gBump = mix(gBump, gb, gv);
         } }
       #endif
       diffuseColor.rgb = col;`}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      ${mode === 'pave' ? '' : 'if (rockK > 0.0) normal = normalize(mix(normal, normalize((viewMatrix * vec4(rockNw, 0.0)).xyz), rockK));'}`)
+      ${mode === 'pave' ? '' : `{ vec3 gW = ggNormal(normalize(vWn), gBump * (1.0 - rockK), vec3(CT, 0.0, -ST), vec3(ST, 0.0, CT)); if (rockK > 0.0) gW = normalize(mix(gW, rockNw, rockK)); normal = normalize((viewMatrix * vec4(gW, 0.0)).xyz); }`}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK${mode === 'pave' ? '' : ' * (1.0 + 0.7 * gravK)'};`);
     // the complete state: its torches, the cool moon (complete-light.js)
@@ -370,7 +311,7 @@ export function ground(complete = false) {
     const xs = [], zs = [];
     for (let x = X0; x <= X1; x += (x > -130 && x < 60) ? 2.5 : 5) xs.push(x);
     for (let z = Z0; z <= Z1; z += (z > -200 && z < 120) ? 2.5 : 5) zs.push(z);
-    const H = (x, z) => complete ? landH(x, z, true) : inside(x, z) && edgeDist(x, z) > 0.5 ? -16 : landH(x, z);
+    const H = (x, z) => complete ? landH(x, z, true) : inside(x, z) && edgeDist(x, z) > 0.5 ? (edgeDist(x, z) < 7 && (z < 46 ? x > 40 || Math.abs(z) > 46 : x < 40) ? Math.min(landH(x, z), topH(x, z) - 1.2, z > 240 ? ST.yPlain + 0.2 : 99) : -16) : landH(x, z);
     const g = new GB([['color', 3]]);
     const hs = zs.map((z) => xs.map((x) => H(x, z)));
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
@@ -413,7 +354,7 @@ export function ground(complete = false) {
     }
     const bm = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
     const im = new InstancedMesh(bush, bm, spots.length);
-    spots.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.scale.set(s * (1 + R() * 0.6), s, s * (1 + R() * 0.6)); o.rotation.set(0, R() * 6.3, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, R() < 0.25 ? new Color().setHSL(0.2 + R() * 0.06, 0.12 + R() * 0.1, 0.22 + R() * 0.08) : new Color().setHSL(0.1 + R() * 0.03, 0.2 + R() * 0.12, 0.36 + R() * 0.14)); });
+    spots.forEach(([x, y, z, s], i) => { o.position.set(x, y, z); o.scale.set(s * (1 + R() * 0.6), s, s * (1 + R() * 0.6)); o.rotation.set(0, R() * 6.3, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, R() < 0.25 ? new Color().setHSL(0.2 + R() * 0.06, 0.14 + R() * 0.1, 0.17 + R() * 0.07) : new Color().setHSL(0.1 + R() * 0.03, 0.24 + R() * 0.12, 0.25 + R() * 0.1)); });
     im.receiveShadow = true; im.castShadow = true; near.add(im);
   }
   out.add(near);

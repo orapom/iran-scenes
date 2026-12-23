@@ -238,6 +238,23 @@ Low confidence: which room of the garrison quarters is the Hall of Thirty-two Co
 eastern fortifications; the names and edges of the ruins on the southern plain (only the outlines are certain); the
 mountain's edge on the map is a frame, not a boundary.
 
+## The ground's colours
+
+Medians of patches, sRGB as they stand in the pictures (measured 23 December 2026; light and white balance differ from picture to picture, so only what several agree on is used). Scene colours, linear: `ground-grain.js`, GROUND.
+
+| What | Measured | Source |
+|---|---|---|
+| Gravel of the courts, in sun | 188 183 175 and 188 187 192; darkest tenth 120-129, lightest 234: a neutral grey of strong grain | hundred/cm/60, hundred/cm/14 |
+| the same in haze | 115 112 105 (45 to 194) | hundred/cm/39 |
+| Red-brown earth, from above | 160 135 126 (north-western quarter), 186 162 147 (behind the garrison); the hall's gravelled floor beside it 174 165 164 | satellite, missing/sat-n.png, sat-g.png |
+| Trodden pale earth | 213 200 181 (Treasury), 162 147 121 with dry grass (slope) | treasury/cm/07, hundred/cm/46 |
+| Terrace wall, west | 129 110 90 (112 to 143) under a sky of 179 200 216 | lv-persepolis-terrace-western-wall |
+| Terrace wall at the north-western corner | 154 144 139 | lv-persepolis-terrace-northwestern-corner |
+| Tomb platform | 161 145 121 in sun, 127 113 94 under cloud | treasury/cm/07, hundred/cm/46 |
+| Rock beside it | 120 111 95 | hundred/cm/46 |
+| Stones of the gravel | about 1 to 4 cm (C, by eye beside the rope posts) | hundred/cm/14, 60 |
+| Wall caps | three kinds side by side: round loaves, flat tops with a rounded lip, rain-worn crusts | treasury/cm/25, hundred/cm/24 |
+
 ## Tombs: colours of the rock
 Median sRGB of a patch in each photograph (refs/tombs/cm/), and the same patch of the rendered front (view Nfront, day, after tone mapping). r/g and b/g are ratios of the linear values.
 

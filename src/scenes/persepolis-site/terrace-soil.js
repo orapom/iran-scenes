@@ -15,18 +15,17 @@ export function terraceSoil(complete = false) {
       void main() {`).replace('diffuseColor.rgb = col;', `
       { float nk = 1.0 - smoothstep(0.004, 0.03, fw), mk = 1.0 - smoothstep(0.05, 0.4, fw); vec2 rp = tp * mat2(0.8, 0.6, -0.6, 0.8);
         vec4 n1 = texture2D(nTex, rp * 0.013 + 0.31), n2 = texture2D(nTex, rp * 0.057 + 0.11), n3 = texture2D(nTex, rp * 0.31 + 0.7), n4 = texture2D(nTex, tp * 1.9 + 0.4), n5 = texture2D(nTex, rp * 7.0);
-        // gravel: small grey stones, a little blue against the earth, the faint sweeps of the rake
-        vec3 gr = mix(vec3(0.585, 0.575, 0.555), vec3(0.525, 0.52, 0.51), smoothstep(0.35, 0.65, n2.g)); gr *= 1.0 + 0.05 * sin(tp.x * 1.7 + 6.0 * n2.r + 2.0 * sin(tp.y * 0.21)) * mk * smoothstep(0.4, 0.6, n1.b); gr *= 1.0 + (n4.r - 0.5) * 0.22 * mk + ((n5.g - 0.5) * 0.3 + (texture2D(nTex, tp * mat2(0.6, 0.8, -0.8, 0.6) * 16.3 + n4.rg * 0.05).r - 0.5) * 0.4) * nk; gr = mix(gr, vec3(0.5, 0.42, 0.34), 0.3 * smoothstep(0.55, 0.75, n1.g * 0.6 + n3.r * 0.4));
-        // earth: red-brown with dry grass standing in drifts, small stones, pale dust
-        vec3 so = mix(vec3(0.42, 0.315, 0.235), vec3(0.5, 0.4, 0.3), smoothstep(0.3, 0.7, n2.r)); so = mix(so, vec3(0.55, 0.47, 0.29), 0.75 * smoothstep(0.42, 0.6, n1.a * 0.45 + n3.g * 0.4 + n4.b * 0.15)); so = mix(so, vec3(0.36, 0.285, 0.2), 0.5 * smoothstep(0.55, 0.72, n3.b * 0.6 + n4.g * 0.4)); so *= 1.0 + (n4.a - 0.5) * 0.35 * mk + (n5.r - 0.5) * 0.55 * nk;
-        // rock breaking through on the hill
-        float hill = smoothstep(2.5, 5.5, vWp.y) * step(tp.y, -20.0) * step(tp.x, 132.0), ro = smoothstep(0.6, 0.68, n2.a * 0.55 + n3.a * 0.45) * hill; so = mix(so, vec3(0.47, 0.455, 0.43) * (0.75 + 0.5 * n4.r), ro * 0.85);
+        // gravel; red-brown earth with dry grass standing in drifts (ground-grain.js)
         float jag = (n3.r - 0.5) * 5.0 + (n4.g - 0.5) * 1.2;
         float north = smoothstep(-14.0, -17.5, tp.y + jag * 0.5), court = 1.0 - north; vec2 q = tp - vec2(130.0, 34.0); court *= 1.0 - 0.85 * smoothstep(1.15, 0.8, length(q / vec2(13.0, 26.0)) + (n2.b - 0.5) * 0.9) * smoothstep(0.35, 0.6, n3.g + 0.2);
         court *= 1.0 - 0.8 * smoothstep(186.0, 192.0, tp.y + jag); court = max(court, smoothstep(-6.0, -9.0, tp.x + jag * 0.3) * smoothstep(-20.0, -10.0, tp.y));
         float wd = 99.0; vec4 W[${S.length}]; ${S.map((s, i) => `W[${i}] = vec4(${s.map(f).join(', ')});`).join(' ')} if (tp.y < -20.0) for (int i = 0; i < ${S.length}; i++) wd = min(wd, segD(tp, W[i])); wd += (n3.g - 0.5) * 0.9;
-        vec3 gc = mix(so, gr, clamp(court, 0.0, 1.0)); gc = mix(gc, vec3(0.63, 0.545, 0.44) * (0.9 + 0.2 * n4.r) * (1.0 + (n5.b - 0.5) * 0.3 * nk), 0.85 * (1.0 - smoothstep(0.45, 1.0, wd)));
-        ${complete ? `gc = mix(so, vec3(0.66, 0.6, 0.505) * (0.93 + 0.14 * n2.r) * (1.0 + (n4.r - 0.5) * 0.12 * mk + (n5.g - 0.5) * 0.14 * nk) * (1.0 - 0.1 * smoothstep(0.55, 0.75, n3.b)), smoothstep(-14.0, -17.5, tp.y + jag * 0.5) > 0.5 ? 0.0 : 1.0);` : ''}
+        vec2 bG = vec2(0.0), bE = vec2(0.0); float gG = 1.0, gE = 1.0; court = clamp(court, 0.0, 1.0); vec3 gr = vec3(0.4), so = vec3(0.4); if (court > 0.005 && !${complete}) gr = ggGravel(tp, fw, bG, gG); if (court < 0.995 || ${complete}) so = ggEarth(tp, fw, 0.72, ${complete ? '0.6' : '0.55'}, ${complete ? '0.6' : '0.25'}, bE, gE);
+        // rock breaking through on the hill
+        float hill = smoothstep(2.5, 5.5, vWp.y) * step(tp.y, -20.0) * step(tp.x, 132.0), ro = smoothstep(0.6, 0.68, n2.a * 0.55 + n3.a * 0.45) * hill; so = mix(so, vec3(0.4, 0.375, 0.335) * (0.75 + 0.5 * n4.r) * gE, ro * 0.85);
+        vec3 gc = mix(so, gr, court); gBump = mix(bE, bG, court); gc = mix(gc, vec3(0.53, 0.435, 0.335) * (0.94 + 0.12 * n4.r) * mix(1.0, gE, 0.6), 0.85 * (1.0 - smoothstep(0.45, 1.0, wd)));
+        ${complete ? `float yard = smoothstep(-14.0, -17.5, tp.y + jag * 0.5) > 0.5 ? 0.0 : 1.0; { vec4 wv = ggSlow(tp, 0.021), wm = ggSlow(tp, 0.13);   // the courts: a floor of rammed earth and mud plaster, trodden smooth, patched, swept, dust in its hollows
+          vec3 fl = mix(vec3(0.505, 0.425, 0.33), vec3(0.45, 0.37, 0.28), smoothstep(0.3, 0.7, wv.r)) * mix(1.0, gE, 0.5) * (0.95 + 0.1 * wm.g) * (1.0 + (n4.r - 0.5) * 0.08 * mk); fl = mix(fl, vec3(0.57, 0.5, 0.41) * mix(1.0, gE, 0.35), 0.5 * smoothstep(0.5, 0.75, wm.b * 0.5 + wv.a * 0.5)); gc = mix(so, fl, yard); gBump = mix(bE, bE * 0.35, yard); }` : ''}
         col = gc; }
       diffuseColor.rgb = col;`); if (a === sh.fragmentShader || !a.includes('vec4 W[')) throw new Error('terrace-soil: the ground shader has changed its shape'); sh.fragmentShader = a;
     // the spill of the fittings before the Apadana's stairs on the gravel at their feet

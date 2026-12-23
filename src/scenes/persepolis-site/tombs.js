@@ -2,6 +2,7 @@
 // (env.era). The plan: tomb-plan.js; every measurement and its source: PLAN.md "Part 9: the tombs on the mountain".
 import { Group } from 'three';
 import { tombLand } from './tomb-land.js';
+import { mountainRocks } from './mountain-rocks.js';
 import { tombFace } from './tomb-face.js';
 import { tombDoor } from './tomb-door.js';
 import { tombCrypt } from './tomb-crypt.js';
@@ -18,6 +19,8 @@ const both = (name, f, era) => { const g = new Group(); g.name = name; g.userDat
 export const TOMB_PARTS = [
   P('tomb-land', 'دامنهٔ آرامگاه‌ها', 'The slope of the tombs', 'پای کوه رحمت پشت صفه و تا آرامگاه ناتمام، از داده‌های ارتفاعی: لایه‌های آهک، سنگ‌ریزه، بوته‌ها و راه‌های بازدید.',
     'The foot of Kuh-e Rahmat behind the terrace and on to the unfinished tomb, from elevation data: beds of limestone, scree, bushes, the visitors\' paths.', [390, 20, 330], [640, 90, 1000], ['ground', 'front'], ['tomb-land.js', 'tomb-dem.js'], 3.9, (env) => tombLand(env.era)),
+  P('tomb-rocks', 'لایه‌ها و تخته‌سنگ‌های کوه رحمت', 'The ledges and boulders of the mountain', 'سنگ آهک شکستهٔ دامنه، چنان‌که از روی صفه دیده می‌شود: ردیف‌های تخته‌سنگ در راستای لایه‌ها و سنگ‌های فروافتاده زیر آنها.',
+    'The slope\'s broken limestone as seen from the terrace: rows of slabs along the beds and the boulders fallen below them.', [430, 40, 150], [320, 90, 760], ['tomb-land'], ['mountain-rocks.js'], 0.8, (env) => mountainRocks(env.era)),
   P('tomb-face', 'نمای دو آرامگاه بر کوه', 'The faces of the two tombs', 'دو نمای صخره‌ای: پایین نمای کاخ با چهار ستون و سرستون گاو، بالا تخت شاه بر دوش سی مرد، شاه با کمان در برابر آتش و نماد بالدار؛ در حالت کامل سالم و با رنگ کم‌رنگ.',
     'Two faces cut in the rock: below, a palace front with four columns under double bulls; above, the throne borne by thirty men, the king with his bow before the fire, the winged symbol; complete: whole, thinly painted.', [400, 40, 210], [220, 22, 330], ['tomb-land'], ['tomb-face.js', 'tomb-atlas.js', 'tomb-figures.js'], 2.5, (env) => both('tomb-face', tombFace, env.era), { centre: [379.4, 39, -13], size: [22, 18, 22] }),
   P('tomb-door', 'درگاه آرامگاه‌ها', 'The tombs\' doorways', 'قاب سه‌لایه (در آرامگاه شمالی با گل‌های دوازده‌پر)، رخ‌بام شیاردار و درِ ساختگی بالای ورودی؛ امروز نردهٔ آهنی، در حالت کامل دو لنگهٔ سنگی.',

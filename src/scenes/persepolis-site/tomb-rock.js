@@ -54,6 +54,9 @@ const LOOK = /* glsl */`
           #ifdef LOOK_QUARRY
             k = mix(vec3(0.4, 0.33, 0.255), vec3(0.32, 0.285, 0.235), smoothstep(0.35, 0.65, m1.r * 0.5 + m2.g * 0.5)); { float bd = TN(vec2(rp.x * 0.02, rp.y * 0.55 + 0.3 * m2.r), 0.55).g; k *= 0.82 + 0.36 * bd; k = mix(k, vec3(0.42, 0.29, 0.17), 0.4 * smoothstep(0.62, 0.75, TN(vec2(rp.x * 0.03 + 0.4, rp.y * 0.37), 0.37).b)); }
           #endif
+          #ifdef LOOK_RUBBLE   // undressed blocks, each its own stone: grey, buff, a few rusty
+            k = mix(vec3(0.36, 0.32, 0.262), vec3(0.3, 0.275, 0.24), fract(vS.x * 17.3)); k = mix(k, vec3(0.4, 0.31, 0.205), 0.6 * step(0.8, fract(vS.x * 5.7))); k *= 0.72 + 0.56 * fract(vS.x * 41.9);
+          #endif
           c = k * v;
           vec3 rn = runs(rp.x, rp.y, topY - tq.y); rn *= up * RUNK; rn.x *= mix(0.72, 1.12, side * DARK);
           c = mix(c, vec3(0.44, 0.29, 0.17) * v, (0.42 - 0.2 * side) * rn.y); c = mix(c, vec3(0.115, 0.1, 0.086) * (0.7 + 0.6 * gH), min(0.82, 0.74 * rn.x)); c = mix(c, vec3(0.56, 0.48, 0.375) * v, 0.5 * rn.z * (1.0 - 0.6 * rn.x));
@@ -91,6 +94,9 @@ const LOOK = /* glsl */`
               c = mix(c, vec3(0.7, 0.63, 0.535) * v, 0.6 * smoothstep(0.48, 0.7, c1.r * 0.4 + c2.b * 0.6 + ed) * (0.55 + 0.45 * c3.g)); c = mix(c, vec3(0.66, 0.61, 0.53) * v, 0.4 * low * smoothstep(0.58, 0.7, c3.b * 0.7 + c4.r * 0.3));
               vec2 l1 = (q - vec2(-2.4, 0.7)) * vec2(0.5, 0.9); float wet = CRUST * (0.17 * exp(-dot(l1, l1)) + 0.2 * smoothstep(0.5, 0.05, abs(q.x + 0.35 + 0.5 * (c3.g - 0.5))) * smoothstep(5.0, 7.8, q.y) + 0.16 * smoothstep(0.45, 0.05, abs(q.x - 3.5)) * smoothstep(3.6, 6.6, q.y));
               c = mix(c, vec3(0.11, 0.1, 0.088) * (0.7 + 0.6 * c4.b), 0.78 * smoothstep(0.56, 0.74, c1.a * 0.3 + c2.a * 0.4 + c3.b * 0.3 + 0.5 * ed + wet)); c = mix(c, vec3(0.54, 0.45, 0.345) * v, 0.3 * hi * smoothstep(0.4, 0.6, c3.a)); c = mix(bare, c, CRUSTK * (tq.y > 7.72 ? step(abs(tq.x), 5.62) : 0.6 * smoothstep(6.05, 6.4, tq.y))); }
+          #ifdef RELIEF   // the shade that lies round what stands up, and the light on its back: the carving reads before the stains
+            { float h9 = texture2D(rTex, vUv).r * 0.125, m9 = max(textureLod(rTex, vUv, 2.6).r, textureLod(rTex, vUv, 4.2).r) * 0.125; c = mix(c, k * v, 0.38 * step(tq.y, 12.6)); c *= (1.0 - 0.62 * smoothstep(0.004, 0.026, m9 - h9)) * (1.0 + 0.2 * smoothstep(0.004, 0.022, h9 - m9 + 0.012)); }
+          #endif
           // a vein or two, hair thin
           { vec2 w = (textureLod(nTex, rp * 0.06 + 0.7, 4.3).rg - 0.5) * 2.4 + (m2.rg - 0.5) * 0.4 + (m3.rb - 0.5) * 0.14; vec3 q = cleft((rp + w) * vec2(0.17, 0.12) + uSeed * 1.7); float ds = q.x / 0.29, vw = 0.003 + 0.009 * m3.r; c = mix(c, (fract(q.y * 71.0) < 0.4 ? vec3(0.4, 0.2, 0.1) : vec3(0.6, 0.5, 0.37)) * v, 0.5 * step(q.y, VEINS) * min(1.0, vw * 2.0 / max(gF, 1e-4)) * (1.0 - smoothstep(vw, vw + gF, ds)) * smoothstep(0.42, 0.56, m2.g)); }
           // damp black under the beams, where the water creeps back
@@ -108,7 +114,7 @@ const LOOK = /* glsl */`
           c = mix(c, mix(vec3(0.555, 0.475, 0.38), vec3(0.5, 0.405, 0.3), 0.7 * smoothstep(0.4, 0.65, k1.g)) * (0.92 + 0.16 * k2.r) * (0.94 + 0.12 * d.r) * (1.0 - 0.45 * cr * (1.0 - smoothstep(0.02, 0.08, gF))), fl * 0.88); } } }`;
 
 // f: the fragment source; kind; edge: GLSL for the height of the rock's top edge over the point; runs, dark (side walls), joints, veins (shares of the blocks' edges), cells (blocks a metre), tone (between blocks), band
-export function rockLook(f, kind, { edge = '16.0', runs = 1, dark = 1, joints = 0.2, veins = 0.06, cells = [0.17, 0.26], tone = 0.1, band = 0, crust = 0, crusted = 0, axes }) {
+export function rockLook(f, kind, { rubble = false, edge = '16.0', runs = 1, dark = 1, joints = 0.2, veins = 0.06, cells = [0.17, 0.26], tone = 0.1, band = 0, crust = 0, crusted = 0, axes }) {
   const n = (x) => Number(x).toFixed(3), hew = kind === 'cut' || kind === 'quarry';
   f = swap(f, 'float gF; vec4 TN(vec2 p, float s) { return textureLod(nTex, p, log2(max(gF * s * 256.0, 1e-3))); }', 'float gF, gH = 0.5, gCr = 0.0;' + FREE + (hew ? (kind === 'cut' ? HEWN : TOOLED) : '') + '\nvec3 taLoc(vec3 P);' + BLOCKS + RUNS);
   if (hew) f = between(f, 'float pick(vec2 p) {', '* n; }', 'float pick(vec2 p) { return gH; }');
@@ -119,7 +125,7 @@ export function rockLook(f, kind, { edge = '16.0', runs = 1, dark = 1, joints = 
   f = swap(f, 'diffuseColor.rgb *= c;', LOOK.replaceAll('EDGE', edge).replaceAll('RUNK', n(runs)).replaceAll('DARK', n(dark)).replaceAll('JOINTS', n(joints)).replaceAll('VEINS', n(veins)).replaceAll('CELLS', `vec2(${n(cells[0])}, ${n(cells[1])})`).replaceAll('TONE', n(tone)).replaceAll('CRUSTK', n(crusted)).replaceAll('CRUST', n(crust)).replace('#ifdef BAND', band ? '#if 1' : '#if 0').replaceAll('BAND', n(band)) + '\n diffuseColor.rgb *= c;');
   if (hew) f = between(f, 'float h0 = pick(gp);', 'g += (vec2(b.r, b.g) - 0.5) * 0.025;', `g += hg * ${kind === 'cut' ? '0.036' : '0.02'} * (1.0 - smoothstep(0.03, 0.12, gF)) * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); g += (vec2(fi.r, fi.b) - 0.5) * 0.4 * (1.0 - smoothstep(0.0012, 0.006, gF)); { vec4 j9 = TN(gp * 0.33 + 0.2, 0.33); g += (j9.rg - 0.5) * 0.3 * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); }`);
   else f = swap(f, '(0.004 + 0.02 * rg) * nr;', '(0.004 + 0.02 * rg) * nr * (1.0 - 0.8 * smoothstep(0.8, 0.97, Ng.y));');
-  return `#define LOOK_${kind.toUpperCase()}\n` + f;
+  return `#define LOOK_${kind.toUpperCase()}\n${rubble ? '#define LOOK_RUBBLE\n' : ''}` + f;
 }
 export const meta = {
   id: 'persepolis-site/tomb-rock', name: { fa: 'نمای سنگ کوه رحمت', en: 'The looks of the mountain\'s rock' }, kind: 'material', place: 'persepolis-site', made: 'code',

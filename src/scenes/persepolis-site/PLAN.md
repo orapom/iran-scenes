@@ -762,3 +762,15 @@ As built none of today's things stands. **Files**: `east-fort-plan.js`, `east-fo
 
 **Explore**: two more floors: `west` (the tent city, the hotel) and `south` (the garden, the offices); the southern houses are on the quarry's floor.
 
+## The ground, the walls and the mountain, 23 December 2026
+
+After the second independent review (its nos. 2, 3, 5, 6, 8 and 10). Files: `ground-grain.js`, `loose-ground.js`, `mountain-rocks.js`, `garden-pool.js`; changed: `ground.js`, `terrace-soil.js`, `around-soil.js`, `tachara-ground.js`, `gate-ground.js`, `apadana-earth.js`, `mudworks.js`, `hundred-ground.js`, `treasury-stone.js`, `stone.js`, `tomb-land.js`, `tomb-rock.js`, `tomb-platform.js`, `tomb-atlas.js` and the faults' own files.
+
+- **One source for all ground.** `ggGravel(p, fw, bump, grain)` and `ggEarth(p, fw, red, straw, green, bump, grain)` after `ggSet(p)`; `nTex` must be in scope. Each file keeps its own map of what lies where; only the look is shared. Who lays another colour over it multiplies by the grain (gG, gE), or the detail is washed out.
+- **No repeat:** each spot reads two places of the 2.4 m (gravel) or 3.1 m (earth) picture chosen by a slow number; the slow variation is two turned readings whose tiles share no length; past 3 to 14 cm a pixel the grain fades, so the tile cannot show from the air.
+- **Loose things** stand on the ground meshes as built (their triangles sorted by 4 m cells, one mesh a frame), under the light of the part they lie in. A new ground mesh needs a line in ZONES.
+- **The wall:** `aTop` (geo.js, withTop) carries the height of the top edge to every point, so runs start at each block's own edge. In the stair's niche the runs are weaker (photographs).
+- **As built** the wall is the same masonry without runs, holes and crust, paler (FRESH). The bastion's stair leads to a gallery over the corridors (A, low: the report has the stair, not its goal).
+- **The mountain's stones** are placed by rule, not traced: rows along the level lines, boulders below them, most round the northern tomb. The paths g1 to g3 are traced on the satellite (T, ±1.5 m).
+
+**Left:** the high mountain; ruts and footprints; the plain below the terrace as built (roads, gardens, canal: no plan yet); fallen blocks against the wall's foot; the eastern fortification's ruled tops; roofs of the great shelter and the museum in the wrong tone; visitors in the courts.
