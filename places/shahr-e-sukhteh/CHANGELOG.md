@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: independent review of both eras
+- **Review:** `reviews/2026-12-23-opus-1.md`, by a reviewer who did not build the scene; 20 rows in SCORES.csv. `today` 5 / 6, `complete` 5 / 5 (realism / accuracy). Weakest: the museum hall (4 / 3).
+- **Next:** `briefs/2026-12-23-5-today-true.md`: the plain faults first, then visitor building, museum, land and walls of `today` after the photos; then rooms, people and fields of `complete`.
+
 ## 2026-12-23: life, crafts, finds, graves and night in the city of 2500 BC
 - **Night and light inside:** moonlight from one side with real shadows; fires in hearths and ovens, stone lamps in rooms, a fire in the square with people round it, light before doors, lit doorways over the whole town from the air, smoke by day. By day light falls into a room from its doorway
   and fades into its depth. The light of rooms is worked out while a building is made, not while one walks.

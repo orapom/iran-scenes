@@ -1,1 +1,21 @@
 time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T10:58,dcf101e,1,after,whole,today,5,6,65,claude-opus-5-6,new,code,0,land without gullies and a wrong visitor building
+2026-12-23T10:58,dcf101e,1,after,building-1,today,6,7,85,claude-opus-5-6,new,code,0,walls rounded like dunes under one yellow grain
+2026-12-23T10:58,dcf101e,1,after,cemetery,today,6,6,70,claude-opus-5-6,new,code,0,soft even walls and few open pits with detail
+2026-12-23T10:58,dcf101e,1,after,land,today,5,5,50,claude-opus-5-6,new,code,0,no gullies crust or sherd carpet
+2026-12-23T10:58,dcf101e,1,after,building-20,today,6,6,80,claude-opus-5-6,new,code,0,curtain-like folds on every wall face
+2026-12-23T10:58,dcf101e,1,after,burnt-building,today,5,5,75,claude-opus-5-6,new,code,0,walkway and track run over the eastern rooms
+2026-12-23T10:58,dcf101e,1,after,museum,today,4,3,35,claude-opus-5-6,new,code,0,hall invented although photos of the real cases exist
+2026-12-23T10:58,dcf101e,1,after,finds,today,5,6,60,claude-opus-5-6,new,code,0,splinters on the seals and wrong loops on the game board
+2026-12-23T10:58,dcf101e,1,after,whole,complete,5,5,60,claude-opus-5-6,new,code,0,bare uniform walls and ground everywhere
+2026-12-23T10:58,dcf101e,1,after,building-1,complete,5,6,65,claude-opus-5-6,new,code,0,rooms nearly empty and none of its finds in place
+2026-12-23T10:58,dcf101e,1,after,cemetery,complete,5,5,50,claude-opus-5-6,new,code,0,saw-toothed pit rims and empty graves
+2026-12-23T10:58,dcf101e,1,after,land,complete,5,5,60,claude-opus-5-6,new,code,0,cliff with stretched green under the compound
+2026-12-23T10:58,dcf101e,1,after,houses,complete,5,5,65,claude-opus-5-6,new,code,0,one house type and one swirl texture
+2026-12-23T10:58,dcf101e,1,after,rooms,complete,5,5,45,claude-opus-5-6,new,code,0,three or four things in a bare room without soot
+2026-12-23T10:58,dcf101e,1,after,people,complete,5,5,55,claude-opus-5-6,new,code,0,swollen squatting bodies and idle hands
+2026-12-23T10:58,dcf101e,1,after,animals,complete,5,6,60,claude-opus-5-6,new,code,0,angular goat with plain hide
+2026-12-23T10:58,dcf101e,1,after,crafts,complete,5,6,65,claude-opus-5-6,new,code,0,hands do not touch the tools
+2026-12-23T10:58,dcf101e,1,after,water-landscape,complete,5,5,55,claude-opus-5-6,new,code,0,field and shore are flat sheets near by
+2026-12-23T10:58,dcf101e,1,after,night,complete,6,5,60,claude-opus-5-6,new,code,0,wide views too bright and too green
+2026-12-23T10:58,dcf101e,1,after,from-the-air,complete,5,5,65,claude-opus-5-6,new,code,0,same courtyard square repeated
