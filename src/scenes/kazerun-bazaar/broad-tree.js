@@ -14,7 +14,7 @@ export function broadWood(b, near) {   // trunk, forks, and the shade inside the
   for (const [x, y, z, R0] of HEADS) { const R = R0 * (near ? 0.45 : 0.9); b.bar([0, 1.2, 0], [x * 0.5, 2.3, z * 0.5], near ? 0.15 : 0.12, bark); if (near) b.bar([x * 0.5, 2.25, z * 0.5], [x, y, z], 0.09, bark); b.lathe(x, y - R * 0.38, z, [[0.02, 0], [R * 0.24, R * 0.14], [R * 0.32, R * 0.38], [R * 0.22, R * 0.62], [0.02, R * 0.7]], near ? 8 : 6, { col: [0.016, 0.03, 0.01] }); }
 }
 export function broad(b, near, r = rng(6)) {   // twigs of leaves, most of them in the outer shell of each head
-  const n = near ? 2700 : 460, s0 = near ? 0.34 : 0.72;
+  const n = near ? 2500 : 340, s0 = near ? 0.35 : 0.84;
   for (let i = 0; i < n; i++) {
     const [hx, hy, hz, R] = HEADS[i % HEADS.length], a = r() * 6.283, e = Math.acos(2 * r() - 1), k = R * (0.4 + 0.66 * Math.sqrt(r())), N = [Math.sin(e) * Math.cos(a), Math.cos(e), Math.sin(e) * Math.sin(a)], c = [hx + N[0] * k, hy + N[1] * k * 0.86, hz + N[2] * k]; if (c[1] < 1.75) continue;
     // the twig points out and up, its face turned at random about it

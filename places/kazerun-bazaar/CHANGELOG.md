@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-second pass, cars, clothes, shoes and worn lanes
+- **Changed:** three car bodies (square saloon, short one, longer rounder one) with rimmed lamps, bowls and indicators. Clothes in the colours of the photos (black, denim, grey, pale pink), fuller, on dummies too; five kinds of shoe, some pairs askew, gaps on the shelves.
+  Metal-roofed lanes: pipes, meters, bundles of cable, hanging bulbs, rope-bound posts and water stains under the coolers (`wear.js`), three kinds of cooler, doors and wall tops of uneven height, paler plaster. Kinds of fittings after `negah-4` and `ava-7`; where each one hangs is INFERRED.
+- **Tried and dropped:** not drawing the lanes behind walls: 10 % fewer triangles on average, but visible things went missing in several lanes.
+- **Reviewed by:** the builder, against the photos; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** still over the budget, and the opening view and the spice lane a little heavier (2 to 5 % more triangles). GPU, best of two rounds in turns with the version of pass 20, machine load about 20, new / pass 20: opening view 5.9 / 5.1 ms, spice lane 6.3 / 5.5, first passage 6.1 / 5.8, square 4.6 / 6.0, North Shohada Street 3.5 / 4.6; medians 3.9 to 14.2 / 7.1 to 11.8.
+- **Left:** muqarnas and bands of the Shohada mosque, people (shared library, reported), lighter lanes, the balustraded building behind the fruit market; Zeytoun, the north-eastern part of Berlian, the free-standing block, two shrines.
+
 ## 2026-12-23: twenty-first pass, after the independent scores of pass 20
 - **Changed:** fruit market: the canopies' posts stand under the canopies (a bug had put them before the kiosk), tables heaped with herbs, cabbages and fruit, bulbs, sellers and buyers, quieter crates. North Shohada Street: the corner building follows one smooth
   curve and rounds into the alley beside it, broad sliding windows with blinds, slabs of uneven colour, a band that hangs 1.5 m out; the alley between it and the glass block (seen on the satellite image, missed before); hoarding, catch-roof and torn net at the glass

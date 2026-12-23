@@ -21,9 +21,9 @@ function plain(B, col) {   // far away: body, cabin with dark windows, wheels
 }
 export function fleet(M, { close = 11, middle = 42 } = {}) {
   const g = new Group(), sets = [], UP = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1); g.name = 'cars';
-  for (const taxi of [true, false]) {
-    const L = list.filter((c) => (c.col[2] < 0.1 && c.col[0] > 0.6) === taxi).map((c) => ({ ...c, m: new Matrix4().compose(new Vector3(c.x, c.y, c.z), new Quaternion().setFromAxisAngle(UP, c.yaw), one), c: new Color(...(taxi ? [1, 1, 1] : c.col)) })); if (!L.length) continue;
-    const col = taxi ? COLS[1] : [1, 1, 1], grade = [[new Bufs(), 8], [lite(), 48], [new Bufs(), L.length]].map(([B, cap], i) => { cap = Math.min(cap, L.length); if (i < 2) car(B, 0, 0, 0, col); else plain(B, col); const t = new Group(); B.meshes(M, t);
+  for (const [taxi, shape] of [[true, 0], [true, 2], [false, 0], [false, 1], [false, 2]]) {
+    const L = list.filter((c) => (c.col[2] < 0.1 && c.col[0] > 0.6) === taxi && bodyOf(c, taxi) === shape).map((c) => ({ ...c, m: new Matrix4().compose(new Vector3(c.x, c.y, c.z), new Quaternion().setFromAxisAngle(UP, c.yaw), one), c: new Color(...(taxi ? [1, 1, 1] : c.col)) })); if (!L.length) continue;
+    const col = taxi ? COLS[1] : [1, 1, 1], grade = [[new Bufs(), 6], [lite(), 30], [new Bufs(), L.length]].map(([B, cap], i) => { cap = Math.min(cap, L.length); if (i < 2) car(B, 0, 0, 0, col, { shape }); else plain(B, col); const t = new Group(); B.meshes(M, t);
       return { cap, m: t.children.map((s) => { const m = new InstancedMesh(s.geometry, s.material, cap); m.name = `car ${s.name}`; m.count = 0; m.frustumCulled = false; m.castShadow = i < 2 && s.castShadow; m.receiveShadow = true; m.userData.noCollide = true; if (s.name === 'body') for (let k = 0; k < cap; k++) m.setColorAt(k, one2); g.add(m); return m; }) }; });
     sets.push({ L, grade });
   }
@@ -37,5 +37,5 @@ export function fleet(M, { close = 11, middle = 42 } = {}) {
     }
   }; return g;
 }
-const one2 = new Color(1, 1, 1);
+const one2 = new Color(1, 1, 1), bodyOf = (c, taxi) => { const k = Math.abs(Math.round(c.x * 7.3 + c.z * 3.1)) % 10; return taxi ? (k < 4 ? 0 : 2) : k < 3 ? 0 : k < 7 ? 1 : 2; };
 export function build(ctx) { const keep = list; clearCars(); park(-3, 0, 0, COLS[1]); park(0, 0, 0, COLS[0]); park(3, 0, 0, COLS[5]); const g = fleet(mats(ctx)); g.userData.place({ x: 0, y: 1.6, z: 5 }); list = keep; return g; }

@@ -43,11 +43,18 @@ export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = 
   if (!sleeves) { b.sheet(near ? 12 : 6, near ? 6 : 3, (u, v) => { const f = 0.028 * Math.sin(u * 15 + ph) * (0.35 + v) + 0.012 * Math.sin(u * 34 + ph * 2 + v * 2); return { p: P((u - 0.5) * w * (0.86 + (flare - 0.86) * v), -v * len - 0.035 * Math.abs(Math.sin(u * 12.6 + ph)) * (1 - v), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true }); return; }
   // body: sloping shoulders, a neck cut out, drawn in at the waist, folds that deepen downwards
   const half = (v) => w * 0.5 * (v < 0.06 ? 0.8 + v * 1.2 : v < 0.45 ? 0.87 - 0.13 * (v - 0.06) / 0.39 : 0.74 + (flare * 0.92 - 0.74) * ((v - 0.45) / 0.55) ** 0.9);
-  b.sheet(near ? 22 : 8, near ? 10 : 5, (u, v) => { const a = u * 2 - 1, m = Math.max(0, 1 - Math.abs(a) / 0.3), top = (1 - v) ** 6, f = (0.012 + 0.032 * v) * Math.sin(a * 8 + ph) + 0.035 * (1 - a * a) * Math.sin(Math.min(1, v * 2.4) * 1.57); return { p: P(a * half(v), -v * len - top * (0.075 * Math.abs(a) ** 1.4 + 0.085 * Math.sqrt(m)), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true });
+  b.sheet(near ? 22 : 8, near ? 10 : 5, (u, v) => { const a = u * 2 - 1, m = Math.max(0, 1 - Math.abs(a) / 0.3), top = (1 - v) ** 6, f = (0.01 + 0.032 * v) * Math.sin(a * 8 + ph) * (1 - a ** 8) + 0.055 * Math.sqrt(1 - Math.min(1, a * a)) * Math.sin(Math.min(1, v * 2.4) * 1.57); return { p: P(a * half(v), -v * len - top * (0.075 * Math.abs(a) ** 1.4 + 0.085 * Math.sqrt(m)), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true });
   // sleeves: they fall from the shoulder a little away from the body
   const L = Math.min(0.56, len * 0.62), h0 = half(0.05) - 0.025;
   for (const e of [-1, 1]) b.sheet(near ? 4 : 2, near ? 5 : 3, (u, v) => { const wd = 0.155 - 0.055 * v, a = (u - 0.5) * wd, out = h0 + 0.012 + v * L * 0.05, dn = -0.075 - v * L * 0.98; return { p: P(e * (out + a * 0.97), dn - a * 0.2 - (1 - v) * (a + wd / 2) * 0.55, 0.012 + 0.022 * Math.sin(u * 3.1) + 0.01 * Math.sin(v * 9 + ph)), uv: pat ? cell(pat, u * 0.3, v * 0.6) : [u * 0.12, v * L], ...o }; }, { col: shade(col, 0.93), flip: e > 0 });
   if (near) { b.sheet(6, 1, (u, v) => { const a = (u * 2 - 1); return { p: P(a * w * 0.115, -0.012 - (1 - a * a) * (0.02 + 0.04 * v) - v * 0.03, -0.02), uv: [u, v], ...o }; }, { col: shade(col, 0.45), flip: true }); B.of('paint').bar(P(0, 0.02, 0), P(0, 0.075, 0), 0.008, { col: [0.5, 0.5, 0.5], ...o }); }   // the back of the collar, the hanger's hook
+}
+// a dressed dummy on its stand: neck, shoulders, waist and a skirt or tunic of length `len` falling in folds
+export function dummy(B, x, y, z, yaw, col, len = 0.9) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), o = at(z), S = [[0, 0.075, 0.07], [0.05, 0.13, 0.09], [0.1, 0.2, 0.105], [0.18, 0.205, 0.12], [0.3, 0.185, 0.13], [0.44, 0.15, 0.105], [0.6, 0.19, 0.13]], n = 9, top = 1.42, prof = (h) => { for (let i = 1; i < S.length; i++) if (h <= S[i][0]) { const t = (h - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return [1, 2].map((k) => S[i - 1][k] + (S[i][k] - S[i - 1][k]) * t); } const e = (h - 0.6) * 0.2; return [0.19 + e, 0.13 + e]; };
+  B.of('cloth').sheet(18, n, (u, v) => { const h = v * len, a = u * 6.2832, [w, d] = prof(h), f = 1 + 0.09 * Math.max(0, h - 0.45) * Math.sin(a * 7 + x * 9), A = Math.cos(a) * w * f, D = Math.sin(a) * d * f; return { p: [x + A * c + D * s, y + top - h, z - A * s + D * c], uv: [u * 1.1, h], ...o }; }, { col, flip: true });
+  turned(B, 'paint', x, y + top - 0.01, z, [[0.07, 0], [0.05, 0.05], [0.052, 0.1], [0.02, 0.13], [0.002, 0.135]], [0.72, 0.62, 0.5], 10); B.of('paint').bar([x, y, z], [x, y + top - len + 0.1, z], 0.03, { col: [0.3, 0.3, 0.3], ...o }); turned(B, 'paint', x, y, z, [[0.15, 0], [0.15, 0.015], [0.02, 0.04]], [0.2, 0.2, 0.2], 12);
+  const L = Math.min(0.42, len * 0.6); for (const e of [-1, 1]) B.of('cloth').sheet(6, 3, (u, v) => { const a = u * 6.2832, R = 0.055 - 0.008 * v, A = e * (0.2 + v * 0.05) + Math.cos(a) * R, D = Math.sin(a) * R; return { p: [x + A * c + D * s, y + top - 0.1 - v * L, z - A * s + D * c], uv: [u * 0.3, v * L], ...o }; }, { col: shade(col, 0.95), flip: true });
 }
 // a filled bag lying on its side, bulging, its ends drawn in; the print is a band of another colour, no lettering
 export function bag(B, x, y, z, w, h, d, yaw, col, band) {
@@ -55,12 +62,17 @@ export function bag(B, x, y, z, w, h, d, yaw, col, band) {
   B.of('cloth').sheet(10, n, (u, v) => { const t = u * 2 - 1, k = Math.max(0.12, (1 - Math.abs(t) ** 5) ** 0.5), a = v / n * n * 6.2832, C = Math.cos(a), S = Math.sin(a), q = (e) => Math.sign(e) * Math.abs(e) ** 0.62, X = q(C) * w / 2 * (0.8 + 0.2 * k), Y = q(S) * h / 2 * k * (1 + 0.05 * Math.sin(t * 5 + ph)), Z = t * d / 2 * (1 - 0.05 * Math.abs(S)); return { p: [x + X * c + Z * s, y + h / 2 + Y, z - X * s + Z * c], uv: [t * d, v * 1.4], ...o, col: band && Math.abs(t) < 0.42 ? band : Math.abs(t) > 0.93 ? shade(col, 0.6) : col }; }, { col, flip: true });
 }
 // a shoe, toe towards +z turned by yaw
-export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05]) {
+// kind: 0 a slip-on, 1 a sports shoe on a thick pale sole, 2 an ankle boot, 3 a woman's shoe with a heel, 4 a laced leather shoe
+export function shoe(B, x, y, z, yaw, col, sole = [0.05, 0.05, 0.05], kind = 0) {
+  if (kind === 1) sole = [0.72, 0.72, 0.7];
   const b = B.of('paint'), o = at(z), c = Math.cos(yaw), s = Math.sin(yaw), P = (a, h, d) => [x + a * c + d * s, y + h, z - a * s + d * c];
-  b.box(x, y, z, 0.085, 0.022, 0.26, { yaw, col: sole, ...o });
+  const up = kind === 1 ? 0.018 : kind === 3 ? 0.03 : 0, hi = [1, 1.15, 1, 0.8, 1.05][kind], ww = [1, 1.08, 1, 0.8, 0.95][kind];
+  if (kind === 3) { const q = P(0, 0, -0.1); b.box(q[0], q[1], q[2], 0.035, 0.05, 0.035, { yaw, col: sole, ...o }); const t = P(0, 0, 0.07); b.box(t[0], t[1], t[2], 0.065, 0.02, 0.12, { yaw, col: sole, ...o }); } else b.box(x, y, z, 0.085 * ww, 0.022 + up, 0.26, { yaw, col: sole, ...o });
+  if (kind === 2) b.sheet(8, 1, (u, v) => { const a = u * 6.2832; return { p: P(Math.cos(a) * 0.036, 0.07 + v * 0.1, -0.08 + Math.sin(a) * 0.046), uv: [u, v], ...o }; }, { col, flip: true });
+  if (kind === 1 || kind === 4) for (let i = 0; i < 3; i++) { const q = P(0, 0.075 + up - i * 0.009, 0.012 + i * 0.024); b.box(q[0], q[1], q[2], 0.04, 0.004, 0.007, { yaw, col: kind === 1 ? [0.75, 0.75, 0.73] : shade(col, 0.4), ...o }); }
   // heel to toe: half width, height, how far the opening is let in
   const S = [[-0.128, 0.022, 0.05, 0], [-0.118, 0.034, 0.088, 0.4], [-0.05, 0.037, 0.078, 1], [0.01, 0.041, 0.068, 0.7], [0.05, 0.044, 0.056, 0], [0.1, 0.039, 0.042, 0], [0.126, 0.024, 0.03, 0], [0.135, 0.006, 0.02, 0]];
-  b.sheet(7, z > -0.9 ? 6 : 4, (u, v) => { const [d, w, h, q] = S[Math.round(u * 7)], a = v * Math.PI, top = Math.sin(a); return { p: P(-Math.cos(a) * w, 0.018 + Math.pow(top, 0.7) * h - (top > 0.8 ? q * 0.05 : 0), d), uv: [u, v], col: top > 0.8 && q > 0.5 ? shade(col, 0.4) : col, ...o }; }, { col, flip: false });
+  b.sheet(7, z > -0.9 ? 6 : 4, (u, v) => { const [d, w, h, q] = S[Math.round(u * 7)], a = v * Math.PI, top = Math.sin(a); return { p: P(-Math.cos(a) * w * ww, 0.018 + up * (kind === 3 ? Math.max(0, 0.06 - d) * 8 * 0.7 : 1) + Math.pow(top, 0.7) * h * hi - (top > 0.8 && kind !== 2 ? q * (kind === 3 ? 0.06 : 0.05) : 0), d), uv: [u, v], col: top > 0.8 && q > 0.5 ? shade(col, 0.4) : col, ...o }; }, { col, flip: false });
 }
 // an open crate or tray with a heap in it
 export function tray(B, x, y, z, w, d, h, wood, fill, heap = 0.08) {

@@ -7,6 +7,7 @@ import { mats } from './mats.js';
 import { LANES, front, fronts, DEPTH, bays } from './layout.js';
 import { WALL } from './shed.js';
 import { cooler } from './cooler.js';
+import { wear } from './wear.js';
 import { STYLE, dim } from './vault.js';
 import { rng } from '../../tex.js';
 
@@ -14,7 +15,7 @@ export const meta = {
   id: 'kazerun-bazaar/shop', name: { fa: 'مغازهٔ راسته', en: 'Shop of a lane' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 3, d: 4.4, h: 4.5 }, sources: ['places/kazerun-bazaar/NOTES.md#vaulted-lanes', 'places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 300 },
 };
-const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#cdbfa9', '#bfae97', '#c9b5a4', '#d6cbb8', '#b3a694'].map(hex);
+const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#ddd2c8', '#d2c5ba', '#dccbc3', '#e4dbd0', '#c6b9b0'].map(hex);
 
 export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.lane === 'square' ? 0.72 : f.lane === 'main-2' ? 0.8 : f.lane.startsWith('east') ? 0.55 : 0.72);
 
@@ -33,7 +34,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   const U = f.x * f.R[0] + f.z * f.R[1], lit = (y) => 0.5 - 0.05 * y, face = (a0, y0, a1, y1, k = 1) => q(W, a0, y0, a1, y1, 0, { col, uv: [[U + a0, y0], [U + a1, y0], [U + a1, y1], [U + a0, y1]], sky: [S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y0), S * (0.55 + 0.1 * y1), S * (0.55 + 0.1 * y1)].map((v) => Math.min(1, v * k)), lamp: [lit(y0), lit(y0), lit(y1), lit(y1)] });
   if (f.open) { if (roof !== 'square') { face(-hw, 3.3, hw, d.H); W.quad(P(-hw, 3.3, 0.3), P(hw, 3.3, 0.3), P(hw, 3.3), P(-hw, 3.3), { col, sky: S * 0.6, lamp: 0.3 }); } return null; }
   if (!f.depth) { face(-hw, 0, hw, d.H); roofOf(0.4); return null; }
-  const w = hw - d.pw, T = d.top, s = d.sill;
+  const w = hw - d.pw, T = d.top + (roof === 'shed' && !old && !f.cream && !f.indoor ? ((f.seed * 13) % 5) * 0.06 : 0), s = d.sill;   // no two doors in the metal-roofed lanes are of one height
   face(-hw, 0, -w, d.H); face(w, 0, hw, d.H); face(-w, T, w, d.H);
   // sill, jambs, lintel
   const stone = B.of(old || d.wall === 'old' ? 'stone' : roof === 'vault' ? 'white' : 'terrazzo'), so = { col: d.wall === 'old' || old ? [0.95, 0.93, 0.9] : roof === 'vault' ? [0.86, 0.78, 0.6] : [1.12, 1.06, 0.95], sky: S * 0.6, lamp: 0.45 };
@@ -61,9 +62,10 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
     const p = B.of('paint');
     if (r() < 0.5) { const h = 0.55 + r() * 0.3, c = P(0, 0, -0.07); const bw = w * (1.5 + r() * 0.4), k = Math.floor(r() * SIGN.length), o = { yaw, sky: S * 0.75, lamp: 0.55 }, y = T + 0.12, G = [0.3, 0.3, 0.29]; B.of('sign').box(c[0], y, c[2], bw, h, 0.1, { ...o, col: SIGN[k] }); q(B.of('sign'), -bw / 2 + 0.06, y + h * 0.1, bw / 2 - 0.06, y + h * (0.24 + r() * 0.12), -0.123, { ...o, col: SIGN[(k + 2) % SIGN.length] });
       for (const e of [0, h - 0.04]) p.box(c[0], y + e, c[2], bw + 0.05, 0.04, 0.14, { ...o, col: G, skip: '' }); for (const e of [-1, 1]) { const u = P(e * bw / 2, 0, -0.07); p.box(u[0], y, u[2], 0.04, h, 0.14, { ...o, col: G }); } if (r() < 0.5) for (const e of [-0.3, 0.3]) { const a = P(e * bw, y + h, -0.1), b = P(e * bw, y + h + 0.16, -0.42); p.bar(a, b, 0.022, { ...o, col: G }); p.box(b[0], b[1] - 0.05, b[2], 0.2, 0.06, 0.1, { ...o, col: [0.1, 0.1, 0.1] }); } }   // no lettering: framed, faded, some with lamps
-    if (roof === 'shed' && r() < 0.42 && !f.indoor) cooler(B, P, yaw, (r() - 0.5) * 0.9, 3.72 + r() * 0.2, Math.floor(r() * 4), S * 0.8);
+    const a0 = roof === 'shed' && r() < 0.42 && !f.indoor ? (r() - 0.5) * 0.9 : null; if (a0 !== null) cooler(B, P, yaw, a0, 3.72 + r() * 0.2, Math.floor(r() * 12), S * 0.8);
+    if (roof === 'shed' && !f.indoor && f.lane !== 'street') wear(B, P, { hw, w, T, H: d.H, yaw, col, sky: S, r, cool: a0 });
   }
-  if (roof === 'shed') { const h = 0.12 + r() * 0.42, c = P(hw - 0.02, 0, 0.16); W.box(c[0], d.H - 0.02, c[2], 0.42 + r() * 0.2, h, 0.32, { yaw, col, sky: S * 0.8, lamp: 0.25 }); if (r() < 0.6) { const e = P((r() - 0.5) * hw, 0, 0.16); W.box(e[0], d.H - 0.02, e[2], 0.5 + r() * 0.9, 0.06 + r() * 0.14, 0.3, { yaw, col, sky: S * 0.8, lamp: 0.25 }); } }   // the stumps of the lost vaults stand on the walls (negah-4)
+  if (roof === 'shed') { const h = 0.1 + r() ** 2 * 0.62, c = P(hw - 0.02, 0, 0.16); W.box(c[0], d.H - 0.02, c[2], 0.42 + r() * 0.2, h, 0.32, { yaw, col, sky: S * 0.8, lamp: 0.25 }); if (r() < 0.6) { const e = P((r() - 0.5) * hw, 0, 0.16); W.box(e[0], d.H - 0.02, e[2], 0.5 + r() * 0.9, 0.06 + r() * 0.14, 0.3, { yaw, col, sky: S * 0.8, lamp: 0.25 }); } }   // the stumps of the lost vaults stand on the walls (negah-4)
   roofOf(D);
   return open ? { f, yaw, sill: s, w: w * 2, D, top: T } : null;
   function roofOf(D1) {   // the flat roof behind, its back and flanks, the low parapet to the lane's roof
@@ -90,7 +92,7 @@ export function joints(B, roofOf, old) {
     for (const k of [0, 1]) { const p = A[k], q = C[k]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05) continue; const W = B.of('old'); W.quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]], [p[0], H, p[1]], o); W.quad([q[0], 0, q[1]], [p[0], 0, p[1]], [p[0], H, p[1]], [q[0], H, q[1]], o); }
   }
 }
-export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : (s) => 0.58 + 0.36 * Math.exp(-Math.min(s, len - s) / 3) - 0.18);
+export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : (s) => 0.68 + 0.36 * Math.exp(-Math.min(s, len - s) / 3) - 0.18);
 
 export function build(ctx) {
   const g = new Group(), B = new Bufs(), f = front([-1.5, 0], [1.5, 0], { lane: 'square', side: 1, depth: DEPTH, trade: 'pots', seed: 10 }); void fronts; void bays; void LANES;

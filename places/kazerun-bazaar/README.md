@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, twenty-first pass
+- **State:** built, twenty-second pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -25,7 +25,8 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | mesh building, materials, reflections | `geo.js`, `mats.js`, `env.js` | drawn in code; baked shares of daylight and lamp light |
 | vaults with light holes | `vault.js` | ribs, piers, webs from the section in NOTES.md |
 | metal, board and mat roofs | `shed.js` | code |
-| evaporative cooler | `cooler.js` | code |
+| evaporative coolers, three kinds | `cooler.js` | code |
+| pipes, meters, cables, bulbs, posts on the walls of the metal-roofed lanes | `wear.js` | after `negah-4`, `ava-7`; where each one hangs is not from a survey |
 | printed cloth | `fabrics.js` | drawn |
 | shops and lane floors | `shops.js` | one per bay, about 620 (bays laid out along the lanes, not a survey) |
 | goods of the trades | `goods/*.js` | instanced round the visitor |
@@ -44,7 +45,7 @@ a step further back so that the wall's top and a strip of sky show. The same cam
 | hosseiniyeh with its yard | `hosseiniyeh.js` | today only; outline from the satellite image, the rest inferred |
 | hosseiniyeh square | `hosseiniyeh-square.js` | today only; outline, trees and cars after the satellite image |
 | Abuzar car park | `car-park.js` | today only; rows traced on the satellite image |
-| parked cars | `fleet.js`, `car.js` | today only; instances in three grades of detail |
+| parked cars | `fleet.js`, `car.js` | today only; three bodies (square saloon, short one, longer rounder one), instances in three grades of detail |
 | prayer carpets, pulpit, fans, shelves | `prayer-kit.js` | shared by the two halls |
 | large hall beside the Bazaar Mosque | `bazaar-hall.js` | today only, outside only, elevations inferred |
 | seminary | `seminary.js` | today only; plan, court, pool and dome from the satellite image, elevations inferred |

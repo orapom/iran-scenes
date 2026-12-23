@@ -6,7 +6,7 @@ export const meta = {
   id: 'kazerun-bazaar/spill', name: { fa: 'جنس‌های چیده در راسته', en: 'Goods put out in the lane' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
   size: { w: 2.4, d: 0.8, h: 1.8 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 3000 },
 };
-const BLUE = hex('#1f5fa8'), HERBS = ['#4c5a2a', '#7d3a2c', '#8a7a3c', '#5d4630', '#a08a55', '#39482a'].map(hex), CASE = ['#7a1f2b', '#1f2f55', '#2a2a2c', '#5b2f6a'].map(hex), DRESS = ['#a3204a', '#1f6f6a', '#c98a1e', '#5a2a7a', '#22407f', '#b8432a', '#2c6b36'].map(hex), CARD = hex('#a98558');
+const BLUE = hex('#1f5fa8'), HERBS = ['#4c5a2a', '#7d3a2c', '#8a7a3c', '#5d4630', '#a08a55', '#39482a'].map(hex), CASE = ['#7a1f2b', '#1f2f55', '#2a2a2c', '#5b2f6a'].map(hex), DRESS = ['#8a3a50', '#3f6a68', '#b08c50', '#2b2b30', '#3a4d6e', '#a89a8c', '#2c6b36'].map(hex), CARD = hex('#a98558');
 const drum = (B, r, x, z) => {   // open drum with a ragged heap
   turned(B, 'body', x, 0, z, [[0.2, 0], [0.225, 0.03], [0.225, 0.26], [0.235, 0.28], [0.225, 0.3], [0.225, 0.56], [0.24, 0.58], [0.24, 0.62], [0.21, 0.62], [0.205, 0.56]], BLUE, 18); ground(B, x, z, 0.36); const col = HERBS[Math.floor(r() * 6)], p = B.of('paint');
   heap(B, x, 0.56, z, 0.215, 0.13 + r() * 0.05, col, 12);
