@@ -5,7 +5,7 @@
 //   ok       the whole text, with every sign it bears, as in the Tanzil text ("Simple" or "Uthmani")
 //   letters  the words are right, but it is written without signs, or with only some of them
 //   SIGNS    a sign it bears is not the one in the Quran text: look at the place named
-//   WORDS    most of it is Quran, but a word is missing, added or other: look (a word of one's own between two verses also shows here)
+//   WORDS    most of it is Quran, but a word is missing, added, or has a letter that neither spelling of the Quran text has: look (a word of one's own between two verses also shows here)
 //   other    no verse (hadith, ziyarat, names, poems): needs a named edition in the place's NOTES.md; this tool cannot prove it
 // Baked texts (src/lib/script) are also compared with the `say` they were made from: each [sura, aya, words] must stand in that verse.
 // Exit code 1 when SIGNS, WORDS or a wrong verse number is found. A clean run does not replace the reading back of the drawn letters.
@@ -29,6 +29,22 @@ const W = [], IDX = new Map(), VERSE = {};   // all words in order: { s, k, u, v
 }
 const signs = (w) => { const o = []; for (const c of w.normalize('NFC').replace(/[آ]/g, 'آ')) if (c.match(SIGN)) { if (o.length) o[o.length - 1] += c; } else o.push(''); return o; };
 const NORMAL = { '\u06e1': '\u0652', '\u0657': '\u064f', '\u0656': '\u0650', '\u08f0': '\u064b', '\u08f1': '\u064c', '\u08f2': '\u064d' }, VOW = /[\u064b-\u0652]/g, vow = (x) => [...x].map((c) => NORMAL[c] || c).filter((c) => c.match(VOW)).sort().join('');
+// the ways a word is spelt in the Quran: its letters in order, each as the simple text has it or as the Uthmani one has it (السماوات and السموت give السموات too; كمشكاة, كمشكوة)
+const unit = (w) => { const l = letters(w.normalize('NFC')), g = signs(w); return [...l].map((c, i) => ({ c: skel(c) || 'ء', v: vow(g[i] || '') })); }, SLOT = new Map(), LONG = 'اويء';
+function slots(q) {
+  let r = SLOT.get(q); if (r) return r; const a = unit(q.s), b = q.u ? unit(q.u) : a, D = [];
+  for (let i = 0; i <= a.length; i++) { D.push([]); for (let j = 0; j <= b.length; j++) D[i].push(!i && !j ? 0 : Math.min(i ? D[i - 1][j] + 2 : 99, j ? D[i][j - 1] + 2 : 99, i && j ? D[i - 1][j - 1] + (a[i - 1].c === b[j - 1].c ? 0 : LONG.includes(a[i - 1].c) && LONG.includes(b[j - 1].c) ? 1 : 9) : 99)); }
+  r = []; for (let i = a.length, j = b.length; i || j;) { const x = a[i - 1], y = b[j - 1], same = i && j ? (x.c === y.c ? 0 : LONG.includes(x.c) && LONG.includes(y.c) ? 1 : 9) : 9; if (i && j && D[i][j] === D[i - 1][j - 1] + same) { r.unshift([x, y]); i--; j--; } else if (i && D[i][j] === D[i - 1][j] + 2) { r.unshift([x, null]); i--; } else { r.unshift([null, y]); j--; } }
+  SLOT.set(q, r); return r;
+}
+// a word against those spellings: 0 the same signs, 1 some left out, 2 another sign, 3 another letter
+function spelt(w, q) {
+  const u = unit(w), S = slots(q); let at = new Map([[0, 0]]);      // letters of w used so far -> the best reading up to there
+  for (const o of S) { const next = new Map(), put = (k, v) => { if (!next.has(k) || next.get(k) > v) next.set(k, v); };
+    for (const [k, v] of at) for (const x of o) { if (!x || x.c === 'ء') put(k, x?.v ? Math.max(v, 1) : v); if (x && u[k]?.c === x.c) { const m = u[k].v; put(k + 1, Math.max(v, m === x.v ? 0 : [...m].every((c) => x.v.includes(c)) || (m === '\u0652' && !x.v) ? 1 : 2)); } }
+    at = next; }
+  return at.get(u.length) ?? 3;
+}
 // how a word's signs agree with the Quran's: 0 the same, 1 some left out, 2 another sign
 function agree(w, q) {
   if (!q) return 2; if (w === q) return 0; if (letters(w).length !== letters(q).length) { return signs(w).some((x) => vow(x)) ? 2 : 1; }
@@ -40,7 +56,7 @@ export function runs(text) {
   const w = text.split(/[\s‧۝،؛:.()«»*|\d٠-٩۰-۹]+/).filter((x) => skel(x)), out = []; let i = 0;
   const K = w.map(loose), Z = w.map(skel);
   while (i < w.length) {
-    let best = null; for (const p of IDX.get(K[i]) || []) { let n = 0; while (i + n < w.length && W[p + n]?.k === K[i + n]) n++; let z = 0; for (let j = 0; j < n; j++) z += W[p + j].z === Z[i + j]; if (!best || n > best.n || (n === best.n && z > best.z)) best = { p, n, z, i }; }
+    let best = null; for (const p of IDX.get(K[i]) || []) { let n = 0; while (i + n < w.length && W[p + n]?.k === K[i + n]) n++; let z = 0; for (let j = 0; j < n; j++) z += (W[p + j].z === Z[i + j]) + (W[p + j].s === w[i + j] ? .01 : 0); if (!best || n > best.n || (n === best.n && z > best.z)) best = { p, n, z, i }; }
     if (best && (best.n >= 3 || best.n === w.length || (best.n === 2 && (i === 0 || W[best.p - 1]?.v !== W[best.p].v) && W[best.p + 2]?.v !== W[best.p].v))) { out.push(best); i += best.n; } else { out.push({ i, n: 1, p: -1 }); i++; }
   }
   return { w, out };
@@ -55,8 +71,9 @@ export function judge(text) {
   if (rest) return { k: 'WORDS', refs, n, note: out.filter((r) => r.p < 0).map((r) => w[r.i]).join(' ') };
   // two runs side by side must each be whole at the seam: else words were left out, or two verses run into each other
   for (let i = 1; i < inQ.length; i++) { const a = inQ[i - 1], b = inQ[i], end = W[a.p + a.n]?.v !== W[a.p + a.n - 1].v, start = W[b.p - 1]?.v !== W[b.p].v; if (a.i + a.n === b.i && !end && !start) return { k: 'WORDS', refs, n, note: `words left out between «${w[b.i - 1]}» and «${w[b.i]}»` }; }
-  let worst = 0; const bad = [];
-  for (const r of inQ) for (let j = 0; j < r.n; j++) { const q = W[r.p + j], a = Math.min(agree(w[r.i + j], q.s), agree(w[r.i + j], q.u)); if (a > worst) worst = a; if (a === 2) bad.push(`${w[r.i + j]} (${q.v}: ${q.s})`); }
+  let worst = 0; const bad = [], odd = [];
+  for (const r of inQ) for (let j = 0; j < r.n; j++) { const q = W[r.p + j], sp = spelt(w[r.i + j], q), a = Math.min(agree(w[r.i + j], q.s), agree(w[r.i + j], q.u), sp); if (sp === 3) odd.push(`${w[r.i + j]} (${q.v}: ${q.s})`); if (a > worst) worst = a; if (a === 2) bad.push(`${w[r.i + j]} (${q.v}: ${q.s})`); }
+  if (odd.length) return { k: 'WORDS', refs, n, note: `another letter: ${odd.join(', ')}` };
   const signed = (text.match(VOW) || []).length > letters(text).replace(/\s/g, '').length * 0.25;
   return { k: worst === 2 ? 'SIGNS' : worst === 1 || !signed ? 'letters' : 'ok', refs, n, note: bad.join(', ') };
 }
@@ -100,7 +117,12 @@ for (const f of walk(join(R, 'src')).filter((p) => /texts\.mjs$/.test(p))) {
   }
 }
 if (selftest) {   // the check must catch these
-  const T = [['ok', 'قُلْ هُوَ اللَّهُ أَحَدٌ'], ['SIGNS', 'قُلْ هُوَ اللَّهِ أَحَدٌ'], ['WORDS', 'إن الله وملائكته يصلون على يا أيها الذين آمنوا صلوا عليه وسلموا تسليما'], ['WORDS', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة كأنها كوكب دري'], ['letters', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري'], ['WORDS', 'وما أدراك ما ليلة القدر ليلة القدر خير من ألف عام'], ['other', 'السلام عليك يا أبا عبد الله']];
+  const T = [['ok', 'قُلْ هُوَ اللَّهُ أَحَدٌ'], ['SIGNS', 'قُلْ هُوَ اللَّهِ أَحَدٌ'], ['WORDS', 'إن الله وملائكته يصلون على يا أيها الذين آمنوا صلوا عليه وسلموا تسليما'], ['WORDS', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة كأنها كوكب دري'], ['letters', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري'], ['WORDS', 'وما أدراك ما ليلة القدر ليلة القدر خير من ألف عام'], ['other', 'السلام عليك يا أبا عبد الله'],
+    // the Quran's own spellings are no fault ...
+    ['ok', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['ok', 'اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ'], ['letters', 'الله نور السموت والارض مثل نوره كمشكوة فيها مصباح'],
+    // ... but another letter or sign in them is
+    ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَيةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَانِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِيهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمَوَاتُ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمُوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ']];
+  { let n = 0; for (const [at, v] of Object.entries(VERSE)) { if (/:1$/.test(at) && at !== '1:1') continue; const j = judge(v); if (j.k === 'WORDS' || j.k === 'SIGNS') { if (!n++) console.log('FAIL', j.k, j.refs.join(), v.slice(0, 90), j.note); bad++; } } console.log(n ? `FAIL ${n} verses of the Quran text itself` : 'pass every verse of the Quran text itself (but the first ones, which carry the basmala)'); }
   for (const [k, t] of T) { const j = judge(t); console.log(j.k === k ? 'pass' : 'FAIL', k, j.k, t, j.note || ''); if (j.k !== k) bad++; }
 }
 const seen = { ok: 0, letters: 0, SIGNS: 0, WORDS: 0, other: 0 };
