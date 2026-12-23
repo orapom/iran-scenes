@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twenty-fifth pass, Zeytoun and the rest of Berlian
+- **Added:** `mall.js`: two shopping complexes one can walk into, Zeytoun (from the alley beside Berlian) and the north-eastern part of Berlian (from Bazar-e Now), each with two corridors of shops, a panelled ceiling with tube lights and a locked glass door at the blind end; the free-standing block west of the main lane, outside only. Their outlines are from the satellite image; corridors, entrances, heights, walls and shops are INFERRED, no photo was found. Nothing on the site map is greyed any more.
+- **Reviewed by:** checked by the builder from above against the satellite image, inside by day and night, on a phone. The independent review of pass 24 (`reviews/2026-12-23-opus-scores-pass-24.md`, whole 5 / 5.5 today and 5 / 4.5 for the 1920s) is in SCORES.csv; its findings are the next passes. Codex: unavailable.
+- **Frame time:** GPU, best of two rounds in turns on a very busy machine, new / live: opening view 6.3 / 6.2 ms, white vault 3.6 / 3.5, metal-roofed lane 6.3 / 5.8, Bazar-e Now by the new entrance 5.1 / 4.9, inside Zeytoun 4.6 (new). The opening view and the metal-roofed lane are just over the budget of 6 ms in this measurement.
+- **Left:** two shrines whose place is not known, the inside of the Haj Taj mosque and of the Mir Abdollah shrine; the review's findings.
+
 ## 2026-12-23: twenty-fourth pass, true shapes on North Shohada Street and the fruit market inside
 - **Changed:** the corner building: two flat wings with a hollow bay between them, folded back below and spanned by the curved top storey, sign box, recessed shutters, the metal band following every bend (it was one even curve 51 m long, which was wrong). The glass block: its real outline, two volumes with an open slot, the blunt white corner, torn net. Orange trees taller and closer. Black posts with chains on the island.
   Fruit market: dark underside of the roof, wet brick floor with a gutter, trays on thin legs heaped with cabbages, carrots, peppers, herbs and oranges, sellers' booths with cream tiles and teal posts. New: the house with a balustrade beside it, which stands in the photo and was missing.

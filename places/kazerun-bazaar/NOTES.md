@@ -129,6 +129,11 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
   (1, 105), (-6, 113): each about 24 x 9.5 m with a pale strip of 3.3 m between them, running south-west to north-east. A pale roof some 4 m wide passes their south-western end from Bazar-e Now, about (-20, 125) to (-8, 114). B.
 - INFERRED (no photo found): everything under the roof, the heights, two storeys, gallery, stair, shops, the door from the passage. The north-eastern part under grey roofs is not built.
 
+## Zeytoun and the rest of Berlian
+- Names: OpenStreetMap ways «مجتمع تجاری زیتون» and «مجتمع تجاری برلیان». Outlines of the flat grey roofs on the satellite image (B, about 2 m, east/north): Zeytoun (8.2, 88.4), (26.6, 105.6), (33, 110), (41.5, 106.5), (45.4, 99.5), (43, 89.5), (17.8, 71.5), (9.7, 77.7); Berlian's north-eastern part (0.2, 141.8), (8, 152.4), (31.5, 170.5), (55, 141), (36, 118), (28, 111), (22.2, 119). The OSM way of Zeytoun lies up to 12 m off and takes in a pale building that is not under the same roof.
+- INFERRED: everything else. No photo was found (searched again on 23 December 2026: only complexes of the same names in other cities). The course of the corridors, their entrances from the alley and from Bazar-e Now, one storey, 5.6 and 6 m high, shops, ceiling, walls.
+- Free-standing block west of the main lane: roof (-83, 32), (-72, 43), (-50, 23), (-62, 13) on the image; use and name unknown, walls INFERRED, not entered.
+
 ## Passages between the western and the main lane
 - Two long pale gables, tan rather than grey, about (-53, -1) to (-34, 16) and (-42, -17) to (-16, 6), and one across from (-42, 6) to (-31, -5) (B). That they are roofed passages with shops, that they reach both lanes, and the name (perhaps the
   Baradaran bazaar, which local pages name without a place) are INFERRED.
@@ -174,9 +179,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 - Name and outline from OpenStreetMap (way «پارکینگ ابوذر»), moved a few metres to the satellite image; some 150 cars stand there in slanting double rows, which are traced to about 2 m. Booth, barrier, painted lines and masts are INFERRED.
 
 ## What the place has and the scene has not (checked 2026-12-23)
-Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. All are on the map, greyed.
-- Shopping complex Zeytoun, about (4,84)-(62,93), and the north-eastern part of Berlian (OSM ways, moved about 10 m to the image).
-- A free-standing block at about (-67,28), name unknown.
+Satellite image and OpenStreetMap laid under the site map; coordinates east, north in metres. Zeytoun, the rest of Berlian and the free-standing block were added in the twenty-fifth pass (above).
 - Abafath and Shah Hamzeh shrines, the inside of the Haj Taj mosque and of the Mir Abdollah shrine.
 - Own earlier versions: no published file is gone, and no map area was lost in the three older versions compared.
 

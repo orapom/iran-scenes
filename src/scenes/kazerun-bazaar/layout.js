@@ -35,7 +35,18 @@ export const LANES = [
   { id: 'brothers-2', tan: true, pts: [[-46.3, -21], [-42, -17], [-16, 6], [-8.2, 13]], w: 3.8, roof: 'shed', trades: ['cloth', 'gold', 'clothes'], now: true },
   { id: 'brothers-3', tan: true, pts: [[-41, 6.4], [-32, -5]], w: 3.6, roof: 'shed', trades: ['shoes', 'cloth'], now: true },
   { id: 'berlian-passage', pts: [[-25.4, 130.4], [-21.7, 124.9], [-5, 107.7]], w: 3.6, roof: 'shed', trades: ['clothes', 'shoes', 'gold'], now: true },
+  // corridors inside the two shopping complexes: only the outlines are known, their course is INFERRED (mall.js)
+  { id: 'berlian-1', tan: true, pts: [[19.5, 172.8], [24.7, 166.7], [43.5, 143]], w: 3.6, roof: 'flat', trades: ['clothes', 'shoes', 'cloth', 'gold'], now: true },
+  { id: 'berlian-2', tan: true, pts: [[36, 152.5], [15.5, 133]], w: 3.4, roof: 'flat', trades: ['clothes', 'cloth', 'shoes'], now: true },
+  { id: 'zeytoun-1', tan: true, pts: [[4.5, 80.5], [13, 84], [35.5, 104]], w: 3.6, roof: 'flat', trades: ['clothes', 'shoes', 'clothes', 'gold'], now: true },
+  { id: 'zeytoun-2', tan: true, pts: [[25, 94.7], [32.6, 86.4]], w: 3.4, roof: 'flat', trades: ['cloth', 'shoes', 'clothes'], now: true },
 ].map((l) => ({ ...l, pts: P(l.pts) }));
+// the shells round them, and the free-standing block west of the main lane, read off the satellite image
+export const MALLS = [
+  { id: 'zeytoun', h: 5.6, pts: [[8.2, 88.4], [26.6, 105.6], [33, 110], [41.5, 106.5], [45.4, 99.5], [43, 89.5], [17.8, 71.5], [9.7, 77.7]] },
+  { id: 'berlian-north', h: 6, pts: [[0.2, 141.8], [8, 152.4], [31.5, 170.5], [55, 141], [36, 118], [28, 111], [22.2, 119]] },
+  { id: 'block-west', h: 5, pts: [[-83, 32], [-72, 43], [-50, 23], [-62, 13]] },
+].map((m) => ({ ...m, poly: P(m.pts) }));
 const NOW = LANES.filter((l) => l.now);   // roofed in our own time
 // before Abu Ishaq Street was cut the bazaar ran on without a break (local news 2016): the stretch now under the street
 const LINK = { id: 'now-link', pts: P([[128, 265.5], [143, 284.5]]), w: 5, roof: 'shed', trades: ['cloth', 'grocer', 'shoes'], old: true };

@@ -15,6 +15,7 @@ import { square, wares, mouth } from './kazerun-bazaar/square.js';
 import { streets, posts } from './kazerun-bazaar/streets.js';
 import { houses, trees as treeSpots } from './kazerun-bazaar/blocks.js';
 import { oldTown } from './kazerun-bazaar/old-town.js';
+import { mallLane, mallsAt } from './kazerun-bazaar/mall.js';
 import { balustradeAt } from './kazerun-bazaar/balustrade-house.js';
 import { outline } from './kazerun-bazaar/telegraph.js';
 import { land } from './kazerun-bazaar/land.js';
@@ -51,18 +52,18 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   const F = fronts(old), open = [], lanes = new Group(); lanes.name = 'lanes';
   for (const l of LANES) {
     const B = new Bufs(), roof = !old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats', light = laneLight(roof, l.path.len), r = ctx.rng(l.id.length * 31 + l.pts.length), g = new Group(), q = l.path;
-    for (const f of F) if (f.lane === l.id) { const o = shop(B, f, roof, { old, sky: light((f.s0 + f.s1) / 2) }); if (o) open.push(o); }
+    for (const f of F) if (f.lane === l.id) { f.indoor = roof === 'flat'; const o = shop(B, f, roof, { old, sky: light((f.s0 + f.s1) / 2) }); if (o) open.push(o); }
     laneFloor(B, l, roof, old, light);
     if (roof.startsWith('vault')) {
       vaultLane(B, l, roof, { r, wires: !old });
       for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
-    } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else if (l.id === 'abafath') timberLane(B, l); else shedLane(B, l, { r });
+    } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else if (roof === 'flat') mallLane(B, l); else if (l.id === 'abafath') timberLane(B, l); else shedLane(B, l, { r });
     if (!old && l.id === 'main-2') { lifeMat(M); vaultLife(B, l); }
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG, { tile: 70 });
-  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), balustradeAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M), bazaarMosqueAt(M), hosseiniyehAt(M), hoSquareAt(M), carParkAt(M), northStreetAt(M), balustradeAt(M), mallsAt(M), berlianAt(M, open)], cars = old ? null : fleet(M), wheels = old ? [] : carPosts();
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES, ...HO_TREES, ...NORTH_TREES, ...ISLE_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque

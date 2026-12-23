@@ -77,7 +77,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
 }
 
 // the floor of a lane, its tiles laid along it, a drain cover here and there
-const FLOOR = { vault: 'terrazzo', vaultOld: 'scallop', shed: 'paver', boards: 'petal' };
+const FLOOR = { vault: 'terrazzo', vaultOld: 'scallop', shed: 'paver', boards: 'petal', flat: 'terrazzo' };
 export function laneFloor(B, lane, roof, old, light) {
   const q = lane.path, L = q.len, hw = lane.w / 2 + 0.05, n = Math.ceil(L / 1.5), k = B.of(old ? 'earth' : lane.id === 'main-2' ? 'ogee' : lane.id === 'main-1' || lane.id === 'south' ? 'petal' : FLOOR[roof]);
   for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55, col: !old && roof === 'vault' && lane.id !== 'main-2' ? [1.32, 1.24, 1.06] : [1, 1, 1] }); }
@@ -92,7 +92,7 @@ export function joints(B, roofOf, old) {
     for (const k of [0, 1]) { const p = A[k], q = C[k]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.05) continue; const W = B.of('old'); W.quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], H, q[1]], [p[0], H, p[1]], o); W.quad([q[0], 0, q[1]], [p[0], 0, p[1]], [p[0], H, p[1]], [q[0], H, q[1]], o); }
   }
 }
-export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : (s) => 0.68 + 0.36 * Math.exp(-Math.min(s, len - s) / 3) - 0.18);
+export const laneLight = (roof, len) => (STYLE[roof] ? (s) => dim(STYLE[roof], s, len) : roof === 'mats' ? () => 0.55 : roof === 'boards' ? () => 0.46 : roof === 'flat' ? () => 0.42 : (s) => 0.68 + 0.36 * Math.exp(-Math.min(s, len - s) / 3) - 0.18);
 
 export function build(ctx) {
   const g = new Group(), B = new Bufs(), f = front([-1.5, 0], [1.5, 0], { lane: 'square', side: 1, depth: DEPTH, trade: 'pots', seed: 10 }); void fronts; void bays; void LANES;

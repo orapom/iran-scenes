@@ -8,23 +8,24 @@ import { SHRINE } from './mir-abdollah.js';
 import { SEMINARY } from './seminary.js';
 import { BM, toWorld } from './bazaar-mosque.js';
 import { HO, toWorld as inHo } from './hosseiniyeh.js';
-import { LANES, ALLEYS, STREETS, PLACES, SQ, sq, ROUND, beWorld } from './layout.js';
+import { LANES, ALLEYS, STREETS, PLACES, SQ, sq, ROUND, beWorld, MALLS } from './layout.js';
 
 const NAME = {
   now: ['بازار نو', 'Bazar-e Now'], 'now-north': ['دنبالهٔ بازار نو به سوی مدرسه', 'Bazar-e Now, towards the seminary'], middle: ['راستهٔ میانی', 'Middle lane'], 'main-1': ['راستهٔ اصلی، بخش میدان', 'Main lane, by the square'], 'main-2': ['راستهٔ اصلی، بخش سفیدکاری‌شده', 'Main lane, whitewashed vaults'],
   'main-3': ['راستهٔ اصلی، بخش سقف فلزی', 'Main lane, metal roof'], 'main-4': ['راستهٔ مسگرها', "Coppersmiths' vaults"], west: ['راستهٔ غربی', 'Western lane'], cross: ['سقف پهن رو به خیابان ابوذر', 'Broad roof to Abuzar Street'], south: ['راستهٔ جنوبی', 'Southern lane'],
   'brothers-1': ['گذر سرپوشیدهٔ یکم میان راستهٔ غربی و اصلی (شاید بازار برادران)', 'First roofed passage between the western and main lanes (perhaps the Baradaran bazaar)'], 'brothers-2': ['گذر سرپوشیدهٔ دوم میان راستهٔ غربی و اصلی', 'Second roofed passage between the western and main lanes'], 'brothers-3': ['گذر میان آن دو', 'Passage between the two'], 'berlian-passage': ['گذر برلیان', 'Berlian passage'],
+  'berlian-1': ['راهرو برلیان از بازار نو (حدسی)', 'Berlian corridor from Bazar-e Now (inferred)'], 'berlian-2': ['راهرو دوم برلیان (حدسی)', 'Second corridor of Berlian (inferred)'], 'zeytoun-1': ['راهرو مجتمع زیتون (حدسی)', 'Zeytoun corridor (inferred)'], 'zeytoun-2': ['راهرو کوتاه زیتون (حدسی)', 'Short corridor of Zeytoun (inferred)'],
   link: ['راستهٔ نمدمال‌ها (جای آن حدسی است)', "Felt makers' lane (its place is inferred)"], abafath: ['بازار اباالفتح', 'Abafath lane'], 'abafath-2': ['طاق‌های بازار اباالفتح', 'Vaults of the Abafath lane'], 'east-1': ['بازار شاه‌حمزه، بخش کهنه', 'Shah Hamzeh lane, the old vaults'], 'east-2': ['بازار شاه‌حمزه، بخش سقف چوبی', 'Shah Hamzeh lane, timber roof'], 'east-3': ['بازار شاه‌حمزه، بخش سفیدکاری‌شده', 'Shah Hamzeh lane, whitewashed vaults'],
 };
 const strip = (l) => { const q = l.path, h = l.w / 2, S = [0, ...q.corners.flatMap((c) => [c - 1.5, c, c + 1.5]), q.len].filter((s) => s >= 0 && s <= q.len); return [...S.map((s) => q.at(s, -h)), ...S.reverse().map((s) => q.at(s, h))].map((p) => p.map((v) => +v.toFixed(2))); };
 const goIn = (l) => { const s = Math.min(3, l.path.len / 4), p = l.path.at(s, 0), d = l.path.dir(s); return { pos: [p[0], 0, p[1]], yaw: Math.atan2(-d[0], -d[1]), pitch: 0.04 }; };
 const P = (L) => L.map(([e, n]) => [e, -n]), yawAt = (a, b) => Math.atan2(a[0] - b[0], a[1] - b[1]);
 const at = (s, L) => L.map(([a, b]) => { const c = Math.cos(s.yaw), i = Math.sin(s.yaw); return [+(s.x + a * c + b * i).toFixed(1), +(s.z - a * i + b * c).toFixed(1)]; }), rect = (s, x0, x1, z0, z1) => at(s, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]), before = (s, d, u = 0, turn = 0) => ({ pos: [s.x + d * Math.sin(s.yaw) + u * Math.cos(s.yaw), 0, s.z + d * Math.cos(s.yaw) - u * Math.sin(s.yaw)], yaw: s.yaw + turn, pitch: 0.08 });
-// what stands there in the real place and is not built yet, from the satellite image and OpenStreetMap [east, north]
-const MISSING = [
-  ['zeytoun', 'مجتمع تجاری زیتون', 'Zeytoun shopping complex', 'building', [[4, 84], [40, 116], [62, 93], [27, 60]], 8],
-  ['berlian-north', 'مجتمع تجاری برلیان، بخش شمال‌شرقی', 'Berlian shopping complex, north-eastern part', 'building', [[1, 143], [24, 119], [56, 136], [27, 172]], 8],
-  ['block-west', 'بنای جدا میان راستهٔ غربی و راستهٔ اصلی (نام نامعلوم)', 'Free-standing block between the western and main lanes (name unknown)', 'building', [[-83, 32], [-71, 42], [-51, 23], [-62, 13]], 5],
+// the outlines are from the satellite image, all the rest of these is inferred [id, fa, en, where one jumps to: written out, because the corridors are not there in the 1920s]
+const SHELL = [
+  ['zeytoun', 'مجتمع تجاری زیتون (جز طرح بام، همه حدسی)', 'Zeytoun shopping complex (all but the outline inferred)', { pos: [9, 0, -82.5], yaw: -0.85, pitch: 0.03 }],
+  ['berlian-north', 'مجتمع تجاری برلیان، بخش شمال‌شرقی (جز طرح بام، همه حدسی)', 'Berlian shopping complex, north-eastern part (all but the outline inferred)', { pos: [22, 0, -169], yaw: -2.5, pitch: 0.03 }],
+  ['block-west', 'بنای جدا میان راستهٔ غربی و راستهٔ اصلی (نام نامعلوم، فقط بیرون، نما حدسی)', 'Free-standing block between the western and main lanes (name unknown, outside only, elevations inferred)', { pos: [-60, 22, 0], yaw: 0.12, pitch: -0.6, fly: true }],
 ];
 const c0 = sq(6, 6), c1 = sq(SQ.mouth, -9);
 
@@ -33,7 +34,7 @@ export const sitemap = {
   origin: { lat: 29.6182, lon: 51.6555, alt: 850 }, north: 0, miniSpan: 110, startFloor: 'g',
   floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }],
   areas: [
-    ...LANES.filter((l) => !l.old).map((l) => ({ id: l.id, name: { fa: NAME[l.id][0], en: NAME[l.id][1] }, kind: 'street', floor: 'g', poly: strip(l), built: true, goto: goIn(l), h: 4.6, roof: l.roof.startsWith('vault') ? 'vault' : 'gable', part: l.roof.startsWith('vault') ? 'kazerun-bazaar/vault' : 'kazerun-bazaar/shed' })),
+    ...LANES.filter((l) => !l.old).map((l) => ({ id: l.id, name: { fa: NAME[l.id][0], en: NAME[l.id][1] }, kind: 'street', floor: 'g', poly: strip(l), built: true, goto: goIn(l), h: 4.6, roof: l.roof.startsWith('vault') ? 'vault' : l.roof === 'flat' ? 'flat' : 'gable', part: l.roof.startsWith('vault') ? 'kazerun-bazaar/vault' : l.roof === 'flat' ? 'kazerun-bazaar/mall' : 'kazerun-bazaar/shed' })),
     { id: 'coppersmiths', name: PLACES[0].name, kind: 'court', floor: 'g', poly: PLACES[0].poly, built: true, part: 'kazerun-bazaar/coppersmiths-square', goto: { pos: [c0[0], 0, c0[1]], yaw: yawAt(c0, c1), pitch: 0.06 } },
     { id: 'dyers', name: PLACES[1].name, kind: 'court', floor: 'g', poly: PLACES[1].poly, built: true, goto: { pos: [108, 0, 74], yaw: -0.9, pitch: 0.05 } },
     { id: 'shohada', name: PLACES[2].name, kind: 'court', floor: 'g', poly: PLACES[2].poly, built: true, part: 'kazerun-bazaar/streets', goto: { pos: [-103, 0, -86], yaw: yawAt([-103, -86], ROUND.c), pitch: 0.12 } },
@@ -49,7 +50,7 @@ export const sitemap = {
     { id: 'north-corner', name: { fa: 'ساختمان نبش خیابان شهدای شمالی (فقط بیرون)', en: 'Corner building of North Shohada Street (outside only)' }, kind: 'building', floor: 'g', poly: BB, built: true, h: 10.9, part: 'kazerun-bazaar/north-street', goto: { pos: [-92, 0, -146], yaw: yawAt([-92, -146], [-104, -157.5]), pitch: 0.2 } },
     { id: 'glass-block', name: { fa: 'بنای شیشه‌ای در دست ساخت (فقط بیرون)', en: 'Glass block under construction (outside only)' }, kind: 'building', floor: 'g', poly: GG, built: true, h: 19, part: 'kazerun-bazaar/north-street', goto: { pos: [-54, 0, -172], yaw: yawAt([-54, -172], [-66, -181]), pitch: 0.3 } },
     { id: 'berlian', name: { fa: 'مجتمع تجاری برلیان، دو تالار نورگیردار (درون آن حدسی است)', en: 'Berlian shopping complex, the two skylit halls (inside inferred)' }, kind: 'building', floor: 'g', poly: [beWorld(-12.5, -15.8), beWorld(12.5, -15.8), beWorld(12.5, 15.8), beWorld(-12.5, 15.8)], built: true, h: 8.6, part: 'kazerun-bazaar/berlian', goto: { pos: [beWorld(-10, -6.4)[0], 0, beWorld(-10, -6.4)[1]], yaw: yawAt(beWorld(-10, -6.4), beWorld(10, -5)), pitch: 0.12 } },
-    ...MISSING.map(([id, fa, en, kind, L, h]) => ({ id, name: { fa, en }, kind, floor: 'g', poly: P(L), built: false, ...(h ? { h } : {}) })),
+    ...SHELL.map(([id, fa, en, g]) => { const m = MALLS.find((q) => q.id === id); return { id, name: { fa, en }, kind: 'building', floor: 'g', poly: m.poly, built: true, h: m.h, part: 'kazerun-bazaar/mall', goto: g }; }),
     { id: 'abafath-shrine', name: { fa: 'امامزاده اباالفتح (یحیی)', en: 'Abafath shrine (Yahya)' }, kind: 'building', floor: 'g', poly: P([[70, 0], [96, 0], [96, -24], [72, -30]]), built: false, h: 7 },
     { id: 'shohada-hall', name: { fa: 'شبستان مسجد شهدا (حدسی)', en: 'Prayer hall of the Shohada mosque (inferred)' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, -20.4, -MOSQUE.d), built: true, h: 6.1, part: 'kazerun-bazaar/mosque-hall', goto: { pos: [MOSQUE.x - 22.4 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z - 22.4 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.03 } },
     { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, 0, -20.4), built: true, h: 10.2, part: 'kazerun-bazaar/shohada-mosque', goto: { pos: [MOSQUE.x + 13 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z + 13 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.24 } },

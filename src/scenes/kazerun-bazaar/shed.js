@@ -11,7 +11,7 @@ export const meta = {
   id: 'kazerun-bazaar/shed', name: { fa: 'سقف فلزی راسته', en: 'Sheet-metal roof of a lane' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
   size: { w: 6, d: 40, h: 6.8 }, sources: ['places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 16000 },
 };
-export const WALL = { shed: 4.5, boards: 4.1, mats: 3.5 };
+export const WALL = { shed: 4.5, boards: 4.1, mats: 3.5, flat: 3.9 };
 const RUST = [0.13, 0.075, 0.05], STEEL = [0.16, 0.17, 0.17], POLE = [0.62, 0.55, 0.45];
 
 export function shedLane(B, lane, { r = rng(3) } = {}) {
