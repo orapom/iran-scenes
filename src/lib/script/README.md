@@ -30,6 +30,8 @@ band.position.set(0, 9.4, 3.02); scene.add(band);                      // it fac
 | `carved` | cut in with a V-shaped chisel; the cut shades itself and shifts as one walks by | `depth` 0.006, `bevel`, `material` or `ground`, `ink` (colour laid in the cut), `shade`, `grain` |
 | `raised` | standing out of stucco, stone or glaze, with the shadow the sun throws | the same, `depth` 0.012; `edge`: a rim round the letters; `ink: { color, rough }`: glazed letters |
 
+A ground like old glaze (`tile`, `painted`): `deep: { soft: 0.0024, sink: 0.85, tones: ['#130f1f', '#251a4e'], share: 0.8 }`: the layers under the letters are soft at their edge (metres) and come and go, the ground itself
+wanders between two tones. +0.2 ms for a band at 3 m, +0.6 where one fills a picture of 2560 x 1600 (machine busy, so only the difference counts). `NUR` of `drawn.js` has it.
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
 
@@ -57,8 +59,8 @@ farther off each band has one calm picture, as large as it is seen. One draw cal
 | 3 m | 7.7 to 8.0 | 8.0 to 8.3 |
 | 15 m | 6.9 to 7.9 | 7.3 to 8.4 |
 
-The new one won all 14 pairs with both judges (15 m after one mending). Measured on the two stretches as they were in the evening of 23 Dec. The aim of 3 KB a metre is met by bands of one or two layers (1 to 3); a vine ground costs 4.6, the dense one grown
-later in three blues 15, nearly all of it the ground's: quality came first. `--ground 1.8` (a coarser line for the ground alone) saves only a seventh, for the tips of the leaves cost most; what would help is one leaf stored once and turned.
+The new one won all 14 pairs with both judges (15 m after one mending). Measured on the two stretches as they were in the evening of 23 Dec. The aim of 3 KB a metre is met by bands of one or two layers (1 to 3); the dense vine ground in three blues cost 15
+by its outlines and costs 5.2 as strokes (24 Dec 2026: a leaf is its two ends, a bow, a swing and a breadth; `core.js` grows it again). The worker needs up to twice as long to open such a band; no frame waits for it.
 
 **Every kind of writing**, each tried on a real original (`kinds.js`, drawings `kinds/*.draw`, photos `kinds/SOURCES.md`). Five blind readings told nothing: every word and every sign read right. Whole score beside the photo, two judges, only the
 writing counted:
@@ -155,6 +157,10 @@ recent writer's work gets strokes of our own. Note the age and its source in NOT
 0. **A proposal** (`bake/propose.py`, see "Light"): for one line from a sharp photo it is nearly the drawing; for interlaced bands only the long strokes are worth keeping.
 1. **Flat.** Lay the best photo flat so that one pixel is one unit: follow the two frame lines along the whole band (a line fitted through them, not four corners), 1000 pixels between them, 60 above and
    below. A shaft is unrolled first. Lay a second photo from another day over the first: one shows the pen, the other the marks (ring or comma?) and the ground.
+   **A shaft or a dome on a photo from below** is unrolled with a true camera, not with ellipses drawn by hand: the focal length from the photo's own data (18 mm on a sensor 23.5 mm broad and 6000 pixels:
+   18 / 23.5 x 6000), two circles a known height apart, the shaft's two edges; five numbers are fitted, then the two frame lines are followed to take out the lens's own bend. `bake/shaft.py unroll` does it, `shaft.py mean` lays two such pictures over each other.
+   Two photos so unrolled lay within 0.3 % of the height on each other, and their mean let us read what neither showed: a mim's head, the end of a verse. Look at **every** photo of the place for a band
+   in a corner of it: the night picture taken for the front's Verse of Light held both minarets.
 2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
    pixels under `@ 1300`; breadths only where it runs thin (tails, tooth tops, hairlines). Every sign, comma, ring and v too. `trace.py raw notes.txt a.draw` turns them into units.
    Options: `head` (alif's head with its barb), `lam`, `leaf` / `tip` (the pointed head of a tooth, with / without barb), `area`, `whole`, `fix`, `pen=gold`. A further stroke of the same letter: `ك~(arm)`.
@@ -168,7 +174,8 @@ recent writer's work gets strokes of our own. Note the age and its source in NOT
    still be noted by hand and joined with `ground.py notes.draw vine.draw`.
 6. **Check, judge, read.** `node tools/check-texts.mjs`; a fresh worker scores photo beside ours, same size and light (8 or more); another one, not told the text, reads it. Judges differ by a point or more on the same picture: take two.
    Last scores here (two judges, 23 Dec 2026): Verse of Light whole 7.5 and 8 (6 the day before the ground was grown), layout 9.5, letters 8.5, ground 5 and 6; west minaret 7 and 7.5; east minaret 6 and 6.5 with
-   a wrong crest, since redrawn after its own photo. Still blamed: leaves too crisp and even, contours a little angular where the photo is weak (east), dots like cut diamonds. What a judge or reader misses is looked up
+   a wrong crest, since redrawn after its own photo. Still blamed: contours a little angular where the photo is weak (east), dots like cut diamonds.
+   Fifth round, on photos averaged: west 9, 9 and 9; east 99:6 to 99:7 8, 8.5 and 8; east 99:7 to 99:8, new, 7, 7 and 7 (half of it is a blurred stretch). What a judge or reader misses is looked up
    on the photo: the original leaves out many signs and some dots (the ya of شرقية), and it stays as it is.
 7. **Bake.** `draw.py bake lines.js nur=b.draw+vine.draw:1310:6110:3.264:0.68` (from x to x, metres broad and high); strokes with `pen=teal` become the text `nur-teal`. Draw it: `bandSheet(T, 'nur', { pad: 0, under: [['nur-blue', '#2b4059'], ['nur-teal', '#416377'], ['nur-pale', '#668d99']], ... })`.
 Time, measured on 23 Dec 2026: about 4 minutes a metre for reading off and fitting, 7 with ground, mending and blind tests. A letter met before in the same hand may be copied and bent to its new place.
@@ -182,8 +189,8 @@ const west = inscription(ctx, { ...ZALZALA, from: () => import('../../lib/script
 | Band | File (`drawn/`) | Text, pens under it | Metres | After the photo | Our own arrangement |
 |---|---|---|---|---|---|
 | Verse of Light, front, Shiraz (with «قال الله تبارك وتعالى» before and «صدق الله العلي العظيم» after it) | `nur-whole.js` | `nur`: blue, teal, pale | 13.874 x 0.68 | every letter and sign; 99 % within 3 % of the height, both ways | the leaves' exact shapes; the signature is left out |
-| Sura 99, west minaret | `zalzala-west.js` | `zalzala`: gold | 7.9 x 0.95, the whole round | x 0.338 to 0.716 of the round from the left («ليروا» to «أخرجت», 99:6 back to 99:2) | the rest; the gold crest beyond its first quarter |
-| Sura 99, east minaret | `zalzala-east.js` | the same | the same | 0.183 to 0.462 («خيرا» to «يومئذ», 99:7 back to 99:6) and 0.558 to 0.859 («أخبارها» to «زلزالها», 99:4 back to 99:1; this photo is smeared: middle lines from it, breadths by the pen's rule) | the rest |
+| Sura 99, west minaret | `zalzala-west.js` | `zalzala`: gold | 7.9 x 0.95, the whole round | x 0.338 to 0.738 of the round from the left («ليروا» to «أخرجت», 99:6 back to 99:2), two photos | «أعمالهم» to «ذرة» of 99:8 as on the east minaret; the rest; the gold crest beyond its first quarter |
+| Sura 99, east minaret | `zalzala-east.js` | the same | the same | 0.061 to 0.462 («ذرة» of 99:8 back to «يومئذ», 99:6: a day and a night photo averaged; left of 0.077 it is smeared) and 0.558 to 0.859 («أخبارها» to «زلزالها», 99:4 back to 99:1; this photo is smeared: middle lines from it, breadths by the pen's rule) | the rest; the ha of «أخبارها» has the form of the same word on the west |
 
 A round's left end is its right end: it closes. Which way each minaret looks: the middle of the west drawing's photo (0.53) faces the camera of c2015-minaret, of the east one (0.32) that of c2015-masjed.
 
@@ -213,6 +220,8 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-23, seventh version: both minarets read again on two averaged photos (99:7 and 99:8 of the east are now the original's), every fault of six blind readings mended; `bake/shaft.py`; the ground packed as strokes
+  (`pack.py`: a leaf is two ends, a bow, a swing and a breadth): the Verse of Light 72 KB instead of 216; `deep` in `inscription()`: a ground soft at its edges, coming and going, in several tones. Older files and calls work as before.
 - 2026-12-23, sixth version: the whole Verse of Light and both minarets' sura 99; ground grown after the photos in three blues (`ground.py grow`; the pens `nur-teal` and `nur-rust` of the stretch became `nur-blue`, `-teal`,
   `-pale`); dots cut like tile and small marks each a little different; the store (`take.py`). `zalzala.draw` is now `zalzala-west.draw`.
 - 2026-12-23, fifth version: `inscription()`, `bake/pack.py`, `light/`: letters as corners and curves, drawn from distance fields; carved and raised looks; `bake/propose.py`; `cut` and `round` in drawings (draw.py); every kind tried (`kinds.js`). `drawn.js` uses it. Every older call works as before.

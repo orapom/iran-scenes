@@ -4,6 +4,7 @@
   pack.py lines in-lines.js out.js [id ...]                  texts baked before ({ FORMS, LINES }: bake.py, draw.py); a form used twice is stored once
   options: --tol .85 (how far a curve may lie beside the outline, in thousandths of the height; small marks closer)   --ground .85 (the same for the layers behind the letters)
            --units 2000 (steps the height is counted in; more for a high panel of small letters)
+           --whole-ground (the stems and leaves of ground.py by their outlines, not as strokes: heavier, for comparing)
 All strokes of one pen are melted first, so no stroke's end is hidden under another. The curves share their direction at every joint that is not a corner: edges are smoother than the outline
 they are laid on, which has a point every 2 units.
 """
@@ -15,6 +16,7 @@ from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import draw
+PLANTS = True
 TURN, ALPHA = 512, 32                        # directions in a turn; steps of a handle's length, in shares of the chord
 
 # ---- a binary range coder with learning odds (as in LZMA)
@@ -121,6 +123,25 @@ def pack(G, tol, u, least=8):
         if q[0]: out.append([r for r in q if r])
     return out
 
+# ---- the plant behind the letters (ground.py): a stem or leaf is told by its two ends, its bend and its breadth; core.js grows it again. A third of the outlines' weight
+PLANT = 4                                    # units of the height in one step: no eye measures a leaf's end to 2 mm
+def strokes(S):                              # [(pen, name, points)] -> [(pen, leaf?, x0, y0, dx, dy, bend, swing, breadth)] in steps
+    out = []
+    for q, name, P in S:
+        P = np.array(P, float); a, b = P[0, :2], P[-1, :2]; v = b - a; L = math.hypot(*v)
+        if L < 6: continue
+        C = draw.curve(np.c_[P[:, :2], np.zeros(len(P))], 1.0)[:, :2]; n = np.array([-v[1], v[0]]) / L; t = np.linspace(0, 1, len(C)); h = (C - a) @ n        # beside the straight way: a bow and an S
+        M = np.c_[4 * t * (1 - t), 10.4 * t * (1 - t) * (1 - 2 * t)]; w = np.linalg.lstsq(M, h, rcond=None)[0]; leaf = name != 'stem'; W = P[:, 2].max() if leaf else np.median(P[:, 2])
+        out.append((q, int(leaf), round(a[0] / PLANT), round(a[1] / PLANT), round(v[0] / PLANT), round(v[1] / PLANT), round(w[0] / 3), round(w[1] / 3), max(1, round(W))))
+    return sorted(out, key=lambda r: (r[2] // 24, r[3], r[2]))
+def plant(S, x0):
+    C = Coder(); px, py, last = round(x0 / PLANT), 0, 0
+    for q, leaf, x, y, dx, dy, b, c, w in S:
+        k = q * 2 + leaf
+        for i in range(3): C.bit(10 + i + 8 * last + (k >> (3 - i)) * 100 if i else 10 + 8 * last, k >> (2 - i) & 1)
+        last = k; C.int(1000, x - px); C.int(1200, y - py); px, py = x, y; o = 1000 * (1 + leaf); C.int(1000 + o, dx); C.int(1200 + o, dy); C.int(1400 + o, b); C.int(1600 + o, c); C.uint(1800 + o, w)
+    return base64.b64encode(C.done()).decode()
+
 def write(texts):                            # id -> dict(w, h, u, pens, recs=[(pen, polygon, x, y)])
     out = {}
     for id, t in texts.items():
@@ -149,7 +170,7 @@ def write(texts):                            # id -> dict(w, h, u, pens, recs=[(
                     if p[2] or i == 0: C.int(2400, d0)
                     if e[2] or i < n - 1: C.int(2600, wrap(d1 + d0))
                     C.int(2800, h0 - 11); C.int(3000, h1 - h0)
-        d = C.done(); out[id] = dict(w=t['w'], h=t['h'], u=t['u'], pens=t['pens'], n=len(t['recs']), **({'s': 1} if t['share'] else {}), d=base64.b64encode(d).decode()); k = sum(len(r[1]) for _, p, *_ in t['recs'] for r in p); print(f"  {id}: {len(t['recs'])} shapes, {k} curves, {len(d) / 1000:.2f} KB for {t['w']:g} m: {len(d) / 1000 / t['w']:.2f} KB a metre")
+        d = C.done(); out[id] = dict(w=t['w'], h=t['h'], u=t['u'], pens=t['pens'], n=len(t['recs']), **({'s': 1} if t['share'] else {}), **t.get('plant', {}), d=base64.b64encode(d).decode()); k = sum(len(r[1]) for _, p, *_ in t['recs'] for r in p); print(f"  {id}: {len(t['recs'])} shapes, {k} curves, {len(d) / 1000:.2f} KB for {t['w']:g} m: {len(d) / 1000 / t['w']:.2f} KB a metre")
     return out
 builtin_id = id
 def save(path, out): open(path, 'w', encoding='utf-8').write('// made by src/lib/script/bake/pack.py: the outlines of writing, read by src/lib/script/light/core.js; do not edit\nexport default ' + json.dumps(out, separators=(',', ':')) + ';\n')
@@ -166,16 +187,20 @@ def pieces(W): return draw.pieces(W) if hasattr(draw, 'pieces') else ((next((o[4
 def drawings(jobs, tol, u, ground):
     T = {}
     for id, files, a, b, w, h in jobs:
-        F = box(a - 12, -60, b + 12, 1060); L = {}      # (a letter the frame cuts runs on a little behind it)
+        F = box(a - 12, -60, b + 12, 1060); L = {}; G0 = []      # (a letter the frame cuts runs on a little behind it)
         for f in files:
             for W in draw.read(f):
+                if PLANTS and W['ref'] == 'ground' and all(s['name'] in ('stem', 'leaf') for s in W['strokes']):
+                    G0 += [(next(o[4:] for o in s['opt'] if o.startswith('pen=')), s['name'], q) for s in W['strokes'] for q in s['parts'] if max(v[0] for v in q) > a - 12 and min(v[0] for v in q) < b + 12]; continue
                 for q, G in pieces(W):
                     if not G.is_empty and G.intersects(F): L.setdefault(q, []).append(G if G.within(F) else G.intersection(F))
-        pens = ['ink'] + sorted(set(L) - {'ivory'}); recs = []; far = []
+        pens = ['ink'] + sorted((set(L) | {q for q, *_ in G0}) - {'ivory'}); recs = []; far = []; grown = {q for q, *_ in G0}; assert not grown & set(L), 'a pen of the ground also used elsewhere'
         for i, q in enumerate(['ivory'] + pens[1:]):
+            if q in grown: continue
             G = unary_union(L.get(q, [])); P = pack(G, ground if i else tol, u); pts = np.array([p for g in getattr(G, 'geoms', [G]) if g.area >= 8 for r in [g.exterior, *g.interiors] if Polygon(r).area > 8 for p in r.coords]); C = np.vstack([flat(r, u) for p in P for r in p]); far.append(np.percentile(cKDTree(C).query(pts)[0], [50, 99, 100]).round(2).tolist())
             P.sort(key=lambda p: (round(p[0][0][0][0] / u / 150), p[0][0][0][1])); recs += [(i, p, round(-a * u), 0) for p in P]
-        print(f'  {id}: outline beside the drawing, units (half of it, 99 %, worst): {dict(zip(pens, far))}'); T[id] = dict(w=w, h=h, u=[round((b - a) * u), 1000 * u], pens=pens, recs=recs, share=False)
+        print(f'  {id}: outline beside the drawing, units (half of it, 99 %, worst): {dict(zip([q for q in pens if q not in grown], far))}'); T[id] = dict(w=w, h=h, u=[round((b - a) * u), 1000 * u], pens=pens, recs=recs, share=False)
+        if G0: S = strokes([(pens.index(q) - 1, n, p) for q, n, p in G0]); g = plant(S, a); T[id]['plant'] = dict(v=[len(S), round(a), round(b - a)], g=g); print(f'  {id}: ground of {len(S)} strokes, {len(g) * .75 / 1000:.2f} KB: {len(g) * .75 / 1000 / w:.2f} KB a metre')
     return T
 def lines(src, ids, units, tol):
     J = json.loads(subprocess.run(['node', '--input-type=module', '-e', "const m=await import(process.argv[1]);process.stdout.write(JSON.stringify({F:m.FORMS,L:m.LINES}))", str(pathlib.Path(src).resolve())], capture_output=True, text=True, check=True).stdout); T = {}; under = {i for i in J['L'] for b in J['L'] if i != b and i.startswith(b + '-') and J['L'][i]['w'] == J['L'][b]['w'] and J['L'][i]['h'] == J['L'][b]['h'] and not J['L'][i].get('t')}
@@ -191,7 +216,7 @@ def lines(src, ids, units, tol):
     return T
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; opt = lambda n, d: (lambda i: (a.pop(i), a.pop(i))[1])(a.index(n)) if n in a else d
+    a = sys.argv[1:]; PLANTS = '--whole-ground' not in a; a = [v for v in a if v != '--whole-ground']; opt = lambda n, d: (lambda i: (a.pop(i), a.pop(i))[1])(a.index(n)) if n in a else d
     tol, ground, units = float(opt('--tol', .85)), float(opt('--ground', .85)), int(opt('--units', 2000))
     if a and a[0] == 'draw': T = drawings([(lambda n, v: (n, v[0].split('+'), *map(float, v[1:])))(*(lambda k: (k[0], k[1].split(':')))(j.split('=', 1))) for j in a[2:]], tol, units // 1000, ground); out = a[1]
     elif a and a[0] == 'lines': T = lines(a[1], a[3:], units, tol); out = a[2]

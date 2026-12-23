@@ -77,7 +77,23 @@ export function core() {
     const seams = new Float32Array(out), sg = grid(b, cell); for (let i = 0; i < seams.length; i += 4) sg.each(Math.min(seams[i], seams[i + 2]), Math.min(seams[i + 1], seams[i + 3]), Math.max(seams[i], seams[i + 2]), Math.max(seams[i + 1], seams[i + 3]), (g) => g.push(i));
     return { S, b, sh, seams, sg, mark: new Uint32Array(seams.length / 4), smark: new Uint32Array(S.length), turn: 0 };
   }
+  // the ground's plant (pack.py, strokes): two ends, a bow, a swing and a breadth -> the leaf or stem itself. v: how many, where the drawing begins, how broad it is, in thousandths of the height
+  function plant(t, by) {
+    const C = reader(t.g), [n, X0, W] = t.v, G = 4; let px = Math.round(X0 / G), py = 0, last = 0;
+    for (let i = 0; i < n; i++) {
+      let k = C.bit(10 + 8 * last); k = k * 2 + C.bit(11 + 8 * last + k * 100); k = k * 2 + C.bit(12 + 8 * last + k * 100); last = k;
+      px += C.int(1000); py += C.int(1200); const leaf = k & 1, o = 1000 * (1 + leaf), dx = C.int(1000 + o) * G, dy = C.int(1200 + o) * G, bow = C.int(1400 + o) * 3, sw = C.int(1600 + o) * 3, w = C.uint(1800 + o), L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, m = Math.max(6, Math.min(16, Math.round(L / 9))), P = [], A = [], B = [];
+      for (let j = 0; j <= m; j++) { const u = j / m, h = 4 * u * (1 - u) * (bow + 2.6 * sw * (1 - 2 * u)); P.push([px * G + dx * u + nx * h, py * G + dy * u + ny * h]); }
+      for (let j = 0; j <= m; j++) { const a = P[Math.max(0, j - 1)], b = P[Math.min(m, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = j / m, f = w / 2 * (leaf ? 0.1 + 0.9 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.88) * 0.985 + 0.03), 0.8) * (1 - 0.12 * u) : 1), x = -(b[1] - a[1]) / l * f, y = (b[0] - a[0]) / l * f; A.push([P[j][0] + x, P[j][1] + y]); B.unshift([P[j][0] - x, P[j][1] - y]); }
+      by[(k >> 1) + 1].push({ p: [A.concat(B)] });
+    }
+    return { x0: X0, kx: t.w / W, ky: t.h / 1000 };
+  }
   function open(t) {
+    if (t.g) {                                             // letters by their outlines, melted already; the ground's strokes lie over one another and are melted here
+      const kx = t.w / t.u[0], ky = t.h / t.u[1], by = t.pens.map(() => []), at = t.pens.map(() => []); for (const r of records(t)) by[r.q].push(r); const g = plant(t, at); for (const L of at) for (const r of L) for (const q of r.p) for (const v of q) v[0] -= g.x0;
+      return { w: t.w, h: t.h, pens: t.pens, L: t.pens.map((_, i) => (at[i].length ? layer(shapes(at[i], g.kx, g.ky), 50 * t.h / 1000, false) : by[i].length ? layer(shapes(by[i], kx, ky), 50 * t.h / 1000, !t.s) : null)) };
+    }
     const kx = t.w / t.u[0], ky = t.h / t.u[1], by = t.pens.map(() => []); for (const r of records(t)) by[r.q].push(r);
     return { w: t.w, h: t.h, pens: t.pens, L: by.map((r) => (r.length ? layer(shapes(r, kx, ky), 50 * t.h / 1000, !t.s) : null)) };
   }
