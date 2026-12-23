@@ -18,12 +18,12 @@ export const RING_GATES = [   // where the ring wall opens: at a point, how wide
 ...Object.entries(BAYS).map(([id, [a, b, x, w]]) => ({ id, at: [x, 72.5], w, tower: 0, room: [a, b] })),   // (into the rooms, on the level of the court)
 ];
 // the wall of the holy quarter (temenos): its middle line, gates; `gone` stretches are lost today
-export const TEMENOS = [[-216, -149], [-212, -154], [-205, -156.5], [-195, -160.5], [-167.5, -168.7], [-150, -174.4], [-130, -178.4], [-105, -184.4], [-80, -187.5], [-50, -191.8], [0, -203.7], [60, -203.7], [100, -201.5], [150, -200.6], [188, -201.5], [200, -199.4], [208, -195.6], [215, -189.8], [219.6, -181], [220.4, -171], [218.3, -123], [214.4, -101], [211.7, -34], [207, 32], [205, 66], [206, 110], [203, 142], [190, 161], [152.8, 175.3], [110, 183], [60, 192], [10, 189], [-60, 184], [-150, 178], [-225, 174], [-231, 150], [-228, 80], [-222, -20], [-218, -100]];
+export const TEMENOS = [[-215.2, -148.7], [-211.5, -153.3], [-204.7, -155.8], [-194.8, -159.8], [-167.2, -167.7], [-149.7, -173.4], [-129.8, -177.4], [-104.8, -183.3], [-79.8, -186.2], [-50.1, -192.1], [0.2, -202.2], [60.0, -202.5], [100.0, -201.0], [150.0, -199.9], [187.9, -200.4], [199.7, -198.5], [207.5, -194.8], [214.3, -189.2], [218.7, -180.7], [219.9, -171.0], [217.9, -123.0], [214.4, -101.0], [211.7, -34.0], [206.7, 32.0], [204.3, 66.0], [206.0, 110.0], [203.0, 142.0], [190.0, 161.0], [152.5, 174.3], [109.9, 182.4], [60.0, 192.2], [10.0, 189.3], [-60.0, 183.8], [-150.0, 177.8], [-224.6, 173.5], [-229.6, 149.9], [-226.4, 80.1], [-220.8, -19.9], [-216.7, -99.9]];
 // a thinner wall along the inside of its south-east stretch
 export const INNER = [[202, -109], [201.4, -40], [199.4, 0], [197.2, 50]];
 // a low line outside the north-western temples, following the edge of the sunken courts, broken in places: read off the plan (NOTES.md#courts)
 export const EDGE = [[[-95.3, -48.1], [-100.6, -34.3], [-103.6, -25], [-105.2, -19.4], [-106.1, -6.5], [-106.6, 3.7]], [[-104.5, 14], [-105.2, 19], [-105.9, 25], [-106.4, 35.2]], [[-106.8, 39], [-107.3, 44.4], [-108, 53]], [[-108.7, 60], [-108.9, 71.3]]];
-export const TEMENOS_GATES = [{ id: 'temenos-ne', at: [25.8, -203.7], w: 4.2, tower: 6.2, deep: 16.4, off: 1.6 }, { id: 'royal-passage', at: [217.8, -121.4], w: 2.6, tower: 7, deep: 16, off: 1 }, { id: 'nur-kiprat', at: [212.4, -42.4], w: 10.8, bare: true }, { id: 'susa', at: [9.6, 189], w: 3, tower: 5.8, deep: 16.4, off: 1.8 }];
+export const TEMENOS_GATES = [{ id: 'temenos-ne', at: [25.8, -202.3], w: 4.2, tower: 6.2, deep: 16.4, off: 1.6 }, { id: 'royal-passage', at: [217.8, -121.4], w: 2.6, tower: 7, deep: 16, off: 1 }, { id: 'nur-kiprat', at: [212.4, -42.4], w: 10.8, bare: true }, { id: 'susa', at: [9.6, 189.3], w: 3, tower: 5.8, deep: 16.4, off: 1.8 }];
 // two walls that run out from the Susa gate, either side of its road (on the plan; [x, from z, to z, thickness])
 export const OUTWORKS = [[4.9, 195, 205.2, 2.6], [13.3, 195, 212.8, 2]];
 // the outer wall of the city, about 4.6 km round (from the map); gates
@@ -45,7 +45,7 @@ export const PADS = [[485, -250, 62], [430, -390, 78], [637, -440, 78], [645, -3
 // paved ways of the old city: [from, ..., to], width
 export const WAYS = [
   { id: 'procession', line: [[728, -332], [600, -300], [470, -170], [340, -135], [217.8, -121.4], [150, -60], [112, 0], [90, 25.9]], w: 7 },
-  { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25.8, -203.7]], w: 4.5 },
+  { id: 'to-ne-gate', line: [[96, 20], [92, -60], [50, -150], [25.8, -202.3]], w: 4.5 },
   { id: 'north-east', line: [[25.8, -200], [4, -130], [-2.5, -86]], w: 4 },
   { id: 'susa-way', line: [[10, 189], [22, 130], [48, 92], [60, 68]], w: 4.5 },
   { id: 'east-temples', line: [[150, -60], [158, -110], [165, -150]], w: 3.5 },

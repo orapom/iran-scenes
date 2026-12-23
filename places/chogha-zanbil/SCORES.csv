@@ -317,3 +317,25 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T08:54,7048516,19,after,tombs,complete,6,6.5,90,claude-opus-5-6,none,code,0,vault bricks large and regular
 2026-12-23T08:54,7048516,19,after,guardians,complete,6.5,6.5,95,claude-opus-5-6,none,code,0,glaze too uniform
 2026-12-23T08:54,7048516,19,after,people and camp,complete,6,6,85,claude-opus-5-6,none,code,0,cloth and tents stiff
+2026-12-23T09:24,8df5b33,20,after,whole,today,6.5,7,85,claude-opus-5-6,none,code,0,soft even ground in front
+2026-12-23T09:24,8df5b33,20,after,ziggurat,today,7,7,95,claude-opus-5-6,none,code,0,mud crest too evenly rough and plan sides slant unchecked
+2026-12-23T09:24,8df5b33,20,after,gates and stairs,today,6.5,7,90,claude-opus-5-6,none,code,0,steps and corners too clean
+2026-12-23T09:24,8df5b33,20,after,ring wall and courts,today,6.5,7,85,claude-opus-5-6,none,code,0,flat-topped slab walls without straw coat
+2026-12-23T09:24,8df5b33,20,after,temples,today,5,6.5,80,claude-opus-5-6,none,code,0,walls look like stepped blocks
+2026-12-23T09:24,8df5b33,20,after,temenos wall,today,6,6.5,85,claude-opus-5-6,none,code,0,no washed-down foot and line up to 2.5 m off the plan
+2026-12-23T09:24,8df5b33,20,after,outer wall and royal quarter,today,5.5,6.5,75,claude-opus-5-6,none,code,0,washed-out hollow a smooth tray without lobes
+2026-12-23T09:24,8df5b33,20,after,ground and plants,today,6,6,75,claude-opus-5-6,none,code,0,blurred near ground and repeated meadow blots
+2026-12-23T09:24,8df5b33,20,after,night light,today,5.5,5,80,claude-opus-5-6,none,code,0,terraces glow evenly without lamp fall-off
+2026-12-23T09:24,8df5b33,20,after,whole,complete,6,6.5,85,claude-opus-5-6,none,code,0,ziggurat faces flat and uniform
+2026-12-23T09:24,8df5b33,20,after,ziggurat,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,one colour and shallow buttresses
+2026-12-23T09:24,8df5b33,20,after,gates and stairs,complete,6.5,6.5,90,claude-opus-5-6,none,code,0,treads and joints too clean
+2026-12-23T09:24,8df5b33,20,after,ring wall and courts,complete,6,6.5,85,claude-opus-5-6,none,code,0,uniform paving
+2026-12-23T09:24,8df5b33,20,after,temples,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,uniform plaster on plain boxes
+2026-12-23T09:24,8df5b33,20,after,temenos wall,complete,6,6.5,90,claude-opus-5-6,none,code,0,stepped slabs of sand at the wall foot
+2026-12-23T09:24,8df5b33,20,after,outer wall and royal quarter,complete,5.5,6,80,claude-opus-5-6,none,code,0,plain slab roofs and walls
+2026-12-23T09:24,8df5b33,20,after,ground and plants,complete,5.5,5.5,70,claude-opus-5-6,none,code,0,untrodden ground and palm trunks of stacked cones
+2026-12-23T09:24,8df5b33,20,after,night light,complete,6,5,85,claude-opus-5-6,none,code,0,little fall-off from the bowls
+2026-12-23T09:24,8df5b33,20,after,interiors,complete,5.5,5.5,75,claude-opus-5-6,none,code,0,bare evenly stained rooms
+2026-12-23T09:24,8df5b33,20,after,tombs,complete,6,6.5,85,claude-opus-5-6,none,code,0,brick courses read as printed stripes
+2026-12-23T09:24,8df5b33,20,after,guardians,complete,5.5,6,90,claude-opus-5-6,none,code,0,smooth plastic glaze
+2026-12-23T09:24,8df5b33,20,after,people and camp,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,doll-like figures without folds

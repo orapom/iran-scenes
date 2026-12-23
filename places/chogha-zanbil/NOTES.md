@@ -49,7 +49,7 @@ Measured on the map (OSM) and on the site plan, to see what is not square:
 | Palace I | 54.8 / 66.7 / 55.2 / 67.6 (map outline, with banks); walls on the plan 55 × 66 | traced from the plan (#palaces) |
 | Palace III | 89.1 × 43.3, turned 24° on the map; walls on the plan 89 × 42.5, turned 21° | plan |
 | Palace II | wings at 71°, −24°, 63.5°, −110.8° on the map; on the site plan within about 2° of one direction | traced from the site plan at −24° (#palaces) |
-| Temenos | a crooked four-sided figure with bends; adjoining sides turn 91.9° and 4.6° | bends built; the south-east side set on the plan's line (pass 5) |
+| Temenos | a crooked four-sided figure with bends; adjoining sides turn 91.9° and 4.6° | bends built; all sides set on the plan's line (pass 21: the drawn wall unrolled along its length and its two edges read every half metre; median difference 0.2 m) |
 | Ring wall | half-round north-east; the south-west stretch twice as thick between x −22 and 32 | on the plan's line (pass 5) |
 | Small temple before the Royal Gate | 20.5 m a side | 16 m: **open task** |
 | Square temple west | 19 × 19 | same |

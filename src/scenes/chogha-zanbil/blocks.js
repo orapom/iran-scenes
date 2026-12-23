@@ -46,7 +46,7 @@ const SHADE = [1, 1, 0.9, 0.34, 0.55];
 export function raise(m, P, o = {}) {
   const B = P.walls ? P : blockPlan(P), today = o.era === 'today', h = o.h ?? 5, base = o.base ?? -0.5, mat = o.mat ?? M.plaster, R = m.R, was = m.mat; m.mat = mat;
   if (today) {
-    for (const w of B.walls) { worn(m, w.b, { cells: 2.3, step: 0.6, base, h: o.low ?? 0.9, solid: B.solid, N: w.N, S: w.S, W: w.W, E: w.E, mat }); }
+    for (const w of B.walls) { worn(m, w.b, { cells: 4.2, step: 0.55, base, h: o.low ?? 0.9, solid: B.solid, N: w.N, S: w.S, W: w.W, E: w.E, mat }); }
     for (const [x0, z0, x1, z1] of B.doors) m.box(x0, x1, base, 0.012, z0, z1, { faces: 't', mat: M.pave });
   } else {
     for (const w of B.walls) {

@@ -90,9 +90,9 @@ shapes, which also write where a visitor can stand (`footing.js`), so that walki
   the outer wall, today's car park, ticket office and guard buildings.
 - The small temple before the Royal Gate is 20.5 m a side on the map and 16 m here. Doorways of palaces and of the building by the temenos wall are inferred,
   so are the shallow buttresses on the palaces' outer walls.
-- The temenos wall's north-east side lies up to 2 m off the plan between x -200 and -60, its south-east side 1 to 2.5 m inside it between z -110 and -60.
+- The temenos wall follows the plan with a median difference of 0.2 m where it could be measured; at five places the drawing's edge and the scene's still differ by 0.6 to 1.2 m.
 - Two buildings of unknown use in the north corner of the city follow the plan to about ±1 m; their doorways, height and use are **inferred**. The gully through the outer wall in the
-  south-west and the three thick pieces of that wall follow the plan, their depth and height are judged by eye. The temenos' north-west side stands about 2 m outside the plan between z -60 and -10.
+  south-west and the three thick pieces of that wall follow the plan, their depth and height are judged by eye.
 - Found by the review of pass 17 and not built: a thick dark block on the temenos' south-east wall at about x 200 to 210, z 80 to 90; a comb-shaped mark at about x 83 to 89, z 135 to 143; the two lobes and
   side gullies inside the washed-out hollow of the royal quarter.
 - The visitors' path from the temenos to the south doorway, and the paved ways from the Susa gate and the west temple to it, are **inferred**.

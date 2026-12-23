@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 21: the middle enclosure on the plan's line, washed walls instead of blocks, a mended face on the complete ziggurat
+- Both: the temenos wall moved by up to 1.6 m onto the plan's line all round, its north-east and Susa gates and their ways with it (measured by unrolling the plan along the wall).
+- `today`: the ruined temples, palaces and small remains are continuous walls with humped, washed tops (r39, f82), no longer lengths that step up and down like blocks.
+- `today`: the ring wall and its rooms have a coat with rounded edges, and the broken stretch rises and falls without steps (f73, r28).
+- `complete`: the ziggurat's brick differs from bay to bay, with paler mended stretches, a damp foot and long streaks (**inferred**).
+- Reviewed by: independent Opus review of pass 20 (`reviews/2026-12-23-opus-after-pass20.md`): findings 1 and 4 done, 2 in part.
+- Checked: walk test, 224 doorways: `complete` none blocked, `today` 3 (as before); day, night, phone, both eras and the site map, no console errors. GPU at 2560x1600 on a loaded machine (load 13 to 18): `today` least 8.3 ms, median 11.2; `complete` 6.6 and 6.9; above the 6 ms aimed at, to be measured again on a quiet one.
+- Left: the near ground (3), the royal hollow's lobes and gullies (5), sand and paving at the Royal Gate (6), today's lamps as separate pools of light (7), people and tent cloth (8); the stone vessel and fired-brick layers in the north-west court (r39); whether the ziggurat's north-east and south-west sides are really 1.8 degrees askew.
+
 ## 2026-12-23: pass 20: a ground that holds at eye level, broken brick tops, age on the city's walls, spurs in the royal hollow
 - Both: the ground near the eye has single stones and crumbs of brick with their own light and shade, finer soil, and no dark streaks any more (r50, w36).
 - `today`: the ends of the ziggurat's brick bands and of the gate towers have lost courses, step by step (w39); washed clay leans against the plastered block at the head of the stair, and the crest falls in steps (r27).

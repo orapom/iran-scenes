@@ -67,6 +67,12 @@ export function masonry({ age = 1 } = {}) {
           c = mix(c, vec3(0.50, 0.36, 0.25) * (0.8 + 0.4 * B.r), st * 0.45);                                             // mud washed down the face
           c = mix(c, c * vec3(0.62, 0.56, 0.52), smoothstep(0.62, 0.9, texture2D(uD, vec2(wp.x * 0.21 + 0.4, wp.y * 0.035)).g) * 0.45 * mix(0.9, 1.0, uAge));
           c = mix(c, vec3(0.63, 0.51, 0.385) * (0.85 + 0.3 * B.r), (1.0 - smoothstep(0.05, 0.5 + 0.7 * A.a, foot)) * 0.45 * mix(0.5, 1.0, uAge));  // dust and salt at the foot
+          if (uAge < 0.5 && !up && mId == 0 && vA.x > 0.75) {   // the finished ziggurat, some decades in use: bays laid and mended at different times, damp feet, long streaks (inferred)
+            float bay = hash12(vec2(floor(wp.x / 3.8), floor(vW.y / 5.8) + step(0.5, abs(vG.x)) * 17.0)); c *= 0.91 + 0.18 * bay;
+            c *= mix(vec3(0.87, 0.845, 0.83), vec3(1.10, 1.08, 1.05), smoothstep(0.30, 0.70, texture2D(uD, wp * vec2(0.017, 0.023) + 0.21).a));
+            vec2 pc = floor(vT / vec2(0.76, 0.42)); float rl = step(0.60, texture2D(uD, pc * vec2(0.038, 0.021) + 0.7).a * 0.8 + 0.2 * hash12(pc)); c *= mix(vec3(1.0), vec3(1.17, 1.13, 1.06), rl * 0.85);                 // stretches relaid in newer, paler brick
+            c *= 1.0 - 0.30 * smoothstep(0.54, 0.80, texture2D(uD, vec2(wp.x * 0.11, wp.y * 0.011 + 0.6)).a) * smoothstep(0.8, 4.0, foot);
+            c *= mix(vec3(0.70, 0.67, 0.66), vec3(1.0), smoothstep(0.1, 1.0 + 1.9 * texture2D(uD, vec2(wp.x * 0.05, 0.3)).a, foot)); }
           if (up && mId == 0) {
             if (uAge > 0.5) { vec2 fl = flags(vW.xz + 0.19, 0.38); float dirt = smoothstep(0.38, 0.62, texture2D(uD, vW.xz * 0.05 + 0.2).a * 0.65 + 0.35 * B.a); vec3 er = vec3(0.50, 0.37, 0.255) * (0.72 + 0.45 * B.r), sl = mix(vec3(0.50, 0.33, 0.215), vec3(0.70, 0.52, 0.375), fl.y * 0.75 + 0.25 * A.a) * (0.78 + 0.42 * C.r);
               c = mix(mix(er * 0.74, er, dirt), mix(sl, er * 1.15, dirt * 0.65), fl.x); mCav = mix(0.7, 1.0, max(fl.x, dirt)); mBump = 0.45; mNuv = vT * 0.7; }
@@ -189,7 +195,7 @@ export function masonry({ age = 1 } = {}) {
         { float roofed = smoothstep(0.76, 0.6, vA.x), l = dot(reflectedLight.indirectDiffuse, vec3(0.33)), a = dot(diffuseColor.rgb, vec3(0.33)) + 1e-3; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, diffuseColor.rgb / a * l * vec3(1.06, 0.98, 0.88) * (up ? 0.62 : 1.0), roofed); }   // (under a roof there is no blue sky overhead) reflectedLight.indirectSpecular *= occ; if (mRough > 0.7) reflectedLight.directSpecular *= 0.12;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader);
   };
-  mat.customProgramCacheKey = () => 'cz-masonry-23';
+  mat.customProgramCacheKey = () => 'cz-masonry-24';
   return mat;
 }
 export function build() { return masonry({ age: 1 }); }
