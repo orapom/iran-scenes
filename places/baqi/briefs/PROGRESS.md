@@ -359,3 +359,22 @@ M3B DONE
 
 - 12:20 orchestrator: 2d83276 published and checked live (mosque day, Al-Baqi day and night): no errors, start-up 2.3-2.8 s, GPU least 6.1 / 5.6 / 6.0 ms at load 20. Brief 6 (old hall inside) written; its worker is not started yet
 - 12:40 orchestrator: starting a worker on the main account waits for the owner (told so by the coordinator). Done here meanwhile: crowds walk clean in both scenes; domes, outer walls, umbrellas, red buildings measured on three sources and moved; going live as number 17
+- 12:55 orchestrator: 171d259 checked live (mosque day, Al-Baqi day and night): no errors; server stopped, own leftovers deleted. Next: brief 6 stage A (waits for the owner: worker account); independent scores of today and 1910 likewise
+
+# Brief 6, stage A (old hall inside)
+- 12:20 orchestrator: 2d83276 published; brief 6 written; a fresh worker begins stage A
+- 13:14 begun; photos seen; next: frames of the state before
+- 13:25 orchestrator: main account may be used up to 95 % of its week (relayed by the coordinator); from about 92 % nothing long is started, at 95 % stop with the state logged; no more workers on claude-work
+- 13:28 orchestrator: correction relayed by the coordinator: claude-work may be used to 100 % of its week, new workers there first, then main up to 95 %; the running worker stays where it is
+13:36 M4A columns, capitals, vaults, qibla wall, screen, mihrabs, minbar, lamps, carpet and worshippers built for the first time and seen by day; next: compare part by part with the photos
+13:50 M4A gloss, gilding, silver, mihrab face, books, south-east corner put right after looking beside the photos; next: north rooms, night, phone, timings (load on the machine is 48 now, wait)
+13:54 M4A the rooms north and west of the chamber vaulted, half columns out of the gates; next: night, phone, both opening views, timings
+- 14:35 orchestrator: owner's new rule (23 Dec, on origin/main): religious texts exactly as the originals. For the old hall now: leave every text band, board and roundel as its own plain surface with its true place and size, so that lettering can be laid on it later. Brief 7 gathers the texts
+14:30 M4A hall walked, worshippers tested, both openings and the 1910 state compared (unchanged), NOTES README SOURCES sitemap written; next: map jumps, timings when the machine is calm, CHANGELOG
+15:43 M4A speed: pierced work split off, mirror and roof domes off inside the hall; walk, crowd and map checked again; waiting for a calm GPU measurement
+16:10 M4A DONE (not committed, not published; open: hall under 6 ms not shown, machine too busy: load 180; independent review due)
+16:24 M4A all lettering taken out, every text band, board and roundel a plain ground of true size (owner's rule, note of 14:35); table for brief 7 in NOTES#old-hall-texts. M4A DONE
+
+# Brief 7 (texts of the mosque and Al-Baqi)
+- 16:25 begun: brief, rule, NOTES read; first the photos we have, then the search
+- 16:46 orchestrator: M4A looked at beside the photos, far forms and mirror mended (hall now faster than live), scrolls that looked like writing taken off the gates; publishing as number 18

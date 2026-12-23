@@ -51,8 +51,8 @@ export const K = {
   ABLAQ: 31,    // arch voussoirs, grey and cream by turns (uv.x round the arch, one pair per unit)
   LATT2: 32,    // the triangle-pierced lattice of the south front's tympana
   ROOF: 33,     // pale roof paving
-  GREENTILE: 34, // glazed green tile with gold scrolls (no text)
-  CRIMSON: 35,  // the deep red band with gold scrolls (no text)
+  GREENTILE: 34, // glazed green ground of text bands and boards, plain (no text yet)
+  CRIMSON: 35,  // the deep red ground of text bands, plain (no text yet)
   CITY: 36,     // the streets and yards of the city, seen from the air
   REDWASH: 37,  // the red lime-wash of the old hall's court front
   CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
@@ -291,9 +291,8 @@ export function surface(U, opts = {}) {
           } else if (k == 33) {
             vec4 a = ashlar(p, 1.2, 1.2, 0.03); c = vec3(0.60, 0.57, 0.52) * (0.92 + 0.1 * a.x) * (0.85 + 0.25 * broad) * mix(0.75, 1.0, a.y); gRough = 0.7;
           } else if (k == 34 || k == 35) {
-            float sc = sin(p.x * 7.0 + sin(p.y * 9.0) * 1.8) * sin(p.y * 11.0 + sin(p.x * 5.0) * 1.5), aw = fwidth(p.x) * 7.0;
-            float g1 = (1.0 - smoothstep(0.10, 0.22 + aw, abs(sc))) * clamp(1.2 - aw * 0.6, 0.0, 1.0);
-            c = mix(k == 34 ? vec3(0.035, 0.17, 0.075) : vec3(0.19, 0.035, 0.028), vec3(0.62, 0.45, 0.16), g1 * 0.55); gRough = 0.28;
+            // glazed grounds of the text bands and boards: plain, nothing that could be taken for writing, until the real lettering is drawn
+            c = (k == 34 ? vec3(0.045, 0.20, 0.088) : vec3(0.22, 0.045, 0.034)) * (0.94 + 0.1 * grain); gRough = 0.28;
           }
           else if (k == 36) { c = vec3(0.40, 0.34, 0.27) * (0.8 + 0.35 * broad); vec2 st = abs(fract(vW.xz / vec2(90.0, 70.0) + 0.13 * broad) - 0.5); c = mix(c, vec3(0.20, 0.195, 0.19), step(0.42, max(st.x, st.y)) * 0.8 * step(1.0, max(abs(vW.x - 150.0) / 750.0, abs(vW.z + 120.0) / 600.0))); gRough = 0.95; gEmit = uLamp * c * vec3(1.0, 0.72, 0.42) * 0.28; }
           else if (k == 49) { c = mix(vec3(0.47, 0.335, 0.215), vec3(0.36, 0.27, 0.19), smoothstep(0.35, 0.7, texture2D(tNoise, vW.xz * 0.017).r)) * (0.82 + 0.3 * grain) * (0.88 + 0.22 * broad); gRough = 0.97; }

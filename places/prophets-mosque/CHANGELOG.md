@@ -2,6 +2,27 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: the old hall inside, close to (stage M4, A)
+- **Changed:** the Ottoman hall is built anew from the photos (`p2-raw01`-`08`, `p2-ott02`-`04`, `p2-muw01`-`06`; NOTES "The old hall inside"). Columns with gilded reeds and leafed capitals, panelled marble casings in the Rawdah and
+  before the chamber; painted vaults with bouquets and cartouches; brass tie beams with strip lights, chandeliers, lanterns, fans; the qibla wall's courses, windows and book cases; the mihrabs, the minbar and the two platforms; the Rawdah's
+  gates and rails; carpets by rows. The chamber's screen from outside only: nothing within is shown or guessed.
+- **Put right:** bare outside stone in the aisles and at the feet of two minarets; the qibla tiles, hidden behind the south front's stone since stage M3b; the flat ceiling of the eastern aisle; the bare rooms north and west of the chamber.
+- **New:** 78 worshippers, 23 of them walking on ways tried out beforehand. No text is drawn: every band, board, plate and roundel that carries one is a plain ground in its true place and size (NOTES "Texts in the old hall" lists them for the lettering to come).
+- **Done differently:** every tile, dome, carpet and brass sheet is painted in code in small steps once a visitor is within 28 m of the hall: about 70 MB of textures with mipmaps, nothing before that.
+- **Speed:** the first version was 2-5 ms slower than the one before. Mended: pierced work has a material of its own (one `discard` had kept the graphics card from skipping hidden surfaces everywhere); from 5 m inside, the courts' marble draws no mirror
+  picture and the domes on the roof are left out. Seen through a gate from there the marble is plainer.
+- **Measured** (GPU least at 2560x1600, frames of both versions by turns, on a busy machine, so only the comparison counts; before -> now, two runs): down the qibla aisle 6.97 -> 7.20 and 8.02 -> 8.35 ms, across the hall 8.32 -> 7.79 and 7.05 -> 7.45, in the
+  Rawdah 7.01 -> 7.03 and 8.32 -> 7.75, from the air 5.09 -> 4.95 and 6.47 -> 7.22, opening view 8.61 -> 8.19 and 7.58 -> 10.42 (its calls and triangles are the same). The slowest tenth of frames in the hall is up to 1.7 ms worse. Superseded by the entry below. First picture, nine in turn: least 0.86 s (0.78), median 1.00 (1.23).
+- **Put right before publishing** (looked at by the pass's coordinator): from the hall's northern edge and from the inner court it was 2.5 ms slower than the version before. Now the nearest copies are drawn first, columns, capitals, arches, vaults and chandeliers have a third, light form from
+  22-26 m on, and the courts' mirror picture is left out as soon as a visitor in the hall has the court behind them. By turns with the live version, least: across the hall 5.88 ms (live 6.53), Rawdah 5.41 (5.89), aisle before the chamber 6.58 (6.67); from the inner court towards the hall 8.69 (7.30), still slower.
+  The gilded scrolls on the green and red grounds of the court's white arches, Bab as-Salam and the Saudi gates looked like writing: plain now (`surface.js`).
+- **After the measurements** the texts first drawn in a computer hand were taken out again (owner's rule of the same day); only painted sheets changed, no geometry or shader.
+- **Checked:** pictures day, night and phone beside the version before and the photos, console clean; both opening views and the state about 1910 look as before (same calls and triangles). Every free place in the hall can be reached on foot, except the closed insides
+  of the minarets' feet; the worshippers moved for 40 minutes without touching anything solid. All ground places on the map were tried: court gate 324 and the red front do not stand quite free (explore mode moves the visitor); the four small mosques have a floor of their own.
+- **Reviewed by:** the builder's own look only; an independent review and scores are due.
+- **Left:** the guesses in NOTES (side walls, north-eastern columns, the exact bay of each lamp); the vault under the White Dome is flattened; one drawing for three mihrabs; green medallions on the screen left out; all texts (brief 7). Stage B (the two open courts).
+- **The shared library lacks:** for people, a light for indoors (the sun lights them under a roof; helped here with a fill light by night) and a list of things to avoid for walkers (done in `medina/strollers.js`).
+
 ## 2026-12-23: domes, walls and red buildings measured again
 - The lean of the satellite picture is 0.60 m a metre, not 0.49, so what had been placed with it was checked on three sources (satellite picture, drone photo `air04`, OpenStreetMap). NOTES "The Saudi walls, domes and lamps".
 - **East wall of the Saudi mosque**: straight now, up to 4.4 m further west; its gate houses in one line. Before it bent by 3.4 m from north to south.

@@ -15,8 +15,9 @@ const BOX = [...COURT_HOUSES.filter((h) => h.n).map(({ x, z }) => [x - 12.7, x +
   [-9.7, 0.5, OTT.zS - 1, OTT.zS + 3.9]];   // the service block before the portico
 const RATE = 2.4, angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));   // how fast a walker turns, rad/s
 
-export function strollers({ count, area, seed, walk = 0.55, pairs = 0.3, ...opts }) {
-  const r = rng(seed * 7 + 1), [x0, x1] = area.x, [z0, z1] = area.z, near = (a, b, m) => a > x0 - m && a < x1 + m && b > z0 - m && b < z1 + m, C = ROUND.filter(([x, z]) => near(x, z, 4)), B = BOX.filter(([a, b, c, d]) => b > x0 - 3 && a < x1 + 3 && d > z0 - 3 && c < z1 + 3);
+// round, box: what stands in the way, if not the courts' own things
+export function strollers({ count, area, seed, walk = 0.55, pairs = 0.3, round = ROUND, box = BOX, ...opts }) {
+  const r = rng(seed * 7 + 1), [x0, x1] = area.x, [z0, z1] = area.z, near = (a, b, m) => a > x0 - m && a < x1 + m && b > z0 - m && b < z1 + m, C = round.filter(([x, z]) => near(x, z, 4)), B = box.filter(([a, b, c, d]) => b > x0 - 3 && a < x1 + 3 && d > z0 - 3 && c < z1 + 3);
   // is a body's middle at x, z at least m from everything, and within the area?
   const clear = (x, z, m = 0.42) => x > x0 && x < x1 && z > z0 && z < z1 && !C.some(([a, b, q]) => (a - x) ** 2 + (b - z) ** 2 < (q + m) ** 2) && !B.some(([a, b, c, d]) => x > a - m && x < b + m && z > c - m && z < d + m);
   const taken = [], place = (m) => { for (let i = 0; i < 400; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (clear(x, z, m) && !taken.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < 1.6)) { taken.push([x, z]); return [x, z]; } } return null; };

@@ -43,6 +43,7 @@ const areas = [
   A('suleymani-mihrab', 'محراب سلیمانی', 'The Suleymani mihrab', 'area', 'mihrab', rect(-8.1, -4.9, -34.9, -36.3), [-4.9, -40.9], 2.9, 0.06, { nolabel: true, h: 4.4 }),
   A('muezzins', 'مکبّریه', "The muezzins' platform", 'area', 'muezzin-platform', rect(2.8, 6.4, -43.8, -47.4), [9.7, -50.8], 0.8, 0.1, { nolabel: true, h: 3.2 }),
   A('chamber', 'حجرهٔ شریفه (ضریح از بیرون)', 'The noble chamber (its screen, from outside)', 'room', 'chamber', rect(24.5, 39.1, -34.4, -56.3), [31.8, -27.6], 0, 0.06, { fill: '#3f6f3c', label: [31.8, -45.4] }),
+  A('north-of-chamber', 'شبستان شمال حجره', 'North of the chamber', 'hall', 'old-hall', rect(24.5, 39.1, -56.6, z1), [32.5, -62.4], 0.4, 0.08, { nolabel: true }),
   A('east-aisle', 'راهرو خاوری', 'East aisle', 'hall', 'old-hall', rect(39.9, EAST(-50) - 2, -30, z1), [42.7, -59.4], 0, 0.06, { nolabel: true }),
   ...GATES.map((g) => A('gate-' + g.id, g.name.fa, g.name.en, 'gate', 'old-hall', g.side === 'w' ? rect(OTT.w, x0, g.z + g.w / 2, g.z - g.w / 2) : rect(EAST(g.z) - 2, EAST(g.z), g.z + g.w / 2, g.z - g.w / 2), [g.side === 'w' ? OTT.w - (g.id === 'salam' ? 14 : 9) : EAST(g.z) + 9, g.z], g.side === 'w' ? -E : E, 0.12)),
   A('court-front', 'نمای سرخ رو به صحن', 'The red front to the court', 'wall', 'court-front', rect(-25, 24.5, -74, -75), [2, -90], Math.PI, 0.14, { nolabel: true, h: 13 }),

@@ -226,7 +226,56 @@ Tree rows from OSM and the same picture; crowns 3-4.5 m; the kind is not known.
 | Chamber's screen | x 27.4-42.0, z -33.0 to -47.5, with its northern part to -54.9 | p2-pln01, p2-plr02 |
 | Muezzins' platforms | (7.5, -44.2) and (7.5, -69.6), 3.5 m square | p2-pln01 |
 | Saudi halls | column feet 1.7 m square, capitals 5.4-6.6 m, arch spring 7.9 m, ceiling 12.3 m | read against people, p2-exp05, p2-exp08 (10%) |
-| Inscriptions | none drawn: the red band of the qibla wall, the green boards and tiles carry plain scrolls | rule: only verified text |
+| Inscriptions | none drawn; places, sizes and what was read: [old-hall-texts](#old-hall-texts) | rule: exactly as the original or plain |
+
+## The old hall inside {#old-hall-inside}
+Read 23 Dec 2026 from `p2-raw01` to `raw08`, `p2-ott02` to `ott04`, `p2-muw01` to `muw06`; sizes against people and the plan's column spacing, 10-15 % unless said otherwise. "Guess" marks what no photo or plan shows.
+| Fact | Value | Source |
+|---|---|---|
+| Vaults | rose pendentives with a green and a dark line and a bouquet, a belt of cartouches, a garland, long panels to the crown; two colourings by turns | p2-raw06, p2-raw07, p2-ott03; that they alternate strictly is a guess |
+| Arches | plain rose, no gilding | p2-raw06, p2-raw07 |
+| Tie beams and lights | polished brass box beams at capital height both ways; double strip lights under those that run east-west | p2-raw06, p2-raw07 |
+| Chandeliers and lanterns {#old-lamps} | chandelier 1.6 m wide with eight arms, its bowl about 3.3 m up, in every other bay; two lanterns in the others; fans and cooling boxes on about one beam in five | shape and density p2-raw06, p2-raw07, p2-raw08; the exact bays are a guess |
+| Carpet | rows 1.3 m deep along the qibla wall, medallion every 2.6 m, red; sand and olive in the Rawdah | p2-ott02, p2-ott03, p2-raw01, p2-raw03; the edge between the two follows the Rawdah's outer columns (guess, 1 m) |
+| West wall | a half column on each row, 0.6 m from the wall | the plan p2-pln01 has a line of columns there; half columns are a guess |
+| Side walls | white marble to 2.4 m, one green course, rose above | guess: no photo shows them; the materials are the qibla wall's |
+| Rooms north of the chamber | columns at x 23.7 (two) and 30.4 from the plan; the rest (x 27.05, 34.6, 38.9 on the hall's rows) inferred from the roof's domes and vaults | p2-pln01, satellite picture; guess, up to 1.5 m |
+| Great vault behind the mihrab | flattened to 5.7 m over the springing so that it stays under the roof; the real one rises into the White Dome | known simplification |
+| Minaret feet in the two southern corners | lined with marble and plaster like the walls | guess |
+
+### Columns {#old-columns}
+| Fact | Value | Source |
+|---|---|---|
+| Plain ones | brass foot 0.37 m high; thicker shaft (0.80 m) to 2.3 m with four groups of five gilded reeds and a flower under each; two gilded rings; upper shaft 0.70 m; capital 4.7-5.7 m | p2-raw02, p2-raw06, p2-raw07, p2-ott02 |
+| Capital | two rows of eight gilded leaves, a dark red member with corner scrolls, a gilded edge | p2-raw06, p2-raw07 |
+| Panelled ones | round casing 1.24 m wide, 2.25 m high, eight panels, a crown of gilded leaves; rose-brown inlays in the Rawdah, a dark eye and a gilded plate on the mihrab's line and before the chamber | p2-raw01, p2-raw03, p2-raw05, p2-ott04, p2-muw05 |
+
+### The qibla wall's courses {#qibla-courses}
+From the floor: book case 2.02 m; white marble with red plates and roundels 0.62; blue border 0.16; green 0.80; border; crimson 1.05; border; green 0.72; border; blue to the vaults (p2-ott02, p2-ott03, p2-ott04). Near the mihrab white marble with two rows of blue-lined arches instead of the case (p2-raw03); how far it runs (7.6 m each way) is a guess. Windows over the bands: p2-ott02, one to a bay (guess).
+The tiled face stands at z -24.14: the south front's inner stone ends at -24.0 and had hidden the tiles since the front was rebuilt.
+
+### Mihrab {#mihrab}
+Block 2.5 x 3.4 m, niche 0.80 m wide, springing at 2.02 m, pyramid 1.6 m high (p2-raw01, p2-raw03, p2-raw05, p2-raw08). The Suleymani mihrab and the one in the qibla wall use the same drawing (guess: no close photo).
+
+### Minbar {#minbar}
+Twelve steps of 0.23 m, landing at 2.76 m, columns to 5.0 m, tip of the crescent about 8.8 m (p2-raw02, p2-raw07; steps counted, heights 10 %).
+
+### Texts in the old hall {#old-hall-texts}
+No text is drawn (owner's rule of 23 Dec 2026: religious texts exactly as the originals, never in a computer hand). Every place that carries one in truth is a plain ground, framed, in its place and size, for lettering to be laid on later.
+| Place | Plain ground, metres | Where in code | What was read on the photos (to be checked letter by letter) |
+|---|---|---|---|
+| Qibla wall, lower green, crimson, upper green band | 0.80, 1.05, 0.72 high, along the whole wall | `qibla-wall.js` COURSES, `old/rows.js` | not read |
+| Marble course of the qibla wall | red plates about 0.58 x 0.42, roundels 0.25 across, one of each to a metre | `old/paint-wall.js` | not read |
+| Boards over the chamber's south bays, west, middle, east | bay's width + 0.16 x 0.80, middle at 3.87 | `chamber.js`, `old/cuts.js` BOARD 0-2 | Quran 33:40 (beginning), 49:3, 49:2: p2-muw01, 03, 04, 05; `muw04` shows 49:2 over the middle bay, another state. Words compared with https://alquran.cloud (quran-simple) |
+| Boards of the chamber's other sides | the same | BOARD 4 | not read |
+| Brass leaves | four rows of two fields, 1.22-2.24 m over the leaf's foot | `old/paint-screen.js` | «لا إله إلا الله الملك الحق المبين» and «محمد رسول الله الصادق الوعد الأمين»: p2-muw02; https://ar.wikipedia.org/wiki/مسجد_الرسول |
+| Boards of the Rawdah's gates | gate's width - 0.10 x 0.44, middle at 2.62; the roundel over it 0.40 across | `old/rawdah-gate.js`, BOARD 3 | the hadith «ما بين بيتي ومنبري روضة من رياض الجنة»: p2-raw05, p2-ott04 |
+| Mihrab: border, band and plates round the arch | border 0.16-0.17 wide, band 2.30 x 0.12 at 1.94, plates 0.65 x 0.28 at 1.72 | `old/paint-front.js` | not read |
+| Mihrab's pyramid | oval plate 0.72 x 0.80 on two sides | `mihrab.js` | not read |
+| Belts of the domes | eight cartouches to a dome | `old/paint-dome.js` | not read |
+| Glass of the lamps | a band round each | `old/light-map.js` enamelSheet | «لا إله إلا الله محمد رسول الله»: p2-raw07, p2-raw08 |
+
+The green medallions on the screen (names and greetings) are left out.
 
 ## The mosque about 1910 {#about-1910}
 The whole account, with grades: `src/scenes/medina/PLAN-1910.md`. The main facts:
@@ -252,4 +301,5 @@ the courts they cover changes from day to day, so their extent here is an estima
 
 ## Visitors {#visitors}
 Tested 23 Dec 2026: 230 figures of `life.js` (127 walk) over 53 minutes in 42,000 steps, against explore mode's grid: none ever in a solid cell. Against the plan with 0.28 m of air round a body, three walkers come closer for 0.01% of the time.
+The old hall's 78 worshippers (`old/worshippers.js`, 23 of them walkers) were moved for 40 minutes of their time the same way: none ever in a solid cell, none stuck.
 
