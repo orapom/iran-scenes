@@ -141,7 +141,8 @@ return { camera, flock, update, applyColors,
   read again if their geometry changes. Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
 - **Levels of detail** (22 Dec 2026): of a `THREE.LOD` among the solids or the ground, one level always counts, whichever
   is drawn: the first that has geometry and is not all `noCollide`. No unseen stand-ins are needed for it. Anything
-  else that is hidden (`visible = false`) is no obstacle; a material with `visible: false` still is.
+  else that is hidden (`visible = false`) is no obstacle; a material with `visible: false` still is. The same goes for
+  floors: a floor still hidden when the walk grid is made cannot be walked on, so show it first.
 - **Checks**: `node tools/check-explore-solids.mjs` (walls, arches, slabs, random triangles; run it after any change to
   explore-solids.js) and `node tools/walk-explore.mjs <url> <x0,z0> <x1,z1>`, which walks a scene with real key presses.
 - **Floors** (`levels`, 22 Dec 2026): `ground` and `solids` are the first floor (id `levelId`, default `'g'`); give each

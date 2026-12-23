@@ -6,6 +6,7 @@ different reviewers and mostly for whole scenes: read them as a hint only.
 
 | Date | Way | Where | What it gave | When to use it |
 |---|---|---|---|---|
+| 23 Dec 2026 | Two photos from one spot at different zooms as a survey: four points seen in both give lens and camera place, then laid over the satellite picture | Nazar Garden (service building) | its stepped plan in about five minutes, and a two-metre error found in a path; the building went from 5/3.5 to 6.5/6.5 in the pass that used it | buildings without a plan |
 | 23 Dec 2026 | Walk the scene in node, without a browser: `node tools/check-walk.mjs <id> [--reach]` tries every map jump and finds what cannot be reached on foot | Chogha Zanbil (214 doorways, 200 jumps in seconds); also run on Hormuz, Damavand, the Lut, Tang-e Tikab | found closed halls and doors into walls that no picture showed | scenes whose ground is a function (`explore.terrain`); on grids `walk-explore.mjs` |
 | 23 Dec 2026 | Score part by part, then mend the cheapest accuracy faults first (a wrong shape against a photo) | Old Bazaar of Kazerun | its session reports clearer gains per pass than from adding more things | after each review, before new parts |
 | 23 Dec 2026 | One weak part at a time, built anew | Imam Reza Shrine (areas), Bishapur (palace, city, gorge), Nazar Garden (1891 mansion) | the shrine's interiors 2/2 to 4.5/5 (realism/accuracy) over 14 passes; the mansion 5 to 7.5 in one pass | most parts under 6 |
