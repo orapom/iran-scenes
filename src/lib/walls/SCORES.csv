@@ -1,0 +1,37 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-24T04:58,1d459666,1,before,rubble,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T04:58,1d459666,1,after,rubble,today,5.5,7,100,claude-opus-5-6,after the photo,code,,mortar smooth
+2026-12-24T04:58,1d459666,1,before,brick,today,3.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T04:58,1d459666,1,after,brick,today,6,6,100,claude-opus-5-6,after the photo,code,,bricks like hewn stone
+2026-12-24T04:58,1d459666,1,before,mud,today,3,2,100,claude-opus-5-6,live scene,code,,
+2026-12-24T04:58,1d459666,1,after,mud,today,5,7,100,claude-opus-5-6,after the photo,code,,plaster smooth and blurry
+2026-12-24T05:06,1d459666,2,before,rubble,today,3,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:06,1d459666,2,after,rubble,today,5.5,7,100,claude-opus-5-6,after the photo,code,,stones laid on the mortar;not sunk in it
+2026-12-24T05:06,1d459666,2,before,brick,today,3.5,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:06,1d459666,2,after,brick,today,6,6.5,100,claude-opus-5-6,after the photo,code,,edges and mortar;sudden change of zones
+2026-12-24T05:06,1d459666,2,before,mud,today,3.5,2,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:06,1d459666,2,after,mud,today,5,6.5,100,claude-opus-5-6,after the photo,code,,plaster one grain;cracks drawn on
+2026-12-24T05:10,1d459666,3,before,rubble,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:10,1d459666,3,after,rubble,today,6,7.5,100,claude-opus-5-6,after the photo,code,,stones laid on the mortar;not sunk in it
+2026-12-24T05:10,1d459666,3,before,brick,today,3.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:10,1d459666,3,after,brick,today,6,6,100,claude-opus-5-6,after the photo,code,,edges and mortar;sudden change of zones
+2026-12-24T05:10,1d459666,3,before,mud,today,3.5,1.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:10,1d459666,3,after,mud,today,5.5,7,100,claude-opus-5-6,after the photo,code,,plaster one grain;cracks drawn on
+2026-12-24T05:12,1d459666,4,before,rubble,today,2.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:12,1d459666,4,after,rubble,today,6,7.5,100,claude-opus-5-6,after the photo,code,,stones laid on the mortar;not sunk in it
+2026-12-24T05:12,1d459666,4,before,brick,today,3.5,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:12,1d459666,4,after,brick,today,6,6.5,100,claude-opus-5-6,after the photo,code,,edges and mortar;sudden change of zones
+2026-12-24T05:12,1d459666,4,before,mud,today,3.5,2,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:12,1d459666,4,after,mud,today,5.5,7,100,claude-opus-5-6,after the photo,code,,plaster one grain;cracks drawn on
+2026-12-24T05:14,1d459666,5,before,rubble,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:14,1d459666,5,after,rubble,today,6,7.5,100,claude-opus-5-6,after the photo,code,,stones laid on the mortar;not sunk in it
+2026-12-24T05:14,1d459666,5,before,brick,today,3.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:14,1d459666,5,after,brick,today,6,6.5,100,claude-opus-5-6,after the photo,code,,edges and mortar;sudden change of zones
+2026-12-24T05:14,1d459666,5,before,mud,today,3,1.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:14,1d459666,5,after,mud,today,5.5,7,100,claude-opus-5-6,after the photo,code,,plaster one grain;cracks drawn on
+2026-12-24T05:25,1d459666,6,before,rubble,today,3,4,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:25,1d459666,6,after,rubble,today,6,7.5,100,claude-opus-5-6,by rule in the real engine,code,,stones laid on the mortar;not sunk in it
+2026-12-24T05:25,1d459666,6,before,brick,today,4,4,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:25,1d459666,6,after,brick,today,5,6.5,100,claude-opus-5-6,by rule in the real engine,code,,edges and mortar;sudden change of zones
+2026-12-24T05:25,1d459666,6,before,mud,today,4,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T05:25,1d459666,6,after,mud,today,5,6.5,100,claude-opus-5-6,by rule in the real engine,code,,plaster one grain;cracks drawn on

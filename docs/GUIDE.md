@@ -409,6 +409,7 @@ owner approves more for a tool trial. Heavy assets load lazily (dynamic `import(
 | Fish and sea life: 20 animals of the Gulf, the Caspian, rivers and wetlands | `makeFish`, `makeFishPreset` from `src/lib/fish.js` | [fish/README.md](../src/lib/fish/README.md) |
 | The real sky: sun, moon and phase, stars, planets, Milky Way, clouds by region and season, the time bar | `forPlace` from `src/lib/sky.js` (the scene page does this for you) | [sky/README.md](../src/lib/sky/README.md) |
 | Rock, cliffs and cave walls from near, traced from photos; dripstone; the relief for a scene's own boulders | `rockPiece`, `rockSkin`, `fringe` from `src/lib/rock.js` | [rock/README.md](../src/lib/rock/README.md) |
+| Old walls from near, laid stone by stone: rubble, fired brick, mud brick under plaster (24 Dec 2026) | `wall` from `src/lib/walls.js` | [walls/README.md](../src/lib/walls/README.md) |
 | Parts helpers and the part viewer | `src/lib/part.js` | [lib/README.md](../src/lib/README.md) |
 | Weather (rain, snow, dust, wind) | not ready yet | when it is, its README; until then, the sky's cloud and haze weathers |
 
