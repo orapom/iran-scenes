@@ -201,6 +201,8 @@ recent writer's work gets strokes of our own. Note the age and its source in NOT
    every 0.2 s where a plant or a logo hides something, the next frame shows it. The letters are then drawn on the joined picture (90 strokes and signs a metre, some 25 minutes for 5.4 m).
 2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
    pixels under `@ 1300`; breadths only where it runs thin (tails, tooth tops, hairlines). Every sign, comma, ring and v too. `trace.py raw notes.txt a.draw` turns them into units.
+   With `--follow ink.npy` 2 to 5 points a stroke are enough: between them the line follows the ridge of the ink (`st` behind a stroke: as noted). A closed head of mim or waw noted as an
+   `area` becomes round with `round` behind it (`meem | 6 to 9 points | area round`).
    Options: `head` (alif's head with its barb), `lam`, `leaf` / `tip` (the pointed head of a tooth, with / without barb), `area`, `whole`, `fix`, `pen=gold`, `barb` (a sharp peak and a long barb: uprights that stand alone). A further stroke of the same letter: `ك~(arm)`.
    A word cut by the picture: `…` before it.
 3. **Fit.** `draw.py fit a.draw ink.npy b.draw --m 60 [--level .53]`: each line moves to the middle of the ink (16 units at most) and takes its breadth, thick and thin; it stays a calm curve. A higher level, a slimmer pen.
@@ -269,6 +271,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24: `trace.py raw --follow ink.npy` and `area round`, from the letters of the shrine of Sayyid Ala al-Din Husayn (sura 105 from the same notes: common area with the ink 0.71 plain, 0.77 followed, the same as its own tool). Without the options the output is the same as before.
 - 2026-12-24, fourteenth version: **sura 99 of the east minaret drawn anew** from «زلزالها» to «الناس» (99:1 to 99:6) with its gold crest, over a photo that shows the whole stretch at once. Between two older photos that did not meet the room had been guessed 450 units (0.43 m) too
   wide, which had pulled «أوحى لها», «بأن ربك» and «أخبارها» apart; that room now lies in the stretch nobody has a photo of. Name, size and turn as before: scenes change nothing. Two strict blind readers: after the first 17 faults, all but the original's one looked up and mended; the second
   found every word right and one fault, the missing dot that the tile itself has. Not scored beside the photo by a judge. The west minaret: three small faults mended. `check-texts.mjs`: see "Check".

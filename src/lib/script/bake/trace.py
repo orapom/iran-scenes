@@ -5,11 +5,15 @@ written field, and a margin of --m pixels (60) above and below. Nothing this mak
   trace.py grid flat.png out.png --box x0 breadth [--k 1.9] [--over f.draw]    an enlarged piece with a grid of 50 units, to read points off; --over: our outlines on it
   trace.py raw  notes.txt out.draw [--k 1.9]                 points noted in the pixels of such pieces -> units. `@ x0` before the points of a piece; the strokes of a word may stand in several
                                                              pieces: write its `= ref word` again (`#2` behind a word that comes twice). Short names for small marks: drop | x,y   ring | x,y[,r]   shad | x,y[,size]
+        [--follow ink.npy] [--m 60]                          2 to 5 points a stroke are enough: between them the line follows the ridge of the photo's ink. Points noted with a breadth, dots, small
+                                                             signs and areas stay as noted; so does a stroke with `st` (a line the ink would lead astray: crossings, hairlines)
+                                                             `round` behind an area (`meem | 6 to 9 points | area round`): a closed head, mim or waw, as a round line through the points, no polygon
 """
-import math, sys
+import heapq, math, sys
 import cv2
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.interpolate import splev, splprep
+from scipy.ndimage import gaussian_filter, gaussian_filter1d
 import draw
 
 def ink(src, out, m):
@@ -30,7 +34,38 @@ def grid(src, out, x0, w, k, m, over=None):
     for y in range(0, 1000, 50): Y = int(y * k); cv2.line(q, (0, Y), (q.shape[1], Y), c(y), 1); t(y, 2, Y - 3)
     cv2.imwrite(out, q)
 
-def raw(src, out, k):
+class Follow:                                # the way of a stroke between a few points: along the ridge of the ink, on a net of S units
+    S, STEPS = 4, ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1), (1, 2), (2, 1), (-1, 2), (2, -1), (1, -2), (-2, 1), (-1, -2), (-2, -1))
+    def __init__(self, ink, m):
+        self.ink = np.load(ink)[m:m + 1000]; near, wide = (gaussian_filter(self.ink, g)[::self.S, ::self.S].clip(0, 1) for g in (3, 9)); self.cost = 1 / (.04 + near ** 2 * .5 + wide ** 3); self.soft = gaussian_filter(self.ink, 8)
+    def snap(self, q, r=14):                 # a point noted by eye, onto the ridge near by
+        x, y = q; Y, X = np.mgrid[-r:r + 1:2, -r:r + 1:2]; h, w = self.soft.shape; v = self.soft[np.clip(int(y) + Y, 0, h - 1), np.clip(int(x) + X, 0, w - 1)] - (X * X + Y * Y) * .0006; i = np.unravel_index(v.argmax(), v.shape); return x + X[i], y + Y[i]
+    def route(self, a, b):                   # the cheapest way from a to b, not far from the straight one
+        C, S = self.cost, self.S; at = lambda v: (min(max(int(round(v[1] / S)), 0), C.shape[0] - 1), min(max(int(round(v[0] / S)), 0), C.shape[1] - 1)); p, q = at(a), at(b)
+        y0, y1, x0, x1 = min(p[0], q[0]) - 9, max(p[0], q[0]) + 9, min(p[1], q[1]) - 9, max(p[1], q[1]) + 9; L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1; D, P, H = {p: 0}, {}, [(0, p)]
+        while H:
+            d, u = heapq.heappop(H)
+            if u == q: break
+            if d > D[u]: continue
+            for i, j in self.STEPS:
+                v = u[0] + i, u[1] + j
+                if not (max(y0, 0) <= v[0] <= min(y1, C.shape[0] - 1) and max(x0, 0) <= v[1] <= min(x1, C.shape[1] - 1)): continue
+                far = abs((v[0] - p[0]) * (q[1] - p[1]) - (v[1] - p[1]) * (q[0] - p[0])) / L; e = d + math.hypot(i, j) * (C[v] + .02 * far * far)
+                if e < D.get(v, 1e18): D[v] = e; P[v] = u; heapq.heappush(H, (e, v))
+        R = [q]
+        while R[-1] != p: R.append(P[R[-1]])
+        return [(x * S, y * S) for y, x in R[::-1]]
+    def __call__(self, s):
+        s = [s[0]] + [self.snap(q) for q in s[1:-1]] + [s[-1]]; Q = [s[0]]
+        for a, b in zip(s, s[1:]): Q += self.route(a, b)[1:]
+        Q = np.array(Q, float)
+        if len(Q) >= 8: n = min(len(Q) - 1, 20); Q = gaussian_filter1d(np.r_[2 * Q[0] - Q[n:0:-1], Q, 2 * Q[-1] - Q[-2:-n - 2:-1]], min(4, len(Q) / 6), axis=0)[n:-n]
+        return [tuple(q[:2]) for q in draw.thin(draw.curve(np.c_[Q, np.full(len(Q), 30.)], 4.), 2.5)]
+
+def round_(s):                               # a closed head through the points noted, as a round line
+    t, _ = splprep(np.array([q[:2] for q in s] + [s[0][:2]]).T, s=60, per=1, k=min(3, len(s))); return list(zip(*splev(np.linspace(0, 1, 29)[:-1], t)))
+
+def raw(src, out, k, follow=None):
     X0, W, cur = 0.0, {}, None; j = lambda P: ' '.join(','.join(f'{v:.1f}' for v in q) for q in P)
     for l in open(src, encoding='utf-8'):
         l = l.strip()
@@ -41,7 +76,13 @@ def raw(src, out, k):
         if n == 'drop': P = j([(x + 11, y - 15, 4), (x + 4, y - 6, 13), (x - 2, y + 3, 22), (x - 3, y + 8, 20)])
         elif n == 'ring': r = (a[2] if len(a) > 2 else 20) * .64; P = j([(x + r * .85 * math.cos(i * math.pi / 4), y + r * 1.06 * math.sin(i * math.pi / 4), r * .66) for i in range(9)])
         elif n == 'shad': n, g, f = 'shadda', a[2] if len(a) > 2 else 1, lambda *v: (x + v[0] * g, y + v[1] * g, v[2] * g ** .5); P = j([f(-30, -24, 12), f(-28, 4, 12), f(-24, 20, 11), f(-8, 19, 11), f(0, 12, 11), f(0, -16, 10)]) + ' / ' + j([f(0, 12, 10), f(8, 20, 11), f(24, 18, 11), f(30, 4, 12), f(30, -24, 11)])
-        else: P = ' / '.join(j([(X0 + q[0] / k, q[1] / k, *q[2:]) for q in s]) for s in S); whole = 'whole' if all(len(q) > 2 for s in S for q in s) else ''
+        else:
+            opt = o.split(); U = [[(X0 + q[0] / k, q[1] / k, *q[2:]) for q in s] for s in S]
+            closed = {'area', 'round'} <= set(opt)   # (`round` alone is the pen's own word, for ends)
+            if closed: U = [round_(s) for s in U]
+            elif follow and not {'st', 'area', 'whole'} & set(opt) and not draw.ISDOT(n) and not draw.small(n) and all(len(q) < 3 for s in S for q in s): U = [follow(s) if len(s) > 1 else s for s in U]
+            if closed or follow: o = ' '.join(v for v in opt if v != 'st' and not (closed and v == 'round'))
+            P = ' / '.join(j(s) for s in U); whole = 'whole' if all(len(q) > 2 for s in S for q in s) else ''
         W[cur].append(' | '.join([n, P] + ([o or whole] if o or whole else [])))
     open(out, 'w', encoding='utf-8').write('\n'.join('\n'.join([w.split('#')[0]] + v) for w, v in W.items()) + '\n')
 
@@ -49,4 +90,4 @@ if __name__ == '__main__':
     a = sys.argv[1:]; opt = lambda n, d, c=1: a[a.index(n) + 1:a.index(n) + 1 + c] if n in a else d; m, k = int(opt('--m', [60])[0]), float(opt('--k', [1.9])[0])
     if a[0] == 'ink': ink(a[1], a[2], m)
     elif a[0] == 'grid': b = opt('--box', None, 2); grid(a[1], a[2], int(b[0]), int(b[1]), k, m, opt('--over', [None])[0])
-    elif a[0] == 'raw': raw(a[1], a[2], k)
+    elif a[0] == 'raw': f = opt('--follow', [None])[0]; raw(a[1], a[2], k, Follow(f, m) if f else None)
