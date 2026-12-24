@@ -14,6 +14,7 @@ import { scatter } from '../palace/scatter.js';
 import { mulberry } from '../palace/plan.js';
 import { tuftGeometry, swayMat } from '../landscape.js';
 import { cobble } from '../rooms/walls.js';
+import { cragTop } from '../gorge/crag.js';
 
 export const meta = {
   id: 'bishapur/fortress', name: { fa: 'قلعه دختر بیشاپور', en: 'Fortress Qal\'eh Dokhtar' }, kind: 'building', place: 'bishapur', made: 'code',
@@ -71,7 +72,7 @@ export function* steps(ctx = {}) {
   if (whole) { G.add(merlons(B.merl, mat)); G.add(roofMesh(B.roofs)); }
   { const box = new BoxGeometry(0.15, 0.55, 0.12), im = new InstancedMesh(box, new MeshStandardMaterial({ color: 0x17120d, roughness: 1 }), B.slits.length); B.slits.forEach(([x, y, z, a], i) => { o.position.set(x, y, z); o.rotation.set(0, a, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.computeBoundingSphere(); im.name = 'fortress-slits'; G.add(im); } yield;
   // loose stones: on the broken tops, fallen at the walls' feet and rolled down the slope, strewn over the whole hill (f248, q01)
-  const big = [], small = [], tufts = [], ledges = [], y = (x, z) => B.g(x, z), hit = solids(whole), free = (x, z) => x > SKIRT[0] && x < SKIRT[1] && z > SKIRT[2] && z < SKIRT[3] && Math.abs(nearest(ROAD, x, z).d) > 6 && Math.abs(nearest(HIGHWAY, x, z).d) > 14 && rockS(x, z).d > 2;
+  const big = [], small = [], tufts = [], ledges = [], y = (x, z) => cragTop(x, z) ?? B.g(x, z), hit = solids(whole), free = (x, z) => x > SKIRT[0] && x < SKIRT[1] && z > SKIRT[2] && z < SKIRT[3] && Math.abs(nearest(ROAD, x, z).d) > 6 && Math.abs(nearest(HIGHWAY, x, z).d) > 14 && rockS(x, z).d > 2;
   const put = (x, h, z, s, t) => (s > 0.24 ? big : small).push([x, h, z, s, t]);
   if (!whole) {
     for (const [x, h, z] of B.tops) if (r() < 0.62) put(x + (r() - 0.5) * 0.2, h + 0.03, z + (r() - 0.5) * 0.2, 0.13 + Math.pow(r(), 1.7) * 0.27, 0.95); yield;

@@ -2,7 +2,7 @@
 // middle of each side leads to passages under the ground outside the walls, a stair of 25 steps comes down to the SE door; the NW wall opposite it still rises in steps to the stumps of
 // its bulls. Rebuilt 24 Dec 2026 after the heritage base's measured drawings (temple/plan.js). Both states from one plan: «امروز» the ruin, «کامل» as built under Shapur I (~270 AD):
 // walls whole, four kneeling bulls on the NW and SE walls, the court's field a shallow pool. Turned with the palace grid.
-// The parts, one per file in ./temple/: court-walls, corridor, outer-walls, wall-tops, floor, stair, carved, outside, plants. The walls are one mesh and the passages and stair another (solids
+// The parts, one per file in ./temple/: court-walls, corridor, outer-walls, wall-tops, floor, stair, carved, outside, plants, basin. The walls are one mesh and the passages and stair another (solids
 // for explore mode), the walked-on floors a third (its ground).
 import { Group } from 'three';
 import { ANAHITA, GRID } from './site.js';
@@ -17,6 +17,7 @@ import * as stair from './temple/stair.js';
 import * as outside from './temple/outside.js';
 import * as carved from './temple/carved.js';
 import * as plants from './temple/plants.js';
+import * as basin from './temple/basin.js';
 
 export const meta = {
   id: 'bishapur/temple', name: { fa: 'معبد آناهیتا', en: 'Temple of Anahita' },
@@ -39,7 +40,7 @@ export function temple(mat, era = 'today') {
   wm.name = 'temple-walls'; im.name = 'temple-inner'; gm.name = 'temple-ground';
   G.add(wm, im, gm, carved.build({ plan: P, mat }));
   // (the trodden path lies a finger over the land and over the passages: not a floor of its own)
-  if (!P.complete) { const p = path.mesh(mat); p.name = 'temple-path'; p.userData.noCollide = true; G.add(p); } else G.add(floor.pool());
+  if (!P.complete) { const p = path.mesh(mat); p.name = 'temple-path'; p.userData.noCollide = true; G.add(p); } else G.add(floor.pool(), basin.build({ plan: P, mat }));
   const pl = plants.build({ plan: P }); if (pl) G.add(pl);
   return G;
 }

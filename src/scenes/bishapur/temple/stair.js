@@ -41,26 +41,31 @@ function lay(B, P, r, ctx) {
     const seat = (y, set) => { let q = 0; for (const [a, h] of set) if (a + h <= y + 0.02) q = a + h; return q; };
     for (let z = mouth - 0.1; z < zE - 0.05;) { const L = Math.min(zE - z, 0.5 + r() * 0.5), y0 = Math.min(topW(z + 0.05), topW(z + L - 0.05)), qa = seat(y0, COURSES), qb = seat(y0, fresh ? OUTER : rows), y = Math.max(qa, qb) + 0.16; B.block(topF, e0 + 0.02, e1 - 0.02, z + 0.008, z + L - 0.008, y - Math.min(qa, qb) + 0.05, y, fresh ? tone(r, true) : mix(tone(r), GREY, 0.4 + r() * 0.2), { rnd: r, rough: fresh ? 0.08 : 0.22, chip: fresh ? 0.02 : 0.45, ch: 0.016 }); z += L; }
   }
-  // ---- the vault: rings one behind the other, each a hand higher than the last (f038, f111), over a flat head where the passage enters the wall
-  const NA = 12, ringL = 0.52; let z = Z0;
-  const arc = (a, y, zz) => V(Math.cos(a) * R, y - R + Math.sin(a) * R, zz);
-  let prev = DOOR.y + DOOR.h;
+  // ---- the vault: a barrel of wedge stones that climbs with the steps (f111); at its foot, over the level passage, a lower piece, so that there one step shows in it
+  const NA = 12, ringL = 0.52, low = Z0 + 1.0; let z = Z0;
+  const arc = (a, y, zz) => V(Math.cos(a) * R, y - R + Math.sin(a) * R, zz), crown = (q) => (q < low - 0.001 ? stairCrown(Z0) - 0.35 : stairCrown(q));
+  const face = (zz, y, yl) => { for (let k = 0; k < NA; k++) { const c = dim(mix(tone(r, fresh), [0.8, 0.76, 0.68], 0.25), lit(V(0, 0, zz)) * 0.95), pa = arc((k / NA) * Math.PI, y, zz), pb = arc(((k + 1) / NA) * Math.PI, y, zz); B.quad(pa, pb, V(pb.x, Math.min(pb.y, yl(pb)), zz), V(pa.x, Math.min(pa.y, yl(pa)), zz), c, c, c, c, V(0, 0, 1)); } };
+  face(Z0, crown(Z0), () => DOOR.y + DOOR.h); face(low, stairCrown(low), (p) => p.y - (stairCrown(low) - crown(Z0)));
+  // today its mouth is broken off stone by stone (f038, f111)
+  const jag = Array.from({ length: NA / 2 }, () => (fresh ? 0 : 0.04 + r() * r() * 0.62)), zk = (k) => mouth - jag[k >> 1];
   while (z < mouth - 0.05) {
-    const z1 = Math.min(mouth, z + ringL), y = stairCrown((z + z1) / 2), tones = [0, 1, 2, 3, 4, 5].map(() => mix(tone(r, fresh), [0.8, 0.76, 0.68], 0.25));
-    for (let k = 0; k < NA; k++) {
-      const a0 = (k / NA) * Math.PI, a1 = ((k + 1) / NA) * Math.PI, am = (a0 + a1) / 2, c = tones[k >> 1], jt = k % 2 ? 0.8 : 0.68, n = (a) => V(-Math.cos(a), -Math.sin(a), 0);
-      const c0 = dim(c, lit(V(0, 0, z)) * jt), c1 = dim(c, lit(V(0, 0, z1)) * jt);
-      B.quad(arc(a0, y, z), arc(a1, y, z), arc(a1, y, z1), arc(a0, y, z1), c0, c0, c1, c1, n(am), n(a0), n(a1), n(a1), n(a0));
-      // the step up from the ring before: its face looks to the stair's head
-      const w = dim(c, lit(V(0, 0, z)) * 0.95), pa = arc(a0, y, z), pb = arc(a1, y, z), qa = V(pa.x, Math.min(pa.y, z === Z0 ? prev : pa.y - (y - prev)), z), qb = V(pb.x, Math.min(pb.y, z === Z0 ? prev : pb.y - (y - prev)), z);
-      B.quad(pa, pb, qb, qa, w, w, w, w, V(0, 0, 1));
+    const z1 = z < low - 0.01 ? Math.min(low, z + 0.5) : Math.min(mouth, z + ringL), ya = crown(z), yb = z1 <= low + 0.001 ? crown(Z0) : stairCrown(z1), tones = [0, 1, 2, 3, 4, 5].map(() => mix(tone(r, fresh), [0.8, 0.76, 0.68], 0.25)), seam = [0.12, 0.11, 0.09];
+    const Z1 = z1, YB = yb; for (let k = 0; k < NA; k++) {
+      const z1 = Math.min(Z1, zk(k)), yb = z1 < Z1 ? stairCrown(z1) : YB; if (z1 <= z + 0.02) continue;
+      const a0 = (k / NA) * Math.PI, a1 = ((k + 1) / NA) * Math.PI, am = (a0 + a1) / 2, c = tones[k >> 1], n = (a) => V(-Math.cos(a), -Math.sin(a), 0), l0 = lit(V(0, 0, z)), l1 = lit(V(0, 0, z1)), c0 = dim(c, l0 * 0.76), c1 = dim(c, l1 * 0.76);
+      B.quad(arc(a0, ya, z), arc(a1, ya, z), arc(a1, yb, z1), arc(a0, yb, z1), c0, c0, c1, c1, n(am), n(a0), n(a1), n(a1), n(a0));
+      // the joints: between ring and ring, and along the vault between stone and stone
+      const S0 = dim(seam, l0), S1 = dim(seam, l1), e = 0.004, jw = fresh ? 0.004 : 0.008, q = (a, y, zz) => arc(a, y, zz).addScaledVector(n(a), e);
+      B.quad(q(a0, ya, z), q(a1, ya, z), q(a1, ya + jw * 1.4, z + jw * 2), q(a0, ya + jw * 1.4, z + jw * 2), S0, S0, S0, S0, n(am));
+      if (k % 2 === 0 && k) B.quad(q(a0 - jw / R, ya, z), q(a0 + jw / R, ya, z), q(a0 + jw / R, yb, z1), q(a0 - jw / R, yb, z1), S0, S0, S1, S1, n(a0));
     }
     // the vault's foot over the side walls' face
-    for (const sg of [-1, 1]) { const c = dim(tones[0], lit(V(0, 0, z)) * 0.7); B.box(sg > 0 ? R - 0.002 : -X, y - R - 0.02, z, sg > 0 ? X : -R + 0.002, y - R + 0.02, z1, c, 'ny'); }
-    prev = y; z = z1;
+    for (const sg of [-1, 1]) { const c = dim(tones[0], lit(V(0, 0, z)) * 0.7), x0 = sg > 0 ? R - 0.002 : -X, x1 = sg > 0 ? X + 0.05 : -R + 0.002; B.quad(V(x0, ya - R, z), V(x1, ya - R, z), V(x1, yb - R, z1), V(x0, yb - R, z1), c, c, c, c, V(0, -1, 0)); }
+    z = z1;
   }
   // its mouth: the last ring's face with the masonry over it, and the slab that covers it outside, 0.8 m over the ground (section A-A: +0.55)
-  { const y = prev, yt = Math.max(y + 0.12, 7.12); for (let k = 0; k < NA; k++) { const a = arc((k / NA) * Math.PI, y, mouth), b = arc(((k + 1) / NA) * Math.PI, y, mouth), c = mix(tone(r, fresh), [0.85, 0.8, 0.7], 0.2); B.quad(a, b, V(b.x, yt, mouth), V(a.x, yt, mouth), c, c, c, c, V(0, 0, 1)); } }
+  { const yt = 7.12, L = lit(V(0, 0, mouth)); for (let k = 0; k < NA; k++) { const q = zk(k), y = stairCrown(q), a = arc((k / NA) * Math.PI, y, q), b = arc(((k + 1) / NA) * Math.PI, y, q), c = dim(mix(tone(r, fresh), [0.85, 0.8, 0.7], 0.2), fresh ? 1 : 0.8), h = (p) => Math.max(p.y + 0.05, yt); B.quad(a, b, V(b.x, h(b), q), V(a.x, h(a), q), c, c, c, c, V(0, 0, 1));
+      if (k + 1 < NA && Math.abs(zk(k + 1) - q) > 0.01) { const q2 = zk(k + 1), b2 = arc(((k + 1) / NA) * Math.PI, stairCrown(q2), q2), d = dim(c, 0.6 * L); B.quad(b, b2, V(b2.x, h(b2), q2), V(b.x, h(b), q), d, d, d, d, V(q > q2 ? 1 : -1, 0, 0)); } } }
   const LX = 2.15;
   for (let x = -LX; x < LX - 0.05;) { const W = Math.min(LX - x, 0.6 + r() * 0.5); for (let q = OUT + 0.01; q < mouth - 0.05;) { const L = Math.min(mouth - q, 0.7 + r() * 0.6); B.block(topF, x + 0.006, x + W - 0.006, q + 0.006, q + L - 0.006, 0.4, 7.14 - r() * 0.03, fresh ? tone(r, true) : mix(tone(r), GREY, 0.35 + r() * 0.25), { rnd: r, rough: fresh ? 0.08 : 0.4, chip: fresh ? 0.03 : 0.4 }); q += L; } x += W; }
   for (const sg of [-1, 1]) B.layFace(frame([sg * LX, 0, 0], [0, 0, 1], [0, 1, 0], [sg, 0, 0]), { rnd: r, depth: 0.4, courses: OUTER, ends: () => [OUT, mouth], top: () => 7.05, colour: colourFor({ top: () => 7.05, outer: true, fresh }), base: TER, rough: 0.2, len: [0.7, 0.3], lost: 0, even: true, fresh });

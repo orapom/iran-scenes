@@ -80,12 +80,14 @@ export function lay(ops, top, o) {
   const rec = (n, c, u0, u1, lo0, lo1, hi0, hi1, kind, neat) => { if (faces && Math.max(hi0 - lo0, hi1 - lo1) > 0.12) faces.push({ n, c, u0, u1, lo0, lo1, hi0, hi1, kind, neat }); };
   // where a face's stones begin: at the floor, or lower where the ground outside falls away from the wall
   const foot = (n, a, b, lo) => { if (lo > 0 || o.complete || !faces) return Math.max(0, lo); const x = (a[0] + b[0]) / 2 + n[0] * 0.5, z = (a[1] + b[1]) / 2 + n[1] * 0.5; return FLOORS.some((f) => x > f[0] && x < f[2] && z > f[1] && z < f[3]) || groundY(...toWorld(x, z)) > PF - 0.15 ? 0 : base; };
+  // a rounded roof (o.round): its own slope at every corner, so that a vault's back does not break into facets; at a step of the roof the face's
+  const slope = (x, z) => { const e = 0.12, a = (top(x + e, z) - top(x - e, z)) / (2 * e), b = (top(x, z + e) - top(x, z - e)) / (2 * e), l = Math.hypot(a, 1, b); return [-a / l, 1 / l, -b / l]; }, roof = (x0, x1, z0, z1) => { const q = [slope(x0, z0), slope(x1, z0), slope(x1, z1), slope(x0, z1)]; return o.round && q.every((n) => n[1] > 0.3) ? q : undefined; };
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const p = op(i, j); if (!p) continue;
     const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
     if (p.s) {
-      B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'));
+      B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'), roof(x0, x1, z0, z1));
       for (const [dx, dz] of SIDES) {
         const q = op(i + dx, j + dz); if (q && q.s) continue;
         const a = dx > 0 ? [x1, z0, h(i + 1, j)] : dx < 0 ? [x0, z0, h(i, j)] : dz > 0 ? [x0, z1, h(i, j + 1)] : [x0, z0, h(i, j)];
@@ -113,10 +115,10 @@ export function lay(ops, top, o) {
     }
     if (!head(p, i, j)) continue;
     // the masonry over the opening: its lid, the arch's underside, and its faces where it ends
-    const wide = p.arch.u === 'x' ? x1 - x0 : z1 - z0, K = Math.max(1, Math.min(6, Math.ceil(wide / (p.niche ? 0.14 : p.r[2] - p.r[0] > 6 || p.r[3] - p.r[1] > 6 ? 0.4 : 0.22)))), dk = dark(p);
-    B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'));
+    const wide = p.arch.u === 'x' ? x1 - x0 : z1 - z0, K = Math.max(1, Math.min(o.round ? 12 : 6, Math.ceil(wide / (o.round ? (p.r[2] - p.r[0] > 6 ? 0.25 : 0.05) : p.niche ? 0.14 : p.r[2] - p.r[0] > 6 || p.r[3] - p.r[1] > 6 ? 0.4 : 0.22)))), dk = dark(p);
+    B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'), roof(x0, x1, z0, z1));
     // (a cell as wide as its opening is cut on equal angles, so a small head reads round)
-    const full = wide > (p.arch.u === 'x' ? p.r[2] - p.r[0] : p.r[3] - p.r[1]) - 0.02, KK = full ? Math.max(K, 10) : K, cut = (k) => (full ? (1 - Math.cos(Math.PI * k / KK)) / 2 : k / KK);
+    const full = wide > (p.arch.u === 'x' ? p.r[2] - p.r[0] : p.r[3] - p.r[1]) - 0.02, KK = full ? Math.max(K, o.round ? 22 : 10) : K, cut = (k) => (full ? (1 - Math.cos(Math.PI * k / KK)) / 2 : k / KK);
     for (let k = 0; k < KK; k++) {
       const s = cut(k), t = cut(k + 1);
       const X = p.arch.u === 'x', ua = X ? x0 + (x1 - x0) * s : z0 + (z1 - z0) * s, ub = X ? x0 + (x1 - x0) * t : z0 + (z1 - z0) * t;
@@ -151,7 +153,7 @@ export function lay(ops, top, o) {
 }
 
 // the wall core's colours today: warm buff rubble (f110, b014), greyer where rain runs from the top, browner at the
-// foot, dusty earth on the tops; when complete an even cream gypsum plaster
+// foot, dusty earth on the tops; when complete an even cream gypsum plaster, the roofs earth and straw
 // (coatEdge: the height over the floor where a niche's coat ends and bare rubble begins)
 export const coatEdge = (x, z) => 2.3 + (fbm(x * 1.3 + 4, z * 1.3, 2) - 0.5) * 3;
 const lump = (u, y) => 0.015 + 0.17 * Math.max(0, fbm(u * 1.9 + 3, y * 1.5, 3) - 0.34);
@@ -172,5 +174,5 @@ export function ruinColour(p, n, dark, kind) {
 export function wholeColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.31 + p[2] * 0.23, p[1] * 0.4 + p[2] * 0.17, 3), ao = 1 - Math.max(0, 1 - p[1] / 0.9) * 0.14;
   const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1) * (dark < 1 && Math.abs(n[1]) < 0.5 ? 0.62 + 0.72 * roomAt(p[0], p[2], n[0], n[2]) : 1);
-  return kind === 'top' ? [c * 0.9, c * 0.86, c * 0.78] : dark < 1 ? [c * 1.16, c * 1.08, c * 0.95] : [c, c * 0.97, c * 0.915];
+  return kind === 'top' ? [c * 0.74, c * 0.63, c * 0.48] : dark < 1 ? [c * 1.16, c * 1.08, c * 0.95] : [c, c * 0.97, c * 0.915];
 }

@@ -32,8 +32,8 @@ function lay(B, P, r, ctx) {
       B.box(lo.x, lo.y, lo.z, Math.max(hi.x, lo.x + 0.001), hi.y, Math.max(hi.z, lo.z + 0.001), [0.16, 0.15, 0.13], F.N.x > 0 ? 'px' : F.N.x < 0 ? 'nx' : F.N.z > 0 ? 'pz' : 'nz');
     }
     // over the slab a dark slot, then the flat arch that keeps the weight off it: three wedges (section C-C, b042)
-    const k = COURSES.findIndex(([y0, h]) => y0 < bandTop && y0 + h > bandTop), [y0, h] = COURSES[k], y1 = y0 + h - 0.006, ys = bandTop + (fresh ? 0.03 : 0.07);
-    for (const [a, b] of [[-DOOR.fw + 0.01, -1.22], [-1.21, -0.42], [-0.41, 0.23], [0.24, 1.2], [1.21, DOOR.fw - 0.01]]) B.block(F, a, b, ys, y1, 0.55, -0.01, T(), { rnd: r, shade, rough: fresh ? 0.06 : 0.3, chip: fresh ? 0.01 : 0.35 });
+    const k = COURSES.findIndex(([y0, h]) => y0 < bandTop && y0 + h > bandTop), [y0, h] = COURSES[k], y1 = y0 + h - 0.006, ys = bandTop + (fresh ? 0.03 : 0.12);
+    for (const [a, b] of [[-DOOR.fw + 0.01, -1.22], [-1.21, -0.42], [-0.41, 0.23], [0.24, 1.2], [1.21, DOOR.fw - 0.01]]) B.block(F, a, b, ys, y1, 0.55, -0.01, T(), { rnd: r, shade, rough: fresh ? 0.06 : 0.75, chip: fresh ? 0.01 : 0.6 });
     { const a = at(F, -DOOR.fw, bandTop - 0.02, -0.2), b = at(F, DOOR.fw, ys + 0.02, -0.2), lo = a.clone().min(b), hi = a.clone().max(b); B.box(lo.x, lo.y, lo.z, Math.max(hi.x, lo.x + 0.001), hi.y, Math.max(hi.z, lo.z + 0.001), [0.06, 0.055, 0.05], F.N.x > 0 ? 'px' : F.N.x < 0 ? 'nx' : F.N.z > 0 ? 'pz' : 'nz'); }
     // beside the jambs, under the slab, the part of the course the slab cut away
     const kb = COURSES.findIndex(([c, q]) => c < bandBot && c + q > bandBot + 0.02);

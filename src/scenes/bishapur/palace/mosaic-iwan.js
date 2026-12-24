@@ -5,6 +5,7 @@ import { Group } from 'three';
 import { IWAN, IWAN_270 } from './plan.js';
 import { walls } from './part.js';
 import * as mosaicFloor from './mosaic-floor.js';
+import * as stucco from './iwan-stucco.js';
 
 export const meta = {
   id: 'bishapur/palace-mosaic-iwan', name: { fa: 'ایوان موزاییک', en: 'The mosaic iwan' },
@@ -16,5 +17,5 @@ export const meta = {
 
 export function build(ctx = {}) {
   if (ctx.era !== 'complete') return walls(ctx, IWAN(), 'iwan', 'palace-mosaic-iwan');
-  const G = new Group(); G.name = 'palace-mosaic-iwan'; G.add(walls(ctx, IWAN(true), 'iwan', 'palace-mosaic-iwan-rooms'), walls(ctx, IWAN_270(), 'iwan270', 'palace-mosaic-iwan-hall', { step: 0.5 }), mosaicFloor.build(ctx)); return G;
+  const G = new Group(); G.name = 'palace-mosaic-iwan'; G.add(walls(ctx, IWAN(true), 'iwan', 'palace-mosaic-iwan-rooms'), walls(ctx, IWAN_270(), 'iwan270', 'palace-mosaic-iwan-hall', { step: 0.5, round: true }), mosaicFloor.build(ctx), stucco.build(ctx)); return G;
 }

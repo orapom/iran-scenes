@@ -13,6 +13,7 @@ import { done } from './impostor.js';
 import { broadGeo } from './broadleaf.js';
 import { boulders } from './boulders.js';
 import { SHRUBS } from '../fortress/plan.js';
+import { cragTop, inCrag } from './crag.js';
 import { THREAD, STREAM, PATH_N, ROAD, CAUSEWAY, WEIR, WEIR_Y, ORCHARD, BUND, FOOT_N, FOOT_S, RELIEFS, rockN, rockS, nearest, inPoly, mix } from './plan.js';
 
 export const meta = {
@@ -50,11 +51,11 @@ export function* steps(ctx = {}) {
   }
   if (!whole) T.shrub.push(...SHRUBS);   // on the fortress's hill, each where it really stands
   if (!whole) for (let i = 0; i < 100; i++) for (let j = 0; j < 62; j++) { const u = i * 5.4 - 200, v = j * 5.4 - 170, x = 1120 + u * 0.93 - v * 0.36 + (r() - 0.5) * 0.7, z = -310 + u * 0.36 * 0.6 + v * 0.93 + (r() - 0.5) * 0.7; if (x < 1416 && inPoly(ORCHARD, x, z) && r() < 0.95 && off(ORCHARD.concat([ORCHARD[0]]), x, z) > 2.5) T.orange.push([x, z, 1.35 + r() * 0.5, 2.3 + r() * 0.7]); }
-  for (let i = 0; i < 3600 && T.bush.length < 900; i++) { const N = r() < 0.6, P = N ? FOOT_N : FOOT_S, k = N ? 0.12 + r() * 0.82 : 0.2 + r() * 0.62, [x0, z0, nx, nz] = line(P, k), e = (N ? -1 : 1) * (5 + r() * (N ? 88 : 27)), x = x0 + nx * e, z = z0 + nz * e; if (x > (N ? 700 : 885) && x < 1410) T.bush.push([x, z, 0.3 + r() * r() * 1.0, 0.5 + r() * 0.7]); }
+  for (let i = 0; i < 3600 && T.bush.length < 900; i++) { const N = r() < 0.6, P = N ? FOOT_N : FOOT_S, k = N ? 0.12 + r() * 0.82 : 0.2 + r() * 0.62, [x0, z0, nx, nz] = line(P, k), e = (N ? -1 : 1) * (5 + r() * (N ? 88 : 27)), x = x0 + nx * e, z = z0 + nz * e; if (x > (N ? 700 : 885) && x < 1410) { const w = 0.3 + r() * r() * 1.0; if (inCrag(x, z)) { if (!whole && r() < 0.5) T.shrub.push([x, z, w * 1.1, w * 1.5]); } else T.bush.push([x, z, w, 0.5 + r() * 0.7]); } }
   // a clear spot on the bank to look up the valley from: no crown closer than its own width
   for (const k of Object.keys(T)) T[k] = T[k].filter(([x, z, w = 1]) => Math.hypot(x - 1396, z + 290) > 7 + w && !(x > 1396 && Math.hypot(x - 1396, z + 290) < 26 && Math.abs((x - 1396) * 0.755 + (z + 290) * 0.656) < 4.5));
   const KIND = { orange: { g: [4, 0.55, 0.45, 0.95, 0], k: [0.13, 0.19, 0.065], lift: 0.55 }, bush: { g: [4, 0.8, 0.35, 0.7, 1], k: [0.33, 0.35, 0.17], lift: 0.3 } };
-  const tree = ([x, z, w, h], k, sink = 0) => { const b = 0.8 + r() * 0.4; return [x, groundY(x, z) - sink, z, w, h, ...k.map((v) => v * b)]; }, groves = [];
+  const high = (x, z) => cragTop(x, z) ?? groundY(x, z), tree = ([x, z, w, h], k, sink = 0) => { const b = 0.8 + r() * 0.4; return [x, high(x, z) - sink, z, w, h, ...k.map((v) => v * b)]; }, groves = [];
   groves.push(yield* groveSteps(T.broad.map((q) => tree(q, [0.15, 0.185, 0.075])), { seed: 41, make: broadGeo, stretch: 0.55, name: 'gorge-broadleaf' })); yield; groves.push(yield* groveSteps(T.willow.map((q) => tree(q, r() < 0.6 ? [0.25, 0.3, 0.175] : [0.19, 0.25, 0.105])), { seed: 11, range: 20 })); yield;
   groves.push(yield* groveSteps(T.tamarisk.map((q) => tree([q[0], q[1], q[2], q[2] * 1.5 + 0.3], [0.255, 0.285, 0.18], 0.1)), { seed: 23, range: 26, stretch: 0.78, make: (k) => willowGeo(k, { kind: 2, size: 0.24, twigs: 130, per: 6, stems: 8, low: 1 }), name: 'gorge-tamarisk' })); yield;
   groves.push(yield* groveSteps(T.shrub.map((q) => tree(q, r() < 0.65 ? [0.235, 0.28, 0.18] : [0.19, 0.235, 0.11], 0.1)), { seed: 29, range: 26, stretch: 0.85, make: (k) => willowGeo(k, { size: 0.15, twigs: 190, per: 8, stems: 8, low: 1 }), name: 'gorge-shrubs' })); yield;

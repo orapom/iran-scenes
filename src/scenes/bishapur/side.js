@@ -15,6 +15,7 @@ import { city } from './city.js';
 import { completeCity } from './city/complete.js';
 import { free } from './city/plan.js';
 import { townPlaster } from './city/plaster-material.js';
+import { templeStone } from './temple/stone.js';
 import { flames, lampPicker, uLamp, uLampOn, litByLamps } from './city/lamplight.js';
 import { oilLamps } from './city/oil-lamp.js';
 import { uMove } from './city/animal.js';
@@ -62,7 +63,7 @@ export function* build(ctx, stage) {
   const colStone = stoneMat(stone, '#f3e6d0', { ...(whole ? { scale: 2.7, amp: 0.3, bump: 0.22 } : { scale: 1.1, amp: 0.65 }), roughness: 0.9, vertexColors: true, bounce: true });
   const colBase = ashlarMat(stone, noise, whole ? 0.15 : 1);
   // (the temple's blocks carry their own tones in vertex colours)
-  const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
+  const ashlar = templeStone(stone, noise, whole ? 0.18 : 1);
   // the palace: its face stones, its gypsum (floors, coats, the complete state's walls), the painted stucco
   const palStone = faceStoneMat(stone);
   const floorM = gypsumFloor(stone, ctx.era !== 'complete');

@@ -124,6 +124,7 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | iwan-1-front-270 | mosaic-iwan | complete | day | 560.1, -181.1 | 1.65 | 325 | 2 | 70 | g2-plan3-iwan, b105 |
 | iwan-2-above-270 | mosaic-iwan | complete | day | 552.1, -192.6 | abs 38 | 325 | -89.5 | 50 | g2-plan3-iwan, b105 |
 | iwan-3-inside-270 | mosaic-iwan | complete | day | 559.1, -191.3 | 1.65 | 300 | 4 | 72 | g2-plan3-iwan, b105 |
+| iwan-4-niches-270 | mosaic-iwan | complete | day | 555.6, -190.6 | 1.65 | 62 | 2 | 62 | g2-plan4-mosaics, g2-pl02 |
 | temple-1-court-270 | anahita-temple | complete | day | 481.0, -195.8 | abs 0.8 | 255 | 8 | 65 | b042, b088 |
 | temple-2-outside-270 | anahita-temple | complete | day | 448, -222 | 4 | 137 | 2 | 55 | u-map-59 |
 | temple-3-gable-night | anahita-temple | today | night | 479.2, -191.4 | abs 0.8 | 325 | 20 | 74 |  |

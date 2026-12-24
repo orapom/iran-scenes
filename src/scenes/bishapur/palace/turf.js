@@ -3,7 +3,7 @@
 // fine ground (the same triangles, so nothing floats or pokes through), fading out towards its edges and gone when the
 // eye is far off, so the set view keeps the landscape's colours.
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry, BufferGeometry } from 'three';
-import { PALACE, ANAHITA } from '../site.js';
+import { PALACE, ANAHITA, GRID } from '../site.js';
 import { pathGLSL } from './paths.js';
 import { toWorld } from './plan.js';
 
@@ -43,7 +43,9 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(0.85, 0.98, 1.2), uNight * 0.8);
         // (the fortress's hill and the mountains are buff earth and stone, hardly any green on them: f232, f242)
         float edge = min(min(w.x - ${box[0].toFixed(1)}, ${box[1].toFixed(1)} - w.x), min(w.y - ${box[2].toFixed(1)}, ${box[3].toFixed(1)} - w.y));
-        diffuseColor.a = uK * (1.0 - 0.85 * smoothstep(13.0, 24.0, vW.y)) * smoothstep(0.0, ${fade.toFixed(1)}, edge + (a - 0.5) * ${(fade * 0.85).toFixed(1)});`)
+        diffuseColor.a = uK * (1.0 - 0.85 * smoothstep(13.0, 24.0, vW.y)) * smoothstep(0.0, ${fade.toFixed(1)}, edge + (a - 0.5) * ${(fade * 0.85).toFixed(1)});${trodden ? '' : `
+        { vec2 o = w - vec2(${PALACE.x.toFixed(1)}, ${PALACE.z.toFixed(1)}), l = vec2(${Math.cos(GRID).toFixed(5)} * o.x - ${Math.sin(GRID).toFixed(5)} * o.y, ${Math.sin(GRID).toFixed(5)} * o.x + ${Math.cos(GRID).toFixed(5)} * o.y), p1 = abs(l - vec2(-3.0, 7.0)) - vec2(62.0, 42.0), p2 = abs(l - vec2(-20.0, -46.4)) - vec2(12.0);   // 270: swept earth round the palace and the temple, grass only beyond (what grew or was paved there is not known)
+          diffuseColor.a *= smoothstep(9.0, 20.0, min(length(max(p1, 0.0)), length(max(p2, 0.0))) + (b - 0.5) * 9.0 + (c - 0.5) * 3.0); }`}`)
       // hummocks and tussocks: the light plays on them though the ground's mesh is smooth (b105)
       .replace('#include <normal_fragment_maps>', `{ float hh = tn(vW.xz * 0.23) * 1.5 + tn(vW.xz * 0.8 + 5.0) * 0.4 + tn(vW.xz * 2.7) * 0.09 * (1.0 - smoothstep(20.0, 70.0, length(vViewPosition)));
         vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5); }`);

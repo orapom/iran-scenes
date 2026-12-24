@@ -2,7 +2,7 @@
 // f104, f272, b088), and the kneeling bulls that stand out of the NW and SE walls. Today two broken blocks of them on the NW wall's top, 1.68 m from front to back (u-map-57, 59; b081, f272,
 // b066; from outside b009); complete, four on each of the two walls, face to face, as seen in 1809 and drawn in 1841 (u-map-72) and as the two found in the SE wall's rubble say (1936), over them the beams of an awning
 // as wide as the ledge: the excavator's own view of 1938 (raa12, p. 14). Others roof the whole court with beams; no roof is proved.
-import { Group, Mesh, Matrix4, Vector3, MeshStandardMaterial, BoxGeometry } from 'three';
+import { Group, Mesh, Matrix4, Vector3, MeshStandardMaterial, BoxGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { IN, DOOR, GTOP, WHOLE, BULLS, plan } from './plan.js';
 import { frame, at, defaultStone } from './geom.js';
@@ -26,6 +26,12 @@ export function build(ctx = {}) {
   const fresh = P.complete, faces = innerFaces(P).map((q) => q[0]);
   const doorG = scultaGeometry(fresh ? 'doorWhole' : 'door', { aoMin: 0.7, aoPow: 0.8, tint: fresh ? [1.0, 0.97, 0.9] : [0.95, 0.91, 0.82] });
   for (const F of faces) place(doorG, F, 0, DOOR.y, 0);
+  {   // the frame's joints: its head mitred into the jambs, each jamb of two stones, the slab bedded on the head (b088)
+    const J = [], jw = fresh ? 0.006 : 0.014, W2 = DOOR.w / 2, bar = (u0, v0, u1, v1) => { const l = Math.hypot(u1 - u0, v1 - v0), g = new BoxGeometry(l, jw, 0.012); g.rotateZ(Math.atan2(v1 - v0, u1 - u0)); g.translate((u0 + u1) / 2, (v0 + v1) / 2, 0.031); J.push(g); };
+    for (const s of [-1, 1]) { bar(s * (W2 + 0.09), DOOR.h + 0.09, s * (W2 + 0.43), DOOR.h + 0.42); bar(s * (W2 + 0.1), s > 0 ? 1.42 : 1.9, s * (W2 + 0.44), (s > 0 ? 1.42 : 1.9) + 0.01); }
+    const g = mergeGeometries(J), dark = g.clone(), D = []; dark.deleteAttribute('uv'); dark.setAttribute('color', new Float32BufferAttribute(new Float32Array(dark.attributes.position.count * 3).fill(0.14), 3));
+    for (const F of faces) { const B = new Matrix4().makeBasis(new Vector3().crossVectors(F.V, F.N), F.V, F.N); B.setPosition(at(F, 0, DOOR.y, 0)); D.push(dark.clone().applyMatrix4(B)); } const m = new Mesh(mergeGeometries(D), mat); m.name = 'temple-door-joints'; m.userData.noCollide = true; G.add(m);
+  }
   if (fresh) {
     const bull = scultaGeometry('bullWhole', { aoMin: 0.45, aoPow: 1.2, tint: [0.98, 0.95, 0.88] });
     for (const F of [faces[2], faces[3]]) for (const u of BULLS) place(bull, F, u, GTOP, 0);

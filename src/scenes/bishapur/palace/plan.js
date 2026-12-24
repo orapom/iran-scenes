@@ -108,11 +108,13 @@ export const NROOMS = () => {
 // wall without openings on the line of today's passage (18.1 m deep, 14.2 m between the pilasters, 14.8 to 15 in the niches), open to the SE between two stepped jambs 10.5 m apart. Assumed: the seventh niche, the
 // vault (an iwan by its plan, "l'arc de la voûte"; its height is not known), the two halls beside it (the excavator thinks them likely)
 export const HALL270 = { x0: 32.85, x1: 47.05, z0: -10.5, z1: 6.94, sp: 5.2, rise: 6.9, open: [34.45, 45.0], front: 8.93, step: 0.2,
-  niches: [[-8.62, -7.92], [-6.26, -5.56], [-3.9, -3.2], [-1.55, -0.84], [0.42, 1.95], [3.15, 3.78], [5.24, 5.86]] };
+  niches: [[-8.62, -7.92], [-6.26, -5.56], [-3.9, -3.2], [-1.55, -0.84], [0.42, 1.95], [3.15, 3.78], [5.24, 5.86]],
+  back: [[34.05, 34.75], [36.45, 37.15], [39.2, 40.7], [42.75, 43.45], [45.15, 45.85]] };   // (the back wall's, assumed: in the measures and the rhythm of the sides)
 export const IWAN_270 = () => {
   const h = HALL270, d = h.step, a = (sp, r) => arch('z', sp, r), ops = [W(30.8, -12.6, 48.95, h.front), V(h.x0, h.z0, h.x1, h.z1, { arch: arch('x', h.sp, h.rise), dark: 0.62 }),
     V(h.open[0] - d, h.z1, h.open[1] + d, h.z1 + 0.25, { arch: arch('x', h.sp, 5.6), dark: 0.7 }), V(h.open[0], h.z1 + 0.25, h.open[1], h.front, { arch: arch('x', h.sp, 5.3), dark: 0.8 })];
   for (const [z0, z1] of h.niches) for (const [x, s] of [[h.x0, -1], [h.x1, 1]]) { const r = (p, q, u, v) => [Math.min(x + s * p, x + s * q), u, Math.max(x + s * p, x + s * q), v], w = (z1 - z0) / 2; ops.push(V(...r(0, d, z0 - 0.23, z1 + 0.23), { arch: a(3.1, Math.min(0.62, w + 0.23)), dark: 0.55 }), V(...r(d, 2 * d, z0, z1), { arch: a(3.0, Math.min(0.5, w)), dark: 0.46 })); }
+  for (const [x0, x1] of h.back) { const w = (x1 - x0) / 2; ops.push(V(x0 - 0.23, h.z0 - d, x1 + 0.23, h.z0, { arch: arch('x', 3.1, Math.min(0.62, w + 0.23)), dark: 0.55 }), V(x0, h.z0 - 2 * d, x1, h.z0 - d, { arch: arch('x', 3.0, Math.min(0.5, w)), dark: 0.46 })); }
   return ops;
 };
 // its roof: the vault's back, between a level front and the walls' tops (assumed with it)

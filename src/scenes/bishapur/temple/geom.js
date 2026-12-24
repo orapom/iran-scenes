@@ -16,8 +16,8 @@ export const GREY = [0.66, 0.65, 0.62];
 export function tone(r, fresh = false) {
   const q = r(); let c;
   if (fresh) { c = q < 0.6 ? [0.95, 0.91, 0.83] : q < 0.9 ? [0.93, 0.9, 0.84] : [0.95, 0.88, 0.76]; const b = 0.95 + r() * 0.07; return [c[0] * b, c[1] * b, c[2] * b]; }
-  if (q < 0.42) c = [0.93, 0.9, 0.83]; else if (q < 0.72) c = [0.88, 0.87, 0.84]; else if (q < 0.78) c = [0.93, 0.85, 0.72];
-  else if (q < 0.86) c = [0.97, 0.95, 0.9]; else if (q < 0.95) c = [0.76, 0.75, 0.72]; else c = [0.66, 0.64, 0.6];
+  if (q < 0.42) c = [0.93, 0.9, 0.83]; else if (q < 0.72) c = [0.88, 0.87, 0.84]; else if (q < 0.79) c = [0.95, 0.84, 0.66]; else if (q < 0.87) c = [0.95, 0.82, 0.75];   // (ochre and pink ones here and there: b088)
+  else if (q < 0.91) c = [0.97, 0.95, 0.9]; else if (q < 0.95) c = [0.76, 0.75, 0.72]; else c = [0.66, 0.64, 0.6];
   // (pass 5: wider spread, b081; and a third less saturated: in b009 and f203 the weathered faces a cool cream-grey,
   // not sand)
   const b = 0.86 + r() * 0.2, l = (c[0] + c[1] + c[2]) / 3; c = mix(c, [l * 1.01, l, l * 0.97], 0.33);
@@ -75,7 +75,7 @@ export function makeBuf() {
     for (const [ids, ra, rb, sd] of edges) {
       const m = ids.length - 1, rn = sd.clone().addScaledVector(F.N, 0.25).normalize();
       const rp = ids.map((_, k) => new Vector3().lerpVectors(RC[ra], RC[rb], k / m));
-      const rc = rp.map((p) => sh(p, 0.86));
+      const rc = rp.map((p) => sh(p, 0.58));
       for (let k = 0; k < m; k++) quad(G[ids[k]], G[ids[k + 1]], rp[k + 1], rp[k], fc[ids[k]], fc[ids[k + 1]], rc[k + 1], rc[k], dirOf(F, 0, 0, 1).add(sd), GN[ids[k]], GN[ids[k + 1]], rn, rn);
     }
     if (o.sides !== false) {
@@ -130,7 +130,7 @@ export function makeBuf() {
           // a block whose face has spalled off: set back 5-15 cm, rough and darker (f272, b088)
           const lost = !fresh && o.lost && y0 > (o.base ?? 0) + 1.5 && r() < o.lost * (0.4 + hi);
           if (lost) { pr = -0.05 - r() * 0.1; c0 = mix(c0, [0.66, 0.64, 0.6], 0.2); }
-          const bo = { rnd: r, shade: o.shade, chip: fresh ? 0.01 : lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, ends: o.cornered, rough: lost ? 0.9 : rough, vgrad: o.vgrad, ch: fresh ? 0.012 : undefined };
+          const bo = { rnd: r, shade: o.shade, chip: fresh ? 0.01 : lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, ends: o.cornered, rough: lost ? 0.9 : rough, vgrad: o.vgrad, ch: fresh ? 0.012 : (o.ch ?? 0.011) + 0.016 * hi };
           // higher up the blocks sit out of line and some courses are made of two lower rows of small blocks, so the
           // course lines break (f272, f340, b042)
           const va = y0 + jv + r() * 0.03 * hi, vb = y1 - jv - r() * 0.05 * hi; pr += (r() - 0.5) * 0.045 * hi;

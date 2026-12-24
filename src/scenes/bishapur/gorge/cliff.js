@@ -3,11 +3,12 @@
 // a jutting plinth at the foot; the great chimney between reliefs V and VI; the scar of the water channel that ran along the
 // N cliff until the 1970s (today only). Where a relief hangs the rock is dressed back and left open: panel.js fits in there.
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group } from 'three';
-import { groundY, fbm } from '../site.js';
+import { groundY } from '../site.js';
 import { build as rockMat } from './cliff-material.js';
 import { n3, f3, h3, chunk } from './rock-form.js';
 import { faceMap } from './face-map.js';
-import { inHill, bedAt } from '../fortress/plan.js';
+import { inHill } from '../fortress/plan.js';
+import { steps as crag, X0 as CX0, X1 as CX1 } from './crag.js';
 import { FOOT_N, FOOT_S, RELIEFS, CHANNEL, along, hollowAt, floorY, sm, mix, sat } from './plan.js';
 
 export const meta = {
@@ -75,10 +76,9 @@ export function* steps(ctx = {}) {
           const e = (j - NW) / NS, d = 3.3 + (side > 0 ? 11 : 27) * Math.pow(e, 1.25); x = px - nx * d; z = pz - nz * d; const field = groundY(x, z);
           const bed = field - 0.28 * x * side, lay = bed / 3.1 + (f3(x * 0.06, field * 0.06, z * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
           const r = (f3(x * 0.14, field * 0.14, z * 0.14, 3) - 0.5) * 4.2 + (f3(x * 0.6, field * 0.6, z * 0.6, 2) - 0.5) * 1.3 + (fl < 0.8 ? fl / 0.8 : (1 - fl) / 0.2) * 1.5 - 0.7, prev = (o - 1) * 3 + 1;
-          // on the fortress's hill the beds stand out as hard ledges, hollow underneath (q03)
-          const hill = side < 0 && inHill(x, z) ? sm(882, 900, x) * sm(1004, 985, x) : 0; let shade = 1; if (hill > 0) { const [, f, w] = bedAt(x, field, z, fbm), under = sm(0.08, 0.2, f) * sm(0.46, 0.34, f), k = hill * w * (2.1 * sm(0.4, 0.55, f) * sm(1.0, 0.86, f) - 1.0 * under * sm(0.7, 0.5, e)) * sm(0, 0.1, e) * sm(0.86, 0.7, e); x += nx * k; z += nz * k; shade = 1 - 0.55 * under * w * hill; }
+          const hill = side < 0 && inHill(x, z) ? sm(882, 900, x) * sm(1004, 985, x) : 0;   // (the fortress's hill: crag.js)
           y = field + (hill > 0.5 ? Math.max(0.12, r * 0.4 + 0.35) : r * mix(1, 0.4, hill) * sm(1.02, 0.8, e) * sm(0, 0.12, e) + 0.35) - 3 * sm(hill > 0.5 ? 0.84 : 0.9, 1, e); y = mix(Math.max(y, pos[(i * NR + NW) * 3 + 1] - 0.3), y, sm(0.05, 0.3, e)); if (e < 0.8) y = Math.max(y, pos[prev] - 0.35);
-          ao = sat(0.86 + r * 0.07) * shade; A[1][o] = bed;
+          ao = sat(0.86 + r * 0.07); A[1][o] = bed;
           if (side > 0) { const yb = Math.max(field, BP[prev] + 0.02); BP.set([x, yb, z], o * 3); const k = relief.height(s, yb, 0.4) - 6 * sm(0.72, 1, e); x += nx * k * 0.92; z += nz * k * 0.92; y = yb + k * 0.38; ao = 1; A[1][o] = yb; }
         }
         y -= 3.2 * (1 - Math.min(side > 0 ? sm(x0, x0 + 12, px) : sm(879, 881.5, px), sm(1419, 1408, px))) * sat((y - base) / 2);   // at its two ends the sheet sinks into the ground
@@ -89,6 +89,7 @@ export function* steps(ctx = {}) {
     // the faces, but for the openings the panels fill
     const hole = panels.map((p, q) => ({ p, c0: cols.indexOf(p.a), c1: cols.indexOf(p.b), r0: rowOf[q][0], r1: rowOf[q][1] })), idx = [];
     for (let i = 0; i < nc - 1; i++) for (let j = 0; j < NR - 1; j++) {
+      if (side < 0 && j >= NW && at(cols[i])[0] > CX0 + 7 && at(cols[i])[0] < CX1 - 7) continue;   // (there the crag goes on up)
       if (hole.some((h) => i >= h.c0 && i < h.c1 && j >= h.r0 && j < h.r1)) continue; const a = i * NR + j, b = a + NR; side > 0 ? idx.push(a, b, a + 1, a + 1, b, b + 1) : idx.push(a, a + 1, b, b, a + 1, b + 1);
     }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); ['aS', 'aB', 'aK', 'aO'].forEach((k, i) => g.setAttribute(k, new Float32BufferAttribute(A[i], 1)));
@@ -103,6 +104,7 @@ export function* steps(ctx = {}) {
       for (let i = h.c0; i <= h.c1; i++) { rim.bottom.push(pt(i, h.r0)); rim.top.push(pt(i, h.r1)); } for (let j = h.r0; j <= h.r1; j++) { rim.west.push(pt(h.c0, j)); rim.east.push(pt(h.c1, j)); }
       G.userData.open[h.p.r.id] = { ...h.p, rim };
     }
+    if (side < 0) { const rim = []; for (let i = 0; i < nc; i++) { const f = at(cols[i]), o = (i * NR + NW) * 3; if (f[0] > CX0 && f[0] < CX1) rim.push({ s: cols[i], p: [pos[o], pos[o + 1], pos[o + 2]], foot: [f[0], f[1]] }); } G.add(yield* crag({ rock: mats }, rim)); }   // over the wall by the road: the river face of the fortress's hill
     yield;
   }
   return G;

@@ -440,6 +440,7 @@ Levels from the drawing's zero, about the ground outside.
 
 What stands today is partly new: the temple was taken down in part and rebuilt in 1975-76, repaired again 1980-91 (Athar article).
 
+- **Basin and jar** (second report, 1938, in pp. 12-19, A): near the W corner, on the level of the town, of well-fitted squared stone, filled by a pipe of baked clay ending in a channel cut in slabs; at its N corner the remains of a very large jar of red clay. Not given: size and exact place. In the scene 3.6 x 3.0 m outside, jar 1.5 m high (D). The report's plate X, 1 has not been seen; today the basin is not shown, because no photo shows whether it is still there.
 - **Heights in the scene:** the court's floor is 7.03 m under the palace's ground (stair's head +0.53, floor -6.50); the temple stands 20.0 m SW and 46.4 m NW of the hall's centre (u-map-50).
 - **The window of 1809 and 1841:** the drawing of 1841 (u-map-72) has its flat arch exactly over the door's axis, where section C-C draws the wedges over the door's slab; it is probably the door's head above the rubble (C). No window is built.
 - **Bulls:** in 1841 three stood about 2 m apart; with the two stumps of today that gives places at -3.1, -1.1, 0.95 and 3.0 m from the middle (C).
@@ -468,6 +469,9 @@ What stands today is partly new: the temple was taken down in part and rebuilt i
 - **Underground room** beside the iwan: 22 steps, 1 m wide, down 5 m; 2 x 2 m, four niches 0.65 m deep, small dome on squinches (g2-plan3, g2-pl04). Date not known.
 - **Mosaic court:** half-columns along the walls 3.53-3.70 m apart, mosaic border 0.60 m wide.
 
+- **Its decoration, what is known** (report II, pp. 22-24, 145, 149, 178, A): plaster stood some 10 cm high round some panels; of the wall's ornament no piece was found, and the excavator takes carved stucco for likelier than painting, because niches and pilasters leave no room for pictures. The middle of the floor had no mosaic bed; slabs of polished black stone lay there, "perhaps even of different colours", probably in a geometric pattern. The use: banquets. The carved stuccoes found in the iwan (pl. XXI, XXII) are late Sasanian or early Islamic, so they are not used.
+- **Its decoration in the scene** (corrections pass 2, D): Greek key, scrolls and the cavetto are those reported from the cruciform hall under the same king (p. 178), in the reported red, blue, yellow and black (chapter on the mosaics); where they sit, the five niches of the back wall, the floor's squares and lozenges and the lamps are ours.
+- **Why the back wall is closed:** p. 23: the wall with five openings "must not have existed in the first building"; the mosaic runs on under it and is cut by it. Plan III and today's ruin show the later state.
 - **Iwan of 270 as built** (g2-plan4, B): pilasters 14.2 m apart, niches 0.4 m deep in two steps, six on each side as drawn and a seventh assumed; back wall on the line of the later passage's outer wall; front opening 10.55 m. Vault 12.1 m high: D.
 
 ### The building of eight piers N of the rampart is an arch (u-map-60)
@@ -498,6 +502,7 @@ Built after it on 24 Dec 2026 (`fortress/plan.js`, `fortress/survey.js`). It rep
 - **Kept from P1 though the survey does not draw it:** the tower on the second terrace's edge, two blocks on the first wall to the river, low walls on the cliff's rim (the survey has only the cliff), five house outlines. Thirteen of P1's house outlines were left out: they fall on the survey's terrace walls or on the citadel's wings.
 - **Vault mouths:** set into the terrace walls and the citadel's NW wing, in rows as in q01 and f248; which stretch each belongs to is ours (D).
 - **In 270** the terrace walls run unbroken with a parapet, and no gate or stair is shown: where one went in is not known. All heights then are assumed (D).
+- **The river face** (corrections pass 2, `gorge/crag.js`): beds some 11 degrees down to the W, 1.4-9 m thick, hollow at the foot, broken by joints (q03, p1-fig8, C); the hill's height behind the rock is the survey's, smoothed over some 8 m; which bed is where, D.
 - **At the S foot** (z over -120) the survey's ground is some 10 m higher than the 30 m data; the scene goes over from one to the other there, so the lower end of the S wall lies too low.
 
 The long lines down the NW slope are marked "affleurements rocheux", natural rock. The survey laid on the satellite picture by nine landmarks fits only to 3-9 m (24 Dec 2026), so its walls need placing one by one.

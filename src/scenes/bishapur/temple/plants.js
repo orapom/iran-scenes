@@ -50,13 +50,11 @@ export function build(ctx = {}) {
     if (top < 8.5 || Math.abs(u) < 1.6 && y < DOOR.y + DOOR.top + 0.5) continue;
     const nx = side === 0 ? -1 : side === 1 ? 1 : 0, nz = side === 2 ? -1 : side === 3 ? 1 : 0;
     const x0 = side === 0 ? IN : side === 1 ? -IN : u, z0 = side < 2 ? u : side === 2 ? IN : -IN;
-    const R = 0.16 + r() * 0.2, drop = 0.12 + r() * 0.35, n = Math.round(260 + R * 700);   // (compact cushions rooted in a joint: b042)
-    const base = r() < 0.5 ? [0.15, 0.26, 0.08] : [0.2, 0.31, 0.11];
-    for (let j = 0; j < n; j++) {
-      const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * R, out = (0.05 + r() * 0.75) * R * (1 - rr / R * 0.5);
-      const along = Math.cos(a) * rr * 1.3, up = Math.sin(a) * rr * 0.8 - Math.pow(r(), 1.5) * drop;
-      const x = x0 + nx * out + (nz !== 0 ? along : 0), z = z0 + nz * out + (nx !== 0 ? along : 0);
-      leaf(x, y + up, z, 0.035 + r() * 0.03, r() < 0.12 ? [0.38, 0.44, 0.25] : base, nx, nz);
+    // stems out of one joint, bending over and hanging down the face, small round leaves along them (b042: longer than wide, ragged below)
+    const size = 0.45 + r() * r() * 0.9, stems = 7 + Math.floor(r() * 9), base = r() < 0.5 ? [0.13, 0.2, 0.075] : [0.18, 0.255, 0.1];
+    for (let j = 0; j < stems; j++) {
+      const spread = (r() - 0.5) * 0.75 * size, out = (0.06 + r() * 0.2) * size, len = size * (0.35 + r() * 0.75), n = Math.round(26 + len * 70), rise = r() * 0.12 * size;
+      for (let k = 0; k < n; k++) { const t = Math.pow((k + r()) / n, 0.8), o = 0.02 + out * Math.sin(Math.min(1, t * 1.6) * Math.PI * 0.62) + (r() - 0.5) * 0.05, al = spread * Math.sqrt(t) + (r() - 0.5) * 0.09, up = rise * Math.sin(t * 3.1) - len * t * t; leaf(x0 + nx * Math.max(0.02, o) + (nz !== 0 ? al : 0), y + up, z0 + nz * Math.max(0.02, o) + (nx !== 0 ? al : 0), 0.017 + r() * 0.017, r() < 0.1 ? [0.36, 0.4, 0.22] : t > 0.8 ? base.map((v) => v * 1.25) : base, nx, nz); }
     }
   }
   // the green strip at the outer walls' foot: in ragged clumps, thick in places, gaps between (b009, b044; pass 5:

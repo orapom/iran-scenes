@@ -6,6 +6,7 @@ import { groundY, fbm, bedCoord } from '../site.js';
 import { groundLook } from '../landscape.js';
 import { inHill } from '../fortress/plan.js';
 import { rockN, rockS, floorY, sm, mix } from './plan.js';
+import { inCrag } from './crag.js';
 
 export const meta = {
   id: 'bishapur/gorge-ground', name: { fa: 'زمین تنگ چوگان', en: 'Tang-e Chogan: the ground' },
@@ -31,6 +32,7 @@ function* sheet(ctx, { B, S: STEP, pad }) {
     const x = X0 + i * STEP, z = Z0 + j * STEP; let y = groundY(x, z);
     // under the cliffs' own sheets the ground keeps out of sight; at the edge it dips under the coarse land
     const dn = rockN(x, z).d, d = Math.max(dn, rockS(x, z).d), k = (dn === d ? sm(796, 810, x) : sm(880, 894, x)) * sm(1416, 1404, x), fl = floorY(x) - (z > -210 && x < 1090 ? 1.5 : 0); if (d > -0.75 && k > 0) y = mix(y, d < 0.3 ? Math.min(y, fl + 0.05) : d < 2.7 ? Math.min(y, fl - 0.35) : d < (d === dn ? 34 : inHill(x, z) ? 20.5 : 13) ? Math.min(y, fl - 3) : d === dn || !inHill(x, z) ? y - 9 * sm(33, 26, d) : mix(Math.min(y, fl - 3), y, sm(20.5, 23, d)), k);
+    if (pad && inCrag(x, z)) y -= 7;   // under the crag's own rock
     H[j * nx + i] = covers(x, z, 6) ? y : y - 2.5 * (covers(x, z, 1) ? 0.15 : 1);
   } yield* slice(); }
   // on the fine sheet's rim every other point lies on the coarse one's straight line

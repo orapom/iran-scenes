@@ -42,10 +42,12 @@ export function build(ctx = {}) {
     }
     let c = [0.68, 0.62, 0.54].map((v) => v * (0.8 + g * 0.4)); if (kind === 'grass') return mix(c, [0.25, 0.33, 0.08], sm(0.34, 0.5, f) * 0.92); if (kind === 'court') c = mix(c, [0.28, 0.33, 0.13], sm(0.47, 0.62, f) * 0.65); return c;
   };
+  // (270: the room NE of the iwan has an earth floor too; today turf lies there)
+  const FL = complete ? [...FLOORS, [49.4, -11, 53.9, -5.5, 'earth']] : FLOORS;
   // one grid over all of them, the first kind that covers a cell wins
-  const xs = [...new Set(FLOORS.flatMap((r) => [r[0], r[2]]))].sort((a, b) => a - b), zs = [...new Set(FLOORS.flatMap((r) => [r[1], r[3]]))].sort((a, b) => a - b);
+  const xs = [...new Set(FL.flatMap((r) => [r[0], r[2]]))].sort((a, b) => a - b), zs = [...new Set(FL.flatMap((r) => [r[1], r[3]]))].sort((a, b) => a - b);
   for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
-    const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2, F = FLOORS.find((r) => cx > r[0] && cx < r[2] && cz > r[1] && cz < r[3]); if (!F || xs[i + 1] - xs[i] < 1e-3 || zs[j + 1] - zs[j] < 1e-3) continue;
+    const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2, F = FL.find((r) => cx > r[0] && cx < r[2] && cz > r[1] && cz < r[3]); if (!F || xs[i + 1] - xs[i] < 1e-3 || zs[j + 1] - zs[j] < 1e-3) continue;
     const open = F[4] === 'court' || F[4] === 'grass', c = cols(F[4], open ? 0.95 : 0.55), w = xs[i + 1] - xs[i], d = zs[j + 1] - zs[j], q = complete ? 0.9 : 0.6, nx = Math.ceil(w / q), nz = Math.ceil(d / q), y = (x, z) => (complete ? 0 : F[4] === 'plaster' ? (fbm(x * 0.5, z * 0.5, 2) - 0.5) * 0.05 : (fbm(x * 0.6, z * 0.6, 2) - 0.5) * 0.1 - 0.02);
     for (let b = 0; b < nz; b++) for (let a = 0; a < nx; a++) {
       const x0 = xs[i] + w * a / nx, x1 = xs[i] + w * (a + 1) / nx, z0 = zs[j] + d * b / nz, z1 = zs[j] + d * (b + 1) / nz;
