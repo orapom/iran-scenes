@@ -1,5 +1,11 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 204, 33 up.
+- The scene opens on 22 December at 13:25, when the real sun stands just there: the opening picture, its colours and the tower's shadow on the wall are the same. The drawn sun and the sky were not touched.
+- Baked and left: the floodlights' pools.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: build step 25
 - Changed: site map with heights and the town as built, two new places; the records brought up to date
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

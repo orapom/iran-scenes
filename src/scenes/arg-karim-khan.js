@@ -47,6 +47,7 @@ import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
 import { partHooks } from '../lib/part.js';
 import { viewCull } from './arg-karim-khan/view-cull.js';
+import { sunLight } from '../lib/sun-light.js';
 
 const views={
   // Eye height 1.7 m, looking ~28° off the tower's lean (toward -x) so its
@@ -65,6 +66,7 @@ export default {
   id:'arg-karim-khan',
   sitemap:()=>import('./arg-karim-khan/sitemap.js'),
   label:{province:'فارس',city:'شیراز',place:'ارگ کریم‌خان'},
+  sky:{date:'2026-12-22',time:'13:25'},   // it opens on the hour it was composed for: the winter sun in the south-south-west, 33 degrees up
   build(ctx) {
     const {scene,renderer,lights:{key,back,hemi}}=ctx;
     const params=new URLSearchParams(location.search), requested=params.get('view');
@@ -111,10 +113,9 @@ export default {
     scene.fog.near=90; scene.fog.far=530;
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=PCFShadowMap;
     renderer.shadowMap.autoUpdate=false; renderer.shadowMap.needsUpdate=true;
-    key.position.set(-145,97,42); key.castShadow=true;
-    key.shadow.mapSize.set(4096,4096);
-    Object.assign(key.shadow.camera,{left:-92,right:92,bottom:-83,top:83,near:5,far:294});
-    key.shadow.camera.updateProjectionMatrix(); key.shadow.bias=-.00012; key.shadow.normalBias=.046;
+    // the real sun, by night the moon (src/lib/sun-light.js)
+    key.shadow.mapSize.set(4096,4096); key.shadow.normalBias=.046; scene.add(key.target);
+    const light=sunLight(ctx,key,{north:309.74,box:[[-62,-2,-66],[62,17,72]],dir:new Vector3(-145,97,42),bias:.035});
     const hooks=partHooks(root);
     // Only what can be seen is drawn (after the hooks are collected; the people walk and the display hides itself).
     if(!params.has('nocull')) { const out=['People on the square','Town streets','Town buildings','Town lamps','Lantern posts'].map(k=>root.getObjectByName(k)); scene.userData.cull=viewCull(scene,renderer,root,{keep:[...out,root.getObjectByName('Wax-figure scene')],outside:out,
@@ -140,11 +141,12 @@ export default {
         if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.9,7.6,60.8);
         if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },
-      applyColors(col,n){
+      applyColors(col,n,sky){
+        light.follow(sky,n);
         night.value=n; hooks.applyColors(col,n);
         key.color.set(0xfff6e9).lerp(cold,n);
-        key.intensity=3.49-3.2*n; back.intensity=.24-.14*n;
-        hemi.intensity=1.5-1.16*n;
+        key.intensity=(3.49-3.2*n)*light.k; back.intensity=.24-.14*n;
+        hemi.intensity=(1.5-1.16*n)*light.open;
         hemi.groundColor.set(0xe8d6bd).lerp(cold,n);
         M.sash.emissiveIntensity=.78-.57*n;
         M.sky.emissiveIntensity=1.55-1.3*n;
