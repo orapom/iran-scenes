@@ -35,6 +35,7 @@ export function readSources(text) {
     const c = cells(l);
     if (c.every((x) => /^:?-+:?$/.test(x))) continue;
     if (!head) { head = c.map((x) => x.toLowerCase()); if (!/^(#|file|source|image|what|url|page|author|title|name|where|data|book|text|photo|plan)/.test(head[0])) head = [...head]; continue; }
+    if (c.length > 2 && /^(?:link \d{4}-\d\d-\d\d.*|file: .+|own)$/.test(c.at(-1))) c.pop();   // "Kept", link or file: for us, not for visitors
     const at = (re) => { const i = head.findIndex((h) => re.test(h)); return i < 0 ? '' : c[i] || ''; };
     if (/^(file|image)/.test(head[0])) {
       const page = urlsIn(at(/page/))[0] || urlsIn(at(/image url/))[0] || urlsIn(c.join(' '))[0];

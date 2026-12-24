@@ -4,349 +4,349 @@ One row per reference image, written when the image is saved (never afterwards f
 The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs <id>` downloads them again from the
 image URL column. Elevation data, plans and published reconstructions are listed under "Other sources".
 
-| File | Page URL | Image URL | Author / licence | What it shows | Date found |
-|---|---|---|---|---|---|
-| fl/10359672564_61c4b91924.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11350131516_2e2197bee7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11350471083_7b143471b8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11351132305_da5fc351bb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11351137484_87892f5f27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11363327255_04f6c28807.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11363639573_76f3463cf4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/11637900043_866d6859eb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/12464022863_603b1d702a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/12861802685_36a058a04e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/12862276644_c804c2da40.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/12862282394_071a7c7aba.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/12862290854_a0588b0d6a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13238781865_df57af1a1b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13238926963_d2bc0b5c01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13361970835_4926d735ce.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13362417075_518e1b94d4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13363875305_2391ebddcd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13363901644_7e210bc646.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13364406024_c10d456867.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13645824585_53c2a0a5ca.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13645838515_32616a64a7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/13685193305_c675e335d4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14146719073_d932ec0e05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14314528871_c0a0755a5c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14316057802_1cb0afac6e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14435032125_2b98a1aec5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14550094376_ddac7bdbcd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14562042168_300927498a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14609151044_914c387cfa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14813957689_210a883706.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814020339_0932d8bfd8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814204487_f267d561f5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814221740_287ce06ed4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814270187_3fb089c13d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814300219_ffefb090c2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814309328_00fe764568.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814372817_84ac9343aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814377247_2178a4cb80.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814418207_9529d0f1f5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814459790_9711ce98a2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814470877_8efcdd3802.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814499368_804ed7b7ee.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14814508118_c2584d5c72.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14977821646_de0c7684c4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14977938656_146fc1d475.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14997771421_a6d442cb9e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14997957451_15ab0d03fe.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/14998013031_bb503a391e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/15000719805_2069236b30.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/15001088325_22e3a073c6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/15583762336_e8eec41bab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16030346049_f17d753b7e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16168965014_8706e5a2bc.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16176985614_47b7581842.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16186006064_23445256cf.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16192208654_f45376dc67.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16196355413_037032f50f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16607957218_aa3e12bc49.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16620779478_fe1168cff2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16620983730_c223c727a7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16807238071_35efb181b5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16808338135_a2fb61f0d0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16813457291_590f0cc545.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16813459602_79f8124ca0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16816277805_38f87fd09f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/16972070807_e4bb9dd9cf.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/17222853225_2bfdd4b10a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/173535208_0b6243c65d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/174155835_aa99e525d5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/18674473725_8f94592b3d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/187673423_6186e1eb15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/19181035911_6d6292e9e4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/20482043858_8964c5ded5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2130562577_821cdd58c1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2163079235_66463cc836.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2175176273_fe31a3568a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2175179669_b6fe3e2bb2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/21793558273_e64bf8e37a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180360833_f3c9c24405.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180368767_cce34ee687.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180370139_b4c7410535.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180377045_63ecd027de.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180379655_e484743d2b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180385111_8be316bf81.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180389409_4b1d138b0b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180391323_2a94808f1e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180394683_f6a4c8ab1b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180397995_53d08164a4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2180402737_6a1f963bfb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181146088_d70f12a047.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181151986_4c9229fa64.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181153452_1194d7deea.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181154652_e667f924b8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181169820_3535cf3583.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181175644_b8ca6782c1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181187772_8c3eeeccd0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2181194708_d4fd4b2924.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22248488524_5772f61a37.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22408918990_f6c6d22825.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22452928858_bc0cff2938.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22479063519_45fefc07a1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22857786932_96904a479c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/22882398011_cfe832738a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2334123388_41963e34be.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2422036242_3f21550128.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2503926862_1e75d196cc.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2569843359_a70f8229f8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2595313694_1f83b7e726.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2597991009_42526f1b33.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2597993985_ab99cf173d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26166636451_8c8096b758.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283048264_09de62a7b7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283049594_443a497d54.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283051244_2d85806a0c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283053414_8f4b477e5f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283057114_72c7ffb944.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283057754_175e196efe.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26283061204_bf3a84ed2b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26284295443_22f1777e6f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2651199178_9de4b8a173.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26615784190_37ae298b16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26615787710_3a497ab8fb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795108362_67aabc7aaf.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795109262_0555760c12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795110582_155784e334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795111952_bfaa048ede.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795113402_a6e1642bd9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795113832_f0d340a0a4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795116282_744df923cd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795116712_7069b6393e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795118752_b5aa977194.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795119492_379e3f4ae1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26795120612_fbc687ca30.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26854958266_6cb58018d7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26854960436_1c21f14d5f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/26854963146_3c51c59562.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/27104966362_c830c725c5.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/27167449816_350aa234f9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2748650461_f6d2e5430e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2748651151_a0fd226277.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2748658363_8e30c476a1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2748659039_d3bcb12bea.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2749492492_74ba3e6c70.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2749495172_74cd3351ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2784540648_f833b12bf6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2794960899_97799561a7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2820956599_8f04331c63.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2841746697_6c9d25b197.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2842584032_9043f19b37.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2864538793_a46afd6f27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/28654166702_ab383c29b1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/28688296682_4553007950.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/28688297042_a6588384e2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2914849392_e289373779.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2951589971_0dcf1454cf.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2977602216_05a8a576ea.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29845141512_c020fc237e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2985017630_8b6c18ff1a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2991986925_cda688c084.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29924913246_e59be98025.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2992794856_c596413b73.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29958902345_2a59c1ccc6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29958903405_e83e40091e.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29958904485_ef702e7468.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/29981265241_b7297ffbdb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/2999529976_3b8f48be2d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3028875233_5a3431e334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3040597087_e5905497f8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3040598471_3a772f91da.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3040599077_057a01a4e6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3040599627_d1aa85c744.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041437050_9dd056118c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041437280_0829ee407c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041437700_e191236dee.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041437986_af7ef743d8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041438420_6cb05f96d4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041439678_e203a9c936.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3041440186_6d1ea4708f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3062925655_db3b651ec7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/30803566662_4ab98a5ff3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/30830164663_354e9a9ebb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/30830169773_eaa90583bb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/30830173223_18ca99484a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/30919607985_9b5709d4aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/31214604117_66b37bcfbd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/31267841840_3ddb707910.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3337156869_11cbdcf2cd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3395468508_03fc7d1fa8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3398442723_d6c14bbf3d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/34341335615_ec8232e95d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/34348800082_126ee2e358.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503367709_9cefc04d34.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503446783_ebfb7309e2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503734579_019d00f8c7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503822495_0f1bb6d23b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503823531_d4b859d47d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3503930173_2d5e076a11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504168338_dcc828bd3c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504171928_4b1cb28f23.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504172146_5a3c208108.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504172370_85f3e16519.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504172570_5f7a26993b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504179498_b6f67570cb.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3504769496_e7450fe736.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578605763_8f239d5bf6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578608171_f649171a28.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578611505_96deb227a4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578612245_00c6404f27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578613801_dd2484fd18.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578614567_82fb2f80e3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578615329_2d5f1449bc.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578620043_a302677aee.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3578620849_bc7a511cca.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579414576_df9dc7626f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579417048_3c434eb50a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579418426_730e7315b2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579427180_b733376a68.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579430438_e54230b27c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579432086_337c80e502.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3579435318_cb041c988c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3968617789_939eabfc04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/3984704293_d40eddd8f6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4018878007_09e8f786f3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316895_d1043134e0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316897_a6694d953a.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316901_4fb1a53c72.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316911_fab66c62da.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316923_07bff958ba.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4163316935_bf6505e17b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4164098590_4968d9daab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4164098594_a0229e5eb3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4374827871_e381f281c6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4374858299_e488e231e0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/44256927970_f81a11541f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/44256948150_0239089a04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4454938789_8255b2d2dc.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4454941067_ba965650a9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4455054037_dd370b6072.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4455721416_c2ff4706bd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/44601769865_3221c89086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/45163175835_e543dda037.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4537294791_a81c3fd6d7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4558575727_7743a13a11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4558600433_16dc4187cc.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/46072745231_3a926dae61.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4755319478_7f5f04ff08.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4765573336_b6552e83d3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4838608337_11ac8001ef.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4843501275_9a4fc8e622.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/48802257612_0150a1115f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/48806468283_99de8f9b15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/48812214361_85889c3d9b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/48824508523_b94e4e6fca.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/48824875391_13576547ef.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/4940180281_9d2dc47299.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/51565972961_636eb4028f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5162630440_54b4a85507.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52198346256_ac83f53bb9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52198848605_94b7548dc3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52199289032_ddb366a72f.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52199295187_3f6e443eff.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52200289391_e659d7066c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52200310143_ae6763862c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52200340176_53db35999b.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/52200560524_b59abb692d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5258467145_a16de7e26c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5259073240_534989b7f0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5262515167_c03e8959a9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/529581110_7ecd4cc965.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/54974965552_401f1ef296.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/54975855931_0106b9f157.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/54975855936_65b200d346.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/55129828246_613b173e14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/55308211230_e1ecf5898c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5591902986_f5031c4ecf.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5767573312_c7dedc4e28.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5780476004_5dc9c52169.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5780476012_477cee6d87.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/5991827838_166c8d72ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6087398081_c3ff5f284c.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6330882153_e525876e46.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6398561257_da7af59f72.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6482027_aebe8e93fd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6823591269_23c005f1ed.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/6823593279_968c159ab1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/7175043014_a69c771618.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/7363403002_54b8e4734d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8169502180_2e4f52590d.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8255061589_6381d72d05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8591269335_4dce4ee4fe.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8602997519_54c30e4c85.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8604045938_3b7a30b317.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/8693872986_c1eeea8829.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| fl/9890752364_e9ac834819.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/part_aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/part_ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/part_ac.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/r_aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/r_ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/r_ac.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/s1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheets/web.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w13.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| web/w9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| File | Page URL | Image URL | Author / licence | What it shows | Date found | Kept |
+|---|---|---|---|---|---|---|
+| fl/10359672564_61c4b91924.jpg | https://www.flickr.com/photo.gne?id=10359672564 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11350131516_2e2197bee7.jpg | https://www.flickr.com/photo.gne?id=11350131516 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11350471083_7b143471b8.jpg | https://www.flickr.com/photo.gne?id=11350471083 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11351132305_da5fc351bb.jpg | https://www.flickr.com/photo.gne?id=11351132305 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11351137484_87892f5f27.jpg | https://www.flickr.com/photo.gne?id=11351137484 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11363327255_04f6c28807.jpg | https://www.flickr.com/photo.gne?id=11363327255 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11363639573_76f3463cf4.jpg | https://www.flickr.com/photo.gne?id=11363639573 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/11637900043_866d6859eb.jpg | https://www.flickr.com/photo.gne?id=11637900043 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/12464022863_603b1d702a.jpg | https://www.flickr.com/photo.gne?id=12464022863 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/12861802685_36a058a04e.jpg | https://www.flickr.com/photo.gne?id=12861802685 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/12862276644_c804c2da40.jpg | https://www.flickr.com/photo.gne?id=12862276644 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/12862282394_071a7c7aba.jpg | https://www.flickr.com/photo.gne?id=12862282394 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/12862290854_a0588b0d6a.jpg | https://www.flickr.com/photo.gne?id=12862290854 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13238781865_df57af1a1b.jpg | https://www.flickr.com/photo.gne?id=13238781865 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13238926963_d2bc0b5c01.jpg | https://www.flickr.com/photo.gne?id=13238926963 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13361970835_4926d735ce.jpg | https://www.flickr.com/photo.gne?id=13361970835 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13362417075_518e1b94d4.jpg | https://www.flickr.com/photo.gne?id=13362417075 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13363875305_2391ebddcd.jpg | https://www.flickr.com/photo.gne?id=13363875305 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13363901644_7e210bc646.jpg | https://www.flickr.com/photo.gne?id=13363901644 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13364406024_c10d456867.jpg | https://www.flickr.com/photo.gne?id=13364406024 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13645824585_53c2a0a5ca.jpg | https://www.flickr.com/photo.gne?id=13645824585 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13645838515_32616a64a7.jpg | https://www.flickr.com/photo.gne?id=13645838515 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/13685193305_c675e335d4.jpg | https://www.flickr.com/photo.gne?id=13685193305 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14146719073_d932ec0e05.jpg | https://www.flickr.com/photo.gne?id=14146719073 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14314528871_c0a0755a5c.jpg | https://www.flickr.com/photo.gne?id=14314528871 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14316057802_1cb0afac6e.jpg | https://www.flickr.com/photo.gne?id=14316057802 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14435032125_2b98a1aec5.jpg | https://www.flickr.com/photo.gne?id=14435032125 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14550094376_ddac7bdbcd.jpg | https://www.flickr.com/photo.gne?id=14550094376 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14562042168_300927498a.jpg | https://www.flickr.com/photo.gne?id=14562042168 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14609151044_914c387cfa.jpg | https://www.flickr.com/photo.gne?id=14609151044 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14813957689_210a883706.jpg | https://www.flickr.com/photo.gne?id=14813957689 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814020339_0932d8bfd8.jpg | https://www.flickr.com/photo.gne?id=14814020339 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814204487_f267d561f5.jpg | https://www.flickr.com/photo.gne?id=14814204487 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814221740_287ce06ed4.jpg | https://www.flickr.com/photo.gne?id=14814221740 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814270187_3fb089c13d.jpg | https://www.flickr.com/photo.gne?id=14814270187 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814300219_ffefb090c2.jpg | https://www.flickr.com/photo.gne?id=14814300219 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814309328_00fe764568.jpg | https://www.flickr.com/photo.gne?id=14814309328 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814372817_84ac9343aa.jpg | https://www.flickr.com/photo.gne?id=14814372817 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814377247_2178a4cb80.jpg | https://www.flickr.com/photo.gne?id=14814377247 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814418207_9529d0f1f5.jpg | https://www.flickr.com/photo.gne?id=14814418207 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814459790_9711ce98a2.jpg | https://www.flickr.com/photo.gne?id=14814459790 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814470877_8efcdd3802.jpg | https://www.flickr.com/photo.gne?id=14814470877 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814499368_804ed7b7ee.jpg | https://www.flickr.com/photo.gne?id=14814499368 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14814508118_c2584d5c72.jpg | https://www.flickr.com/photo.gne?id=14814508118 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14977821646_de0c7684c4.jpg | https://www.flickr.com/photo.gne?id=14977821646 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14977938656_146fc1d475.jpg | https://www.flickr.com/photo.gne?id=14977938656 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14997771421_a6d442cb9e.jpg | https://www.flickr.com/photo.gne?id=14997771421 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14997957451_15ab0d03fe.jpg | https://www.flickr.com/photo.gne?id=14997957451 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/14998013031_bb503a391e.jpg | https://www.flickr.com/photo.gne?id=14998013031 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/15000719805_2069236b30.jpg | https://www.flickr.com/photo.gne?id=15000719805 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/15001088325_22e3a073c6.jpg | https://www.flickr.com/photo.gne?id=15001088325 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/15583762336_e8eec41bab.jpg | https://www.flickr.com/photo.gne?id=15583762336 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16030346049_f17d753b7e.jpg | https://www.flickr.com/photo.gne?id=16030346049 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16168965014_8706e5a2bc.jpg | https://www.flickr.com/photo.gne?id=16168965014 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16176985614_47b7581842.jpg | https://www.flickr.com/photo.gne?id=16176985614 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16186006064_23445256cf.jpg | https://www.flickr.com/photo.gne?id=16186006064 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16192208654_f45376dc67.jpg | https://www.flickr.com/photo.gne?id=16192208654 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16196355413_037032f50f.jpg | https://www.flickr.com/photo.gne?id=16196355413 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16607957218_aa3e12bc49.jpg | https://www.flickr.com/photo.gne?id=16607957218 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16620779478_fe1168cff2.jpg | https://www.flickr.com/photo.gne?id=16620779478 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16620983730_c223c727a7.jpg | https://www.flickr.com/photo.gne?id=16620983730 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16807238071_35efb181b5.jpg | https://www.flickr.com/photo.gne?id=16807238071 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16808338135_a2fb61f0d0.jpg | https://www.flickr.com/photo.gne?id=16808338135 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16813457291_590f0cc545.jpg | https://www.flickr.com/photo.gne?id=16813457291 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16813459602_79f8124ca0.jpg | https://www.flickr.com/photo.gne?id=16813459602 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16816277805_38f87fd09f.jpg | https://www.flickr.com/photo.gne?id=16816277805 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/16972070807_e4bb9dd9cf.jpg | https://www.flickr.com/photo.gne?id=16972070807 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/17222853225_2bfdd4b10a.jpg | https://www.flickr.com/photo.gne?id=17222853225 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/173535208_0b6243c65d.jpg | https://www.flickr.com/photo.gne?id=173535208 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/174155835_aa99e525d5.jpg | https://www.flickr.com/photo.gne?id=174155835 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/18674473725_8f94592b3d.jpg | https://www.flickr.com/photo.gne?id=18674473725 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/187673423_6186e1eb15.jpg | https://www.flickr.com/photo.gne?id=187673423 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/19181035911_6d6292e9e4.jpg | https://www.flickr.com/photo.gne?id=19181035911 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/20482043858_8964c5ded5.jpg | https://www.flickr.com/photo.gne?id=20482043858 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2130562577_821cdd58c1.jpg | https://www.flickr.com/photo.gne?id=2130562577 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2163079235_66463cc836.jpg | https://www.flickr.com/photo.gne?id=2163079235 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2175176273_fe31a3568a.jpg | https://www.flickr.com/photo.gne?id=2175176273 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2175179669_b6fe3e2bb2.jpg | https://www.flickr.com/photo.gne?id=2175179669 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/21793558273_e64bf8e37a.jpg | https://www.flickr.com/photo.gne?id=21793558273 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180360833_f3c9c24405.jpg | https://www.flickr.com/photo.gne?id=2180360833 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180368767_cce34ee687.jpg | https://www.flickr.com/photo.gne?id=2180368767 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180370139_b4c7410535.jpg | https://www.flickr.com/photo.gne?id=2180370139 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180377045_63ecd027de.jpg | https://www.flickr.com/photo.gne?id=2180377045 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180379655_e484743d2b.jpg | https://www.flickr.com/photo.gne?id=2180379655 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180385111_8be316bf81.jpg | https://www.flickr.com/photo.gne?id=2180385111 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180389409_4b1d138b0b.jpg | https://www.flickr.com/photo.gne?id=2180389409 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180391323_2a94808f1e.jpg | https://www.flickr.com/photo.gne?id=2180391323 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180394683_f6a4c8ab1b.jpg | https://www.flickr.com/photo.gne?id=2180394683 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2180397995_53d08164a4.jpg | https://www.flickr.com/photo.gne?id=2180397995 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 |
+| fl/2180402737_6a1f963bfb.jpg | https://www.flickr.com/photo.gne?id=2180402737 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181146088_d70f12a047.jpg | https://www.flickr.com/photo.gne?id=2181146088 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181151986_4c9229fa64.jpg | https://www.flickr.com/photo.gne?id=2181151986 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181153452_1194d7deea.jpg | https://www.flickr.com/photo.gne?id=2181153452 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181154652_e667f924b8.jpg | https://www.flickr.com/photo.gne?id=2181154652 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181169820_3535cf3583.jpg | https://www.flickr.com/photo.gne?id=2181169820 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181175644_b8ca6782c1.jpg | https://www.flickr.com/photo.gne?id=2181175644 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181187772_8c3eeeccd0.jpg | https://www.flickr.com/photo.gne?id=2181187772 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2181194708_d4fd4b2924.jpg | https://www.flickr.com/photo.gne?id=2181194708 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22248488524_5772f61a37.jpg | https://www.flickr.com/photo.gne?id=22248488524 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22408918990_f6c6d22825.jpg | https://www.flickr.com/photo.gne?id=22408918990 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22452928858_bc0cff2938.jpg | https://www.flickr.com/photo.gne?id=22452928858 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22479063519_45fefc07a1.jpg | https://www.flickr.com/photo.gne?id=22479063519 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22857786932_96904a479c.jpg | https://www.flickr.com/photo.gne?id=22857786932 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/22882398011_cfe832738a.jpg | https://www.flickr.com/photo.gne?id=22882398011 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2334123388_41963e34be.jpg | https://www.flickr.com/photo.gne?id=2334123388 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2422036242_3f21550128.jpg | https://www.flickr.com/photo.gne?id=2422036242 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2503926862_1e75d196cc.jpg | https://www.flickr.com/photo.gne?id=2503926862 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2569843359_a70f8229f8.jpg | https://www.flickr.com/photo.gne?id=2569843359 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2595313694_1f83b7e726.jpg | https://www.flickr.com/photo.gne?id=2595313694 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2597991009_42526f1b33.jpg | https://www.flickr.com/photo.gne?id=2597991009 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2597993985_ab99cf173d.jpg | https://www.flickr.com/photo.gne?id=2597993985 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26166636451_8c8096b758.jpg | https://www.flickr.com/photo.gne?id=26166636451 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283048264_09de62a7b7.jpg | https://www.flickr.com/photo.gne?id=26283048264 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283049594_443a497d54.jpg | https://www.flickr.com/photo.gne?id=26283049594 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283051244_2d85806a0c.jpg | https://www.flickr.com/photo.gne?id=26283051244 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283053414_8f4b477e5f.jpg | https://www.flickr.com/photo.gne?id=26283053414 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283057114_72c7ffb944.jpg | https://www.flickr.com/photo.gne?id=26283057114 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283057754_175e196efe.jpg | https://www.flickr.com/photo.gne?id=26283057754 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26283061204_bf3a84ed2b.jpg | https://www.flickr.com/photo.gne?id=26283061204 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26284295443_22f1777e6f.jpg | https://www.flickr.com/photo.gne?id=26284295443 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2651199178_9de4b8a173.jpg | https://www.flickr.com/photo.gne?id=2651199178 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26615784190_37ae298b16.jpg | https://www.flickr.com/photo.gne?id=26615784190 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26615787710_3a497ab8fb.jpg | https://www.flickr.com/photo.gne?id=26615787710 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795108362_67aabc7aaf.jpg | https://www.flickr.com/photo.gne?id=26795108362 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795109262_0555760c12.jpg | https://www.flickr.com/photo.gne?id=26795109262 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795110582_155784e334.jpg | https://www.flickr.com/photo.gne?id=26795110582 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795111952_bfaa048ede.jpg | https://www.flickr.com/photo.gne?id=26795111952 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795113402_a6e1642bd9.jpg | https://www.flickr.com/photo.gne?id=26795113402 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795113832_f0d340a0a4.jpg | https://www.flickr.com/photo.gne?id=26795113832 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795116282_744df923cd.jpg | https://www.flickr.com/photo.gne?id=26795116282 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795116712_7069b6393e.jpg | https://www.flickr.com/photo.gne?id=26795116712 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795118752_b5aa977194.jpg | https://www.flickr.com/photo.gne?id=26795118752 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795119492_379e3f4ae1.jpg | https://www.flickr.com/photo.gne?id=26795119492 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26795120612_fbc687ca30.jpg | https://www.flickr.com/photo.gne?id=26795120612 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26854958266_6cb58018d7.jpg | https://www.flickr.com/photo.gne?id=26854958266 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26854960436_1c21f14d5f.jpg | https://www.flickr.com/photo.gne?id=26854960436 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/26854963146_3c51c59562.jpg | https://www.flickr.com/photo.gne?id=26854963146 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/27104966362_c830c725c5.jpg | https://www.flickr.com/photo.gne?id=27104966362 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/27167449816_350aa234f9.jpg | https://www.flickr.com/photo.gne?id=27167449816 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2748650461_f6d2e5430e.jpg | https://www.flickr.com/photo.gne?id=2748650461 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2748651151_a0fd226277.jpg | https://www.flickr.com/photo.gne?id=2748651151 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2748658363_8e30c476a1.jpg | https://www.flickr.com/photo.gne?id=2748658363 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2748659039_d3bcb12bea.jpg | https://www.flickr.com/photo.gne?id=2748659039 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2749492492_74ba3e6c70.jpg | https://www.flickr.com/photo.gne?id=2749492492 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2749495172_74cd3351ab.jpg | https://www.flickr.com/photo.gne?id=2749495172 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2784540648_f833b12bf6.jpg | https://www.flickr.com/photo.gne?id=2784540648 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2794960899_97799561a7.jpg | https://www.flickr.com/photo.gne?id=2794960899 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2820956599_8f04331c63.jpg | https://www.flickr.com/photo.gne?id=2820956599 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2841746697_6c9d25b197.jpg | https://www.flickr.com/photo.gne?id=2841746697 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2842584032_9043f19b37.jpg | https://www.flickr.com/photo.gne?id=2842584032 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2864538793_a46afd6f27.jpg | https://www.flickr.com/photo.gne?id=2864538793 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/28654166702_ab383c29b1.jpg | https://www.flickr.com/photo.gne?id=28654166702 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/28688296682_4553007950.jpg | https://www.flickr.com/photo.gne?id=28688296682 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/28688297042_a6588384e2.jpg | https://www.flickr.com/photo.gne?id=28688297042 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2914849392_e289373779.jpg | https://www.flickr.com/photo.gne?id=2914849392 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2951589971_0dcf1454cf.jpg | https://www.flickr.com/photo.gne?id=2951589971 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2977602216_05a8a576ea.jpg | https://www.flickr.com/photo.gne?id=2977602216 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29845141512_c020fc237e.jpg | https://www.flickr.com/photo.gne?id=29845141512 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2985017630_8b6c18ff1a.jpg | https://www.flickr.com/photo.gne?id=2985017630 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2991986925_cda688c084.jpg | https://www.flickr.com/photo.gne?id=2991986925 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29924913246_e59be98025.jpg | https://www.flickr.com/photo.gne?id=29924913246 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2992794856_c596413b73.jpg | https://www.flickr.com/photo.gne?id=2992794856 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29958902345_2a59c1ccc6.jpg | https://www.flickr.com/photo.gne?id=29958902345 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29958903405_e83e40091e.jpg | https://www.flickr.com/photo.gne?id=29958903405 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29958904485_ef702e7468.jpg | https://www.flickr.com/photo.gne?id=29958904485 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/29981265241_b7297ffbdb.jpg | https://www.flickr.com/photo.gne?id=29981265241 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/2999529976_3b8f48be2d.jpg | https://www.flickr.com/photo.gne?id=2999529976 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3028875233_5a3431e334.jpg | https://www.flickr.com/photo.gne?id=3028875233 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3040597087_e5905497f8.jpg | https://www.flickr.com/photo.gne?id=3040597087 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3040598471_3a772f91da.jpg | https://www.flickr.com/photo.gne?id=3040598471 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3040599077_057a01a4e6.jpg | https://www.flickr.com/photo.gne?id=3040599077 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3040599627_d1aa85c744.jpg | https://www.flickr.com/photo.gne?id=3040599627 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041437050_9dd056118c.jpg | https://www.flickr.com/photo.gne?id=3041437050 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041437280_0829ee407c.jpg | https://www.flickr.com/photo.gne?id=3041437280 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041437700_e191236dee.jpg | https://www.flickr.com/photo.gne?id=3041437700 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041437986_af7ef743d8.jpg | https://www.flickr.com/photo.gne?id=3041437986 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041438420_6cb05f96d4.jpg | https://www.flickr.com/photo.gne?id=3041438420 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041439678_e203a9c936.jpg | https://www.flickr.com/photo.gne?id=3041439678 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3041440186_6d1ea4708f.jpg | https://www.flickr.com/photo.gne?id=3041440186 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3062925655_db3b651ec7.jpg | https://www.flickr.com/photo.gne?id=3062925655 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/30803566662_4ab98a5ff3.jpg | https://www.flickr.com/photo.gne?id=30803566662 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/30830164663_354e9a9ebb.jpg | https://www.flickr.com/photo.gne?id=30830164663 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/30830169773_eaa90583bb.jpg | https://www.flickr.com/photo.gne?id=30830169773 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/30830173223_18ca99484a.jpg | https://www.flickr.com/photo.gne?id=30830173223 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/30919607985_9b5709d4aa.jpg | https://www.flickr.com/photo.gne?id=30919607985 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/31214604117_66b37bcfbd.jpg | https://www.flickr.com/photo.gne?id=31214604117 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/31267841840_3ddb707910.jpg | https://www.flickr.com/photo.gne?id=31267841840 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3337156869_11cbdcf2cd.jpg | https://www.flickr.com/photo.gne?id=3337156869 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3395468508_03fc7d1fa8.jpg | https://www.flickr.com/photo.gne?id=3395468508 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3398442723_d6c14bbf3d.jpg | https://www.flickr.com/photo.gne?id=3398442723 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/34341335615_ec8232e95d.jpg | https://www.flickr.com/photo.gne?id=34341335615 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/34348800082_126ee2e358.jpg | https://www.flickr.com/photo.gne?id=34348800082 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503367709_9cefc04d34.jpg | https://www.flickr.com/photo.gne?id=3503367709 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503446783_ebfb7309e2.jpg | https://www.flickr.com/photo.gne?id=3503446783 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503734579_019d00f8c7.jpg | https://www.flickr.com/photo.gne?id=3503734579 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503822495_0f1bb6d23b.jpg | https://www.flickr.com/photo.gne?id=3503822495 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503823531_d4b859d47d.jpg | https://www.flickr.com/photo.gne?id=3503823531 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3503930173_2d5e076a11.jpg | https://www.flickr.com/photo.gne?id=3503930173 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504168338_dcc828bd3c.jpg | https://www.flickr.com/photo.gne?id=3504168338 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504171928_4b1cb28f23.jpg | https://www.flickr.com/photo.gne?id=3504171928 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504172146_5a3c208108.jpg | https://www.flickr.com/photo.gne?id=3504172146 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504172370_85f3e16519.jpg | https://www.flickr.com/photo.gne?id=3504172370 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504172570_5f7a26993b.jpg | https://www.flickr.com/photo.gne?id=3504172570 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504179498_b6f67570cb.jpg | https://www.flickr.com/photo.gne?id=3504179498 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3504769496_e7450fe736.jpg | https://www.flickr.com/photo.gne?id=3504769496 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578605763_8f239d5bf6.jpg | https://www.flickr.com/photo.gne?id=3578605763 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578608171_f649171a28.jpg | https://www.flickr.com/photo.gne?id=3578608171 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578611505_96deb227a4.jpg | https://www.flickr.com/photo.gne?id=3578611505 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578612245_00c6404f27.jpg | https://www.flickr.com/photo.gne?id=3578612245 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578613801_dd2484fd18.jpg | https://www.flickr.com/photo.gne?id=3578613801 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578614567_82fb2f80e3.jpg | https://www.flickr.com/photo.gne?id=3578614567 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578615329_2d5f1449bc.jpg | https://www.flickr.com/photo.gne?id=3578615329 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578620043_a302677aee.jpg | https://www.flickr.com/photo.gne?id=3578620043 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3578620849_bc7a511cca.jpg | https://www.flickr.com/photo.gne?id=3578620849 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579414576_df9dc7626f.jpg | https://www.flickr.com/photo.gne?id=3579414576 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579417048_3c434eb50a.jpg | https://www.flickr.com/photo.gne?id=3579417048 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579418426_730e7315b2.jpg | https://www.flickr.com/photo.gne?id=3579418426 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579427180_b733376a68.jpg | https://www.flickr.com/photo.gne?id=3579427180 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579430438_e54230b27c.jpg | https://www.flickr.com/photo.gne?id=3579430438 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579432086_337c80e502.jpg | https://www.flickr.com/photo.gne?id=3579432086 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3579435318_cb041c988c.jpg | https://www.flickr.com/photo.gne?id=3579435318 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3968617789_939eabfc04.jpg | https://www.flickr.com/photo.gne?id=3968617789 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/3984704293_d40eddd8f6.jpg | https://www.flickr.com/photo.gne?id=3984704293 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4018878007_09e8f786f3.jpg | https://www.flickr.com/photo.gne?id=4018878007 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4163316895_d1043134e0.jpg | https://www.flickr.com/photo.gne?id=4163316895 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4163316897_a6694d953a.jpg | https://www.flickr.com/photo.gne?id=4163316897 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4163316901_4fb1a53c72.jpg | https://www.flickr.com/photo.gne?id=4163316901 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 |
+| fl/4163316911_fab66c62da.jpg | https://www.flickr.com/photo.gne?id=4163316911 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4163316923_07bff958ba.jpg | https://www.flickr.com/photo.gne?id=4163316923 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4163316935_bf6505e17b.jpg | https://www.flickr.com/photo.gne?id=4163316935 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4164098590_4968d9daab.jpg | https://www.flickr.com/photo.gne?id=4164098590 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4164098594_a0229e5eb3.jpg | https://www.flickr.com/photo.gne?id=4164098594 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4374827871_e381f281c6.jpg | https://www.flickr.com/photo.gne?id=4374827871 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4374858299_e488e231e0.jpg | https://www.flickr.com/photo.gne?id=4374858299 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/44256927970_f81a11541f.jpg | https://www.flickr.com/photo.gne?id=44256927970 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/44256948150_0239089a04.jpg | https://www.flickr.com/photo.gne?id=44256948150 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4454938789_8255b2d2dc.jpg | https://www.flickr.com/photo.gne?id=4454938789 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4454941067_ba965650a9.jpg | https://www.flickr.com/photo.gne?id=4454941067 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4455054037_dd370b6072.jpg | https://www.flickr.com/photo.gne?id=4455054037 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4455721416_c2ff4706bd.jpg | https://www.flickr.com/photo.gne?id=4455721416 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/44601769865_3221c89086.jpg | https://www.flickr.com/photo.gne?id=44601769865 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/45163175835_e543dda037.jpg | https://www.flickr.com/photo.gne?id=45163175835 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4537294791_a81c3fd6d7.jpg | https://www.flickr.com/photo.gne?id=4537294791 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4558575727_7743a13a11.jpg | https://www.flickr.com/photo.gne?id=4558575727 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4558600433_16dc4187cc.jpg | https://www.flickr.com/photo.gne?id=4558600433 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/46072745231_3a926dae61.jpg | https://www.flickr.com/photo.gne?id=46072745231 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4755319478_7f5f04ff08.jpg | https://www.flickr.com/photo.gne?id=4755319478 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4765573336_b6552e83d3.jpg | https://www.flickr.com/photo.gne?id=4765573336 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4838608337_11ac8001ef.jpg | https://www.flickr.com/photo.gne?id=4838608337 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4843501275_9a4fc8e622.jpg | https://www.flickr.com/photo.gne?id=4843501275 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/48802257612_0150a1115f.jpg | https://www.flickr.com/photo.gne?id=48802257612 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/48806468283_99de8f9b15.jpg | https://www.flickr.com/photo.gne?id=48806468283 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/48812214361_85889c3d9b.jpg | https://www.flickr.com/photo.gne?id=48812214361 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/48824508523_b94e4e6fca.jpg | https://www.flickr.com/photo.gne?id=48824508523 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/48824875391_13576547ef.jpg | https://www.flickr.com/photo.gne?id=48824875391 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/4940180281_9d2dc47299.jpg | https://www.flickr.com/photo.gne?id=4940180281 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/51565972961_636eb4028f.jpg | https://www.flickr.com/photo.gne?id=51565972961 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5162630440_54b4a85507.jpg | https://www.flickr.com/photo.gne?id=5162630440 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52198346256_ac83f53bb9.jpg | https://www.flickr.com/photo.gne?id=52198346256 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52198848605_94b7548dc3.jpg | https://www.flickr.com/photo.gne?id=52198848605 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52199289032_ddb366a72f.jpg | https://www.flickr.com/photo.gne?id=52199289032 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52199295187_3f6e443eff.jpg | https://www.flickr.com/photo.gne?id=52199295187 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52200289391_e659d7066c.jpg | https://www.flickr.com/photo.gne?id=52200289391 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52200310143_ae6763862c.jpg | https://www.flickr.com/photo.gne?id=52200310143 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52200340176_53db35999b.jpg | https://www.flickr.com/photo.gne?id=52200340176 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/52200560524_b59abb692d.jpg | https://www.flickr.com/photo.gne?id=52200560524 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5258467145_a16de7e26c.jpg | https://www.flickr.com/photo.gne?id=5258467145 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5259073240_534989b7f0.jpg | https://www.flickr.com/photo.gne?id=5259073240 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5262515167_c03e8959a9.jpg | https://www.flickr.com/photo.gne?id=5262515167 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/529581110_7ecd4cc965.jpg | https://www.flickr.com/photo.gne?id=529581110 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/54974965552_401f1ef296.jpg | https://www.flickr.com/photo.gne?id=54974965552 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/54975855931_0106b9f157.jpg | https://www.flickr.com/photo.gne?id=54975855931 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/54975855936_65b200d346.jpg | https://www.flickr.com/photo.gne?id=54975855936 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/55129828246_613b173e14.jpg | https://www.flickr.com/photo.gne?id=55129828246 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/55308211230_e1ecf5898c.jpg | https://www.flickr.com/photo.gne?id=55308211230 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5591902986_f5031c4ecf.jpg | https://www.flickr.com/photo.gne?id=5591902986 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5767573312_c7dedc4e28.jpg | https://www.flickr.com/photo.gne?id=5767573312 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5780476004_5dc9c52169.jpg | https://www.flickr.com/photo.gne?id=5780476004 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5780476012_477cee6d87.jpg | https://www.flickr.com/photo.gne?id=5780476012 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/5991827838_166c8d72ab.jpg | https://www.flickr.com/photo.gne?id=5991827838 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/6087398081_c3ff5f284c.jpg | https://www.flickr.com/photo.gne?id=6087398081 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/6330882153_e525876e46.jpg | https://www.flickr.com/photo.gne?id=6330882153 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/6398561257_da7af59f72.jpg | https://www.flickr.com/photo.gne?id=6398561257 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/6482027_aebe8e93fd.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| fl/6823591269_23c005f1ed.jpg | https://www.flickr.com/photo.gne?id=6823591269 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/6823593279_968c159ab1.jpg | https://www.flickr.com/photo.gne?id=6823593279 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/7175043014_a69c771618.jpg | https://www.flickr.com/photo.gne?id=7175043014 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/7363403002_54b8e4734d.jpg | https://www.flickr.com/photo.gne?id=7363403002 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8169502180_2e4f52590d.jpg | https://www.flickr.com/photo.gne?id=8169502180 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8255061589_6381d72d05.jpg | https://www.flickr.com/photo.gne?id=8255061589 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8591269335_4dce4ee4fe.jpg | https://www.flickr.com/photo.gne?id=8591269335 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8602997519_54c30e4c85.jpg | https://www.flickr.com/photo.gne?id=8602997519 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8604045938_3b7a30b317.jpg | https://www.flickr.com/photo.gne?id=8604045938 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/8693872986_c1eeea8829.jpg | https://www.flickr.com/photo.gne?id=8693872986 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| fl/9890752364_e9ac834819.jpg | https://www.flickr.com/photo.gne?id=9890752364 | unknown | unknown | unknown | 2026-12-15 | link 2026-12-24 (sample) |
+| sheets/part_aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/part_ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/part_ac.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/r_aa.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/r_ab.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/r_ac.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/s1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheets/web.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w13.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w6.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w7.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w8.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| web/w9.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
 
 318 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
 ## Official sources
 The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
 From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
-| Source | URL | Opened (date) | Gone through? | What it gave |
-|---|---|---|---|---|
-| Own website or channel | - | none found | - | takhtesoleyman.ir does not resolve |
-| UNESCO file no. 1077 | https://whc.unesco.org/en/list/1077/documents/ | yes, 23 Dec 2026 | no | nomination text (14.8 MB, /uploads/nominations/1077.pdf), evaluation 151679, map 103278. The scene cites the list page only |
-| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/takt-e-solayman/ | yes, 23 Dec 2026 | no | article on the site; the scene used the one on the fire temple only |
-| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/takht-e-soleyman/ | yes, 24 Dec 2026 | no | entry with bibliography |
-| The Ilkhanid summer palace, museum in Berlin | https://www.smb.museum/en/museums-institutions/museum-fuer-islamische-kunst/collection-research/research-cooperation/summer-palace-takht-e-soleyman/ | yes, 23 Dec 2026 | no | project page on the palace and its tiles |
-| The German excavation's records | https://zenon.dainst.org/Record/001532021 | a check for humans, 23 and 24 Dec 2026 | no | catalogue of the photographs and plans; also arachne.dainst.org |
-| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [نوع و نحوۀ کاربرد مصالح ساختمانی در ایوان غربی تخت سلیمان](https://journal.richt.ir/athar/article-1-896-fa.html); [گمانه زنی باستا نشناسی و مطالعات مقدماتی به منظور حفاظت و استحکا مبخشی ایوان غرب](https://journal.richt.ir/athar/article-1-720-fa.html); [مروری بر پیشینه تاریخی، فرهنگی و پژوهشی محوطه تاریخی تخت سلیمان](https://journal.richt.ir/athar/article-1-98-fa.html); [بررسی نوع قوس دروازه های ساسانی قلعه تخت سلیمان](https://journal.richt.ir/athar/article-1-324-fa.html); [مطالعه و مرمت ایوان غربی تخت سلیمان(خلاصه پایان نامه)](https://journal.richt.ir/athar/article-1-299-fa.html); [رمزگشائی نقشه الگوی دو بعدی یافت شده در تخت سلیمان به اشکال سه بعدی مقرنس](https://journal.richt.ir/athar/article-1-208-fa.html) |
+| Source | URL | Opened (date) | Gone through? | What it gave | Kept |
+|---|---|---|---|---|---|
+| Own website or channel | - | none found | - | takhtesoleyman.ir does not resolve | file: no address, a library |
+| UNESCO file no. 1077 | https://whc.unesco.org/en/list/1077/documents/ | yes, 23 Dec 2026 | no | nomination text (14.8 MB, /uploads/nominations/1077.pdf), evaluation 151679, map 103278. The scene cites the list page only | file: failed before |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/takt-e-solayman/ | yes, 23 Dec 2026 | no | article on the site; the scene used the one on the fire temple only | file: failed before |
+| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/takht-e-soleyman/ | yes, 24 Dec 2026 | no | entry with bibliography | link 2026-12-24 |
+| The Ilkhanid summer palace, museum in Berlin | https://www.smb.museum/en/museums-institutions/museum-fuer-islamische-kunst/collection-research/research-cooperation/summer-palace-takht-e-soleyman/ | yes, 23 Dec 2026 | no | project page on the palace and its tiles | link 2026-12-24 |
+| The German excavation's records | https://zenon.dainst.org/Record/001532021 | a check for humans, 23 and 24 Dec 2026 | no | catalogue of the photographs and plans; also arachne.dainst.org | file: failed before |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [نوع و نحوۀ کاربرد مصالح ساختمانی در ایوان غربی تخت سلیمان](https://journal.richt.ir/athar/article-1-896-fa.html); [گمانه زنی باستا نشناسی و مطالعات مقدماتی به منظور حفاظت و استحکا مبخشی ایوان غرب](https://journal.richt.ir/athar/article-1-720-fa.html); [مروری بر پیشینه تاریخی، فرهنگی و پژوهشی محوطه تاریخی تخت سلیمان](https://journal.richt.ir/athar/article-1-98-fa.html); [بررسی نوع قوس دروازه های ساسانی قلعه تخت سلیمان](https://journal.richt.ir/athar/article-1-324-fa.html); [مطالعه و مرمت ایوان غربی تخت سلیمان(خلاصه پایان نامه)](https://journal.richt.ir/athar/article-1-299-fa.html); [رمزگشائی نقشه الگوی دو بعدی یافت شده در تخت سلیمان به اشکال سه بعدی مقرنس](https://journal.richt.ir/athar/article-1-208-fa.html) | link 2026-12-24 |
 
 ## Other sources
-| Source | URL | What it gave |
-|---|---|---|
-| Excavation site plan (`fl/3504168338_dcc828bd3c.jpg`) | https://live.staticflickr.com/3334/3504168338_dcc828bd3c.jpg | lake outline, ring wall, building layout (`geo.js`) |
-| Excavation site plan (`fl/4374827871_e381f281c6.jpg`) | https://live.staticflickr.com/2714/4374827871_e381f281c6.jpg | lake outline, ring wall, building layout (`geo.js`) |
-| Wikipedia: Takht-e Soleyman | https://en.wikipedia.org/wiki/Takht-e_Soleyman | history: Achaemenid and Parthian traces, 5th-century temple, Ilkhanid palace, Zendan, UNESCO 2003 |
-| Wikipedia: Adur Gushnasp | https://en.wikipedia.org/wiki/Adur_Gushnasp | history: the fire, the bulla, the sack of 623/4, decline |
-| Encyclopaedia Iranica: Ādur Gušnasp | http://www.iranicaonline.org/articles/adur-gusnasp-an-atas-bahram-see-atas-that-is-a-zoroastrian-sacred-fire-of-the-highest-grade-held-to-be-one-of- | history: the fire of the highest grade |
-| UNESCO World Heritage List: Takht-e Soleyman | https://whc.unesco.org/en/list/1077/ | inscription 2003 |
-| Wikimedia Commons category Takht-e Soleyman | https://commons.wikimedia.org/wiki/Category:Takht-e_Soleyman | category in `src/places.js` (no Commons photos used) |
+| Source | URL | What it gave | Kept |
+|---|---|---|---|
+| Excavation site plan (`fl/3504168338_dcc828bd3c.jpg`) | https://live.staticflickr.com/3334/3504168338_dcc828bd3c.jpg | lake outline, ring wall, building layout (`geo.js`) | link 2026-12-24 |
+| Excavation site plan (`fl/4374827871_e381f281c6.jpg`) | https://live.staticflickr.com/2714/4374827871_e381f281c6.jpg | lake outline, ring wall, building layout (`geo.js`) | link 2026-12-24 |
+| Wikipedia: Takht-e Soleyman | https://en.wikipedia.org/wiki/Takht-e_Soleyman | history: Achaemenid and Parthian traces, 5th-century temple, Ilkhanid palace, Zendan, UNESCO 2003 | link 2026-12-24 |
+| Wikipedia: Adur Gushnasp | https://en.wikipedia.org/wiki/Adur_Gushnasp | history: the fire, the bulla, the sack of 623/4, decline | link 2026-12-24 |
+| Encyclopaedia Iranica: Ādur Gušnasp | http://www.iranicaonline.org/articles/adur-gusnasp-an-atas-bahram-see-atas-that-is-a-zoroastrian-sacred-fire-of-the-highest-grade-held-to-be-one-of- | history: the fire of the highest grade | file: failed before |
+| UNESCO World Heritage List: Takht-e Soleyman | https://whc.unesco.org/en/list/1077/ | inscription 2003 | file: failed before |
+| Wikimedia Commons category Takht-e Soleyman | https://commons.wikimedia.org/wiki/Category:Takht-e_Soleyman | category in `src/places.js` (no Commons photos used) | link 2026-12-24 |

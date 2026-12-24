@@ -4,637 +4,637 @@ One row per reference image, written when the image is saved (never afterwards f
 The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs <id>` downloads them again from the
 image URL column. Elevation data, plans and published reconstructions are listed under "Other sources".
 
-| File | Page URL | Image URL | Author / licence | What it shows | Date found |
-|---|---|---|---|---|---|
-| c086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| c333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| n3sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| n3sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| nsheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| nsheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| r001.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r002.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r003.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r004.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r005.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r006.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r007.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r008.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r011.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r012.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r015.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r016.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r017.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r018.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r019.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r020.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r021.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r022.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r023.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r024.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r025.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r026.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r027.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r028.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r029.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r030.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r031.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r032.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r033.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r034.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r035.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r036.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r037.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r038.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r039.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r040.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r041.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r042.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r043.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r044.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r045.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r046.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r047.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r048.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r049.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r050.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r051.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r052.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r053.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r054.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r055.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r056.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r057.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r058.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r060.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r061.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r062.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r063.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r064.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r065.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r066.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r067.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r068.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r069.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r070.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r071.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r072.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r073.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r074.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r075.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r076.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r077.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r078.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r079.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r080.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r081.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r082.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r083.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r084.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r085.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r087.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r088.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r089.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r090.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r091.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r091s.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| r092.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r094.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r095.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r096.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r097.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r098.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r135.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r139.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r149.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r151.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r153.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r154.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r155.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r201.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r202.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r203.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r204.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r205.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r206.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r207.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r208.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r209.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r210.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r211.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r212.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r213.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r214.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r215.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r216.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r217.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r218.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r219.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r220.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r221.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r222.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r223.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r224.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r225.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r243.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r245.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r247.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r248.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r301.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r302.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r303.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r304.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r305.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r306.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r307.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r308.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r309.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r310.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r311.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r312.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r313.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r314.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r315.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r316.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r317.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r318.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r320.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r321.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r322.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r331.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r332.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| r335.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| sheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| sheet3.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| sheet4.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
-| st/c1.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c2.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c3.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c4.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c5.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c6.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c7.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c8.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/c9.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/d1.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/d2.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| st/d3.jpg | unknown | unknown | unknown | unknown | 2026-12-19 |
-| th/r001.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r002.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r003.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r004.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r005.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r006.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r007.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r008.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r011.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r012.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r015.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r016.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r017.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r018.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r019.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r020.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r021.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r022.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r023.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r024.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r025.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r026.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r027.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r028.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r029.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r030.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r031.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r032.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r033.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r034.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r035.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r036.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r037.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r038.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r039.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r040.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r041.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r042.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r043.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r044.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r045.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r046.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r047.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r048.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r049.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r050.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r051.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r052.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r053.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r054.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r055.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r056.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r057.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r058.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r060.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r061.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r062.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r063.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r064.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r065.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r066.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r067.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r068.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r069.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r070.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r071.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r072.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r073.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r074.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r075.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r076.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r077.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r078.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r079.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r080.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r081.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r082.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r083.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r084.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r085.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r087.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r088.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r089.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r090.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r091.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r092.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r094.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r095.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r096.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r097.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r098.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r135.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r139.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r149.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r151.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r153.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r154.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th/r155.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r201.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r202.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r203.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r204.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r205.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r206.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r207.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r208.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r209.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r210.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r211.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r212.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r213.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r214.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r215.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r216.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r217.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r218.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r219.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r220.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r221.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r222.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r223.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r224.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r225.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r243.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r245.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r247.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th2/r248.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r301.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r302.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r303.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r304.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r305.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r306.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r307.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r308.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r309.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r310.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r311.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r312.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r313.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r314.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r315.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r316.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r317.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r318.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r320.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r321.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r322.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r331.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r332.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| th3/r335.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
-| txt/cm1.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm10.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm11.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm12.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm13.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm14.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm15.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm16.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm17.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm18.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm19.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm1s.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm2.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm20.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm20a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm20b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm20t.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm21.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm22.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm23.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm24.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm25.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm26.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm27.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm28.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm29.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm3.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm30.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm4.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm5.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm6.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm7.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm8.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cm9.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/cmsheet.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 |
-| txt/front.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/pa.png | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/pb.png | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s141.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s143.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s218.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s222.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s223.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/big_s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/faces.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p3a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p3b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p4a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p4b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p5a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/p5b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s1.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s10.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s101.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s102.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s103.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s104.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s105.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s106.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s107.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s108.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s109.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s11.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s110.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s111.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s112.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s113.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s114.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s115.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s116.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s117.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s118.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s119.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s12.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s120.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s121.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s122.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s123.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s124.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s125.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s126.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s127.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s128.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s129.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s13.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s130.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s131.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s132.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s133.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s134.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s135.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s136.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s137.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s138.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s139.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s14.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s140.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s141.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s142.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s143.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s144.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s145.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s146.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s147.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s148.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s149.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s15.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s150.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s151.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s152.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s153.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s154.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s155.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s156.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s157.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s158.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s159.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s16.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s160.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s161.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s162.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s163.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s164.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s165.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s166.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s167.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s168.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s169.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s17.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s170.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s171.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s172.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s173.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s174.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s175.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s176.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s177.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s178.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s179.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s18.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s180.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s181.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s182.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s183.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s184.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s185.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s186.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s187.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s188.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s189.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s19.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s190.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s191.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s192.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s193.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s194.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s195.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s196.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s197.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s198.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s199.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s2.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s20.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s200.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s201.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s202.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s203.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s204.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s205.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s206.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s207.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s208.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s209.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s21.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s210.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s211.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s212.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s213.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s214.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s215.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s216.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s217.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s218.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s219c.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s22.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s220.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s221.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s222.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s223.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s226.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s227.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s228.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s229.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s23.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s230.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s231.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s232.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s233.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s234.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s235.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s236.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s237.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s238.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s239.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s24.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s240.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s241.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s242.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s243.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s25.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s26.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s27.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s28.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s29.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s3.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s30.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s31.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s32.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s33.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s34.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s35.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s36.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s37.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s38.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s39.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s4.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s40.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s41.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s42.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s43.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s44.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s45.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s46.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s47.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s48.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s49.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s5.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s6.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s7.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s8.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/s9.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 |
-| txt/ser/sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 |
-| txt/ser/st_s191.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s192.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s236.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s237.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s238.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s239.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s240.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s241.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/st_s242.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/stsheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 |
-| txt/ser/v_s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/v_s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
-| txt/ser/v_s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 |
+| File | Page URL | Image URL | Author / licence | What it shows | Date found | Kept |
+|---|---|---|---|---|---|---|
+| c086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| c333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| n3sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| n3sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| nsheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| nsheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| r001.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r002.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r003.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r004.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r005.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r006.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r007.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r008.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r011.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r012.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r015.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r016.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r017.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r018.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r019.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r020.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r021.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r022.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r023.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r024.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r025.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r026.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r027.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r028.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r029.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r030.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r031.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r032.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r033.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r034.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r035.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r036.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r037.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r038.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r039.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r040.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r041.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r042.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r043.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r044.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r045.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r046.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r047.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r048.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r049.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r050.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r051.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r052.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r053.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r054.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r055.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r056.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r057.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r058.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r060.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r061.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r062.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r063.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r064.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r065.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r066.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r067.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r068.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r069.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r070.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r071.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r072.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r073.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r074.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r075.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r076.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r077.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r078.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r079.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r080.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r081.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r082.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r083.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r084.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r085.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r087.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r088.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r089.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r090.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r091.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r091s.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| r092.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r094.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r095.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r096.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r097.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r098.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r135.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r139.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r149.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r151.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r153.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r154.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r155.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r201.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r202.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r203.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r204.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r205.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r206.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r207.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r208.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r209.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r210.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r211.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r212.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r213.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r214.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r215.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r216.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r217.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r218.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r219.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r220.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r221.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r222.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r223.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r224.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r225.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r243.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r245.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r247.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r248.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r301.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r302.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r303.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r304.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r305.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r306.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r307.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r308.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r309.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r310.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r311.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r312.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r313.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r314.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r315.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r316.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r317.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r318.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r320.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r321.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r322.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r331.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r332.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| r335.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| sheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| sheet3.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| sheet4.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 | own |
+| st/c1.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c2.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c3.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c4.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c5.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c6.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c7.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c8.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/c9.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/d1.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/d2.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| st/d3.jpg | unknown | unknown | unknown | unknown | 2026-12-19 | file: no address |
+| th/r001.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r002.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r003.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r004.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r005.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r006.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r007.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r008.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r011.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r012.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r015.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r016.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r017.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r018.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r019.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r020.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r021.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r022.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r023.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r024.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r025.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r026.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r027.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r028.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r029.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r030.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r031.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r032.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r033.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r034.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r035.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r036.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r037.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r038.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r039.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r040.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r041.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r042.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r043.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r044.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r045.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r046.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r047.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r048.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r049.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r050.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r051.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r052.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r053.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r054.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r055.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r056.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r057.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r058.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r060.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r061.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r062.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r063.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r064.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r065.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r066.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r067.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r068.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r069.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r070.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r071.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r072.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r073.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r074.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r075.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r076.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r077.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r078.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r079.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r080.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r081.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r082.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r083.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r084.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r085.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r086.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r087.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r088.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r089.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r090.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r091.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r092.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r094.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r095.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r096.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r097.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r098.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r135.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r139.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r149.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r151.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r153.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r154.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th/r155.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r201.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r202.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r203.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r204.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r205.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r206.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r207.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r208.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r209.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r210.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r211.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r212.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r213.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r214.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r215.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r216.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r217.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r218.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r219.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r220.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r221.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r222.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r223.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r224.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r225.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r243.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r245.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r247.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th2/r248.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r301.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r302.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r303.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r304.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r305.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r306.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r307.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r308.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r309.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r310.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r311.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r312.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r313.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r314.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r315.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r316.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r317.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r318.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r320.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r321.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r322.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r331.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r332.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r333.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r334.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| th3/r335.jpg | unknown | unknown | unknown | unknown | 2026-12-15 | file: no address |
+| txt/cm1.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm10.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm11.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm12.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm13.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm14.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm15.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm16.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm17.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm18.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm19.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm1s.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm2.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm20.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm20a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm20b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm20t.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm21.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm22.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm23.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm24.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm25.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm26.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm27.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm28.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm29.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm3.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm30.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm4.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm5.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm6.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm7.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm8.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cm9.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/cmsheet.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 | own |
+| txt/front.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/pa.png | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/pb.png | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s141.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s143.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s218.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s222.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s223.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/big_s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/faces.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p3a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p3b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p4a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p4b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p5a.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/p5b.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s1.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s10.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s101.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s102.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s103.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s104.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s105.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s106.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s107.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s108.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s109.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s11.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s110.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s111.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s112.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s113.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s114.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s115.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s116.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s117.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s118.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s119.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s12.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s120.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s121.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s122.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s123.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s124.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s125.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s126.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s127.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s128.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s129.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s13.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s130.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s131.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s132.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s133.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s134.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s135.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s136.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s137.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s138.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s139.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s14.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s140.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s141.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s142.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s143.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s144.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s145.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s146.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s147.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s148.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s149.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s15.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s150.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s151.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s152.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s153.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s154.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s155.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s156.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s157.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s158.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s159.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s16.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s160.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s161.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s162.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s163.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s164.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s165.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s166.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s167.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s168.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s169.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s17.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s170.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s171.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s172.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s173.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s174.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s175.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s176.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s177.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s178.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s179.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s18.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s180.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s181.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s182.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s183.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s184.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s185.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s186.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s187.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s188.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s189.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s19.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s190.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s191.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s192.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s193.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s194.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s195.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s196.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s197.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s198.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s199.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s2.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s20.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s200.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s201.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s202.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s203.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s204.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s205.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s206.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s207.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s208.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s209.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s21.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s210.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s211.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s212.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s213.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s214.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s215.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s216.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s217.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s218.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s219c.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s22.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s220.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s221.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s222.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s223.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s226.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s227.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s228.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s229.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s23.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s230.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s231.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s232.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s233.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s234.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s235.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s236.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s237.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s238.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s239.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s24.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s240.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s241.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s242.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s243.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s25.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s26.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s27.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s28.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s29.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s3.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s30.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s31.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s32.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s33.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s34.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s35.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s36.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s37.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s38.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s39.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s4.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s40.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s41.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s42.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s43.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s44.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s45.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s46.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s47.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s48.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s49.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s5.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s6.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s7.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s8.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/s9.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 | own |
+| txt/ser/sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 | own |
+| txt/ser/st_s191.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s192.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s236.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s237.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s238.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s239.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s240.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s241.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/st_s242.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/stsheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-20 | own |
+| txt/ser/v_s219.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/v_s224.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
+| txt/ser/v_s225.jpg | unknown | unknown | unknown | unknown | 2026-12-20 | file: no address |
 
 593 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
 ## Official sources
 The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
 From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
-| Source | URL | Opened (date) | Gone through? | What it gave |
-|---|---|---|---|---|
-| Own website or channel | - | none found | - | toos.ir does not resolve |
-| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5203/ | yes, 23 Dec 2026 | no | Tous Cultural Landscape (2007) |
-| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/ferdowsi-iii/ | yes, 24 Dec 2026 | yes | the mausoleum |
-| Heritage office of Razavi Khorasan | https://razavi.mcth.ir | yes, 23 Dec 2026 | no | news |
-| Paper on how the tomb came to be built | https://at.journals.ikiu.ac.ir/article_2169.html | no, 24 Dec 2026: time out | no | found by search |
-| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [راههای باستانی توس به نیشابور و آثار تاریخی مجاور آنها](https://journal.richt.ir/athar/article-1-222-fa.html) |
-| Athar-e Iran, 1936-1949, 4 vols. (the first heritage service's own reports, plans and plates) | https://archive.org/details/bim_early-english-books-1641-1700_1936_1 | yes, 24 Dec 2026 | no | open scans, about 200 MB each (…_1937_2, …_1938_3, …_1949_4); look for this place in the contents |
-| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+| Source | URL | Opened (date) | Gone through? | What it gave | Kept |
+|---|---|---|---|---|---|
+| Own website or channel | - | none found | - | toos.ir does not resolve | file: no address, a library |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5203/ | yes, 23 Dec 2026 | no | Tous Cultural Landscape (2007) | file: failed before |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/ferdowsi-iii/ | yes, 24 Dec 2026 | yes | the mausoleum | file: failed before |
+| Heritage office of Razavi Khorasan | https://razavi.mcth.ir | yes, 23 Dec 2026 | no | news | link 2026-12-24 |
+| Paper on how the tomb came to be built | https://at.journals.ikiu.ac.ir/article_2169.html | no, 24 Dec 2026: time out | no | found by search | file: failed before |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [راههای باستانی توس به نیشابور و آثار تاریخی مجاور آنها](https://journal.richt.ir/athar/article-1-222-fa.html) | link 2026-12-24 |
+| Athar-e Iran, 1936-1949, 4 vols. (the first heritage service's own reports, plans and plates) | https://archive.org/details/bim_early-english-books-1641-1700_1936_1 | yes, 24 Dec 2026 | no | open scans, about 200 MB each (…_1937_2, …_1938_3, …_1949_4); look for this place in the contents | link 2026-12-24 |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file | file: no address, a library |
 
 ## Other sources
-| Source | URL | What it gave |
-|---|---|---|
-| English Wikipedia, "Tomb of Ferdowsi" | https://en.wikipedia.org/wiki/Tomb_of_Ferdowsi | history: burial at Tus, the small earlier shrine, completion in 1934, white marble |
-| Persian Wikipedia, «آرامگاه فردوسی» | https://fa.wikipedia.org/wiki/آرامگاه_فردوسی | history (design approvals 1307/1312 SH, finished 1313 SH, rebuild finished 1347 SH after settlement, museum); four panels of 12 couplets, the south one with the opening couplets |
-| English Wikipedia, "Ferdowsi millenary" | https://en.wikipedia.org/wiki/Ferdowsi_millenary | the 1934 congress dates; the tomb's inauguration as the final event |
-| Shahnameh text on ganjoor.net | https://ganjoor.net | the verses matched against the panel photos (round 6) |
-| Commons file "Ferdosi Tomb2" (cm1) | https://commons.wikimedia.org/wiki/File:Ferdosi_Tomb2.jpg | north panel verses |
-| Commons file "Tomb of Ferdowsi, Tus, Mashhad, Iran (146)" (s219) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi,_Tus,_Mashhad,_Iran_(146).jpg | east panel verses |
-| Commons file "Tomb of Ferdowsi, Tus, Mashhad, Iran (150)" (s223; same series (151), (152) = s224, s225) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi,_Tus,_Mashhad,_Iran_(150).jpg | west panel verses |
-| Commons file "Ferdowsi Tomb Inscription" (cm20) | https://commons.wikimedia.org/wiki/File:Ferdowsi_Tomb_Inscription.jpg | the plinth band is prose naming people (left plain) |
-| Commons file "Tomb of Ferdowsi (WLM 2015)" (s242) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi_(WLM_2015).jpg | statue with its plinth, from front-left |
-| Commons statue files (c1–c9 / s191, s192, s236–s240; which c-number is which file not recorded) | https://commons.wikimedia.org/wiki/File:Ferdosy5.jpg, https://commons.wikimedia.org/wiki/File:Ferdowsi_statue,_Tus.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran_3.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran_4.jpg | statue pose, proportions and close detail |
-| Travel site (d1–d3; image URLs not kept in the repo) | https://www.destinationiran.com | d1 the granite plinth; d3 frontal long-lens view of the tomb used for proportions |
-| National tourism site page on the tomb | https://visitiran.ir/fa/attraction/آرامگاه-حکیم-ابوالقاسم-فردوسی | statue "beside the large pool" (cited in `reviews/2026-12-19-codex-2.md`) |
-| Nastaliq font, Open Font License 1.1 | https://github.com/notofonts/nastaliq | the subset in `src/scenes/tomb-of-ferdowsi/font.js` |
-| OpenStreetMap contributors, ODbL 1.0 (22 Dec 2026) | https://www.openstreetmap.org/way/966196557 (ways 187756493, 187758045, 187758074, 351952091, 353167628–60, 486796364, 857237134–50, 966196532–609, 966200007–22) | the site plan, the terrace, its stairs, the tomb's outline and heights, the site map |
-| A free world satellite basemap, zoom 19 (22 Dec 2026) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | plaza, beds, basins, tree crowns, the roof's width; looked at and measured only |
-| Encyclopaedia Iranica, "Ferdowsi iii. Mausoleum" | https://iranicaonline.org/articles/ferdowsi-iii | the hall of about 900 m² dug out under the first chamber, entered from the west, with tiles, inscriptions and sculpted panels |
-| Travel guide page (Persian) | https://www.karnaval.ir/things-to-do/tomb-of-ferdowsi | hall 30 × 30 m and 5 m deep, columns 0.70 m twenty-sided, 24 or 20 below and 8 above, wall marble 20 × 50 cm, floor 90 × 90 and 40 × 90 cm |
-| Travel guide page (Persian) | https://nedabal.com/travel-guide/mashhad/ferdowsi-tomb | gravestone 0.90 × 1.54 m, 20 columns 4.60 m high, entrance on the west |
-| Hotel magazine page (Persian) | https://www.epersianhotel.com/mag/mashhad/%D8%A2%D8%B1%D8%A7%D9%85%DA%AF%D8%A7%D9%87-%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C-%D9%85%D8%B4%D9%87%D8%AF | 20 twenty-sided columns 4.60 m, stepped mosaic-tile ceiling 23 m over the floor, reliefs on the stair walls |
+| Source | URL | What it gave | Kept |
+|---|---|---|---|
+| English Wikipedia, "Tomb of Ferdowsi" | https://en.wikipedia.org/wiki/Tomb_of_Ferdowsi | history: burial at Tus, the small earlier shrine, completion in 1934, white marble | link 2026-12-24 |
+| Persian Wikipedia, «آرامگاه فردوسی» | https://fa.wikipedia.org/wiki/آرامگاه_فردوسی | history (design approvals 1307/1312 SH, finished 1313 SH, rebuild finished 1347 SH after settlement, museum); four panels of 12 couplets, the south one with the opening couplets | link 2026-12-24 |
+| English Wikipedia, "Ferdowsi millenary" | https://en.wikipedia.org/wiki/Ferdowsi_millenary | the 1934 congress dates; the tomb's inauguration as the final event | link 2026-12-24 |
+| Shahnameh text on ganjoor.net | https://ganjoor.net | the verses matched against the panel photos (round 6) | link 2026-12-24 |
+| Commons file "Ferdosi Tomb2" (cm1) | https://commons.wikimedia.org/wiki/File:Ferdosi_Tomb2.jpg | north panel verses | link 2026-12-24 |
+| Commons file "Tomb of Ferdowsi, Tus, Mashhad, Iran (146)" (s219) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi,_Tus,_Mashhad,_Iran_(146).jpg | east panel verses | link 2026-12-24 |
+| Commons file "Tomb of Ferdowsi, Tus, Mashhad, Iran (150)" (s223; same series (151), (152) = s224, s225) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi,_Tus,_Mashhad,_Iran_(150).jpg | west panel verses | link 2026-12-24 |
+| Commons file "Ferdowsi Tomb Inscription" (cm20) | https://commons.wikimedia.org/wiki/File:Ferdowsi_Tomb_Inscription.jpg | the plinth band is prose naming people (left plain) | link 2026-12-24 |
+| Commons file "Tomb of Ferdowsi (WLM 2015)" (s242) | https://commons.wikimedia.org/wiki/File:Tomb_of_Ferdowsi_(WLM_2015).jpg | statue with its plinth, from front-left | link 2026-12-24 |
+| Commons statue files (c1–c9 / s191, s192, s236–s240; which c-number is which file not recorded) | https://commons.wikimedia.org/wiki/File:Ferdosy5.jpg, https://commons.wikimedia.org/wiki/File:Ferdowsi_statue,_Tus.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran_3.jpg, https://commons.wikimedia.org/wiki/File:Statue_of_Ferdowsi_in_Tus,_Iran_4.jpg | statue pose, proportions and close detail | link 2026-12-24 |
+| Travel site (d1–d3; image URLs not kept in the repo) | https://www.destinationiran.com | d1 the granite plinth; d3 frontal long-lens view of the tomb used for proportions | link 2026-12-24 |
+| National tourism site page on the tomb | https://visitiran.ir/fa/attraction/آرامگاه-حکیم-ابوالقاسم-فردوسی | statue "beside the large pool" (cited in `reviews/2026-12-19-codex-2.md`) | link 2026-12-24 |
+| Nastaliq font, Open Font License 1.1 | https://github.com/notofonts/nastaliq | the subset in `src/scenes/tomb-of-ferdowsi/font.js` | link 2026-12-24 |
+| OpenStreetMap contributors, ODbL 1.0 (22 Dec 2026) | https://www.openstreetmap.org/way/966196557 (ways 187756493, 187758045, 187758074, 351952091, 353167628–60, 486796364, 857237134–50, 966196532–609, 966200007–22) | the site plan, the terrace, its stairs, the tomb's outline and heights, the site map | link 2026-12-24 |
+| A free world satellite basemap, zoom 19 (22 Dec 2026) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | plaza, beds, basins, tree crowns, the roof's width; looked at and measured only | link 2026-12-24 |
+| Encyclopaedia Iranica, "Ferdowsi iii. Mausoleum" | https://iranicaonline.org/articles/ferdowsi-iii | the hall of about 900 m² dug out under the first chamber, entered from the west, with tiles, inscriptions and sculpted panels | file: failed before |
+| Travel guide page (Persian) | https://www.karnaval.ir/things-to-do/tomb-of-ferdowsi | hall 30 × 30 m and 5 m deep, columns 0.70 m twenty-sided, 24 or 20 below and 8 above, wall marble 20 × 50 cm, floor 90 × 90 and 40 × 90 cm | link 2026-12-24 |
+| Travel guide page (Persian) | https://nedabal.com/travel-guide/mashhad/ferdowsi-tomb | gravestone 0.90 × 1.54 m, 20 columns 4.60 m high, entrance on the west | link 2026-12-24 |
+| Hotel magazine page (Persian) | https://www.epersianhotel.com/mag/mashhad/%D8%A2%D8%B1%D8%A7%D9%85%DA%AF%D8%A7%D9%87-%D9%81%D8%B1%D8%AF%D9%88%D8%B3%DB%8C-%D9%85%D8%B4%D9%87%D8%AF | 20 twenty-sided columns 4.60 m, stepped mosaic-tile ceiling 23 m over the floor, reliefs on the stair walls | link 2026-12-24 |

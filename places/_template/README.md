@@ -35,7 +35,7 @@ Measured ms (machine, resolution, `?debug=1`), start-up ms.
 A short history with sources (links).
 
 ## Files here
-- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
-- `LIBRARY.md`: the books, papers, plans and films held in `refs/library/` (git-ignored).
+- `SOURCES.md`: every reference image, each a link or a file. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
+- `LIBRARY.md`: the books, papers, plans and films, linked, or kept in `refs/library/` when hard to get (git-ignored).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

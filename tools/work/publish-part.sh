@@ -26,6 +26,7 @@ if [[ -z $FORCE && $id != - ]]; then old=(); for g in $(git -C $T ls-tree -r --n
   h=$(hashof $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { old+=("$g ($c)"); break; }; done
 done; (( $#old )) && { echo "REFUSED: $#old of $id's files in $S are older published versions; take origin/main's in first (FORCE=1 only to undo on purpose):"; print -l ${old[1,8]}; exit 1; }; fi
+[[ $id != - && -d $S/places/$id && ! -f $S/places/$id/README.md ]] && own=(${own:#places/$id})   # only refs/ lies there (a library kept for a place built elsewhere): the live notes stay
 for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
 [[ $id != - && ! -e $S/places/$id/LIBRARY.md ]] && git -C $T checkout -q HEAD -- places/$id/LIBRARY.md 2>/dev/null   # a worktree older than the list of books must not delete it
 if [[ -z $FORCE && $# -gt 0 ]]; then python3 $T/tools/work/merge-shared.py $T $S "$@" || exit 1; fi   # never undo what others published since

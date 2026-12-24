@@ -38,9 +38,9 @@ gardens, villages and cities), is in [CLAUDE.md](CLAUDE.md) under "Standards for
    `NOTES.md` (measured facts) and the newest file in `reviews/`.
 2. Get the reference photos: `node tools/fetch-refs.mjs <id>` downloads every image listed in `SOURCES.md` into
    `places/<id>/refs/`. Add new ones the same way the old ones were added: save the image into `refs/` and write its
-   row in `SOURCES.md` at once (file | page URL | image URL | author/licence | what it shows | date found).
-   Books, papers, reports, plans and films are files too, in `places/<id>/refs/library/`, listed in `places/<id>/LIBRARY.md` (docs/GUIDE.md, 3.2.1). Those files are never committed; the list says
-   where to get each one. All works of all places: `docs/LIBRARY.md`. What nobody could open yet: `docs/CLOSED-SOURCES.md`; if you can, say so in your pull request.
+   row in `SOURCES.md` at once (file | page URL | image URL | author/licence | what it shows | date found | kept).
+   What opens for anyone is only linked (`link <date tested>` in the last column; `node tools/source-links.mjs <id> --write` tests and fills it); what is hard to get is marked `file: <why>` and kept outside the repo
+   (docs/GUIDE.md, 3.2). Books, papers, reports, plans and films are listed the same way in `places/<id>/LIBRARY.md`. No photo, book or plan is ever committed; the lists say where to get each one. All works of all places: `docs/LIBRARY.md`. What nobody could open yet: `docs/CLOSED-SOURCES.md`; if you can, say so in your pull request.
 3. Change only `src/scenes/<id>.js` and `src/scenes/<id>/` (and `src/lib/` if a shared helper must improve; say so in
    the pull request). Put every new measured fact in `NOTES.md` with its source.
 4. Check it (see "Check" below).

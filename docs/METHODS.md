@@ -95,6 +95,18 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
   Bishapur only 2-3 % of the picture was well attested among the buildings, so the third state was not built; the study stays in the place's folder, with the source still unread.
 - Give the study to an independent reader without telling the verdict: ten corrections came from one round.
 
+## Sources: link or file, the backup, the owner's downloads (24 Dec 2026)
+- **Public and easily had: only a link; hard to get: a file** (docs/GUIDE.md 3.2.1). `node tools/source-links.mjs <id> --write` tests the addresses and marks the rows, `--keep` writes `refs/keep.txt`. The first run over all places: about 10,000 rows, 1,500 requests, 8 minutes;
+  Commons answers 50 file names a request, but wants a pause of 4 s between two.
+- **The backup**: after saving sources that are hard to get, a session on the owner's computer runs `python3 ~/p/iran-scenes-work/sources-backup/backup.py <id>`. It sends the files named in `refs/keep.txt`, only what changed, to the private backup, and deletes nothing there.
+- **Keep your originals in the MAIN clone's `places/<id>/refs` from the start**, not in work folders or a worktree: the backup sees only that place, and work folders get cleared. A large find: `refs/found/<set>/`.
+- **What the owner fetches by hand** lies in `~/Downloads` or `~/Downloads/<scene>`: move, rename and delete nothing there and open nothing that is plainly not ours. The scene's session copies it (`cp -c`) into the library with its row and its line in keep.txt; once read, the findings
+  go into NOTES.md and the row leaves docs/CLOSED-SOURCES.md (docs/GUIDE.md 3.2.3).
+- **Scans of the National Library** are under an undertaking not to be passed on: `library-add.mjs ... --undertaking`, never in keep.txt.
+- **A shrine's channel on Eitaa opens without a login** (Alaeddin Hossein shrine): read `eitaa.com/robots.txt` first (all open on 24 Dec 2026), then the public page `https://eitaa.com/<channel>`, page by page by its own link to older posts (`?before=<post>`), one request at a time, 3 s apart;
+  stop at any refusal. Pictures come in preview size, films only as a tiny still. Try it for every shrine that has a channel; personal accounts show nothing and are left alone.
+- **A journal's page often names its file** (`citation_pdf_url` in its source): write that address into the row, it is what brings the paper back. A Flickr file name `<number>_<code>` gives its page: `flickr.com/photo.gne?id=<number>`.
+
 ## Small lessons from the scenes
 - **Cloudy dark blotches on a tiled wall by day** (23 Dec 2026, Alaeddin Hossein shrine): thin brass, such as lamp chains, merged into one mesh smears in the
   shadow map. Leave that mesh out of the shadow pass (`castShadow = false`); nobody misses the shadow of a chain.

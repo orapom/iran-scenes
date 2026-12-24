@@ -115,7 +115,7 @@ It holds (see [places/README.md](../places/README.md) for the standard):
 |---|---|
 | `README.md` | What the place is (fa + en paragraph), the viewpoint and why, how it is built (part → file), day/night, eras, known gaps, frame time, a short history with sources |
 | `SOURCES.md` | One row per reference image, written when the image is saved; "Other sources" for plans, elevation data, papers, reconstructions |
-| `LIBRARY.md` | The books, papers, reports, plans and films held as files in `refs/library/`: one row each (chapter 3.2.1) |
+| `LIBRARY.md` | The books, papers, reports, plans and films, one row each: a link, or a file in `refs/library/` when hard to get (chapter 3.2) |
 | `NOTES.md` | Measured facts and proportions, each with its source; inscriptions with their confirmed text |
 | `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, reviewed by, what is left; in the same commit as the code |
 | `refs/` | The photos, git-ignored except `refs/README.md` |
@@ -170,29 +170,51 @@ day and at night, close-ups of every material, interiors, aerial views.
 | Reconstructions | published reconstructions and museum models | the `complete` era: look only, never copy |
 
 ### 3.2 How to record them
-- Save each image into `places/<id>/refs/` and **at once** add its row to `places/<id>/SOURCES.md`:
-  `file | page URL | image URL | author/licence | what it shows (part, angle, day/night, date taken) | date found`.
+- Every picture you use gets its row in `places/<id>/SOURCES.md` **at once**:
+  `file | page URL | image URL | author/licence | what it shows (part, angle, day/night, date taken) | date found | kept`.
   Never fill in a URL afterwards from memory: unknown → `unknown`.
-- Plans, papers, elevation data and reconstructions go under "Other sources" (source | URL | what it gave). Name the
+- Plans, papers, elevation data and reconstructions go under "Other sources" (source | URL | what it gave | kept). Name the
   elevation dataset for any terrain.
-- `refs/` is git-ignored; anyone rebuilds it with
-  `node tools/fetch-refs.mjs <id|all> [--force] [--dry]` (downloads every "Image URL" that is not `unknown`).
 - In your log, count how many refs came from each kind of source.
 
-#### 3.2.1 The library: books, papers, reports, plans, films
-An address dies, a session's folder is cleared: a work that a scene needs is kept as a file the day it is found, read or not (owner, 24 Dec 2026).
-- **The files** lie in `places/<id>/refs/library/<author>-<year>-<short-title>.<ext>` in the main clone on the owner's computer, with their checksums in `SHA256.txt`. Git ignores the folder: the repo
-  is public, so no book, PDF or plan is ever committed.
-- **The list** is `places/<id>/LIBRARY.md`, committed: file | work | pages | wanted for | address or library | rights | checksum | how far read and what it gave. Begin it from `places/_template/LIBRARY.md`.
-- **Taking one in**, also from a worktree: `node tools/library-add.mjs <id> <file> <name>`. It copies the file into the main clone (the original stays), writes and tests the checksum, tells when another place
-  holds the work already, and prints the row to fill in. Do it at once, not at the end of the pass: files in `.work/` and temporary folders get lost.
+#### 3.2.1 Link or file
+The owner, 24 Dec 2026: what is public and easily had is only linked; only what is hard to get is kept. The last column, **Kept**, says which:
+
+| Kept | When | What is kept |
+|---|---|---|
+| `link 2026-12-24` | it opened for anyone by a plain request on that day (no login, fee, check for humans or special connection) and has never failed us: Commons, archive.org, open journals, a museum's open page, an official site that simply opens | the address of the page **and** of the file, title, author, pages, the date tested, what it gave. A local copy is a cache: delete it when you are done, `node tools/fetch-refs.mjs <id>` brings it back. `(sample)` after the date: judged by a sample of its site |
+| `file: <why>` | fetched by the owner; closed, paid, on request; only in the web archive; in a channel; a film's frame, or a picture that took work to get; it failed at least once; gone since; no address recorded | the file, in the **main clone's** `places/<id>/refs/`, named in `refs/keep.txt` (one path a line), and so in the owner's private backup |
+| `own` | sheets, crops and drawings our own work made | nothing |
+
+- **The marks are put by** `node tools/source-links.mjs <id> --write`: it tests the new addresses gently and fills the column. A row once marked `file` stays so, also when the source opens again. A page that opens is not yet the
+  file: for a paid book write `file: paid` by hand.
+- **`refs/keep.txt`**: `node tools/source-links.mjs <id> --keep` writes it from the lists. `refs/` and keep.txt are git-ignored: no photo, book or plan is ever committed.
+- **Originals go into the main clone's `places/<id>/refs/` from the start**, not into work folders, also from a worktree: the backup sees only that place. A large find goes to `refs/found/<set>/` (site, eitaa, films ...); all of
+  `found/` is kept.
+
+#### 3.2.2 Books, papers, reports, plans, films
+- **The list** is `places/<id>/LIBRARY.md`, committed: file | work | pages | wanted for | address or library | rights | checksum | read | kept. Begin it from `places/_template/LIBRARY.md`. A link gets the page and, in brackets,
+  the address of the file itself; its checksum may be `-`.
+- **A file that must be kept** (3.2.1), also from a worktree: `node tools/library-add.mjs <id> <file> <author>-<year>-<short-title>.<ext>`. It copies the file into the main clone's `places/<id>/refs/library/` (the original stays), writes the
+  checksum into `SHA256.txt` and the path into keep.txt, tells when another place holds the work already, and prints the row. Do it at once: files in `.work/` and temporary folders get lost.
+- **Scans under an undertaking** not to pass them on (the National Library's): `--undertaking`. They stay on the owner's computer, are never in keep.txt and never in a backup, also not a private one; Rights says "not to be passed on".
 - **A work that serves several places** is listed once, where it serves most. That row names the others in bold ids under "Wanted for"; they point to it from "Held at another place" in their own list.
 - **Pictures** stay in SOURCES.md, also a single plan saved as a picture. The work itself keeps its row under "Official sources" or "Other sources" there, for the visitors' page.
 - **After reading**, write in the row how far (pages, date) and what it gave; the facts go into NOTES.md with the page.
-- **What cannot be had** goes to [CLOSED-SOURCES.md](CLOSED-SOURCES.md), every try with its date and answer, and is tried again at the start of each pass. Once it is here: a row in LIBRARY.md, and the row there goes.
 - **All works of all places**: [LIBRARY.md](LIBRARY.md), made by `node tools/library-index.mjs` (a publish does it by itself). Look there before you search for a book.
-- **The check**: `node tools/check-places.mjs <id>` tests the list's form; where the files lie it also tests that every file has its row, every row its file, and that the checksums fit. From a worktree:
+- **The check**: `node tools/check-places.mjs <id>` tests the form of the lists; where the files lie it also tests that every kept file has its row, its checksum and its line in keep.txt. From a worktree:
   `node tools/check-places.mjs <id> --held <main clone>`.
+
+#### 3.2.3 What the owner fetches by hand
+- The owner drops files into `~/Downloads`, or `~/Downloads/<scene>`. Nobody moves, renames or deletes anything there, and nobody opens files there that are plainly not ours.
+- The scene's session copies them (`cp -c`, no extra disk) into the library under the library's names (`library-add.mjs` does it), with a row in LIBRARY.md: address, "fetched by the owner", date, state (not looked at / looked at / used for),
+  `file: fetched by the owner`; pictures the same way into `refs/` and SOURCES.md.
+- Once read: findings into NOTES.md, and the row leaves CLOSED-SOURCES.md.
+
+#### 3.2.4 What cannot be had
+[CLOSED-SOURCES.md](CLOSED-SOURCES.md) is the owner's one list for all places. Every try with its date and answer; each session tries its own rows again at the start of a pass.
+- **For the owner** (first part, most useful first): only what a person can open with a browser, with the link straight to the file or page, one line on what to look for, and the file to expect.
+- Then "Try again", "A library, a purchase or a request", and last "Do not ask again soon": what the owner has tried in vain.
 
 - **Searching by script**: one session got unrelated pictures from one image search engine and usable page and image
   URLs from another: look at the first results before downloading many.
@@ -725,7 +747,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] Loader in `src/view.js` (or left to the orchestrator / `publish-part.sh`).
 - [ ] `cp -R places/_template places/<id>`; own port, build folder (`dist-<id>`) and tmux name (not `isc-*`).
 - [ ] 10-15+ references, half or more not from Commons, each with its SOURCES.md row written when saved.
-- [ ] docs/LIBRARY.md looked through for works that serve this place; every book, paper, plan or film found is in `refs/library/` with its row in LIBRARY.md.
+- [ ] docs/LIBRARY.md looked through for works that serve this place; every book, paper, plan or film found has its row in LIBRARY.md, as a link or a file (3.2.1)
 - [ ] Plan of the whole site: frame, outline, every building and interior, 12+ measured items with grades, parts list,
       the viewpoint solved from a photo, eras and their evidence, where visitors walk (NOTES.md / PLAN.md, README).
 - [ ] The monument first, part by part (each part checked and published), then its surroundings.

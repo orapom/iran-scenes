@@ -4,9 +4,9 @@
 // CHANGELOG.md, refs/README.md, reviews/ or briefs/, or when its newest CHANGELOG entry (## YYYY-MM-DD) is older than
 // the last commit that changed src/scenes/<id>.js or src/scenes/<id>/. A place being built (a folder but not built)
 // gets the same checks as warnings. Template text left in place is a warning. Exit code 1 when anything fails.
-// A place with books, papers, plans or films (places/<id>/LIBRARY.md, docs/GUIDE.md 3.2.1): the list's form is checked everywhere; where the files
-// themselves lie (places/<id>/refs/library/, only on the computer that keeps them) every file must have its row and every row its file and the
-// checksum that fits. From a worktree, `--held <main clone>` checks the worktree's lists against the files in that clone. Test: tools/test-library.mjs.
+// Sources, link or file (docs/GUIDE.md 3.2): every row of SOURCES.md and LIBRARY.md says under "Kept" whether it is a link or a file (a missing mark is a
+// warning). LIBRARY.md: the list's form is checked everywhere; where the files lie (places/<id>/refs/library/, only on the computer that keeps them) every file
+// must have its row and every row marked "file" its file, the checksum that fits and its line in refs/keep.txt. docs/CLOSED-SOURCES.md: its columns (a warning). From a worktree, `--held <main clone>` checks the worktree's lists against the files in that clone. Test: tools/test-library.mjs.
 // Needs the git history (in CI: actions/checkout with fetch-depth: 0).
 //
 // Given border files instead, it runs the map pin check (tools/check-pins.mjs):
@@ -22,7 +22,7 @@ if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
 } else {
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const { PLACES } = await import(path.join(ROOT, 'src/places.js'));
-  const { allLibraries, checkLibrary } = await import('./library.mjs'), { indexText } = await import('./library-index.mjs');
+  const { KEPT, allLibraries, checkLibrary, checkClosed, sourceRows } = await import('./library.mjs'), { indexText } = await import('./library-index.mjs');
   const libs = allLibraries(ROOT); let works = 0, heldN = 0;
   const P = (id, f = '') => path.join(ROOT, 'places', id, f);
   const ids = new Set(PLACES.filter((p) => p.built).map((p) => p.id));
@@ -58,9 +58,12 @@ if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
         const t = existsSync(P(id, f)) ? readFileSync(P(id, f), 'utf8') : '';
         if (/«نام فارسی»|YYYY-MM-DD: short title|Copy this folder to places/.test(t)) warn.push(f + ' still has template text');
       }
+      const S = existsSync(P(id, 'SOURCES.md')) ? sourceRows(readFileSync(P(id, 'SOURCES.md'), 'utf8')) : [], none = S.filter((r) => !r.kept).length, odd = S.filter((r) => r.kept && !KEPT.test(r.kept));
+      if (none) warn.push(`${none} of ${S.length} rows of SOURCES.md without "link" or "file" (node tools/source-links.mjs ${id} --write)`);
+      if (odd.length) warn.push(`SOURCES.md line ${odd[0].at + 1}: "${odd[0].kept}" under Kept is neither "link YYYY-MM-DD" nor "file: why"`);
       // the library: always the list's form; the files where they are
       const lib = await checkLibrary(ROOT, id, { held: held || ROOT, all: libs });
-      bad.push(...lib.faults); works += libs[id]?.rows.length || 0; if (lib.held) heldN++;
+      bad.push(...lib.faults); if (libs[id]?.old) warn.push('LIBRARY.md has no column "Kept" (node tools/source-links.mjs ' + id + ' --write)'); works += libs[id]?.rows.length || 0; if (lib.held) heldN++;
     }
     fails += bad.length; warns += warn.length;
     if (bad.length || warn.length) out.push(`${bad.length ? 'FAIL' : 'warn'} ${id}${built ? '' : ' (not built)'}: ${[...bad, ...warn].join('; ')}`);
@@ -68,6 +71,7 @@ if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
   for (const l of out) console.log(l);
   const idx = path.join(ROOT, 'docs/LIBRARY.md');
   if (Object.keys(libs).length && (!existsSync(idx) || readFileSync(idx, 'utf8') !== indexText(libs))) { warns++; console.log('warn docs/LIBRARY.md is out of date: node tools/library-index.mjs'); }
+  if (!only) for (const m of checkClosed(ROOT)) { warns++; console.log('warn docs/CLOSED-SOURCES.md ' + m); }
   if (works) console.log(`library: ${works} works listed; files compared at ${heldN} place${heldN === 1 ? "" : "s"}${heldN ? '' : ' (they are not on this computer: only the lists were checked)'}`);
   if (shallow) console.log('note: shallow clone, changelog dates not compared with code changes (fetch the full history)');
   console.log(`${n} places checked: ${fails} failures, ${warns} warnings`);

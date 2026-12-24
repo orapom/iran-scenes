@@ -1,0 +1,13 @@
+# Library: books, papers, reports, plans and films for this place
+
+**Kept** says `link` (opens for anyone on that day: only the address is kept, page and file) or `file` (hard to get: kept in `refs/library/` on the owner's computer, never in this public repo). Facts and measures are taken from the works, each
+with its page, into NOTES.md; no text, plate or plan is copied into the scene. A copy of a link: `node tools/fetch-refs.mjs <id> --library`. A file to keep: `node tools/library-add.mjs <id> <file> <author>-<year>-<short-title>.<ext>`, which prints the row.
+**Wanted for** names the parts and pages; a place id in bold (`**pasargadae**`) says the work serves that place too. **Read**: no / pages 12-40, date, what it gave / whole, date. How it works: docs/GUIDE.md, 3.2.
+Pictures stay in SOURCES.md; works nobody could get go to docs/CLOSED-SOURCES.md.
+
+| File | Work | Pages | Wanted for | Address or library | Rights | Checksum | Read | Kept |
+|---|---|---|---|---|---|---|---|---|
+| zmaizem-2025-dome-of-imam-husayn.pdf | S. R. Zmaizem, *The dome of the tomb of Imam al-Husayn, its building and what was written on it* (Arabic), Karbala 2025 | 142 | dome, drum, windows, plates, finial, flag; the new dome; for **imam-husayn-shrine** | https://publication.imamhussain.org/uploads/pdf/1753003170قبة%20مرقد%20الإمام%20الحسين_compressed.pdf | copyright, free to read | ff131d151fa7 | what SOURCES.md names; how many pages was not recorded | link 2026-12-24 |
+| karbala-centre-2018-pictures-1-two-shrines.pdf | Karbala Heritage Centre, *Illustrated encyclopaedia of the heritage of Karbala*, vol. 1: the two holy shrines (Arabic), Karbala 2018 | 198 | old photographs of both shrines and the ground between them; for **imam-husayn-shrine** | https://bibliography.mk.iq/files/26e55f99ae5d204b.pdf | copyright, free to read | 178c80a7ef80 | not recorded | link 2026-12-24 |
+| kawthar-2020-inner-doors-abbas-shrine.pdf | Kawthar Muhammad Ali, *The ornament of the inner doors of the shrine of al-Abbas* (Arabic), graduation thesis, University of Baghdad 2020 | 78 | each inner door: pattern, metal, writing | https://cofarts.uobaghdad.edu.iq/wp-content/uploads/sites/5/2021/10/الخصائص-الزخرفية-للابواب-الداخلية-في-العتبية-العباسية-المقدسة-كوثر-محمد-دكتور-وسام.pdf | copyright, free to read | c81fb39f5703 | not recorded | link 2026-12-24 |
+| atabat-quarterly-2025-4.pdf | Documentary quarterly on the holy shrines, no. 4, summer 2025 (Arabic), publishing house of the Husayn shrine | 156 | works, documents and photographs of the shrines of Iraq; for **imam-husayn-shrine** and **kazimayn** | https://publication.imamhussain.org/uploads/pdf/1757765190العتبات4_compressed.pdf | copyright, free to read | 88e15a1f38dc | not recorded | link 2026-12-24 |
