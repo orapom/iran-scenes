@@ -74,3 +74,13 @@ export function star(S, M, P, x, n, y = 2.36) { const w = P.w * n, h = P.h, r = 
 // the wall with a door: low arch over it, star panels beside it
 export function doorWall(S, M, a, dw, dh) { const o = { x: 0, w: 2 * dw + 0.7, y0: 1.2, spring: dh + 0.02, apex: dh + 0.52, pow: 2 }; guard(S, M.edge, arch(o), 0.1, 0.05); S.add(M.fine, face(arch({ ...o, y0: dh + 0.1 })).translate(0, 0, 0.008)); for (const s of [-1, 1]) { const x = s * (dw + 0.35 + (a - dw - 0.35) / 2), w = Math.max(0.2, a - dw - 0.56); guard(S, M.edge, rect(x - w / 2, x + w / 2, 1.4, 2.9), 0.05, 0.03, true); } }
 export function build(ctx) { const { M } = inside(ctx), S = new Bag('tomb-panels'); pier(S, M, 0); vines(S, M, 3, 3.2); return S.group(false); }
+
+// The dado of the tomb chamber, from near (dh-mirror-near, dh-tomb-up): whole slabs from the floor to the ledge, ivory with milk-white and pale green clouds, a few rust veins that run through a slab and fray; 3.8 x 1.2 m
+export function tombOnyx(k = 1) {
+  const W = Math.round(1216 * k), H = Math.round(384 * k), [c, g] = canvas(W, H), R = rng(91), T = Math.PI * 2; g.scale(W / 3.8, H / 1.2); g.fillStyle = '#e6e2cf'; g.fillRect(0, 0, 3.8, 1.2); let x = 0;
+  for (const w of [0.62, 0.98, 0.7, 0.86, 0.64]) { const gr = R(), a0 = 1.1 + (R() - 0.5) * 1.2; g.save(); g.beginPath(); g.rect(x, 0, w, 1.2); g.clip(); g.fillStyle = gr < 0.45 ? '#e8e3d0' : gr < 0.75 ? '#dbe0c6' : '#ebdfc2'; g.fillRect(x, 0, w, 1.2);
+    for (let i = 0; i < 60; i++) { const X = x + R() * w, Y = R() * 1.2, r = 0.06 + R() * 0.3, q = R(), col = q < 0.5 ? '252,250,240' : q < 0.78 ? '184,200,158' : q < 0.9 ? '214,204,172' : '222,178,116'; g.save(); g.translate(X, Y); g.rotate(a0 + (R() - 0.5) * 0.6); g.scale(1, 0.32); const s = g.createRadialGradient(0, 0, 0, 0, 0, r); s.addColorStop(0, `rgba(${col},0.4)`); s.addColorStop(1, `rgba(${col},0)`); g.fillStyle = s; g.beginPath(); g.arc(0, 0, r, 0, T); g.fill(); g.restore(); }
+    for (let i = 0; i < 1 + R() * 2; i++) { let X = x + R() * w, Y = 0, a = a0; const P = [[X, Y]]; let da = 0; for (let j = 0; j < 190; j++) { da = da * 0.86 + (R() - 0.5) * 0.11; a += da + (a0 - a) * 0.05; X += Math.cos(a) * 0.008; Y += Math.sin(a) * 0.008; P.push([X, Y]); } for (const [lw, col] of [[0.045, 'rgba(216,176,110,0.12)'], [0.014, 'rgba(190,140,84,0.24)'], [0.0022, 'rgba(156,96,52,0.6)']]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); P.forEach(([u, v], j) => (j ? g.lineTo(u, v) : g.moveTo(u, v))); g.stroke(); } }
+    g.restore(); g.fillStyle = 'rgba(120,112,92,0.6)'; g.fillRect(x, 0, 0.005, 1.2); x += w; }
+  return tex(c);
+}

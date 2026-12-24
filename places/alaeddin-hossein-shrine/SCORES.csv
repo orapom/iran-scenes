@@ -398,3 +398,34 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T17:25,a243a5ce,18,after,long-walls,today,6,7,90,claude-opus-5-6,rebuild,code,22,blank inscription frieze
 2026-12-24T17:25,a243a5ce,18,after,great-hall,today,6,7,90,claude-opus-5-6,refine,code,25,smeared vault facets and even light
 2026-12-24T17:25,a243a5ce,18,after,north-hall-from-pass-17,today,4.5,4.5,75,claude-opus-5-6,light,code,4,bare smeared walls with no photo
+2026-12-24T19:10,fd5bf452,19,after,whole,today,6.5,7,90,claude-opus-5-6,refine,code,3,plastic pots and palms; dome pattern too coarse
+2026-12-24T19:10,fd5bf452,19,after,front,today,6.5,7,95,claude-opus-5-6,refine,code,8,lower arches too round; one garbled cartouche
+2026-12-24T19:10,fd5bf452,19,after,great-iwan,today,6,7,95,claude-opus-5-6,rebuild,code,12,round-shouldered back arch and repeated vault scales
+2026-12-24T19:10,fd5bf452,19,after,porch-galleries,today,5.5,6,85,claude-opus-5-6,none,,0,wallpaper-like tile repeat and blank dado
+2026-12-24T19:10,fd5bf452,19,after,minarets,today,6.5,7,98,claude-opus-5-6,rebuild,code,9,blocky green muqarnas collar
+2026-12-24T19:10,fd5bf452,19,after,dome,today,7,7,98,claude-opus-5-6,none,,0,stepped brick edges smoothed and too much white
+2026-12-24T19:10,fd5bf452,19,after,east-face,today,6,6.5,90,claude-opus-5-6,rebuild,code,20,blank cartouches and empty wall texts
+2026-12-24T19:10,fd5bf452,19,after,west-face,today,5.5,5.5,80,claude-opus-5-6,rebuild,code,22,ornament instead of script frieze
+2026-12-24T19:10,fd5bf452,19,after,court,today,6,6.5,90,claude-opus-5-6,rebuild,code,12,brick block behind tower missing; clean oversized paving
+2026-12-24T19:10,fd5bf452,19,after,square,today,6,7,90,claude-opus-5-6,none,,0,paving lacks pink worn stone
+2026-12-24T19:10,fd5bf452,19,after,clock-tower,today,6.5,7,95,claude-opus-5-6,light,code,2,veined slab walls and glossy plinth
+2026-12-24T19:10,fd5bf452,19,after,tomb-chamber,today,5.5,6.5,90,claude-opus-5-6,rebuild,code,8,mirror work is random glitter
+2026-12-24T19:10,fd5bf452,19,after,zarih,today,6.5,7,95,claude-opus-5-6,none,,0,medallions without names and lumpy gold relief
+2026-12-24T19:10,fd5bf452,19,after,south-hall,today,5,5,75,claude-opus-5-6,refine,code,4,curtain blocks view; crumpled gold vault
+2026-12-24T19:10,fd5bf452,19,after,side-porticos,today,5.5,6.5,90,claude-opus-5-6,light,code,2,coarse repeated scrolls and lumpy shoes
+2026-12-24T19:10,fd5bf452,19,after,mosque-outside,today,6.5,7,95,claude-opus-5-6,none,,0,heavy eave and flat orange timber
+2026-12-24T19:10,fd5bf452,19,after,mosque-inside,today,5,5,85,claude-opus-5-6,none,,0,no photo; oversized brick and plastic columns
+2026-12-24T19:10,fd5bf452,19,after,north-hall,today,5.5,5.5,80,claude-opus-5-6,none,,0,no photo; noisy mirrors and smeared vault
+2026-12-24T19:10,fd5bf452,19,after,seminary,today,6,6.5,90,claude-opus-5-6,none,,0,ball-shaped bush and black doorway
+2026-12-24T19:10,fd5bf452,19,after,library,today,5.5,6.5,85,claude-opus-5-6,light,code,2,crude partition in foreground
+2026-12-24T19:10,fd5bf452,19,after,museum,today,5.5,7,90,claude-opus-5-6,none,,0,plain grey objects and glass without reflections
+2026-12-24T19:10,fd5bf452,19,after,observatory-roofs,today,6,6.5,85,claude-opus-5-6,none,,0,slotted wall too long with too many slots
+2026-12-24T19:10,fd5bf452,19,after,precinct-air,today,5.5,7,90,claude-opus-5-6,refine,code,5,city of repeated boxes
+2026-12-24T19:10,fd5bf452,19,after,east-court,today,6,6,85,claude-opus-5-6,none,,0,blank frieze and flat blue gate leaves
+2026-12-24T19:10,fd5bf452,19,after,streets,today,6.5,5.5,75,claude-opus-5-6,light,code,1,colonnade gate and shops not shown
+2026-12-24T19:10,fd5bf452,19,after,car-park,today,6.5,6,85,claude-opus-5-6,light,code,1,opaque black car windows and plain buildings
+2026-12-24T19:10,fd5bf452,19,after,texts,today,6.5,6.5,80,claude-opus-5-6,new,code,30,nameless medallions and gaps at minaret bands
+2026-12-24T19:10,fd5bf452,19,after,pier-halls,today,5.5,6.5,90,claude-opus-5-6,refine,code,9,mirrors are grey grain without sparkle
+2026-12-24T19:10,fd5bf452,19,after,long-walls,today,6,6.5,85,claude-opus-5-6,none,,0,blank script frieze and thin diaper lines
+2026-12-24T19:10,fd5bf452,19,after,great-hall,today,5.5,6.5,85,claude-opus-5-6,none,,0,smeared vault lattice
+2026-12-24T19:10,fd5bf452,19,after,north-hall-from-pass-17,today,5,5,70,claude-opus-5-6,none,,0,no photo; bare walls and smeared stone

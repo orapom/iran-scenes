@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 20, first step: the mirror work of all inner rooms in a new way: pools of light, the cut drawing, few hard sparks
+- **Reviewed by:** the scores after pass 19 (points 1, 3, 5, 10: "mirror work is random glitter", "smeared vaults", "crumpled gold triangles", "khaki dado"); the session's own look beside int2015-1, int2015-2, bl12, dh-tomb-up, dh-mirror-near, dh-pierhall-1 and -6, day, night and from one metre.
+- **What was wrong:** every small piece of glass had a tone of its own at every distance, so that walls read as grey grain. On the photographs one sees a calm dark or silver ground, broad pools of light round lamps and windows, the drawing cut into the glass, and few hard white points; single pieces only from a step or two away.
+- **Now** (`crisp-mirror.js`: `pool()`, `sparks()`): the light of each room's own lamps, windows and doors lies on the glass by place and direction, the pieces come out only near by, the sparks are one or two pixels wide at every distance, few bright and many faint. Tomb chamber: silver and near black under the ledge, green over it only as far as the green lamps reach. Great hall by day dark and grey, its ribs without the purple cast, the raised net of the vaults broader and pale, the hanging capitals bright. Halls of piers: silver with the light round their two great lamps; the arm toward the zarih stands in its green light.
+- **Vaults of the arms** in smaller slivers (27 cm fields, were 36), mostly dark with few bright ones; no more gold paint in the rooms north of the zarih.
+- **Dado of the tomb chamber:** whole slabs of ivory onyx with pale green clouds and thin rust veins (was khaki). **The preacher's cloth** hangs in uneven folds; it stays, for it hangs there on mehr-40, dh-pierhall-5 and -6.
+
 ## 2026-12-24: pass 19, third step: the end of sura 62 on the halls' west wing, the seminary's long front, today's blue panels in the side faces' lower bays
 - **Reviewed by:** the scores after pass 18 (point 2: "west face has no inscriptions"; court: buildings; east face: "oversized scrollwork"; whole: "computer-made paving"); a reader who was not told the text (`reviews/2026-12-24-pass19-read-back-jumua.md`); the session's own look beside os2282, west-face-commons-2026, bl18, c2017-4, day and night.
 - **West wing's long band:** 62:10, 62:11 and the closing formula, drawn stroke by stroke after two photos laid over each other (`letters/jumua.draw`), in its own border with the scroll panel at the outer end.

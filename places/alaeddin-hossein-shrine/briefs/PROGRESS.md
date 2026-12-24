@@ -546,3 +546,7 @@ EITAA: findings in ../dig/eitaa/FINDINGS.md
 18:59 SHARED: src/lib/script inscription(): option for no ground (wished in pass 18 too): the west wing's band had to be laid behind a cut-out rim
 18:59 P19 for the owner, one photo each, straight on and near: (1) the west wing's four small lettered panels; (2) the west face's long band; (3) the boards in the blue side bays, east (the poem) and west (Arabic)
 18:59 P19 where to go on: (1) the seminary's doorway 4.8 m south, with passage, museum and the garden court's way through (NOTES.md, "The seminary's long front"); (2) sura 82, couplets and pier names of the great hall (../dig/hand/FINDINGS.md 13); (3) names in the small navy shields over the side faces' arches: legible on c2017-4 at 8320 px (about 120 px high), scrolls stand there now; (4) streets, museum, mosque inside
+19:00 P19 PUBLISHED e242dbe4 records; cleaned: server on 8233 stopped, dist-alaeddin, pictures, elevation tile and the temporary worktree deleted; kept in .work: p19.sh, p19 (tracing scripts, legible.md)
+P19 complete
+19:11 P20 begun: scores after pass 19 read
+19:20 P20 mirror work of tomb chamber, great hall, halls of piers and the rooms between shaded anew (pools of light, sparks); tomb's dado; looked at day, night, near
