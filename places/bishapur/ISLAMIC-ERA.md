@@ -131,7 +131,7 @@ The measure set for this study: the columns' quarter, the congregational mosque,
 The checker was given this text without a verdict and judged by the same measure: NOT ENOUGH, about 90 % sure. We went through its reasons, found them right in the sources and agree.
 
 - **What would change it:** the later excavator's printed report of 1378-79 (proceedings of the second congress on the history of architecture and town planning in Iran, vol. 3, pp. 11-138), if it holds a plan by periods with sections of the columns' quarter: which rooms, which floor level and which roofs belong to the 10th c. Next best: the report on the Friday mosque of 1384, pp. 411-430. Both are in libraries, not on the web.
-- **What is worth building all the same, in the state of today:** the great building in the south with its piers after the measurements above, the octagonal bath, and the real wall lines of the dense quarters after S36 in place of random ones. All three stand in today's ruin and need no guess about 985. (Parts mosque-and-fires and walls-and-digs.)
+- **What is worth building all the same, in the state of today:** the great building in the south with its piers after the measurements above, the octagonal bath, and the real wall lines of the dense quarters after S36 in place of random ones. All three stand in today's ruin and need no guess about 985. (Parts mosque-and-fires and walls-and-digs. The first two were built on 24 December 2026.)
 - **A weaker alternative, for the owner to choose, not recommended:** a third state for single buildings only (bath, madrasa, pier hall), seen from close by and marked as our reconstruction, with no opening view of the town.
 
 ## Would a third state slow the page?

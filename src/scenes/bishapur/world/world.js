@@ -85,7 +85,7 @@ export function* buildWorld(ctx, { home, side, load, shared }) {
     const late = (k, id, bounds, rough) => ({ id, bounds, terrain: { height: (x, z) => { const l = S.city?.[k]?.level; if (l) return l.terrain.height(x, z); asks(x, z); return rough(x, z); }, blocked: (x, z, h) => !!S.city?.[k]?.level.terrain.blocked(x, z, h) } });
     const field = (x, z) => 0.0105 * x - 0.006 * z;
     const G = { id: 'g', bounds: CITY, terrain: { height: (x, z) => { if (S.city) return S.city.groundY(x, z); asks(x, z); return field(x, z); } }, ground: () => (S.city ? S.city.walk.ground() : []), solids() { city = this; return S.city && joined ? S.city.walk.solids() : []; } };
-    explore = { ...body, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 462), field), G] };
+    explore = { ...body, startLevel: 'cave', levelId: 'cave', bounds: CAVE.bounds, terrain: caveFloor, levels: [WAY, late('gorge', 'gorge', box(560, 1412, -590, -112), (x) => 6.9 + (x - 560) * 0.0066), late('bank', 'bank', box(-830, 590, -700, 760), field), G] };
   }
   function handOver() {      // (on foot only: made in one go it would stop the flight)
     if (!city?.terrain || !S.city || !joined || p.x > 800 || p.y > 40) return; city.terrain = null; city.G = city.box = city.job = null; city.posts = S.city.walk.posts;

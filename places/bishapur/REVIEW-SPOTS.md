@@ -145,8 +145,22 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | east-2-gate-270 | east-gate-and-tower | complete | day | 826, -88 | 1.65 | 118 | 2 | 50 | sat-east, p1-fig13 |
 | anc-4-above-day | ancient-bridge | today | day | -316, -443 | abs 70 | 0 | -89.5 | 42 | sat-ancient-bridge |
 | anc-1-upstream-night | ancient-bridge | today | night | -279, -474 | 3 | 232 | 0 | 46 |  |
+| mq-1-piers-day | great-mosque | today | day | -372.3, 554.5 | 1.65 | 136 | -3 | 46 | i02-mosque-piers, u-map-66 |
+| mq-2-court-day | great-mosque | today | day | -356.4, 522.1 | 1.65 | 216 | -2 | 52 | i05-mosque-inside, u-map-69 |
+| mq-3-nw-wall-day | great-mosque | today | day | -356.4, 483.3 | 1.65 | 152 | 3 | 55 | u-map-67 |
+| mq-4-above-day | great-mosque | today | day | -349.9, 533.4 | abs 105 | 0 | -89.5 | 50 | sat-mosque, u-map-66 |
+| mq-1-piers-night | great-mosque | today | night | -372.3, 554.5 | 1.65 | 136 | -3 | 46 |  |
+| bath-1-outside-day | octagonal-bath | today | day | -263, 243 | 1.65 | 312 | -10 | 55 | r35-fig07-09, r35-fig05-08 |
+| bath-2-inside-day | octagonal-bath | today | day | -277.8, 236.6 | 1.5 | 20 | -4 | 62 | r35-fig07-09 |
+| bath-3-above-day | octagonal-bath | today | day | -274, 235 | abs 35 | 0 | -89.5 | 42 | sat-octbath, r35-fig05-08 |
+| fire-1-arches-day | fire-temple | today | day | -441.5, 289.5 | 1.65 | 358 | 6 | 60 | r35-fig12-13 |
+| fire-2-outside-day | fire-temple | today | day | -424, 271 | 1.65 | 233 | 3 | 52 | r35-fig10-11, r35-fig12-13 |
+| fire-3-above-day | fire-temple | today | day | -441, 286 | abs 40 | 0 | -89.5 | 42 | sat-fire-temple |
+| fire-1-inside-270 | fire-temple | complete | day | -441.5, 289.5 | 1.65 | 358 | 6 | 60 | r35-fig12-13 |
+| fire-2-outside-270 | fire-temple | complete | day | -424, 271 | 1.65 | 233 | 3 | 52 | r35-fig10-11, r35-fig12-13 |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.
 The fortress's 270 spot from the W stands farther E than today's: the city wall of 270 runs through today's.
 `stones-1` stood 4 m farther W for the before pictures of 23 Dec 2026: f278's camera was placed anew once the satellite picture showed the blocks themselves.
+`bath-2-inside-day` stood at (-276.2, 237.2), y 0.6, yaw 330, pitch -6 for the before picture of 24 Dec 2026 (an empty field then): that point proved to lie inside a wall once the bath was built.

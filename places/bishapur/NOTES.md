@@ -550,9 +550,39 @@ Tries for a photo of today, none found: image search in Persian, English and Fre
 **E gate** on the old road: P1 fig. 13 proposes it at about (862, -69), under the fortress; a mound, "needs digging to prove". Today a mound with loose stones, its height and wall stumps D. In 270 a gate like the others in a wall from the fortress's S wall to the town's E wall: all D.
 
 ### Octagonal bath, great mosque, madrasa
-- **Bath:** four eight-sided rooms in one square, niches in the walls, one corner lost (r35-fig05-08, "Building A"). Drawn at the same scale as the temple the square is about 18.5 m (C). The base's site: three eight-sided rooms, 100 m² in all.
+- **Bath:** four eight-sided rooms in one square, niches in the walls, one corner lost (r35-fig05-08, "Building A"). Drawn at the same scale as the temple the square would be about 18.5 m; taken as 11.2 m since mosque-and-fires pass 1 (next section). The base's site: three eight-sided rooms, 100 m² in all.
 - **Great mosque** (u-map-66 to 69): the whole plan. Mihrab in the middle of the SW wall inside a round tower; ten rows of round piers there, two rows of square ones along both long walls, rooms at the NE end; walls up to 7.7 m over the floor inside (levels -2.21 against about -9.9).
 - **Madrasa** (u-map-62): four outer elevations, walls to +3.58 m.
+
+### The mosque, the bath and the four arches
+Measured for mosque-and-fires pass 1, 24 Dec 2026; numbers in `src/scenes/bishapur/west/plan.js`. A measured, B read off a picture, C by proportion, D assumed.
+
+| What | Number | Source, grade |
+|---|---|---|
+| Mosque's place and turn | W corner (-405.6, 535.3), long side at bearing 55.5; the sheet's own scale (11.8 px of the 2000 px picture a metre) fits the satellite picture to under 1 m; its north arrow points the wrong way | u-map-66 on the satellite picture, A |
+| Its outline | 94.6 x 60.1 m, walls some 2 m thick, not quite parallel | u-map-66, A |
+| Heights of the NW and NE wall | profiles read every 1 to 4 m; highest 7.65 m over the hall's floor (level -2.21 against -9.9) | u-map-67, 68, A |
+| Height of the SE wall | profile from the inside, 7 m at u = 68 | u-map-69, A |
+| Height of the SW wall | 5.1 m beside the mihrab (section); the rest 0.5 to 2.2 m | section A; rest C |
+| Round piers | 32, diameter 1.1 to 1.25 m on plinths of 1.25 m, 4.3 m apart; 1.3 to 1.6 m left of them, plinth 0.6 | u-map-66, 69, A; each one's height D |
+| Long piers along the nave | 1.27 x 2.6 m, the nave between the two rows some 10.5 m clear | u-map-66, A |
+| Pier with big dressed blocks | 4.4 m high, blocks in three courses | u-map-69, i05, A |
+| Mihrab | niche in three steps, 3.5 to 2 m wide, 3 m deep with its slot, in a round tower of 1.95 m radius | u-map-66, A; height 2.35 m C |
+| Towers on the NW wall | on the plan as thin lines, none on the drawn face: left out | u-map-66 against 67 |
+| Court's SE half | undug earth 1.2 to 2.7 m over the hall's floor | u-map-69, A along the section, else C |
+| Fallen drums | a row of about ten, some 0.85 m across | i05, r35-fig12-13, B; their exact place D |
+| Mosque's floor in the scene | y = -5.0 | ours, +-1 m: the sheets' zero is not tied to our land |
+| Bath's side | 11.2 m, not the 18.5 m of the plate's common scale: the satellite picture shows three dug rooms some 6.5 m apart; the base gives 100 m2 in all; a niche on fig. 9 is 1.1 to 1.3 m wide against its stones | three hints, C |
+| Bath's turn and rooms | plan's up at bearing 47; N, W and S rooms dug, E one not | satellite picture, B |
+| Bath's depth, niches' depth | 1.5 m under the field, 0.62 m | D |
+| Four arches: place | N corner (-440.8, 280.3), walls to the SW and SE of it | satellite picture, B |
+| Their size | 9.6 m a side, walls 1.5 m, arches 5.2 m wide, crown 4.7 m, tops 4 to 6.6 m | proportions of r35-fig12-13, C |
+| In 270 | walls 6.5 m, squinches, dome to 10.8 m, paving, altar after the first kings' coins | D |
+
+- **What the four arches are.** The survey of 1931 (p. 187): "a dome on an open square, the sides of the square being bridged by large elliptical arches"; no squinches seen; "the end rather than the beginning" of the Sasanian period. It places them with a small domed shrine "between the main road and the river" at the W end. Persian Wikipedia's map and the site's signs (f036) call the spot the fire temple. That they stood in 270 is therefore open; they are shown in both states and the map says "perhaps".
+- **Names.** Istakhri knows two fire temples here, one at the Shapur gate and one at the Sasan gate (Iran Gazetteer); Persian Wikipedia names them Sasan and Gonbad-e Goloshan. An article of 2016 takes the two for the cruciform hall and the temple (https://iaej.sku.ac.ir/article_10160.html). Which of all these the four arches are, nobody says.
+- **The domed shrine of 1931** is gone or built over: a modern building of about 18 x 14 m stands at (-413, 334) on the satellite picture.
+- **Tries for photos of today's bath and arches, none found:** two searches in Persian (mosque and governor's house; fire temple and eight-sided bath), the picture list of the Iran Gazetteer (only fig. 17, the mosque), a page of Kazerun's own site (did not answer).
 
 ### Plants (report I pp. 22-23)
 Plain: konar (Ziziphus spina-christi), wild fig, mulberry, Euphrates poplar, willow, tamarisk; orange and lemon orchards, barley, wheat. Mountain: oak, wild pistachio in the gorge, carob, wild almond; oleander on the river, tulips, narcissus and anemones in spring. This names the orchards' trees for the 1930s, which our valley notes had as assumed.

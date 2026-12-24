@@ -30,6 +30,7 @@ import { STATE, inCity, xz as cityXZ } from './outline.js';
 import { inHill } from './fortress/plan.js';
 import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { taken } from './neighbours/plan.js';
+import { westTaken } from './west/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 import { EAST } from './world/seam.js';
 
@@ -273,6 +274,8 @@ ${whole ? `
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
           sp *= 1.0 - clamp(-vBed, 0.0, 1.0); sp *= offPal * (1.0 - inG) * (1.0 - smoothstep(1020.0, 1080.0, vW.x) * smoothstep(1980.0, 1920.0, vW.x) * smoothstep(-330.0, -300.0, vW.z) * smoothstep(150.0, 90.0, vW.z)) * ${whole ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
           sp *= smoothstep(${whole ? '58.0, 95.0' : '30.0, 55.0'}, length(vW.xz));   // (round the columns the ground has its own stones and tufts)
+          sp *= 1.0 - smoothstep(0.3, 0.7, normalize(cameraPosition - vW).y);   // (from above they stood on the ground like discs)
+          { vec2 wq = abs(vW.xz - vec2(-350.0, 533.0)) - vec2(60.0, 50.0); sp *= smoothstep(-2.0, 7.0, max(wq.x, wq.y)) * smoothstep(7.0, 12.0, length(vW.xz - vec2(-274.9, 235.9))) * smoothstep(7.0, 12.0, length(vW.xz - vec2(-442.0, 287.0))); }   // (none in the mosque, the bath, the four arches)
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
@@ -377,7 +380,7 @@ ${sheet ? mountainLook(sheet.box) : `
       .replace('#include <lights_fragment_end>', whole ? `#include <lights_fragment_end>
         { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }
         if (uLampOn > 0.01 && vDist < 90.0) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.2) * (1.1 * uLampOn * lampLight(vW, normalize(vNW)));   // the oil lamps' pools on the ground` : `#include <lights_fragment_end>
-        { float nearC = (1.0 - rock) * (1.0 - smoothstep(60.0, 130.0, length(vW.xz))); if (nearC > 0.0) { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.75 * nearC); } }   // (today: round the columns only)`)
+        { float nearC = (1.0 - rock) * (1.0 - smoothstep(60.0, 130.0, min(length(vW.xz), min(length(vW.xz - vec2(-350.0, 533.0)), min(length(vW.xz - vec2(-274.9, 235.9)), length(vW.xz - vec2(-442.0, 287.0))) + 45.0)))); if (nearC > 0.0) { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.75 * nearC); } }   // (today: round the columns only)`)
       .replace('#include <normal_fragment_maps>', `
         {
           vec3 dpx = dFdx(vW), dpy = dFdy(vW);
@@ -388,7 +391,7 @@ ${sheet ? mountainLook(sheet.box) : `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  const key = 'bsp-terrain-25' + (band ? 'b' : '') + (whole ? 'c10' : '') + (sheet ? 'm' + sheet.box.join() : ''); mat.customProgramCacheKey = () => key;
+  const key = 'bsp-terrain-26' + (band ? 'b' : '') + (whole ? 'c10' : '') + (sheet ? 'm' + sheet.box.join() : ''); mat.customProgramCacheKey = () => key;
   return mat;
 }
 
@@ -693,7 +696,7 @@ export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || taken(x, z, 1.5) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104)), gone = kind === 2 ? roadside(x, z) : bare(x, z, STATE.complete);   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
+  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || taken(x, z, 1.5) || westTaken(x, z, STATE.complete, 1.5) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104)), gone = kind === 2 ? roadside(x, z) : bare(x, z, STATE.complete);   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
     if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off, gone }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the

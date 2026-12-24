@@ -4,6 +4,7 @@
 // walls are not. Everything in the city grid's frame (u, v).
 import { RING, GATES, US, VS, widthU, widthV, inPoly, edgeDist, uv, xz, MAINU, mainU } from '../outline.js';
 import { CAM } from '../site.js';
+import { FIRE } from '../west/plan.js';
 
 const D2R = Math.PI / 180;
 export function rng(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -16,7 +17,8 @@ const inSquare = (u, v, m = 0) => u > SQUARE[0] - m && u < SQUARE[2] + m && v > 
 // the palace and the temple keep their own ground (their walls and rooms are in ../palace/ and ../temple/)
 export const ROYAL = [430, 66, 668, 236];
 const HEAD = GATES[2].at;   // open ground inside the bridge gate, over to the cross street
-const taken = (u, v) => (v < HEAD[1] + 42 && u > HEAD[0] - 14 && u < mainU(v) + 6) || Math.hypot(u - CU[0], v - CU[1]) < 7 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
+const FU = uv(...FIRE.A);   // the open yard round the four-arched building in the W (its size is assumed)
+const taken = (u, v) => Math.max(Math.abs(u - FU[0]), Math.abs(v - FU[1])) < 12.5 || (v < HEAD[1] + 42 && u > HEAD[0] - 14 && u < mainU(v) + 6) || Math.hypot(u - CU[0], v - CU[1]) < 7 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
 
 // the animals (complete.js): [x, z, turn (compass bearing they face), size, loaded, tone], and the well: x, z, bearing. Placed in the streets' frame: a small caravan on
 // its way to the bridge, a donkey in the bay, one at the well, others by the way

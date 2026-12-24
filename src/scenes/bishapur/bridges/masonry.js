@@ -17,7 +17,7 @@ export class BridgeWork extends Stonework {
   squared() { return ROUGH + Math.floor(this.r() * SQUARED); }
   // the ring of long stones round an arch on the side t = side of a bridge; P(s, t) -> [x, z]; arch: from, to, rise
   ring(B, [a, b, h], side, n) {
-    const m = (a + b) / 2, w = (b - a) / 2, sg = Math.sign(side), N2 = B.n(0, sg), N = [N2[0], 0, N2[1]], len = 0.5; let th = 0.03;
+    const m = (a + b) / 2, w = (b - a) / 2, sg = Math.sign(side), N2 = B.n(0, sg), N = [N2[0], 0, N2[1]], len = B.ring ?? 0.5; let th = 0.03;
     while (th < Math.PI - 0.03) { const c = Math.cos(th), q = Math.sin(th), step = (0.17 + this.r() * 0.07) / Math.hypot(w * q, h * c), t = th + step / 2, C = Math.cos(t), Q = Math.sin(t), nl = Math.hypot(C / w, Q / h), ds = C / w / nl, dy = Q / h / nl, k = len * (0.85 + this.r() * 0.3), [x, z] = B.at(m + C * w + ds * k / 2, side + sg * 0.015), D = B.n(ds, 0), T = B.n(-dy * sg, 0);
       this.lay([x, B.spring + Q * h + dy * k / 2, z], [D[0], dy, D[1]], [T[0], ds * sg, T[1]], N, k * 1.1, step * Math.hypot(w * q, h * c) * 1.08, 0.13 + this.r() * 0.05, this.squared(), grey(this.r, 1.03)); th += step; }
   }

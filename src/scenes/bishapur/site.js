@@ -8,6 +8,7 @@ import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
 import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp, rockS, mouthBed } from './gorge/plan.js';
 import { inHill, hillY } from './fortress/plan.js';
 import { heaped } from './bridges/plan.js';
+import { westY } from './west/plan.js';
 import { FINE as FD } from './mountains/dem-fine.js';
 import { SHEETS } from './mountains/relief.js';
 
@@ -150,7 +151,7 @@ function neRock(x, z, h) {
 
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
 // (over the hill of Qal'eh Dokhtar the 30 m data is too smooth: fortress/plan.js gives it its terrace, its cut and its ledges)
-export function groundY(x, z) { const h = land0(x, z); return heaped(x, z, inHill(x, z) ? hillY(x, z, h, rockS(x, z).d, fbm, STATE.complete) : h, fbm, STATE.complete); }
+export function groundY(x, z) { const h = land0(x, z); if (x < -250 && z > 205) return westY(x, z, h, fbm, STATE.complete); return heaped(x, z, inHill(x, z) ? hillY(x, z, h, rockS(x, z).d, fbm, STATE.complete) : h, fbm, STATE.complete); }
 function land0(x, z) {
   let h = demAt(x, z);
   h = neRock(x, z, h);
