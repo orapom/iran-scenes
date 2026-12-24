@@ -14,6 +14,7 @@ import {
   SpriteMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, BackSide, NeutralToneMapping, SRGBColorSpace, Raycaster,
   MathUtils, AdditiveBlending,
 } from 'three';
+import './dark-lights.js';
 import { sharedState } from './shared-state.js';
 import { rng, noise2, fbm, moonLater, moonMap, cloudLater, cloudMap, glowTexture } from './tex.js';
 import { birdMesh } from './bird.js';
