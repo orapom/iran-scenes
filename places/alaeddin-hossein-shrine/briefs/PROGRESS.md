@@ -490,3 +490,10 @@ HAND: findings in ../dig/hand/FINDINGS.md
 14:20 METHOD: a hall whose place three passes could not settle: write down for each picture only what it proves (which way the qibla arrow points, what is seen through which door, which outer door stands in the axis), and look for the one plan in which all are true; 20 minutes, and it corrected two other halls
 14:19 P17 PUBLISHED f30cb587 first step. Next: mirror work of the tomb chamber after bl12 and dh-tomb-up; new evidence of the Eitaa channel
 14:25 P17 PUBLISHED 2b75c4c6 second step. Films found in ~/Downloads/alaeddin: looked at now
+14:56 P17 PUBLISHED 9fade2a3 third step; seen live: day, night, phone, hall of piers, long wall: no errors
+14:56 P17 films from ~/Downloads/alaeddin: frames of the best one (O2lC8i2GUPM, seconds 180 to 329) kept in ../dig/hand/st, the films left where they are; the other three only looked at on sheets
+14:56 METHOD: a hole in the plan is settled fastest by laying new film frames beside the plan: one pan along a wall gave the order of doors that ten still pictures had not
+14:56 P17 not done, said plainly: the scores' points 3 (west side's script: nothing legible found), 9 (streets) and 10's globes (kept as crystal, see CHANGELOG); library, museum, mosque and north hall not touched but for the north hall's depth; whole frame not under 6 ms; the last culling check showed small remainders outside (up to 704 px at one eye standing inside a buttress)
+14:56 P17 where to go on: (1) O2lC8i2GUPM: the lit green writing in the amber bay (9:40; frames 043 to 047), the south side's bands, tomb chamber's panels (014), vault with a sun of rays (013, 014), ledge; (2) ../dig/eitaa/FINDINGS.md when it is done: zarih's northern band ends with 76:16's first word, four names on the grave box; (3) Hosseini street and the square's masts from ph3Rg53oun0, seconds 395 to 480; (4) band and muqarnas of the long walls; (5) library, museum
+14:56 P17 cleaned: server on 8233 stopped, dist-alaeddin and this pass's pictures deleted; kept in .work: p17.sh
+P17 complete
