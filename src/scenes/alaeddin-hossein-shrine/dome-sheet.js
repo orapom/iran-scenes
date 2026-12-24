@@ -14,7 +14,7 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [1152, 418];   // half bricks round, courses up the curve
-const T = [104, 150, 141], O = [216, 158, 66], W = [240, 234, 214], N = [80, 74, 92], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
+const T = [112, 160, 154], O = [220, 168, 84], W = [240, 234, 214], N = [80, 74, 92], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 
@@ -22,11 +22,11 @@ const net = (x, y) => {
   const u = x / COL, v = (y - Y0) / ROW, i0 = Math.floor(u), j0 = Math.floor(v); let s = 9, cell = null, m = 99;
   for (let i = i0; i <= i0 + 1; i++) for (let j = j0; j <= j0 + 1; j++) { const du = Math.abs(u - i), dv = v - j;
     if ((i + j) & 1) s = Math.min(s, 12 * (du + Math.abs(dv) * 2)); else { const q = 12 * (du + Math.abs(Math.abs(dv) - 0.25) * 2); if (q < m) { m = q; const c = ((i % 6) + 6) % 6; cell = [(TIER[j] || TIER[0])[c > 3 ? 6 - c : c]]; } } }
-  if (s < 5.2) return s < 3.5 ? W : N;   // the small white lozenge in its blue edge
-  if (m > 11.2 || s < 5.9) return N; const c = cell[0];
-  if (c === X) return m < 3 ? O : m < 4.2 ? W : m < 7 ? O : T;
-  if (c === W) return m < 4 ? W : m < 6.9 ? T : W;
-  return m < 0.9 ? c : m < 3.5 ? W : c === O ? (m < 4.7 ? T : O) : m < 4.5 ? O : c;   // a small white cluster on a broad field of the cell's own colour (c2015-dome)
+  if (s < 7.4) return s < 1 ? N : s < 5 ? W : N;   // the small white lozenge with its dark eye, in a broad stepped edge (sizes counted on c2015-dome: 8 pixels to half a brick)
+  if (m > 10.9) return N; const c = cell[0];
+  if (c === X) return m < 1 ? N : m < 4.2 ? W : m < 7 ? O : T;
+  if (c === W) return m < 1 ? N : m < 4.4 ? W : m < 7.2 ? T : W;
+  return m < 1 ? N : m < 4.6 ? W : m < 6.3 ? (c === O ? T : O) : c;   // a white cluster round a dark eye, a ring of the other colour, the cell's own field (c2015-dome)
 };
 const check = (x, y) => (Math.floor(x / 4 + (Math.floor(y / 2) % 2) * 0.5) % 2 ? N : W);
 const at = (x, y) => {

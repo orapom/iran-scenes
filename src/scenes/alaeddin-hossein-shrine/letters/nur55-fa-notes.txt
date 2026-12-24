@@ -34,8 +34,9 @@ dots | 5568,740 5548,785 5588,785
 د | 5394,820,18 5390,855,25 5372,890,26 5334,905,14 | own
 گ | 5400,734,14 5368,752,26 5338,794,28 5312,836,22 / 5312,836,22 5331,864,25 5318,898,26 5280,902,24 | own
 گ~(bar) | 5384,722,12 5346,748,18 | own
-ا | 5292,742,20 5283,820,26 5276,897,26 | own
-ن(2) | 5258,790 5255,850 5232,910 5180,943 5130,935 5110,900 5122,850
+ا | 5294,742,20 5287,820,25 5284,895,25 | own
+ن(2) | 5247,788,16 5245,850,24 5229,904,28 5205,930,28 | own
+ن~(2) | 5232,900 5180,943 5130,935 5110,900 5122,850
 dot | 5465,935
 dot | 5445,785
 dot | 5180,855
@@ -188,25 +189,14 @@ dot | 707,758
 د(2) | 450,800 448,842 397,870
 dots | 570,755 555,795 592,788
 dot | 483,757
-joint | 3300,840 4500,841
-joint | 4500,841 6350,832
-joint | 410,680 410,1000
-joint | 743,680 743,1000
-joint | 1080,680 1080,1000
-joint | 1412,680 1412,1000
-joint | 1752,680 1752,1000
-joint | 2084,680 2084,1000
-joint | 2420,680 2420,1000
-joint | 2753,680 2753,1000
-joint | 3088,680 3088,1000
-joint | 3416,680 3416,1000
-joint | 3750,680 3750,1000
-joint | 4081,680 4081,1000
-joint | 4411,680 4411,1000
-joint | 4741,680 4741,1000
-joint | 5070,680 5070,1000
-joint | 5402,680 5402,1000
-joint | 5736,680 5736,1000
-joint | 6062,680 6062,1000
-pen | 5264,5556
-# Between x 5264 and 5556 a lamp shines in the glaze on the film: there two photos show the words (os1741, os2129), too soft for an edge, and our pen is laid as noted; the second bar of the gaf of «بندگان» runs into the first on both.
+pen | 5224,5556
+part | 619,810 617,852
+# Between x 5224 and 5556 a lamp shines in the glaze on the film: there two photos show the words (os1741, os2129), too soft for an edge, and our pen is laid as noted; the second bar of the gaf of «بندگان» runs into the first on both.
+# So on the tile (looked up again, 24 Dec 2026): «بکسانی» in one, without a ha of «به»; a short upright mark over it, besides the dot of the nun, which stands at the top of the ya beside the kaf of «که»; a hook over «وعده» and one over «نیکو», fillings;
+# «پیشینیان» with two pairs of dots for its three yas; «فرموده» with a clear ha.
+joint | 5560,836 6350,832
+joint | 3960,842 4235,842
+joint | 4660,840 5224,838
+part | 5079,730 5079,835
+part | 5074,725 5074,788
+part | 5069,725 5069,785

@@ -44,6 +44,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
 | halls' long outer walls | `long-wall.js`, `long-wall-sheets.js` | irantarh-2 |
 | halls' short south faces | `hall-wing.js` | c2017-4, os2095 |
+| side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
 | gold doorway's enamel, framed sheets | `portal-sheets.js` | dh-gold-door, bl11 |
 | great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |

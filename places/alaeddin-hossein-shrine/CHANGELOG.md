@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 18, third step: the opening view (dome's true proportions, sky, paving, palms), verse 24:55 in the great hall, the side iwans' arch from below
+- **Reviewed by:** the scores after pass 17 (points 1 and 10; "whole" at 6 to 6.5 for five passes: "dark harsh dome, plastic paving, empty sky"); the session's own look beside bl07, nd17, c2015-dome, nd22, the film site-2025-10-20; two readers who were not told the texts (`reviews/2026-12-24-pass18-read-back*.md`).
+- **Dome:** the white clusters counted again on c2015-dome (8 pixels to half a brick): they were a third too small, their dark eye missing, the small white lozenges' stepped edge too thin. With their true size the dome is as light as on bl07 from the square, and every lozenge has its steps near by.
+- **Sky:** thin high clouds of the shared sky (as on nd17). **Paving:** joints one sees, slabs that differ, more wear. **Young palms in the tubs:** broader, darker fronds.
+- **Great hall, plate on the ledge left of the amber bay:** 24:55 and under it the line of Persian translation, drawn stroke by stroke after 100 film frames laid over each other and two photos, read back blind: every word of the verse right. All plates have their lobed field at its true breadth (3.1 m) and borders of slanting leaves (were dots).
+- **Drawn but held back,** because the blind reading found a fault the pictures cannot settle: 39:9 (fourth bay left; the name of God in the closing formula) and 9:129 (first bay right; the last word). **Not drawn:** 47:33 (one word of the verse is not found on the pictures), 57:28 (legible in part). Their fields stay plain.
+- **Side iwans' arch from below** (`iwan-jamb.js`): turquoise borders with stars, discs and dark lozenges in white rings after the shrine's film of 2025; the band's navy field with its true place and breadth, still without words.
+- **Library:** `LIBRARY.md` with the seven films; every row of SOURCES.md marked as link or file.
+
 ## 2026-12-24: pass 18, second step: the halls' short south faces after the large photo, the gold doorway's enamel, round bars and collars on the gates
 - **Reviewed by:** the scores after pass 17 (points 5, 8; east face: "sparse wing lettering, plain coolers"); the session's own look beside c2017-4 at 8320 px, os2095, dh-gold-door, bl11, day, night, phone.
 - **Halls' south faces** (`hall-wing.js`, east and west): windows with round heads in deep double rims (they were pointed), fanlights, panelled leaves, a white iron net in the lower one; panels of scrolls with two blue medallions; violet fields with lobed ends between turquoise scrolls, plain because unread (before: a small pattern in them); star brick, a belt of it between the storeys, stepped lozenges in the tall niches; herringbone pilasters with dark and turquoise chains; slats on the coolers, two air conditioners.

@@ -24,7 +24,7 @@ edge=fill | 5842,102 | 26
 ل | 6040,8 6038,200 6036,400 6034,520 | head
 ى | 6034,520 5980,565 5920,610 5885,655 5897,685 5960,686 6200,675 6400,665 6525,662
 dots | 6272,566 6320,566
-fatha | 6265,530,27 6130,580,27 6000,630,27
+fatha | 6250,536,27 6130,580,27 6000,630,27
 edge=ayn-small | 5945,735 | 60
 edge=drop | 6042,735 | 45
 edge=fatha | 6015,782 | 26
@@ -89,7 +89,7 @@ fatha | 4430,25,27 4280,68,27 4130,110,27
 = 9:129 لَا
 ل | 4475,8 4475,300 4475,600 4470,760 4445,825 4380,872 4250,930 4140,980 | head
 ا | 3726,10,48 3790,85,52 3850,170,42 3960,300 4110,465 4250,630 4380,780 4418,835 | leaf
-madda | 3930,555,12 3945,505,28 3925,474,34 3880,476,36 3800,510,38 3730,530,38 3690,524,36 3667,506,28 / 3680,515,34 3692,560,28 3682,615,22 3638,664,13 | own
+madda | 3930,555,12 3945,505,28 3925,474,34 3880,476,36 3800,510,38 3730,528,38 3690,526,36 / 3665,494,24 3682,524,32 3691,560,27 3680,612,23 3637,660,14 | own
 edge=drop | 4035,185 | 40 | .65
 edge=alef-small | 4378,600 | 120
 edge=drop | 4290,575 | 50
@@ -185,7 +185,8 @@ edge=alef-small | 2040,580 | 62 | .6
 ظ | 1790,532,35 1700,548,35 1620,556,35 1590,545,35 / 1603,490,35 1630,440,35 1680,415,35 1725,415,35 1755,440,35 1762,490,35 1755,535,35 | own
 ظ~(stem) | 1630,10,35 1627,250,35 1622,400,35 1603,490,35 | head own
 ي | 1600,552,35 1565,515,35 1538,482,35 1518,478,26 | own
-م | 1532,626,34 1550,634,38 1568,614,40 1556,592,38 1515,570,36 1470,590,38 1420,640,38 1360,705,38 1320,732,36 1296,738,26 | own
+م | 1532,618,40 1546,630,42 1564,618,42 1566,598,40 1546,580,38 1510,571,36 1470,590,38 1420,640,38 1360,705,38 1320,732,36 1296,738,26 | own
+م~ | 1580,552,20 1585,576,20 1580,600,22 | own
 dot | 1690,350
 dots | 1368,760 1414,750
 edge=v | 1725,45 | 55 | .6
@@ -197,13 +198,14 @@ drop | 2072,198,10 2070,220,24 2066,246,24 | own
 ص | 1300,890,35 1322,850,35 1370,818,35 1415,812,35 1442,835,35 1435,865,35 1390,892,35 1335,903,35 1290,892,35 1250,908,35 1215,920,35 | own
 د | 1165,785,24 1186,845,28 1196,890,32 1215,920,36 / 1205,908,34 1140,935,36 1080,965,34 1022,988,24 | own
 ق | 1145,778,30 1115,755,30 1094,768,30 1112,788,30 1145,782,30 / 1148,780,35 1150,820,35 1100,862,35 1030,897,35 950,912,35 890,905,35 850,878,28 832,850,16 | own
-dots | 978,803 1022,797
+dots | 973,803 1027,796
 = said اللَّهُ
 ا | 1284,515,34 1278,600,34 1268,700,28 1258,790,22 1250,875,14 | tip own
 ل(1) | 1222,515,35 1215,600,35 1212,660,35 1190,702,35 1155,718,35 1130,700,35 | tip own
 ل(2) | 1130,505,35 1130,600,35 1128,700,35 / 1130,622,35 1080,655,35 1030,683,35 960,698,35 912,692,35 882,655,35 864,615,35 | tip own
-ه | 868,625,34 844,588,34 808,582,32 784,618,28 788,684,30 822,660,34 866,620,34 | own
+ه | 864,615,35 842,640,35 815,672,35 786,696,28 | own
 edge=fill | 1012,610 | 48
+alef-small | 950,576,24 948,606,22 941,638,14 | own
 kasra | 1040,735,24 950,765,24 852,795,24 | own
 kasra | 885,722,24 835,743,24 780,766,24 | own
 = said الْعَلِيِّ
@@ -221,8 +223,9 @@ drop | 1455,204,12 1442,218,22 1425,228,24 | own
 ع | 1065,418,35 1010,423,35 965,436,32 942,455,24 948,482,22 / 1012,468,35 970,496,35 920,508,35 | own
 ظ | 920,508,35 870,518,35 838,522,35 / 852,495,35 860,462,35 885,443,35 915,447,35 932,470,35 925,505,35 | own
 ظ~(stem) | 895,45,35 893,250,35 888,380,35 872,440,35 852,495,35 | own
-ي | 862,516,30 842,488,26 826,456,24 | own
-م | 822,450,28 806,436,30 790,446,30 803,459,30 822,450,28 / 846,521,35 795,527,35 757,534,30 | own
+ي | 862,514,34 842,488,32 820,460,34 804,442,34 | own
+م | 846,520,34 818,525,38 790,529,42 768,532,40 757,534,32 | own
+dots | 792,585 838,576
 fatha | 1205,100,24 1110,155,24 1022,205,24 | own
 edge=v | 970,200 | 55 | .6
 edge=fill | 1012,65 | 62 | .6
@@ -232,6 +235,8 @@ edge=drop | 945,292 | 28 | .55
 edge=drop | 835,302 | 32 | .6
 edge=drop | 822,232 | 34 | .6
 edge=drop | 955,965 | 40
-# Doubted (x left of 1550, the film's two shots agree, 45 real pixels for the field's height): the last «العظيم» runs out into the field's tip, its ي only a rise and its م a small full head on the line, as on 57:21; the marks there are followed round their
-# edge on the film and named only where their shape is plain (`fill`: kind not known). Seen but too faint to be drawn: x 1180 y 395 to 480, x 945 y 605, x 1185 y 180, a thin line from 1500,505 to 1310,680.
-# The long hook over the ا of «إلا» (x 3640 to 3945, y 465 to 665) is the original's; it is taken for a madda (a mim's hook, a line, a dal's tail) and belongs to no letter of the verse. The shadda of «توكلت» stands left of its ل.
+# Read back by another and looked at again, enlarged, on os2034 and on both shots of the film (24 Dec 2026). So on the tile, and kept: the long hook over the ا of «إلا» (x 3640 to 3945, y 465 to 665), which belongs to no letter of the verse and is taken for a madda (a mim's hook,
+# a line, a dal's tail); the headed, sharply bent ر of «رب»; the ا of «العرش» and of both «العظيم» left or right of its place, crossing other words; the ى of «العلي», which leaves the upright of its ل at y 215 while the ع comes up into the same upright from below (both shots, both
+# photos); the hamza-like signs beside, not at, the ا of «فإن» and «إلا», and one under «توكلت»; a flat dash where the shadda of «تولوا» should stand; the open ه; no damma on the last ت.
+# Doubted, left of x 1550, where the film gives 45 pixels for the field's height: the م of the last «العظيم» is only the thick end of the line in the field's tip, no head is to be seen; the oval under it is taken for the two dots of its ي; the mark over the last «الله» is as wide as a
+# shadda is not, and stays a mark without a name (`fill`), like others there. Too faint to be drawn: x 1180 y 395 to 480, x 1185 y 180, a thin line from 1500,505 to 1310,680.

@@ -1,7 +1,7 @@
 // The tile inside the side iwans and their upper galleries (photo c2017-4 at 8320 px, bl18), field by field, darker and bluer than the
 // faces outside. The iwan's back wall: small white flowers strewn on plum, golden vases and roses beside the pierced window, a dark
 // panel with «السّلام علیک» and «السّلام» (the words between hang behind the chandelier: left out), and green corners with white and gold
-// leaves and two rosettes over the door. Its jamb: a navy band of white scrolls between green guards. The galleries: dark panels
+// leaves and two rosettes over the door. Its arch's underside: iwan-jamb.js. The galleries: dark panels
 // of golden scrolls round a turquoise medallion, rows of white dots along the edges, a green field with a golden drop over the door.
 import { rng } from '../../tex.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
@@ -41,10 +41,6 @@ export function iwanBack(k = 1) {
 }
 // the greeting in that panel, 5.36 x 0.4 m, ochre nastaliq on navy, cut out (side-iwan-panel, read whole; its last two words by what is left of them): it lies over it on the east face only (the west iwan is on no near photo)
 export function iwanWords(k = 1) { const W = Math.round(2048 * k), H = Math.round(152 * k), [c, g] = canvas(W, H), t = tex(c, false); void g; withWords(c, t, (_, say) => say('panel', W / 2, H * 0.5, W * 0.66, H * 0.86, '#d8b872', 1.3)); return t; }
-export function jambSheet(k = 1) {   // across: the wall's thickness 0.9 m; along: 1.8 m a repeat
-  const P = tilePainter({ W: Math.round(256 * k), H: Math.round(512 * k), w: 0.9, h: 1.8, seed: 82 }), R = P.rect; P.fill(R(0, 0, 0.9, 1.8), '#3d5f66'); for (const [a, b] of [[0.03, 0.24], [0.66, 0.87]]) { arab(P, R(a, 0, b, 1.8), { ground: '#44707a', line: '#8fb0ac', cols: ['#d8dcc8', '#c8a050'], rep: 0.3, weight: 0.8, grid: false }); for (const y of [0.45, 1.35]) shamsa(P, (a + b) / 2, y, 0.065, 0.12, { ground: '#e0e2d8', line: '#54808a', edge: '#28444e', n: 4, rep: 0.12, w: 0.012 }); }
-  arab(P, R(0.26, 0, 0.64, 1.8), { ground: '#1f2350', line: '#e6e6e0', line2: '#5a62a0', cols: ['#e6e6e0', '#8088b8', '#e6e6e0'], rep: 0.225, weight: 1.5, grid: false }); for (const x of [0.25, 0.65]) stroke(P, [[x, 0], [x, 1.8]], 0.016, IV); return P.texture(true);
-}
 export function iwanVault(k = 1) {   // 2.4 m a repeat: a net of thin crossing ribs over flowers on dark green
   const S = Math.round(640 * k), P = tilePainter({ W: S, H: S, w: 2.4, h: 2.4, seed: 83 }), R = P.rect; arab(P, R(0, 0, 2.4, 2.4), { ground: '#274450', line: '#4f7480', cols: ['#a8a890', '#8a7440', '#5a5a84'], rep: 0.6, weight: 0.8, grid: false }); for (const [x, y] of [[1.2, 1.2], [0, 0], [2.4, 0], [0, 2.4], [2.4, 2.4]]) shamsa(P, x, y, 0.2, 0.26, { ground: '#3d3a5c', line: '#c8c4b0', edge: '#8fa8a0', n: 6, rep: 0.2, w: 0.014 });
   for (const d of [-2.4, -1.2, 0, 1.2, 2.4]) for (const s of [1, -1]) { const L = s > 0 ? [[d, 0], [d + 2.4, 2.4]] : [[d, 2.4], [d + 2.4, 0]]; stroke(P, L, 0.045, '#16303a'); stroke(P, L, 0.014, '#8fb0ac'); } return P.texture(true);
