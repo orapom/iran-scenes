@@ -23,7 +23,7 @@ h1{position:absolute;margin:0;top:clamp(14px,3.4vh,44px);right:clamp(18px,3.4vw,
 h1 small{display:block;margin-top:.5em;font-size:clamp(22px,2.5vw,46px);font-weight:500;line-height:1;text-align:right}
 .top>p{position:absolute;margin:0;right:clamp(18px,3.4vw,72px);top:calc(clamp(14px,3.4vh,44px) + clamp(72px,10.4vw,230px)*.86 + clamp(22px,2.5vw,46px)*2);max-width:15em;font-size:clamp(18px,1.45vw,27px);line-height:1.2}
 .top>p span{display:block}.top>p span+span{font-size:.86em;color:var(--soft);text-align:right;margin-top:.2em}
-.front{position:absolute;left:0;right:0;bottom:var(--p);--p:clamp(128px,19vh,250px);height:70vh;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-end;gap:4vw;padding:0 26vw 0 9vw;--u:min(6.6vw,(100svh - var(--p) - 56px)/7)}
+.front{position:absolute;left:0;right:0;bottom:var(--p);--p:clamp(128px,19vh,250px);height:70vh;display:flex;direction:ltr;justify-content:flex-start;align-items:flex-end;gap:4vw;padding:0 26vw 0 9vw;--u:min(6.6vw,(100svh - var(--p) - 56px)/7,(97svh - var(--p) - min(19.6vw,434px) - 20px)/4.1)}
 .front::after{content:"";position:absolute;left:0;right:0;bottom:-34px;height:calc(34px + var(--u)*.74);background:linear-gradient(color-mix(in srgb,var(--ledge),var(--ledge2) 46%),var(--ledge) 70%,color-mix(in srgb,var(--ledge),var(--ledge2) 24%));z-index:-1}
 .front{z-index:1}.front a>i{z-index:1}
 .front a{position:relative;flex:none;display:block;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));margin-bottom:-16px}
