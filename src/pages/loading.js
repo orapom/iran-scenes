@@ -23,7 +23,7 @@ export async function track(fn) {
   // (reduced-motion) view drew its frame already, inside mount. The new transition starts inside a frame, after the
   // build: started straight after it, it would start from the bar's stale place before the build and jump back.
   const hold = !matchMedia('(prefers-reduced-motion: reduce)').matches && v.renderer, r = v.renderer, draw = r?.render;
-  if (hold) r.render = () => {};
+  if (hold) r.render = (...a) => { if (r.getRenderTarget()) draw.apply(r, a); };   // (pictures drawn into a texture meanwhile go on: they would stay empty)
   await frame();
   L.setStage('first');
   L.to((e.dl + e.build + 0.9 * e.first) / (e.dl + e.build + e.first), e.first);
