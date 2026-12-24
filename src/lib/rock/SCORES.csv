@@ -1,0 +1,29 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-24T00:06,d3664961,1,before,cliff,today,2.5,2,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:06,d3664961,1,after,cliff,today,7,6.5,100,claude-opus-5-6,traced from a photo,code,,from 3 m 6.5
+2026-12-24T00:06,d3664961,1,before,flowstone,today,3.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:06,d3664961,1,after,flowstone,today,6.5,6,100,claude-opus-5-6,traced from a photo,code,,from 2 m 6.5
+2026-12-24T00:27,d3664961,2,before,cliff,today,2,1.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:27,d3664961,2,after,cliff,today,7,6.5,100,claude-opus-5-6,traced from a photo,code,,from 3 m 6.5
+2026-12-24T00:27,d3664961,2,before,flowstone,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:27,d3664961,2,after,flowstone,today,6,6,100,claude-opus-5-6,traced from a photo,code,,from 2 m 5.5: waxy; comb-like steps; too tan
+2026-12-24T00:34,d3664961,3,before,cliff,today,2,1,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:34,d3664961,3,after,cliff,today,7,6.5,100,claude-opus-5-6,traced from a photo,code,,from 3 m 6.5
+2026-12-24T00:34,d3664961,3,before,flowstone,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T00:34,d3664961,3,after,flowstone,today,6.5,6,100,claude-opus-5-6,traced from a photo,code,,from 2 m 6
+2026-12-24T03:20,d3664961,4,before,flowstone,today,2.5,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T03:20,d3664961,4,after,flowstone,today,6,6.5,100,claude-opus-5-6,traced from a photo,code,,relief of one size; colour clouds that ignore the form
+2026-12-24T03:25,d3664961,5,before,flowstone,today,3,2.5,100,claude-opus-5-6,live scene,code,,
+2026-12-24T03:25,d3664961,5,after,flowstone,today,6.5,6.5,100,claude-opus-5-6,traced from a photo,code,,folds on the right too alike; soft from near
+2026-12-24T03:52,d3664961,6,before,whole cave set,today,3,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T03:52,d3664961,6,after,whole cave set,today,6.5,6.5,100,claude-opus-5-6,traced from a photo,code,,
+2026-12-24T03:52,d3664961,6,after,flowstone,today,7,7,100,claude-opus-5-6,traced from a photo,code,,dimples of one size
+2026-12-24T03:52,d3664961,6,after,fringe,today,5,5.5,100,claude-opus-5-6,rules,code,,thin spikes stuck on
+2026-12-24T03:52,d3664961,6,after,stalagmites,today,5.5,5,100,claude-opus-5-6,rules,code,,spiky stumps
+2026-12-24T03:52,d3664961,6,after,column,today,5.5,6,100,claude-opus-5-6,rules,code,,the same bumps all the way up
+2026-12-24T03:54,d3664961,7,before,whole cave set,today,3,3,100,claude-opus-5-6,live scene,code,,
+2026-12-24T03:54,d3664961,7,after,whole cave set,today,6,6,100,claude-opus-5-6,traced from a photo,code,,
+2026-12-24T03:54,d3664961,7,after,flowstone,today,6.5,6.5,100,claude-opus-5-6,traced from a photo,code,,foot does not run out into the floor
+2026-12-24T03:54,d3664961,7,after,fringe,today,5,5,100,claude-opus-5-6,rules,code,,wood-like grain (taken out afterwards)
+2026-12-24T03:54,d3664961,7,after,stalagmites,today,4.5,4.5,100,claude-opus-5-6,rules,code,,putty-like; one tone
+2026-12-24T03:54,d3664961,7,after,column,today,5,5,100,claude-opus-5-6,rules,code,,
