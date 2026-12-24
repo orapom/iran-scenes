@@ -2,6 +2,7 @@
 // lamp is added to the scene. Daylight comes from its windows and doors, by night from its lamps; corners lie in shade.
 //   const R = roomLight(ctx, { box: [x0, x1, y0, y1, z0, z1], win: [[x, y, z, k], ...6], lamp: [[x, y, z, k], ...4], row: k, amb })
 //   cols: [x of a column, step, z of a column, step, half its width, x from, x to]: the floor lies in shade round the feet of a grid of columns
+//   R.mat(map, { ..., glow: true })    where the sheet's alpha is a half there is glass: the day shines there, by night it is dark (mosque-in-sheets.js)
 //   R.mat(map, { col, per, two })     a material lit by that room's light. Light has a side: a round column is bright toward the windows, dim behind (ms2)
 import { CanvasTexture, Color, DoubleSide, MeshBasicMaterial, RepeatWrapping, SRGBColorSpace, Vector3, Vector4 } from 'three';
 import { shared } from './context.js';
@@ -30,8 +31,8 @@ export function roomLight(ctx, o) {
     const t = map && p.per ? map.clone() : map; if (t && p.per) { t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(1 / p.per[0], 1 / p.per[1]); t.needsUpdate = true; }
     const m = new MeshBasicMaterial({ map: t || null, color: new Color(p.col ?? '#ffffff'), side: p.two ? DoubleSide : 0 }); m.name = 'room';
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom, vRn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRn = mat3(modelMatrix) * normal; vRoom = (modelMatrix * vec4(position, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uWin[6]; uniform vec4 uLmp[4]; uniform vec4 uCol[2]; uniform vec3 uMin, uMax; uniform float uAmb, uRow, uDark; varying vec3 vRoom, vRn;').replace('#include <color_fragment>', '#include <color_fragment>\n' + GLSL + (p.glass ? GLASS : '')); };
-    m.customProgramCacheKey = () => (p.glass ? 'alaeddin-room-glass' : 'alaeddin-room'); return m; } };
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uWin[6]; uniform vec4 uLmp[4]; uniform vec4 uCol[2]; uniform vec3 uMin, uMax; uniform float uAmb, uRow, uDark; varying vec3 vRoom, vRn;').replace('#include <color_fragment>', '#include <color_fragment>\n' + GLSL + (p.glass ? GLASS : '')); if (p.glow) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\nvec3 gB = diffuseColor.rgb; float gA = clamp((1.0 - diffuseColor.a) * 2.0, 0.0, 1.0); diffuseColor.a = 1.0;`).replace('#include <specularmap_fragment>', `diffuseColor.rgb = mix(diffuseColor.rgb, gB * mix(vec3(${(p.glow === true ? 1.25 : p.glow).toFixed(2)}), vec3(0.07, 0.085, 0.12), uDark), gA);\n#include <specularmap_fragment>`); };
+    m.customProgramCacheKey = () => (p.glow ? `alaeddin-room-glow${p.glow}` : p.glass ? 'alaeddin-room-glass' : 'alaeddin-room'); return m; } };
 }
 const KEPT = new Map();
 const kept = (k, make) => { if (!KEPT.has(k)) { const t = new CanvasTexture(make()); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; KEPT.set(k, t); } return KEPT.get(k); };

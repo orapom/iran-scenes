@@ -96,7 +96,8 @@ export const sitemap = {
     a('gallery-w', 'غرفه‌های غربی', 'The west galleries', 'hall', 'u', true, box(-10.04, -3.46, 8.7, 12.2), { part: P + 'front', goto: { pos: [-4.8, 6.2, 10.3], yaw: W, pitch: 0.02, level: 'u' } }),
     a('hatch', 'دریچهٔ بام', 'The roof hatch', 'stair', 'r', true, box(STAIR.x0, STAIR.x1, STAIR.z0, STAIR.zm[0]), { part: P + 'stairs', nolabel: true, goto: { pos: [4.5, 12.1, 8.4], yaw: 0, pitch: 0.2, level: 'r' } }),
     a('roof', 'بام حرم', "The shrine's roof", 'roof', 'r', true, box(-s, s, H.z0, F.z), { roof: 'flat', part: P + 'hall', goto: { pos: [10, 12.1, 3], yaw: W, pitch: 0.25, level: 'r' } }),
-    a('observatory', 'رصدخانه (بیرون)', 'The observatory (outside)', 'building', 'r', true, box(-24.3, -4.6, -60.5, -55), { h: 5.8, part: P + 'observatory', goto: { pos: [-15, 12.6, -46], yaw: 0.45, pitch: 0.12, level: 'r' } }),
+    a('observatory', 'رصدخانه', 'The observatory', 'building', 'r', true, box(-24.3, -4.6, -60.5, -55), { h: 5.8, part: P + 'observatory', goto: { pos: [-15, 12.6, -46], yaw: 0.45, pitch: 0.12, level: 'r' } }),
+    a('observatory-room', 'کلاس رصدخانه', "The observatory's lecture room", 'room', 'r', true, box(-13.1, -6.6, -60.2, -55.5), { part: P + 'observatory', nolabel: true, goto: { pos: [-12.2, 12.62, -56.3], yaw: -1.9, pitch: 0, level: 'r' } }),
     a('dome', 'گنبد', 'The dome', 'roof', 'r', true, round(0, 0, 6.1), { h: 19, roof: 'dome', fill: '#6aa7a4', part: P + 'dome', goto: { pos: [13, 24, 17], yaw: 0.65, pitch: 0, fly: true } }),
   ],
   paths: [

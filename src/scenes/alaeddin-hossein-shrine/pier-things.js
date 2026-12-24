@@ -2,7 +2,7 @@
 // shelf of prayer books and the tall narrow cases by the piers (dh-hall-two).
 import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { rng } from '../../tex.js';
-import { Bag, arch, box, face, reveal } from './kit.js';
+import { Bag, arch, box, face, reveal, quads } from './kit.js';
 import { guard, rect } from './inner-kit.js';
 import { inside } from './inside.js';
 import { canvas, tex } from './sheets.js';
@@ -39,5 +39,12 @@ export function bookBacks(k = 1) {
 export function shelves(S, M, w, h, rows = 4, bays = 3) {   // stands before a wall at z = 0
   const p = h / rows; for (let i = 0; i <= bays; i++) { const x = -w / 2 + i / bays * w; S.add(M.honey, box(x - 0.014, x + 0.014, 0.05, h, 0, 0.3)); } for (let j = 0; j <= rows; j++) S.add(M.honey, box(-w / 2 - 0.015, w / 2 + 0.015, 0.05 + j / rows * (h - 0.05) - 0.012, 0.05 + j / rows * (h - 0.05) + 0.012, 0, 0.31)); S.add(M.honey, box(-w / 2, w / 2, 0.05, h, 0, 0.015));
   for (let j = 0; j < rows; j++) { const a = 0.062 + j / rows * (h - 0.05); S.add(M.pBooks, face(rect(-w / 2 + 0.015, w / 2 - 0.015, a, a + p * 0.92), [], { u0: -w / 2 - j * 0.37, su: 1.2, v0: a - (j % 4) * p * 0.92, sv: 4 * p * 0.92 }).translate(0, 0, 0.24)); }
+}
+// the stacking armchair of moulded plastic, green or white, that stands along every wall (eitaa-4295-1, -2697-9): a dished seat, a round back with upright slots, arms that run into the front legs; looks to +z
+export function plasticChair(S, m) {
+  const q = [], B = (t) => { const a = Math.PI * (1.12 + 0.76 * t); return [Math.cos(a) * 0.255, Math.sin(a) * 0.23 - 0.02]; }, up = (t0, t1, y0, y1, lean = 0.1) => { const [a, b] = [B(t0), B(t1)], k0 = 1 + lean * (y0 - 0.44) / 0.4, k1 = 1 + lean * (y1 - 0.44) / 0.4, n = [(a[0] + b[0]) / 2, 0.05, (a[1] + b[1]) / 2], c = [[a[0] * k0, y0, a[1] * k0], [b[0] * k0, y0, b[1] * k0], [b[0] * k1, y1, b[1] * k1], [a[0] * k1, y1, a[1] * k1]]; for (const s of [1, -1]) q.push([...c.map(([x, y, z]) => [x * (s > 0 ? 1 : 0.965), y, z * (s > 0 ? 1 : 0.965)]), n.map((v) => v * s), [[0, 0], [1, 0], [1, 1], [0, 1]]]); };
+  for (let i = 0; i < 18; i++) { const t0 = i / 18, t1 = (i + 1) / 18, top = 0.8 + 0.05 * Math.sin(Math.PI * (t0 + t1) / 2); up(t0, t1, 0.7, top); up(t0, t1, 0.44, 0.5); if (i % 2 === 0 || i === 17) up(t0, t1, 0.5, 0.7); }
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 6; i++) { const X = (u) => (u / 6 - 0.5) * 0.45, Z = (v) => -0.21 + v / 5 * 0.44, Y = (u, v) => 0.425 + 0.05 * Math.pow(Math.abs(u / 6 - 0.5) * 2, 3) - 0.018 * Math.sin(v / 5 * Math.PI); q.push([[X(i), Y(i, j), Z(j)], [X(i + 1), Y(i + 1, j), Z(j)], [X(i + 1), Y(i + 1, j + 1), Z(j + 1)], [X(i), Y(i, j + 1), Z(j + 1)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); }
+  S.add(m, quads(q)); S.add(m, box(-0.23, 0.23, 0.385, 0.43, 0.2, 0.235)); for (const s of [-1, 1]) { S.add(m, box(s * 0.262 - 0.026, s * 0.262 + 0.026, 0.635, 0.66, -0.12, 0.2)); for (const [z, h, l] of [[0.215, 0.645, 0.035], [-0.2, 0.45, -0.05]]) { const w = 0.024, x = s * 0.245, P = [[x - w, 0, z + l], [x + w, 0, z + l], [x + w, h, z], [x - w, h, z]]; for (const e of [-1, 1]) S.add(m, quads([[...P.map(([a, b, c]) => [a, b, c + e * 0.016]), [0, 0, e], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[x + e * w, 0, z + l - 0.016], [x + e * w, 0, z + l + 0.016], [x + e * w, h, z + 0.016], [x + e * w, h, z - 0.016], [e, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); } }
 }
 export function build(ctx) { const { M } = inside(ctx), B = new Bag('pier-things'), G = new Group(); tulips(B, M, 0, 0.9, 0, 0.95, 3.4); G.add(B.group(false)); return G; }

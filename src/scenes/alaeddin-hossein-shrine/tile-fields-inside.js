@@ -10,6 +10,9 @@ import { flower } from './tile-fields.js';
 import { spiral } from './tile-fields-side.js';
 import { disc, khatai, lotus, ring, rosette } from './khatai.js';
 import { withWords } from './written.js';
+import { draw } from '../../lib/script/ink.js';
+import SALAM from './letters/salam-door.js';
+import { nameLines } from './medallions.js';
 import { canvas, tex } from './sheets.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 
@@ -49,8 +52,10 @@ export function iwanBack(k = 1) {
   for (const y of [5.06, 4.5]) { P.fill(R(0, y - 0.03, w, y + 0.03), '#6fa89a'); P.fill(R(0, y - 0.006, w, y + 0.006), INK); } for (const x of [0.05, e0 - 0.03, w - e0 + 0.03, w - 0.05]) { P.fill(R(x - 0.035, 1.1, x + 0.035, 5.06), '#6fa89a'); P.fill(R(x - 0.007, 1.1, x + 0.007, 5.06), INK); }
   stroke(P, A(IWAN.door, 0.16), 0.24, '#2f6a62'); stroke(P, A(IWAN.door, 0.27), 0.03, '#a9d0c0'); stroke(P, A(IWAN.door, 0.13), 0.02, '#a9d0c0'); return tex(P.cv, false);
 }
-// the greeting in that panel, 5.36 x 0.4 m, ochre nastaliq on navy, cut out (side-iwan-panel, read whole; its last two words by what is left of them): it lies over it on the east face only (the west iwan is on no near photo)
-export function iwanWords(k = 1) { const W = Math.round(2048 * k), H = Math.round(152 * k), [c, g] = canvas(W, H), t = tex(c, false); void g; withWords(c, t, (_, say) => say('panel', W / 2, H * 0.5, W * 0.5, H * 0.74, '#e0d2a4', 1.3)); return t; }
+// the greeting in that panel, one line of ochre nastaliq drawn stroke by stroke after the original (4996-1 of the shrine's channel; letters/salam-door.draw, read back blind), cut out so that the panel's flowers stand between
+// the letters; WORDS metres. On the east face only: the other iwan's panel has the same words in another drawing (336-1).
+export const WORDS = [3.5, 0.35];
+export function iwanWords(k = 1) { const W = Math.round(4096 * Math.max(0.5, k)), H = Math.round(W / 10), [c, g] = canvas(W, H), T = nameLines(SALAM), l = T.LINES['salam-door']; draw(g, T, 'salam-door', 0, 0, W, H, { ink: '#f2e2ae' }); void l; const t = tex(c, false); t.anisotropy = 8; return t; }
 export function iwanLattice(k = 1) {   // the pierced window, whole: jade tendrils, mirrored, the openings cut out
   const o = IWAN.win, h = o.apex - o.y0, W = Math.round(512 * k), H = Math.round(W * h / o.w), [c, g] = canvas(W, H), u = W / o.w; g.lineCap = 'round'; const R = rng(8), X = (x) => W / 2 + x * u, Y = (y) => H - y * u;
   for (const [w, col] of [[0.085, '#5d8a80'], [0.05, '#9fc0ae']]) { g.strokeStyle = g.fillStyle = col; g.lineWidth = w * u; for (const s of [-1, 1]) { const L = (...p) => { g.beginPath(); g.moveTo(X(s * p[0]), Y(p[1])); for (let i = 2; i < p.length; i += 4) g.quadraticCurveTo(X(s * p[i]), Y(p[i + 1]), X(s * p[i + 2]), Y(p[i + 3])); g.stroke(); }; for (const y of [0.0, 0.62, 1.24, 1.86]) { L(0, y, 0.42, y + 0.05, 0.4, y + 0.32, 0.36, y + 0.55, 0, y + 0.62); L(0.4, y + 0.3, 0.7, y + 0.28, 0.85, y + 0.5); L(0.4, y + 0.34, 0.62, y + 0.6, 0.85, y + 0.02); L(0, y + 0.31, 0.2, y + 0.16, 0.24, y + 0.34, 0.2, y + 0.5, 0, y + 0.31); L(0.62, y + 0.05, 0.72, y + 0.2, 0.6, y + 0.22); } } for (const y of [0.31, 0.93, 1.55, 2.17]) { g.beginPath(); g.ellipse(X(0), Y(y), 0.075 * u, 0.13 * u, 0, 0, 7); g.fill(); } } void R;

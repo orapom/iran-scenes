@@ -8,7 +8,7 @@ import { gate, sideGallery } from './facade.js';
 import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
 import { JAMB, feet, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
-import { IWAN } from './tile-fields-inside.js';
+import { IWAN, WORDS } from './tile-fields-inside.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/side-iwan', name: { fa: 'ایوان‌های کناری و غرفه‌هایشان', en: 'The side iwans and their galleries' },
@@ -35,7 +35,7 @@ export function sideIwan(B, M, I, T = JAMB.deep) {
 // both faces' iwans and galleries, a part of its own: nothing of it is seen from the opening view, so it is made after the first frames
 export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = new Bag(), B = new Bag('side-iwans'), u = (z) => 11.5 - z; sideIwan(W, M, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); for (const z of S.bays) sideGallery(W, M, { x: u(z), w: S.bw, ...S.up, rail: S.rail }, 0.9);
-  { const x0 = u(S.iwan.z) - S.iwan.hw, z = -S.iwan.d + 0.008; B.add(M.iwanWords, face([[x0, 4.59], [x0 + IWAN.w, 4.59], [x0 + IWAN.w, 4.99], [x0, 4.99]], [], { u0: x0, su: IWAN.w, v0: 4.59, sv: 0.4 }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
+  { const [w, h] = WORDS, x0 = u(S.iwan.z) - w / 2, y0 = 4.78 - h / 2, z = -S.iwan.d + 0.008; B.add(M.iwanWords, face([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], [], { u0: x0, su: w, v0: y0, sv: h }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
   // the lower walls: yellow on both sides (bl14, mh-04: west; bl18, v-jKi5c-126.4: east); the white field of ls27 (2018 or before) is seen on no newer picture
   for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group((m) => m !== M.strands && m !== M.globe), E = words(ctx, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); E.rotation.y = Math.PI / 2; E.position.set(S.x, 0, 11.5); G.add(E); return G;   // the words on the east side only: the west one's are seen on no picture
 }

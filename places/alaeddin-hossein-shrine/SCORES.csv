@@ -429,3 +429,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T19:10,fd5bf452,19,after,long-walls,today,6,6.5,85,claude-opus-5-6,none,,0,blank script frieze and thin diaper lines
 2026-12-24T19:10,fd5bf452,19,after,great-hall,today,5.5,6.5,85,claude-opus-5-6,none,,0,smeared vault lattice
 2026-12-24T19:10,fd5bf452,19,after,north-hall-from-pass-17,today,5,5,70,claude-opus-5-6,none,,0,no photo; bare walls and smeared stone
+2026-12-24T20:38,f66480b8,20,after,whole,today,6,7,92,claude-opus-5-6,refine,code,5,flat light and clean pink paving
+2026-12-24T20:38,f66480b8,20,after,front,today,6,7,93,claude-opus-5-6,refine,code,12,coarse flat tile and wood-like plinth
+2026-12-24T20:38,f66480b8,20,after,great-iwan,today,6,7,90,claude-opus-5-6,light,code,1,marble portal lacks carved colonnettes
+2026-12-24T20:38,f66480b8,20,after,porch-galleries,today,5.5,6,80,claude-opus-5-6,none,,0,oversized repeating star tiles
+2026-12-24T20:38,f66480b8,20,after,minarets,today,6.5,7,95,claude-opus-5-6,refine,code,4,boxy muqarnas and matt orange lantern
+2026-12-24T20:38,f66480b8,20,after,dome,today,7,7.5,95,claude-opus-5-6,rebuild,code,10,octagon tiles large and flat
+2026-12-24T20:38,f66480b8,20,after,east-face,today,6,6.5,85,claude-opus-5-6,none,,0,blank cartouches and notice boards
+2026-12-24T20:38,f66480b8,20,after,west-face,today,5.5,5.5,75,claude-opus-5-6,none,,0,inscription frieze replaced by star pattern
+2026-12-24T20:38,f66480b8,20,after,court,today,6,6.5,85,claude-opus-5-6,none,,0,pink patchy paving
+2026-12-24T20:38,f66480b8,20,after,square,today,6,7,88,claude-opus-5-6,refine,code,3,paving too clean and repeated
+2026-12-24T20:38,f66480b8,20,after,clock-tower,today,6.5,7,90,claude-opus-5-6,light,code,2,tile surrounds pale and one banner blank
+2026-12-24T20:38,f66480b8,20,after,tomb-chamber,today,6,7,90,claude-opus-5-6,rebuild,code,14,mirror work reads as grey noise
+2026-12-24T20:38,f66480b8,20,after,zarih,today,6.5,7,90,claude-opus-5-6,none,,0,medallions hold scrolls instead of names
+2026-12-24T20:38,f66480b8,20,after,south-hall,today,5,5,65,claude-opus-5-6,refine,code,3,curtain fills most of the first view
+2026-12-24T20:38,f66480b8,20,after,side-porticos,today,6,7,85,claude-opus-5-6,refine,code,3,scroll tile too large and sparse
+2026-12-24T20:38,f66480b8,20,after,mosque-outside,today,6,7,90,claude-opus-5-6,none,,0,dark flat wooden doors
+2026-12-24T20:38,f66480b8,20,after,mosque-inside,today,5,5,75,claude-opus-5-6,none,,0,plastic columns and drawn brick joints
+2026-12-24T20:38,f66480b8,20,after,north-hall,today,6,6,80,claude-opus-5-6,none,,0,mirrors are dark speckle
+2026-12-24T20:38,f66480b8,20,after,seminary,today,6,6.5,85,claude-opus-5-6,rebuild,code,10,slab pool and ball-shaped hedge
+2026-12-24T20:38,f66480b8,20,after,library,today,5.5,6,70,claude-opus-5-6,refine,code,2,screen blocks the view
+2026-12-24T20:38,f66480b8,20,after,museum,today,2,1,5,claude-opus-5-6,light,code,2,camera outside and museum not visible
+2026-12-24T20:38,f66480b8,20,after,observatory-roofs,today,6,6.5,80,claude-opus-5-6,refine,code,3,bricks too large and dome unweathered
+2026-12-24T20:38,f66480b8,20,after,precinct-air,today,6,7,88,claude-opus-5-6,none,,0,uniform box city and blotchy square
+2026-12-24T20:38,f66480b8,20,after,east-court,today,6,6.5,80,claude-opus-5-6,none,,0,blank friezes and empty clean ground
+2026-12-24T20:38,f66480b8,20,after,streets,today,6.5,5.5,65,claude-opus-5-6,none,,0,gate and shops of the photos not shown
+2026-12-24T20:38,f66480b8,20,after,car-park,today,6.5,6.5,85,claude-opus-5-6,none,,0,clean repeated cars
+2026-12-24T20:38,f66480b8,20,after,texts,today,6.5,7,80,claude-opus-5-6,refine,code,10,zarih names replaced by scrolls
+2026-12-24T20:38,f66480b8,20,after,pier-halls,today,6,7,88,claude-opus-5-6,rebuild,code,7,grey speckled mirrors and unlit chandeliers
+2026-12-24T20:38,f66480b8,20,after,long-walls,today,6.5,7,85,claude-opus-5-6,rebuild,code,7,long inscription band blank
+2026-12-24T20:38,f66480b8,20,after,great-hall,today,6,7,88,claude-opus-5-6,rebuild,code,8,mirrors do not reflect
+2026-12-24T20:38,f66480b8,20,after,north-hall-from-pass-17,today,5,4,50,claude-opus-5-6,none,,0,bare hall contradicts the newer one
+2026-12-24T20:38,f66480b8,20,after,museum-from-pass-20,today,5.5,7,85,claude-opus-5-6,none,,0,opaque teal glass and flat light

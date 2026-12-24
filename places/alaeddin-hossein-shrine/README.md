@@ -52,13 +52,13 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
-| seminary, library, museum | `seminary.js`, `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
+| seminary, library, museum | `seminary.js`, `seminary-cell.js` (the cells' fronts, eitaa-2404-9, eitaa-1474-1), `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
 | iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; true tiers of folded cells down to the back arch (pass 11) |
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
-| mosque inside | `mosque-inside.js` | ms2, solved; light by place |
+| mosque inside | `mosque-inside.js`, `mosque-in-sheets.js`, `mosque-mihrab.js`, `mosque-things.js` | ms2 (solved), eitaa-3023-1, eitaa-2543-1, dh-mosque-wall; light by place, the day behind pierced wood and coloured glass |
 | rooms on no picture | `rooms.js`, `north-hall.js`, `tower-works.js`, `water-coolers.js`, `room-kit.js`, `rooms-plan.js` | shells true to the outside, contents assumed; light by place in the shader, no lamps |
 | written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/foot-draw.py` (the minarets' lower bands, drawn), `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
@@ -73,7 +73,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
-| observatory, what stands on the roofs | `observatory.js`, `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
+| observatory, what stands on the roofs | `observatory.js`, `observatory-room.js` (its lecture room, eitaa-2986-1), `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
 | what stands on the square | `square.js`, `barriers.js`, `flags.js` (shared flags and wind) | bl08, nd15, nd22; photos of different years together |
@@ -110,7 +110,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - **Halls' north face and cut corner:** outline true (B), what stands on the walls is not on any photo: plain bays (D).
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
   (their look is from photos) in the seminary's east range.
-- Not built: the seminary's cells (doors shut), the inside of the observatory, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
+- Not built: the seminary's cells (doors shut), the rest of the observatory's building, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
 - The inside has no published plan: sizes are from photos (grade C); the outlines of the two rooms beside the zarih, the way the zarih faces and
   the side of the south hall that has the doors are deductions (grade D). See PLAN.md, "Inside".
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.

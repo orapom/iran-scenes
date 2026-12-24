@@ -3,6 +3,8 @@
 // picture: its plate is empty. Names that a flower or an arm covers on the photo stay a small scroll.
 import { lines } from '../../lib/script/light/paint.js';
 import KAS from './letters/kas.js';
+import NORTH from './letters/insan-north.js';
+import { nameLines } from './medallions.js';
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
 import { draw } from '../../lib/script/ink.js';
@@ -86,12 +88,13 @@ export function clothSheet(k = 1) {
   return tex(c, false);
 }
 
-// The blue band of sura 76 (76:1 to «من كأس» on the south, drawn stroke by stroke after the original, letters/kas.draw; it goes on to the west and north, there still in the library's thuluth, two lines, the upper read first): raised gilt letters on blue enamel strewn with small flowers, a gilt rim above and
+// The blue band of sura 76 (76:1 to «من كأس» on the south, drawn stroke by stroke after the original, letters/kas.draw; the north side's middle, 76:12 to 15, the same way, letters/insan-north.draw; the west side still in the library's thuluth, two lines, the upper read first): raised gilt letters on blue enamel strewn with small flowers, a gilt rim above and
 // below. w x 0.2 m; id: 'south' | 'west' | 'north' | null (the east side: on no picture near enough to read, so enamel and flowers alone)
 export function blueBand(id, w, k = 1) {
-  const h = 0.2, W = Math.round(4096 * k * Math.min(1, w / 3.4)), H = Math.round(W * h / w), P = heights(W, H, w, h, 118), { g, u } = P, [mc, m] = canvas(W, H), rim = 0.017 * u, D = T, name = { south: 'zsouth', west: 'zwest', north: 'znorth' }[id];
+  const h = 0.2, W = Math.round(4096 * k * Math.min(1, w / 3.4)), H = Math.round(W * h / w), P = heights(W, H, w, h, 118), { g, u } = P, [mc, m] = canvas(W, H), rim = 0.017 * u, D = T, name = { south: 'zsouth', west: 'zwest' }[id];
   if (id === 'south') { const Q = lines(KAS), l = Q.LINES.kas, x0 = rim * 1.6, k0 = (W - 2 * x0) / l.w, hh = l.h * k0, put = (q, o) => { q.save(); q.translate(x0, (H - hh) / 2); q.scale(k0, k0); draw(q, Q, 'kas', 0, 0, l.w, l.h, o); q.restore(); }; put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }      // drawn after the original
-  else if (name) { const x0 = rim * 1.6, y0 = rim * 1.25, ww = (id === 'north' ? 0.89 : 1) * (W - 2 * x0), hh = (H - 2 * y0) / 2, x = W - x0 - ww, put = (q, o) => ['A', 'B'].forEach((n, i) => { const l = D.LINES[name + n]; q.save(); q.translate(x, y0 + i * hh); q.scale(ww / l.w, hh / l.h); draw(q, D, name + n, 0, 0, l.w, l.h, o); q.restore(); });
+  else if (id === 'north') { const Q = nameLines(NORTH), put = (q, o) => { for (const [n, x] of [['insan-north', 0.53]]) { const l = Q.LINES[n], s = W / w; draw(q, Q, n, x * s, (H - l.h * s) / 2, l.w * s, l.h * s, o); } }; put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }      // 76:12 «وحريرا» to 76:15 «ويطاف», drawn after 295-1; right of it no sharp picture; the words at both ends of the stretch and the side's end (letters/insan-north-end.draw) are held back after the blind reading: enamel and flowers
+  else if (name) { const x0 = rim * 1.6, y0 = rim * 1.25, ww = W - 2 * x0, hh = (H - 2 * y0) / 2, x = W - x0 - ww, put = (q, o) => ['A', 'B'].forEach((n, i) => { const l = D.LINES[name + n]; q.save(); q.translate(x, y0 + i * hh); q.scale(ww / l.w, hh / l.h); draw(q, D, name + n, 0, 0, l.w, l.h, o); q.restore(); });
     put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }
   for (const y of [0, H - rim]) { m.fillStyle = '#fff'; m.fillRect(0, y, W, rim); for (let i = 0; i < 6; i++) { const v = [60, 170, 250, 240, 150, 60][i]; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, y + i * rim / 6, W, rim / 6 + 1); } }
   const [ec, e] = canvas(W, H), R = rng(id ? id.length * 7 : 3), f = e.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#28349a'); f.addColorStop(1, '#1e2880'); e.fillStyle = f; e.fillRect(0, 0, W, H);      // the enamel: pale blue leaves, white and rose blossoms with a gold eye
