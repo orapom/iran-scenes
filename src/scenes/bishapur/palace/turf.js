@@ -31,6 +31,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         vec2 w = vW.xz; float gd = length(vViewPosition), a = tf(w * 0.055), b = tf(w * 0.31 + 11.0), c = tf(w * 2.1), nr = 1.0 - smoothstep(14.0, 60.0, gd), e = mix(0.5, tn(w * vec2(23.0, 19.0)) * 0.55 + tn(w * 7.0) * 0.45, nr);
         vec3 t1 = texture2D(map, w * 0.23).rgb;
         vec3 grass = mix(vec3(0.16, 0.26, 0.045), vec3(0.34, 0.39, 0.1), b) * (0.62 + 0.42 * c + 1.1 * (e - 0.5)) * (0.8 + 0.5 * t1.g), soil = vec3(0.54, 0.43, 0.3) * (0.62 + 0.55 * t1.g);
+        { float m1 = tn(w * 3.1 + 4.0) * 0.6 + tn(w * 8.3) * 0.4, m2 = tn(w * 1.1 + 9.0), md = 1.0 - smoothstep(60.0, 190.0, gd); grass *= mix(1.0, 0.42 + 1.16 * smoothstep(0.22, 0.75, m1 * 0.62 + m2 * 0.38), md); soil *= mix(1.0, 0.72 + 0.56 * m1, md); grass = mix(grass, vec3(0.44, 0.38, 0.19), smoothstep(0.62, 0.8, tn(w * 5.3 + 21.0) * 0.6 + a * 0.4) * md * 0.6); }   // tussocks, dry blades among the green
         grass = mix(grass, vec3(0.36, 0.33, 0.15) * (0.6 + 0.8 * e), smoothstep(0.5, 0.72, tf(w * 0.13 + 31.0)) * 0.55);   // drier stretches
         // rank dark growth in the hollows, short bright grass on the crests (b105, c034)
         float hol = tf(w * 0.085 + 17.0) * 0.7 + tf(w * 0.36 + 2.0) * 0.3; grass *= mix(vec3(0.42, 0.47, 0.5), vec3(1.12, 1.1, 1.0), smoothstep(0.38, 0.54, hol));
@@ -47,7 +48,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
       .replace('#include <normal_fragment_maps>', `{ float hh = tn(vW.xz * 0.23) * 1.5 + tn(vW.xz * 0.8 + 5.0) * 0.4 + tn(vW.xz * 2.7) * 0.09 * (1.0 - smoothstep(20.0, 70.0, length(vViewPosition)));
         vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5); }`);
   };
-  m.customProgramCacheKey = () => 'bsp-turf2' + box + fade + trodden + bare; return m;
+  m.customProgramCacheKey = () => 'bsp-turf3' + box + fade + trodden + bare; return m;
 }
 // the triangles of a ground mesh inside a box, sharing its points
 function cut(g, b) {

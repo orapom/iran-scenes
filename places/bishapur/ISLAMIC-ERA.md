@@ -28,8 +28,14 @@ old survey, **C** concluded from the remains or from a dated building near by, *
 | **SAT** | satellite picture z17-18, 0.5 m a pixel | measured |
 
 **The most important source was not read:** the later excavator's own report on "the look of Bishapur in the Islamic period" (1378-79, 128 pages, printed only). We know it through CH, P1, P2 and IG, which cite it page by page.
-Also not read: the report on the Friday mosque (1384), the book of 1393 on the town (IG shows pictures from it), the survey of 1935. Four websites refuse automatic reading (UNESCO's file, a thesis of
-2024 on Sasanian towns after the conquest, Encyclopaedia Iranica, a review of the 1378 report); we did not force them.
+Also not read: the report on the Friday mosque (1384) and the book of 1393 on the town (IG shows pictures from it).
+
+**Added 24 December 2026 (sources pass).** Read since: UNESCO's file with its measured drawings, Encyclopaedia Iranica and a thesis of 2024, all three in archived copies; the review of the 1378 report; the survey of 1931. What they change:
+- **Great building in the south:** its whole plan is published (UNESCO maps, p. 66-69; our `u-map-66` to `69`): mihrab in the middle of the SW wall, round piers in ten rows before it, two rows of square piers along both long walls round an open court, rooms at the NE end; walls stand up to 7.7 m high inside. Grade of the plan now **A**. That it served as a mosque is thereby sure; since when is still open.
+- **Rooms and bath round the columns:** measured plan and three sections with levels (p. 63-65); **madrasa:** four measured elevations (p. 62).
+- **Octagonal bath:** a plan of 1931 (our `r35-fig05-08`), grade B; its size is C.
+- **The later excavator's report** is richly illustrated with plans and drawings, says its review, and tells of a dense town shifted to the south and of a cemetery NE outside it.
+- **Still not known:** height, storeys and roofs of the houses, and which rooms by the columns belong to 985. The thesis found no excavated dwelling either. **So the decision stands**: the opening view would still be mostly our own.
 
 ## Which year?
 **About AD 985 (375 AH), the Buyid time.** It is the only moment for which an eyewitness describes the town, and the madrasa (10th or early 11th c.), the bath by the columns (10th-11th c.) and the finds in the
@@ -116,7 +122,7 @@ The measure set for this study: the columns' quarter, the congregational mosque,
 | Condition | Met? |
 |---|---|
 | Columns' quarter, plan A or B | partly: measured, but of mixed or disputed date, and the rooms on the monument itself are lost |
-| Congregational mosque | partly: outline and piers B; what it was in 985 is C |
+| Congregational mosque | plan yes (A since 24 Dec 2026); what it was in 985 is C |
 | Madrasa | yes, just: outline A, inside B-C |
 | One bath | yes: the bath by the columns |
 | Walls and roofs | partly: bath and house vaults, a mosque roof after Siraf; no heights, storeys or outer form of the houses |

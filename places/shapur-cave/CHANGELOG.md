@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-24: Both panels with their whole text (Bishapur's part "inscriptions", pass 2)
+- **Panel 1**, the army's account of raising the statue, was blank: its 14 rows and date box now stand there with the officers' names, as far as the stone still shows them. **Panel 2** has its twelve rows besides the title. Drawn over the photos laid flat, no font, shown by the shared `inscription()`.
+- **The panels are cut into the rock** (`panel-recess.js`): dressed field, slanting edges, broken rim; the crown has its form after the close photo, in a niche. New stone with veins, the chiselled places, the crack and the water stains. The plain third slab, which no photo shows, is gone.
+- **Rock:** the texture smears less on steep facets and has a finer grain near by.
+- **Readable?** A blind reader read some 40 % of panel 1 and 70 % of panel 2. Reviews and scores with Bishapur's: `cave-inscriptions` 4/3.5 to 5/6.5.
+- **Left:** the rock is still a soft speckle with seams; the dressed edge looks like torn paper; small words in rows 5, 6, 11-14 and 10, 11, 13.
+
+## 2026-12-24: The official sources gone through (Bishapur's part "sources", pass 1)
+Papers only; the cave itself is unchanged.
+- **Found:** a measured lengthwise section of the cave (Garosi, in Encyclopaedia Iranica's archived copy), the heritage base's own page, the UNESCO text, and the excavator's plates of the statue as it lay, feet included. Facts in NOTES.md, "What the official sources add".
+- **Wrong or in doubt in the scene:** cisterns and back hall stand at other distances than on the section; the walls smoothed for pictures and a stalagmite like an altar are missing; whether the feet stand on a pedestal or in a shallow basin is disputed.
+- **Still closed:** Garosi's book with its plans; Texier's text.
+
 ## 2026-12-23: The panels of the west wall (Bishapur's part "inscriptions", pass 1)
 - The made-up strokes on the three panels are gone: nothing on them looks like letters that is not.
 - The second panel (`panels.js`, `panel-title.js`) has its true proportions, its ruling, water stains and its title «ترجمه کتیبه پهلوی شاپور اول در نقش رجب», drawn by hand after the photo. Its twelve lines are readable on the photo but not drawn yet.

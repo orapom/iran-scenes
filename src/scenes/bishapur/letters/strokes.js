@@ -25,8 +25,8 @@ export function cutMap(strokes, field, { px = 1500, nib = 0.0046, worn = () => 1
   const t = new DataTexture(d, w, h, RGFormat, UnsignedByteType); t.unpackAlignment = 1; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 }
 // The stone `mat` with the map on it. where: GLSL that sets `wS` (metres along the line, to the reader's right), `wY` (metres down) and `wOn` (0 or 1) from vWP, a point in the mesh's own frame;
-// even: how much calmer the stone's own grain is where the text stands (0..1), its field's edges running out softly; grain: how rough it is to the hand, up close (0..1); side: GLSL for the mesh's own direction of growing wS at `position` (vertex shader). depth: metres. Returns { material, set(texture) }
-export function written(mat, { field, where, side, depth = 0.0028, key, tone = [0.7, 0.62, 0.52], mark = [1.0, 1.0, 1.0], even = 0, grain = 0 }) {
+// even: how much calmer the stone's own grain is where the text stands (0..1), its field's edges running out softly; grain: how rough it is to the hand, up close (0..1); side: GLSL for the mesh's own direction of growing wS at `position` (vertex shader). depth: metres; rim: how much the cuts' lower and far slopes catch the sky's light (0..1). Returns { material, set(texture) }
+export function written(mat, { field, where, side, depth = 0.0028, key, tone = [0.7, 0.62, 0.52], mark = [1.0, 1.0, 1.0], even = 0, grain = 0, rim = 0 }) {
   const m = mat.clone(), old = mat.onBeforeCompile, blank = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;   // (a clone shares neither hook nor user data by itself)
   m.userData = mat.userData; const U = { tCut: { value: blank }, uCut: { value: new Vector4(...field) }, uTex: { value: new Vector2(1, 1) } }, v3 = (a) => `vec3(${a.map((x) => x.toFixed(3)).join(',')})`;
   m.onBeforeCompile = (sh, r) => {
@@ -51,6 +51,7 @@ export function written(mat, { field, where, side, depth = 0.0028, key, tone = [
           ${grain ? `float wf = ${grain.toFixed(2)} * (1.0 - smoothstep(0.0015, 0.006, length(fwidth(vec2(wS, wY))))) * smoothstep(0.0, 0.08, min(wB.x, wB.y));
           if (wf > 0.01) { vec2 q = vec2(wS, -wY); float e = 0.0012, g0 = wG(q), g1 = wG(q + vec2(e, 0.0)), g2 = wG(q + vec2(0.0, e)); normal = normalize(normal - (normalize(vWT) * (g1 - g0) + normalize(vWU) * (g2 - g0)) * 0.75 * wf); diffuseColor.rgb *= 1.0 + (g0 - 0.6) * 0.22 * wf; }` : ''}
           diffuseColor.rgb *= mix(vec3(1.0), ${v3(tone)}, smoothstep(0.0, 0.8, c0.r));
+          ${rim ? `{ float lo = clamp((hy * 0.8 - hs * 0.45) * 1.6, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.75 + 0.06, vec3(1.0)), lo * ${rim.toFixed(2)}); }` : ''}
           float gr = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(gr) * ${v3(mark)}, c0.g);
         }
       }

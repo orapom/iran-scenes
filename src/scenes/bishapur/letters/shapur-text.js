@@ -1,12 +1,12 @@
 // The writing on the shaft of the north-east votive column, on the side towards the statue's place: 16 lines in Middle Persian, under them the same in Parthian (AD 266: Apasay, the
-// scribe, set up a statue of Shapur I). Drawn stroke by stroke after a photo of the shaft unrolled (NOTES.md, "Inscriptions"); no letter is from a font and none is guessed:
-// what the photo does not show stays plain stone, in both states. Today the drums' joint across line 14 is eaten away and the lower Parthian lines are under modern mortar.
+// scribe, set up a statue of Shapur I). The signs and their order are those of the first edition (1936), found again word by word on a photo of the shaft unrolled; the letters are drawn by us after the
+// shaft, none from a font (NOTES.md, "Inscriptions"). Today what is worn is shallow, line 14 is eaten away and the lowest Parthian lines are under modern mortar; in 270 all stands that the edition gives.
 import { CylinderGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { cutMap, read, written } from './strokes.js';
 
 export const meta = {
   id: 'bishapur/shapur-text', name: { fa: 'سنگ‌نوشتهٔ اپسای دبیر بر ستون یادبود', en: 'The inscription of Apasay the scribe on the votive column' },
-  kind: 'inscription', place: 'bishapur', made: 'code', size: { w: 0.74, d: 0.64, h: 1.4 }, sources: ['places/bishapur/NOTES.md#inscriptions', 'c51', 'c52', 'c53', 'c54', 'c62'], budget: { tris: 0, textures: '1 x 1040x3939 RG' },
+  kind: 'inscription', place: 'bishapur', made: 'code', size: { w: 0.74, d: 0.64, h: 1.4 }, sources: ['places/bishapur/NOTES.md#inscriptions', 'c51', 'c52', 'c53', 'c54', 'c62'], budget: { tris: 1, textures: '1 x 1040x3939 RG' },
 };
 // on the shaft: the middle of the text looks FACE (radians in the shaft's own frame, from its +x towards +z), line 1 stands TOP metres over the shaft's foot, R the shaft's radius there
 export const FACE = Math.PI / 2 - 0.07, TOP = 4.25, R = 0.33, FIELD = [-0.4, -1.08, 0.4, 1.95];
@@ -16,7 +16,7 @@ const sway = (v) => { const i = Math.floor(v), t = v - i, k = t * t * (3 - 2 * t
 
 export async function map(era) {
   const today = era !== 'complete', S = read((await import('./column-strokes.js')).default);
-  return cutMap(S, FIELD, { px: 1300, nib: today ? 0.0056 : 0.0046, worn: (s) => (today ? (s.line === 'M14' ? 0.5 : 0.5 + 0.5 * s.k) : 1),
+  return cutMap(S, FIELD, { px: 1300, nib: today ? 0.007 : 0.0062, worn: (s) => (today ? (s.k ? 0.22 + 0.78 * s.k ** 1.8 : 0) : 1),
     marks: today ? (g) => {          // the mortar over the lower lines, its upper edge as on the photo
       const up = [[-0.42, 1.33], [-0.3, 1.32], [-0.11, 1.325], [0.02, 1.33], [0.11, 1.4], [0.19, 1.44], [0.42, 1.5]], at = (x) => { let i = 1; while (i < up.length - 1 && up[i][0] < x) i++; const [a, b] = [up[i - 1], up[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
       for (let i = 0; i < 9; i++) { const v = 28 * (i + 1), d = 0.0012 * i; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); for (let x = -0.42; x <= 0.42; x += 0.003) g.lineTo(x, at(x) + d + (sway(x * 42 + 9) - 0.5) * 0.02 + (sway(x * 210) - 0.5) * 0.006); for (let x = 0.42; x >= -0.42; x -= 0.003) g.lineTo(x, 1.555 - d + (sway(x * 30 + 70) - 0.5) * 0.05 + (sway(x * 190 + 5) - 0.5) * 0.008); g.fill();
@@ -33,7 +33,7 @@ export async function map(era) {
 }
 // the shaft's stone with the text on it; the map comes a moment later, painted once
 export function stone(mat, era, done) {
-  const f = (v) => v.toFixed(4), w = written(mat, { field: FIELD, key: 'shapur', depth: era === 'complete' ? 0.004 : 0.0045, tone: [0.5, 0.41, 0.31], mark: [0.88, 0.825, 0.72], even: era === 'complete' ? 0.3 : 0.6, grain: era === 'complete' ? 0.25 : 1,
+  const f = (v) => v.toFixed(4), w = written(mat, { field: FIELD, key: 'shapur', rim: era === 'complete' ? 0.35 : 0.4, depth: era === 'complete' ? 0.004 : 0.0045, tone: era === 'complete' ? [0.74, 0.66, 0.56] : [0.5, 0.41, 0.31], mark: [0.88, 0.825, 0.72], even: era === 'complete' ? 0.3 : 0.6, grain: era === 'complete' ? 0.25 : 1,
     where: `float wA = ${f(FACE)} - atan(vWP.z, vWP.x); wA -= 6.2831853 * floor(wA / 6.2831853 + 0.5); wS = wA * ${f(R)}; wY = ${f(TOP)} - vWP.y; wOn = step(abs(wA), 1.4) * step(0.2, length(vWP.xz));`,
     side: 'normalize(vec3(position.z, 0.0, -position.x) + vec3(1e-5, 0.0, 0.0))' });
   w.ready = map(era).then((t) => { w.set(t); done?.(); }); return w;

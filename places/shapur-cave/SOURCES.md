@@ -60,6 +60,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | old-bust-low.jpg | https://www.gettyimages.co.uk/photos/shapur-cave | https://media.gettyimages.com/id/567927843/photo/iran-statue-of-shapur-i-bishapur-iran-sassanid-civilisation-3rd-century.jpg?s=612x612&w=gi&k=20&c=Po1XEhay6Kl7pIVUGHpTQXggnDIJHUCzm2f3j9MON1U= | all rights reserved or unknown: look only | bust and torso from below (found by the Bishapur session) | 2026-12-20 |
 | old-side-left.jpg | https://www.gettyimages.co.uk/photos/shapur-cave | https://media.gettyimages.com/id/567927847/photo/statue-of-shapur-i-bishapur-iran-sassanid-civilisation-3rd-century.jpg?s=612x612&w=gi&k=20&c=coxF5TVBf1WrooQ0J-y_wMwlCrJ6tYDpCLXX61N3b3E= | all rights reserved or unknown: look only | whole statue from its side: hair, arm stump, coat, concrete legs (found by the Bishapur session) | 2026-12-20 |
 | old-visitors-1976.jpg | unknown | https://live.staticflickr.com/8019/7473636072_096ff295a6_b.jpg | all rights reserved or unknown: look only | statue with visitors, July 1976 (found by the Bishapur session) | 2026-12-20 |
+| cave-section.jpg | https://www.iranicaonline.org/articles/shapur-I-ii-great-statue-old/ | http://web.archive.org/web/2018im_/http://www.iranicaonline.org/uploads/files/Shapur_I_ii/shapur-I-ii-fig2.jpg | G. R. Garosi in Encyclopaedia Iranica (all rights reserved: look and measure only) | **measured lengthwise section of the cave**, 1:500: terraces I-V, statue, smoothed walls, three water basins, back hall (its size estimated) | 2026-12-24 |
 
 ## Other sources
 | Source | URL | What it gave |
@@ -77,4 +78,16 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Persian and English Wikipedia: the statue and the cave (after Garosi's monograph, which we have not read) | https://fa.wikipedia.org/wiki/پیکره_شاپور_یکم , https://en.wikipedia.org/wiki/Colossal_statue_of_Shapur_I | description of crown, hair, dress, shoes, korymbos |
 | Persian news and travel pages | https://www.hamshahrionline.ir/photo/116660/ , https://www.kojaro.com/attraction/23279-shapur-cave/ , https://kojachetor.com/shapoor-statue-cave/ | terraces and step counts, cisterns, inner halls |
 
-Not opened, so not cited: the UNESCO dossier 1568 (the site refused our download), Texier's own text, Garosi's monograph.
+### Official sources (gone through 24 Dec 2026)
+منبع‌های رسمی غار. The whole table, with addresses, is in `places/bishapur/SOURCES.md`, "Official sources": the cave is the second part of Bishapur in all of them.
+| Source | What it gives for the cave |
+|---|---|
+| Heritage base's own page on the cave: http://web.archive.org/web/2021/https://www.salfbase.com/fa/ , menu «تنگ چوگان», «غار شاهپور» | mouth 16 m high and about 30 m wide, 65 m from the mouth to the steep drop, remains of an old wall of stone and mortar at the mouth, stepped terraces once, 230 steps, 1280 m above the sea; statue 6.70 m |
+| UNESCO nomination text, pp. 71-73: http://web.archive.org/web/20200923121553id_/https://whc.unesco.org/document/160649 | the same, but the mouth "around 46 m"; the concrete legs perhaps half a head too short; fall "between the fifteenth and nineteenth centuries" |
+| First excavator, report I, 1971, pp. 179-185 and plates XXVIII-XXXII: https://repo.library.stonybrook.edu/xmlui/handle/11401/89117 ; first report, 1936, p. 118: https://archive.org/details/dli.ministry.22037 | the statue lying as found, its feet with the shoe ribbons, the walls cut flat in panels |
+
+Files of these plates: `places/bishapur/SOURCES.md`, rows `g1-pl28` to `g1-pl32`.
+
+Not opened, so not cited:
+- Garosi's monograph (German 2009, English 2012), which holds **plans of the cave**: for sale only. Tried 23 and 24 Dec 2026. His entry in Encyclopaedia Iranica with a measured section is open and was read on 24 Dec in an archived copy: http://web.archive.org/web/20260826085549id_/https://www.iranicaonline.org/articles/shapur-I-ii-great-statue-old/ (the live page asks for a browser check).
+- Texier's own text (Description de l'Armenie, la Perse et la Mesopotamie, vol. 2, 1852): archive.org has a part of 1842 only; page images are said to be on HathiTrust. Searched 24 Dec 2026.

@@ -28,6 +28,7 @@ import { NIGHT } from './palace/moonlight.js';
 import { faceStoneMat } from './palace/face-stone-material.js';
 import { gorge } from './gorge/gate.js';
 import { bank } from './bank/gate.js';
+import { plain } from './plain/gate.js';
 import { build as southScarp } from './gorge/scarp.js';
 import { neighbours } from './neighbours/gate.js';
 import { far as fortressFar } from './fortress/index.js';
@@ -47,11 +48,11 @@ export function* build(ctx, stage) {
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512); yield; const groundT = groundDetail(1024); yield; const noise = noiseTex(512); yield; const leaf = leafTex(256); mark('tex'); yield;
-  const L = yield* land(groundT, noise); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); const FG = [yield* fineGround(TPATCH, 0.8, L.mat, FINE)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); stage.land.add(SCARP); mark('land'); yield;
+  const L = yield* land(groundT, noise, renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); const FG = [yield* fineGround(TPATCH, 0.8, L.mat, FINE)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); stage.land.add(SCARP); mark('land'); yield;
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
-  for (const m of trees(rndL, leaf)) scene.add(m); mark('trees'); yield;
+  const TREES = trees(rndL, leaf); for (const m of TREES) scene.add(m); mark('trees'); yield;
   for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)) scene.add(m); mark('cover'); yield;
   for (let i = 0; i < 201772; i++) rnd();
 
@@ -133,7 +134,10 @@ export function* build(ctx, stage) {
   // the madrasa, the postern, the block building, the blocks laid out by the paths (bishapur/neighbours/)
   const NB = neighbours({ whole, detail: stone, turf: TURF.userData.mat, ground: groundT, camera: ctx.camera }, { scene, real, renderer, bank: RB, onshow: () => { sunAt = -1; } });
 
-  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+  // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
+  const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L }, { scene, real, renderer });
+
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), shadeRuin: new Color(0.95, 1.25, 2.3), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -166,7 +170,7 @@ export function* build(ctx, stage) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera);
+      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera); PLAIN.update(camera);
       if (!lead || !on) ; else if (NB.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },

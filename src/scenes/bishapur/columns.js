@@ -1,7 +1,7 @@
 // The two votive columns (Apasay's monument, AD 266) on the W side of the city's N-S street, measured on the photos
 // against the shafts' 0.70 m foot (b106, b041, b023, b070): one platform of slabs 0.27 m high (~7.0 x 3.3 m) under
 // both; on it, per column, a lower step of blocks (2.6 m square, 0.5 m) and an upper step (1.95 m, 0.47 m), then the
-// attic base on its square plinth slab (1.3 m, 0.28 m; 0.51 m with the mouldings), a shaft of six drums 6.2 m long (0.70 m across at the foot, 0.60 m at the
+// attic base on its square plinth slab (1.3 m, 0.28 m; 0.51 m with the mouldings), a shaft 6.2 m long, one stone in 270 (report of 1936), broken into six pieces today, (0.70 m across at the foot, 0.60 m at the
 // astragal) and the capital (0.74 m): about 8.6 m in all. Centres 3.2 m apart on a SW-NE line. The N column keeps a
 // worn Corinthian capital; the S column's capital is a broken lump overhanging to one side. In front of the pair, in the
 // middle of the platform's SE side, a lower pedestal (b070, b041): the inscription says the columns flanked a statue of the
@@ -235,7 +235,7 @@ export function columns(mat, matBlocks, era = 'today') {
   for (const k of [-1, 1]) {   // -1: SW, 1: NE
     const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
     const base = new Mesh(complete ? new BufferGeometry() : scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
-    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.44, 0.695, 1.095, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? -1 : 2, complete || k > 0 ? [] : [1, 3, 4],
+    const sh = new Mesh(shaft(complete ? [6.2] : k > 0 ? [1.32, 1.44, 0.695, 1.095, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? -1 : 2, complete || k > 0 ? [] : [1, 3, 4],
       complete ? [] : k > 0 ? [[-0.9, 3.7, 0.4, 0.2, 0.07], [-2.5, 5.35, 0.2, 0.12, 0.09], [1.75, 1.6, 0.6, 0.42, 0.035], [1.0, 1.35, 0.35, 0.16, 0.05]]
         : [[2.45, 4.15, 0.42, 0.24, 0.12], [-2.7, 3.35, 0.4, 0.17, 0.1], [2.2, 2.3, 0.4, 0.2, 0.06], [-2.3, 5.75, 0.17, 0.11, 0.1], [2.6, 5.4, 0.3, 0.15, 0.06]],
       complete ? [] : k > 0 ? [[2.8, 0.09]] : [[3.02, 0.06], [4.7, 0.03]], k > 0 ? [FACE, 1.2, TOP - 1.42, TOP + 0.35] : null,

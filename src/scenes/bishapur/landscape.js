@@ -18,9 +18,11 @@ import { rng } from '../../tex.js';
 import { inStreet, digDist, dugLook, heap, digNorth } from './dig.js';
 import { growth } from './rooms/turf.js';
 import { rubble } from './rooms/rubble-tex.js';
-import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
+import { groundY, fbm, RIVER, RIVER0, CAM, demAt, mountainMask, bedCoord, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
-import { weight as gorgeWeight, scree, screeAt } from './gorge/plan.js';
+import { SHEETS, STEP as SHEET_STEP, relief } from './mountains/relief.js';
+import { mountainLook } from './mountains/look.js';
+import { weight as gorgeWeight, scree, screeAt, scarpWeight, offScarp } from './gorge/plan.js';
 import { gorgeLook } from './gorge/look.js';
 import { bankLook, fieldLook, parcel, across, beside, threadAt, WEST, COURSE, share } from './bank/course.js';
 import { STATE, inCity, xz as cityXZ } from './outline.js';
@@ -49,7 +51,7 @@ const PATHS = [
   [[-30, 40], [-5, 16], [14, -10], [40, -48], [62, -80], [90, -118]],
   [[60, -45], [100, -20], [150, 10], [210, 40], [280, 66]],
 ];
-function pathDist(x, z, L = PATHS) {
+export function pathDist(x, z, L = PATHS) {
   let best = 1e9;
   for (const P of L) for (let k = 0; k < P.length - 1; k++) {
     const [ax, az] = P[k], [bx, bz] = P[k + 1], dx = bx - ax, dz = bz - az;
@@ -145,9 +147,10 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
     const r = Math.max(1, Math.round(12 / step));
     const curv = Math.max(-1, Math.min(1, ((at(i + r, j) + at(i - r, j) + at(i, j + r) + at(i, j - r)) / 4 - y) / (r * step) * 2.5));
     pos[k * 3] = x; pos[k * 3 + 1] = y - drop; pos[k * 3 + 2] = z;
-    const L = groundLook(x, z, y, slope, curv, c);
+    const L = detail && slope > 0.12 && scree(x, z) <= 0 && gorgeWeight(x, z) <= 0 && mountainMask(demAt(x, z)) > 0.96 ? ROCKY : groundLook(x, z, y, slope, curv, c);   // (bare mountain: all of its look is the sheet's own picture)
+    if (L === ROCKY) c.copy(C.foot);
     col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
-    rk[k * 2] = L.rock; rk[k * 2 + 1] = L.ao; bed[k] = L.rock > 0.01 ? bedCoord(x, y + drop * 0, z) : L.plain ? -1 : 0;   // (-1: the plain's fields, drawn in the shader)
+    rk[k * 2] = L.rock; rk[k * 2 + 1] = L.ao; bed[k] = L.rock > 0.01 ? detail ? 0 : bedCoord(x, y + drop * 0, z) : L.plain ? -1 : 0;   // (-1: the plain's fields, drawn in the shader)
   } }
   const idx = new Uint32Array((nx - 1) * (nz - 1) * 6); let q = 0;
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -161,6 +164,7 @@ function* grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
   return g;
 }
 
+const ROCKY = { rock: 1, ao: 1 };
 const v3 = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(', ')})`;
 // the complete city: the ways people walk about the monument beside the two streets (outline.js's frame): off the cross street, round the platform, to the well and the doors S of it
 const WALKS = [[-26, -8, -5.2, -4.8], [-5.2, -4.8, 5, -4.4], [5, -4.4, 16, -2.6], [-5.2, -4.8, -5.4, 4.2], [-5.4, 4.2, 3.5, 9.6], [5, -4.4, 5.6, 3], [5.6, 3, 3.5, 9.6], [3.5, 9.6, 18, 7], [-5.4, 4.2, -24, 7]].map(([a, b, c, d]) => [...cityXZ(a, b), ...cityXZ(c, d)]);
@@ -169,12 +173,13 @@ const STRAW = `
         float strawF(vec2 p, float dens, float px) { float s = 0.0; for (int k = 0; k < 2; k++) { vec2 q = p / 0.17 + float(k) * vec2(0.47, 0.53), i = floor(q); float h = hash2(i + float(k) * 7.3); if (h < dens) { float a = h / dens * 6.2832, c = cos(a), e = sin(a); vec2 d = fract(q) - 0.5; d = vec2(c * d.x + e * d.y, c * d.y - e * d.x); s = max(s, (1.0 - smoothstep(0.007, 0.014 + px, abs(d.y + 0.35 * d.x * d.x))) * (1.0 - smoothstep(0.12 + 0.24 * fract(h * 91.7), 0.16 + 0.24 * fract(h * 91.7), abs(d.x))) * (0.45 + 0.55 * fract(h * 37.1))); } } return mix(s, dens * 0.03, smoothstep(0.08, 0.3, px)); }
         `;
 // band: the fine sheet along the river (bank/ground.js), whose aBed says how much of the ground is river gravel
-function terrainMaterial(groundTex, noise, band = false) {
+// sheet: { map, box } of one of the two mountains (mountains/relief.js), whose rock is drawn from its own picture
+function terrainMaterial(groundTex, noise, band = false, sheet = null) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   const whole = STATE.complete;   // (kept: the shader may be made later, while the other state is being built)
   mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; sh.uniforms.uShade = mat.userData.shade; { const r = whole ? null : rubble(); sh.uniforms.uRub = { value: r?.mapB ?? null }; sh.uniforms.uRubN = { value: r?.normalB ?? null }; } if (whole) { sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
+    sh.uniforms.uGravel = GRAVEL; sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uGroundN = { value: groundTex.normalMap }; sh.uniforms.uNoise = { value: noise }; sh.uniforms.uShade = mat.userData.shade; if (sheet) sh.uniforms.uMt = { value: sheet.map }; { const r = whole ? null : rubble(); sh.uniforms.uRub = { value: r?.mapB ?? null }; sh.uniforms.uRubN = { value: r?.normalB ?? null }; } if (whole) { sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -183,7 +188,7 @@ function terrainMaterial(groundTex, noise, band = false) {
         vDist = -mvPosition.z;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         uniform sampler2D uGround, uGroundN; uniform sampler2D uNoise; uniform sampler2D uGravel; uniform sampler2D uRub, uRubN;
-        varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
+        varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;${sheet ? ' uniform sampler2D uMt;' : ''}
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float tH; vec2 gSl; uniform vec3 uShade;${whole ? '\n' + lampGLSL + '\n' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
@@ -216,12 +221,12 @@ function terrainMaterial(groundTex, noise, band = false) {
 ${whole ? '' : `
           { // today, round the columns: grit and small stones on the trodden court; on the field about it a carpet of rubble with grass between (b010, b023); bare earth full of stones on the cut sides of the digs
             float dc = length(vW.xz); if (dc < 330.0) { vec4 w2 = texture2D(uNoise, vW.xz * 0.033 + 0.1), w3 = texture2D(uNoise, vW.xz * 0.21); float lum = dot(vCol, vec3(0.34)), gy = clamp((vCol.g / max(vCol.r, 0.01) - 0.83) * 9.0, 0.0, 1.0), cut = (1.0 - smoothstep(0.66, 0.84, nW0.y)) * (1.0 - smoothstep(40.0, 60.0, dc)), court = smoothstep(0.34, 0.44, lum) * (1.0 - smoothstep(38.0, 48.0, dc)) * (1.0 - cut);
-              mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); vec2 side = vec2(abs(nW0.x) > abs(nW0.z) ? vW.z : vW.x, vW.y); vec4 s1 = textureGrad(uRub, vW.xz / 2.3, gdx / 2.3, gdy / 2.3), s2 = textureGrad(uRub, R1 * vW.xz / 7.1, R1 * gdx / 7.1, R1 * gdy / 7.1);
-              vec2 n1 = textureGrad(uRubN, vW.xz / 2.3, gdx / 2.3, gdy / 2.3).xy - 0.5, n2 = textureGrad(uRubN, R1 * vW.xz / 7.1, R1 * gdx / 7.1, R1 * gdy / 7.1).xy - 0.5; float g1 = dot(s1.rgb, vec3(0.34));
+              mat2 R1 = mat2(0.83, 0.56, -0.56, 0.83); vec2 side = vec2(abs(nW0.x) > abs(nW0.z) ? vW.z : vW.x, vW.y); vec4 s1 = textureGrad(uRub, vW.xz / 2.3, gdx / 2.3, gdy / 2.3), s2 = textureGrad(uRub, R1 * vW.xz / 3.7, R1 * gdx / 3.7, R1 * gdy / 3.7);
+              vec2 n1 = textureGrad(uRubN, vW.xz / 2.3, gdx / 2.3, gdy / 2.3).xy - 0.5, n2 = textureGrad(uRubN, R1 * vW.xz / 3.7, R1 * gdx / 3.7, R1 * gdy / 3.7).xy - 0.5; float g1 = dot(s1.rgb, vec3(0.34));
               float grit = smoothstep(0.35, 0.65, w3.g * 0.6 + w2.r * 0.5); ground = mix(ground, vCol * mix(vec3(0.86 + 0.5 * (w3.r - 0.4)), 0.42 + 1.55 * s1.rgb, 0.35 + 0.5 * grit), court * (1.0 - 0.5 * gy)); gSl += court * (0.3 + 0.7 * grit) * smoothstep(40.0, 5.0, vDist) * n1 * 0.7;
               float fm = smoothstep(9.0, 26.0, dc) * (1.0 - smoothstep(220.0, 330.0, dc)) * (1.0 - court) * (1.0 - cut) * (1.0 - smoothstep(0.44, 0.52, lum)), rub = smoothstep(0.42, 0.62, w2.g * 0.7 + w3.r * 0.42), st = smoothstep(0.42, 0.62, s2.a);
-              vec3 mat1 = mix(vec3(0.12, 0.115, 0.05), vec3(0.3, 0.25, 0.13), smoothstep(0.3, 0.68, w3.g * 0.65 + g1 * 0.6)); mat1 = mix(mat1, s2.rgb * 0.95, st * (0.15 + 0.85 * rub));
-              ground = mix(ground, mat1, fm * 0.75); gSl += fm * st * smoothstep(80.0, 10.0, vDist) * n2 * R1 * 1.2;
+              vec3 mat1 = mix(vec3(0.115, 0.14, 0.045), vec3(0.3, 0.27, 0.13), smoothstep(0.3, 0.68, w3.g * 0.65 + g1 * 0.6)); mat1 = mix(mat1, s2.rgb * 0.95, st * (0.03 + 0.5 * rub));
+              ground = mix(ground, mat1, fm * 0.75); gSl += fm * st * (0.2 + 0.8 * rub) * smoothstep(80.0, 10.0, vDist) * n2 * R1 * 1.2;
               if (cut > 0.0) ground = mix(ground, texture2D(uRub, side / 3.2).rgb * vec3(0.95, 0.88, 0.8) * (0.7 + 0.5 * w2.r), cut * 0.92); } }`}
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
@@ -273,6 +278,8 @@ ${whole ? `
             ground = mix(ground, ${v3([0.50, 0.46, 0.39])}, stn * sp * (1.0 - rock) * 0.85);
           }
         }
+        vec3 nMt = nW0;
+${sheet ? mountainLook(sheet.box) : `
         if (rock > 0.01) {
           // ---- the rock: tilted beds, the scarp of each bed a dark line, thin beds inside, grit, fissures, shrubs
           vec4 nB = texture2D(uNoise, vW.xz * 0.0009), nM = texture2D(uNoise, vW.xz * 0.011);
@@ -351,11 +358,11 @@ ${whole ? `
           float shrub = mix(dot1, dens * 3.1416 * rad * rad * 1.2, smoothstep(0.12, 0.4, pxs));
           rc = mix(rc, ${v3([0.05, 0.055, 0.03])}, shrub);
           tH += rock * ((1.0 - aa) * (fb < 0.8 ? fb / 0.8 : (1.0 - fb) / 0.2) * 0.2 * pinch + (1.0 - aa2) * thin * 0.25 + tx.g * 0.6 + shrub * 0.4);
-        }
+        }`}
         vec3 cF = mix(ground, rc, rock);
         cF *= mix(vec3(1.3), vec3(1.52, 1.4, 1.25), rock);   // (in the photos both the field and the shaded rock are far lighter than bare hemisphere light makes them: b010, b023)
         // the far hills in the gorge and beyond: darker blue-grey with distance (shade sides, aerial haze), not paler
-        cF = mix(cF, ${v3([0.10, 0.115, 0.14])}, smoothstep(1500.0, 4200.0, vDist) * 0.85 * rock);
+        cF = mix(cF, ${v3([0.10, 0.115, 0.14])}, smoothstep(1500.0, 4200.0, vDist) * ${sheet ? '0.6' : '0.85'} * rock);
         diffuseColor.rgb = cF * vRock.y;`)
       // (complete) the shade on the bare earth keeps the earth's own brown: the sky's blue on it turned it green
       .replace('#include <lights_fragment_end>', whole ? `#include <lights_fragment_end>
@@ -368,15 +375,15 @@ ${whole ? `
           float dhx = dFdx(tH), dhy = dFdy(tH);
           vec3 r1 = cross(dpy, nW0), r2 = cross(nW0, dpx); float det = dot(dpx, r1);
           vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
-          vec3 nb = normalize(normalize(abs(det) * nW0 - grad * 0.9) - vec3(gSl.x, 0.0, gSl.y));
+          vec3 nb = normalize(normalize(abs(det) * nMt - grad * 0.9) - vec3(gSl.x, 0.0, gSl.y));
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  const key = 'bsp-terrain-24' + (band ? 'b' : '') + (whole ? 'c10' : ''); mat.customProgramCacheKey = () => key;
+  const key = 'bsp-terrain-25' + (band ? 'b' : '') + (whole ? 'c10' : '') + (sheet ? 'm' + sheet.box.join() : ''); mat.customProgramCacheKey = () => key;
   return mat;
 }
 
-export function* land(groundTex, noise) {
+export function* land(groundTex, noise, renderer) {
   const mat = terrainMaterial(groundTex, noise), band = terrainMaterial(groundTex, noise, true); if (mat.userData.shade) band.userData.shade = mat.userData.shade;
   const inside = (x, z, x0, x1, z0, z1, m) => x > x0 + m && x < x1 - m && z > z0 + m && z < z1 - m;
   const NR = [-60, 380, -280, 170], MR = [-900, 3400, -2700, 1700];
@@ -388,15 +395,29 @@ export function* land(groundTex, noise) {
     const on = (v, a, b) => Math.abs(v - a) < 0.01 || Math.abs(v - b) < 0.01, mix2 = (v, o, F) => { const a = o + Math.floor((v - o) / 1.5 + 1e-4) * 1.5, k = (v - a) / 1.5; return F(a) * (1 - k) + F(a + 1.5) * k; };
     return on(x, DQ[0], DQ[1]) ? mix2(z, NR[2], (q) => groundY(x, q)) : on(z, DQ[2], DQ[3]) ? mix2(x, NR[0], (q) => groundY(q, z)) : groundY(x, z);
   }), mat) : null;
-  // the two rock faces seen from the city: 5 m grids with crag detail (site.js)
-  const crags = []; for (const B of [CRAG.ne, CRAG.se]) crags.push(new Mesh(yield* grid(B[0], B[1], B[2], B[3], CRAG.step, 0, groundY, (x, z, y, sl) => cragDetail(x, z, y, sl, B)), mat));
+  // the two mountains seen from the city: sheets of their own with their beds, ravines and shrubs (mountains/)
+  const lifts = [], crags = []; for (const id of ['ne', 'se']) crags.push(yield* mountain(id));
+  function* mountain(id) {
+    const B = SHEETS[id], S = SHEET_STEP, nx = (B[1] - B[0]) / S + 1, nz = (B[3] - B[2]) / S + 1, H = new Float32Array(nx * nz).fill(NaN), at = (i, j) => H[j * nx + i]; let t = performance.now();
+    // the land every 10 m, between the points where it is smooth; every 5 m by the gorge, its scarp and the fortress's hill
+    const sharp = (x, z) => gorgeWeight(x, z) > 0 || inHill(x, z) || (x > 1000 && x < 1980 && offScarp(x, z) < 1);
+    for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S; if ((!(i & 1) && !(j & 1)) || sharp(x, z)) H[j * nx + i] = groundY(x, z); } if (performance.now() - t > 7) { yield; t = performance.now(); } }
+    const four = (a, b, c, d) => (a === a && d === d ? (9 * (b + c) - a - d) / 16 : (b + c) / 2);
+    for (let j = 0; j < nz; j += 2) for (let i = 1; i < nx; i += 2) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(i > 2 ? at(i - 3, j) : NaN, at(i - 1, j), at(i + 1, j), i < nx - 3 ? at(i + 3, j) : NaN);
+    for (let j = 1; j < nz; j += 2) for (let i = 0; i < nx; i++) if (at(i, j) !== at(i, j)) H[j * nx + i] = four(j > 2 ? at(i, j - 3) : NaN, at(i, j - 1), at(i, j + 1), j < nz - 3 ? at(i, j + 3) : NaN);
+    yield; const base = new Float32Array(nx * nz * 2);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = B[0] + i * S, z = B[2] + j * S, k = j * nx + i, e = Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z); base[k * 2] = H[k]; base[k * 2 + 1] = sat((e - 26) / 60) * sat(mountainMask(demAt(x, z)) * 9) * offScarp(x, z) * (1 - 0.7 * scree(x, z)); }
+    yield; const R = yield* relief(renderer, id, base, Math.max(innerWidth, innerHeight) < 1000 ? 1024 : 2048), idx = (x, z) => Math.round((z - B[2]) / S) * nx + Math.round((x - B[0]) / S), m = terrainMaterial(groundTex, noise, false, { map: R.map, box: B }); if (mat.userData.shade) m.userData.shade = mat.userData.shade;
+    const lift = (x, z) => { if (x < B[0] || x > B[1] || z < B[2] || z > B[3]) return 0; const u = (x - B[0]) / S, v = (z - B[2]) / S, i = Math.min(nx - 2, Math.floor(u)), j = Math.min(nz - 2, Math.floor(v)), a = u - i, b = v - j, k = j * nx + i, D = R.D; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + nx] * (1 - a) + D[k + nx + 1] * a) * b; }; lifts.push(lift);
+    const o = new Mesh(yield* grid(...B, S, 0, (x, z) => H[idx(x, z)], (x, z) => R.D[idx(x, z)]), m); o.name = 'mountain-' + id; return o;
+  }
   // well under what is seen (before the gorge's S wall the raw data, the wall smeared out over its scree, stands far too high)
   const under = (x, z) => demAt(x, z) - 40 - (x > 1000 && x < 2000 && z > -340 && z < 340 ? 160 : 0);
-  const inCrag = (x, z) => inside(x, z, ...CRAG.ne, 22) || inside(x, z, ...CRAG.se, 22);
+  const inCrag = (x, z) => inside(x, z, ...SHEETS.ne, 22) || inside(x, z, ...SHEETS.se, 22);
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
   // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
   const inPatch = (x, z) => [FINE, PPATCH[PPATCH.length - 1]].some((B) => x > B[0] + 1 && x < B[1] - 1 && z > B[2] + 1 && z < B[3] - 1);
-  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...CRAG.se, 9) && z < 0 ? groundY(x, z) - 3 : inPatch(x, z) ? groundY(x, z) - 6 : groundY(x, z)), mat);
+  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : inPatch(x, z) ? groundY(x, z) - 6 : groundY(x, z)), mat);
   const far = new Mesh(yield* grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);
@@ -405,7 +426,7 @@ export function* land(groundTex, noise) {
   for (const m of [near, mid, far, ...crags, ...(dig ? [dig] : [])]) m.receiveShadow = true;
   mid.castShadow = true;
   for (const m of east.children) m.receiveShadow = true;
-  return { east, meshes: [near, ...crags, ...(dig ? [dig] : []), mid, far], mat, band, mid, near, dig, MR, NR };
+  return { lift: (x, z) => lifts.reduce((m, f) => m + f(x, z), 0), east, meshes: [near, ...crags, ...(dig ? [dig] : []), mid, far], mat, band, mid, near, dig, MR, NR };
 }
 
 // takes the cells that the cave's land covers out of a ring and gives them back as a mesh over the same points
@@ -742,10 +763,10 @@ export function trees(rnd, leaf) {
       const L = lists[Math.floor(RV() * 3) + (inG(t) ? 3 : byCity(t) ? 6 : 0)]; if (t.off) { o.scale.setScalar(0); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix); } else L.push([o.matrix.clone(), cl.clone()]);
     });
     const crowns = lists.map((L, v) => { const im = new InstancedMesh(cgs[v % 3], lm, Math.max(1, L.length)); im.count = L.length; if (v > 2) im.name = v > 5 ? 'river-trees-city' : 'river-trees-gorge'; L.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = ki < 2 || ki === 4; im.receiveShadow = true; return im; });
-    trunks.castShadow = ki < 2 || ki === 4; if (ki >= 5) trunks.visible = ki === 5;
+    if (ki !== 2) for (const m of [...crowns, trunks]) m.name = 'field-crowns'; trunks.castShadow = ki < 2 || ki === 4; if (ki >= 5) trunks.visible = ki === 5;
     if (city) { city.count = nc; city.name = 'river-trees-city'; out.push(city); }
     if (low) { low.count = nl; low.name = 'river-trees-gorge'; out.push(low); }
     out.push(...crowns.filter((m) => m.count), trunks);
   });
-  return out;
+  out.list = list; return out;   // (list: where each stands, for plain/shrubs.js)
 }

@@ -58,4 +58,11 @@ export function caveLit(m, light, { ao = 1 } = {}) {
   };
   m.customProgramCacheKey = () => key + '|cave' + ao; m.needsUpdate = true; return m;
 }
+// caveLit for finely carved or tooled stone: its small slopes turn to or from where the light comes in (by day the mouth, by night the lamps at the statue's feet), which the soft probes alone hardly show
+export function carvedLit(m, light, k = 0.9) {
+  caveLit(m, light); if (m.userData.caveCut) return m; m.userData.caveCut = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `vec3 cF = mat3(cToCave) * (vec4(nonPerturbedNormal, 0.0) * viewMatrix).xyz, cW = normalize(mix(normalize(vec3(clamp(cP.x + 5.0, -6.0, 18.0), 5.5, 6.0) - cP), normalize(vec3(0.4, -3.2, -28.0) - cP), clamp(cLamp.x * 1.5, 0.0, 1.0)));
+        cE *= mix(1.0, clamp((0.22 + max(0.0, 0.12 + dot(cN, cW))) / (0.22 + max(0.0, 0.12 + dot(cF, cW))), 0.2, 2.1), ${k.toFixed(2)}); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
+  m.customProgramCacheKey = () => key + '|cut' + k; m.needsUpdate = true; return m;
+}
 export const litAll = (root, light, o) => { root.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) if (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) caveLit(m, light, o); }); return root; };

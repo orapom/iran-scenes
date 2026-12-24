@@ -7,6 +7,8 @@ import { STATE, ditch } from './outline.js';
 import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
 import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp, rockS } from './gorge/plan.js';
 import { inHill, hillY } from './fortress/plan.js';
+import { FINE as FD } from './mountains/dem-fine.js';
+import { SHEETS } from './mountains/relief.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
@@ -46,7 +48,18 @@ const raw = (() => {
   for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
   return new Int16Array(b.buffer);
 })();
+const fineH = (() => { const s = atob(FD.b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return Float32Array.from(new Int16Array(b.buffer), (v) => v / 10); })();
+// the two mountains from the 24 m grid (mountains/dem-fine.js: their ravines), bent smoothly through its points; the plain and all else from the 60 m one
 export function demAt(x, z) {
+  const h = coarseAt(x, z), e = Math.min(x - FD.x0 - 60, FD.x0 + (FD.nx - 1) * FD.d - 60 - x, z - FD.z0 - 60, FD.z0 + (FD.nz - 1) * FD.d - 60 - z); if (e <= 0 || h < 12) return h;
+  const t = Math.min(1, e / 120) * Math.min(1, (h - 12) / 22), k = t * t * (3 - 2 * t), fx = (x - FD.x0) / FD.d, fz = (z - FD.z0) / FD.d, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, n = FD.nx;
+  const a0 = (1 - u) ** 3 / 6, a1 = (3 * u * u * u - 6 * u * u + 4) / 6, a3 = u * u * u / 6, a2 = 1 - a0 - a1 - a3, b0 = (1 - v) ** 3 / 6, b1 = (3 * v * v * v - 6 * v * v + 4) / 6, b3 = v * v * v / 6, b2 = 1 - b0 - b1 - b3, R = (q) => fineH[q - 1] * a0 + fineH[q] * a1 + fineH[q + 1] * a2 + fineH[q + 2] * a3, o = j * n + i;
+  return h + (R(o - n) * b0 + R(o) * b1 + R(o + n) * b2 + R(o + 2 * n) * b3 - h) * k;
+}
+// 1 well inside one of the mountains' own sheets, where the beds are worked out by mountains/relief.js and not by the rules below
+export function onSheet(x, z) { let k = 0; for (const [a, b, c, d] of SHEET) k = Math.max(k, Math.min(1, Math.max(0, (Math.min(x - a, b - x, z - c, d - z) - 24) / 90))); return k; }
+const SHEET = Object.values(SHEETS);
+function coarseAt(x, z) {
   const fx = Math.min(DEM.nx - 1.001, Math.max(0, (x - DEM.x0) / DEM.dx)), fz = Math.min(DEM.nz - 1.001, Math.max(0, (z - DEM.z0) / DEM.dz));
   const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, n = DEM.nx;
   // bilinear (smoothstep weights would flatten the slope at every node and terrace the mountains)
@@ -99,7 +112,7 @@ export function bedCoord(x, y, z) {
   return f + Math.sin(f * 1.13 + 0.7) * 0.24 + Math.sin(f * 2.71 + 2.1) * 0.08;
 }
 function rockRelief(x, z, h) {
-  const m = mountainMask(h); if (m <= 0) return 0;
+  const m = mountainMask(h) * (1 - onSheet(x, z)); if (m <= 0) return 0;
   const f = bedCoord(x, h, z), fr = f - Math.floor(f), big = Math.abs(Math.sin(Math.floor(f) * 12.9898) * 43758.5) % 1;
   const prof = fr < 0.8 ? fr / 0.8 : (1 - fr) / 0.2;
   // each ledge swells and pinches out along its strike (b031, f178)
@@ -115,14 +128,15 @@ export function neSide(x, z) { const sd = x * BEDS.gorge[0] + z * BEDS.gorge[1];
 function neRock(x, z, h) {
   const wn = neSide(x, z) * mountainMask(h); if (wn <= 0) return h;
   const foot = 18, Hm = 300, t = Math.max(0, (h - foot) / Hm);
-  const conv = foot + Hm * Math.pow(Math.min(t, 1), 0.72) + Math.max(0, t - 1) * Hm;
-  let y = h + (conv - h) * wn;
+  const conv = foot + Hm * Math.pow(Math.min(t, 1), 0.72) + Math.max(0, t - 1) * Hm, far = Math.min(1, Math.max(0, (-640 - z) / 220)) * onSheet(x, z);
+  let y = h + (conv - h) * wn * (1 - 0.8 * far);   // (away from the gorge the finer heights have the slope as it is)
+  const own = 1 - onSheet(x, z); if (own > 0) {
   // a few cliff bands: broad treads, short steep risers (b010: big planar faces, not a field of knolls)
   const q = fbm(x * 0.004 + 3, z * 0.004 - 5, 3) * 10 + y * 0.02, fq = q - Math.floor(q);
   const s = Math.min(1, Math.max(0, (fq - 0.84) / 0.13)), st = Math.floor(q) + s * s * (3 - 2 * s);
-  y += (st - q) * 13 * wn * fbm(x * 0.003 + 8, z * 0.003, 2) * 1.6;
+  y += own * (st - q) * 13 * wn * fbm(x * 0.003 + 8, z * 0.003, 2) * 1.6;
   // big blocks and buttresses (~400 m) with a little 100 m breakup
-  y += (ridged(x * 0.0024 + 2, z * 0.0024 + 9) - 0.35) * 30 * wn + (ridged(x * 0.0095, z * 0.0095 + 4) - 0.35) * 5 * wn;
+  y += own * (ridged(x * 0.0024 + 2, z * 0.0024 + 9) - 0.35) * 30 * wn + own * (ridged(x * 0.0095, z * 0.0095 + 4) - 0.35) * 5 * wn; }
   // the gorge end (b010): the rock stands ~3 degrees higher than the 30 m data has it (the radar fills the steep
   // cliff), a near-flat dome ending in a steep wall on the gorge side at bearing ~70 from the classic view
   const u = x * 0.910 - z * 0.415 - 1290, tt = x * 0.415 + z * 0.910;   // along the view, across it (+ = gorge side)
@@ -130,53 +144,6 @@ function neRock(x, z, h) {
   const rad = Math.min(1, Math.max(0, (650 - Math.abs(u)) / 300));
   y += 46 * wall * wall * (3 - 2 * wall) * back * rad * Math.min(1, wn * 1.6);
   return y;
-}
-
-// ------------------------------------------------------------------ crag detail for the two faces seen from the city
-// The faces the camera sees (ray-marched: the NE dome x 750-1250, z -950..-420 at 0.9-1.3 km; the SE face
-// x 1050-1850, z -50..800 at 1.0-1.7 km) get their own 5 m grids in landscape.js with this detail laid on the
-// height (y) and slope of the 10 m surface:
-// - the NE rock (b097, b010): vertical ribs and buttresses split by dark clefts on the steep faces, a few broken
-//   ledges, blocky crags (~50 m) and rough rock;
-// - the SE rock (b023, f178, b031): thin beds inside each big bed, each a small ledge with a steep scarp, and gullies
-//   cut down the dip slopes.
-export const CRAG = { ne: [680, 1380, -1040, -340], se: [980, 1980, -180, 920], step: 5 };
-export function cragDetail(x, z, y, slope, box) {
-  const e = Math.min(x - box[0], box[1] - x, z - box[2], box[3] - z), fade = Math.min(1, Math.max(0, (e - 26) / 50));
-  if (fade <= 0) return 0;
-  const m = mountainMask(demAt(x, z)); if (m <= 0.02) return 0;
-  const steep = Math.min(1, Math.max(0, (slope - 0.3) / 0.45)), wn = neSide(x, z);
-  let d = 0;
-  if (wn > 0.02) {
-    // the rock is bedded (b097, b010): thick beds dipping a little N, each ending in a sharp cliff-band riser with a
-    // tread above it; the beds vary in thickness and each band fades out somewhere along the face
-    const q = (y + z * 0.16 + (fbm(x * 0.007 + 5, z * 0.007, 2) - 0.5) * 22) / 14, iq = Math.floor(q), fq = q - iq;
-    const hq = Math.abs(Math.sin(iq * 12.9898) * 43758.5) % 1, rw = 0.18 + 0.14 * hq;
-    const st = iq + Math.min(1, Math.max(0, (fq - (1 - rw)) / rw));
-    const bandOn = Math.min(1, Math.max(0, (fbm(x * 0.008 + iq * 1.3, z * 0.008, 2) - 0.36) * 4));
-    d += (st - q) * 14 * 0.8 * wn * (0.35 + 0.65 * steep) * bandOn;
-    // a few deep clefts down the steep faces (not an even field of ribs), wandering, V-shaped
-    const s = x * 0.555 + z * 0.832, warp = (fbm(x * 0.006, z * 0.006, 2) - 0.5) * 2.4 + y * 0.003;
-    const cl = 1 - Math.abs(vnoise(s / 60 + warp, 3.7) * 2 - 1), cl2 = 1 - Math.abs(vnoise(s / 23 + warp * 1.6 + 4.1, 8.3) * 2 - 1);
-    d -= (Math.pow(cl, 10) * 16 + Math.pow(cl2, 14) * 7 * (fbm(x * 0.01, z * 0.01 + 6, 2) > 0.5 ? 1 : 0.2)) * steep * wn;
-    // blocks: broad faces stepping in and out (quantised noise, ~45 m), and rough rock
-    const bq = vnoise(x * 0.022 + 3, z * 0.022 - 1) * 4, bk = Math.floor(bq) + Math.min(1, Math.max(0, (bq - Math.floor(bq) - 0.75) / 0.25));
-    d += (bk - 1.6) * 3.2 * wn + (fbm(x * 0.09, z * 0.09, 3) - 0.5) * 2.4 * wn;
-  }
-  if (wn < 0.98) {
-    // thin beds: four to each big bed, a 1-1.5 m ledge each with a steep scarp, pinching out along the strike
-    const f = bedCoord(x, y, z) * 4, fr = f - Math.floor(f);
-    const prof = fr < 0.84 ? fr / 0.84 : (1 - fr) / 0.16;
-    const along = Math.max(0, fbm(x * 0.011 + Math.floor(f) * 1.7, z * 0.011, 2) * 2.2 - 0.6);
-    let ds = (prof - 0.5) * 2.6 * along;
-    // gullies down the dip slopes (b031, f178): narrow, a few metres deep, wandering
-    const lat = x * 0.156 + z * 0.988, gw = (fbm(x * 0.005 + 9, z * 0.005, 2) - 0.5) * 2.5 + y * 0.003;
-    const g = 1 - Math.abs(vnoise(lat / 38 + gw, 2.5) * 2 - 1);
-    ds -= Math.pow(g, 6) * 7 * (0.4 + 0.6 * fbm(x * 0.004, z * 0.004 + 3, 2));
-    ds += (fbm(x * 0.11 + 1, z * 0.11, 2) - 0.5) * 1.2;
-    d += ds * (1 - wn);
-  }
-  return d * fade * Math.min(1, m * 2) * offScarp(x, z);
 }
 
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit

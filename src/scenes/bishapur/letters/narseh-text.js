@@ -6,7 +6,7 @@ import { cutMap, read, written } from './strokes.js';
 
 export const meta = {
   id: 'bishapur/narseh-text', name: { fa: 'سنگ‌نوشتهٔ نرسی بر نقش‌برجستهٔ پنجم', en: 'Inscription of Narseh on relief V' },
-  kind: 'inscription', place: 'bishapur', made: 'code', size: { w: 1.0, d: 0.01, h: 1.2 }, sources: ['places/bishapur/NOTES.md#inscriptions', 'c55', 'c63'], budget: { tris: 0, textures: '1 x 1000x1160 RG' },
+  kind: 'inscription', place: 'bishapur', made: 'code', size: { w: 1.0, d: 0.01, h: 1.2 }, sources: ['places/bishapur/NOTES.md#inscriptions', 'c55', 'c63'], budget: { tris: 1, textures: '1 x 1000x1160 RG' },
 };
 const FIELD = [-1.02, 0.1, 0.05, 1.26];          // metres from the panel's right edge, and down from the photo's upper edge
 const map = async () => cutMap(read((await import('./narseh-strokes.js')).default), FIELD, { px: 950, nib: 0.0075, worn: (s) => 0.5 + 0.5 * s.k });

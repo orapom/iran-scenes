@@ -34,7 +34,18 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | NE mountain skyline | max ~10.8° at bearing 50°; gorge end ~9.1-9.3° at 60-66°, dropping to ~3.5° at 70° | elevation data; b010 traced |
 | NE gorge-end lift in the scene | +46 m (the 30 m data fills the steep cliff, ~1-2° too low) | landscape pass 3 (2026-12-20), fitted to b010 within ~0.5° |
 | SE mountain skyline | max ~12.4° at bearing 100° | elevation data |
-| Rock beds | SE dip 32° towards azimuth 185°; NE dip 30° towards 345°; big bed period 34 m | estimated from b023, b031, f178, b085 (`site.js`) |
+| Rock beds | SE dip 32° towards azimuth 185°; NE dip 30° towards 345°; big bed period 34 m; since 24 Dec 2026 only outside the two mountains by the gorge, which follow "Mountains" below | estimated from b023, b031, f178, b085 (`site.js`) |
+
+## Mountains
+Letters as elsewhere: B measured on data or satellite picture, C read off photos, D ours.
+| Fact | Value | Source |
+|---|---|---|
+| Heights | every 24 m over x 404..2348, z -2380..1508; single points more than 9 m off their neighbours are radar faults and mended | SRTM 1 arc-second (`mountains/make-dem.py`); B |
+| Fold | an arch of beds, its hinge by the gorge near (1120, -590); S of it they dip some 33° towards azimuth 186°, N of it some 37° towards 340° | lines of the beds on the satellite picture z17, b023, b031, f178; C |
+| Ravines | the larger ones of both mountains, their courses traced | satellite picture z17; B |
+| Depth added to the ravines | 14 to 30 m, as the 30 m data fills them | D |
+| Beds | four sizes, about 31, 11.5, 4.3 and 1.7 m thick, uneven, some buried in rubble | look of b015, b031, b053, f258; the numbers D |
+| Shrubs on the slopes | hundreds of dark dots a face, thicker on N sides | b023, b053; each one's place D |
 
 ## Votive columns
 | Fact | Value | Source |
@@ -190,7 +201,7 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Date palms | among the gardens' trees; no source read here names them for Bishapur itself | D |
 | House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |
 
-- **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
+- **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed. (24 Dec 2026: the report of 1936 leaves three possibilities open; see "What the official drawings say".)
 - **Wall line on the river side** (city-outline pass 1, 23 Dec 2026): 15 m behind the edge of the real bank; before, both were up to ~335 m off.
 
 ## People and animals
@@ -306,8 +317,8 @@ laid on one another by matched points and flattened onto the panel; they agree w
 - **Left (C):** upper row five riders 0.56 m apart and the forepart of a sixth horse. The lower row is almost washed away: five riders and a sixth horse are assumed after the upper one (D).
 - **Right (C):** upper row 3 + 3 men, then uncarved ground; lower row three men in hoods, three ring bearers, three with staves (Livius: barsoms) and a shield. The upper right lies in shade or is worn on every photo: dress and arms there are D.
 - **Damage (C, f159, f163, r01, r08):** a crack from (0, 2.50) down to (4.56, 0.20), a second at the lower left; holes at (3.88, 3.32), (5.8-6.5, 3.1-3.3) in a rotted hollow, (10.2, 1.70), (9.18, 2.55) and smaller; white and dark runs down the left end; feet at the right worn off.
-- **Depths (D):** no published section was found. Figures stand out up to ~0.35 m, ledges 0.13-0.30 m, judged by their shadows.
-- **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. An inscription is not known on it: none is shown. The fine scratched writing by the horse's head in b083 looks modern and is left out.
+- **Depths:** the first excavator gives "up to 13 cm" (report I p. 55, A; found 24 Dec 2026). The scene's figures stand out up to ~0.35 m, ledges 0.13-0.30 m, judged by their shadows (D): too deep by that measure.
+- **The year 270:** the same carving without the damage. No source for paint was found, so none is shown. The fine writing between the horse's head and the kneeling man in b083 is **not modern**, as we first wrote: it is a late Sasanian visitor's text (BŠm), read by MacKenzie in 1983 ([transliteration](https://sites.uci.edu/sasanika/sapur-ii-inscription-bisapur-bsm/)); place and script on b083 agree (24 Dec 2026). It belongs in today's state, not in 270. Not drawn yet.
 
 <a id="relief-iii"></a>
 ## Relief III (relief-3 pass 1)
@@ -320,13 +331,14 @@ Places are metres on the panel unrolled from its hollow: u along the curve from 
 - **Left (C):** 14, 15, 14, 15 and 15 riders from the top row to the lowest, and in each row the hindmost horse, seen whole at the panel's edge. Places read off w02, w03, w07, w08.
 - **Right (C):** row 1 eight men with vessels, cloth, bow and sack; row 2 nine men with trays, sacks and a goblet, two lions led; row 3 men in cloaks behind a led horse, the elephant with its driver; row 4 two men in cloaks, a groom, a pair of horses with a chariot, two more men; row 5 a file of men in long robes, their upper halves lost (their number and dress above the waist are D).
 - **Middle (C):** the king's group in row 3; the fields over it (u 5.5-6.95) and under it (5.6-7.05) are uncarved. A winged child with a ring over the group is assumed after relief II (D): the rock is broken away there.
-- **Depths (C):** measured in the 3D points: ledges 0.12 m over the sunk ground, figures up to ~0.13 m.
+- **Depths (C):** measured in the 3D points: ledges 0.12 m over the sunk ground, figures up to ~0.13 m. The first excavator gives 7 to 8 cm for the relief (report I p. 65, A; found 24 Dec 2026).
 - **Damage (C, w01-w09, t02-t09):** the bed of the water channel, v ~0.8-1.4, took the horses' feet of row 4, the ledge under it and the heads of row 5; two breaks across the middle; a long crack at the right; pockets, lost faces; grey seepage over left and middle, orange where it stays dry, cream and black runs.
 - **The year 270:** the same carving whole, with the fourth ledge and the heads of row 5 put back (their form is D, after the rows above). No source for paint or an inscription was found: none is shown.
 
 ## Standards on the reliefs
 Only what a photo shows. Forms: carved clearly / worn / only read so by an author.
 - **Relief III, row 4, right, over the groom before the chariot (u ~8.0, v 2.27-2.52):** a small upright rectangular block under the ledge. **Not sure:** it may be a tablet or standard held up, or only a piece of the frame. Photo w04 (Wikimedia Commons, page in SOURCES.md). Built as a plain block. No cloth or flag was made out on this relief.
+- **Relief VI, upper row, right, second man:** a standard bearer. Long pole, from its top two narrow bands winding over the heads of the three men behind him. Carved flat (the whole relief is 5-6 cm deep). Described by the first excavator (report I p. 81) and drawn in 1841 (u-map-79); photos g1-pl19, g1-pl21. Sure that it is one; its colours are not known.
 
 ## Round the palace
 Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a plan or picture, C read off a photo with its camera solved, D judged by eye.
@@ -374,24 +386,114 @@ The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Res
 
 | Text | Script | Reading and its source | Sharpest photo, height of a letter | Drawn? |
 |---|---|---|---|---|
-| NE votive column, upper: Apasay the scribe, AD 266 | Middle Persian (inscriptional), 16 lines | c54, line by line in Persian (below) | c51, some 35 px | lines 1-13, 15, 16 as far as the photo shows them; of line 14 a few strokes |
-| The same, lower | Parthian, 12 lines counted by the literature | the same text; no separate reading found | c51, some 35 px | lines 1-8 as far as visible; 9 and below are broken or under modern mortar |
+| NE votive column, upper: Apasay the scribe, AD 266 | Middle Persian (inscriptional), 16 lines | first edition of 1936, p. 124-125 (s36-letters), every sign drawn there; c54, line by line in Persian (below) | c51, some 35 px | all 16 lines in the edition's order; end of line 13 hammered out already in 1936: only its last sign, in 270 |
+| The same, lower | Parthian, 12 lines | first edition of 1936 (the same page) | c51, some 35 px | lines 1-8 (today as far as they stand); 9, 11 and 12 in 270 only, with the words the edition gives; 10 is lost and left out |
 | SW votive column | none seen | - | b070, c60, c62 | - |
-| Reliefs I, II, III, IV, VI | none known to the sources read; none seen on the photos | - | - | - |
+| Relief II, between horse and kneeling man: BŠm, late Sasanian | Middle Persian, some five short rows | "May the lords be immortal; Mah-Adur-... wrote it" (MacKenzie 1983, as given on the Sasanika site) | b083, letters some 8 px | not yet; today's state only |
+| Reliefs I, III, IV, VI | none known to the sources read; none seen on the photos | - | - | - |
 | Relief V, behind the king: Narseh in place of Bahram I (after 293) | Middle Persian, 11 lines | name, titles and descent of Narseh; no letter-by-letter reading found | c55, some 25 px | lines 2-11 in part; line 1 lies in shadow on c55 |
 | Palace, temple | none found | - | - | - |
 | The colossal statue | none found | - | - | - |
-| Cave, west wall, panel 1 (1958) | Persian, nastaliq | read on c56: the raising of the statue; names officers | c56, 50 px and more | no: names of people of the last century are left out; frame, rules, date box and crown only |
-| Cave, panel 2 (1958) | Persian, nastaliq | title: «ترجمه کتیبه پهلوی شاپور اول در نقش رجب»; then 12 ruled lines on Shapur I, ending «بهمن ماه ۱۳۳۶» | c57, title 200 px, lines 60 px | the title; the 12 lines not yet |
+| Cave, west wall, panel 1 (1958) | Persian, nastaliq, 14 rows and a date box | read on c56 (below) | c56, 24 mm lens, 50 px and more | yes, whole, with the officers' names, but for the places chiselled away or stained |
+| Cave, panel 2 (1958) | Persian, nastaliq | title and 12 rows, read on c57 (below) | c57, title 200 px, lines 60 px | yes, whole |
 | Cave, writing right of panel 2 | Persian | a corner on c57 only | - | no: the third slab is plain |
 | Board at the madrasa | print | - | f033 | type in reality, left |
 
 **Reading of the 16 lines (c54, our English after its Persian):** 1 month Farvardin, year 58 of the fire of / 2 Ardashir, year 40 of the fire of Shapur, / 3 year 24 of the king of fires: this image / 4 of the Mazda-worshipping lord Shapur, king / 5 of kings of Iran and non-Iran, whose seed is from / 6 the gods, son of the Mazda-worshipping lord Ardashir, / 7 king of kings of Iran, whose seed is from / 8 the gods, grandson of the lord Papak the king; and it was made / 9 by Apasay the scribe, from Harran / 10 the city, from his own means; and he / 11 to the Mazda-worshipping lord Shapur, / 12 king of kings of Iran and non-Iran, / 13 whose seed is from the gods, gave this image. / 14 And when the king of kings saw this image, he / 15 gave Apasay the scribe gold / 16 and silver, slaves and maids, garden and goods.
 
-**How it was drawn.** The shaft on c51 was unrolled: camera solved from the shaft's two outlines (focal length from the file, taper of 0.35 to 0.30 m), the rows then levelled on the left by the worn row of line 14. 768 strokes were noted by eye on enlarged pictures and each moved by at most 12 px onto the middle of its cut; ends that nearly touch were joined, and a cross-stroke was added in 38 places only where the photo shows a cut there. 87-95 % of our strokes lie within 2 mm of a dark cut of the photo; we have 82-97 % of its clear dark lines (cracks and pits count against us).
-**Checks.** The numerals agree with the published date: 20 + 20 + 10 + 8 in line 1, 20 + 4 in line 3. Three blind readers (not told the text, though they saw the place's name): the first, given a rougher version, read nothing of the column; of the second version one took line 1 for "month ... year 20 20 10 + units" and line 3 for "year + 4 strokes", all else unread; the third, given the photo itself, read no word at all. So such a reader cannot prove these letters: **a letter-by-letter comparison with the edition of 1936 or 1978 is still owed.** Of the cave's title the first reader read «تر... کتیبه ... شاپور اول در ...».
+**How the column is drawn (pass 2, 24 Dec 2026).** The shaft on c51 is unrolled as before (camera solved from its two outlines). Laid beside the edition's drawing of 1936 the photo agrees with it word by word, in lines 1 to 13, 15 and 16 and in the Parthian lines 1 to 8. So the text is now composed: the signs and their order are the edition's, each word stands between the two ends it has on the photo, and a script moves first the word, then each letter onto its cuts (9 px at most) and notes how clearly the photo shows it. The letters' forms are ours, 24 Middle Persian and 17 Parthian ones drawn after the shaft, each time a little different; the edition's drawing was read, not traced. 1105 strokes; 107 of them are gone today (mortar, broken edge). The 768 strokes of pass 1, noted by eye, had left out or misread many letters, above all in Parthian.
+**What is not certain there.** The corpus of 1978 was not seen; where it reads otherwise it wins. In the edition's brackets (parts of the Parthian lines 4, 5, 8, 11, 12) the letters are restored after the upper text, by the editor, not by us. A reviewer finds our Parthian too upright and too loosely set beside c51.
+**How the cave's panels are drawn.** c56 and c57 were laid flat at 3000 px a panel; true proportions from the lens (24 and 22 mm): 1.32 x 2.18 m and 1.30 x 1.65 m if the breadth of about 1.3 m holds (D). A script proposed strokes from the dark side of the cuts, each was looked over by eye on enlarged pictures, false ones taken out, missing ones drawn by hand; then the words a blind reader could not read were drawn anew. 1538 and 1186 strokes, dots and rings (`src/scenes/shapur-cave/letters/*.txt`), packed by `gen/panels.py`, shown by the shared `inscription()`.
+**Blind readings (24 Dec 2026), of the drawings alone.** First reader: panel 1 some 15-20 %, panel 2 some 60-65 %. After mending, a second one: some 40 % and 70 %. So many small words, above all in rows 5, 6 and 11-14 of panel 1 and 10, 11, 13 of panel 2, are still not cleanly drawn.
+
+**Panel 1, our reading of c56** (the lines are stacked on two levels; [ ] damaged, … gone, (?) not sure):
+1 در زمان سلطنت اعلیحضرت شاهنشاه ا[یر]ان … / 2 بزرگ ارتشتاران … شاهنشاه دوم سلسلهٔ … بفر[ما]ن (?) / 3 همایونی مجسمه شاپور اول شاهنشاه دوم سلسله ساسانی که بیش از هزار سال بخاک افتاده بود / 4 مجدداً بر پا گردید / 5 فرمان همایونی دائر بر … مجسمه بوسیله … رئیس ستاد ارتش … به سر لشکر محمد تقی مجیدی / 6 فرمانده سپاه ۵ … با تلاش شبانه روزی در ساعت هفده روز بیست و ششم بهمن ماه یکهزار و سیصد و سی(?) و شش خورشیدی / 7 مجسمه بجای خویش(?) استوار گشت ◆ این تلاش تحت رهبری و نظارت مستقیم / 8 سرلشکر محمد تقی مجیدی فرمانده سپاه ۵ و توسط هفت(?) نفر از افسران و یکنفر غیر نظامی … ۱ سرگرد فنی(?) احمد بیضائی / 9 ۲ سروان پیاده … ۳ ستوان یکم مهندس حسن بختیاری ۴ ستوان یکم پیاده … آیرملو / 10 ۵ ستوان دوم مهندس … جواد عماد(?) حقی(?) ۶ ستوان دوم پیاده اصغر شکور(?) … ستوان سوم پیاده مصطفی افراسیابی / 11 ۸ غیر نظامی استاد … مختاری و بالغ بر دویست نفر درجه دار و سرباز و هنرمند از پادگانهای شیراز و کازرون [که] نام آنان در دستور … / 12 سپاه ۵ درج گردیده انجام پذیرفته علاوه بر پا کردن مجسمه تکمیل جاده اتومبیل رو از رودخانه شاپور تا ایستگاه اتومبیل و احداث راه سواره رو کوهستانی / 13 از ایستگاه اتومبیل تا پای دهانه غار و ساختن دویست و سی پله با سنگ تراشیده … و نرده آهنی و ساختمان / 14 … با دیواره سنگی و پله های مربوطه در داخل غار نیز توسط همین افسران و افراد نامبرده بالا ساخته و پرداخته / date box: ش[ده] است سپاه ۵ بهمن ماه ۱۳[۳۶] (the last two figures are broken; the year stands whole on panel 2).
+Several titles and the whole left half of line 1 were chiselled away later; the scene shows broken stone there and no letters. It is the best source for the works of 1958: 230 steps, the road and the path.
+**Panel 2, our reading of c57:** title ترجمه کتیبه پهلوی شاپور اوّل در نقش رجب / 1 (اورمزدپرست خداوندگار شاهنشاه ایران [و] انیران فرستاده از طرف خدا پسر اورمزدپرست / 2 خداوندگار اردشیر شاهنشاه ایران فرستاده از جانب خدا پسر خداوندگار پاپک شاه) / 3 خلاصه شرح دوره زمان شاهنشاهی شاپور اول / 4 شاپور اول پسر اردشیر در سال ۲۴۱ میلادی بر تخت سلطنت نشست / 5 در همان سال شورش ارمنستان و هاترا را نشانید(?) و سپس با رومیها مصاف داد و نصیبین را / 6 گرفت و تا انطاکیه و دریای مدیترانه پیش رفت (۲۴۱ تا ۲۴۴ میلادی) / 7 از ۲۵۸ تا ۲۶۰ میلادی مجدداً با رومیها جنگید سرانجام منجر بشکست رومیها / 8 و اسارت والرین امپراطور روم گردید شاپور اول شاهنشاه ایران کوردیاس(?) / 9 از اهالی انطاکیه را بسمت امپراطوری منصوب نمود و تمام آسیای صغیر مسخر(?) وی گردید / 10 مانی فرزند پاپک در زمان این پادشاه دین خود را عرضه داشت از کارهای برجسته عمرانی شاپور / 11 ساختمان سد شادروان بر روی رود کارون است، ساختمان شهر شاپور که اینک خرابه های آن / 12 شش کیلومتری جنوب باختری این … موجود است شهر نیشابور خراسان و جندیشاپور در خوزستان … – سپاه ۵ بهمن ماه ۱۳۳۶.
+**The rock round the panels** (c56, c57): a field dressed with a toothed chisel, broken edges above it, the face sunk some 5 cm behind slanting sides (depth D); over panel 1 a niche with the crown (c59). The plain third slab of pass 1 is gone: no photo shows it.
 **Place and size.** On c62 (nearly level) the shaft's foot, the text and the capital give: line 1 at 0.68 of the shaft's height (4.25 m over its foot in the scene), the mortar's upper edge at 0.47, the square socket at 0.87, a lower hole at 0.36; the text's middle looks to the SE, some 4 degrees right of the socket (c51, c53). The text is 0.73 m broad along the round and about 1.4 m high, a line every 5.5-6 cm, letters 2-2.5 cm (C). The unrolled photo alone gives 18 % less height; the level photo is followed.
 **The stone round it.** Socket, crack, mortar and the worn row at line 14 are now where c51 and c53 show them; the shaft's drum joints were moved to fit (3.46 and 2.76 m).
-**In 270** the same strokes stand sharp and whole, without crack and mortar. Lost letters are not filled in: the reading gives their sense, not their spelling. Narseh's text is later than 270 and not there.
+**In 270** the text stands sharp and whole on a shaft of one stone, without crack and mortar, with the lower lines from the edition; line 10 of the Parthian and the hammered word of line 13 stay out. Narseh's text is later than 270 and not there.
 **Narseh's text** stands at the panel's right edge, some 0.96 m broad and 1.2 m high (c63, c55; C). The relief's figures are not carved yet, so it stands on the bare panel.
-**Cave.** Panel 2 measures 0.78 as broad as high (four corners and the lens of c57), 1.30 x 1.67 m if the breadth of 1.3 m holds (D). The title's strokes are ours, drawn by hand over the photo laid flat, as its writer was at work in the last century; what black water stains hide (head of «شاپور», end of «پهلوی») is not drawn. The panel calls its source the Pahlavi inscription of Naqsh-e Rajab.
+
+<a id="official-drawings"></a>
+## What the official drawings say
+Sources pass 1, 24 Dec 2026. Files in brackets are rows of SOURCES.md. `u-map-NN` are the heritage base's own measured drawings (levels to the centimetre), `g1`, `g2` the first excavator's volumes, `s36`, `r35` the reports of 1936 and 1935. All A unless a letter says otherwise. **The scene was not changed in this pass; where it differs, the row says so.**
+
+### Temple (u-map-54 to 59; s36; second report 1938)
+Levels from the drawing's zero, about the ground outside.
+| Fact | Value | In the scene |
+|---|---|---|
+| **Which wall has the gable and the bulls** | the **north-west** wall, opposite the stair. Said by the report of 1936 (p. 119), shown by its plate XL, by the base's sections A-A and C-C and by the peaked shadow on the satellite picture. The other pair of bulls, found in the rubble, belonged to the south-east wall | on the SW wall, in 270 also NE: **wrong by a quarter turn** |
+| Court | 13.70 x 13.73 m | 14.0 |
+| Walls | solid, 2.36-2.45 m: two faces of squared blocks joined by dovetail clamps, rubble in mortar between; outside 18.5 m a side | 3.2 m with the corridor inside: **wrong** |
+| Corridors | outside the wall and under the ground, 1.73-1.79 m wide on NW, NE and SW, vault about 4 m high; SE only 0.83 m | 1.1 m wide, inside the wall |
+| Levels | sunk floor -6.50, ledge along the walls -6.20 (1.36-1.41 m wide), corridors -6.36 to -6.55; ground -0.25 | ledge 0.45 m wide |
+| Tops today | side wall over the stair's left +3.30/3.38, the other +1.33/1.55, gable +5.88, stump of a bull +6.90; stair side +0.55 to 2.40 | - |
+| Doors | 3.30 high, 1.60 wide (1936); 3.75 with the lintel's band (later excavator) | 2.5 x 1.14 |
+| Stair | on the middle of the SE side, 25 steps of 0.23 m, 1.54-1.65 m wide | 13 steps, 1.15 m, 2.6 m off the middle |
+| Blocks | on average 1.20 long, 0.65 high, 0.50 deep | 0.47 high |
+| A bull | 2.00 long, 1.20 high in two courses (0.55 + 0.65), standing out 1.20 m; horns and ears were set in separately (s36-fig1-bull) | - |
+| Water | tunnel from the river at the N corner, a small dark room, a basin and a great jar at the W corner; gutters along the corridors; a soakaway under the floor | not built |
+| Window | an arched one under the third and fourth bull of the NW wall, seen in 1809 and 1841; four bulls stood in 1809, three in 1841, two in 1931 | not built |
+| Roof | open question: beams on the bulls (Iranica; the base; study of 2016); open with only a canopy over the ledge (excavator in 1938) | open |
+
+What stands today is partly new: the temple was taken down in part and rebuilt in 1975-76, repaired again 1980-91 (Athar article).
+
+### Votive columns (s36-fig3, s36-pl42; u-map-63 to 65)
+| Fact | Value | In the scene |
+|---|---|---|
+| Shaft | **one piece** of 6.06 m, broken by an earthquake; set up again about 1975. The joints seen today are breaks with mortar | six pieces today; one stone in 270 since 24 Dec 2026 |
+| Axis to axis | 3.30 m (1936); 3.17 m scaled on the base's drawing | 3.2 |
+| Shaft with base | 6.60 m in 1936; about 7.3 m as it stands now, the losses filled with mortar (B, scaled) | 6.71 |
+| Steps | 0.47 (lowest), 0.33, 0.31 m; the lowest is the common platform, 6.60 x 3.30 m | 0.27, 0.50, 0.47 |
+| Base | round mouldings straight on the top step, no square slab under them on the drawing | a square slab 1.3 m wide |
+| Capital | Corinthian, three rows of acanthus and double volutes, 0.70 high, 1.10 m across, a small flower in the middle of each side; the second one, found broken in 1937, was the same | 0.74 x 0.94; S one a lump, as it is today |
+| Sockets | on **both** shafts, SE side, 0.15 x 0.08 m, 0.75 m under the capital; a rosette of six petals at the top of the inscribed shaft | on the NE shaft only |
+| Pedestals before the SE side | three: middle 1.67 x 1.70 m, right 0.60 x 0.52, left 0.58 x 0.42 m, the small ones in line with the columns (altars, says the excavator) | only the middle one |
+| Masons' marks | Greek letters on the steps | not shown |
+| Whole height today | about 9.1 m over the paving (level +2.67 against -6.4) | 8.7 |
+| Found by it | a knee and a draped torso, of marble | - |
+| Walls round it, tops over the paving | 2.2 to 3.7 m (levels -2.80 to -4.24); the vaulted rooms -2.80 | agrees |
+| Statue's place | not known: on the middle pedestal, over a beam on both capitals, or on brackets in the sockets (1936, p. 122) | middle pedestal |
+
+### Cruciform hall, mosaic court, iwan (u-map-50 to 53; g2-plan3 to 5; report II pp. 11-35)
+- **Hall:** 22.7-22.8 m between the arms' corners, 36.8 m from door to door, arms 6.9 m deep. Floor to cornice 3.80 m; niches 1.10 m over the floor, 0.73-0.75 wide, 1.15-1.19 apart; painted black, meanders and scrolls red (1938). Highest masonry today +9.48. Corridor walls 5.70 m to the vault, about 7 m in all, a band of stucco triangles where the vault began.
+- **Iwan in 270 was another building.** The mosaics lay on the floor of a first hall, 14.80 m wide and about 18.10 m deep, with niches and stepped pilasters along both sides, open to the SE, its back wall without openings. The present side walls, **the four piers and the passage behind them** are later: Shapur II at the earliest, partly end of the Sasanian time (report II pp. 22-32; Iranica). In the scene's 270 these piers stand: **wrong**. Whether the two side halls existed is not known. A study of 2020 dates even the mosaics to Narseh (293-302).
+- **Underground room** beside the iwan: 22 steps, 1 m wide, down 5 m; 2 x 2 m, four niches 0.65 m deep, small dome on squinches (g2-plan3, g2-pl04). Date not known.
+- **Mosaic court:** half-columns along the walls 3.53-3.70 m apart, mosaic border 0.60 m wide.
+
+### The building of eight piers N of the rampart is an arch (u-map-60)
+25.88 x 24.17 m; three passages NW-SE, the middle one 4.08 m at its narrow ends and 5.33 inside, the side ones 2.34-2.53 m, crossed by one passage; half-round columns on both fronts; stands to +3.25 m. The heritage base calls it the "Sasanian entrance"; an article of 2021 takes it for a **triumphal arch** on the axis of the palace zone and says it was neither city gate nor pavilion (abstract read only). In the scene it is a block building of 24 x 21 m, use unknown.
+
+### Rampart, wall, moat
+- N rampart: plan and five stretches in elevation with every stone, old and new masonry told apart (u-map-61); towers 0.4 to 1 m apart, over 270 m dug, wall 7 to more than 9 m thick.
+- Height of the city wall: about 7 m (nomination), at least 10 m (the base's site, Livius). The first excavator saw no towers on the SE and SW wall. Partly of mud brick in the W (survey of 1931).
+- Moat: 34 m wide on average, U-shaped, 7.50 m deep on the SE side (4 m in the scene); SW side 950 m, SE side 1466 m; outlet 36 m wide.
+- Royal quarter: about 400 x 500 m; its open N part had stone-paved streets and beds (second excavator).
+
+### Fortress (g1-plan1, g1-plan2; survey of March 1962)
+Contours, three terraces with their walls (3 to 5 m high) at about 35, 50 and 62 m over the temple's entrance (B, scaled), citadel on top to about 76 m, as the scene has it, with two three-quarter round towers at its ends and two half-round ones between, three walls down the NE slope, a square building and wall pieces on the first terrace. The slits in the towers are blind and square-headed. The scene's plan follows a small later figure and has none of the terraces by measure.
+
+### Places found on the base's town map (u-map-49)
+Its grid is shifted some 200 m; laid on the six reliefs it fits to about 10 m (B).
+| Place | x, z |
+|---|---|
+| Qal'eh Pesar | 1240, -640 (photo in the nomination text, p. 77) |
+| Spring at the fortress's foot, with its channel | 898, -6, running to 882, 37 |
+| Name "Sarab Dokhtaran" on the map | about 1070, 485 (the name's place, not the basin's) |
+
+- **The round spring basin** (g1-fig2, g1-fig3, u-map-73): 8 m across, channel 6 m, a rim of fluted stones. The survey of 1931 puts it some 500 m S of the corner of wall and fortress on the road to Kazerun; a photo of its digging in 1998 calls it Sarab-e Dokhtaran (Athar article, fig. 19). The first excavator writes that it lay between fortress and palace B. The first two agree, so they are followed (C).
+- **Ancient bridge:** two abutments and a middle pier, two arches, rubble in mortar of lime and ash (g1-pl09; survey of 1931, p. 177; report I p. 30).
+- **Rock-cut troughs** for exposing the dead, 1.50 x 0.50-0.60 m: along the crest S of the fortress and on the opposite bank (g1-pl07, g1-pl34, s36-pl43).
+
+### Octagonal bath, great mosque, madrasa
+- **Bath:** four eight-sided rooms in one square, niches in the walls, one corner lost (r35-fig05-08, "Building A"). Drawn at the same scale as the temple the square is about 18.5 m (C). The base's site: three eight-sided rooms, 100 m² in all.
+- **Great mosque** (u-map-66 to 69): the whole plan. Mihrab in the middle of the SW wall inside a round tower; ten rows of round piers there, two rows of square ones along both long walls, rooms at the NE end; walls up to 7.7 m over the floor inside (levels -2.21 against about -9.9).
+- **Madrasa** (u-map-62): four outer elevations, walls to +3.58 m.
+
+### Plants (report I pp. 22-23)
+Plain: konar (Ziziphus spina-christi), wild fig, mulberry, Euphrates poplar, willow, tamarisk; orange and lemon orchards, barley, wheat. Mountain: oak, wild pistachio in the gorge, carob, wild almond; oleander on the river, tulips, narcissus and anemones in spring. This names the orchards' trees for the 1930s, which our valley notes had as assumed.
+
+### Reliefs (report I)
+Depth: I 62 cm for the two lying men, 33 for Philip, 28 for the riders; II 13 cm; III 7-8 cm; IV 20 cm; V 30 cm; VI 5-6 cm (pp. 50, 55, 65, 73, 76, 79). Every figure of IV, V and VI is described there one by one, and all six were drawn in 1841 (u-map-75 to 80). VI may have been only the ground for painted stucco (Iranica). Under the king's horse on V lies a man, found when the water channel was cleared away (published 1976).

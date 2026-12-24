@@ -33,7 +33,8 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | cisterns, dry tank; flowstone | `cisterns.js`; `flowstone.js` | code |
 | statue; feet and six broken pieces | `statue.js`; `fragments.js` | Blender, see `blender/` |
 | pedestal, cut stump on the vault | `pedestal.js` | code |
-| posts and chain; panels | `ring.js`; `panels.js` | code |
+| posts and chain | `ring.js` | code |
+| written panels | `panels.js`, `panel-recess.js` (dressed rock), `panel-stone.js`, `crown.js`, `letters/` (drawings and packed text, `gen/panels.py`) | code |
 | outer wall, mast, cabin, floodlights | `mouth.js` | code |
 | cliff and slope; stair | `cliff.js`; `stair.js` | `gen/floors.py`; code on OSM's line |
 | valley, river, villages, footpath | `land.js` | SRTM (`dem.js`), OSM (`osm.js`) |
@@ -51,11 +52,11 @@ are measured), and that the west wall was already smoothed. Whether the globe to
 
 ## Known gaps
 - **Inferred, not measured:** the dome hall's form, the bays of the cisterns and of the way north, where the flowstone stands, the ground between the stair's head and the
-  terrace, the places of the second and third panel. No survey plan of the cave was found.
+  terrace, the place of the second panel. No survey plan of the cave was found.
 - **Not built** (grey on the map): north passage, stalactite hall, horseshoe pool, pit hall with its flat place, the long cliff band W and E, the villages in detail.
 - The mouth's outline rests on two pictures that differ by some metres; the statue's bearing is good to about 10 degrees.
 - **The rock's surface** is the weakest thing in every view: right shapes and colour zones, but no sharp ledges, strata or drip runs; the texture smears on slanting rock (reviews of 23 Dec 2026).
-- The dressed panels of the west wall are too faint; the terrace walls look drawn; the mouth is too even an arch; from below the mouth is a grey disc without depth; the hall's dripstone looks turned.
+- The rock round the written panels is soft, their small words are only partly readable; the terrace walls look drawn; the mouth is too even an arch; from below the mouth is a grey disc without depth; the hall's dripstone looks turned.
 - The statue's own faults: `reviews/2026-12-23-statue.md`. In the opening view it reads well as a figure; the face stays blank and too smooth.
 - Species of the shrubs not confirmed. No bats.
 

@@ -64,7 +64,7 @@ inside a ring of pale blue-grey posts with chains.
 | Stalactite hall | ~30 m east of the north passage; columns 0.15 to 9 m thick | A | Johnson p. 44 |
 | Length | ~450 m to the end; 736 m of passages on a plan | A? | Kojaro; Hamshahri |
 
-No survey plan was found. Plan shapes inside are therefore graded D and drawn from Johnson's bearings and paces.
+No survey **plan** was found on the open web (tried again 24 Dec 2026: UNESCO's file, the heritage base's site, the excavator's reports have none; Garosi's book has plans, not open). A measured **section** was: see "The measured section" at the end. Plan shapes inside are therefore graded D and drawn from Johnson's bearings and paces.
 
 ## survey
 How the front hall was measured (23 Dec 2026). Twelve photos (mouth-looking-in, statue-pan40, statue-2005, st-hadi2, st-hadi6, st-hadi7, st-hk1, st-hk8, st-hk9,
@@ -111,10 +111,10 @@ Known in words only: sizes, distances and bearings under "cave". The dome hall's
 the way north are ours. The floor before 1958 is not recorded either: `complete` shows an even slope.
 
 ## inscriptions
-Panels on the west wall: a crown in relief, the army's account of 1336, a Persian rendering of Shapur's inscription, one short panel.
-The army panel names officers, so its lines stay blank between their rules. Until 23 Dec 2026 the panels bore rows of made-up strokes; they are gone. The second panel's title is drawn after the photo, its twelve lines not yet: `places/bishapur/NOTES.md`, "Inscriptions".
-Places: the framed panel with the crown stands 6 m before the statue on the west wall, 1.3 x 2.1 m (mouth-2016-a, camera solved, C). Where the second and the short third are is not
-known to us; they are set further in (D).
+Panels on the west wall: a crown in relief, the army's account of 1336, a Persian account of Shapur I.
+Both texts are drawn whole after the photos since 24 Dec 2026, officers' names included; reading, method and doubts: `places/bishapur/NOTES.md`, "Inscriptions".
+Places: the framed panel with the crown stands 6 m before the statue on the west wall, 1.3 x 2.1 m (mouth-2016-a, camera solved, C). Where the second is is not
+known to us; it is set further in (D).
 
 ## living-things
 Wild pigeons (de Bode p. 216), scattered shrubs and pistachio-like trees on the slope (satellite; species to be confirmed), a fig-like green
@@ -122,3 +122,28 @@ tuft on the smoothed panel (mouth-2016-a).
 
 ## one world with Bishapur
 Since 23 Dec 2026 the cave stands in Bishapur's world; its place there, the seam of the two lands and the way up the valley are in `places/bishapur/NOTES.md`, "One world with Shapur Cave". The cave keeps its own frame.
+
+## What the official sources add
+Read 24 Dec 2026; addresses in SOURCES.md, "Official sources". The scene was not changed.
+- **Mouth:** 16 m high (A: base, nomination). Width 30 m in one, 46 m in the other: they do not agree; our 38 m from the satellite picture lies between.
+- **Walls cut flat:** the excavator saw large, even rectangles on the walls, made ready for reliefs (1936) or paintings (1971) that were never done. **Not in the scene, in either state.** Where and how large they were is not said.
+- **Crown globe:** he takes it for part of the roof's own rock, as the feet are part of the floor's (1936, 1971). That fits the chiselled stump seen by Flandin and de Bode. Garosi, as cited, has a metal globe on a rod. In 270 we show the metal one: open, and to be said on the visitor page.
+- **A kind of empty tomb** (cenotaph) stood at the back of the cave until about 1930, he writes; he believed the king was buried here. Not in the scene.
+- **At the mouth:** remains of a wall of uncut stone and mortar and once stepped terraces up to it (base, nomination).
+- **The statue as it lay:** plates XXVIII to XXXII are the first photos of all its sides before 1958, among them both feet with their ribbons.
+
+### The measured section
+`cave-section.jpg`, by Garosi, 1:500, front part exact (A), back hall estimated by him (C). Read off the picture by us at 4.46 pixels a metre, good to about 0.5 m; lengths from the outer edge of terrace I.
+| Fact | Value |
+|---|---|
+| Statue | 36 m in, on terrace IV; its top reaches close to the roof there |
+| Terraces | I to about 10 m, II to 19, III to 28, IV to 48, V to about 65 |
+| **Smoothed walls** | begin at about 24 m, 3 m high over the floor there, end at about 60 m |
+| Two water basins | about 63 and 65 m in; a third at about 145 m, far back in the hall |
+| Stalagmite like an altar | about 69 m in, 4 m high; **not in the scene** |
+| Back hall | from about 73 to 165 m; floor falls some 20 m below the statue's, roof some 30 m over its lowest point |
+
+- **What the statue stands on is disputed.** Garosi: no pedestal; the feet are in a flat rectangular basin 0.30 m deep cut into the floor, perhaps for water. Johnson (1817) and Curzon give a pedestal 1.2-1.5 m high, which the scene follows in both states. The excavator's plate `g1-pl32` shows the feet on even rock. **Open: to be settled from the photos before the next work on the cave.**
+- **Crown globe:** Garosi finds the hole for it and argues for bronze: Muqaddasi in the 10th c. saw green at the crown. Against the excavator's stone globe.
+- The mouth of the two cisterns in our scene, 81 m in, and the dome hall, 46 m in, do not fit this section (63-65 m and 73 m).
+

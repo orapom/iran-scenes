@@ -15,5 +15,5 @@ export function build(ctx) {
   const c = new Mesh(sheet(data, 4), new MeshBasicMaterial({ visible: false, side: DoubleSide })); c.name = 'shell-solid'; g.add(c); g.userData.solid = c;
   // the measured skin at a point of the west wall (for what is carved there)
   const p = m.geometry.attributes.position; g.userData.wallX = (y, z, a = 0.35, b = 0.35) => { const t = []; for (let i = 0; i < p.count; i++) if (p.getX(i) < -8 && Math.abs(p.getY(i) - y) < a && Math.abs(p.getZ(i) - z) < b) t.push(p.getX(i)); return t.length ? t.sort((u, v) => u - v)[Math.floor(t.length * 0.6)] : -13.7; };
-  return g;
+  g.userData.skin = m.geometry; return g;
 }

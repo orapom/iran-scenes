@@ -43,7 +43,7 @@ export function* build(ctx, stage) {
   const cave = caveGroup(), inner = new Group(); cave.add(inner); stage.root.add(cave);
   yield;
   const shell = buildShell(ctx); cave.add(shell); yield;
-  const env = { ...ctx, era, wallX: shell.userData.wallX, plinths: false };
+  const env = { ...ctx, era, wallX: shell.userData.wallX, skin: shell.userData.skin, plinths: false };
   const floor = buildFloor(env); cave.add(floor); yield;
   const cliff = buildCliff(env); cave.add(cliff); yield;
   const slopeY = slopeHeight(cliff.userData.slope.geometry); env.ground = slopeY;
