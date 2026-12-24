@@ -64,7 +64,7 @@ seminary's court, the library and the museum (the shrine's own film, a news repo
 - **Seminary** (court C, cells unknown): the garden court's outline B; its floor 0.51 over the shrine's court (three steps, direction D); 5 + 3 bays a side (D).
 
 ## Minarets
-Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription band 19.55-20.75; three tiers of muqarnas
+Axes at x = +-14.05, z = 12.2 (B, C; the front wall meets the shaft in its middle, dh-front-night2). Shaft radius 1.32 to 1.24; foot and strips: NOTES.md, "Minaret, lower band"; inscription band 19.55-20.75; three tiers of muqarnas
 21.0-22.85; balcony at 23.1, radius 2.08; twelve columns; eave edge 26.05, radius 2.56; cap's tip 29.05; top 30.0 (C).
 
 ## The dome

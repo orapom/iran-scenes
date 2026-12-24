@@ -58,5 +58,5 @@ for l in open(sys.argv[1],encoding='utf-8'):
         s=[s[0]]+[snap(q) for q in s[1:-1]]+[s[-1]];Q=[s[0]]
         for a,b in zip(s,s[1:]):Q+=route(a,b)[1:]
         Q=smooth(Q,4);Q=np.c_[Q,np.full(len(Q),30.)];Q=draw.thin(draw.curve(Q,4.),2.5);R.append([q[:2] for q in Q])
-    o.discard('st');out.append(' | '.join([n,' / '.join(' '.join(f'{a:.1f},{b:.1f}' for a,b in s) for s in R)]+([' '.join(sorted(o))] if o else [])))
+    o.discard('st');out.append(' | '.join([n,' / '.join(' '.join(','.join(f'{v:.1f}' for v in q) for q in s) for s in R)]+([' '.join(sorted(o))] if o else [])))
 open(sys.argv[2],'w',encoding='utf-8').write('\n'.join(out)+'\n')

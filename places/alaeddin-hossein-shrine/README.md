@@ -26,7 +26,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
 | inside the side iwans and galleries | `side-iwan.js`, `tile-fields-inside.js` | c2017-4 at 8320 px, bl18; built after the first frames |
-| minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
+| minarets | `minaret.js`, `minarets.js`, `minaret-foot.js`, `minaret-tiles.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.mjs`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
@@ -52,7 +52,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js` | ms2, solved; light by place |
 | rooms on no picture | `rooms.js`, `north-hall.js`, `tower-works.js`, `water-coolers.js`, `room-kit.js`, `rooms-plan.js` | shells true to the outside, contents assumed; light by place in the shader, no lamps |
-| written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
+| written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/foot-draw.py` (the minarets' lower bands, drawn), `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
 | upper galleries' tiles, the zarih's cloth band and flowers | `gallery-tiles.js`, `zarih-banner.js` | mh-04, c2018; bl17 |

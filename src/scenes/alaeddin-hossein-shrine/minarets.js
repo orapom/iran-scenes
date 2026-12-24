@@ -7,6 +7,8 @@ import { build as one } from './minaret.js';
 import { inscription } from '../../lib/script/inscription.js';
 import { ZALZALA_EAST, ZALZALA_WEST } from '../../lib/script/drawn.js';
 import { nightGlow } from './verse-of-light.js';
+import FAR from './letters/foot.far.js';
+import { feet } from './minaret-foot.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/minarets', name: { fa: 'دو گلدسته', en: 'The two minarets' },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -14,9 +16,7 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#minarets', 'places/alaeddin-hossein-shrine/NOTES.md#minarets'],
   budget: { tris: 80000 },
 };
-export function build(ctx) { const G = new Group(), a = one(ctx), b = a.clone(); G.name = 'minarets'; const { M } = shared(ctx);
-  // the west minaret's lower band is another writing than the east one's (sura 94), without the white line: plain scrolls until it is drawn
-  a.traverse((o) => { if (o.material === M.qadr) o.material = M.qadrPlain; });
+export function build(ctx) { const G = new Group(), a = one(ctx), b = a.clone(); G.name = 'minarets';
   // sura al-Zalzala round both upper bands, each with its own layout, drawn stroke by stroke after its own photos in the script library. How far each is turned: the cameras of c2015-minaret, c2015-masjed and
   // the site's picture os0476 solved from the building, and the word that stands in the middle of the shaft there (NOTES.md: west 14 and 17 degrees, east 49 and 52)
   const L = [];
@@ -24,5 +24,8 @@ export function build(ctx) { const G = new Group(), a = one(ctx), b = a.clone();
     const r = MINARET.r1 + 0.019, len = Math.PI * 2 * r, m = inscription(ctx, { ...B, first: true, width: len, height: len * 0.95 / 7.9, radius: r, frame: [], near: 95, calm: 0.1, rough: 0.32, env: 0.4 });
     m.position.set(0, (MINARET.band[0] + MINARET.band[1]) / 2, r); m.name = s < 0 ? 'zalzala-west' : 'zalzala-east'; const T = new Group(); T.position.set(s * MINARET.x, 0, MINARET.z); T.rotation.y = turn * Math.PI / 180; T.add(nightGlow(ctx, m, 0.42)); G.add(T); L.push(m);
   }
+  // the lower bands, sura 94 west and 97 east, each drawn after its own pictures (letters/foot-draw.py); 0 of the drawing's turn is the front (NOTES.md, "Minaret, lower band")
+  for (const [s, id] of [[-1, 'sharh'], [1, 'qadr']]) { const r = MINARET.r0 + 0.012, [y0, y1] = MINARET.low, m = inscription(ctx, { from: () => import('./letters/foot.js'), far: FAR, id, look: 'tile', ink: '#ece6da', ground: '#201a58', edge: ['#120e2e', 0.0012], width: Math.PI * 2 * r, height: y1 - y0, radius: r, frame: [], near: 60, calm: 0.1, rough: 0.3, env: 0.4 });
+    m.position.set(0, (y0 + y1) / 2, r); m.name = `${id}-foot`; const T = new Group(); T.position.set(s * MINARET.x, 0, MINARET.z); T.add(nightGlow(ctx, m, 0.3), feet(ctx, s)); G.add(T); L.push(m); }
   G.userData.applyColors = (...q) => { for (const m of L) m.userData.applyColors?.(...q); };
   a.position.set(-MINARET.x, 0, MINARET.z); b.position.set(MINARET.x, 0, MINARET.z); G.add(a, b); return G; }

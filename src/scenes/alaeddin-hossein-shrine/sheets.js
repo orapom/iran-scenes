@@ -45,15 +45,6 @@ export function greeting(k = 1, halo = false) {
   draw(g, GREETING, 'greeting', 0, 0, W, H, { ink: '#fff', edge: ['#fff', halo ? 4 : 0.4] }); return tex(c, false);
 }
 
-// one repeat of the minaret shaft (photo c2015-minaret): a yellow lobed lozenge, a navy one half a step off, on turquoise
-export const SHAFT = { w: 0.575, h: 0.545 };
-export function shaftSheet(px = 256) {
-  const { w, h } = SHAFT, P = tilePainter({ W: px, H: px, w, h, seed: 3 }), r = P.rect(0, 0, w, h);
-  arab(P, r, { ground: '#3d9ba8', line: '#1f3a5c', cols: ['#1f3a5c', '#8a4a34', '#efe9da'], rep: w / 2, weight: 0.8, grid: false });
-  const loz = (x, y, c1, edge, c2) => { shamsa(P, x, y, 0.135, 0.17, { ground: c1, line: c2, cols: ['#efe9da', c2], edge, n: 4, w: 0.016, rep: 0.13 }); P.g.fillStyle = '#efe9da'; P.g.strokeStyle = c2; P.g.lineWidth = 2; P.g.beginPath(); P.g.arc(P.X(x), P.Y(y), P.X(0.03), 0, 7); P.g.fill(); P.g.stroke(); };
-  loz(w / 2, h / 2, '#e3a93a', '#3a2430', '#6a3a24'); for (const x of [0, w]) for (const y of [0, h]) loz(x, y, '#28346e', '#efe9da', '#8fc0d8');
-  return P.texture(true);
-}
 // inside tiles, tiling squares: 'porch' (navy stars and white lines, photo c2017-1), 'deep' (dark blue arabesque of the
 // side iwans), 'vault' (turquoise and navy flowers round a yellow sun), 'girih' (the drum's yellow lattice)
 export function insideSheet(kind, px = 512) {

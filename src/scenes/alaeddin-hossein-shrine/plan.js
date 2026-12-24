@@ -15,7 +15,7 @@ export const SIDE = { x: 13.9, z0: 11.4, z1: -8.5, top: 12.3, tile0: 1.58, band:
 // the halls; their north end by OpenStreetMap and three satellite pictures laid over each other: the north-east corner is cut off, from the east wall's end
 // at z = ze to x = cut on the north wall, which leans 1.2 degrees: z = zn there, zw at the west corner
 export const HALL = { xe: 25.2, xw: -25.8, z0: -8.5, z1: -88.4, top: 12.55, ze: -82.2, cut: 16.8, zn: -88.9, zw: -88.0, butt: [-18.5, -46.5, -74.5], buttW: 3, buttD: 1.5, h2: 13.6 };
-export const MINARET = { x: 14.05, z: 12.04, r0: 1.32, r1: 1.24, foot: 1.55, band: [19.83, 20.81], muq: [21.0, 22.85], balc: 23.1, rb: 2.08, eave: 26.05, re: 2.56, tip: 29.05, top: 30.0 };
+export const MINARET = { x: 14.05, z: 12.2, r0: 1.32, r1: 1.24, foot: 1.35, low: [1.72, 2.333], band: [19.83, 20.81], muq: [21.0, 22.85], balc: 23.1, rb: 2.08, eave: 26.05, re: 2.56, tip: 29.05, top: 30.0 };
 export const DOME = { apex: 31.1, R: 6.03, yR: 21.6, neck: 4.6, yNeck: 17.7, oct: 5.9, octF: 3.5, yOct: 15.5, top: 34.1 };
 export const ROOF = 12.1;
 export const COURT = { x0: -34, x1: 60, z1: 34.5 };

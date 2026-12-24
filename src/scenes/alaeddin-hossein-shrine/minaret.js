@@ -6,7 +6,7 @@ import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, 
 import { MINARET } from './plan.js';
 import { shared } from './context.js';
 import { Bag, box, quads } from './kit.js';
-import { SHAFT } from './sheets.js';
+import { LOZ } from './minaret-tiles.js';
 import { rings } from './muqarnas.js';
 
 export const meta = {
@@ -21,15 +21,16 @@ const lathe = (p, n = 48, flat = false) => { let g = new LatheGeometry(p.map(([r
 export function build(ctx) {
   const { M } = shared(ctx), Q = MINARET, B = new Bag('minaret'), [b0, b1] = Q.band;
   // the foot, the band at the shaft's base, the shaft
-  B.add(M.plinth, lathe([[Q.foot + 0.05, 0], [Q.foot, 0.1], [Q.foot, 1.45], [Q.foot - 0.06, 1.55], [Q.r0, 1.6]]));
-  const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.17]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
-  for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, p.getY(i) / SHAFT.h); B.add(M.shaft, shaft);
+  // pale stone, smooth, with a moulding of a round, a hollow and a flat band at its head (dh-minaret-east-low)
+  B.add(M.plinth, lathe([[Q.foot + 0.012, 0], [Q.foot, 0.02], [Q.foot, 1.17], [Q.foot + 0.022, 1.185], [Q.foot + 0.03, 1.205], [Q.foot + 0.022, 1.225], [Q.foot + 0.008, 1.235], [Q.foot + 0.016, 1.28], [Q.foot + 0.04, 1.32], [Q.foot + 0.078, 1.345], [Q.foot + 0.082, 1.35], [Q.foot + 0.084, 1.435], [Q.foot + 0.074, 1.45], [Q.r0, 1.455]]));
+  const shaft = lathe([[Q.r0, 1.44], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.17]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = LOZ.n;
+  for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n - 0.2, (p.getY(i) - 2.74) / LOZ.h);   // a yellow column 21 degrees from the front, the lowest navy lozenges cut in half by the strip of stars (dh-front-night2, dh-west-above)
+  B.add(M.shaft, shaft); 
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
-  ring(M.qadr, 1.89, 2.67, Q.r0 + 0.012, (x, v) => [x, v]);
   for (const [y0, y1] of [[b0 - 0.19, b0], [b1, b1 + 0.19]]) ring(M.vine, y0, y1, Q.r1 + 0.02, (x, v) => [x * 13, v]);
-  // from below (bl18): brick, turquoise vine, the band, vine, a yellow roll, small white flowers on navy
-  for (const [y0, y1] of [[1.69, 1.89], [2.67, 2.87]]) ring(M.vine, y0, y1, Q.r0 + 0.014, (x, v) => [x * 16, v]); ring(M.mold, 1.6, 1.69, Q.r0 + 0.016, (x, v) => [v, x * 2 * Math.PI * Q.r0]); ring(M.buds, 2.95, 3.11, Q.r0 + 0.012, (x, v) => [x * 28, v]);
-  B.add(M.toothTile, lathe([[Q.r0, 2.865], [Q.r0 + 0.03, 2.885], [Q.r0 + 0.038, 2.91], [Q.r0 + 0.03, 2.935], [Q.r0, 2.955]], 56));
+  // from below, measured on dh-west-above and dh-front-night2: brick on end, turquoise vine, the written band (minarets.js), vine, a yellow roll, white stars on navy
+  for (const [y0, y1] of [[1.55, 1.72], [2.333, 2.51]]) ring(M.budVine, y0, y1, Q.r0 + 0.014, (x, v) => [x * 20, v]); ring(M.mold, 1.45, 1.55, Q.r0 + 0.016, (x, v) => [v, x * 2 * Math.PI * Q.r0]); ring(M.starStrip, 2.575, 2.74, Q.r0 + 0.012, (x, v) => [x * 52, v]);
+  B.add(M.footYellow, lathe([[Q.r0, 2.51], [Q.r0 + 0.02, 2.52], [Q.r0 + 0.026, 2.5425], [Q.r0 + 0.02, 2.565], [Q.r0, 2.575]], 56));
   // the muqarnas, the check band under the balcony
   const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; rings(B, M.muq, y);
   const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setX(i, cu.getX(i) * 18); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));

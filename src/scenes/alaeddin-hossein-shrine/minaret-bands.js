@@ -1,12 +1,8 @@
-// The lower band round each minaret. The east one: sura al-Qadr (97) on bl18 at 3280 px, laid flat round the shaft: two levels with a white line between them, from «أنزلناه» to «الملائكة». The legible words take
-// 1.86 degrees a letter, so the sura with its basmala fills 248 degrees; what stands in the rest, behind, is on no photo and is left as plain scrolls. The vine and bud strips over and under the bands.
-// (The upper bands, sura al-Zalzala, are drawings of the script library: minarets.js.)
+// The vine strips over and under the upper bands of the minarets, and a plain band of scrolls (the hall's long wall). The writing itself: minarets.js; the foot: minaret-foot.js, minaret-tiles.js.
 import { arab } from '../../lib/shrine/ornament.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { Bag } from './kit.js';
 import { canvas, tex } from './sheets.js';
-import * as LETTERS from './letters/bands.js';
-import { draw } from '../../lib/script/ink.js';
 import { shared } from './context.js';
 
 export const meta = {
@@ -14,8 +10,6 @@ export const meta = {
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 7.9, d: 0, h: 0.98 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#inscriptions', 'reference photos c2015-minaret, bl18 (SOURCES.md)'], budget: { tris: 0, textures: 3 },
 };
-// level: 0 below, 1 above, a digit a word; at: the word (its number) that stands `deg` degrees from the way the camera looked; pitch: degrees a letter
-const Q = { from: 95, to: -153, h: 0.73, turn: 70.9 };   // turn: the way the camera of bl18 looked, from the front (by the lozenges over the band)
 const scrolls = (g, W, h, ground, line2, cols, rep) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, W / h, 1), { ground, line: line2, cols, rep, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0); };
 // the hair joints of the tiles the band is laid in, about 0.2 m each way, and their slight difference in tone (c2015-minaret, enlarged)
 function joints(g, W, h, n, m) { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = ((i * 7 + j * 5) % 11) / 11 - 0.5; g.fillStyle = v < 0 ? `rgba(8,6,20,${-v * 0.16})` : `rgba(255,248,230,${v * 0.05})`; g.fillRect(i * W / n, j * h / m, W / n, h / m); } g.fillStyle = 'rgba(12,8,24,0.4)'; for (let i = 0; i < n; i++) g.fillRect(i * W / n, 0, 1.6, h); for (let j = 1; j < m; j++) g.fillRect(0, j * h / m, W, 1.4); }
@@ -30,18 +24,6 @@ export function vineSheet(k = 1) {
   for (const [u, v] of [[0.45, 0.3], [0.95, 0.7]]) { g.strokeStyle = '#6a4a2a'; g.lineWidth = h * 0.016; for (const e of [-1, 0, 1]) { g.beginPath(); g.moveTo(X(u - 0.12 + e), Y(wave(u - 0.12))); g.quadraticCurveTo(X(u - 0.08 + e), Y(v), X(u + e), Y(v)); g.stroke(); } at(u, v, Math.PI / 4, 0.15, () => { g.fillStyle = '#dcc04a'; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.arc(0.5, 0.5, 0.62, 0, 7); g.fill(); } g.fillStyle = '#5a2a1a'; g.fillRect(-0.36, -0.36, 0.72, 0.72); }); }
   return tex(c, true);
 }
-export function qadrSheet(k = 1) {
-  const W = Math.round(4096 * k), h = Math.round(382 * k), [c, g] = canvas(W, h), ink = '#ebe8dd', ground = '#1a1a3c', a = h * 0.032, x = (d) => (d + 180) / 360 * W;
-  g.fillStyle = ground; g.fillRect(0, 0, W, h); { const x1 = (Q.to + 360 - Q.from) / 360 * W, P = tilePainter({ W: Math.round(x1), H: h, w: x1 / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, x1 / h, 1), { ground, line: '#39436f', cols: ['#4a5a8c', '#39436f', '#4a5a8c'], rep: 0.4, weight: 0.8, grid: false }); for (const e of [0, -W]) g.drawImage(P.cv, x(Q.from) + e, 0); }
-  g.fillStyle = ink; for (const q of [0, a + 0.49 * (h - 2 * a) - a * 0.5, h - a]) g.fillRect(0, q, W, a);   // the white line between the levels runs through the uprights, as on bl18
-  const w = (Q.from - Q.to) / 360 * W; draw(g, LETTERS, 'qadr', x(Q.to), a, w, h - 2 * a, { ink, signs: ink }); joints(g, W, h, 40, 3); const t = wrapped(c); t.offset.x -= Q.turn / 360; return t;
-}
-// the narrow strip over the lower band: small white flowers on navy between white lines (bl18), two to a sheet, 28 sheets round
-export function budSheet(k = 1) {
-  const W = Math.round(128 * k), h = Math.round(68 * k), [c, g] = canvas(W, h); g.fillStyle = '#1f2250'; g.fillRect(0, 0, W, h); g.fillStyle = '#ebe8dd'; for (const y of [0, h * 0.92]) g.fillRect(0, y, W, h * 0.08);
-  for (const [x, s] of [[0.25, 1], [0.75, 0.66]]) { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, r = h * 0.12 * s; g.beginPath(); g.arc(x * W + Math.cos(a) * r, h / 2 + Math.sin(a) * r, r * 0.8, 0, 7); g.fill(); } } g.fillStyle = '#1f2250'; g.beginPath(); g.arc(0.25 * W, h / 2, h * 0.045, 0, 7); g.fill();
-  g.fillStyle = '#4f7fa8'; for (const x of [0, 0.5, 1]) { g.beginPath(); g.arc(x * W, h / 2, h * 0.05, 0, 7); g.fill(); } return tex(c, true);
-}
-// the west minaret's lower band, whose words are not read
+// a band of scrolls without words
 export function plainBand(k = 1) { const W = Math.round(2048 * k), h = Math.round(192 * k), [c, g] = canvas(W, h); scrolls(g, W, h, '#1a1a3c', '#8d93b0', ['#a9b0c8', '#8d93b0', '#6a78a8'], 0.5); g.fillStyle = '#ebe8dd'; for (const y of [0.002, 0.97]) g.fillRect(0, h * y, W, h * 0.026); return tex(c, true); }
 export function build(ctx) { shared(ctx); return new Bag('minaret-bands').group(false); }

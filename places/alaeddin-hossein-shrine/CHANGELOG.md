@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 13, sixth step: the minarets' feet, their two suras drawn after the original
+- **Asked for by the owner:** every text anew. **Reviewed by:** three blind readings (`reviews/2026-12-24-pass13-read-back-feet.md`); the session's own look beside dh-west-above, v-e73jxx9-26.7, dh-front-day, bl18, bl07, day, night, phone. `check-texts` clean.
+- **West minaret, lower band: sura al-Sharh (94)** instead of plain scrolls; **east minaret: sura al-Qadr (97)** instead of a font's letters. Each was read off a sheet made of seven and five pictures and film stills, every one solved as a camera beside the same round shaft,
+  unrolled and laid over the others. Nearly every word of both is seen now; what is ours is named in NOTES.md. The maker's signature is left out.
+- **The shaft's tiles as they are:** twelve lozenges round, not fourteen, with their own flowers, vines and rust knots, after a film taken at arm's length; strip of white stars, yellow roll and vine drawn anew. The strips turn upward where a wall is met.
+- **Sizes put right:** writing 0.61 m high (was 0.78), stone foot 1.45 m with its moulding, narrower than before.
+- **Method:** letters noted by eye on the common sheet, led along its ink by machine; small signs followed round their edges. About 65 minutes for 10.6 m of interlaced thuluth, sheets included.
+- **Left:** the east wall should stand 0.4 to 0.6 m farther out (NOTES.md); the last words of the east band behind a board.
+
 ## 2026-12-24: pass 13, fifth step: the east minaret's own sura, words in the tent, the hall's own carpets
 - **Asked for by the owner:** every text anew, and the tent. **Reviewed by:** the orchestrator's points on the tent and carpets; two blind readings (`reviews/2026-12-24-pass13-read-back-shields.md`); the session's own look beside dh-tent-1, -2, -3, os0476, int2015-2, day, night, phone.
 - **East minaret, upper band:** sura 99 in its own layout, drawn after its own photos in the script library, in place of the west one's words turned. How far each band is turned was solved from two cameras each: east 50, west 14 degrees (was 57 and 11).
