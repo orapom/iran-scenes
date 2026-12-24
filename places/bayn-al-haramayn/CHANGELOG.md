@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. It followed the real sun already; now the shadows are drawn anew only when it has turned half a degree, and nothing jumps as the moon takes over.
+- Opens at 08:30, as before.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: the outside, second pass
 - **Added:** the face of Bab al-Shuhada (piers of medallion strips with hollow niches, field set back, deep stalactite half-vault, glass, ochre band, name band «باب الشهداء», light canopy before it, a view through the hall when the passage is not drawn); recesses of the front with stone surrounds, slanting tiled cheeks, rosette panels and stalactite heads; pierced doors, a stair, blank boards and blue lockers that make the bays differ; «يا حسين» on the red flag, both faces; mast numbers where a photo shows them.
 - **Changed:** gold domes laid in level courses of plates, each its own tone, the Husayn dome's top darker; palms with upright young and hanging straw-coloured old fronds, uneven crowns and heights; ribs as rows of light points, green light on leaves and marble; the parapet's flower band finer; eight masts a side, not nine; phone view closer and lower.

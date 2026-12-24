@@ -29,6 +29,7 @@ import * as birds from './bayn-al-haramayn/birds.js';
 import * as roofWell from './bayn-al-haramayn/husayn-inside/roof-well.js';
 import { inside } from './bayn-al-haramayn/husayn-inside/index.js';
 import { FLY, barriers } from './bayn-al-haramayn/barriers.js';
+import { sunLight } from '../lib/sun-light.js';
 
 // a phone held upright: a wider lens, but close on the gate, both minarets and the dome, which fill its width; looking level, so that the sky takes a third
 const TALL = { look: [-174, -1, 39], fov: 33 };
@@ -46,10 +47,9 @@ function build(ctx) {
 
   // the sun (or moon); its shadows are drawn again only when it moves
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(-10, 0, 0), last = new Vector3();
-  sun.target.position.copy(mid); sun.position.set(-0.35, 0.7, 0.6).normalize().multiplyScalar(500).add(mid); sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(Math.min(innerWidth, innerHeight) < 600 ? 2048 : 4096); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.25;
-  Object.assign(sun.shadow.camera, { left: -290, right: 290, top: 290, bottom: -290, near: 10, far: 1600 });
+  const sun = new DirectionalLight(0xffffff, 3);
+  sun.shadow.mapSize.setScalar(Math.min(innerWidth, innerHeight) < 600 ? 2048 : 4096); sun.shadow.normalBias = 0.25;
+  const light = sunLight(ctx, sun, { north: 0, box: [[-275, -2, -215], [255, 45, 215]], dir: new Vector3(-0.35, 0.7, 0.6), bias: 0.8 });   // (src/lib/sun-light.js)
   scene.add(sun, sun.target);
 
   const tall = innerWidth / innerHeight < 0.8, pos = new Vector3(...VIEW.pos), look = new Vector3(...(tall ? TALL.look : VIEW.look)), WARM = new Color('#fff0da'), MOON = new Color('#8ea6d6'), haze = new Color(), HAZE = new Color('#d9d2c2'), DARK = new Color('#11141d');
@@ -58,19 +58,18 @@ function build(ctx) {
   if (DEBUG) window.__bh = { scene, P, IN, sun, info: renderer.info, view: (v) => { own = v; } };
   return {
     camera: { pos, look, get fov() { return camera.aspect < 0.8 ? TALL.fov / 1.3 : VIEW.fov; } },      // (the engine widens a phone's by 1.3)
-    sky: { heading: (Math.atan2(look.x - pos.x, pos.z - look.z) * 180 / Math.PI + 360) % 360, light: sun, bortle: 5, exact: true },
+    sky: { heading: (Math.atan2(look.x - pos.x, pos.z - look.z) * 180 / Math.PI + 360) % 360, bortle: 5, exact: true },
     flock: { yMin: 60, yMax: 90, zMin: -160, zMax: -60 },
     update(t, dt, cam) {      // cam: the visitor's own while exploring
       if (own) { cam.position.set(own[0], own[1], own[2]); cam.lookAt(own[3], own[4], own[5]); if (own[6] && cam.fov !== own[6]) { cam.fov = own[6]; cam.updateProjectionMatrix(); } }
-      if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
       if (frames++ > 2) IN.run(5); const s = IN.update(t, dt, cam); for (const o of P.husaynFront.userData.doors) o(s.open); for (const p of outside) p.visible = s.out; P.roofWell.visible = (s.court && !s.hush) || cam.position.y > 9;
       for (const p of parts) if (p.visible) p.userData.update?.(t, dt, cam);
     },
     applyColors(col, night, sky) {
       const lamps = sky ? lampsOn(sky) : night; C.setNight(lamps); P.husaynFront.userData.setNight(lamps); plates.setNight(lamps); for (const p of parts) p.userData.applyColors?.(col, night, lamps); IN.applyColors(col, night, lamps);
       scene.fog.color.copy(haze.copy(col.sky3).lerp(HAZE, 0.4 * (1 - night)).lerp(DARK, 0.6 * night));
-      sun.color.copy(WARM).lerp(MOON, night); sun.intensity = MathUtils.lerp(3.2, 0.2, night);
-      lights.hemi.color.copy(SKY).lerp(SKY_N, night); lights.hemi.groundColor.copy(GND).lerp(GND_N, night); lights.hemi.intensity = MathUtils.lerp(2.7, 0.4, night); lights.back.intensity = 0; lights.key.intensity = 0;
+      sun.color.copy(WARM).lerp(MOON, night); light.follow(sky, night); sun.intensity = MathUtils.lerp(3.2, 0.2, night) * light.k;
+      lights.hemi.color.copy(SKY).lerp(SKY_N, night); lights.hemi.groundColor.copy(GND).lerp(GND_N, night); lights.hemi.intensity = MathUtils.lerp(2.7, 0.4, night) * light.open; lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {
       bounds: FLY, ground: () => (outside.concat(P.roofWell).forEach((p) => { p.visible = true; }), [...P.ground.userData.floors, ...(P.massing.userData.floors || []), ...P.shell.children.filter((m) => /-(wall|court-roof)$/.test(m.name)), P.dome, P.minaret, ...P.roofWell.userData.floors]),      // the shrines count as ground, so one flies over them
