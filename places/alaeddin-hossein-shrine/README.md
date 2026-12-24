@@ -33,7 +33,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
-| tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js` | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
+| tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js`, `tomb-corner.js` (half-arches beside the zarih), `tomb-shade.js` (light by place) | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
@@ -44,7 +44,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | south hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
-| seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
+| seminary, library, museum | `seminary.js`, `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
 | iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; true tiers of folded cells down to the back arch (pass 11) |
@@ -91,6 +91,9 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
+
+- **A whole hall is missing:** the mirrored hall with flat painted ceilings on square piers (dh-hall-two, dh-pierhall-*). It opens to the tomb by an arch about 4 m wide, but the pictures do not settle on which side, and they do not fit this plan. **Question for the owner:** standing in the tomb with the face to the zarih, on which side does one go into it?
+- **Seminary's wall to the court:** the photo of September 2026 has two blind bays between the glazed doors and the doorway and four beyond; here three and two, for the museum (its place a guess) is in the way.
 - **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Which shop stands where on the far side of Astaneh street is ours too, and the shelves behind the east shoe store. Taps and shoe racks outside: on no picture, not built.
 - **Writing:** the words are the originals', read and checked; **the hand is not yet the original's**: a font's letters at the original's places, too small, stiff and far apart. They are to be drawn anew after the photos (NOTES.md, "Best photos of the texts"). What no photo lets one read is a plain band.
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.
@@ -116,6 +119,8 @@ mosque 9.7 / 5.7, library 7.1 / 4.7, seminary 11.8 / 8.3, upper gallery 13.0 / 5
 
 Pass 12, 23 Dec 2026, 22:35 to 22:58, load 6-9, 2560x1600, 60 frames, chip's least milliseconds: opening view by day 5.5, by night 5.9, phone 4.3; square 7.0, before the great iwan 7.4, front from near 6.2, its band at 5 m 5.4, mirrored hall 7.0,
 tomb looking up 6.3, east court 5.3; start-up 1.6 to 2.0 s. Over the aim of 6 ms: square, iwan, mirrored hall.
+
+Pass 15, 24 Dec 2026, 11:45, a busy machine (load 9 to 24, so only the chip's least counts), 2560x1600: opening view by day 5.6, by night 6.9, phone 4.9 and 4.7, tomb 6.1, great hall 6.9, north hall 3.9, mosque 6.0, library 5.7, seminary 8.9, roof 5.5. Against pass 14 measured calm: day 5.4, night 5.8, tomb 5.6, great hall 6.0, seminary 8.3. To be measured calm.
 
 Pass 11, 23 Dec 2026, 20:52, load 8-13, 2560x1600, 60 frames, chip's least / middle milliseconds: opening view by day 5.5 / 7.2, by night 5.9 / 7.0; the front from near (its bands) 4.6 / 4.7; porch 5.0 / 5.2; west portico 5.4 / 6.2; upper gallery 5.1 / 6.9; north hall 2.9 / 3.0; mosque 5.7 / 5.9; shops by day 4.5, by night 4.6. The whole frame 7 to 13 ms in the rooms and about 20 ms in the opening view in this run (other work ran on the machine), start-up 1.8 to 2.2 s: both aims are not met.
 
