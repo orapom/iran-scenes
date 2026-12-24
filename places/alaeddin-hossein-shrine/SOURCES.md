@@ -266,6 +266,8 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | v-e73jxx9-26.7.jpg | https://www.aparat.com/v/e73jxx9 | unknown (frame of the film at 26.7 s) | unknown, look only | west minaret's foot at arm's length: end of the lower band («فانصب وإلى ربك فارغب صدق الله العلي العظيم»), the shaft's cut tiles, strips and brick, about 1000 px a metre | 2026-12-24 |
 | v-N71oR-308.6.png | https://www.aparat.com/v/N71oR | unknown (mean of 12 frames, 308.4 to 308.9 s) | unknown, look only | west minaret's lower band from «صدرك» to «ورفعنا»; the year 1367 in its foot | 2026-12-24 |
 | v-N71oR-37.8.png | https://www.aparat.com/v/N71oR | unknown (mean of 20 frames each, 33.4 to 38.2 s) | unknown, look only | the same band from «ظهرك» to «إن مع العسر» | 2026-12-24 |
+| dh-front-funeral.jpg | https://alaeddinhosein.ir/ (its media library, no. 2099 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2026/03/IMG_8479.jpg | the shrine's own site, look only | front whole by day, 5472 px: the names of the right half and the long panels | 2026-12-24 |
+| dh-front-side.jpg | https://alaeddinhosein.ir/ (its media library, no. 2095 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2026/03/IMG_8576.jpg | the shrine's own site, look only | front and west wing by day, 5472 px: the verse on the canopy's board with all its signs | 2026-12-24 |
 
 ## Other sources
 | Source | URL | What it gave |

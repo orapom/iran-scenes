@@ -198,6 +198,13 @@ the ground agrees with OpenStreetMap to about 0.5 m; tops lean to the west-south
 | 80 | Old domed building | x 89..120, z 3..22: a low block with at least five small domes, each with an eye in the top like a bath's, and a sheet-metal dome 6 m across; name and use not known | B | satellite |
 | 81 | Things beside the walls | ground north of the halls: sandy, containers, scaffold; west wall: a lean-to of blue sheet 44 m long | B | satellite |
 
+## Names on the piers, second reading
+24 Dec 2026: dh-front-day, dh-front-funeral, c2017-1 and c2018 were solved onto one wall and laid over each other, medallion by medallion (cells of 0.62 x 0.78 m, `refs/flat/pier-cells`). On them the strokes of nearly all 42 names stand clear, also of those that were not read before.
+- **Drawn from them and shown:** «حسين», «حسن», «علي» (read back blind, each sure). The nine names drawn earlier are a tenth smaller now, so that a margin of ground stays round them as on the wall.
+- **Read there by a second worker, not drawn yet:** «يا سامع الدعاء» (right outer strip, second), «يا معين من استعانه» and «يا ناصر من استنصره» (long panels over the inner bays; the second C).
+- **Drawn, not passed:** «يا قديم السناء», «يا كثير الوفاء», «يا ستار العيوب»: a blind reader could not read them; they keep the shared hand.
+- Small signs of blessing stand beside «الله», «محمد», «علي», «فاطمة», «حسن», «حسين»: seen, not legible; beside the three new ones they are drawn as their shapes stand, no words claimed.
+
 ## Minaret, lower band
 How both were read (24 Dec 2026). A band round a shaft shows at most half of itself on one picture. Every picture was solved as a camera beside one and the same cylinder (its two white lines, its own two edges), unrolled, and laid over
 the others by comparing patches; where two overlap they agree within 2 to 4 thousandths of the band's height.

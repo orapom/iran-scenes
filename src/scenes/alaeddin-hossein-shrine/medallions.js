@@ -1,6 +1,6 @@
 // The names in the six pier strips of the front, seven to a strip, tall and low by turns: thick white letters stacked on a small dark field with a stepped edge, green or navy,
 // violet in the outer strips. The words are those read on the photo (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family). Drawn after the original
-// (c2017-1 and c2018 laid over each other: letters/names-fuse.py, names-notes.txt, names-draw.py, names/*.draw) are the nine in MID, each stroke named by its letter and the final drawing read back without a fault; the others keep the letters of src/lib/script until their drawing has been
+// (c2017-1 and c2018 laid over each other: letters/names-fuse.py, names-notes.txt, names-draw.py, names/*.draw) are the nine in MID (drawn a tenth smaller than the first time: on dh-front-day a margin of ground stays all round) and, after four pictures of the wall laid over each other, the three of letters/pier.js (pier-notes.txt, pier-draw.py), each stroke named by its letter and the final drawing read back without a fault; the others keep the letters of src/lib/script until their drawing has been
 // read back without a fault; six that are not legible stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { khatai } from './khatai.js';
@@ -8,6 +8,7 @@ import { canvas, tex } from './sheets.js';
 import { Bag, face } from './kit.js';
 import * as LETTERS from './letters/names-lines.js';
 import * as DRAWN from './letters/drawn-names.js';
+import * as PIER from './letters/pier.js';
 import { draw } from '../../lib/script/ink.js';
 import { FRONT } from './plan.js';
 import { NAME_Y } from './tile-fields.js';
@@ -42,7 +43,8 @@ export function medallionSheet(k = 1) {
     F.moveTo(...at(0, 1, 1, 1)); for (const [sx, sy, back] of [[1, 1, 0], [1, -1, 1], [-1, -1, 0], [-1, 1, 1]]) { const L = back ? [...Q].reverse() : Q; for (let i = 1; i < L.length; i++) { const c = back ? L[i - 1] : L[i], e = L[i], p = e.length > 2 ? e.slice(2) : e; F.quadraticCurveTo(...at(c[0], c[1], sx, sy), ...at(p[0], p[1], sx, sy)); } } F.closePath(); g.fillStyle = col; g.fill(F); g.strokeStyle = '#94822c'; g.lineWidth = s * 0.018; g.lineJoin = 'round'; g.stroke(F);
     if (!n) { const P = tilePainter({ W: s, H: s, w: 1, h: 1, seed: i }); khatai(P, P.rect(0, 0, 1, 1), { ground: col, stem: '#d9d8c8', leaves: ['#d9d8c8', '#9fb0a8'], flowers: [['#e6e2d0', col, '#c9a04a']], rad: [0.05, 0.13], f: 0.028, w: 0.016, gap: 0.12, seed: 30 + i, sym: 'xy', grid: false, pts: Array.from({ length: 60 }, (_, j) => { const t = j / 60 * Math.PI * 2, C = Math.cos(t), S = Math.sin(t), q = Math.pow(Math.pow(Math.abs(C), 1.7) + Math.pow(Math.abs(S), 1.7), -1 / 1.7) * 0.36; return [0.5 + C * q, 0.5 + S * q]; }) }); g.drawImage(P.cv, cx - s / 2, cy - s / 2); return; }   // not read: fine scrolls, each its own
     const sx = s / 2 / half[0], sy = s / 2 / half[1];
-    if (MID[n]) { const l = DRAWN.LINES[n], q = 0.94; g.save(); g.clip(F); g.translate(cx - MID[n][0] * sx * q, cy - MID[n][1] * sy * q); g.scale(sx * q, sy * q); draw(g, DRAWN, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.004] }); g.restore(); return; }
+    if (PIER.LINES[n]) { const l = PIER.LINES[n], q = 0.92; g.save(); g.translate(cx - 0.31 * sx * q, cy - 0.39 * sy * q); g.scale(sx * q, sy * q); draw(g, PIER, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.003] }); g.restore(); return; }   // drawn in the wall's own metres, the medallion's middle in the cell's
+    if (MID[n]) { const l = DRAWN.LINES[n], q = 0.84; g.save(); g.clip(F); g.translate(cx - MID[n][0] * sx * q, cy - MID[n][1] * sy * q); g.scale(sx * q, sy * q); draw(g, DRAWN, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.004] }); g.restore(); return; }
     const l = LETTERS.LINES[n]; g.save(); g.translate(cx - l.w / 2 * sx, cy - l.h / 2 * sy); g.scale(sx, sy); draw(g, LETTERS, n, 0, 0, l.w, l.h, { ink, edge: [col, 0.005] }); g.restore(); });
   return tex(c, false);
 }

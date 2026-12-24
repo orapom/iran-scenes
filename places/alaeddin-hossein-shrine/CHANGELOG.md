@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 13, seventh step: three names after the original, the canopy's verse whole
+- **Asked for by the owner:** every text anew; the order is the list of all writing made beside us (157 rows). **Reviewed by:** a blind reading (`reviews/2026-12-24-pass13-read-back-piers.md`); the session's own look, day, night, phone.
+- **Canopy over the way in, 17:80:** every sign below the line was cut off by the board's edge. The verse stands in the middle of its strip now, as on dh-front-side, with all its signs.
+- **«حسين», «حسن», «علي» on the piers** drawn stroke by stroke after four pictures laid over each other; the nine names drawn before made a tenth smaller, with a margin of ground.
+- **Prepared:** such sheets for all 42 names (NOTES.md, "Names on the piers, second reading").
+- **Left, in the order of that list:** the other names and long panels of the front; both faces' long bands (76 east, 62 west); side iwans (85); three panels of 37:180-182 with «بسمه تعالى»; the great hall's 87 and 82, its verses over the bays; zarih's bands, gold verses, framed prayer; frame at the great iwan's door;
+  six more shields. The hall of mirrored piers between tomb and great hall. The east wall 0.4 to 0.6 m farther out.
+
 ## 2026-12-24: pass 13, sixth step: the minarets' feet, their two suras drawn after the original
 - **Asked for by the owner:** every text anew. **Reviewed by:** three blind readings (`reviews/2026-12-24-pass13-read-back-feet.md`); the session's own look beside dh-west-above, v-e73jxx9-26.7, dh-front-day, bl18, bl07, day, night, phone. `check-texts` clean.
 - **West minaret, lower band: sura al-Sharh (94)** instead of plain scrolls; **east minaret: sura al-Qadr (97)** instead of a font's letters. Each was read off a sheet made of seven and five pictures and film stills, every one solved as a camera beside the same round shaft,
