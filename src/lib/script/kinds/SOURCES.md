@@ -8,3 +8,5 @@ Looked at and measured only; no photo is shipped. Sizes in metres are reckoned (
 | stucco.draw | https://commons.wikimedia.org/wiki/File:Stucco_with_Kufic_Inscription_-_NIshapur_-_Razavi_Khorasan_Province_-_10th_century_AD_-_National_Museum_of_Iran_-_Inv._number_9951_(2).jpg | CC BY-SA 3.0 | Stucco roundel, Nishapur, 10th century; the museum's label gives the reading «الله» | 2026-12-23 |
 | cyrus.draw | https://commons.wikimedia.org/wiki/File:I_am_Cyrus,_Achaemenid_King_-_Pasargadae.JPG | CC BY-SA 3.0 | The short inscription in three languages, Pasargadae; drawn: line 1 of the Old Persian, a-d-m : ku-u-ru-u-š : x-š-a-y | 2026-12-23 |
 | bannai-pack.js | see `../demo/texts.mjs`, `bannai-allah` | | square Kufic, read cell by cell | 2026-12-23 |
+
+Middle Persian, `cut-pack.js` (`parsik`): the votive column of Bishapur, AD 266, the middle of lines 1 to 4; photo c51 of `places/bishapur/SOURCES.md`, strokes `parsik-strokes.js` (read anew over the photo, lines levelled), reading in `places/bishapur/NOTES.md`. Not compared with an edition letter by letter.

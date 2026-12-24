@@ -12,6 +12,7 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
 | Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
+| **Middle Persian, Parthian, Greek cut in stone**: strokes noted over the photo, no font | the way is ready, the look scores 5 of 10 | `bake/strokes.py`, `kinds/cut-pack.js` | the original itself; how each stroke is cut is ours |
 | Square Kufic (banna'i) | ready | `bannai.js`, `bake/cells.py` | the brick grid itself, read off the photo cell by cell |
 
 No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row rather than calling a naskh muhaqqaq.
@@ -32,7 +33,8 @@ band.position.set(0, 9.4, 3.02); scene.add(band);                      // it fac
 
 A ground like old glaze (`tile`, `painted`): `deep: { soft: 0.0026, sink: 1, tones: ['#0f0c18', '#1b1338'], share: 0.92 }`: the layers under the letters are soft at their edge (metres) and come and go, the ground itself
 wanders between two tones. +0.2 ms for a band at 3 m, +0.6 where one fills a picture of 2560 x 1600 (machine busy, so only the difference counts). `NUR` of `drawn.js` has it (blind judge, ground alone beside the photo: 6, without it 3.5).
-On trial, not yet scored well enough for a scene: `worn` (metres, `carved` and `raised`: crumbled edges, sandy stone) and `deep.fade` (0 to 1, `painted`: paint rubbed off in streaks).
+On trial (5 of 10 beside the photo, aim 7.5: compare with what your scene has before changing over): `worn` (metres, `carved` and `raised`: 0.0009 a weathered inscription): crumbled edges, a rounded groove, pits and grain in the stone. With a `material` of your own only the edges and the groove; `grain: 1` adds the pits.
+Also on trial: `deep.fade` (0 to 1, `painted`: paint rubbed off in streaks).
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
 
@@ -91,7 +93,21 @@ writing counted:
 | square Kufic | brick, cell by cell | tile | not scored anew | `bake/cells.py` | |
 | thuluth | the two bands of `drawn.js` | tile | see the table above | strokes | |
 
-Not tried: Pahlavi, plaited Kufic. Reckon with outlines (`cut`) for both.
+Plaited Kufic was tried (Damghan, 1026) and is not published: 4 of 10, and no blind reader could confirm its words.
+
+**Cut in stone, from strokes** (Middle Persian, Parthian, Greek; the way was found for the votive column of Bishapur, 768 strokes in about 25 minutes):
+1. `strokes.py column photo.jpg flat.png --focal ... --left ... --right ...` unrolls a shaft; a flat stone is laid flat as usual.
+2. Note each stroke by eye on enlarged pictures (sharpened: the photo less its own blur), 2 to 8 points, in a strokes file (its form: head of `strokes.py`).
+3. `strokes.py snap` moves each onto the middle of its cut and writes how clearly the photo shows it.
+4. `strokes.py pack letters/cut.js column=column-strokes.js:-0.4:-0.05:0.4:1.0 --nib .0068 --worn .3` makes the packed file; faint strokes come out narrower and shallower. An intact state: `--worn 0`, and no `worn` in the call.
+```js
+inscription(ctx, { from: () => import('./letters/cut.js'), id: 'column', width: 0.8, height: 1.05, radius: 0.33, look: 'carved', depth: 0.0016, bevel: 0.0026, worn: 0.0009, shade: 0.2,
+  material: stone, ink: { color: '#cdb096', share: 0.75 } });      // with `worn` the ink is the dust in the cut: it tints the stone, deepest in the middle; radius: round the shaft
+```
+A cut about 6 mm broad is only some 2 mm deep: 4 to 6 mm looked black and hard beside the photo. A blind reading proves nothing here (our readers cannot read the photo either): compare sign by sign with the published edition, and say what is not checked.
+For Bishapur's column that is still owed: the editions (Ghirshman 1936, Back 1978) are not online; the page of the Sasanika project for it (ŠVŠ) has empty lines; a doctoral thesis on the script (Leiden 2024) names but does not print it. Checked so far: the numerals of lines 1 and 3.
+Scores beside the photo (24 Dec 2026, one strict judge a round, never told of earlier ones): the scene's strokes 5 for letters, 4 whole; read anew over the photo 6.5 for letters, whole 4.5, then 5. Still blamed: cuts too even and too crisp at the
+upper edge, stone too smooth and cloudy (the photo's is chipped and gritty in one direction), a few letters thinner than they are.
 
 **Quicker to draw: `bake/propose.py`** lays a photo flat, finds the ink by its colour, takes it apart and names the pieces after the known words, counting their dots; a numbered sheet shows it over the photo, and `name` puts right what is wrong.
 What it gave on 23 Dec 2026, honestly:
@@ -237,6 +253,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24, ninth version: writing cut in stone from strokes (`bake/strokes.py`, kind `parsik`); `worn` has a rounded groove and real pits instead of blotches. Older calls work as before.
 - 2026-12-24, eighth version: `far` (a first picture that ships with the scene, `bake/far.mjs`), `first` (bands of the opening view), `lit` (lamps along a band by night); the sharp band takes over by a cross-fade. A band with a stone `material` shows that stone
   until its letters come. Older calls work as before. (`../shrine/glaze.js`: walls of different size now share one shader.)
 - 2026-12-23, seventh version: both minarets read again on two averaged photos (99:7 and 99:8 of the east are now the original's), every fault of six blind readings mended; `bake/shaft.py`; the ground packed as strokes
