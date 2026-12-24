@@ -36,7 +36,7 @@
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 import { asked, watch, waiter } from './explore-wait.js';
-import { skyline, nearAt, shadersOf, heights, heightOf } from './explore-near.js';
+import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
 // Scenes that read the visitor's eye themselves as a frame is drawn, and compare it in update() with the set view the
@@ -54,6 +54,7 @@ export function withExplore(def, hook) {
     // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
     r.update = (t, dt, cam) => { if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
     r.exploring = () => (ctl.state !== 'on' ? 0 : ctl.moved ? 2 : 1);   // the sky (src/lib/sky.js): on foot the sun and the moon at their true places; 2: at once
+    r.resting = () => resting(ctx.renderer);   // (the engine leaves this picture out: the card is to come to the end of its work, explore-near.js)
     hook.ctl = ctl;
     return r;
   } };
@@ -95,7 +96,11 @@ export function explorer(ctx, cfg) {
     return r;
   };
   const old = (L) => !!L.G && L.G.ver !== undefined && L.G.ver !== L.ver;
-  const there = (L) => isReady(L) && (!!L.G || !L.late);   // (one that came while exploring counts once its grid is made, in slices: no stop)
+  // while one walks or flies (`moving`: within update()) a floor counts once its grid is there: the old one serves until then, the new one is made first of all,
+  // in slices, and nothing stops. A jump, stepping in and landing need theirs at once.
+  let moving = false, wanted = null;
+  const there = (L) => isReady(L) && (!!L.G || (!L.late && !moving));   // (one that came while exploring counts once its grid is made, in slices)
+  const want = (L) => { if (moving && !L.G && isReady(L)) wanted = L; };
   const first = () => (isReady(LV[0]) ? LV[0] : LV.find((l) => l.id === cfg.startLevel && isReady(l)) || LV.find(isReady) || LV[0]);
   const MANY = LV.length > 1;
   let G = null, cur = LV[0];
@@ -120,8 +125,8 @@ export function explorer(ctx, cfg) {
     const t0 = performance.now(), ver = L.ver;
     if (L.terrain) { L.box = null; L.G = { ver, terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
     let spent = 0, t1 = t0; const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
-    // (a floor that came late or changed, while one walks: the sizes of its shapes a few at a time, three.js keeps them)
-    if (!job.rush && (L.late || job.whole)) { const all = []; for (const o of groundOf(L)) o.traverse((m) => { if (m.geometry?.attributes?.position) all.push(m); }); for (const m of all) { if (m.isInstancedMesh ? !m.boundingBox : !m.geometry.boundingBox) (m.isInstancedMesh ? m : m.geometry).computeBoundingBox(); if (late(job)) { rest(); yield; on(); } } }
+    // (the sizes of its shapes a few at a time, three.js keeps them)
+    if (!job.rush) { const all = []; for (const o of groundOf(L)) o.traverse((m) => { if (m.geometry?.attributes?.position) all.push(m); }); for (const m of all) { if (m.isInstancedMesh ? !m.boundingBox : !m.geometry.boundingBox) (m.isInstancedMesh ? m : m.geometry).computeBoundingBox(); if (late(job)) { rest(); yield; on(); } } }
     const ground = groundOf(L); scene.updateMatrixWorld(true);
     const B = L.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
     let cell = L.cell ?? 0.125;
@@ -167,15 +172,13 @@ export function explorer(ctx, cfg) {
         n = performance.now() - t2 < 2 ? Math.min(256, n * 2) : Math.max(1, n >> 1);
         if (late(job)) { rest(); yield; on(); }
       }
-      let read = false; if (!job.rush) renderer.readRenderTargetPixelsAsync(rt, 0, 0, nx, nz, px).then(() => { read = true; }, () => { read = null; });
-      while (!read) { if (job.rush || read === null) { renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, px); break; } rest(); yield; on(); }
+      for (const _ of readBack(renderer, rt, nx, nz, px, () => job.rush)) { rest(); yield; on(); }
     } finally { rt.dispose(); }
     // screen right is +gx, screen up is -gz: image row 0 (the bottom) is the largest gz
-    const H = new Float32Array(N).fill(NaN);
+    const H = new Float32Array(N);
     for (let jr = 0; jr < nz; jr++) {
       const j = nz - 1 - jr; for (let i = 0; i < nx; i++) {
-        const s = (jr * nx + i) * 4; if (px[s + 3] < 128) continue;
-        H[j * nx + i] = heightOf(px, s, y0, y1);
+        const s = (jr * nx + i) * 4; H[j * nx + i] = px[s + 3] < 128 ? NaN : heightOf(px, s, y0, y1);
       }
       if (late(job)) { rest(); yield; on(); }
     }
@@ -209,8 +212,8 @@ export function explorer(ctx, cfg) {
   function* solidSteps(L, G, job, { sig, all } = solidsNow(L)) {
     let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
     if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
-    const { nx, nz, cell, gx0, gz0, H0 } = G, H = H0.slice(), blk = G.blk.slice(), inv = 1 / cell;
-    for (let k = 0; k < blk.length; k++) if (blk[k] === 1) blk[k] = 0;
+    const { nx, nz, cell, gx0, gz0, H0 } = G, H = new Float32Array(H0.length), blk = new Uint8Array(H0.length), inv = 1 / cell;
+    for (let k = 0; k < blk.length; k += 1 << 15) { const e = k + (1 << 15); H.set(H0.subarray(k, e), k); for (let q = k, l = Math.min(e, blk.length); q < l; q++) if (G.blk[q] > 1) blk[q] = G.blk[q]; if (late(job)) { rest(); yield; on(); } }
     const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
     const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
     const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
@@ -238,6 +241,8 @@ export function explorer(ctx, cfg) {
       const gi = (x * C - z * S - gx0) * inv, gj = (x * S + z * C - gz0) * inv, rr = r * inv;
       for (let j = Math.floor(gj - rr); j <= Math.ceil(gj + rr); j++) for (let i = Math.floor(gi - rr); i <= Math.ceil(gi + rr); i++) if (Math.hypot(i + 0.5 - gi, j + 0.5 - gj) <= rr + 0.5) mark(i, j);
     }
+    const some = []; for (let i = 0, n = H.length, d = Math.max(1, Math.floor(n / 20000)); i < n; i += d) { if (Number.isFinite(H[i])) some.push(H[i]); if ((i & 1023) < d && late(job)) { rest(); yield; on(); } }
+    G.low = lowPart(some);   // (for lowest(), while it is at hand)
     rest(); G.readMs = spent; G.H = H; G.blk = blk; G.sig = sig; G.tris = tris; G.checked = performance.now();
   }
 
@@ -249,8 +254,19 @@ export function explorer(ctx, cfg) {
   // a floor without its grid that one would stand on, or soon will: near (x, z) and not over y
   // (from the set view not a floor of which the scene now hides something it lists, as not seen from there: that one waits until one gets to it)
   const hidden = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.parent?.isLOD) return true; return false; };
-  const partly = (l) => state === 'off' && [l.ground, typeof l.solids === 'function' && plain(l) ? l.solids() : l.solids].some((q) => Array.isArray(q) && q.some((o) => o && hidden(o)));
+  const veiled = (l) => [l.ground, typeof l.solids === 'function' && plain(l) ? l.solids() : l.solids].some((q) => Array.isArray(q) && q.some((o) => o && hidden(o)));
+  const partly = (l) => state === 'off' && veiled(l);
   const unmade = (x, z, y, ask, far = 0) => LV.find((l) => !l.G && isReady(l) && (l === first() || (first().G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
+  // while exploring: the nearest floor without its grid within `far` metres, not over one's head (one of which the scene still hides something waits until one is there)
+  function coming(far) {
+    let best = null, bd = far; if (!first().G) return first();
+    for (const l of LV) {
+      if (l.G || !isReady(l)) continue; near(l, pos.x, pos.z, 0, 0); let x0, x1, z0, z1;   // (near() sees to its box)
+      if (l.box) { const { min, max } = l.box; if (min.y >= pos.y + 6 || max.x < min.x) continue; x0 = min.x; x1 = max.x; z0 = min.z; z1 = max.z; } else { const X = l.bounds.map((p) => p[0]), Z = l.bounds.map((p) => p[1]); x0 = Math.min(...X); x1 = Math.max(...X); z0 = Math.min(...Z); z1 = Math.max(...Z); }
+      const d = Math.hypot(Math.max(x0 - pos.x, 0, pos.x - x1), Math.max(z0 - pos.z, 0, pos.z - z1)); if (d <= bd && (d < 1 || !veiled(l))) { bd = d; best = l; }
+    }
+    return best;
+  }
   let idleT = 0, looked = 0;
   function ahead(dt) {
     if (!AHEAD || (idleT += dt) < 3) return;
@@ -334,7 +350,7 @@ export function explorer(ctx, cfg) {
   function levelBelow(x, z, y) {
     let best = null, bh = -Infinity, low = null, lh = Infinity;
     for (const L of LV) {
-      if (!there(L) || (L !== LV[0] && !near(L, x, z, -Infinity, y + 1))) continue;
+      if (L !== LV[0] && !near(L, x, z, -Infinity, y + 1)) continue; if (!there(L)) { want(L); continue; }
       const h = on(L, () => hAt(x, z)); if (Number.isNaN(h)) continue;
       if (h <= y + 0.6 && h > bh) { bh = h; best = L; } if (h < lh) { lh = h; low = L; }
     }
@@ -389,14 +405,13 @@ export function explorer(ctx, cfg) {
   }
   // where one may fly: the box round all bounds and a bit more; and the lowest ground (all but the lowest 0.5 % of it: pits, skirts)
   const AIR = () => { if (!air) { const P = LV.flatMap((l) => l.bounds), xs = P.map((p) => p[0]), zs = P.map((p) => p[1]), B = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], m = Math.max(25, 0.1 * Math.max(B[2] - B[0], B[3] - B[1])); air = [B[0] - m, B[1] - m, B[2] + m, B[3] + m]; } return air; };
+  const lowPart = (h) => (h.length ? h.sort((p, q) => p - q)[Math.floor(h.length * 0.005)] : Infinity);
   function lowest() {
     const key = LV.map((l) => (l.G ? `${l.G.sig ?? 1}/${l.G.ver}` : 0)).join(); if (key === lowOf) return low;
     lowOf = key; low = Infinity; const B = AIR();
     for (const L of LV) {
-      if (!L.G) continue; const h = [];
-      if (L.G.terrain) for (let a = 0; a <= 60; a++) for (let b = 0; b <= 60; b++) { const y = L.G.terrain.height(B[0] + (B[2] - B[0]) * a / 60, B[1] + (B[3] - B[1]) * b / 60); if (Number.isFinite(y)) h.push(y); }
-      else for (let i = 0, n = L.G.H.length, d = Math.max(1, Math.floor(n / 20000)); i < n; i += d) if (Number.isFinite(L.G.H[i])) h.push(L.G.H[i]);
-      h.sort((p, q) => p - q); if (h.length) low = Math.min(low, h[Math.floor(h.length * 0.005)]);
+      if (!L.G) continue; if (L.G.terrain && L.G.low === undefined) { const h = []; for (let a = 0; a <= 60; a++) for (let b = 0; b <= 60; b++) { const y = L.G.terrain.height(B[0] + (B[2] - B[0]) * a / 60, B[1] + (B[3] - B[1]) * b / 60); if (Number.isFinite(y)) h.push(y); } L.G.low = lowPart(h); }
+      low = Math.min(low, L.G.low);
     }
     if (low === Infinity) low = -Infinity; return low;
   }
@@ -406,7 +421,7 @@ export function explorer(ctx, cfg) {
   // ------------------------------------------------------------------ the state
   const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
   let state = 'off', fly = false, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, floor = 0, push = 0, lift = 0, landing = false;
-  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, glide = null;
+  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, soonT = 0, glide = null;
   const keys = new Set();
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
@@ -640,7 +655,7 @@ export function explorer(ctx, cfg) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1)); let moved = 0;
     for (let s = 0; s < n; s++) {
       const sx = dx / n, sz = dz / n, from = hAt(pos.x, pos.z);
-      let ok = false;
+      let ok = false, soonHere = false;
       for (const a of dirs) {   // straight on, then turned along the wall, a little shorter each time
         const c = Math.cos(a), sn = Math.sin(a), k = a === 0 ? 1 : Math.cos(a) * 0.9;
         const ex = (sx * c - sz * sn) * k, ez = (sx * sn + sz * c) * k;
@@ -650,8 +665,10 @@ export function explorer(ctx, cfg) {
           const nx = pos.x + ex, nz = pos.z + ez;
           const L = LV.find((l) => l !== cur && there(l) && near(l, nx, nz, from - STEP, from + STEP) && on(l, () => free(nx, nz, from)));
           if (L) { use(L); pos.x = nx; pos.z = nz; moved += Math.hypot(ex, ez); ok = true; changed(); break; }
+          const M = LV.find((l) => !l.G && isReady(l) && near(l, nx, nz, from - STEP, from + STEP)); if (M) { want(M); soonHere = true; }   // (it may go on there in a moment)
         }
       }
+      if (!ok && soonHere) { vel.multiplyScalar(0.5); break; }
       if (!ok) { vel.multiplyScalar(0.5); atEdge(sx, sz, from); break; }
     }
     return moved;
@@ -679,7 +696,8 @@ export function explorer(ctx, cfg) {
     if (state !== 'on') return;
     cam.position.copy(pos); cam.quaternion.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')); cam.updateMatrixWorld();
   }
-  function update(t, dt, cam) {
+  function update(t, dt, cam) { moving = state === 'on'; try { step(t, dt, cam); } finally { moving = false; } }
+  function step(t, dt, cam) {
     if (state === 'off') { ahead(dt); return; }
     put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
@@ -687,8 +705,11 @@ export function explorer(ctx, cfg) {
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
     for (const l of LV) isReady(l); if (remade && !wait.on) { settle(); if (glide) return glideStep(dt, cam); }
-    const busy = LV.find((l) => l.job) || LV.find(old); if (busy) { if (work(busy, 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
-    else if ((checkT += dt) > (LV.some((l) => l.late && !l.G) ? 0.3 : 2)) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (MANY) { const l = unmade(pos.x, pos.z, pos.y + 6, () => true, 12); if (l) work(l, 4); } }   // (so are floors one comes near)
+    if (wanted && (wanted.G || !isReady(wanted))) wanted = null;
+    const busy = wanted || LV.find((l) => l.job) || LV.find(old); checkT += dt; soonT += dt;
+    if (busy) { if (work(busy, busy === wanted ? 8 : 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
+    else if (checkT > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); }
+    else if (MANY && soonT > 0.3) { soonT = 0; const l = coming(12 + 1.5 * Math.hypot(vel.x, vel.z)); if (l) work(l, 4); }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go

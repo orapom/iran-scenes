@@ -364,6 +364,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     raf = 0;
     if (dead || asleep || document.hidden) { last = 0; return; }
     if (pace && last && now - last < pace) { raf = requestAnimationFrame(loop); return; }   // slowed (setPace): something covers the scene
+    if (place.resting?.() && last) { raf = requestAnimationFrame(loop); return; }   // a picture left out (src/explore-near.js, readBack)
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     acc += dt; t += dt;
     while (acc >= 1 / 60) { stepFlock(1 / 60); acc -= 1 / 60; }

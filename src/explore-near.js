@@ -27,6 +27,47 @@ export function heights(renderer) {
 }
 export const heightOf = (px, s, y0, y1) => y0 + ((px[s] * 65536 + px[s + 1] * 256 + px[s + 2]) / 16777215) * (y1 - y0);
 
+// The page may ask the graphics card something (a picture back, the names in a shader) without waiting only when the card's queue is empty, between
+// two pictures: at any other moment, however little it is, it waits for all that is queued (up to 100 ms). `f(ms)` is called at such moments until it
+// gives true; a step a frame. A card that every picture keeps busy to the end never gets there: then the engine leaves out a picture or two
+// (`resting`, asked for each frame), or where it cannot, one wait it is. `now()`: true when it is wanted at once.
+const REST = new WeakMap(); export const resting = (renderer) => { const until = REST.get(renderer); if (!until) return false; if (performance.now() < until) return true; REST.delete(renderer); return false; };
+function* idle(renderer, f, now = () => false) {
+  const gl = renderer.getContext(); let frame = 0, dry = 0, sync = null, timer = 0, end = false, n = 0;
+  const drop = () => { if (sync) gl.deleteSync(sync); sync = null; }, rest = (on) => { if (on) REST.set(renderer, performance.now() + 150); else REST.delete(renderer); };
+  const run = (ms) => { dry = 0; end = !!f(ms); };
+  function look(k) {   // after a picture: is everything asked for done, before the next one begins?
+    timer = 0; if (end || k !== frame) return;
+    if (!sync) { sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } else if (gl.clientWaitSync(sync, 0, 0) !== gl.TIMEOUT_EXPIRED) { drop(); run(4); if (++n > 1 || end) rest(false); if (end) return; }
+    timer = setTimeout(look, 1, k);
+  }
+  try {
+    while (!end) {
+      if (!gl.fenceSync || now()) { while (!f(Infinity)); break; }
+      drop(); frame++; clearTimeout(timer); timer = setTimeout(look, 0, frame);
+      yield null;
+      if (!end && ++dry > 12) { if (dry > 40) run(8); else if (dry % 14 === 13) { n = 0; rest(true); } }
+    }
+  } finally { end = true; rest(false); clearTimeout(timer); drop(); }
+}
+
+// what was drawn into `rt` back into `out` (4 bytes a pixel) while the view goes on: first copied on the card, then fetched in strips
+export function* readBack(renderer, rt, nx, nz, out, now = () => false) {
+  const gl = renderer.getContext(), size = nx * nz * 4, STRIP = 1 << 20;
+  if (!gl.fenceSync || now()) { renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, out); return; }
+  const was = renderer.getRenderTarget(), pbo = gl.createBuffer(); let at = 0;
+  renderer.setRenderTarget(rt); renderer.state.bindFramebuffer(gl.FRAMEBUFFER, renderer.properties.get(rt).__webglFramebuffer);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ); gl.readPixels(0, 0, nx, nz, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  renderer.setRenderTarget(was);
+  try {
+    yield* idle(renderer, (ms) => {
+      const t0 = performance.now(); let more = ms > 4 ? 8 : 0; gl.bindBuffer(gl.PIXEL_PACK_BUFFER, pbo);   // (once it has waited, at least 8 strips)
+      do { const n = ms === Infinity ? size - at : Math.min(STRIP, size - at); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, at, out, at, n); at += n; } while (at < size && (performance.now() - t0 < ms || --more > 0));
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return at >= size;
+    }, now);
+  } finally { gl.deleteBuffer(pbo); }
+}
+
 // have the shaders of an override material made beside the page, for plain and for instanced meshes drawn into `rt`; false until
 // they are there (otherwise the first drawing waits for them, a tenth of a second and more)
 export function* shadersOf({ scene, renderer }, mat, cam, rt) {
@@ -36,7 +77,7 @@ export function* shadersOf({ scene, renderer }, mat, cam, rt) {
   renderer.setRenderTarget(rt); try { for (const o of two) renderer.compile({ traverse: (f) => f(o), traverseVisible() {} }, cam, scene); } finally { renderer.setRenderTarget(was); }
   const P = [...(renderer.properties.get(mat).programs?.values() || [])];
   for (let n = 0; n < 300 && P.some((p) => p.program && !p.isReady()); n++) yield false;
-  for (const p of P) if (p.program) { p.getUniforms(); yield false; }
+  yield* idle(renderer, () => { const p = P.pop(); if (p?.program) p.getUniforms(); return !P.length; });
   two[1].dispose(); g.dispose();
 }
 
@@ -75,8 +116,7 @@ export function* skyline({ scene, renderer }, [x0, z0, x1, z1], y0, y1, layer, s
       } while (todo.length && performance.now() - t0 < ms);
       yield null;
     }
-    let read = false, bad = false; renderer.readRenderTargetPixelsAsync(rt, 0, 0, nx, nz, out).then(() => { read = true; }, () => { bad = true; });
-    while (!read) { if (bad) return null; yield null; }
+    yield* readBack(renderer, rt, nx, nz, out);
   } finally { rt.dispose(); }
   // the highest in each square of about 2 m; a column where nothing at all was seen counts as solid to the top
   const k = Math.max(1, Math.round(2 / px)), c = k * px, mx = Math.ceil(nx / k), mz = Math.ceil(nz / k), top = new Float32Array(mx * mz).fill(-Infinity);

@@ -203,6 +203,11 @@ return { camera, flock, update, applyColors,
   (`ahead: false`: never). The «گردش» button and the site map call `explore.start()`: the view goes on until the grid and all
   shaders are ready (at most some 6 s, the button says so, a second press cancels), then one is in. `enter()` still goes
   in at once and finishes what is missing in one stop.
+- **No stop on new ground** (24 Dec 2026): a floor one walks or flies onto before its grid is there is made then in slices, first of all others, while the one underfoot serves; on foot one
+  waits at its edge for that moment. The floors ahead are begun from 12 m away, sooner the faster one goes. The grid's picture is fetched from the graphics card only when its queue is empty (`readBack` in
+  `src/explore-near.js`; for a card that is never idle the engine leaves out a picture or two). Longest work of explore mode in one frame, before and after: Persepolis flying 250-390 → 13-46 ms, Bishapur 77-113 → 32-42 ms.
+  A jump, `enter()` and a landing still make what they need at once. What `solids()` itself builds when asked counts too: keep it short, or make it before.
+  Check: `node tools/check-explore-stops.mjs <ids> <base url> [<base url 2>]`; that the grids are the same: `tools/check-explore-grids.mjs`.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward
   and back; F or the «پرواز» button to fly (Q / E, Space, PageUp / PageDown down and up); Esc or «بازگشت» flies back
   to the set view. Phone and tablet: a thumb stick bottom left, drag elsewhere to look, pinch forward and back. While
