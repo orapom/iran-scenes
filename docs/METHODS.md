@@ -14,7 +14,7 @@ What sessions found out about making each kind of thing, by craft. It is advice,
 | [Rock from near, old walls](methods/rock-walls.md) | rock traced from one photo (`rockPiece`), walls stone by stone (`wall`), colours by numbers |
 | [Ground, paving, fields, water](methods/ground.md) | from a plan, not a repeated picture (`ground.js`) |
 | [Carpets](methods/carpets.md) | on the knot grid, as the designer draws it |
-| [Trees, shrubs, meadows](methods/plants.md) | the plant library; shrubs still open |
+| [Trees, shrubs, meadows](methods/plants.md) | the plant library: `makeTrees`, and `makeShrubs` for shrubs, tussocks, reeds, pots and palms, leaf by leaf without cards |
 | [People, animals, cars, flags](methods/people.md) | the libraries, few near ones, hands on the tool, paths walked by program |
 | [Light and night](methods/light.md) | numbers before tuning, the real sun, each lamp from a night photo |
 | [Sources](methods/sources.md) | first what you already hold, the full size, the digger's own book, the web archive |

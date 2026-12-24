@@ -466,6 +466,7 @@ owner approves more for a tool trial. Heavy assets load lazily (dynamic `import(
 | Reliefs and tile fields drawn after a photo | files of `src/lib/relief/` | [relief/README.md](../src/lib/relief/README.md) |
 | Carpets on the knot grid | `carpets` from `src/lib/carpets/carpets.js` | [carpets/README.md](../src/lib/carpets/README.md) |
 | Trees | `makeTrees` from `src/lib/plants.js` | [plants/README.md](../src/lib/plants/README.md) |
+| Shrubs, dry tussocks, reeds, oleander, a geranium in its pot and a date palm, leaf by leaf without cards, near and far without a jump, on any slope (25 Dec 2026) | `makeShrubs` from `src/lib/plants.js` | [plants/README.md](../src/lib/plants/README.md), "Low plants" |
 | Pack animals and their loads | `makeAnimals`, `caravan` from `src/lib/animals.js` | [animals/README.md](../src/lib/animals/README.md) |
 | Cars and motorcycles | `makeCars` from `src/lib/cars.js` | [cars/README.md](../src/lib/cars/README.md) |
 | Flags, banners, hanging cloth; the official flag | `src/lib/flags.js`, `src/lib/flag.js` | [flags/README.md](../src/lib/flags/README.md) |

@@ -1,6 +1,6 @@
 # Trees, shrubs, flowers, meadows
 
-Library: [src/lib/plants/README.md](../../src/lib/plants/README.md) (cypress, plane, palm, orange, pomegranate, pine, broadleaf, eucalyptus). Scores realism/accuracy. How this book works: [METHODS.md](../METHODS.md).
+Library: [src/lib/plants/README.md](../../src/lib/plants/README.md) (trees: cypress, plane, palm, orange, pomegranate, pine, broadleaf, eucalyptus; low plants: mountain almond, steppe tussock, reed, oleander, a potted geranium, and a better date palm). Scores realism/accuracy. How this book works: [METHODS.md](../METHODS.md).
 
 ## The best way we know now
 
@@ -9,6 +9,15 @@ branches, real twig models within 3.5 m; no filling mesh, sky between the branch
 orange avenue 5.5 to 6.5 in realism, from the air 4.5 to 6, whole 5/5.5 to 5.5/6. Its forest taken to another scene unchanged: streets 5/5 to 6.5/5.5 (with houses and cars).
 - Shade the leaves in the PICTURES of the twigs (each darkens what lies behind and below it): the largest gain of a round, no time per frame (`src/lib/plants/foliage/atlas.js`).
 - A new species: one tree on a bare page beside the photo at 3, 8 and 25 m.
+
+**1a. Shrubs, tussocks, reeds, pots and palms: `makeShrubs` from the same file** (25 Dec, about two hours for six kinds). No pictures and no cards: every leaf, twig, blade and petal a small body, read from
+a table by the shader (`src/lib/plants/low/`). Blind, two judges a round, new against what is live, on a bare bench: almond 6.5/7.25 (2.75/3.75), tussock 7/7.5 (1.5/1.5), reed 6.5/7 (2.5/2.25), oleander
+6.5/7.25 (2.5/2), potted geranium 6.5/7.5 (3/3.5), palm 6.5/7.5 (4.75/5.75). 2,000 plants +1.4 ms at 2560 x 1600 (least of 40, busy machine). Not yet used in a scene. What made the difference:
+- *One ordered list instead of levels:* any first part of it is the whole plant, thinner. With distance fewer and larger bodies, the last ones shrinking away: no jump from 60 m to 1.5 m.
+- *A piece never outlives the stem it grows on* (its rank is at most the stem's): floating twigs gone in one try.
+- *Each leaf knows its shade:* a coarse grid of how thick the plant is, walked once from every leaf up and to six sides, 8 bytes a leaf: an own shadow at any distance, without a shadow map.
+- *The inside of a plant is lighter than one thinks:* darkest tenth 43 to 61 of 255 in photos, 20 to 25 in ours until more sky was let in.
+- *After the first round the gain is small:* 5.5 to 6.75 at once, then a quarter to one point in three more rounds, by habit (plumes, lean, litter, broken blades), not by finer leaves.
 
 **2. Colour as ratios first:** all foliage was far too yellow (blue/green 0.36 to 0.41, photos 0.66 to 0.73) while passes had said "a little yellow". Set near and far leaves apart: raised to the ratio, near ones went chalky and had to go down 22 %.
 
@@ -43,6 +52,7 @@ number. Rings that go with the visitor refill in small steps (`src/scenes/damava
 - **A plant the eye stands in, cut in part:** loose leaves in the sky. Leave it out whole; shrink cards close to the camera. Shining needles go white against the light: matt.
 
 ## Open: not good enough yet
-- **Shrubs and low plants** ("cut-outs with giant leaves"). A new way is under trial on 25 Dec: no pictures and no cards, every leaf and blade a small body read from a table by the shader, fewer and larger with distance. No score yet.
+- **Low plants in the scenes** ("cut-outs with giant leaves"): the library has better ones now (1a), no scene uses them yet. Still weak there: plain petals, purple in the shade; thin reed heads; flake-like stubs on
+  the palm; almond twigs flat from half a metre. Only the tussock reaches 7 in realism. Tree crowns made the same way: not tried.
 - Library trees score 5.7/5.8: pine tufts not joined to a twig, plane leaves without teeth, orange crowns dark inside. (Its earlier faults, stiff hanging species and lime-yellow far leaves, are
   mended.) No scene uses it yet; Persepolis, the gardens and Susa keep trees judges call lollipops.
