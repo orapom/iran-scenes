@@ -645,3 +645,16 @@ Court paving on the same photo: mean 125 120 116 (sRGB, overcast), hardly a diff
 | west, by the halls | label and board (Arabic, three lines) not legible: bare | the same | - |
 
 The word «آستانه» is drawn after the photo in broad strokes of our own; the labels are set in the library's nastaliq (printed there too). Until pass 18 the scene showed the metal doors of 2017 (c2017-4) in the east and the plain glass of 2023 with «دار القرآن الكريم» (dh-west-near) in the west: two other years.
+
+## New measurements and readings of pass 20
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P20-1 | Dome, the brick | a head (half brick) about 5.7 cm, a course 5.4 cm; 672 heads round. Replaces the count of pass 5 to 19 (1152 half bricks of 3.3 cm, courses of 3.6), which had made every step a third too fine | C | c2018 at 6000 px: a brick is 18 px long; counted beside the plan of cells from c2015-dome |
+| P20-2 | Dome, the net | small cluster: steps of 1, 3, 5, 3, 1 heads round a dark eye; double lozenge: two such clusters eight courses apart, a ring of two heads round each, the cell's colour as far as six steps; like columns 14 heads apart, rows 16 courses; what is left between is dark | B | c2018, crop 2540..2840 x 1980..2300 |
+| P20-3 | Dome, band under the net | long stepped lozenge of mustard with arms (about 18 heads), a small one with a dark eye between, white and dark chevrons round both; over it three courses of offset bricks between turquoise lines | C | c2018 (its lower part hidden behind the greeting) |
+| P20-4 | Long walls, blind arches | lozenge lattice (0.53, 0.24) and (-0.24, 0.53) m: great squares of 8 heads and small ones of 3 laid as in a pinwheel; 5 x 5 glazed heads in each great one, one in each small one; lines rust above, turquoise below | B | irantarh-2, autocorrelation of both fields |
+| P20-5 | Roof of the great halls, coolers | round drums at (-1.8, -37.6), (9.1, -37.4), (20, -37.4), (-12.2, -36.4), (-10.1, -50.6), (11.5, -53.6), (19.1, -53.8), (21.4, -54), (22, -62), (22.6, -78), (-21.2, -37.1); two lying tanks at (2.5, -35.6), (5.7, -35.6); square ones between | C, about 1 m; heights D | v-jKi5c-282, v-jKi5c-12 (homography over seven known points, rest 0.4 to 1 m) |
+| P20-6 | Front's lower arches | rise 1.46 m over a half-span of 1.32; at half the half-span a quarter of the rise below the tip | C | c2017-1 at 4160 px |
+| P20-7 | Colours in full sun, white wall = 1 | shaft of the minaret 0.59, 0.70, 0.80; lantern's cap 0.77, 0.69, 0.60; tower's room 0.34, 0.28, 0.24 | B | dh-tower-day |
+| P20-8 | Mirror work seen from some metres | a calm dark or silver ground, pools of light round lamps and windows, the cut drawing, sparks of one or two pixels, few bright; single pieces only from about two metres | B | int2015-1, int2015-2, dh-pierhall-1, dh-mirror-near |
+| P20-9 | Tomb chamber's dado | whole slabs from floor to ledge, 0.6 to 1 m broad, ivory with pale green and milk-white clouds, a few rust veins | B | dh-mirror-near, dh-tomb-up |

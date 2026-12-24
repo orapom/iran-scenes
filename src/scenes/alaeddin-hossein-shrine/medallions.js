@@ -7,12 +7,19 @@ import { canvas, tex } from './sheets.js';
 import { Bag, face } from './kit.js';
 import * as LETTERS from './letters/names-lines.js';
 import PACK from './letters/pier.js';
-import { lines } from '../../lib/script/light/paint.js';
+import { core } from '../../lib/script/light/core.js';
 import { draw } from '../../lib/script/ink.js';
 import { FRONT } from './plan.js';
 import { NAME_Y } from './tile-fields.js';
 import { shared } from './context.js';
 
+// The packed names as { FORMS, LINES } for draw(), shape by shape with its holes as they are stored. (lines() of light/paint.js walks round the melted outline and loses its way in «يا فتاح», whose greater part was
+// missing until pass 20: only dots and scraps stood on the wall.)
+export function nameLines(pack) {
+  const C = core(), T = { FORMS: [], LINES: {} }, area = (r) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), turn = (r, s) => (area(r) * s > 0 ? r : [...r].reverse());
+  for (const [id, t] of Object.entries(pack)) { const g = [], m = 8000 / t.u[1]; for (const { q, p } of C.records(t)) { if (q) continue; g.push(T.FORMS.length, 0, 0); T.FORMS.push(p.map((r, i) => turn(r, i ? -1 : 1).map(([x, y]) => `${Math.round(x * m)} ${Math.round((t.u[1] - y) * m)}`).join(' ')).join('/')); } T.LINES[id] = { w: t.w, h: t.h, k: [t.h * 125, t.h * 125], g }; }
+  return T;
+}
 export const meta = {
   id: 'alaeddin-hossein-shrine/medallions', name: { fa: 'ترنج‌های نام‌ها بر نما', en: 'The medallions of names on the front' },
   kind: 'inscription', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -33,7 +40,7 @@ const CELLS = []; STRIPS.forEach(([, T, W, col, L], s) => L.forEach((n, i) => { 
 CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] }, { k: 'nasir', n: 'nasir', low: true, col: '#2c7a62', half: [0.28, 0.21] }, { k: 'muin', n: 'muin', low: true, col: '#2c7a62', half: [0.28, 0.21] });
 const NX = 7, NY = Math.ceil(CELLS.length / NX);
 export function medallionSheet(k = 1) {
-  const s = Math.round(400 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0', PIER = lines(PACK);
+  const s = Math.round(400 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0', PIER = nameLines(PACK);
   CELLS.forEach(({ n, low, col, half }, i) => { const cx = (i % NX + 0.5) * s, cy = (Math.floor(i / NX) + 0.5) * s, H = s * 0.47;
     // the dark field: cusped, pointed above and below, with a gold edge (c2018 at 6000 px)
     const Q = low ? [[0, 1], [0.2, 0.72, 0.36, 0.72], [0.42, 0.52, 0.62, 0.54], [0.8, 0.5, 0.8, 0.3], [0.94, 0.24, 1, 0]] : [[0, 1], [0.1, 0.8, 0.3, 0.76], [0.42, 0.74, 0.44, 0.58], [0.72, 0.6, 0.74, 0.4], [0.94, 0.36, 0.86, 0.17], [0.97, 0.1, 1, 0]], F = new Path2D(), at = (u, v, sx, sy) => [cx + u * sx * H, cy - v * sy * H];

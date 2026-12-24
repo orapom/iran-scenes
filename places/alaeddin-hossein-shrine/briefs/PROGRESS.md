@@ -550,3 +550,6 @@ EITAA: findings in ../dig/eitaa/FINDINGS.md
 P19 complete
 19:11 P20 begun: scores after pass 19 read
 19:20 P20 mirror work of tomb chamber, great hall, halls of piers and the rooms between shaded anew (pools of light, sparks); tomb's dado; looked at day, night, near
+19:29 P20 long walls' arches (pinwheel lozenges, lattice by autocorrelation), roof coolers after v-jKi5c-12, minarets' cells: looked at; now the dome's bricks after c2018 at 6000 px
+19:53 P20 «يا فتاح» stood in scraps on the front's left strip since pass 14: found by the scores ("one garbled cartouche"), mended in medallions.js
+SHARED: src/lib/script/light/core.js loops(t, pen) loses the way on some melted outlines (seams): of pier.js 'fattah' it returns 10 % of the ink, so lines() of light/paint.js draws only scraps. How to see: compare the area of loops() with that of records() for every text of a pack (40 of ours: 39 right, 1 wrong). It touches everything that uses lines() (first-paint, sheets, letters()), not inscription(). Suggested: build lines() from records() (outer ring and holes as stored), as nameLines() in our medallions.js does, and a check in pack.py's proof(). Bad: a sacred name was broken live.

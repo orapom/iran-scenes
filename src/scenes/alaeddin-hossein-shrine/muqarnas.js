@@ -14,7 +14,7 @@ export const meta = {
   sources: ['reference photos c2015-minaret, c2018 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#minarets'],
   budget: { tris: 16000, textures: 1 },
 };
-const TAU = Math.PI * 2, CELL = { t1: [0, 0], t2: [1, 0], wine: [2, 0], gold: [0, 1], block: [1, 1], plain: [2, 1] }, TEAL = '#6fa39c', OLIVE = '#5b7768', YE = '#dcb136', WH = '#ece6d6', NAVY = '#262350', OR = '#c9702a';
+const TAU = Math.PI * 2, CELL = { t1: [0, 0], t2: [1, 0], wine: [2, 0], gold: [0, 1], block: [1, 1], plain: [2, 1] }, TEAL = '#7cb2b0', OLIVE = '#54767a', YE = '#dcb136', WH = '#ece6d6', NAVY = '#2c2f66', OR = '#c9702a';
 export function muqSheet(k = 1) {
   const Q = Math.round(512 * k), [c, g] = canvas(Q * 3, Q * 2), R = rng(33);
   const cell = (n, f) => { const [i, j] = CELL[n]; g.save(); g.setTransform(Q, 0, 0, -Q, i * Q, (2 - j) * Q); g.beginPath(); g.rect(0, 0, 1, 1); g.clip(); f(); g.restore(); };
@@ -37,7 +37,7 @@ export function muqSheet(k = 1) {
   // the hanging blocks, 0.25 x 0.45 m
   cell('block', () => { g.fillStyle = OLIVE; g.fillRect(0, 0, 1, 1); const L = head(0.09, 0.91, 0.04, 0.8, 0.96, 3); shape(L, '#2b2c50'); g.save(); shape(L); g.clip(); strew(0.1, 0.9, 0.05, 0.95, 22, 0.035, [WH, YE], '#7f86b0'); const o = lobes(0.5, 0.48, 0.3, 0.34, 6, 0.25, 0.06); shape(o, '#8f8a30', 0.035, YE); bloom(0.5, 0.44, 0.17, '#5f8a4a', YE, 6); bloom(0.5, 0.7, 0.08, WH, OR, 5); g.restore(); rim(L); });
   // plain glaze: below the dark undersides, in the middle the light lips, above the side faces with a small flower
-  cell('plain', () => { g.fillStyle = '#486a60'; g.fillRect(0, 0, 1, 0.34); for (let i = 0; i < 4; i++) { shape([[i / 4 + 0.02, 0.02], [i / 4 + 0.23, 0.02], [i / 4 + 0.125, 0.31]], i % 2 ? '#7d7448' : '#38544e', 0.007, '#8fae94'); bloom(i / 4 + 0.125, 0.1, 0.028, YE, '#7a2a20', 5); } g.fillStyle = TEAL; g.fillRect(0, 0.34, 1, 0.33); g.fillStyle = '#7fb8a8'; g.fillRect(0, 0.6, 1, 0.07); g.fillStyle = '#2f5a56'; g.fillRect(0, 0.34, 1, 0.05); g.fillStyle = '#2b3a50'; g.fillRect(0, 0.67, 1, 0.33); strew(0, 1, 0.7, 0.97, 26, 0.022, [YE, WH], '#7f86b0'); });
+  cell('plain', () => { g.fillStyle = '#34505a'; g.fillRect(0, 0, 1, 0.34); for (let i = 0; i < 4; i++) { shape([[i / 4 + 0.02, 0.02], [i / 4 + 0.23, 0.02], [i / 4 + 0.125, 0.31]], i % 2 ? '#9a7a30' : '#2a2850', 0.012, '#a9ab84'); bloom(i / 4 + 0.125, 0.1, 0.028, YE, '#7a2a20', 5); } g.fillStyle = TEAL; g.fillRect(0, 0.34, 1, 0.33); g.fillStyle = '#74a698'; g.fillRect(0, 0.6, 1, 0.07); g.fillStyle = '#2f4f52'; g.fillRect(0, 0.34, 1, 0.05); g.fillStyle = '#2a2a4c'; g.fillRect(0, 0.67, 1, 0.33); strew(0, 1, 0.7, 0.97, 26, 0.022, [YE, WH], '#7f86b0'); });
   for (let i = 0; i < 5000 * k; i++) { g.fillStyle = R() < 0.5 ? 'rgba(10,20,24,0.1)' : 'rgba(255,250,235,0.07)'; g.fillRect(R() * c.width, R() * c.height, 2, 2); } return tex(c, false);
 }
 // the profiles from the band up, in metres over the band and from the axis: [r0, y0, r1, y1, cell, which part of the plain cell]; W: middle of a side, S: between, Y: the block

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 20, second step: the dome's bricks counted one by one, the long walls' pinwheel arches, a broken name mended, the roof's coolers, sawn stone
+- **Reviewed by:** the scores after pass 19 (points 8, 9; dome: "stepped edges smoothed, too much white"; front: "one violet cartouche holds only scraps", "lower arches too round"; clock tower: "veined slabs"; square: "lacks pink worn stone"; roofs: "lacks most of the coolers"); the session's own look beside c2018 at 6000 px, dh-tower-day at 5472 px, irantarh-2, c2015-minaret, v-jKi5c-12 and -282, day and night.
+- **Dome** (`dome-sheet.js`): on c2018 a single brick is 18 pixels long, so the net was counted head by head: clusters of 1, 3, 5, 3, 1 heads, seven heads from column to column, sixteen courses a row; 672 heads round (were 1152 too small ones), courses of 5.4 cm. Its steps are plain to see now and the white no longer rules; the band under it with its long stepped lozenges anew. By night the turquoise turns brown under the amber lamps as on the photo.
+- **«يا فتاح» on the front's left strip was broken on the wall:** only its dots and a few scraps showed. The drawing was whole; the reader of the packed letters lost its greater part. Every one of the 40 packed names was measured against its drawing: this was the only one. Mended (`medallions.js`) and read again by two who were not told it: one could not read it, one read it (85 %; `reviews/2026-12-24-pass20-read-back-fattah.md`).
+- **Front's lower arches** pointed with nearly straight flanks, as on c2017-1 and mh-04.
+- **Long walls:** the blind arches' lozenges stand as in a pinwheel, great and small squares by turns (lattice found by autocorrelation on irantarh-2: 0.53 and 0.24 m), each with five by five glazed heads; before, a plain crossed net. Brick a little rosier.
+- **Roof:** thirteen round air coolers, eight square ones and two tanks at their places after two drone pictures (within about a metre); before, two drums and eight small boxes.
+- **Stone facing** (`facing-sheet.js`) of the shrine's feet, the tower's foot and the square's gate: sawn limestone with upright bedding, no wandering veins. **Lanterns** paler copper, **muqarnas** lighter ribs, **tower's room** browner, **paving** in smaller slabs with rosy, ochre and grey ones, **sunlight** a little whiter (dh-tower-day).
+- **Checks:** hidden lists anew (rooms 0 px; portico 46; outside up to 547 px at the one eye by the west strip, as before), 83 jumps, every room reached on foot.
+
 ## 2026-12-24: pass 20, first step: the mirror work of all inner rooms in a new way: pools of light, the cut drawing, few hard sparks
 - **Reviewed by:** the scores after pass 19 (points 1, 3, 5, 10: "mirror work is random glitter", "smeared vaults", "crumpled gold triangles", "khaki dado"); the session's own look beside int2015-1, int2015-2, bl12, dh-tomb-up, dh-mirror-near, dh-pierhall-1 and -6, day, night and from one metre.
 - **What was wrong:** every small piece of glass had a tone of its own at every distance, so that walls read as grey grain. On the photographs one sees a calm dark or silver ground, broad pools of light round lamps and windows, the drawing cut into the glass, and few hard white points; single pieces only from a step or two away.

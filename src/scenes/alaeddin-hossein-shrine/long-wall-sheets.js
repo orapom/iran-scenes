@@ -9,7 +9,7 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 11.7, d: 0, h: 0.88 },
   sources: ['reference photo irantarh-2 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-halls-long-walls'], budget: { tris: 0, textures: 15 },
 };
-const TAU = Math.PI * 2, BUFF = '#d0c09c', RUST = '#5a2526', TURQ = '#4f9491', CREAM = '#efe7d2', INK = '#22363c';
+const TAU = Math.PI * 2, BUFF = '#d6c5aa', RUST = '#5a2526', TURQ = '#4f9491', CREAM = '#efe7d2', INK = '#22363c';
 export const sheet = (w, h, px, bg, draw) => { const [c, g] = canvas(Math.round(w * px), Math.round(h * px)); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.setTransform(c.width / w, 0, 0, -c.height / h, 0, c.height); draw(g); return tex(c); };
 export const bricks = (g, w, h, a = 0.2) => { const R = rng(3), b = 0.0475; for (let j = 0; j * b < h; j++) { for (let i = -1; i < w / 0.2; i++) { const v = R(); g.fillStyle = v < 0.5 ? `rgba(255,246,222,${0.16 * v})` : `rgba(134,100,62,${0.2 * (v - 0.4)})`; g.fillRect((i + (j & 1) / 2) * 0.2, j * b, 0.2, b); g.fillStyle = `rgba(96,76,50,${a})`; g.fillRect((i + (j & 1) / 2) * 0.2, j * b, 0.007, b); } g.fillStyle = `rgba(96,76,50,${a})`; g.fillRect(0, j * b, w, 0.008); } };
 const sq = (g, x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); g.fill(); };   // a brick's head on its point
@@ -18,8 +18,14 @@ const loz = (x, y, a, b = a) => [[x - a, y], [x, y + b], [x + a, y], [x, y - b],
 const ring = (g, x, y, r, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = 'miter'; g.beginPath(); loz(x, y, r).slice(0, 4).forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.closePath(); g.stroke(); };
 const five = (s) => [[0, 0], [s, 0], [0, s], [s, s], [s / 2, s / 2]];
 const heart = (g, x, y, dark, mid, s = 0.034) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) sq(g, x + (i - j) * s * 1.06, y + (i + j) * s * 1.06, s, i || j ? ((i + j) % 2 ? CREAM : dark) : mid); };
-// the great arches' brickwork: squares on their points laid through one another, 0.47 m apart, nine glazed bricks in the heart of each
-const lozenges = (line, dark, mid, thick) => sheet(0.94, 0.94, 540, BUFF, (g) => { bricks(g, 0.94, 0.94, 0.13); for (const [x, y] of five(0.94)) { const a = 0.355, e = 0.115; studs(g, loz(x, y, a), line, thick, 0.042); for (const [p, q] of x === 0.47 ? [[[a, 0], [a + e, -e]], [[-a, 0], [-a - e, e]]] : [[[0, a], [e, a + e]], [[0, -a], [-e, -a - e]]]) studs(g, [[x + p[0], y + p[1]], [x + q[0], y + q[1]]], line, thick, 0.042); heart(g, x, y, dark, mid); } for (const [x, y] of [[0.47, 0], [0, 0.47], [0.94, 0.47], [0.47, 0.94]]) { sq(g, x, y, 0.036, CREAM); sq(g, x, y, 0.022, TURQ); } });
+// the great arches' brickwork: great and small squares on their points laid in turn round one another, as in a pinwheel, so that no line runs through: rows climb one brick in two. Lattice by autocorrelation of
+// irantarh-2: (0.53, 0.24) and (-0.24, 0.53) m, which in brick heads of 6.8 cm along the slants is (8, 3): a great square of 8 bricks, a small one of 3. In the heart of each great square five by five
+// glazed heads by turns with buff ones, in each small one a single head. One whole arch, 3.1 x 4.2 m, its middle at x = 1.55
+const PIN = { w: 3.1, h: 4.2, u: 0.0482 };
+const lozenges = (line, a, b, thick) => sheet(PIN.w, PIN.h, 330, BUFF, (g) => { bricks(g, PIN.w, PIN.h, 0.1); const u = PIN.u, R = rng(29), n = 95, put = (i, j, col, s) => { const x = PIN.w / 2 + (i - j) * u, y = 0.3 + (i + j) * u; if (x > -0.1 && x < PIN.w + 0.1 && y > -0.1 && y < PIN.h + 0.1) sq(g, x, y, u * s, col); }, tone = (c) => (R() < 0.3 ? c[1] : c[0]);
+  for (let m = -14; m <= 14; m++) for (let q = -14; q <= 14; q++) { const oi = 8 * m - 3 * q, oj = 3 * m + 8 * q; if (Math.abs(oi) > n || Math.abs(oj) > n) continue;
+    for (let k = 0; k < 8; k++) { put(oi + k, oj, line, thick); if (k) put(oi, oj + k, line, thick); } for (let k = 0; k < 3; k++) { put(oi + 8 + k, oj, line, thick); if (k) put(oi + 8, oj + k, line, thick); }
+    for (let i = 2; i < 7; i++) for (let j = 2; j < 7; j++) put(oi + i, oj + j, (i + j) % 2 ? CREAM : i === 4 && j === 4 ? a[2] : tone((i + j) % 4 ? a : b), 0.93); put(oi + 9.5, oj + 1.5, CREAM, 1.5); put(oi + 9.5, oj + 1.5, TURQ, 0.8); } });
 // a pilaster's chain, 0.85 x 9.1: small, large, small lozenge in rust bricks, the large one with two turquoise hearts; then the same length in thin turquoise, open lozenges with a small one between
 const chain = () => sheet(0.85, 9.1, 250, BUFF, (g) => { bricks(g, 0.85, 9.1, 0.13); const x = 0.425; let y = 0.1; for (let k = 0; y < 8.8; k++) { if (k % 2) { studs(g, [[x - 0.36, y], [x, y + 0.42], [x + 0.36, y]], TURQ, 0.018, 0.04); studs(g, loz(x, y + 0.62, 0.2, 0.2), TURQ, 0.018, 0.04); studs(g, [[x - 0.36, y + 1.24], [x, y + 0.82], [x + 0.36, y + 1.24]], TURQ, 0.018, 0.04); y += 1.24; } else { for (const [m, a] of [[0.23, 0.23], [0.86, 0.39], [1.49, 0.23]]) studs(g, loz(x, y + m, a), RUST, 0.034, 0.055); for (const e of [-0.08, 0.08]) { sq(g, x, y + 0.86 + e, 0.05, TURQ); sq(g, x, y + 0.86 + e, 0.022, CREAM); } y += 1.72; } } });
 // nested squares on their points: `rings` from outside in, each a colour; 0.27 m apart
@@ -42,11 +48,12 @@ export const panel = (w, h, x0, x1, px) => sheet(w, h, px, '#c9c4cf', (g) => {
   const y0 = b + 0.02, y1 = h - b - 0.02, my = h / 2, H = y1 - y0, d = 0.32, path = (k) => { const e = (x, s) => [[x + s * d, y0], [x + s * 0.16, y0 + H * 0.02], [x + s * 0.13, y0 + H * 0.17], [x + s * 0.03, y0 + H * 0.26], [x + s * 0.02, y0 + H * 0.4], [x - s * 0.05, my], [x + s * 0.02, y1 - H * 0.4], [x + s * 0.03, y1 - H * 0.26], [x + s * 0.13, y1 - H * 0.17], [x + s * 0.16, y1 - H * 0.02], [x + s * d, y1]]; g.beginPath(); const P = [...e(x0, 1), ...e(x1, -1).reverse()]; P.forEach(([x, y]) => g.lineTo(x, y + (y - my) * k)); g.closePath(); };
   path(0.05); g.fillStyle = '#e9e6dc'; g.fill(); path(0); g.fillStyle = '#2b2562'; g.fill(); path(0); g.clip(); for (let i = 0; i < (x1 - x0) * 34; i++) curl(x0 + R() * (x1 - x0), y0 + R() * H, 0.05 + R() * 0.07, R() * TAU, R() < 0.5 ? 1 : -1, R() < 0.6 ? '#46508c' : '#4f7f92', 0.009); g.restore();
 });
+const pin = (t) => { t.repeat.set(1 / PIN.w, 1 / PIN.h); return t; };
 export const BAND = { long: [11.7, 0.88], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
-  lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => lozenges(TURQ, RUST, INK, 0.021), 0.94], lwLozR: [() => lozenges(RUST, INK, TURQ, 0.029), 0.94], lwChain: [chain],
+  lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TURQ, [RUST, INK, INK], [INK, RUST], 0.66))], lwLozR: [() => pin(lozenges(RUST, [INK, TURQ, TURQ], [TURQ, INK], 0.86))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34], lwNest: [() => nest(['#a3875f', '#e2d6b6', '#dccda6', '#a3875f', '#e2d6b6'], 0.4, 0.03, '#ead9a8'), 0.4], lwRows: [rows, 0.52],
   lwStars: [() => mosaic(0.17, '#6f8698', BLUE, AQUA, ['#4c6c93', '#efe9da', '#8b3f38']), 0.34], lwSun: [() => mosaic(0.2, '#c79f45', ['#4f97b6', '#c79f45', '#efe9da'], ['#3a75a4', '#e4c15c', '#efe9da'], ['#c79f45', '#2f5f94', '#6fb0c4']), 0.4],
   lwHood: [() => mosaic(0.19, '#37565a', NIGHT, GREEN, ['#b98a3a', '#efe9da', '#5a2526']), 0.38], lwSill: [() => mosaic(0.15, '#d8cfb6', ['#8a6b50', '#d8b45a', '#efe9da'], ['#5d7f8c', '#d8cfb6', '#5a2526'], ['#b9a67c', '#5a2526', '#5d7f8c']), 0.3],

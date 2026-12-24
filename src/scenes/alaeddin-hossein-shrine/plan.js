@@ -6,7 +6,7 @@ export const ORIGIN = { lat: 29.60527, lon: 52.548696, alt: 1500 };
 export const FRONT = { z: 12.2, hw: 14.0, top: 11.95, wall: 0.9,
   tile0: 1.62, band: [10.28, 11.13], bandMid: 7.3,
   iwan: { hw: 2.35, spring: 7.55, apex: 9.85, back: 5.8 },
-  bays: [4.78, 8.72], bw: 2.64, up: { y0: 6.2, spring: 8.4, apex: 9.85 }, low: { y0: 0, spring: 3.45, apex: 5.05 }, rail: 7.07 };
+  bays: [4.78, 8.72], bw: 2.64, up: { y0: 6.2, spring: 8.4, apex: 9.85 }, low: { y0: 0, spring: 3.59, apex: 5.05, pow: 2.1 }, rail: 7.07 };
 export const PORTICO = { z0: 7.8, y: 0.02, spring: 3.35, apex: 5.25, x1: 12.6 };
 // the side faces (east; the west one is its mirror image), z along the wall
 export const SIDE = { x: 13.9, z0: 11.4, z1: -8.5, top: 12.3, tile0: 1.58, band: [10.67, 11.69],

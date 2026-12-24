@@ -46,7 +46,7 @@ function build(ctx) {
   const place = (dt) => { const e = eye, w = e.x > 27 && e.x < 64 && e.z < 19 && e.y < 24 ? (e.z < -52 ? 2 : 1) : 0; if (w !== lampAt) { dim = cam0 ? 0 : Math.max(0, dim - dt * 3); if (dim <= 0) { lampAt = w; lamps.forEach((l, i) => { const [x, y, z, k, c, d] = w ? [COURT2, COURT3][w - 1][i] : l.userData.home; l.position.set(x, y, z); l.color.set(c); l.distance = d; l.userData.k = k; }); if (cam0) dim = 1; } } else dim = Math.min(1, dim + dt * 3); const u = C.U.uLamp.value; for (const l of lamps) l.intensity = l.userData.k * u * dim * (1 - 0.9 * indoor); };
   lights.back.visible = lights.key.visible = false;   // never lit here: a dark light still costs every pixel
   const base = new Mesh(new PlaneGeometry(320, 280).rotateX(-Math.PI / 2).translate(20, -0.12, 0), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);   // for the walking grid only
-  const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || [])], H = { sun: new Color('#fff0da'), moon: new Color('#8ea6d6'), sky: new Color('#c3d2e6'), ground: new Color('#cbb79a'), skyN: new Color('#5d6684'), groundN: new Color('#4a4034'), haze: new Color('#d8d4cc') }, haze = new Color();
+  const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || [])], H = { sun: new Color('#fff5e8'), moon: new Color('#8ea6d6'), sky: new Color('#c3d2e6'), ground: new Color('#cbb79a'), skyN: new Color('#5d6684'), groundN: new Color('#4a4034'), haze: new Color('#d8d4cc') }, haze = new Color();
   // the inside is drawn only for an eye near enough to see it; the real eye is read from a speck drawn every frame (explore mode moves the camera after update)
   const eye = new Vector3(...VIEW.pos), gaze = new Vector3(), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) { eye.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(gaze); } }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
@@ -83,7 +83,7 @@ function build(ctx) {
       if (sky?.sunDir) {   // the front looks away from the drawn sun (which the sky eases into the frame): the light keeps that sun's side and height, but falls on the front, as the true sun does here from morning to evening
         const d = n < 0.5 ? sky.sunDir : sky.moonDir; aim.set(MathUtils.clamp(d.x * 1.3, -0.75, 0.75), Math.max(0.3, d.y), 0.62).normalize(); if (aim.distanceTo(last) > 0.004) { last.copy(aim); sun.position.copy(mid).addScaledVector(aim, 220); renderer.shadowMap.needsUpdate = true; } }
       night(col, n, sky); const k = C.U.uLamp.value; haze.copy(col.sky3).lerp(H.haze, 0.35 * (1 - n)); scene.fog.color.copy(haze);
-      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); hemi();
+      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.35, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); hemi();
       for (const l of lamps) l.intensity = l.userData.k * k * dim * (1 - 0.9 * indoor);
     },
     explore: {
