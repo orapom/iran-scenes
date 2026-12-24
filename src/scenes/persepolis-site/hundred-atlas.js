@@ -6,6 +6,7 @@
 //   griffin, monster, lion, bull   the side doorways: the hero and the beast; guards: the guardrooms' two guards
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils, BufferGeometry, Float32BufferAttribute } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import { personSolids, beastSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { king, censer, bearer, griffin } from './hundred-figures.js';
@@ -49,7 +50,7 @@ export function hallAtlas(era = 'today') {
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['pale', 0] }) : null };
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark('reliefs-hundred-start');
+    if (A.started) return; A.started = true; performance.mark('reliefs-hundred-start'); if (await atlasJob('hundred', [era], A)) { A.ready = true; performance.mark('reliefs-hundred-ready'); return; }
     const F = new Float32Array(W * H), G = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     const O = A.paint?.begin(); drawn(F, O); await rest();   // the doorways' ground stays bare stone: no sure paint was found there (NOTES.md)

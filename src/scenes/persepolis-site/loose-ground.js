@@ -1,7 +1,7 @@
 // What lies and stands loose on the open ground today, round the visitor's feet: broken stones the size of a thumb to a fist, now and then a bigger one, and dry tufts of last spring's grass with a little green
 // in them. Every place on the ground always has the same ones; only those within 22 m are drawn, growing out of the ground at that distance. They stand on the ground meshes as built (their triangles are
 // sorted once, a mesh at a time, while the visitor walks), under the light of the part they lie in. Which ground carries what: ZONES (the satellite and photographs hundred/cm/14, 39, treasury/cm/07, apa/cm-15).
-import { BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, Euler, Group, DynamicDrawUsage } from 'three';
+import { Box3, BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Matrix4, Quaternion, Vector3, Euler, Group, DynamicDrawUsage } from 'three';
 import { litMaterial } from './stone.js';
 import { taPlain } from './tachara-ground.js';
 import { taLight } from './tachara-stone.js';
@@ -16,8 +16,9 @@ import { WAYS } from './terrace-soil.js';
 import { toTerrace } from './frame.js';
 import { vn } from './tachara-geo.js';
 import { HC } from './hundred-plan.js';
+import { whenReady } from './ahead.js';
 
-const R = 22, CELL = 4, MAXS = 2600, MAXT = 2200, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const SOON = 60, R = 22, CELL = 4, MAXS = 2600, MAXT = 2200, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const seg = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 const onWay = (x, z) => WAYS.some((w) => w.some((b, i) => i && seg(x, z, w[i - 1], b) < 1.1));
 // [name of the mesh, its light, stones a square metre, tufts a square metre at (terrace x, z)]
@@ -47,9 +48,9 @@ const blades = () => { const P = [], N = [], C = []; for (let i = 0; i < 24; i++
 const grow = (m, name) => { const prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n { float away = distance((modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz, cameraPosition); transformed *= 1.0 - smoothstep(${(R * 0.62).toFixed(1)}, ${(R - 2).toFixed(1)}, away); }`); }; m.customProgramCacheKey = () => ck.call(m) + '-grow' + name; return m; };
 
 export function looseGround(roots) {
-  const group = new Group(), found = [], ready = []; group.name = 'loose-ground'; let looked = false, last = null, lastN = -1;
+  const group = new Group(), found = [], ready = []; group.name = 'loose-ground'; const near = []; let beat = 0, looked = false, last = null, lastN = -1;
   const pg = pebble(), bg = blades(), sets = ZONES.map(() => null), cells = new Map(), v = new Vector3(), q = new Quaternion(), e = new Euler(), M = new Matrix4(), S = new Vector3(), P = new Vector3(), col = new Color(), eye = new Vector3();
-  const kit = (k) => { if (sets[k]) return sets[k]; const mk = (g, m, n, name) => { const o = new InstancedMesh(g, m, n); o.instanceMatrix.setUsage(DynamicDrawUsage); o.setColorAt(0, col.set(0xffffff)); o.count = 0; o.name = name; o.frustumCulled = false; o.userData.noCollide = true; o.receiveShadow = true; group.add(o); return o; };
+  const kit = (k) => { if (sets[k]) return sets[k]; const mk = (g, m, n, name) => { const o = new InstancedMesh(g, m, n); o.instanceMatrix.setUsage(DynamicDrawUsage); o.setColorAt(0, col.set(0xffffff)); o.count = 0; o.name = name; o.frustumCulled = false; o.userData.noCollide = true; o.receiveShadow = true; o.visible = false; group.add(o); whenReady(o, () => { o.ok = true; lastN = -1; }); return o; };
     const sm = ZONES[k][1](taPlainOr(k)), gm = ZONES[k][1](taPlainOr(k)); gm.vertexColors = true; gm.side = 0; return (sets[k] = { s: mk(pg, grow(sm, 's' + k), MAXS, 'loose-stones'), g: mk(bg, grow(gm, 'g' + k), MAXT, 'loose-tufts') }); };
   const taPlainOr = (k) => (ZONES[k][1] === front ? null : taPlain(0xffffff, 1));
   // the ground meshes' triangles, in cells of 4 m on the map
@@ -68,11 +69,12 @@ export function looseGround(roots) {
     for (let ring = 0; ring <= c; ring++) for (let i = ci - ring; i <= ci + ring; i++) for (let j = cj - ring; j <= cj + ring; j++) { if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== ring || Math.hypot((i + 0.5) * CELL - eye.x, (j + 0.5) * CELL - eye.z) > R + 3) continue; const key = i * 65536 + j; let L = cells.get(key); if (!L) { if (made++ > 14) { whole = false; continue; } L = fill(i, j); cells.set(key, L); }
       for (const [k, kind, x, y, z, turn, size, tone, nx, nz] of L) { const K = kit(k), o = kind ? K.g : K.s; if (o.count >= (kind ? MAXT : MAXS)) continue; P.set(x, y + (kind ? -0.005 : size * 0.12), z); if (kind) { S.set(size, size * (0.8 + 0.5 * tone), size); e.set(nz * 0.4, turn, -nx * 0.4); } else { S.set(size * (0.8 + 0.5 * tone), size * (0.6 + 0.5 * ((tone * 7) % 1)), size); e.set(nz, turn, -nx); } M.compose(P, q.setFromEuler(e), S); o.setMatrixAt(o.count, M);
         const t = (tone * 13.7) % 1; if (kind) t < 0.8 ? col.setRGB(0.62 + 0.16 * t, 0.5 + 0.12 * t, 0.27 + 0.06 * t) : col.setRGB(0.34, 0.37, 0.15); else t < 0.72 ? col.setRGB(0.36 + 0.2 * t, 0.335 + 0.19 * t, 0.3 + 0.18 * t) : col.setRGB(0.38, 0.29, 0.21); o.setColorAt(o.count, col); o.count++; } }
-    for (const o of sets) if (o) for (const m of [o.s, o.g]) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    for (const o of sets) if (o) for (const m of [o.s, o.g]) { m.visible = m.ok && m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
     if (cells.size > 900) cells.clear(); void n; return whole; };
   // called once a frame before drawing
   const tick = (cam) => { eye.setFromMatrixPosition(cam.matrixWorld);
-    if (!looked) { looked = true; for (const o0 of roots) o0?.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.position) return; const k = ZONES.findIndex(([t]) => (typeof t === 'function' ? t(o) : t.test(o.name))); if (k >= 0) found.push({ o, k }); }); return; }
+    if (!looked) { looked = true; for (const o0 of roots) o0?.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || !o.geometry?.attributes.position) return; const k = ZONES.findIndex(([t]) => (typeof t === 'function' ? t(o) : t.test(o.name))); if (k >= 0) found.push({ o, k }); }); for (const f of found) near.push({ k: f.k, b: new Box3().setFromObject(f.o) }); return; }
+    if (near.length && ++beat % 10 === 0) { const q = near.findIndex((n) => sets[n.k] || n.b.distanceToPoint(eye) < SOON); if (q >= 0) kit(near.splice(q, 1)[0].k); }   // (a ground's stones and grass, empty, when one is on the way there: their shaders are made before they are seen)
     if (found.length) { ready.push(sort(found.shift())); if (!found.length) cells.clear(); return; }
     if (last && last.distanceToSquared(eye) < 2.2 && lastN === 1) return; lastN = lay() ? 1 : 0; last = (last || new Vector3()).copy(eye); };
   group.userData = { tick, noCollide: true, zones: ready }; return group;

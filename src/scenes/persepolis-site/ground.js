@@ -283,6 +283,7 @@ export function groundMaterial(mode, complete = false) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       ${mode === 'pave' ? '' : `{ vec3 gW = ggNormal(normalize(vWn), gBump * (1.0 - rockK), vec3(CT, 0.0, -ST), vec3(ST, 0.0, CT)); if (rockK > 0.0) gW = normalize(mix(gW, rockNw, rockK)); normal = normalize((viewMatrix * vec4(gW, 0.0)).xyz); }`}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * 0.7;
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK${mode === 'pave' ? '' : ' * (1.0 + 0.7 * gravK)'};`);
     // the complete state: its torches, the cool moon (complete-light.js)
     if (complete) sh.fragmentShader = completeLight(sh.fragmentShader, { moon: 0.04 });

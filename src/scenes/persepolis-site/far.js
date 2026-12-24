@@ -28,7 +28,7 @@ function cluster({ A, index, c, keep }) {
   return { A: R, index: ns > 65535 ? out.slice(0, o) : new Uint16Array(out.subarray(0, o)) };
 }
 // numbers of an attribute as they are read by a shader (normalised ones turned to fractions)
-const numbers = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array; const s = a.itemSize, r = new Float32Array(a.count * s); for (let i = 0; i < a.count; i++) for (let j = 0; j < s; j++) r[i * s + j] = a.getComponent(i, j); return r; };
+const numbers = (a) => { if (a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) return a.array; const s = a.itemSize, r = new Float32Array(a.count * s), A = a.array, f = !a.normalized ? 1 : A instanceof Int8Array ? 1 / 127 : A instanceof Uint8Array ? 1 / 255 : A instanceof Int16Array ? 1 / 32767 : A instanceof Uint16Array ? 1 / 65535 : 0; if (f && !a.isInterleavedBufferAttribute && !a.isFloat16BufferAttribute) { for (let i = 0; i < r.length; i++) { const q = A[i] * f; r[i] = q < -1 && f !== 1 ? -1 : q; } return r; } for (let i = 0; i < a.count; i++) for (let j = 0; j < s; j++) r[i * s + j] = a.getComponent(i, j); return r; };
 let worker = null, views = 0; const waiting = new Map(); let turn = 0;   // views: how many scenes use the worker; the last one to go ends it
 const weight = (g) => { let n = g.index ? g.index.array.byteLength : 0; for (const a of Object.values(g.attributes)) n += a.array.byteLength; return n; };
 function lighter(g, c) {

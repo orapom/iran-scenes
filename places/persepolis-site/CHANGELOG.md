@@ -5,6 +5,37 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-24: flight without stops
+- **Causes, by profile:** shaders waited for at their first drawing (60 of 250 in one flight, 0.1 to 0.7 s each); the palaces' relief pictures drawn on the page (2 to 8 s of work in blocks of up to 0.6 s); textures of 33 MB and shapes of 15 to 30 MB sent at once.
+- **Now:** README.md, "No stops". New: `ahead.js`, `stand-in.js`, `atlas-job.js`, `atlas-worker.js`, `atlas-near.js`.
+- **Checked by the builder,** in turn with the build before, 1440 x 900 at 2x, machine load 5 to 13:
+
+| | stops over 50 ms, before | now | longest, before | now |
+|---|---|---|---|---|
+| flight of 45 s, today (three runs) | 38, 51, 53 | 7, 9, 15 | 600-696 ms | 265-338 ms |
+| flight of 45 s, as built (three runs) | 43, 58, 54 | 10, 7, 11 | 546-640 ms | 193-256 ms |
+| flight, phone size, today (one run) | 12 | 2 | 562 ms | 189 ms |
+| walk of 15 s, today / as built (one run each) | 1 / 7 | 1 / 3 | 218 / 170 ms | 200 / 78 ms |
+| first visit, shaders new to the machine: today / as built (one run each) | 93 / 88 | 61 / 62 | 1288 / 3907 ms | 605 / 1915 ms |
+
+- **Turning on the spot:** as built 0, 5 and 0 stops before, 7, 0 and 0 now; today 0 and 1. The first picture comes as early as before (6.3 to 7.1 s here). Memory after a tour: +1 % in both states.
+- **Looked at:** ten close views, a tomb's front, low sun and night in both states, four parts in the part viewer: as before, no errors.
+- **Switching the state in front of a painted stair:** it stood bare for 5.5 s after one had arrived, and for good when the painted state had been left for over 90 s; now it is painted about a second after arrival.
+- **Left:** the aim (none over 50 ms) is not reached. The longest stop left, and many of the others, is the walk's grid in the shared explore code; the rest are mostly first questions about new shaders (50 to 75 ms) and, in the east as built, 27 MB of shapes sent at once. A first visit as built still stops for up to 1.9 s.
+- **Reviewed by** an independent reviewer (Opus 5.6, built none of it; Codex: unavailable), beside the live build: thirteen spots by day, five by night, six in the morning, both states, phone size, four parts, the state switch (5 of 5): equal or better, no errors.
+  Three flights each in turn on a busier machine (load 5 to 14), live, then new: longest stop today 560-630, then 276-432 ms, as built 610-865, then 239-309 ms; stops over 100 ms 8-24, then 1-8, and 37-53, then 5-10. Stops over 50 ms as built 70-98, then 40-51;
+  today 51-79, then 16-80: no clear gain there under that load. **Left:** jumping straight to the Tachara on a fresh page as built, its reliefs stand 5 to 6 s after arrival (3.6 s before): the worker is slower to the first picture.
+
+## 2026-12-24: the shadows follow the sun
+- **The fault (the owner saw it):** the light had one direction by day and one by night; only the drawn sun moved. And the drawn sun, moon and stars stood 180° off, because the sky took the view's bearing from a point behind the camera; the scene now gives its bearing itself.
+- **Now:** the light stands where the real sun or moon stands at the clock's hour, with everything that lives off it: README.md, "How the light works". Morning comes over Kuh-e Rahmat about an hour after sunrise; a low sun is weak and warm; moonlight is as strong as the moon's phase and height; lamps come and go with the dusk.
+- **The opening picture is unchanged:** the scene opens at 14:30 on 31 January, when the real sun stands where the light always stood.
+- **Six copies of the palaces' own sun shadow** became one module (`sun-picture.js`); new `sunlight.js`.
+- **Checked by the builder:** a column's shadow against the sun's bearing at five hours: within 0.3°, at noon 1.5° (NOTES.md). Seventeen hours of the day, both states, six views each. The clock dragged through 14 hours in 8 seconds: frame time as before (median 16.6 ms opening view, 25 to 28 court, 32 to 36 from the air, machine under load), jumps in brightness smaller than before (at most 9 of 255, was 17). Four parts in the part viewer. No console errors.
+- **Left:** on a moonless night the parts of the site without lamps are dark; the garden's low trees in the south throw no shadow outside their own picture; clouds throw none.
+- **Reviewed by** an independent reviewer (Opus 5.6, built none of it; Codex: unavailable): 24 December by the hour, sixteen hours, four views, both states, and beside the reference photos. The shadows turn with the sun; before noon the west front lies in shade with only
+  the steps' edges lit, as on the visitors' morning photo; lamps come at dusk and none burns by day outdoors. **Left:** in the last quarter of an hour before sunset the front is a dull brown, where the evening photo has it golden; the drawn moon of the opening view keeps one place all evening.
+
 ## 2026-12-23: the inscriptions, cut sign by sign after their stones
 - **New: thirteen Old Persian texts, 5 999 signs** that were blank or unreadable rows until now: four over the colossi of the Gate of All Nations, one on each of the Apadana's stairs, five in the Tachara (western stairs, southern stairs, western anta, both jambs of the southern doorway), two on the founder's stone in the southern wall. Today a sign nobody can make out on the photographs is left out; as built it stands, as the edition gives it.
 - **New stones and fields:** the founder's stone (7.20 x 2.05 m, `founder-stone.js`); the fields at the ends of the Apadana's wings, between the last delegation and the lion and bull, which were missing altogether; on the Tachara's western stairs the field at its true breadth (0.84 m, was 1.00) between two bands of rosettes that were missing.

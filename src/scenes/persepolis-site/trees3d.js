@@ -8,6 +8,7 @@ import {
   InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
+import { lampU } from './stone.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
@@ -128,11 +129,13 @@ function clumpGeometry() {
 }
 
 export function trees3d(patchMist = () => {}) {
-  const uniforms = { uTime: { value: 0 } };
+  const uniforms = { uTime: { value: 0 }, keyT: lampU.keyT };
   const mkLeaf = (map) => { const leafMat = new MeshLambertMaterial({ map, alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide });   // matt: a gloss turned the needles pale against the light
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec3 aSun; uniform vec3 keyT; attribute vec4 aWind;')
+      // the side of the crown turned to the sun (or, fainter, the moon) is the lighter one, whatever the hour: aSun is the clump's way out of its crown, as long as the light tells on it
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb *= 1.0 + max(dot(aSun, keyT), 0.0);')
       // the crown's own normal: out from its middle, a little up
       .replace('#include <defaultnormal_vertex>', `
         vec3 cwp = (instanceMatrix * vec4(position, 1.0)).xyz;
@@ -168,8 +171,8 @@ export function trees3d(patchMist = () => {}) {
   };
   patchMist(woodMat, { key: 'wood3d' });
 
-  // plant([{kind, x, y, z, h, tint [r,g,b]}], lightDir): lightDir is the sun's direction (to the sun), for the crowns' shading
-  function plant(scene, list, lightDir, seed = 931) {
+  // plant([{kind, x, y, z, h, tint [r,g,b]}]), in a group turned with the terrace: the crowns' lit side follows the light (stone.js, keyT)
+  function plant(scene, list, seed = 931) {
     const r = rng(seed), R = (a, b) => a + r() * (b - a);
     const leaves = [], wood = [];
     const up = new Vector3(0, 1, 0), q = new Quaternion(), d = new Vector3();
@@ -203,10 +206,9 @@ export function trees3d(patchMist = () => {}) {
           if (y > 0.5) y = 0.5 + (y - 0.5) * 0.5;
           const p = new Vector3(pd.c.x + x * pd.rx, pd.c.y + y * pd.ry, pd.c.z + z * pd.rx);
           d.set(x, y * 1.2 + 0.35, z).normalize();
-          const lit = Math.max(0, d.dot(lightDir)), low = 0.55 + 0.45 * (y * 0.5 + 0.5);
-          const k2 = low * (0.62 + 0.5 * lit) * R(0.8, 1.15);
+          const low = 0.55 + 0.45 * (y * 0.5 + 0.5), k2 = low * 0.62 * R(0.8, 1.15);
           q.setFromAxisAngle(up, r() * 6.28);
-          leaves.push({ p, s: R(1.35, 2.0), q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: pd.c, wind: [...wind, r()], needle: true });
+          leaves.push({ p, s: R(1.35, 2.0), q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: pd.c, sun: d.clone().multiplyScalar(0.5 / 0.62), wind: [...wind, r()], needle: true });
         }
       }
     };
@@ -220,9 +222,9 @@ export function trees3d(patchMist = () => {}) {
         const a = r() * 6.28, dd = rad * Math.sqrt(R(0.35, 1));
         const p = new Vector3(t.x + Math.cos(a) * dd, t.y + h * f, t.z + Math.sin(a) * dd);
         d.set(Math.cos(a), 0.35, Math.sin(a)).normalize();
-        const lit = Math.max(0, d.dot(lightDir)), k2 = (0.5 + 0.5 * dd / Math.max(0.1, rad)) * (0.6 + 0.55 * lit) * R(0.8, 1.12);
+        const k2 = (0.5 + 0.5 * dd / Math.max(0.1, rad)) * 0.6 * R(0.8, 1.12), sun = d.clone().multiplyScalar(0.55 / 0.6);
         q.setFromAxisAngle(up, r() * 6.28);
-        leaves.push({ p, s: Math.max(0.55, rad * 0.9) * R(0.75, 1.1), q: q.clone(), c: [t.tint[0] * k2, t.tint[1] * k2, t.tint[2] * k2], center: new Vector3(t.x, t.y + h * f, t.z), wind: [...wind, r()], needle: true });
+        leaves.push({ p, s: Math.max(0.55, rad * 0.9) * R(0.75, 1.1), q: q.clone(), c: [t.tint[0] * k2, t.tint[1] * k2, t.tint[2] * k2], center: new Vector3(t.x, t.y + h * f, t.z), sun, wind: [...wind, r()], needle: true });
       }
     };
     for (const t of list) {
@@ -264,13 +266,13 @@ export function trees3d(patchMist = () => {}) {
         // shade: deep and low is dark, the lit side bright
         d.set(x, y * 0.8 + 0.25, z).normalize();
         const rad = Math.hypot(x, y, z);
-        const lit = Math.max(0, d.dot(lightDir)), ao = 0.35 + 0.65 * Math.min(1, rad), low = 0.6 + 0.4 * (y * 0.5 + 0.5);
-        const k2 = ao * low * (0.66 + 0.42 * lit) * R(0.78, 1.15) * tv;
+        const sun = d.clone().multiplyScalar(0.42 / 0.66), ao = 0.35 + 0.65 * Math.min(1, rad), low = 0.6 + 0.4 * (y * 0.5 + 0.5);
+        const k2 = ao * low * 0.66 * R(0.78, 1.15) * tv;
         const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' ? 1.6 : 1) * (nl > 1 ? 0.85 : 1);
         q.setFromAxisAngle(up, r() * 6.28);
         const fl = t.flowers && r() < 0.4, pink = t.flowers === 'pink';
         const yl = R(-0.03, 0.05) + hue;
-        leaves.push({ p, s: fl ? s * 0.6 : s, q: q.clone(), c: fl ? (pink ? [0.95 * k2, 0.45 * k2, 0.6 * k2] : [0.85 * k2, 0.1 * k2, 0.08 * k2]) : [(t.tint[0] + yl) * k2 * 1.1, t.tint[1] * k2 * 1.1, (t.tint[2] - yl * 0.5) * k2 * 1.05], center: C, wind: [...wind, r()] });
+        leaves.push({ p, s: fl ? s * 0.6 : s, q: q.clone(), c: fl ? (pink ? [0.95 * k2, 0.45 * k2, 0.6 * k2] : [0.85 * k2, 0.1 * k2, 0.08 * k2]) : [(t.tint[0] + yl) * k2 * 1.1, t.tint[1] * k2 * 1.1, (t.tint[2] - yl * 0.5) * k2 * 1.05], center: C, sun, wind: [...wind, r()] });
       }
     }
     // leaves and needles: one instanced draw each
@@ -278,12 +280,12 @@ export function trees3d(patchMist = () => {}) {
     for (const [L0, mat] of [[leaves.filter((l) => !l.needle), leafMat], [leaves.filter((l) => l.needle), needleMat]]) {
       if (!L0.length) continue;
       const lg = clumpGeometry(), lm = new InstancedMesh(lg, mat, L0.length);
-      const cen = new Float32Array(L0.length * 3), wnd = new Float32Array(L0.length * 4);
+      const cen = new Float32Array(L0.length * 3), sun = new Float32Array(L0.length * 3), wnd = new Float32Array(L0.length * 4);
       L0.forEach((L, i) => {
         o.position.copy(L.p); o.quaternion.copy(L.q); o.scale.setScalar(L.s); o.updateMatrix(); lm.setMatrixAt(i, o.matrix); lm.setColorAt(i, col.setRGB(...L.c));
-        cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
+        cen.set([L.center.x, L.center.y, L.center.z], i * 3); L.sun.toArray(sun, i * 3); wnd.set(L.wind, i * 4);
       });
-      lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
+      lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aSun', new InstancedBufferAttribute(sun, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
       lm.frustumCulled = false; lm.castShadow = true; lm.receiveShadow = true; scene.add(lm); meshes[mat === leafMat ? 'broad' : 'needle'] = lm;
     }
     // wood

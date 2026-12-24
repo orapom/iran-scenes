@@ -2,7 +2,7 @@
 // kerbed beds along the avenues' middles, a long flat pergola on the north-western avenue; round trees and cypresses standing singly. West of the star a second roundabout with its pool, the frame of the Tent of Honour, the bare floor of the
 // dining tent, a round floor in the south. Where each stands: the satellite (±1.5 m; the southern avenue's last two pairs were set by the others' spacing and agree with the zoom 17 picture); frames: tent-frame.js. As built: nothing of it.
 import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, InstancedMesh, LOD, MeshStandardMaterial, Object3D, Vector3 } from 'three';
-import { terraceGroup, toTerrace } from './frame.js';
+import { terraceGroup } from './frame.js';
 import { rnd } from './tachara-geo.js';
 import { Kit, landY } from './kit.js';
 import { TC } from './around-soil.js';
@@ -24,7 +24,7 @@ function brush(seed) {
   const r = rnd(seed), p = []; for (let i = 0; i < 46; i++) { const a = r() * 6.28, e = r() * 0.9, L = 0.55 + r() * 0.5; let x = (r() - 0.5) * 0.3, y = 0, z = (r() - 0.5) * 0.3, dx = Math.cos(a) * Math.cos(e), dy = Math.sin(e) + 0.3, dz = Math.sin(a) * Math.cos(e); for (let k = 0; k < 3; k++) { const s = L / 3, X = x + dx * s, Y = Math.max(0.01, y + dy * s), Z = z + dz * s, w = 0.012 - k * 0.003; p.push(x - w * dz, y, z + w * dx, x + w * dz, y, z - w * dx, X, Y, Z, x, y - w, z, x, y + w, z, X, Y, Z); x = X; y = Y; z = Z; dx += (r() - 0.5) * 0.9; dy += (r() - 0.6) * 0.7; dz += (r() - 0.5) * 0.9; } }
   const g = new BufferGeometry(), n = new Float32Array(p.length); for (let i = 0; i < n.length; i += 3) { n[i] = p[i] * 0.6; n[i + 1] = 1; n[i + 2] = p[i + 2] * 0.6; } g.setAttribute('position', new BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new BufferAttribute(n, 3)); g.normalizeNormals(); return g;
 }
-export function tentCity(era = 'today', SUN = null) {
+export function tentCity(era = 'today') {
   const site = terraceGroup('west-tent-city'); if (era === 'complete') return site; const k = new Kit(), r = rnd(2.6), o = new Object3D(), n = TENTS.length, up = 0.26;
   const inst = (geo, mat, name, L, set, opt = {}) => { const m = new InstancedMesh(geo, mat, L.length); L.forEach((t, i) => { o.scale.setScalar(1); o.rotation.set(0, 0, 0); set(t, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; m.castShadow = opt.cast !== false; m.receiveShadow = true; if (opt.solid !== true) m.userData.noCollide = true; m.computeBoundingSphere(); (opt.to || site).add(m); return m; };
   // toward the avenue: from each tent to its fellow across it
@@ -50,11 +50,11 @@ export function tentCity(era = 'today', SUN = null) {
   // the Tent of Honour's frame, the dining tent's floor behind it, the round floors in the south
   { const [x, z] = [-540, 245], h = honourFrame(); h.position.set(x, landY(x, z) + 0.45, z); site.add(h); const y = landY(-598, 243); for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) k.box(-628 + i * 7.6, y - 0.5, 233.5 + j * 9.2, 7.55, 0.82 + 0.01 * ((i * 7 + j * 5) % 3), 9.15, 0, [0x9fa9a4, 0xa7aca2, 0x98a3a1, 0xadaea2][(i * 3 + j * 5) % 4]); for (const [u, v, R] of [[-556, 404, 12.2], [-345, 442, 9.5]]) k.put(new CylinderGeometry(R, R, 0.6, 40).translate(u, landY(u, v), v), 0xb3aa97); }
   k.build(site, 'west-tent-city-walls');
-  if (SUN) { const T3 = trees3d(), s = toTerrace(SUN.x, SUN.y, SUN.z, new Vector3()).normalize(), L = SINGLE.map(([x, z, q], i) => { const cy = q < 2.5 || i % 5 === 1, kind = cy ? 'cypress' : i % 3 ? 'eldar' : 'elm'; return { kind, x, z, y: landY(x, z) - 0.05, h: cy ? 5.5 + q * 1.6 : kind === 'elm' ? q * 2.3 : 6 + q * 1.5, wk: cy ? 1.5 : 1, tint: cy ? [0.1, 0.14, 0.09] : kind === 'elm' ? [0.17, 0.22, 0.1] : [0.17, 0.22, 0.125], pad: 0.9 + q * 0.06, branches: 6 }; }); T3.plant(site, L, s, 611); site.traverse((q) => { if (q.isMesh && !/^west-/.test(q.name)) { q.name = 'west-star-trees'; q.userData.noCollide = true; } }); }
+  { const T3 = trees3d(), L = SINGLE.map(([x, z, q], i) => { const cy = q < 2.5 || i % 5 === 1, kind = cy ? 'cypress' : i % 3 ? 'eldar' : 'elm'; return { kind, x, z, y: landY(x, z) - 0.05, h: cy ? 5.5 + q * 1.6 : kind === 'elm' ? q * 2.3 : 6 + q * 1.5, wk: cy ? 1.5 : 1, tint: cy ? [0.1, 0.14, 0.09] : kind === 'elm' ? [0.17, 0.22, 0.1] : [0.17, 0.22, 0.125], pad: 0.9 + q * 0.06, branches: 6 }; }); T3.plant(site, L, 611); site.traverse((q) => { if (q.isMesh && !/^west-/.test(q.name)) { q.name = 'west-star-trees'; q.userData.noCollide = true; } }); }
   void n; return site;
 }
 export const meta = {
   id: 'persepolis-site/tent-city', name: { fa: 'شهر چادری ۱۳۵۰', en: 'The tent city of 1971' }, kind: 'building', place: 'persepolis-site', made: 'code',
   size: { w: 440, d: 330, h: 12 }, sources: ['places/persepolis-site/NOTES.md#today-the-tent-city-and-the-woods'], budget: { tris: 420000 },
 };
-export function build(ctx = {}) { return tentCity(ctx.era, ctx.SUN); }
+export function build(ctx = {}) { return tentCity(ctx.era); }

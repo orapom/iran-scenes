@@ -43,7 +43,7 @@ export function sinkTreasury(front, others, C = false) {
     for (let i = 0; i < g.count; i++) { v.fromBufferAttribute(g, i).applyMatrix4(o.matrixWorld); toTerrace(v.x, v.y, v.z, v); if (v.z < (k === 1 ? 199.9 : 199.3) || !low(v.x + (k === 2 ? 0.75 : k === 3 ? -1.5 : 0), v.z) || v.x < 131.2) continue; const t = baseY(v.x, v.z) - 0.45; if (v.y > t) { g.setY(i, g.getY(i) - (v.y - t)); n++; } }
     if (n) { g.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } });
 }
-export function treasuryGround(era = 'today', SUN = null) {
+export function treasuryGround(era = 'today') {
   const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), gr = new SB(), red = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
   const bump = (x, z) => (C ? 0 : 0.07 * (vn(x * 0.31, z * 0.31, 3) - 0.5) + 0.02 * (vn(x * 1.3, z * 1.3, 2) - 0.5)), H = (x, z) => baseY(x, z) + bump(x, z) * (z > 200 ? 1 : 0);
   // ---------------------------------------------------------------- streets and open ground, in strips so that the cut's edges stay sharp
@@ -69,15 +69,15 @@ export function treasuryGround(era = 'today', SUN = null) {
   M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x966a5c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
   M(bank, C ? ground('plaster', { foot: -50, top: 90, color: 0xcfc0a6 }) : roomSoil(), 'treasury-bank');
   for (let i = 0; i < NLR; i++) trU.taLp.value[i].set(0, -999, 0, 0);
-  if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); if (SUN) grove(g, SUN); }
+  if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); grove(g); }
   return site;
 }
 // the pines and cypresses round the museum (satellite, photographs)
-function grove(g, SUN) {
+function grove(g) {
   const r = rnd(3.3), L = [], add = (kind, x, z, h) => L.push({ kind, x, y: baseY(x, z) - 0.1, z, h, tint: kind === 'cypress' ? [0.1, 0.14, 0.09] : [0.17 + r() * 0.04, 0.22 + r() * 0.04, 0.13], pad: 0.9 + r() * 0.35, branches: 4 + Math.floor(r() * 4) });
   for (const [x, z, h] of [[140.6, 234.6, 12.5], [141.6, 239.6, 13.5], [140.8, 243.6, 12], [145.6, 235.4, 11]]) add('eldar', x, z, h * 1.15); add('cypress', 162.2, 243.2, 13.5); add('cypress', 141.0, 246.0, 9.5); add('eldar', 160.4, 236.8, 11.5);
   for (const [x, z, h] of [[143.5, 336.4, 13], [147.8, 339.6, 14.5], [152.6, 336.8, 11], [156.5, 341.0, 12], [161.8, 337.4, 14.5], [166.4, 340.4, 15], [169.4, 336.0, 13], [173.6, 341.6, 12.5], [145.0, 343.6, 12], [151.2, 343.8, 10], [158.6, 344.6, 13], [138.2, 339.4, 12], [164.2, 334.6, 11]]) add(r() < 0.12 ? 'cypress' : 'eldar', x, z, h * 1.22);
-  const T3 = trees3d(), s = toTerrace(SUN.x, SUN.y, SUN.z, new Vector3()).normalize(), q = new Group(); q.name = 'treasury-trees'; T3.plant(q, L, s, 741); g.add(q); let first = null; q.traverse((o) => { if (o.isMesh) { o.userData.noCollide = true; o.receiveShadow = false; first ??= o; } });
+  const T3 = trees3d(), q = new Group(); q.name = 'treasury-trees'; T3.plant(q, L, 741); g.add(q); let first = null; q.traverse((o) => { if (o.isMesh) { o.userData.noCollide = true; o.receiveShadow = false; first ??= o; } });
   if (first) { const own = first.onBeforeRender; first.onBeforeRender = (...a) => { if (T3.uniforms?.uTime) T3.uniforms.uTime.value = performance.now() / 1000; own?.apply(first, a); }; }
   const sh = L.map(({ x, y, z, h, kind }) => (kind === 'cypress' ? new CylinderGeometry(0.15, 0.95, h, 8).translate(x, y + h / 2, z) : new CylinderGeometry(1.9, 2.4, h * 0.34, 9).translate(x, y + h * 0.8, z))), m = new Mesh(merge(sh), new MeshBasicMaterial()); m.visible = false; m.userData.noCollide = true; casts(m); g.add(m);   // unseen: their shade
   const tr = new Mesh(merge(L.map(({ x, y, z }) => new CylinderGeometry(0.22, 0.25, 2.4, 7).translate(x, y + 1.2, z))), new MeshBasicMaterial({ visible: false })); tr.name = 'treasury-trunks'; g.add(tr);

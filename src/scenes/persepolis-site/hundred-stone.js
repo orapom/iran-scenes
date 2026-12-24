@@ -4,47 +4,19 @@
 // Two lights, for the site's shadow box ends far west of here: HALL (the hall and its portico) and ROAD (the court, the gate, the Army Road);
 // each draws a depth picture of its meshes from the sun once, and again when the sun or moon changes.
 import { withRoomTorches } from './room-torches.js';
-import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
-import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { taStone, TONE, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { HC, yF, FRAMES, KIND, COLS, G } from './hundred-plan.js';
 import { cubeGLSL, setDoors, fromFrames, NO_DOORS } from './door-light.js';
 import { cubeUniforms } from './hall-cube.js';
-import { castersOf, addCaster } from './casters.js';
+import { sunPicture, sunUniforms } from './sun-picture.js';
 
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
-const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const COS = Math.cos(TURN).toFixed(6), SIN = Math.sin(TURN).toFixed(6), f = (x) => Number(x).toFixed(3);
 
 export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO_DOORS, cube = null, tone = null, nightSky = 0.3, torches = null }) {
-  const u = {
-    taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
-    taLp: { value: Array.from({ length: NLH }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLH }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
-  };
-  const casters = new Set(), dir = new Vector3(), last = new Vector3(), bias = 0.05 / far;
-  let RT = null, cam = null, count = -1, key = null, keyScene = null, dirty = false;
-  const draw = (renderer, scene) => {
-    if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
-    if (!key) return;
-    dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
-    if (!dirty && count === casters.size && dir.dot(last) > 0.99998) return;
-    const mine = castersOf(casters, scene);
-    last.copy(dir); u.taSun.value.copy(dir); count = casters.size; dirty = false;
-    if (!RT) {
-      const depth = new DepthTexture(size, size, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
-      RT = new WebGLRenderTarget(size, size, { depthTexture: depth, generateMipmaps: false }); cam = new OrthographicCamera(-half, half, half, -half, 1, far);
-    }
-    const c = toSite(...centre); cam.position.copy(c).addScaledVector(dir, far / 2); cam.lookAt(c); cam.updateMatrixWorld();
-    const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of mine) { m.updateWorldMatrix(true, false); let q; if (m.isInstancedMesh) { q = m.clone(); q.geometry = m.userData.full || m.geometry; q.material = mat; q.count = m.count; q.onBeforeRender = () => {}; } else q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
-    const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
-    mat.dispose();
-    u.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-    u.taSh.value = RT.depthTexture; u.taOn.value = 1;
-  };
+  const u = sunUniforms(NLH, [1.0, 0.56, 0.25]), bias = 0.05 / far, PIC = sunPicture({ u, size, half, far, centre: () => toSite(...centre) });
   const GLSL = /* glsl */`
   uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NLH}]; uniform vec4 taLd[${NLH}]; uniform vec3 taLc;
   vec3 taLoc(vec3 P) { return vec3(P.x * ${COS} - P.z * ${SIN} - ${f(HC.cx)}, P.y - ${f(yF)}, P.x * ${SIN} + P.z * ${COS} - ${f(HC.cz)}); }
@@ -105,10 +77,7 @@ export function makeLight(name, { centre, half, size, far = 420, sky, doors = NO
     stone: (o = {}) => { const m = adopt(taStone({ tone, ...o })); m.color.setRGB(...(o.fresh ? [2.75, 2.42, 2.02] : o.tint || [1.01, 0.98, 0.935])); if (o.fresh) m.userData.fresh = 1; return m; },
     ground: (mode, p) => T9(adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), mode === 'plaster'),
     lit: (m, o) => (o?.roof ? T9(adopt(taLight(m, o)), false) : adopt(taLight(m, o))),
-    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
-    also: (o) => { o?.traverse((m) => { if (m.isMesh && m.castShadow) addCaster(casters, m); }); },   // what belongs to another light but shades this one's things
-    touch: () => { dirty = true; },
-    hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
+    ...PIC,   // casts, also, touch, hook
   };
 }
 // the sky a point sees under the roofs as built. The hall: from its seven windows and two doors in the north, and the openings over the

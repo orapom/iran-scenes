@@ -9,7 +9,7 @@
 //  - 'step': the treads and risers, joints across each step at its own places, the walking line worn and polished.
 // A shared tileable noise texture (four independent fbm channels) gives grain, pits and stains at several scales.
 // Night: every stone surface takes the floodlights (lamps from below, thrown up the walls) by the same code.
-import { MeshStandardMaterial, Color, Vector3, DataTexture, RGBAFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, RedFormat, HalfFloatType, ClampToEdgeWrapping, DataUtils } from 'three';
+import { MeshStandardMaterial, Color, Vector3, Vector4, DataTexture, RGBAFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, RedFormat, HalfFloatType, ClampToEdgeWrapping, DataUtils } from 'three';
 import { rng } from '../../tex.js';
 import { ST as SR } from './frame.js';
 
@@ -54,7 +54,16 @@ const nullTex = new DataTexture(new Uint8Array(4), 1, 1); nullTex.needsUpdate = 
 export const lampU = {
   lampK: { value: 0 }, lampCol: { value: new Color(1.0, 0.37, 0.09) },
   washF: { value: nullTex }, washU: { value: nullTex }, washG: { value: nullTex },
+  // the hour's daylight (sunlight.js): how much the sunlit ground throws back (1 under the light the site was tuned in), how strongly each side of a hall sends day in (terrace east, west, south, north), and the way
+  // to the sun or moon in the terrace frame, as long as it is strong
+  sunB: { value: 1 }, sideW: { value: new Vector4(1, 1, 1, 1) }, keyT: { value: new Vector3(0, 1, 0) },
 };
+export const DAY_GLSL = `
+#ifndef PSS_DAY
+#define PSS_DAY
+uniform float sunB; uniform vec4 sideW; uniform vec3 keyT;
+#endif
+`;
 // lamps: [[tx, y, tz] terrace frame, [aim] terrace frame, power, cone (cos of the half-angle where it fades out)]
 // faceX(tz): the outer face of the front at tz (terrace frame)
 export function bakeWash(lamps, faceX) {
@@ -83,7 +92,11 @@ export function bakeWash(lamps, faceX) {
   lampU.washF.value = mk(F, NZ, NY); lampU.washU.value = mk(U, NZ, NY); lampU.washG.value = mk(G, NX, NZ);
 }
 const CT = Math.cos(21 * Math.PI / 180).toFixed(6), STn = Math.sin(21 * Math.PI / 180).toFixed(6);
-export const LAMP_GLSL = `uniform float lampK; uniform vec3 lampCol; uniform sampler2D washF; uniform sampler2D washU; uniform sampler2D washG;
+export const LAMP_GLSL = `${DAY_GLSL}
+uniform float lampK;
+// what a face turned from the sun gets back from the sunlit ground before it, by day (a face in the sun is as it was)
+vec3 shadeFill(vec3 Nw) { return vec3(0.98, 0.93, 0.86) * 0.13 * sunB * (1.0 - clamp(lampK / 0.95, 0.0, 1.0)) * (1.0 - smoothstep(-0.05, 0.4, dot(Nw, vec3(keyT.x * 0.9335804 + keyT.z * 0.3583679, keyT.y, keyT.z * 0.9335804 - keyT.x * 0.3583679)))); }
+ uniform vec3 lampCol; uniform sampler2D washF; uniform sampler2D washU; uniform sampler2D washG;
   // the baked floodlight wash at a world point with a view-space normal (see bakeWash)
   vec3 washAt(vec3 Pw, vec3 Nv) {
     vec3 Nw = normalize((vec4(Nv, 0.0) * viewMatrix).xyz);
@@ -299,6 +312,7 @@ export function stoneMaterial(mode = 'wall', opts = {}) {
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform float footY; uniform float flightW; uniform float courseH;\n#ifdef FRESH\n#define HOLES false\n#else\n#define HOLES true\n#endif`);
@@ -325,6 +339,7 @@ export function litMaterial(params, onFrag) {
         vWp = (modelMatrix * w4).xyz; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform sampler2D nTex;\n' + LAMP_GLSL)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += material.diffuseColor * shadeFill(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
     if (onFrag) sh.fragmentShader = onFrag(sh.fragmentShader);
   };

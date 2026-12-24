@@ -4,6 +4,7 @@
 // G what is broken away (era 'today'). The faces read it by aUv (ReliefPanel below; tachara-stone.js).
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils, BufferGeometry, Float32BufferAttribute } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import { FIG } from './tachara-figures.js';
 import { rnd, vn } from './tachara-geo.js';
 import { Paint, paintStamps, parasol, BLANK } from './relief-paint.js';
@@ -48,7 +49,7 @@ export function taAtlas(era = 'today') {
   const upload = (x0 = 0, x1 = W, y0 = 0, y1 = H) => { for (let y = y0; y < y1; y++) { const r = (H - 1 - y) * W; for (let x = x0; x < x1; x++) { const i = y * W + x, k = (r + x) * 2; D[k] = LUT[Math.min(4095, F[i] * HS * 4096 | 0)]; D[k + 1] = LUT[G[i] << 4]; } } tex.needsUpdate = true; };
   drawn(F, C); upload(0, W, Math.floor(3.1 * PPM), H);
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark('reliefs-tachara-start');
+    if (A.started) return; A.started = true; performance.mark('reliefs-tachara-start'); if (await atlasJob('tachara', [era], A)) { A.ready = true; performance.mark('reliefs-tachara-ready'); return; }
     const maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'tachara')); })); performance.mark('reliefs-tachara-heights');
     for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (t.f === 'sphinx') await 0; }

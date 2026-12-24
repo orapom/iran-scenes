@@ -7,56 +7,26 @@
 // `relief`: the carved faces take their height from the relief atlas (tachara-atlas.js): the mesh is pushed out by it, the
 // normal and the carving's own sun shadow are worked out at every pixel.
 // The site's sun shadow box ends 100 m north of the palace, so the Tachara has its own: a depth picture of its meshes from
-// the sun, drawn once (and again when the sun or moon changes); every Tachara material reads it (taLight). taLight also dims
+// the sun, drawn anew when the sun or moon has moved (sun-picture.js); every Tachara material reads it (taLight). taLight also dims
 // the sky under the complete state's roof by the plan, and adds the night's lamps (today floodlights, as built braziers).
-import { MeshStandardMaterial, MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
-import { noiseTex, lampU } from './stone.js';
+import { MeshStandardMaterial } from 'three';
+import { noiseTex, DAY_GLSL } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
 import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
-import { castersOf, addCaster } from './casters.js';
+import { sunPicture, sunUniforms } from './sun-picture.js';
 import { PAINT_GLSL } from './relief-paint.js';
 
 export const NL = 10;
-const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
-export const taU = {
-  taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
-  taLp: { value: Array.from({ length: NL }, () => new Vector4(0, -999, 0, 0)) },    // world position, power
-  taLd: { value: Array.from({ length: NL }, () => new Vector4(0, 1, 0, 0.5)) },     // aim, cone (cos); cone < -1.5: a fire
-  taLc: { value: new Color(1.0, 0.6, 0.3) },
-};
+export const taU = sunUniforms(NL, [1.0, 0.6, 0.3]);
 
-// ------------------------------------------------------------------ the static sun shadow
-const SIZE = 2048, HALF = 31, casters = new Set(), dir = new Vector3(), last = new Vector3();
-let RT = null, cam = null, sc = null, count = -1, key = null, keyScene = null;
-export function casts(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; }
-function drawShadow(renderer, scene) {
-  if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
-  if (!key) return;
-  dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
-  if (count === casters.size && dir.dot(last) > 0.99998) return;
-  const mine = castersOf(casters, scene);
-  last.copy(dir); taU.taSun.value.copy(dir); count = casters.size;
-  if (!RT) {
-    const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
-    RT = new WebGLRenderTarget(SIZE, SIZE, { depthTexture: depth, generateMipmaps: false }); cam = new OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, 160);
-  }
-  const c = toSite(TA.cx, yF + 1, TA.cz - 1); cam.position.copy(c).addScaledVector(dir, 80); cam.lookAt(c); cam.updateMatrixWorld();
-  const mat = new MeshBasicMaterial({ side: DoubleSide }); sc = new Scene();
-  for (const m of mine) { const q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
-  const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-  renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
-  mat.dispose();
-  taU.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-  taU.taSh.value = RT.depthTexture; taU.taOn.value = 1;
-}
-// on a mesh that is in view whenever the palace is: keeps the shadow picture up to date
-export function shadowHook(mesh, also) { mesh.onBeforeRender = (r, s, c) => { if (r.getRenderTarget() !== RT || !RT) drawShadow(r, s); if (also) also(r, s, c); }; return mesh; }
+// ------------------------------------------------------------------ the palace's own sun shadow
+const SIZE = 2048, HALF = 31, PIC = sunPicture({ u: taU, size: SIZE, half: HALF, far: 160, centre: () => toSite(TA.cx, yF + 1, TA.cz - 1) });
+export const casts = PIC.casts, shadowHook = PIC.hook;
 
 // ------------------------------------------------------------------ the light every Tachara material shares
 const C = Math.cos(TURN).toFixed(6), S = Math.sin(TURN).toFixed(6);
-const LIGHT = /* glsl */`
-  uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NL}]; uniform vec4 taLd[${NL}]; uniform vec3 taLc;
+const LIGHT = /* glsl */`${DAY_GLSL}  uniform highp sampler2D taSh; uniform mat4 taM; uniform float taOn; uniform vec3 taSun; uniform float taNight; uniform vec4 taLp[${NL}]; uniform vec4 taLd[${NL}]; uniform vec3 taLc;
   vec3 taLoc(vec3 P) { return vec3(P.x * ${C} - P.z * ${S} - ${TA.cx.toFixed(3)}, P.y - ${yF.toFixed(3)}, P.x * ${S} + P.z * ${C} - ${TA.cz.toFixed(3)}); }
   float taShadow(vec3 P, vec3 N) {
     if (taOn < 0.5) return 1.0;
@@ -106,7 +76,7 @@ export function taLight(m, { roof = false } = {}) {
         reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
         reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk;
         // the sunlit ground's and walls' bounce on faces turned from the sun, by day; the moonlit sky by night
-        reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0);
+        reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * sunB * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0);
         if (sk != 1.0) reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.075, 0.052, 0.034) * (1.0 - 0.45 * taN.y) * clamp(taNight, 0.0, 1.0);   // the fires' light thrown back by the room
         #ifdef RELIEF
           // carved work in the shade: the open sky lies above and to one side, so a rounded body still turns from light to dark

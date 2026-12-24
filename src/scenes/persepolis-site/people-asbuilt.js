@@ -2,7 +2,7 @@
 // reliefs: Persians in long robes with fluted hats and lances held upright before them, on both sides of doorways and stairs; Medes in tunic and trousers with round felt caps; ushers with a staff leading the
 // first man of each delegation by the hand; attendants with towel, flask and dishes. Their numbers and places: a judgement (A). The throne stands empty: no king is made up here.
 // The figures, their pleated robes, fluted hats, felt caps, lances, shields, quivers and staffs are the shared library's (src/lib/people.js); only the dishes and vessels in their arms are put on here.
-import { CylinderGeometry, Group, InstancedMesh, Matrix4, Object3D, SphereGeometry, Float32BufferAttribute, MeshStandardMaterial, Color } from 'three';
+import { Vector3, CylinderGeometry, Group, InstancedMesh, Matrix4, Object3D, SphereGeometry, Float32BufferAttribute, MeshStandardMaterial, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makePeople } from '../../lib/people.js';
 import { TURN, toSite } from './frame.js';
@@ -63,10 +63,14 @@ export function peopleAsBuilt(era = 'today') {
       return { x: v.x, y: v.y, z: v.z, rot, scale: s, outfit: K.o, body: 'man', pose: Array.isArray(K.p) ? K.p[i % K.p.length] : K.p }; });
     const crowd = makePeople({ points, palette: 'achaemenid', seed: 40 + lit, move: false, still: true, lod: { close: small ? 2.5 : 4, near: small ? 8 : 13, far: 34, dot: 60, max: small ? 70 : 125 } });
     const held = new Group(), mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }); for (const [k, Q] of Object.entries(hold)) { const im = new InstancedMesh(THINGS[k](), mat, Q.length); Q.forEach(([x, y, z, r, s], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.computeBoundingSphere(); im.name = 'held-' + k; im.userData.noCollide = true; held.add(im); }
-    crowd.group.userData.noCollide = true; const g = new Group(); g.add(crowd.group, held); root.add(g); crowds.push({ crowd, g, lit }); 
+    crowd.group.userData.noCollide = true; const g = new Group(); g.add(crowd.group, held); root.add(g); crowds.push({ crowd, g, lit, points }); 
   }
   const K = [null, [0.22, 0.8], [0.0, 0.62], [0.0, 0.62], null], shade = () => crowds.forEach((c) => { if (K[c.lit]) indoors(c.g, K[c.lit], '-in' + c.lit); }); shade();
   root.userData.update = (t, dt, cam) => { for (const c of crowds) c.crowd.update(t, dt, cam); shade(); };
+  // the figures of the near level, made one kind after another while nobody waits (each takes 10 to 30 ms, and a guard's whole watch came into view at once): the library makes one when a camera comes near, so one
+  // is sent round, straight over each head at the near level's edge. Call it once a frame until it is done
+  const eye = { position: new Vector3() }, over = (small ? 8 : 13) - 0.6; let c0 = 0, p0 = 0;
+  root.userData.ahead = (t, cam) => { const c = crowds[c0]; if (!c) return true; const p = c.points[p0++]; if (p) { eye.position.set(p.x, p.y + 1 + over, p.z); c.crowd.update(t, 0, eye); c.crowd.update(t, 0, cam); } else { c0++; p0 = 0; } shade(); return false; };
   root.userData.applyColors = (col, n) => { for (const c of crowds) { c.g.visible = c.lit < 3 || n < 0.5; c.crowd.applyColors(col, n); const w = n * (c.lit === 2 ? 0.2 : c.lit ? 0.2 : 0.07), day = (1 - n) * (c.lit === 2 || c.lit === 3 ? 0.2 : c.lit === 1 ? 0.05 : 0); c.crowd.setFill(w + day, w * 0.62 + day * 0.95, w * 0.34 + day * 0.86); } };
   root.userData.count = all.length; return root;
 }

@@ -5,6 +5,7 @@
 // shade. The sun's own beams, with the columns' sharp shadows, are worked out per pixel (apadana-stone.js, arCols).
 // Apadana frame (apadana-plan.js); h over the floor.
 import { Data3DTexture, HalfFloatType, RGBAFormat, LinearFilter, DataUtils } from 'three';
+import { DAY_GLSL } from './stone.js';
 import { APA, LINES, DOOR_SPEC, WIN_SPEC } from './apadana-plan.js';
 
 const N = 44, NH = 8, H = 19.2, R = 0.8;
@@ -47,10 +48,11 @@ export function hallLight() {
   return (TEX = { hA: { value: mk(a) }, hB: { value: mk(b) } });
 }
 export const HALL_LIGHT_GLSL = /* glsl */`
+  ${DAY_GLSL}
   uniform highp sampler3D hA; uniform highp sampler3D hB;
   // p, n in the Apadana frame (u, h, v)
   float hallCube(vec3 p, vec3 n) {
-    vec3 q = vec3(p.x / ${APA.hall.toFixed(2)} + 0.5, p.z / ${APA.hall.toFixed(2)} + 0.5, p.y / ${H.toFixed(2)}); vec4 a = texture(hA, q), b = texture(hB, q); vec3 n2 = n * n;
+    vec3 q = vec3(p.x / ${APA.hall.toFixed(2)} + 0.5, p.z / ${APA.hall.toFixed(2)} + 0.5, p.y / ${H.toFixed(2)}); vec4 a = texture(hA, q) * sideW, b = texture(hB, q); vec3 n2 = n * n;
     float e = n2.x * (n.x > 0.0 ? a.x : a.y) + n2.z * (n.z > 0.0 ? a.z : a.w) + n2.y * (n.y > 0.0 ? b.x : b.y);
     // a column's foot: the floor and the plinths close round it lie in its own shade
     vec2 c = abs(fract(p.xz / ${APA.step.toFixed(2)}) - 0.5) * ${APA.step.toFixed(2)};

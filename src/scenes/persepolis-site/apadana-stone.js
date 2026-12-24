@@ -12,7 +12,7 @@
 // the stair under its shelter lit evenly from the roof.
 import { withRoomTorches } from './room-torches.js';
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
-import { noiseTex, lampU } from './stone.js';
+import { noiseTex, lampU, DAY_GLSL } from './stone.js';
 import { LAT_GLSL } from './gate-stone.js';
 import { completeLight, torchU } from './complete-light.js';
 import { APA_FLOOR } from './apadana-plan.js';
@@ -47,7 +47,7 @@ export const ROW_GLSL = /* glsl */`
   }`;
 
 const COMMON = /* glsl */`
-  uniform sampler2D nTex; uniform float aSeed; uniform float lampK;
+${DAY_GLSL}  uniform sampler2D nTex; uniform float aSeed; uniform float lampK;
   uniform vec4 aLampP[${NLAMP}]; uniform vec4 aLampD[${NLAMP}]; uniform vec3 aLampCol;
   varying vec3 vWp; varying vec3 vWn;
   float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
@@ -110,7 +110,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
     // pass 5c: the heads' own detail map (0.65 mm: the curls' spirals, the lids), for the head part of a figure's mesh (aDu.z < 0)
     aDetH: { value: null }, aDetHTx: { value: [1 / 3400, 1 / 3048] } };
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK }, opts.paint ? opts.paint.u : {});
+    Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK, sunB: lampU.sunB, sideW: lampU.sideW, keyT: lampU.keyT }, opts.paint ? opts.paint.u : {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; attribute float aK; varying float vK;
       #ifdef LAT
@@ -412,7 +412,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         reflectedLight.directDiffuse *= mix(1.0, ssh, 0.92); reflectedLight.directSpecular *= ssh;
         #if defined(STAIR) || defined(BOUNCE)
           // under the shelter and on the shaded faces: the sunlit court's bounce by day
-          reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.27, 0.25, 0.215) * (1.0 - clamp(lampK / 0.95, 0.0, 1.0)) * (0.75 + 0.25 * (1.0 - abs(vWn.y)));
+          reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.27, 0.25, 0.215) * sunB * (1.0 - clamp(lampK / 0.95, 0.0, 1.0)) * (0.75 + 0.25 * (1.0 - abs(vWn.y)));
         #endif
         #ifdef RELIEF
           // carved work in the shade: the open sky lies out, above and to one side, so a rounded body turns from light to dark
@@ -553,7 +553,7 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
     if (prev) prev(sh, r);
     if (light && !sh.fragmentShader.includes('vec3 torchLight(')) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill }); }
     const lamps = !sh.fragmentShader.includes('vec3 apaLamps(');
-    Object.assign(sh.uniforms, apaLampU, { aFireK: lampU.lampK }, hallLight());   // (its own name: a fresh stone keeps lampK 0, no floodlit wash)
+    Object.assign(sh.uniforms, apaLampU, { aFireK: lampU.lampK, sunB: lampU.sunB, sideW: lampU.sideW, keyT: lampU.keyT }, hallLight());   // (its own name: a fresh stone keeps lampK 0, no floodlit wash)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       ${APA_ROOF_GLSL.replace('${FLOOR}', APA_FLOOR.toFixed(3)).replace('${HALL_LIGHT}', HALL_LIGHT_GLSL)}
       float gArSky = 1.0; uniform float aFireK;
@@ -587,9 +587,9 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
             reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.8, 0.56), vec3(1.0, 0.6, 0.3), clamp(aFireK, 0.0, 1.0)) * (0.15 + 0.07 * abs(nR.x) + 0.06 * max(-nR.y, 0.0)) * mix(1.15, 0.5, smoothstep(0.3, 3.4, pH.y)) * mix(1.0, 0.5, clamp(aFireK, 0.0, 1.0)) * (0.8 + 0.35 * sin(pH.x * 0.9 + 0.6) * sin(pH.z * 0.8 + 1.1)) * (1.0 - 0.3 * clamp(aFireK / 0.95, 0.0, 1.0)); }
           else { float aM = max(abs(pH.x), abs(pH.z)), pk = step(AR_HI + 0.1, aM) * step(aM, AR_RE) * step(pH.y, AR_ROOF) * step(min(abs(pH.x), abs(pH.z)), AR_HO + 0.1) * step(pH.z, AR_HO);
             if (pk > 0.0) { vec3 nP = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz)); float op = abs(pH.z) > abs(pH.x) ? nP.z * sign(pH.z) : nP.x * sign(pH.x);
-              reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
+              reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * sunB * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
           if (max(abs(pH.x), abs(pH.z)) < AR_HI + 0.1 && pH.y < AR_ROOF) { vec3 nH = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
-            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.95, 0.87) * hallCube(pH + nH * 0.5, nH) * HALL_GAIN * (1.0 - 0.94 * clamp(aFireK / 0.95, 0.0, 1.0)); } }`)
+            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.95, 0.87) * hallCube(pH + nH * 0.5, nH) * HALL_GAIN * sunB * (1.0 - 0.94 * clamp(aFireK / 0.95, 0.0, 1.0)); } }`)
       // the fires come after the night's cooling of colour (completeLight), so their light stays warm
       .replace('#include <aomap_fragment>', `
         // the fires' light thrown back by floor, columns and ceiling: under the roof only, so nothing there is pure black at night

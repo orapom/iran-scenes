@@ -584,5 +584,19 @@ Small things | benches and boards one by one, the audio posts, the glass screens
 
 Flagged built before and rebuilt since, because a stand-in is not built: the two courts, the north-west quarter, the Apadana's four towers and southern storerooms. Nothing that stood in the versions of 20 and 22 December is lost.
 
+## The sun through the day (24 Dec 2026)
+Site: 29.9352° N, 52.8916° E, Iran's time (UTC+3:30). Positions by `src/lib/sky/astro.js`.
+- The day and hour nearest to the light the scene was composed in (bearing 220°, 32° up): 31 Jan 2027, 14:30. In late December the sun never comes there: at 32° it stands further south.
+- Skyline from the middle of the terrace, from the elevation data (`demH`): 9 to 11° in the east (Kuh-e Rahmat), open in the west.
+- Checked: direction of an Apadana column's shadow, measured on a picture from straight above, beside the sun's bearing + 180°:
+
+| hour | shadow | sun + 180° |
+|---|---|---|
+| 08:30 | 303.9° | 304.0° |
+| 10:00 | 321.6° | 321.8° |
+| 12:00 | 357.7° | 356.2° |
+| 14:30 | 39.4° | 39.7° |
+| 16:00 | 57.0° | 57.1° |
+
 ## Flag of Iran (checked 23 Dec 2026)
 No flag was seen in about 125 photographs of the site, on the satellite picture or in two web searches, so none is shown. A stepped white mast stands south of the great stairway in `lv-persepolis-stairs-of-all-nations-1.jpg` (undated, its top out of the frame; not made out on the satellite picture): it may be a flagpole. If a photograph shows a flag there, use `src/lib/flag.js`, today only.

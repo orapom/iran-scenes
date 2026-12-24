@@ -36,21 +36,21 @@ export function wedgesOf(name, sx, ox, fine) {   // in sign heights
   return Q;
 }
 // place = { O, T, N }: the field's upper left corner as the reader sees it, along the line to the reader's right, out of the wall; opts.skip(line, i): a sign not cut (lost); deep: the cut's depth against its breadth
-export function cutText(text, { O, T, N, out = 0.0015, deep = 1, skip = null, rules = true }) {
+function* cutting(text, { O, T, N, out = 0.0015, deep = 1, skip = null, rules = true }) {
   const p = [], n = [], tl = [], dp = [], s = [], u = 1 / text.unit, X = text.x, R = text.rules, wide = X[1] - X[0], id = 0.42;
   const put = (x, y, t, d) => { p.push(O[0] + T[0] * x + N[0] * out, O[1] - y, O[2] + T[2] * x + N[2] * out); n.push(...N); tl.push(T[0] * t[0], -t[1], T[2] * t[0]); dp.push(d); s.push(id, 0); };
   // a face from three points [x, y, depth] (metres): its slope is the way its normal leans in the wall's plane
   const face = (a, b, c) => { const d = [a, b, c].map((q) => q[2] || 0), ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - a[0], vy = c[1] - a[1], k = ux * vy - uy * vx; if (Math.abs(k) < 1e-10) return;
     const gx = ((d[1] - d[0]) * vy - (d[2] - d[0]) * uy) / k, gy = ((d[2] - d[0]) * ux - (d[1] - d[0]) * vx) / k, t = [gx * deep, gy * deep], q = k > 0 ? [a, c, b] : [a, b, c];   // the wall falls inward along (gx, gy): the normal leans the same way
     for (const v of q) put(v[0], v[1], t, Math.min(1, (v[2] || 0) / 0.0032)); };
-  text.lines.forEach((l, j) => {
+  for (const [j, l] of text.lines.entries()) { if (j) yield;
     const a = R[j], b = R[j + 1], say = l.say.split(' '), at = l.at, by = l.by; let f = 0;
     say.forEach((name, i) => {
       const G = SIGNS[name]; if (!G) throw new Error(`no such sign: ${name}`); const nf = G.cuts.reduce((q, c) => q + c[1].length, 0), fine = l.fine ? l.fine.slice(f, f + nf) : null; f += nf; if (skip && skip(j, i)) return;
       const xm = (at[i] + by[i] / 2 - X[0]) / wide, ya = a[0] + (a[1] - a[0]) * xm, yb = b[0] + (b[1] - b[0]) * xm, H = (yb - ya) * text.tall, y0 = ya + (yb - ya) * text.top;
       for (const q of wedgesOf(name, by[i] / H / G.w, 0, fine)) face(...q.map(([x, y, d]) => [(at[i] + x * H) * u, (y0 + y * H) * u, (d || 0) * H * u]));
     });
-  });
+  }
   if (rules) for (const [ya, yb] of R) { const x0 = X[0] * u, x1 = X[1] * u, y0 = ya * u, y1 = yb * u, r = 0.0016, d = 0.0016, m = 8;
     for (let i = 0; i < m; i++) { const k = i / m, e = (i + 1) / m, A = [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k], B = [x0 + (x1 - x0) * e, y0 + (y1 - y0) * e];
       for (const g of [-1, 1]) { face([A[0], A[1] + r * g], [B[0], B[1] + r * g], [B[0], B[1], d]); face([A[0], A[1] + r * g], [B[0], B[1], d], [A[0], A[1], d]); } } }
@@ -59,6 +59,9 @@ export function cutText(text, { O, T, N, out = 0.0015, deep = 1, skip = null, ru
   const g = new BufferGeometry(), A = (k, a, m) => g.setAttribute(k, new Float32BufferAttribute(a, m));
   A('position', p, 3); A('normal', n, 3); A('aTilt', tl, 3); A('aDeep', dp, 1); A('aS', s, 2); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
+// the same a line at a time (for (const _ of ...), or by hand: cutSteps().next().done), or all at once
+export const cutSteps = cutting;
+export function cutText(text, place) { const it = cutting(text, place); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
 // the dark crust that sits in and close round the cuts (today): every wedge's outline a little larger, eaten by noise (cut.js skinStone); share of the signs that have it
 export function crust(text, { O, T, N, out = 0.001, share = 0.7, grow = 0.0036 }) {
   const p = [], n = [], s = [], w = [], ix = [], u = 1 / text.unit, X = text.x, R = text.rules, h = (a) => { const q = Math.sin(a * 57.3 + 2.1) * 43758.5453; return q - Math.floor(q); };

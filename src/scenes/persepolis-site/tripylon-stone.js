@@ -1,45 +1,18 @@
 // The light and the stone of the Tripylon (part 7). The stone is the Hadish's as it weathers (hadish-stone.js, over the Tachara's shader); this module only moves it here:
 // its own place, its own sun shadow (a depth picture of this building drawn from the sun once, and again when the sun or moon changes), its own ten lamps and the sky under its own roofs.
-import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
-import { lampU } from './stone.js';
 import { toSite } from './frame.js';
 import * as HDS from './hadish-stone.js';
 import { HD, yF as yH } from './hadish-plan.js';
 import { TP, yF, FRAMES, KIND } from './tripylon-plan.js';
 import { doorsGLSL, setDoors, fromFrames } from './door-light.js';
 const DOORS = doorsGLSL({ u: TP.h, v: 7.77, h: 11 }, fromFrames(FRAMES, KIND, /^(north|south)$/));
-import { castersOf, addCaster } from './casters.js';
+import { sunPicture, sunUniforms } from './sun-picture.js';
 
 export const NLT = HDS.NLD;                 // lamps (the shared shader loops over as many)
 const SIZE = 4096, HALF = 50, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
-const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
-export const tpU = {
-  taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
-  taLp: { value: Array.from({ length: NLT }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLT }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
-};
-const casters = new Set(), dir = new Vector3(), last = new Vector3();
-let RT = null, cam = null, count = -1, key = null, keyScene = null;
-function draw(renderer, scene) {
-  if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
-  if (!key) return;
-  dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
-  if (count === casters.size && dir.dot(last) > 0.99998) return;
-  const mine = castersOf(casters, scene);
-  last.copy(dir); tpU.taSun.value.copy(dir); count = casters.size;
-  if (!RT) {
-    const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
-    RT = new WebGLRenderTarget(SIZE, SIZE, { depthTexture: depth, generateMipmaps: false }); cam = new OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, FAR);
-  }
-  const c = toSite(TP.cx - 8, 4, TP.cz + 2); cam.position.copy(c).addScaledVector(dir, FAR / 2); cam.lookAt(c); cam.updateMatrixWorld();
-  const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-  for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
-  const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-  renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; mat.dispose();
-  tpU.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-  tpU.taSh.value = RT.depthTexture; tpU.taOn.value = 1;
-}
-export const casts = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; };
-export const hook = (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; };
+export const tpU = sunUniforms(NLT, [1.0, 0.56, 0.25]);
+const PIC = sunPicture({ u: tpU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(TP.cx - 8, 4, TP.cz + 2) });
+export const casts = PIC.casts, hook = PIC.hook;
 export const nearTo = (cam, u, v, d = 95) => { const a = cam.matrixWorld.elements, p = toSite(TP.cx + u, 0, TP.cz + v); return Math.hypot(a[12] - p.x, a[14] - p.z) < d; };
 
 // the sky a point sees under the roofs as built: the hall by its three great doors (the eye used to the room, not absolute light), the porticoes by their open fronts,

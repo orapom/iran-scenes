@@ -503,7 +503,7 @@ function shelter(yt) {
   // the sheet: a shallow box over the top grid, a little overhang
   const sb = new Mesh(new BoxGeometry(x1 - x0 + 0.6, 0.12, z1 - z0 + 0.6), sheet);
   // its underside, white in photos, lit by the sunlit courtyard below: a little bounce by day, none at night
-  sb.onBeforeRender = () => { sheet.emissive.setRGB(0.33, 0.32, 0.30).multiplyScalar(1 - lampU.lampK.value); };
+  sb.onBeforeRender = () => { sheet.emissive.setRGB(0.33, 0.32, 0.30).multiplyScalar((1 - lampU.lampK.value) * lampU.sunB.value); };
   sb.position.set((x0 + x1) / 2, ytp + 0.12, (z0 + z1) / 2); sb.castShadow = true; sb.receiveShadow = true; g.add(sb);
   g.userData.members = members.length;
   return g;

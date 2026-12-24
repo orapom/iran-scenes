@@ -16,9 +16,13 @@
 import { LAMPS } from './persepolis-site/lamps-shared.js';
 import { forget } from './persepolis-site/casters.js';
 import { viewer } from './persepolis-site/apadana-sculpt.js';
+import { orderNear } from './persepolis-site/atlas-near.js';
+import { repaint } from './persepolis-site/relief-paint.js';
 import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils } from 'three';
 import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
 import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
+import { warmAll, feedsOff } from './persepolis-site/ahead.js';
+import { siteLight, stageLight, OPENS } from './persepolis-site/sunlight.js';
 import { groundMaterial } from './persepolis-site/ground.js';
 import { flyControl } from './persepolis-site/fly.js';
 import { PARTS, WHOLE } from './persepolis-site/parts.js';
@@ -36,10 +40,6 @@ import { tickRoomTorches } from './persepolis-site/room-torches.js';
 import { looseGround } from './persepolis-site/loose-ground.js';
 import { partsQuery, resolveParts, buildParts, partSteps, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
-// the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
-const SUN = (() => { const b = MathUtils.degToRad(220), e = MathUtils.degToRad(32); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
-// the moon: high in the south-east over the mountain
-const MOON = (() => { const b = MathUtils.degToRad(150), e = MathUtils.degToRad(48); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
 
 // the default view (terrace frame), lv-1's standpoint, solved from that photo with all its features at once (the
 // gate's jambs and column tops, the niche's north corner, the north flight's top, the south flight's parapet line;
@@ -57,7 +57,8 @@ const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 function* build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
   const t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
-  const { scene, renderer, camera, lights } = ctx;
+  const { scene, renderer, camera } = ctx;
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).get('shaders') === '1';   // three.js asks each new shader for its error log, and the answer waits for all the card has to do (50 ms and more): only when asked for
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00014);
   camera.near = 0.2; camera.far = 20000;
@@ -71,7 +72,8 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   const groundMat = groundMaterial('soil');
   // era: 'today' (the ruin as it stands) or 'complete' (as built); every part builds both from one geometry
   const era = ctx.era === 'complete' ? 'complete' : 'today';
-  const env = { M, groundMat, SUN, lamps: null, era };
+  const env = { M, groundMat, lamps: null, era }; feedsOff(era); if (era === 'complete') repaint();   // (built a second time: the reliefs' paint is there already)
+  if (!VIEW && viewer.cam) orderNear(era, viewer.cam.position);   // the other state is being made: the reliefs one stands before first of all
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
   const B = yield* partSteps(PARTS, env, want.filter((id) => id !== 'lamps'));
   Object.assign(times, B.times);
@@ -94,16 +96,8 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   T('walls-inside', () => fillWalls(Object.values(P)));   // nobody stands inside a wall (walk-mass.js)
   const loose = era === 'today' ? looseGround(Object.values(P)) : null; if (loose) scene.add(loose);   // stones and tufts round the visitor's feet
 
-  // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
-  const key = lights.key;
-  key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
-  const sc = key.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix();
-  key.shadow.bias = -0.0006; key.shadow.normalBias = 0.12;
-  const shadowCentre = toSite(-10, -6, -30);
-  key.target.position.copy(shadowCentre); scene.add(key.target);
-  const aimKey = (dir) => { key.position.copy(shadowCentre).addScaledVector(dir, 420); key.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
-  aimKey(SUN);
-  let lastNight = -1;
+  // ------------------------------------------------------------------ light: the real sun (or moon) of the hour, with shadows over the front (sunlight.js)
+  const light = siteLight(ctx, toSite(28, -3, 48));   // (its shadows hold the plaza, the whole west front, the gate and the Apadana at every hour; the rest has its own: sun-picture.js)
 
   // ------------------------------------------------------------------ the floodlights at night (terrace frame)
   // as lv-night-10250 shows the front: floodlights in the ground close to the wall foot, wide beams thrown up the
@@ -144,13 +138,15 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   if (want.includes('lamps')) { const L = buildParts(PARTS, env, ['lamps']); Object.assign(times, L.times); P.lamps = L.out.lamps; scene.add(P.lamps); }
 
   // what the night does to the parts themselves, in both the scene and the viewer
-  const nightParts = (n) => {
-    lampU.lampK.value = MathUtils.smoothstep(n, 0.5, 1.0) * 0.95;
-    if (lampU.fixtures) lampU.fixtures.color.set(0x3a3a3a).lerp(new Color(0xffd29a), MathUtils.smoothstep(n, 0.5, 1));
+  // (lamps: 0..1, from sunset to the end of dusk)
+  const nightParts = (n, lamps = MathUtils.smoothstep(n, 0.5, 1)) => {
+    lampU.lampK.value = lamps * 0.95;
+    if (lampU.fixtures) lampU.fixtures.color.set(0x3a3a3a).lerp(new Color(0xffd29a), lamps);
     renderer.toneMappingExposure = MathUtils.lerp(1.0, 1.15, n);
     if (crowd) { const nb = n > 0.5; crowd.day.visible = !nb; crowd.night.visible = nb; }
   };
 
+  const warmTick = warmAll(scene, ctx.warm, renderer, era, toSite(...CAM.pos));   // shaders and big pictures ahead of need, a little a frame (ahead.js)
   // ------------------------------------------------------------------ the part viewer
   if (VIEW) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta);
@@ -160,12 +156,12 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
     const st = stage(ctx, { metas, groundY, view: [-2.1, 0.38], night: (col, n) => nightParts(n) });
     if (groundY < -1e4) st.ground.visible = false;
     const panel = partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement });
-    const ms = Math.round(performance.now() - t0);
+    const turn = stageLight(ctx), ms = Math.round(performance.now() - t0);
     if (DEBUG) { window.__parts = { times, ms, built: P, want: sel.want, main: sel.main, stage: st, scene, renderer, place: placeOf(metas) }; console.log('persepolis-site parts', sel.want.join(','), ms, 'ms', times); }
     return {
       camera: st.camera, flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
-      update(t, dt, cam) { if (pines?.userData.uniforms) pines.userData.uniforms.uTime.value = t; st.update(t, dt, cam); },
-      applyColors: st.applyColors,
+      update(t, dt, cam) { warmTick(); if (pines?.userData.uniforms) pines.userData.uniforms.uTime.value = t; st.update(t, dt, cam); },
+      applyColors(col, n, sky) { st.applyColors(col, n); turn(n, sky); },
       dispose() { st.dispose(); panel.remove(); },
     };
   }
@@ -173,15 +169,14 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
 
   // ------------------------------------------------------------------ the camera
   const cpos = toSite(...CAM.pos), clook = toSite(...CAM.look);
-  // where the sun stands on screen from the default view (off to the right of it, behind the shoulder)
-  const ndcOf = (dir) => { camera.position.copy(cpos); camera.lookAt(clook); camera.aspect = 1.6; camera.fov = CAM.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    const p = cpos.clone().addScaledVector(dir, 500).project(camera); return [MathUtils.clamp(p.x, -3, 3), MathUtils.clamp(p.y, -3, 3)]; };
-  const sunNdc = ndcOf(SUN);
+  // which way the opening view looks (its compass bearing): the sky lays its sun, moon and stars by it
+  const heading = (MathUtils.radToDeg(Math.atan2(clook.x - cpos.x, cpos.z - clook.z)) + 360) % 360;
   const fly = FLY ? flyControl(renderer.domElement, [land, front, stair], { pos: cpos, look: clook }) : null;
   const skyDome = scene.children.find((o) => o.isMesh && o.renderOrder === -10);
 
   const vm = new Vector3();
   function update(t, dt, cam) {
+    warmTick(court?.ahead && (() => court.ahead(t, cam)), cam.position.distanceToSquared(cpos) < 9);
     court?.update?.(t, dt, cam);
     viewer.cam = cam;   // the relief sets nearest the viewer are made first (apadana-sculpt.js)
     loose?.userData.tick(cam); if (era === 'complete') tickRoomTorches(cam.position, t);
@@ -190,17 +185,9 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
     else if (cam.aspect < 0.8) { if (cam.fov !== 54.6) { cam.fov = 54.6; cam.updateProjectionMatrix(); } toSite(...PHONE.pos, cam.position); cam.lookAt(toSite(...PHONE.look, vm)); if (skyDome) skyDome.position.copy(cam.position); }
   }
 
-  const warm = new Color(0xfff0dc), moonC = new Color(0x9fb4d8);
-  function applyColors(col, night) {
+  function applyColors(col, night, sky) {
     court?.applyColors?.(col, night);
-    const n = night;
-    key.color.copy(warm).lerp(moonC, n); key.intensity = MathUtils.lerp(3.1, 0.16, n);
-    lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.45); lights.hemi.groundColor.set(0x9a8a72).lerp(new Color(0x141820), n);
-    lights.hemi.intensity = MathUtils.lerp(1.05, 0.15, n);
-    lights.back.intensity = MathUtils.lerp(0.35, 0.12, n);
-    nightParts(n);
-    const nb = n > 0.5 ? 1 : 0;
-    if (nb !== lastNight) { lastNight = nb; aimKey(nb ? MOON : SUN); }
+    const L = light.apply(col, night, sky); nightParts(L.n, L.lamps);
   }
 
   // what one walks on at the tombs, and what stops one: from the parts' own lists
@@ -210,7 +197,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   return {
     gone: () => { far.gone(); forget(scene); },   // (casters.js)
     camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
-    sky: { ndc: sunNdc, exact: 'sun' },   // the set view looks north-east with the sun behind the right shoulder (the walls are lit from there): the drawn sun is not turned round into the picture
+    sky: { heading, exact: 'sun' },   // the set view looks north-east with the afternoon sun behind the right shoulder (the walls are lit from there): the drawn sun is not turned round into the picture
     flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
     update, applyColors,
     // explore mode (src/explore.js): walk from the plain and the plaza up the Great Stairway to the gate, or fly over
@@ -243,6 +230,7 @@ export default {
   id: 'persepolis-site',
   label: { province: 'فارس', city: 'مرودشت', place: 'تخت جمشید، همهٔ محوطه' },
   eras: ['today', 'complete'],
+  sky: OPENS,      // it opens on the hour it was composed for (sunlight.js)
   shared: LAMPS,   // each era's own lamps and shadows (src/shared-state.js)
   build,
   sitemap: () => import('./persepolis-site/sitemap.js'),

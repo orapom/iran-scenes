@@ -374,7 +374,10 @@ function pump() {
     WAIT.set(q.id, q.done); IDLE.pop().postMessage({ id: q.id, job: q.job });
   }
 }
+export const relay = { run: null };   // in the reliefs' worker (atlas-job.js): the page's sculptors do the work
+export const sculptRun = (job, pri, set) => run(job, pri, null, set);
 function run(job, pri, cancelled, set) {
+  if (relay.run) return relay.run(job, pri, set);
   pool();
   return new Promise((res) => { const id = ++ID; QUEUE.push({ id, job, pri, set, res, cancelled, done: res }); pump(); });
 }

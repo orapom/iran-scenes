@@ -35,7 +35,7 @@ export const NTORCH = TORCH_POS.length;   // 15
 const POLE = 2.5;                         // the flame's foot over the ground (over the parapet's merlons on the edge)
 
 // the uniforms: each torch's world position + power (w 0: out), the night factor (lampU.lampK), the day fill
-export const torchU = { tP: { value: TORCH_POS.map(() => new Vector4(0, -999, 0, 0)) }, nightK: lampU.lampK, cFill: { value: 1 } };
+export const torchU = { tP: { value: TORCH_POS.map(() => new Vector4(0, -999, 0, 0)) }, nightK: lampU.lampK, cFill: lampU.sunB };
 
 export const TORCH_GLSL = `
   uniform vec4 tP[${NTORCH}]; uniform float nightK; uniform float cFill;

@@ -7,6 +7,7 @@
 // R the height (x HS, metres). G today: what is broken away; as built: the paint, 0.5 bare, toward 0 blue, toward 1 brown-red. The bands that carry text on the southern tomb stay plain (no text is made up).
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import * as F9 from './tomb-figures.js';
 import { rnd, vn } from './tachara-geo.js';
 import { ReliefPanel, PANEL as TAP, MY as TMY } from './tachara-atlas.js';
@@ -47,7 +48,7 @@ export function tombAtlas(id = 'N', era = 'today') {
   if (C) { const h = DataUtils.toHalfFloat(0.5); for (let i = 1; i < D.length; i += 2) D[i] = h; }
   const A = ATL[K] = { tex, MX, MY, HS, id, era, ready: false, started: false };
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark(`reliefs-tomb${id}-start`);
+    if (A.started) return; A.started = true; performance.mark(`reliefs-tomb${id}-start`); if (await atlasJob('tomb', [id, era], A)) { A.ready = true; performance.mark(`reliefs-tomb${id}-ready`); return; }
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H).fill(C ? 128 : 0), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), L = stamps(id), keys = [...new Set(L.map((t) => t.f + ':' + t.s))];
     for (const _ of drawn(F, C ? Q : null, id)) await rest();

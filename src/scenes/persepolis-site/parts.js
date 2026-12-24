@@ -4,7 +4,7 @@
 // or the floor it stands on, not its buried footings; `frame`, if given, the box the viewer opens on), what it cannot stand without, where its facts are listed, and its frame
 // cost as last measured. The scene (persepolis-site.js) builds from this list, in this order, and adds them in it.
 //
-// build(env) gets env = { M (the wall, top and step stone), groundMat (the terrace's earth), SUN (toward the sun),
+// build(env) gets env = { M (the wall, top and step stone), groundMat (the terrace's earth),
 // lamps: { defs, masts } (the floodlights and the mast lamps, already baked into the stone's night wash) }.
 //
 // cost: the frame time this part adds when shown alone in the viewer (?part=<id>&solo=1, framed to fit, day): the
@@ -81,7 +81,7 @@ export const PARTS = [
       place: { centre: [-816, -6, 333], size: [1983, 20, 2324] }, needs: ['ground'],
       sources: ['src/scenes/persepolis-site/trees.js (header)', 'src/scenes/persepolis-site/trees3d.js'],
       cost: cost(1.0) },
-    build: (env) => intact(env) ? absent('trees') : trees(env.SUN),
+    build: (env) => intact(env) ? absent('trees') : trees(),
   },
   {
     meta: { id: 'furniture', fa: 'سایبان، تابلوها و نیمکت‌ها', en: 'The visitors\' things on the plaza',

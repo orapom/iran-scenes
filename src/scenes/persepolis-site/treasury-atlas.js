@@ -6,6 +6,7 @@
 //   lion, monster  its western and eastern doorways: the hero and the lion, the hero and the horned lion-monster with a scorpion's tail; guards  the guardrooms' two guards
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import { FIG } from './tachara-figures.js';
 import { king as throned, censer } from './hundred-figures.js';
 import { prince, draped, jamb } from './tripylon-figures.js';
@@ -35,7 +36,7 @@ export function treasuryAtlas(era = 'today') {
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false };
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark('reliefs-treasury-start');
+    if (A.started) return; A.started = true; performance.mark('reliefs-treasury-start'); if (await atlasJob('treasury', [era], A)) { A.ready = true; performance.mark('reliefs-treasury-ready'); return; }
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     drawn(F); await rest();

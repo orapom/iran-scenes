@@ -12,15 +12,14 @@
 //   mode 'inscr'  : the trilingual inscription panels, rows of wedge-shaped signs cut in the stone (unreadable)
 // Night: a few floodlights in the ground round the gate (sodium orange, as on the front), given per material.
 import { MeshStandardMaterial, Color, Vector4, Matrix4 } from 'three';
-import { noiseTex, lampU } from './stone.js';
+import { noiseTex, lampU, DAY_GLSL } from './stone.js';
 
 export const GLAMPS = 16;
 export const gateLampU = { gLampP: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, -999, 0, 0)) }, gLampD: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, 1, 0, 0.5)) },
   // the complete state's roofed hall: the sky's light inside falls off away from the three doorways (0: no roof)
   gRoofK: { value: 0 }, gToT: { value: new Matrix4() } };
 
-export const GATE_LAMP_GLSL = `
-  uniform vec4 gLampP[${GLAMPS}]; uniform vec4 gLampD[${GLAMPS}]; uniform float lampK; uniform vec3 lampCol;
+export const GATE_LAMP_GLSL = `${DAY_GLSL}  uniform vec4 gLampP[${GLAMPS}]; uniform vec4 gLampD[${GLAMPS}]; uniform float lampK; uniform vec3 lampCol;
   uniform float gRoofK; uniform mat4 gToT;
   // under the roof (terrace frame, the hall 24.75 m square, ceiling at 16.9 m): the sky reaches in through the
   // doorways only; the passages under the lintels half shaded
@@ -442,7 +441,7 @@ export function gateMaterial(mode, opts = {}) {
             of = 1.0 - 0.85 * clamp(vOcc, 0.0, 1.0);
           #endif
           if (gRoofK > 0.5) of *= roofOcc(vWp);
-          reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.9, 0.76), vec3(0.8, 0.88, 1.0), 0.5 + 0.5 * Nf.y) * (0.15 + 0.03 * abs(Nf.x)) * df * of;
+          reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.9, 0.76), vec3(0.8, 0.88, 1.0), 0.5 + 0.5 * Nf.y) * (0.15 + 0.03 * abs(Nf.x)) * sunB * df * of;
           #ifdef FRESH
             // by night the moonlit sky and the pale plaster beside it, as the walls take it (complete-light.js)
             reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.56, 0.62, 0.8) * 0.17 * (1.0 - df) * of;

@@ -10,6 +10,7 @@
 // Every text is left plain: a smooth panel in its frame.
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import { personSolids, beastSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { rnd, vn } from './tachara-geo.js';
@@ -93,7 +94,7 @@ export function hadishAtlas(era = 'today') {
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['blue', 0] }) : null };
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark('reliefs-hadish-start');
+    if (A.started) return; A.started = true; performance.mark('reliefs-hadish-start'); if (await atlasJob('hadish', [era], A)) { A.ready = true; performance.mark('reliefs-hadish-ready'); return; }
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     const O = A.paint?.begin(); if (O) for (const [p, k] of Object.entries(GROUND)) { const [x, f, w, h] = PANEL[p]; O.ground(x, x + w, Math.max(0, f - h), f, 'blue', k); }

@@ -3,8 +3,6 @@
 // into the portico and the chambers. And it gives it the mountain's looks. Today: tomb-rock.js. As built: the creamy white of the rock when newly cut (the survey), thin colour on the carvings (traces on the ledge and capitals
 // of the oldest of these tombs, 6 km north; which figure had which colour is not known).
 import { setDoors, NO_DOORS } from './door-light.js';
-import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
-import { lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { taStone, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
@@ -12,11 +10,10 @@ import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
 import { TOMB, fromTomb } from './tomb-plan.js';
 import { rockLook } from './tomb-rock.js';
-import { castersOf, addCaster } from './casters.js';
+import { sunPicture, sunUniforms } from './sun-picture.js';
 
 export const NLT = 10;                      // lamps (the shared shader loops over as many)
 const SIZE = 2048, FAR = 420;               // the depth range is the shared shader's own (its bias rests on it)
-const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const f = (x) => Number(x).toFixed(4), f3 = (x) => Number(x).toFixed(3), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('tomb-stone: the shared light has changed its shape: ' + a.slice(0, 40)); return s.replace(a, b); };
 
 // the lamps and fires cast no shadow of their own: what stands between them and the front is worked out here. The fillet's ledge keeps the light from below off the foot of the carved register; each column
@@ -34,31 +31,8 @@ const SKY = (id) => `
 // the height of the rock's top edge over a point of the cut (tomb-land.js, OVER), where the rain's runs start
 const EDGE = { N: '(17.3 - 0.55 * min(max(tq.z, 2.35), 35.0) + tq.x * 0.045 + 1.05 * step(abs(tq.x), 5.9) * step(tq.z, 3.0))', S: '(17.0 - 0.45 * min(max(tq.z, 2.35), 18.0) - 0.62 * max(0.0, tq.z - 18.0) - 0.03 * tq.x + 1.05 * step(abs(tq.x), 5.9) * step(tq.z, 3.0))', U: '16.4' };
 function place(id, { half = 38, look = [0, 3, 14] } = {}) {
-  const T = TOMB[id], u = {
-    taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
-    taLp: { value: Array.from({ length: NLT }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLT }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.6, 0.3) },
-  };
-  const casters = new Set(), dir = new Vector3(), last = new Vector3(), a = TURN + T.turn, c0 = toSite(T.cx, T.y0, T.cz), C = Math.cos(a), S = Math.sin(a);
-  let RT = null, cam = null, count = -1, key = null, keyScene = null;
-  const draw = (renderer, scene) => {
-    if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
-    if (!key) return;
-    dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
-    if (count === casters.size && dir.dot(last) > 0.99998) return;
-    const mine = castersOf(casters, scene);
-    last.copy(dir); u.taSun.value.copy(dir); count = casters.size;
-    if (!RT) {
-      const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
-      RT = new WebGLRenderTarget(SIZE, SIZE, { depthTexture: depth, generateMipmaps: false }); cam = new OrthographicCamera(-half, half, half, -half, 1, FAR);
-    }
-    const c = toSite(...fromTomb(id, ...look)); cam.position.copy(c).addScaledVector(dir, FAR / 2); cam.lookAt(c); cam.updateMatrixWorld();
-    const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
-    const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-    renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; mat.dispose();
-    u.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-    u.taSh.value = RT.depthTexture; u.taOn.value = 1;
-  };
+  const T = TOMB[id], u = sunUniforms(NLT, [1.0, 0.6, 0.3]), a = TURN + T.turn, c0 = toSite(T.cx, T.y0, T.cz), C = Math.cos(a), S = Math.sin(a);
+  const PIC = sunPicture({ u, size: SIZE, half, far: FAR, centre: () => toSite(...fromTomb(id, ...look)) });
   // a material already carrying the shared light (HALL.adopt) moved to this tomb
   const here = (m, tag = '') => {
     const prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.defines = { ...(m.defines || {}), TA_ROOF: 1 };
@@ -88,8 +62,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
     stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'), look = typeof o.look === 'object' ? o.look : { kind: o.look || 'front', ...(o.relief ? { runs: 0.8, veins: 0.3 } : {}), crust: id === 'N' ? 1 : 0.25, crusted: id === 'U' ? 0.35 : id === 'S' ? 0.8 : 1, band: id === 'N' ? 0.85 : 0 }; if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || (look.kind === 'front' || look.kind === 'crypt' ? [0.94, 1, 1.2] : [0.97, 1, 1.09]))); /* measured against the photographs, after tone mapping */ return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't' + JSON.stringify(look)) + (o.relief ? 'r' : ''), look }); },
     ground: (mode, p) => here(HALL.adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), 'g'),
     lit: (m, o) => here(HALL.adopt(taLight(m, { roof: true, ...o })), 'l'),
-    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
-    hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
+    casts: PIC.casts, hook: PIC.hook,
   };
 }
 const FRESH = /* glsl */`

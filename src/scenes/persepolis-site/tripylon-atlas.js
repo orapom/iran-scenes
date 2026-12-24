@@ -8,6 +8,7 @@
 // The panels the masons left without text stay blank, as they are.
 import { DataTexture, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, ClampToEdgeWrapping, DataUtils } from 'three';
 import { sculptHeight } from './apadana-sculpt.js';
+import { atlasJob } from './atlas-worker.js';
 import { personSolids } from './apadana-figures.js';
 import { FIG } from './tachara-figures.js';
 import { king, bearer } from './hundred-figures.js';
@@ -56,7 +57,7 @@ export function tripylonAtlas(era = 'today') {
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['blue', 0.8] }) : null };
   A.start = async () => {
-    if (A.started) return; A.started = true; performance.mark('reliefs-tripylon-start');
+    if (A.started) return; A.started = true; performance.mark('reliefs-tripylon-start'); if (await atlasJob('tripylon', [era], A)) { A.ready = true; performance.mark('reliefs-tripylon-ready'); return; }
     const F = new Float32Array(W * H), Q = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     // the stair's ground blue, thinner than the Apadana's (nothing is reported here); the great doorways' bare stone, where only the figures' paint was found (NOTES.md)

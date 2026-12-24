@@ -24,6 +24,7 @@ import { rnd } from './apadana-plan.js';
 import { solidsOf, figKey } from './apadana-figures.js';
 import { sphinxSeated } from './tripylon-beasts.js';
 import { sculptHeight } from './apadana-sculpt.js';
+import { feed } from './ahead.js';
 import { Paint, whoIs, BLANK } from './relief-paint.js';
 
 export let FIGS = [];   // the placements of the atlas being drawn: { kind, o | k, x, foot, dir, s, v0, v1 } (each atlas keeps its own list: atlas.figs)
@@ -287,6 +288,7 @@ export function reliefAtlas(era = 'today') {
   ctx = null;
   // as built, painted: the ground Egyptian blue (attested on these fronts, NOTES.md), the middle slab under a thin coat of the same (a guess: left without text and colour by the masons, bare it stood out like a hole), the frames bare
   const paint = COMPLETE ? new Paint(ATLAS_MX, ATLAS_M, { ground: ['blue', 0.92], wrap: true }) : null;
+  if (paint) paint.by = (t) => feed(t, era, true);
   const colour = async () => {
     const O = paint.begin(); O.ground(3.55, 4.45, 6.25, 7.95, 'blue', BLANK); O.ground(12, 14, 6.4, 7.6, 'blue', 0); O.band(12, 14, 6, 6.25, 8);
     for (let k = 0; k < 6; k++) O.area(0, 16, k + 0.965, k + 1, () => ['cream', 0.5]).area(0, 16, k, k + 0.015, () => ['cream', 0.5]);

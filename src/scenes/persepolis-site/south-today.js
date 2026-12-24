@@ -2,15 +2,14 @@
 // the old stone walls of the yard. Outlines from the satellite and OpenStreetMap (±1.5 m); heights, windows and colours after the like of them in photographs (A). As built: nothing of it.
 import { gardenPool } from './garden-pool.js';
 import { gardenPaving } from './garden-paving.js';
-import { Vector3 } from 'three';
-import { terraceGroup, toTerrace } from './frame.js';
+import { terraceGroup } from './frame.js';
 import { rnd } from './tachara-geo.js';
 import { trees3d } from './trees3d.js';
 import { Kit, landY } from './kit.js';
 
 const PINES = [[176.5, 369.2], [189.7, 367.1], [201.9, 367.5], [204.5, 379.3], [204.7, 390.4], [204, 399.7], [204.6, 409.5], [192.2, 412.3], [179.2, 411.3], [172.1, 381.3], [170.7, 389.1], [173.6, 405.9], [185.7, 412.3], [197.6, 388.2], [184, 368], [196, 366], [153.2, 369], [151.7, 379.4], [150.7, 387.3], [150.1, 396.7], [158.2, 374.1], [158.2, 389.5], [142.1, 407.5], [156.2, 400.3], [155.1, 409.4], [162.4, 411.6], [151.4, 362.8], [153.7, 365.7],
   [138.7, 366.7], [137.7, 371.2], [129.1, 368.2], [121.7, 368.6], [114.8, 369.8], [110.2, 370.9], [124.5, 373.3], [132.7, 373.6], [141.8, 368.3], [110.8, 379.7], [103.1, 378.3], [92.5, 377.2], [86.8, 373.8], [138.3, 395.1], [107.1, 383.9], [117.8, 379.5], [309.9, 440], [272.2, 459.6], [251.8, 454], [325.3, 480], [315.3, 463.7], [327, 494.2], [311.8, 516.6], [193.3, 471.2], [198.5, 475.8], [205, 476.8]], ROUND = [[182.4, 398.7], [190.9, 389.3], [193.4, 401.6], [181.6, 394.4]], BUSH = [[109.6, 398.5], [115.1, 405.9], [122.2, 401.6], [105.7, 405.3], [99.5, 407.2], [113.5, 402.6], [119.6, 404.8], [236, 434.6], [241, 436.8], [246, 439], [251, 441], [256, 443]];
-export function southToday(era = 'today', SUN = null) {
+export function southToday(era = 'today') {
   const site = terraceGroup('south-today'); if (era === 'complete') return site; const k = new Kit(), r = rnd(3.9);
   // the garden: a wall of mud brick and plaster round it, a paved terrace with the round-cornered pool, benches
   k.wall([[168.4, 358.8], [207.4, 366.4], [205.8, 415.4], [168.2, 413.1], [168.4, 358.8]], 1.7, 0.4, 0xc2ad8c, { cap: 0xb09b78, step: 1.3 }); k.wall([[165.4, 358], [161.6, 407.6]], 2.0, 0.4, 0xc2ad8c, { cap: 0xb09b78, step: 1.3 });
@@ -30,11 +29,11 @@ export function southToday(era = 'today', SUN = null) {
   // the old stone walls in the yard: rough courses, their heads broken
   for (const L of [[[226.6, 364.4], [234.8, 363.6], [237.2, 370.4]], [[234.8, 363.6], [245.4, 390.2], [238.8, 406.8]], [[231.8, 404.4], [236.4, 390.4]]]) for (let q = 1; q < L.length; q++) { const [a, b] = [L[q - 1], L[q]], D = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); for (let s = 0; s < D; s += 1.1) { const x = a[0] + (b[0] - a[0]) * (s + 0.55) / D, z = a[1] + (b[1] - a[1]) * (s + 0.55) / D, y = landY(x, z), H = 1.0 + 1.1 * r(); for (let h = -0.4; h < H; h += 0.42) k.box(x + (r() - 0.5) * 0.08, y + h, z + (r() - 0.5) * 0.08, 1.06, 0.4, 0.8 + 0.12 * r(), t, r() < 0.5 ? 0xb3a68f : 0xa3967f); } }
   k.build(site, 'south-buildings'); const pav = site.getObjectByName('south-garden-paving'); if (pav) pav.receiveShadow = true;
-  if (SUN) { const T3 = trees3d(), s = toTerrace(SUN.x, SUN.y, SUN.z, new Vector3()).normalize(), L = [], add = (kind, x, z, h) => L.push({ kind, x, y: landY(x, z) - 0.05, z, h, tint: kind === 'cypress' ? [0.1, 0.14, 0.09] : kind === 'eldar' ? [0.16 + r() * 0.04, 0.21 + r() * 0.04, 0.12] : [0.2, 0.26, 0.12], pad: 0.95 + r() * 0.35, branches: 5 + Math.floor(r() * 3) }); for (const [x, z] of PINES) add(r() < 0.14 ? 'cypress' : 'eldar', x, z, 9.5 + r() * 5); for (const [x, z] of ROUND) add('beech', x, z, 5 + r() * 2); for (const [x, z] of BUSH) add('bush', x, z, 1.8 + r() * 1.4); T3.plant(site, L, s, 877); site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) { o.userData.noCollide = true; } }); let first = null; site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) first ??= o; }); if (first) { const own = first.onBeforeRender; first.onBeforeRender = (...a) => { T3.uniforms.uTime.value = performance.now() / 1000; own?.apply(first, a); }; } }
+  { const T3 = trees3d(), L = [], add = (kind, x, z, h) => L.push({ kind, x, y: landY(x, z) - 0.05, z, h, tint: kind === 'cypress' ? [0.1, 0.14, 0.09] : kind === 'eldar' ? [0.16 + r() * 0.04, 0.21 + r() * 0.04, 0.12] : [0.2, 0.26, 0.12], pad: 0.95 + r() * 0.35, branches: 5 + Math.floor(r() * 3) }); for (const [x, z] of PINES) add(r() < 0.14 ? 'cypress' : 'eldar', x, z, 9.5 + r() * 5); for (const [x, z] of ROUND) add('beech', x, z, 5 + r() * 2); for (const [x, z] of BUSH) add('bush', x, z, 1.8 + r() * 1.4); T3.plant(site, L, 877); site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) { o.userData.noCollide = true; } }); let first = null; site.traverse((o) => { if (o.isMesh && !/^south-/.test(o.name)) first ??= o; }); if (first) { const own = first.onBeforeRender; first.onBeforeRender = (...a) => { T3.uniforms.uTime.value = performance.now() / 1000; own?.apply(first, a); }; } }
   return site;
 }
 export const meta = {
   id: 'persepolis-site/south-today', name: { fa: 'باغ، دفترها و محوطهٔ جنوبی امروز', en: 'The garden, offices and yard in the south today' }, kind: 'building', place: 'persepolis-site', made: 'code',
   size: { w: 245, d: 165, h: 15 }, sources: ['src/scenes/persepolis-site/PLAN.md#part-10-the-rest-of-the-terrace'], budget: { tris: 220000 },
 };
-export function build(ctx = {}) { return southToday(ctx.era, ctx.SUN); }
+export function build(ctx = {}) { return southToday(ctx.era); }

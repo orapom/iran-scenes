@@ -5,7 +5,7 @@
 // mountain); a few dark Arizona cypresses among them. Near trees are full 3D trees (trees3d.js: trunk, branches,
 // needle clumps, wind); the far plantations and orchards out on the plain are cheap dark masses. Terrace frame.
 import { InstancedMesh, Object3D, MeshStandardMaterial, IcosahedronGeometry, Color, Vector3 } from 'three';
-import { terraceGroup, toTerrace } from './frame.js';
+import { terraceGroup } from './frame.js';
 import { landH, PLAZA, AVENUE, inGravel } from './ground.js';
 import { trees3d } from './trees3d.js';
 import { rng } from '../../tex.js';
@@ -23,8 +23,7 @@ function crownGeo(seed) {
   g.computeVertexNormals(); return g;
 }
 
-// sunDir: direction toward the sun in the SITE frame
-export function trees(sunDir) {
+export function trees() {
   const g = terraceGroup('trees'), r = rng(77), R = (a, b) => a + r() * (b - a);
   const near = [], far = [];
   const clear = (x, z) => !(x > PLAZA.x0 - 3 && x < PLAZA.x1 && z > PLAZA.z0 - 3 && z < PLAZA.z1 + 3) && !(z > AVENUE.z0 - 2.2 && z < AVENUE.z1 + 2.2 && x < -40) && !inGravel(x, z);
@@ -45,10 +44,10 @@ export function trees(sunDir) {
   for (let i = far.length; i--;) if (far[i][0] > -640 && far[i][1] > -200 && far[i][1] < 580) far.splice(i, 1);   // there the measured woods stand (pine-woods.js)
 
   // the near trees, full 3D
-  const T3 = trees3d(), sun = toTerrace(sunDir.x, sunDir.y, sunDir.z, new Vector3()).normalize();
+  const T3 = trees3d();
   const list = near.map((t) => ({ ...t, y: landH(t.x, t.z) - 0.05,
     tint: t.kind === 'cypress' ? [0.1, 0.14, 0.09] : [0.17 + r() * 0.04, 0.22 + r() * 0.04, 0.13], pad: R(0.85, 1.2), branches: 4 + Math.floor(r() * 4) }));
-  const res = T3.plant(g, list, sun, 513);
+  const res = T3.plant(g, list, 513);
   g.userData.uniforms = T3.uniforms;
 
   // the far masses

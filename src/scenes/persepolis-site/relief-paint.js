@@ -89,7 +89,7 @@ const FIGURED = new Set(['robe', 'sleeve', 'border', 'tunic', 'leather', 'cloth'
 // a clean line at arm's length. Farther off a plain picture of half the fineness, with its smaller copies.
 const NAMES = [...Object.keys(PIG), 'cream5', 'red7'], IDX = Object.fromEntries(NAMES.map((n, i) => [n, i])), NONE = 31, PAL = (() => { const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, A = new Float32Array(128); NAMES.forEach((n, i) => { const c = PIG[n.replace(/\d/, '')]; for (let q = 0; q < 3; q++) A[i * 4 + q] = lin(c[q]); A[i * 4 + 3] = n === 'cream5' ? 0.5 : n === 'red7' ? 0.7 : n === 'skin' ? 0.8 : 0.9; }); return A; })();
 const blank = (() => { const t = new DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; })(), blank2 = (() => { const t = new DataTexture(new Uint8Array([255, 3]), 1, 1, RGFormat); t.needsUpdate = true; return t; })();
-const small = () => typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600;
+export const paper = { small: typeof window !== 'undefined' && Math.min(window.innerWidth, window.innerHeight) < 600 };   // a phone: a coarser picture (a worker is told, it has no window)
 // the cell of up to nine pigments (indices, n of them): the two commonest
 const CNT = new Uint8Array(32), SUB = new Uint8Array(9);
 const pack = (n) => { if (!n) return 0xffff; let a = SUB[0], b = NONE; for (let i = 0; i < n; i++) CNT[SUB[i]]++; for (let i = 0; i < n; i++) if (CNT[SUB[i]] > CNT[a]) a = SUB[i]; for (let i = 0; i < n; i++) if (SUB[i] !== a && (b === NONE || CNT[SUB[i]] > CNT[b])) b = SUB[i]; const w = b === NONE ? 63 : Math.round(63 * CNT[a] / (CNT[a] + CNT[b])); for (let i = 0; i < n; i++) CNT[SUB[i]] = 0; return a | b << 5 | w << 10; };
@@ -97,7 +97,7 @@ export class Paint {
   // ground: [pigment, how much of it covers the stone] where nothing else is said
   constructor(MX, MY, { ground = ['blue', 0.9], wrap = false } = {}) { Object.assign(this, { MX, MY, wrap, base: ground, on: false }); this.u = { pTex: { value: blank }, pGnd: { value: blank }, pInk: { value: blank2 }, pPal: { value: PAL } }; this.flat = new Map(); }
   begin() {
-    if (this.on) return this; this.on = true; const P = this.P = small() ? 120 : 256; this.W = Math.round(this.MX * P); this.H = Math.round(this.MY * P); this.D = new Uint16Array(this.W * this.H).fill(0xffff);
+    if (this.on) return this; this.on = true; const P = this.P = paper.small ? 120 : 256; this.W = Math.round(this.MX * P); this.H = Math.round(this.MY * P); this.D = new Uint16Array(this.W * this.H).fill(0xffff);
     this.gw = this.MX * 32 | 0; this.gh = Math.round(this.MY * 32); this.G = new Uint8Array(this.gw * this.gh * 4); this.ground(0, this.MX, 0, this.MY, ...this.base); return this;
   }
   // the colour of the ground between the figures, over a rectangle
@@ -122,10 +122,29 @@ export class Paint {
   done() {
     const { D, W, H } = this, w = W >> 1, h = H >> 1, C = new Uint8Array(w * h * 4), pale = PIG.pale, rgb = NAMES.map((n) => PIG[n.replace(/\d/, '')]);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let r = 0, g = 0, b = 0, a = 0, z = 0; for (let q = 0; q < 4; q++) { const v = D[(j * 2 + (q >> 1)) * W + i * 2 + (q & 1)]; if (v === 0xffff) continue; const A = v & 31, B = v >> 5 & 31, k = (v >> 10) / 63; for (const [e, f] of B === NONE ? [[A, 1]] : [[A, k], [B, 1 - k]]) { const c = rgb[e]; r += c[0] * f; g += c[1] * f; b += c[2] * f; a += PAL[e * 4 + 3] * f; z += f; } } const o = (j * w + i) * 4; if (z) { C[o] = r / z; C[o + 1] = g / z; C[o + 2] = b / z; C[o + 3] = a / 4 * 255; } else { C[o] = pale[0]; C[o + 1] = pale[1]; C[o + 2] = pale[2]; } }
-    const mk = (D, w, h, o = {}) => { const t = new DataTexture(D, w, h, o.f ?? RGBAFormat, UnsignedByteType); if (!o.f) t.colorSpace = SRGBColorSpace; t.wrapS = this.wrap ? RepeatWrapping : ClampToEdgeWrapping; t.wrapT = ClampToEdgeWrapping; t.magFilter = o.f ? NearestFilter : LinearFilter; t.minFilter = o.f ? NearestFilter : o.mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = !!o.mip; t.anisotropy = o.mip ? 8 : 1; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.onUpdate = null; }; return t; };
-    this.u.pTex.value = mk(C, w, h, { mip: true }); this.u.pInk.value = mk(new Uint8Array(D.buffer), W, H, { f: RGFormat }); this.u.pGnd.value = mk(this.G, this.gw, this.gh); this.D = this.G = null; this.flat.clear(); return this;
+    const P = { C, w, h, D, W, H, G: this.G, gw: this.gw, gh: this.gh }; this.D = this.G = null; this.flat.clear();
+    if (typeof window === 'undefined') this.parts = P; else this.take(P, this.by);   // (in the worker: the page makes the textures)
+    return this;
+  }
+  blank() { this.u.pTex.value = this.u.pGnd.value = blank; this.u.pInk.value = blank2; }
+  // the painted picture's numbers -> its textures; by(texture): a promise, kept when the card has it (the picture shows then); zip: the same numbers packed (pack3), where they are already
+  take({ C, w, h, D, W, H, G, gw, gh }, by = null, zip = undefined) {
+    this.by = by; PAINTED.add(this); const P = this.nums = { C, w, h, D, W, H, G, gw, gh };
+    const mk = (D, w, h, o = {}) => { const t = new DataTexture(D, w, h, o.f ?? RGBAFormat, UnsignedByteType); if (!o.f) t.colorSpace = SRGBColorSpace; t.wrapS = this.wrap ? RepeatWrapping : ClampToEdgeWrapping; t.wrapT = ClampToEdgeWrapping; t.magFilter = o.f ? NearestFilter : LinearFilter; t.minFilter = o.f ? NearestFilter : o.mip ? LinearMipmapLinearFilter : LinearFilter; t.generateMipmaps = !!o.mip; t.anisotropy = o.mip ? 8 : 1; return t; };
+    const T = [mk(C, w, h, { mip: true }), mk(new Uint8Array(D.buffer), W, H, { f: RGFormat }), mk(G, gw, gh)], n = this.turn = (this.turn || 0) + 1;
+    const put = () => { if (n === this.turn) [this.u.pTex.value, this.u.pInk.value, this.u.pGnd.value] = T; };
+    const shown = by ? Promise.all(T.map(by)).then(put) : (T.forEach((t) => { t.needsUpdate = true; }), put(), null);
+    const packed = zip !== undefined ? Promise.resolve(zip) : pack3(P).catch(() => null);
+    packed.then((z) => { this.zip = z; if (z && this.nums === P) this.nums = null; if (z && shown) shown.then(() => { for (const t of T) t.image.data = null; }); });   // (no packing here: the numbers stay)
+    return this;
   }
 }
+// The painted numbers are some 150 MB in all and are wanted once more only: when the state was left for so long that its view was taken down, and is made anew. So they are kept packed (a tenth to a thirtieth of the size), and thrown away once the card has them
+const PAINTED = new Set(), KEYS = ['C', 'D', 'G'], through = (a, S) => new Response(new Blob([a]).stream().pipeThrough(S)).arrayBuffer();
+export const pack3 = async (P) => { if (typeof CompressionStream === 'undefined') return null; const Z = { ...P }; for (const k of KEYS) Z[k] = await through(P[k], new CompressionStream('deflate-raw')); return Z; };
+const unpack3 = async (Z) => { const P = { ...Z }; for (const k of KEYS) { const b = await through(Z[k], new DecompressionStream('deflate-raw')); P[k] = k === 'D' ? new Uint16Array(b) : new Uint8Array(b); } return P; };
+// the painted state is being built anew: every picture painted before is given to its new view
+export function repaint() { for (const p of PAINTED) { p.blank(); if (p.nums) p.take(p.nums, p.by, p.zip); else unpack3(p.zip).then((P) => p.take(P, p.by, p.zip)).catch((e) => console.warn('persepolis-site: a painted relief is lost', e)); } }
 // who a figure is, from its name in the atlases or its person's description
 export function whoIs(name, o = null) {
   if (/^(king|throned|prince|winged|disc)/.test(name)) return { who: 'king' };
@@ -172,7 +191,7 @@ export const PAINT_GLSL = /* glsl */`
       w = 0.24 * pVn(R1 * e * 2.9) + 0.4 * pVn(R2 * e * 11.7 + 3.1) + 0.36 * d; }
     p.rgb *= 0.8 + 0.4 * q; p.a *= 0.74 + 0.2 * smoothstep(0.25, 0.65, w) + 0.06 * q; p.a *= 1.0 - 0.34 * smoothstep(0.66, 0.78, w + 0.12 * (q - 0.5) + 2.0 * min(h, 0.03) - 0.02); p.rgb = mix(p.rgb, vec3(dot(p.rgb, vec3(0.33))) * vec3(1.06, 1.0, 0.92), 0.14);
     return p;
-  }`.replaceAll('${Q}', () => (small() ? '120.0' : '256.0'));
+  }`.replaceAll('${Q}', () => (paper.small ? '120.0' : '256.0'));
 export const meta = {
   id: 'persepolis-site/relief-paint', name: { fa: 'رنگ نقش‌برجسته‌ها', en: 'The paint of the reliefs' }, kind: 'material', place: 'persepolis-site', made: 'code',
   sources: ['places/persepolis-site/NOTES.md#paint-furniture-and-people'],

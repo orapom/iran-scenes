@@ -84,8 +84,27 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 Measurements: `NOTES.md` here (copied from `src/scenes/persepolis-site/PLAN.md`, the master list).
 
 ## Day and night
-Day: a winter afternoon, sun at bearing 220°, 32° up; a 4096² shadow map centred on the front.
-Night: the moon high in the south-east. Today the west front and stair are washed in warm sodium orange from
+### How the light works
+Since 24 Dec 2026 the light stands where the real sun or moon stands over Persepolis at the clock's hour (`src/scenes/persepolis-site/sunlight.js`; the positions come from `src/lib/sky.js`).
+The scene opens on 31 Jan 2027, 14:30: the sun is then where the scene was composed for (bearing 220°, 32° up), so the opening picture is the one it always was.
+- **One light, many readers.** The key light turns when the sun has moved half a degree, and with it: the 4096² shadow map of the west front, gate and Apadana; the palaces' own shadow pictures (`sun-picture.js`, one shared module
+  in place of six copies; while the clock is dragged they take turns, one a frame); the carved shade of reliefs and inscriptions, which read the light itself; the trees' lit side; what the sunlit ground throws back into shade;
+  how strongly each side of a hall lets day in; the patches of sun on the halls' floors; the part viewer's light.
+- **A low sun** is weak and warm. The skyline is read off the elevation data: Kuh-e Rahmat stands 9 to 11° high in the east, so in winter the sun reaches the terrace about an hour after sunrise; in the west the plain is open.
+- **The moon** takes over once the sun gives no light any more (3 to 8° down), as bright as its phase and height make it. A night without a moon is dark but for the lamps.
+- **Lamps, torches, floodlights** come on between sunset and 4.5° under it and go out the same way in the morning. Only the wall torches of rooms without windows (as built) burn by day too, weaker. Flames flicker and their light with them.
+- **What does not follow, and why:** the soft shade in corners and at the feet of walls (it is the sky's, from all sides); the floodlights' pools, baked once (the lamps do not move); clouds cast no shadow.
+
+### No stops
+A walk or a fast flight used to stop for up to a second wherever something was seen for the first time. What is made late is now made ahead, a little a frame, or beside the page:
+- **Shaders** (about 250): asked for right after the first picture, the nearest part first (`ahead.js`). What comes into view sooner is drawn with a plain matt stone until its own is there, never waited for (`stand-in.js`); that shows on a first visit only, for a few seconds.
+- **The palaces' relief pictures** are drawn in a worker (`atlas-job.js`, `atlas-worker.js`), by the same code as before; where there is no worker the page makes them itself. When the other state is called for, the reliefs of the palaces within 110 m of the visitor are ordered
+  before the rest of it is built (`atlas-near.js`), so that they stand painted about a second after one has arrived. The paint's numbers are kept packed, for the case that a state is built a second time (`repaint()` in `relief-paint.js`).
+- **Big textures** go to the card 2.5 MB a frame; a palace's first shadow picture 3 MB of shapes a frame, their places only.
+- **Texts** are cut a line at a time, from 35 m before they show; the loose stones and tufts of every ground, and the near figures of the crowd, are made while the visitor still stands.
+- three.js asks for each new shader's error log and waits for it: off here. `?shaders=1` turns it on: use it when working on a shader.
+
+Night, today: the west front and stair are washed in warm sodium orange from
 floodlights at the wall foot and lamps on 17 masts round the plaza, matched to the one real night photo found
 (`lv-night-10250.jpg`: an even wash with darker bands); the gate and the Apadana columns are floodlit from below. The
 Apadana's night has no night photo to check against.
@@ -104,7 +123,7 @@ Apadana's night has no night photo to check against.
 
 ## Known gaps
 - The fortification round the Great Stairway (as built) rests on a suggested course and an estimated height only; its inside, any towers and its way up are unknown and not shown.
-- The scene's light keeps one direction at every hour (a winter afternoon); the drawn sun stands at its true place in the opening view.
+- The low trees of the garden south of the terrace throw no shadow beyond the garden's own picture; mountain and clouds throw none on the plain (the mountain's shade is only a fading of the whole light).
 - From straight above, the bare plain as built shows a faint even mottle.
 - What of the real place is not here yet: NOTES.md, "In the real place, not here yet".
 - Frame time over budget at the desktop default view (see below), mostly the mountain's shader.

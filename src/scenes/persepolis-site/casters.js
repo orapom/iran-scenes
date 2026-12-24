@@ -1,4 +1,4 @@
-// The meshes that throw the palaces' own sun shadows (tachara-, hadish-, hundred-, tomb-, tripylon- and treasury-stone.js each keep a list).
+// The meshes that throw the palaces' own sun shadows (sun-picture.js: one list a place).
 // Two views of the site can be alive at once: the era shown, and the other one being made beside it or asleep. So a mesh is
 // drawn only for the scene it stands in, and forgotten when that scene is gone (forget(), below).
 export function castersOf(all, scene) {
@@ -10,7 +10,8 @@ export function castersOf(all, scene) {
   }
   return mine;
 }
-const LISTS = new Set();
+const LISTS = new Set(), GONE = new Set();
+export const onForget = (f) => GONE.add(f);   // f(scene): what else was kept of it goes too
 export const addCaster = (all, m) => { m.userData.castAt = performance.now(); LISTS.add(all); all.add(m); };
 // a view is taken down: nothing of its scene is kept (build() returns this as `gone`)
-export const forget = (scene) => { scene.userData.gone = true; for (const l of LISTS) castersOf(l, null); };
+export const forget = (scene) => { scene.userData.gone = true; for (const l of LISTS) castersOf(l, null); for (const f of GONE) f(scene); };

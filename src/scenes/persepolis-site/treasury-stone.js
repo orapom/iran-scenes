@@ -1,47 +1,21 @@
 // The light and the materials of the Treasury and the harem (part 8). The stone, the plaster and the ground are the shared ones as the Hadish uses them (hadish-stone.js, over the Tachara's
 // shader); this module moves them here: their own sun shadow (a depth picture of both buildings drawn from the sun once, and again when the sun or moon changes), their own ten lamps
 // and the sky under their own roofs, one for each state. And two materials of its own: the restorers' caps of straw-tempered earth, and the red paint of the museum's timber.
-import { MeshBasicMaterial, Mesh, Scene, OrthographicCamera, WebGLRenderTarget, DepthTexture, Vector3, Vector4, Matrix4, Color, NearestFilter, DoubleSide, UnsignedIntType, DataTexture } from 'three';
-import { lampU } from './stone.js';
+import { Vector4 } from 'three';
 import { toSite } from './frame.js';
 import * as HDS from './hadish-stone.js';
 import { HD, yF as yH } from './hadish-plan.js';
 import { T_AT, yT, yW } from './treasury-plan.js';
 import { setDoors, NO_DOORS } from './door-light.js';
-import { castersOf, addCaster } from './casters.js';
+import { sunPicture, sunUniforms } from './sun-picture.js';
 import { APART, inMain } from './harem-plan.js';
 
 export const NLR = HDS.NLD;                  // lamps (the shared shader loops over as many)
 const SIZE = 4096, HALF = 128, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
-const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
-export const trU = {
-  taSh: { value: empty }, taM: { value: new Matrix4() }, taOn: { value: 0 }, taSun: { value: new Vector3(0, 1, 0) }, taNight: lampU.lampK,
-  taLp: { value: Array.from({ length: NLR }, () => new Vector4(0, -999, 0, 0)) }, taLd: { value: Array.from({ length: NLR }, () => new Vector4(0, 1, 0, 0.5)) }, taLc: { value: new Color(1.0, 0.56, 0.25) },
-  trLb: { value: Array.from({ length: NLR }, () => new Vector4(-1e4, 1e4, -1e4, 1e4)) },   // each lamp's own room, terrace x0, x1, z0, z1: walls stop its light
-};
-const casters = new Set(), dir = new Vector3(), last = new Vector3();
-let RT = null, cam = null, count = -1, key = null, keyScene = null;
-function draw(renderer, scene) {
-  if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
-  if (!key) return;
-  dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
-  if (count === casters.size && dir.dot(last) > 0.99998) return;
-  const mine = castersOf(casters, scene);
-  last.copy(dir); trU.taSun.value.copy(dir); count = casters.size;
-  if (!RT) {
-    const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
-    RT = new WebGLRenderTarget(SIZE, SIZE, { depthTexture: depth, generateMipmaps: false }); cam = new OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, FAR);
-  }
-  const c = toSite(141, 0, 272); cam.position.copy(c).addScaledVector(dir, FAR / 2); cam.lookAt(c); cam.updateMatrixWorld();
-  const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-  for (const m of mine) { m.updateWorldMatrix(true, false); let q; if (m.isInstancedMesh) { q = m.clone(); q.geometry = m.userData.full || m.geometry; q.material = mat; q.count = m.count; q.onBeforeRender = () => {}; } else q = new Mesh(m.userData.full || m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
-  const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-  renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; mat.dispose();
-  trU.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-  trU.taSh.value = RT.depthTexture; trU.taOn.value = 1;
-}
-export const casts = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; };
-export const hook = (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; };
+export const trU = { ...sunUniforms(NLR, [1.0, 0.56, 0.25]),
+  trLb: { value: Array.from({ length: NLR }, () => new Vector4(-1e4, 1e4, -1e4, 1e4)) } };   // each lamp's own room, terrace x0, x1, z0, z1: walls stop its light
+const PIC = sunPicture({ u: trU, size: SIZE, half: HALF, far: FAR, centre: () => toSite(141, 0, 272) });
+export const casts = PIC.casts, hook = PIC.hook;
 export const nearTo = (cam, x, z, d = 95) => { const a = cam.matrixWorld.elements, p = toSite(x, 0, z); return Math.hypot(a[12] - p.x, a[14] - p.z) < d; };
 
 // the sky a point sees under the roofs: courts open, porticoes half open, the halls dim, the narrow rooms dimmer (the eye used to the room, not absolute light).
