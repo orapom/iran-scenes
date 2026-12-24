@@ -23,6 +23,18 @@ function track(P, open = true) {
   return { len: S[S.length - 1], N, at: (s) => { let i = 0; while (i < P.length - 2 && s > S[i + 1]) i++; const t = (s - S[i]) / (S[i + 1] - S[i]), k = cl(t), nx = N[i][0] + (N[i + 1][0] - N[i][0]) * k, nz = N[i][1] + (N[i + 1][1] - N[i][1]) * k, l = Math.hypot(nx, nz); return [P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t, nx / l, nz / l]; } };
 }
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0];
+// All walls of a scene share 3 ms of work a frame (forty of them once took forty times that): the one whose waiting bay is nearest has it; it is
+// found out in one round of updates and works in the next (a round ends when a wall comes by again). A wall with `ms` of its own keeps to that.
+const LINES = new WeakMap(), alone = {};
+export function turnOf(renderer) {
+  const key = renderer ?? alone; if (LINES.has(key)) return LINES.get(key);
+  let seen = new Set(), given = false, lead = null, next = null, nd = Infinity;
+  const share = (me, d) => {
+    if (seen.has(me)) { seen = new Set(); lead = next; next = null; nd = Infinity; given = false; } seen.add(me);
+    if (d < nd) { nd = d; next = me; } if (!(d < Infinity) || given || (lead && lead !== me)) return 0; given = true; return 3;
+  };
+  LINES.set(key, share); return share;
+}
 export function wall(ctx, name, o = {}) {
   const look = { ...LOOK[name], ...o.look }, seed = o.seed ?? 1, thick = o.thick ?? 1, line = o.line || [[0, 0], [8, 0]], phone = o.phone ?? (typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 500);
   const H = typeof o.height === 'function' ? o.height : Array.isArray(o.height) ? (s) => { const h = o.height; if (s <= h[0][0]) return h[0][1]; for (let i = 1; i < h.length; i++) if (s <= h[i][0]) return h[i - 1][1] + (h[i][1] - h[i - 1][1]) * (s - h[i - 1][0]) / (h[i][0] - h[i - 1][0]); return h[h.length - 1][1]; } : (s) => (o.height ?? 3) - (o.broken ?? 0.5) * cl(0.35 + 0.9 * wave(seed + 90, s / 3.3, 0.5, 4)) , ground = o.ground || (() => 0), base = o.at || [0, 0, 0];
@@ -74,8 +86,9 @@ export function wall(ctx, name, o = {}) {
   function show(B, level) { if ((B.level === 'far') !== (level === 'far')) { const x = B.f.far.geometry.index; for (let i = 0; i < B.idx.length; i++) x.array[B.from + i] = level === 'far' ? B.idx[i] : 0; x.needsUpdate = true; } B.level = level; if (B.set) { B.set.visible = level !== 'far'; if (level !== 'far') { body(B, level); for (const l in B.meshes) B.meshes[l].visible = l === level; const light = level !== 'near'; if (B.light !== light) { B.light = light; for (const [e, t, s] of B.sheets) e.material = matOf(B, t, s, light); } } } }
   const local = new Vector3(), dist = (B) => { const f = B.f, m = (B.a + B.b) / 2, p = f.at(m), dx = local.x - p[0], dz = local.z - p[1], n = dx * p[2] + dz * p[3], t = Math.max(0, Math.abs(dx * p[3] - dz * p[2]) - (B.b - B.a) / 2), y = Math.max(0, local.y - high, low - local.y); return { d: Math.hypot(n, t, y), front: n > -0.3 || f.wide > 0 && local.y > high - 1 }; };
   let first = true, arrived; const awaited = new Set(), ready = new Promise((r) => { arrived = r; }); if (!o.still && typeof performance !== 'undefined') later(ready, 'wall');   // what stands within 10 m of the first view is asked for at once and waited for
+  const share = turnOf(ctx?.renderer), me = {};
   const update = (t, dt, camera) => {
-    root.updateWorldMatrix(true, false); local.copy(camera.position); if (camera.parent) camera.getWorldPosition(local); root.worldToLocal(local); const scale = o.reach ?? 1, order = [], t0 = performance.now(), ms = o.ms ?? 3; let busy = null;
+    root.updateWorldMatrix(true, false); local.copy(camera.position); if (camera.parent) camera.getWorldPosition(local); root.worldToLocal(local); const scale = o.reach ?? 1, order = [], t0 = performance.now(); let busy = null;
     for (const B of bays) { const q = dist(B); B.d = q.d; B.want = !q.front ? 'far' : q.d < near * scale ? (phone ? 'mid' : 'near') : q.d < mid * scale ? (q.d < 13 ? 'mid' : 'low') : 'far'; order.push(B); } order.sort((a, b) => a.d - b.d);
     for (const B of order) {
       if (B.want !== 'far' && !B.set) { if (o.still) { done(build(B)); show(B, B.want); } else busy ||= B; } else if (B.want !== B.level && (B.set || B.want === 'far')) { const edge = B.level !== 'far' && B.want === 'far' && B.d < mid * scale * 1.06 && B.d >= mid * scale; if (!edge) show(B, B.want); }
@@ -85,6 +98,7 @@ export function wall(ctx, name, o = {}) {
     else {
       if (first) for (const B of order) if (B.want !== 'far' && B.d < 10) awaited.add(B);
       busy ||= order.find((B) => !B.painted); if (!job && busy) job = { B: busy, g: busy.want !== 'far' ? build(busy) : picture(busy) };
+      const ms = o.ms ?? share(me, job ? job.B.d : Infinity);
       while (job && performance.now() - t0 < (awaited.size ? Math.max(ms, 12) : ms)) if (job.g.next().done) { const B = job.B; if (B.set) show(B, B.want); awaited.delete(B); job = null; if (!awaited.size) arrived(); }
       if (!awaited.size) arrived();
     }

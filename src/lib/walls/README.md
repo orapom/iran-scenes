@@ -37,7 +37,7 @@ Five blind judges and one for the walls by rule; all rounds in SCORES.csv. The l
 | `course: { h, dh, w, dw, gap, jitter }` | course height and its spread, length and its spread, joints, metres |
 | `look: { dirt, lichen, smear, damp, grey }` | colours of dust, lichen and mortar on the stone, strength of stains, saturation |
 | `water: [[s, y, width, length, strength], ...]` | streaks under a spout or a sill; others come from the low places of the top by themselves |
-| `plants` (1), `near` (7), `mid` (24), `ms` (3), `reach` (1) | weeds; metres of the levels; milliseconds of work a frame; all distances at once |
+| `plants` (1), `near` (7), `mid` (24), `ms` (3), `reach` (1) | weeds; metres of the levels; milliseconds of work a frame, by default shared by all walls of the scene, the nearest waiting bay first (25 Dec 2026), given: this wall's own; all distances at once |
 | `shadows: true` | the single stones cast shadows too (dear; the core always does) |
 | `still: true` | build everything at once (pictures, tests) |
 
