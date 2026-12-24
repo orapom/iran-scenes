@@ -105,7 +105,8 @@ inscription(ctx, { from: () => import('./letters/cut.js'), id: 'column', width: 
   material: stone, ink: { color: '#cdb096', share: 0.75 } });      // with `worn` the ink is the dust in the cut: it tints the stone, deepest in the middle; radius: round the shaft
 ```
 A cut about 6 mm broad is only some 2 mm deep: 4 to 6 mm looked black and hard beside the photo. A blind reading proves nothing here (our readers cannot read the photo either): compare sign by sign with the published edition, and say what is not checked.
-For Bishapur's column that is still owed: the editions (Ghirshman 1936, Back 1978) are not online; the page of the Sasanika project for it (ŠVŠ) has empty lines; a doctoral thesis on the script (Leiden 2024) names but does not print it. Checked so far: the numerals of lines 1 and 3.
+For Bishapur's column the first edition is online and draws every line in both scripts: Revue des arts asiatiques 10 (1936), pp. 123-129, plate XLIV (archive.org, `dli.ministry.22037`). The sample here, compared by us with that drawing: in lines 2, 3 and 4
+our signs stand in the edition's order; in line 1 the right part agrees (the p and two signs after it), but at its left end the edition has seven signs in «prwrtyn» where we drew six shapes: unsettled. The scene's own strokes are not compared yet.
 Scores beside the photo (24 Dec 2026, one strict judge a round, never told of earlier ones): the scene's strokes 5 for letters, 4 whole; read anew over the photo 6.5 for letters, whole 4.5, then 5. Still blamed: cuts too even and too crisp at the
 upper edge, stone too smooth and cloudy (the photo's is chipped and gritty in one direction), a few letters thinner than they are.
 
