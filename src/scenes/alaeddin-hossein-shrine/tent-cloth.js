@@ -6,6 +6,8 @@ import { draw } from '../../lib/script/ink.js';
 import * as T from './letters/tent.js';
 import { VERSE } from './letters/banner.js';
 import * as SH from './letters/shields.js';
+import SH2 from './letters/shields2.js';
+import { nameLines } from './medallions.js';
 import { canvas, tex } from './sheets.js';
 import { bumps } from './inside-sheets.js';
 
@@ -26,7 +28,7 @@ function net(k) { const S = Math.round(512 * k), [c, g] = canvas(S, S), R = rng(
 // two of the shields bear their words, drawn after dh-tent-1 (letters/shields-draw.py) and read back blind; the first is cut by the photo's edge and has a sign we cannot explain, the fourth and those after it are too oblique: no words
 export const SHIELDS = 14;   // read from the right: six; the others by their order (fourteen in all) without words
 // 8 across, 1 down on 2048 x 256: five with words, one with half its words unread and the rest: ornament only
-function shields(k) { const s = Math.round(420 * k), [c, g] = canvas(s * 6, s), L = [null, 'amir', 'zahra', null, null, null];
+function shields(k) { const s = Math.round(420 * k), [c, g] = canvas(s * 6, s), L = ['rasul', 'amir', 'zahra', 'mujtaba', null, null], N2 = nameLines(SH2);
   L.forEach((id, i) => {
     const x = (i + 0.5) * s, y = s / 2, r = s / 2 - 1, circ = (q, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r * q, 0, 7); g.fill(); }, N = 44; circ(1, '#e4e2d8');
     // the ring: turquoise leaves and green flowers by turns, white between; then a fine scroll line and a teal band
@@ -35,7 +37,7 @@ function shields(k) { const s = Math.round(420 * k), [c, g] = canvas(s * 6, s), 
       else { for (const [a, b, q, f] of [[0, 0.012, 0.05, '#0f7f6c'], [0, -0.052, 0.034, '#0f7f6c'], [0, 0.012, 0.022, '#0b5a48'], [0, 0.012, 0.009, '#d8e4d8']]) { g.fillStyle = f; g.beginPath(); g.arc(a * r, b * r, q * r, 0, 7); g.fill(); } }
       g.restore(); }
     circ(0.785, '#e4e2d8'); g.strokeStyle = '#2b3d3a'; g.lineWidth = r * 0.012; for (let e = 0; e < 72; e++) { const a = e / 72 * TAU; g.beginPath(); g.arc(x + Math.cos(a) * r * 0.775, y + Math.sin(a) * r * 0.775, r * 0.018, a, a + 4); g.stroke(); } circ(0.757, '#0d6a5c'); circ(0.735, '#12806f'); circ(0.705, '#0c4a30');
-    if (id) { const w = r * 1.6; draw(g, SH, id, x - w / 2, y - w / 2, w, w, { ink: '#e2e0d2' }); }
+    if (id) { const F = N2.LINES[id] ? N2 : SH, w = r * (id === 'rasul' ? 1.53 : 1.6); draw(g, F, id, x - w / 2, y - w / 2, w, w, { ink: '#e2e0d2' }); }
   });
   const t = tex(c, false); t.anisotropy = 8; return t; }
 // the turquoise banner by the way in (dh-tent-3), 2.7 x 2.1 m: dark edges, a pen, torn paper notes joined by red threads, two lines of verse; what the photo cuts or blurs is left out (the first line begins with its second word)

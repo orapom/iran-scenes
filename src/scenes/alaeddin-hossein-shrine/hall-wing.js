@@ -12,7 +12,7 @@ import { canvas, tex } from './sheets.js';
 import { bricks, sheet } from './long-wall-sheets.js';
 import { WING } from './sheet-brick.js';
 import { inscription } from '../../lib/script/inscription.js';
-import FAR from './letters/jumua.far.js';
+import FAR from './letters/jumua9.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-wing', name: { fa: 'نمای جنوبی شبستان‌ها کنار حرم', en: "The halls' south faces beside the shrine" },
@@ -59,7 +59,7 @@ export function wingFace(B, M, west = false) {   // west: its mirror image, with
   // two small air conditioners hung in windows (c2017-4)
   for (const [x, y, w] of [[1.35, 6.36, 0.62], [7.32, 1.62, 0.66]]) { B.add(M.cabin, box(x - w / 2, x + w / 2, y, y + 0.42, -0.1, 0.36)); B.add(M.louvreGrey, box(x - w / 2 + 0.05, x + w / 2 - 0.05, y + 0.06, y + 0.36, 0.36, 0.364)); for (let i = 0; i < 6; i++) B.add(M.cabin, box(x - w / 2 + 0.05, x + w / 2 - 0.05, y + 0.08 + i * 0.05, y + 0.1 + i * 0.05, 0.36, 0.372)); }
 }
-// the words of the west band, drawn stroke by stroke after os2282 and os2095 laid over each other (letters/jumua.draw): 62:10, 62:11 and the closing formula, from the field's outer tip inward; the end of 62:9 before them is seen only in part: bare.
+// the words of the west band, drawn stroke by stroke after os2282 and os2095 laid over each other (letters/jumua.draw): 62:9 from «إذا نودي», 62:10, 62:11 and the closing formula, from the field's outer tip inward to the corner (letters/jumua9.draw).
 // k: how the wing is stretched to the wall's breadth; the mesh stands in the wall's frame, x from the inner corner outward to the left
-export function westWords(ctx, k) { const w = 7.352, m = inscription(ctx, { from: () => import('./letters/jumua.js'), far: FAR, id: 'jumua', look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015], width: w, height: 0.66, frame: [], near: 50, calm: 0.12, rough: 0.32, env: 0.4 }); m.position.set(-(WING.W - 0.03 - BAND.tip * (WING.W - 0.06) / BAND.w) * k + w / 2, 11.32, 0.012); return m; }
+export function westWords(ctx, k) { const w = 10.669, m = inscription(ctx, { from: () => import('./letters/jumua9.js'), far: FAR, id: 'jumua9', look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015], width: w, height: 0.66, frame: [], near: 50, calm: 0.12, rough: 0.32, env: 0.4 }); m.position.set(-(WING.W - 0.03 - BAND.tip * (WING.W - 0.06) / BAND.w) * k + w / 2, 11.32, 0.012); return m; }
 export function build(ctx) { const B = new Bag('hall-wing'); wingFace(B, shared(ctx).M); return B.group(); }

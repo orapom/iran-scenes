@@ -1,0 +1,13 @@
+Names of the Imams in the mirror work of the tomb chamber, over the cornice; blue nastaliq of glass pieces. Drawn 25 Dec 2026.
+Where: each side of the square under the dome has two lobed fields (over the blind arches, inside a square of black teeth) and two names in the corners over the great arch, in brown scrollwork: 8 and 8.
+Read (looking at the north side, where the zarih stands, from right to left): east side's north field محمد الباقر; north side: right field جعفر الصادق, right corner (behind the chandelier: not seen),
+left corner علی الرضا, left field محمد الجواد. The order is that of the Imams, 5 6 (7) 8 9, from right to left round the room.
+Pictures: int2015-1 (6000 x 4000) for jawad, rida, baqir: fields laid flat by their eight tips (B 1930,240 340x300; D 5000,0 260x420; corner 2500,290 200x190). sadiq: film O2lC8i2GUPM, 179.5 to 192.5 s,
+25 frames laid over each other (the gleams taken out), and os0695 (1000 px), which shows the same places. A field is 319 pixels wide where its square of teeth, 1.0 m in the scene, is 400: 0.8 m from tip to tip (C).
+Shape: as broad as high within 4 % (pano2014, by angles). A unit is 0.8 mm.
+Follows the photo: jawad and rida every stroke; baqir every stroke of the letters. sadiq: places, lengths and the thick strokes; the edges of its letters, the loop of the fa and the eye of the sad are ours in the hand of the others.
+Doubts: jawad, the damma over the first mim (a gleam covers its head); baqir, the damma and shadda (faint), the two dots of the qaf (blurred by the slant); rida: its last letter is a long bow that ends as high as the alif
+stands: read as alif (الرضا), a ya (الرضی) is possible; its two fathas and the kasra are as seen; sadiq: one more faint point left of the fa's dot and one left of the qaf's two are left out.
+Not read, so not drawn: the west side's two fields and two corners, the south side's, the east side's south field and corners, the north side's right corner. Tried: int2015-1, pano2014 (a field is 60 pixels wide there), os0695,
+os2211 (ends at the cornice), the film's frames averaged (east corners: 34 and 16 frames, leaning and blurred), bl12, fk2, os0007, os0142, os1615, os1709, os2025. The east side's south field: two long level strokes, no word sure.
+Colours on int2015-1 (dim): blue 11 16 33 and 19 24 39, ground 50 61 53, the field's black-green line 10 16 13: the blue has 0.22 0.26 0.62 of the ground's light, the line 0.20 0.26 0.25.

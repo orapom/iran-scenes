@@ -1,0 +1,9 @@
+Shields 1 and 4 (from the right) of the row of fourteen on the Fatimiyya tent's net, thuluth in a round. Drawn 25 Dec 2026 after os1916 (1280 x 853; the same file as dh-tent-1). The first shield is 282 pixels broad, the fourth 91.
+Laid flat from an ellipse with a slant and a perspective term: centre, half breadth, half height, slant, term (photo's pixels) = 1209.4 268.6 141 140 -0.17 0.2; 696.1 352.0 47.3 91 -0.16 0.18. A unit is 1.4 pixels of a flat picture 1400 broad = 1.6 radii.
+rasul: يا محمد رسول الله. All that stands left of x 814 follows the photo (letters by their edges, small signs by hand). The photo ends there: right of it the foot of the alif, the ya, its second dot and the bow's outmost 10 units are ours.
+ The extra bow beside the alif of يا stands on the photo (the 2nd to 4th shields have one too); it is drawn as an ornament. The heh's upper tail and the loops round the small letters too.
+mujtaba: حسن بن علی المجتبی. Every large stroke follows the photo; the small signs' places do, their shapes are ours where a sign is 3 pixels broad (the marks over and under the ج, the right edge's heh).
+ Doubts: the great bow at the right is taken as the alif of المجتبی, it may be the يا the others begin with: no ya and no pair of dots was found, so يا is not named. The dot at 556,604 may belong to the ba of بن.
+Not drawn: the 5th (56 pixels broad: يا، حسين، علی، بن are seen, the upper left third is not) and the 6th (39 pixels: حسين، بن، an ending جاد: no whole name stroke by stroke), and 7 to 14, a few pixels each.
+Tried for them: os1916 enlarged and laid flat, sharpened; os1914 (the edge of one shield), os1909, os1912, os1918 to os1920, os1935: no shield in view. No other picture of the row is known.
+Colours on os1916: ink 160 175 164, disc 13 58 40 (first shield); ink 137 162 148, disc 24 63 46 (fourth, blurred).

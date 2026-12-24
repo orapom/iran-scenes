@@ -1,0 +1,9 @@
+The board across the canopy over the way in: 17:80, one line of naskh with its signs, white on grey-green tile. Drawn 25 Dec 2026.
+Pictures: os2095 (5472 x 3648; the board runs from x 1388 to 3247 of it, 1859 pixels for 8.4 m) for the letters; bl02 (the whole line, 1 cm a pixel) for the places of the words the flags hide.
+Units: 1000 = 130 pixels = 0.5874 m, measured up from the board's lower edge; x 0 to 14300 = the board's whole breadth. The writing takes x 1460 to 12740.
+Follows the photo: x 1460 to 6940 (نصيرا back to the ج of مخرج) and 9830 to 12260 (the round of the first صدق back over مدخل, أدخلني to the left part of رب), every letter and sign.
+Ours, behind the flags: 6940 to 9830 (the rest of مخرج, وأخرجني, most of the first صدق) and 12260 to 12740 (the right end of the ب, its dot, the ر): the same letters of the same board, moved, أخرجني a tenth narrower.
+Signs as the board has them: لِّي مِن لَّدُنكَ سُلْطَانًا نَّصِيرًا, the rest over a letter as a small open head, none over the lam of اجعل before لِّي.
+The first letter: the edition has رَّبِّ (after وقل); the board begins with it, and on bl02 one small mark stands over it, too small to tell: drawn رَبِّ.
+Not drawn: the round plates at the ends (right one: التماس دعا in black on ivory, legible on os2095 at 3164, 2010; left one not read), the blue leaves beside the line, the light plate in the gable.
+Colours on os2095: letters 121 124 126, ground 60 72 78 (left half), 52 64 70 (right); joints of the tiles a little lighter than the ground, every 48 pixels across (0.22 m), and one level joint 0.23 m over the lower edge. bl02 by night: ground 38 58 70.

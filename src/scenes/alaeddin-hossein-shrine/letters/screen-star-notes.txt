@@ -1,0 +1,10 @@
+The white ten-pointed star in the middle of each standing tiled screen; two texts are seen, each on several screens. Drawn 25 Dec 2026.
+greeting: السلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم, nastaliq, on os1822 (5472 px, sharp, the star 580 pixels broad; the same print on os1142). Edges followed on the picture; only the kaf's arm, which runs over the star's
+ dark edge, is noted by hand. Two faint scratches under the last dots (a signature or wear) are left out.
+ziyara: من زار فاطمة بقم فله الجنة (a saying on the tomb at Qum), in an interlaced hand, on the screens in the tomb chamber: os0970 (5184 px, two screens laid over each other, a star 250 pixels broad) and os1709 (the same words, smaller).
+ Read off the picture, not checked against a printed edition. Every stroke stands on it; pen lines by hand. Blue fillings in the eyes of م ف ق م ف: strokes `fill`, pen blue.
+ Doubts: a thin bow at the top left (over the ر) belongs to no letter: ornament. No pair of dots is seen for the last ة: a small v stands under it. The hook over the ق's line: taken as a damma.
+Units: a box is 666.7 x 1000, the star's middle at its middle (333.3, 500). The star: ten tips at 275.3 units from the middle, ten inner corners at 200, by turns every 18 degrees, corners straight up and down (tips at 18, 54, 90 ...),
+ all heights drawn out 1.65 times (os1822: 1.65; os0970: 1.80, seen from another height). Round it a dark edge 20 units broad, then the yellow strap of the tile, 27 units.
+Size on a screen (os1709, third screen): white star 0.196 of the screen's whole breadth, its middle 0.565 of the height over the foot: on a screen of 0.62 x 1.75 m 0.12 x 0.19 m at 0.99 m; the box 0.1453 x 0.2179 m.
+Colours: greeting ink 30 18 38, white 224 201 173 (os1822, warm light); ziyara white 224 218 196, eyes 119 151 162 (os0970), ink about 20 18 28 where it is broad.

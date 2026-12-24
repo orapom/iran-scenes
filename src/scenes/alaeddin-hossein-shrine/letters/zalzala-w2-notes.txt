@@ -1,0 +1,11 @@
+# Sura 99, upper band of the west minaret, second drawing. Units: thousandths of the height; 8316 the whole round; the packed file runs from -2658 to 5658, as zalzala-west.js. Drawn by zalzala2-draw.py w, packed by zalzala2-pack.py w2.
+# Pictures used beside those of the first drawing, each unrolled with a camera (bake/shaft.py) and laid into the drawing's units on 317 to 421 patches of its known stretch (3 to 4 units beside it):
+#   os0410 (site, 2200 px, low sun), os1572 (site, 5472 px, right of the front): the right side, to about 3900 and 4150; film WWvbk4QCUao at 99.96 s: «وأخرجت», near
+#   west-face-commons-2026 (3528 px, day), os1183 (site, 5187 px, night): the left side, to about -560
+-560 to -230   soft, two pictures: high «يعمل» over the bowl of «فمن», low «هم»; places after the pictures, forms ours, the reading C
+-230 to 150    «فمن» high, «أعمالهم» low: after both pictures. They show two uprights between «ليروا» and the ain, and two left of the ain; the words need three on the right (alif of «أشتاتا», of «وا», of «أ»): the third is ours
+150 to 3230    the first drawing, unchanged (but for the last alif of «ليروا»)
+3230 to 3700   «وأخرجت», «زلزالها»: after three pictures
+3700 to 4150   «الأرض», end of «زلزلت»: soft, at the shaft's edge; long strokes and two dots after the pictures, which letter each is: C
+4150 to 5658 and -2658 to -560   on no picture: «إذا زل», the basmala (as the writer set it round the foot of the east minaret, qadr-east.draw, upper row let down under the crest), «مثقال ذرة خيرا يره» and verse 8 in the east minaret's order
+# Mended after a blind reading: «أشتاتا» (its four teeth, the small alif free) and the damma of «الناس» after c2015-minaret enlarged; the jim of «وأخرجت» and its dot after the film at 99.96 s. Ours: the dots of «يعمل» and of «ذرة», the link of «هم», the teeth of «بسم», more small signs right of 4300

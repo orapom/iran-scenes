@@ -6,7 +6,8 @@ import { SIDE } from './plan.js';
 import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
-import { longBand, sideBand } from './side-band.js';
+import { longBand, sideBand, westBand } from './side-band.js';
+import { build as panels } from './side-panels.js';
 import { bayPanel } from './bay-panels.js';
 
 export const meta = {
@@ -38,5 +39,5 @@ export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, B = new Bag('sides'), t = (g, s) => g.rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5);
   for (const [m, L] of wall(M, true).m) for (const g of L) B.add(m, t(mirrorX(g), -1)); for (const [m, L] of wall(M).m) for (const g of L) B.add(m, t(g, 1));
   { const E = new Bag('side-band'); sideBand(E, M.sideBand); for (const [m, L] of E.m) for (const g of L) B.add(m, t(g, 1)); }   // the words, on the east only
-  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx)); return G;
+  const G = new Group(); G.name = 'sides'; G.add(B.group((m) => ![M.globe, M.strands, M.sideBand].includes(m)), longBand(ctx), panels(ctx)); return G;
 }

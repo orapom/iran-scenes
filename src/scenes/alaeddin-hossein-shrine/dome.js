@@ -5,6 +5,7 @@
 import { CylinderGeometry, Group, LatheGeometry, Mesh, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { DOME, ROOF } from './plan.js';
 import { domeFlag } from '../../lib/flags.js';
+import { SHRINE_FLAG } from './flags.js';
 import { shared } from './context.js';
 import { DRUM } from './drum-sheet.js';
 import { FACE } from './octagon-sheet.js';
@@ -49,7 +50,7 @@ export function build(ctx) {
   B.add(M.green2, new TorusGeometry(0.72, 0.025, 6, 32).rotateX(Math.PI / 2).translate(0, 31.25, 0)); B.add(M.green2, new TorusGeometry(0.74, 0.02, 6, 32).rotateX(Math.PI / 2).translate(0, 31.62, 0)); for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; B.add(M.green2, box(-0.02, 0.02, 31.2, 31.24, 0.08, 0.72).rotateY(t)); if (i % 3 === 0) B.add(M.green2, new CylinderGeometry(0.012, 0.012, 0.4, 5).translate(Math.sin(t) * 0.73, 31.43, Math.cos(t) * 0.73)); }
   B.add(M.brass, new CylinderGeometry(0.035, 0.05, 2.9, 8).translate(0, 32.5, 0)); for (const [r, y] of [[0.24, 31.45], [0.2, 32.05], [0.16, 32.6], [0.12, 33.05]]) B.add(M.brass, new SphereGeometry(r, 14, 10).translate(0, y, 0)); B.add(M.brass, new SphereGeometry(0.26, 14, 8).scale(1, 0.55, 1).translate(0, 33.55, 0)); B.add(M.greenLamp, new SphereGeometry(0.1, 10, 8).translate(0.2, 33.85, 0.1));
   const G = new Group(); G.name = 'dome'; G.add(bulb, B.group());
-  // the green flag flies from its own thin pole beside the finial, out of the little gallery (c2017-4, bl07); the writing on it is not legible: plain
-  const flag = domeFlag(ctx, { design: 'green', w: 2.3, h: 1.75, at: [[0.42, 31.22, 0.1]], mast: { h: 3.9, kind: 'steel', r: 0.028, top: 0.018, finial: 'ball', base: false, rope: false } }); G.add(flag);
+  // the green flag flies from its own thin pole beside the finial, out of the little gallery (c2017-4, bl07); its light hem, the shrine's own sign and the first words of the line under it: flags.js (5104-1, 4635-1, 147-1)
+  const flag = domeFlag(ctx, { design: SHRINE_FLAG, w: 2.3, h: 1.75, at: [[0.42, 31.22, 0.1]], mast: { h: 3.9, kind: 'steel', r: 0.028, top: 0.018, finial: 'ball', base: false, rope: false } }); G.add(flag);
   return G;
 }

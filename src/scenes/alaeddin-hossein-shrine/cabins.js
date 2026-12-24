@@ -4,12 +4,13 @@
 import { BoxGeometry } from 'three';
 import { Bag, box, face, quads } from './kit.js';
 import { shared } from './context.js';
+import { cabinSigns } from './cabin-signs.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/cabins', name: { fa: 'کانکس‌های ورودی خواهران و برادران', en: "The women's and men's entrance cabins" },
   kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 20.6, d: 3, h: 3.3 },
-  sources: ['places/alaeddin-hossein-shrine/NOTES.md#court', 'reference photos bl07, bl08, samanu-20 (SOURCES.md)'],
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md#court', 'reference photos bl07, bl08, samanu-20, os1990 (SOURCES.md)'],
   budget: { tris: 4000 },
 };
 const UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -23,7 +24,9 @@ function pane(B, M, x0, x1, y0, y1, z, dir) {
 }
 // a printed panel on a stand, leaning back a little against the wall; which: 0, 1, 2 in the sheet
 function panel(B, M, x0, x1, z, which, h = 2.05) { const u = [which / 3, (which + 1) / 3], y0 = 0.16; B.add(M.print, quads([[[x0, y0, z + 0.22], [x1, y0, z + 0.22], [x1, h, z + 0.08], [x0, h, z + 0.08], [0, 0.07, 1], [[u[0], 0], [u[1], 0], [u[1], 1], [u[0], 1]]]])); B.add(M.iron, box(x0 - 0.02, x1 + 0.02, h, h + 0.035, z + 0.06, z + 0.1)); B.add(M.iron, box(x0, x1, 0.1, 0.16, z + 0.18, z + 0.26)); for (const x of [x0 + 0.08, x1 - 0.08]) B.add(M.iron, box(x - 0.025, x + 0.025, 0, 0.1, z + 0.05, z + 0.42)); }
-function sign(B, M, x0, x1, z, men) { const y0 = 2.7, y1 = 3.26; B.add(M.blue, box(x0, x1, y0, y1, z - 0.1, z)); B.add(M.sign, face([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], { u0: x0, su: x1 - x0, v0: men ? y0 : y0 - (y1 - y0), sv: (y1 - y0) * 2 }).translate(0, 0, z + 0.004)); for (const x of [x0 + 0.15, x1 - 0.15]) B.add(M.iron, box(x - 0.02, x + 0.02, 2.5, y0, z - 0.08, z - 0.04)); }
+// the sheet of cabin-signs.js in place of the older one the material was made with
+const signs = (M) => { if (M.sign.map?.name !== 'cabin-signs') { const t = cabinSigns(); M.sign.map?.dispose(); M.sign.map = M.sign.emissiveMap = t; } };
+function sign(B, M, x0, x1, z, men) { const y0 = 2.7, y1 = 3.342; signs(M); B.add(M.blue, box(x0, x1, y0, y1, z - 0.1, z)); B.add(M.sign, face([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], { u0: x0, su: x1 - x0, v0: men ? y0 : y0 - (y1 - y0), sv: (y1 - y0) * 2 }).translate(0, 0, z + 0.004)); for (const x of [x0 + 0.15, x1 - 0.15]) B.add(M.iron, box(x - 0.02, x + 0.02, 2.5, y0, z - 0.08, z - 0.04)); }
 // the shallow gable roof: ribbed white sheets from the front eave over a low ridge to the back, white fascia, closed ends
 function roof(B, M, x0, x1, z0, z1, y) {
   const a = x0 - 0.14, b = x1 + 0.14, f = z1 + 0.3, k = z0 - 0.2, m = (f + k) / 2, r = y + 0.34, n = Math.round((b - a) / 0.2), L = [];

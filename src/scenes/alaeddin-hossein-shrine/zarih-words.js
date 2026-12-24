@@ -3,7 +3,8 @@
 // picture: its plate is empty. Names that a flower or an arm covers on the photo stay a small scroll.
 import { lines } from '../../lib/script/light/paint.js';
 import KAS from './letters/kas.js';
-import NORTH from './letters/insan-north.js';
+import NORTH from './letters/insan-n2.js';
+import WEST from './letters/insan-west.js';
 import NAMES from './letters/zarih-names.js';
 import { nameLines } from './medallions.js';
 import { rng } from '../../tex.js';
@@ -93,16 +94,15 @@ export function clothSheet(k = 1) {
   return tex(c, false);
 }
 
-// The blue band of sura 76 (76:1 to «من كأس» on the south, drawn stroke by stroke after the original, letters/kas.draw; the north side's middle, 76:12 to 15, the same way, letters/insan-north.draw; the west side still in the library's thuluth, two lines, the upper read first): raised gilt letters on blue enamel strewn with small flowers, a gilt rim above and
+// The blue band of sura 76 (76:1 to «من كأس» on the south, drawn stroke by stroke after the original, letters/kas.draw; the north and west sides the same way, letters/insan-n2.draw, insan-west.draw): raised gilt letters on blue enamel strewn with small flowers, a gilt rim above and
 // below. w x 0.2 m; id: 'south' | 'west' | 'north' | null (the east side: on no picture near enough to read, so enamel and flowers alone)
 export function blueBand(id, w, k = 1) {
-  const h = 0.2, W = Math.round(4096 * k * Math.min(1, w / 3.4)), H = Math.round(W * h / w), P = heights(W, H, w, h, 118), { g, u } = P, [mc, m] = canvas(W, H), rim = 0.017 * u, D = T, name = { south: 'zsouth', west: 'zwest' }[id];
+  const h = 0.2, W = Math.round(4096 * k * Math.min(1, w / 3.4)), H = Math.round(W * h / w), P = heights(W, H, w, h, 118), { g, u } = P, [mc, m] = canvas(W, H), rim = 0.017 * u;
   if (id === 'south') { const Q = lines(KAS), l = Q.LINES.kas, x0 = rim * 1.6, k0 = (W - 2 * x0) / l.w, hh = l.h * k0, put = (q, o) => { q.save(); q.translate(x0, (H - hh) / 2); q.scale(k0, k0); draw(q, Q, 'kas', 0, 0, l.w, l.h, o); q.restore(); }; put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }      // drawn after the original
-  else if (id === 'north') { const Q = nameLines(NORTH), put = (q, o) => { for (const [n, x] of [['insan-north', 0.53]]) { const l = Q.LINES[n], s = W / w; draw(q, Q, n, x * s, (H - l.h * s) / 2, l.w * s, l.h * s, o); } }; put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }      // 76:12 «وحريرا» to 76:15 «ويطاف», drawn after 295-1; right of it no sharp picture; the words at both ends of the stretch and the side's end (letters/insan-north-end.draw) are held back after the blind reading: enamel and flowers
-  else if (name) { const x0 = rim * 1.6, y0 = rim * 1.25, ww = W - 2 * x0, hh = (H - 2 * y0) / 2, x = W - x0 - ww, put = (q, o) => ['A', 'B'].forEach((n, i) => { const l = D.LINES[name + n]; q.save(); q.translate(x, y0 + i * hh); q.scale(ww / l.w, hh / l.h); draw(q, D, name + n, 0, 0, l.w, l.h, o); q.restore(); });
-    put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }
+  else if (id) { const n = id === 'north' ? 'insan-n2' : 'insan-west', Q = nameLines(id === 'north' ? NORTH : WEST), l = Q.LINES[n], s = W / l.w, y = (H - l.h * s) / 2, put = (q, o) => draw(q, Q, n, 0, y, l.w * s, l.h * s, o); put(g, { ink: '#7a7a7a', edge: ['#4a4a4a', 0.0009] }); put(g, { ink: '#dcdcdc' }); put(m, { ink: '#fff', edge: ['#fff', 0.0004] }); }      // north: 76:10 to 76:16, west: 76:5 to 76:9 (letters/insan-n2-notes.txt, insan-west-notes.txt)
   for (const y of [0, H - rim]) { m.fillStyle = '#fff'; m.fillRect(0, y, W, rim); for (let i = 0; i < 6; i++) { const v = [60, 170, 250, 240, 150, 60][i]; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(0, y + i * rim / 6, W, rim / 6 + 1); } }
-  const [ec, e] = canvas(W, H), R = rng(id ? id.length * 7 : 3), f = e.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#28349a'); f.addColorStop(1, '#1e2880'); e.fillStyle = f; e.fillRect(0, 0, W, H);      // the enamel: pale blue leaves, white and rose blossoms with a gold eye
+  const [ec, e] = canvas(W, H), R = rng(id ? id.length * 7 : 3), f = e.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#4e479c'); f.addColorStop(1, '#443c84'); e.fillStyle = f; e.fillRect(0, 0, W, H);      // the enamel: pale blue leaves, white and rose blossoms with a gold eye
   for (let i = 0; i < w * 420; i++) { const x = R() * W, y = R() * H, r = (0.003 + R() * 0.0035) * u, a = R() * 6.28, b = i % 3; if (b) { e.fillStyle = ['#6f86cf', '#9fb0e2', '#4a5fc0'][i % 5 % 3]; for (const s of [-1, 1]) { e.beginPath(); e.ellipse(x + Math.cos(a) * r * s, y + Math.sin(a) * r * s, r, r * 0.38, a + s * 0.5, 0, 7); e.fill(); } } else { e.fillStyle = i % 2 ? '#dfe3f0' : '#d9a9b4'; for (let q = 0; q < 5; q++) { e.beginPath(); e.arc(x + Math.cos(a + q * 1.257) * r * 0.62, y + Math.sin(a + q * 1.257) * r * 0.62, r * 0.46, 0, 7); e.fill(); } e.fillStyle = '#c99a3a'; e.beginPath(); e.arc(x, y, r * 0.3, 0, 7); e.fill(); } }
-  return metal(P, ...GOLD, { k: 2.6, paint(c, nm) { const [ac, a] = canvas(W, H); a.drawImage(ec, 0, 0); a.globalCompositeOperation = 'destination-out'; a.drawImage(mc, 0, 0); c.drawImage(ac, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = 'rgb(128,128,255)'; a.fillRect(0, 0, W, H); nm.drawImage(ac, 0, 0); } });
+  const [qc, q] = canvas(W, H); q.fillStyle = '#000'; q.fillRect(0, 0, W, H); q.drawImage(mc, 0, 0);      // which is gold and which is enamel: only gold mirrors the room
+  return { ...metal(P, ...GOLD, { k: 2.6, paint(c, nm) { const [ac, a] = canvas(W, H); a.drawImage(ec, 0, 0); a.globalCompositeOperation = 'destination-out'; a.drawImage(mc, 0, 0); c.drawImage(ac, 0, 0); a.globalCompositeOperation = 'source-in'; a.fillStyle = 'rgb(128,128,255)'; a.fillRect(0, 0, W, H); nm.drawImage(ac, 0, 0); } }), metalnessMap: tex(qc, false) };
 }

@@ -1,6 +1,6 @@
 // The underside of the side iwans' great arch (the shrine's own film of October 2025, 28 to 31 s: sharp, from below): bricks on edge along both rims, two borders of turquoise green with a chain of
 // yellow eight-petalled stars, pairs of small red-brown discs and dark lozenges in a white ring, small rosy flowers between; in the middle the navy field of the great band, parted by one white line. Across: u, 0 at the
-// wall's face; along: v, 0 at the arch's tip, where a star stands in both borders. On the east side the band's words, sura 85, drawn after the original (letters/buruj.draw), laid from facet to facet.
+// wall's face; along: v, 0 at the arch's tip, where a star stands in both borders. On both sides the band's words, the basmala, sura 85 and the closing formula, drawn after the original (letters/buruj.draw, its two ends buruj-ends.py), laid from facet to facet.
 // Its measures come from the opening's 5.36 m: the field 0.76 m broad, the whole 1.75 m deep (NOTES.md, "The side iwans' great band").
 import { rng } from '../../tex.js';
 import { arch, face, reveal } from './kit.js';
@@ -8,7 +8,8 @@ import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
 import { Group, Matrix4, Mesh, Vector3 } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
-import FAR from './letters/buruj.far.js';
+import FAR from './letters/buruj2.far.js';
+import { SIDE } from './plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-jamb', name: { fa: 'زیر طاق ایوان‌های کناری', en: "The underside of the side iwans' arch" },
@@ -35,23 +36,28 @@ export function jambSheet(k = 1) {
 // where the band ends over the stone dado (the west side in the picture of 2026, west-face-commons-2026; the east alike): the navy field closes in a round lobe, under it yellow scrolls, and the turquoise border runs across from side to side
 export const FOOT = 1.36;
 export function footSheet(k = 1) {
-  const w = JAMB.deep, h = FOOT, px = 420 * k, strip = jambSheet(k).image, [c, g] = canvas(Math.round(w * px), Math.round(h * px)), [f0, f1] = JAMB.field, R = rng(15), W = c.width, H = c.height, u = W / w, b = 0.4; g.drawImage(strip, 0, H - JAMB.step * u, W, JAMB.step * u); g.drawImage(strip, 0, H - 2 * JAMB.step * u, W, JAMB.step * u);
+  const w = JAMB.deep, h = FOOT, px = 420 * k, strip = jambSheet(k).image, [c, g] = canvas(Math.round(w * px), Math.round(h * px)), [f0, f1] = JAMB.field, R = rng(15), W = c.width, H = c.height, u = W / w, b = CROSS; g.drawImage(strip, 0, H - JAMB.step * u, W, JAMB.step * u); g.drawImage(strip, 0, H - 2 * JAMB.step * u, W, JAMB.step * u);
   // the cross border: the upright one laid down
   g.save(); g.beginPath(); g.moveTo(0.139 * u, H); g.lineTo((0.139 + b) * u, H - b * u); g.lineTo(W - (0.139 + b) * u, H - b * u); g.lineTo(W - 0.139 * u, H); g.closePath(); g.clip(); g.translate(W / 2 - 0.5 * JAMB.step * u, H - 0.01 * u); g.rotate(-Math.PI / 2); const s0 = 0.139 / w * strip.width, sw = 0.352 / w * strip.width; for (let i = -1; i < 2; i++) g.drawImage(strip, s0, 0, sw, strip.height, 0, i * JAMB.step * u, b * u, JAMB.step * u); g.restore();
-  g.setTransform(u, 0, 0, -u, 0, H); const a = f0 - 0.012, z = f1 + 0.012, m = (a + z) / 2; g.fillStyle = '#25254a'; g.fillRect(a, b, z - a, h - b); g.save(); g.beginPath(); g.rect(a, b, z - a, 0.62); g.moveTo(a + 0.03, b + 0.62); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + 0.62 + Math.sin(t) * 0.36 * q); } g.closePath(); g.clip('evenodd'); g.fillStyle = '#c0a03e'; g.fillRect(a, b, z - a, 0.62); g.lineCap = 'round';
-  for (let i = 0; i < 60; i++) { const x = a + R() * (z - a), y = b + R() * 0.6, r = 0.03 + R() * 0.05, t0 = R() * 7, d = R() < 0.5 ? 1 : -1; g.strokeStyle = i % 3 ? '#4a3620' : '#f0e6c4'; g.lineWidth = 0.007; g.beginPath(); for (let j = 0; j <= 16; j++) { const t = j / 16; g.lineTo(x + Math.cos(t0 + d * t * 6) * r * (1 - 0.8 * t), y + Math.sin(t0 + d * t * 6) * r * (1 - 0.8 * t)); } g.stroke(); if (i % 2) { g.fillStyle = ['#efe9da', '#8a3f4a', '#3f8a86'][i % 3]; g.beginPath(); g.arc(x, y, 0.012, 0, TAU); g.fill(); } } g.restore();
-  g.strokeStyle = IV; g.lineWidth = 0.012; g.beginPath(); g.moveTo(a + 0.03, b + 0.62); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + 0.62 + Math.sin(t) * 0.36 * q); } g.stroke(); return tex(c, false);
+  g.setTransform(u, 0, 0, -u, 0, H); const a = f0 - 0.012, z = f1 + 0.012, m = (a + z) / 2; g.fillStyle = '#25254a'; g.fillRect(a, b, z - a, h - b); g.save(); g.beginPath(); g.rect(a, b, z - a, LOBE.y); g.moveTo(a + 0.03, b + LOBE.y); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + LOBE.y + Math.sin(t) * LOBE.d * q); } g.closePath(); g.clip('evenodd'); g.fillStyle = '#c0a03e'; g.fillRect(a, b, z - a, LOBE.y); g.lineCap = 'round';
+  for (let i = 0; i < 60; i++) { const x = a + R() * (z - a), y = b + R() * LOBE.y, r = 0.03 + R() * 0.05, t0 = R() * 7, d = R() < 0.5 ? 1 : -1; g.strokeStyle = i % 3 ? '#4a3620' : '#f0e6c4'; g.lineWidth = 0.007; g.beginPath(); for (let j = 0; j <= 16; j++) { const t = j / 16; g.lineTo(x + Math.cos(t0 + d * t * 6) * r * (1 - 0.8 * t), y + Math.sin(t0 + d * t * 6) * r * (1 - 0.8 * t)); } g.stroke(); if (i % 2) { g.fillStyle = ['#efe9da', '#8a3f4a', '#3f8a86'][i % 3]; g.beginPath(); g.arc(x, y, 0.012, 0, TAU); g.fill(); } } g.restore();
+  g.strokeStyle = IV; g.lineWidth = 0.012; g.beginPath(); g.moveTo(a + 0.03, b + LOBE.y); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + LOBE.y + Math.sin(t) * LOBE.d * q); } g.stroke(); return tex(c, false);
 }
 // on both legs of the arch o, over the dado's top y; in the wall's own frame
-export function feet(o, y) { return [-1, 1].map((s) => face([[0, y], [JAMB.deep, y], [JAMB.deep, y + FOOT], [0, y + FOOT]], [], { u0: s < 0 ? 0 : JAMB.deep, su: s < 0 ? JAMB.deep : -JAMB.deep, v0: y, sv: FOOT }).rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2).translate(o.x + s * (o.w / 2 - 0.006), 0, s < 0 ? 0 : -JAMB.deep)); }
+export function feet(o, y) {
+  const [a, z] = [JAMB.field[0] - 0.012, JAMB.field[1] + 0.012], m = (a + z) / 2, b = CROSS, edge = Array.from({ length: 21 }, (_, i) => { const t = Math.PI * (1 + i / 40), q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); return [m + Math.cos(t) * (z - a - 0.06) / 2 * q, y + b + LOBE.y + Math.sin(t) * LOBE.d * q]; });
+  const half = [[a, y + b], [m, y + b], ...edge.reverse(), [a, y + b + LOBE.y]], other = half.map(([x, v]) => [2 * m - x, v]).reverse(), all = [[0, y], [JAMB.deep, y], [JAMB.deep, y + FOOT], [0, y + FOOT]];   // the yellow corners once more, before the words' ground, which ends square
+  return [-1, 1].flatMap((s) => [[all, 0.006], [half, 0.0135], [other, 0.0135]].map(([p, d]) => face(p.map((v) => v), [], { u0: s < 0 ? 0 : JAMB.deep, su: s < 0 ? JAMB.deep : -JAMB.deep, v0: y, sv: FOOT }).rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2).translate(o.x + s * (o.w / 2 - d), 0, s < 0 ? 0 : -JAMB.deep)));
+}
 // the arch's underside, o: the arch as kit.js has it, T deep; v runs from the tip, to the right as one looks in from outside
 export function jamb(o, T, n = 10) { const L = arch(o, n), g = reveal(L, 0, -T, false), u = g.attributes.uv; let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) - len / 2); return { g, len }; }
 // the words along the same arch (o as in jamb), in the wall's own frame: the strip runs from 85:1 at the right foot over the tip to 85:22 at the left; its middle lies a hand left of the tip
-const TEXT = { from: -10.86, to: 10.74 };   // in heights of the field from the tip, right positive
+const TEXT = { ends: 11.56, tip: 11.5 };   // in heights of the field from the arch's tip: the sheet's half length, and where the lobes' tips lie on it (2381-5)
+const LOBE = { y: 0.79, d: 0.36 }, CROSS = 0.4;   // over the dado: the cross border, the yellow field up to the lobe's shoulders, the lobe's depth (2381-5: 0.42 m of yellow under the tip)
 export function words(ctx, o, n = 10) {
-  const G = new Group(), L = arch(o, n), [f0, f1] = JAMB.field, h = f1 - f0, S = [0], a = TEXT.from * h, w = (TEXT.to - TEXT.from) * h; G.name = 'iwan-band'; for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const mid = S[S.length - 1] / 2;
+  const G = new Group(), L = arch(o, n), [f0, f1] = JAMB.field, h = f1 - f0, S = [0], Y = SIDE.tile0 + CROSS + LOBE.y - LOBE.d; G.name = 'iwan-band'; for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const mid = S[S.length - 1] / 2, w = 2 * (mid - (Y - (o.y0 ?? 0))) * TEXT.ends / TEXT.tip, a = -w / 2;
   for (let i = 1; i < L.length; i++) { const s0 = Math.max(S[i - 1] - mid, a), s1 = Math.min(S[i] - mid, a + w); if (s1 - s0 < 0.01) continue; const l = S[i] - S[i - 1], d = [(L[i][0] - L[i - 1][0]) / l, (L[i][1] - L[i - 1][1]) / l], q = (s0 + s1) / 2 + mid - S[i - 1], N = new Vector3(d[1], -d[0], 0);
-    const m = inscription(ctx, { from: () => import('./letters/buruj.js'), far: FAR, id: 'buruj', look: 'tile', part: [(s0 - a) / w, (s1 - a) / w], width: s1 - s0, height: h, ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012], frame: [], near: 26, calm: 0.16, rough: 0.34, env: 0.6, lit: { from: 'below', color: '#ffe6bc', strength: 0.75 } });
+    const m = inscription(ctx, { from: () => import('./letters/buruj2.js'), far: FAR, id: 'buruj', look: 'tile', part: [(s0 - a) / w, (s1 - a) / w], width: s1 - s0, height: h, ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012], frame: [], near: 26, calm: 0.16, rough: 0.34, env: 0.6, lit: { from: 'below', color: '#ffe6bc', strength: 0.75 } });
     m.applyMatrix4(new Matrix4().makeBasis(new Vector3(d[0], d[1], 0), new Vector3(0, 0, 1), N).setPosition(L[i - 1][0] + d[0] * q + N.x * 0.006, L[i - 1][1] + d[1] * q + N.y * 0.006, -(f0 + f1) / 2)); G.add(m); }
   return G;
 }

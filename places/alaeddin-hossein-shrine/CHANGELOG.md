@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 24, first step: broken and missing words of the sacred texts
+- **Reviewed by:** the scores after pass 23 (points 4 and 10) and the strict list of every piece of writing of the same night (57 right, 74 wrong, 32 open); two blind readers, not told the texts (`reviews/2026-12-25-pass24-read-back.md`).
+- **East minaret, lower band (sura 97):** «الملئكة» and «والروح» are whole words again, and the band no longer ends in empty navy: a photo of March 2026, unrolled as a shaft, shows the upper storey sharp to «صد»; the rest of the closing formula is deduced (NOTES).
+- **Side iwans (sura 85):** the band broke off inside a word; it now has its basmala and «صدق الله العلي العظيم», the end drawn after a near photo of the west iwan's left foot, where the last ya runs back as the white line. The west iwan, empty until now, bears the same band. The field's lobe stands higher, as on that photo.
+- **Halls, west wing (sura 62):** the empty blue third is gone: 62:9 from «إذا نودي».
+- **East face, three panels (37:180 to 182):** drawn stroke by stroke instead of a font, each in its own stepped rim (`side-panels.js`).
+- **Names on the front's piers:** nine drawn anew after near photos: the fa of «فاطمة» has its dot, scraps beside «علي», «حسن», «حسين» are gone, «يا جميل الثناء» has all its letters, «يا شريف الجزاء» stands in three storeys, «يا غافر الخطاء» is new; rims in stepped lobes.
+- **Great hall:** the green words «كلمة الله هي العليا» hang in the amber bay (`neon-words.js`).
+- **Great hall, west wall:** sura 82 hangs there, drawn after a news photo and film stills; on both end walls the lobes lie inside the band's length, as on the photos, so the empty turquoise ends are gone. After «وموسى» on the east wall «الله» can be read and one or two words under it cannot: left calm.
+- **Minarets:** the loose beginnings of sura 99 and of sura 94 drawn anew as whole, interwoven words, 94:1 and its basmala after a photo that shows them; ground ultramarine instead of violet (`letters/zalzala-w2`, `-e2`, `sharh2`).
+- **Zarih:** the blue band whole on the north and west sides in the original's hand; its enamel is violet blue and no longer mirrors the dark room.
+- **Signs:** the front's piers, the cabins, the stars in the lower arches, the clock tower's basmala at its size, the flag on the dome with the shrine's own sign.
+- **Tomb chamber:** lobed fields in the mirror work, four with their names («جعفر الصادق», «محمد الجواد», «محمد الباقر», «علی الرضا»); standing screens bear the words of their stars; two more shields on the tent; the canopy's verse in the board's own hand and signs.
+- **Two judges,** who were told nothing, saw the same twelve views before and after in random order (`reviews/2026-12-25-pass24-judges.md`): realism 4.3 and 4.6 before, 5.4 and 5.6 after; accuracy 3.8 and 3.8 before, 6.1 and 6.1 after. Worst still: strokes flat and even without glaze, the iwan band thinner than its original, the chamber's names faint.
+- **Not proven, said in NOTES:** which stretches are ours; «يا شريف الجزاء» and the last mended letters were judged beside the photo, not read blind again.
+
 ## 2026-12-25: pass 23, second step: the tulip lamps of the halls of piers burn; frame times; the pass closed
 - **Reviewed by:** the scores after pass 22 (point 7: "chandeliers in the pier halls are unlit"); the session's own look beside dh-pierhall-6, day and night.
 - **Tulip lamps** (`pier-things.js`): tall white glasses lit from within, only their rims rose; a grey dish below (was black); a wider bloom round them.

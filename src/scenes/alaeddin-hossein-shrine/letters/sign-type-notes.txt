@@ -1,0 +1,14 @@
+The display letters of the shrine's own signs: sign-type.draw -> sign-type-draw.py -> sign-type.js; words and places: ../sign-letters.js. No font is used for any Persian or Arabic letter; English capitals are a plain sans.
+HOW  Each picture was made flat by its plate's four corners, laid under a grid and every letter's edge noted point by point at the middle of its soft border; the curve runs smoothly through the points, * is a corner.
+SOURCES AND WHAT EACH LETTER FOLLOWS
+ waw re dal yeh khw(خو) alef hr(هر) nun: women's cabin sign, os1990 (the sign is 510 px broad), checked on os1984. Edge seen all round. In the first word waw and in khw-alef ... nun the same outline stands twice, as on the sign.
+ br (بر): the re of hr, its tooth and dot ours after the joining stroke and tooth of the piers' «برادران» (os1572); bl02 shows the word on the men's sign, letters 10 px high.
+ tshr(تشر) fe(ف): piers, os1572 and 1530-2 (letters 20 px high): bar, tooth and dots seen; the three teeth of sheen flat on the photo, their height ours. hr+ br+: the joining stroke drawn out as there.
+ md khl alf lnsa hmz (مدخل النساء): second line of the women's cabin sign, 15 px high: tops, bar and dots seen, the finer edge ours. lrj jal (الرجال): ours in that hand (behind leaves on os2095, 5 px high on bl02).
+ bw bte (بو بة): ours in the title hand, for the stars (os2124, letters 8 px high, read there).
+ l-...: the lighter Arabic line of the piers: women's 1530-2, men's os1572; dots of teh and sheen are two blots there, set as two and three.
+ emblem: the shrine's sign, flat and near on a lectern (4635-1, 160 px broad); the same on the piers, the flag, the banner 147-1. «آستان»; the last knot can also be read as «ـنه» (آستانه): drawn as it stands, so either reading holds.
+ figure: the small device before the second line of the cabins: outline only, what it is can not be told.
+ pens (کتب کمک درسی): library-014-00, plate 54 px broad, made flat; an even round pen, all strokes seen, the link of the last yeh faint.
+COLOURS (measured, by day)  cabins: field #2b62c6 (os1990), letters #d9d3ca, rim #bab6b0, ground light blue. Piers: plate #1a7390 to #0a86a8 (os1572, warm light), #2465b5 (1530-2, violet cast): between the two #1a6a9c; letters #ecca9c, sides #8a4c30. Flag: #1e6b3f to #2c9055, gold #e6b545 in sun (os1572), hem #5fae74 (5104-1).
+NOT READ, LEFT OUT  the men's cabin sign's English line; the flag's line after «یا سید»; the clock tower's two long lines and the small one.

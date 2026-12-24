@@ -1,0 +1,11 @@
+# The lobed left end of the band with sura 87, after «وموسى»; same units as ala.draw, so that both pack into one. Read off dh-hall-end-right, laid flat by the letters of ala.draw round it (their places agree within about 15 units
+# as far as x 900; beyond that carried on), and held beside dh-hall-end-corner, eitaa 474-1 and os2333.
+# Seen: the name of God, high in the lobe. Its alif is the upright that ala-notes.txt left out as belonging to no letter.
+# Seen and NOT read, so not drawn: under the name one word or two, x 390 to 730, y 440 to 730: a filled round head (730,640), from it a line to the left with a low tooth (578,694), a deep bowl (500,735) that rises to
+# (405,545); over the bowl a small hook (582,520) (605,573) (575,618) (514,588); left of the name an upright (460,194) to (498,497).
+# There is no room for «صدق الله العلي العظيم» at the size of the letters seen (on the other wall it takes 1900 units; here the lobe has 600), and no sad stands there.
+= said اللَّهُ
+ا | 771,224 790,360 812,520 832,656 | barb
+ل(1) | 633,285 652,380 673,452 645,472 605,468 | leaf
+ل(2) | 544,292 562,390 572,455 545,488 508,494 | leaf
+ه | 508,494 498,440 504,372 / 504,372 478,440 450,492 414,484 402,446

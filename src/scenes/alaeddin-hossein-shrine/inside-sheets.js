@@ -5,6 +5,9 @@ import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, islimi, shamsa } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
+import { draw } from '../../lib/script/ink.js';
+import { nameLines } from './medallions.js';
+import STAR from './letters/screen-star.js';
 import { weave } from './portico-sheets.js';
 import { GLYPHS, TEXTS } from './letters/paths-in.js';
 
@@ -58,9 +61,16 @@ export function caseGlass(k, red) {
 }
 export function wood(col) { const S = 256, [c, g] = canvas(S, S), R = rng(81); g.fillStyle = col; g.fillRect(0, 0, S, S); for (let i = 0; i < 130; i++) { const x = R() * S, w = 0.6 + R() * 2.4; g.strokeStyle = R() < 0.5 ? 'rgba(50,24,8,0.14)' : 'rgba(255,222,170,0.10)'; g.lineWidth = w; for (const o of [-S, 0, S]) { g.beginPath(); g.moveTo(x + o, 0); g.bezierCurveTo(x + o + 5 * R(), S * 0.3, x + o - 5 * R(), S * 0.7, x + o, S); g.stroke(); } } return tex(c); }
 // a standing screen: a pointed panel of navy girih with pale flowers in a pale wooden frame (nd18, int2015-2); 0.62 x 1.75 m
-export function screen(k = 1) {
+// say: the words in the middle star, 'greeting' (the halls, os1822) or 'ziyara' (the tomb chamber, os0970): letters/screen-star.draw
+export function screen(k = 1, say = 'greeting') {
+  k *= 2.5;
   const W = Math.round(256 * k), H = Math.round(720 * k), P = tilePainter({ W, H, w: 0.62, h: 1.75, seed: 66 }), { g } = P, out = (e) => { const L = []; const n = 14, hw = 0.31 - e, top = 1.75 - e * 1.3; L.push([0.31 - hw, e]); for (let i = 0; i <= n; i++) { const t = i / n; L.push([0.31 - hw * Math.pow(1 - t, 0.62), 1.28 + (top - 1.28) * t]); } for (let i = n - 1; i >= 0; i--) { const t = i / n; L.push([0.31 + hw * Math.pow(1 - t, 0.62), 1.28 + (top - 1.28) * t]); } L.push([0.31 + hw, e]); return L; };
-  g.clearRect(0, 0, W, H); P.fill(P.rect(0, 0, 0.62, 1.75), '#cf9e58', out(0.004)); arab(P, P.rect(0, 0, 0.62, 1.75), { ground: '#253a7c', line: '#c9d6ec', cols: ['#e9eef6', '#c9a04a', '#7f9cd0'], rep: 0.2, weight: 0.8, pts: out(0.045), grid: false }); for (let y = 0.2; y < 1.5; y += 0.21) for (const x of [0.17, 0.31, 0.45]) shamsa(P, x, y + (x === 0.31 ? 0.1 : 0), 0.045, 0.055, { ground: '#e4eaf4', edge: '#253a7c', n: 6, rep: 0.08, w: 0.006 }); shamsa(P, 0.31, 1.15, 0.1, 0.16, { ground: '#f0f3f8', line: '#7f9cd0', edge: '#c9a04a', n: 8, rep: 0.1, w: 0.01 }); return tex(P.cv, false);
+  g.clearRect(0, 0, W, H); P.fill(P.rect(0, 0, 0.62, 1.75), '#cf9e58', out(0.004)); arab(P, P.rect(0, 0, 0.62, 1.75), { ground: '#253a7c', line: '#c9d6ec', cols: ['#e9eef6', '#c9a04a', '#7f9cd0'], rep: 0.2, weight: 0.8, pts: out(0.045), grid: false }); for (let y = 0.2; y < 1.5; y += 0.21) for (const x of [0.17, 0.31, 0.45]) shamsa(P, x, y + (x === 0.31 ? 0.1 : 0), 0.045, 0.055, { ground: '#e4eaf4', edge: '#253a7c', n: 6, rep: 0.08, w: 0.006 }); starWords(g, W / 0.62, H, say); return tex(P.cv, false);
+}
+// a white ten-pointed star, its heights drawn out 1.65 times, in a dark edge and the yellow strap of the tile; the words in black
+function starWords(g, u, H, say) {
+  const cx = 0.31 * u, cy = H - 0.99 * u, s = 0.2179 / 1000 * u, T = nameLines(STAR), l = T.LINES[say], star = (e, col) => { g.beginPath(); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10 + Math.PI / 2, r = (i % 2 ? 275.3 : 200) + e; g.lineTo(cx + Math.cos(a) * r * s, cy - Math.sin(a) * r * 1.65 * s); } g.closePath(); g.fillStyle = col; g.fill(); };
+  star(47, '#c9a04a'); star(20, '#1c2350'); star(0, say === 'ziyara' ? '#e8e4d6' : '#efe3ca'); draw(g, T, say, cx - 333.3 * s, cy - 500 * s, 666.7 * s, 1000 * s, { ink: '#1a141e' }); void l;
 }
 export function books(k = 1) { const W = Math.round(256 * k), H = W / 2, [c, g] = canvas(W, H), R = rng(83); g.fillStyle = '#2a1a10'; g.fillRect(0, 0, W, H); for (let s = 0; s < 3; s++) { const x0 = W * (0.04 + s * 0.325), w = W * 0.27; for (let i = 0; i < 6; i++) { g.fillStyle = ['#7c8f62', '#c9c2a4', '#8d7a52'][i % 3]; const h = H * 0.13; g.fillRect(x0 + R() * 4, H - (i + 1) * h, w, h - 2); g.fillStyle = '#efe8d2'; g.fillRect(x0 + 4, H - (i + 1) * h + h * 0.3, w * 0.9, 1.5); } } return tex(c); }
 

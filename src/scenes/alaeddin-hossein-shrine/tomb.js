@@ -13,6 +13,7 @@ import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js
 import { corner } from './tomb-corner.js';
 import { tombVault } from './tomb-vault.js';
 import { doorWall, drawnPanels, pier, star } from './tomb-panels.js';
+import { corner as cornerName, field as nameField } from './chamber-names.js';
 import { blind, cornice, grow, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
 
 export const meta = {
@@ -29,10 +30,10 @@ function corners(S, m, hw, spring, apex, top, side, z) {
   const A = arch({ x: 0, w: hw * 2, y0: spring, spring, apex }, 14), n = A.length, R = A.slice((n - 1) / 2), L = A.slice(0, (n + 1) / 2); S.add(m, face([[0, top], ...R, [side, spring], [side, top]]).translate(0, 0, z)); S.add(m, face([[-side, top], [-side, spring], ...L.slice(1), [0, top]]).translate(0, 0, z));
 }
 // one side of the square under the dome, x -3.85 .. 3.85, looking to +z
-function side(M, open) {
+function side(M, open, i) {
   const S = new Bag(), h = Q.h, a = Q.arm, l = Q.low, big = { x: 0, w: a * 2, y0: c1, spring: Q.spring, apex: Q.apex };
   for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; if (!open) { lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0 + 0.1, Q.dado, []); pier(S, M, o.x); } cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
-    const x = s * 2.93; tablet(S, M.star, M.edge, x - 0.5, x + 0.5, 4.22, 4.86); blind(S, M.scrollG, M.edge, { x, w: 0.98, y0: 5.26, spring: 6.45, apex: 7.05 }); tablet(S, M.scroll, M.edge, x - 0.5, x + 0.5, 7.4, 8.3); for (const e of [-0.72, 0.72]) S.add(M.edge, box(x + e - 0.03, x + e + 0.03, c1, Q.frame, 0, 0.05)); }
+    const x = s * 2.93; tablet(S, M.star, M.edge, x - 0.5, x + 0.5, 4.22, 4.86); blind(S, M.scrollG, M.edge, { x, w: 0.98, y0: 5.26, spring: 6.45, apex: 7.05 }); guard(S, M.edge, rect(x - 0.5, x + 0.5, 7.4, 8.3), 0.06, 0.045, true); nameField(S, M, i, s, x, 7.85); if (i === 0 && s < 0) cornerName(S, M, -1.6, 7.86); for (const e of [-0.72, 0.72]) S.add(M.edge, box(x + e - 0.03, x + e + 0.03, c1, Q.frame, 0, 0.05)); }
   S.add(M.starG, face(rect(-h, h, c1, Q.frieze[0]), [arch(big, 16)])); guard(S, M.edge, arch(big, 16), 0.08, 0.06); guard(S, M.net, grow(big, 0.08), 0.22, 0.02); guard(S, M.edge, grow(big, 0.3), 0.06, 0.05); corners(S, M.scroll, a + 0.36, Q.spring + 1.2, Q.apex + 0.42, Q.frame - 0.05, a + 0.37, 0.012);
   S.add(M.edge, strip(-h, h, Q.frame, Q.frame + 0.14, 0.05)); S.add(M.net, strip(-h, h, Q.frame + 0.14, Q.frame + 0.22, 0.03));
   for (const x of [-2.75, 0, 2.75]) blind(S, M.scrollG, M.edge, { x, w: x ? 1.7 : 2.6, y0: 9.0, spring: 9.75, apex: 10.55 });
@@ -77,7 +78,7 @@ function room(M, Z, toHall) {
 }
 export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('tomb'), P = Math.PI, G = new Group(); G.name = 'tomb'; guard.line = M.black;
-  for (let i = 0; i < 4; i++) { const S = side(M, i === 0), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
+  for (let i = 0; i < 4; i++) { const S = side(M, i === 0, i), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
   const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; const D = drawnPanels(ctx), V = []; for (const [l, end, ry] of [[len.n, 'hall', 0], [len.e, 'shut', -P / 2], [len.e, 'shut', P / 2], [len.s, 'door', P]]) { const A = arm(M, l, end, D); place(B, A, ry, 0, 0); V.push(A.vault.rotateY(ry)); } { const m = new Mesh(mergeGeometries(V), M.gemF); m.name = 'arm-vaults'; G.add(m); }
   for (const [Z, toHall, turn] of [[-ROOMS.nz, true, 0]]) { const R = room(M, Z, toHall); for (const [m, L] of corner(M).m) for (const g of L) R.add(m, g); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
   // the floor: carpets edge to edge, marble round the zarih (bl03) and in the doorway

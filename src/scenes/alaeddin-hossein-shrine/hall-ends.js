@@ -7,6 +7,8 @@ import { rng } from '../../tex.js';
 import { shared } from './context.js';
 import { crisp, goldMirror } from './mirror-glass.js';
 import FAR from './letters/hall-ala.far.js';
+import FARW from './letters/infitar.far.js';
+import { shaped } from './shaped.js';
 import { inside } from './inside.js';
 import { prisms, rect } from './inner-kit.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
@@ -140,12 +142,13 @@ export function endWall(ctx, o = {}) {
   S.add(M.hNet, face(rect(-2.5 * BAY, 2.5 * BAY, BAND[0], TOP)));
   // over the band: a ledge of cut pyramids, dark net above it
   S.add(M.hCame, box(-2.5 * BAY, 2.5 * BAY, BAND[1] + 0.05, BAND[1] + 0.09, 0, 0.05)); S.add(M.hNet, prisms(-2.5 * BAY, 2.5 * BAY, BAND[1] + 0.09, TOP - 0.06, 0.02, 0.16, Math.round(5 * BAY / 0.3)));
-  // the band: white edge, turquoise, lobed ends
-  const mid = (BAND[0] + BAND[1]) / 2, hh = (BAND[1] - BAND[0]) / 2 + 0.05, x1 = LONG / 2; for (const [col, r, z] of [[W.edge ??= new MeshBasicMaterial({ color: '#c9d2d2' }), 0, 0.022], [W.turq ??= goldMirror(ctx, NOBAND), 0.035, 0.028]]) for (const s of [-1, 1]) { const h = hh - r, T = [[0, h], [0.12, h], [0.16, h * 0.8], [0.27, h * 0.72], [0.31, h * 0.55], [0.42, h * 0.5], [0.48, h * 0.28], [0.6, h * 0.2], [0.76 - r * 1.6, 0]], P = [...T, ...T.slice(0, -1).reverse().map(([x, y]) => [x, -y])].map(([x, y]) => [s * (x1 + x), mid + y]); S.add(col, face(P).translate(0, 0, z)); }
-  if (o.words) { const m = inscription(ctx, { ...o.words, look: 'painted', width: LONG, height: BAND[1] - BAND[0], material: W.gold, pad: 0, ink: '#e0a828', ground: NOBAND, edge: ['#5d7d72', 0.004], frame: [], near: 32, calm: 0.3 }); m.position.set(0, mid, 0.034); G.add(m); }
+  // the band: dull gilt edge, turquoise, lobed ends; the lobes lie inside the drawing's length, tip to tip (dh-hall-end-right, hanging-hall-mehr-006-34)
+  const LOBE = (h, r) => [[0, h], [0.12, h], [0.16, h * 0.8], [0.27, h * 0.72], [0.31, h * 0.55], [0.42, h * 0.5], [0.48, h * 0.28], [0.6, h * 0.2], [0.78 - r * 1.6, 0]];
+  const mid = (BAND[0] + BAND[1]) / 2, hh = (BAND[1] - BAND[0]) / 2 + 0.05, x1 = LONG / 2 - 0.8; for (const [col, r, z] of [[W.edge ??= new MeshBasicMaterial({ color: '#a9a478' }), 0, 0.022], [W.turq ??= goldMirror(ctx, NOBAND), 0.035, 0.028]]) for (const s of [-1, 1]) { const h = hh - r, T = LOBE(h, r), P = [...T, ...T.slice(0, -1).reverse().map(([x, y]) => [x, -y])].map(([x, y]) => [s * (x1 + x), mid + y]); S.add(col, face(P).translate(0, 0, z)); }
+  if (o.words) { const m = inscription(ctx, { ...o.words, look: 'painted', width: LONG, height: BAND[1] - BAND[0], material: W.gold, pad: 0, ink: '#e0a828', ground: NOBAND, edge: ['#5d7d72', 0.004], frame: [], near: 32, calm: 0.3 }); m.position.set(0, mid, 0.034); const T = LOBE((BAND[1] - BAND[0]) / 2, 0.035), q = [...T, ...T.slice(0, -1).reverse().map(([x, y]) => [x, -y])], R = q.map(([x, y]) => [x1 + x, y]); shaped(m, [...R, ...R.map(([x, y]) => [-x, -y])], LONG, BAND[1] - BAND[0]); G.add(m); }
   { S.add(W.turq, face(rect(-x1, x1, mid - hh + 0.035, mid + hh - 0.035)).translate(0, 0, 0.028)); S.add(W.edge, face(rect(-x1, x1, mid - hh, mid + hh)).translate(0, 0, 0.022)); }
   if (o.name) { const [w, h] = NAME; S.add(W.name, face(rect(-w / 2, w / 2, dy(0.92), dy(0.92) + h), [], { u0: -w / 2, su: w, v0: dy(0.92), sv: h }).translate(0, 0, 0.006)); }
   G.add(S.group(false)); return G;
 }
-export const EAST = { words: { from: () => import('./letters/hall-ala.js'), far: FAR, id: 'ala' }, name: true }, WEST = { open: true };
+export const EAST = { words: { from: () => import('./letters/hall-ala.js'), far: FAR, id: 'ala' }, name: true }, WEST = { words: { from: () => import('./letters/infitar.js'), far: FARW, id: 'infitar' }, open: true };   // west: sura 82
 export const build = (ctx) => endWall(ctx, EAST);

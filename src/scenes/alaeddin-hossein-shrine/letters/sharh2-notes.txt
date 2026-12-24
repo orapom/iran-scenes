@@ -1,0 +1,6 @@
+# Sura 94, lower band of the west minaret, second drawing. Units as sharh.draw; the packed file runs from 1014 to 14673, as sharh in foot.js. Drawn by sharh2-draw.py, packed by zalzala2-pack.py sharh2.
+1500 to 9290     sharh.draw, unchanged
+9290 to 10830    the basmala, «ألم نشرح»: one far picture (os1572, about 0.6 px a hundredth of the height) shows it above a line from y 640 at 9300 to 950 at 10500; people hide what is lower. Middle lines after it, breadths, heads and teeth by the band's own pen
+ours             the lower end of the mim of «ألم»; the teeth of the sins; the dots of the ba and of «الرحيم»; small signs under y 850; the v and the kasra near the lower line
+left out         soft marks of the first drawing that could not be told: x 9290 to 10830
+# Mended after a blind reading: the dot of the nun of «نشرح» stands high at 9754 on the picture (it was taken for a fatha; the leftmost of the four marks is no dot but a stroke). On the picture one long stroke runs from the shin to the foot of the ha; here it is the ha's own and stops before the ra (ours, for reading). The upright of the kaf of «صدرك» is broken behind the eye of the waw, as on the picture
