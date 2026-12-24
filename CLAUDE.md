@@ -170,7 +170,8 @@ and left. Old buildings, courts, lanes and walls are seldom square, parallel, st
 - "Not found", "not legible", "no photo", "can't be built" are written only after at least three truly different tries (other words and languages, other years, other sites and film stills, a background of a picture of something else,
   a larger original, two weak photos laid together, another tool), and the tries are listed beside the words.
 - Every pass opens with the oldest such notes: try each again in a new way before starting anything new. What stays open after that goes to the owner as one short question.
-- The same for the work itself: a part that stays weak after two rounds gets another method, not a third round of the same (docs/METHODS.md; ask the orchestrator for a shared one).
+- The same for the work itself: when a part stays weak, find the cause first (evidence, method, something shared such as light) and decide
+  yourselves: new evidence, another method, or later; no fixed number of rounds (owner, 25 Dec 2026; docs/METHODS.md; ask the orchestrator for a shared one).
 - Persistence never means tricking a site that refuses programs, going round a login or a denied permission, or inventing what was not found.
 
 ### Never lose an important source (owner, 23 Dec 2026, binding on every session)
