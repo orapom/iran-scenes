@@ -14,7 +14,9 @@ export const meta = {
 const AZ = 8, SIZE = 192, LOW = 0.12, HIGH = 0.9;
 let R = null;
 // geos: near models one unit high, crown radius 1; stretch: their usual width over height, so that leaves keep their shape
-export function* photograph(geos, stretch) {
+let taking = 0, over = false;   // (several plants have their pictures taken in slices at once: the small canvas goes when the last is done)
+export function* photograph(geos, stretch) { taking++; try { return yield* shoot(geos, stretch); } finally { if (!--taking && over) done(); } }
+function* shoot(geos, stretch) {
   // the card's half width in crown radii, its middle and half height in tree heights, from the models themselves
   let HALF = 0, MID = 0.5, TALL = 0; for (const g of geos) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { HALF = Math.max(HALF, Math.hypot(p.getX(i), p.getZ(i))); TALL = Math.max(TALL, p.getY(i)); } } HALF *= 1.02; const V = (TALL + 0.1) / 2; MID = V - 0.08; const VH = Math.max(V, V * Math.cos(HIGH) + HALF * stretch * Math.sin(HIGH));
   R ||= new WebGLRenderer({ antialias: false, alpha: true, premultipliedAlpha: false }); const W = AZ * SIZE, H = SIZE * 2 * geos.length, shots = []; for (const k of [0, 1]) {
@@ -26,7 +28,7 @@ export function* photograph(geos, stretch) {
   }
   return { color: shots[0], normal: shots[1], rows: geos.length * 2, stretch, HALF, MID, V, VH };
 }
-export function done() { if (R) { R.dispose(); R.forceContextLoss(); R = null; } }
+export function done() { over = taking > 0; if (R && !over) { R.dispose(); R.forceContextLoss(); R = null; } }
 export function farMat(shot, lit) {
   const m = new MeshLambertMaterial({ color: 0xffffff, side: 2 });
   m.onBeforeCompile = (sh) => {

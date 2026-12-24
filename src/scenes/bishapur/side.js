@@ -34,6 +34,7 @@ import { bridges } from './bridges/gate.js';
 import { west } from './west/gate.js';
 import { build as southScarp } from './gorge/scarp.js';
 import { neighbours } from './neighbours/gate.js';
+import { arch } from './arch/gate.js';
 import { far as fortressFar } from './fortress/index.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
@@ -79,7 +80,7 @@ export function* build(ctx, stage) {
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
-  const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null;
+  const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null, archM = whole ? townPlaster(stoneDetail(256, 0), noise, true) : null;
   const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
   const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, ctx.STILL) : yield* city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city'); yield;
   const CG = Math.cos(GRID), SG = Math.sin(GRID), T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
@@ -134,7 +135,10 @@ export function* build(ctx, stage) {
   // the river along the city, its cut bank and the field behind it: likewise, and the way there on foot (bishapur/bank/)
   const RB = bank({ era, noise, land: L, camera: ctx.camera }, { scene, real, renderer, city: BOUNDS, low: CITY.userData.low });
 
-  // the madrasa, the postern, the block building, the blocks laid out by the paths (bishapur/neighbours/)
+  // the triumphal arch N of the rampart, its ruin or the whole of it (bishapur/arch/)
+  const AR = arch({ era, detail: stone, camera: ctx.camera, town: archM }, { scene, real, renderer, onshow: () => { sunAt = -1; } });
+
+  // the madrasa, the postern, the blocks laid out by the paths (bishapur/neighbours/)
   const NB = neighbours({ whole, detail: stone, turf: TURF.userData.mat, ground: groundT, camera: ctx.camera }, { scene, real, renderer, bank: RB, onshow: () => { sunAt = -1; } });
 
   // the ancient bridge, the great one or today's at the gorge's mouth, the lone tower and the E gate's mound (bishapur/bridges/)
@@ -146,7 +150,7 @@ export function* build(ctx, stage) {
   // the bushes of the field and what grows and lies at the visitor's feet (bishapur/plain/)
   const PLAIN = plain({ era, trees: TREES.filter((m) => m.name === 'field-crowns'), list: TREES.list, camera: ctx.camera, land: L }, { scene, real, renderer });
 
-  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { groundY, GORGE, RB, NB, AR, BR, WE, PLAIN, scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
     shadeNight: new Color(7.0, 10.2, 22.5), shadeRuin: new Color(0.95, 1.25, 2.3), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
@@ -161,16 +165,16 @@ export function* build(ctx, stage) {
   turn(innerWidth < innerHeight);
   return {
     camera: CAM, groundY, detail: stone, take, leave() { lead = false; }, stale() { sunAt = -1; }, gorge: GORGE, bank: RB,
-    get busy() { return !!(GORGE.busy || RB.busy || NB.busy || BR.busy || WE.busy); },
+    get busy() { return !!(GORGE.busy || RB.busy || NB.busy || AR.busy || BR.busy || WE.busy); },
     sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
     // laid on the palace grid (so its cells line up with the temple's doors and corridor); the ground the land, the temple's fine patch and its floors, corridor and
     // stair; the ruins, the columns and the temple's walls solids. The temple's passages lie under the ground: a floor of their own (`court`, as on the site map), with the court and the stair on both
     walk: {
       bounds: BOUNDS,
-      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), ...NB.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
+      ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), ...NB.ground(), ...AR.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
       levels: [{ id: 'court', bounds: [[-20, -18.5], [23, -18.5], [23, 10.6], [-20, 10.6]].map(([a, b]) => [TPOS.x + a * CG + b * SG, TPOS.z - a * SG + b * CG]), ground: () => [T.getObjectByName('temple-ground')], solids: () => { TIN.visible = true; return [T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')]; } }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
-      solids: () => { TIN.visible = true; return [COL, ...NB.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
+      solids: () => { TIN.visible = true; return [COL, ...NB.solids(), ...AR.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
       posts: whole ? CITY.userData.posts : [],
     },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
@@ -178,8 +182,8 @@ export function* build(ctx, stage) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
-      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera); BR.update(camera); WE.update(camera, t, dt); PLAIN.update(camera);
-      if (!lead || !on) ; else if (NB.on || BR.on || WE.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
+      GORGE.update(t, dt, camera); RB.update(camera); NB.update(camera); AR.update(camera, t, dt); BR.update(camera); WE.update(camera, t, dt); PLAIN.update(camera);
+      if (!lead || !on) ; else if (NB.on || AR.on || BR.on || WE.on) follow(camera.position); else if (dp < 150) aimSun(1); else if (GORGE.on || RB.on) follow(camera.position); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
@@ -197,13 +201,13 @@ export function* build(ctx, stage) {
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
-      if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
+      if (townM) for (const m of [townM, archM]) m.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
       if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(whole ? K.shadeNight : K.shadeRuin, night);
       for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       GORGE.applyColors(col, night, K.gorge.setRGB(1.12, 1.03, 0.9).multiplyScalar(1 - night).lerp(K.gorgeN, night));
       RB.applyColors(col, night, K.gorge);
       BR.applyColors(col, night, K.gorge); WE.applyColors(col, night, K.gorge);
-      NB.applyColors(night, K.palDay, K.palNight);
+      NB.applyColors(night, K.palDay, K.palNight); AR.applyColors(night, K.palDay, K.palNight);
       SCARP.userData.bounce.value.copy(K.gorge).multiplyScalar(0.8); FORT.userData.mat.userData.bounce.value.copy(K.gorge).multiplyScalar(0.36);
       if (!whole) CITY.userData.rooms.mat.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.32 * (1 - night)).lerp(K.moon, 0.035 * night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);

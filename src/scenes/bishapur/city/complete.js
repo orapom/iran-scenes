@@ -14,7 +14,6 @@ import { garden } from './garden.js';
 import { gate } from './gate.js';
 import { cityWall } from './wall.js';
 import { postern } from '../neighbours/postern.js';
-import { blockBuilding } from '../neighbours/block-building.js';
 import { POST, POST_Y } from '../neighbours/plan.js';
 import { plant } from './trees.js';
 import { well } from './well.js';
@@ -50,8 +49,8 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   yield; root.add(SH.mesh());
   const gates = GG.mesh(mat, 'city-gates'); Q.add(gates);
   yield; const wall = cityWall('complete'), wm = wall.children[0].material; root.add(wall);
-  // the postern through its round tower; the block building outside the rampart (neighbours/)
-  yield; const door = postern({ core: wm, whole: true }), piers = blockBuilding({ core: wm, whole: true }); root.add(door, piers);
+  // the postern through its round tower (neighbours/)
+  yield; const door = postern({ core: wm, whole: true }); root.add(door);
   yield; const beasts = [[DONKEY, DONKEYS], [CAMEL, CAMELS]].map(([A, L]) => herd(A, L.map(([x, z, b, k, on, tone]) => [x, groundY(x, z), z, Math.PI - b * Math.PI / 180, k, on, tone]))); root.add(...beasts);
   for (const h of beasts) h.userData.onready = () => root.userData.onready?.();
   root.userData.people = null; townsfolk(groundY, WALKS.map(([P, n, way], i) => [P.map(([u, v]) => xz(u, v)), n, 60 + i, way]), still, shops.filter((s) => s[0] !== undefined).map(([u, , v, du, dv, w]) => { const [x, z] = xz(u, v), [a, b] = xz(du, dv); return [x, z, a, b, w]; })).then((p) => { root.userData.people = p; p.onchange = () => root.userData.onready?.();   // (their shadows go with them)
@@ -66,7 +65,7 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   // (explore mode skips what is hidden, and a block out of sight is: its walls are handed over as a mesh of their own, never drawn)
   const solidOf = (q) => { if (!q.solid) { const m = wake(q).children[0]; m.updateWorldMatrix(true, false); q.solid = new Mesh(m.geometry, mat); q.solid.matrixAutoUpdate = q.solid.matrixWorldAutoUpdate = false; q.solid.matrixWorld.copy(m.matrixWorld); } return q.solid; };
-  root.userData.solids = () => [goods, gates, wall, door, piers, ...list.filter((q) => inB(q.c.box)).map(solidOf)];
+  root.userData.solids = () => [goods, gates, wall, door, ...list.filter((q) => inB(q.c.box)).map(solidOf)];
   root.userData.posts = [...DONKEYS.map((a) => [a, 0.35, [-0.35, 0.35]]), ...CAMELS.map((a) => [a, 0.5, [-0.6, 0.1, 0.8]])].flatMap(([[x, z, b], r, L]) => L.map((q) => [x + Math.sin(b * Math.PI / 180) * q, z - Math.cos(b * Math.PI / 180) * q, r]));   // the animals, as discs
   root.userData.lamps = lamps.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z]; });
   // what they light the walls from: a point a little out from the wall (its strength last), and the lamps inside the rooms

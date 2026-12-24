@@ -411,7 +411,7 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **Madrasa, photo (C):** f099's camera solved on that plan: (423.4, -218.8), 3.2 m over the floor, bearing 274.8. Outer walls 0.5-1.4 m over the floor on the SW and NW, up to 1.7 m on the SE (D); inner walls lime-coated stumps 0.15-0.3 m high; a well hole at the middle, a small shaft with a stone lid, flagstones before the NE rooms.
 - **Column bases (C, f099, f113):** eight are seen in f099, the guides count six. Plinth 0.88 m a side and ~0.30 m high with a row of small blind arches; globe ~0.67 m across, 0.44 m high, ribbed, ringed at the top. The band once written on cannot be read on any photo: it is a plain band here.
 - **Its age:** the board on the site calls it a mosque or school of the Islamic period, its plan compared with Buyid buildings. So it is not shown in 270. The board's words (f033) are repeated as they stand, without the agency's mark.
-- **Block building (A, b061 laid on sat-blocks):** eight piers in two rows of four, frame turned to bearing 53.5, ~24 by 21 m. Heights 0.9-3 m (C, b087; its camera is known to 1-2 m only). Squared courses on the N piers, big fitted field stones on the S ones. Its use, roof and first height are not known: 3.6 m in 270 is an assumption (D).
+- **Block building:** built anew on 24 Dec 2026 as the triumphal arch, see "The triumphal arch".
 - **Postern (C, f006; A, sat-postern):** in the first round tower E of the rampart's bend, middle (594.5, -290.1), tower ~9.4 m wide and ~3.8 m high today; door ~1.6 m wide (first read as 1.86, too wide beside the photo), springing at 2.33 m, crown ~2.95 m. The arch stands in the front ~1.7 m only; behind it the passage is open (satellite). In 270: tower as high as the rampart (8.7 m), vaulted all through (D); no door leaf, as none is known.
 - **Laid-out blocks:** the group N of the temple shows on the satellite picture at x 480-489, z -223 to -216, on a shelf ~1 m under the path (f278); a row NE of the mosaic iwan (f249) and a double row on the gravel W of the block building (b087), good to 1-2 m. Clamp holes: straight slots (f027), on four blocks; which blocks had them is a guess.
 - **Not built:** the long double wall NE of the temple (f266) is on one plan only and nothing of it is seen today, its height unknown; no photo of the museum's outside was used.
@@ -539,8 +539,32 @@ What stands today is partly new: the temple was taken down in part and rebuilt i
 - **Why the back wall is closed:** p. 23: the wall with five openings "must not have existed in the first building"; the mosaic runs on under it and is cut by it. Plan III and today's ruin show the later state.
 - **Iwan of 270 as built** (g2-plan4, B): pilasters 14.2 m apart, niches 0.4 m deep in two steps, six on each side as drawn and a seventh assumed; back wall on the line of the later passage's outer wall; front opening 10.55 m. Vault 12.1 m high: D.
 
-### The building of eight piers N of the rampart is an arch (u-map-60)
-25.88 x 24.17 m; three passages NW-SE, the middle one 4.08 m at its narrow ends and 5.33 inside, the side ones 2.34-2.53 m, crossed by one passage; half-round columns on both fronts; stands to +3.25 m. The heritage base calls it the "Sasanian entrance"; an article of 2021 takes it for a **triumphal arch** on the axis of the palace zone and says it was neither city gate nor pavilion (abstract read only). In the scene it is a block building of 24 x 21 m, use unknown.
+### The triumphal arch
+The gateway of eight piers N of the rampart, "Sasanian entrance" to the heritage base. Two surveys: the base's drawing of 2017 (u-map-60: plan, two elevations) and A. Shahmohammadpour, "A Sasanian Triumphal Arch in Bishapur", *Near Eastern Archaeology* 84.4 (2021), pp. 306-315 (**S**; read whole on 24 Dec 2026). He takes it for a triumphal arch after Roman and Syrian models, on the axis bridge - columns of the city's grid; neither city gate nor summer house (the first excavator's guess, S p. 307).
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| Size | 22.6 x 21.1 m | S p. 307, A. **The drawing's written lengths (25.88 x 24.17; passages 4.08, 5.33, 2.34, 2.53) are 1.146 times its own scale bar**; by the bar it gives 22.5 x 21.4 m, and so do S, the air photo (S fig. 4) and the satellite picture. The bar is right, the numbers are not used |
+| Outline in the scene | traced corner by corner off the drawing, 44.2 px a metre, its skews (up to 3 degrees) kept; laid on the satellite picture by eye within ~0.3 m; 14 corners of the air photo fit it to 0.13-0.20 m | A/B |
+| Axes | the three passages run SW-NE (bearing 53.5), the long cross passage NW-SE. An older line here said NW-SE: wrong | S figs. 3, 5, A |
+| "Elevation 2" of the drawing | is the NE front seen from outside, though its arrow stands at the SW one: the steps, the new and old work and the tall pier D agree only with S fig. 9 | our reading, sure |
+| Pier A | 3.50 x 9.50 m; no old stone; set up again to ~1 m in 1975; river end fallen | S p. 309 |
+| Pier B | 2.80 x 9.35 m; old on the S side to ~1.20 m; half-column rebuilt; blind channel; bank of debris 2.5 x 0.5 m | S p. 309 |
+| Pier C | 2.80 x 9.52 m; old to ~2 m; half-column 46 cm wide, 27 cm proud, two thick coats of gypsum; blind channel 16 x 53 cm, 1.24 m up; row of long blocks 24 cm high, 35 wide to B | S pp. 309-310, fig. 9 |
+| Pier D | 4.96 m deep, mostly old; closed room 1.30 x 4.60 m with old plaster, perhaps a stair; channel 1.00 m tall, 18-22 cm wide, 1.19 m up, right through, met by one 46 cm wide from the W | S p. 310, fig. 10 |
+| Pier E | 3.70 x 7.05 m; only the W end old | S p. 310 |
+| Pier F | 2.93 x 7.00 m; W front old, ~1.50 m; half-column 58 cm wide, 33 proud, bare stone, on a gypsum plinth 57 x 104 cm | S p. 310 |
+| Pier G | 2.94 x 7.08 m; the best kept, to 2.20 m; half-column ~65 cm wide, 35 proud, on a round base on a square plinth; gypsum step 10 cm high, 40 wide on its inner end | S p. 310, fig. 11 |
+| Pier H | 5.11 x 7.10 m, to 2.50 m, SW corner new | S p. 310 |
+| Openings | side passages ~2.20 m, the middle one 3.68 m; the middle room 4.58 x 9.30, NW room 3.50 x 11.32, SE room 4.06-4.15 x 9.23 m | S p. 309 |
+| Heights over the drawing's zero | A +0.55 to +0.98, B +0.95 to +1.58, C +2.1 to +2.67, D +3.25 in front and +2.28 behind, E +0.94; F, G, H from S's text and fig. 17 (C) | u-map-60, A |
+| Ground | -0.40 in the middle, -0.45 before C, +0.25 behind D; zero at 7.05 m in the scene (ours) | u-map-60, A; B |
+| Pavement inside the rampart | on the line of the cross passage, 385 cm wide between standing stones | S p. 308, figs. 5, 6; slabs after his drawing |
+| What lies about | four lids of concrete, a pierced boulder, the edging of the visitors' path | air photo, S fig. 4, B |
+
+**AD 270.** His proposal (S figs. 13b-d, 14, 17; pp. 311-313): the later pieces that narrow the cross passage taken away; three barrel vaults crossed by one great vault that opens at both ends; two storeys, half-columns, flat pilasters, stepped merlons. Heights read off his sections by their scale bar: arches spring at 4.1 m, crowns 5.2 (side), 6.3 (middle), 6.7 (inside); capitals to 7.1; great vault springs at 7.1, crown 10.6; wall top 12.2, merlons 0.8 (his front, fig. 17, comes out some 6 % taller). **Known:** plan, half-columns and bases, gypsum coat. **Proposed by him:** everything above some 3 m. **Ours:** plain bell capitals as he draws them, no ornament and no colour as none was found; the floor of gypsum everywhere (remains lie between F and G: fig. 4); the river end as deep as measured, 1.6 m less than he draws it; the skews straightened as he does.
+**Open question:** he thinks the bend of the rampart beside it later than the arch, late Sasanian (pp. 307-311). The scene's 270 shows the rampart all the same: its first date is not settled.
+**Inscriptions:** none known on it.
 
 ### Rampart, wall, moat
 - N rampart: plan and five stretches in elevation with every stone, old and new masonry told apart (u-map-61); towers 0.4 to 1 m apart, over 270 m dug, wall 7 to more than 9 m thick.

@@ -4,6 +4,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-24: The triumphal arch outside the rampart (triumphal-arch, pass 1)
+- **Built anew, both states** (`arch/`, eight files; `neighbours/block-building.js` is gone). Source: Shahmohammadpour's article of 2021, given by the owner and read whole, with the base's measured drawing.
+- **Today:** eight piers in their measured, crooked outlines and heights (0.6 to 3.3 m), old rubble in gypsum mortar, the squared courses of 1975, coat with stains and cracks, each on the side where the photos show it; four half-round columns, two on their plinths; the closed room in pier D, the channels, the row of long blocks, debris, gypsum step, lids, pierced boulder, path with its edging; the ground on the surveyed levels, trodden earth instead of a green mat. Inside the rampart the pavement with its standing stones.
+- **270:** the arch whole as its surveyor **proposes** it: three vaulted passages, the great vault across them, two storeys, cornices, merlons, a terrace, 13 m high; one can walk through and fly over. Before: eight bare boxes 3.6 m high.
+- **Found:** the lengths written into the base's drawing are 1.146 times its own scale; the building is 22.6 x 21.1 m, not 25.88 x 24.17. Its passages run SW-NE.
+- **A different way:** first use of the shared wall library (`src/lib/walls.js`) in a scene, with kinds of our own registered from this folder, no change to the library.
+- **Also mended:** the gravel by the museum no longer turns slate blue in patches, its straight seam is gone (`palace/turf.js`); a crash now and then while the far trees had their pictures taken (`gorge/impostor.js`); the NE mountain's sheet stood through the ground here.
+- **Checked:** all three passages and the cross passage free to walk in both states, piers solid; phone; part viewer; console clean. GPU at 2560x1600 with the arch / without, least of 40, machine busy: NE front 17.2 / 17.2 ms, from the W 12.7 / 12.5, 270 front 11.5 / 11.6: it costs little, the scene as a whole stays over the 6 ms target. Start-up 2.8-6.4 s, over 1.5 s as before.
+- **Reviewed by** Opus, not the builder, realism/accuracy before -> after: today 5/4.5 -> 5.5/6.5, 270 3/2.5 -> 5/7 (part `block-building`); whole 5.5/6 -> 5.5/6.5, 270 4.5/5 -> 5/5.5. `reviews/2026-12-24-2134-opus-before.md`, `-2214-`, `-2223-` and `-2228-opus-after.md`. After the last review only the pavement moved into a file of its own.
+- **Left:** see README, "Known gaps", Triumphal arch.
+
 ## 2026-12-24: The statue of Shapur I in his cave (shapur-statue, pass 1)
 The statue has its measured shape now, in both states, on its true rock bed. The whole entry with scores and gaps: `places/shapur-cave/CHANGELOG.md`; the city and the gorge are unchanged.
 

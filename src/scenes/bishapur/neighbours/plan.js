@@ -1,6 +1,6 @@
-// What stands round the palace: the plan and measurements of the madrasa, the block building outside the rampart, the postern and the dressed
+// What stands round the palace: the plan and measurements of the madrasa, the postern and the dressed
 // blocks laid out by the paths, for both states. Read off the satellite picture (corners, 6 cm a pixel after enlarging), the published site plan
-// b061 (rooms, blocks) and the photos f099 and b087, whose cameras were solved on both (places/bishapur/NOTES.md#round-the-palace).
+// b061 (rooms) and the photos f099 and b087, whose cameras were solved on both (places/bishapur/NOTES.md#round-the-palace).
 import { groundY, fbm, FINE, PPATCH } from '../site.js';
 import { STATE } from '../outline.js';
 
@@ -61,21 +61,8 @@ export function madGround(u, v) {
   const reach = rim > land + 0.6 ? 7.5 : 3.5; return [lerp(rim + n * 0.25 * ss(0.3, 2, d), land - 0.3, ss(0.7, reach + n * 2, d)), false];
 }
 
-// ---- the block building: u from SW to NE (bearing 53.5), v to the SE, origin at the third SW block's S corner. Rectangles of b061 (13.6 of its enlarged pixels a metre)
-// set on the satellite picture; tops over the ground from b087: h(u, v) with u, v from 0 to 1 over the rectangle
-export const BLK = frame([481, -324.3], [Math.sin(53.5 * Math.PI / 180), -Math.cos(53.5 * Math.PI / 180)]);
-const R = (x0, y0, x1, y1) => [(x0 - 232) / 13.6, (y0 - 1368) / 13.6, (x1 - 232) / 13.6, (y1 - 1368) / 13.6];
-export const BLOCKS = [
-  { id: 'w1', style: 'neat', parts: [{ r: R(262, 1160, 328, 1190), h: (u) => 1.12 + 0.75 * ss(0.35, 1, u) }, { r: R(230, 1182, 297, 1217), h: (u) => 1.34 + 0.3 * u, rib: 0 }] },
-  { id: 'w2', style: 'mixed', parts: [{ r: R(230, 1236, 328, 1252), h: (u) => 1.3 + 0.1 * u, low: 1 }, { r: R(228, 1250, 328, 1286), h: (u, v) => 2.0 + 0.6 * ss(0.1, 0.5, u) - 0.25 * ss(0.6, 1, v), rib: 0.42 }] },
-  { id: 'w3', style: 'poly', parts: [{ r: R(232, 1325, 328, 1368), h: (u) => 2.2 + 0.25 * ss(0, 0.6, u), rib: 0.55 }] },
-  { id: 'w4', style: 'poly', parts: [{ r: R(268, 1395, 350, 1465), h: (u, v) => 2.25 - 0.9 * ss(0.45, 0.8, v) - 0.3 * u }, { r: R(233, 1393, 270, 1425), h: () => 2.2 }] },
-  { id: 'e1', style: 'neat', parts: [{ r: R(383, 1160, 497, 1199), h: (u) => 0.92 + 0.12 * u }, { r: R(445, 1190, 515, 1217), h: () => 1.05 }] },
-  { id: 'e2', style: 'neat', parts: [{ r: R(383, 1238, 513, 1282), h: (u) => 1.45 + 1.4 * ss(0.1, 0.95, u) }] },
-  { id: 'e3', style: 'mixed', parts: [{ r: R(383, 1325, 512, 1380), h: (u) => 2.75 + 0.2 * ss(0, 0.8, u) }] },
-  { id: 'e4', style: 'mixed', parts: [{ r: R(367, 1395, 512, 1467), h: (u, v) => 2.95 - 1.5 * ss(0.34, 0.4, v) * (1 - ss(0.48, 0.54, v)) - 0.5 * ss(0.8, 1, v) }] },
-];
-export const BLK_WHOLE = 3.6;   // how high they stand in 270: a little over their highest remains; the building's use and roof are not known
+// ---- the triumphal arch (arch/): only its frame, for what must keep off it: u from SW to NE (bearing 53.5), v to the SE
+export const BLK = frame([480.75, -324.05], [Math.sin(53.5 * Math.PI / 180), -Math.cos(53.5 * Math.PI / 180)]);
 
 // ---- the postern: the first round tower E of the rampart's bend; a from E to W along the wall, b outwards (bearing 28), origin on the wall's middle line
 export const POST = frame([594.5, -290.1], [-33, -17.5]), TOWER = { r: 4.7, half: 3.4 }, PDOOR = { w: 0.8, spring: 2.33, rise: 0.62, deep: 1.7 };
@@ -110,7 +97,7 @@ export function taken(x, z, m = 0) {
   if (x < 380 || x > 612 || z < -352 || z > -186) return false;
   if (x > 408 - m && x < 455 + m && z > -346 - m && z < -317 + m) return true;   // (the gravel before the museum)
   const [u, v] = MAD.to(x, z); if (inMad(u, v, -1.2 - m)) return true;
-  const [p, q] = BLK.to(x, z); if (p > -1.5 - m && p < 22 + m && q > -17 - m && q < 9 + m) return true;
+  const [p, q] = BLK.to(x, z); if (p > -9 - m && p < 28 + m && q > -22 - m && q < 17 + m) return true;
   const [a, b] = POST.to(x, z); if (Math.abs(a) < 5.5 + m && b > -5 - m && b < 9 + m) return true;
   for (const s of LAID) if (Math.hypot(s[0] - x, s[1] - z) < 1.1 + m) return true; return false;
 }

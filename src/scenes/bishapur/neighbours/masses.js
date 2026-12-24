@@ -1,8 +1,8 @@
-// The three rubble buildings beside the palace as they stand today, laid with stonework.js: the madrasa's walls, the eight blocks outside the
-// rampart, the postern's tower. And the same as plain unseen boxes for explore mode, made at the start, before their stones are fetched.
+// The two rubble buildings beside the palace as they stand today, laid with stonework.js: the madrasa's walls, the
+// postern's tower. And the same as plain unseen boxes for explore mode, made at the start, before their stones are fetched.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshBasicMaterial } from 'three';
 import { toneOf } from './stonework.js';
-import { MAD, OUTER, OUT_T, INNER, CORNERS, FLOOR, BLK, BLOCKS, POST, TOWER, PDOOR, POST_Y, towerTop, along, drawn, madGround, BLK_WHOLE } from './plan.js';
+import { MAD, OUTER, OUT_T, INNER, CORNERS, FLOOR, POST, TOWER, PDOOR, POST_Y, towerTop, along, drawn, madGround } from './plan.js';
 
 // the four corners of a strip from a to b, t wide (clockwise seen from above, north up)
 const strip = (F, a, b, t) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * t / 2, y = (b[0] - a[0]) / l * t / 2; return [F.at(a[0] - x, a[1] - y), F.at(b[0] - x, b[1] - y), F.at(b[0] + x, b[1] + y), F.at(a[0] + x, a[1] + y)]; };
@@ -13,8 +13,6 @@ export function madWalls() {
   for (const [a, b, c, d, t, h, k] of INNER) if (k === 'r') o.push({ q: strip(MAD, [a, b], [c, d], t), top: () => FLOOR + h, kind: 'inner', id: 'r' }); return o;
 }
 export const lowWalls = () => INNER.filter((w) => w[6] !== 'r');
-const blockQuad = ([u0, v0, u1, v1]) => [BLK.at(u0, v0), BLK.at(u1, v0), BLK.at(u1, v1), BLK.at(u0, v1)];
-export const blockParts = () => BLOCKS.flatMap((b) => b.parts.map((p) => { const q = blockQuad(p.r), y = Math.min(...q.map(([x, z]) => drawn(x, z))), m = q.reduce((s, [x, z]) => s + drawn(x, z) / 4, 0); return { q, foot: y - 0.3, base: m, top: (s, t) => m + p.h(s, t), style: b.style, rib: p.rib, low: p.low, r: p.r, id: b.id }; }));
 
 export function madrasa(S) {
   // the round buttress at each corner (b061), low today
@@ -23,14 +21,6 @@ export function madrasa(S) {
   for (const [u0, v0, u1, v1, t, h] of lowWalls()) { const L = Math.hypot(u1 - u0, v1 - v0), du = (u1 - u0) / L, dv = (v1 - v0) / L, r = S.r; for (const s of [-1, 1]) for (let q = 0.1; q < L; q += 0.12 + r() * 0.5) { const w = s * t * (0.46 + r() * 0.12), [x, z] = MAD.at(u0 + du * q - dv * w, v0 + dv * q + du * w); S.loose(x, FLOOR + h * r() * 0.6 - 0.03, z, 0.06 + r() * r() * 0.15); } }
   for (const [k, [u, v]] of Object.entries(CORNERS)) { const R = 1.15, h = { w: 0.75, n: 1.45, e: 1.7, s: 1.0 }[k], L = 2 * Math.PI * R, at = (a) => { const q = MAD.at(u + Math.cos(a) * R, v + Math.sin(a) * R), p = MAD.at(u + Math.cos(a) * 2 * R, v + Math.sin(a) * 2 * R); return [q[0], q[1], (p[0] - q[0]) / R, (p[1] - q[1]) / R]; };
     S.face(L, (s) => at(s / R), (s) => { const [x, z] = at(s / R); return madGround(...MAD.to(x, z))[0] - 0.4; }, () => FLOOR + h, { style: 'small', step: 0.4 }); const [cx, cz] = MAD.at(u, v); S.top((s, t) => { const [x, z] = at(s * 6.2832); return [cx + (x - cx) * t, FLOOR + h + 0.08 * (1 - t), cz + (z - cz) * t]; }, L, R, { many: 9, rim: 0.3 }); }
-}
-export function blocks(S, whole = false) {
-  if (whole) { const B = blockParts().filter((p) => !p.low); for (const p of B) { const y = Math.max(...B.filter((q) => q.id === p.id).map((q) => q.base)) + BLK_WHOLE; S.slab(p.q, p.foot, () => y, { rag: 0, step: 0.8 }); } return; }
-  const P = blockParts(); for (const p of P) {
-    S.slab(p.q, p.foot, p.top, { style: p.style, rag: p.style === 'neat' ? 0.12 : 0.16, many: p.low ? 8 : 20, big: 0.27, seed: p.r[0] + p.r[1] });
-  }
-  // stones fallen along their feet
-  for (const p of P) for (let k = 0; k < 26; k++) { const r = S.r, e = Math.floor(r() * 4), f = r(), a = p.q[e], b = p.q[(e + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = 0.15 + r() * r() * 0.8, x = a[0] + (b[0] - a[0]) * f + (b[1] - a[1]) / l * d, z = a[1] + (b[1] - a[1]) * f - (b[0] - a[0]) / l * d; S.loose(x, drawn(x, z) - 0.02, z, 0.08 + r() * r() * 0.24); }
 }
 
 // ---- the postern's tower; whole: the full height of 270, its passage vaulted all the way
@@ -64,7 +54,6 @@ const cl1 = (v) => Math.min(1, Math.max(-1, v));
 export function proxies(whole) {
   const P = [], box = (q, lo, hi) => { const v = (p, y) => [p[0], y, p[1]]; for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; P.push(...v(a, lo), ...v(b, lo), ...v(b, hi), ...v(a, lo), ...v(b, hi), ...v(a, hi)); } P.push(...v(q[0], hi), ...v(q[1], hi), ...v(q[2], hi), ...v(q[0], hi), ...v(q[2], hi), ...v(q[3], hi)); };
   if (!whole) { for (const w of madWalls()) for (let k = 0; k < 6; k++) { const m = (i, j, s) => [0, 1].map((c) => w.q[i][c] + (w.q[j][c] - w.q[i][c]) * s); box([m(0, 1, k / 6), m(0, 1, (k + 1) / 6), m(3, 2, (k + 1) / 6), m(3, 2, k / 6)], 5, w.top((k + 0.5) / 6, 0.5)); } for (const [k, [u, v]] of Object.entries(CORNERS)) box([[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]].map(([a, b]) => MAD.at(u + a, v + b)), 4.8, FLOOR + (k === 'e' ? 1.7 : 1.2)); }
-  for (const p of blockParts()) box(p.q, p.foot, whole ? p.base + BLK_WHOLE : p.top(0.5, 0.5));
   if (!whole) { const { r, half } = TOWER, y = POST_Y(); for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const a0 = PDOOR.w + (r - PDOOR.w) * k / 5, a1 = PDOOR.w + (r - PDOOR.w) * (k + 1) / 5, b = half + Math.sqrt(Math.max(0, r * r - a1 * a1)); box([POST.at(s * a0, -half), POST.at(s * a1, -half), POST.at(s * a1, b), POST.at(s * a0, b)], y - 1, y + 3.4); } }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); const m = new Mesh(g, new MeshBasicMaterial({ visible: false })); m.name = 'neighbours-solid'; return m;
 }

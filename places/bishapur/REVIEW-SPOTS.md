@@ -182,7 +182,16 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | fire-3-above-day | fire-temple | today | day | -441, 286 | abs 40 | 0 | -89.5 | 42 | sat-fire-temple |
 | fire-1-inside-270 | fire-temple | complete | day | -441.5, 289.5 | 1.65 | 358 | 6 | 60 | r35-fig12-13 |
 | fire-2-outside-270 | fire-temple | complete | day | -424, 271 | 1.65 | 233 | 3 | 52 | r35-fig10-11, r35-fig12-13 |
+| blk-4-ne-front-day | block-building | today | day | 505.64, -340.85 | 1.65 | 233.5 | 1 | 48 | art-fig09 |
+| blk-5-from-river-day | block-building | today | day | 476.68, -344.68 | 2.6 | 143.5 | -4 | 42 | art-fig12 |
+| blk-6-pier-d-day | block-building | today | day | 487.52, -328.69 | 1.65 | 96 | 2 | 52 | art-fig10 |
+| blk-7-half-column-day | block-building | today | day | 479.04, -323.16 | 1.65 | 20 | -17 | 58 | art-fig11 |
+| blk-8-from-e-day | block-building | today | day | 511.34, -323.05 | 1.65 | 293 | 1 | 34 | art-fig08 |
+| blk-4-ne-front-night | block-building | today | night | 505.64, -340.85 | 1.65 | 233.5 | 1 | 48 |  |
+| blk-9-front-270 | block-building | complete | day | 511.75, -354.45 | 1.65 | 233.5 | 8 | 50 | art-fig14, art-fig17, art-fig09 |
+| blk-10-inside-270 | block-building | complete | day | 480.92, -340.97 | 1.65 | 143.5 | 10 | 64 | art-fig13, art-fig14 |
 
+`block-building` is the triumphal arch N of the rampart: the part keeps the name it was first scored under. `art-figNN`: figure NN of Shahmohammadpour 2021 (LIBRARY.md), on the owner's computer only; `pdfimages` takes them out again.
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.
 The fortress's 270 spot from the W stands farther E than today's: the city wall of 270 runs through today's.

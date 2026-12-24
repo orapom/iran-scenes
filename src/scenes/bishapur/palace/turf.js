@@ -15,7 +15,7 @@ export const meta = {
   budget: { tris: 60000 },
 };
 
-export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden = true, bare = 'vec3(0.86, 0.69, 0.49)') {   // trodden: today's paths and spoil
+export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden = true, yard = '0.0') {   // trodden: today's paths and spoil; yard: where (0 to 1, GLSL) the bare ground is the museum's rolled gravel
   const uK = { value: 1 }, uN = { value: 0 }, m = new MeshStandardMaterial({ map: ground.map, roughness: 1, transparent: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   m.userData.k = uK; m.userData.night = uN;
   m.onBeforeCompile = (sh) => {
@@ -38,7 +38,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         // the trodden paths (paths.js), the bare patches between, the ground round the spoil heaps SE of the palace
         float path = 1.0 - smoothstep(-0.15, 0.4, pathD(w) + (b - 0.5) * 1.5 + (c - 0.5) * 0.9), bare = smoothstep(0.51, 0.66, a * 0.45 + b * 0.4 + c * 0.15) * 0.85;
         float sp = length((w - vec2(${toWorld(-35, 45).map((v) => v.toFixed(1)).join()})) * vec2(1.0, 1.15)) + (b - 0.5) * 14.0; bare = max(bare, (1.0 - smoothstep(9.0, 17.0, sp)) * ${trodden ? '0.8' : '0.0'}); path = max(path, 0.0);
-        diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), ${bare} * (0.66 + 0.5 * t1.g), path * 0.95);
+        diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), mix(vec3(0.86, 0.69, 0.49), vec3(0.93, 0.83, 0.68), ${yard}) * (0.66 + 0.5 * t1.g), path * 0.95);
         // the eye sees no green by moonlight
         diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(0.85, 0.98, 1.2), uNight * 0.8);
         // (the fortress's hill and the mountains are buff earth and stone, hardly any green on them: f232, f242)
@@ -48,9 +48,9 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
           diffuseColor.a *= smoothstep(9.0, 20.0, min(length(max(p1, 0.0)), length(max(p2, 0.0))) + (b - 0.5) * 9.0 + (c - 0.5) * 3.0); }`}`)
       // hummocks and tussocks: the light plays on them though the ground's mesh is smooth (b105)
       .replace('#include <normal_fragment_maps>', `{ float hh = tn(vW.xz * 0.23) * 1.5 + tn(vW.xz * 0.8 + 5.0) * 0.4 + tn(vW.xz * 2.7) * 0.09 * (1.0 - smoothstep(20.0, 70.0, length(vViewPosition)));
-        vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5); }`);
+        vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(hh) * r1 + dFdy(hh) * r2); normal = normalize(abs(dt) * normal - gr * 0.5 * (1.0 - 0.8 * path * ${yard})); }`);   // (a rolled gravel yard has no hummocks: they turned its shade side slate blue)
   };
-  m.customProgramCacheKey = () => 'bsp-turf3' + box + fade + trodden + bare; return m;
+  m.customProgramCacheKey = () => 'bsp-turf3' + box + fade + trodden + yard; return m;
 }
 // the triangles of a ground mesh inside a box, sharing its points
 function cut(g, b) {
@@ -61,8 +61,9 @@ function cut(g, b) {
 // fine: the landscape's fine-ground meshes; wide: its coarser rings, for the plain round about (b105: green to the
 // horizon), cut out the first time they are seen
 const WIDE = [110, 1000, -420, 330];
+// (the gravel from z -296 on: so that no seam shows where neighbours/gate.js's coat begins)
 export function turf(fine, ground, wide = [], trodden = true) {
-  const G = new Group(), m = turfMat(ground, WIDE, 90, trodden); G.name = 'palace-turf';
+  const G = new Group(), m = turfMat(ground, WIDE, 90, trodden, '(1.0 - smoothstep(-316.0, -296.0, w.y))'); G.name = 'palace-turf';
   for (const f of fine) { const t = new Mesh(f.geometry, m); t.receiveShadow = true; t.renderOrder = 1; t.userData.noCollide = true; G.add(t); }
   G.userData.near = (cam) => { const d = Math.hypot(cam.position.x - (PALACE.x + ANAHITA.x) / 2, cam.position.z - (PALACE.z + ANAHITA.z) / 2), k = Math.min(1, Math.max(0, (330 - d) / 130)); if (k > 0.001 && wide.length) for (const w of wide.splice(0)) { const t = new Mesh(cut(w.geometry, WIDE), m); t.receiveShadow = false; t.renderOrder = 1; t.userData.noCollide = true; G.add(t); } m.userData.k.value = k; G.visible = k > 0.001; };
   G.userData.mat = m; return G;
