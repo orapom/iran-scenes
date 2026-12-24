@@ -1,5 +1,5 @@
 // The ground of the garrison, the Hall of Thirty-two Columns and the rooms north of it: the rooms' floors (today trodden reddish earth under dry grass, as built mud plaster), the bank under the southern
-// wall down to the street by the Treasury, and today's things here: the two show cases before the portico, the grated pit over the great drain in the sixth room, the ropes along the way, the floodlights.
+// wall down to the street by the Treasury, and today's things here: the two show cases before the portico, the ropes along the way, the floodlights.
 import { BoxGeometry, CylinderGeometry, Mesh } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terraceGroup, toSite } from './frame.js';
@@ -31,9 +31,6 @@ function fittings(g) {
   for (const z of [63.7, 83.2]) { cs.push(new BoxGeometry(2.5, 0.5, 2.3).translate(221.7, 0.3, z)); gl.push(new BoxGeometry(2.3, 0.35, 2.1).translate(221.7, 0.72, z)); for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) st.push(new BoxGeometry(0.05, 0.4, 0.05).translate(221.7 + a * 1.18, 0.74, z + c * 1.08)); }
   const T = (geo, m, n, cast = true) => { const o = new Mesh(geo, m); o.name = n; if (cast) EAST.casts(o); EAST.hook(o); g.add(o); return o; };
   T(merge(cs), EAST.lit(taPlain(0xb6aa97, 0.85)), 'garrison-cases'); const gm = EAST.lit(taPlain(0x93aaa2, 0.15)); gm.transparent = true; gm.opacity = 0.35; gm.depthWrite = false; T(merge(gl), gm, 'garrison-case-glass', false);
-  // the pit over the drain: a kerb and a grating of flat bars
-  const [x0, x1, z0, z1] = [246.2, 249.4, 163.9, 167.4]; for (const [a, b2, c, d] of [[x0, x1, z0, z0 + 0.14], [x0, x1, z1 - 0.14, z1], [x0, x0 + 0.14, z0, z1], [x1 - 0.14, x1, z0, z1]]) st.push(new BoxGeometry(b2 - a, 0.22, d - c).translate((a + b2) / 2, 0.14, (c + d) / 2)); for (let x = x0 + 0.24; x < x1 - 0.15; x += 0.12) st.push(new BoxGeometry(0.02, 0.05, z1 - z0).translate(x, 0.2, (z0 + z1) / 2));
-  { const o = new Mesh(new BoxGeometry(x1 - x0 - 0.2, 0.02, z1 - z0 - 0.2).translate((x0 + x1) / 2, 0.09, (z0 + z1) / 2), EAST.lit(taPlain(0x0c0b0a, 1))); EAST.hook(o); g.add(o); }
   // ropes on thin posts along the eastern way and before the hall
   const run = (a, b, c, d, p = 3) => { const L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / p)); for (let i = 0; i <= n; i++) { const x = a + (c - a) * i / n, z = b + (d - b) * i / n, y = groundH(x, z); st.push(new CylinderGeometry(0.02, 0.024, 0.8, 6).translate(x, y + 0.4, z)); if (i) { const x9 = a + (c - a) * (i - 1) / n, z9 = b + (d - b) * (i - 1) / n, y9 = groundH(x9, z9), l = L / n; for (let k = 0; k < 4; k++) { const s = (t) => (y9 + (y - y9) * t) + 0.74 - 0.5 * t * (1 - t), t0 = k / 4, t1 = t0 + 0.25, dy = s(t1) - s(t0), m = Math.hypot(l / 4, dy); st.push(new CylinderGeometry(0.007, 0.007, m, 4).rotateZ(Math.PI / 2 + Math.atan2(dy, l / 4)).rotateY(-Math.atan2(z - z9, x - x9)).translate(x9 + (x - x9) * (t0 + t1) / 2, (s(t0) + s(t1)) / 2, z9 + (z - z9) * (t0 + t1) / 2)); } } } };
   run(217.6, 57, 217.6, 89.5); run(260.4, 98, 260.4, 196, 3.5);

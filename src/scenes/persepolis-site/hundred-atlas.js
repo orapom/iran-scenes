@@ -48,7 +48,7 @@ export function hallAtlas(era = 'today') {
   if (ATL[era]) return ATL[era];
   const C = era === 'complete', D = new Uint16Array(W * H * 2), tex = new DataTexture(D, W, H, RGFormat, HalfFloatType);
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
-  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['pale', 0] }) : null };
+  const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false, paint: C ? new Paint(MX, MY, { ground: ['blue', 0.84] })   /* Egyptian blue, by analysis, on the ground of one of these doorways' reliefs (Blundell 1892, pp. 556 f.): T there, the other seven after it */ : null };
   A.start = async () => {
     if (A.started) return; A.started = true; performance.mark('reliefs-hundred-start'); if (await atlasJob('hundred', [era], A)) { A.ready = true; performance.mark('reliefs-hundred-ready'); return; }
     const F = new Float32Array(W * H), G = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
@@ -88,8 +88,9 @@ function drawn(F, O) {
     const A = f - 5 * ROW - BAND; pole(x + 0.5, A - 1.95, A); pole(x + 2.79, A - 1.95, A); canopy(x + 0.42, x + 2.87, A - 1.86, 2, 0.24); }
   { const [x, f, w] = PANEL.dais, cx = x + w / 2;
     // the dais: its rails, the turned legs with the lion's foot on a fluted drum
-    // its paint is attested: the legs a bright blue, red ochre higher up (NOTES.md)
-    O?.area(x + 0.01, x + 0.53, f - 3.54, f, (u, v) => (f - v > 2.95 ? 'red' : Math.floor((f - v) / 0.225) % 3 ? 'blue' : 'yellow')).area(x + w - 0.53, x + w - 0.01, f - 3.54, f, (u, v) => (f - v > 2.95 ? 'red' : Math.floor((f - v) / 0.225) % 3 ? 'blue' : 'yellow')).area(x + 0.03, x + w - 0.03, f - 3.76, f - 3.52, () => 'red'); for (const h of [1.16, 2.36]) O?.area(x + 0.5, x + w - 0.5, f - h - 0.09, f - h, () => 'red');
+    // its paint is attested by samples of 1975: the fringe's rings blue and red, the newel blue, the bell-shaped members' ridges red and blue by turns (NOTES.md); the lion's foot and the collar yellow (A)
+    const LEG = (h) => (h > 2.95 ? 'blue' : h > 2.05 ? (Math.floor((h - 2.05) / 0.225) % 2 ? 'red' : 'blue') : h > 1.2 ? 'blue' : h > 0.62 ? 'yellow' : h > 0.05 ? (Math.floor((h - 0.05) / 0.19) % 2 ? 'blue' : 'red') : 'yellow');
+    O?.area(x + 0.01, x + 0.53, f - 3.54, f, (u, v) => LEG(f - v)).area(x + w - 0.53, x + w - 0.01, f - 3.54, f, (u, v) => LEG(f - v)).area(x + 0.03, x + w - 0.03, f - 3.76, f - 3.52, () => 'red'); for (const h of [1.16, 2.36]) O?.area(x + 0.5, x + w - 0.5, f - h - 0.09, f - h, () => 'red');
     for (const [h, t] of [[1.16, 0.09], [2.36, 0.09]]) area(x + 0.5, x + w - 0.5, f - h - t, f - h, (u, v) => 0.012 + 0.018 * Math.sqrt(Math.max(0, 1 - ((v - (f - h - t / 2)) / (t / 2)) ** 2)));
     area(x + 0.03, x + w - 0.03, f - 3.76, f - 3.52, (u, v) => 0.012 + 0.035 * Math.sqrt(Math.max(0, 1 - ((v - (f - 3.64)) / 0.12) ** 2)));
     const leg = (y) => { if (y > 2.95) return [0.19, 1]; if (y > 2.05) { const q = (y - 2.05) / 0.225, z = q - Math.floor(q); return [0.17 + 0.07 * Math.sqrt(Math.max(0, 1 - (2 * z - 1) ** 2)), 1]; } if (y > 1.2) return [0.13 + 0.09 * Math.abs(Math.cos((y - 1.2) * 3.4)), 1]; if (y > 1.06) return [0.24, 1]; if (y > 0.62) return [0.25 - 0.05 * (1.06 - y), 2]; if (y > 0.05) { const q = (y - 0.05) / 0.19, z = q - Math.floor(q); return [0.12 + 0.08 * Math.sqrt(Math.max(0, 1 - (2 * z - 1) ** 2)), 1]; } return [0.24, 1]; };

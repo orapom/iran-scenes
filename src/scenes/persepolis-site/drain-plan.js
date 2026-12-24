@@ -1,0 +1,23 @@
+// The drains under the terrace: their lines, the way down, their openings, the open channel by the Gate of All Nations and the mouth in the south-east. TERRACE FRAME, metres. From the base's own survey (2020, p. 41, fig. 3), laid on this model by four
+// halls (the greatest difference 1.6 m), checked against the 1953 report's plan (fig. 21: the same lines within 1.5 m); sizes: the same paper, pp. 42-46, the 1939 report, p. 15, the outlet's paper of 2006, pp. 68-72. NOTES.md, "The drains".
+export const DR = { w: 1.12, h: 2.0, y: -4.05, fall: 0.0147 };   // the tunnel under the garrison: breadth, height, its floor at the stair's foot, its fall (7.17 m in 488)
+// what can be walked: from under the Hundred Columns' eastern wall to the turn, and south-east along the garrison. [x, z]
+export const RUN = [[214.5, 151.6], [249.6, 152.6], [253.6, 192.4], [254.4, 203.5]];
+export const DOWN = { x0: 247.35, x1: 249.1, z: 166.0, tread: 0.36, n: 20, open: [246.9, 249.45, 161.6, 166.1] };   // twenty steps, 1.75 m broad, 36 cm deep, going down northward; open: the hole in the floor (the satellite's, 1.3 m less in the south, for a landing by the wall; the 1953 plan draws the stair 4 m further north)
+DOWN.rise = (0.1 - DR.y) / DOWN.n; DOWN.z1 = DOWN.z - DOWN.n * DOWN.tread;
+export const HOLE = [[DOWN.open[0], DOWN.open[2]], [DOWN.open[1], DOWN.open[2]], [DOWN.open[1], DOWN.open[3]], [DOWN.open[0], DOWN.open[3]]];
+// the openings: [x, z, the floor's height today, as built (null: it lies in a wall)]
+export const VENTS = [[218.4, 32.4, 0.08, 0.08], [194.0, 41.6, 0.08, null], [199.4, 59.9, 0.07, 0.07], [210.4, 131.0, 0.05, 0.04], [216.5, 149.8, 0.05, 0.04], [231.1, 152.2, 0.11, 0.15], [252.6, 190.6, 0.1, null], [259.0, 239.3, -3.03, -2.96], [260.5, 259.1, -2.59, -2.57], [260.4, 284.8, -2.66, null], [260.9, 308.1, -2.49, -2.46], [261.5, 320.7, -2.36, -2.33], [231.3, 265.2, -3.08, -3.08], [144.2, 236.7, -3.09, -3.06],
+  [112.7, 232.5, 2.61, 2.6], [105.1, 232.3, 2.61, 2.6], [51.9, 218.1, 6.54, 7.42], [40.7, 230.9, 5.07, null], [19.7, 229.1, 2.59, 2.58], [10.5, 229.2, 2.57, 2.58], [47.2, 244.0, 5.08, 5.12], [58.6, 242.9, 5.07, 5.12], [200.7, 297.9, -3.05, -3.06], [200.0, 320.0, -3.06, -3.06], [167.0, 317.3, -3.07, -3.07], [107.5, 106.3, 2.77, 2.77], [107.0, 118.5, 2.77, 2.77], [106.6, 140.8, 2.77, 2.77], [79.5, 149.7, 2.6, 2.63], [70.4, 89.8, 2.6, null], [34.5, 88.7, 2.72, null], [15.5, 111.1, 2.7, null], [80.6, 111.2, 2.82, null], [15.6, 134.0, 2.71, null]];
+// the open channel by the gate: the long branch (the satellite's line, moved with the terrace's shift; its western end after the plan), the two short ones from the gate's side and the stone basin
+export const CHANNEL = [[[19.5, 45.6], [28.5, 44.6], [38, 39.6], [45.5, 35.2], [49.7, 32.4], [60.7, 31.8], [75.7, 30.6], [88.7, 29.4], [95.7, 31.1], [100.7, 34.1]], [[47.2, 17.8], [48.2, 28.6], [49.7, 32.4]], [[60.0, 23.6], [60.7, 31.8]]];
+// the pit dug at the mouth, today (the satellite); its floor, its deeper slots; the corner of the terrace's wall that stands in it. As built the wall's outline from the 1953 plan
+export const PIT = { floor: -7.4, deep: -11.35, quads: [[[225, 365.9], [236.5, 365.7], [237.2, 373.6], [225.7, 373.8]], [[232.3, 373.4], [237.9, 373.6], [244.7, 387.2], [234.2, 391.2]], [[234.2, 391.2], [244.7, 387.2], [245.2, 397.1], [235.9, 397.2]], [[235.9, 397.2], [245.2, 397.1], [238, 410.4], [231.7, 407.9]]],
+  rim: [[225, 365.9], [236.5, 365.7], [237.7, 373.6], [244.7, 387.2], [245.2, 397.1], [238, 410.4], [231.7, 407.9], [235.9, 397.2], [234.2, 391.2], [232.3, 373.5], [225.7, 373.8]], slots: [[[240.9, 387.6], [244.3, 387.4], [243.9, 397.5], [241.3, 397.5]], [[241.3, 397.5], [243.9, 397.5], [239.4, 409.0], [236.9, 408.0]]] };
+export const MOUTH = [242.6, 387.85];
+export const CORNER = [[219.2, 354.4], [220.5, 371.7], [237.7, 369.7], [240, 387.3], [258, 385.5]];
+export const meta = {
+  id: 'persepolis-site/drain-plan', name: { fa: 'نقشهٔ آبراهه‌ها', en: 'Plan of the drains' }, kind: 'terrain', place: 'persepolis-site', made: 'code',
+  size: { w: 250, d: 390, h: 0.2 }, sources: ['places/persepolis-site/NOTES.md#the-drains'],
+};
+export async function build() { const { BoxGeometry, Mesh, MeshStandardMaterial, Group } = await import('three'), g = new Group(), m = new MeshStandardMaterial({ color: 0x35507a }); for (const L of [RUN, ...CHANNEL, CORNER]) for (let i = 1; i < L.length; i++) { const [a, b] = L[i - 1], [c, d] = L[i], o = new Mesh(new BoxGeometry(Math.hypot(c - a, d - b), 0.2, 1), m); o.position.set((a + c) / 2, 0, (b + d) / 2); o.rotation.y = -Math.atan2(d - b, c - a); g.add(o); } for (const [x, z] of VENTS) { const o = new Mesh(new BoxGeometry(1.4, 0.3, 1.4), m); o.position.set(x, 0, z); g.add(o); } return g; }

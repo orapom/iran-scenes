@@ -40,13 +40,13 @@ export function terrace(M, groundMat, complete = false) {
       const o0 = l(a, b, t0), o1 = l(a, b, t1), i0 = l(ia, ib, t0), i1 = l(ia, ib, t1);
       const y0 = topH(o0[0], o0[1]), y1 = topH(o1[0], o1[1]), yi0 = topH(i0[0], i0[1]), yi1 = topH(i1[0], i1[1]);
       const farOff = Math.hypot((o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2) > 48;
-      const lost = !complete && W && farOff && R() < 0.32, dy = lost ? 0.45 + R() * 0.75 : 0, sb = lost ? 0.5 + R() * 1.1 : 0;
+      const lost = !complete && W && farOff && R() < 0.32, dy0 = lost ? 0.45 + R() * 0.75 : 0, sb0 = lost ? 0.5 + R() * 1.1 : 0, seat = o0[0] < -7 && o0[1] > 276 && o0[1] < 301, dy = seat ? 0 : dy0, sb = seat ? 0 : sb0;   // (the horned stones' seat is whole: horned-parapet.js)
       const s0 = [o0[0] - nx * sb, o0[1] - nz * sb], s1 = [o1[0] - nx * sb, o1[1] - nz * sb];
       if (W) gw.face(o0[0], o0[1], o1[0], o1[1], -20, y0 - dy, -20, y1 - dy);
       if (kind !== 'e') {
         const topQ = (A, yA, B, yB, Bi, yBi, Ai, yAi, g) => { g.quad([A[0], yA, A[1]], [B[0], yB, B[1]], [Bi[0], yBi, Bi[1]], [Ai[0], yAi, Ai[1]]);
           if (g.nor[g.nor.length - 2] < 0) { g.pos.length -= 18; g.nor.length -= 18; g.quad([A[0], yA, A[1]], [Ai[0], yAi, Ai[1]], [Bi[0], yBi, Bi[1]], [B[0], yB, B[1]]); } };
-        if (lost) {
+        if (lost && !seat) {
           topQ(o0, y0 - dy, o1, y1 - dy, s1, y1 - dy, s0, y0 - dy, gt);                              // the ledge left
           gw.face(s0[0], s0[1], s1[0], s1[1], y0 - dy, y0, y1 - dy, y1);                             // the course behind it
         }

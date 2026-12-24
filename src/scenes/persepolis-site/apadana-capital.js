@@ -19,8 +19,8 @@ export const SADDLE = 1.04;
 
 const loft=(ax,st,o={})=>({t:'loft',ax,st,k:.04,rf:.8,...o});
 // one forepart looking along +x; the other is its mirror (flipX)
-const fb=(s,f,b,h)=>[s,(f+b)/2,0,(f-b)/2,h];
-function flipX(P){ return P.map(p=>{ const q={...p}, f=v=>[-v[0],v[1],v[2]];
+export const fb=(s,f,b,h)=>[s,(f+b)/2,0,(f-b)/2,h];
+export function flipX(P){ return P.map(p=>{ const q={...p}, f=v=>[-v[0],v[1],v[2]];
   for(const k of p.t==='lat'?[]:['a','b','c','n']) if(q[k]) q[k]=f(q[k]);
   if(q.t==='loft') q.st = q.ax ? q.st.map(v=>[v[0],-v[1],v[2],v[3],v[4]]) : q.st.map(v=>[-v[0],...v.slice(1)]).reverse();
   if(q.t==='lat') q.p=q.p.map((v,i)=>i%3===0?-v:v);
@@ -28,7 +28,7 @@ function flipX(P){ return P.map(p=>{ const q={...p}, f=v=>[-v[0],v[1],v[2]];
   return q; }); }
 
 // the trunk, the breast, the folded legs (the same for both beasts), and the neck by its stations
-function forepart(P,neck,lion){
+export function forepart(P,neck,lion){
   const bt=(x,b,t,h)=>[x,(b+t)/2,0,(t-b)/2,h];
   P.push(loft(0,[bt(-.05,.02,.98,.56),bt(.4,.02,1.02,.57),bt(.75,.05,1.16,.575),bt(1.05,.12,1.2,.53),bt(1.24,.26,1.08,.42)],{k:.08,rf:.62,re:.06}));
   P.push(loft(1,neck,{k:.1,rf:.8,re:.04}));
@@ -51,7 +51,7 @@ function forepart(P,neck,lion){
   }
 }
 // the locks' panel on the breast, the collar, the mane down the neck's sides
-function dress(P,neckY,maneRows){
+export function dress(P,neckY,maneRows){
   const on=skin(P), pn=[];
   for(let j=0;j<11;j++) for(let i=0;i<9;i++) pn.push(...on(.6,.34+.068*j,(i-4)*.068,1,0));
   P.push({t:'lat',kind:1,n:[9,11],p:pn,k:0});
@@ -63,7 +63,7 @@ function dress(P,neckY,maneRows){
 }
 
 let BULL2=null, GRIF2=null;
-const block=()=>[loft(0,[[-.75,.17,0,.17,.56],[.75,.17,0,.17,.56]],{k:.05,rf:.12,re:.02}), box([0,.62,0],[.44,.42,.56],.03,.04)];
+export const block=()=>[loft(0,[[-.75,.17,0,.17,.56],[.75,.17,0,.17,.56]],{k:.05,rf:.12,re:.02}), box([0,.62,0],[.44,.42,.56],.03,.04)];
 export function bullUnit(){
   if(BULL2) return BULL2;
   const H=[], neck=[fb(.95,1.2,.44,.45),fb(1.15,1.17,.45,.41),fb(1.35,1.12,.5,.35),fb(1.55,1.12,.58,.31),fb(1.75,1.16,.68,.28),fb(1.92,1.12,.8,.2)];

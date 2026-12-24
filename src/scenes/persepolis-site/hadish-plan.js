@@ -97,7 +97,8 @@ export const PH = {
   courtW: { r: [-61.2, -59.1, -61, -22.4], ax: 'v', o: [[-42.4, 1.95]] },
 };
 // ---------------------------------------------------------------- palace G: the platform's south front, 30.38 m, two flights each side
-export const PG = { y: yF + 2.0, f0: -15.6, f1: 14.78, v: HD.gS, back: 1.0 };
+// the floor 2.3 m over the court: 0.3 m to the lower rim of the front's lowest rosettes, 17 risers of 11.76 cm from there (Yazdani 2012, pp. 169-171)
+export const PG = { y: yF + 2.3, base: 0.3, end: 2.69, R: 2 / 17, f0: -15.6, f1: 14.78, v: HD.gS, back: 1.0 };
 // ---------------------------------------------------------------- palace D: the western enclosure, the sill, the partition's line, two bases, the L-shaped pedestal; the restored footings of its substructure
 export const PD = {
   sill: [50.7, 54.4, -12.3, -11.7], line: [29.9, 49.4, -12.1, -11.5], bases: [[35.2, 1.35], [35.05, -2.25]], ped: [34.4, 35.7, -26.7, -22.5],

@@ -3,11 +3,12 @@
 // two upper flights of 48 steps come back to the top landing; 6.90 m wide, risers 0.1055 m, treads 0.38 m. Every
 // step is modelled with its worn, rounded nosing (most worn in the walking line); the lower flights run along the
 // outer band under their parapet with its restored stepped merlons, the upper flights in the inner band, their
-// parapet over the drop mostly broken down. Today: timber covers on the treads, a timber deck on the bottom landing,
-// steel posts and a rope up each flight, a steel rail along the top of the niche, merlon fragments by the wall.
+// parapet over the drop mostly broken down. Today: timber planks on the treads, posts and a rope up each flight; the timber
+// decks, panes and cases of the landings are in stair-today.js.
 // Near: every step; far (LOD): each flight as one ramp. Terrace frame, returned in the site frame.
 import { Mesh, InstancedMesh, LOD, Group, Object3D, BoxGeometry, CanvasTexture, SRGBColorSpace, RepeatWrapping, CylinderGeometry, Vector3 } from 'three';
 import { parapetRun } from './complete-parapet.js';
+import { stairToday } from './stair-today.js';
 import { GB, merlon, withTop } from './geo.js';
 import { ST, terraceGroup } from './frame.js';
 import { litMaterial } from './stone.js';
@@ -103,13 +104,13 @@ export function greatStairway(M, complete = false) {
     for (let z = ST.zBot; z < ST.zEnd - (complete ? 0.4 : 1e-6); z += PAR) units.push([z, complete && z + PAR + 0.4 > ST.zEnd ? ST.zEnd : Math.min(ST.zEnd, z + PAR)]);
     let prevTop = null;
     units.forEach(([a, b], i) => {
-      // the outer parapet: restored with whole blocks and merlons at its foot (the first dozen blocks); above that its
+      // the outer parapet: restored with whole blocks and merlons at its foot (the first four blocks, eight merlons); above that its
       // top is the broken stepped line the photos from the plaza show, a block here and there worn lower
       const mid = (a + b) / 2, base = mid >= ST.zLand ? ST.yMid : yLow(Math.min(mid + PAR / 2, ST.zLand));
       // the parapet body stands only ~0.3 m over the nosings at each block's lower end where its merlons are restored (cm-dblstair: the steps
       // show between the merlons; from the plaza, lv-1, the step edges read as fine light lines over it), its
       // unrestored upper reaches a broken stepped line 0.5-0.9 m high
-      const top = complete ? yLow(b) + 0.3 : i < 10 ? yLow(Math.min(a + 0.2, ST.zLand)) + 0.3 : base + 0.5 + 0.4 * R();   // a level top per block: the upper steps of each block rise over it
+      const top = complete ? yLow(b) + 0.3 : i < 4 ? yLow(Math.min(a + 0.2, ST.zLand)) + 0.3 : base + 0.5 + 0.4 * R();   // a level top per block: the upper steps of each block rise over it
       const za = sg * a, zb = sg * b, lo = Math.min(za, zb), hi = Math.max(za, zb);
       gw.stripX(ST.xOut, -1, [lo, hi], [-20, -20], [top, top]);                                   // outer face
       gw.stripX(ST.xLow0, 1, [lo, hi], [yLow(a) - 0.3, yLow(Math.min(b, ST.zLand)) - 0.3], [top, top]); // face toward the steps
@@ -121,8 +122,8 @@ export function greatStairway(M, complete = false) {
       // its merlon (restored along the lower flights; a few lost, a few broken)
       const q = R();
       if (complete) crown(ST.xOut, top, lo, hi);
-      else if (i < 10) for (const f of [0.25, 0.75]) { const q2 = R(); if (q2 > 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * (a + (b - a) * f), 0.82, 1.05, 0.52, q2 < 0.16 ? 2 : 4); }
-      else if (i >= 10 && q < 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * mid, 0.62, 0.86, 0.44, 1 + Math.floor(R() * 2));   // a lone stump
+      else if (i < 4) for (const f of [0.25, 0.75]) { const q2 = R(); if (q2 > 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * (a + (b - a) * f), 0.82, 1.05, 0.52, q2 < 0.16 ? 2 : 4); }
+      else if (i >= 4 && q < 0.1) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * mid, 0.62, 0.86, 0.44, 1 + Math.floor(R() * 2));   // a lone stump
     });
     // the bottom landing's open front: the outer face below the landing
     // the inner wall between the bands (its west face looks onto the lower flights and the bottom landing), with the
@@ -183,24 +184,15 @@ export function greatStairway(M, complete = false) {
     return site;
   }
 
-  // ------------------------------------------------------------------ the restored merlon row on the plaza at the stair's foot
-  // (a low plinth with a dozen whole merlons, set out in front of the bottom landing; plaza photos show it)
-  { const g = new GB(), x = ST.xOut - 2.2, z0 = -5.4, n = 12, y0 = ST.yPlain;
-    g.box(x - 0.3, x + 0.3, y0 - 0.05, y0 + 0.32, z0 - 0.4, -z0 + 0.4, 'ny');
-    for (let k = 0; k < n; k++) merlon(g, x, y0 + 0.32, z0 + k * (-2 * z0) / (n - 1), 0.7, 0.98, 0.46, R() < 0.12 ? 3 : 4);
-    near.add(shadowy(new Mesh(g.build(), M.wall))); }
-  // ------------------------------------------------------------------ the merlon fragments by the wall on the bottom landing
-  { const g = new GB(); for (const z of [-5.2, -3.9, -2.4, 2.1, 3.6, 5.0]) merlon(g, -0.55, ST.yBottom, z + (R() - 0.5) * 0.3, 0.62, 0.86, 0.44, 2 + Math.floor(R() * 3)); near.add(shadowy(new Mesh(g.build(), M.wall))); }
-
   // ------------------------------------------------------------------ today's timber covers, deck, posts and rope, rail
   {
     const wt = woodTex(), mw = litMaterial({ map: wt, roughness: 0.85, metalness: 0 });
     const covers = [];
-    for (const F of FLIGHTS) if (F.low) for (let k = 0; k < F.n - 1; k++) {   // timber on the lower flights only (the upper flights are bare stone in the photos)
+    for (const F of FLIGHTS) for (let k = 0; k < F.n - 1; k++) {   // timber on all four flights: planks on bearers, the dark step showing under each (the base's pictures from the air; renewed 2024)
       const zr = F.z0 + F.dz * k * TR, yh = F.y0 + (k + 1) * RI;
-      covers.push([F.x0 + W / 2, yh + 0.016, zr + F.dz * (TR / 2 - 0.005)]);
+      covers.push([F.x0 + W / 2 + (F.low ? 0.18 : -0.05), yh + 0.05, zr + F.dz * (TR / 2 - 0.02)]);
     }
-    const im = new InstancedMesh(new BoxGeometry(W - 0.9, 0.032, TR - 0.01), mw, covers.length), o = new Object3D();
+    const im = new InstancedMesh(new BoxGeometry(W - 1.0, 0.042, TR - 0.05), mw, covers.length), o = new Object3D();
     covers.forEach((p, i) => { o.position.set(...p); o.rotation.set(0, (R() - 0.5) * 0.004, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
     near.add(shadowy(im));
     const dt = wt.clone(); dt.needsUpdate = true; dt.wrapS = dt.wrapT = RepeatWrapping; dt.repeat.set(1, 36); dt.rotation = Math.PI / 2;
@@ -218,16 +210,8 @@ export function greatStairway(M, complete = false) {
       for (let k = 2; k < F.n - 1; k += 9) { const zr = F.z0 + F.dz * (k * TR + TR / 2), y = F.y0 + (k + 1) * RI + 0.032; post(x, y, zr); tops2.push([x, y + 0.92, zr]); }
       for (let i = 0; i < tops2.length - 1; i++) { const a = tops2[i], b = tops2[i + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.12, (a[2] + b[2]) / 2]; bar(a, m, 0.016); bar(m, b, 0.016); }
     }
-    const rail = (pts) => { // posts every ~2 m and two rails
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [a, b] = [pts[i], pts[i + 1]], L = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(L / 2));
-        for (let k = 0; k <= n; k++) { const t = k / n, x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t, y = a[1] + (b[1] - a[1]) * t; if (k < n || i === pts.length - 2) post(x, y, z, 1.0); }
-        bar([a[0], a[1] + 1.0, a[2]], [b[0], b[1] + 1.0, b[2]], 0.04); bar([a[0], a[1] + 0.5, a[2]], [b[0], b[1] + 0.5, b[2]], 0.03);
-      }
-    };
-    rail([[0.15, 0, -ST.zTop + 0.2], [0.15, 0, ST.zTop - 0.2]]);
-    for (const sg of [-1, 1]) rail([[ST.xUp1 + 0.25, 0, sg * (ST.zTop + 0.3)], [ST.xUp1 + 0.25, 0, sg * (ST.zEnd + 0.25)], [ST.xOut, 0, sg * (ST.zEnd + 0.25)]]);
-    const steel = litMaterial({ color: 0x3b3d3e, roughness: 0.45, metalness: 0.6 });
+    stairToday(site, near, shadowy);   // decks, glass, cases (stair-today.js)
+    const steel = litMaterial({ color: 0x9da19f, roughness: 0.42, metalness: 0.5 });
     site.add(shadowy(new Mesh(gs.build(), steel)));
   }
 

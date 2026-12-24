@@ -243,7 +243,9 @@ export function gate(M, complete = false) {
     let parts = columnParts(complete ? 'full' : c.top, c.id.charCodeAt(0) + c.id.charCodeAt(1));
     parts = parts.map((g) => (g.index ? g.toNonIndexed() : g));
     const geo = mergeGeometries(parts);
-    const m = shadowy(new Mesh(geo, mCol)); m.position.set(c.x, 0, c.z); m.rotation.y = complete ? 0 : R() * 0.3; site.add(m);
+    // the one put together again from 1965 on is told from the others by its bluish stone (the base's older site)
+    const blue = !complete && c.id === 'SE' ? gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86], fresh }) : null; if (blue) blue.color.setRGB(0.86, 0.95, 1.07);
+    const m = shadowy(new Mesh(geo, blue || mCol)); m.position.set(c.x, 0, c.z); m.rotation.y = complete ? 0 : R() * 0.3; site.add(m);
   }
   // a fallen drum lying by the NE base
   if (!complete) { const d = new CylinderGeometry(0.62, 0.62, 1.55, 48, 1); d.rotateZ(Math.PI / 2); d.rotateY(0.4); d.translate(46.2, 0.6, -7.6);

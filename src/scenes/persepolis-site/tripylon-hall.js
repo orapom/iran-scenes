@@ -1,6 +1,6 @@
 // The Tripylon as built (part 7; complete state only). The plan of the walls, doors and rooms is the report's; the heights are this model's choice (PLAN.md, "Part 7"):
 //  - thick mud-brick walls, plastered pale, round the high square hall; two porticoes between towers; corridors, guardrooms and storerooms under a lower roof;
-//  - cedar beams on the bulls' saddles, joists, planks, earth roofs behind stepped merlons;
+//  - cedar beams on the man-bulls' saddles, two high, so that the crowned heads stand clear of the joists, joists, planks, earth roofs behind stepped merlons;
 //  - the inner courtyard with its two porches, the vestibule to the south, the western rooms on wooden columns.
 import { Mesh, CylinderGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -20,7 +20,7 @@ export function tripylonHall(era = 'today') {
   WALLS.forEach((w, i) => { const f = w.f && BYID.get(w.f), base = w.fl - yF, cut = [], o = []; if (f) cut.push([f.c - halfW + 0.01, f.c + halfW - 0.01, -0.3, fullTop - base - 0.01]); for (const [c, x, h] of w.o || []) (h || x > 1.9 ? cut.push([c - x / 2, c + x / 2, -0.3, h || 3.6]) : o.push([c, x])); mudWall(wall, { ...w, f: null, o }, { h: w.H - base, y0: w.fl, low: false, cut, seed: i }); });
   // the walls of the corridors stand on rooms of two levels: close their feet down to the lower one
   // ---------------------------------------------------------------- the ceilings
-  ceiling(wood, wall, [-7.75, 7.75, -7.8, 7.8], yF, B, RT, [-TP.cv, TP.cv]); ceiling(wood, wall, [-7.95, 7.95, -17.3, -10.45], yF, B, RT, [-15.5]); ceiling(wood, wall, [-7.8, 7.8, 10.45, 17.6], yF, B, RT - 0.6 - 1.0 + 1.0, [15.8]);
+  ceiling(wood, wall, [-7.75, 7.75, -7.8, 7.8], yF, B, RT, [-TP.cv, TP.cv], { bh: 0.98 }); ceiling(wood, wall, [-7.95, 7.95, -17.3, -10.45], yF, B, RT, [-15.5], { bh: 0.98 }); ceiling(wood, wall, [-7.8, 7.8, 10.45, 17.6], yF, B, RT - 0.6 - 1.0 + 1.0, [15.8], { bh: 0.98 });
   const low = (u0, u1, v0, v1, rows = [], y = 0) => ceiling(wood, wall, [u0, u1, v0, v1], yF, LO - 1.3 + y, LO + y, rows, { bw: 0.17, js: 0.5 });
   for (const s of [-1, 1]) { const u = (a, b) => (s > 0 ? [a, b] : [-b, -a]); low(...u(10.3, 14.4), -14.85, -11.5, [], 4); low(...u(10.3, 14.4), -10.5, 9.4, [], 4); low(...u(10.45, 14.4), 10.4, 16.6, [], 4); }
   low(-33.0, 15.0, 29.4, 32.25); low(-27.7, -16.95, 18.1, 27.7, [20.9, 24.6]); low(-27.7, -16.95, 13.45, 16.65); low(-27.7, -16.9, 5.0, 11.9, [8.45]); merlons(wall, 14.2, 16.94, (t, yy, z) => [t, yy, 17.9 - z], Y(TP.mid), 0.45, 1.1, 1.0); merlons(wall, -16.94, -10.6, (t, yy, z) => [t, yy, 17.9 - z], Y(TP.mid), 0.45, 1.1, 1.0); merlons(wall, 10.6, 14.2, (t, yy, z) => [t, yy, 17.9 - z], Y(TP.mid), 0.45, 1.1, 1.0); low(-23.8, -16.9, -3.45, 3.85); low(-27.7, -24.9, -3.45, 3.85); low(-26.4, -16.9, -11.65, -4.6, [-8.1]); low(-42.1, -27.5, -11.65, -4.6, [-8.1]); low(-45.1, -42.9, -11.65, -4.6); low(-31.6, -29.2, -3.45, 32.0);

@@ -1,4 +1,5 @@
-// The columns of the Hall of a Hundred Columns and its portico (part 5). As built: a hundred and sixteen alike, with the double bulls on top.
+// The columns of the Hall of a Hundred Columns and its portico (part 5). As built: a hundred and sixteen shafts alike; on the hall's hundred the double
+// bulls, on the portico's sixteen double man-bulls (both excavation reports, by shattered fragments: manbull-capital.js).
 // Today (the plan of the remains, the satellite, photographs): every base in its place, whole, chipped or broken down, a stump of the shaft on about one
 // in four, one column of the portico set up again whole; between them the fallen drums, bases and blocks gathered in rows.
 // Each kind is drawn instanced in three levels; once a frame each stone goes to the level its distance asks for.
@@ -10,6 +11,7 @@ import { SB, rnd } from './tachara-geo.js';
 import { HALL } from './hundred-stone.js';
 import { sculpt } from './gate-sculpt.js';
 import { bullUnit, UNIT_BOUNDS } from './apadana-capital.js';
+import { manBullUnit, MAN_BOUNDS } from './manbull-capital.js';
 
 // instanced levels: kinds [{ geos: [near, mid, far], dist: [d0, d1], places: [[u, y, v, turn, scale]] }]
 class Levels {
@@ -22,16 +24,18 @@ class Levels {
 }
 const LOW = new Set(['9,0', '8,0', '9,1', '5,1', '9,2', '4,2', '8,3', '4,3', '2,3', '1,3', '0,3', '9,4', '8,4', '7,4', '6,4', '3,4', '1,4', '9,5', '5,5', '2,5', '2,7', '9,8', '6,8', '5,8', '0,8', '6,9']);   // "column,row" lost to their beds in the 1930s plan
 // as built: the capitals' leaves and scrolls and the beasts painted (column-paint.js)
-const painted = (m) => columnPaint(m, { cx: HC.cx, cz: HC.cz, y: yF, centre: `if (q.y > -37.0) { ${gridAt(G, 0.5, G, 0.5)} } else { ${gridAt(G, 0.5, G, 0)} cc.y = q.y < ${(-HC.nw - 1.5 * G).toFixed(3)} ? ${(-HC.nw - 2 * G).toFixed(3)} : ${(-HC.nw - G).toFixed(3)}; }`, bands: capitalBands({ ...COL, unit: 0.9 }), tag: 'hh' });
+const painted = (m, unit = 0.9, tag = 'hh') => columnPaint(m, { cx: HC.cx, cz: HC.cz, y: yF, centre: `if (q.y > -37.0) { ${gridAt(G, 0.5, G, 0.5)} } else { ${gridAt(G, 0.5, G, 0)} cc.y = q.y < ${(-HC.nw - 1.5 * G).toFixed(3)} ? ${(-HC.nw - 2 * G).toFixed(3)} : ${(-HC.nw - G).toFixed(3)}; }`, bands: capitalBands({ ...COL, unit }), tag });
 export function hundredColumns(era = 'today') {
   const C = era === 'complete', { site, g } = hallGroup('hundred-columns'), L = new Levels(g), mat = C ? painted(HALL.stone({ fresh: C, seed: 4.1 })) : HALL.stone({ fresh: C, seed: 4.1, tint: [1.02, 0.99, 0.945] }), ghost = new SB(), solid = [];
   const shade = (u, v, r, h) => { for (const [a, b] of [[r, r * 0.7], [r * 0.7, r]]) ghost.box(u - a * 0.92, u + a * 0.92, yF, yF + h - 0.14, v - b * 0.92, v + b * 0.92, { skip: '-y' }); };
   if (C) {
     const P = COLS.map(([u, v]) => [u, yF - 0.02, v, 0]); L.add(['near', 'mid', 'far'].map((l) => columnGeo(l, { whole: true })), mat, P, [11, 42], 'hundred-col');
     for (const [u, v] of COLS) { shade(u, v, 0.74, 1.0); shade(u, v, 0.46, COL.head); shade(u, v, 0.55, COL.foot); solid.push([u, v, 0.8, 2.6]); ghost.box(u - 1.1, u + 1.1, yF + COL.foot, yF + COL.foot + 1.0, v - 0.33, v + 0.33); }
-    const U = COLS.map(([u, v]) => [u, yF - 0.02 + COL.foot, v, 0, COL.unit]), k = L.add([], mat, U, [14, 45], 'hundred-bulls'), job = (cell) => sculpt({ prims: bullUnit(), cell, bounds: UNIT_BOUNDS, noise: 0 });
-    const put = (i, geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let q = 0; q < n; q++) s[q * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); L.set(k, i, geo, mat, 'hundred-bulls'); };
-    site.userData.ready = job(0.13).then((q) => { put(2, q); return job(0.07); }).then((q) => { put(1, q); return job(0.04); }).then((q) => put(0, q));
+    // the beasts: the hall's bulls, the portico's man-bulls, each in three finenesses, the coarse one first
+    const at = (w) => COLS.filter((c) => (c[2] === 'portico') === w).map(([u, v]) => [u, yF - 0.02 + COL.foot, v, 0, COL.unit]);
+    const man = painted(HALL.stone({ fresh: C, seed: 4.1 }), 0.33, 'hm');   // the man-bulls: blue bodies up to the beard's foot, the heads left bare
+    const kind = (P, name, prims, bounds, cells, mt = mat) => { const k = L.add([], mt, P, [14, 45], name); let q = Promise.resolve(); cells.forEach((cell, i) => { q = q.then(() => sculpt({ prims, cell, bounds, noise: 0 })).then((geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let j = 0; j < n; j++) s[j * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); L.set(k, 2 - i, geo, mt, name); }); }); return q; };
+    site.userData.ready = Promise.all([kind(at(false), 'hundred-bulls', bullUnit(), UNIT_BOUNDS, [0.13, 0.07, 0.04]), kind(at(true), 'hundred-manbulls', manBullUnit(), MAN_BOUNDS, [0.12, 0.06, 0.03], man)]);
   } else {
     const r = rnd(6.1), kinds = {}, push = (k, p) => (kinds[k] ||= []).push(p);
     for (const [u, v, w, i, j] of COLS) {

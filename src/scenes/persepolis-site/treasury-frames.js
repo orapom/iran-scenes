@@ -10,6 +10,9 @@ import { TreasuryPanel, treasuryAtlas, PANEL } from './treasury-atlas.js';
 import { stone, casts, hook, nearTo } from './treasury-stone.js';
 
 function frame(b, f, o) { const k = f.k, own = TK[k]; TK[k] = KIND[k]; try { return stoneFrame(b, f, yT, o); } finally { if (own) TK[k] = own; else delete TK[k]; } }
+// As built this one wing's stone frames carry a thin whitish wash over the dark stone, brushed on: under today's dust a layer of bone white, probably with lime, was found on a jamb of this very wing and on the Unfinished Gate's capital
+// (Report 2017, pp. 110-117: M, two samples; why, and whether everywhere: open). So it is shown here alone (P). How dense it was is ours.
+const washed = (m, C) => { if (!C) return m; const prev = m.onBeforeCompile, ck = m.customProgramCacheKey; m.onBeforeCompile = (sh, r) => { prev(sh, r); const a = 'diffuseColor.rgb *= c;', s = sh.fragmentShader; if (!s.includes(a)) throw new Error('treasury-frames: the shared stone has changed its shape'); sh.fragmentShader = s.replace(a, '{ vec2 q9 = abs(vWn.y) > 0.7 ? vWp.xz : vec2(vWp.x + vWp.z, vWp.y); vec4 w1 = texture2D(nTex, q9 * vec2(0.9, 0.35)), w2 = texture2D(nTex, q9 * vec2(3.1, 1.1) + 0.4); float wk = clamp(0.66 + (w1.r - 0.5) * 0.5 + (w2.g - 0.5) * 0.45, 0.0, 0.9); c = mix(c, vec3(0.62, 0.585, 0.52) / max(diffuse, vec3(0.05)), wk); rough = mix(rough, 0.92, wk); }\n' + a); }; m.customProgramCacheKey = () => ck.call(m) + '-wash'; return m; };
 export function treasuryFrames(era = 'today') {
   const C = era === 'complete', { site, g } = treasuryGroup('treasury-frames'), atlas = treasuryAtlas(era), near = new SB(), far = new SB(), rn = new TreasuryPanel(), rf = new TreasuryPanel();
   for (const f of FRAMES) {
@@ -18,7 +21,7 @@ export function treasuryFrames(era = 'today') {
     for (const k of [-1, 1]) { const o = { O: [k * w0, yT + base, -f.face * pw / 2], T: [0, 0, f.face], N: [-k, 0, 0], lo: 0, hi, id: 0.3 + 0.05 * k }; rn.at(m).add(f.rel, { ...o, step: 0.035 }); rf.at(m).add(f.rel, { ...o, step: 3 }); for (const b of [near, far]) if (top - base > ph) b.at(m).q([k * w0, yT + base + ph, -D], [k * w0, yT + top, -D], [k * w0, yT + top, D], [k * w0, yT + base + ph, D], [-k, 0, 0], 0.3, 0); }
   }
   const id = (s, y, d) => [s, y, d]; for (const b of [near, far]) { b.at(id); antae(b, C, b === far); }
-  const tint = [1.0, 0.93, 0.84], mS = stone({ fresh: C, seed: 1.9, tint }), mR = stone({ fresh: C, seed: 1.9, relief: atlas, tint }), lod = new LOD(), A = new Group(), B = new Group(), c = [152, yT, 260];
+  const tint = [1.0, 0.93, 0.84], mS = washed(stone({ fresh: C, seed: 1.9, tint }), C), mR = washed(stone({ fresh: C, seed: 1.9, relief: atlas, tint }), C), lod = new LOD(), A = new Group(), B = new Group(), c = [152, yT, 260];
   const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR); A.add(n1, n2); B.add(f1, f2); for (const o of [A, B]) o.position.set(-c[0], -c[1], -c[2]); lod.position.set(...c); lod.addLevel(A, 0); lod.addLevel(B, 48); g.add(lod);
   casts(A); n2.castShadow = false; for (const o of [n1, n2, f1, f2]) { o.userData.noCollide = true; hook(o, (r, s, cam) => { if (nearTo(cam, c[0], c[2], 45)) atlas.start(); }); }
   { const q = new Mesh(f1.geometry, new MeshBasicMaterial({ visible: false })); q.name = 'treasury-frames-solid'; g.add(q); }   // the walk's own copy, whatever level is drawn

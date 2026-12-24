@@ -5,6 +5,64 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-24: Treasury and museum room by room, small things (step 7)
+- **Treasury as built:** every find in the room the 1957 report names: the bronze pedestal of three lions, the seated marble woman, stacks of arrows, coats of scales, pulleys and digging irons, sealed bundles, weights, the mud-brick bench. Clay jars out: six pots were found in the whole house.
+- **Museum today:** blue show walls with lit cases along both side corridors, the southern corridor with its boards, red floors, openings for the visitors' round; more pieces.
+- **Small things:** the Gate's column of 1965 bluish; the wire fence on the mountain; the harem's blue wall pegs as built.
+- **New files:** `treasury-goods.js`, `treasury-statues.js`, `museum-show.js`, `museum-small-finds.js`, `harem-pegs.js`, `mountain-fence.js`.
+- **Left:** NOTES.md, "Small things of today", last paragraph.
+- **Reviewed by** an independent reviewer (Opus 5.6, built none of it; Codex: unavailable), steps 1 to 7 together, beside the live build and the keeper's own photographs: 26 spots of today and 26 as built by day, seven each by night, in the morning and at phone width, both opening views on desktop and phone; the drains and the sunk court walked with the keys in both states; the state switch (5 of 5), no console errors. Equal or better everywhere. The horned parapet, glass house, museum corridors, seats and the pit at the drains' mouth agree well with their photographs.
+  Three flights each in turn on a busy machine (load 13 to 35), live, then new: longest stop today 125-292, then 138-333 ms, as built 83-340, then 119-260 ms; stops over 100 ms 1-18, then 1-12, and 0-17, then 1-16: no difference beyond the noise. Opening view in turn in one browser, least of twelve: today 11.8, then 12.1 ms, as built 11.9, then 12.3 ms; a second round under heavier load says nothing (24.9, then 31.9; 15.5, then 12.9): measure again on a quiet machine.
+- **Mended by the reviewer:** as built the hill south-east of the southern houses was cut off as a long straight cliff (the ground lowered before the drains' mouth had no southern limit); the wire of the mountain's fence shone white at night; sky showed between roof and parapet over the open porticoes of the southern houses; `about.js` still said that only one grated pit of the drains is shown.
+- **Seen and left:** the tunnel's walls are blurred when one stands close, without the pick marks of the photograph; the fruit trees near by are thin and bare like brooms; the show walls' boards carry no pictures; the man-bulls' two-tone paint ends in a hard level line. The pale wash on the harem's main wing is a trial the owner has yet to judge.
+
+## 2026-12-24: beasts and man-bulls (step 6)
+- **New, both states:** the sunk court of the southern plain with its stepped parapet and four stairs, dug in 1934 and still to be seen; as built with two ibexes and two lying leopards.
+- **As built:** double man-bulls on the sixteen columns of the Hundred Columns' portico and on the Tripylon's eight great columns (both reports agree); two ibexes in the Apadana's north-eastern tower.
+- **Wrong before:** the Tripylon's and the Hadish's capital beasts stood along their beams, which ran through their necks; they now look north and south.
+- **New files:** `south-court.js`, `manbull-capital.js`.
+- **Left:** the rooms east and the building south of the court (fig. 14).
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
+## 2026-12-24: colour and finish after the samples (step 5)
+- **As built:** the grounds of the Hundred Columns' doorway reliefs blue; its throne legs in the order of the samples of 1975; the niches of its southern wall red; the glazed bricks redrawn after the ones found here, not after Susa; green and blue leaves over the southern tomb's doorway; a pale wash over the stone of the harem's main wing, and there alone, as a trial.
+- **Today:** the two tones of the Hundred Columns' stone, free since antiquity or buried until 1930; the two panels of glazed bricks on the museum's wall.
+- **Grade lowered:** the blue ground of the Apadana's and Tachara's stairs, from attested to likely, until the book behind it is read.
+- **Checked, already right:** the Treasury's greyish-green outer walls, slots and niches; its court's pale floor; the wings' rows of colour.
+- **Left:** the plants with palmettes of the glazed bricks; servants' black hair and rosettes at the Tachara (black already, rosettes only on robes); two tones on other palaces.
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
+## 2026-12-24: the drains (step 4)
+- **New, both states:** the way down of twenty steps in the garrison and ninety metres of tunnel to walk in, with today's lamps; about thirty openings with their slabs; the open channel by the Gate of All Nations; the drains' mouth in the south-east.
+- **Wrong before:** the "old stone walls" in the south-eastern yard are the rim of the pit dug at the mouth; the grated pit in the garrison is the way down; as built, the terrace's jutting south-eastern corner was missing and the ground there lay 7 m too high.
+- **New files:** `drain-plan.js`, `drain-walk.js`, `drain-stone.js`, `drain-openings.js`, `drain-mouth.js`, `pierce.js` (cuts openings into floors that are already there).
+- **Left:** the rest of the net; the second outlet, the Treasury's own (found 2014); as built the tunnel is dry.
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
+## 2026-12-24: Palace G's stairs, Building A, the great hall on the plain (step 3)
+- **Palace G as built:** the southern stair after the blocks lying there (five steps, level, one step, landing, ten steps), the front's ends sloping with it, servants on the wings; the floor 2.3 m over the court (was 2.0). New: the small north-western stair with its two bulls and two rooms; its five steps today.
+- **Building A:** two columned porticoes in place of "courts of white pebbles", black bases, green walls, the row of half-columns on the eastern street; today its foundations and bases, weeds on the unmended walls.
+- **Great hall on the plain:** sixteen stone columns, 13.4 m high, in place of eight wooden ones of 7.4 m; today its slabs and broken bells where the satellite shows them.
+- **New files:** `hadish-g-stair.js`, `beast-statues.js`, `south-portico.js`, `south-great-hall.js`.
+- **Left:** the stone pool and buildings B, D, E, F and G of the southern quarter are not built; the stepped terraces between the buildings neither.
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
+## 2026-12-24: the plain as built: gardens, ditches, houses (step 2)
+- **Wrong before:** bare steppe at the terrace's foot. Four papers on the surveys and trenches of 2003-14 show gardens there: NOTES.md, "The plain as built".
+- **New, complete state:** a net of ditches and canals with water, about 6,000 trees on their plots, the open way to the stair between cypresses, the gardens' mud wall, about 110 courtyard houses in thirteen groups, the great building in the north-west, canals and a wet hollow south of the terrace. New files: `plain-plan.js`, `plain-soil.js`, `plain-ditches.js`, `garden-trees.js`, `plain-houses.js`.
+- **The opening view of the complete state changes:** beds and winter grass before the stair instead of bare earth; nothing taller than a hand stands in the view.
+- **A guess, said so on the page and the map:** every plant, every single ditch, the houses' shapes.
+- **Left:** one can fly over the plain but not walk on it as built; houses and trees throw simple flat shadows; the ground in the south-east still lies as high as today's yard.
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
+## 2026-12-24: what the official sources show of today (step 1)
+- **Read for the first time:** the keeper's own site, its newsletters, papers and round pictures (SOURCES.md, "Official sources"; what was taken: NOTES.md, "From the official sources").
+- **Wrong before, mended:** the "modern roof with nothing under it" by the Army Road is the stand of seats for the evening show; the row of merlons on the plaza before the stair does not exist, and the parapets' merlons stand again only at the foot of the lower flights.
+- **New today:** the horned parapet on the south-western corner; the glass house and its screens at the stair's foot; planks on all four flights, boards on the landings, panes round the niche; the Army Road's timber walk with its branch, drums and blocks; the bank of old spoil at the southern wall.
+- **The complete state is unchanged.**
+- **Left:** who built the horned parapet and when (the paper of 1969 is closed to us); the trench dug at the southern wall in 2017-20 is not shown.
+- **Reviewed by:** see step 7 (all seven steps were looked at together).
+
 ## 2026-12-24: flight without stops
 - **Causes, by profile:** shaders waited for at their first drawing (60 of 250 in one flight, 0.1 to 0.7 s each); the palaces' relief pictures drawn on the page (2 to 8 s of work in blocks of up to 0.6 s); textures of 33 MB and shapes of 15 to 30 MB sent at once.
 - **Now:** README.md, "No stops". New: `ahead.js`, `stand-in.js`, `atlas-job.js`, `atlas-worker.js`, `atlas-near.js`.

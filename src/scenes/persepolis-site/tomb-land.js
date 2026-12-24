@@ -43,10 +43,11 @@ export function share(x, z) {
   return n * e * s * w;
 }
 // the smooth land, before its ledges
-function lay(x, z) {
-  let y = demY(x, z); const plain = landH(x, z), kP = ss(z, 330, 520) * (1 - ss(x, 300, 380));
+function lay(x, z, C = false) {
+  let y = demY(x, z); const plain = landH(x, z, C), kP = ss(z, 330, 520) * (1 - ss(x, 300, 380));
   if (kP > 0) { const up = y + 11.7, k = Math.max(0, up - 2.2); y = mix(y, plain + k * k / (k + 2.5), kP); }   // on the plain the data's noise is dropped, what rises over it kept
-  if (z < 420) { const edge = topH(Math.min(x, 285), Math.min(z, 340)), t = 1 - ss(z, 344, 420); y = mix(y, Math.max(y, edge - 0.1 + 0.05 * Math.max(0, x - 272)), t); y = mix(y, edge + 0.03, t * (1 - ss(x, 271, 288))); }   // the terrace's own ground runs out into the slope
+  if (z < 420) { const edge = topH(Math.min(x, 285), Math.min(z, 340)), t = (1 - ss(z, 344, 420)) * (C ? ss(x, 256, 276) : 1); y = mix(y, Math.max(y, edge - 0.1 + 0.05 * Math.max(0, x - 272)), t); y = mix(y, edge + 0.03, t * (1 - ss(x, 271, 288))); }   // the terrace's own ground runs out into the slope
+  if (C && x < 276 && z > 345) y = mix(y, plain, (1 - ss(x, 248, 276)) * ss(z, 345, 353) * (1 - ss(z, 505, 580)));   // as built the ground before the drains' mouth lies as low as the plain: the yard there is modern fill (drain-mouth.js), which ends by z 505; the hill south of it is natural
   for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), [mu, mw] = MID[id], d = Math.hypot(u - mu, w - mw); if (d > REACH[id][1]) continue; y = mix(TOMB[id].y0 + OVER[id](u, w), y, ss(d, ...REACH[id])); }
   // level ground: the platform and its foot, the two buildings' floors
   { const X = platX(x, z), dz = Math.max(118 - z, z - 158), on = 1 - ss(Math.max(PLAT.walls[3][0] + 1 - X, x - PLAT.east, dz + 4), 0, 10); y = mix(y, PLAT.walls[3][3] - 0.45, on); const west = (1 - ss(X, PLAT.walls[3][0] + 1.4, PLAT.walls[3][0] + 3)) * ss(X, 280, 292) * (1 - ss(dz, 0, 14)); y = mix(y, PLAT.foot + (X - 296.9) * 0.12, west); }
@@ -62,7 +63,7 @@ const calm = (x, z) => { let c = 1; for (const id of ['N', 'S']) { const [u, w] 
 const spurAt = (x, z) => { const [u, w] = toTomb('U', x, z), d = Math.hypot(u, (w - 8) * 0.85); if (d > 34) return 0; const c = pit(Math.max(-1, Math.min(27, w))), e = w > 27 ? w - 27 + 3 : Math.max(c[0] - u, u - c[1], -1.2 - w); return (1 - ss(d, 20, 34)) * ss(e, -0.4, 1.6); };
 const HOUSE_Y = -11.0, rect2 = (x, z) => Math.hypot(Math.max(88.5 - x, x - 156, 0), Math.max(609.5 - z, z - 674.5, 0));
 export function groundAt(x, z, C = false) {
-  let y = lay(x, z); const k = share(x, z); if (k <= 0) return landH(x, z, C);
+  let y = lay(x, z, C); const k = share(x, z); if (k <= 0) return landH(x, z, C);
   const p = onPath(x, z), free = ss(p, 1.1, 3.4), X = platX(x, z), yard = Math.min(ss(rect(BUILD.S, x, z), 0, 4), X > 292 && x < 326 && z > 112 && z < 164 ? 0.12 : 1), spur = spurAt(x, z), hi = Math.max(ss(y, -8, 2), spur) * free * yard * calm(x, z);
   if (hi > 0.01) {
     const b = Math.max(bare(x, z), spur * 0.85) * hi, warp = 2.4 * vn(x * 0.05, z * 0.05, 1.1) + 0.7 * vn(x * 0.21, z * 0.21, 4.4);
@@ -77,16 +78,16 @@ export function groundAt(x, z, C = false) {
   return mix(landH(x, z, C), y, k);
 }
 // ------------------------------------------------------------------ the site's own land goes under this one
-export function fitLand(land, front) {
+export function fitLand(land, front, C = false) {
   land?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.isInstancedMesh || o.userData.fitT) return; o.userData.fitT = true; const turned = o.parent?.name === 'near-land' || o.parent?.name === 'mountain-face', C = Math.cos(Math.PI * 21 / 180), S = Math.sin(Math.PI * 21 / 180); let n = 0;
     for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); if (!turned) { const a = x * C - z * S; z = x * S + z * C; x = a; } if (z < 14 || z > 920 || x < -40 || x > 542) continue;
-      const k = share(x, z), E = x > 262 || z > 350; if (k <= 0 || !E || (z < 347 && inside(x, z) && x < 262)) continue; const y = p.getY(i), t = groundAt(x, z), low = 1.2 + 5 * ss(k, 0.02, 0.4); let q = t - low * Math.min(1, k * 14);
+      const k = share(x, z), E = x > 262 || z > 350; if (k <= 0 || !E || (z < 347 && inside(x, z) && x < 262)) continue; const y = p.getY(i), t = groundAt(x, z, C), low = 1.2 + 5 * ss(k, 0.02, 0.4); let q = t - low * Math.min(1, k * 14);
       // and well under the floors where the tombs are cut
       for (const id of ['N', 'S', 'U']) { const [u, w] = toTomb(id, x, z), m = COLLAR[id], far = turned ? 0 : 22; if (Math.abs(u) < 25 + far && w > -20 - far && w < (m.end ?? 27) + 14 + far) q = Math.min(q, TOMB[id].y0 + (id === 'U' ? 4.5 : TOMB[id].court - 4)); } p.setY(i, Math.min(y, q)); n++; }
     if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox(); } });
   // the terrace's rough top east of the palaces
   front?.traverse((o) => { const p = o.geometry?.attributes?.position; if (!p || o.userData.fitT) return; o.userData.fitT = true; let n = 0;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (x < 270.4 || z < 40 || z > 346 || y < -19) continue; const t = groundAt(x, z) - 0.5 - 0.9 * ss(x, 270.4, 276); if (y > t) { p.setY(i, t); n++; } }
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = p.getY(i); if (x < 270.4 || z < 40 || z > 346 || y < -19) continue; const t = groundAt(x, z, C) - 0.5 - 0.9 * ss(x, 270.4, 276); if (y > t) { p.setY(i, t); n++; } }
     if (n) { p.needsUpdate = true; o.geometry.computeBoundingSphere(); } });
 }
 // ------------------------------------------------------------------ the mesh

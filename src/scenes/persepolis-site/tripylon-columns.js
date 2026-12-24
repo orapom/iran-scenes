@@ -1,6 +1,6 @@
 // The Tripylon's stone columns (part 7): four in the hall, two in each portico, four smaller in the courtyard's porches. A bell base on a low round plinth, a full torus, a fluted shaft,
-// a capital of drooping and rising leaves and scrolls under double bulls (the report's 1:50 drawing; the total height is not given there: 10 m to the beams is this model's choice).
-// The bulls of the hall bore bearded human heads: here they are plain bulls (PLAN.md, left out). Today only the bases, broken, a capital's lump and a drum.
+// a capital of drooping and rising leaves and scrolls under double man-bulls (the report's 1:50 drawing; the total height is not given there: 10 m to the beams is this model's choice).
+// The man-bulls: the 1953 report, p. 111 (the hall's four and the great porticoes' four "were alike"); the courtyard porches' small columns keep plain bulls, for no source names theirs. Today only the bases, broken, a capital's lump and a drum.
 import { capitalBands, columnPaint } from './column-paint.js';
 import { CylinderGeometry, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, Float32BufferAttribute, LOD, Group } from 'three';
 import { COLS, PORCH, TP, tripylonGroup, yF } from './tripylon-plan.js';
@@ -9,6 +9,7 @@ import { stone, casts, hook } from './tripylon-stone.js';
 import { COL as HCOL, columnGeo as hundredColumn } from './hundred-column.js';
 import { sculpt } from './gate-sculpt.js';
 import { bullUnit, UNIT_BOUNDS, SADDLE } from './apadana-capital.js';
+import { manBullUnit, MAN_BOUNDS } from './manbull-capital.js';
 
 const DRUMS = [[-9.9, 24.3, 0.33, 0.82], [4.6, 15.0, 0.5, 1.7, 0.5], [-3.9, 12.7, 0.48, 1.2, -0.7], [6.2, 11.9, 0.46, 0.9, 1.3], [-6.4, 16.3, 0.33, 1.3, 0.15], [-6.0, -4.2, 0.45, 0.85, undefined, 0.98], [-6.9, 2.6, 0.45, 1.0, 1.3], [-6.6, -7.9, 0.42, 0.8, 0.3]];   // today; photographs, in kind
 const PL = 0.135, S = 0.95, UNIT = 0.74 / SADDLE;   // the plinth; the shared column's girth here; the bulls' scale (0.74 m from their foot to the beams' bed)
@@ -23,7 +24,7 @@ export function columnGeo(lv, o) {
 function merge(a, b) { const g = a.clone(); for (const k of ['position', 'normal', 'aS']) { const p = a.attributes[k], q = b.attributes[k], f = new Float32Array(p.array.length + q.array.length); f.set(p.array); f.set(q.array, p.array.length); g.setAttribute(k, new Float32BufferAttribute(f, p.itemSize)); } g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 
 export function tripylonColumns(era = 'today') {
-  const C = era === 'complete', { site, g } = tripylonGroup('tripylon-columns'), mat = C ? columnPaint(stone({ fresh: C, seed: 4.4 }), { cx: TP.cx, cz: TP.cz, y: yF, centre: `cc = vec2(sign(q.x) * ${TP.c.toFixed(3)}, abs(q.y) < 9.0 ? sign(q.y) * ${TP.cv.toFixed(3)} : q.y < 0.0 ? -15.5 : 15.8);`, bands: capitalBands({ ...COL, unit: 0.9 }), tag: 'tp' }) : stone({ fresh: C, seed: 4.4 }), o = new Object3D();
+  const C = era === 'complete', { site, g } = tripylonGroup('tripylon-columns'), paint = (unit, tag) => columnPaint(stone({ fresh: C, seed: 4.4 }), { cx: TP.cx, cz: TP.cz, y: yF, centre: `cc = vec2(sign(q.x) * ${TP.c.toFixed(3)}, abs(q.y) < 9.0 ? sign(q.y) * ${TP.cv.toFixed(3)} : q.y < 0.0 ? -15.5 : 15.8);`, bands: capitalBands({ ...COL, unit }), tag }), mat = C ? paint(0.9, 'tp') : stone({ fresh: C, seed: 4.4 }), o = new Object3D();
   if (!C) {
     const L = [[-2.6, -2.63, 0.98, 1, 0], [2.6, -2.63, 0.62, 1, 0], [-2.6, 2.63, 0.9, 1, 0], [2.6, 2.63, 0.78, 1, 1], [2.6, -15.5, 0.5, 1, 1], [-9.45, 21.3, 0.42, 0.62, 0], [-6.0, -4.2, 0.98, 0.95, 0], [-5.9, 0.2, 0.9, 0.9, 0]], list = [];
     L.forEach(([u, v, h, k, bite], i) => { const m = new Mesh(columnGeo('near', { h: h / k - PL, seed: i * 2.3 + 1, bite }), mat); m.position.set(u, yF - 0.04, v); m.rotation.y = i * 1.7; m.scale.setScalar(k); m.name = 'tripylon-base'; list.push(m); casts(m); g.add(m); });
@@ -35,12 +36,14 @@ export function tripylonColumns(era = 'today') {
     const m = new Mesh(b.build(), mat); casts(m); g.add(m); hook(list[0]); return site;
   }
   const P = [...COLS.map(([u, v]) => [u, v, 1, 1]), ...PORCH.map(([u, v]) => [u, v, 0.6, 5.1 / TP.beam])];
-  const put = (geo, dy, s, name) => { const m = new InstancedMesh(geo, mat, P.length); P.forEach(([u, v, kx, ky], i) => { o.position.set(u, yF - 0.01 + dy * ky, v); o.scale.set(s * kx, s * ky, s * kx); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; m.computeBoundingSphere(); g.add(m); return m; };
+  // the beams run east-west, so the beasts look north and south, the beam between their necks
+  const put = (geo, dy, s, name, Q = P, mt = mat) => { const m = new InstancedMesh(geo, mt, Q.length); o.rotation.set(0, Math.PI / 2, 0); Q.forEach(([u, v, kx, ky], i) => { o.position.set(u, yF - 0.01 + dy * ky, v); o.scale.set(s * kx, s * ky, s * kx); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; m.computeBoundingSphere(); g.add(m); return m; };
   const lod = new LOD(), A = new Group(), M = new Group(), B = new Group(), near = put(columnGeo('near', { whole: true }), 0, 1, 'tripylon-shafts'), mid = put(columnGeo('mid', { whole: true }), 0, 1, 'tripylon-shafts-mid'), fa = put(columnGeo('far', { whole: true }), 0, 1, 'tripylon-shafts-far');
   A.add(near); M.add(mid); B.add(fa); lod.addLevel(A, 0); lod.addLevel(M, 32); lod.addLevel(B, 85); for (const q of [near, mid, fa]) q.userData.noCollide = true; g.add(lod); for (const q of [near, mid, fa]) hook(q);
   { const q = put(new CylinderGeometry(0.62, 0.75, 3, 16).translate(0, 1.5, 0), 0, 1, 'tripylon-columns-solid'); q.material = new MeshBasicMaterial({ visible: false }); }   // the walk's own copy, whatever level is drawn
-  { const c = new SB(); for (const [u, v, kx, ky] of P) { const f = (COL.foot + PL) * ky; for (const [a, d] of [[0.48, 0.3], [0.3, 0.48]]) c.box(u - a * kx, u + a * kx, yF, yF + f, v - d * kx, v + d * kx, { skip: '-y' }); c.box(u - 1.05 * kx, u + 1.05 * kx, yF + f, yF + TP.beam * ky, v - 0.34 * kx, v + 0.34 * kx, {}); } const q = new Mesh(c.build(), mat); q.visible = false; q.userData.noCollide = true; casts(q); g.add(q); }   // unseen: for the sun shadow
-  site.userData.ready = sculpt({ prims: bullUnit(), cell: 0.07, bounds: UNIT_BOUNDS, noise: 0 }).then((geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let i = 0; i < n; i++) s[i * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const m = put(geo, COL.foot + PL, UNIT, 'tripylon-bulls'); m.userData.noCollide = true; });
+  { const c = new SB(); for (const [u, v, kx, ky] of P) { const f = (COL.foot + PL) * ky; for (const [a, d] of [[0.48, 0.3], [0.3, 0.48]]) c.box(u - a * kx, u + a * kx, yF, yF + f, v - d * kx, v + d * kx, { skip: '-y' }); c.box(u - 0.34 * kx, u + 0.34 * kx, yF + f, yF + TP.beam * ky, v - 1.05 * kx, v + 1.05 * kx, {}); } const q = new Mesh(c.build(), mat); q.visible = false; q.userData.noCollide = true; casts(q); g.add(q); }   // unseen: for the sun shadow
+  const beasts = (prims, bounds, cell, name, Q, mt) => sculpt({ prims, cell, bounds, noise: 0 }).then((geo) => { const n = geo.attributes.position.count, s = new Float32Array(n * 2); for (let i = 0; i < n; i++) s[i * 2] = 0.4; geo.setAttribute('aS', new Float32BufferAttribute(s, 2)); const m = put(geo, COL.foot + PL, UNIT, name, Q, mt); m.userData.noCollide = true; });
+  site.userData.ready = Promise.all([beasts(manBullUnit(), MAN_BOUNDS, 0.04, 'tripylon-manbulls', P.slice(0, COLS.length), paint(0.33, 'tm')), beasts(bullUnit(), UNIT_BOUNDS, 0.07, 'tripylon-bulls', P.slice(COLS.length))]);
   return site;
 }
 export const meta = {

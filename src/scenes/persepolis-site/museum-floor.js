@@ -5,7 +5,7 @@ import { painted } from './treasury-stone.js';
 
 const f = (x) => Number(x).toFixed(3), X = H_COLS.hall.slice(0, 4).map((c) => c[0]);
 export function polishedFloor() {
-  const m = painted([0.2, 0.07, 0.066], 'today', 0.3), prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
+  const m = painted([0.25, 0.052, 0.036], 'today', 0.3), prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     prev(sh, r); const a = sh.fragmentShader, b = a.replace('void main() {', `
       vec3 polishSees(vec3 p, vec3 d) {

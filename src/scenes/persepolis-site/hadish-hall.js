@@ -13,8 +13,8 @@ import { merlons } from './hundred-hall.js';
 
 const Y = (h) => yF + h, BYID = new Map(FRAMES.map((f) => [f.id, f]));
 // a ceiling under a flat earth roof: beams along u at `rows`, joists, planks; the roof's body to `top`
-export function ceiling(wood, wall, [u0, u1, v0, v1], y0, by, top, rows, { bw = 0.24, js = 0.55 } = {}) {
-  const bt = by + 0.44, jt = bt + 0.22, y = (h) => y0 + h; for (const v of rows) wood.box(u0, u1, y(by), y(bt), v - bw, v + bw, { id: Math.abs(v) % 1, skip: '-s +s' });
+export function ceiling(wood, wall, [u0, u1, v0, v1], y0, by, top, rows, { bw = 0.24, js = 0.55, bh = 0.44 } = {}) {   // bh: the beams' height; over 0.44 a second beam lies on the first
+  const bt = by + bh, jt = bt + 0.22, y = (h) => y0 + h; for (const v of rows) { wood.box(u0, u1, y(by), y(by + 0.44), v - bw, v + bw, { id: Math.abs(v) % 1, skip: '-s +s' }); if (bh > 0.44) wood.box(u0, u1, y(by + 0.44), y(bt), v - bw + 0.03, v + bw - 0.03, { id: (Math.abs(v) + 0.4) % 1, skip: '-s +s' }); }
   for (let u = u0 + js / 2; u < u1; u += js) wood.box(u - 0.09, u + 0.09, y(bt), y(jt), v0, v1, { id: Math.abs(u) % 1, skip: '-d +d' });
   wood.q([u0, y(jt), v0], [u1, y(jt), v0], [u1, y(jt), v1], [u0, y(jt), v1], [0, -1, 0], 0.5); wall.box(u0, u1, y(jt + 0.003), y(top), v0, v1, {});
 }

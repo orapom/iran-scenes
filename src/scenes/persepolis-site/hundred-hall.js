@@ -31,15 +31,15 @@ export function hundredHall(era = 'today') {
       const S = [t[0], t[1], Y(-0.3), Y(KIND.W.base), a, c]; q.ax === 'u' ? st.box(...S, { skip: '-y' }) : st.box(a, c, S[2], S[3], S[0], S[1], { skip: '-y' }); }
   });
   // ---------------------------------------------------------------- the ceiling: twin beams in the saddles, joists, planks, earth
-  const by = COL.saddle - 0.02, bt = by + 0.46, jt = bt + 0.22;
+  const by = COL.saddle - 0.02, bt = by + 0.46, jt = bt + 0.22, bp = by + 0.94, jp = bp + 0.22;   // the portico's joists lie higher, on beams two high: its man-bulls' crowns need the room
   for (let i = 0; i < 10; i++) { const u = (i - 4.5) * G; wood.box(u - 0.26, u + 0.26, Y(by), Y(bt), -h - 0.4, h + 0.4, { id: i * 0.1, skip: '-d +d' }); }
-  for (let i = 0; i < 8; i++) { const u = (i - 3.5) * G; wood.box(u - 0.26, u + 0.26, Y(by), Y(bt), -wing - 0.5, -nw + 0.4, { id: i * 0.12 }); }
+  for (let i = 0; i < 8; i++) { const u = (i - 3.5) * G; wood.box(u - 0.26, u + 0.26, Y(by), Y(bt), -wing - 0.5, -nw + 0.4, { id: i * 0.12 }); wood.box(u - 0.23, u + 0.23, Y(bt), Y(bp), -wing - 0.5, -nw + 0.4, { id: i * 0.12 + 0.05 }); }
   for (let v = -h + 0.3; v < h; v += 0.62) wood.box(-h, h, Y(bt), Y(jt), v - 0.1, v + 0.1, { id: v % 1, skip: '-s +s' });
-  for (let v = -wing - 0.3; v < -nw; v += 0.62) wood.box(-pu, pu, Y(bt), Y(jt), v - 0.1, v + 0.1, { id: v % 1, skip: '-s +s' });
-  wood.q([-w, Y(jt), -wing - 0.5], [w, Y(jt), -wing - 0.5], [w, Y(jt), w], [-w, Y(jt), w], [0, -1, 0], 0.5);
-  wall.box(-w + 0.02, w - 0.02, Y(jt + 0.06), Y(roof), -nw + 0.02, w - 0.02, { skip: '-y' }); wall.box(-cor, cor, Y(jt + 0.06), Y(roof), -wing + 0.02, -nw + 0.02, { skip: '-y' });
+  for (let v = -wing - 0.3; v < -nw; v += 0.62) wood.box(-pu, pu, Y(bp), Y(jp), v - 0.1, v + 0.1, { id: v % 1, skip: '-s +s' });
+  wood.q([-w, Y(jt), -nw], [w, Y(jt), -nw], [w, Y(jt), w], [-w, Y(jt), w], [0, -1, 0], 0.5); wood.q([-w, Y(jp), -wing - 0.5], [w, Y(jp), -wing - 0.5], [w, Y(jp), -nw], [-w, Y(jp), -nw], [0, -1, 0], 0.5);
+  wall.box(-w + 0.02, w - 0.02, Y(jt + 0.06), Y(roof), -nw + 0.02, w - 0.02, { skip: '-y' }); wall.box(-cor, cor, Y(jp + 0.06), Y(roof), -wing + 0.02, -nw + 0.02, { skip: '-y' });
   // the portico's eaves over the open front: beam on beam stepping out
-  for (const [y0, y1, z] of [[bt, bt + 0.3, 0.5], [bt + 0.3, bt + 0.6, 0.62], [bt + 0.6, roof - Y(0) + yF, 0.74]]) wood.box(-pu - 0.3, pu + 0.3, Y(y0), Y(Math.min(y1, roof)), -wing - z, -wing + 0.6, { id: y0 % 1 });
+  for (const [y0, y1, z] of [[bp, bp + 0.25, 0.5], [bp + 0.25, bp + 0.5, 0.62], [bp + 0.5, roof - Y(0) + yF, 0.74]]) wood.box(-pu - 0.3, pu + 0.3, Y(y0), Y(Math.min(y1, roof)), -wing - z, -wing + 0.6, { id: y0 % 1 });
   // the corridors' and guardrooms' ceilings, lower
   const lid = (a, b, c, d, y) => { for (let q = (b - a > d - c ? a : c) + 0.3; q < (b - a > d - c ? b : d); q += 0.6) b - a > d - c ? wood.box(q - 0.09, q + 0.09, Y(y - 0.24), Y(y), c, d, { id: q % 1, skip: '-d +d' }) : wood.box(a, b, Y(y - 0.24), Y(y), q - 0.09, q + 0.09, { id: q % 1, skip: '-s +s' }); wood.q([a, Y(y), c], [b, Y(y), c], [b, Y(y), d], [a, Y(y), d], [0, -1, 0], 0.5); wall.box(a - 0.05, b + 0.05, Y(y + 0.06), Y(low), c - 0.05, d + 0.05, { skip: '-y' }); };
   lid(-cor, -w, -34.35, 40.05, 10.95); lid(w, cor, -34.35, 37.35, 10.95); lid(-w, cor, w, 40.05, 10.95);

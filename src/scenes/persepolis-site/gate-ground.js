@@ -125,19 +125,23 @@ export function gateGroundMaterial(mode, params = {}) {
           ${mode === 'door' ? 'float pl = fract(ac / 0.42); c *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.025 + fw, min(pl, 1.0 - pl)));' : ''}
           rough = 0.7; }` : ''}
       ${mode === 'glaze' ? `
-        // the glazed brick frieze under the parapet (by analogy with Susa; pass 2): bricks 33 cm long in courses of an
-        // eighth of the band, in running bond, each its own tone and gloss, the design painted across the joints with
-        // the small slips of a hand-laid panel; white and yellow rosettes on a turquoise-blue ground between yellow bands
+        // the glazed brick frieze under the parapet, its motifs those of the bricks found at Persepolis itself (the heaps along the Apadana's eastern front; the two panels on the museum's wall; ISAC P 58470): a white-petalled rosette with a
+        // yellow heart in a ring, by turns with rings of yellow, green and turquoise; rows of small triangles; bands of yellow and green. The motifs are sure, their order is not: the excavators' own panel was laid together at will.
+        // Bricks 33 cm long in courses of an eighth of the band, in running bond, each its own tone and gloss
         { float u = dot(vWp.xz, normalize(vec2(-vWn.z, vWn.x))), v = vWp.y - ${(params.y0 ?? 0).toFixed(2)};
           float H = ${(params.h ?? 0.6).toFixed(2)}, BH = H / 8.0, row = floor(v / BH), bu = u / 0.33 + 0.5 * mod(row, 2.0), col = floor(bu);
           float fv = fract(v / BH), fu = fract(bu), hb = h2(vec2(col, row + 17.0));
-          float cu = fract(u / H + (hb - 0.5) * 0.012) - 0.5, cv = v / H - 0.5 + (h2(vec2(col + 3.0, row)) - 0.5) * 0.01;
-          float r = length(vec2(cu, cv)), ang = atan(cv, cu), pet = 0.3 + 0.07 * cos(ang * 12.0);
-          c = vec3(0.10, 0.36, 0.44);
-          float band = step(cv, -0.41) + step(0.41, cv);
-          c = mix(c, vec3(0.86, 0.66, 0.22), band);
-          c = mix(c, vec3(0.92, 0.9, 0.82), (1.0 - smoothstep(pet - 0.02 - fw, pet, r)) * (1.0 - band));
-          c = mix(c, vec3(0.88, 0.62, 0.18), 1.0 - smoothstep(0.08, 0.1 + fw, r));
+          float PM = 0.66, mu = u / (H * PM) + (hb - 0.5) * 0.012, mi = floor(mu), cu = (fract(mu) - 0.5) * PM, cv = v / H - 0.5 + (h2(vec2(col + 3.0, row)) - 0.5) * 0.01, av = abs(cv);
+          float r = length(vec2(cu, cv)), ang = atan(cv, cu), pet = 0.205 + 0.028 * cos(ang * 12.0), e9 = 0.006 + fw / H, odd = step(0.5, fract(mi * 0.5));
+          vec3 blue = vec3(0.2, 0.44, 0.47), turq = vec3(0.16, 0.5, 0.44), grn = vec3(0.07, 0.36, 0.2), yel = vec3(0.8, 0.56, 0.14), wht = vec3(0.86, 0.84, 0.76);
+          c = mix(blue, vec3(0.34, 0.5, 0.5), 0.5 * hb);
+          vec3 ros = mix(c, turq, 1.0 - smoothstep(0.245 - e9, 0.245, r)); ros = mix(ros, wht, 1.0 - smoothstep(pet - e9, pet, r)); ros = mix(ros, blue * 0.8, 1.0 - smoothstep(0.1 - e9, 0.1, r)); ros = mix(ros, yel, 1.0 - smoothstep(0.075 - e9, 0.075, r));
+          vec3 rin = mix(c, yel, 1.0 - smoothstep(0.245 - e9, 0.245, r)); rin = mix(rin, c, 1.0 - smoothstep(0.21 - e9, 0.21, r)); rin = mix(rin, grn, 1.0 - smoothstep(0.18 - e9, 0.18, r)); rin = mix(rin, turq * 1.25, 1.0 - smoothstep(0.13 - e9, 0.13, r)); rin = mix(rin, yel, 1.0 - smoothstep(0.08 - e9, 0.08, r));
+          c = mix(ros, rin, odd);
+          // the triangles, standing below, hanging above
+          float ty = (av - 0.27) / 0.11, tx = abs(fract(u / (H * 0.11)) - 0.5) * 2.0; vec3 tri = mix(turq * 0.9, wht * 0.95, smoothstep(-0.12, 0.12, ty - tx + (cv > 0.0 ? 0.0 : 0.0))); c = mix(c, tri, step(0.27, av));
+          c = mix(c, grn, step(0.38, av)); c = mix(c, yel, step(0.435, av));
+          c = mix(c, vec3(dot(c, vec3(0.33))), 0.2) * 0.95;
           c *= 0.9 + 0.16 * hb;
           float jd = min(min(fv, 1.0 - fv) * BH, min(fu, 1.0 - fu) * 0.33), jm = (1.0 - smoothstep(0.003, 0.008 + fw * 1.5, jd)) * (1.0 - smoothstep(0.004, 0.012, fw));
           c = mix(c, vec3(0.5, 0.48, 0.44), jm * 0.85); c *= 1.0 - 0.1 * smoothstep(0.004, 0.012, fw);   // far off the joints blend into the tone

@@ -33,6 +33,9 @@ export function hundredFrames(era = 'today') {
     HALL.hook(n1, () => atlas.start()); HALL.hook(f1, (r, s, cam) => { if (cam.position.distanceTo(lod.getWorldPosition(cam.position.clone())) < 120) atlas.start(); });
     tris.near += near.tris + rn.i.length / 3; tris.far += far.tris + rf.i.length / 3;
   }
+  // as built the niches of the southern wall are painted red inside (samples of 1975: hematite, once with a little cinnabar; how far the red went: ours)
+  if (C) { const q = new SB(); for (const f of FRAMES) if (f.nd && f.ax === 'u' && f.t > 0) { const K = KIND[f.k], w = K.w / 2 - 0.006, D = depth(f) / 2, o = f.nd, back = o * (D - K.rec) + o * 0.006, front = o * (D - 0.2), y0 = yF + (K.sill ?? 0) + 0.004, y1 = yF + openTop(f.k) - 0.004; q.at(place(f)); q.q([-w, y0, back], [w, y0, back], [w, y1, back], [-w, y1, back], [0, 0, o], 0.5, 0); for (const k of [-1, 1]) q.q([k * w, y0, back], [k * w, y0, front], [k * w, y1, front], [k * w, y1, back], [-k, 0, 0], 0.5, 0); q.q([-w, y1, back], [w, y1, back], [w, y1, front], [-w, y1, front], [0, -1, 0], 0.5, 0); }
+    if (q.tris) { const m = new Mesh(q.build(), HALL.ground('plaster', { foot: -50, top: 90, color: 0x7e3b32 })); m.name = 'hundred-niches-red'; m.userData.noCollide = true; HALL.hook(m); g.add(m); } }
   site.userData = { atlas, tris }; return site;
 }
 export const meta = {

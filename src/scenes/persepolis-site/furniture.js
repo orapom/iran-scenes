@@ -1,5 +1,5 @@
 // Part 1e: the visitors' things on the plaza in front of the Great Stairway, as the plaza photos show them: the
-// open steel shelter with its flat roof beside the stair's foot, information boards on two posts, steel benches with
+// glass house at the stair's foot (plaza-glass.js), information boards on two posts, steel benches with
 // timber slats round the plaza's edge, litter bins, the low steel posts with a rope along the wall foot, the stone
 // kerb round the paving, and the floodlight housings at the wall foot. Terrace frame.
 import { Mesh } from 'three';
@@ -8,19 +8,15 @@ import { ST, terraceGroup } from './frame.js';
 import { litMaterial } from './stone.js';
 import { PLAZA, AVENUE } from './ground.js';
 import { rng } from '../../tex.js';
+import { plazaGlass } from './plaza-glass.js';
 
 export function furniture(M) {
   const g = terraceGroup('furniture'), R = rng(311), y0 = ST.yPlain;
   const steel = new GB(), galv = new GB(), dark = new GB(), wood = new GB(), white = new GB(), kerb = new GB();
   const post = (b, x, z, h, w = 0.05, y = y0) => b.box(x - w / 2, x + w / 2, y, y + h, z - w / 2, z + w / 2, 'ny');
-  // the shelter: four posts, a thin flat roof, a counter (photos: just north of the stair's foot)
-  { const x0 = -17, x1 = -13.4, z0 = -17, z1 = -12.6;
-    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) post(steel, x, z, 2.55, 0.08);
-    steel.box(x0 - 0.25, x1 + 0.25, y0 + 2.55, y0 + 2.7, z0 - 0.3, z1 + 0.3);
-    white.box(x0 - 0.22, x1 + 0.22, y0 + 2.42, y0 + 2.55, z0 - 0.27, z1 + 0.27, 'py');
-    steel.box(x0 + 0.1, x0 + 0.6, y0, y0 + 1.05, z0 + 0.3, z1 - 0.3); }
+  plazaGlass(g);   // the glass house and the screens before the stair (plaza-glass.js)
   // information boards: a dark panel between two posts, angled toward the visitor
-  for (const [x, z] of [[-19, 11], [-24, -24], [-40, -12], [-12, 24]]) {
+  for (const [x, z] of [[-24, -24], [-40, -12]]) {
     post(steel, x, z - 0.6, 1.5, 0.06); post(steel, x, z + 0.6, 1.5, 0.06);
     dark.box(x - 0.03, x + 0.03, y0 + 0.75, y0 + 1.55, z - 0.7, z + 0.7);
     // (pass 5) its printed face toward the plaza: a pale panel inside the dark frame, a dark title band across its top
@@ -37,10 +33,10 @@ export function furniture(M) {
   for (let x = -150; x < -80; x += 14 + R() * 6) { bench(x, AVENUE.z0 + 1.1, true); bench(x + 5, AVENUE.z1 - 1.1, true); }
   // litter bins: square galvanised bins standing on the paving, a dark rim (cm-entrance02, pass 5)
   const bin = (x, z) => { galv.box(x - 0.2, x + 0.2, y0, y0 + 0.62, z - 0.2, z + 0.2); dark.box(x - 0.215, x + 0.215, y0 + 0.62, y0 + 0.65, z - 0.215, z + 0.215, 'ny'); };
-  for (const [x, z] of [[-30, -16], [-22, 18], [-46, 7.5], [-46, -7.5], [-80, 7.2], [-120, -7.2]]) bin(x, z);
+  for (const [x, z] of [[-30, -16], [-24, 22], [-46, 7.5], [-46, -7.5], [-80, 7.2], [-120, -7.2]]) bin(x, z);
   // the rope along the wall foot, north and south of the stair: posts every 2.5 m, 2.2 m out from the face
   for (const s of [-1, 1]) {
-    const pts = []; for (let z = 7.5; z < 44; z += 2.5) pts.push(s * z);
+    const pts = []; for (let z = s > 0 ? 34 : 21; z < 44; z += 2.5) pts.push(s * z);
     for (const z of pts) post(steel, ST.xOut - 2.2, z, 0.85, 0.045);
     for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 6; k++) { // the rope sagging between posts
       const t0 = k / 6, t1 = (k + 1) / 6, sag = (t) => 0.82 - 0.12 * 4 * t * (1 - t);

@@ -8,6 +8,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Gro
 import { GB } from './geo.js';
 import { ST, terraceGroup, inside, edgeDist, toTerrace, topH } from './frame.js';
 import { aroundSoil } from './around-soil.js';
+import { plainSoil } from './plain-soil.js';
 import { noiseTex, lampU, LAMP_GLSL } from './stone.js';
 import { rng } from '../../tex.js';
 import { GRAIN_GLSL, grainU } from './ground-grain.js';
@@ -59,7 +60,7 @@ export function landH(x, z, complete = false) {
   h += SS(-z, 72, 128) * (8.5 + 3 * fbm(nB, x / 60, z / 60, 3)) * SS(x, -70, 15) + SS(-z, 128, 300) * (6 + 5 * fbm(nB, x / 120, z / 120, 3)) * SS(x, -120, 40);    // the spur north of the terrace
   // the hillside climbing along the terrace's north wall to the mountain (the satellite's shadows of that wall, 4 to 9 m high; D), and the yard in the south-east, nearly up to the terrace's low part: cars drive in there (T)
   if (x > 40 && z < 60 && z > -230) { const e = SS(x, 60, 250) * 6.5 + SS(x, 235, 300) * 7 + Math.max(0, x - 285) * 0.24 * (1 - SS(x, 420, 640)), w = SS(z, -230, -120) * (1 - SS(z, 14, 60)) * SS(x, 40, 90) * (1 - SS(x, 420, 640)); h += w * Math.max(0, ST.yPlain + e - h); }
-  if (x > 95 && x < 420 && z > 320 && z < 520) { const w = SS(x, 100, 165) * (1 - SS(x, 300, 420)) * SS(z, 325, 350) * (1 - SS(z, 392, 505)); h += w * Math.max(0, ST.yPlain + 6.9 + 1.6 * (1 - SS(z, 358, 402)) + 0.035 * Math.max(0, x - 230) - h); }
+  if (x > (complete ? 205 : 95) && x < 420 && z > 320 && z < 520) { const w = SS(x, complete ? 250 : 100, complete ? 285 : 165) * (1 - SS(x, 300, 420)) * SS(z, 325, 350) * (1 - SS(z, 392, 505)); h += w * Math.max(0, ST.yPlain + 6.9 + 1.6 * (1 - SS(z, 358, 402)) + 0.035 * Math.max(0, x - 230) - h); }
   const d = x - foot(z);
   if (d > -40) {
     // Kuh-e Rahmat from the elevation data (dem.js): its real distance and height; the data's 30 m cells carry the
@@ -80,6 +81,7 @@ export function landH(x, z, complete = false) {
     if (rim > 0) h += rim * (500 + 700 * ridged(nA, x / 2600, z / 2600, 3)) * (0.6 + 0.4 * fbm(nB, x / 5000, z / 5000, 2)); }
   if (complete) {
     const apron = (1 - SS(Math.abs(z), 12, 35)) * SS(x, -80, -15);
+    if (z > 390 && z < 490 && x > -20 && x < 165) h -= 1.3 * Math.max(0, 1 - (((x - 72) / 62) ** 2 + ((z - 440) / 30) ** 2) * (0.55 + 1.1 * fbm(nB, x / 19, z / 19, 2)));   // the wet hollow south of the terrace (plain-plan.js, HOLLOW)
     return h + (ST.yPlain - h) * apron;
   }
   { const w = SS(x, -270, -182) * (1 - SS(x, -170, -150)) * (1 - SS(Math.abs(z - 3), 11, 24)); if (w > 0) h += w * (ST.yPlain - 0.08 - h); }   // the walk's paving runs out level into the road
@@ -237,7 +239,7 @@ export function groundMaterial(mode, complete = false) {
       }
       // the farmed plain west of the site: strips of fields in blocks, each block its own lie; green winter wheat,
       // ploughed brown, pale stubble and fallow; dark field edges, tree lines; the main road and the lanes
-      float farm = ${complete ? 'smoothstep(-300.0, -420.0, tp.x + (lw.r - 0.5) * 300.0)' : 'smoothstep(-180.0, -300.0, tp.x)'} * (1.0 - rock) * (1.0 - smoothstep(${(ST.yPlain + 6).toFixed(1)}, ${(ST.yPlain + 30).toFixed(1)}, vWp.y));
+      float farm = ${complete ? 'mix(smoothstep(-300.0, -420.0, tp.x + (lw.r - 0.5) * 300.0), smoothstep(-604.0, -616.0, tp.x), step(abs(tp.y), 560.0))' : 'smoothstep(-180.0, -300.0, tp.x)'} * (1.0 - rock) * (1.0 - smoothstep(${(ST.yPlain + 6).toFixed(1)}, ${(ST.yPlain + 30).toFixed(1)}, vWp.y));
       if (farm > 0.0) {
         vec2 bk = floor(tp / 420.0); float ba = (h2(bk) - 0.5) * 0.5; mat2 rot = mat2(cos(ba), -sin(ba), sin(ba), cos(ba));
         vec2 lp = rot * tp; float sw = 28.0 + 50.0 * h2(bk + 3.3);
@@ -306,7 +308,7 @@ function landColor(x, z, h) {
 
 export function ground(complete = false) {
   const out = new Group(); out.name = 'ground';
-  const soil = groundMaterial('soil', complete);
+  const soil = complete ? plainSoil(groundMaterial('soil', true)) : groundMaterial('soil');
   // near land, terrace frame, 5 m grid (finer, 2.5 m, within 120 m of the west front)
   const near = terraceGroup('near-land');
   {
@@ -377,7 +379,7 @@ export function ground(complete = false) {
     const n = Math.round(2 * E / S) + 1, hs = new Float32Array(n * n), cs = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = -E + i * S, z = -E + j * S; toTerrace(x, 0, z, t);
-      let h = landH(t.x, t.z);
+      let h = landH(t.x, t.z, complete);
       const inNear = Math.min(t.x + 420, 460 - t.x, t.z + 460, 560 - t.z);
       if (inNear > 0) h -= 4 * SS(inNear, 0, 40);
       const inMt = Math.min(t.x - MT.x0, MT.x1 - t.x, t.z - MT.z0, MT.z1 - t.z);

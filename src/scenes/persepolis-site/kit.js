@@ -10,15 +10,15 @@ import { lampU, noiseTex } from './stone.js';
 export const landY = (x, z, C = false) => (x > 205 || z > 560 ? groundAt(x, z, C) : landH(x, z, C));
 // painted plaster, block and concrete of today: a fine grain, slow patches, thin runs under the edges, dust at the foot; no picture
 let kitM = null;
-export function kitMaterial() {
-  if (kitM) return kitM; const m = (kitM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.02, side: 2 }));
-  m.onBeforeCompile = (sh) => { sh.uniforms.nTex = { value: noiseTex() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKw = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = mat3(modelMatrix) * normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn; uniform sampler2D nTex; vec2 kB;').replace('#include <color_fragment>', `#include <color_fragment>
+export function kitMaterial(color = null) {   // color: a material of its own in that one colour (for a mesh without colours, under another light)
+  if (kitM && color === null) return kitM; const m = new MeshStandardMaterial(color === null ? { vertexColors: true, roughness: 0.88, metalness: 0.02, side: 2 } : { color, roughness: 0.92 }); if (color === null) kitM = m;
+  m.onBeforeCompile = (sh) => { sh.uniforms.nTex = { value: noiseTex() }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn, vWp, vWn;').replace('#include <project_vertex>', '#include <project_vertex>\nvKw = vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vKn = vWn = mat3(modelMatrix) * normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKw, vKn, vWp, vWn; uniform sampler2D nTex; vec2 kB;').replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 n = normalize(vKn), an = abs(n); vec2 p = an.y > 0.7 ? vKw.xz : vec2(dot(vKw.xz, normalize(vec2(-n.z, n.x) + 1e-5)), vKw.y); float w = length(fwidth(p)), nk = 1.0 - smoothstep(0.004, 0.03, w), mk = 1.0 - smoothstep(0.06, 0.4, w);
         vec4 a = texture2D(nTex, p * 0.045 + 0.3), b = texture2D(nTex, p * 0.41 + 0.6), c = texture2D(nTex, p * 3.1), s = texture2D(nTex, vec2(p.x * 0.55, p.y * 0.05)); float side = 1.0 - step(0.7, an.y);
         float k = 1.0 + (a.r - 0.5) * 0.34 + (b.g - 0.5) * 0.3 * mk + (c.r - 0.5) * 0.26 * nk; k *= 1.0 - side * 0.16 * smoothstep(0.5, 0.85, s.b * 0.7 + b.a * 0.3); diffuseColor.rgb *= k; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.84, 0.74, 0.6), 0.38 * smoothstep(0.45, 0.8, a.b * 0.6 + b.r * 0.4)); kB = (c.gb - 0.5) * 0.5 * nk + (b.gb - 0.5) * 0.22 * mk; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 t9 = normalize(cross(normal, vec3(0.13, 0.98, 0.11)) + 1e-4); normal = normalize(normal + t9 * kB.x + cross(normal, t9) * kB.y); }'); };
-  m.customProgramCacheKey = () => 'pss-kit'; return m;
+  m.customProgramCacheKey = () => 'pss-kit' + (color === null); return m;
 }
 export class Kit {
   constructor() { this.g = []; this.w = []; }

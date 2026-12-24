@@ -8,6 +8,7 @@ import { rnd } from './tachara-geo.js';
 const box = (x0, x1, y0, y1, z0, z1) => new BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), WOOD = 0x6b4a2e, STONE = [0x8c8a80, 0xb9b3a2, 0x5e6b5a, 0x7d7468], CLAY = [0xa38565, 0x94765a, 0xb0977a], CLOTH = [0x7d342b, 0x36495f, 0xbfae88, 0x93703a, 0xd2c6a8];
 const plates = (n, r, hex) => { const L = []; for (let i = 0; i < n; i++) L.push(dye(lathe([[0, 0], [r * 0.6, 0], [r, 0.022], [r * 0.96, 0.03], [r * 0.58, 0.012], [0, 0.012]], 16).translate(0, i * 0.021, 0), hex, () => 0.9 + 0.2 * ((i * 7) % 5) / 5)); return mergeGeometries(L); };
 const bale = (w, h, d, hex) => { const L = []; for (let i = 0; i < 4; i++) { const g = new BoxGeometry(w, h / 4 - 0.006, d, 4, 1, 2), p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setX(k, p.getX(k) * (0.95 + 0.05 * Math.cos(p.getZ(k) * 9 + i))); L.push(dye(g.translate(0, h * (i + 0.5) / 4, 0), hex, () => 0.86 + 0.09 * i)); } return mergeGeometries(L); };
+const vessel = (k, s, hex) => dye(FURNITURE.jar(k, s), hex);   // stone, not clay: only six pots were found in the whole Treasury
 const tablet = (r) => dye(new SphereGeometry(1, 7, 5).scale(0.055 + r() * 0.03, 0.018, 0.04 + r() * 0.015), CLAY[Math.floor(r() * 3)]);
 export const GOODS = {
   // shelves l long, four boards, loaded: kind 0 vessels, 1 cloth, 2 tablets in rows
@@ -16,7 +17,7 @@ export const GOODS = {
     for (const y of [0.18, 0.72, 1.24, 1.74]) { L.push(dye(box(-l / 2 - 0.04, l / 2 + 0.04, y, y + 0.035, -D - 0.04, D + 0.04), WOOD, () => 1.15)); let x = -l / 2 + 0.2; while (x < l / 2 - 0.12) { const t = r(); if (t < 0.14) { x += 0.3; continue; }
       if (kind === 1) { const w = 0.34 + r() * 0.12; L.push(bale(w, 0.18 + r() * 0.2, 0.36, CLOTH[Math.floor(r() * 5)]).translate(x + w / 2 - 0.1, y + 0.036, 0)); x += w + 0.06; }
       else if (kind === 2) { for (let q = 0; q < 5; q++) L.push(tablet(r).rotateX(1.1 + r() * 0.2).rotateY(r() * 0.3).translate(x + r() * 0.03, y + 0.085, -0.16 + q * 0.08)); x += 0.15; }
-      else if (t < 0.6) { L.push(plates(3 + Math.floor(r() * 7), 0.11 + r() * 0.05, STONE[Math.floor(r() * 4)]).translate(x + 0.04, y + 0.036, (r() - 0.5) * 0.1)); x += 0.32; } else { L.push(FURNITURE.jar(r() < 0.5 ? 1 : 2, 0.8 + r() * 0.3).rotateY(r() * 6).translate(x, y + 0.036, (r() - 0.5) * 0.1)); x += 0.32; } } }
+      else if (t < 0.6) { L.push(plates(3 + Math.floor(r() * 7), 0.11 + r() * 0.05, STONE[Math.floor(r() * 4)]).translate(x + 0.04, y + 0.036, (r() - 0.5) * 0.1)); x += 0.32; } else { L.push(vessel(r() < 0.5 ? 1 : 2, 0.8 + r() * 0.3, STONE[Math.floor(r() * 4)]).rotateY(r() * 6).translate(x, y + 0.036, (r() - 0.5) * 0.1)); x += 0.32; } } }
     return mergeGeometries(L.map((q) => (q.index ? q.toNonIndexed() : q)));
   },
   // the tablets as they were found: a low heap, here in two trays and spilt over

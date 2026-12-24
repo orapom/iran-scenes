@@ -51,6 +51,8 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | lamps | `parts.js`, `complete-light.js` | floodlights and 17 masts today; torches and braziers in the complete state |
 | Inscriptions | `cuneiform/` (signs, wedges, light, one data file a text, `tools/`), `gate-texts.js`, `apadana-texts.js`, `tachara-text-west.js`, `tachara-texts.js`, `founder-stone.js` | thirteen Old Persian texts cut sign by sign after their stones, one Kufic text (today); made when a visitor comes within 25-60 m |
 | Gate of All Nations | `gate.js`, `gate-ruin.js`, `gate-stone.js`, `gate-column.js`, `gate-ground.js` | eroded jamb courses, columns with 48 flutes, footings and boardwalk; near/far LOD |
+| the visitors' things on the terrace today | `stair-today.js`, `plaza-glass.js`, `road-walk.js`, `show-stand.js`, `pipework.js` | decks, panes, the glass house, the Army Road's planks, the seats of the evening show (NOTES.md, "From the official sources") |
+| the horned parapet, the bank at the southern wall | `horned-parapet.js`, `south-bank.js` | today only |
 | gate colossi | `gate-sculpt.js`, `gate-figures.js`, `gate-bull-head.js`, `gate-manbull-head.js`, `gate-head-carving.js` (and, not committed yet, `gate-bull-body.js`, `gate-manbull-body.js`, `gate-bull-surface.js`) | bulls and winged man-bulls as signed-distance solids meshed by marching cubes in Web Workers; course joints cut through the bodies |
 | gate, complete | `complete-gate.js` | crisp jambs, lintels and cornices, plastered mud-brick walls with niches, roof, doors, glazed frieze |
 | Apadana platform | `apadana-platform.js`, `apadana-earth.js`, `apadana-plan.js` | platform walls, kerbed wall beds, gravel and fallen blocks; every shared measurement |
@@ -76,6 +78,15 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | the rest of the terrace | `garrison*.js`, `north-fort*.js`, `east-fort*.js`, `fortress.js`, `apadana-stores*.js`, `court-things.js`, `courts.js`, `griffin-capital.js`, `cistern.js`, `tachara-shelter.js`, `terrace-soil.js` | from the excavation report's plan of the whole terrace and the satellite; `mudworks.js` builds today's footings and the whole walls from one plan (PLAN.md, Part 10) |
 | round the terrace | `south-houses*.js`, `mountain-wall.js`, `south-today.js`, `west-today.js`, `tent-city.js`, `pine-woods.js`, `around-soil.js`, `kit.js`, `around.js` | traced on the satellite; today's buildings plain |
 | the tent city of 1971 | `tent-city.js` (layout), `tent-frame.js`, `tent-floor.js`, `tent-fountain.js`, `honour-frame.js`, `woods-map.js` (tree cover off the satellite), `garden-paving.js` | NOTES.md, "Today: the tent city and the woods" |
+| the drains | `drain-plan.js`, `drain-walk.js`, `drain-stone.js`, `drain-openings.js`, `drain-mouth.js`, `pierce.js` | one stretch to walk in, the openings, the open channel, the mouth (NOTES.md, "The drains"); explore mode has a floor of its own for the tunnel (`drains`) |
+| Palace G's small stair, statues of beasts | `hadish-g-stair.js`, `beast-statues.js` | five steps, two bulls; bull, ibex and leopard for the place's entrances |
+| the Treasury's rooms as built | `treasury-stores.js`, `treasury-goods.js`, `treasury-statues.js`, `store-goods.js`, `harem-pegs.js` | each find in its room (NOTES.md, "The Treasury, room by room") |
+| the museum's show walls today | `museum-show.js`, `museum-small-finds.js`, `museum-panels.js` | after the base's round pictures |
+| the fence on the mountain | `mountain-fence.js` | today only |
+| the sunk court of the southern plain | `south-court.js` | parapet, four stairs, two ibexes and two leopards after the dig of 1934 |
+| the double man-bulls | `manbull-capital.js` | the Tripylon's and the Hundred Columns' portico's capitals |
+| Building A's porticoes, the great hall on the plain | `south-portico.js`, `south-great-hall.js` | columns by plan; walls: `south-houses.js` |
+| the plain as built | `plain-plan.js` (where everything lies), `plain-soil.js`, `plain-ditches.js`, `garden-trees.js`, `plain-houses.js` | gardens, ditches, houses after the surveys of 2003-14; plants and single lines a guess (NOTES.md, "The plain as built") |
 | thorn scrub on slopes and plain | `scrub.js` | today by the satellite's density, as built a guess |
 | soldiers' rooms by torchlight | `room-torches.js`, `north-fort-inside.js` | light, soot, wear; all A |
 | the two rooms closing the street by the harem | `street-rooms.js` | the 1953 report, pp. 263-264 |

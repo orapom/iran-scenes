@@ -1,6 +1,6 @@
 // Inside the Apadana's towers and storerooms as built, by the finds of the 1953 report (pp. 73-75). Stores: furniture with bands and tacks of gold and bronze plaques, burnt where it stood; canteens; no doors between them, for no
 // pivot was found: they are open here too. South-eastern tower: a jar and two stone mastiffs in the vestibule; pots, sheep's bones and one arrowhead in the guards' passage; small column bases, much charcoal of timber and a bowl of
-// green pigment in the rooms behind. The other towers are furnished after it (A). Rooms without a window: torches burn by day too (A; no lamp was ever found on the site).
+// green pigment in the rooms behind. North-eastern tower: a standing ibex of pale limestone and pieces of its fellow (the 1957 report, pp. 69 f.: a pair "to embellish" the way in; where in the vestibule they stood is ours). The other towers are furnished after it (A). Rooms without a window: torches burn by day too (A; no lamp was ever found on the site).
 import { terraceGroup } from './frame.js';
 import { apaComplete } from './apadana-stone.js';
 import { APA, floorY } from './apadana-plan.js';
@@ -12,13 +12,16 @@ import { GOODS as W } from './store-goods.js';
 import { SOLDIER as S } from './soldier-goods.js';
 import { Room, TORCH, bracket } from './quarter-room.js';
 import { mastiff } from './tower-mastiff.js';
+import { statue } from './beast-statues.js';
+import { taPlain } from './tachara-ground.js';
 import { fires } from './fire.js';
 import { roomFires } from './room-torches.js';
 import { SB, rnd } from './tachara-geo.js';
 import { floors } from './mudworks.js';
 import { gateGroundMaterial } from './gate-ground.js';
-import { Mesh } from 'three';
+import { LOD, Mesh, Object3D } from 'three';
 
+const IBEX = { x: 83.95 - APA.cx, z: 74.65 - APA.cz };   // opposite the way in from the portico, the pair on either side of its axis
 const uv = ([a, b, c, d]) => [a - APA.cx, b - APA.cx, c - APA.cz, d - APA.cz], mir = ([a, b, c, d]) => [-b, -a, c, d];
 export function apadanaStoresInside(era = 'today') {
   const site = terraceGroup('apadana-stores-inside'); if (era !== 'complete') return site; const y = floorY(0) - 0.043, k = rnd(6.6), flames = [];
@@ -33,10 +36,11 @@ export function apadanaStoresInside(era = 'today') {
     room(t + '-inner', Q[1], (R, f) => { const r = Q[1]; R.along('n', 3.3, 1.25, (i) => S.timber(3.1, 9, 2 + i), { max: 2, h: 0.8 }).along(far, 1.5, 0.7, () => S.pigment(), { max: 1, h: 0.2 }).along('s', 0.7, 0.7, (i) => S.base(i), { max: 2, h: 0.35 }); torch(f, r, 's', X(r, 0.55)); });
     [3, 4, 5].forEach((i) => room(t + '-store-' + i, Q[i], (R, f) => { const r = Q[i]; if (i === 3) R.along('n', 0.72, 0.7, (q) => S.base(q), { share: 0.75, max: 9, h: 0.35, gap: 0.12 }); else if (i === 4) R.along('n', 3.3, 1.0, (q) => S.timber(3.2, 5 + q * 2, 11 + q), { max: 3, h: 0.7 }); else R.along('n', 1.6, 0.7, (q) => (q % 2 ? S.pigment() : S.sacks(4, q)), { share: 0.8, h: 0.6 }); torch(f, r, 's', X(r, 0.35)); })); }
   for (const [t, m] of [['ne', 0], ['nw', 1]]) { const Q = PLAN.NE.rooms.map((r) => (m ? mir(uv(r)) : uv(r))), far = m ? 'w' : 'e', near = m ? 'e' : 'w', T = (f, i, s, p) => { const r = Q[i], u = s === 'n' || s === 's'; torch(f, r, s, u ? r[0] + p * (r[1] - r[0]) : r[2] + p * (r[3] - r[2])); };
-    room(t + '-guard', Q[0], (R, f) => { R.along('n', 1.9, 0.95, (i) => W.arms(1.8, 25 + i), { max: 1, h: 2 }).along(far, 2.2, 0.48, () => S.bench(2.2), { max: 1, h: 0.4 }).along(far + near, 0.5, 0.5, (i) => S.pot(['water', 'jug', 'tall'][i % 3], i), { max: 4, share: 0.5, h: 0.8 }); T(f, 0, near, 0.2); });
+    room(t + '-guard', Q[0], (R, f) => { if (!m) for (const z of [-1.62, 1.62]) { const c = IBEX.z + z; R.taken.push([IBEX.x - 0.8, IBEX.x + 0.75, c - 0.4, c + 0.4]); f.block(IBEX.x, c, 1.26, 0.46, 1.7); f.shade(IBEX.x, c, 1.2, 0.42, 0, 0.55); } R.along('n', 1.9, 0.95, (i) => W.arms(1.8, 25 + i), { max: 1, h: 2 }).along(far, 2.2, 0.48, () => S.bench(2.2), { max: 1, h: 0.4 }).along(far + near, 0.5, 0.5, (i) => S.pot(['water', 'jug', 'tall'][i % 3], i), { max: 4, share: 0.5, h: 0.8 }); T(f, 0, near, 0.2); });
     room(t + '-sleep', Q[1], (R, f) => { R.along(near, 0.95, 2.0, (i) => S.bed(i + 1, 17 + i), { max: 5, gap: 0.4, h: 0.12, solid: false, back: 0.02 }).at(S.hearth(6), (Q[1][0] + Q[1][1]) / 2 + (m ? -0.9 : 0.9), Q[1][3] - 1.5, 0, [0.9, 0.9, 0.35]); T(f, 1, far, 0.55); });
     [[2, 0], [3, 1], [4, 2]].forEach(([i, q]) => room(t + '-store-' + q, Q[i], (R, f) => { R.along(far, q === 1 ? 1.9 : 0.72, q === 1 ? 0.6 : 0.7, (n) => (q === 0 ? S.pot('water', n) : q === 1 ? S.sacks(5, n + 3) : S.base(n)), { share: 0.75, h: 0.8 }); T(f, i, near, 0.3); }));
     room(t + '-long', Q[6], (R, f) => { R.along('s', 1.9, 0.6, (i) => W.rack(1.9, i % 2, 31 + i), { share: 0.6, h: 2 }); T(f, 6, 'n', 0.5); }); }
+  { const mat = apaComplete(taPlain(0xd9d0bd, 0.85)); site.userData.ready = Promise.all([-1, 1].map((q) => statue('ibex', mat, { at: [0, 0, 0], turn: Math.PI, tone: 0.5 + q * 0.1 }).then((o) => { const l = new LOD(); l.position.set(APA.cx + IBEX.x, floorY(IBEX.x) - 0.043, APA.cz + IBEX.z + q * 1.62); o.userData.noCollide = true; l.addLevel(o, 0); l.addLevel(new Object3D(), 34); site.add(l); }))); }
   // ---- the stores: the royal furniture, stacked and covered; the eastern group as found, the western alike by symmetry, the central one nearly bare in the finds
   const seats = (R, f, r, s, n) => { R.along(s, 0.86, 0.86, (i) => (i % 3 === 0 ? S.stacked(F, 0) : i % 3 === 1 ? S.stacked(F, 1) : W.bale(0.7, 0.55, 0.5, [0x7d342b, 0x36495f, 0xbfae88][i % 3])), { max: n, share: 0.85, h: 1.1, gap: 0.12 }); };
   const E = [...PLAN.ST.rooms.slice(11).map(uv)], WG = PLAN.ST.west.map(uv), one = (n, r, i) => room(n + i, r, (R, f) => { const wide = r[1] - r[0] > r[3] - r[2];

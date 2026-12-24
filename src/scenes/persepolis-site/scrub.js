@@ -9,7 +9,7 @@ import { groundAt } from './tomb-land.js';
 
 // [x0, x1, z0, z1, a hundred square metres carry]
 const ZONES = [[10, 300, -210, -46, 2.6], [-10, 420, -420, -210, 1.0], [292, 420, -46, 330, 1.1], [262, 330, 330, 420, 0.4]];
-const PLAIN = [[-118, 12, -380, -110, 0.9], [-60, 170, 366, 520, 0.7]], PLAIN_C = [[-430, 12, -380, 420, 1.9], [12, 260, 366, 560, 1.6]];   // the plain itself, today and as built
+const PLAIN = [[-118, 12, -380, -110, 0.9], [-60, 170, 366, 520, 0.7]], PLAIN_C = [[-430, 12, -760, -562, 1.9], [-34, 12, -380, 420, 0.7], [12, 260, 446, 580, 1.3]];   // the plain itself, today and as built
 // a cushion: stiff thin twigs out of one root, a rounded dense heap; its light is the heap's
 export function cushion(seed, N = 150) {
   const r = rnd(seed), p = [], n = [], c = [], wd = Math.sqrt(150 / N); for (let i = 0; i < N; i++) {
