@@ -1,6 +1,6 @@
 # 24:55 (to «من قبلهم») and «صدق الله العلي العظيم»: upper plate on the ledge of the first bay left of the amber niche, great mirrored hall, south wall: white thuluth on navy, one line and a half. Read off 60 frames of a film
 # (yt-O2lC8i2GUPM, 319 to 321.5 s) laid flat over each other, with os1741 and os2129 where a lamp or its glare lies on the plate in the film.
-# x along the navy field from its left tip, y from the field's upper line, thousandths of the field's whole height (0.45 m, three tiles; the Persian line below is nur55-fa). A small mark is followed round its edge: `edge:kind | x,y | how far round`.
+# x along the navy field from its left tip, y from the field's upper line, thousandths of the field's whole height (0.465 m, measured on os1741 against the lower band of 0.4224 m; the Persian line below is nur55-fa). A small mark is followed round its edge: `edge:kind | x,y | how far round`.
 = 24:55 وَعَدَ
 و | 6440,515 6430,495 6445,468 6475,452 6500,480 6508,530 6490,585 6450,632 6405,658 6355,658 6325,638 6312,605 / 6440,515 6475,522 6508,525
 ع | 6365,468 6335,448 6300,447 6262,475 6252,515 6266,555 6300,574 / 6402,525 6370,560 6320,590 6270,597 6222,580 6203,545

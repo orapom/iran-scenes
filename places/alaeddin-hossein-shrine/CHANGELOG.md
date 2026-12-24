@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 18, second step: the halls' short south faces after the large photo, the gold doorway's enamel, round bars and collars on the gates
+- **Reviewed by:** the scores after pass 17 (points 5, 8; east face: "sparse wing lettering, plain coolers"); the session's own look beside c2017-4 at 8320 px, os2095, dh-gold-door, bl11, day, night, phone.
+- **Halls' south faces** (`hall-wing.js`, east and west): windows with round heads in deep double rims (they were pointed), fanlights, panelled leaves, a white iron net in the lower one; panels of scrolls with two blue medallions; violet fields with lobed ends between turquoise scrolls, plain because unread (before: a small pattern in them); star brick, a belt of it between the storeys, stepped lozenges in the tall niches; herringbone pilasters with dark and turquoise chains; slats on the coolers, two air conditioners.
+- **Gold doorway** (`portal-sheets.js`): tympanum of gold scrolls on lapis round the turquoise medallion, rim of long cartouches with flowers between gold beads, deeper twist on the marble colonnettes; beside it two sheets in inlaid frames (their words are not legible: blank; the lines that stood there for writing are gone).
+- **Iron gates:** rings of round bar, ribbed gilt collars, smoother scrolls.
+- **Band of sura 76 on this face:** looked at again letter by letter on two photos laid over each other: about 45 % can be followed, too little to draw it after the original; it stays in the library's letters, with one open doubt written down in NOTES.md.
+- **Checks:** hidden lists anew (rooms 0 px; outside up to 706 px at the one eye inside a buttress, as before), 82 jumps, every room reached on foot.
+
 ## 2026-12-24: pass 18, first step: the halls' long walls and the painted plaster ceilings of the halls of piers, both anew
 - **Reviewed by:** the scores after pass 17 (points 2, 3, 6, 7); the session's own look beside irantarh-2, dh-hall-two and dh-pierhall-5, day, night, phone.
 - **Long walls** (`long-wall.js`, `long-wall-sheets.js`), every field redrawn after irantarh-2 enlarged: lozenge brickwork with nine glazed bricks in each heart (rust above, turquoise below), pilaster chains with their turquoise lengths, key pattern and nested squares in the slim panels, rows of red lozenges over the upper windows, nested squares over the lower ones, gold belt with blue stars between the storeys, grey-green rings on the buttresses.

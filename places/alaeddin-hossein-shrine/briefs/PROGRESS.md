@@ -500,3 +500,6 @@ P17 complete
 15:11 P18 begun: scores after pass 17 read; plan: (1) halls of piers: relief ceilings, mirrors; long walls: niches' muqarnas, brick, tile, band; (2) great hall: vaults, the texts read on the owner's film; (3) galleries, then streets
 15:20 P18 long walls anew (long-wall-sheets.js, hoods, wide recesses, grilles, band's field) and the piers halls' ceilings in painted plaster (pier-ceiling.js), lace beams, paler onyx: looked at by day and night beside irantarh-2 and dh-hall-two; checks running
 15:20 P18 two workers draw five more plates of the great hall (briefs/2026-12-24-p18-drawing-plates.md)
+15:34 P18 PUBLISHED 87540ee9 first step (long walls, ceilings of the halls of piers). Next: the halls' south wings, gate collars and portal, then the five plates when drawn
+15:38 P18 halls' south faces anew (hall-wing.js after c2017-4), gold doorway's enamel, framed sheets, gate's round bars; checks running; three workers draw (9:129, 57:28; 24:55, 39:9, 47:33; band of sura 76 on the wing)
+15:45 P18 the wing's band of sura 76 is not drawn: about 45 % of the letters can be followed on c2017-4 and bl18; it stays as it was, one open doubt noted (NOTES.md, "The halls' short south faces")

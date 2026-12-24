@@ -16,3 +16,8 @@ The Persian line is a second piece in the same file (`<id>-fa`), drawn only as f
 
 Deliver for each: `letters/<id>-notes.txt`, `<id>.draw`, `<id>.js` and `<id>.far.js`, `node tools/check-texts.mjs alaeddin-hossein-shrine` clean for it, blind pictures. Report after each finished one (at most 15 lines), then go on. One browser at most, long jobs with `nice -n 15`.
 If a plate cannot be carried by its pictures, say so plainly and stop there: a blank field is right, a guess is not.
+
+**Worker C (the band under the eave of the halls' short south face, east wing)**
+`insan-wing`: sura 76 from the basmala, two storeys of white thuluth on violet navy; live today in a font (`side-band.js`, `wingBandSheet`; its words and their proof: NOTES.md, search "76:1"). Picture: `places/alaeddin-hossein-shrine/refs/orig/c2017-4.jpg` (8320 px), the band runs from about (6330, 3500) at its left end
+to about (7950, 2300) at its right, 1900 px long; its right third lies in glare, a lamp hangs before it: there other pictures help (`dig/site/full/front/`, `bl18`, `refs/v-*`), and what none shows is completed in the same hand from the letters of its sister, the east face's band (`letters/insan.draw`, `insan-notes.txt`, `insan-draw.py`: same sura, same tile workshop as far as seen).
+Then, if time and picture allow, the lettered violet panels over the windows below it (LIST.md 69): one near the picture's middle is large and its right half sharp; read it first, name the verse by machine from the letters seen (`.work/script-fonts/quran-simple.txt`), draw only if the verse is certain.
