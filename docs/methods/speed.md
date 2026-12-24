@@ -1,0 +1,87 @@
+# Speed, cost, and working beside others
+
+Budget and tools: [GUIDE.md](../GUIDE.md), chapter 10. How this book works: [METHODS.md](../METHODS.md).
+
+## The best way we know now
+
+**1. Measure so that the number means something.** The machine is never quiet; single readings differ up to four times.
+- The graphics card's own time: `node tools/work/shot.mjs <url> <out.jpg> --gpu`. Old and new build on two ports, by turns, both orders, least of 30 to 40 frames. Two pages in one browser:
+  `__view.sleep(true, true)` in both first, or the front one goes on drawing.
+- Find the cost by hiding one thing at a time, in turn, in one picture. It is seldom what one thinks: 22 draws of a far gate cost more than its pixels; 159,000 fewer triangles gave nothing measurable.
+- One material: twelve sheets of it over each other, by turns with twelve plain ones, `gl.finish()` and a pause after each, least of 40 (`__view.cost()` in `src/lib/ground/demo.js`). Repeats to about
+  0.1 ms at a load of 10 to 25. Without the pause the plain one came out dearer.
+- Two pages in one browser suit the graphics timer (bursts of 8 frames by turns); for whole-frame time one page at a time in ABBA order showed a difference the pair had hidden (Sabalan).
+- A test machine that has seen the page keeps its shaders and hides the longest stops: make shader texts unique for a cold run.
+
+**2. What has paid, largest first.**
+- Do not draw what cannot be seen. Triangles of merged meshes sorted into 15 m cells: street of the Arg 5.7 to 3.4 ms (`src/scenes/arg-karim-khan/view-cull.js`). Lists of hidden meshes a room or
+  court, found with occlusion queries (`src/scenes/alaeddin-hossein-shrine/cull.js`, `make-unseen.mjs`,
+  4 minutes): 1,008,000 to 572,000 triangles. Look straight up too; make the lists last.
+- Light that adds nothing (lamps by day, faces turned away) still costs: one `if` round RE_Direct (`light-skip.js`, same scene): -0.7 to -1.4 ms, same picture.
+- Many lamps: bake a wash at the start (night 7.2-8.3 to 5.7-6.1 ms), or the nearest ten from a pool ([light.md](light.md)).
+- Far copies of every mesh over 2,500 triangles, made in a worker, swapped only while drawing: 4.63 to 2.24 million, 0.18 % of pixels differ (`src/scenes/persepolis-site/far.js`).
+- Seen through a door only what the door shows: Najaf's chamber 754,000 to 359,000 triangles, Mecca's plazas 21 to 13 ms (`src/scenes/masjid-al-haram/halls/outlines.js`). From the air leave out what
+  is too small to see (`src/scenes/imam-reza-shrine/kit/far-cull.js`: about 17 to 10 ms).
+- Count texture reads of a ground shader: 24 a pixel at Hormuz, two planes at three scales instead: about 6 to 3 ms. Matt things (earth, scrub, far leaves) with the plain Lambert light: Lut 14.8 to about 7.2 ms with sand and silt only where they lie.
+- Closed rooms: leave the sun out of their materials (`src/scenes/imam-ali-shrine/riwaq.js`, about 1 ms). One `discard` in a shared shader slows everything that uses it: pierced work gets a material of its own.
+- A mirror picture (pool, polished floor) is a second drawing: keep it while the eye stands still, off above 25 m.
+- Put what belongs only to an edge behind an `if`: half the cost of the ground shader was arithmetic, not pictures.
+- Draw walls first, leaves last; indoors the house before the trees: a great room 6.6 to 4.0 ms (Nazar Garden).
+- Plain colours of one part in one draw (colour and roughness on the points): 273 to 190 calls.
+- People close to the eye cost most ([people.md](people.md)). Tubes for twigs cost more than leaves ([plants.md](plants.md)).
+
+**3. No stop at the door.** Build the inside a part at a time a few frames after the opening view (longest frame 0.7 to 0.2-0.3 s); rooms as generators that yield, the room one stands in first
+(`src/scenes/saadabad-palace/slices.js`: 577-2557 to 378-591 ms before the door). Ask for shaders
+right after the first picture, three or four at once, not twelve; draw a plain stand-in until ready; drawing of sheets in workers; textures 2.5 MB a frame (`src/scenes/persepolis-site/ahead.js`, `stand-in.js`). Check: `tools/check-freeze.mjs`.
+What comes late must not stand black meanwhile: stone colour from the first frame, nearest first, `src/lib/ready.js`.
+
+The engine helps: `src/first-shaders.js` asks for the opening view's shaders together (40 scenes 58.8 to 15.6 s of standing page), `ctx.warm(part).then(show)` for later parts. Never toggle a light's
+`visible` or `castShadow` while running: use its intensity. Reading back from the graphics card
+waits for all that is queued: ask between two pictures, in strips (`idle()` in `src/explore-near.js`).
+
+**4. Prove "nothing changed" in node, not by pictures:** compare shader text and geometry of every caller, old and new; a second shows it. Pictures cannot: people and leaves move.
+
+**5. Walk it by program:** `node tools/check-walk.mjs <id> [--reach]` (214 doorways, 200 jumps in seconds; scenes whose ground is a function), `tools/walk-explore.mjs` on grids. After new glass or
+panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no picture.
+
+**6. Give speed a pass of its own, early.** Bishapur logged "over, as before" in every pass and stands at 13 to 20 ms against 6.
+
+### Working beside others
+- Is the port showing YOUR build? `node tools/serve.mjs --check <port> <folder>`. One session tested another's build for two hours, two publishings were lost to an own old server: write its process id
+  down and end it at DONE. Never build into the folder being served.
+- Never `pkill -f <words>` or `killall`, however harmless the pattern: it stopped other sessions' workers three times (once nine shared jobs and three scenes, since on macOS an option after the
+  pattern counts as one more pattern). `cmd & P=$!` ... `kill $P`. Block it where a worker
+  is started: `env PATH="<repo>/tools/work/bin:$PATH" claude -p "..." --disallowedTools "Bash(pkill:*)" "Bash(killall:*)"`. Its full path is still open.
+- Start a worker with "Read <task file> and carry it out". Give it one written brief with the last pass's lessons, the disk rule (no frame folder over 100 MB left behind) and "write the state every
+  few minutes": workers cut by a limit then lose little. Times from the clock, never by guess.
+- Before publishing a shared file compare it with the live one; `publish-part.sh` merges or refuses. A shared material's change goes out first and alone, then the parts.
+- A test script that goes on after a failed build shows the LAST pictures: delete the old sheet first, stop on error.
+- A trial that changes the opening view: behind an address switch, off, until the owner has chosen.
+
+- Let test scripts close their browser on a timeout too; six were found still running after hours. Read the publish script's `DRY=1` list first.
+- Cost of a worker is mostly re-reading its own talk: hand over at a safe step near 200,000 to 250,000 tokens, log with "next", measures and failures. Do not save on judges (all small helpers together were 8 %).
+
+### Traps in three.js and shaders
+- `shader.replace(...)` that finds nothing says nothing: a paving's whole wear step was dead from the day it was written while each review said "clean". Test that the text differs. Likewise `//` in one-line shader text swallows the rest.
+- A state flag read inside `onBeforeCompile` breaks when the other state is built meanwhile: read it when the material is made.
+- `aoMapIntensity` over 1 makes hollows negative: blue slivers. Slopes from dFdx/dFdy of a height show as 2 x 2 blocks in grazing light: keep slopes in the texture.
+- `addUpdateRange` on a DataTexture (r187) wrote only the first row of each range.
+- Faces turned the wrong way are invisible, not black: undersides of vault ribs were missing for 25 passes. Look at each new building from outside, above and below.
+- A patch without its own `customProgramCacheKey` shares another material's program. A power of a value just below zero gives black specks.
+- Two faces in one plane flicker (found in many scenes): 2 to 3 cm of cover. Repeated things (chandeliers, ceiling squares) laid on a grid cut through walls: cut them back by the wall's own outline and test by numbers.
+- Lines finer than a pixel break into dashes: widen them to the pixel (`fwidth`) and pale them by the same share.
+- Thin brass merged into one mesh (lamp chains) smears dark blotches in the shadow map: `castShadow = false`. A strip of sun under every ceiling is the shadow's bias.
+- Seeded chance numbers: put new things last, or everything after them moves.
+- Explore mode reads solids when it starts: hidden parts are not there. Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
+  (`src/scenes/persepolis-site/walk-mass.js`). Instanced sets swapped by hand want an unseen solid of their own.
+
+## What did not work, and why
+- **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.
+- **Taking night lamps out by `visible`:** the first change to night recompiles everything, 11.7 s under load. The `if` does the same without it.
+- **Hiding what stands behind low or open walls** (lanes at Kazerun): 10 % fewer triangles and visible things missing.
+- **A resolution that adapts while moving:** each change stops the picture 0.13 to 0.2 s. **Nearest-first drawing or a depth pass for people:** no gain.
+- **Single numbers from a wrong unit:** head maps fifteen times too fine cost 48 s, a blur that was not needed 0.5 s. Print cells per kind before making anything faster.
+
+## Open: not good enough yet
+- Few scenes were measured on a quiet machine; the shrine in Shiraz stood there at 8.1 ms a frame (5.4 on the graphics card), Bishapur at 13 to 20. An empty page takes 2.3 to 2.8.
+- `light-skip.js`, `far.js`, `view-cull.js` and `walk-mass.js` each live in one scene, `slices.js` in two versions.

@@ -344,6 +344,9 @@ a reason. How: [src/lib/README.md](../src/lib/README.md#the-treasury). When you 
 
 ## 6. Tools and when to use each
 
+**Before you make a part, look up its craft in [METHODS.md](METHODS.md)**: the best way we know, what failed and why, what is
+still open. If your way turns out better, or fails in a telling way, change that page in the same commit as the scene.
+
 | Tool | Use it for | Avoid it for |
 |---|---|---|
 | **Plain three.js code** | layouts, walls and courses, stairs, terraces, repeated architecture, instanced vegetation, water, shaders, procedural canvas textures (`src/tex.js`) | organic forms (statues, faces, drapery), deep carved relief |
@@ -436,8 +439,8 @@ Most gain for the time: Sculta for architecture. Frame time was measured on a bu
   outside the repo).
 
 ### 6.5.1 Mirror work (aine-kari)
-Small facets built as real tilted pyramids, in dark and light pieces, read closer to the photos than a flat sparkling
-texture. Working examples: `src/scenes/imam-reza-shrine/kit/aine.js` and `kit/mirror-vault.js`.
+The drawing after the photo, and glass that shows its own room: [methods/mirror.md](methods/mirror.md) and
+[src/lib/shrine/README.md](../src/lib/shrine/README.md). (The older way, small tilted pyramids in dark and light, was beaten by it.)
 
 ### 6.6 Downloads and size
 No image files unless clearly better than procedural ones; under 1.5 MB per scene (WebP/JPEG, made by you), unless the
@@ -457,7 +460,17 @@ owner approves more for a tool trial. Heavy assets load lazily (dynamic `import(
 | Old walls from near, laid stone by stone: rubble, fired brick, mud brick under plaster (24 Dec 2026) | `wall` from `src/lib/walls.js` | [walls/README.md](../src/lib/walls/README.md) |
 | Grounds that look used: tooled paving slab by slab, trodden earth with grit and tufts, worn lime floors, with a map of paths, walls and drains (25 Dec 2026) | `ground`, `groundMaterial` from `src/lib/ground.js` | [ground/README.md](../src/lib/ground/README.md) |
 | Parts helpers and the part viewer | `src/lib/part.js` | [lib/README.md](../src/lib/README.md) |
-| Weather (rain, snow, dust, wind) | not ready yet | when it is, its README; until then, the sky's cloud and haze weathers |
+| Weather: mist, fog, rain, snow, hail, wind, storm, dust, at levels (the scene page runs it; no work for the scene) | `src/lib/weather.js` | [weather/README.md](../src/lib/weather/README.md) |
+| Texts and inscriptions, drawn after the original | `inscription` from `src/lib/script/inscription.js` | [script/README.md](../src/lib/script/README.md) |
+| Shrines: mirror work, tile, gold, marble, muqarnas, lamp-lit rooms | files of `src/lib/shrine/` | [shrine/README.md](../src/lib/shrine/README.md) |
+| Reliefs and tile fields drawn after a photo | files of `src/lib/relief/` | [relief/README.md](../src/lib/relief/README.md) |
+| Carpets on the knot grid | `carpets` from `src/lib/carpets/carpets.js` | [carpets/README.md](../src/lib/carpets/README.md) |
+| Trees | `makeTrees` from `src/lib/plants.js` | [plants/README.md](../src/lib/plants/README.md) |
+| Pack animals and their loads | `makeAnimals`, `caravan` from `src/lib/animals.js` | [animals/README.md](../src/lib/animals/README.md) |
+| Cars and motorcycles | `makeCars` from `src/lib/cars.js` | [cars/README.md](../src/lib/cars/README.md) |
+| Flags, banners, hanging cloth; the official flag | `src/lib/flags.js`, `src/lib/flag.js` | [flags/README.md](../src/lib/flags/README.md) |
+| Any number of lamps by night; contact shades | `makeLamps` from `src/lib/lamps.js`, `Contact` from `src/lib/contact.js` | [lamps](../src/lib/lamps/README.md), [contact](../src/lib/contact/README.md) |
+| The shadow light on the real sun | `sunLight` from `src/lib/sun-light.js` | the file's head |
 
 Each library returns a `group` to add and `update(t, dt, camera)` / `applyColors(col, night)` to call from the scene's
 own hooks. Use the right wardrobe for the place (people at a holy site, pilgrims, families), the right species and
@@ -613,7 +626,8 @@ CLAUDE.md into the console, `await snap()`, then take the screenshot.
 ## 12. Passes: review, fix, record
 
 Every pass leaves the place more accurate, more detailed and more complete. How you get there is yours to decide (CLAUDE.md, "Your way
-of working is yours"); what others found out is in [METHODS.md](METHODS.md). The order below is the default that has worked so far:
+of working is yours"); what others found out, by craft, is in [METHODS.md](METHODS.md): look up
+the craft before a part, and change its page in the same commit when you found something better. The order below is the default that has worked so far:
 
 1. **Independent Opus review of the latest version** (owner, 23 Dec 2026). An Opus 5.6 worker that did not build it takes fresh frames
    (`tools/work/shot.mjs`: day/night, desktop/phone, close views in explore mode, each era), compares them with `places/<id>/refs/`
@@ -772,6 +786,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] Shape, parts, texture, light and life; nine-part crop comparison until nothing looks computer-made.
 - [ ] None of the typical rejections left.
 - [ ] More accurate, more detailed and more complete than the last pass.
+- [ ] Something worked better, or failed in a telling way: its craft's page in docs/methods/ changed (METHODS.md, "How this book stays alive").
 - [ ] CHANGELOG entry (what was added, reviewed by, what is still missing) and README sections updated.
 - [ ] PROGRESS log with real clock times; last line DONE.
 

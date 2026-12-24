@@ -1,0 +1,69 @@
+# Reliefs and statues
+
+Relief library: [src/lib/relief/README.md](../../src/lib/relief/README.md). Scores realism/accuracy. How this book works: [METHODS.md](../METHODS.md).
+
+## The best way we know now
+
+**1. Choose by the carving's depth and the eye's distance.**
+
+| Case | Way | Result |
+|---|---|---|
+| flat relief on a level wall (to about 13 cm), seen from 3 m or more | photos laid flat, bodies and folds as named lines with heights, colours measured one a line (`src/lib/relief/bake/relief.py`) | trial 4.5/4 to 6.25/6.75; relief I of Bishapur 3/2 to 5.5/6 in the first round, no higher in three more; relief II, sculpted in metres by its own script, 3/2.5 to 5.5/6 |
+| deep (20 to 30 cm), seen from many sides | match with a wide tolerance, lens from the photo's data, bend each photo onto one by a cubic: 12 to 20 mm apart instead of up to 900 | relief IV 3/2.5 to 6/6.5 |
+| hollow or curved wall | join the photos into a 3D model, unroll it, sculpt | relief III 3.5/3 to 5.5/6 |
+| rows of figures by the hundred (Persepolis) | a second sculptor of height fields: mass over mass, each with its own cut, folds as steps, relief 2.4 to 3.5 cm, meshes of 3 to 3.6 mm near (`src/scenes/persepolis-site/relief-carve.js`, `relief-people.js`) | 4.5/6 to 6.5/7 (5.5/6.5 from a stricter judge on the same frames), about 55 minutes for the stairs |
+| statue, colossus, capital, head or hanging cloth nearer than 3 m | a real mesh, below | |
+
+Nine photos of one plane give lenses, plane and height together when two uprights and one level line are known. Two frontal photos can each hide an end: compare BOTH ends before setting the scale.
+
+**2. Bodies, then heads, then folds.**
+- Bodies over about 20 cm: the library's level face with round shoulders looks like a biscuit. Blow each body up inside its outline, thin things lying on it
+  (`src/scenes/bishapur/reliefs/drawn/mass.py`): relief VI 3.5/3 to 5.5/6. No cure for everything: relief V ended at 5/5.5, "inflated cushions".
+- A head from parts (cap, face, nose, moustache, beard, hair, neck), each a little different, after close photos. One outline with lines across reads as a bandaged mask.
+- Hair and beard: a smooth block with two or three folds. Combed lines read as ropes.
+- Straight from point to point with rounded corners (`crisp`): splines between far points swell like gingerbread.
+- Upright sides fray on a height sheet: ease them to a bevel (slope 3.4, lip 36 mm), slopes per vertex, a calm mean of the pictures there.
+
+**3. Look at it alone, under raking light, and beside a side-lit photo.** It showed holes on chests, floating bowls, a tall hat taken for bare rock, within a minute. `relief.py fit` nudges heights
+until light and shade agree with several photos; it cannot tell stain from shade, so depths may grow only a little.
+
+**4. "Computer-made" is usually not the carving.** Enlarge 50 cm of photo and render side by side: is the grain in the light or in the colour? It was in ours; colour speckle down to a third: two
+judges went from 6 and 6.5 to 6.5 and 6.5 and stopped naming it first. Black cut-outs at Persepolis were a polish that mixed 72 % toward black, burnt white was a floodlight 9 m
+off. Flat in the scene and round on the part viewer: the light. In shade, a term from the relief's own heights brings folds back.
+
+**5. A statue: solve the cameras, get the base forms right, then detail.**
+- 5 photos and 20 landmarks (tomb of Ferdowsi, median 5 mm), or 23 visitors' photos matched and the surface swept until they agree (statue of Shapur Cave, 2 to 5 mm; the model by eye was 46 mm off):
+  `src/scenes/shapur-cave/blender/survey/README.md`. Compare depths from narrow and wide pairs: one cropped photo bent the whole solve by 15 mm.
+- Read proportions as numbers first. The faults were always proportion (shoulders 0.53 m for 0.42), never detail.
+- Blender by script: distance volumes for the body, cloth sheets, strokes traced in the photo's pixels; 25 to 50 s a look, the full build once at the end; shade baked into the high mesh's vertices
+  with the light meshes hidden; unwrap on a smoothed twin; 38,000 and 7,500 triangles. Example `src/scenes/tomb-of-ferdowsi/blender/`; steps in
+  GUIDE 6.3. About 40 minutes for the good model.
+- Middle distance without Blender: a distance field in node, about 20 s a statue (`src/lib/animals/sculpt/field.mjs`).
+- Colossi: sections on the report's 1:100 elevation and two solved photos, loft through them (`src/scenes/persepolis-site/gate-bull-body.js`).
+- An animal: one skin over legs, body, neck (stations with half width and height, smooth union): `src/scenes/chogha-zanbil/skin.js`. Bronze boots: laid surfaces with creases by hand after the photo (13 minutes).
+
+**6. Broken stone:** a block cut by a few flat planes at measured angles, worn edges whose radius varies in bites, tops torn in small pieces (`src/scenes/persepolis-site/broken-stone.js`). Wear only
+takes AWAY; wear carving and ground down together. **Paint:** two pigments and their shares in a cell, the shader draws the line between (stairs 5/6 to 6/7).
+
+**7. Detail finer than the mesh** (locks 7 cm on a 5 cm mesh) belongs in the shader on a lattice carried by the mesh. Weathering noise over fine carving down to a quarter.
+
+**8. Ask of every limb and panel: which photo shows it?** A third foreleg, two "blank panels" and a lion-and-sun badge that was a winged figure went out that way. Beasts of two palaces stood 90 degrees off their beams.
+
+**9. Painted walls:** full-size photo, single stones and figures counted and traced, a figure in three to five tones (Nazar Garden 4/3 to 7/7.5 over seven rounds).
+
+## What did not work, and why
+- **Statue carved in browser code:** five rounds, "harsher and blockier than the marble", start-up 6.7 s against 2.9 with the mesh.
+- **Detail on wrong base forms:** three rounds thrown away.
+- **Deeper relief for more life:** 7.5 to 12 cm gave "boards"; the real depth is 2 cm.
+- **Solids by marching cubes near the eye:** stiff dolls.
+- **More wear** (`worn` 0.4 to 0.6): real stone, lost drawing (accuracy 6.75 to 6). 0.15 to 0.3.
+- **Breaking by soft noise** ("melted"), **axis-parallel cuts** ("stacked boxes"), **a smooth round lump** (egg, thumb, mushroom).
+- **Colours as a grid of measured squares:** hue agreement 0.92, but it is a small copy of the photo. We ship none.
+- **Overlapping lofts of equal height** shred each other: one loft whose section follows the carving's edges.
+- **A mane as round worms:** the solid mane first, then shallow S-shaped grooves (not yet done at Saadabad).
+
+## Open: not good enough yet
+- Figures from height sheets stop at 5.5 to 6.25 ("swollen", "padded"): no undercuts, no chipped edges at 2.5 mm a pixel. Nobody has tried a real mesh on a relief. True stereo from five photos in a
+  row by one visitor was under trial at Bishapur on 25 Dec.
+- Beasts at Persepolis ("cut-out toys"), heads and muzzles at Chogha Zanbil.
+- Exact shape alone moves judges little: they name the rock round it first ([rock-walls.md](rock-walls.md)).
