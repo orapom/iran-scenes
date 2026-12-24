@@ -16,7 +16,7 @@ export const RELIEFS = [
     // the hollow as measured across the chord (21 photos joined into one model, NOTES.md "Relief III"): not a circle, a rounded wedge; metres behind the panel's plane
     curve: [0.07, -0.24, -0.54, -0.83, -1.09, -1.33, -1.55, -1.74, -1.90, -2.02, -2.11, -2.16, -2.16, -2.13, -2.05, -1.94, -1.81, -1.64, -1.45, -1.23, -1.01, -0.76, -0.51, -0.25], lean: 0.0466 },
   { id: 4, bank: 'n', at: [991, -427], n: unit(-0.46, 0.887), w: 8.45, h: 4.53, sill: 1.45, back: 0.32, hollow: 0 },   // the drawn sheet with the rock of its frame; the carved field in it is 7.45 m wide, 3.40 m high, its ledge 0.35 m higher
-  { id: 5, bank: 'n', at: [1041, -413.5], n: unit(-0.22, 0.975), w: 9.4, h: 5.0, sill: 3.2, back: 0.8, hollow: 0 },
+  { id: 5, bank: 'n', at: [1041, -413.5], n: unit(-0.22, 0.975), w: 10.2, h: 6.4, sill: 2.3, back: 0.95, hollow: 0 },   // the drawn sheet; the carved field in it is 9.40 m wide, 4.9 m high, its ledge 0.9 m higher, the dead man under it
   { id: 6, bank: 'n', at: [1063.5, -407.5], n: unit(-0.16, 0.987), w: 11, h: 4.5, sill: 6.5, back: 1.4, hollow: 0 },
 ];
 // how far a panel's face lies behind its plane, u metres from its middle

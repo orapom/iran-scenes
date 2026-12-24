@@ -232,7 +232,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 | II, Shapur I, triumph | 1054, -183 (B) | N (C) | 12.46 x 4.52 (A) | 0.7 (C, b095) |
 | III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A); 7.3 high in the scene with the lowest row down to its feet (C) | 2.4 (C, b101; fits the channel's scar) |
 | IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A); 3.55-3.65 high by our measure (C), see "Relief IV" | 1.8 (C, f158, against people) |
-| V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A), 5.0 in the scene | 3.2 (C, f153) |
+| V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A); 4.8-4.9 high by our measure (C), see "Relief V" | 3.2 (C, f153) |
 | VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), 4.5 in the scene | 6.5 (C, f151) |
 
 - **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I; ours is measured on photos ("Relief I" below).
@@ -368,6 +368,22 @@ Places are millimetres on the drawn sheet: x from its left edge as one looks at 
 - **Colours (C):** middle of seven photos in different light, one colour measured for each drawn patch, mixed half and half with one read by eye. White, grey-violet and orange runs from the brow; grey dromedaries with lichen; brown-black bed of the channel; pale lower field.
 - **Standard, banner, inscription:** none seen.
 
+<a id="relief-v"></a>
+## Relief V (relief-5 pass 1)
+Places are millimetres on the drawn sheet: x from its left edge as one looks at it, y down (10200 x 6400); the carved field goes from x ~390 to ~9640, the brow lies at y ~620, the ledge at 5500, the dead man between 5560 and 6100.
+
+- **How it was measured (C):** the wall's plane solved on c63 (a phone's lens length assumed, 0.74 of the long side): the water's edge, the two horses' rumps and the ledge taken as level, the frame's sides as leaning evenly inwards. The breadth 9.40 m (A) then gives 4.8-4.9 m from ledge to frame; published are 4.90 and 5.04 (A). Nine more photos were bent onto it; median left between them 5-26 mm. g1-pl18 no. 2 sits on 24 points only.
+- **How well the drawing sits:** outlines were read off a 10 cm grid. The library's edge check says little here: 27 % of our lines lie within 64 mm of an edge in the photos, 24 % when the same lines are laid 23 cm aside, as stains and shadows give edges everywhere. No single largest deviation was measured; by eye the outer edges of mantles and arms are off by up to some 5 cm.
+- **Depth (A, first excavator, report I p. 76):** 30 cm. Ours: horses 29-32 cm, heads 30, thighs 35, arms 33-35, far cloth 6-12 (D, by their shadows and the side views rel5-side-king, rel5-depth-horse).
+- **Who is who (A, report I pp. 76-79; Livius, relief page V; Callieri 2020):** left Ahura Mazda on horseback, crenellated crown with curls inside it, flat diadem, long beard, mantle; he holds out the ribboned ring. Right Bahram I, crown of rays under the great ball of hair, diadem, beard drawn through a ring, pearls, one hand to the ring, the other on his sword. (The report's text says the god is on the right and the king on the left: it speaks from the figures' side.) Both horses raise one foreleg; three locks of the mane stand for a grip; round discs, bells, a plaited tail.
+- **The dead man** on the ledge under the king's horse was added later (A, Livius). He lies on his cheek, a banded cap at the left, one arm bent under him (C, rel5-fallen-head, rel5-fallen-whole).
+- **The king's face** looks like a stump from the front and is whole from the side: closed eye, large nose, mouth (C, rel5-side-king, rel5-king-crown). The god's face is broken off, only temple and beard stand.
+- **Frame (C):** a soffit more than a metre deep, stepping up in an arch round the ball; a deep pier at the left, almost none at the right; a block left uncarved at the right; a great crack farther right, 11.6 m from the sheet's left edge at the height of the brow's top.
+- **Damage (C):** the bed of the later channel ate the wall below y ~4750 and took the hooves; g1-pl17 shows the channel in place (stones over the feet), rel5-1967-front its plants. Below it the wall is worn to a slope.
+- **Date (A):** Bahram I, 273-276 (Livius; report I), so **in the year 270 nothing is carved here.** The scene shows uncut rock, its form ours (D). The relief as it was cut stands alone in the part viewer (`/parts/?part=bishapur/relief-5-cut`): hooves, the god's face, the ball's folds, reins, discs on the king's horse and its chain are guessed (D), after the drawing of 1841 (u-map-78) and the other horse. No source for paint was found: none is shown.
+- **Colours (C):** middle of six photos in different light, one colour for each drawn patch, half measured and half read by eye. Rock: our lit frame before the last changes gave red/green/blue 161/144/117 over the brow, rel5-context-front 162/141/113.
+- **Standard or banner:** none seen. The pleated cloths behind both heads are the ends of the diadems.
+
 ## Standards on the reliefs
 Only what a photo shows. Forms: carved clearly / worn / only read so by an author.
 - **Relief III, row 4, right, over the groom before the chariot (u ~8.0, v 2.27-2.52):** a small upright rectangular block under the ledge. **Not sure:** it may be a tablet or standard held up, or only a piece of the frame. Photo w04 (Wikimedia Commons, page in SOURCES.md). Built as a plain block. No cloth or flag was made out on this relief.
@@ -447,7 +463,7 @@ Several titles and the whole left half of line 1 were chiselled away later; the 
 **Place and size.** On c62 (nearly level) the shaft's foot, the text and the capital give: line 1 at 0.68 of the shaft's height (4.25 m over its foot in the scene), the mortar's upper edge at 0.47, the square socket at 0.87, a lower hole at 0.36; the text's middle looks to the SE, some 4 degrees right of the socket (c51, c53). The text is 0.73 m broad along the round and about 1.4 m high, a line every 5.5-6 cm, letters 2-2.5 cm (C). The unrolled photo alone gives 18 % less height; the level photo is followed.
 **The stone round it.** Socket, crack, mortar and the worn row at line 14 are now where c51 and c53 show them; the shaft's drum joints were moved to fit (3.46 and 2.76 m).
 **In 270** the text stands sharp and whole on a shaft of one stone, without crack and mortar, with the lower lines from the edition; line 10 of the Parthian and the hammered word of line 13 stay out. Narseh's text is later than 270 and not there.
-**Narseh's text** stands at the panel's right edge, some 0.96 m broad and 1.2 m high (c63, c55; C). The relief's figures are not carved yet, so it stands on the bare panel.
+**Narseh's text** stands at the panel's right edge, some 0.96 m broad and 1.2 m high (c63, c55; C). Since relief-5 pass 1 it stands on the drawn stone beside the king's mantle, at the same place. rel5-front-sidelight and rel5-inscription show it better than c55 did, and are not used for the strokes yet: for the part "inscriptions".
 
 <a id="official-drawings"></a>
 ## What the official drawings say

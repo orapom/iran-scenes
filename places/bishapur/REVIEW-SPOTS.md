@@ -97,6 +97,12 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | rel4-3-envoys-day | relief-4 | today | day | 991.21, -423.06 | 1.65 | 27.4 | 26 | 62 | g1-pl16, b108, g1-pl18 |
 | rel4-1-front-night | relief-4 | today | night | 987.55, -420.35 | 1.65 | 27.4 | 12 | 52 |  |
 | rel4-1-front-270 | relief-4 | complete | day | 987.55, -420.35 | 1.65 | 27.4 | 12 | 52 | f155, f158 |
+| rel5-1-front-day | relief-5 | today | day | 1038.91, -404.23 | 1.65 | 12.7 | 22 | 56 | c63-relief-5, b137, f161, rel5-front, b118 |
+| rel5-2-king-day | relief-5 | today | day | 1041.84, -408.59 | 5.4 | 12.7 | 3 | 58 | rel5-front, c63-relief-5, g1-pl18 |
+| rel5-3-god-day | relief-5 | today | day | 1037.84, -409.5 | 5.4 | 12.7 | 3 | 58 | rel5-front, c63-relief-5, g1-pl18 |
+| rel5-4-side-day | relief-5 | today | day | 1032.3, -406.75 | 1.65 | 50.7 | 20 | 56 | f152, f153, f154 |
+| rel5-1-front-night | relief-5 | today | night | 1038.91, -404.23 | 1.65 | 12.7 | 22 | 56 |  |
+| rel5-1-front-270 | relief-5 | complete | day | 1038.91, -404.23 | 1.65 | 12.7 | 22 | 56 | f153, f154 |
 | join-1-from-gorge | join | today | day | 1396, -290 | 3 | 41 | 6 | 50 | f138, mountain-from-below (cave) |
 | join-2-road | join | today | day | 3000, -716 | 1.65 | 21 | 7 | 50 | mountain-from-below, view-out-plain (cave) |
 | join-3-village-path | join | today | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below (cave) |
