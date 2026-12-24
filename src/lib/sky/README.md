@@ -42,6 +42,7 @@ Optional, for a scene that wants more:
   degrees, continuous: use it for lamps that come on as the sun sets, `lampsOn(sky)` from `sky.js` gives 0 → 1 from 4°
   up to 4° down), `sunAz`, `moonAlt`, `moonIllum`, `moonPhase`, `moonlight` (0..1), `sunDir` / `moonDir` (unit vectors
   in scene coordinates, where the bodies are drawn), `realSunDir`, `weather`, `date`, `minutes`.
+- For shadows that fall as at the real place use `src/lib/sun-light.js` (24 Dec 2026); the next is the older way.
 - `sky: { light }` returned from `build`: a DirectionalLight that the sky aims from the drawn sun (or moon) every
   frame, so shadows follow the time.
 - `sky: { light, trueHeight: true }` (22 Dec 2026): the light keeps the drawn body's side but comes from as high as the body

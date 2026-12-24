@@ -483,8 +483,10 @@ explore: {
 - **The sun and moon are seen**: by day the sun, by night the moon, high in the frame as real bodies; out of view
   they are eased in, keeping their real height. A scene may place them with `sky: { ndc: [x, y] }` where they
   really stand for that view.
-- **Shadows agree with the sun**: return `sky: { light }` (a DirectionalLight the sky aims every frame), or aim your own
-  key light from the same side as the drawn sun.
+- **Shadows agree with the sun, at every hour** (owner, 24 Dec 2026: "the shadows are not moving with the sun"): `sunLight(ctx, light, { north, box, dir })` of `src/lib/sun-light.js` aims a scene's
+  shadow light where the real sun stands, by night the moon, without a jump at dusk, the shadow map drawn anew only when the light has turned half a degree; `north` as in the site map. A view composed under one
+  light opens at the hour that has it: `sky: { date, time }` beside `build`. A view to the north also wants `sky: { exact: 'sun' }`, or the drawn sun is turned round into the picture. Look at a whole day at once,
+  old beside new: `node tools/day-sheet.mjs <id> <out.jpg> <url> [<url 2>]`. (The older way, `sky: { light }`, aims from the drawn sun, which may have been turned.)
 - **Lamps at sunset**: `applyColors(col, night, sky)`; `lampsOn(sky)` from `src/lib/sky.js` gives 0 → 1 as the sun
   goes from 4° up to 4° down. Use `sky.sunAlt`, `sunDir`, `moonDir`, `moonlight`.
 - **Night from night photos**: the place's real lighting (floodlights and their colour, lit windows, street lamps,
