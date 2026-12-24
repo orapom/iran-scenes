@@ -1,7 +1,7 @@
 # Sources that would not open
 
 Important sources nobody has been able to read yet (rule: CLAUDE.md, "Never lose an important source"). Try every open row at the start of a pass; remove it only when the source has been read, and say where its
-facts went. "Owner" = needs a person: a login, a check for humans, a library, a site that refuses programs.
+facts went. A file you get goes into the place's library at once (`LIBRARY.md`, docs/GUIDE.md 3.2.1). "Owner" = needs a person: a login, a check for humans, a library, a site that refuses programs.
 
 | Scene | Source | Why it matters | Tries (date: answer) | Needs |
 |---|---|---|---|---|

@@ -27,6 +27,7 @@ if [[ -z $FORCE && $id != - ]]; then old=(); for g in $(git -C $T ls-tree -r --n
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { old+=("$g ($c)"); break; }; done
 done; (( $#old )) && { echo "REFUSED: $#old of $id's files in $S are older published versions; take origin/main's in first (FORCE=1 only to undo on purpose):"; print -l ${old[1,8]}; exit 1; }; fi
 for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
+[[ $id != - && ! -e $S/places/$id/LIBRARY.md ]] && git -C $T checkout -q HEAD -- places/$id/LIBRARY.md 2>/dev/null   # a worktree older than the list of books must not delete it
 if [[ -z $FORCE && $# -gt 0 ]]; then python3 $T/tools/work/merge-shared.py $T $S "$@" || exit 1; fi   # never undo what others published since
 [[ $id != - && -d $T/places/$id/refs ]] && find $T/places/$id/refs -mindepth 1 ! -name README.md -delete   # photos never go in; the README stays
 p=(); for f in $own "$@"; do [ -e $T/$f ] && p+=($T/$f); done
@@ -45,7 +46,7 @@ if f"'{i}': () => import" not in v and f"{i}: () => import" not in v:
 PY
 ln -s $R/node_modules $T/node_modules; cd $T
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -B2 -A6 -i "error" $T.log | head -20; echo "BUILD FAILED, nothing published"; exit 1; }
-rm -rf dist-x node_modules; git add -A src places; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
+rm -rf dist-x node_modules; [[ -f tools/library-index.mjs ]] && node tools/library-index.mjs > /dev/null; git add -A src places; [[ -f docs/LIBRARY.md ]] && git add docs/LIBRARY.md; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
 git -c user.name="$(git -C $R config user.name)" -c user.email="$(git -C $R config user.email)" commit -q -m "$msg"
 [[ -n $DRY ]] && { echo "DRY: would publish"; git show --stat --format=%s HEAD | tail -12; exit 0; }
 for n in 1 2 3 4 5; do git push -q origin HEAD:main 2>/dev/null && { echo "PUBLISHED $(git log --oneline -1 | cut -c1-70)"; exit 0; }; git fetch -q origin; git rebase -q origin/main || { git rebase --abort; echo "REBASE CONFLICT, not published"; exit 1; }; sleep 3; done

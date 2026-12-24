@@ -12,6 +12,7 @@ the reviews and the task briefs. With it, anyone can pick up any scene, refine i
 |---|---|---|
 | `README.md` | What the place is (Persian and English names, a paragraph in each language), the viewpoint and why, how it is built (parts → files in `src/scenes/<id>*`), day/night, eras, known gaps, frame time, a short history of the place with sources | yes |
 | `SOURCES.md` | One row per reference image: file \| page URL \| image URL \| author/licence \| what it shows \| date found; plus "Other sources" (elevation data, plans, published reconstructions, history sources) | yes |
+| `LIBRARY.md` | The books, papers, reports, plans and films held as files in `refs/library/` (git-ignored): file \| work \| pages \| wanted for \| address or library \| rights \| checksum \| how far read. How: docs/GUIDE.md, 3.2.1; all places in one table: docs/LIBRARY.md | when there are any |
 | `NOTES.md` | Measured facts and proportions, each with its source; inscriptions only with their confirmed text and source | yes |
 | `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, who reviewed it, what is left. Added in the same commit as the code change | yes |
 | `refs/` | Local copies of the reference images. Git-ignored except `refs/README.md`: the repo is public and photos are never committed. Rebuild with `node tools/fetch-refs.mjs <id>` | `refs/README.md` |

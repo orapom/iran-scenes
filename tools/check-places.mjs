@@ -4,6 +4,9 @@
 // CHANGELOG.md, refs/README.md, reviews/ or briefs/, or when its newest CHANGELOG entry (## YYYY-MM-DD) is older than
 // the last commit that changed src/scenes/<id>.js or src/scenes/<id>/. A place being built (a folder but not built)
 // gets the same checks as warnings. Template text left in place is a warning. Exit code 1 when anything fails.
+// A place with books, papers, plans or films (places/<id>/LIBRARY.md, docs/GUIDE.md 3.2.1): the list's form is checked everywhere; where the files
+// themselves lie (places/<id>/refs/library/, only on the computer that keeps them) every file must have its row and every row its file and the
+// checksum that fits. From a worktree, `--held <main clone>` checks the worktree's lists against the files in that clone. Test: tools/test-library.mjs.
 // Needs the git history (in CI: actions/checkout with fetch-depth: 0).
 //
 // Given border files instead, it runs the map pin check (tools/check-pins.mjs):
@@ -13,12 +16,14 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const args = process.argv.slice(2);
+const args = process.argv.slice(2), heldAt = args.indexOf('--held'), held = heldAt < 0 ? null : path.resolve(args.splice(heldAt, 2)[1] || '.');
 if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
   await import('./check-pins.mjs');
 } else {
   const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const { PLACES } = await import(path.join(ROOT, 'src/places.js'));
+  const { allLibraries, checkLibrary } = await import('./library.mjs'), { indexText } = await import('./library-index.mjs');
+  const libs = allLibraries(ROOT); let works = 0, heldN = 0;
   const P = (id, f = '') => path.join(ROOT, 'places', id, f);
   const ids = new Set(PLACES.filter((p) => p.built).map((p) => p.id));
   if (existsSync(path.join(ROOT, 'places'))) for (const d of readdirSync(path.join(ROOT, 'places'))) if (!d.startsWith('_') && statSync(P(d)).isDirectory()) ids.add(d);
@@ -53,11 +58,17 @@ if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
         const t = existsSync(P(id, f)) ? readFileSync(P(id, f), 'utf8') : '';
         if (/«نام فارسی»|YYYY-MM-DD: short title|Copy this folder to places/.test(t)) warn.push(f + ' still has template text');
       }
+      // the library: always the list's form; the files where they are
+      const lib = await checkLibrary(ROOT, id, { held: held || ROOT, all: libs });
+      bad.push(...lib.faults); works += libs[id]?.rows.length || 0; if (lib.held) heldN++;
     }
     fails += bad.length; warns += warn.length;
     if (bad.length || warn.length) out.push(`${bad.length ? 'FAIL' : 'warn'} ${id}${built ? '' : ' (not built)'}: ${[...bad, ...warn].join('; ')}`);
   }
   for (const l of out) console.log(l);
+  const idx = path.join(ROOT, 'docs/LIBRARY.md');
+  if (Object.keys(libs).length && (!existsSync(idx) || readFileSync(idx, 'utf8') !== indexText(libs))) { warns++; console.log('warn docs/LIBRARY.md is out of date: node tools/library-index.mjs'); }
+  if (works) console.log(`library: ${works} works listed; files compared at ${heldN} place${heldN === 1 ? "" : "s"}${heldN ? '' : ' (they are not on this computer: only the lists were checked)'}`);
   if (shallow) console.log('note: shallow clone, changelog dates not compared with code changes (fetch the full history)');
   console.log(`${n} places checked: ${fails} failures, ${warns} warnings`);
   process.exitCode = fails ? 1 : 0;

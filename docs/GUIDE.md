@@ -115,6 +115,7 @@ It holds (see [places/README.md](../places/README.md) for the standard):
 |---|---|
 | `README.md` | What the place is (fa + en paragraph), the viewpoint and why, how it is built (part → file), day/night, eras, known gaps, frame time, a short history with sources |
 | `SOURCES.md` | One row per reference image, written when the image is saved; "Other sources" for plans, elevation data, papers, reconstructions |
+| `LIBRARY.md` | The books, papers, reports, plans and films held as files in `refs/library/`: one row each (chapter 3.2.1) |
 | `NOTES.md` | Measured facts and proportions, each with its source; inscriptions with their confirmed text |
 | `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, reviewed by, what is left; in the same commit as the code |
 | `refs/` | The photos, git-ignored except `refs/README.md` |
@@ -177,6 +178,21 @@ day and at night, close-ups of every material, interiors, aerial views.
 - `refs/` is git-ignored; anyone rebuilds it with
   `node tools/fetch-refs.mjs <id|all> [--force] [--dry]` (downloads every "Image URL" that is not `unknown`).
 - In your log, count how many refs came from each kind of source.
+
+#### 3.2.1 The library: books, papers, reports, plans, films
+An address dies, a session's folder is cleared: a work that a scene needs is kept as a file the day it is found, read or not (owner, 24 Dec 2026).
+- **The files** lie in `places/<id>/refs/library/<author>-<year>-<short-title>.<ext>` in the main clone on the owner's computer, with their checksums in `SHA256.txt`. Git ignores the folder: the repo
+  is public, so no book, PDF or plan is ever committed.
+- **The list** is `places/<id>/LIBRARY.md`, committed: file | work | pages | wanted for | address or library | rights | checksum | how far read and what it gave. Begin it from `places/_template/LIBRARY.md`.
+- **Taking one in**, also from a worktree: `node tools/library-add.mjs <id> <file> <name>`. It copies the file into the main clone (the original stays), writes and tests the checksum, tells when another place
+  holds the work already, and prints the row to fill in. Do it at once, not at the end of the pass: files in `.work/` and temporary folders get lost.
+- **A work that serves several places** is listed once, where it serves most. That row names the others in bold ids under "Wanted for"; they point to it from "Held at another place" in their own list.
+- **Pictures** stay in SOURCES.md, also a single plan saved as a picture. The work itself keeps its row under "Official sources" or "Other sources" there, for the visitors' page.
+- **After reading**, write in the row how far (pages, date) and what it gave; the facts go into NOTES.md with the page.
+- **What cannot be had** goes to [CLOSED-SOURCES.md](CLOSED-SOURCES.md), every try with its date and answer, and is tried again at the start of each pass. Once it is here: a row in LIBRARY.md, and the row there goes.
+- **All works of all places**: [LIBRARY.md](LIBRARY.md), made by `node tools/library-index.mjs` (a publish does it by itself). Look there before you search for a book.
+- **The check**: `node tools/check-places.mjs <id>` tests the list's form; where the files lie it also tests that every file has its row, every row its file, and that the checksums fit. From a worktree:
+  `node tools/check-places.mjs <id> --held <main clone>`.
 
 - **Searching by script**: one session got unrelated pictures from one image search engine and usable page and image
   URLs from another: look at the first results before downloading many.
@@ -709,6 +725,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] Loader in `src/view.js` (or left to the orchestrator / `publish-part.sh`).
 - [ ] `cp -R places/_template places/<id>`; own port, build folder (`dist-<id>`) and tmux name (not `isc-*`).
 - [ ] 10-15+ references, half or more not from Commons, each with its SOURCES.md row written when saved.
+- [ ] docs/LIBRARY.md looked through for works that serve this place; every book, paper, plan or film found is in `refs/library/` with its row in LIBRARY.md.
 - [ ] Plan of the whole site: frame, outline, every building and interior, 12+ measured items with grades, parts list,
       the viewpoint solved from a photo, eras and their evidence, where visitors walk (NOTES.md / PLAN.md, README).
 - [ ] The monument first, part by part (each part checked and published), then its surroundings.
@@ -727,6 +744,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 
 ### Each pass
 - [ ] Independent Opus 5.6 review of the latest version saved in `reviews/`.
+- [ ] This place's rows in docs/CLOSED-SOURCES.md tried again, each try dated; what opened is in the library. The unread rows of LIBRARY.md looked at.
 - [ ] Own 10 biggest differences against named photos.
 - [ ] Shape, parts, texture, light and life; nine-part crop comparison until nothing looks computer-made.
 - [ ] None of the typical rejections left.

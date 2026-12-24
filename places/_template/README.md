@@ -36,5 +36,6 @@ A short history with sources (links).
 
 ## Files here
 - `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
+- `LIBRARY.md`: the books, papers, plans and films held in `refs/library/` (git-ignored).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

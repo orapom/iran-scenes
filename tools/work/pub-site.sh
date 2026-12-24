@@ -30,7 +30,7 @@ p = T + '/src/view.js'; v = open(p).read().split('\n')
 v = [l for l in v if "import('./scenes/" not in l or re.search(r"scenes/([\w-]+)\.js", l)[1] in built]; open(p, 'w').write('\n'.join(v))
 n = sum("import('./scenes/" in l for l in v); print('loaders', n, 'built', len(built)); assert n == len(built) >= 20
 PY
-cd $T; node tools/check-places.mjs || echo "(check-places: warnings above, not blocking)"
+cd $T; [ -f tools/library-index.mjs ] && node tools/library-index.mjs; node tools/check-places.mjs || echo "(check-places: warnings above, not blocking)"
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -A4 "ERROR" $T.log | head -12; tail -5 $T.log; echo BUILD FAILED, nothing published; cd $R; git worktree remove --force $T; exit 1; }
 tail -1 $T.log; [ $DRY ] && { rm -rf $R/dist-dry; mv dist-x $R/dist-dry; cd $R; git worktree remove --force $T; exit; }
 rm -rf dist-x; git add -A src README.md CLAUDE.md CONTRIBUTING.md .gitignore .github docs site tools places 2>/dev/null
