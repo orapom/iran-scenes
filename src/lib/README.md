@@ -80,6 +80,8 @@ vaults, columns, zarihs, finds, lamps, furniture, flags, cars, people, animals, 
 7. *Light enough.* It opens on a phone without a stop and leaves no error in the console.
 8. *Never:* company names or logos, photos or textures from photos, sources we promised not to pass on.
 
+**Out of sight for now:** `src/treasury/hidden.js` lists things that were in and fell below rule 2, each with its fault. Mended and judged 6/6, its line goes away and it is back.
+
 **Who and when:** the session that builds a thing brings it in at the end of the pass, in the same commit as the scene, with its pictures. Who changes a thing that is already in takes its pictures again and looks at them. A thing that got worse comes out until it is mended.
 
 **How a thing gets in**

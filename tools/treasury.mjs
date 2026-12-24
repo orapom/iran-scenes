@@ -5,6 +5,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { HALLS } from '../src/treasury/halls/index.js';
 import { LEFT_OUT } from '../src/treasury/left-out.js';
+import { HIDDEN } from '../src/treasury/hidden.js';
 import { byId, where } from '../src/places.js';
 
 const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,11 +25,11 @@ export async function treasury(parts, { warn = console.warn } = {}) {
     if (t.at) return t.at; if (!t.area) return null; if (!maps.has(t.place)) maps.set(t.place, await import(`../src/scenes/${t.place}/sitemap.js`).then((m) => { const q = m.sitemap ?? m.default; return typeof q === 'function' ? q(t.era ?? 'today') : q; }, () => null));
     const a = maps.get(t.place)?.areas.find((q) => q.id === t.area); if (!a?.goto) { warn(`treasury: ${t.id}: no area "${t.area}" with a goto on the map of ${t.place}`); return null; } const g = a.goto; return [...g.pos, g.yaw ?? 0, g.pitch ?? 0, g.fly ? 1 : 0].map((v) => (v == null ? '' : Math.round(v * 100) / 100));
   };
-  const placed = new Set(HALLS.flatMap((h) => h.things.flatMap((t) => [t.id, t.part])));
+  const known = new Set(); const placed = new Set(HALLS.flatMap((h) => h.things.flatMap((t) => [t.id, t.part])));
   for (const h of HALLS) {
     const list = [];
     const put = async (t) => {
-      const p = by.get(t.part ?? t.id), m = p?.meta ?? {}, own = m.card ?? {}, q = { ...h.def, ...own, ...t }; if (seen.has(t.id)) return; seen.add(t.id); seen.add(t.part ?? t.id);
+      const p = by.get(t.part ?? t.id), m = p?.meta ?? {}, own = m.card ?? {}, q = { ...h.def, ...own, ...t }; if (seen.has(t.id)) return; seen.add(t.id); seen.add(t.part ?? t.id); if (HIDDEN[t.id] && !process.env.TREASURY_ALL) { known.add(t.id); return; }
       if (!q.name && !m.name) { warn(`treasury: ${h.id}: "${t.id}" has no name`); return; }
       if (!p && !t.make) { warn(`treasury: ${h.id}: no part "${t.id}"`); return; }
       q.name ??= m.name;  q.place ??= m.place; q.made ??= m.made; q.file = p?.file; q.part ??= p ? m.id : null; q.kind = m.kind; q.hall = h.id; q.at = await spot(q); if (h.wall && q.hung == null) q.hung = true; if (q.hung) q.slab ??= !!(q.lay === 'hang' || (q.panel && !q.panel.ball) || /^(text|slab|susa|tiles|kind|band)$/.test(q.make?.[0])) || undefined;   // (a plain rectangle: its shade is drawn soft, not thrown)
@@ -38,8 +39,9 @@ export async function treasury(parts, { warn = console.warn } = {}) {
     for (const t of h.things) await put(t);
     // what the scenes and libraries made since: by its kind, or by `show: { group, order }` in its meta
     for (const { meta: m } of parts) { if (seen.has(m.id) || placed.has(m.id) || out.has(m.id) || m.show === false) continue; if (m.show?.group ? m.show.group === h.id : h.kinds?.includes(m.kind)) { if (!pics[m.id]) { warn(`treasury: new in "${h.id}": ${m.id} has no picture yet: look at it, then tools/make-treasury-pictures.mjs, or name it in src/treasury/left-out.js`); if (!process.env.TREASURY_ALL) continue; } await put({ id: m.id, order: m.show?.order }); } }
-    list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); halls.push({ ...h, things: list });
+    list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); if (list.length) halls.push({ ...h, things: list });   // a hall whose things are all out of sight is closed
   }
+  if (!process.env.TREASURY_ALL) for (const id of Object.keys(HIDDEN)) if (!known.has(id)) warn(`treasury: hidden.js names "${id}", which is in no hall`);
   return halls;
 }
 
