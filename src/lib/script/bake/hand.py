@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt as edt
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
+from penline import numbers
 
 FONT = os.environ['SCRIPT_THULUTH']; F = TTFont(FONT); GS = F.getGlyphSet()
 C = 20                                       # font units a cell when things are laid against each other
@@ -86,7 +87,7 @@ def grow(m, r):                              # needs an empty rim of r
 
 def shape(text):
     """the joined pieces of a word, in reading order, each [[glyph, x, index in the text], ...], and its signs"""
-    js = json.loads(subprocess.check_output(['hb-shape', '--output-format=json', FONT, text])); assert all(g['g'] not in ('.notdef', 0) for g in js), text
+    text = numbers(text); js = json.loads(subprocess.check_output(['hb-shape', '--direction=rtl', '--output-format=json', FONT, text])); assert all(g['g'] not in ('.notdef', 0) for g in js), text
     js.reverse(); assert max(g['cl'] for g in js) < len(text)
     base = [g for g in js if not ismark(g['g'])]; marks = [g for g in js if ismark(g['g'])]; pieces = [[]]
     for i in range(len(base) - 1, 0, -1):    # lam and alif are one letter also where the lam bears a sign, which keeps the font from joining them

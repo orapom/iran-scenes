@@ -1,5 +1,5 @@
 """One line, or words at given places, in a hand whose font joins and sets its own signs (nastaliq, naskh). Used by bake.py."""
-import json, subprocess
+import json, re, subprocess
 from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -36,8 +36,10 @@ def outline(path, n):                        # the same form as hand.outline: co
         elif op == 'curveTo': raise SystemExit('cubic outline')
         else: cs.append(cur); cur = []
     _O[path, n] = (cs, []); return _O[path, n]
+NUMBER = re.compile(r'[0-9٠-٩۰-۹]+(?:[/.,:٫٬][0-9٠-٩۰-۹]+)*')
+def numbers(t): return NUMBER.sub(lambda m: m[0][::-1], t)      # digits run left to right inside a line from the right: turned round here, they come out right when the whole word is laid from the right
 def shaped(path, t):                         # [glyph, x, y], and the pen's way
-    js = json.loads(subprocess.check_output(['hb-shape', '--no-glyph-names', '--output-format=json', path, t])); assert all(g['g'] for g in js), f'letters missing from the font: {t}'
+    way = [] if re.search('[A-Za-z]', t) else ['--direction=rtl']; js = json.loads(subprocess.check_output(['hb-shape', *way, '--no-glyph-names', '--output-format=json', path, numbers(t) if way else t])); assert all(g['g'] for g in js), f'letters missing from the font: {t}'
     N = font(path)[0].getGlyphOrder(); x, out = 0, []
     for g in js: out.append([N[g['g']], x + g['dx'], g['dy']]); x += g['ax']
     out = [g for g in out if outline(path, g[0])[0]]; P = [(gx + p[0], gy + p[1]) for n, gx, gy in out for c in outline(path, n)[0] for _, a in c for p in a]

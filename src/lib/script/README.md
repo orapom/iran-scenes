@@ -264,6 +264,9 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24, thirteenth version: **numbers read from left to right** inside a line from the right (۱۴۰۴, ۱۴۰۴/۱۰/۳, ١٤٤٧, م۲۷), in every hand: `bake.py` had laid them back to front (4041). Proof: `demo/numbers.mjs`, all four hands looked at; all other words
+  of all texts shape as before. Baked files stay as they are until they are baked again. Only one live file holds numbers of two or more digits: `src/scenes/alaeddin-hossein-shrine/letters/net/texts.mjs` (sl1, sl5, sr1, bl1, bl5, br1, hl1, hl5), which wrote them
+  reversed on purpose. **When that file is baked again, write its numbers the right way round first** (۲۱ محرم، ۵۹ق becomes ۱۲ محرم، ۹۵ق, ۷۵ سال becomes ۵۷ سال, and so on); until then change nothing.
 - 2026-12-24, twelfth version: `worn` mended (no teeth on the slopes, raised work rounded, stone chipped in one direction, fewer pits); stucco sample drawn anew, cut sample with a broader nib. Bands without `worn` are untouched.
 - 2026-12-24, eleventh version: sura 97 of the east minaret's lower band (`QADR_EAST`); `frames.py` takes pictures that show only one of the two lines (`at`).
 - 2026-12-24, tenth version: sura 94 of the west minaret's lower band (`SHARH_WEST`); `bake/frames.py`: a band put together from film frames and small photos whose lens is not known; option `barb`. Older files and calls work as before.
