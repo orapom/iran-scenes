@@ -3,7 +3,7 @@
 //   const C = core(); const t = C.open({ w, h, u, pens, n, d });      // decoded, in metres, x to the right, y down
 //   C.field(t, pen, x0, y0, step, nx, ny, R)                         // Uint8: 128 on the edge of the letters, more inside, R texels each way; null: nothing near; step: metres a texel
 //   C.cover(t, pen, x0, y0, step, nx, ny)                            // Uint8: how much of each texel is ink
-//   C.loops(t, pen)                                                  // closed outlines, the parts melted into one, for geometry
+//   C.rings(t, pen)                                                  // the shapes as closed outlines, each with its holes, for a canvas or geometry
 export function core() {
   // ---- the range decoder, the mirror of Coder in pack.py
   function reader(b64) {
@@ -138,13 +138,10 @@ export function core() {
     const o = new Uint8Array(nx * ny), g = grow * 2 / step, D = dist(t.L[p], x0, y0, step / 2, nx * 2, ny * 2, g + 1.5); if (!D) return o; const f = (i) => clamp(D[i] + g + 0.5, 0, 1);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * 4 * nx + i * 2; o[j * nx + i] = Math.round((f(a) + f(a + 1) + f(a + 2 * nx) + f(a + 2 * nx + 1)) * 63.75); } return o;
   }
-  // closed outlines of the melted letters, in metres, the ink on the left hand of the way (y down)
-  function loops(t, p) {
-    const l = t.L[p], out = []; if (!l) return out; const s = l.seams, q = t.h * 2e-6, key = (x, y) => `${Math.round(x / q)},${Math.round(y / q)}`, from = new Map(), used = new Uint8Array(s.length / 4);
-    for (let i = 0; i < s.length; i += 4) { const k = key(s[i], s[i + 1]); (from.get(k) || from.set(k, []).get(k)).push(i); }
-    const find = (x, y) => { const a = Math.round(x / q), b = Math.round(y / q); for (let r = 0; r < 4; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; for (const e of from.get(`${a + i},${b + j}`) || []) if (!used[e >> 2]) return e; } return -1; };
-    for (let i = 0; i < s.length; i += 4) { if (used[i >> 2]) continue; const R = []; let e = i; while (e >= 0) { used[e >> 2] = 1; R.push([s[e], s[e + 1]]); e = find(s[e + 2], s[e + 3]); } if (R.length > 2) out.push(R); }
-    return out;
+  // the shapes of one pen as closed outlines, in metres: [[outer, hole, hole ...], ...], just as they are stored. Shapes may lie over one another (the ground's stems, a form used twice): fill them all by the
+  // nonzero rule, holes the other way round. (Walking round the melted outline instead lost its way where strokes touch: a holy name stood in scraps.)
+  function rings(t, p) {
+    return (t.L[p]?.S ?? []).map(({ e }) => { const out = []; let r = null, x = 0, y = 0; for (let i = 0; i < e.length; i += 4) { if (!r) { out.push(r = []); x = e[i]; y = e[i + 1]; } r.push([e[i], e[i + 1]]); if (e[i + 2] === x && e[i + 3] === y) r = null; } return out; });
   }
-  return { open, field, dist, cover, wide, loops, records, shapes, grey };
+  return { open, field, dist, cover, wide, rings, records, shapes, grey };
 }

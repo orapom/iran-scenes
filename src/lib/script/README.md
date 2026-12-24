@@ -272,6 +272,8 @@ dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
 - 2026-12-24: `trace.py raw --follow ink.npy` and `area round`, from the letters of the shrine of Sayyid Ala al-Din Husayn (sura 105 from the same notes: common area with the ink 0.71 plain, 0.77 followed, the same as its own tool). Without the options the output is the same as before.
+- 2026-12-25, `lines()` draws every stored letter: it walked round the melted outline and lost its way where strokes touch («يا فتاح» 16 % of its ink, sura 94 of the hall 85 %); now it takes the shapes with their holes as they are stored.
+  `bake/areas.mjs` compares the ink drawn with the ink stored; `pack.py` runs it on every file and stops with an error. All 95 pens of the 26 packed files pass. Calls as before.
 - 2026-12-24, fourteenth version: **sura 99 of the east minaret drawn anew** from «زلزالها» to «الناس» (99:1 to 99:6) with its gold crest, over a photo that shows the whole stretch at once. Between two older photos that did not meet the room had been guessed 450 units (0.43 m) too
   wide, which had pulled «أوحى لها», «بأن ربك» and «أخبارها» apart; that room now lies in the stretch nobody has a photo of. Name, size and turn as before: scenes change nothing. Two strict blind readers: after the first 17 faults, all but the original's one looked up and mended; the second
   found every word right and one fault, the missing dot that the tile itself has. Not scored beside the photo by a judge. The west minaret: three small faults mended. `check-texts.mjs`: see "Check".

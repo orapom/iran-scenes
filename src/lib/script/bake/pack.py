@@ -182,6 +182,7 @@ def proof(path, T):                          # read back by core.js: every corne
             assert q == q2 and len(P) == len(rec)
             for (N, S), p in zip(rec, P): have = {(round(x), round(y)) for x, y in p}; assert all((v[0] + X, v[1] + Y) in have for v in N), (id, 'a joint is lost')
     print('  read back: every joint in its place')
+    if subprocess.run(['node', str(pathlib.Path(__file__).parent / 'areas.mjs'), str(pathlib.Path(path).resolve())]).returncode: sys.exit(f'{path}: the ink that lines() draws is not the ink stored; do not use it')
 
 def pieces(W): return draw.pieces(W) if hasattr(draw, 'pieces') else ((next((o[4:] for o in s['opt'] if o.startswith('pen=')), 'ivory'), draw.shape(s)) for s in W['strokes'])
 def drawings(jobs, tol, u, ground):

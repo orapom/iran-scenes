@@ -40,7 +40,7 @@ kinder than the list: 16 of 157 right at the first look, 57 of 163 later while t
   names no fault that the photo confirms.
 - Well-known suras are read by heart: compare photo and drawing stretch by stretch (25 differences in sura 87 after three clean readings).
 - What a reader calls missing is often missing on the original: keep the original's way and write it in a table.
-- Compare the area DRAWN with the area STORED for every text: a holy name stood in scraps on a live wall for six passes.
+- Compare the area DRAWN with the area STORED for every text: a holy name stood in scraps on a live wall for six passes. `pack.py` does it now for each file it writes; older files: `node src/lib/script/bake/areas.mjs <file.js>`.
 - Signs under the line need room: a verse had lost every one at its board's lower edge.
 
 **6. Put it up with the one call** `inscription(ctx, { from, id, width, height, look: 'tile'|'painted'|'carved'|'raised', near, ... })`: corners and curves, drawn from distance fields near the eye
