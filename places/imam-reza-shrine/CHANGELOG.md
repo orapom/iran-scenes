@@ -4,6 +4,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`). Before, it followed the drawn sun, which is turned into the picture: it stood in the south-south-west all morning.
+- Baked and left: the small mirror pictures in the gold (their sun stands still).
+- Checked: eight hours from sunrise to 22:00 beside the live version, on foot in the court, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: pass 16
 - **Changed, from the Opus review of pass 14:** the stalactite half-domes of the Abbasi, Goharshad, Azadi and Razavi
   iwans are rings of tiled niches that lean in and close on a ribbed fan, instead of straight shelves under a flat slab

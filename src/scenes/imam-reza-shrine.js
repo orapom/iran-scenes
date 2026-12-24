@@ -38,6 +38,7 @@ import * as visitors from './imam-reza-shrine/visitors.js';
 import * as pilgrims from './imam-reza-shrine/pilgrims.js';
 import * as pigeons from './imam-reza-shrine/pigeons.js';
 import * as floor from './imam-reza-shrine/floor.js';
+import { sunLight } from '../lib/sun-light.js';
 
 const HERO = { arcades, sillPlants, tombWindow, portal, iwan, lamps, goldDome, lantern, roofRooms, minaret, floodlights, saqqakhaneh, carpets, visitors, pigeons, floor };
 // a copy that shares geometry and materials (userData holds live objects, so it is set aside while three clones)
@@ -63,10 +64,11 @@ function build(ctx) {
 
   ctx.unmirrored = [...halls, P.fabric, P.pilgrims, P.zarih, P.visitors];   // left out of the wet paving's reflection
   const hooks = partHooks(root);
-  // the sun (or moon): its shadow map covers 190 m round the eye, and is drawn again only when either has moved
+  // the real sun, by night the moon (src/lib/sun-light.js): its shadow map covers 150 m round the eye, and is drawn again only when either has moved
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), mid = new Vector3(0, 8, 10), dir = new Vector3(-0.45, 0.72, 0.4).normalize(), phone = Math.min(innerWidth, innerHeight) < 600;
-  sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); const sc = sun.shadow.camera; sc.left = sc.bottom = -95; sc.right = sc.top = 95; sc.near = 20; sc.far = 700; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.position.copy(mid).addScaledVector(dir, 300); sun.target.position.copy(mid); scene.add(sun, sun.target);
+  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 8, 10), phone = Math.min(innerWidth, innerHeight) < 600;
+  sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.normalBias = 0.06; scene.add(sun, sun.target); let half = 72;
+  const area = () => [[mid.x - half, -8, mid.z - half], [mid.x + half, 44, mid.z + half]], light = sunLight(ctx, sun, { north: NORTH, box: area(), dir: new Vector3(-0.45, 0.72, 0.4), bias: 0.27 });
   // the real eye, a frame late (explore mode moves the camera after update)
   let wasIn = false; const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c === camera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
   let look = q.get('cam')?.split(',').map(Number);      // ?cam=x,y,z,tx,ty,tz[,fov]: a debug view of any spot
@@ -79,7 +81,7 @@ function build(ctx) {
   if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
-    sky: { heading: NORTH, light: sun, lim: 3, bortle: 4 },
+    sky: { heading: NORTH, lim: 3, bortle: 4 },
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
@@ -98,13 +100,13 @@ function build(ctx) {
       cull(eye, high);
       hooks.update(t, dt, cam);
       const gx = Math.round(eye.x / 30) * 30, gz = Math.round((eye.z - 20) / 30) * 30;
-      dir.copy(sun.position).sub(sun.target.position).normalize(); if (indoors !== wasIn || gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); wasIn = indoors; mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+      if (indoors !== wasIn || gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (half > 200)) { wasIn = indoors; mid.set(gx, 8, gz); half = eye.y > 40 ? 260 : 72; light.fit(area()); }
     },
     applyColors(col, n, sky) {
       const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k); roofLamps.setNight(k); fountain.setNight(k);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - n)).lerp(C.hazeNight, 0.7 * n); scene.fog.color.copy(C.haze);
-      sun.color.copy(C.sunDay).lerp(C.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.3, n);
-      lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.55, k); lights.back.intensity = 0; lights.key.intensity = 0;
+      sun.color.copy(C.sunDay).lerp(C.moon, n); light.follow(sky, n); sun.intensity = MathUtils.lerp(3.2, 0.3, n) * light.k;
+      lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.55, k) * light.open; lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {
       cell: matchMedia('(pointer: coarse)').matches ? 0.4 : 0.25, bounds: BOUNDS,
