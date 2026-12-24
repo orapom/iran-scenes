@@ -11,7 +11,7 @@
 import { Vector3, Color, DirectionalLight, Group, Fog, PCFSoftShadowMap, MathUtils, Mesh, PlaneGeometry, CylinderGeometry, MeshBasicMaterial, Frustum, Plane, Box3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HALL, WIN, SITE } from './nasir-al-mulk/layout.js';
-import { SUN, lightUniforms } from './nasir-al-mulk/light.js';
+import { SUN, lightUniforms, turnSun } from './nasir-al-mulk/light.js';
 import * as hall from './nasir-al-mulk/hall.js';
 import * as columns from './nasir-al-mulk/columns.js';
 import * as floor from './nasir-al-mulk/floor.js';
@@ -37,6 +37,7 @@ import * as visitors from './nasir-al-mulk/visitors.js';
 import * as surroundings from './nasir-al-mulk/surroundings.js';
 import * as stoneMat from './nasir-al-mulk/mat/stone.js';
 import * as pavingMat from './nasir-al-mulk/mat/paving.js';
+import { sunLight } from '../lib/sun-light.js';
 
 const CAM = { pos: new Vector3(-8.6, 1.55, 4.6), look: new Vector3(-1.0, 2.0, -6.0), fov: 62 };
 // a phone: from the middle aisle slantwise down the hall: one window whole, a column beside it, and past it arch after arch (r11)
@@ -66,13 +67,11 @@ function build(ctx) {
   const north = northIwan.build(pctx), south = southIwan.build(pctx), east = eastWing.build(pctx), entry = entrance.build(pctx), round = surroundings.build(pctx), stairG = stair.build(pctx), show = exhibits.build(pctx), neG = northEast.build(pctx);
   OUT.add(stairG, neG, show, facade, court, poolG, upper, north, south, east, entry, round);
   const folk = visitors.build({ ...pctx, STILL: ctx.STILL }); scene.add(folk);   // (not among the solids: nobody bars the way)
-  // ---- the sun: one directional light, its shadows drawn once, fitted round the whole site
+  // ---- the sun: one directional light where the real sun stands (src/lib/sun-light.js), its shadows fitted round the whole site; the glass's colours on the floor, their glow and the beams go with it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xfff1dc, 9);
-  sun.position.copy(SUN).multiplyScalar(80).add(new Vector3(-6, 2, -20)); sun.target.position.set(-6, 2, -20);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -33; sc.right = 33; sc.top = 14; sc.bottom = -14; sc.near = 30; sc.far = 130;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.03; sun.shadow.radius = 4;
+  const light = sunLight(ctx, sun, { north: 142, box: [[-30, -1, -46], [17, 14, 8]], dir: SUN.clone(), bias: 0.04, onTurn: (d) => { if (d.angleTo(SUN) > 1e-3) { turnSun(U, d); beamM.userData.turn(); } } });
   scene.add(sun, sun.target);
 
   // ---- showing only what can be seen: from inside the hall (not exploring) the rest of the mosque is left out of the
@@ -162,12 +161,14 @@ function build(ctx) {
       }
       frames++; colG.userData.lod(camera.position, frames > 3 ? camera.getWorldDirection(fwd) : null); folk.userData.update(t, dt, camera);
     },
-    applyColors(col, n) {
+    applyColors(col, n, sky) {
+      light.follow(sky, n);
       folk.userData.applyColors(col, n); night = n; const day = 1 - n, lamp = MathUtils.smoothstep(n, 0.3, 1.0);
       U.uSunOn.value = n > 0.98 ? 0 : 1;
       // the glass is the brightest thing, the coloured sun the only hard light; the hall round it stands in soft daylight
       // from the windows and the rugs, light enough to read the vaults (r04, r07, r11)
-      sun.intensity = 62 * day; U.uGlassK.value = 1; U.uBounceK.value = 17 * day; U.uFillK.value = 0.72 * day;
+      const shade = 1 + 0.7 * (1 - light.k * MathUtils.smoothstep(-SUN.z, 0.3, 0.8));   // no sun on the rugs: the eye opens to the glass's own light
+      sun.intensity = 62 * day * light.k; U.uGlassK.value = 1; U.uBounceK.value = 17 * day; U.uFillK.value = 0.72 * day * shade;
       inMat.color.setRGB(1, 1, 1).multiplyScalar(MathUtils.lerp(3.7, 0.17, n));
       haloMat.opacity = 0.26 * day; winG.userData.blow.value = day; beamK = 0.0015 * day;
       // outside: the sun scaled to the same exposure, the sky by day; by night floodlights and a little moonlight,
@@ -180,7 +181,7 @@ function build(ctx) {
       poolG.userData.water.material.uniforms.uDeep.value.setRGB(0.16, 0.22, 0.17).multiplyScalar(1 - 0.85 * n);
       const { hemi, back, key } = lights;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, n); hemi.groundColor.copy(C.gDay).lerp(C.gNight, n);
-      hemi.intensity = MathUtils.lerp(0.72, 0.8, n);
+      hemi.intensity = MathUtils.lerp(0.72, 0.8, n) * (1 + (shade - 1) * day);
       back.intensity = 0; key.intensity = 0; back.visible = key.visible = false;   // (unlit lights still cost every pixel)
       // the lamps: neutral white, mostly up (r39) onto the vault over each, falling off (light.js); points of light through the pierced rim
       U.uLampK.value = 26 * lamp;
@@ -192,4 +193,6 @@ function build(ctx) {
 }
 
 export default { id: 'nasir-al-mulk', label: { province: 'فارس', city: 'شیراز', place: 'مسجد نصیرالملک' }, build,
+  sky: { date: '2026-12-24', time: '08:20' },   // it opens on the hour it was composed for: a winter morning, the sun 15 degrees up before the windows
+ 
   sitemap: () => import('./nasir-al-mulk/sitemap.js') };

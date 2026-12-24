@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still on a winter morning.
+- The coloured glass goes with it: the pools of colour on the rugs, their glow on columns and vaults and the beams in the air. After sunrise they reach deep into the hall, toward noon they draw back to the windows, in the afternoon and in high summer there are none, as in the real hall; the eye then opens a little to the glass's own light.
+- The scene opens on 24 December at 08:20, the hour it was composed for.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: pass 12 — connected muqarnas, the south iwan's tiles from the photo, white lamps in the hall, daylight in the side rooms (Codex: unavailable)
 - **Reviewed by:** a Claude review before the pass (`reviews/2026-12-22-REVIEW-12.md`: realism 6, accuracy 7, completeness 8). Codex: unavailable (usage
   limit); still owed. Not reviewed since.

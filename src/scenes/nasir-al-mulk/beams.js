@@ -15,13 +15,16 @@ export const meta = {
 
 export function build(ctx = {}) {
   const U = ctx.U || lightUniforms();
-  const sh = new Vector3(SUN.x, 0, SUN.z).normalize(), nrm = new Vector3(-sh.z, 0, sh.x), sheets = [], LEN = 9;
+  const nrm = new Vector3(), LEN = 9;
+  const sheetsNow = () => {   // along the sun as it stands
+  const sh = new Vector3(SUN.x, 0, SUN.z).normalize(), sheets = []; nrm.set(-sh.z, 0, sh.x);
   for (const x of bayX) for (let k = 0; k < 7; k++) {
     const u = x + ((k + 0.5) / 7 - 0.5) * (WIN.w - 0.1), z = -WIN.y + 0.02, q = SUN.clone().multiplyScalar(-LEN / Math.hypot(SUN.x, SUN.z));
     const P = [[u, 0, z], [u, WIN.crown, z], [u + q.x, WIN.crown + q.y, z + q.z], [u + q.x, q.y, z + q.z]];
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([0, 1, 2, 0, 2, 3].flatMap((i) => P[i])), 3));
     sheets.push(g);
   }
+  return mergeGeometries(sheets); };
   const mat = new ShaderMaterial({
     uniforms: { ...U, uBeamK: { value: 0 }, uN: { value: nrm } }, transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
     vertexShader: `varying vec3 vWp; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWp = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
@@ -41,7 +44,8 @@ export function build(ctx = {}) {
         #include <colorspace_fragment>
       }`,
   });
-  const beam = new Mesh(mergeGeometries(sheets), mat);
+  const beam = new Mesh(sheetsNow(), mat);
   beam.renderOrder = 3; beam.frustumCulled = false; beam.name = 'beams'; beam.userData.noCollide = true;
+  beam.userData.turn = () => { beam.geometry.dispose(); beam.geometry = sheetsNow(); };   // (after light.js turnSun)
   return beam;
 }

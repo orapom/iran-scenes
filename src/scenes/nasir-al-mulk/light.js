@@ -210,8 +210,10 @@ export function outdoorMat(params, opts = {}) {
 
 // the pools on the floor, once: for each 10 cm cell the glass colour its sun ray comes through (columns ignored),
 // times the rugs' colour (red and cream together), blurred about half a metre; it lights the faces above it (see glassPatch)
-export function bounceMap(glassCanvas) {
-  const W = glassCanvas.width, H = glassCanvas.height, px = glassCanvas.getContext('2d').getImageData(0, 0, W, H).data;
+let glassPx = null;   // [canvas, its pixels], read once
+export function bounceMap(glassCanvas, into = null) {   // into: a map made earlier, written anew
+  if (glassPx?.[0] !== glassCanvas) glassPx = [glassCanvas, glassCanvas.getContext('2d').getImageData(0, 0, glassCanvas.width, glassCanvas.height).data];
+  const W = glassCanvas.width, H = glassCanvas.height, px = glassPx[1];
   const nx = Math.round((BM.x1 - BM.x0) / BM.d), nz = Math.round((BM.z1 - BM.z0) / BM.d);
   const a = new Float32Array(nx * nz * 3);
   const lin = (v) => Math.pow(v / 255, 2.2), RUG = [0.53, 0.46, 0.41];
@@ -237,10 +239,14 @@ export function bounceMap(glassCanvas) {
   blur(3); blur(3);
   const out = new Uint8Array(nx * nz * 4);
   for (let k = 0; k < nx * nz; k++) { for (let c = 0; c < 3; c++) out[k * 4 + c] = Math.min(255, Math.round(a[k * 3 + c] * 2 * 255)); out[k * 4 + 3] = 255; }
+  if (into) { into.image.data.set(out); into.needsUpdate = true; return into; }
   const t = new DataTexture(out, nx, nz, RGBAFormat, UnsignedByteType);
   t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   return t;
 }
+
+// the sun has moved on: the colours on the floor and their glow on the walls go with it (the shaders read SUN itself)
+export function turnSun(U, dir) { SUN.copy(dir); if (Math.abs(SUN.z) < 0.02) SUN.z = SUN.z < 0 ? -0.02 : 0.02; bounceMap(U.tGlass.value.image, U.tBounce.value); }
 
 // standalone: a sample material lit the hall's way
 export function build() { return glassPatch(new MeshStandardMaterial({ color: 0xdedad1, roughness: 0.8 }), lightUniforms(), { key: 'sample' }); }
