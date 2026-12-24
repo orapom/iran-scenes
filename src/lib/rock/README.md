@@ -96,7 +96,7 @@ You need python3 with numpy, torch and Pillow, and `npm i --prefix <dir> meshopt
 - **Dripstone wall**: the folds on the right are too alike and too evenly spaced, orange a little strong, the foot ends round instead of running out into the floor.
 - **Cliff**: accuracy 6.5: traced from one photo, so depths are an estimate and nothing is known of its sides. Ten metres only: no way yet to clothe a whole gorge without repeats.
 - A piece fits its own rock. Another limestone may take `tint`; granite, sandstone or conglomerate needs its own tracing.
-- No scene uses it yet. Frame time wants a second look on a quiet machine.
+- 2026-12-24: worn by bishapur (its gorge). Frame time wants a second look on a quiet machine.
 
 ## History
 - 24 Dec 2026: first version (two pieces, free dripstone, `rockSkin`).

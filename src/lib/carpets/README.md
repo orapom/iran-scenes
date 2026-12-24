@@ -85,4 +85,4 @@ Read and compared, not tried on a fourth surface:
 and the tomb chamber have this one carpet in 2026; the rosier set in the chamber is of 2014. `alamut-castle` (a stripe pattern in the shader) and `apadana-of-susa` (after the Pazyryk carpet) are other times: draw their own, never use these there.
 
 ## Changes
-- 2026-12-23: made; no scene uses it yet.
+- 2026-12-23: made; since worn by alaeddin-hossein-shrine.

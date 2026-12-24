@@ -348,7 +348,9 @@ def bodies(D):                                     # two paint lines for each bo
 def colours(D, photo, render, mm=4.0, keep=.07):
     global MASKS
     MASKS = []; F = bake(D, mm); W, H = D['size']; sh = F.shape; rd = lambda p, box=None: np.asarray((lambda im: im.crop(box) if box else im)(Image.open(p).convert('RGB')).resize((sh[1], sh[0]), Image.BOX)).astype(float) / 255; lin = lambda v: v ** 2.2; bl = lambda v: gaussian_filter(v, (12 / mm, 12 / mm, 0))
-    now = np.load(render + '.npz')['col'] if render.endswith('.none') else F.col; light = bl(lin(rd(render))) / np.maximum(bl(lin(now)), .004); light = light.mean(2, keepdims=True) * (light.mean((0, 1)) / light.mean()); T = np.clip(bl(lin(rd(photo, (0, 0, W, H)))) / np.maximum(light, .03), 0, 1) ** (1 / 2.2)
+    pw, ph = Image.open(photo).size; box = (0, 0, W, H) if pw >= W and ph >= H else None      # 1 pixel a millimetre, what lies beyond the panel cut off; a smaller photo of the whole panel is scaled up
+    if not box and abs(pw / ph / (W / H) - 1) > .02: sys.exit(f'colours: the photo is {pw} x {ph}, the panel {W} x {H} mm: lay it flat to the panel first (tools of the README), or its colours come out black')
+    now = np.load(render + '.npz')['col'] if render.endswith('.none') else F.col; light = bl(lin(rd(render))) / np.maximum(bl(lin(now)), .004); light = light.mean(2, keepdims=True) * (light.mean((0, 1)) / light.mean()); T = np.clip(bl(lin(rd(photo, box))) / np.maximum(light, .03), 0, 1) ** (1 / 2.2)
     n = len(MASKS); left = np.ones(sh); A = [None] * n
     for k in range(n - 1, -1, -1): it, B, m = MASKS[k]; v = np.zeros(sh); v[B] = m * left[B]; left[B] *= 1 - m; A[k] = v[::3, ::3].ravel()
     A = np.array(A).T; base = left[::3, ::3].ravel(); hexc = lambda s: np.array([int(s[i:i + 2], 16) for i in (1, 3, 5)]) / 255; was = np.array([hexc(it['opt'].get('col', '#a08a6a')) for it, _, _ in MASKS]); mean = (A.T @ T[::3, ::3].reshape(-1, 3) + 1e-3 * hexc('#a08a6a')) / (A.sum(0)[:, None] + 1e-3); out = np.zeros((n, 3)); G = A.T @ A; lam = keep * np.trace(G) / n + 1e-6; y = T[::3, ::3].reshape(-1, 3) - base[:, None] * hexc('#a08a6a')

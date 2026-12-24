@@ -83,5 +83,5 @@ Work, by the clock, by a model: the relief's first version 100 minutes for 5.3 m
 
 ## Changes
 - 24 Dec 2026: published. Second round: heads, hands, sword, ribbons, rubble, hanging cloth drawn again; colours measured by line; calmer stone; `scratches`, `skin`, `run`, `spots`. Tile: a new engine (pieces cut from motif to motif,
-  each with its own shade and tilt), painted tile, `flake`, `wash`. No scene uses it yet.
+  each with its own shade and tilt), painted tile, `flake`, `wash`. Worn by bishapur since 24 Dec.
 - 23 Dec 2026: made, as a trial.
