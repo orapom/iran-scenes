@@ -93,7 +93,7 @@ What did not: crumbs of mortar as 200 small bodies a square metre, plants, more 
 - Two thin stones on top of each other come back too often in `rubble`. At corners of `rubble` small dark gaps remain between the last stones.
 - Doors, windows and arches are not cut out: end one wall and begin the next beside them, lintels are the scene's own.
 - The solid for explore is the wall's smooth face: one walks up to it, not into its hollows. Its top cannot be walked on.
-- No scene uses it yet.
+- 2026-12-24: worn by bishapur (its arch ruin and the mosque in the west).
 
 ## History
 - 24 Dec 2026: first version, three kinds.

@@ -272,6 +272,7 @@ dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
 - 2026-12-24: `trace.py raw --follow ink.npy` and `area round`, from the letters of the shrine of Sayyid Ala al-Din Husayn (sura 105 from the same notes: common area with the ink 0.71 plain, 0.77 followed, the same as its own tool). Without the options the output is the same as before.
+- 2026-12-25, `inscription()`: a painted band with a `material` shows its own `ground` until its letters come (it flashed whitish); options `shadow: false` and `bare: true` (inscription.js). Calls as before.
 - 2026-12-25, `bake/hand.py`: the sign of the lam of a lam-alif stands over the two, not beyond the alif (a blind reader gave the fatha of «السَّلَامُ» to nobody). Texts baked before keep their places until they are baked again.
 - 2026-12-25, `lines()` draws every stored letter: it walked round the melted outline and lost its way where strokes touch («يا فتاح» 16 % of its ink, sura 94 of the hall 85 %); now it takes the shapes with their holes as they are stored.
   `bake/areas.mjs` compares the ink drawn with the ink stored; `pack.py` runs it on every file and stops with an error. All 95 pens of the 26 packed files pass. Calls as before.

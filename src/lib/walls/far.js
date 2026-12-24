@@ -5,7 +5,8 @@ import { BAY, cl, hash, mix, sm, wave } from './layout.js';
 export const CELL = 1 / 32, TILE = BAY / CELL, ACROSS = 32;
 
 export function farMap(bays, high) { const w = TILE * Math.min(ACROSS, bays), h = Math.ceil(high / CELL) + 4, rows = Math.ceil(bays / ACROSS), d = new Uint8Array(w * h * rows * 4); for (let i = 0; i < d.length; i += 4) { d[i] = 150; d[i + 1] = 130; d[i + 2] = 104; }
-  const t = new DataTexture(d, w, h * rows, RGBAFormat, UnsignedByteType); t.colorSpace = SRGBColorSpace; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.onUpdate = () => { t.userData.sent = true; }; return { tex: t, w, h, rows }; }
+  const t = new DataTexture(d, w, h * rows, RGBAFormat, UnsignedByteType); t.colorSpace = SRGBColorSpace; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.onUpdate = () => { t.userData.sent = true; }; t.needsUpdate = true;   // (sent at once: a wall not painted yet stands there in its mean colour, not black)
+  return { tex: t, w, h, rows }; }
 export const farAt = (m, face, bay, low) => [Math.floor(bay / ACROSS) * ACROSS * face.bay, low - Math.floor(bay / ACROSS) * m.h * CELL, TILE / (m.w * face.bay), 1 / (m.h * m.rows * CELL)];   // s0, y0, 1/width, 1/height in metres
 
 // where the water comes from: the low places of the top, now and then; it runs down, wavers and dries up. And the damp, dusty foot.
