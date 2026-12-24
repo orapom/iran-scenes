@@ -8,6 +8,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Seminary's long front** (`seminary-wall.js`): pilasters, lozenges of glazed squares over the arches, the frieze with its small tiles («محمد», «الله»), spouts, ledge and parapet, the cream iron doors with interlaced lancets, loudspeakers; on the roof the eight-sided lantern (`seminary-lantern.js`), missing until now.
 - **Side faces:** the lower bays as they are today (`bay-panels.js`), in place of the doors of 2017 and the glass of 2023; the foot of the iwans' great band with its lobe on yellow; scrolls of the corners and blind panels finer.
 - **Court paving:** calmer from slab to slab, greyer, thinner joints, after os2282.
+- **Checks:** hidden lists anew (rooms 0 px; outside up to 547 px at the one eye by the west strip, as before), 83 jumps, every room reached on foot; frame times as in pass 18 (README.md).
+- **Pass as a whole, left open:** the words of the four lettered panels on the west wing (about 45 pixels high on os2282), the west face's own band and iwan band, the long walls' band, sura 82 and the couplets of the great hall, 39:9 and 9:129 (held back since pass 18); the two small texts and the poem on the side bays' boards; streets at the scores' spot, museum, north hall and mosque inside not touched; the opening view's whole frame under 6 ms.
 - **Known deviation, open task:** the seminary's doorway stands 4.8 m too far north (NOTES.md, "The seminary's long front"); passage, museum and the garden court's way through must move with it.
 
 ## 2026-12-24: pass 19, second step: the minarets' muqarnas, the halls' south faces after a sharp photo of the west side, with nine pieces of square Kufic

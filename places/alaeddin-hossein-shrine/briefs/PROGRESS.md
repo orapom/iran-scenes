@@ -537,3 +537,12 @@ P18 complete
 EITAA: findings in ../dig/eitaa/FINDINGS.md
 18:38 P19 band of sura 62 (62:10, 62:11, closing words) drawn and on the wall; blind reading 1: all words read, no dot wrong, some joins and teeth to compare with the photo: back to the drawer; checks running
 18:51 P19 checks: rooms 0 px, outside up to 547 px at one eye by the west strip, 83 jumps, every room reached (a sliver over the library's door had shut it: mended); second blind reading of the band: no fault
+18:51 P19 PUBLISHED fd5bf452 third step; measuring
+18:59 P19 seen live: day, night, west wing, about page: no errors of ours. Frame times as in pass 18, measured in turn with it
+18:59 METHOD: a photo filed under one subject may hold the best picture of another: os2282 (listed for the seminary) carried the whole west wing at 5184 px: band, nine Kufic pieces, windows. Look through the largest files once for everything in their background (about 5 minutes; it gave a sacred band that had waited five passes)
+18:59 METHOD: a photo's own lamps and shadows brightened or darkened by a power curve before judging: the great iwan's vault, dark on all day pictures, stands lit on the night photo c2018; the side iwan's inside came from one film frame brightened (25 minutes for both, rebuilt field by field)
+18:59 METHOD: square Kufic and brick chains: straighten the piece by its four corners, sample one point a square, compare by a second worker with photo and grid side by side: nine pieces in 15 minutes, 2 squares and one grid mended
+18:59 METHOD: a horizon from elevation data in one small module (SRTM on a polar grid, 49 KB, points drawn nearer on their own line of sight): 10 minutes; any scene with mountains behind it can use mountains.js and make-mountains.mjs
+18:59 SHARED: src/lib/script inscription(): option for no ground (wished in pass 18 too): the west wing's band had to be laid behind a cut-out rim
+18:59 P19 for the owner, one photo each, straight on and near: (1) the west wing's four small lettered panels; (2) the west face's long band; (3) the boards in the blue side bays, east (the poem) and west (Arabic)
+18:59 P19 where to go on: (1) the seminary's doorway 4.8 m south, with passage, museum and the garden court's way through (NOTES.md, "The seminary's long front"); (2) sura 82, couplets and pier names of the great hall (../dig/hand/FINDINGS.md 13); (3) names in the small navy shields over the side faces' arches: legible on c2017-4 at 8320 px (about 120 px high), scrolls stand there now; (4) streets, museum, mosque inside
