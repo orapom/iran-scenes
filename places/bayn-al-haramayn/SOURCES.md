@@ -2,6 +2,20 @@
 
 One row per reference image; the photos live in `refs/` (git-ignored). Rows marked "not checked yet" have not been opened at full size.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/1?lang=ar | yes, 24 Dec 2026 | no | the al-Abbas shrine: 355 pages of 20, about 7100 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/2?lang=ar | yes, 24 Dec 2026 | no | the shrine of Imam Husayn: 82 pages of 20, about 1640 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Old pictures and panoramas, same archive | https://pic.alkafeel.net/sections/18?lang=ar | yes, 24 Dec 2026 | no | section 18: about 40 old pictures; section 26: 4 pages of panoramas; section 28: stages of building the tomb of Imam Husayn |
+| Building works of the al-Abbas shrine | https://projects.alkafeel.net/project?section_id=12 | yes, 24 Dec 2026 | no | 4 pages on the court and its surroundings; section_id=26: 3 pages on extension and upkeep; 25: making of the shrines' grilles |
+| Website of the Husayn shrine | https://imamhussain.org/arabic | yes, 23 Dec 2026 | partly | news with pictures; publications in PDF at publication.imamhussain.org |
+| Pictures of the Husayn shrine | https://pic.imamhussain.org/gallery | yes, 24 Dec 2026 | no | gallery drawn by script: needs a browser |
+| Round pictures of both shrines | https://app.imamhussain.org/tours/ | yes, 24 Dec 2026 | partly | four tours, and home.alkafeel.net/panorama |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/karbala/ | yes, 24 Dec 2026 | no | history |
+
 ## Plan and surroundings
 
 `g` files are in `places/bayn-al-haramayn/refs/`; `tiles/` files are in this folder.

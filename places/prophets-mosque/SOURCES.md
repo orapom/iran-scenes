@@ -172,6 +172,17 @@ minaret, dome, marble, gate and plan; each row written as the file was saved. Be
 | `fence07.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-07.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: the spikes and a star, close | 2026-12-23 |
 | `fence08.jpg` | https://mosun.com/portfolio/details.php?pid=129 | https://mosun.com/portfolio/data/1996-0017/medina-08.jpg | the maker's page, all rights reserved; looked at only | the courts' fence: one star module with its bronze inlay | 2026-12-23 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Authority for the two holy mosques | https://alharamain.gov.sa | no, 23 and 24 Dec 2026: connection dropped | no | the keepers' own site; the web archive has at least 5,000 addresses of it (76 pictures) and of its former site gph.gov.sa (2,760 pictures, 45 PDFs) |
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/12?lang=ar | yes, 24 Dec 2026 | no | Medina and al-Baqi: 5 pages of 20, about 100 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Mir'at al-Haramayn, 1925, 2 vols. (travels of 1901-1908 with photographs and plans) | https://archive.org/details/AAlexandrina-223764 | yes, 24 Dec 2026 | no | open scan; second volume AAlexandrina-223765. Seen in the catalogue, plates not looked at |
+| Al-Rihla al-Hijaziyya, edition of 1329 AH (maps and pictures) | https://archive.org/details/1329p.d.f3652 | yes, 24 Dec 2026 | no | open scan, 15 MB: the copy at the Library of Congress refuses programs, this one does not |
+| Newspaper on the umbrellas | https://saudigazette.com.sa/article/619283 | yes, 24 Dec 2026 | no | was read in a search summary only; the page opens now |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

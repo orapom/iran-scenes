@@ -93,6 +93,18 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | r85-gate-garden-centre.jpg | https://pinorest.com/mag/shazdeh-garden/ | https://pinorest.com/mag/wp-content/uploads/2021/04/39318393_274397776718356_3650171453648666624_n-1-e1617777328120.jpg | unknown (found via Bing image search; site: pinorest.com) | gatehouse, garden side, the middle bay between the round ones; day | 2026-12-22 |
 | r86-gate-front-pool.jpg | https://www.isna.ir/photo/1400082519378/ایران-زیباست-باغ-شاهزاده-ماهان | https://cdn.isna.ir/d/2021/11/13/4/62086808.jpg | unknown (found via Bing image search; site: www.isna.ir) | gatehouse and the oval pool before it; day | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the garden's own site, base and channels |
+| UNESCO file no. 1372 | https://whc.unesco.org/en/list/1372/documents/ | yes, 23 Dec 2026 | no | nomination text with plans (37 MB, /uploads/nominations/1372.pdf), maps of the property (3.7 MB, /document/115743), advisory body's evaluation (/document/152508). The scene cites the list page only |
+| Heritage office of Kerman | http://kerman.mcth.ir/ | no, 23 and 24 Dec 2026: time out | no | - |
+| MIT library, photographs | https://dome.mit.edu/handle/1721.3/67358 | yes, 24 Dec 2026 | no | record "Shazdeh Garden" |
+| Thesis on keeping gardens in 20th-century Iran | https://etheses.whiterose.ac.uk/id/eprint/6634/ | yes, 24 Dec 2026 | no | open PDF, 48 MB; whether it treats this garden is not checked |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

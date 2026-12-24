@@ -66,6 +66,18 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 Collected 22 Dec 2026 by the first builder (URLs logged at save time); 17 more without a recorded URL are kept out (`.work/masjid-al-haram/unsourced/`, not used).
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Authority for the two holy mosques | https://alharamain.gov.sa | no, 23 and 24 Dec 2026: connection dropped | no | the keepers' own site; the web archive has at least 5,000 addresses of it (76 pictures) and of its former site gph.gov.sa (2,760 pictures, 45 PDFs) |
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/11?lang=ar | yes, 24 Dec 2026 | no | Mecca: 3 pages of 20, about 60 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Saudi encyclopaedia | https://saudipedia.com/en/grand-mosque | yes, 24 Dec 2026 | partly | article with figures |
+| State news agency | https://www.spa.gov.sa | yes, 23 Dec 2026 | partly | news pictures |
+| Mir'at al-Haramayn, 1925, 2 vols. (travels of 1901-1908 with photographs and plans) | https://archive.org/details/AAlexandrina-223764 | yes, 24 Dec 2026 | no | open scan; second volume AAlexandrina-223765. Seen in the catalogue, plates not looked at |
+| Al-Rihla al-Hijaziyya, edition of 1329 AH (maps and pictures) | https://archive.org/details/1329p.d.f3652 | yes, 24 Dec 2026 | no | open scan, 15 MB: the copy at the Library of Congress refuses programs, this one does not |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

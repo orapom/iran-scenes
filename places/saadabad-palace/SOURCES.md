@@ -1160,6 +1160,16 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | white-palace/white-palace-294.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | lift lobby from beside the back stair: floor of veined and rust-stained marble slabs, white radiator cover, console (video still at 4:07) | 2026-12-22 |
 | white-palace/white-palace-295.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | south alcove: two closed doors in its east side wall (video still at 9:39) | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| The complex's own website | https://sadmu.ir | yes, 23 Dec 2026 | yes | pages of the museums, history, picture and film reports |
+| The complex's channel | https://t.me/s/saadabadpalace | yes, 23 Dec 2026 | no | about 8,650 photos, 1,210 films, 165 files |
+| Heritage office of Tehran | https://tehran.mcth.ir | yes, 24 Dec 2026 | no | news |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

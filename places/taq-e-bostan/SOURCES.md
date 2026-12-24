@@ -92,6 +92,20 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 83 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | taghbostan.ir does not resolve; bisotun.ir (the neighbouring base) only in the web archive: 399 addresses, 107 pictures |
+| University of Tokyo, photographs of 1965 | https://umdb.um.u-tokyo.ac.jp/DKoukoga/TAQ_1965_photo/explanation/home_en.php | yes, 23 Dec 2026 | no | the survey expedition's photographs of the monument, with a list and a search |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5182/ | yes, 23 Dec 2026 | no | description of the whole complex (2007) |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/sasanian-rock-reliefs/ | yes, 24 Dec 2026 | no | article on the Sasanian rock reliefs; the encyclopaedia has no page of this name for the site |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [طاق بستان و سنت های کاخی بین النهرین](https://journal.richt.ir/athar/article-1-332-fa.html); [عمارت قاجاری طاق بستان](https://journal.richt.ir/athar/article-1-210-fa.html); [گور-نیایشگاه صخره ای تاق بستان](https://journal.richt.ir/athar/article-1-211-fa.html) |
+| Iranische Felsreliefs, 1910 | https://archive.org/details/in.ernet.dli.2015.534011 | yes, 24 Dec 2026 | no | open scan (29 MB) of the first full survey of the rock reliefs; that it treats this site is to be checked |
+| Heritage office of Kermanshah | https://kermanshah.mcth.ir | yes, 23 Dec 2026 | no | news of the base |
+| National register of heritage | - | number only | - | no. 172, by a travel site; the file itself not found |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

@@ -108,6 +108,17 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 99 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the garden, its museum and the foundation that owned it |
+| UNESCO file no. 1372 | https://whc.unesco.org/en/list/1372/documents/ | yes, 23 Dec 2026 | no | nomination text with plans (37 MB, /uploads/nominations/1372.pdf), maps of the property (3.7 MB, /document/115743), advisory body's evaluation (/document/152508). The scene cites the list page only |
+| Heritage office of South Khorasan | - | no address found, 23 Dec 2026 | no | southkhorasan, skh and skhorasan.mcth.ir tried |
+| Journals of the national heritage institute | https://journal.richt.ir/ | yes, 24 Dec 2026 | - | no title names this garden |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

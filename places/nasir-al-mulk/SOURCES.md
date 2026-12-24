@@ -58,6 +58,18 @@ r39 was saved in pass 10 without its row; found again on Commons in pass 12 and 
 
 r17–r38 were found on Commons on 2026-12-22 (pass 3); page and image URLs and licences from the Commons API at the time of saving (1280 px previews).
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| The mosque's own website | https://web.archive.org/web/2020/http://nasiralmulk.ir/ | archive only | no | the name no longer resolves; the archive has 430 addresses, 116 pictures, 2019 to 2025 |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/6877/ | yes, 23 Dec 2026 | no | "Persian Mosque" (2024) names this mosque as a part |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [بررسی تطبیقی آرایه های معماری در حسینیه - مدرسه ها و مدارس سنتی شیراز دردوره قاج](https://journal.richt.ir/kcr/article-1-51-fa.html); [حسینیه مشیر شیراز و کاشی نگاره ها 1310ق](https://journal.richt.ir/athar/article-1-31-fa.html) |
+| Heritage office of Fars | https://fars.mcth.ir | yes, 23 Dec 2026 | no | news, picture and film galleries; nothing on this place seen on its first page |
+| Ganjnameh, measured drawings kept by a university in Tehran | https://ganjnameh.sbu.ac.ir | no, 23 and 24 Dec 2026: time out | no | would hold plans and sections if the mosque is in the series: not known |
+| National register of heritage | - | number only | - | no. 396, by a Shia encyclopaedia (fa.wikishia.net); the file itself not found |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

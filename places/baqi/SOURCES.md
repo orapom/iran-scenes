@@ -55,6 +55,18 @@ logged by script at the moment of saving; the descriptions were written the same
 | `old-sadiq-town-1880.jpg` | https://khalilicollections.org/collections/hajj-and-the-arts-of-pilgrimage/arc-pp-0254-10/ | https://khalilicollections.org/wp-content/uploads/2023/09/arc.pp-0254.10-scaled.jpg | dated 1297 AH (1880); collection's own terms, for looking only | the town from the north-west: wall, Syrian gate, five minarets, Green Dome, and the domed tomb with corner cones beyond the north-east minaret | 2026-12-22 |
 | `old-town-print-1926.jpg` | https://commons.wikimedia.org/wiki/File:Medina_1926.jpg | https://upload.wikimedia.org/wikipedia/commons/8/8e/Medina_1926.jpg | printed before 1926; public domain | **the same negative as 1880** in a clearer print, not a view of 1926; its camera is solved in PLAN-1910.md | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/12?lang=ar | yes, 24 Dec 2026 | no | Medina and al-Baqi: 5 pages of 20, about 100 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Library of Congress, photograph of 1916 | https://tile.loc.gov/storage-services/service/pnp/cph/3b40000/3b45000/3b45100/3b45162v.jpg | yes, 24 Dec 2026 | no | the picture itself opens (150 KB); its record page (loc.gov/item/2014648772) refuses programs, the web archive has the record |
+| Qatar Digital Library, view of about 1907 | https://www.qdl.qa/en/archive/81055/vdc_100023493445.0x00000c | refuses programs, 22 to 24 Dec 2026 | no | the archive has 10 pages of the album (0x000001 on), no pictures |
+| Mir'at al-Haramayn, 1925, 2 vols. (travels of 1901-1908 with photographs and plans) | https://archive.org/details/AAlexandrina-223764 | yes, 24 Dec 2026 | no | open scan; second volume AAlexandrina-223765. Seen in the catalogue, plates not looked at |
+| Al-Rihla al-Hijaziyya, edition of 1329 AH (maps and pictures) | https://archive.org/details/1329p.d.f3652 | yes, 24 Dec 2026 | no | open scan, 15 MB: the copy at the Library of Congress refuses programs, this one does not |
+| Authority for the two holy mosques | https://alharamain.gov.sa | no, 23 and 24 Dec 2026: connection dropped | no | the keepers' own site; the web archive has at least 5,000 addresses of it (76 pictures) and of its former site gph.gov.sa (2,760 pictures, 45 PDFs) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

@@ -97,6 +97,17 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 87 images (39 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Website of the Chogha Zanbil base | https://web.archive.org/web/2008/http://www.choghazanbil.ir/ | archive only | no | the name no longer resolves; the archive has 880 addresses, 499 pictures, 2004 to 2017, with a photo archive (/persian/archive/photo/) |
+| UNESCO file no. 113 | https://whc.unesco.org/en/list/113/documents/ | yes, 23 Dec 2026 | no | mission report of 1999 (/document/140020), periodic reports. The scene cites the list page only; no nomination text is offered |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/coga-zanbil/ | yes, 23 Dec 2026 | no | the article opens now; the scene had it from a search summary only: read it and check those facts |
+| Tchoga Zanbil, vol. III, plates and texts (excavation report) | https://archive.org/details/Steve.M.TchogaZanbilIII.plates | yes, 24 Dec 2026 | no | open scans, 18 MB plates and 30 MB texts: the inscribed bricks |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [حفاظت  در نخستین فصل از کاوش های محوطه میراث جهانی چغازنبیل، زمستان 1378](https://journal.richt.ir/kcr/article-1-265-fa.html); [مطالعات پتروگرافی آجرهای تاریخی محوطه میراث جهانی چغازنبیل](https://journal.richt.ir/kcr/article-1-104-fa.html); [مطالعه و مرمت مجسمه شیر عقاب چغازنبیل](https://journal.richt.ir/athar/article-1-47-fa.html); [آسیب شناسی فعالیت های موریانۀ زیرزمینی در محوطۀ تاریخی هفت تپه](https://journal.richt.ir/athar/article-1-698-fa.html) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

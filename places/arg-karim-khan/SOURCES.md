@@ -94,6 +94,18 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | r0402.jpg | https://commons.wikimedia.org/?curid=32940499 | (original file: open the page above) | CC BY 3.0 | talar column shaft surface, close | 2026-12-22 |
 | r0426.jpg | https://commons.wikimedia.org/?curid=32941456 | (original file: open the page above) | CC BY 3.0 | wing bay exterior: lattice windows over carved stone dado | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched in Persian for the citadel, the Zand ensemble and its base |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/arg-e-karim-khan/ | yes, 24 Dec 2026 | yes | plan and dimensions |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5270/ | yes, 23 Dec 2026 | no | the Zandiyeh Ensemble (2008): the citadel among its parts |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [شناخت رنگدانه ها در نقاشی های دیواری بجای مانده دوره زندیه در ارگ کریم خانی شیرا](https://journal.richt.ir/kcr/article-1-394-fa.html) |
+| Heritage office of Fars | https://fars.mcth.ir | yes, 23 Dec 2026 | no | news, picture and film galleries; nothing on this place seen on its first page |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

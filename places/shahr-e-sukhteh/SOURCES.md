@@ -97,6 +97,17 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | c-090.jpg | https://commons.wikimedia.org/wiki/File:%DA%A9%D8%A7%D8%AE_%D8%B3%D9%88%D8%AE%D8%AA%D9%87_%D8%B4%D9%87%D8%B1_%D8%B3%D9%88%D8%AD%D8%AA%D9%87.jpg | https://upload.wikimedia.org/wikipedia/commons/2/2d/%DA%A9%D8%A7%D8%AE_%D8%B3%D9%88%D8%AE%D8%AA%D9%87_%D8%B4%D9%87%D8%B1_%D8%B3%D9%88%D8%AD%D8%AA%D9%87.jpg | Saeedrahdari (سعید راهداری) / CC BY-SA 4.0 | The burnt palace, the burnt city (Taken on 5 August 20) | 2026-12-23 |
 | c-091.jpg | https://commons.wikimedia.org/wiki/File:%DA%AF%D9%88%D8%B1%D8%B3%D8%AA%D8%A7%D9%86_%D8%B4%D9%87%D8%B1_%D8%B3%D9%88%D8%AE%D8%AA%D9%87.JPG | https://upload.wikimedia.org/wikipedia/commons/f/f0/%DA%AF%D9%88%D8%B1%D8%B3%D8%AA%D8%A7%D9%86_%D8%B4%D9%87%D8%B1_%D8%B3%D9%88%D8%AE%D8%AA%D9%87.JPG | Rasool abbasi17 / CC BY-SA 4.0 | Goristan, the month of Sukhteh (Happiness) (2014-12-29 16:04:04) | 2026-12-23 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | shahresukhteh.ir does not resolve |
+| UNESCO file no. 1456 | https://whc.unesco.org/en/list/1456/documents/ | yes, 23 Dec 2026 | partly | nomination text (85 MB); not used: maps 132734 and 200257, report of 2017 (165146) |
+| Heritage office of Sistan and Baluchestan | https://www.chht-sb.ir/fa/newsview/6516 | yes, 24 Dec 2026 | no | page on the site |
+| Excavations and Researches at Shahr-i Sokhta (the present Italian-Iranian dig) | https://iris.unisalento.it/ | a check for humans, 23 and 24 Dec 2026 | partly | the volumes and their chapters in free PDF |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [کاوش در کارگاه های شمارۀ 26 و 28 شهرِ سوخته](https://journal.richt.ir/athar/article-1-710-fa.html); [نگاهی به فنون معماری شهر سوخته](https://journal.richt.ir/athar/article-1-120-fa.html); [فن شناسی ظرف کاسه ای  شکل سنگی به روش پتروگرافی مکشوفه از شهر سوخته سیستان](https://journal.richt.ir/kcr/article-1-339-fa.html); [مطالعه ساختارشناسی سفال نخودی شهر سوخته به روش پتروگرافی و XRD](https://journal.richt.ir/kcr/article-1-291-fa.html) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

@@ -152,6 +152,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 143 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | alamut.ir does not resolve |
+| UNESCO file no. 1770 | https://whc.unesco.org/en/list/1770/documents/ | yes, 23 Dec 2026 | no | whole file open: nomination text 219551 (117 MB), maps 223784 (354 MB), annexes 223785, management plan 223786, supplement 224454, evaluation 227376, maps of the property 226973 (129 MB). The scene cites the list page only |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/alamut-valley-alborz-northeast-of-qazvin/ | yes, 24 Dec 2026 | no | article on the valley and its castles |
+| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/alamut/ | yes, 24 Dec 2026 | yes | crest, length, plan |
+| Heritage office of Qazvin | https://qazvin.mcth.ir/?s=الموت | yes, 23 Dec 2026 | no | 404 posts and 3 media on Alamut, of 2,629 posts and 8,918 media |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [مشخصه یابی و آنالیز عنصری سفال های مینایی دژ الموت با استفاده از میکروسکوپ روبشی](https://journal.richt.ir/kcr/article-1-190-fa.html) |
+| Institute of Ismaili Studies | https://www.iis.ac.uk/scholarly-contributions/alamut/ | refuses programs, 24 Dec 2026 | no | article |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

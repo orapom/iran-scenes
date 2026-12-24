@@ -97,6 +97,19 @@ The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs 
 | paper-fig24.png | https://doi.org/10.1007/s43995-025-00126-z | https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Fs43995-025-00126-z/MediaObjects/43995_2025_126_Fig24_HTML.png | the paper / CC BY 4.0 | angles of the outer walls | 2026-12-22 |
 | paper-fig25.jpg | https://doi.org/10.1007/s43995-025-00126-z | https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Fs43995-025-00126-z/MediaObjects/43995_2025_126_Fig25_HTML.jpg | the paper / CC BY 4.0 | measuring heights | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the tower and the national base of Radkan |
+| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/radkan-east-tower/ | yes, 24 Dec 2026 | yes | description, inscription, dating |
+| Archnet | https://archnet.org/sites/1655 | a check for humans, 24 Dec 2026 | no | seen by the scene through a search summary only |
+| Heritage office of Razavi Khorasan | https://razavi.mcth.ir | yes, 23 Dec 2026 | no | news |
+| Athar-e Iran, 1936-1949, 4 vols. (the first heritage service's own reports, plans and plates) | https://archive.org/details/bim_early-english-books-1641-1700_1936_1 | yes, 24 Dec 2026 | no | open scans, about 200 MB each (…_1937_2, …_1938_3, …_1949_4); look for this place in the contents |
+| Journals of the national heritage institute | https://journal.richt.ir/ | yes, 24 Dec 2026 | - | no title names this tower |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

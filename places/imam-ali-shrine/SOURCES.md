@@ -111,6 +111,16 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | c15-bab-muslim-ibn-aqil-portal.png | https://almerja.com/more.php?idm=131073 | https://almerja.com/medea/images/131073.PNG | almerja.com (Imam Ali shrine media), all rights reserved, looking only | Bab Muslim ibn Aqil (east side, by the clock gate): brick pishtaq with tiled frame and tiled muqarnas hood, open wooden doors, tiled passage vaults beyond, red marble dado, signs; day; Apr 2020 gate series | 2026-12-22 |
 
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| The shrine's own website | https://imamali.net | yes, 23 Dec 2026 | partly | picture galleries at media.imamali.net (?id=322) |
+| The shrine's round pictures | https://www.imamali.net/vtour/ | yes, 23 Dec 2026 | yes | virtual tour |
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/3?lang=ar | yes, 24 Dec 2026 | no | the shrine of Imam Ali: 31 pages of 20, about 620 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/najaf/ | yes, 24 Dec 2026 | no | history of the town and shrine |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

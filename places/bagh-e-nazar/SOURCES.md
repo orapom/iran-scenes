@@ -64,6 +64,17 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | shapur-4.jpg | https://commons.wikimedia.org/wiki/File:Shapur_Sasani_Statue_in_Nazar_Garden_of_Kazerun_4.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Shapur_Sasani_Statue_in_Nazar_Garden_of_Kazerun_4.jpg/1280px-Shapur_Sasani_Statue_in_Nazar_Garden_of_Kazerun_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail | Commons contributor / CC0 | statue of Shapur in the green pool, concrete frame, painted relief wall (day, 3 Sep 2024) | 2026-12-22 |
 | spring-00.jpg | https://www.dana.ir/news/1333613.html | https://s3.dana.ir/dana/uploads/05/01/1397/1333613.jpg | news photo: look only | family picnic under the oranges, two-step round tree bed (spring 2018) | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the garden, the bazaar, the town and the heritage office |
+| Town of Kazerun | http://kazeroon.ir | yes, 24 Dec 2026 | no | news and notices of the municipality |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/kazerun/ | yes, 23 Dec 2026 | no | history and description of the town; it opens now (it was 403 before) |
+| Heritage office of Fars | https://fars.mcth.ir | yes, 23 Dec 2026 | no | news, picture and film galleries; nothing on this place seen on its first page |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

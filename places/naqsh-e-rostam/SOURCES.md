@@ -161,6 +161,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 152 images (140 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | in the care of the Persepolis base: https://persepolis.ir |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/898/ | yes, 23 Dec 2026 | no | Naqsh-e Rostam and Naqsh-e Rajab (1997) |
+| Excavation report, vol. III (Chicago) | https://isac.uchicago.edu/publications/persepolis-iii-royal-tombs-and-other-monuments | by the scene | yes | used in its first passes |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/naqs-e-rostam/ | yes, 24 Dec 2026 | partly | article on the site (the scene cites it as ?p=1625) |
+| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/naqsh-e-rostam/ | yes, 24 Dec 2026 | no | entry with bibliography |
+| Iranische Felsreliefs, 1910 | https://archive.org/details/in.ernet.dli.2015.534011 | yes, 24 Dec 2026 | no | open scan (29 MB); a better one of 355 MB: pbc.gda.pl.503142_00_00_01_1910 |
+| The first excavator's papers | https://www.si.edu/object/archives/sova-fsa-a-06 | refuses programs, 23 and 24 Dec 2026 | no | photographs, drawings and sketchbooks |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

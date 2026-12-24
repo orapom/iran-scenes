@@ -71,6 +71,14 @@ landing on Iranian travel and news sites (ISNA, kojaro, tripyar, intoday, otagha
 column names each). Night references are few: one small photo of the lit memorial and one video thumbnail of the
 park restaurant at night; the city's night pattern was read from the street hierarchy (see NOTES.md).
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched under Torbat-e Heydarieh |
+| Town guide of Torbat-e Heydarieh | https://www.torbat-h.ir/ | yes, 23 Dec 2026 | yes | not official |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

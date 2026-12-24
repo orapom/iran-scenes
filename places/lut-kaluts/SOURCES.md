@@ -93,6 +93,16 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 34 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Library of the Lut base (former site of the world heritage bases) | https://web.archive.org/web/2024/https://wnhb.mcth.ir/ | archive only | no | live site refuses the connection; the archive has 3,916 addresses, 1,270 pictures, 127 PDFs, among them the base's Lut library (/Portals/0/Lut%20desert%20files/Lut%20Library/) |
+| Older website of the Lut base | https://web.archive.org/web/2020/https://lutdesert.ir/ | archive only | no | 337 addresses, 118 pictures, 3 PDFs |
+| UNESCO file no. 1505 | https://whc.unesco.org/en/list/1505/documents/ | yes, 23 Dec 2026 | no | nomination text (1,079 MB, /uploads/nominations/1505.pdf), evaluation 152819, map 141597 (23 MB). The scene cites the list page and one photograph |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [دانش بومیِ انتقال و بهره برداری آب در شهداد](https://journal.richt.ir/athar/article-1-600-fa.html); [آیا مدل بناهایی که در شهداد کشف شدند ماکت معابد هزاره سوم ق.م بوده اند؟](https://journal.richt.ir/athar/article-1-135-fa.html) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

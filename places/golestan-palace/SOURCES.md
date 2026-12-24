@@ -401,6 +401,18 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 392 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| The palace's own website | https://www.golestanpalace.ir/ | yes, 23 Dec 2026 | no | a page for each building, galleries, library, brochure (18.8 MB, /Portals/0/library/Brochure.pdf); web archive: 4,312 addresses, 2,443 pictures, 22 PDFs |
+| The palace's round pictures | https://www.golestanpalace.ir/VT3/output/index.html | yes, 23 Dec 2026 | no | virtual tour |
+| The palace's channels | https://t.me/s/thegolestanpalace | yes, 23 Dec 2026 | no | Telegram: 734 photos, 145 films, 5 files; Aparat: /TheGolestanPalace |
+| UNESCO file no. 1422 | https://whc.unesco.org/en/list/1422/documents/ | yes, 23 Dec 2026 | partly | nomination text with plans (37 MB), evaluation 152634, map 123791 |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [پژوهشی در تاریخ بنیان عمارت شمس العمارۀ کاخ گلستان](https://journal.richt.ir/athar/article-1-595-fa.html); [عمارت بادگیرِ کاخ گلستان در گذر تاریخ](https://journal.richt.ir/athar/article-1-493-fa.html); [مرمت عمارت بادگیر(مجموعه کاخ گلستان)](https://journal.richt.ir/athar/article-1-350-fa.html); [روش شناسی مستندنگاری نظام پوشش گیاهی کاخ گلستان تهران](https://journal.richt.ir/athar/article-1-502-fa.html); [میو ه نگاری در کاشی های کاخ گلستان](https://journal.richt.ir/athar/article-1-897-fa.html); [معرفی و تحلیل دو سند تاریخی دربارۀ توسعۀ تهران ناصری](https://journal.richt.ir/athar/article-1-981-fa.html); [طرح ساماندهی و مرمت پارچه های قلمکار مجموعه جهانی کاخ گلستان و ارائه راهکارهای ح](https://journal.richt.ir/kcr/article-1-142-fa.html) |
+| The heritage ministry's virtual tours | https://vtour.mcth.ir/ | no, 23 and 24 Dec 2026: 500, proxy error | no | round pictures of the world heritage bases |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

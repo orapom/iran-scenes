@@ -327,6 +327,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 318 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | takhtesoleyman.ir does not resolve |
+| UNESCO file no. 1077 | https://whc.unesco.org/en/list/1077/documents/ | yes, 23 Dec 2026 | no | nomination text (14.8 MB, /uploads/nominations/1077.pdf), evaluation 151679, map 103278. The scene cites the list page only |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/takt-e-solayman/ | yes, 23 Dec 2026 | no | article on the site; the scene used the one on the fire temple only |
+| Iran Gazetteer | https://irangazetteer.ucla.edu/catalogue/takht-e-soleyman/ | yes, 24 Dec 2026 | no | entry with bibliography |
+| The Ilkhanid summer palace, museum in Berlin | https://www.smb.museum/en/museums-institutions/museum-fuer-islamische-kunst/collection-research/research-cooperation/summer-palace-takht-e-soleyman/ | yes, 23 Dec 2026 | no | project page on the palace and its tiles |
+| The German excavation's records | https://zenon.dainst.org/Record/001532021 | a check for humans, 23 and 24 Dec 2026 | no | catalogue of the photographs and plans; also arachne.dainst.org |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [نوع و نحوۀ کاربرد مصالح ساختمانی در ایوان غربی تخت سلیمان](https://journal.richt.ir/athar/article-1-896-fa.html); [گمانه زنی باستا نشناسی و مطالعات مقدماتی به منظور حفاظت و استحکا مبخشی ایوان غرب](https://journal.richt.ir/athar/article-1-720-fa.html); [مروری بر پیشینه تاریخی، فرهنگی و پژوهشی محوطه تاریخی تخت سلیمان](https://journal.richt.ir/athar/article-1-98-fa.html); [بررسی نوع قوس دروازه های ساسانی قلعه تخت سلیمان](https://journal.richt.ir/athar/article-1-324-fa.html); [مطالعه و مرمت ایوان غربی تخت سلیمان(خلاصه پایان نامه)](https://journal.richt.ir/athar/article-1-299-fa.html); [رمزگشائی نقشه الگوی دو بعدی یافت شده در تخت سلیمان به اشکال سه بعدی مقرنس](https://journal.richt.ir/athar/article-1-208-fa.html) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

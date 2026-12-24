@@ -219,6 +219,16 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 198 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5278/ | yes, 23 Dec 2026 | no | Damavand (2008) |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/damavand/ | yes, 24 Dec 2026 | no | article on mountain and town |
+| Environment department, office of Mazandaran | https://mazandaran.doe.ir | yes, 23 Dec 2026 | no | keeper of the national natural monument; news |
+| Mountaineering federation | https://www.msfi.ir | yes, 23 Dec 2026 | no | news; routes not looked for |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

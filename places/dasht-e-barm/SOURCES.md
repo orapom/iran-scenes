@@ -343,6 +343,18 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 334 images (334 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the protected area and its management plan |
+| Paper on the dying of the oaks of Dasht-e Barm | https://moravej.areeo.ac.ir/article_109805.html | yes, 24 Dec 2026 | no | open PDF of the national forest research body |
+| Book found by the same search | https://agrilib.areeo.ac.ir/book_10289.pdf | no, 24 Dec 2026: time out | no | title not seen: try again |
+| UNESCO, Arjan biosphere reserve | https://www.unesco.org/en/mab/arjan | no, 24 Dec 2026: connection closed | no | - |
+| Environment office of Fars | https://fars.doe.ir | no, 23 Dec 2026: the name does not resolve | no | - |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/kazerun/ | yes, 23 Dec 2026 | no | history and description of the town; it opens now (it was 403 before) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

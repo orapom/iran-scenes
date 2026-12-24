@@ -172,6 +172,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | c164.jpg | https://www.livius.org/articles/place/susa/susa-photos/susa-statue-of-darius/ | https://www.livius.org/storage/3534/conversions/susa_statue_darius_base2-article.jpg | livius.org, for looking only | the long side of the base | 2026-12-23 |
 | c165.jpg | https://commons.wikimedia.org/wiki/File:India_Sattagydia_Gandhara_on_the_Statue_of_Darius_I.jpg | https://upload.wikimedia.org/wikipedia/commons/b/ba/India_Sattagydia_Gandhara_on_the_Statue_of_Darius_I.jpg | Commons, CC BY-SA 4.0 | three of the peoples on the base | 2026-12-23 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | susa.ir is a travel page, not the base |
+| Archive of the French excavator of 1912-1939 | https://www.mom.fr/mecquenem/ | yes, 23 Dec 2026 | no | 540 photographs (/photo/vignettes) and his yearly reports in PDF, 22 years from 1912 to 1939 (/rapport/liste); plates of the Apadana dig |
+| UNESCO file no. 1455 | https://whc.unesco.org/en/list/1455/documents/ | yes, 23 Dec 2026 | partly | nomination text (318 MB), maps 137869, reports of 2016 and 2019 (156851, 179894) |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/susa-i-excavations/ | yes, 24 Dec 2026 | no | history of the digs |
+| Le palais de Darius Ier à Suse (short account by an architect of the dig) | https://commons.library.stonybrook.edu/amar/64 | yes, 24 Dec 2026 | no | record opens; the open PDF is offered there |
+| Histoire et travaux de la Délégation en Perse, 1905 | https://archive.org/details/histoireettravau00morg | yes, 24 Dec 2026 | no | open; whether it is a loan copy is not checked |
+| Heritage office of Khuzestan | http://khuzestan.mcth.ir | yes, 23 Dec 2026 | no | an empty page |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

@@ -94,6 +94,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | whole/zar3.jpg | https://commons.wikimedia.org/wiki/File:Pilgrims_around_Zarih_of_Imam_Reza_shrine_-_1979.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Pilgrims_around_Zarih_of_Imam_Reza_shrine_-_1979.jpg/960px-Pilgrims_around_Zarih_of_Imam_Reza_shrine_-_1979.jpg | Public domain (author on the page) | the zarih (earlier ones and from inside): "Pilgrims around Zarih of Imam Reza shrine - 1979.jpg" | 2026-12-22 |
 | whole/zar5.jpg | https://commons.wikimedia.org/wiki/File:View_from_inside_of_Imam_Reza_sanctuary.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/View_from_inside_of_Imam_Reza_sanctuary.jpg/960px-View_from_inside_of_Imam_Reza_sanctuary.jpg | CC BY-SA 4.0 (author on the page) | the zarih (earlier ones and from inside): "View from inside of Imam Reza sanctuary.jpg" | 2026-12-22 |
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| The shrine's own website | https://haram.razavi.ir | yes, 23 Dec 2026 | partly | news, films, photo category /category/عکس (20 to a page); one page used (/content/989) |
+| The foundation's website, museum and library | https://www.razavi.ir | a check for humans, 23 and 24 Dec 2026 | no | razavi.ir, museum.razavi.ir, library.razavi.ir, globe.razavi.ir. Web archive of museum.razavi.ir: 4,943 addresses, 409 pictures |
+| Picture archive of the al-Kafeel network (the al-Abbas shrine's keepers) | https://pic.alkafeel.net/sections/5?lang=ar | yes, 24 Dec 2026 | no | the shrine of Imam Reza: 11 pages of 20, about 220 pictures. New address of pictures.alkafeel.net, which answers 403 |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/6194/ | yes, 23 Dec 2026 | no | long description of the Imam Reza Holy Complex (2017), building by building |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/astan-e-qods-e-razawi/ | yes, 24 Dec 2026 | no | history of the foundation and its buildings |
+| Archnet | https://archnet.org/sites/1318 | a check for humans, 23 Dec 2026 | no | plans and photographs, by its kind; page closed to programs |
+| Plans | - | none found | - | searched: measured plan, atlas, tentative list dossier (Persian and English) |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

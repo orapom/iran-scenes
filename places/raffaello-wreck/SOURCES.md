@@ -45,6 +45,17 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 36 images (0 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | the shipping line is gone; no archive of its own found |
+| Site on the two sister ships | https://www.michelangelo-raffaello.com/en/home-2/ | yes, 23 Dec 2026 | partly | not official; construction pages, pictures |
+| Deck plan, October 1964, museum at Greenwich | https://www.rmg.co.uk/collections/objects/rmgc-object-1247651 | yes, 23 Dec 2026 | no | record; a second plan: rmgc-object-1247656 |
+| Deck plans, map library in Maine | https://digitalcommons.usm.maine.edu/oml-morse-collection-gallery/1726 | yes, 23 Dec 2026 | no | four records: 1724, 1726, 1728, 1729 |
+| Heritage office of Bushehr | https://bushehr.mcth.ir | no, 23 and 24 Dec 2026: its certificate has expired | no | - |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

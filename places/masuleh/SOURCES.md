@@ -402,6 +402,19 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 393 images (334 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | masouleh.ir does not resolve; no channel of the Masuleh base found |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5204/ | yes, 23 Dec 2026 | yes | the Historical City of Masouleh (2007) |
+| UNESCO's advisory body on the file of 2023 | https://whc.unesco.org/archive/2023/whc23-45com-inf8B1-en.pdf | yes, 24 Dec 2026 | no | volume of evaluations (24 MB); look in it for the Cultural Landscape of Masouleh (decision 45 COM 8B.40, https://whc.unesco.org/en/decisions/8421) |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/masula/ | yes, 24 Dec 2026 | no | article on the town |
+| Journals of the national heritage institute, papers on this place | https://journal.richt.ir/ | yes, 24 Dec 2026 | no | open PDFs; found by title only, not read: [درباره ماسوله و تحولات کالبدی دوره زمانی: اواخر قاجار، پهلوی اول، پهلوی دوم](https://journal.richt.ir/athar/article-1-105-fa.html) |
+| Heritage office of Gilan | https://gilan.mcth.ir | yes, 23 Dec 2026 | no | news |
+| National register of heritage | - | number only | - | no. 1090, by a travel site; the file itself not found |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

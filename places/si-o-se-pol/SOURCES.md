@@ -75,6 +75,21 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 66 images (63 with a recorded URL); r01-r27 were copied from the work folder on 2026-12-21 ("date found" is the file date of the saved copy), r28-r63 saved on 2026-12-22.
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| Own website or channel | - | none found | - | searched for the bridge, its register file, laser scan and restoration reports |
+| UNESCO tentative list | https://whc.unesco.org/en/tentativelists/5273/ | yes, 23 Dec 2026 | no | the Collection of Historical Bridges (2008) |
+| Encyclopaedia Iranica | https://www.iranicaonline.org/articles/isfahan-x5-bridges/ | yes, 24 Dec 2026 | no | article on the bridges of Isfahan |
+| MIT library, photographs | https://dome.mit.edu/handle/1721.3/67282 | yes, 23 Dec 2026 | no | record "Allahverdi Khan Bridge" |
+| City of Isfahan | https://www.isfahan.ir | yes, 23 Dec 2026 | no | news |
+| Heritage office of Isfahan | https://isfahan.mcth.ir | yes, 23 Dec 2026 | no | news of the works |
+| Paper on the date and architecture of the bridge | https://civilica.com/doc/2198925 | yes, 24 Dec 2026 | no | record opens; 10 pages |
+| Journals of the national heritage institute | https://journal.richt.ir/ | yes, 24 Dec 2026 | - | no title names this bridge |
+| National register of heritage | - | not found | - | none of our searches (in Persian, by the name of the place) returned the register's own file |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|

@@ -27,6 +27,15 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | 19.jpg | https://www.mehrnews.com/news/5648402/ | https://media.mehrnews.com/d/2021/11/15/4/3957349.jpg | news agency, all rights reserved (looking only) | clump among large clods | 2026-12-22 |
 
 
+## Official sources
+The place's own website, its keeper (heritage base, endowment, museum, city), register and UNESCO files, survey and excavation reports. Closed ones are tried again every pass and listed in `docs/CLOSED-SOURCES.md`.
+From the audit of 23 to 24 Dec 2026: "opened" means that the address answered, not that its content was read; "gone through" is judged from this scene's own files.
+| Source | URL | Opened (date) | Gone through? | What it gave |
+|---|---|---|---|---|
+| FAO, saffron farming on qanats, Gonabad (world agricultural heritage) | https://www.fao.org/giahs/around-the-world/detail/iran-saffron-system/en | yes, 24 Dec 2026 | no | official page, not used yet |
+| Trial of a corm planter | https://agris.fao.org/search/en/records/6634c72522dd55a61c8cc368 | yes, 23 Dec 2026 | no | record opens now; it was known from a search summary |
+| Zaveh farm trial | https://doaj.org/article/f78d838f27154615a8130f67a3401ef7 | refuses programs, 23 Dec 2026 | no | known from a search summary |
+
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
