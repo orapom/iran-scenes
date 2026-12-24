@@ -33,7 +33,7 @@ export async function build(ctx, rest) {
   const land = await rested(ground({ ...ctx, rock }), pause), C = await rested(cliffs({ ...ctx, rock }), pause); const D = await rested(dome({ ...ctx, rock }), pause); G.add(land, C, D);
   const carvings = [];
   for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) if (C.userData.open[i + 1]) { const R = await away(Promise.resolve(m.mount(C.userData.open[i + 1], face, ctx.era, { ...ctx, rawRock: rock }, () => new Promise((r) => setTimeout(r))))); G.add(R); carvings.push(R); await pause(); }   // (the year 270: IV, V and VI are not carved yet)
-  for (const [i, m] of [[4, r4], [5, r5]]) if (C.userData.bare?.[i]) { const R = await away(m.uncut(C.userData.bare[i])); G.add(R); carvings.push(R); await pause(); }   // (the rock of reliefs IV and V before they were cut)
+  for (const [i, m] of [[4, r4], [5, r5], [6, r6]]) if (C.userData.bare?.[i]) { const R = await away(m.uncut(C.userData.bare[i])); G.add(R); carvings.push(R); await pause(); }   // (the rock of reliefs IV, V and VI before they were cut)
   const W = water(ctx); await pause(); const R = roads({ ...ctx, concrete: ctx.stone, detail: ctx.detail }); await pause(); const F = furniture(ctx); await pause(); const P = await rested(plants({ ...ctx, rock }), pause), SC = screeCover(ctx); await pause(); G.add(W, R, F, P, SC);
   const Q = await rested(fortress(ctx), pause); G.add(Q);   // Qal'eh Dokhtar on the hill over the road
   const crowd = whole ? null : (await away(import('./visitors.js'))).crowd(ctx); if (crowd) G.add(crowd.group);

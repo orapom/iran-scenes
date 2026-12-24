@@ -103,6 +103,13 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | rel5-4-side-day | relief-5 | today | day | 1032.3, -406.75 | 1.65 | 50.7 | 20 | 56 | f152, f153, f154 |
 | rel5-1-front-night | relief-5 | today | night | 1038.91, -404.23 | 1.65 | 12.7 | 22 | 56 |  |
 | rel5-1-front-270 | relief-5 | complete | day | 1038.91, -404.23 | 1.65 | 12.7 | 22 | 56 | f153, f154 |
+| rel6-1-front-day | relief-6 | today | day | 1061.26, -393.68 | 1.65 | 9.2 | 27 | 56 | b110, b109, f162 |
+| rel6-2-king-day | relief-6 | today | day | 1062.83, -403.35 | 9.3 | 9.2 | 3 | 58 | b029, b110, g1-pl20 |
+| rel6-3-left-day | relief-6 | today | day | 1059.73, -404.26 | 8.0 | 9.2 | 2 | 58 | b109, b110, g1-pl20 |
+| rel6-4-right-day | relief-6 | today | day | 1066.05, -403.24 | 8.0 | 9.2 | 2 | 58 | b110, g1-pl21 |
+| rel6-5-side-day | relief-6 | today | day | 1052.12, -396.68 | 1.65 | 46.4 | 25 | 56 | f151, f162, b058 |
+| rel6-1-front-night | relief-6 | today | night | 1061.26, -393.68 | 1.65 | 9.2 | 27 | 56 |  |
+| rel6-1-front-270 | relief-6 | complete | day | 1061.26, -393.68 | 1.65 | 9.2 | 27 | 56 | f151, b058 |
 | join-1-from-gorge | join | today | day | 1396, -290 | 3 | 41 | 6 | 50 | f138, mountain-from-below (cave) |
 | join-2-road | join | today | day | 3000, -716 | 1.65 | 21 | 7 | 50 | mountain-from-below, view-out-plain (cave) |
 | join-3-village-path | join | today | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below (cave) |

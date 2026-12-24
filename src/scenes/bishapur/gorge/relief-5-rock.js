@@ -13,12 +13,12 @@ export const meta = {
   id: 'bishapur/relief-5-rock', name: { fa: 'صخرهٔ پیرامون نقش‌برجستهٔ پنجم', en: 'Brow, pier and foot of relief V' }, kind: 'terrain', place: 'bishapur', made: 'code', size: { w: 17, d: 2.6, h: 9 },
   sources: ['rel5-context-front', 'rel5-context-right', 'rel5-oblique-left', 'rel5-side-king', 'rel5-side-from-right', 'f152', 'f153'], budget: { tris: 78000 },
 };
-const rough = (u, v, d) => chunk(u, v * 0.9, d, 2.3) * 0.46 + (f3(u * 0.3, v * 0.4, d + 3, 2) - 0.5) * 0.5 + chunk(u + 9, v, d, 0.9) * 0.18 + chunk(u + 2, v + 1, d, 0.36) * 0.06 - Math.pow(1 - Math.abs(n3(u * 0.5 + v * 0.3, v * 0.8, d + 60) * 2 - 1), 30) * 0.20;   // broad broken planes, cracks between them, metres
-const pits = (u, v, d) => sm(0.62, 0.84, n3(u * 1.3, v * 2.9, d * 1.9 + 7) * 0.8 + n3(u * 4, v * 6, d * 4) * 0.2) * 0.13;
-const tone = (a, b, k) => a.map((q, i) => mix(q, b[i], k)), PALE = [1.38, 1.28, 1.08], GREY = [0.98, 0.90, 0.74], DARK = [0.40, 0.37, 0.32], WARM = [1.20, 0.97, 0.64], LAND = [1.10, 0.90, 0.58];
-const stains = (x, y, z) => sm(0.42, 0.60, n3(x * 0.55, y * 0.5, z) * 0.55 + n3(x * 1.7, y * 0.7, z + 4) * 0.25 + n3(x * 4.1, y * 3.1, z + 8) * 0.20);
+export const rough = (u, v, d) => chunk(u, v * 0.9, d, 2.3) * 0.46 + (f3(u * 0.3, v * 0.4, d + 3, 2) - 0.5) * 0.5 + chunk(u + 9, v, d, 0.9) * 0.18 + chunk(u + 2, v + 1, d, 0.36) * 0.06 - Math.pow(1 - Math.abs(n3(u * 0.5 + v * 0.3, v * 0.8, d + 60) * 2 - 1), 30) * 0.20;   // broad broken planes, cracks between them, metres
+export const pits = (u, v, d) => sm(0.62, 0.84, n3(u * 1.3, v * 2.9, d * 1.9 + 7) * 0.8 + n3(u * 4, v * 6, d * 4) * 0.2) * 0.13;
+export const tone = (a, b, k) => a.map((q, i) => mix(q, b[i], k)), PALE = [1.38, 1.28, 1.08], GREY = [0.98, 0.90, 0.74], DARK = [0.40, 0.37, 0.32], WARM = [1.20, 0.97, 0.64], LAND = [1.10, 0.90, 0.58];
+export const stains = (x, y, z) => sm(0.42, 0.60, n3(x * 0.55, y * 0.5, z) * 0.55 + n3(x * 1.7, y * 0.7, z + 4) * 0.25 + n3(x * 4.1, y * 3.1, z + 8) * 0.20);
 // lichen and bare patches a hand broad, on every sheet
-const mottle = (c, x, y, z) => { const a = n3(x * 5.3, y * 5.3, z + 3) * 0.6 + n3(x * 11, y * 11, z) * 0.4, b = n3(x * 7.7, y * 7.7, z + 40) * 0.6 + n3(x * 15, y * 15, z + 9) * 0.4; return tone(tone(c, c.map((q) => q * 0.74), sm(0.56, 0.80, a)), c.map((q, i) => q * 0.85 + [0.22, 0.21, 0.19][i]), sm(0.58, 0.80, b)); };
+export const mottle = (c, x, y, z) => { const a = n3(x * 5.3, y * 5.3, z + 3) * 0.6 + n3(x * 11, y * 11, z) * 0.4, b = n3(x * 7.7, y * 7.7, z + 40) * 0.6 + n3(x * 15, y * 15, z + 9) * 0.4; return tone(tone(c, c.map((q) => q * 0.74), sm(0.56, 0.80, a)), c.map((q, i) => q * 0.85 + [0.22, 0.21, 0.19][i]), sm(0.58, 0.80, b)); };
 // the great crack right of the panel, from the brow down to the slope (c63: 11.6 m from the sheet's left edge at v 8.2, 13.7 m at v 5)
 const great = (u, v) => Math.pow(sm(0.30, 0.0, Math.abs(u - 13.6 + (v - 5) * 0.62 + 0.16 * Math.sin(v * 1.7) + 0.08 * Math.sin(v * 5.1))), 1.4);
 export async function rock(frame, bounce, base = -2.3) {
@@ -74,7 +74,7 @@ export async function bare(frame, bounce, base = -2.3) {
   G.add(tufts(G, 110, 9)); return G;
 }
 // caper and dry grass rooted where the rock makes a little shelf (rel5-side-king, c63); which plants they are is read off the photos only
-function tufts(G, n, seed) {
+export function tufts(G, n, seed) {
   const r = mulberry(seed), geo = tuftGeometry(mulberry(3), 16, 0.10, 0.24, 0.011, 0.42), M = new InstancedMesh(geo, swayMat(0.6), n), o = new Object3D(), c = new Color(), P = new Vector3(), N = new Vector3(), up = new Vector3(0, 1, 0), S = G.children.filter((m) => /brow|edge|uncut/.test(m.name)); let k = 0;
   for (let i = 0; i < n * 60 && k < n; i++) {
     const m = S[(r() * S.length) | 0].geometry, j = (r() * m.attributes.position.count) | 0; N.fromBufferAttribute(m.attributes.normal, j); if (N.y < 0.35 || r() > N.y * 1.4) continue; P.fromBufferAttribute(m.attributes.position, j);

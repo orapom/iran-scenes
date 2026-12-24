@@ -36,7 +36,7 @@ export function* steps(ctx = {}) {
     const at = (s) => { let i = 0; while (i < S.length - 2 && S[i + 1] < s) i++; const k = (s - S[i]) / (S[i + 1] - S[i]); return [mix(FOOT[i][0], FOOT[i + 1][0], k), mix(FOOT[i][1], FOOT[i + 1][1], k), mix(FOOT[i][2], FOOT[i + 1][2], k)]; };
     const sAt = (x) => { let i = 0; while (i < FOOT.length - 2 && FOOT[i + 1][0] < x) i++; return mix(S[i], S[i + 1], (x - FOOT[i][0]) / (FOOT[i + 1][0] - FOOT[i][0])); };
     // the panels of this bank: where along the cliff they begin and end
-    const panels = RELIEFS.filter((r) => r.bank === name && !(whole && r.id > 5)).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2 - (r.wide ? r.wide[0] : 0), b: m + r.w / 2 + (r.wide ? r.wide[1] : 0) }; });
+    const panels = RELIEFS.filter((r) => r.bank === name && !(whole && r.id > 6)).map((r) => { const q = seat(r); let best = 1e9, m = 0; for (let s = 0; s < S[S.length - 1]; s += 0.05) { const p = at(s), d = Math.hypot(p[0] - r.at[0], p[1] - r.at[1]); if (d < best) { best = d; m = s; } } return { ...q, s: m, a: m - r.w / 2 - (r.wide ? r.wide[0] : 0), b: m + r.w / 2 + (r.wide ? r.wide[1] : 0) }; });
     // columns: finer round the panels, one exactly at each edge
     const cols = []; { const edges = panels.flatMap((p) => [p.a, p.b]).sort((p, q) => p - q); let s = sAt(x0), e = 0; const end = sAt(x1); while (s < end) { cols.push(s); const nearP = panels.some((p) => s > p.a - 7 && s < p.b + 7); let n = s + (nearP ? 0.34 : s > sAt(1190) ? 1.3 : 0.6); if (e < edges.length && n > edges[e] - 0.12 && s < edges[e]) { n = edges[e]; e++; } s = n; } }
     const NW = 58, NS = 32, NR = NW + NS + 1, nc = cols.length, pos = new Float32Array(nc * NR * 3), A = [1, 1, 1, 1].map(() => new Float32Array(nc * NR)), col = new Float32Array(nc * NR * 3).fill(1), BP = new Float32Array(side > 0 ? nc * NR * 3 : 0); let time = performance.now();
@@ -87,7 +87,7 @@ export function* steps(ctx = {}) {
       if (performance.now() - time > 7) { yield; time = performance.now(); }
     }
     // the faces, but for the openings the panels fill
-    const hole = panels.map((p, q) => ({ p, c0: cols.indexOf(p.a), c1: cols.indexOf(p.b), r0: rowOf[q][0], r1: rowOf[q][1] })).filter((h) => !(whole && h.p.r.id > 3)), idx = [];   // (in the year 270 reliefs IV and V are not cut yet: the rock stays whole there, only calmer, under the sheets relief-4-rock.js and relief-5-rock.js lay on it)
+    const hole = panels.map((p, q) => ({ p, c0: cols.indexOf(p.a), c1: cols.indexOf(p.b), r0: rowOf[q][0], r1: rowOf[q][1] })).filter((h) => !(whole && h.p.r.id > 3)), idx = [];   // (in the year 270 reliefs IV, V and VI are not cut yet: the rock stays whole there, only calmer, under the sheets relief-4-rock.js to relief-6-rock.js lay on it)
     if (whole) for (const p of panels) if (p.r.id > 3) G.userData.bare = { ...G.userData.bare, [p.r.id]: p };
     for (let i = 0; i < nc - 1; i++) for (let j = 0; j < NR - 1; j++) {
       if (side < 0 && j >= NW && at(cols[i])[0] > CX0 + 7 && at(cols[i])[0] < CX1 - 7) continue;   // (there the crag goes on up)
