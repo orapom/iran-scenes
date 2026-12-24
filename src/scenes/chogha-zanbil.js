@@ -23,6 +23,7 @@ import { makeFires } from './chogha-zanbil/fires.js';
 import { fields } from './chogha-zanbil/loose-bricks.js';
 import { makeCamp } from './chogha-zanbil/camp.js';
 import { makeGuardians } from './chogha-zanbil/guardians.js';
+import { sunLight } from '../lib/sun-light.js';
 import { aimLamps } from './chogha-zanbil/lamps.js';
 import { Footing } from './chogha-zanbil/footing.js';
 import { OUTER } from './chogha-zanbil/plan.js';
@@ -55,10 +56,12 @@ function* build(ctx) {
   for (const [k, f] of old ? OLD : NOW) { mods.push(T(k, () => f(city))); yield; }
   for (const o of mods) if (o) { scene.add(o); parts.push(o); }
 
-  const sun = new DirectionalLight(0xffffff, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 2;
-  const sc = sun.shadow.camera; sc.left = sc.bottom = -130; sc.right = sc.top = 130; sc.near = 1; sc.far = 700; scene.add(sun, sun.target);
-  const sunDay = bearing(KEY.az, KEY.el), sunNight = bearing(318, 38), sunNow = new Vector3(), focus = new Vector3(20, 0, 20), want = new Vector3();
+  const sun = new DirectionalLight(0xffffff, 3);
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.06; sun.shadow.radius = 2;
+  scene.add(sun, sun.target);
+  const focus = new Vector3(20, 0, 20), want = new Vector3(); let half = 130;
+  const area = () => [[focus.x - half, -8, focus.z - half], [focus.x + half, 46, focus.z + half]];   // what the shadow picture holds
+  const light = sunLight(ctx, sun, { north: 45, box: area(), dir: bearing(KEY.az, KEY.el), nightDir: bearing(318, 38), bias: 0.28 });   // the real sun, by night the moon (src/lib/sun-light.js)
   const cam = { pos: new Vector3(...VIEW.wide.pos), look: new Vector3(...VIEW.wide.look), fov: VIEW.wide.fov };
   let stale = 6, last = -1; const hazeDay = new Color(0xd3cdc2), warm = new Color(0xfff1dc), moon = new Color(0xa9bbdc);
   if (dbg) window.__cz = { scene, sun, L, feet, times, era };
@@ -81,16 +84,15 @@ function* build(ctx) {
       for (const p of parts) p.userData.update?.(t, dt, camera); aimLamps(city.lamps, camera.position);
       // the shadows follow the visitor; from the set view they lie on the ziggurat
       if (camera.position.distanceTo(cam.pos) < 3 && !window.__cz?.cam) want.set(20, 0, 20); else { camera.getWorldDirection(want).setY(0).normalize().multiplyScalar(70).add(camera.position).setY(0); if (Math.max(Math.abs(camera.position.x), Math.abs(camera.position.z)) < 75) want.multiplyScalar(0.3); }
-      if (want.distanceTo(focus) > 28) { focus.copy(want); stale = Math.max(stale, 1); }
-      sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(sunNow, 330);
-      { const e = camera.position.y > 60 ? Math.min(420, 130 + (camera.position.y - 60) * 0.9) : 130, r = Math.abs(e - sc.right) > 25; if (r) { sc.left = sc.bottom = -e; sc.right = sc.top = e; sc.updateProjectionMatrix(); stale = 1; } }   // seen from high up, the shadows reach over the whole city
+      if (want.distanceTo(focus) > 28) { focus.copy(want); light.fit(area()); }
+      { const e = camera.position.y > 60 ? Math.min(420, 130 + (camera.position.y - 60) * 0.9) : 130; if (Math.abs(e - half) > 25) { half = e; light.fit(area()); } }   // seen from high up, the shadows reach over the whole city
       if (city.redraw) { stale = Math.max(stale, city.redraw); city.redraw = 0; }
       if (stale > 0) { renderer.shadowMap.needsUpdate = true; stale--; }
     },
-    applyColors(col, night) {
+    applyColors(col, night, sky) {
       U.uNight.value = night; city.night.value = night; for (const p of parts) p.userData.applyColors?.(col, night);
-      sunNow.lerpVectors(sunDay, sunNight, night).normalize(); if (Math.abs(night - last) > 0.02) { last = night; stale = Math.max(stale, 1); }
-      sun.color.copy(warm).lerp(moon, night); sun.intensity = MathUtils.lerp(4.1, era === 'complete' ? 0.6 : 0.95, night);
+      light.follow(sky, night); if (Math.abs(night - last) > 0.02) { last = night; stale = Math.max(stale, 1); }
+      sun.color.copy(warm).lerp(moon, night); sun.intensity = MathUtils.lerp(4.1, era === 'complete' ? 0.6 : 0.95, night) * light.k;
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), MathUtils.lerp(0.42, 0.15, night)); lights.hemi.groundColor.set(night > 0.5 ? 0x3a2c22 : 0xb98d66);
       lights.hemi.intensity = MathUtils.lerp(1.45, 0.75, night); lights.back.intensity = MathUtils.lerp(0.25, 0.05, night); lights.key.intensity = 0;
       U.uHaze.value.copy(col.sky3).lerp(hazeDay, 0.3 * (1 - night)).multiplyScalar(1 + 0.28 * (1 - night)); U.uHazeK.value = MathUtils.lerp(0.00062, 0.0004, night); scene.fog.density = MathUtils.lerp(0.0004, 0.0004, night);

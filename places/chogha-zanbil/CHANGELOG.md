@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); before, it stood still at bearing 252, 44 up. The scene opens at 16:20 on 8 April as before, the sun now at bearing 260, 29 up.
+- On nights without a moon the soft light from the north-west is weaker (0.43 of 0.95): the floodlit terraces carry the picture.
+- Checked: both states through the day from 6:30 to 22:00 beside the live version, on foot at the south-east face, phone, the clock dragged through the day (no jump larger than before); no console errors. Left: what glows by the lamps is baked and does not move, as it should.
+
 ## 2026-12-23: pass 36: the guards' hut with the flag of Iran; today's lamps set by a photo
 - `today`: the prefabricated guards' hut at the head of the visitors' path, with the official flag from `src/lib/flag.js` on its roof, as in f71 (`guard-hut.js`, on the site map; its place ± 20 m, its length and door inferred: NOTES.md). f71 is the only photo at hand that shows a flag here.
 - `today`: at night the terraces' facings are lit evenly from lamps at their feet and the mound stays dark (f71).
