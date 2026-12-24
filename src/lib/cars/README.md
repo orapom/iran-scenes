@@ -30,7 +30,7 @@ makeCars({ ..., plates: { city: 'kazerun' } });                      // or { pro
 makeCars({ ..., plates: { country: 'iraq', province: 'karbala' } });  // also 'najaf', 'baghdad'...; { country: 'saudi' } for Medina and Mecca
 ```
 - Without `plates`: Fars. `local` 0..1 is the share from here (0.86; the rest come from the provinces most visitors come from), `seed` changes all numbers.
-- **Provinces** by name (`PROVINCES` in `cars/plates.js`): tehran, alborz, isfahan, fars, razavi-khorasan... **Cities** with their own letters: shiraz, kazerun, marvdasht, jahrom, fasa, mashhad, isfahan, tabriz, ahvaz.
+- **Provinces** by name (`PROVINCES` in `cars/plates.js`; the ids of `src/places.js` work too): tehran, alborz, isfahan, fars, razavi-khorasan... **Cities** with their own letters: shiraz, kazerun, marvdasht, jahrom, fasa, mashhad, isfahan, tabriz, ahvaz.
 - **Kinds**: `plate: 'private'` (white), `'taxi'` (yellow, ت with TAXI over it), `'public'` (yellow, ع), `'government'` (red, الف), `'police'` (green, پ). A taxi has its own by itself, a body's
   `spec.plate` says it for the others; use the last two only where such a car really stands. Motorcycles have their own plate of two lines, at the back only, as in Iran.
 - 520 x 110 mm (Iraq the same, Saudi Arabia 335 x 155), the letters of the official drawings, the flag from `src/lib/flag.js`. Numbers are made up by seed; `cars.cars[i].plate` is the text.

@@ -15,6 +15,9 @@ export const PROVINCES = {
   mazandaran: [62, 72, 82, 92], khuzestan: [14, 24, 34], gilan: [46, 56, 76], kermanshah: [19, 29], lorestan: [31, 41], 'north-khorasan': [26, 32], 'south-khorasan': [52, 32], bushehr: [48, 58], 'chaharmahal-bakhtiari': [71, 81], qazvin: [79, 89], zanjan: [87, 97], ardabil: [91],
   'east-azerbaijan': [15, 25, 35], 'west-azerbaijan': [17, 27, 37], 'sistan-baluchestan': [85, 95], yazd: [54, 64], semnan: [86, 96], kerman: [45, 65, 75], 'kohgiluyeh-boyer-ahmad': [49], qom: [16], kurdistan: [51, 61], ilam: [98], golestan: [59, 69], hormozgan: [84, 94], markazi: [47, 57], hamadan: [18, 28],
 };
+// the ids of src/places.js that are spelt otherwise
+const ALIAS = { 'sistan-and-baluchestan': 'sistan-baluchestan', esfahan: 'isfahan', 'kohgiluyeh-and-buyer-ahmad': 'kohgiluyeh-boyer-ahmad', 'chahar-mahall-and-bakhtiari': 'chaharmahal-bakhtiari', kordestan: 'kurdistan', ardebil: 'ardabil', 'east-azarbaijan': 'east-azerbaijan', 'west-azarbaijan': 'west-azerbaijan' }, told = new Set();
+const known = (p) => { const q = ALIAS[p] || p; if (PROVINCES[q]) return q; if (!told.has(p)) { told.add(p); console.warn(`plates: no province '${p}'`); } return null; };
 const LET = 'بجدسصطقلمنوهی', FEW = { 18: 'بجدسصطقلمن', 26: 'بجدسصطقلم', 28: 'بجدسصطقلمن', 31: 'بجدسصط', 34: 'بجدسصطقنوهی', 37: 'بجدسصطقلمن', 41: 'بجدسصطقلمنو', 47: 'بجدسصطقلم', 48: 'بجدسص', 49: 'بجدصطقل', 51: 'بجدسصط', 52: 'بجدسصطقل', 54: 'بجدسصطقلمنو', 58: 'بجدسصطقلم', 59: 'بجدسصط', 62: 'بجدسصطق', 64: 'بجدسصطقلم', 67: 'بجدسصطقلمنو', 71: 'بجدسصط', 75: 'بجدسصطقلم', 76: 'بجدسصطق', 79: 'بجدسصطقلمن', 81: 'بجدسصق', 84: 'بجدسصطقلم', 85: 'بجدسصطق', 86: 'بجد', 87: 'بجدسصطق', 89: 'بجدس', 92: 'بجدسص', 94: 'بجدسصطقلمن', 95: 'بجدسصطقلمنو', 96: 'بجدسصط', 97: 'بجدسصطق', 98: 'بجدسصطقلمن' };
 // towns whose own letters are known: [code, letters, share]
 const TOWNS = {
@@ -91,7 +94,7 @@ export function makePlate(seed, style = 'private', where = {}) {
   if (country === 'iraq') { const own = r() < (where.local ?? 0.72), code = own ? where.codes ? one(r, where.codes) : IRAQ[where.province] || 19 : one(r, [11, 11, 11, 18, 28, 19, 16, 29, 14, 27]), l = one(r, [...'ABDFHJKMNRST']), n = String(10000 + Math.floor(r() * 89999)); S = [...`${code}${l}${n}`]; text = `${code} ${l} ${n}`; if (style === 'moto') style = 'private'; }
   else if (country === 'saudi') { const n = String(1000 + Math.floor(r() * 8999)), l = [0, 1, 2].map(() => one(r, [...'ABJDRSTGKLNHUV'])).join(''); S = [...n, ...l]; text = `${n} ${l}`; if (style === 'moto') style = 'private'; }
   else {
-    const town = TOWNS[where.city], home = [].concat(where.province || town?.province || 'fars').filter((p) => PROVINCES[p]), own = r() < (where.local ?? 0.86), prov = own ? one(r, home.length ? home : ['fars']) : weigh(r, VISITORS)[0];
+    const town = TOWNS[where.city], home = [].concat(where.province || town?.province || 'fars').map(known).filter(Boolean), own = r() < (where.local ?? 0.86), prov = own ? one(r, home.length ? home : ['fars']) : weigh(r, VISITORS)[0];
     if (style === 'moto') { const [a, b] = MOTO[own ? prov : home[0]] || MOTO.fars; let c; do c = String(a + Math.floor(r() * (b - a + 1))); while (c.includes('0')); const n = num(5); S = [...c, ...n]; text = `${c}-${n}`; }
     else {
       let code, letters; if (own && where.codes) { code = one(r, where.codes); letters = FEW[code] || LET; } else if (own && town) [code, letters] = weigh(r, town.of); else { const L = PROVINCES[prov]; code = L[Math.min(L.length - 1, Math.floor(r() ** 1.4 * L.length))]; letters = FEW[code] || LET; }
