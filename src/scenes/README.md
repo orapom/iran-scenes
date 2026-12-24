@@ -148,6 +148,10 @@ return { camera, flock, update, applyColors,
   is drawn: the first that has geometry and is not all `noCollide`. No unseen stand-ins are needed for it. Anything
   else that is hidden (`visible = false`) is no obstacle; a material with `visible: false` still is. The same goes for
   floors: a floor still hidden when the walk grid is made cannot be walked on, so show it first.
+- **Thick walls** (25 Dec 2026): only the faces of a wall block, its middle is free ground on the grid. A jump, a landing or
+  an entry that would end there goes to the nearest real place instead (`src/explore-mass.js`: shut in, and to the sides one
+  looks out through more faces than in). In doubt it counts as a room, so walls should be closed bodies with their faces
+  outward. `node tools/check-jumps.mjs <new url> <old url> <ids>` compares where every map jump ends in two builds.
 - **Checks**: `node tools/check-explore-solids.mjs` (walls, arches, slabs, random triangles; run it after any change to
   explore-solids.js) and `node tools/walk-explore.mjs <url> <x0,z0> <x1,z1>`, which walks a scene with real key presses.
 - **Floors** (`levels`, 22 Dec 2026): `ground` and `solids` are the first floor (id `levelId`, default `'g'`); give each

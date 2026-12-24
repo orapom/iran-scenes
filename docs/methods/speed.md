@@ -73,7 +73,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Thin brass merged into one mesh (lamp chains) smears dark blotches in the shadow map: `castShadow = false`. A strip of sun under every ceiling is the shadow's bias.
 - Seeded chance numbers: put new things last, or everything after them moves.
 - Explore mode reads solids when it starts: hidden parts are not there. Walls thicker than a cell pair are hollow for the walk: hang level unseen plates through the mass
-  (`src/scenes/persepolis-site/walk-mass.js`). Instanced sets swapped by hand want an unseen solid of their own.
+  (`src/scenes/persepolis-site/walk-mass.js`). A map jump or a landing no longer ends in such a hollow (`src/explore-mass.js`, 25 Dec 2026), so a scene needs the plates only for eyes put there by hand. Instanced sets swapped by hand want an unseen solid of their own.
 
 ## What did not work, and why
 - **Building the inside when the visitor enters:** 3.8 to 10.1 s of standstill.

@@ -35,6 +35,7 @@
 // 23 Dec 2026): walls, roofs and hills; only the ends of the world hold it: a little beyond the bounds, `fly.maxY`, the lowest ground.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
+import { inMass } from './explore-mass.js';
 import { asked, watch, waiter } from './explore-wait.js';
 import { skyline, nearAt, shadersOf, heights, heightOf, readBack, resting } from './explore-near.js';
 
@@ -356,10 +357,25 @@ export function explorer(ctx, cfg) {
     }
     return best || low || first();
   }
+  // is (x, z) in the middle of a wall? The grid blocks its faces only. First: is it shut in (under 400 m2 with no free cell beside)?
+  // Then what stands round it is looked at (explore-mass.js). The answer holds for all the cells shut in with it, until the grid changes.
+  const walls = new WeakMap();
+  function walled(x, z) {
+    if (G.terrain) return false; const c = cellOf(x, z); if (c < 0 || G.blk[c]) return false;
+    let known = walls.get(G.blk); if (!known) walls.set(G.blk, known = new Map()); if (known.has(c)) return known.get(c);
+    const { nx, nz, blk, H } = G, seen = new Set([c]), most = 400 / (G.cell * G.cell); let is = true;
+    for (const q of seen) {   // (a Set grows while one goes through it)
+      const i = q % nx, j = (q - i) / nx; if (seen.size > most || !i || !j || i === nx - 1 || j === nz - 1) { is = false; break; }
+      for (const n of [q - 1, q + 1, q - nx, q + nx]) if (blk[n] === 2) { is = false; break; } else if (!blk[n] && !Number.isNaN(H[n])) seen.add(n);
+      if (!is) break;
+    }
+    if (is) is = inMass(scene, x, G.H[c], z);
+    for (const q of seen) known.set(q, is); return is;
+  }
   function nearestFree(x, z, shut) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
     for (let r = 0; r <= 40; r += 0.25) {
       const n = Math.max(1, Math.round(r * TAU / 0.3));
-      for (let k = 0; k < n; k++) { const a = k / n * TAU, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = hAt(px, pz); if (!Number.isNaN(h) && free(px, pz, h) && !(shut && pocket(px, pz, h, shut))) return [px, pz]; }
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = hAt(px, pz); if (!Number.isNaN(h) && free(px, pz, h) && !(shut && pocket(px, pz, h, shut)) && !walled(px, pz)) return [px, pz]; }
     }
     return null;
   }
@@ -438,12 +454,17 @@ export function explorer(ctx, cfg) {
     onchange: null, moved: false,   // moved: taken over from another view (stay), nothing eases in
     enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
-      if (state !== 'on' || fly === !!b) return; fly = !!b;
+      if (state !== 'on' || fly === !!b) return;
+      const need = () => MANY && unmade(pos.x, pos.z, pos.y + 0.2, () => true);
+      if (!b && !wait.on && need()) {   // landing on a floor without its grid: it is made in slices first, while one hovers
+        wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!work(l, 10)) yield; }, () => { requestAnimationFrame(() => api.setFly(false)); return true; }); return;
+      }
+      fly = !!b;
       noEdge(); if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
       else {
         if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
         const h = hAt(pos.x, pos.z), shut = new Set();
-        if (Number.isNaN(h) || !free(pos.x, pos.z, h) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
+        if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z) || (pocket(pos.x, pos.z, h, shut) && under(h))) {   // (not into a hollow rock)
           const p = nearestFree(pos.x, pos.z, shut) || nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; }
         }
         floor = floorAt(pos.x, pos.z); landing = true; lift = 0;
@@ -462,14 +483,15 @@ export function explorer(ctx, cfg) {
       let { x, y, z } = a.p; fly = a.fly;
       if (MANY) use((!fly && LV.find((l) => l.id === a.level && isReady(l))) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
-      if (!fly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
+      if (!fly && (Number.isNaN(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
       pos.set(x, fly ? y : h + EYE, z);
       floor = Number.isNaN(h) ? pos.y - EYE : floorAt(x, z); landing = false; lift = 0;
       yaw = tYaw = a.yaw; pitch = tPitch = a.pitch; if (a.fov) fovNow = a.fov;
       if (fly) seeAround();
       changed(); return true;
     },
-    place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level && isReady(l)); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
+    place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level && isReady(l)); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h) || walled(x, z)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
+    walledAt: (x, z) => !!G && walled(x, z),   // in the middle of a wall?
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     // what is at (x, z) for someone whose feet are at height y, on whichever floor is nearest: { level, h: the ground there, solid } (tools/check-crowd.mjs)
     probe(x, z, y) {
@@ -497,7 +519,7 @@ export function explorer(ctx, cfg) {
     leave = null; fly = false; api.moved = false; lift = 0; push = 0; vel.set(0, 0, 0);
     if (MANY) use(LV.find((l) => l.id === cfg.startLevel && isReady(l)) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
-    if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
+    if (Number.isNaN(h) || !free(pos.x, pos.z, h) || walled(pos.x, pos.z)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
     floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
     ownNear = camera.near; setNear = -1;
     state = 'on'; enterT = 0; stillLoop();
@@ -513,7 +535,13 @@ export function explorer(ctx, cfg) {
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
     const L = LV.find((l) => l.id === o.level), ask = asked(cfg, [p[0], p[1] ?? null, p[2]], o.level);
-    if (!ask && !(L && isReady(L) && !there(L))) { wait.stop(); return jump(p, y, pt, o); }
+    if (!ask && !(L && isReady(L) && !there(L))) {
+      wait.stop(); const need = () => (L && isReady(L) ? !L.G && L : MANY && p[1] != null && unmade(p[0], p[2], p[1] + 1, () => true));
+      if (!need()) return jump(p, y, pt, o);
+      keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;   // a floor's grid is missing: made in slices, a moment later one is on the way
+      wait.hold(null, function* (over) { for (let l; !over() && (l = need());) while (!work(l, 10)) yield; }, (cut) => state === 'on' && jump(p, y, pt, { ...o, cut }));
+      return true;
+    }
     // still being fetched or built: the picture is veiled until it is there (explore-wait.js)
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     wait.hold(ask, function* (over) {
@@ -529,7 +557,7 @@ export function explorer(ctx, cfg) {
     if (MANY) use(LV.find((l) => l.id === o.level && isReady(l)) || (yy == null ? first() : levelBelow(x, z, yy)));
     let h = hAt(x, z);
     const wantFly = o.fly ?? (yy != null && !Number.isNaN(h) && yy - h > EYE + 2.5);
-    if (!wantFly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
+    if (!wantFly && (Number.isNaN(h) || !free(x, z, h) || walled(x, z))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
     if (Number.isNaN(h)) h = yy ?? pos.y;
     const to = new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z);
     let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
@@ -542,7 +570,7 @@ export function explorer(ctx, cfg) {
   }
   // the floor underfoot was made anew (stale) or has gone (ready: false): still a place to stand? else to the nearest one
   function settle() {
-    remade = false; if (fly) return; const shut = new Set(), good = () => { const h = hAt(pos.x, pos.z); if (Number.isNaN(h) || !free(pos.x, pos.z, h) || pocket(pos.x, pos.z, h, shut, 2)) return false; landing ||= Math.abs(h + EYE - pos.y) > 1; return true; };
+    remade = false; if (fly) return; const shut = new Set(), good = () => { const h = hAt(pos.x, pos.z); if (Number.isNaN(h) || !free(pos.x, pos.z, h) || pocket(pos.x, pos.z, h, shut, 2) || walled(pos.x, pos.z)) return false; landing ||= Math.abs(h + EYE - pos.y) > 1; return true; };
     if (isReady(cur) && good()) return;
     if (MANY) { use(levelBelow(pos.x, pos.z, pos.y - 0.8)); changed(); if (good()) return; }
     const f = nearestFree(pos.x, pos.z, shut); if (f) jump([f[0], null, f[1]], yaw, pitch, { fly: false, level: cur.id });   // (out of what has closed round one)
