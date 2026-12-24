@@ -94,6 +94,11 @@ TREASURY_ALL=1 node tools/build.mjs && node tools/serve.mjs 8102 &
 node tools/make-treasury-pictures.mjs http://localhost:8102 <id>    # site/treasury/<id>-day.webp, -night.webp, pictures.json; look at them
 node tools/make-treasury-pictures.mjs http://localhost:8102 --halls <hall>    # the halls' opening pictures (`open` in the hall's file)
 ```
+For the review of rule 2: `node tools/look-treasury.mjs http://localhost:8102 .work/looks <id>` puts six looks of a thing on one sheet: whole, side, back, near, nearest, by night.
+`node tools/check-treasury.mjs` (no address) checks what a program can: both languages, a source or `inferred`, pictures by day and night, none older than the thing's own files, no id
+twice. Every build says the same in one line; it only warns. (`pictures.json` keeps a mark of the files each picture was taken from, `f`; a change deep in a scene's shared files marks all its things:
+take the pictures again, those that did not change come out the same.) With an address it opens every thing one after another.
+
 What does not meet the rules above gets a line with the reason in `src/treasury/left-out.js`. After a thing in the treasury has
 changed, take its pictures again.
 
@@ -115,6 +120,7 @@ changed, take its pictures again.
 | `slab` | a plain rectangle on the wall: soft shade round it (set by itself for texts, rugs and panels) |
 | `cutout: [[x,y,z],[x,y,z]]` | leaves out what lies wholly in that box |
 | `lamp: [u, v]` | a lamp the visitor moves across it |
+| `mirror: 1` | its metal mirrors the treasury's room instead of the dark room it stands in |
 | `only`, `hide`, `box` | one thing out of a file with many: by mesh name, or by a box in metres (`window.__pictures.boxes(id)` on `/treasury/pictures.html`) |
 | `panel: { w, h }` | a material, on a panel of its real size |
 | `scale: 'person' / 'hand' / 'none'`, `moves` | the figure beside it; it moves by itself (flags, fish) |

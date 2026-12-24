@@ -44,7 +44,7 @@ export async function treasury(parts, { warn = console.warn } = {}) {
 }
 
 export const makers = (halls) => halls.flatMap((h) => h.things).map((t) => `  ${JSON.stringify(t.id)}: () => ${t.make ? `import('./src/treasury/make.js').then((m) => (ctx) => m.make(ctx, ${JSON.stringify(t.make)}))` : `import(${JSON.stringify('./' + t.file)}).then((m) => (ctx) => m.build(ctx))`},`).join('\n');
-const CARD = ['id', 'part', 'name', 'about', 'age', 'maker', 'place', 'from', 'at', 'era', 'made', 'how', 'sources', 'inferred', 'text', 'hung', 'yaw', 'turn', 'pitch', 'lay', 'lamp', 'only', 'hide', 'box', 'look', 'room', 'gain', 'panel', 'scale', 'free', 'under', 'hang', 'seen', 'hall', 'size', 'high', 'moves', 'walk', 'walkFrom', 'short', 'source', 'docs', 'front', 'lead', 'cutout', 'slab'];
+const CARD = ['id', 'part', 'name', 'about', 'age', 'maker', 'place', 'from', 'at', 'era', 'made', 'how', 'sources', 'inferred', 'text', 'hung', 'yaw', 'turn', 'pitch', 'lay', 'lamp', 'only', 'hide', 'box', 'look', 'room', 'gain', 'panel', 'scale', 'free', 'under', 'hang', 'seen', 'hall', 'size', 'high', 'moves', 'walk', 'walkFrom', 'short', 'source', 'docs', 'front', 'lead', 'cutout', 'slab', 'mirror'];
 export function indexModule(halls) {
   const cards = {}; for (const h of halls) for (const t of h.things) { const c = cards[t.id] = {}; for (const k of CARD) if (t[k] != null) c[k] = t[k]; c.measure = measure(t.size); const p = byId(t.place); if (p) c.scene = { id: p.id, built: !!p.built, fa: p.card?.name?.fa || p.fa.place, en: p.card?.name?.en || p.en.place }; }
   return { cards: `export default ${JSON.stringify(cards)};`, makers: `export const MAKE = {\n${makers(halls)}\n};` };

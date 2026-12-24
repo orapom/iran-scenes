@@ -5,7 +5,7 @@
 //   const room = makeRoom(canvas); await room.open(thing, module); room.night = 1; room.close();
 import {
   WebGLRenderer, Scene, PerspectiveCamera, HemisphereLight, DirectionalLight, SpotLight, Color, Mesh, PlaneGeometry, BoxGeometry, SphereGeometry, ShadowMaterial, Group,
-  MeshStandardMaterial, NeutralToneMapping, SRGBColorSpace, PCFShadowMap, PMREMGenerator, Vector3, Box3, Plane, Matrix4, OrthographicCamera, WebGLRenderTarget, MeshBasicMaterial, CanvasTexture,
+  MeshStandardMaterial, NeutralToneMapping, SRGBColorSpace, PCFShadowMap, PMREMGenerator, Vector3, Box3, Plane, Matrix4, OrthographicCamera, WebGLRenderTarget, MeshBasicMaterial, CanvasTexture, AdditiveBlending, CustomBlending, AddEquation, OneFactor, SrcAlphaFactor, ZeroFactor,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { partContext, countTris, sizeOf, paletteAt, partHooks } from '../lib/part.js';
@@ -32,6 +32,9 @@ function cutOut(root, [a, b]) { const B = new Box3(new Vector3(...a), new Vector
 // walls to mirror instead of a ceiling with a hard edge, and the eye where it really is
 const WALLC = new Color('#9aa3aa'), CEILC = new Color('#a9b2b8');
 function calm(root, camera) { const done = new Set(); root.traverse((o) => { for (const m of [].concat(o.material || [])) { if (!m.isMeshBasicMaterial || done.has(m) || !String(m.customProgramCacheKey?.()).startsWith('wpr:')) continue; done.add(m); const f = m.onBeforeCompile; m.onBeforeCompile = function (s, r) { f.call(this, s, r); Object.assign(s.uniforms, { uWallC: { value: WALLC }, uCeilC: { value: CEILC }, uEye: { value: camera.position } }); }; } }); }
+
+// glows are added to what is behind them; this canvas is clear, so they must leave its clearness alone, or a black disc stands round every lamp by night
+function glows(root) { root.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.blending === AdditiveBlending) Object.assign(m, { blending: CustomBlending, blendEquation: AddEquation, blendSrc: m.premultipliedAlpha ? OneFactor : SrcAlphaFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor }); }); }
 
 // the soft shade under something small whose own shadow cannot be drawn
 function blob() { const k = document.createElement('canvas'); k.width = k.height = 128; const g = k.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, 'rgba(14,24,34,1)'); q.addColorStop(0.35, 'rgba(14,24,34,.62)'); q.addColorStop(1, 'rgba(14,24,34,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: painted(k), transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -5; m.name = 'room'; m.userData.blob = true; return m; }
@@ -79,7 +82,7 @@ export function makeRoom(canvas, { still = false, el = canvas, dpr = Math.min(de
     let out = await make(ctx); if (my !== turn) { if (out?.isObject3D) dispose(out); return null; }
     if (out?.isMaterial) out = panel(out, t);
     if (!out?.isObject3D) throw new Error('nothing was built');
-    calm(out, camera); if (t.cutout) cutOut(out, t.cutout); const root = new Group(); root.add(out); if (t.lay === 'hang') { root.rotation.x = Math.PI / 2; } if (t.lay === 'hang-y') { root.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'YXZ'); } scene.add(root); root.updateMatrixWorld(true);
+    calm(out, camera); glows(out); if (t.mirror) out.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial && m.metalness > 0.7) { m.envMap = env; m.envMapIntensity = t.mirror; } }); if (t.cutout) cutOut(out, t.cutout); const root = new Group(); root.add(out); if (t.lay === 'hang') { root.rotation.x = Math.PI / 2; } if (t.lay === 'hang-y') { root.rotation.set(Math.PI / 2, 0, Math.PI / 2, 'YXZ'); } scene.add(root); root.updateMatrixWorld(true);
     if (t.only || t.hide) { const on = t.only && new RegExp(t.only), off = t.hide && new RegExp(t.hide); keepOnly(out, on, off); }
     const hooks = partHooks(root); camera.position.set(0, 1.5, 12); camera.lookAt(0, 1, 0); camera.updateMatrixWorld();
     // things that come late: their own promise, or the shared list (src/lib/ready.js); an inscription is fetched when it is first drawn

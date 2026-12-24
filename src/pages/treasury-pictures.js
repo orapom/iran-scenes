@@ -15,6 +15,12 @@ window.__pictures = {
     for (let i = 0; i < 6; i++) { room.draw(0.03); await wait(40); } const big = CARDS[id].lead ? { px: 1250, most: 118e3 } : {}, day = cut(room, big); room.night = 1; if (room.lampOn) room.lampTo(-0.98, 1.12); for (let i = 0; i < 6; i++) { room.draw(0.03); await wait(40); } const night = cut(room, big); night.m = day.m;
     return { day, night, size: [v.size.w, v.size.d, v.size.h].map((x) => +x.toFixed(3)), tris: v.tris, ms };
   },
+  // a look at a thing as a visitor may have it: yaw, pitch in radians from its first view, dist as a share of the first distance, x, y shares of its box from its middle (tools/look-treasury.mjs)
+  async look(id, o, W = 1200, H = 900) {
+    const v = room?.view?.t.id === id ? room.view : await bring({ id }, 0), h = room.hand; room.resize(W, H, [0, 0, 0, 0]); room.night = o.night ? 1 : 0; const f = v.face, d = h.home.dist, q = { ...v.set, target: v.c.clone().addScaledVector(f.x, (o.x || 0) * f.w / 2).addScaledVector(f.y, (o.y || 0) * f.h / 2), dist: d * (o.dist ?? 1), yaw: h.home.yaw + (o.yaw || 0), pitch: h.home.pitch + (o.pitch || 0) };
+    Object.assign(h.now, { dist: q.dist, yaw: q.yaw, pitch: q.pitch }); h.now.target.copy(q.target); h.place(); for (let i = 0; i < (o.frames ?? 14); i++) { room.touch(); room.camera.near = q.dist * 0.01; room.camera.far = q.dist * 40 + 20; room.camera.updateProjectionMatrix(); room.draw(0.03); await new Promise((r) => setTimeout(r, 60)); }
+    room.draw(0.001); const k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); g.fillStyle = o.night ? '#6d6458' : '#d8d2c6'; g.fillRect(0, 0, W, H); g.drawImage(room.renderer.domElement, 0, 0, W, H); return { url: k.toDataURL('image/jpeg', 0.88), hung: v.hung, long: f.w / f.h > 3.5, size: v.size };
+  },
   // a wide picture of a thing from close by: { thing, yaw, pitch, dist (share of the whole's), look: [x, y, z] shares of its box from -1 to 1 }
   async hall(o, theme, W = 2200, H = 1100) {
     const v = await bring({ id: o.thing, ...o.card }, theme === 'night' ? 1 : 0), h = room.hand; room.resize(W, H, [0, 0, 0, 0]); if (v.lamp && o.lamp) { room.lampOn = true; room.lampTo(...o.lamp); } else room.lampOn = false;

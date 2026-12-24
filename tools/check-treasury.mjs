@@ -1,7 +1,15 @@
-// Opens every thing of the treasury one after another, as a visitor stepping through does, and says what fails, what is slow and what freezes the page.
+// Checks the treasury. Without an address: its rules as far as a program can (tools/treasury-rules.mjs): both languages, a source or `inferred`,
+// pictures by day and night and not older than the thing's files, no id twice. Only warnings: it always ends well.
+//   node tools/check-treasury.mjs
+// With an address: opens every thing one after another, as a visitor stepping through does, and says what fails, what is slow and what freezes the page.
 //   node tools/check-treasury.mjs http://localhost:8102 [beginning of an id ...]      needs Playwright and Chrome
 // A line for each fault: errors on the console, more than 6 s until it stands there, a single halt of more than 1.5 s. At the end the memory before and after.
-import { chromium } from 'playwright';
+if (!process.argv[2]) {
+  const [{ treasury }, { rules }, { listParts }] = await Promise.all([import('./treasury.mjs'), import('./treasury-rules.mjs'), import('./parts-list.mjs')]), halls = await treasury(listParts().parts), { faults, old } = rules(halls);
+  for (const [id, w] of faults) console.log(`${id}: ${w}`); for (const id of old) console.log(`${id}: changed since its pictures were taken: node tools/make-treasury-pictures.mjs <address> ${id}, and look at them`);
+  console.log(`treasury: ${halls.reduce((n, h) => n + h.things.length, 0)} things, ${faults.length} against the rules, ${old.length} changed since their pictures`); process.exit(0);
+}
+const { chromium } = await import('playwright');
 const [base = 'http://localhost:8102', ...want] = process.argv.slice(2), b = await chromium.launch({ channel: process.env.SHOT_CHANNEL || 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
 const p = await b.newPage({ viewport: { width: 1280, height: 800 } }), said = []; p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall/.test(m.text())) said.push(m.text().slice(0, 200)); }); p.on('pageerror', (e) => said.push(String(e).slice(0, 200)));
 await p.goto(`${base}/treasury/?debug=1`); await p.waitForFunction(() => window.__treasury);

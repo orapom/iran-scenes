@@ -8,12 +8,13 @@
 // that exports `meta` and `build` (one thing per file; see src/lib/README.md), read from the source without running it.
 import { build } from 'esbuild';
 import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
-import { metaFromSource, validateMeta } from '../src/lib/part.js';
 import { aboutPage } from './about.mjs';
 import { homePage } from './home.mjs';
 import { treasury, treasuryPage, indexModule } from './treasury.mjs';
+import { rules, oneLine } from './treasury-rules.mjs';
+import { listParts } from './parts-list.mjs';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -23,24 +24,14 @@ rmSync(D, { recursive: true, force: true }); mkdirSync(`${D}/assets`, { recursiv
 const t0 = Date.now();
 
 // ---- the parts' index: { meta, file, load } for each module with `export const meta` and a build function
-const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
-const parts = [], partWarn = [];
-for (const f of [...walk('src/scenes'), ...walk('src/lib')].sort()) {
-  const src = readFileSync(f, 'utf8');
-  if (!/^export\s+const\s+meta\s*=/m.test(src)) continue;
-  let meta;
-  try { meta = metaFromSource(src); } catch (e) { partWarn.push(`${f}: meta is not a plain literal (${e.message})`); continue; }
-  if (!meta?.id || !meta.place) { console.warn(`parts: ${f} left out: its meta must be a plain object written there, \`export const meta = { id, place, ... }\``); continue; }
-  if (!/^export\s+(async\s+)?function\s+build\s*\(|^export\s+(const|let)\s+build\s*=|^export\s*\{[^}]*\bbuild\b/m.test(src)) { partWarn.push(`${f}: no export function build(ctx), left out`); continue; }
-  for (const p of validateMeta(meta)) partWarn.push(`${f}: ${p}`);
-  parts.push({ meta, file: relative('.', f) });
-}
+const { parts, partWarn } = listParts();
 // PARTS_WARN=1 lists what is wrong with each part's meta; otherwise one line
 if (process.env.PARTS_WARN) for (const w of partWarn) console.warn('parts:', w);
 else if (partWarn.length) console.warn(`parts: ${partWarn.length} meta problems (PARTS_WARN=1 lists them)`);
 const partsIndex = `export const PARTS = [\n${parts.map((p) => `  { meta: ${JSON.stringify(p.meta)}, file: ${JSON.stringify(p.file)}, load: () => import(${JSON.stringify('./' + p.file)}) },`).join('\n')}\n];\n`;
 // ---- the treasury (/treasury/): the good single things, hall by hall (tools/treasury.mjs)
 const halls = await treasury(parts), rooms = indexModule(halls);
+try { const w = oneLine(rules(halls)); if (w) console.warn(w); } catch (e) { console.warn(`treasury: its rules could not be checked (${e.message})`); }
 const partsPlugin = { name: 'parts-index', setup(b) {
   b.onResolve({ filter: /^parts:index$/ }, () => ({ path: 'parts-index', namespace: 'parts' }));
   b.onResolve({ filter: /^treasury:(cards|makers)$/ }, (a) => ({ path: a.path, namespace: 'treasury' }));

@@ -1,6 +1,6 @@
 // Things of the treasury that are not one part of their own: one bird of the library, one tree, one person, one flag, one text, one carved figure.
 //   make(ctx, ['bird', 'whiteStork'])  gives an Object3D, as a part's build(ctx) does. Everything is fetched only when asked for.
-import { BoxGeometry, CanvasTexture, Color, Group, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+import { BoxGeometry, CanvasTexture, Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, Scene, SRGBColorSpace, Vector3 } from 'three';
 
 const hooked = (c) => { const g = c.group ?? c; g.userData.update ??= (t, dt, cam) => c.update?.(t, dt, cam); g.userData.applyColors ??= (col, n) => c.applyColors?.(col, n); return g; };
 
@@ -44,10 +44,11 @@ async function beast(ctx, id) {
 
 // ---- the royal texts, each in its own slab
 async function text(ctx, id) {
-  const { textPanel } = await import('../scenes/persepolis-site/cuneiform/panel.js'), T = await { xpa: () => import('../scenes/persepolis-site/cuneiform/text-xpa-nw.js').then((m) => m.XPA_NW), xpb: () => import('../scenes/persepolis-site/cuneiform/text-xpb-east.js').then((m) => m.XPB_E), xpc: () => import('../scenes/persepolis-site/cuneiform/text-xpc-south.js').then((m) => m.XPC_S), a3pa: () => import('../scenes/persepolis-site/cuneiform/text-a3pa.js').then((m) => m.A3PA),
-    dpd: () => import('../scenes/persepolis-site/cuneiform/text-dpd.js').then((m) => m.DPD), dpe: () => import('../scenes/persepolis-site/cuneiform/text-dpe.js').then((m) => m.DPE), dpa: () => import('../scenes/persepolis-site/cuneiform/text-dpa-east.js').then((m) => m.DPA_E), kufic: () => import('../scenes/persepolis-site/cuneiform/text-kufic-344.js').then((m) => m.KUFIC_344) }[id]();
-  const G = new Group(), e = Math.min(T.w, T.h) * 0.07, d = 0.12, mk = () => stone({ size: 0.7, seed: T.w * 3 }), mat = mk(), b = solid(new BoxGeometry(T.w + 2 * e, T.h + 2 * e, d).translate(0, T.h / 2 + e, -d / 2), mat); G.add(b);
-  const p = textPanel('text', T, { O: [-T.w / 2, T.h + e, 0], T: [1, 0, 0], N: [0, 0, 1] }, { complete: true, stone: mk, from: 1e4, out: 0.0004 }); p.userData.make(); G.add(p); return G;
+  const [{ inscription }, { packText }] = await Promise.all([import('../lib/script/inscription.js'), import('../scenes/persepolis-site/cuneiform/pack.js')]), T = await { xpa: () => import('../scenes/persepolis-site/cuneiform/text-xpa-nw.js').then((m) => m.XPA_NW), xpb: () => import('../scenes/persepolis-site/cuneiform/text-xpb-east.js').then((m) => m.XPB_E), xpc: () => import('../scenes/persepolis-site/cuneiform/text-xpc-south.js').then((m) => m.XPC_S), a3pa: () => import('../scenes/persepolis-site/cuneiform/text-a3pa.js').then((m) => m.A3PA),
+    dpd: () => import('../scenes/persepolis-site/cuneiform/text-dpd.js').then((m) => m.DPD), dpe: () => import('../scenes/persepolis-site/cuneiform/text-dpe.js').then((m) => m.DPE), dpa: () => import('../scenes/persepolis-site/cuneiform/text-dpa-east.js').then((m) => m.DPA_E), kufic: () => import('../scenes/persepolis-site/cuneiform/text-kufic-344.js').then((m) => m.KUFIC_344),
+    'dpf-el': () => import('../scenes/persepolis-site/cuneiform/text-dpf.js').then((m) => m.DPF), 'dpa-el': () => import('../scenes/persepolis-site/cuneiform/text-dpa-east-el.js').then((m) => m.DPA_E_EL), 'xpa-el': () => import('../scenes/persepolis-site/cuneiform/text-xpa-ne-el.js').then((m) => m.XPA_NE_EL) }[id]();
+  const G = new Group(), e = Math.min(T.w, T.h) * 0.07, d = 0.12, mat = stone({ size: 0.7, seed: T.w * 3 }); G.add(solid(new BoxGeometry(T.w + 2 * e, T.h + 2 * e, d).translate(0, T.h / 2 + e, -d / 2), mat));
+  const p = inscription(ctx, { from: () => packText(T), id: 'text', width: T.w, height: T.h, pad: e, look: 'carved', shade: T.words ? 0.6 : 0.9, material: stone({ size: 0.7, seed: T.w * 3 }), near: 1e4, ink: { color: '#6a5f4e', share: 0.55 }, ...(T.words ? { depth: 0.0026, bevel: 0.0017 } : { depth: 0.0085, bevel: 0.0066 }) }); p.position.set(0, T.h / 2 + e, 0.0008); G.add(p); return G;
 }
 
 // ---- Susa: its glazed bricks as a panel, its double bull and the statue of Darius, in stone of our own
@@ -70,7 +71,34 @@ async function tiles(ctx, id, kind) {
   t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(t.repeat.x * w, t.repeat.y * h); t.anisotropy = 16; return onSlab(new MeshStandardMaterial({ map: t, roughness: 0.35 }), w, h, 0.03, '#8a8069');
 }
 
+// ---- the long bands of the same shrine that hang in its side iwan and on its west wing, each with the colours it has there
+const BANDS = {
+  buruj: [() => import('../scenes/alaeddin-hossein-shrine/letters/buruj.js'), 16.416, 0.76, { look: 'tile', ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012] }],
+  jumua: [() => import('../scenes/alaeddin-hossein-shrine/letters/jumua.js'), 7.352, 0.66, { look: 'tile', ink: '#f0eee8', signs: '#c9c6dc', ground: '#2b2670', edge: ['#1c1850', 0.0015] }],
+};
+
+// one lettered board of its great hall, whole: the verse on its navy field, between its squares of flowers, in the border of slanting leaves (sheet: src/scenes/alaeddin-hossein-shrine/hall-bays.js)
+const BOARDS = { hadid21: [() => import('../scenes/alaeddin-hossein-shrine/letters/hadid21.js')], hadid22: [() => import('../scenes/alaeddin-hossein-shrine/letters/hall-south.js')], hadid29: [() => import('../scenes/alaeddin-hossein-shrine/letters/hall-south.js')] };
+async function board(ctx, id) {
+  const [{ inscription }, { plateSheet, CLEAR }, { tileMaterial }, { shrineShared }] = await Promise.all([import('../lib/script/inscription.js'), import('../scenes/alaeddin-hossein-shrine/hall-bays.js'), import('../lib/shrine/tiles.js'), import('../lib/shrine/context.js')]);
+  const [from] = BOARDS[id], G = new Group(), S = shrineShared(ctx), w = 2 * CLEAR, h = 0.56, map = plateSheet(ctx.phone ? 1 : 2), glaze = { rough: 0.3, env: 0.45 }, side = new MeshStandardMaterial({ color: '#8d8576', roughness: 0.9 });
+  map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(1, h / 1.2); map.anisotropy = 16;
+  const mat = tileMaterial(S, map, null, { ...glaze, glaze: { w, h, tile: 0.2 } }), b = solid(new BoxGeometry(w, h, 0.03).translate(0, h / 2, -0.0152), side); G.add(b); const f = new Mesh(new PlaneGeometry(w, h), mat); f.position.set(0, h / 2, 0); f.receiveShadow = true; G.add(f);
+  const m = inscription(ctx, { from, id, width: 2.79, height: 0.4224, pad: 0.0138, look: 'tile', ink: '#eceef2', ground: '#2a267c', edge: ['#1c205c', 0.0015], frame: [], near: 1e4, calm: 0.12, ...glaze }); m.position.set(0, h / 2, 0.0012); G.add(m);
+  return G;
+}
+
+// the audience relief of the Treasury: its picture is carved beside the page and goes to the graphics card a few rows a frame, by the scene's own hand (persepolis-site/ahead.js); alone, that hand is ours
+const TICK = new WeakMap();
+async function audience(ctx) {
+  const [{ build }, { warmAll }, { treasuryAtlas }] = await Promise.all([import('../scenes/persepolis-site/treasury-relief.js'), import('../scenes/persepolis-site/ahead.js'), import('../scenes/persepolis-site/treasury-atlas.js')]);
+  const G = build(ctx), A = treasuryAtlas(ctx.era ?? 'today'), tick = TICK.get(ctx.renderer) ?? warmAll(new Scene(), async () => {}, ctx.renderer, 'today', new Vector3()), t0 = performance.now(); A.start(); TICK.set(ctx.renderer, tick);
+  G.userData.ready = new Promise((ok) => { let after = 0; const go = () => { tick(null, false); if ((A.ready && ++after > 60) || performance.now() - t0 > 18000) ok(); else setTimeout(go, 16); }; go(); }); return G;
+}
+
 const F = {
+  board, audience,
+  async shrineband(ctx, id) { const { inscription } = await import('../lib/script/inscription.js'), [from, width, height, o] = BANDS[id]; return inscription(ctx, { from, id, width, height, frame: [], near: 1e4, calm: 0.12, rough: 0.32, env: 0.4, ...o }); },
   async band(ctx, id) {
     const [{ inscription }, D] = await Promise.all([import('../lib/script/inscription.js'), import('../lib/script/drawn.js')]), whole = { 'nur-whole': [{ ...D.NUR, from: () => import('../lib/script/drawn/nur-whole.js') }, 13.874, 0.68], 'zalzala-west': [{ ...D.ZALZALA, from: () => import('../lib/script/drawn/zalzala-west.js') }, 7.9, 0.95], 'sharh-west': [D.SHARH_WEST, 6.234, 0.73], 'qadr-east': [D.QADR_EAST, 6.234, 0.73], 'zalzala-east': [{ ...D.ZALZALA, from: () => import('../lib/script/drawn/zalzala-east.js') }, 7.9, 0.95] }[id];
     return inscription(ctx, { ...whole[0], width: whole[1], height: whole[2], near: 1e4 });
