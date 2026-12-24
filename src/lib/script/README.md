@@ -12,7 +12,7 @@ Fixed outlines of real words in a real hand, for tile paint, cut stone, gilt let
 | Naskh | ready | `naskh.js`, `bake/penline.py` | Amiri Bold (OFL) |
 | Nastaliq, one line or word by word | ready | `nastaliq.js`, `bake/penline.py` | Noto Nastaliq Urdu (OFL), with the Persian letters |
 | Floriated Kufic, one line | ready | `kufic.js`, `bake/kufic.py` | Qahiri (OFL), its reh and ain drawn anew; uprights, leaves and blooms drawn here |
-| **Middle Persian, Parthian, Greek cut in stone**: strokes noted over the photo, no font | the way is ready, the look scores 5 of 10 | `bake/strokes.py`, `kinds/cut-pack.js` | the original itself; how each stroke is cut is ours |
+| **Middle Persian, Parthian, Greek cut in stone**: strokes noted over the photo, no font | the way is ready, the look scores 6 to 6.5 of 10 | `bake/strokes.py`, `kinds/cut-pack.js` | the original itself; how each stroke is cut is ours |
 | Square Kufic (banna'i) | ready | `bannai.js`, `bake/cells.py` | the brick grid itself, read off the photo cell by cell |
 
 No muhaqqaq: no openly licensed font of it was found. Say so in the NOTES row rather than calling a naskh muhaqqaq.
@@ -33,7 +33,7 @@ band.position.set(0, 9.4, 3.02); scene.add(band);                      // it fac
 
 A ground like old glaze (`tile`, `painted`): `deep: { soft: 0.0026, sink: 1, tones: ['#0f0c18', '#1b1338'], share: 0.92 }`: the layers under the letters are soft at their edge (metres) and come and go, the ground itself
 wanders between two tones. +0.2 ms for a band at 3 m, +0.6 where one fills a picture of 2560 x 1600 (machine busy, so only the difference counts). `NUR` of `drawn.js` has it (blind judge, ground alone beside the photo: 6, without it 3.5).
-On trial (5 of 10 beside the photo, aim 7.5: compare with what your scene has before changing over): `worn` (metres, `carved` and `raised`: 0.0009 a weathered inscription): crumbled edges, a rounded groove, pits and grain in the stone. With a `material` of your own only the edges and the groove; `grain: 1` adds the pits.
+On trial (cut 6 to 6.5, raised 6 to 7 of 10 beside the photo, aim 7.5: compare with what your scene has before changing over): `worn` (metres, `carved` and `raised`: 0.0009 a weathered inscription): crumbled edges, a rounded groove, pits and grain in the stone. With a `material` of your own only the edges and the groove; `grain: 1` adds the pits.
 Also on trial: `deep.fade` (0 to 1, `painted`: paint rubbed off in streaks).
 For all: `radius` (metres; round a shaft; below 0: inside a drum), `part: [from, to]` (a stretch of the text's length), `pad`, `signs` (colour, or null for none). `band.userData.ready` is a promise. The file is fetched when
 the eye comes within `near` metres; until then a plain band in the mean colour stands there. Signs of today (shops, roads) need none of this: a canvas text is enough.
@@ -89,26 +89,28 @@ writing counted:
 | nastaliq | a leaf of about 1600, two half-lines | painted | 7.8 to 9.1 | `propose.py --as outline`, one line of corrections each | small teeth softened, ends a little round |
 | naskh in raised glaze | lustre tile, Kashan, about 1300 | raised, `edge` | 7.4 and 8.6 | outlines read off on the grid | glaze too even, the ornament of the ground is not drawn |
 | cuneiform | Pasargadae, 14 signs | carved | 7.0 and 8.6 | each wedge by three points of its head and tail | cut looks shallower than it is; the nibs both judges blamed, and the nick in one nastaliq stroke, were taken away after the scoring |
-| Kufic in stucco | roundel, Nishapur, 10th century | raised | 6.4 and 6.8 | outlines read off | some joins and leaves wrong, too clean: not good enough yet for a scene |
+| Kufic in stucco | roundel, Nishapur, 10th century | raised, `worn` | 7, then 6 (the drawing before it, same judge: 4) | drawn anew: the disc with its holes read off (`stucco-pack.js`) | tops too flat, even walls, one plaster all over (the original: gritty grey above, smooth buff below), the two bosses |
 | square Kufic | brick, cell by cell | tile | not scored anew | `bake/cells.py` | |
 | thuluth | the two bands of `drawn.js` | tile | see the table above | strokes | |
 
-Plaited Kufic was tried (Damghan, 1026) and is not published: 4 of 10, and no blind reader could confirm its words.
+Plaited Kufic was tried (Damghan, 1026) and is not published: 4 of 10, and no blind reader could confirm its words. What would settle it: a published reading, or a photo of more of the band.
+Stucco and cut stone stay under the aim of 7.5 after two rounds with this shader. The next try should be another way, not a third round: relief as a height map of its own (rounded, chipped, uneven in depth) or real geometry.
 
 **Cut in stone, from strokes** (Middle Persian, Parthian, Greek; the way was found for the votive column of Bishapur, 768 strokes in about 25 minutes):
 1. `strokes.py column photo.jpg flat.png --focal ... --left ... --right ...` unrolls a shaft; a flat stone is laid flat as usual.
 2. Note each stroke by eye on enlarged pictures (sharpened: the photo less its own blur), 2 to 8 points, in a strokes file (its form: head of `strokes.py`).
 3. `strokes.py snap` moves each onto the middle of its cut and writes how clearly the photo shows it.
-4. `strokes.py pack letters/cut.js column=column-strokes.js:-0.4:-0.05:0.4:1.0 --nib .0068 --worn .3` makes the packed file; faint strokes come out narrower and shallower. An intact state: `--worn 0`, and no `worn` in the call.
+4. `strokes.py pack letters/cut.js column=column-strokes.js:-0.4:-0.05:0.4:1.0 --nib .0092 --worn .45` makes the packed file; faint strokes come out narrower and shallower. An intact state: `--worn 0`, and no `worn` in the call.
 ```js
-inscription(ctx, { from: () => import('./letters/cut.js'), id: 'column', width: 0.8, height: 1.05, radius: 0.33, look: 'carved', depth: 0.0016, bevel: 0.0026, worn: 0.0009, shade: 0.2,
-  material: stone, ink: { color: '#cdb096', share: 0.75 } });      // with `worn` the ink is the dust in the cut: it tints the stone, deepest in the middle; radius: round the shaft
+inscription(ctx, { from: () => import('./letters/cut.js'), id: 'column', width: 0.8, height: 1.05, radius: 0.33, look: 'carved', depth: 0.0014, bevel: 0.0029, worn: 0.0013, grain: 1, shade: 0.15,
+  material: stone, ink: { color: '#c9a076', share: 0.55 } });      // with `worn` the ink is the dust in the cut: it tints the stone, deepest in the middle; radius: round the shaft
 ```
 A cut about 6 mm broad is only some 2 mm deep: 4 to 6 mm looked black and hard beside the photo. A blind reading proves nothing here (our readers cannot read the photo either): compare sign by sign with the published edition, and say what is not checked.
 For Bishapur's column the first edition is online and draws every line in both scripts: Revue des arts asiatiques 10 (1936), pp. 123-129, plate XLIV (archive.org, `dli.ministry.22037`). The sample here, compared by us with that drawing: in lines 2, 3 and 4
 our signs stand in the edition's order; in line 1 the right part agrees (the p and two signs after it), but at its left end the edition has seven signs in «prwrtyn» where we drew six shapes: unsettled. The scene's own strokes are not compared yet.
 Scores beside the photo (24 Dec 2026, one strict judge a round, never told of earlier ones): the scene's strokes 5 for letters, 4 whole; read anew over the photo 6.5 for letters, whole 4.5, then 5. Still blamed: cuts too even and too crisp at the
-upper edge, stone too smooth and cloudy (the photo's is chipped and gritty in one direction), a few letters thinner than they are.
+upper edge, stone too smooth and cloudy (the photo's is chipped and gritty in one direction), a few letters thinner than they are. Then broader, flatter troughs, chips in one slanting direction and no more comb-like teeth on the slopes: 6.5 and 6
+(the look before it, same judges, 5); still blamed: strokes too clean and even in breadth, stone between them too smooth.
 
 **Quicker to draw: `bake/propose.py`** lays a photo flat, finds the ink by its colour, takes it apart and names the pieces after the known words, counting their dots; a numbered sheet shows it over the photo, and `name` puts right what is wrong.
 What it gave on 23 Dec 2026, honestly:
@@ -262,6 +264,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24, twelfth version: `worn` mended (no teeth on the slopes, raised work rounded, stone chipped in one direction, fewer pits); stucco sample drawn anew, cut sample with a broader nib. Bands without `worn` are untouched.
 - 2026-12-24, eleventh version: sura 97 of the east minaret's lower band (`QADR_EAST`); `frames.py` takes pictures that show only one of the two lines (`at`).
 - 2026-12-24, tenth version: sura 94 of the west minaret's lower band (`SHARH_WEST`); `bake/frames.py`: a band put together from film frames and small photos whose lens is not known; option `barb`. Older files and calls work as before.
 - 2026-12-24, ninth version: writing cut in stone from strokes (`bake/strokes.py`, kind `parsik`); `worn` has a rounded groove and real pits instead of blotches. Older calls work as before.
