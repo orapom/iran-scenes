@@ -1,7 +1,7 @@
 // check-texts.mjs: every religious text drawn in every scene, checked by machine against the Quran text.
 //   sh src/lib/script/bake/fonts.sh .work/script-fonts                            once: fetches the Tanzil text (tanzil.net, CC BY 3.0) too
 //   node tools/check-texts.mjs [scene ...] [--quran .work/script-fonts] [--list LIST.md] [--all] [--selftest]
-// It reads the strings in src/scenes and src/lib (comments left out), finds the runs of words that stand in the Quran, and says
+// It reads the strings in src/scenes, src/lib and src/treasury (comments left out), finds the runs of words that stand in the Quran, and says
 //   ok       the whole text, with every sign it bears, as in the Tanzil text ("Simple" or "Uthmani")
 //   letters  the words are right, but it is written without signs, or with only some of them
 //   SIGNS    a sign it bears is not the one in the Quran text: look at the place named
@@ -54,7 +54,7 @@ function agree(w, q) {
 }
 // the runs of a text's words that stand in the Quran, the longest first from the left
 export function runs(text) {
-  const w = text.split(/[\s‧۝،؛:.()«»*|\d٠-٩۰-۹]+/).filter((x) => skel(x)), out = []; let i = 0;
+  const w = cutWords(text), out = []; let i = 0;
   const K = w.map(loose), Z = w.map(skel);
   while (i < w.length) {
     let best = null; for (const p of IDX.get(K[i]) || []) { let n = 0; while (i + n < w.length && W[p + n]?.k === K[i + n]) n++; let z = 0; for (let j = 0; j < n; j++) z += (W[p + j].z === Z[i + j]) + (W[p + j].s === w[i + j] ? .01 : 0); if (!best || n > best.n || (n === best.n && z > best.z)) best = { p, n, z, i }; }
@@ -79,6 +79,13 @@ export function judge(text) {
   return { k: worst === 2 ? 'SIGNS' : worst === 1 || !signed ? 'letters' : 'ok', refs, n, note: bad.join(', ') };
 }
 
+// do these words stand in this verse, begun anywhere in it, in either spelling of the Quran text? Asked of the verse named, not of the first place where they stand: «والحمد لله رب العالمين» is 6:45 and 37:182
+const cutWords = (text) => text.split(/[\s‧۝،؛:.()«»*|\d٠-٩۰-۹]+/).filter((x) => skel(x));
+export function standsIn(text, ref) {
+  const w = cutWords(text), K = w.map(loose);
+  return !!w.length && (IDX.get(K[0]) || []).some((p) => W[p].v === ref && w.every((x, j) => { const q = W[p + j]; return q?.k === K[j] && Math.min(agree(x, q.s), agree(x, q.u)) < 2 || (q?.k === K[j] && spelt(x, q) < 2); }));
+}
+
 const walk = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (/^(refs|node_modules)$/.test(f) ? [] : walk(p)) : /\.(m?js|py)$/.test(f) ? [p] : []; }) : []);
 // strings of a source, its comments left out
 function strings(src, py) {
@@ -96,7 +103,7 @@ const HOLY = /الله|اللّه|السلام علي|السّلام علي|ال
 const LABEL = /sitemap|context|parts?\.js$|plan|meta/i;
 const scene = (f) => { const p = relative(join(R, 'src'), f).split('/'); return p[0] === 'scenes' ? p[1].replace(/\.m?js$/, '') : `lib/${p[1]}`; };
 const S = {}; let bad = 0;
-for (const f of [...walk(join(R, 'src/scenes')), ...walk(join(R, 'src/lib'))]) {
+for (const f of [...walk(join(R, 'src/scenes')), ...walk(join(R, 'src/lib')), ...walk(join(R, 'src/treasury'))]) {
   const id = scene(f); if (only.length && !only.includes(id)) continue; const src = readFileSync(f, 'utf8'); if (!/[\u0621-\u06cc]/.test(src)) continue;
   for (const [line, s] of strings(src, f.endsWith('.py'))) {
     const t = s.replace(/\s+/g, ' ').trim(), j = judge(t), lines = src.split('\n')[line - 1] || '', label = /\bfa:|name:|about:|title|label|aria/.test(lines) && !/\bt:|"t":|text/i.test(lines);
@@ -113,7 +120,7 @@ for (const f of walk(join(R, 'src')).filter((p) => /texts\.mjs$/.test(p))) {
   for (const [k, t] of Object.entries(M.TEXTS)) {
     if (!t.say) continue; const said = t.say.map((p) => p.at(-1)).join(' ');
     for (const p of t.say) if (p[0] !== 'said' && !t.spelling) { const v = VERSE[`${p[0]}:${p[1]}`]?.normalize('NFC'); if (!v || !` ${v} `.includes(` ${p.at(-1).normalize('NFC')} `)) wrong.push(`${relative(R, f)} ${k}: ${p[0]}:${p[1]} does not hold «${p.at(-1)}»`); }
-    for (const p of t.say) if (p[0] !== 'said' && t.spelling) { const j = judge(p.at(-1)); if (!j.refs.some((r) => r.split(/[-]/)[0] === `${p[0]}:${p[1]}`) || j.k === 'WORDS' || j.k === 'other') wrong.push(`${relative(R, f)} ${k}: ${p[0]}:${p[1]} is not «${p.at(-1)}», even in another spelling`); }
+    for (const p of t.say) if (p[0] !== 'said' && t.spelling) { if (!standsIn(p.at(-1), `${p[0]}:${p[1]}`)) wrong.push(`${relative(R, f)} ${k}: ${p[0]}:${p[1]} is not «${p.at(-1)}», even in another spelling`); }
     if (L && L[k]?.t !== said) wrong.push(`${relative(R, f)} ${k}: baked from other words, run bake.py again`);
   }
 }
@@ -137,6 +144,8 @@ if (selftest) {   // the check must catch these
   { let n = 0; for (const [at, v] of Object.entries(VERSE)) { if (/:1$/.test(at) && at !== '1:1') continue; const j = judge(v); if (j.k === 'WORDS' || j.k === 'SIGNS') { if (!n++) console.log('FAIL', j.k, j.refs.join(), v.slice(0, 90), j.note); bad++; } } console.log(n ? `FAIL ${n} verses of the Quran text itself` : 'pass every verse of the Quran text itself (but the first ones, which carry the basmala)'); }
   const dr = (t) => drawnFaults(t).length, D1 = '= 99:4 يَوْمَئِذٍ\nي | 1,1\nو | 1,1\nم | 1,1\nئ | 1,1\nذ | 1,1\ndot | 1,1\n= 99:4 تُحَدِّثُ\nت | 1,1\nحد(low) | 1,1\nد~ | 1,1\nث | 1,1\n';
   for (const [k, t] of [[0, D1], [1, D1.replace('ث | 1,1', 'ب | 1,1')], [1, D1.replaceAll('99:4', '99:5')], [1, D1.replace('و | 1,1\n', '')], [0, D1.replace('تُحَدِّثُ', '…تُحَدِّثُ').replace('ت | 1,1\n', '')]]) { const n = dr(t); console.log(n === k ? 'pass' : 'FAIL', 'drawing', n); if (n !== k) bad++; }
+  for (const [k, ref, t] of [[true, '6:45', 'والحمد لله رب العلمين'], [true, '37:182', 'والحمد لله رب العلمين'], [true, '37:182', 'وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ'], [true, '1:2', 'الحمد لله رب العالمين'],   // the same words in two verses: each is right, a third is not
+    [false, '37:181', 'والحمد لله رب العلمين'], [false, '1:2', 'والحمد لله رب العالمين'], [false, '37:182', 'والحمد لله رب المرسلين'], [false, '37:182', 'وَالْحَمْدِ لِلَّهِ رَبِّ الْعَالَمِينَ'], [false, '37:182', 'والحمد رب العالمين']]) { const s = standsIn(t, ref); console.log(s === k ? 'pass' : 'FAIL', 'verse', ref, s, t); if (s !== k) bad++; }
   for (const [k, t] of T) { const j = judge(t); console.log(j.k === k ? 'pass' : 'FAIL', k, j.k, t, j.note || ''); if (j.k !== k) bad++; }
 }
 const seen = { ok: 0, letters: 0, SIGNS: 0, WORDS: 0, other: 0 };
