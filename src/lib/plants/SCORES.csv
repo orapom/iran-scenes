@@ -19,3 +19,15 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T19:26,6f906673,1,after,eucalyptus,today,5.5,5.5,100,claude-opus-5-6,new,code,,foliage in separate strings
 2026-12-23T19:26,6f906673,1,after,garden,today,6,6,100,claude-opus-5-6,new,code,,cypresses all of one outline
 2026-12-23T19:26,6f906673,1,after,far,today,5,5.5,100,claude-opus-5-6,new,code,,far levels visibly coarser
+2026-12-25T01:47,435082c2,2,before,almond,today,2.75,3.75,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,almond,today,6.5,7.25,100,claude-opus-5-6,every leaf a body,code,40,twigs flat and even from near
+2026-12-25T01:47,435082c2,2,before,tuft,today,1.5,1.5,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,tuft,today,7,7.5,100,claude-opus-5-6,every leaf a body,code,40,stalks too neatly fanned
+2026-12-25T01:47,435082c2,2,before,reed,today,2.5,2.25,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,reed,today,6.5,7,100,claude-opus-5-6,every leaf a body,code,40,heads too thin
+2026-12-25T01:47,435082c2,2,before,oleander,today,2.5,1.75,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,oleander,today,6.5,7.25,100,claude-opus-5-6,every leaf a body,code,40,petals flat and purple in shade; open foot
+2026-12-25T01:47,435082c2,2,before,geranium-pot,today,3,3.5,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,geranium-pot,today,6.5,7.5,100,claude-opus-5-6,every leaf a body,code,40,petals plain
+2026-12-25T01:47,435082c2,2,before,date-palm,today,4.75,5.75,100,claude-opus-5-6,live scenes' plants on the same bench,code,,cards or bare strips
+2026-12-25T01:47,,2,after,date-palm,today,6.5,7.5,100,claude-opus-5-6,every leaf a body,code,40,trunk stubs like flakes

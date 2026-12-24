@@ -1,0 +1,34 @@
+// A date palm whose crown is made leaflet by leaflet (Phoenix dactylifera, نخل خرما): stiff grey-green fronds of 3 to 4 m, each with some 160 folded leaflets standing in a V in groups at uneven angles,
+// short and thorny at its foot; young ones upright in the middle, old ones hanging, dry ones as a skirt; the stubs of cut fronds all up the trunk; dates July to October.
+import { Body, V, side, turned, way } from './body.js';
+import { lowPart } from './part.js';
+export const meta = {
+  id: 'shared/plant-date-palm', name: { fa: 'نخل خرما، برگچه به برگچه', en: 'Date palm, leaflet by leaflet' }, kind: 'tree', place: 'shared', made: 'code',
+  size: { w: 6.9, d: 5.9, h: 8.5 }, sources: ['src/lib/plants/README.md', 'src/lib/plants/SOURCES.md'], budget: { tris: 400000 },
+};
+export const types = {
+  trunk: { open: true, stem: true, a: '#8d8274', b: '#9d9182', grain: 1 }, stub: { open: true, a: '#978a78', b: '#bbab94', shape: [0.8, 0.3], fold: 0.12, through: 0, grain: 0.7, grow: [0.5, 0.5] }, rib: { stem: true, a: '#8b9465', b: '#b5b685', grain: 0.1, grow: [0, 0.4] }, deadrib: { stem: true, a: '#94784f', b: '#b49a6c', grain: 0.4, grow: [0, 0.4] },
+  leaf: { a: '#5e7568', b: '#94aa98', shape: [0.45, 0.4], fold: 0.55, through: 0.2, gloss: 0.07, grow: [0.3, 0.7], grain: 0.35 }, dead: { a: '#978667', b: '#c0af8c', shape: [0.45, 0.4], fold: 0.8, through: 0.35, grow: [0.3, 0.7], grain: 0.2 }, fibre: { a: '#7b5f41', b: '#9c8059', shape: [0.6, 0.5], through: 0.2, fold: 0.1, grain: 0.2 }, date: { stem: true, a: '#a5521f', b: '#cf8a35', shape: [1, 0.55], grain: 0, gloss: 0.08, grow: [0.5, 0.5] }, strand: { stem: true, a: '#c08a35', b: '#d8a850', grain: 0, grow: [0, 0.5] },
+};
+export const look = { d0: 22, fall: 1.2, least: 170, mid: 0.8, fine: 1.2, wind: 1.1, flutter: 0.5, foot: 9, shade: 0.6 };
+export const season = (m) => ({ date: { show: m >= 7 && m <= 10 ? 1 : 0, ...(m === 7 ? { a: '#a8a03c', b: '#c9b850' } : {}) }, strand: { show: m >= 5 && m <= 11 ? 1 : 0 } });
+export function grow(seed, form) {
+  const B = new Body(seed, types), r = B.r, H = [5.6, 3.2, 7.6][form], bow = V((r() - 0.5) * 0.7, 0, (r() - 0.5) * 0.7), at = (t) => V(bow.x * t * t, H * t, bow.z * t * t), R = (t) => 0.2 - 0.03 * t + 0.12 * Math.exp(-t * H / 0.3);
+  { const P = []; for (let i = 0; i <= 10; i++) P.push(at(i / 10)); P[0].y = -0.2; for (let i = 0; i < 10; i++) B.stem('trunk', [P[i], P[i + 1]], R(i / 10) * 0.97, R((i + 1) / 10) * 0.97, { keep: 400 }); }
+  // the stubs: rows climbing round the trunk; worn low down, long and sharp under the crown
+  const rows = Math.round(H / 0.088); for (let j = 0; j < rows; j++) for (let i = 0; i < 5; i++) { const t = (j + i / 5) / rows, a = (i / 5 + j * 0.382) * 6.283, o = V(Math.cos(a), 0, Math.sin(a)), up = 1 + 0.25 * r(), l = (0.13 + 0.02 * r()) * (1 + 1.1 * smooth(0.86, 1, t)) * (r() < 0.06 ? 0.6 : 1); B.add('stub', at(t).addScaledVector(o, R(t) * 0.9), o.clone().multiplyScalar(0.16).add(V(0, up, 0)), o.clone().add(V(0, -0.5, 0)).multiplyScalar(1), l, 0.2 + 0.02 * r(), { bend: -0.2, keep: 3, tint: Math.min(1, r() * 0.7 + 0.45 * smooth(0.8, 1, t)) }); }
+  const top = at(1), N = [68, 58, 72][form]; for (let i = 0; i < 90; i++) { const a = r() * 6.283, o = V(Math.cos(a), 0, Math.sin(a)); B.add('fibre', top.clone().addScaledVector(o, 0.1 + r() * 0.08).add(V(0, -0.45 + r() * 0.6, 0)), V(o.x * 0.5, 1, o.z * 0.5), o, 0.25 + r() * 0.2, 0.1, { bend: 0.3 }); }
+  for (let i = 0; i < N; i++) {
+    const k = i / N, a = i * 2.39996 + (r() - 0.5) * 0.25, dead = i > N - 11, e0 = dead ? -0.55 - r() * 0.95 : 1.46 - 1.5 * Math.pow(k, 1.15) + (r() - 0.5) * 0.18, L = (dead ? 2.5 : 3.5 - 0.8 * Math.pow(1 - k, 3)) * (0.8 + r() * 0.34) * [1, 0.95, 1.05][form], o = V(Math.cos(a), 0, Math.sin(a)), tw = (r() - 0.5) * 0.9, M = 9, drop = dead ? 0.55 : 0.55 + 0.75 * Math.cos(e0) * (0.7 + r() * 0.5), P = [top.clone().addScaledVector(o, 0.13).add(V(0, 0.12 - 0.42 * k, 0))], D = []; let sway = 0;
+    for (let j = 0; j < M; j++) { const t = (j + 0.5) / M, e = e0 - drop * t * t * 1.25; sway += (r() - 0.5) * 0.05; const d = V(Math.cos(a + sway) * Math.cos(e), Math.sin(e), Math.sin(a + sway) * Math.cos(e)); D.push(d); P.push(P[j].clone().addScaledVector(d, L / M)); }
+    const keys = [], rib = dead ? 'deadrib' : 'rib'; for (let j = 0; j < M; j++) keys.push(B.stem(rib, [P[j], P[j + 1]], 0.021 * Math.pow(1 - j / M, 0.8) + 0.0025, 0.021 * Math.pow(1 - (j + 1) / M, 0.8) + 0.0025, { keep: 30 - 22 * j / M, tint: 0.3 + 0.5 * r(), under: keys[j - 1] ?? 1 }));
+    const n = dead ? 52 : 92; for (let j = 0; j < n; j++) { const t = 0.13 + 0.87 * (j + r() * 0.5) / n, x = Math.min(0.9999, t) * M, q = Math.floor(x), p = P[q].clone().lerp(P[q + 1], x - q), d = D[q], s0 = V().crossVectors(d, V(0, 1, 0)); if (s0.lengthSq() < 0.01) s0.set(-o.z, 0, o.x); s0.normalize(); const u0 = V().crossVectors(s0, d), c = Math.cos(tw * t), w = Math.sin(tw * t), s = s0.clone().multiplyScalar(c).addScaledVector(u0, w), u = u0.multiplyScalar(c).addScaledVector(s0, -w), thorn = t < 0.24, ll = thorn ? 0.05 + 0.1 * r() : 0.5 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.22 + t * 0.7)), 0.7) * (0.85 + 0.3 * r());
+      for (const g of [-1, 1]) { if (dead && r() < 0.15) continue; const group = [0.16, 0.5, 0.85][(j + (g > 0 ? 1 : 0)) % 3] + (r() - 0.5) * 0.2, f = (dead ? 1.5 : 0.62) + 0.75 * t * t + (r() - 0.5) * 0.15, v = s.clone().multiplyScalar(g).addScaledVector(d, f).addScaledVector(u, dead ? -0.7 - r() * 0.5 : group), nn = u.clone().addScaledVector(s, -g * 0.5); B.add(dead || (k > 0.78 && r() < 0.04 + t * 0.08) ? 'dead' : 'leaf', p, v, nn, ll, thorn ? 0.007 : 0.021 + r() * 0.007, { bend: dead ? 1.1 * r() : 0.12 + 0.45 * r(), tint: 0.2 + 0.55 * r() + 0.2 * (1 - k), order: r(), under: keys[q] }); } }
+  }
+  // the dates: strands hanging in brushes from stalks that lean out below the crown
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + r() * 0.5, o = V(Math.cos(a), 0, Math.sin(a)), S = way(r, top.clone().addScaledVector(o, 0.15), o.clone().multiplyScalar(0.9).add(V(0, 0.8, 0)), 0.75, 4, { rise: -0.42, gnarl: 0.05 }), c = S[4]; B.stem('strand', S, 0.014, 0.009, { keep: 4, order: 0 }); for (let j = 0; j < 30; j++) { const v = V(o.x * 0.35 + (r() - 0.5) * 0.9, -1, o.z * 0.35 + (r() - 0.5) * 0.9).normalize(), l = 0.3 + r() * 0.28; B.add('strand', c, v, V(1, 0, 0), l, 0.004, { order: 0.01 }); for (let q = 0; q < 8; q++) B.add('date', c.clone().addScaledVector(v, l * (0.25 + 0.75 * (q + r()) / 8)).add(V((r() - 0.5) * 0.025, 0, (r() - 0.5) * 0.025)), turned(V(0, -1, 0), 0.5, r), V(1, 0, 0), 0.034, 0.021, { order: 0.01 }); } }
+  return B.pack({ solid: 0.5, cells: 24 });
+}
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const forms = 3;
+export const build = (ctx) => lowPart(ctx, 'date-palm');

@@ -355,4 +355,10 @@ export const LEFT_OUT = {
   'shared/car-s405': 'built as the ten cars that were judged below 6 (independent review, 25 Dec 2026)',
   'shared/car-saina': 'built as the ten cars that were judged below 6 (independent review, 25 Dec 2026)',
   'shared/car-tiba': 'built as the ten cars that were judged below 6 (independent review, 25 Dec 2026)',
+  'shared/plant-wild-almond': 'good on the bench (6.5 and 7.25 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/plant-dry-tuft': 'good on the bench (7 and 7.5 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/plant-reed': 'good on the bench (6.5 and 7 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/plant-oleander': 'good on the bench (6.5 and 7.25 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/plant-geranium-pot': 'good on the bench (6.5 and 7.5 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
+  'shared/plant-date-palm': 'good on the bench (6.5 and 7.5 of 10, two independent reviewers, 25 Dec 2026), but not yet judged from all sides and by night, and no card yet',
 };

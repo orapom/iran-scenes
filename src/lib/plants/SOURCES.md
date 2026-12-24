@@ -26,3 +26,38 @@ For looking only: none is in the repo, and nothing is taken from them. Found 23 
 | pine0.jpg | https://www.inaturalist.org/observations/33369416 | cc-by-nc |
 | pine1.jpg | https://www.inaturalist.org/observations/75304648 | cc-by-nc |
 | pine2.jpg | https://www.inaturalist.org/observations/70660561 | cc-by-nc |
+
+For the low plants, found 25 Dec 2026 (looked at in reduced size). `low-almond` 1 and 2 are from Fars, the others of it from Tehran, Kerman and Isfahan; most of the rest from outside Iran.
+
+| what | page | licence |
+|---|---|---|
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/30035426 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/105066635 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/105066635 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/265414231 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/278844374 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/336612290 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/336612290 | cc-by-nc |
+| low-almond (Prunus scoparia) | https://www.inaturalist.org/observations/266425659 | cc-by-nc |
+| low-tuft (Hyparrhenia hirta) | https://www.inaturalist.org/observations/187112490 | cc-by-nc |
+| low-reed (Phragmites australis) | https://www.inaturalist.org/observations/78055197 | cc-by-nc |
+| low-reed (Phragmites australis) | https://www.inaturalist.org/observations/141655757 | cc-by |
+| low-reed (Phragmites australis) | https://www.inaturalist.org/observations/141454532 | cc-by-nc |
+| low-oleander (Nerium oleander) | https://www.inaturalist.org/observations/336404552 | cc-by-nc |
+| low-oleander (Nerium oleander) | https://www.inaturalist.org/observations/327395398 | cc-by-nc |
+| low-oleander (Nerium oleander) | https://www.inaturalist.org/observations/79667521 | cc-by-nc |
+| low-oleander (Nerium oleander) | https://www.inaturalist.org/observations/140338502 | cc-by-nc |
+| low-oleander (Nerium oleander) | https://www.inaturalist.org/observations/140338502 | cc-by-nc |
+| low-geranium (Pelargonium x hortorum) | https://www.inaturalist.org/observations/31384458 | cc-by-nc |
+| low-geranium (Pelargonium x hortorum) | https://www.inaturalist.org/observations/245609738 | cc-by-nc |
+| low-geranium (Pelargonium x hortorum) | https://www.inaturalist.org/observations/70612819 | cc-by-nc |
+| low-geranium (Pelargonium x hortorum) | https://www.inaturalist.org/observations/204005202 | cc-by-nc |
+| low-palm (Phoenix dactylifera) | https://www.inaturalist.org/observations/9272487 | cc-by-nc |
+| low-palm (Phoenix dactylifera) | https://www.inaturalist.org/observations/108360998 | cc-by-nc |
+| low-palm (Phoenix dactylifera) | https://www.inaturalist.org/observations/245539056 | cc-by-nc |
+| low-palm (Phoenix dactylifera) | https://www.inaturalist.org/observations/199186618 | cc-by-nc |
+| low-palm (Phoenix dactylifera) | https://www.inaturalist.org/observations/269246995 | cc-by-nc |
+| low-tuft (Stipa barbata) | https://www.inaturalist.org/observations/281510913 | cc-by-nc |
+| low-tuft (Stipa barbata) | https://www.inaturalist.org/observations/205440776 | cc-by-nc |
+| low-tuft (Stipa barbata) | https://www.inaturalist.org/observations/240334642 | cc-by-nc |
+| low-tuft (Stipa barbata) | https://www.inaturalist.org/observations/356447940 | cc-by-nc |
