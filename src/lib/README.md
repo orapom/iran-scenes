@@ -70,7 +70,7 @@ beside its `meta.size`, its triangles beside its budget, its build time and its 
 `/treasury/` («گنجینه», for visitors) shows our good single things one at a time, hall by hall: inscriptions, carpets, statues, reliefs, tiles,
 vaults, columns, zarihs, finds, lamps, furniture, flags, cars, people, animals, fish, plants. `/parts/` stays the builders' list of everything.
 
-**What may come in** (rules since 25 Dec 2026, at the owner's wish; for every new thing, and for an old one when it is touched)
+**What may come in** (rules since 24 Dec 2026, at the owner's wish; for every new thing, and for an old one when it is touched)
 1. *One real thing, whole.* It can be named, stands alone without its scene, and has no open backs or cut edges where one can look. Plain walls, floors, cliffs and helpers stay in `/parts/`.
 2. *Good from near.* An independent reviewer who did not build it sees it from about 1 m and from all sides, day and night, beside a photo of the real one: at least 6 for realism and 6 for accuracy. Below that it goes to `left-out.js` with what is wrong, and may come back when mended.
 3. *True.* Shape, size and colour rest on a source that the card names. What is reconstructed or guessed is said in `inferred`. Nothing invented is shown as real; without a source it stays out.
