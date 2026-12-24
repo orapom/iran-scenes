@@ -57,6 +57,10 @@ The scene file then only assembles: it builds each part, adds it, and calls the 
 - `countTris(object)`, `sizeOf(object)` (`{ w, d, h, box }`, sprites and lines left out), `partHooks(root)`,
   `paletteAt(night)`, `metaFromSource(src)`.
 
+## shader.js
+`swap(shader, 'fragment' | 'vertex', a, b)` (25 Dec 2026): changes shader text like `replace`, but throws when `a` is not there. For every step of one's own hung on a material, most of all one
+that wraps another's `onBeforeCompile`: the shrine's marble, gold, glaze and mirror replace `<roughnessmap_fragment>`, and a step hung there was dead for days without a word. Hang it on `<lights_physical_fragment>`.
+
 ## The part viewer
 
 `/parts/` (`site/parts.html`, `src/pages/parts.js`) lists every part by place and kind with both names, and shows any

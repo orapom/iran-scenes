@@ -62,7 +62,7 @@ panels too: a strip 1 mm wide left beside a cut-out shuts a way and shows in no 
 - Cost of a worker is mostly re-reading its own talk: hand over at a safe step near 200,000 to 250,000 tokens, log with "next", measures and failures. Do not save on judges (all small helpers together were 8 %).
 
 ### Traps in three.js and shaders
-- `shader.replace(...)` that finds nothing says nothing: a paving's whole wear step was dead from the day it was written while each review said "clean". Test that the text differs. Likewise `//` in one-line shader text swallows the rest.
+- `shader.replace(...)` that finds nothing says nothing (`swap()` of `src/lib/shader.js` throws): a paving's whole wear step was dead from the day it was written while each review said "clean". Test that the text differs. Likewise `//` in one-line shader text swallows the rest.
 - A state flag read inside `onBeforeCompile` breaks when the other state is built meanwhile: read it when the material is made.
 - `aoMapIntensity` over 1 makes hollows negative: blue slivers. Slopes from dFdx/dFdy of a height show as 2 x 2 blocks in grazing light: keep slopes in the texture.
 - `addUpdateRange` on a DataTexture (r187) wrote only the first row of each range.
