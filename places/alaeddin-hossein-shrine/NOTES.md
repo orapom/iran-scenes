@@ -560,6 +560,8 @@ Measured on dh-hall-two (carpets of 3.5 x 2.5 m as the scale: 94 pixels a metre 
 | H12 | Great panel beside the arch | about 3.0 x 2.75 m: rust border with long cartouches, in the middle painted roses in a scalloped ring (dh-pierhall-8, -10) |
 | H13 | Nave's ceiling | three fields between raised beams of white cartouches, each with three great painted flowers in a row, wreath along the edge (dh-hall-two) |
 | H14 | Lamps | in the nave lamps of many lilies with rosy rims, small ones of the same kind in the aisles (dh-pierhall-6, os0105) |
+| H15 | Seen again | pictures of June 2026 from the shrine's own public channel: the qibla sign on the piers points ahead, right of the canopied niche a door open to daylight, left of it cupboards and a daylight window: as H1 and H2 | B |
+| H16 | Vaults of the arms | crossing bands of fine mosaic with deep-cut stars between them, seen in part on bl12 and dh-tomb-up; how many and how far apart: ours | C, D |
 Ours (D): what lies in the corners beside the arms north of the zarih; the bowl over the great lamp; the western hall's details; the vestibule behind the cupboards in the north-east corner (outside, a door stands open there: irantarh-2). Left out: pictures, banners and cloths of single days.
 
 ## The halls' long walls

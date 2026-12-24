@@ -11,7 +11,7 @@ import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { corner } from './tomb-corner.js';
-import { starFacets } from './crisp-mirror.js';
+import { ribs, starFacets } from './crisp-mirror.js';
 import { doorWall, drawnPanels, pier, star } from './tomb-panels.js';
 import { blind, cornice, grow, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
 
@@ -46,6 +46,7 @@ function arm(M, len, end, PANEL) {
   for (const s of [-1, 1]) { const W = new Bag(); if (!open) lower(W, M, -len / 2, len / 2, c0 + 0.1, Q.dado, []); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
     W.add(M.starG, face(rect(-len / 2, len / 2, c1, Q.spring))); W.add(M.edge, strip(-len / 2, len / 2, Q.spring - 0.12, Q.spring, 0.03)); if (!open) star(W, M, PANEL, 0, len > 3 ? 2 : 1); if (len > 3) for (const x of [-len / 4, len / 4]) tablet(W, M.scroll, M.edge, x - 0.75, x + 0.75, 4.2, 4.78); place(S, W, s > 0 ? -Math.PI / 2 : Math.PI / 2, s * a, zm); }
   S.vault = starFacets(arch({ x: 0, w: a * 2, y0: Q.spring, spring: Q.spring + 0.001, apex: Q.apex }, 20), len, 0.5).translate(0, 0, z0);   // a mesh of its own: a bag would drop the panes' own numbers
+  { const R = ribs(arch({ x: 0, w: a * 2, y0: Q.spring, spring: Q.spring + 0.001, apex: Q.apex }, 20), len, { w: 0.16, h: 0.2 }), g = (q) => q.translate(0, 0, z0); S.add(M.tBand, g(R.bands)); S.add(M.black, g(R.rims)); S.add(M.tBand, g(R.stars)); }
   if (open) for (const z of [zm]) { const R = new Bag(); guard(R, M.edge, arch({ x: 0, w: a * 2 - 0.02, y0: Q.spring, spring: Q.spring, apex: Q.apex - 0.02 }, 14).map(([x, y]) => [x * 0.985, y - 0.03]), 0.05, 0.12); place(S, R, 0, 0, z); }
   const E = new Bag(), big = { w: a * 2, spring: Q.spring, apex: Q.apex };
   if (end === 'hall') { const o = { x: 0, w: 3.6, y0: 0, spring: 4.7, apex: 7.1 }; E.add(M.starG, face([...arch({ x: 0, ...big, y0: 0 }, 14)], [arch({ ...o, y0: 0.001 }, 14)])); guard(E, M.edge, arch({ ...o, y0: Q.dado }, 14), 0.12, 0.05); E.add(M.net, reveal(arch(o, 14), 0, -0.8, false)); }

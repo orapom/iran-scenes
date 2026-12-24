@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 17, second step: crossing ribs in the vaults of the tomb chamber and the rooms behind the zarih
+- **Reviewed by:** the scores after pass 16 (point 1: "random triangles", ribs and star fields of bl12 missing); the session's own look beside bl12 and dh-tomb-up.
+- **Vaults** (`ribs()` in `crisp-mirror.js`): flat bands of fine silver mosaic climb aslant from both springings and cross each other, with an eight-pointed star in every lozenge between them; before, one field of cut glass from end to end. Their number and spacing are ours (C, D): both pictures show the vaults only in part.
+- **Mirror work under the ledge** calmer: weaker sparks, less jump from pane to pane, so that the blind arches and frames are read first.
+- **Rooms behind the zarih:** the bodies of the piers closed, no light through their seams.
+- **Pass as a whole, left open:** the words of the long walls' band and the west side; the muqarnas in the buttresses' niches; the western hall of piers' own look; museum, library, north hall, mosque inside not touched; the whole frame under 6 ms; what the shrine's public channel shows (still being gone through: first notes give the end of the zarih's northern band, 76:15 to 16, and four names on the grave box).
+
 ## 2026-12-24: pass 17, first step: the missing halls of square piers, the rooms north of the zarih, the great hall in its true place, the halls' long walls
 - **Reviewed by:** the scores after pass 16; the session's own look beside dh-hall-two, dh-pierhall-1 to -10, os1972, mehr-34, mehr-40, ls27, irantarh-2, day and night.
 - **Place settled** (open since pass 13; NOTES.md, H1 to H5): the qibla sign, the view through the portico's gilt door and the outer door in the first buttress agree: the hall lies east of the rooms by the zarih, a twin of it west. The great hall therefore stands 24.2 m farther north and the north hall is 30 m deep: three halls, each with a buttress and a door in its axis outside.

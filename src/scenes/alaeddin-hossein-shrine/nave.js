@@ -6,7 +6,7 @@ import { inside } from './inside.js';
 import { FLOOR, NAVE, PIERS, TOMB } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
 import { blind, guard, prisms, vault, lower, place, rect, strip } from './inner-kit.js';
-import { starFacets } from './crisp-mirror.js';
+import { ribs, starFacets } from './crisp-mirror.js';
 import { great } from './crystal.js';
 import { small } from './pier-hall.js';
 
@@ -44,6 +44,7 @@ export function build(ctx) {
   const { M: I } = inside(ctx), M = Object.create(I, { edge: { get: () => I.pEdge }, net: { get: () => I.pWall } }), G = new Group(), B = new Bag('nave'); G.name = 'nave'; guard.line = null; const E = sides(M); for (const [m, L] of E.m) for (const g of L) { B.add(m, mirrorX(g)); B.add(m, g); }
   // the arms' vaults: east and west in warm, north and south in clear star glass
   const L = arch({ ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, 22), l = PIERS.x0 - H, put = (g, m, ry, x, z) => { const q = new Mesh(g, m); q.rotation.y = ry; q.position.set(x, 0, z); q.name = 'arm-vaults'; G.add(q); }; put(starFacets(L, l, 0.55, 9), M.pVaultG, -P / 2, H, C); put(starFacets(L, l, 0.55, 9), M.pVaultG, P / 2, -H, C); put(starFacets(L, -9.2 - (C + H), 0.55, 15), M.pVault, P, 0, C + H); put(starFacets(L, C - H - Q.z1, 0.55, 21), M.pVault, 0, 0, C - H);
+  for (const [ry, x, z, d, warm] of [[-P / 2, H, C, l, 1], [P / 2, -H, C, l, 1], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) { const R = ribs(L, d, { w: 0.22 }), g = (q) => q.rotateY(ry).translate(x, 0, z); B.add(warm ? M.pGold : M.pWall, g(R.bands)); B.add(M.pEdge, g(R.rims)); B.add(warm ? M.pGold : M.pWall, g(R.stars)); }
   for (const [ry, x, z, d] of [[-P / 2, H, C, l], [P / 2, -H, C, l], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) B.add(M.pWall, vault({ w: BIG.w + 0.16, spring: BIG.spring, apex: BIG.apex + 0.1, d }).rotateY(ry).translate(x, 0, z));   // behind the panes
   // the south arm's end over the arch to the zarih, the north arm's round the amber door's back
   { const T = new Bag(), o = { x: 0, w: 3.6, y0: 0.001, spring: 4.7, apex: 7.1 }; T.add(M.pWall, face(arch({ ...BIG, y0: 0 }, 18), [arch(o, 14)])); guard(T, M.pEdge, arch({ ...o, y0: DADO }, 14), 0.12, 0.05); for (const s of [-1, 1]) T.add(M.onyxH, box(s > 0 ? 1.8 : -A, s > 0 ? A : -1.8, 0, DADO, -0.02, 0.012)); place(B, T, P, 0, -9.2); const U = new Bag(), d = { x: 0, w: 2.1, y0: 0.001, spring: 2.6, apex: 3.75 }; U.add(M.pWall, face(arch({ ...BIG, y0: 0 }, 18), [arch(d, 14)])); guard(U, M.pEdge, arch({ ...d, y0: DADO }, 14), 0.1, 0.05); guard(U, M.pGold, arch({ ...d, w: 2.3, y0: DADO, apex: 3.88 }, 14), 0.2, 0.03); for (const s of [-1, 1]) U.add(M.onyxH, box(s > 0 ? 1.05 : -A, s > 0 ? A : -1.05, 0, DADO, -0.02, 0.012)); blind(U, M.pGreat, M.pEdge, { x: 0, w: 2.6, y0: 4.45, spring: 5.4, apex: 6.5 }, 0.08); place(B, U, 0, 0, Q.z1); }
@@ -52,6 +53,7 @@ export function build(ctx) {
   // the great lamp, as the one under the dome, its rod cut at the bowl; the partition from the zarih's corner to the amber door, the curtain drawn aside
   { const K = new Bag(); great(K, M); for (const [m, L2] of K.m) for (const g of L2) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.min(p.getY(i), 10.7)); B.add(m, g.translate(0, 0.15, C)); } }
   { const x = Q.part, D = 0.62; for (const [z0, z1] of [[-6.95, C + D], [C - D, Q.z1 + 0.02]]) place(B, parting(M, z0 - z1), P / 2, x, (z0 + z1) / 2); B.add(M.honey, box(x - 0.035, x + 0.035, 1.93, 2.02, C - D, C + D)); const F = []; for (let i = 0; i < 14; i++) { const a = C + D - i * 0.032, b = a - 0.032, f = (k) => x + (k % 2 ? 0.06 : -0.06); F.push([[f(i), 0.06, a], [f(i + 1), 0.06, b], [f(i + 1), 1.93, b], [f(i), 1.93, a], [1, 0, i % 2 ? 0.4 : -0.4], [[0, 0], [1, 0], [1, 1], [0, 1]]]); } B.add(M.taupe, quads(F)); void CylinderGeometry; }
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { const bx = (a, b, z0, z1) => B.add(M.black, box(Math.min(s * a, s * b), Math.max(s * a, s * b), 0, Q.top, Math.min(z0, z1), Math.max(z0, z1))), far = e > 0 ? Q.s[1] - 0.05 : Q.n[0] + 0.05; bx(H + 0.04, 8.85, C + e * (A + 0.04), far); bx(A + 0.04, H + 0.04, C + e * (H + 0.04), far); }   // the dark body of the piers: no light through a seam
   B.add(M.black, box(-9.3, 9.3, 10.95, 11.0, Q.z1, -9.2));
   const g = B.group(false), F = new Bag('nave-floor'); F.add(M.floor, box(-9.3, 9.3, -0.05, FLOOR - 0.0115, Q.z1, -8.4)); F.add(M.floor, box(-6.4, 6.4, -0.05, FLOOR + 0.0, Q.z1 - 0.75, Q.z1)); const fl = F.group(false); G.add(g, fl); G.userData.floors = [fl]; return G;
 }
