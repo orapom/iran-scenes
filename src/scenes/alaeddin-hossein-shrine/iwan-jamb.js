@@ -1,22 +1,25 @@
-// The underside of the side iwans' great arch, as deep as the wall, 0.9 m (the shrine's own film of October 2025, 28 to 31 s: sharp, from below): bricks on edge along both rims, two borders of turquoise green with a chain of
+// The underside of the side iwans' great arch (the shrine's own film of October 2025, 28 to 31 s: sharp, from below): bricks on edge along both rims, two borders of turquoise green with a chain of
 // yellow eight-petalled stars, pairs of small red-brown discs and dark lozenges in a white ring, small rosy flowers between; in the middle the navy field of the great band, parted by one white line. Across: u, 0 at the
-// wall's face; along: v, 0 at the arch's tip, where a star stands in both borders.
+// wall's face; along: v, 0 at the arch's tip, where a star stands in both borders. On the east side the band's words, sura 85, drawn after the original (letters/buruj.draw), laid from facet to facet.
+// Known deviation: worked out from the opening's 5.36 m the field is 0.76 m broad and the whole about 1.75 m deep; here 0.52 and 1.2, for behind it the porticos' arches begin (NOTES.md).
 import { rng } from '../../tex.js';
 import { arch, reveal } from './kit.js';
 import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
-import { Mesh } from 'three';
+import { Group, Matrix4, Mesh, Vector3 } from 'three';
+import { inscription } from '../../lib/script/inscription.js';
+import FAR from './letters/buruj.far.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/iwan-jamb', name: { fa: 'زیر طاق ایوان‌های کناری', en: "The underside of the side iwans' arch" },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 5.36, d: 0.9, h: 10.1 },
   sources: ['film site-2025-10-20 (LIBRARY.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-side-iwans-great-band'], budget: { tris: 140, textures: 2 },
 };
-export const JAMB = { deep: 0.9, field: [0.3, 0.64], step: 0.74 };   // the navy field across; one turn of the chain along
+export const JAMB = { deep: 1.2, field: [0.34, 0.86], step: 0.86 };   // the navy field across; one turn of the chain along
 const TAU = Math.PI * 2, IV = '#e9e6da';
 export function jambSheet(k = 1) {
   const w = JAMB.deep, h = JAMB.step, px = 620 * k, [c, g] = canvas(Math.round(w * px), Math.round(h * px)), R = rng(12), [f0, f1] = JAMB.field; g.setTransform(c.width / w, 0, 0, -c.height / h, 0, c.height);
-  g.fillStyle = '#c9b48a'; g.fillRect(0, 0, w, h); for (const x of [0, w - 0.07]) for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#b98a58' : '#d9c49a'; g.fillRect(x, i * h / 16, 0.07, h / 16 - 0.005); g.fillStyle = 'rgba(60,40,24,0.5)'; g.fillRect(x, (i + 1) * h / 16 - 0.005, 0.07, 0.005); }
+  g.fillStyle = '#c9b48a'; g.fillRect(0, 0, w, h); for (const x of [0, w - 0.09]) for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? '#c09a6a' : '#d9c49a'; g.fillRect(x, i * h / 16, 0.09, h / 16 - 0.005); g.fillStyle = 'rgba(60,40,24,0.5)'; g.fillRect(x, (i + 1) * h / 16 - 0.005, 0.09, 0.005); }
   const band = (a, b) => { g.fillStyle = '#1f3f40'; g.fillRect(a, 0, b - a, h); g.fillStyle = '#4d948a'; g.fillRect(a + 0.006, 0, b - a - 0.012, h); const m = (a + b) / 2; g.fillStyle = '#2b6a63'; g.fillRect(a + 0.022, 0, b - a - 0.044, h); for (const x of [a + 0.022, b - 0.022]) { g.fillStyle = IV; g.fillRect(x - 0.0018, 0, 0.0036, h); }
     for (let i = 0; i < 60; i++) { g.fillStyle = R() < 0.6 ? '#3f8078' : '#24564f'; g.beginPath(); g.arc(a + 0.03 + R() * (b - a - 0.06), R() * h, 0.004 + R() * 0.005, 0, TAU); g.fill(); }
     const star = (y) => { for (const [r, q, col] of [[0.056, 0.026, '#d8b24c'], [0.045, 0.018, '#5a2c2a'], [0.026, 0.012, '#e2c468']]) { for (let i = 0; i < 8; i++) { const t = i * TAU / 8; g.save(); g.translate(m + Math.cos(t) * r * 0.62, y + Math.sin(t) * r * 0.62); g.rotate(t); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, r * 0.42, q * 0.5, 0, 0, TAU); g.fill(); g.restore(); } } g.fillStyle = IV; g.beginPath(); g.arc(m, y, 0.007, 0, TAU); g.fill(); };
@@ -24,10 +27,19 @@ export function jambSheet(k = 1) {
     const loz = (y) => { const P = (r) => { g.beginPath(); for (let i = 0; i <= 64; i++) { const t = i / 64 * TAU, C = Math.cos(t), S = Math.sin(t), q = 1 + 0.05 * Math.cos(t * 12); g.lineTo(m + Math.sign(C) * Math.abs(C) ** 1.25 * 0.056 * r * q, y + Math.sign(S) * Math.abs(S) ** 1.25 * 0.085 * r * q); } g.closePath(); }; P(1.22); g.fillStyle = '#1b2a2c'; g.fill(); P(1.12); g.fillStyle = IV; g.fill(); for (let i = 0; i < 18; i++) { const t = i / 18 * TAU; g.fillStyle = '#4a3a44'; g.beginPath(); g.arc(m + Math.cos(t) * 0.054, y + Math.sin(t) * 0.08, 0.0045, 0, TAU); g.fill(); } P(0.8); g.fillStyle = '#3a2c2a'; g.fill(); for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#6a5a48' : '#4f6a5c'; g.beginPath(); g.arc(m + (R() - 0.5) * 0.05, y + (R() - 0.5) * 0.08, 0.005, 0, TAU); g.fill(); } };
     const rosy = (x, y) => { for (let i = 0; i < 5; i++) { g.fillStyle = '#d08a92'; g.beginPath(); g.arc(x + Math.cos(i * TAU / 5) * 0.008, y + Math.sin(i * TAU / 5) * 0.008, 0.0062, 0, TAU); g.fill(); } g.fillStyle = IV; g.beginPath(); g.arc(x, y, 0.004, 0, TAU); g.fill(); };
     star(0); star(h); discs(h * 0.235); discs(h * 0.765); loz(h / 2); for (const y of [h * 0.33, h * 0.67]) for (const s of [-1, 1]) rosy(m + s * 0.045, y); for (const y of [h * 0.12, h * 0.88]) for (const s of [-1, 1]) { g.fillStyle = '#8fc0b0'; g.beginPath(); g.arc(m + s * 0.03, y, 0.0065, 0, TAU); g.fill(); } };
-  band(0.075, f0 - 0.012); band(f1 + 0.012, w - 0.075); g.fillStyle = '#1c1c3c'; g.fillRect(f0 - 0.012, 0, f1 - f0 + 0.024, h); g.lineCap = 'round';
+  band(0.095, f0 - 0.012); band(f1 + 0.012, w - 0.095); g.fillStyle = '#1c1c3c'; g.fillRect(f0 - 0.012, 0, f1 - f0 + 0.024, h); g.lineCap = 'round';
   for (let i = 0; i < 44; i++) { const x = f0 + 0.02 + R() * (f1 - f0 - 0.04), y = R() * h, r = 0.012 + R() * 0.02, a = R() * 7, s = R() < 0.5 ? 1 : -1; g.strokeStyle = i % 3 ? '#2f3260' : '#3a2c48'; g.lineWidth = 0.003; for (const Y of [y - h, y, y + h]) { g.beginPath(); for (let q = 0; q <= 14; q++) { const t = q / 14; g.lineTo(x + Math.cos(a + s * t * 5) * r * (1 - 0.7 * t), Y + Math.sin(a + s * t * 5) * r * (1 - 0.7 * t)); } g.stroke(); } }   // thin scrolls under the writing
   const t = tex(c); t.repeat.set(1 / w, 1 / h); return t;
 }
 // the arch's underside, o: the arch as kit.js has it, T deep; v runs from the tip, to the right as one looks in from outside
-export function jamb(o, T, n = 28) { const L = arch(o, n), g = reveal(L, 0, -T, false), u = g.attributes.uv; let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) - len / 2); return { g, len }; }
+export function jamb(o, T, n = 10) { const L = arch(o, n), g = reveal(L, 0, -T, false), u = g.attributes.uv; let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) - len / 2); return { g, len }; }
+// the words along the same arch (o as in jamb), in the wall's own frame: the strip runs from 85:1 at the right foot over the tip to 85:22 at the left; its middle lies a hand left of the tip
+const TEXT = { from: -10.86, to: 10.74 };   // in heights of the field from the tip, right positive
+export function words(ctx, o, n = 10) {
+  const G = new Group(), L = arch(o, n), [f0, f1] = JAMB.field, h = f1 - f0, S = [0], a = TEXT.from * h, w = (TEXT.to - TEXT.from) * h; G.name = 'iwan-band'; for (let i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const mid = S[S.length - 1] / 2;
+  for (let i = 1; i < L.length; i++) { const s0 = Math.max(S[i - 1] - mid, a), s1 = Math.min(S[i] - mid, a + w); if (s1 - s0 < 0.01) continue; const l = S[i] - S[i - 1], d = [(L[i][0] - L[i - 1][0]) / l, (L[i][1] - L[i - 1][1]) / l], q = (s0 + s1) / 2 + mid - S[i - 1], N = new Vector3(d[1], -d[0], 0);
+    const m = inscription(ctx, { from: () => import('./letters/buruj.js'), far: FAR, id: 'buruj', look: 'tile', part: [(s0 - a) / w, (s1 - a) / w], width: s1 - s0, height: h, ink: '#eceae4', under: { red: '#a8322c' }, ground: '#1c1c3c', edge: ['#141430', 0.0012], frame: [], near: 26, calm: 0.16, rough: 0.34, env: 0.6, lit: { from: 'below', color: '#ffe6bc', strength: 0.75 } });
+    m.applyMatrix4(new Matrix4().makeBasis(new Vector3(d[0], d[1], 0), new Vector3(0, 0, 1), N).setPosition(L[i - 1][0] + d[0] * q + N.x * 0.006, L[i - 1][1] + d[1] * q + N.y * 0.006, -(f0 + f1) / 2)); G.add(m); }
+  return G;
+}
 export function build(ctx) { return new Mesh(jamb({ x: 0, w: 5.36, y0: 0.02, spring: 7.5, apex: 10.08 }, JAMB.deep).g, shared(ctx).M.jamb); }

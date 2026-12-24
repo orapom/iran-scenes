@@ -7,7 +7,7 @@ import { shared } from './context.js';
 import { iwanChandelier } from './chandelier.js';
 import { gate, sideGallery } from './facade.js';
 import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
-import { jamb } from './iwan-jamb.js';
+import { JAMB, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
 import { IWAN } from './tile-fields-inside.js';
 
@@ -18,8 +18,8 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-side-faces', 'reference photos c2017-4, bl18 (SOURCES.md)'],
   budget: { tris: 50000 },
 };
-export function sideIwan(B, M, I, T = 0.9) {
-  const S = SIDE, d = S.iwan.d, y5 = 5.05, hw = I.w / 2, back = -d; B.add(M.jamb, jamb(I, T).g);
+export function sideIwan(B, M, I, T = JAMB.deep) {
+  const S = SIDE, d = S.iwan.d, y5 = 5.05, hw = I.w / 2, back = -d; B.add(M.jamb, jamb(I, T).g); for (const s of [-1, 1]) B.add(M.plinth, box(I.x + s * (hw - 0.012) - 0.012, I.x + s * (hw - 0.012) + 0.012, 0, S.tile0, -T - 0.02, 0.09));
   { const g = nicheGeometry({ w: I.w, spring: I.spring, apex: I.apex, y0: y5, d: d - T, n: 14, back: false }); B.add(M.iwanVault, g.translate(I.x, 0, -T)); }
   B.add(M.iwanBack, face(arch({ ...I, y0: 0 }, 16), [], { u0: I.x - hw, su: IWAN.w, v0: 0, sv: IWAN.h }).translate(0, 0, back + 0.004)); B.add(M.plinth, box(I.x - hw, I.x + hw, 0, 1.1, back, back + 0.05));
   const win = { x: I.x, ...IWAN.win }, dr = { x: I.x, ...IWAN.door };
@@ -37,5 +37,5 @@ export function build(ctx) {
   const { M } = shared(ctx), S = SIDE, W = new Bag(), B = new Bag('side-iwans'), u = (z) => 11.5 - z; sideIwan(W, M, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); for (const z of S.bays) sideGallery(W, M, { x: u(z), w: S.bw, ...S.up, rail: S.rail }, 0.9);
   { const x0 = u(S.iwan.z) - S.iwan.hw, z = -S.iwan.d + 0.008; B.add(M.iwanWords, face([[x0, 4.59], [x0 + IWAN.w, 4.59], [x0 + IWAN.w, 4.99], [x0, 4.99]], [], { u0: x0, su: IWAN.w, v0: 4.59, sv: 0.4 }).translate(0, 0, z).rotateY(Math.PI / 2).translate(S.x, 0, 11.5)); }
   // the lower walls: yellow (bl14 and mh-04: west; bl18: east); the white field of ls27 stands on the east arch inside (porticos.js)
-  for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); return B.group((m) => m !== M.strands && m !== M.globe);
+  for (const [m, L] of W.m) for (const g of L) for (const s of [-1, 1]) B.add(m, (s < 0 ? mirrorX(g) : g.clone()).rotateY(s * Math.PI / 2).translate(s * S.x, 0, 11.5)); const G = B.group((m) => m !== M.strands && m !== M.globe), E = words(ctx, { x: u(S.iwan.z), w: S.iwan.hw * 2, y0: 0.02, spring: S.iwan.spring, apex: S.iwan.apex }); E.rotation.y = Math.PI / 2; E.position.set(S.x, 0, 11.5); G.add(E); return G;   // the words on the east side only: the west one's are seen on no picture
 }

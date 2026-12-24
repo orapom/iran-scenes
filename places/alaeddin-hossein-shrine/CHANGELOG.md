@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 18, fourth step: sura 85 round the east side iwan, drawn after the original; pass closed
+- **Reviewed by:** two readers in turn who were not told the text (`reviews/2026-12-24-pass18-read-back-5.md`, `-6.md`); the session's own look beside the shrine's film of October 2025 and v-jKi5c, from the court and from a metre away, day and night.
+- **The great band of the east side iwan:** 85:1 to 85:22 on two storeys with the white line between them and the red filled bowls, some 200 frames of two films laid over each other, every stroke drawn after them (`letters/buruj.draw`), laid along the underside of the arch from facet to facet (`iwan-jamb.js`). First reading: 15 weak words, mended beside the film; second: one, mended and read again. Two joins («ولهم», «وما») stand open as both films show them. The basmala and the closing formula are seen only in part and left out.
+- **Known deviation, the next pass's first building task:** the band stands at two thirds of its true breadth (0.52 m, not 0.76), for the scene's iwan is too shallow: iwan and porticos must move inward by about half a metre (NOTES.md, "The side iwans' great band").
+- **Great hall:** the middle aisle's glass fans darker and calmer (int2015-2). **Halls of piers:** thin lamp rods.
+- **Checks:** hidden lists anew (rooms 0 px; outside up to 705 px at the one eye inside a buttress, as before), 82 jumps, every room reached on foot.
+- **Pass as a whole, left open:** 39:9 and 9:129 (drawn, held back), 47:33, 57:28, sura 82 and the couplets of the great hall's glazed side, the names down its piers, the band on the halls' south face (about 45 % legible); ribs and star panels of the side iwans' vault (v-jKi5c-126.4); streets at the scores' spot, library, museum, mosque inside not touched; the whole frame of the opening view not under 6 ms.
+
 ## 2026-12-24: pass 18, third step: the opening view (dome's true proportions, sky, paving, palms), verse 24:55 in the great hall, the side iwans' arch from below
 - **Reviewed by:** the scores after pass 17 (points 1 and 10; "whole" at 6 to 6.5 for five passes: "dark harsh dome, plastic paving, empty sky"); the session's own look beside bl07, nd17, c2015-dome, nd22, the film site-2025-10-20; two readers who were not told the texts (`reviews/2026-12-24-pass18-read-back*.md`).
 - **Dome:** the white clusters counted again on c2015-dome (8 pixels to half a brick): they were a third too small, their dark eye missing, the small white lozenges' stepped edge too thin. With their true size the dome is as light as on bl07 from the square, and every lozenge has its steps near by.

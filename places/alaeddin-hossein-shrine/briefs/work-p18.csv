@@ -1,0 +1,14 @@
+part,method,tool,minutes
+long-walls,rebuild,code,22
+pier-halls,rebuild,code,20
+east-face,rebuild,code,110
+west-face,rebuild,code,12
+great-iwan,refine,code,10
+whole,refine,code,12
+dome,refine,code,6
+texts,new,code,105
+great-hall,refine,code,25
+north-hall-from-pass-17,light,code,4
+south-hall,refine,code,5
+seminary,light,code,3
+porch-galleries,light,code,2
