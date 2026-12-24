@@ -11,10 +11,11 @@ import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
 import { build as buildBasinRoom } from './akbarieh-garden/basin-room.js';
 import { gardenBeyond } from './akbarieh-garden/garden.js';
-import { level, REAR, WALL, WEST } from './akbarieh-garden/layout.js';
+import { level, NORTH, REAR, WALL, WEST } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
 import { basinOutline } from './akbarieh-garden/court.js';
+import { sunLight } from '../lib/sun-light.js';
 const BASIN_OUTLINE = basinOutline().getPoints(12);
 
 function build(ctx) {
@@ -77,12 +78,7 @@ function build(ctx) {
   ridge(scene, material, noise2, fbm);
 
   const sun = new DirectionalLight(0xffe7cd, 2.4);
-  sun.position.set(-26, 46, 5);
-  sun.target.position.set(0, 0.4, -15);
-  sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 36, bottom: -28, near: 4, far: 115 });
-  sun.shadow.bias = -0.00035;
   sun.shadow.normalBias = 0.037;
   sun.shadow.radius = 2;
   renderer.shadowMap.enabled = true;
@@ -90,6 +86,9 @@ function build(ctx) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   scene.add(sun, sun.target);
+  // the real sun, by night the moon (src/lib/sun-light.js); its shadows lie round the court, or go with the visitor
+  const area = (x, y, z) => [[x - 27, y - 1.5, z - 27], [x + 27, y + 14, z + 27]];
+  const light = sunLight(ctx, sun, { north: NORTH, box: area(0, 0.4, -15), dir: new Vector3(-26, 45.6, 20), bias: 0.04 });
 
   // Gallery bulbs, the warm side reveals, and light falling beneath the two
   // globes at the courtyard threshold.
@@ -111,8 +110,7 @@ function build(ctx) {
     if (x !== spot.x || z !== spot.z) {
       spot.x = x; spot.z = z;
       const y = away ? level(z) : 0.4;
-      sun.target.position.set(x, y, z); sun.position.set(x - 26, y + 45.6, z + 20);
-      if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
+      light.fit(area(x, y, z));
     }
     const near = p.z > 20 || p.x > 28 ? beyond.lamps.slice().sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)) : home;
     lamps.slice(2).forEach(({ lamp }, i) => lamp.position.copy(near[i]));
@@ -161,7 +159,7 @@ function build(ctx) {
       fly: { maxY: 32, up: 9 },
       debug: /[?&]debug=1/.test(location.search),
     },
-    sky: { ndc: skyNdc },
+    sky: { ndc: skyNdc, heading: NORTH },
     flock: { yMin: 24, yMax: 48, zMin: -135, zMax: -70 },
     update(t, dt, frameCamera) {
       // In portrait, step back down the avenue so its trunks and clipped hedges
@@ -187,7 +185,7 @@ function build(ctx) {
         lamp.intensity = intensity * lampLevel;
       }
       sun.color.copy(palette.sun).lerp(palette.moon, night);
-      sun.intensity = MathUtils.lerp(2.33, 0.13, night);
+      light.follow(sky, night); sun.intensity = MathUtils.lerp(2.33, 0.13, night) * light.k;
       // The lamps dominate the paving after dark. Restore the static daytime
       // shadow map when the sun returns.
       const castShadows = night < 0.88;
@@ -195,7 +193,7 @@ function build(ctx) {
       sun.castShadow = castShadows;
       hemi.color.copy(palette.sky).lerp(palette.nightSky, night);
       hemi.groundColor.copy(palette.ground).lerp(palette.nightGround, night);
-      hemi.intensity = MathUtils.lerp(1.83, 0.28, night);
+      hemi.intensity = MathUtils.lerp(1.83, 0.28, night) * light.open;
       back.intensity = MathUtils.lerp(0.42, 0.12, night);
       key.position.set(-13, 12, 24);
       key.color.copy(palette.sun).lerp(palette.nightWash, night);
@@ -229,6 +227,7 @@ function build(ctx) {
 export default {
   id: 'akbarieh-garden',
   label: { province: 'خراسان جنوبی', city: 'بیرجند', place: 'باغ اکبریه' },
+  sky: { date: '2027-06-22', time: '08:40' },   // it opens near the hour it was composed for: the front looks north, and only a summer morning's or evening's sun reaches it
   build,
   sitemap: () => import('./akbarieh-garden/sitemap.js'),
 };

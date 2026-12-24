@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 58, 54 up, where the sun never stands.
+- The scene opens on 22 June at 08:40, the hour nearest to that light (21 degrees off): the front looks north and has sun only on summer mornings and evenings; in winter it stands in shade all day, as the real one.
+- The sky's compass is the garden's own now (186 degrees).
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22 (15:35): the newest version put back
 - At 11:47 an automatic publish from a stale copy (530c0e1) had put the 08:08 version back over the live one: the garden to the north
   gate, the west side, the rear court, the true-size mansion, the basin and white rooms and the site map were gone from the site. All of
