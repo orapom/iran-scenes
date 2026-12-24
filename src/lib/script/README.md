@@ -50,6 +50,9 @@ inscription(ctx, { from: () => import('./letters/front.js'), far, first: true, .
 Without `far` the band's `material` itself, or its mean colour, stands there, and the page's loading screen waits up to 3 s for a `first` band. `NUR_WHOLE`, `ZALZALA_WEST`, `ZALZALA_EAST` of `drawn.js` have both files in them.
 Measured at the shrine at Shiraz: mean colour of the band in the first frame and 6 s later 80 79 82 / 81 79 83 by night, 126 120 108 / 127 120 108 by day.
 
+**Over a wall that is there already, or in a field of its own shape** (25 Dec 2026): `ground: null` (`tile`, `painted`) draws the letters alone, for a tile field or a plaster behind them (put the band 1 to 3 mm before it; nothing is seen until
+the letters have come). `outline: [[u, v], ...]` cuts the panel along a rim of its own (stepped lobes), corners in shares of the panel with its frame, from the lower left; the pieces of a long band each keep their stretch.
+
 **Light on a band by night**: `lit: { from: 'above' | 'below', color: '#ffdca8', strength: 1, out: 0.5, off: 0.35 }`: a strip of lamps along it, `out` metres before the wall, `off` metres beyond its edge. Strong at the near edge, thin at the far one,
 grazing, so joints, cuts and raised letters show; it comes on with the scene's lamps (`uLamp`), nothing changes for a band that does not ask. Over the front at Shiraz (cold floodlights from below, beside c2018):
 `lit: { from: 'below', color: '#cfd8ff', strength: 1.2, out: 1.2, off: 0.9 }`.
