@@ -92,6 +92,11 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | rel3-1-front-270 | relief-3 | complete | day | 943.2, -445.4 | 1.65 | 38.5 | 17 | 50 | b130, w12 |
 | rel3-2-middle-270 | relief-3 | complete | day | 946.6, -449.7 | 1.65 | 38.5 | 32 | 60 | t07 |
 | rel3-4-right-270 | relief-3 | complete | day | 948.4, -448.3 | 1.65 | 38.5 | 32 | 60 | t03, t05, t06 |
+| rel4-1-front-day | relief-4 | today | day | 987.55, -420.35 | 1.65 | 27.4 | 12 | 52 | g1-pl16, b108, b068, f155, f165 |
+| rel4-2-king-day | relief-4 | today | day | 987.75, -424.86 | 1.65 | 27.4 | 26 | 62 | g1-pl16, b108, g1-pl18 |
+| rel4-3-envoys-day | relief-4 | today | day | 991.21, -423.06 | 1.65 | 27.4 | 26 | 62 | g1-pl16, b108, g1-pl18 |
+| rel4-1-front-night | relief-4 | today | night | 987.55, -420.35 | 1.65 | 27.4 | 12 | 52 |  |
+| rel4-1-front-270 | relief-4 | complete | day | 987.55, -420.35 | 1.65 | 27.4 | 12 | 52 | f155, f158 |
 | join-1-from-gorge | join | today | day | 1396, -290 | 3 | 41 | 6 | 50 | f138, mountain-from-below (cave) |
 | join-2-road | join | today | day | 3000, -716 | 1.65 | 21 | 7 | 50 | mountain-from-below, view-out-plain (cave) |
 | join-3-village-path | join | today | day | 4225, -2449 | 1.65 | 342 | 24 | 55 | mountain-from-below (cave) |

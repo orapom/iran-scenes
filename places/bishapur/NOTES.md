@@ -231,7 +231,7 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 | I, Shapur I, investiture | 944, -282 (B) | NE (C) | 9.20 (A) x 5.7 (C, 24 Dec 2026) | 1.0 (D) |
 | II, Shapur I, triumph | 1054, -183 (B) | N (C) | 12.46 x 4.52 (A) | 0.7 (C, b095) |
 | III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A); 7.3 high in the scene with the lowest row down to its feet (C) | 2.4 (C, b101; fits the channel's scar) |
-| IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A) | 1.8 (C, f158, against people) |
+| IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A); 3.55-3.65 high by our measure (C), see "Relief IV" | 1.8 (C, f158, against people) |
 | V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A), 5.0 in the scene | 3.2 (C, f153) |
 | VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), 4.5 in the scene | 6.5 (C, f151) |
 
@@ -350,6 +350,23 @@ Places are metres on the panel unrolled from its hollow: u along the curve from 
 - **Depths (C):** measured in the 3D points: ledges 0.12 m over the sunk ground, figures up to ~0.13 m. The first excavator gives 7 to 8 cm for the relief (report I p. 65, A; found 24 Dec 2026).
 - **Damage (C, w01-w09, t02-t09):** the bed of the water channel, v ~0.8-1.4, took the horses' feet of row 4, the ledge under it and the heads of row 5; two breaks across the middle; a long crack at the right; pockets, lost faces; grey seepage over left and middle, orange where it stays dry, cream and black runs.
 - **The year 270:** the same carving whole, with the fourth ledge and the heads of row 5 put back (their form is D, after the rows above). No source for paint or an inscription was found: none is shown.
+
+<a id="relief-iv"></a>
+## Relief IV (relief-4 pass 1)
+Places are millimetres on the drawn sheet: x from its left edge as one looks at it, y down (8450 x 4800); the carved field in it goes from x ~640-840 to ~7930 (above ~8030), its ledge lies at y ~4420.
+
+- **How it was measured (C):** 21 photos matched onto one another (rel4-*, b068, b108, f149, f155, f165, g1-pl16, 1877), the wall's plane solved with the lens lengths written in ten of them, the ledge taken as level and the sides of the frame as upright. As the carving is up to 20 cm deep and the photos come from many sides, twelve of them were then bent onto a thirteenth, rel4-pan7: 5-44 mm apart in the middle, mostly 12-20. g1-pl16 could not be bent (print dots) and served the eye.
+- **Size:** the published breadth 7.45 m (A) sets the scale. From the ledge to the frame's upper edge we get 3.55-3.65 m, the published height is 3.40 (A): 4-7 % apart, cause not found (the frame's top runs uneven, and the figure may be taken elsewhere). The scene keeps the published 3.40 m: the drawing is laid 5.6 % lower than the photos gave. By the photos, to the top of the ball over the crown 4.0 m; the channel's lower lip 1.55 m over the ledge.
+- **Outline (C, rel4-wide, rel4-f2):** not a rectangle. Over the king the slab's edge slants down to the left from about 4.5 to 3.4 m; over the envoys a rough brow; at the left below a pier stands out more than a metre, its side cut with picks; the lower field's left side leans, its right side is roughly dressed.
+- **Depth (A, first excavator, report I p. 73):** up to 20 cm. Ours: figures 10-22 cm, the king's head 14-18, tassel 28, quiver, sword and arms 23-26 (D, by their shadows: deeper than reported, as they looked too flat otherwise).
+- **Who is who (A, report I pp. 73-75; Livius, relief page IV; Sarfaraz, guide pp. 18-19):** left Bahram II on horseback, bow and three arrows in his left hand, winged crown with the ball of hair over it, diadem ribbons, mantle, beard drawn through a ring, pearls; before him an officer in a cap, hair bunched behind, both hands on a long sword that touches the ground; then three men in front with moustaches, a cloth on the head held by a flat band, long robes; behind them two horses with tufts on their heads, three more men and two dromedaries. The count agrees with the photos (C). Whether they are Arabs is not certain: the excavator writes "perhaps", Livius and Sarfaraz say so because of the dromedaries and headcloths. Embassy (Livius) or submission after a victory (report I, Sarfaraz) is disputed.
+- **On foot, bare?** Sarfaraz (p. 19) sees the envoys barefoot, as a sign of humiliation. On rel4-f4 no toes or shoe edges can be made out; ours are smooth.
+- **Date (A):** Bahram II, 274/276-293. So **in the year 270 nothing is carved here.** The scene shows the uncut rock; its shape is ours (D), after the pier and the slab left standing beside the field. The relief as it was cut can be seen alone in the part viewer (`/parts/?part=bishapur/relief-4-cut`): what the channel took (the king's lap and thigh, the horses' backs, the officer's chest, the envoys' chests: a band of some 0.5 m) is guessed after reliefs I and V (D), noses and faces likewise.
+- **The water channel (A, report I p. 73; C):** it ran in a bed cut 0.4-0.5 m high through the middle of the figures. In 1877 F. C. Andreas and F. Stolze had it taken down to photograph the relief and built again a little farther off; rel4-1877 is one of those pictures, with the bed as rotted then as today. The channel was removed in the 1970s (Livius).
+- **The tassel:** it was broken off in 2011 and put together again; it fell once more and was restored a second time, finished by February 2025 ([Tehran Times, 2 Feb 2025](https://www.tehrantimes.com/news/509331/Emergency-restoration-of-Sasanian-rock-relief-depicting-King), A for the restoration; search results of Persian news name December 2011 and a sledgehammer, not opened by us). rel4-f3 shows it whole in September 2011. Ours is whole with fine cracks.
+- **Other damage (C):** the king's right hand and sword hilt, the horse's muzzle, all the noses, the faces of the back row; holes in the first envoy's robe and the horse's leg; long cracks from (6300, 3620) to (6590, 3900) and (6960, 3720) to (7560, 3710); at the far right a last figure or block only roughed out.
+- **Colours (C):** middle of seven photos in different light, one colour measured for each drawn patch, mixed half and half with one read by eye. White, grey-violet and orange runs from the brow; grey dromedaries with lichen; brown-black bed of the channel; pale lower field.
+- **Standard, banner, inscription:** none seen.
 
 ## Standards on the reliefs
 Only what a photo shows. Forms: carved clearly / worn / only read so by an author.

@@ -11,7 +11,8 @@ export function face(g, o, n) {
   const p = g.attributes.position, d = new Float32Array(p.count), q = g.clone(); for (let i = 0; i < p.count; i++) d[i] = (p.getX(i) - o[0]) * n[0] + (p.getZ(i) - o[2]) * n[1];
   g.setAttribute('aDeep', new BufferAttribute(d, 1)); q.computeVertexNormals(); g.setAttribute('aFace', q.attributes.normal);
 }
-export function light(m, bounce, whole = false) {
+// sun: where the open morning side lies as one looks at the panel, -1 left (S bank), 1 right (N bank)
+export function light(m, bounce, whole = false, sun = -1) {
   const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.userData.bounce = bounce;
   m.onBeforeCompile = (s, r) => {
     was(s, r); s.uniforms.uBounce = bounce;
@@ -23,11 +24,11 @@ export function light(m, bounce, whole = false) {
       diffuseColor *= mix(texture2D(map, vMapUv), textureLod(map, vMapUv, 4.5), steep);`);
     swap('rF = texture2D(uForm, vF);', 'rF = mix(texture2D(uForm, vF), textureLod(uForm, vF, 3.), steep); rF.z = mix(rF.z, max(rF.z, .5), steep);');
     // the morning's key light is far warmer than the days of the photos: the stone's colour is set by their red to green and blue to green
-    swap('vec2 sl = (rF.xy', `diffuseColor.rgb = min(diffuseColor.rgb * vec3(${whole ? '1.0, 1.05, 1.33' : '1.06, 1.18, 1.62'}), vec3(.92, .91, .89)); vec2 sl = (rF.xy`);
+    swap('vec2 sl = (rF.xy', `diffuseColor.rgb = min(diffuseColor.rgb * vec3(${sun > 0 ? '1.08, 1.13, 1.42' : whole ? '1.0, 1.05, 1.33' : '1.06, 1.18, 1.62'}), vec3(.92, .91, .89)); vec2 sl = (rF.xy`);
     swap('normal = normalize(normalize(vOut) - sl.x * normalize(vAcross) - sl.y * normalize(vUp));', 'normal = normalize(mix(normalize(normalize(vOut) - sl.x * normalize(vAcross) - sl.y * normalize(vUp)), gN, steep * .62) + vec3(.22, .22, 0.) * steep * (rC - .5));');
-    swap('reflectedLight.indirectDiffuse *= rO;', `vec3 toL = normalize(vOut * .62 - vAcross * .66 + vUp * .34); float side = clamp(dot(normal, toL), 0., 1.) / .62;
+    swap('reflectedLight.indirectDiffuse *= rO;', `vec3 toL = normalize(vOut * .62 ${sun < 0 ? '-' : '+'} vAcross * .66 + vUp * .34); float side = clamp(dot(normal, toL), 0., 1.) / .62;
       reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * .62; reflectedLight.indirectDiffuse *= mix(.34, 1.16, side) * mix(.14, 1., rO); reflectedLight.directDiffuse *= mix(.5, 1., rO); reflectedLight.directSpecular *= .15; reflectedLight.indirectSpecular *= .25;`);
   };
-  m.customProgramCacheKey = () => key + '-gorge' + (whole ? 'w' : ''); return m;
+  m.customProgramCacheKey = () => key + '-gorge' + (whole ? 'w' : '') + (sun < 0 ? '' : 'n'); return m;
 }
 export const noBounce = () => ({ value: new Color(0, 0, 0) });
