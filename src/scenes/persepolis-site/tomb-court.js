@@ -1,6 +1,6 @@
 // The floors cut before a tomb (part 9): the upper one, level with the portico; the step in the rock down to the lower court, 5.4 m (north) and 4.7 m (south); the stairs beside it. Satellite, photographs.
-// Today: on the northern tomb a flight of rough masonry on the left and the visitors' steel flight on the right; on the southern one of masonry on the right. As built only the masonry flights, whole (that
-// they are ancient is not known: A, low).
+// Today: on the northern tomb a flight of rough masonry on the left, built in 1955 by the Institute that dug here, and the visitors' steel flight on the right; on the southern one of masonry on the right. As built NO stair at either: there was no way
+// up from the lower to the upper floor (Sami, Gozareshha 4, 1960, pp. 218 f., who had the northern one built: M).
 import { Mesh, MathUtils, CylinderGeometry, BoxGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TOMB, PLAT, BUILD, tombGroup, cut } from './tomb-plan.js';
@@ -21,7 +21,7 @@ export function tombCourt(id = 'N', era = 'today') {
   const flight = (s, wd, n, tread) => { const H = -low(Lw + n * tread), rise = H / n, c = (w) => (s < 0 ? E(w)[0] - 0.3 : E(w)[1] + 0.3); for (let i = 0; i < n; i++) { const w0 = Lw - 0.25 + i * tread, y = -(i + 1) * rise + rise, u0 = c(w0), u1 = u0 - s * (wd + 0.3), e = C ? 0 : 0.025 * (r() - 0.5); b.box(Math.min(u0, u1), Math.max(u0, u1), -H - 0.6, y - rise * 0 + e - (i ? 0 : 0.02), w0, w0 + tread + 0.02, { id: r(), fin: C ? 0.15 : 0.8, skip: '-y' + (s < 0 ? ' +s' : ' -s') }); }
     // its outer face: rough stones fitted, courses of their own
     const L = n * tread, face = (w) => -Math.floor((w - Lw + 0.25) / tread) * rise; for (let y = -H - 0.3; y < 0; y += 0.42) for (let w = Lw - 0.25 + ((Math.round((y + H) / 0.42) % 2) * 0.3); w < Lw + L;) { const l = 0.42 + r() * 0.5, top = Math.min(y + 0.415, face(w + l * 0.8) - 0.01); if (top > y + 0.08) { const u = c(w) - s * (wd + 0.3); b.rock(s > 0 ? u - 0.02 : u - 0.2, s > 0 ? u + 0.2 : u + 0.02, y + 0.008, top, w + 0.008, Math.min(w + l, Lw + L) - 0.008, { id: r(), fin: C ? 0.7 : 1.05, amp: C ? 0.02 : 0.05, wear: 0.03, step: 0.3, seed: w + y, skip: '-y ' + (s > 0 ? '+s' : '-s') }); } w += l; } };
-  if (id === 'N') flight(-1, 1.7, 30, 0.33); else flight(1, 2.1, 25, 0.34);
+  if (!C) { if (id === 'N') flight(-1, 1.7, 30, 0.33); else flight(1, 2.1, 25, 0.34); }
   const st = R.stone({ fresh: C, seed: 6.1, look: { kind: 'cut', runs: 0.75, dark: 0.5, joints: 0.16, veins: 0.05, cells: [0.15, 0.22], tone: 0.1 } }), M = (q, n) => { const o = new Mesh(q.build(), st); o.name = n; R.casts(o); R.hook(o); g.add(o); return o; }; const f = M(fl, `tomb-${id}-floors`), k = M(b, `tomb-${id}-step`); site.userData.floor = [f, k];
   // the visitors' steel flight along the right wall of the northern court: treads on a scaffold of tubes, rails both sides (photographs)
   if (id === 'N' && !C) { const n = 30, tr = 0.33, H = -low(Lw + n * tr), rise = H / n, tubes = [], pl = [], tube = (a, c, q = 0.024) => { const L = Math.hypot(...a.map((v, i) => v - c[i])), o = new CylinderGeometry(q, q, L, 6).translate(0, L / 2, 0); o.rotateX(Math.acos((c[1] - a[1]) / L)); o.rotateY(Math.atan2(c[0] - a[0], c[2] - a[2])); tubes.push(o.translate(...a)); }, u1 = (w) => E(w)[1] - 0.12, u0 = (w) => u1(w) - 1.75;

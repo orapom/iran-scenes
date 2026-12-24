@@ -10,7 +10,7 @@ import { HALL } from './hundred-stone.js';
 
 const unseen = new MeshBasicMaterial({ visible: false });
 export function hundredFrames(era = 'today') {
-  const C = era === 'complete', { site, g } = hallGroup('hundred-frames'), atlas = hallAtlas(era), mS = HALL.stone({ fresh: C, seed: 1.7 }), mR = HALL.stone({ fresh: C, seed: 1.7, relief: atlas }), tris = { near: 0, far: 0 };
+  const C = era === 'complete', { site, g } = hallGroup('hundred-frames'), atlas = hallAtlas(era), mS = HALL.stone({ fresh: C, coat: true, seed: 1.7 }), mR = HALL.stone({ fresh: C, seed: 1.7, relief: atlas }), tris = { near: 0, far: 0 };
   // wall by wall, each its own two levels
   const wallOf = (f) => (f.ax === 'u' ? (f.t < 0 ? 'n' : 's') : f.t < 0 ? 'w' : 'e');
   for (const side of ['n', 's', 'w', 'e']) {

@@ -72,7 +72,7 @@ export function tacharaPlatform(era = 'today') {
   return site;
 }
 // red-coated lime plaster, trodden: the shared plaster with its colour turned (the red surface found in the palace's floors)
-function redFloor() { return gateGroundMaterial('plaster', { foot: -50, top: 90, color: 0x96685a, roughness: 0.62 }); }
+function redFloor() { return gateGroundMaterial('plaster', { foot: -50, top: 90, color: 0xa95c47, roughness: 0.62 }); }
 export const meta = {
   id: 'persepolis-site/tachara-platform', name: { fa: 'صفهٔ تچر', en: 'The Tachara\'s platform' }, kind: 'building-part', place: 'persepolis-site', made: 'code',
   size: { w: 28.9, d: 41.7, h: 2.8 }, sources: ['src/scenes/persepolis-site/PLAN.md#part-4-the-tachara'], budget: { tris: 60000 },

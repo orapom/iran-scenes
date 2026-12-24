@@ -18,6 +18,7 @@ import { completeLight, torchU } from './complete-light.js';
 import { APA_FLOOR } from './apadana-plan.js';
 import { hallLight, HALL_LIGHT_GLSL } from './apadana-light.js';
 import { PAINT_GLSL } from './relief-paint.js';
+import { COAT_GLSL } from './stone-coat.js';
 
 export const NLAMP = 16, NROW = 6;
 // [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
@@ -290,6 +291,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           c = mix(c, vec3(0.46, 0.385, 0.285), pit * 0.3 * (0.4 + 0.6 * n3.g));
         #endif
         float coat = 0.0;
+        #ifdef FRESH
+          { float coatK = 0.0; ${COAT_GLSL((q, s) => `NZ(${q}, ${s})`, 'gp', 'aTone * 1.85 * diffuse')} }
+        #endif
         #ifdef PAINT   // as built: the pigments over the stone (relief-paint.js)
           { float up = 0.0;
             #ifdef SCULPT
@@ -329,6 +333,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       // soil splash low down
       #ifndef FRESH
       c = mix(c, c * vec3(0.9, 0.8, 0.68), smoothstep(0.9, 0.0, vWp.y - ${(opts.footY ?? 0).toFixed(2)}) * 0.5);
+      #endif
+      #if defined(FRESH) && !defined(RELIEF) && (defined(CYL) || defined(LAT) || defined(SLABS))
+        { float coatK = 0.0; ${COAT_GLSL((q, s) => `NZ(${q}, ${s})`, 'gp', 'aTone * 1.85 * diffuse')} }   // columns, capitals, the carved fronts' slabs
       #endif
       // small pits
       vec2 pc = floor(gp * 9.0 + bo); float pd = length(fract(gp * 9.0 + bo) - 0.5);

@@ -11,6 +11,7 @@ import { capLook } from './treasury-stone.js';
 import { taPlain } from './tachara-ground.js';
 import { NORTH } from './edge-light.js';
 import { add, cut, dryEarth, floors, footings, put, ring, roof, whole } from './mudworks.js';
+import { pierFace } from './pier-face.js';
 import { BAST, EDGE, NF, STORES, TODAY, northGroup } from './north-fort-plan.js';
 
 const STAIR = BAST.open[2], GALLERY = [88.6, STAIR[1], -3.9, STAIR[2] + 0.02];
@@ -34,9 +35,9 @@ export function northFort(era = 'today') {
   for (const r of STORES.rooms) if (r[3] > 4.6) roof(B, [r[0], r[1], Math.max(4.4, r[2]), r[3]], NF.low - 0.75, NF.low); for (const r of STORES.solid) ring(w, [r[0], r[1], 4.4, r[3]], NF.low, { h: 0.55, p: 0.85 }, 'swe');
   const pl = NORTH.ground('plaster', { foot: NF.y, top: 18 }); put(g, NORTH, w, pl, 'north-fort-whole'); put(g, NORTH, sb, pl, 'north-fort-stair'); put(g, NORTH, B.wood, NORTH.ground('beam', { color: 0xd8cfc6 }), 'north-fort-ceilings');
   // the wall over the rest of the edge, to the north-western corner, each stretch level, 5 m thick
-  const e = new SB(); for (const [[x0, z0], [x1, z1]] of EDGE) { const L = Math.hypot(x1 - x0, z1 - z0), cx = (x1 - x0) / L, cz = (z1 - z0) / L, n = Math.max(1, Math.round(L / 24)), M = (s, y, d) => [x0 + cx * s - cz * d, y, z0 + cz * s + cx * d];
-    for (let i = 0; i < n; i++) { const a = L * i / n - (i ? 0.02 : 0), b = L * (i + 1) / n, p = M((a + b) / 2, 0, 2.5), y = Math.round((topH(p[0], p[2]) + 8.5) * 2) / 2; e.at(M); e.box(a, b, -1.5, y, 0.05, 5, { skip: '-y' }); for (const [d, s] of [[0.05, 1], [5, -1]]) { const A = M(a, 0, d), Z = M(b, 0, d); e.at((q, h, k) => [q, h, k]); merlons(e, A[0], A[2], Z[0], Z[2], y, [-cz * s, cx * s], { p: 1.4, h: 1.1, cope: 0.2, th: 0.5 }); e.at(M); } } }
-  e.at((s, y, d) => [s, y, d]); const q = new Group(); put(site, NORTH, e, pl, 'north-edge-wall'); void q; site.userData.tris = w.tris + e.tris; return site;
+  const e = new SB(), dark = new SB(); for (const [[x0, z0], [x1, z1]] of EDGE) { const L = Math.hypot(x1 - x0, z1 - z0), cx = (x1 - x0) / L, cz = (z1 - z0) / L, n = Math.max(1, Math.round(L / 24)), M = (s, y, d) => [x0 + cx * s - cz * d, y, z0 + cz * s + cx * d];
+    for (let i = 0; i < n; i++) { const a = L * i / n - (i ? 0.02 : 0), b = L * (i + 1) / n, p = M((a + b) / 2, 0, 2.5), y = Math.round((topH(p[0], p[2]) + 8.5) * 2) / 2; { const A = M(a, 0, 0.05), Z = M(b, 0, 0.05); e.at((q, h, k) => [q, h, k]); pierFace(e, dark, [A[0], A[2]], [Z[0], Z[2]], [cz, -cx], { yb: -1.5, yt: y, y: topH(p[0], p[2]) + 0.1, loop: 3.6 }); } e.at(M); e.box(a, b, -1.5, y, 0.05, 5, { skip: '-y -d' }); for (const [d, s] of [[0.05, 1], [5, -1]]) { const A = M(a, 0, d), Z = M(b, 0, d); e.at((q, h, k) => [q, h, k]); merlons(e, A[0], A[2], Z[0], Z[2], y, [-cz * s, cx * s], { p: 1.4, h: 1.1, cope: 0.2, th: 0.5 }); e.at(M); } } }
+  e.at((s, y, d) => [s, y, d]); const q = new Group(); put(site, NORTH, e, pl, 'north-edge-wall'); put(site, NORTH, dark, NORTH.ground('beam', { color: 0x2a221b }), 'north-edge-loopholes', { casts: false, noCollide: true }); void q; site.userData.tris = w.tris + e.tris; return site;
 }
 export const meta = {
   id: 'persepolis-site/north-fort', name: { fa: 'استحکامات شمالی', en: 'The north fortification' }, kind: 'building', place: 'persepolis-site', made: 'code',

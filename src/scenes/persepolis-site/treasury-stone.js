@@ -91,7 +91,7 @@ export const mudCap = () => capLook(ground('mud', {}, 'today'));
 export const painted = (col, era = 'today', rough = 0.55) => { const m = ground('plaster', { foot: -90, top: 190 }, era); tint(m, 'paint' + col.join('_') + rough, `c = vec3(${col.map(f).join(', ')}) * (0.9 + 0.2 * NZ(q0()).r); rough = ${f(rough)};`); const p2 = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { p2(sh, r); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'vec2 q0() { return vWp.xz * 0.7 + vWp.yy * 0.45; }\nvoid main() {'); }; return m; };
 // the walls as built, everywhere: the greenish-grey finish; their tops, flat under the sky, earth like the roofs
 export const ROOF = 0xd8c8ac;
-export const plasterWhole = () => tint(ground('plaster', { foot: yT, top: 60, color: 0xe4e1d0 }), 'whole', 'if (vWn.y > 0.8 && taLoc(vWp).y > 3.6) c *= vec3(0.93, 0.84, 0.76);');
+export const plasterWhole = () => tint(ground('plaster', { foot: yT, top: 60 }), 'whole', 'if (vWn.y > 0.8 && taLoc(vWp).y > 3.6) c = vec3(0.55, 0.44, 0.29) * (0.88 + 0.24 * NZ(vWp.xz * 0.07).r);');
 // the main wing's walls: today ochre mud plaster outside, white inside; as built the greenish-grey finish the report found on every wall, outside and in
 export const wallPaint = (C) => C ? plasterWhole() : tint(ground('mud', {}, 'today'), 'wing', `
       { vec3 tl = taLoc(vWp); bool in1 = tl.x > 134.3 && tl.x < 169.4 && tl.z > 247.9 && tl.z < 330.9 && tl.y < 4.15 || tl.x > 143.6 && tl.x < 159.85 && tl.z > 247.3 && tl.z < 273.6 && tl.y < 7.7; vec4 w1 = NZ(vWp.xz * 0.4 + vWp.yy * 0.31);

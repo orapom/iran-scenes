@@ -4,7 +4,7 @@
 //  - the stone jambs whole to the lintels, crisp courses (the same course heights as today's), a lintel over each of
 //    the three doorways, the west and east crowned outside by the cavetto cornice (torus, three steps of the
 //    cavetto, the top slab) that today survives as one block on the east doorway's north jamb;
-//  - pass 2: the walls' surface (gate-ground.js 'plaster': lime-white outside, red ochre inside, worn arrises from
+//  - pass 2: the walls' surface (gate-ground.js 'plaster': greenish grey outside and inside, worn arrises from
 //    EGB below), a plinth course, a 1.2 % batter on the outer faces, the frieze as glazed bricks round all four faces;
 //  - the mud-brick walls (4.9 m thick, as the footings) to the roof, plastered, on a stone socle; outside, upright
 //    niches 1.6 m apart as the restored footings show them, stopping under a glazed frieze; a parapet of stepped

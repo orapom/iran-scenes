@@ -82,10 +82,15 @@ registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
 | Palace G's small stair, statues of beasts | `hadish-g-stair.js`, `beast-statues.js` | five steps, two bulls; bull, ibex and leopard for the place's entrances |
 | the Treasury's rooms as built | `treasury-stores.js`, `treasury-goods.js`, `treasury-statues.js`, `store-goods.js`, `harem-pegs.js` | each find in its room (NOTES.md, "The Treasury, room by room") |
 | the museum's show walls today | `museum-show.js`, `museum-small-finds.js`, `museum-panels.js` | after the base's round pictures |
+| the fort on the mountain | `mountain-wall.js` (line, today's bank), `mountain-fort.js` (as built) | corridor, towers, pilasters, one stretch with its vaulted inside (explore level `fort`) |
+| the face of undug mud-brick walls | `pier-face.js` | the Treasury's piers, arrow slots, stepped niches |
+| the whitish coat on carved stone | `stone-coat.js` | as built only |
 | the fence on the mountain | `mountain-fence.js` | today only |
 | the sunk court of the southern plain | `south-court.js` | parapet, four stairs, two ibexes and two leopards after the dig of 1934 |
 | the double man-bulls | `manbull-capital.js` | the Tripylon's and the Hundred Columns' portico's capitals |
-| Building A's porticoes, the great hall on the plain | `south-portico.js`, `south-great-hall.js` | columns by plan; walls: `south-houses.js` |
+| Building A's porticoes, the great hall on the plain | `south-portico.js`, `south-great-hall.js`, `south-great-walls.js` | ten columns, lions and man-bulls, walls and stone doorways of the great hall; Building A's walls: `south-houses.js` |
+| the southern quarter: B, D, F, G, the small house; the steps of the ground; H's halls and bath | `south-quarter-plan.js`, `south-levels.js`, `south-great-houses.js`, `lotus-base.js` | plan of 1976 laid over the satellite; walls: `south-houses.js` |
+| the stone-cutters' yard; the shade at statues' feet | `nw-workshop.js`, `contact-shade.js` | as built; both states |
 | the plain as built | `plain-plan.js` (where everything lies), `plain-soil.js`, `plain-ditches.js`, `garden-trees.js`, `plain-houses.js` | gardens, ditches, houses after the surveys of 2003-14; plants and single lines a guess (NOTES.md, "The plain as built") |
 | thorn scrub on slopes and plain | `scrub.js` | today by the satellite's density, as built a guess |
 | soldiers' rooms by torchlight | `room-torches.js`, `north-fort-inside.js` | light, soot, wear; all A |

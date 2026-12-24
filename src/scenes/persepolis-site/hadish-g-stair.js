@@ -15,7 +15,7 @@ export function smallStair(g, b, mud, n) {
   const X0 = -24.55, X1 = -19.4, V = [n + 1.3, n + 4.4, n + 5.7, n + 11.2]; mud.box(X0, X1, yC, fl, V[0], V[3], { skip: '-y' }); mud.box(X1, X1 + 1.2, yC, top, V[0], V[3] + 1.2, { skip: '-y' }); mud.box(X0, X1, yC, top, V[3], V[3] + 1.2, { skip: '-y' });
   mud.box(X0, -23.1, fl, top, V[1], V[2], { skip: '-y' }); mud.box(-21.9, X1, fl, top, V[1], V[2], { skip: '-y' }); mud.box(-23.1, -21.9, fl + 2.1, top, V[1], V[2], {});
   mud.box(X0 + 0.02, X0 + 0.7, fl, fl + 0.45, V[2], V[3], { skip: '-y' });   // a bench along the inner room's wall
-  const m = stone({ fresh: true, seed: 5.2 }); return Promise.all([[u0 - 1.35, 0.42], [u1 + 1.35, 0.55]].map(([u, tone]) => statue('bull', m, { at: [u, yC, NW.foot - 1.6], turn: Math.PI / 2, tone }).then((o) => { casts(o); hook(o); g.add(o); })));
+  const m = stone({ fresh: true, coat: true, seed: 5.2 }); return Promise.all([[u0 - 1.35, 0.42], [u1 + 1.35, 0.55]].map(([u, tone]) => statue('bull', m, { at: [u, yC, NW.foot - 1.6], turn: Math.PI / 2, tone }).then((o) => { casts(o); hook(o); g.add(o); })));
 }
 export function stepsToday(b, n) { for (let i = 0; i < 5; i++) b.rock(NW.u0 + 0.01 * i, NW.u1 - 0.02 * i, yC - 0.2, yC + (i + 1) * R - 0.01, n - (5 - i) * L, n - (4 - i) * L + 0.02, { id: 0.3 + i * 0.1, fin: 0.35, amp: 0.012, wear: 0.03, step: 0.35, seed: i * 2.7 }); }
 export const meta = {

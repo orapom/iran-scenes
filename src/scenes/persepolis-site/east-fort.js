@@ -25,8 +25,9 @@ export function eastFort(era = 'today') {
   whole(w, cells(S, [...slot, cut([FE.in - 0.2, FE.out + 0.2, ...FE.gate], -9, 7.2)], { tol: 0.03 }), 6);
   ring(w, [FE.in, FE.out, z0, z1], FE.wall, { p: 1.4, h: 1.1 }, 'we'); for (const z of [...TOWERS, 344.8]) ring(w, [FE.face, FE.back, z - T_HALF, Math.min(z1, z + T_HALF)], FE.tower, { p: 1.4, h: 1.1 });
   // the houses
-  { const h = FE.house + HOUSE.h, D = (r) => cut(r, FE.street - 0.2, FE.house + 2.1), g = cells(HOUSE.solid.map((r) => add(r, FE.street - 0.5, h)), [...HOUSE.doors.map(D), ...niches('v', 272, 340, 258.4, 1, { p: 4.6, w: 2.3, d: 0.35, y0: FE.street + 0.6, y1: h - 0.8 })], { tol: 0.05 }); whole(w, g, FE.street); for (const r of HOUSE.roofed) roof(B, r, h - 0.7, h); ring(w, [258.4, 265.9, 271.2, 340.5], h, { h: 0.6, p: 0.9 }); }
-  put(site, FORT, w, FORT.ground('plaster', { foot: FE.house, top: 14 }), 'east-fort-whole'); put(site, FORT, B.wood, FORT.ground('beam', { color: 0xd8cfc6 }), 'east-fort-ceilings'); site.userData.tris = w.tris; return site;
+  const hw = new SB();   // in white plaster: found on the garrison's walls, standing up to 1.5 m (Sami 1960, pp. 224 f.: M)
+  { const h = FE.house + HOUSE.h, D = (r) => cut(r, FE.street - 0.2, FE.house + 2.1), g = cells(HOUSE.solid.map((r) => add(r, FE.street - 0.5, h)), [...HOUSE.doors.map(D), ...niches('v', 272, 340, 258.4, 1, { p: 4.6, w: 2.3, d: 0.35, y0: FE.street + 0.6, y1: h - 0.8 })], { tol: 0.05 }); whole(hw, g, FE.street); for (const r of HOUSE.roofed) roof(B, r, h - 0.7, h); ring(hw, [258.4, 265.9, 271.2, 340.5], h, { h: 0.6, p: 0.9 }); }
+  put(site, FORT, w, FORT.ground('plaster', { foot: FE.house, top: 14 }), 'east-fort-whole'); put(site, FORT, hw, FORT.ground('plaster', { foot: FE.house, top: 14, coat: 'white' }), 'east-fort-houses-whole'); put(site, FORT, B.wood, FORT.ground('beam', { color: 0xd8cfc6 }), 'east-fort-ceilings'); site.userData.tris = w.tris; return site;
 }
 export const meta = {
   id: 'persepolis-site/east-fort', name: { fa: 'استحکامات شرقی و خانه‌های پادگان', en: 'The eastern fortification and the garrison\'s houses' }, kind: 'building', place: 'persepolis-site', made: 'code',

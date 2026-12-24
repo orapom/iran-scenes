@@ -16,7 +16,7 @@ export function treasuryRelief(era = 'today') {
   rp.add('aud', { O: [X, y0 + 0.1, E.z + w / 2], T: [0, 0, -1], N: [-1, 0, 0], step: 0.04, id: 0.71 });
   b.box(X + 0.006, X + 0.34, y0 - 0.25, y0 + 0.1 + h, E.z - w / 2 - 0.03, E.z + w / 2 + 0.03, { id: 0.71, fin: { all: C ? 0.1 : 0.8 }, skip: '-y' }); b.box(X - 0.03, X + 0.05, y0 - 0.25, y0 + 0.1, E.z - w / 2 - 0.03, E.z + w / 2 + 0.03, { id: 0.5, fin: C ? 0.1 : 0.6, skip: '-y' });
   if (C) { const Z = S.z - 0.04; rp.add('aud', { O: [S.x + w / 2, y0 + 0.1, Z], T: [-1, 0, 0], N: [0, 0, -1], step: 0.04, id: 0.45 }); b.box(S.x - w / 2 - 0.03, S.x + w / 2 + 0.03, y0 - 0.25, y0 + 0.1 + h, Z + 0.006, Z + 0.3, { id: 0.45, skip: '-y' }); }
-  const mR = new Mesh(rp.build(), stone({ fresh: C, seed: 4.8, relief: atlas, tint: [0.96, 0.95, 0.92] })), mS = new Mesh(b.build(), stone({ fresh: C, seed: 4.8, tint: [0.96, 0.95, 0.92] })); mR.name = 'treasury-audience'; casts(mS); g.add(mR, mS);
+  const mR = new Mesh(rp.build(), stone({ fresh: C, seed: 4.8, relief: atlas, tint: [0.96, 0.95, 0.92] })), mS = new Mesh(b.build(), stone({ fresh: C, coat: true, seed: 4.8, tint: [0.96, 0.95, 0.92] })); mR.name = 'treasury-audience'; casts(mS); g.add(mR, mS);
   const start = (r, s, cam) => { if (nearTo(cam, E.x, E.z, 60)) atlas.start(); }; hook(mR, start); hook(mS, start);
   if (!C) {
     // the housing: a back wall and two cheeks of straw-tempered mud, posts and purlins, corrugated sheets falling to the back

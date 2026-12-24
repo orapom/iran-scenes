@@ -21,7 +21,7 @@ export function columnGeo({ h = 99, whole = true, seed = 1, fine = true } = {}) 
   return b.build();
 }
 export function hadishColumns(era = 'today') {
-  const C = era === 'complete', { site, g } = hadishGroup('hadish-columns'), mat = C ? columnPaint(stone({ fresh: C, seed: 4.1 }), { cx: HD.cx, cz: HD.cz, y: yF, centre: '', bands: [{ y0: COL.foot - 0.12, y1: COL.foot, a: RED, k: 0.6 }, { y0: COL.foot, y1: HD.beam + 0.3, a: BLUE, k: 0.36 }], tag: 'hd' }) : stone({ fresh: C, seed: 4.1 }), o = new Object3D();
+  const C = era === 'complete', { site, g } = hadishGroup('hadish-columns'), mat = C ? columnPaint(stone({ fresh: C, coat: true, seed: 4.1 }), { cx: HD.cx, cz: HD.cz, y: yF, centre: '', bands: [{ y0: COL.foot - 0.12, y1: COL.foot, a: RED, k: 0.6 }, { y0: COL.foot, y1: HD.beam + 0.3, a: BLUE, k: 0.36 }], tag: 'hd' }) : stone({ fresh: C, coat: true, seed: 4.1 }), o = new Object3D();
   if (!C) {   // the plan of the remains: room 9's four, room 10's two, the portico's one
     const L = [[18.98, -1.9, 0.5], [22.74, -1.9, 0.44], [18.98, 1.9, 0.3], [22.74, 1.9, 0.36], [-18.98, -1.9, 0.3], [-22.74, -1.9, 0.24], [5.68, -19.72, 0.4]], gs = [];
     L.forEach(([u, v, h], i) => { const m = new Mesh(columnGeo({ h, whole: false, seed: i * 2.3 + 1 }), mat); m.position.set(u, yF - 0.05, v); m.rotation.y = i * 1.7; gs.push(m); casts(m); g.add(m); }); hook(gs[0]); return site;

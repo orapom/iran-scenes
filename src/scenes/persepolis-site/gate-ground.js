@@ -17,7 +17,7 @@ const HEAD = `uniform sampler2D nTex; varying vec3 vWp; varying vec3 vOp; varyin
 // mode: 'gravel' | 'mud' | 'deck' | 'steel'
 export function gateGroundMaterial(mode, params = {}) {
   const { foot, y0, h, ...mp } = params;   // shader-only settings, not material parameters
-  const { edges, top, upright, fade = null, ...mp2 } = mp;   // shader-only too
+  const { edges, top, upright, fade = null, coat = mp.color === undefined ? 'grey' : 'white', ...mp2 } = mp;   // shader-only too; coat: a wall's finish where no colour is given (below)
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...mp2 });
   const SURF = mode === 'plaster' || mode === 'glaze';
   m.onBeforeCompile = (sh) => {
@@ -65,9 +65,9 @@ export function gateGroundMaterial(mode, params = {}) {
           rough = 0.85; }` : ''}
       ${mode === 'steel' ? `c = vec3(0.32, 0.33, 0.34); rough = 0.5;` : ''}
       ${mode === 'plaster' ? `
-        // the complete state's walls (pass 2): mud brick under a mud plaster finished with a lime-white coat outside,
-        // red ochre over the white inside the hall (Persepolis wall plaster: white, then red; PLAN.md), laid by hand:
-        // the trowel's waviness over metres and its sweeps close up, the white coat thinner in patches where the buff
+        // the complete state's walls: mud brick under a mud plaster of 2 to 5 cm, finished with a thin coat of greenish-grey clay, outside and inside: found on almost every wall the excavators cleared
+        // (NOTES.md, "White, grey or green"); 'white' where white is attested (the garrison, the mountain fort) and under a caller's own colour. Laid by hand:
+        // the trowel's waviness over metres and its sweeps close up, the coat thinner in patches where the buff
         // mud plaster shows, faint runs under the parapet, mud splashed up the foot, the arrises softened and worn
         { vec3 N0 = normalize(vWn); bool flatF = abs(N0.y) > 0.6;
           vec3 Tf = flatF ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-N0.z, 0.0, N0.x));
@@ -75,13 +75,13 @@ export function gateGroundMaterial(mode, params = {}) {
           vec3 tt = (gToT * vec4(vWp, 1.0)).xyz;
           float inner = step(26.45, tt.x) * step(tt.x, 51.3) * step(abs(tt.z), 12.43) * step(tt.y, 16.95);
           vec4 a = NZ(q * 0.035), a2 = NZ(q * 0.011 + 0.21), b = NZ(q * vec2(0.55, 0.3) + 0.4), d = NZ(q * 1.7), e = NZ(q * vec2(0.8, 0.05) + 0.63), w = NZ(q * 0.42 + 0.11);
-          c = mix(vec3(0.80, 0.765, 0.70), vec3(0.55, 0.25, 0.17), inner);
+          c = ${coat === 'grey' ? 'mix(vec3(0.605, 0.608, 0.51), vec3(0.57, 0.575, 0.485), inner)' : 'vec3(0.80, 0.765, 0.70)'};
           // (surface detail finer than a pixel fades: no shimmer far off)
           float mid = 1.0 - smoothstep(0.02, 0.09, fw), fine = 1.0 - smoothstep(0.004, 0.018, fw); mat2 R2 = mat2(0.8, 0.6, -0.6, 0.8);
           vec4 g1 = NZ(R2 * q * 0.23 + 0.17), g2 = NZ(R2 * q * 0.87 + 0.5), g3 = NZ(q * 5.3 + 0.3);
           c *= (0.93 + 0.11 * a.r) * (0.955 + 0.08 * a2.g) * (0.965 + 0.07 * b.g) * (0.985 + 0.03 * d.r * nearK) * (1.0 + (g2.r - 0.5) * 0.07 * mid + (g3.g - 0.5) * 0.09 * fine);
           float thin = smoothstep(0.56, 0.8, a.b * 0.6 + g1.r * 0.4) * (1.0 - inner);
-          c = mix(c, vec3(0.74, 0.67, 0.56), thin * 0.28);
+          c = mix(c, ${coat === 'grey' ? 'vec3(0.60, 0.54, 0.43), thin * 0.4' : 'vec3(0.74, 0.67, 0.56), thin * 0.28'});
           // straw and grit in the coat; hairline cracks where it dried too fast
           c *= 1.0 - 0.055 * smoothstep(0.62, 0.8, NZ(R2 * q * vec2(3.1, 9.7) + 0.61).b) * fine;
           float crk = (1.0 - smoothstep(0.0, 0.009 + fw * 0.6, abs(a.g - 0.5 + (g1.g - 0.5) * 0.10 + (g2.b - 0.5) * 0.012) * 0.8)) * smoothstep(0.52, 0.68, a2.b * 0.5 + b.b * 0.5) * (1.0 - smoothstep(0.008, 0.03, fw)); c *= 1.0 - 0.16 * crk;
@@ -98,8 +98,11 @@ export function gateGroundMaterial(mode, params = {}) {
             // the foot: mud splashed up, damp risen to a wavering line with salts drying out along it, the coat rubbed and lost lowest down
             float up = vWp.y - pFoot, hi = 0.45 + 0.75 * w.g + 0.35 * (g1.r - 0.5), damp = 1.0 - smoothstep(hi * 0.55, hi, up), on = step(-0.5, up);
             c = mix(c, vec3(0.555, 0.465, 0.365), damp * (0.27 + 0.16 * b.b) * (1.0 - inner * 0.6) * on);
-            c = mix(c, vec3(0.86, 0.835, 0.78), (1.0 - smoothstep(0.0, 0.09, abs(up - hi * 0.98))) * smoothstep(0.45, 0.65, g2.a) * 0.25 * on);
+            c = mix(c, ${coat === 'grey' ? 'vec3(0.70, 0.695, 0.61)' : 'vec3(0.86, 0.835, 0.78)'}, (1.0 - smoothstep(0.0, 0.09, abs(up - hi * 0.98))) * smoothstep(0.45, 0.65, g2.a) * 0.25 * on);
             float lost = smoothstep(0.6, 0.68, g2.g * 0.55 + g1.r * 0.45 + 0.16 * (1.0 - smoothstep(0.0, 0.35, up))) * (1.0 - smoothstep(0.1, 0.55, up)) * on; c = mix(c, vec3(0.53, 0.42, 0.31) * (0.85 + 0.3 * g3.r), lost * 0.4);
+          } else if (N0.y > 0.6 && vWp.y > pFoot + 2.4 && vWp.y > pTop - 7.5 && pTop < 60.0) {
+            // the tops of walls and roofs: the earth of the roof, not the walls' coat (the report: beams, mats, mud)
+            c = vec3(0.56, 0.47, 0.335) * (0.9 + 0.12 * a.r + 0.1 * (g1.r - 0.5)) * (1.0 + (g3.g - 0.5) * 0.1 * fine);
           } else {
             // floors: swept and trodden, polished in the ways, dust and darker damp in the hollows, crazed like any clay floor
             float way = smoothstep(0.4, 0.62, g1.a * 0.4 + a.r * 0.6); c *= 0.93 + 0.1 * way; c = mix(c, c * vec3(0.8, 0.77, 0.73), smoothstep(0.35, 0.85, g1.b * 0.5 + b.r * 0.25 + a.g * 0.25) * 0.4);
@@ -161,7 +164,7 @@ export function gateGroundMaterial(mode, params = {}) {
     if (COMPLETE_ONLY.includes(mode)) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill: mode === 'plaster' ? 0.05 : 0 }); }
   };
   if (params.edges) m.defines = { HAS_EDGE: 1 }; if (mode === 'beam') m.defines = { ...(m.defines || {}), UPR: 1 };
-  m.customProgramCacheKey = () => 'gate-ground-' + mode + (params.y0 != null ? '-' + params.y0 : '') + (params.edges ? '-e' : '') + (upright ? '-up' : '') + (fade ? '-fade' + fade.join('_') : '');
+  m.customProgramCacheKey = () => 'gate-ground-' + mode + (SURF ? coat : '') + (params.y0 != null ? '-' + params.y0 : '') + (params.edges ? '-e' : '') + (upright ? '-up' : '') + (fade ? '-fade' + fade.join('_') : '');
   return m;
 }
 

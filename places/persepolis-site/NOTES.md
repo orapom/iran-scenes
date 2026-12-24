@@ -154,7 +154,7 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 | Terrace parapet | stepped four-tier merlons on every built edge (not against the mountain), ≈ 0.95 m pitch | T (fallen merlons at the wall foot, restored ones by the stair), A (spacing) |
 | Gate walls | mud brick to the roof at 17.8 m; outside 1.6 m bays, every other a 0.45 m niche, from the plinth to 15.4 m; no windows | T (footings, niches, plan), A (height) |
 | Gate roof | beams in the double bulls' saddles, joists, planks at 16.9 m, earth to 17.8 m; parapet 0.95 m with 1.35 m merlons | M (column height 16.66 m), A |
-| Plaster | lime-white outside, red ochre over white inside the hall | T/A, low: museum analyses of painted Persepolis plaster, find-spots unknown |
+| Plaster | greenish grey outside and inside since 24 Dec 2026 (before: lime-white outside, red inside, after museum pieces that turned out to be pieces of floor) | A for the gate: "White, grey or green" |
 | Batter | outer faces lean in 1.2 % (0.21 m over 17.8 m) | A, low |
 | Socle | stone socle 0.62 m, 8 cm proud; plaster thickened 5 cm to 1.3 m | T, A |
 | South doorway | lintel at 8.2 m | A, low (height not preserved) |
@@ -535,7 +535,7 @@ Columns: **Then** = built by, page. **Later** = changed or reused. **T / C** = s
 | Unfinished tomb | `tomb-unfinished`; `tomb-quarry` | Darius III, p. 43; s. p. 107 | - | yes / unfinished | same in both |
 | Hall on the southern plain | `south-3`; `south-houses-hall` | Darius I or early Xerxes by its red floors, p. 55, fig. 14 | footings restored | yes / yes | sixteen columns and three porticoes since 23 Dec (we had twelve and none); its court with the stepped parapets: `south-court.js` since 24 Dec |
 | Other buildings there | `south-1` `south-2` `south-4`; `south-houses-stores` `south-houses-house` `south-houses-pavilion` | dug later; no report read: **date unknown**. Kept because the report gives the area to Darius and Xerxes (p. 55) | footings restored | yes / yes | named so on the map |
-| Buildings under earth there | `south-5` `south-6` | unknown | not dug | no / no | unknown |
+| Buildings B, D, G | `south-b` `south-d` `south-g` | Xerxes (Tajvidi, O) | dug 1968-73, under earth again | no / yes since 24 Dec | until then on the map as "buried, not dug, unknown" (`south-5`, `south-6`: they were B and G) |
 | Plain west of the terrace | `plaza` `avenue` `forecourt-n` `forecourt-s` `west-road` `photo-spot`; `ground` `town` `trees` `people` | unknown; low mounds, p. 55 | all modern | yes / soil, scrub, fields as a guess ("The plain as built") | the emptiness is not knowledge: a label says so |
 | Visitors' and other buildings of today | `visitor-*` `ticket-office` `hotel` `hotel-garden` `show-stand` `west-pavilion` `office-*` `car-shed` `south-yard` `south-old-wall` `south-garden` `south-pool` `south-grove` `south-gateway`; `west-today` `south-today` | - | modern | yes / no | modern |
 | Tent city and its woods | `tent-*` `honour-tent` `dining-tent` `pine-wood-*`; `west-tent-city` `west-woods` | - | woods from 1961, tents 1971 | yes / no | modern |
@@ -583,7 +583,7 @@ Rewritten on 24 Dec 2026 after the surveys and trenches of 2003-2014 (SOURCES.md
 | Trees (`garden-trees.js`) | orchards are named by the tablets of the district (not read by us) | - | **all kinds and places a guess**: fruit trees, bare because the scene opens in January, low evergreens, cypresses (conifers are carved on the Apadana's stairs) |
 | Soil in the south-east | today's yard there is modern fill; the drains' mouth lies 7 m under it | M (outlet 2006) | the ground as built lies lower west of tx 214; east of that still as today: open |
 
-Not built: a stepped stone wall about 100 m west of the terrace and the footings 62 m before the stair (seen, but no plan open to us: docs/CLOSED-SOURCES.md); streets (none is known).
+Not built: (the stepped stone wall about 100 m west of the terrace is built since 24 Dec 2026, "More from the library") the footings 62 m before the stair (seen, but no plan open to us: docs/CLOSED-SOURCES.md); streets (none is known).
 Beyond the gardens small fields and dry grass as before (a guess, A).
 
 **The sun of the opening view**: the picture looks to bearing 52 degrees; the scene's own light stands at bearing 220, 32 degrees up, that is about 14:30 on a winter's day, behind the viewer's right shoulder. This light was right for the walls; what was wrong was the drawn sun: the shared sky turns a sun behind the viewer round into the picture. The scene now asks for its true place (`exact: 'sun'`). The light keeps its one direction at every hour (all palaces' shadow pictures hang on it): open.
@@ -675,7 +675,7 @@ Read on 23 and 24 Dec 2026 (SOURCES.md, "Official sources"). M: measured, dug or
 | Building A (`stores`; `south-portico.js`) | dug 1968-73, planned again 2018; porticoes of 2 x 14 and 2 x 8 columns; bases of black limestone 79 x 79 x 16 and 62 x 62 x 13 cm, cushion 6 cm; corridor right through; 30 rooms in seven suites in the east, 13 in the west; engaged half-columns on the eastern street, 20 cm deep, 1 m along the curve | M: newsletter 19, pp. 4-9; state report 2023, pp. 40 f. | shafts of wood (the diggers' opinion), all heights, which foundations still carry a base today. **The published plan's bar makes the building 8 % smaller than the satellite;** the satellite is followed |
 | Walls of A, H and C | green plaster inside and outside, about 2 cm of mud with reed fluff; today not mended since 1973, rounded, with weeds | M: state report 2023, pp. 40, 45 | the shade of green |
 | Dates | A early Darius I, the porticoes later in his reign; bases with Xerxes' name in F and H; C dug 1934 | O; M | which of our four is which letter: matched by place and size |
-| Great hall (`pavilion`; `south-great-hall.js`) | bell bases 1.00 m high, 1.95 m across; sixteen columns in four groups, 6.22 m apart, the groups 16.0 m; one whole fluted column with a two-beast capital until about 1805 | M: Blundell 1892, pp. 548-550; Flandin and Coste pl. 168; Ker Porter p. 680 | laid over the satellite: hall, southern and western pairs fall on its slabs within 0.4 m, fragments lie where the northern ones stood. That the second row of each porch stood before the first; the height, 13.4 m, by the proportions of the Hadish's columns |
+| Great hall (`pavilion`) | read as sixteen columns after Blundell 1892 until 24 Dec 2026 | superseded | see "From the library", building E |
 
 ## The drains
 Read on 24 Dec 2026: the base's own survey (Univ. of Tehran journal 25/3, 2020, pp. 37-49, plan p. 41), the paper on the outlet (2006, pp. 65-72), the 1939 report p. 15, the newsletters 6, 10, 13 and 15. The survey's plan was laid on this model by four halls: the greatest difference 1.6 m; its main lines agree with the 1953 plan (fig. 21) within 1.5 m.
@@ -750,3 +750,114 @@ The base's own round pictures of the museum (`tour-ground/Persepolis-Museum-*`, 
 | Tripylon's northern bench | there already (`tripylon-platform.js`) | - |
 
 Known, not built: the lion capital from the court south of the Tripylon (ISAC P 29534: photographed in a studio; where it is today is not said, whose column it was neither); the covered trench behind the Tripylon's northern stair; the scaffold over one of its doorways and the temporary stair at the Apadana's north (whether they stand today is not known); the new stone in course 5 of the Hundred Columns' north-western doorway; the unfinished capital on the southern slope (place not told); the paved ways beside the avenue; the single stone steps to the southern tomb; roof-water pipes; the bluish-grey plaster of part of the eastern garrison; the lamps for the evening show, Thursdays only.
+
+## From the library
+Read 24 Dec 2026 in the books of LIBRARY.md. **M** measured, dug or seen by the author; **T** told or drawn, not measured; **P** a parallel; **O** an author's opinion; **A** ours. Sami = *Gozareshha* 4 (1960); Tajvidi = 1976; page numbers are the printed ones.
+
+### Building E, the great hall on the plain
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| Columns | TEN: four in a hall of 18 x 18 m, two in each of the porticoes north, south and west; none in the east | M: Sami p. 226; Tajvidi pp. 64-66, plan fig. 22 | places on the satellite's slabs (6.2 m apart; the pairs 19.2 m from the hall's centre). The plan, scaled by its 18 m hall, gives 18.5 to 18.9 m; Coste (1840) has 15.5 m clear between hall row and pair where the satellite shows 16.2 |
+| The older reading | sixteen columns in four groups | Blundell 1892, pp. 548-550 | given up: two diggers against one traveller, and the satellite shows no second row |
+| Bases | "a pattern of their own", unlike any on the terrace: bell 1.00 m high on a ring of 0.10 m, 1.95 m across the foot, 1.22 m the seat; long leaves hollowed to a V, points 0.18 m deep over the shoulder, nested Vs between | M: Sami p. 226; Flandin and Coste, pl. 168 | 28 leaves: counted off the plate's half plans (12.9 degrees each); the ring over the bell |
+| Capitals | double lions (a broken one lay there: breast, jaw, tongue); in the southern portico a human head on a beast's body like the Tripylon's | M: Sami p. 226 | lions without horns, their modelling; which way they look (across the beam) |
+| Doorways | stone, 4.20 m wide; slabs of 4.20 x 3.30 to 3.50 m in place in 1840 | M: Sami p. 226; Coste pl. 168 | frame and cornice after the Hadish's, a fifth larger, 5.7 m clear |
+| Rooms | four square corner rooms open to the porticoes; a long room closes the east, reached from the corner rooms and by a narrow door from the hall; two narrow rooms in the south, the south-western entered only from outside (way to the roof: O) | M: Tajvidi pp. 64-66, fig. 22 | walls after the satellite (they agree room for room) |
+| Height | "about, or near, the height of the Apadana" | O: Tajvidi p. 65 | 13.4 m to the beams by the Hadish's proportions, one roof at 15.8 m over all; both a guess |
+| Date | the oldest palace of all | O: Sami p. 226 | said on the map |
+| Walls' colour | the palaces' greenish grey; no find of its own is told | A | ours |
+| Today | walls set up again by the Institute to about 40 cm | M: Sami p. 226 | unchanged |
+
+### The tombs on the mountain
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| Stair, northern tomb | there was no way up from the lower to the upper floor; the stair of big stones was built by the Institute in 1955 | M, by its builder: Sami p. 218; lecture p. 19 | taken out of the state as built on 24 Dec 2026, stays today |
+| Stair, southern tomb | the floor lies 4 m over the buildings below, no way up either | M: Sami p. 219 | the same |
+| Whose tomb | north Artaxerxes III, south Artaxerxes II (survey of 1970; Nagel 2023 with a "?") | O | |
+| | north Artaxerxes II, south Artaxerxes III | O: Sami pp. 217-220 | both stand on the map; nothing proves either |
+
+### White, grey or green
+The pages were read again on 24 Dec 2026 before anything was changed. "Report" = the 1953 report (OIP 68); "2017" = *From Palace to Town*, vol. 1.
+
+**Mud-brick walls**
+
+| Surface | Finish | Grade, from |
+|---|---|---|
+| Treasury, inside and outside | thin greenish-grey clay coat over 2 to 5 cm of mud plaster, renewed until 1 cm thick; "covers the outer face of this inclosure as well as all the inner divisions" | M: OIC 21 (1939), pp. 17-20; Report p. 159, analysis p. 287, colour fig. 68 B and p. xxix |
+| Harem, inside | the same coat, 5 mm, "such as we found on all normal walls of the Treasury" | M: Report p. 256 |
+| Harem, outside | the same coat on the southern face of what was an EXTERIOR wall | M: Report p. 260 |
+| Apadana | the same coat on the walls and floors | M: Report p. 72 |
+| Eastern fortification | "greenish-gray wash" on the tower's western face; plaster on all the wall's outer faces | M: Report pp. 209, 211 |
+| Southern quarter, both faces | green | M: state report of 2023, p. 40 |
+| Gate, Tachara, Hadish, Tripylon, Hundred Columns, palaces D and G, southern, northern and stair fortification | the same greenish grey | A: no find of their own; every wall that was dug has it |
+| White outside, red inside, as we had it | **nowhere attested on a wall.** The two painted museum pieces are floor pieces | analysis of 2016 (Heritage Science 4) |
+| Garrison east of the Treasury | WHITE plaster, walls standing up to 1.5 m | M: Sami 1960, pp. 224 f. |
+| Mountain fort | WHITE with ornament in red ochre | M: Tajvidi 1976, pp. 189-192 |
+| Open Court 17 of the Treasury | coarse white floor | M: OIC 21, pp. 17-20; Court 29 by analogy |
+| Floor of the Hundred Columns | white plaster suggested by small patches | M: Report p. 132 |
+
+The shade: fig. 68 B "approximates" the wall. Read off the plate and corrected by its paper it is about sRGB 183/184/162; ours is a step lighter, for a plate on yellowed paper darkens (ours). The quarter's walls a little greener, as their report says "green".
+The coat's unevenness, runs and stains: ours. Roof tops are earth, not coat.
+
+**The wall's face.** Piers 2.86 m wide every 5.50 to 5.55 m, a blind slot like an arrow in each (10 to 16 cm wide, 1.30 to 1.50 m high), recesses 35 cm deep and "less than 5 meters high", a niche of three steps in each: M for the Treasury (Report pp. 158 f., fig. 69 A). The report takes it as the
+clue to "the facades of other Persepolitan structures". So it now stands on the southern wall, the wall round the Great Stairway and the northern edge's western stretch (T by the report's word; `pier-face.js`). The dug stretches, the northern bastion and the eastern tower, have plain faces and keep them. The upper row of arrow slots is ours.
+
+**Carved stone.** A thin whitish coat on the dark stone, laid by hand (`stone-coat.js`):
+
+| Where it was measured | What | Grade, from |
+|---|---|---|
+| Treasury audience relief; Tachara (jambs of the northern, western doorways, western stair) | gypsum | M: 2017, pp. 105-107, table 9 |
+| Apadana's stairs | gypsum, certain or probable | M: the same |
+| Harem's main wing (museum entrance), Gate's eastern porch, capital of the Unfinished Gate | bone white (fluorapatite) with lime, in places barium sulphate | M: 2017, pp. 105-107; first study pp. 50-70 |
+| "on several monuments": gypsum under Darius, bone white from Xerxes on | | M in general: Matin 2023, p. 13; Nagel 2023, p. 176 n. 15 |
+| Hadish, Tripylon, Hundred Columns, great hall on the plain | the same coat | A |
+| Terrace wall, stair blocks, paving, sills | none | nothing tells of it |
+
+How dense it was, and the brush marks: ours. Whether it was meant to be seen or was only a ground for paint: open (O both ways).
+
+### The fort on Kuh-e Rahmat
+Tajvidi 1976, pp. 188-213; measures off his plan fig. 136 are ours (10 %, scale from the 1.40 m door and the survey line).
+
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| Line | about 45 knolls from the terrace's north-eastern corner up, along the crest, down in the south; nine dug | M as a sketch: fig. 135, p. 188 | drawn after the satellite, where the melted wall shows as a pale band 30 to 45 m wide (T, 5 m), with the sketch's course; about 1 040 m, before 420 m. The dug trenches show at (614, 288) |
+| Corridor | runs in the middle, 1.40 m at its door, then over a metre wider; bends with the ridge; floor slopes with the hill | M: pp. 189, 192 | 2.2 m wide |
+| Section | walls about 2.5 to 3 m on both sides, 7 to 8 m in all | ours off fig. 136 | 7.6 m |
+| Outer face | pilasters and recesses "like teeth", 2.3 m wide and apart, 0.6 to 1 m deep; slits in the recesses, seats of masonry between pilasters | M: pp. 189, 191; sizes ours off the plan | 0.8 m deep |
+| Slits | filled with stones in antiquity, left as shallow niches, some painted ochre red inside | M: pp. 189, 191; that it was under Xerxes: O | all shown filled and red, like arrows (the inner ones are described so) |
+| Outside | "plastered with white gypsum, with ornament in ochre colour, so that it would tell of its greatness from afar" | M: p. 191 | WHICH ornament is not told: a band under the merlons is ours |
+| Rooms | long vaulted rooms side by side in towers on the outer side; green clay walls; flat roof over the vaults | M: pp. 189-192, 200-204; flat top O | towers 13.5 m broad every 28 m after the dug three; one dug stretch is hollow (after rooms 7 and 8) |
+| Vaults | barrel vaults of mud brick, flattened arches over doors, one pointed arch between rooms 7 and 8 | M: pp. 200-204, figs 158-164 | round barrels; the pointed arch and the stepped vault not built |
+| Height | the eastern walls higher than the western; nothing else told | M; - | 6.2 m, towers about 9 m |
+
+### The southern quarter
+Tajvidi 1976, plan fig. 22 (p. 64), walls fig. 25 (p. 68). The printed plan was laid over the satellite by the four buildings standing on both (A, C, E, H): they fit within 1 to 2 m, its southern half moved 5 m north. H fits room for room.
+
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| B | two houses in one wall: 28 rooms round a court with six piers and a second court, halls of six, six, four and four columns; 8 rooms round a hall with ONE column | M: p. 64, fig. 22 | walls to 0.5 m off the plan (5 px a metre); half of the doors guessed; vaulted porticoes (his opinion) built flat |
+| D | seven parts round a court or hall of over 10 m without a column; half-columns inside the northern wall and outside the southern | M: fig. 22 | built as an open court |
+| G | four houses like H's, one lost | M: fig. 22 | three built, the lost one left empty |
+| H | six houses a to f, 48 x 58 m, between lanes; northern street 8 m wide, eastern lane over 2.5 m | M: pp. 141-144 | walls after the satellite; since 24 Dec its courts are open and its halls roofed (four were the wrong way round) |
+| Halls e 4 and f 4 | four columns, porticoes of two; bell bases with hanging leaves, in f 4 a chain of lotus flowers and buds; eight niches stepped back three times; a low square hearth in the middle | M: pp. 161-172, figs 116-119 | base 72 cm across and 45 cm high off the staff in fig. 117; 26 leaves; niche sizes |
+| Bath f 6 | 2.25 x 1.75 m, two parts with a step, baked brick, a bench, a brick of 55 cm with a hole of 18 cm | M: pp. 173-177 | its place in the western rooms of house f; direction |
+| F | hall of twelve columns; Xerxes' inscription calls it a "tachara" | M: fig. 22; find-spot Sami | closing walls east and west |
+| Three steps down | wall 1 from east to west, face to the south, 1.40 m thick, over 2 m high in the west; wall 2 from north to south just east of D; wall 3 toothed, west of B | M: pp. 72-82, fig. 25 | the ground stands 0.8 and 1.7 m over the lowest part (`south-levels.js`); their lines to 3 m; the pool's 4 m deeper ground not built |
+| Lanes vaulted | "very probably" | O: p. 144 | not built |
+| Date | Xerxes, one plan, work until Darius III | O: pp. 77, 170, 185 f. | A is early Darius I after the dig of 2018: both on the map |
+
+### More from the library
+| Thing | Fact | Grade, from | Ours |
+|---|---|---|---|
+| Rooms north of the Army Road (`road-rooms-n`) | five rooms of 11.60 x 4.60 m and one of 6.60 x 4.60 m, raw brick; lodgings of the stone-cutters (O) | M: Sami 1960, pp. 214-216 | they are the row on the satellite, already built; the map says so now |
+| Stone-cutters' yard (`nw-workshop.js`) | behind them two unfinished griffin capitals, the first 1.20 m from the wall and 9 m from the avenue, the second 13 m from it; 3.20 m from head to head, 1.70 m high; between them a seated dog, 1.05 m; mortars, dishes; never used | M: pp. 230-233, 244-248 | which way they lay; blocks, drums, chips, the shade of mats. The unfinished small woman and the jars let into the rooms' floors are not built |
+| Benches of building A | round the inner three sides of both porticoes, mud brick with green plaster | M: Tajvidi p. 94 | height, depth |
+| Bench of court C | 65 cm wide, low, along the whole eastern wall | M: pp. 118-127 | height |
+| Block in hall C | a great stone in the axis between the middle columns; statue (O) or fire (O) | M: pp. 127-130 | size; left bare |
+| Wall in the western plain (`plain-ditches.js`) | good masonry, parallel to the terrace about 100 m west, seen over about 1 km, to hold the plain level | M: pp. 69-71, fig. 25 | 0.5 m high; its bend in the north not drawn |
+| Red floors | Tachara iron red with cinnabar, Treasury and hall C iron red; "no evidence whatsoever" elsewhere | M: Oudbashi 2022, pp. 2 f., 8 f. | Tachara a warmer scarlet, Treasury browner; no other floor of ours is red |
+| Statues of the sunk court | they seemed to float: the southern plain's sun picture begins a shadow 30 cm off its foot | - | a soft contact shade at their feet (`contact-shade.js`) |
+
+**Found in the books, not built yet**, most visible first: red in the eyes and nostrils of the Hundred Columns' guardian bulls and in the Apadana lions' mouths (Nagel 2023, pp. 95-98, 161-168); the northern tomb's porch with white pillars (Sami p. 218); the southern tomb's door leaves with bands, bosses and a lock (pp. 255-257);
+the straight joint in the terrace's southern wall (Tajvidi pp. 56-63); a two-leaved gate and a road at the terrace's northern end (pp. 31 f.); hatches in the northern fortification's walls (Sami pp. 209-213); the guards' flasks, tub and basin (pp. 250-261); timber beams in pairs under every ceiling (Tajvidi pp. 178-184: only in building E);
+vaults inside narrow rooms (pp. 150-152: only in the mountain fort); kilns with blue pellets and bone pits (Matin pp. 10-18); houses under the terrace's northern foot (Nagel p. 178 n. 26).

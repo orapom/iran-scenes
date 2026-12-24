@@ -103,8 +103,8 @@ export const PARTS = [
   },
   {
     meta: { id: 'gate', fa: 'دروازهٔ ملل', en: 'The Gate of All Nations',
-      about: { fa: 'دروازهٔ ملل بالای پلکان: گاوهای غربی، گاوهای بالدار با سر انسان در شرق، ستون‌ها، پی دیوارها و راه چوبی امروز؛ در حالت کامل تالار سرپوشیده با دیوارهای خشتی اندوده (اندود سفید آهکی بیرون و سرخ اخرایی درون، با پاشنه و شیب ملایم و لبه‌های سوده)، سقف چوبی، درها و منقل‌های آتش.',
-        en: 'The gate above the stair: the bulls of the west doorway, the winged man-bulls of the east, the columns, the wall footings and today\'s boardwalk; complete: the roofed hall, its plastered mud-brick walls (lime-white outside, red ochre inside, a plinth, a gentle batter, worn arrises), timber ceiling, doors and braziers.' },
+      about: { fa: 'دروازهٔ ملل بالای پلکان: گاوهای غربی، گاوهای بالدار با سر انسان در شرق، ستون‌ها، پی دیوارها و راه چوبی امروز؛ در حالت کامل تالار سرپوشیده با دیوارهای خشتی اندوده (اندود خاکستری مایل به سبز، با پاشنه و شیب ملایم و لبه‌های سوده)، سقف چوبی، درها و منقل‌های آتش.',
+        en: 'The gate above the stair: the bulls of the west doorway, the winged man-bulls of the east, the columns, the wall footings and today\'s boardwalk; complete: the roofed hall, its plastered mud-brick walls (a greenish-grey coat, a plinth, a gentle batter, worn arrises), timber ceiling, doors and braziers.' },
       place: { centre: [62.5, 8.2, -22.5], size: [133, 16.6, 103] }, needs: ['front'],
       frame: { centre: [36.3, 8.2, -13.9], size: [44, 16.6, 44] },   // the room and its doorways, not the avenue east
       sources: [`${PLAN}#complete-west`, `${PLAN}#parts-to-build-next-in-order`, 'src/scenes/persepolis-site/gate.js (header)'],

@@ -3,6 +3,7 @@
 // slabs in front of the stairway with the avenue coming in from the west on its axis, the rising spur north of the
 // terrace, and Kuh-e Rahmat behind it: bare grey-tan limestone in beds dipping gently, ledges and gullies, scree
 // fans at its foot. Terrace frame for the near ground (5 m grid), site frame for the far land (30 m grid).
+import { quarterUp } from './south-levels.js';
 import { completeLight, torchU } from './complete-light.js';
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, MathUtils } from 'three';
 import { GB } from './geo.js';
@@ -56,7 +57,7 @@ const demSlope = (x, z) => Math.hypot(demH(x + 40, z) - demH(x - 40, z), demH(x,
 const foot = (tz) => 288 + 30 * (fbm(nC, tz / 160, 2.3, 3) - 0.5) + (tz < -60 ? (tz + 60) * 0.95 : 0) + (tz > 360 ? (tz - 360) * 0.4 : 0);
 // the land's height, terrace frame
 export function landH(x, z, complete = false) {
-  let h = ST.yPlain + (x + 8) * 0.0035 + (fbm(nA, x / 90, z / 90, 4) - 0.5) * 0.7;
+  let h = ST.yPlain + (x + 8) * 0.0035 + (fbm(nA, x / 90, z / 90, 4) - 0.5) * 0.7 + (complete ? quarterUp(x, z) : 0);
   h += SS(-z, 72, 128) * (8.5 + 3 * fbm(nB, x / 60, z / 60, 3)) * SS(x, -70, 15) + SS(-z, 128, 300) * (6 + 5 * fbm(nB, x / 120, z / 120, 3)) * SS(x, -120, 40);    // the spur north of the terrace
   // the hillside climbing along the terrace's north wall to the mountain (the satellite's shadows of that wall, 4 to 9 m high; D), and the yard in the south-east, nearly up to the terrace's low part: cars drive in there (T)
   if (x > 40 && z < 60 && z > -230) { const e = SS(x, 60, 250) * 6.5 + SS(x, 235, 300) * 7 + Math.max(0, x - 285) * 0.24 * (1 - SS(x, 420, 640)), w = SS(z, -230, -120) * (1 - SS(z, 14, 60)) * SS(x, 40, 90) * (1 - SS(x, 420, 640)); h += w * Math.max(0, ST.yPlain + e - h); }

@@ -9,7 +9,7 @@ export const XS = [-600, -528, -455, -385, -312, -236, -166, -98, -38], ZS = [-5
 export const NX = XS.length - 1, NZ = ZS.length - 1, WALLX = -600, STEP = 7, WAY = 7;   // WAY: half the width of the open way to the stair
 // 0 fruit trees, bare in winter; 1 evergreen trees; 2 beds in rows; 3 turned earth; 4 grass with a tree here and there; 5 the open way
 const r0 = rnd(12.7);
-export const KIND = Array.from({ length: NX * NZ }, (_, k) => { const i = k % NX, j = (k / NX) | 0, q = r0(), front = i === NX - 1 && ZS[j] >= -72 && ZS[j] < 72; if (ZS[j] === -14 || i === NX - 1 && ZS[j] === 404) return 5; if (front) return ZS[j] < 0 ? 4 : 2; return q < 0.44 ? 0 : q < 0.56 ? 1 : q < 0.72 ? 2 : q < 0.82 ? 3 : 4; });
+export const KIND = Array.from({ length: NX * NZ }, (_, k) => { const i = k % NX, j = (k / NX) | 0, q = r0(), front = i === NX - 1 && ZS[j] >= -72 && ZS[j] < 72; if (ZS[j] === -14 || i === NX - 1 && ZS[j] >= 404) return 5; if (front) return ZS[j] < 0 ? 4 : 2; return q < 0.44 ? 0 : q < 0.56 ? 1 : q < 0.72 ? 2 : q < 0.82 ? 3 : 4; });
 // groups of houses: [x, z, radius]
 export const HAMLETS = [[-445, -357, 46], [-262, -440, 36], [-606, -380, 74], [-640, -203, 66], [-873, -169, 46], [-539, -641, 62], [-1055, -493, 100], [-1321, -533, 84], [-1493, 116, 64], [-1099, -179, 54], [-401, -1136, 42], [-760, -300, 40], [-930, -390, 50]];
 export const inHamlet = (x, z, m = 0) => HAMLETS.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < (r + m) ** 2);
@@ -17,7 +17,7 @@ export const inHamlet = (x, z, m = 0) => HAMLETS.some(([a, b, r]) => (x - a) ** 
 export const NORTHHOUSE = [-173, -93, -698, -578];
 export const landC = (x, z) => (x > 205 ? groundAt(x, z, true) : landH(x, z, true));
 // ditches and canals: [half width of the water, points...]; the canals are the broad ones
-export const DITCHES = [...XS.slice(1).flatMap((x, i) => { const w = i === 4 || i === 7 ? 1.1 : 0.42; return [[w, [x, -560], [x, -WAY - 3]], [w, [x, WAY + 3], [x, 560]]]; }), ...ZS.filter((z) => Math.abs(z) !== 560).map((z) => [z === -262 ? 1.1 : 0.42, [-598, z], [-38, z]]),
+export const DITCHES = [...XS.slice(1).flatMap((x, i) => { const w = i === 4 || i === 7 ? 1.1 : 0.42; return [[w, [x, -560], [x, -WAY - 3]], [w, [x, WAY + 3], [x, i > 5 ? 496 : 560]]]; }), ...ZS.filter((z) => Math.abs(z) !== 560).map((z) => [z === -262 ? 1.1 : 0.42, [-598, z], [-38, z]]),
   // the southern ones: the water of the drains and of the valley led off 40 and 50 to 60 m from the mouth, as the dig of 2012 found it, then ours
   [1.3, [242.6, 389.8], [237, 427], [140, 424], [112, 405], [-10, 398], [-38, 398]], [1.0, [262, 432], [236, 443], [140, 441], [114, 440]], [0.7, [236, 456], [140, 459], [60, 468], [-38, 471]]];
 export const HOLLOW = { x: 72, z: 440, rx: 46, rz: 17 };

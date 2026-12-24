@@ -4,6 +4,7 @@
 // ends in a clean edge at the cut's walls (tomb-face.js takes their tops from here). As built: the same mountain without the modern paths, the way up from the terrace a beaten one (A, low).
 import { Mesh, Group, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color, MathUtils, IcosahedronGeometry, MeshStandardMaterial } from 'three';
 import { TDEM } from './tomb-dem.js';
+import { quarterUp } from './south-levels.js';
 import { landH, groundMaterial } from './ground.js';
 import { terraceGroup, topH, inside } from './frame.js';
 import { vn, rnd } from './tachara-geo.js';
@@ -74,6 +75,7 @@ export function groundAt(x, z, C = false) {
   // on the unfinished tomb's low spur: knobs and gullies of broken rock, spoil from the cutting heaped on both sides of the pit
   if (spur > 0.01) y += spur * free * (1.1 * (vn(x * 0.16, z * 0.16, 4.7) - 0.5) + 0.75 * Math.max(0, vn(x * 0.33, z * 0.33, 8.1) - 0.45) + 0.3 * (vn(x * 0.9, z * 0.9, 2.6) - 0.5));
   if (C && x > 78 && x < 172 && z > 596 && z < 686) y = mix(HOUSE_Y, y, ss(rect2(x, z), 1.6, 9));   // as built the double-walled house stood on ground cut level (A): today its south-eastern corner lies under what has washed down the slope
+  if (C) y += quarterUp(x, z);
   y -= (1 - ss(p, 0.5, 1.7)) * 0.05;                                   // the ways, trodden in
   return mix(landH(x, z, C), y, k);
 }

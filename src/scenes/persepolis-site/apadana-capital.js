@@ -62,7 +62,7 @@ export function dress(P,neckY,maneRows){
     P.push({t:'lat',kind:1,n:[n,4],p:q,k:0}); }
 }
 
-let BULL2=null, GRIF2=null;
+let BULL2=null; const GRIF2={};
 export const block=()=>[loft(0,[[-.75,.17,0,.17,.56],[.75,.17,0,.17,.56]],{k:.05,rf:.12,re:.02}), box([0,.62,0],[.44,.42,.56],.03,.04)];
 export function bullUnit(){
   if(BULL2) return BULL2;
@@ -88,8 +88,9 @@ export function bullUnit(){
   H.push({t:'lat',kind:1,n:[4,6],p:fp,k:0});
   return BULL2=[...block(),...H,...flipX(H)];
 }
-export function griffinUnit(){
-  if(GRIF2) return GRIF2;
+// horns: false gives a plain lion (the great hall on the plain: south-great-hall.js)
+export function griffinUnit(horns=true){
+  if(GRIF2[horns]) return GRIF2[horns];
   const H=[], neck=[fb(.95,1.22,.42,.47),fb(1.15,1.21,.42,.45),fb(1.35,1.17,.46,.41),fb(1.55,1.14,.54,.37),fb(1.75,1.12,.64,.32),fb(1.9,1.06,.74,.22)];
   forepart(H,neck,true); dress(H,1.1,[1.25,9]);
   // the lion's mask: a short square muzzle, the jaws apart, folds of the snarl over it
@@ -107,7 +108,7 @@ export function griffinUnit(){
     ridge(H,S([[1.2,1.6,.25,.03],[1.32,1.55,.2,.032],[1.42,1.5,.165,.02]]),.03);
     ridge(H,S([[1.02,1.85,.2,.05],[1.0,1.93,.27,.055],[1.0,2.0,.31,.035]]),.014);                         // the ear
     ridge(H,S([[1.05,1.9,.24,.025],[1.04,1.96,.285,.022]]),.008,0,true);
-    ridge(H,S([[1.16,1.9,.1,.05],[1.08,2.0,.13,.05],[.94,2.055,.17,.045],[.8,2.02,.21,.038],[.73,1.92,.24,.028],[.76,1.84,.26,.014]]),.01);   // the horn, back and round
+    if(horns) ridge(H,S([[1.16,1.9,.1,.05],[1.08,2.0,.13,.05],[.94,2.055,.17,.045],[.8,2.02,.21,.038],[.73,1.92,.24,.028],[.76,1.84,.26,.014]]),.01);   // the horn, back and round
   }
-  return GRIF2=[...block(),...H,...flipX(H)];
+  return GRIF2[horns]=[...block(),...H,...flipX(H)];
 }

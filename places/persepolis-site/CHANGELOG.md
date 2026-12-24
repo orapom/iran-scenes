@@ -5,6 +5,48 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-24: a stone-cutters' yard, benches, a wall in the plain (library, steps 4 and 5)
+- **As built, new:** the stone-cutters' yard north of the Army Road with its two unfinished griffin capitals and a dog (`nw-workshop.js`); benches in building A's porticoes and along the sunk court; the block in hall C; the low stone wall 100 m west of the terrace.
+- **Mended:** the ibexes and leopards' court: the statues no longer seem to float (`contact-shade.js`).
+- **Map:** the row of rooms north of the Army Road is what Ali Sami dug; the north-western corner is no longer "never dug".
+- **Seen by the builder:** by day, as built.
+- **Reviewed by**, before publishing, for all five entries of this day marked "library": an independent reviewer (Opus 5.6, built none of it; Codex: unavailable). The pages behind the change of colour read again: the reports of 1939 and 1953 have the greenish-grey coat on both faces of the Treasury's outer wall, on the Apadana's walls, the eastern tower and the harem's exterior wall; the report of 2017 the whitish coat on the stone; Tajvidi p. 191 the white fort with red ochre and green rooms. They carry it. 54 views by day and 18 by night beside the version live until then, both states; opening view also on the phone; state switch 5 of 5, no errors. Better: the great hall, the fort, the southern quarter, the wall's piers and niches. Frame times and flights: no difference beyond the noise of a busy machine.
+- **Mended in the review:** the great hall on the plain was mint green, stronger than any palace: now the same greenish grey; the dark rim round the two empty plinths of the sunk court today is fainter; the "about" page said the western wall was not built.
+- **Seen and left:** the rock of Kuh-e Rahmat close by is blurred with round dark spots, now easier to reach (older); columns of the great hall nearly black at night against pale walls (older); the red band and the arrow slits of the fort are very even; the mountain fort is dark at night, without fires. No scores were given.
+- **Left:** a list of what the books tell and we have not built, in NOTES.md, "More from the library".
+
+## 2026-12-24: the southern quarter after its plan (library, step 3)
+- **As built, new:** buildings B, D, F and G and a small house, after Tajvidi's plan (`south-quarter-plan.js`); the ground steps down to the south and west behind retaining walls (`south-levels.js`).
+- **Building H** is six houses now: courts open, halls roofed (four were the wrong way round), two great halls on bases with a chain of lotus (`lotus-base.js`), stepped niches, a hearth, and the only bath known at Persepolis (`south-great-houses.js`).
+- **Today, new:** the footings of building F, which show on the satellite.
+- **Map:** the two "buried, unknown" buildings are B and G, dug and covered again; both opinions on the dates.
+- **Seen by the builder:** both states by day, from the air and inside.
+- **Left:** half of B's and G's doors are guessed; the ground at the stone pool is not lowered; lanes are not vaulted.
+
+## 2026-12-24: the fort on the mountain (library, step 2)
+- **As built, new:** the wall over Kuh-e Rahmat is the fort its digger found: a corridor between walls with pilasters like teeth, white with red ochre, blind slits, towers with vaulted rooms (`mountain-fort.js`). One stretch can be walked inside; the map leads there.
+- **Both states:** its line goes on over the crest and down in the south, after the satellite and Tajvidi's sketch: 1 040 m instead of 420. Today it is a bank of melted mud brick.
+- **Flying** reaches 25 m higher, to see it from above.
+- **Seen by the builder:** nine views by day; the opening view beside the version before.
+- **Left:** the pattern of the red ochre is not told; the stepped vault and the pointed arch are not built.
+
+## 2026-12-24: white, grey or green, by the sources (library, step 1b)
+- **As built, the whole site changes colour:** the mud-brick walls are light greenish grey outside and inside, no longer lime white; the red walls inside the Gate are gone (the painted museum pieces behind them are floor). White only where it is attested: garrison, mountain fort, the Treasury's open courts.
+- **The wall's face:** piers with arrow slots and recesses with stepped niches, after the Treasury's dug face, on the southern wall, round the Great Stairway and along the northern edge (`pier-face.js`, new). The Treasury's own slots are arrows now.
+- **Carved stone:** the thin whitish coat, a trial on the harem until now, on every carved front, frame, column and capital (`stone-coat.js`, new); not on the terrace wall, steps and paving.
+- **Floors:** the Tachara's red a warmer scarlet (cinnabar in it), the Treasury's browner. Roof tops are earth.
+- **Records:** every surface with grade and page in NOTES.md, "White, grey or green".
+- **Seen by the builder:** opening view, Gate, Apadana and from the air, day, evening and night, beside the version before.
+- **Left:** the shade is read off one printed plate; how dense the coat was is not known.
+
+## 2026-12-24: the great hall on the plain, after its diggers (library, step 1)
+- **Wrong and live until now, mended:** the great hall on the plain has ten columns, not sixteen: four in the hall, two in each of three porticoes. As built it is a whole building now: double lions on eight columns and man-bulls on the southern two, three stone doorways, four corner rooms, the closed east side, one roof (`south-great-walls.js`, new). Before, four roofs hung over sixteen columns between low rooms.
+- **Its base is its own:** 28 hollowed leaves, after Coste's measured plate of 1840; the enlarged Hadish bell is gone, today and as built.
+- **Tombs:** the stairs between the two floors are gone from the state as built (the northern one is of 1955: Sami); today they stay. The map gives both opinions on whose tomb is whose.
+- **Records:** NOTES.md, "From the library".
+- **Seen by the builder:** both states by day from the air, the ground and inside.
+- **Left:** the narrow rooms' stair to the roof is not built; heights are a guess.
+
 ## 2026-12-24: the Elamite inscriptions (inscriptions, step 3)
 - **New, both states:** ten Elamite texts, 2 732 signs, cut wedge by wedge after their stones beside the Old Persian ones: over the four colossi of the Gate, on the Apadana's eastern stairs, on the founder's stone, in the Tachara on both jambs, the western anta and the southern stairs. Until now those fields were plain or ruled.
 - **Wrong before, mended:** the Apadana's northern field had one ruled block; the stone has two, Elamite above and Babylonian below.

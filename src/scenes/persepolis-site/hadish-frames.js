@@ -27,7 +27,7 @@ export function hadishFrames(era = 'today') {
     }
   }
   const id = (s, y, d) => [s, y, d]; antae(near.at(id), C, false); antae(far.at(id), C, true);
-  const mS = stone({ fresh: C, seed: 1.7 }), mR = stone({ fresh: C, seed: 1.7, relief: atlas }), lod = new LOD(), A = new Group(), B = new Group(), c = [0, yF, 0];
+  const mS = stone({ fresh: C, coat: true, seed: 1.7 }), mR = stone({ fresh: C, seed: 1.7, relief: atlas }), lod = new LOD(), A = new Group(), B = new Group(), c = [0, yF, 0];
   const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR);
   A.add(n1, n2); B.add(f1, f2); for (const o of [A, B]) o.position.set(-c[0], -c[1], -c[2]); lod.position.set(...c); lod.addLevel(A, 0); lod.addLevel(B, 70); g.add(lod);
   casts(A); n2.castShadow = false; for (const o of [n1, n2, f1, f2]) o.userData.noCollide = true; n1.name = 'hadish-frames-near';

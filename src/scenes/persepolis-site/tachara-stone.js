@@ -16,6 +16,7 @@ import { TA, yF, FRAMES, KIND } from './tachara-plan.js';
 import { doorsGLSL, doorsMark, fromFrames } from './door-light.js';
 import { sunPicture, sunUniforms } from './sun-picture.js';
 import { PAINT_GLSL } from './relief-paint.js';
+import { COAT_GLSL } from './stone-coat.js';
 
 export const NL = 10;
 export const taU = sunUniforms(NL, [1.0, 0.6, 0.3]);
@@ -96,11 +97,12 @@ export function taLight(m, { roof = false } = {}) {
 // ------------------------------------------------------------------ the stone
 // today's stone block by block: [how many blocks are blue grey, how much of the warm wash of iron lies on the faces, how dark the run-off]; by eye beside the photographs (NOTES.md, "The stone block by block"); [0, 0, 0]: one buff stone; soil: how high over the floor the debris lay until 1930 (metres; ours)
 export const TONE = { tachara: [0.3, 0.75, 0.5], frames: [0.2, 0.62, 0.26], hundred: Object.assign([0.42, 0.5, 0.35], { soil: 2.6 }), hadish: [0.72, 0.6, 0.75] };
-export function taStone({ fresh = false, relief = null, seed = 1, tone = null } = {}) {
+// coat: the thin whitish coat of the state as built (stone-coat.js): on every carved relief, elsewhere where the caller asks
+export function taStone({ fresh = false, relief = null, seed = 1, tone = null, coat = !!relief } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0 });
   const u = { nTex: { value: noiseTex() }, uSeed: { value: seed }, rTex: { value: relief ? relief.tex : null }, uTone: { value: tone || [0, 0, 0] }, uSoil: { value: tone?.soil || 0 } };
   m.userData.u = u;
-  m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}) }; if (relief?.paint) { Object.assign(u, relief.paint.u); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }   // (before the plain stone it lies against)
+  m.defines = { ...(fresh ? { FRESH: 1 } : {}), ...(relief ? { RELIEF: 1 } : {}), ...(relief?.paint ? { PAINT: 1 } : {}), ...(fresh && coat ? { COAT: 1 } : {}) }; if (relief?.paint) { Object.assign(u, relief.paint.u); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }   // (before the plain stone it lies against)
   const mx = relief ? relief.MX.toFixed(2) : '1.0', my = relief ? relief.MY.toFixed(2) : '1.0', hs = relief ? (1 / relief.HS).toFixed(4) : '1.0';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -141,6 +143,9 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null } 
         // a few pale veins
         c += 0.022 * (1.0 - smoothstep(0.0, 0.009 + gF, abs(a.g + 0.2 * b.r - 0.62)));
         c = mix(c, vec3(0.3, 0.295, 0.28) * (0.9 + 0.2 * d.r), rg); float rough = mix(0.16 + 0.06 * d.b, 0.85, rg);
+        #ifdef COAT
+          float coatK = 0.0; ${COAT_GLSL((q, s) => `TN(${q}, ${s})`, 'gp', 'diffuse')} rough = mix(rough, 0.9, coatK); rg = max(rg, coatK * 0.9);
+        #endif
       #else
         // the smooth faces: buff-grey, blue-grey where the polish lasts, warm ochre washes, dark run-off
         vec3 c = mix(vec3(0.60, 0.57, 0.505), vec3(0.64, 0.585, 0.485), smoothstep(0.35, 0.7, a.r * 0.6 + b.g * 0.25 + id * 0.25));
@@ -220,7 +225,7 @@ export function taStone({ fresh = false, relief = null, seed = 1, tone = null } 
           reflectedLight.indirectSpecular += env * fr * (1.0 - rg) * mix(1.0, 0.03, clamp(taNight, 0.0, 1.0)); }
         #endif`);
   };
-  m.customProgramCacheKey = () => 'ta-stone' + (relief ? 'R' : '') + (relief?.paint ? 'P' : '') + (fresh ? 'F' : '');
+  m.customProgramCacheKey = () => 'ta-stone' + (relief ? 'R' : '') + (relief?.paint ? 'P' : '') + (fresh ? 'F' : '') + (fresh && coat ? 'W' : '');
   return taLight(m, { roof: fresh });
 }
 export const meta = {

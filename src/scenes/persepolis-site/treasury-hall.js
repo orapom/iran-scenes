@@ -26,10 +26,11 @@ export function treasuryHall(era = 'today') {
     const adds = [S(T_OUT, HT.low), ...HALLS.map((h) => S(h, HT.hall)), S([0, W, 0, 2.3], HT.wall), S([0, W, L - 2.5, L], HT.wall), S([0, 2.2, 0, L], HT.wall), S([W - 2.3, W, 0, L], HT.wall)];
     const cuts = [...T_ROOMS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(topOf(r)) })), ...[OPEN17, OPEN29, ...PORCH].map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.low) })), ...T_DOORS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.door) })), ...STAIRS.map((r) => ({ r: T(r), y0: Y(0), y1: Y(HT.low) }))];
     // the outer face: recess 5 m high, the stepped niche in it from half a metre up, the pier's slot; the old outer walls' niches inside the halls
-    for (const [r, k] of T_RECESS) cuts.push({ r: T(r), y0: Y(k === 0 ? 0.0 : k === 4 ? 0.9 : 0.5), y1: Y(k === 0 ? 5.6 : k === 4 ? 2.35 : 5.0 - k * 0.3) });
+    for (const [r, k] of T_RECESS) { if (k < 4) { cuts.push({ r: T(r), y0: Y(k === 0 ? 0.0 : 0.5), y1: Y(k === 0 ? 4.9 : 4.9 - k * 0.3) }); continue; }
+      cuts.push({ r: T(r), y0: Y(0.5), y1: Y(1.66) }); const u = r[1] - r[0] < 0.2, m = u ? (r[0] + r[1]) / 2 : (r[2] + r[3]) / 2; for (const [a, h0, h1] of [[0.125, 1.66, 1.74], [0.085, 1.74, 1.82], [0.045, 1.82, 1.9]]) cuts.push({ r: T(u ? [m - a, m + a, r[2], r[3]] : [r[0], r[1], m - a, m + a]), y0: Y(h0), y1: Y(h1) }); }   // the slot like an arrow
     // openings under the halls' eaves, over the low roofs
     HALLS.forEach(([a, b, c, d]) => { for (let x = a + 4.2; x < b - 2; x += 5.53) for (const z of [[c - 0.1, c + 1.95], [d - 2.0, d + 0.1]]) cuts.push({ r: T([x - 0.5, x + 0.5, ...z]), y0: Y(8.2), y1: Y(9.1) }); for (let z = c + 4.2; z < d - 2; z += 5.53) for (const x of [[a - 0.1, a + 2.0], [b - 1.75, b + 0.1]]) cuts.push({ r: T([...x, z - 0.5, z + 0.5]), y0: Y(8.2), y1: Y(9.1) }); });
-    shell(wall, cells(adds, cuts, { tol: 0.05 }), { skipUnder: Y(-0.5) });
+    shell(wall, cells(adds, cuts, { tol: 0.03 }), { skipUnder: Y(-0.5) });
     // ceilings: beams on the columns' brackets, joists, planks, earth
     const colsIn = (r) => { const s = new Set(); for (const c of Object.values(T_COLS).flat()) if (has(T(r), c[0], c[1])) s.add(+c[1].toFixed(2)); return [...s]; };
     for (const r of [...T_ROOMS, ...PORCH]) { const hall = hallOf(...mid(r)) && r[1] - r[0] > 12, big = (r[1] - r[0]) > 12 && hall, b = colsIn(r), top = hallOf(...mid(r)) ? HT.hall : HT.low, y = b.length ? (big ? HT.beam : HT.beamLow) + 0.42 : top - 1.15;

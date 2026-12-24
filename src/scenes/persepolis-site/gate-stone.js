@@ -11,6 +11,7 @@
 //   mode 'column' : the columns, their drum joints from aF.x (height above the base)
 //   mode 'inscr'  : the trilingual inscription panels, rows of wedge-shaped signs cut in the stone (unreadable)
 // Night: a few floodlights in the ground round the gate (sodium orange, as on the front), given per material.
+import { COAT_GLSL } from './stone-coat.js';
 import { MeshStandardMaterial, Color, Vector4, Matrix4 } from 'three';
 import { noiseTex, lampU, DAY_GLSL } from './stone.js';
 
@@ -260,6 +261,7 @@ export function gateMaterial(mode, opts = {}) {
         c = vec3(0.475, 0.438, 0.385) * (0.96 + 0.08 * bid) * (0.95 + 0.1 * n2.r);
         c = mix(c, vec3(0.39, 0.372, 0.345), smoothstep(0.5, 0.75, NZ(gp * vec2(0.05, 0.33) + 0.4).g) * 0.35);
         c = mix(c, vec3(0.6, 0.56, 0.5), (1.0 - smoothstep(0.002, 0.008 + 0.3 * fw, abs(n1.b * 0.6 + n3.g * 0.4 - 0.5))) * 0.22);
+        { float coatK = 0.0; ${COAT_GLSL((q) => `NZ(${q})`, 'gp', 'diffuse')} }
       #endif
       // streaks: run-off down the faces
       float streak = smoothstep(0.62, 0.9, NZ(vec2(gp.x * 0.35, vWp.y * 0.018) + 0.2).b);

@@ -31,7 +31,7 @@ export function garrisonHall(which, era = 'today') {
     for (const r of NR.rooms) if (r[0] !== 235.0) roof(B, r, Y(4.5), Y(H)); roof(B, [235.0, 240.7, 49.1, 51.0], Y(4.5), Y(H)); for (const r of [[235.3, 239.0, 18.1, 30.0], [239.8, 247.7, 20.1, 27.4]]) { roof(B, r, Y(sm - 0.75), Y(sm)); }
     ring(wall, [219.6, 232.8, 5.2, 55.3], Y(H)); ring(wall, [234.6, 248.4, 17.4, 28.0], Y(sm), { h: 0.5, p: 0.8 }, 'nse');
   }
-  put(site, EAST, wall, (EAST.plaster ??= EAST.ground('plaster', { foot: yG, top: 5.2 })), 'garrison-whole-' + which); put(site, EAST, B.wood, (EAST.beam ??= EAST.ground('beam', { color: 0xd8cfc6 })), 'garrison-ceiling-' + which);
+  put(site, EAST, wall, (which === 'garrison' ? (EAST.white ??= EAST.ground('plaster', { foot: yG, top: 5.2, coat: 'white' })) : (EAST.plaster ??= EAST.ground('plaster', { foot: yG, top: 5.2 }))), 'garrison-whole-' + which); put(site, EAST, B.wood, (EAST.beam ??= EAST.ground('beam', { color: 0xd8cfc6 })), 'garrison-ceiling-' + which);
   site.userData.tris = wall.tris + B.wood.tris; return site;
 }
 export const meta = {

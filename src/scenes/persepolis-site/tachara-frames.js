@@ -33,7 +33,7 @@ export function tacharaFrames(era = 'today') {
   }
   const id = (s, y, d) => [s, y, d];
   antae(near.at(id), era, false); antae(far.at(id), era, true);
-  const mS = taStone({ tone: TONE.frames, fresh: C, seed: 1.7 }), mR = taStone({ tone: TONE.frames, fresh: C, seed: 1.7, relief: atlas });
+  const mS = taStone({ tone: TONE.frames, fresh: C, coat: true, seed: 1.7 }), mR = taStone({ tone: TONE.frames, fresh: C, seed: 1.7, relief: atlas });
   const lod = new LOD(), A = new Group(), B = new Group(), c = [0, yF, 0];
   const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR);
   A.add(n1, n2); B.add(f1, f2); for (const o of [A, B]) o.position.set(-c[0], -c[1], -c[2]);

@@ -44,7 +44,7 @@ export function sinkTreasury(front, others, C = false) {
     if (n) { g.needsUpdate = true; o.geometry.computeVertexNormals(); o.geometry.computeBoundingSphere(); } });
 }
 export function treasuryGround(era = 'today') {
-  const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), gr = new SB(), red = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
+  const C = era === 'complete', { site, g } = treasuryGroup('treasury-ground'), st = new SB(), rm = new SB(), gr = new SB(), red = new SB(), white = new SB(), sb = new SB(), bank = new SB(), r = rnd(6.6);
   const bump = (x, z) => (C ? 0 : 0.07 * (vn(x * 0.31, z * 0.31, 3) - 0.5) + 0.02 * (vn(x * 1.3, z * 1.3, 2) - 0.5)), H = (x, z) => baseY(x, z) + bump(x, z) * (z > 200 ? 1 : 0);
   // ---------------------------------------------------------------- streets and open ground, in strips so that the cut's edges stay sharp
   const patch = (x0, x1, z0, z1, s = 1.3) => st.grid((a, b) => { const x = x0 + (x1 - x0) * a, z = z0 + (Math.min(z1, southEdge(x) - 0.4) - z0) * b; return [x, H(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0);
@@ -52,7 +52,7 @@ export function treasuryGround(era = 'today') {
   st.grid((a, b) => { const x = 31.4 + 98.2 * a, z = 340.9 + (southEdge(x) - 341.3) * b; return [x, yW + 0.01 + bump(x, z), z]; }, 92, 4, [0, 1, 0], 0.5, 0);
   // ---------------------------------------------------------------- the rooms' and courts' floors
   const T = (q) => [q[0] + T_AT[0], q[1] + T_AT[0], q[2] + T_AT[1], q[3] + T_AT[1]], floor = (b, q, e = 0.06, up = 0.03) => { const [x0, x1, z0, z1] = [q[0] - e, q[1] + e, q[2] - e, q[3] + e], ramp = x1 > 129 && x0 < 134 && z1 > 296, s = C && !ramp ? 60 : ramp ? 0.7 : 1.5; b.grid((a, c) => { const x = x0 + (x1 - x0) * a, z = z0 + (z1 - z0) * c; return [x, floorY(x, z) + up + bump(x, z), z]; }, Math.ceil((x1 - x0) / s), Math.ceil((z1 - z0) / s), [0, 1, 0], 0.5, 0); };
-  for (const q of [...T_ROOMS, ...T_DOORS]) floor(C ? red : rm, T(q)); for (const q of T_COURTS) floor(C ? st : rm, T(q), 0, 0.01);
+  for (const q of [...T_ROOMS, ...T_DOORS]) floor(C ? red : rm, T(q)); for (const q of T_COURTS) floor(C ? white : rm, T(q), 0, 0.01);
   if (C) for (const q of [[52.0, 64.87, 47.42, 52.1], [52.0, 64.87, 67.5, 72.16], [47.16, 52.0, 53.1, 66.53], [64.87, 69.57, 53.1, 66.53], [57.4, 61.83, 98.01, 111.34]]) floor(red, T(q), 0, 0.055);
   const inMuseum = (q) => q[0] > MUSEUM[0] - 1 && q[2] > MUSEUM[2] - 1; for (const q of [...H_ROOMS, ...H_DOORS]) { if (inMuseum(q)) continue; floor(C ? rm : gr, q, 0.06, q[1] < 129.5 && q[2] > 299 ? 0.1 : 0.03); } for (const q of H_COURTS) floor(C ? rm : st, q, 0, C ? 0.03 : 0.0);
   // the steps down from the street into the harem's first room, at the foot of the stair in the hall's corner
@@ -66,7 +66,8 @@ export function treasuryGround(era = 'today') {
   // the higher ground's edge behind it
   st.grid((a, b) => { const x = 124.4 + 8.8 * a, z = 229.8 + 26 * b; return [x, upper(x, z, C) - (z > 254 ? 0.03 : 0), z]; }, 6, 18, [0, 1, 0], 0.5, 0); st.grid((a, b) => { const x = 118 + 7.9 * a, z = 256 + 40.4 * b; return [x, upper(x, z, C) - 0.02 - 0.3 * (1 - a), z]; }, 6, 28, [0, 1, 0], 0.5, 0);
   const M = (b, m, n) => { if (!b.tris) return; const o = new Mesh(b.build(), m); o.name = n; hook(o); g.add(o); return o; };
-  M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x966a5c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
+  M(white, C ? ground('plaster', { foot: -50, top: 90, color: 0xf6f3ea }) : null, 'treasury-courts-white');   // the open courts' floor: coarse white plaster (OIC 21, 1939, pp. 17-20: M for Court 17)
+  M(st, C ? ground('plaster', { foot: -50, top: 90, color: 0xe2d6c2 }) : gravel(), 'treasury-streets'); M(rm, C ? ground('plaster', { foot: -50, top: 90, color: 0xc4c4ae }) : roomSoil(), 'treasury-rooms'); M(gr, C ? null : grassSoil(), 'treasury-rooms-green'); M(red, ground('plaster', { foot: -50, top: 90, color: 0x8e604c }), 'treasury-red-floor'); casts(M(sb, stone({ fresh: C, seed: 9.1, tint: [1.12, 1.03, 0.9] }), 'treasury-holding-wall'));
   M(bank, C ? ground('plaster', { foot: -50, top: 90, color: 0xcfc0a6 }) : roomSoil(), 'treasury-bank');
   for (let i = 0; i < NLR; i++) trU.taLp.value[i].set(0, -999, 0, 0);
   if (C) fires(g, site); else { fittings(g); treasuryGrass(g, era); grove(g); }

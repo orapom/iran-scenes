@@ -23,7 +23,7 @@ export function tripylonFrames(era = 'today') {
       rn.at(at).add(panel, { ...o, step: 0.035 }); rf.at(at).add(panel, { ...o, step: 3 });
     }
   }
-  const mS = stone({ fresh: C, seed: 1.9, amber: 1 }), mR = stone({ fresh: C, seed: 1.9, relief: atlas, amber: 0.45 }), lod = new LOD(), A = new Group(), B = new Group();
+  const mS = stone({ fresh: C, coat: true, seed: 1.9, amber: 1 }), mR = stone({ fresh: C, seed: 1.9, relief: atlas, amber: 0.45 }), lod = new LOD(), A = new Group(), B = new Group();
   const n1 = new Mesh(near.build(), mS), n2 = new Mesh(rn.build(), mR), f1 = new Mesh(far.build(), mS), f2 = new Mesh(rf.build(), mR);
   A.add(n1, n2); B.add(f1, f2); for (const o of [A, B]) o.position.y = -yF; lod.position.y = yF; lod.addLevel(A, 0); lod.addLevel(B, 60); g.add(lod);
   casts(A); n2.castShadow = false; for (const o of [n1, n2, f1, f2]) o.userData.noCollide = true; n1.name = 'tripylon-frames-near';
