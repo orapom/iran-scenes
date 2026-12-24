@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The key light stands where the real sun stands, by night the moon (`src/lib/sun-light.js`), and is drawn anew only when it has turned half a degree. Before, it followed the drawn sun, held between south-east and south: in the afternoon the kaluts now stand in the light from the south-west, by night the moon lights them from as high as it is. Nothing jumps as the moon takes over.
+- The scene's own sky (sun and moon in the picture, dense stars) is as it was. Checked: eight hours beside the live version, on foot, phone, the clock dragged; no console errors.
+
 ## 2026-12-22 (third pass): the ground, the night and the frame cost
 - **Added / changed:** the land's shader works out sand or silt only where each lies, and near detail only near: the set
   view costs about half of before, flying about a third; drifts lie in streaks along the wind (satellite picture, n31),

@@ -18,6 +18,7 @@ import { makeRoad } from './lut-kaluts/road.js';
 import { cars, carAt } from './lut-kaluts/car.js';
 import { makeStones } from './lut-kaluts/stones.js';
 import { visitors } from './lut-kaluts/visitors.js';
+import { towards } from '../lib/sun-light.js';
 
 const SUN_NDC = [-0.8, 0.76];
 
@@ -43,7 +44,7 @@ function build(ctx) {
 
   const stones = T('stones', () => makeStones(P, ground, { phone })), parked = T('cars', () => cars(ground)); scene.add(stones.group, parked, makeRoad());
 
-  // the key light: the real sky aims it from the drawn sun or moon; its shadows cover the ground round the eye
+  // the key light: from where the real sun stands, by night the moon (src/lib/sun-light.js); its shadows cover the ground round the eye
   const sun = new DirectionalLight(0xffffff, 3), HALF = 330;
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12; sun.shadow.radius = 2;
   Object.assign(sun.shadow.camera, { left: -HALF, right: HALF, top: HALF, bottom: -HALF, near: 1, far: 2400 });
@@ -58,7 +59,8 @@ function build(ctx) {
       const k = cam.aspect.toFixed(3) + cam.fov; if (k !== aimed && set) { aimed = k; probe.fov = cam.fov; probe.aspect = cam.aspect; probe.updateProjectionMatrix(); probe.position.copy(camPos); probe.lookAt(camLook); probe.updateMatrixWorld(); lastDir.set(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(probe).sub(probe.position).normalize(); stale = true; }
       tmp.copy(lastDir);
     } else if (skyS && skyS.sunAlt < -4 && skyS.moonAlt < 1) tmp.set(-0.15, 1, 0.25).normalize();   // starlight from overhead
-    else tmp.copy(sun.position).sub(sun.target.position).normalize();
+    else { const day = skyS.sunAlt > -4; towards(day ? skyS.sunAz : skyS.moonAz, Math.max(2, day ? skyS.sunAlt : skyS.moonAlt), 157, tmp); }
+    if (real && !stale && !moved && tmp.distanceToSquared(lastDir) < 7.6e-5) tmp.copy(lastDir);   // (drawn anew only when it has turned by half a degree)
     if (moved) sun.target.position.set(tx, 0, tz);
     sun.position.copy(sun.target.position).addScaledVector(tmp, 1100);
     if (moved || stale || tmp.distanceToSquared(lastDir) > 2e-6) { lastDir.copy(tmp); stale = false; sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
@@ -77,7 +79,7 @@ function build(ctx) {
   return {
     camera: { pos: camPos, look: camLook, fov: 42 },
     // the real sky in this scene's own look (keep: its navy night, dense stars, Milky Way, pale sun glow)
-    sky: { ndc: SUN_NDC, keep: true, heading: 157, light: sun },
+    sky: { ndc: SUN_NDC, keep: true, heading: 157 },
     flock: { yMin: 34, yMax: 60, zMin: -160, zMax: -90 },
     // explore mode (src/explore.js): walk the floors and ramps at true scale over the whole traced ground, fly over it
     explore: {
@@ -93,7 +95,7 @@ function build(ctx) {
       real = !!sky; skyS = sky; people.applyColors(col, night); U.uNight.value = night;
       hz.copy(col.sky3).lerp(col.sky2, 0.3).lerp(dust, 0.22 * (1 - night)); U.uHaze.value.copy(hz); U.uHazeK.value = MathUtils.lerp(0.00016, 0.00022, night);
       ranges.colors(hz, col.sky2, night);
-      const { hemi, back, key } = lights, sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
+      const { hemi, back, key } = lights, sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? (0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6)) * MathUtils.smoothstep(-sky.sunAlt, 4, 8) : 1;   // (nothing jumps as the moon takes over)
       sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7 * sunK, 2.0 * moonK, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.3, 1.25, night);
       back.intensity = MathUtils.lerp(0.18, 0.1, night); // the bright sky behind us and the lit floor shape the shaded faces a little
