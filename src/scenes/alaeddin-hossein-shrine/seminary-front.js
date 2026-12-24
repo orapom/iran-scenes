@@ -35,12 +35,12 @@ function boardSheet(w, h, lines) {
 }
 export const FRONT_SHEETS = { semStar: [starSheet, 0.8], semSide: [sideSheet], semStrip: [stripSheet], semNet: [netBrickSheet], semBoardA: [() => boardSheet(2.0, 1.15, [['of1', 0.3, 0.62, 0.17], ['of2', 0.5, 0.62, 0.2], ['of3', 0.7, 0.6, 0.17]])], semBoardB: [() => boardSheet(1.5, 1.1, [['md', 0.5, 0.74, 0.26]])] };
 // p: the doorway's arch { x, w, y0, spring, apex }; h: the wall's height; boards: [[x, sheet, w, h], ...]
-export function front(S, M, p, h, boards) {
+export function front(S, M, p, h, boards, up = h) {   // up: the parapet's top less half a metre, where the boards stand
   const o = { ...p }, tw = p.w + 0.3, y1 = h - 0.5, side = (m, x0, x1, a, b, uv, z = 0.016) => S.add(m, face([[x0, a], [x1, a], [x1, b], [x0, b]], [], uv).translate(0, 0, z));
   S.add(M.semStar, face([[p.x - tw / 2, p.spring - 0.15], [p.x + tw / 2, p.spring - 0.15], [p.x + tw / 2, y1 - 0.34], [p.x - tw / 2, y1 - 0.34]], [arch({ ...o, y0: p.spring - 0.15 })], { u0: p.x }).translate(0, 0, 0.018)); S.add(M.render, moulding(arch({ ...o, y0: p.y0 + 0.02 }, 16), 0.045, 0.045));
   { const g = reveal(arch(o, 16), 0, -0.42, false), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 0.42 * 0.5, u.getY(i) / 1.8); S.add(M.semNet, g); }
   const W2 = tw / 2 + 1.12, xs = tw / 2 + 0.36; side(M.semStrip, p.x - W2, p.x + W2, y1 - 0.27, y1 + 0.03, { u0: p.x, v0: y1 - 0.27, su: 1, sv: 0.3 });
   for (const s of [-1, 1]) { const x = p.x + s * (xs + 0.31), a = y1 - 0.4 - 1.5; side(M.semSide, x - 0.31, x + 0.31, a, a + 1.5, { u0: x - 0.31, su: 0.62, v0: a, sv: 1.5 }); const v = { x, w: 0.5, y0: 0.75, spring: a - 0.72, apex: a - 0.2 }; S.add(M.fretTile, face([[x - 0.31, v.spring], [x + 0.31, v.spring], [x + 0.31, a - 0.06], [x - 0.31, a - 0.06]], [arch({ ...v, y0: v.spring - 0.001 })], { u0: x }).translate(0, 0, 0.014)); S.add(M.render, moulding(arch(v, 10), 0.035, 0.035)); for (const e of [xs - 0.1, xs + 0.72]) S.add(M.paleMold, box(p.x + s * e - 0.09, p.x + s * e + 0.09, 0.72, y1 - 0.34, 0, 0.09)); }
-  for (const [x, m, w, b] of boards) { S.add(M.steel, box(x - w / 2 - 0.03, x + w / 2 + 0.03, h + 0.5, h + 0.56 + b, -0.32, -0.02)); S.add(m, face([[x - w / 2, h + 0.53], [x + w / 2, h + 0.53], [x + w / 2, h + 0.53 + b], [x - w / 2, h + 0.53 + b]], [], { u0: x - w / 2, su: w, v0: h + 0.53, sv: b }).translate(0, 0, -0.016)); }
+  for (const [x, m, w, b] of boards) { S.add(M.steel, box(x - w / 2 - 0.03, x + w / 2 + 0.03, up + 0.5, up + 0.56 + b, -0.32, -0.02)); S.add(m, face([[x - w / 2, up + 0.53], [x + w / 2, up + 0.53], [x + w / 2, up + 0.53 + b], [x - w / 2, up + 0.53 + b]], [], { u0: x - w / 2, su: w, v0: up + 0.53, sv: b }).translate(0, 0, -0.016)); }
 }
 export function build(ctx) { const M = shared(ctx).M, S = new Bag('seminary-front'); front(S, M, { x: 0, w: 2, y0: 0.02, spring: 2.4, apex: 3.9 }, 5.6, [[0, M.semBoardB, 1.5, 1.1]]); return S.group(); }

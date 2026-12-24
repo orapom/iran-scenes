@@ -585,7 +585,8 @@ The underside of the arch, after two films laid flat over each other: v-jKi5c (1
 **Mended in pass 19:** the underside is 1.75 m deep, its field 0.76 m, the letters at their full size. The back wall stands 0.3 m deeper (4.9 m from the face); the porticos keep their place, only their openings to the iwan moved inward (2.7 m broad, middle 3.2 m from the face; were 3.05 m).
 Still ours: the arch turns upright 2.6 m below its tip (the films give 3.3 to 3.8); below the words the field is bare, where in truth it ends in yellow lobes near the ground.
 Inside, after v-jKi5c-126.4 brightened: vault over four wall arches with thin dark ribs crossing round a sun; on each side wall a green panel with an oval navy sun; the yellow field over the side arch with two navy ovals; back wall: green strips with a yellow crest, a drop, a rosy cartouche and a navy sun with a white star, the long cartouche between yellow ends, the plum lunette with vases and pierced window, green corners with small arched panels. The front half of the vault and the ribs' exact course are its rear half mirrored (C). In the two cream rosettes over the door stands writing (not legible on any picture: plain scrolls).
-The west side has the same borders and a bare field: its band is on no picture near enough.
+**Its lower end** (the picture of 2026, west-face-commons-2026, west leg; built on both sides in pass 19): over the stone dado the turquoise border runs across from side to side, over it yellow scrolls, into which the navy field comes down in a round lobe; the words run down to it.
+The west side has the same borders and, on the picture of 2026, a band of the same kind; its words are on no picture near enough: a bare field.
 
 ## The halls' short south faces
 c2017-4 at 8320 px (east side; the west one the same way round, dh-west-day). From the inner corner outward: narrow bay (0.25 to 2.9 m), pilaster, wide bay (4.2 to 7.9), pilaster, two tall blind niches, pilaster (sizes C, as measured in pass 5). In each storey from above: a panel of ivory scrolls on dove grey with two blue medallions in cream petals, a panel with a violet lettered field between turquoise scrolls, windows with round heads in deep double brick rims, small fields of star brick beside the heads.
@@ -603,6 +604,9 @@ Words of the four violet fields (LIST 69): not read, plain.
 | Belt between the storeys | cut-brick strapwork of eight-pointed stars on grey-green, west in both bays; east in the broad bay only | B |
 | Windows | brown timber, fans of coloured glass, bright steel nets in all lower ones, brown blinds above; small fields of raised lozenges in a rust (above) or turquoise (below) line over the narrow ones; turquoise joints between the bricks | B |
 
+**The long band, west (LIST 68), drawn in pass 19** (`letters/jumua.draw`): white thuluth on violet navy, two storeys; 62:10 and 62:11 whole and «صدق الله العلي العظيم», 7.35 m of the field of about 10.2 m, field 0.66 m (as the sister band; not measured apart). After os2282 (70 %) and os2095 (30 %) registered on each other at three times their size, field 72 to 79 pixels: 98.6 % of the photo's ink within 3 % of ours, 99.9 % the reverse. The four places an earlier worker left open are settled by the new photo (`.work/p19/jumua/legible.md`).
+Written «الصلوة» with و, as on the tile. Left open: some 220 small filling signs stand at their places, their kind unsure; four alike uprights and a few dots belong to their letters by order. The end of 62:9 («... خير لكم إن كنتم تعلمون») is recognisable at the photo's edge, but not a whole verse: bare, like the stretch to the corner. Border: rust and grey-blue flowers on ivory; at the outer end a panel of turquoise scrolls with roses.
+
 The words of the lettered panels (four, west) stand on os2282 about 70 px high: to be looked at by one who draws.
 The band under the eave (76:1 to 11), looked at again in pass 18 by a worker who draws, on c2017-4 and bl18 laid flat over each other: field 0 to 10.2 m from the corner, then 0.85 m of turquoise scrolls (as built). About 45 % of its letters can be followed (his judgement by eye), so it is not drawn after the original and stays in the library's letters. For the text speak its length, the great kaf at «مسكينا», the loops at «ويطعمون الطعام», and the east face's band, which goes on in the middle of verse 11. **Open:** near the right end (8.2 to 9.5 m) three long slanting strokes are seen where the text has two kafs; the right end lies in glare. One photo of this wing from in front without sun on the tiles would settle it (field at least 120 px high). Until pass 18 the windows were pointed and the fields filled with a small pattern.
 
@@ -615,3 +619,29 @@ Until pass 16 all bays had two windows and the buttress was 3 m wide. The wester
 ## The mountains round Shiraz
 SRTM 1 arc-second heights (tile N29E052), read on 540 bearings and 34 distances from 1.7 to 30 km about the dome, each the mean of a patch as wide as the grid there; less the earth's curve. From the shrine's ground (1525 m by the same data) the skyline stands, by compass: north 5.0 degrees (5.3 km off), 30: 3.6 (9.7 km), 60: 3.2 (12.6 km), 90: 3.4 (5.7 km), 120 to 150: under 0.5, 180: 2.3, 210: 2.5, 240: 3.5, 270: 1.2, 300: 3.9 (16.3 km), 330: 3.1 (6.3 km). v-209IE-90 shows the low skyline behind the dome (bearing about 27), v-vwb408k-105.2 the long range in the haze.
 Drawn nearer than they are (2 to 8.2 km) on the same lines of sight; from high in the air they move a little less than the true ones. Until pass 18 two ridges of our own stood there.
+
+## The seminary's long front
+After os2282 at 5184 px (October 2025, by day):
+| What | Value | Grade |
+|---|---|---|
+| Bays | from the south: one cut off by the picture, one walled up with a pierced round-headed opening of six-sided holes, one with a loudspeaker, two glazed doors, two walled up (the second with a loudspeaker), the doorway, four walled up, the end | B |
+| Their places | worked out from the arches' tips by cross ratio, the wall's end at z -20.5 (satellite): 3.07 m from bay to bay; doors at z 6.5 and 3.4, doorway at about -6.7, end bays -10.9, -13.4, -16, -18.3 | C |
+| **Known deviation, open task** | the scene's doorway and passage stand at z -11.5 (4.8 m too far north), with three bays before and two behind it instead of two and four. To mend it the passage, the museum behind the wall and the garden court's way through must move together | - |
+| Corners over the arches | upright bricks; squares of 6 cm in black and turquoise: a great black lozenge round a turquoise one in each corner, zigzags beside it | B |
+| Frieze | upright bricks, 0.5 m; in every bay a tile of about 0.34 m on its point, turquoise rim, white ground, black square Kufic on 7 x 7 squares, ochre eyes: «محمد» over the pierced opening, «الله» mirrored over the loudspeaker, «الله» over the southern door (all three straightened and counted square by square: the same pieces as on the dome's base); the others are too small on the photo and left out | B; reading B |
+| Above | a rounded ledge, a parapet of level bricks of about 0.95 m, a dark sheet; spouts of stone under black holes at every pilaster | B, heights C |
+| Glazed doors | cream iron; interlaced lancets, glass blue, grey, brown, one green lozenge; below, rows of slim pointed openings between flat ones | B |
+| Lantern on the roof | eight-sided, brick, two lobed niches a side with lozenges of glazed squares; about 4.6 m across and 2 m over the parapet, by the photo's own camera (19 mm on the sensor of 22.3 mm; the wall's far end and the bays give its place and turn); on the line of sight that passes the wall at the pierced bay, 4 to 8 m behind it: built 5.4 m behind | B; place D |
+
+Court paving on the same photo: mean 125 120 116 (sRGB, overcast), hardly a difference from slab to slab (deviation 8 to 12); slabs of about 1.1 to 1.4 m.
+
+## The lower bays of the side faces today
+| Bay | What stands there | Read on | Grade |
+|---|---|---|---|
+| all four | in the arch a printed blue sheet, net of small pale stars, a few brown ones, «آستانه» in white, tall, its sign of the long alef drawn over it like a flame; white bar; second blue sheet with the room's use; below, a cream board in a black pierced frame about 0.25 m broad, on four small feet | bl18, west-face-commons-2026 | B |
+| east, by the minaret | «صندلی‌ها»; on the board a poem of about twelve lines in small type: not legible | bl18 | B |
+| east, by the halls | «واحد دارالقرآن (برادران)»; board: two short texts, not legible | bl18 | B |
+| west, by the minaret | «اطلاعات گردشگری», over it "Tourist information"; board: "And we desired to favor those / who were oppressed in the land / and to make them leaders / and to make them the inheritors." (a rendering of 28:5) | west-face-commons-2026 | B |
+| west, by the halls | label and board (Arabic, three lines) not legible: bare | the same | - |
+
+The word «آستانه» is drawn after the photo in broad strokes of our own; the labels are set in the library's nastaliq (printed there too). Until pass 18 the scene showed the metal doors of 2017 (c2017-4) in the east and the plain glass of 2023 with «دار القرآن الكريم» (dh-west-near) in the west: two other years.

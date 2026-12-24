@@ -3,7 +3,7 @@
 // wall's face; along: v, 0 at the arch's tip, where a star stands in both borders. On the east side the band's words, sura 85, drawn after the original (letters/buruj.draw), laid from facet to facet.
 // Its measures come from the opening's 5.36 m: the field 0.76 m broad, the whole 1.75 m deep (NOTES.md, "The side iwans' great band").
 import { rng } from '../../tex.js';
-import { arch, reveal } from './kit.js';
+import { arch, face, reveal } from './kit.js';
 import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
 import { Group, Matrix4, Mesh, Vector3 } from 'three';
@@ -32,6 +32,18 @@ export function jambSheet(k = 1) {
   for (let i = 0; i < 44; i++) { const x = f0 + 0.02 + R() * (f1 - f0 - 0.04), y = R() * h, r = 0.012 + R() * 0.02, a = R() * 7, s = R() < 0.5 ? 1 : -1; g.strokeStyle = i % 3 ? '#2f3260' : '#3a2c48'; g.lineWidth = 0.003; for (const Y of [y - h, y, y + h]) { g.beginPath(); for (let q = 0; q <= 14; q++) { const t = q / 14; g.lineTo(x + Math.cos(a + s * t * 5) * r * (1 - 0.7 * t), Y + Math.sin(a + s * t * 5) * r * (1 - 0.7 * t)); } g.stroke(); } }   // thin scrolls under the writing
   const t = tex(c); t.repeat.set(1 / JAMB.deep, 1 / JAMB.step); return t;
 }
+// where the band ends over the stone dado (the west side in the picture of 2026, west-face-commons-2026; the east alike): the navy field closes in a round lobe, under it yellow scrolls, and the turquoise border runs across from side to side
+export const FOOT = 1.36;
+export function footSheet(k = 1) {
+  const w = JAMB.deep, h = FOOT, px = 420 * k, strip = jambSheet(k).image, [c, g] = canvas(Math.round(w * px), Math.round(h * px)), [f0, f1] = JAMB.field, R = rng(15), W = c.width, H = c.height, u = W / w, b = 0.4; g.drawImage(strip, 0, H - JAMB.step * u, W, JAMB.step * u); g.drawImage(strip, 0, H - 2 * JAMB.step * u, W, JAMB.step * u);
+  // the cross border: the upright one laid down
+  g.save(); g.beginPath(); g.moveTo(0.139 * u, H); g.lineTo((0.139 + b) * u, H - b * u); g.lineTo(W - (0.139 + b) * u, H - b * u); g.lineTo(W - 0.139 * u, H); g.closePath(); g.clip(); g.translate(W / 2 - 0.5 * JAMB.step * u, H - 0.01 * u); g.rotate(-Math.PI / 2); const s0 = 0.139 / w * strip.width, sw = 0.352 / w * strip.width; for (let i = -1; i < 2; i++) g.drawImage(strip, s0, 0, sw, strip.height, 0, i * JAMB.step * u, b * u, JAMB.step * u); g.restore();
+  g.setTransform(u, 0, 0, -u, 0, H); const a = f0 - 0.012, z = f1 + 0.012, m = (a + z) / 2; g.fillStyle = '#25254a'; g.fillRect(a, b, z - a, h - b); g.save(); g.beginPath(); g.rect(a, b, z - a, 0.62); g.moveTo(a + 0.03, b + 0.62); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + 0.62 + Math.sin(t) * 0.36 * q); } g.closePath(); g.clip('evenodd'); g.fillStyle = '#c0a03e'; g.fillRect(a, b, z - a, 0.62); g.lineCap = 'round';
+  for (let i = 0; i < 60; i++) { const x = a + R() * (z - a), y = b + R() * 0.6, r = 0.03 + R() * 0.05, t0 = R() * 7, d = R() < 0.5 ? 1 : -1; g.strokeStyle = i % 3 ? '#4a3620' : '#f0e6c4'; g.lineWidth = 0.007; g.beginPath(); for (let j = 0; j <= 16; j++) { const t = j / 16; g.lineTo(x + Math.cos(t0 + d * t * 6) * r * (1 - 0.8 * t), y + Math.sin(t0 + d * t * 6) * r * (1 - 0.8 * t)); } g.stroke(); if (i % 2) { g.fillStyle = ['#efe9da', '#8a3f4a', '#3f8a86'][i % 3]; g.beginPath(); g.arc(x, y, 0.012, 0, TAU); g.fill(); } } g.restore();
+  g.strokeStyle = IV; g.lineWidth = 0.012; g.beginPath(); g.moveTo(a + 0.03, b + 0.62); for (let i = 0; i <= 40; i++) { const t = Math.PI + i / 40 * Math.PI, q = 1 + 0.04 * Math.abs(Math.sin(t * 4)); g.lineTo(m + Math.cos(t) * (z - a - 0.06) / 2 * q, b + 0.62 + Math.sin(t) * 0.36 * q); } g.stroke(); return tex(c, false);
+}
+// on both legs of the arch o, over the dado's top y; in the wall's own frame
+export function feet(o, y) { return [-1, 1].map((s) => face([[0, y], [JAMB.deep, y], [JAMB.deep, y + FOOT], [0, y + FOOT]], [], { u0: s < 0 ? 0 : JAMB.deep, su: s < 0 ? JAMB.deep : -JAMB.deep, v0: y, sv: FOOT }).rotateY(s < 0 ? Math.PI / 2 : -Math.PI / 2).translate(o.x + s * (o.w / 2 - 0.006), 0, s < 0 ? 0 : -JAMB.deep)); }
 // the arch's underside, o: the arch as kit.js has it, T deep; v runs from the tip, to the right as one looks in from outside
 export function jamb(o, T, n = 10) { const L = arch(o, n), g = reveal(L, 0, -T, false), u = g.attributes.uv; let len = 0; for (let i = 1; i < L.length; i++) len += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) - len / 2); return { g, len }; }
 // the words along the same arch (o as in jamb), in the wall's own frame: the strip runs from 85:1 at the right foot over the tip to 85:22 at the left; its middle lies a hand left of the tip

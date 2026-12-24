@@ -1,12 +1,13 @@
 // The east and west faces (20 m deep, photos c2017-4, bl18, ts01): beside the minaret a blind panel with a flower
 // medallion in each storey, then a two-storey bay, the side iwan in dark blue tile with its pierced window, another
-// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day), its lower ones glazed under a teal sheet; the writing of its long band is not legible: scrolls.
+// bay (the iwan and the galleries from inside: side-iwan.js, made a moment later). The west face has the same bays the other way round (dh-west-dusk, dh-west-day), the writing of its long band is not legible: scrolls.
 import { CylinderGeometry, Group } from 'three';
 import { SIDE } from './plan.js';
 import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, moulding, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { longBand, sideBand } from './side-band.js';
+import { bayPanel } from './bay-panels.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/sides', name: { fa: 'نماهای شرقی و غربی', en: 'The east and west faces' },
@@ -27,13 +28,8 @@ function wall(M, west = false) {   // local x = 11.5 - z along the wall, the fac
   for (const x of [0.44, px + pw / 2 + 0.02, u(7.2) + 0.02, u(3.5) - 0.12, u(2.52) + 0.02, u(-3.4) - 0.12, u(-4.4) + 0.02, u(-8.02) - 0.12]) line(B, M, x, x + 0.1, t, 10.5);
   hline(B, M, 0, W, 10.46, 10.62, 0.09); hline(B, M, 0, W, 11.74, 11.9, 0.09);
   for (const [a, b] of [[px - pw / 2, px + pw / 2], ...ups.map((o) => [o.x - S.bw / 2, o.x + S.bw / 2])]) { hline(B, M, a, b, 6.12, 6.22, 0.09); hline(B, M, a, b, 5.55, 5.62, 0.06); }
-  // the west face's lower bays (dh-west-day, dh-west-near; west-glass.js): great panes from a low stone sill to 3.2 m under a pale steel bar, over the southern one a head of turquoise sheet with its raised words, over the northern one glass
-  if (west) lows.forEach((o, k) => { const a = o.x - o.w / 2, z = -0.3, h = 3.22; B.add(k ? M.glass : M.westHead, face(arch({ ...o, y0: h }), [], { u0: a + o.w, su: -o.w, v0: h, sv: 2.0 }).translate(0, 0, z)); B.add(M.cabin, box(a, a + o.w, h - 0.05, h + 0.05, z - 0.03, z + 0.06)); B.add(M.plinth, box(a, a + o.w, 0.02, 0.22, z - 0.05, z + 0.05)); B.add(k ? M.westPaneN : M.westPaneS, face([[a, 0.22], [a + o.w, 0.22], [a + o.w, h - 0.05], [a, h - 0.05]], [], { u0: a + o.w, su: -o.w, v0: 0.22, sv: h - 0.27 }).translate(0, 0, z)); for (const x of [a + 0.02, a + o.w - 0.02]) B.add(M.cabin, box(x - 0.02, x + 0.02, 0.2, h, z - 0.02, z + 0.04)); });
-  else lows.forEach((o, k) => {   // closed by metal doors under a glazed lunette (c2017-4): cream with upright ribs by the minaret, pale green with a small blue sign by the halls
-    const a = o.x - o.w / 2, b = o.x + o.w / 2, z = -0.35, h = 3.6, m = k ? M.doorGreen : M.doorCream; B.add(M.glass, face(arch({ ...o, y0: h })).translate(0, 0, z)); B.add(M.iron, box(a, b, h - 0.09, h + 0.03, z - 0.03, z + 0.07)); B.add(m, box(a, b, 0.04, h - 0.09, z - 0.05, z)); for (const x of [a + 0.03, b - 0.03]) B.add(M.iron, box(x - 0.03, x + 0.03, 0, h, z - 0.03, z + 0.06));
-    if (!k) { for (let i = 1; i < 18; i++) { const x = a + i * o.w / 18; B.add(m, box(x - 0.018, x + 0.018, 0.06, h - 0.1, z, z + 0.022)); } B.add(M.shade, box(o.x - 0.006, o.x + 0.006, 0.05, 2.35, z + 0.004, z + 0.026)); }
-    else { B.add(M.iron, box(a, b, 2.62, 2.7, z, z + 0.05)); for (const f of [0.25, 0.5, 0.75]) B.add(M.shade, box(a + f * o.w - 0.008, a + f * o.w + 0.008, 0.05, f === 0.5 ? 2.62 : h - 0.1, z, z + 0.006)); B.add(M.signBox, box(o.x - 0.48, o.x + 0.48, 2.8, 3.42, z, z + 0.03)); B.add(M.cabin, box(o.x - 0.3, o.x + 0.3, 3.08, 3.13, z + 0.03, z + 0.034)); }
-    for (const s of [-1, 1]) { B.add(M.iron, box(o.x + s * 0.09 - 0.012, o.x + s * 0.09 + 0.012, 0.95, 1.4, z + 0.05, z + 0.075)); for (const y of [0.97, 1.38]) B.add(M.iron, box(o.x + s * 0.09 - 0.012, o.x + s * 0.09 + 0.012, y - 0.012, y + 0.012, z, z + 0.07)); } });
+  // the lower bays, closed today by printed blue panels and framed boards (bay-panels.js); the west one toward the halls has a label that is not legible: bare
+  lows.forEach((o, k) => bayPanel(B, M, o, west ? (k ? null : 2) : k, west && !k, -0.26, west));
   for (const o of lows) B.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, -0.06, 0.03, -T, 0.03));
   eave(B, M, 0.2, W + 0.6, 12.1, 0.85);
   return B;

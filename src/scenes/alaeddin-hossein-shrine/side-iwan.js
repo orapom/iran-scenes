@@ -6,7 +6,7 @@ import { shared } from './context.js';
 import { iwanChandelier } from './chandelier.js';
 import { gate, sideGallery } from './facade.js';
 import { Bag, arch, box, face, mirrorX, moulding } from './kit.js';
-import { JAMB, jamb, words } from './iwan-jamb.js';
+import { JAMB, feet, jamb, words } from './iwan-jamb.js';
 import { SIDE } from './plan.js';
 import { IWAN } from './tile-fields-inside.js';
 
@@ -18,7 +18,7 @@ export const meta = {
   budget: { tris: 50000 },
 };
 export function sideIwan(B, M, I, T = JAMB.deep) {
-  const S = SIDE, d = S.iwan.d, y5 = 5.05, hw = I.w / 2, back = -d; B.add(M.jamb, jamb(I, T).g); for (const s of [-1, 1]) B.add(M.plinth, box(I.x + s * (hw - 0.012) - 0.012, I.x + s * (hw - 0.012) + 0.012, 0, S.tile0, -T - 0.02, 0.09));
+  const S = SIDE, d = S.iwan.d, y5 = 5.05, hw = I.w / 2, back = -d; B.add(M.jamb, jamb(I, T).g); for (const g of feet(I, S.tile0)) B.add(M.jambFoot, g); for (const s of [-1, 1]) B.add(M.plinth, box(I.x + s * (hw - 0.012) - 0.012, I.x + s * (hw - 0.012) + 0.012, 0, S.tile0, -T - 0.02, 0.09));
   B.add(M.iwanVault, vault(I, T, d).translate(I.x, 0, 0));
   B.add(M.iwanBack, face([[I.x - hw, 0], ...backLine(hw).map(([x, y]) => [I.x + x, y]), [I.x + hw, 0]], [], { u0: I.x - hw, su: IWAN.w, v0: 0, sv: IWAN.h }).translate(0, 0, back + 0.004)); B.add(M.plinth, box(I.x - hw, I.x + hw, 0, 1.1, back, back + 0.05));
   const win = { x: I.x, ...IWAN.win }, dr = { x: I.x, ...IWAN.door };

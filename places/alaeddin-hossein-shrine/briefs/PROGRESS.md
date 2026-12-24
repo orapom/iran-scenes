@@ -531,3 +531,9 @@ P18 complete
 18:09 P19 minarets' muqarnas anew as stepped tiers after c2015-minaret at full size, check band, tower tiles, library: looked at
 18:11 P19 corners over the front's arches finer, their lotus flowers
 18:16 P19 os2282 (5184 px) read anew: nine pieces of square Kufic on the west wing's pilasters traced (wing-chains.js), a blind comparison runs; a worker draws the wing's band, end of sura 62, from os2282 and os2095 together
+18:22 P19 PUBLISHED 278ad847 second step. Next: seminary's front and court paving after os2282, west face's lower bays after the 2026 picture; the band of sura 62 is being drawn
+18:26 P19 seminary's long front anew after os2282 (seminary-wall.js); court paving calmer and greyer by the same photo
+18:34 P19 blue panels of today in the side faces' lower bays (bay-panels.js), foot of the side iwans' band, finer scrolls on the side faces, lantern on the seminary's roof
+EITAA: findings in ../dig/eitaa/FINDINGS.md
+18:38 P19 band of sura 62 (62:10, 62:11, closing words) drawn and on the wall; blind reading 1: all words read, no dot wrong, some joins and teeth to compare with the photo: back to the drawer; checks running
+18:51 P19 checks: rooms 0 px, outside up to 547 px at one eye by the west strip, 83 jumps, every room reached (a sliver over the library's door had shut it: mended); second blind reading of the band: no fault

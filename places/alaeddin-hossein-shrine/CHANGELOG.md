@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 19, third step: the end of sura 62 on the halls' west wing, the seminary's long front, today's blue panels in the side faces' lower bays
+- **Reviewed by:** the scores after pass 18 (point 2: "west face has no inscriptions"; court: buildings; east face: "oversized scrollwork"; whole: "computer-made paving"); a reader who was not told the text (`reviews/2026-12-24-pass19-read-back-jumua.md`); the session's own look beside os2282, west-face-commons-2026, bl18, c2017-4, day and night.
+- **West wing's long band:** 62:10, 62:11 and the closing formula, drawn stroke by stroke after two photos laid over each other (`letters/jumua.draw`), in its own border with the scroll panel at the outer end.
+- **Seminary's long front** (`seminary-wall.js`): pilasters, lozenges of glazed squares over the arches, the frieze with its small tiles («محمد», «الله»), spouts, ledge and parapet, the cream iron doors with interlaced lancets, loudspeakers; on the roof the eight-sided lantern (`seminary-lantern.js`), missing until now.
+- **Side faces:** the lower bays as they are today (`bay-panels.js`), in place of the doors of 2017 and the glass of 2023; the foot of the iwans' great band with its lobe on yellow; scrolls of the corners and blind panels finer.
+- **Court paving:** calmer from slab to slab, greyer, thinner joints, after os2282.
+- **Known deviation, open task:** the seminary's doorway stands 4.8 m too far north (NOTES.md, "The seminary's long front"); passage, museum and the garden court's way through must move with it.
+
 ## 2026-12-24: pass 19, second step: the minarets' muqarnas, the halls' south faces after a sharp photo of the west side, with nine pieces of square Kufic
 - **Reviewed by:** the scores after pass 18 (point 9; front: "flat tile ornament"; clock tower: "grey mosaic panels"; library: "mottled orange panes"; west face: blank); a second worker who compared the traced Kufic with the photo square by square (`reviews/2026-12-24-pass19-read-back-kufic.md`: two squares and one grid mended); the session's own look beside c2015-minaret at 4966 px, os2282, os2095, c2017-4, day and night.
 - **Minarets:** muqarnas anew in real steps, three tiers of niches with hanging blocks between, each niche's own tile (`muqarnas.js`); the check band under the balcony with its true lozenges.

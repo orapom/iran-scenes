@@ -2,6 +2,8 @@
 // picture): two rows of tiled arches round a garden with a long blue pool, plastered vaults with a drawn net, red-brown dadoes,
 // small green windows over the doors. Toward the court a brick wall of blind arches with a stair up to the library
 // (library.js); three steps lead from the court into the garden, as the sources say. Cells behind the arches: shut, not known.
+import { DOOR, dress } from './seminary-wall.js';
+import { build as lantern } from './seminary-lantern.js';
 import { CylinderGeometry, Group, SphereGeometry } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { WEST } from './plan.js';
@@ -47,13 +49,15 @@ function side(M, L, n, { odd = 0, tiled = -1 } = {}) {
 }
 // the wall to the shrine's court; local x = Q.z1 - z
 function toCourt(M) {
-  const S = new Bag(), D = Q.z1 - Q.z0, u = (z) => Q.z1 - z, blind = [16.4, 13.3, 9.9, -0.4, -3.8, -7.2, -15, -18.3].map((z) => ({ x: u(z), w: 2.6, y0: 1.3, spring: 3.6, apex: 5.0 })), dr = { x: u(R.door), w: 2.5, y0: R.f, spring: 3.95, apex: 5.05 }, ir = { ...dr, x: u(R.iron) }, ps = { x: u((R.pass[0] + R.pass[1]) / 2), w: 2.0, y0: 0.02, spring: 2.7, apex: 4.15 };
-  S.add(M.paleBrick, face([[0, 0], [D, 0], [D, Q.h], [0, Q.h]], [...blind, dr, ir, ps].map((a) => arch({ ...a, y0: a.y0 + 0.001 })))); S.add(M.paleBrick, box(0, D, Q.h, Q.h + 0.55, -0.3, 0)); S.add(M.render, box(0, D, Q.h + 0.55, Q.h + 0.62, -0.36, 0.06)); hline(S, M, 0, D, Q.h - 0.16, Q.h - 0.04, 0.09); S.add(M.plinth, box(0, ps.x - 1.05, 0, 0.7, 0, 0.05)); S.add(M.plinth, box(ps.x + 1.05, D, 0, 0.7, 0, 0.05));
-  for (const a of blind) { S.add(M.paleBrick, reveal(arch(a), 0, -0.14)); S.add(M.paleBrick, face(arch(a)).translate(0, 0, -0.14)); } for (const a of [...blind, dr, ir]) { edge(S, M, a); S.add(M.bandBrick, face([[a.x - a.w / 2 - 0.1, a.spring - 0.1], [a.x + a.w / 2 + 0.1, a.spring - 0.1], [a.x + a.w / 2 + 0.1, a.apex + 0.25], [a.x - a.w / 2 - 0.1, a.apex + 0.25]], [arch({ ...a, y0: a.spring - 0.1 })]).translate(0, 0, 0.01)); } for (let x = 1.6; x < D; x += 3.4) S.add(M.check, box(x - 0.09, x + 0.09, Q.h - 0.42, Q.h - 0.24, 0, 0.02));
-  // the two glazed iron doors with fan lights of coloured glass (mh-16; from inside ap-manuscripts, ap-library); the southern one stands open
-  for (const a of [dr, ir]) { const z = -0.22, open = a === dr; S.add(M.paleBrick, reveal(arch(a), 0, -0.45, false)); S.add(M.fanGlass, face(arch({ ...a, y0: 4.0 }), [], { u0: a.x - a.w / 2, su: a.w, v0: 4.0, sv: 1.6 }).translate(0, 0, z)); S.add(M.cabin, box(a.x - a.w / 2, a.x + a.w / 2, 3.93, 4.03, z - 0.04, z + 0.05)); for (const k of open ? [-1, 1] : [-0.5, 0.5]) { const x = a.x + k * (a.w / 2) * (open ? 0.98 : 1), w = a.w / 2 - 0.03; const P = new Bag(); P.add(M.cabin, box(-w / 2, w / 2, 0, 0.08, -0.025, 0.025)); P.add(M.amber, face([[-w / 2, 0.55], [w / 2, 0.55], [w / 2, 1.94], [-w / 2, 1.94]], [], { u0: -w / 2, su: 0.5, v0: 0.55, sv: 0.5 })); for (const y of [0.99, 1.45]) P.add(M.cabin, box(-w / 2, w / 2, y - 0.03, y + 0.03, -0.014, 0.014)); P.add(M.cabin, box(-0.045, 0.045, 0.55, 1.94, -0.014, 0.014)); for (const e of [-1, 1]) P.add(M.cabin, box(e * (w / 2 - 0.03) - 0.03, e * (w / 2 - 0.03) + 0.03, 0.08, 1.94, -0.016, 0.016)); P.add(M.cabin, box(-w / 2, w / 2, 0.08, 0.55, -0.01, 0.01)); for (let i = 0; i <= 6; i++) P.add(M.cabin, box(-w / 2 + i * w / 6 - 0.014, -w / 2 + i * w / 6 + 0.014, 0, 1.98, -0.02, 0.02)); P.add(M.cabin, box(-w / 2, w / 2, 1.92, 2.04, -0.025, 0.025));
-      for (const [m, G] of P.m) for (const g of G) S.add(m, open ? g.translate(w / 2, R.f, 0).rotateY(Math.PI / 2).translate(x, 0, z - 0.02) : g.translate(x, R.f, z)); } }
-  front(S, M, ps, Q.h, [[ps.x, M.semBoardB, 1.5, 1.1], [(dr.x + ir.x) / 2, M.semBoardA, 2.0, 1.15]]); return S;
+  const S = new Bag(), D = Q.z1 - Q.z0, u = (z) => Q.z1 - z, HEAD = 5.12, B0 = (z, o = {}) => ({ x: u(z), w: 2.6, y0: 1.3, spring: 3.6, apex: 5.0, ...o }), dr = { x: u(R.door), w: DOOR.w, y0: R.f, spring: 3.95, apex: 5.05, piece: 'smAllah', glazed: true }, ir = { ...dr, x: u(R.iron), piece: null };
+  // in order from the south; which of them are walled up, which carry a tile that can be read: os2282
+  const bays = [B0(22.9), B0(19.7), B0(16.4), B0(13.2, { kind: 'jali', piece: 'smMuhammad' }), B0(9.9, { kind: 'speaker', piece: 'smAllahM' }), dr, ir, B0(-0.4), B0(-3.8, { kind: 'speaker' }), B0(-7.2), B0(-15), B0(-18.3)], blind = bays.filter((q) => !q.glazed), ps = { x: u((R.pass[0] + R.pass[1]) / 2), w: 2.0, y0: 0.02, spring: 2.7, apex: 4.15 };
+  S.add(M.paleBrick, face([[0, 0], [D, 0], [D, Q.h], [0, Q.h]], [...bays, ps].map((a) => arch({ ...a, y0: a.y0 + 0.001 })))); S.add(M.plinth, box(0, ps.x - 1.05, 0, 0.7, 0, 0.07)); S.add(M.plinth, box(ps.x + 1.05, D, 0, 0.7, 0, 0.07));
+  for (const a of blind) { S.add(M.paleBrick, reveal(arch(a), 0, -0.14)); S.add(M.paleBrick, face(arch(a)).translate(0, 0, -0.14)); } dress(S, M, bays, HEAD, D, (a, n) => a.x < ps.x && n.x > ps.x);
+  // the two glazed iron doors; the southern one stands open: its fan over the way, its leaves turned out into the room
+  for (const a of [dr, ir]) { const z = -0.26, open = a === dr, uv = { u0: a.x - DOOR.w / 2, su: DOOR.w, v0: R.f, sv: DOOR.h }, y0 = open ? R.f + DOOR.bar - 0.02 : R.f; S.add(M.paleBrick, reveal(arch(a), 0, -0.45, false)); S.add(M.smGlass, face(arch({ ...a, y0 }), [], uv).translate(0, 0, z - 0.03)); S.add(M.smIron, face(arch({ ...a, y0 }), [], uv).translate(0, 0, z)); S.add(M.cabin, box(a.x - DOOR.w / 2, a.x + DOOR.w / 2, R.f + DOOR.bar, R.f + DOOR.bar + 0.07, z - 0.03, z + 0.05));
+    if (open) for (const k of [-1, 1]) { const w = DOOR.w / 2, x = a.x + k * w * 0.98, L = [[0, R.f + 0.01], [w, R.f + 0.01], [w, R.f + DOOR.bar], [0, R.f + DOOR.bar]]; for (const [m, d] of [[M.smGlass, 0.012], [M.smIron, 0], [M.smIron, 0.03]]) S.add(m, face(L, [], { u0: 0, su: DOOR.w, v0: R.f, sv: DOOR.h }).rotateY(Math.PI / 2).translate(x + (k < 0 ? d : -d), 0, z - 0.02)); } }
+  front(S, M, ps, Q.h, [[ps.x, M.semBoardB, 1.5, 1.1], [(dr.x + ir.x) / 2, M.semBoardA, 2.0, 1.15]], 6.12); return S;
 }
 export function build(ctx) {
   const M = shared(ctx).M, N = gardenLight(ctx).M, I = inside(ctx).M, G = new Group(), B = new Bag('seminary'), F = new Bag('seminary-floor'), P = Math.PI, W = Q.x1 - Q.x0, D = Q.z1 - Q.z0; void I; G.name = 'seminary';
@@ -76,5 +80,5 @@ export function build(ctx) {
   // the garden: its paving round the pool; pool, beds, trees and trellis are in garden.js
   for (const [a, b, c, e] of [[CX0 - 0.05, POOL.x0 - POOL.rim, CZ0, CZ1], [POOL.x1 + POOL.rim, CX1 + 0.05, CZ0, CZ1], [POOL.x0 - POOL.rim, POOL.x1 + POOL.rim, CZ0, POOL.z0 - POOL.rim], [POOL.x0 - POOL.rim, POOL.x1 + POOL.rim, POOL.z1 + POOL.rim, CZ1]]) F.add(N.plinth, box(a, b, Y - 0.12, Y, c, e)); const gd = garden(ctx); G.add(gd);
   for (const [a, b, c, e] of [[CX0 - 1.4, CX0, CZ0, CZ1], [CX1, CX1 + 1.4, CZ0 + CUT, CZ1], [CX0, CX1, CZ0 - 1.4, CZ0], [CX0, CX1, CZ1, CZ1 + 1.4]]) F.add(N.plinth, box(a, b, Y - 0.1, Y + 0.355, c, e));
-  const f = F.group(false), wl = B.group((m) => ![M.amber, M.fanGlass].includes(m)); f.traverse((o) => { o.castShadow = false; }); G.add(wl, f); G.userData = { floors: [f], walls: [wl, ...gd.userData.solids], garden: gd }; return G;
+  const f = F.group(false), wl = B.group((m) => ![M.amber, M.fanGlass, M.smGlass].includes(m)); f.traverse((o) => { o.castShadow = false; }); G.add(wl, f, lantern(ctx)); G.userData = { floors: [f], walls: [wl, ...gd.userData.solids], garden: gd }; return G;
 }
