@@ -22,7 +22,7 @@ export const meta = {
   budget: { tris: 140000 },
 };
 function wing(M, west = false) {   // a short south face: x from the inner corner outward
-  const B = new Bag(), { W } = WING; wingFace(B, M);
+  const B = new Bag(), { W } = WING; wingFace(B, M, west);
   for (const [x, y] of west ? [[0.78, 1.75], [1.86, 1.75]] : [[0.78, 1.8], [1.82, 1.8], [2.86, 1.8], [3.95, 1.95]]) {   // (the west side has two: dh-west-day)   // four air coolers side by side on thin stands, white louvred faces in blue frames (c2017-4)
     const h = 1.15, a = x - 0.48, b = x + 0.48, z0 = 0.12, z1 = 0.98; B.add(M.blue, box(a, b, y, y + h, z0, z1)); B.add(M.cabin, box(a + 0.05, b - 0.05, y + 0.07, y + h - 0.08, z1, z1 + 0.012)); for (let i = 0; i < 4; i++) { const q = a + 0.085 + i * 0.205; B.add(M.louvreGrey, box(q, q + 0.165, y + 0.2, y + h - 0.12, z1 + 0.012, z1 + 0.014)); for (let j = 0; j < 15; j++) B.add(M.cabin, box(q, q + 0.165, y + 0.215 + j * 0.054, y + 0.24 + j * 0.054, z1 + 0.012, z1 + 0.026)); } B.add(M.blue, box(a, b, y + 0.07, y + 0.1, z1, z1 + 0.02));
     for (const [e, s] of [[a, -1], [b, 1]]) B.add(M.cabin, box(s < 0 ? e - 0.012 : e, s < 0 ? e : e + 0.012, y + 0.07, y + h - 0.08, z0 + 0.06, z1 - 0.06)); for (const s of [-0.42, 0.42]) for (const z of [z0 + 0.05, z1 - 0.05]) B.add(M.iron, box(x + s - 0.016, x + s + 0.016, 0, y, z - 0.016, z + 0.016)); B.add(M.iron, box(a, b, 0.55, 0.58, z1 - 0.065, z1 - 0.035)); }

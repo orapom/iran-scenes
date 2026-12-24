@@ -33,7 +33,7 @@ export function build(ctx) {
   B.add(M.footYellow, lathe([[Q.r0, 2.51], [Q.r0 + 0.02, 2.52], [Q.r0 + 0.026, 2.5425], [Q.r0 + 0.02, 2.565], [Q.r0, 2.575]], 56));
   // the muqarnas, the check band under the balcony
   const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; rings(B, M.muq, y);
-  const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setX(i, cu.getX(i) * 18); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));
+  const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv, cp = chk.attributes.position; for (let i = 0; i < cu.count; i++) cu.setXY(i, cu.getX(i) * 48, (cp.getY(i) - Q.muq[1]) / (Q.balc - Q.muq[1])); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));
   // twelve columns with stepped capitals, pierced panels between them
   const rc = 1.86, yc = 25.12;
   for (let i = 0; i < 12; i++) {

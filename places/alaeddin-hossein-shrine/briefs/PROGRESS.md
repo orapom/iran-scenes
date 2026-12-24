@@ -527,3 +527,7 @@ P18 complete
 17:44 P19 halls of piers: tulip lamps, timber windows, book shelves, onyx, light in patches; checks running
 17:50 P19 the real mountains round Shiraz from SRTM (mountains.js) in place of ridges of our own; tomb chamber's vaults after bl12 (tomb-vault.js): no crossing ribs, band with medallions, slivers; asphalt warmer
 18:06 P19 checks: hidden lists anew (rooms 0 px, outside up to 496 px), 82 jumps, every room reached
+18:07 P19 PUBLISHED d62d28db first step. Next: minarets' muqarnas after c2015-minaret, tower's tiles, library
+18:09 P19 minarets' muqarnas anew as stepped tiers after c2015-minaret at full size, check band, tower tiles, library: looked at
+18:11 P19 corners over the front's arches finer, their lotus flowers
+18:16 P19 os2282 (5184 px) read anew: nine pieces of square Kufic on the west wing's pilasters traced (wing-chains.js), a blind comparison runs; a worker draws the wing's band, end of sura 62, from os2282 and os2095 together

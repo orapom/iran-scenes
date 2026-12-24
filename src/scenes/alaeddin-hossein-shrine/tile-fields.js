@@ -6,7 +6,7 @@ import { arab } from '../../lib/shrine/ornament.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
 
-import { khatai } from './khatai.js';
+import { khatai, lotus } from './khatai.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/tile-fields', name: { fa: 'نقش کاشی‌های نما', en: 'The tile designs of the front' },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -58,12 +58,12 @@ export function corners(P, x0, x1, y0, y1, A, o) {
   while (spots.length < o.n && tries++ < 6000) { const r = o.r[0] + R() * (o.r[1] - o.r[0]), dx = R() * (hw - e), y = y0 + R() * (y1 - y0 - e * 0.6); if (y < arc(dx) + r * 0.2) continue; if (spots.every(([a, b, q]) => Math.hypot(a - dx, b - y) > (q + r) * (o.pack ?? 0.86))) spots.push([dx, y, r]); }
   const kinds = spots.map(() => [R(), R(), R()]);
   for (const s of S) spots.forEach(([dx, y, r], i) => { if (!i) return; const [p, q, t] = kinds[i], x = A.x + s * dx, a = s > 0 ? q * 6.28 : Math.PI - q * 6.28;
-    if (o.kind === 'ribbon') { const d = p < 0.5 ? 1 : -1; curl(P, x, y, r, a, s * d, o.shade, 0.042, null); curl(P, x, y, r, a, s * d, o.line, 0.025, o.cols[i % o.cols.length]); for (const k of [0.9, 2.4, 3.9]) sprig(P, x + Math.cos(a + s * d * k) * r * 0.78, y + Math.sin(a + s * d * k) * r * 0.78, r * 0.85, -(a + s * d * k) + s * 1.1, o.line); if (i % 4 === 0) flower(P, x, y, r * 0.55, 5, o.cols[1], o.cols[0], a); }
+    if (o.kind === 'ribbon') { const d = p < 0.5 ? 1 : -1; curl(P, x, y, r, a, s * d, o.shade, 0.03, null); curl(P, x, y, r, a, s * d, o.line, 0.0165, o.cols[i % o.cols.length]); for (const k of [0.9, 2.4, 3.9]) sprig(P, x + Math.cos(a + s * d * k) * r * 0.78, y + Math.sin(a + s * d * k) * r * 0.78, r * 0.8, -(a + s * d * k) + s * 1.1, o.line); if (i % 2 === 0) flower(P, x, y, r * 0.55, 5, o.cols[1], o.cols[0], a); }
     else if (o.kind === 'round') { if (p < 0.62) { g.fillStyle = o.cols[i % o.cols.length]; g.beginPath(); g.arc(X(x), Y(y), r * 0.62 * u, 0, 7); g.fill(); flower(P, x, y, r * 0.55, 6, o.line, o.heart, a); } else { sprig(P, x, y, r * 2.1, a, o.line); sprig(P, x, y - r * 0.4, r * 1.4, a + 0.9, o.leaf); } }
     else { curl(P, x, y, r * 0.95, a, p < 0.5 ? 1 : -1, o.stem, 0.012, null); if (p < 0.5) { sprig(P, x, y, r * 1.5, a, o.line); sprig(P, x + r * 0.3 * s, y - r * 0.3, r * 1.1, a + 1.3, o.line); } else flower(P, x, y, r * 0.62, 5, o.cols[i % o.cols.length], o.heart, t * 6); } });
   // the great flower of the corner: four pointed petals set as a lozenge, a second one in it
   for (const s of S) { const x = A.x + s * (hw - fx), y = y1 - fy, pet = (r, col, w) => { g.save(); g.translate(X(x), Y(y)); g.fillStyle = col; for (let i = 0; i < 8; i++) { const q = r * (i % 2 ? 0.8 : 1), z = w * 0.62; g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(q * u * z, -q * u * 0.2, q * u * z, -q * u * 0.72, 0, -q * u); g.bezierCurveTo(-q * u * z, -q * u * 0.72, -q * u * z, -q * u * 0.2, 0, 0); g.fill(); } g.restore(); };
-    pet(fr * 1.18, o.fEdge, 0.72); pet(fr, o.fCol, 0.62); flower(P, x, y, fr * 0.62, 4, o.fIn, o.heart, Math.PI / 4); }
+    if (o.kind === 'ribbon') { lotus(g, X(x), Y(y), fr * 1.15 * u, s * Math.PI / 4, [o.fEdge, o.fCol, o.fIn], '#7a3420'); lotus(g, X(x - s * fr * 0.08), Y(y - fr * 0.08), fr * 0.82 * u, s * Math.PI / 4, [o.fIn, o.fCol, o.fEdge], o.fEdge); continue; } pet(fr * 1.18, o.fEdge, 0.72); pet(fr, o.fCol, 0.62); flower(P, x, y, fr * 0.62, 4, o.fIn, o.heart, Math.PI / 4); }
   g.restore(); P.tileGrid(clip, 0.2); P.outline([[A.x - A.w / 2 - 0.03, A.spring - 0.4], ...Array.from({ length: 33 }, (_, i) => { const t = i / 16 - 1; return [A.x + t * (A.w / 2 + 0.03), arc(Math.abs(t) * A.w / 2) + 0.03]; }), [A.x + A.w / 2 + 0.03, A.spring - 0.4]], o.lip ?? '#3a2c50', 0.04);
 }
 // the long panel between the storeys: one long cartouche with a lobed head at both ends on turquoise corners; in it small ring

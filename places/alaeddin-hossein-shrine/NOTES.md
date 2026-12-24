@@ -591,6 +591,19 @@ The west side has the same borders and a bare field: its band is on no picture n
 c2017-4 at 8320 px (east side; the west one the same way round, dh-west-day). From the inner corner outward: narrow bay (0.25 to 2.9 m), pilaster, wide bay (4.2 to 7.9), pilaster, two tall blind niches, pilaster (sizes C, as measured in pass 5). In each storey from above: a panel of ivory scrolls on dove grey with two blue medallions in cream petals, a panel with a violet lettered field between turquoise scrolls, windows with round heads in deep double brick rims, small fields of star brick beside the heads.
 In the wide bay a belt of raised star brick takes the place of the lower medallion panel. Pilasters: short raised bricks slanting left and right by turns, chains of three dark lozenges, then turquoise ones. Niches: above stepped lozenges in raised brick, below stars. The lower middle window has a white iron net; one air conditioner hangs in the upper narrow window, one under the lower right one (2017, B). Colour of the brick by os2095 (sun, 2026) paler than on c2017-4 (evening): taken between.
 Words of the four violet fields (LIST 69): not read, plain.
+
+**Pass 19, after os2282 (the west wing by day at 5184 px, a photo listed long ago for the seminary's wall) and os2095:**
+| What | Value | Grade |
+|---|---|---|
+| Pilasters | chain of three equal turns: great dark lozenge (0.5 m to its point, sides stepped in), a small one above and below with a turquoise four-leaf, turquoise lines crossing round a small lozenge between; middles of the great ones at 0.14, 0.5 and 0.86 of 9.1 m; squares of 4 cm, 4.75 cm apart | B |
+| Square Kufic, west only | nine pieces, each different: 9 x 9 squares of 5 cm (six), 11 x 13 (two), 11 x 7 (one); traced square by square, compared by a second worker (`reviews/2026-12-24-pass19-read-back-kufic.md`). Read for certain: «الله» in the middle of the uppermost piece beside the shrine; perhaps «محمد» twice in the one below it; the others not read | B; reading C |
+| Iron tie over the middle pieces | hides one course; of piece D only its two sure squares are set there, of B the course as os2095 shows it under the tie | B, C |
+| East, 2017 | two turquoise four-leaves in every great lozenge, no words (c2017-4) | B |
+| Panels | ivory border of pink palmettes; violet-grey with ivory scrolls, two cream cartouches round blue lozenges, turquoise rounds between; lettered ones: turquoise ends with roses, violet field with round scalloped ends, 2.1 m broad of 3.7 | B |
+| Belt between the storeys | cut-brick strapwork of eight-pointed stars on grey-green, west in both bays; east in the broad bay only | B |
+| Windows | brown timber, fans of coloured glass, bright steel nets in all lower ones, brown blinds above; small fields of raised lozenges in a rust (above) or turquoise (below) line over the narrow ones; turquoise joints between the bricks | B |
+
+The words of the lettered panels (four, west) stand on os2282 about 70 px high: to be looked at by one who draws.
 The band under the eave (76:1 to 11), looked at again in pass 18 by a worker who draws, on c2017-4 and bl18 laid flat over each other: field 0 to 10.2 m from the corner, then 0.85 m of turquoise scrolls (as built). About 45 % of its letters can be followed (his judgement by eye), so it is not drawn after the original and stays in the library's letters. For the text speak its length, the great kaf at «مسكينا», the loops at «ويطعمون الطعام», and the east face's band, which goes on in the middle of verse 11. **Open:** near the right end (8.2 to 9.5 m) three long slanting strokes are seen where the text has two kafs; the right end lies in glare. One photo of this wing from in front without sun on the tiles would settle it (field at least 120 px high). Until pass 18 the windows were pointed and the fields filled with a small pattern.
 
 ## The halls' long walls

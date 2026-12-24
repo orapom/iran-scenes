@@ -72,7 +72,8 @@ export function doorSheet(kind) {
 }
 // the white, navy and yellow check band under the balconies
 export function smallSheet(kind) {
-  if (kind === 'check') { const [c, g] = canvas(128, 64); g.fillStyle = '#ece6d2'; g.fillRect(0, 0, 128, 64); for (let i = 0; i < 2; i++) for (const [r, col] of [[3, '#26264c'], [1.6, '#d8a640']]) for (let y = -3; y <= 3; y++) { const w = Math.max(0, r - Math.abs(y)); if (w > 0) { g.fillStyle = col; g.fillRect(32 + i * 64 - w * 8, 32 + y * 8 - 4, w * 16, 8); } } g.fillStyle = '#2f8a90'; g.fillRect(0, 0, 128, 5); g.fillRect(0, 59, 128, 5); return tex(c); }
+  if (kind === 'check') {   // the check band under the balcony (c2015-minaret at full size): stepped lozenges of navy round yellow crosses on white, one touching the next, half ones above and below between them; one lozenge a repeat
+    const n = 14, q = 12, [c, g] = canvas(n * q, n * q); g.fillStyle = '#ece6d2'; g.fillRect(0, 0, n * q, n * q); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const e = (X, Y) => Math.abs(x + 0.5 - X) + Math.abs(y + 0.5 - Y), d0 = e(7, 7), d1 = Math.min(e(0, 0), e(14, 0), e(0, 14), e(14, 14)), v = d0 <= 2 ? 2 : d0 <= 3 ? 0 : d0 <= 6 ? 1 : d1 <= 1 ? 2 : d1 <= 2 ? 0 : d1 <= 3 ? 1 : 0; if (v) { g.fillStyle = v === 1 ? '#26264c' : '#d8a640'; g.fillRect(x * q, y * q, q, q); } } return tex(c); }
 }
 // the mosque's orange wooden screens of rosettes, the crosses of the metal fence (cut out)
 export function woodSheet(kind) {

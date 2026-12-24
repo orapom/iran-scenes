@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 19, second step: the minarets' muqarnas, the halls' south faces after a sharp photo of the west side, with nine pieces of square Kufic
+- **Reviewed by:** the scores after pass 18 (point 9; front: "flat tile ornament"; clock tower: "grey mosaic panels"; library: "mottled orange panes"; west face: blank); a second worker who compared the traced Kufic with the photo square by square (`reviews/2026-12-24-pass19-read-back-kufic.md`: two squares and one grid mended); the session's own look beside c2015-minaret at 4966 px, os2282, os2095, c2017-4, day and night.
+- **Minarets:** muqarnas anew in real steps, three tiers of niches with hanging blocks between, each niche's own tile (`muqarnas.js`); the check band under the balcony with its true lozenges.
+- **Halls' south faces** (`wing-chains.js`, `wing-sheets.js`, `hall-wing.js`): pilasters brick by brick with their chains; on the west the nine pieces of square Kufic, missing until now; panels, belt, windows with coloured fans and steel nets, turquoise joints.
+- **Front:** finer white scrolls and lotus flowers in the corners over the arches. **Clock tower:** its two star tiles in full colour. **Library:** veined floor, redder wood, clearer amber glass, more shade.
+
 ## 2026-12-24: pass 19, first step: the side iwans' inside and depth, the great iwan's vault, the galleries' rails, lamps and windows of the halls of piers
 - **Reviewed by:** the scores after pass 18 (points 1, 5, 6, 8, 10; front and great iwan: "coarse balcony lattice", "vault is a regular pyramid grid"); the session's own look beside v-jKi5c-126.4, c2018 at 6000 px, mh-04, ls28, dh-pierhall-6, dh-hall-two, day and night.
 - **Side iwans:** the broad arch has its true depth (1.75 m), so that sura 85 stands at its true 0.76 m (it was at two thirds). Inside anew after the film's frame: ribbed vault round a sun (`iwan-vault.js`), side panels with oval suns, the back wall field by field. The white wall of 2018 in the east is yellow, as on every newer picture.
