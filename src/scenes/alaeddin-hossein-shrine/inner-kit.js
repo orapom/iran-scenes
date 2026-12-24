@@ -9,7 +9,8 @@ import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 export const place = (B, S, ry, x, z, y = 0) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.clone().rotateY(ry).translate(x, y, z)); return B; };   // copies, so one bag can be set in several places
 export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
 // a raised guard of mirror teeth along a line of points
-export const guard = (S, M, pts, w = 0.09, d = 0.045, closed = false) => S.add(M, moulding(pts, w, d, closed));
+// between two dark lines: `line`, set by inside.js, is the shadow that parts it from the field on either side (int2015-1)
+export const guard = (S, M, pts, w = 0.09, d = 0.045, closed = false) => { S.add(M, moulding(pts, w, d, closed)); if (guard.line && w > 0.045) S.add(guard.line, moulding(pts, w + 0.022, 0.012, closed)); return S; };
 // a blind arched panel, its field 3 cm back behind the guard; a rectangular one
 export function blind(S, field, edge, o, w = 0.08) { S.add(field, face(arch(o)).translate(0, 0, 0.012)); guard(S, edge, arch(o), w, 0.05); S.add(edge, box(o.x - o.w / 2 - w, o.x + o.w / 2 + w, o.y0 - 0.05, o.y0, 0, 0.055)); }
 export function tablet(S, field, edge, x0, x1, y0, y1, w = 0.06) { S.add(field, face(rect(x0, x1, y0, y1)).translate(0, 0, 0.012)); guard(S, edge, rect(x0, x1, y0, y1), w, 0.045, true); }

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 16, second step: cut glass in the tomb chamber's vaults, a quieter zarih
+- **Reviewed by:** the scores after pass 15 (points 1, 2, 8); the session's own look beside bl12, bl17, bl00, int2015-1, pano2014, day and night.
+- **Tomb chamber, vaults of the four arms:** real folded glass instead of a drawn sheet that ran out into streaks: fields of eight-pointed stars raised in the middle, some 9000 panes the size of a hand, each showing the chamber along its own ray, some green, some silver (bl12).
+- **Frames and arch bands** silver between dark lines (they were thin gold threads on green); a little less green over all, more silver.
+- **Great hall:** panes farther off than 8 m show the hall more and more blurred, so distant fans no longer break up into hard white stripes.
+- **Zarih:** the black strip of leaves at its foot is gone, for bl17 shows a plain grey ledge; beaten silver in greys instead of black and white, paler glass behind the grilles, gold less orange. **Beside it:** the stone dado goes round the end of the wall.
+- **Left:** seven of the crest's south ovals and all those of the other sides carry ornament: their names are on no picture sharp enough.
+
 ## 2026-12-24: pass 16, first step: the porch after its near pictures, the front's colours, the panels by the minaret
 - **Reviewed by:** the scores after pass 15 (points 3, 6, 7); the session's own look beside dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-lattice-low, dh-iwan-wall, day and night, with colours measured by region.
 - **Front porch, shape:** the wall between its two bays is a thick pier (0.8 m, was 0.34) with an arch of brick, a strip of tile in its underside and a narrow framed panel on either jamb.

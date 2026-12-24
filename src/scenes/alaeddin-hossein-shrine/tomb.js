@@ -4,12 +4,14 @@
 // toothed guards, the arms' vaults in big cut stars. The all-round picture pano2014 settles the plan: broad low half-arches open only on
 // the north, on both sides of the zarih, to the two rooms behind (tomb-corner.js); everywhere else the walls are closed, with blind panels, and the east and
 // west arms end in carved wooden doors under a tall latticed window.
-import { Group } from 'three';
+import { Group, Mesh } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tombCarpets } from './carpets-laid.js';
 import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { corner } from './tomb-corner.js';
+import { starFacets } from './crisp-mirror.js';
 import { doorWall, drawnPanels, pier, star } from './tomb-panels.js';
 import { blind, cornice, grow, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
 
@@ -43,7 +45,7 @@ function arm(M, len, end, PANEL) {
   const S = new Bag(), a = Q.arm, z0 = -Q.h, z1 = z0 - len, zm = z0 - len / 2, open = end === 'hall';
   for (const s of [-1, 1]) { const W = new Bag(); if (!open) lower(W, M, -len / 2, len / 2, c0 + 0.1, Q.dado, []); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
     W.add(M.starG, face(rect(-len / 2, len / 2, c1, Q.spring))); W.add(M.edge, strip(-len / 2, len / 2, Q.spring - 0.12, Q.spring, 0.03)); if (!open) star(W, M, PANEL, 0, len > 3 ? 2 : 1); if (len > 3) for (const x of [-len / 4, len / 4]) tablet(W, M.scroll, M.edge, x - 0.75, x + 0.75, 4.2, 4.78); place(S, W, s > 0 ? -Math.PI / 2 : Math.PI / 2, s * a, zm); }
-  const V = vault({ w: a * 2, spring: Q.spring, apex: Q.apex, d: len, n: 12 }); S.add(M.gem, V.translate(0, 0, z0));
+  S.vault = starFacets(arch({ x: 0, w: a * 2, y0: Q.spring, spring: Q.spring + 0.001, apex: Q.apex }, 20), len, 0.5).translate(0, 0, z0);   // a mesh of its own: a bag would drop the panes' own numbers
   if (open) for (const z of [zm]) { const R = new Bag(); guard(R, M.edge, arch({ x: 0, w: a * 2 - 0.02, y0: Q.spring, spring: Q.spring, apex: Q.apex - 0.02 }, 14).map(([x, y]) => [x * 0.985, y - 0.03]), 0.05, 0.12); place(S, R, 0, 0, z); }
   const E = new Bag(), big = { w: a * 2, spring: Q.spring, apex: Q.apex };
   if (end === 'hall') { const o = { x: 0, w: 3.6, y0: 0, spring: 4.7, apex: 7.1 }; E.add(M.starG, face([...arch({ x: 0, ...big, y0: 0 }, 14)], [arch({ ...o, y0: 0.001 }, 14)])); guard(E, M.edge, arch({ ...o, y0: Q.dado }, 14), 0.12, 0.05); E.add(M.net, reveal(arch(o, 14), 0, -0.8, false)); }
@@ -74,11 +76,11 @@ function room(M, Z, toHall) {
   return S;
 }
 export function build(ctx) {
-  const { M } = inside(ctx), B = new Bag('tomb'), P = Math.PI, G = new Group(); G.name = 'tomb';
+  const { M } = inside(ctx), B = new Bag('tomb'), P = Math.PI, G = new Group(); G.name = 'tomb'; guard.line = M.black;
   for (let i = 0; i < 4; i++) { const S = side(M, i === 0), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
-  const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; place(B, arm(M, len.n, 'hall'), 0, 0, 0); const D = drawnPanels(ctx); place(B, arm(M, len.e, 'shut', D), -P / 2, 0, 0); place(B, arm(M, len.e, 'shut', D), P / 2, 0, 0); place(B, arm(M, len.s, 'door', D), P, 0, 0);
+  const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; const D = drawnPanels(ctx), V = []; for (const [l, end, ry] of [[len.n, 'hall', 0], [len.e, 'shut', -P / 2], [len.e, 'shut', P / 2], [len.s, 'door', P]]) { const A = arm(M, l, end, D); place(B, A, ry, 0, 0); V.push(A.vault.rotateY(ry)); } { const m = new Mesh(mergeGeometries(V), M.gemF); m.name = 'arm-vaults'; G.add(m); }
   for (const [Z, toHall, turn] of [[-ROOMS.nz, true, 0]]) { const R = room(M, Z, toHall); for (const [m, L] of corner(M).m) for (const g of L) R.add(m, g); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
   // the floor: carpets edge to edge, marble round the zarih (bl03) and in the doorway
   const F = new Bag('tomb-floor'); F.add(M.floor, box(-ROOMS.x1, ROOMS.x1, -0.05, FLOOR - 0.0115, -8.4, Q.s)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
-  const fl = F.group(false); fl.add(tombCarpets(ctx)); G.add(B.group(false), fl); G.userData.floors = [fl]; G.userData.applyColors = (c, night) => D.setNight(night); G.userData.update = () => D.look(); return G;
+  guard.line = null; const fl = F.group(false); fl.add(tombCarpets(ctx)); G.add(B.group(false), fl); G.userData.floors = [fl]; G.userData.applyColors = (c, night) => D.setNight(night); G.userData.update = () => D.look(); return G;
 }

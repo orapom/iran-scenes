@@ -32,7 +32,7 @@ export function metal(P, dark, mid, light, o = {}) {
   const [nc, ng] = canvas(W, H), [kc, kg] = canvas(W, H); ng.putImageData(N, 0, 0); kg.putImageData(K, 0, 0); o.paint?.(kg, ng); if (o.cut) { kg.globalCompositeOperation = 'destination-out'; o.cut(kg); kg.globalCompositeOperation = 'source-over'; }
   const map = tex(kc, !!o.wrap), normalMap = tex(nc, !!o.wrap); normalMap.colorSpace = ''; return { map, normalMap };
 }
-export const GOLD = ['#6b501c', '#c9a144', '#fff0b2'], SILVER = ['#5a5a5e', '#a2a3a8', '#eceef2'];
+export const GOLD = ['#6b501c', '#c9a144', '#fff0b2'], SILVER = ['#6a6a6e', '#94959a', '#c9cbd0'];
 
 // a post: one stem that waves up out of a vase, a peony in every bend, leaves between (bl17)
 export const POST = [0.13, 1.5];
@@ -94,9 +94,4 @@ export function stepSheet(k = 1) {
   P.garden(26, 0.016, 0.032, (x, y, r) => x > 0.06 + r && y > 0.045 + r * 0.6 && y < 0.225 - r * 0.6 && Math.abs(x - 0.5) + Math.abs(y - 0.135) * 1.2 < 0.5 - r, 0.5);
   const { g, X, Y, u } = P; for (const [v, b] of [[60, 0.011], [225, 0.005]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; g.beginPath(); g.roundRect(X(0.045), Y(0.232), 0.91 * u, 0.194 * u, 0.05 * u); g.stroke(); }
   return metal(P, '#77786c', '#aeac9c', '#d6d2c2', { k: 2.4, wrap: true });
-}
-// the silver foot under the grilles: a row of upright leaves between two mouldings; 0.24 x 0.16
-export function footSheet(k = 1) {
-  const P = heights(Math.round(300 * k), Math.round(200 * k), 0.24, 0.16, 90); P.stipple(2500 * k); for (const y of [0.01, 0.15]) P.ridge(0, y, 0.24, y, 0.016); for (const x of [0, 0.12, 0.24]) { for (const a of [-0.75, 0.75, -0.35, 0.35, 0]) P.petal(x, 0.03, Math.PI / 2 + a, 0.105 - Math.abs(a) * 0.05, 0.016, 235, 80); } for (const x of [0.06, 0.18]) { P.petal(x, 0.03, Math.PI / 2, 0.07, 0.014, 220, 80); P.boss(x, 0.115, 0.011); }
-  return metal(P, ...SILVER, { k: 3, wrap: true });
 }
