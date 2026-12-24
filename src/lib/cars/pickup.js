@@ -1,14 +1,14 @@
 // The one-ton pickup, mostly blue: two round lamps one over the other at each corner, a grille of bright squares, steel bumper, and the sheet-iron sides that are welded on
 // top of the bed with a shelf over the cab. After photographs from the front corner (SOURCES.md, pickup-*); 4.69 x 1.69 x 1.95 m with the sides, wheels 2.78 m apart.
 import { MAT, disc, rect, round } from './model.js';
-import { arch, bar, doorMirror, handle, house, inside, mudflap, pane, shell, wheel, wipers } from './body.js';
+import { arch, bar, doorMirror, handle, house, inside, mudflap, pane, plate, shell, wheel, wipers } from './body.js';
 import { one } from './show.js';
 
 export const meta = {
   id: 'shared/car-pickup', name: { fa: 'وانت', en: 'Pickup' }, kind: 'prop', place: 'shared', made: 'code',
   size: { w: 2.0, d: 4.72, h: 1.96 }, sources: ['src/lib/cars/SOURCES.md, rows pickup-*'], budget: { tris: 36000 },
 };
-export const spec = { l: 4.69, w: 1.69, h: 1.95, wheelbase: 2.78, track: 0.7, lamp: [0.69, 0.74], tail: [0.72, 0.68], solid: 1, yellow: 1 }, paints = { blue: 74, white: 14, cream: 6, green: 3, grey: 3 };
+export const spec = { l: 4.69, w: 1.69, h: 1.95, wheelbase: 2.78, track: 0.7, lamp: [0.69, 0.74], tail: [0.72, 0.68], solid: 1, plate: { public: 5, private: 6 } }, paints = { blue: 74, white: 14, cream: 6, green: 3, grey: 3 };
 const F = 2.27, A = [1.55, -1.23], R = 0.34;
 export function model(m) {
   const { q } = m, w = q > 1 ? 0.007 : 0.009, Y = 1.07;
@@ -36,6 +36,6 @@ export function model(m) {
   if (q) { m.seam('side', [[0.62, 1.55], [0.98, 1.06], [1.0, 0.4]], w); m.seam('side', [[-0.31, 1.55], [-0.31, 0.6], [-0.25, 0.4]], w); m.seam('side', [[1.0, 0.4], [-0.25, 0.4]], w); m.seam('side', [[1.0, 0.94], [2.2, 0.885]], w); if (q > 1) m.seam('top', [[-0.1, 1.15], [0.7, 1.09]], 0.016); }
   handle(m, -0.16, 0.95, MAT.chrome, { cup: false }); wheel(m, 0.79, A[0], { r: R, w: 0.19, style: 'steel', rim: 0.56 }); wheel(m, 0.785, A[1], { r: R, w: 0.19, style: 'steel', rim: 0.56 }); mudflap(m, 0.8, A[1] - 0.44, 0.5); doorMirror(m, 0.76, 1.17, 0.74, MAT.black, { w: 0.15, h: 0.22, d: 0.06 });
   m.mirror(); m.box([0, 0.5, -1.4], [0.7, 0.12, 1.9], MAT.dark); m.tube([[-0.75, 0.42, -1.23], [0.75, 0.42, -1.23]], 0.06, MAT.dark, 6); inside(m, { w: 0.66, rows: [0.1], dash: [0.72, 1.06], back: 1.12, seat: 0.68, floor: 0.45, bench: [0], mat: MAT.insideDark });
-  if (q > 1) m.box([0, 0.5, 2.385], [0.55, 0.13, 0.01], MAT.black); m.quad([[-0.26, 0.444, 2.392], [0.26, 0.444, 2.392], [0.26, 0.556, 2.392], [-0.26, 0.556, 2.392]], MAT.plate, [0, 0, 1]); m.quad([[-0.26, 0.6, -2.375], [0.26, 0.6, -2.375], [0.26, 0.712, -2.375], [-0.26, 0.712, -2.375]], MAT.plate, [0, 0, -1]); wipers(m, [[0.05, 1.095, 0.54, 1.12], [-0.45, 1.095, -0.02, 1.12]]); return m;
+  if (q > 1) m.box([0, 0.5, 2.385], [0.55, 0.13, 0.01], MAT.black); plate(m, 'front', 0.500, { z: 2.392 }); plate(m, 'rear', 0.656, { z: -2.375 }); wipers(m, [[0.05, 1.095, 0.54, 1.12], [-0.45, 1.095, -0.02, 1.12]]); return m;
 }
 export const build = () => one('pickup', { paint: 'blue' });

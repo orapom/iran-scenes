@@ -1,18 +1,19 @@
 // The one material of all cars and motorcycles: every vertex says what it is made of (model.js KIND, colour, roughness, metal, coat); lamps, grilles,
 // plates, wheels, dust and the street mirrored in the paint are drawn here per pixel. Per car: iC paint, iA (wheel turn, steering, seed, dust), iL (lamps, brake).
+import { PLATE_GLSL, plateUniforms } from './plates.js';
 import { AdditiveBlending, Color, DoubleSide, FrontSide, MeshPhysicalMaterial, MeshBasicMaterial, ShaderMaterial, Vector3 } from 'three';
 
-export function carUniforms() {   // what the paint and glass mirror: sky overhead, at the horizon, the street below; night 0..1
-  return { uSkyT: { value: new Color('#6f97c4') }, uSkyH: { value: new Color('#dfe6ea') }, uGrd: { value: new Color('#8a8378') }, uNight: { value: 0 }, uLamp: { value: 0 }, uMir: { value: 1 }, uSun: { value: new Vector3(0.4, 0.8, 0.4) }, uDust: { value: new Color('#a59d8f') } };
+export function carUniforms(country = 'iran') {   // what the paint and glass mirror: sky overhead, at the horizon, the street below; night 0..1
+  return { uSkyT: { value: new Color('#6f97c4') }, uSkyH: { value: new Color('#dfe6ea') }, uGrd: { value: new Color('#8a8378') }, uNight: { value: 0 }, uLamp: { value: 0 }, uMir: { value: 1 }, uSun: { value: new Vector3(0.4, 0.8, 0.4) }, uDust: { value: new Color('#a59d8f') }, ...plateUniforms(country) };
 }
 const VERT = `
-  attribute vec4 aC, aM; attribute vec3 aW, iC, iL; attribute vec4 iA; varying vec4 vC, vM; varying vec3 vL, vLn, vWh, vIC, vIL; varying vec2 vSd;`;
+  attribute vec4 aC, aM; attribute vec3 aW, iC, iL; attribute vec4 iA; attribute vec3 iP; flat varying vec3 vIP; varying vec4 vC, vM; varying vec3 vL, vLn, vWh, vIC, vIL; varying vec2 vSd;`;
 const MOVE = `
-  vC = aC; vM = aM; vL = position; vLn = normal; vWh = aW.y < 0.0 ? vec3(position.xy - vec2(aW.x, aW.z), aW.y) : vec3(position.zy - vec2(aW.x, aW.y), aW.y); vIC = iC; vIL = iL; vSd = iA.zw;`;
+  vC = aC; vM = aM; vL = position; vLn = normal; vWh = aW.y < 0.0 ? vec3(position.xy - vec2(aW.x, aW.z), aW.y) : vec3(position.zy - vec2(aW.x, aW.y), aW.y); vIC = iC; vIL = iL; vSd = iA.zw; vIP = iP;`;
 const TURN = (v, pos) => `
   if (aW.y > 0.0) { float a = iA.x / aW.y, c = cos(a), s = sin(a); ${pos ? `${v}.yz -= aW.yx;` : ''} ${v}.yz = vec2(c * ${v}.y - s * ${v}.z, s * ${v}.y + c * ${v}.z); ${pos ? `${v}.yz += aW.yx;` : ''}
     if (aW.x > 0.0 && iA.y != 0.0) { float d = iA.y, e = cos(d), f = sin(d); ${pos ? `${v}.xz -= vec2(aW.z, aW.x);` : ''} ${v}.xz = vec2(e * ${v}.x + f * ${v}.z, -f * ${v}.x + e * ${v}.z); ${pos ? `${v}.xz += vec2(aW.z, aW.x);` : ''} } }`;
-const FRAG = `
+const FRAG = `${PLATE_GLSL}
   varying vec4 vC, vM; varying vec3 vL, vLn, vWh, vIC, vIL; varying vec2 vSd; uniform vec3 uSkyT, uSkyH, uGrd, uDust; uniform float uNight, uMir;
   float cRough = 0.5, cMetal = 0.0, cCoat = 0.0, cMir = 1.0, cGrey = 0.0; vec3 cGlow = vec3(0.0);
   float h11(float n) { return fract(sin(n * 91.7) * 4375.5); }
@@ -20,14 +21,14 @@ const FRAG = `
   // a street mirrored: road, a broken line of houses and trees, the bright sky low, the blue overhead
   vec3 street(vec3 d, float r) { float a = atan(d.x, d.z), e = d.y, h = 0.1 + 0.16 * vn(vec2(a * 3.0 + 7.0, 1.0)) + 0.05 * vn(vec2(a * 13.0, 5.0)), s = 0.02 + r * 0.5; vec3 sky = mix(uSkyH, uSkyT, smoothstep(0.05, 0.75, e)), wall = mix(uGrd * 0.62, uGrd * 1.1, vn(vec2(a * 6.0, 3.0))) * (1.0 - 0.5 * uNight), g = mix(uGrd * 0.85, uGrd * 0.42, smoothstep(0.0, -0.8, e)); vec3 c = mix(wall, sky, smoothstep(h - s, h + s, e)); return mix(g, c, smoothstep(-s, s, e)) * uMir; }
   vec4 surface(inout float alpha) {
-    int k = int(vM.w + 0.5); vec3 paint = vIC, c = mix(vC.rgb, vC.rgb * paint, vC.a); cRough = vM.x / 255.0; cMetal = vM.y / 255.0; cCoat = vM.z / 255.0; float px = max(length(fwidth(vL)), 0.0004), sd = vSd.x, near = 1.0 - smoothstep(0.003, 0.012, px);
+    int k = int(vM.w + 0.5); vec3 paint = vIC, c = mix(vC.rgb, vC.rgb * paint, vC.a); cRough = vM.x / 255.0; cMetal = vM.y / 255.0; cCoat = vM.z / 255.0; vec3 dX = dFdx(vL), dY = dFdy(vL); float px = max(length(abs(dX) + abs(dY)), 0.0004), sd = vSd.x, near = 1.0 - smoothstep(0.003, 0.012, px);
     if (k == 1) { // head lamp: clear cover, bright bowls (two in a wide lamp) that turn the street upside down, the bulb's dark mouth, chrome between them
       float hx = floor(-vWh.z) * 0.01, hy = max(fract(-vWh.z), 0.02), wide = step(1.75 * hy, hx); vec2 p = vWh.xy / hy; p.x = mix(p.x, abs(p.x) - hx / hy * 0.45, wide); float r = length(p), in1 = 1.0 - smoothstep(0.86, 0.93, r), ring = smoothstep(0.07, 0.0, abs(r - 0.92)), f = 0.5 + 0.5 * sin(vL.x * 420.0);
       vec3 bowl = mix(vec3(0.8, 0.83, 0.86), vec3(0.16, 0.168, 0.176), smoothstep(-0.6, 0.6, p.y * 0.8 + 0.25 * sin(p.x * 3.0) - 0.15 * r)); bowl = mix(bowl, vec3(0.8, 0.82, 0.84), smoothstep(0.16, 0.0, length(p - vec2(-0.3, -0.42)))); bowl = mix(bowl, vec3(0.1), 0.75 * (1.0 - smoothstep(0.1, 0.24, r))); bowl *= 0.94 + 0.12 * f;
       vec3 sill = mix(vec3(0.62, 0.64, 0.66), vec3(0.24, 0.25, 0.26), smoothstep(-0.7, 0.8, p.y)) * (0.93 + 0.14 * f); c = mix(sill, bowl, in1); c = mix(c, vec3(0.7, 0.72, 0.74), ring * 0.3); c = mix(vec3(0.46, 0.48, 0.5), c, 1.0 - smoothstep(0.1 * hy, 0.4 * hy, px)); cGlow = vec3(1.0, 0.9, 0.72) * vIL.x * mix(1.2, 4.6, in1 * (1.0 - 0.6 * r)); }
     else if (k == 2 || k == 3 || k == 10) { float f = 0.5 + 0.5 * sin(vL.y * 520.0), g = 0.5 + 0.5 * sin((vL.x + vL.z) * 260.0); c *= mix(1.0, 0.62 + 0.75 * f * (0.6 + 0.4 * g), near); if (k == 2) cGlow = vec3(1.0, 0.035, 0.02) * (vIL.x * 0.55 + vIL.y * 1.8); }
-    else if (k == 4) { // a plate: white (yellow on taxis and vans), the blue end, marks that cannot be read
-      float o = mod(vIL.z, 2.0); c = mix(c, vec3(0.72, 0.47, 0.03), o); vec2 q = vL.xy * vec2(sign(vL.z), 1.0); float u = (q.x + 0.26) / 0.52; if (vL.z == 0.0) u = 0.5; c = mix(vec3(0.02, 0.07, 0.3), c, smoothstep(0.085, 0.09, u)); float n = (u - 0.12) / 0.84 * 8.0, ch = floor(n), gx = fract(n), yn = vWh.y / max(fract(-vWh.z), 0.02), in4 = step(0.13, u) * step(u, 0.95) * step(abs(yn), 0.66), e4 = clamp(px * 14.0, 0.03, 0.4); float m = in4 * smoothstep(0.1, 0.18, gx) * smoothstep(0.9, 0.82, gx) * smoothstep(0.13 + e4, 0.13 - e4, abs(vn(vec2(gx * 2.3 + ch * 17.0 + floor(sd * 90.0) * 5.0, yn * 1.7 + 40.0)) - 0.5)); c = mix(c, vec3(0.03), mix(0.38 * in4, m * 0.9, near)); }
+    else if (k == 4) { // the number plate (plates.js), a little light of its own over the back one by night
+      vec2 h = int(vIP.z + 0.5) == 5 ? uPlS.zw : uPlS.xy, q = vec2(vWh.x * sign(vLn.z), vWh.y) / h; q = vec2(0.5 + 0.5 * q.x, 0.5 - 0.5 * q.y); vec2 g = vec2(sign(vLn.z), -1.0) * 0.5 / h; c = plateColour(q, dX.xy * g, dY.xy * g); cGlow = vLn.z < 0.0 ? c * vIL.x * 0.22 : vec3(0.0); float s = vn(vec2(vL.x * 31.0 + sd * 50.0, vL.y * 43.0)); c = mix(c, uDust * 0.5, vSd.y * (0.05 + 0.3 * s * smoothstep(0.3, 1.0, q.y))); }
     else if (k == 5) { float f = smoothstep(0.25, 0.45, abs(fract(vL.y / 0.026) - 0.5)); c = mix(vec3(0.025), mix(vec3(0.013), c * 3.0, f), near); }
     else if (k == 6) { float r = length(vWh.xy) / vWh.z, an = atan(vWh.y, vWh.x); c *= 1.0 + 0.5 * smoothstep(0.9, 0.93, r) * step(0.0, sin(an * 90.0)) * near * step(r, 0.99); if (r > 0.985) c *= mix(1.0, 0.45 + 0.75 * step(0.25, fract(vL.x * 34.0)) * (0.7 + 0.3 * step(0.0, sin(an * 70.0))), near); c = mix(c, mix(uDust, vec3(dot(uDust, vec3(0.333))), 0.6) * 0.3, 0.04 + 0.16 * vSd.y); }
     else if (k == 7 || k == 14 || k == 13) { float r = length(vWh.xy) / (vWh.z * 0.62), an = atan(vWh.y, vWh.x), hole;
@@ -57,7 +58,7 @@ export function carMaterial(U, { glass = false, near = true } = {}) {
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
         { vec3 rd = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix); radiance = street(rd, cRough) * mix(0.55, 1.0, cMetal) * cMir; clearcoatRadiance = street(rd, 0.03); clearcoatRadiance = mix(clearcoatRadiance, vec3(dot(clearcoatRadiance, vec3(0.3, 0.5, 0.2))), cGrey); radiance = mix(radiance, vec3(dot(radiance, vec3(0.3, 0.5, 0.2))), cGrey); }`)
       .replace('#include <opaque_fragment>', `${glass ? '{ float f = pow(1.0 - saturate(dot(geometryNormal, geometryViewDir)), 4.0); diffuseColor.a = mix(0.6, 0.97, f); outgoingLight = outgoingLight / max(diffuseColor.a, 0.3) * 0.85; }' : ''}\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => `lib-car-7-${glass}-${near}`; return m;
+  m.customProgramCacheKey = () => `lib-car-8-${glass}-${near}`; return m;
 }
 // the shade under a car: a soft dark patch on the ground
 export function shadeMaterial() {

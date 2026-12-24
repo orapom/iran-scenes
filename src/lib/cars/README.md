@@ -1,6 +1,6 @@
 # Cars and motorcycles of Iran's streets
 
-`src/lib/cars.js`, one file per body here. Bodies are modelled in code after photographs from several sides (SOURCES.md), without makers' names or marks; plates cannot be read.
+`src/lib/cars.js`, one file per body here. Bodies are modelled in code after photographs from several sides (SOURCES.md), without makers' names or marks; every one has a real kind of number plate (see Plates).
 Every body is its own part in the viewer: `/parts/?part=shared/car-<kind>` (and `&night=1`).
 
 ```js
@@ -15,13 +15,26 @@ scene.add(cars.group);
 ```
 
 - **A car**: `{ x, z, y, yaw, kind, paint, dust 0..1, seed 0..1, steer, pitch, lamps, metallic, yellow, hidden }`. `yaw` 0 looks to +z. `paint`: a name of `PAINT` or any colour.
-  `lamps: true`: its lamps are on by night although it is parked. `yellow`: a yellow plate. `hidden` may be changed at any time (`cars.cars[i]`).
+  `lamps: true`: its lamps are on by night although it is parked. `plate`: the kind of its plate (see Plates; `yellow: true` is the older way to say `'public'`). `hidden` may be changed at any time (`cars.cars[i]`).
 - **Driving**: `line` of `[x, z]` or `[x, y, z]`; closed when its ends meet, otherwise the car starts again at the beginning, so begin and end the line out of sight. Wheels turn and steer.
 - **carFleet**: `mix` is `'city'`, `'old'` (old quarters, small towns), `'village'`, or your own weights `{ small: 3, pickup: 1 }`; `full` 0..1 is the share of places taken.
 - **Cost**: three grades per body, drawn by instances: `near` (15 m, at most `cap` = 8 at once), `mid` (45 m), far to `max`. One draw call per kind and grade, one more for the panes seen near.
   Lower `cap` and `mid` where the frame is tight; `shadows: 'near'` or `false`; `shade: false` drops the soft dark patch.
 - **Look**: `mirror: { sky, horizon, ground, dust }` are the colours reflected in paint and glass, and the dust on it: give the colours of your street. By night the lamps of those driving glow
   and light the road before them.
+
+## Plates
+```js
+makeCars({ ..., plates: { city: 'kazerun' } });                      // or { province: 'yazd' }, { province: ['fars', 'bushehr'] }, { codes: [63, 93] }
+makeCars({ ..., plates: { country: 'iraq', province: 'karbala' } });  // also 'najaf', 'baghdad'...; { country: 'saudi' } for Medina and Mecca
+```
+- Without `plates`: Fars. `local` 0..1 is the share from here (0.86; the rest come from the provinces most visitors come from), `seed` changes all numbers.
+- **Provinces** by name (`PROVINCES` in `cars/plates.js`): tehran, alborz, isfahan, fars, razavi-khorasan... **Cities** with their own letters: shiraz, kazerun, marvdasht, jahrom, fasa, mashhad, isfahan, tabriz, ahvaz.
+- **Kinds**: `plate: 'private'` (white), `'taxi'` (yellow, ت with TAXI over it), `'public'` (yellow, ع), `'government'` (red, الف), `'police'` (green, پ). A taxi has its own by itself, a body's
+  `spec.plate` says it for the others; use the last two only where such a car really stands. Motorcycles have their own plate of two lines, at the back only, as in Iran.
+- 520 x 110 mm (Iraq the same, Saudi Arabia 335 x 155), the letters of the official drawings, the flag from `src/lib/flag.js`. Numbers are made up by seed; `cars.cars[i].plate` is the text.
+- One 1024 px sheet per country, drawn in code, holds the empty plates and each letter once; every car carries only its numbers. No draw call more, no measurable frame time (24 Dec 2026, in turn with the
+  version before: 6.4 to 7.4 against 6.0 to 6.9 ms on a busy machine, least 4.8 to 5.5 against 4.9 to 5.2), sharp from 1.5 m.
 
 ## Changing over from a scene's own cars
 1. Keep the scene's list of places. `{ x, z, yaw }` with yaw 0 to +z is the same as in most scenes: check one car against its bay. Replace the old call by `makeCars`.
@@ -71,3 +84,4 @@ clothes without folds.
   at their true size; the rider's shoulders and hands; orange lamps in the small saloon's bumper.
 - 23 Dec 2026, fourth: after the blind score: three wheel covers, bright hub caps on the old saloon, black tyres; glass alike near and far and less blue; brighter lamps; figures on the plates that
   cannot be read; the hatchback's body as wide as its wheels; no loose parts on the minibus; the van's screen; the motorcycle's tank, bands and plate, its cylinder's fins from the middle distance.
+- 24 Dec 2026: number plates that can be read, right for the province, the kind of car and the country; `plates` option.

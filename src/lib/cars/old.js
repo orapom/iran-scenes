@@ -28,7 +28,7 @@ export function model(m) {
   if (q) { m.seam('side', [[0.53, 1.375], [0.87, 0.94], [0.88, 0.3]], w); m.seam('side', [[-0.06, 1.38], [-0.06, 0.3]], w); m.seam('side', [[-0.86, 1.37], [-1.06, 0.95], [-1.05, 0.72], [-0.82, 0.5], [-0.78, 0.3]], w); m.seam('side', [[0.88, 0.298], [-0.78, 0.298]], w); m.seam('side', [[1.95, 0.782], [-1.95, 0.782]], 0.006, MAT.paint2); m.seam('top', [[0.63, 2.03], [0.66, 1.0]], w); if (q > 1) { m.seam('top', [[-0.1, 1.07], [0.68, 1.02]], 0.014); for (let i = 0; i < 7; i++) m.cut('top', rect(0.1 + i * 0.05, 1.09, 0.125 + i * 0.05, 1.115), MAT.gap, { on: [MAT.paint] }); } }
   handle(m, 0.09, 0.855, MAT.chrome, { cup: false, h: 0.026 }); handle(m, -0.72, 0.865, MAT.chrome, { cup: false, h: 0.026 });
   wheel(m, 0.765, A[0], { r: R, w: 0.165, style: 'steel', rim: 0.6 }); wheel(m, 0.755, A[1], { r: R, w: 0.165, style: 'steel', rim: 0.6 }); doorMirror(m, 0.735, 1.0, 0.66, MAT.black, { w: 0.15, h: 0.1 });
-  m.mirror(); inside(m, { w: 0.61, rows: [0.1, -0.66], dash: [0.62, 0.93], back: 0.98, seat: 0.55, mat: MAT.insideDark }); m.box([0, 0.35, 2.09], [0.5, 0.11, 0.012], MAT.black); m.quad([[-0.26, 0.295, 2.1], [0.26, 0.295, 2.1], [0.26, 0.405, 2.1], [-0.26, 0.405, 2.1]], MAT.plate, [0, 0, 1]); plate(m, 'rear', 0.7);
+  m.mirror(); inside(m, { w: 0.61, rows: [0.1, -0.66], dash: [0.62, 0.93], back: 0.98, seat: 0.55, mat: MAT.insideDark }); m.box([0, 0.35, 2.09], [0.5, 0.11, 0.012], MAT.black); plate(m, 'front', 0.351, { z: 2.1 }); plate(m, 'rear', 0.7);
   wipers(m, [[0.05, 0.985, 0.52, 1.03], [-0.42, 0.985, -0.02, 1.03]]); return m;
 }
 export const build = () => one('old', { paint: 'cream' });

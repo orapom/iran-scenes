@@ -8,7 +8,7 @@ export const meta = {
   id: 'shared/car-van', name: { fa: 'ون', en: 'Van' }, kind: 'prop', place: 'shared', made: 'code',
   size: { w: 2.05, d: 4.74, h: 1.95 }, sources: ['src/lib/cars/SOURCES.md, rows van-*'], budget: { tris: 36000 },
 };
-export const spec = { l: 4.74, w: 1.69, h: 1.95, wheelbase: 2.43, track: 0.71, lamp: [0.62, 0.68], tail: [0.74, 0.85], solid: 1 }, paints = { white: 60, silver: 12, cream: 6, navy: 8, taxi: 8, taxiGreen: 6 };
+export const spec = { l: 4.74, w: 1.69, h: 1.95, wheelbase: 2.43, track: 0.71, lamp: [0.62, 0.68], tail: [0.74, 0.85], solid: 1, plate: { private: 3, public: 2 } }, paints = { white: 60, silver: 12, cream: 6, navy: 8, taxi: 8, taxiGreen: 6 };
 const F = 2.37, B = -2.37, A = [1.22, -1.21], R = 0.32;
 export function model(m) {
   const { q } = m, w = q > 1 ? 0.006 : 0.008;

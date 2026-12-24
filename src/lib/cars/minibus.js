@@ -1,14 +1,14 @@
 // The minibus of Iran's town and village roads: a blunt nose with a dark grille panel, big flat screen, a row of windows, steel bumper. After photographs in Iranian
 // streets and the side view of its longer sister (SOURCES.md, minibus-*); 5.95 x 2.08 x 2.55 m, wheels 3.50 m apart, two at each end of the back axle.
 import { MAT, rect, round } from './model.js';
-import { arch, bar, house, inside, mudflap, pane, shell, wheel, wipers } from './body.js';
+import { arch, bar, house, inside, mudflap, pane, plate, shell, wheel, wipers } from './body.js';
 import { one } from './show.js';
 
 export const meta = {
   id: 'shared/car-minibus', name: { fa: 'مینی‌بوس', en: 'Minibus' }, kind: 'prop', place: 'shared', made: 'code',
   size: { w: 2.5, d: 6.06, h: 2.56 }, sources: ['src/lib/cars/SOURCES.md, rows minibus-*'], budget: { tris: 42000 },
 };
-export const spec = { l: 5.95, w: 2.08, h: 2.55, wheelbase: 3.5, track: 0.88, lamp: [0.72, 0.89], tail: [0.93, 0.85], solid: 1, yellow: 1 }, paints = { cream: 30, white: 34, red: 18, blue: 10, green: 4, taxi: 4 };
+export const spec = { l: 5.95, w: 2.08, h: 2.55, wheelbase: 3.5, track: 0.88, lamp: [0.72, 0.89], tail: [0.93, 0.85], solid: 1, plate: 'public' }, paints = { cream: 30, white: 34, red: 18, blue: 10, green: 4, taxi: 4 };
 const F = 2.92, B = -2.95, A = [2.02, -1.48], R = 0.37;
 export function model(m) {
   const { q } = m, w = q > 1 ? 0.007 : 0.01, X = 1.03;
@@ -30,7 +30,7 @@ export function model(m) {
   wheel(m, 0.985, A[0], { r: R, w: 0.21, style: 'steel', rim: 0.58 }); wheel(m, 0.98, A[1], { r: R, w: 0.21, style: 'steel', rim: 0.58 }); if (q) wheel(m, 0.74, A[1], { r: R, w: 0.2, style: 'steel', rim: 0.58 }); mudflap(m, 0.98, A[1] - 0.52, 0.55);
   if (q) { m.tube([[0.93, 1.56, 2.3], [1.2, 1.6, 2.5], [1.2, 2.06, 2.5], [0.86, 2.24, 2.24]], 0.011, MAT.black, 5); m.box([1.2, 1.83, 2.5], [0.17, 0.32, 0.05], MAT.black); m.quad([[1.13, 1.69, 2.474], [1.27, 1.69, 2.474], [1.27, 1.97, 2.474], [1.13, 1.97, 2.474]], MAT.chrome, [0, 0, -1]); }
   m.mirror(); inside(m, { w: 0.85, floor: 0.8, seat: 1.2, back: 1.72, rows: [1.7, 0.75, 0.0, -0.75, -1.5, -2.25], bench: [5], dash: [2.12, 1.5], wheel: [0.46, 1.5, 1.98] });
-  m.box([0, 0.52, 3.02], [0.56, 0.14, 0.012], MAT.black); m.quad([[-0.26, 0.464, 3.028], [0.26, 0.464, 3.028], [0.26, 0.576, 3.028], [-0.26, 0.576, 3.028]], MAT.plate, [0, 0, 1]); m.quad([[-0.7, 0.77, -2.972], [-0.18, 0.77, -2.972], [-0.18, 0.882, -2.972], [-0.7, 0.882, -2.972]], MAT.plate, [0, 0, -1]);
+  m.box([0, 0.52, 3.02], [0.56, 0.14, 0.012], MAT.black); plate(m, 'front', 0.520, { z: 3.028 }); plate(m, 'rear', 0.826, { x: -0.44, z: -2.972 });
   wipers(m, [[0.2, 1.52, 0.75, 1.56], [-0.5, 1.52, 0.05, 1.56]]); return m;
 }
 export const build = () => one('minibus', { paint: 'cream' });

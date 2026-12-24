@@ -56,3 +56,21 @@ repo leaves out: the page address by number leads to both. Found 23 Dec 2026. Im
 
 Lengths, widths, heights and wheelbases are the published figures of the kinds in the photographs (rounded to a centimetre); everything else is read off the photographs as
 ratios of the wheelbase and the wheel's height. Numbers in a body's file without such a source are readings by eye, good to about 3 cm.
+
+## Plates
+Found 24 Dec 2026. The numbers on our plates are made up; none is copied from a photograph.
+
+| what | page | licence | what it gave |
+|---|---|---|---|
+| private plate, drawing | https://commons.wikimedia.org/?curid=132954017 | Public domain | layout, colours, 1 to 5, ب, ایران |
+| taxi plate, drawing | https://commons.wikimedia.org/?curid=133056321 | Public domain | ت with TAXI |
+| public vehicles, drawing | https://commons.wikimedia.org/?curid=133056943 | Public domain | ع |
+| government, drawing | https://commons.wikimedia.org/?curid=133057727 | Public domain | الف, red ground |
+| motorcycle, drawing | https://commons.wikimedia.org/?curid=21959674 | CC BY-SA 3.0, looked at only | two lines, blue field in the corner, proportions |
+| police, drawing | https://commons.wikimedia.org/?curid=21959134 | CC BY-SA 3.0, looked at only | green ground, پ |
+| plate characters | https://api.github.com/repositories/829899507 | MIT, Copyright (c) 2024 Barzan Saeedpour | 0, 6 to 9 and the letters missing above, traced into outlines |
+| photographs of plates | https://commons.wikimedia.org/?curid= 9451458, 39273772, 39273773, 78487527, 148748806, 157470231 | several, looked at only | how they sit on cars, screws, wear, the lamp over them |
+| size (520 x 110 mm), kinds and colours | https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Iran | CC BY-SA 4.0, facts only | |
+| codes of the provinces, letters of the towns, codes of motorcycles | https://fa.wikipedia.org/wiki/پلاک_وسایل_نقلیه_در_ایران | CC BY-SA 4.0, facts only | `PROVINCES`, `FEW`, `TOWNS`, `MOTO` in plates.js |
+| Iraq: size, layout, codes, colours of the strip | https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Iraq | CC BY-SA 4.0, facts only | |
+| Saudi Arabia: layout, the 17 letters and their Latin ones | https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Saudi_Arabia | CC BY-SA 4.0, facts only | |
