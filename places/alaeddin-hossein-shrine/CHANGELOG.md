@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 16, fourth step: closer, brighter scrolls in the tiled porticos; pass closed
+- **Reviewed by:** the scores after pass 15 (side porticos: "sparse enlarged flowers"); the session's own look beside bl14 and ls27, day and night.
+- **Porticos:** wall panels in clear turquoise blue with white and yellow leaves, their scrolls a third finer and closer; ceiling, grey, yellow and navy fields likewise, and less greyed (they were dull teal with bare ground between).
+- **Pass as a whole, left open:** sura 82 opposite 87 in the great hall, 9:129 and the upper plates of its south side; names on the north side's piers; sura 62 on the west side and seven of the zarih's south ovals (each waits for a better picture); the pier hall's place (question to the owner); seminary's vaults and leaves, museum, library and north hall not touched; the whole frame under 6 ms.
+
 ## 2026-12-24: pass 16, third step: the dome's light glaze, copper lanterns, the clock tower's dark star tile, road signs
 - **Reviewed by:** the scores after pass 15 (whole, minarets, dome, clock tower, square, streets); the session's own look beside bl07, bl08, c2017-3, nd22, v-209IE-112.5, day and night; dome's mean colour measured on bl07 and c2017-3.
 - **Dome:** lighter glaze and a greyer turquoise (mean 128, 131, 114 now, 124, 125, 102 before, 154, 153, 127 on bl07: still a little dark). **Lanterns:** warm copper instead of flat ochre.
