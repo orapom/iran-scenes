@@ -129,7 +129,8 @@ async function show(id) {
   }
   scene.add(root);
   root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.castShadow === false && o.receiveShadow === false) o.receiveShadow = true; });
-  const sky = entry.meta.kind === 'sky';
+  const sky = entry.meta.kind === 'sky', late = root.userData.ready;   // (a part whose mesh is fetched after build: userData.ready, a promise)
+  if (late?.then && !countTris(root)) { await Promise.race([late, new Promise((r) => setTimeout(r, 15000))]).catch(() => {}); if (my !== token) { dispose(root); return; } }   // (nothing there yet: measured when it has come)
   const sz = sky ? { w: 0, d: 0, h: 0, box: new Box3(new Vector3(-15, 0, -15), new Vector3(15, 10, 15)) } : sizeOf(root);
   const box = sz.box.isEmpty() ? new Box3(new Vector3(-1, 0, -1), new Vector3(1, 2, 1)) : sz.box.clone();
   const c = box.getCenter(new Vector3()), r = Math.max(1, box.getSize(new Vector3()).length() / 2);
@@ -160,7 +161,8 @@ async function show(id) {
 
   view = { scene, root, hemi, sun, ground, grid, fig, ctx, hooks: partHooks(root), mod, entry, sz, isMat, buildMs, tris: countTris(root) };
   setWire(wire); applyLight();
-  info();
+  info(); const mine = view;
+  late?.then?.(() => { if (view !== mine) return; view.sz = sizeOf(root); view.tris = countTris(root); setWire(wire); applyLight(); info(); }, () => {});
 }
 
 function applyLight() {
