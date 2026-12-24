@@ -42,6 +42,16 @@ Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed unde
 | Iranian cultural-heritage organisation pages and conservation reports (Persian) | restoration history, measured drawings |
 | Internet Archive (archive.org) | old books and travellers' plates, out-of-print surveys |
 
+Official and open sources found by the audit of 23 to 24 Dec 2026 (per scene: "Official sources" in each SOURCES.md):
+- pic.alkafeel.net/sections/<n>?lang=ar: pictures by the shrines' photographers, about 20 a page. 1 al-Abbas (355 pages), 2 Husayn (82), 3 Najaf (31), 4 Kazimayn (22), 5 Mashhad (11), 6 Samarra (77), 11 Mecca (3), 12 Medina and al-Baqi (5),
+  13 Sayyida Zaynab (11), 15 Qom (10), 16 Jerusalem (2), 17 other shrines (17), 18 old pictures (2).
+- whc.unesco.org/en/list/<n>/documents/ answered a plain generic agent on 23 and 24 Dec, one request at a time: every file with its number. Newer files have a separate "Maps" document with plans and sections.
+- whc.unesco.org/en/tentativelists/: short descriptions of places not yet listed (Naqsh-e Rostam, Taq-e Bostan, Tous, Damavand, Sabalan, Zand Shiraz, Imam Reza complex, Persian Mosque).
+- journal.richt.ir: the heritage institute's journals (athar, kcr, mbp), open PDFs, browsable issue by issue.
+- Heritage bases whose names have lapsed live on in the web archive: choghazanbil.ir, nasiralmulk.ir, bisotun.ir, lutdesert.ir, salfbase.com, wnhb.mcth.ir (127 PDFs, the Lut library), soltaniyeh.mcth.ir.
+- archive.org, open scans: Athar-e Iran 1936-1949, Mir'at al-Haramayn 1925, Iranische Felsreliefs 1910, Tchoga Zanbil III.
+- iranicaonline.org opens to programs since 23 Dec 2026; its search does not find articles: try the address /articles/<name>/.
+
 Old excavation reports in full (from Bishapur, 23 Dec 2026):
 - repo.library.stonybrook.edu: open PDFs of old excavation reports with plans and plates (Bishapur I and II, Qasr-i Abu Nasr).
 - irangazetteer.ucla.edu: plans from such reports in good size, with an entry and bibliography for each site.

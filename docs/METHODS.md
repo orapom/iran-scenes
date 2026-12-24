@@ -98,6 +98,8 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
   `web.archive.org/cdx/search/cdx?url=whc.unesco.org/document/<number>&filter=statuscode:200&fl=timestamp,length`; file: `web.archive.org/web/<timestamp>id_/https://whc.unesco.org/document/<number>`. A copy of exactly
   1048576 bytes is cut off: take another date. Encyclopaedia Iranica the same way (`curl --compressed`). Old volumes of journals (first excavation reports, measured drawings, first editions of inscriptions): archive.org, searched by
   the journal's name and year. The heritage ministry's journal Athar: open PDFs at journal.richt.ir. The Iranian congresses on the history of architecture and town planning (volumes of 1378, 1379, 1386) cover many towns: look for yours.
+- **A lapsed or closed official website is not lost** (Bishapur and the source audit, 24 Dec 2026): open `web.archive.org/web/<year>/<address>` and follow its menu; the pages answer even when the archive's index does not. Check first who
+  owns the name today: two heritage names now belong to strangers. A file cut off in one copy goes on from another date's copy with `curl -C -`.
 - **Two weak photos make one good one** (Alaeddin Hossein shrine): lay both flat, bring one over the other by small shifts (matching a patch every 0.5 m, a smooth field through the shifts) and
   average them: noise and glare differ, the letters agree. A band at 130 pixels a metre became legible in 10 minutes. For reading and drawing only; never shipped.
 - **Brighten a photo's dark recess two- to threefold before judging it** (Alaeddin Hossein shrine): an iwan's tiers, a gallery's tile and a porch bracket were legible in photos held since
