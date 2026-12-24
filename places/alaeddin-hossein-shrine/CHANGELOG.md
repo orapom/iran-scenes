@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 21, second step: ten more names in the zarih's flowers, the museum's painted door and engraved vessels
+- **Reviewed by:** the scores after pass 20 (point 10: "zarih medallions hold scrolls instead of names"; museum: "glass opaque teal, picture brown blobs, light flat"); a reader who was not told the names (`reviews/2026-12-24-pass21-read-back.md`); the session's own look beside 295-1, os1574, 1598-1, -4, -5 and 1595-2, day and night.
+- **Zarih:** ten of its twelve southern flowers bear their names now (were four), and four on the north side, drawn stroke by stroke. «يا الله» and «يا سامع» are drawn but were not read back without a doubt: a scroll stands there.
+- **Museum** (`museum.js`): clear glass one sees through at a slant, a darker case with its own light; in the right case, empty until now, engraved brass and copper vases and the dervish's bowl on its chain, in the great one the mortar with its pestle; the old lacquered door with coloured glass before the amber panes (its verses and figures left out); the framed print anew.
+
 ## 2026-12-24: pass 21, first step: the mosque inside anew, the seminary's cells, the paving's lost shader, a panel of nastaliq, the observatory's lecture room
 - **Reviewed by:** the scores after pass 20 (points 2, 9, 10; mosque inside: "plastic columns and drawn brick joints"; seminary: "slab pool, ball-shaped hedge, doorway a black void"; library: "screen blocks the view"; observatory: "bricks too large, no rust streaks"; pier halls: "chandeliers too pink, chairs flat cut-outs"); a reader who was not told the text (`reviews/2026-12-24-pass21-read-back.md`); the session's own look beside the first straight pictures from the shrine's channel (3023-1, 2543-1, 2404-9, 1474-1, 4295-5, 2986-1, 4996-1), day and night.
 - **What was there and nobody had built:** the mosque's prayer wall and court side, the vaults of the seminary's cells and its tiled portal, the observatory's lecture room.

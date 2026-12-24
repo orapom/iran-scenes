@@ -10,3 +10,9 @@ By another worker, also not told the text; fourteen pictures.
 
 - **Read, 76:12 «وحريرا» to 76:15 «ويطاف»:** every word, no letter or dot missing, doubled or misplaced. Doubts looked at beside eitaa-295-1: the shadda over the second letter of «ذللت» and the open joins in «يرون» and «ودانية» stand so on the photo.
 - **Held back for faults:** «جنة» at the stretch's beginning (the jim's dot lies beyond the photo's edge) with «صبروا» beside it; «عليهم», of which the photo shows only the beginning; the side's end, «أكواب كانت قواريرا قوارير» (two strokes over the first «قواريرا» and a hook in the last word are not settled by eitaa-4936-1). Their drawings are kept (`letters/insan-north.draw`, `insan-north-end.draw`); on the zarih enamel and flowers stand there.
+
+## Twelve names in the zarih's gilt flowers
+By a third worker, not told what they are; one picture a name.
+
+- **Read right, no letter or dot missing:** «يا جامع», «يا منان», «يا رادّ», «يا رافع», «يا رازق», «يا دائم», «يا نافع», «يا غياث», «يا صاحب», «يا عماد». Its remarks (closed heads, dots pushed aside by the tall alif, bowls that turn up) were compared with the photos: the letters stand so in the ovals.
+- **Held back:** «يا الله» (read only as «perhaps»), «يا سامع» (right, but the sin is one long stroke and the photo leaves it at B): their flowers keep the scroll.

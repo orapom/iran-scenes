@@ -43,7 +43,7 @@ for i,(n,L) in enumerate(N.items()):
         for s in w['strokes']:
             if not s['opt']&{'fix','area'} and not draw.ISDOT(s['name']):      # a hand draws calmer than a small photo's edge
                 for j,p in enumerate(s['parts']):
-                    Q=draw.curve(p,2.5);Q[:,:2]=draw.calm(Q[:,:2],7.);s['parts'][j]=draw.thin(Q,1.2).tolist()
+                    Q=draw.curve(p,2.5);Q[:,:2]=draw.calm(Q[:,:2],4.);s['parts'][j]=draw.thin(Q,1.2).tolist()
             s['parts']=[[[a-M,b-M,*c] for a,b,*c in p] for p in s['parts']]
             if draw.ISDOT(s['name']):s['parts']=[[[a,b,40.] for a,b,*_ in p] for p in s['parts']]
             s['opt']-={'fix'}

@@ -4,6 +4,7 @@
 import { lines } from '../../lib/script/light/paint.js';
 import KAS from './letters/kas.js';
 import NORTH from './letters/insan-north.js';
+import NAMES from './letters/zarih-names.js';
 import { nameLines } from './medallions.js';
 import { rng } from '../../tex.js';
 import { canvas, tex } from './sheets.js';
@@ -35,10 +36,13 @@ export function verseSheet(w, k = 1) {
   return metal(P, ...GOLD, { k: 3.4 });
 }
 // The gilt flowers: a crown of nine scalloped shells round a leafy ring and a beaded oval, on a foot of two scrolls; 0.26 x 0.36 m each
-// Three more are drawn (daim, six, radi in zarih-ovals.js) but were not read back without a doubt: their flowers show the scroll until they are.
-export const FLOWER = ['', 'hazim', 'azim', 'kabir', 'ali'], ROW = [0, 0, 1, 0, 2, 0, 0, 3, 0, 0, 4, 0];     // ROW: which name stands in which flower, from the left (os1575)
+// Pass 21: ten more names after near pictures (letters/zarih-names.js holds twelve: «يا الله» and «يا سامع» were not read back without a doubt and show the scroll; reviews/2026-12-24-pass21-read-back.md). The keepers move the flowers about: the south side's order is that of May 2025 (os1575).
+export const FLOWER = ['', 'hazim', 'azim', 'kabir', 'ali', 'nafi', 'imad', 'daim', 'raziq', 'ghiyath', 'sahib', 'jami', 'mannan', 'radd', 'rafi'];
+// ROW: which name stands in which flower, from the left as one faces the side: south, west, north (295-1), east; '': not read, a scroll
+const at = (L) => L.map((n) => FLOWER.indexOf(n));
+export const ROW = [at(['', 'nafi', 'hazim', 'imad', 'azim', 'daim', 'raziq', 'kabir', 'ghiyath', 'sahib', 'ali', '']), [], at(['', 'rafi', 'radd', 'mannan', '', '', '', 'jami', '', '', '', '']), []];
 export function flowersSheet(k = 1) {
-  const w = 0.26, h = 0.36, n = FLOWER.length, P = heights(Math.round(256 * n * k), Math.round(256 * k * h / w), w * n, h, 0), { g, X, Y, u } = P, cy = 0.208, cuts = [], ovals = [];
+  const w = 0.26, h = 0.36, n = FLOWER.length, P = heights(Math.round(240 * n * k), Math.round(240 * k * h / w), w * n, h, 0), { g, X, Y, u } = P, cy = 0.208, cuts = [], ovals = [];
   g.fillStyle = 'rgb(40,40,40)'; g.fillRect(0, 0, P.W, P.H); const M = new Path2D();
   for (let i = 0; i < n; i++) { const cx = w * (i + 0.5);
     const shell = (a, r, l, b) => { const x = cx + Math.cos(a) * r * 0.8, y = cy + Math.sin(a) * r * (a === Math.PI / 2 ? 1.16 : 1.04); for (let j = -3; j <= 3; j++) P.petal(x, y, a + j * 0.3, l * (1 - Math.abs(j) * 0.07), b * 0.34, 246 - Math.abs(j) * 14, 120); P.petal(x - Math.cos(a) * 0.01, y - Math.sin(a) * 0.01, a, l * 0.72, b * 0.62, 150, 210); const p = new Path2D(); p.ellipse(X(x + Math.cos(a) * l * 0.5), Y(y + Math.sin(a) * l * 0.5), l * 0.62 * u, b * 0.98 * u, -a, 0, 7); M.addPath(p); };
@@ -50,11 +54,12 @@ export function flowersSheet(k = 1) {
     for (let j = 0; j < 26; j++) { const a = j / 26 * Math.PI * 2; for (const [r, l, b] of [[0.058, 0.042, 0.009], [0.056, 0.03, 0.007]]) P.petal(cx + Math.cos(a + r) * r * 0.8, cy + Math.sin(a + r) * r * 1.06, a + (j % 2 ? 0.35 : -0.35), l, b, 238, 84); }
     P.boss(cx, cy, 0.001); g.fillStyle = 'rgb(70,70,70)'; g.beginPath(); g.ellipse(X(cx), Y(cy), 0.0525 * u, 0.0705 * u, 0, 0, 7); g.fill(); for (let j = 0; j < 40; j++) { const a = j / 40 * Math.PI * 2; P.boss(cx + Math.cos(a) * 0.0505, cy + Math.sin(a) * 0.068, 0.0044, 252, 120); }
     g.fillStyle = 'rgb(128,128,128)'; g.beginPath(); g.ellipse(X(cx), Y(cy), 0.046 * u, 0.0635 * u, 0, 0, 7); g.fill(); ovals.push(cx); }
-  void cuts; const out = metal(P, ...GOLD, { k: 3, paint(c, nm) {
+  const NEAR = nameLines(NAMES); void cuts; const out = metal(P, ...GOLD, { k: 3, paint(c, nm) {
     ovals.forEach((cx, i) => { const id = FLOWER[i], a = 0.046 * u, b = 0.0635 * u, x = X(cx), y = Y(cy), o = OVALS[id]; for (const q of [c, nm]) { q.save(); q.beginPath(); q.ellipse(x, y, a, b, 0, 0, 7); q.clip(); }
       nm.fillStyle = 'rgb(128,128,255)'; nm.fillRect(x - a, y - b, 2 * a, 2 * b); const f = c.createRadialGradient(x - a * 0.2, y - b * 0.4, 0, x, y, b); f.addColorStop(0, '#3a469e'); f.addColorStop(1, '#161c5c'); c.fillStyle = f; c.fillRect(x - a, y - b, 2 * a, 2 * b);
       c.fillStyle = 'rgba(190,150,96,0.55)'; for (let j = 0; j < 110; j++) { const s = Math.sin(j * 91.7 + i) * 43758.5, t = Math.sin(j * 37.3 + i * 5) * 24634.6; c.fillRect(x + ((s - Math.floor(s)) * 2 - 1) * a, y + ((t - Math.floor(t)) * 2 - 1) * b, a * 0.055, a * 0.045); }
       c.fillStyle = '#f0eef2'; if (o) { c.save(); c.translate(x - b * o[0] / 1000 * 0.95, y - b * 0.95); c.scale(b * 1.9 / 1000, b * 1.9 / 1000); c.fill(new Path2D(o[1]), 'evenodd'); c.restore(); }
+      else if (id) { const l = NEAR.LINES[id], s = 2 * b * 0.95 / l.h; draw(c, NEAR, id, x - l.w * s / 2, y - l.h * s / 2, l.w * s, l.h * s, { ink: '#f0eef2' }); }
       else { c.strokeStyle = '#dfe2ee'; c.lineWidth = a * 0.07; for (const s of [-1, 1]) for (const v of [-1, 1]) { c.beginPath(); for (let q = 0; q <= 30; q++) { const A = q / 30 * 7, r = a * 0.36 * (1 - q / 36); c.lineTo(x + s * (a * 0.42 - Math.cos(A) * r), y + v * (b * 0.4 + Math.sin(A) * r)); } c.stroke(); } }
       c.restore(); nm.restore(); }); }, cut(c) { const q = new Path2D(); q.rect(0, 0, P.W, P.H); c.save(); c.globalCompositeOperation = 'destination-in'; c.fill(M); c.restore(); void q; } });
   return out;

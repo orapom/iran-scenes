@@ -1,0 +1,16 @@
+part,method,tool,minutes
+mosque-inside,rebuild,code,14
+mosque-outside,refine,code,3
+seminary,rebuild,code,8
+library,light,code,1
+museum-from-pass-20,refine,code,5
+observatory-roofs,new,code,6
+court,rebuild,code,6
+square,rebuild,code,4
+whole,refine,code,4
+south-hall,refine,code,3
+pier-halls,refine,code,4
+west-face,refine,code,3
+zarih,new,code,33
+texts,new,code,33
+side-porticos,refine,code,9
