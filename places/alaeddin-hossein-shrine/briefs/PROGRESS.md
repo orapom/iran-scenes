@@ -563,3 +563,6 @@ SHARED: src/lib/script/light/core.js loops(t, pen) loses the way on some melted 
 20:19 METHOD: a judge's small remark ("one cartouche holds only scraps") may be a real fault that every check passed: compare the area drawn with the area stored for every packed text
 20:19 P20 for the owner, one photo each, straight on and near: (1) the violet name plate «یا فتاح» on the front, far left strip, second from the bottom; (2) one of the small navy shields over the side faces' arches; (3) the long band of the halls' outer wall
 20:19 P20 where to go on: (1) sura 82, couplets and pier names of the great hall (../dig/hand/FINDINGS.md 13); (2) the city round about: roofs with yards after v-vwb408k-105.2, no repeated boxes; (3) great hall 7.1 ms, seminary 9.4 ms; (4) mosque inside, north hall: finer brick, shade
+20:23 P20 PUBLISHED f66480b8 fourth step; seen live: day, night, east iwan, about page: no errors
+20:23 P20 cleaned: server on 8233 stopped, dist-alaeddin, this pass's pictures and .work/keep14 deleted; kept in .work: p20.sh, p20 (scripts), loops.mjs (packed letters against their drawings), keep20
+P20 complete
