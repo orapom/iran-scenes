@@ -53,10 +53,10 @@ export function paletteAt(night, col = {}) {
 
 // A context like the one a scene's build gets (src/scenes/README.md), for building a part alone. Pass the renderer;
 // scene, camera and lights are made when not given. `standalone: true` tells a part it is shown on its own.
-export function partContext({ renderer, scene = new Scene(), camera = new PerspectiveCamera(45, 1.6, 0.05, 4000), night = 0, still = false, place } = {}) {
+export function partContext({ renderer, scene = new Scene(), camera = new PerspectiveCamera(45, 1.6, 0.05, 4000), night = 0, still = false, place, era } = {}) {
   const hemi = new HemisphereLight(0xffffff, 0x888888, 0), back = new DirectionalLight(0xffffff, 0), key = new DirectionalLight(0xffffff, 0);
   return {
-    scene, camera, renderer, rng, noise2, fbm, STILL: still, era: undefined, place,
+    scene, camera, renderer, rng, noise2, fbm, STILL: still, era, place,
     col: paletteAt(night), lights: { hemi, back, key }, textures: { glow: glowTexture() },
     standalone: true,
   };

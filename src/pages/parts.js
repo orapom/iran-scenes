@@ -110,7 +110,7 @@ async function show(id) {
 
   if (view) dispose(view.scene); view = null;
   const scene = new Scene();
-  const ctx = partContext({ renderer, scene, camera, night, place: entry.meta.place });
+  const ctx = partContext({ renderer, scene, camera, night, place: entry.meta.place, era: q.get('era') || undefined });
   const t0 = performance.now();
   let out, err = null;
   try { out = await mod.build(ctx); } catch (e) { err = e; console.error(e); }   // (a part may return a promise: one whose mesh is fetched)

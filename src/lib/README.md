@@ -52,7 +52,7 @@ The scene file then only assembles: it builds each part, adds it, and calls the 
 ## part.js
 
 - `validateMeta(meta)`: a list of problems (empty when fine).
-- `partContext({ renderer, scene?, camera?, night?, still?, place? })`: a standalone context.
+- `partContext({ renderer, scene?, camera?, night?, still?, place?, era? })`: a standalone context.
 - `runPart(module, ctx)`: `{ meta, object | material, tris, size, problems }`.
 - `countTris(object)`, `sizeOf(object)` (`{ w, d, h, box }`, sprites and lines left out), `partHooks(root)`,
   `paletteAt(night)`, `metaFromSource(src)`.
@@ -66,7 +66,7 @@ that wraps another's `onBeforeCompile`: the shrine's marble, gold, glaze and mir
 `/parts/` (`site/parts.html`, `src/pages/parts.js`) lists every part by place and kind with both names, and shows any
 one alone: orbit camera, day or night light, a ground grid, wireframe, a 1.8 m figure for scale, its measured size
 beside its `meta.size`, its triangles beside its budget, its build time and its sources. `?part=<id>` opens one,
-`?night=1` starts at night. Build it as any page (`node tools/build.mjs`; the viewer is always built) and open
+`?night=1` starts at night, `?era=complete` builds it as in that state (`ctx.era`; without it `undefined`, as before). Build it as any page (`node tools/build.mjs`; the viewer is always built) and open
 `http://localhost:<port>/parts/`.
 
 ## The treasury
