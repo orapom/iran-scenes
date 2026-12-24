@@ -12,6 +12,7 @@ import { PARTS } from './imam-ali-shrine/parts.js';
 import { shared, SUN_DIR } from './imam-ali-shrine/context.js';
 import { COURT, BLOCK, TURN, VIEW, ARC_D, RAWDA, RIWAQ } from './imam-ali-shrine/plan.js';
 import { ENTRIES } from './imam-ali-shrine/entries.js';
+import { sunLight } from '../lib/sun-light.js';
 
 function build(ctx) {
   const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1';
@@ -37,10 +38,9 @@ function build(ctx) {
 
   // the sun (or moon) with shadows over the courtyard, drawn again only when the sky moves it
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(8, 6, 0), last = new Vector3();
-  sun.position.copy(mid).addScaledVector(SUN_DIR, 200); sun.target.position.copy(mid); sun.castShadow = true;
+  const sun = new DirectionalLight(0xffffff, 3);
   const phone = Math.min(innerWidth, innerHeight) < 600; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
-  const sc = sun.shadow.camera; sc.left = -72; sc.right = 72; sc.top = 72; sc.bottom = -72; sc.near = 40; sc.far = 900; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  sun.shadow.normalBias = 0.05; const light = sunLight(ctx, sun, { north: 360 - TURN * 180 / Math.PI, box: [[-56, -1, -64], [72, 38, 64]], dir: SUN_DIR, bias: 0.3 });   // the real sun, by night the moon (src/lib/sun-light.js)
   scene.add(sun, sun.target);
 
   // the inside is drawn only when the eye is near enough to see it: read the real eye (explore mode moves the camera
@@ -75,7 +75,7 @@ function build(ctx) {
   const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || []).filter(Boolean)], haze = new Color();
   return {
     camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
-    sky: { heading: 270 - TURN * 180 / Math.PI, light: sun, lim: 3, bortle: 6 },
+    sky: { heading: 270 - TURN * 180 / Math.PI, lim: 3, bortle: 6 },
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },     // the shared flock out of sight: the shrine's own pigeons fly here
     update(t, dt, cam) {
       if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
@@ -99,7 +99,6 @@ function build(ctx) {
       for (const o of mosqueIn) o.visible = indoors() > 0;
       { const want = Math.max(indoors(), 0.75 * C.U.uLamp.value, 0.22), k = adapt < 0 || look ? want : adapt + (want - adapt) * Math.min(1, dt * 2.5); if (Math.abs(k - adapt) > 0.004) C.adapt(adapt = k); }   // the eye grows used to the lamplight as one walks in
       hooks.update(t, dt, cam);
-      if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
       if (shut && renderer.shadowMap.needsUpdate) stale = true;
     },
     applyColors(col, n, sky) {
@@ -107,8 +106,8 @@ function build(ctx) {
       for (const [id, k] of [['court', 0.5], ['canopies', 0.3]]) { const seen = new Set(); P[id]?.traverse((o) => { const m = o.material; if (m?.emissiveMap || (id === 'canopies' && m?.emissive)) if (!seen.has(m)) { seen.add(m); m.emissiveIntensity *= k; } }); }   // carpets and tents get only what spills from the floodlit walls (n02, a08)
       const k = C.U.uLamp.value;
       haze.copy(col.sky3).lerp(H.hazeDay, 0.4 * (1 - n)).lerp(H.hazeNight, 0.6 * n); scene.fog.color.copy(haze);
-      sun.color.copy(H.sunDay).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.3, 0.22, n);
-      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 0.5, k);
+      sun.color.copy(H.sunDay).lerp(H.moon, n); light.follow(sky, n); sun.intensity = MathUtils.lerp(3.3, 0.22, n) * light.k;
+      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 0.5, k) * light.open;
       lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {

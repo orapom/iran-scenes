@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it followed the drawn sun, which is turned into the picture.
+- Opens at the visitor's own hour, as before. Baked and left: the small mirror pictures in gold and tile (their sun stands still).
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: pass 5 of 7
 - **Gold:** the hood of the iwan as one closed net of rims, blocks and ribs over amber hollows (a13), without stars and spikes; dome and minarets a little warmer; the sides of the raised middle in matt ochre render (a14), where they blew out to white.
 - **Tomb chamber:** stone dark grey-olive (d11); squinches as shells of large mirror pyramids between ribs, three sizes of glass, dim olive-gold in the upper corners (d11, d13); turquoise fields low in the dome; the chandelier a pear with a long neck; two clocks.
