@@ -19,6 +19,12 @@ h1{margin:0;font-weight:500;line-height:.8;direction:rtl;color:var(--ink)}
 h1>span{display:block;font-size:clamp(58px,8.6vw,190px);letter-spacing:-.005em}
 h1>span>span{display:block;margin-top:.02em}
 h1 small{display:block;margin-top:.55em;font-size:clamp(22px,2.5vw,46px);font-weight:500;line-height:1;color:var(--ink)}
+/* the way to the treasury, under the title; it keeps its size when the title grows small */
+.more{pointer-events:auto;display:inline-flex;direction:rtl;align-items:baseline;gap:.45em;min-height:44px;margin-top:clamp(12px,1.5vw,26px);padding:8px 18px 8px;border-radius:22px;background:var(--btn);color:var(--ink);text-decoration:none;line-height:1.15;font-size:clamp(17px,1.05vw,22px);transform-origin:100% 0;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.more b{font-weight:600;font-size:1.32em;line-height:1}
+.away .more{transform:scale(2)}
+[data-theme=night] .more{box-shadow:0 0 0 1px rgba(180,200,230,.42)}
+.more:hover{background:var(--ink);color:rgb(var(--air))}
 /* the places: a point in its true place, the name beside it like the map's other names, only stronger (home.js moves both) */
 .places{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .places a{position:absolute;left:0;top:0;width:0;height:0;color:inherit;text-decoration:none;outline:0;pointer-events:none}
@@ -48,12 +54,12 @@ h1 small{display:block;margin-top:.55em;font-size:clamp(22px,2.5vw,46px);font-we
 #name b{display:block;font-weight:600;font-size:23px}#name span{display:block;font-size:16.5px;direction:ltr}
 footer{position:absolute;left:0;right:0;top:calc(max(100svh,480px) - 36px);display:flex;justify-content:center;gap:4px 34px;padding:0 20px;font-size:clamp(15px,.85vw,19px);line-height:1.25;color:var(--soft);pointer-events:none}
 footer p{margin:0;direction:rtl;white-space:nowrap}footer p[lang=en]{direction:ltr}
-@media (prefers-reduced-motion:reduce){header,.tag,.dot::after{transition:none}}
+@media (prefers-reduced-motion:reduce){header,.more,.tag,.dot::after{transition:none}}
 /* narrow: the title over Iran */
 @media (max-width:1100px){
   h1>span>span{display:inline}
   h1>span{font-size:clamp(50px,13.4vw,128px)}
-  h1 small{margin-top:.5em}
+  h1 small{margin-top:.5em}.more{margin-top:10px}
   .air{background:linear-gradient(to top,rgba(var(--air),.8) 0,rgba(var(--air),0) 64px),linear-gradient(to bottom,rgba(var(--air),.72) 0,rgba(var(--air),.5) calc(var(--head,120px)*.8),rgba(var(--air),0) calc(var(--head,120px)*1.5))}
 }
 @media (max-width:1000px){footer{position:static;display:block;text-align:center;padding:14px 18px calc(16px + env(safe-area-inset-bottom));font-size:15px;pointer-events:auto}footer p{white-space:normal}footer p+p{margin-top:6px}}

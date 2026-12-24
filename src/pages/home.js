@@ -96,7 +96,7 @@ function measure() {
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * HH)));
   for (const c of [cv, was]) { c.width = Math.round(W * dpr); c.height = Math.round(HH * dpr); }
   const rel = (e) => { const r = e.getBoundingClientRect(); return [r.left - b.left, r.top - b.top, r.right - b.left, r.bottom - b.top]; };
-  const head = [...document.querySelectorAll('h1>span,h1 small')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return rel(g); });
+  const head = [...document.querySelectorAll('h1>span,h1 small')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return rel(g); }); head.push(rel(document.querySelector('header .more')));
   const hb = Math.max(...head.map((r) => r[3])), hl = Math.min(...head.map((r) => r[0]));
   blocks = [...head, rel(document.querySelector('.tools')), ...(W > 640 ? [[0, HH - 34, W, HH]] : []), narrow ? [0, 0, W, hb] : [hl - 30, 0, W, hb + 10]].map(([x0, y0, x1, y1]) => [x0 - 8, y0 - 6, x1 + 8, y1 + 6]);
   home.style.setProperty('--head', Math.round(hb) + 'px');
