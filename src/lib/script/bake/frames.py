@@ -4,8 +4,9 @@
                                      look at k-<name>.jpg: the two circles must lie on the lines all along
   frames.py lay  set.json            all of them laid patch by patch into one frame (h-<name>.png, k-<name>.npy: where it may be trusted, h-mean.png)
 set.json, beside the pictures: { "H": band's height in radii of the shaft, "pics": { "name": { "file": "x.png", "top": "x,y x,y ...", "bottom": "...", "left": "x,y x,y", "right": "...", (points on the lines and on the
-  shaft's own edges; rough clicks do) "c": [x, y] the photo's true middle if the picture is a crop, "free": 0.12 the middle unknown (share of the breadth), "f": [guesses of the lens, in breadths], "tol": 14 } },
-  "width": units of the whole frame, "off": where the first picture begins in it, "lay": [["name", shift against the first, [from, to] (units of its own, the smeared edges left out)], ...] }
+  shaft's own edges; rough clicks do) "c": [x, y] the photo's true middle if the picture is a crop, "free": 0.12 the middle unknown (share of the breadth), "f": [guesses of the lens, in breadths], "tol": 14, "at": [0.5, 1] which heights the two lines have, if
+  the picture cuts one off } },
+  "soft": 5, how much all are blurred before they are compared (12 if one of them is), "width": units of the whole frame, "off": where the first picture begins in it, "lay": [["name", shift against the first, [from, to] (units of its own, the smeared edges left out)], ...] }
 Order in "lay": the calmest picture of the middle first; each next one must share 700 units or more with what lies there. Near the shaft's edge every fit is weak: where only two such edges overlap, `lay` finds nothing: set
 pairs of points by hand (the uprights) and warp by them. Tried on 24 Dec 2026 at Shiraz, west minaret, sura 94: two photos and four frames of two films, 3 to 5 units off each other, a round of 8.3 m seen to nine tenths.
 """
@@ -31,11 +32,11 @@ def snap(g,Q,tol):          # points along the guess polyline moved to the white
         keep=n
     return o[keep]
 def run(name):
-    q=A[name]; I=cv2.imread(L+q['file']).astype(np.float32); W=I.shape[1]; g=cv2.GaussianBlur(I.min(2),(0,0),1.2); t,b=(snap(g,P(q[k]),q.get('tol',14)) for k in('top','bottom')); c0=q.get('c',[W/2,I.shape[0]/2]); fr=q.get('free',0); Hw=q.get('hw',2000)
+    q=A[name]; I=cv2.imread(L+q['file']).astype(np.float32); W=I.shape[1]; g=cv2.GaussianBlur(I.min(2),(0,0),1.2); t,b=(snap(g,P(q[k]),q.get('tol',14)) for k in('top','bottom')); c0=q.get('c',[W/2,I.shape[0]/2]); fr=q.get('free',0); Hw=q.get('hw',2000); at=q.get('at',(0.,1.))
     E=[(P(v),s) for v,s in ((q.get('left',''),-1),(q.get('right',''),1)) if v]
     def off(z):
         p,f,c=z[:6],math.exp(z[6]),(z[7],z[8]); w=S.frame(p,f,c)[4]; T=np.linspace(-w,w,500); o=[]
-        for Q,h in ((t,0.),(b,1.)): x,y=S.point(p,T,np.full(500,h),f,c); o.append(np.hypot(x-Q[:,None,0],y-Q[:,None,1]).min(1))
+        for Q,h in ((t,at[0]),(b,at[1])): x,y=S.point(p,T,np.full(500,h),f,c); o.append(np.hypot(x-Q[:,None,0],y-Q[:,None,1]).min(1))
         for Q,s in E: x,y=S.point(p,np.full(2,s*w),np.array([0.,1.]),f,c); v=Q[1]-Q[0]; v=v/np.hypot(*v); o.append(((x-Q[0,0])*v[1]-(y-Q[0,1])*v[0])*2)
         o.append([(p[5]-H)*Hw,(z[7]-c0[0])/(fr*W+1e-3)*2,(z[8]-c0[1])/(fr*W+1e-3)*2,*(np.array([p[3]])*q.get('up',0))]); return np.concatenate(o)
     best=None; m=t.mean(0)
@@ -50,15 +51,15 @@ def run(name):
     k=1000/H; M=40; w*=.99; th=np.arange(int(-w*k),int(w*k))/k; X,Y=np.meshgrid(th,(np.arange(1000+2*M)-M)/1000); x,y=S.point(p,X,Y,f,c); F=np.stack([map_coordinates(I[...,i],[y,x],order=3,mode='constant') for i in range(3)],-1).clip(0,255).astype(np.uint8)
     cv2.imwrite(L+'g-%s.png'%name,F); json.dump(dict(z=list(z),mid=int(w*k)),open(L+'g-%s.json'%name,'w'))
     J=I.copy()
-    for h in (0.,1.): cv2.polylines(J,[np.round(np.c_[S.point(p,np.linspace(-w,w,300),np.full(300,h),f,c)]).astype(int)],False,(0,255,255),1)
+    for h in at: cv2.polylines(J,[np.round(np.c_[S.point(p,np.linspace(-w,w,300),np.full(300,h),f,c)]).astype(int)],False,(0,255,255),1)
     for a in (*t,*b): cv2.circle(J,(int(a[0]),int(a[1])),4,(0,255,0),1)
     cv2.imwrite(L+'k-%s.jpg'%name,J.clip(0,255).astype(np.uint8))
-def even(P): q=cv2.GaussianBlur(np.log(P.min(2)+12),(0,0),5); m=cv2.GaussianBlur(q,(0,0),70); return (q-m)/(np.sqrt(cv2.GaussianBlur((q-m)**2,(0,0),70))+.05)
+def even(P): q=cv2.GaussianBlur(np.log(P.min(2)+12),(0,0),SET.get('soft',5)); m=cv2.GaussianBlur(q,(0,0),70); return (q-m)/(np.sqrt(cv2.GaussianBlur((q-m)**2,(0,0),70))+.05)
 def lay():
     OFF,WW,HH=SET['off'],SET['width'],1080
     acc=np.zeros((HH,WW),np.float32); wt=np.zeros((HH,WW),np.float32); out={}
     for n_,(name,sh,(u0,u1)) in enumerate(SET['lay']):
-        I=cv2.imread(L+f'g-{name}.png').astype(np.float32); ok=(I.max(2)>14).astype(np.uint8); ok=cv2.erode(cv2.morphologyEx(ok,cv2.MORPH_CLOSE,np.ones((9,9))),np.ones((25,25))); ok[:,:u0]=0; ok[:,u1:]=0; e=even(I)
+        I=cv2.imread(L+f'g-{name}.png').astype(np.float32); ok=(I.max(2)>3).astype(np.uint8); ok=cv2.erode(cv2.morphologyEx(ok,cv2.MORPH_CLOSE,np.ones((41,41))),np.ones((25,25))); ok[:,:u0]=0; ok[:,u1:]=0; e=even(I)
         if n_==0: fx=lambda x,y:np.zeros_like(x)+OFF; fy=lambda x,y:np.zeros_like(x)
         else:
             ref=np.where(wt>0,acc/np.maximum(wt,1e-3),0); s0=OFF+sh; co=(np.array([s0,0.]),); model=None; r4=cv2.resize(ref,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); m4=cv2.resize((wt>0).astype(np.float32),None,fx=.25,fy=.25); e4=cv2.resize(e*ok,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); k4=cv2.resize(ok.astype(np.float32),None,fx=.25,fy=.25)
@@ -81,18 +82,19 @@ def lay():
                         if l<0 or r>e4.shape[1] or k4[t:b,l:r].mean()<.95: continue
                         d=f(np.array([float(x)]),np.array([float(y)]))[0]; X,Y=int(round((l*4+d[0])/4)),int(round((t*4+d[1])/4)); ry=min(rad,16); T=e4[t:b,l:r]
                         a0,a1,b0,b1=Y-ry,Y+(b-t)+ry,X-rad,X+(r-l)+rad
-                        if b0<0 or b1>WW//4: continue
+                        if b0<0 or b1>WW//4 or a1<8 or a0>HH//4-8: continue
                         Z=np.zeros((a1-a0,b1-b0),np.float32); K=Z.copy(); p,q=max(a0,0),min(a1,HH//4); Z[p-a0:q-a0]=r4[p:q,b0:b1]; K[p-a0:q-a0]=m4[p:q,b0:b1]
                         if K.mean()<.7: continue
                         _,s,_,j=cv2.minMaxLoc(cv2.matchTemplate(Z,T,cv2.TM_CCOEFF_NORMED))
-                        if s>.5: pts.append((x,y,(b0+j[0])*4-l*4,(a0+j[1])*4-t*4,s))
+                        if s>(.38 if rad==40 else .5): pts.append((x,y,(b0+j[0])*4-l*4,(a0+j[1])*4-t*4,s))
                 Q=np.array(pts)
                 for _ in range(10):
                     G=lambda x,y:np.c_[np.ones_like(x),x/1000,y/1000,(x/1000)**2,(x*y)/1e6,(y/1000)**2,(x/1000)**3,(x/1000)**2*y/1000]; c=np.linalg.lstsq(G(Q[:,0],Q[:,1])*Q[:,4:5],Q[:,2:4]*Q[:,4:5],rcond=None)[0]; r=np.hypot(*(G(Q[:,0],Q[:,1])@c-Q[:,2:4]).T); lim=max(20,2.5*np.median(r))
                     if (r<lim).all(): break
                     Q=Q[r<lim]
-                f0=lambda x,y,c=c:G(np.ravel(x),np.ravel(y))@c
-                R=RBFInterpolator(Q[:,:2]/1000,Q[:,2:4]-f0(Q[:,0],Q[:,1]),smoothing=sm,kernel='thin_plate_spline',neighbors=60); f=lambda x,y,R=R,f0=f0:(f0(x,y)+R(np.c_[np.ravel(x),np.ravel(y)]/1000)).reshape(np.shape(x)+(2,))
+                if len(Q)<12: sys.exit(f'{name}: only {len(Q)} places agree: another shift, another order, or a larger "soft"')
+                lo_,hi_=Q[:,0].min()-100,Q[:,0].max()+100; f0=lambda x,y,c=c,l=lo_,h=hi_:G(np.clip(np.ravel(x),l,h),np.ravel(y))@c
+                R=RBFInterpolator(Q[:,:2]/1000,Q[:,2:4]-f0(Q[:,0],Q[:,1]),smoothing=sm,kernel='thin_plate_spline',neighbors=60); f=lambda x,y,R=R,f0=f0,l=lo_,h=hi_:(f0(x,y)+R(np.c_[np.clip(np.ravel(x),l,h),np.ravel(y)]/1000)).reshape(np.shape(x)+(2,))
             print(len(pts),len(Q),'cubic off',round(float(r.mean()),1),'left',round(float(np.hypot(*(f(Q[:,0],Q[:,1])-Q[:,2:4]).T).mean()),1),'alike',round(float(Q[:,4].mean()),2))
             lo,hi=Q[:,0].min()-150,Q[:,0].max()+150; print('   x of patches in frame',int((Q[:,0]+Q[:,2]).min()),int((Q[:,0]+Q[:,2]).max()))
             fx=lambda x,y:f(np.clip(x,lo,hi),y)[...,0]; fy=lambda x,y:f(np.clip(x,lo,hi),y)[...,1]
