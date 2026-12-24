@@ -9,33 +9,52 @@ import { Model } from './cars/model.js';
 import { makePlate, packPlate, plateSize } from './cars/plates.js';
 import { carMaterial, carUniforms, glowMaterial, poolMaterial, shadeMaterial } from './cars/material.js';
 import * as small from './cars/small.js';
+import * as s405 from './cars/s405.js';
 import * as saloon from './cars/saloon.js';
 import * as taxi from './cars/taxi.js';
 import * as modern from './cars/modern.js';
+import * as taxiModern from './cars/taxi-modern.js';
+import * as dena from './cars/dena.js';
+import * as tiba from './cars/tiba.js';
+import * as saina from './cars/saina.js';
+import * as quick from './cars/quick.js';
+import * as l90 from './cars/l90.js';
+import * as sd206 from './cars/sd206.js';
 import * as hatch from './cars/hatch.js';
+import * as h207 from './cars/h207.js';
 import * as old from './cars/old.js';
 import * as pickup from './cars/pickup.js';
+import * as pickup151 from './cars/pickup151.js';
+import * as oldpickup from './cars/oldpickup.js';
+import * as camry from './cars/camry.js';
+import * as cruiser from './cars/cruiser.js';
+import * as hilux from './cars/hilux.js';
 import * as van from './cars/van.js';
 import * as minibus from './cars/minibus.js';
 import * as moto from './cars/moto.js';
 import * as rider from './cars/rider.js';
 
-export const BODIES = { small, saloon, taxi, modern, hatch, old, pickup, van, minibus, moto, rider };
+export const BODIES = { small, s405, saloon, taxi, taxiModern, modern, dena, tiba, saina, quick, l90, sd206, hatch, h207, old, pickup, pickup151, oldpickup, camry, cruiser, hilux, van, minibus, moto, rider };
 // paints as seen in the street: white far ahead, then silver, greys and black (photos 126068467, 88424004, 84634848 in SOURCES.md)
-export const PAINT = { white: '#e4e4e0', silver: '#a6a8a8', grey: '#5b5f62', black: '#141517', navy: '#1c2a45', cream: '#cfc6a8', red: '#74181a', green: '#4d6f62', blue: '#2f83bb', beige: '#a59a84', taxi: '#e0a30e', taxiGreen: '#2f8f43', brown: '#5a3f2c' };
+export const PAINT = { white: '#e4e4e0', silver: '#a6a8a8', grey: '#5b5f62', black: '#141517', navy: '#1c2a45', cream: '#cfc6a8', red: '#74181a', green: '#4d6f62', blue: '#2f83bb', beige: '#a59a84', taxi: '#f0b800', taxiGreen: '#2f8f43', brown: '#5a3f2c' };
 const METAL = new Set(['silver', 'grey', 'navy', 'beige', 'green', 'brown']);   // paints with metal flakes; { metallic } on a car says otherwise
 const MIX = { white: 46, silver: 16, grey: 13, black: 9, navy: 3, cream: 3, red: 3, green: 2, beige: 3, brown: 1 };
-// what drives where: weights by kind of place; an entry may be a scene's own { small: 3, pickup: 1 }
+// What drives where, by how often each is seen (made and registered, and street photographs: cars/SOURCES.md "How often"): city, old quarter or small town, village;
+// tehran has its own taxis; iraq and saudi go with plates: { country }. A scene may give its own { small: 3, pickup: 1 }.
 export const MIXES = {
-  city: { small: 28, saloon: 24, modern: 18, hatch: 14, old: 3, pickup: 4, van: 2, minibus: 1, taxi: 6 },
-  old: { small: 30, saloon: 16, modern: 8, hatch: 8, old: 18, pickup: 12, van: 2, minibus: 3, taxi: 3 },
-  village: { small: 30, saloon: 16, modern: 8, hatch: 6, old: 10, pickup: 26, van: 1, minibus: 3 },
+  city: { small: 20, s405: 12, saloon: 12, hatch: 9, h207: 6, sd206: 5, modern: 8, tiba: 7, saina: 3, quick: 5, l90: 5, dena: 4, old: 1.5, pickup: 2.5, pickup151: 2, oldpickup: 0.7, van: 0.8, minibus: 0.6, taxi: 4 },
+  tehran: { small: 15, s405: 9, saloon: 11, hatch: 8, h207: 9, sd206: 6, modern: 7, tiba: 7, saina: 4, quick: 7, l90: 7, dena: 6, old: 0.6, pickup: 1.5, pickup151: 1.5, van: 0.8, taxiModern: 5 },
+  old: { small: 26, s405: 14, saloon: 7, hatch: 7, sd206: 2, modern: 6, tiba: 5, l90: 2, old: 7, pickup: 6, pickup151: 4, oldpickup: 5, van: 0.5, minibus: 1, taxi: 3 },
+  village: { small: 24, s405: 13, saloon: 6, hatch: 4, modern: 4, tiba: 3, old: 6, pickup: 18, pickup151: 7, oldpickup: 9, minibus: 2, hilux: 0.5 },
+  iraq: { camry: 24, cruiser: 9, hilux: 15, modern: 8, saloon: 4, s405: 5, tiba: 4, small: 3, van: 8, minibus: 2, taxiModern: 9 },
+  saudi: { camry: 42, cruiser: 16, hilux: 20, van: 8, minibus: 2 },
 };
 const rnd = (s) => { let a = (s * 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const pick = (r, W) => { const E = Object.entries(W); let s = r() * E.reduce((a, e) => a + e[1], 0); for (const [k, w] of E) if ((s -= w) <= 0) return k; return E[0][0]; };
-// a list of cars by seed for given places [x, z, yaw, y?] (or objects { x, z, yaw, ... }): kinds and paints as in the street, parked a little crooked
-export function carFleet({ seed = 1, at = [], mix = 'city', full = 1, crooked = 1, dust = [0.15, 0.7] } = {}) {
-  const r = rnd(seed), W = Object.fromEntries(Object.entries(typeof mix === 'string' ? MIXES[mix] : mix).filter(([k]) => BODIES[k])), out = [];
+// a list of cars by seed for given places [x, z, yaw, y?] (or objects { x, z, yaw, ... }): kinds and paints as in the street, parked a little crooked.
+// kinds: at most so many different bodies in one fleet (each costs a draw call per grade), drawn by seed, the common ones first
+export function carFleet({ seed = 1, at = [], mix = 'city', full = 1, crooked = 1, dust = [0.15, 0.7], kinds = 9 } = {}) {
+  const r = rnd(seed), r2 = rnd(seed + 77.7), W = Object.fromEntries(Object.entries(typeof mix === 'string' ? MIXES[mix] || MIXES.city : mix).filter(([k]) => BODIES[k]).map((e) => [e, Math.pow(r2(), 1 / e[1])]).sort((a, b) => b[1] - a[1]).slice(0, typeof mix === 'string' ? kinds : Infinity).map(([e]) => e)), out = [];
   for (const p of at) { const o = Array.isArray(p) ? { x: p[0], z: p[1], yaw: p[2] || 0, y: p[3] } : { ...p }, kind = pick(r, W), paint = BODIES[kind].paints ? pick(r, BODIES[kind].paints) : pick(r, MIX), a = r(), b = r(), c = r(), d = r(), e = r(); if (e > full) continue; out.push({ kind, paint, seed: d, dust: dust[0] + (dust[1] - dust[0]) * c, steer: a > 0.75 ? (b - 0.5) * 0.7 : 0, ...o, yaw: (o.yaw || 0) + (a - 0.5) * 0.06 * crooked, x: o.x + (b - 0.5) * 0.12 * crooked }); }
   return out;
 }
@@ -47,7 +66,7 @@ const UP = new Vector3(0, 1, 0);
 // driving: [{ line: [[x, z] | [x, y, z], ...], speed m/s, at metres, loop (default: closed if its ends meet, else it starts again), kind, paint, ... }]
 // near, mid: to these distances the full and the middle grade; cap: at most so many in full. shadows: cast into the shadow map ('near' only the full ones).
 // shade: a soft dark patch under each. ground(x, z): height of the road, also tilts the car to it. mirror: { sky, horizon, ground } colours in the paint. still: nothing moves.
-export function makeCars({ parked = [], driving = [], near = 15, mid = 45, max = Infinity, cap = 8, shadows = true, shade = true, ground = null, mirror = null, still = false, camera = null, plates = {} } = {}) {
+export function makeCars({ parked = [], driving = [], near = 14, mid = 42, max = Infinity, cap = 8, shadows = true, shade = true, ground = null, mirror = null, still = false, camera = null, plates = {} } = {}) {
   const land = plates.country || 'iran', G = new Group(), U = carUniforms(land), cars = [], q0 = new Quaternion(), q1 = new Quaternion(), E = new Euler(), one = new Vector3(1, 1, 1); G.name = 'cars'; if (mirror) for (const [k, u] of [['sky', 'uSkyT'], ['horizon', 'uSkyH'], ['ground', 'uGrd'], ['dust', 'uDust']]) if (mirror[k]) U[u].value.set(mirror[k]);
   const base = { T: U.uSkyT.value.clone(), H: U.uSkyH.value.clone(), G: U.uGrd.value.clone() }, dark = { T: new Color('#0a1222'), H: new Color('#2c2a2c'), G: new Color('#221d18') };
   for (const c of [...parked, ...driving]) { const B = BODIES[c.kind] || BODIES.small, S = B.spec, o = { ...c, kind: BODIES[c.kind] ? c.kind : 'small', S, p: new Vector3(c.x || 0, c.y || 0, c.z || 0), h: c.yaw || 0, m: new Matrix4(), c: new Color(PAINT[c.paint] || c.paint || S.paint || PAINT.white), roll: 0, st: c.steer || 0, sd: c.seed ?? Math.abs(Math.sin((c.x || 0) * 12.9 + (c.z || 0) * 78.2 + cars.length)) % 1, du: c.dust ?? 0.4, on: c.lamps ? 1 : 0, d: 0, fx: ((c.metallic ?? (!S.solid && METAL.has(c.paint)) ? 2 : 0) ) };
