@@ -17,6 +17,7 @@ import { sharedUniforms } from './golestan-palace/alone.js';
 import { site } from './golestan-palace/site/site.js';
 import { BOUNDS, BOUNDS_UP, VISITORS } from './golestan-palace/site/plan.js';
 import { makePeople } from '../lib/people.js';
+import { sunLight } from '../lib/sun-light.js';
 
 const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fov: 46 };
 // high over the gap between the tree crowns, a little right of the iwan's axis (the morning sun over the east wing):
@@ -89,14 +90,12 @@ function build(ctx) {
   });
   scene.add(water.mesh);
 
-  // sunlight with shadows, drawn once, fitted round the garden and the palace front
+  // the real sun, by night the moon, with shadows (src/lib/sun-light.js), fitted round the garden and the palace front
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(0, 6, -40), midAll = new Vector3(110, 6, -38);
-  sun.position.copy(mid).addScaledVector(lightDir, 150); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 55; sc.bottom = -55; sc.near = 40; sc.far = 300;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  const FRONT = [[-52, -1, -92], [52, 26, 12]], ALL = [[-45, -1, -150], [265, 30, 75]];
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.05;
+  const light = sunLight(ctx, sun, { north: 7.7, box: FRONT, dir: lightDir, bias: 0.1 });
   scene.add(sun, sun.target);
 
   if (/[?&]debug=1/.test(location.search)) window.__golestan = { get S() { return S; }, scene, CAM, buildMs: Math.round(performance.now() - t0), sun, P, G, tris: () => renderer.info.render.triangles };
@@ -121,9 +120,7 @@ function build(ctx) {
   const show = (b) => {
     if (!S || b === shown) return; shown = b; S.group.visible = b; TR.setFar(!b); G.parts.lawn.geometry = b ? nearLawn : farLawn; T3.uniforms.uGloss.value = b ? 0 : 1; G.parts.wings.visible = !b;
     for (const [o, a, c] of swaps) o.geometry = b ? c : a;
-    sun.position.copy(b ? midAll : mid).addScaledVector(lightDir, b ? 260 : 150); sun.target.position.copy(b ? midAll : mid);
-    Object.assign(sc, b ? { left: -165, right: 165, top: 130, bottom: -130, near: 40, far: 480 } : { left: -60, right: 60, top: 55, bottom: -55, near: 40, far: 300 }); sc.updateProjectionMatrix(); sun.target.updateMatrixWorld();
-    renderer.shadowMap.needsUpdate = true;
+    light.fit(b ? ALL : FRONT);
   };
 
   const C = {
@@ -145,7 +142,7 @@ function build(ctx) {
       debug: /[?&]debug=1/.test(location.search),
     },
     // central Tehran: city lights leave only the brighter stars (refs3/flickr_f72)
-    sky: { ndc: SUN_NDC, lim: 3.2 },
+    sky: { ndc: SUN_NDC, lim: 3.2, exact: 'sun' },   // (the view looks north: the sun at its true place behind the eye, the side the palace front is lit from)
     flock: { yMin: 22, yMax: 45, zMin: -140, zMax: -60 },
     update(t, dt, camera) {
       show(!!S && eyeAt.distanceTo(CAM.pos) > 0.6 + (camera.aspect < 1 ? PHONE_STEP : 0)); if (shown) { S.update(t); S.see(eyeAt.x, eyeAt.z); crowd2.update(t, dt, camera); }
@@ -155,7 +152,8 @@ function build(ctx) {
       // leaves the frame and the palace fills more of the width) and tilt down a touch; the sun and moon stay in
       if (camera.aspect < 1) { camera.position.z -= PHONE_STEP; camera.rotateX(PHONE_TILT); }
     },
-    applyColors(col, night) {
+    applyColors(col, night, sky) {
+      light.follow(sky, night); if (sky?.sunDrawn) sunDir.copy(sky.sunDrawn);   // (the glint on the pool)
       U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.35 * (1 - night)).lerp(C.hazeNight, night);
       scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0032, 0.0022, night);
@@ -164,12 +162,14 @@ function build(ctx) {
       water.colors(night, C.haze, MathUtils.lerp(0.0032, 0.0022, night), C.sunCol);
       G.setNight(U.uLamp.value); if (S && lampNow !== U.uLamp.value) S.setNight(lampNow = U.uLamp.value); if (crowd2) { crowd2.applyColors(col, night); crowd2.setFill(0.5 * U.uLamp.value, 0.42 * U.uLamp.value, 0.34 * U.uLamp.value); } crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.47 * U.uLamp.value, 0.38 * U.uLamp.value);
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.2, 0.45, night);
+      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.2, 0.45, night) * light.k;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.35, 0.42, night);
+      hemi.intensity = MathUtils.lerp(1.35, 0.42, night) * light.open;
       back.intensity = 0; key.intensity = 0;
     },
   };
 }
 
-export default { id: 'golestan-palace', label: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' }, sitemap: () => import('./golestan-palace/sitemap.js'), build };
+export default { id: 'golestan-palace', label: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' },
+  sky: { date: '2027-04-02', time: '08:50' },   // it opens on the hour it was composed for: the sun in the east-south-east, 35 degrees up
+  sitemap: () => import('./golestan-palace/sitemap.js'), build };
