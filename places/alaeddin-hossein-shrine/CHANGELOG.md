@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 16, first step: the porch after its near pictures, the front's colours, the panels by the minaret
+- **Reviewed by:** the scores after pass 15 (points 3, 6, 7); the session's own look beside dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-lattice-low, dh-iwan-wall, day and night, with colours measured by region.
+- **Front porch, shape:** the wall between its two bays is a thick pier (0.8 m, was 0.34) with an arch of brick, a strip of tile in its underside and a narrow framed panel on either jamb.
+- **Tile** (`porch-girih.js`): six star mosaics drawn new, each after the picture that shows it, at the size the brick courses beside it give: the jambs' navy and turquoise stars, the piers' rosettes in three colours, beads, ringed stars, the galleries' two dark fields. Gone: the zigzags and the suns that ran over everything.
+  Vaults with kites of small mosaic between white and ochre ribs, opening from a star, instead of one pattern repeated.
+- **Brick** all over the front and porch: paler, courses of 5.2 cm with a turquoise thread and a shadow in each joint.
+- **Carpets** from end to end of the porch and before the gold doors; two crystal lamps on each side instead of globes.
+- **Front:** the violet strips deep ultramarine with white scrolls (they were washed lilac), all fields less faded; three panels of the column by the minaret drawn new (`column-tiles.js`), of which the lowest had been almost blank; thin tie rods across the strips.
+- **Great iwan:** brown and white between the back wall's turquoise rosettes instead of yellow; the marble greyer with rust veins, no brighter than the tile beside it.
+- **Left:** the vault's kites are twelve by our choice; the iwan's side walls have no near picture.
+
 ## 2026-12-24: pass 15, second step: the seminary's second cut corner, its panel read tile by tile, the tiled bay, the doorway and boards to the court
 - **Reviewed by:** the scores after pass 14 (point 10); a blind reading of the square Kufic (`reviews/2026-12-24-pass15-read-back.md`); the session's own look beside dh-seminary-corner, v-N71oR-cell, ap-seminary-1, ap-seminary-2, dh-seminary-face, day and night.
 - **Missing until now:** the garden court has a second cut corner, in the north-east, and through it goes the way out (dh-seminary-corner; the film's caption puts the tiled room beside it on the north side). There was an ordinary bay with a hole in its place. The passage bends through a small room behind it (its plan is D).

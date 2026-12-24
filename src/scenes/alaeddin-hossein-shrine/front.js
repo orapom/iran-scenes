@@ -2,7 +2,7 @@
 // storeys, the three inscription panels, the wide tin eave, and what stands behind the arches: the great iwan's recess
 // with its marble doorway and gold doors, the porch on the ground floor, the galleries over it. Photos c2017-1 (every
 // field), c2015-masjed, bl09, bl20, nd25 (by night), ts03 (the doors); sizes in PLAN.md#the-front.
-import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, SphereGeometry } from 'three';
+import { CylinderGeometry, Group } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { FRONT, PORTICO } from './plan.js';
 import { shared } from './context.js';
@@ -14,6 +14,7 @@ import { mouth } from './porch-mouth.js';
 import { STAIR } from './rooms-plan.js';
 import { BANDS, NUR_IN } from './sheets.js';
 import { vault } from './inner-kit.js';
+import { fit } from './porticos-kit.js';
 import { iwanChandelier } from './chandelier.js';
 import { build as verse } from './verse-of-light.js';
 import { medallions } from './medallions.js';
@@ -43,25 +44,32 @@ function half(M) {   // the right half, face at z = 0
   hline(B, M, 0, 13.1, 10.08, 10.22, 0.09); hline(B, M, 0, 13.1, 11.2, 11.36, 0.09);
   for (const o of ups) { const a = o.x - 1.36, b = o.x + 1.36; hline(B, M, a, b, 6.06, 6.18, 0.1); hline(B, M, a, b, 5.34, 5.44, 0.07); B.add(M.plinth, box(a, b, 6.14, 6.2, -T, 0.1)); }
   hline(B, M, 11.14, 12.22, 9.0, 9.08); hline(B, M, 11.14, 12.22, 6.06, 6.18); hline(B, M, 11.14, 12.22, 5.36, 5.46); hline(B, M, 11.14, 12.22, 4.16, 4.26);
+  // a thin white tie rod across every pier strip at the storeys' line (dh-front-low, c2017-1)
+  for (const [a, b] of [[2.52, 3.44], [6.2, 7.36], [10.14, 11.12]]) { B.add(M.railWhite, new CylinderGeometry(0.013, 0.013, b - a, 6).rotateZ(Math.PI / 2).translate((a + b) / 2, 5.76, 0.13)); for (const x of [a, b]) B.add(M.railWhite, box(x - 0.02, x + 0.02, 5.73, 5.79, 0.05, 0.145)); }
   // the galleries upstairs, lit green by night
   galleries(B, M, ups, T, STAIR.z1 - F.z);
-  // globes in the lower arches
-  for (const o of lows) { B.add(M.globe, new SphereGeometry(0.13, 12, 8).translate(o.x, 4.35, -0.45)); B.add(M.dark, new CylinderGeometry(0.008, 0.008, 0.5, 4).translate(o.x, 4.75, -0.45)); }
   // the porch (mh-04, bl09, bl14): two vaulted bays in small rosette mosaic between ribs of yellow brick, a blind arch round the small door at the
   // back of the inner one; the outer one's back opens into the side portico (porch-mouth.js, porticos.js)
-  const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, xm = 6.75, D5 = -T - zb, SP = 4.35, AP = 5.5;
+  const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, XW = 0.4, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, xm = 6.75, D5 = -T - zb, SP = 4.35, AP = 5.5;
   const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g, bead = false) => { B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z))); B.add(bead ? M.pBead : M.edging, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t), w: o.w + 2 * w, apex: o.apex + w * 1.15 }, 14), bead ? 0.07 : 0.05, 0.012).translate(0, 0, z))); };   // brick, and round it a thin line of pale dots (bl09)
-  B.add(M.pGrid, face([[I.hw, 0], [xm, 0], [xm, 5.5], [I.hw, 5.5]], [arch(dw)]).translate(0, 0, zb));
+  B.add(M.pGrid, face([[I.hw, 0], [xm - XW, 0], [xm - XW, 5.5], [I.hw, 5.5]], [arch(dw)]).translate(0, 0, zb));
   { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09, undefined, true); rib({ ...dw, y0: t }, zb, 0.1, 0.05, undefined, true); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false));
     const x = dw.x - dw.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); }   // its leaf standing open on the stair (stairs.js)
   B.add(M.pStone, box(I.hw, dw.x - 0.66, 0, t, zb, zb + 0.06)); B.add(M.pStone, box(dw.x + 0.66, xm, 0, t, zb, zb + 0.06));
-  { const turn = (g) => g.rotateY(-Math.PI / 2).translate(xe, 0, zb); B.add(M.pWall, turn(face([[0, t], [0, AP], [D5, AP], [D5, t]]))); rib({ x: D5 / 2, w: D5 - 0.7, y0: t, spring: 3.0, apex: 4.15 }, 0, 0.13, 0.08, turn); B.add(M.pStone, box(xe - 0.05, xe, 0, t, zb, -T)); }
-  B.add(M.pWall, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], lows.map((o) => arch({ ...o, x: I.hw + xe - o.x }))).rotateY(Math.PI).translate(I.hw + xe, 0, -T));   // the back of the front wall
+  { const turn = (g) => g.rotateY(-Math.PI / 2).translate(xe, 0, zb); B.add(M.pUnder, turn(face([[0, t], [0, AP], [D5, AP], [D5, t]]))); rib({ x: D5 / 2, w: D5 - 0.7, y0: t, spring: 3.0, apex: 4.15 }, 0, 0.13, 0.08, turn); B.add(M.pStone, box(xe - 0.05, xe, 0, t, zb, -T)); }
+  B.add(M.pMix, face([[I.hw, 0], [xe, 0], [xe, 5.5], [I.hw, 5.5]], lows.map((o) => arch({ ...o, x: I.hw + xe - o.x }))).rotateY(Math.PI).translate(I.hw + xe, 0, -T));   // the back of the front wall
   // each bay's vault runs from the front arch back to the wall, a rib of brick at both ends, so that arches stand one behind another as one looks in (mh-04)
-  for (const [a, b] of [[I.hw, xm - 0.17], [xm + 0.17, xe]]) { const c = (a + b) / 2, bw = b - a, o = { x: c, w: bw - 0.26, y0: SP, spring: SP + 0.001, apex: AP - 0.08 }; B.add(a < 4 ? M.pCrown : M.pWall, vault({ w: bw, spring: SP, apex: AP, d: D5, n: 12 }).translate(c, 0, -T)); for (const [z, e] of [[zb, 1], [-T, -1]]) B.add(M.pBrick, (e > 0 ? moulding(arch(o, 14), 0.13, 0.12) : moulding(arch({ ...o, x: 0 }, 14), 0.13, 0.12).rotateY(Math.PI).translate(c, 0, 0)).translate(0, 0, z)); }
+  for (const [a, b] of [[I.hw, xm - XW], [xm + XW, xe]]) { const c = (a + b) / 2, bw = b - a, o = { x: c, w: bw - 0.26, y0: SP, spring: SP + 0.001, apex: AP - 0.08 }; B.add(M.pNet, crown(vault({ w: bw, spring: SP, apex: AP, d: D5, n: 12 })).translate(c, 0, -T)); for (const [z, e] of [[zb, 1], [-T, -1]]) B.add(M.pBrick, (e > 0 ? moulding(arch(o, 14), 0.13, 0.12) : moulding(arch({ ...o, x: 0 }, 14), 0.13, 0.12).rotateY(Math.PI).translate(c, 0, 0)).translate(0, 0, z)); }
   // the wall between the two bays with its arch
-  { const o = { x: 0, w: 2.4, y0: 0.001, spring: 2.9, apex: 4.05 }, S = new Bag(); for (const q of [0, 1]) { const F2 = new Bag(); F2.add(M.pWall, face([[-D5 / 2, 0], [-D5 / 2, SP], [D5 / 2, SP], [D5 / 2, 0]], [arch(o, 14)])); F2.add(M.pBrick, moulding(arch({ ...o, y0: t }, 14), 0.13, 0.07)); for (const e of [-1, 1]) F2.add(M.pStone, box(e > 0 ? o.w / 2 : -D5 / 2, e > 0 ? D5 / 2 : -o.w / 2, 0, t, 0, 0.03)); for (const [m, L] of F2.m) for (const g of L) S.add(m, g.rotateY(q * Math.PI).translate(0, 0, q ? -0.34 : 0)); } S.add(M.pCourse, reveal(arch(o, 14), 0, -0.34, false)); for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(-Math.PI / 2).translate(xm - 0.17, 0, (zb - T) / 2)); }
-  { const q = quads([[[5.55 + 0.9, 0.032, zb + 0.9], [5.55 + 0.9, 0.032, -T - 0.5], [I.hw + 0.4, 0.032, -T - 0.5], [I.hw + 0.4, 0.032, zb + 0.9], [0, 1, 0], [[0, 0], [0, 1], [1, 1], [1, 0]]]]); B.add(M.pRug, q); }
+  // the wall between the two bays, 0.8 m thick (dh-porch-tile, dh-porch-night): its arch of brick on end, over it navy, wine and grey rosettes, a narrow panel of beads on either jamb between
+  // stretchers in courses; the underside a strip of ringed stars between two edges of brick
+  { const o = { x: 0, w: 2.3, y0: 0.001, spring: 3.05, apex: 4.3 }, S = new Bag(), hw = D5 / 2, j = (o.w / 2 + 0.13 + hw) / 2; for (const q of [0, 1]) { const F2 = new Bag(); F2.add(M.pMix, face([[-hw, 0], [-hw, SP + 0.4], [hw, SP + 0.4], [hw, 0]], [arch(o, 14)])); F2.add(M.pBrick, moulding(arch({ ...o, y0: t }, 14), 0.13, 0.07));
+      for (const e of [-1, 1]) { const m = e * j, a = (hw - o.w / 2 - 0.13) / 2; for (const [p, r] of [[m - a, m - 0.14], [m + 0.14, m + a]]) F2.add(M.pCourse, box(p, r, t, 3.3, 0, 0.055)); F2.add(M.pCourse, box(m - a, m + a, 3.18, 3.3, 0, 0.055)); F2.add(M.pBeads, face([[m - 0.14, t + 0.12], [m + 0.14, t + 0.12], [m + 0.14, 3.18], [m - 0.14, 3.18]], [], { u0: m - 0.14 }).translate(0, 0, 0.012)); F2.add(M.pCourse, box(m - 0.14, m + 0.14, t, t + 0.12, 0, 0.055)); F2.add(M.pStone, box(e > 0 ? o.w / 2 - 0.02 : -hw, e > 0 ? hw : -o.w / 2 + 0.02, 0, t, 0, 0.075)); }
+      for (const [m, L] of F2.m) for (const g of L) S.add(m, g.rotateY(q * Math.PI).translate(0, 0, q ? -2 * XW : 0)); }
+    for (const [m, a, b] of [[M.pCourse, 0, -0.17], [M.pUnder, -0.17, -2 * XW + 0.17], [M.pCourse, -2 * XW + 0.17, -2 * XW]]) S.add(m, reveal(arch({ ...o, y0: t }, 14), a, b, false)); for (const e of [-1, 1]) S.add(M.pStone, box(e > 0 ? o.w / 2 - 0.03 : -o.w / 2, e > 0 ? o.w / 2 : -o.w / 2 + 0.03, 0, t, -2 * XW, 0));
+    for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(-Math.PI / 2).translate(xm - XW, 0, (zb - T) / 2)); }
+  // a tent of crystal in either bay (dh-porch-night, dh-porch-tile), smaller than the great iwan's
+  for (const x of [(I.hw + xm - XW) / 2, (xm + XW + xe) / 2 - 0.4]) { const L = new Bag(); iwanChandelier(L, M, 0, 0, 0, 3.7); for (const [m, Q] of L.m) for (const g of Q) B.add(m, g.scale(0.62, 0.62, 0.62).translate(x, 3.22, (zb - T) / 2)); }
   // the iwan's side wall: a low arch into the porch, a small gallery over it
   const D = F.z - I.back, w = { x: 3.74, w: 3.0, y0: 0.02, spring: 2.95, apex: 4.42 }, u = { x: 3.74, w: 3.0, y0: 5.5, spring: 6.55, apex: 7.48 };   // two broad openings one over the other, nearly as wide as the wall (mhr-48, mh-04)
   const turn = at(I.hw, 0, 0, -Math.PI / 2);   // local x runs back into the iwan (-z), its +z looks to -x
@@ -77,6 +85,8 @@ function half(M) {   // the right half, face at z = 0
   edge(B, M, { x: 0, w: I.hw * 2, y0: 0, spring: I.spring, apex: I.apex });
   void turn; return B;
 }
+// the drawn net lies once over a whole vault, its star at the crown: u along the arc, v along the depth
+const crown = (g) => fit(g);
 const edgeAt = (o, z) => { const q = new Bag(); edge(q, { mold: 'm' }, o); return q.m.get('m')[0].translate(0, 0, z); };
 
 // a twisted roll of marble laid along a line of points
@@ -134,7 +144,7 @@ export function build(ctx) {
   for (const x of [0, ...F.bays, ...F.bays.map((v) => -v)]) { const o = x ? { x, w: F.bw + 0.2 } : { x, w: I.hw * 2 + 0.2 }; if (x) { led(arch({ ...o, ...F.up, apex: F.up.apex + 0.1 }), F.z + 0.08); led(arch({ ...o, ...F.low, y0: 1.7, apex: F.low.apex + 0.1 }), F.z + 0.08); } else led(arch({ ...o, y0: 1.7, spring: I.spring, apex: I.apex + 0.1 }), F.z + 0.08); }
   led([[-13.0, 1.7], [-13.0, 11.6], [13.0, 11.6], [13.0, 1.7]], F.z + 0.1);
   // the floor of the porch and the iwan
-  const floor = new Bag('front-floor'); floor.add(M.paving, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.paving, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
+  const floor = new Bag('front-floor'); floor.add(M.pFloor, box(-PORTICO.x1, PORTICO.x1, -0.06, PORTICO.y + 0.003, PORTICO.z0 - 0.4, F.z + 0.015)); floor.add(M.pFloor, box(-I.hw, I.hw, -0.06, PORTICO.y, I.back - 0.1, PORTICO.z0));
   const fl = floor.group(false); G.add(B.group((m) => ![M.led, M.globe, M.strands, M.band, M.names, M.brass].includes(m)), fl); G.userData.floors = [fl]; void U;
   { const W = new Bag('gallery-floor'), ups = F.bays.map((x) => ({ x, w: F.bw, ...F.up })); for (const s of [-1, 1]) galleryFloor(W, M.plinth, ups, F.wall, s, F.z, STAIR.z1); const g = W.group(false); G.add(g); G.userData.upper = [g]; }
   { const V = verse(ctx); G.add(V); const on = V.userData.applyColors; G.userData.applyColors = (...q) => { shared(ctx).setLamps(U.uLamp.value); on?.(...q); }; }

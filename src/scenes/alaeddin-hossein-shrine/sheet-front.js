@@ -4,7 +4,8 @@
 // panels beside the minaret with its star lattice.
 import { TILE, tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, shamsa, shamsaPts, girih } from '../../lib/shrine/ornament.js';
-import { STRIP, cartouche, corners, ogee, rosettes, square, vineStrip } from './tile-fields.js';
+import { STRIP, cartouche, corners, ogee, square, vineStrip } from './tile-fields.js';
+import { quatrefoil, rustLattice, sunLattice } from './column-tiles.js';
 import { FRONT } from './plan.js';
 import { arch } from './kit.js';
 
@@ -60,9 +61,9 @@ export function frontSheet(k = 1) {
   vineStrip(P, 6.28, 7.24, t, top, STRIP.turq); vineStrip(P, 10.24, 11.0, t, top, STRIP.outer);
   // the column of panels beside the minaret, from the top down
   const a = 11.2, b = 12.16, m = (a + b) / 2; square(P, a, b, 9.12, top, 'suns');
-  const lat = (y0, sp, ap, o) => { arab(P, R(a, y0, b, ap + 0.14), { ground: '#7d7468', line: '#e2d8c0', cols: ['#7fa8b0', '#a86a58'], rep: 0.3, weight: 1.1 }); const p = arch({ x: m, w: b - a - 0.1, y0, spring: sp, apex: ap }); P.g.save(); P.g.beginPath(); p.forEach(([x, y], i) => (i ? P.g.lineTo(P.X(x), P.Y(y)) : P.g.moveTo(P.X(x), P.Y(y)))); P.g.clip(); rosettes(P, R(a, y0, b, ap), o); P.g.restore(); P.outline(p, COL.brick, 0.07); };
-  lat(6.24, 8.2, 8.92, { ground: '#a07a60', net: '#dccfb2', hex: '#d8c6a2', kite: '#b0563c', star: '#8fb6ac', eye: '#dfe4d2' }); lat(1.7, 3.55, 4.1, { ground: '#c4b795', net: '#e2dac2', hex: '#d9cfb0', kite: '#b8a878', star: '#a4b8a4', eye: '#e4e2d0' });
-  ogee(P, a, b, 5.5, 6.0); square(P, a, b, 4.3, 5.32, 'petals');
+  const lat = (y0, sp, ap, o) => { arab(P, R(a, y0, b, ap + 0.14), { ground: '#7d7468', line: '#e2d8c0', cols: ['#7fa8b0', '#a86a58'], rep: 0.3, weight: 1.1 }); const p = arch({ x: m, w: b - a - 0.1, y0, spring: sp, apex: ap }); P.g.save(); P.g.beginPath(); p.forEach(([x, y], i) => (i ? P.g.lineTo(P.X(x), P.Y(y)) : P.g.moveTo(P.X(x), P.Y(y)))); P.g.clip(); o(P, R(a, y0, b, ap)); P.g.restore(); P.outline(p, COL.brick, 0.07); };
+  lat(6.24, 8.2, 8.92, rustLattice); lat(1.7, 3.55, 4.1, sunLattice);
+  ogee(P, a, b, 5.5, 6.0); quatrefoil(P, a, b, 4.3, 5.32);
   strip(P, 12.4, 12.72, t, top, { ground: COL.turq, cart: false, rep: 0.36, guard: 0.03 });
   return { P, W, H };
 }

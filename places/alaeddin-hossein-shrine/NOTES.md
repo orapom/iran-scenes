@@ -499,6 +499,24 @@ Read on the originals of c2015-minaret (4966x4000) and c2017-3 (4160x3120), look
 small rosettes with plum eyes on warm grey-green, about 0.3 m apart up the wall (14.5 px where the rail of 0.85 m measures 39 px), their steps across the wall D. The panel under the little galleries is yellow with grey-ringed red-eyed stars (mhr-48).
 **Iron gates** (bl09, c2017-1): two leaves over the iwan, rods of about 1 cm, posts 6 cm wide; under the rail a row of rings, then pointed drops, then paired scrolls.
 
+## The porch, pass 16
+Read on dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-lattice-low, dh-iwan-wall, dh-girih-vault. Scale: the brick courses beside each field, taken as 0.052 m.
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| P16-1 | Brick of piers and arches | buff (daylight about 205, 185, 140), courses 0.05 to 0.055 m, a turquoise thread and a dark shadow in every bed joint, hardly any upright joints | C | dh-porch-tile, dh-porch-night |
+| P16-2 | Wall between the porch's two bays | a thick pier: brick, tile about 0.4 m wide, brick; built 0.8 m thick, its arch 2.3 m wide, 4.3 m high | C, sizes D | dh-porch-tile, dh-porch-night |
+| P16-3 | Jambs of the front's lower arches | navy and turquoise twelve-rayed stars by turns, 0.14 m apart, a finer border between yellow lines | C | dh-permission-frame, right |
+| P16-4 | Piers inside the porch | navy, wine and grey-green rosettes 0.14 m apart in staggered rows | C | dh-porch-tile, right |
+| P16-5 | Narrow panels beside the arches | turquoise ten-sided fields in black or yellow beads, green ones between, a barber's line; about 0.28 m wide | C | dh-porch-night, dh-porch-tile, left |
+| P16-6 | Undersides of the cross arches | turquoise rings with a white star, 0.15 m apart, blue as a whole | C | dh-porch-night |
+| P16-7 | Porch's vaults | kites of small mosaic between white, black and ochre lines, opening from a star at the crown; the number of kites (twelve) and which kite has which ground are ours | C, count D | dh-girih-vault, dh-porch-night, dh-porch-tile |
+| P16-8 | Upper galleries | ten-rayed stars about 0.15 m apart, navy, bottle green, some rust; a black-and-white check line round the inner arch | C | dh-front-low |
+| P16-9 | Column by the minaret | low arch: ochre kites, pale turquoise bars, navy eyes 0.41 m apart in rows of 0.31 m; tall arch: rust bars on cream, white and turquoise rosettes 0.245 m apart; square: four turquoise leaves round a rust disc | C | dh-lattice-low, dh-front-low, mh-04 |
+| P16-10 | Carpets of the porch | the tomb chamber's kind, long side along the passage, end to end, stone bare at both sides; one across before the gold doors | C | dh-porch-tile, dh-porch-carpets, dh-gold-door |
+| P16-11 | Lamps in the porch | tents of crystal (2021, 2024); in 2017 round globes hung in the arches (c2017-1): the later state is shown | C | dh-porch-night, dh-porch-tile |
+| P16-12 | Tie rods | a thin pale rod across every pier strip at the storeys' line | C | dh-front-low, c2017-1 |
+| P16-13 | Daylight colour | great iwan's back wall 101, 104, 108 beside marble of 105, 108, 103: tile and marble equally bright, both nearly neutral | C | dh-front-low |
+
 ## Dates
 - The chronogram «خیر باقی» counts 810 + 113 = 923 AH (1517). This settles 923, and explains the 810 AH that some
   articles print: they counted only the first word.

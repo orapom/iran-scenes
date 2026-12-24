@@ -15,7 +15,7 @@ const T = Math.PI * 2;
 // px, py: the net's steps in metres; nx, ny: steps in a repeat; hex: every other row half a step off
 const KINDS = {
   iwan: { px: 0.315, py: 0.213, nx: 3, ny: 4, hex: 1, ground: '#7d6a55', petal: ['#8b9c96'], rim: '#4a4338', ring: '#6d4a38', eye: ['#a04a34'], n: 12, r: 0.084, dots: 12, dot: '#eae2d2', at: 0.1, tone: 0.1 },
-  flank: { px: 0.3, py: 0.15, nx: 3, ny: 6, hex: 1, ground: '#7a786c', petal: ['#cbbcb2'], rim: '#343a4c', ring: '#5d667a', eye: ['#7f3340', '#7f3340', '#96532f'], n: 8, r: 0.04, dots: 8, dot: '#d3ccba', at: 0.06, tone: 0.12 },   // the iwan's side walls (mhr-48, bl09): small rosettes with plum eyes 0.3 m apart, on warm grey-green, red and ochre slips between
+  flank: { px: 0.3, py: 0.15, nx: 3, ny: 6, hex: 1, ground: '#76808a', petal: ['#d0c6c0'], rim: '#343a4c', ring: '#5d667a', eye: ['#7f3340', '#7f3340', '#96532f'], n: 8, r: 0.04, dots: 8, dot: '#d3ccba', at: 0.06, tone: 0.12 },   // the iwan's side walls (mhr-48, bl09): small rosettes with plum eyes 0.3 m apart, on warm grey-green, red and ochre slips between
   amber: { px: 0.27, py: 0.135, nx: 3, ny: 6, hex: 1, ground: '#b98a2e', petal: ['#e4ddca'], rim: '#4a5f66', ring: '#5d7f86', eye: ['#96382a'], n: 8, r: 0.05, dots: 8, dot: '#e9e2cc', at: 0.073, tone: 0.12 },   // the yellow panel under its little galleries (mhr-48)
   grid: { px: 0.15, py: 0.15, nx: 6, ny: 6, hex: 0, ground: '#5d5d5b', petal: ['#d8c8c2'], rim: '#2a2436', ring: '#c98f92', eye: ['#5e2230'], n: 8, r: 0.042, dots: 0, tone: 0.05 },
   crown: { px: 0.3, py: 0.2, nx: 3, ny: 4, hex: 1, ground: '#3f4d44', petal: ['#cdbfa8', '#cdbfa8', '#6f9a94'], rim: '#1c211f', ring: '#25282f', eye: ['#a0382c', '#a0382c', '#c0923a'], n: 10, r: 0.06, dots: 10, dot: '#b9b48f', at: 0.082, tone: 0.16 },

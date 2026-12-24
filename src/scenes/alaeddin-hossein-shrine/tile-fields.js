@@ -46,7 +46,7 @@ export function vineStrip(P, x0, x1, y0, y1, o) {
   g.restore(); P.tileGrid(f, 0.2);
 }
 export const STRIP = {
-  violet: { ground: '#5a5cae', guardCol: '#8d9aa6', marks: ['#cfe0d4', '#5d7f86'], guard: 0.06, line: '#c9cfe4', vine: '#d3d6ec', vine2: '#a9aedb', leaf: '#8f9ad0', bud: '#c9c7d2', rose: '#c0803c', heart: '#3a2c50', crest: '#e6dcc6', dots: ['#e4e4f0', '#8fb0b4'], w: 0.009 },
+  violet: { ground: '#4040a6', guardCol: '#4d90a6', marks: ['#e2ece6', '#e2ece6'], guard: 0.06, line: '#c9cfe4', vine: '#dde0f2', vine2: '#a4aade', leaf: '#6c74c4', bud: '#c9c7d2', rose: '#c0803c', heart: '#3a2c50', crest: '#e6dcc6', dots: ['#e4e4f0', '#8fb0b4'], w: 0.009 },
   turq: { ground: '#429fb8', guardCol: '#5d4a55', marks: ['#e6dfcc', '#8d4a38', '#e6dfcc', '#3a3f6a'], slant: true, guard: 0.1, gap: 0.075, mark: 0.03, line: '#a9dcd6', vine: '#1f3f7c', vine2: '#c4e2e8', leaf: '#b6dbe2', bud: '#c4a59a', rose: '#a8655a', heart: '#d8d2c0', crest: '#eee2c0', dots: ['#9adcd4', '#6a4a5e'], w: 0.011, ros: 0.1 },
   outer: { ground: '#4a9fae', guardCol: '#8fa6ae', marks: ['#dfe6da', '#5a7f94'], guard: 0.09, line: '#b9ded8', vine: '#28508c', vine2: '#c8e2ea', leaf: '#bcdce6', bud: '#c9d8d0', rose: '#b8945c', heart: '#e4dcc4', crest: '#efe6cc', dots: ['#b4e4dc', '#4f6f94'], w: 0.01 },
 };

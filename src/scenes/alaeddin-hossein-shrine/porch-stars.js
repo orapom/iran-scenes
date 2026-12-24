@@ -1,14 +1,14 @@
 // The star tile of the porch's back wall and the beaded line round its arches, drawn after dh-permission-frame (os0571, 186 px a metre): twelve-rayed white stars with a red eye in rings of navy petals, 0.195 m apart
-// and 0.275 m from row to row; between every four of them a smaller light blue ring round a yellow star with a green heart; green bows and small red squares fill what is left. The line: navy quatrefoils and
+// and 0.24 m from row to row (by the brick courses beside it); between every four of them a smaller light blue ring round a yellow star with a green heart; green bows and small red squares fill what is left. The line: navy quatrefoils and
 // long lozenges by turns on white between two threads of turquoise, 0.07 m broad.
 import { canvas, tex } from './sheets.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/porch-stars', name: { fa: 'کاشی ستاره‌ای دیوار پیش‌ایوان', en: 'Star tile of the porch’s back wall' },
-  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 0.585, d: 0, h: 0.55 },
+  kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 0.585, d: 0, h: 0.48 },
   sources: ['reference photo dh-permission-frame (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#surfaces'], budget: { tris: 0, textures: 2 },
 };
-const T = Math.PI * 2, PX = 0.195, PY = 0.275, NX = 3, NY = 2;
+const T = Math.PI * 2, PX = 0.195, PY = 0.24, NX = 3, NY = 2;
 export function porchStars(k = 1) {
   const w = PX * NX, h = PY * NY, W = Math.round(1000 * k), H = Math.round(W * h / w), [c, g] = canvas(W, H); g.setTransform(W / w, 0, 0, H / h, 0, 0); g.fillStyle = '#e4e6e6'; g.fillRect(0, 0, w, h);
   const poly = (P, col) => { g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); g.fillStyle = col; g.fill(); };

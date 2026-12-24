@@ -32,4 +32,9 @@ export function northCarpets(ctx, Q) {
   const { S } = inside(ctx), light = { box: [Q.x0, Q.x1, 0, Q.top, Q.z1, Q.z0], amb: 0.62, lamp: [], dark: S.U.uLamp };
   return lay(ctx, light, [{ x0: Q.x0 + 0.4, x1: 16.4, z0: Q.z1 + 0.5, z1: Q.z0 - 1.6, y: 0.036 }, { x0: 16.41, x1: Q.x1 - 0.4, z0: Q.ze + 0.2, z1: Q.z0 - 1.6, y: 0.036 }]);
 }
+// the front porch from end to end, one behind another with the long side along the passage, and before the gold doors (dh-porch-tile, dh-porch-carpets, dh-gold-door); daylight through the five arches
+export function porchCarpets(ctx) {
+  const { S } = inside(ctx), light = { box: [-12.6, 12.6, 0, 5.5, 5.8, 11.3], amb: 0.42, win: [[0, 3.2, 12.4, 0.8], ...[4.78, 8.72].flatMap((x) => [-x, x].map((q) => [q, 2.4, 11.9, 0.55]))], lamp: [[0, 4.4, 11, 0.8], ...[4.35, 9.6].flatMap((x) => [-x, x].map((q) => [q, 3.6, 9.55, 0.8]))], reach: 0.07, dark: S.U.uLamp }, y = 0.024;
+  return lay(ctx, light, [{ x0: 2.45, x1: 9.36, z0: 8.44, z1: 10.66, turn: 90, nx: 2, nz: 1, y }, { x0: -9.36, x1: -2.45, z0: 8.44, z1: 10.66, turn: 90, nx: 2, nz: 1, y }, { x0: -2.1, x1: 2.1, z0: 6.35, z1: 11.2, turn: 90, nx: 1, nz: 2, y }], '#c0b6b0', 0.4);
+}
 export function build(ctx) { return hallCarpets(ctx); }

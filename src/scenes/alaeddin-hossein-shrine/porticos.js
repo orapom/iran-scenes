@@ -12,6 +12,7 @@ import { place, rect, strip } from './inner-kit.js';
 import { globe, white } from './crystal.js';
 import { DADO, cove, crossArch } from './porticos-kit.js';
 import { byThePier, shoeDesk, shoeStore } from './shoe-desk.js';
+import { porchCarpets } from './carpets-laid.js';
 import { MURAL } from './portico-sheets.js';
 
 export const meta = {
@@ -51,5 +52,5 @@ export function build(ctx) {
   white(H, M, X, 3.15, (a + b) / 2, 0.4, 8.6); globe(H, M, X, 3.45, 4.9, A.h + A.rise - 0.02); globe(H, M, X, 3.45, -5.9, A.h + A.rise - 0.02);
   const B = new Bag('porticos'), F = new Bag('portico-floor'); for (const [k, L] of H.m) for (const g of L) { B.add(k, mirrorX(g)); B.add(k, g); } for (const [k, L] of E.m) for (const g of L) B.add(k, g); for (const [k, L] of V.m) for (const g of L) B.add(k, mirrorX(g));
   for (const s of [-1, 1]) { F.add(M.floor, box(Math.min(s * A.x0, s * A.x1), Math.max(s * A.x0, s * A.x1), -0.05, FLOOR - 0.004, A.z1 - 0.7, A.z0)); const L = []; for (let i = 0; i < 9; i++) { const z = 10.75 - i * 2.06, x0 = s * 9.42, x1 = s * 12.72, y = FLOOR + 0.008 + (i % 2) * 0.004, k = (i * 5 % 3 - 1) * 0.03; if (z - 2.0 < A.z1) break; L.push([[x0 + k, y, z], [x1 + k, y, z], [x1 + k, y, z - 2.03], [x0 + k, y, z - 2.03], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]); } F.add(M.rug, quads(L)); }
-  const fl = F.group(false); G.add(B.group(false), fl); G.userData.floors = [fl]; return G;
+  const fl = F.group(false); G.add(B.group(false), fl, porchCarpets(ctx)); G.userData.floors = [fl]; return G;
 }
