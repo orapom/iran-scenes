@@ -9,7 +9,7 @@
 //   - `warm: false` in what build() returns turns it off; `object.userData.noWarm = true` leaves an object and all in it out.
 // What it cannot help: a hidden light that is switched on (every lit shader is made anew; keep lights in the scene and
 // set their intensity instead), and textures or shapes too big to hand to the graphics card in one frame.
-const AHEAD = 3, START = 1000, AGAIN = 1000, SLICE = 3;   // shaders at once; ms: before it begins, between looks, a frame's share
+const AHEAD = 3, START = 1000, AGAIN = 1000, SLICE = 3, SOON = 4;   // shaders at once; ms: before it begins, between looks, a frame's share; at once when someone waits (twelve held the page 1.7 to 2.5 s on a first visit, three or four did not)
 
 // what makes another shader of the same material: how the object is drawn and what its geometry carries
 export const kind = (o) => `${o.isInstancedMesh ? 'i' : ''}${o.instanceColor ? 'c' : ''}${o.isBatchedMesh ? 'b' : ''}${o._colorsTexture ? 'c' : ''}${o.isSkinnedMesh ? 's' : ''}${o.isPoints ? 'p' : ''}${o.isSprite ? 'q' : ''}${o.receiveShadow ? 'r' : ''}${o.geometry ? Object.keys(o.geometry.attributes).join() + Object.keys(o.geometry.morphAttributes || {}).join() : ''}`;
@@ -40,7 +40,7 @@ export function warmUp({ renderer, scene, camera, prepare = () => {} }) {   // p
     const t0 = performance.now();
     if (!document.hidden) {
       for (let i = making.length; i--;) if (!making[i].program) making.splice(i, 1); else if (making[i].isReady()) ready.push(...making.splice(i, 1));   // (no program: thrown away meanwhile)
-      const soon = waiting.some((w) => w.soon), most = soon ? 12 : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
+      const soon = waiting.some((w) => w.soon), most = soon ? SOON : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
       do { if (ready.length) { const p = ready.pop(); if (p.program) { p.getUniforms(); p.getAttributes(); made++; } } } while (soon && ready.length && performance.now() - t0 < slice);   // (three.js asks for these on the first drawing)
       if (soon || !any) while (queue.length && making.length < most && performance.now() - t0 < slice) {
         const n = making.length, q = queue.shift(); try { begin(q); } catch (e) { console.warn('warm-up:', e); } if (making.length > n && !soon) break;
