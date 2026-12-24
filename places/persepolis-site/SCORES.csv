@@ -164,3 +164,80 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T23:59,789a710e+inscriptions,script,after,tachara-text-kufic,today,4.5,6,95,claude-opus-5-6,new,code,40,strokes too even with visible joints; small letters simplified
 2026-12-24T14:50,3cae2cac+inscriptions2,script2,after,tachara-text-west,today,5.5,7,95,claude-opus-5-6,shared inscription(),code,60,panel sharper than the wall round it; signs beside the crack wiped off
 2026-12-24T14:50,3cae2cac+inscriptions2,script2,after,tachara-text-kufic,today,3.5,5,95,claude-opus-5-6,shared inscription(),code,15,smooth ground; strokes too even; the block's broken edges missing
+2026-12-25T01:00,264fad29,score4,after,west-front,today,5.5,6.5,90,claude-opus-5-6,none,code,0,cloud-like brown blotches and bright outlined joints instead of flat pale stone with long orange runs
+2026-12-25T01:00,264fad29,score4,after,west-front,complete,5,6.5,90,claude-opus-5-6,none,code,0,the same blotchy noise over the whole wall; reads as a texture at once
+2026-12-25T01:00,264fad29,score4,after,grand-stair,today,5.5,6.5,90,claude-opus-5-6,none,code,0,inner wall far too dark and brown and too evenly coursed; box-like visitors
+2026-12-25T01:00,264fad29,score4,after,grand-stair,complete,5.5,7,90,claude-opus-5-6,none,code,0,parapet of the upper flight breaks up near its foot into stray ledges and half merlons
+2026-12-25T01:00,264fad29,score4,after,gate,today,6.5,7,90,claude-opus-5-6,none,code,0,camouflage-like stains with pale outlines instead of cracked and layered stone
+2026-12-25T01:00,264fad29,score4,after,gate,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,doll-like faces of the man-bulls and bare smooth bodies
+2026-12-25T01:00,264fad29,score4,after,gate-in,complete,5,6,85,claude-opus-5-6,none,code,0,wall bench seems sunk in the plaster so that only broken pieces show; dark empty room
+2026-12-25T01:00,264fad29,score4,after,stair-fort,complete,5,6,80,claude-opus-5-6,none,code,0,stone merlons of the terrace stick out through the blind niches
+2026-12-25T01:00,264fad29,score4,after,apadana-stairs,today,5.5,6.5,90,claude-opus-5-6,none,code,0,soft inflated figures on cloudy ground without the crisp cuts cracks and losses of the stone
+2026-12-25T01:00,264fad29,score4,after,apadana-stairs,complete,5.5,6,90,claude-opus-5-6,none,code,0,figures look like glazed toys; plain capsule trees and blurred paint near by
+2026-12-25T01:00,264fad29,score4,after,apadana-hall,today,5.5,6.5,85,claude-opus-5-6,none,code,0,portico bases bare of their carved leaves; drums and blocks smooth simple solids
+2026-12-25T01:00,264fad29,score4,after,apadana-hall,complete,5.5,6.5,90,claude-opus-5-6,none,code,0,open bright cracks at the drum joints and bases without leaves
+2026-12-25T01:00,264fad29,score4,after,apadana-hall-in,complete,6,6.5,85,claude-opus-5-6,none,code,0,evenly lit clean stone and cloudy floor; bases and walls without depth
+2026-12-25T01:00,264fad29,score4,after,apadana-towers-and-stores,today,6,6.5,85,claude-opus-5-6,none,code,0,walls all of one height with sharp kerb edges like cast blocks
+2026-12-25T01:00,264fad29,score4,after,apadana-towers-and-stores,complete,5,6,85,claude-opus-5-6,none,code,0,huge bare southern wall with a glazed band that stops short of the towers
+2026-12-25T01:00,264fad29,score4,after,apadana-towers-and-stores-in,complete,5,6,75,claude-opus-5-6,none,code,0,long empty corridors with flat light and hard colour steps at the thresholds
+2026-12-25T01:00,264fad29,score4,after,inscriptions,today,6,7,75,claude-opus-5-6,none,code,0,panels lie on the wall like a separate sheet; sharper and cleaner than the stone round them
+2026-12-25T01:00,264fad29,score4,after,inscriptions,complete,5.5,7,75,claude-opus-5-6,none,code,0,signs hard to see on the blue; XPc field a blurred grey patch
+2026-12-25T01:00,264fad29,score4,after,tachara,today,6,6.5,92,claude-opus-5-6,none,code,0,western stair's bulls cut off behind the head by a panel seam
+2026-12-25T01:00,264fad29,score4,after,tachara,complete,5.5,6,88,claude-opus-5-6,none,code,0,western stair's bulls cut off and stone frames streaked like wood
+2026-12-25T01:00,264fad29,score4,after,tachara-in,today,6.5,7,90,claude-opus-5-6,none,code,0,cut backs of the frames wear one coarse blotchy noise
+2026-12-25T01:00,264fad29,score4,after,tachara-in,complete,5,6.5,82,claude-opus-5-6,none,code,0,even brown gloom by day without light from doors and windows
+2026-12-25T01:00,264fad29,score4,after,hadish,today,6,6.5,88,claude-opus-5-6,none,code,0,western front smooth and grey where the photo shows broken blocks and rust
+2026-12-25T01:00,264fad29,score4,after,hadish,complete,5,6,85,claude-opus-5-6,none,code,0,lion and bull like cut-out toys and all text panels empty
+2026-12-25T01:00,264fad29,score4,after,hadish-in,complete,5.5,6,80,claude-opus-5-6,none,code,0,flat dim light and plain moulded furniture
+2026-12-25T01:00,264fad29,score4,after,tripylon,today,6,6.5,88,claude-opus-5-6,none,code,0,lion and bull of the stair drawn with straight engraved lines
+2026-12-25T01:00,264fad29,score4,after,tripylon,complete,5.5,6.5,85,claude-opus-5-6,none,code,0,lion and bull cartoon-like and walls large and empty
+2026-12-25T01:00,264fad29,score4,after,tripylon-in,complete,6,6.5,82,claude-opus-5-6,none,code,0,flat boards of cloth and columns too clean and soft
+2026-12-25T01:00,264fad29,score4,after,hundred-columns,today,6.5,7,90,claude-opus-5-6,none,code,0,portico anta too low behind a smooth horse-like bull
+2026-12-25T01:00,264fad29,score4,after,hundred-columns,complete,5.5,6.5,87,claude-opus-5-6,none,code,0,guardian bull one flat blue with wavy bands like wood grain
+2026-12-25T01:00,264fad29,score4,after,hundred-columns-in,complete,5.5,6.5,82,claude-opus-5-6,none,code,0,hall under one dark veil by day with no shafts of light
+2026-12-25T01:00,264fad29,score4,after,courts,today,6.5,7,85,claude-opus-5-6,none,code,0,ground one repeated pebble pattern with brown smears
+2026-12-25T01:00,264fad29,score4,after,courts,complete,5,6,75,claude-opus-5-6,none,code,0,empty blurred ground and near-black shade on the northern paving
+2026-12-25T01:00,264fad29,score4,after,garrison,today,6,6.5,88,claude-opus-5-6,none,code,0,wall stumps about half as high as in the photographs
+2026-12-25T01:00,264fad29,score4,after,garrison,complete,5,5.5,75,claude-opus-5-6,none,code,0,bare box walls and roofs with no trace of use
+2026-12-25T01:00,264fad29,score4,after,garrison-in,complete,5,5,70,claude-opus-5-6,none,code,0,bedding and sacks like plastic toys
+2026-12-25T01:00,264fad29,score4,after,hall-32-columns,today,6,7,88,claude-opus-5-6,none,code,0,column bases all one smooth bun and walls too even
+2026-12-25T01:00,264fad29,score4,after,hall-32-columns,complete,5.5,5.5,80,claude-opus-5-6,none,code,0,plain identical posts under a bare roof
+2026-12-25T01:00,264fad29,score4,after,hall-32-columns-in,complete,5.5,5,75,claude-opus-5-6,none,code,0,western wall stays outdoor blue at night
+2026-12-25T01:00,264fad29,score4,after,treasury,today,6,6.5,85,claude-opus-5-6,none,code,0,wall caps are smooth pillows with a ruled edge and no crumbling mud-straw
+2026-12-25T01:00,264fad29,score4,after,treasury,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,flat even walls and roofs seen from above; court columns bare grey cylinders
+2026-12-25T01:00,264fad29,score4,after,treasury-in,complete,5,6.5,75,claude-opus-5-6,none,code,0,no light or contact shadows; goods are plain coloured blocks
+2026-12-25T01:00,264fad29,score4,after,harem,today,6.5,7,90,claude-opus-5-6,none,code,0,stretched and repeated straw texture on the wall caps
+2026-12-25T01:00,264fad29,score4,after,harem,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,roofs are clean boxes without parapet detail wear or use
+2026-12-25T01:00,264fad29,score4,after,harem-in,today,4.5,6,65,claude-opus-5-6,none,code,0,flat unlit museum with grass and a stone growing through the polished floor
+2026-12-25T01:00,264fad29,score4,after,harem-in,complete,5.5,7,80,claude-opus-5-6,none,code,0,even grey light; furniture stands without shadow and looks like toys
+2026-12-25T01:00,264fad29,score4,after,tombs-front,today,6,7,85,claude-opus-5-6,none,code,0,dry bushes hang in the air over the northern tomb
+2026-12-25T01:00,264fad29,score4,after,tombs-front,complete,5,6.5,80,claude-opus-5-6,none,code,0,rock walls are blank smooth beige; open gap under the left mass; bushes in the air
+2026-12-25T01:00,264fad29,score4,after,tombs-chambers,today,4.5,6,70,claude-opus-5-6,none,code,0,camouflage-like blotches on lit rock and paper-thin cist rims
+2026-12-25T01:00,264fad29,score4,after,tombs-chambers,complete,4,6,65,claude-opus-5-6,none,code,0,square shadow patches and a torn door edge
+2026-12-25T01:00,264fad29,score4,after,unfinished-tomb,today,5.5,6,75,claude-opus-5-6,none,code,0,loose boxes with a swirl texture instead of quarried bedrock
+2026-12-25T01:00,264fad29,score4,after,unfinished-tomb,complete,5.5,4.5,60,claude-opus-5-6,none,code,0,the whole carved panel is missing though PLAN says same in both states
+2026-12-25T01:00,264fad29,score4,after,north-fortifications,today,5,6.5,75,claude-opus-5-6,none,code,0,bare smeared ground and boxy wall stubs; wall blocks a patchwork of colours
+2026-12-25T01:00,264fad29,score4,after,north-fortifications,complete,4.5,5.5,65,claude-opus-5-6,none,code,0,hard-edged light box cuts across the walls; flat orange at night
+2026-12-25T01:00,264fad29,score4,after,north-fortifications-in,complete,5.5,5,60,claude-opus-5-6,none,code,0,Treasury tableware on the shelves where the archive of clay tablets was found
+2026-12-25T01:00,264fad29,score4,after,east-fortifications,today,5.5,6.5,65,claude-opus-5-6,none,code,0,hard-edged dark rectangle on the tower wall
+2026-12-25T01:00,264fad29,score4,after,east-fortifications,complete,5,6,60,claude-opus-5-6,none,code,0,blank walls with evenly repeated wavy lines; modern-looking retaining wall left in
+2026-12-25T01:00,264fad29,score4,after,mountain-fort,today,4.5,6,55,claude-opus-5-6,none,code,0,terrain with round dots contour bands and visible patch seams
+2026-12-25T01:00,264fad29,score4,after,mountain-fort,complete,4,5.5,65,claude-opus-5-6,none,code,0,wall foot hangs in ragged steps over the slope beside an invented gorge
+2026-12-25T01:00,264fad29,score4,after,mountain-fort-in,complete,4.5,5.5,40,claude-opus-5-6,none,code,0,one straight bare tube with stretched streaks at the vault's spring
+2026-12-25T01:00,264fad29,score4,after,plaza-and-land,today,6,7,80,claude-opus-5-6,none,code,0,mountain drawn as smooth terraced dunes with a straight seam and cut in the valley instead of broken rock
+2026-12-25T01:00,264fad29,score4,after,plaza-and-land,complete,5,5.5,75,claude-opus-5-6,none,code,0,torn gorge with stretched rock texture beside the northern tomb hill
+2026-12-25T01:00,264fad29,score4,after,gardens-and-ditches,complete,4.5,5.5,70,claude-opus-5-6,none,code,0,trees made of big flat spikes and plot edge a smeared vertical wall
+2026-12-25T01:00,264fad29,score4,after,drains,today,5.5,6.5,45,claude-opus-5-6,none,code,0,smooth blurred walls instead of pick-marked rock and hewn blocks
+2026-12-25T01:00,264fad29,score4,after,drains,complete,4.5,6,45,claude-opus-5-6,none,code,0,water at the mouth is a dark slab in a raised trough not joined to the grating
+2026-12-25T01:00,264fad29,score4,after,building-a,today,5.5,6.5,75,claude-opus-5-6,none,code,0,walls are one even moulded kerb; the real ones are ragged rain-worn stumps
+2026-12-25T01:00,264fad29,score4,after,building-a,complete,4.5,6,75,claude-opus-5-6,none,code,0,portico column bases float above the ground
+2026-12-25T01:00,264fad29,score4,after,sunk-court,today,5.5,6.5,75,claude-opus-5-6,none,code,0,court is a clean rectangle on bare soil without the scrub and rubble
+2026-12-25T01:00,264fad29,score4,after,sunk-court,complete,5,6.5,80,claude-opus-5-6,none,code,0,razor-sharp plain merlons and glossy smooth ibexes
+2026-12-25T01:00,264fad29,score4,after,great-hall-plain,today,6,7,80,claude-opus-5-6,none,code,0,walls too clean and the drums and rubble of the satellite missing
+2026-12-25T01:00,264fad29,score4,after,great-hall-plain,complete,5.5,6.5,80,claude-opus-5-6,none,code,0,blank box walls with one repeated crack pattern
+2026-12-25T01:00,264fad29,score4,after,great-hall-plain-in,complete,5,6,70,claude-opus-5-6,none,code,0,empty flat-lit hall with torn stone at the thresholds
+2026-12-25T01:00,264fad29,score4,after,southern-houses,today,5,5,50,claude-opus-5-6,none,code,0,ruins of B D and G missing with the track and trees between them
+2026-12-25T01:00,264fad29,score4,after,southern-houses,complete,4.5,6,75,claude-opus-5-6,none,code,0,bare boxes in untouched steppe without lanes yards or any sign of life
+2026-12-25T01:00,264fad29,score4,after,garden-and-tent-city,today,5.5,6.5,75,claude-opus-5-6,none,code,0,pines and cypresses have broad maple-like leaves and stand on bare poles
+2026-12-25T01:00,264fad29,score4,after,whole,today,6,7.5,85,claude-opus-5-6,none,code,0,mountain and mottled ground read as computer-made in every wide view
+2026-12-25T01:00,264fad29,score4,after,whole,complete,5,6.5,80,claude-opus-5-6,none,code,0,clean model-like blocks and a night without moon shade; orange walls in the north
