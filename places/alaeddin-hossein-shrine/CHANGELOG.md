@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 20, fourth step: tendrils in the long walls' band, lighter mirror shader; pass closed
+- **Reviewed by:** the scores after pass 19 (point 4: "until a text is confirmed, a muted tile ground instead of a saturated blue bar"); the session's own look, day and night.
+- **Long walls' band:** its violet fields carry the tendrils, leaves and small flowers that run behind the letters on irantarh-2, plain to see and no writing. The words stay out (still 2 pixels a stroke).
+- **Mirror work:** past about five metres the single piece no longer looks up the room: tomb chamber 6.5 ms instead of 7.1, no difference to be seen.
+- **Tried again, still open:** the eight navy shields over the side faces' arches, at the full size of c2017-4 (about 120 pixels each): the strokes, turned round a middle, can be followed, but no word is proven; scrolls stay. The scores' first spot of the south hall still looks at the preacher's cloth, which hangs there on three photographs.
+- **Pass as a whole, left open:** the west face's and long walls' words, sura 82 and the couplets of the great hall, 39:9 and 9:129 (held back since pass 18), names of the shields; the streets at the scores' spot (it looks up Sheikh Ruzbehan street; colonnade and shops stand on the square and in Astaneh street); the wide city's repeated boxes; the great hall's and seminary's frame over 6 ms.
+
 ## 2026-12-24: pass 20, third step: the seminary's doorway in its true place, the minarets' bands without gaps, real shoes on the shelves
 - **Reviewed by:** the open task of pass 19 (a door 4.8 m wrong); the scores after pass 19 (texts: "bands stand off the shaft with open gaps"; side porticos: "the shoes are lumps"; great iwan: "back arch is round-shouldered"); the session's own look beside os2282, bl09, ls27, day and night.
 - **Seminary** (`seminary.js`, `rooms-plan.js`): the doorway stands 4.8 m farther south, bays in the order of os2282; passage, corridor, library and museum moved with it. The library is 8.7 m long now (was 12.7), one long and one double case the shorter for it; the museum is the same room 3.95 m farther south. Its brick less yellow, by numbers beside os2282.
