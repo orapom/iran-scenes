@@ -1,12 +1,13 @@
 // Thuluth drawn after the original, stroke by stroke (bake/draw.py), not set from a font: every letter, sign and small mark where the tile band has it, with its slant, length and swelling, under our own
-// broad nib; behind them the scrolls of the ground and the gold crest. Three bands of the shrine of Sayyid Ala al-Din Husayn, Shiraz, whole: 24:35 over the front (13.9 m), sura 99 round the west and round the
-// east minaret (7.9 m each, laid out differently). Shown here is a stretch of two of them (drawn/pack.js); the whole bands are
-// drawn/nur-whole.js, zalzala-west.js and zalzala-east.js (README, "Bands drawn"). The drawings are drawn/*.draw, read off photos that are not shipped.
+// broad nib; behind them the scrolls of the ground and the gold crest. Four bands of the shrine of Sayyid Ala al-Din Husayn, Shiraz, whole: 24:35 over the front (13.9 m), sura 99 round the west and round the
+// east minaret (7.9 m each, laid out differently), sura 94 round the west one lower down (8.3 m). Shown here is a stretch of two of them (drawn/pack.js); the whole bands are
+// drawn/nur-whole.js, zalzala-west.js, zalzala-east.js and sharh-west.js (README, "Bands drawn"). The drawings are drawn/*.draw, read off photos that are not shipped.
 import { Group } from 'three';
 import { inscription } from './inscription.js';
 import nurFar from './drawn/nur-whole.far.js';
 import westFar from './drawn/zalzala-west.far.js';
 import eastFar from './drawn/zalzala-east.far.js';
+import sharhFar from './drawn/sharh-west.far.js';
 export const meta = {
   id: 'shared/script-drawn', name: { fa: 'خط ثلث، حرف‌به‌حرف از روی اصل کشیده‌شده', en: 'Thuluth drawn after the original' },
   kind: 'inscription', place: 'shared', made: 'code', generator: 'src/lib/script/bake/draw.py',
@@ -22,6 +23,8 @@ export const ZALZALA = { from, id: 'zalzala', look: 'tile', ground: '#271a4a', i
 export const NUR_WHOLE = { ...NUR, from: () => import('./drawn/nur-whole.js'), far: nurFar };
 export const ZALZALA_WEST = { ...ZALZALA, from: () => import('./drawn/zalzala-west.js'), far: westFar };
 export const ZALZALA_EAST = { ...ZALZALA, from: () => import('./drawn/zalzala-east.js'), far: eastFar };
+// sura 94, the lower band of the west minaret: 8.294 x 0.73 m, the whole round of a shaft 2.64 m across; white letters on ultramarine, no gold; under and over it a white line, then black
+export const SHARH_WEST = { from: () => import('./drawn/sharh-west.js'), far: sharhFar, id: 'sharh', look: 'tile', ground: '#221a50', ink: '#e8e3da', edge: ['#120e2c', 0.0012], frame: [[0.026, '#17141c'], [0.016, '#e8e3da']] };
 export function build(ctx) {
   const G = new Group(), a = inscription(ctx, { ...NUR, width: 3.264, height: 0.68 }), b = inscription(ctx, { ...ZALZALA, width: 1.932, height: 0.95 }); a.position.y = 2.36; b.position.y = 1.3; G.add(a, b);
   G.userData.applyColors = (...q) => { for (const m of [a, b]) m.userData.applyColors(...q); }; return G;

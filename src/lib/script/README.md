@@ -195,9 +195,11 @@ recent writer's work gets strokes of our own. Note the age and its source in NOT
    18 / 23.5 x 6000), two circles a known height apart, the shaft's two edges; five numbers are fitted, then the two frame lines are followed to take out the lens's own bend. `bake/shaft.py unroll` does it, `shaft.py mean` lays two such pictures over each other.
    Two photos so unrolled lay within 0.3 % of the height on each other, and their mean let us read what neither showed: a mim's head, the end of a verse. Look at **every** photo of the place for a band
    in a corner of it: the night picture taken for the front's Verse of Light held both minarets.
+   **Only films and small photos?** `bake/frames.py` fits the lens too, lays every picture flat and then all of them into one frame, patch by patch: six pictures, none with more than a third of the round, gave sura 94 without a gap. A film pans: take a frame
+   every 0.2 s where a plant or a logo hides something, the next frame shows it. The letters are then drawn on the joined picture (90 strokes and signs a metre, some 25 minutes for 5.4 m).
 2. **Read off.** `trace.py ink flat.png ink.npy`, then `trace.py grid flat.png t.png --box 1300 850` for every 800 units. Note each stroke's middle line from the picture, 5 to 12 points, in the picture's own
    pixels under `@ 1300`; breadths only where it runs thin (tails, tooth tops, hairlines). Every sign, comma, ring and v too. `trace.py raw notes.txt a.draw` turns them into units.
-   Options: `head` (alif's head with its barb), `lam`, `leaf` / `tip` (the pointed head of a tooth, with / without barb), `area`, `whole`, `fix`, `pen=gold`. A further stroke of the same letter: `ك~(arm)`.
+   Options: `head` (alif's head with its barb), `lam`, `leaf` / `tip` (the pointed head of a tooth, with / without barb), `area`, `whole`, `fix`, `pen=gold`, `barb` (a sharp peak and a long barb: uprights that stand alone). A further stroke of the same letter: `ك~(arm)`.
    A word cut by the picture: `…` before it.
 3. **Fit.** `draw.py fit a.draw ink.npy b.draw --m 60 [--level .53]`: each line moves to the middle of the ink (16 units at most) and takes its breadth, thick and thin; it stays a calm curve. A higher level, a slimmer pen.
 4. **Measure.** `draw.py check b.draw ink.npy overlay.png --m 60 --box 1300 6090`: share of the photo's ink within 3 % of the height of ours, and the reverse. Ours: 0.99 / 1.00 on both bands, 0.97 / 0.99 within
@@ -225,6 +227,11 @@ const west = inscription(ctx, { ...ZALZALA, from: () => import('../../lib/script
 | Verse of Light, front, Shiraz (with «قال الله تبارك وتعالى» before and «صدق الله العلي العظيم» after it) | `nur-whole.js` | `nur`: blue, teal, pale | 13.874 x 0.68 | every letter and sign; 99 % within 3 % of the height, both ways | the leaves' exact shapes; the signature is left out |
 | Sura 99, west minaret | `zalzala-west.js` | `zalzala`: gold | 7.9 x 0.95, the whole round | x 0.338 to 0.738 of the round from the left («ليروا» to «أخرجت», 99:6 back to 99:2), two photos | «أعمالهم» to «ذرة» of 99:8 as on the east minaret; the rest; the gold crest beyond its first quarter |
 | Sura 99, east minaret | `zalzala-east.js` | the same | the same | 0.061 to 0.462 («ذرة» of 99:8 back to «يومئذ», 99:6: a day and a night photo averaged; left of 0.077 it is smeared) and 0.558 to 0.859 («أخبارها» to «زلزالها», 99:4 back to 99:1; this photo is smeared: middle lines from it, breadths by the pen's rule) | the rest; the ha of «أخبارها» has the form of the same word on the west |
+| Sura 94, west minaret, lower band (dated 1367, 1988/89), then «صدق الله العلي العظيم» | `sharh-west.js` (`SHARH_WEST`) | `sharh`: letters only, on ultramarine | 8.294 x 0.73, the whole round of 11362 units | x 1640 to 9040 («العظيم» back to «صدرك» of 94:1): four frames of two films, two photos; soft between 4000 and 5700 | the basmala, «ألم نشرح لك» and the ص of «صدرك» (8960 to 11280); the end of «العظيم»'s last stroke, behind a plant |
+
+**What the original of sura 94 has and its verse has not, or the reverse** (each seen by two readers apart): a ز with its dot too many between «ووضعنا» and «عنك» (left out here; its strokes stand in the first lines of `sharh-west.draw`); no dot under the last letter of «فارغب» (left as it is); the ع
+of «العظيم» ends under the word instead of joining the ظ (as it is). The writer's signature (it begins «كتبه» inside the ى of «العلي») and the small date under «الذي» are left out: x 0 to 1600 is plain ground. The band begins and ends at the wall of the front.
+Which way it looks: x 5450 faces the camera of os0122, 6330 that of os0132, 3230 that of the film e73jxx9 at 26.8 s. Score beside the photos (one judge, before the last mending): places 9, letters 6.5 to 7, signs 8, whole 7.5, 7, 6.5, 7.5; his ten points are mended since, not scored again.
 
 A round's left end is its right end: it closes. Which way each minaret looks: the middle of the west drawing's photo (0.53) faces the camera of c2015-minaret, of the east one (0.32) that of c2015-masjed.
 
@@ -254,6 +261,7 @@ another letter. Count on three. Blind score against the photo, old set type / th
 dense irregular filling marks and its closer comb of uprights.
 
 ## Changes
+- 2026-12-24, tenth version: sura 94 of the west minaret's lower band (`SHARH_WEST`); `bake/frames.py`: a band put together from film frames and small photos whose lens is not known; option `barb`. Older files and calls work as before.
 - 2026-12-24, ninth version: writing cut in stone from strokes (`bake/strokes.py`, kind `parsik`); `worn` has a rounded groove and real pits instead of blotches. Older calls work as before.
 - 2026-12-24, eighth version: `far` (a first picture that ships with the scene, `bake/far.mjs`), `first` (bands of the opening view), `lit` (lamps along a band by night); the sharp band takes over by a cross-fade. A band with a stone `material` shows that stone
   until its letters come. Older calls work as before. (`../shrine/glaze.js`: walls of different size now share one shader.)

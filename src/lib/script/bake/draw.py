@@ -3,7 +3,7 @@
 
 A drawing is a text file. `= 99:4 word` opens a word; under it a line a stroke-group:   name | x,y[,breadth] x,y ... [/ the next stroke ...] | options
 x runs along the band, y from its upper edge (0) to its lower (1000), so one unit is a thousandth of the band's height. The name is the letter (or sign) it draws: that is how
-the text stays checkable. The points lie on the middle of the pen's way; `/` lifts the pen or turns a corner. Options: head (alif's head with its barb), lam (a plain slanting head),
+the text stays checkable. The points lie on the middle of the pen's way; `/` lifts the pen or turns a corner. Options: head (alif's head with its barb), barb (the same with a long, sharp barb), lam (a plain slanting head),
 leaf (the pointed head of a short stroke), tip (the same without its barb),
 whole (a sign fitted as one thing), fix (leave it where it was drawn),
 area (the points are the corners of a filled shape), cut (an outline, taken as it is; further parts are its eyes; read off by hand: `x,y,1` at the corners, the rest is a calm curve), round (both ends round), pen=ivory|gold, melt (an ornament: its strokes run into each other with round corners and ends).
@@ -146,6 +146,7 @@ def head(P, kind):                           # the head of an upright: the pen s
     (x, y, b), Q = P[0], curve(P, 4.0); i = min(len(Q) - 1, 18); X = lambda yy: np.interp(yy, Q[:i + 8, 1], Q[:i + 8, 0]); h = Q[min(i, len(Q) - 1), 2] / 2; r = (x * .618) % 1; d, e = 6 + 3 * r, 8 * r      # no two barbs are quite alike
     top = [(X(y + 28) - h - 1, y + 28), (X(y + 8) - .75 * h, y + 9), (X(y) + .1 * h, y - 1), (X(y) + .5 * h, y - 1)]
     side = [(X(y + 24) + h * .95, y + 22), (X(y + 66) + h + d, y + 62 + e), (X(y + 72) + h + d - 1, y + 67 + e), (X(y + 80) + h - 1, y + 74 + e)] if kind == 'head' else [(X(y + 8) + h * .95, y + 1), (X(y + 60) + h, y + 60)]
+    if kind == 'barb': top, side = [(X(y + 34) - h - 1, y + 34), (X(y) + .3 * h, y - 3), (X(y) + .55 * h, y - 2)], [(X(y + 84) + h + 15 + 4 * r, y + 82 + e), (X(y + 84) + h + 10 + 4 * r, y + 85 + e), (X(y + 52) + h - 1, y + 50 + e)]      # a sharp peak and a long barb: bands whose uprights stand alone
     return Polygon(top + side + [(X(y + 95) + h - 2, y + 95), (X(y + 95) - h + 2, y + 95)]).buffer(0).buffer(1.2, 4)
 def leaf(P, barb=True):                      # the head of a short stroke: a point that swells on the left and has its barb on the right
     Q = curve(P, 2.0); N = normals(Q); at = lambda d, e: tuple(Q[min(int(d / 2), len(Q) - 1), :2] + N[min(int(d / 2), len(Q) - 1)] * e); h = Q[min(23, len(Q) - 1), 2] / 2
@@ -175,7 +176,7 @@ def shape(s):
     base = base_of(s); out = []; ALL = [[[*q[:2], q[2] if len(q) > 2 else base] for q in p] for p in s['parts']]
     near = [] if small(s['name']) or s['name'] in GROUND else [[[*q[:2], q[2] if len(q) > 2 else base_of(o)] for q in p] for o in s.get('word', []) if o is not s and not small(o['name']) and not ISDOT(o['name']) and 'area' not in o['opt'] for p in o['parts']]
     for k, P in enumerate(ALL):
-        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (False, False) if s['opt'] & {'melt', 'round'} else (True, True) if 'pen=gold' in s['opt'] else free; kind = 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
+        P, free = tucked(P, [q for j, q in enumerate(ALL) if j != k] + near, k == 0 and s['opt'] & {'head', 'lam', 'barb', 'leaf', 'tip'}) if not small(s['name']) else (P, (not s['name'].startswith(ROUND),) * 2); free = (False, False) if s['opt'] & {'melt', 'round'} else (True, True) if 'pen=gold' in s['opt'] else free; kind = 'barb' if 'barb' in s['opt'] else 'head' if 'head' in s['opt'] else 'lam' if 'lam' in s['opt'] else 'leaf' if 'leaf' in s['opt'] else 'tip' if 'tip' in s['opt'] else None
         if k == 0 and kind and P[0][1] < P[-1][1]:
             Q = curve(P, 4.0)
             if kind in ('leaf', 'tip'): out += [sweep(Q[min(9, len(Q) // 3):], 2.0, (False, free[1])), leaf(P, kind == 'leaf')]; continue
