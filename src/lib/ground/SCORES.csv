@@ -1,0 +1,25 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-25T00:30,b406c304,1,before,slabs,today,3.75,4.5,100,claude-opus-5-6,live scene,code,,even grey joints and confetti chips
+2026-12-25T00:30,b406c304,1,after,slabs,today,6.25,6.75,100,claude-opus-5-6,mean of two,code,,soft tooling and ruler-thin joints
+2026-12-25T00:30,b406c304,1,before,earth,today,3.25,3.5,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:30,b406c304,1,after,earth,today,5.75,5.75,100,claude-opus-5-6,mean of two,code,,straws like worms
+2026-12-25T00:30,b406c304,1,before,lime,today,3,3.5,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:30,b406c304,1,after,lime,today,5.5,6,100,claude-opus-5-6,mean of two,code,,looping cracks
+2026-12-25T00:37,b406c304,2,before,slabs,today,5,5.25,100,claude-opus-5-6,live scene,code,,confetti chips
+2026-12-25T00:37,b406c304,2,after,slabs,today,6.5,7,100,claude-opus-5-6,mean of two,code,,tooling swollen
+2026-12-25T00:37,b406c304,2,before,earth,today,4.25,4.5,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:37,b406c304,2,after,earth,today,6.5,6.75,100,claude-opus-5-6,mean of two,code,,camouflage from the air
+2026-12-25T00:37,b406c304,2,before,lime,today,4,4.5,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:37,b406c304,2,after,lime,today,6.5,6.75,100,claude-opus-5-6,mean of two,code,,even grit like concrete
+2026-12-25T00:44,b406c304,3,before,slabs,today,4.75,5.25,100,claude-opus-5-6,live scene,code,,confetti chips
+2026-12-25T00:44,b406c304,3,after,slabs,today,6.75,7.25,100,claude-opus-5-6,mean of two,code,,tooling blotchy
+2026-12-25T00:44,b406c304,3,before,earth,today,4,4.25,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:44,b406c304,3,after,earth,today,6.75,6.75,100,claude-opus-5-6,mean of two,code,,cloud borders from the air
+2026-12-25T00:44,b406c304,3,before,lime,today,3.75,4.25,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T00:44,b406c304,3,after,lime,today,6.5,7,100,claude-opus-5-6,mean of two,code,,stains like wet spills
+2026-12-25T01:00,b406c304,4,before,slabs,today,4.75,5.25,100,claude-opus-5-6,live scene,code,,joints of one width
+2026-12-25T01:00,b406c304,4,after,slabs,today,7,7.25,100,claude-opus-5-6,mean of two,code,,big slab like cloth
+2026-12-25T01:00,b406c304,4,before,earth,today,4.25,4.25,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T01:00,b406c304,4,after,earth,today,6.75,7,100,claude-opus-5-6,mean of two,code,,larger stones smooth and on top
+2026-12-25T01:00,b406c304,4,before,lime,today,3.75,4.25,100,claude-opus-5-6,live scene,code,,star-shaped stamps
+2026-12-25T01:00,b406c304,4,after,lime,today,6.75,6.75,100,claude-opus-5-6,mean of two,code,,soft cloudy mottling
