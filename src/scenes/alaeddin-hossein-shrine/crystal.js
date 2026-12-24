@@ -1,7 +1,7 @@
 // The lamps inside: the great chandelier under the dome (a gilt ring 2.4 m across with candle arms, a bowl of crystal strings
 // below it, three narrowing tiers above: int2015-1, bl12, bl03), the green one before the zarih (bl17), the white ones
 // of the corner rooms, small hanging globes, the fluted ones of the halls. Strings are a cut-out sheet of beads.
-import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
+import { AdditiveBlending, BufferGeometry, CanvasTexture, Color, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, Points, PointsMaterial, SphereGeometry, Sprite, SpriteMaterial, TorusGeometry, Vector2 } from 'three';
 import { inside } from './inside.js';
 import { Bag } from './kit.js';
 
@@ -26,12 +26,19 @@ export function great(B, M) {
 export function green(B, M, x, y, z) { B.add(M.beadsG, sheet([[0.02, y], [0.2, y + 0.06], [0.38, y + 0.2], [0.44, y + 0.34], [0.3, y + 0.42], [0.2, y + 0.62], [0.24, y + 0.8], [0.18, y + 0.95], [0.03, y + 1.04]], 0.2, 24)); arms(B, M, x, y + 0.4, z, 0.4, 8, 0.12, 1.4, M.beadsG); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; B.add(M.beadsG, new SphereGeometry(0.075, 8, 6).translate(x + Math.sin(a) * 0.53, y + 0.62, z + Math.cos(a) * 0.53)); } void x; }
 export function white(B, M, x, y, z, r, top) { const q = sheet([[0.02, y], [r * 0.45, y + r * 0.08], [r * 0.85, y + r * 0.26], [r, y + r * 0.5], [r * 0.96, y + r * 0.62], [r * 0.4, y + r * 0.72], [r * 0.2, y + r * 1.2], [r * 0.05, y + r * 1.5]], 0.2, 24); B.add(M.beadsW, q.translate(x, 0, z)); B.add(M.brass, new TorusGeometry(r, 0.012, 5, 28).rotateX(Math.PI / 2).translate(x, y + r * 0.56, z)); B.add(M.brass, new CylinderGeometry(0.008, 0.008, top - y - r * 1.5, 4).translate(x, (top + y + r * 1.5) / 2, z)); }
 export function globe(B, M, x, y, z, top) { B.add(M.beads, sheet([[0.03, y], [0.1, y + 0.03], [0.12, y + 0.14], [0.07, y + 0.2]], 0.1, 10).translate(x, 0, z)); B.add(M.candle, new SphereGeometry(0.05, 6, 5).translate(x, y + 0.1, z)); B.add(M.brass, new CylinderGeometry(0.02, 0.075, 0.07, 8).translate(x, y + 0.24, z)); B.add(M.brass, new CylinderGeometry(0.005, 0.005, Math.max(0.05, top - y - 0.27), 4).translate(x, (top + y + 0.27) / 2, z)); }
+// the bloom of the lamps on the eye: a soft round light over every flame and a faint wide one round each chandelier (int2015-1, pano2014)
+let SOFT; const soft = () => { if (SOFT) return SOFT; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [t, a] of [[0, 1], [0.08, 0.72], [0.2, 0.3], [0.45, 0.09], [0.75, 0.02], [1, 0]]) q.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return (SOFT = new CanvasTexture(c)); };
+function glows(G) {
+  const P = [], y = 4.95; for (const [r, n, h] of [[1.46, 28, y], [1.06, 18, y + 0.95], [0.66, 12, y + 1.95]]) for (let i = 0; i < n; i++) { const a = i / n * 6.2832; P.push(Math.sin(a) * r, h + 0.17, Math.cos(a) * r); } for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; P.push(Math.sin(a) * 0.72, 4.62, Math.cos(a) * 0.72); }
+  const o = { map: soft(), blending: AdditiveBlending, transparent: true, depthWrite: false, fog: false }, g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); const p = new Points(g, new PointsMaterial({ ...o, size: 0.5, color: new Color('#ffd49a') })); p.name = 'flames'; G.add(p);
+  for (const [x, h, z, s, c, k] of [[0, 4.7, 0, 5.2, '#ffd9a0', 0.34], [0, 3.75, 0, 1.6, '#fff0d4', 0.5], [0, 4.6, -4.4, 2.5, '#46ff9c', 0.6], [0.12, 4.05, -7.6, 1.6, '#eaf2ff', 0.4], ...[-1, 1].flatMap((e) => [[e * 3.95, 2.95, -6.9, 1.5, '#eaf2ff', 0.5], [e * 7.2, 2.95, -6.4, 1.5, '#eaf2ff', 0.5]])]) { const q = new Sprite(new SpriteMaterial({ ...o, color: new Color(c).multiplyScalar(k) })); q.position.set(x, h, z); q.scale.setScalar(s); q.name = 'glow'; G.add(q); }
+}
 export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('crystal'); great(B, M);
   { const g = new Bag(); green(g, M, 0, 4.1, 0); for (const [m, L] of g.m) for (const q of L) B.add(m, q.translate(0, 0, -4.4)); B.add(M.brass, new CylinderGeometry(0.01, 0.01, 2.8, 4).translate(0, 6.55, -4.4)); }
   // two that hang close behind the zarih and stand over its cresting as one looks in: a broad white one, a tall warm one (int2015-1; how far behind it: D)
   white(B, M, 0.12, 3.8, -7.6, 0.46, 7.6); { const x = -0.62, z = -7.95, q = [[0.03, 3.3], [0.24, 3.38], [0.3, 3.5], [0.2, 3.62], [0.22, 3.75], [0.15, 3.95], [0.16, 4.05], [0.07, 4.35], [0.02, 4.45]]; B.add(M.beads, sheet(q, 0.3, 20).translate(x, 0.62, z)); for (const [r, y] of [[0.3, 3.5], [0.22, 3.75], [0.16, 4.05]]) B.add(M.gold, new TorusGeometry(r, 0.012, 5, 24).rotateX(Math.PI / 2).translate(x, y + 0.62, z)); B.add(M.candle, new SphereGeometry(0.08, 8, 6).translate(x, 4.2, z)); B.add(M.brass, new CylinderGeometry(0.008, 0.008, 2.4, 4).translate(x, 6.25, z)); }
-  for (const s of [-1, 1]) { white(B, M, s * 4.6, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 7.2, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 6.4, 3.6, 0, 0.5, 7.8);
-    for (const z of [-4.9, -5.9, -7.2]) globe(B, M, s * 1.72, 3.0, z, 3.56); globe(B, M, s * 6.6, 2.9, -3.4, 4.3); }
-  const G = new Group(); G.name = 'crystal'; G.add(B.group(false)); G.traverse((o) => { o.userData.noCollide = true; }); return G;
+  for (const s of [-1, 1]) { white(B, M, s * 3.95, 2.75, -6.9, 0.42, 4.8); white(B, M, s * 7.2, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 6.4, 3.6, 0, 0.5, 7.8);
+    for (const z of [-4.9, -5.9, -7.2]) globe(B, M, s * 2.95, 2.95, z, 4.3); globe(B, M, s * 6.6, 2.9, -3.4, 4.3); }
+  const G = new Group(); G.name = 'crystal'; G.add(B.group(false)); glows(G); G.traverse((o) => { o.userData.noCollide = true; }); return G;
 }

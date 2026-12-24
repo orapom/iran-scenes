@@ -255,3 +255,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T05:06,03ee76ba,13,after,streets,today,7,5.5,75,claude-opus-5-6,none,,0,gateway shops and signs not shown
 2026-12-24T05:06,03ee76ba,13,after,car-park,today,6.5,6,85,claude-opus-5-6,none,,0,untextured strip and box houses
 2026-12-24T05:06,03ee76ba,13,after,texts,today,6.5,7,75,claude-opus-5-6,rebuild,code,95,east and zarih friezes in typed script
+2026-12-24T10:44,3c1173f7,14,after,whole,today,6,7,92,claude-opus-5-6,none,,0,flat light and uniform paving
+2026-12-24T10:44,3c1173f7,14,after,front,today,6,7,93,claude-opus-5-6,refine,code,30,coarse spandrel flowers and missing lattice doors
+2026-12-24T10:44,3c1173f7,14,after,great-iwan,today,5.5,6,88,claude-opus-5-6,refine,code,10,blocky vault and plain door marble
+2026-12-24T10:44,3c1173f7,14,after,porch-galleries,today,5,5.5,82,claude-opus-5-6,light,code,6,oversized flat star tiles
+2026-12-24T10:44,3c1173f7,14,after,minarets,today,6.5,7,95,claude-opus-5-6,none,,0,simplified corbel niches
+2026-12-24T10:44,3c1173f7,14,after,dome,today,6.5,7,95,claude-opus-5-6,none,,0,crude floral arches on the drum
+2026-12-24T10:44,3c1173f7,14,after,east-face,today,5.5,6.5,88,claude-opus-5-6,refine,code,25,ornament far too large
+2026-12-24T10:44,3c1173f7,14,after,west-face,today,5,5,78,claude-opus-5-6,none,,0,pattern instead of inscriptions
+2026-12-24T10:44,3c1173f7,14,after,court,today,6,6.5,88,claude-opus-5-6,none,,0,contrasty slabs and empty skyline
+2026-12-24T10:44,3c1173f7,14,after,square,today,6,6.5,88,claude-opus-5-6,none,,0,wrong paving pattern
+2026-12-24T10:44,3c1173f7,14,after,clock-tower,today,6,7,92,claude-opus-5-6,refine,code,18,pale tile panels and clean stone
+2026-12-24T10:44,3c1173f7,14,after,tomb-chamber,today,5.5,6.5,88,claude-opus-5-6,refine,code,40,mirror work reads as noise
+2026-12-24T10:44,3c1173f7,14,after,zarih,today,6,7,90,claude-opus-5-6,refine,code,45,flat yellow gold and placeholder medallions
+2026-12-24T10:44,3c1173f7,14,after,south-hall,today,5.5,6,82,claude-opus-5-6,rebuild,code,60,blown-out mirror noise and blank text bands
+2026-12-24T10:44,3c1173f7,14,after,side-porticos,today,6,6.5,87,claude-opus-5-6,none,,0,floral tiles too large and sparse
+2026-12-24T10:44,3c1173f7,14,after,mosque-outside,today,6,7,92,claude-opus-5-6,none,,0,uniform brick and narrow side windows
+2026-12-24T10:44,3c1173f7,14,after,mosque-inside,today,5,5,80,claude-opus-5-6,none,,0,plastic columns and no photo to check
+2026-12-24T10:44,3c1173f7,14,after,north-hall,today,4.5,4.5,70,claude-opus-5-6,none,,0,bare generic hall and no photo to check
+2026-12-24T10:44,3c1173f7,14,after,seminary,today,5,6.5,85,claude-opus-5-6,none,,0,blank kufic panel and shard leaves
+2026-12-24T10:44,3c1173f7,14,after,library,today,5,6,75,claude-opus-5-6,none,,0,sterile room and flat orange panels
+2026-12-24T10:44,3c1173f7,14,after,museum,today,4.5,6,75,claude-opus-5-6,none,,0,primitive objects and opaque vases
+2026-12-24T10:44,3c1173f7,14,after,observatory-roofs,today,5.5,6.5,80,claude-opus-5-6,none,,0,no weathering and empty roofs
+2026-12-24T10:44,3c1173f7,14,after,precinct-air,today,5,6.5,82,claude-opus-5-6,none,,0,pale box city on bare ground
+2026-12-24T10:44,3c1173f7,14,after,east-court,today,6,6,82,claude-opus-5-6,none,,0,clean ground and flat blue gates
+2026-12-24T10:44,3c1173f7,14,after,streets,today,6.5,5.5,75,claude-opus-5-6,none,,0,no portal shops or signs seen
+2026-12-24T10:44,3c1173f7,14,after,car-park,today,6,6,82,claude-opus-5-6,none,,0,untextured ground strip and box buildings
+2026-12-24T10:44,3c1173f7,14,after,texts,today,6,7,82,claude-opus-5-6,new,code,95,minaret band floats off the shaft

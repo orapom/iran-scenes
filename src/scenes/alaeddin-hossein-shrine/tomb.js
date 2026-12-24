@@ -1,14 +1,15 @@
 // The tomb chamber (photos int2015-1, bl12, bl03, bl04, fk2, ls29; plan in PLAN.md#inside): a square of 7.7 m under the dome
 // with an arm on each side; the zarih fills the north one. Over a marble dado every surface is mirror: small stars and
 // clear glass below, green-lit glass above the cornice of hanging prisms, tall pointed arches, blind arched panels in
-// toothed guards, the arms' vaults in big cut stars. The all-round picture pano2014 settles the plan: broad low arches open only on
-// the north, on both sides of the zarih, to the two rooms behind; everywhere else the walls are closed, with blind panels, and the east and
+// toothed guards, the arms' vaults in big cut stars. The all-round picture pano2014 settles the plan: broad low half-arches open only on
+// the north, on both sides of the zarih, to the two rooms behind (tomb-corner.js); everywhere else the walls are closed, with blind panels, and the east and
 // west arms end in carved wooden doors under a tall latticed window.
 import { Group } from 'three';
 import { tombCarpets } from './carpets-laid.js';
 import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
+import { corner } from './tomb-corner.js';
 import { doorWall, drawnPanels, pier, star } from './tomb-panels.js';
 import { blind, cornice, grow, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
 
@@ -28,7 +29,7 @@ function corners(S, m, hw, spring, apex, top, side, z) {
 // one side of the square under the dome, x -3.85 .. 3.85, looking to +z
 function side(M, open) {
   const S = new Bag(), h = Q.h, a = Q.arm, l = Q.low, big = { x: 0, w: a * 2, y0: c1, spring: Q.spring, apex: Q.apex };
-  for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0 + 0.1, Q.dado, open ? [o] : []); if (open) { const P = new Bag(); passage(P, M.net, { ...o, y0: 0 }, Q.t); place(S, P, 0, 0, 0); } else pier(S, M, o.x); cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
+  for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; if (!open) { lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0 + 0.1, Q.dado, []); pier(S, M, o.x); } cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
     const x = s * 2.93; tablet(S, M.star, M.edge, x - 0.5, x + 0.5, 4.22, 4.86); blind(S, M.scrollG, M.edge, { x, w: 0.98, y0: 5.26, spring: 6.45, apex: 7.05 }); tablet(S, M.scroll, M.edge, x - 0.5, x + 0.5, 7.4, 8.3); for (const e of [-0.72, 0.72]) S.add(M.edge, box(x + e - 0.03, x + e + 0.03, c1, Q.frame, 0, 0.05)); }
   S.add(M.starG, face(rect(-h, h, c1, Q.frieze[0]), [arch(big, 16)])); guard(S, M.edge, arch(big, 16), 0.08, 0.06); guard(S, M.net, grow(big, 0.08), 0.22, 0.02); guard(S, M.edge, grow(big, 0.3), 0.06, 0.05); corners(S, M.scroll, a + 0.36, Q.spring + 1.2, Q.apex + 0.42, Q.frame - 0.05, a + 0.37, 0.012);
   S.add(M.edge, strip(-h, h, Q.frame, Q.frame + 0.14, 0.05)); S.add(M.net, strip(-h, h, Q.frame + 0.14, Q.frame + 0.22, 0.03));
@@ -40,7 +41,7 @@ function side(M, open) {
 // an arm, running from z = -3.85 back by `len`; end: 'hall' (open), 'door' (the south way in), 'shut' (east and west)
 function arm(M, len, end, PANEL) {
   const S = new Bag(), a = Q.arm, z0 = -Q.h, z1 = z0 - len, zm = z0 - len / 2, open = end === 'hall';
-  for (const s of [-1, 1]) { const W = new Bag(), o = { x: 0, ...Q.side }; lower(W, M, -len / 2, len / 2, c0 + 0.1, Q.dado, open ? [o] : []); if (open) passage(W, M.net, { ...o, y0: 0 }, Q.t); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
+  for (const s of [-1, 1]) { const W = new Bag(); if (!open) lower(W, M, -len / 2, len / 2, c0 + 0.1, Q.dado, []); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
     W.add(M.starG, face(rect(-len / 2, len / 2, c1, Q.spring))); W.add(M.edge, strip(-len / 2, len / 2, Q.spring - 0.12, Q.spring, 0.03)); if (!open) star(W, M, PANEL, 0, len > 3 ? 2 : 1); if (len > 3) for (const x of [-len / 4, len / 4]) tablet(W, M.scroll, M.edge, x - 0.75, x + 0.75, 4.2, 4.78); place(S, W, s > 0 ? -Math.PI / 2 : Math.PI / 2, s * a, zm); }
   const V = vault({ w: a * 2, spring: Q.spring, apex: Q.apex, d: len, n: 12 }); S.add(M.gem, V.translate(0, 0, z0));
   if (open) for (const z of [zm]) { const R = new Bag(); guard(R, M.edge, arch({ x: 0, w: a * 2 - 0.02, y0: Q.spring, spring: Q.spring, apex: Q.apex - 0.02 }, 14).map(([x, y]) => [x * 0.985, y - 0.03]), 0.05, 0.12); place(S, R, 0, 0, z); }
@@ -56,13 +57,12 @@ function arm(M, len, end, PANEL) {
 }
 // a corner room, built in the north-east (x > 0, z < 0) as an L round the square's corner: two barrel vaults over the
 // deep part, one along the east arm; toHall: two arches open to the south hall
-function room(M, Z, sideArch, toHall) {
-  const S = new Bag(), R = ROOMS, h = R.spring, n = R.near, w = (R.x1 - R.x0) / 2, l = Q.low, W = (x0, x1, holes, field) => { const T = new Bag(); lower(T, M, x0, x1, h, R.dado, holes, field); return T; }, put = (T, ry, x, z) => place(S, T, ry, x, z), P = Math.PI;
+function room(M, Z, toHall) {
+  const S = new Bag(), R = ROOMS, h = R.spring, n = R.near, w = (R.x1 - R.x0) / 2, W = (x0, x1, holes, field) => { const T = new Bag(); lower(T, M, x0, x1, h, R.dado, holes, field); return T; }, put = (T, ry, x, z) => place(S, T, ry, x, z), P = Math.PI;
   // local x of a wall looking to +x runs to -z; to -x: +z; to -z: -x
-  { const zc = -(Q.h + (Z - Q.h) / 2), T = W(n, Z, sideArch ? [{ ...Q.side, x: -zc }] : []); put(T, P / 2, R.x0, 0); }
   put(W(-Z, -2.6, []), -P / 2, R.x1, 0);
   put(W(R.x0, R.x1, toHall ? [{ x: 4.55, w: 2.2, spring: 2.3, apex: 3.45 }, { x: 8.15, w: 1.1, spring: 2.2, apex: 3.2 }] : []), 0, 0, -Z);
-  put(W(-R.x1, -R.x0, [{ ...l, x: -l.x }, { x: -6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), P, 0, -n); { const T = new Bag(); passage(T, M.net, { x: 6.7, w: 4.0, spring: 2.2, apex: 3.5, y0: 0 }, 0.3); place(S, T, 0, 0, -n + 0.3); }
+  put(W(-R.x1, -4.32, [{ x: -6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), P, 0, -n); { const T = new Bag(); passage(T, M.net, { x: 6.7, w: 4.0, spring: 2.2, apex: 3.5, y0: 0 }, 0.3); place(S, T, 0, 0, -n + 0.3); }
   put(W(-R.x1, -n, []), P, 0, -2.6); put(W(2.6, n - 0.3, []), P / 2, n, 0); put(W(n, R.x1, [{ x: 6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), 0, 0, -n + 0.3);
   if (toHall) for (const [x, w, a, b] of [[4.55, 2.2, 2.3, 3.45], [8.15, 1.1, 2.2, 3.2]]) { const T = new Bag(); passage(T, M.net, { x, w, spring: a, apex: b, y0: 0 }, 0.8); place(S, T, 0, 0, -Z); }
   for (const i of [0, 1]) { const x = R.x0 + (i + 0.5) * w, o = { w, spring: h, apex: R.apex }; S.add(M.gemC, vault({ ...o, d: Z - n }).translate(x, 0, -n)); S.add(M.scroll, lunette(o).translate(x, 0, -Z + 0.001)); S.add(M.scroll, lunette(o).rotateY(P).translate(x, 0, -n - 0.001)); const G = new Bag(); guard(G, M.edge, arch({ x: 0, w: w - 0.04, y0: h, spring: h, apex: R.apex - 0.03 }, 12), 0.03, 0.14); for (const z of [-n - 0.1, -(n + Z) / 2, -Z + 0.02]) place(S, G, 0, x, z); }
@@ -77,7 +77,7 @@ export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('tomb'), P = Math.PI, G = new Group(); G.name = 'tomb';
   for (let i = 0; i < 4; i++) { const S = side(M, i === 0), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
   const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; place(B, arm(M, len.n, 'hall'), 0, 0, 0); const D = drawnPanels(ctx); place(B, arm(M, len.e, 'shut', D), -P / 2, 0, 0); place(B, arm(M, len.e, 'shut', D), P / 2, 0, 0); place(B, arm(M, len.s, 'door', D), P, 0, 0);
-  for (const [Z, sideArch, toHall, turn] of [[-ROOMS.nz, true, true, 0]]) { const R = room(M, Z, sideArch, toHall); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
+  for (const [Z, toHall, turn] of [[-ROOMS.nz, true, 0]]) { const R = room(M, Z, toHall); for (const [m, L] of corner(M).m) for (const g of L) R.add(m, g); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
   // the floor: carpets edge to edge, marble round the zarih (bl03) and in the doorway
   const F = new Bag('tomb-floor'); F.add(M.floor, box(-ROOMS.x1, ROOMS.x1, -0.05, FLOOR - 0.0115, -8.4, Q.s)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
   const fl = F.group(false); fl.add(tombCarpets(ctx)); G.add(B.group(false), fl); G.userData.floors = [fl]; G.userData.applyColors = (c, night) => D.setNight(night); G.userData.update = () => D.look(); return G;

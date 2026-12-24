@@ -443,3 +443,7 @@ P13 complete
 10:33 P14 not reached: the whole frame under 6 ms; great hall's chip 7.0 (was 6.0) since its south side has depth
 10:33 P14 cleaned: server on 8233 stopped, dist-alaeddin and .work/p14 deleted, sources kept in .work/keep14 (README.txt there); shared files in this worktree put back to its own HEAD so that the next sync goes through
 P14 complete
+10:44 P15 begun: scores after pass 14 read (worst: mirror work as noise, flat light inside, west face, blank bands of the great hall, pale city)
+10:45 P15 plan: (1) light and mirrors in tomb and great hall, broad low arches beside the zarih, carpets; (2) the city round about; (3) museum, library, seminary; (4) a worker draws 57:21 of the great hall (brief 2026-12-24-p15-drawing-bands.md)
+11:03 P15 57:21 drawn (hadid21), blind reading running; tomb's free corners with half-arches, light by place, madder carpets, books and museum anew, city filled: in work, not published
+11:13 P15 57:21 mended after the blind reading, places read again now; sura 62 west: no verse certain from end to end, best os2095 and os1183, joined picture in .work/p15/jumua: stays plain, question for the owner

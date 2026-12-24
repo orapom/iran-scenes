@@ -11,6 +11,7 @@ import { crisp } from './crisp-mirror.js';
 import { inside } from './inside.js';
 import { khatai } from './khatai.js';
 import FAR from './letters/hall-south.far.js';
+import FAR21 from './letters/hadid21.far.js';
 import { Bag, arch, box, face, moulding, reveal } from './kit.js';
 import { roomLight } from './room-kit.js';
 import { canvas, tex } from './sheets.js';
@@ -56,6 +57,8 @@ export function plateSheet(k = 1) {
   khatai(P, P.rect(0, h2, w, H), { ground: '#6fa6cc', stem: '#e6eef2', leaves: ['#e6eef2', '#3c6a9e'], flowers: [['#e6eef2', '#6fa6cc', '#3c6a9e']], rad: [0.08, 0.14], f: 0.02, w: 0.014, gap: 0.12, seed: 86, sym: 'xy', grid: false });
   g.save(); const u = P.X(1) - P.X(0); g.setTransform(u, 0, 0, -u, P.X(0), P.Y(0)); g.fillStyle = '#262b78'; g.fillRect(0.28, 0.055, w - 0.56, h2 - 0.11);
   const m = h2 + h1 / 2, e = (d) => [[0.34 + d, 0], [0.4 + d, 0.05], [0.47 + d, 0.07], [0.5 + d, 0.12], [0.6 + d, 0.14], [0.64 + d, 0.19], [0.74 + d, 0.235 - d * 0.6]], L = (d) => [...e(d).map(([x, y]) => [x, m + y]), ...e(d).reverse().map(([x, y]) => [w - x, m + y]), ...e(d).map(([x, y]) => [w - x, m - y]), ...e(d).reverse().map(([x, y]) => [x, m - y])], fill = (Q, c) => { g.fillStyle = c; g.beginPath(); Q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }; fill(L(-0.03), '#c8d6e2'); fill(L(0), '#262b78');
+  // where no word is drawn yet, the ground's own quiet scrolls, hardly lighter than the navy: no writing, and nothing that looks like it
+  { const quiet = (path, r, seed) => { g.save(); g.beginPath(); path.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.clip(); g.setTransform(1, 0, 0, 1, 0, 0); khatai(P, r, { ground: '#262b78', stem: '#46509f', leaves: ['#46509f', '#3a5590'], flowers: [['#5663b0', '#262b78', '#7f8bc4']], rad: [0.05, 0.11], f: 0.02, w: 0.007, gap: 0.09, seed, sym: 'x', grid: false }); g.restore(); }; quiet(L(0), P.rect(0.3, h2, w - 0.3, H), 88); quiet([[0.28, 0.055], [w - 0.28, 0.055], [w - 0.28, h2 - 0.055], [0.28, h2 - 0.055]], P.rect(0.28, 0.055, w - 0.28, h2 - 0.055), 89); }
   beads(g, [[0.028, 0.028], [w - 0.028, 0.028], [w - 0.028, h2 - 0.028], [0.028, h2 - 0.028], [0.028, 0.028]], '#d9cfc0', '#a05a48', 0.05); beads(g, [[0.028, h2 + 0.028], [w - 0.028, h2 + 0.028], [w - 0.028, H - 0.028], [0.028, H - 0.028], [0.028, h2 + 0.028]], '#d9cfc0', '#a05a48', 0.05); g.restore(); return tex(P.cv, false);
 }
 // turned gilt balusters in rows, 0.25 x 0.28 m a repeat (dh-hall-bays)
@@ -97,6 +100,7 @@ export function bay(S, ctx, m, o) {
   const w = 2 * CLEAR, uv = (y, v0, h) => ({ u0: -CLEAR, su: w, v0: y - v0 * 1.2, sv: 1.2 }); at(X.plate, face(rect(-CLEAR, CLEAR, ...BANDY), [], uv(BANDY[0], 0, 0.56)).translate(0, 0, F + 0.014)); at(X.brick, box(-CLEAR, CLEAR, LEDGE[0], LEDGE[1], F - 0.02, F + LEDGE[2] - 0.004)); at(X.plate, face(rect(-CLEAR, CLEAR, ...LEDGE), [], uv(LEDGE[0], 0.56 / 1.2, 0.64)).translate(0, 0, F + LEDGE[2])); at(X.white, box(-CLEAR, CLEAR, LEDGE[1], LEDGE[1] + 0.05, F - 0.02, F + LEDGE[2] + 0.03));
 }
 // the verses that are drawn after the original, each in its bay: first and second left of the amber bay as one faces it (dh-hall-bays); the other bands stay plain until theirs are read and drawn
-export const VERSES = [[4.805, 'hadid22'], [9.115, 'hadid29']];
-export function verses(ctx, G, z) { for (const [x, id] of VERSES) { const m = inscription(ctx, { from: () => import('./letters/hall-south.js'), far: FAR, id, look: 'painted', material: bayMats(ctx).ink, width: 2.79, height: 0.4224, ink: '#eceef2', ground: '#262b78', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); } }
+const SOUTH_WORDS = () => import('./letters/hall-south.js');
+export const VERSES = [[4.805, 'hadid22', SOUTH_WORDS, FAR], [9.115, 'hadid29', SOUTH_WORDS, FAR], [13.425, 'hadid21', () => import('./letters/hadid21.js'), FAR21]];   // the three bays left of the amber one
+export function verses(ctx, G, z) { for (const [x, id, from, far] of VERSES) { const m = inscription(ctx, { from, far, id, look: 'painted', material: bayMats(ctx).ink, width: 2.79, height: 0.4224, ink: '#eceef2', ground: '#262b78', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); } }
 export function build(ctx) { const S = new Bag('hall-bay'); bay(S, ctx, 0, { door: true, wins: [-1.0, 1.0] }); return S.group(false); }

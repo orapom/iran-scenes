@@ -1,0 +1,14 @@
+# The square Kufic of the seminary's garden court, tile by tile (pass 15; for a worker who traces and nothing else)
+
+Goal: the lettering of the Mahmudiyya seminary's garden court as grids of small tiles, true to the photo, so that the scene can lay them. Work in the repo's worktree; write only the files named here; no build, no server, no commit. Python: `.work/venv/bin/python3` (cv2, numpy), else python3.
+**Photo:** `../dig/site/full/seminary/os0827.jpg` (1000 x 667). Second look: `places/alaeddin-hossein-shrine/refs/ap-seminary-1.jpg` (the other cut corner), `../dig/else/full/seminary-cell-N71oR.jpg`, `../dig/courts/crops/sem827.jpg`. `.work/p15/panel.png` is the panel laid flat (1100 px = 1.6 m, corners of the source at 1500 px width:
+(693,99) (880,64) (886,275) (697,297)); `.work/p15/bay.png` the bay to its left, four times.
+Read first: `src/scenes/alaeddin-hossein-shrine/octagon-sheet.js` (NAMES: how grids are kept: strings of 0 and 1, 1 = dark stroke), `seminary-corner.js`, `src/lib/script/README.md` the rows on square Kufic and `bake/cells.py`; CLAUDE.md "Religious texts exactly as the originals".
+
+1. **The panel** (dark strokes on white): the middle square with all its words, the four corner squares, the eight ochre fields (dark on yellow). Find the true tile grid of each (strokes one tile, gaps one tile), use the turning symmetry where there is one (average the turned copies: it sharpens much) and say where it breaks.
+   Give each piece as rows of 0/1, right way up as it stands on the wall, with its place on the panel (0..1, from the upper left) and how many tiles across. Then read it: every word named, every letter whole; what a turned or mirrored copy is. Words must be true words in square Kufic («الله», «محمد», «علي» ...): if a grid does not
+   read, look again at the photo; never "correct" a grid into a word the photo does not show, and never leave a grid with a wrong letter: mark it `read: null` and I shall leave that field plain.
+2. **The tiled bay left of it:** (a) the pieces in the corners over the arch (white frame, dark strokes; at least two kinds by turns); (b) the two great square medallions on the back wall beside the turquoise window, (c) the piece over the window. Same rules. (d) Of the ochre band under the vault only which words stand there from where to where, if certain.
+3. Write `src/scenes/alaeddin-hossein-shrine/letters/seminary-kufic.js`: `export const KUFIC = { middle: { rows: [...], read: '...', }, corner: {...}, ochre: {...}, spandrelA: {...}, ... }`, a header comment in plain English (what, which photo, how sure), and `LAYOUT` for the panel: which piece stands where, `turn` (quarters clockwise) and `mirror`.
+   Render everything beside the photo at the same size: `.work/p15/kufic/pairs.png`, and each piece alone, big, without words or telling names, `.work/p15/kufic/read/01.png` ... for a blind reader.
+Report in at most 20 lines: pieces, words, how sure, what stays unread and why.

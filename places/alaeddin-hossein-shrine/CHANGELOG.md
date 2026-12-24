@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 15, first step: the free corners beside the zarih, lamplight that dies away, a real museum and real books, the city filled in
+- **Reviewed by:** the scores after pass 14 (points 1, 2, 4, 5, 8); the session's own look beside int2015-1, int2015-2, bl12, bl04, pano2014, nd18, ap-museum, ap-library, ap-manuscripts, v-vwb408k-105.2, day and night, with colours measured by region (int2015-1, pano2014, int2015-2).
+- **Tomb chamber, shape** (`tomb-corner.js`): two narrow doorways with a pier beside them stood left and right of the zarih. On three photos there is no pier: the ledge runs on free in the air, and to its hanging corner a broad low half-arch climbs from the outer jamb; behind it a second one, between them a short pier
+  with a gilt oval. Built so. The wooden partition stands under the western arch, flush with the zarih's front, three panels with dark lobed heads.
+- **Tomb chamber, light** (`tomb-shade.js`): marble, wood, cloth and gold are lit by the chandelier, the green lamp and the south door and lie in half dark away from them (they were evenly bright everywhere); darker glass with fewer, sharper glints; bloom round every flame and lamp; gold with dark hollows.
+- **Carpets:** madder borders round an aubergine oval as on pano2014 and bl04, instead of beige throughout. **Before the zarih:** glasses of ruby and cut crystal as on nd18.
+- **Great hall by day:** glass and floor darker (int2015-2), no white sheets in the vaults; the plates that have no words yet carry the navy ground's own quiet scrolls instead of nothing.
+- **Museum anew** (`museum.js`): three cases of dark wood, green-edged glass with steel studs, scales, mortar, flask, the jar with four handles, coin boxes, cut-glass candlesticks, clear green and blue vases, stools, print, camera. Before: a few smooth pots behind a painted glare.
+- **Library** (`books.js`): some thousands of single books with rounded backs, pages, title lines, shelf marks, leaning and with gaps, in one draw call; old leather in the manuscripts' cases. Before: a painted sheet. Doors with twelve panes of rolled amber glass each, not one flat orange plate.
+- **City:** gaps between the mapped houses filled wall to wall down to lanes of 2 to 3 m (no single house has a source), browner and greyer roofs, darker lanes, ground of earth, dust and old asphalt instead of one flat beige.
+- **Court and square:** slabs of many sizes without courses, tooled skin flaked here and there, hardly any difference from slab to slab (os0131 from above, os2282, bl08; colours measured there), instead of even brick-like rows. Roofs, concrete and other matt surfaces show stains and runs instead of one flat colour; the open ground of the quarter one material by place (`town-ground.js`).
+- **Great hall, 57:21** in the third bay left of the amber one, after the original, read back by one who was not told it (`reviews/2026-12-24-pass15-read-back.md`).
+- **Tried again and left:** sura 62 on the west side. Three photos laid over each other carry most words of the wing's left 6 m, but no verse from end to end: stays plain.
+- **Left:** the seminary's Kufic panel and tiled bay, west side.
+
 ## 2026-12-24: pass 14, fifth step: the chamber's star panels piece by piece, three more names, clear drops on the ledge
 - **Reviewed by:** blind readings (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside int2015-1, dh-mirror-near, pano2014, day and night.
 - **Tomb chamber (scores' points 1 and 2):** the panels of star and leaves in the arms are drawn piece by piece after the wall itself (shared library, `mirror-drawn.js`), each small pane a mirror of its own; the drops of the ledge clear with the lamps' warmth in them, amber only at the corners; paler stone, redder carpets.

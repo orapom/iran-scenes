@@ -12,18 +12,20 @@ export const meta = {
   sources: ['src/lib/carpets/SOURCES.md', 'places/alaeddin-hossein-shrine/NOTES.md#surfaces'], budget: { tris: 130000, textures: 1 },
 };
 const Y = FLOOR - 0.011;   // their pile ends level with the floor one walks on
-const lay = (ctx, light, rows, tint) => { const G = new Group(); for (const r of rows) G.add(carpets(ctx, { design: 'fish-hall', rows: { y: Y, ...r }, unlit: true, dress: (m) => { if (tint) m.color.multiply(new Color(tint)); return roomLit(m, light); } })); G.traverse((o) => { o.userData.noCollide = true; }); return G; };
+// deep: how far the salmon and rust of the chart, read under warm lamps, go to the madder they are by daylight (pano2014: madder borders round an aubergine oval)
+const dyes = (m, k) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (sh, r) => { f?.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 q = outgoingLight; float l = dot(q, vec3(0.3, 0.59, 0.11)), rd = smoothstep(1.28, 1.62, q.r / max(q.g, 1e-4)); q = mix(mix(vec3(l), q, 0.8) * vec3(0.98, 0.95, 1.04), q * vec3(1.02, 0.47, 0.56), rd * ${k.toFixed(2)}); outgoingLight = q * mix(0.6, 1.1, smoothstep(0.05, 0.36, l)); }\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => key() + '-dyes' + k; return m; };
+const lay = (ctx, light, rows, tint, deep) => { const G = new Group(); for (const r of rows) G.add(carpets(ctx, { design: 'fish-hall', rows: { y: Y, ...r }, unlit: true, dress: (m) => { if (tint) m.color.multiply(new Color(tint)); return roomLit(deep ? dyes(m, deep) : m, light); } })); G.traverse((o) => { o.userData.noCollide = true; }); return G; };
 // light through the seven bays of the glazed north wall and the ends' doors by day, a bulb under every second capital by night
 export function hallCarpets(ctx) {
   const { S } = inside(ctx), { x: X, z0, z1 } = SOUTH, win = [], lamp = [];
   for (const x of [-18, -10.8, -3.6, 3.6, 10.8, 18]) win.push([x, 2.2, z1 + 0.4, 1.05]); for (const s of [-1, 1]) win.push([s * (X - 0.4), 2.2, (z0 + z1) / 2, 0.9]);
   for (const x of [-16, 0, 16]) for (const z of [z0 - 6, z1 + 6]) lamp.push([x, 5, z, 1.7]);
-  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.2, win: win.map(([a, b, c, k]) => [a, b, c, k * 0.74]), lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: -23.6, z1: -20.0, y: 0.42 }], '#efdcd8');   // rosier and darker than drawn (int2015-2, dh-hall-end-whole); and one on the platform at the east end
+  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.2, win: win.map(([a, b, c, k]) => [a, b, c, k * 0.74]), lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: -23.6, z1: -20.0, y: 0.42 }], '#b2acac', 0.55);   // rosier and darker than drawn (int2015-2, dh-hall-end-whole); and one on the platform at the east end
 }
 // before the zarih and in the arms; the marble round it stays bare
 export function tombCarpets(ctx) {
   const { S } = inside(ctx), x = ROOMS.x1, light = { box: [-x, x, 0, 12, -8.4, TOMB.s], amb: 0.12, win: [[4.4, 5.8, 0, 0.5], [-4.4, 5.8, 0, 0.5]], lamp: [[0, 4.4, 0, 0.92], [0, 4.4, -4.4, 0.3], [5.6, 3, -5.5, 0.5], [-5.6, 3, -5.5, 0.5]], lampDay: 0.75, reach: 0.07, dark: S.U.uLamp };
-  return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }], '#b27c70');   // more madder than in the hall (pano2014)
+  return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }], '#a8a2a4', 0.95);   // more madder than in the hall (pano2014)
 }
 // the north hall (no picture shows its floor: the same kind is assumed); light: its own even one
 export function northCarpets(ctx, Q) {
