@@ -453,7 +453,7 @@ owner approves more for a tool trial. Heavy assets load lazily (dynamic `import(
 | Library | Import | Docs |
 |---|---|---|
 | People: real proportions, layered clothes, poses, families, LOD, instanced crowds; palettes `shrine`, `city`, `beach`, `winter`, `village` | `makePeople`, `makePerson` from `src/lib/people.js` | [people/README.md](../src/lib/people/README.md) |
-| Birds: 23 species, flock, soar, perch, ground, wade, swim; presets per kind of place | `makeBirds`, `makeBirdPreset`, `skyFlock` from `src/lib/birds.js` | [birds/README.md](../src/lib/birds/README.md) |
+| Birds: 27 species, flock, soar, perch, ground, wade, swim; presets per kind of place | `makeBirds`, `makeBirdPreset`, `skyFlock` from `src/lib/birds.js` | [birds/README.md](../src/lib/birds/README.md) |
 | Fish and sea life: 20 animals of the Gulf, the Caspian, rivers and wetlands | `makeFish`, `makeFishPreset` from `src/lib/fish.js` | [fish/README.md](../src/lib/fish/README.md) |
 | The real sky: sun, moon and phase, stars, planets, Milky Way, clouds by region and season, the time bar | `forPlace` from `src/lib/sky.js` (the scene page does this for you) | [sky/README.md](../src/lib/sky/README.md) |
 | Rock, cliffs and cave walls from near, traced from photos; dripstone; the relief for a scene's own boulders | `rockPiece`, `rockSkin`, `fringe` from `src/lib/rock.js` | [rock/README.md](../src/lib/rock/README.md) |

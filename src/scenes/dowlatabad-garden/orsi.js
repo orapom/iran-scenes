@@ -76,7 +76,7 @@ function latticeCanvas() {
 }
 const band = (ins, t, foot, w0, w1) => {   // a strip of timber along the arch
   const mkp = (d) => persianArch(-W / 2 + d, W / 2 - d, foot, SP, AP - SP - d * 0.8, 14), s = shapeOf([...mkp(ins), ...mkp(ins + t).reverse()]);
-  const g = new ExtrudeGeometry(s, { depth: w1 - w0, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, w0); const q = g.toNonIndexed(); q.deleteAttribute('uv'); return q;
+  const g = new ExtrudeGeometry(s, { depth: w1 - w0, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, w0); const q = g.index ? g.toNonIndexed() : g; q.deleteAttribute('uv'); return q;
 };
 function timber() {
   const P = [], a = -0.36, f = -0.24, rail = (y, h, d = 0) => P.push(box(-W / 2 + 0.05, W / 2 - 0.05, y - h / 2, y + h / 2, a, f + d));

@@ -20,7 +20,7 @@ The first round put the camera at the origin; that is a walled private yard. Sol
 
 ## Plan
 Everything in `src/scenes/pishkuh/site.js`, traced under a 10 m grid on Esri World Imagery z18 (0.49 m a pixel), looked at only (B).
-Map pin of the park: about 35.270 N, 59.187 E; `src/places.js` still has 35.235, 59.26, about 8 km to the south-east.
+Map pin of the park: about 35.270 N, 59.187 E; `src/places.js` has it since 25 Dec 2026 (it stood 35.235, 59.26 before, about 8 km to the south-east).
 
 | Fact | Value |
 |---|---|
