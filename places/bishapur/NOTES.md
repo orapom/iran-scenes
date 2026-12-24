@@ -228,19 +228,19 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 
 | Relief | Middle at the cliff's foot (x, z) | Faces | Width x height, m | Lower edge over the ground, m |
 |---|---|---|---|---|
-| I, Shapur I, investiture | 944, -282 (B) | NE (C) | 9.20 (A) x 5.5 (D) | 1.0 (D) |
+| I, Shapur I, investiture | 944, -282 (B) | NE (C) | 9.20 (A) x 5.7 (C, 24 Dec 2026) | 1.0 (D) |
 | II, Shapur I, triumph | 1054, -183 (B) | N (C) | 12.46 x 4.52 (A) | 0.7 (C, b095) |
 | III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A); 7.3 high in the scene with the lowest row down to its feet (C) | 2.4 (C, b101; fits the channel's scar) |
 | IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A) | 1.8 (C, f158, against people) |
 | V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A), 5.0 in the scene | 3.2 (C, f153) |
 | VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), 4.5 in the scene | 6.5 (C, f151) |
 
-- **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I.
+- **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I; ours is measured on photos ("Relief I" below).
 - **Nodes and scene:** III, IV, V, VI are set up to 5 m from their OpenStreetMap nodes, so that each lies in the cliff's face and V and VI stand either side of the chimney (f153).
 - **Dates:** I between 244 and 260, V 273-276 (Livius, relief pages I and V); IV under Bahram II (274-293 there); VI commonly Shapur II (309-379).
 - **The old water channel:** ran along the N cliff and damaged III, IV and V, not VI, which is higher; removed in the 1970s (Livius, relief pages IV-VI). Its scar is one level line: ~1.6 m over IV's lower edge
   (b108), at the horses' feet on V (b118), ~1.1 m up on III (f164) (C). In the scene 3.45 m over the path.
-- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved. II and III are done: "Relief II" and "Relief III" below.
+- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved. I, II and III are done: "Relief I", "Relief II" and "Relief III" below.
 - **Heights of the ground:** the radar puts the river ~3 m below the columns at the bridge; the scene's city field lies ~5 m higher there, so the gorge's floor follows the scene (6.9 m at the bridge,
   rising 0.66 %) (D). The hill S of the mouth is the elevation data's (59 m).
 - **River, stream, road, path, weir, orchard, pipe, steps:** OpenStreetMap and the satellite picture (B). The bridge's form, the weir's and the pipe's: D.
@@ -304,6 +304,22 @@ describes it. It is modelled after the colossal statue of Shapur I in his cave ~
 | Mean colours in b010 (sRGB) | NE rock 99,88,81; SE rock 103,93,83; mid field 78,69,54; mountain foot 106,90,76 | measured on b010 (landscape pass 5) |
 | Stone base colours in the scene | columns `#ecdcbf`, bases `#ddd3bf`, far rubble `#b3a78f`, ashlar `#f2f0eb`, gypsum plaster `#e4ddcd` | tuned to b023, b049, b042, b014 (`bishapur.js`) |
 | Haze | day `#b6c2ce`, night `#141b2a` | `bishapur.js` |
+
+<a id="relief-i"></a>
+## Relief I (relief-1 pass 1)
+Places are millimetres on the panel laid flat: x from its left edge as one looks at it, y down from its top edge (9200 x 5700).
+
+- **How it was measured (C):** nine photos (rel1-wide, rel1-gordian, rel1-god-horse, b073, f160, g1-pl11, g1-pl12, rel1-livius, rel1-livius-philip) matched onto one another by 38 to 2363 points each; the panel's plane and eight of the lenses solved together, with the sides of the frame taken as upright and the four hooves as level (the right angles then agree to about 4 %). b100 could not be matched (7 points) and served the eye only.
+- **Size:** the published breadth 9.20 m (A) sets the scale. From the ledge to the top corners 5.76 m at the left and 5.57 m at the right: 5.7 m in the scene; the first figure, 5.5 m, was an estimate. The top edge hides behind the brow on every photo, so ±0.2 m.
+- **Depth (A, first excavator, report I pp. 50-54):** the two lying men 62 cm, Philip 33 cm, the riders 28 cm. Three planes on purpose, he writes: low relief, high relief, almost in the round.
+- **Who is who (A, the same pages; Livius, relief page I):** left Ahura Mazda on horseback, handing over the ribboned ring; right Shapur I on horseback; under the god's horse Ahriman, naked, face down, with snakes for hair, a very large sunken eye and a three-lobed earring; under the king's horse Gordian III, face down, a diadem on his head, right arm folded under it, left arm stretched out, bare legs, boots, his mantle under him; between the horses Philip the Arab on one knee, short tunic, mantle, sword on a baldric, his left hand on the leg of the king's horse.
+- **Date (A):** after 244; Livius: between 244 and 260, as Valerian is not shown. So it is whole in 270.
+- **Places (C):** god's horse: rump x 400, back y 2710, hooves y 5370; Philip's head x 4480-4960, y 3470-3940; king's standing foreleg x 6030-6390; ribbons of the god's shoe x 2370-2840, of the king's 6440-6910, y 4700-5160; tassels x 1020-1440 and 7710-8095; Gordian x 5460-9130, y 5180-5740.
+- **The lower half was long buried:** the drawing of 1841 (u-map-77) shows the upper parts then above the earth and the raised forelegs of both horses, which are gone today. The report says the mission of F. C. Andreas and F. Stolze (their book: 1881) dug it free.
+- **What is lost, and what 270 puts there:** all above y ~2700 at the left and ~3900 at the right. The guide is relief V (rel5-front), the same scene one generation later: scaled 4.6 mm across and 4.35 mm down for each unit of the photo at 2000 wide, its horse meets ours at rump, belly, straps, trousers and muzzle within some 10 cm (C). Crenellated crowns for both: "devaient porter" (should have worn) in the report. The globe over the king's crown: after relief II. The forelegs: after the drawing of 1841. D: faces, beards, curls, the billows of the mantles, the ring's place above the god's hand, how long the diadem's ribbons are, the god's belt, the king's sword.
+- **Colour:** no source for paint found; none shown. Today's stone colours were measured one for each drawn patch on rel1-wide, hues kept, spread reduced; red to green and blue to green of the frame 1.10 / 0.89 against 1.07 / 0.90 on the photo.
+- **Rock where the carving fell (D in its detail):** beds dipping to the right and a few long cracks are drawn where the photos have them; the broken faces between them come from a rule. The same stone goes round the panel: brow, pier at the left, ledge.
+- **Standard, banner, inscription:** none seen.
 
 <a id="relief-ii"></a>
 ## Relief II (relief-2 pass 1)

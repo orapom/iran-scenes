@@ -57,6 +57,12 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | fort-1-from-w-270 | fortress | complete | day | 738, -178 | 1.65 | 91 | 11 | 36 | q01, p1-fig13 |
 | fort-2-keep-close-270 | fortress | complete | day | 921, -168 | 1.65 | 128 | 10 | 60 | q02 |
 | fort-3-from-ne-270 | fortress | complete | day | 1075, -440 | abs 130 | 208 | -12 | 20 | p1-fig8, p1-fig13 |
+| rel1-1-front-day | relief-1 | today | day | 949.6, -289.05 | 1.65 | 218.5 | 9 | 52 | rel1-wide, b073, g1-pl11 |
+| rel1-2-philip-day | relief-1 | today | day | 946.5, -285.1 | 1.65 | 218.5 | 6 | 60 | rel1-gordian, b100, g1-pl12 |
+| rel1-3-god-horse-day | relief-1 | today | day | 948.7, -283.3 | 1.65 | 218.5 | 6 | 60 | rel1-god-horse, f160 |
+| rel1-1-front-night | relief-1 | today | night | 949.6, -289.05 | 1.65 | 218.5 | 9 | 52 |  |
+| rel1-1-front-270 | relief-1 | complete | day | 949.6, -289.05 | 1.65 | 218.5 | 9 | 52 | rel1-wide, u-map-77, rel5-front |
+| rel1-2-philip-270 | relief-1 | complete | day | 946.5, -285.1 | 1.65 | 218.5 | 6 | 60 | rel1-gordian, rel5-front |
 | rel2-1-front-day | relief-2 | today | day | 1054.9, -191.95 | 1.65 | 185.7 | 6 | 52 | b095, f159, f163 |
 | rel2-2-king-day | relief-2 | today | day | 1055.55, -186.46 | 1.65 | 185.7 | 8 | 54 | b083, b091, b062 |
 | rel2-3-right-day | relief-2 | today | day | 1050.6, -186.96 | 1.65 | 185.7 | 10 | 54 | b038 |

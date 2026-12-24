@@ -1,0 +1,33 @@
+// The shared drawn relief's stone (src/lib/relief/) lit as the gorge is: the light the pale ground throws back, more of it from the open morning
+// side, less in deep hollows; the grain runs on into the depth on steep sides, so that nothing is drawn out into streaks there.
+import { Color, BufferAttribute } from 'three';
+
+export const meta = {
+  id: 'bishapur/drawn-stone', name: { fa: 'سنگ نقش‌برجستهٔ یکم در نور تنگه', en: 'Stone of relief I in the gorge light' }, kind: 'material', place: 'bishapur', made: 'code',
+  size: { w: 1, d: 1, h: 1 }, sources: ['rel1-wide', 'rel1-gordian', 'rel1-god-horse'], budget: { tris: 0 },
+};
+// what the shader needs beside the library's own attributes: how deep each point lies, and which way the face itself looks there
+export function face(g, o, n) {
+  const p = g.attributes.position, d = new Float32Array(p.count), q = g.clone(); for (let i = 0; i < p.count; i++) d[i] = (p.getX(i) - o[0]) * n[0] + (p.getZ(i) - o[2]) * n[1];
+  g.setAttribute('aDeep', new BufferAttribute(d, 1)); q.computeVertexNormals(); g.setAttribute('aFace', q.attributes.normal);
+}
+export function light(m, bounce, whole = false) {
+  const was = m.onBeforeCompile, key = m.customProgramCacheKey(); m.userData.bounce = bounce;
+  m.onBeforeCompile = (s, r) => {
+    was(s, r); s.uniforms.uBounce = bounce;
+    const swap = (a, b) => { if (!s.fragmentShader.includes(a)) console.warn('drawn-stone: the relief library has changed:', a); s.fragmentShader = s.fragmentShader.replace(a, b); };
+    s.vertexShader = s.vertexShader.replace('varying vec3 vAcross,', 'varying float vDeep; varying vec3 vFace, vAcross,').replace('vF = uv;', 'vF = uv; vDeep = aDeep; vFace = normalMatrix * aFace;').replace('attribute vec3 aAcross,', 'attribute float aDeep; attribute vec3 aFace, aAcross,');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uBounce; varying float vDeep; varying vec3 vFace;').replaceAll('vM /', '(vM + vDeep * vec2(.45, .85)) /');
+    // on sides a height sheet draws out, a calm mean of the pictures instead of their streaks, and the face's own direction
+    swap('#include <map_fragment>', `vec3 gN = normalize(vFace); float steep = smoothstep(.62, .25, abs(dot(gN, normalize(vOut))));
+      diffuseColor *= mix(texture2D(map, vMapUv), textureLod(map, vMapUv, 4.5), steep);`);
+    swap('rF = texture2D(uForm, vF);', 'rF = mix(texture2D(uForm, vF), textureLod(uForm, vF, 3.), steep); rF.z = mix(rF.z, max(rF.z, .5), steep);');
+    // the morning's key light is far warmer than the days of the photos: the stone's colour is set by their red to green and blue to green
+    swap('vec2 sl = (rF.xy', `diffuseColor.rgb = min(diffuseColor.rgb * vec3(${whole ? '1.0, 1.05, 1.33' : '1.06, 1.18, 1.62'}), vec3(.92, .91, .89)); vec2 sl = (rF.xy`);
+    swap('normal = normalize(normalize(vOut) - sl.x * normalize(vAcross) - sl.y * normalize(vUp));', 'normal = normalize(mix(normalize(normalize(vOut) - sl.x * normalize(vAcross) - sl.y * normalize(vUp)), gN, steep * .62) + vec3(.22, .22, 0.) * steep * (rC - .5));');
+    swap('reflectedLight.indirectDiffuse *= rO;', `vec3 toL = normalize(vOut * .62 - vAcross * .66 + vUp * .34); float side = clamp(dot(normal, toL), 0., 1.) / .62;
+      reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * .62; reflectedLight.indirectDiffuse *= mix(.34, 1.16, side) * mix(.14, 1., rO); reflectedLight.directDiffuse *= mix(.5, 1., rO); reflectedLight.directSpecular *= .15; reflectedLight.indirectSpecular *= .25;`);
+  };
+  m.customProgramCacheKey = () => key + '-gorge' + (whole ? 'w' : ''); return m;
+}
+export const noBounce = () => ({ value: new Color(0, 0, 0) });
