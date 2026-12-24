@@ -44,8 +44,13 @@ export function mirrorRoom(ctx, o = {}) {
   const rt = new WebGLCubeRenderTarget(size, { type: UnsignedByteType, colorSpace: SRGBColorSpace, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter }), cam = new CubeCamera(0.05, 60, rt), dim = new Mesh(new BoxGeometry(0.2, 0.2, 0.2), new MeshBasicMaterial({ color: 0, transparent: true, opacity: 1 - HALF, side: BackSide, depthTest: false })); dim.renderOrder = 1e6;
   cam.position.copy(at); dim.position.copy(at); let last = -1;
   const U = { rmCube: { value: rt.texture }, rmAt: { value: at }, rmMin: { value: new Vector3(...a) }, rmMax: { value: new Vector3(...b) }, rmLamp: { value: Array.from({ length: MAX_LAMPS }, (_, i) => new Vector4(...(lamps[i]?.at ?? [0, -99, 0]), lamps[i]?.r ?? 0.001)) }, rmCol: { value: Array.from({ length: MAX_LAMPS }, (_, i) => new Vector3(...(lamps[i]?.col ?? [0, 0, 0]))) }, rmGain: { value: 1 / HALF }, rmSelf: { value: new Vector4(...(o.self === false ? [0, 0, 0, 0] : o.self ?? [0.045, 0.045, 0.052]), o.self === false ? 0 : 1) } };
-  const take = () => { const R = ctx.renderer, tm = R.toneMapping; if (G) scene.add(G); scene.add(dim); for (const m of hide) m.visible = false; R.toneMapping = 0; cam.update(R, scene); R.toneMapping = tm; for (const m of hide) m.visible = true; scene.remove(dim); };
-  return { U, box, lamps, hide, take, setNight(n) { U.rmGain.value = (1 - (o.scene ? 0 : 0.36 * n)) / HALF; if (last < 0) { last = n; if (G) take(); } } };
+  // the page's renderer does not clear for others (autoClear is off): a second picture would be hidden behind the depth of the first one
+  let real = false, busy = false;
+  const take = () => { if (busy) return; const R = ctx.renderer, tm = R.toneMapping, ac = R.autoClear; busy = true; if (G) scene.add(G); scene.add(dim); for (const m of hide) m.visible = false; R.toneMapping = 0; R.autoClear = true;
+    try { cam.update(R, scene); } finally { R.autoClear = ac; R.toneMapping = tm; for (const m of hide) m.visible = true; scene.remove(dim); busy = false; } };
+  // called by a wall as it is really drawn for the first time: the drawn room once more, whatever state the renderer was in while the scene was being built
+  const seen = () => { if (real || busy) return; real = true; if (G) take(); };
+  return { U, box, lamps, hide, take, seen, target: rt, setNight(n) { U.rmGain.value = (1 - (o.scene ? 0 : 0.36 * n)) / HALF; if (last < 0) { last = n; if (G) take(); } } };
 }
 // GLSL: rmRoom(point, direction, blur), the light that comes from there; needs rmHead before it and LAMPS, how many there are
 export const rmHead = `uniform samplerCube rmCube; uniform vec3 rmAt, rmMin, rmMax; uniform vec4 rmLamp[${MAX_LAMPS}]; uniform vec3 rmCol[${MAX_LAMPS}]; uniform float rmGain; uniform vec4 rmSelf;

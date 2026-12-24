@@ -87,6 +87,6 @@ export function drawnMirror(ctx, S, o = {}) {
   const m = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, fog: true, defines: { LAMPS: Math.max(1, room.lamps.length) }, uniforms: { ...UniformsUtils.clone(UniformsLib.fog), ...room.U, uSheet: { value: T.map }, uMean: { value: T.mean }, uHalf: { value: new Vector2(P.hw, P.hh) }, uS: { value: T.s }, uLoose: { value: (o.loose ?? 1) * 0.6 }, uGain: { value: o.gain ?? 1.4 }, uSeed: { value: o.seed ?? 0 }, uCols: { value: cols }, uJoint: { value: new Vector3(...(o.joint ?? [0.8, 0.75, 0.64])) }, uFlash: { value: o.flash ?? 3.5 }, uBar: { value: T.names.indexOf('bar') } } });
   // the fine sheet follows a moment later, drawn in slices
   const ready = first === px ? Promise.resolve() : later(drawSheetLater(P, { px }), 'mirror drawing').then((t) => { const u = m.uniforms; u.uSheet.value = t.map; u.uMean.value = t.mean; u.uS.value = t.s; });
-  room.hide.push(m); const setNight = (n) => room.setNight(n); setNight(0);
+  room.hide.push(m); m.onBeforeRender = () => room.seen?.(); const setNight = (n) => room.setNight(n); setNight(0);
   return { material: m, room, w, h, sheet: T, ready, setNight, mesh(W = w, H = h) { const g = new PlaneGeometry(W, H), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) - 0.5) * W, (u.getY(i) - 0.5) * H); return new Mesh(g, m); } };
 }
