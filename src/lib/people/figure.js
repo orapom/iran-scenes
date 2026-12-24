@@ -41,7 +41,7 @@ function clip(R, s0, s1, step = 0) {
   return out;
 }
 // a cheap, fixed "random" for folds, so each variant has its own creases
-const ZERO = [0, 0, 0, 0];
+const ZERO = [0, 0, 0, 0], ARMED = { stand: 1, holdBag: 1, phone: 1, talk: 1, pocket: 1, onHip: 1, phoneUp: 1 };   // (poses whose hanging arm the shader moves a little: stance.js)
 const wav = (a, b, s) => Math.sin(a * 1.0 + s) * 0.6 + Math.sin(a * 2.3 - b * 1.7 + s * 2.1) * 0.3 + Math.sin(a * 4.1 + b * 3.3 - s) * 0.1;
 
 // from afar (beyond about 60 m): a head, a body with the garment's outline, legs and arms that swing; about 100 triangles
@@ -83,7 +83,7 @@ function figure(spec) {
   const pose = spec.pose || 'stand', wearsChador = parts.has('chador') || parts.has('chadorPattern'), va = (spec.seed ?? 1) - 1;
   // the ways of wearing a chador, by variant: two of each, the second mirrored
   const canMirror = wearsChador && /^(stand|walk|phone|prayStand|sitCross|sitLedge)$/.test(pose), mirror = canMirror && va % 2 === 1, drapeK = wearsChador && /^(stand|walk)$/.test(pose) ? (va >> 1) % 4 : 0;
-  const sk = skeleton(b, pose, { hold: !!of.hold && /^(stand|walk|phone|holdChild)$/.test(pose), drape: drapeK, lap: pose === 'sitCross' && !of.parts.includes('aba') && of.parts.some((x) => /^(manteau|coat|tunic|kameez|robe|gown|courtRobe)$/.test(x)) });
+  const sk = skeleton(b, pose, { wide: of.parts.some((x) => /^(manteau|coat|tunic|kameez|robe|longTunic)$/.test(x)), hold: !!of.hold && /^(stand|walk|phone|holdChild)$/.test(pose), drape: drapeK, lap: pose === 'sitCross' && !of.parts.includes('aba') && of.parts.some((x) => /^(manteau|coat|tunic|kameez|robe|gown|courtRobe)$/.test(x)) });
   const g = new Geo(), seed = (spec.seed ?? 1) * 1.7;
   const LF = (gg, r, n, o = {}) => loft(gg, r, n, Q.lean ? { capN: 1, ...o } : o);
   const hipY = (sk.hip[1].y + sk.hip[-1].y) / 2, kneeY = (sk.knee[1].y + sk.knee[-1].y) / 2, shY = (sk.sh[1].y + sk.sh[-1].y) / 2;
@@ -162,7 +162,7 @@ function figure(spec) {
   const handsShown = new Set();
   for (const s of [1, -1]) {
     const h = sk.hand[s];
-    const show = !chador || (h.holds && of.hold) || (drapeK === 3) || h.phone || sk.pose === 'sujud' || (h.still && !h.under); if (cloaked(s)) continue;
+    const show = !chador || (h.holds && of.hold) || (drapeK === 3) || h.phone || sk.pose === 'sujud' || (h.still && !h.under); if (cloaked(s) || h.hid) continue;
     if (show) { hand(g, b, sk, s, Q, armSw(s)); handsShown.add(s); }
     if (h.phone) phone(g, b, sk, s);
   }
@@ -177,14 +177,14 @@ function figure(spec) {
   // ------------------------------------------------------------ clothes
   const fold = (t, th, a = 1) => a * (0.004 * wav(th * 3, t * 9, seed) + 0.003 * wav(th * 7, t * 23, seed + 1));
   const shirtLike = (o) => { if (sk.floor && o.t0 < 0 && o.t0 !== hemT) o = { ...o, t0: Math.max(o.t0 * 0.3, -0.04) }; g.mark('trunk');   // { t0, ease, slot, sleeves: 'long'|'short', sleeveEase, front: FRONT.*, collarH }
-    const sE = o.sleeveEase ?? 0.012, field = Q.tiny && !aba && !parts.has('cape') ? null : trunkField(b, sk, { ease: (t) => o.ease + 0.004 + (o.box ?? 0) * bump(t, 0.26, 0.2), armEase: () => sE + 0.002, t0: Math.max(-0.1, o.t0) });
+    const sE = o.sleeveEase ?? 0.012, field = Q.tiny && !aba && !parts.has('cape') ? null : trunkField(b, sk, { ease: (t) => o.ease + 0.004 + (o.box ?? 0) * bump(t, 0.26, 0.2), armEase: (x) => (sE + 0.002) * lerp(0.35, 1, sm(0.05, 0.2, x)), k: 0.105, t0: Math.max(-0.1, o.t0) });
     F.field = field;
     // trunk and sleeves are one skin at the shoulder (of the two, the one that belongs there lies on top): points near where they meet are put on the smooth union of both, and move together
     const netTo = o.sleeves === 'short' ? 0.27 : 0.44, net = field && o.sleeves && !o.only && Q.close, reachTo = o.sleeves === 'short' ? 0.4 : 0.75, zone = net ? shoulderZone(b, field, netTo, o.crew ? 0.9 : 9) : null, join = net ? (P) => sink(field, zone, P) : (P, trunk) => { if (!field) return P; const A = field.arm[1](P), B = field.arm[-1](P), m = A[0] < B[0] ? A : B; if (m[0] < 0.075 && m[1] < b.upper * reachTo) { const w = sm(-0.036, -0.017, field.d(P)) * (1 - sm(b.upper * reachTo * 0.66, b.upper * reachTo, m[1])); if (w > 0) { field.snap(P, w, 2); const N = field.normal(P), A2 = Math.min(field.arm[1](P)[0], field.arm[-1](P)[0]), T2 = field.trunk(P); if (w > 0.9) P.nrm = N; P.addScaledVector(N, -0.005 * (trunk ? sm(0.004, 0.022, T2 - A2) : sm(0.004, 0.022, A2 - T2))); } } return P; };
-    const swJoint = (P, trunk) => { if (!field || !sk.walk) return ZERO; const A = field.arm[1](P), B = field.arm[-1](P), s = A[0] < B[0] ? 1 : -1, m = s > 0 ? A : B; if (sk.hand[s].still) return ZERO; const w = sm(0.0, 0.15, m[1]) * sm(0.05, 0.0, m[0]) * (trunk ? sm(b.upper * 0.75, b.upper * 0.5, m[1]) : 1); return w > 0 ? [s * w, SW.ARM, shY, elbY] : ZERO; };
+    const swJoint = (P, trunk) => { if (!field || !(sk.walk || sk.pose in ARMED)) return ZERO; const A = field.arm[1](P), B = field.arm[-1](P), s = A[0] < B[0] ? 1 : -1, m = s > 0 ? A : B; if (sk.hand[s].still) return ZERO; const w = sm(0.0, 0.15, m[1]) * sm(0.05, 0.0, m[0]) * (trunk ? sm(b.upper * 0.75, b.upper * 0.5, m[1]) : 1); return w > 0 ? [s * w, SW.ARM, shY, elbY] : ZERO; };
     // the trunk: by the armpit it goes with the arm, below the hips it keeps clear of the lifted thigh
     const swTrunk = (P) => { const j = swJoint(P, true); return j[1] || !sk.walk || P.y > hipY + 0.03 ? j : [Math.min(1, Math.max(-1, P.x / 0.09)), SW.CLOTH, hipY, Math.min(1, Math.max(0, (hipY - P.y) / hipY))]; };
-    const tr = torRings(o.t0, o.crew ? 0.95 : 0.985, Q.torS, (t) => garmentSec(t, (tt, th) => o.ease + 0.004 + (o.box ?? 0) * bump(tt, 0.26, 0.2) + fold(tt, th, o.fold ?? 1) + (tt < 0.25 && o.t0 < 0 && o.t0 !== hemT ? 0.034 * sm(0.22, -0.06, tt) * (0.4 + 0.6 * Math.abs(Math.sin(th))) : 0)), Q.ear ? 0.5 : 0);
+    const tr = torRings(o.t0, o.crew ? 0.95 : 0.985, Q.torS, (t) => garmentSec(t, (tt, th) => o.ease + 0.004 + (o.box ?? 0) * bump(tt, 0.26, 0.2) + fold(tt, th, o.fold ?? 1) + (!low && o.t0 < -0.1 ? 0.016 * sm(0.02, -0.16, tt) : 0) + (tt < 0.25 && o.t0 < 0 && o.t0 !== hemT ? 0.034 * sm(0.22, -0.06, tt) * (0.4 + 0.6 * Math.abs(Math.sin(th))) : 0)), Q.ear ? 0.5 : 0);
     const nr = b.neckR, top = sk.neckBase.clone().add(V(0, o.collarH ?? 0.03, 0).applyQuaternion(sk.qN));   // the band round the neck
     const qT = o.crew ? sk.qN.clone().multiply(new Quaternion().setFromAxisAngle(X, 0.3)) : sk.qN, wide = o.crew ? 0.009 : 0;   // a T-shirt's round neck: wider, and lower in front
     tr.push({ c: top, t: Y.clone().applyQuaternion(qT), v: Z.clone().applyQuaternion(qT), s: 1.06, r: ell(nr[0] + 0.007 + wide, nr[1] + 0.009 + wide, nr[2] + 0.008 + wide * 0.4) });
@@ -196,7 +196,7 @@ function figure(spec) {
     if (o.sleeves) for (const s of [1, -1]) if (!o.only || o.only(s)) { g.mark('sleeve');
       const L = b.upper + b.fore, end = o.sleeves === 'short' ? b.upper * 0.6 : L - 0.012;
       const rings = armRings(s, (sv, th) => sE * lerp(0.35, 1, sm(0, 0.13, sv)) * (o.sleeves === 'long' ? lerp(1, o.front === FRONT.SHIRT ? 0.3 : 0.62, sm(L - 0.085, L - 0.05, sv)) : 1) + (o.sleeves === 'long' ? 0.006 * sv / L * (1 - 0.8 * sm(L - 0.085, L - 0.05, sv)) : 0.004) + creaseArm(sv, th, L) + 0.0025 * wav(th * 2, sv * 30, seed + s), 0, end, Q.fingers ? 0.02 : Q.ear ? 0.035 : 0), afeat = (i) => [Math.sin(i.th) * 0.05, 5 + (i.ring.s ?? 0), Math.cos(i.th) * 0.05];
-      const sw = (info, P) => { const q = armSw(s)(info); if ((info.ring.s ?? 0) < b.upper * 0.75 && field && sk.walk) { const j = swJoint(P); return j[1] ? j : ZERO; } return q; };
+      const sw = (info, P) => { const q = armSw(s)(info); if ((info.ring.s ?? 0) < b.upper * 0.75 && field && (sk.walk || sk.pose in ARMED)) { const j = swJoint(P); return j[1] ? j : ZERO; } return q; };
       LF(g, rings, Q.limbN, { slot: o.slot, sw, feat: afeat, deform: (P, info) => ((info.ring.s ?? 0) < b.upper * (net ? netTo + 0.1 : 0.75) ? join(P) : P), capStart: 0.014, capN: Q.lean ? (Q.ear ? 3 : 1) : 5 });
       const last = rings[rings.length - 1];   // the cuff turned in, so the sleeve has an edge
       if (!Q.lean) LF(g, [last, { ...last, c: last.c.clone().addScaledVector(last.t, o.sleeves === 'short' ? -0.014 : -0.004), k: o.sleeves === 'short' ? 0.93 : 0.82 }], Q.limbN, { slot: o.slot, sw: armSw(s), ao: 0.55, feat: afeat, deform: net ? undefined : (P, info) => ((info.ring.s ?? 0) < b.upper * 0.75 ? join(P) : P) });
@@ -270,12 +270,13 @@ function figure(spec) {
     });
   };
 
+  const low = sk.seated || !upright;   // on someone who sits or bows the hem stays above the thighs
   const hemT = sk.seated || sk.pose === 'ruku' ? -0.04 : 0.1;   // the body of a long garment ends where its skirt begins
-  if (parts.has('shirt')) shirtLike({ t0: -0.08, ease: 0.013, slot: SLOT.TOP, sleeves: 'long', front: FRONT.SHIRT, box: 0.014, collarH: 0.012 });
-  if (parts.has('tshirt')) shirtLike({ t0: -0.07, ease: 0.012, slot: SLOT.TOP, sleeves: 'short', collarH: -0.008, crew: true, front: FRONT.TEE });
+  if (parts.has('shirt')) shirtLike({ t0: low ? -0.08 : -0.19, ease: 0.013, slot: SLOT.TOP, sleeves: 'long', front: FRONT.SHIRT, box: 0.014, collarH: 0.005 });
+  if (parts.has('tshirt')) shirtLike({ t0: low ? -0.07 : -0.14, ease: 0.012, slot: SLOT.TOP, sleeves: 'short', collarH: -0.008, crew: true, front: FRONT.TEE });
   if (parts.has('longsleeve')) shirtLike({ t0: -0.06, ease: 0.012, slot: SLOT.TOP, sleeves: 'long', collarH: 0.015 });
   if (parts.has('jacket')) {
-    shirtLike({ t0: -0.2, ease: 0.026, slot: SLOT.ACC, sleeves: 'long', sleeveEase: 0.02, front: FRONT.JACKET, box: 0.016, collarH: 0.012 });
+    shirtLike({ t0: low ? -0.2 : -0.31, ease: 0.026, slot: SLOT.ACC, sleeves: 'long', sleeveEase: 0.02, front: FRONT.JACKET, box: 0.016, collarH: 0.012 });
   }
   if (parts.has('coat')) {
     shirtLike({ t0: hemT, ease: 0.03, slot: SLOT.ACC, sleeves: 'long', sleeveEase: 0.024, front: b.sex === 'm' ? FRONT.COAT : FRONT.MANTEAU, collarH: 0.03, fold: 1.4 });

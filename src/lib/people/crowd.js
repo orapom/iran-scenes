@@ -17,6 +17,7 @@ import { makeAvoid } from './avoid.js';
 import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
 import { split } from './sides.js';
+import { armsOf, packStance, stanceOf, stands, strolls } from './stance.js';
 
 const CACHE = new Map();
 export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {   // feet: '' (shoes), 'socks' or 'bare'
@@ -77,7 +78,7 @@ export function makePeople(opts = {}) {
   // under a roof: true, how much of sun and sky gets in ({ sun, sky, at }), or where (x, y, z) => 0..1 (in the crowd's own coordinates); a point may say its own `indoors`: 0..1
   const inn = o.indoors, roofAt = typeof inn === 'function' ? inn : inn?.at, roof = !!inn || !!o.points?.some((p) => p.indoors);
   const mat = peopleMaterial(false, null, { folds: o.folds !== false, roof }), matFar = peopleMaterial(true, mat.userData.uniforms, { roof }), group = new Group(); group.name = 'people'; const setIndoors = (sun = 0, sky = 0.75) => mat.userData.uniforms.uRoof.value.set(sun, sky); setIndoors(inn?.sun, inn?.sky);
-  const recs = [];
+  const recs = [], life = o.stance !== false, own = !!o.onMove && o.stance !== true;   // own: a scene dresses them itself; the arms may differ, the body keeps to its place
 
   // ------------------------------------------------------------ who
   const outfitFor = (adultOnly) => { for (let i = 0; i < 20; i++) { const of = pickW(R, mix); if (!adultOnly || !CHILD_OUTFITS.has(of)) return of; } return 'shirt'; };
@@ -119,6 +120,9 @@ export function makePeople(opts = {}) {
     // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
     const n = hash(recs.length * 1.7 + o.seed * 3.3);
     if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); if (!POSES[pose]?.floor) rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
+    // not so for whoever a scene hangs things of its own on (they would stay behind)
+    rec.live = life && p.stance !== false && !p.load && !p.fixed && (stands(pose) || (rec.walking && strolls(pose)));
+    if (life && p.stance !== false && !p.load && !p.fixed && pose === 'stand' && p.variant === undefined) rec.shown = armsOf(of, body, hash(recs.length * 8.3 + o.seed * 4.1));
     MADE.add(rec.colors); recs.push(rec); return rec;
   };
 
@@ -197,6 +201,11 @@ export function makePeople(opts = {}) {
     }
   }
   for (const r of recs) if (!r.fixedY) r.y = o.ground(r.x, r.z);
+  // how each one stands, and whom they look at: somebody within two metres and before them, else anywhere
+  if (own) for (const r of recs) r.live = false;
+  recs.forEach((r, i) => { if (!r.live || r.walking) return; const h = (k) => hash(i * 3.3 + o.seed * 1.9 + k * 7.7); let best = null, d0 = 2.1;
+    for (const p of recs) { const dx = p.x - r.x, dz = p.z - r.z, d = Math.hypot(dx, dz); if (p === r || p.walking || d > 2.1 || d < 0.2 || Math.abs(p.y - r.y) > 0.6) continue; const yaw = Math.atan2(Math.sin(Math.atan2(dx, dz) - r.rot), Math.cos(Math.atan2(dx, dz) - r.rot)), c = d * (0.7 + 0.6 * hash(i * 1.3 + p.x)); if (Math.abs(yaw) < 1.25 && c < d0) { d0 = c; best = { yaw, pitch: Math.max(-0.18, Math.min(0.28, Math.atan2(BODIES[r.body].H * r.scale - (lowPose(p.pose) ? 0.8 : BODIES[p.body].H * p.scale), d) * 0.8)) }; } }
+    r.stance = stanceOf(r, h, best); });
 
   // ------------------------------------------------------------ meshes
   // Near people (few): one instanced mesh per geometry (body+outfit+pose+variant), the detailed material. Everyone
@@ -204,7 +213,7 @@ export function makePeople(opts = {}) {
   // colours and walk in a small float texture (4 texels each). A person always has a batch instance, hidden while near.
   const meshes = new Map(), cap = new Map();
   const fine = (lod) => lod === 'near' || lod === 'close';
-  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}${r.feet && `|${r.feet}`}`;
+  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${lod === 'dot' ? r.pose : r.shown || r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}${r.feet && `|${r.feet}`}`;
   for (const r of recs) { const k = keyOf(r, 'near'); cap.set(k, (cap.get(k) || 0) + 1); }
   const ATTRS = [['iC0', 4], ['iC1', 4], ['iP0', 4], ['iP1', 4]];
   const geoOf = (key) => { const [body, outfit, pose, variant, lod, feet] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant, feet); };
@@ -244,10 +253,10 @@ export function makePeople(opts = {}) {
   const roofOf = (r) => (roof ? Math.round(15 * Math.min(1, Math.max(0, +(r.indoors ?? (roofAt ? roofAt(r.x, r.y, r.z) : !!inn))))) : 0);
   function personData(r) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
-    const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
+    const A = r.walking ? strideAmp(r.speed || 1, L) : 0, live = r.live ? (r.walking ? A + 1 : packStance(r.stance)) : A;
     r.rate = r.walking && o.move && !o.still ? strideRate(r.speed, L, A, r.scale) : 0;
     return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(r.feet === 'socks' ? c.sock : c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0) + 16 * (r.roof = roofOf(r)),
-      r.phase, r.rate, A, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
+      r.phase, r.rate, live, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
   }
   function writeNear(r) {
     const g = r.M.mesh.geometry, d = personData(r);
@@ -275,7 +284,7 @@ export function makePeople(opts = {}) {
   const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
   if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
   // the few nearest are drawn in full; such a figure takes some 30 ms to make, so one new one at a time
-  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
+  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.shown || r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
   function assignLod(first) {
     const close = []; waiting = false;
     for (const r of recs) {

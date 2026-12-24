@@ -51,6 +51,7 @@ scene.add(crowd.group);
 | `indoors` | off | people under a roof: the sun (and moon) does not reach them, sky light does in part and without its blue, lamps as ever. `true`; `{ sun: 0, sky: 0.75 }` (how much gets in, 0..1; a porch: `{ sun: 0.2, sky: 0.9 }`); or `(x, y, z) => 0..1` in the crowd's own coordinates (also `{ sun, sky, at }`), where some of the crowd's ground is roofed: walkers change light as they go in and out. A point may say `indoors: 0..1` for itself |
 | `tablets` | off | `true`: a clay tablet (mohr) before everyone in `prayStand`, `ruku` or `sujud`; `{ lift: 0.011 }` when it lies on a runner that thick. Only for Shia shrines and mosques, never in Mecca or Medina. A point may say `tablet: true` or `false` for itself. See "At prayer" |
 | `feet` | shoes | off with the shoes, as on carpets: `'socks'`, `'bare'`, or shares `{ socks: 0.75, bare: 0.25 }`; a point may say its own `feet` (and `colors: { sock: '#...' }`) |
+| `stance` | true | everyone stands and walks in their own way (`stance.js`, see "How they stand"); `false`, for the crowd or for one point, leaves everybody straight as the pose has it |
 | `folds` | true | fine folds of the clothes drawn per pixel, for people near; `false` leaves them out |
 
 Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setIndoors(sun, sky), setLOD(camera), stats(), dispose() }`.
@@ -130,6 +131,12 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
   belted tunic, wide trousers gathered at the ankle; women's long tunic at Bishapur, tunic and veil for noblewomen and court musicians), read in summary only: the
   article itself would not open for us. The dyes (madder, indigo, weld, undyed wool), the soldier's dress and the children's are our own guess, to be checked.
 
+## How they stand
+`stance.js`: whoever stands has the weight on one leg, the other knee loose and its foot a little out, shoulders turned against the hips, a head turned to a neighbour within two metres (else somewhere), arms that hang a little differently, and looks about slowly. Walkers turn their shoulders against
+their legs and glance to the side. It is a bend of space in the vertex shader, packed into the one number a standing person's stride does not use: no more triangles, draws or geometry, and all layers of cloth go along alike. It holds for `stand`, `talk`, `armsFolded`, `holdBag`, `phone`, `phoneUp`, `walk`, `walkHoldBag` and the four below.
+- The pose `stand` is drawn with one of several positions of the arms by person: hanging, `handsFront`, `handsBack`, `pocket` (jackets and coats), `armsFolded`, `onHip` (each can also be asked for by name). The record keeps `pose: 'stand'`; what is drawn is in `rec.shown`. Not for children, chadors, ihram, cloaks and ancient or court dress other than Sasanian; not for a point with a `variant` of its own.
+- What a scene hangs on people does not follow the bend. So points with a `load` or `fixed: true` get none of this, and a crowd with `onMove` gets only the arms; `stance: true` insists, `stance: false` switches all off. A scene with things in the hands of `stand` people and none of these three says `stance: false`.
+
 ## At work on the ground, and altering a garment
 - Poses `squatHammer`, `squatDrill`, `squatQuern`, `kneelHammer`, `kneelDrill`, `kneelQuern`: both hands meet at one point before the body, 0.1 m up, and move a little (the right hand strikes, a stick rolls between the palms, both push the upper stone to and fro), at every level but the
   farthest, never with `still`. `workPoint(BODIES[body], pose)` from `pose.js` says where the point is (the figure's own frame, scale 1), `workMove(pose, side, t, phase)` how far a hand (1 left, -1 right) is from its place at the crowd's time `t` (`phase`: the person's record), for a tool that goes along.
@@ -165,7 +172,7 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 ## Known limits (next steps)
 
 - Hair is a layer with strands drawn on it, not single hairs at the outline; few hair styles, no open women's hair but the girl's ponytail.
-- Expressions are slight (a small smile, a frown, by person); one bone structure under all faces; eyelids do not close; heads do not turn by themselves.
+- Expressions are slight (a small smile, a frown, by person); one bone structure under all faces; eyelids do not close; the eyes do not go ahead of a turning head.
 - Cloth is shaped, not simulated: folds do not change as someone walks, only swing with the legs.
 - The lap of a coat on someone who sits cross-legged is a slab without legs in it; the hand on a chador shows its fingers but the cloth is not pinched between them; hands have a boxy back and a visible step of tone at a bare wrist.
 - On far people a chador's edge round the face is a few facets.
@@ -230,3 +237,5 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
 - 2026-12-23 (fourteenth): a kilt no longer lies across spread knees as one roll, and whoever sits or squats in one has shins; outfit `gownKnee`, six poses at work with moving hands, the hook `shape` (all above). Shahr-e Sukhteh and Chogha Zanbil have such men; Shahr-e Sukhteh's own cut of the wrap is no longer needed and is gone.
 - 2026-12-24 (fifteenth): prayer (above). `sujud` anew: the crown used to face the ground with the forehead 2 to 8 cm up, the toes went 10 to 14 cm into the floor and the knees 1 to 5; now forehead, palms, knees and toes are on it, the seat is round, a long robe shows the shins, a prostrate chador
   covers head and heels at every level (beyond 60 m too). New, off by default: options `tablets` and `feet`. All other poses are the same to the point (23,048 geometries compared). The tall Sasanian and Achaemenid hats are not cut for prostration.
+- 2026-12-25 (sixteenth): no longer dolls: `stance.js` (above), on by default. Hems of shirts, T-shirts and jackets lie lower (no dark gap over the trousers), hanging hands are closed and turned as at rest and keep clear of skirts, a jacket's collar lies on the shoulders, shirt collars are lower, softer shoulders, deeper folds.
+  Scored blind beside the version before by two judges over twelve views (2, 5 and 15 m, day and night, today and Sasanian): realism 4.67 -> 5.15, accuracy 4.90 -> 5.48, better or equal in all (SCORES.csv). GPU time the same (bench and six scenes, within the noise of a busy machine). Worst now: ball-shaped shoulders with a step at the sleeve, one face, hands that touch cloth, Sasanian hair as a block, seated laps.

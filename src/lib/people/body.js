@@ -83,7 +83,7 @@ export function armProf(b, s, th, ease = 0) {
   let w, fr, bk;
   if (s < l1) {
     const f = Math.max(0, s / l1), del = Math.exp(-(((f - 0.1) / 0.22) ** 2));
-    w = 0.044 - 0.009 * f + 0.012 * del; fr = 0.043 - 0.008 * f + 0.006 * del + 0.005 * Math.exp(-(((f - 0.55) / 0.2) ** 2)); bk = 0.046 - 0.01 * f + 0.008 * del;
+    w = 0.044 - 0.009 * f + 0.008 * del; fr = 0.043 - 0.008 * f + 0.006 * del + 0.005 * Math.exp(-(((f - 0.55) / 0.2) ** 2)); bk = 0.046 - 0.01 * f + 0.004 * del;
   } else {
     const g = Math.min(1.1, (s - l1) / b.fore);
     w = 0.036 - 0.007 * g ** 1.2 + 0.006 * Math.exp(-(((g - 0.22) / 0.2) ** 2)); fr = 0.034 - 0.011 * g; bk = 0.036 - 0.012 * g;

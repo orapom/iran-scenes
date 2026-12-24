@@ -4,8 +4,9 @@
 // own coordinates; walking swings legs, arms and cloth in the vertex shader.
 // Per instance: iC0 = (skin, hair, top, bottom), iC1 = (shoe, acc, acc2, top roughness): sRGB packed as r*65536+g*256+b;
 // (the last also carries the prints, whole numbers to 15, and how far under a roof someone is, in sixteens: option indoors);
-// iP0 = (walk phase, phase rate rad/s, stride amplitude rad, hip height m); iP1 = (beard 0..1, hair 0..1, female, eye tone).
+// iP0 = (walk phase, phase rate rad/s, stride amplitude rad (+ 1: shoulders and head turn too; below 0: how someone stands, stance.js), hip height m); iP1 = (beard 0..1, hair 0..1, female, eye tone).
 import { GAIT_GLSL } from './gait.js';
+import { STANCE_GLSL } from './stance.js';
 import { MeshPhysicalMaterial, MeshStandardMaterial, DoubleSide, Color, ShaderChunk, Vector2 } from 'three';
 
 const VERT_HEAD = /* glsl */`
@@ -49,8 +50,7 @@ vec3 pMood(vec3 f, vec4 p) {
   return o + vec3(sx * c * 0.0024 * max(s, 0.0), c * 0.0036 * s + w * 0.0016 * b * (0.6 + 0.4 * smoothstep(0.045, 0.01, ax)), -c * 0.0016 * max(s, 0.0));
 }
 vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }
-${GAIT_GLSL}
-`;
+${GAIT_GLSL}${STANCE_GLSL}`;
 const VERT_NORMAL = /* glsl */`
 #ifdef USE_BATCHING
 {
@@ -61,9 +61,10 @@ const VERT_NORMAL = /* glsl */`
 }
 #endif
 float pPh = iP0.x + uTime * iP0.y;
-pSwing(aSwing, position.z, pPh, iP0.z, iP0.w);
+pStance(iP0, iP1, position.y, uTime);
+pSwing(aSwing, position.z, pPh, pA, iP0.w); pArms(aSwing, iP0.x);
 //#gesture
-vec3 objectNormal = fwdRotN(vec3(normal), pA1 + pA2 + pA3);
+vec3 objectNormal = fwdRotN(vec3(normal), pA1 + pA2 + pA3); if (pLive > 0.5) objectNormal = pTurn(objectNormal);
 #ifdef USE_TANGENT
   vec3 objectTangent = vec3(tangent.xyz);
 #endif
@@ -74,7 +75,8 @@ vec3 transformed = vec3(position);
 if (aSlot.x > 10.5) { transformed += normalize(mix(normal, vec3(0.0, 0.0, 1.0), step(0.03, aFeat.z) * exp(-pow(aFeat.x / 0.015, 2.0) - pow((aFeat.y + 0.02) / 0.03, 2.0)))) * pFace(aFeat, iP1);   // (the nose grows forward, its sides do not close in)
   if (dot(aFeat, aFeat) > 1e-6) { vec3 m = pMood(aFeat, iP1); transformed += m; } }
 transformed = pMove(transformed, aSwing, iP0.w);
-if (iP0.z > 0.0) transformed.y += pBobAt(pPh, iP0.z, iP0.w);
+transformed = pStand(transformed, iP0.w);
+if (pA > 0.0) transformed.y += pBobAt(pPh, pA, iP0.w);
 if (aSwing.y > 7.7 && aSwing.y < 8.3) { float q = aSwing.x * sin(iP0.x + uTime * aSwing.w); if (aSwing.z > 0.5) transformed.y += q; else transformed.z += q; }   // hands at work
 vObj = position; vFeat = aFeat; vP1 = iP1;
 {
@@ -293,7 +295,7 @@ const FRAG_COLOR = /* glsl */`
   else if (slot > 1.5 && slot < 6.5) alb *= 0.94 + 0.06 * hsh(floor(vObj.xy * 420.0 + vObj.z * 97.0));   // the weave
   if (slot > 1.5 && slot < 8.6) {
     float code = floor((vFeat.y + 8.0) / 20.0), sv = vFeat.y - 20.0 * code, part = sv < 1.35 ? 0.0 : sv < 4.0 ? 1.0 : sv < 7.5 ? 2.0 : 3.0; bool has = dot(vFeat, vFeat) > 1e-6;
-    gAmp = part > 2.5 ? 1.0 : part < 0.5 ? 0.36 : 0.32;
+    gAmp = part > 2.5 ? 1.0 : part < 0.5 ? 0.60 : part < 1.5 ? 0.38 : 0.46 * mix(0.3, 1.0, smoothstep(0.015, 0.07, abs(sv - 5.135)));   // (calm where sleeve and shoulder meet)
     if (part > 2.5) gAmp *= mix(0.3, 1.0, smoothstep(-0.02, 0.16, sv - 9.0)) * mix(0.35, 1.0, smoothstep(0.085, 0.11, vFeat.z));
     float al = part < 0.5 ? sv : part < 1.5 ? sv - 2.0 : part < 2.5 ? sv - 5.0 : sv - 9.0; vec2 q = part > 2.5 ? vec2(vFeat.x * vFeat.z, al) : vec2(atan(vFeat.x, vFeat.z) * (part < 0.5 ? 0.14 : part < 1.5 ? 0.075 : 0.055), al);
     if (has && vInk.w > 0.5 && (slot < 2.5 || (slot > 4.5 && slot < 5.5))) alb = pattern(alb, vInk.xyz, slot < 2.5 ? mod(vInk.w, 4.0) : floor(vInk.w / 4.0), q);
@@ -348,7 +350,7 @@ export function peopleMaterial(far = false, shared = null, { folds = false, roof
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32 * mix(0.3, 1.0, gKeep)) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
     if (roof) sh.fragmentShader = roofed(sh.fragmentShader).replace('uniform vec3 uFill;', 'uniform vec3 uFill; varying vec2 vRoof;\nvec3 inHall(vec3 c) { return mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(1.05, 1.0, 0.92), clamp((1.0 - vRoof.y) * 4.0, 0.0, 1.0)); }   // (light that came in off walls and floor, no longer the blue of the sky)\n');
   };
-  m.customProgramCacheKey = () => ((far ? 'people-far-v12' : 'people-v12') + (folds ? 'f' : '') + (roof ? 'r' : ''));
+  m.customProgramCacheKey = () => ((far ? 'people-far-v13' : 'people-v13') + (folds ? 'f' : '') + (roof ? 'r' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }

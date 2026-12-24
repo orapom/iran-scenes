@@ -226,11 +226,12 @@ export function wrapLap(F, { slot, hemSlot, ease, legRings, torRings, sec }) {
 // a shirt's collar: a stand round the neck, folded over, its two points in front; `big`: a jacket's or coat's, lying lower and running into the lapels
 export function collar(F, { slot, big = false, inner = false }) {   // inner: under a jacket
   const { g, b, sk, headSwY, field, Q } = F, nr = b.neckR, J = Q.close ? 48 : 24, k = b.H / 1.75, a0 = big ? 0.62 : 0.2;
-  const prof = big ? [[0.012, -0.004], [0.014, 0.022], [0.019, 0.025], [0.03, 0.006], [0.044, -0.022]] : inner ? [[0.004, -0.008], [0.002, 0.024], [0.004, 0.029], [0.007, 0.02], [0.01, 0.006]] : [[0.007, -0.008], [0.004, 0.026], [0.0065, 0.031], [0.0125, 0.024], [0.024, -0.008]];
+  const prof = big ? [[0.010, -0.008], [0.011, 0.014], [0.015, 0.018], [0.023, 0.004], [0.031, -0.018]] : inner ? [[0.004, -0.008], [0.002, 0.024], [0.004, 0.029], [0.007, 0.02], [0.01, 0.006]] : [[0.007, -0.010], [0.003, 0.018], [0.0055, 0.023], [0.0115, 0.015], [0.022, -0.016]];
   const at = (i, j) => {
     const th = a0 + (TAU - 2 * a0) * (j / J), c = Math.cos(th), e0 = Math.min(th, TAU - th) - a0, front = big ? 0 : Math.exp(-((e0 / 0.42) ** 2)), [o0, y0] = prof[i], x = i / 4, w = big ? sm(-0.05, 0.5, e0) : 1, o = lerp(prof[0][0], o0, w), y = lerp(prof[0][1], y0, w);
     const r = ell(nr[0], nr[1], nr[2])(th) + (o + (i > 2 ? 0.010 * front * (i - 2) : 0)) * k, p = V(Math.sin(th) * r, (y + 0.006 - (big ? 0.012 : 0.012) * Math.max(0, c) * (i > 0 ? 1 : 0.6) - (i > 2 ? 0.013 * front * (i - 2) : 0)) * k, Math.cos(th) * r + 0.006 * front * x).applyQuaternion(sk.qN).add(sk.neckBase);
-    if (i > 2 && field && !inner) field.clear(p, big ? 0.006 : 0.004);
+    if (i > 2 && field && big) { field.snap(p, 1, 2); p.addScaledVector(field.normal(p), i === 3 ? 0.007 : 0.004); }   // a jacket's collar lies on its shoulders
+    else if (i > 2 && field && !inner) field.clear(p, 0.004);
     return { p, uv: [th - Math.PI, x * 0.05, 0.08], ao: i < 2 ? 0.75 : i === 2 ? 0.95 : 1 };
   };
   sheet(g, 5, J, at, { slot, sw: () => [0, 0, 0, 0], hem: 0.003 });

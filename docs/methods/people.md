@@ -12,6 +12,8 @@ a court from 1.42 to about 1.0 million triangles (gain in time not confirmed; th
 first, then variety. Poses at hand: `perGuard`, `squatDrill`, `kneelQuern`; prayer with `tablets: true` (Shia places only, never Mecca or Medina),
 `feet: 'socks'`, rows 0.8 m apart toward the qibla.
 
+**3a. Posture before detail.** What read as dolls at 5 to 15 m was one upright posture for all, not faces or cloth. Bending each person in the vertex shader (weight on one leg, turned head, straight knees: `stance.js`) and five positions of the arms brought realism 4.67 to 5.15 and accuracy 4.90 to 5.48 blind (two judges, 12 views, 25 Dec 2026) at no cost; look at figures in profile: bent knees and a trunk that leans back show only there. Compare GPU times with `&still=1`, else two pages show two moments.
+
 **4. Paths planned, then walked by program:** lines down the middle of paved ways; `tools/check-crowd.mjs` (Al-Baqi 38 of 63 wrong to 0 in 65 minutes; Imam Reza 352 of 941 to 8). Walkers of an `area`
 avoid solids by themselves, `points` are the scene's care.
 
@@ -33,6 +35,6 @@ library has `head: 'low'` and blankets now, the scene has not taken them yet. Ea
 - **The prostrate figure posed by hand:** crown on the floor. It is solved now.
 
 ## Open: not good enough yet
-- Near people: face 4.8, hands about 4, clothes 5, children 4, crowd 5.5 in realism. One bone structure under all faces; nobody has tried a Blender head.
+- Near people: 4.5 to 5 at 2 m, crowds 5 to 5.5, 6 from 15 m in realism; worst: shoulders like balls with a step at the sleeve, hands on cloth, seated laps. One bone structure under all faces; nobody has tried a Blender head.
 - Loads and birds (many treasury ones "skittles"), animals with tube legs.
 - Standing in people's shadow: library `sunShadow` is used by one scene; Medina casts plain hidden figures into a map drawn only when the sun moves (`src/scenes/medina/cast.js`).

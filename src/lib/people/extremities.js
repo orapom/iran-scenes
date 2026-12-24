@@ -45,10 +45,10 @@ export function hand(g, b, sk, s, Q, sw) {
     for (let f = 0; f < 4; f++) {
       const off = (1.5 - f) * hw * (h.grip ? 0.45 : 0.47), L = lens[f] * sc, cu = h.pinch ? [1.05, 1.0, 0.6, 0.45][f] : hc * (0.82 + f * 0.1);
       const p = w0.clone().addScaledVector(d, pl * at0[f] - 0.03 * sc).addScaledVector(out, off).addScaledVector(n, -0.0022 * sc + 0.002 * hc);
-      finger(p, d.clone().addScaledVector(out, (1.5 - f) * (h.grip ? -0.09 : 0.05)).normalize(), h.fist ? [0.3, 1.45, 1.1] : h.grip ? [0.3 + 0.05 * f, 1.0, 0.9] : [cu * 0.5, cu * 0.72, cu * 0.5], L + 0.03 * sc, rad[f] * (h.grip ? 1.2 : 1.12) * sc, n, [0.56, 0.25, 0.19]);
+      finger(p, d.clone().addScaledVector(out, (1.5 - f) * (h.grip ? -0.09 : h.relax ? -0.012 : 0.05)).normalize(), h.fist ? [0.3, 1.45, 1.1] : h.grip ? [0.3 + 0.05 * f, 1.0, 0.9] : [cu * 0.5, cu * 0.72, cu * 0.5], L + 0.03 * sc, rad[f] * (h.grip ? 1.2 : 1.12) * sc, n, [0.56, 0.25, 0.19]);
     }
     // the thumb, from the wrist's side round toward the palm
-    const tp = w0.clone().addScaledVector(d, pl * 0.14).addScaledVector(out, hw * 0.36).addScaledVector(n, th * 0.3), td = d.clone().multiplyScalar(0.85).addScaledVector(out, 0.44 - 0.1 * hc).addScaledVector(n, 0.22 + hc * 0.3 + (h.pinch ? 0.25 : 0)).normalize();
+    const tp = w0.clone().addScaledVector(d, pl * 0.14).addScaledVector(out, hw * 0.36).addScaledVector(n, th * 0.3), td = d.clone().multiplyScalar(0.85).addScaledVector(out, h.relax ? 0.2 : 0.44 - 0.1 * hc).addScaledVector(n, 0.22 + hc * 0.3 + (h.pinch ? 0.25 : 0)).normalize();
     finger(tp, td, [0, 0.12 + 0.22 * hc, 0.1 + 0.25 * hc], 0.098 * sc, 0.0122 * sc, n.clone().multiplyScalar(0.55).addScaledVector(out, -0.7).normalize(), [0.46, 0.3, 0.24]);
     return;
   }
