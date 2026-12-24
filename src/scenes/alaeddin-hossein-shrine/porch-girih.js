@@ -15,16 +15,16 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 0.75, d: 0, h: 0.56 },
   sources: ['reference photos dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-girih-vault (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-porch-pass-16'], budget: { tris: 0, textures: 7 },
 };
-const T = Math.PI * 2, H3 = Math.sqrt(3) / 2, C = { navy: '#241d66', turq: '#3f8fb4', aqua: '#55b0c4', wine: '#a82f45', red: '#bb3a44', green: '#467f38', yellow: '#d5aa2e', white: '#e8e8ea', black: '#1c1a24', grey: '#86a398' };
-const poly = (g, P, col) => { g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); g.fillStyle = col; g.fill(); };
-const star = (g, x, y, r, q, n, col, a = 0) => poly(g, Array.from({ length: n * 2 }, (_, i) => { const t = a + i / n * Math.PI, z = i % 2 ? r * q : r; return [x + Math.sin(t) * z, y - Math.cos(t) * z]; }), col);
+export const T = Math.PI * 2, H3 = Math.sqrt(3) / 2, C = { navy: '#241d66', turq: '#3f8fb4', aqua: '#55b0c4', wine: '#a82f45', red: '#bb3a44', green: '#467f38', yellow: '#d5aa2e', white: '#e8e8ea', black: '#1c1a24', grey: '#86a398' };
+export const poly = (g, P, col) => { g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.closePath(); g.fillStyle = col; g.fill(); };
+export const star = (g, x, y, r, q, n, col, a = 0) => poly(g, Array.from({ length: n * 2 }, (_, i) => { const t = a + i / n * Math.PI, z = i % 2 ? r * q : r; return [x + Math.sin(t) * z, y - Math.cos(t) * z]; }), col);
 // a rosette of radius R: n rounded petals, their tips toward the middle, so that a white star runs out between them; the star's heart
 export function rosette(g, x, y, R, n, petal, points, heart, eye, a0 = 0) {
   star(g, x, y, R, 0.96, n, points, a0); const e = Math.PI / n;
   for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) / n * T, at = (r, d) => [x + Math.sin(a + d) * r, y - Math.cos(a + d) * r]; poly(g, [at(R * 0.43, 0), at(R * 0.62, e * 0.74), at(R * 0.82, e * 0.93), at(R * 0.95, e * 0.74), at(R * 0.99, 0), at(R * 0.95, -e * 0.74), at(R * 0.82, -e * 0.93), at(R * 0.62, -e * 0.74)], petal); }
   star(g, x, y, R * 0.37, 0.84, n, heart, a0); if (eye) star(g, x, y, R * 0.17, 0.8, Math.max(6, n / 2), eye, a0);
 }
-const bead = (g, x, y, r, a, col, e = 1.15, rim = false) => { g.save(); g.translate(x, y); g.rotate(a); if (rim) { const q = r * 1.42; poly(g, [[-q * 0.55, -q * e], [q * 0.55, -q * e], [q, 0], [q * 0.55, q * e], [-q * 0.55, q * e], [-q, 0]], C.white); } poly(g, [[-r * 0.55, -r * e], [r * 0.55, -r * e], [r, 0], [r * 0.55, r * e], [-r * 0.55, r * e], [-r, 0]], col); g.restore(); };
+export const bead = (g, x, y, r, a, col, e = 1.15, rim = false) => { g.save(); g.translate(x, y); g.rotate(a); if (rim) { const q = r * 1.42; poly(g, [[-q * 0.55, -q * e], [q * 0.55, -q * e], [q, 0], [q * 0.55, q * e], [-q * 0.55, q * e], [-q, 0]], C.white); } poly(g, [[-r * 0.55, -r * e], [r * 0.55, -r * e], [r, 0], [r * 0.55, r * e], [-r * 0.55, r * e], [-r, 0]], col); g.restore(); };
 const kite = (g, x, y, a, l, w, col) => { g.save(); g.translate(x, y); g.rotate(a); poly(g, [[0, 0], [w, -l * 0.62], [w * 0.55, -l * 0.95], [0, -l], [-w * 0.55, -l * 0.95], [-w, -l * 0.62]], col); g.restore(); };
 
 // square net of step s: navy and turquoise rosettes by turns, four bells round every corner of the net
@@ -35,19 +35,19 @@ function square(g, x0, x1, y0, y1, s, o = {}) {
   g.restore();
 }
 // staggered rows, step a: rosettes of the given kinds, small pieces where three meet and between two
-function stagger(g, w, h, a, kinds, pick, o = {}) {
+export function stagger(g, w, h, a, kinds, pick, o = {}) {
   const ry = o.ry ?? a * H3, nx = Math.round(w / a), ny = Math.round(h / ry), R = a * (o.R ?? 0.47);
   for (let pass = 0; pass < 2; pass++) for (let j = -1; j <= ny; j++) for (let i = -1; i <= nx; i++) { const jj = ((j % ny) + ny) % ny, ii = ((i % nx) + nx) % nx, x = (i + (jj % 2 ? 0.75 : 0.25)) * a, y = (j + 0.5) * ry;
     if (!pass) { for (const s of [-1, 1]) { const X = x, Y = y + s * ry * 0.667; star(g, X, Y, a * 0.15, 0.55, 3, o.gap ?? C.yellow, s > 0 ? Math.PI : 0); star(g, X, Y, a * 0.05, 0.8, 6, o.gap2 ?? C.red); if (o.dots) for (let q = 0; q < 6; q++) { const t = (q + 0.5) / 6 * T; bead(g, X + Math.sin(t) * a * 0.105, Y - Math.cos(t) * a * 0.105, a * 0.042, t, C.navy, 1.15, true); } for (let q = 0; q < 3; q++) { const t = (q + (s > 0 ? 0 : 0.5)) / 3 * T; star(g, X + Math.sin(t) * a * 0.12, Y - Math.cos(t) * a * 0.12, a * 0.045, 0.7, 4, o.gap3 ?? C.wine, t); } } continue; }
     const K = kinds[pick(ii, jj)]; o.beads ? o.beads(g, x, y, a, K) : rosette(g, x, y, R, K[4] ?? 12, K[0], K[1], K[2], K[3]); }
 }
 // each tile a tone of its own, hair joints, an uneven glaze; then the picture as a texture in metres
-function done(c, g, w, h, seed, step = 0.2) {
+export function done(c, g, w, h, seed, step = 0.2) {
   const R = rng(seed), n = Math.max(1, Math.round(w / step)), m = Math.max(1, Math.round(h / step)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = R() - 0.5; g.fillStyle = v < 0 ? `rgba(12,14,24,${-v * 0.26})` : `rgba(255,250,236,${v * 0.13})`; g.fillRect(i * w / n, j * h / m, w / n, h / m); }
   g.fillStyle = 'rgba(30,26,30,0.3)'; for (let i = 0; i < n; i++) g.fillRect(i * w / n, 0, 0.0014, h); for (let j = 0; j < m; j++) g.fillRect(0, j * h / m, w, 0.0014);
   const W = c.width, H = c.height; g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < W * H / 160; i++) { g.fillStyle = R() < 0.55 ? 'rgba(14,14,20,0.13)' : 'rgba(255,250,240,0.09)'; g.fillRect(R() * W, R() * H, 2, 2); } const t = tex(c); t.repeat.set(1 / w, 1 / h); return t;
 }
-const sheet = (w, h, px) => { const [c, g] = canvas(Math.round(w * px), Math.round(h * px)); g.setTransform(c.width / w, 0, 0, c.height / h, 0, 0); return [c, g]; };
+export const sheet = (w, h, px) => { const [c, g] = canvas(Math.round(w * px), Math.round(h * px)); g.setTransform(c.width / w, 0, 0, c.height / h, 0, 0); return [c, g]; };
 export const SIZE = { grand: [0.75, 0.56], mixed: [0.56, 0.14 * H3 * 4], beads: [0.28, 0.4], under: [0.3, 0.3 * H3 * 2], dark: [0.45, 0.15 * H3 * 4], olive: [0.45, 0.15 * H3 * 4] };
 export function porchGirih(kind, k = 1) {
   const [w, h] = SIZE[kind], [c, g] = sheet(w, h, 1250 * k); g.fillStyle = C.white; g.fillRect(0, 0, w, h);

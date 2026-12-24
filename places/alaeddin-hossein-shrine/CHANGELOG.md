@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 23, first step: the library after its photos, the zarih's lattice, the upper galleries built anew, the seminary's curtains and vine
+- **Reviewed by:** the scores after pass 22 (`reviews/2026-12-24-scores-after-pass22.md`, points 5, 8, 9, 10); the session's own look beside ap-library, ap-manuscripts, library-014-00, bl00, bl17, dh-front-low, dh-front-low2, 2404-9 and 1474-1, day and night.
+- **Library** (`library.js`, `library-cases.js`, `library-lending.js`, `books.js`): double stacks parallel to one another with plain ends and narrow aisles; the manuscripts' table with its open book before the grille of the iron door; books in the shade of their shelves, many leaning. The lending room is measured on a news photo of 2025 and built whole: desk with green slats, school books with coloured tape on half-empty shelves, long tables, the table with the globe, cane chairs, beams, tubes on chains. A wall parts it from the booths. The sign «کتب کمک درسی» is set in the shared script library's nastaliq, not drawn after the original. The room's height is ours (3.5 m; the photo asks for more than 3.7).
+- **Rooms' light** (`room-kit.js`): polished floors mirror lamps and windows; what stands on the floor casts shade round its foot.
+- **Zarih** (`zarih-lattice.js`): the lattice is worked out from the turned outlines of its bars, twelve openings to a panel; behind it the lit inside instead of a grey sheet; the doors' enamels at their measured size. The words of the four upper and lower enamels were enlarged six times and are still not sure: ornament stands there, no letters.
+- **Upper galleries** (`galleries.js`, `gallery-girih.js`): on two photos of 5472 px they are small domed vaults on four ribbed arches, not a barrel with a second arch; built so, with seven mosaics, each surface its own. The rosettes between the bays are 0.28 m across there: the score's wish for smaller ones was not followed.
+- **Seminary:** curtains hang in folds; the vine has lobed leaves. The corner stays a blind niche: 1474-1 (May 2025) shows it walled up, the open passage of ap-seminary-1 is older.
+- **Checks:** hidden lists anew (every room 0 px but 51 in the east portico; outside up to 574 px by the west strip, as before), every room reached on foot, 85 jumps (three were late on a very busy machine and were tried again one by one: right). One test point on the observatory's step is not reached, on the live version of pass 22 neither.
+- **Frame time:** not measured: load 30 to 50 the whole time.
+
 ## 2026-12-24: pass 22, third step: the great hall by night no longer burns out
 - **Reviewed by:** the session's own look at the live page after the second step: the lamps' blooms had got into the picture the glass looks into, so piers and end wall of the great hall went white by night (point 4 of the scores).
 - **Mended:** the maker of the rooms' pictures leaves the blooms out; all three pictures taken anew; the lower walls a little darker by night. The drawing on the piers and on the end wall reads by night as by day.

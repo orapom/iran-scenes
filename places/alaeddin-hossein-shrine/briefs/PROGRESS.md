@@ -603,3 +603,11 @@ SHARED: src/lib/shrine/ could take rooms-seen.js, room-probe.js and mirror-glass
 23:19 P22 where to go on: (1) names on the tiled side's piers (2136-1); (2) people by night too dark beside the lit walls; (3) minaret balconies: hollow cells, canopy's boards (2862-1); (4) great iwan's side walls warmer (mh-04); (5) library's second row of shelves, reading room after library-014-00
 23:19 P22 cleaned: server on 8233 stopped, dist-alaeddin, this pass's pictures deleted; kept in .work: p22.sh, p22 (scripts), keep22 (before publishing: ten frames)
 P22 complete
+23:35 P23 begun: scores after pass 22 read
+23:37 P23 moved one stale file of another scene (bishapur block-building.js, deleted upstream, broke the build) to .work/stale; library: layout after ap-library begun
+23:46 P23 library: stacks, manuscripts' table and grille, lending room after library-014-00, books, floor: looked at day and night; now the zarih's lattice
+23:48 P23 zarih: lattice reckoned from the turned outlines of bl00, lit inside, enamels at their measured size: looked at day and night; now the upper galleries
+23:56 P23 upper galleries built anew after dh-front-low and -low2 at 5472 px: domed vaults on four ribbed arches, seven mosaics of their own: looked at day and night; now the seminary's curtains and vine
+00:12 ORCHESTRATOR: the owner asks after the texts: read the brief's new first section, NOW ONLY TEXTS, at once.
+00:22 ORCHESTRATOR: disk rule, also for every drawer you start: no array or frame folder over 100 MB, in .work or a scratchpad, that is not deleted in the same step (one drawer of pass 18 left 5.7 GB; its arrays are deleted now, scripts and drawings stay).
+00:25 P23 checks done (rooms 0 px as before, every room reached, jumps right); publishing the first step

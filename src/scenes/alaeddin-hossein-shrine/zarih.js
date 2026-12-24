@@ -1,5 +1,5 @@
 // The zarih (photos bl17, rf00, bl03, bl00, int2015-1, nd18), 3.5 x 2.7 m and 3 m high, in the north arm: a carved step of
-// pale onyx, a plain grey silver ledge (bl17), silver posts of beaten flowers, grilles of turned bars with balls under gilt stepped arches
+// pale onyx, a plain grey silver ledge (bl17), silver posts of beaten flowers, grilles of turned bars with balls (zarih-lattice.js) under gilt stepped arches
 // (three on the north side, two at each end, two beside the gilt doors on the south), a gilt row of poem plates (the
 // verses are not all read: plain), the swelling gilt cornice, the blue band with sura al-Insan in gilt letters, a row
 // of gilt flowers with blue ovals, four gilt vases, and the green cloth with the name of the one buried here.
@@ -11,6 +11,7 @@ import { ZARIH, FLOOR } from './inner-plan.js';
 import { Bag, box, face, moulding, quads } from './kit.js';
 import { place, rect } from './inner-kit.js';
 import { STEPS } from './zarih-sheets.js';
+import { CELL } from './zarih-lattice.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/zarih', name: { fa: 'ضریح', en: 'The zarih' },
@@ -27,7 +28,7 @@ function sideOf(M, w, n, door, red) {   // one side, x -w/2 .. w/2, its posts' f
   for (let i = 0; i <= n; i++) { const a = -w / 2 + i * (pw + post); S.add(M.zpost, face(rect(a, a + post, Y.plinth, Y.plate - 0.14), [], { u0: a, su: post, v0: Y.plinth, sv: 1.5 }).translate(0, 0, 0.012)); S.add(M.silver, box(a, a + post, Y.plinth, Y.plate - 0.14, -0.1, 0)); for (const e of [a + 0.012, a + post - 0.012]) S.add(M.silver, new CylinderGeometry(0.012, 0.012, Y.p1 - Y.plinth, 6).translate(e, (Y.p1 + Y.plinth) / 2, 0.016)); }
   for (let i = 0; i < n; i++) { const a = x(i), b = a + pw;
     if (door && i === (n - 1) / 2) { S.add(M.zdoor, face(rect(a, b, Y.p0, Y.p1), [], { u0: a, v0: Y.p0, su: pw, sv: Y.p1 - Y.p0 }).translate(0, 0, 0.004)); S.add(M.gold, new CylinderGeometry(0.018, 0.018, Y.p1 - Y.p0, 8).translate((a + b) / 2, (Y.p0 + Y.p1) / 2, 0.02)); for (const y of [Y.p0 + 0.03, Y.p1 - 0.06]) S.add(M.gold, new SphereGeometry(0.03, 8, 6).translate((a + b) / 2, y, 0.02)); S.add(M.brass, box((a + b) / 2 - 0.035, (a + b) / 2 + 0.035, Y.p1 - 0.2, Y.p1 - 0.11, 0.03, 0.055)); }
-    else { const c = 0.076; S.add(M.grille, face(rect(a, b, Y.p0, Y.p1), [], { u0: a, v0: Y.p0, su: pw / Math.round(pw / c), sv: (Y.p1 - Y.p0) / Math.round((Y.p1 - Y.p0) / c) }).translate(0, 0, -0.03)); S.add(red ? M.zred : M.zglass, face(rect(a, b, Y.p0, Y.p1), [], { u0: a, su: pw, v0: Y.p0, sv: Y.p1 - Y.p0 }).translate(0, 0, -0.075)); S.add(M.zspan, face(rect(a, b, Y.p1 - 0.62, Y.p1), [], { u0: a, v0: Y.p1 - 0.62, su: pw, sv: 0.62 }).translate(0, 0, -0.005)); { const m = (a + b) / 2, q = pw / 0.87, L = []; for (const [x0, y0, x1, y1] of STEPS) for (const s of [-1, 1]) L.push([[m + s * x0 * q, Y.p1 - 0.62 + y0, -0.005], [m + s * x0 * q, Y.p1 - 0.62 + y1 - 0.02, -0.005], [m + s * x0 * q, Y.p1 - 0.62 + y1 - 0.02, -0.03], [m + s * x0 * q, Y.p1 - 0.62 + y0, -0.03], [-s, 0, 0], [[0, 0], [0, 0.1], [0.02, 0.1], [0.02, 0]]]); S.add(M.gold, quads(L)); } }
+    else { const c = CELL; S.add(M.grille, face(rect(a, b, Y.p0, Y.p1), [], { u0: a, v0: Y.p0, su: pw / Math.round(pw / c), sv: (Y.p1 - Y.p0) / Math.round((Y.p1 - Y.p0) / c) }).translate(0, 0, -0.03)); S.add(red ? M.zred : M.zglass, face(rect(a, b, Y.p0, Y.p1), [], { u0: a, su: pw, v0: Y.p0, sv: Y.p1 - Y.p0 }).translate(0, 0, -0.095)); S.add(M.zspan, face(rect(a, b, Y.p1 - 0.62, Y.p1), [], { u0: a, v0: Y.p1 - 0.62, su: pw, sv: 0.62 }).translate(0, 0, -0.005)); { const m = (a + b) / 2, q = pw / 0.87, L = []; for (const [x0, y0, x1, y1] of STEPS) for (const s of [-1, 1]) L.push([[m + s * x0 * q, Y.p1 - 0.62 + y0, -0.005], [m + s * x0 * q, Y.p1 - 0.62 + y1 - 0.02, -0.005], [m + s * x0 * q, Y.p1 - 0.62 + y1 - 0.02, -0.03], [m + s * x0 * q, Y.p1 - 0.62 + y0, -0.03], [-s, 0, 0], [[0, 0], [0, 0.1], [0.02, 0.1], [0.02, 0]]]); S.add(M.gold, quads(L)); } }
     for (const g of [moulding(rect(a, b, Y.p0, Y.p1), 0.022, 0.02, true)]) S.add(M.silver, g); }
   S.add(M.silver, box(-w / 2, w / 2, Y.p1, Y.p1 + 0.03, -0.06, 0.02)); if (door) S.add(M.zverse, face(rect(-w / 2, w / 2, Y.p1 + 0.03, Y.plate), [], { u0: -w / 2, su: w, v0: Y.p1 + 0.03, sv: Y.plate - Y.p1 - 0.03 }).translate(0, 0, 0.012)); else { const m = Math.max(2, Math.round(w / 0.62)); S.add(M.zplate, face(rect(-w / 2, w / 2, Y.p1 + 0.03, Y.plate), [], { u0: -w / 2, su: w / m / 0.62, v0: Y.p1 + 0.03, sv: 1 }).translate(0, 0, 0.012)); }
   // the swelling cornice, beaten with leaves, and the lettered band over it

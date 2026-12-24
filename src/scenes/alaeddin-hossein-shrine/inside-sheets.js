@@ -22,12 +22,6 @@ export function kilim(k = 1) {
 export function repousse(k, base, dark, light) {
   const S = Math.round(512 * k), [c, g] = canvas(S, S), t = islimi(S / 2, { ground: dark, line: base, line2: dark, cols: [light, base, light], heart: dark, weight: 1.9, seed: 4 }); g.drawImage(t, 0, 0, S, S); g.globalAlpha = 0.5; g.globalCompositeOperation = 'screen'; g.drawImage(t, -2 * k, -2 * k, S, S); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; return tex(c);
 }
-// the grille: turned bars with balls at the crossings (bl00, bl17); one cell 7.6 cm
-export function grille(k = 1) {
-  const S = 128, [c, g] = canvas(S, S), gr = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, '#5c564a'); q.addColorStop(0.4, '#ece8dc'); q.addColorStop(1, '#6a6354'); return q; }; void k;
-  g.fillStyle = gr(S / 2 - 7, 0, S / 2 + 7, 0); g.fillRect(S / 2 - 7, 0, 14, S); g.fillStyle = gr(0, S / 2 - 7, 0, S / 2 + 7); g.fillRect(0, S / 2 - 7, S, 14); for (const d of [24, 34, 94, 104]) { g.fillStyle = gr(S / 2 - 12, 0, S / 2 + 12, 0); g.fillRect(S / 2 - 12, d - 3, 24, 6); g.fillStyle = gr(0, S / 2 - 12, 0, S / 2 + 12); g.fillRect(d - 3, S / 2 - 12, 6, 24); }   // the small turned rings
-  for (const [x, y, r] of [[S / 2, S / 2, 40], [0, S / 2, 17], [S, S / 2, 17], [S / 2, 0, 17], [S / 2, S, 17]]   /* fat turned balls that almost touch (bl17) */) { const q = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.3, '#dcdcda'); q.addColorStop(0.72, '#8d8c8a'); q.addColorStop(1, '#2f2e2f'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } const t = tex(c); return t;
-}
 // a gilt flower with its blue oval, one of the row on the zarih's edge; the names written in them are too small to read here
 export function medal(k = 1) {
   const S = Math.round(192 * k), H = Math.round(S * 1.35), [c, g] = canvas(S, H), x = S / 2, y = S * 0.52; const q = g.createRadialGradient(x - S * 0.1, y - S * 0.15, 2, x, y, S * 0.5); q.addColorStop(0, '#ffeeb0'); q.addColorStop(0.6, '#d9a23c'); q.addColorStop(1, '#8a5c18'); g.fillStyle = q;
@@ -53,10 +47,14 @@ export function rosette(k = 1) {
 }
 // carved doors of the tomb (pano2014): a net of eight-pointed stars, amber inlay on dark wood; 0.37 x 0.37 m
 export function carved(k = 1) { void k; const P = tilePainter({ W: 256, H: 256, w: 0.37, h: 0.37, seed: 74 }); girih(P, P.rect(0, 0, 0.37, 0.37), { ground: '#4a2412', line: '#c98a3e', star: '#7a3d1c', rep: 0.0925, w: 0.007 }); return P.texture(true); }
-// the glass behind the zarih's grilles, with the soft light and shapes that lie in it (bl17 pale green, bl00 red); one pane
+// what is seen through the zarih's grilles: its lit inside behind glass (bl17: pale green light, the pale frame and edge of the inner case, folded gifts lying at the foot; bl00: the north side red); one pane, 0.87 x 1.48 m
 export function caseGlass(k, red) {
-  const W = Math.round(256 * k), H = W * 2, [c, g] = canvas(W, H), R = rng(red ? 5 : 6), q = g.createLinearGradient(0, 0, 0, H), C = red ? ['#8c0f16', '#c01a22', '#b8323a', '#7c1820'] : ['#a9bdb6', '#c4d2cc', '#a3b6af', '#7d8f89']; C.forEach((v, i) => q.addColorStop(i / 3, v)); g.fillStyle = q; g.fillRect(0, 0, W, H); g.filter = `blur(${Math.round(9 * k)}px)`;
-  for (let i = 0; i < 26; i++) { g.fillStyle = red ? (R() < 0.6 ? 'rgba(70,4,10,0.35)' : 'rgba(255,150,150,0.28)') : (R() < 0.5 ? 'rgba(40,74,64,0.32)' : 'rgba(226,244,238,0.4)'); const w = W * (0.06 + R() * 0.3), h = H * (0.03 + R() * 0.2); g.fillRect(R() * W - w / 2, R() * H - h / 2, w, h); } g.filter = 'none'; return tex(c, false);
+  const W = Math.round(384 * k), H = Math.round(W * 1.7), [c, g] = canvas(W, H), R = rng(red ? 5 : 6), q = g.createLinearGradient(0, 0, 0, H), C = red ? ['#8c0f16', '#c01a22', '#b8323a', '#8c1820'] : ['#8fb3ad', '#b4d0ca', '#a4c6be', '#8db2a8']; C.forEach((v, i) => q.addColorStop(i / 3, v)); g.fillStyle = q; g.fillRect(0, 0, W, H); g.filter = `blur(${Math.round(7 * k)}px)`;
+  for (let i = 0; i < 26; i++) { g.fillStyle = red ? (R() < 0.6 ? 'rgba(70,4,10,0.35)' : 'rgba(255,150,150,0.28)') : (R() < 0.5 ? 'rgba(60,104,96,0.26)' : 'rgba(232,250,246,0.42)'); const w = W * (0.06 + R() * 0.3), h = H * (0.03 + R() * 0.2); g.fillRect(R() * W - w / 2, R() * H - h / 2, w, h); }
+  g.filter = `blur(${Math.max(1, Math.round(2 * k))}px)`; const B = (x, y, w, h, s) => { g.fillStyle = s; g.fillRect(x * W, y * H, w * W, h * H); };
+  if (red) { B(0, 0.36, 1, 0.008, 'rgba(255,120,110,0.8)'); B(0.42, 0, 0.05, 0.5, 'rgba(255,60,60,0.5)'); for (let i = 0; i < 9; i++) B(R() * 0.9, 0.2 + R() * 0.2, 0.02 + R() * 0.06, 0.02, 'rgba(255,225,220,0.55)'); }
+  else { B(0.36, 0.08, 0.045, 0.86, 'rgba(238,250,248,0.75)'); B(0.41, 0.08, 0.012, 0.86, 'rgba(50,84,78,0.4)'); B(0, 0.43, 1, 0.012, 'rgba(226,255,248,0.85)'); B(0, 0.445, 1, 0.006, 'rgba(40,96,84,0.5)'); B(0, 0.9, 1, 0.1, 'rgba(70,108,96,0.35)'); for (let i = 0; i < 70; i++) { g.save(); g.translate(R() * W, H * (0.9 + R() * 0.1)); g.rotate(R() * 3); g.fillStyle = ['rgba(206,214,190,0.8)', 'rgba(150,176,150,0.8)', 'rgba(188,160,140,0.7)', 'rgba(120,150,150,0.8)'][i % 4]; g.fillRect(-W * 0.04, -W * 0.018, W * 0.08, W * 0.036); g.restore(); } }
+  g.filter = 'none'; return tex(c, false);
 }
 export function wood(col) { const S = 256, [c, g] = canvas(S, S), R = rng(81); g.fillStyle = col; g.fillRect(0, 0, S, S); for (let i = 0; i < 130; i++) { const x = R() * S, w = 0.6 + R() * 2.4; g.strokeStyle = R() < 0.5 ? 'rgba(50,24,8,0.14)' : 'rgba(255,222,170,0.10)'; g.lineWidth = w; for (const o of [-S, 0, S]) { g.beginPath(); g.moveTo(x + o, 0); g.bezierCurveTo(x + o + 5 * R(), S * 0.3, x + o - 5 * R(), S * 0.7, x + o, S); g.stroke(); } } return tex(c); }
 // a standing screen: a pointed panel of navy girih with pale flowers in a pale wooden frame (nd18, int2015-2); 0.62 x 1.75 m

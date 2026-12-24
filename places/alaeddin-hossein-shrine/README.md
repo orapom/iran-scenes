@@ -27,7 +27,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
 | inside the side iwans and galleries | `side-iwan.js`, `iwan-vault.js`, `tile-fields-inside.js` | v-jKi5c-126.4, c2017-4 at 8320 px, bl18; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `minaret-foot.js`, `minaret-tiles.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
-| upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
+| upper galleries, stairs | `galleries.js`, `stairs.js` | dh-front-low, dh-front-low2, c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.mjs`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
@@ -35,7 +35,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
 | tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js`, `tomb-vault.js` (the arms' vaults, bl12), `tomb-corner.js` (half-arches beside the zarih), `tomb-shade.js` (light by place) | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
-| zarih | `zarih.js`, `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
+| zarih | `zarih.js`, `zarih-lattice.js` (the grilles, bl00), `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
 | side porticos | `porticos.js`, `porticos-kit.js`, `portico-sheets.js` | low coved ceilings with a sun, wall panels, rope arches under flat-topped walls, gilt tympanum (bl14 west, ls27) |
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
@@ -57,6 +57,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | dome's base and drum | `octagon-sheet.js`, `drum-sheet.js` | c2015-minaret at 4966 px: square Kufic set tile by tile, star arches, roses and lotus |
 | iwan's vault, marble, small tiles of iwan and porch | `iwan-cells.js`, `fine-tiles.js` | mh-04, mhr-48, ts03, bl11; true tiers of folded cells down to the back arch (pass 11) |
+| library's stacks and bookcases | `library.js`, `library-cases.js`, `books.js` | ap-library, ap-manuscripts |
+| library's lending room | `library-lending.js`, `letters/library/` (its sign) | library-014-00, measured (NOTES.md, "Library, pass 23"); place D |
 | library's reading room | `library-reading.js` | film v-jabx1a3; place D |
 | small things of court and square | `court-things.js` | bl18, mhr-37, mhr-39, satellite |
 | mosque inside | `mosque-inside.js`, `mosque-in-sheets.js`, `mosque-mihrab.js`, `mosque-things.js` | ms2 (solved), eitaa-3023-1, eitaa-2543-1, dh-mosque-wall; light by place, the day behind pierced wood and coloured glass |
@@ -70,7 +72,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | star mosaics of the porch and galleries, star vaults; panels of the column by the minaret | `porch-girih.js`; `column-tiles.js` | dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-girih-vault; scale by the brick courses |
 | road signs | `street-signs.js` | v-209IE-112.5, spots by eye |
 | framed permission to enter; star tile of the porch's back wall | `written.js`, `letters/frames/`; `porch-stars.js` | dh-permission-frame |
-| upper galleries' tiles | `gallery-tiles.js` | mh-04, c2018 |
+| upper galleries' tiles | `gallery-girih.js` (each surface its own), `gallery-tiles.js` (dots) | dh-front-low, dh-front-low2 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |

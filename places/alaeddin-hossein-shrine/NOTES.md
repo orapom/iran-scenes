@@ -731,3 +731,37 @@ From the prayers photographed on 31 March 2025 (hanging-hall-mehr-006-26, -34, -
 | P22-21 | Pilasters' chains | the same single dark heads, about 5.5 cm apart | B | irantarh-2 |
 | P22-22 | Band between the storeys | ochre net with blue eight-pointed stars 0.42 m apart, white threads | B | irantarh-2 |
 
+## Library, pass 23
+Camera of library-014-00 worked out from its lines: vanishing point at 335, 430 of 1280 x 853, 914 px long, eye taken as 1.55 m. The two nearest tube lamps then hang equally high (2.74 and 2.75 m), which confirms it.
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P23-1 | Lending room | about 6 m wide; right wall 3.9 m, left wall 2.1 m from the camera; the ceiling lies higher than 3.7 m: ours is 3.5 m, because the roof of the seminary over it is 5.6 m above the court | C | library-014-00 |
+| P23-2 | Tubes on chains | 1.2 m long, 2.75 m high, one row, 2 to 2.8 m apart | C | library-014-00 |
+| P23-3 | Desk | 4.1 m long, 1.1 m high; brown boards with pale green slats 0.2 m apart, the lower row set back; glass sheet on top | C | library-014-00 |
+| P23-4 | Cases | 2.2 to 2.3 m high; bays of 1.1 m on the right wall, 0.85 m behind the desk; school books with coloured tape round the foot (orange, blue, red, yellow, black), leaning one way, many shelves half empty | C | library-014-00 |
+| P23-5 | Table with the globe | 0.9 x 2.2 m, dark glass, a border of small pictures; bent cane chairs with a hoop, five staves and two rings | C | library-014-00 |
+| P23-6 | Floor | white marble with slanting grey veins, black lozenges 0.17 m across, 0.39 m apart | B | library-014-00, ap-library |
+| P23-7 | Sign on the right wall | «کتب کمک درسی» in black nastaliq on a white board; the small labels on the cases cannot be read: blank | B | library-014-00 |
+| P23-8 | Stacks | double cases parallel to one another, ends of plain reddish board flush, narrow aisles; a door with amber panes under a coloured fan at an aisle's end | C, number and place D | ap-library |
+| P23-9 | Manuscripts | table before a grey-blue iron door with amber panes and green glass in its arch, a grille of upright bars before it; cases on both sides | C | ap-manuscripts |
+| P23-10 | Where the lending room lies | south of the stacks, its desk toward them, a wall between it and the booths of the film | D | - |
+
+## Zarih, pass 23
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P23-20 | Lattice | twelve openings to a panel (0.0725 m); level bars thick and ringed, uprights slimmer with a cone at each end and three beads, a ball at every crossing; openings about three quarters of the pitch, corners round | B | bl00 (85 px a cell), bl17 |
+| P23-21 | Behind it | a lit inside, pale green: the frame and edge of an inner glass case, folded gifts at the foot; red on the north side | B | bl17, bl00 |
+| P23-22 | Enamels of the doors | great ones 0.24 m broad (0.24 high above and below, 0.34 in the middle), small ones 0.10 m; four points and four round lobes | B | bl17 |
+| P23-23 | Words of the upper and lower enamels | upper: several lines of small nastaliq; lower: broad thuluth woven upright. Enlarged six times: single words only, nothing sure: no letters there | open | bl17 |
+
+## Upper galleries, pass 23
+Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). This replaces P11-9 and P16-8, which had one pattern for all.
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P23-30 | Shape | each bay a small domed vault on four arches with ribs of yellow brick; side arches nearly as wide as the bay is deep, with thick tiled jambs; a deep arch round the back wall | B, depths C | dh-front-low, -low2 |
+| P23-31 | Jambs between the bays | turquoise twelve-petalled rosettes 0.28 m across, white rays, navy eyes; arcs of navy buds with ochre ones; an edge of navy and yellow dashes | B | the same |
+| P23-32 | Jambs at the outer end | navy, turquoise and rust ten-rayed stars 0.155 m apart, an edge of white chevrons | B | the same |
+| P23-33 | Front arch, underside | inner bay: bands across, grey-blue with navy stars and pale frets by turns, rust lines between, about 0.47 m a pair; outer bay: close white net with navy lines and ochre eyes, zigzag edges | B | the same |
+| P23-34 | Back walls | edge of black and white squares; outer bay olive, wine and aqua rosettes 0.2 m apart; inner bay navy and white ones 0.17 m apart with flowers of aqua and rust in threes; the head of a low door in it | B | the same |
+| P23-35 | Vault | grey-blue, rings of rosettes about 0.15 m between radiating lines of white beads, a scalloped seam, greener corners with red eyes; the crown itself is on no picture | C, crown D | the same |
+

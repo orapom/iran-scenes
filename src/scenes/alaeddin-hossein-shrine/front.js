@@ -36,7 +36,7 @@ function half(M) {   // the right half, face at z = 0
   const cut = (L, y0, y1) => L.map((o) => arch(o));
   B.add(M.front, face([[0, F.top], ...right, [13.05, 0], [13.05, F.top]], [...cut(ups), ...cut(lows)], uv));
   B.add(M.brick, box(13.05, 14, 0, F.top, -T, 0));
-  for (const o of [...ups, ...lows]) { B.add(M.brick, reveal(arch(o), 0, -0.15, o.y0 > 1)); B.add(o.y0 > 1 ? M.galBand : M.soffitStar, reveal(arch(o), -0.15, -T, o.y0 > 1)); edge(B, M, o); }
+  for (const o of [...ups, ...lows]) { B.add(M.brick, reveal(arch(o), 0, -0.15, o.y0 > 1)); B.add(o.y0 > 1 ? (o === ups[0] ? M.gal_bands : M.gal_pale) : M.soffitStar, reveal(arch(o), -0.15, -T, o.y0 > 1)); edge(B, M, o); }
   // the plinth of pale marble, a hand proud of the tile, going round the jambs to the wall's back
   for (const [a, b] of [[I.hw - 0.015, F.bays[0] - 1.305], [F.bays[0] + 1.305, F.bays[1] - 1.305], [F.bays[1] + 1.305, 13.4]]) { B.add(M.pStone, box(a, Math.min(b, PORTICO.x1), 0, t, -T - 0.05, -T + 0.01)); B.add(M.plinth, box(a, b, 0, t - 0.06, -T, 0.09)); B.add(M.plinth, box(a - 0.02, b + 0.02, t - 0.06, t, -0.1, 0.12)); }
   // raised brick lines: beside every strip, over and under the panels

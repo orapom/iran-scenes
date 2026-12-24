@@ -8,6 +8,7 @@ import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
 import { GREAT_BED } from './court-things.js';
 import { READ } from './library-reading.js';
+import { LEND } from './library-lending.js';
 import { BED, EAST_COURT, KIOSK, LONG, NORTH as BACK, PARK_E, PARK_E2, PARK_S, RUIN, SHEDS, STRIP, TERRACE, YARD } from './precinct-plan.js';
 import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST, HALL_RIM } from './plan.js';
 
@@ -67,7 +68,8 @@ export const sitemap = {
     a('seminary-way', 'راهروی مدرسه (سه پله)', 'The way into the seminary (three steps)', 'hall', 'g', true, [[-34, -7.8], [-34, -5.6], [-39.5, -5.6], [-39.5, -12.32], [-41, -12.32], [-42.7, -14], [-42.9, -15.6], [-37.3, -15.6], [-37.3, -7.8]], { part: P + 'seminary', nolabel: true, goto: go(-31.5, -6.7, W, 0.03) }),
     a('seminary-cells', 'حجره‌های مدرسه', "The seminary's cells", 'room', 'g', false, box(-63, -56.9, -20, 24)),
     a('library', 'کتابخانه و نسخه‌های خطی', 'The library and its manuscripts', 'room', 'g', true, box(RANGE.x0, RANGE.x1, RANGE.lib[0], RANGE.lib[1]), { h: 5.2, part: P + 'library', goto: go(-35.6, 6.6, 0.35, 0) }),
-    a('reading-room', 'تالار مطالعه و امانت کتاب (جای آن حدسی)', 'The reading room and lending desk (its place is a guess)', 'room', 'g', true, box(READ.x0, READ.x1, READ.z0, READ.z1), { h: 5, part: P + 'library', goto: go(-36.9, 11.4, 2.4, 0) }),
+    a('lending-room', 'میز امانت کتاب (جای آن حدسی)', 'The lending room (its place is a guess)', 'room', 'g', true, box(LEND.x0, LEND.x1, LEND.z0, LEND.z1), { h: 5.4, part: P + 'library', goto: go(-38.5, 21.4, -0.3, 0) }),
+    a('reading-room', 'تالار مطالعه (جای آن حدسی)', 'The reading room (its place is a guess)', 'room', 'g', true, box(READ.x0, READ.x1, READ.z0, READ.z1), { h: 5, part: P + 'library', goto: go(-41.6, 22.2, 0.9, 0) }),
     a('museum', 'موزه', 'The museum', 'room', 'g', true, box(RANGE.x0, RANGE.x1, RANGE.mus[0], RANGE.mus[1]), { h: 5, part: P + 'library', goto: go(-36.4, -1.25, 0.12, 0) }),
     a('library-stair', 'پلهٔ کتابخانه', 'The stair to the library', 'stair', 'g', true, box(-34, -34 + RANGE.out, RANGE.land[1], RANGE.step[0]), { part: P + 'seminary', nolabel: true, goto: go(-31.4, 13.5, 0.4, 0.1) }),
     ...[[1, 'e', 'پلهٔ شرقی غرفه‌ها و بام', 'The east stair, to the galleries and the roof'], [-1, 'w', 'پلهٔ غربی غرفه‌ها', 'The west stair, to the galleries']].flatMap(([k, id, fa, en]) => ['g', 'u'].map((f) => a('stair-' + id + (f === 'u' ? '-u' : ''), fa, en, 'stair', f, true, box(Math.min(k * STAIR.x0, k * STAIR.x1), Math.max(k * STAIR.x0, k * STAIR.x1), STAIR.z0, STAIR.z1), { part: P + 'stairs', nolabel: true, goto: f === 'g' ? go(k * 4.5, 7.12, k > 0 ? E : W, 0.12) : { pos: [k * 4.6, 6.2, 7.0], yaw: k > 0 ? E : W, pitch: 0, level: 'u' } }))),
