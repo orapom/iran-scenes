@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 23, second step: the tulip lamps of the halls of piers burn; frame times; the pass closed
+- **Reviewed by:** the scores after pass 22 (point 7: "chandeliers in the pier halls are unlit"); the session's own look beside dh-pierhall-6, day and night.
+- **Tulip lamps** (`pier-things.js`): tall white glasses lit from within, only their rims rose; a grey dish below (was black); a wider bloom round them.
+- **Frame time,** in turn with pass 22 on a busy machine (load 10 to 24), the chip's least of three: tomb chamber 6.7 against 6.6, library 6.5 against 6.2, seminary 9.6 against 9.1. Opening view 5.7 by day, 6.2 by night. Seminary, court and library stay over 6 ms, and so does the whole frame everywhere.
+- **Left open from the ten points:** the museum's old camera spot (1) looks at a wall since the building was moved in pass 20: the spots are not the builder's to change. The north hall (2): no picture that is sure. West face and long walls (3, 4): the words are legible on no picture. Mirror work (6): not touched, new method of pass 22. Of point 7, "day and night alike" stays: lamps burn in these halls by day on every picture.
+- **Also open:** words of four enamels on the zarih's doors; crown of the galleries' vaults; ceiling of the lending room lower than on its photo; small lamps of the side aisles without bloom.
+
 ## 2026-12-25: pass 23, first step: the library after its photos, the zarih's lattice, the upper galleries built anew, the seminary's curtains and vine
 - **Reviewed by:** the scores after pass 22 (`reviews/2026-12-24-scores-after-pass22.md`, points 5, 8, 9, 10); the session's own look beside ap-library, ap-manuscripts, library-014-00, bl00, bl17, dh-front-low, dh-front-low2, 2404-9 and 1474-1, day and night.
 - **Library** (`library.js`, `library-cases.js`, `library-lending.js`, `books.js`): double stacks parallel to one another with plain ends and narrow aisles; the manuscripts' table with its open book before the grille of the iron door; books in the shade of their shelves, many leaning. The lending room is measured on a news photo of 2025 and built whole: desk with green slats, school books with coloured tape on half-empty shelves, long tables, the table with the globe, cane chairs, beams, tubes on chains. A wall parts it from the booths. The sign «کتب کمک درسی» is set in the shared script library's nastaliq, not drawn after the original. The room's height is ours (3.5 m; the photo asks for more than 3.7).
@@ -10,7 +17,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Upper galleries** (`galleries.js`, `gallery-girih.js`): on two photos of 5472 px they are small domed vaults on four ribbed arches, not a barrel with a second arch; built so, with seven mosaics, each surface its own. The rosettes between the bays are 0.28 m across there: the score's wish for smaller ones was not followed.
 - **Seminary:** curtains hang in folds; the vine has lobed leaves. The corner stays a blind niche: 1474-1 (May 2025) shows it walled up, the open passage of ap-seminary-1 is older.
 - **Checks:** hidden lists anew (every room 0 px but 51 in the east portico; outside up to 574 px by the west strip, as before), every room reached on foot, 85 jumps (three were late on a very busy machine and were tried again one by one: right). One test point on the observatory's step is not reached, on the live version of pass 22 neither.
-- **Frame time:** not measured: load 30 to 50 the whole time.
+- **Frame time:** see the second step.
 
 ## 2026-12-24: pass 22, third step: the great hall by night no longer burns out
 - **Reviewed by:** the session's own look at the live page after the second step: the lamps' blooms had got into the picture the glass looks into, so piers and end wall of the great hall went white by night (point 4 of the scores).
