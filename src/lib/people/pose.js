@@ -4,6 +4,7 @@
 // the ground is y = 0 under them (for `sitLedge`, y = 0 is the top of the ledge they sit on).
 import { Vector3, Quaternion, Euler } from 'three';
 import { sm } from './mesh.js';
+import { brow } from './head.js';
 import { addPoses } from './pose-more.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
@@ -72,14 +73,18 @@ export const POSES = {
       return { legs, arms: (sk2) => ({ 1: onKnee(b, sk2, 1), [-1]: onKnee(b, sk2, -1) }) };
     },
   },
-  sujud: {   // prostration: forehead, palms, knees and toes on the ground
-    seated: true,
-    torso: (b) => ({ y: b.thigh * 1.0 + 0.06, off: [0, 0, 0.02], pelvis: [1.62, 0, 0], spine: [0.42, 0.2], neck: 0.05, head: [0.55, 0, 0] }),
+  sujud: {   // prostration: forehead, palms, knees and toes on the ground (prostrate, below, finds the bend that brings them there)
+    seated: true, floor: true,
+    torso: (b) => prostrate(b),
     limbs: (b, sk) => {
-      const legs = {};
-      for (const s of [1, -1]) legs[s] = { ankle: V(s * b.hipHalf * 0.9, b.ankleH * 1.2, -b.shin * 0.78), pole: V(0, -1, 0.6), dir: nrm(0, -1, 0.45), up: nrm(0, 0.45, 1) };
-      const arms = {};
-      for (const s of [1, -1]) arms[s] = { wrist: V(s * (b.shoulder + 0.03), 0.025, sk.neckBase.z + 0.06), pole: V(s, 0.8, -0.3), dir: V(0, 0, 1), n: V(0, -1, 0), curl: 0.12 };
+      const legs = {}, arms = {}, dir = nrm(0, -1, -0.16), up = nrm(0, -0.16, 1), bend = 1.22, foot = { dir, up, bend };
+      const h = -Math.min(...[0, 0.5, 1].map((x) => soleAt(b, foot, b.foot.len * (0.76 + 0.24 * x)).p.y)) + 0.004;   // the ankle: as high as the foot on its toes lifts it
+      for (const s of [1, -1]) {
+        const K = V(sk.hip[s].x, KNEE(b), sk.hip[s].z + b.thigh * Math.sin(LEAN)), y = h - K.y;   // the knee under the hip and a little before it
+        legs[s] = { ankle: V(s * b.hipHalf * 0.96, h, K.z - Math.sqrt(b.shin * b.shin - y * y)), pole: V(0, -0.3, 1), dir, up, bend };
+        const k = b.hand.len / 0.19;   // the palms flat on the ground beside the face
+        arms[s] = { wrist: V(s * (b.shoulder + 0.075 * k), b.hand.th * 0.5 + 0.0055 * k, BOW * b.H / 1.75 - 0.105 * k - (b.age === 'child' ? 0.01 : 0)), pole: V(s * 0.42, 1.2, -0.9), dir: nrm(-s * 0.16, 0, 1), n: V(0, -1, 0), curl: 0 };
+      }
       return { legs, arms };
     },
   },
@@ -125,6 +130,29 @@ export const POSES = {
     limbs: (b, sk) => ({ legs: standLegs(b, sk), arms: { 1: hangArm(b, sk, 1), [-1]: { wrist: V(-0.13, 0.77, 0.07), pole: V(-1, -0.3, -0.5), dir: nrm(-0.3, 1, 0.1), n: V(-1, 0, 0), curl: 0.75, still: true } } }),
   },
 };
+// ---------------------------------------------------------------- forehead to the ground
+// where the forehead comes down before the person's own point, on a man of 1.75 m; how high it rests: on the top of a clay tablet
+export const BOW = 0.53, REST = 0.02;
+const FACE = 1.87, LEAN = 0.14, KNEE = (b) => 0.05 * b.legR + 0.009;   // the head's turn from upright (the brow lowest, the nose just clear); the thigh's lean; the knee's middle above the ground
+const BENT = new WeakMap();
+function prostrate(b) {
+  if (BENT.has(b)) return BENT.get(b);
+  const p = 1.72, pel = [p, 0, 0], hipY = KNEE(b) + b.thigh * Math.cos(LEAN), y = hipY + b.pelvisUp * Math.cos(p) + 0.012 * Math.sin(p), B = brow(b);
+  const tor = (x) => { const lower = 0.55 * x, upper = 0.45 * x, neck = -0.16, rest = p + lower + upper + b.stoop + neck + b.neckFwd * 0.2; return { y, off: [0, 0, 0], pelvis: pel, spine: [lower, upper], neck, head: [FACE - rest, 0, 0] }; };
+  const low = (T) => { const f = frames(b, T); return B.map((q) => q.clone().applyQuaternion(f.qH).add(f.head)).reduce((m, q) => (q.y < m.y ? q : m)); };
+  let lo = -0.6, hi = 1.6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (low(tor(m)).y > REST) lo = m; else hi = m; }
+  const T = tor((lo + hi) / 2); T.off = [0, 0, (b.age === 'child' ? BOW * b.H / 1.75 : BOW) - low(T).z]; BENT.set(b, T); return T;
+}
+// a clay tablet's place before someone at prayer, metres along the way they face (times the person's scale): under the forehead, or where it will come down
+export const tabletAt = (b, pose) => (pose === 'sujud' ? (b.age === 'child' ? BOW * b.H / 1.75 : BOW) : (/^(prayStand|ruku)$/.test(pose) ? 0.95 * (b.age === 'child' ? b.H / 1.75 : 1) : null));
+// the sole of a foot, from the back of the heel forward: the point `x` metres along it (from the ankle), and the foot's own directions there. `bend`: the toes turned up from the ball
+export function soleAt(b, foot, x) {
+  const { dir, up, bend = 0 } = foot, k = b.foot.len / 0.265, p = V().addScaledVector(up, -b.ankleH * 0.98).addScaledVector(dir, -0.055 * k), B = b.foot.len * 0.7, r = 0.02 * k;
+  if (!bend || x <= B) return { p: p.addScaledVector(dir, x), d: dir.clone(), u: up.clone() };
+  const L = r * bend, a = Math.min(bend, (x - B) / r), at = (q) => dir.clone().multiplyScalar(Math.cos(q)).addScaledVector(up, Math.sin(q)), nm = (q) => up.clone().multiplyScalar(Math.cos(q)).addScaledVector(dir, -Math.sin(q));
+  p.addScaledVector(dir, B).addScaledVector(up, r).addScaledVector(nm(a), -r); if (x > B + L) p.addScaledVector(at(bend), x - B - L);
+  return { p, d: at(a), u: nm(a) };
+}
 const PALM_IN = (s) => V(-s, 0, 0);
 Object.assign(POSES, {
   talk: {   // speaking: one forearm raised with the hand open, the other arm hanging, the weight on one leg
@@ -156,9 +184,7 @@ export function workPoint(b, pose) { const sk = skeleton(b, pose), k = (b.thigh 
 export function workMove(pose, s, t, phase = 0) { const W = POSES[pose].work, d = W.amp[s] * Math.sin(phase + t * W.rate); return W.up ? new Vector3(0, d, 0) : new Vector3(0, 0, d); }
 
 // ---------------------------------------------------------------- the skeleton
-export function skeleton(b, poseName, opt = {}) {
-  const P = POSES[poseName] || POSES.stand;
-  const tor = P.torso(b);
+function frames(b, tor) {   // trunk, neck and head of a body, bent as `tor` says
   const T = b.T;
   const Pc = V(0, tor.y ?? standY(b), 0); if (tor.y !== undefined && tor.y < 0.0) Pc.y = standY(b) + tor.y;
   if (tor.off) Pc.add(V(...tor.off));
@@ -190,11 +216,15 @@ export function skeleton(b, poseName, opt = {}) {
   const hd = tor.head || [0, 0, 0];
   const qH = qN.clone().multiply(qe(hd[0] - b.neckFwd * 0.8, hd[1], hd[2]));
   const head = neckTop.clone().add(V(0, b.head.hh * 0.5, 0.012).applyQuaternion(qH));
+  return { Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip };
+}
+export function skeleton(b, poseName, opt = {}) {
+  const P = POSES[poseName] || POSES.stand, { Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip } = frames(b, P.torso(b));
   const sk = { b, pose: poseName, P, Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip, knee: {}, ankle: {}, foot: {}, elbow: {}, wrist: {}, hand: {}, lap: !!opt?.lap };
   const lim = P.limbs(b, sk, opt);
   for (const s of [1, -1]) {
     const L = lim.legs[s], r = ik(hip[s], L.ankle, b.thigh, b.shin, L.pole);
-    sk.knee[s] = r.mid; sk.ankle[s] = r.end; sk.foot[s] = { dir: L.dir.clone().normalize(), up: L.up.clone().normalize() };
+    sk.knee[s] = r.mid; sk.ankle[s] = r.end; sk.foot[s] = { dir: L.dir.clone().normalize(), up: L.up.clone().normalize(), bend: L.bend || 0 };
   }
   const arms = typeof lim.arms === 'function' ? lim.arms(sk) : lim.arms;
   for (const s of [1, -1]) {
@@ -205,6 +235,6 @@ export function skeleton(b, poseName, opt = {}) {
     const n = A.n.clone().addScaledVector(dir, -A.n.dot(dir)).normalize();
     sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone, holds: !!A.holds, under: !!A.under, pinch: !!A.pinch, grip: !!A.grip, fist: !!A.fist };
   }
-  sk.seated = !!P.seated; sk.walk = !!P.walk;
+  sk.seated = !!P.seated; sk.floor = !!P.floor; sk.walk = !!P.walk;
   return sk;
 }

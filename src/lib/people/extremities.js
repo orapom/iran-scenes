@@ -1,5 +1,6 @@
 // Hands (a phone in one of them) and feet: shoes, and bare feet in sandals. figure.js puts them on a body.
 import { Vector3 } from 'three';
+import { soleAt } from './pose.js';
 import { SLOT, loft, tube, ell, sm, lerp } from './mesh.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
@@ -76,6 +77,7 @@ export function shoe(g, b, sk, s, Q, sw, slot) {
   const Wd = (a) => (a < 0.3 ? lerp(0.68, 0.8, a / 0.3) : a < 0.72 ? lerp(0.8, 1, (a - 0.3) / 0.42) : lerp(1, 0.86, (a - 0.72) / 0.28)) * W * 0.5;
   const rings = [], n = Q.fingers ? 10 : 3;
   for (let i = 0; i <= n; i++) { const a = i / n, h = H(a); rings.push({ c: heel.clone().addScaledVector(d, a * (L + 0.008 - cap0 - cap1)).addScaledVector(up, h / 2), t: d, v: up, s: a, r: ell(Wd(a), h / 2, h / 2, 2.6) }); }
+  if (sk.foot[s].bend) rings.splice(0, 99, ...Array.from({ length: Math.max(6, n) + 1 }, (_, i) => { const a = i / Math.max(6, n), o = soleAt(b, sk.foot[s], cap0 + a * (L + 0.008 - cap0 - cap1)), h = H(a); return { c: o.p.add(sk.ankle[s]).addScaledVector(o.u, h / 2), t: o.d, v: o.u, s: a, r: ell(Wd(a), h / 2, h / 2, 2.6) }; }));   // on its toes
   loft(g, rings, Q.fingers ? 14 : Q.ear ? 8 : 5, { slot: (info) => (Math.cos(info.th) < -0.72 ? SLOT.SOLE : slot), capStart: cap0, capEnd: cap1, capN: Q.lean ? 1 : 3, sw });
 }
 // a bare foot in a sandal: a flat sole, the foot low on it with its toes, one broad strap (shoes and sole in the skin's own colour

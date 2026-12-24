@@ -49,6 +49,8 @@ scene.add(crowd.group);
 | `skin` | palette's | list of sRGB skin tones |
 | `skinTone` | by list | `'as given'`: skins look as the hex says; `'softened'`: a quarter of their colour is taken out, as the library's own lists need. By default a list of your own (here or in your palette), or a `colors.skin` of one person, is taken as given, the library's lists are softened. May also stand in a palette |
 | `indoors` | off | people under a roof: the sun (and moon) does not reach them, sky light does in part and without its blue, lamps as ever. `true`; `{ sun: 0, sky: 0.75 }` (how much gets in, 0..1; a porch: `{ sun: 0.2, sky: 0.9 }`); or `(x, y, z) => 0..1` in the crowd's own coordinates (also `{ sun, sky, at }`), where some of the crowd's ground is roofed: walkers change light as they go in and out. A point may say `indoors: 0..1` for itself |
+| `tablets` | off | `true`: a clay tablet (mohr) before everyone in `prayStand`, `ruku` or `sujud`; `{ lift: 0.011 }` when it lies on a runner that thick. Only for Shia shrines and mosques, never in Mecca or Medina. A point may say `tablet: true` or `false` for itself. See "At prayer" |
+| `feet` | shoes | off with the shoes, as on carpets: `'socks'`, `'bare'`, or shares `{ socks: 0.75, bare: 0.25 }`; a point may say its own `feet` (and `colors: { sock: '#...' }`) |
 | `folds` | true | fine folds of the clothes drawn per pixel, for people near; `false` leaves them out |
 
 Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setIndoors(sun, sky), setLOD(camera), stats(), dispose() }`.
@@ -135,6 +137,14 @@ looking at some 60 photographs (shrine courtyards, bazaars, streets, portraits),
 - `OUTFITS[name].shape = (geometry, { body, outfit, pose, lod, seed }) => {}` alters what an outfit's figures are made of, once for every geometry, at every level (`lod` is `close`, `near`, `mid`, `far`, `tiny` or `dot`) and before anybody sees it: move points, or drop triangles from the
   index. Set it before the crowd is made. `geometry.userData.layers` lists [first point, garment]; call `computeVertexNormals()` after large changes.
 
+## At prayer
+- `sujud`: the forehead comes down to 20 mm, the top of a tablet, 0.53 m before the person's own point (children nearer, by their height), for every body; `prostrate` in `pose.js` finds the bend of the back that brings it there. Palms flat
+  beside the face, elbows off the ground, knees down with the hips over them, feet upright on their tucked toes, heels up. A pose with `floor: true` has its cloth pressed flat where it would go into the ground.
+- Tablet (`tablet.js`): round, buff clay, 65 × 20 mm, a rim and a shallow face without the stamped words. Under the forehead in `sujud`, 0.95 m ahead in `prayStand` and `ruku`, a few centimetres to and fro. `tabletAt(BODIES[body], pose)` from `pose.js` says where
+  (times the person's `scale`), for a runner. One draw per crowd, lit like the people (`indoors` too), left out beyond 45 m. A scene that lays its own leaves the option off.
+- Feet (`feet.js`): heel, arch, ankle bones; five toes with nails when bare, a knitted sock to mid-shin otherwise. Socks: ten colours for men, six for women, mostly black under a chador.
+- Looked at (not kept here): the noon prayer in the Grand Mosque of Nishapur, 27 September 2013 (nos. 22, 23, 38 to 46) and its box of tablets, Wikimedia Commons; the Eid prayer in the great hall of the shrine of Sayyid Ala al-Din Husayn (`dh-hall-prayer`, `places/alaeddin-hossein-shrine/SOURCES.md`).
+
 ## Achaemenid dress
 About 500 to 330 BC (`achaemenid.js`; outfits by name, or the palette `achaemenid`: courtiers and attendants, no guards):
 
@@ -218,3 +228,5 @@ Looked at: Persepolis, the Apadana's stairs and the Treasury's relief, and the g
   the skirt allows for its own corners where it has few. `tools/check-layers.mjs` now also looks for trousers through a skirt on whoever stands or walks, and moves a walker's cloth as the shader does (it left out the clearance round the knee). Other outfits are the same to the point.
 - 2026-12-23 (thirteenth): the dress and arms of the Achaemenid court (above): nine outfits, poses `lance`, `shieldLance`, `staff`, palette `achaemenid`, hands that close round a shaft. By name only; older figures are the same to the point, but for thinner legs under the tunic of the five `sas...` men at the farthest level (trousers showed through).
 - 2026-12-23 (fourteenth): a kilt no longer lies across spread knees as one roll, and whoever sits or squats in one has shins; outfit `gownKnee`, six poses at work with moving hands, the hook `shape` (all above). Shahr-e Sukhteh and Chogha Zanbil have such men; Shahr-e Sukhteh's own cut of the wrap is no longer needed and is gone.
+- 2026-12-24 (fifteenth): prayer (above). `sujud` anew: the crown used to face the ground with the forehead 2 to 8 cm up, the toes went 10 to 14 cm into the floor and the knees 1 to 5; now forehead, palms, knees and toes are on it, the seat is round, a long robe shows the shins, a prostrate chador
+  covers head and heels at every level (beyond 60 m too). New, off by default: options `tablets` and `feet`. All other poses are the same to the point (23,048 geometries compared). The tall Sasanian and Achaemenid hats are not cut for prostration.

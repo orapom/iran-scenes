@@ -11,7 +11,7 @@ import { OUTFITS } from './outfits.js';
 
 const q = new URLSearchParams(location.search);
 // &roof=1: everyone under a roof; &roof=half: those left of the middle
-const ROOF = q.get('roof') === 'half' ? (x) => (x < 0 ? 1 : 0) : q.get('roof') ? true : undefined, makePeople = (o) => libPeople({ indoors: ROOF, ...o });
+const ROOF = q.get('roof') === 'half' ? (x) => (x < 0 ? 1 : 0) : q.get('roof') ? true : undefined, makePeople = (o) => libPeople({ indoors: ROOF, ...(q.get('feet') ? { feet: q.get('feet') === 'mix' ? { socks: 0.7, bare: 0.3 } : q.get('feet') } : {}), ...(q.get('mohr') ? { tablets: true } : {}), ...o });   // &feet=socks|bare|mix  &mohr=1: clay tablets
 const view = q.get('view') || 'crowd', pal = q.get('pal') || 'shrine', N = +(q.get('n') ?? 200);
 
 function paving() {

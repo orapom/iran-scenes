@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import { SLOT, SW, loft, tube, ell, sm, lerp, bump } from './mesh.js';
 import { torsoSec, armProf, legProf } from './body.js';
+import { soleAt } from './pose.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z), TAU = Math.PI * 2;
 
@@ -196,7 +197,7 @@ export function lap(F, { slot, to, ease, legs = null, legEase = 0.03 }) {   // l
     const s = (i / n) * total, x = (s / R.L) * 40, a = R[Math.floor(x)], c = R[Math.min(40, Math.floor(x) + 1)], f = x - Math.floor(x), along = s - lead;
     const half = Math.max(0, along <= 0 ? 0 : along < b.thigh ? lerp(b.hipHalf, Math.abs(sk.knee[1].x - sk.knee[-1].x) / 2, along / b.thigh) : lerp(Math.abs(sk.knee[1].x - sk.knee[-1].x), Math.abs(sk.ankle[1].x - sk.ankle[-1].x), (along - b.thigh) / b.shin) / 2);
     const bow = sk.pose === 'ruku' ? 0.03 * sm(0.3, 0, along) * sm(-0.1, 0.05, along) : 0, rl = legProf(b, Math.max(0, along), 0) + ease + bow + 0.012, sec = torsoSec(b, Math.max(0, lerp(0.24, 0, s / Math.max(0.01, lead)))), w = sm(-0.06, 0.1, along), t = a.t.clone().lerp(c.t, f).normalize(), v = V().crossVectors(side, t).normalize();
-    rings.push({ c: a.c.clone().lerp(c.c, f), t, v, s, r: (th) => lerp(sec(th) + 0.024 + bow + 0.012 * sm(0, 1, s / lead), stadium(half, rl + 0.006, rl * (1 + 0.1 * w))(th), w) + (Q.ear ? 0.006 * Math.sin(th * 6 + s * 16 + seed) * w : 0) });
+    rings.push({ c: a.c.clone().lerp(c.c, f), t, v, s, r: (th) => (sk.floor ? -0.02 * sm(0.07, 0, s) : 0) + lerp(sec(th) + 0.024 + bow + 0.012 * sm(0, 1, s / lead), stadium(half, rl + 0.006, rl * (1 + 0.1 * w))(th), w) + (Q.ear ? 0.006 * Math.sin(th * 6 + s * 16 + seed) * w : 0) });
   }
   // clear of the legs as they really lie (splayed knees reach out past a cut round both): away from the bone that is nearest
   const bones = (legs || []).flatMap((R) => R.slice(1).map((B, i) => { const A = R[i], d = B.c.clone().sub(A.c), l = d.length() || 1e-4, wide = (o) => Math.max(o.r(0), o.r(1.57), o.r(3.14)); return { A: A.c, d: d.divideScalar(l), l, r0: wide(A), r1: wide(B) }; })), q = V(), off = legEase + (Q.ear ? Q.lean ? 0.016 : 0.01 : 0.022);
@@ -261,6 +262,7 @@ export function cloak(F, { slot, pts, bot, open = 0.16, back = 0, out = 0.012 })
 export function tent(F, { slot, pts, bot, lift = 0, front = 9 }) {
   const { g, sk, Q, seed, clothSw } = F, J = Q.tiny ? 8 : Q.lean ? (Q.ear ? 26 : 13) : Q.close ? 88 : 54, K = Q.tiny ? 4 : Q.lean ? (Q.ear ? 14 : 7) : Q.close ? 34 : 22, cell = new Map(), steep = 21;
   for (const s of [1, -1]) pts.push(sk.ankle[s].clone().addScaledVector(sk.foot[s].dir, 0.17), sk.ankle[s].clone().addScaledVector(sk.foot[s].dir, 0.08));
+  if (sk.floor) { for (const s of [1, -1]) for (const x of [0, 0.25, 0.5, 0.75]) for (const w of [-0.035, 0.035]) { const o = soleAt(F.b, sk.foot[s], x * F.b.foot.len); pts.push(o.p.add(sk.ankle[s]).add(V(w, 0.005, -0.02))); } if (Q.lean) lift += Q.tiny ? 0.045 : 0.022; }   // heels up; a tent of few corners cuts across the round of the head
   for (const p of pts) { const k = `${Math.round(p.x / 0.045)},${Math.round(p.z / 0.045)}`, o = cell.get(k); if (!o || p.y > o.y) cell.set(k, p); }
   const P = [...cell.values()], c = sk.Pc.clone().lerp(sk.neckBase, 0.55), up = (x, z) => { let y = -9; for (const p of P) { const h = p.y + 0.022 + lift - steep * ((p.x - x) ** 2 + (p.z - z) ** 2); if (h > y) y = h; } return y; };
   const rows = [], cols = []; let top = up(c.x, c.z);

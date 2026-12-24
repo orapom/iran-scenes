@@ -7,7 +7,7 @@
 import { Vector3, BufferGeometry, Float32BufferAttribute, CatmullRomCurve3 } from 'three';
 
 // colour slots; the shader picks each vertex's colour from the person's own set
-export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11, LEATHER: 6.6, WOOD: 6.8, BRONZE: 7.3 };   // (the last three: arms and staffs, one colour for all)
+export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11, SOCK: 4.3, LEATHER: 6.6, WOOD: 6.8, BRONZE: 7.3 };   // (SOCK: the shoes' colour, but knitted; the last three: arms and staffs, one colour for all)
 // walking: aSwing.y kinds
 // (WORK: a hand at work: how far it goes, kind, 1 up and down or 0 to and fro, rad/s)
 // (HEAD: 10 + how much the point goes with the head when it turns, 0..1; the library itself leaves heads still)
@@ -28,6 +28,7 @@ export class Geo {
   t(a, b, c) { this.I.push(a, b, c); }
   mark(name) { this.L.push([this.n, name]); }   // what the points from here on belong to (tools/check-layers.mjs)
   weld(a, b) { this.W.push(a, b); }   // two points at one place, shaded as one
+  floor(y, from = 0) { for (let i = from * 3 + 1; i < this.P.length; i += 3) if (this.P[i] < y) this.P[i] = y + 0.02 * Math.max(-0.05, this.P[i] - y); }   // what would go into the ground is pressed flat on it
   mirror() {   // left and right changed over (the side of a swinging limb too)
     for (let i = 0; i < this.P.length; i += 3) this.P[i] = -this.P[i];
     for (const n of this.N.values()) n.x = -n.x;

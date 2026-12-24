@@ -10,17 +10,19 @@ import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
 import { BODIES } from './body.js';
-import { POSES } from './pose.js';
+import { POSES, tabletAt } from './pose.js';
+import { FEET, SOCKS } from './feet.js';
+import { tabletGeometry, clayOf } from './tablet.js';
 import { makeAvoid } from './avoid.js';
 import { sunShadows } from './shadow.js';
 import { peopleMaterial } from './material.js';
 import { split } from './sides.js';
 
 const CACHE = new Map();
-export function geometryFor(body, outfit, pose, lod, variant = 0) {
-  const key = `${body}|${outfit}|${pose}|${lod}|${variant}`;
+export function geometryFor(body, outfit, pose, lod, variant = 0, feet = '') {   // feet: '' (shoes), 'socks' or 'bare'
+  const key = `${body}|${outfit}|${pose}|${lod}|${variant}${feet && `|${feet}`}`;
   let g = CACHE.get(key);
-  if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1 }); CACHE.set(key, g); }
+  if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1, ...(feet && { feet }) }); CACHE.set(key, g); }
   return g;
 }
 
@@ -101,6 +103,8 @@ export function makePeople(opts = {}) {
       print: c.print ? [0, 1].map((i) => { const L = c.print[i ? 'acc' : 'top'] || [0]; return L[Math.floor(hash(recs.length * 3.7 + i * 5 + o.seed) * L.length)]; }) : null, rough: /chador/i.test(of) && !/White/.test(of) ? 0.66 + 0.27 * hash(recs.length * 2.3 + o.seed * 1.9) : 0.86   /* crepe is dull, satin shines */, eye: R(),
     };
   };
+  // without shoes, as on a carpet: 'socks', 'bare', or shares ({ socks: 0.75, bare: 0.25 }); a point may say its own `feet`
+  const feetOf = (p, i) => { let f = p.feet ?? o.feet; if (f && typeof f === 'object') { const e = Object.entries(f); let t = hash(i * 4.3 + o.seed * 2.7) * e.reduce((a, [, v]) => a + v, 0); f = (e.find(([, v]) => (t -= v) <= 0) || e[0])[0]; } return f && f !== 'shoes' && FEET.has(f) ? f : ''; };
   const person = (p) => {
     const of = p.outfit || outfitFor(p.adult), body = p.body || bodyFor(of), at = p.pose || poseFor(body, p.at), pose = !p.pose && isChador(of) && ARMS_OUT.has(at) ? 'stand' : at;   // (under a chador the drapes give the arms their place)
     const b = BODIES[body], walking = /^walk/.test(pose);
@@ -110,9 +114,11 @@ export function makePeople(opts = {}) {
       x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
       walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}), ...(p.colors?.skin && !MADE.has(p.colors) && given(true) ? { skin: skinAsGiven(p.colors.skin) } : {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined, indoors: p.indoors, fixed: p.fixed ?? (!!p.load && !o.onMove),
     };
+    rec.feet = feetOf(p, recs.length); rec.tablet = p.tablet;
+    if (rec.feet === 'socks') { const L = SOCKS[b.sex], h = hash(recs.length * 6.1 + o.seed * 1.3); rec.colors.sock = p.colors?.sock ?? (/hador/.test(of) ? L[Math.floor(h * 4)] : L[Math.floor(h * L.length)]); }
     // chadors: eight ways of wearing one (four drapes and their mirror images), a little wider or narrower, leaning a little
     const n = hash(recs.length * 1.7 + o.seed * 3.3);
-    if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
+    if (isChador(of) && !/^(hold|walk)(Child|Parent)$/.test(pose)) { if (p.variant === undefined && o.variants > 1) rec.variant = rec.variant % 2 + 2 * Math.floor(n * 4); if (p.scale === undefined) { rec.wide = 0.92 + 0.13 * hash(n * 91); if (!POSES[pose]?.floor) rec.lean = [(hash(n * 57) - 0.4) * 0.05, (hash(n * 33) - 0.5) * 0.05]; } }
     MADE.add(rec.colors); recs.push(rec); return rec;
   };
 
@@ -198,10 +204,10 @@ export function makePeople(opts = {}) {
   // colours and walk in a small float texture (4 texels each). A person always has a batch instance, hidden while near.
   const meshes = new Map(), cap = new Map();
   const fine = (lod) => lod === 'near' || lod === 'close';
-  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}`;
+  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${fine(lod) || isChador(r.outfit) ? r.variant : 0}|${lod}${r.feet && `|${r.feet}`}`;
   for (const r of recs) { const k = keyOf(r, 'near'); cap.set(k, (cap.get(k) || 0) + 1); }
   const ATTRS = [['iC0', 4], ['iC1', 4], ['iP0', 4], ['iP1', 4]];
-  const geoOf = (key) => { const [body, outfit, pose, variant, lod] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant); };
+  const geoOf = (key) => { const [body, outfit, pose, variant, lod, feet] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant, feet); };
   function meshOf(r, lod) {
     const key = keyOf(r, lod);
     if (meshes.has(key)) return meshes.get(key);
@@ -240,7 +246,7 @@ export function makePeople(opts = {}) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
     const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
     r.rate = r.walking && o.move && !o.still ? strideRate(r.speed, L, A, r.scale) : 0;
-    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0) + 16 * (r.roof = roofOf(r)),
+    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(r.feet === 'socks' ? c.sock : c.shoe), pack(c.acc), pack(c.acc2), Math.min(0.99, c.rough) + (c.print ? (c.print[0] || 0) + 4 * (c.print[1] || 0) : 0) + 16 * (r.roof = roofOf(r)),
       r.phase, r.rate, A, L, c.beard, c.hairAmt, (BODIES[r.body].sex === 'f' ? 1 : 0) + ({ older: 2, child: 4 }[BODIES[r.body].age] || 0), c.eye];
   }
   function writeNear(r) {
@@ -269,7 +275,7 @@ export function makePeople(opts = {}) {
   const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
   if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
   // the few nearest are drawn in full; such a figure takes some 30 ms to make, so one new one at a time
-  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.pose}|close|${r.variant}`); let waiting = false;
+  const ready = (r) => CACHE.has(`${r.body}|${r.outfit}|${r.pose}|close|${r.variant}${r.feet && `|${r.feet}`}`); let waiting = false;
   function assignLod(first) {
     const close = []; waiting = false;
     for (const r of recs) {
@@ -288,9 +294,9 @@ export function makePeople(opts = {}) {
     for (const [, r] of close.slice(0, closeMax)) { if (!ready(r)) { if (made > 0) { waiting = true; if (r.lod === 'close') r.want = 'close'; continue; } made++; } r.want = 'close'; }
     for (const r of recs) if (r.want !== 'close' && r.lod !== r.want) setLod(r, r.want);   // first those who leave, to make room
     for (const r of recs) if (r.want === 'close') setLod(r, 'close');
-    lastCam.copy(camPos);
+    lastCam.copy(camPos); if (laid) layTablets();
   }
-  assignLod(true);
+  let laid = false; assignLod(true);
 
   // contact shadows
   let shadows = null;
@@ -307,6 +313,23 @@ export function makePeople(opts = {}) {
     s3.set(w, 1, d); shadows.setMatrixAt(i, m4.compose(v3, q4, s3)); shadows.instanceMatrix.needsUpdate = true;
   }
   recs.forEach(writeShadow);
+  // a clay tablet before everyone at prayer (option tablets: true, or { lift: how high it lies above the person's ground, on a runner }): Shia shrines and mosques only.
+  // Under the forehead of whoever is prostrate; before one who stands or bows where the forehead will come down, a little to one side or the other
+  let tablets = null; const lays = recs.map((r, i) => [r, i]).filter(([r]) => (r.tablet ?? !!o.tablets) && tabletAt(BODIES[r.body], r.pose) !== null), LIFT = o.tablets?.lift ?? 0;
+  function layTablets() {
+    if (!tablets) return; const g = tablets.geometry; let n = 0;
+    for (const [r, i] of lays) {
+      if (haveCam && !lodFixed && Math.hypot(r.x - camPos.x, r.y - camPos.y, r.z - camPos.z) > 45) continue;   // (a pixel from there)
+      const down = r.pose === 'sujud', h = hash(i * 2.9 + o.seed), h2 = hash(i * 7.7 + o.seed), z = tabletAt(BODIES[r.body], r.pose) * r.scale * (r.wide ? 0.5 + 0.5 * r.wide : 1) + (down ? 0 : (h - 0.5) * 0.07), x = down ? 0 : (h2 - 0.5) * 0.06, c = Math.cos(r.rot), s = Math.sin(r.rot);
+      q4.setFromAxisAngle(UP, h * 6.283); v3.set(r.x + x * c + z * s, r.y + LIFT, r.z - x * s + z * c); s3.setScalar(1); tablets.setMatrixAt(n, m4.compose(v3, q4, s3));
+      g.attributes.iC1.setXYZW(n, 0, 0, pack(clayOf(h2)), 0.93 + 16 * roofOf(r)); n++;
+    }
+    tablets.count = n; tablets.instanceMatrix.needsUpdate = true; g.attributes.iC1.needsUpdate = true;
+  }
+  if (lays.length) {
+    const g = tabletGeometry().clone(); for (const [name, sz] of ATTRS) g.setAttribute(name, new InstancedBufferAttribute(new Float32Array(lays.length * sz), sz));
+    tablets = new InstancedMesh(g, mat, lays.length); tablets.frustumCulled = false; tablets.name = 'prayer-tablets'; group.add(tablets); layTablets(); laid = true;
+  }
   // the long shadow the sun throws (option sunShadow): see shadow.js
   const cast = o.sunShadow ? sunShadows(recs, { ground: o.ground, low: lowPose, long: (r) => isChador(r.outfit) || /robe|thobe|gown/i.test(r.outfit), ...(o.sunShadow === true ? {} : o.sunShadow) }) : null;
   if (cast) group.add(cast.mesh);
@@ -329,7 +352,7 @@ export function makePeople(opts = {}) {
     if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25 || waiting) { haveCam = true; assignLod(); } }
     if (o.still) return;
     const known = avoid.on(t);
-    if (known && !settled) { settled = true; const was = o.onMove && recs.map((r) => [r.x, r.y, r.z]); if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); if (was && (was[i][0] !== r.x || was[i][1] !== r.y || was[i][2] !== r.z)) o.onMove(r, i, was[i]); }); } }
+    if (known && !settled) { settled = true; const was = o.onMove && recs.map((r) => [r.x, r.y, r.z]); if (avoid.settle()) { if (area) placeFollowers(); recs.forEach((r, i) => { if (r.follow) r.y = avoid.y(r, o.ground(r.x, r.z), 9); writeMatrix(r); writeShadow(r, i); cast?.write(r, i); if (was && (was[i][0] !== r.x || was[i][1] !== r.y || was[i][2] !== r.z)) o.onMove(r, i, was[i]); }); layTablets(); } }
     if (!o.move) return;
     dt = Math.min(dt, 0.1);
     let moved = false;
@@ -360,7 +383,7 @@ export function makePeople(opts = {}) {
     // where the sun stands (a direction to it, any length) and how strong its light is, 0..1: for sunShadow
     setSun(dir, strength = 1) { cast?.setSun(dir, strength); },
     setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
-    stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
+    stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows && m !== tablets && m !== cast?.mesh) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (!fine(r.lod) && r.lod !== 'none') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => fine(r.lod)).length }; },
     dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
   };
   globalThis.__crowds?.push(api);   // (only when a check script has asked for them: tools/check-crowd.mjs)

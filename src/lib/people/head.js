@@ -86,6 +86,8 @@ function morph(p, S) {
   } else if (S.f && p.z > 0) p.x *= 1 - 0.08 * Math.exp(-(((y + 0.0625) / 0.014) ** 2)) * (1 - sm(0.03, 0.05, ax));
   return p;
 }
+// the part of the brow that is laid on the ground in prayer: points up its middle, in the head's own frame and size (pose.js)
+export function brow(b) { const S = faceOf(b.sex, b.age), k = b.head.hh / 0.118; return [0.038, 0.044, 0.05, 0.056, 0.062].map((y) => morph(skinAt(y, 0, S), S).multiplyScalar(k)); }
 // the head as a mesh. put(p) → world; o: { k, S, hair, lat, lon, sw, crop: leave out what a cloth covers }
 export function buildHead(g, o) {
   const { k, S, lat, lon, put, sw } = o, n0 = g.n, rows = [];
