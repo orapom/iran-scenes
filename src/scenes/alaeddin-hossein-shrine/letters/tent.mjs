@@ -1,14 +1,19 @@
-// The words on the Fatimiyya tent's cloths (dh-tent-names, dh-mud-house; NOTES.md, "Inscriptions"): five of the round shields whose words are read surely, and the verse (33:33, end)
-// over the mud house's door, which on the cloth too is set in a printed naskh. The other shields stand without words.
-// Each shield's words stand on two lines, read from the lower (1) up (2), as on the cloth.
-export const TEXTS = {"rasul1": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "يا محمد"]], "sx": [0.7, 1.4]},
- "rasul2": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "رسول اللَّه"]], "sx": [0.7, 1.4]},
- "amir1": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "يا على بن"]], "sx": [0.7, 1.4]},
- "amir2": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "ابى طالب"]], "sx": [0.7, 1.4]},
- "zahra1": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "يا فاطمة"]], "sx": [0.7, 1.4]},
- "zahra2": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "الزهراء"]], "sx": [0.7, 1.4]},
- "mujtaba1": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "يا حسن بن"]], "sx": [0.7, 1.4]},
- "mujtaba2": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "على المجتبى"]], "sx": [0.7, 1.4]},
- "sajjad41": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "يا على بن"]], "sx": [0.7, 1.4]},
- "sajjad42": {"hand": "thuluth", "w": 0.5, "h": 0.23, "levels": 1, "bold": 88, "say": [["said", "الحسين السجاد"]], "sx": [0.7, 1.4]},
- "tathir": {"hand": "naskh", "w": 4.0, "h": 0.24, "say": [[33, 33, "إِنَّمَا يُرِيدُ اللَّهُ لِيُذْهِبَ عَنكُمُ الرِّجْسَ أَهْلَ الْبَيْتِ وَيُطَهِّرَكُمْ تَطْهِيرًا"]]}};
+// The words on the Fatimiyya tent's cloths (dh-tent-names, dh-mud-house; NOTES.md, "Inscriptions"): the verse (33:33, end)
+// over the mud house's door, which on the cloth too is set in a printed naskh. The round shields: shields.draw.
+// n1 to n15: the printed paper notes on the turquoise banner by the way in (dh-tent-3).
+export const TEXTS = {"tathir": {"hand": "naskh", "w": 4.0, "h": 0.24, "say": [[33, 33, "إِنَّمَا يُرِيدُ اللَّهُ لِيُذْهِبَ عَنكُمُ الرِّجْسَ أَهْلَ الْبَيْتِ وَيُطَهِّرَكُمْ تَطْهِيرًا"]]},
+ "n1": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "سرانجام اسلام"]]},
+ "n2": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "چه می‌شود؟"]]},
+ "n3": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "غدیر"]]},
+ "n4": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "بی نتیجه ماند؟"]]},
+ "n5": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "تلاش‌های فاطمه"]]},
+ "n6": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "مزار فاطمه"]]},
+ "n7": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "کجاست؟"]]},
+ "n8": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "مهاجرین و انصار"]]},
+ "n9": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "کجا بودند؟"]]},
+ "n10": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "به زور غلاف"]]},
+ "n11": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "و تازیانه!!"]]},
+ "n12": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "آتش"]]},
+ "n13": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "پشت در خانه‌ی وحی؟"]]},
+ "n14": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "با ولایت علی"]]},
+ "n15": {"hand": "naskh", "w": 1.0, "h": 0.2, "say": [["said", "غصب شدنی نیست"]]}};

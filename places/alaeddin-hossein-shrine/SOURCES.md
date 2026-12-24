@@ -4,6 +4,15 @@ One row per reference image, written when the image is saved (never afterwards f
 The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs <id>` downloads them again from the
 image URL column. Elevation data, plans and published reconstructions are listed under "Other sources".
 
+## Official sources
+| Source | Link | State |
+|---|---|---|
+| The shrine's own website (its keepers): 2,350 of its 2,363 pictures were looked at in December 2026; the pictures used here are the rows whose page is on it | https://alaeddinhosein.ir/ | open, read |
+| The city's own visitors' guide, page on the shrine: dado of 1345, dome rebuilt on steel after 1330, sura 76 round the drum inside, a poem round the zarih's room, the gold door's enamel | https://web.archive.org/web/20260218191957/https://shirazlive.ir/ | the site itself refuses programs; read in the web archive (copies of 26 Nov 2020 and 18 Feb 2026) |
+| National register of heritage, no. 307 (1937) | - | the number is given by articles; the register's own file was not found (searched in Persian: ثبت ملی، شماره ۳۰۷، سید علاءالدین حسین، پرونده) |
+| Bank of shrines of the endowments' organisation | http://www.emamzadegan.ir/emamzadehbank/show-10466.aspx | does not open; seen only as a search extract |
+
+## Reference images
 | File | Page URL | Image URL | Author / licence | What it shows | Date found |
 |---|---|---|---|---|---|
 | court2007.jpg | https://commons.wikimedia.org/wiki/File:Ali_0499.jpg | https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Ali_0499.jpg/1920px-Ali_0499.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail | Kasravi  at  Persian Wikipedia, Public domain | front from outside the old fence, day (the classic view), 9 December 2007 (original uplo | 2026-12-22 |
@@ -247,6 +256,10 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | dh-tent-9.jpg | https://alaeddinhosein.ir/%d8%a7%d9%81%d8%aa%d8%aa%d8%a7%d8%ad-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%db%8c%d8%a7%d8%b3-%d9%86%d8%a8%d9%88%db%8c/ | https://alaeddinhosein.ir/wp-content/uploads/2025/11/photo_2025-11-17_13-17-38.jpg | the shrine's own site, look only | cloth arch with red strips | 2026-12-23 |
 | dh-mud-house.jpg | https://alaeddinhosein.ir/%d8%a7%d9%81%d8%aa%d8%aa%d8%a7%d8%ad-%d9%86%d9%85%d8%a7%db%8c%d8%b4%da%af%d8%a7%d9%87-%db%8c%d8%a7%d8%b3-%d9%86%d8%a8%d9%88%db%8c/ | https://alaeddinhosein.ir/wp-content/uploads/2025/11/photo_2025-11-17_13-17-57.jpg | the shrine's own site, look only | front of the mud house, straight on, verse | 2026-12-23 |
 | dh-hall-prayer.jpg | https://www.mehrnews.com/photo/6422017 | https://media.mehrnews.com/d/2025/03/31/4/5444377.jpg | news agency, look only | Eid prayer in the hanging-vault hall: clay tablets on the green runner before the row, socks, carpets | 2026-12-23 |
+| dh-both-minarets.jpg | https://alaeddinhosein.ir/ (its media library, no. 476 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2021/10/4-28.jpeg | the shrine's own site, look only | both minarets and the dome in sun: how far each upper band is turned | 2026-12-24 |
+| dh-minaret-east-up.jpg | https://alaeddinhosein.ir/ (its media library, no. 1800 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2025/08/IMG_9325.jpg | the shrine's own site, look only | east minaret's upper band and muqarnas from near, 5472 px | 2026-12-24 |
+| dh-minaret-east-low.jpg | https://alaeddinhosein.ir/ (its media library, no. 420 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2021/10/7-20.jpeg | the shrine's own site, look only | east minaret's lower band, its beginning at the wall | 2026-12-24 |
+| dh-minaret-west-low.jpg | https://alaeddinhosein.ir/ (its media library, no. 122 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2021/10/6-5.jpeg | the shrine's own site, look only | west minaret's lower band, sura 94 | 2026-12-24 |
 
 ## Other sources
 | Source | URL | What it gave |

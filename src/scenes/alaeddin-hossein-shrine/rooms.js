@@ -12,6 +12,7 @@ import { Bag, arch, box, face, reveal } from './kit.js';
 import { longWindows } from './hall.js';
 import { field } from './yard-kit.js';
 import { roomLight, sheet } from './room-kit.js';
+import { northCarpets } from './carpets-laid.js';
 import { GRID, furnishNorth } from './north-hall.js';
 import { towerWorks } from './tower-works.js';
 import { build as mosqueIn } from './mosque-inside.js';
@@ -42,7 +43,7 @@ function northHall(ctx, I) {
   panes(B, I, m, e, 0.4, (g) => g.rotateY(-Math.PI / 2).translate(Q.x1, 0, Q.ze)); panes(B, I, m, w, 0.4, (g) => g.rotateY(Math.PI / 2).translate(Q.x0, 0, Q.z0));
   // the backs of the eleven doors to the south hall; the middle one stands open
   for (const h of d) { const put = (k, g) => B.add(k, g.rotateY(Math.PI).translate(Q.x1, 0, Q.z0)); if (Math.abs(Q.x1 - h.x) < 1) continue; put(I.dark, face(arch(h, 12)).translate(0, 0, -0.06)); for (const y of [0.1, 0.9, 1.7, 2.4]) put(I.wood, box(h.x - 1.2, h.x + 1.2, y, y + 0.07, -0.06, -0.03)); for (const k of [-0.62, 0, 0.62]) put(I.wood, box(h.x + k - 0.04, h.x + k + 0.04, 0.05, 2.4, -0.06, -0.03)); }
-  furnishNorth(B, F, R, I); void HALL; return group('north-hall', B, F, b);
+  furnishNorth(B, F, R, I); void HALL; const g = group('north-hall', B, F, b); g.userData.floor.add(northCarpets(ctx, Q)); return g;
 }
 function towerIn(ctx, I) {
   const { M } = shared(ctx);

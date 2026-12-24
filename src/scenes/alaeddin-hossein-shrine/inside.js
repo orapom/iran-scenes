@@ -90,7 +90,7 @@ mir('hRib', (q) => MS.ribSheet(q), [1, 0.68], { own: true, glow: 0.13, glass: 0.
   std('onyx', slab({ size: 512, panel: 4, slab: [0.8, 1.2], strip: 0.004, base: [0.87, 0.83, 0.70], dark: [0.66, 0.42, 0.2], seed: 81 }), { rough: 0.14, env: 0.5 });      // the greenish veined dado (bl04, fk0)
   std('marble', slab({ size: 512, panel: 4, slab: [1.0, 0.95], strip: 0.012, base: [0.66, 0.68, 0.64], dark: [0.48, 0.49, 0.45], seed: 82 }), { rough: 0.25, env: 0.3 });
   std('floor', slab({ size: 512, panel: 4.8, slab: [0.6, 0.6], strip: 0.012, base: [0.84, 0.80, 0.72], dark: [0.6, 0.55, 0.5], seed: 83 }), { rough: 0.16, env: 0.4 });
-  std('carpet', () => IS.carpet(k), { rough: 0.95, day: 0.46, night: 0.6 }); std('carpetT', () => IS.carpet(k, true), { rough: 0.95 }); std('rug', () => PS.redRug(k), { rough: 0.95 }); std('kilim', () => IS.kilim(k), { rough: 0.95, two: true });
+  std('rug', () => PS.redRug(k), { rough: 0.95 }); std('kilim', () => IS.kilim(k), { rough: 0.95, two: true });
   std('gold', null, { col: '#bd9150', rough: 0.34, metal: 1, env: 1.2, day: 0.1, night: 0.12 }); std('silver', null, { col: '#a9abac', rough: 0.32, metal: 1, env: 1.1, day: 0.05, night: 0.07 }); std('brass', null, { col: '#c79a4a', rough: 0.35, metal: 1, env: 1.0, day: 0.06, night: 0.1 });
   std('repousse', () => IS.repousse(k, '#ad8440', '#553a18', '#ecd096'), { rough: 0.34, metal: 0.85, env: 1.0, day: 0.12, night: 0.16 });
   std('grille', () => IS.grille(k), { rough: 0.35, metal: 0.8, env: 1.0, day: 0.12, night: 0.16, cut: true, two: true });

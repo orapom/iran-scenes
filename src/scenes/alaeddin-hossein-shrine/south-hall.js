@@ -6,7 +6,7 @@ import { inside } from './inside.js';
 import { ALLEY, FLOOR, SOUTH } from './inner-plan.js';
 import { Bag, arch, box, face, quads, reveal } from './kit.js';
 import { blind, guard, place, prisms, rect, strip } from './inner-kit.js';
-import { floor } from './tomb.js';
+import { hallCarpets } from './carpets-laid.js';
 
 import { AISLE, build as southSide } from './hall-south-wall.js';
 import { XS, ZS, build as vaults } from './hall-vaults.js';
@@ -41,7 +41,7 @@ export function build(ctx) {
   const small = [-9.0, 9.0].map((x) => ({ x, w: 1.0, y0: 1.5, spring: 2.35, apex: 2.95 })), west = [...small, ...[-4.6, 0, 4.6].map((x) => ({ x, w: 2.4, spring: 2.5, apex: 3.8 }))], east = [...small, ...[-4.4, 4.4].map((x) => ({ x, w: 2.6, spring: 2.7, apex: 4.15, curtain: 1 }))];
   const end = (S, o) => { if (o.y0) return window(S, o); if (!o.curtain) return door(S, o); S.add(M.hPlain, reveal(arch({ ...o, y0: 0 }, 14), 0, -0.36, false)); S.add(M.black, face(arch({ ...o, y0: 0.001 }, 14)).translate(0, 0, -0.36)); for (let i = 0; i < 26; i++) { const x = o.x - o.w / 2 + (i + 0.5) * o.w / 26; S.add(M.black, new CylinderGeometry(0.045, 0.055, 2.75, 6).translate(x, 1.4, -0.3 + (i % 2) * 0.03)); } };
   for (const s of [-1, 1]) place(B, wall(D, zs.map((z) => (z - (z0 + z1) / 2) * s), s < 0 ? west : east, end, { panels: [-9.0, -4.5, 0, 4.5, 9.0] }), s > 0 ? -P / 2 : P / 2, s * X, (z0 + z1) / 2);
-  { const c = (z0 + z1) / 2; B.add(M.carpet, box(X - 2.6, X - 0.1, 0.36, 0.42, c - 2.9, c + 2.9)); B.add(M.wood, box(X - 2.64, X - 0.06, 0, 0.36, c - 2.94, c + 2.94)); B.add(M.wood, box(X - 3.0, X - 2.64, 0, 0.18, c - 0.8, c + 0.8)); B.add(M.carved, box(X - 1.5, X - 1.1, 0.42, 1.5, c - 1.5, c - 0.95)); B.add(M.wood, box(X - 1.6, X - 1.02, 1.5, 1.56, c - 1.56, c - 0.89)); }
+  { const c = (z0 + z1) / 2; B.add(M.wood, box(X - 2.6, X - 0.1, 0.36, 0.42, c - 2.9, c + 2.9)); B.add(M.wood, box(X - 2.64, X - 0.06, 0, 0.36, c - 2.94, c + 2.94)); B.add(M.wood, box(X - 3.0, X - 2.64, 0, 0.18, c - 0.8, c + 0.8)); B.add(M.carved, box(X - 1.5, X - 1.1, 0.42, 1.5, c - 1.5, c - 0.95)); B.add(M.wood, box(X - 1.6, X - 1.02, 1.5, 1.56, c - 1.56, c - 0.89)); }
   // south: piers, brick and tile, the amber bay (hall-south-wall.js)
   G.add(southSide(ctx));
   // standing screens that part the men's and the women's places, in an L as in the photo; low tables by the doors
@@ -49,6 +49,6 @@ export function build(ctx) {
   for (const [x, z, ry] of scr) { const T = new Bag(); T.add(M.screen, face(rect(-0.31, 0.31, 0.14, 1.89), [], { u0: -0.31, su: 0.62, v0: 0.14, sv: 1.75 })); T.add(M.wood, box(-0.31, 0.31, 0.05, 0.2, -0.04, 0.04)); for (const e of [-0.26, 0.26]) T.add(M.wood, box(e - 0.03, e + 0.03, 0, 0.07, -0.22, 0.22)); place(B, T, ry, x, z); }
   for (const x of [8.9, 13.3]) { B.add(M.wood, box(x - 0.6, x + 0.6, 0.66, 0.72, -31.5, -31.0)); for (const a of [-0.52, 0.52]) for (const b of [-31.44, -31.06]) B.add(M.wood, box(x + a - 0.025, x + a + 0.025, 0, 0.66, b - 0.025, b + 0.025)); }
   B.add(M.black, box(-X - 0.3, X + 0.3, 10.95, 11.0, z1 - 0.3, z0 + 0.3));
-  const F = new Bag('hall-floor'); F.add(M.carpet, floor(-X, X, z1, z0, FLOOR)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0 - 0.1, -8.4)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
-  const fl = F.group(false), W0 = B.group(false); G.add(W0, fl); G.userData.floors = [fl]; return G;
+  const F = new Bag('hall-floor'); F.add(M.floor, box(-X, X, -0.05, FLOOR - 0.0115, z1, z0)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0 - 0.1, -8.4)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
+  const fl = F.group(false), W0 = B.group(false); fl.add(hallCarpets(ctx)); G.add(W0, fl); G.userData.floors = [fl]; return G;
 }

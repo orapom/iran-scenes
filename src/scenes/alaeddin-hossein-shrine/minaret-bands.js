@@ -1,8 +1,6 @@
-// The two written bands round each minaret, their words in the places the photos show. Above, sura al-Zalzala (99) on c2015-minaret at 4966 px, laid flat round the
-// shaft: ivory letters on deep violet-blue in two levels, every joined piece from «خر» to «ليروا» where the photo has it (letters/lay.py), every upright drawn on to
-// the upper edge, a crest of gold arabesque behind the uprights. Letters: src/lib/script. Below, sura
-// al-Qadr (97) on bl18 at 3280 px: the same two levels with a white line between them, laid flat in the same way, from «أنزلناه» to «الملائكة». Each sura stands once: the legible words take 1.77 and 1.86 degrees a
-// letter, so the sura with its basmala fills 323 and 248 degrees; what stands in the rest, behind, is on no photo and is left as plain scrolls.
+// The lower band round each minaret. The east one: sura al-Qadr (97) on bl18 at 3280 px, laid flat round the shaft: two levels with a white line between them, from «أنزلناه» to «الملائكة». The legible words take
+// 1.86 degrees a letter, so the sura with its basmala fills 248 degrees; what stands in the rest, behind, is on no photo and is left as plain scrolls. The vine and bud strips over and under the bands.
+// (The upper bands, sura al-Zalzala, are drawings of the script library: minarets.js.)
 import { arab } from '../../lib/shrine/ornament.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { Bag } from './kit.js';
@@ -17,29 +15,8 @@ export const meta = {
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#inscriptions', 'reference photos c2015-minaret, bl18 (SOURCES.md)'], budget: { tris: 0, textures: 3 },
 };
 // level: 0 below, 1 above, a digit a word; at: the word (its number) that stands `deg` degrees from the way the camera looked; pitch: degrees a letter
-const Z = { from: 154, to: -169, h: 0.95 };   // where the line begins and ends, in degrees (letters/lay.py), its height in metres
 const Q = { from: 95, to: -153, h: 0.73, turn: 70.9 };   // turn: the way the camera of bl18 looked, from the front (by the lozenges over the band)
 const scrolls = (g, W, h, ground, line2, cols, rep) => { const P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, W / h, 1), { ground, line: line2, cols, rep, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0); };
-// one sixth of the crest: a palmette in a stepped double frame, on either side a field with a scroll over a solid foot, and a narrow one between (c2015-minaret;
-// an ornament with the look of knotted Kufic: no letters are read in it). u: degrees from the palmette's middle, v: share of the band's height from its top
-function crest(g, X, Y, d) {
-  const gold = '#bb8a30', t = Y(0.012) - Y(0); g.strokeStyle = g.fillStyle = gold; g.lineCap = 'butt'; g.lineJoin = 'miter';
-  for (const s of [1, -1]) {
-    const x = (u) => X(d + s * u), path = (P, w = 1, shut = false) => { g.lineWidth = t * w; g.beginPath(); P.forEach((q, i) => (i === 0 ? g.moveTo(x(q[0]), Y(q[1])) : q.length === 2 ? g.lineTo(x(q[0]), Y(q[1])) : g.bezierCurveTo(x(q[0]), Y(q[1]), x(q[2]), Y(q[3]), x(q[4]), Y(q[5])))); shut ? g.fill() : g.stroke(); };
-    path([[0, 0.205], [30, 0.205]]); path([[0, 0.175], [10.2, 0.175], [10.2, 0.188]]); path([[13.4, 0.03], [13.4, 0.205]]); path([[14.9, 0.205], [14.9, 0.03]]); path([[11.9, 0.175], [11.9, 0.115], [10.7, 0.1]]);   // the steps
-    path([[27.6, 0.03], [27.6, 0.205]]);
-    path([[0, 0.022], [6.6, 0.022], [5.4, 0.04, 2.6, 0.04, 2, 0.045], [2, 0.062], [0, 0.082]], 1, true); path([[1.8, 0.05], [5.6, 0.05, 6.4, 0.085, 4.4, 0.1], [3.4, 0.11, 3.2, 0.135, 4.8, 0.15]], 1.15); path([[0, 0.085], [0.9, 0.1, 1.2, 0.13, 0, 0.142]], 1, true);   // the palmette
-    path([[7, 0.035], [10.4, 0.03, 11, 0.12, 8.4, 0.138], [6.2, 0.15, 5.6, 0.1, 7.6, 0.088], [8.4, 0.084, 8.6, 0.092, 8.4, 0.1]], 1.2);   // the scroll beside it
-    path([[17.6, 0.03], [25, 0.022], [24.6, 0.045], [20.4, 0.05]], 1, true); path([[21, 0.045], [17.8, 0.07, 18.2, 0.105, 20.6, 0.105], [23.4, 0.105, 24.4, 0.125, 22.6, 0.14]], 1.2); path([[19.8, 0.205], [21.1, 0.16], [22.4, 0.205]], 1, true);
-    path([[28.6, 0.03], [30, 0.05, 28.4, 0.08, 29.2, 0.1], [30, 0.12, 28.8, 0.14, 28.4, 0.12]], 1);
-  }
-}
-export function zalzalaSheet(k = 1) {
-  const W = Math.round(4096 * k), h = Math.round(516 * k), [c, g] = canvas(W, h), ink = '#ece2c6', ground = '#1e1744', a = h * 0.0165, x = (d) => (d + 180) / 360 * W, y = (v) => a + v * (h - 2 * a);
-  g.fillStyle = ground; g.fillRect(0, 0, W, h); { const x1 = (Z.to + 360 - Z.from) / 360 * W, P = tilePainter({ W: Math.round(x1), H: h, w: x1 / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, x1 / h, 1), { ground, line: '#3a3a7a', cols: ['#3f4a8c', '#7a642e', '#3f4a8c'], rep: 0.5, weight: 0.8, grid: false }); for (const e of [0, -W]) g.drawImage(P.cv, x(Z.from) + e, 0); }   // scrolls only behind, where the writing is on no photo
-  for (let i = -4; i <= 3; i++) crest(g, x, y, -3 + i * 60);
-  const w = (Z.from - Z.to) / 360 * W; draw(g, LETTERS, 'zalzala', x(Z.to), a, w, h - 2 * a, { ink, edge: [ground, 0.006], signs: ink }); g.fillStyle = ink; for (const q of [0, h - a]) g.fillRect(0, q, W, a); joints(g, W, h, 40, 4); return wrapped(c);
-}
 // the hair joints of the tiles the band is laid in, about 0.2 m each way, and their slight difference in tone (c2015-minaret, enlarged)
 function joints(g, W, h, n, m) { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = ((i * 7 + j * 5) % 11) / 11 - 0.5; g.fillStyle = v < 0 ? `rgba(8,6,20,${-v * 0.16})` : `rgba(255,248,230,${v * 0.05})`; g.fillRect(i * W / n, j * h / m, W / n, h / m); } g.fillStyle = 'rgba(12,8,24,0.4)'; for (let i = 0; i < n; i++) g.fillRect(i * W / n, 0, 1.6, h); for (let j = 1; j < m; j++) g.fillRect(0, j * h / m, W, 1.4); }
 const wrapped = (c) => { const t = tex(c, true); t.offset.x = 0.5; return t; };   // the sheet's middle is the way the camera looked

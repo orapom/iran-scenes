@@ -12,20 +12,6 @@ const PATHS = new Map(), glyph = (k) => { if (!PATHS.has(k)) PATHS.set(k, new Pa
 function line(g, row, x0, x1, y, em, col, tall = 1, bold = 0) { const sx = (x1 - x0) / row.w; g.save(); g.fillStyle = g.strokeStyle = col; g.lineWidth = bold; g.transform(sx, 0, 0, em / 1000 * tall, x0, y); for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i])); if (bold) g.stroke(glyph(row.g[i])); g.restore(); } g.restore(); }
 const pat = (g, t, W, H, w) => { const p = g.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix([w / t.width, 0, 0, w / t.width, 0, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H); };
 
-// the woven carpets of the shrine, 4.0 x 2.75 m, edge to edge: a rose-brown ground, a wide border, one long dark medallion (bl03, bl04, int2015-2)
-export const CARPET = [4.0, 2.75];
-export function carpet(k = 1, tomb = false) {   // tomb: the chamber's own set, rosier, a red heart in the dark medallion and a red border (pano2014)
-  const W = Math.round(1536 * k), H = Math.round(W * CARPET[1] / CARPET[0]), P = tilePainter({ W, H, w: CARPET[0], h: CARPET[1], seed: 61 }), { g } = P, R = P.rect, [w, h] = CARPET;
-  arab(P, R(0, 0, w, h), { ...(tomb ? { ground: '#ab9984', line: '#c6b69e', line2: '#8c7464', cols: ['#c8b8a0', '#93705f', '#b49c84'] } : { ground: '#a99a8c', line: '#c2b5a5', line2: '#8b776b', cols: ['#c4b7a6', '#8f6f62', '#b09c89'] }), rep: 0.42, weight: 0.7, grid: false });
-  P.fill(R(0, 0, w, 0.05), '#2a2a33'); P.fill(R(0, 0, 0.05, h), '#2a2a33');
-  const frame = (a, b, col, o) => { for (const r of [R(a, a, w - a + 0.05, b), R(a, h - b + 0.05, w - a + 0.05, h - a + 0.05), R(a, a, b, h - a), R(w - b + 0.05, a, w - a + 0.05, h - a)]) o ? arab(P, r, o) : P.fill(r, col); };
-  frame(0.09, 0.42, null, { ...(tomb ? { ground: '#9a7060', line: '#c4ad94', cols: ['#bb9c80', '#ccbca2', '#5e5a62'] } : { ground: '#96756a', line: '#c0ab98', cols: ['#b89a86', '#c8bba9', '#5d565c'] }), rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
-  const oval = (rx, ry, gr, ln, rep, e) => { const pts = Array.from({ length: 144 }, (_, i) => { const a = i / 144 * Math.PI * 2, q = 1 + 0.018 * Math.abs(Math.sin(a * 16)) + 0.1 * Math.pow(Math.abs(Math.cos(a)), 24); return [w / 2 + 0.025 + Math.cos(a) * rx * q, h / 2 + 0.025 + Math.sin(a) * ry * q]; }); arab(P, R(0, 0, w, h), { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], rep, weight: 0.7, pts, grid: false }); P.outline(pts, e, 0.02); };
-  const med = (rx, ry, gr, ln, rep, e) => shamsa(P, w / 2 + 0.025, h / 2 + 0.025, rx, ry, { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], edge: e, n: 16, rep, w: 0.02 });
-  oval(1.36, 0.84, tomb ? '#b09a8a' : '#b8ab9c', tomb ? '#c4b09c' : '#cbbfae', 0.3, tomb ? '#8a5a50' : '#75655c'); oval(1.2, 0.7, tomb ? '#544d4d' : '#4c474a', tomb ? '#7d7069' : '#8a827c', 0.09, '#a39283'); tomb ? (med(0.6, 0.33, '#b8977f', '#8f6654', 0.2, '#d0c0a8'), med(0.33, 0.17, '#c4b298', '#94644e', 0.16, '#d0c0a8')) : (med(0.62, 0.34, '#b9a596', '#8f6d60', 0.2, '#cbbfae'), med(0.34, 0.18, '#c6baaa', '#9a7a6c', 0.16, '#a39283')); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
-  for (const s of [-1, 1]) shamsa(P, w / 2 + 0.025 + s * 1.5, h / 2 + 0.025, 0.13, 0.17, { ground: '#85736a', edge: '#a39283', n: 4, rep: 0.1, w: 0.014 });
-  weave(g, W, H); return tex(P.cv);
-}
 // one leaf of the kilim curtain: slanting rows of small lozenges in red, green, blue, orange and white in a white border (ls29, ls30)
 export function kilim(k = 1) {
   const W = Math.round(384 * k), H = Math.round(1024 * k), [c, g] = canvas(W, H), C = ['#7c1a2c', '#1f6a44', '#e8e2d2', '#1f2a5c', '#c9822c', '#3a1a3c', '#8d2430'], q = W / 13; g.fillStyle = '#6d1826'; g.fillRect(0, 0, W, H); g.fillStyle = '#e8e2d2'; g.fillRect(q * 0.7, q * 0.7, W - q * 1.4, H - q * 1.4);

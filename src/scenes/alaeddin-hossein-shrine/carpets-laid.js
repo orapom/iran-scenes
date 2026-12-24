@@ -1,0 +1,33 @@
+// The woven carpets of the mirrored hall, the tomb chamber and the north hall: all of one kind, 2.5 x 3.5 m, camel and rose with a slate-brown net oval, bound in dark tape (the shrine's own pictures
+// os0482, os0733, carpet-row-tomb; drawn knot by knot in src/lib/carpets, design 'fish-hall'), laid edge to edge with the long side at right angles to the glazed wall. Lit in the shader by the room's windows and lamps.
+import { Group } from 'three';
+import { carpets } from '../../lib/carpets/carpets.js';
+import { roomLit } from '../../lib/shrine/room-light.js';
+import { FLOOR, ROOMS, SOUTH, TOMB } from './inner-plan.js';
+import { inside } from './inside.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/carpets-laid', name: { fa: 'فرش‌های شبستان و روضه', en: 'The carpets of the hall and the tomb chamber' },
+  kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 48.6, d: 24, h: 0.011 },
+  sources: ['src/lib/carpets/SOURCES.md', 'places/alaeddin-hossein-shrine/NOTES.md#surfaces'], budget: { tris: 130000, textures: 1 },
+};
+const Y = FLOOR - 0.011;   // their pile ends level with the floor one walks on
+const lay = (ctx, light, rows) => { const G = new Group(); for (const r of rows) G.add(carpets(ctx, { design: 'fish-hall', rows: { y: Y, ...r }, unlit: true, dress: (m) => roomLit(m, light) })); G.traverse((o) => { o.userData.noCollide = true; }); return G; };
+// light through the seven bays of the glazed north wall and the ends' doors by day, a bulb under every second capital by night
+export function hallCarpets(ctx) {
+  const { S } = inside(ctx), { x: X, z0, z1 } = SOUTH, win = [], lamp = [];
+  for (const x of [-18, -10.8, -3.6, 3.6, 10.8, 18]) win.push([x, 2.2, z1 + 0.4, 1.05]); for (const s of [-1, 1]) win.push([s * (X - 0.4), 2.2, (z0 + z1) / 2, 0.9]);
+  for (const x of [-16, 0, 16]) for (const z of [z0 - 6, z1 + 6]) lamp.push([x, 5, z, 1.7]);
+  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.3, win, lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: (z0 + z1) / 2 - 1.8, z1: (z0 + z1) / 2 + 1.8, y: 0.42 }]);   // and one on the platform at the east end
+}
+// before the zarih and in the arms; the marble round it stays bare
+export function tombCarpets(ctx) {
+  const { S } = inside(ctx), x = ROOMS.x1, light = { box: [-x, x, 0, 12, -8.4, TOMB.s], amb: 0.2, win: [[4.4, 5.8, 0, 0.5], [-4.4, 5.8, 0, 0.5]], lamp: [[0, 4.4, 0, 1.25], [0, 4.4, -4.4, 0.4], [5.6, 3, -5.5, 0.5], [-5.6, 3, -5.5, 0.5]], lampDay: 0.75, reach: 0.07, dark: S.U.uLamp };
+  return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }]);
+}
+// the north hall (no picture shows its floor: the same kind is assumed); light: its own even one
+export function northCarpets(ctx, Q) {
+  const { S } = inside(ctx), light = { box: [Q.x0, Q.x1, 0, Q.top, Q.z1, Q.z0], amb: 0.62, lamp: [], dark: S.U.uLamp };
+  return lay(ctx, light, [{ x0: Q.x0 + 0.4, x1: 16.4, z0: Q.z1 + 0.5, z1: Q.z0 - 1.6, y: 0.036 }, { x0: 16.41, x1: Q.x1 - 0.4, z0: Q.ze + 0.2, z1: Q.z0 - 1.6, y: 0.036 }]);
+}
+export function build(ctx) { return hallCarpets(ctx); }

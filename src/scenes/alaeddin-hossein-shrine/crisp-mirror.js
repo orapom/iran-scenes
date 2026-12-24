@@ -15,7 +15,7 @@ const HALL = `
   vec3 roomAt(vec3 p, vec3 r, float d, float k) {
     vec3 a = vec3(${f(-SOUTH.x)}, 0.0, ${f(SOUTH.z1)}), b = vec3(${f(SOUTH.x)}, 9.6, ${f(SOUTH.z0)}), q = clamp(p, a + 0.02, b - 0.02), t3 = (mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4) * sign(r + 1e-5); t3 = abs(t3); float t = min(t3.x, min(t3.y, t3.z)); vec3 h = q + r * t, c;
     vec3 n = h3(floor(h * 2.2)); float day = d * 1.0;
-    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(4.0, 2.75)) - 0.5; float o = length(u * vec2(1.0, 1.15)); c = mix(vec3(0.17, 0.16, 0.165), vec3(0.5, 0.43, 0.38), smoothstep(0.24, 0.27, o)); c = mix(c, vec3(0.42, 0.31, 0.27), smoothstep(0.42, 0.45, max(abs(u.x), abs(u.y)))); c *= 0.62 + 0.5 * n.x; c += day * vec3(0.55, 0.6, 0.66) * (exp(-(h.z - ${f(SOUTH.z1)}) * 0.45) + exp(-(24.2 - abs(h.x)) * 0.5)); }
+    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(2.61, 3.61)) - 0.5; float o = length(u * vec2(1.15, 1.0)); c = mix(vec3(0.17, 0.15, 0.13), vec3(0.5, 0.41, 0.29), smoothstep(0.24, 0.27, o)); c = mix(c, vec3(0.47, 0.33, 0.25), smoothstep(0.38, 0.41, max(abs(u.x), abs(u.y)))); c *= 0.62 + 0.5 * n.x; c += day * vec3(0.55, 0.6, 0.66) * (exp(-(h.z - ${f(SOUTH.z1)}) * 0.45) + exp(-(24.2 - abs(h.x)) * 0.5)); }
     else if (h.y > 9.55) c = vec3(0.17, 0.175, 0.19) * (0.4 + 1.5 * n.y * n.x + 0.5 * n.z);
     else { bool side = abs(h.x) > ${f(SOUTH.x - 0.05)}, south = !side && h.z > ${f(SOUTH.z0 - 0.1)}; float s = side ? h.z + 20.9 : h.x, w = side ? 4.6 : (abs(s) < 2.65 ? 5.3 : 4.31), e = side ? fract(s / w + 0.5) - 0.5 : (abs(s) < 2.65 ? s / 5.3 : fract((abs(s) - 2.65) / 4.31) - 0.5); e *= w;
       c = h.y < 1.9 ? vec3(0.44, 0.46, 0.41) * (0.8 + 0.3 * n.x) : mix(vec3(0.24, 0.25, 0.27), vec3(0.5, 0.5, 0.52), n.y * n.y);
@@ -28,7 +28,7 @@ const HALL = `
 const TOMB_ = `
   vec3 roomAt(vec3 p, vec3 r, float d, float k) {
     vec3 c, h; float t = 60.0; vec3 a = vec3(-4.6, 0.0, -7.0), b = vec3(4.6, 12.5, 5.2), q = clamp(p, a + 0.02, b - 0.02), t3 = abs((mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4)); t = min(t3.x, min(t3.y, t3.z)); h = q + r * t; vec3 n = h3(floor(h * 2.6));
-    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(4.0, 2.75) + vec2(0.5, 0.0)) - 0.5; float o = length(u * vec2(1.0, 1.15)); c = mix(vec3(0.12, 0.09, 0.08), vec3(0.46, 0.3, 0.22), smoothstep(0.24, 0.28, o)) * (0.7 + 0.5 * n.x); }
+    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(2.61, 3.61) + vec2(0.5, 0.0)) - 0.5; float o = length(u * vec2(1.15, 1.0)); c = mix(vec3(0.14, 0.12, 0.1), vec3(0.48, 0.37, 0.25), smoothstep(0.24, 0.28, o)) * (0.7 + 0.5 * n.x); }
     else if (h.y < 1.2) c = vec3(0.5, 0.53, 0.42) * (0.8 + 0.3 * n.x);
     else c = mix(vec3(0.2, 0.2, 0.17), vec3(0.74, 0.7, 0.55), n.x * n.y) * (0.75 + 0.5 * n.z);
     if (abs(h.x) < 1.9 && h.z < -6.6 && h.y > 0.4 && h.y < 3.3) c = vec3(0.72, 0.5, 0.2) * (0.5 + 0.9 * n.z);     // the zarih

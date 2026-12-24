@@ -5,6 +5,7 @@
 // the north, on both sides of the zarih, to the two rooms behind; everywhere else the walls are closed, with blind panels, and the east and
 // west arms end in carved wooden doors under a tall latticed window.
 import { Group } from 'three';
+import { tombCarpets } from './carpets-laid.js';
 import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
@@ -78,8 +79,6 @@ export function build(ctx) {
   const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; place(B, arm(M, len.n, 'hall'), 0, 0, 0); place(B, arm(M, len.e, 'shut'), -P / 2, 0, 0); place(B, arm(M, len.e, 'shut'), P / 2, 0, 0); place(B, arm(M, len.s, 'door'), P, 0, 0);
   for (const [Z, sideArch, toHall, turn] of [[-ROOMS.nz, true, true, 0]]) { const R = room(M, Z, sideArch, toHall); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
   // the floor: carpets edge to edge, marble round the zarih (bl03) and in the doorway
-  const F = new Bag('tomb-floor'); F.add(M.carpetT, floor(-ROOMS.x1, ROOMS.x1, -8.4, Q.s, FLOOR)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
-  const fl = F.group(false); G.add(B.group(false), fl); G.userData.floors = [fl]; return G;
+  const F = new Bag('tomb-floor'); F.add(M.floor, box(-ROOMS.x1, ROOMS.x1, -0.05, FLOOR - 0.0115, -8.4, Q.s)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
+  const fl = F.group(false); fl.add(tombCarpets(ctx)); G.add(B.group(false), fl); G.userData.floors = [fl]; return G;
 }
-// a sheet of carpets on the floor, laid from the middle outward: uv 0..1 over one carpet
-export function floor(x0, x1, z0, z1, y, cw = 4.0, cl = 2.75) { return quads([[[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], [0, 1, 0], [[x0 / cw + 0.5, -z0 / cl], [x0 / cw + 0.5, -z1 / cl], [x1 / cw + 0.5, -z1 / cl], [x1 / cw + 0.5, -z0 / cl]]]]); }

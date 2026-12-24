@@ -7,6 +7,14 @@ PLAN.md, PARTS.md, CHANGELOG.md, briefs/PROGRESS.md here and the review named in
 Patterns: src/scenes/imam-ali-shrine* (a whole shrine from src/lib/shrine, with its site map), nasir-al-mulk*
 (a Shiraz building), persepolis-site (parts registry).
 
+## EVERY TEXT ANEW (owner, 24 Dec 2026, relayed 01:20: "also there are much more text in different scenes that are not correct, in seyed aladin scene"): FIRST NOW
+- A worker who does not build makes one list of every piece of writing with a pair ours | original, and a blind reader reads ours: ../dig/texts/ (INVENTORY.csv and pairs/ as they grow, LIST.md at the end). Work through it, worst and most visible first.
+- Until the first rows stand, begin with what is known: east minaret (aba7d82e in the shared library), the minarets' feet, the east face's loose band, side iwan's sura 85 and the great hall's green sura 87 (both legible now, see the FINDINGS), the names on the tent's shields.
+- What can be read is drawn after the original, never set in Amiri or Noto; up through inscription() (options `far`, `first`, `lit`, e82ef64d). The gate below holds for every sacred text.
+- What no picture shows after several different tries: no invented words and nothing that pretends to be writing; it goes on the list as open, with its best picture.
+- If the script library lacks something, write a line `LIBRARY: ...` into PROGRESS.md; do not build it yourself. Shared cars (job cars-iran) are on their way: build none of your own.
+- The rest of the tent, carpets and the hall of piers come after the texts of priority 1.
+
 ## THE OWNER'S ORDER OF 23 DEC 2026, 02:35: FIRST BEFORE EVERYTHING ELSE
 The owner knows this place in person: "gather more evidence and create it more accurately, especially the different parts of the architecture and the buildings; it has
 more than one صحن and you should build it fully, even the parking"; and: even the water coolers (آبسردکن) in the courts, the temporary and the historic structures in the

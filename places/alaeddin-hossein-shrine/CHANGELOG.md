@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 13, fifth step: the east minaret's own sura, words in the tent, the hall's own carpets
+- **Asked for by the owner:** every text anew, and the tent. **Reviewed by:** the orchestrator's points on the tent and carpets; two blind readings (`reviews/2026-12-24-pass13-read-back-shields.md`); the session's own look beside dh-tent-1, -2, -3, os0476, int2015-2, day, night, phone.
+- **East minaret, upper band:** sura 99 in its own layout, drawn after its own photos in the script library, in place of the west one's words turned. How far each band is turned was solved from two cameras each: east 50, west 14 degrees (was 57 and 11).
+- **The tent's shields:** the ring of leaves and flowers as printed; on two of them the words, drawn after the picture and read back blind. The first and the fourth to eighth stay without words: NOTES.md says why.
+- **Banners:** inside, three of the four printed sheets with their tables and blessings, read word by word on a picture of 5184 px; by the way in, the turquoise banner with paper notes and two lines of verse instead of a blank screen.
+- **Around them:** three times as many and smaller pennants, higher heaps of loose earth.
+- **Carpets of the mirrored hall, tomb chamber and north hall:** the hall's own carpet knot by knot (shared library), 2.5 x 3.5 m, turned the right way; it was 4.0 x 2.75 m across.
+- **Sources:** a section "Official sources".
+- **Left:** minarets' lower bands, east and west faces, side iwans, halls and zarih in the original's hand; oranges with more fruit; tent's trodden ground.
+
 ## 2026-12-24: pass 13, small step: clay tablets before everybody at prayer
 - **Asked for by the owner:** it is Shia prayer, so everyone praying has a clay tablet (mohr) before them. After dh-hall-prayer (Eid prayer in this very hall): round buff tablets on a long green runner before each row; before those who pray alone the tablet lies on the carpet, under the forehead of those who kneel.
 - **Socks, not shoes, on the carpets** (colours only; the shape is still the library's shoe). The women's row, which ran into the screens, now stands wholly behind them.

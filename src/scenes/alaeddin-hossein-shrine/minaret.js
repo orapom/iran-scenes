@@ -1,5 +1,5 @@
 // A minaret (two stand at the ends of the front; photo c2015-minaret, sizes PLAN.md#minarets): a round shaft 2.6 m
-// across on a pale stone foot, a band of sura al-Qadr over it, tiled in yellow and navy lozenges on turquoise, the band of sura al-Zalzala between two
+// across on a pale stone foot, a band of sura al-Qadr over it, tiled in yellow and navy lozenges on turquoise, the band of sura al-Zalzala (minarets.js) between two
 // scroll bands, three tiers of tiled muqarnas, the balcony on twelve gilded columns with pierced panels, a flared
 // twelve-sided eave, a ribbed cap with its small bulb and finial. Built round its own axis at the origin, y from the court.
 import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
@@ -25,7 +25,7 @@ export function build(ctx) {
   const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.17]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
   for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, p.getY(i) / SHAFT.h); B.add(M.shaft, shaft);
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
-  ring(M.zalzala, b0, b1, Q.r1 + 0.012, (x, v) => [x, v]); ring(M.qadr, 1.89, 2.67, Q.r0 + 0.012, (x, v) => [x, v]);
+  ring(M.qadr, 1.89, 2.67, Q.r0 + 0.012, (x, v) => [x, v]);
   for (const [y0, y1] of [[b0 - 0.19, b0], [b1, b1 + 0.19]]) ring(M.vine, y0, y1, Q.r1 + 0.02, (x, v) => [x * 13, v]);
   // from below (bl18): brick, turquoise vine, the band, vine, a yellow roll, small white flowers on navy
   for (const [y0, y1] of [[1.69, 1.89], [2.67, 2.87]]) ring(M.vine, y0, y1, Q.r0 + 0.014, (x, v) => [x * 16, v]); ring(M.mold, 1.6, 1.69, Q.r0 + 0.016, (x, v) => [v, x * 2 * Math.PI * Q.r0]); ring(M.buds, 2.95, 3.11, Q.r0 + 0.012, (x, v) => [x * 28, v]);
