@@ -26,6 +26,7 @@ import { trees3d } from './pishkuh/trees.js';
 import { visitors } from './pishkuh/visitors.js';
 import { partHooks } from '../lib/part.js';
 import { lampsOn } from '../lib/sky.js';
+import { sunLight } from '../lib/sun-light.js';
 
 const HEADING = 47.5, FOV = 25, PITCH = -2.2;       // bearings and lens from the photographs (places/pishkuh/NOTES.md, "Viewpoint")
 
@@ -46,29 +47,28 @@ function build(ctx) {
 
   // the sun (or the moon) with shadows over the upper park; the sky aims it from where it is drawn
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xfff2dc, 3.0), mid = new Vector3(225, -42, -95); sun.position.copy(mid).addScaledVector(sunDir, 600); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -250; sc.right = 250; sc.top = 250; sc.bottom = -250; sc.near = 50; sc.far = 1400; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; scene.add(sun, sun.target);
+  const sun = new DirectionalLight(0xfff2dc, 3.0), light = sunLight(ctx, sun, { north: 0, box: [[-5, -80, -325], [455, 15, 135]], dir: sunDir, bias: 0.5 });   // the real sun, by night the moon (src/lib/sun-light.js)
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.06; scene.add(sun, sun.target);
   const hooks = partHooks(scene);
 
   const hb = HEADING * Math.PI / 180, CAM = { pos: new Vector3(...EYE), look: new Vector3(EYE[0] + Math.sin(hb) * 1000, EYE[1] + Math.tan(PITCH * Math.PI / 180) * 1000, EYE[2] - Math.cos(hb) * 1000), fov: FOV };
   if (/[?&]debug=1/.test(location.search)) window.__pk = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), trees: trees.length, shrubs: shrubs.length, leaves, sun, groundY, info: () => ({ ...renderer.info.render }) };
-  const K = { day: new Color('#cdccc6'), night: new Color('#171c2a'), sun: new Color('#fff0da'), moon: new Color('#9fb3dc') }; let shadowT = 0; const last = new Vector3();
+  const K = { day: new Color('#cdccc6'), night: new Color('#171c2a'), sun: new Color('#fff0da'), moon: new Color('#9fb3dc') };
   const group = (g) => g.children.filter((o) => o.isMesh || o.isGroup);
   return {
     camera: CAM,
-    sky: { ndc: [0.42, 0.74], heading: HEADING, light: sun, lim: 3.5 },
+    sky: { ndc: [0.42, 0.74], heading: HEADING, lim: 3.5 },
     flock: { yMin: 40, yMax: 120, zMin: -500, zMax: -150 },
     sun: sunDir,
     update(t, dt, cam) {
       T1.uniforms.uTime.value = T2.uniforms.uTime.value = U.uTime.value = t; U.uPx.value = Math.min(2, renderer.getPixelRatio());
-      shadowT += dt; if (shadowT > 3) { shadowT = 0; if (sun.position.distanceToSquared(last) > 4) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; } }
       V.update(t, dt, cam); hooks.update(t, dt, cam);
     },
     applyColors(col, night, sky) {
       const on = sky ? lampsOn(sky) : night; S.night(night, on);
       scene.fog.color.copy(col.sky3).lerp(K.day, 0.55 * (1 - night)).lerp(K.night, night * 0.85); scene.fog.far = MathUtils.lerp(40000, 60000, night);
       if (U.uSky) U.uSky.value.copy(col.sky3).multiplyScalar(1 - 0.75 * night);
-      sun.color.copy(K.sun).lerp(K.moon, night); sun.intensity = MathUtils.lerp(3.0, 0.24, night);
+      sun.color.copy(K.sun).lerp(K.moon, night); light.follow(sky, night); sun.intensity = MathUtils.lerp(3.0, 0.24, night) * light.k;
       if (lights) { const k = 1 - 0.72 * night; for (const n of ['hemi', 'back', 'key']) if (lights[n]) lights[n].intensity *= k; }
       V.applyColors(col, night); hooks.applyColors(col, night, sky);
     },
