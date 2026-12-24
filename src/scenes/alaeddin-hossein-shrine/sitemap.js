@@ -13,6 +13,7 @@ import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
 const go = (x, z, yaw = 0, pitch = 0.12) => ({ pos: [x, null, z], yaw, pitch }), E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, P = 'alaeddin-hossein-shrine/', H = HALL, F = FRONT, s = SIDE.x, b = CLOCK.base, T = TOMB, R = ROOMS;
+const PH = (e) => [[PIERS.x0, PIERS.zs], [PIERS.x1, PIERS.zs], [PIERS.x1, PIERS.zn], [PIERS.in0, PIERS.zn], [PIERS.in0, PIERS.rows[2] - PIERS.hp], [PIERS.x0, PIERS.rows[2] - PIERS.hp]].map(([x, z]) => [e * x, z]);
 const a = (id, fa, en, kind, floor, built, poly, o = {}) => ({ id, name: { fa, en }, kind, floor, built, poly, ...o });
 
 export const sitemap = {
@@ -46,8 +47,8 @@ export const sitemap = {
     a('side-iwan-e', 'ایوان شرقی', 'The east iwan', 'iwan', 'g', true, box(s - SIDE.iwan.d, s, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(22, -0.4, W, 0.18) }),
     a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
     a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, HALL_RIM, { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
-    a('pier-hall-e', 'تالار آینهٔ شرقی، با ستون‌های چهارگوش', 'The eastern mirrored hall, on square piers', 'hall', 'g', true, box(PIERS.x0, PIERS.x1, PIERS.zn, PIERS.zs), { part: P + 'pier-hall', goto: go(10.6, PIERS.ax, E, 0.16) }),
-    a('pier-hall-w', 'تالار آینهٔ غربی (قرینهٔ شرقی، از دور دیده شده)', 'The western mirrored hall (twin of the eastern, seen only from afar)', 'hall', 'g', true, box(-PIERS.x1, -PIERS.x0, PIERS.zn, PIERS.zs), { part: P + 'pier-hall', goto: go(-10.6, PIERS.ax, W, 0.16) }),
+    a('pier-hall-e', 'تالار آینهٔ شرقی، با ستون‌های چهارگوش', 'The eastern mirrored hall, on square piers', 'hall', 'g', true, PH(1), { part: P + 'pier-hall', goto: go(10.6, PIERS.ax, E, 0.16) }),
+    a('pier-hall-w', 'تالار آینهٔ غربی (قرینهٔ شرقی، از دور دیده شده)', 'The western mirrored hall (twin of the eastern, seen only from afar)', 'hall', 'g', true, PH(-1), { part: P + 'pier-hall', goto: go(-10.6, PIERS.ax, W, 0.16) }),
     a('nave', 'رواق پشت ضریح (کنج‌ها حدسی)', 'The rooms north of the zarih (corners assumed)', 'hall', 'g', true, [[-9, NAVE.s[0]], [9, NAVE.s[0]], [9, -20.8], [NAVE.nx, -20.8], [NAVE.nx, NAVE.z1], [-NAVE.nx, NAVE.z1], [-NAVE.nx, -20.8], [-9, -20.8]], { part: P + 'nave', goto: go(0, -26, S, 0.12) }),
     a('hall-south', 'شبستان بزرگ، شبستان حضرت امام رضا (ع) (درون)', 'The great hall, named after Imam Reza, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -45], goto: go(19, -35.7, 1.05, 0.12) }),
     a('hall-north', 'شبستان شمالی، درون (بیشتر حدسی)', 'The north hall, inside (mostly assumed)', 'hall', 'g', true, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -72], goto: go(1.5, -60.2, 0.1, 0.1) }),

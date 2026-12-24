@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 17, third step: after a film handed over by the owner: the doors between the halls, sun-shaped fans, gilt ovals; pass closed
+- **Reviewed by:** the session's own look beside the film v-O2lC8i2GUPM (180 to 329 s), frame by frame.
+- **Doors between the great hall and the halls of piers** moved to the second and third bay from the amber one, where the film shows them, amber panes and all; all other doors there dark, shut wood. The northernmost aisle of the halls of piers runs on inward behind the wall of the great panel.
+- **Great hall:** fans over doors and upper windows as half suns of blue, green and yellow; glass brighter by day, piers clearer, their marble warm white (its light still stood at the hall's old place).
+- **Beside the zarih:** the gilt ovals on the piers at their true size, filled with gold glass.
+- **Left for the next pass, all legible or nearly so on this film:** the green lit writing in the amber bay (9:40), the great hall's bands on the south side, the borders of the tomb chamber's panels (blue stars on silver round a green field), sun with rays in the vault behind the zarih, the ledge's drops; Hosseini street and the square's masts from the ride of 2022.
+
 ## 2026-12-24: pass 17, second step: crossing ribs in the vaults of the tomb chamber and the rooms behind the zarih
 - **Reviewed by:** the scores after pass 16 (point 1: "random triangles", ribs and star fields of bl12 missing); the session's own look beside bl12 and dh-tomb-up.
 - **Vaults** (`ribs()` in `crisp-mirror.js`): flat bands of fine silver mosaic climb aslant from both springings and cross each other, with an eight-pointed star in every lozenge between them; before, one field of cut glass from end to end. Their number and spacing are ours (C, D): both pictures show the vaults only in part.
