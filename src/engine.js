@@ -49,8 +49,8 @@ export async function mountSoon(host, sceneDef, opts, off = () => false) {   // 
 
 function* mountSteps(host, sceneDef, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
-  // three.js asks each new shader for its error log, and the answer waits for all the card has to do (20 to 600 ms each): visitors are spared it; ?debug=1 (every test tool) and ?shaders=1 ask
-  if (typeof location !== 'undefined') { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = q.get('debug') === '1' || q.get('shaders') === '1'; }
+  // three.js asks each new shader for its error log, and the answer waits for all the card has to do (20 to 600 ms each): visitors are spared it; ?debug=1 (every test tool) and ?shaders=1 ask, ?shaders=0 never
+  if (typeof location !== 'undefined') { const q = new URLSearchParams(location.search); renderer.debug.checkShaderErrors = (q.get('shaders') ?? q.get('debug')) === '1'; }
   const STILL = opts.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = renderer.domElement; cv.className = 'scene3d'; cv.setAttribute('aria-hidden', 'true');
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;opacity:0;transition:opacity .9s ease';   // (black behind: soft leaf edges let the page through)

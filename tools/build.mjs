@@ -7,6 +7,7 @@
 // The part viewer (parts/index.html) is built every time: its index lists every module under src/scenes/ and src/lib/
 // that exports `meta` and `build` (one thing per file; see src/lib/README.md), read from the source without running it.
 import { build } from 'esbuild';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
@@ -39,11 +40,14 @@ const partsPlugin = { name: 'parts-index', setup(b) {
   b.onLoad({ filter: /.*/, namespace: 'parts' }, () => ({ contents: partsIndex, resolveDir: process.cwd(), loader: 'js' }));
 } };
 
+const strays = (e) => { try {   // what git does not know among the files it stopped at: half-copied, or deleted upstream and still lying in an old worktree
+  const files = [...new Set((e.errors || []).map((x) => x.location?.file).filter(Boolean))], odd = files.filter((f) => execFileSync('git', ['ls-files', '--', f], { encoding: 'utf8' }).trim() === '');
+  if (odd.length) console.error(`git does not know ${odd.join(', ')}: a stray copy? Remove it, or finish it, and build again.`); } catch { /* no git here */ } throw e; };
 const out = await build({
   entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
-});
+}).catch(strays);
 // every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js
 for (const f of Object.keys(out.metafile.outputs)) {
   if (!f.endsWith('.js')) continue;

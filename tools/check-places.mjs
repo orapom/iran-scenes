@@ -45,6 +45,7 @@ if (args.some((a) => a === '-' || /\.geojson$|\.json$/.test(a))) {
     else {
       for (const f of REQ_FILES) if (!existsSync(P(id, f))) flag('missing ' + f);
       for (const d of REQ_DIRS) if (!existsSync(P(id, d)) || !statSync(P(id, d)).isDirectory()) flag('missing ' + d + '/');
+      const paths = git('grep', '-lIE', '/(Users|home)/[a-z][a-z0-9_-]*/(p|Desktop|Documents|Downloads|Library|\\.)', '--', 'places/' + id); if (paths) warn.push('a path of somebody\'s machine in ' + paths.split('\n').slice(0, 3).join(', '));
       // newest changelog entry vs. last committed code change
       const ch = existsSync(P(id, 'CHANGELOG.md')) ? readFileSync(P(id, 'CHANGELOG.md'), 'utf8') : '';
       const dates = [...ch.matchAll(/^##\s+(\d{4}-\d{2}-\d{2})/gm)].map((m) => m[1]).sort();

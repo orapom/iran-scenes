@@ -18,7 +18,7 @@ const canvas = () => { const c = dead({ width: 300, height: 150, style: {} }), g
 const def = (k, v) => Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
 def('document', dead({ createElement: canvas, createElementNS: canvas, fonts: { load: async () => [], ready: Promise.resolve() } }));
 def('location', { search: '', hash: '', pathname: `/${id}/`, href: `http://localhost/${id}/` }); def('window', globalThis); def('self', globalThis);
-def('matchMedia', () => ({ matches: false, addEventListener() {} })); def('OffscreenCanvas', class { constructor() { return canvas(); } }); globalThis.addEventListener ??= () => {}; def('requestAnimationFrame', () => 0); def('devicePixelRatio', 1); def('innerWidth', 1280); def('innerHeight', 800); def('localStorage', dead({ getItem: () => null })); def('Image', canvas); def('getComputedStyle', () => dead());
+def('matchMedia', () => ({ matches: false, addEventListener() {} })); def('OffscreenCanvas', class { constructor() { return canvas(); } }); globalThis.ImageData ??= class { constructor(a, w, h) { if (typeof a === 'number') { h = w; w = a; a = new Uint8ClampedArray(w * h * 4); } this.data = a; this.width = w; this.height = h ?? a.length / 4 / w; } }; globalThis.addEventListener ??= () => {}; def('requestAnimationFrame', () => 0); def('devicePixelRatio', 1); def('innerWidth', 1280); def('innerHeight', 800); def('localStorage', dead({ getItem: () => null })); def('Image', canvas); def('getComputedStyle', () => dead());
 process.on('unhandledRejection', () => {});   // (files the page would fetch are not here)
 
 const T = mkdtempSync(join(tmpdir(), 'walk-')); process.on('exit', () => rmSync(T, { recursive: true, force: true }));

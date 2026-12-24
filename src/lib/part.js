@@ -39,7 +39,7 @@ export function validateMeta(meta, file = '') {
     if (!s || !['w', 'd', 'h'].every((k) => typeof s[k] === 'number' && s[k] >= 0)) P.push('size needs { w, d, h } in metres');
   }
   if (!Array.isArray(meta.sources) || !meta.sources.length || !meta.sources.every(str)) P.push('sources needs at least one entry');
-  if (meta.budget != null && (typeof meta.budget !== 'object' || (meta.budget.tris != null && !(meta.budget.tris > 0)))) P.push('budget.tris must be a positive number');
+  if (meta.budget != null && (typeof meta.budget !== 'object' || (meta.budget.tris != null && !(meta.budget.tris >= 0)))) P.push('budget.tris must be a number, 0 for a part of light or points');
   return P;
 }
 

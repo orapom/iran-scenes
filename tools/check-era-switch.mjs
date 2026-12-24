@@ -15,7 +15,7 @@ for (const id of ids) {
       const w = (t) => new Promise((f) => setTimeout(f, t)), v0 = window.__view, a = v0.explore.info(), to = eras.find((e) => e !== v0.era); let most = 0, last = performance.now(), on = true;
       const tick = () => { const n = performance.now(); most = Math.max(most, n - last); last = n; if (on) requestAnimationFrame(tick); }; tick();
       window.__setEra(to); while (window.__view === v0) await w(30); const c = window.__view.explore.info(); await w(1300); on = false;
-      const e = window.__view.explore.info(), d = (m, n) => Math.hypot(...m.pos.map((x, k) => x - n.pos[k]));
+      const e = window.__view.explore.info(), d = (m, n) => Math.hypot(m.pos[0] - n.pos[0], m.pos[2] - n.pos[2], m.fly ? m.pos[1] - n.pos[1] : m.pos[1] - m.floor - n.pos[1] + n.floor);   // (on foot the height over the ground: the ground itself may differ from state to state)
       return { to, moved: +d(a, c).toFixed(2), later: +d(a, e).toFixed(2), turn: +Math.abs(a.yaw - e.yaw).toFixed(3), tilt: +Math.abs(a.pitch - e.pitch).toFixed(3), state: e.state, mode: e.fly === a.fly, fly: e.fly, level: `${a.level}>${e.level}`, pos: e.pos.join(','), pads: document.querySelectorAll('canvas.scene3d').length, longest: Math.round(most), url: location.search.includes('explore=1') };
     }, eras);
     const ok = r.state === 'on' && r.mode && r.later < 1.5 && r.turn < 0.01 && r.tilt < 0.01 && r.pads === 1; if (!ok) bad++;

@@ -1,7 +1,8 @@
 // How long does the page stand still? The longest gap between two frames (ms) in each scene for: the first seconds after
 // it opens, the first step into explore mode, the first jump inside, and the first change from day to night (inside, then
 // back out), each the first time it happens (a fresh browser per scene, so no shader is ready beforehand).
-//   node tools/check-freeze.mjs <base url> <scene ids, comma separated> [--wait 8 (seconds before the first step in; 1: at once)] [--mobile] [--shots <dir>]
+//   node tools/check-freeze.mjs <base url> <scene ids, comma separated> [--wait 8 (seconds before the first step in; 1: at once)] [--mobile] [--era complete] [--shots <dir>]
+// (shaders=0: as for a visitor, no error log is asked for each shader; a broken shader shows in shot.mjs, not here.)
 // Prints one JSON line per scene: { id, open, enter, in: ms from the press to being in, inside, night, out, day: ms, ready: ms, programs: [before, after], why, errors }. `why` is the
 // time spent (ms) in the graphics calls of each step: sh = shaders, tex = textures, buf = geometry, js = the rest of the
 // longest frame. On a busy machine compare two builds in turn, not one number. Needs Playwright and Chrome.
@@ -9,7 +10,7 @@ import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const argv = process.argv.slice(2), val = (k, d) => (argv.includes(k) ? argv.splice(argv.indexOf(k), 2)[1] : d);
-const wait = Number(val('--wait', 8)), shots = val('--shots', null), mobile = argv.includes('--mobile'), [base, ids] = argv.filter((a) => !a.startsWith('--'));
+const wait = Number(val('--wait', 8)), shots = val('--shots', null), mobile = argv.includes('--mobile'), era = val('--era', null), [base, ids] = argv.filter((a) => !a.startsWith('--'));
 if (shots) mkdirSync(shots, { recursive: true });
 // where "inside" is: the site map's room of this name, else its first built room or hall
 const ROOM = { 'alaeddin-hossein-shrine': 'tomb', 'imam-ali-shrine': 'tomb', 'persepolis-site': 'apadana-hall', 'saadabad-palace': 'wp-hall', 'golestan-palace': 'ayineh', 'prophets-mosque': 'rawdah' };
@@ -28,11 +29,11 @@ for (const id of ids.split(',')) {
     requestAnimationFrame(tick);
     window.__take = () => { const r = { ms: Math.round(F.max), at: F.at }; F.max = 0; F.at = null; return r; };
   });
-  const out = { id }, why = {};
+  const out = { id, ...(era ? { era } : {}) }, why = {};
   const step = async (name, fn, s) => { await page.evaluate(() => window.__take()); if (fn) await page.evaluate(fn[0], fn[1]); await page.waitForTimeout(s * 1000); const r = await page.evaluate(() => window.__take()); out[name] = r.ms; why[name] = r.at; };
   const pic = async (n) => { if (!shots) return; const u = await page.evaluate(() => { window.__view.frame(); return document.querySelector('canvas.scene3d').toDataURL('image/jpeg', 0.85); }); writeFileSync(`${shots}/${id}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); };
   try {
-    const t0 = Date.now(); await page.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00`);
+    const t0 = Date.now(); await page.goto(`${base}/${id}/?debug=1&date=2026-12-22&time=12:00&shaders=0${era ? `&era=${era}` : ''}`);
     await page.waitForFunction(() => window.__view, null, { timeout: 120000 }); out.ready = Date.now() - t0;
     const programs = () => page.evaluate(() => window.__view.renderer.info.programs.length), n0 = await programs();
     await step('open', null, wait); await pic('open');
