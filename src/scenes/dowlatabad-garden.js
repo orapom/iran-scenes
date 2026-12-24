@@ -5,6 +5,7 @@
 // by night the pavilion is floodlit gold, the orsi glows, the tower is washed blue and violet, and all of it lies doubled
 // in the pool (w47). All of it on the true plan (dowlatabad-garden/layout.js), and all of it open to the walker.
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PerspectiveCamera, Mesh, MeshBasicMaterial } from 'three';
+import { sunLight } from '../lib/sun-light.js';
 import { shared } from './dowlatabad-garden/context.js';
 import { ZF, POOL, SARDAR, WALLS, WALK, TURN, SOUTH } from './dowlatabad-garden/layout.js';
 import { build as pavilion } from './dowlatabad-garden/pavilion.js';
@@ -59,12 +60,11 @@ function build(ctx) {
   const water = pool(renderer, noise, sunDir, { w: W, l: Lp, cx: 0, cz, y: POOL.water, step: POOL.step, first: POOL.first - cz }, (sc) => { if (!skip.sprites) skip.sprites = sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); });
   scene.add(water.mesh);
 
-  // sunlight with shadows, drawn once round the pavilion and the pool; walking off down the garden moves them along
+  // sunlight with shadows round the pavilion and the pool; walking off down the garden moves them along
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 10, -36), at = mid.clone();
-  const aim = () => { sun.position.copy(at).addScaledVector(lightDir, 150); sun.target.position.copy(at); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -48; sc.right = 48; sc.top = 48; sc.bottom = -48; sc.near = 40; sc.far = 300;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; aim(); scene.add(sun, sun.target);
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.05; scene.add(sun, sun.target);
+  const area = () => [[-42, -1, at.z - 46], [42, 34, at.z + 46]], light = sunLight(ctx, sun, { north: 131.5, box: area(), dir: lightDir, bias: 0.1 });   // the real sun, by night the moon (src/lib/sun-light.js)
 
   // what stops the walker beside the walls: the hedges (the water has no floor)
   const none = new MeshBasicMaterial(), hedge = [-1, 1].map((s) => new Mesh(box(s * (WALK.b + 0.62) - 0.5, s * (WALK.b + 0.62) + 0.5, -0.1, 1, TURN, SARDAR.z - 8), none));
@@ -93,20 +93,23 @@ function build(ctx) {
       // a tall screen steps back along the pool, so the pines still frame the pavilion (c02, c34)
       camera.position.z += 18 * (1 - MathUtils.smoothstep(camera.aspect, 0.5, 0.95));
       water.update(t); crowd.update(t, dt, camera); for (const h of hooks) h.update(t, dt, camera);
-      const cz2 = S.eye.z > 24 ? Math.round((S.eye.z - 30) / 30) * 30 : mid.z; if (cz2 !== at.z) { at.z = cz2; aim(); }
+      const cz2 = S.eye.z > 24 ? Math.round((S.eye.z - 30) / 30) * 30 : mid.z; if (cz2 !== at.z) { at.z = cz2; light.fit(area()); }
     },
     applyColors(col, night, sky) {
+      light.follow(sky, night); if (sky?.sunDrawn) sunDir.copy(sky.sunDrawn);   // (the glint on the pool)
       U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - night)).lerp(C.hazeNight, night);
       const k = MathUtils.lerp(0.0030, 0.0024, night); scene.fog.color.copy(C.haze); scene.fog.density = k;
       C.sunCol.copy(C.sunDay).lerp(C.moon, night); water.colors(night, C.haze, k, C.sunCol);
       for (const h of hooks) h.applyColors(col, night, sky);
       crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.5 * U.uLamp.value, 0.4 * U.uLamp.value);
-      const { hemi, back, key } = lights; sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.4, night);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.3, 0.28, night);
+      const { hemi, back, key } = lights; sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.4, night) * light.k;
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.3, 0.28, night) * light.open;
       back.intensity = 0; key.intensity = 0;
     },
   };
 }
 
-export default { id: 'dowlatabad-garden', label: { province: 'یزد', city: 'یزد', place: 'باغ دولت‌آباد' }, build, sitemap: () => import('./dowlatabad-garden/sitemap.js') };
+export default { id: 'dowlatabad-garden', label: { province: 'یزد', city: 'یزد', place: 'باغ دولت‌آباد' }, build,
+  sky: { date: '2027-03-30', time: '15:10' },   // it opens on the hour it was composed for: the sun in the south-west, 37 degrees up
+  sitemap: () => import('./dowlatabad-garden/sitemap.js') };

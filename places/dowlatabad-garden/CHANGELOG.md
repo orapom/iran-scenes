@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 248, 37 up.
+- The scene opens on 30 March at 15:10, when the real sun stands just there, so the opening picture is the one it was; the glint on the pool follows the drawn sun.
+- Baked and left: the light and dark sides of the trees' crowns (made for the afternoon).
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: the Sardar, and the Codex review
 - **Changed:** built the outside of the Sardar at the far end of the pool, the wall between the inner and outer garden and
   the date palm; the walk now goes to the end of the garden. From the review: phone view steps back so the pines frame it;
