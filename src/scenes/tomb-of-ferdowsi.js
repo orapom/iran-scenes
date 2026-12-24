@@ -18,6 +18,7 @@ import { pond, WATER } from './tomb-of-ferdowsi/pond.js';
 import { visitors } from './tomb-of-ferdowsi/visitors.js';
 import { build as hall } from './tomb-of-ferdowsi/hall.js';
 import { POOL, POND, STATUE, LAMPS, TER } from './tomb-of-ferdowsi/plan.js';
+import { sunLight } from '../lib/sun-light.js';
 
 // the statue with the tomb behind it (r050 and many visitors' photos): standing at the south-west corner of his lily
 // pond, ~10 m from the seated poet, who is seen ~50 degrees from his front on the right (face, both hands, the book);
@@ -56,13 +57,11 @@ function build(ctx) {
   out.add(water.mesh);
   const PE = pond(ctx, { side: 1, mirror: { renderer, sunDir: lightDir, skip, only } }), PW = pond(ctx, { side: -1 }), pondW = PE.userData.water; out.add(PE, PW, pondW.mesh);
 
-  // sunlight with shadows, drawn once, fitted round the tomb, the plaza and the ponds
+  // the real sun, by night the moon, with shadows (src/lib/sun-light.js), fitted round the tomb, the plaza and the ponds
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(4, 6, 33);
-  sun.position.copy(mid).addScaledVector(lightDir, 160); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -66; sc.right = 66; sc.top = 66; sc.bottom = -66; sc.near = 40; sc.far = 300;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  const sun = new DirectionalLight(0xffffff, 3);
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.05;
+  const light = sunLight(ctx, sun, { north: 44.9, box: [[-52, -3, -24], [60, 20, 90]], dir: lightDir, bias: 0.1 });
   scene.add(sun, sun.target);
 
   // the rooms inside: built on the first need (exploring, or a camera near a door), shown only from in or near them
@@ -120,6 +119,7 @@ function build(ctx) {
       if (HL && HL.visible) for (const c of inPeople) c.update(t, dt, camera);
     },
     applyColors(col, night, sky) {
+      light.follow(sky, night);
       S.setNight(night); night0 = night;
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.35 * (1 - night)).lerp(C.hazeNight, night);
       const fk = MathUtils.lerp(0.0028, 0.0022, night);
@@ -130,12 +130,14 @@ function build(ctx) {
       if (HL) HL.userData.applyColors(col, night);
       for (const c of people) { c.applyColors(col, night); c.setFill(0.4 * U.uLamp.value, 0.34 * U.uLamp.value, 0.26 * U.uLamp.value); }
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.4, night);
+      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.4, night) * light.k;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.4, 0.28, night);
+      hemi.intensity = MathUtils.lerp(1.4, 0.28, night) * light.open;
       back.intensity = 0; key.intensity = 0;
     },
   };
 }
 
-export default { id: 'tomb-of-ferdowsi', label: { province: 'خراسان رضوی', city: 'توس', place: 'آرامگاه فردوسی' }, build, sitemap: () => import('./tomb-of-ferdowsi/sitemap.js') };
+export default { id: 'tomb-of-ferdowsi', label: { province: 'خراسان رضوی', city: 'توس', place: 'آرامگاه فردوسی' }, build,
+  sky: { date: '2027-06-22', time: '16:00' },   // it opens near the hour it was composed for: the sun in the west, 32 degrees up
+  sitemap: () => import('./tomb-of-ferdowsi/sitemap.js') };

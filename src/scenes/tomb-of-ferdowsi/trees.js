@@ -133,7 +133,7 @@ export function trees3d(patchMist = () => {}, uLamp = { value: 0 }) {
         vTw = mvPosition.xyz;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); night(sh);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = 0.05;   // (leaves do not turn white against a low sun)').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); night(sh);
   };
   leafMat.customProgramCacheKey = () => 'tf-' + key;
   patchMist(leafMat, { key });

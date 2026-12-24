@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 292, 38 up, where the sun never stands that high.
+- The scene opens on 22 June at 16:00, the hour nearest to that light (14 degrees off). Leaves no longer turn white against a low sun.
+- Left as it was: from the set view the sky hangs as for a view to the south-south-west (README), so the drawn sun and the light agree only on foot. Baked: the light and dark sides of the trees' crowns.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: the statue modelled in Blender
 - **Changed:** the statue is now a Blender model shaped from photos (face, turban, shawl, folds, book, pitched base) with
   baked normal and occlusion maps; it replaces the carving done in the browser (`carve.js`, removed).
