@@ -309,3 +309,30 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T11:58,9b5fbdc2,15,after,streets,today,6.5,5,60,claude-opus-5-6,none,,0,colonnade gate shopfronts and signs missing
 2026-12-24T11:58,9b5fbdc2,15,after,car-park,today,6.5,6,85,claude-opus-5-6,light,code,3,repeated cars and blank background houses
 2026-12-24T11:58,9b5fbdc2,15,after,texts,today,6,7,80,claude-opus-5-6,new,code,26,scrolls in place of names on zarih crest
+2026-12-24T13:16,f87f1da5,16,after,whole,today,6,7,95,claude-opus-5-6,none,,0,dome too navy and paving plastic
+2026-12-24T13:16,f87f1da5,16,after,front,today,6.5,7.5,95,claude-opus-5-6,refine,code,6,sparse balcony lattice and coarse arabesque
+2026-12-24T13:16,f87f1da5,16,after,great-iwan,today,6,7,90,claude-opus-5-6,refine,code,4,vault is a checker of blocks
+2026-12-24T13:16,f87f1da5,16,after,porch-galleries,today,5.5,6,85,claude-opus-5-6,rebuild,code,16,oversized repeating tile patterns
+2026-12-24T13:16,f87f1da5,16,after,minarets,today,6.5,7.5,95,claude-opus-5-6,light,code,1,medallions too large and flat
+2026-12-24T13:16,f87f1da5,16,after,dome,today,6.5,7.5,95,claude-opus-5-6,light,code,3,navy grid hides gold and turquoise zones
+2026-12-24T13:16,f87f1da5,16,after,east-face,today,6,7,90,claude-opus-5-6,none,,0,pier rosettes turned into large cartouches
+2026-12-24T13:16,f87f1da5,16,after,west-face,today,5.5,6,80,claude-opus-5-6,none,,0,frieze and cartouches have no script
+2026-12-24T13:16,f87f1da5,16,after,court,today,6,6.5,85,claude-opus-5-6,none,,0,pastel paving and missing background buildings
+2026-12-24T13:16,f87f1da5,16,after,square,today,6,7,90,claude-opus-5-6,light,code,2,slabs too large and too clean
+2026-12-24T13:16,f87f1da5,16,after,clock-tower,today,6,7,90,claude-opus-5-6,light,code,2,washed-out tile panels without brick frames
+2026-12-24T13:16,f87f1da5,16,after,tomb-chamber,today,6,7,90,claude-opus-5-6,new,code,10,mirror mosaic is random noise
+2026-12-24T13:16,f87f1da5,16,after,zarih,today,6.5,7.5,95,claude-opus-5-6,refine,code,4,crest ovals with scrolls instead of names
+2026-12-24T13:16,f87f1da5,16,after,south-hall,today,5.5,6.5,80,claude-opus-5-6,light,code,1,smeared vault mosaic and blank inscriptions
+2026-12-24T13:16,f87f1da5,16,after,side-porticos,today,5.5,6.5,85,claude-opus-5-6,refine,code,4,sparse stamped arabesque
+2026-12-24T13:16,f87f1da5,16,after,mosque-outside,today,6,7,90,claude-opus-5-6,none,,0,dark flat doors without open lattice
+2026-12-24T13:16,f87f1da5,16,after,mosque-inside,today,5,5,75,claude-opus-5-6,none,,0,no photos; uniform brick and flat light
+2026-12-24T13:16,f87f1da5,16,after,north-hall,today,4.5,5,65,claude-opus-5-6,none,,0,no photos; bare box with repeated carpets
+2026-12-24T13:16,f87f1da5,16,after,seminary,today,5,6.5,85,claude-opus-5-6,none,,0,polygon leaves and plastic pool
+2026-12-24T13:16,f87f1da5,16,after,library,today,5,6,75,claude-opus-5-6,none,,0,blank walls and noisy amber glass
+2026-12-24T13:16,f87f1da5,16,after,museum,today,5,7,85,claude-opus-5-6,none,,0,flat materials and blocky stools
+2026-12-24T13:16,f87f1da5,16,after,observatory-roofs,today,5.5,6.5,80,claude-opus-5-6,none,,0,flat oversized brick and crude octagon tiles
+2026-12-24T13:16,f87f1da5,16,after,precinct-air,today,5.5,7,85,claude-opus-5-6,none,,0,box city with stretched wall textures
+2026-12-24T13:16,f87f1da5,16,after,east-court,today,6,6,80,claude-opus-5-6,none,,0,plain slab gates and empty ground
+2026-12-24T13:16,f87f1da5,16,after,streets,today,6.5,5.5,65,claude-opus-5-6,refine,code,4,no gateway or shops or signs in view
+2026-12-24T13:16,f87f1da5,16,after,car-park,today,6.5,6,80,claude-opus-5-6,none,,0,surface too new and cars repeat
+2026-12-24T13:16,f87f1da5,16,after,texts,today,6.5,7,80,claude-opus-5-6,light,code,3,flat letters and gaps around minaret band

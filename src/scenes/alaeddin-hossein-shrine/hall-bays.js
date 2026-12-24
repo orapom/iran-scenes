@@ -6,7 +6,7 @@ import { tilePainter } from '../../lib/shrine/tiles.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
 import { guard, rect } from './inner-kit.js';
-import { SOUTH } from './inner-plan.js';
+import { DZ, SOUTH } from './inner-plan.js';
 import { crisp } from './crisp-mirror.js';
 import { inside } from './inside.js';
 import { khatai } from './khatai.js';
@@ -78,7 +78,7 @@ export function pierSheet(k = 1) {
 const KEEP = new WeakMap();
 export function bayMats(ctx) {
   let m = KEEP.get(ctx); if (m) return m; const k = shared(ctx).phone ? 0.5 : 1, Q = SOUTH;
-  const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -12.4, 0.5], [20, 2.8, -12.4, 0.5], [-12, 3, -25, 1.7], [12, 3, -25, 1.7], [0, 3, -28, 1.7]], lamp: [[-14, 5.4, -14.5, 1.05], [14, 5.4, -14.5, 1.05], [-5.5, 5.4, -14.5, 0.9], [5.5, 5.4, -14.5, 0.9]] });
+  const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34 + DZ, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -12.4, 0.5], [20, 2.8, -12.4, 0.5], [-12, 3, -25, 1.7], [12, 3, -25, 1.7], [0, 3, -28, 1.7]].map(([x, y, z, k]) => [x, y, z + DZ, k]), lamp: [[-14, 5.4, -14.5, 1.05], [14, 5.4, -14.5, 1.05], [-5.5, 5.4, -14.5, 0.9], [5.5, 5.4, -14.5, 0.9]].map(([x, y, z, k]) => [x, y, z + DZ, k]) });
   m = { brick: R.mat(brickSheet(), { two: true }), back: R.mat(backSheet(k)), span: R.mat(spandrelSheet(k)), line: R.mat(liningSheet(k), { two: true }), plate: R.mat(plateSheet(k)), stone: R.mat(null, { col: '#c3b496' }), white: R.mat(null, { col: '#cfcabb' }), ink: R.mat(null), grille: R.mat(grilleSheet()), pier: crisp(ctx, 'hall', { map: pierSheet(k), uvm: PIER, piece: 0.04, tilt: 0.2, calm: 0.5, gain: 2.3, inlay: 1, tint: '#f1f1f4' }), wood: R.mat(null, { col: '#5a3524' }) }; KEEP.set(ctx, m); return m;
 }
 const half = (L) => { const i = L.findIndex(([x], n) => n > 0 && x >= -1e-6); return L.slice(i); };

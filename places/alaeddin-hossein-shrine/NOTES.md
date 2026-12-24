@@ -536,3 +536,33 @@ and turned 27.4 degrees; both corners of the front fall within 0.3 m of the mapp
 
 ## People at prayer
 Every worshipper has a clay tablet (mohr) where the forehead comes down (the owner, 24 Dec 2026: it is Shia prayer). Seen in the great hall itself, Eid prayer (dh-hall-prayer, lower right corner): round, buff, about 65 mm across and 20 mm thick (beside phones of about 150 mm, C), one or two before each man, on a green cloth runner about 0.35 m wide laid along the whole row, about 0.75 m before the toes; at the row's other end the runner is made of several pieces. Bags with shoes and wrapped breads lie beside them (not built). By the wall and in the small rooms the tablet lies on the carpet (assumed).
+
+## The two halls of piers
+Where the mirrored hall with flat painted ceilings on square piers lies was open for three passes. Settled in pass 17 (24 Dec 2026) by independent ways that agree:
+| # | Way | What it shows | Source |
+|---|---|---|---|
+| H1 | The qibla sign | on the pier right of the preacher's place an arrow points straight into the wall behind it. The qibla is compass 237, the front looks to 207: that wall is the southern one (30 degrees off; every other wall would be 60 or more). With it on one's left one looks along the hall to the tomb: so the hall lies **east** of the rooms by the zarih | pier-hall-mehr-38, -40, dh-pierhall-5 (B) |
+| H2 | Through the portico's gilt door | on ls27 one looks north through it, across a mirrored hall, at a dark door under a round fan between two narrow windows: the pier hall's northern wall (dh-pierhall-7, pier-hall-doors-rep07). On os1925 the same door stands open to daylight right of the preacher, that is west of him: at x 11.15, where the portico ends | ls27, os1925, mehr-40 (B) |
+| H3 | The outer wall | on irantarh-2 (dome in the south, so the east wall) the first buttress has a tall dark double door in its niche and a round window over it; dh-hall-two shows at the hall's end a dark double door in the middle and windows over it. The buttress's middle is z -18.5 | irantarh-2, dh-hall-two, c2017-4 (C) |
+| H4 | Room for it | south wall at z -9.15, axis -18.5, aisles from the picture: the northern wall comes out at z -32.7. There the roof has its joint between the older, darker sheet and the newer one (z -33 on the satellite pictures and v-jKi5c-12), and the next buttresses (-46.5, -74.5) then stand in the axes of the great hall (-33.4 to -56.9) and of the north hall (-57.4 to -87.4) | plan.js, satellite (C) |
+| H5 | The other side | through the arch, past the lamp and a second arch, stand again a parapet, three windows and flat ceilings: a **western** twin; a wooden partition with a curtain parts the two sides (men east, women west: bl03, bl04) | os1972, os1634, mehr-34 (B that it exists, D its details) |
+Consequence: the great hall of hanging capitals stands 24.2 m farther north than passes 2 to 16 had it, and the north hall is 30 m deep, not 54.
+
+Measured on dh-hall-two (carpets of 3.5 x 2.5 m as the scale: 94 pixels a metre at the near piers, 65 at the end wall) and mehr-40; C, about 5 %:
+| # | Fact | Value |
+|---|---|---|
+| H6 | Nave between the piers; pier; bays | 7.9 m; 0.95 m; clear bays 4.5, 4.7 and 4.0 m from the arch to the end wall, 15.1 m in all |
+| H7 | Aisles | one on the south, 4.45 m; two on the north (os0977, os1925, os1958: two rows of piers there), 3.98 and 4.4 m |
+| H8 | Heights | onyx 1.55; foot of the beam 4.75; parapet to 6.1; windows 6.2 to 8.4; ceiling 9.3; aisles 5.0 |
+| H9 | End door | 1.75 m wide, 3.55 m to the top of its fan |
+| H10 | Great arch | clear 4.6 m; springing 4.7, tip 7.7 m |
+| H11 | Pier's long panel | a chain of clear lozenges with an eight-pointed star and rose cross-shaped shields by turns, one every 0.44 m; border of cut rosettes and buds; guards of cut pyramids (dh-pierhall-5) |
+| H12 | Great panel beside the arch | about 3.0 x 2.75 m: rust border with long cartouches, in the middle painted roses in a scalloped ring (dh-pierhall-8, -10) |
+| H13 | Nave's ceiling | three fields between raised beams of white cartouches, each with three great painted flowers in a row, wreath along the edge (dh-hall-two) |
+| H14 | Lamps | in the nave lamps of many lilies with rosy rims, small ones of the same kind in the aisles (dh-pierhall-6, os0105) |
+Ours (D): what lies in the corners beside the arms north of the zarih; the bowl over the great lamp; the western hall's details; the vestibule behind the cupboards in the north-east corner (outside, a door stands open there: irantarh-2). Left out: pictures, banners and cloths of single days.
+
+## The halls' long walls
+irantarh-2, straight on; scale 35.5 pixels a metre from the buttresses 28 m apart; C. From a buttress's middle outward: half its width 2.24 m; slim panel of brick maze to 3.5; pilaster with a chain of lozenges 3.72 to 4.57; blind arch 2.75 m wide round 6.3; pilaster 8.02 to 8.87;
+recess 4.1 m wide round 11.1 with three round-headed openings; last pilaster at 14. Upper storey the same. In the buttress two niches 2.15 m wide lined with tile, tips at 6.15 and 10.9 m, the lower with a double door 1.95 x 3.2 m under a round head. In the first recess north of the first buttress the middle opening is a door, open.
+Until pass 16 all bays had two windows and the buttress was 3 m wide. The western wall is taken as the same (D). Its band of white writing on violet is not read (720 px): plain scrolls.

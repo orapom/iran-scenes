@@ -2,7 +2,7 @@
 // set on the earth by the shrine's outline in OpenStreetMap (NOTES.md "Site map"). Rooms of which only the envelope is known say so
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
 import { COOLERS, SIZE } from './water-coolers.js';
-import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
+import { ALLEY, NAVE, PIERS, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { ROWS } from './shops-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
 import { GATE } from './gate-plan.js';
@@ -46,8 +46,11 @@ export const sitemap = {
     a('side-iwan-e', 'ایوان شرقی', 'The east iwan', 'iwan', 'g', true, box(s - SIDE.iwan.d, s, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(22, -0.4, W, 0.18) }),
     a('side-iwan-w', 'ایوان غربی', 'The west iwan', 'iwan', 'g', true, box(-s, -s + SIDE.iwan.d, SIDE.iwan.z - 2.68, SIDE.iwan.z + 2.68), { part: P + 'sides', goto: go(-22, -0.4, E, 0.18) }),
     a('halls', 'شبستان‌های بزرگ (بیرون)', 'The great prayer halls (outside)', 'building', 'g', true, HALL_RIM, { h: 12.4, part: P + 'hall', label: [0, -66], goto: go(34, -30, 1.1, 0.12) }),
-    a('hall-south', 'شبستان جنوبی (درون)', 'The south hall, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -21], goto: go(19, -11.5, 1.05, 0.12) }),
-    a('hall-north', 'شبستان شمالی، درون (بیشتر حدسی)', 'The north hall, inside (mostly assumed)', 'hall', 'g', true, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -52], goto: go(1.5, -36, 0.1, 0.1) }),
+    a('pier-hall-e', 'تالار آینهٔ شرقی، با ستون‌های چهارگوش', 'The eastern mirrored hall, on square piers', 'hall', 'g', true, box(PIERS.x0, PIERS.x1, PIERS.zn, PIERS.zs), { part: P + 'pier-hall', goto: go(10.6, PIERS.ax, E, 0.16) }),
+    a('pier-hall-w', 'تالار آینهٔ غربی (قرینهٔ شرقی، از دور دیده شده)', 'The western mirrored hall (twin of the eastern, seen only from afar)', 'hall', 'g', true, box(-PIERS.x1, -PIERS.x0, PIERS.zn, PIERS.zs), { part: P + 'pier-hall', goto: go(-10.6, PIERS.ax, W, 0.16) }),
+    a('nave', 'رواق پشت ضریح (کنج‌ها حدسی)', 'The rooms north of the zarih (corners assumed)', 'hall', 'g', true, [[-9, NAVE.s[0]], [9, NAVE.s[0]], [9, -20.8], [NAVE.nx, -20.8], [NAVE.nx, NAVE.z1], [-NAVE.nx, NAVE.z1], [-NAVE.nx, -20.8], [-9, -20.8]], { part: P + 'nave', goto: go(0, -26, S, 0.12) }),
+    a('hall-south', 'شبستان بزرگ، شبستان حضرت امام رضا (ع) (درون)', 'The great hall, named after Imam Reza, inside', 'hall', 'g', true, box(-SOUTH.x, SOUTH.x, SOUTH.z1, SOUTH.z0), { part: P + 'south-hall', label: [-12, -45], goto: go(19, -35.7, 1.05, 0.12) }),
+    a('hall-north', 'شبستان شمالی، درون (بیشتر حدسی)', 'The north hall, inside (mostly assumed)', 'hall', 'g', true, [[NORTH_HALL.x0, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.z0], [NORTH_HALL.x1, NORTH_HALL.ze], [NORTH_HALL.cut, NORTH_HALL.z1], [NORTH_HALL.x0, NORTH_HALL.z1]], { part: P + 'rooms', label: [10, -72], goto: go(1.5, -60.2, 0.1, 0.1) }),
     a('mosque', 'مسجد', 'The mosque', 'building', 'g', true, box(MOSQUE.x0, MOSQUE.x1, MOSQUE.z0, MOSQUE.z1), { h: 6.4, part: P + 'buildings', goto: go(2, 29, E, 0.06) }),
     a('mosque-in', 'درون مسجد', 'The mosque, inside', 'hall', 'g', true, box(MASJED.x0, MASJED.x1, MASJED.z0, MASJED.z1), { part: P + 'rooms', nolabel: true, goto: go(12.6, 29, E, 0.12) }),
     a('clock', 'برج ساعت', 'The clock tower', 'tower', 'g', true, box(CLOCK.x0, CLOCK.x1, CLOCK.z0, CLOCK.z1), { h: 22.5, part: P + 'buildings', goto: go(-15, 45, 0.85, 0.3) }),

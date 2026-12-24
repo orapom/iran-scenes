@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 17, first step: the missing halls of square piers, the rooms north of the zarih, the great hall in its true place, the halls' long walls
+- **Reviewed by:** the scores after pass 16; the session's own look beside dh-hall-two, dh-pierhall-1 to -10, os1972, mehr-34, mehr-40, ls27, irantarh-2, day and night.
+- **Place settled** (open since pass 13; NOTES.md, H1 to H5): the qibla sign, the view through the portico's gilt door and the outer door in the first buttress agree: the hall lies east of the rooms by the zarih, a twin of it west. The great hall therefore stands 24.2 m farther north and the north hall is 30 m deep: three halls, each with a buttress and a door in its axis outside.
+- **Two mirrored halls** (`pier-hall.js`, `pier-sheets.js`): 15 x 23.6 m each; a nave 9.3 m high under three painted ceiling fields, aisles with flat mirror ceilings, piers with their two kinds of panels, parapets, coloured windows, onyx, carved end door, cupboards, stairs' undersides, iron gates, lily lamps; in the men's hall the preacher's place.
+- **Rooms north of the zarih** (`nave.js`): square bay under the great lamp, four arms, partition with its curtain. Before: the great hall began straight behind the zarih.
+- **Long outer walls** (`long-wall.js`) anew after irantarh-2: buttress 4.5 m wide (was 3) with two tiled niches, door and round window, lozenge chains, blind arches of lozenge brick, recesses with three openings instead of two windows in every bay.
+- **North hall:** the backs of its eleven doors stood at the wrong places (one bay's width for all): mended.
+- **Dome:** every lozenge a broad field of its own mustard or turquoise with a small white cluster, the dark lines a single brick wide (c2015-dome beside ours): the gold and turquoise zones stand out again, near and from the square.
+- **Seminary's garden:** its four trees from the forest's modelled twigs, smaller leaves on the shrubs, greyer greens; pool level with the ground, its blue worn. **Paving:** one warm beige, slabs hardly apart (mh-16, bl08). **Front:** laths of the balcony rails at their true thickness (dh-front-low); the great iwan's cells smaller, ochre only at their edges (mh-04).
+- **Kept against the scores:** the lamps in the lower arches are crystal, as on the pictures of 2021 and later; the globes are of 2017.
+- **Checks:** hidden lists made anew (0 px in all rooms), 82 jumps, every room reached on foot. Measured at load 16 to 30, chip least: day 5.5, night 6.1, phone 4.5/4.7, tomb 6.9, halls of piers 5.0, great hall 5.4, seminary 9.6, court 8.0.
+- **Left:** words of the long walls' band, muqarnas in the niches, the banners of single days, the western hall's own look.
+
 ## 2026-12-24: pass 16, fourth step: closer, brighter scrolls in the tiled porticos; pass closed
 - **Reviewed by:** the scores after pass 15 (side porticos: "sparse enlarged flowers"); the session's own look beside bl14 and ls27, day and night.
 - **Porticos:** wall panels in clear turquoise blue with white and yellow leaves, their scrolls a third finer and closer; ceiling, grey, yellow and navy fields likewise, and less greyed (they were dull teal with bare ground between).

@@ -3,7 +3,7 @@
 // dado of green-white marble, tall wooden doors with coloured fanlights along the north side, five windows at each end.
 import { CylinderGeometry, Group } from 'three';
 import { inside } from './inside.js';
-import { ALLEY, FLOOR, SOUTH } from './inner-plan.js';
+import { DZ, FLOOR, SOUTH } from './inner-plan.js';
 import { Bag, arch, box, face, quads, reveal } from './kit.js';
 import { blind, guard, place, prisms, rect, strip } from './inner-kit.js';
 import { hallCarpets } from './carpets-laid.js';
@@ -43,10 +43,10 @@ export function build(ctx) {
   // south: piers, brick and tile, the amber bay (hall-south-wall.js)
   G.add(southSide(ctx));
   // standing screens that part the men's and the women's places, in an L as in the photo; low tables by the doors
-  const scr = []; for (let i = 0; i < 26; i++) scr.push([-6 + i * 0.66, -21.5, 0]); for (let i = 0; i < 12; i++) scr.push([-6.35, -21.9 - i * 0.66, P / 2]);
+  const scr = []; for (let i = 0; i < 26; i++) scr.push([-6 + i * 0.66, -21.5 + DZ, 0]); for (let i = 0; i < 12; i++) scr.push([-6.35, -21.9 + DZ - i * 0.66, P / 2]);
   for (const [x, z, ry] of scr) { const T = new Bag(); T.add(M.screen, face(rect(-0.31, 0.31, 0.14, 1.89), [], { u0: -0.31, su: 0.62, v0: 0.14, sv: 1.75 })); T.add(M.wood, box(-0.31, 0.31, 0.05, 0.2, -0.04, 0.04)); for (const e of [-0.26, 0.26]) T.add(M.wood, box(e - 0.03, e + 0.03, 0, 0.07, -0.22, 0.22)); place(B, T, ry, x, z); }
-  for (const x of [8.9, 13.3]) { B.add(M.wood, box(x - 0.6, x + 0.6, 0.66, 0.72, -31.5, -31.0)); for (const a of [-0.52, 0.52]) for (const b of [-31.44, -31.06]) B.add(M.wood, box(x + a - 0.025, x + a + 0.025, 0, 0.66, b - 0.025, b + 0.025)); }
+  for (const x of [8.9, 13.3]) { B.add(M.wood, box(x - 0.6, x + 0.6, 0.66, 0.72, -31.5 + DZ, -31.0 + DZ)); for (const a of [-0.52, 0.52]) for (const b of [-31.44 + DZ, -31.06 + DZ]) B.add(M.wood, box(x + a - 0.025, x + a + 0.025, 0, 0.66, b - 0.025, b + 0.025)); }
   B.add(M.black, box(-X - 0.3, X + 0.3, 10.95, 11.0, z1 - 0.3, z0 + 0.3));
-  const F = new Bag('hall-floor'); F.add(M.floor, box(-X, X, -0.05, FLOOR - 0.0115, z1, z0)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0 - 0.1, -8.4)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
+  const F = new Bag('hall-floor'); F.add(M.floor, box(-X, X, -0.05, FLOOR - 0.0115, z1, z0)); F.add(M.floor, box(-1.3, 1.3, -0.05, FLOOR + 0.006, z1 - 0.55, z1));
   const fl = F.group(false), W0 = B.group(false); fl.add(hallCarpets(ctx)); G.add(W0, fl); G.userData.floors = [fl]; return G;
 }

@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Shiraz
 - **Scene:** `src/scenes/alaeddin-hossein-shrine.js`, parts in `src/scenes/alaeddin-hossein-shrine/`
 - **Live:** https://orapom.github.io/iran-scenes/alaeddin-hossein-shrine/
-- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, mosque, galleries, seminary court, library and museum; the east court, streets and car parks round it; two rooms whose contents are assumed (see PARTS.md)
+- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, the two halls of piers, great hall, mosque, galleries, seminary court, library and museum; the east court, streets and car parks round it; two rooms whose contents are assumed (see PARTS.md)
 
 ## What it is
 The Astaneh, the second great shrine of Shiraz: the tomb of a son of the seventh Imam, a brother of the one buried at
@@ -41,7 +41,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
 | cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
-| south hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
+| two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
+| halls' long outer walls | `long-wall.js` | irantarh-2 |
+| great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
@@ -94,7 +96,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 
 ## Known gaps
 
-- **A whole hall is missing:** the mirrored hall with flat painted ceilings on square piers (dh-hall-two, dh-pierhall-*). It opens to the tomb by an arch about 4 m wide, but the pictures do not settle on which side, and they do not fit this plan. **Question for the owner:** standing in the tomb with the face to the zarih, on which side does one go into it?
+- **The halls of piers:** the eastern one is built after some thirty pictures; the western one is its twin, seen only through two arches; the corners of the rooms between them, and the bowl over their great lamp, are ours. Banners and pictures of single days are left out.
 - **Seminary's wall to the court:** the photo of September 2026 has two blind bays between the glazed doors and the doorway and four beyond; here three and two, for the museum (its place a guess) is in the way.
 - **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Which shop stands where on the far side of Astaneh street is ours too, and the shelves behind the east shoe store. Taps and shoe racks outside: on no picture, not built.
 - **Writing:** the words are the originals', read and checked; **the hand is not yet the original's**: a font's letters at the original's places, too small, stiff and far apart. They are to be drawn anew after the photos (NOTES.md, "Best photos of the texts"). What no photo lets one read is a plain band.

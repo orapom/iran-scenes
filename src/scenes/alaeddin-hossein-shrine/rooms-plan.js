@@ -7,4 +7,4 @@ export const MASJED = { f: 0.85, x0: 11.0, x1: 28.5, z0: 22.3, z1: 35.7, top: 5.
 // the seminary's east range: library and museum on a raised floor, the way in to the garden court
 export const RANGE = { f: 1.9, top: 5.2, x0: -39.2, x1: -34.45, lib: [-4.0, 8.7], mus: [-9.3, -4.3], door: 6.5, iron: 3.1, step: [11.1, 8.1], land: [8.1, 4.7], out: 1.5, pass: [-12.6, -10.4], hall: [-42.9, -39.5, -15.6, -12.32], court: 0.51 };   // hall: the small room behind the north-east cut corner (x0, x1, z0, z1)
 export const BASE = { x0: -30.6, x1: -20.0, z0: 24.9, z1: 31.7, top: 5.0, door: -23.2 };
-export const NORTH_HALL = { x0: -25.0, x1: 24.4, z0: -33.2, z1: -87.4, ze: -82.4, cut: 16.6, top: 10.9 };   // its north-east corner is cut like the outside's (z1 to ze)
+export const NORTH_HALL = { x0: -25.0, x1: 24.4, z0: -57.4, z1: -87.4, ze: -82.4, cut: 16.6, top: 10.9 };   // its north-east corner is cut like the outside's (z1 to ze)

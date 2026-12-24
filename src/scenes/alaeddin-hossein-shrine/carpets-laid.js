@@ -3,7 +3,7 @@
 import { Color, Group } from 'three';
 import { carpets } from '../../lib/carpets/carpets.js';
 import { roomLit } from '../../lib/shrine/room-light.js';
-import { FLOOR, ROOMS, SOUTH, TOMB } from './inner-plan.js';
+import { DZ, FLOOR, NAVE, PIERS, ROOMS, SOUTH, TOMB } from './inner-plan.js';
 import { inside } from './inside.js';
 
 export const meta = {
@@ -20,12 +20,17 @@ export function hallCarpets(ctx) {
   const { S } = inside(ctx), { x: X, z0, z1 } = SOUTH, win = [], lamp = [];
   for (const x of [-18, -10.8, -3.6, 3.6, 10.8, 18]) win.push([x, 2.2, z1 + 0.4, 1.05]); for (const s of [-1, 1]) win.push([s * (X - 0.4), 2.2, (z0 + z1) / 2, 0.9]);
   for (const x of [-16, 0, 16]) for (const z of [z0 - 6, z1 + 6]) lamp.push([x, 5, z, 1.7]);
-  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.2, win: win.map(([a, b, c, k]) => [a, b, c, k * 0.74]), lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: -23.6, z1: -20.0, y: 0.42 }], '#b2acac', 0.55);   // rosier and darker than drawn (int2015-2, dh-hall-end-whole); and one on the platform at the east end
+  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.2, win: win.map(([a, b, c, k]) => [a, b, c, k * 0.74]), lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: -23.6 + DZ, z1: -20.0 + DZ, y: 0.42 }], '#b2acac', 0.55);   // rosier and darker than drawn (int2015-2, dh-hall-end-whole); and one on the platform at the east end
 }
 // before the zarih and in the arms; the marble round it stays bare
 export function tombCarpets(ctx) {
   const { S } = inside(ctx), x = ROOMS.x1, light = { box: [-x, x, 0, 12, -8.4, TOMB.s], amb: 0.12, win: [[4.4, 5.8, 0, 0.5], [-4.4, 5.8, 0, 0.5]], lamp: [[0, 4.4, 0, 0.92], [0, 4.4, -4.4, 0.3], [5.6, 3, -5.5, 0.5], [-5.6, 3, -5.5, 0.5]], lampDay: 0.75, reach: 0.07, dark: S.U.uLamp };
   return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }], '#a8a2a4', 0.95);   // more madder than in the hall (pano2014)
+}
+// the two halls of square piers, and the rooms between them up to the great hall's door (dh-pierhall-1, -7: the same kind; the long side across the nave, dh-hall-two)
+export function pierCarpets(ctx) {
+  const { S } = inside(ctx), Q = PIERS, G = new Group(); for (const s of [-1, 1]) { const X = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)], [x0, x1] = X(Q.x0, Q.x1), light = { box: [x0, x1, 0, 7, Q.zn, Q.zs], amb: 0.4, win: [[s * 21.4, 2.6, Q.zs, 0.5], [s * 11.2, 1.8, Q.zs, 0.6]], lamp: [[s * 11.9, 5.2, Q.ax, 1.0], [s * 17.1, 5.2, Q.ax, 1.0], [s * 17, 3.6, -11.6, 0.6], [s * 17, 3.6, -27.4, 0.8]], lampDay: 0.9, reach: 0.06, dark: S.U.uLamp }; G.add(lay(ctx, light, [{ x0: x0 + 0.02, x1: x1 - 0.02, z0: Q.zn + 0.03, z1: Q.zs - 0.03 }], '#c6beba', 0.4)); }
+  const n = NAVE, light = { box: [-n.out, n.out, 0, 9, n.z1, n.z0], amb: 0.3, win: [], lamp: [[0, 4.6, Q.ax, 1.2], [5.6, 3.2, -11.5, 0.5], [-5.6, 3.2, -11.5, 0.5], [0, 4, -28, 0.7]], lampDay: 0.9, reach: 0.07, dark: S.U.uLamp }; G.add(lay(ctx, light, [{ x0: -n.out, x1: n.out, z0: n.s[1], z1: n.s[0] }, { x0: -9.28, x1: 9.28, z0: Q.ax - 2.3, z1: Q.ax + 2.3 }, { x0: -n.h, x1: n.h, z0: Q.ax + 2.31, z1: n.s[1] - 0.01 }, { x0: -n.h, x1: n.h, z0: n.n[0], z1: Q.ax - 2.31 }, { x0: -n.nx, x1: n.nx, z0: n.z1, z1: n.n[0] - 0.01 }], '#b8aeac', 0.6)); return G;
 }
 // the north hall (no picture shows its floor: the same kind is assumed); light: its own even one
 export function northCarpets(ctx, Q) {

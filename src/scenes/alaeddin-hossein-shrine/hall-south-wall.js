@@ -7,7 +7,7 @@ import { archAt } from '../../lib/shrine/arch.js';
 import { facetGeometry, fans } from './crisp-mirror.js';
 import { shared } from './context.js';
 import { inside } from './inside.js';
-import { ALLEY, FLOOR, SOUTH } from './inner-plan.js';
+import { ALLEY, DZ, FLOOR, SOUTH } from './inner-plan.js';
 import { guard, place, prisms, rect } from './inner-kit.js';
 import { FIELDS } from './portico-sheets.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
@@ -23,14 +23,14 @@ export const meta = {
   budget: { tris: 40000 },
 };
 export const AISLE = 1.7;   // from the wall to the piers' middle; the vaults begin there
-export const LOW = [[4.55, 2.2, 2.3, 3.45], [8.15, 1.1, 2.2, 3.2], [ALLEY.door.x, 2.1, 2.86, 3.6]];   // the ways through on each side: x, width, springing, tip
+export const LOW = [[4.55, 1.9, 2.3, 3.2], [17.5, 1.6, 2.62, 3.2], [ALLEY.door.x, 1.6, 2.4, 2.48]];   // the ways through on each side: x, width, springing, tip
 export function build(ctx) {
   const { M: X } = shared(ctx), { M } = inside(ctx), Q = SOUTH, L = Q.x * 2, H = 9.65, S = new Bag('south-side'), G = new Group(); G.name = 'hall-south-side';
-  const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -10.4, 0.7], [20, 2.8, -10.4, 0.7], [-12, 3, -25, 1.6], [12, 3, -25, 1.6], [0, 3, -28, 1.6]], lamp: [[-14, 5.4, -13.5, 1.0], [14, 5.4, -13.5, 1.0], [-5.5, 5.4, -13.5, 0.8], [5.5, 5.4, -13.5, 0.8]] });
+  const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34 + DZ, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -10.4, 0.7], [20, 2.8, -10.4, 0.7], [-12, 3, -25, 1.6], [12, 3, -25, 1.6], [0, 3, -28, 1.6]].map(([x, y, z, k]) => [x, y, z + DZ, k]), lamp: [[-14, 5.4, -13.5, 1.0], [14, 5.4, -13.5, 1.0], [-5.5, 5.4, -13.5, 0.8], [5.5, 5.4, -13.5, 0.8]].map(([x, y, z, k]) => [x, y, z + DZ, k]) });
   const brick = R.mat(X.brick.map, { col: '#c0bcc4' }), blue = R.mat(X.side2.map, { per: [1.2, 1.2] }), field = R.mat(X.pGrey.map, { per: [FIELDS.per * 0.7, FIELDS.per * 0.7], col: '#dde2e6' }), net = R.mat(X.girih.map, { per: [1.2, 1.2], col: '#cfd4d6' }), band = R.mat(X.mosqueNavy.map, { per: [1.9, 0.72] }), rim = R.mat(X.brick.map, { col: '#b0a8a8', two: true }), dark = R.mat(null, { col: '#5a3524' }), white = R.mat(null, { col: '#dfe4e2' });
   // local frame: x along the wall (turned round, so x = -scene x), y up, z into the hall; every bay's middle between two piers (SOUTH.xs)
   const mids = Q.xs.slice(0, -1).map((x, i) => (x + Q.xs[i + 1]) / 2), ways = LOW.flatMap(([x, w, s, a]) => [-1, 1].map((e) => ({ x: e * x, w, y0: 0.001, spring: s, apex: a }))), door = { x: 0, w: 2.1, y0: 0.001, spring: 2.6, apex: 3.75 };
-  const up = mids.filter((x) => Math.abs(x) > 1).flatMap((x) => [[0, 1.3, 7.15, 7.82], [-1.12, 0.46, 7.1, 7.36], [1.12, 0.46, 7.1, 7.36]].map(([e, w, spring, apex]) => ({ x: x + e, w, y0: 6.3, spring, apex }))), alleys = ways.filter((q) => Math.abs(q.x) > 10), AW = 2.17, rec = FACE - 0.12, B0 = bayMats(ctx);
+  const up = mids.filter((x) => Math.abs(x) > 1).flatMap((x) => [[0, 1.3, 7.15, 7.82], [-1.12, 0.46, 7.1, 7.36], [1.12, 0.46, 7.1, 7.36]].map(([e, w, spring, apex]) => ({ x: x + e, w, y0: 6.3, spring, apex }))), alleys = ways.filter((q) => Math.abs(q.x) > 10 && Math.abs(q.x) < 12), AW = 2.17, rec = FACE - 0.12, B0 = bayMats(ctx);
   // the ten bays (hall-bays.js); the porticos' doors come out behind the third pier from the middle, into a low lobby that opens to the bays on both sides
   for (const x of mids) { const a = Math.abs(x), e = Math.sign(x); if (a < 1) continue; const way = ways.filter((q) => Math.abs(q.x - x) < 1.6 && !alleys.includes(q)), off = way.length ? way[0].x - x : 0; bay(S, ctx, x, { ways: way.length ? way : null, door: !way.length, wins: way.length ? (Math.abs(off) > 0.5 ? a > 8 && a < 10 ? [] : [-Math.sign(off) * 0.55] : []) : a > 12 && a < 15 ? [e * 1.02] : [-1.02, 1.02], open: a > 8 && a < 10 ? e : a > 12 && a < 15 ? -e : 0 }); }
   for (const o of alleys) { const x = Math.sign(o.x) * 11.27, x0 = x - 0.78, x1 = x + 0.78; S.add(B0.brick, face(rect(x0 - 0.6, x1 + 0.6, 0, 2.5), [arch({ ...o, y0: 0.001, spring: 2.4, apex: 2.49 }, 6)]).translate(0, 0, -0.004)); S.add(B0.brick, box(x0, x1, 2.5, 2.54, 0, FACE)); guard(S, B0.wood, arch({ ...o, y0: 0, spring: 2.4, apex: 2.48 }, 6), 0.06, 0.03); }

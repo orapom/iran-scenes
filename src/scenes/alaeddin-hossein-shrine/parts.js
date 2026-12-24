@@ -1,6 +1,8 @@
 // The parts of the shrine of Sayyid Ala al-Din Husayn (contract: src/parts.js): each wraps a part module of this
 // folder, with its names, what it covers, its box in the scene's frame (metres, plan.js), what it needs, where its facts
 // are listed and its frame cost as last measured. The scene builds from this list, in this order.
+import * as pierHall from './pier-hall.js';
+import * as nave from './nave.js';
 import * as court from './court.js';
 import * as front from './front.js';
 import * as sides from './sides.js';
@@ -70,8 +72,10 @@ export const PARTS = [
   part(zarih, 'zarih', { fa: 'ضریح طلا و نقره با کتیبهٔ سورهٔ انسان.', en: 'The gilt and silver zarih with its band of sura al-Insan.' }, { centre: [0, 1.7, -5.45], size: [4, 3.4, 3.2] }, ['tomb'], ['inside'], 0.3),
   part(crystal, 'crystal', { fa: 'لوستر بزرگ زیر گنبد، لوستر سبز ضریح و چراغ‌های رواق‌ها.', en: 'The great chandelier, the green one at the zarih, the lamps of the rooms.' }, { centre: [0, 9, -0.6], size: [16, 14, 14] }, ['tomb'], ['inside'], 0.3),
   part(furnish, 'furnish', { fa: 'پاراوان‌ها، قفسهٔ قرآن، رحل و لاله‌ها.', en: 'Partitions, bookcases, folding stands, candle glasses.' }, { centre: [0, 1.6, 0], size: [17.8, 3.5, 15.5] }, ['tomb'], ['inside'], 0.2),
-  part(southHall, 'south-hall', { fa: 'شبستان جنوبی، بی‌ستون با طاق‌های آویختهٔ آینه‌کاری.', en: 'The south prayer hall: hanging mirror vaults without a column.' }, { centre: [0, 5.4, -21], size: [50, 10.9, 25] }, ['hall'], ['inside'], 1.5),
-  part(pilgrims, 'pilgrims', { fa: 'زائران و نمازگزاران درون حرم.', en: 'Pilgrims and people at prayer inside.' }, { centre: [0, 0.9, -12], size: [46, 1.8, 40] }, ['tomb'], ['inside'], 0.6),
+  part(southHall, 'south-hall', { fa: 'شبستان بزرگ، بی‌ستون با طاق‌های آویختهٔ آینه‌کاری.', en: 'The great prayer hall: hanging mirror vaults without a column.' }, { centre: [0, 5.4, -45.2], size: [50, 10.9, 25] }, ['hall'], ['inside'], 1.5),
+  part(pierHall, 'pier-hall', { fa: 'دو تالار آینه با ستون‌های چهارگوش و سقف نقاشی، در شرق و غرب رواق پشت ضریح.', en: 'The two mirrored halls with square piers and painted ceilings, east and west of the rooms north of the zarih.' }, { centre: [0, 4.7, -21], size: [48.8, 9.4, 23.6] }, ['hall'], ['inside'], 1.0),
+  part(nave, 'nave', { fa: 'رواق پشت ضریح با لوستر بزرگ، میان دو تالار.', en: 'The rooms north of the zarih under a great lamp, between the two halls.' }, { centre: [0, 5.5, -20.5], size: [18.6, 11, 24.4] }, ['tomb'], ['inside'], 0.6),
+  part(pilgrims, 'pilgrims', { fa: 'زائران و نمازگزاران درون حرم.', en: 'Pilgrims and people at prayer inside.' }, { centre: [0, 0.9, -40], size: [46, 1.8, 90] }, ['tomb'], ['inside'], 0.6),
   part(stairs, 'stairs', { fa: 'دو پلکان پشت رواق جلو تا غرفه‌ها، و پلهٔ شرقی تا بام.', en: 'The two stairs behind the front porch to the galleries, the east one on to the roof.' }, { centre: [0, 6, 6.5], size: [18.2, 12.2, 1.9] }, ['front'], ['the-other-rooms'], 0.1),
   part(rooms, 'rooms', { fa: 'درون مسجد، شبستان شمالی و پای برج ساعت، درون دو تای آخر حدسی است، بی‌عکس.', en: 'Inside the mosque, the north hall and the clock tower; what stands in the last two is assumed, on no picture.' }, { centre: [-1.3, 8.7, -26], size: [59, 17.4, 124] }, ['buildings', 'hall'], ['the-other-rooms'], 0.2),
   part(seminary, 'seminary', { fa: 'مدرسهٔ محمودیه با حیاط باغچه‌دار، حوض و طاق‌های کاشی.', en: 'The Mahmudiyya seminary: its garden court, pool and tiled arches.' }, { centre: [-48, 3.5, 2], size: [32, 8, 46] }, ['court'], ['the-other-rooms'], 0.2),
@@ -90,4 +94,4 @@ export const PARTS = [
   part(arcade, 'arcade', { fa: 'نمای آجری مجتمع خرید روبه‌روی میدان، با کاج‌ها و پرچین.', en: 'The brick front of the shopping building facing the square, its pines and hedge.' }, { centre: [-52, 4.7, 79], size: [18, 11, 64] }, ['streets'], ['the-precinct'], 0.2),
   part(shops, 'shops', { fa: 'ردیف مغازه‌های دوطبقه در آن سوی خیابان آستانه.', en: 'The two-storey shop rows on the far side of Astaneh street.' }, { centre: [46, 4, 126], size: [205, 9, 30] }, ['streets'], ['the-precinct'], 0.2),
 ];
-export const LATER = ['city', 'arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['city', 'arcade', 'shops', 'court-things', 'streets', 'traffic', 'east-court', 'east-yard', 'car-parks', 'back-grounds', 'yard-trees', 'side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pier-hall', 'nave', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

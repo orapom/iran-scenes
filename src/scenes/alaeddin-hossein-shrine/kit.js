@@ -36,7 +36,8 @@ export function mirrorX(g) {
   for (const [a, k] of [[p, 3], [n, 3], [u, 2]]) for (let i = 0; i < p.count; i += 3) for (let c = 0; c < k; c++) { const t = a.array[(i + 1) * k + c]; a.array[(i + 1) * k + c] = a.array[(i + 2) * k + c]; a.array[(i + 2) * k + c] = t; }
   return q;
 }
-export const arch = (o, n = 12) => archPts(o.x - o.w / 2, o.x + o.w / 2, o.y0 ?? 0, o.spring, o.apex, n, o.pow ?? 1.9);
+// round: a half circle over the springing (the doors and windows of the halls of piers)
+export const arch = (o, n = 12) => (o.round ? [[o.x - o.w / 2, o.y0 ?? 0], ...Array.from({ length: n * 2 + 1 }, (_, i) => { const a = Math.PI * (1 - i / (n * 2)); return [o.x + Math.cos(a) * o.w / 2, o.spring + Math.sin(a) * o.w / 2]; }), [o.x + o.w / 2, o.y0 ?? 0]] : archPts(o.x - o.w / 2, o.x + o.w / 2, o.y0 ?? 0, o.spring, o.apex, n, o.pow ?? 1.9));
 
 // a flat wall face in the plane z = 0 looking to +z: outline [[x, y], ...], openings as outlines; uv = (x - u0) / su, (y - v0) / sv
 export function face(outline, holes = [], uv = {}) {

@@ -51,6 +51,8 @@ all inside sizes are C unless said otherwise. `inner-plan.js` holds every number
   Marble to 1.9 m (published: «to 2 m»). The row of doors stands in the north wall: a deduction (D), since the hall behind is newer.
 - **North hall**: no photo inside; see "The other rooms".
 
+- **Corrected in pass 17:** the great hall stands 24.2 m farther north (x -24.2..24.2, z -33.4..-56.9). Between it and the tomb lie two halls of square piers (|x| 9.3..24.4, z -9.15..-32.7, axis -18.5) and between them the rooms north of the zarih: evidence and sizes in NOTES.md, "The two halls of piers".
+
 ## The other rooms
 Numbers in `rooms-plan.js`. Searched a third time on 22 Dec 2026, in Persian and English: no plan of anything; photos of the mosque's outside, the
 seminary's court, the library and the museum (the shrine's own film, a news report). Nothing of the stairs, the north hall, the mosque or the tower inside.
@@ -58,7 +60,7 @@ seminary's court, the library and the museum (the shrine's own film, a news repo
 - **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the masonry south of the square (from z 5.3; its outline is D
   already), two lanes 1.1 m wide, 24 risers of 25.8 cm to the galleries; the east one 24 more of 24.6 cm to a hatch in the roof. Where the real stairs are is not known.
 - **Mosque** (C, by ms2): floor 0.85, 4 by 3 bays of 4.4 x 4.5 m, columns 0.5 m thick, necks at 2.3, arches from 3.6 to 5.05, wall arches to 5.2, rings of the domes at 5.55, crowns 6.2 over the floor.
-- **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; its 20 columns (x -13.2, -4.4, 4.4, 13.2) are assumed (NOTES.md).
+- **North hall** (D): x -25..24.4, z -57.4..-87.4, ceiling 10.9, windows where the outside has them; its 12 columns (x -13.2, -4.4, 4.4, 13.2) are assumed (NOTES.md).
 - **Clock tower** (D inside): the base as one room with the court's white door (mh-16), the shaft hollow above it; its stair and works are assumed (NOTES.md).
 - **Library and museum** (look C, place and size D): the seminary's east range, x -39.2..-34.45, floor 1.9: library z -4..8.7, museum z -9.3..-4.3.
 - **Seminary** (court C, cells unknown): the garden court's outline B; its floor 0.51 over the shrine's court (three steps, direction D); 5 + 3 bays a side (D).

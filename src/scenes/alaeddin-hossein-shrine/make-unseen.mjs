@@ -12,11 +12,12 @@ const CELLS = [
   ['east-court-south', 28, 63, [1.6], -37, 18, 4.4], ['east-court-north', 27, 48, [1.6], -103, -38, 4.4], ['west-strip', -36.5, -26.5, [1.6], -89, -21, 4.4], ['north-ground', -34, 35, [1.6], -112, -90, 4.6],
   ['iwan', -2.3, 2.3, [1.6], 6, 13, 0.8], ['porch-west', -11, -2.3, [1.6], 7.8, 12, 0.8], ['porch-east', 2.3, 11, [1.6], 7.8, 12, 0.8], ['gallery-west', -10.4, -3.4, [7.8], 8, 11.7, 0.7], ['gallery-east', 3.4, 10.4, [7.8], 8, 11.7, 0.7],
   ['tomb', -3.8, 3.8, [1.6], -3.8, 5.4, 0.8], ['tomb-north', -9, 9, [1.6], -8.8, -3.8, 0.7], ['portico-west', -12.9, -9.4, [1.6], -8.8, 7.6, 0.8], ['portico-east', 9.4, 12.9, [1.6], -8.8, 7.6, 0.8],
-  ['hall-west', -24.2, -8, [1.6], -32.5, -9.4, 1.3], ['hall-middle', -8, 8, [1.6], -32.5, -9.4, 1.3], ['hall-east', 8, 24.2, [1.6], -32.5, -9.4, 1.3], ['north-hall', -24.8, 24.2, [1.6], -82, -33.4, 4.5],
+  ['pier-hall-west', -24.3, -9.4, [1.6], -32.6, -9.2, 1.3], ['pier-hall-east', 9.4, 24.3, [1.6], -32.6, -9.2, 1.3], ['nave', -9.4, 9.4, [1.6], -33.2, -8.8, 1.1],
+  ['hall-west', -24.2, -8, [1.6], -56.7, -33.6, 1.3], ['hall-middle', -8, 8, [1.6], -56.7, -33.6, 1.3], ['hall-east', 8, 24.2, [1.6], -56.7, -33.6, 1.3], ['north-hall', -24.8, 24.2, [1.6], -82, -57.6, 3],
   ['mosque', 11, 28.5, [2.45], 22.3, 35.8, 1.8], ['seminary', -54.5, -40, [2.1], -14, 19, 2], ['library', -39.1, -34.5, [3.5], -3.9, 8.6, 0.8], ['museum', -39.1, -34.5, [3.5], -9.2, -4.4, 0.7],
 ];
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 1 });
-p.on('pageerror', (e) => console.error(String(e))); await p.goto(process.argv[2] + '?debug=1&theme=day&allseen=1'); await p.waitForFunction(() => window.__view, null, { timeout: 90000 }); await p.waitForTimeout(3000); await p.evaluate(() => { for (let i = 0; i < 200; i++) window.__view.frame(); window.__view.sleep(true, true); });
+p.on('pageerror', (e) => console.error(String(e))); await p.goto(process.argv[2] + '?debug=1&theme=day&allseen=1'); await p.waitForFunction(() => window.__view, null, { timeout: 400000 }); await p.waitForTimeout(3000); await p.evaluate(() => { for (let i = 0; i < 200; i++) window.__view.frame(); window.__view.sleep(true, true); });
 const out = [];
 for (const [name, x0, x1, ys, z0, z1, step, look] of CELLS) { const t = Date.now(), r = await p.evaluate(async ({ x0, x1, ys, z0, z1, step, look }) => {
   const v = window.__view, A = window.__alaeddin, R = v.renderer, gl = R.getContext(), S = v.scene, L = A.named(A.P), seen = new Set(), up = []; A.cull.all(); for (const o of Object.values(A.P)) o.traverse((c) => { if (!c.visible) up.push(c); c.visible = true; });
