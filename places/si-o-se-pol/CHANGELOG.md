@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still in the north-north-west (332), where the sun never stands.
+- The scene opens on 22 June at 17:00: the sun in the west on the side one looks at. In the morning that side stands in shade. Leaves no longer turn white against a low sun.
+- Baked and left: the light and dark sides of the trees' crowns.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: glitter under the sun
 - **Corrected:** the glitter on the river and the bright clouds now follow the drawn sun and moon.
 - **Reviewed by:** own check, day and night. Codex: unavailable (usage limit).

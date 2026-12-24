@@ -24,6 +24,7 @@ import { treeList, city, lamps } from './si-o-se-pol/city.js';
 import { people } from './si-o-se-pol/people.js';
 import { cloudLayer } from './si-o-se-pol/clouds.js';
 import { walk } from './si-o-se-pol/walk.js';
+import { sunLight } from '../lib/sun-light.js';
 
 // two views: the desktop one, and for a tall phone screen one a little further back and turned toward the middle of the
 // crossing, so the near spans, the far landing and the sun or moon all fit. The engine reads these as it needs them.
@@ -98,25 +99,13 @@ function build(ctx) {
   const eye = { position: CAM.pos.clone() }, prev = scene.onBeforeRender;
   scene.onBeforeRender = function (r, s, cam, ...a) { prev.call(this, r, s, cam, ...a); if (cam === ctx.camera) eye.position.setFromMatrixPosition(cam.matrixWorld); };
 
-  // sunlight with shadows (static, drawn once): fitted around the bridge
+  // the real sun, by night the moon, with shadows (src/lib/sun-light.js): fitted around the bridge
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(-150, TOP / 2, -W / 2).applyMatrix4(G.matrixWorld);
-  sun.position.copy(mid).addScaledVector(lightDir, 400); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -170; sc.right = 170; sc.top = 40; sc.bottom = -40; sc.near = 200; sc.far = 620;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.04;
+  const round = []; for (const x of [0, -LENGTH]) for (const y of [-1, TOP + 2]) for (const z of [2.8, -W - 1.2]) round.push(new Vector3(x, y, z).applyMatrix4(G.matrixWorld).toArray());   // the bridge, askew in the scene
+  const light = sunLight(ctx, sun, { north: 33.53, box: round, dir: lightDir, bias: 0.12 });
   scene.add(sun, sun.target);
-  // tighten the box to the bridge in the light's view
-  {
-    sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sc.updateMatrixWorld();
-    const lookM = sc.matrixWorldInverse, P = new Vector3(), lo = new Vector3(1e9, 1e9, 1e9), hi = new Vector3(-1e9, -1e9, -1e9);
-    for (const x of [0, -LENGTH]) for (const y of [-1, TOP + 2]) for (const z of [2.8, -W - 1.2]) {
-      P.set(x, y, z).applyMatrix4(G.matrixWorld).applyMatrix4(lookM); lo.min(P); hi.max(P);
-    }
-    sc.left = lo.x - 2; sc.right = hi.x + 2; sc.bottom = lo.y - 2; sc.top = hi.y + 2; sc.near = -hi.z - 20; sc.far = -lo.z + 20; sc.updateProjectionMatrix();
-  }
-
   if (/[?&]debug=1/.test(location.search)) window.__sosp = { buildMs: Math.round(performance.now() - t0), G, L, sun, folk, tris: () => renderer.info.render.triangles };
 
   const C = {
@@ -138,7 +127,7 @@ function build(ctx) {
       }
     },
     applyColors(col, night, real) {
-      drawn = real; dark = night;
+      drawn = real; dark = night; light.follow(real, night);
       S.night(night);
       C.haze.copy(col.sky3).lerp(new Color('#e7d9bf'), 0.25 * (1 - night)).lerp(C.hazeNight, night);
       scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0021, 0.0014, night);
@@ -148,12 +137,14 @@ function build(ctx) {
       hills.userData.applyColors(C.haze, night); folk.applyColors(col, night, U.uLamp.value);
       fall.userData.applyColors(col, night); fall.userData.haze(C.haze, scene.fog.density);
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.6, 0.55, night);
+      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.6, 0.55, night) * light.k;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.25, 0.35, night);
+      hemi.intensity = MathUtils.lerp(1.25, 0.35, night) * light.open;
       back.intensity = 0; key.intensity = 0;
     },
   };
 }
 
-export default { id: 'si-o-se-pol', label: { province: 'اصفهان', city: 'اصفهان', place: 'سی‌وسه‌پل' }, build, sitemap: () => import('./si-o-se-pol/sitemap.js') };
+export default { id: 'si-o-se-pol', label: { province: 'اصفهان', city: 'اصفهان', place: 'سی‌وسه‌پل' }, build,
+  sky: { date: '2027-06-22', time: '17:00' },   // it opens on a summer afternoon: the sun in the west, 24 degrees up, on the side of the bridge one looks at
+  sitemap: () => import('./si-o-se-pol/sitemap.js') };
