@@ -125,7 +125,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
-Pass 22, 24 Dec 2026, 22:44, load 4 to 6, in turn with the live version of pass 21, the chip's least of two rounds: tomb chamber 7.2 and 7.5 against 7.9 and 6.9, halls of piers 5.3 and 5.4 against 5.2 and 5.3, great hall 9.1 and 7.6 against 8.4 and 7.3: no difference beyond the scatter.
+Pass 22, second step, 23:11, load 4 to 7, in turn with the first step (live): tomb chamber 7.7 and 7.3 against 6.7 and 7.3, halls of piers 6.1 and 5.1 against 5.6 and 5.1, great hall 8.6 and 8.3 against 9.4 and 7.6 (the chip's least).
+Pass 22, first step, 24 Dec 2026, 22:44, load 4 to 6, in turn with the live version of pass 21, the chip's least of two rounds: tomb chamber 7.2 and 7.5 against 7.9 and 6.9, halls of piers 5.3 and 5.4 against 5.2 and 5.3, great hall 9.1 and 7.6 against 8.4 and 7.3: no difference beyond the scatter.
 
 Pass 21, 24 Dec 2026, 21:29 to 21:54, a very busy machine (load 8 to 56: not settled, to be measured again when calm), the chip's least: opening view 6.1 to 6.3 by day where the version without the paving's wear had 5.6 to 5.8 in turn with it, 6.4 by night, phone 7.2 and 4.9, tomb chamber 6.9, halls of piers 6.0, north hall 5.6, mosque 7.6, library 9.0, seminary 13.1, upper gallery 5.8, roofs 5.8, court 7.1 to 7.5 (the same with and without the wear). The wear's shader was made lighter after that (three of its seven looks into the noise only near by); its gain is not measured.
 

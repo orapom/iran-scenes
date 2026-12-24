@@ -2,13 +2,14 @@
 // is laid all over with folded fans of glass a hand's breadth wide, row upon row round a roundel, small dark blue stars between them; its first and fourth fields open in a black eight-sided
 // shaft with a lamp box. On both sides of it, bay by bay, smooth domes of fine mosaic on low webs under a net, between broad flat ribs of flowered glass with stepped pale edges.
 // Every capital hangs free; its foot is a round grille of white tracery before the dark.
-import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Matrix4 } from 'three';
+import { BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Matrix4 } from 'three';
 import { inside } from './inside.js';
 import { SOUTH } from './inner-plan.js';
 import { AISLE } from './hall-south-wall.js';
 import { archAt } from '../../lib/shrine/arch.js';
 import { Bag, box, quads } from './kit.js';
 import { capital } from './inner-kit.js';
+import { flames } from './crystal.js';
 import { even, facetGeometry, fans } from './crisp-mirror.js';
 
 export const meta = {
@@ -72,7 +73,7 @@ function many(geo, mat, at, G, name) { const I = new InstancedMesh(geo, mat, at.
 
 export const XS = SOUTH.xs, ZS = Array.from({ length: Q.nz + 1 }, (_, i) => Q.z0 - AISLE - i * Q.bz);
 export function build(ctx) {
-  const { M } = inside(ctx), G = new Group(), P = Math.PI, xs = XS, zs = ZS, mid = xs.slice(0, -1).map((x, i) => (x + xs[i + 1]) / 2), side = SOUTH.bs, c = 5, zm = zs.slice(0, -1).map((z) => z - Q.bz / 2); G.name = 'hall-vaults';
+  const { M, track } = inside(ctx), G = new Group(), P = Math.PI, xs = XS, zs = ZS, mid = xs.slice(0, -1).map((x, i) => (x + xs[i + 1]) / 2), side = SOUTH.bs, c = 5, zm = zs.slice(0, -1).map((z) => z - Q.bz / 2); G.name = 'hall-vaults';
   { const S = new Bag(); domeBay(S, M, side, RIB, RIB); inst(S, mid.flatMap((x, i) => (Math.abs(i - c) > 1 ? zm.map((z) => [x, z]) : [])), G, 'domes'); }
   { const S = new Bag(); domeBay(S, M, side, WIDE, RIB); inst(S, zm.map((z) => [mid[c + 1], z]), G, 'domes'); inst(S, zm.map((z) => [mid[c - 1], z, P]), G, 'domes'); }
   for (const shaft of [false, true]) { const S = new Bag(), at = zm.map((z, j) => [0, z, 0, j]).filter((q) => (q[3] === 0 || q[3] === 3) === shaft).map(([x, z]) => [x, z]), g = fanBay(S, M, SOUTH.bx, shaft); inst(S, at, G, 'fields'); many(g, M.hFans, at, G, 'fields'); }
@@ -84,6 +85,8 @@ export function build(ctx) {
   { const S = new Bag(); capital(S, M, BEAM + 0.08, 0.4, Q.cap[0], Q.cap[1], 2, 5, M.hFacet); S.add(M.hRib, box(-0.45, 0.45, Q.cap[1], Q.cap[1] + 0.36, -0.45, 0.45)); inst(S, [...inner, ...rim], G, 'capitals'); }
   { const S = new Bag(); S.add(M.hFacet, box(-WIDE - 0.02, WIDE + 0.02, Q.cap[1], Q.cap[1] + 0.3, -0.47, 0.47)); inst(S, zs.flatMap((z) => [[xs[c], z], [xs[c + 1], z]]), G, 'capitals'); }
   { const S = new Bag(), y = 4.35, r = Math.PI * 2 / 3; S.add(M.white, new CylinderGeometry(0.014, 0.014, Q.cap[0] - y - 0.1, 5).translate(0, (Q.cap[0] + y) / 2, 0)); S.add(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(0, y, 0)); S.add(M.white, new CylinderGeometry(0.05, 0.02, 0.12, 8).translate(0, Q.cap[0] - 0.1, 0)); for (let i = 0; i < 3; i++) S.add(M.white, new BoxGeometry(0.13, 0.008, 0.56).translate(0, y - 0.016, 0.4).rotateY(i * r)); inst(S, inner.map(([x, z], i) => [x, z, i * 0.7]), G, 'fans'); }
-  { const S = new Bag(); S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(0, 5.0, 0)); S.add(M.white, new CylinderGeometry(0.03, 0.05, 0.07, 8).translate(0, 5.11, 0)); S.add(M.black, new CylinderGeometry(0.004, 0.004, 0.62, 3).translate(0, 5.45, 0)); inst(S, inner.map(([x, z]) => [x + 0.5, z + 0.5]), G, 'bulbs'); }
+  { const S = new Bag(); S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(0, 5.0, 0)); S.add(M.white, new CylinderGeometry(0.03, 0.05, 0.07, 8).translate(0, 5.11, 0)); S.add(M.black, new CylinderGeometry(0.004, 0.004, 0.62, 3).translate(0, 5.45, 0)); inst(S, inner.map(([x, z]) => [x + 0.5, z + 0.5]), G, 'bulbs');
+    // lit, each stands in a white bloom (the prayers photographed there; dh-hall-bays); by day they are off (int2015-2)
+    for (const [size, night] of [[1.7, '#dfe6ec'], [5.0, '#454c52']]) { const p = flames(inner.flatMap(([x, z]) => [x + 0.5, 4.98, z + 0.5]), '#000000', size); p.material.userData.pair = [new Color('#000000'), new Color(night)]; track(p.material); G.add(p); } }
   return G;
 }

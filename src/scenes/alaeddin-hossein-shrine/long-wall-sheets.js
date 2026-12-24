@@ -9,7 +9,7 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 11.7, d: 0, h: 0.88 },
   sources: ['reference photo irantarh-2 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#the-halls-long-walls'], budget: { tris: 0, textures: 15 },
 };
-const TAU = Math.PI * 2, BUFF = '#d6c5aa', RUST = '#5a2526', TURQ = '#4f9491', CREAM = '#efe7d2', INK = '#22363c';
+const TAU = Math.PI * 2, BUFF = '#d6c5aa', RUST = '#5a2526', WINE = '#3d1b1e', TURQ = '#4f9491', CREAM = '#efe7d2', INK = '#22363c';
 export const sheet = (w, h, px, bg, draw) => { const [c, g] = canvas(Math.round(w * px), Math.round(h * px)); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.setTransform(c.width / w, 0, 0, -c.height / h, 0, c.height); draw(g); return tex(c); };
 export const bricks = (g, w, h, a = 0.2) => { const R = rng(3), b = 0.0475; for (let j = 0; j * b < h; j++) { for (let i = -1; i < w / 0.2; i++) { const v = R(); g.fillStyle = v < 0.5 ? `rgba(255,246,222,${0.16 * v})` : `rgba(134,100,62,${0.2 * (v - 0.4)})`; g.fillRect((i + (j & 1) / 2) * 0.2, j * b, 0.2, b); g.fillStyle = `rgba(96,76,50,${a})`; g.fillRect((i + (j & 1) / 2) * 0.2, j * b, 0.007, b); } g.fillStyle = `rgba(96,76,50,${a})`; g.fillRect(0, j * b, w, 0.008); } };
 const sq = (g, x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s, y); g.lineTo(x, y + s); g.lineTo(x - s, y); g.closePath(); g.fill(); };   // a brick's head on its point
@@ -22,12 +22,14 @@ const heart = (g, x, y, dark, mid, s = 0.034) => { for (let i = -1; i < 2; i++) 
 // irantarh-2: (0.53, 0.24) and (-0.24, 0.53) m, which in brick heads of 6.8 cm along the slants is (8, 3): a great square of 8 bricks, a small one of 3. In the heart of each great square five by five
 // glazed heads by turns with buff ones, in each small one a single head. One whole arch, 3.1 x 4.2 m, its middle at x = 1.55
 const PIN = { w: 3.1, h: 4.2, u: 0.0482 };
-const lozenges = (line, a, b, thick) => sheet(PIN.w, PIN.h, 330, BUFF, (g) => { bricks(g, PIN.w, PIN.h, 0.1); const u = PIN.u, R = rng(29), n = 95, put = (i, j, col, s) => { const x = PIN.w / 2 + (i - j) * u, y = 0.3 + (i + j) * u; if (x > -0.1 && x < PIN.w + 0.1 && y > -0.1 && y < PIN.h + 0.1) sq(g, x, y, u * s, col); }, tone = (c) => (R() < 0.3 ? c[1] : c[0]);
+// `spare`: the upper arches' way: single dark heads with buff between them, the great square's ground left bare, in its heart only three by three, a little ring of four in the small one
+const lozenges = (line, a, b, thick, spare = false) => sheet(PIN.w, PIN.h, 330, BUFF, (g) => { bricks(g, PIN.w, PIN.h, 0.1); const u = PIN.u, R = rng(29), n = 95, put = (i, j, col, s) => { const x = PIN.w / 2 + (i - j) * u, y = 0.3 + (i + j) * u; if (x > -0.1 && x < PIN.w + 0.1 && y > -0.1 && y < PIN.h + 0.1) sq(g, x, y, u * s, col); }, tone = (c) => (R() < 0.3 ? c[1] : c[0]);
   for (let m = -14; m <= 14; m++) for (let q = -14; q <= 14; q++) { const oi = 8 * m - 3 * q, oj = 3 * m + 8 * q; if (Math.abs(oi) > n || Math.abs(oj) > n) continue;
     for (let k = 0; k < 8; k++) { put(oi + k, oj, line, thick); if (k) put(oi, oj + k, line, thick); } for (let k = 0; k < 3; k++) { put(oi + 8 + k, oj, line, thick); if (k) put(oi + 8, oj + k, line, thick); }
+    if (spare) { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) put(oi + 4 + i * 0.92, oj + 4 + j * 0.92, i || j ? ((i + j) % 2 ? tone(a) : CREAM) : a[2], 0.8); for (const [i, j] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) put(oi + 9.5 + i * 0.6, oj + 1.5 + j * 0.6, line, 0.42); continue; }
     for (let i = 2; i < 7; i++) for (let j = 2; j < 7; j++) put(oi + i, oj + j, (i + j) % 2 ? CREAM : i === 4 && j === 4 ? a[2] : tone((i + j) % 4 ? a : b), 0.93); put(oi + 9.5, oj + 1.5, CREAM, 1.5); put(oi + 9.5, oj + 1.5, TURQ, 0.8); } });
 // a pilaster's chain, 0.85 x 9.1: small, large, small lozenge in rust bricks, the large one with two turquoise hearts; then the same length in thin turquoise, open lozenges with a small one between
-const chain = () => sheet(0.85, 9.1, 250, BUFF, (g) => { bricks(g, 0.85, 9.1, 0.13); const x = 0.425; let y = 0.1; for (let k = 0; y < 8.8; k++) { if (k % 2) { studs(g, [[x - 0.36, y], [x, y + 0.42], [x + 0.36, y]], TURQ, 0.018, 0.04); studs(g, loz(x, y + 0.62, 0.2, 0.2), TURQ, 0.018, 0.04); studs(g, [[x - 0.36, y + 1.24], [x, y + 0.82], [x + 0.36, y + 1.24]], TURQ, 0.018, 0.04); y += 1.24; } else { for (const [m, a] of [[0.23, 0.23], [0.86, 0.39], [1.49, 0.23]]) studs(g, loz(x, y + m, a), RUST, 0.034, 0.055); for (const e of [-0.08, 0.08]) { sq(g, x, y + 0.86 + e, 0.05, TURQ); sq(g, x, y + 0.86 + e, 0.022, CREAM); } y += 1.72; } } });
+const chain = () => sheet(0.85, 9.1, 250, BUFF, (g) => { bricks(g, 0.85, 9.1, 0.13); const x = 0.425; let y = 0.1; for (let k = 0; y < 8.8; k++) { if (k % 2) { studs(g, [[x - 0.36, y], [x, y + 0.42], [x + 0.36, y]], TURQ, 0.018, 0.04); studs(g, loz(x, y + 0.62, 0.2, 0.2), TURQ, 0.018, 0.04); studs(g, [[x - 0.36, y + 1.24], [x, y + 0.82], [x + 0.36, y + 1.24]], TURQ, 0.018, 0.04); y += 1.24; } else { for (const [m, a] of [[0.23, 0.23], [0.86, 0.39], [1.49, 0.23]]) studs(g, loz(x, y + m, a), WINE, 0.025, 0.055); for (const e of [-0.08, 0.08]) { sq(g, x, y + 0.86 + e, 0.05, TURQ); sq(g, x, y + 0.86 + e, 0.022, CREAM); } y += 1.72; } } });
 // nested squares on their points: `rings` from outside in, each a colour; 0.27 m apart
 const nest = (rings, s, w, eye) => sheet(s, s, 700, BUFF, (g) => { for (const [x, y] of five(s)) { rings.forEach((c, i) => ring(g, x, y, s / 2 - w * (i + 0.5), w * 0.8, c)); sq(g, x, y, w * 1.3, eye); } });
 // the key pattern of the upper slim panels: turquoise and rust hooks on cream
@@ -56,10 +58,16 @@ export const BAND = { long: [11.7, 0.88], head: [4.24, 0.95] };
 const BLUE = ['#557a9c', '#b0573f', '#efe9da'], AQUA = ['#7fa6ae', '#2f4a78', '#d9b24e'], NIGHT = ['#274a63', '#c08a34', '#efe9da'], GREEN = ['#3c6a62', '#d0983a', '#5a2526'];
 // name: [sheet, metres a repeat]
 export const LONG_SHEETS = {
-  lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TURQ, [RUST, INK, INK], [INK, RUST], 0.66))], lwLozR: [() => pin(lozenges(RUST, [INK, TURQ, TURQ], [TURQ, INK], 0.86))], lwChain: [chain],
+  lwBrick: [() => sheet(1.0, 0.95, 480, BUFF, (g) => bricks(g, 1.0, 0.95, 0.24)), 1], lwLoz: [() => pin(lozenges(TURQ, [RUST, INK, INK], [INK, RUST], 0.66))], lwLozR: [() => pin(lozenges(WINE, [INK, TURQ, '#dfe3d6'], [TURQ, INK], 0.62, true))], lwChain: [chain],
   lwMaze: [key, 0.42], lwNestD: [() => nest([CREAM, TURQ, CREAM, INK], 0.34, 0.036, '#7a3a30'), 0.34], lwNest: [() => nest(['#a3875f', '#e2d6b6', '#dccda6', '#a3875f', '#e2d6b6'], 0.4, 0.03, '#ead9a8'), 0.4], lwRows: [rows, 0.52],
-  lwStars: [() => mosaic(0.17, '#6f8698', BLUE, AQUA, ['#4c6c93', '#efe9da', '#8b3f38']), 0.34], lwSun: [() => mosaic(0.2, '#c79f45', ['#4f97b6', '#c79f45', '#efe9da'], ['#3a75a4', '#e4c15c', '#efe9da'], ['#c79f45', '#2f5f94', '#6fb0c4']), 0.4],
+  lwStars: [() => mosaic(0.17, '#6f8698', BLUE, AQUA, ['#4c6c93', '#efe9da', '#8b3f38']), 0.34], 
+  lwBelt: [() => sheet(0.42, 0.6, 700, '#b9974f', (g) => { const w = 0.42, st = (x, y, r, k, n, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < n * 2; i++) { const t = i * Math.PI / n, q = i % 2 ? r * k : r; g.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q); } g.closePath(); g.fill(); };
+    // yellow net, blue eight-pointed stars 0.42 m apart in three rows by turns, white straps between, a border of small blue heads (irantarh-2)
+    g.lineWidth = 0.009; g.strokeStyle = '#ece6d2'; for (let i = -3; i < 6; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(i * 0.105, s > 0 ? 0 : 0.6); g.lineTo(i * 0.105 + 0.6, s > 0 ? 0.6 : 0); g.stroke(); }
+    for (const [x, y] of [[0, 0.3], [w, 0.3], [w / 2, 0.09], [w / 2, 0.51]]) { st(x, y, 0.108, 0.78, 8, '#ece6d2'); st(x, y, 0.094, 0.76, 8, '#4a93b8'); st(x, y, 0.05, 0.7, 8, '#ece6d2'); st(x, y, 0.036, 0.7, 8, '#2f5f94'); } for (const [x, y] of [[w / 2, 0.3], [0, 0.09], [w, 0.09], [0, 0.51], [w, 0.51]]) { st(x, y, 0.062, 0.6, 6, '#8a4a3a'); st(x, y, 0.044, 0.6, 6, '#d3b25c'); st(x, y, 0.018, 0.8, 6, '#3a75a4'); }
+    for (const y of [0.012, 0.588]) for (let i = 0; i < 14; i++) sq(g, (i + 0.5) * w / 14, y, 0.013, i % 2 ? '#2f5f94' : '#ece6d2'); })],
   lwHood: [() => mosaic(0.19, '#37565a', NIGHT, GREEN, ['#b98a3a', '#efe9da', '#5a2526']), 0.38], lwSill: [() => mosaic(0.15, '#d8cfb6', ['#8a6b50', '#d8b45a', '#efe9da'], ['#5d7f8c', '#d8cfb6', '#5a2526'], ['#b9a67c', '#5a2526', '#5d7f8c']), 0.3],
   lwHex: [hexes], lwNavy: [navy, 0.26], lwBand: [() => panel(...BAND.long, 1.25, 10.45, 175)], lwHead: [() => panel(...BAND.head, 1.1, 3.14, 240)],
 };
 LONG_SHEETS.lwHex[0] = () => { const t = hexes(); t.repeat.set(1 / 0.12, 1 / 0.2078); return t; };
+LONG_SHEETS.lwBelt = [((f) => () => { const t = f(); t.repeat.set(1 / 0.42, 1 / 0.6); return t; })(LONG_SHEETS.lwBelt[0])];

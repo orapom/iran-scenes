@@ -9,6 +9,7 @@
 import { Color, DoubleSide, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { shared } from './context.js';
 import { inside } from './inside.js';
+import { DZ } from './inner-plan.js';
 import { SEEN, seenTexture } from './rooms-seen.js';
 
 export const meta = {
@@ -49,10 +50,12 @@ export function crisp(ctx, room = 'hall', o = {}) {
     const green = `{ // green tubes lie on the ledge and shine up the walls, the green lamp over the zarih does the rest; between them patches of the chandelier's silver and gold (pano2014, dh-tomb-up, bl12). Under the ledge clear silver.
           float up = smoothstep(3.75, 4.6, vWp.y), lu = lum(col), pa = 0.5 + 0.5 * sin(vWp.x * 1.3 + vWp.y * 0.9 + 0.7) * sin(vWp.z * 1.1 - vWp.y * 0.8), nr = exp(-pow(max(0.0, vWp.y - 4.1) / 3.2, 2.0)), gk = up * clamp(0.1 + 0.36 * nr + 0.42 * pa + 0.45 * smoothstep(11.8, 13.0, vWp.y), 0.0, 0.5) * ${f(1 - (o.silver ?? 0))}; ${faceted ? 'gk *= 0.25 + 1.1 * smoothstep(0.3, 0.75, vF.y);' : ''}
           col = mix(mix(col, lu * vec3(0.98, 1.02, 1.05), 0.5 * (1.0 - up)), lu * vec3(0.46, 1.08, 0.68), gk) * (0.92 - 0.3 * up + 0.4 * nr * up) + vec3(0.003, 0.02, 0.008) * up * (0.4 + nr); }`;
+    // the great hall with its lamps lit: strips of green light lie on top of the hanging capitals and shine up the webs between the ribs; the lamps are a cool white (the prayers photographed there, dh-hall-bays)
+    const strips = `{ vec2 k = vec2(abs(vWp.x) < 2.65 ? abs(vWp.x) - 2.65 : (fract((abs(vWp.x) - 2.65) / 4.31 + 0.5) - 0.5) * 4.31, (fract((vWp.z + ${f(10.9 - DZ)}) / 4.36 + 0.5) - 0.5) * 4.36); float h = vWp.y - 6.95, lu = lum(col), g = uNightK * smoothstep(-0.05, 0.25, h) * exp(-h * h * 0.22) * (0.35 + 0.65 * exp(-dot(k, k) * 0.35)) * (0.7 + 0.3 * sin(vWp.x * 1.7 + vWp.z * 0.9) * sin(vWp.z * 1.3)); col = mix(col, lu * vec3(0.97, 1.0, 1.02), 0.55 * uNightK); col = mix(col, lu * vec3(0.42, 1.12, 0.5), min(0.85, 1.1 * g)) * (1.0 + 0.55 * g) * (1.0 + 0.45 * uNightK * (1.0 - smoothstep(6.0, 7.2, vWp.y))) + vec3(0.012, 0.085, 0.022) * g; }`;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uNightK; varying vec3 vWp, vWn; varying vec2 vPu; ${faceted ? 'varying vec3 vF, vE;' : ''}\n${HASH}\n${SEEN(room)}\nvec3 dim(vec3 c) { float l = lum(c); return c * vec3(${R.white.map(f)}) * min(2.2, pow(l / ${f(R.mid)} + 0.02, ${f(R.deep)})); } vec3 glass(vec3 p, vec3 r, float s, float n) { return dim(seen(p, r, s, n)); }\n${SPARKS}`)
       .replace('#include <opaque_fragment>', `{ vec3 V = normalize(vWp - cameraPosition), n = normalize(vWn), col, spark = vec3(0.0); if (dot(n, V) > 0.0) n = -n; float dist = length(vWp - cameraPosition);
         ${faceted ? facets : smooth_}
-        ${room === 'tomb' && o.green !== false ? green : ''}
+        ${room === 'tomb' && o.green !== false ? green : ''}${room === 'hall' && o.green !== false ? strips : ''}
         outgoingLight = col * ${o.mute ? `mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))), ${f(o.mute)})` : 'diffuseColor.rgb'} * ${gain} + spark; }\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `alaeddin-glass-${id}`; m.userData.n = 'crisp'; m.userData.faceted = faceted; return m;

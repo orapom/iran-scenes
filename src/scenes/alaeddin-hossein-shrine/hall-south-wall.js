@@ -2,7 +2,7 @@
 // pale marble, standing free before a wall of yellow brick and tile in two storeys, five bays on each side of a middle bay that is lined in
 // amber glass over the door to the zarih, its carved leaves open under a fan light. Low arches lead to the rooms beside the zarih and to the
 // tiled porticos; the outer bays have windows with pierced white grilles. The words of the band are not legible: ornament.
-import { BoxGeometry, Group, Mesh } from 'three';
+import { CylinderGeometry, Group, Mesh } from 'three';
 import { archAt } from '../../lib/shrine/arch.js';
 import { facetGeometry, fans } from './crisp-mirror.js';
 import { shared } from './context.js';
@@ -43,7 +43,7 @@ export function build(ctx) {
   const pale = paleDado(ctx); for (const x of Q.xs) { const w = 0.48, z = AISLE, U = new Bag(); for (let k = 0; k < 4; k++) { const T = new Bag(); T.add(B0.pier, face(rect(-w, w, Q.dado, 7.3), [], { u0: -w, su: 0.96, v0: Q.dado, sv: 1.35 }).translate(0, 0, w)); T.add(pale, face(rect(-w - 0.05, w + 0.05, 0, Q.dado - 0.1), [], { u0: -w - 0.05, su: 2 * w + 0.1, sv: Q.dado }).translate(0, 0, w + 0.05)); for (const e of [-1, 1]) T.add(M.hCame, box(e * w - 0.02, e * w + 0.02, Q.dado, 7.3, w - 0.02, w + 0.018)); place(U, T, k * Math.PI / 2, 0, 0); }
     U.add(M.marble, box(-w - 0.11, w + 0.11, Q.dado - 0.1, Q.dado + 0.02, -w - 0.11, w + 0.11)); U.add(M.marble, box(-w - 0.1, w + 0.1, 0, 0.18, -w - 0.1, w + 0.1)); place(S, U, 0, Math.max(-L / 2 + 0.3, Math.min(L / 2 - 0.3, x)), z); }
   for (const [a, b] of [[-L / 2, -AW], [AW, L / 2]]) { S.add(M.hScroll, box(a, b, 7.3, 7.85, AISLE - 0.36, AISLE + 0.36)); for (const r of [0, 1]) S.add(M.hStar, r ? face(rect(-b, -a, 7.85, H + 1)).rotateY(Math.PI).translate(0, 0, AISLE - 0.3) : face(rect(a, b, 7.85, H + 1)).translate(0, 0, AISLE - 0.3)); S.add(M.hNet, quads([[[a, H, 0], [b, H, 0], [b, H, AISLE - 0.3], [a, H, AISLE - 0.3], [0, -1, 0], [[0, 0], [b - a, 0], [b - a, 1.4], [0, 1.4]]]])); }
-  for (const x of mids) S.add(M.bulb, new BoxGeometry(0.1, 0.16, 0.1).translate(x + 1.1, 5.1, AISLE + 0.9));
+  for (const x of mids) { S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(x + 1.1, 5.1, AISLE + 0.9)); S.add(M.black, new CylinderGeometry(0.03, 0.05, 0.08, 8).translate(x + 1.1, 5.22, AISLE + 0.9)); };
   // the middle bay: cheeks from the piers to the wall, all in amber glass; a hood of stepped rows of niches over the door
   // (dh-hall-up: above a cornice a deep pointed hood of folded fans in amber glass, row upon row, its edge a pale moulding under the hall's own arch; in its middle a small latticed window)
   const amb = M.hAmber, D = AISLE - 0.4, y0 = 5.3, y1 = 9.2, sp = 7.0, half = (y) => (y <= sp ? 1 : archAt(AW, sp, y1, Math.min(y, y1 - 0.002), 1.9) / AW), side = (y) => (y < sp ? 1 : half(y));

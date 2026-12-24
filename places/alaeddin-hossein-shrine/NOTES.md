@@ -710,3 +710,24 @@ From eitaa-2404-9 (Aug 2025, two bays straight on) and eitaa-1474-1 (May 2025, t
 | P22-3 | The same in the western hall | wood and a turned rail post at the left edge, with the door wall straight ahead: the other way round than on dh-pierhall-3, so the mirror image | C | dh-pierhall-7 |
 | P22-4 | Rail before it | about 0.95 m high, turned bars about 0.17 m apart, movable feet; other pieces of it stand before the end wall on days of ceremony (not built) | B | dh-pierhall-3, dh-pierhall-2 |
 | P22-5 | Great iwan's section | on mh-04 straightened, half width 2.3 m: below the tip by 0.31, 0.65, 1.11, 1.60, 2.16 m at 0.29, 0.54, 0.76, 0.90, 0.98 of the half width; ours within 0.1 to 0.2 m | B | mh-04 |
+
+<a id="the-glazed-wall-pass-22"></a>
+## The great hall's glazed wall and its evening light, pass 22
+From the prayers photographed on 31 March 2025 (hanging-hall-mehr-006-26, -34, -36, dh-hall-doors); scale by the piers, 4.31 m from middle to middle.
+
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P22-10 | Each bay over its door | corners of a star net in blue threads with gold stars, or rows of gold stars on slanting threads; a row of gold stars at 4.2 to 4.7 m; a turquoise plate with lobed ends, about 4.8 to 5.4 m; blue strapwork up to about 6.1 m; then the cornice of prisms | B; which bay has which net C | -36, dh-hall-doors |
+| P22-11 | The plates | each carries a line of nastaliq (couplets); four were read in part, no picture is sharp enough for the hand: left plain | open | -36, -34 |
+| P22-12 | Piers | blue strapwork with gold stars in its meshes in a border of blue threads; blue names one over the other, 0.44 m high, 1.23 m apart: «يا كافي» and under it «يا معافي» on one pier, drawn stroke by stroke (`letters/hall-names.draw`, read back blind: `reviews/2026-12-24-pass22-read-back.md`); which pier it is: C (west of the screens); the third name over them is cut by the picture, its field stays plain; the other piers' names are on no near picture: plain strapwork; foot of pale carved marble with a pierced strip on top | B | dh-hall-doors |
+| P22-13 | Light when the lamps burn | green from strips on top of the hanging capitals, strongest on the webs just over them, dying away toward the domes; the lamps cool white with a wide bloom. By day with the lamps off no green (int2015-2) | B | -26, -34, -36, dh-hall-bays |
+| P22-13b | The star net | rosettes of ten silver petals 0.52 m apart in staggered rows of 0.34 m, ten gold rays, a heart ringed by small green points, gold drops above and below | B | dh-hall-doors enlarged |
+| P22-14 | Doors | the glazed doors look into the north hall: their panes are pale by night as well | C | dh-hall-doors |
+
+## Long walls, second reading, pass 22
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P22-20 | Upper blind arches | plain buff ground; the lines are single dark wine brick heads with buff between them (not a red bar); in each great square a small flower of three by three heads | B | irantarh-2 enlarged |
+| P22-21 | Pilasters' chains | the same single dark heads, about 5.5 cm apart | B | irantarh-2 |
+| P22-22 | Band between the storeys | ochre net with blue eight-pointed stars 0.42 m apart, white threads | B | irantarh-2 |
+

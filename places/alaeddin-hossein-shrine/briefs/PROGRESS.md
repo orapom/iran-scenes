@@ -589,3 +589,6 @@ P20 complete
 P21 complete
 22:14 P22 begun: scores after pass 21 read
 22:47 P22 mirror work by a new method (each room taken out of the scene as a small picture, every pane looks into it), partition of the halls of piers, iwan vault, portico scrolls, court paving: looked at, checked; publishing
+22:49 P22 PUBLISHED 3a3713d6 first step
+22:57 P22 great hall's glazed wall after hanging-hall-mehr-006-36, green light by night, long walls' brick after irantarh-2 enlarged, north hall's plaster: looked at day and night; checks running
+23:14 P22 two names on a pier drawn after dh-hall-doors («يا كافي», «يا معافي»), read back blind without a fault; walk test found the north hall shut by a thin strip of the new glass at 1.9 m: mended; publishing
