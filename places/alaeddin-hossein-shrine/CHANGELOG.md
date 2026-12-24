@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 14, first step: the zarih with its own writing and real metal, green light over the ledge, the framed permission to enter
+- **Reviewed by:** the scores after pass 13 (points 1, 2, 5, 10); blind readings (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside os1574, os1575, os1415, os0571, pano2014, dh-tomb-up, day and night.
+- **Zarih, writing:** the blue band's three sides begin and end at the right words now, raised in gilt, in two plain lines (the original weaves them); the framed prayer whole; four gilt half-verses in place of a printed cloth of one season; the red line on the green silk and four names of God with their letters' own edges.
+  Two names shown before («عادل», «غياث») had been misread: gone.
+- **Zarih, metal:** gold and silver mirror the chamber round them; crown flowers with their shells and beaded ovals; carved marble step, silver foot; steeper cloth; real bouquets in the vases.
+- **Tomb chamber:** green above the ledge, clear silver under it; the ledge with its two bands of cut pyramids and clusters of glass prisms, amber in the middle; borders stand out from the fields; darker, redder carpets; lighter partition.
+- **Porch:** the permission to enter in its frame; the back wall's true star tile and beaded line; lighter brick. **East side:** the greeting over the iwan's door whole; three panels on two storeys, «بسمه تعالى» with each. Arabic lines on the signs of the ways in.
+- **Found:** a mirrored picture for metal must be made at the very start: made later it comes out black. **Left:** the blue band in the original's hand (a drawing failed its blind reading, 11 faults); three names not read back without a doubt; the original's red for the name of God; low arches beside the zarih are broader in the photos; the east face's long band.
+
 ## 2026-12-24: pass 13, eighth step: the tomb chamber's ledge and dark glass, the mosque's columns, paler stone foot
 - **Reviewed by:** the orchestrator's two reviews of this pass (`2026-12-23-pass13-first-step`, `2026-12-24-pass13-second-step`); the session's own look beside int2015-1, dh-mosque-floor, dh-west-day, day, night, phone.
 - **Second review, done here:** point 1, tomb chamber: calm dark glass with few bright points instead of an even green-grey speckle, green only near its lamp; point 2, the ledge: a dark cove with a fine net and clear cut drops every 0.3 m, instead of large pale crumpled blocks; point 3, the mosque's columns: rose-buff,
@@ -18,7 +27,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   six more shields. The hall of mirrored piers between tomb and great hall. The east wall 0.4 to 0.6 m farther out.
 
 ## 2026-12-24: pass 13, sixth step: the minarets' feet, their two suras drawn after the original
-- **Asked for by the owner:** every text anew. **Reviewed by:** three blind readings (`reviews/2026-12-24-pass13-read-back-feet.md`); the session's own look beside dh-west-above, v-e73jxx9-26.7, dh-front-day, bl18, bl07, day, night, phone. `check-texts` clean.
+- **Asked for by the owner:** every text anew. **Reviewed by:** blind readings (`reviews/2026-12-24-pass13-read-back-feet.md`); the session's own look beside dh-west-above, v-e73jxx9-26.7, dh-front-day, bl18, bl07, day, night, phone. `check-texts` clean.
 - **West minaret, lower band: sura al-Sharh (94)** instead of plain scrolls; **east minaret: sura al-Qadr (97)** instead of a font's letters. Each was read off a sheet made of seven and five pictures and film stills, every one solved as a camera beside the same round shaft,
   unrolled and laid over the others. Nearly every word of both is seen now; what is ours is named in NOTES.md. The maker's signature is left out.
 - **The shaft's tiles as they are:** twelve lozenges round, not fourteen, with their own flowers, vines and rust knots, after a film taken at arm's length; strip of white stars, yellow roll and vine drawn anew. The strips turn upward where a wall is met.

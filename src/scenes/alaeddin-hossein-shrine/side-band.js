@@ -6,6 +6,7 @@ import { tilePainter } from '../../lib/shrine/tiles.js';
 import { Bag, face } from './kit.js';
 import { shared } from './context.js';
 import { SIDE } from './plan.js';
+import { withWords } from './written.js';
 import { canvas, tex } from './sheets.js';
 import * as LETTERS from './letters/bands.js';
 import { draw } from '../../lib/script/ink.js';
@@ -26,8 +27,7 @@ export function sideBandSheet(k = 1) {
   // the long line runs over both halves, from the corner of the halls (right) to a panel of turquoise scrolls at the minaret's end; everything in metres
   const L = LETTERS.LINES.insan, all = T1 - T0, words = (t, x, y, sx, sy) => { g.save(); g.translate(x, y); g.scale(sx, sy); const l = LETTERS.LINES[t]; draw(g, LETTERS, t, 0, 0, l.w, l.h, { ink, signs: '#b9bfdc', edge: ['#1f2050', 0.006] }); g.restore(); }, sx = 2 * W / all, sy = h / 0.74;
   for (const i of [0, 1]) { if (i) endPanel(g, 0, h, h * 1.05, h); g.save(); g.beginPath(); g.rect(0, i * h, W, h); g.clip(); words('insan', (all - 0.04 - L.w) * sx - (1 - i) * W, i * h + 0.02 * sy, sx, sy); g.restore(); }
-  ['izza', 'salam37', 'hamd'].forEach((t, i) => { const w = W / 3, l = LETTERS.LINES[t], q = w / 1.04; words(t, (i + 0.5) * w - l.w / 2 * q, 2 * h + h * 0.05, q, h / 0.32); });
-  return tex(c, false);
+const t = tex(c, false); withWords(c, t, (_, say) => ['eizza', 'esalam', 'ehamd'].forEach((id, i) => { const w = W / 3; say(id, (i + 0.5) * w, 2.5 * h, w * 0.955, h * 0.93, ink, 1.6); })); return t;
 }
 // the band on the halls' south face beside the east side: the verses before those (which words: proven by its long strokes, NOTES.md; the place of each: evenly, by turns below and above)
 export function wingBandSheet(k = 1) {
@@ -36,8 +36,10 @@ export function wingBandSheet(k = 1) {
 }
 // in the wall's own frame (sides.js): x along the wall from the minaret, the face at z = 0
 export function sideBand(B, m, z = 0.012) {
+  const m2 = m;
   const [y0, y1] = SIDE.band, a = y0 + 0.14, b = y1 - 0.14, put = (x0, x1, p, q, u0, u1, row) => B.add(m, face([[x0, p], [x1, p], [x1, q], [x0, q]], [], { u0: x0 - u0 * (x1 - x0) / (u1 - u0), su: (x1 - x0) / (u1 - u0), v0: p - (2 - row) * (q - p), sv: 3 * (q - p) }).translate(0, 0, z));
   put(MID, T1, a, b, 0, 1, 0); put(T0, MID, a, b, 0, 1, 1);
-  const xs = [SIDE.bays[1], SIDE.bays[0], SIDE.panel.z].map((v) => 11.5 - v); xs.forEach((x, i) => put(x - 0.52, x + 0.52, 5.72, 6.04, i / 3, (i + 1) / 3, 2));
+  const xs = [SIDE.bays[1], SIDE.bays[0], SIDE.panel.z].map((v) => 11.5 - v); // each field has the lobed ends of the original, so that no square of navy stands on the tile (c2017-4)
+  xs.forEach((x, i) => { const w = 0.52, y0 = 5.72, y1 = 6.04, m = (y0 + y1) / 2, end = (s) => [[0.44, y1], [0.475, y1 - 0.025], [0.5, y1 - 0.075], [0.507, m + 0.045], [0.52, m], [0.507, m - 0.045], [0.5, y0 + 0.075], [0.475, y0 + 0.025], [0.44, y0]].map(([a, y]) => [x + s * a, y]), L = [...end(1), ...end(-1).reverse()]; B.add(m2, face(L, [], { u0: x - w - i * 2 * w, su: 6 * w, v0: y0, sv: 3 * (y1 - y0) }).translate(0, 0, z)); });
 }
 export function build(ctx) { const B = new Bag('side-band'); sideBand(B, shared(ctx).M.sideBand, 0); return B.group(false); }

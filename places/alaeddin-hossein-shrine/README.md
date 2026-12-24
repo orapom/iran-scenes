@@ -35,7 +35,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
 | tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js` | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
-| zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
+| zarih | `zarih.js`, `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
 | side porticos | `porticos.js`, `porticos-kit.js`, `portico-sheets.js` | low coved ceilings with a sun, wall panels, rope arches under flat-topped walls, gilt tympanum (bl14 west, ls27) |
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
@@ -55,7 +55,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | written bands | `minaret-bands.js`, `sheets.js`, `side-band.js`; `letters/foot-draw.py` (the minarets' lower bands, drawn), `letters/lay.py` (places read on the photos), `letters/bake-bands.py` | the shared thuluth of `src/lib/script/`, words and parts of words where the photos show them |
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
-| upper galleries' tiles, the zarih's cloth band and flowers | `gallery-tiles.js`, `zarih-banner.js` | mh-04, c2018; bl17 |
+| framed permission to enter; star tile of the porch's back wall | `written.js`, `letters/frames/`; `porch-stars.js` | dh-permission-frame |
+| upper galleries' tiles | `gallery-tiles.js` | mh-04, c2018 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
@@ -99,7 +100,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, most names in its flowers.
+  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, four of the enamels of the zarih's doors, eight of the twelve names in its flowers, the third of its gilt verses, its east side.
 - Left as plain tile, because not read: the middle of the seminary's corner panel and its eight olive fields, the fourfold name over the window of the dome's base; the short word over the seminary's corner arch is left out.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from

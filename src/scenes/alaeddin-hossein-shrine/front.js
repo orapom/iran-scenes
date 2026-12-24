@@ -18,6 +18,7 @@ import { iwanChandelier } from './chandelier.js';
 import { build as verse } from './verse-of-light.js';
 import { medallions } from './medallions.js';
 import { pierSigns } from './pier-signs.js';
+import { permission } from './written.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/front', name: { fa: 'نمای جنوبی و ایوان', en: 'The front and its iwan' },
@@ -49,9 +50,9 @@ function half(M) {   // the right half, face at z = 0
   // the porch (mh-04, bl09, bl14): two vaulted bays in small rosette mosaic between ribs of yellow brick, a blind arch round the small door at the
   // back of the inner one; the outer one's back opens into the side portico (porch-mouth.js, porticos.js)
   const zb = PORTICO.z0 - F.z, xe = PORTICO.x1, dw = { x: F.bays[0], w: STAIR.door.w, y0: 0.02, spring: 2.05, apex: 2.65 }, xm = 6.75, D5 = -T - zb, SP = 4.35, AP = 5.5;
-  const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g) => { B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z))); B.add(M.edging, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t), w: o.w + 2 * w, apex: o.apex + w * 1.15 }, 14), 0.05, 0.012).translate(0, 0, z))); };   // brick, and round it a thin line of pale dots (bl09)
+  const rib = (o, z, w = 0.13, d = 0.07, f = (g) => g, bead = false) => { B.add(M.pBrick, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t) }, 14), w, d).translate(0, 0, z))); B.add(bead ? M.pBead : M.edging, f(moulding(arch({ ...o, y0: Math.max(o.y0 ?? 0, t), w: o.w + 2 * w, apex: o.apex + w * 1.15 }, 14), bead ? 0.07 : 0.05, 0.012).translate(0, 0, z))); };   // brick, and round it a thin line of pale dots (bl09)
   B.add(M.pGrid, face([[I.hw, 0], [xm, 0], [xm, 5.5], [I.hw, 5.5]], [arch(dw)]).translate(0, 0, zb));
-  { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09); rib({ ...dw, y0: t }, zb, 0.1, 0.05); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false));
+  { const blind = { x: dw.x, w: 2.3, y0: t, spring: 3.3, apex: 4.75 }; rib(blind, zb, 0.13, 0.09, undefined, true); rib({ ...dw, y0: t }, zb, 0.1, 0.05, undefined, true); B.add(M.pCourse, reveal(arch(dw), zb, zb - 0.15, false));
     const x = dw.x - dw.w / 2 + 0.03; B.add(M.wood, box(x - 0.025, x + 0.025, 0.03, 2.0, zb - 1.2, zb - 0.16)); for (const [a, b] of [[0.25, 0.8], [0.95, 1.7]]) B.add(M.soffit, box(x - 0.032, x + 0.032, a, b, zb - 1.1, zb - 0.28)); }   // its leaf standing open on the stair (stairs.js)
   B.add(M.pStone, box(I.hw, dw.x - 0.66, 0, t, zb, zb + 0.06)); B.add(M.pStone, box(dw.x + 0.66, xm, 0, t, zb, zb + 0.06));
   { const turn = (g) => g.rotateY(-Math.PI / 2).translate(xe, 0, zb); B.add(M.pWall, turn(face([[0, t], [0, AP], [D5, AP], [D5, t]]))); rib({ x: D5 / 2, w: D5 - 0.7, y0: t, spring: 3.0, apex: 4.15 }, 0, 0.13, 0.08, turn); B.add(M.pStone, box(xe - 0.05, xe, 0, t, zb, -T)); }
@@ -119,11 +120,12 @@ export function build(ctx) {
     const z0 = F.z - F.wall, y0 = 6.5, y1 = I.apex - 0.03, mix = (a, b, t) => a + (b - a) * t, ease = (u) => { const e = Math.min(1, Math.max(0, (u - 0.52) / 0.48)); return e * e * (3 - 2 * e); }, sp = (u) => mix(I.spring, A2.spring + 0.05, ease(u)), top = (u) => mix(y1, A2.apex + 0.16, ease(u)), high = (v, ap) => y0 + (ap - y0) * (1 - Math.pow(1 - v, 1.45));
     for (const s of [-1, 1]) B.add(M.hood, tiers((u, v) => { const a = sp(u), ap = top(u), y = high(v, ap), t = Math.min(1, Math.max(0, (y - a) / (ap - a))); return [s * ((I.hw - 0.02) * Math.pow(Math.max(0, 1 - Math.pow(t, 1.25)), 0.526) + 0.06 * Math.max(0, 1 - t * 25)), y, mix(z0, zr, u)]; }, 10, 9, 0.21, [0, 5.5, (F.z + back) / 2], (u, v) => high(v, top(u)) < sp(u) + 0.03)); }
   // strips of star tile and small framed texts beside the doors, a marble dado (ts03; the texts are not read: plain sheets)
-  for (const s of [-1, 1]) { const c = s * 1.64; B.add(M.stripStar, box(c - 0.17, c + 0.17, 1.62, 1.64, back, back + 0.012)); for (const e of [-1, 1]) void e; B.add(M.pBrick, box(c - 0.19, c + 0.19, 1.66, 2.26, back, back + 0.04)); B.add(M.gold, box(c - 0.145, c + 0.145, 1.71, 2.21, back + 0.04, back + 0.05)); B.add(M.white, box(c - 0.115, c + 0.115, 1.74, 2.18, back + 0.05, back + 0.055)); }
+  for (const s of [-1, 1]) { const c = s * 1.64; B.add(M.stripStar, box(c - 0.17, c + 0.17, 1.62, 1.64, back, back + 0.012)); for (const e of [-1, 1]) void e; B.add(M.pBrick, box(c - 0.19, c + 0.19, 1.66, 2.26, back, back + 0.04)); B.add(M.gold, box(c - 0.145, c + 0.145, 1.71, 2.21, back + 0.04, back + 0.05)); B.add(M.white, box(c - 0.115, c + 0.115, 1.74, 2.18, back + 0.05, back + 0.055)); for (let i = 0; i < 12; i++) B.add(M.pStone, box(c - 0.09, c + 0.09, 1.77 + i * 0.032, 1.776 + i * 0.032, back + 0.055, back + 0.056)); }
   // the frame of brick round the marble, a pale strip outside it (mh-04)
   { const f = [[-1.26, 0.02], [-1.26, 3.67], [1.26, 3.67], [1.26, 0.02]]; B.add(M.pBrick, moulding(f, 0.11, 0.1).translate(0, 0, back)); const V = (x, y0, y1) => B.add(M.iwanEdge, face([[x, y0], [x + 0.11, y0], [x + 0.11, y1], [x, y1]], [], { u0: x }).translate(0, 0, back + 0.012)), L = (x0, x1, y) => B.add(M.iwanEdge, quads([[[x0, y, back + 0.012], [x1, y, back + 0.012], [x1, y + 0.11, back + 0.012], [x0, y + 0.11, back + 0.012], [0, 0, 1], [[0, x0], [0, x1], [0.11, x1], [0.11, x0]]]]));
     for (const s of [-1, 1]) { V(s > 0 ? 1.38 : -1.49, F.tile0, 3.9); V(s > 0 ? 0.73 : -0.84, 3.79, 5.6); V(s > 0 ? 1.74 : -1.85, F.tile0, 6.3); L(s > 0 ? 0.84 : -1.38, s > 0 ? 1.38 : -0.84, 3.79); } }
   doorway(B, M, back);
+  for (const [m, g] of permission(ctx, 3.2, 2.72, PORTICO.z0 + 0.12, M.phone ? 0.6 : 1)) B.add(typeof m === 'string' ? M.wood : m, g);   // the framed permission to enter hangs left of the pointed door in the inner bay east of the iwan (os0571)
   iwanChandelier(B, M, 0, 4.35, F.z - 1.15, 9.7);
   // the gates of the iwan and the inner bays; the outer bays stand open, as in c2017-1
   gate(B, M, -I.hw, I.hw, 1.75, F.z - 0.45, 2); for (const s of [-1, 1]) gate(B, M, s * F.bays[0] - 1.3, s * F.bays[0] + 1.3, 1.6, F.z - 0.45, 1);

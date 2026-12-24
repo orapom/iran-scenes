@@ -10,8 +10,8 @@ import { arch } from './kit.js';
 import { shared } from './context.js';
 import { flower } from './tile-fields.js';
 import { spiral } from './tile-fields-side.js';
-import { canvas, line, tex } from './sheets.js';
-import { GLYPHS, TEXTS } from './letters/side.js';
+import { withWords } from './written.js';
+import { canvas, tex } from './sheets.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 
 export const meta = {
@@ -39,8 +39,8 @@ export function iwanBack(k = 1) {
   for (const s of [-1, 1]) { const x = c + s * 1.95, y = 3.82; shamsa(P, x, y, 0.3, 0.3, { ground: '#a8b8b0', line: '#54707c', cols: [IV, '#7a5a78'], edge: IV, n: 10, rep: 0.2, w: 0.02 }); flower(P, x, y, 0.1, 8, IV, '#7a4a68', 3); [[1.5, 4.15, 0.14, 1], [1.1, 3.98, 0.13, 2], [0.72, 4.2, 0.12, 0], [2.35, 3.2, 0.16, 2], [2.3, 2.5, 0.17, 1], [1.75, 3.2, 0.13, 4], [2.36, 4.2, 0.1, 3], [1.5, 2.9, 0.1, 5]].forEach(([dx, yy, r, a]) => spiral(P, c + s * dx, yy, r, s > 0 ? a : Math.PI - a, s * (a % 2 ? 1 : -1), 0.02, a % 2 ? IV : '#dcc070', '#a8606a', '#24444e')); }
   stroke(P, A(IWAN.door, 0.2), 0.16, '#24464f'); stroke(P, A(IWAN.door, 0.2), 0.03, '#8fb0ac'); return tex(P.cv, false);
 }
-// the two words of that panel, 5.36 x 0.4 m, cut out: they lie over it on the east face only (the west iwan is on no near photo)
-export function iwanWords(k = 1) { const W = Math.round(1024 * k), H = Math.round(76 * k), u = W / IWAN.w, [c, g] = canvas(W, H); for (const [t, xr] of [['alayk', IWAN.w - 0.98], ['assalam', 1.62]]) { const r = TEXTS[t][0], em = 0.2 * u; line(g, r, xr * u - r.w * em / 1000, xr * u, H * 0.72, em, '#f2ead0', 1.1, 26, GLYPHS); } return tex(c, false); }
+// the greeting in that panel, 5.36 x 0.4 m, ochre nastaliq on navy, cut out (side-iwan-panel, read whole; its last two words by what is left of them): it lies over it on the east face only (the west iwan is on no near photo)
+export function iwanWords(k = 1) { const W = Math.round(2048 * k), H = Math.round(152 * k), [c, g] = canvas(W, H), t = tex(c, false); void g; withWords(c, t, (_, say) => say('panel', W / 2, H * 0.5, W * 0.66, H * 0.86, '#d8b872', 1.3)); return t; }
 export function jambSheet(k = 1) {   // across: the wall's thickness 0.9 m; along: 1.8 m a repeat
   const P = tilePainter({ W: Math.round(256 * k), H: Math.round(512 * k), w: 0.9, h: 1.8, seed: 82 }), R = P.rect; P.fill(R(0, 0, 0.9, 1.8), '#3d5f66'); for (const [a, b] of [[0.03, 0.24], [0.66, 0.87]]) { arab(P, R(a, 0, b, 1.8), { ground: '#44707a', line: '#8fb0ac', cols: ['#d8dcc8', '#c8a050'], rep: 0.3, weight: 0.8, grid: false }); for (const y of [0.45, 1.35]) shamsa(P, (a + b) / 2, y, 0.065, 0.12, { ground: '#e0e2d8', line: '#54808a', edge: '#28444e', n: 4, rep: 0.12, w: 0.012 }); }
   arab(P, R(0.26, 0, 0.64, 1.8), { ground: '#1f2350', line: '#e6e6e0', line2: '#5a62a0', cols: ['#e6e6e0', '#8088b8', '#e6e6e0'], rep: 0.225, weight: 1.5, grid: false }); for (const x of [0.25, 0.65]) stroke(P, [[x, 0], [x, 1.8]], 0.016, IV); return P.texture(true);

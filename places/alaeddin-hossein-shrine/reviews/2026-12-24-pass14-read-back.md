@@ -1,0 +1,14 @@
+# Texts of pass 14 read back blind, 24 Dec 2026
+Three readers (fresh Opus workers) saw black-and-white pictures of the drawings with neutral names and were told nothing. What they read against what was meant:
+
+**First reading.** Framed prayer over the zarih's doors (heading, basmala, five lines): every word and letter right; no vowel over the waw of «والديّ» (none on the photo either). Permission to enter (heading, thirteen lines): right; word spaces tight. Four half-verses, six small names, greeting over the side iwan's door, name of the hall, four lines of the signs: right.
+Three panels of the east face: words right; vowel signs stood at wrong letters: taken off (none can be made out on the photo), two letters moved apart.
+Enamels of the flowers: 2 «عظيم» and 5 «كبير» read; 1, 3 and 4 not surely.
+
+**Second reading, after mending.** Enamels: «يا هازم» read (75 %), «يا عظيم» (90 %), «يا كبير» (92 %), «يا عالي» (75 %): shown. «يا دائم» (55 %), «يا رازق» (60 %), «يا رضي» read as راضي: **not shown**, a scroll stands there. Cloth over the zarih: the whole line read; two joins that gilt flowers hide were open and are closed now;
+the square dot over the ح of «حسين» belongs to the nun of «الدين», as on the cloth itself. Panels: right; the reader found the order of the two storeys open to doubt in places, as it is on the original.
+
+**The zarih's blue band drawn after the original** (76:1-5): 43 words, most of them right; eleven faults (the ta marbuta of «نطفة», the kaf of «كأس», a tooth too many in «هديناه» and others): **not shown** until they are mended and read again.
+
+**The blue band as shown** (library's thuluth). Woven by machine on two storeys it was read twice and failed (vowel signs and dots over wrong letters): not shown. In two plain lines: every word of 76:1 to 76:14 read right, no letter or dot missing. Open, of the typeface: the lam of «للكافرين» runs into the arm of the kaf; the standing heh of «شره», «فجعلناه», «هديناه» looks a little like لا; some words stand close.
+Sura 82 for the hall (not shown yet): a shadda drawn twice on the last «لله», the dots of «تكذبون» run into the kaf: mend first.

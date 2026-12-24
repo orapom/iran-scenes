@@ -2,6 +2,7 @@
 // and «ورودی برادران» for men, as read there; the pull-up panels, whose own wording is not legible: plain bands stand for it.
 import { canvas, tex } from './sheets.js';
 import { GLYPHS, TEXTS } from './letters/signs.js';
+import { withWords } from './written.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/cabin-sheets', name: { fa: 'تابلوها و پرده‌های ورودی', en: 'Entrance signs and printed panels' },
@@ -16,8 +17,8 @@ export function signSheet() {
   ['women', 'men'].forEach((k, i) => { const y = i * 224, r = TEXTS[k][0]; g.fillStyle = '#8fb2cc'; g.fillRect(0, y, 640, 224); g.fillStyle = '#3a6a9c'; for (let x = 0; x < 40; x++) for (const q of [y + 4, y + 212]) g.fillRect(x * 16 + 4, q, 8, 8); for (let q = 1; q < 14; q++) for (const x of [4, 628]) g.fillRect(x, y + q * 16, 8, 8);
     const P = [[18, 60], [60, 20], [580, 20], [622, 60], [622, 164], [580, 204], [60, 204], [18, 164]]; g.fillStyle = '#1f3a72'; g.strokeStyle = '#eef0ea'; g.lineWidth = 5; g.beginPath(); P.forEach(([x, q]) => g.lineTo(x, y + q)); g.closePath(); g.fill(); g.stroke();
     const s = 500 / r.w; g.save(); g.translate(70, y + 128); g.scale(s, s * 1.15); g.fillStyle = g.strokeStyle = '#f6f4ea'; g.lineWidth = 16; for (let n = 0; n < r.g.length; n += 3) { const p = new Path2D(GLYPHS[r.g[n]]); g.save(); g.translate(r.g[n + 1], r.g[n + 2]); g.fill(p); g.stroke(p); g.restore(); } g.restore();
-    g.fillStyle = 'rgba(240,240,232,0.55)'; g.fillRect(200, y + 178, 240, 7); });   // the small second line is not read
-  return tex(c, false);
+    g.fillStyle = '#f6f4ea'; g.font = 'bold 17px Arial, sans-serif'; g.textAlign = 'left'; if (!i) g.fillText("LADIES' ENTRANC", 110, y + 187); });   // the second line in Arabic and English, so spelt on the women's (os1990); the men's English is too small to read
+  const t = tex(c, false); withWords(c, t, (_, say) => ['mnisa', 'mrijal'].forEach((id, i) => say(id, 455, i * 224 + 181, 190, 40, '#f6f4ea'))); return t;
 }
 // three panels side by side: the dark one with golden domes, the blue board with its rows of little pictures, the white one with flowers
 export function printSheet() {

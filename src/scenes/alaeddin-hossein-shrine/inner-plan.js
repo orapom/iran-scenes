@@ -4,7 +4,7 @@
 export const FLOOR = 0.03;
 // the tomb chamber: a square under the dome with a shallow arm on each side; the zarih stands in the north arm
 export const TOMB = { h: 3.85, arm: 2.0, n: -8.4, s: 5.5, e: 8.1, t: 0.6, dado: 1.15, corn: [3.55, 4.02], spring: 5.0, apex: 8.0, frame: 8.6, frieze: [10.8, 12.3], drum: 14.75, top: 17.4,
-  low: { x: 2.93, w: 1.62, spring: 2.0, apex: 3.36 }, side: { w: 3.0, spring: 2.0, apex: 3.42 } };
+  low: { x: 2.9, w: 1.74, spring: 1.8, apex: 3.5 }, side: { w: 3.0, spring: 2.0, apex: 3.42 } };
 export const ROOMS = { x0: 2.6, x1: 8.9, near: 4.45, nz: -8.4, dado: 1.15, spring: 3.6, apex: 4.9 };   // the two rooms behind, beside the zarih
 export const ZARIH = { z: -5.45, w: 3.5, d: 2.7, base: 0.42 };
 // the tiled porticos along the east and west sides, from the front porch to the south hall
