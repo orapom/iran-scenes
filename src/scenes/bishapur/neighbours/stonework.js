@@ -26,6 +26,8 @@ const STYLES = {
   mixed: { h: [0.2, 0.31], l: [0.85, 1.7], squared: 0.45, wave: 0.1, turn: 0.2, open: 0.03, bare: 0.82, d: [0.07, 0.13] },
   poly: { h: [0.24, 0.4], l: [0.8, 1.55], squared: 0.12, wave: 0.18, turn: 0.45, open: 0.03, bare: 0.8, d: [0.08, 0.15] },
   field: { h: [0.2, 0.44], l: [0.65, 1.6], squared: 0.26, wave: 0.3, turn: 0.9, open: 0.03, bare: 0.69, d: [0.09, 0.18] },
+  slabs: { h: [0.1, 0.19], l: [1.3, 2.7], squared: 0.6, wave: 0.09, turn: 0.1, open: 0.012, bare: 0.66, d: [0.035, 0.07] },     // the bridges: thin stones laid flat, courses to be seen (g1-pl09, 4)
+  core: { h: [0.11, 0.26], l: [1, 2.1], squared: 0.24, wave: 0.2, turn: 0.45, open: 0.03, bare: 0.55, d: [0.05, 0.16] },     // the same where the facing broke away: rubble and mortar
   small: { h: [0.15, 0.29], l: [0.85, 1.8], squared: 0.22, wave: 0.12, turn: 0.35, open: 0.04, bare: 0.8, d: [0.07, 0.13] },
 };
 export class Stonework {
@@ -93,7 +95,7 @@ export class Stonework {
     this.top((s, t) => { const [x, z] = at(s, t); return [x, H(s, t), z]; }, Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), Math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]), o);
   }
   // the meshes; userData.near(camera) each frame
-  finish(name, core, stone) {
+  finish(name, core, stone, [close, mids] = [CLOSE, MID]) {
     const G = new Group(), g = new BufferGeometry(); G.name = name; g.setAttribute('position', new Float32BufferAttribute(this.P, 3)); g.setAttribute('color', new Float32BufferAttribute(this.C, 3)); g.setAttribute('uv', new Float32BufferAttribute(this.U, 2)); g.computeVertexNormals();
     const m = new Mesh(g, core); m.name = name + '-core'; m.castShadow = m.receiveShadow = true; G.add(m); const M = new Matrix4(), col = new Color(), L = []; let n = 0;
     for (const p of this.patches.values()) {
@@ -104,7 +106,7 @@ export class Stonework {
         for (const [grp, geos, part] of [[mid, midShapes(), 0.94], [far, farShapes(), 0.8]]) { const f = new InstancedMesh(geos[k], stone, S.length); f.instanceMatrix = a.instanceMatrix; f.instanceColor = a.instanceColor; f.boundingSphere = a.boundingSphere; f.count = Math.ceil(S.length * part); f.receiveShadow = true; grp.add(f); }
       });
     }
-    G.userData.near = (cam) => { for (const [at, a, b, c] of L) { const d = at.distanceTo(cam.position); a.visible = d < CLOSE; b.visible = d >= CLOSE && d < MID; c.visible = d >= MID && d < 170; } }; G.userData.stones = n; return G;
+    G.userData.near = (cam) => { for (const [at, a, b, c] of L) { const d = at.distanceTo(cam.position); a.visible = d < close; b.visible = d >= close && d < mids; c.visible = d >= mids && d < 170; } }; G.userData.stones = n; return G;
   }
 }
 export function build(ctx = {}) { const S = new Stonework(5); S.slab([[-2, -0.5], [2, -0.5], [2, 0.5], [-2, 0.5]], 0, (s) => 2.2 - 0.5 * ss(0.6, 1, s)); const G = S.finish('sample', ctx.mat, ctx.mat); G.userData.near({ position: new Vector3(0, 1, 4) }); return G; }

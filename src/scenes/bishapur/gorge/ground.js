@@ -15,7 +15,7 @@ export const meta = {
   sources: ['places/bishapur/NOTES.md#tang-e-chogan', 'satellite picture z18', 'SRTM 1 arc-second'],
   budget: { tris: 250000 },
 };
-export const BOX = [580, 1420, -690, -84], STEP = 2;
+export const BOX = [540, 1420, -690, -84], STEP = 2;
 const south = (x) => (x > 664 && x < 1004 ? BOX[3] : -110);   // by the fortress's hill its edge lies out of the walker's reach
 // the corner W of the road stays the city's (its fine patches and the rampart lie there)
 export const covers = (x, z, e = 0) => x > BOX[0] + e && x < BOX[1] - e && z > BOX[2] + e && z < south(x) - e && (x > 664 + e || z < -302 - e);

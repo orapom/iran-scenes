@@ -129,6 +129,22 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | temple-2-outside-270 | anahita-temple | complete | day | 448, -222 | 4 | 137 | 2 | 55 | u-map-59 |
 | temple-3-gable-night | anahita-temple | today | night | 479.2, -191.4 | abs 0.8 | 325 | 20 | 74 |  |
 | fort-4-above-270 | fortress | complete | day | 890, -215 | abs 400 | 0 | -89.5 | 42 | g1-plan1-fortress |
+| anc-1-upstream-day | ancient-bridge | today | day | -279, -474 | 3 | 232 | 0 | 46 | g1-pl09 |
+| anc-2-far-abutment-day | ancient-bridge | today | day | -303, -447 | 1.65 | 296 | 4 | 50 | g1-pl09 |
+| anc-3-downstream-day | ancient-bridge | today | day | -342, -424 | 1.65 | 52 | 4 | 50 | g1-pl09 |
+| gbr-1-side-day | gorge-bridge | today | day | 545, -428 | 1.65 | 82 | 4 | 55 | p1-fig12, f156 |
+| gbr-2-on-road-day | gorge-bridge | today | day | 574, -505 | 1.65 | 158 | 0 | 55 | sat-road-bridge, p1-fig12 |
+| east-1-tower-day | east-gate-and-tower | today | day | 716, -222 | 1.65 | 226 | 2 | 50 | sat-east, p1-fig13 |
+| east-2-gate-day | east-gate-and-tower | today | day | 826, -88 | 1.65 | 118 | 2 | 50 | sat-east, p1-fig13 |
+| anc-1-upstream-270 | ancient-bridge | complete | day | -279, -474 | 3 | 232 | 0 | 46 | g1-pl09 |
+| anc-2-far-abutment-270 | ancient-bridge | complete | day | -303, -447 | 1.65 | 296 | 4 | 50 | g1-pl09 |
+| anc-3-downstream-270 | ancient-bridge | complete | day | -342, -424 | 1.65 | 52 | 4 | 50 | g1-pl09 |
+| gbr-1-side-270 | gorge-bridge | complete | day | 545, -428 | 1.65 | 82 | 4 | 55 | p1-fig12, f156 |
+| gbr-2-on-road-270 | gorge-bridge | complete | day | 574, -505 | 1.65 | 158 | 0 | 55 | sat-road-bridge, p1-fig12 |
+| east-1-tower-270 | east-gate-and-tower | complete | day | 716, -222 | 1.65 | 226 | 2 | 50 | sat-east, p1-fig13 |
+| east-2-gate-270 | east-gate-and-tower | complete | day | 826, -88 | 1.65 | 118 | 2 | 50 | sat-east, p1-fig13 |
+| anc-4-above-day | ancient-bridge | today | day | -316, -443 | abs 70 | 0 | -89.5 | 42 | sat-ancient-bridge |
+| anc-1-upstream-night | ancient-bridge | today | night | -279, -474 | 3 | 232 | 0 | 46 |  |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

@@ -14,6 +14,7 @@ import { inCity } from '../outline.js';
 import { BANK_S, COURSE, edgeAt, threadAt, bankAt, trackAt } from './course.js';
 import { place } from './face.js';
 import { SHRUBS } from './shrub-places.js';
+import { BUSHES, taken } from '../bridges/plan.js';
 
 export const meta = {
   id: 'bishapur/bank-plants', name: { fa: 'گیاهان و سنگ‌های کنارهٔ رود', en: 'Plants and stones of the river bank' },
@@ -40,6 +41,7 @@ export function* steps(ctx = {}) {
   for (let i = 0; i < 200; i++) { const s = r() * L, [x, z, nx, nz, up] = place(s), d = r() < 0.6 ? -0.9 - r() * 2 : 1.6 + r() * 2.5; if (up > 0.6 && Math.abs(s - 1684) > 13 && fbm(s * 0.03, 5.1, 2) > 0.48) T.rust.push([x + nx * (d + edgeAt(s, fbm)), z + nz * (d + edgeAt(s, fbm)), 0.45 + r() * 0.8, 0.7 + r() * 0.9]); }   // at the lip and at the foot (P1 fig. 6)
   if (!whole) for (const [P, a, k] of ORCHARDS) { const ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180), mx = P.reduce((s, p) => s + p[0], 0) / P.length, mz = P.reduce((s, p) => s + p[1], 0) / P.length; for (let i = -30; i <= 30; i++) for (let j = -30; j <= 30; j++) { const x = mx + (i * ca + j * sa) * k + (r() - 0.5) * 0.6, z = mz + (j * ca - i * sa) * k + (r() - 0.5) * 0.6; if (inPoly(P, x, z) && r() < 0.94) T.orch.push([x, z, 1.5 + r() * 0.6, 2.6 + r() * 0.9]); } }
   for (let i = 0; i < 3000 && T.tall.length < 110; i++) { const p = by(6 + r() * 26, true); if (!p || !wild(p[0], p[1]) || fbm(p[0] * 0.02 + 9, p[1] * 0.02, 2) < 0.48) continue; const b = r(); T.tall.push([p[0], p[1], 1.7 + b * 1.7, 4.5 + b * b * 5]); }   // willows and planes on the far bank
+  for (const k of Object.keys(T)) T[k] = T[k].filter((q) => !taken(q[0], q[1], whole, q[2] * 0.7)); if (!whole) T.shrub.push(...BUSHES);   // (the ancient bridge: nothing grows in it, bushes at its feet)
   yield;
   const add = function* (list, k, opt, sink) { if (!list.length) return; groves.push(yield* groveSteps(list.map((q) => tree(q, typeof k === 'function' ? k() : k, sink)), opt)); };
   yield* add(T.shrub, () => (r() < 0.75 ? [0.2, 0.235, 0.115] : [0.27, 0.28, 0.15]), { seed: 71, cell: 30, range: 30, stretch: 0.85, make: (k) => willowGeo(k, { size: 0.085, twigs: 420, per: 12, stems: 10, low: 1 }), name: 'bank-shrubs' }, 0.12);

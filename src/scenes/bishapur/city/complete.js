@@ -4,7 +4,7 @@
 // ground), lamps: the oil lamps by the doors, in the world's metres.
 import { Group, Mesh, Vector3 } from 'three';
 import { GRID, groundY, CAM } from '../site.js';
-import { GATES, xz, uv, mainU, MAINK } from '../outline.js';
+import { GATES, EAST, xz, uv, mainU, MAINK } from '../outline.js';
 import { Geo } from './geo.js';
 import { chunks, DONKEYS, CAMELS, WELL, openRun } from './plan.js';
 import { Shade } from './contact-shade.js';
@@ -42,7 +42,7 @@ export function* completeCity(mat, leaf, bounds, still = false) {
   let tick = performance.now(); for (const c of chunks()) { const far = make(c, false); lamps.push(...far.userData.lamps); Q.add(far); list.push({ c, far, near: null, d: 1e9 }); if (performance.now() - tick > 7) { yield; tick = performance.now(); } }
   const S = new Geo(); S.raw = true; { const [x, z, b] = WELL, [u, v] = uv(x, z); well(S, u, v, (b - 55) * Math.PI / 180, groundY(x, z) + 0.02); }
   const goods = S.mesh(mat, 'city-street-goods'); Q.add(goods);
-  yield; const GG = new Geo(); for (const g of GATES) { const n = g.n; if (!n) { const [u, v] = uv(...POST.at(1.6, -3.55)); lamps.push([u, POST_Y() + 2.1, v]); continue; } gate(GG, g.at, n, groundY(...xz(...g.at)) + 0.05); lamps.push([g.at[0] - n[0] * 5.4 + n[1] * 2.6, groundY(...xz(...g.at)) + 2.4, g.at[1] - n[1] * 5.4 - n[0] * 2.6]); }
+  yield; const GG = new Geo(); for (const g of [...GATES, EAST.gate]) { const n = g.n; if (!n) { const [u, v] = uv(...POST.at(1.6, -3.55)); lamps.push([u, POST_Y() + 2.1, v]); continue; } gate(GG, g.at, n, groundY(...xz(...g.at)) + (g.id === 'e' ? -0.25 : 0.05)); lamps.push([g.at[0] - n[0] * 5.4 + n[1] * 2.6, groundY(...xz(...g.at)) + 2.4, g.at[1] - n[1] * 5.4 - n[0] * 2.6]); }
   // soft shade at the feet of the houses near by and of the columns' platform
   const SH = new Shade(groundY), foot = (u0, v0, u1, v1, nu, nv, w, k) => { const [a, b] = xz(u0, v0), [c, d] = xz(u1, v1), [e, f] = xz(u0 + nu, v0 + nv); SH.foot(a, b, c, d, e - a, f - b, w, k); };
   for (const c of chunks()) for (const p of c.plots) if (p.eye < 95) for (let i = 0; i < 4; i++) { const g = p.kind === 'garden' ? (p.st[i] ? [0, i % 2 ? p.r[2] - p.r[0] : p.r[3] - p.r[1]] : null) : openRun(p, i); if (!g) continue; const [a, b, d, e] = p.r; i % 2 ? foot(a + g[0], i === 1 ? b : e, a + g[1], i === 1 ? b : e, 0, i === 1 ? -1 : 1, 1.0, 0.45) : foot(i ? d : a, b + g[0], i ? d : a, b + g[1], i ? 1 : -1, 0, 1.0, 0.45); }

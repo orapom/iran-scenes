@@ -46,7 +46,8 @@ export function* steps(list, lift = () => 0) {
   const r = mulberry(5150), G = new Group(), bush = [], tree = []; G.name = 'field-shrubs';
   for (const t of list) {
     if (t.off || t.kind === 2) continue; const thin = r(); if (thin < (t.kind === 6 ? 0.5 : t.kind === 5 ? 0.3 : 0)) continue;   // (the old crowns stood in for smaller growth too; the grass does that now)
-    const b = 0.75 + r() * 0.5, q = [t.x, t.y - 0.14 + lift(t.x, t.z), t.z], olive = r();
+    const b = 0.75 + r() * 0.5, q = [t.x, t.y - 0.14 + lift(t.x, t.z), t.z], olive = r();   // (gone: where a bridge or the road is; counted, so that the others stay as they are)
+    if (t.gone) { if (!(t.kind < 2 && t.h > t.r * 1.45 + 1.2) && t.kind !== 3) r(); continue; }
     if (t.kind < 2 && t.h > t.r * 1.45 + 1.2) tree.push([...q, t.r * 1.05, t.h * 1.05, 0.165 * b, 0.195 * b, 0.085 * b]);
     else if (t.kind === 3) tree.push([...q, t.r * 0.8, t.h * 0.85, 0.12 * b, 0.165 * b, 0.065 * b]);
     else { const k = t.kind < 2 || t.kind === 5 ? 0.85 : 0.9, w = t.r * k; bush.push([...q, w, w * (1.25 + r() * 0.75) + 0.15, ...(olive < 0.62 ? [0.185, 0.215, 0.1] : olive < 0.88 ? [0.26, 0.26, 0.14] : [0.33, 0.27, 0.16]).map((v) => v * b)]); }
@@ -54,7 +55,7 @@ export function* steps(list, lift = () => 0) {
   yield; const parts = [];
   if (bush.length) parts.push(yield* kind(bush, (k) => willowGeo(300 + k, { size: 0.105, twigs: 250, per: 8, stems: 9, low: 1 }), 0.8, 'field-bush'));
   if (tree.length) parts.push(yield* kind(tree, (k) => broadGeo(310 + k, 0.55, 1.3), 0.6, 'field-konar'));
-  done(); for (const p of parts) G.add(p); G.add(yield* shade([...bush, ...tree.filter((q) => Math.hypot(q[0] - 300, q[2]) < 900)]));
-  G.userData = { near: (cam) => { for (const p of parts) p.userData.near(cam); }, count: [bush.length, tree.length] }; return G;
+  done(); for (const p of parts) G.add(p); const S = yield* shade([...bush, ...tree.filter((q) => Math.hypot(q[0] - 300, q[2]) < 900)]); G.add(S);
+  G.userData = { near: (cam) => { for (const p of parts) p.userData.near(cam); const p = cam.position, k = Math.min(1, Math.max(0, (p.y - groundY(p.x, p.z) - 9) / 22)); S.material.opacity = 1 - 0.8 * k; }   /* from above the bushes are thin cards and the discs under them stood alone */, count: [bush.length, tree.length] }; return G;
 }
 export function build() { const L = []; for (let i = 0; i < 7; i++) L.push({ x: i * 4 - 12, y: 0, z: (i % 3) * 2, h: i % 3 ? 1.6 : 4.4, r: i % 3 ? 1.1 : 2, kind: i % 3 ? 4 : 0 }); const g = steps(L); for (;;) { const q = g.next(); if (q.done) { const m = q.value.getObjectByName('field-shrub-shade'); m.removeFromParent(); return q.value; } } }

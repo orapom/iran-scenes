@@ -6,7 +6,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Col
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rubbleTex, RUBBLE_TILE } from '../city-tex.js';
 import { groundY, fbm } from '../site.js';
-import { RAMPART, WALL, GATES, xz } from '../outline.js';
+import { RAMPART, WALL, GATES, EAST, xz } from '../outline.js';
 
 export const meta = {
   id: 'bishapur/city-wall', name: { fa: 'باروی شهر با برج‌های نیم‌گرد', en: 'City wall with half-round towers' },
@@ -33,7 +33,7 @@ function outline(line, K, skip) {
   return o;
 }
 // the towers' middles round the whole wall, as outline() sets them: [u, v, radius] (explore mode: they are in the way)
-export const towers = () => [[RAMPART, KIND.rampart], [WALL, KIND.wall]].flatMap(([line, K]) => line.slice(1).flatMap(([bx, by], i) => { const [ax, ay] = line[i], L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, n = Math.max(1, Math.round(L / K.pitch)), p = L / n; return Array.from({ length: n }, (_, k) => [ax + dx * p * (k + 0.5) + dy * K.half, ay + dy * p * (k + 0.5) - dx * K.half, Math.min(K.r, p / 2 - 0.25)]); }));
+export const towers = () => [[RAMPART, KIND.rampart], [WALL, KIND.wall], [EAST.line, KIND.wall]].flatMap(([line, K]) => line.slice(1).flatMap(([bx, by], i) => { const [ax, ay] = line[i], L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, n = Math.max(1, Math.round(L / K.pitch)), p = L / n; return Array.from({ length: n }, (_, k) => [ax + dx * p * (k + 0.5) + dy * K.half, ay + dy * p * (k + 0.5) - dx * K.half, Math.min(K.r, p / 2 - 0.25)]); }));
 export function cityWall(era) {
   const complete = era === 'complete', G = new Group(); G.name = 'city-wall';
   const rt = rubbleTex(512), mat = new MeshStandardMaterial({ color: new Color(complete ? '#fff1da' : '#fff4e0').multiplyScalar(complete ? 1.42 : 1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
@@ -48,8 +48,8 @@ export function cityWall(era) {
           diffuseColor.rgb *= mix(m, g * vec3(1.05, 0.99, 0.87), 0.45) * (0.8 + 0.22 * wN(q * 0.09) + 0.2 * wN(q * 0.45 + 7.0)); }`);
     }; mat.customProgramCacheKey = () => 'bsp-wall-whole';
   }
-  const nearGate = (u, v) => GATES.some((g) => Math.hypot(u - g.at[0], v - g.at[1]) < (g.id === 'ne' ? 4.75 : complete ? 8.6 : 0)), merl = [];
-  for (const [line, K, id] of complete ? [[RAMPART, KIND.rampart, 'rampart'], [WALL, KIND.wall, 'wall']] : [[RAMPART, KIND.rampart, 'rampart']]) {
+  const nearGate = (u, v) => [...GATES, EAST.gate].some((g) => Math.hypot(u - g.at[0], v - g.at[1]) < (g.id === 'ne' ? 4.75 : complete ? (g.id === 'nw' ? 6.4 : 8.6) : 0)), merl = [];
+  for (const [line, K, id] of complete ? [[RAMPART, KIND.rampart, 'rampart'], [WALL, KIND.wall, 'wall'], [EAST.line, KIND.wall, 'wall-e']] : [[RAMPART, KIND.rampart, 'rampart']]) {
     const O = outline(line, K, nearGate), P = [], U = [], C = [];
     const W = O.map((q) => ({ o: xz(...q.out), i: xz(...q.in) }));
     const gy = O.map((q, k) => { const g = Math.min(groundY(...W[k].o), groundY(...W[k].i)); q.gi = groundY(...W[k].i); return g; });
@@ -63,7 +63,8 @@ export function cityWall(era) {
     for (let k = 0; k < O.length - 1; k++) {
       const a = W[k], b = W[k + 1], L = Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]), a1 = arc + L; if (O[k].cut && O[k + 1].cut || L < 0.02) { arc = a1; continue; }
       const y0 = Math.min(gy[k], gy[k + 1]), ta = topAt(k, 0), tb = topAt(k + 1, 0), ia = topAt(k, 1) * (complete ? 1 : 0.85), ib = topAt(k + 1, 1) * (complete ? 1 : 0.85), lean = complete ? 0.03 : 0.045, out = (q, h, m) => { const x = W[q].o, n = W[q].i, l = Math.hypot(x[0] - n[0], x[1] - n[1]); return [x[0] - (x[0] - n[0]) / l * h * lean, x[1] - (x[1] - n[1]) / l * h * lean]; };
-      const M = complete ? 3 : 2; for (let m = 0; m < M; m++) { const h = (t, q) => -1.6 + (t + 1.6) * q / M, p1 = h(ta, m), p2 = h(tb, m), q1 = h(ta, m + 1), q2 = h(tb, m + 1); const A = out(k, p1), B = out(k + 1, p2), D = out(k, q1), E = out(k + 1, q2); v(A, y0 + p1, arc, p1, base(p1)); v(E, y0 + q2, a1, q2, base(q2)); v(B, y0 + p2, a1, p2, base(p2)); v(A, y0 + p1, arc, p1, base(p1)); v(D, y0 + q1, arc, q1, base(q1)); v(E, y0 + q2, a1, q2, base(q2)); }
+      const lay = complete ? y0 : 0;   // (270: the courses run level from facet to facet, whatever the ground under each does)
+      const M = complete ? 3 : 2; for (let m = 0; m < M; m++) { const h = (t, q) => -1.6 + (t + 1.6) * q / M, p1 = h(ta, m), p2 = h(tb, m), q1 = h(ta, m + 1), q2 = h(tb, m + 1); const A = out(k, p1), B = out(k + 1, p2), D = out(k, q1), E = out(k + 1, q2); v(A, y0 + p1, arc, p1 + lay, base(p1)); v(E, y0 + q2, a1, q2 + lay, base(q2)); v(B, y0 + p2, a1, p2 + lay, base(p2)); v(A, y0 + p1, arc, p1 + lay, base(p1)); v(D, y0 + q1, arc, q1 + lay, base(q1)); v(E, y0 + q2, a1, q2 + lay, base(q2)); }
       const Do = out(k, ta), Eo = out(k + 1, tb), cT = complete ? 0.95 : 0.84; v(Do, y0 + ta, Do[0], Do[1], cT); v(a.i, y0 + ia, a.i[0], a.i[1], cT); v(Eo, y0 + tb, Eo[0], Eo[1], cT); v(a.i, y0 + ia, a.i[0], a.i[1], cT); v(b.i, y0 + ib, b.i[0], b.i[1], cT); v(Eo, y0 + tb, Eo[0], Eo[1], cT);
       const si = O[k].s; v(a.i, y0 - 1.6, si, -1.6, 0.8); v(b.i, y0 - 1.6, O[k + 1].s, -1.6, 0.8); v(b.i, y0 + ib, O[k + 1].s, ib, 1); v(a.i, y0 - 1.6, si, -1.6, 0.8); v(b.i, y0 + ib, O[k + 1].s, ib, 1); v(a.i, y0 + ia, si, ia, 1);
       // the ends at the gates

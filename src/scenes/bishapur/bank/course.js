@@ -4,6 +4,7 @@
 // bank is low (P1's text, fig. 6). East of x 430 the river is gorge/plan.js's. Used by site.js for the land's height, by landscape.js for its
 // colour and by the modules of this folder. (Where the river ran in 270 is not known: P1 thinks it has cut southwards since.)
 import { nearest, sm, mix, inPoly, THREAD, bedY } from '../gorge/plan.js';
+import { earthy } from '../bridges/plan.js';
 
 // from W to E: x, z, how far the gravel reaches on the far (N) side and on the city's side, the bed's height (null: in between)
 export const COURSE = [[-900, 110, 10, 8, -16.3], [-850, 95, 8, 8, null], [-800, 85, 8, 60, null], [-770, 75, 8, 70, null], [-730, 66, 8, 60, null], [-700, 62, 8, 20, -14.7], [-680, 50, 8, 10, null], [-650, 30, 12, 4, null],
@@ -89,7 +90,7 @@ export const trackAt = (x, z) => { let d = 1e9; for (const T of TRACKS) d = Math
 export function bankLook(x, z, fbm, out, whole) {
   if (share(x) < 0.5 || !inZone(x, z)) return -1; const b = bankAt(x, z), q = threadAt(x, z), n = fbm(x * 0.03 + 7, z * 0.03, 3), m = fbm(x * 0.13, z * 0.13 + 5, 2), f = fbm(x * 0.5, z * 0.5, 2); let g = 0;
   if (b.d >= 0 || (q.far && q.a > q.W + 24 + (m - 0.5) * 12)) return -1; {
-    const e = q.a + (m - 0.5) * 7; g = sm(q.W + 3, q.W - 2, e); out.setRGB(...(q.far ? K.brush : K.thin)); lerp(out, K.grass, sm(0.4, 0.6, m) * (q.far ? 0.5 : 0.8)); if (q.far) lerp(out, K.till, sm(q.W + 12, q.W + 24, q.a) * 0.6);
+    const e = q.a + (m - 0.5) * 7; g = sm(q.W + 3, q.W - 2, e) * (whole ? 1 : 1 - earthy(x, z)); out.setRGB(...(q.far ? K.brush : K.thin)); lerp(out, K.grass, sm(0.4, 0.6, m) * (q.far ? 0.5 : 0.8)); if (q.far) lerp(out, K.till, sm(q.W + 12, q.W + 24, q.a) * 0.6);
     if (g > 0) { lerp(out, K.gravel, g); lerp(out, K.cobble, g * sm(0.4, 0.62, f * 0.6 + m * 0.4) * 0.3); if (q.a < 15) { const y = gravelY(x, z, q, fbm) - q.bed; lerp(out, K.damp, sm(0.42, 0.05, y + (f - 0.5) * 0.12) * 0.85); } }
   }
   out.multiplyScalar(0.86 + f * 0.28); return g;

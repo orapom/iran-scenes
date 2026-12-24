@@ -8,6 +8,7 @@ import { fineAt } from './ground.js';
 import { RING, GATES, uv, edgeDist } from '../outline.js';
 import { towers } from '../city/wall.js';
 import { chunks } from '../city/plan.js';
+import { bridgeFloor, bridgeStop } from '../bridges/plan.js';
 
 const MUSEUM = [[378, -340], [413, -346], [418, -320], [383, -314]];
 export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
@@ -24,11 +25,12 @@ export function bank(ctx, { scene, real = scene, renderer, city, low = [] }) {
     if (x > 556 || (x > NR[0] + 1 && x < NR[1] - 1 && z > NR[2] + 1 && z < NR[3] - 1)) h = groundY(x, z);
     else if (fineAt(x, z)) { const b = bankAt(x, z); h = groundY(x, z); if (b.up > 0.45 && Math.abs(b.d) < 3) { const e = edgeAt(sOf(b), fbm); if (b.d >= -e) { if (b.d < 0.7) { const q = nearest(BANK, x, z), l = Math.hypot(BANK[q.k + 1][0] - BANK[q.k][0], BANK[q.k + 1][1] - BANK[q.k][1]), d = 0.7 - b.d; h = groundY(x - (BANK[q.k + 1][1] - BANK[q.k][1]) / l * d, z + (BANK[q.k + 1][0] - BANK[q.k][0]) / l * d); } } else if (b.d > 0) h = threadAt(x, z).bed + 0.6; } }
     else { const i = Math.floor(x / 10), j = Math.floor(z / 10), u = x / 10 - i, w = z / 10 - j; h = u + w < 1 ? N(i, j) * (1 - u - w) + N(i + 1, j) * u + N(i, j + 1) * w : N(i + 1, j + 1) * (u + w - 1) + N(i, j + 1) * (1 - u) + N(i + 1, j) * (1 - w); }
-    return h + edge;
+    return bridgeFloor(x, z, h, whole) + edge;
   };
   const ring = city.concat([city[0]]), T = whole ? towers() : [], hit = (L, x, z) => { for (const [ax, az, bx, bz] of L) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < 0.75) return true; } return false; };
   const lows = new Map(); for (const w of low) { const n = Math.ceil(Math.hypot(w[2] - w[0], w[3] - w[1]) / 6), S = new Set(); for (let i = 0; i <= n; i++) S.add(Math.floor((w[0] + (w[2] - w[0]) * i / n) / 10) + ',' + Math.floor((w[1] + (w[3] - w[1]) * i / n) / 10)); for (const k of S) lows.has(k) ? lows.get(k).push(w) : lows.set(k, [w]); }
   const blocked = (x, z, h) => {
+    const br = bridgeStop(x, z, groundY, whole); if (br !== null) return br;
     if (threadAt(x, z).a < 3.6 && x < 556 && bankAt(x, z).d < 0) return true;   // too deep to wade
     if (whole) {
       const [u, v] = uv(x, z), d = edgeDist(RING, u, v);

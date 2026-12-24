@@ -38,14 +38,14 @@ export const THREAD = [[430, -368, 12, 8], [500, -392, 12, 8], [550, -428, 14, 1
 export const STREAM = [[1420, -495], [1370, -455], [1310, -420], [1240, -400], [1180, -391], [1120, -389.5], [1080, -388], [1040, -393], [1000, -401], [962, -414], [930, -432], [905, -436], [884, -428]];
 export const PATH_N = [[584, -500], [606, -506], [640, -512], [665, -517], [689, -522], [743, -529], [810, -538], [837, -531], [862, -521], [868, -506], [873, -494], [888, -479], [905, -467], [925, -454], [945, -441], [962, -428], [980, -418.5], [1005, -411.5], [1035, -405], [1052, -400.5], [1070, -397.5]];
 export const ROAD = [[660, -295], [688, -284], [716, -270], [737, -266], [749, -272], [763, -289], [779, -304], [803, -325], [829, -341], [858, -353], [883, -358], [896, -352], [908, -338], [926, -321], [950, -302], [980, -278], [1011, -254], [1040, -236], [1072, -218], [1095, -206], [1131, -194], [1158, -185], [1224, -170], [1298, -166], [1420, -179], [1600, -199]];   // (on up the valley: shapur-cave/valley-road.js)
-export const HIGHWAY = [[593, -480], [616, -419], [640, -351], [646, -334], [660, -295], [685, -241], [716, -173], [761, -79]];   // the Kazerun road; its bridge is the first stretch
+export const HIGHWAY = [[590.5, -478], [613.5, -417], [640, -351], [646, -334], [660, -295], [683, -241], [696.5, -209], [713.5, -173], [761.5, -79]];   // the Kazerun road; its bridge is the first stretch
 export const WEIR = [[889, -363.5], [933, -385.5]], CAUSEWAY = [[933, -385.5], [926, -403], [914, -423], [908, -434], [905.5, -441], [917, -457]];
 export const STEPS = [[1062.5, -203], [1056.5, -193]];   // down from the road to relief II
 export const PIPE = [[1131, -211], [1198, -262]];
 export const ORCHARD = [[1007, -337], [1036, -345], [1090, -330], [1122, -325], [1147, -353], [1195, -364], [1262, -378], [1395, -395], [1500, -372], [1490, -345], [1440, -298], [1370, -262], [1290, -247], [1207, -254], [1100, -298], [1050, -319]];
 export const BUND = [[990, -352], [1007, -331], [1050, -312], [1100, -291], [1160, -268], [1196, -256], [1290, -241], [1370, -256], [1414, -276]];   // the wall between gravel and orchard
 // where one may walk or fly here; the city's own ground (its bounds) and this one lie over each other along their shared edge
-export const BOUNDS = [[676, -112], [676, -296], [628, -326], [594, -402], [566, -478], [560, -545], [700, -545], [860, -590], [900, -540], [960, -500], [1100, -470], [1230, -470], [1262, -460], [1330, -488], [1408, -520], [1412, -150], [1236, -132], [1100, -128], [960, -118]];
+export const BOUNDS = [[676, -112], [676, -296], [628, -326], [590, -400], [552, -478], [546, -545], [700, -545], [860, -590], [900, -540], [960, -500], [1100, -470], [1230, -470], [1262, -460], [1330, -488], [1408, -520], [1412, -150], [1236, -132], [1100, -128], [960, -118], [930, -30], [790, 0], [726, -112]];
 export const CHANNEL = 3.45;   // the scar of the old water channel along the N cliff: this far over the path
 
 // nearest point of a polyline: distance (signed: + to the left walking along it, seen with north up), and the place along it
@@ -118,13 +118,18 @@ export function gorgeY(x, z, rock, fbm) {
   else if (dS > 0) { const w = val(FOOT_S, s, 2), top = y + w; y = y + w * sm(-0.6, 3.6, dS) + (Math.max(rock, top) - top) * sm(1, 44, dS); }
   return y;
 }
+// between the city's river (bank/course.js) and the gorge's neither shape counted in full, and the bed was drowned in a slope of earth: it runs on through
+export function mouthBed(x, z, h, fbm) {
+  const w = sm(475, 520, x) * (1 - sm(612, 640, x)); if (w <= 0 || z > -340 || z < -540) return h; const q = near(THREAD, x, z), a = Math.abs(q.d), W = val(THREAD, q, q.d > 0 ? 2 : 3), k = sm(W + 9, W, a); if (k <= 0) return h;
+  const g = bedY(x, z) + 0.25 + 0.5 * fbm(x * 0.045 + 3, z * 0.07, 2) + (a / (W + 1)) * 0.35 - 0.95 * sm(8.5, 3.4, a); return mix(h, Math.min(h, mix(h, g, k)), w);
+}
 // what stands over the bare ground and carries feet: the road's bridge, the weir's crest and the causeway
 const inPoly = (B, x, z) => { let c = false; for (let a = 0, b = B.length - 1; a < B.length; b = a++) if ((B[a][1] > z) !== (B[b][1] > z) && x < B[b][0] + (B[a][0] - B[b][0]) * (z - B[b][1]) / (B[a][1] - B[b][1])) c = !c; return c; };
 export { inPoly, sm, mix, sat };
 export function deck(x, z, ground, whole) {
   let y = ground;
   if (!whole && x < 636 && z < -396) {   // the bridge, with ramps at both ends
-    const [p, q] = HIGHWAY, l = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l, t = (x - p[0]) * ux + (z - p[1]) * uz, e = Math.max(-t, t - l, 0), w = Math.abs((x - p[0]) * uz - (z - p[1]) * ux); if (w < (e > 0 ? 9 : 4.7) && e < 14) y = Math.max(y, mix(floorY(600) + 0.45, y, Math.max(sm(1, 14, e), sm(4.7, 9, w))));
+    const [p, q] = HIGHWAY, l = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l, t = (x - p[0]) * ux + (z - p[1]) * uz, e = Math.max(-t, t - l, 0), w = Math.abs((x - p[0]) * uz - (z - p[1]) * ux); if (w < (e > 0 ? 9 : 5.95) && e < 14) y = Math.max(y, mix(floorY(600) + 0.45, y, Math.max(sm(1, 14, e), e > 0 ? sm(4.7, 9, w) : 0)));
   }
   if (x > 880 && x < 940 && z < -355 && z > -462) {
     const w = near(WEIR, x, z), c = near(CAUSEWAY, x, z);

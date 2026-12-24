@@ -11,7 +11,8 @@ import { COURSE, WEST, TRACKS } from './bank/course.js';
 import { FLOORS, northRooms, DIG_N, xz as rxz } from './rooms/plan.js';
 import { SQUARE, WELL } from './city/plan.js';
 import { MAD, CORNERS, POST, BLK, FLOOR } from './neighbours/plan.js';
-import { US, VS, MAINU, MAINV, mainU, RING, WALL, GATES, inPoly, xz } from './outline.js';
+import { ANC, GOR, ROADB, NORTH, SOUTH, TOWER, EGATE } from './bridges/plan.js';
+import { US, VS, MAINU, MAINV, mainU, RING, WALL, GATES, EAST, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
 const at = (o, x, z) => [r1(o[0] + x * C + z * S), r1(o[1] - x * S + z * C)];
@@ -24,6 +25,10 @@ const fly = (x, y, z, b, pitch) => ({ pos: [x, y, z], yaw: rad(b), pitch, fly: t
 const oct = (x, z, r) => Array.from({ length: 8 }, (_, k) => [r1(x + r * Math.cos((k + 0.5) * Math.PI / 4)), r1(z + r * Math.sin((k + 0.5) * Math.PI / 4))]);
 // the blocks of rooms round the columns, as city.js lays them: rows of rooms along bearing 160, each room along 70
 const U = [Math.sin(70 * Math.PI / 180), -Math.cos(70 * Math.PI / 180)], V = [Math.sin(160 * Math.PI / 180), -Math.cos(160 * Math.PI / 180)];
+
+// the bridges: a stretch of one, s0 to s1 along it, seen from above; a spot by it
+const span = (B, s0, s1, h = B.half) => [[s0, -h], [s1, -h], [s1, h], [s0, h]].map(([s, t]) => B.at(s, t).map(r1)), by = (B, s, t, b, pitch, level) => { const [x, z] = B.at(s, t); return { pos: [r1(x), null, r1(z)], yaw: rad(b), pitch, level }; };
+const roadb = () => { const { a, b, half: h } = ROADB, l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = -(b[1] - a[1]) / l * h, z = (b[0] - a[0]) / l * h; return [[a[0] - x, a[1] - z], [b[0] - x, b[1] - z], [b[0] + x, b[1] + z], [a[0] + x, a[1] + z]].map((p) => p.map(r1)); };
 
 // a street line's stretches inside the walls, 12 m clear of them
 const inside = (f, a, b) => { const o = []; let s = null, e = null; for (let t = a; t <= b; t += 4) { const p = f(t), k = inPoly(RING, p[0], p[1]) && !(p[0] > 430 && p[0] < 668 && p[1] > 66 && p[1] < 236); if (k) { s ??= t; e = t; } else if (s !== null) { o.push([s, e]); s = null; } } if (s !== null) o.push([s, e]); return o.filter(([p, q]) => q - p > 40).map((r) => r.map((t) => xz(...f(t)).map(r1))); };
@@ -139,7 +144,7 @@ export const sitemap = {
     { id: 'square-well', name: { fa: 'چاه و آبشخور کنار چهارراه (فرضی، حالت کامل)', en: 'Well and trough by the crossing (assumed, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-well', nolabel: true, poly: oct(WELL[0], WELL[1], 1.4), goto: { pos: [r1(WELL[0] - 3.8), null, r1(WELL[1] + 3)], yaw: rad(52), pitch: -0.05 } },
     { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور (تندیس در حالت کامل)', en: 'Pedestal of the king\'s statue (the statue in the complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
     { id: 'south-gate', name: { fa: 'دروازهٔ جنوب غربی (بازسازی، حالت کامل)', en: 'SW gate (reconstruction, complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('sw'), 7), goto: { pos: [-590, null, 412], yaw: rad(235), pitch: 0.1, level: 'bank' } },
-    { id: 'nw-gate', name: { fa: 'دروازهٔ پل، شمال غربی (بازسازی، حالت کامل)', en: 'Bridge gate, NW (reconstruction, complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('nw'), 7), goto: { pos: [-283, null, -409], yaw: rad(303), pitch: 0.1, level: 'bank' } },
+    { id: 'nw-gate', name: { fa: 'دروازهٔ پل، شمال غربی (بازسازی، حالت کامل)', en: 'Bridge gate, NW (reconstruction, complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('nw'), 7), goto: { pos: [-289, null, -407], yaw: rad(323), pitch: 0.1, level: 'bank' } },
     // built in the complete state, but beyond the ground one can walk or fly over
     { id: 'se-gate', name: { fa: 'دروازهٔ جنوب شرقی (جای آن فرضی؛ حالت کامل، دور از دسترس)', en: 'SE gate (place assumed; complete state, out of reach)' }, kind: 'gate', floor: 'g', built: false, poly: sq(gateAt('se'), 7) },
     // ---- the river and the city's edge on it
@@ -147,14 +152,18 @@ export const sitemap = {
     { id: 'bank-bend', name: { fa: 'پیچ شمالی رود', en: 'North bend of the river' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/bank-ground', poly: [[-60, -575], [-10, -571], [50, -549], [80, -531], [100, -560], [70, -600], [0, -606], [-60, -592]], goto: { pos: [-60, null, -567], yaw: rad(60), pitch: -0.05, level: 'bank' } },
     { id: 'bank-gravel', name: { fa: 'شن‌زار بستر رود', en: 'Gravel of the river bed' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-gravel', poly: [[-592, -14], [-520, -36], [-462, -92], [-455, -150], [-490, -140], [-530, -100], [-585, -52]], goto: { pos: [-520, null, -70], yaw: rad(120), pitch: 0.02, level: 'bank' } },
     { id: 'bank-west', name: { fa: 'کنارهٔ غربی شهر', en: 'West end of the city\'s bank' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/bank-face', nolabel: true, poly: [[-745, 172], [-715, 122], [-692, 88], [-682, 95], [-705, 130], [-735, 180]], goto: { pos: [-690, null, 97], yaw: rad(40), pitch: -0.05, level: 'bank' } },
+    // ---- the bridges and what stands E of the town (bridges/plan.js)
+    { id: 'gabri-n', name: { fa: 'پل گبری، پایهٔ آن سوی رود با اتاقک طاق‌دار (ساسانی)', en: 'Gabri bridge, far abutment with its little vaulted room (Sasanian)' }, kind: 'building', floor: 'g', built: true, era: 'today', part: 'bishapur/gabri-bridge', poly: span(ANC, NORTH.s0, NORTH.back), goto: by(ANC, 2.6, -8.6, 336, 0.05, 'bank') },
+    { id: 'gabri-s', name: { fa: 'پل گبری، پایهٔ سوی شهر', en: 'Gabri bridge, abutment on the town\'s side' }, kind: 'building', floor: 'g', built: true, era: 'today', part: 'bishapur/gabri-bridge', nolabel: true, poly: span(ANC, SOUTH.back, SOUTH.s1), goto: by(ANC, -12, 2, 323, -0.05, 'bank') },
+    { id: 'gabri-bridge', name: { fa: 'پل گبری در ۲۷۰ م (دو دهانه بنا بر گزارش کاوش؛ شکل قوس‌ها، بلندی، جان‌پناه و سنگ‌فرش فرضی)', en: 'Gabri bridge in AD 270 (two arches after the dig report; the arches\' curve, height, parapets and paving assumed)' }, kind: 'path', floor: 'g', built: true, era: 'complete', part: 'bishapur/rubble-bridge', poly: span(ANC, ANC.s0, ANC.s1), goto: by(ANC, -6, 0, 323, 0, 'bank') },
+    { id: 'gorge-bridge', name: { fa: 'پل بزرگ دهانهٔ تنگ در ۲۷۰ م (تنها بلوک‌های بست‌دار آن از بستر رود درآمده؛ جای آن تا حدود ۱۰ متر، شکل آن سراسر فرضی)', en: 'Great bridge at the gorge\'s mouth in AD 270 (only its clamped blocks came out of the river bed; place good to some 10 m, its form wholly assumed)' }, kind: 'path', floor: 'g', built: true, era: 'complete', part: 'bishapur/rubble-bridge', poly: span(GOR, GOR.s0, GOR.s1), goto: by(GOR, -12, 0, 325, 0, 'gorge') },
+    { id: 'road-bridge', name: { fa: 'پل امروزی جادهٔ کازرون', en: 'Today\'s bridge of the Kazerun road' }, kind: 'path', floor: 'g', built: true, era: 'today', part: 'bishapur/road-bridge', poly: roadb(), goto: { pos: [582, null, -499], yaw: rad(156), pitch: -0.02, level: 'gorge' } },
+    { id: 'lone-tower', name: { fa: 'برج تک، آن سوی جادهٔ کازرون', en: 'Lone tower across the Kazerun road' }, kind: 'tower', floor: 'g', built: true, part: 'bishapur/east-mounds', poly: oct(...TOWER.at, 4), goto: { pos: [714.5, null, -218], yaw: rad(312), pitch: -0.04, level: 'gorge' } },
+    { id: 'east-gate', name: { fa: 'دروازهٔ شرقی روی راه کهن (امروز پشته‌ای کاوش‌نشده؛ در حالت کامل فرضی)', en: 'E gate on the old road (an undug mound today; assumed in the complete state)' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/east-mounds', poly: oct(...EGATE, 11), goto: { pos: [844, null, -93], yaw: rad(143), pitch: 0.02, level: 'gorge' } },
     // ---- known, and not built yet (AUDIT of 23 Dec 2026: places from the satellite picture and the survey plan P1, good to some 3-15 m)
     ...[
-      ['old-bridge', 'پل باستانی (ساسانی؛ پایه‌ای از آن مانده)', 'Ancient bridge (Sasanian; a stump is left)', 'path', [[-303, -429], [-313, -436], [-329, -457], [-319, -450]]],
-      ['gorge-bridge', 'پل بزرگ دهانهٔ تنگ (ساسانی؛ جای احتمالی)', 'Great bridge at the gorge mouth (Sasanian; likely place)', 'path', oct(578, -421, 8)],
       ['fire-temple', 'چهارتاقی، شاید آتشکدهٔ بزرگ', 'Four piers, perhaps the great fire temple', 'building', oct(-440, 285, 7)],
       ['royal-quarter', 'محلهٔ شاهی (ساسانی؛ مرز پیشنهادی)', 'Royal quarter (Sasanian; proposed bounds)', 'area', [[309, -159], [572, -348], [789, -51], [548, 169]]],
-      ['east-gate', 'پشتهٔ دروازهٔ شرقی (احتمالی)', 'Mound of the E gate (likely)', 'gate', oct(864, -68, 13)],
-      ['lone-tower', 'برج تک، آن سوی جادهٔ کازرون', 'Lone tower across the Kazerun road', 'tower', oct(686, -203, 5)],
       ['se-wall-dug', 'دیوار کاوش‌شدهٔ جنوب شرقی', 'Dug face of the SE wall', 'wall', [[690, 163], [692, 168], [562, 273], [559, 268]]],
       ['house-se', 'خانهٔ کاوش‌شده نزدیک دیوار جنوب شرقی', 'Excavated house near the SE wall', 'building', box([660, 113], -10, -6.5, 10, 6.5)],
       ['court-building', 'ساختمان بزرگ حیاط‌دار (کاربری ناشناخته)', 'Large court building (use unknown)', 'building', box([-126, -155], -25, -25, 25, 25)],
@@ -176,6 +185,7 @@ export const sitemap = {
     { id: 'city-edge', name: { fa: 'مرز شهر باستانی', en: 'Edge of the ancient city' }, kind: 'wall', floor: '*', line: [[488.6, -355.6], [597.5, -410.7], [614.7, -361.3], [590, -326.3], [658.7, -283.8], [745.1, -101.7], [834.7, 111.4], [671.7, 229.3], [469.6, 396.1], [174, 632.2], [-245.1, 976.9], [-338.3, 945.1], [-444.6, 797.4], [-607.6, 576.7], [-706.5, 423.8], [-819.8, 269.1], [-613.4, -8], [-522.4, -19.2], [-290.6, -448], [-199.6, -536.5], [2.3, -622.4], [89.6, -593.8], [172.1, -476.1], [165, -409.5], [243.5, -344.3], [304.7, -335.5], [488.6, -355.6]] },
     ...streets,
     { id: 'city-wall', name: { fa: 'باروی شهر (بازسازی؛ امروز پشته و خندق)', en: 'City wall (reconstruction; a bank and ditch today)' }, kind: 'wall', floor: '*', h: 10, width: 4.6, line: WALL.map((p) => xz(...p).map(r1)) },
+    { id: 'east-wall', name: { fa: 'دیوار دروازهٔ شرقی (پیشنهادی؛ امروز پیدا نیست)', en: 'Wall of the E gate (proposed; not seen today)' }, kind: 'wall', floor: '*', h: 10, width: 4.6, line: EAST.line.map((p) => xz(...p).map(r1)) },
     { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [...WEST, ...line(COURSE.map((p) => [p[0], p[1]])), ...line(THREAD.slice(4).filter((p) => p[0] < 1450))] },
     { id: 'spring-stream', name: { fa: 'جوی چشمه', en: 'Spring stream' }, kind: 'water', floor: '*', line: line(STREAM) },
     { id: 'road', name: { fa: 'جادهٔ کازرون', en: 'Kazerun road' }, kind: 'street', floor: '*', line: [[1000.2, 614.3], [907, 317.2], [809.8, 28.9], ...line([...HIGHWAY].reverse()), [544, -600]] },

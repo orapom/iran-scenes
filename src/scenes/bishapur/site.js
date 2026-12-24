@@ -5,8 +5,9 @@ import { DEM } from './dem.js';
 import { digDist, digGround } from './dig.js';
 import { STATE, ditch } from './outline.js';
 import { COURSE, WEST, riverY, share, flatBank } from './bank/course.js';
-import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp, rockS } from './gorge/plan.js';
+import { weight as gorgeWeight, gorgeY, THREAD, scarpY, offScarp, rockS, mouthBed } from './gorge/plan.js';
 import { inHill, hillY } from './fortress/plan.js';
+import { heaped } from './bridges/plan.js';
 import { FINE as FD } from './mountains/dem-fine.js';
 import { SHEETS } from './mountains/relief.js';
 
@@ -149,7 +150,7 @@ function neRock(x, z, h) {
 
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
 // (over the hill of Qal'eh Dokhtar the 30 m data is too smooth: fortress/plan.js gives it its terrace, its cut and its ledges)
-export function groundY(x, z) { const h = land0(x, z); return inHill(x, z) ? hillY(x, z, h, rockS(x, z).d, fbm, STATE.complete) : h; }
+export function groundY(x, z) { const h = land0(x, z); return heaped(x, z, inHill(x, z) ? hillY(x, z, h, rockS(x, z).d, fbm, STATE.complete) : h, fbm, STATE.complete); }
 function land0(x, z) {
   let h = demAt(x, z);
   h = neRock(x, z, h);
@@ -175,7 +176,7 @@ function land0(x, z) {
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k) * (1 - share(x)); }
   h = riverY(x, z, h, fbm);
-  if (gw > 0) h += (gorgeY(x, z, rock, fbm) - h) * gw;   // Tang-e Chogan has its own floor, banks and cliff feet
+  if (gw > 0) h += (gorgeY(x, z, rock, fbm) - h) * gw; h = mouthBed(x, z, h, fbm);   // Tang-e Chogan has its own floor, banks and cliff feet
   // the temple (turned with the grid): level ground round it, 6.3 m over the sunken court's floor (the base's sections), meeting the field farther out
   const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
   const m = Math.max(Math.abs(lx), Math.abs(lz));

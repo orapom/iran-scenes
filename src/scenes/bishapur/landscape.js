@@ -13,6 +13,7 @@ import {
   BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, InstancedMesh, IcosahedronGeometry, CylinderGeometry,
   Object3D, Color, Uint32BufferAttribute, BufferAttribute, DoubleSide, Vector3, Group,
 } from 'three';
+import { bare, roadside } from './bridges/plan.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { inStreet, digDist, dugLook, heap, digNorth } from './dig.js';
@@ -692,8 +693,8 @@ export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || taken(x, z, 1.5) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104));   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
-    if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off }); };   // (no wild trees within the walls; its gardens are in city/)
+  const add = (x, z, h, r, kind) => { const off = kind !== 2 && kind !== 3 && (across(x, z) || taken(x, z, 1.5) || (!STATE.complete && Math.hypot(x, z) < 60 && (digDist(x, z) < 1.4 || pathDist(x, z) < 1.6 || Math.hypot(x - CAM.x, z - CAM.z) < 9)) || (inHill(x, z) && x < 1000 && z < -104)), gone = kind === 2 ? roadside(x, z) : bare(x, z, STATE.complete);   // (in the river: not drawn, but counted, so that all that is set out after it stays where it was)
+    if (!(STATE.complete && inCity(x, z, -9)) && !(kind !== 2 && x > 1040 && x < 1960 && z > -335 && z < 130)) list.push({ x, y: groundY(x, z), z, h, r, kind, off, gone }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the
   // village, at the foot of the SE mountain, round the palace's edges; very few near the columns (b010, b023)
@@ -770,7 +771,7 @@ export function trees(rnd, leaf) {
       const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.8 + rnd() * 0.35 : ki === 4 || ki === 6 ? 0.9 + rnd() * 0.9 : 1;
       o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix();
       cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); const h = RV() - 0.5, v = RV(); cl.r *= 1 + h * 0.34; cl.b *= 1 - h * 0.3; cl.multiplyScalar(0.85 + v * v * 0.5);   // from grey-green to straw-olive, a few pale ones
-      const L = lists[Math.floor(RV() * 3) + (inG(t) ? 3 : byCity(t) ? 6 : 0)]; if (t.off) { o.scale.setScalar(0); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix); } else L.push([o.matrix.clone(), cl.clone()]);
+      const L = lists[Math.floor(RV() * 3) + (inG(t) ? 3 : byCity(t) ? 6 : 0)]; if (t.off || t.gone) { o.scale.setScalar(0); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix); } else L.push([o.matrix.clone(), cl.clone()]);
     });
     const crowns = lists.map((L, v) => { const im = new InstancedMesh(cgs[v % 3], lm, Math.max(1, L.length)); im.count = L.length; if (v > 2) im.name = v > 5 ? 'river-trees-city' : 'river-trees-gorge'; L.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = ki < 2 || ki === 4; im.receiveShadow = true; return im; });
     if (ki !== 2) for (const m of [...crowns, trunks]) m.name = 'field-crowns'; trunks.castShadow = ki < 2 || ki === 4; if (ki >= 5) trunks.visible = ki === 5;

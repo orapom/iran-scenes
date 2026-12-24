@@ -516,8 +516,38 @@ Its grid is shifted some 200 m; laid on the six reliefs it fits to about 10 m (B
 | Name "Sarab Dokhtaran" on the map | about 1070, 485 (the name's place, not the basin's) |
 
 - **The round spring basin** (g1-fig2, g1-fig3, u-map-73): 8 m across, channel 6 m, a rim of fluted stones. The survey of 1931 puts it some 500 m S of the corner of wall and fortress on the road to Kazerun; a photo of its digging in 1998 calls it Sarab-e Dokhtaran (Athar article, fig. 19). The first excavator writes that it lay between fortress and palace B. The first two agree, so they are followed (C).
-- **Ancient bridge:** two abutments and a middle pier, two arches, rubble in mortar of lime and ash (g1-pl09; survey of 1931, p. 177; report I p. 30).
+- **Ancient bridge:** see "The bridges".
 - **Rock-cut troughs** for exposing the dead, 1.50 x 0.50-0.60 m: along the crest S of the fortress and on the opposite bank (g1-pl07, g1-pl34, s36-pl43).
+
+### The bridges
+The scene's numbers: `src/scenes/bishapur/bridges/plan.js`. Grades: A measured or published, B read off the satellite picture, C from photos, D assumed.
+
+**Ancient bridge, "pol-e Gabri"** (the name: Shargh, 2026)
+| What | Value | Source |
+|---|---|---|
+| Place | S abutment (-308, -432), N abutment some 26 m on, bearing 322.7 degrees, in line with the main street past the columns | satellite picture, ±3 m (B); P1 p. 118 |
+| What stands | the abutments on both banks, "tried, but still upright" (report I p. 30, before 1971). The survey of 1931 counted "three piers"; the first excavator only infers the middle one ("must have existed"); in 2026 no trace of it. Today's state shows none | report I p. 30; survey of 1931 p. 177; Shargh 2026 (A) |
+| Far abutment | about 10.5 m wide, 7 m over the water; downstream half stands out rough, the other half a flat coursed face | g1-pl09, 3 and 4, against the man on top; ±15 % (C) |
+| Room in it | arched opening 1.06 x 1.3 m, its sill some 2 m under the crest; how deep it goes is not seen, 3.2 m assumed. What it was for is not known | g1-pl09, 3 and 4 (C); "signs of a room in the foot of the bridge", Shargh 2026 (A) |
+| Masonry | unsquared stones laid flat in rough courses, in mortar of lime and wood ash | report I p. 30; survey of 1931 p. 177 (A) |
+| Arches | two, "probably" | report I p. 30; survey of 1931 (A for the opinion) |
+| Their curve | "impossible to tell whether pointed or elliptical, the more usual Sasanian shape": elliptical here, 9 m wide, 4.2 and 4.8 m high | survey of 1931 (D for the sizes) |
+| Clear width between the abutments | 22 m; the pictures allow 17 to 28 | satellite picture and g1-pl09 (C) |
+| Middle pier 4 m, cutwaters, parapets, paving, ramps, all levels | assumed, plain | D |
+| Which way the gate faces | the bridge gate stands in line with the bridge; the wall meets it 20 degrees askew | D |
+
+Its ground is lower in the scene than on the photos: the radar heights put the bank only some 3.5 m over the bed there, the photos show some 6 to 7. The ramps' heaps at both abutments make up for it only near by.
+Tries for a photo of today, none found: image search in Persian, English and French (the engine gave the program unrelated pictures, so it was left), three web searches in Persian and English under both names, the pages of three travel sites, the nomination text and maps.
+
+**Great bridge at the gorge's mouth.** Large dressed blocks, joined by dovetail clamps, "resembling the piers of a huge bridge", came out of the river bed during bridge works in 1381 (2002-03) (P1 p. 118, note 12) (A). Place: 742 m from the columns, as far as the SW ditch on the other side, which gives (608, -426); P1 fig. 13 draws it about (577, -436); taken at (598, -440), ±10 m (C). Its form is unknown: in 270 the ancient bridge's sister on piers of dressed blocks, four arches, all D.
+
+**Today's road bridge.** Steel plate girders with upright stiffeners between sloping wings (P1 fig. 12, inset) (C). Deck 65 x 12.2 m, from (590.5, -478) to (613.5, -417) (B). Girder 2 m deep, two piers, rails: D. It had stood here as a plain concrete bridge, 2.5 m too far E; the Kazerun road was up to 3 m off as well.
+
+**River at the gorge's mouth.** Between x 480 and 640 the bed was drowned in a slope of earth, because neither the city's nor the gorge's shape counted in full; it runs through now.
+
+**Lone tower** across the road: P1 (text and fig. 13) gives about (686, -203), which lies under today's road; a pale round heap some 5 m across on the satellite picture at (704.5, -209) is taken for it (C). Height today 2 m: D. The wall of 270 passes there.
+
+**E gate** on the old road: P1 fig. 13 proposes it at about (862, -69), under the fortress; a mound, "needs digging to prove". Today a mound with loose stones, its height and wall stumps D. In 270 a gate like the others in a wall from the fortress's S wall to the town's E wall: all D.
 
 ### Octagonal bath, great mosque, madrasa
 - **Bath:** four eight-sided rooms in one square, niches in the walls, one corner lost (r35-fig05-08, "Building A"). Drawn at the same scale as the temple the square is about 18.5 m (C). The base's site: three eight-sided rooms, 100 m² in all.
