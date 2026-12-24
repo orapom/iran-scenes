@@ -1,0 +1,33 @@
+// The Elamite text over the king on the eastern jamb of the Tachara's southern doorway, 6 lines, about 500 BC. The words and signs: the sign-by-sign edition named in places/persepolis-site/NOTES.md (Inscriptions).
+// Made by tools/ (README.md there) after the stone's photographs; do not edit by hand.
+export const DPA_E_EL = { script: 'elamite',
+  w: 0.407, h: 0.205, unit: 3215.4, top: 0.12, tall: 0.73, x: [24, 1286], up: [10, 20, 1290, 1300],
+  rules: [[29,23],[129,125],[230,225],[328,324],[424,430],[529,524],[631,628]],
+  lines: [
+  { say: 'DIŠ da ri ia ma u iš DIŠ EŠŠANA ir ša2',
+    at: [48,92,232,376,506,612,704,840,888,1024,1162],
+    by: [24,120,124,108,68,40,108,22,112,100,52],
+    fine: 'lpmpninqonojnkmlnmmjmlmopmlmllmmnmmklmlmlmkmoklllolookmomnokqpknlllpmmqmnnmlimmlnmmnnmmomnkmmlnlkmqqlqmlnmmomlmmnnmnpmnmlrsjopllnmoqmmmmmmimmjmmmknpllsm' },
+  { say: 'ir ra DIŠ EŠŠANA DIŠ EŠŠANA ip in na DIŠ EŠŠANA DIŠ',
+    at: [48,150,306,348,474,524,658,804,922,1024,1074,1216],
+    by: [100,147,23,120,23,112,124,96,67,22,112,23],
+    fine: 'lomnpmmmnmmlllkmkqmlllqqlmgmmnhmmqgmmllmnlmkqlllmnmmnomonlosimnjmkmmkmojmomllsjjqlnlmqqmkolmnmmmmnnmllmmmmmmmkmllnllnlnnmpmmmmnmnmmomlnllnmnomopmoolqtjjokmqm' },
+  { say: 'da a u2 iš pe3 na DIŠ mi iš pa2 za na',
+    at: [44,178,248,380,518,616,724,762,872,994,1088,1176],
+    by: [120,48,104,100,69,82,22,96,108,65,60,84],
+    fine: 'qmjmrkokjlkmoommhnmmmqmmlllmmmlmmlmllmllkmnmknmmnmnomnolmkmmkommmlmomknnnjnnninmomqpmlmllnlnnmmqnmqejnompnnrnloplmmnnmqmllmlmmlqmmslmkrmlnlonloommqmmqmrknrnmromlpl' },
+  { say: 'aš2 pe3 na DIŠ mi iš da aš2 pa2 DIŠ ša2 ak',
+    at: [52,154,258,376,440,578,724,874,950,1050,1098,1172],
+    by: [65,73,82,24,100,120,128,65,69,22,52,96],
+    fine: 'pnllrmminmnsmonnoipponnonkqomlnllqmlqllsomqcjonmrpnrnlonllnoopnmmmmmnmonjnpnnnjmkmknmmlnlmrommnlnnmokllqmninmlqloqlnslmosmmnllonmpknpllsnrpnooljpmpfmmqlmmjlmmmnm' },
+  { say: 'ri DIŠ ha ak ka4 man nu ši ia ak ka4',
+    at: [65,206,254,364,484,574,650,744,868,1024,1172],
+    by: [117,23,82,104,64,46,73,100,120,104,68],
+    fine: 'jjmknmmololmqllllnmmmmlnmllmlnlqpmommoomnpljompfmmqmmmjmmmppmlrklolnlmmnkolmmmnnnnmnokkjjmknmpmlrmlqjmrokvplnllnsmmumnmmmolmnlpfmmqmmmjmmmponhpjknknmm' },
+  { say: 'hi AŠ da iz za ra um hu ut taš da',
+    at: [56,162,228,376,472,564,736,868,994,1056,1160],
+    by: [82,46,128,69,60,148,100,104,51,88,112],
+    fine: 'mlmommommmnmnlmoqhqqnmnilkmlnmmjnmmrqnmolmnmoomlomlmmnklnlmnlmnlmplmqmmrpmmemmogmmrgmmmlmnlmpqlonmlnmkllnolopmoomoomkommommokklnmmlllnmmnmlnmjqmnnmlpmrqhqpqnqkkkmmnmminmmrrllolknm' },
+  ],
+  lost: "",   // line,sign (from 0) nobody can make out on the photographs: not cut today
+};

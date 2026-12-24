@@ -5,6 +5,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-24: the Elamite inscriptions (inscriptions, step 3)
+- **New, both states:** ten Elamite texts, 2 732 signs, cut wedge by wedge after their stones beside the Old Persian ones: over the four colossi of the Gate, on the Apadana's eastern stairs, on the founder's stone, in the Tachara on both jambs, the western anta and the southern stairs. Until now those fields were plain or ruled.
+- **Wrong before, mended:** the Apadana's northern field had one ruled block; the stone has two, Elamite above and Babylonian below.
+- **As built:** in the Tachara the cuts are pale on the dark polish; dark on dark they could not be read.
+- **New files:** `cuneiform/elamite.js`, ten `cuneiform/text-*-el.js` / `text-dpf.js`, `tools/elamite.txt`, `tools/signs.py`, `tools/view.mjs`.
+- **Seen:** every new text today and as built by day, the larger ones by night; no console errors.
+- **Reviewed by:** somebody who built none of it (Opus 5.6) laid our outlines of four texts beside the pictures, sign by sign: about 90 % of the readable signs right at the Gate (north-east) and on the founder's stone, 87 % on the Apadana, 75 % on the anta. Two forms were wrong everywhere (`ik` lacked a wedge, `ru` too) and are mended, all ten read again, the anta's first line set lower; single misplaced wedges stay. That look was not repeated.
+- **Reviewed by**, before publishing: an independent reviewer (Opus 5.6, built none of it; Codex: unavailable) set 19 views beside the version live until then, both states, at 10:30, 15:30 and 21:00, and beside the photographs goan1, xerx and opins; phone, state switch, frame times and flights in turn. Better in every view: fields that were ruled now carry their text, the cuts can be read as built, the Gate's texts are no longer blue-black at night. Frame times the same within the noise of a busy machine; the writing stands 0.3 to 2 s after a jump.
+- **Mended in that review:** the cracks through the Gate's texts lay on the stone as even dark ribbons; now ragged pale fillings with a thin dark line, as on the photographs (`seam()` in `cuneiform/panel.js`); the founder's stone's two cracks are thin lines.
+- **Left by that review:** the founder's stone does not match the wall round it at night (bluish today, nearly black as built; it was so before); the gap between the courses in the Apadana's Elamite text is too even; no new scores given.
+- **Left:** the Babylonian versions (a list of about 150 signs to make), the Hadish, the window borders, the eastern anta, the later texts; nobody but the builder has compared the texts on the southern stairs, the doorway and the southern colossi with the pictures.
+
+## 2026-12-24: the inscriptions through the shared writing (inscriptions, step 2)
+- **All fourteen texts** now go up through the shared `inscription()`; chosen after a comparison with our own way (NOTES.md, "Two ways of cutting"). The signs, their places and their number are the same.
+- **Today:** between the wedges islands of the old blue grey polish with dark ragged rims, as on the photographs; dusty cuts with sunlit faces; cracks with mortar and flaked places that lie in the stone; the wall's own stone shows through.
+- **As built:** only the cuts; the wall keeps its paint. **Mended:** the gate's texts were blue-black by night under the floodlights (`gateLight()` in `gate-stone.js`).
+- **New files:** `cuneiform/pack.js`, `cuneiform/worn.js`, `cuneiform/tools/pack-check.mjs`. **Removed:** `cuneiform/wedges.js`, `cuneiform/cut.js`.
+- **Seen:** every text in both states at 10:30, 15:30 and 21:00, a phone's screen, state switch 5 of 5, no console errors.
+- **Reviewed by** two judges in shuffled pairs and a third afterwards (Opus 5.6, built none of it): scores in NOTES.md.
+- **Left:** the Elamite (step 3) and Babylonian versions, the Hadish, the Kufic text's strokes and block edges, the later texts.
+
 ## 2026-12-24: Treasury and museum room by room, small things (step 7)
 - **Treasury as built:** every find in the room the 1957 report names: the bronze pedestal of three lions, the seated marble woman, stacks of arrows, coats of scales, pulleys and digging irons, sealed bundles, weights, the mud-brick bench. Clay jars out: six pots were found in the whole house.
 - **Museum today:** blue show walls with lit cases along both side corridors, the southern corridor with its boards, red floors, openings for the visitors' round; more pieces.

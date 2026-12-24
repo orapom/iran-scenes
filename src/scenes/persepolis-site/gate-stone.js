@@ -153,6 +153,16 @@ const COMMON = `
 `;
 
 // opts: { mode, seed, courses: [heights] }
+// the gate's daylight and floodlights on a thin skin of another make (its shader has vWp and vWn, world): the same terms as at the end of gateMaterial
+export function gateLight(m, { fresh = false } = {}) {
+  const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => { prev?.(sh, r); Object.assign(sh.uniforms, lampU, gateLampU);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + GATE_LAMP_GLSL).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 Nf = normalize((vec4(normal, 0.0) * viewMatrix).xyz); float df = 1.0 - clamp(lampK / 0.95, 0.0, 1.0), of = gRoofK > 0.5 ? roofOcc(vWp) : 1.0; reflectedLight.indirectDiffuse *= of; reflectedLight.indirectSpecular *= of;
+        reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.9, 0.76), vec3(0.8, 0.88, 1.0), 0.5 + 0.5 * Nf.y) * (0.15 + 0.03 * abs(Nf.x)) * sunB * df * of${fresh ? ' + material.diffuseColor * vec3(0.56, 0.62, 0.8) * 0.17 * (1.0 - df) * of' : ''};
+        if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * gateLampCol() * gateLamps(vWp, Nf) * lampK; }`); };
+  m.customProgramCacheKey = () => (ck ? ck.call(m) : '') + '-gateL' + fresh; return m;
+}
 export function gateMaterial(mode, opts = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, metalness: 0, ...(opts.params || {}) });
   const u = { nTex: { value: noiseTex() }, gSeed: { value: opts.seed ?? 1 }, courseY: { value: (opts.courses || []).concat(Array(12).fill(-99)).slice(0, 12) } };

@@ -197,14 +197,14 @@ Short names (DPa, XPa ...) are those of the editions. OP Old Persian, El Elamite
 
 | Text | Where | Languages, lines | Photographs, drawings | Here |
 |---|---|---|---|---|
-| DPd, DPe (OP), DPf (El), DPg (Bab) | one stone 7.20 x 2.05 m at the upper edge of the terrace's southern wall, off centre; from the left DPd, DPe, DPf, DPg (R p. 63) | 24 lines each | leaf 368; cm d118, d119, d120, found | **DPd and DPe cut, 530 + 555 signs**; the other two fields ruled only |
-| XPa | Gate of All Nations: above each of the four colossi on the passage faces, almost the same four times (R p. 65) | OP, El, Bab, 20 each | leaf 375; engravings of the 1840s of all four, sign by sign, cm fcnw, fcne, fcsw, fcse; cm goan1, xerx, p2411 | **the four OP texts cut, 604 signs each, each with its own line ends**; El and Bab ruled only |
-| XPb | Apadana, northern stairs, western panel: OP 30 lines; eastern stairs, southern wing OP, northern wing El 18 and Bab 19 in one panel. All middle panels and the northern stairs' eastern one were left blank in antiquity (R p. 82) | OP, El, Bab | leaf 387, 437; cm pan1, cun1857, cun1934, d41, r24, ins2 | **both OP texts cut: east 456 signs, north the 25 lines that stand, 381** (as built the first five after the eastern copy); El + Bab ruled only |
-| DPa | Tachara, both jambs of the doorway from the portico into the hall, over the king: OP nearest the portico, El, Bab (R p. 223) | 6 each | leaf 533, 534; cm dpa | **both OP texts cut, 100 signs each** |
+| DPd, DPe (OP), DPf (El), DPg (Bab) | one stone 7.20 x 2.05 m at the upper edge of the terrace's southern wall, off centre; from the left DPd, DPe, DPf, DPg (R p. 63) | 24 lines each | leaf 368; cm d118, d119, d120, found | **DPd, DPe and DPf cut, 530 + 555 + 278 signs**; the Babylonian field ruled only |
+| XPa | Gate of All Nations: above each of the four colossi on the passage faces, almost the same four times (R p. 65) | OP, El, Bab, 20 each | leaf 375; engravings of the 1840s of all four, sign by sign, cm fcnw, fcne, fcsw, fcse; cm goan1, xerx, p2411 | **the four OP texts cut, 604 signs each, each with its own line ends**; **the four El texts, 355 signs each**; Bab ruled only |
+| XPb | Apadana, northern stairs, western panel: OP 30 lines; eastern stairs, southern wing OP, northern wing El 18 and Bab 19 in one panel. All middle panels and the northern stairs' eastern one were left blank in antiquity (R p. 82) | OP, El, Bab | leaf 387, 437; cm pan1, cun1857, cun1934, d41, r24, ins2 | **both OP texts cut: east 456 signs, north the 25 lines that stand, 381** (as built the first five after the eastern copy); **El cut, 272 signs**; Bab ruled only |
+| DPa | Tachara, both jambs of the doorway from the portico into the hall, over the king: OP nearest the portico, El, Bab (R p. 223) | 6 each | leaf 533, 534; cm dpa | **both OP texts cut, 100 signs each, and both El, 69 each**; Bab plain |
 | DPb, "XPk" | on the folds of the king's robe on the same jambs; mutilated (R pp. 223 f.) | OP 2, El 4, Bab 4 | copies only | left out: nothing to read on today's stone |
 | DPc | Tachara, frames of all 18 windows and niches: OP along the lintel, El up the left frame, Bab up the right (R p. 223) | 1 each | leaf 522; Commons "Window with inscription DPc" | plain |
-| XPc ("ca") | Tachara, inner faces of both antae: OP on top, El, Bab (R p. 223) | OP 15, El 14, Bab 13 | leaf 522; cm d86, tach | **western OP cut, 442 signs**; the rest plain |
-| XPc ("cb") | Tachara, southern stairs' front: OP in the middle, El on the right, Bab on the left (R p. 223) | OP 15 (other lines) | leaf 521; cm ins1, arch02 | **OP cut, 442 signs, 25 lines on this stone**; El and Bab plain |
+| XPc ("ca") | Tachara, inner faces of both antae: OP on top, El, Bab (R p. 223) | OP 15, El 14, Bab 13 | leaf 522; cm d86, tach | **western OP and El cut, 442 + 312 signs**; Bab and the eastern anta plain |
+| XPc ("cb") | Tachara, southern stairs' front: OP in the middle, El on the right, Bab on the left (R p. 223) | OP 15 (other lines) | leaf 521; cm ins1, arch02 | **OP and El cut, 442 + 312 signs, 25 lines each on this stone**; Bab plain |
 | **A3Pa** ("Art. III b" in R) | Tachara, western stairs, middle of the front | OP only, **35 lines** on this stone (26 on its copies at Palace H) | leaf 549, 552; cm **tab537, opins, twr**, naq; cast of the 19th century cm insbm | **cut, 577 of 577 signs, both states** |
 | A3Pa, copies | front of Palace H, three times (R p. 279) | OP, 26 | not found sharp enough | plain |
 | XPd ("db") | Hadish, western and eastern stairs: OP in the middle, El right, Bab left (R p. 238) | OP 19, El 12, Bab 11 | leaf 556, 558, 564; cm whad, hdr | plain |
@@ -250,6 +250,43 @@ On the western anta (XPc) many signs stand about one wedge's breadth too far lef
 
 What the eastern anta still bears, and the Hadish's texts, wait: on the plates the anta stands broken, and the Hadish's middle panel (leaf 558 B) has lost too much for the tool to be sure of its line ends.
 The rows of unreadable signs that stood over the gate's colossi until 23 Dec 2026 are gone.
+
+### The Elamite texts
+Ten of them, 2 732 signs, read the same way since 24 Dec 2026 with a sign list of our own (`cuneiform/tools/elamite.txt`: 80 signs, noted wedge by wedge from leaves 533, 522, 387, 368 and 375 enlarged; four second forms where a carver
+cut a sign otherwise). The edition (E1) names each sign by its code; a word broken over two lines has its end in the edition only as readings, which are looked up. `check.py`: all ten equal to E1, which proves the order, not the stone.
+Fit: how well our wedges lie on the cuts of the picture, 1 the same; under about 0.3 nothing was found there.
+
+| Text | Read on | Lines | Signs, lost today | Fit | Size | Ours |
+|---|---|---|---|---|---|---|
+| DPa east, west | leaf 533, 534 | 6, 6 | 69 (0), 69 (8) | 0.75, 0.36 | 0.41, 0.40 x 0.20 m | the western plate is coarse and its first two lines partly broken: places there set by hand |
+| XPc western anta | leaf 522 B | 14 | 312 (3) | 0.60 | 0.90 x 0.54 m | - |
+| XPc southern stairs, eastern end | leaf 521 C | 25 | 312 (94) | 0.46 | 0.95 x 1.50 m (1.08 m on the plate, made to fit the frame there) | the lower half is broken out: line ends below line 17 are the tool's guess |
+| XPb east, northern wing | leaf 387 B | 18 | 272 (10) | 0.67 | 1.26 x 1.02 m | line 9, cut through by the joint: places by hand |
+| DPf | leaf 368 C | 24 | 278 (1) | 0.70 | 1.79 x 1.87 m | in line 22 the edition reads ša-rak; the stone has two signs' worth of wedges for rak: cut as the stone has it |
+| XPa north-west, north-east | leaf 375 | 20, 20 | 355 (93), 355 (29) | 0.43, 0.60 | 1.0 x 1.2 m | cracks after the plate |
+| XPa south-west, south-east | engravings cm fcsw, fcse | 20, 20 | 355 (27), 355 (25) | 0.71, 0.72 | 1.0 x 1.0 to 1.2 m | the engraver's own slips are not copied: the edition's signs at his places |
+
+**Checked** by somebody else, outlines beside pictures, before the last mending: about 90 % of the readable signs right on DPf and XPa north-east, 87 % on XPb, 75 % on the anta; the verticals nearly all, the faults in the small lying wedges.
+Two faulty forms (`ik`, `ru`) are mended since. Not checked by anybody else: DPa, XPc on the stairs, XPa on the other three colossi. Nobody has read the Elamite back without knowing the text.
+
+As built the cuts on the Tachara's dark polished stone are pale and matt (freshly tooled limestone is paler than polished): a likely guess, ours. On pale stone they are dark.
+
+### Two ways of cutting, compared (24 Dec 2026)
+The same 577 signs of A3Pa at the same places, stone and light, by our own way (each wedge a groove of flat faces, thin skins for stains and cracks) and by the shared `inscription()` (`src/lib/script/`, look `carved`); two judges
+who built neither, seven pairs with the labels shuffled, three photographs beside them (whole, 0-10):
+
+| | 0.5 m, day | 2 m, day | 20 m, day | 0.5 m, night | 2 m, night | as built 0.5 m | as built 2 m |
+|---|---|---|---|---|---|---|---|
+| our own | 5, 5 | 5.5, 5 | 5, 4 | 4, 5 | 5, 5 | 6, 6 | 6, 6 |
+| shared | 4.5, 4 | 5, 4 | 6, 6 | 5, 4 | 5.5, 4 | 5, 5 | 5.5, 5 |
+
+- Data: our list of signs 14.1 KB (6.0 zipped) and one list for both states; packed by the library's coder 46.7 KB (35.4). So the list is what ships, and `cuneiform/pack.js` packs it in the browser (10 to 30 ms, a few at a time; no corner more
+  than 0.09 mm off). Frame time in turn in one browser: no difference beyond the noise of a busy machine. Memory: the shared stack of fixed size against 40,000 triangles a panel.
+- Near a draw, so the shared one by the rule, for all fourteen texts. What the judges blamed in it was mostly our ground under it, and was mended after the photograph opins: dashed edges (our grain jumped at the letters' edge), signs too faint,
+  the dark polish as a smudge instead of blue grey islands with ragged dark rims between the wedges.
+- A third judge afterwards, stricter, over the new state alone: 0.5 m 5.5 (signs 6), 2 m 5, 20 m 4.5 (no photograph from there); the Kufic text 3.5 (letters 5). Then the wedges got slimmer heads, longer tails and sunlit faces; not scored since.
+  Still blamed: the panel sharper than the wall round it; signs beside the crack wiped off instead of half worn; the Kufic text's even strokes, its block without broken edges, some joins that differ from the plate.
+- The writing lies as a skin over the wall (`cuneiform/worn.js`), so the wall's own stone, paint and polish show through; as built only the cuts are drawn.
 
 ### The Kufic text of AH 344 (AD 955-956)
 | | |

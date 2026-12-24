@@ -238,7 +238,7 @@ export function apadanaStair(side, era = 'today') {
     }
     // near the end of each wing the field of a text (apadana-texts.js), as high as the three rows, a band of rosettes up its two sides
     panel(XP1, 1, s, AT, AL, () => y0 + 0.05, () => y0 + 0.05 + 3 * (RH + BH), REG.plain, { scale: 0.28, step: 0.4 });
-    { const t = apadanaText(side, s, C, { X: XP1 + 0.006, a: AT, b: AL, y0: y0 + 0.05, h: 3 * (RH + BH), look: { seed: east ? 1.3 : 1.9, worn, footY: y0, slabs: yt + 9 } }); if (t) local.add(t); }
+    { const t = apadanaText(side, s, C, { X: XP1 + 0.006, a: AT, b: AL, y0: y0 + 0.05, h: 3 * (RH + BH) }); if (t) local.add(t); }
     // the corners under the flights (cm-02, lv-general-default): the lion on the bull filling the high end, trees shrinking with the slope to
     // the low tip, the band of rosettes along the slope over them, and over that, on the parapet, a row of broader trees
     const corner = (X, line, a0, a1) => {

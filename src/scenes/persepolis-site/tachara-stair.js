@@ -11,7 +11,7 @@ import { flight, rosettes } from './tachara-flight.js';
 import { taStone, TONE, taLight, casts, shadowHook } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { westText } from './tachara-text-west.js';
-import { southText } from './tachara-texts.js';
+import { southText, southElamite } from './tachara-texts.js';
 
 // what stands of each parapet today, from its foot: [to x, share of the height] (photographs from the court, the south-west and the east)
 const seg = (L) => (x) => { for (const [to, k] of L) if (x <= to) return k; return L[L.length - 1][1]; };
@@ -32,6 +32,7 @@ export function tacharaStair(era = 'today') {
   b.box(-U, U, yC - 0.3, yC + 0.17, VF - e, VF + 0.035, { id: 0.55, skip: '-y -d' });
   rp.at(id).add('south', { O: [-U, yC + 0.17, VF], T: [1, 0, 0], N: [0, 0, 1], step: 0.045, id: 0.42 });
   g.add(southText(C, { O: [-0.54, yC + 0.17 + 1.86, VF], T: [1, 0, 0], N: [0, 0, 1] }));
+  g.add(southElamite(C, { O: [7.08 - 0.473, yC + 0.17 + 1.86, VF], T: [1, 0, 0], N: [0, 0, 1] }));
   rosettes(rp, id, { O: [-U, yC + 2.23, VF + 0.004], T: [1, 0, 0], N: [0, 0, 1] }, 2 * U);
   for (const k of [-1, 1]) for (let i = 0; i < 1; i++) { const up = (s, y, d) => [k * U + y, yC + 0.17 + s, VF + d]; void up; b.box(k * U - 0.02, k * U + 0.02, yC + 0.17, yC + 2.23, VF - e, VF + 0.014, { id: 0.4, skip: '-d' }); }
   // the portico's parapet over the front: 0.325 thick, palmettes on both faces, a rosette border, merlons

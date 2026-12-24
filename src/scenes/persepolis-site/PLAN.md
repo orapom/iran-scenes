@@ -329,8 +329,8 @@ drawings in kind and density, not one by one (A, medium).
 | Braziers, paved court | A, low |
 | The winged ring and sphinxes on the parapet | T: one sphinx survives, the rest by the report's description |
 
-**Texts** (23 Dec 2026): the Old Persian ones on both stairs, the western anta and the southern doorway's jambs are cut sign by sign, and today the Kufic text of AH 344 (`tachara-texts.js`,
-`tachara-text-west.js`; NOTES.md "Inscriptions"). **Left out**: their Elamite and Babylonian versions, the garments, the windows' borders: plain, until each is read sign by sign. The guard and the flower stem on the corner stones at the stairs' feet; the holes for the king's gold ornaments; roof drains.
+**Texts** (23 Dec 2026): the Old Persian ones on both stairs, the western anta and the southern doorway's jambs and their Elamite versions are cut sign by sign, and today the Kufic text of AH 344 (`tachara-texts.js`,
+`tachara-text-west.js`; NOTES.md "Inscriptions"). **Left out**: their Babylonian versions, the garments, the windows' borders: plain, until each is read sign by sign. The guard and the flower stem on the corner stones at the stairs' feet; the holes for the king's gold ornaments; roof drains.
 
 **Checked** (22 Dec 2026): both eras, day and night, 1280 x 853 and 375 x 812, console clean; the walk goes up both southern flights,
 through the portico, the hall, the northern and western doorways, and jambs stop it; the default view is the same picture and frame

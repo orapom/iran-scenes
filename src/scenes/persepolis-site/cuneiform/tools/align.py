@@ -60,7 +60,7 @@ def run(flats,rules,S,x0,x1,verbose=True,guide=None,M=None,ends={},lx=None,WS=WS
             if D[l,i]<=NEG/2: continue
             if guide is None and len(ends)<NL-1 and abs(i-l*avg)>24: continue
             # e[x]: best score with the pen at x having set signs i..j
-            pen=np.full(X+1,NEG); pen[:int(24/ST)+1]=0; tr=[]
+            pen=np.full(X+1,NEG); pen[:(g1 if gap[1]>46 else int(24/ST))+1]=0; tr=[]
             for j in range(i,min(n,i+42)):
                 k=S[j][0]; u=np.full(X+1,NEG); fx=np.zeros(X+1,np.int32); fs=np.zeros(X+1,np.int8)
                 if k in sc_names(lines[l]):

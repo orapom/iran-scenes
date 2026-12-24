@@ -46,4 +46,5 @@ BU 1.1 | h .10 0 .42; h .10 .35 .72; h .10 .65 1.05; < 0 .45 .28 1; < .33 .45 .2
 BG 1.5 | h .50 0 .38; h .50 .32 .7; < .65 .5 .02 1; < .97 .5 .02 1
 :  .34 | \\ .06 .10 .34 1
 `;
-export const SIGNS = Object.fromEntries(TEXT.trim().split('\n').map((l) => { const [a, b] = l.split('|'), [n, w] = a.trim().split(/\s+/); return [n, { w: +w, cuts: b.split(';').map((q) => { const [k, ...v] = q.trim().split(/\s+/); return [k, v.map(Number)]; }) }]; }));
+export const signList = (text) => Object.fromEntries(text.trim().split('\n').map((l) => { const [a, b] = l.split('|'), [n, w] = a.trim().split(/\s+/); return [n, { w: +w, cuts: b.split(';').map((q) => { const [k, ...v] = q.trim().split(/\s+/); return [k, v.map(Number)]; }) }]; }));
+export const SIGNS = signList(TEXT);

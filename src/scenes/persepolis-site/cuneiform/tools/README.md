@@ -1,7 +1,8 @@
 # Reading cuneiform off a stone
 
-How the Old Persian texts of the site were made, and how to add the next. Nothing here ships; what ships are the data modules `../text-*.js` and four small files: `old-persian.js` (every sign as a list of
-wedges), `wedges.js` (a wedge as a groove of flat faces; crust, ribbons for cracks, plain cut lines), `cut.js` (their light in any of the palaces' stones, stains), `panel.js` (a whole text in its field).
+How the Old Persian and Elamite texts of the site were made, and how to add the next. Nothing here ships; what ships are the data modules `../text-*.js` and four small files: `old-persian.js` (every sign as a list of
+wedges), `pack.js` (signs, or lines cut by hand, as a packed text for the shared `inscription()`), `worn.js` (what lies round the cuts today: polish, dust, cracks), `panel.js` (a whole text in its field).
+`node tools/pack-check.mjs` reads every packed text back.
 
 **The smallest honest form.** A sign is wedges, a wedge is a head and a tail: `v x top foot`, `h y left right`, the angle `< x breadth top foot`, the slanting divider `\`. The text of a stone is per line the
 signs' names, where each stands and how broad it is, and per wedge the small shift of the carver's hand. The order of the signs is the edition's, everything else is the stone's.
@@ -20,5 +21,8 @@ signs' names, where each stands and how broad it is, and per wedge the small shi
 (`tools/check-texts.mjs` reads the file too).
 
 First stone (`read-a3pa.py`, before `read.py` was made of it): 577 signs, about an hour and a half with the tool still being written. Each of the later twelve: 5 to 10 minutes.
-Not done: Elamite and Babylonian. They need their own sign lists (about 100 and 150 signs) in the forms of these stones; the plates for them are there (leaves 368, 375, 387, 521, 522, 533, 534).
+**Elamite** (and any other syllabic version): `panels/<name>.json` gets `"label": "Elamite", "lang": "elx", "signs": "elamite.txt"`. `elamite.txt` lists each sign with its code in the edition; a fourth number of `v` and `h` is the head's
+size; `da~` is another carver's form, chosen with `"forms": {"da": "da~"}`. `"wide": {"*": 1.1, "da": 1.3}`: signs cut broader on this stone; `"gap"`: how far apart signs may stand (110 for spaced-out lines). After a change of the list
+read every panel again whose signs it touches and run `signs.py elamite.txt ../elamite.js ELAMITE "<head>"`. `read.py <name> keep` writes the forms learnt on a clear stone for the next. The first list took about an hour, a panel 5 to 10 minutes.
+`view.mjs <folder>` draws every text black on white, for a reader. Not done: Babylonian; its list (about 150 signs) can be begun on leaf 387 B, below, the clearest.
 Able to move to `src/lib/script/`: nothing here knows Persepolis but `panels/`, `check.py` and the stones a caller passes in.

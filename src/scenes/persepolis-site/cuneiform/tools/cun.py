@@ -6,8 +6,8 @@ DATA=os.environ.get('ARIO','ario/ario/')      # the unpacked data of the edition
 def lex(p=HERE+'oldpersian.txt'):
     L={}
     for l in open(p):
-        if '|' not in l: continue
-        a,b=l.split('|',1); n,w=a.split(); W=[]
+        if '|' not in l or l[0]=='#': continue
+        a,b=l.split('|',1); a=a.split(); n,w=a[0],a[-1]; W=[]
         for q in b.split(';'):
             t=q.split(); k=t[0]; v=[float(x) for x in t[1:]]
             W.append((k,v))
@@ -17,8 +17,8 @@ def lex(p=HERE+'oldpersian.txt'):
 def polys(W,sx,sy,ox,oy,hb=.14):
     out=[]
     for k,v in W:
-        if k=='v': x,a,b=v[:3]; out.append(wedge(x*sx+ox,a*sy+oy,x*sx+ox,b*sy+oy,hb*sy))
-        elif k=='h': y,a,b=v[:3]; out.append(wedge(a*sx+ox,y*sy+oy,b*sx+ox,y*sy+oy,hb*sy))
+        if k=='v': x,a,b=v[:3]; out.append(wedge(x*sx+ox,a*sy+oy,x*sx+ox,b*sy+oy,hb*sy*(v[3] if len(v)>3 else 1)))
+        elif k=='h': y,a,b=v[:3]; out.append(wedge(a*sx+ox,y*sy+oy,b*sx+ox,y*sy+oy,hb*sy*(v[3] if len(v)>3 else 1)))
         elif k=='\\': out.append(wedge(v[0]*sx+ox,v[1]*sy+oy,v[2]*sx+ox,v[3]*sy+oy,hb*sy))
         else:
             x,w,a,b=v[:4]; m=(a+b)/2; t=.16*w+.02
@@ -47,3 +47,43 @@ def seq(q,label='Persian'):
             if 'headform' in f: st['tail']=f['form'].split('-')[len(f['headform'].split('-')):]
         for x in n.get('cdl',[]): w(x)
     w(d); return out
+def syllabic(q,label,signs,lang):
+    # the same for the Elamite and Babylonian versions, whose signs the edition gives by their codes: signs: the list (elamite.txt); a word broken over two lines has its end only as readings
+    C={l.split()[1]:l.split()[0] for l in open(signs) if '|' in l and l[0]!='#' and '~' not in l.split()[0]}; R=readings(lang); out=[]; st={'l':'','w':0}
+    def put(u,name,br):
+        for c in ([u] if u in C else u): out.append([C.get(c,c),br or 'clear',st['w'],st['l']])
+    def leaf(g):
+        for k in ('group','seq'):
+            if k in g and not ('v' in g or 's' in g or 'n' in g): [leaf(x) for x in g[k]]; return
+        if g.get('o')=='>' or g.get('statusStart')=='>': return
+        put(g.get('utf8') or R.get(g.get('v') or g.get('s') or g.get('form'),'?'),None,g.get('break'))
+    def w(n):
+        if n.get('node')=='d' and n.get('type')=='line-start':
+            st['l']=n.get('label') or ''
+            for v in st.pop('tail',[]): put(R[v],v,None)
+        if n.get('node')=='l' and label in st['l']:
+            st['w']+=1; f=n['f']; [leaf(g) for g in f.get('gdl',[])]
+            if 'headform' in f: a=parts(f['form']); st['tail']=a[len(parts(f['headform'])):]
+        for x in n.get('cdl',[]): w(x)
+    w(json.load(open(DATA+f'corpusjson/{q}.json'))); return out
+def parts(f): return [x for x in re.split(r'[-.{}]+',f) if x]
+def readings(lang):      # which code a reading stands for, from the whole edition
+    import glob; R={}
+    def g(x):
+        if isinstance(x,dict):
+            if x.get('utf8') and (x.get('v') or x.get('s')): R.setdefault(x.get('v') or x['s'],x['utf8'])
+            [g(y) for y in x.values()]
+        elif isinstance(x,list): [g(y) for y in x]
+    def w(n):
+        if n.get('node')=='l' and n['f'].get('lang','').startswith(lang): g(n['f'].get('gdl'))
+        for x in n.get('cdl',[]): w(x)
+    for p in glob.glob(DATA+'corpusjson/Q*.json'):
+        try: w(json.load(open(p)))
+        except ValueError: pass
+    return R
+def texts(C):      # the signs of a panel's text: C its panels/<name>.json
+    return syllabic(C['q'],C['label'],HERE+C['signs'],C['lang']) if C.get('signs') else seq(C['q'],C.get('label','Persian'))
+def signs(panel):      # the list a panel is read with
+    p=f'panels/{panel}.json'; C=json.load(open(p)) if os.path.exists(p) else {}; L=lex(HERE+C.get('signs','oldpersian.txt'))
+    for l,v in C.get('forms',{}).items(): L[l]=L[v]
+    return L

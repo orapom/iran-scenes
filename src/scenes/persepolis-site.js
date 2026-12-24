@@ -28,6 +28,7 @@ import { flyControl } from './persepolis-site/fly.js';
 import { PARTS, WHOLE } from './persepolis-site/parts.js';
 import { levelTerrace } from './persepolis-site/hundred-ground.js';
 import { sinkTerrace } from './persepolis-site/hadish-south.js';
+import { textCtx } from './persepolis-site/cuneiform/panel.js';
 import { founderStone } from './persepolis-site/founder-stone.js';
 import { sinkTripylon } from './persepolis-site/tripylon-ground.js';
 import { sinkTreasury } from './persepolis-site/treasury-ground.js';
@@ -61,7 +62,7 @@ const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 function* build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
   const t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
-  const { scene, renderer, camera } = ctx;
+  const { scene, renderer, camera } = ctx; textCtx(ctx);
   renderer.debug.checkShaderErrors = new URLSearchParams(location.search).get('shaders') === '1';   // three.js asks each new shader for its error log, and the answer waits for all the card has to do (50 ms and more): only when asked for
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00014);

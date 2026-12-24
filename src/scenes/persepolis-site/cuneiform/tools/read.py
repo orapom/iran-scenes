@@ -36,12 +36,18 @@ if C.get('rows')=='find':     # no ruled lines to be seen: the quiet strips betw
     for j in range(n+1): b,a=np.polyfit(cx,[r[j] for r in R3],1); b=float(np.clip(b,-.012,.012)); R.append([float(np.mean([r[j] for r in R3])-b*cx[1]),b])
     print('rows',[int(r[0]+r[1]*cx[1]) for r in R])
 json.dump(R,open(f'w/{name}-rules.json','w'))
-S=seq(C['q'],C.get('label','Persian'))
+S=texts(C); SG0=HERE+C.get('signs','oldpersian.txt'); lex0=lex; lex=lambda: lex0(SG0)
 for at,take,put in sorted(C.get('edits',[]),reverse=True): S[at:at+take]=[[p,'clear',0,''] for p in put]
 S=S[C.get('first',0):]
 if C.get('last'): S=S[:C['last']-C.get('first',0)]
 names=[s[0] for s in S]; print(len(S),set(names)-set(lex())); X0,X1=M-6,M+W+8; L=lex()
-for l,v in json.load(open('w/lex-a3pa.json')).items(): L[l]=(v[0],[(k,p) for k,p in v[1]])
+LX='w/lex-a3pa.json' if not C.get('signs') else 'w/lex-'+C['signs'][:-4]+'.json'      # the forms as learnt on the clearest stone (`keep` writes them)
+if os.path.exists(LX):
+  for l,v in json.load(open(LX)).items(): L[l]=(v[0],[(k,p) for k,p in v[1]])
+for l,v in C.get('forms',{}).items(): L[l]=lex()[v]      # a sign this stone's carver cut otherwise: { its name: its other form in the list }
+XS={'v':(0,),'h':(1,2),'<':(0,1),'\\':(0,2)}; wide=C.get('wide',{}); wd=lambda l: wide.get(l,wide.get('*',1.))      # how much broader this carver cut a sign than the list has it
+def scaled(l,W,f): return [(k,[x*f if i in XS[k] else x for i,x in enumerate(v)]) for k,v in W]
+if wide: L={l:(w*wd(l),scaled(l,W,wd(l))) for l,(w,W) in L.items()}
 E={}; T=None
 if not auto:
     T=[l.split() for l in open(f'panels/{name}.txt')]; flat=[k for l in T for k in l]
@@ -53,7 +59,7 @@ if not auto:
     n=0
     for l,t in enumerate(T): n+=len(t); E[l]=n
 else: E={int(k):v for k,v in C.get('ends',{}).items()}
-A=run(F,R,S,X0,X1,verbose=False,ends=E,lx=L)
+A=run(F,R,S,X0,X1,gap=(0,C.get('gap',46)),verbose=False,ends=E,lx=L)
 # how high the signs stand in their lines on this stone
 import align,fit
 def tune(A):
@@ -73,12 +79,13 @@ def tune(A):
     print('signs from',best[1],'tall',best[2],'fit',round(best[0],3)); align.TOP,align.SG=best[1:]; fit.TOP,fit.SG=best[1:]; globals()['TOP'],globals()['SG']=best[1:]
 tune(A)
 for it in range(3):
-    A=run(F,R,S,X0,X1,verbose=False,ends=E,lx=L,M=learn(F,R,A,lx=L))
+    A=run(F,R,S,X0,X1,gap=(0,C.get('gap',46)),verbose=False,ends=E,lx=L,M=learn(F,R,A,lx=L))
     L=classes(F,R,A,L,least=.3 if it==0 else .38)
-A=run(F,R,S,X0,X1,verbose=False,ends=E,lx=L,M=learn(F,R,A,lx=L)); json.dump(A,open(f'w/{name}.json','w'))
+if 'keep' in sys.argv: O=json.load(open(LX)) if os.path.exists(LX) else {}; O.update({k:L[k] for k in set(names)}); json.dump(O,open(LX,'w'))
+A=run(F,R,S,X0,X1,gap=(0,C.get('gap',46)),verbose=False,ends=E,lx=L,M=learn(F,R,A,lx=L)); json.dump(A,open(f'w/{name}.json','w'))
 if auto: open(f'panels/{name}.txt','w').write('\n'.join(' '.join(q[1] for q in r) for r in A)+'\n')
 h=f'panels/{name}-hand.json'; Hd=json.load(open(h)) if os.path.exists(h) else {}
 for q,(a,b) in Hd.items(): l,i=map(int,q.split(',')); A[l-1][i-1][2:4]=[a+M,b+M]
-Z=singles(F,R,A,L,fixed={tuple(int(c)-1 for c in q.split(',')) for q in Hd}); json.dump(Z,open(f'w/{name}-wedges.json','w')); json.dump({'top':TOP,'tall':SG,'M':M,'W':W,'H':H},open(f'w/{name}-meta.json','w')); print('single signs', np.mean([z[5] for r in Z for z in r]))
+Z=singles(F,R,A,L,fixed={tuple(int(c)-1 for c in q.split(',')) for q in Hd}); Z=[[[*z[:4],scaled(z[1],z[4],1/wd(z[1])),z[5]] for z in r] for r in Z]; json.dump(Z,open(f'w/{name}-wedges.json','w')); json.dump({'top':TOP,'tall':SG,'M':M,'W':W,'H':H},open(f'w/{name}-meta.json','w')); print('single signs', np.mean([z[5] for r in Z for z in r]))
 for r in Z: print(' '.join(f"{z[1]}{'' if z[5]>.5 else '?' if z[5]>.35 else '!'}" for z in r))
 os.system(f"{sys.executable} {HERE}over.py w/{name}-0.png w/{name}-rules.json w/{name}-wedges.json w/{name}-o.png 0 {C['n']} {min(1.15,1900/(W+100))} {TOP} {SG}")
