@@ -24,3 +24,20 @@ the thin sides of the open heh, two mims, reflections drawn as signs). Last read
 The last reader would not have been sure from the shape alone of «موسى», the second «صحف», «يعلم», «الأولى», «فلا», the end of «سنقرئك»: laid beside the photos these stand as they are there, the first three at the soft left end of the picture (C). Dots left out by the original are left out.
 
 **Clock tower, the blessing (`tower-strip.js`).** Every word sure.
+
+# Third step of pass 14: the names on the front's piers
+Two workers drew 33 names; two other fresh ones read them, told nothing (sure in percent).
+| Name | Read as | Sure | Shown |
+|---|---|---|---|
+| غفار الذنوب، ستار العيوب، اعدل العادلين، علي بن الحسين، علي بن موسى | the same | 88, 93, 90, 96, 93 | yes |
+| كثير الوفاء، فاطمة، مقلب القلوب، اطهر الطاهرين، قديم السناء | the same | 85, 92, 97, 87, 95 | yes |
+| محمد، يا ستار، اسرع الحاسبين | the same | 98, 88, 95 | yes |
+| سامع الدعاء، اصدق الصادقين، كاشف الكروب، علام الغيوب، دائم البقاء | the same | 85, 90, 88, 92, 87 | yes |
+| واسع العطاء، اسمع السامعين، موسى بن جعفر، بديع السماء، حسن البلاء | the same | 94, 85, 96, 93, 82 | yes |
+| جميل الثناء، الله، منور القلوب، محمد بن علي (twice) | the same | 93, 90, 90, 95, 95 | yes |
+| شريف الجزاء | «... الخيرات» | 40 | no |
+| فتاح | the same, or «مختار» | 78 | no |
+| احكم الحاكمين، احسن الخالقين | «خير الحاكمين», «خير الخالقين» | 78, 90 | no |
+| الحجة القائم المهدي | the same | 90 | no: an upright fewer than its words need |
+
+Still weak, by the readers: eyes of ع and م often filled, ئم of «دائم» a lump, teeth of «حسن» uneven, the dot of the ya of «العيوب» single.

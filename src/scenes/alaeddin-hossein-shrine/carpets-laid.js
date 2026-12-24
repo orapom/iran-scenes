@@ -18,7 +18,7 @@ export function hallCarpets(ctx) {
   const { S } = inside(ctx), { x: X, z0, z1 } = SOUTH, win = [], lamp = [];
   for (const x of [-18, -10.8, -3.6, 3.6, 10.8, 18]) win.push([x, 2.2, z1 + 0.4, 1.05]); for (const s of [-1, 1]) win.push([s * (X - 0.4), 2.2, (z0 + z1) / 2, 0.9]);
   for (const x of [-16, 0, 16]) for (const z of [z0 - 6, z1 + 6]) lamp.push([x, 5, z, 1.7]);
-  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.3, win, lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: (z0 + z1) / 2 - 1.8, z1: (z0 + z1) / 2 + 1.8, y: 0.42 }]);   // and one on the platform at the east end
+  return lay(ctx, { box: [-X, X, 0, 9.6, z1, z0], amb: 0.2, win: win.map(([a, b, c, k]) => [a, b, c, k * 0.74]), lamp, reach: 0.05, dark: S.U.uLamp, lampDay: 0.12 }, [{ x0: -X + 0.05, x1: X - 0.05, z0: z1 + 0.05, z1: z0 - 0.05 }, { x0: X - 2.6, x1: X - 0.1, z0: -23.6, z1: -20.0, y: 0.42 }], '#efdcd8');   // rosier and darker than drawn (int2015-2, dh-hall-end-whole); and one on the platform at the east end
 }
 // before the zarih and in the arms; the marble round it stays bare
 export function tombCarpets(ctx) {

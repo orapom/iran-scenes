@@ -423,3 +423,5 @@ P13 complete
 08:38 P14 tower strip (salawat, square letters after os1355, os1986, os1987), stone slabs on the tower. Three workers: names of the piers left (strips 0-2) and right (3-5), brief 2026-12-24-p14-drawing-names.md; letters' names of the east band (insan)
 08:44 P14 readings done (reviews/2026-12-24-pass14-read-back.md); hidden lists, culling, jumps, flood running before the second publish
 08:54 P14 second step ready: checks clean (culling 0 px, 78 jumps, flood). 33 pier names drawn by two workers, left set read blind; they come with the third step
+08:55 P14 PUBLISHED cc239fea second step
+09:00 P14 names: 28 more on the piers (31 of 42). East band: 96 of 166 words named, going on. Great hall's glass darker by day beside int2015-2

@@ -281,6 +281,8 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | dh-tower-strip-left.jpg | https://alaeddinhosein.ir/ (its media library, no. 1986 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2026/01/IMG_3617.jpg | the shrine's own site, look only | the same strip, its left half sharp | 2026-12-24 |
 | dh-portal-night-court.jpg | https://alaeddinhosein.ir/?attachment_id=448 | https://alaeddinhosein.ir/wp-content/uploads/2021/10/2-1.jpeg | the shrine's own site, look only | the square's portal from inside by night: fluted heads, beams with stepped tops, camera and poles beside it | 2026-12-24 |
 | dh-portal-night-street.jpg | https://alaeddinhosein.ir/?attachment_id=1231 | https://alaeddinhosein.ir/wp-content/uploads/2021/10/19-4.jpeg | the shrine's own site, look only | the same portal from the street side by night, small gate, setts of the pavement, zebra crossing | 2026-12-24 |
+| dh-front-low.jpg | https://alaeddinhosein.ir/ (its media library, no. 2125 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2026/04/IMG_9602.jpg | the shrine's own site, look only | front's lower part near by day, the lowest names of the pier strips sharp above the crowd | 2026-12-24 |
+| dh-front-low2.jpg | https://alaeddinhosein.ir/ (its media library, no. 2124 of our list) | https://alaeddinhosein.ir/wp-content/uploads/2026/04/IMG_9611.jpg | the shrine's own site, look only | the same, from beside | 2026-12-24 |
 
 ## Other sources
 | Source | URL | What it gave |

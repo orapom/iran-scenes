@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 14, third step: 28 more names on the piers after the original
+- **Reviewed by:** two blind readers (`reviews/2026-12-24-pass14-read-back.md`); the session's own look, day and night.
+- **Front, six pier strips:** 31 of the 42 names stand now in the original's own strokes (3 before, and 9 drawn less well on other sheets, drawn anew); two of them, «يا سامع الدعاء» and «يا اسرع الحاسبين», were plain ornament until now. Letters packed: 36 KB for all, instead of 68 KB for twelve.
+- **Great hall by day:** the glass dark and quiet with few hard glints, carpets darker and rosier, as on int2015-2 (scores' point 6: "bright confetti"); by lamplight as before.
+- **Left:** seven names in the shared hand, four fields plain (NOTES.md, table of inscriptions).
+
 ## 2026-12-24: pass 14, second step: the great hall's end walls and sura 87, the zarih's south band in its own hand, the clock tower's strip
 - **Reviewed by:** the scores after pass 13 (points 5, 6, 8); blind readings and a comparison letter by letter with the photos (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside dh-hall-end, dh-hall-end-whole, dh-tower-strip, bl11, day and night.
 - **Great hall, both end walls anew** (`hall-ends.js`): five bays standing under the five rows of vaults (they were 0.85 m off), three deep arches hung with buttoned leather over curtains (east) or glazed doors (west), blind arches with small windows, gold plaited squares, blue and gold roundels,
