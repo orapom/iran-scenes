@@ -30,6 +30,8 @@ const STYLES = {
   drum: { h: [0.14, 0.17], l: [1.05, 1.5], squared: 0.66, wave: 0.01, turn: 0.09, open: 0.026, bare: 0.97, d: [0.075, 0.095], snug: 1.12 },
   bedded: { h: [0.15, 0.27], l: [0.9, 1.8], squared: 0.12, wave: 0.14, turn: 0.45, open: 0.04, bare: 0.8, d: [0.08, 0.14], snug: 1.12 },     // rubble deep in its mortar (r35-fig07-09)     // the mosque's round piers: small squared stones in level courses (i02)
   core: { h: [0.11, 0.26], l: [1, 2.1], squared: 0.24, wave: 0.2, turn: 0.45, open: 0.03, bare: 0.55, d: [0.05, 0.16] },     // the same where the facing broke away: rubble and mortar
+  old: { h: [0.13, 0.29], l: [0.85, 1.75], squared: 0.1, wave: 0.2, turn: 0.55, open: 0.018, bare: 0.95, d: [0.07, 0.13], snug: 1.22 },     // the madrasa's first walls: field stones of every size, close set, light mortar (u-nom-75-madrasa-se)
+  mend: { h: [0.15, 0.2], l: [1, 1.8], squared: 0.72, wave: 0.015, turn: 0.09, open: 0.018, bare: 0.97, d: [0.07, 0.1], snug: 1.12 },     // the squared courses laid over them by the repairers
   small: { h: [0.15, 0.29], l: [0.85, 1.8], squared: 0.22, wave: 0.12, turn: 0.35, open: 0.04, bare: 0.8, d: [0.07, 0.13] },
 };
 export class Stonework {

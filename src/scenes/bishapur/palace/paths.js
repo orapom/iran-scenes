@@ -20,12 +20,12 @@ const PATHS = [
   [0.8, 36.5, -17.6, 38, -23.5, 37.2, -30.5, 30, -36.5, 16, -38, 2.1, -39.3, -7, -34.6],
 ];
 // farther out, in the scene's own x, z: off the satellite picture (the paths by the madrasa, the temple and the iwan, out through the postern),
-// and the bare pale ground round the madrasa's walls and on the gravel between the museum and the block building (b061, b087)
+// the bare pale ground before the madrasa's SE front (u-nom-75-madrasa-se; grass reaches its other walls: u-map-62-air) and on the gravel between the museum and the block building (b061, b087)
 const OUTER = [
   [0.7, 421, -262, 425, -238, 431, -222, 433, -216], [0.7, 433, -216, 428, -208, 420, -207], [0.7, 433, -216, 443, -215.5, 452, -206, 457, -199],
   [0.75, 446, -250, 457, -242, 469, -231, 481, -227, 488, -226, 491, -216, 494, -200],
   [0.8, 593, -287, 587, -278, 582, -262, 577, -248, 580, -236, 589, -215, 587.6, -207.5, 580, -199, 575, -197, 562, -194], [0.9, 595.5, -291, 600, -300, 594, -308, 580, -311],
-  [1.1, 390, -221, 414.6, -238.8, 430.8, -215.5, 406.3, -197.6, 390, -221], [2.0, 484.5, -221.5, 482, -219.5], [2.3, 473, -226, 480, -223.5], [2.4, 587, -213, 582, -214.5],
+  [1.2, 432.2, -212.5, 423, -205.6, 414, -199.8, 406, -196.3], [2.0, 484.5, -221.5, 482, -219.5], [2.3, 473, -226, 480, -223.5], [2.4, 587, -213, 582, -214.5],
   [10, 422, -334, 445, -329], [5, 462, -326, 478, -318], [3.4, 473, -330, 492, -345], [3, 470, -338, 488, -322, 497, -330],
 ];
 // 270: one way in from the postern to the palace's NE iwan, along today's path (its course is assumed)

@@ -45,6 +45,14 @@ Also not read: the report on the Friday mosque (1384) and the book of 1393 on th
 - **Silk and cotton** (G1 p. 13): cloth with the mark of the caliph's workshop at Bishapur is dated 282 to 309 AH (895-921); later books on farming still name the town for silk.
 - **Mint** (G2 p. 34): the town's coins seem to end about 98 AH (716-717).
 
+**Added 24 December 2026, night (the later excavator's guide read whole, madrasa measured).** Does the madrasa, with the great mosque, turn the decision? **No.**
+- **Now certain:** the madrasa's whole plan from two independent drawings, its walls, great door and the foot of what is taken for its minaret (grade **A**), and its history in its excavator's words: founded in the 4th c. AH, a cross at first, after an earthquake rebuilt with four iwans, burnt. So two large buildings and one bath of about 985 have a plan of grade A.
+- **What it adds on life and look:** an open court with six carved bases (Koran texts, flowers), painted iwan, benches, classrooms in the passages, a second court for women. The guide has the town in decline in the 2nd-3rd c. AH and flourishing from the early 4th; Muqaddasi, about 985, sees it emptying again.
+- **Still missing, and this decides it:** (1) heights, storeys and roofs of the houses; no building of the town has a known roof, the madrasa neither; (2) which rooms round the columns belong to 985 and at which floor level; (3) hence the opening view: the madrasa lies some 480 m from the camera, half a degree high even if it stood whole, and the mosque behind the camera; the picture would still be filled by houses and roofs of grade C and D, as counted below; (4) the later excavator's printed report of 1378-79.
+- **The weaker alternative has grown stronger:** the madrasa alone, whole, as a marked reconstruction seen from close by, would rest on a plan of grade A, with heights and roofs of grade C-D. For the owner to choose; not begun.
+
+**شب ۲۴ دسامبر ۲۰۲۶:** راهنمای کاوشگر (سرفراز) کامل خوانده شد و مدرسه از نو اندازه‌گیری شد. نقشهٔ کامل مدرسه اکنون قطعی است؛ ولی بلندی و سقف خانه‌ها و زمان اتاق‌های کنار ستون‌ها هنوز دانسته نیست. **پاسخ همچنان «نه» است:** حالت سومی ساخته نمی‌شود.
+
 ## Which year?
 **About AD 985 (375 AH), the Buyid time.** It is the only moment for which an eyewitness describes the town, and the madrasa (10th or early 11th c.), the bath by the columns (10th-11th c.) and the finds in the
 great building in the south (9th-11th c.) all meet there (CH pp. 111-113). MQ, in our words:
@@ -65,7 +73,7 @@ Other times are worse known: the 7th-8th c. by coins and one rebuilt palace hall
 | Rooms that stood **against the shafts** | over the monument itself | **no**: taken away by the dig of 1935-41 without a published plan; one photo | walls of river stones at the level of the column bases, up to the shafts | G1 p. 35, pl. XL 2 (`i09`) | none / D |
 | Bath by the columns, 10th-11th c. | (2, -20) | yes | niches, tanks in the walls (no pool), heated floor on brick piers, smoke pipes; springers of the vaults; entrance and changing room paved with reused Sasanian blocks | P2 plan 9, sketch 1; CH p. 113, fig. 4 (`i06`) | A / B-C |
 | Great building in the south: residence, later mosque | middle (-350, 533) | yes: outline and piers from above, see below; nine round towers, four of them at the corners, main entrance an iwan on the E side (CH); half-round towers on the long sides (G2) | round piers stand 1-1.5 m; one wall ~5 m by eye; the later excavator sketched arches on the piers | SAT, S36, IG fig. 17 (`i02`), P2 sketch 2 (`i04`), CH pp. 112-113 | B / C |
-| Madrasa (or mosque) in the palace quarter | (412, -219) | outline measured: 28 x 25.8 m, crooked. Inside, from WP and one photo: court 11.7 m, four iwans, six round bases (1 N, 1 S, 2 E, 2 W; eight can be counted on photo f099), W iwan 6 m long, its width printed as "395 metres" (3.95 is our reading), mihrab room 2.5 x 2 m beside it, S iwan 0.5 m higher, prayer room with a door to the minaret's place, a smaller second court. Two building phases with an earthquake between them; towers at the corners (CH) | wall stumps to 1.7 m; posts on the bases "probably of wood" (article on Kazerun's shrines, p. 104); painting in the N iwan; minaret known by its place only | WP; CH p. 111; NOTES.md "Madrasa"; Koran texts on bases: IG | outline A, inside B-C / C |
+| Madrasa (or mosque) in the palace quarter | (411, -218) | yes: two measured plans, 28.75 x 26.7 m; court 11.7 m, four iwans, some twenty rooms, a small paved court, the great door, eight bases left (six round the court) | walls stand to 3.2 m; door frame whole, 1.39 m high; lime coat; foot of a half-round tower taken for the minaret; roofs, posts on the bases ("probably of wood"), painting: no picture | guide pp. 6-8 and plan; u-map-62; NOTES.md "The madrasa" | A / walls today A, above them D |
 | Octagonal bath | (-274, 234) | shape from above and by name; no drawing found | wall tanks and clay pipes; its floor is at about today's ground | CH p. 113; SAT; OpenStreetMap | C / D |
 | Third, square bath | on the E-W street among workshops | no | no | CH p. 113 | - |
 | "Omayyad building" on the main street | about (136, 116), ±30 m | a rectangle with round corner towers, says G2; S36 marks only its place | no | G2 pp. 34-35, S36 mark O2 | D / - |
@@ -131,7 +139,7 @@ The measure set for this study: the columns' quarter, the congregational mosque,
 |---|---|
 | Columns' quarter, plan A or B | partly: measured, but of mixed or disputed date, and the rooms on the monument itself are lost |
 | Congregational mosque | plan yes (A since 24 Dec 2026); what it was in 985 is C |
-| Madrasa | yes, just: outline A, inside B-C |
+| Madrasa | yes: plan A since 24 Dec 2026 |
 | One bath | yes: the bath by the columns |
 | Walls and roofs | partly: bath and house vaults, a mosque roof after Siraf; no heights, storeys or outer form of the houses |
 | Opening view on evidence | **no** |

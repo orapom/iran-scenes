@@ -429,7 +429,8 @@ export function* land(groundTex, noise, renderer) {
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
   // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
   const inPatch = (x, z) => [FINE, PPATCH[PPATCH.length - 1]].some((B) => x > B[0] + 1 && x < B[1] - 1 && z > B[2] + 1 && z < B[3] - 1);
-  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : inPatch(x, z) ? groundY(x, z) - 9 : groundY(x, z)), mat);
+  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : groundY(x, z)), mat);
+  { const p = mid.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (inPatch(p.getX(i), p.getZ(i))) p.setY(i, p.getY(i) - 9); }   // (once its shading is worked out, as at the dig: else the ring's edge was lit as a slope, a straight seam at x 430)
   const far = new Mesh(yield* grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);

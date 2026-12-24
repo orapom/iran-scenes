@@ -4,8 +4,9 @@ import { Color, Group, InstancedMesh, Matrix4, Mesh, PlaneGeometry } from 'three
 import { Shade } from '../city/contact-shade.js';
 import { tuftGeometry, swayMat } from '../landscape.js';
 import { mulberry } from '../palace/plan.js';
-import { MAD, BASES, LAID, POST, TOWER, PDOOR, madGround, landY } from './plan.js';
-import { madWalls, lowWalls } from './masses.js';
+import { MAD, LAID, POST, TOWER, PDOOR, madGround, landY } from './plan.js';
+import { BASES, LOW } from './madrasa-plan.js';
+import { walls } from './madrasa-walls.js';
 
 export const meta = {
   id: 'bishapur/neighbours-feet', name: { fa: 'سایه و علف پای بناهای پیرامون کاخ', en: 'Shade and weeds at the feet of the buildings round the palace' },
@@ -19,8 +20,8 @@ export function feet() {
   const G = new Group(), A = new Shade((x, z) => madGround(...MAD.to(x, z))[0]), B = new Shade(landY); G.name = 'neighbours-feet';
   // round a quad, a little in under its faces; the sides turned away from its middle
   const ring = (S, q, w, k) => { const m = [0, 1].map((i) => q.reduce((s, p) => s + p[i], 0) / 4); q.forEach((a, i) => { const b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l; if ((a[0] - m[0]) * nx + (a[1] - m[1]) * nz < 0) { nx = -nx; nz = -nz; } S.foot(a[0] - nx * 0.05, a[1] - nz * 0.05, b[0] - nx * 0.05, b[1] - nz * 0.05, nx, nz, w, k); }); };
-  for (const w of madWalls()) ring(A, w.q, 0.6, 0.55);
-  for (const [a, b, c, d, t] of lowWalls()) { const [x0, z0] = MAD.at(a, b), [x1, z1] = MAD.at(c, d); ring(A, quadOf((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), t, Math.atan2(x1 - x0, -(z1 - z0))), 0.3, 0.42); }
+  for (const w of walls()) if (!w.over) ring(A, w.q, 0.6, 0.55);
+  for (const [a, b, c, d, t] of LOW) { const [x0, z0] = MAD.at(a, b), [x1, z1] = MAD.at(c, d); ring(A, quadOf((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), t, Math.atan2(x1 - x0, -(z1 - z0))), 0.3, 0.42); }
   for (const [u, v, w, t] of BASES) { const [x, z] = MAD.at(u, v); ring(A, quadOf(x, z, w, w, Math.atan2(MAD.c, -MAD.s) - t), 0.32, 0.7); }
   for (const s of LAID) ring(B, quadOf(s[0], s[1], s[2], s[3], s[5]), 0.36, 0.8);
   for (const s of [-1, 1]) ring(B, [[s * PDOOR.w, -TOWER.half], [s * TOWER.r, -TOWER.half], [s * TOWER.r, TOWER.half], [s * PDOOR.w, TOWER.half + 4.6]].map((p) => POST.at(...p)), 0.6, 0.5);

@@ -451,3 +451,12 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T23:25,d72a3722+,ghirshman 1,after,mosaic-court,complete,4.5,5,65,claude-opus-5-6,read from the main dig report and the measured plan of 2017; mosaics drawn anew panel by panel and laid in stones; walls from traced plan,code,47,blank untextured plaster and paving
 2026-12-24T23:25,d72a3722+,ghirshman 1,after,west-wing,complete,4,4.5,50,claude-opus-5-6,read from the main dig report and the measured plan of 2017; mosaics drawn anew panel by panel and laid in stones; walls from traced plan,code,47,empty beige shell without finish
 2026-12-24T23:25,d72a3722+,ghirshman 1,after,iwan-mosaics,complete,6,6.5,85,claude-opus-5-6,read from the main dig report and the measured plan of 2017; mosaics drawn anew panel by panel and laid in stones; walls from traced plan,code,47,square pixel grid instead of flowing tesserae
+2026-12-24T23:36,b406c304,islamic-madrasa 1,before,whole,today,5.5,6,85,claude-opus-5-6,none,,,clipped repeated bushes and blurred ground
+2026-12-24T23:36,b406c304,islamic-madrasa 1,before,whole,complete,5,5,75,claude-opus-5-6,none,,,smooth white box houses with repeated niches
+2026-12-24T23:36,b406c304,islamic-madrasa 1,before,madrasa,today,5,5,75,claude-opus-5-6,none,,,south-east front buried and its stone portal missing
+2026-12-25T00:06,b406c304+,islamic-madrasa 1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,cut-out shrubs and scattered stones on the plain
+2026-12-25T00:06,b406c304+,islamic-madrasa 1,after,whole,complete,5,5,75,claude-opus-5-6,none,,,generic flat plaster houses and doll-like people
+2026-12-25T00:06,b406c304+,islamic-madrasa 1,after,madrasa,today,6,6.5,90,claude-opus-5-6,one measured plan and four elevations taken off as vector lines and laid on solved photo cameras; masonry stone by stone,code,31,column bases wrong in proportion and carving
+2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,striped white-edged mountains and cut-out bushes
+2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,whole,complete,4.5,5,75,claude-opus-5-6,none,,,town of smooth repeated boxes
+2026-12-25T00:18,b406c304+,islamic-madrasa 1,after,madrasa,today,6,7,95,claude-opus-5-6,one measured plan and four elevations taken off as vector lines and laid on solved photo cameras; masonry stone by stone,code,41,stones and plaster look moulded from near

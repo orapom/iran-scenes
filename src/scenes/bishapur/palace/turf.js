@@ -40,7 +40,7 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         float sp = length((w - vec2(${toWorld(-35, 45).map((v) => v.toFixed(1)).join()})) * vec2(1.0, 1.15)) + (b - 0.5) * 14.0; bare = max(bare, (1.0 - smoothstep(9.0, 17.0, sp)) * ${trodden ? '0.8' : '0.0'}); path = max(path, 0.0);
         diffuseColor.rgb = mix(mix(grass, soil, clamp(bare * (0.75 + 0.5 * c), 0.0, 1.0)), mix(vec3(0.86, 0.69, 0.49), vec3(0.93, 0.83, 0.68), ${yard}) * (0.66 + 0.5 * t1.g), path * 0.95);
         // the eye sees no green by moonlight
-        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(0.85, 0.98, 1.2), uNight * 0.8);
+        diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.4, 1.0, 0.52) * 0.95, uNight * 0.9);
         // (the fortress's hill and the mountains are buff earth and stone, hardly any green on them: f232, f242)
         float edge = min(min(w.x - ${box[0].toFixed(1)}, ${box[1].toFixed(1)} - w.x), min(w.y - ${box[2].toFixed(1)}, ${box[3].toFixed(1)} - w.y));
         diffuseColor.a = uK * (1.0 - 0.85 * smoothstep(13.0, 24.0, vW.y)) * smoothstep(0.0, ${fade.toFixed(1)}, edge + (a - 0.5) * ${(fade * 0.85).toFixed(1)});${trodden ? '' : `
@@ -65,7 +65,7 @@ const WIDE = [110, 1000, -420, 330];
 export function turf(fine, ground, wide = [], trodden = true) {
   const G = new Group(), m = turfMat(ground, WIDE, 90, trodden, '(1.0 - smoothstep(-316.0, -296.0, w.y))'); G.name = 'palace-turf';
   for (const f of fine) { const t = new Mesh(f.geometry, m); t.receiveShadow = true; t.renderOrder = 1; t.userData.noCollide = true; G.add(t); }
-  G.userData.near = (cam) => { const d = Math.hypot(cam.position.x - (PALACE.x + ANAHITA.x) / 2, cam.position.z - (PALACE.z + ANAHITA.z) / 2), k = Math.min(1, Math.max(0, (330 - d) / 130)); if (k > 0.001 && wide.length) for (const w of wide.splice(0)) { const t = new Mesh(cut(w.geometry, WIDE), m); t.receiveShadow = false; t.renderOrder = 1; t.userData.noCollide = true; G.add(t); } m.userData.k.value = k; G.visible = k > 0.001; };
+  G.userData.near = (cam) => { const d = Math.hypot(cam.position.x - (PALACE.x + ANAHITA.x) / 2, cam.position.z - (PALACE.z + ANAHITA.z) / 2), k = Math.min(1, Math.max(0, (330 - d) / 130)); if (k > 0.001 && wide.length) for (const w of wide.splice(0)) { const t = new Mesh(cut(w.geometry, WIDE), m); t.receiveShadow = true; t.renderOrder = 1; t.userData.noCollide = true; G.add(t); } m.userData.k.value = k; G.visible = k > 0.001; };
   G.userData.mat = m; return G;
 }
 export function build(ctx = {}) { return new Mesh(new PlaneGeometry(20, 20).rotateX(-Math.PI / 2), ctx.ground ? turfMat(ctx.ground, [-40, 40, -40, 40]) : ctx.mat); }

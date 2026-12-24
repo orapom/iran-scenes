@@ -407,10 +407,8 @@ Only what a photo shows. Forms: carved clearly / worn / only read so by an autho
 
 ## Round the palace
 Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a plan or picture, C read off a photo with its camera solved, D judged by eye.
-- **Madrasa, outline (A, sat-madrasa, b061):** corners W (391.9, -220.7), N (414.6, -237.0), E (429.0, -215.5), S (406.2, -199.3): 28.0 by 25.8 m, not square (91.9 degrees at W). A small round buttress of ~1.2 m radius at each corner (b061).
-- **Madrasa, photo (C):** f099's camera solved on that plan: (423.4, -218.8), 3.2 m over the floor, bearing 274.8. Outer walls 0.5-1.4 m over the floor on the SW and NW, up to 1.7 m on the SE (D); inner walls lime-coated stumps 0.15-0.3 m high; a well hole at the middle, a small shaft with a stone lid, flagstones before the NE rooms.
-- **Column bases (C, f099, f113):** eight are seen in f099, the guides count six. Plinth 0.88 m a side and ~0.30 m high with a row of small blind arches; globe ~0.67 m across, 0.44 m high, ribbed, ringed at the top. The band once written on cannot be read on any photo: it is a plain band here.
-- **Its age:** the board on the site calls it a mosque or school of the Islamic period, its plan compared with Buyid buildings. So it is not shown in 270. The board's words (f033) are repeated as they stand, without the agency's mark.
+- **Madrasa:** measured anew on 24 Dec 2026, see "The madrasa" below. What stood here before (walls 0.9 m, bases 0.88 m, ground heaped over the SE wall's foot) was read off one photo and is superseded.
+- **The madrasa's age:** the board on the site calls it a mosque or school of the Islamic period, its plan compared with Buyid buildings. So it is not shown in 270. The board's words (f033) are repeated as they stand, without the agency's mark.
 - **Block building:** built anew on 24 Dec 2026 as the triumphal arch, see "The triumphal arch".
 - **Postern (C, f006; A, sat-postern):** in the first round tower E of the rampart's bend, middle (594.5, -290.1), tower ~9.4 m wide and ~3.8 m high today; door ~1.6 m wide (first read as 1.86, too wide beside the photo), springing at 2.33 m, crown ~2.95 m. The arch stands in the front ~1.7 m only; behind it the passage is open (satellite). In 270: tower as high as the rampart (8.7 m), vaulted all through (D); no door leaf, as none is known.
 - **Laid-out blocks:** the group N of the temple shows on the satellite picture at x 480-489, z -223 to -216, on a shelf ~1 m under the path (f278); a row NE of the mosaic iwan (f249) and a double row on the gravel W of the block building (b087), good to 1-2 m. Clamp holes: straight slots (f027), on four blocks; which blocks had them is a guess.
@@ -435,6 +433,49 @@ Palace-neighbours pass 1, 23 Dec 2026 (`neighbours/plan.js`). A measured on a pl
 - **Escarpment (B/C):** foot and edge traced from x 2960 to 5120; some 120 m high over the cave by the mouth's width (38 m) in mountain-from-below, 100 to 150 m elsewhere. The 30 m elevation data has only an even slope of 90 to 160 m there. Leaning, clefts and beds are D.
 - **River bed (B):** washed gravel about 34 m wide below x 3560, 70 to 120 m above it; how much water runs in summer, and where in the bed, is D.
 - **270 (D):** escarpment, stones and shrubs as today (so assumed); no villages, orchards, lanes or road; a few fields within 200 m of the water, a trodden way.
+
+## The madrasa
+Islamic-madrasa pass 1, 24 Dec 2026 (`neighbours/madrasa-plan.js`). A measured on a drawing, B read off a photo with its camera solved, C read off a photo by eye, D assumed. u runs from the W corner to the N one, v from the W to the S one; heights over the floor.
+
+**Two plans and four elevations.** The excavator's guide (Sarfaraz, LIBRARY.md) prints a plan after its p. 8 (`srf-plan`); UNESCO's sheet 62 of 2017 (`u-map-62`) has four elevations, and beside each a small plan that is a measured one, in vector lines. They agree wall for wall.
+- **Scale (A):** the sheet's scale bar is wrong by some 2.5 times. Its written levels give 43.5 drawing points a metre in the elevations, the towers in the elevations then give 0.2944 m a point in the plan. Check: between the court's walls that is 11.73 by 11.93 m, the guide says 11.70; the NW iwan 3.53 by 6.4 m, the guide 3.5 by 6; the short sides 28.1 and 28.3 m in the elevations, 28.2 on the plan.
+- **Which way:** the plans' top is NE. The great door in elevation 1 lies at 42 % of the SE wall from the E corner, on both plans too; six bases round the court and one in the small court fall on the places read off f099.
+- **Photos solved on it:** u-nom-75-madrasa-air (11 points, most within 3 px of 720) and f099 (9 points, 1 to 7 px of 1024). f099's camera stood on the filled E room, u 25.5, v 20.9, 3.1 m up.
+
+| What | Number | Source, grade |
+|---|---|---|
+| Outer faces | 28.75 x 26.7 m, the SE side bowed out by 0.4 m at the door; corner towers stand out 0.7 to 0.8 m more | u-map-62, A |
+| Outer walls | 1.2 m thick; three shallow recesses inside the NW wall, old openings, walled up outside; four are open on the guide's plan | both plans, A |
+| Floor against the drawing's zero | 0.35 m over it | f099's wall tops against elevations 2 and 3, B (+-0.1) |
+| Wall tops | NW 0.5 to 1.4 m, SW 0.6 to 1.3, NE 0.7 to 1.6, SE 0.6 at the S end, 3.2 over the door, 0.95 at the E corner | elevations, A; profiles every 0.5 m |
+| Ground outside | lower than the floor on every side: SE 0.4 to 0.8 m, NE 0.5 to 1.0, SW 0.8 to 1.15, NW 0.8 to 1.2 | elevations, A |
+| Masonry | field stones below, small squared courses laid over them by the repairers, loose stones as capping; round the great door old rubble up to the top | elevations' three colours, u-nom-75-madrasa-se, A |
+| Corner towers | round, radius 0.95 m, 0.55 to 0.95 m over the floor | plan, elevations, A |
+| Great door, SE wall | opening 0.94 m wide, 1.39 m high over its sill, sill 0.35 m over the floor; jamb stones 0.5 m, lintel 2.0 x 0.46 m, a step before it | elevation 1, A |
+| Buttress before the SE wall | u 18.6 to 20.4, 1.3 m deep, 0.5 m high | both, A |
+| Foot of the minaret | half-round, radius 1.24 m, in the NE wall by the E corner, 2.07 m high, a slot 0.6 m wide from outside | plan, elevation 4, A; that it is the minaret: the guide, p. 8, names a place on the E side that leads to it, C |
+| E room | earth 0.92 m over the floor, held by a wall 2.0 m high (SW) and one of 1.1 m (NW); three steps up | height of the walls elevation 4, A; the rest u-map-62-air, C |
+| Stub on the SE wall | u 18.8 to 19.6, 3.7 m long, falling from ~2.35 to 0.7 m | place A, height C |
+| Low walls | about 20 rooms, 0.6 to 0.7 m thick, stand 0.2 to 0.35 m | place A, height B (f099) |
+| Stone bases | eight today: six round the court as the guide counts, one on the court's E corner, one of the small court's two; plinths 0.52 to 0.63 m square, the bowl as wide as its plinth | both plans, f099's camera, A-B |
+| Small court | paved, 5.3 by 3.7 m, off the N corner; for women, says the guide | srf-plan, u-map-62-air |
+| Lime coat | on the SE wall's inner face, u 10.4 to 18.7 | u-nom-75-madrasa-air, u-nom-275-madrasa, C |
+| Outside | a grown-over heap of stones and the line of an older wall SW of it; a row of dressed blocks from (440.6, -200.5) to (443.6, -185.3); loose blocks before the door | u-nom-75-madrasa-air, B; satellite picture, B; loose ones C (+-2 m) |
+
+- **Not shown:** the large jar by the N corner (u-nom-275-madrasa, when the dig was new; not on the pictures of about 2017), the second base of the small court (the same), paintings of the NE iwan, letters on the bases: no photo shows one that can be read. The guide's plan marks a circle in a square in the room behind the great door: a dome, or a pattern of the floor; it does not say.
+- **The board** stands inside before the SE wall on the pictures from the air; f033 shows it before a wall of squared stones beside rubble, which fits the SE wall's outside, years earlier.
+- **The land** round the building in site.js is brought down to the measured feet (`madrasaLand`), in today's state only.
+
+### What the excavator's guide says (Sarfaraz, no year; dig from Bahman 1347 / 1969)
+Read whole, 24 Dec 2026. Page numbers are the book's own.
+- **P. 5:** seventy trenches of 10 x 10 m; three of them (K 28, K 24, I 30) went below the Sasanian floor and gave things of the first millennium BC, "probably Elamite".
+- **Madrasa, pp. 6-8:** found under a mound of more than 10 m on the N side of the town. Bishapur declined in the 2nd-3rd c. AH and flourished again from the early 4th; the foundation belongs to that time (he cites the taking of the town by the Buyid Hasan in 321 AH and Ibn Hawqal), its plan agrees with Buyid buildings; the plan's caption says 4th and 5th c. First it was a cross; **after an earthquake it was rebuilt with four iwans.** Court 11.70 m square, open, with six bulbous stone bases on cubes carved in different patterns: one before the N iwan, one before the S, two before the E, two before the W. **A fire** burnt the limestone bases through. W iwan 6 x 3.5 m opposite the E one, a room on either side; benches in the N and S iwans; the S iwan some 50 cm higher than two others, before it a step of 30 x 65 cm, 25 cm high. Mihrab beside the W iwan, in a space of 2.5 x 2 m; nothing of its form is left. Koran texts with plant ornament on the bases; colours in the paintings of the N iwan. Beside the S iwan, by the prayer room, an entrance leads straight to the court; on the E side a place leads to the minaret. Passages round the court served as classrooms. Two courts, the larger for men, the smaller for women.
+- **Its compass:** his W iwan is our NW one (its measures fit only that), so his N is NE, his E is SE, his S is SW.
+- **Temple, pp. 9-11:** side some 14 m; four doors 3.57 m high and 1.60 wide; walls 2.35 m; pit 27 x 27 x 6 m; no roof, "it had no dome"; a stone at the end of the E corridor divides the water into three channels, a narrow one 6 cm deep runs along it.
+- **Hall, pp. 12-13:** 781 m2; N iwan 9 x 7 m, its door 1.8 m; 64 niches in all; middle 23 x 23 m; used in the time of Shapur and his sons, then an open court after the vault fell.
+- **Mosaic iwans, p. 14:** **two** of them, on the E and W, facing away from each other; pilasters in stucco with red, black edges and blue bands; court some 33 x 20 m.
+- **"Valerian's palace", pp. 15-16:** 150 m E of the hall; blocks 45 x 70 cm with iron clamps, two shells; the inner one dressed, the outer coated with gypsum but for edges and door frames; N door 5.30 m high, 1.70 wide; broken friezes in relief; pulled down for its iron in late Sasanian times.
+- **Statue, p. 21:** some 7 m high, foot 1 m; two small Sasanian basins in the cave; no dig there yet. **P. 22:** a relief of Shapur at Tang-e Qandil, 20 km off.
 
 ## The Islamic period (studied 23 Dec 2026)
 The whole study with sources and grades is [ISLAMIC-ERA.md](ISLAMIC-ERA.md). Result: not enough evidence for a state of its own. What today's ruin can use from it:
@@ -707,7 +748,7 @@ Tries for a photo of today, none found: image search in Persian, English and Fre
 ### Octagonal bath, great mosque, madrasa
 - **Bath:** four eight-sided rooms in one square, niches in the walls, one corner lost (r35-fig05-08, "Building A"). Drawn at the same scale as the temple the square would be about 18.5 m; taken as 11.2 m since mosque-and-fires pass 1 (next section). The base's site: three eight-sided rooms, 100 m² in all.
 - **Great mosque** (u-map-66 to 69): the whole plan. Mihrab in the middle of the SW wall inside a round tower; ten rows of round piers there, two rows of square ones along both long walls, rooms at the NE end; walls up to 7.7 m over the floor inside (levels -2.21 against about -9.9).
-- **Madrasa** (u-map-62): four outer elevations, walls to +3.58 m.
+- **Madrasa** (u-map-62): four outer elevations and a measured plan; worked out in "The madrasa" above.
 
 ### The mosque, the bath and the four arches
 Measured for mosque-and-fires pass 1, 24 Dec 2026; numbers in `src/scenes/bishapur/west/plan.js`. A measured, B read off a picture, C by proportion, D assumed.

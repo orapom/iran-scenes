@@ -203,6 +203,10 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | imos-1-sw-side-270 | iwan-mosaics | complete | day | 548.58, -190.96 | 1.65 | 235.0 | -38 | 62 | g2-pl05-panels, g2-pl06-panels, g2-pl08-panels |
 | imos-2-heads-270 | iwan-mosaics | complete | day | 549.89, -186.99 | 1.65 | 235.0 | -48 | 50 | g2-pl09-heads, g2-pl12-heads, g2-pl13-heads |
 | imos-3-above-270 | iwan-mosaics | complete | day | 551.76, -192.94 | 4.8 | 325.0 | -89.5 | 70 | g2-plan4-mosaics |
+| mad-4-air-day | madrasa | today | day | 374.9, -216.2 | abs 12.4 | 91.8 | -6 | 36 | u-nom-75-madrasa-air, u-map-62-air |
+| mad-5-se-front-day | madrasa | today | day | 435.1, -185.2 | abs 7.4 | 324.3 | 3.8 | 41.7 | u-nom-75-madrasa-se |
+| mad-6-door-day | madrasa | today | day | 413.0, -212.9 | abs 7.65 | 118 | 2 | 60 | u-nom-75-madrasa-air, u-nom-75-madrasa-se, u-nom-275-madrasa |
+| mad-7-base-close-day | madrasa | today | day | 413.1, -216.7 | abs 6.85 | 193.3 | -6 | 48 | f113 |
 
 `block-building` is the triumphal arch N of the rampart: the part keeps the name it was first scored under. `art-figNN`: figure NN of Shahmohammadpour 2021 (LIBRARY.md), on the owner's computer only; `pdfimages` takes them out again.
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
@@ -210,3 +214,4 @@ The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroun
 The fortress's 270 spot from the W stands farther E than today's: the city wall of 270 runs through today's.
 `stones-1` stood 4 m farther W for the before pictures of 23 Dec 2026: f278's camera was placed anew once the satellite picture showed the blocks themselves.
 `bath-2-inside-day` stood at (-276.2, 237.2), y 0.6, yaw 330, pitch -6 for the before picture of 24 Dec 2026 (an empty field then): that point proved to lie inside a wall once the bath was built.
+`mad-7-base-close-day` was made during islamic-madrasa pass 1, so the before review of that pass has no frame of it. `mad-2-base-day` stood 1.3 m from a base until that pass; the bases have since moved to their measured places and it sees one from 3 m.
