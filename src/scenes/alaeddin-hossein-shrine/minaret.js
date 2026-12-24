@@ -27,6 +27,7 @@ export function build(ctx) {
   for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n - 0.2, (p.getY(i) - 2.74) / LOZ.h);   // a yellow column 21 degrees from the front, the lowest navy lozenges cut in half by the strip of stars (dh-front-night2, dh-west-above)
   B.add(M.shaft, shaft); 
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
+  ring(M.wgNavy, b0 - 0.2, b1 + 0.2, Q.r1 + 0.004, (x, v) => [x, v]);   // the shaft's own body behind the written band: until pass 20 one saw the sky through the joints over and under it
   for (const [y0, y1] of [[b0 - 0.19, b0], [b1, b1 + 0.19]]) ring(M.vine, y0, y1, Q.r1 + 0.02, (x, v) => [x * 13, v]);
   // from below, measured on dh-west-above and dh-front-night2: brick on end, turquoise vine, the written band (minarets.js), vine, a yellow roll, white stars on navy
   for (const [y0, y1] of [[1.55, 1.72], [2.333, 2.51]]) ring(M.budVine, y0, y1, Q.r0 + 0.014, (x, v) => [x * 20, v]); ring(M.mold, 1.45, 1.55, Q.r0 + 0.016, (x, v) => [v, x * 2 * Math.PI * Q.r0]); ring(M.starStrip, 2.575, 2.74, Q.r0 + 0.012, (x, v) => [x * 52, v]);

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 20, third step: the seminary's doorway in its true place, the minarets' bands without gaps, real shoes on the shelves
+- **Reviewed by:** the open task of pass 19 (a door 4.8 m wrong); the scores after pass 19 (texts: "bands stand off the shaft with open gaps"; side porticos: "the shoes are lumps"; great iwan: "back arch is round-shouldered"); the session's own look beside os2282, bl09, ls27, day and night.
+- **Seminary** (`seminary.js`, `rooms-plan.js`): the doorway stands 4.8 m farther south, bays in the order of os2282; passage, corridor, library and museum moved with it. The library is 8.7 m long now (was 12.7), one long and one double case the shorter for it; the museum is the same room 3.95 m farther south. Its brick less yellow, by numbers beside os2282.
+- **Minarets:** the shaft had no body behind the written band: through its joints one saw the sky. Closed.
+- **Great iwan:** the back wall's arch more pointed. **Porticos:** pairs of real shoes on the shelves, paler dado.
+- **For the scores' keeper:** the old spot of `museum` looks at the passage now (the room is elsewhere); it was not changed. The same view of the same room stands at the end of `score-spots.json` as `museum-from-pass-20`.
+- **Checks:** hidden lists anew (rooms 0 px but 51 in the east portico; outside up to 549 px at the one eye by the west strip, as before), 83 jumps, every room reached on foot, the corridor too.
+
 ## 2026-12-24: pass 20, second step: the dome's bricks counted one by one, the long walls' pinwheel arches, a broken name mended, the roof's coolers, sawn stone
 - **Reviewed by:** the scores after pass 19 (points 8, 9; dome: "stepped edges smoothed, too much white"; front: "one violet cartouche holds only scraps", "lower arches too round"; clock tower: "veined slabs"; square: "lacks pink worn stone"; roofs: "lacks most of the coolers"); the session's own look beside c2018 at 6000 px, dh-tower-day at 5472 px, irantarh-2, c2015-minaret, v-jKi5c-12 and -282, day and night.
 - **Dome** (`dome-sheet.js`): on c2018 a single brick is 18 pixels long, so the net was counted head by head: clusters of 1, 3, 5, 3, 1 heads, seven heads from column to column, sixteen courses a row; 672 heads round (were 1152 too small ones), courses of 5.4 cm. Its steps are plain to see now and the white no longer rules; the band under it with its long stepped lozenges anew. By night the turquoise turns brown under the amber lamps as on the photo.

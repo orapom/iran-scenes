@@ -43,6 +43,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
 | two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `pier-things.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
 | halls' long outer walls | `long-wall.js`, `long-wall-sheets.js` | irantarh-2 |
+| pale stone facing | `facing-sheet.js` | bl14, c2017-4, dh-tower-day |
 | seminary's long front, lantern on its roof | `seminary-wall.js`, `seminary-front.js`, `seminary-lantern.js` | os2282 |
 | side faces' lower bays today | `bay-panels.js` | bl18, west-face-commons-2026 |
 | halls' short south faces | `hall-wing.js`, `wing-chains.js` (pilasters, square Kufic), `wing-sheets.js` | c2017-4 (east), os2282 and os2095 (west) |
@@ -101,9 +102,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 
 ## Known gaps
 
-- **The seminary's doorway** to the court stands 4.8 m too far north, with the passage behind it (NOTES.md, "The seminary's long front"); how far behind the wall the roof's lantern stands is not certain within 3 m.
+- **The seminary's lantern:** how far behind the wall it stands on the roof is not certain within 3 m; behind the doorway (its place after os2282) the passage, the library and the museum are placed by deduction.
 - **The halls of piers:** the eastern one is built after some thirty pictures; the western one is its twin, seen only through two arches; the corners of the rooms between them, and the bowl over their great lamp, are ours. Banners and pictures of single days are left out.
-- **Seminary's wall to the court:** the photo of September 2026 has two blind bays between the glazed doors and the doorway and four beyond; here three and two, for the museum (its place a guess) is in the way.
 - **Assumed, on no picture (grade D, marked so on the map):** all that stands in the north hall (columns, beams, carpets, lamps) and in the clock tower (stair, works); no photo is known. The Fatimiyya tent's cloth and flags and the steel and taps of the two water coolers are ours; names, sizes and places are told by one who knows the place. Which shop stands where on the far side of Astaneh street is ours too, and the shelves behind the east shoe store. Taps and shoe racks outside: on no picture, not built.
 - **Writing:** the words are the originals', read and checked; **the hand is not yet the original's**: a font's letters at the original's places, too small, stiff and far apart. They are to be drawn anew after the photos (NOTES.md, "Best photos of the texts"). What no photo lets one read is a plain band.
 - **Outside only, faces guessed (D):** the white house and the stalls of the east court, the long blue-roofed building, the old domed building across the street, every house of the quarter; the city beyond 226 m follows the drone frames in kind and density, not house by house.

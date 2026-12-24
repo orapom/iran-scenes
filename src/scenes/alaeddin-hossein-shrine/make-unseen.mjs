@@ -14,7 +14,7 @@ const CELLS = [
   ['tomb', -3.8, 3.8, [1.6], -3.8, 5.4, 0.8], ['tomb-north', -9, 9, [1.6], -8.8, -3.8, 0.7], ['portico-west', -12.9, -9.4, [1.6], -8.8, 7.6, 0.8], ['portico-east', 9.4, 12.9, [1.6], -8.8, 7.6, 0.8],
   ['pier-hall-west', -24.3, -9.4, [1.6], -32.6, -9.2, 1.3], ['pier-hall-east', 9.4, 24.3, [1.6], -32.6, -9.2, 1.3], ['nave', -9.4, 9.4, [1.6], -33.2, -8.8, 1.1],
   ['hall-west', -24.2, -8, [1.6], -56.7, -33.6, 1.3], ['hall-middle', -8, 8, [1.6], -56.7, -33.6, 1.3], ['hall-east', 8, 24.2, [1.6], -56.7, -33.6, 1.3], ['north-hall', -24.8, 24.2, [1.6], -82, -57.6, 3],
-  ['mosque', 11, 28.5, [2.45], 22.3, 35.8, 1.8], ['seminary', -54.5, -40, [2.1], -14, 19, 2], ['library', -39.1, -34.5, [3.5], -3.9, 8.6, 0.8], ['museum', -39.1, -34.5, [3.5], -9.2, -4.4, 0.7],
+  ['mosque', 11, 28.5, [2.45], 22.3, 35.8, 1.8], ['seminary', -54.5, -40, [2.1], -14, 19, 2], ['library', -39.1, -34.5, [3.5], 0.05, 8.6, 0.8], ['museum', -39.1, -34.5, [3.5], -5.25, -0.45, 0.7],
 ];
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 1 });
 p.on('pageerror', (e) => console.error(String(e))); await p.goto(process.argv[2] + '?debug=1&theme=day&allseen=1'); await p.waitForFunction(() => window.__view, null, { timeout: 400000 }); await p.waitForTimeout(3000); await p.evaluate(() => { for (let i = 0; i < 200; i++) window.__view.frame(); window.__view.sleep(true, true); });
