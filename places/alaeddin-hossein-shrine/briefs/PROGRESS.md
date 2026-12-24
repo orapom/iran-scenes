@@ -425,3 +425,5 @@ P13 complete
 08:54 P14 second step ready: checks clean (culling 0 px, 78 jumps, flood). 33 pier names drawn by two workers, left set read blind; they come with the third step
 08:55 P14 PUBLISHED cc239fea second step
 09:00 P14 names: 28 more on the piers (31 of 42). East band: 96 of 166 words named, going on. Great hall's glass darker by day beside int2015-2
+09:01 P14 PUBLISHED 6147ba81 third step. Running: worker on the east band (insan), worker on the hall's south wall verses (57:21, 29, 22 ...)
+09:19 P14 east band: 163 words named, closing words and left end in work. Hall's south bays built (hall-bays.js), checks clean; finer strips on the front, eight more names drawn after os2125

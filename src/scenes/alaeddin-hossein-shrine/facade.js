@@ -13,12 +13,14 @@ export function hline(bag, M, x0, x1, y0, y1, d = D) { const g = box(x0, x1, y0,
 
 // a wooden rail: posts, two rails, a lattice of crossing laths (photo c2017-1)
 export function rail(bag, M, x, w, y0, y1, z) {
-  const a = x - w / 2, b = x + w / 2, h = y1 - y0, P = (x0, x1, ya, yb, t = 0.03) => bag.add(M.wood, box(x0, x1, ya, yb, z - t, z + t));
-  P(a, b, y1 - 0.08, y1, 0.045); P(a, b, y0, y0 + 0.07); P(a, b, y0 + 0.17, y0 + 0.21); P(a, b, y1 - 0.2, y1 - 0.16); for (const q of [a + 0.035, x, b - 0.035]) P(q - 0.035, q + 0.035, y0, y1, 0.04);
+  const a = x - w / 2, b = x + w / 2, h = y1 - y0, P = (x0, x1, ya, yb, t = 0.03) => bag.add(M.railWood, box(x0, x1, ya, yb, z - t, z + t));
+  P(a, b, y1 - 0.08, y1, 0.045); P(a, b, y0, y0 + 0.08, 0.04); for (const q of [a + 0.04, x, b - 0.04]) P(q - 0.045, q + 0.045, y0, y1, 0.045); for (const q of [a + 0.13, x - 0.1, x + 0.1, b - 0.13]) P(q - 0.012, q + 0.012, y0, y1, 0.015);
+  // under each half a board with a scalloped lower edge (dh-front-low)
+  for (const [s, e] of [[a + 0.05, x - 0.12], [x + 0.12, b - 0.05]]) { const n = 20, T = Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [s + (e - s) * t, y0 - 0.035 - 0.055 * Math.pow(Math.abs(Math.sin(t * Math.PI * 3)), 0.7) * Math.min(1, Math.min(t, 1 - t) * 8)]; }); bag.add(M.railWood, face([[s, y0], ...T, [e, y0]]).translate(0, 0, z + 0.03)); }
   // each half: four laths crossing at 45 degrees round a small square in the middle, short ones from the frame to the crossings (mh-04)
   const L = [], lath = (x0, ya, x1, yb, t = 0.014) => { const l = Math.hypot(x1 - x0, yb - ya) || 1, nx = -(yb - ya) / l * t, ny = (x1 - x0) / l * t, uv = [[0, 0], [0, 1], [1, 1], [1, 0]]; for (const s of [-1, 1]) L.push([[x0 - nx, ya - ny, z + s * 0.012], [x0 + nx, ya + ny, z + s * 0.012], [x1 + nx, yb + ny, z + s * 0.012], [x1 - nx, yb - ny, z + s * 0.012], [0, 0, s], uv]); };
-  for (const [s, e] of [[a + 0.07, x - 0.035], [x + 0.035, b - 0.07]]) { const c0 = y0 + 0.21, c1 = y1 - 0.2, m = (s + e) / 2, my = (c0 + c1) / 2, k = c1 - c0, d = k * 0.3, r = k / 2, W2 = (e - s) / 2; for (const u of [-1, 1]) { for (const v of [-1, 1]) { lath(m + u * d - r * v, c0, m + u * d + r * v, c1); } lath(m, my + u * d, m, my + u * r); lath(m + u * d, my, m + u * (d + r * 0.5), my); lath(m + u * (d + r), my, m + u * W2, my); lath(m + u * (d + r), c0, m + u * (d + r), c1); lath(m + u * (d + r * 0.5), my - 0.001, m + u * (d + r), c1 - r * 0.5); lath(m + u * (d + r * 0.5), my + 0.001, m + u * (d + r), c0 + r * 0.5); } }
-  bag.add(M.wood, quads(L)); void h;
+  for (const [s, e] of [[a + 0.14, x - 0.11], [x + 0.11, b - 0.14]]) { const c0 = y0 + 0.08, c1 = y1 - 0.08, m = (s + e) / 2, my = (c0 + c1) / 2, k = c1 - c0, d = k * 0.3, r = k / 2, W2 = (e - s) / 2; for (const u of [-1, 1]) { for (const v of [-1, 1]) { lath(m + u * d - r * v, c0, m + u * d + r * v, c1); } lath(m, my + u * d, m, my + u * r); lath(m + u * d, my, m + u * (d + r * 0.5), my); lath(m + u * (d + r), my, m + u * W2, my); lath(m + u * (d + r), c0, m + u * (d + r), c1); lath(m + u * (d + r * 0.5), my - 0.001, m + u * (d + r), c1 - r * 0.5); lath(m + u * (d + r * 0.5), my + 0.001, m + u * (d + r), c0 + r * 0.5); } }
+  bag.add(M.railWood, quads(L)); void h;
 }
 // an upper gallery bay: recess, tiled sides and vault, a wooden door in its back wall, globe lamp, rail
 export function gallery(bag, M, o, inside, T) {

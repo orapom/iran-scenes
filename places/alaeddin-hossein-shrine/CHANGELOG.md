@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 14, fourth step: the great hall's south side, bay by bay
+- **Reviewed by:** the scores after pass 13 (point 6); the session's own look beside dh-hall-bays, dh-hall-bays-wide, dh-hall-corner, day and night.
+- **Ten bays anew** (`hall-bays.js`): deep pointed recesses of cream brick, their sides and soffits lined with one long tile panel, spandrels with navy roundels, lozenges of glazed headers, wooden doors under coloured fans, slim gilt lattice windows, ledges that stand out between the piers.
+  Before: a flat wall of brown brick with two endless strips of scrolls.
+- **Piers:** blue threads in long hexagons with gold stars on small cut glass, pale carved marble feet, as on the photos. **End walls:** gold knots and blue threads can be seen from across the hall.
+- **Front, after a sharp daylight picture (dh-front-low):** seven more names after the original (35 of 42 now, and two on the long panels); finer scrolls in the pier strips, closer small flowers in the corners over the arches and in the long panels, their true colours; dull violet-brown rails with a full-height lattice and scalloped boards.
+- **Left:** the roundels' words, the pier with the names of God, the sixth to tenth bays' verses (no near picture).
+
 ## 2026-12-24: pass 14, third step: 28 more names on the piers after the original
 - **Reviewed by:** two blind readers (`reviews/2026-12-24-pass14-read-back.md`); the session's own look, day and night.
 - **Front, six pier strips:** 31 of the 42 names stand now in the original's own strokes (3 before, and 9 drawn less well on other sheets, drawn anew); two of them, «يا سامع الدعاء» and «يا اسرع الحاسبين», were plain ornament until now. Letters packed: 36 KB for all, instead of 68 KB for twelve.

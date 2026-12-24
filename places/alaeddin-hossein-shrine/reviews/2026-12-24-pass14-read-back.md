@@ -41,3 +41,5 @@ Two workers drew 33 names; two other fresh ones read them, told nothing (sure in
 | الحجة القائم المهدي | the same | 90 | no: an upright fewer than its words need |
 
 Still weak, by the readers: eyes of ع and م often filled, ئم of «دائم» a lump, teeth of «حسن» uneven, the dot of the ya of «العيوب» single.
+
+Second round, from a far sharper picture (dh-front-low): خير الرازقين 95, ناصر من استنصره 92, اكرم الاكرمين 80, الحسن بن علي علي بن محمد 90, جعفر بن محمد 97, فتاح 92: read right, shown. واسع المغفرة 90: read right, but an upright is missing for its words: not shown. شريف الجزاء: again not read: not shown.

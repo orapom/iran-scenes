@@ -109,10 +109,11 @@ export function nameSheet(k = 1) {
 const NOBAND = '#8fc0bf';
 const KEEP = new WeakMap();
 function mats(ctx) {
-  let m = KEEP.get(ctx); if (m) return m; const C = shared(ctx), k = C.phone ? 0.5 : 1, hall = (map, uvm, o = {}) => crisp(ctx, 'hall', { map, uvm, cell: 'loz', piece: 0.05, tilt: 0.16, calm: 0.5, gain: 2.05, tint: '#eff0f3', ...o });
-  m = { end: hall(endSheet(k), [BAY, H]), niche: hall(nicheSheet(k), [OUT.w, OUT.apex - DADO], { gain: 1.6 }), name: hall(nameSheet(k), NAME), quilt: new MeshBasicMaterial({ map: quiltSheet(), color: '#c9c6c8' }), rod: new MeshBasicMaterial({ color: '#2c2b2d' }), drape: new MeshBasicMaterial({ color: '#141315' }), fold: new MeshBasicMaterial({ color: '#262427' }), gold: goldMirror(ctx, NOBAND), dado: roomLight(ctx, { box: [-25, 25, 0, 13, -34, -8.6], amb: 0.5, win: [[20, 2.4, -32, 1.1], [-20, 2.4, -32, 1.1]], lamp: [[21.5, 5, -26, 0.9], [21.5, 5, -17.5, 0.9], [-21.5, 5, -26, 0.9], [-21.5, 5, -17.5, 0.9]] }).mat(dadoSheet(k)) }; m.quilt.map.repeat.set(1 / 0.165, 1 / 0.165);
+  let m = KEEP.get(ctx); if (m) return m; const C = shared(ctx), k = C.phone ? 0.5 : 1, hall = (map, uvm, o = {}) => crisp(ctx, 'hall', { map, uvm, cell: 'loz', piece: 0.05, tilt: 0.16, calm: 0.5, gain: 2.05, inlay: 1, tint: '#eff0f3', ...o });
+  m = { end: hall(endSheet(k), [BAY, H]), niche: hall(nicheSheet(k), [OUT.w, OUT.apex - DADO], { gain: 1.6 }), name: hall(nameSheet(k), NAME), quilt: new MeshBasicMaterial({ map: quiltSheet(), color: '#c9c6c8' }), rod: new MeshBasicMaterial({ color: '#2c2b2d' }), drape: new MeshBasicMaterial({ color: '#141315' }), fold: new MeshBasicMaterial({ color: '#262427' }), gold: goldMirror(ctx, NOBAND), dado: roomLight(ctx, { box: [-25, 25, 0, 13, -34, -8.6], amb: 0.6, win: [[20, 2.4, -32, 1.1], [-20, 2.4, -32, 1.1]], lamp: [[21.5, 5, -26, 0.9], [21.5, 5, -17.5, 0.9], [-21.5, 5, -26, 0.9], [-21.5, 5, -17.5, 0.9]] }).mat(dadoSheet(k)) }; m.quilt.map.repeat.set(1 / 0.165, 1 / 0.165);
   m.end.name = 'hall-end'; m.niche.name = 'hall-end-niche'; m.name.name = 'hall-end-name'; KEEP.set(ctx, m); return m;
 }
+export const paleDado = (ctx) => mats(ctx).dado;      // the hall's carved pale marble, one slab u 0..1, floor to 1.9 m v 0..1
 const plain2 = (x0, x1, z) => { const g = box(x0, x1, 0, DADO, z, 0.049), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, 0.5, 0.955); return g; };
 const atX = (S, m, g, x) => S.add(m, g.clone().translate(x, 0, 0));
 export function endWall(ctx, o = {}) {

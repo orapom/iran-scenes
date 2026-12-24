@@ -56,6 +56,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | star work, iron gates | `zellige.js`, `gate-leaf.js` | twelve-pointed girih by polygons in contact; rods as crossed strips (bl14, bl09) |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, boarded room; the sign box after mh-16 |
 | great hall's end walls: band, name, arches, knots, carved dado | `hall-ends.js`, `letters/ala.draw`, `letters/hall-ala.js` | dh-hall-end, dh-hall-end-whole |
+| great hall's south bays: recesses, tile linings, ledges with verses; piers' strapwork | `hall-bays.js`, `hall-south-wall.js` | dh-hall-bays, dh-hall-bays-wide |
 | strip under the tower's clock | `letters/tower-strip.js`, `clock-tower.js` | dh-tower-strip, dh-tower-strip-left, dh-tower-day |
 | framed permission to enter; star tile of the porch's back wall | `written.js`, `letters/frames/`; `porch-stars.js` | dh-permission-frame |
 | upper galleries' tiles | `gallery-tiles.js` | mh-04, c2018 |
