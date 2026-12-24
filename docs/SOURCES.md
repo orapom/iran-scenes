@@ -47,6 +47,8 @@ Official and open sources found by the audit of 23 to 24 Dec 2026 (per scene: "O
   13 Sayyida Zaynab (11), 15 Qom (10), 16 Jerusalem (2), 17 other shrines (17), 18 old pictures (2).
 - whc.unesco.org/en/list/<n>/documents/ answered a plain generic agent on 23 and 24 Dec, one request at a time: every file with its number. Newer files have a separate "Maps" document with plans and sections.
 - whc.unesco.org/en/tentativelists/: short descriptions of places not yet listed (Naqsh-e Rostam, Taq-e Bostan, Tous, Damavand, Sabalan, Zand Shiraz, Imam Reza complex, Persian Mosque).
+- library.richt.ir/site/biblio/advanced: the library of the heritage research institute, searched without a login; some records show measured plans of the 1350s and 1360s SH as small pictures (one opened for Bishapur, F644, 543 x 765 px; how many others open is not known). (24 Dec 2026)
+- portals.nlai.ir/forms/?page_id=373: the National Library's scan form, up to 20 % of a book for a fee. Only the owner can fill it in, and its undertaking says the files are not to be passed on: such files never go into a repo, also not a private one, unless the owner decides so. (24 Dec 2026)
 - journal.richt.ir: the heritage institute's journals (athar, kcr, mbp), open PDFs, browsable issue by issue.
 - Heritage bases whose names have lapsed live on in the web archive: choghazanbil.ir, nasiralmulk.ir, bisotun.ir, lutdesert.ir, salfbase.com, wnhb.mcth.ir (127 PDFs, the Lut library), soltaniyeh.mcth.ir.
 - archive.org, open scans: Athar-e Iran 1936-1949, Mir'at al-Haramayn 1925, Iranische Felsreliefs 1910, Tchoga Zanbil III.
