@@ -497,3 +497,6 @@ HAND: findings in ../dig/hand/FINDINGS.md
 14:56 P17 where to go on: (1) O2lC8i2GUPM: the lit green writing in the amber bay (9:40; frames 043 to 047), the south side's bands, tomb chamber's panels (014), vault with a sun of rays (013, 014), ledge; (2) ../dig/eitaa/FINDINGS.md when it is done: zarih's northern band ends with 76:16's first word, four names on the grave box; (3) Hosseini street and the square's masts from ph3Rg53oun0, seconds 395 to 480; (4) band and muqarnas of the long walls; (5) library, museum
 14:56 P17 cleaned: server on 8233 stopped, dist-alaeddin and this pass's pictures deleted; kept in .work: p17.sh
 P17 complete
+15:11 P18 begun: scores after pass 17 read; plan: (1) halls of piers: relief ceilings, mirrors; long walls: niches' muqarnas, brick, tile, band; (2) great hall: vaults, the texts read on the owner's film; (3) galleries, then streets
+15:20 P18 long walls anew (long-wall-sheets.js, hoods, wide recesses, grilles, band's field) and the piers halls' ceilings in painted plaster (pier-ceiling.js), lace beams, paler onyx: looked at by day and night beside irantarh-2 and dh-hall-two; checks running
+15:20 P18 two workers draw five more plates of the great hall (briefs/2026-12-24-p18-drawing-plates.md)

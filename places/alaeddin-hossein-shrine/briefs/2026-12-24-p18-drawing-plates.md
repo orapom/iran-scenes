@@ -1,0 +1,18 @@
+# Five more plates of the great hall after the original (pass 18; for workers who draw writing and nothing else)
+
+`2026-12-24-p14-drawing-bands.md` and the two lessons in `2026-12-24-p15-drawing-bands.md` beside this file hold (read both first, with the files they name), with these changes:
+- Work folder `.work/p18/<id>/`, pictures for blind readers in `.work/p18/<id>/read/`. Read `../dig/hand/FINDINGS.md` section 13. The photos are the crops in `../dig/hand/stills/` (about a second of film laid on one another and sharpened: take shapes and places from them,
+  not stroke weights) and the film itself, `../dig/hand/yt-O2lC8i2GUPM.webm` (1920 x 1080; the second is in the crop's name: take neighbouring seconds where glare or a fan covers a word; `../dig/hand/tools/stack.py`).
+- Models: `letters/south-draw.py`, `hadid22-notes.txt`, `hadid21-notes.txt`, `hadid22.draw`, `hadid21.js`: same hall, same hand, same size (field 2.79 x 0.4224 m for the lower bands). The scene's side is `VERSES` in `hall-bays.js`: do not edit that file.
+- Letters the picture leaves in doubt take their form from the same letter elsewhere in these bands; say which. Nothing is added that the picture contradicts.
+
+**Worker A (lower bands, white on violet navy, two storeys)**
+1. `tawba129`: 9:129, first bay right of the amber niche: `crop-hall-bay1-right-309.37.png`, lower plate. «قال الله تعالى فإن تولوا فقل حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم صدق الله العلي العظيم» (the end behind the pier: look at other seconds, 305 to 315, before completing it by its sisters).
+2. `hadid28`: 57:28, fourth bay left: `crop-hall-bay4-left-272.80.png`, lower plate. The verse is long: first establish which words the field holds.
+
+**Worker B (upper plates on the ledge: one line and a half of white thuluth, under it one line of small white nastaliq in Persian, field with a pointed lobed end at each side)**
+1. `nur55`: 24:55 to «من قبلهم», «صدق الله العلي العظيم»: `crop-hall-upper-plate-bay1-320.png` (still 321.27 for what the lamp covers), first bay left. 2. `zumar9`: 39:9, fourth bay left, `crop-hall-bay4-left-272.80.png`, upper plate. 3. `muhammad33`: 47:33, first bay right, upper plate of `crop-hall-bay1-right-309.37.png`.
+The Persian line is a second piece in the same file (`<id>-fa`), drawn only as far as it is read without doubt from end to end; else left out and said so. Measure the lettered field in metres against the lower band beside it (0.4224 m high) and give it.
+
+Deliver for each: `letters/<id>-notes.txt`, `<id>.draw`, `<id>.js` and `<id>.far.js`, `node tools/check-texts.mjs alaeddin-hossein-shrine` clean for it, blind pictures. Report after each finished one (at most 15 lines), then go on. One browser at most, long jobs with `nice -n 15`.
+If a plate cannot be carried by its pictures, say so plainly and stop there: a blank field is right, a guess is not.

@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 18, first step: the halls' long walls and the painted plaster ceilings of the halls of piers, both anew
+- **Reviewed by:** the scores after pass 17 (points 2, 3, 6, 7); the session's own look beside irantarh-2, dh-hall-two and dh-pierhall-5, day, night, phone.
+- **Long walls** (`long-wall.js`, `long-wall-sheets.js`), every field redrawn after irantarh-2 enlarged: lozenge brickwork with nine glazed bricks in each heart (rust above, turquoise below), pilaster chains with their turquoise lengths, key pattern and nested squares in the slim panels, rows of red lozenges over the upper windows, nested squares over the lower ones, gold belt with blue stars between the storeys, grey-green rings on the buttresses.
+  The recesses are 4.1 m wide (were 3.6) and shallow, their openings stand in double brick rims with fanlights, panelled leaves and white iron nets; both niches of a buttress have a hood of star mosaic with clusters of small hollows in the corners.
+- **The band under the eave** has its true field now: flowered border, turquoise scrolls at both ends, violet panel with lobed ends. Its words stay out: on the only picture straight on a letter's stroke is 2 pixels wide (enlarged and looked at again, both panels and the short one on the buttress: not legible).
+- **Halls of piers, nave ceilings** (`pier-ceiling.js`): small mirrors laid aslant, on them painted plaster in relief: medallions of shells and acanthus, wreaths of roses round bare glass, violet clusters, a border of peach shells and blue leaves; the middle field with its own drawing and rosy border. Before: three flat flowers in each. Beams of lace cartouches, pale yellow and ice white; a stepped cornice.
+- **Onyx** in great slabs, milky with grey-green clouds and thin rust veins (was yellow brickwork); mirror work cut in slanting panes instead of six-sided ones.
+- **Rooms by the zarih:** vaults of panes a hand wide, warm silver instead of gold. **North hall:** plaster with the float's strokes, light from the windows' sides. **Seminary:** glazed and panelled leaves beside the doors. **Upper gallery:** panes and bars in the end window.
+- **Checks:** hidden lists made anew (rooms 0 px; outside up to 704 px at one eye inside a buttress, as before), 82 jumps, every room reached on foot.
+- **Left:** half of the first ceiling field lies outside the photo and is taken as the mirror image of the other (C).
+
 ## 2026-12-24: pass 17, third step: after a film handed over by the owner: the doors between the halls, sun-shaped fans, gilt ovals; pass closed
 - **Reviewed by:** the session's own look beside the film v-O2lC8i2GUPM (180 to 329 s), frame by frame.
 - **Doors between the great hall and the halls of piers** moved to the second and third bay from the amber one, where the film shows them, amber panes and all; all other doors there dark, shut wood. The northernmost aisle of the halls of piers runs on inward behind the wall of the great panel.

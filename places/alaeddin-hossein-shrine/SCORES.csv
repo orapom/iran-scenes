@@ -336,3 +336,34 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T13:16,f87f1da5,16,after,streets,today,6.5,5.5,65,claude-opus-5-6,refine,code,4,no gateway or shops or signs in view
 2026-12-24T13:16,f87f1da5,16,after,car-park,today,6.5,6,80,claude-opus-5-6,none,,0,surface too new and cars repeat
 2026-12-24T13:16,f87f1da5,16,after,texts,today,6.5,7,80,claude-opus-5-6,light,code,3,flat letters and gaps around minaret band
+2026-12-24T15:10,9fade2a3,17,after,whole,today,6.5,7,92,claude-opus-5-6,none,,0,coarse dome tiling and plastic paving
+2026-12-24T15:10,9fade2a3,17,after,front,today,6.5,7,92,claude-opus-5-6,light,code,2,floral tiles are soft oversized stencils
+2026-12-24T15:10,9fade2a3,17,after,great-iwan,today,6,6.5,88,claude-opus-5-6,light,code,3,crude muqarnas wedges and gate scrolls
+2026-12-24T15:10,9fade2a3,17,after,porch-galleries,today,5.5,5.5,80,claude-opus-5-6,none,,0,oversized flat wallpaper tile patterns
+2026-12-24T15:10,9fade2a3,17,after,minarets,today,6.5,7,93,claude-opus-5-6,none,,0,flat orange lantern without metal reflections
+2026-12-24T15:10,9fade2a3,17,after,dome,today,6.5,7,92,claude-opus-5-6,refine,code,5,thin lozenge outlines and generic octagon tiles
+2026-12-24T15:10,9fade2a3,17,after,east-face,today,6,6.5,88,claude-opus-5-6,none,,0,sparse wing lettering and generic scrollwork
+2026-12-24T15:10,9fade2a3,17,after,west-face,today,5.5,5.5,78,claude-opus-5-6,none,,0,inscriptions replaced by star pattern
+2026-12-24T15:10,9fade2a3,17,after,court,today,6,6.5,85,claude-opus-5-6,light,code,2,missing buildings and trees behind tower
+2026-12-24T15:10,9fade2a3,17,after,square,today,6,6.5,85,claude-opus-5-6,light,code,1,clean patchwork paving and placeholder posters
+2026-12-24T15:10,9fade2a3,17,after,clock-tower,today,6,7,90,claude-opus-5-6,none,,0,blank and meaningless billboard faces
+2026-12-24T15:10,9fade2a3,17,after,tomb-chamber,today,6,6.5,88,claude-opus-5-6,refine,code,8,mirror work reads as random glitter
+2026-12-24T15:10,9fade2a3,17,after,zarih,today,6.5,7,90,claude-opus-5-6,none,,0,repeated scroll medallions and crude cornice
+2026-12-24T15:10,9fade2a3,17,after,south-hall,today,4.5,4.5,65,claude-opus-5-6,refine,code,12,curtain blocks view and gold vault is crude
+2026-12-24T15:10,9fade2a3,17,after,side-porticos,today,6,6,82,claude-opus-5-6,none,,0,sparse repeated floral tile and block shoes
+2026-12-24T15:10,9fade2a3,17,after,mosque-outside,today,6,7,90,claude-opus-5-6,none,,0,dark uniform wood and flat brick
+2026-12-24T15:10,9fade2a3,17,after,mosque-inside,today,5.5,5,75,claude-opus-5-6,none,,0,flat brick grid and shadowless light
+2026-12-24T15:10,9fade2a3,17,after,north-hall,today,5.5,5.5,78,claude-opus-5-6,light,code,3,noisy mirrors and cloned worshippers
+2026-12-24T15:10,9fade2a3,17,after,seminary,today,5.5,6.5,83,claude-opus-5-6,refine,code,6,polygon vine leaves and flat doors
+2026-12-24T15:10,9fade2a3,17,after,library,today,5.5,6,78,claude-opus-5-6,none,,0,too clean with blotchy amber panes
+2026-12-24T15:10,9fade2a3,17,after,museum,today,5.5,6.5,82,claude-opus-5-6,none,,0,untextured objects and opaque glass
+2026-12-24T15:10,9fade2a3,17,after,observatory-roofs,today,5.5,6.5,78,claude-opus-5-6,none,,0,few roof machines and plain dome
+2026-12-24T15:10,9fade2a3,17,after,precinct-air,today,6,6.5,82,claude-opus-5-6,none,,0,repeated box city and no mountains
+2026-12-24T15:10,9fade2a3,17,after,east-court,today,6,6,78,claude-opus-5-6,none,,0,plain block bench and gates
+2026-12-24T15:10,9fade2a3,17,after,streets,today,6.5,5.5,65,claude-opus-5-6,none,,0,columned gateway and shops not shown
+2026-12-24T15:10,9fade2a3,17,after,car-park,today,6.5,6,80,claude-opus-5-6,none,,0,blank surrounding buildings
+2026-12-24T15:10,9fade2a3,17,after,texts,today,6,6.5,80,claude-opus-5-6,none,,0,empty medallions and rough letter edges
+2026-12-24T15:10,9fade2a3,17,after,pier-halls,today,5.5,6,80,claude-opus-5-6,new,code,50,cartoon flower ceiling
+2026-12-24T15:10,9fade2a3,17,after,long-walls,today,5.5,6,78,claude-opus-5-6,rebuild,code,14,frieze text and niche muqarnas missing
+2026-12-24T15:10,9fade2a3,17,after,great-hall,today,6,6.5,85,claude-opus-5-6,none,,0,smeared vault facets and blank frieze
+2026-12-24T15:10,9fade2a3,17,after,north-hall-from-pass-17,today,4.5,4,55,claude-opus-5-6,none,,0,bare untextured walls and ceiling
