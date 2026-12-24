@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 24, second step: 39:9 in the great hall
+- **Reviewed by:** a blind reader, who read the plate whole without a fault; seen by day.
+- **Great hall, south side, fourth bay left:** the upper plate bears 39:9 with «قال الله تعالى» and the closing words.
+- **Left:** 61:8 and 58:11 (drawn, letters to mend or settle), the west face's long band (its left half drawn, seven letters to mend), and what `briefs/HANDOVER.md` lists.
+
 ## 2026-12-25: pass 24, first step: broken and missing words of the sacred texts
 - **Reviewed by:** the scores after pass 23 (points 4 and 10) and the strict list of every piece of writing of the same night (57 right, 74 wrong, 32 open); two blind readers, not told the texts (`reviews/2026-12-25-pass24-read-back.md`).
 - **East minaret, lower band (sura 97):** «الملئكة» and «والروح» are whole words again, and the band no longer ends in empty navy: a photo of March 2026, unrolled as a shaft, shows the upper storey sharp to «صد»; the rest of the closing formula is deduced (NOTES).

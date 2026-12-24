@@ -13,6 +13,7 @@ import { inside } from './inside.js';
 import { khatai } from './khatai.js';
 import FAR from './letters/hall-south.far.js';
 import FAR21 from './letters/hadid21.far.js';
+import FARZ from './letters/zumar9.far.js';
 import FARN from './letters/nur55.far.js';
 import { Bag, arch, box, face, moulding, reveal } from './kit.js';
 import { roomLight } from './room-kit.js';
@@ -109,8 +110,8 @@ export function bay(S, ctx, m, o) {
 // the verses that are drawn after the original, each in its bay: first and second left of the amber bay as one faces it (dh-hall-bays); the other bands stay plain until theirs are read and drawn
 const SOUTH_WORDS = () => import('./letters/hall-south.js');
 export const VERSES = [[4.805, 'hadid22', SOUTH_WORDS, FAR], [9.115, 'hadid29', SOUTH_WORDS, FAR], [13.425, 'hadid21', () => import('./letters/hadid21.js'), FAR21]];   // the three bays left of the amber one. Drawn but not shown: 9:129 for the first right (letters/tawba129.js, 2.539 m broad): the last word of its closing formula lies in a tip no picture shows, and a blind reader could not read it. 57:28 in the fourth left is legible only in part
-// the plates on the ledges: first bay left of the amber one 24:55 with its Persian line under it. Drawn but not shown: 39:9 for the fourth (letters/zumar9.js, field 3.097 x 0.465 m at x 17.735): in its closing formula a veil on the film lies over the name of God, and a blind reader missed its alef. 47:33 in the first bay right is not drawn: one word of the verse is not found on the pictures
-export const PLATES = [[4.805, 'nur55', () => import('./letters/nur55.js'), FARN]];
+// the plates on the ledges: first bay left of the amber one 24:55 with its Persian line under it. fourth bay 39:9, its Persian line not legible: plain strip. Drawn but not shown: 61:8 for the second (letters/saff8.js, x 9.115; one surplus stroke to mend) and 58:11 for the third (mujadila11.js, x 13.425; a waw too many, to be settled). 47:33 in the first bay right is not drawn: one word of the verse is not found on the pictures
+export const PLATES = [[4.805, 'nur55', () => import('./letters/nur55.js'), FARN], [17.735, 'zumar9', () => import('./letters/zumar9.js'), FARZ]];
 export function verses(ctx, G, z) {
   for (const [x, id, from, far] of VERSES) { const m = inscription(ctx, { from, far, id, look: 'painted', material: bayMats(ctx).ink, width: 2.79, height: 0.4224, ink: '#eceef2', ground: '#2a267c', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); }
   // on the ledge: the lettered field, before its corners the plate's own scrolls with the lobed opening cut out
