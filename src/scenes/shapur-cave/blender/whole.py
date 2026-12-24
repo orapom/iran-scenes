@@ -11,37 +11,82 @@ def hand(v, w, d, up, r=.10, curl=.0, thumb=1):
     for i, (o, L) in enumerate(((-.72, 1.55), (-.24, 1.85), (.24, 1.75), (.70, 1.4))):
         b = w + d * r * 2.0 + s * o * r; m = b + d * r * L * .55 - up * r * curl * .5; e = m + d * r * L * .45 * (1 - curl * .6) - up * r * (curl * 1.1 + .15); v.tube([tuple(b) + (r * .25,), tuple(m) + (r * .24,), tuple(e) + (r * .19,)], .012)
     b = w + d * r * .8 + s * thumb * r * .8; v.tube([tuple(b) + (r * .30,), tuple(b + (d * .7 + s * thumb * .6) * r) + (r * .27,), tuple(b + (d * 1.5 + s * thumb * .55 - up * curl * .6) * r) + (r * .20,)], .015)
+crest = lambda p, a=.32: np.where(p - np.floor(p) < a, sstep(0, a, p - np.floor(p)), 1 - sstep(a, 1, p - np.floor(p))) - .5      # a fold: steep on one side, sloping off on the other
 def trousers(v):
-    # each leg a wide tube of cloth, its folds hanging in curved swags and spreading over the shoe
-    for s, cx, cz, yaw in ((-1, -.40, .06, -.35), (1, .37, -.03, .38)):
-        def fn(x, y, z, s=s, cx=cx, cz=cz, yaw=yaw):
-            t = np.clip((2.9 - y) / 2.75, 0, 1); a = .375 - .075 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) + .10 * t ** 3; b = .335 - .05 * np.sin(np.pi * t) + .10 * t ** 3
-            X = x - cx - s * .05 * t; Z = z - cz; an = np.arctan2(X, Z) - yaw; r = np.sqrt(X * X + Z * Z)
-            w = vnoise(np.stack([np.ravel(np.cos(an) * 2), np.ravel(y * 1.3), np.ravel(np.sin(an) * 2 + s * 7)], 1), 3).reshape(x.shape)
-            ph = y * 5.2 + 1.15 * np.cos(an) * (1.2 - t) - 2.6 * t * np.abs(np.sin(an)) + .8 * w; q = ph - np.floor(ph); swag = np.where(q < .3, sstep(0, .3, q), 1 - sstep(.3, 1, q)) - .5
-            v2 = an * 4.2 + .45 * np.sin(y * 5 + 3 * w) + .8 * w; q2 = v2 - np.floor(v2); hang = np.where(q2 < .35, sstep(0, .35, q2), 1 - sstep(.35, 1, q2)) - .5; m = sstep(.75, .95, np.abs(np.sin(an))) * .6 + sstep(.72, .97, t)
-            R = 1 / np.sqrt((np.sin(an) / a) ** 2 + (np.cos(an) / b) ** 2) + .055 * swag * np.clip(1 - m, .15, 1) + .06 * hang * np.clip(m, .1, 1)
-            hem = .13 + .10 * np.clip(np.cos(an), 0, 1) + .03 * hang; return np.maximum((r - R) * .72, np.maximum(hem - y, y - 2.98))
-        v.field(fn, (cx - .62, .05, -.68), (cx + .62, 3.0, .68), .03)
-        # the shoe
-        shoe(v, (cx + s * .06, 0, cz + .02), yaw * 1.0)
-def shoe(v, at, yaw, k=.02, broken=False):
-    """1.1 m long, 0.36 broad, 0.25 high, with a round toe cap and S-shaped laces hanging from the instep"""
+    # each leg a wide tube of cloth. Its folds run slantwise round the leg, as on the great pleated piece of a limb that lies beside the statue and on the
+    # engraving of 1876; over the ground the cloth spreads in upright pleats round the heel and leaves the shoe free (excavator's plate XXXII)
+    for s, cx0, cz0, cx1, cz1, yaw in ((-1, -.385, .03, -.40, .11, -.54), (1, .365, .0, .27, .13, .16)):
+        cx, cz = cx1, cz1
+        def fn(x, y, z, s=s, yaw=yaw, A=(cx0, cz0, cx1, cz1)):
+            t = np.clip((2.95 - y) / 2.95, 0, 1); cx = A[0] + (A[2] - A[0]) * t; cz = A[1] + (A[3] - A[1]) * t; a = np.interp(t, [0, .2, .5, .72, .88, 1], [.372, .365, .318, .290, .315, .40]); b = np.interp(t, [0, .2, .5, .72, .88, 1], [.345, .335, .300, .275, .300, .37])
+            X = x - cx; Z = z - cz; an = np.arctan2(X, Z) - yaw; an = (an + math.pi) % (2 * math.pi) - math.pi; r = np.sqrt(X * X + Z * Z); q = lambda k, l, sd, s=s: vnoise(np.stack([np.ravel(np.cos(an) * k), np.ravel(y * l), np.ravel(np.sin(an) * k + s * 7)], 1), sd).reshape(x.shape)
+            w, w2, w3 = q(1.5, 1.1, 3), q(2.2, 2.3, 5), q(1.2, .9, 8); slant = s * an * 5 / (2 * math.pi)
+            f = crest(y * 3.5 + slant + 1.05 * w + .30 * w2) * (.58 + .62 * w3) + .45 * crest(y * 7.1 + 2 * slant + 1.3 * w2 + .6, .4) * (.4 - .6 * w)
+            up = crest(an * 13 / (2 * math.pi) + .35 * np.sin(y * 4 + 3 * w) + .5 * w2, .4); m = sstep(.70, .97, t)
+            R = 1 / np.sqrt((np.sin(an) / a) ** 2 + (np.cos(an) / b) ** 2) + .066 * f * (1 - .85 * m) * sstep(0, .10, t) + .075 * up * m
+            hem = .005 + .215 * sstep(.45, .95, np.cos(an)) + .02 * up; return np.maximum((r - R) * .70, np.maximum(hem - y, y - 2.98))
+        v.field(fn, (min(cx0, cx1) - .62, -.02, -.66), (max(cx0, cx1) + .62, 3.0, .74), .03); shoe(v, (cx + .01, 0, cz + .11), yaw)
+        c, d = math.cos(yaw), math.sin(yaw)
+        for e in (-1, 1):       # the shoe's ribbons: pleated bands coming down beside the ankle and curling out over the ground
+            P = [(e * .16, .30, .06), (e * .24, .20, .14), (e * .34, .075, .16), (e * .47, .05, .10), (e * .53, .045, -.01), (e * .46, .04, -.08)]; W = [(cx + .01 + px * c + pz * d, py, cz + .11 + pz * c - px * d) for px, py, pz in P]
+            for o, rr in ((-.066, .017), (-.040, .020), (-.013, .021), (.014, .021), (.041, .020), (.067, .017)): v.tube([(p[0] + o * (.55 + .6 * min(i / 3, 1)) * e * c * .9, p[1], p[2] + o * .9, rr) for i, p in enumerate(W)], .012)
+def shoe(v, at, yaw, k=.02):
+    """1.1 m long, 0.36 broad, 0.25 high: a smooth slipper with a full round toe, a faint panel over the instep and the stub of a strap at its outer side"""
     c, s_ = math.cos(yaw), math.sin(yaw); at = np.array(at, float); W = lambda x, y, z: tuple(at + np.array([x * c + z * s_, y, z * c - x * s_])); sd = (c, 0, -s_)
-    v.tube([W(0, .11, -.34) + (.135, .11), W(0, .13, -.05) + (.15, .135), W(0, .125, .22) + (.170, .125), W(0, .115, .45) + (.180, .115), W(0, .10, .62) + (.150, .10), W(0, .09, .69) + (.09, .075)], .03, side=sd, p=2.4)
-    v.tube([W(0, .22, -.10) + (.13, .12), W(0, .27, -.16) + (.14, .14)], .05, side=sd)
-    v.tube([W(.182 * math.cos(q), .105 + .105 * math.sin(q), .47) + (.012,) for q in np.linspace(0, math.pi, 16)], .012)      # the toe cap's edge
-    for e in (-1, 1): v.tube([W(e * .035, .262, .16) + (.014, .012), W(e * .10, .245, .25) + (.026, .012), W(e * .045, .238, .34) + (.028, .012), W(e * .095, .226, .43) + (.026, .012), W(e * .06, .214, .53) + (.016, .010)], .008, side=sd)
-    v.ell(W(0, .265, .15), (.035, .022, .035), .01)
+    v.tube([W(0, .12, -.30) + (.14, .12), W(0, .15, -.05) + (.155, .155), W(0, .135, .22) + (.168, .135), W(0, .120, .45) + (.182, .120), W(0, .105, .62) + (.165, .103), W(0, .09, .72) + (.10, .080)], .03, side=sd, p=2.3)
+    v.tube([W(0, .24, -.10) + (.13, .13), W(0, .30, -.16) + (.14, .14)], .06, side=sd)
+    v.tube([W(e, y, z) + (.005,) for e, y, z in ((-.07, .262, .20), (-.085, .235, .46), (-.045, .215, .575), (.045, .215, .575), (.085, .235, .46), (.07, .262, .20))], .006, 'cut')
+    v.ell(W(.165, .15, .40), (.030, .022, .050), .02)
 def coat(v):
-    # the coat's skirt, whole: falling over the thighs in soft pleats to a waving hem
+    # the coat's skirt, whole: it goes on from the stone that is there, falling over the thighs in soft pleats to a waving hem
     def fn(x, y, z):
-        t = np.clip((3.2 - y) / .8, 0, 1); an = np.arctan2(x, z); r = np.sqrt(x * x + (z - .01) ** 2); w = vnoise(np.stack([np.ravel(np.cos(an) * 2.2), np.ravel(y * 1.2), np.ravel(np.sin(an) * 2.2)], 1), 23).reshape(x.shape)
-        q = an * 3.2 + .28 * np.sin(y * 6 + 3 * w) + .9 * w; q = q - np.floor(q); p = np.where(q < .35, sstep(0, .35, q), 1 - sstep(.35, 1, q)) - .5; a, b = .742 + .080 * t, .405 + .100 * t
-        R = 1 / (np.abs(np.sin(an) / a) ** 2.4 + np.abs(np.cos(an) / b) ** 2.4) ** (1 / 2.4) + .05 * p * t; return np.maximum((r - R) * .8, np.maximum(2.42 + .06 * p + .03 * np.sin(an * 5) - y, y - 3.15))
-    v.field(fn, (-1.0, 2.25, -.75), (1.0, 3.2, .75), .03)
+        t = np.clip((2.98 - y) / .62, 0, 1); an = np.arctan2(x, z); r = np.sqrt(x * x + (z - .01) ** 2); w = vnoise(np.stack([np.ravel(np.cos(an) * 2.2), np.ravel(y * 1.2), np.ravel(np.sin(an) * 2.2)], 1), 23).reshape(x.shape)
+        p = crest(an * 19 / (2 * math.pi) + .28 * np.sin(y * 6 + 3 * w) + .9 * w, .35); a, b = .735 + .065 * t, .385 + .085 * t
+        R = 1 / (np.abs(np.sin(an) / a) ** 2.4 + np.abs(np.cos(an) / b) ** 2.4) ** (1 / 2.4) + .055 * p * (.25 + .75 * t); return np.maximum((r - R) * .8, np.maximum(2.36 + .07 * p + .03 * np.sin(an * 5) - y, y - 2.98))
+    v.field(fn, (-1.0, 2.20, -.75), (1.0, 3.05, .75), .028)
+def restore(v):
+    """the measured stone (measured.py) made whole. Kept as measured: face, eyes, neck, breast, belts, ribbon ends, his left hair, the right forearm.
+    Compared with what survives elsewhere on him: his right hair (his left one, mirrored), the crown's four stepped merlons, beads and hand (plates of 1935-39)"""
+    import head as HD
+    X = [v.lo[i] + v.cell * np.arange(v.n[i]) for i in range(3)]; ix = lambda ax, q: int(np.clip(round((q - v.lo[ax]) / v.cell), 0, v.n[ax] - 1))
+    # his right hair: the left one through the middle plane of the head
+    mid = -.012; j0, j1 = ix(1, 5.27), ix(1, 6.24); i1 = ix(0, -.30); src = v.f[:, j0:j1].copy(); xs = 2 * mid - X[0][:i1]; u = (xs - v.lo[0]) / v.cell; ok = u < v.n[0] - 1.001; i = np.clip(u.astype(int), 0, v.n[0] - 2); t = np.clip(u - i, 0, 1)[:, None, None].astype(np.float32)
+    m = np.where(ok[:, None, None], src[i] * (1 - t) + src[i + 1] * t, v.band); w = sstep(-.32, -.38, X[0][:i1])[:, None, None] * sstep(5.27, 5.33, X[1][j0:j1])[None, :, None] * sstep(6.24, 6.20, X[1][j0:j1])[None, :, None]
+    # (over the shoulder the stone that is there stays: the smaller distance of the two)
+    lowb = sstep(5.40, 5.34, X[1][j0:j1])[None, :, None]; m = np.where(lowb > .5, np.minimum(m, src[:i1]), m); v.f[:i1, j0:j1] = (src[:i1] * (1 - w) + m * w).astype(np.float32)
+    # the crown anew from its lower edge up; the hole for the globe's rod stays open under the globe
+    j = ix(1, 6.33); w = sstep(6.33, 6.38, X[1][j:])[None, :, None].astype(np.float32); v.f[:, j:] = np.maximum(v.f[:, j:], w * 2 * v.band - v.band); HD.crown(v, 'complete')
+    face(v)
+    # beads round the neck, about 7 cm thick
+    for q in np.linspace(-2.25, 2.25, 25):
+        y = 5.20 + .285 * abs(math.sin(min(abs(q), 1.5708))) ** 1.7; r = np.linspace(.85, .08, 300); P = np.stack([r * math.sin(q), 0 * r + y, .02 + r * math.cos(q)], 1)
+        f = v.f[tuple(np.clip(np.rint((P - v.lo) / v.cell).astype(int), 0, v.n - 1).T)]; k = np.nonzero(f < 0)[0]; k = [e for e in k if r[e] < .62]
+        if len(k): p = P[k[0]]; v.ell((p[0] + .012 * math.sin(q), y, p[2] + .012 * math.cos(q)), (.038, .038, .036), .006)
+    # the broken ends of both arms go before the whole arms come
+    a, b = ix(1, 4.02), ix(1, 4.74); s = np.abs(X[0] + .01) > .80; h = sstep(4.74, 4.66, X[1][a:b])[None, :, None] * s[:, None, None] * 2 * v.band - v.band; v.f[:, a:b] = np.maximum(v.f[:, a:b], h.astype(np.float32))
+    # everything of 1958 goes: concrete and irons; the coat and the legs come whole
+    j = ix(1, 2.62); v.f[:, :j] = v.band; build(v)
+def face(v):
+    """nose, moustache's left half and mouth, beard: their places measured from what is left of them, their form after the plates and the king's reliefs"""
+    import head as HD
+    on = HD.on
+    v.tube([(-.006, 6.07, .478, .028, .034), (-.006, 5.98, .528, .033, .046), (-.006, 5.895, .568, .042, .048), (-.006, 5.855, .560, .037, .036)], .025)
+    for e in (-1, 1): v.ell((-.006 + e * .046, 5.866, .500), (.034, .033, .048), .022); v.ell((-.006 + e * .026, 5.828, .540), (.013, .009, .022), .008, 'cut')
+    # lids round the big eyes, brows and the rims of the eyeballs: on the measured face, along the lines still to be seen on it (st-2016, plate XXIX)
+    zs = np.linspace(.62, .15, 190)
+    def on_face(x, y, o=0.):
+        P = np.stack([0 * zs + x, 0 * zs + y, zs], 1); f = v.f[tuple(np.clip(np.rint((P - v.lo) / v.cell).astype(int), 0, v.n - 1).T)]; k = np.nonzero(f < 0)[0]; return (x, y, float(zs[k[0]] if len(k) else .3) + o)
+    for e in (-1, 1):
+        m = -.006; v.ell(on_face(m + e * .150, 6.026, -.040), (.088, .052, .056), .012)
+    # the beard, one full rounded mass with a clear lower edge, and the end drawn through a ring, of which the scar runs down the neck
+    v.tube([(-.004, 5.80, .23, .294, .160), (-.004, 5.70, .235, .286, .185), (-.004, 5.61, .245, .245, .185), (-.004, 5.545, .26, .170, .150)], .025, p=2.3)
+    v.tube([(-.004, 5.56, .345, .090, .070), (-.004, 5.50, .345, .058, .055), (-.004, 5.465, .335, .040, .040)], .02); v.tube([(-.004 + .042 * math.cos(q), 5.462, .335 + .043 * math.sin(q), .013) for q in np.linspace(0, 6.283, 18)], .003); v.tube([(-.004, 5.445, .333, .038, .038), (-.004, 5.39, .325, .054, .046), (-.004, 5.33, .310, .036, .032), (-.004, 5.30, .300, .014, .012)], .01)
+    # mouth and the two halves of the moustache, thin and twisted, curling up at the ends
+    v.tube([(-.095, 5.712, .455, .008, .03), (-.004, 5.706, .470, .011, .04), (.087, 5.712, .455, .008, .03)], .004, 'cut', side=(0, 1, 0)); v.tube([(-.055, 5.682, .448, .015), (-.004, 5.676, .458, .020), (.047, 5.682, .448, .015)], .014)
+    for e in (-1, 1): v.tube([(-.004 + e * .012, 5.765, .482, .017, .02), (-.004 + e * .065, 5.746, .472, .019, .02), (-.004 + e * .125, 5.732, .447, .016, .02), (-.004 + e * .175, 5.738, .417, .012, .015), (-.004 + e * .222, 5.768, .385, .009, .011)], .016, n=40)
 def build(v):
     trousers(v); coat(v)
+    v.tube([(.70, 4.84, -.07, .16, .20), (.72, 4.62, -.08, .10, .16)], .025, side=(1, 0, 0)); v.tube([(-.70, 4.80, -.08, .16, .20), (-.70, 4.58, -.09, .10, .16)], .025, side=(1, 0, 0))      # where sleeve and coat tore under both arms
     # his right arm down to the hand on the hip
     v.tube([(-1.00, 4.86, -.16, .270, .26), (-1.22, 4.55, -.22, .245, .24), (-1.36, 4.22, -.26, .225, .22), (-1.34, 3.98, -.26, .205, .20), (-1.18, 3.90, -.22, .185, .18), (-.93, 3.86, -.13, .165, .165)], .05, side=(0, 0, 1)); hand(v, (-.56, 3.545, .26), (.85, -.25, .45), (-.3, .45, .85), .115, .25, -1)
     # his left arm bent to the hilt

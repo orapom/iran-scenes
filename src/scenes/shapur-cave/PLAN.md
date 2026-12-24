@@ -17,7 +17,7 @@ group's own matrix), so the group can be set, turned by 20 degrees, into Bishapu
 | Mouth and front vault, passage | shell.js (gen/shell.py, dress.py) | mouth x -10.6..27.6, top y 11.5, line z = -5 - 0.16 (x - 9); passage ends z -58 | both |
 | Terraces 1-4, rubble walls, steps 10 / 8 / 7, then 12 | floor.js, terraces.js | y 0, -1.25, -2.65, -4.25; rims z -3.1, -12, -22.2, -44.4 | today |
 | Older sloping floor | floor.js | even slope, y -0.4 to -5.3 at the statue: assumed | complete |
-| Pedestal; cut stump on the vault | pedestal.js, gen/floors.py | 3.06 x 5.4 x 1.3 m round (0, -3.9, -31.3); stump over the crown, y 3.9-4.9 | pedestal free: complete; its worn top in the 4th floor: today; stump: both |
+| Rock bed of the statue; cut stump on the vault | statue-bed.js; pedestal.js | outcrop x -1.6..3, z -35..-27.4 with a sunk floor at y -3.9; stump over the crown, y 3.9-4.9 | both |
 | Statue, feet, fragments, plinths | statue.js, fragments.js | (0, -3.9, -32) | as named |
 | Posts and chain | ring.js | 25 posts read from cave-pan-gh | today |
 | Smoothed west wall; framed panels, crown | gen/dress.py; panels.js | x -13.7; first panel z -26 | smoothing both, panels today |

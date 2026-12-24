@@ -1,19 +1,56 @@
 # The chisel and the damage, on the meshed volumes: folds, belts and ribbons traced in the pixels of the solved photos
 # (V gives the crop each was read from: photo, corner, scale), then the stone's own breaks and wear.
-import numpy as np, math
-from sdfkit import fbm, vnoise, hewn, cells, facets, sstep, CAMS
-import head as HD
-V = {'c': ('hk1', 690, 920, 1.9), 'r': ('2015', 560, 1180, 1.5), 'l': ('pan43', 420, 320, 3.2), 'l2': ('pan43', 290, 480, 2.6), 'rs': ('hk3', 860, 1280, 1.5), 'ls': ('hk1', 1000, 1300, 1.4), 'h': ('hk1', 520, 1240, 1.4), 't': ('hk1', 500, 320, 1.7)}
+import numpy as np, math, json, os
+from sdfkit import fbm, vnoise, hewn, cells, facets, sstep, CAMS, HERE
+from figure import RB
+V = {'sh': ('hk1', 300, 2000, .728), 'e': ('hk7', 760, 180, .7965), 'b': ('trail', 830, 425, 3.8333), 'c': ('hk1', 690, 920, 1.9), 'r': ('2015', 560, 1180, 1.5), 'l': ('pan43', 420, 320, 3.2), 'l2': ('pan43', 290, 480, 2.6), 'rs': ('hk3', 860, 1280, 1.5), 'ls': ('hk1', 1000, 1300, 1.4), 'h': ('hk1', 520, 1240, 1.4), 't': ('hk1', 500, 320, 1.7)}
 def px(v, l): c, x, y, k = V[v]; return c, [(x + a / k, y + b / k) for a, b in l]
 def pen(s):
     def G(v, w, a, *ls, **k):
         for l in ls: c, q = px(v, l); s.stroke(c, q, w * 1e-3, a * 1e-3, **k)
     return G
-RODS = {'h': [[(425, 535), (418, 600), (412, 665)], [(495, 560), (488, 640), (464, 720)]], 'ls': [[(43, 700), (42, 780), (42, 850)], [(135, 710), (132, 780), (126, 840)], [(190, 690), (184, 760), (182, 820)]], 'rs': [[(68, 230), (70, 275)], [(163, 250), (155, 330), (148, 400)], [(262, 265), (245, 320), (238, 360)]]}
+RODS = {'sh': [[(545, 207), (530, 262), (527, 310), (536, 350), (540, 398)]], 'h': [[(425, 535), (418, 600), (412, 665)], [(495, 560), (488, 640), (464, 720)]], 'ls': [[(43, 700), (42, 780), (42, 850)], [(135, 710), (132, 780), (126, 840)], [(190, 690), (184, 760), (182, 820)]], 'rs': [[(68, 230), (70, 275)], [(163, 250), (155, 330), (148, 400)], [(262, 265), (245, 320), (238, 360)]]}
 
 # on the concrete, in st-hk1: the joint down his right leg, and cross lines scratched into it
 SEAMS = [[(812, 1785), (808, 1950), (803, 2150), (801, 2300), (799, 2430)]]
 SCRATCH = [[(722, 1748), (806, 1822)], [(724, 1786), (800, 1862)], [(724, 1826), (796, 1896)], [(806, 1752), (724, 1812)], [(804, 1790), (722, 1856)], [(800, 1836), (728, 1892)], [(722, 1838), (804, 1846)], [(726, 1868), (802, 1858)]]
+def carve(s, era='today'):
+    """on the measured stone (measured.py): what is too thin for it, traced as below; then wear"""
+    if era == 'complete':       # breaks, patches and joints of the ruin are smoothed over before the folds are cut
+        x, y, z = s.P.T; s.relax(np.maximum(.5 * sstep(2.78, 2.92, y) * sstep(3.20, 3.05, y) * (z > -.3), np.maximum(.35 * sstep(3.85, 4.0, y) * sstep(5.15, 5.05, y) * (z > 0), .5 * sstep(.55, .66, np.abs(x)) * sstep(4.0, 4.2, y) * sstep(5.0, 4.9, y))), 14)
+    traced(s, era); lines(s, era)
+    if era == 'complete':       # the beard in small curls, as a few of them survive along the jaw
+        x, y, z = s.P.T; e = np.interp(np.abs(x), [0, .10, .17, .22, .26, .30], [5.66, 5.67, 5.70, 5.76, 5.84, 5.96]); j = .010 * np.stack([vnoise(s.P * 11, 31), vnoise(s.P * 11, 32), vnoise(s.P * 11, 33)], 1); s.D += (.62 + .3 * vnoise(s.P * 14, 34)) * curls(s.P + j) * (z > .05) * (np.abs(x) < .315) * (1 - sstep(-.012, .010, y - e)) * sstep(5.47, 5.52, y); s.apply()
+    back(s, era); s.vis.clear(); s.near.clear(); finish(s, era)
+def traced(s, era):
+    """the carver's own lines, followed on the photos (strokes.json: photo, half width in mm, strength, points): grooves beside folds, locks and hems, and crests"""
+    L = json.load(open(os.path.join(HERE, 'strokes.json'))); by = s.share(sorted({q[0] for q in L})); y = s.P[:, 1]
+    full = np.ones(len(s.P)) if era == 'today' else .62 + .38 * sstep(.45, .62, np.abs(s.P[:, 0])); keep = np.ones(len(s.P)) if era == 'today' else sstep(2.95, 3.15, y) * (1 - ((np.abs(s.P[:, 0]) < .34) * (s.P[:, 2] > .15) * sstep(5.42, 5.50, y) * sstep(5.98, 5.90, y)))
+    face = (s.P[:, 2] > .12) * (np.abs(s.P[:, 0]) < .33) * (y > 5.30); keep = keep * (1 - .2 * face) * (1 - .8 * sstep(2.25, 2.1, y))      # (the face is measured finely enough by itself; on the concrete lines are mostly stains)
+    for c, w, a, p in L:
+        q = np.array(p); long_ = np.linalg.norm(np.diff(q, axis=0), axis=1).sum() / s.seen(c)[2]; a *= .30 + .70 * sstep(.05, .17, long_) if era == 'today' else sstep(.07, .19, long_)      # short marks are mostly pits and stains
+        s.stroke(c, p, max(w, 5) * 1e-3 * (1.35 if c == 'hk7' else 1.9), a * (.66e-3 if c == 'hk7' else 1.10e-3), kind='groove' if a < 0 else 'line', taper=.35, by=by[c] * keep * full)
+    s.apply()
+def lines(s, era):
+    G = pen(s)
+    # eyes, from st-hk7: the rims of the lids, the crease over the upper one, the brows' upper edges
+    G('e', 7, 9, [(55, 152), (68, 142), (85, 143), (100, 155), (107, 166)], [(55, 165), (70, 177), (88, 180), (103, 172)], [(146, 165), (155, 150), (170, 140), (190, 137), (207, 143), (218, 158)], [(150, 172), (170, 176), (190, 180), (215, 173)], taper=.3)
+    G('e', 6, -7, [(50, 143), (62, 131), (82, 130), (99, 143)], [(143, 153), (152, 139), (170, 129), (192, 127), (212, 134), (224, 150)], [(60, 159), (78, 168), (98, 164)], [(152, 163), (175, 160), (208, 163)], taper=.3)
+    G('e', 9, 7, [(40, 134), (58, 118), (78, 113), (95, 118), (108, 134)], [(134, 150), (142, 131), (160, 119), (185, 115), (210, 121), (233, 135)], taper=.3)
+    if era == 'today':       # small curls of the beard left along his left jaw
+        x, y, z = s.P.T; s.D += .55 * curls(s.P) * (z > .02) * sstep(.10, .15, x + .03 * vnoise(s.P * 9, 35)) * (x < .325) * (1 - sstep(-.012, .010, y - np.interp(x, [.10, .17, .22, .26, .30], [5.68, 5.72, 5.79, 5.87, 6.00]))) * sstep(5.47, 5.52, y)
+    # thin cuts across the breast, the two edges of the slanting belt, its knot's cords, the ribs of the four ribbon ends
+    G('c', 4, -5, [(340, 110), (480, 330), (600, 740)], [(410, 420), (530, 560), (590, 740)], [(560, 20), (480, 130), (400, 230)], taper=.1)
+    H = lambda l: px('h', l)[1]
+    s.band('hk1', H([(380, 170), (490, 205), (600, 260), (715, 352)]), H([(380, 243), (530, 300), (655, 362), (715, 392)]), .008); s.band('hk1', H([(790, 378), (880, 412), (965, 440)]), H([(790, 446), (850, 476), (965, 512)]), .008)
+    G('h', 20, 8, [(728, 372), (700, 398), (665, 430)], [(742, 375), (757, 400), (768, 440)], taper=.3)
+    for l, w, n in (([(438, 312), (436, 365), (430, 425)], .062, 6), ([(545, 335), (548, 380), (555, 432)], .064, 7), ([(660, 430), (650, 500), (642, 588)], .070, 8), ([(766, 440), (770, 520), (774, 600)], .060, 9)): c, q = px('h', l); s.ladder(c, q, w * 1.06, n, .008, .0048 if era == 'today' else .0075)      # (their ribs are among the traced lines)
+    if era == 'today':
+        G('h', 5, -12, [(555, 703), (700, 712), (830, 705), (890, 690)], [(215, 598), (260, 600), (320, 640), (405, 640)], taper=.1)       # cracks where the pieces were joined
+        for l in SEAMS: s.stroke('hk1', l, .010, -.012, taper=.1)
+        for l in SCRATCH: s.stroke('hk1', l, .007, -.002, taper=.2)
+        for v, ls in RODS.items(): G(v, 9, -11, *ls, taper=.1); G(v, 5, 13, *ls, taper=.1)
+    s.apply()
 def body(s, era='today'):
     x, y, z = s.P.T; stone = 1 - conc(s.P) if era == 'today' else np.ones(len(s.P)); s.relax(.5 * stone, 10); G = pen(s); flank(s, stone, era)
     # ---- his right side: long flame-like folds, steep toward his back
@@ -51,10 +88,9 @@ def body(s, era='today'):
         for l in SEAMS: s.stroke('hk1', l, .010, -.012, taper=.1)
         for l in SCRATCH: s.stroke('hk1', l, .007, -.002, taper=.2)
         for v, ls in RODS.items(): G(v, 9, -11, *ls, taper=.1); G(v, 5, 13, *ls, taper=.1)
-    s.stroke('trail', [(893, 670), (921, 652), (961, 645), (1001, 648), (1021, 670)], .02, .030, kind='step', w2=.16, taper=.2); era == 'today' and s.stroke('trail', [(881, 755), (931, 765), (981, 752), (1021, 740)], .02, .022, kind='fold')
     s.apply(); s.relax(.35 * stone, 1)
     back(s, era)
-    s.vis.clear(); finish(s, era)
+    s.vis.clear(); s.near.clear(); finish(s, era)
 
 def flank(s, stone, era='today'):
     """under the arms the coat hangs in close, long wavy folds"""
@@ -65,32 +101,29 @@ def conc(P):
     """the concrete legs of 1958 and the plaster on them (0..1)"""
     x, y, z = P.T; top = np.where(x < -.05, 2.80 - .26 * np.clip((.16 - z) / .15, 0, 1), np.where(x < .06, 2.70, 2.235)); return 1 - sstep(-.012, .012, y - top)
 def ribbon(P):
-    """across the back's two ribbons: which one (-1, 0, 1) and how far from its middle (0..1)"""
-    x, y, z = P.T; ys = [3.83, 4.05, 4.40, 4.80, 5.20, 5.60, 6.05]; best = np.zeros(len(P)); u = np.full(len(P), 9.0)
-    for s, cx, w in ((1, [.185, .185, .180, .175, .165, .155, .145], [.215, .205, .19, .175, .165, .16, .155]), (-1, [-.25, -.245, -.225, -.215, -.205, -.195, -.185], [.225, .215, .20, .185, .175, .165, .155])):
-        d = np.abs(x - np.interp(y, ys, cx)) / np.interp(y, ys, w); k = (d < 1) & (y > 3.80) & (y < 6.12) & (z < -.30); best[k] = s; u[k] = d[k]
-    return best, u
-def ridges(s):
-    b, u = ribbon(s.P); y = s.P[:, 1]; k = (b != 0) & (s.N[:, 2] < -.1); ph = (y - 3.86) / .098 + .12 * vnoise(s.P * np.array([3, 1.2, 0]), 3) + .06 * b
-    t = ph - np.floor(ph); prof = np.where(t < .3, sstep(0, .22, t), 1 - sstep(.3, 1.0, t) * .9)       # a rung: steep below, sloping above
-    s.D += np.where(k, (.052 * (prof - .55)) * (1 - sstep(.84, .97, u)) + .010 * sstep(.84, .97, u), 0)
+    """the board of the two ribbons on the back: 1 on it (figure.board has their shape)"""
+    x, y, z = P.T; e = {k: np.interp(y, RB['y'], RB[k]) for k in 'lr'}; return ((x < e['l'] + .03) & (x > e['r'] - .03) & (y > 3.90) & (y < 6.1) & (z < -.30)).astype(float)
 def back(s, era):
-    ridges(s); x, y, z = s.P.T; b, u = ribbon(s.P); f = (b == 0) & (s.N[:, 2] < -.05) & (y > 3.85) & (y < 5.1)
-    a = np.abs(x); w = vnoise(s.P * np.array([2, 1.7, 2]), 8); s.D += np.where(f, .016 * np.maximum(np.sin((a * 4.6 + .55 * (y - 3.8) * (a - .3) + .10 * np.sin(y * 7 + 2 * w)) * 9), 0) ** 2.5 * sstep(5.05, 4.5, y) * sstep(.36, .46, a), 0)
-    # the coat's hem across the back of the hips: soft swags
-    f = (s.N[:, 2] < -.2) & (y > 2.3) & (y < 2.95); s.D += np.where(f, .012 * np.sin(x * 14 + 3 * w) * sstep(2.95, 2.6, y), 0)
+    G = pen(s)
+    # ---- the back (night-startrail): the slanting belt running round, folds at the sides and shoulders, the seat's swags and the torn hem
+    G('b', 13, 16, [(238, 1050), (258, 965), (330, 915), (450, 886), (560, 870), (640, 872), (692, 892), (724, 955)], taper=.1)
+    G('b', 18, 22, [(252, 470), (262, 560), (290, 640), (296, 720), (284, 800)], [(300, 420), (296, 520), (322, 610), (318, 700)], [(742, 540), (716, 620), (706, 700), (690, 780)], [(664, 440), (672, 560), (700, 640), (692, 720)], [(640, 330), (690, 420), (700, 500), (722, 560)], [(180, 440), (232, 520), (246, 580)], [(800, 420), (770, 480), (762, 540)], kind='fold', taper=.4)
+    G('b', 22, 20, [(262, 1180), (330, 1155), (420, 1192), (500, 1180)], [(300, 1225), (400, 1215), (480, 1235)], [(560, 1190), (640, 1175), (700, 1110)], [(240, 1170), (228, 1080), (244, 1000)], [(330, 960), (300, 1060), (270, 1140)], [(690, 960), (720, 1040), (740, 1120)], kind='fold', taper=.4)
+    era == 'today' and G('b', 26, 34, [(205, 1240), (300, 1262), (420, 1238), (530, 1262), (620, 1222), (700, 1130), (764, 1150)], kind='step', w2=.10, taper=.2)
+    x, y, z = s.P.T; w = vnoise(s.P * np.array([2, 1.7, 2]), 8)
+    f = (ribbon(s.P) == 0) & (s.N[:, 2] < -.25) & (y > 3.95) & (y < 5.0); a = np.abs(x); s.D += np.where(f, .010 * np.maximum(np.sin((a * 4.6 + .55 * (y - 3.8) * (a - .3) + .10 * np.sin(y * 7 + 2 * w)) * 9), 0) ** 2.5 * sstep(5.0, 4.5, y) * sstep(.36, .46, a), 0)
     s.apply()
-
 def finish(s, era):
     P = s.P; x, y, z = P.T; c = conc(P) if era == 'today' else np.zeros(len(P)); st = 1 - c
     wear = 1.0 if era == 'today' else .25
-    s.D += st * wear * (.010 * fbm(P * 2.6, 3, 40) + .0040 * fbm(P * 11, 3, 41))                # weathering: broad and small unevenness
-    s.D -= st * wear * .010 * sstep(.52, .80, vnoise(P * 9, 43)) * sstep(.1, .5, vnoise(P * 2.3, 44))         # chips
+    s.D += st * wear * (.004 * fbm(P * 2.6, 3, 40) + .0034 * fbm(P * 11, 3, 41))                # weathering: broad and small unevenness
+    s.D -= st * wear * .007 * sstep(.52, .80, vnoise(P * 9, 43)) * sstep(.1, .5, vnoise(P * 2.3, 44))         # chips
     s.D += st * .0012 * fbm(P * 60, 3, 45)
     if era == 'today':
         # the plaster patch over the hand and the torn coat on his left hip
-        h = np.exp(-(((x + .50) / .20) ** 2 + ((y - 3.48) / .12) ** 2) ** 2) * (z > .15); s.D += h * .045 * hewn(P * 9, 50)
-        t = sstep(.62, .74, x) * sstep(2.2, 2.4, y) * sstep(3.72, 3.5, y); s.D += t * (.085 * hewn(P * np.array([6, 3.2, 6]), 51) + .025 * hewn(P * 14, 52))
+        h = np.exp(-(((x + .50) / .20) ** 2 + ((y - 3.48) / .12) ** 2) ** 2) * (z > .15); s.D += h * .016 * hewn(P * 9, 50)
+        t = sstep(.62, .74, x) * sstep(2.2, 2.4, y) * sstep(3.72, 3.5, y); s.D += t * (.030 * hewn(P * np.array([6, 3.2, 6]), 51) + .014 * hewn(P * 14, 52))
+        a = np.maximum(sstep(.93, 1.02, -x) * sstep(4.86, 4.74, y + .30 * (-x - 1.0)), sstep(.80, .86, x) * sstep(4.66, 4.58, y)) * (y > 4.2); s.D += a * (.030 * facets(P * 6.5, 54) + .014 * facets(P * 15, 55) + .008 * fbm(P * 26, 3, 56))      # the arms' broken ends
         # concrete: board marks, pitting, the broken front of his left shin with its iron, the rough cement under the stone
         s.D += c * (.0016 * fbm(P * np.array([60, 6, 60]), 2, 60) + .0014 * fbm(P * 45, 3, 61))
         pl = plaster(P); s.D += c * pl * (.010 * fbm(P * 16, 3, 62) + .006 * facets(P * 22, 63))
@@ -113,7 +146,6 @@ def head(s, era='today'):
     else:
         s.D += beard * curls(P) * 1.3
     s.apply(); s.relax(np.maximum(beard * .25, .4 * (x < -.42) * (z < .2) * (z > -.3)), 2)
-    b, u = ribbon(s.P); ridges(s)
     P = s.P; wear = 1.0 if era == 'today' else .3; hair = (np.abs(P[:, 0]) > .34) * (P[:, 1] < 6.2)
     s.D += wear * (.0045 * fbm(P * 7, 3, 20) + .0032 * fbm(P * 22, 3, 21) - .008 * sstep(.55, .8, vnoise(P * 16, 22)) * sstep(.1, .5, vnoise(P * 3, 23))) * (1 - .3 * front) + .0009 * fbm(P * 90, 2, 24)
     s.apply()

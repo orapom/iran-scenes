@@ -30,10 +30,10 @@ def shoot(cam, crop, path, height=1000, sun=(-25, 48)):
     if cam == 'pano':   # the panorama's part round the crop as a plain picture looking level at the crop's middle (close enough over 15 degrees)
         yaw = -((x0 + w / 2 - 9300) / K['f'] + K['yaw']); pit = (K['pitch'] * 1000 - (y0 + h / 2)) / K['f']; K = dict(W=w, H=h, o=K['o'], yaw=yaw, pitch=pit, roll=0, f=K['f']); x0 = y0 = 0
     o, r, u, f = cam_axes(K); M = np.eye(4); M[:3, 0] = r; M[:3, 1] = u; M[:3, 2] = -f; M[:3, 3] = o; c.matrix_world = Matrix(M.tolist())
-    d.sensor_fit = 'HORIZONTAL'; d.sensor_width = 36; d.lens = K['f'] / w * 36; d.shift_x = (x0 + w / 2 - K['W'] / 2) / w; d.shift_y = -(y0 + h / 2 - K['H'] / 2) / w; d.clip_start = .1; d.clip_end = 100
+    d.sensor_fit = 'HORIZONTAL'; d.sensor_width = 36; d.lens = K['f'] / w * 36; px, py = K.get('pp', (0, 0)); d.shift_x = (x0 + w / 2 - K['W'] / 2 - px) / w; d.shift_y = -(y0 + h / 2 - K['H'] / 2 - py) / w; d.clip_start = .1; d.clip_end = 100
     sc.render.resolution_y = height; sc.render.resolution_x = int(height * w / h); az, el = (math.radians(v) for v in sun)
     L = Vector((math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el))); bpy.data.objects['sun'].rotation_quaternion = L.to_track_quat('Z', 'Y')
     sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = path; bpy.ops.render.render(write_still=True)
-VIEWS = {'front': ('man', (420, 30, 960, 2500)), 'hk1': ('hk1', (480, 280, 900, 2440)), 'right': ('hk3', (560, 240, 800, 2380)), 'left': ('pano', (9060, 2200, 560, 1960)), 'pan43': ('pan43', (290, 60, 330, 836)),
+VIEWS = {'face7': ('hk7', (760, 180, 460, 560)), 'hk6': ('hk6', (200, 300, 1500, 2500)), 'hk7': ('hk7', (300, 60, 1300, 1200)), 'front': ('man', (420, 30, 960, 2500)), 'hk1': ('hk1', (480, 280, 900, 2440)), 'right': ('hk3', (560, 240, 800, 2380)), 'left': ('pano', (9060, 2200, 560, 1960)), 'pan43': ('pan43', (290, 60, 330, 836)),
          'back': ('trail', (840, 420, 240, 620)), 'face': ('2016', (480, 420, 1200, 900)), 'r2015': ('2015', (300, 600, 1100, 1960)), 'hips': ('hk1', (560, 1250, 720, 900)), 'chest': ('hk1', (520, 780, 820, 620)), 'lchest': ('pan43', (300, 280, 300, 270)), 'rface': ('hk3', (720, 260, 580, 580))}
 SUN = {'back': (180, 5), 'left': (15, 10), 'right': (10, 45), 'r2015': (10, 45)}

@@ -21,3 +21,20 @@ Never changed later (new ones may be added under a new name). Each spot is an ad
 | cisterns | at the edge | -9.5,-9.4,-78.5,0.75,-0.28,60 | today, day | none found |
 | climb-and-land | from the stair's head to the valley | 14.8,0.2,6.4,2.75,-0.26,60 | today, day | stairs-up, view-out-plain |
 | climb-and-land | up from the slope | 30,-29,57,0.35,0.42,60 | today, day | mountain-from-below, stairs-up |
+
+## The statue (24 Dec 2026, Bishapur's part "shapur-statue")
+The parts of the review of 23 Dec (`statue`, `statue-head`, `statue-complete`) were shot without the cave; from here on the statue is judged where it stands. Eyes of a visitor at the ring or inside it.
+
+| Part | Spot | cv | Eras, theme | Photos |
+|---|---|---|---|---|
+| statue-near | st-front | 1.4,-2.55,-27.4,0.295,0.403,62 | both, day | st-hk1, st-hk6 |
+| statue-near | st-bust | 0.9,-1.0,-27.8,0.2,0.537,34 | both, day | st-hk7, old-head-front |
+| statue-near | st-right | -2.33,-2.3,-28.8,-0.609,0.533,58 | both, day | st-2015, st-hk3 |
+| statue-near | st-left | 3.3,-2.4,-28.7,0.785,0.475,58 | both, day | st-pan43, st-pan44 |
+| statue-near | st-torso | 0.5,-1.7,-28.7,0.136,0.423,42 | both, day | st-hk6, st-hk1 |
+| statue-near | st-feet | 0.2,-2.55,-28.4,0.088,-0.244,50 | both, day | st-hk1, g1-pl32 |
+| statue-back | st-back | -0.6,-2.5,-37.2,-3.027,0.446,62 | both, day | night-startrail, statue-back |
+| statue-back | st-backl | 3.2,-2.3,-35.6,2.415,0.495,58 | both, day | old-side-left, st-hk4 |
+| statue-near | st-near-night | 1.4,-2.55,-27.4,0.295,0.403,62 | both, night | - |
+
+`statue-in-place`: "before the ring" above, by day and by night, both eras. `whole`: the opening view, day and night, both eras.

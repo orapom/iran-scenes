@@ -31,8 +31,10 @@ Nothing of the sky is seen from here by design: turn round, or walk out to the m
 | four terraces, older floor | `floor.js`, `terraces.js` | `gen/floors.py`; walls and flights in code |
 | dome hall | `hall.js` | travellers' sizes, our form |
 | cisterns, dry tank; flowstone | `cisterns.js`; `flowstone.js` | code |
-| statue; feet and six broken pieces | `statue.js`; `fragments.js` | Blender, see `blender/` |
-| pedestal, cut stump on the vault | `pedestal.js` | code |
+| statue | `statue.js`; stone near by `statue-skin.js`; its light `light.js` (`statueLit`) | shape measured from 14 photos (`blender/survey/`), completed and carved in Blender (`blender/build.py`) |
+| feet and six broken pieces | `fragments.js` | Blender (`blender/fragments.py`) |
+| rock bed with the sunken floor | `statue-bed.js` | code, outlines from plan pictures of solved photos |
+| cut stump on the vault | `pedestal.js` | code |
 | posts and chain | `ring.js` | code |
 | written panels | `panels.js`, `panel-recess.js` (dressed rock), `panel-stone.js`, `crown.js`, `letters/` (drawings and packed text, `gen/panels.py`) | code |
 | outer wall, mast, cabin, floodlights | `mouth.js` | code |
@@ -46,7 +48,7 @@ By day the cave is lit through its mouth and the eye opens as one goes in; past 
 terraces, as it does. By night two yellow-green floodlights stand at the statue's feet (`refs/pano-360.jpg`, `refs/night-startrail.jpg`), stars in the mouth.
 
 ## Eras
-`today`: broken, on concrete legs, among the terraces, posts and panels of 1958. `complete` (about 270): whole, with the lost metal globe, on its pedestal standing free;
+`today`: broken, on concrete legs, among the terraces, posts and panels of 1958. `complete` (about 270): whole, with the lost metal globe, standing on its first feet in the sunken floor of its rock bed, 0.27 m to his right of today's legs;
 nothing of 1958. **Assumed there:** the floor (no record of it before 1958), the statue's trousers, sword and globe (only the globe's size and the hole that held it
 are measured), and that the west wall was already smoothed. Whether the globe touched the cut stump on the vault is open.
 
@@ -57,12 +59,12 @@ are measured), and that the west wall was already smoothed. Whether the globe to
 - The mouth's outline rests on two pictures that differ by some metres; the statue's bearing is good to about 10 degrees.
 - **The rock's surface** is the weakest thing in every view: right shapes and colour zones, but no sharp ledges, strata or drip runs; the texture smears on slanting rock (reviews of 23 Dec 2026).
 - The rock round the written panels is soft, their small words are only partly readable; the terrace walls look drawn; the mouth is too even an arch; from below the mouth is a grey disc without depth; the hall's dripstone looks turned.
-- The statue's own faults: `reviews/2026-12-23-statue.md`. In the opening view it reads well as a figure; the face stays blank and too smooth.
+- The statue: what is measured, compared and guessed stands in NOTES.md, "the statue measured". Its back is modelled after one night photo and one dark one; folds under the arms and behind the hair are uncertain; the broken pieces are modelled by eye.
 - Species of the shrubs not confirmed. No bats.
 
 ## Frame time
-GPU time at 2560 x 1600 on an M3 Pro shared with other builders (load 7-25), least / median of 40 frames, 23 Dec 2026: opening view 5.2 / 8.2 ms, before the ring 5.0 / 5.0; measured a little earlier the same morning: from the slope
-5.5 / 6.5, complete 4.5 / 5.4. The least values are under the 6 ms budget; the medians need a quiet machine to judge. Start-up 1.4-1.8 s: at or just over the 1.5 s aim. About 1.1 million triangles in the opening view.
+GPU time at 2560 x 1600 on an M3 Pro shared with other builders (load 16), least of 40 frames, 24 Dec 2026: opening view 8.5 ms, near the statue 7.9, before the ring 8.4; 270 9.6 and 7.5. Over the 6 ms budget; the version before measured
+6.5, 5.1, 8.5, 8.8 and 6.9 in the same hour. Start-up 2.2-2.6 s, over the 1.5 s aim.
 
 ## Files here
 - `SOURCES.md`, `NOTES.md`, `CHANGELOG.md`, `SCORES.csv`, `REVIEW-SPOTS.md` (fixed places to look from); `refs/` (git-ignored); `briefs/` (briefs and build log).

@@ -65,4 +65,12 @@ export function carvedLit(m, light, k = 0.9) {
         cE *= mix(1.0, clamp((0.22 + max(0.0, 0.12 + dot(cN, cW))) / (0.22 + max(0.0, 0.12 + dot(cF, cW))), 0.2, 2.1), ${k.toFixed(2)}); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
   m.customProgramCacheKey = () => key + '|cut' + k; m.needsUpdate = true; return m;
 }
-export const litAll = (root, light, o) => { root.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) if (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) caveLit(m, light, o); }); return root; };
+// caveLit for the statue, which is mesh through and through: the light falls on it from before and above (the bright mouth and the lit vault; on st-hk6 and st-hk7 a little from his right), so what turns up and
+// out is lit and what turns down or away falls off, which the coarse probes (2 m apart) blur; by night the lamps stand at its feet and light it from below
+export function statueLit(m, light) {
+  caveLit(m, light); if (m.userData.caveCut) return m; m.userData.caveCut = true; const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = function (sh, r) { was.call(this, sh, r); sh.fragmentShader = sh.fragmentShader.replace('reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }', `float cNi = clamp(cLamp.x * 1.5, 0.0, 1.0); vec3 cW = normalize(mix(vec3(-0.34, 0.56, 0.755), normalize(vec3(0.9, -4.0, -28.6) - cP), cNi)); float cQ = dot(cN, cW);
+        cE *= mix(0.30 + 1.05 * max(0.0, cQ) + 0.16 * max(0.0, cN.y) + 0.75 * smoothstep(-0.05, -0.8, cQ), 0.10 + 0.92 * max(0.0, cQ), cNi * 0.9); reflectedLight.indirectDiffuse = diffuseColor.rgb * cE; }`); };
+  m.customProgramCacheKey = () => key + '|statue'; m.needsUpdate = true; return m;
+}
+export const litAll = (root, light, o) => { root.traverse((q) => { if (q.material) for (const m of [].concat(q.material)) if (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) m.userData.skin ? statueLit(m, light) : caveLit(m, light, o); }); return root; };

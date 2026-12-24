@@ -1,6 +1,6 @@
 // The cave's side of the world (../bishapur/world/world.js): Shapur Cave (غار شاپور), the limestone cave high over Tang-e Chogan, and in its mouth the
 // colossal statue of Shapur I, cut from the cave's own rock about AD 270. Today: fallen once, set up again on two concrete legs in 1958, among the terraces of
-// that year. Complete: whole, on its pedestal, the terraces gone. The front hall is measured from photos, its light baked. Everything stands in one group
+// that year. Complete: whole, on its first feet, the terraces gone. The front hall is measured from photos, its light baked. Everything stands in one group
 // in the cave's own frame (plan.js, PLAN.md), which the world sets on its place over the valley (bishapur/world/frame.js). It says what light it wants
 // (`stage.cave`); the world mixes that with the city's and owns the sun.
 import { BoxGeometry, Color, Frustum, Group, MathUtils, Matrix4, Mesh, PerspectiveCamera, Sphere, Vector3 } from 'three';
@@ -9,6 +9,8 @@ import { build as buildCliff, slopeHeight } from './cliff.js';
 import { build as buildFloor } from './floor.js';
 import { build as buildFlowstone } from './flowstone.js';
 import { build as buildFragments, PLINTHS } from './fragments.js';
+import { skin } from './statue-skin.js';
+import { build as buildBed } from './statue-bed.js';
 import { build as buildHall } from './hall.js';
 import { steps as landSteps } from './land.js';
 import { build as buildMouth } from './mouth.js';
@@ -50,8 +52,8 @@ export function* build(ctx, stage) {
   const at = (o) => { o.position.set(...STATUE); inner.add(o); return o; };
   const statue = at(buildStatue(env)); statue.userData.ready.then(() => own(ctx, statue));
   let pieces = null; if (today) { pieces = at(buildFragments(env)); pieces.userData.ready.then(() => own(ctx, pieces)); }
-  inner.add(buildPedestal(env)); yield;
-  const walk = [floor, cliff.userData.slope], solids = [shell.userData.solid], posts = [], live = [];
+  inner.add(buildPedestal(env)); const bed = at(buildBed(env)); yield;
+  const walk = [floor, bed, cliff.userData.slope], solids = [shell.userData.solid], posts = [], live = [];
   const hall = buildHall(ctx); cave.add(hall); solids.push(hall); yield;
   const pools = buildCisterns(env); inner.add(pools); solids.push(pools); const drip = buildFlowstone(env); inner.add(drip); solids.push(drip); yield;
   if (today) {
@@ -107,9 +109,9 @@ export function* build(ctx, stage) {
       if (lead && last.distanceToSquared(stage.dir) > 4e-5) { last.copy(stage.dir); sun.position.copy(sun.target.position).addScaledVector(stage.dir, 200); ctx.renderer.shadowMap.needsUpdate = true; }
       hemi.color.copy(P.sky).lerp(P.nsky, night); hemi.groundColor.copy(P.ground).lerp(P.ng, night); hemi.intensity = MathUtils.lerp(0.45 + 0.85 * low, 0.35, night) * out;
       U.cDay.value.setRGB(1.0, 1.0, 1.0).lerp(tmpC.setRGB(0.012, 0.016, 0.026), night).multiplyScalar(MathUtils.lerp(0.35 + 0.65 * low, 1, night));
-      const on = MathUtils.smoothstep(night, 0.25, 0.9) * (today ? 1 : 0); U.cLamp.value.copy(P.lamp).multiplyScalar(1.0 * on);
+      const on = MathUtils.smoothstep(night, 0.25, 0.9) * (today ? 1 : 0); U.cLamp.value.copy(P.lamp).multiplyScalar(0.45 * on);
       // the light one carries: comes on where it is too dark to walk
-      const dark = Math.max(MathUtils.smoothstep(-under, 47, 60), under < 6 ? night * MathUtils.smoothstep(far, 2, 6) * 0.35 : 0, night * (today ? 0 : 5)); U.cTorch.value = dark * 3 / nx;
+      const dark = Math.max(MathUtils.smoothstep(-under, 47, 60), under < 6 ? night * MathUtils.smoothstep(far, 2, 6) * 0.35 : 0, night * (today ? 0 : 2.2)); U.cTorch.value = dark * 3 / nx;
       OUT.fog.copy(col.sky3); OUT.density = MathUtils.lerp(0.00016, 0.00022, night);
       for (const o of live) o.userData.applyColors?.(o === mouth ? on : col, night);
     },
@@ -117,11 +119,11 @@ export function* build(ctx, stage) {
 }
 const tmpC = new Color();
 // the models' material is kept between two views of the scene (models/load.js): each view lights a copy of its own
-function own(ctx, g) { const seen = new Map(); g.traverse((o) => { if (o.isMesh) { if (!seen.has(o.material)) seen.set(o.material, o.material.clone()); o.material = seen.get(o.material); } }); lit(ctx, g); }
+function own(ctx, g) { const seen = new Map(); g.traverse((o) => { if (o.isMesh) { if (!seen.has(o.material)) { const c = o.material.clone(); if (o.material.userData.skin) skin(c, o.material.userData.skin); seen.set(o.material, c); } o.material = seen.get(o.material); } }); lit(ctx, g); }
 
 // the low rough plinths the broken pieces lie on
 function makePlinths(ctx) {
-  const g = new Group(), m = rock(ctx, { kind: 'stone', color: 0xa89e8d, bump: 0.5, tone: 0.3 });
+  const g = new Group(), m = rock(ctx, { kind: 'stone', color: 0xa3a098, bump: 0.6, tone: 0.4 });
   for (const [x, z, w, d, a] of PLINTHS) { const q = new BoxGeometry(w, 0.75, d, 8, 5, 14), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const n = Math.sin(p.getX(i) * 11 + p.getZ(i) * 7) * 0.02; p.setXYZ(i, p.getX(i) + n, p.getY(i) + (p.getY(i) > 0.3 ? n * 0.4 : 0), p.getZ(i) - n); } q.computeVertexNormals(); const b = new Mesh(q, m); b.position.set(STATUE[0] + x, STATUE[1] + 0.32 - 0.375, STATUE[2] + z); b.rotation.y = a; g.add(b); }
   return g;
 }

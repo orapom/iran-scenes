@@ -12,7 +12,7 @@ export const meta = {
 
 // [model, x, y, z, turn]: y is the top of the plinth it lies on (0 = on the ground)
 export const PLACES = [
-  ['foot_left', 0.13, 0, 0.50, 0.26], ['foot_right', -0.82, 0, 0.56, -0.5],
+  ['foot_left', 0.008, 0, 0.242, 0.16], ['foot_right', -0.71, 0, 0.229, -0.54],
   ['limb_pleated', -1.95, 0.32, 0.50, 1.50], ['cloth_round', -2.42, 0.32, -2.45, 0.5], ['cloth_pointed', -2.12, 0.32, -3.05, -0.4],
   ['block', 0.32, 0, -2.65, 0.25], ['sleeve', 3.0, 0.32, 0.35, 1.25], ['cloth_small', 3.1, 0.32, -1.15, 0.3],
 ];

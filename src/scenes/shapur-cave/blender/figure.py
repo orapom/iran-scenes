@@ -66,12 +66,12 @@ def skirt(v, era):
         # the gap between the legs
         v.tube([(.012, 2.15, -.7, .055, .36), (.012, 2.15, .7, .055, .42)], .03, 'cut', side=(1, 0, 0), p=3)
 
-def forearm(v, era):
+def forearm(v, era, cuffs=True):
     # the right hand on the hip: forearm along the waist, the elbow's stump standing out to his right
     v.tube([(-.93, 3.86, -.13, .165, .165), (-.86, 3.76, -.04, .178, .172), (-.72, 3.66, .10, .170, .165), (-.58, 3.56, .25, .135, .145), (-.46, 3.49, .325, .10, .12)], .035, side=(0, 1, 0))
     v.tube([(-.50, 3.52, .31, .085, .10), (-.36, 3.44, .375, .07, .055), (-.26, 3.40, .395, .05, .035)], .03, side=(0, 1, 0))
     v.tube([(-.52, 3.42, .31, .05, .05), (-.44, 3.35, .355, .035, .03)], .02)
-    for i, t in enumerate((0, .28, .52, .8)):        # the sleeve gathered at the elbow
+    for i, t in enumerate((0, .28, .52, .8) if cuffs else ()):        # the sleeve gathered at the elbow
         a = np.array([-.93, 3.86, -.13]) * (1 - t) + np.array([-.80, 3.715, .02]) * t; r = .172 + .004 * i; d = np.array([.40, -.46, .50]); d /= np.linalg.norm(d); e = np.cross(d, [0, 1., 0]); e /= np.linalg.norm(e); g = np.cross(d, e)
         v.tube([tuple(a + e * r * math.cos(q) + g * r * math.sin(q)) + (.014,) for q in np.linspace(0, 2 * math.pi, 14)], .02)
 def arms(v, era):
@@ -83,11 +83,17 @@ def arms(v, era):
     cut(v, (-1.155, 4.65, -.20), (-.70, -.58, .42), .75, .115, 4.6, 3); cut(v, (-1.0, 4.44, -.26), (-.05, -.97, .2), .40, .06, 5, 7)
     cut(v, (.93, 4.545, -.12), (.18, -1, .02), .50, .055, 4.5, 11); cut(v, (1.14, 4.62, -.16), (.9, -.45, -.1), .3, .05, 5, 12)
 
-def ribbons_back(v):
-    # two broad ribbons from the diadem to the waist, standing off the back
-    for s, r in ((1, [(.145, 6.05, -.47, .155), (.155, 5.60, -.56, .16), (.165, 5.20, -.475, .165), (.175, 4.80, -.485, .175), (.180, 4.40, -.455, .19), (.185, 4.05, -.40, .205), (.185, 3.83, -.375, .215)]),
-                 (-1, [(-.185, 6.05, -.47, .155), (-.195, 5.60, -.56, .165), (-.205, 5.20, -.475, .175), (-.215, 4.80, -.485, .185), (-.225, 4.40, -.455, .20), (-.245, 4.05, -.40, .215), (-.25, 3.83, -.375, .225)])):
-        v.tube([q + (.050,) for q in r], .008, p=5)
+# the back's board of two pleated ribbons, read off night-startrail with its solved camera: edges by height (his left edge, the
+# line between the two, his right edge), 19 pleats a side from y 4.07 to 5.65, each standing out at its top; plain hem below, two flat strips above
+RB = dict(y=[3.80, 4.08, 4.60, 5.10, 5.62, 6.05], l=[.40, .385, .330, .275, .222, .200], m=[.155, .145, .115, .085, .055, .015], r=[-.47, -.450, -.395, -.345, -.292, -.270], z=[-.405, -.412, -.455, -.485, -.510, -.475])
+PLEAT = (4.075, 5.655, 19)
+def board(x, y, z):
+    e = {k: np.interp(y, RB['y'], RB[k]) for k in 'lmrz'}; y0, y1, n = PLEAT; h = (y1 - y0) / n; left = x > e['m']
+    w = .10 * np.sin(y * 9.1) + .06 * np.sin(y * 23 + 1); ph = (y - y0) / h + np.where(left, .22, 0) + .10 * w + .10 * np.where(left, (x - e['m']), (x - e['m']) * .8) ; t = ph - np.floor(ph)
+    k = .62 + .38 * np.sin(np.floor(ph) * 2.4 + 3.1 * left) * np.sin(x * 7 + np.floor(ph) * 1.7); saw = np.where(t < .82, (t / .82) ** 1.35, (1 - t) / .18) * k; mid = (y > y0 - .3 * h) & (y < y1 + .2 * h)
+    out = np.where(mid, .044 * saw - .010, np.where(y < y0, .012, -.012 + .006 * np.where(left, 1, 0))) - .030 * np.exp(-((x - e['m']) / .009) ** 2) - np.where(left, .006, 0)
+    side = np.maximum(x - e['l'], e['r'] - x) + .020 * np.where(mid, 1 - saw, 0) + .006 * np.sin(y * 41); d = np.maximum(e['z'] - out - z, z + .20); return np.maximum(np.maximum(d * .80, side), np.maximum(3.945 - y, y - 6.05))
+def ribbons_back(v): v.field(board, (-.56, 3.90, -.72), (.48, 5.79, -.18), .010)
 def sword_remains(v):
     # what is left of the scabbard and hilt with the coat's torn edge on his left hip: rough lumps down to the thigh
     v.tube([(.64, 3.62, -.04, .06, .12), (.72, 3.45, -.04, .09, .16), (.765, 3.25, -.05, .105, .17), (.755, 3.00, -.07, .105, .17), (.70, 2.75, -.09, .10, .16), (.62, 2.45, -.11, .085, .15), (.57, 2.27, -.12, .06, .13)], .05, p=2.6)

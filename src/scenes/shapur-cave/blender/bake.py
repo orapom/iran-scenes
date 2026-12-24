@@ -53,9 +53,16 @@ def unwrap(o, scale):
     co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3); uv = np.empty(len(me.loops) * 2, np.float32); me.uv_layers.active.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
     a, b, c = (co[vt[i::3]] for i in range(3)); A3 = np.linalg.norm(np.cross(b - a, c - a), axis=1).sum(); p, q, r = (uv[lt[i::3]] for i in range(3)); d1, d2 = q - p, r - p; A2 = np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum()
     me.uv_layers.active.data.foreach_set('uv', (uv * scale * math.sqrt(A3 / A2)).ravel()); return A3 / 2 * scale ** 2
-def ship(name, parts, far, OUT, RES, log, ao=.55):
-    """parts: [(high object, remesh voxel, triangles, texel scale)]"""
-    sc = bpy.context.scene; hi = [p[0] for p in parts]; ls = [light(h, 'lo%d' % i, v, t) for i, (h, v, t, _) in enumerate(parts)]; area = sum(unwrap(l, p[3]) for l, p in zip(ls, parts))
+def split(o, y):
+    """what lies above y (Blender's own y: the statue still lies in its frame) becomes an object of its own: more texels for the head"""
+    only(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+    for p in o.data.polygons: p.select = p.center.y > y
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.context.tool_settings.mesh_select_mode = (False, False, True); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT'); return [o] + [q for q in bpy.context.selected_objects if q != o]
+def ship(name, parts, far, OUT, RES, log, ao=.55, cut=None):
+    """parts: [(high object, remesh voxel, triangles, texel scale)]; cut = (y, scale): the part above y gets texels `scale` times finer"""
+    sc = bpy.context.scene; hi = [p[0] for p in parts]; ls = [light(h, 'lo%d' % i, v, t) for i, (h, v, t, _) in enumerate(parts)]; ks = [p[3] for p in parts]
+    if cut: ls = split(ls[0], cut[0]); ks = [1.0, cut[1]]
+    area = sum(unwrap(l, k) for l, k in zip(ls, ks))
     only(*ls)
     if len(ls) > 1: bpy.ops.object.join()
     lo = bpy.context.view_layer.objects.active; lo.name = name + '_lod0'

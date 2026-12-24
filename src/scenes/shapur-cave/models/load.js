@@ -2,6 +2,7 @@
 // (phones get the light one). The data modules beside this file are glTF binaries made by pack.py.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { LOD, Mesh } from 'three';
+import { skin } from '../statue-skin.js';
 
 const DATA = {
   today: [() => import('./today.js'), () => import('./today-light.js')],
@@ -20,6 +21,7 @@ export function load(kind, light = LIGHT) {
     g.scene.traverse((o) => { if (o.isMesh) meshes[o.name] = o; });
     const material = await g.parser.getDependency('material', 0);
     for (const t of [material.map, material.normalMap, material.aoMap]) t.anisotropy = 8;
+    skin(material);
     return { meshes, material };
   })().catch((e) => { delete cache[kind + light]; throw e; }));   // a dropped connection may try again
 }

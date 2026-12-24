@@ -4,6 +4,9 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-24: The statue of Shapur I in his cave (shapur-statue, pass 1)
+The statue has its measured shape now, in both states, on its true rock bed. The whole entry with scores and gaps: `places/shapur-cave/CHANGELOG.md`; the city and the gorge are unchanged.
+
 ## 2026-12-24: Relief VI, the king enthroned (relief-6, pass 1)
 - **Relief VI, today** (`gorge/relief-6.js`, `reliefs/drawn/relief_6.py`): the blank panel is carved, and with it all six reliefs of the gorge. The king from the front with lance and long sword; nobles with raised fingers; captives led by guards, a standard with two waving bands; five guards, the king's horse with tassel and its groom; the bringer of a severed head, a child, captives, bearers, the small elephant with its rider: 49 people. What was never finished stays so: two men hardly begun, the block beside them, the roughed-out crown, the bands of uncut ground. The great crack, hair cracks, holes, and the orange, white, grey and black stripes water drew.
 - **In 270 the rock is still bare:** the relief is commonly given to Shapur II (309-379). The face there is a guess. As the work was left it can be seen alone in the part viewer (`gorge/relief-6-cut.js`).

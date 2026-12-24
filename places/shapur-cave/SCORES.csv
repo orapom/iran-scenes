@@ -48,3 +48,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T19:00,f9180d67,join-1,after,whole,complete,5,5,80,claude-opus-5-6,none,,,smeared rock and toy-like globe and base
 2026-12-23T19:35,f9180d67+,join-1,after,whole,today,5.5,6,85,claude-opus-5-6,none,,,smeared noise rock instead of slanting folded beds
 2026-12-23T19:35,f9180d67+,join-1,after,whole,complete,5,5.5,80,claude-opus-5-6,none,,,smeared noise rock and plastic statue
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-near,today,5,6,90,claude-opus-5-6,none,,,smooth clay-like stone without grain chips or fine folds
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-back,today,4.5,5,85,claude-opus-5-6,none,,,sparse ball curls and corrugated ribbon instead of dense curls and thin pleats
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-in-place,today,4.5,5,75,claude-opus-5-6,none,,,carved rock bed under the statue missing and fragments look like shells
+2026-12-24T18:57,680125af,shapur-statue-1,before,whole,today,4.5,5,75,claude-opus-5-6,none,,,cave rock is smeared noise without strata ledges or streaks
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-near,complete,4.5,5,90,claude-opus-5-6,none,,,plastic surface with stiff chevron trousers and bead beard
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-back,complete,4,4.5,85,claude-opus-5-6,none,,,gold hair globe cut off by the cave roof
+2026-12-24T18:57,680125af,shapur-statue-1,before,statue-in-place,complete,4,4.5,75,claude-opus-5-6,none,,,box plinth with gravel top and stretched edges instead of living rock
+2026-12-24T18:57,680125af,shapur-statue-1,before,whole,complete,4,4.5,70,claude-opus-5-6,none,,,cave rock is smeared noise and night has no believable light source
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-near,today,5.5,5.5,90,claude-opus-5-6,rebuild,photogrammetry+blender+code,,right forearm is a thin club instead of a thick broken stump
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-back,today,4.5,4.5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,hair is two balls studded with spheres instead of one mass of curls
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-in-place,today,5,5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock is smeared noise without strata or streaks
+2026-12-24T20:46,680125af+,shapur-statue-1,after,whole,today,4.5,4.5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock is smeared noise without strata or streaks
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-near,complete,5,5,90,claude-opus-5-6,rebuild,photogrammetry+blender+code,,face and trousers look like modelled clay with stuck-on parts
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-back,complete,4.5,4.5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,hair is two balls studded with spheres instead of one mass of curls
+2026-12-24T20:46,680125af+,shapur-statue-1,after,statue-in-place,complete,4.5,5,75,claude-opus-5-6,rebuild,photogrammetry+blender+code,,flat ochre hair globe on a grey statue
+2026-12-24T20:46,680125af+,shapur-statue-1,after,whole,complete,4.5,4.5,75,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock is smeared noise without strata or streaks
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-near,today,5.5,6,90,claude-opus-5-6,rebuild,photogrammetry+blender+code,,carving melted: tassels as stacked bricks and garment folds as gashes
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-back,today,5.5,6,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,ribbon is a clean slatted board stuck on a smooth back
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-in-place,today,5,5.5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,rock behind is smeared noise without strata or hollows
+2026-12-24T21:00,680125af+,shapur-statue-1,after,whole,today,4.5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock is one smeared texture on soft lumps
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-near,complete,5,5.5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,still a repaired ruin: damage and patch seams under new limbs
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-back,complete,5,5.5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,left armpit break and flat ribbon board remain
+2026-12-24T21:00,680125af+,shapur-statue-1,after,statue-in-place,complete,4.5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,clay-like figure with flat olive hair ball before smeared rock
+2026-12-24T21:00,680125af+,shapur-statue-1,after,whole,complete,4.5,5,75,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock is one smeared texture on soft lumps
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-near,today,5.5,6,90,claude-opus-5-6,rebuild,photogrammetry+blender+code,,garment folds sparse and melted instead of dense crisp carving
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-back,today,5.5,5.5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,crown stands free with small points instead of joining the ceiling
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-in-place,today,5,5.5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave rock a smeared fur-like texture without strata
+2026-12-24T21:20,680125af+,shapur-statue-1,after,whole,today,5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,cave wall lacks the diagonal strata ledges and streaks
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-near,complete,5.5,5,85,claude-opus-5-6,rebuild,photogrammetry+blender+code,,broken arm stumps still hang beside the restored arms
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-back,complete,5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,old arm stumps show as lobes behind the new arms
+2026-12-24T21:20,680125af+,shapur-statue-1,after,statue-in-place,complete,5,5,80,claude-opus-5-6,rebuild,photogrammetry+blender+code,,statue looks like a separate figure set on a slab
+2026-12-24T21:20,680125af+,shapur-statue-1,after,whole,complete,4.5,5,75,claude-opus-5-6,rebuild,photogrammetry+blender+code,,smeared rock and rippled empty floor

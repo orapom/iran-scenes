@@ -2,7 +2,7 @@
 # marks (photo-cams.json 'marks'); the outline of what is broken from st-2016, st-hk1, st-hk3, st-pan43 and st-hk4.
 import numpy as np, math
 from sdfkit import Vol, fbm, vnoise, facets, spline, unproject
-from figure import N3, rough, cut
+from figure import N3, rough, cut, board
 
 def both(fn):
     for s in (-1, 1): fn(s)
@@ -62,7 +62,7 @@ def crown(v, era):
         an = ang(x, z); t = np.clip((y - 6.36) / .36, -.2, 1.6); tp = np.maximum(t, 0); ts = np.clip((y - 6.08) / .55, 0, 1.5)
         aa = np.clip((np.where(np.abs(an) > 90, 180 - np.abs(an), np.abs(an)) - 36) / 40, 0, 1); side = aa * aa * (3 - 2 * aa); back = np.clip(-np.cos(np.radians(an)), 0, 1)
         a = .327 + .012 * np.clip((y - 6.2) / .16, 0, 1); b = .366
-        flare = .065 * (1 - side) * tp + np.where(x > 0, .315, .245) * side * (ts ** 1.9 if era == 'today' else .80 * np.minimum(ts, 1.12) ** 1.7) + .16 * back * (1 - side) * tp
+        flare = .065 * (1 - side) * tp + (np.where(x > 0, .315, .245) * side * ts ** 1.9 if era == 'today' else .235 * side * np.minimum(ts, 1.3) ** 1.6) + .16 * back * (1 - side) * tp
         r = np.sqrt(x * x + (z - CY) ** 2) + 1e-6; q = np.sqrt((np.abs(x) / a) ** 2.35 + (np.abs(z - CY) / b) ** 2.35) if False else ((np.abs(x) / a) ** 2.5 + (np.abs(z - CY) / b) ** 2.5) ** (1 / 2.5)
         R = r / np.maximum(q, 1e-3) + flare; th = .150
         shell = np.maximum(r - R, R - th - r); top = np.interp(an, A, T).astype(np.float32)
@@ -75,9 +75,9 @@ def crown(v, era):
         v.tube([((1.004 + (.10 if y > 6.3 else .03) * max(0, abs(math.sin(q)) - .6) * 2) * .331 * math.copysign(abs(math.sin(q)) ** .8, math.sin(q)), y + .012 * math.cos(q), CY + 1.006 * .366 * math.copysign(abs(math.cos(q)) ** .8, math.cos(q)), r) for q in np.linspace(0, 6.2832, 60)], .008, n=100)
     if era == 'today': v.tube([(0, 6.36, .06, .028), (0, 6.45, .06, .028)], .0, 'cut')     # the borehole of the lost metal globe
 
-def ball(v, c, r, d, sp=1, turn=0.0, k=.012, groove=.0135):
+def ball(v, c, r, d, sp=1, turn=0.0, k=.012, groove=.0135, q=(1, 1, 1)):
     """a curl's end: a ball with a spiral cut into the side that faces d"""
-    c = np.array(c, float); d = np.array(d, float); d /= np.linalg.norm(d); u = np.cross([0, 1., 0], d); u /= np.linalg.norm(u); w = np.cross(d, u); v.ell(c, (r, r, r), k)
+    c = np.array(c, float); d = np.array(d, float); d /= np.linalg.norm(d); u = np.cross([0, 1., 0], d); u /= np.linalg.norm(u); w = np.cross(d, u); v.ell(c, (r * q[0], r * q[1], r * q[2]), k)
     P = []
     for t in np.linspace(0, 1, 26):
         th = math.radians(8 + 96 * t ** .8); q = turn + sp * 5.4 * t; P.append(tuple(c + (r * 1.02) * (d * math.cos(th) + (u * math.cos(q) + w * math.sin(q)) * math.sin(th))) + (groove * (.55 + .45 * math.sin(math.pi * min(t * 1.15, 1))),))
@@ -92,8 +92,9 @@ def tress(v, C, r, grooves=2):
     for j in range(grooves):
         o = (j + 1) / (grooves + 1) * 2 - 1; th = o * 1.05; Q = D + (W * math.sin(th) + F * 1.05 * math.cos(th)) * R[:, None]; v.tube(np.concatenate([Q, np.full((n, 1), r * .17)], 1), .010, 'cut', n=n)
 def hair(v, era):
+    v.field(board, (-.56, 5.14, -.72), (.48, 6.08, -.18), .010)
     # the filled mass behind the tresses on each side, down to the shoulders
-    L = lambda s: v.tube([(s * .46, 6.02, -.19, .19, .24), (s * .53, 5.86, -.21, .29, .31), (s * .54, 5.66, -.22, .31, .32), (s * .52, 5.50, -.22, .27, .28)], .08, p=2.6)
+    L = lambda s: v.tube([(s * .46, 6.02, -.15, .19, .20), (s * .53, 5.86, -.17, .28, .25), (s * .54, 5.66, -.18, .29, .25), (s * .52, 5.52, -.18, .24, .20)], .08, p=2.6)
     L(1); L(-1)
     v.ell((0, 5.95, -.18), (.40, .40, .33), .06)
     out = lambda c: np.array([c[0] * .6, .05, c[2] + .45])
@@ -109,8 +110,10 @@ def hair(v, era):
           for l, z, r1, sp, tu in (((1545, 835), .185, .096, 1, .4), ((1500, 1010), .190, .105, 1, 2.6), ((1432, 1130), .185, .092, 1, 2.2), ((1562, 1185), .0, .104, 1, 1.2)): c = E([l], (z,))[0]; ball(v, (s * c[0], c[1], c[2]), r1, (s * .35, -.08, 1), sp * s, tu)
         # the balls behind them, wrapping round to the back in three rows
         for c, tu, q in ((((.885, 5.92, -.015), 0, .85), ((.905, 5.735, -.035), 1.2, 1.0)) if front else ()) + (((.88, 5.85, -.22), .5, .94), ((.885, 5.665, -.235), 2, .96), ((.825, 5.475, -.27), 3, .94)): ball(v, (s * c[0], c[1], c[2]), r * q, (s * .9, 0, .35 + c[2]), s, tu)
-        for j, (y, xs, z) in enumerate(((5.95, (.72, .56, .41), -.45), (5.775, (.80, .635, .47, .335), -.51), (5.59, (.77, .61, .45, .33), -.52), (5.44, (.66, .52, .40), -.46))):
-            for i, x in enumerate(xs): ball(v, (s * x, y + .012 * math.sin(i * 2.1 + j), z + .10 * max(x - .62, 0) - .045 * (i == 1)), r * (1.0 + .06 * math.sin(i * 3 + j * 2)), (s * (x - .45) * 1.2, .0, -1), s, i * 1.3 + j)
+        # behind: three rows of round curl ends lying close together like scales, each row over the next, from the ribbons outward (night-startrail, st-hk4)
+        for j, (y, z, x1) in enumerate(((5.95, -.40, .76), (5.80, -.450, .84), (5.63, -.480, .86), (5.46, -.475, .84), (5.335, -.42, .74))):
+            xs = np.arange(.31 + .05 * (j % 2), x1, .152)
+            for i, x in enumerate(xs): q = max(x - .52, 0); ball(v, (s * x, y + .012 * math.sin(i * 2.1 + j), z + .75 * q ** 1.5), .112 + .006 * math.sin(i * 3 + j * 2), (s * (.12 + 1.5 * q), -.12, -1), s, i * 1.3 + j, k=.018, groove=.010, q=(1.0, 1.12, .92))
     left(1)
     if era == 'complete': left(-1); return
     # his right: the four tresses run into a rough slab, where their ends and the balls in front were struck off

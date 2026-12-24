@@ -28,7 +28,7 @@ export function build(ctx) {
   const h = new Group(), pl = new MeshStandardMaterial({ color: 0xb9beb9, roughness: 0.8 }), dk = new MeshStandardMaterial({ color: 0x3f474b, roughness: 0.6 }), bx = (m, a, b, c, x, y, z) => { const q = new Mesh(new BoxGeometry(a, b, c), m); q.position.set(x, y, z); h.add(q); };
   bx(pl, 2.3, 2.05, 1.7, 0, 1.03, 0); bx(dk, 2.5, 0.07, 1.95, 0, 2.1, 0.05); bx(dk, 0.75, 1.75, 0.03, -0.6, 0.9, -0.86); bx(dk, 0.75, 0.75, 0.03, 0.5, 1.3, -0.86); bx(pl, 0.03, 0.75, 0.05, 0.5, 1.3, -0.87); h.position.set(-8, 0, -1.6); h.rotation.y = -0.45; g.add(h);
   // the floodlights by the statue
-  const lamp = new MeshStandardMaterial({ color: 0x26282a, roughness: 0.6 }), glow = new MeshStandardMaterial({ color: 0x777466, emissive: 0xf2ec8a, emissiveIntensity: 0 }), F = [];
-  for (const [x, y, z, a] of [[0.55, 0.2, 5.0, Math.PI], [0.9, -0.1, -4.6, 0]]) { const q = new Group(), b = new Mesh(new BoxGeometry(0.24, 0.17, 0.07), lamp), f = new Mesh(new PlaneGeometry(0.2, 0.135), glow); f.position.z = 0.037; q.add(b, f); q.position.set(S[0] + x, S[1] + y, S[2] + z); q.rotation.set(-0.5, a, 0, 'YXZ'); q.userData.noCollide = true; g.add(q); F.push(q); }
+  const lamp = new MeshStandardMaterial({ color: 0x5c5e5d, roughness: 0.6 }), glow = new MeshStandardMaterial({ color: 0x777466, emissive: 0xf2ec8a, emissiveIntensity: 0 }), F = [];
+  for (const [x, y, z, a] of [[0.05, 0.08, 2.9, Math.PI], [0.9, -0.24, -4.6, 0]]) { const q = new Group(), b = new Mesh(new BoxGeometry(0.24, 0.17, 0.07), lamp), f = new Mesh(new PlaneGeometry(0.2, 0.135), glow); f.position.z = 0.037; q.add(b, f); q.position.set(S[0] + x, S[1] + y, S[2] + z); q.rotation.set(-0.5, a, 0, 'YXZ'); q.userData.noCollide = true; g.add(q); F.push(q); }
   glow.userData.caveLit = 1; lit(ctx, g); g.userData.applyColors = (on) => { glow.emissiveIntensity = 7 * on; }; g.userData.update = flag.userData.update; g.userData.posts = [[mx, mz, 0.3]]; g.userData.outerWall = true; return g;
 }

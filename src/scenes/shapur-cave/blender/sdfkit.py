@@ -19,12 +19,14 @@ def project(name, P):
     if name == 'pano':
         lon = np.arctan2(d[:, 0], -d[:, 2]); hz = np.hypot(d[:, 0], d[:, 2]); lat = np.arctan2(d[:, 1], hz)
         return np.stack([9300 + c['f'] * (np.mod(lon - c['yaw'] + math.pi, 2 * math.pi) - math.pi), c['pitch'] * 1000 - c['f'] * lat], 1), np.hypot(hz, d[:, 1])
-    o, r, u, f = cam_axes(c); z = np.maximum(d @ f, .05); return np.stack([c['W'] / 2 + c['f'] * (d @ r) / z, c['H'] / 2 - c['f'] * (d @ u) / z], 1), z
+    o, r, u, f = cam_axes(c); z = np.maximum(d @ f, .05); a, b = (d @ r) / z, -(d @ u) / z; q = c['f'] * (1 + c.get('k', 0) * (a * a + b * b)); x0, y0 = c.get('pp', (0, 0)); return np.stack([c['W'] / 2 + x0 + q * a, c['H'] / 2 + y0 + q * b], 1), z
 
 def unproject(name, px, py, z):
     """the points seen at a photo's pixels, on the planes z = const"""
     c = CAMS[name]; o, r, u, f = cam_axes(c); px, py, z = (np.asarray(v, float) for v in (px, py, z))
-    d = f + r * ((px - c['W'] / 2) / c['f'])[:, None] - u * ((py - c['H'] / 2) / c['f'])[:, None]; return o + d * ((z - o[2]) / d[:, 2])[:, None]
+    x0, y0 = c.get('pp', (0, 0)); A, B = (px - c['W'] / 2 - x0) / c['f'], (py - c['H'] / 2 - y0) / c['f']; a, b = A, B
+    for _ in range(5): q = 1 + c.get('k', 0) * (a * a + b * b); a, b = A / q, B / q
+    d = f + r * a[:, None] - u * b[:, None]; return o + d * ((z - o[2]) / d[:, 2])[:, None]
 # ---------------------------------------------------------------------------------------------------- noise
 def _h(ix, iy, iz, s):
     v = np.sin(ix * 127.1 + iy * 311.7 + iz * 74.7 + s * 19.19) * 43758.5453
@@ -166,7 +168,7 @@ def largest(P, Q):
 class Skin:
     def __init__(s, P, Q):
         P, Q = largest(P, Q); s.P, s.Q = P, Q; e = np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]); e.sort(1); s.E = np.unique(e, axis=0)
-        s.deg = np.maximum(np.bincount(s.E.ravel(), minlength=len(P)), 1); s.vis = {}; s.normals(); s.D = np.zeros(len(P))
+        s.deg = np.maximum(np.bincount(s.E.ravel(), minlength=len(P)), 1); s.vis = {}; s.near = {}; s.normals(); s.D = np.zeros(len(P))
     def normals(s):
         a, b, c, d = (s.P[s.Q[:, i]] for i in range(4)); n = np.cross(c - a, d - b); N = np.zeros_like(s.P)
         for i in range(4):
@@ -184,16 +186,23 @@ class Skin:
         px, z = project(cam, s.P); c = CAMS[cam]; v = np.array(c['o']) - s.P; D = float(np.median(z)); v /= np.linalg.norm(v, axis=1)[:, None]; face = (v * s.N).sum(1)
         mm = c['f'] / D; g = max(mm * .014, .8); ij = np.floor(px / g).astype(np.int64); ij -= ij.min(0); W = ij[:, 0].max() + 1; key = ij[:, 1] * W + ij[:, 0]
         zb = np.full(key.max() + 1, 1e9); np.minimum.at(zb, key, z); s.vis[cam] = (px / mm, sstep(.0, .22, face) * (z < zb[key] + .07), mm); return s.vis[cam]
+    def share(s, cams):
+        """how much each of several photos has to say at every vertex: the one that sees it squarest and nearest says all, so nothing is cut twice"""
+        S = {}
+        for c in cams: px, vis, mm = s.seen(c); v = np.array(CAMS[c]['o']) - s.P; f = np.maximum((v * s.N).sum(1) / np.linalg.norm(v, axis=1), 0); S[c] = vis * f ** 1.5 * min(mm, 900) ** .8
+        top = np.maximum(np.max(list(S.values()), 0), 1e-9); return {c: sstep(.72, .97, S[c] / top) for c in S}
     def trace(s, cam, pts, R):
         """the vertices within R of a stroke drawn in a photo's pixels: their index, distance, place along it (0..1), side"""
         px, vis, mm = s.seen(cam); C = spline(np.array(pts, float), max(8, len(pts) * 8)) / mm
-        idx = np.nonzero((vis > 0) & (px > C.min(0) - R).all(1) & (px < C.max(0) + R).all(1))[0]
+        if cam not in s.near:       # what this photo sees, sorted by its x: a stroke then looks at its own strip only
+            i = np.nonzero(vis > 0)[0]; i = i[np.argsort(px[i, 0], kind='stable')]; s.near[cam] = (i, px[i, 0], px[i, 1])
+        i, X, Y = s.near[cam]; lo, hi = C.min(0) - R, C.max(0) + R; a, b = np.searchsorted(X, [lo[0], hi[0]]); idx = i[a:b][(Y[a:b] > lo[1]) & (Y[a:b] < hi[1])]
         p = px[idx]; best = np.full(len(idx), 9.0); tt = np.zeros(len(idx)); sg = np.zeros(len(idx)); m = len(C) - 1
         for i in range(m):
             d = C[i + 1] - C[i]; q = p - C[i]; l2 = max(d @ d, 1e-12); t = np.clip(q @ d / l2, 0, 1); r = q - t[:, None] * d; dist = np.linalg.norm(r, axis=1); k = dist < best
             best[k] = dist[k]; tt[k] = (i + t[k]) / m; sg[k] = np.sign(d[1] * q[k, 0] - d[0] * q[k, 1])
         return idx, best, tt, sg, vis[idx]
-    def stroke(s, cam, pts, w=.006, amp=-.004, kind='line', taper=.5, w2=None):
+    def stroke(s, cam, pts, w=.006, amp=-.004, kind='line', taper=.5, w2=None, by=None):
         """a brush stroke in a photo's pixels, w = half width and amp = height in metres. 'line': a rounded groove or ridge;
         'step': an edge, raised on the left of the stroke's direction, fading over w2; 'fold': a crested fold, steep on the
         left of its direction with a groove under it, sloping off gently on the right"""
@@ -201,9 +210,10 @@ class Skin:
         if not len(idx): return
         e = np.clip(np.sin(np.pi * np.clip(tt, .001, .999)), 0, 1) ** taper if taper else 1.0
         if kind == 'line': f = np.exp(-(b / w) ** 2)
+        elif kind == 'groove': f = np.exp(-(b / w) ** 2) - .55 * np.exp(-((b - 2.0 * w) / (.85 * w)) ** 2)      # the cloth swells up on both sides of the cut
         elif kind == 'fold': f = np.where(sg > 0, np.exp(-(b / (w * .45)) ** 2) - .5 * np.exp(-((b - w * 1.1) / (w * .5)) ** 2), np.exp(-(b / (w * 1.5)) ** 2))
         else: f = np.where(sg > 0, sstep(0, w, b) * (1 - sstep(w, w2 or w * 4, b)), 0) - .35 * np.where(sg <= 0, np.exp(-(b / w) ** 2), 0)
-        s.D[idx] += amp * f * e * vis
+        s.D[idx] += amp * f * e * (vis if by is None else vis * by[idx])
     def band(s, cam, top, low, rise, edge=.007):
         """a flat strap between two lines drawn left to right in a photo's pixels, `rise` high with crisp edges"""
         px, vis, mm = s.seen(cam); T, L = (spline(np.array(q, float), 40) / mm for q in (top, low)); x, y = px.T

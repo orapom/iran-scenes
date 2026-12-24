@@ -36,6 +36,46 @@ right hand on the hip with the forearm stump, both upper arms broken; two facete
 plaster; the original feet stand beside and in front of them. Broken limbs with deep pleats lie around on low plinths,
 inside a ring of pale blue-grey posts with chains.
 
+## the statue measured
+24 Dec 2026 (scripts and method: `src/scenes/shapur-cave/blender/survey/`). Grade C, but by thousands of points instead of some fifty marks.
+- **Cameras:** 23 photos solved together, 24 300 shared points kept (an earlier solve with two cropped photos more had a median error of 0.33 px and was still wrong at breast and hips). Size from the published height (6.7 m).
+- **Surface:** 14 of them compared through the moving surface (the head in an earlier sweep with 16); where two agree the depth is kept: most of the front and both sides. Against the solved points the shipped shape is off by 2.4 mm on the head and 4.9 mm on the body in the middle, 84 % within 8 and 14 mm (points also served to start the sweep, so this is no wholly independent test).
+- **The older model** (23 Dec) was off by 46 mm in the middle against the same points, nearly half of them by more than 5 cm, at most 19 cm. What was off by more than 5 cm is corrected.
+
+| Measured on the field | Value | Published |
+|---|---|---|
+| Breadth over the broken arms (y 4.8) | 2.42 m | more than 2 m (Flandin), 2.49 m (Curzon quoting him) |
+| Hair, side to side (y 5.7) | 1.82 m | - |
+| Breadth of the hips (y 3.0) | 1.57 m | - |
+| Crown, broken points, side to side (y 6.6) | 1.25 m | - |
+| Highest point, broken front merlon | 6.8 m | about 6.7 m |
+
+- **Not measured, modelled after photos:** the back (night-startrail for the ribbons, belt and hem; st-hk4 for the hair): one board of two pleated ribbons, the dividing line at a third from his left, 19 pleats a side; hair in rows of close curl ends. Its camera fits the outline against the sky only to 2-3 cm. The concrete legs are smooth casts placed on the points.
+- **Uncertain:** hollows seen from one side only (under the arms, behind the hair, the notches of the crown); the ragged left hip and the ends of the arms are calmed and broken afresh by rule.
+- **Carved lines:** 3 293 lines (folds, locks, hems, cracks) followed on seven photos, cut 3-15 mm deep by their strength; depth is ours, place is the photo's to some millimetres.
+- **Colours:** ratios from five photos, blue to red: shoulders .90, cheek .93, breast .96, belly 1.0, left thigh block 1.05, concrete 1.03-1.08, hair .83; laid on by rule.
+
+### What is whole in 270, and on what grounds
+| Part | Ground |
+|---|---|
+| Face, eyes, neck, breast, belts, four ribbon ends, his left hair, right forearm | **measured** |
+| His right hair | **compared**: the left one mirrored |
+| Beads, crossing straps on the breast, right hand | **compared**: excavator's plates XXIX-XXXI, where beads of about 7 cm, both straps and four long fingers are still there |
+| Beard in small curls | **compared**: they survive along his left jaw (st-hk7); its end drawn through a ring: other pictures of him, and the scar down the neck |
+| Crown's stepped merlons | **compared**: plate XXIX, coins and reliefs |
+| Shoes, cloth and ribbons on the ground | **compared**: plate XXXII; place from the feet |
+| Trousers' folds | **compared** with the great piece of a limb beside the statue and the engraving of 1876; which fold lies where is **guessed** |
+| Nose, moustache's left half, sword, left arm and hand, coat's hem | **guessed** after his reliefs |
+| Crown globe | size published, form **guessed**; bronze or stone is open |
+| Colour | bare stone; the reported traces of red paint are not shown |
+
+## the ground round the feet
+Read off plan pictures made from st-hadi6, st-hk1, st-hk3 and cave-pan-gh with the solved cameras (C, some 5 cm on the flat floor, 10-15 cm for what stands up).
+- **No block pedestal.** The feet stand on the floor of a rectangle about 2.1 m broad (x -1.25 to 0.85) and at least 3.5 m long, sunk into a low outcrop. That is Garosi's basin, seen by him 0.30 m deep. On his left a bank about 0.2 m higher, 1.2-2.1 m broad; before him, 2.7-3.8 m off, a broken lip 0.25-0.5 m high.
+- **Johnson's and Curzon's pedestal** of 4 to 5 feet: *our reading* is that they saw the outcrop from the front, where it breaks off to the floor below. In 270 the ground there lies lower, elsewhere nearly level with the rock; not recorded.
+- **First stance:** left shoe 1.03 m long, turned out 9 degrees, right one 31 degrees; heels 0.46 m, toes 1.20 m apart, as Johnson measured. So the whole statue stood 0.27 m to his right of today's legs, and so it stands in 270.
+- **Perhaps taller:** UNESCO's text says the concrete legs may be half a head too short. Not followed: no measure is given.
+
 ## fall and re-erection
 - Fall: date unknown. *Our inference from the sources*: standing in the 14th century by a report the encyclopaedia cites, lying by 1811.
   Causes named: earthquake (most modern writers, and local tradition in Curzon), deliberate destruction (Flandin, Curzon),
@@ -143,7 +183,7 @@ Read 24 Dec 2026; addresses in SOURCES.md, "Official sources". The scene was not
 | Stalagmite like an altar | about 69 m in, 4 m high; **not in the scene** |
 | Back hall | from about 73 to 165 m; floor falls some 20 m below the statue's, roof some 30 m over its lowest point |
 
-- **What the statue stands on is disputed.** Garosi: no pedestal; the feet are in a flat rectangular basin 0.30 m deep cut into the floor, perhaps for water. Johnson (1817) and Curzon give a pedestal 1.2-1.5 m high, which the scene follows in both states. The excavator's plate `g1-pl32` shows the feet on even rock. **Open: to be settled from the photos before the next work on the cave.**
+- **What the statue stands on is disputed.** Garosi: no pedestal; the feet are in a flat rectangular basin 0.30 m deep cut into the floor, perhaps for water. Johnson (1817) and Curzon give a pedestal 1.2-1.5 m high, which the scene followed until 24 Dec. The excavator's plate `g1-pl32` shows the feet on even rock. **Settled 24 Dec 2026 from the photos: Garosi is right, see "the ground round the feet".**
 - **Crown globe:** Garosi finds the hole for it and argues for bronze: Muqaddasi in the 10th c. saw green at the crown. Against the excavator's stone globe.
 - The mouth of the two cisterns in our scene, 81 m in, and the dome hall, 46 m in, do not fit this section (63-65 m and 73 m).
 
