@@ -1,6 +1,6 @@
 // check-texts.mjs: every religious text drawn in every scene, checked by machine against the Quran text.
 //   sh src/lib/script/bake/fonts.sh .work/script-fonts                            once: fetches the Tanzil text (tanzil.net, CC BY 3.0) too
-//   node tools/check-texts.mjs [scene ...] [--quran .work/script-fonts] [--list LIST.md] [--all] [--selftest]
+//   node tools/check-texts.mjs [scene ...] [--quran .work/script-fonts] [--list LIST.md] [--all] [--drawings] [--selftest]
 // It reads the strings in src/scenes, src/lib and src/treasury (comments left out), finds the runs of words that stand in the Quran, and says
 //   ok       the whole text, with every sign it bears, as in the Tanzil text ("Simple" or "Uthmani")
 //   letters  the words are right, but it is written without signs, or with only some of them
@@ -14,7 +14,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from '
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const R = new URL('..', import.meta.url).pathname, av = process.argv.slice(2), opt = (k) => { const i = av.indexOf(k); return i < 0 ? null : av.splice(i, 2)[1]; }, flag = (k) => { const i = av.indexOf(k); return i >= 0 && !!av.splice(i, 1); };
-const Q = [opt('--quran'), join(R, '.work/script-fonts'), join(R, '../../script-fonts')].find((d) => d && existsSync(join(d, 'quran-simple.txt'))), listTo = opt('--list'), showAll = flag('--all'), selftest = flag('--selftest'), only = av;
+const Q = [opt('--quran'), join(R, '.work/script-fonts'), join(R, '../../script-fonts')].find((d) => d && existsSync(join(d, 'quran-simple.txt'))), listTo = opt('--list'), showAll = flag('--all'), selftest = flag('--selftest'), flagDrawings = flag('--drawings'), only = av;
 if (!Q) { console.error('no Quran text: run  sh src/lib/script/bake/fonts.sh .work/script-fonts'); process.exit(2); }
 
 const SIGN = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, letters = (t) => t.replace(SIGN, '').replace(/[\u0640\u200c-\u200f]/g, '');
@@ -113,7 +113,7 @@ for (const f of [...walk(join(R, 'src/scenes')), ...walk(join(R, 'src/lib')), ..
   }
 }
 // baked texts against the verses they name
-const wrong = [];
+const wrong = [], crooked = [], asked = [];
 for (const f of walk(join(R, 'src')).filter((p) => /texts\.mjs$/.test(p))) {
   if (only.length && !only.includes(scene(f))) continue; let M; try { M = await import(pathToFileURL(f)); } catch (e) { console.error(`cannot read ${relative(R, f)}: ${e.message}`); bad++; continue; }
   if (!M.TEXTS) continue; const lf = Object.values(M.TEXTS).length && [join(f, '../lines.js'), join(f, '../letters.js')].find(existsSync), L = lf ? (await import(pathToFileURL(lf))).LINES : null;
@@ -133,8 +133,44 @@ export function drawnFaults(text) {
   for (const v of new Set(w.map((x) => x.ref).filter((r) => /^\d+:\d+$/.test(r)))) { const L = w.filter((x) => x.ref === v).map((x) => x.word.replace('…', '')), V = VERSE[v]?.split(' ').filter((x) => skel(x)) ?? [], q = W.filter((x) => x.v === v), at = (M) => q.some((_, i) => M.every((m, j) => q[i + j] && spelt(m, q[i + j]) < 2)); if (!V.length || !(at(L) || at([...L].reverse()))) out.push(`${v} does not hold, side by side: ${L.join(' ')}`); }
   return out;
 }
+// what the names cannot show (from the east minaret, 24 Dec 2026: a ra that ran into the heh, a shadda over the wrong letter): the drawing itself. For each word of a verse
+// a fault: a shadda not over the breadth of the letter that bears it in the Quran text
+// only asked (--drawings lists them): د ذ ر ز و running into the letter after them; dots, shaddas, dammas, fathas and kasras in another number than the Quran's word has. Tiles tie letters, leave dots
+// out and put some in, so each is looked up on the photo. What no machine sees here (a dot between two words, a letter of a wrong shape) only a strict blind reader finds: README, "Check"
+// A line `# as the original 94:7 فَارْغَبْ: why` anywhere in the drawing says that the tile itself has it so: that word is not asked.
+const DOTS = { ب: -1, ت: 2, ث: 3, ج: -1, خ: 1, ذ: 1, ز: 1, ش: 3, ض: 1, ظ: 1, غ: 1, ف: 1, ق: 2, ن: 1, ي: -2, ة: 2, پ: -3, چ: -3, ژ: 3 }, BREAKS = 'اأإآٱدذرزو';
+export function drawnShape(text) {
+  const w = [], out = [], look = [], asis = new Set([...text.matchAll(/^# as the original (\S+) ([^:\s]+)/gm)].map((m) => `${m[1]} ${m[2]}`));
+  for (const l of text.split('\n')) { if (l[0] === '=') { const [ref, ...r] = l.slice(1).trim().split(' '); w.push({ ref, word: r.join(' '), S: [] }); } else if (l.includes('|') && l[0] !== '#' && w.length) { const [n, pts, opt = ''] = l.split('|').map((x) => x.trim()); if (/pen=/.test(opt)) continue; w.at(-1).S.push({ n, k: n.replace(/[(~].*/, ''), parts: pts.split('/').map((q) => q.trim().split(/\s+/).map((v) => v.split(',').map(Number))) }); } }
+  const P = (s) => s.parts.flat(), span = (L) => { const x = L.flatMap(P).map((q) => q[0]); return [Math.min(...x), Math.max(...x)]; };
+  const fine = (s) => s.parts.flatMap((p) => p.slice(1).flatMap((b, i) => { const a = p[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6)); return Array.from({ length: n + 1 }, (_, j) => [0, 1, 2].map((c) => (a[c] ?? 28) + ((b[c] ?? 28) - (a[c] ?? 28)) * j / n)); }));
+  for (const { ref, word, S } of w) {
+    if (!/^\d+:\d+$/.test(ref) || word.includes('…') || asis.has(`${ref} ${word}`)) continue; const say = (m) => out.push(`${ref} ${word}: ${m}`), ask = (m) => look.push(`${ref} ${word}: ${m}`), L = [...letters(word.normalize('NFC'))], G = signs(word.normalize('NFC'));
+    const need = L.reduce((n, c, i) => n + (c === 'ي' && i === L.length - 1 ? 0 : Math.abs(DOTS[c] ?? 0)), 0), yeh = L.at(-1) === 'ي' ? 2 : 0, dots = S.filter((s) => /^dots?$/.test(s.k)).flatMap((s) => (s.parts.some((p) => p.length) ? P(s) : [])); if (dots.length !== need && dots.length !== need + yeh) ask(`${dots.length} dots drawn, its letters bear ${need}`);
+    // the strokes of each letter, in the order of the word: the strokes with its name, the n-th for its n-th coming (from the right)
+    const base = S.filter((s) => /^[\u0620-\u064a\u0671-\u06d3]+/.test(s.k)).map((s) => ({ ...s, c: skel(s.k.replace(/[^\u0620-\u064a\u0671-\u06d3]/g, '')), sp: span([s]) })), own = [], used = new Set();
+    if (base.some((s) => s.c.length > 1)) continue;                       // letters drawn together under one name: nothing can be said of their places
+    const kin = (c) => skel(c) || c; const more = base.filter((s) => s.n.includes('~')), main = base.filter((s) => !s.n.includes('~')).map((s, _, A) => { const q = more.filter((m) => m.c === s.c), one = A.filter((o) => o.c === s.c); const mine = q.filter((m) => one.every((o) => o === s || Math.abs(o.sp[0] - m.sp[1]) >= Math.abs(s.sp[0] - m.sp[1]))); const all = { ...s, parts: [...s.parts, ...mine.flatMap((m) => m.parts)] }; return { ...all, sp: 'درزو'.includes(s.c) || /[ذ]/.test(s.k) ? s.sp : span([all]) }; }), by = {};   // a letter with its further strokes
+     for (const s of main) (by[s.c] ??= []).push(s);
+    const count = {}; for (const c of L) count[kin(c)] = (count[kin(c)] || 0) + 1; for (const k in by) { const lam = k === 'ل' || k === 'ا'; by[k].sort((a, b) => (/\((\d)\)/.test(a.n) && /\((\d)\)/.test(b.n) ? +/\((\d)\)/.exec(a.n)[1] - +/\((\d)\)/.exec(b.n)[1] : 0) || (lam ? Math.max(...P(b).map((q) => q[0])) - Math.max(...P(a).map((q) => q[0])) : b.sp[1] - a.sp[1])); }
+    if (Object.keys(count).every((k) => (by[k]?.length || 0) === count[k])) {
+      const nth = {}; for (const c of L) { const k = kin(c); nth[k] = (nth[k] ?? -1) + 1; own.push(by[k][nth[k]]); }
+      L.forEach((c, i) => {
+        if (G[i].includes('\u0651')) { const m = S.filter((s) => s.k === 'shadda'); if (m.length && !(i && L[i - 1] === 'ل' && c === 'ل')) { const [a, b] = own[i].sp; if (!m.some((s) => { const [x, y] = span([s]); return (x + y) / 2 > a - 45 && (x + y) / 2 < b + 45; })) say(`no shadda over its ${c}, but at x ${m.map((s) => Math.round(span([s])[0])).join(', ')}`); } }
+        if (BREAKS.includes(c) && i + 1 < L.length && count[kin(c)] === 1 && count[kin(L[i + 1])] === 1) {
+          const A = fine(own[i]), B = fine(own[i + 1]); let near = 1e9, at; for (const a of A) for (const b of B) { const d = Math.hypot(a[0] - b[0], a[1] - b[1]) - (a[2] + b[2]) / 2; if (d < near) { near = d; at = a; } } if (near < -2 && !'اأإآٱل'.includes(L[i + 1]) && !'اأإآٱ'.includes(c)) ask(`its ${c} runs into the ${L[i + 1]} at x ${Math.round(at[0])}, y ${Math.round(at[1])}`);
+        }
+      });
+    }
+    const q = VERSE[ref]?.split(' ').find((v) => skel(v) === skel(word)) || word, bears = (re) => (q.normalize('NFC').match(re) || []).length, drawnN = (k) => S.filter((s) => s.k === k).length;
+    if (drawnN('shadda') > bears(/\u0651/g)) ask(`${drawnN('shadda')} shaddas drawn, the Quran's word has ${bears(/\u0651/g)}`);
+    if (drawnN('damma') > bears(/\u064f/g) + 2 * bears(/\u064c/g)) ask(`${drawnN('damma')} dammas drawn, the Quran's word has ${bears(/\u064f/g)}`);
+    const slant = drawnN('fatha') + drawnN('kasra'), may = bears(/[\u064e\u0650]/g) + 2 * bears(/[\u064b\u064d]/g) + bears(/[آإ]/g); if (slant > may) ask(`${slant} fathas and kasras drawn, the Quran's word has ${may}`);
+  }
+  return { faults: out, look };
+}
 const drawings = (d) => (existsSync(d) ? readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === 'refs' ? [] : drawings(p)) : f.endsWith('.draw') ? [p] : []; }) : []);
-for (const f of [...drawings(join(R, 'src/scenes')), ...drawings(join(R, 'src/lib'))]) for (const x of drawnFaults(readFileSync(f, 'utf8'))) wrong.push(`${relative(R, f)} ${x}`);
+for (const f of [...drawings(join(R, 'src/scenes')), ...drawings(join(R, 'src/lib'))]) { const s = readFileSync(f, 'utf8'); for (const x of drawnFaults(s)) wrong.push(`${relative(R, f)} ${x}`); const q = drawnShape(s); for (const x of q.faults) crooked.push(`${relative(R, f)} ${x}`); for (const x of q.look) asked.push(`${relative(R, f)} ${x}`); }
 if (selftest) {   // the check must catch these
   const T = [['ok', 'قُلْ هُوَ اللَّهُ أَحَدٌ'], ['SIGNS', 'قُلْ هُوَ اللَّهِ أَحَدٌ'], ['WORDS', 'إن الله وملائكته يصلون على يا أيها الذين آمنوا صلوا عليه وسلموا تسليما'], ['WORDS', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة كأنها كوكب دري'], ['letters', 'مثل نوره كمشكاة فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري'], ['WORDS', 'وما أدراك ما ليلة القدر ليلة القدر خير من ألف عام'], ['other', 'السلام عليك يا أبا عبد الله'],
     // the Quran's own spellings are no fault ...
@@ -142,6 +178,8 @@ if (selftest) {   // the check must catch these
     // ... but another letter or sign in them is
     ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَيةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَانِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['WORDS', 'اللَّهُ نُورُ السَّمَوَاتِ وَالْأَرْضِ مَثَلُ نُورِيهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمَوَاتُ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ'], ['SIGNS', 'اللَّهُ نُورُ السَّمُوَاتِ وَالْأَرْضِ مَثَلُ نُورِهِ كَمِشْكَوةٍ فِيهَا مِصْبَاحٌ']];
   { let n = 0; for (const [at, v] of Object.entries(VERSE)) { if (/:1$/.test(at) && at !== '1:1') continue; const j = judge(v); if (j.k === 'WORDS' || j.k === 'SIGNS') { if (!n++) console.log('FAIL', j.k, j.refs.join(), v.slice(0, 90), j.note); bad++; } } console.log(n ? `FAIL ${n} verses of the Quran text itself` : 'pass every verse of the Quran text itself (but the first ones, which carry the basmala)'); }
+  const E1 = '= 99:4 تُحَدِّثُ\nت | 400,100 390,150\nح | 330,160 380,170\nد | 250,100 270,200 300,210\nد~(tail) | 265,180 200,240\nث | 180,100 100,150\nshadda | 260,60\ndots | 400,60 380,60 150,60 140,40 130,60\n';
+  for (const [k, a, t] of [[0, 0, E1], [1, 0, E1.replace('shadda | 260', 'shadda | 60')], [0, 1, E1.replace('200,240', '178,104')], [0, 1, E1.replace(' 130,60', '')], [0, 0, `# as the original 99:4 تُحَدِّثُ: so on the tile\n${E1.replace('shadda | 260', 'shadda | 60')}`]]) { const q = drawnShape(t), ok = q.faults.length === k && q.look.length === a; console.log(ok ? 'pass' : 'FAIL', 'the drawing itself', q.faults.join(), q.look.join()); if (!ok) bad++; }
   const dr = (t) => drawnFaults(t).length, D1 = '= 99:4 يَوْمَئِذٍ\nي | 1,1\nو | 1,1\nم | 1,1\nئ | 1,1\nذ | 1,1\ndot | 1,1\n= 99:4 تُحَدِّثُ\nت | 1,1\nحد(low) | 1,1\nد~ | 1,1\nث | 1,1\n';
   for (const [k, t] of [[0, D1], [1, D1.replace('ث | 1,1', 'ب | 1,1')], [1, D1.replaceAll('99:4', '99:5')], [1, D1.replace('و | 1,1\n', '')], [0, D1.replace('تُحَدِّثُ', '…تُحَدِّثُ').replace('ت | 1,1\n', '')]]) { const n = dr(t); console.log(n === k ? 'pass' : 'FAIL', 'drawing', n); if (n !== k) bad++; }
   for (const [k, ref, t] of [[true, '6:45', 'والحمد لله رب العلمين'], [true, '37:182', 'والحمد لله رب العلمين'], [true, '37:182', 'وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ'], [true, '1:2', 'الحمد لله رب العالمين'],   // the same words in two verses: each is right, a third is not
@@ -151,6 +189,8 @@ if (selftest) {   // the check must catch these
 const seen = { ok: 0, letters: 0, SIGNS: 0, WORDS: 0, other: 0 };
 for (const [id, L] of Object.entries(S).sort()) for (const [t, j] of L) { seen[j.k]++; if (j.k === 'SIGNS' || j.k === 'WORDS') { bad++; console.log(`${j.k}  ${id}  ${j.refs.join(', ')}  ${[...j.at][0]}\n    ${t.slice(0, 160)}\n    look at: ${j.note}`); } else if (showAll) console.log(`${j.k}  ${id}  ${j.refs.join(', ')}  ${t.slice(0, 110)}`); }
 for (const w of wrong) console.log('WRONG VERSE ', w); bad += wrong.length;
+for (const w of crooked) console.log('DRAWING  ', w); bad += crooked.length;
+if (flagDrawings) for (const w of asked) console.log('LOOK     ', w); else if (asked.length) console.log(`${asked.length} words of drawings have other dots or signs than the Quran's, or letters that touch: often the original's own way; node tools/check-texts.mjs --drawings names them, look at each beside the photo`);
 console.log(`${Object.keys(S).length} scenes and libraries; ${seen.ok} right with their signs, ${seen.letters} right without (all) signs, ${seen.SIGNS} with another sign, ${seen.WORDS} with other words, ${seen.other} that are no verse (need a named edition)`);
 
 if (listTo) {
