@@ -61,6 +61,7 @@ function* build(ctx) {
       sun.color.copy(K.sun).lerp(K.moon, night); sun.intensity = MathUtils.lerp(2.75, 3.2, night); lights.back.intensity = lights.key.intensity = 0;
       lights.hemi.color.copy(K.sky).lerp(K.skyN, night); lights.hemi.groundColor.copy(K.ground).lerp(K.groundN, night); lights.hemi.intensity = MathUtils.lerp(1.95, 2.6, night);
       LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night);
+      dark = !whole && night > 0.5 && sky && sky.moonAlt < 1 ? 1 : 0; if (dark) sun.intensity *= 0.2;   // (no moon: hardly any light, and from above, not from under the ground)
       if (whole) {   // a night with a clear direction: one side in the moon, the other in the dark, where fires show
         const up = sky ? sky.moonAlt > 2 : true, m = up ? 0.55 + 0.45 * Math.min(1, (sky?.moonlight ?? 1) * 2) : 0.4; dark = night > 0.5 && !up ? 1 : 0;
         sun.intensity = MathUtils.lerp(2.75, 2.8 * m, night); lights.hemi.intensity = MathUtils.lerp(1.95, 0.85, night); moon = night > 0.5 ? [sun.intensity, lights.hemi.intensity] : null; LIGHT.bounce.value.copy(K.bounce).lerp(K.bounceN, night).multiplyScalar(1 - 0.6 * night);
