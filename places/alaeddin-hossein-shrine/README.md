@@ -58,6 +58,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | great hall's end walls: band, name, arches, knots, carved dado | `hall-ends.js`, `letters/ala.draw`, `letters/hall-ala.js` | dh-hall-end, dh-hall-end-whole |
 | great hall's south bays: recesses, tile linings, ledges with verses; piers' strapwork | `hall-bays.js`, `hall-south-wall.js` | dh-hall-bays, dh-hall-bays-wide |
 | strip under the tower's clock | `letters/tower-strip.js`, `clock-tower.js` | dh-tower-strip, dh-tower-strip-left, dh-tower-day |
+| star mosaics of the porch and galleries, star vaults; panels of the column by the minaret | `porch-girih.js`; `column-tiles.js` | dh-porch-tile, dh-porch-night, dh-permission-frame, dh-front-low, dh-girih-vault; scale by the brick courses |
+| road signs | `street-signs.js` | v-209IE-112.5, spots by eye |
 | framed permission to enter; star tile of the porch's back wall | `written.js`, `letters/frames/`; `porch-stars.js` | dh-permission-frame |
 | upper galleries' tiles | `gallery-tiles.js` | mh-04, c2018 |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
@@ -114,6 +116,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 16, 24 Dec 2026, 12:56, busy machine (load 9 to 16, so only the chip's least counts), milliseconds: opening view 5.4 by day, 5.8 by night, phone 4.8 and 4.6, tomb chamber 6.2, great hall 7.0, north hall 4.2, mosque 6.2, library 5.7, seminary 8.8, gallery 5.5, roofs 5.6, court 7.2; start-up 2.2 to 3.0 s. The whole frame of the opening view was 9.6 at the calmest moment: not under 6.
 Pass 14, 24 Dec 2026, 08:16, calm machine (load 1.7 to 3.7), 2560x1600, 90 frames, the version of its first step; milliseconds, whole frame / chip's least: opening view 8.1 / 5.4 by day, 8.5 / 5.8 by night, phone 18.7 / 4.4 and 13.9 / 4.6, tomb chamber 9.2 / 5.6, great hall 8.5 / 6.0, north hall 4.7 / 3.4,
 mosque 9.7 / 5.7, library 7.1 / 4.7, seminary 11.8 / 8.3, upper gallery 13.0 / 5.4, roofs 11.4 / 5.2, court 16.3 / 7.1; start-up 1.6 to 1.9 s. The chip keeps under 6 ms in the opening view, the tomb chamber, the mosque, the library and the gallery; seminary and court do not, nor does the whole frame anywhere but in the north hall. After the fifth step, 09:46, other work running (load 6 to 9), chip's least only: opening view 6.0 and 5.9, tomb chamber 5.7, great hall 7.0 (its south side is built in depth now), court 7.0, gallery 5.8.
 

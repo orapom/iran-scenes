@@ -465,3 +465,6 @@ P15 complete
 12:22 P16 first step ready: checks clean (culling 0 px but the one library eye, 79 jumps, flood), phone and night looked at
 12:24 P16 PUBLISHED 9dbdf36a first step. Next: mirror work of the tomb chamber and the great hall's vaults
 12:41 P16 second step: tomb's arm vaults in real folded glass, silver frames, zarih's foot and metals; checks clean
+12:41 P16 PUBLISHED f101569e second step. Next: dome's glaze, clock tower's tile, lantern; the zarih's three doubtful names once more
+12:50 ORCHESTRATOR: another worker goes through the shrine's public Eitaa channel (../dig/eitaa/FINDINGS.md when done). The owner may put hand-fetched pictures and films into ~/Downloads/alaeddin: look there at each new step, copy what is useful to ../dig/hand/, record its source, delete nothing there.
+12:59 P16 third step ready (dome, lanterns, tower tile, paving, road signs); measured at load 9 to 16 (chip least): day 5.4, night 5.8, phone 4.8/4.6, tomb 6.2, great hall 7.0, seminary 8.8, court 7.2; checks: culling 0 px but the one library eye of pass 15 (12807 px, inside the bookcase; again not looked at as a picture), 79 jumps, flood clean

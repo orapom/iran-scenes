@@ -14,7 +14,7 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [1152, 418];   // half bricks round, courses up the curve
-const T = [74, 152, 148], O = [208, 162, 84], W = [240, 236, 220], N = [62, 62, 98], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
+const T = [96, 152, 146], O = [210, 168, 94], W = [240, 236, 220], N = [76, 80, 104], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 
@@ -22,8 +22,8 @@ const net = (x, y) => {
   const u = x / COL, v = (y - Y0) / ROW, i0 = Math.floor(u), j0 = Math.floor(v); let s = 9, cell = null, m = 99;
   for (let i = i0; i <= i0 + 1; i++) for (let j = j0; j <= j0 + 1; j++) { const du = Math.abs(u - i), dv = v - j;
     if ((i + j) & 1) s = Math.min(s, 12 * (du + Math.abs(dv) * 2)); else { const q = 12 * (du + Math.abs(Math.abs(dv) - 0.25) * 2); if (q < m) { m = q; const c = ((i % 6) + 6) % 6; cell = [(TIER[j] || TIER[0])[c > 3 ? 6 - c : c]]; } } }
-  if (s < 6) return s < 1.1 ? N : s < 4.4 ? W : N;   // the small white lozenge in its blue edge
-  if (m > 10.6 || s < 6.9) return N; const c = cell[0]; if (m < 1.1) return N;
+  if (s < 6) return s < 1.3 ? N : s < 4.3 ? W : N;   // the small white lozenge in its blue edge
+  if (m > 10.35 || s < 7.1) return N; const c = cell[0]; if (m < 1.1) return N;
   if (c === X) return m < 3 ? O : m < 4.2 ? W : m < 7 ? O : T;
   if (c === W) return m < 4 ? W : m < 6.9 ? T : W;
   return m < 4.4 ? W : c === O ? (m < 6.1 ? T : O) : m < 5.7 ? O : c;

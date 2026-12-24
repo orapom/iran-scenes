@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 16, third step: the dome's light glaze, copper lanterns, the clock tower's dark star tile, road signs
+- **Reviewed by:** the scores after pass 15 (whole, minarets, dome, clock tower, square, streets); the session's own look beside bl07, bl08, c2017-3, nd22, v-209IE-112.5, day and night; dome's mean colour measured on bl07 and c2017-3.
+- **Dome:** lighter glaze and a greyer turquoise (mean 128, 131, 114 now, 124, 125, 102 before, 154, 153, 127 on bl07: still a little dark). **Lanterns:** warm copper instead of flat ochre.
+- **Clock tower:** the tile round the windows dark, as on c2017-3, where it had looked pale pink from afar; the boarded room on top dark brown.
+- **Square and court:** rosier stone with dried puddles and stains that can be seen from farther than a few steps.
+- **Streets:** the direction board in three fields and the board «پارکینگ» at the corner of Hosseini street, asphalt across the mouth of the side street (it was bare earth). The colonnade, shops, pines, bollards and parked cars of the film stand on the square and in Astaneh and Hosseini streets already; the scores' fixed spot looks up Sheikh Ruzbehan street, which the film does not show.
+- **Not changed:** the "daisies" of the dome's base (scores, point 9): c2015-minaret at full size shows just these ten-petalled stars in the arches, at this size.
+- **Tried again:** three more of the zarih's names, read blind from the drawing and then from the photo (`reviews/2026-12-24-pass16-read-back.md`): «يا راضي» likely (until now taken for «يا رضي»), «يا رازق» or «يا رزاق», «يا دائم» or «يا داعي»: not certain, so their ovals keep the scroll.
+
 ## 2026-12-24: pass 16, second step: cut glass in the tomb chamber's vaults, a quieter zarih
 - **Reviewed by:** the scores after pass 15 (points 1, 2, 8); the session's own look beside bl12, bl17, bl00, int2015-1, pano2014, day and night.
 - **Tomb chamber, vaults of the four arms:** real folded glass instead of a drawn sheet that ran out into streaks: fields of eight-pointed stars raised in the middle, some 9000 panes the size of a hand, each showing the chamber along its own ray, some green, some silver (bl12).

@@ -6,6 +6,7 @@ import { shared } from './context.js';
 import { Bag, box } from './kit.js';
 import { along, field, ribbon, shift, streetLamp, bin, wall } from './yard-kit.js';
 import { KERB_E, KERB_W, WALL, YARD } from './precinct-plan.js';
+import { build as roadSigns } from './street-signs.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/streets', name: { fa: 'خیابان‌های شیخ روزبهان، آستانه و حسینی', en: 'Sheikh Ruzbehan, Astaneh and Hosseini streets' },
@@ -27,6 +28,7 @@ export function build(ctx) {
   const mid = KERB_W.map(([x, z], i) => [(x + KERB_E[i][0]) / 2, (z + KERB_E[i][1]) / 2]), dash = (L, s, w, len) => along(L, s, (x, z, a) => F.add(M.lineWhite, box(-w / 2, w / 2, Y, Y + 0.006, -len / 2, len / 2).rotateY(a).translate(x, 0, z)), 3); dash(mid, 6, 0.12, 2.4);
   // Astaneh and Hosseini streets with the roundabout, its kerb painted yellow and white (v-209IE-90)
   F.add(M.asph, ribbon(shift(ASTANEH, 7.6), shift(ASTANEH, -8.4), Y - 0.004)); F.add(M.asph, ribbon(shift(HOSSEINI, 4.4), shift(HOSSEINI, -4.6), Y - 0.002)); F.add(M.asph, field([[-33, 101], [-22, 99], [-8, 101.6], [62, 102.4], [62, 121], [-8, 122], [-28, 130]], Y - 0.007));
+  F.add(M.asph, field([[-26, 131.5], [-60, 135.5], [-60, 111], [-56, 111.5], [-46, 109], [-36, 106], [-30, 104]], Y - 0.009));   // the mouth of the side street west of the square, asphalt from wall to wall (v-209IE-112.5)
   { const [x, z, r] = ROUND, n = 28; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2, w = Math.PI * 2 * r / n; F.add(i % 2 ? M.kerbY : M.kerbW, new BoxGeometry(w * 1.02, 0.34, 0.3).translate(0, 0.1, r).rotateY(a).translate(x, 0, z)); } F.add(M.sand, new CylinderGeometry(r - 0.1, r - 0.1, 0.24, 40).translate(x, 0.02, z)); B.add(M.gateStone, new CylinderGeometry(1.5, 1.7, 0.5, 24).translate(x, 0.35, z)); }
   dash([[-6, 110.4], [25.1, 109.9], [55.7, 112.6], [72.6, 115], [150, 130.4]], 7, 0.12, 2.6); dash(HOSSEINI.slice(1), 7, 0.1, 2);
   for (const [x, z, w, d, a] of [[-1.6, 111, 3.2, 14, 0], [-25.4, 95.4, 9, 3.2, 0.12]]) for (let k = 0; k < 7; k++) { const g = w > d ? box(-w / 2 + k * w / 7 + 0.15, -w / 2 + k * w / 7 + 0.75, Y, Y + 0.008, -d / 2, d / 2) : box(-w / 2, w / 2, Y, Y + 0.008, -d / 2 + k * d / 7 + 0.3, -d / 2 + k * d / 7 + 1.1); F.add(M.lineWhite, g.rotateY(a).translate(x, 0, z)); }
@@ -42,5 +44,5 @@ export function build(ctx) {
   for (const [x, z] of [[53, 62], [52.4, 88], [70.4, -8], [77.6, -58], [31, 93]]) bin(B, M, x, z, 1.4);
   // the yard beside the east building under its blue sheet, the walls between the court's building and the street
   { const P = YARD, L = [P[0], P[1], P[2], P[3], P[4]]; F.add(M.asph, field(L, -0.02)); wall(B, M.plasterWall, [P[1], P[2], P[3]], 0, 2.9, 0.25, M.render); B.add(M.sheetBlue, field([[53.8, 12.8], [59.9, 13.2], [58.3, 22], [57.5, 33.7], [53.4, 33.9]], 3.3)); for (const [x, z] of [[54.2, 13.4], [54.2, 23], [54, 33]]) B.add(M.iron, box(x - 0.05, x + 0.05, 0, 3.3, z - 0.05, z + 0.05)); }
-  const fl = F.group(false), so = B.group((m) => m !== M.warmLamp && m !== M.plastic); fl.name = 'street-floor'; so.name = 'street-things'; G.add(fl, so); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
+  const fl = F.group(false), so = B.group((m) => m !== M.warmLamp && m !== M.plastic); fl.name = 'street-floor'; so.name = 'street-things'; G.add(fl, so, roadSigns(ctx)); G.userData.floors = [fl]; G.userData.walls = [so]; return G;
 }
