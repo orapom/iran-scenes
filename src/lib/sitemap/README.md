@@ -152,5 +152,7 @@ switch to their floor when clicked.
 - 22 Dec 2026: review fixes: opens on the viewer's floor, floor buttons in one scrolling row, no name under the dot.
 - 22 Dec 2026: follows explore's levels (floors joined by stairs) when the floor ids match.
 - 22 Dec 2026: the corner map follows the eye; the full map opens on the whole place; small areas show their names when zoomed in.
+- 25 Dec 2026: in the air the marker's floor is that of the ground under one (it went by the eye's height: "mountain tombs" over the terrace). **Give `goto.level` wherever floors lie close over one another** (spiral stairs, low ceilings):
+  without it a jump takes the highest floor up to 0.6 m above the feet, which may be the next turn of the stair.
 - 22 Dec 2026: first version (panel, data, geo, the OSM draft tool, `explore.goto`); worked examples falak-ol-aflak
   and shazdeh-garden.

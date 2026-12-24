@@ -122,7 +122,8 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   const last = { x: NaN }, D = 180 / Math.PI; let raf = 0, was = 0, drawn = 0, speed = 0;
   function seen() {
     const x = getView()?.explore, cam = x?.camera; if (!cam) return null; const p = cam.position, e = cam.matrixWorld.elements, dx = -e[8], dz = -e[10], yaw = Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : last.b || 0, hf = 2 * Math.atan(Math.tan(cam.fov / D / 2) * cam.aspect) * D;
-    const [E, N] = M.toEN(p.x, p.z), fl = (x.active && M.floors.find((q) => q.id === x.level)) || M.floorOf(p.y); return { E, N, y: p.y * k, brg: yawToBearing(mapData.north || 0, yaw), yaw, hf, active: x.active, floor: fl, px: p.x, py: p.y, pz: p.z };
+    const [E, N] = M.toEN(p.x, p.z), own = x.active && M.floors.find((q) => q.id === x.level), h = !own && x.active && x.fly ? x.heightAt?.(p.x, p.z) : NaN, fl = own || M.floorOf(Number.isFinite(h) ? h + 1.6 : p.y);   // (in the air: the floor under one, not the one at that height)
+    return { E, N, y: p.y * k, brg: yawToBearing(mapData.north || 0, yaw), yaw, hf, active: x.active, floor: fl, px: p.x, py: p.y, pz: p.z };
   }
   function follow(secs, snap) {   // the corner map's camera: behind you and above, wider when you are fast or high
     if (!deep || !me || state !== 'mini') return; const [x, z] = deep.model.toXZ([me.E, me.N]), g = deep.model.topAt(me.E, me.N, 0), feet = Math.max(g, me.y - 1.6), base = Math.min(deep.bigSpan * 0.8, (mapData.miniSpan || 160) * 0.62), high = feet - g;
