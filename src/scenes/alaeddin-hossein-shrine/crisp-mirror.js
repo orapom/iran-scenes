@@ -1,97 +1,7 @@
-// Mirror work that shows the room: every facet looks along its own reflected ray and gives back what stands there, at its true place: carpet, marble dado, tall
-// doors full of daylight, the silver vault, the lamps as hard sparks. Nothing is lit, nothing is noise: what flashes changes as one walks, facet by facet, and
-// broad smooth stretches of small mosaic go bright and dark as a whole (the picture of the south hall straight up, dh-hall-up; int2015-2; dh-tomb-up for the tomb).
-//   crisp(ctx, 'hall' | 'tomb' | 'pier', { map, tint, gain, piece, tilt, edge, paint })      a Material
-//     faceted geometry (attribute `aF`: two random numbers and the distance to the facet's edges in metres): facetGeometry(); else `piece`: metres, the side of the small
-//     flat pieces a smooth surface is laid with (drawn along the uv, which must be metres times `per`), `tilt`: how far they lean; `cell`: 'loz' for slanting lozenges halved into two panes, else six-sided pieces; `map` multiplies (what the glass is cut into)
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MeshBasicMaterial } from 'three';
-import { shared } from './context.js';
-import { DZ, PIERS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
+// The shapes cut mirror is laid in: single plane facets, stars raised to a point, ribs, folded fans, for the glass of mirror-glass.js (until pass 21 its material stood here too).
+//   facetGeometry()   triangles, each a plane mirror of its own: attribute `aF` (two random numbers) and `aE` (distance to its edges in metres)
+import { BufferGeometry, Float32BufferAttribute } from 'three';
 
-const f = (v) => Number(v).toFixed(4), v3 = (c) => `vec3(${new Color(c).toArray().map(f).join(', ')})`;
-const HASH = `float h1(vec3 p) { return fract(sin(dot(p, vec3(12.989, 78.233, 37.719))) * 43758.5453); } vec3 h3(vec3 p) { return fract(sin(vec3(dot(p, vec3(12.99, 78.23, 3.71)), dot(p, vec3(39.35, 11.13, 7.13)), dot(p, vec3(73.1, 27.9, 1.93)))) * 43758.55); }`;
-// what a ray from p along r meets in the south hall (its true size; SOUTH), day d = 1, night 0. `k`: how blurred (0 sharp .. 1 the whole room run together)
-const HALL = `
-  vec3 roomAt(vec3 p, vec3 r, float d, float k) {
-    vec3 a = vec3(${f(-SOUTH.x)}, 0.0, ${f(SOUTH.z1)}), b = vec3(${f(SOUTH.x)}, 9.6, ${f(SOUTH.z0)}), q = clamp(p, a + 0.02, b - 0.02), t3 = (mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4) * sign(r + 1e-5); t3 = abs(t3); float t = min(t3.x, min(t3.y, t3.z)); vec3 h = q + r * t, c;
-    vec3 n = h3(floor(h * 2.2)); float day = d * 1.0;
-    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(2.61, 3.61)) - 0.5; float o = length(u * vec2(1.15, 1.0)); c = mix(vec3(0.17, 0.15, 0.13), vec3(0.5, 0.41, 0.29), smoothstep(0.24, 0.27, o)); c = mix(c, vec3(0.47, 0.33, 0.25), smoothstep(0.38, 0.41, max(abs(u.x), abs(u.y)))); c *= 0.62 + 0.5 * n.x; c += day * vec3(0.55, 0.6, 0.66) * (exp(-(h.z - ${f(SOUTH.z1)}) * 0.45) + exp(-(24.2 - abs(h.x)) * 0.5)); }
-    else if (h.y > 9.55) c = vec3(0.17, 0.175, 0.19) * (0.4 + 1.5 * n.y * n.x + 0.5 * n.z);
-    else { bool side = abs(h.x) > ${f(SOUTH.x - 0.05)}, south = !side && h.z > ${f(SOUTH.z0 - 0.1)}; float s = side ? h.z + ${f(20.9 - DZ)} : h.x, w = side ? 4.6 : (abs(s) < 2.65 ? 5.3 : 4.31), e = side ? fract(s / w + 0.5) - 0.5 : (abs(s) < 2.65 ? s / 5.3 : fract((abs(s) - 2.65) / 4.31) - 0.5); e *= w;
-      c = h.y < 1.9 ? vec3(0.44, 0.46, 0.41) * (0.8 + 0.3 * n.x) : mix(vec3(0.24, 0.25, 0.27), vec3(0.5, 0.5, 0.52), n.y * n.y);
-      if (south) { c = h.y < 1.9 ? c : (h.y < 5.2 ? mix(vec3(0.2, 0.27, 0.42), vec3(0.5, 0.45, 0.3), step(1.55, abs(e))) : vec3(0.46, 0.42, 0.3)); if (abs(h.x) < 2.3) c = vec3(0.95, 0.56, 0.1) * (0.35 + 1.0 * n.x); }
-      else { float door = step(abs(e), 1.25) * step(0.75, h.y) * step(h.y, 3.9 - 1.1 * abs(e)); float bar = step(0.07, abs(fract(e * 1.55) - 0.5)); c = mix(c, mix(vec3(0.012, 0.018, 0.035), vec3(1.7, 1.95, 2.25), day) * mix(0.35, 1.0, bar), door); } }
-    // the lamps: a bulb under every capital, seen as a hard point; blurred ones only lift the tone
-    float y = 5.0 - p.y; if (y * r.y > 0.0) { vec3 g = p + r * (y / r.y); if (abs(g.x) < 24.0 && g.z < ${f(-10 + DZ)} && g.z > ${f(-32.5 + DZ)}) { vec2 u = vec2(abs(g.x) < 2.65 ? abs(abs(g.x) - 2.65) : fract((abs(g.x) - 2.65) / 4.31 + 0.5) * 4.31 - 2.155, (fract((g.z + ${f(10.9 - DZ)}) / 4.36 + 0.5) - 0.5) * 4.36); float dl = length(u - vec2(0.3)) / (0.18 + 0.05 * length(g - p) * (1.0 + 6.0 * k)); c += vec3(1.0, 0.88, 0.68) * mix(5.5, 0.9, k) * exp(-dl * dl); } }
-    return c; }`;
-// the tomb chamber: green lamp over the zarih, the great chandelier under the dome, honey-green dado, brown and rose carpets
-const TOMB_ = `
-  vec3 roomAt(vec3 p, vec3 r, float d, float k) {
-    vec3 c, h; float t = 60.0; vec3 a = vec3(-4.6, 0.0, -7.0), b = vec3(4.6, 12.5, 5.2), q = clamp(p, a + 0.02, b - 0.02), t3 = abs((mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4)); t = min(t3.x, min(t3.y, t3.z)); h = q + r * t; vec3 n = h3(floor(h * 2.6));
-    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(2.61, 3.61) + vec2(0.5, 0.0)) - 0.5; float o = length(u * vec2(1.15, 1.0)); c = mix(vec3(0.14, 0.12, 0.1), vec3(0.48, 0.37, 0.25), smoothstep(0.24, 0.28, o)) * (0.7 + 0.5 * n.x); }
-    else if (h.y < 1.2) c = vec3(0.5, 0.53, 0.42) * (0.8 + 0.3 * n.x);
-    else c = mix(vec3(0.2, 0.2, 0.17), vec3(0.74, 0.7, 0.55), n.x * n.y) * (0.75 + 0.5 * n.z);
-    if (abs(h.x) < 1.9 && h.z < -6.6 && h.y > 0.4 && h.y < 3.3) c = vec3(0.72, 0.5, 0.2) * (0.5 + 0.9 * n.z);     // the zarih
-    if (h.x > 4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1); if (h.x < -4.5 && abs(h.z) < 0.7 && h.y > 4.6 && h.y < 7.0) c += d * vec3(0.7, 0.85, 1.1);
-    // the green lamp lights what is near it: seen in the glass as a green room there
-    float g = length((h - vec3(0.0, 5.0, -5.2)) * vec3(0.8, 0.7, 1.0)); c = mix(c, c * vec3(0.55, 1.22, 0.74) + vec3(0.0, 0.06, 0.025), exp(-g * g * 0.13));
-    for (int i = 0; i < 2; i++) { vec3 o = i == 0 ? vec3(0.0, 5.0, 0.0) : vec3(0.0, 4.5, -4.4); vec3 m = o - p; float l = length(m), cs = dot(m / l, r), ra = (i == 0 ? 1.05 : 0.4) / l; float an = sqrt(max(0.0, 2.0 - 2.0 * cs)) / ra; float br = exp(-an * an * mix(1.1, 0.35, k)); vec3 w = floor(r * 26.0 + p * 2.0); c += (i == 0 ? vec3(1.0, 0.86, 0.62) : vec3(0.3, 1.0, 0.55)) * br * mix(0.35 + 7.0 * pow(h1(w), 5.0), 0.9, k); }
-    return c; }`;
-// the two halls of square piers (PIERS; the western one is the eastern one's mirror image): bright by day and night, for lamps and daylight fall on clear glass from everywhere (dh-pierhall-3, os1972)
-const PIER = `
-  vec3 roomAt(vec3 p, vec3 r, float d, float k) {
-    float sx = p.x < 0.0 ? -1.0 : 1.0; p.x *= sx; r.x *= sx; vec3 a = vec3(${f(PIERS.x0)}, 0.0, ${f(PIERS.zn)}), b = vec3(${f(PIERS.x1)}, p.z > ${f(PIERS.rows[0])} || p.z < ${f(PIERS.rows[1])} ? ${f(PIERS.low)} : ${f(PIERS.top)}, ${f(PIERS.zs)}), q = clamp(p, a + 0.02, b - 0.02), t3 = abs((mix(a, b, step(0.0, r)) - q) / (abs(r) + 1e-4)); float t = min(t3.x, min(t3.y, t3.z)); vec3 h = q + r * t, c, n = h3(floor(h * 2.4));
-    if (h.y < 0.06) { vec2 u = fract(h.xz / vec2(2.61, 3.61)) - 0.5; float o = length(u * vec2(1.15, 1.0)); c = mix(vec3(0.2, 0.17, 0.15), vec3(0.55, 0.43, 0.32), smoothstep(0.24, 0.27, o)); c = mix(c, vec3(0.5, 0.33, 0.27), smoothstep(0.38, 0.41, max(abs(u.x), abs(u.y)))); }
-    else if (h.y < 1.55) c = vec3(0.66, 0.6, 0.47) * (0.8 + 0.3 * n.x);
-    else { c = mix(vec3(0.3, 0.33, 0.34), vec3(0.86, 0.9, 0.9), n.x * 0.55 + n.y * 0.45); bool lng = abs(h.z - b.z) < 0.05 || abs(h.z - a.z) < 0.05; float s = fract((h.x - 9.3) / 5.1) - 0.5; if (lng && abs(s) < 0.15 && h.y < 3.4) c = mix(vec3(0.2, 0.12, 0.05), vec3(0.95, 0.66, 0.16), d) * (0.5 + 0.6 * n.z); }
-    for (int i = 0; i < 4; i++) { vec3 o = i == 0 ? vec3(${f(PIERS.px[0] - 2.4)}, 5.9, ${f(PIERS.ax)}) : i == 1 ? vec3(17.1, 5.9, ${f(PIERS.ax)}) : i == 2 ? vec3(17.1, 3.8, -11.6) : vec3(17.1, 3.8, -25.4), m = o - p; float l = length(m), cs = dot(m / l, r), ra = (i < 2 ? 0.62 : 0.34) / l, an = sqrt(max(0.0, 2.0 - 2.0 * cs)) / ra; c += vec3(1.0, 0.95, 0.86) * exp(-an * an * 0.8) * (i < 2 ? 4.0 : 2.4) * mix(1.0, 0.25, k); }
-    return c; }`;
-// Seen from more than a step or two away the small pieces run together: what one reads is a calm dark or silver ground on which the light of lamps and windows lies in broad pools, the drawing cut into it, and few hard
-// white points where a piece happens to face a lamp (int2015-1, int2015-2, dh-pierhall-1). pool(): that broad light at p; sparks(): the points, a pixel or two wide at every distance, few bright and many faint
-const LAMP = (o, c, k, d) => `{ vec3 m = ${o} - p; float l2 = dot(m, m); m /= sqrt(l2); L += ${c} * (${k[0]} * max(0.0, dot(n, m)) + ${k[1]} * pow(max(0.0, dot(r, m)), 7.0)) / (1.0 + ${d} * l2); }`;
-const POOL = {
-  tomb: `vec3 L = vec3(0.13, 0.135, 0.13); ${LAMP('vec3(0.0, 5.2, 0.0)', 'vec3(1.0, 0.9, 0.74)', ['0.95', '1.5'], '0.10')} ${LAMP('vec3(0.0, 5.0, -5.0)', 'vec3(0.22, 1.0, 0.5)', ['1.0', '1.5'], '0.16')}
-    { float sx = p.x < 0.0 ? -1.0 : 1.0; ${LAMP('vec3(sx * 5.6, 3.0, -6.6)', 'vec3(0.86, 0.94, 1.0)', ['0.7', '1.0'], '0.3')} } ${LAMP('vec3(0.0, 1.6, 6.4)', 'vec3(0.9, 0.96, 1.05) * d', ['0.5', '0.8'], '0.12')}
-    { float u = smoothstep(3.95, 4.15, p.y), w = 0.5 + 0.5 * sin(p.x * 1.3 + p.y * 0.9 + 0.7) * sin(p.z * 1.1 - p.y * 0.8); L += u * vec3(0.03, 0.2, 0.095) * exp(-(p.y - 4.05) * 0.55) * (0.35 + 0.65 * w); L += vec3(0.03, 0.2, 0.1) * smoothstep(11.5, 14.5, p.y) * (0.5 + w); L = mix(vec3(dot(L, vec3(0.3, 0.45, 0.25))) * vec3(0.99, 1.02, 1.0), L, 0.18 + 0.62 * u); }`,
-  hall: `vec3 L = mix(vec3(0.1, 0.098, 0.096), vec3(0.34, 0.31, 0.27), 1.0 - d); float a = p.z - ${f(SOUTH.z1)}, e = ${f(SOUTH.x)} - abs(p.x), up = smoothstep(4.0, 10.0, p.y); vec3 w = normalize(vec3(0.0, 2.6 - p.y, -a - 0.6)), x = normalize(vec3(sign(p.x) * (e + 0.6), 2.6 - p.y, 0.0));
-    L += d * vec3(0.9, 0.95, 1.0) * (exp(-a * 0.13) * (0.32 * max(0.0, dot(n, w)) + 0.95 * pow(max(0.0, dot(r, w)), 5.0)) + exp(-e * 0.17) * (0.3 * max(0.0, dot(n, x)) + 0.9 * pow(max(0.0, dot(r, x)), 5.0))) * (1.0 - 0.35 * up); L += d * 0.1 * max(0.0, -n.y) * vec3(1.0, 0.92, 0.84);
-    { vec2 k = vec2(abs(p.x) < 2.65 ? abs(p.x) - 2.65 : (fract((abs(p.x) - 2.65) / 4.31 + 0.5) - 0.5) * 4.31, (fract((p.z + ${f(10.9 - DZ)}) / 4.36 + 0.5) - 0.5) * 4.36); L += (1.0 - d) * vec3(0.85, 0.74, 0.56) * exp(-dot(k, k) * 0.3 - pow((p.y - 5.4) / 2.6, 2.0)); }`,
-  pier: `float sx = p.x < 0.0 ? -1.0 : 1.0; vec3 L = vec3(0.30, 0.312, 0.322) * (0.75 + 0.5 * sin(p.x * 0.9 + p.y * 1.3) * sin(p.z * 0.8 - p.y)); ${LAMP(`vec3(sx * 11.9, 5.7, ${f(PIERS.ax)})`, 'vec3(1.0, 0.97, 0.9)', ['1.0', '2.6'], '0.055')} ${LAMP(`vec3(sx * 17.1, 5.7, ${f(PIERS.ax)})`, 'vec3(1.0, 0.97, 0.9)', ['1.0', '2.6'], '0.055')} ${LAMP(`vec3(sx * 17.1, 3.7, ${f(-11.6)})`, 'vec3(1.0, 0.95, 0.86)', ['0.6', '1.0'], '0.1')} ${LAMP(`vec3(sx * 17.1, 3.7, ${f(-25.4)})`, 'vec3(1.0, 0.95, 0.86)', ['0.6', '1.0'], '0.1')}
-    ${LAMP('vec3(0.0, 5.2, -18.5)', 'vec3(1.0, 0.9, 0.7)', ['0.9', '1.2'], '0.1')} { float gl = length((p - vec3(0.0, 6.5, -12.0)) * vec3(0.8, 0.6, 0.35)); L *= mix(vec3(1.0), vec3(0.42, 1.15, 0.55), 0.8 * exp(-gl * gl * 0.12) * smoothstep(3.6, 4.6, p.y)); }`,   // the arm toward the zarih stands in its green light (dh-pierhall-1)
-};
-const CALM = (room) => `
-  vec3 pool(vec3 p, vec3 n, vec3 V, float d) { vec3 q = p * vec3(1.9, 1.5, 1.9), r = reflect(V, normalize(n + 0.13 * sin(q.yzx * 1.7 + 1.3 * sin(q.zxy)) + 0.05 * sin(q.zxy * 5.3))); ${POOL[room]} return L; }
-  float spk(vec2 p, float q, float px, vec3 V, float sd) { vec2 g = p / q, id = floor(g); vec3 h = fract(sin(vec3(dot(id, vec2(127.1, 311.7)), dot(id, vec2(269.5, 183.3)), dot(id, vec2(419.2, 371.9))) + sd) * 43758.5453); float d = length(g - id - 0.25 - 0.5 * h.xy) * q, on = smoothstep(0.8, 1.0, fract(h.z * 9.0 + dot(V, vec3(5.1, 3.7, 4.3)) * (1.0 + 2.0 * h.x))), a = pow(fract(h.y * 7.7 + h.x), 5.0); return on * (0.16 + 3.6 * a) * (1.0 - smoothstep(px * 0.45, px * (0.95 + 0.9 * a), d)); }
-  float sparks(vec2 p, float px, vec3 V, float sd) { float lv = max(0.0, log2(px * 5.5 / 0.016)), l = floor(lv), k = lv - l, q = 0.016 * exp2(l); px = max(px, 0.0016); return spk(p, q, px, V, sd + l * 17.0) * (1.0 - k) + spk(p, q * 2.0, px, V, sd + (l + 1.0) * 17.0) * k + 0.8 * spk(p + 0.37, q * 2.7, px * 1.3, V, sd + 5.0); }`;
-let N = 0;
-export function crisp(ctx, room = 'hall', o = {}) {
-  const C = shared(ctx), S = C.S, m = new MeshBasicMaterial({ color: new Color(o.tint ?? '#f2f3f2'), side: DoubleSide }), id = ++N, faceted = !o.piece, per = o.per ?? [1, 1]; if (o.map) { m.map = o.map; m.map.repeat.set(1 / per[0], 1 / per[1]); }
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uNightK = C.U.uLamp; void S;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp, vWn; varying vec2 vPu; ${faceted ? 'attribute vec3 aF; attribute vec3 aE; varying vec3 vF, vE;' : ''}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\n vec4 cw = vec4(transformed, 1.0); vec3 cn = normal;\n #ifdef USE_INSTANCING\n cw = instanceMatrix * cw; cn = mat3(instanceMatrix) * cn;\n #endif\n vWp = (modelMatrix * cw).xyz; vWn = normalize(mat3(modelMatrix) * cn); vPu = uv; ${faceted ? `vF = aF; vE = aE;\n #ifdef USE_INSTANCING\n vF.xy = fract(aF.xy + instanceMatrix[3].xz * vec2(0.37, 0.53));\n #endif` : ''}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uNightK; varying vec3 vWp, vWn; varying vec2 vPu; ${faceted ? 'varying vec3 vF, vE;' : ''}\n${HASH}\n${room === 'tomb' ? TOMB_ : room === 'pier' ? PIER : HALL}\n${CALM(room)}`)
-      .replace('#include <opaque_fragment>', `{ vec3 V = normalize(vWp - cameraPosition), n = normalize(vWn); if (dot(n, V) > 0.0) n = -n; float day = 1.0 - uNightK, dist = length(vWp - cameraPosition); vec3 col, spark = vec3(0.0);
-        ${faceted ? `vec3 j = vec3(vF.x, vF.y, fract(vF.x * 7.3 + vF.y * 3.1)) - 0.5; vec3 fn = normalize(n + j * ${f(o.tilt ?? 0.12)}); vec3 r = reflect(V, fn); float gz = dot(-V, fn);
-          float fk = smoothstep(8.0, 28.0, dist); col = roomAt(vWp, r, day, 0.75 * fk) * mix(0.72 + 0.5 * vF.y, 0.94, 0.55 * fk);${o.green ? ' float upG = smoothstep(3.75, 4.6, vWp.y) * (0.72 + 0.28 * smoothstep(11.0, 4.6, vWp.y)); { float tl = dot(col, vec3(0.3333)); float q = 0.55 * vF.x + 0.45 * fract(vF.y * 5.1 + dot(V, vec3(1.7, 1.1, 1.9))); col *= mix(0.1, 1.15, smoothstep(0.12, 0.95, tl)) * (0.16 + 0.5 * q + 3.4 * pow(q, 9.0)); col = col * 0.6 + pool(vWp, fn, V, day) * (0.02 + 0.3 * q * q + 2.6 * pow(q, 9.0)); }' : ''} col += 0.05 * vec3(0.9, 0.96, 1.05);${room === 'pier' ? ' { float q = 0.5 * vF.x + 0.5 * fract(vF.y * 5.1 + dot(V, vec3(1.7, 1.1, 1.9))); col = pool(vWp, fn, V, day) * (0.08 + 0.75 * q * q + 3.6 * pow(q, 9.0)) * 0.8 + col * 0.1; }' : ''}${room === 'hall' && o.deep !== 0 ? ' { float tl = dot(col, vec3(0.3333)); col *= mix(mix(0.36, 0.7, uNightK), mix(0.6, 1.1, uNightK), smoothstep(0.25, 1.3, tl)); col = col / (1.0 + 0.3 * max(0.0, tl - 0.4)); }' : ''}
-          float e = min(vE.x, min(vE.y, vE.z)), aw = max(fwidth(e), 1e-5), w = ${f(o.edge ?? 0.004)}, on = clamp(w / aw, 0.0, 1.0); float li = (1.0 - smoothstep(max(w, aw) * 0.6, max(w, aw) * 1.3, e)) * on; col = mix(col, vec3(0.62, 0.65, 0.68) * (0.55 + 0.45 * day), li * ${f(o.line ?? 0.6)});`
-        : `float farP = smoothstep(4.5, 6.5, dist); /* farther off no piece is seen by itself: a tone of its own is enough */ float px = max(length(dFdx(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}))), length(dFdy(vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)})))); vec2 pu = vPu * vec2(${f(o.uvm?.[0] ?? 1)}, ${f(o.uvm?.[1] ?? 1)}); float lv = max(0.0, log2(px * 2.6 / ${f(o.piece)})), l0 = floor(lv), fr_ = lv - l0; col = vec3(0.0);
-          for (int i = 0; i < 2; i++) { float l = l0 + float(i), s = ${f(o.piece)} * exp2(l); ${o.cell === 'loz' ? `vec2 q2 = vec2(pu.x / s + pu.y / (s * 1.9), pu.x / s - pu.y / (s * 1.9)); vec2 id2 = floor(q2), f2 = fract(q2); float hf = step(f2.x, f2.y); vec3 j = h3(vec3(id2 + 0.5, hf * 5.0 + l * 3.0)); vec3 lean = vec3(j.xy, fract(j.x + j.y * 3.0)) - 0.5; vec3 r = reflect(V, normalize(n + lean * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? (room === 'pier' ? 0.36 : 0.62))} : 1.0)));
-            float he = min(min(f2.x, 1.0 - f2.x), min(f2.y, 1.0 - f2.y)), se = 1.0 - smoothstep(0.03, 0.03 + 1.6 * px / s, he); vec3 c_ = farP < 1.0 ? roomAt(vWp, r, day, min(0.35, l * 0.08)) : vec3(0.0); c_ = mix(c_, vec3(0.2 + 0.55 * j.z * j.z), farP); c_ = c_; c_ *= mix(0.5 + 1.15 * j.z * j.z, 0.9, min(0.8, l * 0.28)); c_ *= 1.0 - 0.38 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }` : `vec2 g = pu / vec2(s, s * 1.7320508) ; vec2 g2 = g + 0.5, a = fract(g) - 0.5, b = fract(g2) - 0.5; bool A = dot(a * vec2(1.0, 1.732), a * vec2(1.0, 1.732)) < dot(b * vec2(1.0, 1.732), b * vec2(1.0, 1.732)); vec2 hid = A ? floor(g) : floor(g2) + 0.37; vec3 j = h3(vec3(hid, l * 3.0 + floor(vWn.x * 1.5 + 9.0))) ;
-            vec3 r = reflect(V, normalize(n + (j - 0.5) * ${f(o.tilt ?? 0.3)} * (l > 0.5 ? ${f(o.calm ?? (room === 'pier' ? 0.36 : 0.62))} : 1.0))); vec2 hq = A ? a : b; hq.y *= 1.7320508; hq = abs(hq); float he = 0.5 - max(hq.x, dot(hq, vec2(0.5, 0.8660254))), se = 1.0 - smoothstep(0.02, 0.02 + 1.6 * px / s, he); vec3 c_ = farP < 1.0 ? roomAt(vWp, r, day, min(0.35, l * 0.08)) : vec3(0.0); c_ = mix(c_, vec3(0.2 + 0.55 * j.z * j.z), farP); c_ = c_ * (0.75 + 0.5 * j.z); c_ *= 1.0 - 0.55 * se * smoothstep(1.2, 0.2, l); col += c_ * (i == 0 ? 1.0 - fr_ : fr_); }`}
-          { // near by the pieces, each with its own picture; farther off their calm mean and few sparks
-            float tl = dot(col, vec3(0.3333)), nearK = (1.0 - smoothstep(1.2, 4.5, dist)) * ${f(o.near ?? 0.75)} + ${f(o.own ?? 0.34)}; vec3 L = pool(vWp, n, V, day); float dm = ${o.map ? 'dot(texture2D(map, vMapUv).rgb, vec3(0.3333))' : '0.7'}; vec3 cp = mix(vec3(tl), col, 0.55) * (0.35 + 0.9 * dot(L, vec3(0.3333))) * mix(vec3(1.0), L / max(0.05, dot(L, vec3(0.3333))), 0.6);
-            col = mix(L * ${f({ tomb: 0.52, hall: 0.95, pier: 0.4 }[room])}, cp * 1.25, nearK); col *= mix(1.0, 0.34 + 0.95 * dm, ${f(o.draw ?? (room === 'pier' ? 0.6 : 0.8))});${o.paint ? ` col = mix(col, vec3(0.2) + 0.3 * L, ${f(o.paint)});` : ''}
-            spark = sparks(pu, px, V, floor(vWn.x * 3.0 + vWn.z * 5.0 + 0.5)) * ${f(o.sparks ?? 1)} * (0.4 + 1.7 * L) * mix(vec3(1.0, 0.9, 0.74), vec3(0.86, 0.95, 1.05), 0.5 + 0.5 * sin(pu.x * 91.0 + pu.y * 57.0)); }${room === 'hall' && o.inlay ? `
-          { vec3 mq = texture2D(map, vMapUv).rgb; float sa = max(mq.r, max(mq.g, mq.b)) - min(mq.r, min(mq.g, mq.b)); col = mix(col, vec3(0.2 + 0.3 * day + 0.3 * uNightK) + 0.3 * col, smoothstep(0.12, 0.35, sa) * 0.85); }   // threads and stars of coloured glass: calm, seen as a drawing from afar` : ''}${o.bars ? `
-          { vec3 mp = texture2D(map, vMapUv).rgb; float br = smoothstep(0.93, 0.985, min(mp.r, min(mp.g, mp.b))); vec3 rb = reflect(V, normalize(n + 0.05 * sin(vWp.yzx * 40.0))); col = mix(col, 0.35 * roomAt(vWp, rb, day, 0.4) + 1.35 * pool(vWp, n, V, day) + 0.05, br * 0.8); }   // the drawn bars: whole strips of clear glass, not small pieces` : ''}`}
-        ${room === 'tomb' && o.green ? `{ // green tubes lie on the ledge and shine up the walls, the green lamp over the zarih does the rest; between them patches of the chandelier's silver and gold (pano2014, dh-tomb-up, bl12). Under the ledge clear silver.
-          float lu = dot(col, vec3(0.3, 0.5, 0.2)), pa = 0.5 + 0.5 * sin(vWp.x * 1.3 + vWp.y * 0.9 + 0.7) * sin(vWp.z * 1.1 - vWp.y * 0.8); float near = exp(-pow(max(0.0, vWp.y - 4.1) / 3.2, 2.0)); float gk = upG * clamp(0.1 + 0.36 * near + 0.42 * pa + 0.45 * smoothstep(11.8, 13.0, vWp.y), 0.0, 0.62) * ${f(1 - (o.silver ?? 0))}; ${faceted ? 'gk *= 0.25 + 1.1 * smoothstep(0.3, 0.75, vF.y);' : ''}
-          col = mix(mix(col, lu * vec3(0.98, 1.02, 1.05), 0.5 * (1.0 - upG)), lu * vec3(0.46, 1.08, 0.68), gk) * (0.92 + 0.06 * upG + 0.5 * near * upG) + vec3(0.004, 0.03, 0.012) * upG * (0.4 + near); }` : ''}
-        outgoingLight = col * ${o.mute ? `mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))), ${f(o.mute)})` : 'diffuseColor.rgb'} * ${f(o.gain ?? 1.4)} + spark; }\n#include <opaque_fragment>`);
-  };
-  m.customProgramCacheKey = () => `alaeddin-crisp-${id}`; m.userData.n = 'crisp'; m.userData.faceted = faceted; return m;
-}
 // triangles [[a, b, c], ...] each a plane mirror; toward: a function of the middle giving the side that is seen
 export function facetGeometry(T, toward, seed = 7) {
   const P = [], N0 = [], U = [], F = [], E = []; let s = seed; const R = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -135,14 +45,4 @@ export function fans(at, nor, rows, o = {}) {
     // under the rim a narrow dark lip, so that each scale stands off the next
     for (let j = 0; j < n; j++) { const a = ac + hw * Math.sin((-1 + 2 * (j + 0.5) / n) * 1.5), p = off(at(a, Math.min(1, f1)), nor(a, Math.min(1, f1)), -deep); T.push([rim[j], rim[j + 1], p]); } } });
   return T;
-}
-
-// Letters cut from gold mirror on a painted ground (the great hall's bands), for inscription()'s `material`: what is yellow shows the room in pieces of 4 cm, the ground keeps its own colour under the hall's light
-export function goldMirror(ctx, color = '#ffffff') {
-  const C = shared(ctx), m = new MeshBasicMaterial({ color: new Color(color) });
-  m.onBeforeCompile = (sh) => { sh.uniforms.uNightK = C.U.uLamp; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn;').replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * normal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uNightK; varying vec3 vWp, vWn;\n${HASH}\n${HALL}`).replace('#include <opaque_fragment>', `{ vec3 dc = diffuseColor.rgb, V = normalize(vWp - cameraPosition), n = normalize(vWn); float day = 1.0 - uNightK, gk = smoothstep(0.12, 0.4, dc.r - dc.b), px = length(fwidth(vWp)), s = 0.045 * exp2(floor(max(0.0, log2(px * 2.4 / 0.045))));
-      vec3 j = h3(floor(vWp / s + 0.01)), c = vec3(0.0); if (gk > 0.0) { vec3 r = roomAt(vWp, reflect(V, normalize(n + (j - 0.5) * 0.24)), day, 0.05); c = vec3(1.0, 0.7, 0.2) * (0.1 + 1.35 * r) * (0.6 + 0.7 * j.z); }
-      float lb = 0.74 + 0.26 * exp(-abs(vWp.y - 5.2) * 0.8); outgoingLight = mix(dc * lb * mix(vec3(0.9, 0.96, 1.0), vec3(1.0, 0.93, 0.82), uNightK), c, gk); }\n#include <opaque_fragment>`); };
-  m.customProgramCacheKey = () => 'alaeddin-gold-mirror'; return m;
 }

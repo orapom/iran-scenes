@@ -461,3 +461,35 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T20:38,f66480b8,20,after,great-hall,today,6,7,88,claude-opus-5-6,rebuild,code,8,mirrors do not reflect
 2026-12-24T20:38,f66480b8,20,after,north-hall-from-pass-17,today,5,4,50,claude-opus-5-6,none,,0,bare hall contradicts the newer one
 2026-12-24T20:38,f66480b8,20,after,museum-from-pass-20,today,5.5,7,85,claude-opus-5-6,none,,0,opaque teal glass and flat light
+2026-12-24T22:13,381e21c9,21,after,whole,today,6.5,7,95,claude-opus-5-6,refine,code,4,paving too clean and light too even
+2026-12-24T22:13,381e21c9,21,after,front,today,6.5,7.5,95,claude-opus-5-6,none,,0,tiles look like printed sheets
+2026-12-24T22:13,381e21c9,21,after,great-iwan,today,6,7,90,claude-opus-5-6,none,,0,round back arch and narrow marble surround
+2026-12-24T22:13,381e21c9,21,after,porch-galleries,today,5.5,6,85,claude-opus-5-6,none,,0,oversized wallpaper tiles in galleries
+2026-12-24T22:13,381e21c9,21,after,minarets,today,6.5,7,95,claude-opus-5-6,none,,0,boxy muqarnas and plain canopy
+2026-12-24T22:13,381e21c9,21,after,dome,today,7,7.5,95,claude-opus-5-6,none,,0,turquoise base roll nearly missing
+2026-12-24T22:13,381e21c9,21,after,east-face,today,6,7,90,claude-opus-5-6,none,,0,blank text boards and cartouches
+2026-12-24T22:13,381e21c9,21,after,west-face,today,5.5,6,80,claude-opus-5-6,refine,code,3,inscription frieze replaced by star tiles
+2026-12-24T22:13,381e21c9,21,after,court,today,6.5,6.5,90,claude-opus-5-6,rebuild,code,6,cold grey paving instead of warm beige
+2026-12-24T22:13,381e21c9,21,after,square,today,6.5,7,90,claude-opus-5-6,rebuild,code,4,one repeated slab without coloured bands
+2026-12-24T22:13,381e21c9,21,after,clock-tower,today,6.5,7,95,claude-opus-5-6,none,,0,pale coarse tile fields and blank billboard side
+2026-12-24T22:13,381e21c9,21,after,tomb-chamber,today,6,7,90,claude-opus-5-6,none,,0,mirror work is grey speckle without reflections
+2026-12-24T22:13,381e21c9,21,after,zarih,today,6.5,7.5,95,claude-opus-5-6,new,code,33,orange plastic gold and simplified relief
+2026-12-24T22:13,381e21c9,21,after,south-hall,today,5.5,6,85,claude-opus-5-6,refine,code,3,matt grey mirror with stencilled flowers
+2026-12-24T22:13,381e21c9,21,after,side-porticos,today,5.5,6.5,85,claude-opus-5-6,refine,code,9,tile scrolls too large and broken shoes
+2026-12-24T22:13,381e21c9,21,after,mosque-outside,today,6.5,7.5,95,claude-opus-5-6,refine,code,3,flat orange doors with weak lattice
+2026-12-24T22:13,381e21c9,21,after,mosque-inside,today,6,5.5,80,claude-opus-5-6,rebuild,code,14,flat light and no photo to check
+2026-12-24T22:13,381e21c9,21,after,north-hall,today,5.5,6,80,claude-opus-5-6,none,,0,near-black noisy mirror and no photo to check
+2026-12-24T22:13,381e21c9,21,after,seminary,today,6.5,7,90,claude-opus-5-6,rebuild,code,8,corner arch walled up instead of open
+2026-12-24T22:13,381e21c9,21,after,library,today,6,7,80,claude-opus-5-6,light,code,1,one shelf wall instead of parallel stacks
+2026-12-24T22:13,381e21c9,21,after,museum,today,2,1,5,claude-opus-5-6,none,,0,frame does not show the museum
+2026-12-24T22:13,381e21c9,21,after,observatory-roofs,today,6.5,7,90,claude-opus-5-6,new,code,6,painted slots and stretched brick
+2026-12-24T22:13,381e21c9,21,after,precinct-air,today,6.5,7.5,95,claude-opus-5-6,none,,0,blotchy white paving
+2026-12-24T22:13,381e21c9,21,after,east-court,today,6.5,6.5,85,claude-opus-5-6,none,,0,box benches and flat board gates
+2026-12-24T22:13,381e21c9,21,after,streets,today,6.5,5.5,65,claude-opus-5-6,none,,0,column gate and shops and signs not shown
+2026-12-24T22:13,381e21c9,21,after,car-park,today,7,6.5,90,claude-opus-5-6,none,,0,ground and kerbs too clean
+2026-12-24T22:13,381e21c9,21,after,texts,today,6.5,7.5,85,claude-opus-5-6,new,code,33,uneven strokes and crude gold kufic
+2026-12-24T22:13,381e21c9,21,after,pier-halls,today,5.5,6.5,85,claude-opus-5-6,refine,code,4,dull mirror and missing wooden partitions
+2026-12-24T22:13,381e21c9,21,after,long-walls,today,6.5,7,85,claude-opus-5-6,none,,0,blank friezes and lumpy portal muqarnas
+2026-12-24T22:13,381e21c9,21,after,great-hall,today,5.5,6.5,85,claude-opus-5-6,none,,0,noisy mirror and burnt-out piers at night
+2026-12-24T22:13,381e21c9,21,after,north-hall-from-pass-17,today,5,4.5,60,claude-opus-5-6,none,,0,bare generic hall and no photo to check
+2026-12-24T22:13,381e21c9,21,after,museum-from-pass-20,today,6,7.5,90,claude-opus-5-6,refine,code,5,smooth simple objects and flat light

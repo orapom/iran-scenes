@@ -5,7 +5,7 @@ import { CylinderGeometry, Group, MeshBasicMaterial } from 'three';
 import { inscription } from '../../lib/script/inscription.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
-import { crisp, goldMirror } from './crisp-mirror.js';
+import { crisp, goldMirror } from './mirror-glass.js';
 import FAR from './letters/hall-ala.far.js';
 import { inside } from './inside.js';
 import { prisms, rect } from './inner-kit.js';

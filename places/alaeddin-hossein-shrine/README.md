@@ -49,7 +49,8 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls' short south faces | `hall-wing.js`, `wing-chains.js` (pilasters, square Kufic), `wing-sheets.js` | c2017-4 (east), os2282 and os2095 (west) |
 | side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
 | gold doorway's enamel, framed sheets | `portal-sheets.js` | dh-gold-door, bl11 |
-| great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated; mirror glass that works out what it shows |
+| great hall | `south-hall.js`, `hall-vaults.js`, `hall-south-wall.js`, `crisp-mirror.js` | vaults, ribs and capitals repeated |
+| mirror glass of all rooms | `mirror-glass.js`, `rooms-seen.js`, `rooms-seen/`, `room-probe.js`, `make-rooms-seen.mjs` | every pane looks into a picture of its own room, taken out of this scene; run the maker again after a greater change of a room |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
 | seminary, library, museum | `seminary.js`, `seminary-cell.js` (the cells' fronts, eitaa-2404-9, eitaa-1474-1), `seminary-corner.js` (both cut corners), `seminary-bay.js`, `seminary-front.js`, `seminary-sheets.js`, `library.js`, `books.js`, `museum.js` | the shrine's own film, mh-16, dh-seminary-corner, dh-seminary-face, v-N71oR-cell |
@@ -124,6 +125,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 22, 24 Dec 2026, 22:44, load 4 to 6, in turn with the live version of pass 21, the chip's least of two rounds: tomb chamber 7.2 and 7.5 against 7.9 and 6.9, halls of piers 5.3 and 5.4 against 5.2 and 5.3, great hall 9.1 and 7.6 against 8.4 and 7.3: no difference beyond the scatter.
+
 Pass 21, 24 Dec 2026, 21:29 to 21:54, a very busy machine (load 8 to 56: not settled, to be measured again when calm), the chip's least: opening view 6.1 to 6.3 by day where the version without the paving's wear had 5.6 to 5.8 in turn with it, 6.4 by night, phone 7.2 and 4.9, tomb chamber 6.9, halls of piers 6.0, north hall 5.6, mosque 7.6, library 9.0, seminary 13.1, upper gallery 5.8, roofs 5.8, court 7.1 to 7.5 (the same with and without the wear). The wear's shader was made lighter after that (three of its seven looks into the noise only near by); its gain is not measured.
 
 Pass 20, 24 Dec 2026, 20:14, after its changes, load 7 to 13 (the chip's least): opening view 5.5 by day, 6.1 by night, phone 4.6 and 4.8, tomb chamber 6.5, halls of piers 5.1 to 5.4, great hall 7.1, north hall 6.2, mosque 6.1, library 6.2, seminary 9.4, upper gallery 5.7, roofs 6.0, court 7.3; whole frame of the opening view 9.4 to 13.7 ms, start 2.0 s.

@@ -700,3 +700,13 @@ From eitaa-2404-9 (Aug 2025, two bays straight on) and eitaa-1474-1 (May 2025, t
 | Observatory's lecture room | walls in pale boards 0.45 m high between brown uprights; at the back a pair of doors in a timber frame 2.3 m broad with two slanting struts; a side door near the back; seats on low steps; mineral tiles 0.6 m; lamps let in; air cooler | B; that it lies in the low building beside the drum: C; which end is the back, its door to the roof: D | eitaa-2986-1, -2981-5 (post of 30 Dec 2025) |
 | Halls of piers today | no blue cloth behind the preacher's place in 2025 and 2026; black or printed cloths of single days | B | eitaa-4295-5, -1956-4, -2697-2, -2793-7 |
 | Museum, more things | two engraved brass vases, a flared copper one, cards in clear stands; a dervish's bowl on a chain; an iron mortar with pestle; a lacquered two-leaved door with coloured glass in gilt tracery, orange blossoms, two painted panels with figures and verses in small nastaliq (not copied) | B; which case holds what: D | eitaa-1598-1, -4, -5, eitaa-1595-2 |
+
+<a id="mirror-work-pass-22"></a>
+## Mirror work and partition, pass 22
+| # | What | Value | Grade | From |
+|---|---|---|---|---|
+| P22-1 | How the glass reads | no even grain: broad pale streaks where a rib or web turns toward a lamp or window, brown where it looks to the carpet, dark elsewhere; sparks in clusters round the lamps' mirrored places | B | int2015-2, dh-pierhall-1 |
+| P22-2 | Partition in the halls of piers | from pier to pier under the beam, at the line x = 19.95, across both northern aisles: about five boards a bay, red-brown raised panels (small, tall, two rails, low), a strip of frosted panes on top, a narrow door at the northern end | B, number of boards C | dh-pierhall-3: stair underside, end wall and piers stand in one view with it |
+| P22-3 | The same in the western hall | wood and a turned rail post at the left edge, with the door wall straight ahead: the other way round than on dh-pierhall-3, so the mirror image | C | dh-pierhall-7 |
+| P22-4 | Rail before it | about 0.95 m high, turned bars about 0.17 m apart, movable feet; other pieces of it stand before the end wall on days of ceremony (not built) | B | dh-pierhall-3, dh-pierhall-2 |
+| P22-5 | Great iwan's section | on mh-04 straightened, half width 2.3 m: below the tip by 0.31, 0.65, 1.11, 1.60, 2.16 m at 0.29, 0.54, 0.76, 0.90, 0.98 of the half width; ours within 0.1 to 0.2 m | B | mh-04 |

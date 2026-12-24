@@ -8,7 +8,7 @@ import { rng } from '../../tex.js';
 import { shared } from './context.js';
 import { guard, rect } from './inner-kit.js';
 import { DZ, SOUTH } from './inner-plan.js';
-import { crisp } from './crisp-mirror.js';
+import { crisp } from './mirror-glass.js';
 import { inside } from './inside.js';
 import { khatai } from './khatai.js';
 import FAR from './letters/hall-south.far.js';

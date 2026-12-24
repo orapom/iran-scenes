@@ -587,3 +587,5 @@ P20 complete
 21:57 P21 where to go on: (1) measure when calm; seminary (13 on a busy chip) and library first; (2) the end of the niche's band from dh-mosque-wall and dh-mosque-mihrab; (3) zarih's west band and corner names from 2738-1; (4) great hall: names on the piers (2136-1: «یا کافی», «یا معافی»), sura 82; (5) the front's names 8 and 9 on the right strip after 3624-2, «یا قهار» after 1822-1
 21:57 P21 cleaned: servers on 8233 and 8234 stopped, both dist folders, this pass's pictures and tracing folders deleted; kept in .work: p21.sh, p21 (scripts), keep21 (six frames), keep20
 P21 complete
+22:14 P22 begun: scores after pass 21 read
+22:47 P22 mirror work by a new method (each room taken out of the scene as a small picture, every pane looks into it), partition of the halls of piers, iwan vault, portico scrolls, court paving: looked at, checked; publishing

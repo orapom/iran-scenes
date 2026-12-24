@@ -1,0 +1,17 @@
+// Takes the mirrored rooms out of the running scene for rooms-seen.js: open a build of it first (node tools/serve.mjs 8233 <folder>), then
+//   node src/scenes/alaeddin-hossein-shrine/make-rooms-seen.mjs [hall pier tomb]
+// Twice in a row after a greater change of a room: the first picture still holds the mirror work as it looked with the old one.
+import { chromium } from 'playwright'; import fs from 'node:fs'; import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url)), URL0 = process.env.URL0 || 'http://localhost:8233/alaeddin-hossein-shrine/', AT = { hall: '0,3.2,-45.2,1,3.2,-45.2', pier: '17.1,3.4,-18.5,18,3.4,-18.5', tomb: '0,2.7,1.9,0,2.7,0' }, rooms = process.argv.slice(2);
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+try { for (const room of rooms.length ? rooms : Object.keys(AT)) { const half = [];
+  for (const theme of ['day', 'night']) { const p = await b.newPage({ viewport: { width: 900, height: 600 } }); p.on('pageerror', (e) => console.log('ERROR', String(e).slice(0, 300))); p.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600)));
+    await p.goto(`${URL0}?debug=1&theme=${theme}&cam=${AT[room]},70`); await p.waitForFunction(() => !!window.__view, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+    const r = await p.evaluate(async ([room, day]) => { const A = window.__alaeddin, M = A.mats, X = await A.probe(); for (let i = 0; i < 20; i++) window.__view.frame();
+      for (const o of Object.values(A.P)) if (/^(tomb|zarih|furnish|inner-dome|crystal|south-hall|pier-hall|nave)/.test(o.name) || ['tomb', 'zarih', 'furnish', 'inner-dome', 'crystal', 'south-hall', 'pier-hall', 'nave'].some((k) => A.P[k] === o)) { o.visible = true; o.traverse((q) => { if (q.name !== 'shadow' && q.parent !== null && q.userData.lod === undefined) q.visible = true; }); }
+      // lamps and windows as strong as they are beside a lit wall
+      const hot = [[M.bulb, room === 'hall' ? 40 : 90], [M.candle, 40], [M.beadsW, 3], [M.tulip, 4]]; if (day) hot.push([M.fan, 2.6], [M.pane, 3.0], [M.pFan, 1.8], [M.pWin, 1.5], [M.pAmber, 1.7], [M.amberPane, 1.7], [M.stained, 2], [M.lattice, 2]);
+      const { P, mean } = X.take(A, A.renderer, room, hot, [A.P.pilgrims, A.P.visitors]); const c = document.createElement('canvas'); c.width = 262; c.height = 194; c.getContext('2d').putImageData(new ImageData(P, 262, 194), 0, 0); return { png: c.toDataURL('image/png'), mean }; }, [room, theme === 'day']);
+    console.log(room, theme, 'mean light', r.mean.toFixed(3)); half.push(r.png); await p.close(); }
+  const p = await b.newPage(), out = await p.evaluate(async (h) => { const c = document.createElement('canvas'); c.width = 262; c.height = 388; const g = c.getContext('2d'); for (const [i, s] of h.entries()) { const im = new Image(); im.src = s; await im.decode(); g.drawImage(im, 0, i * 194); } return c.toDataURL('image/webp', 0.9); }, half); await p.close();
+  fs.writeFileSync(join(here, 'rooms-seen', `${room}.js`), `// made by make-rooms-seen.mjs out of this scene itself: what the mirror work of this room shows (rooms-seen.js)\nexport default '${out}';\n`); console.log(room, Math.round(out.length / 1024), 'KB'); if (process.env.KEEP) fs.writeFileSync(join(process.env.KEEP, `${room}.webp`), Buffer.from(out.split(',')[1], 'base64')); } } finally { await b.close(); }

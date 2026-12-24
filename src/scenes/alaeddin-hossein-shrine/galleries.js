@@ -3,7 +3,7 @@
 // In the inner bay's back wall a doorway leads to the stair (stairs.js; the stair is on no photo). Built for the right
 // half of the front in its own frame (x from the middle, the face at z = 0); front.js mirrors it.
 import { CylinderGeometry, SphereGeometry } from 'three';
-import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
+import { Bag, arch as arch0, box, face, moulding, quads, reveal } from './kit.js';
 import { rail } from './facade.js';
 import { vault } from './inner-kit.js';
 import { STAIR } from './rooms-plan.js';
@@ -17,14 +17,14 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-other-rooms', 'reference photos c2018, c2017-1, mh-04, mh-12 (SOURCES.md)'],
   budget: { tris: 9000 },
 };
-const D = 2.6;
+const D = 2.6, arch = (o, n = 22) => arch0(o, n);   // drawn finely: one stands a step away from these arches
 export const BACK_DOOR = { w: 1.1, h: 2.0, tip: 2.5 }, SIDE_ARCH = { z: 1.0, w: 1.3, h: 2.03, tip: 2.17 };
 export function galleries(B, M, ups, T, zStair) {
   // a rib of yellow brick with a line of white dots on its inner side, round an opening
   const edge = (f, pts, w = 0.13, d = 0.07) => { B.add(M.galBrick, f(moulding(pts, w, d).translate(0, 0, 0.002))); B.add(M.galDots, f(moulding(offset(pts, w), 0.07, 0.012).translate(0, 0, 0.004))); };
   ups.forEach((o, i) => {
     const y = o.y0, hw = o.w / 2, zb = -T - D, last = i === ups.length - 1, q = { x: SIDE_ARCH.z, w: SIDE_ARCH.w, y0: y + 0.001, spring: y + SIDE_ARCH.h, apex: y + SIDE_ARCH.tip }, dr = { x: o.x, w: BACK_DOOR.w, y0: y + 0.001, spring: y + BACK_DOOR.h, apex: y + BACK_DOOR.tip };
-    B.add(M.galV, vault({ w: o.w, spring: o.spring, apex: o.apex, d: D, n: 10 }).translate(o.x, 0, -T));
+    B.add(M.galV, vault({ w: o.w, spring: o.spring, apex: o.apex, d: D, n: 22 }).translate(o.x, 0, -T));
     // the back wall: the stair's doorway in the inner bay, a blind arch in the outer one
     B.add(i ? M.galO : M.galW, face(arch({ ...o, w: o.w + 0.08, apex: o.apex + 0.07 }), i ? [] : [arch(dr)]).translate(0, 0, zb)); edge((g) => g.translate(0, 0, zb), arch(dr));
     if (i) B.add(M.galV, face(arch(dr), [], { u0: 0.3 }).translate(0, 0, zb + 0.012)); else { B.add(M.brick, reveal(arch(dr), zb, zStair, false)); B.add(M.galW, face([[o.x - 1.2, y], [o.x + 1.2, y], [o.x + 1.2, y + 2.7], [o.x - 1.2, y + 2.7]]).translate(0, 0, zStair - (STAIR.z1 - STAIR.z0) + 0.012)); }   // the stair's far wall opposite the doorway carries the same tile (D)
