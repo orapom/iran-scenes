@@ -367,3 +367,34 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-24T15:10,9fade2a3,17,after,long-walls,today,5.5,6,78,claude-opus-5-6,rebuild,code,14,frieze text and niche muqarnas missing
 2026-12-24T15:10,9fade2a3,17,after,great-hall,today,6,6.5,85,claude-opus-5-6,none,,0,smeared vault facets and blank frieze
 2026-12-24T15:10,9fade2a3,17,after,north-hall-from-pass-17,today,4.5,4,55,claude-opus-5-6,none,,0,bare untextured walls and ceiling
+2026-12-24T17:25,a243a5ce,18,after,whole,today,6.5,7,93,claude-opus-5-6,refine,code,12,computer-made sky and paving
+2026-12-24T17:25,a243a5ce,18,after,front,today,6.5,7.5,95,claude-opus-5-6,none,,0,coarse balcony lattice and flat tile ornament
+2026-12-24T17:25,a243a5ce,18,after,great-iwan,today,6,6.5,92,claude-opus-5-6,refine,code,10,vault is a regular pyramid grid
+2026-12-24T17:25,a243a5ce,18,after,porch-galleries,today,5.5,6,88,claude-opus-5-6,light,code,2,oversized flat rosettes and blank doors
+2026-12-24T17:25,a243a5ce,18,after,minarets,today,6.5,7,95,claude-opus-5-6,none,,0,muqarnas too shallow
+2026-12-24T17:25,a243a5ce,18,after,dome,today,7,7.5,95,claude-opus-5-6,refine,code,6,drum and octagon tiles too coarse
+2026-12-24T17:25,a243a5ce,18,after,east-face,today,5.5,7,92,claude-opus-5-6,rebuild,code,110,oversized scrollwork and blank cartouches
+2026-12-24T17:25,a243a5ce,18,after,west-face,today,5,5.5,82,claude-opus-5-6,rebuild,code,12,inscription frieze replaced by a pattern
+2026-12-24T17:25,a243a5ce,18,after,court,today,6,6.5,88,claude-opus-5-6,none,,0,buildings behind the tower missing
+2026-12-24T17:25,a243a5ce,18,after,square,today,6,7,90,claude-opus-5-6,none,,0,faceted curtains and dummy posters
+2026-12-24T17:25,a243a5ce,18,after,clock-tower,today,6.5,7,93,claude-opus-5-6,none,,0,grey mosaic panels and scribbled billboard
+2026-12-24T17:25,a243a5ce,18,after,tomb-chamber,today,6,7,92,claude-opus-5-6,none,,0,random large vault shards and black bars
+2026-12-24T17:25,a243a5ce,18,after,zarih,today,6.5,7,93,claude-opus-5-6,none,,0,noisy gold relief and medallions without names
+2026-12-24T17:25,a243a5ce,18,after,south-hall,today,4.5,5.5,75,claude-opus-5-6,refine,code,5,curtain blocks the view and mirrors are flat
+2026-12-24T17:25,a243a5ce,18,after,side-porticos,today,5.5,7,90,claude-opus-5-6,none,,0,cartoon-sized tile scrolls
+2026-12-24T17:25,a243a5ce,18,after,mosque-outside,today,6,7,92,claude-opus-5-6,none,,0,flat wood without lattice depth
+2026-12-24T17:25,a243a5ce,18,after,mosque-inside,today,5,5,82,claude-opus-5-6,none,,0,flat brick and plastic columns with no photo
+2026-12-24T17:25,a243a5ce,18,after,north-hall,today,6,6,88,claude-opus-5-6,none,,0,coarse mirror shards with no photo
+2026-12-24T17:25,a243a5ce,18,after,seminary,today,5.5,6.5,88,claude-opus-5-6,light,code,3,black trunks and polygon vine leaves
+2026-12-24T17:25,a243a5ce,18,after,library,today,5,5.5,82,claude-opus-5-6,none,,0,flat light and mottled orange panes
+2026-12-24T17:25,a243a5ce,18,after,museum,today,5.5,7,90,claude-opus-5-6,none,,0,plain exhibits and blank frames
+2026-12-24T17:25,a243a5ce,18,after,observatory-roofs,today,5.5,6.5,85,claude-opus-5-6,none,,0,flat brick and bare roof
+2026-12-24T17:25,a243a5ce,18,after,precinct-air,today,5,6.5,85,claude-opus-5-6,none,,0,repeated box city without the mountain
+2026-12-24T17:25,a243a5ce,18,after,east-court,today,6,6,82,claude-opus-5-6,none,,0,blank blue frieze and slab gates
+2026-12-24T17:25,a243a5ce,18,after,streets,today,6,5,72,claude-opus-5-6,none,,0,gateway and shops not shown
+2026-12-24T17:25,a243a5ce,18,after,car-park,today,6,6,82,claude-opus-5-6,none,,0,blue asphalt and box backdrop
+2026-12-24T17:25,a243a5ce,18,after,texts,today,6.5,7.5,85,claude-opus-5-6,new,code,105,crest medallions with scrolls instead of names
+2026-12-24T17:25,a243a5ce,18,after,pier-halls,today,5.5,6.5,88,claude-opus-5-6,rebuild,code,20,opaque yellow windows and wrong marble
+2026-12-24T17:25,a243a5ce,18,after,long-walls,today,6,7,90,claude-opus-5-6,rebuild,code,22,blank inscription frieze
+2026-12-24T17:25,a243a5ce,18,after,great-hall,today,6,7,90,claude-opus-5-6,refine,code,25,smeared vault facets and even light
+2026-12-24T17:25,a243a5ce,18,after,north-hall-from-pass-17,today,4.5,4.5,75,claude-opus-5-6,light,code,4,bare smeared walls with no photo

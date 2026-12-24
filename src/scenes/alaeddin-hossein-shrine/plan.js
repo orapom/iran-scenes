@@ -10,7 +10,7 @@ export const FRONT = { z: 12.2, hw: 14.0, top: 11.95, wall: 0.9,
 export const PORTICO = { z0: 7.8, y: 0.02, spring: 3.35, apex: 5.25, x1: 12.6 };
 // the side faces (east; the west one is its mirror image), z along the wall
 export const SIDE = { x: 13.9, z0: 11.4, z1: -8.5, top: 12.3, tile0: 1.58, band: [10.67, 11.69],
-  iwan: { z: -0.45, hw: 2.68, spring: 7.5, apex: 10.08, d: 4.6 }, panel: { z: 9.6, w: 2.85 },
+  iwan: { z: -0.45, hw: 2.68, spring: 7.5, apex: 10.08, d: 4.9 }, panel: { z: 9.6, w: 2.85 },
   bays: [5.42, -6.28], bw: 3.36, up: { y0: 6.2, spring: 8.35, apex: 10.12 }, low: { y0: 0, spring: 3.55, apex: 5.43 }, rail: 7.15 };
 // the halls; their north end by OpenStreetMap and three satellite pictures laid over each other: the north-east corner is cut off, from the east wall's end
 // at z = ze to x = cut on the north wall, which leans 1.2 degrees: z = zn there, zw at the west corner

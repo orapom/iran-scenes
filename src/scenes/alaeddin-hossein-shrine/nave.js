@@ -6,7 +6,7 @@ import { inside } from './inside.js';
 import { FLOOR, NAVE, PIERS, TOMB } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
 import { blind, guard, prisms, vault, lower, place, rect, strip } from './inner-kit.js';
-import { ribs, starFacets } from './crisp-mirror.js';
+import { tombVault } from './tomb-vault.js';
 import { great } from './crystal.js';
 import { small } from './pier-hall.js';
 
@@ -43,8 +43,7 @@ function parting(M, l) { const S = new Bag(), n = Math.max(1, Math.round(l / 0.9
 export function build(ctx) {
   const { M: I } = inside(ctx), M = Object.create(I, { edge: { get: () => I.pEdge }, net: { get: () => I.pWall } }), G = new Group(), B = new Bag('nave'); G.name = 'nave'; guard.line = null; const E = sides(M); for (const [m, L] of E.m) for (const g of L) { B.add(m, mirrorX(g)); B.add(m, g); }
   // the arms' vaults: east and west in warm, north and south in clear star glass
-  const L = arch({ ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, 22), l = PIERS.x0 - H, put = (g, m, ry, x, z) => { const q = new Mesh(g, m); q.rotation.y = ry; q.position.set(x, 0, z); q.name = 'arm-vaults'; G.add(q); }; put(starFacets(L, l, 0.34, 9), M.pVaultG, -P / 2, H, C); put(starFacets(L, l, 0.34, 9), M.pVaultG, P / 2, -H, C); put(starFacets(L, -9.2 - (C + H), 0.34, 15), M.pVault, P, 0, C + H); put(starFacets(L, C - H - Q.z1, 0.34, 21), M.pVault, 0, 0, C - H);
-  for (const [ry, x, z, d, warm] of [[-P / 2, H, C, l, 1], [P / 2, -H, C, l, 1], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) { const R = ribs(L, d, { w: 0.22 }), g = (q) => q.rotateY(ry).translate(x, 0, z); B.add(warm ? M.pGold : M.pWall, g(R.bands)); B.add(M.pEdge, g(R.rims)); B.add(warm ? M.pGold : M.pWall, g(R.stars)); }
+  const L = arch({ ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, 22), l = PIERS.x0 - H, put = (g, m, ry, x, z) => { const q = new Mesh(g, m); q.rotation.y = ry; q.position.set(x, 0, z); q.name = 'arm-vaults'; G.add(q); }; void L; for (const [ry, x, z, d, warm] of [[-P / 2, H, C, l, 1], [P / 2, -H, C, l, 1], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) { const T = new Bag(); put(tombVault(T, M, { ...BIG, y0: Q.spring, spring: Q.spring + 0.001 }, d, 0, { band: M.pGrid, flower: M.pFlower, star: M.pEdge, rope: M.pEdge }), warm ? M.pVaultG : M.pVault, ry, x, z); place(B, T, ry, x, z); }
   for (const [ry, x, z, d] of [[-P / 2, H, C, l], [P / 2, -H, C, l], [P, 0, C + H, -9.2 - C - H], [0, 0, C - H, C - H - Q.z1]]) B.add(M.pWall, vault({ w: BIG.w + 0.16, spring: BIG.spring, apex: BIG.apex + 0.1, d }).rotateY(ry).translate(x, 0, z));   // behind the panes
   // the south arm's end over the arch to the zarih, the north arm's round the amber door's back
   { const T = new Bag(), o = { x: 0, w: 3.6, y0: 0.001, spring: 4.7, apex: 7.1 }; T.add(M.pWall, face(arch({ ...BIG, y0: 0 }, 18), [arch(o, 14)])); guard(T, M.pEdge, arch({ ...o, y0: DADO }, 14), 0.12, 0.05); for (const s of [-1, 1]) T.add(M.onyxH, box(s > 0 ? 1.8 : -A, s > 0 ? A : -1.8, 0, DADO, -0.02, 0.012)); place(B, T, P, 0, -9.2); const U = new Bag(), d = { x: 0, w: 2.1, y0: 0.001, spring: 2.6, apex: 3.75 }; U.add(M.pWall, face(arch({ ...BIG, y0: 0 }, 18), [arch(d, 14)])); guard(U, M.pEdge, arch({ ...d, y0: DADO }, 14), 0.1, 0.05); guard(U, M.pGold, arch({ ...d, w: 2.3, y0: DADO, apex: 3.88 }, 14), 0.2, 0.03); for (const s of [-1, 1]) U.add(M.onyxH, box(s > 0 ? 1.05 : -A, s > 0 ? A : -1.05, 0, DADO, -0.02, 0.012)); blind(U, M.pGreat, M.pEdge, { x: 0, w: 2.6, y0: 4.45, spring: 5.4, apex: 6.5 }, 0.08); place(B, U, 0, 0, Q.z1); }

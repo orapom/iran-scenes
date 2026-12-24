@@ -15,10 +15,10 @@ export function cove(w, d, h, rise, n = 14) {
 }
 // an arch across a passage of width w under a flat-topped wall of height h (bl14), its face to +z, `t` thick; m: the materials tile (or [front, back]), rope, stone,
 // spot: a medallion set in each upper corner of the front
-export function crossArch(m, w, h, spring, apex, t = 0.34) {
-  const S = new Bag(), o = { x: 0, w: w - 0.44, y0: 0, spring, apex }, top = rect(-w / 2, w / 2, 0, h);
-  for (const s of [0, 1]) { const F = new Bag(); F.add(Array.isArray(m.tile) ? m.tile[s] : m.tile, face(top, [arch({ ...o, y0: 0.001 }, 14)])); F.add(m.rope, moulding(arch({ ...o, y0: DADO }, 14), 0.1, 0.045)); F.add(m.rope, box(-w / 2, w / 2, h - 0.05, h + 0.03, 0, 0.03));
-    for (const e of [-1, 1]) { if (m.spot && !s) { const c = e * (w / 2 - 0.5), y = h - 0.62; F.add(m.spot, face(rect(c - 0.24, c + 0.24, y - 0.24, y + 0.24), [], { u0: c - 0.24, su: 0.48, v0: y - 0.24, sv: 0.48 }).translate(0, 0, 0.01)); } F.add(m.stone, box(e > 0 ? o.w / 2 - 0.03 : -w / 2, e > 0 ? w / 2 : -o.w / 2 + 0.03, 0, DADO, -t / 2, 0.04)); }
+export function crossArch(m, w, h, spring, apex, t = 0.34, at = null) {   // at: { x, w, skip }, an opening beside the middle; skip: the face (0 front, 1 back) that another part makes
+  const S = new Bag(), o = { x: at?.x ?? 0, w: at?.w ?? w - 0.44, y0: 0, spring, apex }, top = rect(-w / 2, w / 2, 0, h);
+  for (const s of [0, 1]) { if (at?.skip === s) continue; const F = new Bag(), q = { ...o, x: s ? -o.x : o.x }; F.add(Array.isArray(m.tile) ? m.tile[s] : m.tile, face(top, [arch({ ...q, y0: 0.001 }, 14)])); F.add(m.rope, moulding(arch({ ...q, y0: DADO }, 14), 0.1, 0.045)); F.add(m.rope, box(-w / 2, w / 2, h - 0.05, h + 0.03, 0, 0.03));
+    for (const e of [-1, 1]) { if (m.spot && !s) { const c = e * (w / 2 - 0.5), y = h - 0.62; F.add(m.spot, face(rect(c - 0.24, c + 0.24, y - 0.24, y + 0.24), [], { u0: c - 0.24, su: 0.48, v0: y - 0.24, sv: 0.48 }).translate(0, 0, 0.01)); } F.add(m.stone, box(e > 0 ? q.x + o.w / 2 - 0.03 : -w / 2, e > 0 ? w / 2 : q.x - o.w / 2 + 0.03, 0, DADO, -t / 2, 0.04)); }
     place(S, F, s * Math.PI, 0, s ? -t : 0); }
   S.add(m.under || m.rope, reveal(arch({ ...o, y0: DADO }, 14), 0, -t, false)); return S;
 }

@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 19, first step: the side iwans' inside and depth, the great iwan's vault, the galleries' rails, lamps and windows of the halls of piers
+- **Reviewed by:** the scores after pass 18 (points 1, 5, 6, 8, 10; front and great iwan: "coarse balcony lattice", "vault is a regular pyramid grid"); the session's own look beside v-jKi5c-126.4, c2018 at 6000 px, mh-04, ls28, dh-pierhall-6, dh-hall-two, day and night.
+- **Side iwans:** the broad arch has its true depth (1.75 m), so that sura 85 stands at its true 0.76 m (it was at two thirds). Inside anew after the film's frame: ribbed vault round a sun (`iwan-vault.js`), side panels with oval suns, the back wall field by field. The white wall of 2018 in the east is yellow, as on every newer picture.
+- **Great iwan:** its vault as c2018 shows it lit from inside: tiers of small gabled houses, blue and green in turquoise frames, running level to the back wall, whose brick ribs now rise to it, with a rope of blue and white glaze. **Rails of all upper galleries:** the true lattice, laid flat from the same photo.
+- **Halls of piers** (`pier-things.js`): the tall lamps of rosy tulips, timber windows with panes of different ambers, the long shelf of prayer books and tall cases beside the carved door, onyx with more green and rust, the mirrors' light in broad patches with dim corners.
+- **Vaults of the tomb chamber's arms and of the rooms north of it** (`tomb-vault.js`, bl12 at full size; point 5): the crossing ribs of pass 17 were a wrong reading and are gone; a broad band of small panes with flower medallions in red-brown rims, a beaded rope, then slivers of glass with small dark-rimmed stars.
+- **Mountains** (`mountains.js`, point 10): the true skyline of Shiraz from SRTM in place of two invented ridges. **Asphalt** a warm grey (it was blue).
+- **Kept against the scores:** the preacher's blue cloth fills the scores' first spot of the "south hall"; it hangs there on mehr-40, dh-pierhall-5 and -6.
+
 ## 2026-12-24: pass 18, fourth step: sura 85 round the east side iwan, drawn after the original; pass closed
 - **Reviewed by:** two readers in turn who were not told the text (`reviews/2026-12-24-pass18-read-back-5.md`, `-6.md`); the session's own look beside the shrine's film of October 2025 and v-jKi5c, from the court and from a metre away, day and night.
 - **The great band of the east side iwan:** 85:1 to 85:22 on two storeys with the white line between them and the red filled bowls, some 200 frames of two films laid over each other, every stroke drawn after them (`letters/buruj.draw`), laid along the underside of the arch from facet to facet (`iwan-jamb.js`). First reading: 15 weak words, mended beside the film; second: one, mended and read again. Two joins («ولهم», «وما») stand open as both films show them. The basmala and the closing formula are seen only in part and left out.

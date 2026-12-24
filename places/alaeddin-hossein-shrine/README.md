@@ -25,7 +25,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
-| inside the side iwans and galleries | `side-iwan.js`, `tile-fields-inside.js` | c2017-4 at 8320 px, bl18; built after the first frames |
+| inside the side iwans and galleries | `side-iwan.js`, `iwan-vault.js`, `tile-fields-inside.js` | v-jKi5c-126.4, c2017-4 at 8320 px, bl18; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `minaret-foot.js`, `minaret-tiles.js`, `muqarnas.js` | lathe; one flaring dish with hollows, tongues and stars (v-jKi5c-94.8), pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.mjs`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
@@ -33,7 +33,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
-| tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js`, `tomb-corner.js` (half-arches beside the zarih), `tomb-shade.js` (light by place) | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
+| tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js`, `tomb-vault.js` (the arms' vaults, bl12), `tomb-corner.js` (half-arches beside the zarih), `tomb-shade.js` (light by place) | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-sheets.js`, `zarih-words.js` (all its writing), `tomb-env.js` (the room its metal mirrors), `letters/zarih-ovals.js`, `letters/zarih-cloth.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
@@ -41,7 +41,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | way from the porch into them, shoe desks | `porch-mouth.js`, `shoe-desk.js` | tiled bracket, brick arch, star strip; carved desk in the west, boarded store in the east (bl14, mh-04) |
 | cut tile of porch and upper galleries | `ring-stars.js` | rosettes, bands, zigzags, suns read off c2018 at 6000 px and bl14 |
 | fine scrolls of tiles and carpets | `khatai.js`, `portico-sheets.js` | spirals packed into a field, blossoms stamped along them, mirrored (ls27, bl14) |
-| two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
+| two mirrored halls on square piers, the rooms between them | `pier-hall.js`, `pier-sheets.js`, `pier-ceiling.js`, `pier-things.js`, `nave.js` | dh-pierhall-1 to -10, dh-hall-two, os1972; every cut-glass sheet drawn at its size; NOTES.md, "The two halls of piers" |
 | halls' long outer walls | `long-wall.js`, `long-wall-sheets.js` | irantarh-2 |
 | halls' short south faces | `hall-wing.js` | c2017-4, os2095 |
 | side iwans' arch from below | `iwan-jamb.js` | film site-2025-10-20 |
@@ -86,7 +86,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | trees outside the front court, in streets and yards | `yard-trees.js` | the forest of `src/scenes/bagh-e-nazar/` (modelled twigs, four grades, real twigs beside the eye); bushes from the grower of `palms.js` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |
-| quarter, city, mountains | `city.js`, `houses.js`, `quarter-data.js`, `city-far.js` | mapped outlines with parapets, courts, yards, stair heads, tanks and coolers; where nothing is mapped, rows of lots; heights estimated; beyond them rows of roofs, yards and trees after the drone frames |
+| quarter, city, mountains | `city.js`, `houses.js`, `quarter-data.js`, `city-far.js`, `mountains.js` (from SRTM by `make-mountains.mjs`) | mapped outlines with parapets, courts, yards, stair heads, tanks and coolers; where nothing is mapped, rows of lots; heights estimated; beyond them rows of roofs, yards and trees after the drone frames |
 | site map | `sitemap.js` | shared library |
 
 ## Day and night
@@ -121,6 +121,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 19, 24 Dec 2026, 17:26 to 17:33, before its changes, calm machine (load 4 to 6), milliseconds, the chip's least and in brackets the whole frame: opening view 5.7 (9.9 to 13.8) by day, 6.1 (10.1 to 12.5) by night, phone 4.7 and 4.9, tomb chamber 6.2, halls of piers 5.1, north hall 5.3, mosque 5.8, library 5.9, seminary 8.9, upper gallery 5.6, roofs 5.7, court 7.2; page start 2.2 to 2.4 s.
 Pass 18, 24 Dec 2026, 15:54 to 16:05, load 5 to 9, milliseconds, the chip's least and in brackets the whole frame: opening view 5.7 (9.7 to 11.6) by day, 6.0 (9.5) by night, phone 4.6 and 4.8, tomb chamber 6.2, halls of piers 5.1, great hall 5.3, mosque 5.9, library 5.9, seminary 8.9, upper gallery 5.6, roofs 5.7, court 7.2; start-up 2.0 to 2.4 s. The whole frame is still not under 6.
 Pass 17, 24 Dec 2026, 14:51 to 14:56, busy machine (load 10 to 21, so only the chip's least counts), milliseconds: opening view 5.5 by day, 5.8 by night, phone 4.5 and 5.3, tomb chamber 6.3, halls of piers 5.0, great hall 5.4, mosque 9.3 (6.4 forty minutes earlier), library 5.8, seminary 8.9, roofs 5.5, court 7.0; start-up 2.1 to 3.0 s. The whole frame of the opening view was 9.3 at the calmest moment: not under 6.
 Pass 16, 24 Dec 2026, 12:56, busy machine (load 9 to 16, so only the chip's least counts), milliseconds: opening view 5.4 by day, 5.8 by night, phone 4.8 and 4.6, tomb chamber 6.2, great hall 7.0, north hall 4.2, mosque 6.2, library 5.7, seminary 8.8, gallery 5.5, roofs 5.6, court 7.2; start-up 2.2 to 3.0 s. The whole frame of the opening view was 9.6 at the calmest moment: not under 6.

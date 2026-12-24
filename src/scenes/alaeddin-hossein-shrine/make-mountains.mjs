@@ -1,0 +1,10 @@
+// Writes mountains-data.js: the heights round Shiraz on a polar grid about the shrine, from SRTM 1 arc-second (public domain; tile N29E052 as raw .hgt, unpacked).
+// node src/scenes/alaeddin-hossein-shrine/make-mountains.mjs <N29E052.hgt>
+import fs from 'node:fs';
+const b = fs.readFileSync(process.argv[2]), N = 3601, H = (r, c) => b.readInt16BE((Math.min(N - 1, Math.max(0, r)) * N + Math.min(N - 1, Math.max(0, c))) * 2);
+const LAT = 29.60527, LON = 52.548696, KX = 111320 * Math.cos(LAT * Math.PI / 180), KY = 110850, A = 540, R = 34, r0 = 1700, r1 = 30000, BASE = 1525;
+// the mean over a patch as wide as the grid's own mesh there, so that no peak is missed by chance and none is made
+const at = (e, n, s) => { const c = (LON + e / KX - 52) * 3600, r = (30 - LAT - n / KY) * 3600, k = Math.max(1, Math.round(s / 31 / 2)); let q = 0, m = 0; for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) { q += H(Math.round(r) + i, Math.round(c) + j); m++; } return q / m; };
+const out = new Int16Array(A * R); for (let j = 0; j < R; j++) { const d = r0 * Math.pow(r1 / r0, j / (R - 1)); for (let i = 0; i < A; i++) { const t = i / A * 2 * Math.PI; out[j * A + i] = Math.round(at(Math.sin(t) * d, Math.cos(t) * d, d * 2 * Math.PI / A * 0.8) - BASE - d * d / 2 / 6371000 * 0.87); } }
+fs.writeFileSync(new URL('./mountains-data.js', import.meta.url), `// Made by make-mountains.mjs from SRTM 1 arc-second (public domain): heights in metres over the shrine's ground (1525 m), less the earth's curve; ${R} rings of ${A} bearings from north by east, ${r0} to ${r1} m.\nexport const GRID = { a: ${A}, r: ${R}, r0: ${r0}, r1: ${r1} };\nexport const HEIGHTS = '${Buffer.from(out.buffer).toString('base64')}';\n`);
+let best = []; for (let i = 0; i < A; i += 45) { let m = -9, q; for (let j = 0; j < R; j++) { const d = r0 * Math.pow(r1 / r0, j / (R - 1)), a = Math.atan2(out[j * A + i], d) * 57.3; if (a > m) { m = a; q = d; } } best.push(`${i / A * 360}: ${m.toFixed(1)} deg at ${q | 0} m`); } console.log(best.join('\n'));

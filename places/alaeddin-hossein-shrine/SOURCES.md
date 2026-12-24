@@ -312,6 +312,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 ## Other sources
 | Source | URL | What it gave | Kept |
 |---|---|---|---|
+| SRTM 1 arc-second elevation, NASA, public domain (tile N29E052) | https://s3.amazonaws.com/elevation-tiles-prod/skadi/N29/N29E052.hgt.gz | the mountains and the valley floor round Shiraz, 1.7 to 30 km | link 2026-12-24 |
 | OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/974580100 (and 974580102, 1323468691, 1323468693, the quarter within 220 m) | outlines of the shrine, mosque, houses, streets | link 2026-12-24 |
 | A free world satellite basemap, zoom 19 | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | minaret spacing, seminary, square, trees; look only | link 2026-12-24 |
 | Persian encyclopaedia, the tomb's article | https://fa.wikipedia.org/wiki/آرامگاه_سید_علاءالدین_حسین | dates in solar years, the verse with the date, coordinates | link 2026-12-24 |

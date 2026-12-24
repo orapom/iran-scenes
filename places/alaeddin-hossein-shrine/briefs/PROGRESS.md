@@ -520,3 +520,10 @@ P17 complete
 17:11 P18 where to go on: (1) side iwans and porticos half a metre deeper, so that sura 85 stands at its true 0.76 m, with the vault's ribs and corner panels (v-jKi5c-126.4); (2) sura 82, the four couplets and the names down the piers of the great hall (../dig/hand/FINDINGS.md 13); (3) ../dig/eitaa when its FINDINGS.md is there; (4) streets, library, museum, mosque inside; (5) the opening view's whole frame under 6 ms
 17:11 P18 cleaned: server on 8233 stopped, dist-alaeddin, this pass's pictures, .work/keep12, web3 and two sets of keep14 deleted; kept in .work: p18.sh, live18.mjs, p18/buruj, zumar9, tawba129 (flat pictures for the plates held back)
 P18 complete
+17:26 P19 begun: scores after pass 18 read; machine calm, measuring first
+17:29 P19 measured calm (load 4 to 6), chip least: day 5.7, night 6.1, phone 4.7/4.9, tomb 6.2, men's hall 5.1, north hall 5.3, seminary 8.9, court 7.2; plan: (1) side iwans half a metre deeper, their inside after v-jKi5c-126.4; (2) south hall lamps and mirrors, tomb vaults; (3) great iwan's vault; (4) streets, mountain
+17:35 P19 side iwans: back wall 0.3 m deeper, underside of the arch at its true 1.75 m, sura 85 at 0.76 m; ribbed vault, side panels, back wall after v-jKi5c-126.4 (iwan-vault.js): looked at day and night
+17:41 P19 great iwan after c2018 at 6000 px: level vault of gabled cells, back ribs up to it, blue rope; the galleries' rails laid flat from the same photo
+17:44 P19 halls of piers: tulip lamps, timber windows, book shelves, onyx, light in patches; checks running
+17:50 P19 the real mountains round Shiraz from SRTM (mountains.js) in place of ridges of our own; tomb chamber's vaults after bl12 (tomb-vault.js): no crossing ribs, band with medallions, slivers; asphalt warmer
+18:06 P19 checks: hidden lists anew (rooms 0 px, outside up to 496 px), 82 jumps, every room reached

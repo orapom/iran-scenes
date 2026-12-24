@@ -1,11 +1,11 @@
 // The quarter round the shrine: every house at its true outline (OpenStreetMap, quarter-data.js), built by houses.js with
-// parapets, courts and roof things; the big shopping building in the south-west; the bare
+// parapets, courts and roof things; the big shopping building in the south-west; the
 // mountains of Shiraz on the horizon. Heights are estimates (grade D); streets and houses in detail come in a later pass.
-import { BufferGeometry, CircleGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
-import { rng, noise2, fbm } from '../../tex.js';
+import { BufferGeometry, CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
+import { rng } from '../../tex.js';
 import { BLOCKS } from './quarter-data.js';
-import { NORTH } from './plan.js';
 import { build as far2 } from './city-far.js';
+import { build as mountains } from './mountains.js';
 import { Houses, houseMaterial } from './houses.js';
 import { shared } from './context.js';
 import { townGround } from './town-ground.js';
@@ -51,9 +51,6 @@ export function build(ctx) {
   // beyond the mapped quarter: the flat city as plain blocks on its streets' grid, out to 1.6 km (city-far.js), and the valley floor
   G.add(far2({ phone: ctx.phone, uLamp }));
   { const fl = new Mesh(new CircleGeometry(7000, 48).rotateX(-Math.PI / 2).translate(0, -0.4, 0), yardPools(townGround(), shared(ctx))); fl.userData.noCollide = true; G.add(fl); }
-  // the ridges: Shiraz lies in a long valley running north-west; bare hills 250-500 m over it, 3-6 km off, to the north-east and south-west (ls, nd20, holy2017)
-  const n1 = noise2(71, 64), P = [], C = [], N = 220, turn = NORTH * Math.PI / 180, lo = new Color('#a89680'), hi = new Color('#8f7f72');
-  for (const [R, hmax, off] of [[3600, 300, 0], [5200, 520, 9]]) for (let i = 0; i < N; i++) { const f = (j) => { const a = j / N * Math.PI * 2, az = a + turn, w = 0.3 + 0.7 * Math.pow(Math.abs(Math.sin(az - 0.78 + Math.PI)), 1.2); return [Math.sin(a) * R, hmax * w * (0.35 + 0.9 * fbm(n1, j / N * 22 + off, off, 5)), -Math.cos(a) * R]; }, a = f(i), b = f((i + 1) % N); for (const [q, c] of [[[a[0], -20, a[2]], lo], [[b[0], -20, b[2]], lo], [b, hi], [[a[0], -20, a[2]], lo], [b, hi], [a, hi]]) { P.push(...q); C.push(c.r, c.g, c.b); } }
-  const rg = new BufferGeometry(); rg.setAttribute('position', new Float32BufferAttribute(P, 3)); rg.setAttribute('color', new Float32BufferAttribute(C, 3)); rg.computeVertexNormals(); const ridge = new Mesh(rg, new MeshStandardMaterial({ vertexColors: true, roughness: 1, side: 2 })); ridge.userData.noCollide = true; ridge.frustumCulled = false; G.add(ridge);
+  G.add(mountains());   // the real ones round the valley (mountains.js); until pass 18 ridges of our own
   G.userData.applyColors = (col, night, sky) => { uLamp.value = sky && typeof sky.sunAlt === 'number' ? Math.min(1, Math.max(0, (4 - sky.sunAlt) / 8)) : night; void ctx; }; return G;
 }
