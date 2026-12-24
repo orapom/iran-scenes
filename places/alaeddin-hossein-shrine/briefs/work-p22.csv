@@ -1,0 +1,14 @@
+part,method,tool,minutes
+great-hall,new,code,24
+north-hall,new,code,4
+pier-halls,new,code,12
+south-hall,new,code,3
+tomb-chamber,new,code,5
+great-iwan,refine,code,3
+porch-galleries,light,code,1
+side-porticos,refine,code,3
+court,refine,code,1
+square,light,code,1
+long-walls,rebuild,code,5
+north-hall-from-pass-17,refine,code,3
+texts,new,code,5

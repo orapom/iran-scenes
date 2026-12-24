@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 22, third step: the great hall by night no longer burns out
+- **Reviewed by:** the session's own look at the live page after the second step: the lamps' blooms had got into the picture the glass looks into, so piers and end wall of the great hall went white by night (point 4 of the scores).
+- **Mended:** the maker of the rooms' pictures leaves the blooms out; all three pictures taken anew; the lower walls a little darker by night. The drawing on the piers and on the end wall reads by night as by day.
+
 ## 2026-12-24: pass 22, second step: the great hall's glazed wall and its green evening light, the long walls' brick, the north hall calmer
 - **Reviewed by:** the same scores (points 5 and 7; "end wall burns out by night", "blank friezes, red lines too strong"); the session's own look beside the prayers photographed in March 2025 and irantarh-2, day and night.
 - **Great hall, glazed north wall** (`hall-north-sheets.js`): every bay drawn after a picture that shows it straight on: star nets in blue and gold round the door heads, rows of gold stars, turquoise plates, strapwork; the piers' blue strapwork, their feet of pale carved marble. Two names on one pier, «يا كافي» and «يا معافي», are drawn stroke by stroke after dh-hall-doors and were read back without a fault by a reader who was not told them (`reviews/2026-12-24-pass22-read-back.md`). The plates' couplets and the other names are not drawn: plain (NOTES P22-11, -12).
