@@ -12,9 +12,10 @@
 // Exit code 1 when SIGNS, WORDS or a wrong verse number is found. A clean run does not replace the reading back of the drawn letters.
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url'; import { execFileSync } from 'node:child_process';
 const R = new URL('..', import.meta.url).pathname, av = process.argv.slice(2), opt = (k) => { const i = av.indexOf(k); return i < 0 ? null : av.splice(i, 2)[1]; }, flag = (k) => { const i = av.indexOf(k); return i >= 0 && !!av.splice(i, 1); };
-const Q = [opt('--quran'), join(R, '.work/script-fonts'), join(R, '../../script-fonts')].find((d) => d && existsSync(join(d, 'quran-simple.txt'))), listTo = opt('--list'), showAll = flag('--all'), selftest = flag('--selftest'), flagDrawings = flag('--drawings'), only = av;
+const main = (() => { try { return join(execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: R, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(), '..'); } catch { return R; } })();      // (the main clone, also from a worktree wherever it lies)
+const Q = [opt('--quran'), join(R, '.work/script-fonts'), join(R, '../../script-fonts'), join(main, '.work/script-fonts')].find((d) => d && existsSync(join(d, 'quran-simple.txt'))), listTo = opt('--list'), showAll = flag('--all'), selftest = flag('--selftest'), flagDrawings = flag('--drawings'), only = av;
 if (!Q) { console.error('no Quran text: run  sh src/lib/script/bake/fonts.sh .work/script-fonts'); process.exit(2); }
 
 const SIGN = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, letters = (t) => t.replace(SIGN, '').replace(/[\u0640\u200c-\u200f]/g, '');

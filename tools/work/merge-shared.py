@@ -30,6 +30,9 @@ for g in [x for n in names for x in git('ls-tree', '-r', '-z', '--name-only', 'H
             if best is None or n < best[0]: best = (n, c, v.stdout)
         if best is None: print(f'NOTE: {g} is binary or new here: copied as it is'); continue
         if best[2] == live: continue
+        # everything the live version has that this one lacked is in the edited file, and nothing it dropped: it was edited from the live file after all (an older version may be nearer by a line or two)
+        A, L, E = (x.splitlines() for x in (best[2], live, open(src, 'rb').read())); a, l, e = set(A), set(L), set(E)
+        if (l - a) and (l - a) <= e and not (a - l) & e: continue
         open(p('base'), 'wb').write(best[2])
         m = subprocess.run(['git', 'merge-file', '-p', '-L', 'yours', '-L', 'base', '-L', 'live', src, p('base'), p('live')], capture_output=True)
         if m.returncode:
