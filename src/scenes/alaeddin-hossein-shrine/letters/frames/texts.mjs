@@ -54,4 +54,6 @@ export const TEXTS = {
  // the south side until its own drawing has been read back without a fault
  "zsouthA": {"hand": "thuluth", "spelling": true, "w": 3.42, "h": 0.082, "levels": 1, "bold": 70, "sx": [0.6, 1.3], "say": [[1, 1, "بسم اللَّهِ الرحمن الرحيم"], [76, 1, "هل أتى على الإنسان حين من الدهر لم يكن شيئا مذكورا"], [76, 2, "إنا خلقنا الإنسان من نطفة أمشاج نبتليه فجعلناه"]]},
  "zsouthB": {"hand": "thuluth", "spelling": true, "w": 3.42, "h": 0.082, "levels": 1, "bold": 70, "sx": [0.6, 1.3], "say": [["said", "سميعا بصيرا"], [76, 3, "إنا هديناه السبيل إما شاكرا وإما كفورا"], [76, 4, "إنا أعتدنا للكافرين سلاسل وأغلالا وسعيرا"], [76, 5, "إن الأبرار يشربون من كأس"]]},
+  // the great hall's name over the stage, green nastaliq (dh-hall-end-whole)
+  hallname: { hand: 'nastaliq', w: 3.4, h: 0.42, say: [['said', 'شبستان حضرت امام رضا']] },
 };

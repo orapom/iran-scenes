@@ -12,3 +12,15 @@ the square dot over the ح of «حسين» belongs to the nun of «الدين»,
 
 **The blue band as shown** (library's thuluth). Woven by machine on two storeys it was read twice and failed (vowel signs and dots over wrong letters): not shown. In two plain lines: every word of 76:1 to 76:14 read right, no letter or dot missing. Open, of the typeface: the lam of «للكافرين» runs into the arm of the kaf; the standing heh of «شره», «فجعلناه», «هديناه» looks a little like لا; some words stand close.
 Sura 82 for the hall (not shown yet): a shadda drawn twice on the last «لله», the dots of «تكذبون» run into the kaf: mend first.
+
+# Second step of pass 14
+Readers: fresh Opus workers, black-and-white pictures with neutral names, told nothing. They knew the suras by heart and said so; where a drawn shape alone would not give the word they noted it.
+
+**Zarih, south side, 76:1 to 76:5 (`kas.draw`).** Read twice after the mending. Every word and every dot read right, none missing. What they stumbled over stands so on os1415 and os1574, looked at enlarged: the heavy stroke over «نطفة»; two teeth before the ra of «يشربون»; three humps in «هديناه»; the dots of «شيئا» far below it
+(these were missing in ours, set now). Of our making: some small signs touch a letter; the eye of «سعيرا» is narrow.
+
+**Great hall, sura 87 (`ala.draw`).** Read four times, mended after each. First: words right, edges torn by the glare of the photos, dots missing. Redrawn with the pen all through. Then a worker laid drawing and photo side by side, 21 pictures: **no word differs**; 25 differences of signs, eyes and joins, mended (vowel strokes across the uprights, three shaddas,
+the thin sides of the open heh, two mims, reflections drawn as signs). Last reading: the whole text right from the basmala to «وموسى».
+The last reader would not have been sure from the shape alone of «موسى», the second «صحف», «يعلم», «الأولى», «فلا», the end of «سنقرئك»: laid beside the photos these stand as they are there, the first three at the soft left end of the picture (C). Dots left out by the original are left out.
+
+**Clock tower, the blessing (`tower-strip.js`).** Every word sure.

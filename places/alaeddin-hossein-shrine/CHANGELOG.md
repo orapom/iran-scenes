@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 14, second step: the great hall's end walls and sura 87, the zarih's south band in its own hand, the clock tower's strip
+- **Reviewed by:** the scores after pass 13 (points 5, 6, 8); blind readings and a comparison letter by letter with the photos (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside dh-hall-end, dh-hall-end-whole, dh-tower-strip, bl11, day and night.
+- **Great hall, both end walls anew** (`hall-ends.js`): five bays standing under the five rows of vaults (they were 0.85 m off), three deep arches hung with buttoned leather over curtains (east) or glazed doors (west), blind arches with small windows, gold plaited squares, blue and gold roundels,
+  long panels with rosettes, the hall's name, carved pale marble. The capitals that hung before the band are gone: no picture shows them.
+- **Sura 87**, 18.8 m, the largest writing of the inside, was missing: gold mirror letters after the original. **Sura 82** opposite: its places cannot be read yet, plain turquoise.
+- **Zarih, south side:** 76:1 to 76:5 in the original's own woven strokes instead of two plain lines.
+- **Clock tower:** the blessing in square letters instead of a flower pattern; its walls of pale stone slabs instead of stained render.
+- **Great iwan's door:** the marble's carving is shallow now, with rusty veins, not printed grey; the iron gate's rings are round and held by gilt clasps.
+- **Measured calm** (load 2 to 4): in README. **Not changed:** the galleries' tile (point 10): laid beside mh-04 and os2117 the motifs and their size are those of the photos.
+- **Left:** the hall's south wall verses, sura 82, dado's height (NOTES 38i), hall of mirrored piers, the street's gateway and shops (point 9), names and long bands of the sides.
+
 ## 2026-12-24: pass 14, first step: the zarih with its own writing and real metal, green light over the ledge, the framed permission to enter
 - **Reviewed by:** the scores after pass 13 (points 1, 2, 5, 10); blind readings (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside os1574, os1575, os1415, os0571, pano2014, dh-tomb-up, day and night.
 - **Zarih, writing:** the blue band's three sides begin and end at the right words now, raised in gilt, in two plain lines (the original weaves them); the framed prayer whole; four gilt half-verses in place of a printed cloth of one season; the red line on the green silk and four names of God with their letters' own edges.

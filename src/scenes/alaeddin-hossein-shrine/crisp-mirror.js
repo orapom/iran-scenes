@@ -87,3 +87,13 @@ export function fans(at, nor, rows, o = {}) {
     for (let j = 0; j < n; j++) { const a = ac + hw * Math.sin((-1 + 2 * (j + 0.5) / n) * 1.5), p = off(at(a, Math.min(1, f1)), nor(a, Math.min(1, f1)), -deep); T.push([rim[j], rim[j + 1], p]); } } });
   return T;
 }
+
+// Letters cut from gold mirror on a painted ground (the great hall's bands), for inscription()'s `material`: what is yellow shows the room in pieces of 4 cm, the ground keeps its own colour under the hall's light
+export function goldMirror(ctx, color = '#ffffff') {
+  const C = shared(ctx), m = new MeshBasicMaterial({ color: new Color(color) });
+  m.onBeforeCompile = (sh) => { sh.uniforms.uNightK = C.U.uLamp; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn;').replace('#include <project_vertex>', '#include <project_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * normal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uNightK; varying vec3 vWp, vWn;\n${HASH}\n${HALL}`).replace('#include <opaque_fragment>', `{ vec3 dc = diffuseColor.rgb, V = normalize(vWp - cameraPosition), n = normalize(vWn); float day = 1.0 - uNightK, gk = smoothstep(0.12, 0.4, dc.r - dc.b), px = length(fwidth(vWp)), s = 0.045 * exp2(floor(max(0.0, log2(px * 2.4 / 0.045))));
+      vec3 j = h3(floor(vWp / s + 0.01)), c = vec3(0.0); if (gk > 0.0) { vec3 r = roomAt(vWp, reflect(V, normalize(n + (j - 0.5) * 0.24)), day, 0.05); c = vec3(1.0, 0.7, 0.2) * (0.1 + 1.35 * r) * (0.6 + 0.7 * j.z); }
+      float lb = 0.74 + 0.26 * exp(-abs(vWp.y - 5.2) * 0.8); outgoingLight = mix(dc * lb * mix(vec3(0.9, 0.96, 1.0), vec3(1.0, 0.93, 0.82), uNightK), c, gk); }\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'alaeddin-gold-mirror'; return m;
+}

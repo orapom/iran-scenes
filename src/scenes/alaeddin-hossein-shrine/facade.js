@@ -42,7 +42,7 @@ export function sideGallery(bag, M, o, T) {
   bag.add(M.globe, new SphereGeometry(0.15, 14, 10).translate(o.x, o.apex - 0.66, -T * 0.55)); bag.add(M.iron, new CylinderGeometry(0.012, 0.012, 0.5, 5).translate(o.x, o.apex - 0.3, -T * 0.55)); rail(bag, M, o.x, o.w, y + 0.02, o.rail, -0.12);
 }
 // white iron gates of scrolls across an opening (photos c2017-1, c2017-4), one leaf from a to b
-export function gate(bag, M, a, b, h, z, n = 1) { const L = (b - a) / n; for (let i = 0; i < n; i++) leaf(bag, M.gateIron, a + i * L + 0.04, a + (i + 1) * L - 0.04, h, z); }
+export function gate(bag, M, a, b, h, z, n = 1) { const L = (b - a) / n; for (let i = 0; i < n; i++) leaf(bag, M.gateIron, a + i * L + 0.04, a + (i + 1) * L - 0.04, h, z, M.gold); }
 // eave: a wide sloping tin roof edge with a boarded soffit, along x from a to b, its foot at y on the wall face
 // (ma, mb: the end turns a corner of the building there: a and b are then the wall's corners, and the roof is mitred)
 export function eave(bag, M, a, b, y, out = 0.95, back = 0.6, rise = 0.5, ma = false, mb = false) {

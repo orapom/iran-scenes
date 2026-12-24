@@ -10,6 +10,7 @@ import { hallCarpets } from './carpets-laid.js';
 
 import { AISLE, build as southSide } from './hall-south-wall.js';
 import { XS, ZS, build as vaults } from './hall-vaults.js';
+import { EAST, TOP, WEST, endWall } from './hall-ends.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/south-hall', name: { fa: 'شبستان جنوبی از درون', en: 'The south prayer hall, inside' },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
@@ -32,16 +33,13 @@ export function build(ctx) {
   const dado = (S, a, b, h) => { if (b - a < 0.04) return; S.add(M.marble, box(a, b, 0, h - 0.08, 0, 0.012)); S.add(M.marble, box(a, b, h - 0.08, h, 0, 0.035)); };
   const fan = (S, o, z, sp) => { S.add(M.fan, face(arch({ x: o.x, w: o.w, y0: sp, spring: Math.max(sp, o.spring), apex: o.apex }, 14), [], { u0: o.x - o.w / 2, v0: sp, su: o.w, sv: o.apex - sp }).translate(0, 0, z)); };
   const door = (S, o) => { const z = -0.32, sp = 2.35, w = o.w / 2; S.add(M.hPlain, reveal(arch({ ...o, y0: 0 }, 14), 0, z, false)); fan(S, o, z, sp); S.add(M.pane, face(rect(o.x - w, o.x + w, 0.8, sp), [], { u0: o.x - w, su: 0.32, v0: 0.8, sv: 0.52 }).translate(0, 0, z)); S.add(M.dark, box(o.x - w, o.x + w, 0, 0.8, z - 0.03, z + 0.05)); S.add(M.dark, box(o.x - w, o.x + w, sp - 0.07, sp + 0.07, z, z + 0.08)); for (const e of [-w + 0.05, -w / 2, 0, w / 2, w - 0.05]) S.add(M.dark, box(o.x + e - 0.05, o.x + e + 0.05, 0, sp, z, z + 0.07)); guard(S, M.dark, arch({ x: o.x, w: o.w - 0.2, y0: sp, spring: Math.max(sp, o.spring), apex: o.apex - 0.12 }, 14).map(([x, y]) => [x, y]), 0.1, -z - 0.24); for (const e of [-w * 0.75, -w * 0.25, w * 0.25, w * 0.75]) S.add(M.wood, box(o.x + e - w * 0.17, o.x + e + w * 0.17, 0.14, 0.66, z + 0.05, z + 0.065)); };
-  const window = (S, o) => { const z = -0.3, sp = o.spring - 0.1; S.add(M.hPlain, reveal(arch(o, 14), 0, z)); fan(S, o, z, sp); S.add(M.pane, face(rect(o.x - o.w / 2, o.x + o.w / 2, o.y0, sp), [], { u0: o.x - o.w / 2, su: o.w / Math.max(2, Math.round(o.w / 0.36)), v0: o.y0, sv: 0.5 }).translate(0, 0, z)); S.add(M.dark, box(o.x - o.w / 2, o.x + o.w / 2, sp - 0.05, sp + 0.05, z, z + 0.06)); };
   const W = X * 2, D = z0 - z1, mid = xs.slice(0, -1).map((x, i) => (x + xs[i + 1]) / 2);
   place(B, wall(W, xs, mid.map((x) => ({ x, w: 2.7, spring: 2.45, apex: 4.05, open: Math.abs(x) < 0.1 ? 0.5 : 0 })), door, { panels: mid }), 0, 0, z1);   // north: eleven doors, the middle one open
   for (const s of [-1, 1]) for (const k of [0, 1]) { const x = s * (1.29 - k * 0.05), z = z1 - 0.55 - k * 0.66; B.add(M.dark, box(x - 0.02, x + 0.02, 0.05, 2.35, z - 0.64, z)); B.add(M.wood, box(x - 0.026, x + 0.026, 0.2, 0.75, z - 0.56, z - 0.08)); } B.add(M.dark, box(-1.35, 1.35, 2.35, 2.45, z1 - 0.42, z1 - 0.32)); fan(B, { x: 0, w: 2.7, spring: 2.45, apex: 4.05 }, z1 - 0.37, 2.45);
-  // the ends: west three wide doors with a small window on each side (int2015-2, v-574Ih-126), east two arches closed by dark curtains with a low stage
-  // between them (v-574Ih-72, v-msi8ag9-36; what hangs over the stage changes with the day: left plain)
-  const small = [-9.0, 9.0].map((x) => ({ x, w: 1.0, y0: 1.5, spring: 2.35, apex: 2.95 })), west = [...small, ...[-4.6, 0, 4.6].map((x) => ({ x, w: 2.4, spring: 2.5, apex: 3.8 }))], east = [...small, ...[-4.4, 4.4].map((x) => ({ x, w: 2.6, spring: 2.7, apex: 4.15, curtain: 1 }))];
-  const end = (S, o) => { if (o.y0) return window(S, o); if (!o.curtain) return door(S, o); S.add(M.hPlain, reveal(arch({ ...o, y0: 0 }, 14), 0, -0.36, false)); S.add(M.black, face(arch({ ...o, y0: 0.001 }, 14)).translate(0, 0, -0.36)); for (let i = 0; i < 26; i++) { const x = o.x - o.w / 2 + (i + 0.5) * o.w / 26; S.add(M.black, new CylinderGeometry(0.045, 0.055, 2.75, 6).translate(x, 1.4, -0.3 + (i % 2) * 0.03)); } };
-  for (const s of [-1, 1]) place(B, wall(D, zs.map((z) => (z - (z0 + z1) / 2) * s), s < 0 ? west : east, end, { panels: [-9.0, -4.5, 0, 4.5, 9.0] }), s > 0 ? -P / 2 : P / 2, s * X, (z0 + z1) / 2);
-  { const c = (z0 + z1) / 2; B.add(M.wood, box(X - 2.6, X - 0.1, 0.36, 0.42, c - 2.9, c + 2.9)); B.add(M.wood, box(X - 2.64, X - 0.06, 0, 0.36, c - 2.94, c + 2.94)); B.add(M.wood, box(X - 3.0, X - 2.64, 0, 0.18, c - 0.8, c + 0.8)); B.add(M.carved, box(X - 1.5, X - 1.1, 0.42, 1.5, c - 1.5, c - 0.95)); B.add(M.wood, box(X - 1.6, X - 1.02, 1.5, 1.56, c - 1.56, c - 0.89)); }
+  // the ends: five bays under the five rows of vaults (hall-ends.js); beside them, over the aisle, a strip of plain net
+  const cz = (zs[0] + zs[Q.nz]) / 2; for (const s of [-1, 1]) { const E = endWall(ctx, s > 0 ? EAST : WEST); E.rotation.y = -s * P / 2; E.position.set(s * X, 0, cz); G.add(E);
+    const S = new Bag(), l = z0 - zs[0]; S.add(M.hStar, face(rect(-D / 2, D / 2, TOP, Q.apex + 0.3))); S.add(M.hStar, face(rect(-l / 2, l / 2, 0, TOP)).translate(s * (D - l) / 2, 0, 0)); dado(S, s > 0 ? D / 2 - l : -D / 2, s > 0 ? D / 2 : -D / 2 + l, Q.dado); for (const k of [-2, -1, 0, 1, 2]) blind(S, M.hScroll, M.hEdge, { x: k * Q.bz + s * (cz - (z0 + z1) / 2), w: 1.7, y0: 7.35, spring: 7.9, apex: 8.8 }, 0.1); place(B, S, -s * P / 2, s * X, (z0 + z1) / 2); }
+  { const c = cz; B.add(M.wood, box(X - 2.6, X - 0.1, 0.36, 0.42, c - 2.9, c + 2.9)); B.add(M.wood, box(X - 2.64, X - 0.06, 0, 0.36, c - 2.94, c + 2.94)); B.add(M.wood, box(X - 3.0, X - 2.64, 0, 0.18, c - 0.8, c + 0.8)); B.add(M.carved, box(X - 1.5, X - 1.1, 0.42, 1.5, c - 1.5, c - 0.95)); B.add(M.wood, box(X - 1.6, X - 1.02, 1.5, 1.56, c - 1.56, c - 0.89)); }
   // south: piers, brick and tile, the amber bay (hall-south-wall.js)
   G.add(southSide(ctx));
   // standing screens that part the men's and the women's places, in an L as in the photo; low tables by the doors

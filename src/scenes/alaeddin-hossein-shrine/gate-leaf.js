@@ -5,9 +5,9 @@ import { box, quads } from './kit.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/gate-leaf', name: { fa: 'لنگهٔ در فرفورژهٔ ایوان', en: "A leaf of the iwan's wrought-iron gate" },
   kind: 'prop', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 2.3, d: 0.06, h: 1.75 },
-  sources: ['reference photos bl09, c2017-1 (SOURCES.md)'], budget: { tris: 5200 },
+  sources: ['reference photos bl09, c2017-1 (SOURCES.md)'], budget: { tris: 7600 },
 };
-export function leaf(bag, mat, x0, x1, h, z) {
+export function leaf(bag, mat, x0, x1, h, z, gold = null) {
   const Q = [], m = (x0 + x1) / 2, w = (x1 - x0) / 2, top = (x) => h * 0.78 + h * 0.13 * (1 - Math.pow((x - m) / w, 2));
   // a rod as two crossed strips, so that it keeps its thickness from every side
   const rod = (P, r = 0.0055) => { for (let i = 0; i < P.length - 1; i++) { const [a, b] = P[i], [c, d] = P[i + 1], l = Math.hypot(c - a, d - b) || 1, x = -(d - b) / l * r, y = (c - a) / l * r; Q.push([[a - x, b - y, z], [c - x, d - y, z], [c + x, d + y, z], [a + x, b + y, z], [0, 0, 1], [[0, 0], [0, 1], [1, 1], [1, 0]]]); Q.push([[a, b, z - r], [c, d, z - r], [c, d, z + r], [a, b, z + r], [x / r, y / r, 0], [[0, 0], [0, 1], [1, 1], [1, 0]]]); } };
@@ -16,7 +16,8 @@ export function leaf(bag, mat, x0, x1, h, z) {
   for (const x of [x0, x1]) bag.add(mat, box(x - 0.03, x + 0.03, 0.03, h * 0.86, z - 0.02, z + 0.02)); bag.add(mat, box(x0, x1, 0.07, 0.11, z - 0.012, z + 0.012));
   { const T = []; for (let i = 0; i <= 22; i++) { const x = x0 + (x1 - x0) * i / 22; T.push([x, top(x)]); } for (const e of [-0.008, 0.008]) rod(T.map(([x, y]) => [x, y + e]), 0.011); }
   const n = Math.max(5, Math.round((x1 - x0) / 0.165)), s = (x1 - x0) / n, r = s * 0.44, y1 = top(m) - 0.13;
-  for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * s, y = top(x) - r - 0.012, C = []; for (let k = 0; k <= 12; k++) C.push([x + Math.cos(k * Math.PI / 6) * r, y + Math.sin(k * Math.PI / 6) * r]); rod(C);
+  for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * s, y = top(x) - r - 0.012, C = []; for (let k = 0; k <= 24; k++) C.push([x + Math.cos(k * Math.PI / 12) * r, y + Math.sin(k * Math.PI / 12) * r]); rod(C, 0.0075);
+    if (gold) { bag.add(gold, box(x - 0.014, x + 0.014, y - r - 0.018, y - r + 0.014, z - 0.012, z + 0.012)); if (i < n - 1) bag.add(gold, box(x + s / 2 - 0.018, x + s / 2 + 0.018, y - 0.013, y + 0.013, z - 0.012, z + 0.012)); }   // gilt clasps hold ring to ring and ring to drop (bl11)
     // the drop under each ring, a small curl on both its shoulders
     const y0 = y - r - 0.29, D = []; for (let k = 0; k <= 14; k++) { const t = k / 14 * 2 - 1, u = 1 - Math.abs(t); D.push([x + Math.sign(t) * r * 0.92 * Math.sin(Math.PI * Math.pow(u, 0.72)) , y - r - 0.012 - 0.27 * u]); } rod(D); if (i < n - 1) for (const e of [-1, 1]) curl(x + s / 2 + e * 0.022, y - r - 0.055, 0.024, e > 0 ? Math.PI : 0, e, 1.1, 9); void y0; }
   // paired scrolls in two rows, half a step apart, and the arcs of the foot

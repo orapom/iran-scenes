@@ -9,7 +9,7 @@ from shapely.validation import make_valid
 D='src/scenes/alaeddin-hossein-shrine/letters/';W=sys.argv[1];only=sys.argv[2:];K=2.;T=tempfile.mkdtemp();py=sys.executable
 src=open(D+'trace.py',encoding='utf-8').read().replace('ink=np.load(sys.argv[3])[60:1060]','ink=np.load(sys.argv[3])');open(T+'/t.py','w').write(src)
 C={};cur=None
-for l in open(D+'pier-notes.txt',encoding='utf-8'):
+for l in open(os.environ.get('NOTES') or D+'pier-notes.txt',encoding='utf-8'):
     l=l.strip()
     if l.startswith('@'):n,c=l[1:].split();cur=C[n]=(c,[])
     elif l and l[0]!='#':cur[1].append(l)

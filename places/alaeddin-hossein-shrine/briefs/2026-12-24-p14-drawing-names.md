@@ -1,0 +1,13 @@
+# Drawing the names of the pier strips after their photos (pass 14; for a worker who draws a set of names and nothing else)
+
+Goal: names in the medallions of the front of the shrine of Sayyid Ala al-Din Husayn, Shiraz, drawn stroke by stroke after the photos, as «حسين», «حسن», «علي» were in pass 13, so that somebody who is not told the name reads it. Paths from the repo's root.
+Read first (only these): `src/lib/script/README.md`, chapter "Drawn after the original"; `src/scenes/alaeddin-hossein-shrine/letters/pier-notes.txt` (the notes' form; the entries husayn, hasan, ali are good examples, qadim and kathir are rejected starts), `pier-draw.py`,
+head of `letters/trace.py`; in `places/alaeddin-hossein-shrine/reviews/2026-12-24-texts-list.md` the rows "pier strip" (words and what was wrong). Python: `.work/venv/bin/python3`, `nice -n 10`.
+- The photo of each name: `places/alaeddin-hossein-shrine/refs/flat/pier-cells/c<strip><row>.npy` (780 x 620, a millimetre a pixel, four pictures laid over each other; strips 0 to 5 from left to right on the wall, rows 0 to 6 from the top; sheets s0.png to s5.png show a strip).
+  Beside it the colour pictures `../dig/site/full/front/os1572.jpg`, `os2099.jpg` and `refs/orig/c2017-1.jpg` where in doubt. Enlarge a cell three times with a grid of 50 mm before noting anything.
+- Notes go into YOUR OWN file `letters/pier-notes-<set>.txt` (never into pier-notes.txt), same form, every stroke under its word and named by its letter, every dot; run `NOTES=letters/pier-notes-<set>.txt python3 letters/pier-draw.py <cells folder> <name>` (full paths). It writes `letters/pier/<name>.draw`.
+- Know the words, but draw what stands there: which word on which level, where the letters join. A sign the photo does not show is not drawn. If the photo shows other words than ours: draw what is there and say so.
+- Lay each drawing beside its cell at the same size, enlarged, and mend at least twice: teeth, eyes of m w f q h, joins, dots at their letter, no lumps, nothing cut off, even breadth of pen (upright strokes and bowls differ as a broad pen makes them).
+- Then make for each finished name one picture, white on dark, 700 px high: `.work/p14/names/<set>/01.png` ... with no name in file or picture, and a list `.work/p14/names/<set>-key.txt` beside the folder (number, name, words). Ask yourself honestly whether a stranger would read it.
+Never invent a word or a letter. A maker's signature is left out. Do not build the site, commit, start a server or touch other files; others work in the same folder.
+Work the most visible first; ten names done well are worth more than fourteen done badly. Report in at most 15 lines: which names are done, which are doubtful and why, words that differ from ours.
