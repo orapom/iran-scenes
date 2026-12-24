@@ -8,7 +8,7 @@
 //   nightDir  where the soft light of a night without a moon comes from (dir)
 //   lift    never lower than so many degrees (2); bias: metres (0.15); skyline(bearing): degrees the land stands high there, the sun and the moon come up over it (none: level)
 // Also: S.dir (where the light comes from; read it, or `onTurn(dir)`: for water, trees or shaders that keep a direction of their own), S.body ('sun' | 'moon' | 'dark'),
-// S.sun and S.moon (their shares), S.dusk (0..1 between the sun's light and the night's), S.fit([min, max]) for a box that follows the visitor, S.stale() when something that casts has changed.
+// S.sun and S.moon (their shares), S.dusk (0..1 between the sun's light and the night's; S.open = 1 + 1.2 dusk: times the sky's own light, for the eye opens to the last of it), S.fit([min, max]) for a box that follows the visitor, S.stale() when something that casts has changed.
 //  - No jump at dusk: the sun's light is gone when it is half a degree down, the moon's comes when it is 3 to 8 degrees down; the light changes its place only while it gives nothing.
 //  - The shadow picture is drawn anew when the light has turned by `step` (half a degree, two minutes of a real day); while the clock is dragged at most every `gap` ms, and the last
 //    place is always caught up with. Between two of them nothing moves, so nothing shimmers.
@@ -21,7 +21,7 @@ export const towards = (bearing, alt, north = 0, out = new Vector3()) => { const
 // how much direct light the hour gives, and whose: pure numbers, so that tools/check-sun-light.mjs can run through a year of them
 export function shares({ sunAlt, sunAz, moonAlt, moonAz, moonIllum }, { skyline = () => 0, dark = 0.45 } = {}) {
   const sun = smooth(sunAlt, skyline(sunAz) - 0.5, skyline(sunAz) + 5), late = smooth(-sunAlt, 3, 8);
-  if (sunAlt > -3) return { body: 'sun', k: sun, sun, moon: 0, dusk: 1 - smooth(sunAlt, -1, 5) };
+  if (sunAlt > -3) return { body: 'sun', k: sun, sun, moon: 0, dusk: 1 - smooth(sunAlt, -2, 2) };
   const h = skyline(moonAz), up = moonIllum > 0.06 && moonAlt > h, moon = up ? late * (0.4 + 0.6 * moonIllum) * smooth(moonAlt, h, h + 8) : 0;
   return { body: up ? 'moon' : 'dark', k: up ? moon : late * dark * (moonIllum > 0.06 ? smooth(h - moonAlt, 0, 6) : 1), sun: 0, moon, dusk: 1 - late };
 }
@@ -30,7 +30,7 @@ export function sunLight({ renderer, STILL }, light, { north = 0, box, dir, nigh
   const at = new Vector3(), now = new Vector3(), set = (dir || new Vector3(0.4, 0.7, 0.6)).clone().normalize(), soft = nightDir ? nightDir.clone().normalize() : set, X = new Vector3(), Y = new Vector3(), c = new Vector3(), mid = new Vector3(), TURNED = Math.cos(step * RAD);
   let last = -Infinity, again = true, B = box;
   light.castShadow = true;
-  const S = { dir: now, body: 'sun', k: 1, sun: 1, moon: 0, dusk: 0, texel: 0, turns: 0, follow, stale: () => { again = true; }, fit(b) { B = b; again = true; } };
+  const S = { dir: now, body: 'sun', k: 1, sun: 1, moon: 0, dusk: 0, open: 1, texel: 0, turns: 0, follow, stale: () => { again = true; }, fit(b) { B = b; again = true; } };
   function aim(d) {
     now.copy(d); const s = light.shadow.camera, P = B.length > 2 ? B : Array.from({ length: 8 }, (_, i) => [B[i & 1][0], B[(i >> 1) & 1][1], B[i >> 2][2]]), lo = [0, 1, 2].map((k) => Math.min(...P.map((q) => q[k]))), hi = [0, 1, 2].map((k) => Math.max(...P.map((q) => q[k])));
     mid.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); X.set(0, 1, 0).cross(d).normalize(); Y.crossVectors(d, X);   // (as lookAt() turns the light's camera)
@@ -42,7 +42,7 @@ export function sunLight({ renderer, STILL }, light, { north = 0, box, dir, nigh
   }
   function follow(sky, night = 0) {
     if (sky?.sunAlt === undefined || sky.sunAz === undefined) { Object.assign(S, { body: night > 0.5 ? 'dark' : 'sun', k: 1, sun: 1 - night, moon: 0, dusk: 0 }); const d = night > 0.5 ? soft : set; if (again || now.dot(d) < 0.999999) aim(d); return S; }
-    const was = S.body; Object.assign(S, shares(sky, { skyline, dark }));
+    const was = S.body; Object.assign(S, shares(sky, { skyline, dark })); S.open = 1 + 1.2 * S.dusk;
     if (S.body === 'dark') at.copy(soft); else { const moon = S.body === 'moon'; towards(moon ? sky.moonAz : sky.sunAz, Math.min(88, Math.max(lift, moon ? sky.moonAlt : sky.sunAlt)), north, at); }
     // (where it gives nothing its place does not matter: it is caught up with as it comes back)
     if (again || (S.k > 0 && now.dot(at) < TURNED && (STILL || S.body !== was || performance.now() - last > gap))) aim(at);
