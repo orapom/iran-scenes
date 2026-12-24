@@ -1,6 +1,6 @@
 // The names in the six pier strips of the front, seven to a strip, tall and low by turns: thick white letters stacked on a small dark field with a stepped edge, green or navy,
-// violet in the outer strips. The words are those read on the photos (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family). 35 of them, and the two on the long panels left of the iwan, are drawn stroke by stroke after the original (letters/pier-notes*.txt,
-// pier-draw.py, pier/*.draw, packed in pier.js), each read back by somebody who was not told it; four keep the letters of src/lib/script until theirs are; three that are not proven stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
+// violet in the outer strips. The words are those read on the photos (NOTES.md#inscriptions: names of God after the prayer Jawshan Kabir, the Prophet's family). 37 of them, and three on the long panels, are drawn stroke by stroke after the original (letters/pier-notes*.txt,
+// pier-draw.py, pier/*.draw, packed in pier.js), each read back by somebody who was not told it; two keep the letters of src/lib/script until theirs are; three that are not proven stay plain ornament. Left and right differ, so they lie on the mirrored wall as pieces of their own.
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { khatai } from './khatai.js';
 import { canvas, tex } from './sheets.js';
@@ -30,7 +30,7 @@ const STRIPS = [
   [10.62, [0.215, 0.318], [0.228, 0.17], '#30288c', ['daim', 'sami', 'vasi', null, 'badi', 'bala', 'jamil']],
 ];
 const CELLS = []; STRIPS.forEach(([, T, W, col, L], s) => L.forEach((n, i) => { const low = i % 2 === 1, k = n ? n + s : `plain${s}${low ? 'l' : 't'}`; if (!CELLS.some((c) => c.k === k)) CELLS.push({ k, n, low, col, half: low ? W : T }); }));
-CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] }, { k: 'nasir', n: 'nasir', low: true, col: '#2c7a62', half: [0.28, 0.21] });
+CELLS.push({ k: 'raziqin', n: 'raziqin', low: true, col: '#34305e', half: [0.28, 0.21] }, { k: 'nasir', n: 'nasir', low: true, col: '#2c7a62', half: [0.28, 0.21] }, { k: 'muin', n: 'muin', low: true, col: '#2c7a62', half: [0.28, 0.21] });
 const NX = 7, NY = Math.ceil(CELLS.length / NX);
 export function medallionSheet(k = 1) {
   const s = Math.round(400 * k), [c, g] = canvas(NX * s, NY * s), ink = '#f1eee0', PIER = lines(PACK);
@@ -47,6 +47,6 @@ export function medallionSheet(k = 1) {
 export function medallions(B, m, z) {
   const put = (k, x, y, a, b) => { const j = CELLS.findIndex((c) => c.k === k), q = Math.floor(j / NX); B.add(m, face([[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]], [], { u0: x - a - (j % NX) * 2 * a, su: 2 * a * NX, v0: y - b - (NY - 1 - q) * 2 * b, sv: 2 * b * NY }).translate(0, 0, z)); };
   STRIPS.forEach(([x, T, W, , L], s) => L.forEach((n, i) => { const low = i % 2 === 1, [a, b] = low ? W : T; put(n ? n + s : `plain${s}${low ? 'l' : 't'}`, x, NAME_Y[i], a, b); }));
-  put('raziqin', -FRONT.bays[1], 5.74, 0.28, 0.21); put('nasir', -FRONT.bays[0], 5.74, 0.28, 0.21);
+  put('raziqin', -FRONT.bays[1], 5.74, 0.28, 0.21); put('nasir', -FRONT.bays[0], 5.74, 0.28, 0.21); put('muin', FRONT.bays[0], 5.74, 0.28, 0.21);
 }
 export function build(ctx) { const B = new Bag('medallions'); medallions(B, shared(ctx).M.names, 0); return B.group(false); }

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 14, fifth step: the chamber's star panels piece by piece, three more names, clear drops on the ledge
+- **Reviewed by:** blind readings (`reviews/2026-12-24-pass14-read-back.md`); the session's own look beside int2015-1, dh-mirror-near, pano2014, day and night.
+- **Tomb chamber (scores' points 1 and 2):** the panels of star and leaves in the arms are drawn piece by piece after the wall itself (shared library, `mirror-drawn.js`), each small pane a mirror of its own; the drops of the ledge clear with the lamps' warmth in them, amber only at the corners; paler stone, redder carpets.
+- **Great hall, south side:** 57:22 and 57:29 in their bays, after the original.
+- **East face (points 4 and 7):** the whole long band, 76:11 to 31 and the closing words, 18 m, in the original's own woven strokes instead of three loose rows of type; its fields with finer and more spirals, plum ground, small rose flowers. The old letters taken out: 390 KB less to load.
+- **Front:** «يا احكم الحاكمين», «يا احسن الخالقين» and, on the inner long panel right of the iwan, «يا معين من استعانه» after the original (37 of 42 names, three of four panels).
+- **Found:** pictures of a room for mirrors, taken while the scene is still being put together, come out black; taken again with the third frame they are right.
+
 ## 2026-12-24: pass 14, fourth step: the great hall's south side, bay by bay
 - **Reviewed by:** the scores after pass 13 (point 6); the session's own look beside dh-hall-bays, dh-hall-bays-wide, dh-hall-corner, day and night.
 - **Ten bays anew** (`hall-bays.js`): deep pointed recesses of cream brick, their sides and soffits lined with one long tile panel, spandrels with navy roundels, lozenges of glazed headers, wooden doors under coloured fans, slim gilt lattice windows, ledges that stand out between the piers.

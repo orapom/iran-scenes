@@ -1,14 +1,16 @@
 // The ten bays of the great hall's south side, between the mirrored piers (dh-hall-bays, dh-hall-bays-wide, dh-hall-corner): cream brick with thin turquoise joints; in each bay a deep pointed recess, its sides and soffit lined with a long
 // panel of scrolls and medallions, its spandrels of flowers on pale tile with a navy roundel on each side; over it a navy band of verses between two squares of small flowers; then a ledge that stands out between the piers with a second,
 // lobed plate; above, brick arches round the upper windows. In the back wall a wooden door under a coloured fan, or a way through, and slim windows of turned gilt lattice.
+import { inscription } from '../../lib/script/inscription.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
 import { guard, rect } from './inner-kit.js';
-import { ALLEY, SOUTH } from './inner-plan.js';
+import { SOUTH } from './inner-plan.js';
 import { crisp } from './crisp-mirror.js';
 import { inside } from './inside.js';
 import { khatai } from './khatai.js';
+import FAR from './letters/hall-south.far.js';
 import { Bag, arch, box, face, moulding, reveal } from './kit.js';
 import { roomLight } from './room-kit.js';
 import { canvas, tex } from './sheets.js';
@@ -52,7 +54,7 @@ export function plateSheet(k = 1) {
   const w = 2 * CLEAR, h1 = 0.64, h2 = 0.56, H = h1 + h2, s = 600 * k, P = tilePainter({ W: Math.round(w * s), H: Math.round(H * s), w, h: H, seed: 84 }), { g } = P;
   khatai(P, P.rect(0, 0, w, h2), { ground: '#8fb8b4', stem: '#3c5a9a', leaves: ['#4f8f7c', '#3c5a9a'], flowers: SCROLL.flowers, rad: [0.05, 0.12], f: 0.028, w: 0.009, gap: 0.075, seed: 85, sym: 'x', grid: false });
   khatai(P, P.rect(0, h2, w, H), { ground: '#6fa6cc', stem: '#e6eef2', leaves: ['#e6eef2', '#3c6a9e'], flowers: [['#e6eef2', '#6fa6cc', '#3c6a9e']], rad: [0.08, 0.14], f: 0.02, w: 0.014, gap: 0.12, seed: 86, sym: 'xy', grid: false });
-  g.save(); const u = P.X(1) - P.X(0); g.setTransform(u, 0, 0, -u, P.X(0), P.Y(0)); g.fillStyle = '#262b78'; g.fillRect(0.42, 0.055, w - 0.84, h2 - 0.11);
+  g.save(); const u = P.X(1) - P.X(0); g.setTransform(u, 0, 0, -u, P.X(0), P.Y(0)); g.fillStyle = '#262b78'; g.fillRect(0.28, 0.055, w - 0.56, h2 - 0.11);
   const m = h2 + h1 / 2, e = (d) => [[0.34 + d, 0], [0.4 + d, 0.05], [0.47 + d, 0.07], [0.5 + d, 0.12], [0.6 + d, 0.14], [0.64 + d, 0.19], [0.74 + d, 0.235 - d * 0.6]], L = (d) => [...e(d).map(([x, y]) => [x, m + y]), ...e(d).reverse().map(([x, y]) => [w - x, m + y]), ...e(d).map(([x, y]) => [w - x, m - y]), ...e(d).reverse().map(([x, y]) => [x, m - y])], fill = (Q, c) => { g.fillStyle = c; g.beginPath(); Q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); }; fill(L(-0.03), '#c8d6e2'); fill(L(0), '#262b78');
   beads(g, [[0.028, 0.028], [w - 0.028, 0.028], [w - 0.028, h2 - 0.028], [0.028, h2 - 0.028], [0.028, 0.028]], '#d9cfc0', '#a05a48', 0.05); beads(g, [[0.028, h2 + 0.028], [w - 0.028, h2 + 0.028], [w - 0.028, H - 0.028], [0.028, H - 0.028], [0.028, h2 + 0.028]], '#d9cfc0', '#a05a48', 0.05); g.restore(); return tex(P.cv, false);
 }
@@ -74,7 +76,7 @@ const KEEP = new WeakMap();
 export function bayMats(ctx) {
   let m = KEEP.get(ctx); if (m) return m; const k = shared(ctx).phone ? 0.5 : 1, Q = SOUTH;
   const R = roomLight(ctx, { box: [-Q.x - 1, Q.x + 1, 0, 13, -34, Q.z0 + 0.6], amb: 0.44, win: [[-20, 2.8, -12.4, 0.5], [20, 2.8, -12.4, 0.5], [-12, 3, -25, 1.7], [12, 3, -25, 1.7], [0, 3, -28, 1.7]], lamp: [[-14, 5.4, -14.5, 1.05], [14, 5.4, -14.5, 1.05], [-5.5, 5.4, -14.5, 0.9], [5.5, 5.4, -14.5, 0.9]] });
-  m = { brick: R.mat(brickSheet(), { two: true }), back: R.mat(backSheet(k)), span: R.mat(spandrelSheet(k)), line: R.mat(liningSheet(k), { two: true }), plate: R.mat(plateSheet(k)), stone: R.mat(null, { col: '#c3b496' }), white: R.mat(null, { col: '#cfcabb' }), grille: R.mat(grilleSheet()), pier: crisp(ctx, 'hall', { map: pierSheet(k), uvm: PIER, piece: 0.04, tilt: 0.2, calm: 0.5, gain: 2.3, inlay: 1, tint: '#f1f1f4' }), wood: R.mat(null, { col: '#5a3524' }) }; KEEP.set(ctx, m); return m;
+  m = { brick: R.mat(brickSheet(), { two: true }), back: R.mat(backSheet(k)), span: R.mat(spandrelSheet(k)), line: R.mat(liningSheet(k), { two: true }), plate: R.mat(plateSheet(k)), stone: R.mat(null, { col: '#c3b496' }), white: R.mat(null, { col: '#cfcabb' }), ink: R.mat(null), grille: R.mat(grilleSheet()), pier: crisp(ctx, 'hall', { map: pierSheet(k), uvm: PIER, piece: 0.04, tilt: 0.2, calm: 0.5, gain: 2.3, inlay: 1, tint: '#f1f1f4' }), wood: R.mat(null, { col: '#5a3524' }) }; KEEP.set(ctx, m); return m;
 }
 const half = (L) => { const i = L.findIndex(([x], n) => n > 0 && x >= -1e-6); return L.slice(i); };
 // one bay about x = m. o: ways: [{ x, w, spring, apex }] through the back wall, door: a shut door in its middle, wins: [x of slim windows], open: -1 | 1: the side behind whose pier a way comes out (left free up to 2.5 m)
@@ -94,5 +96,7 @@ export function bay(S, ctx, m, o) {
   // the band over the arch, the ledge with its plate
   const w = 2 * CLEAR, uv = (y, v0, h) => ({ u0: -CLEAR, su: w, v0: y - v0 * 1.2, sv: 1.2 }); at(X.plate, face(rect(-CLEAR, CLEAR, ...BANDY), [], uv(BANDY[0], 0, 0.56)).translate(0, 0, F + 0.014)); at(X.brick, box(-CLEAR, CLEAR, LEDGE[0], LEDGE[1], F - 0.02, F + LEDGE[2] - 0.004)); at(X.plate, face(rect(-CLEAR, CLEAR, ...LEDGE), [], uv(LEDGE[0], 0.56 / 1.2, 0.64)).translate(0, 0, F + LEDGE[2])); at(X.white, box(-CLEAR, CLEAR, LEDGE[1], LEDGE[1] + 0.05, F - 0.02, F + LEDGE[2] + 0.03));
 }
-export const LOBBY = ALLEY.door;
+// the verses that are drawn after the original, each in its bay: first and second left of the amber bay as one faces it (dh-hall-bays); the other bands stay plain until theirs are read and drawn
+export const VERSES = [[4.805, 'hadid22'], [9.115, 'hadid29']];
+export function verses(ctx, G, z) { for (const [x, id] of VERSES) { const m = inscription(ctx, { from: () => import('./letters/hall-south.js'), far: FAR, id, look: 'painted', material: bayMats(ctx).ink, width: 2.79, height: 0.4224, ink: '#eceef2', ground: '#262b78', edge: ['#1c205c', 0.0015], frame: [], near: 22, calm: 0.22 }); m.rotation.y = Math.PI; m.position.set(x, (BANDY[0] + BANDY[1]) / 2, z - FACE - 0.017); G.add(m); } }
 export function build(ctx) { const S = new Bag('hall-bay'); bay(S, ctx, 0, { door: true, wins: [-1.0, 1.0] }); return S.group(false); }

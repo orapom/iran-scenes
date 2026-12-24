@@ -43,3 +43,14 @@ Two workers drew 33 names; two other fresh ones read them, told nothing (sure in
 Still weak, by the readers: eyes of ع and م often filled, ئم of «دائم» a lump, teeth of «حسن» uneven, the dot of the ya of «العيوب» single.
 
 Second round, from a far sharper picture (dh-front-low): خير الرازقين 95, ناصر من استنصره 92, اكرم الاكرمين 80, الحسن بن علي علي بن محمد 90, جعفر بن محمد 97, فتاح 92: read right, shown. واسع المغفرة 90: read right, but an upright is missing for its words: not shown. شريف الجزاء: again not read: not shown.
+
+Third round: معين من استعانه 97, احسن الخالقين 90, احكم الحاكمين 95 (the last two drawn anew: before, both were read with خير): shown. راحم من استرحمه 88: read right, but an upright is missing for its words: not shown.
+
+# The great hall's south side: 57:29 and 57:22
+Read twice by fresh readers (about twenty faults of the first reading laid beside the photos: ten were ours and are mended, the others stand so on the wall). Second reading: every word of both bands right. By the shape alone they were unsure of «بيد» (its dal runs far left and up, as on the photo), «أهل», the sin of «أنفسكم» (one low tooth on every photo), the ra of «الأرض».
+Still weak, ours: the shadda of the first «الله» of 57:22 touches a drop, a nick in the fa of «في».
+
+# The east face's long band: 76:11 to 31 (`insan.draw`)
+First reading: every word found in order, about 60 of 167 by the drawn shape itself; about 35 torn joins and heads named, mended. Second reading, by another reader: «no word is wrong, missing or out of order», about 100 words by their shape. At the same time a third worker laid photo and drawing side by side, 31 pictures: no word differs; 25 differences (teeth too flat,
+eyes left open, joins). Both lists mended after that. Third reading, of the mended drawing, by a third reader: no word wrong, missing or out of order; about 110 of 167 words by their shape; seven words might be misread as drawn. These seven laid beside the photo: five stand so on the wall
+(«الله» at the end, «طويلا», «تشاءون», «فضة», «منهم»); two heads of qaf were ours («خلقناهم», «تقديرا»): closed after the photo and looked at beside it, not read a fourth time. All readers knew the sura. The closing words are the least sure; 30 words of the notes are marked doubtful in their letters' assignment.

@@ -112,7 +112,7 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 
 ## Frame time
 Pass 14, 24 Dec 2026, 08:16, calm machine (load 1.7 to 3.7), 2560x1600, 90 frames, the version of its first step; milliseconds, whole frame / chip's least: opening view 8.1 / 5.4 by day, 8.5 / 5.8 by night, phone 18.7 / 4.4 and 13.9 / 4.6, tomb chamber 9.2 / 5.6, great hall 8.5 / 6.0, north hall 4.7 / 3.4,
-mosque 9.7 / 5.7, library 7.1 / 4.7, seminary 11.8 / 8.3, upper gallery 13.0 / 5.4, roofs 11.4 / 5.2, court 16.3 / 7.1; start-up 1.6 to 1.9 s. The chip keeps under 6 ms in the opening view, the tomb chamber, the mosque, the library and the gallery; seminary and court do not, nor does the whole frame anywhere but in the north hall.
+mosque 9.7 / 5.7, library 7.1 / 4.7, seminary 11.8 / 8.3, upper gallery 13.0 / 5.4, roofs 11.4 / 5.2, court 16.3 / 7.1; start-up 1.6 to 1.9 s. The chip keeps under 6 ms in the opening view, the tomb chamber, the mosque, the library and the gallery; seminary and court do not, nor does the whole frame anywhere but in the north hall. After the fifth step, 09:46, other work running (load 6 to 9), chip's least only: opening view 6.0 and 5.9, tomb chamber 5.7, great hall 7.0 (its south side is built in depth now), court 7.0, gallery 5.8.
 
 Pass 12, 23 Dec 2026, 22:35 to 22:58, load 6-9, 2560x1600, 60 frames, chip's least milliseconds: opening view by day 5.5, by night 5.9, phone 4.3; square 7.0, before the great iwan 7.4, front from near 6.2, its band at 5 m 5.4, mirrored hall 7.0,
 tomb looking up 6.3, east court 5.3; start-up 1.6 to 2.0 s. Over the aim of 6 ms: square, iwan, mirrored hall.

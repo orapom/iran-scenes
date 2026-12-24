@@ -13,7 +13,7 @@ import { FIELDS } from './portico-sheets.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { paleDado } from './hall-ends.js';
 import { roomLight } from './room-kit.js';
-import { FACE, bay, bayMats } from './hall-bays.js';
+import { FACE, bay, bayMats, verses } from './hall-bays.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall-south-wall', name: { fa: 'ضلع جنوبی شبستان: ستون‌های آینه و طاقنمای کهربایی', en: "The hall's south side: mirrored piers and the amber bay" },
@@ -58,5 +58,5 @@ export function build(ctx) {
   { const w = { x: 0, w: 0.62, y0: 5.62, spring: 6.3, apex: 6.72 }; S.add(M.pane, face(arch(w, 10), [], { u0: -0.31, su: 0.2, v0: 5.6, sv: 0.3 }).translate(0, 0, 0.16)); guard(S, M.dark, arch(w, 10), 0.06, 0.24, true); }
   // the door to the zarih: carved frame, fan light, two leaves folded back into the passage; its other side toward the tomb in clear mirror
   { const z = -0.7; guard(S, M.carved, arch({ ...door, y0: 0 }, 14), 0.16, 0.07); S.add(M.carved, reveal(arch({ ...door, y0: 0 }, 14), 0, z, false)); S.add(M.fan, face(arch({ ...door, y0: 2.62, spring: 2.63 }, 14), [], { u0: -1.05, su: 2.1, v0: 2.62, sv: 1.13 }).translate(0, 0, -0.2)); S.add(M.carved, box(-1.05, 1.05, 2.5, 2.64, -0.26, -0.12)); for (const e of [-1, 1]) { S.add(M.carved, box(e * 1.0 - 0.035, e * 1.0 + 0.035, 0.04, 2.48, -1.3, -0.3)); } S.add(M.star, face(rect(-AW, AW, 0, 7.1), [arch(door, 14)]).rotateY(Math.PI).translate(0, 0, z)); guard(S, M.edge, arch({ ...door, y0: 0 }, 14), 0.1, 0.0); }
-  const T = new Bag('hall-south-side'); place(T, S, Math.PI, 0, Q.z0); const g = T.group(false); g.name = 'hall-south-side'; void FLOOR; G.add(g); return G;
+  const T = new Bag('hall-south-side'); place(T, S, Math.PI, 0, Q.z0); const g = T.group(false); g.name = 'hall-south-side'; void FLOOR; G.add(g); verses(ctx, G, Q.z0); return G;
 }

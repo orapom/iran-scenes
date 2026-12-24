@@ -23,7 +23,7 @@ export function hallCarpets(ctx) {
 // before the zarih and in the arms; the marble round it stays bare
 export function tombCarpets(ctx) {
   const { S } = inside(ctx), x = ROOMS.x1, light = { box: [-x, x, 0, 12, -8.4, TOMB.s], amb: 0.12, win: [[4.4, 5.8, 0, 0.5], [-4.4, 5.8, 0, 0.5]], lamp: [[0, 4.4, 0, 0.92], [0, 4.4, -4.4, 0.3], [5.6, 3, -5.5, 0.5], [-5.6, 3, -5.5, 0.5]], lampDay: 0.75, reach: 0.07, dark: S.U.uLamp };
-  return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }], '#c49587');   // more madder than in the hall (pano2014)
+  return lay(ctx, light, [{ x0: -x, x1: x, z0: -3.8, z1: TOMB.s }, { x0: -x, x1: -1.98, z0: -8.4, z1: -3.81 }, { x0: 1.98, x1: x, z0: -8.4, z1: -3.81 }], '#b27c70');   // more madder than in the hall (pano2014)
 }
 // the north hall (no picture shows its floor: the same kind is assumed); light: its own even one
 export function northCarpets(ctx, Q) {

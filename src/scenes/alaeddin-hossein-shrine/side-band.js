@@ -8,6 +8,8 @@ import { shared } from './context.js';
 import { SIDE } from './plan.js';
 import { withWords } from './written.js';
 import { canvas, tex } from './sheets.js';
+import { inscription } from '../../lib/script/inscription.js';
+import FAR from './letters/east-band.far.js';
 import * as LETTERS from './letters/bands.js';
 import { draw } from '../../lib/script/ink.js';
 
@@ -24,15 +26,18 @@ const T0 = 1.12, T1 = 19.5, MID = (T0 + T1) / 2, H = 1024;
 export function sideBandSheet(k = 1) {
   const W = Math.round(4096 * k), h = Math.round(H / 3 * k), [c, g] = canvas(W, h * 3), ink = '#eef0f4', P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 });
   arab(P, P.rect(0, 0, W / h, 1), { ground: '#1f2050', line: '#2f3570', cols: ['#383f82', '#2f3570', '#454c92'], rep: 0.4, weight: 0.8, grid: false }); for (const i of [0, 1, 2]) g.drawImage(P.cv, 0, i * h);
-  // the long line runs over both halves, from the corner of the halls (right) to a panel of turquoise scrolls at the minaret's end; everything in metres
-  const L = LETTERS.LINES.insan, all = T1 - T0, words = (t, x, y, sx, sy) => { g.save(); g.translate(x, y); g.scale(sx, sy); const l = LETTERS.LINES[t]; draw(g, LETTERS, t, 0, 0, l.w, l.h, { ink, signs: '#b9bfdc', edge: ['#1f2050', 0.006] }); g.restore(); }, sx = 2 * W / all, sy = h / 0.74;
-  for (const i of [0, 1]) { if (i) endPanel(g, 0, h, h * 1.05, h); g.save(); g.beginPath(); g.rect(0, i * h, W, h); g.clip(); words('insan', (all - 0.04 - L.w) * sx - (1 - i) * W, i * h + 0.02 * sy, sx, sy); g.restore(); }
+  endPanel(g, 0, h, h * 0.86, h);      // the words themselves stand before it, drawn after the original (longBand)
 const t = tex(c, false); withWords(c, t, (_, say) => ['eizza', 'esalam', 'ehamd'].forEach((id, i) => { const w = W / 3; say(id, (i + 0.5) * w, 2.5 * h, w * 0.955, h * 0.93, ink, 1.6); })); return t;
 }
 // the band on the halls' south face beside the east side: the verses before those (which words: proven by its long strokes, NOTES.md; the place of each: evenly, by turns below and above)
 export function wingBandSheet(k = 1) {
   const W = Math.round(3584 * k), h = Math.round(208 * k), [c, g] = canvas(W, h), P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 7 }); arab(P, P.rect(0, 0, W / h, 1), { ground: '#1f2050', line: '#2f3570', cols: ['#383f82', '#2f3570', '#454c92'], rep: 0.4, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0);
   const all = 11.08, l = LETTERS.LINES.insanh; endPanel(g, W - W / all * 0.85, 0, W / all * 0.85, h, true); g.save(); g.translate((all - 1.0 - l.w) / 2 * W / all, h * 0.03); g.scale(W / all, h / 0.66); draw(g, LETTERS, 'insanh', 0, 0, l.w, l.h, { ink: '#eef0f4', signs: '#b9bfdc', edge: ['#1f2050', 0.006] }); g.restore(); return tex(c, false);
+}
+// the long band's words, drawn stroke by stroke after the original (letters/insan.draw): 17.8 m from the corner of the halls to the panel of scrolls
+export function longBand(ctx) {
+  const w = 17.8, m = inscription(ctx, { from: () => import('./letters/east-band.js'), far: FAR, id: 'insan', look: 'tile', ink: '#eceef4', signs: '#a9b0d2', ground: '#1f2050', edge: ['#17183e', 0.0015], width: w, height: 0.7124, frame: [], near: 60, calm: 0.12, rough: 0.32, env: 0.4 }), [y0, y1] = SIDE.band;
+  m.rotation.y = Math.PI / 2; m.position.set(SIDE.x + 0.014, (y0 + y1) / 2, 11.5 - (T1 - 0.02 - w / 2)); return m;
 }
 // in the wall's own frame (sides.js): x along the wall from the minaret, the face at z = 0
 export function sideBand(B, m, z = 0.012) {

@@ -2,7 +2,10 @@
 // of the square a pointed panel of very fine clear pieces in a guard of blue and white teeth, a lozenge of blue stars under it, a band of
 // small stars with amber hearts on both sides; in the arms one broad panel of drawn vines with amber buds and lilac lobed leaves; beside
 // the doors narrow panels of blue star net; over each door a low arch. The pictures are in the glass, so the light plays over them.
+import { drawnMirror } from '../../lib/shrine/mirror-drawn.js';
+import { scrollPattern } from '../../lib/shrine/mirror-scroll.js';
 import { rng } from '../../tex.js';
+import { shared } from './context.js';
 import { inside } from './inside.js';
 import { guard, rect, strip } from './inner-kit.js';
 import { Bag, arch, box, face } from './kit.js';
@@ -59,6 +62,15 @@ export function pier(S, M, x, y0 = 1.2, y1 = 3.5) {
 }
 // the broad panel of vines in an arm, its middle at x
 export function vines(S, M, x, w, y0 = 1.32, y1 = 3.4) { const r = rect(x - w / 2, x + w / 2, y0, y1); S.add(M.vine, face(r, [], { u0: x - 1.6, su: 3.2, v0: y0, sv: 2.1 }).translate(0, 0, 0.012)); guard(S, M.tooth, r, 0.07, 0.035, true); }
+// the panel of star and leaves that lines the south arm and the side arms, drawn piece by piece after dh-mirror-near and int2015-1 (src/lib/shrine/mirror-drawn.js); n of them side by side, each 1.66 x 1.71 m
+const DRAWN = new WeakMap();
+export function drawnPanels(ctx) {
+  let P = DRAWN.get(ctx); if (P) return P; const C = shared(ctx), R = ctx.renderer;
+  P = drawnMirror(ctx, C.S, { pattern: scrollPattern(), px: C.phone ? 1024 : 2048, room: { box: [[-8.12, 0, -5], [8.12, 6.4, 5.52]], lamps: [{ at: [0, 5.0, 0], r: 0.95, col: [8, 7.2, 5.8] }, { at: [0, 4.5, -4.4], r: 0.3, col: [2.6, 7.5, 4.6] }], self: false, bays: [['mirror', 'pale', 'mirror'], ['pale', 'mirror', 'mirror'], ['mirror', 'pale', 'mirror']] }, gain: 0.8 }); P.material.name = 'in-drawn';
+  // the six pictures of the room come out black while the scene is still being put together, and the page never clears for others: they are taken once more with the first frames
+  let n = 0; P.look = () => { if (n > 2 || ++n < 3) return; const was = R.autoClear; R.autoClear = true; P.room.take(); R.autoClear = was; }; DRAWN.set(ctx, P); return P;
+}
+export function star(S, M, P, x, n, y = 2.36) { const w = P.w * n, h = P.h, r = rect(x - w / 2, x + w / 2, y - h / 2, y + h / 2); S.add(P.material, face(r, [], { u0: x + (n % 2 ? 0 : P.w / 2), v0: y }).translate(0, 0, 0.012)); guard(S, M.tooth, r, 0.07, 0.035, true); }
 // the wall with a door: low arch over it, star panels beside it
 export function doorWall(S, M, a, dw, dh) { const o = { x: 0, w: 2 * dw + 0.7, y0: 1.2, spring: dh + 0.02, apex: dh + 0.52, pow: 2 }; guard(S, M.edge, arch(o), 0.1, 0.05); S.add(M.fine, face(arch({ ...o, y0: dh + 0.1 })).translate(0, 0, 0.008)); for (const s of [-1, 1]) { const x = s * (dw + 0.35 + (a - dw - 0.35) / 2), w = Math.max(0.2, a - dw - 0.56); guard(S, M.edge, rect(x - w / 2, x + w / 2, 1.4, 2.9), 0.05, 0.03, true); } }
 export function build(ctx) { const { M } = inside(ctx), S = new Bag('tomb-panels'); pier(S, M, 0); vines(S, M, 3, 3.2); return S.group(false); }
