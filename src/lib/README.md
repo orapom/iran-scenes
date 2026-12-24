@@ -70,6 +70,18 @@ beside its `meta.size`, its triangles beside its budget, its build time and its 
 `/treasury/` («گنجینه», for visitors) shows our good single things one at a time, hall by hall: inscriptions, carpets, statues, reliefs, tiles,
 vaults, columns, zarihs, finds, lamps, furniture, flags, cars, people, animals, fish, plants. `/parts/` stays the builders' list of everything.
 
+**What may come in** (rules since 25 Dec 2026, at the owner's wish; for every new thing, and for an old one when it is touched)
+1. *One real thing, whole.* It can be named, stands alone without its scene, and has no open backs or cut edges where one can look. Plain walls, floors, cliffs and helpers stay in `/parts/`.
+2. *Good from near.* An independent reviewer who did not build it sees it from about 1 m and from all sides, day and night, beside a photo of the real one: at least 6 for realism and 6 for accuracy. Below that it goes to `left-out.js` with what is wrong, and may come back when mended.
+3. *True.* Shape, size and colour rest on a source that the card names. What is reconstructed or guessed is said in `inferred`. Nothing invented is shown as real; without a source it stays out.
+4. *Texts read right.* Religious texts: `tools/check-texts.mjs` passes and a blind reader reads them without fault. Other old scripts: compared sign by sign with the published edition. Otherwise the thing waits.
+5. *No doubles.* The best one of a kind; colours, sizes and variants share one card.
+6. *A full card.* Persian and English name and text in plain words, age and place where known, sources, and the way to where it stands in its scene.
+7. *Light enough.* It opens on a phone without a stop and leaves no error in the console.
+8. *Never:* company names or logos, photos or textures from photos, sources we promised not to pass on.
+
+**Who and when:** the session that builds a thing brings it in at the end of the pass, in the same commit as the scene, with its pictures. Who changes a thing that is already in takes its pictures again and looks at them. A thing that got worse comes out until it is mended.
+
 **How a thing gets in**
 1. By a line in its hall, `src/treasury/halls/<hall>.js`: `{ id: '<place>/<thing>', name, about, ... }`. `id` is the part's id; or
    any id with `make: [...]` for what is not a part of its own (one bird, one text, one carved figure: `src/treasury/make.js`; `part` then names the part it belongs to).
@@ -82,7 +94,7 @@ TREASURY_ALL=1 node tools/build.mjs && node tools/serve.mjs 8102 &
 node tools/make-treasury-pictures.mjs http://localhost:8102 <id>    # site/treasury/<id>-day.webp, -night.webp, pictures.json; look at them
 node tools/make-treasury-pictures.mjs http://localhost:8102 --halls <hall>    # the halls' opening pictures (`open` in the hall's file)
 ```
-Only what is good, whole and not a double: otherwise a line with the reason in `src/treasury/left-out.js`. After a thing in the treasury has
+What does not meet the rules above gets a line with the reason in `src/treasury/left-out.js`. After a thing in the treasury has
 changed, take its pictures again.
 
 **What a thing may hold** (all texts `{ fa, en }`)

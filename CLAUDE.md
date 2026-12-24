@@ -212,6 +212,11 @@ About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fin
 - At most 3 test browsers are open at once over all sessions: `tools/work/browser-cap.cjs` makes Playwright's launch wait for a place (it
   says so on stderr; let it wait, don't open one another way). After an `npm install` run `node tools/work/browser-cap.cjs install`.
 
+### The treasury has rules (owner, 25 Dec 2026)
+At the end of each pass bring the pass's best single things into the treasury (`/treasury/`), and take the pictures of changed ones again. Only what
+meets the eight rules in `src/lib/README.md` ("The treasury"): one whole real thing, good from near (6/6 by an independent reviewer), with a source,
+texts read right, no double, a full card in both languages, light on a phone.
+
 ### A site map in every scene (owner, 22 Dec 2026, binding on every session)
 Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
 room, court, garden, stair and street, north up, from OSM/plans/satellite (sources in SOURCES.md). Click a built part to
