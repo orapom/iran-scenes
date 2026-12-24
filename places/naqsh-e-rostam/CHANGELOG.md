@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: the shadows go with the sun
+- The light that throws the shadows stands where the real sun stands at the clock's hour, by night the moon (`src/lib/sun-light.js`); between the last sun and the night the sky's own light opens a little. Before, it stood still at bearing 214, 38 up.
+- The scene opens on 1 November at 13:30, when the real sun stands just there. The sky's compass was half a turn off (the view looks north-north-west, not south): put right; the sun is drawn at its true place behind the eye (`exact: 'sun'`).
+- In the morning the cliff stands in full sun, in the late afternoon it falls into its own shade. In 400 BC a night without a moon keeps most of its soft light. Baked and left: the floodlights' pools.
+- Checked: eight hours of a day from sunrise to 22:00 beside the live version, on foot, phone, the clock dragged through the day; no console errors.
+
 ## 2026-12-22: pass 8, the two fire altars
 - **Changed:** the pair of rock-cut altars on their ledge at the hill's west foot, with steps you can climb; the cliff's west
   end now sinks into the slope and the ground runs on past it; the old wall's line added to the site map (unbuilt); the

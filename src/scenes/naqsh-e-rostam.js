@@ -25,6 +25,7 @@ import { fireAltars } from './naqsh-e-rostam/fire-altars.js';
 import { insides } from './naqsh-e-rostam/inside.js';
 import { precinct } from './naqsh-e-rostam/precinct.js';
 import { CAM as C0, KABA, TOMBS } from './naqsh-e-rostam/site.js';
+import { sunLight } from '../lib/sun-light.js';
 
 // complete: the same spot, the eye 0.8 m higher, so the precinct wall in front does not cut the tower
 const camFor = (today) => ({ pos: new Vector3(C0.x, C0.y + (today ? 0 : 0.8), C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: C0.fov });
@@ -88,14 +89,11 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   scene.updateMatrixWorld(true); bake(scene);
   const later = KB.userData.later, rest = () => { const f = later.shift(); if (!f) return false; bake(f()); renderer.shadowMap.needsUpdate = true; return true; };
   mark('bake2'); yield;
-  // sunlight with shadows, drawn once, fitted round the cliff and the plaza
+  // the real sun, by night the moon, with shadows (src/lib/sun-light.js), fitted round the cliff and the plaza
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(0, 20, 40);
-  sun.position.copy(mid).addScaledVector(lightDir, 300); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -215; sc.right = 190; sc.top = 130; sc.bottom = -120; sc.near = 50; sc.far = 700;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 0.06;
+  const light = sunLight(ctx, sun, { north: 342, box: [[-200, -5, -55], [185, 72, 110]], dir: lightDir, bias: 0.26, ...(today ? {} : { dark: 0.85 }) });
   scene.add(sun, sun.target);
   mark('rest');
 
@@ -107,7 +105,7 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
   };
   return {
     camera: CAM,
-    sky: { ndc: SUN_NDC },
+    sky: { ndc: SUN_NDC, heading: (342 + MathUtils.radToDeg(Math.atan2(CAM.look.x - CAM.pos.x, CAM.pos.z - CAM.look.z)) + 360) % 360, exact: 'sun' },   // (the view looks north at the cliff: the sun at its true place behind the eye)
     flock: { yMin: 50, yMax: 85, zMin: 10, zMax: 80 },
     // walk the whole site, climb the bank and the hill, go down to the tower, into the tombs; fly to 150 m
     explore: {
@@ -123,20 +121,22 @@ function* build(ctx) {   // (pauses between its parts, so that the other era can
       // the jousts), stepping 20 m in and 28 m to the right, the heading kept so the sun stays in frame
       if (camera.aspect < 1) { camera.position.x += 28; camera.position.z -= 20; camera.lookAt(camera.position.x - 12, 25, 0); }
     },
-    applyColors(col, night) {
-      U.uNight.value = night; IN.dim.value.set(1, 1, 1).multiplyScalar(0.85 * (1 - night)).add(DUSK.clone().multiplyScalar(night));
+    applyColors(col, night, sky) {
+      light.follow(sky, night); U.uNight.value = night; IN.dim.value.set(1, 1, 1).multiplyScalar(0.85 * (1 - night)).add(DUSK.clone().multiplyScalar(night));
       K.haze.copy(col.sky3).lerp(K.hazeDay, 0.45 * (1 - night)).lerp(K.hazeNight, night);
       const fogK = MathUtils.lerp(0.0011, 0.0008, night);
       scene.fog.color.copy(K.haze); scene.fog.density = fogK;
       K.sunCol.copy(K.sunDay).lerp(K.moon, night);
       HZ.uHaze.value.copy(K.haze).multiplyScalar(MathUtils.lerp(0.92, 0.5, night)); HZ.uHk.value = MathUtils.lerp(0.00011, 0.00016, night); PP.applyColors(col, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.6, today ? 0.6 : 1.5, night);   // 400 BC: moonlight only, a little more of it
+      sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.6, today ? 0.6 : 1.5, night) * light.k;   // 400 BC: moonlight only, a little more of it
       hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.35, today ? 0.6 : 1.3, night);
+      hemi.intensity = MathUtils.lerp(1.35, today ? 0.6 : 1.3, night) * light.open;
       back.intensity = 0; key.intensity = 0;
     },
   };
 }
 
-export default { id: 'naqsh-e-rostam', eras: ['today', 'complete'], shared: [], label: { province: 'فارس', city: 'مرودشت', place: 'نقش رستم' }, build, sitemap: () => import('./naqsh-e-rostam/sitemap.js') };
+export default { id: 'naqsh-e-rostam', eras: ['today', 'complete'], shared: [], label: { province: 'فارس', city: 'مرودشت', place: 'نقش رستم' }, build,
+  sky: { date: '2027-11-01', time: '13:30' },   // it opens on the hour it was composed for: the sun in the south-south-west, 39 degrees up
+  sitemap: () => import('./naqsh-e-rostam/sitemap.js') };
