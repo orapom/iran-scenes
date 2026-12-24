@@ -1,14 +1,14 @@
-// The rooms SW of the mosaic court (b061 and the satellite picture): the long room with its corner piers and the row of
-// cells against the court's wall. Today low rubble walls 1-1.7 m (b111, f190 right).
+// The wing SW of the mosaic court (west-plan.js): the hall with half-round niches, the pillared yard and room, the long room, the rooms on the court. Today rubble walls of 1 to 2.5 m (sections of 2017, b111, f190 right); in 270
+// whole, under vaults that are assumed.
 import { WROOMS } from './plan.js';
 import { walls } from './part.js';
 
 export const meta = {
-  id: 'bishapur/palace-west-rooms', name: { fa: 'اتاق‌های جنوب غربی حیاط', en: 'Rooms SW of the mosaic court' },
+  id: 'bishapur/palace-west-rooms', name: { fa: 'بال جنوب غربی کاخ، با تالار تاقچه‌دار', en: 'The palace\'s SW wing with its niched hall' },
   kind: 'building-part', place: 'bishapur', made: 'code',
-  size: { w: 17, d: 45, h: 4.6 },
-  sources: ['b061', 'b111', 'satellite picture z18', 'places/bishapur/NOTES.md#palace'],
-  budget: { tris: 12000 },
+  size: { w: 24.2, d: 65, h: 9.2 },
+  sources: ['u-map-50', 'u-map-51', 'u-map-52', 'b111', 'f190', 'places/bishapur/NOTES.md#the-wing-sw-of-the-mosaic-court'],
+  budget: { tris: 40000 },
 };
 
-export function build(ctx = {}) { return walls(ctx, WROOMS(), 'wrooms', 'palace-west-rooms'); }
+export function build(ctx = {}) { return walls(ctx, WROOMS(), 'wrooms', 'palace-west-rooms', ctx.era === 'complete' ? { round: false } : {}); }

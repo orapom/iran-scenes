@@ -37,6 +37,14 @@ Also not read: the report on the Friday mosque (1384) and the book of 1393 on th
 - **The later excavator's report** is richly illustrated with plans and drawings, says its review, and tells of a dense town shifted to the south and of a cemetery NE outside it.
 - **Still not known:** height, storeys and roofs of the houses, and which rooms by the columns belong to 985. The thesis found no excavated dwelling either. **So the decision stands**: the opening view would still be mostly our own.
 
+**Added 24 December 2026, evening (the main dig reports read, ghirshman pass 1).** Nothing in them turns the decision. For the ruin of today and for a later study:
+- **Iwan** (G2 pp. 13, 31, 34-35): four plaster floors one over the other. The third held coins of Khosrow II; over it 0.25 m of fallen stone; the fourth, 0.52 m over the first, held coppers of the Arab governors and the Umayyads: a rebuilding in the second half of the 7th century. To it he gives most of the carved stucco and the small underground room. One Abbasid coin lay 0.30 m higher.
+- **Mosaic court** (G2 p. 78): thick buttresses of dry stone against all four walls, set on what was left of the mosaics; a small building with a well in the middle, "when the palace was perhaps already given up" (plate XVI).
+- **Two Umayyad buildings** (G2 pp. 34-35): O1, the great building in the south, and O2 on the main street; both of reused dressed blocks, some with remains of relief, from palace B, "in ruins by then".
+- **At the columns** (G1 p. 35): the houses over the monument held a craftsman's workshop; "13th and probably 14th century".
+- **Silk and cotton** (G1 p. 13): cloth with the mark of the caliph's workshop at Bishapur is dated 282 to 309 AH (895-921); later books on farming still name the town for silk.
+- **Mint** (G2 p. 34): the town's coins seem to end about 98 AH (716-717).
+
 ## Which year?
 **About AD 985 (375 AH), the Buyid time.** It is the only moment for which an eyewitness describes the town, and the madrasa (10th or early 11th c.), the bath by the columns (10th-11th c.) and the finds in the
 great building in the south (9th-11th c.) all meet there (CH pp. 111-113). MQ, in our words:

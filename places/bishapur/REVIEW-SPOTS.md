@@ -190,6 +190,19 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | blk-4-ne-front-night | block-building | today | night | 505.64, -340.85 | 1.65 | 233.5 | 1 | 48 |  |
 | blk-9-front-270 | block-building | complete | day | 511.75, -354.45 | 1.65 | 233.5 | 8 | 50 | art-fig14, art-fig17, art-fig09 |
 | blk-10-inside-270 | block-building | complete | day | 480.92, -340.97 | 1.65 | 143.5 | 10 | 64 | art-fig13, art-fig14 |
+| mcourt-1-from-nw-day | mosaic-court | today | day | 477.38, -171.99 | 1.65 | 145.0 | 2 | 62 | f190, u-map-52 |
+| mcourt-2-ne-wall-day | mosaic-court | today | day | 488.59, -162.26 | 1.65 | 74.3 | -6 | 66 | f190, u-map-52 |
+| mcourt-3-above-day | mosaic-court | today | day | 488.2, -153.93 | abs 52 | 325.0 | -89.5 | 60 | u-map-50, g2-plan5-court |
+| wwing-1-hall-day | west-wing | today | day | 476.53, -130.49 | 1.65 | 325.0 | 1 | 70 | u-map-50, u-map-51 |
+| wwing-2-above-day | west-wing | today | day | 470.09, -138.81 | abs 52 | 325.0 | -89.5 | 58 | u-map-50 |
+| mcourt-1-from-nw-270 | mosaic-court | complete | day | 477.38, -171.99 | 1.65 | 145.0 | 2 | 62 | f190, u-map-52 |
+| mcourt-2-ne-wall-270 | mosaic-court | complete | day | 488.59, -162.26 | 1.65 | 74.3 | -6 | 66 | g2-pl17-court, u-map-52 |
+| mcourt-3-above-270 | mosaic-court | complete | day | 488.2, -153.93 | abs 52 | 325.0 | -89.5 | 60 | u-map-50, g2-plan5-court |
+| wwing-1-hall-270 | west-wing | complete | day | 476.53, -130.49 | 1.65 | 325.0 | 1 | 70 | u-map-50, u-map-51 |
+| wwing-2-above-270 | west-wing | complete | day | 470.09, -138.81 | abs 52 | 325.0 | -89.5 | 58 | u-map-50 |
+| imos-1-sw-side-270 | iwan-mosaics | complete | day | 548.58, -190.96 | 1.65 | 235.0 | -38 | 62 | g2-pl05-panels, g2-pl06-panels, g2-pl08-panels |
+| imos-2-heads-270 | iwan-mosaics | complete | day | 549.89, -186.99 | 1.65 | 235.0 | -48 | 50 | g2-pl09-heads, g2-pl12-heads, g2-pl13-heads |
+| imos-3-above-270 | iwan-mosaics | complete | day | 551.76, -192.94 | 4.8 | 325.0 | -89.5 | 70 | g2-plan4-mosaics |
 
 `block-building` is the triumphal arch N of the rampart: the part keeps the name it was first scored under. `art-figNN`: figure NN of Shahmohammadpour 2021 (LIBRARY.md), on the owner's computer only; `pdfimages` takes them out again.
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.

@@ -535,9 +535,75 @@ What stands today is partly new: the temple was taken down in part and rebuilt i
 - **Mosaic court:** half-columns along the walls 3.53-3.70 m apart, mosaic border 0.60 m wide.
 
 - **Its decoration, what is known** (report II, pp. 22-24, 145, 149, 178, A): plaster stood some 10 cm high round some panels; of the wall's ornament no piece was found, and the excavator takes carved stucco for likelier than painting, because niches and pilasters leave no room for pictures. The middle of the floor had no mosaic bed; slabs of polished black stone lay there, "perhaps even of different colours", probably in a geometric pattern. The use: banquets. The carved stuccoes found in the iwan (pl. XXI, XXII) are late Sasanian or early Islamic, so they are not used.
-- **Its decoration in the scene** (corrections pass 2, D): Greek key, scrolls and the cavetto are those reported from the cruciform hall under the same king (p. 178), in the reported red, blue, yellow and black (chapter on the mosaics); where they sit, the five niches of the back wall, the floor's squares and lozenges and the lamps are ours.
+- **Its decoration in the scene** (corrections pass 2, D; the floor's squares and lozenges gave way to black slabs in ghirshman pass 1): Greek key, scrolls and the cavetto are those reported from the cruciform hall under the same king (p. 178), in the reported red, blue, yellow and black (chapter on the mosaics); where they sit, the five niches of the back wall, the floor's squares and lozenges and the lamps are ours.
 - **Why the back wall is closed:** p. 23: the wall with five openings "must not have existed in the first building"; the mosaic runs on under it and is cut by it. Plan III and today's ruin show the later state.
 - **Iwan of 270 as built** (g2-plan4, B): pilasters 14.2 m apart, niches 0.4 m deep in two steps, six on each side as drawn and a seventh assumed; back wall on the line of the later passage's outer wall; front opening 10.55 m. Vault 12.1 m high: D.
+
+### The main dig reports against the scene
+Ghirshman pass 1, 24 Dec 2026. **G1** = *Bichapour* I (1971), **G2** = *Bichapour* II (1956); page numbers are the printed ones. G1 leaves the palaces out on purpose (p. 7: only the reports of 1936 and 1938 describe them); its use here is the town. "Newer" is the heritage base's measured plan and sections of 2017 (u-map-50 to 53): where they differ, they win.
+
+| What | The dig reports | Newer | In the scene |
+|---|---|---|---|
+| Mosaics of the iwan | 18 panels found, 24 heads kept of some 40; each described (G2 pp. 38-60) | - | was a border with invented figures; since this pass panel by panel, see below |
+| Middle of the iwan's floor | slabs of polished **black** stone, torn out later (G2 pp. 14, 24; G1 p. 16 "covered with very fine slabs of polished black marble"); "perhaps of different colours" (G2 p. 145) | - | was black, cream and red in lozenges; now black, in squares; the pattern stays unknown (D) |
+| Court's length | 34.40 x 19.75 m (G2 p. 78, plan V) | 48.49 x 19.64 m: his end was a later cross wall | 47.5 x 19.4 m |
+| Its half-columns | seven a side, rough stone under thick plaster, on square bases with a moulding of plaster; 3.40 to 3.70 m apart (G2 pp. 78-79) | eight a side, bays between them on the NE | eight a side in both states, stumps today; upper part assumed (D) |
+| Its mosaic | one running border, no panels; a winged genius with a garland, a bird over a flower, a plant beside a figure, a man's head (G2 pp. 80-83) | gone | was a plain strip in the portico; now along both sides in 270; reach into the court and order of motifs ours (D) |
+| Its two ends | "two shallow iwans", a guess (G2 p. 80) | a portico of eight piers in the SE | portico, after the newer plan |
+| Side piers of the portico today | - | +1.65 over a floor at about +0.7: some 1 m (section B-B; f190) | were 2.2 m of plaster; now 1 m of squared stone |
+| Court's floor | 0.50 m lower than the hall's (G2 p. 78) | about 0.35 m lower (section A-A) | level with it: **still wrong** |
+| Wing SW of the court | only its doors, "private apartments" (G2 p. 78) | a hall with half-round niches and ten rooms | was a few invented walls; now after the plan, see below |
+| Niches of the great hall | 64, half-round in plan (G2 plans II, III) | the same | round in 270 since this pass; today still flat-backed |
+| Iwan's side halls | SW one 5 x 11 m with vault, NE one 5 x 13 m, a square domed room behind (G2 pp. 15-16), of the later building | outlines agree | today: walls without the vault's spring; 270: not shown |
+| Underground room | 22 steps, 2 x 2 m, dome on squinches; early Islamic, second half of the 7th c. (G2 pp. 16-17, 35) | on the plan | **not built** |
+| Order of building | temple and iwan first (about 266), cruciform hall soon after, perhaps finished by a successor; triple iwan under Shapur II; back wall and passage late Sasanian; stucco early Islamic (G2 pp. 25-35) | a study of 2020 dates the mosaics to Narseh | 270 shows hall, temple and first iwan together |
+| Dome of the hall | "more than 20 m" (G2 p. 12), "about 25 m, walls over 6 m thick" (G1 p. 5) | doubted | 23 m |
+| Size of the town | about 155 ha (G1 p. 33) | 200 to 230 ha (gazetteer, Wikipedia) | about 200 ha |
+| Walls | two only, SE and SW, without towers; the river banks, some 15 m over the water, open: "a town left open" (G1 p. 29) | towers on all sides (gazetteer after the later digs); N rampart dug with its towers | wall and towers all round: the later digs |
+| Streets | two avenues crossing at the columns, smaller streets in a loose grid; no blocks of houses back to back: **each house in a garden of its own** (G1 pp. 30, 33) | grid seen; houses not dug | streets fronted by rows of houses: **to be thinned out**, part royal-quarter |
+| Middle of the town | "a square at the crossing is probable"; the statue about 2.50 m, between two **fire altars**; a knee of white marble found (G1 pp. 17-18, 29) | two small pedestals measured (u-map-65) | altars **not built** |
+| S part of the town | free of buildings under the Sasanians, "a park?" (G1 p. 35) | - | houses there: **to be looked at** |
+| Palace B ("Valerian's") | the only palace all of dressed stone; carved blocks of battle and submission from its front (G1 pp. 16-17, pl. XXXV, XXXVI, figs. 16, 17); perhaps the marble mosque of 985 | trench with one wall | one wall; carved blocks **not shown** |
+| Plants | olive groves famous under the Sasanians, gone now; date palms at their upper limit; konar, wild fig, mulberry (G1 pp. 22-23) | - | palms common in 270, no olives: **to be changed** |
+
+### The mosaics, panel by panel
+G2 pp. 38-60, plan IV, plates A, B, V-XV. The places are his, from the SE end on the SW side (I-XI) and from the NW on the NE side (XII-XVIII). Sizes: figures 0.70-0.86 x 0.47-0.70 m, dancers 1.47 x 0.70, heads 0.82-1.26 m long and 0.31-0.47 high, ornament 0.55-0.68 x 0.22-0.25. Stones some 8 mm here (about 40 rows to a head on plate A, B).
+| No. | Subject | In the scene |
+|---|---|---|
+| I | birds on branches along the front, yellow ground (one end found); cubes at the corner | repeated over the whole front (D) |
+| II | young woman, veil, flowers and half-made wreath, a smooth column | yes; dressed |
+| III | four heads: young woman; beardless man with laurel and a **polo stick**; woman with rich flowers; bearded man with ram's horns and arrows | yes |
+| IV | lady in a red-violet gown with pale blue shawl, flowers, wreath; small building | yes |
+| V | four women dancing into a building; heads cut away | yes, heads and raised arms ours |
+| VI | three heads: bald man with red beard, woman with laurel, pale young man | yes |
+| VII | woman weaving a wreath hung on a gnarled tree | yes; dressed |
+| VIII | harpist on a cushion, six strings, red curtain | yes; dressed |
+| IX | bearded man in profile, youth, stout woman, old man with white beard | yes |
+| X | lady on cushions with a square straw fan | yes |
+| XI | man in profile, a woman (cut by the later wall) | two found, two ours |
+| XII | woman, old man, dark man with small horns, a fourth lost | yes, the lost parts ours |
+| XIII | standing woman in garnet, upper half gone | upper half ours |
+| XIV | youth in profile, broad-faced man, woman, youth | yes |
+| XV | dancers with veils held wide; only legs and veils left | rest ours; dressed |
+| XVI | woman with red veil, flowers, wreath; upper half gone | upper half ours; dressed |
+| XVII | young man, old man, woman, man with laurel | yes |
+| XVIII | woman in pale green beside a plant with three stems; upper half gone | upper half ours |
+
+- **Lost altogether**, filled in by us after their neighbours (D): two rows of heads on the SW side (4 and 3), four panels at the N end and one row of heads on the NE side, everything N of XI and beside the seventh niche.
+- **Dressed:** the women of II, VII, VIII, XV and XVI wear only veil and jewels in the originals; here the veil is drawn as a dress. A choice of ours, not a finding.
+- **Drawn, not copied:** `palace/mosaic/`: lines and shapes of our own after description and plate, turned into stones by program. The two colour plates (A, B) were looked at for tone. No picture is shipped.
+- **What they were for** (G2 pp. 178-180): a banqueting hall; dancers, musicians and wreath makers stand for the feast, the heads for court and family. He takes the heads for likenesses of real people.
+
+### The wing SW of the mosaic court
+u-map-50 (plan), u-map-51 and 52 (sections), 2017, A; `palace/west-plan.js` keeps the plan's own points, 28.27 to the metre. Laid over the scene seen from above the walls agree within about 0.3 m.
+| Fact | Value | Grade |
+|---|---|---|
+| Hall | 9.22 x 17.48 m with a shallow arm at the SE end; 20 half-round niches 0.78 m wide, two more in the arm | A |
+| Long room; pillared room; room at the S corner | 7.20 x 14.89; 6.13 x 15.28; 6.05 x 2.99 m | A |
+| Walls today | 1.1 to 2.4 m over a floor taken as level (tops +1.80 to +2.50 over floors at +0.25 to +0.75) | A at the sections, else D |
+| Leanings | walls that lean are drawn straight or in steps, up to 0.4 m off (long room, wedge W of the hall) | known fault |
+| That it is Shapur's | taken from its niches, the same as the cruciform hall's; no text found that dates it | C |
+| Vaults, heights, the yard without a roof, plain plaster, lamps in 270 | assumed | D |
 
 ### The triumphal arch
 The gateway of eight piers N of the rampart, "Sasanian entrance" to the heritage base. Two surveys: the base's drawing of 2017 (u-map-60: plan, two elevations) and A. Shahmohammadpour, "A Sasanian Triumphal Arch in Bishapur", *Near Eastern Archaeology* 84.4 (2021), pp. 306-315 (**S**; read whole on 24 Dec 2026). He takes it for a triumphal arch after Roman and Syrian models, on the axis bridge - columns of the city's grid; neither city gate nor summer house (the first excavator's guess, S p. 307).

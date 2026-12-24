@@ -6,6 +6,8 @@
 // 20 m scale bar, 8.05 px/m), b061 (site plan: the mosaic court's piers, the W room, the SE wing), the satellite
 // picture under both, and the photos named at each height.
 import { ANAHITA, GRID, PALACE, fbm } from '../site.js';
+import { westToday, westWhole, WEST_FLOOR } from './west-plan.js';
+export { WROOMS } from './west-plan.js';
 
 export const PF = PALACE.y;
 const cg = Math.cos(GRID), sg = Math.sin(GRID);
@@ -72,19 +74,22 @@ export const HALL = () => {
 };
 
 // ---- the ambulatory's outer walls and the rooms on its NW side (f266); the vaults over the passage only when complete
+export const COURT_BAYS = [[-28.6, -27.4], [-25.2, -24.05], [-21.8, -20.55], [-18.35, -17.15], [-14.9, -13.75], [-11.5, -10.25], [-8.1, -6.9], [-4.6, -3.35], [7.1, 8.4], [12.4, 13.6]];
+// the half-columns' middles along the court's two long sides (u-map-50, eight a side; seven were found in 1939, g2-plan5)
+export const COURT_COLS = { ne: [-26.4, -22.9, -19.5, -16.0, -12.5, -9.1, -5.7, -2.2], sw: [-27.24, -23.8, -20.3, -16.7, -13.1, -9.64, -6.1, -2.5], xne: -24.9, xsw: -44.27 };
 export const RING = () => {
   const c = (u) => ({ arch: arch(u, 3.7, 1.0), dark: 0.4, over: true }), g = { arch: arch('x', 3.2, 0.7), dark: 0.5 };
   return [
     V(-22.9, -23.6, -MASS.x, 24, c('x')), V(MASS.x, -23.6, 22.7, 24, c('x')), V(-MASS.x, -23.6, MASS.x, -MASS.z, c('z')), V(-MASS.x, MASS.z, MASS.x, 24, c('z')),
-    W(-24.9, -25.5, -22.9, 26.2), W(-26.1, 15, -24.9, 26.2),
+    W(-24.9, -25.5, -22.9, 26.2), { ...W(-24.9, -29.6, -23.9, 17.9), neat: true }, W(-26.1, 15, -24.9, 26.2),
     W(-22.9, 24, 24.6, 26.2), V(-0.85, 24, 0.75, 26.2, g),
     W(22.7, -4.1, 25.7, 8.3), W(22.7, 8.3, 24.6, 24),
     W(-20.9, -25.7, 0, -23.6), V(-18.4, -25.1, -10.5, -23.6), W(-9.9, -27.2, -8.1, -25.7),
     W(0, -25.4, 18.95, -23.6), W(1.1, -26.8, 2.1, -25.4), V(-0.7, -25.7, 0.95, -23.6, g),
     W(11.2, -26.1, 12.4, -25.3), W(15.5, -26.1, 16.5, -25.3),
     W(2, -30.3, 18.95, -29.9), W(2, -30.3, 2.4, -25.4),
-    // the shallow bays of the mosaic court's NE side (f266's scallops, f190)
-    ...[-24.5, -21.2, -17.9, -14.6, -11.3, -8, -4.7, -1.4].map((z) => V(-24.95, z - 0.5, -24.45, z + 0.5, { sill: 0.75, arch: arch('z', 2.5, 0.5, true), niche: true, open: -1 })),
+    // the shallow bays of the mosaic court's NE side, between its half-columns (u-map-50; f190: from the ground up)
+    ...COURT_BAYS.map(([a, b]) => V(-24.9, a, -24.5, b, { sill: 0.04, arch: arch('z', 2.6, 0.5, true), niche: true, open: -1, dark: 0.68 })),
   ];
 };
 
@@ -139,24 +144,20 @@ export const PIERS = [[-42.4, 3.1, -39.9, 6.8], [-42.4, 8.3, -39.9, 12], [-28.8,
 export const COURT = () => {
   const d = (u) => ({ arch: arch(u, 2.4, 0.6), dark: 0.6 });
   return {
-    walls: [W(-46.6, -33.3, -23, -31.1), W(-24.9, -31.2, -23, -26.7), W(-46.6, -31.2, -44.6, 17.2),
-      ...[[-23.5, -22.1], [-16.1, -14.8], [-8.6, -7.6], [-5.2, -3.9], [0.5, 1.6]].map(([a, b]) => V(-46.6, a, -44.6, b, d('z'))),
-      W(-43.3, 17.9, -26.1, 20.9), W(-42.7, 22.6, -26.1, 24.2)],
+    // its SW wall is west-plan.js's; the NW wall with a wide bay, a door in the middle and one at the temple's stair
+    walls: [W(-44.4, -31.64, -22.9, -29.63), V(-39.7, -31.4, -37.0, -29.63, { sill: 0.05 }), V(-43.7, -31.2, -41.2, -29.63, { sill: 0.05 }), V(-35.2, -31.64, -34.0, -29.63, d('x')), V(-26.3, -31.64, -24.9, -29.63, d('x')),
+      W(-43.3, 17.9, -26.1, 20.9), ...[[-39.4, -38.2], [-35.1, -33.9], [-30.9, -29.8]].map(([a, b]) => V(a, 17.9, b, 18.3, { sill: 0.05, arch: arch('x', 2.6, 0.5), dark: 0.7 })), W(-42.7, 22.6, -26.1, 24.2)],
     // over the portico, complete only (nothing of it stands): arches from pier to pier, the aisles behind them vaulted
     piers: [...[[-39, 13.8, -37.9, 16.7, 'x', 3.6, 0.55], [-35.2, 13.8, -33.9, 16.7, 'x', 3.6, 0.65], [-31, 13.8, -29.9, 16.7, 'x', 3.6, 0.55],
       [-42.4, 6.8, -39.9, 8.3, 'z', 3.6, 0.75], [-28.8, 6.8, -26.3, 8.3, 'z', 3.6, 0.75], [-42.4, 12, -39.9, 13.8, 'z', 3.6, 0.9], [-28.8, 12, -26.3, 13.8, 'z', 3.6, 0.9],
       [-44.6, 3.1, -42.4, 16.7, 'x', 3.6, 1.1], [-26.3, 3.1, -24.9, 16.7, 'x', 3.6, 0.7], [-44.6, 16.7, -24.9, 17.9, 'z', 3.6, 0.6]].map(([a, b, c, e, u, sp, h]) => V(a, b, c, e, { arch: arch(u, sp, h), dark: 0.6 })),
-      ...PIERS.map((p) => W(...p))],
+      ...PIERS.map((p) => W(...p)),
+      // (the corners towards the middle step back twice, 0.15 by 0.3 m: u-map-50)
+      ...[[-40.35, 6.5, -39.9, 6.8], [-40.05, 6.2, -39.9, 6.8], [-40.35, 8.3, -39.9, 8.6], [-40.05, 8.3, -39.9, 8.9], [-28.8, 6.5, -28.35, 6.8], [-28.8, 6.2, -28.65, 6.8], [-28.8, 8.3, -28.35, 8.6], [-28.8, 8.3, -28.65, 8.9], [-39.5, 13.8, -39, 14.25], [-39.95, 13.8, -39, 14.0], [-31.0, 13.8, -30.6, 14.0]].map((q) => ({ ...V(...q), chip: true })), W(-29.9, 13.8, -26.5, 14.0), V(-29.9, 13.8, -29.4, 14.25), V(-29.9, 13.8, -28.95, 14.0)],
   };
 };
 
-// ---- the rooms SW of the court and the wing SE of the ambulatory (b061 and the satellite picture)
-export const WROOMS = () => [
-  W(-63.6, -3.2, -62, 17), W(-63.6, -3.2, -52, -1.5), V(-58.5, -3.2, -56.8, -1.5, { arch: arch('x', 2.4, 0.6), dark: 0.6 }), W(-53.5, -3.2, -52, 17),
-  W(-63.6, 12.4, -60.1, 17), W(-55.6, 12.4, -52, 17), W(-60.1, 16.2, -55.6, 17), W(-51.3, 7.5, -48.7, 10.5), W(-51.6, 13.5, -49, 16.5), W(-48.5, 13.9, -46.6, 16.4),
-  // the row of cells along the court's outer side (satellite: walls every ~3.4 m)
-  ...[-27.5, -23.8, -20.2, -16.6, -13, -9.4, -5.8].map((z) => W(-53.6, z, -46.6, z + 0.85)), ...[-27.5, -20.2, -13].map((z) => W(-54.4, z, -53.5, z + 5.2)),
-];
+// ---- the wing SW of the court: west-plan.js; the wing SE of the ambulatory (b061 and the satellite picture)
 export const SEWING = () => [
   W(-12, 26.2, -8.7, 48.7), W(-16.8, 27, -14.2, 47.4), W(-16.8, 47.2, -8.7, 48.7), W(-22.7, 26.2, -17.5, 31.3), W(-28.7, 24.2, -27.2, 28.7), W(-29.8, 30.5, -23.5, 32),
   W(-25, 32, -23.9, 38.3), W(-24.6, 39.8, -16.8, 41.6),
@@ -192,20 +193,20 @@ function hallToday(x, z) {
 }
 const T = {
   hall: hallToday,
-  ring: (x, z) => Math.max(0.3, (x < -21 ? 2.0 + ss(5, 20, z) * 0.5 : z > 20 ? 1.9 : x > 21 ? 2.7 + 3.9 * ss(-5, -2.5, z) * ss(9, 6, z) : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
+  ring: (x, z) => Math.max(0.3, (x < -21 ? 1.45 + ss(-20, -12, z) * 0.5 + ss(-6, 2, z) * 1.35 + ss(12, 20, z) * 0.2 - ss(20, 24, z) * 0.8 : z > 20 ? 1.9 : x > 21 ? 2.7 + 3.9 * ss(-5, -2.5, z) * ss(9, 6, z) : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
   nrooms: (x, z) => Math.max(0.5, (x > 28.8 && z > -21 ? 3.6 : z < -20.6 ? 1.15 + 1.5 * ss(0.56, 0.72, fbm(x * 0.35 + 2, z * 0.35, 2)) : 3.4) + rag(x, z, 3, 0.95)),       // b105, b008
   iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.75 - 1.1 * ss(4.8, 7.4, z) : z < -10.4 ? (x < 34 ? 3.6 : 2.9 - 0.4 * Math.floor(Math.max(0, x - 40) / 4.5) * ss(-13.9, -12.9, z) - 0.9 * ss(-12.9, -14.6, z) - 1.6 * ss(54, 57, x)) : x > 46 ? (z < 1 ? 3.3 : 2.6) : 3.3 - 0.32 * Math.floor((x - 33) / 3)) + rag(x, z, 4, 0.6)),   // b105
   court: (x, z) => Math.max(0.4, (z > 17 && z < 21 ? 3.3 : z < -31 ? 2.2 : x < -44 ? 1.9 : 2.1) + rag(x, z, 5, 0.5)),            // f190, f183
-  piers: (x, z) => Math.max(0.5, (z > 13 ? 3.3 : 2.2) + rag(x, z, 6, 0.3)),                                           // f190: the tall plastered piers under the shed
-  wrooms: (x, z) => Math.max(0.25, (x < -51.9 && z > -4 ? 1.7 : 1.1) + rag(x, z, 7, 0.6)),
+  piers: (x, z) => Math.max(0.5, (z > 13 ? 3.3 : 1.05) + rag(x, z, 6, z > 13 ? 0.3 : 0.12)),                                           // f190: the tall plastered piers under the shed
+  wrooms: westToday,
   sewing: (x, z) => Math.max(0.3, 2.3 - ss(34, 46, z) * 0.9 + rag(x, z, 8, 0.8)),
 };
-const C = { hall: TOP.hall, ring: TOP.ring, nrooms: TOP.rooms, iwan: TOP.rooms, iwan270: hall270Top, court: TOP.court, piers: TOP.court, wrooms: 4.6, sewing: 5.2 };
+const C = { hall: TOP.hall, ring: TOP.ring, nrooms: TOP.rooms, iwan: TOP.rooms, iwan270: hall270Top, court: TOP.court, piers: TOP.court, wrooms: westWhole, sewing: 5.2 };
 export const topOf = (part, era) => (era !== 'complete' ? T[part] : typeof C[part] === 'function' ? C[part] : () => C[part]);
 
 // ---- the floors: [x0, z0, x1, z1, kind]
 export const FLOORS = [
   [-SQ.x, -SQ.z, SQ.x, SQ.z, 'plaster'], [SQ.x, -ARM.w, MASS.x, ARM.w, 'plaster'], [-MASS.x, -ARM.w, -SQ.x, ARM.w, 'plaster'], [-ARM.wz, SQ.z, ARM.wz, MASS.z, 'plaster'], [-ARM.wz, -MASS.z, ARM.wz, -SQ.z, 'plaster'],
   [-22.9, -27, -MASS.x + 3.3, 24, 'earth'], [17.4, -23.6, 22.9, 24, 'earth'], [-17.6, -25.7, 17.4, -18.3, 'earth'], [-17.6, 18.5, 17.4, 26.2, 'earth'],
-  [-51.9, -31.1, -24.9, 17.9, 'court'], [-46.6, 17.9, -22.9, 25, 'earth'], [-62, -1.6, -53.5, 16.2, 'court'], [25.7, -11, 49.4, 8.3, 'grass'], [18.95, -29.4, 30.9, -20, 'earth'], [18.95, -20, 33, -11, 'earth'], [-16.8, 26.2, -12, 47.2, 'earth'],
+  [-46.1, -29.7, -24.9, 17.9, 'court'], [-46.1, -31.8, -22.9, -29.6, 'earth'], [-46.6, 17.9, -22.9, 25, 'earth'], [...WEST_FLOOR, 'earth'], [25.7, -11, 49.4, 8.3, 'grass'], [18.95, -29.4, 30.9, -20, 'earth'], [18.95, -20, 33, -11, 'earth'], [-16.8, 26.2, -12, 47.2, 'earth'],
 ];

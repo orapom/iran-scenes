@@ -27,6 +27,7 @@ import * as valerian from './palace/valerian.js';
 import * as museum from './palace/museum.js';
 import * as dome from './palace/dome.js';
 import * as stucco from './palace/stucco.js';
+import * as shells from './palace/niche-shells.js';
 import { palaceStones } from './palace/stones.js';
 import { visitors } from './palace/visitors.js';
 
@@ -47,7 +48,7 @@ export function* palace(mats, era = 'today') {
   for (const m of new Set([rubble, mats.plaster, mats.coat, mats.stone, mats.paint])) moonlit(m);
   // the lit faces cast, not the shaded backs: no line of sun leaks in at the shaded walls' feet
   for (const m of [rubble, mats.plaster, mats.coat, mats.stone]) if (m) m.shadowSide = FrontSide;
-  const ctx = { era, walls: rubble, plaster: (!complete && mats.coat) || mats.plaster, stone: mats.stone, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
+  const ctx = { era, defer: true, walls: rubble, plaster: (!complete && mats.coat) || mats.plaster, stone: mats.stone, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
   const solid = new Group(); solid.name = 'palace-walls'; Q.add(solid);
   for (const p of [hall, ambulatory, northRooms, mosaicIwan, mosaicCourt, westRooms, seWing]) { solid.add(p.build(ctx)); yield; }
   const F = floors.build(ctx), S = upperStair.build(ctx), V = valerian.build(ctx), Mu = museum.build(ctx); Q.add(F); root.add(S, V, Mu);
@@ -56,18 +57,19 @@ export function* palace(mats, era = 'today') {
   const K = !complete && mats.turf ? banks.build({ turf: mats.turf }) : null; if (K) Q.add(K);
   const HP = complete ? null : heaps.build(ctx); if (HP) Q.add(HP);   // the heaps, walked on like the banks
   yield; const small = new Group(); small.name = 'palace-near'; Q.add(small);   // what is seen only from near by
-  if (complete) { const D = dome.build(ctx), N = stucco.build({ ...ctx, paint: mats.paint }); Q.add(D); small.add(N); root.userData.lamps = N.userData.applyColors; solid.traverse((m) => { if (m.name === 'palace-mosaic-floor') root.userData.mosaic = m.userData.applyColors; if (m.name === 'palace-iwan-stucco') root.userData.stucco2 = m.userData.applyColors; }); }
-  else solid.add(shelters.build(ctx), props.build(ctx));
+  if (complete) { const D = dome.build(ctx), N = stucco.build({ ...ctx, paint: mats.paint }), NS = shells.build(ctx); Q.add(D); small.add(N, NS); root.userData.lamps = (col, night) => { N.userData.applyColors(col, night); NS.userData.applyColors(col, night); }; solid.traverse((m) => { if (m.name === 'palace-mosaic-floor') root.userData.mosaic = m.userData.applyColors; if (m.name === 'palace-court-mosaic') root.userData.mosaic2 = m.userData.applyColors; if (m.name === 'palace-iwan-stucco') root.userData.stucco2 = m.userData.applyColors; }); }
+  else solid.add(shelters.build(ctx), props.build(ctx), shells.build(ctx));
   // today's grass and grit are laid the first time the eye comes near, one a frame
+  const draw = []; if (complete) solid.traverse((m) => { if (m.userData.jobs) draw.push(...m.userData.jobs); });
   const late = complete ? [] : [plants, gravel, scrub], lay = () => { const g = late.shift().build(ctx); if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
   yield; const st = complete ? null : palaceStones(ctx.faces, ctx.tops, ctx.arches, mats.stone); if (st) Q.add(st);
   const at = new Vector3(PALACE.x - 5, PALACE.y, PALACE.z), people = visitors(Q, era);
   root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground'), ...(K ? [K, K.children[0]] : []), ...(HP ? [HP.getObjectByName('palace-heap-cores')] : [])];
   root.userData.solids = () => [solid, S.getObjectByName('palace-stair-walls'), V, Mu];
   root.userData.stones = st; root.userData.rubble = complete ? null : rubble;
-  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (wide) wide.visible = d < 230; if (small.visible) { if (late.length) lay(); for (const g of near) g.userData.near(cam); } HP?.userData.near(cam); if (st && d < 170) st.userData.near(cam); };
+  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (wide) wide.visible = d < 230; if (small.visible) { if (late.length) lay(); if (draw.length) draw.shift()(); for (const g of near) g.userData.near(cam); } HP?.userData.near(cam); if (st && d < 170) st.userData.near(cam); };
   root.userData.update = (t, dt, cam) => people.update(t, dt, cam, cam.position.distanceTo(at) < 150);
-  root.userData.applyColors = (col, night) => { NIGHT.value = night; root.userData.lamps?.(col, night); root.userData.mosaic?.(col, night); root.userData.stucco2?.(col, night); Mu.userData.applyColors?.(col, night); people.applyColors(col, night); };
+  root.userData.applyColors = (col, night) => { NIGHT.value = night; root.userData.lamps?.(col, night); root.userData.mosaic?.(col, night); root.userData.mosaic2?.(col, night); root.userData.stucco2?.(col, night); Mu.userData.applyColors?.(col, night); people.applyColors(col, night); };
   return root;
 }
 export function build(ctx = {}) { const g = palace({ stone: ctx.mat, plaster: ctx.mat, ashlar: ctx.mat, paint: ctx.mat }, ctx.era); for (;;) { const q = g.next(); if (q.done) return q.value; } }

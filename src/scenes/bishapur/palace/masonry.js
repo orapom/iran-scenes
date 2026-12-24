@@ -7,6 +7,7 @@ import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { RUBBLE_TILE } from '../city-tex.js';
 import { fbm, groundY } from '../site.js';
 import { FLOORS, PF, toWorld } from './plan.js';
+import { hallLight } from './west-plan.js';
 import { skyAt, roomAt } from './shade.js';
 
 export function buffer() {
@@ -117,8 +118,8 @@ export function lay(ops, top, o) {
     // the masonry over the opening: its lid, the arch's underside, and its faces where it ends
     const wide = p.arch.u === 'x' ? x1 - x0 : z1 - z0, K = Math.max(1, Math.min(o.round ? 12 : 6, Math.ceil(wide / (o.round ? (p.r[2] - p.r[0] > 6 ? 0.25 : 0.05) : p.niche ? 0.14 : p.r[2] - p.r[0] > 6 || p.r[3] - p.r[1] > 6 ? 0.4 : 0.22)))), dk = dark(p);
     B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'), roof(x0, x1, z0, z1));
-    // (a cell as wide as its opening is cut on equal angles, so a small head reads round)
-    const full = wide > (p.arch.u === 'x' ? p.r[2] - p.r[0] : p.r[3] - p.r[1]) - 0.02, KK = full ? Math.max(K, o.round ? 22 : 10) : K, cut = (k) => (full ? (1 - Math.cos(Math.PI * k / KK)) / 2 : k / KK);
+    // (an opening's head is cut on equal angles, across all the cells it spans, so it reads round)
+    const ux = p.arch.u === 'x', oc = ux ? (p.r[0] + p.r[2]) / 2 : (p.r[1] + p.r[3]) / 2, ow = ux ? (p.r[2] - p.r[0]) / 2 : (p.r[3] - p.r[1]) / 2, e0 = ux ? x0 : z0, ang = (u) => Math.acos(Math.max(-1, Math.min(1, (oc - u) / ow))), g0 = ang(e0), g1 = ang(e0 + wide), full = wide > 2 * ow - 0.02, KK = full ? Math.max(K, o.complete ? 24 : 10) : Math.max(K, Math.ceil((g1 - g0) / (Math.PI / (o.complete ? 26 : 14)))), cut = (k) => (k === 0 ? 0 : k === KK ? 1 : (oc - ow * Math.cos(g0 + (g1 - g0) * k / KK) - e0) / wide);
     for (let k = 0; k < KK; k++) {
       const s = cut(k), t = cut(k + 1);
       const X = p.arch.u === 'x', ua = X ? x0 + (x1 - x0) * s : z0 + (z1 - z0) * s, ub = X ? x0 + (x1 - x0) * t : z0 + (z1 - z0) * t;
@@ -173,6 +174,7 @@ export function ruinColour(p, n, dark, kind) {
 }
 export function wholeColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.31 + p[2] * 0.23, p[1] * 0.4 + p[2] * 0.17, 3), ao = 1 - Math.max(0, 1 - p[1] / 0.9) * 0.14;
-  const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1) * (dark < 1 && Math.abs(n[1]) < 0.5 ? 0.62 + 0.72 * roomAt(p[0], p[2], n[0], n[2]) : 1);
+  const c = (0.93 + (f - 0.5) * 0.12) * hallLight(p[0], p[1], p[2], n) * dark * ao * (kind === 'back' ? 0.85 : 1) * (dark < 1 && Math.abs(n[1]) < 0.5 ? 0.62 + 0.72 * roomAt(p[0], p[2], n[0], n[2]) : 1);
+  if (kind === 'soffit' && dark > 0.65) return [c * 0.56, c * 0.52, c * 0.46];   // (a small arch in an open wall: its underside lies in the wall's own shade, which the sun's map does not reach here)
   return kind === 'top' ? [c * 0.74, c * 0.63, c * 0.48] : dark < 1 ? [c * 1.16, c * 1.08, c * 0.95] : [c, c * 0.97, c * 0.915];
 }

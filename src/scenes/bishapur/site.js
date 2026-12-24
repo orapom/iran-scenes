@@ -41,7 +41,7 @@ export const FINE = [430, 590, -240, -100];   // the first three together, one r
 // nodes are ~6 m out against each other); y its floor. PZONE: the levelled ground under it (the palace's own frame:
 // x NE, z SE, half open rectangles), blended to the field over 5 m
 export const PALACE = { x: 519.9, z: -168.8, y: 5.6 };
-const PZONE = [[-65, -28, -22, 27], [-26, -31, 26, 27.5], [18, -31.5, 57, 11], [-31, 24, -7, 50]];
+const PZONE = [[-69, -42.6, -22, 27], [-26, -31, 26, 27.5], [18, -31.5, 57, 11], [-31, 24, -7, 50]];
 // Valerian's palace (satellite picture): the long sunken ashlar wall's two ends, its trench 2.6 m deep (b046)
 export const VALERIAN = { a: [602, -195], b: [626, -216.5], floor: 4.6, y: 7.3 };
 export const MUSEUM = { x: 396, z: -333, y: 3.8 };

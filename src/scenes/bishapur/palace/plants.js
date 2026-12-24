@@ -60,7 +60,7 @@ export function build(ctx = {}) {
     for (let k = Math.floor(n * 16 + r()); k > 0; k--) mats.push([x0 + (x1 - x0) * r(), y + 0.01, z0 + (z1 - z0) * r(), 1 + r() * 0.8, r() < 0.5 ? green : dry]);
   }
   // high dry tussocks and fresh ones among them, in clumps at the walls' feet (f110: 0.4-0.8 m, left of the great door)
-  const straw = []; for (const [x, z, n, R] of [[12.6, -4.0, 26, 1.3], [14.4, -3.9, 16, 0.9], [17.6, 3.7, 14, 0.9], [16, 4.1, 9, 0.8], [10.7, -7.5, 9, 0.8], [-10.8, 9, 10, 1], [3.6, 17.8, 10, 0.8], [-3.7, 14, 8, 0.8], [-17.6, -3.8, 9, 0.8], [10.6, 10.4, 12, 1], [-26.4, -20, 14, 1.2], [-43.6, -8, 12, 1.2]]) for (let k = 0; k < n; k++) { const a = r() * 6.283, d = Math.pow(r(), 0.7) * R; straw.push([x + Math.cos(a) * d * 1.5, -0.02, z + Math.sin(a) * d * 0.5, 0.7 + r() * 0.75, r() < 0.78 ? [1.75, 1.45, 0.92] : [0.8, 0.95, 0.36]]); }
+  const straw = []; for (const [x, z, n, R] of [[12.6, -4.0, 26, 1.3], [14.4, -3.9, 16, 0.9], [17.6, 3.7, 14, 0.9], [16, 4.1, 9, 0.8], [10.7, -7.5, 9, 0.8], [-10.8, 9, 10, 1], [3.6, 17.8, 10, 0.8], [-3.7, 14, 8, 0.8], [-17.6, -3.8, 9, 0.8], [10.6, 10.4, 12, 1], [-26.4, -20, 14, 1.2], [-43.2, -8, 12, 1.2]]) for (let k = 0; k < n; k++) { const a = r() * 6.283, d = Math.pow(r(), 0.7) * R; straw.push([x + Math.cos(a) * d * 1.5, -0.02, z + Math.sin(a) * d * 0.5, 0.7 + r() * 0.75, r() < 0.78 ? [1.75, 1.45, 0.92] : [0.8, 0.95, 0.36]]); }
   // the floors' mats: patches of all sizes with ragged edges, more of them away from the hall's middle (b052, f219)
   for (let i = 0; i < 330; i++) {
     const court = i > 210, x = court ? -44 + r() * 18.6 : (r() - 0.5) * 37, z = court ? -30 + r() * 44 : (r() - 0.5) * 38; if (!court && !hall(x, z)) continue;
@@ -69,7 +69,7 @@ export function build(ctx = {}) {
   }
   // the turf outside: blades over the mounds round the palace (turf.js colours the ground under them), none on the floors,
   // in the walls or in the temple's pit
-  const field = [], built = [...FLOORS, [-26, -31, 32, 27], [28, -16, 70, 9], [-47, -34, -23, 25], [-64, -28, -46, 17.5], [-30, 26, -8, 49]];
+  const field = [], built = [...FLOORS, [-26, -31, 32, 27], [28, -16, 70, 9], [-47, -34, -23, 25], [-69, -42.6, -46, 22], [-30, 26, -8, 49]];
   for (let i = 0; i < 130000 && field.length < 34000; i++) {
     const x = -78 + r() * 160, z = -48 + r() * 108; if (built.some((b) => x > b[0] - 0.3 && x < b[2] + 0.3 && z > b[1] - 0.3 && z < b[3] + 0.3)) continue;
     if (Math.abs(x - TEMPLE.x) < 13 && Math.abs(z - TEMPLE.z) < 16) continue; if (pathDist(x, z) < 0.25 || Math.hypot(x + 35, z - 45) < 13) continue; const [wx, wz] = toWorld(x, z); if (wx < 448 || wx > 634 || wz < -228 || wz > -112) continue;

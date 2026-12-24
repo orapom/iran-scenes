@@ -1,90 +1,79 @@
-// The floor of the mosaic iwan in 270 (report II, plan IV and pp. 26-55): along its two sides and its front a band of mosaic that follows every pilaster and niche: before each pilaster a long narrow panel with
-// heads, four to a panel, in each niche a figure (ladies, dancers, a harpist, a weaver of garlands), between them small panels of chevrons, lozenges and nets; towards the middle a kerb of polished
-// black stones, inside it a floor of polished slabs, whose pattern is lost. Places, sizes and subjects are the excavator's; the heads and figures are plain drawings of our own, not copies of the panels, which are in
-// museums in Tehran and Paris. Two of the drawn strips are canvases of small stones, about 1.3 cm each.
-import { Group, Mesh, CanvasTexture, SRGBColorSpace, MeshStandardMaterial, PlaneGeometry } from 'three';
+// The floor of the mosaic iwan in 270 (report II, plan IV, pp. 37-60, 144-145; report I p. 16): along its two sides and its front a band of mosaic that follows every pilaster and niche. In each niche a figure between two small
+// panels of ornament, before each pilaster a row of heads; towards the middle white stones, then slabs of polished black stone, which also covered the hall. The panels stand in the excavator's order and carry his numbers:
+// SW side I-XI, NE side XII-XVIII; what he found empty or cut away is filled in after its neighbours (`lost`, and 'lady'). All of it is drawn anew here (mosaic/*.js), nothing is traced; the originals are in museums in Tehran
+// and Paris. The slabs' pattern is not known: large squares, as the few pieces found are all black.
+import { Group, Mesh, CanvasTexture, SRGBColorSpace, MeshStandardMaterial, PlaneGeometry, BufferGeometry, Float32BufferAttribute } from 'three';
 import { HALL270 as H, mulberry } from './plan.js';
+import { board, lay, texture, panel, C } from './mosaic/stones.js';
+import { chevron, zigzag, lozenge, cubes, braid } from './mosaic/patterns.js';
+import { headRow } from './mosaic/heads.js';
+import { FIG, birds } from './mosaic/figures.js';
 
 export const meta = {
   id: 'bishapur/palace-mosaic-floor', name: { fa: 'کف موزاییک ایوان در ۲۷۰ م', en: 'The iwan\'s mosaic floor in AD 270' },
   kind: 'material', place: 'bishapur', made: 'code',
   size: { w: 15, d: 19.4, h: 0.02 },
-  sources: ['g2-plan4', 'places/bishapur/NOTES.md#palace'],
-  budget: { tris: 20 },
+  sources: ['g2-plan4', 'g2-plA-heads', 'g2-plB-harpist', 'g2-pl05-panels', 'g2-pl06-panels', 'g2-pl07-panels', 'places/bishapur/NOTES.md#the-mosaics-panel-by-panel'],
+  budget: { tris: 40 },
 };
 
-const PX = 84, K = 2.75,   // the drawing's units to a metre; how many points of the canvas each is
-   CREAM = '#e4d8bd', DARK = '#3a322e', RED = '#9c4a36', OCHRE = '#c99a55', GREY = '#8c8c84', FLESH = '#d9a981', FL2 = '#c08a66', GREEN = '#7d8464', HAIR = '#33261f';
-const PATTERN = {   // the small panels between niche and pilaster
-  chevron: (g, w, h) => { for (let y = -w; y < h + w; y += 9) for (const [o, c] of [[0, DARK], [3, RED], [6, OCHRE]]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, y + o); g.lineTo(w / 2, y + o + w * 0.3); g.lineTo(w, y + o); g.stroke(); } },
-  lozenge: (g, w, h) => { const n = Math.max(1, Math.round(w / h)), s = w / n; for (let i = 0; i < n; i++) for (const [k, c] of [[1, DARK], [0.72, OCHRE], [0.42, RED]]) { g.fillStyle = c; g.beginPath(); g.moveTo((i + 0.5) * s, h / 2 - h / 2 * k); g.lineTo((i + 0.5 + k / 2) * s, h / 2); g.lineTo((i + 0.5) * s, h / 2 + h / 2 * k); g.lineTo((i + 0.5 - k / 2) * s, h / 2); g.fill(); } },
-  net: (g, w, h) => { g.fillStyle = DARK; for (let y = 1; y < h; y += 7) for (let x = (Math.round(y / 7) % 2) * 3.5 + 1; x < w; x += 7) g.fillRect(x, y, 3.4, 3.4); },
-};
-// a head three quarters to one side, on the pale ground
-function head(g, x, y, s, r, turn) {
-  g.save(); g.translate(x, y); g.scale(s * turn, s); const q = r();
-  g.fillStyle = q < 0.6 ? HAIR : '#5b3a26'; g.beginPath(); g.ellipse(-0.04, -0.12, 0.4, 0.43, 0, 0, 7); g.fill(); if (q > 0.35) { g.beginPath(); g.ellipse(-0.3, 0.16, 0.16, 0.26, 0.2, 0, 7); g.fill(); }
-  g.fillStyle = FL2; g.fillRect(-0.15, 0.24, 0.26, 0.26); g.fillStyle = FLESH; g.beginPath(); g.ellipse(0.04, 0.02, 0.27, 0.35, 0, 0, 7); g.fill(); g.fillStyle = FL2; g.beginPath(); g.ellipse(-0.13, 0.08, 0.1, 0.24, 0, 0, 7); g.fill();
-  g.strokeStyle = DARK; g.lineWidth = 0.05; for (const a of [-0.07, 0.17]) { g.beginPath(); g.moveTo(a - 0.08, -0.1); g.lineTo(a + 0.07, -0.12); g.stroke(); g.fillStyle = '#f0e8d6'; g.fillRect(a - 0.07, -0.05, 0.14, 0.07); g.fillStyle = DARK; g.fillRect(a - 0.01, -0.05, 0.06, 0.07); }
-  g.beginPath(); g.moveTo(0.09, -0.06); g.lineTo(0.13, 0.12); g.lineTo(0.06, 0.13); g.stroke(); g.strokeStyle = RED; g.beginPath(); g.moveTo(-0.02, 0.22); g.lineTo(0.13, 0.22); g.stroke();
-  if (q < 0.3) { g.fillStyle = HAIR; g.beginPath(); g.ellipse(0.05, 0.33, 0.2, 0.13, 0, 0, 7); g.fill(); } else { g.strokeStyle = q < 0.7 ? RED : GREEN; g.lineWidth = 0.07; g.beginPath(); g.arc(-0.02, -0.06, 0.33, 3.5, 6); g.stroke(); }
-  g.restore();
-}
-// a robed figure, standing or seated, its feet to the wall's side
-function figure(g, w, h, r, kind) {
-  g.save(); g.translate(w / 2, h / 2); const s = Math.min(w * 1.3, h * 1.04); g.scale(s, s); const dress = [GREY, OCHRE, RED, GREEN][Math.floor(r() * 4)], t = r() < 0.5 ? -1 : 1; g.scale(t, 1);
-  g.fillStyle = dress; g.beginPath(); g.moveTo(-0.1, -0.26); g.lineTo(0.1, -0.26); g.quadraticCurveTo(0.16, 0.05, kind === 1 ? 0.34 : 0.22, 0.42); g.lineTo(-0.22, 0.46); g.quadraticCurveTo(-0.14, 0.05, -0.1, -0.26); g.fill();
-  g.strokeStyle = DARK; g.lineWidth = 0.018; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-0.06 + i * 0.03, -0.1); g.quadraticCurveTo(-0.08 + i * 0.05, 0.2, -0.17 + i * 0.09, 0.43); g.stroke(); }
-  g.strokeStyle = FLESH; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0.08, -0.2); g.lineTo(0.22, kind === 2 ? -0.02 : -0.3); g.moveTo(-0.08, -0.2); g.lineTo(-0.2, -0.02); g.lineTo(kind === 2 ? 0.1 : -0.26, 0.06); g.stroke();
-  if (kind === 2) { g.strokeStyle = HAIR; g.lineWidth = 0.035; g.beginPath(); g.moveTo(0.1, 0.16); g.quadraticCurveTo(0.42, 0.0, 0.3, -0.34); g.stroke(); g.lineWidth = 0.01; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(0.13 + i * 0.03, 0.12 - i * 0.03); g.lineTo(0.31, -0.26 + i * 0.05); g.stroke(); } }
-  g.restore(); head(g, w / 2 + t * s * 0.02, h / 2 - s * 0.36, s * 0.27, r, t);
-}
-// the band as small stones: every 1.3 cm takes the colour under its middle, a dark joint round it
-function tesserae(c) {
-  const g = c.getContext('2d'), w = c.width, h = c.height, src = g.getImageData(0, 0, w, h), o = g.createImageData(w, h), q = 3, S = src.data, D = o.data, r = mulberry(71);
-  for (let y = 0; y < h; y += q) for (let x = 0; x < w; x += q) { const k = (Math.min(h - 1, y + 1) * w + Math.min(w - 1, x + 1)) * 4, v = 0.88 + r() * 0.2; for (let b = 0; b < q && y + b < h; b++) for (let a = 0; a < q && x + a < w; a++) { const i = ((y + b) * w + x + a) * 4, j = a === 2 || b === 2 ? 0.8 : 1; D[i] = S[k] * v * j; D[i + 1] = S[k + 1] * v * j; D[i + 2] = S[k + 2] * v * j; D[i + 3] = 255; } }
-  g.putImageData(o, 0, 0); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
-}
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * PX * K); c.height = Math.round(h * PX * K); const g = c.getContext('2d'); g.scale(K, K); g.fillStyle = CREAM; g.fillRect(0, 0, c.width, c.height); return [c, g]; };
-const framed = (g, x, y, w, h, f) => { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); f(g, w, h); g.strokeStyle = DARK; g.lineWidth = 5; g.strokeRect(0, 0, w, h); g.restore(); };
+const BAND = 0.42, KERB = 0.35, IN2 = 2 * H.step, ST = 0.23, WHITE = 0.05;   // the band before the pilasters, the black kerb inside it, the depth of a niche, the small panels' width, the white rows before the kerb
+const F3 = [[C.black, 3], [C.brown, 1], [C.gold, 1]], HF = { III: [[C.white, 2], [C.grey, 2], [C.black, 2]], VI: [[C.white, 1], [C.brown, 1], [C.black, 2]] }, GREEN = [[C.green, 3], [C.black, 1]];
+// each side by H.niches' order (NW to SE): [the figure, the ornament on its left and right as seen from the hall]; and the heads before the pilaster SE of it
+const SIDES = [
+  { fig: [['lady', chevron, braid, 0], ['X', chevron, zigzag], ['VIII', cubes, braid], ['VII', zigzag, chevron], ['V', braid, cubes], ['IV', chevron, chevron], ['II', chevron, lozenge]], first: 'lost4', heads: ['XI', 'IX', 'lost4', 'VI', 'lost3', 'III'] },
+  { fig: [['lady', chevron, zigzag, 1], ['lady', braid, chevron, 2], ['lady', chevron, cubes, 0], ['XIII', chevron, chevron], ['XV', chevron, chevron], ['XVI', chevron, zigzag], ['XVIII', chevron, chevron]], first: 'lost4', heads: ['lost4', 'lost3', 'XII', 'XIV', 'lost4', 'XVII'] },
+];
 
-const BAND = 0.42, KERB = 0.32, IN2 = 2 * H.step;   // the band before the pilasters, the black kerb inside it, the depth of a niche
+// polished stone: it mirrors the hall, reckoned from the hall's own shape (pale walls, the painted frieze at 4.1-5.3 m, the vault, the bright front opening), each slab lying a hair out of level
+const DAY = { value: 1 };
+function polished(m, a, b) {
+  m.onBeforeCompile = (sh) => { sh.uniforms.uDay = DAY; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP, vHC;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHP = position; vHC = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vHP, vHC; uniform float uDay;').replace('#include <opaque_fragment>', `{ vec2 cell = floor(vHP.xz / vec2(${a.toFixed(3)}, ${b.toFixed(3)})), hs = fract(sin(vec2(dot(cell, vec2(12.9, 78.2)), dot(cell, vec2(39.3, 11.1)))) * 43758.5) - 0.5; vec3 V = normalize(vHP - vHC), Nn = normalize(vec3(hs.x * 0.02, 1.0, hs.y * 0.02)), R = reflect(V, Nn); float fr = 0.035 + 0.42 * pow(1.0 - clamp(-dot(V, Nn), 0.0, 1.0), 4.6);
+      float tx = (R.x > 0.0 ? ${H.x1.toFixed(2)} - vHP.x : ${H.x0.toFixed(2)} - vHP.x) / (abs(R.x) < 1e-4 ? 1e-4 : R.x), tz = (R.z > 0.0 ? ${H.z1.toFixed(2)} - vHP.z : ${H.z0.toFixed(2)} - vHP.z) / (abs(R.z) < 1e-4 ? 1e-4 : R.z), tt = min(tx, tz); vec3 Q = vHP + R * tt; vec3 col = vec3(0.60, 0.53, 0.43); col = mix(col, vec3(0.53, 0.46, 0.36), smoothstep(4.0, 4.2, Q.y) * (1.0 - smoothstep(5.1, 5.4, Q.y))); col *= 1.0 - 0.3 * smoothstep(5.0, 11.0, Q.y);
+      if (tz < tx && R.z > 0.0 && abs(Q.x - ${((H.open[0] + H.open[1]) / 2).toFixed(2)}) < ${((H.open[1] - H.open[0]) / 2).toFixed(2)} && Q.y < 10.0) col = mix(vec3(0.62, 0.55, 0.42), vec3(0.62, 0.74, 0.9), smoothstep(0.5, 4.0, Q.y)); outgoingLight += col * fr * uDay; }
+      #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'bishapur-polished'; return m;
+}
 
-export function build() {
-  const G = new Group(); G.name = 'palace-mosaic-floor'; const len = H.z1 - H.z0, W = BAND + IN2;
-  const add = (tex, w, d, x, z, y, ry = 0, rough = 0.6) => { const g = new PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.rotateY(ry); const m = new Mesh(g, new MeshStandardMaterial({ map: tex, roughness: rough, color: 0xffe2bd, emissive: 0xffe6c8, emissiveMap: tex, emissiveIntensity: 0 })); m.position.set(x, y, z); m.name = 'mosaic'; m.receiveShadow = true; m.userData.noCollide = true; G.add(m); };
-  for (const side of [0, 1]) {   // the two long bands: along u the hall's length, v = 0 at the niches' backs
-    const r = mulberry(300 + side), [c, g] = canvas(len, W), P = PX; let from = 0;
-    H.niches.forEach(([a, b], i) => {
-      const u0 = (a - H.z0) * P, u1 = (b - H.z0) * P, st = 0.23 * P; if (u0 - st - from > 20) panel(from, u0 - st);
-      const names = ['chevron', 'net', 'lozenge']; framed(g, u0 - st, H.step * P, st, (W - H.step) * P, PATTERN[names[Math.floor(r() * 3)]]); framed(g, u1, H.step * P, st, (W - H.step) * P, PATTERN[names[Math.floor(r() * 3)]]);
-      framed(g, u0, 0, u1 - u0, W * P, (q, w, h) => { const n = w > h * 1.4 ? 3 : 1; for (let k = 0; k < n; k++) { q.save(); q.translate(w * k / n, 0); figure(q, w / n, h, r, (i + side) % 3 === 2 ? 2 : n > 1 ? 1 : 0); q.restore(); } }); from = u1 + st;
+// the pictures are drawn when a visitor first comes near (palace.js asks for one job a frame, with ctx.defer); alone, at once
+export function build(ctx = {}) {
+  const G = new Group(); G.name = 'palace-mosaic-floor'; const len = H.z1 - H.z0, W = BAND + IN2, N = 3, jobs = [];
+  const mat = (tex, rough, k) => new MeshStandardMaterial({ map: tex, roughness: rough, color: k ? 0xffffff : 0xf6ead8, emissive: 0xffeedb, emissiveMap: tex, emissiveIntensity: 0, userData: { k: k ?? 1 } });
+  const put = (m, name) => { m.name = name; m.receiveShadow = true; m.userData.noCollide = true; G.add(m); };
+  SIDES.forEach((S, side) => {   // canvas x: from the left end as seen from the hall; y: away from the niches' backs
+    const U = (z) => (side ? z - H.z0 : H.z1 - z), draw = (g) => {
+      const heads = (a, b, key) => { const [u0, u1] = [U(a), U(b)].sort((p, q) => p - q); panel(g, u0 + 0.02, IN2 + 0.012, u1 - u0 - 0.04, BAND - 0.012 - WHITE, HF[key] || GREEN, (q, w, h) => headRow(q, w, h, key)); };
+      H.niches.forEach(([a, b], i) => {
+        const [id, L, R, seed] = S.fig[i], [u0, u1] = [U(a), U(b)].sort((p, q) => p - q), w = u1 - u0, h = W - WHITE;
+        for (const [u, f] of [[u0 - ST, L], [u1 + 0.02, R]]) panel(g, u + 0.006, H.step + 0.012, ST - 0.03, h - H.step - 0.012, [[C.black, 1]], (q, pw, ph) => f(q, pw, ph));
+        panel(g, u0 - 0.02, 0.008, w + 0.04, h - 0.008, F3, (q, pw, ph) => { q.scale(pw, ph); if (id === 'lady') FIG.lady(q, seed); else FIG[id](q, pw / ph); });
+        const z0 = b + ST; if (i < H.niches.length - 1) heads(z0, H.niches[i + 1][0] - ST, S.heads[i]);
+      });
+      heads(H.z0, H.niches[0][0] - ST, S.first);
+      const c0 = U(H.z1 - BAND - 0.03), c1 = U(H.niches[6][1] + ST); panel(g, Math.min(c0, c1), IN2 + 0.012, Math.abs(c1 - c0) - 0.02, BAND - WHITE - 0.012, [[C.black, 1]], (q, w, h) => cubes(q, w, h, 5, 3));   // Ib: the small panel of cubes at the corner
+    };
+    for (let k = 0; k < N; k++) jobs.push(() => {
+      const l = len / N, [c, g] = board(l, W); g.save(); g.translate(-k * l, 0); draw(g); g.restore(); lay(c, 300 + side * 10 + k);
+      const P = (u, y) => [side ? H.x1 + IN2 - y : H.x0 - IN2 + y, 0, side ? H.z0 + u : H.z1 - u], A = P(k * l, 0), B = P((k + 1) * l, 0), Q = P((k + 1) * l, W), D = P(k * l, W), geo = new BufferGeometry();
+      geo.setAttribute('position', new Float32BufferAttribute([A, D, Q, A, Q, B].flat(), 3)); geo.setAttribute('normal', new Float32BufferAttribute(Array(6).fill([0, 1, 0]).flat(), 3)); geo.setAttribute('uv', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1], 2));
+      const m = new Mesh(geo, mat(texture(c), 0.55)); m.position.y = 0.012; put(m, 'mosaic');
     });
-    panel(from, len * P);
-    function panel(a, b) { framed(g, a, IN2 * P, b - a, BAND * P, (q, w, h) => { const n = Math.max(1, Math.min(4, Math.round(w / h / 0.72))); for (let k = 0; k < n; k++) head(q, w * (k + 0.5) / n, h * 0.5, Math.min(h * 0.86, w / n), r, r() < 0.5 ? 1 : -1); }); }
-    const x = side ? H.x1 + IN2 - W / 2 : H.x0 - IN2 + W / 2; add(tesserae(c), len, W, x, (H.z0 + H.z1) / 2, 0.012, side ? -Math.PI / 2 : Math.PI / 2); if (!side) { G.children.at(-1).geometry.attributes.uv.array.forEach((v, i, A) => { if (i % 2 === 0) A[i] = 1 - v; }); }
-  }
-  {   // the front: birds on branches (one end of it was found), closed by the kerb
-    const w = H.x1 - H.x0 - 2 * BAND, r = mulberry(77), [c, g] = canvas(w, BAND), WW = w * PX, HH = BAND * PX; g.fillStyle = '#d8c391'; g.fillRect(0, 0, WW, HH);
-    for (let x = 20; x < WW - 20; x += 62) { g.strokeStyle = DARK; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 26, 30); g.quadraticCurveTo(x, 20, x + 30, 27); g.stroke(); g.fillStyle = '#efe7d2'; for (let k = -2; k < 3; k++) { g.beginPath(); g.ellipse(x + k * 11, 24 - (k % 2) * 4, 5, 2.4, k, 0, 7); g.fill(); } const t = r() < 0.5 ? 1 : -1; g.fillStyle = [GREY, RED, GREEN][Math.floor(r() * 3)]; g.beginPath(); g.ellipse(x, 14, 10, 5.5, -0.25 * t, 0, 7); g.fill(); g.beginPath(); g.arc(x + 9 * t, 9, 3.6, 0, 7); g.fill(); g.fillStyle = DARK; g.fillRect(x + 9 * t, 8, 2, 2); g.fillRect(x - 1, 19, 2, 5); }
-    g.strokeStyle = DARK; g.lineWidth = 6; g.strokeRect(0, 0, WW, HH); add(tesserae(c), w, BAND, (H.x0 + H.x1) / 2, H.z1 - BAND / 2, 0.013);
-  }
-  {   // inside: the kerb of black stones, and the slabs
-    const x0 = H.x0 + BAND, x1 = H.x1 - BAND, z1 = H.z1 - BAND, c = document.createElement('canvas'), g = c.getContext('2d'), P = 112, w = x1 - x0, d = z1 - H.z0, r = mulberry(91); c.width = Math.round(w * P); c.height = Math.round(d * P);
-    // cut and polished stone, each piece with its own tone, veins and a thin joint; black is what was found, "perhaps of different colours" the excavator's guess, the pattern of squares and lozenges ours
-    const TONE = { black: [66, 63, 61], cream: [206, 192, 166], grey: [139, 136, 129], red: [126, 72, 56] };
-    const piece = (pts, k) => { const v = 0.88 + r() * 0.24, q = TONE[k].map((a) => Math.min(255, a * v)), X = pts.map((p) => p[0] * P), Y = pts.map((p) => p[1] * P); g.save(); g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X[i], Y[i])); g.closePath(); g.fillStyle = `rgb(${q.map(Math.round).join()})`; g.fill(); g.clip();
-      const a0 = Math.min(...X), a1 = Math.max(...X), b0 = Math.min(...Y), b1 = Math.max(...Y), n = 3 + Math.floor((a1 - a0) * (b1 - b0) / 5200), dir = r() * 6.3; for (let i = 0; i < n; i++) { let x = a0 + r() * (a1 - a0), y = b0 + r() * (b1 - b0), a = dir + (r() - 0.5) * 0.9; g.strokeStyle = r() < 0.5 ? `rgba(255,248,232,${0.05 + r() * 0.14})` : `rgba(20,16,12,${0.05 + r() * 0.13})`; g.lineWidth = 0.6 + r() * r() * 9; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { a += (r() - 0.5) * 0.8; x += Math.cos(a) * 13; y += Math.sin(a) * 13; g.lineTo(x, y); } g.stroke(); }
-      if (r() < 0.12) { g.strokeStyle = 'rgba(18,14,10,.55)'; g.lineWidth = 1.2; let x = a0 + r() * (a1 - a0), y = b0; g.beginPath(); g.moveTo(x, y); while (y < b1) { y += 9; x += (r() - 0.5) * 11; g.lineTo(x, y); } g.stroke(); } g.restore(); g.strokeStyle = 'rgba(24,20,16,.8)'; g.lineWidth = 1.5; g.beginPath(); pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](X[i], Y[i])); g.closePath(); g.stroke(); };
-    const rect = (x, y, a, b, k) => piece([[x, y], [x + a, y], [x + a, y + b], [x, y + b]], k); g.fillStyle = '#1e1b19'; g.fillRect(0, 0, c.width, c.height);
-    for (let y = 0; y < d;) { const l = 0.7 + r() * 0.6; rect(0, y, KERB, l, 'black'); rect(w - KERB, y, KERB, l, 'black'); y += l; } for (let x = 0; x < w;) { const l = 0.7 + r() * 0.6; rect(x, d - KERB, l, KERB, 'black'); x += l; }
-    const nx = Math.round((w - 2 * KERB) / 1.75), nz = Math.round((d - KERB) / 1.75), a = (w - 2 * KERB) / nx, b = (d - KERB) / nz, e = 0.11;
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = KERB + i * a, y = j * b, X = x + e, Y = y + e, A = a - 2 * e, Bb = b - 2 * e, m = [x + a / 2, y + b / 2]; rect(x, y, a, e, 'black'); rect(x, y + b - e, a, e, 'black'); rect(x, Y, e, Bb, 'black'); rect(x + a - e, Y, e, Bb, 'black');
-      if ((i + j) % 2) { const L = [[m[0], Y], [X + A, m[1]], [m[0], Y + Bb], [X, m[1]]], q = [[X, Y], [X + A, Y], [X + A, Y + Bb], [X, Y + Bb]]; q.forEach((p, k) => piece([p, L[k], L[(k + 3) % 4]], 'cream')); piece(L, 'grey'); piece(L.map(([u, v]) => [m[0] + (u - m[0]) * 0.5, m[1] + (v - m[1]) * 0.5]), 'red'); }
-      else { rect(X, Y, A / 2, Bb / 2, 'cream'); rect(X + A / 2, Y, A / 2, Bb / 2, 'grey'); rect(X, Y + Bb / 2, A / 2, Bb / 2, 'grey'); rect(X + A / 2, Y + Bb / 2, A / 2, Bb / 2, 'cream'); } }
-    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; add(t, w, d, (x0 + x1) / 2, (H.z0 + z1) / 2, 0.01, 0, 0.36);
-  }
+  });
+  for (let k = 0; k < 3; k++) jobs.push(() => {   // panel I along the front: birds on branches, seen from inside with the front ahead
+    const w = (H.x1 - H.x0) / 3, [c, g] = board(w, BAND); panel(g, k ? -0.03 : 0.0, 0.01, w + (k === 1 ? 0.06 : 0.03), BAND - 0.03, [[C.black, 2]], (q, a, h) => birds(q, a, h, 5), '#d6bb78'); lay(c, 340 + k);
+    const geo = new PlaneGeometry(w, BAND).rotateX(-Math.PI / 2).rotateY(Math.PI), m = new Mesh(geo, mat(texture(c), 0.55)); m.position.set(H.x1 - (k + 0.5) * w, 0.014, H.z1 - BAND / 2); put(m, 'mosaic');
+  });
+  jobs.unshift(() => {   // the slabs of polished black stone: the kerb in one row (plates VI, X, XV: 0.35 m wide, 0.8 to 1.6 long), the field in squares
+    const x0 = H.x0 + BAND, x1 = H.x1 - BAND, z1 = H.z1 - BAND, w = x1 - x0, d = z1 - H.z0, P = 120, c = document.createElement('canvas'), g = c.getContext('2d'), r = mulberry(91); c.width = Math.round(w * P); c.height = Math.round(d * P); g.fillStyle = '#8d8272'; g.fillRect(0, 0, c.width, c.height);
+    const slab = (x, y, a, b) => { const j = 0.5, v = 48 + r() * 24, X = x * P + j, Y = y * P + j, A = a * P - 2 * j, B = b * P - 2 * j; g.save(); g.beginPath(); g.rect(X, Y, A, B); g.clip(); g.fillStyle = `rgb(${v + 2},${v},${v})`; g.fillRect(X, Y, A, B);
+      for (let i = 0; i < 26; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,118,116,.05)' : 'rgba(0,0,0,.09)'; g.beginPath(); g.ellipse(X + r() * A, Y + r() * B, 6 + r() * 40, 4 + r() * 16, r() * 3, 0, 7); g.fill(); } for (let i = 0; i < 3; i++) if (r() < 0.6) { g.strokeStyle = `rgba(215,208,196,${0.12 + r() * 0.3})`; g.lineWidth = 0.5 + r() * 1.1; let u = X + r() * A, q = Y + r() * B, t = r() * 6.3; g.beginPath(); g.moveTo(u, q); for (let k = 0; k < 16; k++) { t += (r() - 0.5) * 0.7; u += Math.cos(t) * 9; q += Math.sin(t) * 9; g.lineTo(u, q); } g.stroke(); } g.restore(); };
+    for (const x of [0, w - KERB]) for (let y = 0; y < d - 0.05;) { const l = Math.min(d - y, 0.8 + r() * 0.8); slab(x, y, KERB, l); y += l; } for (let x = KERB; x < w - KERB - 0.05;) { const l = Math.min(w - KERB - x, 0.8 + r() * 0.8); slab(x, d - KERB, l, KERB); x += l; }
+    const nx = Math.round((w - 2 * KERB) / 0.82), nz = Math.round((d - KERB) / 0.82), a = (w - 2 * KERB) / nx, b = (d - KERB) / nz; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) slab(KERB + i * a, j * b, a, b);
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const m = new Mesh(new PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0.01, (H.z0 + z1) / 2), polished(mat(t, 0.42, 0.7), a, b)); put(m, 'mosaic-slabs');
+  });
   // the light thrown back by the pale walls and vault, which the lamps of the scene do not give
-  G.userData.applyColors = (col, night) => { for (const m of G.children) m.material.emissiveIntensity = 0.3 * (1 - night); };
+  let last = null; G.userData.applyColors = (col, night) => { last = [col, night]; DAY.value = 1 - 0.93 * night; for (const m of G.children) m.material.emissiveIntensity = 0.3 * m.material.userData.k * (1 - night); };
+  G.userData.jobs = jobs.map((f) => () => { f(); if (last) G.userData.applyColors(...last); }); if (!ctx.defer) while (G.userData.jobs.length) G.userData.jobs.shift()();
   return G;
 }
