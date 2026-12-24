@@ -103,6 +103,7 @@ def shape(text):
         if i + 1 < len(base) and any(ch in BREAK for ch in text[g['cl']:end]): pieces.append([])
     return pieces, marks
 
+ALEFS = '\u0627\u0623\u0625\u0622\u0671'
 R, UP, DN = 16, 2000, 1100                   # rim, and the room above and below the line (font units)
 class Word:
     """g: [glyph name, x, y, is it a sign, stretch]; ink / inkd: cells of strokes and dots, of signs; origin: x0, y1"""
@@ -143,6 +144,8 @@ class Word:
                 ty = min([y0 if not n.startswith(('hah', 'jeem', 'khah', 'ain', 'ghain')) or n.endswith(('initial', 'medial')) else y1 * .2] + [q[1] for q in lo]) - 60 - mh; tx = (max(x0, x1 - 700) + x1) / 2 - mw / 2
                 if n.endswith(('final', 'isolated')) and x1 - x0 > 900 and not lo: ty = max(ty, -330)
             elif n in ('lamfinal', 'lamisolated', 'arabickaffinal', 'kafisolated'): ty = 420 if n[0] == 'l' else 760; tx = x0 + 380 - mw / 2
+            elif n.startswith('lamwithalef') and not any(ch in ALEFS for ch in self.text[k:g['cl'] + 1]):      # the lam's own sign stands over the lam-alif, between its two heads, not beyond the alif
+                top = [x for c in b for _, a in c for x, y in a if y > y1 * .85]; ty = max([y1] + [q[3] for q in hi]) + 40; tx = (min(top) + max(top)) / 2 - mw / 2
             elif tall(n) and hi: ty = hi[0][3] + 40; tx = (hi[0][0] + hi[0][2]) / 2 - mw / 2      # over its hamza, so that nobody gives it to a neighbour
             elif tall(n): ty = y1 - mh - 120; tx = x0 - mw - 40
             else: ty = max([y1] + [q[3] for q in hi]) + 50; tx = (max(x0, x1 - 760) + x1) / 2 - mw / 2
