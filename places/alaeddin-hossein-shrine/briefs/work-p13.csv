@@ -1,1 +1,9 @@
 part,method,tool,minutes
+texts,rebuild,code,95
+minarets,rebuild,code,30
+tomb-chamber,rebuild,code,50
+south-hall,refine,code,55
+east-court,new,code,55
+west-face,refine,code,15
+great-iwan,refine,code,15
+mosque-inside,refine,code,20

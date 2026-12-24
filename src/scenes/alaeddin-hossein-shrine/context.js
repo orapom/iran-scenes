@@ -103,7 +103,7 @@ export function shared(ctx) {
   tile('crystal', () => { const t = beads(0.5, '#f2ead8'); t.repeat.set(9, 7); return t; }, 1.0, { rough: 0.2, env: 0.5, two: true, col: '#fff1cf' }); M.crystal.alphaTest = 0.5; tile('strands', () => strandSheet(), 3.6, { rough: 0.2, env: 0.5, two: true, col: '#fff4dc' }); M.strands.alphaTest = 0.26;
   tile('brick', () => brickSheet(), 0.2, { aged: 0.8, rough: 0.75, env: 0.1 }); tile('mold', () => moldSheet(), 0.45, { rough: 0.45, env: 0.22 }); M.mold.map.repeat.set(1, 1 / 1.04);
   const stone = (name, o, glow) => lazy(name, () => { const p = marblePaving(ctx.renderer, o), m = new MeshStandardMaterial({ map: p.map, roughness: 0.55 }); m.map = p.map.clone(); m.map.repeat.set(1 / p.metres, 1 / p.metres); return aged(lit(m, glow), 0.8); });
-  stone('plinth', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.012, base: [0.83, 0.72, 0.58], dark: [0.6, 0.5, 0.4], seed: 61 }, 0.4);
+  stone('plinth', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.012, base: [0.83, 0.765, 0.665], dark: [0.64, 0.565, 0.475], seed: 61 }, 0.4);
   stone('white', { size: 512, panel: 4, slab: [2.0, 1.0], strip: 0.01, base: [0.95, 0.92, 0.84], dark: [0.75, 0.72, 0.64], seed: 62 }, 0.6);
   stone('render', { size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.95, 0.92, 0.86], dark: [0.8, 0.76, 0.7], seed: 63 }, 0.12);
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05);

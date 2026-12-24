@@ -1,7 +1,7 @@
 // What the mirrored rooms are built from: wall fields with openings, blind arched panels in raised guards, vaults, and the
 // cornices and capitals of hanging glass prisms (photos int2015-1, bl12, bl17, int2015-2). Local frame of a wall as in
 // kit.js: x along it, y up, the face at z = 0 looking to +z, into the room.
-import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { BufferGeometry, Float32BufferAttribute, LatheGeometry, TorusGeometry, Vector2 } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 
@@ -40,14 +40,15 @@ export function prisms(x0, x1, y0, y1, o0, o1, n, shift = 0) {
   for (let i = 0; i < n; i++) { const a = x0 + (i + shift) * w, b = a + w, m = (a + b) / 2; if (b > x1 + 1e-6) break; const T = [m, y0, o0 + 0.01], F = [m, y1 - h * 0.42, o1 + 0.015], A = [a, y1, o1], B = [b, y1, o1], L = [a, y1 - h * 0.45, o0 + (o1 - o0) * 0.3], R = [b, y1 - h * 0.45, o0 + (o1 - o0) * 0.3]; tri(L, T, F); tri(F, T, R); tri(A, L, F); tri(F, R, B); tri(A, F, B); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g;
 }
-// the cornice of the tomb: a sunk frieze, a row of prisms, a slab with a mirrored edge, amber and green drops under it
+// the ledge round the tomb (int2015-1 at 1920 px, enlarged): a dark cove leaning out, set with a fine net of glass, between a dark slab above and a dark moulding below; every 0.3 m a clear cut drop hangs before it,
+// and from drop to drop the net ends in a round head
 export function cornice(S, M, x0, x1, y0, y1, out = 0.3) {
-  const L = x1 - x0, n = Math.max(1, Math.round(L / 0.3)), h = y1 - y0; S.add(M.star, face(rect(x0, x1, y0 - 0.02, y1 - 0.05), []).translate(0, 0, 0.03));
-  S.add(M.plain, prisms(x0, x1, y0 + h * 0.18, y0 + h * 0.62, 0.03, out * 0.5, n)); S.add(M.plain, prisms(x0, x1, y0 + h * 0.42, y0 + h * 0.84, out * 0.42, out * 0.95, n, 0.5));
-  S.add(M.edge, strip(x0 - out, x1 + out, y1 - h * 0.18, y1, out)); S.add(M.plainG, quads([[[x0 - out, y1, out], [x1 + out, y1, out], [x1, y1, 0], [x0, y1, 0], [0, 1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]], [[x0 - out, y1 - h * 0.16, out], [x1 + out, y1 - h * 0.16, out], [x1, y1 - h * 0.16, 0], [x0, y1 - h * 0.16, 0], [0, -1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]]]));
-  // the ends are closed, so that no gap shows where two runs meet at a corner of the plan
-  for (const [x, e] of [[x0, -1], [x1, 1]]) for (const f of [-1, 1]) S.add(M.plain, quads([[[x + e * 0.004 * f, y0, 0], [x + e * 0.004 * f, y0 + h * 0.3, out * 0.35], [x + e * 0.004 * f, y1, out], [x + e * 0.004 * f, y1, 0], [f, 0, 0], [[0, 0], [0.12, 0.14], [out, h], [0, h]]]]));
-  const amber = []; for (let i = 0; i < n; i++) if (i % 2 === 0) amber.push(i); for (const i of amber) { const a = x0 + (i + 0.41) * L / n, b = x0 + (i + 0.59) * L / n; S.add(M.gold, prisms(a, b, y0 + h * 0.06, y0 + h * 0.34, 0.04, 0.12, 1)); }
+  const L = x1 - x0, n = Math.max(1, Math.round(L / 0.3)), h = y1 - y0, w = L / n, ya = y0 + 0.05, yb = y1 - h * 0.17, za = out * 0.3, zb = out * 0.88, at = (y) => za + (zb - za) * (y - ya) / (yb - ya), nrm = [0, -(zb - za), yb - ya];
+  S.add(M.ledge, quads([[[x0 - za, ya, za], [x1 + za, ya, za], [x1 + zb, yb, zb], [x0 - zb, yb, zb], nrm, [[x0, 0], [x1, 0], [x1, h], [x0, h]]]]));
+  S.add(M.ledgeDark, box(x0 - za, x1 + za, y0 - 0.02, ya, 0, za + 0.015)); S.add(M.ledgeDark, box(x0 - out, x1 + out, yb, y1, 0, out)); S.add(M.edge, strip(x0 - out, x1 + out, y1 - h * 0.1, y1 - h * 0.05, out + 0.003));
+  const lean = Math.atan2(zb - za, yb - ya);
+  for (let i = 0; i <= n; i++) { const x = x0 + i * w, z = zb + 0.012, H = h * 0.6; S.add(M.drop, new LatheGeometry([[0.001, 0], [0.016, 0.1], [0.034, 0.3], [0.022, 0.38], [0.02, 0.42], [0.044, 0.62], [0.052, 0.8], [0.03, 0.9], [0.05, 1]].map(([r, t]) => new Vector2(r, t * H)), 6).toNonIndexed().translate(x, yb - H, z));
+    if (i < n) S.add(M.edge, new TorusGeometry(w / 2 - 0.045, 0.006, 4, 12, Math.PI).scale(1, 0.8, 1).translate(0, yb - 0.17, 0).translate(0, -yb, 0).rotateX(lean).translate(x + w / 2, yb, zb + 0.006)); }
 }
 // a hanging capital: a square crown 2a wide at the head with tiers of prisms drawing in to a pierced square at its foot
 export function capital(S, M, a, foot, y0, y1, tiers = 3, n0 = 4, facet = null) {   // n0: the prisms in its lowest row; facet: a sheet of plain tones, one for each cut face

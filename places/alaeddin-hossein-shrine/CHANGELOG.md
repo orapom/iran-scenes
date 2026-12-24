@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-24: pass 13, eighth step: the tomb chamber's ledge and dark glass, the mosque's columns, paler stone foot
+- **Reviewed by:** the orchestrator's two reviews of this pass (`2026-12-23-pass13-first-step`, `2026-12-24-pass13-second-step`); the session's own look beside int2015-1, dh-mosque-floor, dh-west-day, day, night, phone.
+- **Second review, done here:** point 1, tomb chamber: calm dark glass with few bright points instead of an even green-grey speckle, green only near its lamp; point 2, the ledge: a dark cove with a fine net and clear cut drops every 0.3 m, instead of large pale crumpled blocks; point 3, the mosque's columns: rose-buff,
+  lighter, standing on the floor without a foot, no slab over the capital; point 4 in part: the pale stone foot round the whole shrine by the colour read on dh-minaret-east-low.
+- **First review:** its points 1 and 2 (bands, great hall) were done in the steps before. **Still open from both:** the middle aisle's vaults as narrow kites in rings, darker hall by day, star nets under the arches, lozenge rows between them, the tile field round the pointed doors; west side's brick strips and black
+  inner bays; the great iwan's side walls in turquoise and white; frame times measured calm (the machine was busy all night, load 13 to 19).
+
 ## 2026-12-24: pass 13, seventh step: three names after the original, the canopy's verse whole
 - **Asked for by the owner:** every text anew; the order is the list of all writing made beside us (157 rows). **Reviewed by:** a blind reading (`reviews/2026-12-24-pass13-read-back-piers.md`); the session's own look, day, night, phone.
 - **Canopy over the way in, 17:80:** every sign below the line was cut off by the board's edge. The verse stands in the middle of its strip now, as on dh-front-side, with all its signs.
