@@ -1,0 +1,18 @@
+# Library: books and papers held for this place
+
+The files lie in `places/persepolis-site/refs/library/` on the owner's computer. That folder is git-ignored: the repo is public, and most of these works are under copyright, so only this list is published. No text, plate or plan out of
+them is copied into the scene; facts and measures are taken, each with its page. Every file is known by its checksum (first 12 signs of SHA-256; all in `refs/library/SHA256.txt`). To get one again: the address, or a library.
+**Read** says how far: no / pages / whole, with the date; what was found goes to NOTES.md with the page. What could not be had yet: docs/CLOSED-SOURCES.md.
+
+| File | Work | Pages | Wanted for | Address or library | Rights | Checksum | Read |
+|---|---|---|---|---|---|---|---|
+| tajvidi-1976-danestaniha-ye-novin.pdf | Akbar Tajvidi, *Danestaniha-ye novin darbare-ye honar va bastanshenasi-ye asr-e hakhamaneshi bar bonyad-e kavoshha-ye panjsale-ye Takht-e Jamshid*, Tehran 1355 (1976) | 221 | the southern quarter, buildings A to H (book pp. 88-176), the fortifications (pp. 192-213) | National Library of Iran | copyright, look only | e449eeb24d81 | no |
+| sami-1960-gozareshha-4.pdf | Ali Sami, *Gozareshha-ye bastanshenasi*, vol. 4: digs and repairs at Pasargadae and Persepolis, 1331-1338, Shiraz, Esfand 1338 (1960) | 630 | digs of 1952-1959, repairs, inscriptions found | National Library of Iran | copyright, look only | 531c46970521 | no |
+| nagel-2023-color-and-meaning.pdf | Alexander Nagel, *Color and Meaning in the Art of Achaemenid Persia*, Cambridge 2023 | 303 | the blue grounds of the reliefs (pp. 100-115, 200-210), all paint | https://www.cambridge.org/core/product/082E1D14B25995C01BF3AF8504E70727 | copyright, look only | 04bf87dcbc1e | no |
+| nagel-2010-colors-gilding-thesis.pdf | Alexander Nagel, *Colors, Gilding and Painted Motifs in Persepolis*, thesis, University of Michigan 2010 | 318 | colour plates in full quality | https://deepblue.lib.umich.edu/handle/2027.42/78868 | copyright, free to read | ab357f148e53 | text read elsewhere, plates no |
+| oudbashi-2022-flooring-plasters.pdf | O. Oudbashi, A. Shekofteh, H. Fadaei, "An Exploration of a 2500-Year-Old Monument: ... Decorative Flooring Plasters in Persepolis", *Studies in Conservation* 2022 | 12 | red floors: layers, pigments | https://doi.org/10.1080/00393630.2022.2062562 | copyright, look only | a58431f14aa8 | no |
+| matin-2023-persepolis-west-pigment.pdf | E. Matin, "Persepolis West: Evidence for a Pigment Production Site ...", *Ancient Civilizations from Scythia to Siberia* 29 (2023), 262-306, accepted manuscript | 40 | the town's workshops, pigments | https://cris.unibo.it/bitstream/11585/964377/4/Matin2024-ACSS-PostPrint.pdf | copyright, free to read | 11b429719e51 | no |
+| homayoun-2021-stoneworking.pdf | F. Homayoun, Y. Zare, S. Zare, "Stoneworking Techniques at Persepolis from Quarry to the Terrace", 2021 | 5 | quarry marks, dressing, moving of blocks | https://doi.org/10.22111/ijas.2021.6863 | free to read | 5462988a97ab | no |
+| sami-1954-tarikh-e-pars.pdf | Ali Sami, Sadr al-Din Mahallati, Ali-Naqi Behruzi, *Tarikh-e Pars dar ahd-e bastani*, Shiraz 1333 (1954) | 214 | history of Fars, background | National Library of Iran | copyright, look only | 0082091acf9d | no |
+| sami-pasargad-ghadimitarin-paytakht.pdf | Ali Sami, *Pasargad, qadimitarin paytakht-e keshvar-e shahanshahi-ye Iran* | 283 | for **pasargadae**; comparisons | National Library of Iran | copyright, look only | ce4d6e9c9701 | no |
+| sami-parsgadeh-pasargad.pdf | Ali Sami, *Parsgadeh (Pasargad), paytakht va aramgah-e Kurosh-e Bozorg* | 316 | for **pasargadae**; comparisons | National Library of Iran | copyright, look only | 8816aa57c437 | no |
