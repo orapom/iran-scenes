@@ -124,6 +124,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
+Pass 21, 24 Dec 2026, 21:29 to 21:54, a very busy machine (load 8 to 56: not settled, to be measured again when calm), the chip's least: opening view 6.1 to 6.3 by day where the version without the paving's wear had 5.6 to 5.8 in turn with it, 6.4 by night, phone 7.2 and 4.9, tomb chamber 6.9, halls of piers 6.0, north hall 5.6, mosque 7.6, library 9.0, seminary 13.1, upper gallery 5.8, roofs 5.8, court 7.1 to 7.5 (the same with and without the wear). The wear's shader was made lighter after that (three of its seven looks into the noise only near by); its gain is not measured.
+
 Pass 20, 24 Dec 2026, 20:14, after its changes, load 7 to 13 (the chip's least): opening view 5.5 by day, 6.1 by night, phone 4.6 and 4.8, tomb chamber 6.5, halls of piers 5.1 to 5.4, great hall 7.1, north hall 6.2, mosque 6.1, library 6.2, seminary 9.4, upper gallery 5.7, roofs 6.0, court 7.3; whole frame of the opening view 9.4 to 13.7 ms, start 2.0 s.
 
 Pass 19, 24 Dec 2026, 18:51, after its changes, busy machine (load 6 to 20: only the chip's least counts): opening view 5.6 by day, 5.9 by night, phone 4.6 and 4.7, tomb chamber 6.3, halls of piers 5.2, north hall 5.4, mosque 5.9, library 6.2, seminary 8.9, upper gallery 5.7, roofs 5.8, court 7.5. In turn with the version of pass 18 (three times each, load 11 to 18) the whole frame of the opening view was 9.0 to 10.2 against 9.1 to 9.9, page start 2.3 s in both: no difference. The aim of 6 ms for the whole frame is still not met.
