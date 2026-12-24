@@ -1,4 +1,4 @@
-// What stands in the north prayer hall. ASSUMED: no picture of it was found in six searches (NOTES.md#assumed-without-a-picture). Its walls, doors and windows are
+// What stands in the north prayer hall. ASSUMED for the most part (NOTES.md#assumed-without-a-picture); its walls' look, pale pink plaster with broad flat piers over a dado of cream-green stone, and the small door opposite are seen through the open doors of the mirrored hall (dh-hall-doors, March 2025). Its walls, doors and windows are
 // rooms.js, true to the outside. Here, soberly, what a hall of 49 by 54 m needs and what the halls of this shrine have: twenty square columns on every second line of
 // the mirrored hall's grid (8.8 m), set so that the axis from the open door stays free, under a net of plain beams with sunk fields; piers on the walls where the beams land,
 // a dado and a string course of plain stone, carpets, fans, tube lamps, loudspeakers, wooden window frames, a screen, bookcases and chairs along the walls. No ornament, no writing.
@@ -6,7 +6,8 @@ import { CylinderGeometry, Group } from 'three';
 import { shared } from './context.js';
 import { inside } from './inside.js';
 import { NORTH_HALL } from './rooms-plan.js';
-import { Bag, box, face } from './kit.js';
+import { Bag, arch, box, face, moulding } from './kit.js';
+import { canvas, tex } from './sheets.js';
 import { rect } from './inner-kit.js';
 import { northCarpets } from './carpets-laid.js';
 import { roomLight, sheet } from './room-kit.js';
@@ -14,25 +15,27 @@ import { longWindows } from './hall.js';
 import { HALL } from './plan.js';
 
 export const meta = {
-  id: 'alaeddin-hossein-shrine/north-hall', name: { fa: 'شبستان شمالی از درون (حدسی، بی‌عکس)', en: 'The north hall, inside (assumed, no picture)' },
+  id: 'alaeddin-hossein-shrine/north-hall', name: { fa: 'شبستان شمالی از درون (بیشتر حدسی)', en: 'The north hall, inside (mostly assumed)' },
   kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code', size: { w: 49.4, d: 54.2, h: 10.9 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#assumed-without-a-picture'], budget: { tris: 34000 },
 };
 const Q = NORTH_HALL, X = [-1.5, -0.5, 0.5, 1.5].map((i) => i * 8.8), Z = [1, 2, 3, 4, 5].map((i) => Q.z0 - i * 9.03);
 // m: the hall's own plaster; R: its light; B: walls, F: floor
 export const GRID = [X[0], 8.8, Z[0], 9.03, 0.34, X[0] - 2, X[3] + 2];
+// the pierced net of the dado: eight-rayed stars and round holes, 0.36 m a repeat
+function netSheet() { const N = 256, [c, g] = canvas(N, N); g.fillStyle = '#e4e4d2'; g.fillRect(0, 0, N, N); const hole = (x, y, r, n) => { for (const [o, k] of [[1.5, 'rgba(255,255,250,0.8)'], [0, '#4c4a40']]) { g.fillStyle = k; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, q = i % 2 && n > 6 ? r * 0.62 : r; g.lineTo(x + Math.sin(a) * q, y + o * 1.4 + Math.cos(a) * q); } g.fill(); } }; for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const x = i * 64, y = j * 64; hole(x, y, (i + j) % 2 ? 9 : 17, (i + j) % 2 ? 6 : 8); hole(x + 32, y + 32, 7, 6); } return tex(c); }
 export function furnishNorth(B, F, R, M) {
-  const col = R.mat(sheet('plaster'), { per: [2, 2], col: '#f4efe4' }), stone = R.mat(sheet('slabs'), { per: [1.2, 1.2], col: '#e0dccb' }), beam = R.mat(sheet('plaster'), { per: [2, 2], col: '#e6e1d6' }), wood = R.mat(null, { col: '#8a5a3a' }), dark = R.mat(null, { col: '#4c3526' }), white = R.mat(null, { col: '#f1f0ea' }), chair = R.mat(null, { col: '#4d6c80' });
+  const col = R.mat(sheet('plaster'), { per: [2, 2], col: '#f3e1d3' }), stone = R.mat(sheet('slabs'), { per: [1.2, 1.2], col: '#eeeedd' }), beam = R.mat(sheet('plaster'), { per: [2, 2], col: '#ecdccd' }), net = R.mat(netSheet(), { per: [0.36, 0.36], col: '#e6e6d2' }), wood = R.mat(null, { col: '#8a5a3a' }), dark = R.mat(null, { col: '#4c3526' }), white = R.mat(null, { col: '#f1f0ea' }), chair = R.mat(null, { col: '#4d6c80' });
   // columns with a stone foot to 1.3 m, a plain splayed head; beams from line to line, thinner ones halfway
   const inCut = (x, z, m = 0) => (x - Q.cut) * (Q.ze - Q.z1) - (z - Q.z1) * (Q.x1 - Q.cut) < -m * Math.hypot(Q.x1 - Q.cut, Q.ze - Q.z1);
-  for (const x of X) for (const z of Z) { B.add(col, box(x - 0.3, x + 0.3, 1.3, 10.3, z - 0.3, z + 0.3)); B.add(stone, box(x - 0.34, x + 0.34, 0.03, 1.3, z - 0.34, z + 0.34)); B.add(stone, box(x - 0.36, x + 0.36, 1.28, 1.34, z - 0.36, z + 0.36)); for (const [a, y] of [[0.38, 9.86], [0.48, 10.02]]) B.add(col, box(x - a, x + a, y, y + 0.18, z - a, z + a)); }
+  for (const x of X) for (const z of Z) { B.add(col, box(x - 0.3, x + 0.3, 1.58, 10.3, z - 0.3, z + 0.3)); B.add(stone, box(x - 0.34, x + 0.34, 0.03, 1.58, z - 0.34, z + 0.34)); B.add(stone, box(x - 0.36, x + 0.36, 1.56, 1.62, z - 0.36, z + 0.36)); for (const [a, y] of [[0.38, 9.86], [0.48, 10.02]]) B.add(col, box(x - a, x + a, y, y + 0.18, z - a, z + a)); }
   for (const x of X) B.add(beam, box(x - 0.22, x + 0.22, 10.2, 10.9, x > 16 ? Q.z1 + 1 : Q.z1, Q.z0)); for (const z of Z) B.add(beam, box(Q.x0, Q.x1, 10.2, 10.9, z - 0.22, z + 0.22)); for (let i = 0; i < 3; i++) { const x = (X[i] + X[i + 1]) / 2; B.add(beam, box(x - 0.12, x + 0.12, 10.5, 10.9, Q.z1, Q.z0)); }
   // sunk fields in the ceiling: a thin moulding round every panel between the beams, a hair of shade behind it
   const lineM = R.mat(null, { col: '#cfc8ba' }), Zb = [Q.z0 - 0.32, ...Z, Q.z1 + 0.1], Xb = [Q.x0, X[0], 0, 0, X[3], Q.x1].map((v, i) => (i === 2 ? X[1] : i === 3 ? X[2] : v)), Xm = Xb.slice(1).flatMap((v, i) => (i > 0 && i < 4 ? [(Xb[i] + v) / 2, v] : [v]));
   { let a = Xb[0]; for (const b of Xm) { for (let j = 0; j < Zb.length - 1; j++) { const z1 = Zb[j] - 0.22, z0 = Zb[j + 1] + 0.22, p = a + 0.24, q = b - 0.24; if (!inCut(q, z0, 0.3) || q - p < 0.8) continue; for (const [m, w, y] of [[0.3, 0.1, 10.84], [0.52, 0.035, 10.87]]) for (const [c, d, e, f] of [[p + m, q - m, z0 + m, z0 + m + w], [p + m, q - m, z1 - m - w, z1 - m], [p + m, p + m + w, z0 + m, z1 - m], [q - m - w, q - m, z0 + m, z1 - m]]) B.add(lineM, box(c, d, y, 10.9, e, f)); } a = b; } }
   // piers on the long walls and the north wall where the beams land, the string course over the lower windows, a plain cornice
-  for (const z of Z) for (const [x, s] of [[Q.x0, 1], [Q.x1, -1]]) { if (s < 0 && z < Q.ze + 0.5) continue; const f = (d, h, y0, y1, m) => B.add(m, box(Math.min(x, x + s * d), Math.max(x, x + s * d), y0, y1, z - h, z + h)); f(0.2, 0.36, 1.3, 10.2, col); f(0.24, 0.4, 0.03, 1.34, stone); f(0.32, 0.46, 9.9, 10.2, col); }
-  for (const x of X) if (x < Q.cut) { B.add(col, box(x - 0.36, x + 0.36, 1.3, 10.2, Q.z1, Q.z1 + 0.2)); B.add(stone, box(x - 0.4, x + 0.4, 0.03, 1.34, Q.z1, Q.z1 + 0.24)); B.add(col, box(x - 0.46, x + 0.46, 9.9, 10.2, Q.z1, Q.z1 + 0.32)); }
+  for (const z of Z) for (const [x, s] of [[Q.x0, 1], [Q.x1, -1]]) { if (s < 0 && z < Q.ze + 0.5) continue; const f = (d, h, y0, y1, m) => B.add(m, box(Math.min(x, x + s * d), Math.max(x, x + s * d), y0, y1, z - h, z + h)); f(0.2, 0.36, 1.58, 10.2, col); f(0.24, 0.4, 0.03, 1.62, stone); f(0.32, 0.46, 9.9, 10.2, col); }
+  for (const x of X) if (x < Q.cut) { B.add(col, box(x - 0.36, x + 0.36, 1.58, 10.2, Q.z1, Q.z1 + 0.2)); B.add(stone, box(x - 0.4, x + 0.4, 0.03, 1.62, Q.z1, Q.z1 + 0.24)); B.add(col, box(x - 0.46, x + 0.46, 9.9, 10.2, Q.z1, Q.z1 + 0.32)); }
   for (const [y0, y1, d] of [[4.9, 5.06, 0.07], [5.06, 5.12, 0.1], [10.55, 10.72, 0.12], [10.72, 10.9, 0.2]]) { B.add(lineM, box(Q.x0, Q.x0 + d, y0, y1, Q.z1, Q.z0)); B.add(lineM, box(Q.x1 - d, Q.x1, y0, y1, Q.ze, Q.z0)); B.add(lineM, box(Q.x0, Q.cut, y0, y1, Q.z1, Q.z1 + d)); }
   // wooden frames and sills in the windows of both rows
   for (const [L, X0, s] of [[longWindows().filter((o) => o.z < Q.z0 - 1 && o.z > Q.z1 + 1), Q.x0, 1], [longWindows(HALL.ze).filter((o) => o.z < Q.z0 - 1 && o.z > Q.ze + 1), Q.x1, -1]]) for (const o of L) { const b = (x0, x1, y0, y1, z0, z1, m = wood) => B.add(m, box(Math.min(X0 + s * x0, X0 + s * x1), Math.max(X0 + s * x0, X0 + s * x1), y0, y1, z0, z1)), w = o.w / 2; b(-0.38, -0.3, o.y0, o.spring, o.z - w, o.z - w + 0.07); b(-0.38, -0.3, o.y0, o.spring, o.z + w - 0.07, o.z + w); if (w > 0.45) b(-0.38, -0.3, o.y0, o.apex - 0.05, o.z - 0.035, o.z + 0.035); for (const y of [o.y0, (o.y0 + o.spring) / 2, o.spring - 0.05]) b(-0.38, -0.3, y, y + 0.07, o.z - w, o.z + w); b(-0.38, 0.06, o.y0 - 0.06, o.y0, o.z - w - 0.08, o.z + w + 0.08, stone); }
@@ -42,7 +45,11 @@ export function furnishNorth(B, F, R, M) {
   for (const z of [-42.2, -51.3, -60.4, -69.4]) for (const [x, s] of [[Q.x0 + 0.06, 1], [Q.x1 - 0.06, -1]]) for (let k = 0; k < 14; k++) B.add(white, box(Math.min(x, x + s * 0.1), Math.max(x, x + s * 0.1), 0.16, 0.76, z - 0.56 + k * 0.08, z - 0.495 + k * 0.08));
   B.add(beam, box(Q.x0, Q.x1, 5.6, Q.top, Q.z0 - 0.32, Q.z0));   // the wall stands thicker over the doors: behind it hang the end capitals of the mirrored hall
   // a dado of plain stone along the walls between the doors and below the windows
-  for (const [x, s] of [[Q.x0, 1], [Q.x1, -1]]) B.add(stone, box(Math.min(x, x + s * 0.03), Math.max(x, x + s * 0.03), 0.03, 1.3, s > 0 ? Q.z1 : Q.ze, Q.z0)); B.add(stone, box(Q.x0, Q.cut, 0.03, 1.3, Q.z1, Q.z1 + 0.03));
+  for (const [x, s] of [[Q.x0, 1], [Q.x1, -1]]) B.add(stone, box(Math.min(x, x + s * 0.03), Math.max(x, x + s * 0.03), 0.03, 1.58, s > 0 ? Q.z1 : Q.ze, Q.z0)); B.add(stone, box(Q.x0, Q.cut, 0.03, 1.58, Q.z1, Q.z1 + 0.03));
+  // seen through the open doors (dh-hall-doors): in the dado's panels a pierced net of small stars and holes; opposite the middle door a brown glazed door under a pointed head of green panes
+  for (let i = 0; i < 12; i++) { const z0 = Q.z1 + 0.5 + i * 4.52, z1 = z0 + 3.5; if (z1 > Q.z0 - 0.4) continue; for (const [x, s] of [[Q.x0 + 0.032, 1], [Q.x1 - 0.032, -1]]) { if (s < 0 && z0 < Q.ze + 0.3) continue; B.add(net, face(rect(-1.75, 1.75, 1.0, 1.46)).rotateY(s * Math.PI / 2).translate(x, 0, (z0 + z1) / 2)); for (const y of [0.96, 1.46]) B.add(lineM, box(Math.min(x, x + s * 0.02), Math.max(x, x + s * 0.02), y, y + 0.04, z0, z1)); } }
+  for (let i = 0; i < 9; i++) { const x0 = Q.x0 + 0.6 + i * 4.52; if (x0 + 3.5 > Q.cut || Math.abs(x0 + 1.75) < 2.6) continue; B.add(net, face(rect(x0, x0 + 3.5, 1.0, 1.46)).translate(0, 0, Q.z1 + 0.034)); }
+  { const z = Q.z1 + 0.05, o = { x: 0, w: 1.3, y0: 2.15, spring: 2.25, apex: 3.0 }, pane = R.mat(null, { col: '#e6e2d4' }), green = R.mat(null, { col: '#86a874' }); B.add(green, face(arch(o)).translate(0, 0, z)); B.add(pane, face(rect(-0.65, 0.65, 0.95, 2.15)).translate(0, 0, z)); B.add(wood, box(-0.65, 0.65, 0.03, 0.95, z - 0.04, z + 0.03)); B.add(wood, moulding(arch({ ...o, y0: 0.03 }), 0.1, 0.07).translate(0, 0, z - 0.02)); for (const x of [-0.6, -0.32, -0.03, 0.03, 0.32, 0.6]) B.add(wood, box(x - 0.028, x + 0.028, 0.95, 2.2, z, z + 0.03)); for (const y of [0.95, 1.35, 1.75, 2.12]) B.add(wood, box(-0.65, 0.65, y, y + 0.05, z, z + 0.035)); for (const s of [-1, 1]) B.add(wood, box(-0.02, 0.02, 0, 0.72, 0, 0.03).rotateZ(s * 0.7).translate(0, 2.2, z)); }
   // fans on long rods and tube lamps, by turns
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { const x = [-19, -8.8, 0, 8.8, 19][i], z = Q.z0 - 4.5 - j * 9.03; if (!inCut(x, z, 2)) continue; B.add(white, new CylinderGeometry(0.014, 0.014, 5.4, 5).translate(x, 7.8, z)); B.add(white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(x, 5.05, z)); for (let k = 0; k < 3; k++) B.add(white, box(-0.065, 0.065, 5.03, 5.04, 0.12, 0.7).rotateY(k * 2.0944 + i + j).translate(x, 0, z));
     for (const e of [-2.6, 2.6]) { B.add(M.bulb, box(x + e - 0.03, x + e + 0.03, 6.9, 6.95, z - 0.6, z + 0.6)); B.add(white, box(x + e - 0.06, x + e + 0.06, 6.95, 7.0, z - 0.64, z + 0.64)); for (const d of [-0.5, 0.5]) B.add(dark, new CylinderGeometry(0.004, 0.004, 3.5, 3).translate(x + e, 8.75, z + d)); } }

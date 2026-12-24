@@ -1,4 +1,4 @@
-// The paving of the court and the square (photos os0131 from above, os2282, mhr-48, mhr-39, mh-16, bl08): pale stone slabs of many sizes, tooled in fine rows, laid
+// The paving of the court and the square (photos dh-court-paving-above, dh-seminary-face, mhr-48, mhr-39, mh-16, bl08): pale stone slabs of many sizes, tooled in fine rows, laid
 // without courses, all near one warm buff, close joints, worn, the skin flaked off here and there. Measured against the shoes and the manhole cover (0.8 m) of mhr-39. The picture repeats every 9 m. Colour; roughness in the
 // alpha; joints in the normal map.
 import { fbm, noise2, rng } from '../../tex.js';
@@ -12,9 +12,9 @@ export const meta = {
   budget: { tris: 0, textures: 2 },
 };
 export const PAVE_PX = [1024, 576];
-// one warm buff with hardly a difference from slab to slab, a few rosier, a few greyer, now and then a new brown one (os0131 from above, os2282, bl08: colours measured there)
+// one warm buff with hardly a difference from slab to slab, a few rosier, a few greyer, now and then a new brown one (dh-court-paving-above, dh-seminary-face, bl08: colours measured there)
 const TONES = [[216, 203, 184], [213, 199, 180], [218, 206, 188], [211, 198, 179], [216, 200, 182], [214, 197, 180], [209, 197, 180], [205, 195, 180], [219, 207, 189], [213, 201, 183], [215, 196, 180]];
-// Slabs of many sizes laid without courses (os0131, os2282): great ones of 1.0 to 1.3 by 0.8 to 0.9 m among halves and strips. Packed on a grid of 0.1 m that closes on itself: each free cell, row by row, takes a slab that fits.
+// Slabs of many sizes laid without courses (dh-court-paving-above, dh-seminary-face): great ones of 1.0 to 1.3 by 0.8 to 0.9 m among halves and strips. Packed on a grid of 0.1 m that closes on itself: each free cell, row by row, takes a slab that fits.
 function pack(R, n) {
   const own = new Int16Array(n * n).fill(-1), L = [], SIZES = [[12, 9], [10, 8], [9, 9], [13, 6], [11, 5], [8, 5], [9, 4], [6, 4], [7, 6], [5, 8], [10, 4], [6, 9]], free = (x, y, w, h) => { for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) if (own[((y + b) % n) * n + (x + a) % n] >= 0) return false; return true; };
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (own[y * n + x] >= 0) continue; let m = 1; while (m < 13 && own[y * n + (x + m) % n] < 0) m++; let pick = null; for (let t = 0; t < 14 && !pick; t++) { const [w, h] = SIZES[Math.floor(R() * SIZES.length)]; if (w <= m && (m - w === 0 || m - w > 3) && free(x, y, w, h)) pick = [w, h]; }

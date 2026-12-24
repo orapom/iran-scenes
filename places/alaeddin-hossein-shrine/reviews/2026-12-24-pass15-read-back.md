@@ -64,3 +64,34 @@ Verdict: text complete and in order; may be shown after mending 1-6.
 5. (dots, again/4) pair and three of ش now clearly apart, on the photo's patches; whether the pair is one dot stays open. 6. (م of ربكم, again/5) closed eye, spurs gone; reads م.
 7-9. drops free of ك, ض tail and ض. Left, not faults of reading: long drop 4754,625 still touches the ك shaft (as on the photo); kasra at 5122,905-5004,958 touches ب and the ى tail. Nothing new wrong.
 Verdict: YES, may be shown.
+
+
+# Square Kufic of the seminary, fourteen pieces
+
+# Square Kufic, blind reading of read/01-14.png (nothing else in the folder opened)
+Method: read by eye, then each piece turned into its tile grid and its joined shapes compared by machine with the whole الله, محمد, علي of piece 06 in the 8 positions (4 quarter turns, plain and mirrored).
+"Mirrored" = left-right mirror writing, then turned clockwise as given. Rows and columns count tiles from 0 at the top left of the dark field. A lying bar beside لله is read as its ا.
+
+- 06: الله (upright, ا lying above), محمد (upright), علي (turned 180). Each once. All letters whole. The clean model.
+- 02: same three words. الله upright, whole. محمد mirrored + turned 180 (= upside-down mirror). علي mirrored, not turned. All letters whole.
+- 09: as 02, but the ا of الله lies below the word, on the foot side, instead of above. Letters whole.
+- 12: 06 as a left-right mirror. الله mirrored, محمد mirrored, whole; علي mirrored + 180: the short upper arm of its ع is one tile short (row 4, column 12), still readable.
+- 14: علي upright, محمد turned 180, الله mirrored + 180. Broken: first م of محمد (eye filled, two stray holes, one tile to the edge line too many: rows 1-4, columns 0-3);
+  د of محمد one tile short (row 5, column 10); first ل of الله cut (gap row 8, column 6); ع of علي cut off from the ل (gap row 10, column 9). Known only by comparison with 06.
+- 08: الله upright, ا at the right where it belongs, shadda above. Once. All whole.
+- 04: لله upright and whole with shadda, but the ا stands at the LEFT, the end of the word. Neither plain nor mirrored writing gives الله: wrong as it stands.
+- 05: twelve words, each four times, a quarter turn apart. Border: محمد x4, plain, whole; علي x4 at the corners, plain, ل shorter than in 06 but whole.
+  Centre: الله x4, letters whole, but all four MIRRORED while the border is plain.
+- 13: as 05 with everything mirrored. علي x4, mirrored, whole. محمد x4, mirrored, WRONG: the ح stands after the second م (the order drawn is م م ح د).
+  الله x4, mirrored: the ه is closed to two eyes (one tile too many, its arm joined to the ring); a stray tile in the very centre (row 13, column 13) touches the ا bars by their corners.
+- 11: الله upright, ا lying above, whole, once. The rest (angular band at the top and left) not legible: no letter certain.
+- 07: الله once, mirrored + turned 90, ا beside it, letters whole. The rest (two rings joined by a bent double band, symmetrical about the diagonal) not legible, looks like ornament.
+- 01: الله once, upright: ا and both ل whole; ه broken (ring open at row 10, column 3; the head touches the next shape only by a corner). All else not legible. The foot row (upright, ring, three teeth) could be
+  part of a word in mirror writing, not certain. Loose tiles and corner-only joins show that the grid is damaged.
+- 10: الله once, mirrored: both ل whole, ه a closed ring without its upper arm. All else not legible; foot row broken at row 16, column 10. Its parts resemble 01 in mirror, but the two do not agree tile by tile.
+- 03: no word readable with certainty. Exactly symmetrical left-right, so at least one half would be mirror writing; ornament or a doubled word, I cannot say which.
+
+Fit to show as they are: 06, 08. Whole letters but (partly) mirror writing: 02, 05, 09, 12 (one tile short); 07 and 11 only their الله. Not as they are: 01, 04, 10, 13, 14. 03 not legible.
+
+Key: 01 right medallion, 02 corner square (north-east), 03 second spandrel piece, 04 and 08 ochre fields, 05 middle (north-east), 06 09 12 14 corner squares of the south-east panel, 07 and 11 outer spandrel pieces, 10 left medallion, 13 middle (south-east).
+Done after it: 01, 03, 10, 12, 13, 14 are not shown; of 07 and 11 only the name of God. 05 laid beside the photo: the mirror writing is the wall's own. 04 too: on the wall the alef stands on the far side in three fields.

@@ -447,3 +447,4 @@ P14 complete
 10:45 P15 plan: (1) light and mirrors in tomb and great hall, broad low arches beside the zarih, carpets; (2) the city round about; (3) museum, library, seminary; (4) a worker draws 57:21 of the great hall (brief 2026-12-24-p15-drawing-bands.md)
 11:03 P15 57:21 drawn (hadid21), blind reading running; tomb's free corners with half-arches, light by place, madder carpets, books and museum anew, city filled: in work, not published
 11:13 P15 57:21 mended after the blind reading, places read again now; sura 62 west: no verse certain from end to end, best os2095 and os1183, joined picture in .work/p15/jumua: stays plain, question for the owner
+11:22 P15 PUBLISHED f13b24b7 first step (half-arches beside the zarih, light by place, museum, books, 57:21, paving, city); checks clean: culling 0 px, 77 jumps, flood. Not measured calm (load 14)

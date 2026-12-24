@@ -12,8 +12,8 @@ export const meta = {
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#inscriptions', 'reference photo dh-permission-frame (SOURCES.md)'], budget: { tris: 60, textures: 1 },
 };
 // paint a canvas again once the letters are there: words(g, say), say(id, x, y, w, h, colour): the text's middle and room
-export function withWords(canvas, texture, words) {
-  later(import('./letters/frames/lines.js').then((T) => { const g = canvas.getContext('2d'); g.save(); words(g, (id, x, y, w, h, ink, give = 1.5) => draw(g, T, id, x - w / 2, y - h / 2, w, h, { ink, give })); g.restore(); texture.needsUpdate = true; }), 'framed texts');
+export function withWords(canvas, texture, words, lines = () => import('./letters/frames/lines.js')) {
+  later(lines().then((T) => { const g = canvas.getContext('2d'); g.save(); words(g, (id, x, y, w, h, ink, give = 1.5) => draw(g, T, id, x - w / 2, y - h / 2, w, h, { ink, give })); g.restore(); texture.needsUpdate = true; }), 'framed texts');
 }
 export const PERMISSION = [1.0, 1.73];
 function permissionSheet(k) {
