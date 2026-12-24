@@ -32,6 +32,9 @@ One repo holds everything; no work folders outside it. Every place, built or bei
   Record the URL when you save the image, never afterwards from memory.
 - `refs/`: the reference images, git-ignored (the repo is public: photos are never committed). `tools/fetch-refs.mjs`
   re-downloads them from SOURCES.md.
+- `LIBRARY.md`: the same for books, papers, reports, plans and films. **Link or file (owner, 24 Dec 2026):** a source that is public and easily had is only linked (page, file
+  address, author, date tested, what it gave), not kept. Only what is hard to get (fetched by the owner, closed, paid, only in the web archive or a channel, or one that has failed
+  before) is kept as a file in the main clone's `places/<id>/refs/`, named in `refs/keep.txt`, and goes to the owner's private backup. How: docs/METHODS.md.
 - `NOTES.md`: measured facts and proportions, each with its source.
 - `CHANGELOG.md`: one entry per round of work, newest first: date, what changed, who reviewed it, what is left.
   Add the entry in the same commit as the code change.
