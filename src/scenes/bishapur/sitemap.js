@@ -6,7 +6,7 @@
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
 import { SCARP, RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
-import { WALLS as FW, TERRACE } from './fortress/plan.js';
+import { WALLS as FW, TERRACE, EDGES } from './fortress/plan.js';
 import { COURSE, WEST, TRACKS } from './bank/course.js';
 import { FLOORS, northRooms, DIG_N, xz as rxz } from './rooms/plan.js';
 import { SQUARE, WELL } from './city/plan.js';
@@ -17,7 +17,7 @@ const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.t
 const at = (o, x, z) => [r1(o[0] + x * C + z * S), r1(o[1] - x * S + z * C)];
 const box = (o, x0, z0, x1, z1) => [at(o, x0, z0), at(o, x1, z0), at(o, x1, z1), at(o, x0, z1)];
 const pts = (o, l) => l.map(([x, z]) => at(o, x, z));
-const PAL = [519.9, -168.8], TEM = [476, -196], NE = 55, SE = 145, SW = 235, NW = 325;
+const PAL = [519.9, -168.8], TEM = [477, -195.4], NE = 55, SE = 145, SW = 235, NW = 325;
 const foot = (o, x, z, b, pitch = 0.02) => { const p = at(o, x, z); return { pos: [p[0], null, p[1]], yaw: rad(b), pitch }; };
 const madAt = (u, v) => { const [x, z] = MAD.at(u, v); return [r1(x), FLOOR, r1(z)]; };
 const fly = (x, y, z, b, pitch) => ({ pos: [x, y, z], yaw: rad(b), pitch, fly: true });
@@ -49,24 +49,28 @@ const ruins = [...FLOORS.filter(([id]) => !/niche|stair-top|s5-way/.test(id)).ma
   ...northRooms.flatMap((R, i) => R.map((P, k) => { const [x, z] = mid(P).map(r1); return { id: 'ruin-n' + i + k, name: { fa: 'ردیف شمالی، اتاق ' + faD(i * 6 + k + 1) + ' (امروز، از عکس ماهواره، تقریبی)', en: 'N rows, room ' + (i * 6 + k + 1) + ' (today, off the satellite picture, approximate)' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/rooms', nolabel: true, poly: P.map((q) => q.map(r1)), goto: fly(r1(x - 9), 9, r1(z + 6), 58, -0.45) }; })),
   { id: 'dig-n', name: { fa: 'ساختمان کاوش‌شدهٔ شمال ستون‌ها (تنها خط دیوارهای دیدنی از ماهواره)', en: 'Excavated building N of the columns (only the wall lines the satellite picture shows)' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/rooms', poly: DIG_N.big, goto: fly(45, 14, -152, 45, -0.4) },
   { id: 'dig-n2', name: { fa: 'کاوش کوچک شمال ستون‌ها (تنها خط دیوارها)', en: 'Small dig N of the columns (wall lines only)' }, kind: 'building', floor: 'g', built: true, part: 'bishapur/rooms', nolabel: true, poly: DIG_N.small, goto: fly(116, 12, -144, 50, -0.45) }];
-// the fortress over the gorge, from the published survey plan (fortress/plan.js). How high it stood in 270 is assumed
+// the fortress over the gorge, from the survey of March 1962 (fortress/plan.js). How high it stood in 270 is assumed
 const thick = (id) => { const w = FW.find((q) => q.id === id), v = (i) => (Array.isArray(w.w) ? w.w[Math.min(i, w.w.length - 1)] : w.w) / 2, n = w.pts.length, side = (d) => w.pts.map(([x, z], i) => { const a = w.pts[Math.max(0, i - 1)], b = w.pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [r1(x - (b[1] - a[1]) / l * v(i) * d), r1(z + (b[0] - a[0]) / l * v(i) * d)]; }); return [...side(1), ...side(-1).reverse()]; };
 const fgo = (x, z, b, pitch = 0.05) => ({ pos: [x, null, z], yaw: rad(b), pitch, level: 'gorge' }), ffly = (x, y, z, b, pitch) => ({ pos: [x, y, z], yaw: rad(b), pitch, fly: true, level: 'gorge' });
+const ep = (e, a, b) => EDGES[e].pts.slice(a, b).map((p) => p.map(r1)), between = (lo, a, b, hi, c, d) => [...ep(lo, a, b), ...ep(hi, c, d).reverse()];
 const fort = [
-  ['fortress', 'قلعه دختر (ساسانی؛ بلندی دیوارها در حالت کامل فرضی)', 'Fortress Qal\'eh Dokhtar (Sasanian; its height in the complete state is assumed)', 'building', [[886, -203], [902, -214], [930, -256], [936, -264], [960, -281], [990, -244], [962, -226], [978, -186], [980, -166], [970, -153], [954, -136], [932, -121], [919, -133], [900, -164]], ffly(845, 78, -120, 62, -0.28), 0],
-  ['fort-keep', 'ارگ: برج‌های رو به کوه', 'Keep: the towers towards the mountain', 'tower', [[979, -186], [980, -166], [974, -155], [957, -137], [944, -130], [930, -121], [919, -134], [932, -141], [940, -150], [931, -178], [936, -181], [946, -164], [955, -158], [972, -178]], fgo(946, -199, 172, 0.12), 0],
-  ['fort-terrace', 'سکوی بالای تنگ', 'Terrace over the gorge', 'court', TERRACE.map((p) => p.map(r1)), fgo(955, -200, 15, -0.12), 0],
-  ['fort-ward', 'محوطهٔ بالا', 'Upper ward', 'court', [[891, -200], [908, -208], [928, -200], [932, -178], [940, -158], [936, -146], [925, -143], [912, -164], [904, -176]], fgo(921, -168, 130, 0.12), 0],
-  ['fort-ward-w', 'دیوار غربی و برج آن', 'W wall and its tower', 'wall', thick('ward-w-n'), fgo(884, -172, 80, 0.12), 1],
-  ['fort-ward-w2', 'دیوار غربی، بخش جنوبی', 'W wall, S part', 'wall', thick('ward-w-s'), fgo(897, -150, 85, 0.15), 1],
-  ['fort-low', 'محوطهٔ پایین روی صخره', 'Lower ward on the rock', 'court', [[940, -253], [957, -230], [968, -236], [980, -248], [966, -262], [952, -262]], ffly(1000, 52, -285, 235, -0.1), 0],
-  ['fort-n-block', 'دیوارهای ستبر شمالی', 'Thick walls on the N side', 'wall', thick('n-spine'), ffly(915, 74, -272, 120, -0.35), 1],
-  ['fort-climb-1', 'دیوار شیب شمالی، یکم', 'First wall up the N slope', 'wall', thick('climb-1-w'), fgo(822, -319, 100, 0.15), 1],
-  ['fort-climb-2', 'دیوار شیب شمالی، دوم', 'Second wall up the N slope', 'wall', thick('climb-2-w'), fgo(822, -287, 95, 0.15), 1],
-  ['fort-houses-w', 'خانه‌های شیب غربی', 'Houses on the W slope', 'building', [[812, -210], [818, -230], [835, -246], [862, -222], [878, -204], [876, -166], [858, -170], [838, -184], [820, -176]], fgo(850, -192, 75, 0.08), 0],
-  ['fort-houses-n', 'خانه‌های تیغهٔ شمالی', 'Houses on the N crest', 'building', [[893, -244], [912, -252], [923, -246], [938, -226], [932, -220], [912, -208], [903, -220]], fgo(889, -240, 110, 0.05), 0],
-  ['fort-houses-s', 'خانه‌ها و دیوار پای باروی جنوبی', 'Houses and wall below the SW tower', 'building', [[861, -159], [874, -138], [888, -128], [902, -117], [908, -110], [916, -118], [908, -123], [890, -134], [878, -142], [866, -158]], fgo(866, -132, 60, 0.12), 0],
-  ['fort-cut', 'بریدگی میان صخره و کوه', 'Cut between the rock and the mountain', 'area', [[944, -114], [968, -134], [988, -152], [994, -160], [986, -164], [968, -148], [946, -128], [936, -118]], fgo(958, -127, 40, 0.1), 0],
+  ['fortress', 'قلعه دختر (ساسانی؛ بلندی دیوارها در حالت کامل فرضی)', 'Fortress Qal\'eh Dokhtar (Sasanian; its height in the complete state is assumed)', 'building', [...ep('t1', 0, 24), [940, -143], [943, -131], [964, -147], [982, -172], [965, -203], [951, -220], [934, -248], [900, -285]], ffly(845, 82, -120, 62, -0.28), 0],
+  ['fort-keep', 'ارگ: چهار برج گرد رو به کوه و دیوار بلند پشت آن‌ها', 'Citadel: four round towers towards the mountain, the high wall behind them', 'tower', [[942.5, -185], [955, -192], [963, -174], [970, -178], [981, -175], [980, -166], [973, -158], [965, -148], [955, -147], [947, -133], [939, -134], [938.5, -142], [947, -152], [947, -166]], fgo(924, -166, 112, 0.2), 0],
+  ['fort-t3', 'سکوی سوم', 'Third terrace', 'court', [...ep('t3', 0, 9), [946, -153], [947, -170], [936, -206], [919, -243], [905, -253]], fgo(925, -212, 150, 0.08), 0],
+  ['fort-t2', 'سکوی دوم', 'Second terrace', 'court', between('t2', 0, 9, 't3', 0, 9), fgo(913, -178, 105, 0.14), 0],
+  ['fort-t1', 'سکوی یکم', 'First terrace', 'court', between('t1', 4, 24, 't2', 0, 9), fgo(874, -192, 95, 0.12), 0],
+  ['fort-square', 'ساختمان چهارگوش (نقشهٔ ۱۹۶۲؛ کارکرد نادانسته)', 'Square building (survey of 1962; use unknown)', 'building', [[860.1, -207.9], [864.1, -208.4], [866.2, -204.2], [862.3, -203.4]], fgo(869, -199, 312, 0), 1],
+  ['fort-terrace', 'نوار صاف بالای پرتگاه تنگ', 'Level strip over the cliff of the gorge', 'court', TERRACE.map((p) => p.map(r1)), fgo(958, -196, 15, -0.12), 0],
+  ['fort-wall-s', 'باروی فروریختهٔ دامنهٔ جنوبی، تا راه کهن', 'Collapsed wall down the S slope to the old road', 'wall', thick('wall-s'), fgo(908, -118, 100, 0.12), 0],
+  ['fort-wall-w', 'دیوار فروریختهٔ دامنهٔ غربی', 'Collapsed wall down the W slope', 'wall', thick('wall-w'), fgo(818, -192, 95, 0.12), 1],
+  ['fort-wall-ne1', 'باروی رو به رود، یکم', 'Wall to the river, first', 'wall', thick('wall-ne1'), ffly(985, 50, -300, 235, -0.1), 1],
+  ['fort-wall-ne2', 'باروی رو به رود، دوم', 'Wall to the river, second', 'wall', thick('wall-ne2'), ffly(1005, 52, -270, 235, -0.1), 1],
+  ['fort-wall-ne3', 'باروی رو به رود، سوم (تنها رد آن)', 'Wall to the river, third (only its trace)', 'wall', thick('wall-ne3'), ffly(1025, 55, -235, 250, -0.1), 1],
+  ['fort-wall-n', 'رد دیوار پای پرتگاه', 'Trace of a wall below the cliff', 'wall', thick('wall-n'), ffly(945, 55, -315, 225, -0.2), 1],
+  ['fort-n-block', 'دیوار لبهٔ پرتگاه', 'Wall on the cliff\'s rim', 'wall', thick('n-spine'), ffly(915, 82, -272, 120, -0.35), 1],
+  ['fort-climb-1', 'رگهٔ سنگی شیب شمالی، یکم (طبیعی)', 'Rib of rock on the N slope, first (natural)', 'area', thick('climb-1-w'), fgo(822, -319, 100, 0.15), 1],
+  ['fort-climb-2', 'رگهٔ سنگی شیب شمالی، دوم (طبیعی)', 'Rib of rock on the N slope, second (natural)', 'area', thick('climb-2-w'), fgo(822, -287, 95, 0.15), 1],
+  ['fort-cut', 'بریدگی میان صخره و کوه', 'Cut between the rock and the mountain', 'area', [[942, -108], [955, -122], [966, -132], [980, -145], [989, -145], [986, -153], [974, -148], [952, -128], [938, -114]], ffly(930, 66, -98, 50, -0.3), 0],
 ].map(([id, fa, en, kind, poly, goto, quiet]) => ({ id, name: { fa, en }, kind, floor: 'g', built: true, part: 'bishapur/fortress', nolabel: !!quiet, poly, goto }));
 export const sitemap = {
   meta: { id: 'bishapur/sitemap', name: { fa: 'نقشهٔ شهر باستانی بیشاپور', en: 'Site map of Bishapur' }, kind: 'sitemap', place: 'bishapur', made: 'code',
@@ -88,11 +92,14 @@ export const sitemap = {
     { id: 'crossing', name: { fa: 'زمین باز کنار چهارراه، پیرامون ستون‌ها، در ۲۷۰ م (دانسته نیست آن زمان اینجا چه بوده و اندازهٔ زمین باز فرضی است؛ دیوارهایی که امروز دیده می‌شوند پسین‌ترند، از دورهٔ اسلامی، و نزدیک ۲ متر بالاتر)', en: 'Open ground at the crossing, round the columns, in AD 270 (what stood here then is not known and its size is assumed; the walls seen today are later, of the Islamic period, and stand about 2 m higher)' }, kind: 'court', floor: 'g', built: true, part: 'bishapur/city-complete', nolabel: true, poly: [[SQUARE[0], SQUARE[1]], [SQUARE[2], SQUARE[1]], [SQUARE[2], SQUARE[3]], [SQUARE[0], SQUARE[3]]].map((q) => xz(...q).map(r1)), goto: { pos: [-9.3, null, -4.1], yaw: rad(100), pitch: 0.12 } },
     ...ruins,
     // ---- the Temple of Anahita
-    { id: 'temple', name: { fa: 'معبد آناهیتا', en: 'Temple of Anahita' }, kind: 'building', floor: ['court', 'g'], built: true, part: 'bishapur/temple', poly: box(TEM, -10.2, -10.2, 10.2, 10.2), goto: fly(451, 13, -222, 137, -0.3) },
-    { id: 'temple-court', name: { fa: 'حیاط گود معبد', en: 'The sunken court' }, kind: 'court', floor: 'court', built: true, part: 'bishapur/temple-floor', poly: box(TEM, -7, -7, 7, 7), goto: foot(TEM, 4, 3, SW, 0.12) },
-    { id: 'temple-corridor', name: { fa: 'راهروی طاق‌دار میان دو دیوار', en: 'Vaulted corridor in the wall' }, kind: 'room', floor: 'court', built: true, part: 'bishapur/temple-corridor', nolabel: true, poly: box(TEM, 8, -9.1, 9.1, 9.1), goto: foot(TEM, 8.55, 5, NW) },
-    { id: 'temple-stair', name: { fa: 'پلکان معبد', en: 'Temple stair' }, kind: 'stair', floor: 'court', built: true, part: 'bishapur/temple-stair', poly: box(TEM, 2, 9.1, 3.2, 14.6), goto: foot(TEM, 2.6, 15.1, NW, -0.3) },
-    { id: 'upper-stair', name: { fa: 'پلکان کاخ به معبد', en: 'Stair from palace to temple' }, kind: 'stair', floor: 'g', built: true, part: 'bishapur/palace-upper-stair', poly: box(TEM, 2, 14.6, 3.2, 18.8), goto: foot(TEM, 2.6, 19.6, NW, -0.3) },
+    { id: 'temple', name: { fa: 'معبد آناهیتا', en: 'Temple of Anahita' }, kind: 'building', floor: ['court', 'g'], built: true, part: 'bishapur/temple', poly: box(TEM, -9.27, -9.27, 9.27, 9.27), goto: fly(449, 14, -222, 137, -0.3) },
+    { id: 'temple-court', name: { fa: 'حیاط گود معبد', en: 'The sunken court' }, kind: 'court', floor: 'court', built: true, part: 'bishapur/temple-floor', poly: box(TEM, -6.86, -6.86, 6.86, 6.86), goto: { ...foot(TEM, 1.5, 5.4, NW, 0.25), level: 'court' } },
+    ...[['nw', 'شمال غربی', 'NW', -9.27, -11.07, 9.27, -9.27, 1.5, -10.2, SW], ['ne', 'شمال شرقی', 'NE', 9.27, -13.2, 11.03, 6.92, 10.15, 5, NW], ['sw', 'جنوب غربی', 'SW', -11.03, -12.95, -9.27, 6.94, -10.15, 5, NW], ['se', 'جنوب شرقی، باریک', 'SE, narrow', -10.85, 7.93, 10.9, 8.77, 3, 8.35, SW]]
+      .map(([k, fa, en, x0, z0, x1, z1, x, z, br]) => ({ id: 'temple-corridor-' + k, name: { fa: 'دالان زیرزمینی ' + fa, en: 'Underground passage, ' + en }, kind: 'path', floor: 'court', built: true, part: 'bishapur/temple-corridor', nolabel: true, poly: box(TEM, x0, z0, x1, z1), goto: { ...foot(TEM, x, z, br), level: 'court' } })),
+    { id: 'temple-water-n', name: { fa: 'تونل آب و اتاق تاریک گوشهٔ شمالی (نقشه از برداشت، بلندی‌ها فرضی)', en: 'Water tunnel and dark room, N corner (plan as surveyed, heights assumed)' }, kind: 'room', floor: 'court', built: true, part: 'bishapur/temple-corridor', nolabel: true, poly: pts(TEM, [[4.6, -17.5], [16.3, -17.5], [16.3, -16.6], [21.8, -16.6], [21.8, -15.5], [16.3, -15.5], [11, -15.1], [11, -13.2], [9.27, -13.2], [9.27, -15.8], [7.35, -14.35], [4.6, -14.35]]), goto: { ...foot(TEM, 10.4, -16.3, NE), level: 'court' } },
+    { id: 'temple-water-w', name: { fa: 'اتاق آبدان و آبراه گوشهٔ غربی (نقشه از برداشت؛ حوض و خمره ساخته نشده)', en: 'Basin room and channel, W corner (plan as surveyed; basin and jar not built)' }, kind: 'room', floor: 'court', built: true, part: 'bishapur/temple-corridor', nolabel: true, poly: pts(TEM, [[-9.42, -12.95], [-9.42, -15.7], [-19.2, -15.8], [-19.2, -14.9], [-16, -14.9], [-13.5, -14.25], [-13.5, -15.05], [-10.95, -15.05], [-10.95, -12.95]]), goto: { ...foot(TEM, -10.2, -14.3, SW), level: 'court' } },
+    { id: 'temple-stair', name: { fa: 'پلکان معبد، ۲۵ پله', en: 'Temple stair, 25 steps' }, kind: 'stair', floor: ['court', 'g'], built: true, part: 'bishapur/temple-stair', poly: box(TEM, -0.8, 8.77, 0.8, 19), goto: foot(TEM, 0, 20.2, NW, -0.3) },
+    { id: 'upper-stair', name: { fa: 'سنگ‌فرش میان کاخ و پلکان معبد', en: 'Landing between palace and temple stair' }, kind: 'path', floor: 'g', built: true, part: 'bishapur/palace-upper-stair', nolabel: true, poly: box(TEM, -3, 19, 1.3, 22.4), goto: foot(TEM, -1.5, 21.4, NW, -0.2) },
     // ---- the palace
     { id: 'hall', name: { fa: 'تالار تشریفات شاپور', en: 'Cruciform hall' }, kind: 'hall', floor: 'g', built: true, part: 'bishapur/palace-hall', goto: foot(PAL, -7, 1, NE, 0.1),
       poly: pts(PAL, [[-11.45, -11.6], [-4.3, -11.6], [-4.3, -19.3], [4.3, -19.3], [4.3, -11.6], [11.45, -11.6], [11.45, -4.55], [18.45, -4.55], [18.45, 4.55], [11.45, 4.55], [11.45, 11.6], [4.3, 11.6], [4.3, 19.3], [-4.3, 19.3], [-4.3, 11.6], [-11.45, 11.6], [-11.45, 4.55], [-18.45, 4.55], [-18.45, -4.55], [-11.45, -4.55]]) },
@@ -103,7 +110,7 @@ export const sitemap = {
     { id: 'mosaic-court', name: { fa: 'حیاط موزاییک (موزاییک‌ها در موزه‌اند)', en: 'Mosaic court (the mosaics are in museums)' }, kind: 'court', floor: 'g', built: true, part: 'bishapur/palace-mosaic-court', poly: box(PAL, -44.6, -31.1, -24.9, 17.9), goto: foot(PAL, -34, -20, SE) },
     { id: 'mosaic-portico', name: { fa: 'رواق جرزدار زیر سایه‌بان', en: 'Piered portico, under the shed' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-shelters', nolabel: true, poly: box(PAL, -42.4, 13.8, -26.3, 17.9), goto: foot(PAL, -34.4, 12.8, SE) },
     { id: 'mosaic-iwan', name: { fa: 'ایوان موزاییک (موزاییک‌ها در موزه‌اند)', en: 'Mosaic iwan (the mosaics are in museums)' }, kind: 'iwan', floor: 'g', built: true, part: 'bishapur/palace-mosaic-iwan', poly: box(PAL, 32.55, -6.95, 47, 8.5), goto: foot(PAL, 41, 6, NW) },
-    { id: 'iwan-passage', name: { fa: 'گذرگاه پشت ایوان', en: 'Passage behind the iwan' }, kind: 'path', floor: 'g', built: true, part: 'bishapur/palace-mosaic-iwan', nolabel: true, poly: box(PAL, 33, -10.5, 53.8, -8.9), goto: foot(PAL, 35, -9.7, NE) },
+    { id: 'iwan-passage', name: { fa: 'گذرگاه پشت ایوان (پس از شاپور یکم؛ حالت امروز)', en: 'Passage behind the iwan (later than Shapur I; today)' }, kind: 'path', floor: 'g', built: true, era: 'today', part: 'bishapur/palace-mosaic-iwan', nolabel: true, poly: box(PAL, 33, -10.5, 53.8, -8.9), goto: foot(PAL, 35, -9.7, NE) },
     { id: 'north-room', name: { fa: 'اتاق دراز گوشهٔ شمالی', en: 'Long room, N corner' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-north-rooms', poly: box(PAL, 25.3, -29.4, 29, -12), goto: foot(PAL, 27, -14, NW) },
     { id: 'north-room-2', name: { fa: 'اتاق کوچک گوشهٔ شمالی', en: 'Small room, N corner' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-north-rooms', nolabel: true, poly: box(PAL, 21.05, -29.1, 23.85, -26.2), goto: foot(PAL, 22.4, -27.2, SW) },
     { id: 'cross-chamber', name: { fa: 'اتاقک چلیپایی', en: 'Little cross chamber' }, kind: 'room', floor: 'g', built: true, part: 'bishapur/palace-north-rooms', nolabel: true, poly: box(PAL, 30.5, -19.3, 32.7, -16.2), goto: foot(PAL, 31.6, -17, NW) },

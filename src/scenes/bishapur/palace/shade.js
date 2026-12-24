@@ -1,7 +1,7 @@
 // How much sky each spot of the ruin's walls sees: the passages, the doorway and the niches lie in deep shade in the
 // photos (b014, f242, f237), the open faces do not. The whole plan as one height grid, asked along three directions
 // off a face. The walls' and the stones' colours are multiplied by it (masonry.js, stones.js).
-import { HALL, RING, NROOMS, IWAN, COURT, WROOMS, SEWING, topOf } from './plan.js';
+import { HALL, RING, NROOMS, IWAN, IWAN_270, COURT, WROOMS, SEWING, topOf } from './plan.js';
 
 const X0 = -65, Z0 = -35, C = 0.25, NX = 540, NZ = 340;
 let H = null;
@@ -29,7 +29,7 @@ export function skyAt(x, y, z, nx, nz) {
 // the complete state's rooms: 0 in a tight corner .. 1 out in the open square, by how far one sees along the same directions
 let R = null;
 export function roomAt(x, z, nx, nz) {
-  if (!R) { R = new Uint8Array(NX * NZ); for (const ops of [HALL(), RING(), NROOMS()]) for (const p of ops) { if (p.niche) continue; const [x0, z0, x1, z1] = p.r; for (let j = Math.max(0, Math.round((z0 - Z0) / C)); j < Math.min(NZ, Math.round((z1 - Z0) / C)); j++) R.fill(p.s ? 1 : 0, j * NX + Math.max(0, Math.round((x0 - X0) / C)), j * NX + Math.min(NX, Math.round((x1 - X0) / C))); } }
+  if (!R) { R = new Uint8Array(NX * NZ); for (const ops of [HALL(), RING(), NROOMS(), IWAN(true), IWAN_270()]) for (const p of ops) { if (p.niche) continue; const [x0, z0, x1, z1] = p.r; for (let j = Math.max(0, Math.round((z0 - Z0) / C)); j < Math.min(NZ, Math.round((z1 - Z0) / C)); j++) R.fill(p.s ? 1 : 0, j * NX + Math.max(0, Math.round((x0 - X0) / C)), j * NX + Math.min(NX, Math.round((x1 - X0) / C))); } }
   let s = 0;
   for (const [c, q] of [[1, 0], [0.7, 0.71], [0.7, -0.71], [0.26, 0.966], [0.26, -0.966]]) {
     const dx = nx * c - nz * q, dz = nz * c + nx * q; let d = 0.4;

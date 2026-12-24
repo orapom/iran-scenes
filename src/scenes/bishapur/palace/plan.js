@@ -103,9 +103,23 @@ export const NROOMS = () => {
   ];
 };
 
-// ---- the mosaic iwan (f266, D): four piers in front of a passage along the great NW wall, doors in both sides
-export const IWAN = () => {
+// ---- the mosaic iwan. Today (f266, D; g2-plan3): four piers in front of a passage along the great NW wall, doors in both sides, all of it later than Shapur I (report II pp. 22-32)
+// In 270 (IWAN_270): the hall whose floor the mosaics bordered: its walls followed their edge, drawn in the second report's plan IV: six niches in steps on each side between pilasters, no doors, a back
+// wall without openings on the line of today's passage (18.1 m deep, 14.2 m between the pilasters, 14.8 to 15 in the niches), open to the SE between two stepped jambs 10.5 m apart. Assumed: the seventh niche, the
+// vault (an iwan by its plan, "l'arc de la voûte"; its height is not known), the two halls beside it (the excavator thinks them likely)
+export const HALL270 = { x0: 32.85, x1: 47.05, z0: -10.5, z1: 6.94, sp: 5.2, rise: 6.9, open: [34.45, 45.0], front: 8.93, step: 0.2,
+  niches: [[-8.62, -7.92], [-6.26, -5.56], [-3.9, -3.2], [-1.55, -0.84], [0.42, 1.95], [3.15, 3.78], [5.24, 5.86]] };
+export const IWAN_270 = () => {
+  const h = HALL270, d = h.step, a = (sp, r) => arch('z', sp, r), ops = [W(30.8, -12.6, 48.95, h.front), V(h.x0, h.z0, h.x1, h.z1, { arch: arch('x', h.sp, h.rise), dark: 0.62 }),
+    V(h.open[0] - d, h.z1, h.open[1] + d, h.z1 + 0.25, { arch: arch('x', h.sp, 5.6), dark: 0.7 }), V(h.open[0], h.z1 + 0.25, h.open[1], h.front, { arch: arch('x', h.sp, 5.3), dark: 0.8 })];
+  for (const [z0, z1] of h.niches) for (const [x, s] of [[h.x0, -1], [h.x1, 1]]) { const r = (p, q, u, v) => [Math.min(x + s * p, x + s * q), u, Math.max(x + s * p, x + s * q), v], w = (z1 - z0) / 2; ops.push(V(...r(0, d, z0 - 0.23, z1 + 0.23), { arch: a(3.1, Math.min(0.62, w + 0.23)), dark: 0.55 }), V(...r(d, 2 * d, z0, z1), { arch: a(3.0, Math.min(0.5, w)), dark: 0.46 })); }
+  return ops;
+};
+// its roof: the vault's back, between a level front and the walls' tops (assumed with it)
+const hall270Top = (x, z) => { const h = HALL270, m = (h.x0 + h.x1) / 2, w = (h.x1 - h.x0) / 2, t = Math.min(1, Math.abs(x - m) / (w + 0.9)); return z > h.z1 - 0.05 ? 13.1 : Math.max(7.4, h.sp + 0.9 + h.rise * Math.sqrt(1 - t * t)); };
+export const IWAN = (complete) => {
   const d = (u) => ({ arch: arch(u, 2.5, 0.7), dark: 0.6 }), lintel = { arch: { ...arch('z', 2.45, 0.05, true), flat: true }, dark: 0.6 };   // b105: square heads, the wall standing over them
+  if (complete) return [W(31, -15.5, 69, -12.6), W(48.95, -12.6, 69, -11.6), W(48.95, -11.7, 54, -10.5), W(49.6, -7.9, 53.9, -7.2), W(53.8, -11.7, 56, -5.5)];
   return [
     W(31, -15.5, 69, -11.6), W(33, -11.7, 54, -10.5), V(32.2, -12.2, 34.6, -10.5, { sill: 0.45 }), V(45.3, -11.8, 46.4, -10.4, { sill: 0.45 }),
     W(30.7, -8.9, 33.3, -6.95), W(34.6, -8.9, 36.2, -6.95), W(37.45, -8.9, 39.1, -6.95), W(40.3, -8.9, 41.8, -6.95), W(43, -8.9, 44.8, -6.95), W(46, -8.9, 49.6, -6.6),
@@ -114,9 +128,6 @@ export const IWAN = () => {
     ...[[-2.15, -1.6], [1.1, 1.75], [4.3, 4.85]].map(([a, b]) => ({ ...W(32.55, a, 32.75, b), pale: true })), W(30.4, 7.1, 34.7, 8.7),
     { ...W(47, -7.2, 48.95, 2.8), neat: true }, V(47, 0, 48.95, 2, d('z')), { ...W(47, 2.8, 47.9, 7.3), neat: true }, W(46.9, 7.2, 49.2, 8.5), W(44.75, 8.3, 49.8, 8.95),
     W(49.6, -7.9, 53.9, -7.2), W(53.8, -11.7, 56, -5.5),
-    // complete only (nothing of it stands): arches from pier to pier, the passage behind them vaulted
-    ...[[33.3, 34.6], [36.2, 37.45], [39.1, 40.3], [41.8, 43], [44.8, 46]].map(([a, b]) => V(a, -8.9, b, -6.95, { arch: arch('x', 3.5, (b - a) / 2), dark: 0.6 })),
-    V(33.3, -10.5, 46, -8.9, { arch: arch('z', 4.2, 0.8), dark: 0.5 }),
   ];
 };
 
@@ -187,8 +198,8 @@ const T = {
   wrooms: (x, z) => Math.max(0.25, (x < -51.9 && z > -4 ? 1.7 : 1.1) + rag(x, z, 7, 0.6)),
   sewing: (x, z) => Math.max(0.3, 2.3 - ss(34, 46, z) * 0.9 + rag(x, z, 8, 0.8)),
 };
-const C = { hall: TOP.hall, ring: TOP.ring, nrooms: TOP.rooms, iwan: TOP.rooms, court: TOP.court, piers: TOP.court, wrooms: 4.6, sewing: 5.2 };
-export const topOf = (part, era) => (era === 'complete' ? () => C[part] : T[part]);
+const C = { hall: TOP.hall, ring: TOP.ring, nrooms: TOP.rooms, iwan: TOP.rooms, iwan270: hall270Top, court: TOP.court, piers: TOP.court, wrooms: 4.6, sewing: 5.2 };
+export const topOf = (part, era) => (era !== 'complete' ? T[part] : typeof C[part] === 'function' ? C[part] : () => C[part]);
 
 // ---- the floors: [x0, z0, x1, z1, kind]
 export const FLOORS = [

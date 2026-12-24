@@ -80,7 +80,7 @@ export function makeBuf() {
     }
     if (o.sides !== false) {
       const Bn = pr - d, BC = [at(F, u0, v0, Bn), at(F, u1, v0, Bn), at(F, u1, v1, Bn), at(F, u0, v1, Bn)];
-      const rc = RC.map((p) => sh(p, 0.8)), bc = BC.map((p) => sh(p, 0.55));
+      const rc = RC.map((p) => sh(p, o.ends ? 0.95 : 0.8)), bc = BC.map((p) => sh(p, o.ends ? 0.93 : 0.55));   // (ends: they show at a corner)
       for (const [a, b, sd] of [[0, 1, dirOf(F, 0, -1, 0)], [1, 2, dirOf(F, 1, 0, 0)], [2, 3, dirOf(F, 0, 1, 0)], [3, 0, dirOf(F, -1, 0, 0)]])
         quad(RC[a], RC[b], BC[b], BC[a], rc[a], rc[b], bc[b], bc[a], sd);
     }
@@ -100,12 +100,12 @@ export function makeBuf() {
   // a face of coursed ashlar: course by course, the runs of u where the wall stands (top(u) over the course, low(u)
   // under it, hole(u, y0, y1) not true), filled with blocks of random length; ends(k) gives the face's span per course
   // (alternating at the outer corners, so the blocks bond round them). o.fresh: the complete state's new stone (tight
-  // joints, soft-dressed faces, no spalls, no blocks out of line)
+  // joints, soft-dressed faces, no spalls, no blocks out of line). o.courses: another set of courses; o.len: [least, spread] of a block's length
   function layFace(F, o) {
-    const r = o.rnd, d = o.depth ?? 0.55, fresh = !!o.fresh;
-    for (let k = 0; k < COURSES.length; k++) {
-      const [y0, h] = COURSES[k], y1 = y0 + h;
-      if (y0 > 12.5 || (o.maxY && y1 > o.maxY + 0.02)) break;
+    const r = o.rnd, d = o.depth ?? 0.55, fresh = !!o.fresh, CS = o.courses || COURSES;
+    for (let k = 0; k < CS.length; k++) {
+      const [y0, h] = CS[k], y1 = y0 + h;
+      if ( (o.maxY && y1 > o.maxY + 0.02)) break;
       const [uA, uB] = o.ends(k); let run = null; const runs = [];
       for (let u = uA; u <= uB + 1e-6; u += 0.05) {
         const ok = o.top(u) >= y1 - 0.02 && (o.low ? o.low(u) <= y0 + 0.02 : true) && !(o.hole && o.hole(u, y0, y1));
@@ -118,9 +118,9 @@ export function makeBuf() {
         let u = a; let first = true;
         while (u < b - 0.05) {
           // higher up, the blocks rougher, shorter and more worn (f272, b042: the upper courses small rough blocks)
-          const hi = fresh ? 0 : Math.min(1, Math.max(0, (y0 - (o.base ?? 0) - 2.2) / 4.5));
-          const rough = fresh ? 0.06 + r() * 0.06 : (o.rough ?? 0.2) + hi * 0.55 + r() * 0.3;
-          let L = r() < 0.22 - hi * 0.1 ? 1.35 + r() * 0.8 : (0.6 + r() * 0.75) * (1 - hi * 0.3);
+          const hi = fresh || o.even ? 0 : Math.min(1, Math.max(0, (y0 - (o.base ?? 0) - 2.2) / 4.5));
+          const rough = fresh ? 0.06 + r() * 0.06 : (o.rough ?? 0.2) + hi * 0.55 + r() * (o.len ? 0.12 + hi * 0.18 : 0.3);
+          let L = o.len ? (o.len[0] + r() * o.len[1]) * (1 - hi * 0.12) : r() < 0.22 - hi * 0.1 ? 1.35 + r() * 0.8 : (0.6 + r() * 0.75) * (1 - hi * 0.3);
           if (first) { L *= 0.35 + r() * 0.65; first = false; }
           if (b - u < L + 0.3) L = b - u;
           // joints: mostly tight, wider here and there (1-5 cm), the open joints showing the dark core
@@ -130,11 +130,11 @@ export function makeBuf() {
           // a block whose face has spalled off: set back 5-15 cm, rough and darker (f272, b088)
           const lost = !fresh && o.lost && y0 > (o.base ?? 0) + 1.5 && r() < o.lost * (0.4 + hi);
           if (lost) { pr = -0.05 - r() * 0.1; c0 = mix(c0, [0.66, 0.64, 0.6], 0.2); }
-          const bo = { rnd: r, shade: o.shade, chip: fresh ? 0.01 : lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, rough: lost ? 0.9 : rough, vgrad: o.vgrad, ch: fresh ? 0.012 : undefined };
+          const bo = { rnd: r, shade: o.shade, chip: fresh ? 0.01 : lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, ends: o.cornered, rough: lost ? 0.9 : rough, vgrad: o.vgrad, ch: fresh ? 0.012 : undefined };
           // higher up the blocks sit out of line and some courses are made of two lower rows of small blocks, so the
           // course lines break (f272, f340, b042)
           const va = y0 + jv + r() * 0.03 * hi, vb = y1 - jv - r() * 0.05 * hi; pr += (r() - 0.5) * 0.045 * hi;
-          if (!lost && hi > 0.25 && h > 0.36 && L > 0.5 && r() < 0.04 + hi * 0.14) {
+          if (!lost && hi > 0.25 && h > 0.36 && L > 0.5 && r() < (0.04 + hi * 0.14) * (o.len ? 0.3 : 1)) {
             const ym = y0 + h * (0.4 + r() * 0.2), L2 = L * (0.3 + r() * 0.4);
             block(F, u + jl, u + L - jl, va, ym - jv * 0.7, d, pr, c0, bo);
             const p2 = pr + (r() - 0.5) * 0.03;

@@ -16,7 +16,7 @@ export function gorgeLook(x, z, slope, fbm, out, whole) {
   const dN = rockN(x, z).d, dS = rockS(x, z).d;
   if (dS > 0 && onSkirt(x, z)) {   // the fortress's hill: buff earth and rubble, grass and weeds in patches, green in the hollows (q01, f248, f002; satellite picture)
     const rb = rubbleAt(x, z, fbm), on = inside(TERRACE, x, z), river = sm(75, 50, dS) * sm(880, 900, x);
-    out.setRGB(0.76, 0.57, 0.37); lerp(out, [0.36, 0.335, 0.18], sm(0.45, 0.62, n) * 0.7); lerp(out, [0.24, 0.25, 0.11], sm(0.53, 0.68, m * 0.6 + n * 0.4) * 0.6); lerp(out, [1.0, 0.8, 0.56], rb * 0.75 * (0.5 + f)); { const g = fbm(x * 0.9 + 3, z * 0.9, 2); out.multiplyScalar(0.72 + 0.62 * sm(0.3, 0.7, g)); } if (on) lerp(out, [0.5, 0.41, 0.27], 0.5); if (whole) lerp(out, [0.5, 0.4, 0.27], 0.45); out.multiplyScalar(0.78 + f * 0.42);
+    out.setRGB(0.76, 0.57, 0.37); lerp(out, [0.36, 0.335, 0.18], sm(0.45, 0.62, n) * 0.7); lerp(out, [0.24, 0.25, 0.11], sm(0.53, 0.68, m * 0.6 + n * 0.4) * 0.6); lerp(out, [1.0, 0.8, 0.56], rb * 0.75 * (0.5 + f)); { const g = fbm(x * 0.9 + 3, z * 0.9, 2); out.multiplyScalar(0.72 + 0.62 * sm(0.3, 0.7, g)); } if (on) lerp(out, [0.5, 0.41, 0.27], 0.5); if (whole) lerp(out, [0.5, 0.4, 0.27], 0.45); else { const k = sm(800, 850, x); out.r *= 1 + 0.17 * k; out.g *= 1 + 0.02 * k; out.b *= 1 - 0.13 * k; } out.multiplyScalar(0.78 + f * 0.42);
     return river * sm(0.6, 0.95, slope);
   }
   if (dN > 0 || dS > 0) {

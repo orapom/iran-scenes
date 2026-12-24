@@ -25,9 +25,10 @@ export const CAM = {
 export const GRID = 35 * Math.PI / 180;
 
 // monuments (centres, and the ground there)
-export const ANAHITA = { x: 476, z: -196, y: 5.1, floor: -0.9 };
-// the pit round the temple (its own frame, half sizes): the walk's level over the court floor, where its sides start, how far they rise
-export const TPIT = { walk: 3.4, edge: 22, rise: 6 };
+// (the temple against the hall: u-map-50, 20.0 m SW and 46.4 m NW of it. Heights: the base's drawings give the court's floor 7.03 m under the palace's ground at the stair's head)
+export const ANAHITA = { x: 477, z: -195.4, y: 4.87, floor: -1.43 };
+// the ground round the temple (its own frame, half sizes): its level over the court floor (0.2 m under the drawings' zero), how far it runs level, how long it takes to meet the field
+export const TPIT = { walk: 6.3, edge: 13, rise: 12 };
 // the temple's fine ground patch (world, on the 10 m nodes of the landscape's middle ring), and coarser ones under the
 // palace quarter beside it
 export const TPATCH = [430, 520, -240, -150];
@@ -175,10 +176,7 @@ function land0(x, z) {
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k) * (1 - share(x)); }
   h = riverY(x, z, h, fbm);
   if (gw > 0) h += (gorgeY(x, z, rock, fbm) - h) * gw;   // Tang-e Chogan has its own floor, banks and cliff feet
-  // the temple's pit (turned with the grid; rebuilt in the temple's pass 1): under the court and the walls (outer
-  // square 20.4 m) the ground sinks below the paving; round the walls a walk ~3.4 m over the court floor (the walls
-  // stand ~3.6-4 m over it: f244's visitor, b009), then the pit's sides rise to the field (b066, b024: the court's rim
-  // near the field's level); the stair corridor's trench off the SE wall (f266, f038). The temple's fine ground patch draws this.
+  // the temple (turned with the grid): level ground round it, 6.3 m over the sunken court's floor (the base's sections), meeting the field farther out
   const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
   const m = Math.max(Math.abs(lx), Math.abs(lz));
   // the palace's levelled floor
@@ -196,18 +194,18 @@ function land0(x, z) {
   if (m < TPIT.edge + TPIT.rise) {
     const TF = ANAHITA.floor, ter = TF + TPIT.walk + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12;
     let p;
-    if (m < 9.95) p = TF - 0.5;   // under the court, the corridor and the outer skin (its face runs down to the floor)
+    if (m < 7.4) p = TF - 0.3;   // the open court (landscape.js cuts the ground away over it and over the stair: templeHole)
     else {
-      // (palace pass 1: on the SE the pit's side stands close to the wall, the palace is only 10 m off: f266, b105)
-      const e = Math.max(Math.abs(lx) - TPIT.edge, -lz - TPIT.edge, (lz - 11.6) * TPIT.rise / 5), k = Math.min(1, Math.max(0, e / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k);
-      // today a shelf in the pit's N corner, a good metre under the path, where the dressed blocks lie (f278, satellite picture: 480-489, -223 to -216)
+      // (on the SE the palace's own ground begins 10 m off: elevation 4)
+      const e = Math.max(Math.abs(lx) - TPIT.edge, -lz - TPIT.edge, (lz - 13) * TPIT.rise / 5), k = Math.min(1, Math.max(0, e / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k);
+      // today a shelf N of it where the dressed blocks lie (f278, satellite picture: 480-489, -223 to -216)
       const w = STATE.complete ? 0 : 1 - Math.min(1, Math.max(0, (Math.hypot(x - 482.5, z + 221.5) - 7.5) / 5)), q = Math.min(1, Math.max(0, (m - 12.3) / 4)); if (w > 0) p = Math.max(p, ter + (5.05 + (fbm(x * 0.5, z * 0.5, 2) - 0.5) * 0.3 - ter) * q * q * (3 - 2 * q) * w * w * (3 - 2 * w)); }
-    // the stair corridor's open trench at right angles to the SE wall (temple/plan.js STAIR: x 2.6, 1.15 m wide; cut
-    // from the outer face to the top step at ~14.4 m; over the vault the stone cover in temple/stair.js stands in for it)
-    if (lz > 9.9 && lz < 14.6 && lx > 1.35 && lx < 3.85) p = TF - 0.3;
-    // its upper flight on to the palace's floor (palace/upper-stair.js)
-    else if (lz >= 14.6 && lz < 19.2 && lx > 1.35 && lx < 3.85) p = Math.min(p, TF + TPIT.walk - 0.3);
     h = p;
   }
   return h;
+}
+// where the ground is cut away: the court, and the open stair with its vault (world x, z), a little inside the masonry that frames them
+export function templeHole(x, z) {
+  const c = Math.cos(GRID), s = Math.sin(GRID), lx = Math.abs((x - ANAHITA.x) * c - (z - ANAHITA.z) * s), lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
+  return (lx < 7.4 && Math.abs(lz) < 7.4) || (lx < 0.88 && lz > 0 && lz < 19.0);
 }

@@ -1,8 +1,7 @@
 // The palace's floors, walked on in explore mode. Today: the hall's gypsum floor, pale grey, cracked and worn through to
 // earth in places with short grass (b052, b014, f222, a trodden cross in the satellite picture); trodden dust and grit in the
-// passages and courts, green at their edges (f183, f190). Complete: whole gypsum floors, and mosaic borders round the
-// mosaic iwan and in the court's portico: the strips' places are published, their patterns only in part (heads and figures, now in
-// museums), so the strips here carry a plain geometric border and no figures.
+// passages and courts, green at their edges (f183, f190). Complete: whole gypsum floors, and mosaic borders in the court's portico: their places are published, their patterns only in
+// part, so they carry a plain geometric border and no figures (the iwan's floor: mosaic-floor.js).
 import { Group, Mesh, CanvasTexture, RepeatWrapping, SRGBColorSpace, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { buffer } from './masonry.js';
 import { roomAt } from './shade.js';
@@ -57,8 +56,7 @@ export function build(ctx = {}) {
   if (complete) {
     const mat = new MeshStandardMaterial({ map: mosaicTex(), roughness: 0.7 });
     const strip = (x0, z0, x1, z1) => { const X = x1 - x0 > z1 - z0, l = X ? x1 - x0 : z1 - z0, w = X ? z1 - z0 : x1 - x0, g = new PlaneGeometry(l, w), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * Math.round(l / w)); g.rotateX(-Math.PI / 2); if (!X) g.rotateY(Math.PI / 2); const s = new Mesh(g, mat); s.position.set((x0 + x1) / 2, 0.012, (z0 + z1) / 2); s.receiveShadow = true; s.userData.noCollide = true; G.add(s); };
-    for (const s of [[34, -6.4, 46, -5.2], [34, 6.1, 46, 7.3], [33.2, -5.2, 34.4, 6.1], [45.6, -5.2, 46.8, 6.1],   // the iwan's border
-      [-44.2, 3.1, -42.8, 16.8], [-26.2, 3.1, -25.1, 16.8], [-42.4, 12.3, -26.3, 13.6]]) strip(...s);            // the portico's
+    for (const s of [[-44.2, 3.1, -42.8, 16.8], [-26.2, 3.1, -25.1, 16.8], [-42.4, 12.3, -26.3, 13.6]]) strip(...s);            // the portico's
   }
   return G;
 }

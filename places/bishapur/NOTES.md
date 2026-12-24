@@ -418,7 +418,7 @@ Several titles and the whole left half of line 1 were chiselled away later; the 
 
 <a id="official-drawings"></a>
 ## What the official drawings say
-Sources pass 1, 24 Dec 2026. Files in brackets are rows of SOURCES.md. `u-map-NN` are the heritage base's own measured drawings (levels to the centimetre), `g1`, `g2` the first excavator's volumes, `s36`, `r35` the reports of 1936 and 1935. All A unless a letter says otherwise. **The scene was not changed in this pass; where it differs, the row says so.**
+Sources pass 1, 24 Dec 2026. Files in brackets are rows of SOURCES.md. `u-map-NN` are the heritage base's own measured drawings (levels to the centimetre), `g1`, `g2` the first excavator's volumes, `s36`, `r35` the reports of 1936 and 1935. All A unless a letter says otherwise. **The column "In the scene" gives what stood there before; temple and iwan were mended after these numbers on 24 Dec 2026 (corrections pass 1).**
 
 ### Temple (u-map-54 to 59; s36; second report 1938)
 Levels from the drawing's zero, about the ground outside.
@@ -439,6 +439,11 @@ Levels from the drawing's zero, about the ground outside.
 | Roof | open question: beams on the bulls (Iranica; the base; study of 2016); open with only a canopy over the ledge (excavator in 1938) | open |
 
 What stands today is partly new: the temple was taken down in part and rebuilt in 1975-76, repaired again 1980-91 (Athar article).
+
+- **Heights in the scene:** the court's floor is 7.03 m under the palace's ground (stair's head +0.53, floor -6.50); the temple stands 20.0 m SW and 46.4 m NW of the hall's centre (u-map-50).
+- **The window of 1809 and 1841:** the drawing of 1841 (u-map-72) has its flat arch exactly over the door's axis, where section C-C draws the wedges over the door's slab; it is probably the door's head above the rubble (C). No window is built.
+- **Bulls:** in 1841 three stood about 2 m apart; with the two stumps of today that gives places at -3.1, -1.1, 0.95 and 3.0 m from the middle (C).
+- **Wall height in 270:** gable top +5.96 and the bulls' two courses, 1.20 m: 13.7 m over the floor ("14 m", 1936).
 
 ### Votive columns (s36-fig3, s36-pl42; u-map-63 to 65)
 | Fact | Value | In the scene |
@@ -463,6 +468,8 @@ What stands today is partly new: the temple was taken down in part and rebuilt i
 - **Underground room** beside the iwan: 22 steps, 1 m wide, down 5 m; 2 x 2 m, four niches 0.65 m deep, small dome on squinches (g2-plan3, g2-pl04). Date not known.
 - **Mosaic court:** half-columns along the walls 3.53-3.70 m apart, mosaic border 0.60 m wide.
 
+- **Iwan of 270 as built** (g2-plan4, B): pilasters 14.2 m apart, niches 0.4 m deep in two steps, six on each side as drawn and a seventh assumed; back wall on the line of the later passage's outer wall; front opening 10.55 m. Vault 12.1 m high: D.
+
 ### The building of eight piers N of the rampart is an arch (u-map-60)
 25.88 x 24.17 m; three passages NW-SE, the middle one 4.08 m at its narrow ends and 5.33 inside, the side ones 2.34-2.53 m, crossed by one passage; half-round columns on both fronts; stands to +3.25 m. The heritage base calls it the "Sasanian entrance"; an article of 2021 takes it for a **triumphal arch** on the axis of the palace zone and says it was neither city gate nor pavilion (abstract read only). In the scene it is a block building of 24 x 21 m, use unknown.
 
@@ -473,7 +480,27 @@ What stands today is partly new: the temple was taken down in part and rebuilt i
 - Royal quarter: about 400 x 500 m; its open N part had stone-paved streets and beds (second excavator).
 
 ### Fortress (g1-plan1, g1-plan2; survey of March 1962)
-Contours, three terraces with their walls (3 to 5 m high) at about 35, 50 and 62 m over the temple's entrance (B, scaled), citadel on top to about 76 m, as the scene has it, with two three-quarter round towers at its ends and two half-round ones between, three walls down the NE slope, a square building and wall pieces on the first terrace. The slits in the towers are blind and square-headed. The scene's plan follows a small later figure and has none of the terraces by measure.
+Built after it on 24 Dec 2026 (`fortress/plan.js`, `fortress/survey.js`). It replaces the small P1 figure wherever the two differ; the rows of "The fortress" above about plan, thickness, crest and stump are superseded by these.
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| Placing | 28 control points (terrace corners, the square building, ribs, towers) on the satellite picture, thin-plate fit, left-over errors under 1.7 m | A for the survey, B for the placing |
+| Zero of the heights | the temple's entrance = 5.3 m in the scene; the contours of 10-35 m on the W slope then agree with the 30 m elevation data within 0.4 m (medians) | A |
+| Crest | contour 70 m, so 75 m in the scene: 5-10 m higher than the 30 m data, which smooth the narrow top away | A |
+| First terrace | edge at 35-40 m, wall 3-4 m high, standing in three stretches, with a jutting corner on the W | A |
+| Second terrace | edge at 50-55 m, wall 4-5 m | A |
+| Third terrace | edge at 60-65 m, wall 4 m | A |
+| Citadel | profile: base 65 m, front's top 76 m, highest wall 82 m over the zero (81 and 87 m in the scene); two three-quarter round towers at the ends (r 6.5 and 4.7 m), two half round between (r 4.3 and 5 m) | plan A; heights scaled off the profile, B |
+| Walls down the slopes | three to the river (the third a trace), one along the cliff's foot between them, one down the S slope to the old road, one on the W slope; 2.6-3.4 m thick | A |
+| Two long lines on the NW slope | natural rock ("affleurements rocheux"); the second runs on along the crest with a step of 3-4 m | A |
+| Slits | blind, square-headed | A |
+
+- **Kept from P1 though the survey does not draw it:** the tower on the second terrace's edge, two blocks on the first wall to the river, low walls on the cliff's rim (the survey has only the cliff), five house outlines. Thirteen of P1's house outlines were left out: they fall on the survey's terrace walls or on the citadel's wings.
+- **Vault mouths:** set into the terrace walls and the citadel's NW wing, in rows as in q01 and f248; which stretch each belongs to is ours (D).
+- **In 270** the terrace walls run unbroken with a parapet, and no gate or stair is shown: where one went in is not known. All heights then are assumed (D).
+- **At the S foot** (z over -120) the survey's ground is some 10 m higher than the 30 m data; the scene goes over from one to the other there, so the lower end of the S wall lies too low.
+
+The long lines down the NW slope are marked "affleurements rocheux", natural rock. The survey laid on the satellite picture by nine landmarks fits only to 3-9 m (24 Dec 2026), so its walls need placing one by one.
 
 ### Places found on the base's town map (u-map-49)
 Its grid is shifted some 200 m; laid on the six reliefs it fits to about 10 m (B).

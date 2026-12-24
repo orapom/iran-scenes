@@ -2,7 +2,7 @@
 // in late spring, a few still green), caper bushes hanging from the court walls' upper joints (f272, b042, f340, b078:
 // dense dark clumps 0.5-1.1 m), and a strip of green weeds along the outer walls' foot (b009). None when complete.
 import { Mesh, BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, Color } from 'three';
-import { IN, OUT, WT, SH, DOOR, STAIR, TER, plan, mulberry } from './plan.js';
+import { IN, OUT, WT, SH, DOOR, TER, RUBBLE, plan, mulberry } from './plan.js';
 
 export const meta = {
   id: 'bishapur/temple-plants', name: { fa: 'گیاهان روی دیوارهای معبد آناهیتا', en: 'Temple of Anahita: grass and caper bushes' },
@@ -30,11 +30,11 @@ export function build(ctx = {}) {
     }
   };
   const green = [0.34, 0.44, 0.18], dry = [0.7, 0.63, 0.42], straw = [0.78, 0.71, 0.5];
-  for (let i = 0; i < 260; i++) {   // the tops
-    const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (side < 2 ? OUT - 0.3 : IN), across = IN + 0.3 + r() * (WT - 0.6);
+  for (let i = 0; i < 170; i++) {   // the tops
+    const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (side < 2 ? OUT - 0.3 : IN), across = IN + 0.6 + r() * (WT - 1.1);
     const x = side === 0 ? across : side === 1 ? -across : along, z = side < 2 ? along : side === 2 ? across : -across;
-    const u = side < 2 ? z : x, t = P.topAt(side, u, across) + 0.2;
-    tuft(x, t, z, 0.22 + r() * 0.26, r() < 0.25 ? green : r() < 0.6 ? dry : straw);
+    const u = side < 2 ? z : x, t = P.topAt(side, u, across) - 0.05; if (side === 3 && u > RUBBLE[0] - 1 && r() < 0.8) continue;
+    tuft(x, t, z, 0.12 + r() * 0.2, r() < 0.25 ? green : r() < 0.6 ? dry : straw);
   }
   // caper bushes in the court walls' upper joints: clumps of small round leaves, trailing down the face
   const leaf = (x, y, z, sz, c, nx, nz) => {
@@ -45,12 +45,12 @@ export function build(ctx = {}) {
     const k = 0.7 + r() * 0.5, cc = [c[0] * k, c[1] * k, c[2] * k], cb = [cc[0] * 0.7, cc[1] * 0.7, cc[2] * 0.7];
     C.push(...cb, ...cc, ...cc, ...cb, ...cc, ...cb);
   };
-  for (let i = 0; i < 22; i++) {
-    const side = Math.floor(r() * 4), u = (r() * 2 - 1) * (IN - 0.7), y = 3.0 + r() * (SH - 3.6);
-    if (Math.abs(u) < 1.6 && y < DOOR.y + DOOR.top + 0.5) continue;
+  for (let i = 0; i < 24; i++) {
+    const side = Math.floor(r() * 4), u = (r() * 2 - 1) * (IN - 0.7), top = [P.WALLS.ne, P.WALLS.swIn, P.WALLS.se, P.WALLS.nw][side](u), y = 5.4 + r() * Math.max(0.3, Math.min(SH, top) - 6);
+    if (top < 8.5 || Math.abs(u) < 1.6 && y < DOOR.y + DOOR.top + 0.5) continue;
     const nx = side === 0 ? -1 : side === 1 ? 1 : 0, nz = side === 2 ? -1 : side === 3 ? 1 : 0;
     const x0 = side === 0 ? IN : side === 1 ? -IN : u, z0 = side < 2 ? u : side === 2 ? IN : -IN;
-    const R = 0.25 + r() * 0.32, drop = 0.3 + r() * 0.6, n = Math.round(90 + R * 220);
+    const R = 0.16 + r() * 0.2, drop = 0.12 + r() * 0.35, n = Math.round(260 + R * 700);   // (compact cushions rooted in a joint: b042)
     const base = r() < 0.5 ? [0.15, 0.26, 0.08] : [0.2, 0.31, 0.11];
     for (let j = 0; j < n; j++) {
       const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * R, out = (0.05 + r() * 0.75) * R * (1 - rr / R * 0.5);
@@ -65,7 +65,7 @@ export function build(ctx = {}) {
     const side = Math.floor(r() * 4), al0 = (r() * 2 - 1) * OUT, n = 3 + Math.floor(r() * 8), spread = 0.3 + r() * 0.9;
     for (let j = 0; j < n; j++) {
       const along = Math.max(-OUT, Math.min(OUT, al0 + (r() - 0.5) * spread * 2)), off = OUT + 0.03 + Math.pow(r(), 1.8) * 0.5;
-      if (side === 2 && Math.abs(along - STAIR.x) < STAIR.w / 2 + 2.0) continue;
+      if (side === 2 && Math.abs(along) < 2.4) continue;
       const x = side === 0 ? off : side === 1 ? -off : along, z = side < 2 ? along : side === 2 ? off : -off;
       tuft(x, TER - 0.03, z, 0.14 + r() * 0.32, r() < 0.75 ? green : dry, 4 + Math.floor(r() * 4));
     }

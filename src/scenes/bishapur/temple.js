@@ -1,12 +1,9 @@
-// The Temple of Anahita: a square court 14 m a side sunk ~6 m into the ground, walled in dry-laid ashlar of pale
-// limestone, the double wall 3.2 m thick with a vaulted corridor all round between its skins (f266, b081), a door in
-// the middle of each side, a stair corridor leaving the SE side towards the cruciform hall (f266, f038, f111), the SW
-// wall's stepped gable with what is left of its bull capital (b081, f272, b009). Both states from one plan
-// (temple/plan.js): «امروز» the ruin as it stands, «کامل» as built under Shapur I (~270 AD): whole walls, gables on the
-// SW and NE walls with their double-bull capitals, the court's field a shallow pool. Turned with the palace grid.
-// The parts, one per file in ./temple/: court-walls, corridor, outer-walls, wall-tops, floor, stair, carved, outside,
-// plants. The walls are one mesh and the corridor and stair another (solids for explore mode), the walked-on floors
-// a third (its ground).
+// The Temple of Anahita: a square court 13.7 m a side whose floor lies 6.3 m under the ground, its walls 2.4 m thick, two faces of dry-laid ashlar with rubble in mortar between; a door in the
+// middle of each side leads to passages under the ground outside the walls, a stair of 25 steps comes down to the SE door; the NW wall opposite it still rises in steps to the stumps of
+// its bulls. Rebuilt 24 Dec 2026 after the heritage base's measured drawings (temple/plan.js). Both states from one plan: «امروز» the ruin, «کامل» as built under Shapur I (~270 AD):
+// walls whole, four kneeling bulls on the NW and SE walls, the court's field a shallow pool. Turned with the palace grid.
+// The parts, one per file in ./temple/: court-walls, corridor, outer-walls, wall-tops, floor, stair, carved, outside, plants. The walls are one mesh and the passages and stair another (solids
+// for explore mode), the walked-on floors a third (its ground).
 import { Group } from 'three';
 import { ANAHITA, GRID } from './site.js';
 import { plan, mulberry } from './temple/plan.js';
@@ -24,16 +21,16 @@ import * as plants from './temple/plants.js';
 export const meta = {
   id: 'bishapur/temple', name: { fa: 'معبد آناهیتا', en: 'Temple of Anahita' },
   kind: 'building', place: 'bishapur', made: 'code',
-  size: { w: 20.4, d: 20.4, h: 9.7 },
-  sources: ['places/bishapur/NOTES.md#temple', 'f266', 'b081', 'f272', 'b009'],
+  size: { w: 41, d: 36.9, h: 13.7 },
+  sources: ['places/bishapur/NOTES.md#what-the-official-drawings-say', 'u-map-54', 'u-map-55', 'u-map-56', 'u-map-57', 'u-map-58', 'u-map-59', 'b081', 'f272', 'b009'],
   budget: { tris: 300000 },
 };
 
 export function temple(mat, era = 'today') {
   const P = plan(era), G = new Group(); G.name = 'temple';
   G.position.set(ANAHITA.x, ANAHITA.floor, ANAHITA.z); G.rotation.y = GRID;
-  const walls = makeBuf(), inner = makeBuf(), ground = makeBuf(), r = mulberry(9123);
-  const ctx = { plan: P, buf: walls, ground, rnd: r, era };
+  const walls = makeBuf(), inner = makeBuf(), ground = makeBuf(), path = makeBuf(), r = mulberry(9123);
+  const ctx = { plan: P, buf: walls, ground, path, rnd: r, era };
   for (const part of [courtWalls, outerWalls, wallTops, outside]) part.lay(walls, P, r, ctx);
   // the corridor and the stair: seen only from close by (LOD: the scene hides them beyond ~90 m)
   for (const part of [corridor, stair]) part.lay(inner, P, r, { ...ctx, buf: inner });
@@ -41,7 +38,8 @@ export function temple(mat, era = 'today') {
   const wm = walls.mesh(mat), im = inner.mesh(mat), gm = ground.mesh(mat);
   wm.name = 'temple-walls'; im.name = 'temple-inner'; gm.name = 'temple-ground';
   G.add(wm, im, gm, carved.build({ plan: P, mat }));
-  if (P.complete) G.add(floor.pool());
+  // (the trodden path lies a finger over the land and over the passages: not a floor of its own)
+  if (!P.complete) { const p = path.mesh(mat); p.name = 'temple-path'; p.userData.noCollide = true; G.add(p); } else G.add(floor.pool());
   const pl = plants.build({ plan: P }); if (pl) G.add(pl);
   return G;
 }

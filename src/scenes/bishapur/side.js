@@ -5,7 +5,7 @@
 // lit from the right; by night only the moon and a few village lights. Two states: 'today' (the ruin) and 'complete' (as built under Shapur I, ~270 AD).
 // It draws into a group of its own (`stage.root`) and says what light it wants (`stage.city`); the world mixes that with the cave's and owns the sun.
 import { Vector3, Color, MathUtils, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
-import { CAM as C0, groundY, TPATCH, PPATCH, FINE, PALACE } from './site.js';
+import { CAM as C0, groundY, templeHole, TPATCH, PPATCH, FINE, PALACE, GRID } from './site.js';
 import { stoneDetail, groundDetail, noiseTex, leafTex } from './tex.js';
 import { stoneMat } from './mats.js';
 import { land, river, trees, cover, fineGround, WIND, LEAFLIT } from './landscape.js';
@@ -48,7 +48,7 @@ export function* build(ctx, stage) {
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512); yield; const groundT = groundDetail(1024); yield; const noise = noiseTex(512); yield; const leaf = leafTex(256); mark('tex'); yield;
-  const L = yield* land(groundT, noise, renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); const FG = [yield* fineGround(TPATCH, 0.8, L.mat, FINE)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); stage.land.add(SCARP); mark('land'); yield;
+  const L = yield* land(groundT, noise, renderer); for (const m of L.meshes) stage.land.add(m); stage.east.add(L.east); const FG = [yield* fineGround(TPATCH, 0.5, L.mat, FINE, templeHole)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); stage.land.add(SCARP); mark('land'); yield;
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
@@ -79,11 +79,11 @@ export function* build(ctx, stage) {
   const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null;
   const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -350], [330, -335], [140, -230]];
   const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, ctx.STILL) : yield* city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city'); yield;
-  const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
+  const CG = Math.cos(GRID), SG = Math.sin(GRID), T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
   // after the scene's update)
   const prevBR = real.onBeforeRender;
-  real.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 90; prevBR.call(real, r, s, cam, rt); };
+  real.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 60; prevBR.call(real, r, s, cam, rt); };
   mark('temple'); yield;
   const TURF = turf(FG, groundT, [L.meshes[0], L.meshes[L.meshes.length - 2]], era === 'today'); scene.add(TURF);
   const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace'); yield;
@@ -156,12 +156,11 @@ export function* build(ctx, stage) {
     sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
     // laid on the palace grid (so its cells line up with the temple's doors and corridor); the ground the land, the temple's fine patch and its floors, corridor and
-    // stair; the ruins, the columns and the temple's walls solids (the corridor's vault is over the head, so it stays
-    // open; the wall tops over it cannot be walked on, only flown over)
+    // stair; the ruins, the columns and the temple's walls solids. The temple's passages lie under the ground: a floor of their own (`court`, as on the site map), with the court and the stair on both
     walk: {
       bounds: BOUNDS,
       ground: () => [...L.meshes, ...FG, GORGE.ground(), ...RB.ground(), ...NB.ground(), T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
-      levels: [GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
+      levels: [{ id: 'court', bounds: [[-20, -18.5], [23, -18.5], [23, 10.6], [-20, 10.6]].map(([a, b]) => [TPOS.x + a * CG + b * SG, TPOS.z - a * SG + b * CG]), ground: () => [T.getObjectByName('temple-ground')], solids: () => { TIN.visible = true; return [T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')]; } }, GORGE.level, RB.level],   // the gorge: its ground worked out, no grid (gorge/gate.js)
       solids: () => { TIN.visible = true; return [COL, ...NB.solids(), ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
       posts: whole ? CITY.userData.posts : [],
     },

@@ -1,8 +1,7 @@
-// Round the temple today: the walk in the excavation pit (site.js lays the ground), a strip of weeds in the angle at
-// the walls' foot, then a pale trodden path 1.6-2.6 m wide along all four faces, the grass beyond (b009, b044, f244),
-// and blocks fallen from the walls lying on the walk. None of it in the complete state (the walk is the dig's).
+// Round the temple today, on the level ground (0.2 m under the drawings' zero): a strip of weeds in the angle at the walls' foot, then a pale trodden path 1.6-2.6 m wide along
+// the faces, the grass beyond (b009, b044, f244), and a few blocks fallen from the walls. None of it in the complete state.
 import { Vector3 } from 'three';
-import { OUT, STAIR, plan, vn } from './plan.js';
+import { OUT, plan, vn } from './plan.js';
 import { frame, mix, tone, GREY, standalone } from './geom.js';
 import { ANAHITA, GRID, groundY } from '../site.js';
 
@@ -16,23 +15,20 @@ export const meta = {
 
 const cg = Math.cos(GRID), sg = Math.sin(GRID);
 export const gyL = (lx, lz) => groundY(ANAHITA.x + lx * cg + lz * sg, ANAHITA.z - lx * sg + lz * cg) - ANAHITA.floor;
-const inStair = (side, u) => side === 2 && u > STAIR.x - STAIR.w / 2 - 1.0 && u < STAIR.x + STAIR.w / 2 + 1.0;
+const inStair = (side, u) => side === 2 && Math.abs(u) < 2.7;
 
 function lay(B, P, r, ctx) {
   if (P.complete) return;
-  const G = ctx.ground || B, UPV = new Vector3(0, 1, 0);
-  for (let side = 0; side < 4; side++) {
-    const lift = 0.035 + side * 0.004, Pt = (u, w) => { const x = side === 0 ? w : side === 1 ? -w : u, z = side < 2 ? u : side === 2 ? w : -w; return new Vector3(x, gyL(x, z) + lift, z); };
-    const pc = (u, e) => { const k = 0.94 + vn(u * 1.7, 40 + side) * 0.14; const c = [0.84 * k, 0.8 * k, 0.7 * k]; return e ? mix(c, [0.52, 0.52, 0.38], 0.55) : c; };
-    for (let u = -OUT - 1.4; u < OUT + 1.4 - 1e-6; u += 0.5) {
-      if (inStair(side, u) || inStair(side, u + 0.5)) continue;
-      const w0 = (u2) => OUT + 0.3 + vn(u2 * 0.9, 50 + side) * 0.25, w1 = (u2) => w0(u2) + 1.6 + vn(u2 * 0.6, 60 + side) * 1.0;
-      const wm = (u2) => (w0(u2) + w1(u2)) / 2, u2 = u + 0.5;
-      G.quad(Pt(u, w0(u)), Pt(u2, w0(u2)), Pt(u2, wm(u2)), Pt(u, wm(u)), pc(u, 1), pc(u2, 1), pc(u2, 0), pc(u, 0), UPV);
-      G.quad(Pt(u, wm(u)), Pt(u2, wm(u2)), Pt(u2, w1(u2)), Pt(u, w1(u)), pc(u, 0), pc(u2, 0), pc(u2, 1), pc(u, 1), UPV);
-    }
+  const G = ctx.path || B, UPV = new Vector3(0, 1, 0);
+  // one ring round the whole building: a square with rounded corners, its two edges wandering
+  const at2 = (t, d) => { const c = Math.cos(t), q = Math.sin(t), k = (OUT + d) / Math.pow(c ** 12 + q ** 12, 1 / 12); return [c * k, q * k]; };
+  const w0 = (t) => 0.35 + vn(t * 9, 50) * 0.3, w1 = (t) => w0(t) + 1.5 + vn(t * 5 + 3, 60) * 0.9 + vn(t * 17, 61) * 0.25, N = 240, EDGE = [0.5, 0.5, 0.36];
+  const Pt = (t, d) => { const [x, z] = at2(t, d); return new Vector3(x, gyL(x, z) + 0.035, z); }, pc = (t, e) => { const k = 0.9 + vn(t * 14, 40) * 0.2, c = [0.8 * k, 0.75 * k, 0.65 * k]; return e ? mix(c, EDGE, 0.6) : c; };
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2, [mx, mz] = at2((a + b) / 2, 0.8); if (mz > 0 && Math.abs(mx) < 2.4) continue;
+    for (const [p, q, e, f] of [[0, 0.3, 1, 0], [0.3, 0.75, 0, 0], [0.75, 1, 0, 1]]) { const d = (t, s2) => w0(t) + (w1(t) - w0(t)) * s2; G.quad(Pt(a, d(a, p)), Pt(b, d(b, p)), Pt(b, d(b, q)), Pt(a, d(a, q)), pc(a, e), pc(b, e), pc(b, f), pc(a, f), UPV); }
   }
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 9; i++) {
     const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (OUT + 1), off = OUT + 0.9 + r() * 3.2;
     if (inStair(side, along)) continue;
     const x = side === 0 ? off : side === 1 ? -off : along, z = side < 2 ? along : side === 2 ? off : -off;

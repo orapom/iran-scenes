@@ -114,6 +114,20 @@ default sky and time. Photos: file names of SOURCES.md. Each frame is taken once
 | ins-2-visitor-270 | inscriptions | complete | day | 4.11, 2.61 | 1.65 | 321.6 | 33 | 45 | c53 |
 | cins-1-army-day | cave-inscriptions | today | day | /shapur-cave/ with cv=-9.6,-1.9,-25.6,1.5708,0.32,48 | | | | | c56 |
 | cins-2-shapur-day | cave-inscriptions | today | day | /shapur-cave/ with cv=-10.0,-2.0,-35.3,1.5708,0.05,44 | | | | | c57 |
+| temple-3-gable-day | anahita-temple | today | day | 479.2, -191.4 | abs 0.8 | 325 | 20 | 74 | b081, f272, u-map-57 |
+| temple-4-stair-day | anahita-temple | today | day | 488.3, -178.4 | 2 | 325 | -14 | 60 | f038, f111, u-map-56 |
+| iwan-1-front-day | mosaic-iwan | today | day | 560.1, -181.1 | 1.65 | 325 | 2 | 70 | g2-plan3-iwan, b105 |
+| iwan-2-above-day | mosaic-iwan | today | day | 552.1, -192.6 | abs 38 | 325 | -89.5 | 50 | g2-plan3-iwan, b105 |
+| iwan-3-inside-day | mosaic-iwan | today | day | 559.1, -191.3 | 1.65 | 300 | 4 | 72 | g2-plan3-iwan, b105 |
+| temple-3-gable-270 | anahita-temple | complete | day | 479.2, -191.4 | abs 0.8 | 325 | 20 | 74 | b081, f272, u-map-57 |
+| temple-4-stair-270 | anahita-temple | complete | day | 488.3, -178.4 | 2 | 325 | -14 | 60 | f038, f111, u-map-56 |
+| iwan-1-front-270 | mosaic-iwan | complete | day | 560.1, -181.1 | 1.65 | 325 | 2 | 70 | g2-plan3-iwan, b105 |
+| iwan-2-above-270 | mosaic-iwan | complete | day | 552.1, -192.6 | abs 38 | 325 | -89.5 | 50 | g2-plan3-iwan, b105 |
+| iwan-3-inside-270 | mosaic-iwan | complete | day | 559.1, -191.3 | 1.65 | 300 | 4 | 72 | g2-plan3-iwan, b105 |
+| temple-1-court-270 | anahita-temple | complete | day | 481.0, -195.8 | abs 0.8 | 255 | 8 | 65 | b042, b088 |
+| temple-2-outside-270 | anahita-temple | complete | day | 448, -222 | 4 | 137 | 2 | 55 | u-map-59 |
+| temple-3-gable-night | anahita-temple | today | night | 479.2, -191.4 | abs 0.8 | 325 | 20 | 74 |  |
+| fort-4-above-270 | fortress | complete | day | 890, -215 | abs 400 | 0 | -89.5 | 42 | g1-plan1-fortress |
 
 The opening view's eye went up from 4.0 to 5.4 m on 23 Dec 2026 (columns-surroundings pass 1: b010's camera solved on the measured plan); "opening view" means the scene's own camera, whatever it is.
 `columns-bath`: the bath from inside, made in that pass, so without a score before it.

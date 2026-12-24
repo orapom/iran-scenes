@@ -417,7 +417,7 @@ export function* land(groundTex, noise, renderer) {
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
   // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
   const inPatch = (x, z) => [FINE, PPATCH[PPATCH.length - 1]].some((B) => x > B[0] + 1 && x < B[1] - 1 && z > B[2] + 1 && z < B[3] - 1);
-  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : inPatch(x, z) ? groundY(x, z) - 6 : groundY(x, z)), mat);
+  const mid = new Mesh(yield* grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? under(x, z) : inside(x, z, ...SHEETS.se, 9) && z < 0 ? groundY(x, z) - 3 : inPatch(x, z) ? groundY(x, z) - 9 : groundY(x, z)), mat);
   const far = new Mesh(yield* grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? under(x, z) : groundY(x, z)), mat);
@@ -438,12 +438,13 @@ function partEast(ring, step) {
   g.setIndex(new BufferAttribute(new Uint32Array(b), 1)); const h = new BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) h.setAttribute(k, v); h.setIndex(new BufferAttribute(new Uint32Array(a), 1)); return new Mesh(h, ring.material);
 }
 
-// a fine patch of ground (the temple's pit, its walk and stair trench) on the middle ring's 10 m nodes: inside it the
+// a fine patch of ground (the temple's, with the court and the stair cut out of it) on the middle ring's 10 m nodes: inside it the
 // ring sinks; towards the patch's edge its height blends into the ring's own (bilinear on the 10 m nodes, 0.3 m
 // lower like the ring) so the seam closes
 // OUT: the outline whose edge meets the ring, when several patches lie side by side in one (the seams between them are
 // drawn on 2 m steps from both sides, so they close)
-export function* fineGround(B, step0, mat, OUT = B) {
+// hole(x, z): true where the ground is cut away
+export function* fineGround(B, step0, mat, OUT = B, hole = null) {
   const n0 = Math.round((B[1] - B[0]) / step0), step = (B[1] - B[0]) / n0, near = (a, b) => Math.abs(a - b) < 0.02;
   const gy = (x, z) => {
     if (OUT !== B) for (const e of [B[0], B[1]]) if (near(x, e) && !near(e, OUT[0]) && !near(e, OUT[1])) { const a = Math.floor(z / 2 + 1e-4) * 2, k = z / 2 - a / 2; return groundY(e, a) * (1 - k) + groundY(e, a + 2) * k; }
@@ -459,6 +460,7 @@ export function* fineGround(B, step0, mat, OUT = B) {
     const d = Math.min(x - OUT[0], OUT[1] - x, z - OUT[2], OUT[3] - z), w = Math.min(1, Math.max(0, (d - 0.5) / 7));
     return w >= 1 ? gy(x, z) : ring(x, z) * (1 - w) + gy(x, z) * w;
   }), mat);
+  if (hole) { const p = m.geometry.attributes.position, I = m.geometry.index.array, o = [], out = new Uint8Array(p.count); for (let i = 0; i < p.count; i++) out[i] = hole(p.getX(i), p.getZ(i)) ? 1 : 0; for (let i = 0; i < I.length; i += 3) if (!out[I[i]] && !out[I[i + 1]] && !out[I[i + 2]]) o.push(I[i], I[i + 1], I[i + 2]); m.geometry.setIndex(new BufferAttribute(new Uint32Array(o), 1)); }
   m.receiveShadow = true;
   return m;
 }

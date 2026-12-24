@@ -38,13 +38,13 @@ export class Masonry {
       const s = len * k / n; let i = 0; while (i < n0 - 2 && S[i + 1] < s) i++; const t = cl((s - S[i]) / (S[i + 1] - S[i])), x = mix(pts[i][0], pts[i + 1][0], t), z = mix(pts[i][1], pts[i + 1][1], t);
       let nx = N[i][0], nz = N[i][1]; const e0 = s - S[i], e1 = S[i + 1] - s, R = Math.min(2.2, (S[i + 1] - S[i]) / 2); if (i > 0 && e0 < R) { const m = 0.5 - e0 / R / 2; nx = mix(nx, N[i - 1][0], m); nz = mix(nz, N[i - 1][1], m); } if (i < n0 - 2 && e1 < R) { const m = 0.5 - e1 / R / 2; nx = mix(nx, N[i + 1][0], m); nz = mix(nz, N[i + 1][1], m); } const l = Math.hypot(nx, nz); nx /= l; nz /= l;
       // (heights are read outside, where the wall stands highest over the slope)
-      const w = val(q.w, i, t) / 2, g = [-1, 1].map((d) => this.g(x + nx * d * (w + 0.5), z + nz * d * (w + 0.5))), G = Math.min(...g), M = (g[0] + g[1]) / 2;
+      const w = val(q.w, i, t) / 2, g = [-1, 1].map((d) => this.g(x + nx * d * (w + 0.5), z + nz * d * (w + 0.5))), G = Math.min(...g), M = q.ret ? Math.max(...g) - (W ? 0 : Math.abs(g[0] - g[1]) * (0.1 + 0.5 * sm(0.42, 0.62, fbm(s * 0.09 + sd, 1.1, 2)))) : (g[0] + g[1]) / 2;   // (a terrace's wall is counted from the ground above it)
       const end = W ? 1 : 0.45 + 0.55 * sm(0, 1.8, Math.min(s + (q.on & 1 ? 9 : 0), len - s + (q.on & 2 ? 9 : 0)) + (fbm(s * 1.3 + sd, 3, 2) - 0.5));
       const h = val(W ? q.then : q.now, i, t), base = q.abs ? 0 : M; st.push({ s, x, z, nx, nz, w, g, G, h: q.abs ? Math.max(0.4, h - M) : h, base: q.abs ? M : base, end });
     }
     // in 270 the tops run in level stretches, a step at a time
     if (W) { const lv = []; for (let k = 0; k <= n; k++) { const j = Math.floor(st[k].s / 5.5); (lv[j] ??= []).push(st[k].base + st[k].h); } const L = lv.map((v) => v.reduce((a, b) => a + b, 0) / v.length); for (const c of st) c.h = L[Math.floor(c.s / 5.5)] - c.base; }
-    const top = (c, e) => c.base + this.worn(c.h, c.s, sd, e) * c.end, skew = sd * 1.37, pos = [], holes = !W && q.holes ? q.holes : [];
+    const top = (c, e) => c.base + this.worn(c.h, c.s, sd, e) * c.end, skew = sd * 1.37, pos = [], holes = !W && (q.holes || q.mouths) || [];
     for (const d of [-1, 1]) {
       const T = st.map((c) => top(c, d * 0.8)), a = (d + 1) / 2, B = st.map((c, i) => Math.min(c.g[a], T[i]) - 1), nv = Math.min(70, Math.max(2, Math.ceil(Math.max(...st.map((c, i) => T[i] - B[i])) / this.st)));
       const at = (i, j) => { const c = st[i], y = B[i] + (T[i] - B[i]) * j / nv, u = c.s + skew + (d > 0 ? 1.7 : 0), [o, t] = this.face(u, y, T[i], c.g[a], c.w, sd + d), w = d * Math.max(0.12, c.w + o); return [c.x + c.nx * w, y, c.z + c.nz * w, u, y, t]; };
