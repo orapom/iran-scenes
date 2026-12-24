@@ -113,3 +113,6 @@ out, a bare square stayed that looks known to be empty, though the layer of 270 
 - **Brighten a photo's dark recess two- to threefold before judging it** (Alaeddin Hossein shrine): an iwan's tiers, a gallery's tile and a porch bracket were legible in photos held since
   the first pass.
 - **Fetch the full size of a reference photo** before judging or drawing from it: two photos held as 1920 px previews were 6000 px wide at the source.
+- **Two photos of one wall are worth more than a sharper one** (mirror panel of the shrine in Shiraz, 24 Dec 2026): a man hid the middle of the near photo; the same panel stood whole and small in a wide photo, and its middle, near, in a film. Laid
+  flat on the same millimetres they gave the whole drawing. Look for the rule first: a panel of many thousand pieces came down to one half leaf of each kind, a corner, a star and five nets.
+- **Mirror glass is mostly the room** (the same): the drawing was right in an hour; the judges' faults were then nearly all about what the glass reflects. Give the wall the scene's own room, lamps and people before touching the glass.

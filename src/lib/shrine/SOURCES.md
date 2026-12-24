@@ -26,7 +26,11 @@ Photos for looking only: none is in the repo, no texture or tracing comes from o
 | a13-gold-iwan-face-looking-up | https://media.imamali.net/?id=15179 | all rights reserved, looking only | Gold iwan face from just in front, looking up (no banner): pointed arch with gilded muqarnas hood, gold spandrels with blue-framed blind windows, blue tile inscription strip, parapet with gold panels, both minaret balconies; day; album Nov 2026 | gold: the front and hood of the gold iwan |
 | ap-mirror | https://www.aparat.com/v/e73jxx9 | unknown, looking only | mirror work under repair: hexagon and star nets | mirror |
 
-The last eleven are also in the places' own lists (`places/imam-ali-shrine/SOURCES.md`, `places/alaeddin-hossein-shrine/SOURCES.md`).
+| os0216 | https://alaeddinhosein.ir/?attachment_id=800 (https://alaeddinhosein.ir/wp-content/uploads/2021/10/8-2.jpg) | official site, no licence given, looking only | Shiraz, tomb chamber's side wall, near and straight on, 105 mm lens: leaves, corner scrolls, ground, frame, onyx foot | the drawn panel |
+| int2015-1 | https://commons.wikimedia.org/wiki/File:Another_mirrored_holy_shrine_(20977034808).jpg | see the page, looking only | the same chamber, 16 mm lens: the same panel whole, on the left | the drawn panel: its whole plan and size |
+| mirror-tomb-17.5 to 19.0 | https://www.aparat.com/v/e73jxx9 (frames at 17.5 to 19 s) | unknown, looking only | the same panel from about 0.7 m: star, blue leaf, pendant | the drawn panel: what os0216 hides; how true the pieces lie |
+
+The last eleven of the older rows are also in the places' own lists (`places/imam-ali-shrine/SOURCES.md`, `places/alaeddin-hossein-shrine/SOURCES.md`).
 
 ## Facts
 | Fact | Value | Source |
@@ -37,3 +41,14 @@ The last eleven are also in the places' own lists (`places/imam-ali-shrine/SOURC
 | side of a mirror triangle | about 7.5 cm | guess from e01 (the blue lozenges under it taken as 3 cm) |
 | slope of the mirror pieces | about 17 degrees | guess from e01 |
 | gilded sheets | 42 x 30 cm, nails near the corners | guess from a13 |
+
+## The drawn panel (mirror-scroll.js, 24 Dec 2026)
+| Fact | Value | Source |
+|---|---|---|
+| scale of os0216 at the wall | about 940 pixels a metre, 10 % | worked out twice: a man's height in it (105 mm lens); int2015-1 with its horizon and the 3.5 m of the zarih |
+| field, frame | 1.34 x 1.39 m, frame 0.16 m on every side | int2015-1 laid flat; its height set by the rosettes, whose net must be regular |
+| symmetry | the same in four quarters, within about 5 mm | int2015-1 laid over its own mirror images |
+| star | seven rosettes of 12 petals, 147 mm from middle to middle; 12 points by turns 311 and 268 mm out | int2015-1, film |
+| ground; net of hexagons; bars | triangles of 10.5 mm (half lozenge); 15.7 mm from hexagon to hexagon; bars 11.5 mm | os0216, film |
+| how true the pieces lie | about 1 degree out; one sees oneself across many pieces | film at 18.5-19 s |
+| net of the pendant and the corner arches | about 98 mm from star to star; kites and small hexagons simplified | film, os0216; guess in the detail |
