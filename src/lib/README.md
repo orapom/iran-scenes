@@ -64,3 +64,48 @@ one alone: orbit camera, day or night light, a ground grid, wireframe, a 1.8 m f
 beside its `meta.size`, its triangles beside its budget, its build time and its sources. `?part=<id>` opens one,
 `?night=1` starts at night. Build it as any page (`node tools/build.mjs`; the viewer is always built) and open
 `http://localhost:<port>/parts/`.
+
+## The treasury
+
+`/treasury/` («گنجینه», for visitors) shows our good single things one at a time, hall by hall: inscriptions, carpets, statues, reliefs, tiles,
+vaults, columns, zarihs, finds, lamps, furniture, flags, cars, people, animals, fish, plants. `/parts/` stays the builders' list of everything.
+
+**How a thing gets in**
+1. By a line in its hall, `src/treasury/halls/<hall>.js`: `{ id: '<place>/<thing>', name, about, ... }`. `id` is the part's id; or
+   any id with `make: [...]` for what is not a part of its own (one bird, one text, one carved figure: `src/treasury/make.js`; `part` then names the part it belongs to).
+2. Or by itself, from its `meta`: a new part whose `kind` a hall takes (`kinds` in the hall's file), or with `show: { group: '<hall>', order }`.
+   Its card may stand in the meta as `card: { about, age, ... }` (plain values). `show: false` keeps a part out.
+3. It appears once it has its small pictures. Until then the build only names it: `treasury: new in "statues": ...`.
+
+```sh
+TREASURY_ALL=1 node tools/build.mjs && node tools/serve.mjs 8102 &
+node tools/make-treasury-pictures.mjs http://localhost:8102 <id>    # site/treasury/<id>-day.webp, -night.webp, pictures.json; look at them
+node tools/make-treasury-pictures.mjs http://localhost:8102 --halls <hall>    # the halls' opening pictures (`open` in the hall's file)
+```
+Only what is good, whole and not a double: otherwise a line with the reason in `src/treasury/left-out.js`. After a thing in the treasury has
+changed, take its pictures again.
+
+**What a thing may hold** (all texts `{ fa, en }`)
+
+| field | |
+|---|---|
+| `name`, `about` | what it is, in one to three plain sentences; no file names, no triangle counts |
+| `age`, `maker`, `from` | only where our notes or sources know it; `from` when it has no place of ours |
+| `text` | `{ words, lang, dir, fa, en }`: the text in clean letters, its reading and translation. Quran: the words of Tanzil, with their signs (`tools/check-texts.mjs` reads these files too) |
+| `how`, `inferred` | how it was made, and honestly what is ours or a guess |
+| `sources` | `[{ url, fa, en }]`; a thing of a scene gets a link to that scene's sources by itself; `docs: 'src/lib/birds'` links a library's list |
+| `area` or `at` | where it stands: an area of the scene's `sitemap.js` with a `goto`, or `[x, y, z, yaw, pitch, fly]`; the card then leads there (`?explore=1&at=...`); `era` |
+| `size` | `{ w, d, h }`; left out, it is measured from the picture; `'meta'`: the size in the part's own `meta` |
+| `find` | more words for the search |
+| `hung`, `lay: 'hang'` | on the wall; a thing made lying is lifted onto it. `front`: it has no back and only sways. `hang`: from the ceiling. `under`: seen from below. `free`: no floor |
+| `yaw`, `turn`, `pitch`, `look`, `room`, `gain`, `walk` | from where it is first seen; `walk` goes along a long band |
+| `lead` | stands forward in its hall, large, with the first sentence of `about` beside it (one or two in a hall) |
+| `slab` | a plain rectangle on the wall: soft shade round it (set by itself for texts, rugs and panels) |
+| `cutout: [[x,y,z],[x,y,z]]` | leaves out what lies wholly in that box |
+| `lamp: [u, v]` | a lamp the visitor moves across it |
+| `only`, `hide`, `box` | one thing out of a file with many: by mesh name, or by a box in metres (`window.__pictures.boxes(id)` on `/treasury/pictures.html`) |
+| `panel: { w, h }` | a material, on a panel of its real size |
+| `scale: 'person' / 'hand' / 'none'`, `moves` | the figure beside it; it moves by itself (flags, fish) |
+
+`def` in a hall's file holds what all its things share. The page: `site/treasury.html`, `site/treasury.css`, `src/pages/treasury.js`; the room and its light:
+`src/treasury/room.js`; the hand on a thing: `orbit.js`; the page is written by `tools/treasury.mjs`.

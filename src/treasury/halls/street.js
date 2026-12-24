@@ -1,0 +1,21 @@
+export default {
+  id: 'street', name: { fa: 'از خیابان', en: 'From the street' }, def: { docs: 'src/lib/cars', turn: 38 }, kinds: [], ref: 1.6,
+  line: { fa: 'ماشین‌ها، موتورها و چراغ‌هایی که در شهرهای ایران می‌بینید', en: 'Cars, motorcycles and lamps one meets in the towns of Iran' },
+  things: [
+    { id: 'shared/car-pickup', lead: true, name: { fa: 'وانت آبی', en: 'The blue pickup' }, about: { fa: 'وانت یک‌تنی با اتاق آهنی جوشی و باربند بالای سر، که در هر کوچهٔ ایران بار می‌برد.', en: 'The one-ton pickup with welded iron sides and a shelf over the cab, carrying loads down every lane in Iran.' } },
+    { id: 'shared/car-old', name: { fa: 'سواری قدیمی', en: 'Old square saloon' }, about: { fa: 'سواری چهارگوش با سپر آبکاری که دهه‌ها خیابان‌های ایران را پر کرده بود.', en: 'The square saloon with chrome bumpers that filled the streets of Iran for decades.' } },
+    { id: 'shared/car-minibus', name: { fa: 'مینی‌بوس', en: 'Minibus' }, about: { fa: 'مینی‌بوس راه‌های شهرستان و روستا.', en: 'The minibus of town and village roads.' } },
+    { id: 'shared/car-taxi', name: { fa: 'تاکسی زرد', en: 'Yellow taxi' }, about: { fa: 'تاکسی خیابانی با چراغ بام که شب روشن می‌شود.', en: 'The street taxi; the sign on its roof lights up at night.' } },
+    { id: 'shared/car-small', name: { fa: 'سواری کوچک', en: 'Small saloon' }, about: { fa: 'پرشمارترین سواری خیابان‌ها: کوتاه، باریک و راست‌ایستاده.', en: 'The car seen most: short, narrow and upright.' } },
+    { id: 'shared/car-saloon', name: { fa: 'سواری بلند', en: 'Long saloon' }, about: { fa: 'سواری پهن و صاف با نوار سیاه گرد بدنه.', en: 'A wide, smooth saloon with a black band round its body.' } },
+    { id: 'shared/car-hatch', name: { fa: 'هاچ‌بک کوچک', en: 'Small hatchback' }, about: { fa: 'چراغ‌هایی کشیده مانند چشم گربه.', en: 'Lamps drawn up into the bonnet like a cat’s eyes.' } },
+    { id: 'shared/car-modern', name: { fa: 'سواری گرد', en: 'Rounded saloon' }, about: { fa: 'سواری نرم‌تر و بلندتر سال‌های تازه.', en: 'The softer, taller saloon of later years.' } },
+    { id: 'shared/car-van', name: { fa: 'ون', en: 'Van' }, about: { fa: 'ون با در کشویی و سه پنجره در هر سو.', en: 'A van with a sliding door and three windows a side.' } },
+    { id: 'shared/motorcycle', lead: true, name: { fa: 'موتورسیکلت ۱۲۵', en: 'The 125 cc motorcycle' }, about: { fa: 'موتور همهٔ خیابان‌های ایران، با باک کشیده، گلگیر براق و ترک‌بند.', en: 'The motorcycle of every Iranian street, with its long tank, bright mudguards and rack.' } },
+    { id: 'shared/motorcycle-rider', name: { fa: 'موتورسوار', en: 'Motorcycle and rider' }, about: { fa: 'همان موتور با سوارش.', en: 'The same motorcycle with its rider.' } },
+    { id: 'golestan-palace/lamps', size: 'meta', docs: null, area: 'long-garden', find: 'تهران قاجار', name: { fa: 'چراغ سبز باغ گلستان', en: 'Green lamp of the Golestan garden' }, about: { fa: 'چراغ چدنی با چهار فانوس، سه تا دور ساقه و یکی زیر تاج.', en: 'A cast-iron lamp with four lanterns, three close round the shaft and one under a crown.' } },
+    { id: 'saadabad-palace/lamp-post', size: 'meta', docs: null, area: 'wp-forecourt', name: { fa: 'چراغ چدنی سعدآباد', en: 'Cast-iron lamp of Saadabad' }, about: { fa: 'ساقه‌ای با پیچک زرین و کاسه‌ای از شیشهٔ شیری.', en: 'A shaft wound with gilt leaves and a bowl of milk glass.' } },
+    { id: 'arg-karim-khan/lantern-post', docs: null, area: 'plaza', find: 'شیراز', name: { fa: 'چراغ دوشاخهٔ میدان ارگ', en: 'Twin lantern of the Arg square' }, about: { fa: 'دو فانوس بر یک پایه؛ شب بر سنگ‌فرش میدان نور می‌ریزد.', en: 'Two lanterns on one post; at night it throws a pool of light on the paving.' } },
+    { id: 'prophets-mosque/lamps', docs: null, area: 'south-court', find: 'مسجد پیامبر', name: { fa: 'ستون چراغ مدینه', en: 'Lamp column of Medina' }, about: { fa: 'ستونی از گرانیت با چهار فانوس زرین، یازده متر بلندتر از زائران.', en: 'A column of granite with four golden lanterns, eleven metres tall.' } },
+  ],
+};

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>گنجینه · Treasury · Iran in 3D</title>
+<meta name="description" content="کتیبه‌ها، فرش‌ها، تندیس‌ها و چیزهای دیگر ایران، تک‌تک و سه‌بعدی، در اندازهٔ واقعی. Inscriptions, carpets, statues and other things of Iran, one by one in 3D, at true size.">
+<meta name="theme-color" content="#cbd4d8">
+<link rel="icon" href="data:,">
+<script>
+(function(){var q=new URLSearchParams(location.search),t;try{t=q.get('theme')||localStorage.getItem('iran-scenes.theme')}catch(e){}
+if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';
+var d=document.documentElement;d.dataset.theme=t;d.classList.add('js');if(q.get('thing'))d.classList.add('one')})();
+</script>
+<link rel="preload" as="font" type="font/woff2" href="../fonts/markazi-text.woff2?v={{rev}}" crossorigin>
+<style>
+{{css}}
+</style>
+</head>
+<body data-rev="{{rev}}">
+<div id="hall">
+<header class="top" id="top">
+  <div class="tools"><a class="rd" id="back" href="../" aria-label="بازگشت به نقشه · Back to the map" title="بازگشت به نقشه · Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><button class="rd" id="theme" type="button"></button></div>
+  <h1><span lang="fa">گنجینه</span><small lang="en">Treasury</small></h1>
+  <p><span lang="fa">چیزهایی که برای این سرزمین‌ها ساخته‌ایم، یکی‌یکی و از نزدیک</span><span lang="en">Things made for our places, one by one and close by</span></p>
+  <nav class="front" aria-label="چند چیز به یک مقیاس · Some things at one scale">{{front}}</nav>
+  <nav class="plinth" aria-label="تالارها · Halls"><ol>{{nav}}</ol></nav>
+</header>
+<form class="seek" role="search" onsubmit="return false">
+  <div class="go"><a class="rd" href="../" aria-label="بازگشت به نقشه · Back to the map" title="بازگشت به نقشه · Back to the map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><button class="rd" id="theme3" type="button"></button><button class="rd" id="find" type="button" aria-expanded="false" aria-label="جستجو · Search" title="جستجو · Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button></div>
+  <a id="here" href="#top" lang="fa">گنجینه</a>
+  <label><span class="off">جستجو · Search</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><input id="q" type="search" placeholder="جستجو · Search" autocomplete="off" enterkeyhint="search"></label>
+  <label><span class="off">از کجا · From where</span><select id="place"><option value="">از همه‌جا</option>{{places}}</select></label>
+  <output id="count" aria-live="polite"></output>
+</form>
+<main>
+{{body}}
+<p class="none" hidden><span lang="fa">چیزی پیدا نشد.</span> <span lang="en">Nothing found.</span></p>
+</main>
+<footer><p lang="fa">مالکیت عمومی (CC0)، آزاد برای همه. هیچ عکسی در کار نیست: همه را خودمان ساخته‌ایم.</p><p lang="en">Public domain (CC0), free for all. No photos: everything here was made by us.</p></footer>
+</div>
+<div id="one" role="dialog" aria-modal="true" aria-labelledby="name-fa" hidden>
+  <div class="stage"><i class="still" aria-hidden="true"></i><canvas id="room" tabindex="0" role="img"></canvas>
+    <button id="lamp" type="button" hidden aria-label="چراغ: با کشیدن یا کلیدهای جهت جابه‌جا می‌شود · Lamp: drag it, or use the arrow keys"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+    <p id="wait" role="status"></p></div>
+  <article id="card"></article>
+  <div class="tools"><button class="rd" id="close" type="button" aria-label="بازگشت به گنجینه · Back to the treasury" title="بازگشت به گنجینه · Back to the treasury"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="rd" id="theme2" type="button"></button>
+    <button class="rd" id="who" type="button" aria-pressed="false" aria-label="آدمی برای سنجش اندازه · A figure for scale" title="آدمی برای سنجش اندازه · A figure for scale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.5c-2.6 0-3.4 1.2-3.4 3v4h1.6V21h3.6v-6.500h1.600v-4c0-1.800-.8-3-3.200-3z"/></svg></button>
+    <button class="rd" id="ray" type="button" aria-pressed="false" hidden aria-label="چراغی که می‌شود جابه‌جایش کرد · A lamp to move" title="چراغی که می‌شود جابه‌جایش کرد · A lamp to move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l3 8H5zM12 11v3M8 21l1-3M16 21l-1-3M12 18v3"/></svg></button>
+    <button class="rd" id="whole" type="button" hidden aria-label="همه‌اش را ببین · See the whole" title="همه‌اش را ببین · See the whole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <nav class="step" aria-label="چیزهای دیگر · Other things"><a id="next" rel="next"></a><a id="prev" rel="prev"></a></nav>
+</div>
+<script type="module" src="../assets/treasury.js"></script>
+</body>
+</html>

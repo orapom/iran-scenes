@@ -150,6 +150,9 @@ const v0 = await track(() => mountEra(era));   // the loading overlay (./loading
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
 if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
+// ?at=x,y,z,yaw,pitch,fly (metres, radians; y left empty: on foot): straight to a spot in explore mode; the treasury's cards lead to a thing this way
+const spot = q.get('at')?.split(',').map((v) => (v === '' ? null : Number(v)));
+if (v0?.explore && spot?.length >= 3 && spot.every((v) => v === null || Number.isFinite(v))) requestAnimationFrame(() => v0.explore.goto(spot.slice(0, 3), spot[3] || 0, spot[4] || 0, spot[5] ? { fly: true } : {}));
 // the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
 // ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
 const sm = (await LOADERS[id]()).default.sitemap;

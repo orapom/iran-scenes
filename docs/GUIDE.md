@@ -283,11 +283,18 @@ part, `needs`, `sources`, `cost: { ms, how, date }`) and `build(env)`. The contr
 - **The scene's own registry viewer**: `/<id>/?part=gate` (that part and its `needs`), `&solo=1` (without needs),
   `?parts=1` (the whole scene with a panel listing every part), `&era=complete`.
 
+### 5.3.1 The treasury
+`/treasury/` («گنجینه») shows visitors our good single things, each alone in its own light with a card in Persian and English. A new inscription,
+statue, relief, person, animal, tree or plant is named by the build when it has no place there yet; other parts come in with `show: { group: '<hall>' }` in
+their `meta`. Look at it alone, take its pictures, write its card from NOTES.md (age, maker, text and translation, what is a guess), or leave it out with
+a reason. How: [src/lib/README.md](../src/lib/README.md#the-treasury). When you change a thing that is shown there, take its pictures again.
+
 ### 5.4 Where things go
 
 | What | Where |
 |---|---|
 | The scene and its parts | `src/scenes/<id>.js`, `src/scenes/<id>/` |
+| The treasury's halls, cards and room | `src/treasury/`, its pictures `site/treasury/` |
 | Generators (Sculta, Blender scripts, converters) | `src/scenes/<id>/sculta/`, `src/scenes/<id>/blender/` (author-time; the build ships only their output modules) |
 | Things more than one scene uses | `src/lib/` (people, birds, fish, sky, parts helpers; later weather, trees, tiles, lamps) |
 | Image textures (only when clearly better than procedural, made by you) | `site/textures/<id>/`, WebP/JPEG/KTX2 |

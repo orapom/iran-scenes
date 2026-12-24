@@ -13,6 +13,7 @@ import { PLACES, where, countryOf } from '../src/places.js';
 import { metaFromSource, validateMeta } from '../src/lib/part.js';
 import { aboutPage } from './about.mjs';
 import { homePage } from './home.mjs';
+import { treasury, treasuryPage, indexModule } from './treasury.mjs';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -38,13 +39,17 @@ for (const f of [...walk('src/scenes'), ...walk('src/lib')].sort()) {
 if (process.env.PARTS_WARN) for (const w of partWarn) console.warn('parts:', w);
 else if (partWarn.length) console.warn(`parts: ${partWarn.length} meta problems (PARTS_WARN=1 lists them)`);
 const partsIndex = `export const PARTS = [\n${parts.map((p) => `  { meta: ${JSON.stringify(p.meta)}, file: ${JSON.stringify(p.file)}, load: () => import(${JSON.stringify('./' + p.file)}) },`).join('\n')}\n];\n`;
+// ---- the treasury (/treasury/): the good single things, hall by hall (tools/treasury.mjs)
+const halls = await treasury(parts), rooms = indexModule(halls);
 const partsPlugin = { name: 'parts-index', setup(b) {
   b.onResolve({ filter: /^parts:index$/ }, () => ({ path: 'parts-index', namespace: 'parts' }));
+  b.onResolve({ filter: /^treasury:(cards|makers)$/ }, (a) => ({ path: a.path, namespace: 'treasury' }));
+  b.onLoad({ filter: /.*/, namespace: 'treasury' }, (a) => ({ contents: rooms[a.path.split(':')[1]], resolveDir: process.cwd(), loader: 'js' }));
   b.onLoad({ filter: /.*/, namespace: 'parts' }, () => ({ contents: partsIndex, resolveDir: process.cwd(), loader: 'js' }));
 } };
 
 const out = await build({
-  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
+  entryPoints: { home: 'src/pages/home.js', map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', treasury: 'src/pages/treasury.js', 'treasury-pictures': 'src/pages/treasury-pictures.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 });
@@ -63,6 +68,8 @@ writeFileSync(`${D}/.nojekyll`, '');
 // the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
 if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
 mkdirSync(`${D}/parts`, { recursive: true }); writeFileSync(`${D}/parts/index.html`, page('site/parts.html'));
+mkdirSync(`${D}/treasury`, { recursive: true }); writeFileSync(`${D}/treasury/index.html`, treasuryPage(page('site/treasury.html'), halls)); writeFileSync(`${D}/treasury/pictures.html`, '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Pictures</title><script type="module" src="../assets/treasury-pictures.js"></script>');
+if (existsSync('site/treasury')) cpSync('site/treasury', `${D}/treasury`, { recursive: true, filter: (f) => !f.endsWith('.json') });
 const tpl = page('site/scene.html'), aboutTpl = readFileSync('site/about.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
@@ -75,4 +82,4 @@ for (const p of built) {
   mkdirSync(`${D}/${p.id}/about`, { recursive: true }); writeFileSync(`${D}/${p.id}/about/index.html`, await aboutPage(aboutTpl, p));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
-console.log(`${D}: main page + map + ${built.length} scene pages + parts (${parts.length}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
+console.log(`${D}: main page + map + ${built.length} scene pages + parts (${parts.length}) + treasury (${halls.reduce((n, h) => n + h.things.length, 0)}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
