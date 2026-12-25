@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-25: pass 26, fifth step: the zarih's silver posts, enamels and stone ledge
+- **Reviewed by:** one judge who did not know which was new, four spots beside bl17 and rf00: the new one preferred in all four; 5.0 / 4.8 before, 5.8 / 6.0 after (realism / accuracy; `reviews/2026-12-25-pass26-zarih-judged.md`).
+- **Posts:** a stem in close scrolls out of a fluted vase on a shell, a flower of pointed petals in every bend, leaves in the gaps, beads up both edges, warm old silver (bl17); before, one thin vine on a near-black strip.
+- **Door:** enamels grey-blue instead of near-black, the small ones pointed; its gold less dark in the hollows. **Ledge** under the grilles: brown veined stone instead of flat grey.
+- **Treasury:** pictures of the zarih, the muqarnas and the chandelier taken again. The curtain's new picture came out paler than the curtain is in the scene, so its old one stays.
+- **Left:** gold too yellow and clean; the enamels' letters finer and more silvery on the photo; lattice; the mirrors round the zarih without the green gleam.
+
 ## 2026-12-25: pass 26, fourth step: 79 MB fewer shapes on the graphics card, no picture changed
 - **Shapes of the parts** (counted in the page, phone, all parts built): 266.6 MB before, 187.7 after.
 - **How:** everything merged by material was kept corner by corner, 5.8 million corners. `knit()` and `tight()` in `kit.js` draw a corner once where place, normal and uv agree to the last bit; normals take 16 bits; the mirror facets no longer carry a column of zeros.

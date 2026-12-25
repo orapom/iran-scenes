@@ -842,3 +842,5 @@ Scale: the bay's width of 2.64 m, 322 px a metre on dh-front-low2 (5472 px). Thi
 | P26-10 | Portico arches | the doorway's arch carries a twisted cable in turquoise; the others a plain turquoise edging | B | ls27, bl14 |
 | P26-11 | West of the court | the brick building behind the cabins and the crowns behind the wall stand in the scene and show from where mh-16 was taken (about x 20, z 14); the blue hoarding is gone since January 2026 (P25-7) | B | mh-16, mh-01 |
 | P26-12 | East face, left board | a poem of ten lines; legible only in pieces («هزار مرتبه», «شکست بال و پرم», «زیر بار گناهان شکسته شد کمرم», «دعای بی اثرم»); two web searches did not find it; stays without letters | D | bl18 enlarged |
+| P26-13 | Zarih's posts, near | vase about 0.2 m high on a shell, then a scrolling stem with a many-petalled flower about every 0.105 m to and fro, leaves between, beads up both edges; ledge of brown veined stone; small door enamels pointed, taller than wide | B | bl17 (4000 px) |
+| P26-14 | Zarih, blue band with salmon plates | a printed cloth hung over the gilt verse plates on bl17, not part of the zarih | C | bl17 beside the gilt plates already read |

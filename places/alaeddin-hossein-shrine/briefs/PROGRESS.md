@@ -747,3 +747,5 @@ P25 complete
 18:44 P26 PUBLISHED 390f0f52 third step (still parts keep their places; 3509e8cf just before it carried only the method page, my staging slip); next: draws in the court, where phone-weight stands
 18:47 P26 shapes: 234 MB of buffers, 5.8 M corners without index; doing: the bag knits equal corners back together when it merges (kit.js), normals in 16 bits; pictures must stay the same
 19:32 P26 shapes knitted: 266.6 -> 187.7 MB on the card, pictures and walk the same; publishing fourth step
+19:38 P26 PUBLISHED 64ef61e2 fourth step; next: zarih's posts and enamels beside bl17, rf00; the unlooked-at things of handover 2
+20:06 P26 zarih: posts, enamels, ledge (judge 4 of 4 for the new, 5.0/4.8 -> 5.8/6.0); treasury pictures; publishing fifth step
